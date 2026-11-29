@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 _G.FantasyGlassUI = ns
-ns.version = "13.5.7"
+ns.version = "13.5.8"
 ns.author = "DustyMouse"
 
 ns.modules = {}
@@ -1698,6 +1698,7 @@ end
 
 -- What's new: shown once after an update (never on a first install, where the setup opens instead).
 ns.whatsNew = {
+    { "13.5.8", { "Levelling guides for every Alliance race now come with the add-on: one for each start (Human, Dwarf and Gnome, Night Elf, Skyborne) from 1 to 14, then Alliance 14-60. Class and race quests are in, and you only see your own. Open the quest guides and pick one." } },
     { "13.5.7", { "Auction prices are kept again on WoW: Forever. The game gives no realm name there, and without one no price was stored, so tooltips, Sell now and Hold hints, and the gold ideas at the auction house had nothing to go on. Press Scan prices once to fill them. Scan prices and Worth selling now sit outside the auction house's right edge, clear of Auctionator's tabs." } },
     { "13.5.6", { "The Scan prices and Worth selling buttons now sit under the auction house window instead of on top of its search and filter buttons." } },
     { "13.5.5", { "The route planner works with Questie 12.16 again: it reads Questie's quests instead of planning only the quests in your log." } },

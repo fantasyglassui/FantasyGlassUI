@@ -62,6 +62,14 @@ function ns.GuideParseLine(line)
     line = ns.Trim(line)
     if line == "" or line:sub(1, 1) == "#" then return nil end
     local step = {}
+    -- (13.5.8) "[WARRIOR,HUMAN] accept ...": a step only for those classes or races (the game's English
+    -- class and race names, in capitals, no spaces); anyone else passes it by
+    local only, after = line:match("^%[([%u%d_, ]+)%]%s*(.+)$")
+    if only then
+        step.only = {}
+        for word in only:gmatch("[%u%d_]+") do step.only[word] = true end
+        line = after
+    end
     local body, map, x, y = line:match("^(.-)%s*@%s*(%d+):([%d%.]+)%s*,%s*([%d%.]+)$")
     if not body then body, x, y = line:match("^(.-)%s*@%s*([%d%.]+)%s*,%s*([%d%.]+)$") end
     if body then
@@ -137,6 +145,12 @@ function ns.GuideParse(text, name)
 end
 function ns.GuideLine(step)
     local out = step.kind
+    if type(step.only) == "table" then
+        local words = {}
+        for w in pairs(step.only) do words[#words + 1] = tostring(w) end
+        table.sort(words)
+        if #words > 0 then out = "[" .. table.concat(words, ",") .. "] " .. out end
+    end
     if step.quest then out = out .. " " .. step.quest .. (step.title and (" " .. step.title) or "") end
     if step.level then out = out .. " " .. step.level end
     if step.node then out = out .. " " .. step.node end
@@ -264,8 +278,29 @@ function ns.GuideFarDock(step)
     return nil
 end
 -- Is this step done? `world` answers the questions about the game; `ticked` = you ticked it off yourself.
+-- Is a step for this character? Steps marked for some classes or races ([WARRIOR], [NIGHTELF]) are passed
+-- by everyone else; with the class and race unknown, every step is kept.
+local GUIDE_CLASSES = { WARRIOR = true, PALADIN = true, HUNTER = true, ROGUE = true, PRIEST = true, SHAMAN = true,
+    MAGE = true, WARLOCK = true, DRUID = true, DEATHKNIGHT = true, MONK = true }
+ns.GUIDE_CLASSES = GUIDE_CLASSES
+function ns.GuideStepMine(step, world)
+    if type(step.only) ~= "table" or type(world) ~= "table" then return true end
+    local class, race = world.classFile, world.raceFile
+    local wantsClass, wantsRace, classOk, raceOk = false, false, false, false
+    for word in pairs(step.only) do
+        if GUIDE_CLASSES[word] then
+            wantsClass = true
+            if class == nil or word == class then classOk = true end
+        else
+            wantsRace = true
+            if race == nil or word == race then raceOk = true end
+        end
+    end
+    return (not wantsClass or classOk) and (not wantsRace or raceOk)   -- (a Human Warrior step: both must fit)
+end
 function ns.GuideStepDone(step, world, ticked)
     if ticked then return true end
+    if not ns.GuideStepMine(step, world) then return true end       -- (another class's or race's step)
     local k, q = step.kind, step.quest
     if k == "accept" then   -- (a failed quest in your log is not taken yet: abandon it and take it again, F9)
         return (world.onQuest(q, step) and not (type(world.failed) == "function" and world.failed(q, step) == true)) or world.completed(q, step)
@@ -366,6 +401,16 @@ function ns.GuideLeftDungeon(st)
     if type(mark) ~= "number" then return nil end
     return OutAlive() and mark or nil
 end
+-- Your class and race as the guide's step marks name them ("WARRIOR", "NIGHTELF"), or nil.
+local function Who()
+    local class, race
+    local okC, _, cf = pcall(UnitClass, "player")
+    if okC and type(cf) == "string" and not Secret(cf) and cf ~= "" then class = cf:upper():gsub("%s", "") end
+    local okR, _, rf = pcall(UnitRace, "player")
+    if okR and type(rf) == "string" and not Secret(rf) and rf ~= "" then race = rf:upper():gsub("[%s_]", "") end
+    if race and race:find("^SKYBORNE") then race = "SKYBORNE" end      -- (WoW: Forever's Skyborne, either side)
+    return class, race
+end
 function ns:GuideWorld()
     local level = UnitLevel and UnitLevel("player")
     local bind
@@ -375,10 +420,12 @@ function ns:GuideWorld()
     end
     if theWorld then
         theWorld.bind, theWorld.level = bind, (type(level) == "number" and not Secret(level)) and level or 0
+        if not theWorld.classFile then theWorld.classFile, theWorld.raceFile = Who() end
         return theWorld
     end
+    local classFile, raceFile = Who()
     theWorld = {
-        bind = bind,
+        bind = bind, classFile = classFile, raceFile = raceFile,
         knownFlight = function(node) return Planner(ns.PlannerKnownFlight, node) end,
         landedAt = function(node) return Planner(ns.PlannerLandedAt, node) end,
         crossed = function(crossing) return Planner(ns.PlannerCrossed, crossing) end,

@@ -7243,6 +7243,49 @@ try("12.0: the settings window", function()
     if (O.reloadCount or 0) < 1 or not frame.note:GetText():find(tostring(O.reloadCount), 1, true) then error("the reload note counts the changes") end
     ns:ToggleConfig()
 end)
+try("13.5.8: the Alliance guides ship with the add-on", function()
+    for _, name in ipairs({ "Human 1-14 (Northshire)", "Dwarf and Gnome 1-14 (Coldridge Valley)", "Night Elf 1-14 (Shadowglen)",
+                            "Skyborne 1-14 (Zephras Isle)", "Alliance 14-60" }) do
+        local g = ns.builtinGuides[name]
+        if type(g) ~= "table" then error(name .. " is not shipped") end
+        local found = false
+        for _, n in ipairs(ns:GuideNames()) do if n == name then found = true end end
+        if not found then error(name .. " is not in the guide list") end
+        local steps = g.steps
+        if type(steps) ~= "table" or #steps < 60 then error(name .. ": too few steps: " .. tostring(steps and #steps)) end
+        local guide, problems = ns.GuideParse(ns.GuideText(g), name)
+        if #problems > 0 then error(name .. ": " .. problems[1]) end
+        local taken = {}
+        for i, st in ipairs(steps) do
+            if st.kind == "accept" or st.kind == "do" or st.kind == "turnin" then
+                if type(st.quest) ~= "number" or not (st.map and st.x and st.y) then error(name .. " step " .. i .. " has no quest or place") end
+                if st.kind == "accept" then taken[st.quest] = true
+                elseif st.kind == "turnin" and not taken[st.quest] and i > 40 then error(name .. " step " .. i .. " hands in a quest never taken: " .. st.quest) end
+            end
+        end
+        if ns:GuideGet(name) ~= g then error(name .. " is not found by name") end
+    end
+    -- a step marked for some classes or races: kept, written back, and passed by anyone else
+    local st = ns.GuideParseLine("[WARRIOR,HUMAN] accept 1640 The Bait for Lord Valthalak | Warrior trainer @ 1429:41.1,65.8")
+    if not st or st.kind ~= "accept" or st.quest ~= 1640 or not (st.only and st.only.WARRIOR and st.only.HUMAN) then error("a marked step is read") end
+    if ns.GuideLine(st) ~= "[HUMAN,WARRIOR] accept 1640 The Bait for Lord Valthalak | Warrior trainer @ 1429:41.1,65.8" then error("a marked step is written back: " .. ns.GuideLine(st)) end
+    local function W(class, race) return { classFile = class, raceFile = race } end
+    if not ns.GuideStepMine(st, W("WARRIOR", "HUMAN")) then error("a Human Warrior's step") end
+    if ns.GuideStepMine(st, W("MAGE", "HUMAN")) then error("a class and a race: both must fit (a Human Mage passes it)") end
+    if ns.GuideStepMine(st, W("WARRIOR", "DWARF")) then error("a Dwarf Warrior passes a Human Warrior's step") end
+    if not ns.GuideStepMine(st, W(nil, nil)) then error("with class and race unknown, every step is kept") end
+    local mage = ns.GuideParseLine("[MAGE] do 1920 Investigate the Blue Recluse | Kill … @ 1453:40,60")
+    if ns.GuideStepMine(mage, W("WARRIOR", "GNOME")) or not ns.GuideStepMine(mage, W("MAGE", "GNOME")) then error("a class-only step") end
+    if not ns.GuideStepDone(mage, { classFile = "WARRIOR", raceFile = "GNOME", completed = function() return false end, ready = function() return false end }, false) then
+        error("another class's step counts as passed") end
+    local sky = ns.GuideParseLine("[SKYBORNE] accept 92597 Reading the Leylines | Falorne Fallwind @ 2521:43.2,24.8")
+    if not ns.GuideStepMine(sky, W("PRIEST", "SKYBORNE")) or ns.GuideStepMine(sky, W("PRIEST", "NIGHTELF")) then error("a race-only step") end
+    local lower = ns.GuideParseLine("[warrior] accept 1 x | y @ 1:1,1")
+    if lower and lower.only then error("only capital words are marks") end
+    -- the first guide starts on Zephras Isle with Coming of Age
+    local first = ns.builtinGuides["Skyborne 1-14 (Zephras Isle)"].steps[1]
+    if first.kind ~= "accept" or first.quest ~= 92460 or first.map ~= 2521 then error("the 1-14 guide starts with Coming of Age on Zephras Isle") end
+end)
 try("10.3: quest guides", function()
     local P = ns.GuideParseLine
     local s = P("accept 123 A Fine Start | Marshal Dunn @ 37:45.2,62.1")
@@ -7330,7 +7373,9 @@ try("10.3: quest guides", function()
     fireEvent("QUEST_TURNED_IN", 42, 100, 0)
     local made = ns:GuideRecordStop()
     if not made or #made.steps ~= 2 or made.steps[1].kind ~= "accept" or made.steps[1].title ~= "Quest 42" or made.steps[2].kind ~= "turnin" then error("a recording of one quest: accept and turn in, once each") end
-    if #ns:GuideNames() ~= 2 then error("both guides are listed") end
+    local shipped = 0
+    for _ in pairs(ns.builtinGuides) do shipped = shipped + 1 end    -- (and the guides that ship with the add-on)
+    if #ns:GuideNames() ~= 2 + shipped then error("both guides are listed") end
     ns:GuideCommand("")
     ns:GuideEdit("Test route")
     if not ns:GuideDelete("My route") or ns:GuideGet("My route") then error("deleting a guide") end
