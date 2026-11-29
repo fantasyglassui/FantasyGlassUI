@@ -8,7 +8,7 @@ One add-on restyles everything you look at in WoW Forever: unit frames, action b
 
 ## New in 13.5
 
-- **Levelling guides, built in.** Human, Dwarf and Gnome, Night Elf and Skyborne guides from level 1 to 14, then one Alliance guide from 14 to 60. Each step names its NPC and place; class and race quests show only to the characters who can take them.
+- **Levelling guides, built in.** Human, Dwarf and Gnome, Night Elf and Skyborne guides from level 1 to 14, then one Alliance guide from 14 to 60 that also goes through Mount Hyjal and The Barrens. Each step names its NPC and place; class and race quests show only to the characters who can take them. Dungeon quests for nine dungeons are in too, each with **Skip this dungeon** if you'd rather not.
 - **Scan prices at the auction house.** One button reads the auction house, and your gold ideas, tooltips and **Sell now** / **Hold** hints use those prices.
 - **Dungeon runs in your route.** When a dungeon gives more experience than the quests near you, the route picks up its quests, helps you find a group, takes you to the entrance and hands the quests in after. Solo players too.
 - **Class quests on time.** A heads-up a level or two before, and the route stays where it can reach the start.
