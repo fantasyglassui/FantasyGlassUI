@@ -4138,4 +4138,16 @@ SITE.update({
  "La mappa del mondo accanto al pianificatore e alle borse, con un tema Celeste.",
  "천상 테마에서 플래너와 가방 옆의 세계 지도.",
  "星空主题下，世界地图与规划器和背包并排。"),
+"Also from DustyMouse": ("Auch von DustyMouse", "Aussi par DustyMouse", "También de DustyMouse", "Ещё от DustyMouse", "Também de DustyMouse", "Anche da DustyMouse", "DustyMouse의 또 다른 작품", "DustyMouse 的另一作品"),
+"Every quest, in the right order.": ("Jede Quest, in der richtigen Reihenfolge.", "Chaque quête, dans le bon ordre.", "Cada misión, en el orden correcto.", "Каждое задание — в правильном порядке.", "Cada missão, na ordem certa.", "Ogni missione, nell'ordine giusto.", "모든 퀘스트를 올바른 순서로.", "每个任务，都按正确的顺序。"),
+"A questing guide for WoW Forever in the same glass style: your next step, an arrow to it, and it moves on by itself as you accept, finish and hand in. It matches your Fantasy Glass UI theme. Free, with a full 12-60 campaign for Alliance and Horde.": (
+ "Ein Questguide für WoW Forever im selben Glasstil: dein nächster Schritt, ein Pfeil dorthin, und er geht von selbst weiter, wenn du annimmst, erledigst und abgibst. Er passt sich deinem Fantasy-Glass-UI-Thema an. Kostenlos, mit einer kompletten Kampagne 12-60 für Allianz und Horde.",
+ "Un guide de quêtes pour WoW Forever dans le même style de verre : votre prochaine étape, une flèche vers elle, et il avance tout seul quand vous acceptez, terminez et rendez. Il s'accorde à votre thème Fantasy Glass UI. Gratuit, avec une campagne complète 12-60 pour l'Alliance et la Horde.",
+ "Una guía de misiones para WoW Forever con el mismo estilo de cristal: tu siguiente paso, una flecha hacia él, y avanza solo cuando aceptas, completas y entregas. Combina con tu tema de Fantasy Glass UI. Gratis, con una campaña completa 12-60 para la Alianza y la Horda.",
+ "Гайд по заданиям для WoW Forever в том же стеклянном стиле: ваш следующий шаг, стрелка к нему, и он сам идёт дальше, когда вы берёте, выполняете и сдаёте задание. Подстраивается под вашу тему Fantasy Glass UI. Бесплатно, с полной кампанией 12-60 для Альянса и Орды.",
+ "Um guia de missões para WoW Forever no mesmo estilo de vidro: seu próximo passo, uma seta até ele, e ele avança sozinho quando você aceita, conclui e entrega. Combina com o seu tema do Fantasy Glass UI. Grátis, com uma campanha completa 12-60 para a Aliança e a Horda.",
+ "Una guida alle missioni per WoW Forever nello stesso stile di vetro: il tuo prossimo passo, una freccia verso di esso, e va avanti da sola quando accetti, completi e consegni. Si abbina al tuo tema di Fantasy Glass UI. Gratis, con una campagna completa 12-60 per l'Alleanza e l'Orda.",
+ "같은 유리 스타일의 WoW Forever 퀘스트 가이드: 다음 단계와 그곳을 가리키는 화살표를 보여 주고, 퀘스트를 받고 완료하고 보고하면 알아서 다음으로 넘어갑니다. Fantasy Glass UI 테마와 어울립니다. 무료이며, 얼라이언스와 호드를 위한 12-60 전체 캠페인이 있습니다.",
+ "一款同样玻璃风格的 WoW Forever 任务指南：显示你的下一步和指向它的箭头，你接受、完成和交付任务时会自动前进。与你的 Fantasy Glass UI 主题相配。免费，并有面向联盟和部落的完整 12-60 战役。"),
+"Visit AetherGuide": ("AetherGuide besuchen", "Découvrir AetherGuide", "Visitar AetherGuide", "Перейти к AetherGuide", "Visitar o AetherGuide", "Visita AetherGuide", "AetherGuide 둘러보기", "访问 AetherGuide"),
 })

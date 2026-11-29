@@ -226,6 +226,15 @@
 /* The one-line link to the Roadmap's "Coming in <version>" preview (drawn from pages/roadmap/roadmap.json). */
 .coming-link, .latest .coming-link { margin: 10px 0 0; color: var(--frost); }
 .coming-link a { font-weight: 600; }
+
+/* AetherGuide, a sister add-on: one wide card */
+.card.ag { display: flex; align-items: center; gap: 28px; padding: 26px 28px; text-decoration: none; color: inherit;
+  background: linear-gradient(120deg, color-mix(in srgb, #73D1FF 10%, var(--card, transparent)), var(--card, transparent) 60%); }
+.ag-logo { flex: 0 0 auto; width: 112px; height: 112px; }
+.ag-text h2 { margin: 2px 0 4px; }
+.ag-tag { color: var(--text); font-weight: 600; margin-bottom: 8px; }
+.ag:hover .more-link, .ag:focus-visible .more-link { text-decoration: underline; }
+@media (max-width: 700px) { .card.ag { flex-direction: column; align-items: flex-start; gap: 16px; padding: 22px; } .ag-logo { width: 84px; height: 84px; } }
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Fantasy Glass UI", "applicationCategory": "GameApplication", "applicationSubCategory": "World of Warcraft add-on", "operatingSystem": "Windows, macOS", "description": "A complete interface for WoW Forever: unit frames, action bars, raid frames, nameplates, bags and every window in one Starcut look, with 116 themes.", "url": "https://fantasyglassui.com/", "image": "https://fantasyglassui.com/og.jpg", "downloadUrl": "https://www.curseforge.com/wow/addons/fantasy-glass-ui", "author": {"@type": "Person", "name": "DustyMouse"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "sameAs": ["https://discord.gg/qeSMwQWyPR", "https://www.curseforge.com/wow/addons/fantasy-glass-ui", "https://github.com/fantasyglassui/FantasyGlassUI"], "inLanguage": ["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"]}</script>
 </head>
@@ -377,6 +386,21 @@
     </div>
   </section>
 
+  <section class="section" id="aetherguide" aria-labelledby="ag-h">
+    <div class="wrap">
+      <a class="card ag" href="https://aetherguide.fantasyglassui.com" target="_blank" rel="noopener">
+        <svg class="ag-logo" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="agg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#73D1FF" stop-opacity="0.55"/><stop offset="0.55" stop-color="#1B3A5C" stop-opacity="0.55"/><stop offset="1" stop-color="#0A1A2E" stop-opacity="0.8"/></linearGradient></defs><circle cx="100" cy="100" r="90" fill="none" stroke="#73D1FF" stroke-opacity="0.35" stroke-width="3"/><line x1="100" y1="3" x2="100" y2="16" stroke="#73D1FF" stroke-opacity="0.8" stroke-width="4" stroke-linecap="round"/><polygon points="100,24 150,100 100,176 50,100" fill="url(#agg)" stroke="#73D1FF" stroke-width="4" stroke-linejoin="round"/><polygon points="100,24 68,72 86,80" fill="#F2FAFF" fill-opacity="0.22"/><polygon points="100,40 108,100 92,100" fill="#F2FAFF"/><polygon points="92,100 108,100 100,160" fill="#73D1FF" fill-opacity="0.6"/><circle cx="100" cy="100" r="7" fill="#0A0F1C" stroke="#73D1FF" stroke-width="3"/><path d="M154 34 L157 43 L166 46 L157 49 L154 58 L151 49 L142 46 L151 43 Z" fill="#F2FAFF" fill-opacity="0.9"/></svg>
+        <div class="ag-text">
+          <div class="eyebrow">También de DustyMouse</div>
+          <h2 id="ag-h">AetherGuide</h2>
+          <p class="ag-tag">Cada misión, en el orden correcto.</p>
+          <p>Una guía de misiones para WoW Forever con el mismo estilo de cristal: tu siguiente paso, una flecha hacia él, y avanza solo cuando aceptas, completas y entregas. Combina con tu tema de Fantasy Glass UI. Gratis, con una campaña completa 12-60 para la Alianza y la Horda.</p>
+          <span class="more-link">Visitar AetherGuide <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+    </div>
+  </section>
+
   <section class="section" id="families" aria-labelledby="fam-h">
     <div class="wrap">
       <div class="head-row">
@@ -417,6 +441,7 @@
         <li><a href="/es/accessibility/">Accesibilidad</a></li>
         <li><a href="/es/press/">Kit de prensa</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
+        <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
       </ul>
     </div>
     <div class="foot-row">

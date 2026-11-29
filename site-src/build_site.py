@@ -273,6 +273,7 @@ def footer(slug, code):
         <li><a href="{GITHUB}/issues/new/choose">{t("Report a bug")}</a></li>
 {foot_pages}
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
+        <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
       </ul>
     </div>
     <div class="foot-row">
