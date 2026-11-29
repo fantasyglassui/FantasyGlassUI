@@ -1,5 +1,5 @@
-## 13.5.4
+## 13.5.5
 
-- Bags: Disenchant (or any spell waiting for an item) works from our bag window. 13.5.3 handed the item to the
-  spell from add-on code, which the game blocks; the slot's secure button now does it with the game's own
-  `/use bag slot`, set only for that click, so ordinary clicks still pick the item up. Not during combat.
+- Planner: works with Questie 12.16, whose TOC says `X-QuestieDB-Contract: 5` (its quest database moved into
+  the QuestieDB add-on). Everything the planner reads keeps its name and shape there, so contract 5 is accepted
+  as well as 4; before, the planner took Questie as changed and planned only the quests in your log.

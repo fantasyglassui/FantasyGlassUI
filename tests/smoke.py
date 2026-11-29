@@ -11208,7 +11208,9 @@ try("13.0 planner: reading Questie", function()
         QL.IsOnQuest = realOnQ
         QL.GetQuestTagInfo = realTag; env.Enum = realEnum
         if not d.dungeon or d.group or not g.group or g.dungeon then error("tags from the log through Enum.QuestTag") end
-        meta = "5"; src, why = ns.PlannerSource(); if src or why ~= "changed" then error("another contract is a change") end
+        meta = "6"; src, why = ns.PlannerSource(); if src or why ~= "changed" then error("a contract not yet checked is a change") end
+        meta = nil; src, why = ns.PlannerSource(); if src or why ~= "changed" then error("no contract line at all is a change") end
+        meta = "5"; src, why = ns.PlannerSource(); if not src or why ~= nil then error("Questie 12.16's contract 5 is read: " .. tostring(why)) end
         meta = "4"; fakes.QuestieDB.GetQuest = function() error("boom") end
         src, why = ns.PlannerSource(); local okQ = src and pcall(src.quest, 999); if src and (not okQ) then error("errors inside Questie are caught") end
         -- (polish P1, F1: one record that fails is left out and written down once; the source stays Questie's)
@@ -29261,8 +29263,13 @@ try("13.5 E: beta versions", function()
     ok(heardBeta == false and nOut == 0, "a release player is never told of a beta")
     local keepFresh = ns.freshInstall
     ns.freshInstall = false
+    -- (the list as a 13.5.0 player had it: later releases would push 13.5.0 past the five shown)
+    local keepList, upTo = ns.whatsNew, {}
+    for _, e in ipairs(ns.whatsNew) do if ns:ParseVersion(e[1]) and not ns:IsNewerVersion(e[1], "13.5.0") then upTo[#upTo + 1] = e end end
+    ns.whatsNew = upTo
     ns.root.seenVersion, ns.version = "13.0.0", "13.5.0-beta.1"
     local text = ns:WhatsNew()
+    ns.whatsNew = keepList
     ok(text and text:find("Version 13.5.0", 1, true), "a beta shows what's new")
     ns.version = "13.5.0"
     -- (the notes for 13.5.0 itself are not shown again; later versions' entries in the list are not this test's)

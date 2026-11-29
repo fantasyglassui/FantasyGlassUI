@@ -2,6 +2,12 @@
 
 The releases published on CurseForge. Each lists what changed since the release before it.
 
+## 13.5.5
+
+- Planner: works with Questie 12.16, whose TOC says `X-QuestieDB-Contract: 5` (its quest database moved into
+  the QuestieDB add-on). Everything the planner reads keeps its name and shape there, so contract 5 is accepted
+  as well as 4; before, the planner took Questie as changed and planned only the quests in your log.
+
 ## 13.5.4
 
 - Bags: Disenchant (or any spell waiting for an item) works from our bag window. 13.5.3 handed the item to the

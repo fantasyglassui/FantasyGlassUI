@@ -6,7 +6,11 @@ if type(ns) ~= "table" then return end
 -- ready and still speaks the contract this was written for) is read through pcall; otherwise the
 -- quest log alone is used. Either way the planner receives plain records and never sees Questie.
 ------------------------------------------------------------------------------------------
-ns.PLANNER_CONTRACT = "4"
+-- Questie's "X-QuestieDB-Contract" (its TOC) says which shape its quest database has. The planner reads
+-- only the parts listed in PlannerSource and accepts each contract checked to keep them the same:
+-- 4, and 5 (Questie 12.16, its database moved into the QuestieDB add-on with the same names and shapes).
+ns.PLANNER_CONTRACT = "5"                                   -- the newest one checked
+ns.PLANNER_CONTRACTS = { ["4"] = true, ["5"] = true }
 
 local pcall, type, pairs, ipairs, tonumber = pcall, type, pairs, ipairs, tonumber
 local format = string.format
@@ -720,7 +724,7 @@ function ns.PlannerSource()
         return nil, "waiting"
     end
     local meta = C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata("Questie", "X-QuestieDB-Contract")
-    if meta ~= ns.PLANNER_CONTRACT then return nil, "changed" end
+    if not (type(meta) == "string" and ns.PLANNER_CONTRACTS[meta]) then return nil, "changed" end
     local env = { db = Import("QuestieDB"), xp = Import("QuestXP"), zones = Import("ZoneDB") }
     if not (env.db and env.xp and env.zones) then return nil, "changed" end
     if type(env.db.QuestPointers) ~= "table" or type(env.db.GetQuest) ~= "function"
