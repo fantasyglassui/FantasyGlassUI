@@ -17,6 +17,10 @@ SHOTS = [
     ("glass-overview", "[[A whole screen in a Glass theme.]]"),
     ("fantasy-overview", "[[A whole screen in a Fantasy theme.]]"),
     ("celestial-frames", "[[The player and target frames up close, with the pet, the cast bar, buffs and the target's target.]]"),
+    ("celestial-settings", "[[The options window: every theme in one place, and every feature can be switched off.]]"),
+    ("glass-gold", "[[Ways to make gold, in a Glass theme: ideas for this character from your bags and the auction house, with the one-window bags beside them.]]"),
+    ("route-planner", "[[The route planner: your quests in the best order, with group quests, class quests and dungeon runs as you choose.]]"),
+    ("celestial-map", "[[The world map beside the planner and the bags, in a Celestial theme.]]"),
 ]
 LOGOS = [
     ("fantasy-glass-ui-logo-256.png", "PNG", "256 × 256"),

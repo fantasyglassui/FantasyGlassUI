@@ -8,5 +8,15 @@
     "Quando una spedizione dà più esperienza all'ora delle missioni vicine, il percorso prende le sue missioni, trova un gruppo e la affronta, anche per chi gioca da solo. Le missioni delle spedizioni nelle guide incluse seguono questo interruttore.",
     "던전이 주변 퀘스트보다 시간당 경험치를 더 많이 주면, 경로가 던전 퀘스트를 받고 파티를 찾아 던전을 진행합니다. 혼자 하는 플레이어도 마찬가지입니다. 기본 제공 가이드의 던전 퀘스트도 이 스위치를 따릅니다.",
     "当某个地下城每小时给的经验比附近任务多时，路线会接取它的任务、寻找队伍并通关，单人玩家也一样。内置指南中的地下城任务也跟随此开关。"
+  ],
+  "The built-in guides now take you to each new flight master to learn its flight point, and the planner window's switches for dungeon runs, class quests and flight points hold for the guides too.": [
+    "Die mitgelieferten Guides führen dich jetzt zu jedem neuen Flugmeister, um seinen Flugpunkt zu lernen, und die Schalter des Planerfensters für Dungeonläufe, Klassenquests und Flugpunkte gelten auch für die Guides.",
+    "Les guides fournis vous mènent maintenant à chaque nouveau maître de vol pour apprendre son point de vol, et les interrupteurs de la fenêtre du planificateur pour les donjons, les quêtes de classe et les points de vol valent aussi pour les guides.",
+    "Las guías incluidas ahora te llevan a cada nuevo maestro de vuelo para aprender su punto de vuelo, y los interruptores de la ventana del planificador para mazmorras, misiones de clase y puntos de vuelo también se aplican a las guías.",
+    "Встроенные гайды теперь ведут к каждому новому распорядителю полётов, чтобы изучить его точку полёта, а переключатели окна планировщика для подземелий, классовых заданий и точек полёта действуют и для гайдов.",
+    "Os guias incluídos agora levam você a cada novo mestre de voo para aprender o ponto de voo, e os interruptores da janela do planejador para masmorras, missões de classe e pontos de voo também valem para os guias.",
+    "Le guide incluse ora ti portano da ogni nuovo maestro di volo per imparare il suo punto di volo, e gli interruttori della finestra del pianificatore per spedizioni, missioni di classe e punti di volo valgono anche per le guide.",
+    "기본 제공 가이드가 이제 새 비행 조련사마다 데려가 비행 지점을 배우게 하며, 플래너 창의 던전, 직업 퀘스트, 비행 지점 스위치가 가이드에도 적용됩니다.",
+    "内置指南现在会带你去每个新的飞行管理员学习其飞行点，规划器窗口中关于地下城、职业任务和飞行点的开关也同样适用于指南。"
   ]
 }

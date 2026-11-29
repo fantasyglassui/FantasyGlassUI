@@ -21,6 +21,7 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["The built-in guides now take you to each new flight master to learn its flight point, and the planner window's switches for dungeon runs, class quests and flight points hold for the guides too."] = "Die mitgelieferten Guides führen dich jetzt zu jedem neuen Flugmeister, um seinen Flugpunkt zu lernen, und die Schalter des Planerfensters für Dungeonläufe, Klassenquests und Flugpunkte gelten auch für die Guides.",
     ["When a dungeon gives more experience an hour than the quests near you, the route picks up its quests, finds a group and runs it, solo players too. The built-in guides' dungeon quests go with this switch."] = "Wenn ein Dungeon mehr Erfahrung pro Stunde bringt als die Quests in deiner Nähe, nimmt die Route seine Quests mit, sucht eine Gruppe und läuft ihn, auch für Solospieler. Die Dungeonquests der mitgelieferten Guides richten sich nach diesem Schalter.",
     ["Horde levelling guides: Orc and Troll, Tauren, Undead and Skyborne from 1 to 14, then Horde 14-60 with its dungeon quests. Each faction now sees only its own guides in the list."] = "Levelguides für die Horde: Orc und Troll, Tauren, Untote und Skyborne von 1 bis 14, dann Horde 14-60 mit den Dungeonquests. Jede Fraktion sieht jetzt nur ihre eigenen Guides in der Liste.",
     ["The Alliance 14-60 guide also goes through The Barrens and Mount Hyjal now, and takes in Wailing Caverns."] = "Der Guide Alliance 14-60 führt jetzt auch durch das Brachland und den Hyjal und nimmt die Höhlen des Wehklagens mit.",
@@ -3990,6 +3991,7 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["The built-in guides now take you to each new flight master to learn its flight point, and the planner window's switches for dungeon runs, class quests and flight points hold for the guides too."] = "Les guides fournis vous mènent maintenant à chaque nouveau maître de vol pour apprendre son point de vol, et les interrupteurs de la fenêtre du planificateur pour les donjons, les quêtes de classe et les points de vol valent aussi pour les guides.",
     ["When a dungeon gives more experience an hour than the quests near you, the route picks up its quests, finds a group and runs it, solo players too. The built-in guides' dungeon quests go with this switch."] = "Quand un donjon rapporte plus d'expérience par heure que les quêtes proches, l'itinéraire prend ses quêtes, trouve un groupe et le fait, même pour les joueurs en solo. Les quêtes de donjon des guides fournis suivent cet interrupteur.",
     ["Horde levelling guides: Orc and Troll, Tauren, Undead and Skyborne from 1 to 14, then Horde 14-60 with its dungeon quests. Each faction now sees only its own guides in the list."] = "Guides de montée en niveau pour la Horde : Orc et Troll, Tauren, Mort-vivant et Skyborne de 1 à 14, puis Horde 14-60 avec ses quêtes de donjon. Chaque faction ne voit plus que ses propres guides dans la liste.",
     ["The Alliance 14-60 guide also goes through The Barrens and Mount Hyjal now, and takes in Wailing Caverns."] = "Le guide Alliance 14-60 passe maintenant aussi par les Tarides et le mont Hyjal, et inclut les Cavernes des lamentations.",
@@ -7959,6 +7961,7 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["The built-in guides now take you to each new flight master to learn its flight point, and the planner window's switches for dungeon runs, class quests and flight points hold for the guides too."] = "Las guías incluidas ahora te llevan a cada nuevo maestro de vuelo para aprender su punto de vuelo, y los interruptores de la ventana del planificador para mazmorras, misiones de clase y puntos de vuelo también se aplican a las guías.",
     ["When a dungeon gives more experience an hour than the quests near you, the route picks up its quests, finds a group and runs it, solo players too. The built-in guides' dungeon quests go with this switch."] = "Cuando una mazmorra da más experiencia por hora que las misiones cercanas, la ruta recoge sus misiones, busca un grupo y la hace, también para quienes juegan solos. Las misiones de mazmorra de las guías incluidas siguen este interruptor.",
     ["Horde levelling guides: Orc and Troll, Tauren, Undead and Skyborne from 1 to 14, then Horde 14-60 with its dungeon quests. Each faction now sees only its own guides in the list."] = "Guías de subida de nivel para la Horda: Orco y Trol, Tauren, No-muerto y Skyborne del 1 al 14, y luego Horde 14-60 con sus misiones de mazmorra. Cada facción ve ahora solo sus propias guías en la lista.",
     ["The Alliance 14-60 guide also goes through The Barrens and Mount Hyjal now, and takes in Wailing Caverns."] = "La guía Alliance 14-60 ahora también pasa por Los Baldíos y el Monte Hyjal, e incluye las Cuevas de los Lamentos.",
@@ -11931,6 +11934,7 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["The built-in guides now take you to each new flight master to learn its flight point, and the planner window's switches for dungeon runs, class quests and flight points hold for the guides too."] = "Встроенные гайды теперь ведут к каждому новому распорядителю полётов, чтобы изучить его точку полёта, а переключатели окна планировщика для подземелий, классовых заданий и точек полёта действуют и для гайдов.",
     ["When a dungeon gives more experience an hour than the quests near you, the route picks up its quests, finds a group and runs it, solo players too. The built-in guides' dungeon quests go with this switch."] = "Когда подземелье даёт больше опыта в час, чем задания рядом, маршрут берёт его задания, находит группу и проходит его, даже для одиночных игроков. Задания подземелий во встроенных гайдах следуют этому переключателю.",
     ["Horde levelling guides: Orc and Troll, Tauren, Undead and Skyborne from 1 to 14, then Horde 14-60 with its dungeon quests. Each faction now sees only its own guides in the list."] = "Гайды по прокачке для Орды: орк и тролль, таурен, нежить и Skyborne с 1 по 14, затем Horde 14-60 с заданиями подземелий. Теперь каждая фракция видит в списке только свои гайды.",
     ["The Alliance 14-60 guide also goes through The Barrens and Mount Hyjal now, and takes in Wailing Caverns."] = "Гайд Alliance 14-60 теперь проходит и через Степи, и через гору Хиджал, а также включает Пещеры Стенаний.",
@@ -15900,6 +15904,7 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["The built-in guides now take you to each new flight master to learn its flight point, and the planner window's switches for dungeon runs, class quests and flight points hold for the guides too."] = "Os guias incluídos agora levam você a cada novo mestre de voo para aprender o ponto de voo, e os interruptores da janela do planejador para masmorras, missões de classe e pontos de voo também valem para os guias.",
     ["When a dungeon gives more experience an hour than the quests near you, the route picks up its quests, finds a group and runs it, solo players too. The built-in guides' dungeon quests go with this switch."] = "Quando uma masmorra dá mais experiência por hora do que as missões por perto, a rota pega as missões dela, encontra um grupo e a faz, também para quem joga sozinho. As missões de masmorra dos guias incluídos seguem este interruptor.",
     ["Horde levelling guides: Orc and Troll, Tauren, Undead and Skyborne from 1 to 14, then Horde 14-60 with its dungeon quests. Each faction now sees only its own guides in the list."] = "Guias de subida de nível para a Horda: Orc e Troll, Tauren, Morto-vivo e Skyborne do 1 ao 14, e depois Horde 14-60 com as missões de masmorra. Cada facção agora vê só os próprios guias na lista.",
     ["The Alliance 14-60 guide also goes through The Barrens and Mount Hyjal now, and takes in Wailing Caverns."] = "O guia Alliance 14-60 agora também passa pelos Sertões e pelo Monte Hyjal, e inclui as Cavernas Ululantes.",
@@ -19869,6 +19874,7 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["The built-in guides now take you to each new flight master to learn its flight point, and the planner window's switches for dungeon runs, class quests and flight points hold for the guides too."] = "Le guide incluse ora ti portano da ogni nuovo maestro di volo per imparare il suo punto di volo, e gli interruttori della finestra del pianificatore per spedizioni, missioni di classe e punti di volo valgono anche per le guide.",
     ["When a dungeon gives more experience an hour than the quests near you, the route picks up its quests, finds a group and runs it, solo players too. The built-in guides' dungeon quests go with this switch."] = "Quando una spedizione dà più esperienza all'ora delle missioni vicine, il percorso prende le sue missioni, trova un gruppo e la affronta, anche per chi gioca da solo. Le missioni delle spedizioni nelle guide incluse seguono questo interruttore.",
     ["Horde levelling guides: Orc and Troll, Tauren, Undead and Skyborne from 1 to 14, then Horde 14-60 with its dungeon quests. Each faction now sees only its own guides in the list."] = "Guide di livellamento per l'Orda: Orco e Troll, Tauren, Non Morto e Skyborne dall'1 al 14, poi Horde 14-60 con le missioni delle spedizioni. Ogni fazione ora vede nell'elenco solo le proprie guide.",
     ["The Alliance 14-60 guide also goes through The Barrens and Mount Hyjal now, and takes in Wailing Caverns."] = "La guida Alliance 14-60 ora passa anche per le Savane e il Monte Hyjal, e include le Caverne dei Lamenti.",
@@ -23838,6 +23844,7 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["The built-in guides now take you to each new flight master to learn its flight point, and the planner window's switches for dungeon runs, class quests and flight points hold for the guides too."] = "기본 제공 가이드가 이제 새 비행 조련사마다 데려가 비행 지점을 배우게 하며, 플래너 창의 던전, 직업 퀘스트, 비행 지점 스위치가 가이드에도 적용됩니다.",
     ["When a dungeon gives more experience an hour than the quests near you, the route picks up its quests, finds a group and runs it, solo players too. The built-in guides' dungeon quests go with this switch."] = "던전이 주변 퀘스트보다 시간당 경험치를 더 많이 주면, 경로가 던전 퀘스트를 받고 파티를 찾아 던전을 진행합니다. 혼자 하는 플레이어도 마찬가지입니다. 기본 제공 가이드의 던전 퀘스트도 이 스위치를 따릅니다.",
     ["Horde levelling guides: Orc and Troll, Tauren, Undead and Skyborne from 1 to 14, then Horde 14-60 with its dungeon quests. Each faction now sees only its own guides in the list."] = "호드 레벨업 가이드: 오크와 트롤, 타우렌, 언데드, Skyborne의 1~14 가이드와 던전 퀘스트가 포함된 Horde 14-60. 이제 각 진영은 목록에서 자기 진영의 가이드만 봅니다.",
     ["The Alliance 14-60 guide also goes through The Barrens and Mount Hyjal now, and takes in Wailing Caverns."] = "Alliance 14-60 가이드가 이제 불모의 땅과 하이잘 산도 거쳐 가며, 통곡의 동굴도 포함합니다.",
@@ -27810,6 +27817,7 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["The built-in guides now take you to each new flight master to learn its flight point, and the planner window's switches for dungeon runs, class quests and flight points hold for the guides too."] = "内置指南现在会带你去每个新的飞行管理员学习其飞行点，规划器窗口中关于地下城、职业任务和飞行点的开关也同样适用于指南。",
     ["When a dungeon gives more experience an hour than the quests near you, the route picks up its quests, finds a group and runs it, solo players too. The built-in guides' dungeon quests go with this switch."] = "当某个地下城每小时给的经验比附近任务多时，路线会接取它的任务、寻找队伍并通关，单人玩家也一样。内置指南中的地下城任务也跟随此开关。",
     ["Horde levelling guides: Orc and Troll, Tauren, Undead and Skyborne from 1 to 14, then Horde 14-60 with its dungeon quests. Each faction now sees only its own guides in the list."] = "部落升级指南：兽人与巨魔、牛头人、亡灵和 Skyborne 的 1-14 级指南，以及包含地下城任务的 Horde 14-60。现在每个阵营在列表中只会看到自己的指南。",
     ["The Alliance 14-60 guide also goes through The Barrens and Mount Hyjal now, and takes in Wailing Caverns."] = "Alliance 14-60 指南现在也会经过贫瘠之地和海加尔山，并包含哀嚎洞穴。",

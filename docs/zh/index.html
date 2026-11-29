@@ -225,14 +225,18 @@
 .coming-link, .latest .coming-link { margin: 10px 0 0; color: var(--frost); }
 .coming-link a { font-weight: 600; }
 
-/* AetherGuide, a sister add-on: one wide card */
-.card.ag { display: flex; align-items: center; gap: 28px; padding: 26px 28px; text-decoration: none; color: inherit;
+/* Also from DustyMouse: AetherGuide and Warcrest, side by side */
+#aetherguide .eyebrow { margin-bottom: 14px; }
+.sisters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.card.ag { display: flex; align-items: flex-start; gap: 22px; padding: 24px; text-decoration: none; color: inherit;
   background: linear-gradient(120deg, color-mix(in srgb, #73D1FF 10%, var(--card, transparent)), var(--card, transparent) 60%); }
-.ag-logo { flex: 0 0 auto; width: 112px; height: 112px; }
-.ag-text h2 { margin: 2px 0 4px; }
+.card.ag.wc { background: linear-gradient(120deg, color-mix(in srgb, #e0b94c 12%, var(--card, transparent)), var(--card, transparent) 60%); }
+.ag-logo { flex: 0 0 auto; width: 84px; height: 84px; }
+.ag-text h3 { margin: 0 0 4px; font-size: 1.5rem; color: var(--text); }
 .ag-tag { color: var(--text); font-weight: 600; margin-bottom: 8px; }
 .ag:hover .more-link, .ag:focus-visible .more-link { text-decoration: underline; }
-@media (max-width: 700px) { .card.ag { flex-direction: column; align-items: flex-start; gap: 16px; padding: 22px; } .ag-logo { width: 84px; height: 84px; } }
+@media (max-width: 900px) { .sisters { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) { .card.ag { flex-direction: column; gap: 14px; padding: 20px; } .ag-logo { width: 68px; height: 68px; } }
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Fantasy Glass UI", "applicationCategory": "GameApplication", "applicationSubCategory": "World of Warcraft add-on", "operatingSystem": "Windows, macOS", "description": "A complete interface for WoW Forever: unit frames, action bars, raid frames, nameplates, bags and every window in one Starcut look, with 116 themes.", "url": "https://fantasyglassui.com/", "image": "https://fantasyglassui.com/og.jpg", "downloadUrl": "https://www.curseforge.com/wow/addons/fantasy-glass-ui", "author": {"@type": "Person", "name": "DustyMouse"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "sameAs": ["https://discord.gg/qeSMwQWyPR", "https://www.curseforge.com/wow/addons/fantasy-glass-ui", "https://github.com/fantasyglassui/FantasyGlassUI"], "inLanguage": ["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"]}</script>
 </head>
@@ -271,7 +275,7 @@
         </div>
         <div class="facts" id="facts">
           <span><b>116</b> <span class="w">款主题</span></span>
-          <span><b>301</b> <span class="w">个开关</span></span>
+          <span><b>300</b> <span class="w">个开关</span></span>
           <span><b>140</b> <span class="w">条命令</span></span>
           <span><b>9</b> <span class="w">种语言</span></span>
           <span><span class="w">版本</span> <b>13.5</b></span>
@@ -299,6 +303,33 @@
     </div>
   </div>
   </div>
+
+  <section class="section" id="aetherguide" aria-labelledby="ag-h">
+    <div class="wrap">
+      <div class="eyebrow">DustyMouse 的另一作品</div>
+      <h2 id="ag-h" class="sr-only">DustyMouse 的另一作品</h2>
+      <div class="sisters">
+        <a class="card ag" href="https://aetherguide.fantasyglassui.com" target="_blank" rel="noopener">
+          <svg class="ag-logo" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="agg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#73D1FF" stop-opacity="0.55"/><stop offset="0.55" stop-color="#1B3A5C" stop-opacity="0.55"/><stop offset="1" stop-color="#0A1A2E" stop-opacity="0.8"/></linearGradient></defs><circle cx="100" cy="100" r="90" fill="none" stroke="#73D1FF" stroke-opacity="0.35" stroke-width="3"/><line x1="100" y1="3" x2="100" y2="16" stroke="#73D1FF" stroke-opacity="0.8" stroke-width="4" stroke-linecap="round"/><polygon points="100,24 150,100 100,176 50,100" fill="url(#agg)" stroke="#73D1FF" stroke-width="4" stroke-linejoin="round"/><polygon points="100,24 68,72 86,80" fill="#F2FAFF" fill-opacity="0.22"/><polygon points="100,40 108,100 92,100" fill="#F2FAFF"/><polygon points="92,100 108,100 100,160" fill="#73D1FF" fill-opacity="0.6"/><circle cx="100" cy="100" r="7" fill="#0A0F1C" stroke="#73D1FF" stroke-width="3"/><path d="M154 34 L157 43 L166 46 L157 49 L154 58 L151 49 L142 46 L151 43 Z" fill="#F2FAFF" fill-opacity="0.9"/></svg>
+          <div class="ag-text">
+            <h3>AetherGuide</h3>
+            <p class="ag-tag">每个任务，都按正确的顺序。</p>
+            <p>一款同样玻璃风格的 WoW Forever 任务指南：显示你的下一步和指向它的箭头，你接受、完成和交付任务时会自动前进。与你的 Fantasy Glass UI 主题相配。免费，并有面向联盟和部落的完整 12-60 战役。</p>
+            <span class="more-link">访问 AetherGuide <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+        <a class="card ag wc" href="https://warcrest-addon.com" target="_blank" rel="noopener">
+          <svg class="ag-logo" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#e0b94c" stroke-linejoin="miter"><path d="M43 24 L46 6 L60 16 L74 6 L77 24 Z" stroke-width="6"/><circle cx="60" cy="69" r="42" stroke-width="8"/><path d="M44 50 L48 88 L60 68 L72 88 L76 50" stroke-width="10"/></g></svg>
+          <div class="ag-text">
+            <h3>Warcrest</h3>
+            <p class="ag-tag">一个窗口，服务整个公会。</p>
+            <p>一款免费的 WoW Forever 公会插件：团队报名、DKP 战利品拍卖、PvP 击杀提醒和战争面板、公会活动、投票和成就，在公会成员之间共享，无需搭建网站或服务器。</p>
+            <span class="more-link">访问 Warcrest <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
 
   <section class="band try" id="try" aria-labelledby="try-h">
     <div class="wrap try-grid">
@@ -384,21 +415,6 @@
     </div>
   </section>
 
-  <section class="section" id="aetherguide" aria-labelledby="ag-h">
-    <div class="wrap">
-      <a class="card ag" href="https://aetherguide.fantasyglassui.com" target="_blank" rel="noopener">
-        <svg class="ag-logo" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="agg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#73D1FF" stop-opacity="0.55"/><stop offset="0.55" stop-color="#1B3A5C" stop-opacity="0.55"/><stop offset="1" stop-color="#0A1A2E" stop-opacity="0.8"/></linearGradient></defs><circle cx="100" cy="100" r="90" fill="none" stroke="#73D1FF" stroke-opacity="0.35" stroke-width="3"/><line x1="100" y1="3" x2="100" y2="16" stroke="#73D1FF" stroke-opacity="0.8" stroke-width="4" stroke-linecap="round"/><polygon points="100,24 150,100 100,176 50,100" fill="url(#agg)" stroke="#73D1FF" stroke-width="4" stroke-linejoin="round"/><polygon points="100,24 68,72 86,80" fill="#F2FAFF" fill-opacity="0.22"/><polygon points="100,40 108,100 92,100" fill="#F2FAFF"/><polygon points="92,100 108,100 100,160" fill="#73D1FF" fill-opacity="0.6"/><circle cx="100" cy="100" r="7" fill="#0A0F1C" stroke="#73D1FF" stroke-width="3"/><path d="M154 34 L157 43 L166 46 L157 49 L154 58 L151 49 L142 46 L151 43 Z" fill="#F2FAFF" fill-opacity="0.9"/></svg>
-        <div class="ag-text">
-          <div class="eyebrow">DustyMouse 的另一作品</div>
-          <h2 id="ag-h">AetherGuide</h2>
-          <p class="ag-tag">每个任务，都按正确的顺序。</p>
-          <p>一款同样玻璃风格的 WoW Forever 任务指南：显示你的下一步和指向它的箭头，你接受、完成和交付任务时会自动前进。与你的 Fantasy Glass UI 主题相配。免费，并有面向联盟和部落的完整 12-60 战役。</p>
-          <span class="more-link">访问 AetherGuide <span aria-hidden="true">→</span></span>
-        </div>
-      </a>
-    </div>
-  </section>
-
   <section class="section" id="families" aria-labelledby="fam-h">
     <div class="wrap">
       <div class="head-row">
@@ -418,7 +434,7 @@
       <div class="latest card">
         <div>
           <h2 id="new-h">最新版本</h2>
-          <p class="dim"><b id="newv">13.5.14</b> · <a href="/zh/changelog/">完整更新日志</a> · <a href="/zh/roadmap/">路线图</a></p>
+          <p class="dim"><b id="newv">13.5.15</b> · <a href="/zh/changelog/">完整更新日志</a> · <a href="/zh/roadmap/">路线图</a></p>
           
         </div>
         <ul id="news"></ul>
@@ -440,11 +456,12 @@
         <li><a href="/zh/press/">媒体资料包</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
+        <li><a href="https://warcrest-addon.com">Warcrest</a></li>
       </ul>
     </div>
     <div class="foot-row">
       <span>联系: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>版本 <b>13.5.14</b></span><span class="sep" aria-hidden="true">·</span><span>更新于 <time datetime="2026-11-29">2026-11-29</time></span><span class="sep" aria-hidden="true">·</span><span>已对照 WoW: Forever <b>1.60.1 (70938)</b> 检查</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">源代码</a></span></p>
+      <p class="status"><span>版本 <b>13.5.15</b></span><span class="sep" aria-hidden="true">·</span><span>更新于 <time datetime="2026-11-29">2026-11-29</time></span><span class="sep" aria-hidden="true">·</span><span>已对照 WoW: Forever <b>1.60.1 (70938)</b> 检查</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">源代码</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="语言"><ul><li><a href="/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh" aria-current="true">中文</a></li></ul></nav>
     <p class="trnote">本页翻译未经母语者校对，欢迎指正。</p>

@@ -134,6 +134,11 @@ ol.ex-steps input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; acce
 ol.ex-steps label { cursor: pointer; }
 ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
 #example .how a { white-space: nowrap; }
+
+/* the screenshots under the planner and gold headings */
+.gg-shot { margin: 0 0 28px; max-width: 960px; }
+.gg-shot img { display: block; width: 100%; height: auto; }
+.gg-shot figcaption { margin-top: 8px; font-size: 0.95rem; }
 </style>
 </head>
 <body>
@@ -168,7 +173,7 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
     <a class="btn line" href="/plan/">Planseite öffnen</a>
   </div>
   <p class="tour-start" id="tour-start" hidden><button class="btn line small" type="button" id="tour-go" aria-haspopup="dialog">Mach die kurze Tour</button> <span class="faint">Sechs Schritte durch diese Seite, in deinem Tempo.</span></p>
-  <p class="status"><span>Version <b>13.5.14</b></span><span class="sep" aria-hidden="true">·</span><span>Aktualisiert am <time datetime="2026-11-29">2026-11-29</time></span><span class="sep" aria-hidden="true">·</span><span>Geprüft mit WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Quellcode</a></span></p>
+  <p class="status"><span>Version <b>13.5.15</b></span><span class="sep" aria-hidden="true">·</span><span>Aktualisiert am <time datetime="2026-11-29">2026-11-29</time></span><span class="sep" aria-hidden="true">·</span><span>Geprüft mit WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Quellcode</a></span></p>
 </div>
 
 <section class="block" id="planner" aria-labelledby="h-planner">
@@ -178,6 +183,7 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
       <h2 id="h-planner">Der Routenplaner</h2>
       <p class="lede">Er plant eine Questroute für deine Stufe: welche Quests, in welcher Reihenfolge und wann du fliegst, trainierst oder abgibst. Während du spielst, plant er neu, damit die Route mit dir Schritt hält.</p>
     </header>
+    <figure class="gg-shot"><img src="/shots/route-planner.webp" srcset="/shots/route-planner-480.webp 480w, /shots/route-planner-800.webp 800w, /shots/route-planner-1600.webp 1600w, /shots/route-planner.webp 1920w" sizes="(max-width: 900px) 100vw, 1100px" width="1920" height="1080" alt="Der Routenplaner: deine Quests in der besten Reihenfolge, mit Gruppenquests, Klassenquests und Dungeonläufen, wie du willst." class="cut" loading="lazy" decoding="async"><figcaption class="faint">Der Routenplaner: deine Quests in der besten Reihenfolge, mit Gruppenquests, Klassenquests und Dungeonläufen, wie du willst.</figcaption></figure>
     <div class="grid feats">
       <div class="card" id="gg-panel"><h3>Schritt für Schritt</h3><p>Ein kleines Fenster zeigt deinen aktuellen Schritt, und ein Pfeil zeigt den Weg. Schritte haken sich von selbst ab, wenn du sie erledigst.</p></div>
       <div class="card" id="gg-pace"><h3>Dein Tempo</h3><p>Die Regler Tempo, Sicherheit und Geschichte legen fest, worauf die Route aus ist. Sag, wie lange du spielen kannst, und die Route nimmt nur, was passt, und endet an einem guten Haltepunkt.</p></div>
@@ -227,6 +233,7 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
       <h2 id="h-gold">Wege zu Gold</h2>
       <p class="lede">Ein Fenster, das Wege zu Gold auflistet, die besten zuerst, aus dem, was du gesehen hast: die Preise in deinem Auktionshaus, was Händler zahlen, die Monster, die du geplündert hast, die Kräuter und Erze, die du gesammelt hast, und die Rezepte, die du kennst.</p>
     </header>
+    <figure class="gg-shot"><img src="/shots/glass-gold.webp" srcset="/shots/glass-gold-480.webp 480w, /shots/glass-gold-800.webp 800w, /shots/glass-gold-1600.webp 1600w, /shots/glass-gold.webp 1920w" sizes="(max-width: 900px) 100vw, 1100px" width="1920" height="1080" alt="Wege zu Gold, in einem Glas-Thema: Ideen für diesen Charakter aus deinen Taschen und dem Auktionshaus, daneben die Taschen in einem Fenster." class="cut" loading="lazy" decoding="async"><figcaption class="faint">Wege zu Gold, in einem Glas-Thema: Ideen für diesen Charakter aus deinen Taschen und dem Auktionshaus, daneben die Taschen in einem Fenster.</figcaption></figure>
     <div class="grid feats">
       <div class="card"><h3>Sofort</h3><p>Oben ein paar Dinge, die du sofort tun kannst, etwa verkaufen, was in deinen Taschen ist.</p></div>
       <div class="card"><h3>Ideen jeder Art</h3><p>Deine Taschen verkaufen, auch die Bank, wie du sie zuletzt gesehen hast, Plunder an Händler verkaufen, bei Händlern kaufen, was in der Auktion mehr bringt, mit Gewinn herstellen, Sammelrunden, Monster, die sich lohnen, und Dungeonbeute.</p></div>
@@ -362,11 +369,12 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
         <li><a href="/de/press/">Pressemappe</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
+        <li><a href="https://warcrest-addon.com">Warcrest</a></li>
       </ul>
     </div>
     <div class="foot-row">
       <span>Kontakt: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>Version <b>13.5.14</b></span><span class="sep" aria-hidden="true">·</span><span>Aktualisiert am <time datetime="2026-11-29">2026-11-29</time></span><span class="sep" aria-hidden="true">·</span><span>Geprüft mit WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Quellcode</a></span></p>
+      <p class="status"><span>Version <b>13.5.15</b></span><span class="sep" aria-hidden="true">·</span><span>Aktualisiert am <time datetime="2026-11-29">2026-11-29</time></span><span class="sep" aria-hidden="true">·</span><span>Geprüft mit WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Quellcode</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="Sprache"><ul><li><a href="/guide-and-gold/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/guide-and-gold/" hreflang="de" lang="de" data-code="de" aria-current="true">Deutsch</a></li><li><a href="/fr/guide-and-gold/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/guide-and-gold/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/guide-and-gold/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/guide-and-gold/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/guide-and-gold/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/guide-and-gold/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/guide-and-gold/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
     <p class="trnote">Diese Seite wurde ohne Prüfung durch Muttersprachler übersetzt. Korrekturen sind willkommen.</p>

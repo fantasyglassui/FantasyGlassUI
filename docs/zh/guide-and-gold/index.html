@@ -132,6 +132,11 @@ ol.ex-steps input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; acce
 ol.ex-steps label { cursor: pointer; }
 ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
 #example .how a { white-space: nowrap; }
+
+/* the screenshots under the planner and gold headings */
+.gg-shot { margin: 0 0 28px; max-width: 960px; }
+.gg-shot img { display: block; width: 100%; height: auto; }
+.gg-shot figcaption { margin-top: 8px; font-size: 0.95rem; }
 </style>
 </head>
 <body>
@@ -166,7 +171,7 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
     <a class="btn line" href="/plan/">打开计划页面</a>
   </div>
   <p class="tour-start" id="tour-start" hidden><button class="btn line small" type="button" id="tour-go" aria-haspopup="dialog">开始简短导览</button> <span class="faint">分六步浏览本页，按你自己的节奏来。</span></p>
-  <p class="status"><span>版本 <b>13.5.14</b></span><span class="sep" aria-hidden="true">·</span><span>更新于 <time datetime="2026-11-29">2026-11-29</time></span><span class="sep" aria-hidden="true">·</span><span>已对照 WoW: Forever <b>1.60.1 (70938)</b> 检查</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">源代码</a></span></p>
+  <p class="status"><span>版本 <b>13.5.15</b></span><span class="sep" aria-hidden="true">·</span><span>更新于 <time datetime="2026-11-29">2026-11-29</time></span><span class="sep" aria-hidden="true">·</span><span>已对照 WoW: Forever <b>1.60.1 (70938)</b> 检查</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">源代码</a></span></p>
 </div>
 
 <section class="block" id="planner" aria-labelledby="h-planner">
@@ -176,6 +181,7 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
       <h2 id="h-planner">路线规划器</h2>
       <p class="lede">它为你的等级规划任务路线：接哪些、按什么顺序，以及何时飞行、训练或交任务。你玩的时候它会重新规划，路线始终跟得上你。</p>
     </header>
+    <figure class="gg-shot"><img src="/shots/route-planner.webp" srcset="/shots/route-planner-480.webp 480w, /shots/route-planner-800.webp 800w, /shots/route-planner-1600.webp 1600w, /shots/route-planner.webp 1920w" sizes="(max-width: 900px) 100vw, 1100px" width="1920" height="1080" alt="路线规划器：按最佳顺序排列你的任务，可按你的选择加入团队任务、职业任务和地下城。" class="cut" loading="lazy" decoding="async"><figcaption class="faint">路线规划器：按最佳顺序排列你的任务，可按你的选择加入团队任务、职业任务和地下城。</figcaption></figure>
     <div class="grid feats">
       <div class="card" id="gg-panel"><h3>一步一步</h3><p>一个小面板显示当前步骤，箭头指明方向。完成步骤时会自动勾选。</p></div>
       <div class="card" id="gg-pace"><h3>你的节奏</h3><p>速度、安全和剧情三个滑块决定路线的侧重。说出你能玩多久，路线就只安排能完成的内容，并在适合停下的地方结束。</p></div>
@@ -225,6 +231,7 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
       <h2 id="h-gold">赚金方法</h2>
       <p class="lede">一个窗口按优劣列出赚金方法，依据你见过的一切：你所在拍卖行的价格、商人的收购价、你拾取过的怪物、采集过的草药和矿石，以及你会的配方。</p>
     </header>
+    <figure class="gg-shot"><img src="/shots/glass-gold.webp" srcset="/shots/glass-gold-480.webp 480w, /shots/glass-gold-800.webp 800w, /shots/glass-gold-1600.webp 1600w, /shots/glass-gold.webp 1920w" sizes="(max-width: 900px) 100vw, 1100px" width="1920" height="1080" alt="玻璃主题下的赚金方法：根据你的背包和拍卖行为这个角色给出的点子，旁边是合一的背包窗口。" class="cut" loading="lazy" decoding="async"><figcaption class="faint">玻璃主题下的赚金方法：根据你的背包和拍卖行为这个角色给出的点子，旁边是合一的背包窗口。</figcaption></figure>
     <div class="grid feats">
       <div class="card"><h3>立即可做</h3><p>顶部是几件马上能做的事，比如卖掉背包里的东西。</p></div>
       <div class="card"><h3>各种点子</h3><p>卖掉背包里的东西，以及你上次看到的银行物品；把垃圾卖给商人；从商人处买进在拍卖行能卖更高价的东西；有利可图的制造；采集路线；值得击杀的怪物；以及地下城掉落。</p></div>
@@ -360,11 +367,12 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
         <li><a href="/zh/press/">媒体资料包</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
+        <li><a href="https://warcrest-addon.com">Warcrest</a></li>
       </ul>
     </div>
     <div class="foot-row">
       <span>联系: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>版本 <b>13.5.14</b></span><span class="sep" aria-hidden="true">·</span><span>更新于 <time datetime="2026-11-29">2026-11-29</time></span><span class="sep" aria-hidden="true">·</span><span>已对照 WoW: Forever <b>1.60.1 (70938)</b> 检查</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">源代码</a></span></p>
+      <p class="status"><span>版本 <b>13.5.15</b></span><span class="sep" aria-hidden="true">·</span><span>更新于 <time datetime="2026-11-29">2026-11-29</time></span><span class="sep" aria-hidden="true">·</span><span>已对照 WoW: Forever <b>1.60.1 (70938)</b> 检查</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">源代码</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="语言"><ul><li><a href="/guide-and-gold/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/guide-and-gold/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/guide-and-gold/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/guide-and-gold/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/guide-and-gold/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/guide-and-gold/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/guide-and-gold/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/guide-and-gold/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/guide-and-gold/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh" aria-current="true">中文</a></li></ul></nav>
     <p class="trnote">本页翻译未经母语者校对，欢迎指正。</p>

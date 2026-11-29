@@ -134,6 +134,11 @@ ol.ex-steps input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; acce
 ol.ex-steps label { cursor: pointer; }
 ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
 #example .how a { white-space: nowrap; }
+
+/* the screenshots under the planner and gold headings */
+.gg-shot { margin: 0 0 28px; max-width: 960px; }
+.gg-shot img { display: block; width: 100%; height: auto; }
+.gg-shot figcaption { margin-top: 8px; font-size: 0.95rem; }
 </style>
 </head>
 <body>
@@ -168,7 +173,7 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
     <a class="btn line" href="/plan/">Abrir la página del plan</a>
   </div>
   <p class="tour-start" id="tour-start" hidden><button class="btn line small" type="button" id="tour-go" aria-haspopup="dialog">Haz el recorrido corto</button> <span class="faint">Seis pasos por esta página, a tu ritmo.</span></p>
-  <p class="status"><span>Versión <b>13.5.14</b></span><span class="sep" aria-hidden="true">·</span><span>Actualizado el <time datetime="2026-11-29">2026-11-29</time></span><span class="sep" aria-hidden="true">·</span><span>Comprobado con WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Código fuente</a></span></p>
+  <p class="status"><span>Versión <b>13.5.15</b></span><span class="sep" aria-hidden="true">·</span><span>Actualizado el <time datetime="2026-11-29">2026-11-29</time></span><span class="sep" aria-hidden="true">·</span><span>Comprobado con WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Código fuente</a></span></p>
 </div>
 
 <section class="block" id="planner" aria-labelledby="h-planner">
@@ -178,6 +183,7 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
       <h2 id="h-planner">El planificador de ruta</h2>
       <p class="lede">Prepara una ruta de misiones para tu nivel: cuáles coger, en qué orden y cuándo volar, entrenar o entregar. Mientras juegas, vuelve a planificar, así la ruta va a tu paso.</p>
     </header>
+    <figure class="gg-shot"><img src="/shots/route-planner.webp" srcset="/shots/route-planner-480.webp 480w, /shots/route-planner-800.webp 800w, /shots/route-planner-1600.webp 1600w, /shots/route-planner.webp 1920w" sizes="(max-width: 900px) 100vw, 1100px" width="1920" height="1080" alt="El planificador de rutas: tus misiones en el mejor orden, con misiones de grupo, de clase y mazmorras como prefieras." class="cut" loading="lazy" decoding="async"><figcaption class="faint">El planificador de rutas: tus misiones en el mejor orden, con misiones de grupo, de clase y mazmorras como prefieras.</figcaption></figure>
     <div class="grid feats">
       <div class="card" id="gg-panel"><h3>Paso a paso</h3><p>Un pequeño panel muestra el paso en el que estás y una flecha señala el camino. Los pasos se marcan solos cuando los haces.</p></div>
       <div class="card" id="gg-pace"><h3>Tu ritmo</h3><p>Los controles Rapidez, Seguridad e Historia fijan lo que busca la ruta. Di cuánto tiempo puedes jugar y la ruta toma solo lo que cabe y termina en un buen sitio para parar.</p></div>
@@ -227,6 +233,7 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
       <h2 id="h-gold">Formas de ganar oro</h2>
       <p class="lede">Una ventana que enumera formas de ganar oro, las mejores primero, a partir de lo que has visto: los precios de tu casa de subastas, lo que pagan los vendedores, los monstruos que has despojado, las hierbas y menas recogidas y las recetas que conoces.</p>
     </header>
+    <figure class="gg-shot"><img src="/shots/glass-gold.webp" srcset="/shots/glass-gold-480.webp 480w, /shots/glass-gold-800.webp 800w, /shots/glass-gold-1600.webp 1600w, /shots/glass-gold.webp 1920w" sizes="(max-width: 900px) 100vw, 1100px" width="1920" height="1080" alt="Formas de ganar oro, con un tema Cristal: ideas para este personaje a partir de tus bolsas y la casa de subastas, con las bolsas en una sola ventana al lado." class="cut" loading="lazy" decoding="async"><figcaption class="faint">Formas de ganar oro, con un tema Cristal: ideas para este personaje a partir de tus bolsas y la casa de subastas, con las bolsas en una sola ventana al lado.</figcaption></figure>
     <div class="grid feats">
       <div class="card"><h3>Ahora mismo</h3><p>Arriba, algunas cosas que puedes hacer ya, como vender lo que hay en tus bolsas.</p></div>
       <div class="card"><h3>Ideas de todo tipo</h3><p>Vender tus bolsas, y tu banco tal como lo viste por última vez, vender la chatarra, comprar a un vendedor lo que se vende más caro en subasta, fabricar con beneficio, rutas de recolección, monstruos rentables y botín de mazmorras.</p></div>
@@ -362,11 +369,12 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
         <li><a href="/es/press/">Kit de prensa</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
+        <li><a href="https://warcrest-addon.com">Warcrest</a></li>
       </ul>
     </div>
     <div class="foot-row">
       <span>Contacto: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>Versión <b>13.5.14</b></span><span class="sep" aria-hidden="true">·</span><span>Actualizado el <time datetime="2026-11-29">2026-11-29</time></span><span class="sep" aria-hidden="true">·</span><span>Comprobado con WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Código fuente</a></span></p>
+      <p class="status"><span>Versión <b>13.5.15</b></span><span class="sep" aria-hidden="true">·</span><span>Actualizado el <time datetime="2026-11-29">2026-11-29</time></span><span class="sep" aria-hidden="true">·</span><span>Comprobado con WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Código fuente</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="Idioma"><ul><li><a href="/guide-and-gold/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/guide-and-gold/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/guide-and-gold/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/guide-and-gold/" hreflang="es" lang="es" data-code="es" aria-current="true">Español</a></li><li><a href="/ru/guide-and-gold/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/guide-and-gold/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/guide-and-gold/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/guide-and-gold/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/guide-and-gold/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
     <p class="trnote">Esta página se tradujo sin revisión de un hablante nativo. Las correcciones son bienvenidas.</p>

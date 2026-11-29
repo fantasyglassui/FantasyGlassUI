@@ -132,6 +132,11 @@ ol.ex-steps input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; acce
 ol.ex-steps label { cursor: pointer; }
 ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
 #example .how a { white-space: nowrap; }
+
+/* the screenshots under the planner and gold headings */
+.gg-shot { margin: 0 0 28px; max-width: 960px; }
+.gg-shot img { display: block; width: 100%; height: auto; }
+.gg-shot figcaption { margin-top: 8px; font-size: 0.95rem; }
 </style>
 </head>
 <body>
@@ -166,7 +171,7 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
     <a class="btn line" href="/plan/">계획 페이지 열기</a>
   </div>
   <p class="tour-start" id="tour-start" hidden><button class="btn line small" type="button" id="tour-go" aria-haspopup="dialog">짧은 둘러보기 시작</button> <span class="faint">이 페이지를 여섯 단계로, 원하는 속도로 둘러봅니다.</span></p>
-  <p class="status"><span>버전 <b>13.5.14</b></span><span class="sep" aria-hidden="true">·</span><span><time datetime="2026-11-29">2026-11-29</time> 업데이트</span><span class="sep" aria-hidden="true">·</span><span>WoW: Forever <b>1.60.1 (70938)</b> 기준으로 확인</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">소스 코드</a></span></p>
+  <p class="status"><span>버전 <b>13.5.15</b></span><span class="sep" aria-hidden="true">·</span><span><time datetime="2026-11-29">2026-11-29</time> 업데이트</span><span class="sep" aria-hidden="true">·</span><span>WoW: Forever <b>1.60.1 (70938)</b> 기준으로 확인</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">소스 코드</a></span></p>
 </div>
 
 <section class="block" id="planner" aria-labelledby="h-planner">
@@ -176,6 +181,7 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
       <h2 id="h-planner">경로 플래너</h2>
       <p class="lede">레벨에 맞는 퀘스트 경로를 짭니다: 무엇을 받을지, 어떤 순서로 할지, 언제 날아가고 훈련하고 완료할지. 플레이하는 동안 다시 계획하므로 경로가 늘 나를 따라옵니다.</p>
     </header>
+    <figure class="gg-shot"><img src="/shots/route-planner.webp" srcset="/shots/route-planner-480.webp 480w, /shots/route-planner-800.webp 800w, /shots/route-planner-1600.webp 1600w, /shots/route-planner.webp 1920w" sizes="(max-width: 900px) 100vw, 1100px" width="1920" height="1080" alt="경로 계획기: 원하는 대로 파티 퀘스트, 직업 퀘스트, 던전까지 넣어 가장 좋은 순서로 정리한 퀘스트." class="cut" loading="lazy" decoding="async"><figcaption class="faint">경로 계획기: 원하는 대로 파티 퀘스트, 직업 퀘스트, 던전까지 넣어 가장 좋은 순서로 정리한 퀘스트.</figcaption></figure>
     <div class="grid feats">
       <div class="card" id="gg-panel"><h3>한 단계씩</h3><p>작은 패널이 현재 단계를 보여 주고 화살표가 길을 가리킵니다. 단계는 하는 대로 저절로 체크됩니다.</p></div>
       <div class="card" id="gg-pace"><h3>나만의 속도</h3><p>속도, 안전, 이야기 슬라이더로 경로가 무엇을 우선할지 정합니다. 플레이할 수 있는 시간을 정하면 그 안에 맞는 것만 넣고 멈추기 좋은 곳에서 끝납니다.</p></div>
@@ -225,6 +231,7 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
       <h2 id="h-gold">골드 버는 방법</h2>
       <p class="lede">내가 본 것을 바탕으로 골드 버는 방법을 좋은 순서대로 보여 주는 창: 내 경매장의 가격, 상인이 주는 값, 전리품을 얻은 몬스터, 채집한 약초와 광석, 아는 제조법.</p>
     </header>
+    <figure class="gg-shot"><img src="/shots/glass-gold.webp" srcset="/shots/glass-gold-480.webp 480w, /shots/glass-gold-800.webp 800w, /shots/glass-gold-1600.webp 1600w, /shots/glass-gold.webp 1920w" sizes="(max-width: 900px) 100vw, 1100px" width="1920" height="1080" alt="유리 테마의 골드 버는 방법: 가방과 경매장을 바탕으로 한 이 캐릭터의 아이디어, 옆에는 한 창으로 된 가방." class="cut" loading="lazy" decoding="async"><figcaption class="faint">유리 테마의 골드 버는 방법: 가방과 경매장을 바탕으로 한 이 캐릭터의 아이디어, 옆에는 한 창으로 된 가방.</figcaption></figure>
     <div class="grid feats">
       <div class="card"><h3>지금 바로</h3><p>맨 위에는 가방 속 물건 팔기처럼 바로 할 수 있는 몇 가지가 있습니다.</p></div>
       <div class="card"><h3>온갖 종류의 아이디어</h3><p>가방과 마지막으로 본 은행 물건 팔기, 잡동사니 상인에게 팔기, 상인에게 사서 경매장에 더 비싸게 팔기, 이익 나는 제작, 채집 순회, 잡을 만한 몬스터, 던전 전리품.</p></div>
@@ -360,11 +367,12 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
         <li><a href="/ko/press/">보도 자료</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
+        <li><a href="https://warcrest-addon.com">Warcrest</a></li>
       </ul>
     </div>
     <div class="foot-row">
       <span>연락처: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>버전 <b>13.5.14</b></span><span class="sep" aria-hidden="true">·</span><span><time datetime="2026-11-29">2026-11-29</time> 업데이트</span><span class="sep" aria-hidden="true">·</span><span>WoW: Forever <b>1.60.1 (70938)</b> 기준으로 확인</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">소스 코드</a></span></p>
+      <p class="status"><span>버전 <b>13.5.15</b></span><span class="sep" aria-hidden="true">·</span><span><time datetime="2026-11-29">2026-11-29</time> 업데이트</span><span class="sep" aria-hidden="true">·</span><span>WoW: Forever <b>1.60.1 (70938)</b> 기준으로 확인</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">소스 코드</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="언어"><ul><li><a href="/guide-and-gold/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/guide-and-gold/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/guide-and-gold/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/guide-and-gold/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/guide-and-gold/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/guide-and-gold/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/guide-and-gold/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/guide-and-gold/" hreflang="ko" lang="ko" data-code="ko" aria-current="true">한국어</a></li><li><a href="/zh/guide-and-gold/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
     <p class="trnote">이 페이지는 원어민 검토 없이 번역되었습니다. 수정 제안을 환영합니다.</p>

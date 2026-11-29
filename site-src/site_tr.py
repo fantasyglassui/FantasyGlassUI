@@ -4150,4 +4150,15 @@ SITE.update({
  "같은 유리 스타일의 WoW Forever 퀘스트 가이드: 다음 단계와 그곳을 가리키는 화살표를 보여 주고, 퀘스트를 받고 완료하고 보고하면 알아서 다음으로 넘어갑니다. Fantasy Glass UI 테마와 어울립니다. 무료이며, 얼라이언스와 호드를 위한 12-60 전체 캠페인이 있습니다.",
  "一款同样玻璃风格的 WoW Forever 任务指南：显示你的下一步和指向它的箭头，你接受、完成和交付任务时会自动前进。与你的 Fantasy Glass UI 主题相配。免费，并有面向联盟和部落的完整 12-60 战役。"),
 "Visit AetherGuide": ("AetherGuide besuchen", "Découvrir AetherGuide", "Visitar AetherGuide", "Перейти к AetherGuide", "Visitar o AetherGuide", "Visita AetherGuide", "AetherGuide 둘러보기", "访问 AetherGuide"),
+"One window for the whole guild.": ("Ein Fenster für die ganze Gilde.", "Une seule fenêtre pour toute la guilde.", "Una ventana para todo el gremio.", "Одно окно для всей гильдии.", "Uma janela para a guilda inteira.", "Una finestra per tutta la gilda.", "길드 전체를 위한 하나의 창.", "一个窗口，服务整个公会。"),
+"A free guild add-on for WoW Forever: raid sign-ups, DKP loot auctions, PvP kill alerts and a war board, guild events, polls and achievements, shared between guildmates with no website or server to set up.": (
+ "Ein kostenloses Gilden-Add-on für WoW Forever: Raidanmeldungen, DKP-Beuteauktionen, PvP-Kill-Meldungen und ein Kriegsbrett, Gildenevents, Umfragen und Erfolge, geteilt zwischen Gildenmitgliedern, ohne Website oder Server einzurichten.",
+ "Un add-on de guilde gratuit pour WoW Forever : inscriptions aux raids, enchères de butin DKP, alertes de victimes JcJ et tableau de guerre, événements de guilde, sondages et hauts faits, partagés entre membres de la guilde sans site ni serveur à installer.",
+ "Un accesorio de hermandad gratuito para WoW Forever: inscripciones a bandas, subastas de botín DKP, avisos de muertes JcJ y un tablero de guerra, eventos de hermandad, encuestas y logros, compartidos entre los miembros sin web ni servidor que configurar.",
+ "Бесплатный гильдейский аддон для WoW Forever: запись в рейды, DKP-аукционы добычи, оповещения об убийствах в PvP и доска войны, события гильдии, опросы и достижения — общие для всех соигроков без сайта и сервера.",
+ "Um add-on de guilda gratuito para WoW Forever: inscrições em raides, leilões de saque por DKP, alertas de abates JxJ e um quadro de guerra, eventos da guilda, enquetes e conquistas, compartilhados entre os membros sem site nem servidor para configurar.",
+ "Un add-on di gilda gratuito per WoW Forever: iscrizioni alle incursioni, aste del bottino DKP, avvisi di uccisioni PvP e una bacheca di guerra, eventi di gilda, sondaggi e imprese, condivisi tra i membri senza sito né server da configurare.",
+ "WoW Forever용 무료 길드 애드온: 공격대 신청, DKP 전리품 경매, PvP 처치 알림과 전쟁 게시판, 길드 행사, 투표, 업적을 웹사이트나 서버 설정 없이 길드원끼리 공유합니다.",
+ "一款免费的 WoW Forever 公会插件：团队报名、DKP 战利品拍卖、PvP 击杀提醒和战争面板、公会活动、投票和成就，在公会成员之间共享，无需搭建网站或服务器。"),
+"Visit Warcrest": ("Warcrest besuchen", "Découvrir Warcrest", "Visitar Warcrest", "Перейти к Warcrest", "Visitar o Warcrest", "Visita Warcrest", "Warcrest 둘러보기", "访问 Warcrest"),
 })
