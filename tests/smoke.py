@@ -7300,6 +7300,13 @@ try("13.5.8: the Alliance guides ship with the add-on", function()
     -- the first guide starts on Zephras Isle with Coming of Age
     local first = ns.builtinGuides["Skyborne 1-14 (Zephras Isle)"].steps[1]
     if first.kind ~= "accept" or first.quest ~= 92460 or first.map ~= 2521 then error("the 1-14 guide starts with Coming of Age on Zephras Isle") end
+    -- (13.5.10) the Night Elves' boat note opens 14-60 for Night Elves only; a Skyborne starts on Westfall's quests
+    local boat = ns.builtinGuides["Alliance 14-60"].steps[1]
+    if boat.kind ~= "note" or not (boat.only and boat.only.NIGHTELF) then error("the boat note is marked for Night Elves") end
+    if ns.GuideStepMine(boat, W("SHAMAN", "SKYBORNE")) or not ns.GuideStepMine(boat, W("DRUID", "NIGHTELF")) then error("only Night Elves see the boat note") end
+    for i, s in ipairs(ns.builtinGuides["Alliance 14-60"].steps) do
+        if s.kind == "note" and not s.only and (s.text or ""):find("Night Elves") then error("14-60 step " .. i .. " speaks to Night Elves without their mark") end
+    end
 end)
 try("10.3: quest guides", function()
     local P = ns.GuideParseLine

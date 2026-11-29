@@ -949,7 +949,7 @@ turnin 92741 Unwelcome Visitors | Iaadaria Bitterwind @ 2521:66.3,79.5
 note Next: take the airship from Zephras Isle to Alterac Mountains, make your way to Stormwind City, and follow the Alliance 14-60 guide
 ]==] },
     { name = "Alliance 14-60", text = [==[
-note Night Elves: take the boat from Auberdine (Darkshore) to Stormwind Harbor first
+[NIGHTELF] note Take the boat from Auberdine (Darkshore) to Stormwind Harbor first
 accept 9 The Killing Fields | Farmer Saldean @ 1436:56.0,31.2
 accept 109 Report to Gryan Stoutmantle | Farmer Saldean @ 1436:56.0,31.2
 accept 22 Goretusk Liver Pie | Salma Saldean @ 1436:56.4,30.5

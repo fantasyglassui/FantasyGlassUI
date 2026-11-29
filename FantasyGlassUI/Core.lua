@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 _G.FantasyGlassUI = ns
-ns.version = "13.5.9"
+ns.version = "13.5.10"
 ns.author = "DustyMouse"
 
 ns.modules = {}
@@ -1698,6 +1698,7 @@ end
 
 -- What's new: shown once after an update (never on a first install, where the setup opens instead).
 ns.whatsNew = {
+    { "13.5.10", { "The Alliance 14-60 guide no longer starts with the Night Elves' boat note for everyone: only Night Elves see it, and everyone else starts on the Westfall quests." } },
     { "13.5.9", { "Lighter while you play: nameplates check only your target's plate for the target edge, closed windows and the info bar no longer do work every frame, buff icons out of sight are left alone, and the Celestial sky holds still during fights." } },
     { "13.5.8", { "Levelling guides for every Alliance race now come with the add-on: one for each start (Human, Dwarf and Gnome, Night Elf, Skyborne) from 1 to 14, then Alliance 14-60. Class and race quests are in, and you only see your own. Open the quest guides and pick one." } },
     { "13.5.7", { "Auction prices are kept again on WoW: Forever. The game gives no realm name there, and without one no price was stored, so tooltips, Sell now and Hold hints, and the gold ideas at the auction house had nothing to go on. Press Scan prices once to fill them. Scan prices and Worth selling now sit outside the auction house's right edge, clear of Auctionator's tabs." } },

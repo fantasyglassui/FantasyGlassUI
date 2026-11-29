@@ -2,6 +2,12 @@
 
 The releases published on CurseForge. Each lists what changed since the release before it.
 
+## 13.5.10
+
+- Guides: Alliance 14-60 opened with "Night Elves: take the boat from Auberdine…", a note every race saw first
+  (a Skyborne in Stormwind was told to sail from Darkshore). It is now `[NIGHTELF] note Take the boat…`, passed by
+  everyone else, who start on the Westfall quests.
+
 ## 13.5.9
 
 - Speed, from a /fgui perf report in Stormwind (7 ms a second for the whole add-on):
