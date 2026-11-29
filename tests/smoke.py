@@ -10001,6 +10001,68 @@ try("Nameplates: our own bar stands in for the game's, and takes what the game p
     bar:SetStatusBarColor(0.9, 0.1, 0.1)
     if env.hooksecurefunc and got ~= nil and got ~= 0.9 then error("the color was not passed on") end
 end)
+try("13.5.12: dungeon quests in Alliance 14-60, each dungeon skippable, all of them behind one switch", function()
+    -- the mark: read, written back first, and not a race
+    local st = ns.GuideParseLine("[WARRIOR,DUNGEON1581] accept 166 The Defias Brotherhood | Gryan Stoutmantle @ 1436:56.3,47.6")
+    if not st or st.dungeonZone ~= 1581 or not st.dungeonMarked or not (st.only and st.only.WARRIOR) or st.only.DUNGEON1581 then error("the dungeon mark is read") end
+    if ns.GuideLine(st) ~= "[DUNGEON1581,WARRIOR] accept 166 The Defias Brotherhood | Gryan Stoutmantle @ 1436:56.3,47.6" then error("written back: " .. ns.GuideLine(st)) end
+    local plain = ns.GuideParseLine("[DUNGEON1581] turnin 167 Oh Brother. . . | Wilder Thistlenettle @ 1453:70.3,40.8")
+    if plain.only ~= nil or ns.GuideDungeonOf(plain) ~= 1581 then error("a dungeon mark alone marks no class or race") end
+    if not ns.GuideStepMine(plain, { classFile = "MAGE", raceFile = "GNOME" }) then error("a dungeon step is everyone's") end
+    local run = ns.GuideParseLine("[DUNGEON1581] dungeon 36 1581 Run The Deadmines @ 1436:43.0,72.0")
+    if run.kind ~= "dungeon" or run.instance ~= 36 or ns.GuideDungeonOf(run) ~= 1581 then error("the run step") end
+    -- the switch off: the marked steps are passed by; the planned route's own dungeon steps are not
+    local keep = ns.db.guideDungeons
+    local w = { completed = function() return false end, ready = function() return false end, onQuest = function() return false end }
+    ns.db.guideDungeons = false
+    if not ns.GuideStepDone(plain, w, false) then error("switched off, a dungeon step is passed") end
+    if ns.GuideStepDone({ kind = "turnin", quest = 167, dungeonZone = 1581 }, w, false) then error("a planned step is the planner's switch's") end
+    ns.db.guideDungeons = true
+    if ns.GuideStepDone(plain, w, false) then error("switched on, it waits for the hand-in") end
+    ns.db.guideDungeons = keep
+    -- the guide: blocks of quests, a group, the run, hand-ins
+    local steps = ns.builtinGuides["Alliance 14-60"].steps
+    local blocks, kinds = {}, {}
+    for _, s in ipairs(steps) do
+        local z = ns.GuideDungeonOf(s)
+        if z then
+            if not s.dungeonMarked then error("a dungeon step without its mark") end
+            blocks[z] = true
+            kinds[z] = kinds[z] or {}
+            kinds[z][s.kind] = true
+        end
+    end
+    local n = 0
+    for z in pairs(blocks) do
+        n = n + 1
+        local k = kinds[z]
+        if not (k.accept and k.group and k.dungeon and k.turnin) then error("dungeon " .. z .. " is missing a part") end
+    end
+    if n < 5 or not blocks[1581] then error("too few dungeons: " .. n) end
+    -- Skip this dungeon: the whole block from here is passed over
+    local keepG, keepS = ns.root.guides, ns.root.guideState
+    ns.root.guides, ns.root.guideState = nil, nil
+    local text = table.concat({
+        "accept 1 One | A @ 1436:50,50",
+        "[DUNGEON1581] accept 167 Oh Brother | B @ 1453:70,40",
+        "[DUNGEON1581] group 36 1581 Find a group @ 1436:43,72",
+        "[DUNGEON1581] dungeon 36 1581 Run it @ 1436:43,72",
+        "[DUNGEON1581] turnin 167 Oh Brother | B @ 1453:70,40",
+        "turnin 1 One | A @ 1436:50,50" }, "\n")
+    local g = ns.GuideParse(text, "Dungeon test")
+    ns:GuideSave(g)
+    ns:GuideFollow("Dungeon test")
+    ns.GuideState().at = 2
+    if not ns.GuideSkipDungeon(ns:GuideGet("Dungeon test").steps[2]) then error("skipping the dungeon") end
+    local sk = ns.GuideState().skipped or {}
+    if not (sk[2] and sk[3] and sk[4] and sk[5]) or sk[6] then error("the block is passed over, and only the block") end
+    local entries = ns.GuidePanelEntries(ns:GuideGet("Dungeon test").steps[3], true)
+    local offered = false
+    for _, e in ipairs(entries) do if e[1] == "Skip this dungeon" then offered = true end end
+    if not offered then error("the panel's ... offers Skip this dungeon on a written guide") end
+    ns:GuideStop()
+    ns.root.guides, ns.root.guideState = keepG, keepS
+end)
 try("13.5.11: our plate bar follows the game's color, and the game's color comes back after the threat", function()
     local function Bar(r, g, b)
         local t = { c = { r, g, b } }

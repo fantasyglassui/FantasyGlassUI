@@ -8,6 +8,12 @@ local _, ns = ...
 -- group or a dungeon needs are left out; race and class quests are in, marked [HUMAN] or [WARRIOR] so only
 -- those characters see them (Guide.lua passes the rest by). Where nothing is left at your level, a
 -- "level" step says so, with a dungeon that suits it.
+-- (13.5.12) Alliance 14-60 has a block for each dungeon with quests for everyone: its quests taken out in the world,
+-- a group, the run, the hand-ins, every step marked [DUNGEON<area id>]. Skip this dungeon passes a block; Dungeon
+-- quests in guides (the planner window) off passes them all. The blocks count no experience towards the guide's
+-- levels, so the guide is the same with them or without.
+-- (13.5.13) It goes through The Barrens and Mount Hyjal as well. Shen'dralas is left to the route planner: its
+-- quests follow the Magram or Gelkis centaur chains, and which one is yours depends on the clan you side with.
 -- They are parsed the first time they are looked at, so a character who never opens them pays nothing.
 ------------------------------------------------------------------------------------------
 
@@ -1089,6 +1095,24 @@ turnin 98387 Blackrock Blockade | Marshal Marris @ 1433:28.4,49.0
 accept 91 Solomon's Law | Bailiff Conacher @ 1433:24.6,44.3
 do 91 Solomon's Law | Bring 10 Shadowhide Pendants to Bailiff Conacher in the Lakeshire… @ 1433:73.8,47.4
 turnin 91 Solomon's Law | Bailiff Conacher @ 1433:24.6,44.3
+[DUNGEON1581] note Dungeon: The Deadmines, levels 17 to 26. Not for you? Skip this dungeon in the ... menu.
+[DUNGEON1581] accept 167 Oh Brother. . . | Wilder Thistlenettle @ 1453:70.3,40.8
+[DUNGEON1581] accept 168 Collecting Memories | Wilder Thistlenettle @ 1453:70.3,40.8
+[DUNGEON1581] accept 2040 Underground Assault | Shoni the Shilent @ 1453:62.6,34.1
+[DUNGEON1581] group 36 1581 Find a group for The Deadmines @ 1436:43.0,72.0
+[DUNGEON1581] dungeon 36 1581 Run The Deadmines: its quests are done inside @ 1436:43.0,72.0
+[DUNGEON1581] turnin 167 Oh Brother. . . | Wilder Thistlenettle @ 1453:70.3,40.8
+[DUNGEON1581] turnin 168 Collecting Memories | Wilder Thistlenettle @ 1453:70.3,40.8
+[DUNGEON1581] turnin 2040 Underground Assault | Shoni the Shilent @ 1453:62.6,34.1
+[DUNGEON718] note Dungeon: Wailing Caverns, levels 17 to 24. Not for you? Skip this dungeon in the ... menu.
+[DUNGEON718] accept 959 Trouble at the Docks | Crane Operator Bigglefuzz @ 1413:63.1,37.6
+[DUNGEON718] accept 1487 Deviate Eradication | Ebru @ 1413:46.0,35.7
+[DUNGEON718] accept 1486 Deviate Hides | Nalpak @ 1413:46.0,35.7
+[DUNGEON718] group 43 718 Find a group for Wailing Caverns @ 1413:46.0,36.0
+[DUNGEON718] dungeon 43 718 Run Wailing Caverns: its quests are done inside @ 1413:46.0,36.0
+[DUNGEON718] turnin 1487 Deviate Eradication | Ebru @ 1413:46.0,35.7
+[DUNGEON718] turnin 1486 Deviate Hides | Nalpak @ 1413:46.0,35.7
+[DUNGEON718] turnin 959 Trouble at the Docks | Crane Operator Bigglefuzz @ 1413:63.1,37.6
 note Travel to Duskwood
 accept 163 Raven Hill | Elaine Carevin @ 1431:75.3,48.8
 accept 164 Deliveries to Sven | Elaine Carevin @ 1431:75.3,48.8
@@ -1274,6 +1298,7 @@ do 86574 Stonetalon Supply Run | Collect 6 Stonetalon Supplies from Pridewing Wy
 do 1071 A Gnome's Respite | Kill 10 Venture Co. Loggers, and 10 Venture Co. Deforesters and… @ 1442:66.4,52.3
 do 1093 Super Reaper 6000 | Get the Super Reaper 6000 Blueprints for Ziz Fizziks in the… @ 1442:67.1,52.4
 turnin 1093 Super Reaper 6000 | Ziz Fizziks @ 1442:59.0,62.6
+accept 1094 Further Instructions | Ziz Fizziks @ 1442:59.0,62.6
 turnin 1071 A Gnome's Respite | Gaxim Rustfizzle @ 1442:59.5,67.2
 turnin 1056 Journey to Stonetalon Peak | Keeper Albagorm @ 1442:37.1,8.1
 accept 1057 Reclaiming the Charred Vale | Keeper Albagorm @ 1442:37.1,8.1
@@ -1399,6 +1424,24 @@ do 275 Blisters on The Land | Kill 8 Fen Creepers, then return to Rethiel the Gr
 turnin 275 Blisters on The Land | Rethiel the Greenwarden @ 1437:56.4,40.4
 do 98245 Razormaw Needling | Collect 10 Razormaw Incisors for Howin Kindfeather. @ 1437:67.6,31.6
 turnin 98245 Razormaw Needling | Howin Kindfeather @ 1437:49.6,42.0
+[DUNGEON719] note Dungeon: Blackfathom Deeps, levels 24 to 32. Not for you? Skip this dungeon in the ... menu.
+[DUNGEON719] accept 971 Knowledge in the Deeps | Gerrig Bonegrip @ 1455:50.8,5.6
+[DUNGEON719] accept 1199 Twilight Falls | Argent Guard Manados @ 1457:55.2,24.0
+[DUNGEON719] group 48 719 Find a group for Blackfathom Deeps @ 1440:14.0,14.0
+[DUNGEON719] dungeon 48 719 Run Blackfathom Deeps: its quests are done inside @ 1440:14.0,14.0
+[DUNGEON719] turnin 971 Knowledge in the Deeps | Gerrig Bonegrip @ 1455:50.8,5.6
+[DUNGEON719] turnin 1199 Twilight Falls | Argent Guard Manados @ 1457:55.2,24.0
+[DUNGEON717] note Dungeon: The Stockade, levels 24 to 32. Not for you? Skip this dungeon in the ... menu.
+[DUNGEON717] accept 377 Crime and Punishment | Councilman Millstipe @ 1431:71.9,47.8
+[DUNGEON717] accept 386 What Comes Around... | Guard Berton @ 1433:21.2,46.6
+[DUNGEON717] accept 387 Quell The Uprising | Warden Thelwater @ 1453:51.5,69.4
+[DUNGEON717] accept 388 The Color of Blood | Nikova Raskol @ 1453:73.8,54.6
+[DUNGEON717] group 34 717 Find a group for The Stockade @ 1453:41.0,57.0
+[DUNGEON717] dungeon 34 717 Run The Stockade: its quests are done inside @ 1453:41.0,57.0
+[DUNGEON717] turnin 387 Quell The Uprising | Warden Thelwater @ 1453:51.5,69.4
+[DUNGEON717] turnin 388 The Color of Blood | Nikova Raskol @ 1453:73.8,54.6
+[DUNGEON717] turnin 377 Crime and Punishment | Councilman Millstipe @ 1431:71.9,47.8
+[DUNGEON717] turnin 386 What Comes Around... | Guard Berton @ 1433:21.2,46.6
 note Travel to Stormwind City
 turnin 2041 Speak with Shoni | Shoni the Shilent @ 1453:62.6,34.1
 [DWARF,PRIEST] accept 5641 A Lack of Fear | High Priestess Laurena @ 1453:49.5,44.6
@@ -1550,6 +1593,19 @@ turnin 1105 Hardened Shells | Wizzle Brassbolts @ 1441:78.1,77.1
 turnin 1175 A Bump in the Road | Trackmaster Zherin @ 1441:81.6,78.0
 do 1110 Rocket Car Parts | Bring 30 Rocket Car Parts to Kravel Koalbeard in the Shimmering Flats. @ 1441:73.2,68.7
 turnin 1110 Rocket Car Parts | Kravel Koalbeard @ 1441:77.8,77.3
+note Travel to The Barrens
+turnin 1094 Further Instructions | Sputtervalve @ 1413:63.0,37.2
+accept 1095 Further Instructions | Sputtervalve @ 1413:63.0,37.2
+accept 1483 Ziz Fizziks | Sputtervalve @ 1413:63.0,37.2
+accept 1221 Blueleaf Tubers | Mebok Mizzyrix @ 1413:62.4,37.6
+do 1221 Blueleaf Tubers | Grab a Crate with Holes. @ 1413:62.3,37.6
+turnin 1221 Blueleaf Tubers | Mebok Mizzyrix @ 1413:62.4,37.6
+note Travel to Stonetalon Mountains
+turnin 1095 Further Instructions | Ziz Fizziks @ 1442:59.0,62.6
+turnin 1483 Ziz Fizziks | Ziz Fizziks @ 1442:59.0,62.6
+accept 1096 Gerenzo Wrenchwhistle | Ziz Fizziks @ 1442:59.0,62.6
+do 1096 Gerenzo Wrenchwhistle | Bring Gerenzo Wrenchwhistle's Mechanical Arm to Ziz Fizziks in the… @ 1442:62.7,40.2
+turnin 1096 Gerenzo Wrenchwhistle | Ziz Fizziks @ 1442:59.0,62.6
 level 30 | Run Gnomeregan (Dun Morogh) with a group, or kill monsters in this zone, until level 30
 note Take the boat from Theramore to Menethil Harbor, or from Auberdine to Stormwind Harbor, then head for Stranglethorn Vale
 accept 186 Tiger Mastery | Ajeck Rouack @ 1434:35.6,10.6
@@ -1611,6 +1667,15 @@ turnin 690 Malin's Request | Skuerto @ 1417:46.6,47.0
 accept 681 Northfold Manor | Captain Nials @ 1417:45.8,47.6
 do 681 Northfold Manor | Kill 10 Syndicate Highwaymen and 6 Syndicate Mercenaries. @ 1417:33.6,29.2
 turnin 681 Northfold Manor | Captain Nials @ 1417:45.8,47.6
+[DUNGEON721] note Dungeon: Gnomeregan, levels 29 to 38. Not for you? Skip this dungeon in the ... menu.
+[DUNGEON721] accept 2924 Essential Artificials | Klockmort Spannerspan @ 1455:67.9,46.1
+[DUNGEON721] accept 2929 The Grand Betrayal | High Tinker Mekkatorque @ 1455:68.8,49.0
+[DUNGEON721] accept 2928 Gyrodrillmatic Excavationators | Shoni the Shilent @ 1453:62.6,34.1
+[DUNGEON721] group 90 721 Find a group for Gnomeregan @ 1426:24.0,38.0
+[DUNGEON721] dungeon 90 721 Run Gnomeregan: its quests are done inside @ 1426:24.0,38.0
+[DUNGEON721] turnin 2924 Essential Artificials | Klockmort Spannerspan @ 1455:67.9,46.1
+[DUNGEON721] turnin 2929 The Grand Betrayal | High Tinker Mekkatorque @ 1455:68.8,49.0
+[DUNGEON721] turnin 2928 Gyrodrillmatic Excavationators | Shoni the Shilent @ 1453:62.6,34.1
 note Travel to Stranglethorn Vale
 turnin 98463 Talk of the Town | Nixxrax Fillamug @ 1434:27.0,77.2
 accept 189 Bloodscalp Ears | Kebok @ 1434:27.0,77.1
@@ -1661,6 +1726,13 @@ turnin 1319 The Black Shield | Caz Twosprocket @ 1445:64.8,50.4
 accept 1320 The Black Shield | Caz Twosprocket @ 1445:64.8,50.4
 turnin 1320 The Black Shield | Captain Garran Vimes @ 1445:68.2,48.6
 level 32 | Run Gnomeregan (Dun Morogh) with a group, or kill monsters in this zone, until level 32
+[DUNGEON796] note Dungeon: Scarlet Monastery, levels 26 to 45. Not for you? Skip this dungeon in the ... menu.
+[DUNGEON796] accept 1050 Mythology of the Titans | Librarian Mae Paledust @ 1455:75.0,12.5
+[DUNGEON796] accept 96800 Past Due | Magus Olvek @ 1416:9.4,62.4
+[DUNGEON796] group 189 796 Find a group for Scarlet Monastery @ 1420:84.0,35.0
+[DUNGEON796] dungeon 189 796 Run Scarlet Monastery: its quests are done inside @ 1420:84.0,35.0
+[DUNGEON796] turnin 1050 Mythology of the Titans | Librarian Mae Paledust @ 1455:75.0,12.5
+[DUNGEON796] turnin 96800 Past Due | Magus Olvek @ 1416:9.4,62.4
 accept 1177 Hungry! | Mudcrush Durtfeet @ 1445:35.1,38.3
 do 1177 Hungry! | Mudcrush Durtfeet in northern Dustwallow wants 8 Mirefin Heads. @ 1445:57.5,14.7
 turnin 1177 Hungry! | Mudcrush Durtfeet @ 1445:35.1,38.3
@@ -1842,6 +1914,15 @@ turnin 1363 Mazen's Behest | Acolyte Dellis @ 1453:51.4,73.8
 turnin 1246 The Missing Diplomat | Dashel Stonefist @ 1453:74.3,59.2
 level 38 | Run Razorfen Downs (The Barrens) with a group, or kill monsters in this zone, until level 38
 level 39 | Run Razorfen Downs (The Barrens) with a group, or kill monsters in this zone, until level 39
+[DUNGEON722] note Dungeon: Razorfen Downs, levels 37 to 46. Not for you? Skip this dungeon in the ... menu.
+[DUNGEON722] accept 3636 Bring the Light | Archbishop Benedictus @ 1453:50.3,45.5
+[DUNGEON722] accept 6626 A Host of Evil | Myriam Moonsinger @ 1413:49.0,94.9
+[DUNGEON722] accept 96773 The Coldbringer's Eye | Archmage Lan'dalock @ 1416:15.4,74.0
+[DUNGEON722] group 129 722 Find a group for Razorfen Downs @ 1413:50.0,93.0
+[DUNGEON722] dungeon 129 722 Run Razorfen Downs: its quests are done inside @ 1413:50.0,93.0
+[DUNGEON722] turnin 6626 A Host of Evil | Myriam Moonsinger @ 1413:49.0,94.9
+[DUNGEON722] turnin 3636 Bring the Light | Archbishop Benedictus @ 1453:50.3,45.5
+[DUNGEON722] turnin 96773 The Coldbringer's Eye | Archmage Lan'dalock @ 1416:15.4,74.0
 note Travel to Stranglethorn Vale
 accept 209 Skullsplitter Tusks | Kebok @ 1434:27.0,77.1
 accept 604 The Bloodsail Buccaneers | Fleet Master Seahorn @ 1434:27.2,77.0
@@ -2004,6 +2085,15 @@ turnin 86616 Repurposed Totems | Farseer Maret Firetend @ 1425:14.4,42.6
 do 2877 Skulk Rock Clean-up | Kill 10 Green Sludges and 10 Jade Oozes, and then report back to… @ 1425:56.0,42.7
 turnin 2877 Skulk Rock Clean-up | Fraggar Thundermantle @ 1425:14.8,44.6
 level 46 | Run Zul'Farrak (Tanaris) with a group, or kill monsters in this zone, until level 46
+[DUNGEON1176] note Dungeon: Zul'Farrak, levels 44 to 54. Not for you? Skip this dungeon in the ... menu.
+[DUNGEON1176] accept 2768 Divino-matic Rod | Chief Engineer Bilgewhizzle @ 1446:52.5,28.5
+[DUNGEON1176] accept 3042 Troll Temper | Trenton Lighthammer @ 1446:51.4,28.8
+[DUNGEON1176] accept 2846 Tiara of the Deep | Tabetha @ 1445:46.1,57.1
+[DUNGEON1176] group 209 1176 Find a group for Zul'Farrak @ 1446:39.0,21.0
+[DUNGEON1176] dungeon 209 1176 Run Zul'Farrak: its quests are done inside @ 1446:39.0,21.0
+[DUNGEON1176] turnin 3042 Troll Temper | Trenton Lighthammer @ 1446:51.4,28.8
+[DUNGEON1176] turnin 2768 Divino-matic Rod | Chief Engineer Bilgewhizzle @ 1446:52.5,28.5
+[DUNGEON1176] turnin 2846 Tiara of the Deep | Tabetha @ 1445:46.1,57.1
 note Travel to Blasted Lands
 accept 2581 Snickerfang Jowls | Bloodmage Drazial @ 1419:50.5,14.2
 accept 2583 A Boar's Vitality | Bloodmage Drazial @ 1419:50.5,14.2
@@ -2022,6 +2112,19 @@ turnin 2601 The Basilisk's Bite | Bloodmage Lynnore @ 1419:50.6,14.3
 turnin 2603 Vulture's Vigor | Bloodmage Lynnore @ 1419:50.6,14.3
 level 47 | Run Maraudon (Desolace) with a group, or kill monsters in this zone, until level 47
 level 48 | Run Maraudon (Desolace) with a group, or kill monsters in this zone, until level 48
+[DUNGEON2100] note Dungeon: Maraudon, levels 46 to 55. Not for you? Skip this dungeon in the ... menu.
+[DUNGEON2100] accept 7028 Twisted Evils | Willow @ 1443:62.2,39.6
+[DUNGEON2100] accept 7065 Corruption of Earth and Seed | Keeper Marandis @ 1443:63.8,10.7
+[DUNGEON2100] accept 7041 Vyletongue Corruption | Talendria @ 1443:68.5,8.9
+[DUNGEON2100] accept 7067 The Pariah's Instructions | Centaur Pariah @ 1443:50.4,86.7
+[DUNGEON2100] accept 7070 Shadowshard Fragments | Archmage Tervosh @ 1445:66.4,49.3
+[DUNGEON2100] group 349 2100 Find a group for Maraudon @ 1443:29.0,62.0
+[DUNGEON2100] dungeon 349 2100 Run Maraudon: its quests are done inside @ 1443:29.0,62.0
+[DUNGEON2100] turnin 7067 The Pariah's Instructions | Centaur Pariah @ 1443:50.4,86.7
+[DUNGEON2100] turnin 7028 Twisted Evils | Willow @ 1443:62.2,39.6
+[DUNGEON2100] turnin 7065 Corruption of Earth and Seed | Keeper Marandis @ 1443:63.8,10.7
+[DUNGEON2100] turnin 7041 Vyletongue Corruption | Talendria @ 1443:68.5,8.9
+[DUNGEON2100] turnin 7070 Shadowshard Fragments | Archmage Tervosh @ 1445:66.4,49.3
 note Travel to The Hinterlands
 accept 81786 Hinterlands Mission I: Defeat Moonkin | Field Captain Korlian @ 1425:61.4,34.4
 accept 81787 Hinterlands Mission II: Defeat Giant Turtles | Field Captain Korlian @ 1425:61.4,34.4
@@ -2220,7 +2323,26 @@ turnin 5542 Demon Dogs | Tirion Fordring @ 1423:5.2,35.6
 turnin 5544 Carrion Grubbage | Tirion Fordring @ 1423:5.2,35.6
 level 53 | Run Blackrock Depths (Searing Gorge) with a group, or kill monsters in this zone, until level 53
 level 54 | Run Blackrock Depths (Searing Gorge) with a group, or kill monsters in this zone, until level 54
-note Take the boat from Menethil Harbor (Wetlands) to Theramore, or from Stormwind Harbor to Auberdine, then head for Winterspring
+note Take the boat from Menethil Harbor (Wetlands) to Theramore, or from Stormwind Harbor to Auberdine, then head for Mount Hyjal
+accept 90865 Eyes of the Watchers | Eluneth @ 2482:18.4,61.8
+accept 96674 Ewe Wandered Off | Mirt @ 2482:15.8,52.6
+turnin 96674 Ewe Wandered Off | Mirt @ 2482:15.8,52.6
+accept 95027 Feathers in Flight | Hnaz Blunderflame @ 2482:15.6,50.2
+accept 93615 Kits and Cats | Shalla'kal @ 2482:31.4,50.0
+turnin 93615 Kits and Cats | Shalla'kal @ 2482:31.4,50.0
+accept 96979 Sacred Refreshment | Galvinquam Leafsyre @ 2482:32.6,54.2
+turnin 96979 Sacred Refreshment | Galvinquam Leafsyre @ 2482:32.6,54.2
+do 90865 Eyes of the Watchers | Retrieve 8 Watcher's Eyes for Eluneth. @ 2482:23.9,52.5
+turnin 90865 Eyes of the Watchers | Eluneth @ 2482:18.8,61.8
+accept 93952 Balance Through Strength | Brerufa @ 2482:20.8,71.4
+do 93952 Balance Through Strength | Defeat 9 Deadwood Den Guardians and return to Brerufa. @ 2482:24.0,66.8
+turnin 93952 Balance Through Strength | Brerufa @ 2482:20.8,71.4
+do 95027 Feathers in Flight | Head south into the valley and collect owl feathers from their nests. @ 2482:27.2,76.8
+accept 95317 Notation, Notation, Notation | Curious Crow @ 2482:48.4,85.8
+do 95317 Notation, Notation, Notation | Find 12 Fel Ash Experimentation Notes. @ 2482:42.8,71.8
+turnin 95317 Notation, Notation, Notation | Curious Crow @ 2482:48.4,85.8
+turnin 95027 Feathers in Flight | Hnaz Blunderflame @ 2482:15.6,50.2
+note Travel to Winterspring
 accept 3783 Are We There, Yeti? | Umi Rumplesnicker @ 1452:60.9,37.6
 accept 6603 Trouble in Winterspring! | Meggi Peppinrocker @ 1452:60.7,38.2
 accept 5244 The Ruins of Kel'Theril | Wynd Nightchaser @ 1452:52.0,30.4
@@ -2277,6 +2399,17 @@ turnin 8654 Primestone the Elder | Elder Primestone @ 1451:21.1,10.5
 turnin 8279 The Twilight Lexicon | Hermit Ortell @ 1451:67.2,69.8
 accept 8287 A Terrible Purpose | Hermit Ortell @ 1451:67.2,69.8
 turnin 8287 A Terrible Purpose | Commander Mar'alith @ 1451:49.2,34.2
+note Travel to The Barrens
+accept 8680 Windtotem the Elder | Elder Windtotem @ 1413:62.7,36.7
+turnin 8680 Windtotem the Elder | Elder Windtotem @ 1413:62.7,36.7
+accept 96339 Legacy Reward: Replica Ironforge Air Rifle | Innkeeper Wiley @ 1413:62.0,39.4
+turnin 96339 Legacy Reward: Replica Ironforge Air Rifle | Innkeeper Wiley @ 1413:62.0,39.4
+accept 96383 Legacy Reward: Spectral Bear Cub | Innkeeper Wiley @ 1413:62.0,39.4
+turnin 96383 Legacy Reward: Spectral Bear Cub | Innkeeper Wiley @ 1413:62.0,39.4
+accept 8717 Moonwarden the Elder | Elder Moonwarden @ 1413:51.4,30.7
+turnin 8717 Moonwarden the Elder | Elder Moonwarden @ 1413:51.4,30.7
+accept 8686 High Mountain the Elder | Elder High Mountain @ 1413:45.1,57.9
+turnin 8686 High Mountain the Elder | Elder High Mountain @ 1413:45.1,57.9
 note Travel to Winterspring
 accept 4861 Enraged Wildkin | Jaron Stoneshaper @ 1452:52.1,30.4
 accept 8672 Stonespire the Elder | Elder Stonespire @ 1452:61.5,37.8
@@ -2293,6 +2426,16 @@ turnin 4863 Enraged Wildkin | Jaron's Wagon @ 1452:61.4,60.7
 accept 4864 Enraged Wildkin | Jaron's Wagon @ 1452:61.4,60.7
 do 4864 Enraged Wildkin | Pick up Jaron's Supplies from the snow, then find the wildkin that… @ 1452:65.2,23.6
 turnin 4864 Enraged Wildkin | Jaron Stoneshaper @ 1452:52.1,30.4
+note Travel to Mount Hyjal
+accept 92017 Cleansing Winds | Marn Euhorn @ 2482:68.4,46.6
+accept 99670 Return to Jereman | Tiala Whitemane @ 2482:68.8,50.4
+accept 93422 Blackthorne Blackout | Rhylin Stonethorn @ 2482:70.6,51.2
+turnin 93422 Blackthorne Blackout | Rhylin Stonethorn @ 2482:70.6,51.2
+turnin 99670 Return to Jereman | Jereman @ 2482:41.4,45.0
+do 92017 Cleansing Winds | Collect 5 Grand Hippogryph Feathers and 3 Oily Chimaera Hair for Marn. @ 2482:78.4,37.2
+turnin 92017 Cleansing Winds | Marn Euhorn @ 2482:68.6,46.6
+accept 92016 Rootwork | Marn Euhorn @ 2482:68.6,46.6
+turnin 92016 Rootwork | Marn Euhorn @ 2482:68.6,46.6
 note Take the boat from Theramore to Menethil Harbor, or from Auberdine to Stormwind Harbor, then head for Ironforge
 accept 3448 Passing the Burden | Historian Karnik @ 1455:77.5,11.8
 turnin 3448 Passing the Burden | Tymor @ 1455:31.0,4.8

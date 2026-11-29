@@ -1409,6 +1409,11 @@
      "desc": "When a dungeon gives more experience an hour than the quests near you, the route picks up its quests, finds a group and runs it, solo players too."
     },
     {
+     "key": "guideDungeons",
+     "label": "Dungeon quests in guides",
+     "desc": "In a guide with dungeon quests, such as Alliance 14-60, each dungeon's quests, the group and the run. Off, the guide passes them by; Skip this dungeon in the ... menu passes one."
+    },
+    {
      "key": "plannerLearnFlights",
      "label": "Learn new flight points on the way",
      "desc": "A short way round to a flight master you do not know yet, when the route passes close."
