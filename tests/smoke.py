@@ -10025,6 +10025,18 @@ try("13.5.16: each class's quest chains in the guides, for that class only", fun
         end
     end
     if not (seen[272] and seen[5061]) then error("Aquatic Form is in Alliance 14-60") end
+    -- (13.5.17) a Skyborne druid gets the Windborne steps of the Great Cat Spirit, and every pick-up once
+    local sky = { classFile = "DRUID", raceFile = "SKYBORNE" }
+    local mine, accepts = {}, {}
+    for _, st in ipairs(steps) do
+        if ns.GuideStepMine(st, sky) and st.quest then mine[st.quest] = true end
+        if st.kind == "accept" then
+            if accepts[st.quest] then error("quest " .. st.quest .. " is picked up twice in Alliance 14-60") end
+            accepts[st.quest] = true
+        end
+    end
+    if not (mine[98341] and mine[98404] and mine[98738] and mine[98397]) then error("the Skyborne druid's Great Cat Spirit steps") end
+    if mine[98394] or mine[98731] then error("a Skyborne druid is shown the Night Elf's Great Cat Spirit steps") end
     local mage = { classFile = "MAGE", raceFile = "HUMAN" }
     for _, st in ipairs(steps) do
         if st.only and st.only.DRUID and ns.GuideStepMine(st, mage) then error("a mage sees a druid's class step") end

@@ -180,6 +180,19 @@ turnin 816 Lost But Not Forgotten | Misha Tor'kren @ 1411:43.1,30.2
 do 827 Skull Rock | Gather Searing Collars from the cultists in Skull Rock. @ 1411:52.7,11.0
 turnin 827 Skull Rock | Margoz @ 1411:56.4,20.0
 accept 829 Neeru Fireblade | Margoz @ 1411:56.4,20.0
+[SHAMAN] note Class quests: Call of Fire (level 10)
+[SHAMAN] accept 1523 Call of Fire | Beram Skychaser @ 1456:22.0,18.8
+[SHAMAN] turnin 1523 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
+[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
+[SHAMAN] turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
+[SHAMAN] accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
+[SHAMAN] do 1525 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Telf Joolam in Durotar. @ 1411:52.7,25.4
+[SHAMAN] turnin 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
+[SHAMAN] accept 1526 Call of Fire | Telf Joolam @ 1411:38.5,59.0
+[SHAMAN] do 1526 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
+[SHAMAN] turnin 1526 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
+[SHAMAN] accept 1527 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
+[SHAMAN] turnin 1527 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
 [ROGUE] note Class quests: The Horn of Xelthos (level 1)
 [ROGUE] accept 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
 [ROGUE] turnin 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
@@ -189,33 +202,6 @@ accept 829 Neeru Fireblade | Margoz @ 1411:56.4,20.0
 [ROGUE] turnin 78676 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
 [ROGUE] accept 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
 [ROGUE] turnin 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
-[HUNTER,ROGUE,WARRIOR] note Class quests: A Gently Shaken Gift (level 1)
-[HUNTER,ROGUE,WARRIOR] accept 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
-[HUNTER,ROGUE,WARRIOR] turnin 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
-[SHAMAN] note Class quests: Call of Fire (level 10)
-[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1525 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Telf Joolam in Durotar. @ 1411:52.7,25.4
-[SHAMAN] turnin 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1526 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1526 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
-[SHAMAN] turnin 1526 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] accept 1527 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] turnin 1527 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] note Class quests: Call of Fire (level 10)
-[SHAMAN] accept 2984 Call of Fire | Narm Skychaser @ 1412:47.4,62.5
-[SHAMAN] turnin 2984 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1525 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Telf Joolam in Durotar. @ 1411:52.7,25.4
-[SHAMAN] turnin 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1526 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1526 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
-[SHAMAN] turnin 1526 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] accept 1527 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] turnin 1527 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
 [SHAMAN] note Class quests: Earth Sapta (level 4)
 [SHAMAN] accept 1462 Earth Sapta | Seer Ravenfeather @ 1412:44.4,76.8
 [SHAMAN] turnin 1462 Earth Sapta | Seer Ravenfeather @ 1412:44.4,76.8
@@ -263,29 +249,6 @@ accept 829 Neeru Fireblade | Margoz @ 1411:56.4,20.0
 [SHAMAN] note Class quests: Call of Fire (level 10)
 [SHAMAN] accept 1522 Call of Fire | Searn Firewarder @ 1454:38.0,37.7
 [SHAMAN] turnin 1522 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1525 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Telf Joolam in Durotar. @ 1411:52.7,25.4
-[SHAMAN] turnin 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1526 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1526 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
-[SHAMAN] turnin 1526 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] accept 1527 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] turnin 1527 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] note Class quests: Call of Fire (level 10)
-[SHAMAN] accept 1523 Call of Fire | Beram Skychaser @ 1456:22.0,18.8
-[SHAMAN] turnin 1523 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1525 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Telf Joolam in Durotar. @ 1411:52.7,25.4
-[SHAMAN] turnin 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1526 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1526 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
-[SHAMAN] turnin 1526 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] accept 1527 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] turnin 1527 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
 [TROLL,PRIEST] note Class quests: Hex of Weakness (level 10)
 [TROLL,PRIEST] accept 5652 Hex of Weakness | Ur'kyo @ 1454:35.6,87.8
 [TROLL,PRIEST] turnin 5652 Hex of Weakness | Ur'kyo @ 1454:35.6,87.8
@@ -295,6 +258,9 @@ accept 829 Neeru Fireblade | Margoz @ 1411:56.4,20.0
 [TROLL,PRIEST] note Class quests: Hex of Weakness (level 10)
 [TROLL,PRIEST] accept 5656 Hex of Weakness | Father Lankester @ 1458:49.1,14.6
 [TROLL,PRIEST] turnin 5656 Hex of Weakness | Ur'kyo @ 1454:35.6,87.8
+[HUNTER,ROGUE,WARRIOR] note Class quests: A Gently Shaken Gift (level 1)
+[HUNTER,ROGUE,WARRIOR] accept 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
+[HUNTER,ROGUE,WARRIOR] turnin 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
 [WARRIOR] note Class quests: Speak with Dillinger (level 10)
 [WARRIOR] accept 1818 Speak with Dillinger | Austil de Mon @ 1420:61.9,52.5
 [WARRIOR] turnin 1818 Speak with Dillinger | Deathguard Dillinger @ 1420:58.2,51.5
@@ -325,6 +291,9 @@ accept 829 Neeru Fireblade | Margoz @ 1411:56.4,20.0
 [MAGE] accept 1884 Ju-Ju Heaps | Un'Thuwa @ 1411:56.3,75.1
 [MAGE] do 1884 Ju-Ju Heaps | Destroy 4 Ju-Ju Heaps, then return to Un'thuwa in Sen'jin Village. @ 1411:67.8,83.4
 [MAGE] turnin 1884 Ju-Ju Heaps | Un'Thuwa @ 1411:56.3,75.1
+[SHAMAN] note Class quests: Call of Fire (level 10)
+[SHAMAN] accept 2984 Call of Fire | Narm Skychaser @ 1412:47.4,62.5
+[SHAMAN] turnin 2984 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
 [HUNTER] note Class quests: Taming the Beast (level 10)
 [HUNTER] accept 6062 Taming the Beast | Thotar @ 1411:51.9,43.5
 [HUNTER] turnin 6062 Taming the Beast | Thotar @ 1411:51.9,43.5
@@ -346,19 +315,17 @@ turnin 829 Neeru Fireblade | Neeru Fireblade @ 1454:49.5,50.6
 accept 809 Ak'Zeloth | Neeru Fireblade @ 1454:49.5,50.6
 [WARLOCK] turnin 1506 Gan'rul's Summons | Gan'rul Bloodeye @ 1454:48.2,45.3
 [ORC,ROGUE] turnin 1859 Therzok | Therzok @ 1454:42.7,53.5
-[SHAMAN] accept 1522 Call of Fire | Searn Firewarder @ 1454:38.0,37.7
+accept 97242 Yelmak's Medley | Kor'geld @ 1454:56.0,34.1
 turnin 97249 Favorite Food | Migi @ 1454:36.5,29.1
 accept 97326 Rocks to Rests | Thra @ 1454:36.5,28.5
 do 97326 Rocks to Rests | Return 8 Smooth Boulders to Thra behind Grommash Hold. @ 1454:43.5,34.4
 turnin 97326 Rocks to Rests | Thra @ 1454:36.5,28.5
-accept 97242 Yelmak's Medley | Kor'geld @ 1454:56.0,34.1
+[TROLL,PRIEST] turnin 5655 Hex of Weakness | Ur'kyo @ 1454:35.6,87.8
+[TROLL,PRIEST] turnin 5657 Hex of Weakness | Ur'kyo @ 1454:35.6,87.8
 do 97242 Yelmak's Medley | Take some cuttings from the Cattails and Speargrass growing around… @ 1454:69.4,30.9
 turnin 97242 Yelmak's Medley | Kor'geld @ 1454:56.0,34.1
 accept 97275 Whuut's the Rush | Yelmak @ 1454:56.8,33.0
 turnin 97275 Whuut's the Rush | Whuut @ 1454:55.8,32.9
-[MAGE] accept 1883 Speak with Un'thuwa | Uthel'nay @ 1454:39.2,86.3
-[TROLL,PRIEST] turnin 5655 Hex of Weakness | Ur'kyo @ 1454:35.6,87.8
-[TROLL,PRIEST] turnin 5657 Hex of Weakness | Ur'kyo @ 1454:35.6,87.8
 note Travel to The Barrens
 learnflight 25 Learn the flight point: Crossroads, The Barrens @ 1413:51.5,30.4
 learnflight 77 Learn the flight point: Camp Taurajo, The Barrens @ 1413:44.5,59.1
@@ -368,8 +335,6 @@ accept 842 Crossroads Conscription | Kargal Battlescar @ 1413:62.3,19.4
 turnin 809 Ak'Zeloth | Ak'Zeloth @ 1413:62.3,20.1
 [WARRIOR] turnin 1505 Veteran Uzzek | Uzzek @ 1413:61.4,21.1
 [SHAMAN] turnin 2983 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] turnin 1522 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
 accept 6365 Meats to Orgrimmar | Zargh @ 1413:52.6,29.8
 turnin 842 Crossroads Conscription | Sergra Darkthorn @ 1413:52.2,31.0
 accept 844 Plainstrider Menace | Sergra Darkthorn @ 1413:52.2,31.0
@@ -485,12 +450,6 @@ turnin 876 Serena Bloodfeather | Darsok Swiftdagger @ 1413:51.6,30.9
 [ROGUE] note Class quests: To Orgrimmar! (level 16)
 [ROGUE] accept 2380 To Orgrimmar! | Kaplak @ 1411:52.0,43.7
 [ROGUE] turnin 2380 To Orgrimmar! | Shenthul @ 1454:43.0,53.7
-[ROGUE] accept 2379 Zando'zan | Shenthul @ 1454:43.0,53.7
-[ROGUE] turnin 2379 Zando'zan | Zando'zan @ 1454:42.7,53.0
-[ROGUE] accept 2382 Wrenix of Ratchet | Zando'zan @ 1454:42.7,53.0
-[ROGUE] turnin 2382 Wrenix of Ratchet | Wrenix the Wretched @ 1413:63.1,36.3
-[ROGUE] accept 2381 Plundering the Plunderers | Wrenix the Wretched @ 1413:63.1,36.3
-[ROGUE] turnin 2381 Plundering the Plunderers | Wrenix the Wretched @ 1413:63.1,36.3
 [TROLL,MAGE] note Class quests: Report to Anastasia (level 15)
 [TROLL,MAGE] accept 1959 Report to Anastasia | Uthel'nay @ 1454:39.2,86.3
 [TROLL,MAGE] turnin 1959 Report to Anastasia | Anastasia Hartwell @ 1458:85.1,10.0
@@ -601,9 +560,6 @@ turnin 96130 Chakuyak | Yaw Sharpmane @ 1412:46.9,59.6
 [ROGUE] turnin 78676 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
 [ROGUE] accept 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
 [ROGUE] turnin 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
-[HUNTER,ROGUE,WARRIOR] note Class quests: A Gently Shaken Gift (level 1)
-[HUNTER,ROGUE,WARRIOR] accept 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
-[HUNTER,ROGUE,WARRIOR] turnin 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
 [SHAMAN] note Class quests: Earth Sapta (level 4)
 [SHAMAN] accept 1462 Earth Sapta | Seer Ravenfeather @ 1412:44.4,76.8
 [SHAMAN] turnin 1462 Earth Sapta | Seer Ravenfeather @ 1412:44.4,76.8
@@ -633,6 +589,9 @@ turnin 96130 Chakuyak | Yaw Sharpmane @ 1412:46.9,59.6
 [SHAMAN] turnin 1518 Call of Earth | Canaga Earthcaller @ 1411:42.4,69.2
 [SHAMAN] accept 1521 Call of Earth | Minor Manifestation of Earth @ 1426:24.8,61.9
 [SHAMAN] turnin 1521 Call of Earth | Seer Ravenfeather @ 1412:44.4,76.8
+[HUNTER,ROGUE,WARRIOR] note Class quests: A Gently Shaken Gift (level 1)
+[HUNTER,ROGUE,WARRIOR] accept 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
+[HUNTER,ROGUE,WARRIOR] turnin 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
 note Travel to Thunder Bluff
 learnflight 22 Learn the flight point: Thunder Bluff, Mulgore @ 1456:46.7,49.9
 turnin 99082 The High Chieftain | Cairne Bloodhoof @ 1456:60.3,51.7
@@ -647,21 +606,8 @@ turnin 744 Preparation for Ceremony | Eyahn Eagletalon @ 1456:37.8,59.6
 accept 886 The Barrens Oases | Arch Druid Hamuul Runetotem @ 1456:78.6,28.6
 [DRUID] turnin 5928 Heeding the Call | Turak Runetotem @ 1456:76.5,27.2
 [SHAMAN] note Class quests: Call of Fire (level 10)
-[SHAMAN] accept 2983 Call of Fire | Swart @ 1411:54.4,42.6
-[SHAMAN] turnin 2983 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1525 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Telf Joolam in Durotar. @ 1411:52.7,25.4
-[SHAMAN] turnin 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1526 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1526 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
-[SHAMAN] turnin 1526 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] accept 1527 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] turnin 1527 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] note Class quests: Call of Fire (level 10)
-[SHAMAN] accept 2984 Call of Fire | Narm Skychaser @ 1412:47.4,62.5
-[SHAMAN] turnin 2984 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
+[SHAMAN] accept 1522 Call of Fire | Searn Firewarder @ 1454:38.0,37.7
+[SHAMAN] turnin 1522 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
 [SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
 [SHAMAN] turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
 [SHAMAN] accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
@@ -697,30 +643,6 @@ accept 886 The Barrens Oases | Arch Druid Hamuul Runetotem @ 1456:78.6,28.6
 [WARLOCK] turnin 1501 Creature of the Void | Gan'rul Bloodeye @ 1454:48.2,45.3
 [WARLOCK] accept 1504 The Binding | Gan'rul Bloodeye @ 1454:48.2,45.3
 [WARLOCK] turnin 1504 The Binding | Gan'rul Bloodeye @ 1454:48.2,45.3
-[SHAMAN] note Class quests: Call of Fire (level 10)
-[SHAMAN] accept 1522 Call of Fire | Searn Firewarder @ 1454:38.0,37.7
-[SHAMAN] turnin 1522 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1525 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Telf Joolam in Durotar. @ 1411:52.7,25.4
-[SHAMAN] turnin 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1526 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1526 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
-[SHAMAN] turnin 1526 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] accept 1527 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] turnin 1527 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] note Class quests: Call of Fire (level 10)
-[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1525 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Telf Joolam in Durotar. @ 1411:52.7,25.4
-[SHAMAN] turnin 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1526 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1526 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
-[SHAMAN] turnin 1526 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] accept 1527 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] turnin 1527 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
 [WARRIOR] note Class quests: Speak with Dillinger (level 10)
 [WARRIOR] accept 1818 Speak with Dillinger | Austil de Mon @ 1420:61.9,52.5
 [WARRIOR] turnin 1818 Speak with Dillinger | Deathguard Dillinger @ 1420:58.2,51.5
@@ -743,6 +665,12 @@ accept 886 The Barrens Oases | Arch Druid Hamuul Runetotem @ 1456:78.6,28.6
 [MAGE] note Class quests: Speak with Un'thuwa (level 10)
 [MAGE] accept 1883 Speak with Un'thuwa | Uthel'nay @ 1454:39.2,86.3
 [MAGE] turnin 1883 Speak with Un'thuwa | Un'Thuwa @ 1411:56.3,75.1
+[SHAMAN] note Class quests: Call of Fire (level 10)
+[SHAMAN] accept 2983 Call of Fire | Swart @ 1411:54.4,42.6
+[SHAMAN] turnin 2983 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
+[SHAMAN] note Class quests: Call of Fire (level 10)
+[SHAMAN] accept 2984 Call of Fire | Narm Skychaser @ 1412:47.4,62.5
+[SHAMAN] turnin 2984 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
 [HUNTER] note Class quests: Taming the Beast (level 10)
 [HUNTER] accept 6061 Taming the Beast | Yaw Sharpmane @ 1412:46.9,59.6
 [HUNTER] turnin 6061 Taming the Beast | Yaw Sharpmane @ 1412:46.9,59.6
@@ -763,7 +691,6 @@ learnflight 25 Learn the flight point: Crossroads, The Barrens @ 1413:51.5,30.4
 learnflight 77 Learn the flight point: Camp Taurajo, The Barrens @ 1413:44.5,59.1
 learnflight 80 Learn the flight point: Ratchet, The Barrens @ 1413:63.1,37.1
 [SHAMAN] turnin 1523 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
 accept 6361 A Bundle of Hides | Jahan Hawkwing @ 1413:51.2,29.1
 accept 1492 Wharfmaster Dizzywig | Apothecary Helbrim @ 1413:51.4,30.1
 turnin 6361 A Bundle of Hides | Devrak @ 1413:51.5,30.3
@@ -1052,6 +979,19 @@ turnin 372 At War With The Scarlet Crusade | Executor Zygand @ 1420:60.6,51.8
 [SHAMAN] turnin 1518 Call of Earth | Canaga Earthcaller @ 1411:42.4,69.2
 [SHAMAN] accept 1521 Call of Earth | Minor Manifestation of Earth @ 1426:24.8,61.9
 [SHAMAN] turnin 1521 Call of Earth | Seer Ravenfeather @ 1412:44.4,76.8
+[SHAMAN] note Class quests: Call of Fire (level 10)
+[SHAMAN] accept 1523 Call of Fire | Beram Skychaser @ 1456:22.0,18.8
+[SHAMAN] turnin 1523 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
+[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
+[SHAMAN] turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
+[SHAMAN] accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
+[SHAMAN] do 1525 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Telf Joolam in Durotar. @ 1411:52.7,25.4
+[SHAMAN] turnin 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
+[SHAMAN] accept 1526 Call of Fire | Telf Joolam @ 1411:38.5,59.0
+[SHAMAN] do 1526 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
+[SHAMAN] turnin 1526 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
+[SHAMAN] accept 1527 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
+[SHAMAN] turnin 1527 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
 [ROGUE] note Class quests: The Horn of Xelthos (level 1)
 [ROGUE] accept 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
 [ROGUE] turnin 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
@@ -1061,35 +1001,6 @@ turnin 372 At War With The Scarlet Crusade | Executor Zygand @ 1420:60.6,51.8
 [ROGUE] turnin 78676 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
 [ROGUE] accept 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
 [ROGUE] turnin 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
-[HUNTER,ROGUE,WARRIOR] note Class quests: A Gently Shaken Gift (level 1)
-[HUNTER,ROGUE,WARRIOR] accept 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
-[HUNTER,ROGUE,WARRIOR] turnin 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
-[SHAMAN] note Class quests: Call of Fire (level 10)
-[SHAMAN] accept 2983 Call of Fire | Swart @ 1411:54.4,42.6
-[SHAMAN] turnin 2983 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1525 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Telf Joolam in Durotar. @ 1411:52.7,25.4
-[SHAMAN] turnin 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1526 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1526 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
-[SHAMAN] turnin 1526 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] accept 1527 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] turnin 1527 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] note Class quests: Call of Fire (level 10)
-[SHAMAN] accept 2984 Call of Fire | Narm Skychaser @ 1412:47.4,62.5
-[SHAMAN] turnin 2984 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1525 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Telf Joolam in Durotar. @ 1411:52.7,25.4
-[SHAMAN] turnin 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1526 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1526 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
-[SHAMAN] turnin 1526 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] accept 1527 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] turnin 1527 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
 [SHAMAN] note Class quests: Earth Sapta (level 4)
 [SHAMAN] accept 1462 Earth Sapta | Seer Ravenfeather @ 1412:44.4,76.8
 [SHAMAN] turnin 1462 Earth Sapta | Seer Ravenfeather @ 1412:44.4,76.8
@@ -1123,44 +1034,9 @@ turnin 372 At War With The Scarlet Crusade | Executor Zygand @ 1420:60.6,51.8
 [SHAMAN] accept 1516 Call of Earth | Canaga Earthcaller @ 1411:42.4,69.2
 [SHAMAN] do 1516 Call of Earth | Bring 2 Felstalker Hooves to Canaga Earthcaller in the Valley of… @ 1411:44.3,54.2
 [SHAMAN] turnin 1516 Call of Earth | Canaga Earthcaller @ 1411:42.4,69.2
-[SHAMAN] accept 92467 Call of Earth | Windshaper Boro @ 2521:42.8,23.4
-[SHAMAN] turnin 92467 Call of Earth | Minor Manifestation of Earth @ 2521:49.7,23.8
-[SHAMAN] accept 92468 Call of Earth | Minor Manifestation of Earth @ 2521:49.7,23.8
-[SHAMAN] turnin 92468 Call of Earth | Windshaper Boro @ 2521:42.8,23.6
-[SHAMAN] accept 1517 Call of Earth | Canaga Earthcaller @ 1411:42.4,69.2
-[SHAMAN] turnin 1517 Call of Earth | Minor Manifestation of Earth @ 1426:24.8,61.9
-[SHAMAN] accept 1520 Call of Earth | Seer Ravenfeather @ 1412:44.4,76.8
-[SHAMAN] turnin 1520 Call of Earth | Minor Manifestation of Earth @ 1426:24.8,61.9
-[SHAMAN] accept 1518 Call of Earth | Minor Manifestation of Earth @ 1426:24.8,61.9
-[SHAMAN] turnin 1518 Call of Earth | Canaga Earthcaller @ 1411:42.4,69.2
-[SHAMAN] accept 1521 Call of Earth | Minor Manifestation of Earth @ 1426:24.8,61.9
-[SHAMAN] turnin 1521 Call of Earth | Seer Ravenfeather @ 1412:44.4,76.8
 [SHAMAN] note Class quests: Call of Fire (level 10)
 [SHAMAN] accept 1522 Call of Fire | Searn Firewarder @ 1454:38.0,37.7
 [SHAMAN] turnin 1522 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1525 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Telf Joolam in Durotar. @ 1411:52.7,25.4
-[SHAMAN] turnin 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1526 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1526 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
-[SHAMAN] turnin 1526 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] accept 1527 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] turnin 1527 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] note Class quests: Call of Fire (level 10)
-[SHAMAN] accept 1523 Call of Fire | Beram Skychaser @ 1456:22.0,18.8
-[SHAMAN] turnin 1523 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1525 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Telf Joolam in Durotar. @ 1411:52.7,25.4
-[SHAMAN] turnin 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1526 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1526 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
-[SHAMAN] turnin 1526 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] accept 1527 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] turnin 1527 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
 [PRIEST] note Class quests: Touch of Weakness (level 10)
 [PRIEST] accept 5658 Touch of Weakness | Father Lankester @ 1458:49.1,14.6
 [PRIEST] turnin 5658 Touch of Weakness | Aelthalyste @ 1458:49.3,17.1
@@ -1173,6 +1049,9 @@ turnin 372 At War With The Scarlet Crusade | Executor Zygand @ 1420:60.6,51.8
 [PRIEST] note Class quests: Touch of Weakness (level 10)
 [PRIEST] accept 5662 Touch of Weakness | Ur'kyo @ 1454:35.6,87.8
 [PRIEST] turnin 5662 Touch of Weakness | Aelthalyste @ 1458:49.3,17.1
+[HUNTER,ROGUE,WARRIOR] note Class quests: A Gently Shaken Gift (level 1)
+[HUNTER,ROGUE,WARRIOR] accept 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
+[HUNTER,ROGUE,WARRIOR] turnin 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
 [WARRIOR] note Class quests: Ulag the Cleaver (level 10)
 [WARRIOR] accept 1819 Ulag the Cleaver | Deathguard Dillinger @ 1420:58.2,51.5
 [WARRIOR] turnin 1819 Ulag the Cleaver | Deathguard Dillinger @ 1420:58.2,51.5
@@ -1204,6 +1083,12 @@ turnin 372 At War With The Scarlet Crusade | Executor Zygand @ 1420:60.6,51.8
 [ROGUE] turnin 1899 The Deathstalkers | Mennet Carkad @ 1458:83.5,69.1
 [ROGUE] accept 1978 The Deathstalkers | Mennet Carkad @ 1458:83.5,69.1
 [ROGUE] turnin 1978 The Deathstalkers | Varimathras @ 1458:56.2,92.2
+[SHAMAN] note Class quests: Call of Fire (level 10)
+[SHAMAN] accept 2983 Call of Fire | Swart @ 1411:54.4,42.6
+[SHAMAN] turnin 2983 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
+[SHAMAN] note Class quests: Call of Fire (level 10)
+[SHAMAN] accept 2984 Call of Fire | Narm Skychaser @ 1412:47.4,62.5
+[SHAMAN] turnin 2984 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
 note Travel to Undercity
 learnflight 11 Learn the flight point: Undercity, Tirisfal @ 1458:63.1,48.3
 turnin 405 The Prodigal Lich | Bethor Iceshard @ 1458:84.1,17.4
@@ -1470,6 +1355,19 @@ turnin 93949 Bugged | Valennia Stormfist @ 2521:66.2,76.6
 [SHAMAN] turnin 1518 Call of Earth | Canaga Earthcaller @ 1411:42.4,69.2
 [SHAMAN] accept 1521 Call of Earth | Minor Manifestation of Earth @ 1426:24.8,61.9
 [SHAMAN] turnin 1521 Call of Earth | Seer Ravenfeather @ 1412:44.4,76.8
+[SHAMAN] note Class quests: Call of Fire (level 10)
+[SHAMAN] accept 1523 Call of Fire | Beram Skychaser @ 1456:22.0,18.8
+[SHAMAN] turnin 1523 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
+[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
+[SHAMAN] turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
+[SHAMAN] accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
+[SHAMAN] do 1525 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Telf Joolam in Durotar. @ 1411:52.7,25.4
+[SHAMAN] turnin 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
+[SHAMAN] accept 1526 Call of Fire | Telf Joolam @ 1411:38.5,59.0
+[SHAMAN] do 1526 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
+[SHAMAN] turnin 1526 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
+[SHAMAN] accept 1527 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
+[SHAMAN] turnin 1527 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
 [ROGUE] note Class quests: The Horn of Xelthos (level 1)
 [ROGUE] accept 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
 [ROGUE] turnin 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
@@ -1479,38 +1377,6 @@ turnin 93949 Bugged | Valennia Stormfist @ 2521:66.2,76.6
 [ROGUE] turnin 78676 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
 [ROGUE] accept 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
 [ROGUE] turnin 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
-[HUNTER,ROGUE,WARRIOR] note Class quests: A Gently Shaken Gift (level 1)
-[HUNTER,ROGUE,WARRIOR] accept 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
-[HUNTER,ROGUE,WARRIOR] turnin 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
-[DRUID] note Class quests: Moonglade (level 10)
-[DRUID] accept 94913 Moonglade | Turak Runetotem @ 1456:76.5,27.2
-[DRUID] turnin 94913 Moonglade | Dendrite Starblaze @ 1450:56.2,30.6
-[SHAMAN] note Class quests: Call of Fire (level 10)
-[SHAMAN] accept 2983 Call of Fire | Swart @ 1411:54.4,42.6
-[SHAMAN] turnin 2983 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1525 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Telf Joolam in Durotar. @ 1411:52.7,25.4
-[SHAMAN] turnin 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1526 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1526 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
-[SHAMAN] turnin 1526 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] accept 1527 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] turnin 1527 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] note Class quests: Call of Fire (level 10)
-[SHAMAN] accept 2984 Call of Fire | Narm Skychaser @ 1412:47.4,62.5
-[SHAMAN] turnin 2984 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1525 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Telf Joolam in Durotar. @ 1411:52.7,25.4
-[SHAMAN] turnin 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1526 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1526 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
-[SHAMAN] turnin 1526 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] accept 1527 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] turnin 1527 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
 [SHAMAN] note Class quests: Earth Sapta (level 4)
 [SHAMAN] accept 1462 Earth Sapta | Seer Ravenfeather @ 1412:44.4,76.8
 [SHAMAN] turnin 1462 Earth Sapta | Seer Ravenfeather @ 1412:44.4,76.8
@@ -1555,29 +1421,12 @@ turnin 93949 Bugged | Valennia Stormfist @ 2521:66.2,76.6
 [SHAMAN] note Class quests: Call of Fire (level 10)
 [SHAMAN] accept 1522 Call of Fire | Searn Firewarder @ 1454:38.0,37.7
 [SHAMAN] turnin 1522 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1525 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Telf Joolam in Durotar. @ 1411:52.7,25.4
-[SHAMAN] turnin 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1526 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1526 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
-[SHAMAN] turnin 1526 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] accept 1527 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] turnin 1527 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] note Class quests: Call of Fire (level 10)
-[SHAMAN] accept 1523 Call of Fire | Beram Skychaser @ 1456:22.0,18.8
-[SHAMAN] turnin 1523 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1525 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Telf Joolam in Durotar. @ 1411:52.7,25.4
-[SHAMAN] turnin 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1526 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1526 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
-[SHAMAN] turnin 1526 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] accept 1527 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] turnin 1527 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
+[HUNTER,ROGUE,WARRIOR] note Class quests: A Gently Shaken Gift (level 1)
+[HUNTER,ROGUE,WARRIOR] accept 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
+[HUNTER,ROGUE,WARRIOR] turnin 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
+[DRUID] note Class quests: Moonglade (level 10)
+[DRUID] accept 94913 Moonglade | Turak Runetotem @ 1456:76.5,27.2
+[DRUID] turnin 94913 Moonglade | Dendrite Starblaze @ 1450:56.2,30.6
 [WARRIOR] note Class quests: Speak with Dillinger (level 10)
 [WARRIOR] accept 1818 Speak with Dillinger | Austil de Mon @ 1420:61.9,52.5
 [WARRIOR] turnin 1818 Speak with Dillinger | Deathguard Dillinger @ 1420:58.2,51.5
@@ -1593,23 +1442,25 @@ turnin 93949 Bugged | Valennia Stormfist @ 2521:66.2,76.6
 [MAGE] note Class quests: Speak with Un'thuwa (level 10)
 [MAGE] accept 1883 Speak with Un'thuwa | Uthel'nay @ 1454:39.2,86.3
 [MAGE] turnin 1883 Speak with Un'thuwa | Un'Thuwa @ 1411:56.3,75.1
+[SHAMAN] note Class quests: Call of Fire (level 10)
+[SHAMAN] accept 2983 Call of Fire | Swart @ 1411:54.4,42.6
+[SHAMAN] turnin 2983 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
+[SHAMAN] note Class quests: Call of Fire (level 10)
+[SHAMAN] accept 2984 Call of Fire | Narm Skychaser @ 1412:47.4,62.5
+[SHAMAN] turnin 2984 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
 note Take the airship from Zephras Isle to Mulgore, then travel to Thunder Bluff
 learnflight 22 Learn the flight point: Thunder Bluff, Mulgore @ 1456:46.7,49.9
 accept 744 Preparation for Ceremony | Eyahn Eagletalon @ 1456:37.8,59.6
 accept 97485 Traditions of the Bluff | Eylah Sunhorn @ 1456:38.0,55.9
-[SHAMAN] accept 1523 Call of Fire | Beram Skychaser @ 1456:22.0,18.8
-do 744 Preparation for Ceremony | Collect 6 Azure Feathers and 6 Bronze Feathers, and bring them to… @ 1456:13.2,23.2
-turnin 744 Preparation for Ceremony | Eyahn Eagletalon @ 1456:37.8,59.6
-[DRUID] accept 94913 Moonglade | Turak Runetotem @ 1456:76.5,27.2
 do 97485 Traditions of the Bluff | Purchase a Bundle of Herbs from Nida the herbalist, a Bundle of Cedar… @ 1456:53.0,87.8
 turnin 97485 Traditions of the Bluff | Eylah Sunhorn @ 1456:38.0,55.9
+do 744 Preparation for Ceremony | Collect 6 Azure Feathers and 6 Bronze Feathers, and bring them to… @ 1456:13.2,23.2
+turnin 744 Preparation for Ceremony | Eyahn Eagletalon @ 1456:37.8,59.6
 note Travel to Mulgore
 accept 743 Dangers of the Windfury | Ruul Eagletalon @ 1412:46.5,64.9
 accept 99079 Longwalker Malah | Brave Wildrunner @ 1412:46.7,63.8
 accept 745 Sharing the Land | Baine Bloodhoof @ 1412:46.7,63.4
-[SHAMAN] accept 2984 Call of Fire | Narm Skychaser @ 1412:47.4,62.5
 accept 761 Swoop Hunting | Harken Windtotem @ 1412:47.7,62.7
-[WARRIOR] accept 1505 Veteran Uzzek | Krang Stonehoof @ 1412:48.4,63.7
 accept 99108 Sparring Match | Krang Stonehoof @ 1412:48.4,63.7
 do 99108 Sparring Match | Defeat 3 other players in duels or Novice Warriors for Tang Stonehoof. @ 1412:48.9,63.6
 turnin 99108 Sparring Match | Krang Stonehoof @ 1412:48.4,63.7
@@ -1772,6 +1623,28 @@ turnin 868 Egg Hunt | Korran @ 1413:51.1,29.6
 [TAUREN,DRUID] turnin 30 Trial of the Sea Lion | Dendrite Starblaze @ 1450:56.2,30.6
 [TAUREN,DRUID] accept 31 Aquatic Form | Dendrite Starblaze @ 1450:56.2,30.6
 [TAUREN,DRUID] turnin 31 Aquatic Form | Turak Runetotem @ 1456:76.5,27.2
+[UNDEAD,PALADIN] note Class quests: Continue Your Training (level 4)
+[UNDEAD,PALADIN] accept 91209 Continue Your Training | Aramis Hammerhand @ 1420:31.0,66.2
+[UNDEAD,PALADIN] do 91209 Continue Your Training | Follow the road east out of Deathknell to find the town of Brill… @ 1420:60.2,52.4
+[UNDEAD,PALADIN] turnin 91209 Continue Your Training | Shari Stilwell @ 1420:60.2,52.4
+[UNDEAD,PALADIN] note Class quests: A Second Home (level 8)
+[UNDEAD,PALADIN] accept 91282 A Second Home | Shari Stilwell @ 1420:60.2,52.4
+[UNDEAD,PALADIN] turnin 91282 A Second Home | Breton Samuels @ 1420:21.8,45.2
+[UNDEAD,PALADIN] note Class quests: Murlocs at the Gates (level 7)
+[UNDEAD,PALADIN] accept 91285 Murlocs at the Gates | Breton Samuels @ 1420:21.8,45.2
+[UNDEAD,PALADIN] do 91285 Murlocs at the Gates | Slay 8 Vile Fin Attackers and 8 Vile Fin Seers and report back to… @ 1420:16.0,55.0
+[UNDEAD,PALADIN] turnin 91285 Murlocs at the Gates | Breton Samuels @ 1420:21.8,45.2
+[UNDEAD,PALADIN] accept 91294 Touring the Grounds | Breton Samuels @ 1420:21.8,45.2
+[UNDEAD,PALADIN] do 91294 Touring the Grounds | Speak to the residents of Bandarion Keep. @ 1420:22.7,44.7
+[UNDEAD,PALADIN] turnin 91294 Touring the Grounds | Danitha Morr @ 1420:22.1,44.7
+[UNDEAD,PALADIN] accept 91316 Making Repairs | Jorin Croge @ 1420:22.7,44.7
+[UNDEAD,PALADIN] do 91316 Making Repairs | Collect 12 pieces of Sturdy Lumber from Shadowvale in Tirisfal Glades. @ 1420:10.0,66.4
+[UNDEAD,PALADIN] turnin 91316 Making Repairs | Jorin Croge @ 1420:22.7,44.7
+[UNDEAD,PALADIN] accept 91317 The Tarnished | Danitha Morr @ 1420:22.1,44.7
+[UNDEAD,PALADIN] do 91317 The Tarnished | Slay 8 Tarnished Drudges, 6 Tarnished Zealots, and collect the head… @ 1420:13.0,64.0
+[UNDEAD,PALADIN] turnin 91317 The Tarnished | Danitha Morr @ 1420:22.1,44.7
+[UNDEAD,PALADIN] accept 95803 A Token of Good Faith | Danitha Morr @ 1420:22.1,44.7
+[UNDEAD,PALADIN] turnin 95803 A Token of Good Faith | Lady Sylvanas Windrunner @ 1458:58.0,91.8
 [UNDEAD,PALADIN] note Class quests: A Lesson in Divinity (level 12)
 [UNDEAD,PALADIN] accept 94427 A Lesson in Divinity | Danitha Morr @ 1420:22.1,44.7
 [UNDEAD,PALADIN] turnin 94427 A Lesson in Divinity | Tanis Alderwood @ 1458:65.5,37.5
@@ -1817,12 +1690,22 @@ turnin 868 Egg Hunt | Korran @ 1413:51.1,29.6
 [ROGUE] note Class quests: To Orgrimmar! (level 16)
 [ROGUE] accept 2380 To Orgrimmar! | Kaplak @ 1411:52.0,43.7
 [ROGUE] turnin 2380 To Orgrimmar! | Shenthul @ 1454:43.0,53.7
-[ROGUE] accept 2379 Zando'zan | Shenthul @ 1454:43.0,53.7
-[ROGUE] turnin 2379 Zando'zan | Zando'zan @ 1454:42.7,53.0
-[ROGUE] accept 2382 Wrenix of Ratchet | Zando'zan @ 1454:42.7,53.0
-[ROGUE] turnin 2382 Wrenix of Ratchet | Wrenix the Wretched @ 1413:63.1,36.3
-[ROGUE] accept 2381 Plundering the Plunderers | Wrenix the Wretched @ 1413:63.1,36.3
-[ROGUE] turnin 2381 Plundering the Plunderers | Wrenix the Wretched @ 1413:63.1,36.3
+[SHAMAN] note Class quests: Call of Fire (level 10)
+[SHAMAN] accept 1522 Call of Fire | Searn Firewarder @ 1454:38.0,37.7
+[SHAMAN] turnin 1522 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
+[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
+[SHAMAN] turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
+[SHAMAN] accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
+[SHAMAN] do 1525 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Telf Joolam in Durotar. @ 1411:52.7,25.4
+[SHAMAN] turnin 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
+[SHAMAN] accept 1526 Call of Fire | Telf Joolam @ 1411:38.5,59.0
+[SHAMAN] do 1526 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
+[SHAMAN] turnin 1526 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
+[SHAMAN] accept 1527 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
+[SHAMAN] turnin 1527 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
+[SHAMAN] note Class quests: Call of Fire (level 10)
+[SHAMAN] accept 1523 Call of Fire | Beram Skychaser @ 1456:22.0,18.8
+[SHAMAN] turnin 1523 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
 [ROGUE] note Class quests: The Horn of Xelthos (level 1)
 [ROGUE] accept 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
 [ROGUE] turnin 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
@@ -1832,84 +1715,6 @@ turnin 868 Egg Hunt | Korran @ 1413:51.1,29.6
 [ROGUE] turnin 78676 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
 [ROGUE] accept 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
 [ROGUE] turnin 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
-[HUNTER,ROGUE,WARRIOR] note Class quests: A Gently Shaken Gift (level 1)
-[HUNTER,ROGUE,WARRIOR] accept 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
-[HUNTER,ROGUE,WARRIOR] turnin 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
-[SKYBORNE,DRUID] note Class quests: Moonglade (level 10)
-[SKYBORNE,DRUID] accept 94913 Moonglade | Turak Runetotem @ 1456:76.5,27.2
-[SKYBORNE,DRUID] turnin 94913 Moonglade | Dendrite Starblaze @ 1450:56.2,30.6
-[SKYBORNE,HUNTER] note Class quests: Taming the Beast (level 10)
-[SKYBORNE,HUNTER] accept 94978 Taming the Beast | Quel'ana Quickgale @ 2521:59.6,72.6
-[SKYBORNE,HUNTER] do 94978 Taming the Beast | Use the Taming Rod to tame a Windsong Crawler found near bodies of… @ 2521:52.8,60.3
-[SKYBORNE,HUNTER] turnin 94978 Taming the Beast | Quel'ana Quickgale @ 2521:59.6,72.6
-[SKYBORNE,HUNTER] accept 94979 Taming the Beast | Quel'ana Quickgale @ 2521:59.6,72.6
-[SKYBORNE,HUNTER] do 94979 Taming the Beast | Use the Taming Rod to tame an Ornery Galestrider in the Gustberry… @ 2521:54.8,72.8
-[SKYBORNE,HUNTER] turnin 94979 Taming the Beast | Quel'ana Quickgale @ 2521:59.6,72.6
-[SKYBORNE,HUNTER] accept 94013 Taming the Beast | Quel'ana Quickgale @ 2521:59.6,72.6
-[SKYBORNE,HUNTER] do 94013 Taming the Beast | Use the Taming Rod to tame a Vuldren Alpha in the Gustberry Lowlands… @ 2521:57.2,70.5
-[SKYBORNE,HUNTER] turnin 94013 Taming the Beast | Quel'ana Quickgale @ 2521:59.6,72.6
-[SKYBORNE,HUNTER] accept 94050 Training the Beast | Quel'ana Quickgale @ 2521:59.6,72.6
-[SKYBORNE,HUNTER] turnin 94050 Training the Beast | Quel'dora Quickgale @ 2521:59.6,72.6
-[SHAMAN] note Class quests: Call of Fire (level 10)
-[SHAMAN] accept 2983 Call of Fire | Swart @ 1411:54.4,42.6
-[SHAMAN] turnin 2983 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1525 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Telf Joolam in Durotar. @ 1411:52.7,25.4
-[SHAMAN] turnin 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1526 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1526 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
-[SHAMAN] turnin 1526 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] accept 1527 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] turnin 1527 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] note Class quests: Call of Fire (level 10)
-[SHAMAN] accept 2984 Call of Fire | Narm Skychaser @ 1412:47.4,62.5
-[SHAMAN] turnin 2984 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1525 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Telf Joolam in Durotar. @ 1411:52.7,25.4
-[SHAMAN] turnin 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1526 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1526 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
-[SHAMAN] turnin 1526 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] accept 1527 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] turnin 1527 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SKYBORNE,SHAMAN] note Class quests: Call of Fire (level 10)
-[SKYBORNE,SHAMAN] accept 97243 Call of Fire | Sessaria Skystride @ 2521:58.2,78.4
-[SKYBORNE,SHAMAN] turnin 97243 Call of Fire | Olariaan Swiftburn @ 2521:51.2,86.0
-[SKYBORNE,SHAMAN] accept 97244 Call of Fire | Olariaan Swiftburn @ 2521:51.2,86.0
-[SKYBORNE,SHAMAN] do 97244 Call of Fire | Slay Skypriest Faladiel in the Gustberry Lowlands and collect… @ 2521:64.4,63.7
-[SKYBORNE,SHAMAN] turnin 97244 Call of Fire | Olariaan Swiftburn @ 2521:51.2,86.0
-[SKYBORNE,SHAMAN] accept 97245 Call of Fire | Olariaan Swiftburn @ 2521:51.2,86.0
-[SKYBORNE,SHAMAN] do 97245 Call of Fire | Find the home of Kuramaa in the Shen'dar Highlands, and defeat the… @ 2521:42.4,68.8
-[SKYBORNE,SHAMAN] turnin 97245 Call of Fire | Olariaan Swiftburn @ 2521:51.2,86.0
-[SKYBORNE,SHAMAN] accept 97257 Call of Fire | Olariaan Swiftburn @ 2521:51.2,86.0
-[SKYBORNE,SHAMAN] do 97257 Call of Fire | Wait for Olariaan to begin the ritual at the Brazier of Offering and… @ 2521:51.2,85.9
-[SKYBORNE,SHAMAN] turnin 97257 Call of Fire | Sessaria Skystride @ 2521:58.2,78.6
-[UNDEAD,PALADIN] note Class quests: Continue Your Training (level 4)
-[UNDEAD,PALADIN] accept 91209 Continue Your Training | Aramis Hammerhand @ 1420:31.0,66.2
-[UNDEAD,PALADIN] do 91209 Continue Your Training | Follow the road east out of Deathknell to find the town of Brill… @ 1420:60.2,52.4
-[UNDEAD,PALADIN] turnin 91209 Continue Your Training | Shari Stilwell @ 1420:60.2,52.4
-[UNDEAD,PALADIN] note Class quests: A Second Home (level 8)
-[UNDEAD,PALADIN] accept 91282 A Second Home | Shari Stilwell @ 1420:60.2,52.4
-[UNDEAD,PALADIN] turnin 91282 A Second Home | Breton Samuels @ 1420:21.8,45.2
-[UNDEAD,PALADIN] note Class quests: Murlocs at the Gates (level 7)
-[UNDEAD,PALADIN] accept 91285 Murlocs at the Gates | Breton Samuels @ 1420:21.8,45.2
-[UNDEAD,PALADIN] do 91285 Murlocs at the Gates | Slay 8 Vile Fin Attackers and 8 Vile Fin Seers and report back to… @ 1420:16.0,55.0
-[UNDEAD,PALADIN] turnin 91285 Murlocs at the Gates | Breton Samuels @ 1420:21.8,45.2
-[UNDEAD,PALADIN] accept 91294 Touring the Grounds | Breton Samuels @ 1420:21.8,45.2
-[UNDEAD,PALADIN] do 91294 Touring the Grounds | Speak to the residents of Bandarion Keep. @ 1420:22.7,44.7
-[UNDEAD,PALADIN] turnin 91294 Touring the Grounds | Danitha Morr @ 1420:22.1,44.7
-[UNDEAD,PALADIN] accept 91316 Making Repairs | Jorin Croge @ 1420:22.7,44.7
-[UNDEAD,PALADIN] do 91316 Making Repairs | Collect 12 pieces of Sturdy Lumber from Shadowvale in Tirisfal Glades. @ 1420:10.0,66.4
-[UNDEAD,PALADIN] turnin 91316 Making Repairs | Jorin Croge @ 1420:22.7,44.7
-[UNDEAD,PALADIN] accept 91317 The Tarnished | Danitha Morr @ 1420:22.1,44.7
-[UNDEAD,PALADIN] do 91317 The Tarnished | Slay 8 Tarnished Drudges, 6 Tarnished Zealots, and collect the head… @ 1420:13.0,64.0
-[UNDEAD,PALADIN] turnin 91317 The Tarnished | Danitha Morr @ 1420:22.1,44.7
-[UNDEAD,PALADIN] accept 95803 A Token of Good Faith | Danitha Morr @ 1420:22.1,44.7
-[UNDEAD,PALADIN] turnin 95803 A Token of Good Faith | Lady Sylvanas Windrunner @ 1458:58.0,91.8
 [SHAMAN] note Class quests: Earth Sapta (level 4)
 [SHAMAN] accept 1462 Earth Sapta | Seer Ravenfeather @ 1412:44.4,76.8
 [SHAMAN] turnin 1462 Earth Sapta | Seer Ravenfeather @ 1412:44.4,76.8
@@ -1960,64 +1765,10 @@ turnin 868 Egg Hunt | Korran @ 1413:51.1,29.6
 [SHAMAN] accept 1516 Call of Earth | Canaga Earthcaller @ 1411:42.4,69.2
 [SHAMAN] do 1516 Call of Earth | Bring 2 Felstalker Hooves to Canaga Earthcaller in the Valley of… @ 1411:44.3,54.2
 [SHAMAN] turnin 1516 Call of Earth | Canaga Earthcaller @ 1411:42.4,69.2
-[SHAMAN] accept 92467 Call of Earth | Windshaper Boro @ 2521:42.8,23.4
-[SHAMAN] turnin 92467 Call of Earth | Minor Manifestation of Earth @ 2521:49.7,23.8
-[SHAMAN] accept 92468 Call of Earth | Minor Manifestation of Earth @ 2521:49.7,23.8
-[SHAMAN] turnin 92468 Call of Earth | Windshaper Boro @ 2521:42.8,23.6
-[SHAMAN] accept 1517 Call of Earth | Canaga Earthcaller @ 1411:42.4,69.2
-[SHAMAN] turnin 1517 Call of Earth | Minor Manifestation of Earth @ 1426:24.8,61.9
-[SHAMAN] accept 1520 Call of Earth | Seer Ravenfeather @ 1412:44.4,76.8
-[SHAMAN] turnin 1520 Call of Earth | Minor Manifestation of Earth @ 1426:24.8,61.9
-[SHAMAN] accept 1518 Call of Earth | Minor Manifestation of Earth @ 1426:24.8,61.9
-[SHAMAN] turnin 1518 Call of Earth | Canaga Earthcaller @ 1411:42.4,69.2
-[SHAMAN] accept 1521 Call of Earth | Minor Manifestation of Earth @ 1426:24.8,61.9
-[SHAMAN] turnin 1521 Call of Earth | Seer Ravenfeather @ 1412:44.4,76.8
 [TAUREN,SHAMAN] note Class quests: Call of Earth (level 4)
 [TAUREN,SHAMAN] accept 1519 Call of Earth | Seer Ravenfeather @ 1412:44.4,76.8
 [TAUREN,SHAMAN] do 1519 Call of Earth | Bring 2 applications of Ritual Salve to Seer Ravenfeather in Camp… @ 1412:58.4,76.7
 [TAUREN,SHAMAN] turnin 1519 Call of Earth | Seer Ravenfeather @ 1412:44.4,76.8
-[TAUREN,SHAMAN] accept 92467 Call of Earth | Windshaper Boro @ 2521:42.8,23.4
-[TAUREN,SHAMAN] turnin 92467 Call of Earth | Minor Manifestation of Earth @ 2521:49.7,23.8
-[TAUREN,SHAMAN] accept 92468 Call of Earth | Minor Manifestation of Earth @ 2521:49.7,23.8
-[TAUREN,SHAMAN] turnin 92468 Call of Earth | Windshaper Boro @ 2521:42.8,23.6
-[TAUREN,SHAMAN] accept 1517 Call of Earth | Canaga Earthcaller @ 1411:42.4,69.2
-[TAUREN,SHAMAN] turnin 1517 Call of Earth | Minor Manifestation of Earth @ 1426:24.8,61.9
-[TAUREN,SHAMAN] accept 1520 Call of Earth | Seer Ravenfeather @ 1412:44.4,76.8
-[TAUREN,SHAMAN] turnin 1520 Call of Earth | Minor Manifestation of Earth @ 1426:24.8,61.9
-[TAUREN,SHAMAN] accept 1518 Call of Earth | Minor Manifestation of Earth @ 1426:24.8,61.9
-[TAUREN,SHAMAN] turnin 1518 Call of Earth | Canaga Earthcaller @ 1411:42.4,69.2
-[TAUREN,SHAMAN] accept 1521 Call of Earth | Minor Manifestation of Earth @ 1426:24.8,61.9
-[TAUREN,SHAMAN] turnin 1521 Call of Earth | Seer Ravenfeather @ 1412:44.4,76.8
-[SHAMAN] note Class quests: Call of Fire (level 10)
-[SHAMAN] accept 1522 Call of Fire | Searn Firewarder @ 1454:38.0,37.7
-[SHAMAN] turnin 1522 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1525 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Telf Joolam in Durotar. @ 1411:52.7,25.4
-[SHAMAN] turnin 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1526 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1526 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
-[SHAMAN] turnin 1526 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] accept 1527 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] turnin 1527 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] note Class quests: Call of Fire (level 10)
-[SHAMAN] accept 1523 Call of Fire | Beram Skychaser @ 1456:22.0,18.8
-[SHAMAN] turnin 1523 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[SHAMAN] turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1525 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Telf Joolam in Durotar. @ 1411:52.7,25.4
-[SHAMAN] turnin 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] accept 1526 Call of Fire | Telf Joolam @ 1411:38.5,59.0
-[SHAMAN] do 1526 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
-[SHAMAN] turnin 1526 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] accept 1527 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
-[SHAMAN] turnin 1527 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
-[ORC,TAUREN,TROLL,SHAMAN] note Class quests: Grant's Shield (level 18)
-[ORC,TAUREN,TROLL,SHAMAN] accept 79362 Grant's Shield | Bath'rah the Windwatcher @ 1416:80.5,66.9
-[ORC,TAUREN,TROLL,SHAMAN] do 79362 Grant's Shield | Find Grant's Mace on one of the skeletons in Raven Hill Cemetery then… @ 1431:21.3,42.9
-[ORC,TAUREN,TROLL,SHAMAN] turnin 79362 Grant's Shield | Bath'rah the Windwatcher @ 1416:80.5,66.9
 [ORC,TAUREN,TROLL,SHAMAN] note Class quests: Silvia's Sword (level 18)
 [ORC,TAUREN,TROLL,SHAMAN] accept 79363 Silvia's Sword | Bath'rah the Windwatcher @ 1416:80.5,66.9
 [ORC,TAUREN,TROLL,SHAMAN] do 79363 Silvia's Sword | Defeat 7 Defias Night Blades and 7 Defias Enchanters in Addle's Stead… @ 1431:24.0,72.1
@@ -2064,6 +1815,12 @@ turnin 868 Egg Hunt | Korran @ 1413:51.1,29.6
 [UNDEAD,PRIEST] note Class quests: Touch of Weakness (level 10)
 [UNDEAD,PRIEST] accept 5663 Touch of Weakness | Dark Cleric Beryl @ 1420:61.6,52.2
 [UNDEAD,PRIEST] turnin 5663 Touch of Weakness | Aelthalyste @ 1458:49.3,17.1
+[HUNTER,ROGUE,WARRIOR] note Class quests: A Gently Shaken Gift (level 1)
+[HUNTER,ROGUE,WARRIOR] accept 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
+[HUNTER,ROGUE,WARRIOR] turnin 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
+[SKYBORNE,DRUID] note Class quests: Moonglade (level 10)
+[SKYBORNE,DRUID] accept 94913 Moonglade | Turak Runetotem @ 1456:76.5,27.2
+[SKYBORNE,DRUID] turnin 94913 Moonglade | Dendrite Starblaze @ 1450:56.2,30.6
 [UNDEAD,PALADIN] note Class quests: Diplomatic Incident (level 18)
 [UNDEAD,PALADIN] accept 91858 Diplomatic Incident | Danitha Morr @ 1420:22.1,44.7
 [UNDEAD,PALADIN] turnin 91858 Diplomatic Incident | Trevan Rol @ 1421:43.4,41.0
@@ -2095,6 +1852,18 @@ turnin 868 Egg Hunt | Korran @ 1413:51.1,29.6
 [UNDEAD,PALADIN] accept 95140 Old Fire-Eye | Lumina Windsinger @ 1421:43.2,41.0
 [UNDEAD,PALADIN] do 95140 Old Fire-Eye | Use the Moonsilver Blade to destroy Old Fire-Eye in Silverpine Forest. @ 1421:49.2,85.8
 [UNDEAD,PALADIN] turnin 95140 Old Fire-Eye | Lumina Windsinger @ 1421:43.2,41.0
+[SKYBORNE,HUNTER] note Class quests: Taming the Beast (level 10)
+[SKYBORNE,HUNTER] accept 94978 Taming the Beast | Quel'ana Quickgale @ 2521:59.6,72.6
+[SKYBORNE,HUNTER] do 94978 Taming the Beast | Use the Taming Rod to tame a Windsong Crawler found near bodies of… @ 2521:52.8,60.3
+[SKYBORNE,HUNTER] turnin 94978 Taming the Beast | Quel'ana Quickgale @ 2521:59.6,72.6
+[SKYBORNE,HUNTER] accept 94979 Taming the Beast | Quel'ana Quickgale @ 2521:59.6,72.6
+[SKYBORNE,HUNTER] do 94979 Taming the Beast | Use the Taming Rod to tame an Ornery Galestrider in the Gustberry… @ 2521:54.8,72.8
+[SKYBORNE,HUNTER] turnin 94979 Taming the Beast | Quel'ana Quickgale @ 2521:59.6,72.6
+[SKYBORNE,HUNTER] accept 94013 Taming the Beast | Quel'ana Quickgale @ 2521:59.6,72.6
+[SKYBORNE,HUNTER] do 94013 Taming the Beast | Use the Taming Rod to tame a Vuldren Alpha in the Gustberry Lowlands… @ 2521:57.2,70.5
+[SKYBORNE,HUNTER] turnin 94013 Taming the Beast | Quel'ana Quickgale @ 2521:59.6,72.6
+[SKYBORNE,HUNTER] accept 94050 Training the Beast | Quel'ana Quickgale @ 2521:59.6,72.6
+[SKYBORNE,HUNTER] turnin 94050 Training the Beast | Quel'dora Quickgale @ 2521:59.6,72.6
 [WARRIOR] note Class quests: Speak with Dillinger (level 10)
 [WARRIOR] accept 1818 Speak with Dillinger | Austil de Mon @ 1420:61.9,52.5
 [WARRIOR] turnin 1818 Speak with Dillinger | Deathguard Dillinger @ 1420:58.2,51.5
@@ -2125,19 +1894,6 @@ turnin 868 Egg Hunt | Korran @ 1413:51.1,29.6
 [TAUREN,DRUID] note Class quests: Heeding the Call (level 10)
 [TAUREN,DRUID] accept 5928 Heeding the Call | Innkeeper Pala @ 1456:45.8,64.7
 [TAUREN,DRUID] turnin 5928 Heeding the Call | Turak Runetotem @ 1456:76.5,27.2
-[SKYBORNE,WARRIOR] note Class quests: The Skybreaker Bulwark (level 10)
-[SKYBORNE,WARRIOR] accept 94003 The Skybreaker Bulwark | Seena Skybreaker @ 2521:59.8,72.8
-[SKYBORNE,WARRIOR] do 94003 The Skybreaker Bulwark | Reclaim the Skybreaker Bulwark from Zaal Stormshield at the Shrine of… @ 2521:56.6,50.4
-[SKYBORNE,WARRIOR] turnin 94003 The Skybreaker Bulwark | Seena Skybreaker @ 2521:59.8,72.8
-[SKYBORNE,DRUID] note Class quests: The Great Ursera Spirit (level 10)
-[SKYBORNE,DRUID] accept 94006 The Great Ursera Spirit | Lotheluum Starbreeze @ 2521:64.0,75.0
-[SKYBORNE,DRUID] turnin 94006 The Great Ursera Spirit | Urs'endris @ 2521:69.8,61.6
-[SKYBORNE,DRUID] accept 94638 Strength and Mercy | Urs'endris @ 2521:69.8,61.4
-[SKYBORNE,DRUID] do 94638 Strength and Mercy | Find and kill Ur'endra in the Shen'dar Highlands. @ 2521:54.0,65.4
-[SKYBORNE,DRUID] turnin 94638 Strength and Mercy | Urs'endris @ 2521:69.8,61.6
-[SKYBORNE,HUNTER] note Class quests: Taming the Beast (level 10)
-[SKYBORNE,HUNTER] accept 94007 Taming the Beast | Elayaa Easewind @ 2521:45.3,44.2
-[SKYBORNE,HUNTER] turnin 94007 Taming the Beast | Quel'ana Quickgale @ 2521:59.6,72.6
 [ORC,ROGUE] note Class quests: Therzok (level 10)
 [ORC,ROGUE] accept 1859 Therzok | Kaplak @ 1411:52.0,43.7
 [ORC,ROGUE] turnin 1859 Therzok | Therzok @ 1454:42.7,53.5
@@ -2171,6 +1927,25 @@ turnin 868 Egg Hunt | Korran @ 1413:51.1,29.6
 [UNDEAD,ROGUE] turnin 1899 The Deathstalkers | Mennet Carkad @ 1458:83.5,69.1
 [UNDEAD,ROGUE] accept 1978 The Deathstalkers | Mennet Carkad @ 1458:83.5,69.1
 [UNDEAD,ROGUE] turnin 1978 The Deathstalkers | Varimathras @ 1458:56.2,92.2
+[SKYBORNE,WARRIOR] note Class quests: The Skybreaker Bulwark (level 10)
+[SKYBORNE,WARRIOR] accept 94003 The Skybreaker Bulwark | Seena Skybreaker @ 2521:59.8,72.8
+[SKYBORNE,WARRIOR] do 94003 The Skybreaker Bulwark | Reclaim the Skybreaker Bulwark from Zaal Stormshield at the Shrine of… @ 2521:56.6,50.4
+[SKYBORNE,WARRIOR] turnin 94003 The Skybreaker Bulwark | Seena Skybreaker @ 2521:59.8,72.8
+[SKYBORNE,DRUID] note Class quests: The Great Ursera Spirit (level 10)
+[SKYBORNE,DRUID] accept 94006 The Great Ursera Spirit | Lotheluum Starbreeze @ 2521:64.0,75.0
+[SKYBORNE,DRUID] turnin 94006 The Great Ursera Spirit | Urs'endris @ 2521:69.8,61.6
+[SKYBORNE,DRUID] accept 94638 Strength and Mercy | Urs'endris @ 2521:69.8,61.4
+[SKYBORNE,DRUID] do 94638 Strength and Mercy | Find and kill Ur'endra in the Shen'dar Highlands. @ 2521:54.0,65.4
+[SKYBORNE,DRUID] turnin 94638 Strength and Mercy | Urs'endris @ 2521:69.8,61.6
+[SKYBORNE,HUNTER] note Class quests: Taming the Beast (level 10)
+[SKYBORNE,HUNTER] accept 94007 Taming the Beast | Elayaa Easewind @ 2521:45.3,44.2
+[SKYBORNE,HUNTER] turnin 94007 Taming the Beast | Quel'ana Quickgale @ 2521:59.6,72.6
+[SHAMAN] note Class quests: Call of Fire (level 10)
+[SHAMAN] accept 2983 Call of Fire | Swart @ 1411:54.4,42.6
+[SHAMAN] turnin 2983 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
+[SHAMAN] note Class quests: Call of Fire (level 10)
+[SHAMAN] accept 2984 Call of Fire | Narm Skychaser @ 1412:47.4,62.5
+[SHAMAN] turnin 2984 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
 [TROLL,UNDEAD,MAGE] note Class quests: Report to Anastasia (level 15)
 [TROLL,UNDEAD,MAGE] accept 1959 Report to Anastasia | Uthel'nay @ 1454:39.2,86.3
 [TROLL,UNDEAD,MAGE] turnin 1959 Report to Anastasia | Anastasia Hartwell @ 1458:85.1,10.0
@@ -2209,6 +1984,10 @@ turnin 868 Egg Hunt | Korran @ 1413:51.1,29.6
 [TAUREN,HUNTER] note Class quests: The Hunter's Path (level 10)
 [TAUREN,HUNTER] accept 6067 The Hunter's Path | Thotar @ 1411:51.9,43.5
 [TAUREN,HUNTER] turnin 6067 The Hunter's Path | Yaw Sharpmane @ 1412:46.9,59.6
+[ORC,TAUREN,TROLL,SHAMAN] note Class quests: Grant's Shield (level 18)
+[ORC,TAUREN,TROLL,SHAMAN] accept 79362 Grant's Shield | Bath'rah the Windwatcher @ 1416:80.5,66.9
+[ORC,TAUREN,TROLL,SHAMAN] do 79362 Grant's Shield | Find Grant's Mace on one of the skeletons in Raven Hill Cemetery then… @ 1431:21.3,42.9
+[ORC,TAUREN,TROLL,SHAMAN] turnin 79362 Grant's Shield | Bath'rah the Windwatcher @ 1416:80.5,66.9
 [ORC,TROLL,HUNTER] note Class quests: The Hunter's Path (level 10)
 [ORC,TROLL,HUNTER] accept 6068 The Hunter's Path | Jen'shan @ 1411:42.8,69.3
 [ORC,TROLL,HUNTER] turnin 6068 The Hunter's Path | Thotar @ 1411:51.9,43.5
@@ -2225,6 +2004,18 @@ turnin 868 Egg Hunt | Korran @ 1413:51.1,29.6
 [UNDEAD,ROGUE] accept 1999 Tools of the Trade | Mennet Carkad @ 1458:83.5,69.1
 [UNDEAD,ROGUE] do 1999 Tools of the Trade | Find the Dalaran Status Report and return it to Mennet Carkad in the… @ 1421:63.7,65.2
 [UNDEAD,ROGUE] turnin 1999 Tools of the Trade | Mennet Carkad @ 1458:83.5,69.1
+[SKYBORNE,SHAMAN] note Class quests: Call of Fire (level 10)
+[SKYBORNE,SHAMAN] accept 97243 Call of Fire | Sessaria Skystride @ 2521:58.2,78.4
+[SKYBORNE,SHAMAN] turnin 97243 Call of Fire | Olariaan Swiftburn @ 2521:51.2,86.0
+[SKYBORNE,SHAMAN] accept 97244 Call of Fire | Olariaan Swiftburn @ 2521:51.2,86.0
+[SKYBORNE,SHAMAN] do 97244 Call of Fire | Slay Skypriest Faladiel in the Gustberry Lowlands and collect… @ 2521:64.4,63.7
+[SKYBORNE,SHAMAN] turnin 97244 Call of Fire | Olariaan Swiftburn @ 2521:51.2,86.0
+[SKYBORNE,SHAMAN] accept 97245 Call of Fire | Olariaan Swiftburn @ 2521:51.2,86.0
+[SKYBORNE,SHAMAN] do 97245 Call of Fire | Find the home of Kuramaa in the Shen'dar Highlands, and defeat the… @ 2521:42.4,68.8
+[SKYBORNE,SHAMAN] turnin 97245 Call of Fire | Olariaan Swiftburn @ 2521:51.2,86.0
+[SKYBORNE,SHAMAN] accept 97257 Call of Fire | Olariaan Swiftburn @ 2521:51.2,86.0
+[SKYBORNE,SHAMAN] do 97257 Call of Fire | Wait for Olariaan to begin the ritual at the Brazier of Offering and… @ 2521:51.2,85.9
+[SKYBORNE,SHAMAN] turnin 97257 Call of Fire | Sessaria Skystride @ 2521:58.2,78.6
 [TAUREN,DRUID] note Class quests: Lessons Anew (level 14)
 [TAUREN,DRUID] accept 6126 Lessons Anew | Turak Runetotem @ 1456:76.5,27.2
 [TAUREN,DRUID] turnin 6126 Lessons Anew | Dendrite Starblaze @ 1450:56.2,30.6
@@ -2312,11 +2103,18 @@ turnin 6503 Ashenvale Outrunners | Kuray'bin @ 1440:71.1,68.1
 [SKYBORNE,TAUREN,DRUID] note Class quests: The Great Cat Spirit (level 20)
 [SKYBORNE,TAUREN,DRUID] accept 98340 The Great Cat Spirit | Turak Runetotem @ 1456:76.5,27.2
 [SKYBORNE,TAUREN,DRUID] turnin 98340 The Great Cat Spirit | Dendrite Starblaze @ 1450:56.2,30.6
+[SKYBORNE,DRUID] accept 98341 The Great Windborne Cat Spirit | Dendrite Starblaze @ 1450:56.2,30.6
+[SKYBORNE,DRUID] turnin 98341 The Great Windborne Cat Spirit | Avatar of Saeyleenan @ 1450:44.0,73.4
+[SKYBORNE,DRUID] accept 98404 The Great Windborne Cat Spirit | Avatar of Saeyleenan @ 1450:44.0,73.4
+[SKYBORNE,DRUID] do 98404 The Great Windborne Cat Spirit | Recover the Relic of the Fang, Relic of the Claw, and Relic of the… @ 1450:74.4,65.5
+[SKYBORNE,DRUID] turnin 98404 The Great Windborne Cat Spirit | Avatar of Saeyleenan @ 1450:44.0,73.4
 [TAUREN,DRUID] accept 98405 The Great Cat Spirit | Dendrite Starblaze @ 1450:56.2,30.6
 [TAUREN,DRUID] turnin 98405 The Great Cat Spirit | Great Cat Spirit @ 1450:58.4,73.5
 [TAUREN,DRUID] accept 98342 The Great Cat Spirit | Great Cat Spirit @ 1450:58.4,73.5
 [TAUREN,DRUID] do 98342 The Great Cat Spirit | Recover the Relic of the Fang, Relic of the Claw, and Relic of the… @ 1450:74.4,65.5
 [TAUREN,DRUID] turnin 98342 The Great Cat Spirit | Great Cat Spirit @ 1450:58.4,73.5
+[SKYBORNE,DRUID] accept 98738 Blessings of the Great Windborne Cat Spirit | Avatar of Saeyleenan @ 1450:44.0,73.4
+[SKYBORNE,DRUID] turnin 98738 Blessings of the Great Windborne Cat Spirit | Dendrite Starblaze @ 1450:56.2,30.6
 [TAUREN,DRUID] accept 98739 Blessings of the Great Cat Spirit | Great Cat Spirit @ 1450:58.4,73.5
 [TAUREN,DRUID] turnin 98739 Blessings of the Great Cat Spirit | Dendrite Starblaze @ 1450:56.2,30.6
 [SKYBORNE,TAUREN,DRUID] accept 98362 To Thunder Bluff | Dendrite Starblaze @ 1450:56.2,30.6
@@ -2333,45 +2131,6 @@ turnin 6503 Ashenvale Outrunners | Kuray'bin @ 1440:71.1,68.1
 [ROGUE] turnin 2479 Hinott's Assistance | Serge Hinott @ 1424:61.6,19.2
 [ROGUE] accept 2480 Hinott's Assistance | Serge Hinott @ 1424:61.6,19.2
 [ROGUE] turnin 2480 Hinott's Assistance | Serge Hinott @ 1424:61.6,19.2
-[PALADIN] note Class quests: Seeking the Kor Gem (level 20)
-[PALADIN] accept 95042 Seeking the Kor Gem | Ulric Frostveil @ 1440:11.8,34.4
-[PALADIN] do 95042 Seeking the Kor Gem | Bring a Kor Gem to Ulric Frostveil in Ashenvale. @ 1440:13.4,12.1
-[PALADIN] turnin 95042 Seeking the Kor Gem | Ulric Frostveil @ 1440:11.8,34.4
-[SHAMAN] note Class quests: Call of Water (level 20)
-[SHAMAN] accept 2985 Call of Water | Swart @ 1411:54.4,42.6
-[SHAMAN] turnin 2985 Call of Water | Islen Waterseer @ 1413:65.8,43.8
-[SHAMAN] accept 1530 Call of Water | Islen Waterseer @ 1413:65.8,43.8
-[SHAMAN] turnin 1530 Call of Water | Brine @ 1413:43.4,77.4
-[SHAMAN] accept 1535 Call of Water | Brine @ 1413:43.4,77.4
-[SHAMAN] turnin 1535 Call of Water | Brine @ 1413:43.4,77.4
-[SHAMAN] accept 1536 Call of Water | Brine @ 1413:43.4,77.4
-[SHAMAN] turnin 1536 Call of Water | Brine @ 1413:43.4,77.4
-[SHAMAN] accept 1534 Call of Water | Brine @ 1413:43.4,77.4
-[SHAMAN] turnin 1534 Call of Water | Brine @ 1413:43.4,77.4
-[SHAMAN] accept 220 Call of Water | Brine @ 1413:43.4,77.4
-[SHAMAN] turnin 220 Call of Water | Islen Waterseer @ 1413:65.8,43.8
-[SHAMAN] accept 63 Call of Water | Islen Waterseer @ 1413:65.8,43.8
-[SHAMAN] do 63 Call of Water | Defeat the Corrupt Manifestation of Water and place the Corrupted… @ 1421:38.8,44.3
-[SHAMAN] turnin 63 Call of Water | Brazier of Everfount @ 1421:38.3,44.6
-[SHAMAN] note Class quests: Call of Water (level 20)
-[SHAMAN] accept 2986 Call of Water | Narm Skychaser @ 1412:47.4,62.5
-[SHAMAN] turnin 2986 Call of Water | Islen Waterseer @ 1413:65.8,43.8
-[SHAMAN] accept 1530 Call of Water | Islen Waterseer @ 1413:65.8,43.8
-[SHAMAN] turnin 1530 Call of Water | Brine @ 1413:43.4,77.4
-[SHAMAN] accept 1535 Call of Water | Brine @ 1413:43.4,77.4
-[SHAMAN] turnin 1535 Call of Water | Brine @ 1413:43.4,77.4
-[SHAMAN] accept 1536 Call of Water | Brine @ 1413:43.4,77.4
-[SHAMAN] turnin 1536 Call of Water | Brine @ 1413:43.4,77.4
-[SHAMAN] accept 1534 Call of Water | Brine @ 1413:43.4,77.4
-[SHAMAN] turnin 1534 Call of Water | Brine @ 1413:43.4,77.4
-[SHAMAN] accept 220 Call of Water | Brine @ 1413:43.4,77.4
-[SHAMAN] turnin 220 Call of Water | Islen Waterseer @ 1413:65.8,43.8
-[SHAMAN] accept 63 Call of Water | Islen Waterseer @ 1413:65.8,43.8
-[SHAMAN] do 63 Call of Water | Defeat the Corrupt Manifestation of Water and place the Corrupted… @ 1421:38.8,44.3
-[SHAMAN] turnin 63 Call of Water | Brazier of Everfount @ 1421:38.3,44.6
-[SHAMAN] note Class quests: Water Sapta (level 20)
-[SHAMAN] accept 972 Water Sapta | Islen Waterseer @ 1413:65.8,43.8
-[SHAMAN] turnin 972 Water Sapta | Islen Waterseer @ 1413:65.8,43.8
 [WARLOCK] note Class quests: Devourer of Souls (level 20)
 [WARLOCK] accept 1472 Devourer of Souls | Carendin Halgar @ 1458:85.1,26.0
 [WARLOCK] turnin 1472 Devourer of Souls | Godrick Farsan @ 1458:84.8,14.8
@@ -2416,19 +2175,6 @@ turnin 6503 Ashenvale Outrunners | Kuray'bin @ 1440:71.1,68.1
 [SHAMAN] note Class quests: Call of Water (level 20)
 [SHAMAN] accept 1529 Call of Water | Xanis Flameweaver @ 1456:25.2,20.5
 [SHAMAN] turnin 1529 Call of Water | Islen Waterseer @ 1413:65.8,43.8
-[SHAMAN] accept 1530 Call of Water | Islen Waterseer @ 1413:65.8,43.8
-[SHAMAN] turnin 1530 Call of Water | Brine @ 1413:43.4,77.4
-[SHAMAN] accept 1535 Call of Water | Brine @ 1413:43.4,77.4
-[SHAMAN] turnin 1535 Call of Water | Brine @ 1413:43.4,77.4
-[SHAMAN] accept 1536 Call of Water | Brine @ 1413:43.4,77.4
-[SHAMAN] turnin 1536 Call of Water | Brine @ 1413:43.4,77.4
-[SHAMAN] accept 1534 Call of Water | Brine @ 1413:43.4,77.4
-[SHAMAN] turnin 1534 Call of Water | Brine @ 1413:43.4,77.4
-[SHAMAN] accept 220 Call of Water | Brine @ 1413:43.4,77.4
-[SHAMAN] turnin 220 Call of Water | Islen Waterseer @ 1413:65.8,43.8
-[SHAMAN] accept 63 Call of Water | Islen Waterseer @ 1413:65.8,43.8
-[SHAMAN] do 63 Call of Water | Defeat the Corrupt Manifestation of Water and place the Corrupted… @ 1421:38.8,44.3
-[SHAMAN] turnin 63 Call of Water | Brazier of Everfount @ 1421:38.3,44.6
 [TROLL,PRIEST] note Class quests: Shadowguard (level 20)
 [TROLL,PRIEST] accept 5642 Shadowguard | Miles Welsh @ 1456:25.3,15.3
 [TROLL,PRIEST] turnin 5642 Shadowguard | Ur'kyo @ 1454:35.6,87.8
@@ -2483,6 +2229,19 @@ turnin 6503 Ashenvale Outrunners | Kuray'bin @ 1440:71.1,68.1
 [WARRIOR] turnin 1842 Satyr Hooves | Ula'elek @ 1411:56.3,74.3
 [WARRIOR] accept 1843 Brutal Gauntlets | Ula'elek @ 1411:56.3,74.3
 [WARRIOR] turnin 1843 Brutal Gauntlets | Ula'elek @ 1411:56.3,74.3
+[PALADIN] note Class quests: Seeking the Kor Gem (level 20)
+[PALADIN] accept 95042 Seeking the Kor Gem | Ulric Frostveil @ 1440:11.8,34.4
+[PALADIN] do 95042 Seeking the Kor Gem | Bring a Kor Gem to Ulric Frostveil in Ashenvale. @ 1440:13.4,12.1
+[PALADIN] turnin 95042 Seeking the Kor Gem | Ulric Frostveil @ 1440:11.8,34.4
+[SHAMAN] note Class quests: Call of Water (level 20)
+[SHAMAN] accept 2985 Call of Water | Swart @ 1411:54.4,42.6
+[SHAMAN] turnin 2985 Call of Water | Islen Waterseer @ 1413:65.8,43.8
+[SHAMAN] note Class quests: Call of Water (level 20)
+[SHAMAN] accept 2986 Call of Water | Narm Skychaser @ 1412:47.4,62.5
+[SHAMAN] turnin 2986 Call of Water | Islen Waterseer @ 1413:65.8,43.8
+[SHAMAN] note Class quests: Water Sapta (level 20)
+[SHAMAN] accept 972 Water Sapta | Islen Waterseer @ 1413:65.8,43.8
+[SHAMAN] turnin 972 Water Sapta | Islen Waterseer @ 1413:65.8,43.8
 note Take the zeppelin from Orgrimmar to Tirisfal Glades or Grom'gol (Stranglethorn Vale), then head for Silverpine Forest
 learnflight 10 Learn the flight point: The Sepulcher, Silverpine Forest @ 1421:45.6,42.4
 accept 428 Lost Deathstalkers | High Executor Hadrec @ 1421:43.4,40.9
@@ -2493,10 +2252,6 @@ accept 516 Beren's Peril | Shadow Priest Allister @ 1421:44.0,40.9
 accept 493 Journey to Hillsbrad Foothills | Apothecary Renferrel @ 1421:42.8,40.9
 turnin 477 Border Crossings | Dalaran Crate @ 1421:49.9,60.3
 accept 478 Maps and Runes | Dalaran Crate @ 1421:49.9,60.3
-[ROGUE] accept 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
-[ROGUE] turnin 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
-[ROGUE] accept 78307 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
-[ROGUE] turnin 78307 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
 accept 78127 The Dalaran Digest | Owen Thadd @ 1421:63.5,63.2
 do 78127 The Dalaran Digest | Finish the objectives @ 1421:63.5,63.2
 do 516 Beren's Peril | Locate Beren's Peril, then kill 6 Ravenclaw Drudgers and 6 Ravenclaw… @ 1421:58.7,71.3
@@ -2562,10 +2317,6 @@ accept 78150 Friend of the Library | Owen Thadd @ 1458:73.4,33.0
 turnin 78150 Friend of the Library | Owen Thadd @ 1458:73.4,33.0
 [MAGE] accept 97286 Research Access | Owen Thadd @ 1458:73.4,33.0
 [MAGE] turnin 97286 Research Access | Owen Thadd @ 1458:73.4,33.0
-[WARLOCK] accept 1472 Devourer of Souls | Carendin Halgar @ 1458:85.1,26.0
-[WARLOCK] turnin 1472 Devourer of Souls | Godrick Farsan @ 1458:84.8,14.8
-[UNDEAD,PRIEST] accept 5679 Dark Sacrifice | Father Lankester @ 1458:49.1,14.6
-[UNDEAD,PRIEST] turnin 5679 Dark Sacrifice | Aelthalyste @ 1458:49.3,17.1
 accept 97891 Prompt Potion Runner | Alessandro Luca @ 1458:58.6,54.7
 turnin 97891 Prompt Potion Runner | Doctor Martin Felben @ 1458:46.6,74.1
 note Travel to Westfall
@@ -2663,10 +2414,7 @@ note Travel to Thunder Bluff
 learnflight 22 Learn the flight point: Thunder Bluff, Mulgore @ 1456:46.7,49.9
 [TAUREN] turnin 6362 Ride to Thunder Bluff | Ahanu @ 1456:45.8,55.8
 turnin 5062 Sacred Fire | Magatha Grimtotem @ 1456:69.8,30.9
-[SKYBORNE,TAUREN,DRUID] accept 98340 The Great Cat Spirit | Turak Runetotem @ 1456:76.5,27.2
-[SHAMAN] accept 1529 Call of Water | Xanis Flameweaver @ 1456:25.2,20.5
 turnin 853 Apothecary Zamah | Apothecary Zamah @ 1456:22.8,20.9
-[TROLL,PRIEST] accept 5642 Shadowguard | Miles Welsh @ 1456:25.3,15.3
 note Take the zeppelin from Orgrimmar to Tirisfal Glades or Grom'gol (Stranglethorn Vale), then head for Duskwood
 accept 78147 Crimes Against Anatomy | Owen Thadd @ 1431:16.7,28.4
 do 78147 Crimes Against Anatomy | Finish the objectives @ 1431:16.7,28.4
@@ -2739,22 +2487,13 @@ accept 98070 Stop the Screeching | Jandia @ 1441:46.2,51.5
 do 98070 Stop the Screeching | Slay 5 Screeching Harpies, 5 Screeching Roguefeather Harpies and 5… @ 1441:26.7,52.1
 turnin 98070 Stop the Screeching | Jandia @ 1441:46.2,51.5
 note Travel to The Barrens
-[SHAMAN] turnin 1529 Call of Water | Islen Waterseer @ 1413:65.8,43.8
-[SHAMAN] accept 1530 Call of Water | Islen Waterseer @ 1413:65.8,43.8
-accept 1145 The Swarm Grows | Korran @ 1413:51.1,29.6
-accept 1130 Melor Sends Word | Jorn Skyseer @ 1413:44.9,59.1
-[SHAMAN] turnin 1530 Call of Water | Brine @ 1413:43.4,77.4
 accept 857 The Tear of the Moons | Feegly the Exiled @ 1413:49.0,86.3
 do 857 The Tear of the Moons | Feegly the Exiled wants you to retrieve for him the Tear of the Moons. @ 1413:49.1,84.2
 turnin 857 The Tear of the Moons | Feegly the Exiled @ 1413:49.0,86.3
+accept 1130 Melor Sends Word | Jorn Skyseer @ 1413:44.9,59.1
+accept 1145 The Swarm Grows | Korran @ 1413:51.1,29.6
 level 30 | Run Razorfen Kraul (The Barrens) with a group, or kill monsters in this zone, until level 30
 accept 1362 The Kolkar of Desolace | Regthar Deathgate @ 1413:45.3,28.4
-[WARLOCK] note Class quests: Seeking Strahad (level 30)
-[WARLOCK] accept 2996 Seeking Strahad | Gan'rul Bloodeye @ 1454:48.2,45.3
-[WARLOCK] turnin 2996 Seeking Strahad | Strahad Farsan @ 1413:62.6,35.5
-[WARLOCK] note Class quests: Seeking Strahad (level 30)
-[WARLOCK] accept 3001 Seeking Strahad | Carendin Halgar @ 1458:85.1,26.0
-[WARLOCK] turnin 3001 Seeking Strahad | Strahad Farsan @ 1413:62.6,35.5
 [SHAMAN] note Class quests: Call of Air (level 30)
 [SHAMAN] accept 1531 Call of Air | Searn Firewarder @ 1454:38.0,37.7
 [SHAMAN] turnin 1531 Call of Air | Prate Cloudseer @ 1441:53.5,42.6
@@ -2765,29 +2504,14 @@ accept 1362 The Kolkar of Desolace | Regthar Deathgate @ 1413:45.3,28.4
 [ORC,TAUREN,TROLL,SHAMAN] accept 79361 Storm, Earth, and Fire | Prate Cloudseer @ 1441:53.5,42.6
 [ORC,TAUREN,TROLL,SHAMAN] do 79361 Storm, Earth, and Fire | Collect 5 Twisted Fire Totems, 5 Twisted Earth Totems, 5 Twisted Air… @ 1445:57.5,14.7
 [ORC,TAUREN,TROLL,SHAMAN] turnin 79361 Storm, Earth, and Fire | Prate Cloudseer @ 1441:53.5,42.6
-[SHAMAN] accept 79366 Heed My Call | Rau Cliffrunner @ 1441:46.1,51.7
-[SHAMAN] do 79366 Heed My Call | Use the Twisted Totems to put an end to the quilboar ritual. @ 1441:54.6,41.4
-[SHAMAN] turnin 79366 Heed My Call | Rau Cliffrunner @ 1441:46.1,51.7
-[SHAMAN] accept 79442 The Tempest's Weapons | Rau Cliffrunner @ 1441:46.1,51.7
-[SHAMAN] turnin 79442 The Tempest's Weapons | Bath'rah the Windwatcher @ 1416:80.5,66.9
+[ORC,TAUREN,TROLL,SHAMAN] accept 79366 Heed My Call | Rau Cliffrunner @ 1441:46.1,51.7
+[ORC,TAUREN,TROLL,SHAMAN] do 79366 Heed My Call | Use the Twisted Totems to put an end to the quilboar ritual. @ 1441:54.6,41.4
+[ORC,TAUREN,TROLL,SHAMAN] turnin 79366 Heed My Call | Rau Cliffrunner @ 1441:46.1,51.7
+[ORC,TAUREN,TROLL,SHAMAN] accept 79442 The Tempest's Weapons | Rau Cliffrunner @ 1441:46.1,51.7
+[ORC,TAUREN,TROLL,SHAMAN] turnin 79442 The Tempest's Weapons | Bath'rah the Windwatcher @ 1416:80.5,66.9
 [SHAMAN] note Class quests: Call of Air (level 30)
 [SHAMAN] accept 1532 Call of Air | Xanis Flameweaver @ 1456:25.2,20.5
 [SHAMAN] turnin 1532 Call of Air | Prate Cloudseer @ 1441:53.5,42.6
-[SHAMAN] accept 79360 Elemental Aid | Rau Cliffrunner @ 1441:46.1,51.7
-[SHAMAN] turnin 79360 Elemental Aid | Rau Cliffrunner @ 1441:46.1,51.7
-[SHAMAN] accept 79364 Eyes on the Sky | Rau Cliffrunner @ 1441:46.1,51.7
-[SHAMAN] turnin 79364 Eyes on the Sky | Prate Cloudseer @ 1441:53.5,42.6
-[ORC,TAUREN,TROLL,SHAMAN] accept 79361 Storm, Earth, and Fire | Prate Cloudseer @ 1441:53.5,42.6
-[ORC,TAUREN,TROLL,SHAMAN] do 79361 Storm, Earth, and Fire | Collect 5 Twisted Fire Totems, 5 Twisted Earth Totems, 5 Twisted Air… @ 1445:57.5,14.7
-[ORC,TAUREN,TROLL,SHAMAN] turnin 79361 Storm, Earth, and Fire | Prate Cloudseer @ 1441:53.5,42.6
-[SHAMAN] accept 79366 Heed My Call | Rau Cliffrunner @ 1441:46.1,51.7
-[SHAMAN] do 79366 Heed My Call | Use the Twisted Totems to put an end to the quilboar ritual. @ 1441:54.6,41.4
-[SHAMAN] turnin 79366 Heed My Call | Rau Cliffrunner @ 1441:46.1,51.7
-[SHAMAN] accept 79442 The Tempest's Weapons | Rau Cliffrunner @ 1441:46.1,51.7
-[SHAMAN] turnin 79442 The Tempest's Weapons | Bath'rah the Windwatcher @ 1416:80.5,66.9
-[ORC,TAUREN,SHAMAN] note Class quests: With Wind Beneath Your Wings (level 30)
-[ORC,TAUREN,SHAMAN] accept 79365 With Wind Beneath Your Wings | Bath'rah the Windwatcher @ 1416:80.5,66.9
-[ORC,TAUREN,SHAMAN] turnin 79365 With Wind Beneath Your Wings | Rau Cliffrunner @ 1441:46.1,51.7
 [WARRIOR] note Class quests: Essence of the Exile (level 30)
 [WARRIOR] accept 1714 Essence of the Exile | Bath'rah's Cauldron @ 1416:79.3,66.8
 [WARRIOR] do 1714 Essence of the Exile | Finish the objectives @ 1417:79.2,34.9
@@ -2833,6 +2557,15 @@ accept 1362 The Kolkar of Desolace | Regthar Deathgate @ 1413:45.3,28.4
 [MAGE] accept 1948 Items of Power | Tabetha @ 1445:46.1,57.1
 [MAGE] do 1948 Items of Power | Bring 1 Jade and the Bolt Charged Bramble to Tabetha in Dustwallow… @ 1445:43.9,34.5
 [MAGE] turnin 1948 Items of Power | Tabetha @ 1445:46.1,57.1
+[WARLOCK] note Class quests: Seeking Strahad (level 30)
+[WARLOCK] accept 2996 Seeking Strahad | Gan'rul Bloodeye @ 1454:48.2,45.3
+[WARLOCK] turnin 2996 Seeking Strahad | Strahad Farsan @ 1413:62.6,35.5
+[WARLOCK] note Class quests: Seeking Strahad (level 30)
+[WARLOCK] accept 3001 Seeking Strahad | Carendin Halgar @ 1458:85.1,26.0
+[WARLOCK] turnin 3001 Seeking Strahad | Strahad Farsan @ 1413:62.6,35.5
+[ORC,TAUREN,SHAMAN] note Class quests: With Wind Beneath Your Wings (level 30)
+[ORC,TAUREN,SHAMAN] accept 79365 With Wind Beneath Your Wings | Bath'rah the Windwatcher @ 1416:80.5,66.9
+[ORC,TAUREN,SHAMAN] turnin 79365 With Wind Beneath Your Wings | Rau Cliffrunner @ 1441:46.1,51.7
 note Travel to Desolace
 learnflight 38 Learn the flight point: Shadowprey Village, Desolace @ 1443:21.6,74.0
 turnin 1362 The Kolkar of Desolace | Felgur Twocuts @ 1443:56.2,59.6
@@ -3007,15 +2740,6 @@ turnin 651 Stones of Binding | Stone of Inner Binding @ 1417:36.2,57.4
 level 35 | Run Scarlet Monastery (Tirisfal Glades) with a group, or kill monsters in this zone, until level 35
 accept 663 Land Ho! | Lolo the Lookout @ 1417:31.8,82.7
 turnin 663 Land Ho! | Shakes O'Breen @ 1417:32.3,81.4
-[WARLOCK] note Class quests: Shard of a Felhound (level 35)
-[WARLOCK] accept 4962 Shard of a Felhound | Acolyte Wytula @ 1413:62.6,35.3
-[WARLOCK] turnin 4962 Shard of a Felhound | Menara Voidrender @ 1413:62.5,35.5
-[WARLOCK] note Class quests: Shard of an Infernal (level 35)
-[WARLOCK] accept 4963 Shard of an Infernal | Acolyte Magaz @ 1413:62.6,35.2
-[WARLOCK] turnin 4963 Shard of an Infernal | Menara Voidrender @ 1413:62.5,35.5
-[WARLOCK] note Class quests: Knowledge of the Orb of Orahil (level 35)
-[WARLOCK] accept 4969 Knowledge of the Orb of Orahil | Kaal Soulreaper @ 1458:86.2,15.9
-[WARLOCK] turnin 4969 Knowledge of the Orb of Orahil | Menara Voidrender @ 1413:62.5,35.5
 [WARLOCK] note Class quests: Fragments of the Orb of Orahil (level 35)
 [WARLOCK] accept 1799 Fragments of the Orb of Orahil | Menara Voidrender @ 1413:62.5,35.5
 [WARLOCK] do 1799 Fragments of the Orb of Orahil | Speak to Menara's acolytes inside the tower above Ratchet and choose… @ 1443:80.3,77.0
@@ -3028,6 +2752,15 @@ turnin 663 Land Ho! | Shakes O'Breen @ 1417:32.3,81.4
 [WARLOCK] turnin 4964 The Completed Orb of Dar'Orahil | Menara Voidrender @ 1413:62.5,35.5
 [WARLOCK] accept 4975 The Completed Orb of Noh'Orahil | Menara Voidrender @ 1413:62.5,35.5
 [WARLOCK] turnin 4975 The Completed Orb of Noh'Orahil | Menara Voidrender @ 1413:62.5,35.5
+[WARLOCK] note Class quests: Shard of a Felhound (level 35)
+[WARLOCK] accept 4962 Shard of a Felhound | Acolyte Wytula @ 1413:62.6,35.3
+[WARLOCK] turnin 4962 Shard of a Felhound | Menara Voidrender @ 1413:62.5,35.5
+[WARLOCK] note Class quests: Shard of an Infernal (level 35)
+[WARLOCK] accept 4963 Shard of an Infernal | Acolyte Magaz @ 1413:62.6,35.2
+[WARLOCK] turnin 4963 Shard of an Infernal | Menara Voidrender @ 1413:62.5,35.5
+[WARLOCK] note Class quests: Knowledge of the Orb of Orahil (level 35)
+[WARLOCK] accept 4969 Knowledge of the Orb of Orahil | Kaal Soulreaper @ 1458:86.2,15.9
+[WARLOCK] turnin 4969 Knowledge of the Orb of Orahil | Menara Voidrender @ 1413:62.5,35.5
 [MAGE] note Class quests: Return to the Marsh (level 35)
 [MAGE] accept 1953 Return to the Marsh | Anastasia Hartwell @ 1458:85.1,10.0
 [MAGE] turnin 1953 Return to the Marsh | Tabetha @ 1445:46.1,57.1
@@ -3232,25 +2965,21 @@ turnin 98215 Dragon Scales, Post Burnt Tails | Drazzit Dripvalve @ 1445:41.0,75.
 [WARLOCK] note Class quests: Summon Felsteed (level 40)
 [WARLOCK] accept 4490 Summon Felsteed | Strahad Farsan @ 1413:62.6,35.5
 [WARLOCK] turnin 4490 Summon Felsteed | Strahad Farsan @ 1413:62.6,35.5
+[WARLOCK] note Class quests: Summon Felsteed (level 40)
+[WARLOCK] accept 3631 Summon Felsteed | Zevrost @ 1454:48.5,45.4
+[WARLOCK] turnin 3631 Summon Felsteed | Strahad Farsan @ 1413:62.6,35.5
 [TAUREN,UNDEAD,PALADIN] note Class quests: A Paladin's Steed (level 40)
 [TAUREN,UNDEAD,PALADIN] accept 94971 A Paladin's Steed | Danitha Morr @ 1420:22.1,44.7
 [TAUREN,UNDEAD,PALADIN] turnin 94971 A Paladin's Steed | Danitha Morr @ 1420:22.1,44.7
 [UNDEAD,PALADIN] note Class quests: Report to Danitha (level 40)
 [UNDEAD,PALADIN] accept 97022 Report to Danitha | Garen Largo @ 1458:47.2,14.4
 [UNDEAD,PALADIN] turnin 97022 Report to Danitha | Danitha Morr @ 1420:22.1,44.7
-[WARLOCK] note Class quests: Summon Felsteed (level 40)
-[WARLOCK] accept 3631 Summon Felsteed | Zevrost @ 1454:48.5,45.4
-[WARLOCK] turnin 3631 Summon Felsteed | Strahad Farsan @ 1413:62.6,35.5
 note Travel to Orgrimmar
-[TROLL,PRIEST] turnin 5642 Shadowguard | Ur'kyo @ 1454:35.6,87.8
-[MAGE] accept 1947 Journey to the Marsh | Deino @ 1454:38.5,86.1
-[MAGE] accept 1953 Return to the Marsh | Anastasia Hartwell @ 1454:39.2,86.3
-accept 8769 A Ticking Present | Ticking Present @ 1454:52.3,69.3
-turnin 8769 A Ticking Present | Ticking Present @ 1454:52.3,69.3
-[WARLOCK] accept 3631 Summon Felsteed | Zevrost @ 1454:48.5,45.4
 turnin 1145 The Swarm Grows | Belgrom Rockmaul @ 1454:75.2,34.2
 accept 1146 The Swarm Grows | Belgrom Rockmaul @ 1454:75.2,34.2
 accept 2981 A Threat in Feralas | Belgrom Rockmaul @ 1454:75.2,34.2
+accept 8769 A Ticking Present | Ticking Present @ 1454:52.3,69.3
+turnin 8769 A Ticking Present | Ticking Present @ 1454:52.3,69.3
 note Travel to Feralas
 learnflight 42 Learn the flight point: Camp Mojache, Feralas @ 1444:75.4,44.3
 turnin 2981 A Threat in Feralas | Rok Orhan @ 1444:75.8,43.6
@@ -3291,8 +3020,6 @@ do 1707 Water Pouch Bounty | Bring 5 Wastewander Water Pouches to Spigot Operato
 turnin 1690 Wastewander Justice | Chief Engineer Bilgewhizzle @ 1446:52.5,28.5
 turnin 1707 Water Pouch Bounty | Spigot Operator Luglunket @ 1446:52.5,28.4
 accept 1691 More Wastewander Justice | Chief Engineer Bilgewhizzle @ 1446:52.5,28.5
-[SHAMAN] accept 95753 Challenge of the Desert Wolf | Odd Totem @ 1446:43.0,41.2
-[SHAMAN] turnin 95753 Challenge of the Desert Wolf | Odd Totem @ 1446:45.6,37.8
 do 1691 More Wastewander Justice | Take down 10 Wastewander Shadow Mages, 8 Wastewander Rogues, and 6… @ 1446:61.7,38.2
 turnin 1691 More Wastewander Justice | Chief Engineer Bilgewhizzle @ 1446:52.5,28.5
 do 2875 WANTED: Andre Firebeard | Bring Andre's Head to Security Chief Bilgewhizzle in Steamwheedle… @ 1446:73.4,47.1
@@ -3323,7 +3050,6 @@ note Take the zeppelin from Orgrimmar to Tirisfal Glades or Grom'gol (Strangleth
 turnin 79951 Mummies: A Guide to the Unsavory Undead | Owen Thadd @ 1458:73.4,33.0
 accept 82208 Greater Friend of the Library | Owen Thadd @ 1458:73.4,33.0
 turnin 82208 Greater Friend of the Library | Owen Thadd @ 1458:73.4,33.0
-[UNDEAD,PALADIN] accept 97022 Report to Danitha | Garen Largo @ 1458:47.6,15.6
 accept 232 Errand for Apothecary Zinge | Apothecary Zinge @ 1458:50.1,68.0
 turnin 232 Errand for Apothecary Zinge | Alessandro Luca @ 1458:58.6,54.7
 accept 238 Errand for Apothecary Zinge | Alessandro Luca @ 1458:58.6,54.7
@@ -3588,8 +3314,6 @@ turnin 81832 Hinterlands Mission IX: Recover Dreampearl | Field Captain Korlian 
 note Take the zeppelin from Tirisfal Glades or Grom'gol (Stranglethorn Vale) to Orgrimmar, then head for Feralas
 accept 3063 Vengeance on the Northspring | Talo Thornhoof @ 1444:76.2,43.8
 accept 3380 The Sunken Temple | Witch Doctor Uzer'i @ 1444:74.4,43.4
-[TAUREN,DRUID] accept 81924 Wisdom of the Guardians | Tyrisius @ 1444:57.2,69.0
-[TAUREN,DRUID] turnin 81924 Wisdom of the Guardians | Tyrisius @ 1444:57.2,69.0
 accept 81855 Feralas Mission I: Defeat Children of Cenarius | Field Captain Arunnel @ 1444:48.6,12.4
 accept 81856 Feralas Mission II: Defeat Harpies | Field Captain Arunnel @ 1444:48.6,12.4
 accept 81861 Feralas Mission VII: Recover Moonglow Dragonegg | Field Captain Arunnel @ 1444:48.6,12.4
@@ -3679,8 +3403,6 @@ accept 3563 Jes'rimon's Payment to Jediga | Jes'rimon @ 1454:55.5,34.1
 accept 3504 Betrayed | Belgrom Rockmaul @ 1454:75.2,34.2
 accept 95283 The Missing Kor'kron | Eitrigg @ 1454:34.3,39.4
 note Travel to Dustwallow Marsh
-[MAGE] turnin 1947 Journey to the Marsh | Tabetha @ 1445:46.1,57.1
-[MAGE] turnin 1953 Return to the Marsh | Tabetha @ 1445:46.1,57.1
 turnin 2861 Tabetha's Task | Tabetha @ 1445:46.1,57.1
 accept 1172 The Brood of Onyxia | Draz'Zilb @ 1445:37.1,33.1
 turnin 95283 The Missing Kor'kron | Nazeer Bloodpike @ 1445:35.2,30.7
@@ -3773,11 +3495,6 @@ turnin 5156 Verifying the Corruption | Taronn Redfeather @ 1448:50.9,81.6
 [WARLOCK] accept 8420 Hot and Itchy | Impsy @ 1448:41.4,45.0
 [WARLOCK] do 8420 Hot and Itchy | Bring a piece of felcloth to Impsy in Felwood. @ 1448:36.8,56.7
 [WARLOCK] turnin 8420 Hot and Itchy | Impsy @ 1448:41.4,45.0
-[WARLOCK] accept 8421 The Wrong Stuff | Impsy @ 1448:41.4,45.0
-[WARLOCK] do 8421 The Wrong Stuff | Bring 10 Rotting Wood and 4 Bloodvenom Essence to Impsy in Felwood. @ 1448:42.2,46.5
-[WARLOCK] turnin 8421 The Wrong Stuff | Impsy @ 1448:41.4,45.0
-[WARLOCK] accept 8422 Trolls of a Feather | Impsy @ 1448:41.4,45.0
-[WARLOCK] turnin 8422 Trolls of a Feather | Impsy @ 1448:41.4,45.0
 [WARRIOR] note Class quests: Warrior Kinship (level 50)
 [WARRIOR] accept 8423 Warrior Kinship | Fallen Hero of the Horde @ 1435:34.3,66.1
 [WARRIOR] do 8423 Warrior Kinship | Kill 7 Helboar in the Blasted Lands and return to the Fallen Hero of… @ 1419:52.0,53.2
@@ -3787,6 +3504,13 @@ turnin 5156 Verifying the Corruption | Taronn Redfeather @ 1448:50.9,81.6
 [WARRIOR] turnin 8424 War on the Shadowsworn | Fallen Hero of the Horde @ 1435:34.3,66.1
 [WARRIOR] accept 8425 Voodoo Feathers | Fallen Hero of the Horde @ 1435:34.3,66.1
 [WARRIOR] turnin 8425 Voodoo Feathers | Fallen Hero of the Horde @ 1435:34.3,66.1
+[WARLOCK] note Class quests: Flawless Fel Essence (level 50)
+[WARLOCK] accept 7602 Flawless Fel Essence | Impsy @ 1448:41.4,45.0
+[WARLOCK] do 7602 Flawless Fel Essence | Impsy in Felwood has asked that you bring him three Flawless Fel… @ 1448:38.6,50.9
+[WARLOCK] turnin 7602 Flawless Fel Essence | Impsy @ 1448:41.4,45.0
+[WARLOCK] accept 7603 Kroshius' Infernal Core | Impsy @ 1448:41.4,45.0
+[WARLOCK] do 7603 Kroshius' Infernal Core | Search Shatter Scar Vale in Felwood for the remains of Kroshius. When… @ 1448:45.7,34.8
+[WARLOCK] turnin 7603 Kroshius' Infernal Core | Niby the Almighty @ 1448:41.4,44.9
 [DRUID] note Class quests: Torwa Pathfinder (level 50)
 [DRUID] accept 9063 Torwa Pathfinder | Turak Runetotem @ 1456:76.5,27.2
 [DRUID] turnin 9063 Torwa Pathfinder | Torwa Pathfinder @ 1449:71.6,76.0
@@ -3800,13 +3524,6 @@ turnin 5156 Verifying the Corruption | Taronn Redfeather @ 1448:50.9,81.6
 [PALADIN] note Class quests: The Reliquary of Tyr (level 50)
 [PALADIN] accept 99187 The Reliquary of Tyr | Knight of Mourning @ 1420:17.4,67.4
 [PALADIN] turnin 99187 The Reliquary of Tyr | Knight of Mourning @ 1420:17.4,67.4
-[WARLOCK] note Class quests: Flawless Fel Essence (level 50)
-[WARLOCK] accept 7602 Flawless Fel Essence | Impsy @ 1448:41.4,45.0
-[WARLOCK] do 7602 Flawless Fel Essence | Impsy in Felwood has asked that you bring him three Flawless Fel… @ 1448:38.6,50.9
-[WARLOCK] turnin 7602 Flawless Fel Essence | Impsy @ 1448:41.4,45.0
-[WARLOCK] accept 7603 Kroshius' Infernal Core | Impsy @ 1448:41.4,45.0
-[WARLOCK] do 7603 Kroshius' Infernal Core | Search Shatter Scar Vale in Felwood for the remains of Kroshius. When… @ 1448:45.7,34.8
-[WARLOCK] turnin 7603 Kroshius' Infernal Core | Niby the Almighty @ 1448:41.4,44.9
 [HUNTER] note Class quests: The Hunter's Charm (level 50)
 [HUNTER] accept 8151 The Hunter's Charm | Kary Thunderhorn @ 1456:58.5,88.3
 [HUNTER] turnin 8151 The Hunter's Charm | Ogtinc @ 1447:42.4,42.6
@@ -3822,10 +3539,7 @@ level 51 | Run The Temple of Atal'Hakkar (Swamp of Sorrows) with a group, or kil
 accept 86577 A Sampling of Putrescence | Kelek Skykeeper @ 1448:51.1,81.8
 accept 8462 Speak to Nafien | Grazle @ 1448:50.9,85.0
 accept 86612 Stag Lord's Bauble | Statue of Malorne @ 1448:42.0,47.5
-[WARLOCK] accept 7602 Flawless Fel Essence | Impsy @ 1448:41.4,45.0
 turnin 86612 Stag Lord's Bauble | Winna Hazzard @ 1448:34.2,52.3
-[WARLOCK] do 7602 Flawless Fel Essence | Impsy in Felwood has asked that you bring him three Flawless Fel… @ 1448:38.6,50.9
-[WARLOCK] turnin 7602 Flawless Fel Essence | Impsy @ 1448:41.4,45.0
 do 86577 A Sampling of Putrescence | Bring 8 Putrescent Bear Organs and 10 Putrescent Wolf Organs to Kelek… @ 1448:44.7,63.3
 turnin 86577 A Sampling of Putrescence | Kelek Skykeeper @ 1448:51.1,81.8
 turnin 8462 Speak to Nafien | Nafien @ 1448:64.8,8.1
@@ -3903,8 +3617,6 @@ accept 5049 The Jeremiah Blues | Royal Overseer Bauhaus @ 1458:69.8,43.2
 turnin 5049 The Jeremiah Blues | Jeremiah Payson @ 1458:67.6,44.2
 accept 5050 Good Luck Charm | Jeremiah Payson @ 1458:67.6,44.2
 accept 4133 Vivian Lagrave | Apothecary Zinge @ 1458:50.1,68.0
-[ROGUE] accept 8233 A Simple Request | Ormok @ 1458:85.2,71.6
-[WARRIOR] accept 8417 A Troubled Spirit | Torm Ragetotem @ 1458:46.9,15.2
 level 53 | Run Blackrock Depths (Searing Gorge) with a group, or kill monsters in this zone, until level 53
 level 54 | Run Blackrock Depths (Searing Gorge) with a group, or kill monsters in this zone, until level 54
 accept 5961 The Champion of the Banshee Queen | Lady Sylvanas Windrunner @ 1458:58.0,91.8
@@ -3933,11 +3645,8 @@ do 92609 Feathers in Flight | Gather 9 Hyjal Owl Feathers for Zet'gan. @ 2482:27
 turnin 92609 Feathers in Flight | Zet'gan @ 2482:14.0,54.8
 note Travel to Orgrimmar
 accept 1018 The New Frontier | Warcaller Gorlach @ 1454:37.6,75.4
-[MAGE] accept 8250 Magecraft | Thurston Xane @ 1454:38.8,85.7
-[PRIEST] accept 8254 Cenarion Aid | Malakai Cross @ 1454:36.0,87.7
 accept 8276 Taking Back Silithus | Cenarion Emissary Blackhoof @ 1454:47.6,65.8
 accept 4494 March of the Silithid | Zilzibin Drumlore @ 1454:56.3,46.7
-[HUNTER] accept 8151 The Hunter's Charm | Kary Thunderhorn @ 1454:67.2,20.2
 note Travel to Silithus
 learnflight 72 Learn the flight point: Cenarion Hold, Silithus @ 1451:48.8,36.7
 turnin 8276 Taking Back Silithus | Windcaller Proudhorn @ 1451:51.1,38.3
@@ -3956,7 +3665,6 @@ turnin 8282 Noggle's Lost Satchel | Noggle Ficklespragg @ 1451:51.6,38.5
 note Travel to Thunder Bluff
 turnin 1018 The New Frontier | Arch Druid Hamuul Runetotem @ 1456:78.6,28.6
 accept 1123 Rabine Saturna | Arch Druid Hamuul Runetotem @ 1456:78.6,28.6
-[DRUID] accept 9063 Torwa Pathfinder | Turak Runetotem @ 1456:77.1,27.0
 level 55 | Run Blackrock Depths (Searing Gorge) with a group, or kill monsters in this zone, until level 55
 level 56 | Run Lower Blackrock Spire or Dire Maul with a group, or kill monsters in this zone, until level 56
 note Travel to Orgrimmar
@@ -3981,14 +3689,13 @@ turnin 8875 The Lunar Festival | Lunar Festival Harbinger @ 1454:41.7,32.0
 [WARRIOR] accept 84135 Beach Bot | Half-Buried Mech @ 1446:59.2,91.5
 [WARRIOR] turnin 84135 Beach Bot | Access Hatch @ 1446:59.3,91.5
 note Travel to The Barrens
-[WARLOCK] turnin 3631 Summon Felsteed | Strahad Farsan @ 1413:62.6,35.5
-accept 8680 Windtotem the Elder | Elder Windtotem @ 1413:62.7,36.7
-turnin 8680 Windtotem the Elder | Elder Windtotem @ 1413:62.7,36.7
 turnin 4147 Marvon's Workshop | Liv Rizzlefix @ 1413:62.5,38.7
 accept 96339 Legacy Reward: Replica Ironforge Air Rifle | Innkeeper Wiley @ 1413:62.0,39.4
 turnin 96339 Legacy Reward: Replica Ironforge Air Rifle | Innkeeper Wiley @ 1413:62.0,39.4
 accept 96383 Legacy Reward: Spectral Bear Cub | Innkeeper Wiley @ 1413:62.0,39.4
 turnin 96383 Legacy Reward: Spectral Bear Cub | Innkeeper Wiley @ 1413:62.0,39.4
+accept 8680 Windtotem the Elder | Elder Windtotem @ 1413:62.7,36.7
+turnin 8680 Windtotem the Elder | Elder Windtotem @ 1413:62.7,36.7
 accept 8717 Moonwarden the Elder | Elder Moonwarden @ 1413:51.4,30.7
 turnin 8717 Moonwarden the Elder | Elder Moonwarden @ 1413:51.4,30.7
 accept 8686 High Mountain the Elder | Elder High Mountain @ 1413:45.1,57.9
@@ -4039,8 +3746,6 @@ accept 8684 Dreamseer the Elder | Elder Dreamseer @ 1446:51.6,27.0
 turnin 8684 Dreamseer the Elder | Elder Dreamseer @ 1446:51.6,27.0
 accept 8671 Ragetotem the Elder | Elder Ragetotem @ 1446:36.0,80.1
 turnin 8671 Ragetotem the Elder | Elder Ragetotem @ 1446:36.0,80.1
-[WARRIOR] accept 84135 Beach Bot | Half-Buried Mech @ 1446:59.2,91.5
-[WARRIOR] turnin 84135 Beach Bot | Access Hatch @ 1446:59.3,91.5
 note Travel to Thunder Bluff
 turnin 7061 The Feast of Winter Veil | Cairne Bloodhoof @ 1456:60.3,51.7
 accept 8678 Proudhorn the Elder | Elder Proudhorn @ 1456:73.0,23.4
@@ -4150,6 +3855,12 @@ turnin 84162 An Earnest Proposition | Mokvar @ 1454:35.2,37.4
 [WARRIOR] accept 84211 Poacher's Den | Red Bag @ 1428:53.0,24.4
 [WARRIOR] do 84211 Poacher's Den | Recover the rest of the materials and return to Nami in Everlook. @ 1428:50.8,30.2
 [WARRIOR] turnin 84211 Poacher's Den | Nami @ 1452:61.2,37.0
+[SHAMAN] note Class quests: Material Assistance (level 58)
+[SHAMAN] accept 7667 Material Assistance | Sagorne Creststrider @ 1454:38.7,35.9
+[SHAMAN] do 7667 Material Assistance | If you are interested in helping Sagorne Crestrider in Orgrimmar's… @ 1428:64.6,44.0
+[SHAMAN] turnin 7667 Material Assistance | Sagorne Creststrider @ 1454:38.7,35.9
+[SHAMAN] accept 8258 The Darkreaver Menace | Sagorne Creststrider @ 1454:38.7,35.9
+[SHAMAN] turnin 8258 The Darkreaver Menace | Sagorne Creststrider @ 1454:38.7,35.9
 [DRUID] note Class quests: An Earnest Proposition (level 58)
 [DRUID] accept 8913 An Earnest Proposition | Mokvar @ 1454:35.0,38.3
 [DRUID] do 8913 An Earnest Proposition | Acquire 15 Silithus Venom Samples and 20 gold and bring them along… @ 1451:44.9,56.4
@@ -4182,18 +3893,11 @@ turnin 84162 An Earnest Proposition | Mokvar @ 1454:35.2,37.4
 [WARRIOR] accept 8920 An Earnest Proposition | Mokvar @ 1454:35.0,38.3
 [WARRIOR] do 8920 An Earnest Proposition | Acquire 15 Silithus Venom Samples and 20 gold and bring them along… @ 1451:44.9,56.4
 [WARRIOR] turnin 8920 An Earnest Proposition | Mokvar @ 1454:35.0,38.3
-[SHAMAN] note Class quests: Material Assistance (level 58)
-[SHAMAN] accept 7667 Material Assistance | Sagorne Creststrider @ 1454:38.7,35.9
-[SHAMAN] do 7667 Material Assistance | If you are interested in helping Sagorne Crestrider in Orgrimmar's… @ 1428:64.6,44.0
-[SHAMAN] turnin 7667 Material Assistance | Sagorne Creststrider @ 1454:38.7,35.9
-[SHAMAN] accept 8258 The Darkreaver Menace | Sagorne Creststrider @ 1454:38.7,35.9
-[SHAMAN] turnin 8258 The Darkreaver Menace | Sagorne Creststrider @ 1454:38.7,35.9
 note Travel to Moonglade
 learnflight 63 Learn the flight point: Nighthaven, Moonglade @ 1450:44.3,45.7
 learnflight 69 Learn the flight point: Moonglade @ 1450:32.2,66.3
-[SKYBORNE,TAUREN,DRUID] turnin 98340 The Great Cat Spirit | Dendrite Starblaze @ 1450:56.2,30.6
-turnin 8883 Valadar Starsong | Valadar Starsong @ 1450:53.6,35.3
 turnin 1123 Rabine Saturna | Rabine Saturna @ 1450:51.7,45.1
+turnin 8883 Valadar Starsong | Valadar Starsong @ 1450:53.6,35.3
 level 60 | Run Scholomance or Stratholme with a group, or kill monsters in this zone, until level 60
 ]==] },
 }
