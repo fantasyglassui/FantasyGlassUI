@@ -2,12 +2,14 @@
 
 **Your whole interface, cut like a gem.**
 
-One add-on restyles everything you look at in WoW Forever: unit frames, action bars, raid frames, nameplates, bags, quests, the minimap, chat, tooltips and every one of the game's own windows. Pick a look from 116 themes, answer a two-minute setup, and play. **Guide and Gold** builds in a quest route planner and a gold advisor, and 13.5 adds dungeon runs to your route. Every part has its own switch, so you keep only what you want.
+One add-on restyles everything you look at in WoW Forever: unit frames, action bars, raid frames, nameplates, bags, quests, the minimap, chat, tooltips and every one of the game's own windows. Pick a look from 116 themes, answer a two-minute setup, and play. **Guide and Gold** builds in a quest route planner and a gold advisor, and 13.5 adds dungeon runs to your route and ready-made levelling guides for every Alliance race. Every part has its own switch, so you keep only what you want.
 
-**[Website](https://fantasyglassui.com)**: try every theme, make your own, and search every switch and command · **[Discord](https://discord.gg/qeSMwQWyPR)**: help, screenshots and theme codes · **[Wiki](https://github.com/fantasyglassui/FantasyGlassUI/wiki)**: the full guide · **[World map](https://fantasyglassui.com/map/)**: dungeons, flight masters and boats on one map · **[Roadmap](https://fantasyglassui.com/roadmap/)**: what's coming next
+**[Website](https://fantasyglassui.com)**: try every theme, make your own, and search every switch and command · **[Discord](https://discord.gg/qeSMwQWyPR)**: help, screenshots and theme codes · **[Wiki](https://github.com/fantasyglassui/FantasyGlassUI/wiki)**: the full guide · **[World map](https://fantasyglassui.com/map/)**: dungeons, flight masters and boats on one map · **[Roadmap](https://fantasyglassui.com/roadmap/)**: what's coming next · **[Video](https://www.youtube.com/watch?v=_qhRMfO14fs)**: a one-minute look
 
 ## New in 13.5
 
+- **Levelling guides, built in.** Human, Dwarf and Gnome, Night Elf and Skyborne guides from level 1 to 14, then one Alliance guide from 14 to 60. Each step names its NPC and place; class and race quests show only to the characters who can take them.
+- **Scan prices at the auction house.** One button reads the auction house, and your gold ideas, tooltips and **Sell now** / **Hold** hints use those prices.
 - **Dungeon runs in your route.** When a dungeon gives more experience than the quests near you, the route picks up its quests, helps you find a group, takes you to the entrance and hands the quests in after. Solo players too.
 - **Class quests on time.** A heads-up a level or two before, and the route stays where it can reach the start.
 - **Plan ahead.** Plan the next couple of quest hubs, about 5, or about 10 for a whole session.
@@ -24,7 +26,7 @@ One add-on restyles everything you look at in WoW Forever: unit frames, action b
 - **Plan codes.** Share your route as a code, and follow it on your phone on [the plan page](https://fantasyglassui.com/plan/), drawn on the real world map.
 - **Ways to make gold.** Ideas for this character from selling, farming, gathering, crafting and the auction house, with **Sell now**, **Hold** and **Vendor it** hints on your items. **Go** plans the trip and puts it on the guide panel, then gives your levelling route back.
 - **Works with Questie.** With Questie installed it plans from Questie's quests; without it, it plans the quests in your log. Prices can come from Auctionator or TSM too.
-- **Write your own guides**, record one as you play, or paste one a friend gave you.
+- **Write your own guides**, record one as you play, or paste one a friend gave you. Mark a step `[WARRIOR]` or `[DWARF]` and only those characters see it.
 
 ## What makes it different
 
