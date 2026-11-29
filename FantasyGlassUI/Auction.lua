@@ -122,7 +122,7 @@ ns:NewModule("auctionHelper", function()
         if done or type(ahf) ~= "table" then return false end
         done = true
         local worth = ns:CreateButton(ahf, "Worth selling", 120, 22, function() ns:ShowWorthSelling() end)
-        worth:SetPoint("TOPRIGHT", ahf, "TOPRIGHT", -60, -30)
+        worth:SetPoint("TOPRIGHT", ahf, "BOTTOMRIGHT", -4, -2)            -- (under the window: its top row is the game's search, filter and buy buttons)
         ns:ButtonTip(worth, "What in your bags sells for more here than at a vendor, from the prices you have seen.")
         for _, key in ipairs({ "ItemSellFrame", "CommoditiesSellFrame" }) do
             local sf = ahf[key]
@@ -135,7 +135,7 @@ ns:NewModule("auctionHelper", function()
         end
         return true
     end
-    ns.auctionHelperTest = { Dress = Dress }
+    ns.auctionHelperTest = { Dress = Dress, Again = function() done = false end }
     local ev = CreateFrame("Frame")
     pcall(ev.RegisterEvent, ev, "ADDON_LOADED")
     pcall(ev.RegisterEvent, ev, "AUCTION_HOUSE_SHOW")

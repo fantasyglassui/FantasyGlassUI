@@ -331,7 +331,7 @@ ns:NewModule("auctionScan", function()
         if done or type(ahf) ~= "table" then return false end
         done = true
         button = ns:CreateButton(ahf, "Scan prices", 150, 22, Pressed)
-        button:SetPoint("TOPRIGHT", ahf, "TOPRIGHT", -186, -30)        -- (left of Worth selling)
+        button:SetPoint("TOPRIGHT", ahf, "BOTTOMRIGHT", -130, -2)       -- (under the window, left of Worth selling)
         if button.text then                                             -- (a long translation is cut, never spills over)
             pcall(button.text.SetWidth, button.text, 150 - 8)
             pcall(button.text.SetWordWrap, button.text, false)
@@ -351,7 +351,7 @@ ns:NewModule("auctionScan", function()
     end
     local driver = CreateFrame("Frame")
     driver:SetScript("OnUpdate", ns:Guard("Scan prices", function() if scan then Read() end end))
-    ns.auctionScanTest = { Dress = Dress, Label = Label, Press = Pressed }
+    ns.auctionScanTest = { Dress = Dress, Label = Label, Press = Pressed, Again = function() done = false end }
     ns.priceScanTest = { Read = Read, state = function() return scan end, forget = function() listAt, listN, ownCall = nil, nil, nil end }
     local ev = CreateFrame("Frame")
     for _, e in ipairs({ "ADDON_LOADED", "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED", "REPLICATE_ITEM_LIST_UPDATE", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED" }) do

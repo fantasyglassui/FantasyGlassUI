@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 _G.FantasyGlassUI = ns
-ns.version = "13.5.5"
+ns.version = "13.5.6"
 ns.author = "DustyMouse"
 
 ns.modules = {}
@@ -1698,6 +1698,7 @@ end
 
 -- What's new: shown once after an update (never on a first install, where the setup opens instead).
 ns.whatsNew = {
+    { "13.5.6", { "The Scan prices and Worth selling buttons now sit under the auction house window instead of on top of its search and filter buttons." } },
     { "13.5.5", { "The route planner works with Questie 12.16 again: it reads Questie's quests instead of planning only the quests in your log." } },
     { "13.5.4", { "Disenchant from our bags works now: with Disenchant or another spell waiting for an item, click the item in the bag window. (In 13.5.3 the game blocked that click.)" } },
     { "13.5.3", { "The rank bars in the professions book now fill neatly inside their box, with the text centred. On friendly nameplates in the Modern and Block styles, the name now sits above the health bar instead of being hidden behind it. And with Disenchant or another spell waiting for an item, clicking an item in our bags now uses the spell on it instead of picking the item up." } },

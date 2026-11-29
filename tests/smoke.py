@@ -8479,6 +8479,32 @@ try("11.6: execute line, group practice, enemy cooldowns, upgrades, new characte
     ns.root.mainChar = keepMain
     ns.altSetupNote = nil
 end)
+-- The auction house's top row is the game's own search, filter and buy buttons: our buttons sit under
+-- the window (anchored to its bottom edge), never on that row.
+local function AuctionButtonsBelow(label, dress)
+    local placed, realCreate = {}, ns.CreateButton
+    ns.CreateButton = function(self, parent, text, ...)
+        local b = realCreate(self, parent, text, ...)
+        if parent == env.AuctionHouseFrame and type(b) == "table" then
+            local realSet = b.SetPoint
+            rawset(b, "SetPoint", function(btn, p, rel, rp, x, y)
+                placed[#placed + 1] = { text = text, p = p, rel = rel, rp = rp, y = y }
+                return realSet(btn, p, rel, rp, x, y)
+            end)
+        end
+        return b
+    end
+    local ok, err = pcall(dress)
+    ns.CreateButton = realCreate
+    if not ok then error(err, 0) end
+    if #placed == 0 then error(label .. ": no button was placed on the auction house") end
+    for _, q in ipairs(placed) do
+        if q.rel ~= env.AuctionHouseFrame or q.rp ~= "BOTTOMRIGHT" or q.p ~= "TOPRIGHT" or (tonumber(q.y) or 0) > 0 then
+            error(label .. ": " .. tostring(q.text) .. " should hang under the window, not sit on its top row: "
+                .. tostring(q.p) .. " to " .. tostring(q.rp) .. " " .. tostring(q.y))
+        end
+    end
+end
 try("11.7: ready me, boss notes, death recap, backups, history, templates, packs, auction, home key, costs", function()
     -- am I ready?
     local lines = ns.ReadyMeLines({ buffs = { "Well Fed", "Flask of the Titans" }, weapon = false, durability = 30, reagents = { { name = "Ankh", n = 0 } }, free = 2, talentSet = 1, gearSet = false })
@@ -8590,7 +8616,7 @@ try("11.7: ready me, boss notes, death recap, backups, history, templates, packs
         { [1] = { price = 500, day = 7 }, [2] = { price = 1200, day = 7 }, [3] = { price = 9999, day = 7 }, [4] = { price = 50, day = 7 } }, 7)
     if #worth ~= 1 or worth[1].item.id ~= 1 or worth[1].total ~= 1000 then error("worth selling") end
     ns:ShowWorthSelling()
-    if ns.auctionHelperTest then ns.auctionHelperTest.Dress() end
+    if ns.auctionHelperTest then ns.auctionHelperTest.Again(); AuctionButtonsBelow("Worth selling", ns.auctionHelperTest.Dress) end
     -- the price store: one per auction house (realm and faction), the old prices moved in once
     local function HouseAs(realm, faction)                     -- (the key is kept for the session: let it go after a change)
         env.GetRealmName = function() return realm end
@@ -8877,7 +8903,8 @@ try("11.7: ready me, boss notes, death recap, backups, history, templates, packs
         env.GetRealmName, env.UnitFactionGroup, env.C_AuctionHouse, env.InCombatLockdown = oldRealm, oldFaction, oldAH, oldCombat
         ns.PriceHouseKeyReset()
         if not okW then error(errW, 0) end
-        ns.auctionScanTest.Dress()
+        ns.auctionScanTest.Again()                              -- (made already when the auction house first loaded: made again here, watched)
+        AuctionButtonsBelow("Scan prices", ns.auctionScanTest.Dress)
     end
     -- (12.4.1) another add-on's full scan (Auctionator, TSM): read exactly as our own, and the countdown starts from it
     do
