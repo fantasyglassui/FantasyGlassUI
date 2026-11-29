@@ -228,11 +228,7 @@ ns:NewModule("infobar", function()
         pieces:Show()
     end
 
-    local elapsed = 0
-    bar:SetScript("OnUpdate", ns:Guard("Info bar", function(_, e)
-        elapsed = elapsed + e
-        if elapsed >= 1 then elapsed = 0; Update() end
-    end))
+    bar:SetScript("OnUpdate", ns:Throttle("Info bar", 1, function() Update() end))
 
     -- One tooltip with the details behind the numbers.
     local function Tooltip(self)

@@ -73,14 +73,15 @@ ns:NewModule("fallbacks", function()
     cb.suiTimer:SetPoint("RIGHT", cb, "RIGHT", -4, 0)
 
     -- Our own driver reads the bar's state; nothing is hooked on the game's cast bar
-    local driver = CreateFrame("Frame")
+    local driver, shownText = CreateFrame("Frame"), nil
     driver:SetScript("OnUpdate", ns:Guard("Cast bar", function()
         local v, m, t = cb.value, cb.maxValue, nil
         if not ns:IsSecret(v) and not ns:IsSecret(m) then
             if cb.casting then t = (m or 0) - (v or 0)
             elseif cb.channeling then t = v or 0 end
         end
-        cb.suiTimer:SetText((t and t > 0) and format("%.1f", t) or "")
+        local text = (t and t > 0) and format("%.1f", t) or ""
+        if text ~= shownText then shownText = text; cb.suiTimer:SetText(text) end   -- (13.5.9: only when it changes)
     end))
 end)
 
@@ -175,7 +176,15 @@ ns:NewModule("fallbacks", function()
         local list = f and f.auraFrames
         if type(list) ~= "table" then return end
         for _, btn in pairs(list) do
-            if type(btn) == "table" and btn.GetObjectType then ns.StyleGameAura(btn, noBox) end
+            if type(btn) == "table" and btn.GetObjectType then
+                -- (13.5.9) a styled button out of sight is left until it shows (the pool holds dozens, mostly empty)
+                local skip = false
+                if btn.suiSkinned and btn.IsShown then
+                    local ok, shown = pcall(btn.IsShown, btn)
+                    skip = ok and shown == false
+                end
+                if not skip then ns.StyleGameAura(btn, noBox) end
+            end
         end
     end
     -- For /fgui check: what the game's debuff row looks like from here.

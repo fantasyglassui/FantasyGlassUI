@@ -317,6 +317,19 @@ function ns:Usable(f)
 end
 
 -- Like Safe, but keeps running: reports the first error only.
+-- (13.5.9) An OnUpdate that runs `fn` (guarded, timed by /fgui perf) only every `every` seconds: the time is
+-- counted outside the guard, so the frames in between cost one addition, not a protected call each.
+-- fn gets (frame, seconds since it last ran).
+function ns:Throttle(label, every, fn)
+    local guarded, acc = ns:Guard(label, fn), 0
+    return function(self, e)
+        acc = acc + (e or 0)
+        if acc < every then return end
+        local spent = acc
+        acc = 0
+        guarded(self, spent)
+    end
+end
 function ns:Guard(label, fn)
     local told = false
     return function(...) local on, call = ns.CrashOn and ns.CrashOn(), nil; if on and not ns.CRASH_XPCALL_ARGS then local args, n = { ... }, select("#", ...); call = function() return fn(unpack(args, 1, n)) end end
@@ -448,7 +461,7 @@ end
 local function KeepClear(obj)
     if obj:GetAlpha() ~= 0 then obj:SetAlpha(0) end
 end
-local keeper, kacc = CreateFrame("Frame"), 0
+local keeper = CreateFrame("Frame")
 -- (11.14.1) The every-frame list is walked without a protected call per object: one call covers the
 -- walk, and if an object fails, the walk goes on after it the same frame.
 local function ClearStrict(from)
@@ -470,15 +483,16 @@ local function ClearStrictSafe()
         from = bad + 1
     end
 end
-keeper:SetScript("OnUpdate", function(_, e)
-    if #strict > 0 then ClearStrictSafe() end
-    kacc = kacc + e
-    if kacc < 1 then return end
-    kacc = 0
+-- (13.5.9) the once-a-second part is timed by /fgui perf ("Hidden game frames"), so its cost shows
+local keepSlow = ns:Throttle("Hidden game frames", 1, function()
     for i = 1, #kept do pcall(KeepClear, kept[i]) end
     for _, f in ipairs(trees) do
         if f.IsVisible and f:IsVisible() then pcall(MuteTree, f, 0, f) end      -- hidden frames can't be clicked anyway
     end
+end)
+keeper:SetScript("OnUpdate", function(self, e)
+    if #strict > 0 then ClearStrictSafe() end
+    keepSlow(self, e)
 end)
 
 -- One shared timer for everything that runs "every so often", instead of a frame per feature.
@@ -831,7 +845,8 @@ end
 -- on windows that are showing, and "Reduce motion" or "Still sky" (12.2) holds it all still.
 local function SkyMoves() return ns:Motion() and not (ns.db and ns.db.stillSky) end
 ns.SkyMoves = SkyMoves
-local skyLoops, skyWindows, skyWatch = {}, setmetatable({}, { __mode = "k" }), false
+local skyLoops, skyWindows, skyWatch, skyFight = {}, setmetatable({}, { __mode = "k" }), false, false
+function ns.SkyInFight() return skyFight end
 function ns:SkyLoop(region, kind, time, set, bounce)
     if not (region and region.CreateAnimationGroup) then return nil end
     if rawget(region, "suiGradient") then return nil end         -- (never on a SetGradient fade: it would turn white)
@@ -842,18 +857,27 @@ function ns:SkyLoop(region, kind, time, set, bounce)
     if a.SetDuration then a:SetDuration(time) end
     if a.SetSmoothing and bounce ~= false then a:SetSmoothing("IN_OUT") end
     skyLoops[#skyLoops + 1] = g
-    if SkyMoves() and g.Play then g:Play() end
+    if SkyMoves() and not skyFight and g.Play then g:Play() end
     if not skyWatch and ns.Every then
         skyWatch = true
-        local was = SkyMoves()
-        ns:Every(2, "Celestial motion", function()                -- (Reduce motion or Still sky switched on or off)
-            local now = SkyMoves()
+        local was = SkyMoves() and not skyFight
+        local function Apply()                                  -- (Reduce motion or Still sky switched, or a fight)
+            local now = SkyMoves() and not skyFight
             if now == was then return end
             was = now
             for _, loop in ipairs(skyLoops) do
                 if now then pcall(loop.Play, loop) else pcall(loop.Stop, loop) end
             end
-        end)
+        end
+        ns:Every(2, "Celestial motion", Apply)
+        -- (13.5.9) the sky holds still in a fight: it is only decoration, and a fight is when frames count
+        local ev = CreateFrame("Frame")
+        pcall(ev.RegisterEvent, ev, "PLAYER_REGEN_DISABLED")
+        pcall(ev.RegisterEvent, ev, "PLAYER_REGEN_ENABLED")
+        ev:SetScript("OnEvent", ns:Guard("Celestial motion", function(_, event)
+            skyFight = event == "PLAYER_REGEN_DISABLED"
+            Apply()
+        end))
     end
     return g
 end
@@ -886,7 +910,7 @@ function ns:SkyMotes(frame, n)
             local wait = i * 0.9                                     -- (each mote starts a little after the one before)
             if rise.SetStartDelay then rise:SetStartDelay(wait); inA:SetStartDelay(wait); outA:SetStartDelay(time * 0.5 + wait) end
             skyLoops[#skyLoops + 1] = g
-            if SkyMoves() and g.Play then g:Play() end
+            if SkyMoves() and not skyFight and g.Play then g:Play() end
         end
         local motes = rawget(frame, "suiMotes") or {}
         motes[#motes + 1] = m
@@ -936,7 +960,7 @@ end
 ns.ShootingStar = ShootingStar
 local nextShot = 0
 local function ShootingTick()
-    if not SkyMoves() or ns.style ~= "CELESTIAL" then return end
+    if not SkyMoves() or skyFight or ns.style ~= "CELESTIAL" then return end       -- (no shooting stars in a fight)
     local now = GetTime()
     if now < nextShot then return end
     nextShot = now + 6 + math.random() * 8                         -- (one every ten seconds or so, somewhere)

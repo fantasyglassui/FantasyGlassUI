@@ -1013,15 +1013,11 @@ local function NewWindow(cfg)
         end
     end))
 
-    local acc, macc = 0, 0
-    ev:SetScript("OnUpdate", ns:Guard(cfg.title .. " window", function(_, e)
-        macc = macc + e
-        if macc >= 0.05 then
-            macc = 0
-            local want = cfg.isOpen() and true or false
-            if want ~= (win:IsShown() and true or false) and not ns:Locked(win) then      -- (if the game has it locked for this fight: afterwards)
-                if want then dirty = true; win:Show() else win:Hide() end
-            end
+    local acc = 0
+    ev:SetScript("OnUpdate", ns:Throttle(cfg.title .. " window", 0.05, function(_, e)
+        local want = cfg.isOpen() and true or false
+        if want ~= (win:IsShown() and true or false) and not ns:Locked(win) then      -- (if the game has it locked for this fight: afterwards)
+            if want then dirty = true; win:Show() else win:Hide() end
         end
         acc = acc + e
         if acc < 0.1 then return end

@@ -7243,6 +7243,21 @@ try("12.0: the settings window", function()
     if (O.reloadCount or 0) < 1 or not frame.note:GetText():find(tostring(O.reloadCount), 1, true) then error("the reload note counts the changes") end
     ns:ToggleConfig()
 end)
+try("13.5.9: lighter every-frame work", function()
+    -- ns:Throttle: the guarded body runs only when its time is due, with the time since it last ran
+    local n, got = 0, nil
+    local f = ns:Throttle("throttle test", 0.5, function(_, spent) n = n + 1; got = spent end)
+    f(nil, 0.2); f(nil, 0.2)
+    if n ~= 0 then error("not due yet: the body waits") end
+    f(nil, 0.2)
+    if n ~= 1 or math.abs(got - 0.6) > 1e-9 then error("due: the body runs once, with the time since") end
+    f(nil, 0.1)
+    if n ~= 1 then error("and the count starts again") end
+    -- the nameplate selection check runs (the target's plate and the lit ones; all of them every tenth time)
+    if type(ns.PlateSelectionTick) == "function" then
+        for _ = 1, 12 do ns.PlateSelectionTick() end
+    end
+end)
 try("13.5.8: the Alliance guides ship with the add-on", function()
     for _, name in ipairs({ "Human 1-14 (Northshire)", "Dwarf and Gnome 1-14 (Coldridge Valley)", "Night Elf 1-14 (Shadowglen)",
                             "Skyborne 1-14 (Zephras Isle)", "Alliance 14-60" }) do
@@ -9474,6 +9489,20 @@ try("11.11: celestial themes (in place of runic) and language names", function()
     ns.db.reduceMotion = true
     if ns:Motion() then error("reduce motion") end
     ns.db.reduceMotion = keepMotion
+    -- (13.5.9) the sky holds still in a fight and moves again after it
+    if ns.SkyMoves() then
+        local loop = ns.skyLoops[1]
+        local played, stopped = false, false
+        local keepPlay, keepStop = loop.Play, loop.Stop
+        rawset(loop, "Play", function() played = true end)
+        rawset(loop, "Stop", function() stopped = true end)
+        fireEvent("PLAYER_REGEN_DISABLED")
+        if not stopped or not ns.SkyInFight() then error("the sky stops when a fight starts") end
+        if ns.ShootingTick() then error("no shooting star in a fight") end
+        fireEvent("PLAYER_REGEN_ENABLED")
+        if not played or ns.SkyInFight() then error("the sky moves again after the fight") end
+        rawset(loop, "Play", keepPlay); rawset(loop, "Stop", keepStop)
+    end
     for rk, ck in pairs(ns.RUNIC_TO_CELESTIAL) do
         if not ns.themes[ck] then error("no Celestial theme for " .. rk .. ": " .. ck) end
         if rk ~= "RCLASS" and ns.themes[ck].style ~= "CELESTIAL" then error(ck .. " is not Celestial") end

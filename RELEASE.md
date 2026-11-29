@@ -1,8 +1,12 @@
-## 13.5.8
+## 13.5.9
 
-- Guides: the first built-in guides, in GuidesAlliance.lua: Human 1-14 (Northshire), Dwarf and Gnome 1-14
-  (Coldridge Valley), Night Elf 1-14 (Shadowglen), Skyborne 1-14 (Zephras Isle) and Alliance 14-60. Built from
-  QuestieDB's WoW: Forever data (GPL-3.0) by a simulated character: solo quests, each step with its NPC and place,
-  a level step (with a dungeon that suits it) where nothing is left at your level. Parsed when first looked at.
-- Guides: a step can be marked for some classes or races, `[WARRIOR] accept ...` or `[DWARF,PALADIN] ...`
-  (a class and a race: both must fit); anyone else passes it by. Guides you write can use it too.
+- Speed, from a /fgui perf report in Stormwind (7 ms a second for the whole add-on):
+  - Nameplate selection (the heaviest, 1.7 ms/s): three times a second only your target's plate and the
+    plates lit now are looked at; every plate once in 3 seconds.
+  - `ns:Throttle(label, every, fn)`: an OnUpdate that counts time outside the guard and runs the guarded body
+    only when due. The info bar, the waypoint arrow, the menu painter and the bag windows use it (they ran a
+    protected call every frame).
+  - Buffs: a styled buff button out of sight is skipped until it shows.
+  - The hidden-frame keeper is timed by /fgui perf ("Hidden game frames"); it was not counted before.
+  - The Celestial sky holds still in a fight (no shooting stars), and moves again after it.
+  - The fallback cast bar writes its countdown only when it changes.

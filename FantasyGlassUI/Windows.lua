@@ -143,7 +143,7 @@ ns:NewModule("windows", function()
     -- Looked at 20 times a second while a menu is open (and once per tick otherwise, to see that none
     -- is): a new menu is painted at once; the same menu is painted again, and the screen searched for
     -- its submenus, ten times a second. A menu's signature is worked out once.
-    local macc, sacc, lastRoot = 0, 0, nil
+    local sacc, lastRoot = 0, nil
     local sigs = setmetatable({}, { __mode = "k" })
     local function PaintKin(sig, n, root, pool)
         for _, f in ipairs(pool) do
@@ -152,11 +152,8 @@ ns:NewModule("windows", function()
         end
     end
     local mpoll = CreateFrame("Frame")
-    mpoll:SetScript("OnUpdate", ns:Guard("Menus", function(_, e)
-        macc = macc + e
-        if macc < 0.05 then return end
-        sacc = sacc + macc
-        macc = 0
+    mpoll:SetScript("OnUpdate", ns:Throttle("Menus", 0.05, function(_, e)
+        sacc = sacc + e
         local root = OpenMenu()
         if not root or not ns:Usable(root) then lastRoot = nil; return end   -- (a menu the game has locked away is left alone)
         if root == lastRoot and sacc < 0.1 then return end

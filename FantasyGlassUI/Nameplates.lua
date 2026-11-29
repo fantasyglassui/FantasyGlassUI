@@ -101,6 +101,7 @@ ns:NewModule("nameplates", function()
         local badge = uf.PlayerLevelDiffFrame
         return bar, (type(badge) == "table") and badge or nil
     end
+    local lit = setmetatable({}, { __mode = "k" })            -- (13.5.9) the plates showing the target's edge now
     local function ShowSelection(uf)
         local bar, badge = Marks(uf)
         local mark = bar and bar.selectedBorder
@@ -112,6 +113,7 @@ ns:NewModule("nameplates", function()
         if not ns.PlateDesign().highlight then selected = false end
         if plates[uf] == selected then return end
         plates[uf] = selected
+        lit[uf] = selected or nil
         ns.PlateEdge(bar, badge, selected)
     end
 
@@ -945,9 +947,19 @@ ns:NewModule("nameplates", function()
     local sel = CreateFrame("Frame")
     sel:RegisterEvent("PLAYER_TARGET_CHANGED")
     sel:SetScript("OnEvent", ns:Guard("Nameplates events", function() Selection() end))
-    ns:Every(0.3, "Nameplate selection", function()
-        for uf in pairs(plates) do
-            if Usable(uf) and uf.IsVisible and uf:IsVisible() then pcall(ShowSelection, uf) end
-        end
-    end)
+    -- (13.5.9) Three times a second only the plates that can have changed are looked at: your target's,
+    -- and those lit now; every plate once in 3 seconds (a busy city has dozens, nearly all unchanged).
+    local function Check(uf)
+        if Usable(uf) and uf.IsVisible and uf:IsVisible() then pcall(ShowSelection, uf) end
+    end
+    local sweep = 0
+    ns.PlateSelectionTick = function()
+        sweep = sweep + 1
+        if sweep >= 10 then sweep = 0; Selection(); return end
+        local ok, tp = pcall(C_NamePlate.GetNamePlateForUnit, "target")
+        local tuf = ok and type(tp) == "table" and tp.UnitFrame or nil
+        if tuf and plates[tuf] ~= nil then Check(tuf) end
+        for uf in pairs(lit) do if uf ~= tuf then Check(uf) end end
+    end
+    ns:Every(0.3, "Nameplate selection", ns.PlateSelectionTick)
 end)

@@ -86,10 +86,7 @@ function ns:SetWaypoint(x, y, label, onMap, quiet)
         arrow.band = arrow:CreateTexture(nil, "BACKGROUND")
         arrow.band:SetTexture(ns.FLAT)
         arrow.band:SetPoint("TOP", arrow.text, "TOP", 0, 3)
-        arrow:SetScript("OnUpdate", ns:Guard("Waypoint", function(self, elapsed)
-            self.wait = (self.wait or 0) + (elapsed or 0)
-            if self.wait < 0.05 then return end
-            self.wait = 0
+        arrow:SetScript("OnUpdate", ns:Throttle("Waypoint", 0.05, function(self)
             local w = ns.waypoint
             if not w then self:Hide() return end
             local px, py = Position(w.map, "player")
