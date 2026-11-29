@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 _G.FantasyGlassUI = ns
-ns.version = "13.5.13"
+ns.version = "13.5.14"
 ns.author = "DustyMouse"
 
 ns.modules = {}
@@ -1699,6 +1699,7 @@ end
 
 -- What's new: shown once after an update (never on a first install, where the setup opens instead).
 ns.whatsNew = {
+    { "13.5.14", { "Horde levelling guides: Orc and Troll, Tauren, Undead and Skyborne from 1 to 14, then Horde 14-60 with its dungeon quests. Each faction now sees only its own guides in the list." } },
     { "13.5.13", { "The Alliance 14-60 guide now takes in dungeon quests: The Deadmines, Blackfathom Deeps, The Stockade, Gnomeregan, Scarlet Monastery, Razorfen Downs, Zul'Farrak and Maraudon. Each has its quests, a group, the run and the hand-ins. Skip this dungeon in the guide's ... menu passes one; Dungeon quests in guides, in the planner window, passes them all. The guide's levels count none of them, so skipping costs you nothing.", "The Alliance 14-60 guide also goes through The Barrens and Mount Hyjal now, and takes in Wailing Caverns." } },
     { "13.5.12", { "Setup: the Quest guides switch sits in the empty space beside the last card, not over the Collecting and crafting card.", "With class emblems as portraits, mobs and other characters without a class show their 3D model instead of the flat picture." } },
     { "13.5.11", { "Nameplate bars keep the right color: a mob's bar no longer stays gray or green after a fight or after you change the color-blind setting, and always matches the game's own color when no threat color is on it." } },

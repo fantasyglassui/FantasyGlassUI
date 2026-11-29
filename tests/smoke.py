@@ -10001,6 +10001,36 @@ try("Nameplates: our own bar stands in for the game's, and takes what the game p
     bar:SetStatusBarColor(0.9, 0.1, 0.1)
     if env.hooksecurefunc and got ~= nil and got ~= 0.9 then error("the color was not passed on") end
 end)
+try("13.5.14: the Horde guides ship, each faction's listed for that faction only", function()
+    local HORDE = { "Orc and Troll 1-14 (Valley of Trials)", "Tauren 1-14 (Camp Narache)", "Undead 1-14 (Deathknell)",
+                    "Skyborne Horde 1-14 (Zephras Isle)", "Horde 14-60" }
+    for _, name in ipairs(HORDE) do
+        local g = ns.builtinGuides[name]
+        if type(g) ~= "table" or g.faction ~= "Horde" then error(name .. " is not shipped for the Horde") end
+        if type(g.steps) ~= "table" or #g.steps < 60 then error(name .. ": too few steps") end
+        local _, problems = ns.GuideParse(ns.GuideText(g), name)
+        if #problems > 0 then error(name .. ": " .. problems[1]) end
+        for i, st in ipairs(g.steps) do
+            if (st.kind == "accept" or st.kind == "do" or st.kind == "turnin") and not (type(st.quest) == "number" and st.map and st.x) then
+                error(name .. " step " .. i .. " has no quest or place") end
+        end
+    end
+    local h = ns.builtinGuides["Horde 14-60"].steps
+    if not (h[1].kind == "note" and h[1].only and h[1].only.UNDEAD) then error("Horde 14-60 opens with the Undead's zeppelin note, theirs only") end
+    local dungeons = 0
+    for _, s in ipairs(h) do if s.kind == "dungeon" and s.dungeonMarked then dungeons = dungeons + 1 end end
+    if dungeons < 5 then error("Horde 14-60 has too few dungeons: " .. dungeons) end
+    if ns.builtinGuides["Human 1-14 (Northshire)"].faction ~= "Alliance" then error("the Alliance guides say whose they are") end
+    local keep = env.UnitFactionGroup
+    local function Listed(name) for _, n in ipairs(ns:GuideNames()) do if n == name then return true end end return false end
+    env.UnitFactionGroup = function() return "Horde", "Horde" end
+    if not Listed("Horde 14-60") or Listed("Alliance 14-60") then error("a Horde character sees the Horde guides only") end
+    env.UnitFactionGroup = function() return "Alliance", "Alliance" end
+    if Listed("Horde 14-60") or not Listed("Alliance 14-60") then error("an Alliance character sees the Alliance guides only") end
+    env.UnitFactionGroup = function() return nil end
+    if not (Listed("Horde 14-60") and Listed("Alliance 14-60")) then error("with the faction unknown, every guide is listed") end
+    env.UnitFactionGroup = keep
+end)
 try("13.5.12: dungeon quests in Alliance 14-60, each dungeon skippable, all of them behind one switch", function()
     -- the mark: read, written back first, and not a race
     local st = ns.GuideParseLine("[WARRIOR,DUNGEON1581] accept 166 The Defias Brotherhood | Gryan Stoutmantle @ 1436:56.3,47.6")

@@ -431,6 +431,7 @@ local function Who()
     local okR, _, rf = pcall(UnitRace, "player")
     if okR and type(rf) == "string" and not Secret(rf) and rf ~= "" then race = rf:upper():gsub("[%s_]", "") end
     if race and race:find("^SKYBORNE") then race = "SKYBORNE" end      -- (WoW: Forever's Skyborne, either side)
+    if race == "SCOURGE" then race = "UNDEAD" end                      -- (13.5.14: the game's own word for the Undead)
     return class, race
 end
 function ns:GuideWorld()
@@ -532,12 +533,21 @@ end
 -- A hidden name ("\1planned", "\1trip"): the plan's and a trip's, never a saved guide's.
 local function HiddenName(name) return type(name) == "string" and name:sub(1, 1) == "\1" end
 ns.GuideHiddenName = HiddenName
+-- (13.5.14) A guide that ships with the add-on for one faction ("Alliance" / "Horde"): listed for that faction's
+-- characters only. Your own guides, and any guide while the faction can't be read, are listed for everyone.
+function ns.GuideForFaction(guide)
+    if type(guide) ~= "table" or type(rawget(guide, "faction")) ~= "string" or type(UnitFactionGroup) ~= "function" then return true end
+    local ok, mine = pcall(UnitFactionGroup, "player")
+    if not ok or type(mine) ~= "string" or Secret(mine) or (mine ~= "Alliance" and mine ~= "Horde") then return true end
+    return rawget(guide, "faction") == mine
+end
 function ns:GuideNames()
     local guides = Store()
     local names, seen = {}, {}
     for _, source in ipairs({ guides, ns.builtinGuides }) do
         for name, guide in pairs(source) do   -- (a hidden name, or a record with no steps, from before 13.0: not listed)
-            if not seen[name] and type(name) == "string" and not HiddenName(name) and type(guide) == "table" and type(guide.steps) == "table" then
+            if not seen[name] and type(name) == "string" and not HiddenName(name) and type(guide) == "table"
+                and (source == guides or ns.GuideForFaction(guide)) and type(guide.steps) == "table" then
                 seen[name] = true; names[#names + 1] = name
             end
         end

@@ -2574,7 +2574,7 @@ level 60 | Run Scholomance or Stratholme with a group, or kill monsters in this 
 
 for _, g in ipairs(GUIDES) do
     local name, text = g.name, g.text
-    local guide = { name = name, builtin = true }
+    local guide = { name = name, builtin = true, faction = "Alliance" }   -- (13.5.14: listed for the Alliance only)
     setmetatable(guide, { __index = function(t, k)
         if k ~= "steps" then return nil end
         local parsed = ns.GuideParse(text, name)
