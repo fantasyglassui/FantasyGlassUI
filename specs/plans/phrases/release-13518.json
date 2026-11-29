@@ -1,0 +1,12 @@
+{
+  "Fixed a Lua error from the game's minimap when new mail arrived.": [
+    "Ein Lua-Fehler der Minikarte des Spiels bei neuer Post ist behoben.",
+    "Correction d'une erreur Lua de la minicarte du jeu à l'arrivée d'un nouveau courrier.",
+    "Corregido un error de Lua del minimapa del juego al llegar correo nuevo.",
+    "Исправлена ошибка Lua миникарты игры при получении новой почты.",
+    "Corrigido um erro de Lua do minimapa do jogo quando chegava correio novo.",
+    "Corretto un errore Lua della minimappa del gioco all'arrivo di nuova posta.",
+    "새 우편이 도착할 때 게임 미니맵에서 나던 Lua 오류를 고쳤습니다.",
+    "修复了收到新邮件时游戏小地图出现的 Lua 错误。"
+  ]
+}

@@ -10001,6 +10001,12 @@ try("Nameplates: our own bar stands in for the game's, and takes what the game p
     bar:SetStatusBarColor(0.9, 0.1, 0.1)
     if env.hooksecurefunc and got ~= nil and got ~= 0.9 then error("the color was not passed on") end
 end)
+try("13.5.18: the minimap's button strip can be asked to lay out (the game's mail icon does)", function()
+    local strip = ns.minimapStrip
+    if strip == nil then return end                          -- (the minimap skin is off in this run)
+    if type(strip.Layout) ~= "function" then error("the strip has no Layout: new mail errors in the game's Minimap.lua") end
+    strip:Layout()
+end)
 try("13.5.16: each class's quest chains in the guides, for that class only", function()
     local function Count(name, class)
         local n, notes = 0, 0

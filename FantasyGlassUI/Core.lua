@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 _G.FantasyGlassUI = ns
-ns.version = "13.5.17"
+ns.version = "13.5.18"
 ns.author = "DustyMouse"
 
 ns.modules = {}
@@ -1698,6 +1698,7 @@ end
 
 -- What's new: shown once after an update (never on a first install, where the setup opens instead).
 ns.whatsNew = {
+    { "13.5.18", { "Fixed a Lua error from the game's minimap when new mail arrived." } },
     { "13.5.17", { "Class quests in the guides: a Skyborne druid gets the Windborne steps of the Great Cat Spirit, every class step shows only to the races that can take it, and no quest is listed twice." } },
     { "13.5.16", { "The built-in guides now include your class quests: pets, forms, totems, demons, stances and the rest, each chain at the level it opens. Only your class sees them, and Plan class quests in the planner window switches them off." } },
     { "13.5.15", { "The built-in guides now take you to each new flight master to learn its flight point, and the planner window's switches for dungeon runs, class quests and flight points hold for the guides too." } },

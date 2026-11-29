@@ -1,8 +1,6 @@
-## 13.5.17
+## 13.5.18
 
-- Guides, class quests: a chain's steps with no class of their own in the game's data (WoW: Forever's Skyborne
-  steps, such as The Great Windborne Cat Spirit) are part of the chain now, so a Skyborne druid's Great Cat Spirit runs
-  start to end; before, it stopped at a To Darnassus step a Skyborne could not take.
-- Each class step shows only to the races the chain brings there (a race reaches a quest when its prerequisites in
-  the chain are open to that race), so no one is sent to a step they can never take.
-- A quest of several classes (Wild Leather Vest) and a class quest the route itself passed are listed once.
+- Minimap: new mail gave a Lua error in the game's Minimap.lua:520 ("attempt to call a nil value"). The game's mail
+  icon (and the crafting orders icon) asks its parent to lay its icons out again (`self:GetParent():Layout()`, on
+  UPDATE_PENDING_MAIL); we move those icons onto our own strip under the minimap, which had no Layout. It has one
+  now, which does nothing: the strip places its icons itself.

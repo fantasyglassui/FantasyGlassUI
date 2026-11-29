@@ -51,6 +51,10 @@ ns:NewModule("minimap", function()
 
     -- Rescue the useful little buttons into a strip under our panel
     local strip = CreateFrame("Frame", nil, UIParent)
+    -- (13.5.18) the game's mail icon asks its parent to lay its icons out again (GetParent():Layout(), on
+    -- UPDATE_PENDING_MAIL), as the game's indicator frame does: ours places them itself, so it has nothing to do
+    strip.Layout = function() end
+    ns.minimapStrip = strip
     strip:SetSize(W, 26)
     strip:SetPoint("TOPRIGHT", box, "BOTTOMRIGHT", 0, -4)
     local ind = cluster and cluster.IndicatorFrame

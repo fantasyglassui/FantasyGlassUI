@@ -21,6 +21,7 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Fixed a Lua error from the game's minimap when new mail arrived."] = "Ein Lua-Fehler der Minikarte des Spiels bei neuer Post ist behoben.",
     ["Class quests in the guides: a Skyborne druid gets the Windborne steps of the Great Cat Spirit, every class step shows only to the races that can take it, and no quest is listed twice."] = "Klassenquests in den Guides: Ein Skyborne-Druide bekommt die Windborne-Schritte des Großen Katzengeists, jeder Klassenschritt erscheint nur für die Völker, die ihn annehmen können, und keine Quest steht doppelt da.",
     ["The built-in guides now include your class quests: pets, forms, totems, demons, stances and the rest, each chain at the level it opens. Only your class sees them, and Plan class quests in the planner window switches them off."] = "Die mitgelieferten Guides enthalten jetzt deine Klassenquests: Begleiter, Gestalten, Totems, Dämonen, Haltungen und den Rest, jede Kette auf der Stufe, auf der sie beginnt. Nur deine Klasse sieht sie, und „Klassenquests planen“ im Planerfenster schaltet sie aus.",
     ["The built-in guides now take you to each new flight master to learn its flight point, and the planner window's switches for dungeon runs, class quests and flight points hold for the guides too."] = "Die mitgelieferten Guides führen dich jetzt zu jedem neuen Flugmeister, um seinen Flugpunkt zu lernen, und die Schalter des Planerfensters für Dungeonläufe, Klassenquests und Flugpunkte gelten auch für die Guides.",
@@ -3993,6 +3994,7 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Fixed a Lua error from the game's minimap when new mail arrived."] = "Correction d'une erreur Lua de la minicarte du jeu à l'arrivée d'un nouveau courrier.",
     ["Class quests in the guides: a Skyborne druid gets the Windborne steps of the Great Cat Spirit, every class step shows only to the races that can take it, and no quest is listed twice."] = "Quêtes de classe dans les guides : un druide Skyborne obtient les étapes Windborne du Grand esprit du chat, chaque étape de classe ne s'affiche que pour les races qui peuvent la prendre, et aucune quête n'apparaît deux fois.",
     ["The built-in guides now include your class quests: pets, forms, totems, demons, stances and the rest, each chain at the level it opens. Only your class sees them, and Plan class quests in the planner window switches them off."] = "Les guides fournis incluent maintenant vos quêtes de classe : familiers, formes, totems, démons, postures et le reste, chaque chaîne au niveau où elle s'ouvre. Seule votre classe les voit, et Planifier les quêtes de classe dans la fenêtre du planificateur les désactive.",
     ["The built-in guides now take you to each new flight master to learn its flight point, and the planner window's switches for dungeon runs, class quests and flight points hold for the guides too."] = "Les guides fournis vous mènent maintenant à chaque nouveau maître de vol pour apprendre son point de vol, et les interrupteurs de la fenêtre du planificateur pour les donjons, les quêtes de classe et les points de vol valent aussi pour les guides.",
@@ -7965,6 +7967,7 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Fixed a Lua error from the game's minimap when new mail arrived."] = "Corregido un error de Lua del minimapa del juego al llegar correo nuevo.",
     ["Class quests in the guides: a Skyborne druid gets the Windborne steps of the Great Cat Spirit, every class step shows only to the races that can take it, and no quest is listed twice."] = "Misiones de clase en las guías: un druida Skyborne recibe los pasos Windborne del Gran espíritu felino, cada paso de clase solo aparece para las razas que pueden tomarlo y ninguna misión sale dos veces.",
     ["The built-in guides now include your class quests: pets, forms, totems, demons, stances and the rest, each chain at the level it opens. Only your class sees them, and Plan class quests in the planner window switches them off."] = "Las guías incluidas ahora traen tus misiones de clase: mascotas, formas, tótems, demonios, actitudes y el resto, cada cadena en el nivel en que se abre. Solo tu clase las ve, y Planificar misiones de clase en la ventana del planificador las desactiva.",
     ["The built-in guides now take you to each new flight master to learn its flight point, and the planner window's switches for dungeon runs, class quests and flight points hold for the guides too."] = "Las guías incluidas ahora te llevan a cada nuevo maestro de vuelo para aprender su punto de vuelo, y los interruptores de la ventana del planificador para mazmorras, misiones de clase y puntos de vuelo también se aplican a las guías.",
@@ -11940,6 +11943,7 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Fixed a Lua error from the game's minimap when new mail arrived."] = "Исправлена ошибка Lua миникарты игры при получении новой почты.",
     ["Class quests in the guides: a Skyborne druid gets the Windborne steps of the Great Cat Spirit, every class step shows only to the races that can take it, and no quest is listed twice."] = "Классовые задания в гайдах: друид Skyborne получает шаги Windborne цепочки Великого духа кошки, каждый классовый шаг виден только тем расам, которые могут его взять, и ни одно задание не повторяется.",
     ["The built-in guides now include your class quests: pets, forms, totems, demons, stances and the rest, each chain at the level it opens. Only your class sees them, and Plan class quests in the planner window switches them off."] = "Встроенные гайды теперь включают классовые задания: питомцы, облики, тотемы, демоны, стойки и всё остальное, каждая цепочка — на уровне, где она открывается. Их видит только ваш класс, а «Планировать классовые задания» в окне планировщика их отключает.",
     ["The built-in guides now take you to each new flight master to learn its flight point, and the planner window's switches for dungeon runs, class quests and flight points hold for the guides too."] = "Встроенные гайды теперь ведут к каждому новому распорядителю полётов, чтобы изучить его точку полёта, а переключатели окна планировщика для подземелий, классовых заданий и точек полёта действуют и для гайдов.",
@@ -15912,6 +15916,7 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Fixed a Lua error from the game's minimap when new mail arrived."] = "Corrigido um erro de Lua do minimapa do jogo quando chegava correio novo.",
     ["Class quests in the guides: a Skyborne druid gets the Windborne steps of the Great Cat Spirit, every class step shows only to the races that can take it, and no quest is listed twice."] = "Missões de classe nos guias: um druida Skyborne recebe os passos Windborne do Grande Espírito Felino, cada passo de classe aparece só para as raças que podem pegá-lo e nenhuma missão aparece duas vezes.",
     ["The built-in guides now include your class quests: pets, forms, totems, demons, stances and the rest, each chain at the level it opens. Only your class sees them, and Plan class quests in the planner window switches them off."] = "Os guias incluídos agora têm suas missões de classe: mascotes, formas, totens, demônios, posturas e o resto, cada cadeia no nível em que começa. Só a sua classe as vê, e Planejar missões de classe na janela do planejador as desliga.",
     ["The built-in guides now take you to each new flight master to learn its flight point, and the planner window's switches for dungeon runs, class quests and flight points hold for the guides too."] = "Os guias incluídos agora levam você a cada novo mestre de voo para aprender o ponto de voo, e os interruptores da janela do planejador para masmorras, missões de classe e pontos de voo também valem para os guias.",
@@ -19884,6 +19889,7 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Fixed a Lua error from the game's minimap when new mail arrived."] = "Corretto un errore Lua della minimappa del gioco all'arrivo di nuova posta.",
     ["Class quests in the guides: a Skyborne druid gets the Windborne steps of the Great Cat Spirit, every class step shows only to the races that can take it, and no quest is listed twice."] = "Missioni di classe nelle guide: un druido Skyborne riceve i passi Windborne del Grande spirito del gatto, ogni passo di classe compare solo alle razze che possono prenderlo e nessuna missione è elencata due volte.",
     ["The built-in guides now include your class quests: pets, forms, totems, demons, stances and the rest, each chain at the level it opens. Only your class sees them, and Plan class quests in the planner window switches them off."] = "Le guide incluse ora contengono le missioni di classe: famigli, forme, totem, demoni, posture e il resto, ogni catena al livello in cui si apre. Le vede solo la tua classe, e Pianifica le missioni di classe nella finestra del pianificatore le disattiva.",
     ["The built-in guides now take you to each new flight master to learn its flight point, and the planner window's switches for dungeon runs, class quests and flight points hold for the guides too."] = "Le guide incluse ora ti portano da ogni nuovo maestro di volo per imparare il suo punto di volo, e gli interruttori della finestra del pianificatore per spedizioni, missioni di classe e punti di volo valgono anche per le guide.",
@@ -23856,6 +23862,7 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Fixed a Lua error from the game's minimap when new mail arrived."] = "새 우편이 도착할 때 게임 미니맵에서 나던 Lua 오류를 고쳤습니다.",
     ["Class quests in the guides: a Skyborne druid gets the Windborne steps of the Great Cat Spirit, every class step shows only to the races that can take it, and no quest is listed twice."] = "가이드의 직업 퀘스트: Skyborne 드루이드는 위대한 고양이 정령의 Windborne 단계를 받고, 각 직업 단계는 받을 수 있는 종족에게만 보이며, 같은 퀘스트가 두 번 나오지 않습니다.",
     ["The built-in guides now include your class quests: pets, forms, totems, demons, stances and the rest, each chain at the level it opens. Only your class sees them, and Plan class quests in the planner window switches them off."] = "기본 제공 가이드에 이제 직업 퀘스트가 들어 있습니다: 소환수, 변신, 토템, 악마, 태세 등 각 연계 퀘스트가 열리는 레벨에 배치됩니다. 자기 직업에만 보이며, 플래너 창의 '직업 퀘스트 계획'으로 끌 수 있습니다.",
     ["The built-in guides now take you to each new flight master to learn its flight point, and the planner window's switches for dungeon runs, class quests and flight points hold for the guides too."] = "기본 제공 가이드가 이제 새 비행 조련사마다 데려가 비행 지점을 배우게 하며, 플래너 창의 던전, 직업 퀘스트, 비행 지점 스위치가 가이드에도 적용됩니다.",
@@ -27831,6 +27838,7 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Fixed a Lua error from the game's minimap when new mail arrived."] = "修复了收到新邮件时游戏小地图出现的 Lua 错误。",
     ["Class quests in the guides: a Skyborne druid gets the Windborne steps of the Great Cat Spirit, every class step shows only to the races that can take it, and no quest is listed twice."] = "指南中的职业任务：Skyborne 德鲁伊会得到伟大猫之灵的 Windborne 步骤，每个职业步骤只对能接取的种族显示，任务也不会重复出现。",
     ["The built-in guides now include your class quests: pets, forms, totems, demons, stances and the rest, each chain at the level it opens. Only your class sees them, and Plan class quests in the planner window switches them off."] = "内置指南现在包含你的职业任务：宠物、形态、图腾、恶魔、姿态等，每条任务链都在开放的等级出现。只有你的职业能看到，在规划器窗口中关闭“规划职业任务”即可关掉它们。",
     ["The built-in guides now take you to each new flight master to learn its flight point, and the planner window's switches for dungeon runs, class quests and flight points hold for the guides too."] = "内置指南现在会带你去每个新的飞行管理员学习其飞行点，规划器窗口中关于地下城、职业任务和飞行点的开关也同样适用于指南。",
