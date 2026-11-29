@@ -1,11 +1,10 @@
-## 13.5.15
+## 13.5.16
 
-- Guides: every built-in guide learns each flight point of your faction the first time it works that flight
-  master's zone (39 for each faction), as `learnflight <node> Learn the flight point: <name> @ map:x,y` (ticked when
-  the game says you know it). The nodes come from the game's flight tables (site-src/tools/mapdata/FlightData.lua),
-  each placed on the zone its name gives ("Crossroads, The Barrens"), so one near a zone's edge lands in the right one.
-- Guides: the planner window's switches hold for written guides: Dungeon runs in my route (the [DUNGEON<id>] steps),
-  Plan class quests (steps marked for a class) and Learn new flight points on the way (learnflight steps); off, those
-  steps are passed by. The separate "Dungeon quests in guides" switch of 13.5.12 is gone (Dungeon runs in my route
-  does it).
-- Guides: each 1-14 guide ends with a note naming the 14-60 guide to follow.
+- Guides: each class's quest chains are in the built-in guides, a block for each chain where the simulated character
+  reaches its first quest's level ("[DRUID] note Class quests: Moonglade (level 10)", then its pick-ups, objectives
+  and hand-ins). Before, only the class quests that fell on the route were there (10-25% for most classes); now about
+  60-90% of every class's quests are, both factions (pets, forms, totems, demons, stances, the Tome of Divinity...).
+  Left out: the level 58-60 raid and Ahn'Qiraj set quests, and a few chains that start from an item.
+- A chain one race starts keeps that race on every step (the Night Elf druid's Aquatic Form chain is not shown to a
+  Skyborne druid). Every step is marked with its class, so only that class sees it, and Plan class quests (the planner
+  window) off passes them by. The blocks count no experience towards the guide's levels.

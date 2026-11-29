@@ -14,6 +14,9 @@ local _, ns = ...
 -- levels, so the guide is the same with them or without.
 -- (13.5.13) It goes through The Barrens and Mount Hyjal as well. Shen'dralas is left to the route planner: its
 -- quests follow the Magram or Gelkis centaur chains, and which one is yours depends on the clan you side with.
+-- (13.5.16) Each class's quest chains are in too, a block for each chain where you reach its first quest's level
+-- ("[DRUID] note Class quests: ..."), every step marked with its class (and race, where the chain is one race's), so
+-- only that class sees them; Plan class quests off passes them by. They count no experience towards the guide.
 -- They are parsed the first time they are looked at, so a character who never opens them pays nothing.
 ------------------------------------------------------------------------------------------
 
@@ -167,6 +170,118 @@ turnin 91724 Delicate Instruments | Hamish Bergwort @ 1429:65.1,69.8
 [HUNTER] turnin 94863 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
 do 91725 Stolen Enchanting Supplies | Collect 5 Stolen Enchanting Supplies from gnoll camps around Stone… @ 1429:66.6,41.8
 turnin 91725 Stolen Enchanting Supplies | Blixie Fitzwink @ 1429:63.2,72.6
+[ROGUE] note Class quests: Snatch and Grab (level 10)
+[ROGUE] accept 2206 Snatch and Grab | Master Mathias Shaw @ 1453:78.3,70.7
+[ROGUE] do 2206 Snatch and Grab | Find the Defias Dockmaster and recover the Shipping Schedule for… @ 1429:48.1,87.0
+[ROGUE] turnin 2206 Snatch and Grab | Master Mathias Shaw @ 1453:78.3,70.7
+[ROGUE] accept 2300 SI:7 | Keryn Sylvius @ 1429:43.9,65.9
+[ROGUE] turnin 2300 SI:7 | Renzik "The Shiv" @ 1453:78.3,71.1
+[ROGUE] note Class quests: Road to Salvation (level 10)
+[ROGUE] accept 2218 Road to Salvation | Hogral Bakkan @ 1426:47.6,52.6
+[ROGUE] turnin 2218 Road to Salvation | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] accept 2238 Simple Subterfugin' | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] turnin 2238 Simple Subterfugin' | Onin MacHammar @ 1426:25.2,44.5
+[ROGUE] accept 2239 Onin's Report | Onin MacHammar @ 1426:25.2,44.5
+[ROGUE] turnin 2239 Onin's Report | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] accept 2299 To Hulfdan! | Hogral Bakkan @ 1426:47.6,52.6
+[ROGUE] turnin 2299 To Hulfdan! | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] accept 2298 Kingly Shakedown | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] turnin 2298 Kingly Shakedown | Renzik "The Shiv" @ 1453:78.3,71.1
+[ROGUE] note Class quests: The Apple Falls (level 10)
+[ROGUE] accept 2241 The Apple Falls | Jannok Breezesong @ 1438:56.4,60.1
+[ROGUE] turnin 2241 The Apple Falls | Syurna @ 1457:37.0,21.9
+[ROGUE] accept 2242 Destiny Calls | Syurna @ 1457:37.0,21.9
+[ROGUE] turnin 2242 Destiny Calls | Syurna @ 1457:37.0,21.9
+[ROGUE] accept 2259 Erion Shadewhisper | Jannok Breezesong @ 1438:56.4,60.1
+[ROGUE] turnin 2259 Erion Shadewhisper | Erion Shadewhisper @ 1457:34.5,25.9
+[ROGUE] accept 2260 Erion's Behest | Erion Shadewhisper @ 1457:34.5,25.9
+[ROGUE] turnin 2260 Erion's Behest | Renzik "The Shiv" @ 1453:78.3,71.1
+[SHAMAN] note Class quests: Call of Fire (level 10)
+[SHAMAN] accept 94465 Call of Fire | Bruegs Kindleborn @ 1426:87.9,44.8
+[SHAMAN] turnin 94465 Call of Fire | Braldir Ashmantle @ 1432:32.2,66.0
+[ROGUE] note Class quests: The Horn of Xelthos (level 1)
+[ROGUE] accept 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+[ROGUE] turnin 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+[ROGUE] accept 78307 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+[ROGUE] turnin 78307 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+[ROGUE] accept 78676 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+[ROGUE] turnin 78676 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+[ROGUE] accept 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+[ROGUE] turnin 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+[PRIEST] note Class quests: Divine Grace (level 10)
+[PRIEST] accept 94773 Divine Grace | High Priestess Laurena @ 1453:49.5,44.6
+[PRIEST] turnin 94773 Divine Grace | High Priestess Laurena @ 1453:49.5,44.6
+[HUNTER,ROGUE,WARRIOR] note Class quests: A Gently Shaken Gift (level 1)
+[HUNTER,ROGUE,WARRIOR] accept 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
+[HUNTER,ROGUE,WARRIOR] turnin 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
+[WARLOCK] note Class quests: Beginnings (level 1)
+[WARLOCK] accept 1599 Beginnings | Alamar Grimm @ 1426:28.6,66.1
+[WARLOCK] do 1599 Beginnings | Bring 3 Feather Charms to Alamar Grimm in Anvilmar. @ 1426:30.4,80.9
+[WARLOCK] turnin 1599 Beginnings | Alamar Grimm @ 1426:28.6,66.1
+[MAGE] note Class quests: Speak with Belann (level 10)
+[MAGE] accept 93791 Speak with Belann | Anathamaas Aetherwind @ 2521:65.9,80.6
+[MAGE] turnin 93791 Speak with Belann | Belann Windwood @ 2521:62.9,77.4
+[MAGE] accept 93797 Boughs in the Wind | Belann Windwood @ 2521:62.9,77.4
+[MAGE] turnin 93797 Boughs in the Wind | Belann Windwood @ 2521:62.9,77.4
+[WARRIOR] note Class quests: Bartleby the Drunk (level 10)
+[WARRIOR] accept 1639 Bartleby the Drunk | Harry Burlguard @ 1453:77.1,53.3
+[WARRIOR] turnin 1639 Bartleby the Drunk | Bartleby @ 1453:76.8,52.5
+[WARRIOR] accept 1640 Beat Bartleby | Bartleby @ 1453:76.8,52.5
+[WARRIOR] turnin 1640 Beat Bartleby | Bartleby @ 1453:76.8,52.5
+[WARRIOR] accept 1665 Bartleby's Mug | Bartleby @ 1453:76.8,52.5
+[WARRIOR] turnin 1665 Bartleby's Mug | Harry Burlguard @ 1453:77.1,53.3
+[WARRIOR] accept 1666 Marshal Haggard | Harry Burlguard @ 1453:77.1,53.3
+[WARRIOR] turnin 1666 Marshal Haggard | Marshal Haggard @ 1429:84.6,69.4
+[WARRIOR] accept 1667 Dead-tooth Jack | Marshal Haggard @ 1429:84.6,69.4
+[WARRIOR] do 1667 Dead-tooth Jack | Retrieve Haggard's Badge from Dead-tooth Jack's camp, and return to… @ 1429:89.3,78.9
+[WARRIOR] turnin 1667 Dead-tooth Jack | Marshal Haggard @ 1429:84.6,69.4
+[WARRIOR] note Class quests: Muren Stormpike (level 10)
+[WARRIOR] accept 1679 Muren Stormpike | Granis Swiftaxe @ 1426:47.4,52.6
+[WARRIOR] turnin 1679 Muren Stormpike | Muren Stormpike @ 1455:70.8,90.3
+[WARRIOR] accept 1678 Vejrek | Muren Stormpike @ 1455:70.8,90.3
+[WARRIOR] do 1678 Vejrek | Bring Vejrek's Head to Muren Stormpike in Ironforge. @ 1426:27.8,58.0
+[WARRIOR] turnin 1678 Vejrek | Muren Stormpike @ 1455:70.8,90.3
+[WARRIOR] accept 1680 Tormus Deepforge | Muren Stormpike @ 1455:70.8,90.3
+[WARRIOR] turnin 1680 Tormus Deepforge | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] accept 1681 Ironband's Compound | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] do 1681 Ironband's Compound | Bring a load of Umbral Ore to Tormus Deepforge in Ironforge. @ 1426:78.0,62.2
+[WARRIOR] turnin 1681 Ironband's Compound | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] accept 1682 Grey Iron Weapons | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] turnin 1682 Grey Iron Weapons | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] note Class quests: Elanaria (level 10)
+[WARRIOR] accept 1684 Elanaria | Kyra Windblade @ 1438:56.2,59.2
+[WARRIOR] turnin 1684 Elanaria | Elanaria @ 1457:57.3,34.6
+[WARRIOR] accept 1683 Vorlus Vilehoof | Elanaria @ 1457:57.3,34.6
+[WARRIOR] do 1683 Vorlus Vilehoof | Bring the Horn of Vorlus to Elanaria in Darnassus. @ 1438:47.2,63.6
+[WARRIOR] turnin 1683 Vorlus Vilehoof | Elanaria @ 1457:57.3,34.6
+[WARRIOR] accept 1686 The Shade of Elura | Elanaria @ 1457:57.3,34.6
+[WARRIOR] do 1686 The Shade of Elura | Bring 8 loads of Elunite Ore and the Medallion of Elura to Elanaria… @ 1439:32.2,44.4
+[WARRIOR] turnin 1686 The Shade of Elura | Elanaria @ 1457:57.3,34.6
+[WARRIOR] accept 1692 Smith Mathiel | Elanaria @ 1457:57.3,34.6
+[WARRIOR] turnin 1692 Smith Mathiel | Mathiel @ 1457:59.5,45.4
+[WARRIOR] accept 1693 Weapons of Elunite | Mathiel @ 1457:59.5,45.4
+[WARRIOR] turnin 1693 Weapons of Elunite | Mathiel @ 1457:59.5,45.4
+[WARLOCK] note Class quests: Surena Caledon (level 10)
+[WARLOCK] accept 1688 Surena Caledon | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] do 1688 Surena Caledon | Retrieve Surena's Choker for Gakin the Darkbinder in Stormwind. @ 1429:71.0,80.8
+[WARLOCK] turnin 1688 Surena Caledon | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] accept 1689 The Binding | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] turnin 1689 The Binding | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] note Class quests: The Slaughtered Lamb (level 10)
+[WARLOCK] accept 1715 The Slaughtered Lamb | Lago Blackwrench @ 1455:47.6,9.3
+[WARLOCK] turnin 1715 The Slaughtered Lamb | Gakin the Darkbinder @ 1453:39.2,85.2
+[MAGE] note Class quests: Mirror Lake (level 10)
+[MAGE] accept 1861 Mirror Lake | Jennea Cannon @ 1453:49.6,85.8
+[MAGE] turnin 1861 Mirror Lake | Jennea Cannon @ 1453:49.6,85.8
+[MAGE] note Class quests: Speak with Bink (level 10)
+[MAGE] accept 1879 Speak with Bink | Magis Sparkmantle @ 1426:47.5,52.1
+[MAGE] turnin 1879 Speak with Bink | Bink @ 1455:27.2,8.3
+[MAGE] accept 1880 Mage-tastic Gizmonitor | Bink @ 1455:27.2,8.3
+[MAGE] do 1880 Mage-tastic Gizmonitor | Bring Bink her Mage-tastic Gizmonitor. @ 1426:27.7,36.4
+[MAGE] turnin 1880 Mage-tastic Gizmonitor | Bink @ 1455:27.2,8.3
+[MAGE] note Class quests: Speak with Un'thuwa (level 10)
+[MAGE] accept 1883 Speak with Un'thuwa | Uthel'nay @ 1454:39.2,86.3
+[MAGE] turnin 1883 Speak with Un'thuwa | Un'Thuwa @ 1411:56.3,75.1
 note Travel to Westfall
 learnflight 4 Learn the flight point: Sentinel Hill, Westfall @ 1436:56.6,52.7
 turnin 109 Report to Gryan Stoutmantle | Gryan Stoutmantle @ 1436:56.3,47.5
@@ -204,6 +319,18 @@ turnin 13 The People's Militia | Gryan Stoutmantle @ 1436:56.3,47.5
 accept 14 The People's Militia | Gryan Stoutmantle @ 1436:56.3,47.5
 do 14 The People's Militia | Gryan Stoutmantle wants you to kill 15 Defias Highwaymen, 5 Defias… @ 1436:46.4,78.3
 turnin 14 The People's Militia | Gryan Stoutmantle @ 1436:56.3,47.5
+[PALADIN] note Class quests: Tome of Divinity (level 12)
+[PALADIN] accept 2998 Tome of Divinity | Brother Wilhelm @ 1429:41.1,66.0
+[PALADIN] turnin 2998 Tome of Divinity | Duthorian Rall @ 1453:50.5,47.5
+[PALADIN] note Class quests: Tome of Divinity (level 12)
+[PALADIN] accept 3681 Tome of Divinity | Brandur Ironhammer @ 1455:23.1,6.1
+[PALADIN] turnin 3681 Tome of Divinity | Duthorian Rall @ 1453:50.5,47.5
+[PALADIN] note Class quests: The Tome of Divinity (level 12)
+[PALADIN] accept 1641 The Tome of Divinity | Duthorian Rall @ 1453:50.5,47.5
+[PALADIN] turnin 1641 The Tome of Divinity | Duthorian Rall @ 1453:50.5,47.5
+[PALADIN] note Class quests: The Symbol of Life (level 12)
+[PALADIN] accept 1790 The Symbol of Life | Duthorian Rall @ 1453:50.5,47.5
+[PALADIN] turnin 1790 The Symbol of Life | Duthorian Rall @ 1453:50.5,47.5
 note Travel to Loch Modan
 learnflight 8 Learn the flight point: Thelsamar, Loch Modan @ 1432:33.9,50.8
 accept 224 In Defense of the King's Lands | Mountaineer Cobbleflint @ 1432:22.1,73.1
@@ -251,6 +378,17 @@ do 217 In Defense of the King's Lands | Kill the Trogg leader, Grawmug, and his 
 turnin 217 In Defense of the King's Lands | Captain Rugelfuss @ 1432:23.2,73.7
 do 2038 Bingles' Missing Supplies | Find and return Bingles' supplies: @ 1432:51.8,24.1
 turnin 2038 Bingles' Missing Supplies | Bingles Blastenheimer @ 1432:63.6,47.9
+[MAGE] note Class quests: Report to Jennea (level 15)
+[MAGE] accept 1919 Report to Jennea | Dink @ 1455:27.2,8.6
+[MAGE] turnin 1919 Report to Jennea | Jennea Cannon @ 1453:49.6,85.8
+[MAGE] accept 1920 Investigate the Blue Recluse | Jennea Cannon @ 1453:49.6,85.8
+[MAGE] do 1920 Investigate the Blue Recluse | Obtain a Cantation of Manifestation and a Chest of Containment… @ 1453:49.5,85.5
+[MAGE] turnin 1920 Investigate the Blue Recluse | Jennea Cannon @ 1453:49.6,85.8
+[MAGE] accept 1921 Gathering Materials | Jennea Cannon @ 1453:49.6,85.8
+[MAGE] do 1921 Gathering Materials | Bring 10 Linen Cloth and the 6 Charged Rift Gems to Wynne Larson in… @ 1453:49.8,85.8
+[MAGE] turnin 1921 Gathering Materials | Wynne Larson @ 1453:51.8,83.5
+[MAGE] accept 1941 Manaweave Robe | Wynne Larson @ 1453:51.8,83.5
+[MAGE] turnin 1941 Manaweave Robe | Wynne Larson @ 1453:51.8,83.5
 note Next: the Alliance 14-60 guide
 ]==] },
     { name = "Dwarf and Gnome 1-14 (Coldridge Valley)", text = [==[
@@ -434,6 +572,180 @@ accept 414 Stout to Kadrell | Mountaineer Barleybrew @ 1426:86.3,48.8
 do 96390 Nip 'Em in the Bud | Slay 10 Dark Iron Spies in Dun Morogh. @ 1426:77.4,61.3
 turnin 96390 Nip 'Em in the Bud | Earthseer Farsen @ 1426:64.9,58.5
 [DWARF,PALADIN] accept 2997 Tome of Divinity | Azar Stronghammer @ 1426:47.6,52.1
+[ROGUE] note Class quests: Seek out SI: 7 (level 10)
+[ROGUE] accept 2205 Seek out SI: 7 | Keryn Sylvius @ 1429:43.9,65.9
+[ROGUE] turnin 2205 Seek out SI: 7 | Master Mathias Shaw @ 1453:78.3,70.7
+[ROGUE] accept 2206 Snatch and Grab | Master Mathias Shaw @ 1453:78.3,70.7
+[ROGUE] do 2206 Snatch and Grab | Find the Defias Dockmaster and recover the Shipping Schedule for… @ 1429:48.1,87.0
+[ROGUE] turnin 2206 Snatch and Grab | Master Mathias Shaw @ 1453:78.3,70.7
+[ROGUE] accept 2300 SI:7 | Keryn Sylvius @ 1429:43.9,65.9
+[ROGUE] turnin 2300 SI:7 | Renzik "The Shiv" @ 1453:78.3,71.1
+[SHAMAN] note Class quests: Earth Sapta (level 4)
+[SHAMAN] accept 94472 Earth Sapta | Teo Hammerstorm @ 1426:28.8,66.2
+[SHAMAN] turnin 94472 Earth Sapta | Teo Hammerstorm @ 1426:28.8,66.2
+[ROGUE] note Class quests: Simple Subterfugin' (level 10)
+[ROGUE] accept 2238 Simple Subterfugin' | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] turnin 2238 Simple Subterfugin' | Onin MacHammar @ 1426:25.2,44.5
+[ROGUE] accept 2239 Onin's Report | Onin MacHammar @ 1426:25.2,44.5
+[ROGUE] turnin 2239 Onin's Report | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] accept 2299 To Hulfdan! | Hogral Bakkan @ 1426:47.6,52.6
+[ROGUE] turnin 2299 To Hulfdan! | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] accept 2298 Kingly Shakedown | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] turnin 2298 Kingly Shakedown | Renzik "The Shiv" @ 1453:78.3,71.1
+[ROGUE] note Class quests: The Apple Falls (level 10)
+[ROGUE] accept 2241 The Apple Falls | Jannok Breezesong @ 1438:56.4,60.1
+[ROGUE] turnin 2241 The Apple Falls | Syurna @ 1457:37.0,21.9
+[ROGUE] accept 2242 Destiny Calls | Syurna @ 1457:37.0,21.9
+[ROGUE] turnin 2242 Destiny Calls | Syurna @ 1457:37.0,21.9
+[ROGUE] accept 2259 Erion Shadewhisper | Jannok Breezesong @ 1438:56.4,60.1
+[ROGUE] turnin 2259 Erion Shadewhisper | Erion Shadewhisper @ 1457:34.5,25.9
+[ROGUE] accept 2260 Erion's Behest | Erion Shadewhisper @ 1457:34.5,25.9
+[ROGUE] turnin 2260 Erion's Behest | Renzik "The Shiv" @ 1453:78.3,71.1
+[DWARF,SHAMAN] note Class quests: Call of Fire (level 10)
+[DWARF,SHAMAN] accept 94466 Call of Fire | Braldir Ashmantle @ 1432:32.2,66.0
+[DWARF,SHAMAN] do 94466 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Braldir Ashmantle in Loch… @ 1432:35.5,80.1
+[DWARF,SHAMAN] turnin 94466 Call of Fire | Braldir Ashmantle @ 1432:32.2,66.0
+[DWARF,SHAMAN] accept 94467 Call of Fire | Braldir Ashmantle @ 1432:32.2,66.0
+[DWARF,SHAMAN] do 94467 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
+[DWARF,SHAMAN] turnin 94467 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
+[DWARF,SHAMAN] accept 94468 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
+[DWARF,SHAMAN] turnin 94468 Call of Fire | Bruegs Kindleborn @ 1426:87.9,44.8
+[DWARF,SHAMAN] accept 94473 Fire Sapta | Braldir Ashmantle @ 1432:32.2,66.0
+[DWARF,SHAMAN] turnin 94473 Fire Sapta | Braldir Ashmantle @ 1432:32.2,66.0
+[ROGUE] note Class quests: The Horn of Xelthos (level 1)
+[ROGUE] accept 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+[ROGUE] turnin 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+[ROGUE] accept 78307 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+[ROGUE] turnin 78307 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+[ROGUE] accept 78676 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+[ROGUE] turnin 78676 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+[ROGUE] accept 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+[ROGUE] turnin 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+[HUNTER,ROGUE,WARRIOR] note Class quests: A Gently Shaken Gift (level 1)
+[HUNTER,ROGUE,WARRIOR] accept 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
+[HUNTER,ROGUE,WARRIOR] turnin 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
+[HUNTER] note Class quests: Taming the Beast (level 10)
+[HUNTER] accept 94792 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+[HUNTER] do 94792 Taming the Beast | Use the Taming Rod to tame a Rockhide Boar. Practice your skills… @ 1429:57.2,76.4
+[HUNTER] turnin 94792 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+[HUNTER] accept 94863 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+[HUNTER] do 94863 Taming the Beast | Use the Taming Rod to tame a Gray Forest Wolf. Practice your skills… @ 1429:65.1,64.4
+[HUNTER] turnin 94863 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+[DWARF,HUNTER] accept 94864 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+[DWARF,HUNTER] do 94864 Taming the Beast | Use the Taming Rod to tame a Young Forest Bear. Practice your skills… @ 1429:63.3,77.0
+[DWARF,HUNTER] turnin 94864 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+[DWARF,HUNTER] accept 94793 Training the Beast | Josephine Carson @ 1429:41.1,66.2
+[DWARF,HUNTER] turnin 94793 Training the Beast | Isaac Chan @ 1429:41.8,66.4
+[GNOME,PRIEST] note Class quests: Confounding Flash (level 10)
+[GNOME,PRIEST] accept 94817 Confounding Flash | High Priestess Mims @ 1455:24.8,10.0
+[GNOME,PRIEST] turnin 94817 Confounding Flash | High Priestess Mims @ 1455:24.8,10.0
+[DWARF,PALADIN] note Class quests: Tome of Divinity (level 12)
+[DWARF,PALADIN] accept 2999 Tome of Divinity | Brandur Ironhammer @ 1455:23.1,6.1
+[DWARF,PALADIN] turnin 2999 Tome of Divinity | Tiza Battleforge @ 1455:27.6,12.2
+[DWARF,PALADIN] note Class quests: Tome of Divinity (level 12)
+[DWARF,PALADIN] accept 3000 Tome of Divinity | Lord Grayson Shadowbreaker @ 1453:48.4,50.2
+[DWARF,PALADIN] turnin 3000 Tome of Divinity | Tiza Battleforge @ 1455:27.6,12.2
+[DWARF,PRIEST] note Class quests: Desperate Prayer (level 10)
+[DWARF,PRIEST] accept 5634 Desperate Prayer | Lariia @ 1457:40.4,88.7
+[DWARF,PRIEST] turnin 5634 Desperate Prayer | High Priestess Laurena @ 1453:49.5,44.6
+[DWARF,PRIEST] note Class quests: Desperate Prayer (level 10)
+[DWARF,PRIEST] accept 5636 Desperate Prayer | Laurna Morninglight @ 1438:55.6,56.8
+[DWARF,PRIEST] turnin 5636 Desperate Prayer | High Priestess Laurena @ 1453:49.5,44.6
+[DWARF,PRIEST] note Class quests: Desperate Prayer (level 10)
+[DWARF,PRIEST] accept 5637 Desperate Prayer | Priestess Josetta @ 1429:43.3,65.7
+[DWARF,PRIEST] turnin 5637 Desperate Prayer | High Priestess Laurena @ 1453:49.5,44.6
+[DWARF,PRIEST] note Class quests: Desperate Prayer (level 10)
+[DWARF,PRIEST] accept 5638 Desperate Prayer | Nara Meideros @ 1453:35.7,63.2
+[DWARF,PRIEST] turnin 5638 Desperate Prayer | High Priestess Laurena @ 1453:49.5,44.6
+[DWARF,PRIEST] note Class quests: Desperate Prayer (level 10)
+[DWARF,PRIEST] accept 5639 Desperate Prayer | High Priest Rohan @ 1455:24.7,8.2
+[DWARF,PRIEST] turnin 5639 Desperate Prayer | High Priestess Laurena @ 1453:49.5,44.6
+[WARLOCK] note Class quests: The Stolen Tome (level 1)
+[WARLOCK] accept 1598 The Stolen Tome | Drusilla La Salle @ 1429:49.9,42.6
+[WARLOCK] do 1598 The Stolen Tome | Retrieve the Powers of the Void for Drusilla La Salle. @ 1429:56.7,44.0
+[WARLOCK] turnin 1598 The Stolen Tome | Drusilla La Salle @ 1429:49.9,42.6
+[MAGE] note Class quests: Speak with Belann (level 10)
+[MAGE] accept 93791 Speak with Belann | Anathamaas Aetherwind @ 2521:65.9,80.6
+[MAGE] turnin 93791 Speak with Belann | Belann Windwood @ 2521:62.9,77.4
+[MAGE] accept 93797 Boughs in the Wind | Belann Windwood @ 2521:62.9,77.4
+[MAGE] turnin 93797 Boughs in the Wind | Belann Windwood @ 2521:62.9,77.4
+[WARRIOR] note Class quests: A Warrior's Training (level 10)
+[WARRIOR] accept 1638 A Warrior's Training | Lyria Du Lac @ 1429:41.1,65.8
+[WARRIOR] turnin 1638 A Warrior's Training | Harry Burlguard @ 1453:77.1,53.3
+[WARRIOR] accept 1639 Bartleby the Drunk | Harry Burlguard @ 1453:77.1,53.3
+[WARRIOR] turnin 1639 Bartleby the Drunk | Bartleby @ 1453:76.8,52.5
+[WARRIOR] accept 1640 Beat Bartleby | Bartleby @ 1453:76.8,52.5
+[WARRIOR] turnin 1640 Beat Bartleby | Bartleby @ 1453:76.8,52.5
+[WARRIOR] accept 1665 Bartleby's Mug | Bartleby @ 1453:76.8,52.5
+[WARRIOR] turnin 1665 Bartleby's Mug | Harry Burlguard @ 1453:77.1,53.3
+[WARRIOR] accept 1666 Marshal Haggard | Harry Burlguard @ 1453:77.1,53.3
+[WARRIOR] turnin 1666 Marshal Haggard | Marshal Haggard @ 1429:84.6,69.4
+[WARRIOR] accept 1667 Dead-tooth Jack | Marshal Haggard @ 1429:84.6,69.4
+[WARRIOR] do 1667 Dead-tooth Jack | Retrieve Haggard's Badge from Dead-tooth Jack's camp, and return to… @ 1429:89.3,78.9
+[WARRIOR] turnin 1667 Dead-tooth Jack | Marshal Haggard @ 1429:84.6,69.4
+[DWARF,PALADIN] note Class quests: The Tome of Divinity (level 12)
+[DWARF,PALADIN] accept 1645 The Tome of Divinity | Tiza Battleforge @ 1455:27.6,12.2
+[DWARF,PALADIN] turnin 1645 The Tome of Divinity | Tiza Battleforge @ 1455:27.6,12.2
+[WARRIOR] note Class quests: Vejrek (level 10)
+[WARRIOR] accept 1678 Vejrek | Muren Stormpike @ 1455:70.8,90.3
+[WARRIOR] do 1678 Vejrek | Bring Vejrek's Head to Muren Stormpike in Ironforge. @ 1426:27.8,58.0
+[WARRIOR] turnin 1678 Vejrek | Muren Stormpike @ 1455:70.8,90.3
+[WARRIOR] accept 1680 Tormus Deepforge | Muren Stormpike @ 1455:70.8,90.3
+[WARRIOR] turnin 1680 Tormus Deepforge | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] accept 1681 Ironband's Compound | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] do 1681 Ironband's Compound | Bring a load of Umbral Ore to Tormus Deepforge in Ironforge. @ 1426:78.0,62.2
+[WARRIOR] turnin 1681 Ironband's Compound | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] accept 1682 Grey Iron Weapons | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] turnin 1682 Grey Iron Weapons | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] note Class quests: Elanaria (level 10)
+[WARRIOR] accept 1684 Elanaria | Kyra Windblade @ 1438:56.2,59.2
+[WARRIOR] turnin 1684 Elanaria | Elanaria @ 1457:57.3,34.6
+[WARRIOR] accept 1683 Vorlus Vilehoof | Elanaria @ 1457:57.3,34.6
+[WARRIOR] do 1683 Vorlus Vilehoof | Bring the Horn of Vorlus to Elanaria in Darnassus. @ 1438:47.2,63.6
+[WARRIOR] turnin 1683 Vorlus Vilehoof | Elanaria @ 1457:57.3,34.6
+[WARRIOR] accept 1686 The Shade of Elura | Elanaria @ 1457:57.3,34.6
+[WARRIOR] do 1686 The Shade of Elura | Bring 8 loads of Elunite Ore and the Medallion of Elura to Elanaria… @ 1439:32.2,44.4
+[WARRIOR] turnin 1686 The Shade of Elura | Elanaria @ 1457:57.3,34.6
+[WARRIOR] accept 1692 Smith Mathiel | Elanaria @ 1457:57.3,34.6
+[WARRIOR] turnin 1692 Smith Mathiel | Mathiel @ 1457:59.5,45.4
+[WARRIOR] accept 1693 Weapons of Elunite | Mathiel @ 1457:59.5,45.4
+[WARRIOR] turnin 1693 Weapons of Elunite | Mathiel @ 1457:59.5,45.4
+[WARLOCK] note Class quests: Gakin's Summons (level 10)
+[WARLOCK] accept 1685 Gakin's Summons | Remen Marcot @ 1429:44.5,66.3
+[WARLOCK] turnin 1685 Gakin's Summons | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] note Class quests: Surena Caledon (level 10)
+[WARLOCK] accept 1688 Surena Caledon | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] do 1688 Surena Caledon | Retrieve Surena's Choker for Gakin the Darkbinder in Stormwind. @ 1429:71.0,80.8
+[WARLOCK] turnin 1688 Surena Caledon | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] accept 1689 The Binding | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] turnin 1689 The Binding | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] note Class quests: The Slaughtered Lamb (level 10)
+[WARLOCK] accept 1715 The Slaughtered Lamb | Lago Blackwrench @ 1455:47.6,9.3
+[WARLOCK] turnin 1715 The Slaughtered Lamb | Gakin the Darkbinder @ 1453:39.2,85.2
+[DWARF,PALADIN] note Class quests: The Symbol of Life (level 12)
+[DWARF,PALADIN] accept 1789 The Symbol of Life | Tiza Battleforge @ 1455:27.6,12.2
+[DWARF,PALADIN] turnin 1789 The Symbol of Life | Tiza Battleforge @ 1455:27.6,12.2
+[GNOME,MAGE] note Class quests: Speak with Jennea (level 10)
+[GNOME,MAGE] accept 1860 Speak with Jennea | Zaldimar Wefhellt @ 1429:43.2,66.2
+[GNOME,MAGE] turnin 1860 Speak with Jennea | Jennea Cannon @ 1453:49.6,85.8
+[GNOME,MAGE] accept 1861 Mirror Lake | Jennea Cannon @ 1453:49.6,85.8
+[GNOME,MAGE] turnin 1861 Mirror Lake | Jennea Cannon @ 1453:49.6,85.8
+[GNOME,MAGE] note Class quests: Mage-tastic Gizmonitor (level 10)
+[GNOME,MAGE] accept 1880 Mage-tastic Gizmonitor | Bink @ 1455:27.2,8.3
+[GNOME,MAGE] do 1880 Mage-tastic Gizmonitor | Bring Bink her Mage-tastic Gizmonitor. @ 1426:27.7,36.4
+[GNOME,MAGE] turnin 1880 Mage-tastic Gizmonitor | Bink @ 1455:27.2,8.3
+[MAGE] note Class quests: Speak with Un'thuwa (level 10)
+[MAGE] accept 1883 Speak with Un'thuwa | Uthel'nay @ 1454:39.2,86.3
+[MAGE] turnin 1883 Speak with Un'thuwa | Un'Thuwa @ 1411:56.3,75.1
+[DWARF,HUNTER] note Class quests: Taming the Beast (level 10)
+[DWARF,HUNTER] accept 6064 Taming the Beast | Grif Wildheart @ 1426:45.8,53.0
+[DWARF,HUNTER] turnin 6064 Taming the Beast | Grif Wildheart @ 1426:45.8,53.0
+[DWARF,HUNTER] accept 6084 Taming the Beast | Grif Wildheart @ 1426:45.8,53.0
+[DWARF,HUNTER] turnin 6084 Taming the Beast | Grif Wildheart @ 1426:45.8,53.0
+[DWARF,HUNTER] accept 6085 Taming the Beast | Grif Wildheart @ 1426:45.8,53.0
+[DWARF,HUNTER] turnin 6085 Taming the Beast | Grif Wildheart @ 1426:45.8,53.0
+[DWARF,HUNTER] accept 6086 Training the Beast | Grif Wildheart @ 1426:45.8,53.0
+[DWARF,HUNTER] turnin 6086 Training the Beast | Belia Thundergranite @ 1455:70.9,85.8
 note Travel to Ironforge
 learnflight 6 Learn the flight point: Ironforge, Dun Morogh @ 1455:55.9,47.9
 turnin 8827 Winter's Presents | Greatfather Winter @ 1455:33.2,65.4
@@ -441,8 +753,11 @@ accept 8803 A Festive Gift | Festive Gift @ 1455:34.0,65.9
 turnin 8803 A Festive Gift | Festive Gift @ 1455:34.0,65.9
 accept 2039 Find Bingles | Gnoarn @ 1455:69.2,50.5
 [ROGUE] turnin 2218 Road to Salvation | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] accept 2238 Simple Subterfugin' | Hulfdan Blackbeard @ 1455:52.0,14.8
+[WARLOCK] accept 1715 The Slaughtered Lamb | Lago Blackwrench @ 1455:47.6,9.3
 [DWARF,PALADIN] turnin 2997 Tome of Divinity | Tiza Battleforge @ 1455:27.6,12.2
 [GNOME,PRIEST] turnin 94824 Confounding Flash | High Priestess Mims @ 1455:24.8,10.0
+[DWARF,PRIEST] accept 5639 Desperate Prayer | High Priest Rohan @ 1455:24.7,8.2
 [GNOME,MAGE] turnin 1879 Speak with Bink | Bink @ 1455:27.2,8.3
 [WARRIOR] turnin 1679 Muren Stormpike | Muren Stormpike @ 1455:70.8,90.3
 note Travel to Loch Modan
@@ -461,6 +776,7 @@ accept 237 In Defense of the King's Lands | Mountaineer Gravelgaw @ 1432:23.5,76
 [DWARF,SHAMAN] accept 94467 Call of Fire | Braldir Ashmantle @ 1432:32.2,66.0
 [DWARF,SHAMAN] do 94467 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
 [DWARF,SHAMAN] turnin 94467 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
+[DWARF,SHAMAN] accept 94468 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
 turnin 414 Stout to Kadrell | Mountaineer Kadrell @ 1432:34.2,47.8
 accept 416 Rat Catching | Mountaineer Kadrell @ 1432:34.2,47.8
 accept 1339 Mountaineer Stormpike's Task | Mountaineer Kadrell @ 1432:34.2,47.8
@@ -628,11 +944,183 @@ do 917 Webwood Egg | Bring a Webwood Egg to Gilshalan in Aldrassil. @ 1438:56.8,
 turnin 917 Webwood Egg | Gilshalan Windwalker @ 1438:57.8,41.6
 accept 920 Tenaron's Summons | Gilshalan Windwalker @ 1438:57.8,41.6
 turnin 920 Tenaron's Summons | Tenaron Stormgrip @ 1438:59.1,39.5
+[ROGUE] note Class quests: Seek out SI: 7 (level 10)
+[ROGUE] accept 2205 Seek out SI: 7 | Keryn Sylvius @ 1429:43.9,65.9
+[ROGUE] turnin 2205 Seek out SI: 7 | Master Mathias Shaw @ 1453:78.3,70.7
+[ROGUE] accept 2206 Snatch and Grab | Master Mathias Shaw @ 1453:78.3,70.7
+[ROGUE] do 2206 Snatch and Grab | Find the Defias Dockmaster and recover the Shipping Schedule for… @ 1429:48.1,87.0
+[ROGUE] turnin 2206 Snatch and Grab | Master Mathias Shaw @ 1453:78.3,70.7
+[ROGUE] accept 2300 SI:7 | Keryn Sylvius @ 1429:43.9,65.9
+[ROGUE] turnin 2300 SI:7 | Renzik "The Shiv" @ 1453:78.3,71.1
+[ROGUE] note Class quests: Road to Salvation (level 10)
+[ROGUE] accept 2218 Road to Salvation | Hogral Bakkan @ 1426:47.6,52.6
+[ROGUE] turnin 2218 Road to Salvation | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] accept 2238 Simple Subterfugin' | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] turnin 2238 Simple Subterfugin' | Onin MacHammar @ 1426:25.2,44.5
+[ROGUE] accept 2239 Onin's Report | Onin MacHammar @ 1426:25.2,44.5
+[ROGUE] turnin 2239 Onin's Report | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] accept 2299 To Hulfdan! | Hogral Bakkan @ 1426:47.6,52.6
+[ROGUE] turnin 2299 To Hulfdan! | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] accept 2298 Kingly Shakedown | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] turnin 2298 Kingly Shakedown | Renzik "The Shiv" @ 1453:78.3,71.1
+[ROGUE] note Class quests: Destiny Calls (level 10)
+[ROGUE] accept 2242 Destiny Calls | Syurna @ 1457:37.0,21.9
+[ROGUE] turnin 2242 Destiny Calls | Syurna @ 1457:37.0,21.9
+[ROGUE] accept 2259 Erion Shadewhisper | Jannok Breezesong @ 1438:56.4,60.1
+[ROGUE] turnin 2259 Erion Shadewhisper | Erion Shadewhisper @ 1457:34.5,25.9
+[ROGUE] accept 2260 Erion's Behest | Erion Shadewhisper @ 1457:34.5,25.9
+[ROGUE] turnin 2260 Erion's Behest | Renzik "The Shiv" @ 1453:78.3,71.1
+[SHAMAN] note Class quests: Call of Fire (level 10)
+[SHAMAN] accept 94465 Call of Fire | Bruegs Kindleborn @ 1426:87.9,44.8
+[SHAMAN] turnin 94465 Call of Fire | Braldir Ashmantle @ 1432:32.2,66.0
+[ROGUE] note Class quests: The Horn of Xelthos (level 1)
+[ROGUE] accept 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+[ROGUE] turnin 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+[ROGUE] accept 78307 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+[ROGUE] turnin 78307 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+[ROGUE] accept 78676 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+[ROGUE] turnin 78676 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+[ROGUE] accept 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+[ROGUE] turnin 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+[HUNTER,ROGUE,WARRIOR] note Class quests: A Gently Shaken Gift (level 1)
+[HUNTER,ROGUE,WARRIOR] accept 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
+[HUNTER,ROGUE,WARRIOR] turnin 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
+[HUNTER] note Class quests: Taming the Beast (level 10)
+[HUNTER] accept 94792 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+[HUNTER] do 94792 Taming the Beast | Use the Taming Rod to tame a Rockhide Boar. Practice your skills… @ 1429:57.2,76.4
+[HUNTER] turnin 94792 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+[HUNTER] accept 94863 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+[HUNTER] do 94863 Taming the Beast | Use the Taming Rod to tame a Gray Forest Wolf. Practice your skills… @ 1429:65.1,64.4
+[HUNTER] turnin 94863 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+[HUNTER] accept 94864 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+[HUNTER] do 94864 Taming the Beast | Use the Taming Rod to tame a Young Forest Bear. Practice your skills… @ 1429:63.3,77.0
+[HUNTER] turnin 94864 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+[HUNTER] accept 94793 Training the Beast | Josephine Carson @ 1429:41.1,66.2
+[HUNTER] turnin 94793 Training the Beast | Isaac Chan @ 1429:41.8,66.4
+[PRIEST] note Class quests: Returning Home (level 10)
+[PRIEST] accept 5628 Returning Home | Priestess Josetta @ 1429:43.3,65.7
+[PRIEST] turnin 5628 Returning Home | Priestess Alathea @ 1457:39.5,81.2
+[PRIEST] accept 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+[PRIEST] turnin 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+[PRIEST] note Class quests: Stars of Elune (level 10)
+[PRIEST] accept 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+[PRIEST] turnin 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+[PRIEST] note Class quests: Returning Home (level 10)
+[PRIEST] accept 5630 Returning Home | Maxan Anvol @ 1426:47.3,52.2
+[PRIEST] turnin 5630 Returning Home | Priestess Alathea @ 1457:39.5,81.2
+[PRIEST] accept 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+[PRIEST] turnin 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+[PRIEST] note Class quests: Returning Home (level 10)
+[PRIEST] accept 5631 Returning Home | Brother Joshua @ 1453:49.5,45.2
+[PRIEST] turnin 5631 Returning Home | Priestess Alathea @ 1457:39.5,81.2
+[PRIEST] accept 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+[PRIEST] turnin 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+[PRIEST] note Class quests: Returning Home (level 10)
+[PRIEST] accept 5632 Returning Home | Nara Meideros @ 1453:35.7,63.2
+[PRIEST] turnin 5632 Returning Home | Priestess Alathea @ 1457:39.5,81.2
+[PRIEST] accept 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+[PRIEST] turnin 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+[PRIEST] note Class quests: Returning Home (level 10)
+[PRIEST] accept 5633 Returning Home | Braenna Flintcrag @ 1455:24.4,9.2
+[PRIEST] turnin 5633 Returning Home | Priestess Alathea @ 1457:39.5,81.2
+[PRIEST] accept 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+[PRIEST] turnin 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+[WARLOCK] note Class quests: The Stolen Tome (level 1)
+[WARLOCK] accept 1598 The Stolen Tome | Drusilla La Salle @ 1429:49.9,42.6
+[WARLOCK] do 1598 The Stolen Tome | Retrieve the Powers of the Void for Drusilla La Salle. @ 1429:56.7,44.0
+[WARLOCK] turnin 1598 The Stolen Tome | Drusilla La Salle @ 1429:49.9,42.6
+[WARLOCK] note Class quests: Beginnings (level 1)
+[WARLOCK] accept 1599 Beginnings | Alamar Grimm @ 1426:28.6,66.1
+[WARLOCK] do 1599 Beginnings | Bring 3 Feather Charms to Alamar Grimm in Anvilmar. @ 1426:30.4,80.9
+[WARLOCK] turnin 1599 Beginnings | Alamar Grimm @ 1426:28.6,66.1
+[MAGE] note Class quests: Speak with Belann (level 10)
+[MAGE] accept 93791 Speak with Belann | Anathamaas Aetherwind @ 2521:65.9,80.6
+[MAGE] turnin 93791 Speak with Belann | Belann Windwood @ 2521:62.9,77.4
+[MAGE] accept 93797 Boughs in the Wind | Belann Windwood @ 2521:62.9,77.4
+[MAGE] turnin 93797 Boughs in the Wind | Belann Windwood @ 2521:62.9,77.4
+[WARRIOR] note Class quests: A Warrior's Training (level 10)
+[WARRIOR] accept 1638 A Warrior's Training | Lyria Du Lac @ 1429:41.1,65.8
+[WARRIOR] turnin 1638 A Warrior's Training | Harry Burlguard @ 1453:77.1,53.3
+[WARRIOR] accept 1639 Bartleby the Drunk | Harry Burlguard @ 1453:77.1,53.3
+[WARRIOR] turnin 1639 Bartleby the Drunk | Bartleby @ 1453:76.8,52.5
+[WARRIOR] accept 1640 Beat Bartleby | Bartleby @ 1453:76.8,52.5
+[WARRIOR] turnin 1640 Beat Bartleby | Bartleby @ 1453:76.8,52.5
+[WARRIOR] accept 1665 Bartleby's Mug | Bartleby @ 1453:76.8,52.5
+[WARRIOR] turnin 1665 Bartleby's Mug | Harry Burlguard @ 1453:77.1,53.3
+[WARRIOR] accept 1666 Marshal Haggard | Harry Burlguard @ 1453:77.1,53.3
+[WARRIOR] turnin 1666 Marshal Haggard | Marshal Haggard @ 1429:84.6,69.4
+[WARRIOR] accept 1667 Dead-tooth Jack | Marshal Haggard @ 1429:84.6,69.4
+[WARRIOR] do 1667 Dead-tooth Jack | Retrieve Haggard's Badge from Dead-tooth Jack's camp, and return to… @ 1429:89.3,78.9
+[WARRIOR] turnin 1667 Dead-tooth Jack | Marshal Haggard @ 1429:84.6,69.4
+[WARRIOR] note Class quests: Muren Stormpike (level 10)
+[WARRIOR] accept 1679 Muren Stormpike | Granis Swiftaxe @ 1426:47.4,52.6
+[WARRIOR] turnin 1679 Muren Stormpike | Muren Stormpike @ 1455:70.8,90.3
+[WARRIOR] accept 1678 Vejrek | Muren Stormpike @ 1455:70.8,90.3
+[WARRIOR] do 1678 Vejrek | Bring Vejrek's Head to Muren Stormpike in Ironforge. @ 1426:27.8,58.0
+[WARRIOR] turnin 1678 Vejrek | Muren Stormpike @ 1455:70.8,90.3
+[WARRIOR] accept 1680 Tormus Deepforge | Muren Stormpike @ 1455:70.8,90.3
+[WARRIOR] turnin 1680 Tormus Deepforge | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] accept 1681 Ironband's Compound | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] do 1681 Ironband's Compound | Bring a load of Umbral Ore to Tormus Deepforge in Ironforge. @ 1426:78.0,62.2
+[WARRIOR] turnin 1681 Ironband's Compound | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] accept 1682 Grey Iron Weapons | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] turnin 1682 Grey Iron Weapons | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] note Class quests: Vorlus Vilehoof (level 10)
+[WARRIOR] accept 1683 Vorlus Vilehoof | Elanaria @ 1457:57.3,34.6
+[WARRIOR] do 1683 Vorlus Vilehoof | Bring the Horn of Vorlus to Elanaria in Darnassus. @ 1438:47.2,63.6
+[WARRIOR] turnin 1683 Vorlus Vilehoof | Elanaria @ 1457:57.3,34.6
+[WARRIOR] accept 1686 The Shade of Elura | Elanaria @ 1457:57.3,34.6
+[WARRIOR] do 1686 The Shade of Elura | Bring 8 loads of Elunite Ore and the Medallion of Elura to Elanaria… @ 1439:32.2,44.4
+[WARRIOR] turnin 1686 The Shade of Elura | Elanaria @ 1457:57.3,34.6
+[WARRIOR] accept 1692 Smith Mathiel | Elanaria @ 1457:57.3,34.6
+[WARRIOR] turnin 1692 Smith Mathiel | Mathiel @ 1457:59.5,45.4
+[WARRIOR] accept 1693 Weapons of Elunite | Mathiel @ 1457:59.5,45.4
+[WARRIOR] turnin 1693 Weapons of Elunite | Mathiel @ 1457:59.5,45.4
+[WARLOCK] note Class quests: Gakin's Summons (level 10)
+[WARLOCK] accept 1685 Gakin's Summons | Remen Marcot @ 1429:44.5,66.3
+[WARLOCK] turnin 1685 Gakin's Summons | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] note Class quests: Surena Caledon (level 10)
+[WARLOCK] accept 1688 Surena Caledon | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] do 1688 Surena Caledon | Retrieve Surena's Choker for Gakin the Darkbinder in Stormwind. @ 1429:71.0,80.8
+[WARLOCK] turnin 1688 Surena Caledon | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] accept 1689 The Binding | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] turnin 1689 The Binding | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] note Class quests: The Slaughtered Lamb (level 10)
+[WARLOCK] accept 1715 The Slaughtered Lamb | Lago Blackwrench @ 1455:47.6,9.3
+[WARLOCK] turnin 1715 The Slaughtered Lamb | Gakin the Darkbinder @ 1453:39.2,85.2
+[DRUID] note Class quests: Moonglade (level 10)
+[DRUID] accept 5921 Moonglade | Mathrengyl Bearwalker @ 1457:35.4,8.4
+[DRUID] turnin 5921 Moonglade | Dendrite Starblaze @ 1450:56.2,30.6
+[DRUID] accept 5929 Great Bear Spirit | Dendrite Starblaze @ 1450:56.2,30.6
+[DRUID] turnin 5929 Great Bear Spirit | Dendrite Starblaze @ 1450:56.2,30.6
+[DRUID] accept 5931 Back to Darnassus | Dendrite Starblaze @ 1450:56.2,30.6
+[DRUID] turnin 5931 Back to Darnassus | Mathrengyl Bearwalker @ 1457:35.4,8.4
+[DRUID] accept 6001 Body and Heart | Mathrengyl Bearwalker @ 1457:35.4,8.4
+[DRUID] turnin 6001 Body and Heart | Mathrengyl Bearwalker @ 1457:35.4,8.4
+[DRUID] note Class quests: Heeding the Call (level 10)
+[DRUID] accept 5924 Heeding the Call | Fylerian Nightwing @ 1457:33.5,8.3
+[DRUID] turnin 5924 Heeding the Call | Mathrengyl Bearwalker @ 1457:35.4,8.4
+[DRUID] note Class quests: Heeding the Call (level 10)
+[DRUID] accept 5925 Heeding the Call | Denatharion @ 1457:34.8,7.4
+[DRUID] turnin 5925 Heeding the Call | Mathrengyl Bearwalker @ 1457:35.4,8.4
+[MAGE] note Class quests: Speak with Un'thuwa (level 10)
+[MAGE] accept 1883 Speak with Un'thuwa | Uthel'nay @ 1454:39.2,86.3
+[MAGE] turnin 1883 Speak with Un'thuwa | Un'Thuwa @ 1411:56.3,75.1
+[HUNTER] note Class quests: Taming the Beast (level 10)
+[HUNTER] accept 6063 Taming the Beast | Dazalar @ 1438:56.7,59.5
+[HUNTER] turnin 6063 Taming the Beast | Dazalar @ 1438:56.7,59.5
+[HUNTER] accept 6101 Taming the Beast | Dazalar @ 1438:56.7,59.5
+[HUNTER] turnin 6101 Taming the Beast | Dazalar @ 1438:56.7,59.5
+[HUNTER] accept 6102 Taming the Beast | Dazalar @ 1438:56.7,59.5
+[HUNTER] turnin 6102 Taming the Beast | Dazalar @ 1438:56.7,59.5
+[HUNTER] accept 6103 Training the Beast | Dazalar @ 1438:56.7,59.5
+[HUNTER] turnin 6103 Training the Beast | Jocaste @ 1457:40.4,8.6
 note Travel to Darnassus
 turnin 98391 The Sisterhood of Elune | Sister Aquinne @ 1457:28.9,45.8
 accept 2519 The Temple of the Moon | Sister Aquinne @ 1457:28.9,45.8
 [ROGUE] turnin 2241 The Apple Falls | Syurna @ 1457:37.0,21.9
 [DRUID] turnin 5923 Heeding the Call | Mathrengyl Bearwalker @ 1457:35.4,8.4
+[DRUID] accept 5921 Moonglade | Mathrengyl Bearwalker @ 1457:35.4,8.4
 [WARRIOR] turnin 1684 Elanaria | Elanaria @ 1457:57.3,34.6
 [PRIEST] turnin 5629 Returning Home | Priestess Alathea @ 1457:39.5,81.2
 [PRIEST] accept 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
@@ -746,6 +1234,37 @@ turnin 199 A Dark Threat Looms | Chief Engineer Hinderweir VII @ 1432:46.0,13.6
 accept 86614 Silver of the Waves | Discarded Fishing Toolbox @ 1432:48.1,39.4
 turnin 86614 Silver of the Waves | Khara Deepwater @ 1432:40.3,39.3
 turnin 2038 Bingles' Missing Supplies | Bingles Blastenheimer @ 1432:63.6,47.9
+[DRUID] note Class quests: A Lesson to Learn (level 16)
+[DRUID] accept 27 A Lesson to Learn | Mathrengyl Bearwalker @ 1457:35.4,8.4
+[DRUID] turnin 27 A Lesson to Learn | Dendrite Starblaze @ 1450:56.2,30.6
+[DRUID] accept 29 Trial of the Lake | Dendrite Starblaze @ 1450:56.2,30.6
+[DRUID] turnin 29 Trial of the Lake | Tajarri @ 1450:36.5,40.1
+[DRUID] accept 272 Trial of the Sea Lion | Tajarri @ 1450:36.5,40.1
+[DRUID] turnin 272 Trial of the Sea Lion | Dendrite Starblaze @ 1450:56.2,30.6
+[DRUID] accept 5061 Aquatic Form | Dendrite Starblaze @ 1450:56.2,30.6
+[DRUID] turnin 5061 Aquatic Form | Mathrengyl Bearwalker @ 1457:35.4,8.4
+[ROGUE] note Class quests: Redridge Rendezvous (level 16)
+[ROGUE] accept 2281 Redridge Rendezvous | Renzik "The Shiv" @ 1453:78.3,71.1
+[ROGUE] turnin 2281 Redridge Rendezvous | Lucius @ 1433:23.0,52.0
+[ROGUE] accept 2282 Alther's Mill | Lucius @ 1433:23.0,52.0
+[ROGUE] do 2282 Alther's Mill | Open Lucius's Lockbox, recover the Token of Thievery and return it to… @ 1433:47.0,44.7
+[ROGUE] turnin 2282 Alther's Mill | Lucius @ 1433:23.0,52.0
+[ROGUE] note Class quests: Horns of Nez'ra (level 16)
+[ROGUE] accept 2358 Horns of Nez'ra | Arantir @ 1433:23.0,52.3
+[ROGUE] do 2358 Horns of Nez'ra | Return the Horns of Nez'ra to Arantir's Shadow in Lakeshire. @ 1433:61.3,53.3
+[ROGUE] turnin 2358 Horns of Nez'ra | Arantir @ 1433:23.0,52.3
+[DRUID] note Class quests: Lessons Anew (level 14)
+[DRUID] accept 6121 Lessons Anew | Mathrengyl Bearwalker @ 1457:35.4,8.4
+[DRUID] turnin 6121 Lessons Anew | Dendrite Starblaze @ 1450:56.2,30.6
+[DRUID] accept 6122 The Principal Source | Dendrite Starblaze @ 1450:56.2,30.6
+[DRUID] turnin 6122 The Principal Source | Alanndarian Nightsong @ 1439:37.7,40.7
+[DRUID] accept 6123 Gathering the Cure | Alanndarian Nightsong @ 1439:37.7,40.7
+[DRUID] do 6123 Gathering the Cure | Bring 5 Earthroot and 12 Lunar Funguses to Alanndarian Nightsong in… @ 1439:44.0,50.5
+[DRUID] turnin 6123 Gathering the Cure | Alanndarian Nightsong @ 1439:37.7,40.7
+[DRUID] accept 6124 Curing the Sick | Alanndarian Nightsong @ 1439:37.7,40.7
+[DRUID] turnin 6124 Curing the Sick | Dendrite Starblaze @ 1450:56.2,30.6
+[DRUID] accept 6125 Power over Poison | Dendrite Starblaze @ 1450:56.2,30.6
+[DRUID] turnin 6125 Power over Poison | Mathrengyl Bearwalker @ 1457:35.4,8.4
 note Next: take the boat from Auberdine (Darkshore) to Stormwind Harbor and follow the Alliance 14-60 guide
 ]==] },
     { name = "Skyborne 1-14 (Zephras Isle)", text = [==[
@@ -959,6 +1478,138 @@ accept 92703 Deliver the News | Aamelia Windfield @ 2521:46.7,82.0
 turnin 92703 Deliver the News | Alvarion Windfield @ 2521:62.1,73.3
 do 92741 Unwelcome Visitors | Travel to Shadowgale Forest and collect 8 Shriekling Talons for… @ 2521:58.8,39.0
 turnin 92741 Unwelcome Visitors | Iaadaria Bitterwind @ 2521:66.3,79.5
+[ROGUE] note Class quests: Seek out SI: 7 (level 10)
+[ROGUE] accept 2205 Seek out SI: 7 | Keryn Sylvius @ 1429:43.9,65.9
+[ROGUE] turnin 2205 Seek out SI: 7 | Master Mathias Shaw @ 1453:78.3,70.7
+[ROGUE] accept 2206 Snatch and Grab | Master Mathias Shaw @ 1453:78.3,70.7
+[ROGUE] do 2206 Snatch and Grab | Find the Defias Dockmaster and recover the Shipping Schedule for… @ 1429:48.1,87.0
+[ROGUE] turnin 2206 Snatch and Grab | Master Mathias Shaw @ 1453:78.3,70.7
+[ROGUE] accept 2300 SI:7 | Keryn Sylvius @ 1429:43.9,65.9
+[ROGUE] turnin 2300 SI:7 | Renzik "The Shiv" @ 1453:78.3,71.1
+[ROGUE] note Class quests: Road to Salvation (level 10)
+[ROGUE] accept 2218 Road to Salvation | Hogral Bakkan @ 1426:47.6,52.6
+[ROGUE] turnin 2218 Road to Salvation | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] accept 2238 Simple Subterfugin' | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] turnin 2238 Simple Subterfugin' | Onin MacHammar @ 1426:25.2,44.5
+[ROGUE] accept 2239 Onin's Report | Onin MacHammar @ 1426:25.2,44.5
+[ROGUE] turnin 2239 Onin's Report | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] accept 2299 To Hulfdan! | Hogral Bakkan @ 1426:47.6,52.6
+[ROGUE] turnin 2299 To Hulfdan! | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] accept 2298 Kingly Shakedown | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] turnin 2298 Kingly Shakedown | Renzik "The Shiv" @ 1453:78.3,71.1
+[ROGUE] note Class quests: The Apple Falls (level 10)
+[ROGUE] accept 2241 The Apple Falls | Jannok Breezesong @ 1438:56.4,60.1
+[ROGUE] turnin 2241 The Apple Falls | Syurna @ 1457:37.0,21.9
+[ROGUE] accept 2242 Destiny Calls | Syurna @ 1457:37.0,21.9
+[ROGUE] turnin 2242 Destiny Calls | Syurna @ 1457:37.0,21.9
+[ROGUE] accept 2259 Erion Shadewhisper | Jannok Breezesong @ 1438:56.4,60.1
+[ROGUE] turnin 2259 Erion Shadewhisper | Erion Shadewhisper @ 1457:34.5,25.9
+[ROGUE] accept 2260 Erion's Behest | Erion Shadewhisper @ 1457:34.5,25.9
+[ROGUE] turnin 2260 Erion's Behest | Renzik "The Shiv" @ 1453:78.3,71.1
+[SHAMAN] note Class quests: Call of Fire (level 10)
+[SHAMAN] accept 94465 Call of Fire | Bruegs Kindleborn @ 1426:87.9,44.8
+[SHAMAN] turnin 94465 Call of Fire | Braldir Ashmantle @ 1432:32.2,66.0
+[ROGUE] note Class quests: The Horn of Xelthos (level 1)
+[ROGUE] accept 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+[ROGUE] turnin 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+[ROGUE] accept 78307 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+[ROGUE] turnin 78307 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+[ROGUE] accept 78676 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+[ROGUE] turnin 78676 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+[ROGUE] accept 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+[ROGUE] turnin 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+[HUNTER,ROGUE,WARRIOR] note Class quests: A Gently Shaken Gift (level 1)
+[HUNTER,ROGUE,WARRIOR] accept 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
+[HUNTER,ROGUE,WARRIOR] turnin 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
+[HUNTER] note Class quests: Taming the Beast (level 10)
+[HUNTER] accept 94792 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+[HUNTER] do 94792 Taming the Beast | Use the Taming Rod to tame a Rockhide Boar. Practice your skills… @ 1429:57.2,76.4
+[HUNTER] turnin 94792 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+[HUNTER] accept 94863 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+[HUNTER] do 94863 Taming the Beast | Use the Taming Rod to tame a Gray Forest Wolf. Practice your skills… @ 1429:65.1,64.4
+[HUNTER] turnin 94863 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+[DRUID] note Class quests: Child of Nature (level 10)
+[DRUID] accept 94912 Child of Nature | Archmage Ansirem Runeweaver @ 1416:14.2,59.7
+[DRUID] turnin 94912 Child of Nature | Sheldras Moontree @ 1453:35.8,67.4
+[DRUID] note Class quests: Moonglade (level 10)
+[DRUID] accept 94914 Moonglade | Sheldras Moontree @ 1453:35.8,67.4
+[DRUID] turnin 94914 Moonglade | Dendrite Starblaze @ 1450:56.2,30.6
+[WARLOCK] note Class quests: The Stolen Tome (level 1)
+[WARLOCK] accept 1598 The Stolen Tome | Drusilla La Salle @ 1429:49.9,42.6
+[WARLOCK] do 1598 The Stolen Tome | Retrieve the Powers of the Void for Drusilla La Salle. @ 1429:56.7,44.0
+[WARLOCK] turnin 1598 The Stolen Tome | Drusilla La Salle @ 1429:49.9,42.6
+[WARLOCK] note Class quests: Beginnings (level 1)
+[WARLOCK] accept 1599 Beginnings | Alamar Grimm @ 1426:28.6,66.1
+[WARLOCK] do 1599 Beginnings | Bring 3 Feather Charms to Alamar Grimm in Anvilmar. @ 1426:30.4,80.9
+[WARLOCK] turnin 1599 Beginnings | Alamar Grimm @ 1426:28.6,66.1
+[MAGE] note Class quests: Boughs in the Wind (level 10)
+[MAGE] accept 93797 Boughs in the Wind | Belann Windwood @ 2521:62.9,77.4
+[MAGE] turnin 93797 Boughs in the Wind | Belann Windwood @ 2521:62.9,77.4
+[WARRIOR] note Class quests: A Warrior's Training (level 10)
+[WARRIOR] accept 1638 A Warrior's Training | Lyria Du Lac @ 1429:41.1,65.8
+[WARRIOR] turnin 1638 A Warrior's Training | Harry Burlguard @ 1453:77.1,53.3
+[WARRIOR] accept 1639 Bartleby the Drunk | Harry Burlguard @ 1453:77.1,53.3
+[WARRIOR] turnin 1639 Bartleby the Drunk | Bartleby @ 1453:76.8,52.5
+[WARRIOR] accept 1640 Beat Bartleby | Bartleby @ 1453:76.8,52.5
+[WARRIOR] turnin 1640 Beat Bartleby | Bartleby @ 1453:76.8,52.5
+[WARRIOR] accept 1665 Bartleby's Mug | Bartleby @ 1453:76.8,52.5
+[WARRIOR] turnin 1665 Bartleby's Mug | Harry Burlguard @ 1453:77.1,53.3
+[WARRIOR] accept 1666 Marshal Haggard | Harry Burlguard @ 1453:77.1,53.3
+[WARRIOR] turnin 1666 Marshal Haggard | Marshal Haggard @ 1429:84.6,69.4
+[WARRIOR] accept 1667 Dead-tooth Jack | Marshal Haggard @ 1429:84.6,69.4
+[WARRIOR] do 1667 Dead-tooth Jack | Retrieve Haggard's Badge from Dead-tooth Jack's camp, and return to… @ 1429:89.3,78.9
+[WARRIOR] turnin 1667 Dead-tooth Jack | Marshal Haggard @ 1429:84.6,69.4
+[WARRIOR] note Class quests: Muren Stormpike (level 10)
+[WARRIOR] accept 1679 Muren Stormpike | Granis Swiftaxe @ 1426:47.4,52.6
+[WARRIOR] turnin 1679 Muren Stormpike | Muren Stormpike @ 1455:70.8,90.3
+[WARRIOR] accept 1678 Vejrek | Muren Stormpike @ 1455:70.8,90.3
+[WARRIOR] do 1678 Vejrek | Bring Vejrek's Head to Muren Stormpike in Ironforge. @ 1426:27.8,58.0
+[WARRIOR] turnin 1678 Vejrek | Muren Stormpike @ 1455:70.8,90.3
+[WARRIOR] accept 1680 Tormus Deepforge | Muren Stormpike @ 1455:70.8,90.3
+[WARRIOR] turnin 1680 Tormus Deepforge | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] accept 1681 Ironband's Compound | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] do 1681 Ironband's Compound | Bring a load of Umbral Ore to Tormus Deepforge in Ironforge. @ 1426:78.0,62.2
+[WARRIOR] turnin 1681 Ironband's Compound | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] accept 1682 Grey Iron Weapons | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] turnin 1682 Grey Iron Weapons | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] note Class quests: Elanaria (level 10)
+[WARRIOR] accept 1684 Elanaria | Kyra Windblade @ 1438:56.2,59.2
+[WARRIOR] turnin 1684 Elanaria | Elanaria @ 1457:57.3,34.6
+[WARRIOR] accept 1683 Vorlus Vilehoof | Elanaria @ 1457:57.3,34.6
+[WARRIOR] do 1683 Vorlus Vilehoof | Bring the Horn of Vorlus to Elanaria in Darnassus. @ 1438:47.2,63.6
+[WARRIOR] turnin 1683 Vorlus Vilehoof | Elanaria @ 1457:57.3,34.6
+[WARRIOR] accept 1686 The Shade of Elura | Elanaria @ 1457:57.3,34.6
+[WARRIOR] do 1686 The Shade of Elura | Bring 8 loads of Elunite Ore and the Medallion of Elura to Elanaria… @ 1439:32.2,44.4
+[WARRIOR] turnin 1686 The Shade of Elura | Elanaria @ 1457:57.3,34.6
+[WARRIOR] accept 1692 Smith Mathiel | Elanaria @ 1457:57.3,34.6
+[WARRIOR] turnin 1692 Smith Mathiel | Mathiel @ 1457:59.5,45.4
+[WARRIOR] accept 1693 Weapons of Elunite | Mathiel @ 1457:59.5,45.4
+[WARRIOR] turnin 1693 Weapons of Elunite | Mathiel @ 1457:59.5,45.4
+[WARLOCK] note Class quests: Gakin's Summons (level 10)
+[WARLOCK] accept 1685 Gakin's Summons | Remen Marcot @ 1429:44.5,66.3
+[WARLOCK] turnin 1685 Gakin's Summons | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] note Class quests: Surena Caledon (level 10)
+[WARLOCK] accept 1688 Surena Caledon | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] do 1688 Surena Caledon | Retrieve Surena's Choker for Gakin the Darkbinder in Stormwind. @ 1429:71.0,80.8
+[WARLOCK] turnin 1688 Surena Caledon | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] accept 1689 The Binding | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] turnin 1689 The Binding | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] note Class quests: The Slaughtered Lamb (level 10)
+[WARLOCK] accept 1715 The Slaughtered Lamb | Lago Blackwrench @ 1455:47.6,9.3
+[WARLOCK] turnin 1715 The Slaughtered Lamb | Gakin the Darkbinder @ 1453:39.2,85.2
+[MAGE] note Class quests: Speak with Un'thuwa (level 10)
+[MAGE] accept 1883 Speak with Un'thuwa | Uthel'nay @ 1454:39.2,86.3
+[MAGE] turnin 1883 Speak with Un'thuwa | Un'Thuwa @ 1411:56.3,75.1
+[DRUID] note Class quests: Lessons Anew (level 14)
+[DRUID] accept 6121 Lessons Anew | Mathrengyl Bearwalker @ 1457:35.4,8.4
+[DRUID] turnin 6121 Lessons Anew | Dendrite Starblaze @ 1450:56.2,30.6
+[DRUID] accept 6122 The Principal Source | Dendrite Starblaze @ 1450:56.2,30.6
+[DRUID] turnin 6122 The Principal Source | Alanndarian Nightsong @ 1439:37.7,40.7
+[DRUID] accept 6123 Gathering the Cure | Alanndarian Nightsong @ 1439:37.7,40.7
+[DRUID] do 6123 Gathering the Cure | Bring 5 Earthroot and 12 Lunar Funguses to Alanndarian Nightsong in… @ 1439:44.0,50.5
+[DRUID] turnin 6123 Gathering the Cure | Alanndarian Nightsong @ 1439:37.7,40.7
+[DRUID] accept 6124 Curing the Sick | Alanndarian Nightsong @ 1439:37.7,40.7
+[DRUID] turnin 6124 Curing the Sick | Dendrite Starblaze @ 1450:56.2,30.6
 note Next: take the airship from Zephras Isle to Alterac Mountains, make your way to Stormwind City, and follow the Alliance 14-60 guide
 ]==] },
     { name = "Alliance 14-60", text = [==[
@@ -1006,6 +1657,385 @@ do 152 The Coast Isn't Clear | Kill 7 Tidehunters, 7 Warriors, 7 Oracles and 7 C
 turnin 152 The Coast Isn't Clear | Captain Grayson @ 1436:30.0,86.0
 do 92744 Murloc Gills | Alba Fairmoon wants you to collect 7 Longshore Murloc Gills along the… @ 1436:32.4,26.6
 turnin 92744 Murloc Gills | Alba Fairmoon @ 1436:52.5,53.0
+[ROGUE] note Class quests: Seek out SI: 7 (level 10)
+[ROGUE] accept 2205 Seek out SI: 7 | Keryn Sylvius @ 1429:43.9,65.9
+[ROGUE] turnin 2205 Seek out SI: 7 | Master Mathias Shaw @ 1453:78.3,70.7
+[ROGUE] accept 2206 Snatch and Grab | Master Mathias Shaw @ 1453:78.3,70.7
+[ROGUE] do 2206 Snatch and Grab | Find the Defias Dockmaster and recover the Shipping Schedule for… @ 1429:48.1,87.0
+[ROGUE] turnin 2206 Snatch and Grab | Master Mathias Shaw @ 1453:78.3,70.7
+[ROGUE] accept 2300 SI:7 | Keryn Sylvius @ 1429:43.9,65.9
+[ROGUE] turnin 2300 SI:7 | Renzik "The Shiv" @ 1453:78.3,71.1
+[DWARF,SHAMAN] note Class quests: Call of Earth (level 4)
+[DWARF,SHAMAN] accept 94373 Call of Earth | Teo Hammerstorm @ 1426:28.8,66.2
+[DWARF,SHAMAN] do 94373 Call of Earth | Bring 2 Frostmane Bear Pendants to Teo Hammerstorm in Anvilmar. @ 1426:28.1,80.2
+[DWARF,SHAMAN] turnin 94373 Call of Earth | Teo Hammerstorm @ 1426:28.8,66.2
+[DWARF,SHAMAN] accept 94374 Call of Earth | Teo Hammerstorm @ 1426:28.8,66.2
+[DWARF,SHAMAN] turnin 94374 Call of Earth | Minor Manifestation of Earth @ 1426:24.8,61.9
+[DWARF,SHAMAN] accept 94375 Call of Earth | Minor Manifestation of Earth @ 1426:24.8,61.9
+[DWARF,SHAMAN] turnin 94375 Call of Earth | Teo Hammerstorm @ 1426:28.8,66.2
+[DWARF,SHAMAN] accept 94472 Earth Sapta | Teo Hammerstorm @ 1426:28.8,66.2
+[DWARF,SHAMAN] turnin 94472 Earth Sapta | Teo Hammerstorm @ 1426:28.8,66.2
+[ROGUE] note Class quests: Road to Salvation (level 10)
+[ROGUE] accept 2218 Road to Salvation | Hogral Bakkan @ 1426:47.6,52.6
+[ROGUE] turnin 2218 Road to Salvation | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] accept 2238 Simple Subterfugin' | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] turnin 2238 Simple Subterfugin' | Onin MacHammar @ 1426:25.2,44.5
+[ROGUE] accept 2239 Onin's Report | Onin MacHammar @ 1426:25.2,44.5
+[ROGUE] turnin 2239 Onin's Report | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] accept 2299 To Hulfdan! | Hogral Bakkan @ 1426:47.6,52.6
+[ROGUE] turnin 2299 To Hulfdan! | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] accept 2298 Kingly Shakedown | Hulfdan Blackbeard @ 1455:52.0,14.8
+[ROGUE] turnin 2298 Kingly Shakedown | Renzik "The Shiv" @ 1453:78.3,71.1
+[ROGUE] note Class quests: The Apple Falls (level 10)
+[ROGUE] accept 2241 The Apple Falls | Jannok Breezesong @ 1438:56.4,60.1
+[ROGUE] turnin 2241 The Apple Falls | Syurna @ 1457:37.0,21.9
+[ROGUE] accept 2242 Destiny Calls | Syurna @ 1457:37.0,21.9
+[ROGUE] turnin 2242 Destiny Calls | Syurna @ 1457:37.0,21.9
+[ROGUE] accept 2259 Erion Shadewhisper | Jannok Breezesong @ 1438:56.4,60.1
+[ROGUE] turnin 2259 Erion Shadewhisper | Erion Shadewhisper @ 1457:34.5,25.9
+[ROGUE] accept 2260 Erion's Behest | Erion Shadewhisper @ 1457:34.5,25.9
+[ROGUE] turnin 2260 Erion's Behest | Renzik "The Shiv" @ 1453:78.3,71.1
+[DWARF,SHAMAN] note Class quests: Call of Fire (level 10)
+[DWARF,SHAMAN] accept 94449 Call of Fire | Eldrun Stormbreaker @ 1455:46.2,13.0
+[DWARF,SHAMAN] turnin 94449 Call of Fire | Bruegs Kindleborn @ 1426:87.9,44.8
+[SHAMAN] note Class quests: Call of Fire (level 10)
+[SHAMAN] accept 94465 Call of Fire | Bruegs Kindleborn @ 1426:87.9,44.8
+[SHAMAN] turnin 94465 Call of Fire | Braldir Ashmantle @ 1432:32.2,66.0
+[DWARF,SHAMAN] accept 94466 Call of Fire | Braldir Ashmantle @ 1432:32.2,66.0
+[DWARF,SHAMAN] do 94466 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Braldir Ashmantle in Loch… @ 1432:35.5,80.1
+[DWARF,SHAMAN] turnin 94466 Call of Fire | Braldir Ashmantle @ 1432:32.2,66.0
+[DWARF,SHAMAN] accept 94467 Call of Fire | Braldir Ashmantle @ 1432:32.2,66.0
+[DWARF,SHAMAN] do 94467 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
+[DWARF,SHAMAN] turnin 94467 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
+[DWARF,SHAMAN] accept 94468 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
+[DWARF,SHAMAN] turnin 94468 Call of Fire | Bruegs Kindleborn @ 1426:87.9,44.8
+[SHAMAN] accept 94473 Fire Sapta | Braldir Ashmantle @ 1432:32.2,66.0
+[SHAMAN] turnin 94473 Fire Sapta | Braldir Ashmantle @ 1432:32.2,66.0
+[ROGUE] note Class quests: The Horn of Xelthos (level 1)
+[ROGUE] accept 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+[ROGUE] turnin 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+[ROGUE] accept 78307 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+[ROGUE] turnin 78307 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+[ROGUE] accept 78676 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+[ROGUE] turnin 78676 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+[ROGUE] accept 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+[ROGUE] turnin 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+[HUMAN,PRIEST] note Class quests: Divine Grace (level 10)
+[HUMAN,PRIEST] accept 94773 Divine Grace | High Priestess Laurena @ 1453:49.5,44.6
+[HUMAN,PRIEST] turnin 94773 Divine Grace | High Priestess Laurena @ 1453:49.5,44.6
+[HUMAN,PRIEST] note Class quests: Divine Grace (level 10)
+[HUMAN,PRIEST] accept 94774 Divine Grace | Priestess Josetta @ 1429:43.3,65.7
+[HUMAN,PRIEST] turnin 94774 Divine Grace | High Priestess Laurena @ 1453:49.5,44.6
+[HUNTER,ROGUE,WARRIOR] note Class quests: A Gently Shaken Gift (level 1)
+[HUNTER,ROGUE,WARRIOR] accept 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
+[HUNTER,ROGUE,WARRIOR] turnin 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
+[NIGHTELF,HUNTER] note Class quests: The Hunter's Path (level 10)
+[NIGHTELF,HUNTER] accept 6721 The Hunter's Path | Regnus Thundergranite @ 1455:69.9,82.9
+[NIGHTELF,HUNTER] turnin 6721 The Hunter's Path | Dazalar @ 1438:56.7,59.5
+[NIGHTELF,HUNTER] note Class quests: The Hunter's Path (level 10)
+[NIGHTELF,HUNTER] accept 6722 The Hunter's Path | Einris Brightspear @ 1453:67.3,36.2
+[NIGHTELF,HUNTER] turnin 6722 The Hunter's Path | Dazalar @ 1438:56.7,59.5
+[HUNTER] note Class quests: Taming the Beast (level 10)
+[HUNTER] accept 94792 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+[HUNTER] do 94792 Taming the Beast | Use the Taming Rod to tame a Rockhide Boar. Practice your skills… @ 1429:57.2,76.4
+[HUNTER] turnin 94792 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+[HUNTER] accept 94863 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+[HUNTER] do 94863 Taming the Beast | Use the Taming Rod to tame a Gray Forest Wolf. Practice your skills… @ 1429:65.1,64.4
+[HUNTER] turnin 94863 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+[DWARF,NIGHTELF,HUNTER] accept 94864 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+[DWARF,NIGHTELF,HUNTER] do 94864 Taming the Beast | Use the Taming Rod to tame a Young Forest Bear. Practice your skills… @ 1429:63.3,77.0
+[DWARF,NIGHTELF,HUNTER] turnin 94864 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+[DWARF,NIGHTELF,HUNTER] accept 94793 Training the Beast | Josephine Carson @ 1429:41.1,66.2
+[DWARF,NIGHTELF,HUNTER] turnin 94793 Training the Beast | Isaac Chan @ 1429:41.8,66.4
+[GNOME,PRIEST] note Class quests: Confounding Flash (level 10)
+[GNOME,PRIEST] accept 94817 Confounding Flash | High Priestess Mims @ 1455:24.8,10.0
+[GNOME,PRIEST] turnin 94817 Confounding Flash | High Priestess Mims @ 1455:24.8,10.0
+[GNOME,PRIEST] note Class quests: Confounding Flash (level 10)
+[GNOME,PRIEST] accept 94824 Confounding Flash | Maxan Anvol @ 1426:47.3,52.2
+[GNOME,PRIEST] turnin 94824 Confounding Flash | High Priestess Mims @ 1455:24.8,10.0
+[SKYBORNE,DRUID] note Class quests: Child of Nature (level 10)
+[SKYBORNE,DRUID] accept 94912 Child of Nature | Archmage Ansirem Runeweaver @ 1416:14.2,59.7
+[SKYBORNE,DRUID] turnin 94912 Child of Nature | Sheldras Moontree @ 1453:35.8,67.4
+[SKYBORNE,DRUID] note Class quests: Moonglade (level 10)
+[SKYBORNE,DRUID] accept 94914 Moonglade | Sheldras Moontree @ 1453:35.8,67.4
+[SKYBORNE,DRUID] turnin 94914 Moonglade | Dendrite Starblaze @ 1450:56.2,30.6
+[SKYBORNE,HUNTER] note Class quests: Taming the Beast (level 10)
+[SKYBORNE,HUNTER] accept 94978 Taming the Beast | Quel'ana Quickgale @ 2521:59.6,72.6
+[SKYBORNE,HUNTER] do 94978 Taming the Beast | Use the Taming Rod to tame a Windsong Crawler found near bodies of… @ 2521:52.8,60.3
+[SKYBORNE,HUNTER] turnin 94978 Taming the Beast | Quel'ana Quickgale @ 2521:59.6,72.6
+[SKYBORNE,HUNTER] accept 94979 Taming the Beast | Quel'ana Quickgale @ 2521:59.6,72.6
+[SKYBORNE,HUNTER] do 94979 Taming the Beast | Use the Taming Rod to tame an Ornery Galestrider in the Gustberry… @ 2521:54.8,72.8
+[SKYBORNE,HUNTER] turnin 94979 Taming the Beast | Quel'ana Quickgale @ 2521:59.6,72.6
+[SKYBORNE,HUNTER] accept 94013 Taming the Beast | Quel'ana Quickgale @ 2521:59.6,72.6
+[SKYBORNE,HUNTER] do 94013 Taming the Beast | Use the Taming Rod to tame a Vuldren Alpha in the Gustberry Lowlands… @ 2521:57.2,70.5
+[SKYBORNE,HUNTER] turnin 94013 Taming the Beast | Quel'ana Quickgale @ 2521:59.6,72.6
+[SKYBORNE,HUNTER] accept 94050 Training the Beast | Quel'ana Quickgale @ 2521:59.6,72.6
+[SKYBORNE,HUNTER] turnin 94050 Training the Beast | Quel'dora Quickgale @ 2521:59.6,72.6
+[DWARF,PALADIN] note Class quests: Tome of Divinity (level 12)
+[DWARF,PALADIN] accept 2997 Tome of Divinity | Azar Stronghammer @ 1426:47.6,52.1
+[DWARF,PALADIN] turnin 2997 Tome of Divinity | Tiza Battleforge @ 1455:27.6,12.2
+[HUMAN,PALADIN] note Class quests: Tome of Divinity (level 12)
+[HUMAN,PALADIN] accept 2998 Tome of Divinity | Brother Wilhelm @ 1429:41.1,66.0
+[HUMAN,PALADIN] turnin 2998 Tome of Divinity | Duthorian Rall @ 1453:50.5,47.5
+[DWARF,PALADIN] note Class quests: Tome of Divinity (level 12)
+[DWARF,PALADIN] accept 2999 Tome of Divinity | Brandur Ironhammer @ 1455:23.1,6.1
+[DWARF,PALADIN] turnin 2999 Tome of Divinity | Tiza Battleforge @ 1455:27.6,12.2
+[DWARF,PALADIN] note Class quests: Tome of Divinity (level 12)
+[DWARF,PALADIN] accept 3000 Tome of Divinity | Lord Grayson Shadowbreaker @ 1453:48.4,50.2
+[DWARF,PALADIN] turnin 3000 Tome of Divinity | Tiza Battleforge @ 1455:27.6,12.2
+[NIGHTELF,PRIEST] note Class quests: In Favor of Elune (level 5)
+[NIGHTELF,PRIEST] accept 5622 In Favor of Elune | Shanda @ 1438:59.2,40.4
+[NIGHTELF,PRIEST] turnin 5622 In Favor of Elune | Laurna Morninglight @ 1438:55.6,56.8
+[NIGHTELF,PRIEST] accept 5621 Garments of the Moon | Laurna Morninglight @ 1438:55.6,56.8
+[NIGHTELF,PRIEST] do 5621 Garments of the Moon | Find Sentinel Shaya and heal her wounds using Lesser Heal (Rank 2)… @ 1438:57.2,63.5
+[NIGHTELF,PRIEST] turnin 5621 Garments of the Moon | Laurna Morninglight @ 1438:55.6,56.8
+[HUMAN,PRIEST] note Class quests: In Favor of the Light (level 5)
+[HUMAN,PRIEST] accept 5623 In Favor of the Light | Priestess Anetta @ 1429:49.8,39.5
+[HUMAN,PRIEST] turnin 5623 In Favor of the Light | Priestess Josetta @ 1429:43.3,65.7
+[HUMAN,PRIEST] accept 5624 Garments of the Light | Priestess Josetta @ 1429:43.3,65.7
+[HUMAN,PRIEST] do 5624 Garments of the Light | Find Guard Roberts and heal his wounds using Lesser Heal (Rank 2)… @ 1429:48.1,68.0
+[HUMAN,PRIEST] turnin 5624 Garments of the Light | Priestess Josetta @ 1429:43.3,65.7
+[DWARF,GNOME,PRIEST] note Class quests: In Favor of the Light (level 5)
+[DWARF,GNOME,PRIEST] accept 5626 In Favor of the Light | Branstock Khalder @ 1426:28.6,66.4
+[DWARF,GNOME,PRIEST] turnin 5626 In Favor of the Light | Maxan Anvol @ 1426:47.3,52.2
+[DWARF,GNOME,PRIEST] accept 5625 Garments of the Light | Maxan Anvol @ 1426:47.3,52.2
+[DWARF,GNOME,PRIEST] do 5625 Garments of the Light | Find Mountaineer Dolf and heal his wounds using Lesser Heal (Rank 2)… @ 1426:45.8,54.6
+[DWARF,GNOME,PRIEST] turnin 5625 Garments of the Light | Maxan Anvol @ 1426:47.3,52.2
+[NIGHTELF,PRIEST] note Class quests: Returning Home (level 10)
+[NIGHTELF,PRIEST] accept 5628 Returning Home | Priestess Josetta @ 1429:43.3,65.7
+[NIGHTELF,PRIEST] turnin 5628 Returning Home | Priestess Alathea @ 1457:39.5,81.2
+[NIGHTELF,PRIEST] accept 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+[NIGHTELF,PRIEST] turnin 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+[NIGHTELF,PRIEST] note Class quests: Returning Home (level 10)
+[NIGHTELF,PRIEST] accept 5629 Returning Home | Laurna Morninglight @ 1438:55.6,56.8
+[NIGHTELF,PRIEST] turnin 5629 Returning Home | Priestess Alathea @ 1457:39.5,81.2
+[NIGHTELF,PRIEST] accept 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+[NIGHTELF,PRIEST] turnin 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+[NIGHTELF,PRIEST] note Class quests: Returning Home (level 10)
+[NIGHTELF,PRIEST] accept 5630 Returning Home | Maxan Anvol @ 1426:47.3,52.2
+[NIGHTELF,PRIEST] turnin 5630 Returning Home | Priestess Alathea @ 1457:39.5,81.2
+[NIGHTELF,PRIEST] accept 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+[NIGHTELF,PRIEST] turnin 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+[NIGHTELF,PRIEST] note Class quests: Returning Home (level 10)
+[NIGHTELF,PRIEST] accept 5631 Returning Home | Brother Joshua @ 1453:49.5,45.2
+[NIGHTELF,PRIEST] turnin 5631 Returning Home | Priestess Alathea @ 1457:39.5,81.2
+[NIGHTELF,PRIEST] accept 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+[NIGHTELF,PRIEST] turnin 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+[NIGHTELF,PRIEST] note Class quests: Returning Home (level 10)
+[NIGHTELF,PRIEST] accept 5632 Returning Home | Nara Meideros @ 1453:35.7,63.2
+[NIGHTELF,PRIEST] turnin 5632 Returning Home | Priestess Alathea @ 1457:39.5,81.2
+[NIGHTELF,PRIEST] accept 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+[NIGHTELF,PRIEST] turnin 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+[NIGHTELF,PRIEST] note Class quests: Returning Home (level 10)
+[NIGHTELF,PRIEST] accept 5633 Returning Home | Braenna Flintcrag @ 1455:24.4,9.2
+[NIGHTELF,PRIEST] turnin 5633 Returning Home | Priestess Alathea @ 1457:39.5,81.2
+[NIGHTELF,PRIEST] accept 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+[NIGHTELF,PRIEST] turnin 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+[DWARF,PRIEST] note Class quests: Desperate Prayer (level 10)
+[DWARF,PRIEST] accept 5634 Desperate Prayer | Lariia @ 1457:40.4,88.7
+[DWARF,PRIEST] turnin 5634 Desperate Prayer | High Priestess Laurena @ 1453:49.5,44.6
+[DWARF,PRIEST] note Class quests: Desperate Prayer (level 10)
+[DWARF,PRIEST] accept 5635 Desperate Prayer | Maxan Anvol @ 1426:47.3,52.2
+[DWARF,PRIEST] turnin 5635 Desperate Prayer | High Priestess Laurena @ 1453:49.5,44.6
+[DWARF,PRIEST] note Class quests: Desperate Prayer (level 10)
+[DWARF,PRIEST] accept 5636 Desperate Prayer | Laurna Morninglight @ 1438:55.6,56.8
+[DWARF,PRIEST] turnin 5636 Desperate Prayer | High Priestess Laurena @ 1453:49.5,44.6
+[DWARF,PRIEST] note Class quests: Desperate Prayer (level 10)
+[DWARF,PRIEST] accept 5637 Desperate Prayer | Priestess Josetta @ 1429:43.3,65.7
+[DWARF,PRIEST] turnin 5637 Desperate Prayer | High Priestess Laurena @ 1453:49.5,44.6
+[DWARF,PRIEST] note Class quests: Desperate Prayer (level 10)
+[DWARF,PRIEST] accept 5638 Desperate Prayer | Nara Meideros @ 1453:35.7,63.2
+[DWARF,PRIEST] turnin 5638 Desperate Prayer | High Priestess Laurena @ 1453:49.5,44.6
+[DWARF,PRIEST] note Class quests: Desperate Prayer (level 10)
+[DWARF,PRIEST] accept 5639 Desperate Prayer | High Priest Rohan @ 1455:24.7,8.2
+[DWARF,PRIEST] turnin 5639 Desperate Prayer | High Priestess Laurena @ 1453:49.5,44.6
+[WARLOCK] note Class quests: The Stolen Tome (level 1)
+[WARLOCK] accept 1598 The Stolen Tome | Drusilla La Salle @ 1429:49.9,42.6
+[WARLOCK] do 1598 The Stolen Tome | Retrieve the Powers of the Void for Drusilla La Salle. @ 1429:56.7,44.0
+[WARLOCK] turnin 1598 The Stolen Tome | Drusilla La Salle @ 1429:49.9,42.6
+[WARLOCK] note Class quests: Beginnings (level 1)
+[WARLOCK] accept 1599 Beginnings | Alamar Grimm @ 1426:28.6,66.1
+[WARLOCK] do 1599 Beginnings | Bring 3 Feather Charms to Alamar Grimm in Anvilmar. @ 1426:30.4,80.9
+[WARLOCK] turnin 1599 Beginnings | Alamar Grimm @ 1426:28.6,66.1
+[MAGE] note Class quests: Speak with Belann (level 10)
+[MAGE] accept 93791 Speak with Belann | Anathamaas Aetherwind @ 2521:65.9,80.6
+[MAGE] turnin 93791 Speak with Belann | Belann Windwood @ 2521:62.9,77.4
+[MAGE] accept 93797 Boughs in the Wind | Belann Windwood @ 2521:62.9,77.4
+[MAGE] turnin 93797 Boughs in the Wind | Belann Windwood @ 2521:62.9,77.4
+[HUMAN,PALADIN] note Class quests: Tome of Divinity (level 12)
+[HUMAN,PALADIN] accept 3681 Tome of Divinity | Brandur Ironhammer @ 1455:23.1,6.1
+[HUMAN,PALADIN] turnin 3681 Tome of Divinity | Duthorian Rall @ 1453:50.5,47.5
+[WARRIOR] note Class quests: A Warrior's Training (level 10)
+[WARRIOR] accept 1638 A Warrior's Training | Lyria Du Lac @ 1429:41.1,65.8
+[WARRIOR] turnin 1638 A Warrior's Training | Harry Burlguard @ 1453:77.1,53.3
+[WARRIOR] accept 1639 Bartleby the Drunk | Harry Burlguard @ 1453:77.1,53.3
+[WARRIOR] turnin 1639 Bartleby the Drunk | Bartleby @ 1453:76.8,52.5
+[WARRIOR] accept 1640 Beat Bartleby | Bartleby @ 1453:76.8,52.5
+[WARRIOR] turnin 1640 Beat Bartleby | Bartleby @ 1453:76.8,52.5
+[WARRIOR] accept 1665 Bartleby's Mug | Bartleby @ 1453:76.8,52.5
+[WARRIOR] turnin 1665 Bartleby's Mug | Harry Burlguard @ 1453:77.1,53.3
+[WARRIOR] accept 1666 Marshal Haggard | Harry Burlguard @ 1453:77.1,53.3
+[WARRIOR] turnin 1666 Marshal Haggard | Marshal Haggard @ 1429:84.6,69.4
+[WARRIOR] accept 1667 Dead-tooth Jack | Marshal Haggard @ 1429:84.6,69.4
+[WARRIOR] do 1667 Dead-tooth Jack | Retrieve Haggard's Badge from Dead-tooth Jack's camp, and return to… @ 1429:89.3,78.9
+[WARRIOR] turnin 1667 Dead-tooth Jack | Marshal Haggard @ 1429:84.6,69.4
+[HUMAN,PALADIN] note Class quests: The Tome of Divinity (level 12)
+[HUMAN,PALADIN] accept 1641 The Tome of Divinity | Duthorian Rall @ 1453:50.5,47.5
+[HUMAN,PALADIN] turnin 1641 The Tome of Divinity | Duthorian Rall @ 1453:50.5,47.5
+[DWARF,PALADIN] note Class quests: The Tome of Divinity (level 12)
+[DWARF,PALADIN] accept 1645 The Tome of Divinity | Tiza Battleforge @ 1455:27.6,12.2
+[DWARF,PALADIN] turnin 1645 The Tome of Divinity | Tiza Battleforge @ 1455:27.6,12.2
+[WARRIOR] note Class quests: Muren Stormpike (level 10)
+[WARRIOR] accept 1679 Muren Stormpike | Granis Swiftaxe @ 1426:47.4,52.6
+[WARRIOR] turnin 1679 Muren Stormpike | Muren Stormpike @ 1455:70.8,90.3
+[WARRIOR] accept 1678 Vejrek | Muren Stormpike @ 1455:70.8,90.3
+[WARRIOR] do 1678 Vejrek | Bring Vejrek's Head to Muren Stormpike in Ironforge. @ 1426:27.8,58.0
+[WARRIOR] turnin 1678 Vejrek | Muren Stormpike @ 1455:70.8,90.3
+[WARRIOR] accept 1680 Tormus Deepforge | Muren Stormpike @ 1455:70.8,90.3
+[WARRIOR] turnin 1680 Tormus Deepforge | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] accept 1681 Ironband's Compound | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] do 1681 Ironband's Compound | Bring a load of Umbral Ore to Tormus Deepforge in Ironforge. @ 1426:78.0,62.2
+[WARRIOR] turnin 1681 Ironband's Compound | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] accept 1682 Grey Iron Weapons | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] turnin 1682 Grey Iron Weapons | Tormus Deepforge @ 1455:48.6,42.5
+[WARRIOR] note Class quests: Elanaria (level 10)
+[WARRIOR] accept 1684 Elanaria | Kyra Windblade @ 1438:56.2,59.2
+[WARRIOR] turnin 1684 Elanaria | Elanaria @ 1457:57.3,34.6
+[WARRIOR] accept 1683 Vorlus Vilehoof | Elanaria @ 1457:57.3,34.6
+[WARRIOR] do 1683 Vorlus Vilehoof | Bring the Horn of Vorlus to Elanaria in Darnassus. @ 1438:47.2,63.6
+[WARRIOR] turnin 1683 Vorlus Vilehoof | Elanaria @ 1457:57.3,34.6
+[WARRIOR] accept 1686 The Shade of Elura | Elanaria @ 1457:57.3,34.6
+[WARRIOR] do 1686 The Shade of Elura | Bring 8 loads of Elunite Ore and the Medallion of Elura to Elanaria… @ 1439:32.2,44.4
+[WARRIOR] turnin 1686 The Shade of Elura | Elanaria @ 1457:57.3,34.6
+[WARRIOR] accept 1692 Smith Mathiel | Elanaria @ 1457:57.3,34.6
+[WARRIOR] turnin 1692 Smith Mathiel | Mathiel @ 1457:59.5,45.4
+[WARRIOR] accept 1693 Weapons of Elunite | Mathiel @ 1457:59.5,45.4
+[WARRIOR] turnin 1693 Weapons of Elunite | Mathiel @ 1457:59.5,45.4
+[WARLOCK] note Class quests: Gakin's Summons (level 10)
+[WARLOCK] accept 1685 Gakin's Summons | Remen Marcot @ 1429:44.5,66.3
+[WARLOCK] turnin 1685 Gakin's Summons | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] note Class quests: Surena Caledon (level 10)
+[WARLOCK] accept 1688 Surena Caledon | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] do 1688 Surena Caledon | Retrieve Surena's Choker for Gakin the Darkbinder in Stormwind. @ 1429:71.0,80.8
+[WARLOCK] turnin 1688 Surena Caledon | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] accept 1689 The Binding | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] turnin 1689 The Binding | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] note Class quests: The Slaughtered Lamb (level 10)
+[WARLOCK] accept 1715 The Slaughtered Lamb | Lago Blackwrench @ 1455:47.6,9.3
+[WARLOCK] turnin 1715 The Slaughtered Lamb | Gakin the Darkbinder @ 1453:39.2,85.2
+[DWARF,PALADIN] note Class quests: The Symbol of Life (level 12)
+[DWARF,PALADIN] accept 1789 The Symbol of Life | Tiza Battleforge @ 1455:27.6,12.2
+[DWARF,PALADIN] turnin 1789 The Symbol of Life | Tiza Battleforge @ 1455:27.6,12.2
+[HUMAN,PALADIN] note Class quests: The Symbol of Life (level 12)
+[HUMAN,PALADIN] accept 1790 The Symbol of Life | Duthorian Rall @ 1453:50.5,47.5
+[HUMAN,PALADIN] turnin 1790 The Symbol of Life | Duthorian Rall @ 1453:50.5,47.5
+[NIGHTELF,DRUID] note Class quests: Moonglade (level 10)
+[NIGHTELF,DRUID] accept 5921 Moonglade | Mathrengyl Bearwalker @ 1457:35.4,8.4
+[NIGHTELF,DRUID] turnin 5921 Moonglade | Dendrite Starblaze @ 1450:56.2,30.6
+[NIGHTELF,DRUID] accept 5929 Great Bear Spirit | Dendrite Starblaze @ 1450:56.2,30.6
+[NIGHTELF,DRUID] turnin 5929 Great Bear Spirit | Dendrite Starblaze @ 1450:56.2,30.6
+[NIGHTELF,DRUID] accept 5931 Back to Darnassus | Dendrite Starblaze @ 1450:56.2,30.6
+[NIGHTELF,DRUID] turnin 5931 Back to Darnassus | Mathrengyl Bearwalker @ 1457:35.4,8.4
+[NIGHTELF,DRUID] accept 6001 Body and Heart | Mathrengyl Bearwalker @ 1457:35.4,8.4
+[NIGHTELF,DRUID] turnin 6001 Body and Heart | Mathrengyl Bearwalker @ 1457:35.4,8.4
+[NIGHTELF,DRUID] note Class quests: Heeding the Call (level 10)
+[NIGHTELF,DRUID] accept 5923 Heeding the Call | Kal @ 1438:56.0,61.6
+[NIGHTELF,DRUID] turnin 5923 Heeding the Call | Mathrengyl Bearwalker @ 1457:35.4,8.4
+[NIGHTELF,DRUID] note Class quests: Heeding the Call (level 10)
+[NIGHTELF,DRUID] accept 5924 Heeding the Call | Fylerian Nightwing @ 1457:33.5,8.3
+[NIGHTELF,DRUID] turnin 5924 Heeding the Call | Mathrengyl Bearwalker @ 1457:35.4,8.4
+[NIGHTELF,DRUID] note Class quests: Heeding the Call (level 10)
+[NIGHTELF,DRUID] accept 5925 Heeding the Call | Denatharion @ 1457:34.8,7.4
+[NIGHTELF,DRUID] turnin 5925 Heeding the Call | Mathrengyl Bearwalker @ 1457:35.4,8.4
+[SKYBORNE,WARRIOR] note Class quests: The Skybreaker Bulwark (level 10)
+[SKYBORNE,WARRIOR] accept 94003 The Skybreaker Bulwark | Seena Skybreaker @ 2521:59.8,72.8
+[SKYBORNE,WARRIOR] do 94003 The Skybreaker Bulwark | Reclaim the Skybreaker Bulwark from Zaal Stormshield at the Shrine of… @ 2521:56.6,50.4
+[SKYBORNE,WARRIOR] turnin 94003 The Skybreaker Bulwark | Seena Skybreaker @ 2521:59.8,72.8
+[SKYBORNE,DRUID] note Class quests: The Great Ursera Spirit (level 10)
+[SKYBORNE,DRUID] accept 94006 The Great Ursera Spirit | Lotheluum Starbreeze @ 2521:64.0,75.0
+[SKYBORNE,DRUID] turnin 94006 The Great Ursera Spirit | Urs'endris @ 2521:69.8,61.6
+[SKYBORNE,DRUID] accept 94638 Strength and Mercy | Urs'endris @ 2521:69.8,61.4
+[SKYBORNE,DRUID] do 94638 Strength and Mercy | Find and kill Ur'endra in the Shen'dar Highlands. @ 2521:54.0,65.4
+[SKYBORNE,DRUID] turnin 94638 Strength and Mercy | Urs'endris @ 2521:69.8,61.6
+[SKYBORNE,HUNTER] note Class quests: Taming the Beast (level 10)
+[SKYBORNE,HUNTER] accept 94007 Taming the Beast | Elayaa Easewind @ 2521:45.3,44.2
+[SKYBORNE,HUNTER] turnin 94007 Taming the Beast | Quel'ana Quickgale @ 2521:59.6,72.6
+[GNOME,HUMAN,MAGE] note Class quests: Speak with Jennea (level 10)
+[GNOME,HUMAN,MAGE] accept 1860 Speak with Jennea | Zaldimar Wefhellt @ 1429:43.2,66.2
+[GNOME,HUMAN,MAGE] turnin 1860 Speak with Jennea | Jennea Cannon @ 1453:49.6,85.8
+[GNOME,HUMAN,MAGE] accept 1861 Mirror Lake | Jennea Cannon @ 1453:49.6,85.8
+[GNOME,HUMAN,MAGE] turnin 1861 Mirror Lake | Jennea Cannon @ 1453:49.6,85.8
+[GNOME,HUMAN,MAGE] note Class quests: Speak with Bink (level 10)
+[GNOME,HUMAN,MAGE] accept 1879 Speak with Bink | Magis Sparkmantle @ 1426:47.5,52.1
+[GNOME,HUMAN,MAGE] turnin 1879 Speak with Bink | Bink @ 1455:27.2,8.3
+[GNOME,HUMAN,MAGE] accept 1880 Mage-tastic Gizmonitor | Bink @ 1455:27.2,8.3
+[GNOME,HUMAN,MAGE] do 1880 Mage-tastic Gizmonitor | Bring Bink her Mage-tastic Gizmonitor. @ 1426:27.7,36.4
+[GNOME,HUMAN,MAGE] turnin 1880 Mage-tastic Gizmonitor | Bink @ 1455:27.2,8.3
+[MAGE] note Class quests: Speak with Un'thuwa (level 10)
+[MAGE] accept 1883 Speak with Un'thuwa | Uthel'nay @ 1454:39.2,86.3
+[MAGE] turnin 1883 Speak with Un'thuwa | Un'Thuwa @ 1411:56.3,75.1
+[GNOME,HUMAN,MAGE] note Class quests: Report to Jennea (level 15)
+[GNOME,HUMAN,MAGE] accept 1919 Report to Jennea | Dink @ 1455:27.2,8.6
+[GNOME,HUMAN,MAGE] turnin 1919 Report to Jennea | Jennea Cannon @ 1453:49.6,85.8
+[GNOME,HUMAN,MAGE] accept 1920 Investigate the Blue Recluse | Jennea Cannon @ 1453:49.6,85.8
+[GNOME,HUMAN,MAGE] do 1920 Investigate the Blue Recluse | Obtain a Cantation of Manifestation and a Chest of Containment… @ 1453:49.5,85.5
+[GNOME,HUMAN,MAGE] turnin 1920 Investigate the Blue Recluse | Jennea Cannon @ 1453:49.6,85.8
+[GNOME,HUMAN,MAGE] accept 1921 Gathering Materials | Jennea Cannon @ 1453:49.6,85.8
+[GNOME,HUMAN,MAGE] do 1921 Gathering Materials | Bring 10 Linen Cloth and the 6 Charged Rift Gems to Wynne Larson in… @ 1453:49.8,85.8
+[GNOME,HUMAN,MAGE] turnin 1921 Gathering Materials | Wynne Larson @ 1453:51.8,83.5
+[GNOME,HUMAN,MAGE] accept 1941 Manaweave Robe | Wynne Larson @ 1453:51.8,83.5
+[GNOME,HUMAN,MAGE] turnin 1941 Manaweave Robe | Wynne Larson @ 1453:51.8,83.5
+[NIGHTELF,HUNTER] note Class quests: Taming the Beast (level 10)
+[NIGHTELF,HUNTER] accept 6063 Taming the Beast | Dazalar @ 1438:56.7,59.5
+[NIGHTELF,HUNTER] turnin 6063 Taming the Beast | Dazalar @ 1438:56.7,59.5
+[NIGHTELF,HUNTER] accept 6101 Taming the Beast | Dazalar @ 1438:56.7,59.5
+[NIGHTELF,HUNTER] turnin 6101 Taming the Beast | Dazalar @ 1438:56.7,59.5
+[NIGHTELF,HUNTER] accept 6102 Taming the Beast | Dazalar @ 1438:56.7,59.5
+[NIGHTELF,HUNTER] turnin 6102 Taming the Beast | Dazalar @ 1438:56.7,59.5
+[NIGHTELF,HUNTER] accept 6103 Training the Beast | Dazalar @ 1438:56.7,59.5
+[NIGHTELF,HUNTER] turnin 6103 Training the Beast | Jocaste @ 1457:40.4,8.6
+[DWARF,HUNTER] note Class quests: Taming the Beast (level 10)
+[DWARF,HUNTER] accept 6064 Taming the Beast | Grif Wildheart @ 1426:45.8,53.0
+[DWARF,HUNTER] turnin 6064 Taming the Beast | Grif Wildheart @ 1426:45.8,53.0
+[DWARF,HUNTER] accept 6084 Taming the Beast | Grif Wildheart @ 1426:45.8,53.0
+[DWARF,HUNTER] turnin 6084 Taming the Beast | Grif Wildheart @ 1426:45.8,53.0
+[DWARF,HUNTER] accept 6085 Taming the Beast | Grif Wildheart @ 1426:45.8,53.0
+[DWARF,HUNTER] turnin 6085 Taming the Beast | Grif Wildheart @ 1426:45.8,53.0
+[DWARF,HUNTER] accept 6086 Training the Beast | Grif Wildheart @ 1426:45.8,53.0
+[DWARF,HUNTER] turnin 6086 Training the Beast | Belia Thundergranite @ 1455:70.9,85.8
+[NIGHTELF,HUNTER] note Class quests: The Hunter's Path (level 10)
+[NIGHTELF,HUNTER] accept 6071 The Hunter's Path | Jocaste @ 1457:40.4,8.6
+[NIGHTELF,HUNTER] turnin 6071 The Hunter's Path | Dazalar @ 1438:56.7,59.5
+[NIGHTELF,HUNTER] note Class quests: The Hunter's Path (level 10)
+[NIGHTELF,HUNTER] accept 6072 The Hunter's Path | Ayanna Everstride @ 1438:58.7,40.5
+[NIGHTELF,HUNTER] turnin 6072 The Hunter's Path | Dazalar @ 1438:56.7,59.5
+[NIGHTELF,HUNTER] note Class quests: The Hunter's Path (level 10)
+[NIGHTELF,HUNTER] accept 6073 The Hunter's Path | Dorion @ 1457:42.2,7.3
+[NIGHTELF,HUNTER] turnin 6073 The Hunter's Path | Dazalar @ 1438:56.7,59.5
+[DWARF,HUNTER] note Class quests: The Hunter's Path (level 10)
+[DWARF,HUNTER] accept 6074 The Hunter's Path | Thorgas Grimson @ 1426:29.2,67.5
+[DWARF,HUNTER] turnin 6074 The Hunter's Path | Grif Wildheart @ 1426:45.8,53.0
+[DWARF,HUNTER] note Class quests: The Hunter's Path (level 10)
+[DWARF,HUNTER] accept 6075 The Hunter's Path | Regnus Thundergranite @ 1455:69.9,82.9
+[DWARF,HUNTER] turnin 6075 The Hunter's Path | Grif Wildheart @ 1426:45.8,53.0
+[DWARF,HUNTER] note Class quests: The Hunter's Path (level 10)
+[DWARF,HUNTER] accept 6076 The Hunter's Path | Einris Brightspear @ 1453:67.3,36.2
+[DWARF,HUNTER] turnin 6076 The Hunter's Path | Grif Wildheart @ 1426:45.8,53.0
+[NIGHTELF,SKYBORNE,DRUID] note Class quests: Lessons Anew (level 14)
+[NIGHTELF,SKYBORNE,DRUID] accept 6121 Lessons Anew | Mathrengyl Bearwalker @ 1457:35.4,8.4
+[NIGHTELF,SKYBORNE,DRUID] turnin 6121 Lessons Anew | Dendrite Starblaze @ 1450:56.2,30.6
+[NIGHTELF,SKYBORNE,DRUID] accept 6122 The Principal Source | Dendrite Starblaze @ 1450:56.2,30.6
+[NIGHTELF,SKYBORNE,DRUID] turnin 6122 The Principal Source | Alanndarian Nightsong @ 1439:37.7,40.7
+[NIGHTELF,SKYBORNE,DRUID] accept 6123 Gathering the Cure | Alanndarian Nightsong @ 1439:37.7,40.7
+[NIGHTELF,SKYBORNE,DRUID] do 6123 Gathering the Cure | Bring 5 Earthroot and 12 Lunar Funguses to Alanndarian Nightsong in… @ 1439:44.0,50.5
+[NIGHTELF,SKYBORNE,DRUID] turnin 6123 Gathering the Cure | Alanndarian Nightsong @ 1439:37.7,40.7
+[NIGHTELF,SKYBORNE,DRUID] accept 6124 Curing the Sick | Alanndarian Nightsong @ 1439:37.7,40.7
+[NIGHTELF,SKYBORNE,DRUID] turnin 6124 Curing the Sick | Dendrite Starblaze @ 1450:56.2,30.6
+[NIGHTELF,DRUID] accept 6125 Power over Poison | Dendrite Starblaze @ 1450:56.2,30.6
+[NIGHTELF,DRUID] turnin 6125 Power over Poison | Mathrengyl Bearwalker @ 1457:35.4,8.4
+[DWARF,GNOME,SHAMAN] note Class quests: Call of Earth (level 4)
+[DWARF,GNOME,SHAMAN] accept 96243 Call of Earth | Eldrun Stormbreaker @ 1455:46.2,13.0
+[DWARF,GNOME,SHAMAN] turnin 96243 Call of Earth | Teo Hammerstorm @ 1426:28.8,66.2
 note Travel to Loch Modan
 learnflight 8 Learn the flight point: Thelsamar, Loch Modan @ 1432:33.9,50.8
 accept 224 In Defense of the King's Lands | Mountaineer Cobbleflint @ 1432:22.1,73.1
@@ -1065,6 +2095,25 @@ do 307 Filthy Paws | Go to the Silver Stream Mine and collect 4 loads of Miners'
 do 416 Rat Catching | Bring 12 Tunnel Rat Ears to Mountaineer Kadrell in Thelsamar. @ 1432:35.5,23.9
 turnin 307 Filthy Paws | Mountaineer Stormpike @ 1432:24.8,18.4
 turnin 416 Rat Catching | Mountaineer Kadrell @ 1432:34.2,47.8
+[NIGHTELF,DRUID] note Class quests: A Lesson to Learn (level 16)
+[NIGHTELF,DRUID] accept 27 A Lesson to Learn | Mathrengyl Bearwalker @ 1457:35.4,8.4
+[NIGHTELF,DRUID] turnin 27 A Lesson to Learn | Dendrite Starblaze @ 1450:56.2,30.6
+[NIGHTELF,DRUID] accept 29 Trial of the Lake | Dendrite Starblaze @ 1450:56.2,30.6
+[NIGHTELF,DRUID] turnin 29 Trial of the Lake | Tajarri @ 1450:36.5,40.1
+[NIGHTELF,DRUID] accept 272 Trial of the Sea Lion | Tajarri @ 1450:36.5,40.1
+[NIGHTELF,DRUID] turnin 272 Trial of the Sea Lion | Dendrite Starblaze @ 1450:56.2,30.6
+[NIGHTELF,DRUID] accept 5061 Aquatic Form | Dendrite Starblaze @ 1450:56.2,30.6
+[NIGHTELF,DRUID] turnin 5061 Aquatic Form | Mathrengyl Bearwalker @ 1457:35.4,8.4
+[ROGUE] note Class quests: Redridge Rendezvous (level 16)
+[ROGUE] accept 2281 Redridge Rendezvous | Renzik "The Shiv" @ 1453:78.3,71.1
+[ROGUE] turnin 2281 Redridge Rendezvous | Lucius @ 1433:23.0,52.0
+[ROGUE] accept 2282 Alther's Mill | Lucius @ 1433:23.0,52.0
+[ROGUE] do 2282 Alther's Mill | Open Lucius's Lockbox, recover the Token of Thievery and return it to… @ 1433:47.0,44.7
+[ROGUE] turnin 2282 Alther's Mill | Lucius @ 1433:23.0,52.0
+[ROGUE] note Class quests: Horns of Nez'ra (level 16)
+[ROGUE] accept 2358 Horns of Nez'ra | Arantir @ 1433:23.0,52.3
+[ROGUE] do 2358 Horns of Nez'ra | Return the Horns of Nez'ra to Arantir's Shadow in Lakeshire. @ 1433:61.3,53.3
+[ROGUE] turnin 2358 Horns of Nez'ra | Arantir @ 1433:23.0,52.3
 note Travel to Redridge Mountains
 learnflight 5 Learn the flight point: Lakeshire, Redridge @ 1433:25.3,59.0
 turnin 65 The Defias Brotherhood | Wiley the Black @ 1433:21.4,45.4
@@ -1175,6 +2224,134 @@ turnin 302 Powder to Ironband | Jern Hornhelm @ 1432:37.2,47.4
 accept 468 Report to Mountaineer Rockgar | Mountaineer Kadrell @ 1432:34.2,47.8
 turnin 2039 Find Bingles | Bingles Blastenheimer @ 1432:63.6,47.9
 turnin 468 Report to Mountaineer Rockgar | Mountaineer Rockgar @ 1432:25.4,10.4
+[NIGHTELF,SKYBORNE,DRUID] note Class quests: The Great Cat Spirit (level 20)
+[NIGHTELF,SKYBORNE,DRUID] accept 98393 The Great Cat Spirit | Mathrengyl Bearwalker @ 1457:35.4,8.4
+[NIGHTELF,SKYBORNE,DRUID] turnin 98393 The Great Cat Spirit | Dendrite Starblaze @ 1450:56.2,30.6
+[NIGHTELF,DRUID] accept 98394 The Great Cat Spirit | Dendrite Starblaze @ 1450:56.2,30.6
+[NIGHTELF,DRUID] turnin 98394 The Great Cat Spirit | Great Cat Spirit @ 1450:58.4,73.5
+[NIGHTELF,DRUID] accept 98396 The Great Cat Spirit | Great Cat Spirit @ 1450:58.4,73.5
+[NIGHTELF,DRUID] do 98396 The Great Cat Spirit | Recover the Relic of the Fang, Relic of the Claw, and Relic of the… @ 1450:74.4,65.5
+[NIGHTELF,DRUID] turnin 98396 The Great Cat Spirit | Great Cat Spirit @ 1450:58.4,73.5
+[NIGHTELF,DRUID] accept 98731 Blessings of the Great Cat Spirit | Great Cat Spirit @ 1450:58.4,73.5
+[NIGHTELF,DRUID] turnin 98731 Blessings of the Great Cat Spirit | Dendrite Starblaze @ 1450:56.2,30.6
+[NIGHTELF,SKYBORNE,DRUID] accept 98397 To Darnassus | Dendrite Starblaze @ 1450:56.2,30.6
+[NIGHTELF,SKYBORNE,DRUID] turnin 98397 To Darnassus | Mathrengyl Bearwalker @ 1457:35.4,8.4
+[SHAMAN] note Class quests: Call of Water (level 20)
+[SHAMAN] accept 94494 Call of Water | Eldrun Stormbreaker @ 1455:46.2,13.0
+[SHAMAN] turnin 94494 Call of Water | Norric Lochthane @ 1432:41.8,19.0
+[DWARF,SHAMAN] accept 94495 Call of Water | Norric Lochthane @ 1432:41.8,19.0
+[DWARF,SHAMAN] turnin 94495 Call of Water | Hervdana Saegrund @ 1437:65.6,76.4
+[DWARF,GNOME,SHAMAN] accept 94497 Call of Water | Hervdana Saegrund @ 1437:65.6,76.4
+[DWARF,GNOME,SHAMAN] turnin 94497 Call of Water | Hervdana Saegrund @ 1437:65.6,76.4
+[DWARF,GNOME,SHAMAN] accept 94499 Call of Water | Hervdana Saegrund @ 1437:65.6,76.4
+[DWARF,GNOME,SHAMAN] turnin 94499 Call of Water | Hervdana Saegrund @ 1437:65.6,76.4
+[DWARF,GNOME,SHAMAN] accept 94500 Call of Water | Hervdana Saegrund @ 1437:65.6,76.4
+[DWARF,GNOME,SHAMAN] turnin 94500 Call of Water | Hervdana Saegrund @ 1437:65.6,76.4
+[DWARF,SHAMAN] accept 94501 Call of Water | Hervdana Saegrund @ 1437:65.6,76.4
+[DWARF,SHAMAN] turnin 94501 Call of Water | Norric Lochthane @ 1432:41.8,19.0
+[DWARF,GNOME,SHAMAN] accept 94502 Call of Water | Norric Lochthane @ 1432:41.8,19.0
+[DWARF,GNOME,SHAMAN] do 94502 Call of Water | Drink the Water Sapta and Cleanse the corruption at Stendel's Pond in… @ 1421:38.8,44.3
+[DWARF,GNOME,SHAMAN] turnin 94502 Call of Water | Forgotten Shrine @ 1436:45.4,60.1
+[SHAMAN] accept 94616 Water Sapta | Norric Lochthane @ 1432:41.8,19.0
+[SHAMAN] turnin 94616 Water Sapta | Norric Lochthane @ 1432:41.8,19.0
+[ROGUE] note Class quests: Mathias and the Defias (level 20)
+[ROGUE] accept 2360 Mathias and the Defias | Master Mathias Shaw @ 1453:78.3,70.7
+[ROGUE] turnin 2360 Mathias and the Defias | Agent Kearnen @ 1436:68.5,70.1
+[ROGUE] accept 2359 Klaven's Tower | Agent Kearnen @ 1436:68.5,70.1
+[ROGUE] do 2359 Klaven's Tower | Steal the Defias Tower Key, break into the Defias Tower and uncover… @ 1436:70.4,73.9
+[ROGUE] turnin 2359 Klaven's Tower | Master Mathias Shaw @ 1453:78.3,70.7
+[ROGUE] accept 2607 The Touch of Zanzil | Master Mathias Shaw @ 1453:78.3,70.7
+[ROGUE] turnin 2607 The Touch of Zanzil | Doc Mixilpixil @ 1453:80.1,69.9
+[ROGUE] accept 2608 The Touch of Zanzil | Doc Mixilpixil @ 1453:80.1,69.9
+[ROGUE] turnin 2608 The Touch of Zanzil | Doc Mixilpixil @ 1453:80.1,69.9
+[ROGUE] accept 2609 The Touch of Zanzil | Doc Mixilpixil @ 1453:80.1,69.9
+[ROGUE] do 2609 The Touch of Zanzil | Bring Doc Mixilpixil one bundle of Simple Wildflowers, one Leaded… @ 1453:50.8,60.4
+[ROGUE] turnin 2609 The Touch of Zanzil | Doc Mixilpixil @ 1453:80.1,69.9
+[DWARF,PRIEST] note Class quests: A Lack of Fear (level 20)
+[DWARF,PRIEST] accept 5641 A Lack of Fear | High Priestess Laurena @ 1453:49.5,44.6
+[DWARF,PRIEST] turnin 5641 A Lack of Fear | High Priest Rohan @ 1455:24.7,8.2
+[DWARF,PRIEST] note Class quests: A Lack of Fear (level 20)
+[DWARF,PRIEST] accept 5645 A Lack of Fear | Toldren Deepiron @ 1455:25.2,10.8
+[DWARF,PRIEST] turnin 5645 A Lack of Fear | High Priest Rohan @ 1455:24.7,8.2
+[DWARF,PRIEST] note Class quests: A Lack of Fear (level 20)
+[DWARF,PRIEST] accept 5647 A Lack of Fear | Lariia @ 1457:40.4,88.7
+[DWARF,PRIEST] turnin 5647 A Lack of Fear | High Priest Rohan @ 1455:24.7,8.2
+[NIGHTELF,PRIEST] note Class quests: Elune's Grace (level 20)
+[NIGHTELF,PRIEST] accept 5672 Elune's Grace | Laurna Morninglight @ 1438:55.6,56.8
+[NIGHTELF,PRIEST] turnin 5672 Elune's Grace | Priestess Alathea @ 1457:39.5,81.2
+[NIGHTELF,PRIEST] note Class quests: Elune's Grace (level 20)
+[NIGHTELF,PRIEST] accept 5673 Elune's Grace | High Priestess Laurena @ 1453:49.5,44.6
+[NIGHTELF,PRIEST] turnin 5673 Elune's Grace | Priestess Alathea @ 1457:39.5,81.2
+[NIGHTELF,PRIEST] note Class quests: Elune's Grace (level 20)
+[NIGHTELF,PRIEST] accept 5674 Elune's Grace | Astarii Starseeker @ 1457:38.3,81.0
+[NIGHTELF,PRIEST] turnin 5674 Elune's Grace | Priestess Alathea @ 1457:39.5,81.2
+[NIGHTELF,PRIEST] note Class quests: Elune's Grace (level 20)
+[NIGHTELF,PRIEST] accept 5675 Elune's Grace | High Priest Rohan @ 1455:24.7,8.2
+[NIGHTELF,PRIEST] turnin 5675 Elune's Grace | Priestess Alathea @ 1457:39.5,81.2
+[HUMAN,PRIEST] note Class quests: Arcane Feedback (level 20)
+[HUMAN,PRIEST] accept 5676 Arcane Feedback | Brother Joshua @ 1453:49.5,45.2
+[HUMAN,PRIEST] turnin 5676 Arcane Feedback | High Priestess Laurena @ 1453:49.5,44.6
+[HUMAN,PRIEST] note Class quests: Arcane Feedback (level 20)
+[HUMAN,PRIEST] accept 5677 Arcane Feedback | High Priest Rohan @ 1455:24.7,8.2
+[HUMAN,PRIEST] turnin 5677 Arcane Feedback | High Priestess Laurena @ 1453:49.5,44.6
+[DWARF,HUMAN,PALADIN] note Class quests: Bailor's Ore Shipment (level 20)
+[DWARF,HUMAN,PALADIN] accept 1655 Bailor's Ore Shipment | Bailor Stonehand @ 1432:36.0,44.9
+[DWARF,HUMAN,PALADIN] do 1655 Bailor's Ore Shipment | Bring Jordan's Ore Shipment to Bailor Stonehand in Loch Modan. @ 1432:70.7,22.8
+[DWARF,HUMAN,PALADIN] turnin 1655 Bailor's Ore Shipment | Bailor Stonehand @ 1432:36.0,44.9
+[WARRIOR] note Class quests: Yorus Barleybrew (level 20)
+[WARRIOR] accept 1698 Yorus Barleybrew | Wu Shen @ 1453:80.5,59.9
+[WARRIOR] turnin 1698 Yorus Barleybrew | Yorus Barleybrew @ 1433:21.5,44.7
+[WARRIOR] accept 1699 The Rethban Gauntlet | Yorus Barleybrew @ 1433:21.5,44.7
+[WARRIOR] do 1699 The Rethban Gauntlet | Enter the Rethban Caverns, reach the first fork, and return to Yorus… @ 1433:14.1,24.7
+[WARRIOR] turnin 1699 The Rethban Gauntlet | Yorus Barleybrew @ 1433:21.5,44.7
+[WARRIOR] accept 1702 The Shieldsmith | Yorus Barleybrew @ 1433:21.5,44.7
+[WARRIOR] turnin 1702 The Shieldsmith | Furen Longbeard @ 1453:64.6,37.2
+[WARRIOR] accept 1701 Fire Hardened Mail | Furen Longbeard @ 1453:64.6,37.2
+[WARRIOR] do 1701 Fire Hardened Mail | Gather the materials Furen Longbeard requires, and bring them to him… @ 1437:50.8,62.1
+[WARRIOR] turnin 1701 Fire Hardened Mail | Furen Longbeard @ 1453:64.6,37.2
+[GNOME,HUMAN,WARRIOR] accept 1700 Grimand Elmore | Furen Longbeard @ 1453:64.6,37.2
+[GNOME,HUMAN,WARRIOR] turnin 1700 Grimand Elmore | Grimand Elmore @ 1453:59.7,33.8
+[NIGHTELF,WARRIOR] accept 1703 Mathiel | Furen Longbeard @ 1453:64.6,37.2
+[NIGHTELF,WARRIOR] turnin 1703 Mathiel | Mathiel @ 1457:59.5,45.4
+[DWARF,GNOME,WARRIOR] accept 1704 Klockmort Spannerspan | Furen Longbeard @ 1453:64.6,37.2
+[DWARF,GNOME,WARRIOR] turnin 1704 Klockmort Spannerspan | Klockmort Spannerspan @ 1455:67.9,46.1
+[WARRIOR] accept 1705 Burning Blood | Grimand Elmore @ 1453:59.7,33.8
+[WARRIOR] do 1705 Burning Blood | Bring 20 vials of Burning Blood and 1 Burning Rock to Grimand Elmore… @ 1431:65.6,67.0
+[WARRIOR] turnin 1705 Burning Blood | Grimand Elmore @ 1453:59.7,33.8
+[WARRIOR] accept 1706 Grimand's Armor | Grimand Elmore @ 1453:59.7,33.8
+[WARRIOR] turnin 1706 Grimand's Armor | Grimand Elmore @ 1453:59.7,33.8
+[WARRIOR] accept 1708 Iron Coral | Klockmort Spannerspan @ 1455:67.9,46.1
+[WARRIOR] do 1708 Iron Coral | Bring 20 loads of Searing Coral to Klockmort Spannerspan in Ironforge. @ 1437:8.9,70.2
+[WARRIOR] turnin 1708 Iron Coral | Klockmort Spannerspan @ 1455:67.9,46.1
+[WARRIOR] accept 1709 Klockmort's Creation | Klockmort Spannerspan @ 1455:67.9,46.1
+[WARRIOR] turnin 1709 Klockmort's Creation | Klockmort Spannerspan @ 1455:67.9,46.1
+[WARRIOR] accept 1710 Sunscorched Shells | Mathiel @ 1457:59.5,45.4
+[WARRIOR] do 1710 Sunscorched Shells | Bring 20 Sunscorched Shells to Mathiel in Darnassus. @ 1441:11.8,37.1
+[WARRIOR] turnin 1710 Sunscorched Shells | Mathiel @ 1457:59.5,45.4
+[WARRIOR] accept 1711 Mathiel's Armor | Mathiel @ 1457:59.5,45.4
+[WARRIOR] turnin 1711 Mathiel's Armor | Mathiel @ 1457:59.5,45.4
+[WARRIOR] accept 1782 Furen's Armor | Furen Longbeard @ 1453:64.6,37.2
+[WARRIOR] turnin 1782 Furen's Armor | Furen Longbeard @ 1453:64.6,37.2
+[WARLOCK] note Class quests: Devourer of Souls (level 20)
+[WARLOCK] accept 1716 Devourer of Souls | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] turnin 1716 Devourer of Souls | Takar the Seer @ 1413:49.3,57.1
+[WARLOCK] accept 1738 Heartswood | Takar the Seer @ 1413:49.3,57.1
+[WARLOCK] do 1738 Heartswood | Retrieve the Heartswood from Ashenvale and bring it to Gakin the… @ 1440:31.6,31.2
+[WARLOCK] turnin 1738 Heartswood | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] accept 1739 The Binding | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] turnin 1739 The Binding | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] note Class quests: Gakin's Summons (level 20)
+[WARLOCK] accept 1717 Gakin's Summons | Lago Blackwrench @ 1455:47.6,9.3
+[WARLOCK] turnin 1717 Gakin's Summons | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] note Class quests: The Orb of Soran'ruk (level 20)
+[WARLOCK] accept 1740 The Orb of Soran'ruk | Doan Karhan @ 1413:49.3,57.2
+[WARLOCK] turnin 1740 The Orb of Soran'ruk | Doan Karhan @ 1413:49.3,57.2
+[DWARF,HUMAN,PALADIN] note Class quests: The Tome of Valor (level 20)
+[DWARF,HUMAN,PALADIN] accept 1793 The Tome of Valor | Duthorian Rall @ 1453:50.5,47.5
+[DWARF,HUMAN,PALADIN] turnin 1793 The Tome of Valor | Duthorian Rall @ 1453:50.5,47.5
+[DWARF,HUMAN,PALADIN] note Class quests: The Tome of Valor (level 20)
+[DWARF,HUMAN,PALADIN] accept 1794 The Tome of Valor | Brandur Ironhammer @ 1455:23.1,6.1
+[DWARF,HUMAN,PALADIN] turnin 1794 The Tome of Valor | Brandur Ironhammer @ 1455:23.1,6.1
 note Travel to Wetlands
 accept 276 Tramping Paws | Rethiel the Greenwarden @ 1437:56.4,40.4
 accept 470 Digging Through the Ooze | Sida @ 1437:11.8,58.0
@@ -1256,6 +2433,21 @@ do 2098 Gyromast's Retrieval | Find and return the three pieces of Gelkak's Key 
 turnin 2098 Gyromast's Retrieval | Gelkak Gyromast @ 1439:56.7,13.5
 do 87760 Holy Diver | Find a Stormscale Beastmistress, slay her, and bring back her Rod of… @ 1439:49.6,11.8
 turnin 87760 Holy Diver | Gwennyth Bly'Leggonde @ 1439:36.6,45.6
+[PALADIN] note Class quests: A Strange Artifact (level 22)
+[PALADIN] accept 78088 A Strange Artifact | Strange Orb @ 1439:56.2,26.5
+[PALADIN] turnin 78088 A Strange Artifact | Delgren the Purifier @ 1440:26.2,38.7
+[DWARF,HUMAN,PALADIN] accept 78089 Advice From Stormwind | Delgren the Purifier @ 1440:26.2,38.7
+[DWARF,HUMAN,PALADIN] turnin 78089 Advice From Stormwind | Katherine the Pure @ 1453:48.5,49.1
+[DWARF,HUMAN,PALADIN] accept 78090 A Second Opinion | Katherine the Pure @ 1453:48.5,49.1
+[DWARF,HUMAN,PALADIN] turnin 78090 A Second Opinion | Ursula Deline @ 1453:39.9,84.2
+[DWARF,HUMAN,PALADIN] accept 78091 Earning Your Salt | Ursula Deline @ 1453:39.9,84.2
+[DWARF,HUMAN,PALADIN] do 78091 Earning Your Salt | Collect 14 Summoner's Salt from Blackrock Summoners in Redridge… @ 1433:61.3,53.3
+[DWARF,HUMAN,PALADIN] turnin 78091 Earning Your Salt | Ursula Deline @ 1453:39.9,84.2
+[DWARF,HUMAN,PALADIN] accept 78092 It Must Be Destroyed | Ursula Deline @ 1453:39.9,84.2
+[DWARF,HUMAN,PALADIN] do 78092 It Must Be Destroyed | Gather 12 Motes of Mannoroth from demons in Ashenvale. Bring them… @ 1440:79.4,81.5
+[DWARF,HUMAN,PALADIN] turnin 78092 It Must Be Destroyed | Spear of Mannoroth @ 1440:89.4,77.1
+[DWARF,HUMAN,PALADIN] accept 78093 Return to Delgren | Shattered Orb @ 1440:89.4,77.0
+[DWARF,HUMAN,PALADIN] turnin 78093 Return to Delgren | Delgren the Purifier @ 1440:26.2,38.7
 note Travel to Ashenvale
 learnflight 28 Learn the flight point: Astranaar, Ashenvale @ 1440:34.5,48.0
 turnin 967 The Tower of Althalaxx | Delgren the Purifier @ 1440:26.2,38.7
@@ -1441,6 +2633,17 @@ do 275 Blisters on The Land | Kill 8 Fen Creepers, then return to Rethiel the Gr
 turnin 275 Blisters on The Land | Rethiel the Greenwarden @ 1437:56.4,40.4
 do 98245 Razormaw Needling | Collect 10 Razormaw Incisors for Howin Kindfeather. @ 1437:67.6,31.6
 turnin 98245 Razormaw Needling | Howin Kindfeather @ 1437:49.6,42.0
+[GNOME,HUMAN,MAGE] note Class quests: High Sorcerer Andromath (level 26)
+[GNOME,HUMAN,MAGE] accept 1939 High Sorcerer Andromath | Jennea Cannon @ 1453:49.6,85.8
+[GNOME,HUMAN,MAGE] turnin 1939 High Sorcerer Andromath | High Sorcerer Andromath @ 1453:48.7,87.6
+[GNOME,HUMAN,MAGE] accept 1938 Ur's Treatise on Shadow Magic | High Sorcerer Andromath @ 1453:48.7,87.6
+[GNOME,HUMAN,MAGE] do 1938 Ur's Treatise on Shadow Magic | Bring Ur's Treatise on Shadow Magic to High Sorcerer Andromath in… @ 1433:73.8,47.6
+[GNOME,HUMAN,MAGE] turnin 1938 Ur's Treatise on Shadow Magic | High Sorcerer Andromath @ 1453:48.7,87.6
+[GNOME,HUMAN,MAGE] accept 1940 Pristine Spider Silk | High Sorcerer Andromath @ 1453:48.7,87.6
+[GNOME,HUMAN,MAGE] do 1940 Pristine Spider Silk | Bring 8 Pristine Spider Silk to Wynne Larson in Stormwind. @ 1431:32.6,48.2
+[GNOME,HUMAN,MAGE] turnin 1940 Pristine Spider Silk | Wynne Larson @ 1453:51.8,83.5
+[GNOME,HUMAN,MAGE] accept 1942 Astral Knot Garment | Wynne Larson @ 1453:51.8,83.5
+[GNOME,HUMAN,MAGE] turnin 1942 Astral Knot Garment | Wynne Larson @ 1453:51.8,83.5
 [DUNGEON719] note Dungeon: Blackfathom Deeps, levels 24 to 32. Not for you? Skip this dungeon in the ... menu.
 [DUNGEON719] accept 971 Knowledge in the Deeps | Gerrig Bonegrip @ 1455:50.8,5.6
 [DUNGEON719] accept 1199 Twilight Falls | Argent Guard Manados @ 1457:55.2,24.0
@@ -1526,6 +2729,7 @@ accept 252 Translation to Ello | Sirra Von'Indi @ 1431:72.6,47.6
 turnin 252 Translation to Ello | Lord Ello Ebonlocke @ 1431:71.9,46.4
 note Travel to Ironforge
 [DWARF,PRIEST] turnin 5641 A Lack of Fear | High Priest Rohan @ 1455:24.7,8.2
+[SHAMAN] accept 94494 Call of Water | Eldrun Stormbreaker @ 1455:46.2,13.0
 [WARLOCK] accept 1717 Gakin's Summons | Lago Blackwrench @ 1455:47.6,9.3
 turnin 2923 Tinkmaster Overspark | Tinkmaster Overspark @ 1455:69.5,50.3
 accept 8768 A Gaily Wrapped Present | Gaily Wrapped Present @ 1455:33.8,66.4
@@ -1647,6 +2851,69 @@ do 194 Raptor Mastery | Hemet Nesingwary wants you to kill 10 Stranglethorn Rapt
 turnin 194 Raptor Mastery | Hemet Nesingwary @ 1434:35.7,10.8
 accept 198 Supplies to Private Thorsen | Krazek @ 1434:26.9,77.2
 turnin 198 Supplies to Private Thorsen | Private Thorsen @ 1434:38.0,3.4
+[SHAMAN] note Class quests: Call of Air (level 30)
+[SHAMAN] accept 94789 Call of Air | Eldrun Stormbreaker @ 1455:46.2,13.0
+[SHAMAN] turnin 94789 Call of Air | Veyric Thunderhame @ 1417:59.8,27.4
+[SHAMAN] accept 96264 Elemental Aid | Veyric Thunderhame @ 1417:59.8,27.4
+[SHAMAN] turnin 96264 Elemental Aid | Veyric Thunderhame @ 1417:59.8,27.4
+[DWARF,SHAMAN] accept 79358 Storm, Earth, and Fire | Veyric Thunderhame @ 1417:59.8,27.4
+[DWARF,SHAMAN] do 79358 Storm, Earth, and Fire | Collect 5 Twisted Fire Totems, 5 Twisted Earth Totems, 5 Twisted Air… @ 1445:57.5,14.7
+[DWARF,SHAMAN] turnin 79358 Storm, Earth, and Fire | Rau Cliffrunner @ 1441:46.1,51.7
+[DWARF,SHAMAN] accept 96135 Heed My Call | Veyric Thunderhame @ 1417:59.8,27.4
+[DWARF,SHAMAN] do 96135 Heed My Call | Use the Twisted Totems to put an end to the quilboar ritual. @ 1441:54.6,41.4
+[DWARF,SHAMAN] turnin 96135 Heed My Call | Veyric Thunderhame @ 1417:59.8,27.4
+[SHAMAN] accept 96016 The Tempest's Weapons | Veyric Thunderhame @ 1417:59.8,27.4
+[SHAMAN] turnin 96016 The Tempest's Weapons | Bath'rah the Windwatcher @ 1416:80.5,66.9
+[DRUID,HUNTER,ROGUE] note Class quests: Wild Leather Vest (level 30)
+[DRUID,HUNTER,ROGUE] accept 82657 Wild Leather Vest | Pratt McGrubben @ 1444:30.6,42.7
+[DRUID,HUNTER,ROGUE] turnin 82657 Wild Leather Vest | Pratt McGrubben @ 1444:30.6,42.7
+[WARRIOR] note Class quests: Essence of the Exile (level 30)
+[WARRIOR] accept 1714 Essence of the Exile | Bath'rah's Cauldron @ 1416:79.3,66.8
+[WARRIOR] do 1714 Essence of the Exile | Finish the objectives @ 1417:79.2,34.9
+[WARRIOR] turnin 1714 Essence of the Exile | Bath'rah's Cauldron @ 1416:79.3,66.8
+[WARRIOR] note Class quests: The Islander (level 30)
+[WARRIOR] accept 1718 The Islander | Torm Ragetotem @ 1456:57.2,87.4
+[WARRIOR] turnin 1718 The Islander | Klannoc Macleod @ 1413:68.6,49.2
+[WARRIOR] accept 1719 The Affray | Klannoc Macleod @ 1413:68.6,49.2
+[WARRIOR] do 1719 The Affray | Kill Big Will, then speak to Klannoc Macleod on Fray Island. @ 1413:68.6,48.7
+[WARRIOR] turnin 1719 The Affray | Klannoc Macleod @ 1413:68.6,49.2
+[WARRIOR] accept 1791 The Windwatcher | Klannoc Macleod @ 1413:68.6,49.2
+[WARRIOR] turnin 1791 The Windwatcher | Bath'rah the Windwatcher @ 1416:80.5,66.9
+[WARRIOR] accept 1712 Cyclonian | Bath'rah the Windwatcher @ 1416:80.5,66.9
+[WARRIOR] do 1712 Cyclonian | Bring the items on Bath'rah's Parchment to Bath'rah the Windwatcher… @ 1416:35.7,51.0
+[WARRIOR] turnin 1712 Cyclonian | Bath'rah the Windwatcher @ 1416:80.5,66.9
+[WARRIOR] accept 1713 The Summoning | Bath'rah the Windwatcher @ 1416:80.5,66.9
+[WARRIOR] turnin 1713 The Summoning | Bath'rah the Windwatcher @ 1416:80.5,66.9
+[WARRIOR] accept 1792 Whirlwind Weapon | Bath'rah the Windwatcher @ 1416:80.5,66.9
+[WARRIOR] turnin 1792 Whirlwind Weapon | Bath'rah the Windwatcher @ 1416:80.5,66.9
+[WARLOCK] note Class quests: Seeking Strahad (level 30)
+[WARLOCK] accept 1798 Seeking Strahad | Gakin the Darkbinder @ 1453:39.2,85.2
+[WARLOCK] turnin 1798 Seeking Strahad | Strahad Farsan @ 1413:62.6,35.5
+[WARLOCK] accept 1758 Tome of the Cabal | Strahad Farsan @ 1413:62.6,35.5
+[WARLOCK] turnin 1758 Tome of the Cabal | Krom Stoutarm @ 1455:74.2,9.4
+[WARLOCK] accept 1802 Tome of the Cabal | Krom Stoutarm @ 1455:74.2,9.4
+[WARLOCK] do 1802 Tome of the Cabal | Retrieve the Moldy Tome and Tattered Manuscript for Krom Stoutarm in… @ 1424:27.8,72.8
+[WARLOCK] turnin 1802 Tome of the Cabal | Krom Stoutarm @ 1455:74.2,9.4
+[WARLOCK] accept 1804 Tome of the Cabal | Krom Stoutarm @ 1455:74.2,9.4
+[WARLOCK] do 1804 Tome of the Cabal | Bring the Reconstructed Tome and 3 Rods of Channeling to Strahad… @ 1437:49.3,47.5
+[WARLOCK] turnin 1804 Tome of the Cabal | Strahad Farsan @ 1413:62.6,35.5
+[WARLOCK] accept 1795 The Binding | Strahad Farsan @ 1413:62.6,35.5
+[WARLOCK] turnin 1795 The Binding | Strahad Farsan @ 1413:62.6,35.5
+[MAGE] note Class quests: Journey to the Marsh (level 30)
+[MAGE] accept 1947 Journey to the Marsh | Jennea Cannon @ 1453:49.6,85.8
+[MAGE] turnin 1947 Journey to the Marsh | Tabetha @ 1445:46.1,57.1
+[MAGE] accept 1949 Hidden Secrets | Tabetha @ 1445:46.1,57.1
+[MAGE] turnin 1949 Hidden Secrets | Magus Tirth @ 1441:78.3,75.7
+[MAGE] accept 1950 Get the Scoop | Magus Tirth @ 1441:78.3,75.7
+[MAGE] turnin 1950 Get the Scoop | Magus Tirth @ 1441:78.3,75.7
+[MAGE] accept 1951 Rituals of Power | Magus Tirth @ 1441:78.3,75.7
+[MAGE] turnin 1951 Rituals of Power | Tabetha @ 1445:46.1,57.1
+[MAGE] accept 1952 Mage's Wand | Tabetha @ 1445:46.1,57.1
+[MAGE] turnin 1952 Mage's Wand | Tabetha @ 1445:46.1,57.1
+[MAGE] note Class quests: Items of Power (level 30)
+[MAGE] accept 1948 Items of Power | Tabetha @ 1445:46.1,57.1
+[MAGE] do 1948 Items of Power | Bring 1 Jade and the Bolt Charged Bramble to Tabetha in Dustwallow… @ 1445:43.9,34.5
+[MAGE] turnin 1948 Items of Power | Tabetha @ 1445:46.1,57.1
 note Travel to Hillsbrad Foothills
 accept 559 Farren's Proof | Lieutenant Farren Orinelle @ 1424:51.5,58.4
 accept 98463 Talk of the Town | Barkeep Kelly @ 1424:51.6,58.6
@@ -1688,6 +2955,30 @@ turnin 690 Malin's Request | Skuerto @ 1417:46.6,47.0
 accept 681 Northfold Manor | Captain Nials @ 1417:45.8,47.6
 do 681 Northfold Manor | Kill 10 Syndicate Highwaymen and 6 Syndicate Mercenaries. @ 1417:33.6,29.2
 turnin 681 Northfold Manor | Captain Nials @ 1417:45.8,47.6
+[WARLOCK] note Class quests: In Search of Menara Voidrender (level 31)
+[WARLOCK] accept 4737 In Search of Menara Voidrender | Zevrost @ 1454:48.5,45.4
+[WARLOCK] turnin 4737 In Search of Menara Voidrender | Menara Voidrender @ 1413:62.5,35.5
+[WARLOCK] note Class quests: In Search of Menara Voidrender (level 31)
+[WARLOCK] accept 4738 In Search of Menara Voidrender | Demisette Cloyce @ 1453:39.2,85.0
+[WARLOCK] turnin 4738 In Search of Menara Voidrender | Menara Voidrender @ 1413:62.5,35.5
+[WARLOCK] note Class quests: Components for the Enchanted Gold Bloodrobe (level 31)
+[WARLOCK] accept 1796 Components for the Enchanted Gold Bloodrobe | Menara Voidrender @ 1413:62.5,35.5
+[WARLOCK] turnin 1796 Components for the Enchanted Gold Bloodrobe | Menara Voidrender @ 1413:62.5,35.5
+[WARLOCK] accept 4781 Components for the Enchanted Gold Bloodrobe | Menara Voidrender @ 1413:62.5,35.5
+[WARLOCK] do 4781 Components for the Enchanted Gold Bloodrobe | Bring a Gold Bar to Xizk Goodstitch in Stranglethorn Vale. @ 1413:51.3,54.9
+[WARLOCK] turnin 4781 Components for the Enchanted Gold Bloodrobe | Xizk Goodstitch @ 1434:28.7,76.9
+[WARLOCK] accept 4782 Components for the Enchanted Gold Bloodrobe | Xizk Goodstitch @ 1434:28.7,76.9
+[WARLOCK] turnin 4782 Components for the Enchanted Gold Bloodrobe | Menara Voidrender @ 1413:62.5,35.5
+[WARLOCK] accept 4783 Components for the Enchanted Gold Bloodrobe | Menara Voidrender @ 1413:62.5,35.5
+[WARLOCK] do 4783 Components for the Enchanted Gold Bloodrobe | Bring 10 Vials of Hatefury Blood and 1 Lesser Infernal Stone to… @ 1443:75.3,21.3
+[WARLOCK] turnin 4783 Components for the Enchanted Gold Bloodrobe | Menara Voidrender @ 1413:62.5,35.5
+[WARLOCK] accept 4784 Components for the Enchanted Gold Bloodrobe | Menara Voidrender @ 1413:62.5,35.5
+[WARLOCK] do 4784 Components for the Enchanted Gold Bloodrobe | Bring some Fine Gold Thread, 2 Smoldering Coals, and a Soul Shard to… @ 1417:25.8,30.6
+[WARLOCK] turnin 4784 Components for the Enchanted Gold Bloodrobe | Menara Voidrender @ 1413:62.5,35.5
+[WARLOCK] accept 4785 Fine Gold Thread | Xizk Goodstitch @ 1434:28.7,76.9
+[WARLOCK] turnin 4785 Fine Gold Thread | Xizk Goodstitch @ 1434:28.7,76.9
+[WARLOCK] accept 4786 The Completed Robe | Menara Voidrender @ 1413:62.5,35.5
+[WARLOCK] turnin 4786 The Completed Robe | Menara Voidrender @ 1413:62.5,35.5
 [DUNGEON721] note Dungeon: Gnomeregan, levels 29 to 38. Not for you? Skip this dungeon in the ... menu.
 [DUNGEON721] accept 2924 Essential Artificials | Klockmort Spannerspan @ 1455:67.9,46.1
 [DUNGEON721] accept 2929 The Grand Betrayal | High Tinker Mekkatorque @ 1455:68.8,49.0
@@ -1860,6 +3151,52 @@ do 718 Mirages | Retrieve the Supply Crate for Sigrun Ironhew. @ 1418:66.9,23.4
 turnin 718 Mirages | Sigrun Ironhew @ 1418:53.8,43.3
 do 711 Study of the Elements: Rock | Bring 3 Large Stone Slabs to Lotwil Veriatus in the Badlands. @ 1418:40.5,78.3
 turnin 711 Study of the Elements: Rock | Lotwil Veriatus @ 1418:25.9,44.9
+[PALADIN] note Class quests: The Broken Hammer (level 35)
+[PALADIN] accept 79939 The Broken Hammer | Broken Warhammer @ 1443:52.7,84.8
+[PALADIN] turnin 79939 The Broken Hammer | Katherine the Pure @ 1453:48.5,49.1
+[DWARF,HUMAN,PALADIN] accept 79940 A Lost Brother | Katherine the Pure @ 1453:48.5,49.1
+[DWARF,HUMAN,PALADIN] turnin 79940 A Lost Brother | Katherine the Pure @ 1453:48.5,49.1
+[PALADIN] note Class quests: Battle at the Mannoroc Coven (level 35)
+[PALADIN] accept 96438 Battle at the Mannoroc Coven | Katherine the Pure @ 1453:48.5,49.1
+[PALADIN] turnin 96438 Battle at the Mannoroc Coven | Broken Warhammer @ 1443:52.7,84.8
+[WARLOCK] note Class quests: Shard of a Felhound (level 35)
+[WARLOCK] accept 4962 Shard of a Felhound | Acolyte Wytula @ 1413:62.6,35.3
+[WARLOCK] turnin 4962 Shard of a Felhound | Menara Voidrender @ 1413:62.5,35.5
+[WARLOCK] note Class quests: Shard of an Infernal (level 35)
+[WARLOCK] accept 4963 Shard of an Infernal | Acolyte Magaz @ 1413:62.6,35.2
+[WARLOCK] turnin 4963 Shard of an Infernal | Menara Voidrender @ 1413:62.5,35.5
+[WARLOCK] note Class quests: Knowledge of the Orb of Orahil (level 35)
+[WARLOCK] accept 4965 Knowledge of the Orb of Orahil | Briarthorn @ 1455:50.4,5.7
+[WARLOCK] turnin 4965 Knowledge of the Orb of Orahil | Menara Voidrender @ 1413:62.5,35.5
+[WARLOCK] note Class quests: Knowledge of the Orb of Orahil (level 35)
+[WARLOCK] accept 4967 Knowledge of the Orb of Orahil | Zevrost @ 1454:48.5,45.4
+[WARLOCK] turnin 4967 Knowledge of the Orb of Orahil | Menara Voidrender @ 1413:62.5,35.5
+[WARLOCK] note Class quests: Fragments of the Orb of Orahil (level 35)
+[WARLOCK] accept 1799 Fragments of the Orb of Orahil | Menara Voidrender @ 1413:62.5,35.5
+[WARLOCK] do 1799 Fragments of the Orb of Orahil | Speak to Menara's acolytes inside the tower above Ratchet and choose… @ 1443:80.3,77.0
+[WARLOCK] turnin 1799 Fragments of the Orb of Orahil | Tabetha @ 1445:46.1,57.1
+[WARLOCK] accept 4961 Cleansing of the Orb of Orahil | Tabetha @ 1445:46.1,57.1
+[WARLOCK] turnin 4961 Cleansing of the Orb of Orahil | Tabetha @ 1445:46.1,57.1
+[WARLOCK] accept 4976 Returning the Cleansed Orb | Tabetha @ 1445:46.1,57.1
+[WARLOCK] turnin 4976 Returning the Cleansed Orb | Menara Voidrender @ 1413:62.5,35.5
+[WARLOCK] accept 4964 The Completed Orb of Dar'Orahil | Menara Voidrender @ 1413:62.5,35.5
+[WARLOCK] turnin 4964 The Completed Orb of Dar'Orahil | Menara Voidrender @ 1413:62.5,35.5
+[WARLOCK] accept 4975 The Completed Orb of Noh'Orahil | Menara Voidrender @ 1413:62.5,35.5
+[WARLOCK] turnin 4975 The Completed Orb of Noh'Orahil | Menara Voidrender @ 1413:62.5,35.5
+[MAGE] note Class quests: Return to the Marsh (level 35)
+[MAGE] accept 1953 Return to the Marsh | Anastasia Hartwell @ 1458:85.1,10.0
+[MAGE] turnin 1953 Return to the Marsh | Tabetha @ 1445:46.1,57.1
+[MAGE] accept 1954 The Infernal Orb | Tabetha @ 1445:46.1,57.1
+[MAGE] do 1954 The Infernal Orb | Bring an Infernal Orb to Tabetha in Dustwallow Marsh. @ 1443:80.3,77.0
+[MAGE] turnin 1954 The Infernal Orb | Tabetha @ 1445:46.1,57.1
+[MAGE] accept 1955 The Exorcism | Tabetha @ 1445:46.1,57.1
+[MAGE] turnin 1955 The Exorcism | Tabetha @ 1445:46.1,57.1
+[MAGE] accept 1956 Power in Uldaman | Tabetha @ 1445:46.1,57.1
+[MAGE] turnin 1956 Power in Uldaman | Tabetha @ 1445:46.1,57.1
+[MAGE] accept 1957 Mana Surges | Tabetha @ 1445:46.1,57.1
+[MAGE] turnin 1957 Mana Surges | Tabetha @ 1445:46.1,57.1
+[MAGE] accept 1958 Celestial Power | Tabetha @ 1445:46.1,57.1
+[MAGE] turnin 1958 Celestial Power | Tabetha @ 1445:46.1,57.1
 level 36 | Run Scarlet Monastery (Tirisfal Glades) with a group, or kill monsters in this zone, until level 36
 accept 733 Scrounging | Sigrun Ironhew @ 1418:53.8,43.3
 do 733 Scrounging | Get 7 pieces of Scrap Metal for Sigrun. @ 1418:10.6,77.6
@@ -1930,6 +3267,9 @@ do 196 Raptor Mastery | Hemet Nesingwary wants you to kill 10 Jungle Stalkers. @
 do 600 Venture Company Mining | Bring 10 Singing Blue Crystals to Crank Fizzlebub in Booty Bay. @ 1434:41.4,43.8
 turnin 196 Raptor Mastery | Hemet Nesingwary @ 1434:35.7,10.8
 turnin 600 Venture Company Mining | Crank Fizzlebub @ 1434:27.1,77.2
+[SHAMAN] note Class quests: Challenge of the Desert Wolf (level 37)
+[SHAMAN] accept 95753 Challenge of the Desert Wolf | Odd Totem @ 1446:43.0,41.2
+[SHAMAN] turnin 95753 Challenge of the Desert Wolf | Odd Totem @ 1446:45.6,37.8
 note Travel to Stormwind City
 turnin 1245 The Missing Diplomat | Elling Trias @ 1453:66.0,74.1
 accept 1246 The Missing Diplomat | Elling Trias @ 1453:66.0,74.1
@@ -1967,6 +3307,27 @@ do 621 Zanzil's Secret | Bring 12 samples of Zanzil's Mixture to Crank Fizzlebub
 do 609 Voodoo Dues | Bring Maury's Clubbed Foot, Jon-Jon's Golden Spyglass, and Chucky's… @ 1434:34.9,51.8
 turnin 609 Voodoo Dues | "Sea Wolf" MacKinley @ 1434:27.8,77.1
 turnin 621 Zanzil's Secret | Crank Fizzlebub @ 1434:27.1,77.2
+[NIGHTELF,DRUID] note Class quests: Wisdom of the Guardians (level 40)
+[NIGHTELF,DRUID] accept 81924 Wisdom of the Guardians | Tyrisius @ 1444:57.2,69.0
+[NIGHTELF,DRUID] turnin 81924 Wisdom of the Guardians | Tyrisius @ 1444:57.2,69.0
+[DWARF,HUMAN,PALADIN] note Class quests: The Tome of Nobility (level 40)
+[DWARF,HUMAN,PALADIN] accept 4485 The Tome of Nobility | Arthur the Faithful @ 1453:49.6,49.8
+[DWARF,HUMAN,PALADIN] turnin 4485 The Tome of Nobility | Duthorian Rall @ 1453:50.5,47.5
+[DWARF,HUMAN,PALADIN] note Class quests: The Tome of Nobility (level 40)
+[DWARF,HUMAN,PALADIN] accept 4486 The Tome of Nobility | Brandur Ironhammer @ 1455:23.1,6.1
+[DWARF,HUMAN,PALADIN] turnin 4486 The Tome of Nobility | Duthorian Rall @ 1453:50.5,47.5
+[WARLOCK] note Class quests: Summon Felsteed (level 40)
+[WARLOCK] accept 4487 Summon Felsteed | Briarthorn @ 1455:50.4,5.7
+[WARLOCK] turnin 4487 Summon Felsteed | Strahad Farsan @ 1413:62.6,35.5
+[WARLOCK] note Class quests: Summon Felsteed (level 40)
+[WARLOCK] accept 4488 Summon Felsteed | Demisette Cloyce @ 1453:39.2,85.0
+[WARLOCK] turnin 4488 Summon Felsteed | Strahad Farsan @ 1413:62.6,35.5
+[WARLOCK] note Class quests: Summon Felsteed (level 40)
+[WARLOCK] accept 4490 Summon Felsteed | Strahad Farsan @ 1413:62.6,35.5
+[WARLOCK] turnin 4490 Summon Felsteed | Strahad Farsan @ 1413:62.6,35.5
+[DWARF,HUMAN,PALADIN] note Class quests: The Tome of Nobility (level 40)
+[DWARF,HUMAN,PALADIN] accept 1661 The Tome of Nobility | Duthorian Rall @ 1453:50.5,47.5
+[DWARF,HUMAN,PALADIN] turnin 1661 The Tome of Nobility | Duthorian Rall @ 1453:50.5,47.5
 note Take the boat from Menethil Harbor (Wetlands) to Theramore, or from Stormwind Harbor to Auberdine, then head for Feralas
 learnflight 31 Learn the flight point: Thalanaar, Feralas @ 1444:89.5,45.9
 learnflight 41 Learn the flight point: Feathermoon, Feralas @ 1444:30.3,43.3
@@ -2041,6 +3402,10 @@ level 42 | Run Uldaman (Badlands) with a group, or kill monsters in this zone, u
 accept 2781 WANTED: Caliph Scorpidsting | Wanted Poster @ 1446:51.8,27.0
 do 2781 WANTED: Caliph Scorpidsting | Bring the head of Caliph Scorpidsting to Chief Engineer Bilgewhizzle… @ 1446:61.8,38.2
 turnin 2781 WANTED: Caliph Scorpidsting | Chief Engineer Bilgewhizzle @ 1446:52.5,28.5
+[MAGE] note Class quests: A Lesson in Literacy (level 42)
+[MAGE] accept 82084 A Lesson in Literacy | Owen Thadd @ 1458:73.4,33.0
+[MAGE] do 82084 A Lesson in Literacy | Track down and collect the spellbook materials requested by the… @ 1425:39.1,52.6
+[MAGE] turnin 82084 A Lesson in Literacy | Owen Thadd @ 1458:73.4,33.0
 note Travel to Feralas
 accept 2821 The Mark of Quality | Pratt McGrubben @ 1444:30.6,42.7
 [DRUID,HUNTER,ROGUE] accept 82657 Wild Leather Vest | Pratt McGrubben @ 1444:30.6,42.7
@@ -2059,6 +3424,9 @@ level 44 | Run Uldaman (Badlands) with a group, or kill monsters in this zone, u
 accept 7733 Improved Quality | Pratt McGrubben @ 1444:30.6,42.7
 do 7733 Improved Quality | Bring 10 Rage Scar Yeti Hides to Pratt McGrubben at Feathermoon… @ 1444:53.8,32.0
 turnin 7733 Improved Quality | Pratt McGrubben @ 1444:30.6,42.7
+[PALADIN] note Class quests: The Price of Hope (level 44)
+[PALADIN] accept 82135 The Price of Hope | Aeonas the Vindicated @ 1448:45.0,52.0
+[PALADIN] turnin 82135 The Price of Hope | Katherine the Pure @ 1453:48.5,49.1
 note Travel to Tanaris
 accept 97530 Dunemaul Dues | Security Chief Bilgewhizzle @ 1446:67.1,23.9
 accept 3161 Gahz'ridian | Marvon Rivetseeker @ 1446:52.7,45.9
@@ -2075,6 +3443,40 @@ turnin 2605 The Thirsty Goblin | Marin Noggenfogger @ 1446:51.8,28.7
 accept 2606 In Good Taste | Marin Noggenfogger @ 1446:51.8,28.7
 turnin 5863 The Dunemaul Compound | Andi Lynn @ 1446:52.8,27.4
 turnin 2606 In Good Taste | Sprinkle @ 1446:51.1,26.9
+[PALADIN] note Class quests: In Search of Aeonas (level 45)
+[PALADIN] accept 96476 In Search of Aeonas | Katherine the Pure @ 1453:48.5,49.1
+[PALADIN] turnin 96476 In Search of Aeonas | Aeonas the Vindicated @ 1448:45.0,52.0
+[ROGUE] note Class quests: Best Laid Plans (level 45)
+[ROGUE] accept 80453 Best Laid Plans | Fahrad @ 1416:84.5,80.3
+[ROGUE] turnin 80453 Best Laid Plans | Zan Shivsproket @ 1416:86.0,80.0
+[ROGUE] note Class quests: One Last Drop (level 45)
+[ROGUE] accept 80454 One Last Drop | Zan Shivsproket @ 1416:86.0,80.0
+[ROGUE] turnin 80454 One Last Drop | Dead Drop @ 1421:47.1,71.1
+[ROGUE] note Class quests: Biding Our Time (level 45)
+[ROGUE] accept 80455 Biding Our Time | Dead Drop @ 1421:47.1,71.1
+[ROGUE] turnin 80455 Biding Our Time | Fahrad @ 1416:84.5,80.3
+[ROGUE] note Class quests: Fool Me Twice (level 45)
+[ROGUE] accept 80526 Fool Me Twice | Fahrad @ 1416:84.5,80.3
+[ROGUE] turnin 80526 Fool Me Twice | Fahrad @ 1416:84.5,80.3
+[ROGUE] accept 80411 The Talisman of Kazdor | Fahrad @ 1416:84.5,80.3
+[ROGUE] turnin 80411 The Talisman of Kazdor | Fahrad @ 1416:84.5,80.3
+[PALADIN] note Class quests: The Mysterious Merchant (level 45)
+[PALADIN] accept 81764 The Mysterious Merchant | Katherine the Pure @ 1453:48.5,49.1
+[PALADIN] turnin 81764 The Mysterious Merchant | Elrick @ 1445:66.4,45.4
+[PALADIN] note Class quests: Elrick, Paladin of the Silver Hand (level 45)
+[PALADIN] accept 81765 Elrick, Paladin of the Silver Hand | Elrick @ 1445:66.4,45.4
+[PALADIN] turnin 81765 Elrick, Paladin of the Silver Hand | Innkeeper Janene @ 1445:66.6,45.2
+[PALADIN] note Class quests: Materials of Significance (level 45)
+[PALADIN] accept 81790 Materials of Significance | Gregory @ 1448:44.6,52.0
+[PALADIN] do 81790 Materials of Significance | Use the hints in Gregory's Note to determine where to find the… @ 1448:44.5,41.2
+[PALADIN] turnin 81790 Materials of Significance | Gregory @ 1448:44.6,52.0
+[PALADIN] note Class quests: The Ritual (level 45)
+[PALADIN] accept 81885 The Ritual | Aeonas the Vindicated @ 1448:45.0,52.0
+[PALADIN] turnin 81885 The Ritual | Aeonas the Vindicated @ 1448:45.0,52.0
+[DRUID,HUNTER] note Class quests: Brought to Heel (level 45)
+[DRUID,HUNTER] accept 81919 Brought to Heel | Bloodmage Lynnore @ 1419:50.6,14.3
+[DRUID,HUNTER] do 81919 Brought to Heel | Bring the fel lifeblood of Calefactus the Unleashed to Bloodmage… @ 1419:47.8,38.0
+[DRUID,HUNTER] turnin 81919 Brought to Heel | Bloodmage Lynnore @ 1419:50.6,14.3
 note Travel to Azshara
 learnflight 64 Learn the flight point: Talrendis Point, Azshara @ 1447:11.9,77.5
 accept 5535 Spiritual Unrest | Loh'atu @ 1447:11.4,78.2
@@ -2264,6 +3666,113 @@ accept 4906 Further Corruption | Eridan Bluewind @ 1448:51.4,81.5
 turnin 5155 Forces of Jaedenar | Greta Mosshoof @ 1448:51.2,82.1
 do 4906 Further Corruption | Eridan Bluewind in Felwood wants you to kill 8 Jadefire Hellcallers… @ 1448:42.1,18.7
 turnin 4906 Further Corruption | Eridan Bluewind @ 1448:51.4,81.5
+[ROGUE] note Class quests: A Simple Request (level 50)
+[ROGUE] accept 8233 A Simple Request | Ormok @ 1454:43.9,54.6
+[ROGUE] turnin 8233 A Simple Request | Lord Jorach Ravenholdt @ 1416:86.0,78.9
+[ROGUE] note Class quests: Sealed Azure Bag (level 50)
+[ROGUE] accept 8234 Sealed Azure Bag | Lord Jorach Ravenholdt @ 1416:86.0,78.9
+[ROGUE] do 8234 Sealed Azure Bag | Retrieve the Sealed Azure Bag from the Timbermaw Shaman in Azshara… @ 1447:44.8,22.5
+[ROGUE] turnin 8234 Sealed Azure Bag | Archmage Xylem @ 1447:29.2,40.2
+[ROGUE] accept 8235 Encoded Fragments | Archmage Xylem @ 1447:29.2,40.2
+[ROGUE] do 8235 Encoded Fragments | Bring 10 Encoded Fragments to Archmage Xylem in Azshara. @ 1447:53.2,32.7
+[ROGUE] turnin 8235 Encoded Fragments | Archmage Xylem @ 1447:29.2,40.2
+[ROGUE] accept 8236 The Azure Key | Archmage Xylem @ 1447:29.2,40.2
+[ROGUE] turnin 8236 The Azure Key | Lord Jorach Ravenholdt @ 1416:86.0,78.9
+[ROGUE] note Class quests: Junkboxes Needed (level 50)
+[ROGUE] accept 8249 Junkboxes Needed | Fahrad @ 1416:84.5,80.3
+[ROGUE] do 8249 Junkboxes Needed | Finish the objectives @ 1459:51.3,7.0
+[ROGUE] turnin 8249 Junkboxes Needed | Fahrad @ 1416:84.5,80.3
+[MAGE] note Class quests: Magecraft (level 50)
+[MAGE] accept 8250 Magecraft | Thurston Xane @ 1456:25.2,21.0
+[MAGE] turnin 8250 Magecraft | Sanath Lim-yo @ 1447:28.1,50.1
+[MAGE] accept 8251 Magic Dust | Archmage Xylem @ 1447:29.2,40.2
+[MAGE] do 8251 Magic Dust | Bring 10 Glittering Dust to Archmage Xylem. @ 1447:58.6,28.5
+[MAGE] turnin 8251 Magic Dust | Archmage Xylem @ 1447:29.2,40.2
+[MAGE] accept 8252 The Siren's Coral | Archmage Xylem @ 1447:29.2,40.2
+[MAGE] do 8252 The Siren's Coral | Collect 6 Enchanted Coral and return them to Archmage Xylem. @ 1447:44.4,53.9
+[MAGE] turnin 8252 The Siren's Coral | Archmage Xylem @ 1447:29.2,40.2
+[MAGE] accept 8253 Destroy Morphaz | Archmage Xylem @ 1447:29.2,40.2
+[MAGE] turnin 8253 Destroy Morphaz | Archmage Xylem @ 1447:29.2,40.2
+[PRIEST] note Class quests: Cenarion Aid (level 50)
+[PRIEST] accept 8254 Cenarion Aid | High Priestess Laurena @ 1453:49.5,44.6
+[PRIEST] turnin 8254 Cenarion Aid | Ogtinc @ 1447:42.4,42.6
+[PRIEST] accept 8255 Of Coursers We Know | Ogtinc @ 1447:42.4,42.6
+[PRIEST] do 8255 Of Coursers We Know | Acquire 4 Healthy Courser Glands and bring them to Ogtinc in Azshara… @ 1447:48.0,74.7
+[PRIEST] turnin 8255 Of Coursers We Know | Ogtinc @ 1447:42.4,42.6
+[PRIEST] accept 8256 The Ichor of Undeath | Ogtinc @ 1447:42.4,42.6
+[PRIEST] do 8256 The Ichor of Undeath | Acquire an Ichor of Undeath for Ogtinc in Azshara. Ogtinc resides… @ 1447:17.3,68.5
+[PRIEST] turnin 8256 The Ichor of Undeath | Ogtinc @ 1447:42.4,42.6
+[PRIEST] accept 8257 Blood of Morphaz | Ogtinc @ 1447:42.4,42.6
+[PRIEST] turnin 8257 Blood of Morphaz | Greta Mosshoof @ 1448:51.2,82.1
+[DWARF,HUMAN,PALADIN] note Class quests: Dispelling Evil (level 50)
+[DWARF,HUMAN,PALADIN] accept 8414 Dispelling Evil | Commander Ashlam Valorfist @ 1422:42.7,84.0
+[DWARF,HUMAN,PALADIN] do 8414 Dispelling Evil | Collect 20 Minion's Scourgestones and bring them to High Priest… @ 1422:48.2,65.4
+[DWARF,HUMAN,PALADIN] turnin 8414 Dispelling Evil | High Priest Thel'danis @ 1422:52.0,83.3
+[DWARF,HUMAN,PALADIN] accept 8416 Inert Scourgestones | High Priest Thel'danis @ 1422:52.0,83.3
+[DWARF,HUMAN,PALADIN] turnin 8416 Inert Scourgestones | Commander Ashlam Valorfist @ 1422:42.7,84.0
+[DWARF,HUMAN,PALADIN] accept 8418 Forging the Mightstone | Commander Ashlam Valorfist @ 1422:42.7,84.0
+[DWARF,HUMAN,PALADIN] turnin 8418 Forging the Mightstone | Commander Ashlam Valorfist @ 1422:42.7,84.0
+[DWARF,HUMAN,PALADIN] note Class quests: Chillwind Point (level 50)
+[DWARF,HUMAN,PALADIN] accept 8415 Chillwind Point | Lord Grayson Shadowbreaker @ 1453:48.4,50.2
+[DWARF,HUMAN,PALADIN] turnin 8415 Chillwind Point | Commander Ashlam Valorfist @ 1422:42.7,84.0
+[WARRIOR] note Class quests: A Troubled Spirit (level 50)
+[WARRIOR] accept 8417 A Troubled Spirit | Torm Ragetotem @ 1456:57.2,87.4
+[WARRIOR] turnin 8417 A Troubled Spirit | Fallen Hero of the Horde @ 1435:34.3,66.1
+[WARLOCK] note Class quests: An Imp's Request (level 50)
+[WARLOCK] accept 8419 An Imp's Request | Demisette Cloyce @ 1453:39.2,85.0
+[WARLOCK] do 8419 An Imp's Request | Bring a piece of felcloth to Impsy in Felwood. @ 1448:36.8,56.7
+[WARLOCK] turnin 8419 An Imp's Request | Impsy @ 1448:41.4,45.0
+[WARLOCK] accept 8421 The Wrong Stuff | Impsy @ 1448:41.4,45.0
+[WARLOCK] do 8421 The Wrong Stuff | Bring 10 Rotting Wood and 4 Bloodvenom Essence to Impsy in Felwood. @ 1448:42.2,46.5
+[WARLOCK] turnin 8421 The Wrong Stuff | Impsy @ 1448:41.4,45.0
+[WARLOCK] accept 8422 Trolls of a Feather | Impsy @ 1448:41.4,45.0
+[WARLOCK] turnin 8422 Trolls of a Feather | Impsy @ 1448:41.4,45.0
+[WARLOCK] note Class quests: Hot and Itchy (level 50)
+[WARLOCK] accept 8420 Hot and Itchy | Impsy @ 1448:41.4,45.0
+[WARLOCK] do 8420 Hot and Itchy | Bring a piece of felcloth to Impsy in Felwood. @ 1448:36.8,56.7
+[WARLOCK] turnin 8420 Hot and Itchy | Impsy @ 1448:41.4,45.0
+[WARLOCK] accept 8421 The Wrong Stuff | Impsy @ 1448:41.4,45.0
+[WARLOCK] do 8421 The Wrong Stuff | Bring 10 Rotting Wood and 4 Bloodvenom Essence to Impsy in Felwood. @ 1448:42.2,46.5
+[WARLOCK] turnin 8421 The Wrong Stuff | Impsy @ 1448:41.4,45.0
+[WARLOCK] accept 8422 Trolls of a Feather | Impsy @ 1448:41.4,45.0
+[WARLOCK] turnin 8422 Trolls of a Feather | Impsy @ 1448:41.4,45.0
+[WARRIOR] note Class quests: Warrior Kinship (level 50)
+[WARRIOR] accept 8423 Warrior Kinship | Fallen Hero of the Horde @ 1435:34.3,66.1
+[WARRIOR] do 8423 Warrior Kinship | Kill 7 Helboar in the Blasted Lands and return to the Fallen Hero of… @ 1419:52.0,53.2
+[WARRIOR] turnin 8423 Warrior Kinship | Fallen Hero of the Horde @ 1435:34.3,66.1
+[WARRIOR] accept 8424 War on the Shadowsworn | Fallen Hero of the Horde @ 1435:34.3,66.1
+[WARRIOR] do 8424 War on the Shadowsworn | Slaughter the Shadowsworn in the Blasted Lands and return to the… @ 1419:65.2,34.0
+[WARRIOR] turnin 8424 War on the Shadowsworn | Fallen Hero of the Horde @ 1435:34.3,66.1
+[WARRIOR] accept 8425 Voodoo Feathers | Fallen Hero of the Horde @ 1435:34.3,66.1
+[WARRIOR] turnin 8425 Voodoo Feathers | Fallen Hero of the Horde @ 1435:34.3,66.1
+[DRUID] note Class quests: Torwa Pathfinder (level 50)
+[DRUID] accept 9063 Torwa Pathfinder | Turak Runetotem @ 1448:61.9,24.5
+[DRUID] turnin 9063 Torwa Pathfinder | Torwa Pathfinder @ 1449:71.6,76.0
+[DRUID] accept 9052 Bloodpetal Poison | Torwa Pathfinder @ 1449:71.6,76.0
+[DRUID] do 9052 Bloodpetal Poison | Collect 8 Bloodcap and 8 Gorishi Stings, and return to Torwa… @ 1449:48.1,75.1
+[DRUID] turnin 9052 Bloodpetal Poison | Torwa Pathfinder @ 1449:71.6,76.0
+[DRUID] accept 9051 Toxic Test | Torwa Pathfinder @ 1449:71.6,76.0
+[DRUID] turnin 9051 Toxic Test | Torwa Pathfinder @ 1449:71.6,76.0
+[DRUID] accept 9053 A Better Ingredient | Torwa Pathfinder @ 1449:71.6,76.0
+[DRUID] turnin 9053 A Better Ingredient | Torwa Pathfinder @ 1449:71.6,76.0
+[WARLOCK] note Class quests: Flawless Fel Essence (level 50)
+[WARLOCK] accept 7602 Flawless Fel Essence | Impsy @ 1448:41.4,45.0
+[WARLOCK] do 7602 Flawless Fel Essence | Impsy in Felwood has asked that you bring him three Flawless Fel… @ 1448:38.6,50.9
+[WARLOCK] turnin 7602 Flawless Fel Essence | Impsy @ 1448:41.4,45.0
+[WARLOCK] accept 7603 Kroshius' Infernal Core | Impsy @ 1448:41.4,45.0
+[WARLOCK] do 7603 Kroshius' Infernal Core | Search Shatter Scar Vale in Felwood for the remains of Kroshius. When… @ 1448:45.7,34.8
+[WARLOCK] turnin 7603 Kroshius' Infernal Core | Niby the Almighty @ 1448:41.4,44.9
+[HUNTER] note Class quests: The Hunter's Charm (level 50)
+[HUNTER] accept 8151 The Hunter's Charm | Kary Thunderhorn @ 1456:58.5,88.3
+[HUNTER] turnin 8151 The Hunter's Charm | Ogtinc @ 1447:42.4,42.6
+[HUNTER] accept 8153 Courser Antlers | Ogtinc @ 1447:42.4,42.6
+[HUNTER] do 8153 Courser Antlers | Bring a pair of Perfect Courser Antlers to Ogtinc in Azshara. Ogtinc… @ 1447:48.0,74.7
+[HUNTER] turnin 8153 Courser Antlers | Ogtinc @ 1447:42.4,42.6
+[HUNTER] accept 8231 Wavethrashing | Ogtinc @ 1447:42.4,42.6
+[HUNTER] do 8231 Wavethrashing | Bring 6 Wavethrasher Scales to Ogtinc in Azshara. Ogtinc resides atop… @ 1447:69.2,73.0
+[HUNTER] turnin 8231 Wavethrashing | Ogtinc @ 1447:42.4,42.6
+[HUNTER] accept 8232 The Green Drake | Ogtinc @ 1447:42.4,42.6
+[HUNTER] turnin 8232 The Green Drake | Ogtinc @ 1447:42.4,42.6
 level 51 | Run The Temple of Atal'Hakkar (Swamp of Sorrows) with a group, or kill monsters in this zone, until level 51
 accept 86577 A Sampling of Putrescence | Kelek Skykeeper @ 1448:51.1,81.8
 accept 8462 Speak to Nafien | Grazle @ 1448:50.9,85.0
@@ -2423,6 +3932,9 @@ turnin 8282 Noggle's Lost Satchel | Noggle Ficklespragg @ 1451:51.6,38.5
 level 55 | Run Blackrock Depths (Searing Gorge) with a group, or kill monsters in this zone, until level 55
 accept 8285 The Deserter | Geologist Larksbane @ 1451:49.7,37.5
 turnin 8285 The Deserter | Hermit Ortell @ 1451:67.2,69.8
+[WARRIOR] note Class quests: Beach Bot (level 55)
+[WARRIOR] accept 84135 Beach Bot | Half-Buried Mech @ 1446:59.2,91.5
+[WARRIOR] turnin 84135 Beach Bot | Access Hatch @ 1446:59.3,91.5
 level 56 | Run Lower Blackrock Spire or Dire Maul with a group, or kill monsters in this zone, until level 56
 accept 8279 The Twilight Lexicon | Hermit Ortell @ 1451:67.2,69.8
 accept 8719 Bladesing the Elder | Elder Bladesing @ 1451:49.0,37.7
@@ -2524,6 +4036,9 @@ turnin 6182 The First and the Last | Master Mathias Shaw @ 1453:78.3,70.7
 accept 6183 Honor the Dead | Master Mathias Shaw @ 1453:78.3,70.7
 turnin 6183 Honor the Dead | Master Mathias Shaw @ 1453:78.3,70.7
 accept 6184 Flint Shadowmore | Master Mathias Shaw @ 1453:78.3,70.7
+[MAGE] note Class quests: Research Access (level 1)
+[MAGE] accept 97286 Research Access | Owen Thadd @ 1453:48.9,86.5
+[MAGE] turnin 97286 Research Access | Owen Thadd @ 1453:48.9,86.5
 note Travel to Western Plaguelands
 turnin 6184 Flint Shadowmore | Flint Shadowmore @ 1422:43.6,84.5
 accept 5533 Scholomance | Commander Ashlam Valorfist @ 1422:42.7,84.0
@@ -2601,6 +4116,42 @@ accept 84153 An Earnest Proposition | Deliana @ 1455:43.2,52.6
 turnin 84153 An Earnest Proposition | Deliana @ 1455:43.2,52.6
 accept 84154 An Earnest Proposition | Deliana @ 1455:43.2,52.6
 turnin 84154 An Earnest Proposition | Deliana @ 1455:43.2,52.6
+[WARRIOR] note Class quests: Poacher's Den (level 58)
+[WARRIOR] accept 84211 Poacher's Den | Red Bag @ 1428:53.0,24.4
+[WARRIOR] do 84211 Poacher's Den | Recover the rest of the materials and return to Nami in Everlook. @ 1428:50.8,30.2
+[WARRIOR] turnin 84211 Poacher's Den | Nami @ 1452:61.2,37.0
+[DRUID] note Class quests: An Earnest Proposition (level 58)
+[DRUID] accept 8905 An Earnest Proposition | Deliana @ 1455:43.5,52.6
+[DRUID] do 8905 An Earnest Proposition | Acquire 15 Winterspring Blood Samples and 20 gold and bring them… @ 1452:56.1,19.4
+[DRUID] turnin 8905 An Earnest Proposition | Deliana @ 1455:43.5,52.6
+[HUNTER] note Class quests: An Earnest Proposition (level 58)
+[HUNTER] accept 8906 An Earnest Proposition | Deliana @ 1455:43.5,52.6
+[HUNTER] do 8906 An Earnest Proposition | Acquire 15 Winterspring Blood Samples and 20 gold and bring them… @ 1452:56.1,19.4
+[HUNTER] turnin 8906 An Earnest Proposition | Deliana @ 1455:43.5,52.6
+[MAGE] note Class quests: An Earnest Proposition (level 58)
+[MAGE] accept 8907 An Earnest Proposition | Deliana @ 1455:43.5,52.6
+[MAGE] do 8907 An Earnest Proposition | Acquire 15 Winterspring Blood Samples and 20 gold and bring them… @ 1452:56.1,19.4
+[MAGE] turnin 8907 An Earnest Proposition | Deliana @ 1455:43.5,52.6
+[PALADIN] note Class quests: An Earnest Proposition (level 58)
+[PALADIN] accept 8908 An Earnest Proposition | Deliana @ 1455:43.5,52.6
+[PALADIN] do 8908 An Earnest Proposition | Acquire 15 Winterspring Blood Samples and 20 gold and bring them… @ 1452:56.1,19.4
+[PALADIN] turnin 8908 An Earnest Proposition | Deliana @ 1455:43.5,52.6
+[PRIEST] note Class quests: An Earnest Proposition (level 58)
+[PRIEST] accept 8909 An Earnest Proposition | Deliana @ 1455:43.5,52.6
+[PRIEST] do 8909 An Earnest Proposition | Acquire 15 Winterspring Blood Samples and 20 gold and bring them… @ 1452:56.1,19.4
+[PRIEST] turnin 8909 An Earnest Proposition | Deliana @ 1455:43.5,52.6
+[ROGUE] note Class quests: An Earnest Proposition (level 58)
+[ROGUE] accept 8910 An Earnest Proposition | Deliana @ 1455:43.5,52.6
+[ROGUE] do 8910 An Earnest Proposition | Acquire 15 Winterspring Blood Samples and 20 gold and bring them… @ 1452:56.1,19.4
+[ROGUE] turnin 8910 An Earnest Proposition | Deliana @ 1455:43.5,52.6
+[WARLOCK] note Class quests: An Earnest Proposition (level 58)
+[WARLOCK] accept 8911 An Earnest Proposition | Deliana @ 1455:43.5,52.6
+[WARLOCK] do 8911 An Earnest Proposition | Acquire 15 Winterspring Blood Samples and 20 gold and bring them… @ 1452:56.1,19.4
+[WARLOCK] turnin 8911 An Earnest Proposition | Deliana @ 1455:43.5,52.6
+[WARRIOR] note Class quests: An Earnest Proposition (level 58)
+[WARRIOR] accept 8912 An Earnest Proposition | Deliana @ 1455:43.5,52.6
+[WARRIOR] do 8912 An Earnest Proposition | Acquire 15 Winterspring Blood Samples and 20 gold and bring them… @ 1452:56.1,19.4
+[WARRIOR] turnin 8912 An Earnest Proposition | Deliana @ 1455:43.5,52.6
 note Travel to Stranglethorn Vale
 accept 8674 Winterhoof the Elder | Elder Winterhoof @ 1434:26.5,76.5
 turnin 8674 Winterhoof the Elder | Elder Winterhoof @ 1434:26.5,76.5

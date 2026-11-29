@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 _G.FantasyGlassUI = ns
-ns.version = "13.5.15"
+ns.version = "13.5.16"
 ns.author = "DustyMouse"
 
 ns.modules = {}
@@ -1698,6 +1698,7 @@ end
 
 -- What's new: shown once after an update (never on a first install, where the setup opens instead).
 ns.whatsNew = {
+    { "13.5.16", { "The built-in guides now include your class quests: pets, forms, totems, demons, stances and the rest, each chain at the level it opens. Only your class sees them, and Plan class quests in the planner window switches them off." } },
     { "13.5.15", { "The built-in guides now take you to each new flight master to learn its flight point, and the planner window's switches for dungeon runs, class quests and flight points hold for the guides too." } },
     { "13.5.14", { "Horde levelling guides: Orc and Troll, Tauren, Undead and Skyborne from 1 to 14, then Horde 14-60 with its dungeon quests. Each faction now sees only its own guides in the list." } },
     { "13.5.13", { "The Alliance 14-60 guide now takes in dungeon quests: The Deadmines, Blackfathom Deeps, The Stockade, Gnomeregan, Scarlet Monastery, Razorfen Downs, Zul'Farrak and Maraudon. Each has its quests, a group, the run and the hand-ins. Skip this dungeon in the guide's ... menu passes one; Dungeon quests in guides, in the planner window, passes them all. The guide's levels count none of them, so skipping costs you nothing.", "The Alliance 14-60 guide also goes through The Barrens and Mount Hyjal now, and takes in Wailing Caverns." } },

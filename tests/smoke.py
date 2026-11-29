@@ -10001,6 +10001,35 @@ try("Nameplates: our own bar stands in for the game's, and takes what the game p
     bar:SetStatusBarColor(0.9, 0.1, 0.1)
     if env.hooksecurefunc and got ~= nil and got ~= 0.9 then error("the color was not passed on") end
 end)
+try("13.5.16: each class's quest chains in the guides, for that class only", function()
+    local function Count(name, class)
+        local n, notes = 0, 0
+        for _, st in ipairs(ns.builtinGuides[name].steps) do
+            if st.only and st.only[class] and (st.kind == "accept" or st.kind == "turnin") then n = n + 1 end
+            if st.kind == "note" and st.only and st.only[class] and (st.text or ""):find("^Class quests") then notes = notes + 1 end
+        end
+        return n, notes
+    end
+    for _, c in ipairs({ "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }) do
+        local a, an = Count("Alliance 14-60", c)
+        local h, hn = Count("Horde 14-60", c)
+        if a < 10 or an < 3 then error("Alliance 14-60 has too few " .. c .. " class quests: " .. a) end
+        if h < 10 or hn < 3 then error("Horde 14-60 has too few " .. c .. " class quests: " .. h) end
+    end
+    -- the Aquatic Form chain: the Night Elf druid's, start to end; a Skyborne druid is not sent into it
+    local steps, seen = ns.builtinGuides["Alliance 14-60"].steps, {}
+    for _, st in ipairs(steps) do
+        if st.quest == 272 or st.quest == 5061 then
+            seen[st.quest] = true
+            if not (st.only and st.only.DRUID and st.only.NIGHTELF and not st.only.SKYBORNE) then error("the Aquatic Form chain is the Night Elf druid's") end
+        end
+    end
+    if not (seen[272] and seen[5061]) then error("Aquatic Form is in Alliance 14-60") end
+    local mage = { classFile = "MAGE", raceFile = "HUMAN" }
+    for _, st in ipairs(steps) do
+        if st.only and st.only.DRUID and ns.GuideStepMine(st, mage) then error("a mage sees a druid's class step") end
+    end
+end)
 try("13.5.14: the Horde guides ship, each faction's listed for that faction only", function()
     local HORDE = { "Orc and Troll 1-14 (Valley of Trials)", "Tauren 1-14 (Camp Narache)", "Undead 1-14 (Deathknell)",
                     "Skyborne Horde 1-14 (Zephras Isle)", "Horde 14-60" }
