@@ -331,7 +331,7 @@ ns:NewModule("auctionScan", function()
         if done or type(ahf) ~= "table" then return false end
         done = true
         button = ns:CreateButton(ahf, "Scan prices", 150, 22, Pressed)
-        button:SetPoint("TOPRIGHT", ahf, "BOTTOMRIGHT", -130, -2)       -- (under the window, left of Worth selling)
+        button:SetPoint("BOTTOMLEFT", ahf, "BOTTOMRIGHT", 6, 26)        -- (outside the right edge, just above Worth selling)
         if button.text then                                             -- (a long translation is cut, never spills over)
             pcall(button.text.SetWidth, button.text, 150 - 8)
             pcall(button.text.SetWordWrap, button.text, false)

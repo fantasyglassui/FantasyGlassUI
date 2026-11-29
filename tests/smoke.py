@@ -8479,8 +8479,8 @@ try("11.6: execute line, group practice, enemy cooldowns, upgrades, new characte
     ns.root.mainChar = keepMain
     ns.altSetupNote = nil
 end)
--- The auction house's top row is the game's own search, filter and buy buttons: our buttons sit under
--- the window (anchored to its bottom edge), never on that row.
+-- The auction house's top row is the game's own search, filter and buy buttons, and its bottom edge is where
+-- other add-ons (Auctionator) put their tabs: our buttons sit outside its right edge, level with its bottom.
 local function AuctionButtonsBelow(label, dress)
     local placed, realCreate = {}, ns.CreateButton
     ns.CreateButton = function(self, parent, text, ...)
@@ -8488,7 +8488,7 @@ local function AuctionButtonsBelow(label, dress)
         if parent == env.AuctionHouseFrame and type(b) == "table" then
             local realSet = b.SetPoint
             rawset(b, "SetPoint", function(btn, p, rel, rp, x, y)
-                placed[#placed + 1] = { text = text, p = p, rel = rel, rp = rp, y = y }
+                placed[#placed + 1] = { text = text, p = p, rel = rel, rp = rp, x = x, y = y }
                 return realSet(btn, p, rel, rp, x, y)
             end)
         end
@@ -8499,8 +8499,9 @@ local function AuctionButtonsBelow(label, dress)
     if not ok then error(err, 0) end
     if #placed == 0 then error(label .. ": no button was placed on the auction house") end
     for _, q in ipairs(placed) do
-        if q.rel ~= env.AuctionHouseFrame or q.rp ~= "BOTTOMRIGHT" or q.p ~= "TOPRIGHT" or (tonumber(q.y) or 0) > 0 then
-            error(label .. ": " .. tostring(q.text) .. " should hang under the window, not sit on its top row: "
+        if q.rel ~= env.AuctionHouseFrame or q.rp ~= "BOTTOMRIGHT" or q.p ~= "BOTTOMLEFT" or (tonumber(q.x) or 0) <= 0
+            or (tonumber(q.y) or 0) < 0 or (tonumber(q.y) or 0) > 60 then
+            error(label .. ": " .. tostring(q.text) .. " should sit outside the window's right edge, by its bottom: "
                 .. tostring(q.p) .. " to " .. tostring(q.rp) .. " " .. tostring(q.y))
         end
     end
@@ -8634,6 +8635,19 @@ try("11.7: ready me, boss notes, death recap, backups, history, templates, packs
             if ns.PriceHouseKey() ~= "Stormreach|Horde" then error("a faction change lets the key go") end
             HouseAs("Stormreach", "Neutral")
             if ns.PriceHouseKey() ~= nil then error("a neutral character has no auction house") end
+            -- WoW: Forever gives an empty realm name: still an auction house per faction (13.5.7)
+            local keepNorm = rawget(env, "GetNormalizedRealmName")
+            env.GetNormalizedRealmName = function() return "" end
+            HouseAs("", "Alliance")
+            if ns.PriceHouseKey() ~= "this realm|Alliance" then error("an empty realm name still gives a key: " .. tostring(ns.PriceHouseKey())) end
+            HouseAs("", "Horde")
+            if ns.PriceHouseKey() ~= "this realm|Horde" then error("each faction its own house with an empty realm name") end
+            env.GetNormalizedRealmName = function() return "Stormreach" end
+            HouseAs("", "Alliance")
+            if ns.PriceHouseKey() ~= "Stormreach|Alliance" then error("the normalized name stands in where it is given") end
+            env.GetNormalizedRealmName = keepNorm
+            HouseAs("", "Neutral")
+            if ns.PriceHouseKey() ~= nil then error("still no auction house for a neutral character") end
             local root = { auctionSeen = { [10] = { price = 500, day = 20261120, hist = { [20261120] = 500 } }, [11] = "junk", [12] = { price = "x" } } }
             local moved = ns.PricesMigrate(root, "Stormreach|Alliance")
             if moved ~= 1 or root.auctionSeen ~= nil or not root.prices.migrated or root.prices.houses["Stormreach|Alliance"].items[10].price ~= 500 then error("migrated once") end

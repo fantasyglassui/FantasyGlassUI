@@ -276,6 +276,7 @@ read_globals = {
     "GetReadyCheckStatus",
     "GetRealZoneText",
     "GetRealmName",
+    "GetNormalizedRealmName",
     "GetRepairAllCost",
     "GetRewardText",
     "GetRuneCooldown",

@@ -20,7 +20,13 @@ function ns.PriceHouseKey()
     local okR, realm = pcall(GetRealmName)
     local okF, faction = pcall(UnitFactionGroup, "player")
     if not okR or not okF or Secret(realm) or Secret(faction) then return nil end
-    if type(realm) ~= "string" or realm == "" or (faction ~= "Alliance" and faction ~= "Horde") then return nil end
+    -- (13.5.7) WoW: Forever gives every character an empty realm name: one auction house per faction,
+    -- known by a stand-in realm, rather than none at all (which kept no price anywhere)
+    if realm == "" then
+        local okN, norm = pcall(function() return GetNormalizedRealmName and GetNormalizedRealmName() end)
+        realm = (okN and not Secret(norm) and type(norm) == "string" and norm ~= "") and norm or "this realm"
+    end
+    if type(realm) ~= "string" or (faction ~= "Alliance" and faction ~= "Horde") then return nil end
     cachedKey = realm .. "|" .. faction
     return cachedKey
 end
