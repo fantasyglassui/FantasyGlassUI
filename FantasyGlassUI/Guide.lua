@@ -67,7 +67,11 @@ function ns.GuideParseLine(line)
     local only, after = line:match("^%[([%u%d_, ]+)%]%s*(.+)$")
     if only then
         step.only = {}
-        for word in only:gmatch("[%u%d_]+") do step.only[word] = true end
+        for word in only:gmatch("[%u%d_]+") do
+            local zone = word:match("^DUNGEON(%d+)$")       -- (13.5.12) [DUNGEON1581]: part of that dungeon's quests (its area id)
+            if zone then step.dungeonZone, step.dungeonMarked = tonumber(zone), true else step.only[word] = true end
+        end
+        if next(step.only) == nil then step.only = nil end
         line = after
     end
     local body, map, x, y = line:match("^(.-)%s*@%s*(%d+):([%d%.]+)%s*,%s*([%d%.]+)$")
@@ -145,10 +149,17 @@ function ns.GuideParse(text, name)
 end
 function ns.GuideLine(step)
     local out = step.kind
+    local words
     if type(step.only) == "table" then
-        local words = {}
+        words = {}
         for w in pairs(step.only) do words[#words + 1] = tostring(w) end
         table.sort(words)
+    end
+    if type(step.dungeonZone) == "number" then                -- (13.5.12: the dungeon's mark first)
+        words = words or {}
+        table.insert(words, 1, "DUNGEON" .. step.dungeonZone)
+    end
+    if words then
         if #words > 0 then out = "[" .. table.concat(words, ",") .. "] " .. out end
     end
     if step.quest then out = out .. " " .. step.quest .. (step.title and (" " .. step.title) or "") end
@@ -298,9 +309,20 @@ function ns.GuideStepMine(step, world)
     end
     return (not wantsClass or classOk) and (not wantsRace or raceOk)   -- (a Human Warrior step: both must fit)
 end
+-- (13.5.12) The dungeon a step belongs to (its area id): a quest step marked [DUNGEON<id>], or a run step's own.
+function ns.GuideDungeonOf(step)
+    if type(step) ~= "table" then return nil end
+    if type(step.dungeonZone) == "number" then return step.dungeonZone end
+    if ns.GUIDE_RUN_KINDS[step.kind] and type(step.zone) == "number" then return step.zone end
+    return nil
+end
+-- Dungeon quests in written guides (ns.db.guideDungeons, the planner window): off, the steps marked [DUNGEON<id>] are
+-- passed by. (A marked run step, "[DUNGEON1581] dungeon 36 1581 ...", goes with them.)
+function ns.GuideDungeonsOn() return not (type(ns.db) == "table" and ns.db.guideDungeons == false) end
 function ns.GuideStepDone(step, world, ticked)
     if ticked then return true end
     if not ns.GuideStepMine(step, world) then return true end       -- (another class's or race's step)
+    if step.dungeonMarked and not ns.GuideDungeonsOn() then return true end    -- (a written guide's: the planned route has its own switch)
     local k, q = step.kind, step.quest
     if k == "accept" then   -- (a failed quest in your log is not taken yet: abandon it and take it again, F9)
         return (world.onQuest(q, step) and not (type(world.failed) == "function" and world.failed(q, step) == true)) or world.completed(q, step)
@@ -1239,6 +1261,28 @@ function ns.GuideSkipQuest(q)
     if any then ns:GuideAdvance() end
     return any
 end
+-- (13.5.12) Skip this dungeon, in a written guide: every step of that dungeon from here on (its quests, the group and the
+-- run, the hand-ins) is passed over. (The planned route has its own, PlannerDungeons.lua, which plans again.)
+function ns.GuideSkipDungeon(step)
+    local zone = ns.GuideDungeonOf(step)
+    local st = State()
+    if zone == nil or not st or st.name == ns.GUIDE_PLANNED then return false end
+    local guide = ns:GuideGet(st.name)
+    if not (guide and type(guide.steps) == "table") then return false end
+    st.skipped = type(st.skipped) == "table" and st.skipped or {}
+    local any = false
+    for i = st.at or 1, #guide.steps do
+        if ns.GuideDungeonOf(guide.steps[i]) == zone then st.skipped[i], any = true, true end
+    end
+    if any then ns:GuideAdvance() end
+    return any
+end
+local function WrittenDungeonStep(step)
+    local st = State()
+    return st ~= nil and st.name ~= ns.GUIDE_PLANNED and ns.GuideDungeonOf(step) ~= nil
+end
+ns.GuideRegisterAction("panel", "skipGuideDungeon", "Skip this dungeon", function(step) ns.GuideSkipDungeon(step) end, WrittenDungeonStep, true)
+ns.GuideRegisterAction("step", "skipGuideDungeon", "Skip this dungeon", function(step) ns.GuideSkipDungeon(step) end, WrittenDungeonStep)
 -- Tick the step you are on off yourself (a note, or one the game cannot check), or step back one.
 function ns:GuideSkip(back)
     local st = State()

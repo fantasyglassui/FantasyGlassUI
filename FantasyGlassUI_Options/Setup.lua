@@ -370,8 +370,8 @@ local function BuildPlay(page)
         cards[style] = card
     end
     page.cards = cards
-    -- the quest guide: on or off here
-    page.guideToggle = Toggle(page, cardW + 6, -162 - 2 * 62 + 14, "questGuide", "Quest guides", "Follow a quest route one step at a time, with a panel for the step you are on and an arrow pointing to it. Nothing shows until you follow a guide.")
+    -- the quest guide: on or off here, in the empty place beside the last card (13.5.12: it sat over the card above)
+    page.guideToggle = Toggle(page, cardW + 6 + 12, -162 - 2 * 62 - 19, "questGuide", "Quest guides", "Follow a quest route one step at a time, with a panel for the step you are on and an arrow pointing to it. Nothing shows until you follow a guide.")
     Mark()
     refreshers[#refreshers + 1] = Mark
 end

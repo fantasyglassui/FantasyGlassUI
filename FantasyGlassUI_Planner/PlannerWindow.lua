@@ -133,6 +133,10 @@ local function SwitchesSection(K, G, Replan, T)
     T.soloElitesBox = Include("group", "plannerSoloElites", "Include elites my class has soloed", "Elite quests that one of your characters of this class has done alone count as Solo quests.")
     T.classQuestsBox = Include("group", "plannerClassQuests", "Plan class quests", "Your class quests go on the route at the right level, and the panel says when one is ready.")
     T.dungeonsBox = Include("group", "plannerDungeons", "Dungeon runs in my route", "When a dungeon gives more experience an hour than the quests near you, the route picks up its quests, finds a group and runs it, solo players too.")
+    -- (13.5.12) the dungeon quests in the guides you follow (Alliance 14-60 has them): no plan to make again
+    T.guideDungeonsBox = Advice("group", "guideDungeons", "Dungeon quests in guides", "In a guide with dungeon quests, such as Alliance 14-60, each dungeon's quests, the group and the run. Off, the guide passes them by; Skip this dungeon in the ... menu passes one.", function()
+        if ns.GuideAdvance then ns:GuideAdvance() end
+    end)
     T.flightsBox = Include("stops", "plannerLearnFlights", "Learn new flight points on the way", "A short way round to a flight master you do not know yet, when the route passes close.")
     T.trainerBox = Include("stops", "plannerTrainer", "Visit your trainer on the way", "A stop at your class trainer every two levels, for your new spells.")
     T.holdBox = Include("stops", "plannerHold", "Save hand-ins to level in town", "A hand-in that would take you up a level waits until the route reaches your trainer's town.")

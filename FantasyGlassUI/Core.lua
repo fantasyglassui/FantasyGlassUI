@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 _G.FantasyGlassUI = ns
-ns.version = "13.5.11"
+ns.version = "13.5.12"
 ns.author = "DustyMouse"
 
 ns.modules = {}
@@ -229,6 +229,7 @@ ns.defaults = {
     plannerGather    = true,        -- herbs and ore you have gathered before, close to the route (and a note to skin kills)
     plannerMount     = true,        -- riding at level 40: the riding trainer, your mount, and what is still to find
     plannerTomTom    = true,        -- the guide's waypoint goes to TomTom's arrow when TomTom is loaded
+    guideDungeons    = true,        -- (13.5.12) a written guide's dungeon quests ([DUNGEON<id>] steps); off, they are passed by
     guideMobArrow    = true,        -- (13.5.1) on a kill or collect step, the arrow points to the nearest quest mob (with Questie)
     plannerKeepRoute = false,       -- keep the route you planned: only Plan my route and Plan again make a new one
     plannerPlanAhead = "near",      -- (13.5.1) how far a plan reaches: near (2 hubs), far (5) or veryfar (10); planned again as you play
@@ -1698,6 +1699,7 @@ end
 
 -- What's new: shown once after an update (never on a first install, where the setup opens instead).
 ns.whatsNew = {
+    { "13.5.12", { "Setup: the Quest guides switch sits in the empty space beside the last card, not over the Collecting and crafting card.", "With class emblems as portraits, mobs and other characters without a class show their 3D model instead of the flat picture." } },
     { "13.5.11", { "Nameplate bars keep the right color: a mob's bar no longer stays gray or green after a fight or after you change the color-blind setting, and always matches the game's own color when no threat color is on it." } },
     { "13.5.10", { "The Alliance 14-60 guide no longer starts with the Night Elves' boat note for everyone: only Night Elves see it, and everyone else starts on the Westfall quests." } },
     { "13.5.9", { "Lighter while you play: nameplates check only your target's plate for the target edge, closed windows and the info bar no longer do work every frame, buff icons out of sight are left alone, and the Celestial sky holds still during fights." } },

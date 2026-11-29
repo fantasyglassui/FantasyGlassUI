@@ -414,7 +414,9 @@ local function UpdatePortrait(f)
     if p.emblem then p.emblem:Hide() end
     if not UnitExists(unit) then return end
 
-    if style == "3D" and UnitIsVisible(unit) then
+    -- (13.5.12) with class emblems, a unit with no class of ours (a mob, an NPC) shows its 3D model, not the flat picture
+    local classless = style == "CLASS" and not ns.Yes(UnitIsPlayer(unit))
+    if (style == "3D" or classless) and ns.Yes(UnitIsVisible(unit)) then
         p.model:Show()
         p.model:ClearModel()
         p.model:SetUnit(unit)
