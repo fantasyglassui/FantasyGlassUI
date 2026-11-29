@@ -168,6 +168,7 @@ turnin 91724 Delicate Instruments | Hamish Bergwort @ 1429:65.1,69.8
 do 91725 Stolen Enchanting Supplies | Collect 5 Stolen Enchanting Supplies from gnoll camps around Stone… @ 1429:66.6,41.8
 turnin 91725 Stolen Enchanting Supplies | Blixie Fitzwink @ 1429:63.2,72.6
 note Travel to Westfall
+learnflight 4 Learn the flight point: Sentinel Hill, Westfall @ 1436:56.6,52.7
 turnin 109 Report to Gryan Stoutmantle | Gryan Stoutmantle @ 1436:56.3,47.5
 accept 12 The People's Militia | Gryan Stoutmantle @ 1436:56.3,47.5
 accept 102 Patrolling Westfall | Captain Danuvin @ 1436:56.4,47.6
@@ -204,6 +205,7 @@ accept 14 The People's Militia | Gryan Stoutmantle @ 1436:56.3,47.5
 do 14 The People's Militia | Gryan Stoutmantle wants you to kill 15 Defias Highwaymen, 5 Defias… @ 1436:46.4,78.3
 turnin 14 The People's Militia | Gryan Stoutmantle @ 1436:56.3,47.5
 note Travel to Loch Modan
+learnflight 8 Learn the flight point: Thelsamar, Loch Modan @ 1432:33.9,50.8
 accept 224 In Defense of the King's Lands | Mountaineer Cobbleflint @ 1432:22.1,73.1
 accept 267 The Trogg Threat | Captain Rugelfuss @ 1432:23.2,73.7
 accept 86585 Banner of the Fallen | Mountaineer Ylva @ 1432:31.8,86.4
@@ -433,6 +435,7 @@ do 96390 Nip 'Em in the Bud | Slay 10 Dark Iron Spies in Dun Morogh. @ 1426:77.4
 turnin 96390 Nip 'Em in the Bud | Earthseer Farsen @ 1426:64.9,58.5
 [DWARF,PALADIN] accept 2997 Tome of Divinity | Azar Stronghammer @ 1426:47.6,52.1
 note Travel to Ironforge
+learnflight 6 Learn the flight point: Ironforge, Dun Morogh @ 1455:55.9,47.9
 turnin 8827 Winter's Presents | Greatfather Winter @ 1455:33.2,65.4
 accept 8803 A Festive Gift | Festive Gift @ 1455:34.0,65.9
 turnin 8803 A Festive Gift | Festive Gift @ 1455:34.0,65.9
@@ -443,6 +446,7 @@ accept 2039 Find Bingles | Gnoarn @ 1455:69.2,50.5
 [GNOME,MAGE] turnin 1879 Speak with Bink | Bink @ 1455:27.2,8.3
 [WARRIOR] turnin 1679 Muren Stormpike | Muren Stormpike @ 1455:70.8,90.3
 note Travel to Loch Modan
+learnflight 8 Learn the flight point: Thelsamar, Loch Modan @ 1432:33.9,50.8
 [SHAMAN] turnin 94465 Call of Fire | Braldir Ashmantle @ 1432:32.2,66.0
 [DWARF,SHAMAN] accept 94466 Call of Fire | Braldir Ashmantle @ 1432:32.2,66.0
 accept 267 The Trogg Threat | Captain Rugelfuss @ 1432:23.2,73.7
@@ -502,6 +506,7 @@ turnin 2038 Bingles' Missing Supplies | Bingles Blastenheimer @ 1432:63.6,47.9
 note Next: the Alliance 14-60 guide
 ]==] },
     { name = "Night Elf 1-14 (Shadowglen)", text = [==[
+learnflight 27 Learn the flight point: Rut'theran Village, Teldrassil @ 1438:58.4,93.9
 accept 456 The Balance of Nature | Conservator Ilthalaine @ 1438:58.7,44.3
 accept 458 The Woodland Protector | Melithar Staghelm @ 1438:59.9,42.5
 turnin 458 The Woodland Protector | Tarindrella @ 1438:57.8,45.2
@@ -637,6 +642,7 @@ accept 98067 Eyes of the Sentinels | Sentinel Dalia Sunblade @ 1457:39.6,89.5
 do 98067 Eyes of the Sentinels | Place Sentinel Owls at the entrance to the Cenarion Hold depths, the… @ 1457:66.5,15.3
 turnin 98067 Eyes of the Sentinels | Sentinel Dalia Sunblade @ 1457:39.6,89.5
 note Travel to Darkshore
+learnflight 26 Learn the flight point: Auberdine, Darkshore @ 1439:36.4,45.6
 accept 953 The Fall of Ameth'Aran | Sentinel Tysha Moonblade @ 1439:40.3,59.7
 do 953 The Fall of Ameth'Aran | Study the tablets which tell of Ameth'Aran and of its fall, then… @ 1439:43.3,58.7
 turnin 953 The Fall of Ameth'Aran | Sentinel Tysha Moonblade @ 1439:40.3,59.7
@@ -688,6 +694,7 @@ turnin 948 Onu | Onu @ 1439:43.5,76.3
 do 1003 Buzzbox 525 | Collect 4 Grizzled Scalps from Grizzled Thistle Bears to the south of… @ 1439:39.8,80.8
 turnin 1003 Buzzbox 525 | Buzzbox 525 @ 1439:41.4,80.6
 note Take the boat from Theramore to Menethil Harbor, or from Auberdine to Stormwind Harbor, then head for Loch Modan
+learnflight 8 Learn the flight point: Thelsamar, Loch Modan @ 1432:33.9,50.8
 accept 224 In Defense of the King's Lands | Mountaineer Cobbleflint @ 1432:22.1,73.1
 accept 267 The Trogg Threat | Captain Rugelfuss @ 1432:23.2,73.7
 accept 86585 Banner of the Fallen | Mountaineer Ylva @ 1432:31.8,86.4
@@ -956,6 +963,7 @@ note Next: take the airship from Zephras Isle to Alterac Mountains, make your wa
 ]==] },
     { name = "Alliance 14-60", text = [==[
 [NIGHTELF] note Take the boat from Auberdine (Darkshore) to Stormwind Harbor first
+learnflight 4 Learn the flight point: Sentinel Hill, Westfall @ 1436:56.6,52.7
 accept 9 The Killing Fields | Farmer Saldean @ 1436:56.0,31.2
 accept 109 Report to Gryan Stoutmantle | Farmer Saldean @ 1436:56.0,31.2
 accept 22 Goretusk Liver Pie | Salma Saldean @ 1436:56.4,30.5
@@ -999,6 +1007,7 @@ turnin 152 The Coast Isn't Clear | Captain Grayson @ 1436:30.0,86.0
 do 92744 Murloc Gills | Alba Fairmoon wants you to collect 7 Longshore Murloc Gills along the… @ 1436:32.4,26.6
 turnin 92744 Murloc Gills | Alba Fairmoon @ 1436:52.5,53.0
 note Travel to Loch Modan
+learnflight 8 Learn the flight point: Thelsamar, Loch Modan @ 1432:33.9,50.8
 accept 224 In Defense of the King's Lands | Mountaineer Cobbleflint @ 1432:22.1,73.1
 accept 267 The Trogg Threat | Captain Rugelfuss @ 1432:23.2,73.7
 accept 86585 Banner of the Fallen | Mountaineer Ylva @ 1432:31.8,86.4
@@ -1057,6 +1066,7 @@ do 416 Rat Catching | Bring 12 Tunnel Rat Ears to Mountaineer Kadrell in Thelsam
 turnin 307 Filthy Paws | Mountaineer Stormpike @ 1432:24.8,18.4
 turnin 416 Rat Catching | Mountaineer Kadrell @ 1432:34.2,47.8
 note Travel to Redridge Mountains
+learnflight 5 Learn the flight point: Lakeshire, Redridge @ 1433:25.3,59.0
 turnin 65 The Defias Brotherhood | Wiley the Black @ 1433:21.4,45.4
 accept 132 The Defias Brotherhood | Wiley the Black @ 1433:21.4,45.4
 accept 129 A Free Lunch | Darcy @ 1433:21.5,44.3
@@ -1114,6 +1124,7 @@ turnin 91 Solomon's Law | Bailiff Conacher @ 1433:24.6,44.3
 [DUNGEON718] turnin 1486 Deviate Hides | Nalpak @ 1413:46.0,35.7
 [DUNGEON718] turnin 959 Trouble at the Docks | Crane Operator Bigglefuzz @ 1413:63.1,37.6
 note Travel to Duskwood
+learnflight 12 Learn the flight point: Darkshire, Duskwood @ 1431:77.6,44.4
 accept 163 Raven Hill | Elaine Carevin @ 1431:75.3,48.8
 accept 164 Deliveries to Sven | Elaine Carevin @ 1431:75.3,48.8
 accept 245 Eight-Legged Menaces | Watcher Dodds @ 1431:45.1,67.0
@@ -1127,6 +1138,7 @@ turnin 226 Wolves at Our Heels | Lars @ 1431:7.7,33.2
 turnin 245 Eight-Legged Menaces | Watcher Dodds @ 1431:45.1,67.0
 turnin 5 Jitters' Growling Gut | Chef Grual @ 1431:73.8,43.5
 note Travel to Stormwind City
+learnflight 2 Learn the flight point: Stormwind, Elwynn @ 1453:71.6,72.3
 [HUMAN] turnin 6281 Continue to Stormwind | Osric Strang @ 1453:77.2,61.0
 [ROGUE] accept 2281 Redridge Rendezvous | Renzik "The Shiv" @ 1453:78.3,71.1
 turnin 120 Messenger to Stormwind | General Marcus Jonathan @ 1453:69.2,82.7
@@ -1139,6 +1151,7 @@ accept 97222 Gatehouse Goods | Elaine Trias @ 1453:66.6,73.4
 do 97222 Gatehouse Goods | Carry the Gatehouse Shipment up the stairs in Trias' shop and leave… @ 1453:66.5,74.8
 turnin 97222 Gatehouse Goods | Elaine Trias @ 1453:66.6,73.4
 note Travel to Wetlands
+learnflight 7 Learn the flight point: Menethil Harbor, Wetlands @ 1437:9.5,59.7
 turnin 161 A Dark Threat Looms | Ashlan Stonesmirk @ 1437:50.0,18.2
 accept 274 A Dark Threat Looms | Ashlan Stonesmirk @ 1437:50.0,18.2
 accept 469 Daily Delivery | Einar Stonegrip @ 1437:49.9,39.4
@@ -1147,6 +1160,7 @@ turnin 469 Daily Delivery | James Halloran @ 1437:8.6,55.7
 do 98197 Spoils of War | Recover 6 Khaz Modan Timber and 30 Khaz Modan Iron from Menethil… @ 1437:11.4,53.0
 turnin 98197 Spoils of War | Valstag Ironjaw @ 1437:10.1,56.9
 note Travel to Ironforge
+learnflight 6 Learn the flight point: Ironforge, Dun Morogh @ 1455:55.9,47.9
 [DWARF,GNOME] turnin 6391 Ride to Ironforge | Golnir Bouldertoe @ 1455:51.5,26.3
 turnin 301 Report to Ironforge | Prospector Stormpike @ 1455:74.6,11.7
 accept 302 Powder to Ironband | Prospector Stormpike @ 1455:74.6,11.7
@@ -1180,6 +1194,7 @@ do 277 Fire Taboo | Bring Rethiel the Greenwarden 9 Crude Flints. @ 1437:40.0,32
 turnin 277 Fire Taboo | Rethiel the Greenwarden @ 1437:56.4,40.4
 turnin 98282 Alchemical Hazards | Caitlin Grassman @ 1437:11.9,58.8
 note Take the boat from Menethil Harbor (Wetlands) to Theramore, or from Stormwind Harbor to Auberdine, then head for Darkshore
+learnflight 26 Learn the flight point: Auberdine, Darkshore @ 1439:36.4,45.6
 accept 729 The Absent Minded Prospector | Archaeologist Hollee @ 1439:37.4,41.8
 accept 982 Deep Ocean, Vast Sea | Gorbold Steelhand @ 1439:38.1,41.2
 accept 958 Tools of the Highborne | Thundris Windweaver @ 1439:37.4,40.1
@@ -1242,6 +1257,7 @@ turnin 2098 Gyromast's Retrieval | Gelkak Gyromast @ 1439:56.7,13.5
 do 87760 Holy Diver | Find a Stormscale Beastmistress, slay her, and bring back her Rod of… @ 1439:49.6,11.8
 turnin 87760 Holy Diver | Gwennyth Bly'Leggonde @ 1439:36.6,45.6
 note Travel to Ashenvale
+learnflight 28 Learn the flight point: Astranaar, Ashenvale @ 1440:34.5,48.0
 turnin 967 The Tower of Althalaxx | Delgren the Purifier @ 1440:26.2,38.7
 accept 970 The Tower of Althalaxx | Delgren the Purifier @ 1440:26.2,38.7
 accept 1010 Bathran's Hair | Orendil Broadleaf @ 1440:26.4,38.6
@@ -1288,6 +1304,7 @@ turnin 1026 Raene's Cleansing | Shael'dryn @ 1440:53.5,46.2
 do 1009 Ruuzel | Bring the Ring of Zoram to Talen near the Zoram Strand. @ 1440:9.9,14.3
 turnin 1009 Ruuzel | Talen @ 1440:14.8,31.3
 note Travel to Stonetalon Mountains
+learnflight 33 Learn the flight point: Stonetalon Peak, Stonetalon Mountains @ 1442:36.5,7.2
 turnin 1070 On Guard in Stonetalon | Kaela Shadowspear @ 1442:59.9,66.8
 accept 1085 On Guard in Stonetalon | Kaela Shadowspear @ 1442:59.9,66.8
 turnin 1085 On Guard in Stonetalon | Gaxim Rustfizzle @ 1442:59.5,67.2
@@ -1514,6 +1531,7 @@ turnin 2923 Tinkmaster Overspark | Tinkmaster Overspark @ 1455:69.5,50.3
 accept 8768 A Gaily Wrapped Present | Gaily Wrapped Present @ 1455:33.8,66.4
 turnin 8768 A Gaily Wrapped Present | Gaily Wrapped Present @ 1455:33.8,66.4
 note Travel to Hillsbrad Foothills
+learnflight 14 Learn the flight point: Southshore, Hillsbrad @ 1424:49.4,52.1
 accept 536 Down the Coast | Lieutenant Farren Orinelle @ 1424:51.5,58.4
 accept 98071 Brewer's Trade | Brewmeister Bilger @ 1424:52.1,58.7
 turnin 98071 Brewer's Trade | Brewmeister Bilger @ 1424:52.1,58.7
@@ -1536,6 +1554,7 @@ turnin 631 The Thandol Span | Ebenezer Rustlocke's Corpse @ 1437:51.3,8.0
 accept 632 The Thandol Span | Ebenezer Rustlocke's Corpse @ 1437:51.3,8.0
 turnin 632 The Thandol Span | Rhag Garmason @ 1437:49.9,18.2
 note Travel to Stranglethorn Vale
+learnflight 19 Learn the flight point: Booty Bay, Stranglethorn @ 1434:27.5,77.7
 turnin 93928 Of Mice and Milk | Hemet Nesingwary @ 1434:35.7,10.8
 accept 583 Welcome to the Jungle | Barnil Stonepot @ 1434:35.7,10.5
 turnin 583 Welcome to the Jungle | Hemet Nesingwary @ 1434:35.7,10.8
@@ -1594,6 +1613,7 @@ turnin 1175 A Bump in the Road | Trackmaster Zherin @ 1441:81.6,78.0
 do 1110 Rocket Car Parts | Bring 30 Rocket Car Parts to Kravel Koalbeard in the Shimmering Flats. @ 1441:73.2,68.7
 turnin 1110 Rocket Car Parts | Kravel Koalbeard @ 1441:77.8,77.3
 note Travel to The Barrens
+learnflight 80 Learn the flight point: Ratchet, The Barrens @ 1413:63.1,37.1
 turnin 1094 Further Instructions | Sputtervalve @ 1413:63.0,37.2
 accept 1095 Further Instructions | Sputtervalve @ 1413:63.0,37.2
 accept 1483 Ziz Fizziks | Sputtervalve @ 1413:63.0,37.2
@@ -1662,6 +1682,7 @@ accept 1242 The Missing Diplomat | Jorgen @ 1453:76.3,85.1
 turnin 1242 The Missing Diplomat | Elling Trias @ 1453:66.0,74.1
 accept 1243 The Missing Diplomat | Elling Trias @ 1453:66.0,74.1
 note Travel to Arathi Highlands
+learnflight 16 Learn the flight point: Refuge Pointe, Arathi @ 1417:45.8,46.1
 turnin 659 Hints of a New Plague? | Quae @ 1417:60.2,53.9
 turnin 690 Malin's Request | Skuerto @ 1417:46.6,47.0
 accept 681 Northfold Manor | Captain Nials @ 1417:45.8,47.6
@@ -1709,6 +1730,7 @@ do 1244 The Missing Diplomat | Find the Defias Docket and return it to Watcher B
 turnin 1244 The Missing Diplomat | Watcher Backus @ 1431:74.8,44.2
 accept 1245 The Missing Diplomat | Watcher Backus @ 1431:74.8,44.2
 note Take the boat from Menethil Harbor (Wetlands) to Theramore, or from Stormwind Harbor to Auberdine, then head for Dustwallow Marsh
+learnflight 32 Learn the flight point: Theramore, Dustwallow Marsh @ 1445:67.5,51.2
 accept 1219 The Orc Report | Loose Dirt @ 1445:55.4,25.9
 accept 81570 Jarl Needs a Blade | "Swamp Eye" Jarl @ 1445:55.4,26.3
 turnin 81570 Jarl Needs a Blade | "Swamp Eye" Jarl @ 1445:55.4,26.3
@@ -1737,6 +1759,7 @@ accept 1177 Hungry! | Mudcrush Durtfeet @ 1445:35.1,38.3
 do 1177 Hungry! | Mudcrush Durtfeet in northern Dustwallow wants 8 Mirefin Heads. @ 1445:57.5,14.7
 turnin 1177 Hungry! | Mudcrush Durtfeet @ 1445:35.1,38.3
 note Travel to Desolace
+learnflight 37 Learn the flight point: Nijel's Point, Desolace @ 1443:64.7,10.4
 accept 1437 Vahlarriel's Search | Vahlarriel Demonslayer @ 1443:66.4,11.8
 turnin 1437 Vahlarriel's Search | Malem Chest @ 1443:56.5,17.8
 accept 1465 Vahlarriel's Search | Malem Chest @ 1443:56.5,17.8
@@ -1842,6 +1865,7 @@ accept 733 Scrounging | Sigrun Ironhew @ 1418:53.8,43.3
 do 733 Scrounging | Get 7 pieces of Scrap Metal for Sigrun. @ 1418:10.6,77.6
 turnin 733 Scrounging | Sigrun Ironhew @ 1418:53.8,43.3
 note Travel to Riverglades
+learnflight 3276 Learn the flight point: Farholde Keep, Riverglades @ 2548:60.6,81.6
 accept 94842 Unsavory Plant Food | Halligan Turner @ 2548:40.4,63.5
 accept 94931 Stolen Saws | Halligan Turner @ 2548:40.4,63.5
 accept 94961 Biting the Hand | Fuzzle @ 2548:47.2,51.2
@@ -1944,6 +1968,8 @@ do 609 Voodoo Dues | Bring Maury's Clubbed Foot, Jon-Jon's Golden Spyglass, and 
 turnin 609 Voodoo Dues | "Sea Wolf" MacKinley @ 1434:27.8,77.1
 turnin 621 Zanzil's Secret | Crank Fizzlebub @ 1434:27.1,77.2
 note Take the boat from Menethil Harbor (Wetlands) to Theramore, or from Stormwind Harbor to Auberdine, then head for Feralas
+learnflight 31 Learn the flight point: Thalanaar, Feralas @ 1444:89.5,45.9
+learnflight 41 Learn the flight point: Feathermoon, Feralas @ 1444:30.3,43.3
 turnin 1059 Reclaiming the Charred Vale | Falfindel Waywarder @ 1444:89.6,46.6
 accept 2982 The High Wilderness | Angelas Moonbreeze @ 1444:31.8,45.6
 accept 2866 The Ruins of Solarsal | Shandris Feathermoon @ 1444:30.3,46.2
@@ -1988,6 +2014,7 @@ accept 1287 The Deserters | Balos Jacken @ 1445:36.1,54.3
 turnin 1287 The Deserters | Captain Garran Vimes @ 1445:68.2,48.6
 level 41 | Run Razorfen Downs (The Barrens) with a group, or kill monsters in this zone, until level 41
 note Travel to Tanaris
+learnflight 39 Learn the flight point: Gadgetzan, Tanaris @ 1446:51.0,29.3
 accept 1690 Wastewander Justice | Chief Engineer Bilgewhizzle @ 1446:52.5,28.5
 accept 1707 Water Pouch Bounty | Spigot Operator Luglunket @ 1446:52.5,28.4
 accept 2875 WANTED: Andre Firebeard | Wanted Poster @ 1446:51.8,27.0
@@ -2049,6 +2076,7 @@ accept 2606 In Good Taste | Marin Noggenfogger @ 1446:51.8,28.7
 turnin 5863 The Dunemaul Compound | Andi Lynn @ 1446:52.8,27.4
 turnin 2606 In Good Taste | Sprinkle @ 1446:51.1,26.9
 note Travel to Azshara
+learnflight 64 Learn the flight point: Talrendis Point, Azshara @ 1447:11.9,77.5
 accept 5535 Spiritual Unrest | Loh'atu @ 1447:11.4,78.2
 accept 5536 A Land Filled with Hatred | Loh'atu @ 1447:11.4,78.2
 accept 89001 Home on the Range | Berdun Cliffbrew @ 1447:12.4,77.2
@@ -2059,6 +2087,7 @@ turnin 5536 A Land Filled with Hatred | Loh'atu @ 1447:11.4,78.2
 do 89001 Home on the Range | Bring 5 Mosshoof Hides to Berdun Cliffbrew at Talrendis Point in… @ 1447:40.4,69.1
 turnin 89001 Home on the Range | Berdun Cliffbrew @ 1447:12.4,77.2
 note Take the boat from Theramore to Menethil Harbor, or from Auberdine to Stormwind Harbor, then head for Searing Gorge
+learnflight 74 Learn the flight point: Thorium Point, Searing Gorge @ 1427:37.9,30.4
 accept 7723 Curse These Fat Fingers | Hansel Heavyhands @ 1427:38.6,27.8
 accept 7724 Fiery Menace! | Hansel Heavyhands @ 1427:38.6,27.8
 accept 7727 Incendosaurs? Whateverosaur is More Like It | Hansel Heavyhands @ 1427:38.6,27.8
@@ -2075,6 +2104,7 @@ turnin 7728 STOLEN: Smithing Tuyere and Lookout's Spyglass | Taskmaster Scrange 
 do 7724 Fiery Menace! | Hansel Heavyhands wants you to kill 20 Greater Lava Spiders in the… @ 1427:29.3,62.4
 turnin 7724 Fiery Menace! | Hansel Heavyhands @ 1427:38.6,27.8
 note Travel to The Hinterlands
+learnflight 43 Learn the flight point: Aerie Peak, The Hinterlands @ 1425:11.1,46.1
 accept 2877 Skulk Rock Clean-up | Fraggar Thundermantle @ 1425:14.8,44.6
 accept 86616 Repurposed Totems | Farseer Maret Firetend @ 1425:14.4,42.6
 accept 2988 Witherbark Cages | Gryphon Master Talonaxe @ 1425:9.8,44.5
@@ -2095,6 +2125,7 @@ level 46 | Run Zul'Farrak (Tanaris) with a group, or kill monsters in this zone,
 [DUNGEON1176] turnin 2768 Divino-matic Rod | Chief Engineer Bilgewhizzle @ 1446:52.5,28.5
 [DUNGEON1176] turnin 2846 Tiara of the Deep | Tabetha @ 1445:46.1,57.1
 note Travel to Blasted Lands
+learnflight 45 Learn the flight point: Nethergarde Keep, Blasted Lands @ 1419:65.5,24.4
 accept 2581 Snickerfang Jowls | Bloodmage Drazial @ 1419:50.5,14.2
 accept 2583 A Boar's Vitality | Bloodmage Drazial @ 1419:50.5,14.2
 accept 2585 The Decisive Striker | Bloodmage Drazial @ 1419:50.5,14.2
@@ -2194,6 +2225,7 @@ do 3362 Thistleshrub Valley | Tran'rek in Gadgetzan wants you to kill 8 Gnarled 
 turnin 3362 Thistleshrub Valley | Tran'rek @ 1446:51.6,26.8
 level 49 | Run Maraudon (Desolace) with a group, or kill monsters in this zone, until level 49
 note Travel to Un'Goro Crater
+learnflight 79 Learn the flight point: Marshal's Refuge, Un'Goro Crater @ 1449:45.3,6.0
 accept 3844 It's a Secret to Everybody | A Wrecked Raft @ 1449:63.0,68.6
 turnin 3844 It's a Secret to Everybody | A Small Pack @ 1449:63.1,69.1
 accept 4290 The Fare of Lar'korwi | Torwa Pathfinder @ 1449:71.6,76.0
@@ -2212,6 +2244,7 @@ do 4503 Shizzle's Flyer | Collect 8 Webbed Diemetradon Scales and 8 Webbed Pterr
 turnin 4503 Shizzle's Flyer | Shizzle @ 1449:44.2,11.6
 level 50 | Run Maraudon (Desolace) with a group, or kill monsters in this zone, until level 50
 note Travel to Felwood
+learnflight 65 Learn the flight point: Talonbranch Glade, Felwood @ 1448:62.5,24.2
 accept 4421 The Corruption of the Jadefire | Eridan Bluewind @ 1448:51.4,81.5
 accept 5156 Verifying the Corruption | Taronn Redfeather @ 1448:50.9,81.6
 accept 5155 Forces of Jaedenar | Greta Mosshoof @ 1448:51.2,82.1
@@ -2263,9 +2296,11 @@ accept 4301 The Mighty U'cha | Torwa Pathfinder @ 1449:71.6,76.0
 do 4301 The Mighty U'cha | Bring U'cha's Pelt to Torwa Pathfinder at the entrance of Un'Goro… @ 1449:68.1,12.6
 turnin 4301 The Mighty U'cha | Torwa Pathfinder @ 1449:71.6,76.0
 note Travel to Winterspring
+learnflight 52 Learn the flight point: Everlook, Winterspring @ 1452:62.3,36.6
 turnin 8465 Speak to Salfa | Salfa @ 1452:27.7,34.5
 turnin 980 The New Springs | Donova Snowden @ 1452:31.3,45.2
 note Take the boat from Theramore to Menethil Harbor, or from Auberdine to Stormwind Harbor, then head for Western Plaguelands
+learnflight 66 Learn the flight point: Chillwind Camp, Western Plaguelands @ 1422:42.9,85.0
 accept 4984 The Wildlife Suffers Too | Mulgris Deepriver @ 1422:53.7,64.7
 accept 5142 Little Pamela | Marlene Redpath @ 1422:49.2,78.6
 accept 5401 Argent Dawn Commission | Argent Officer Pureheart @ 1422:43.0,83.5
@@ -2276,6 +2311,7 @@ accept 5022 Better Late Than Never | Janice's Parcel @ 1422:38.7,55.2
 do 4984 The Wildlife Suffers Too | Destroy 8 Diseased Wolves, and then return to Mulgris Deepriver at… @ 1422:46.5,44.9
 turnin 4984 The Wildlife Suffers Too | Mulgris Deepriver @ 1422:53.7,64.7
 note Travel to Eastern Plaguelands
+learnflight 67 Learn the flight point: Light's Hope Chapel, Eastern Plaguelands @ 1423:71.7,49.6
 turnin 5142 Little Pamela | Pamela Redpath @ 1423:31.1,78.0
 accept 6021 Zaeldarr the Outcast | Caretaker Alen @ 1423:69.9,53.7
 accept 6164 Augustus' Receipt Book | Augustus the Touched @ 1423:11.4,26.4
@@ -2324,6 +2360,8 @@ turnin 5544 Carrion Grubbage | Tirion Fordring @ 1423:5.2,35.6
 level 53 | Run Blackrock Depths (Searing Gorge) with a group, or kill monsters in this zone, until level 53
 level 54 | Run Blackrock Depths (Searing Gorge) with a group, or kill monsters in this zone, until level 54
 note Take the boat from Menethil Harbor (Wetlands) to Theramore, or from Stormwind Harbor to Auberdine, then head for Mount Hyjal
+learnflight 559 Learn the flight point: Summit of Eternity, Mount Hyjal @ 2482:68.6,44.1
+learnflight 3242 Learn the flight point: Tainted Foothills, Mount Hyjal @ 2482:55.1,82.5
 accept 90865 Eyes of the Watchers | Eluneth @ 2482:18.4,61.8
 accept 96674 Ewe Wandered Off | Mirt @ 2482:15.8,52.6
 turnin 96674 Ewe Wandered Off | Mirt @ 2482:15.8,52.6
@@ -2363,6 +2401,7 @@ turnin 5082 Threat of the Winterfall | Donova Snowden @ 1452:31.3,45.2
 do 8464 Winterfall Activity | Salfa wants you to kill 8 Winterfall Shaman, 8 Winterfall Den… @ 1452:66.8,37.0
 turnin 8464 Winterfall Activity | Salfa @ 1452:27.7,34.5
 note Travel to Silithus
+learnflight 73 Learn the flight point: Cenarion Hold, Silithus @ 1451:50.7,34.6
 accept 8277 Deadly Desert Venom | Beetix Ficklespragg @ 1451:51.6,38.6
 accept 8280 Securing the Supply Lines | Windcaller Proudhorn @ 1451:51.1,38.3
 accept 8284 The Twilight Mystery | Geologist Larksbane @ 1451:49.7,37.5
@@ -2509,6 +2548,7 @@ turnin 7042 Stolen Winter Veil Treats | The Abominable Greench @ 1416:35.4,72.5
 [ROGUE] turnin 80526 Fool Me Twice | Fahrad @ 1416:84.5,80.3
 [ROGUE] turnin 80453 Best Laid Plans | Zan Shivsproket @ 1416:86.0,80.0
 note Travel to Burning Steppes
+learnflight 71 Learn the flight point: Morgan's Vigil, Burning Steppes @ 1428:84.4,68.3
 accept 3823 Extinguish the Firegut | Oralius @ 1428:84.6,68.7
 accept 8636 Rumblerock the Elder | Elder Rumblerock @ 1428:83.1,47.4
 turnin 8636 Rumblerock the Elder | Elder Rumblerock @ 1428:83.1,47.4

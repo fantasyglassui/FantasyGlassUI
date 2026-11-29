@@ -316,13 +316,24 @@ function ns.GuideDungeonOf(step)
     if ns.GUIDE_RUN_KINDS[step.kind] and type(step.zone) == "number" then return step.zone end
     return nil
 end
--- Dungeon quests in written guides (ns.db.guideDungeons, the planner window): off, the steps marked [DUNGEON<id>] are
--- passed by. (A marked run step, "[DUNGEON1581] dungeon 36 1581 ...", goes with them.)
-function ns.GuideDungeonsOn() return not (type(ns.db) == "table" and ns.db.guideDungeons == false) end
+-- (13.5.15) The planner window's Group quests and Stops switches hold for written guides too:
+--   Dungeon runs in my route (plannerDungeons) off: the steps marked [DUNGEON<id>] are passed by (a marked run step,
+--     "[DUNGEON1581] dungeon 36 1581 ...", goes with them);
+--   Plan class quests (plannerClassQuests) off: a step marked for a class ([WARRIOR]) is passed by;
+--   Learn new flight points on the way (plannerLearnFlights) off: a learnflight step is passed by.
+local function Off(key) return type(ns.db) == "table" and ns.db[key] == false end
+function ns.GuideDungeonsOn() return not Off("plannerDungeons") end
+local function ClassStep(step)
+    if type(step.only) ~= "table" then return false end
+    for word in pairs(step.only) do if ns.GUIDE_CLASSES[word] then return true end end
+    return false
+end
 function ns.GuideStepDone(step, world, ticked)
     if ticked then return true end
     if not ns.GuideStepMine(step, world) then return true end       -- (another class's or race's step)
-    if step.dungeonMarked and not ns.GuideDungeonsOn() then return true end    -- (a written guide's: the planned route has its own switch)
+    if step.dungeonMarked and not ns.GuideDungeonsOn() then return true end    -- (the planner window's switches, 13.5.15)
+    if Off("plannerClassQuests") and ClassStep(step) then return true end
+    if step.kind == "learnflight" and Off("plannerLearnFlights") then return true end
     local k, q = step.kind, step.quest
     if k == "accept" then   -- (a failed quest in your log is not taken yet: abandon it and take it again, F9)
         return (world.onQuest(q, step) and not (type(world.failed) == "function" and world.failed(q, step) == true)) or world.completed(q, step)

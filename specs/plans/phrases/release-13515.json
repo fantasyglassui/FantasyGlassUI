@@ -1,0 +1,12 @@
+{
+  "When a dungeon gives more experience an hour than the quests near you, the route picks up its quests, finds a group and runs it, solo players too. The built-in guides' dungeon quests go with this switch.": [
+    "Wenn ein Dungeon mehr Erfahrung pro Stunde bringt als die Quests in deiner Nähe, nimmt die Route seine Quests mit, sucht eine Gruppe und läuft ihn, auch für Solospieler. Die Dungeonquests der mitgelieferten Guides richten sich nach diesem Schalter.",
+    "Quand un donjon rapporte plus d'expérience par heure que les quêtes proches, l'itinéraire prend ses quêtes, trouve un groupe et le fait, même pour les joueurs en solo. Les quêtes de donjon des guides fournis suivent cet interrupteur.",
+    "Cuando una mazmorra da más experiencia por hora que las misiones cercanas, la ruta recoge sus misiones, busca un grupo y la hace, también para quienes juegan solos. Las misiones de mazmorra de las guías incluidas siguen este interruptor.",
+    "Когда подземелье даёт больше опыта в час, чем задания рядом, маршрут берёт его задания, находит группу и проходит его, даже для одиночных игроков. Задания подземелий во встроенных гайдах следуют этому переключателю.",
+    "Quando uma masmorra dá mais experiência por hora do que as missões por perto, a rota pega as missões dela, encontra um grupo e a faz, também para quem joga sozinho. As missões de masmorra dos guias incluídos seguem este interruptor.",
+    "Quando una spedizione dà più esperienza all'ora delle missioni vicine, il percorso prende le sue missioni, trova un gruppo e la affronta, anche per chi gioca da solo. Le missioni delle spedizioni nelle guide incluse seguono questo interruttore.",
+    "던전이 주변 퀘스트보다 시간당 경험치를 더 많이 주면, 경로가 던전 퀘스트를 받고 파티를 찾아 던전을 진행합니다. 혼자 하는 플레이어도 마찬가지입니다. 기본 제공 가이드의 던전 퀘스트도 이 스위치를 따릅니다.",
+    "当某个地下城每小时给的经验比附近任务多时，路线会接取它的任务、寻找队伍并通关，单人玩家也一样。内置指南中的地下城任务也跟随此开关。"
+  ]
+}

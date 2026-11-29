@@ -180,6 +180,7 @@ do 827 Skull Rock | Gather Searing Collars from the cultists in Skull Rock. @ 14
 turnin 827 Skull Rock | Margoz @ 1411:56.4,20.0
 accept 829 Neeru Fireblade | Margoz @ 1411:56.4,20.0
 note Travel to Orgrimmar
+learnflight 23 Learn the flight point: Orgrimmar, Durotar @ 1454:45.3,63.7
 turnin 8828 Winter's Presents | Great-father Winter @ 1454:52.5,69.2
 accept 8803 A Festive Gift | Festive Gift @ 1454:52.4,69.3
 turnin 8803 A Festive Gift | Festive Gift @ 1454:52.4,69.3
@@ -203,6 +204,9 @@ turnin 97275 Whuut's the Rush | Whuut @ 1454:55.8,32.9
 [TROLL,PRIEST] turnin 5655 Hex of Weakness | Ur'kyo @ 1454:35.6,87.8
 [TROLL,PRIEST] turnin 5657 Hex of Weakness | Ur'kyo @ 1454:35.6,87.8
 note Travel to The Barrens
+learnflight 25 Learn the flight point: Crossroads, The Barrens @ 1413:51.5,30.4
+learnflight 77 Learn the flight point: Camp Taurajo, The Barrens @ 1413:44.5,59.1
+learnflight 80 Learn the flight point: Ratchet, The Barrens @ 1413:63.1,37.1
 turnin 840 Conscript of the Horde | Kargal Battlescar @ 1413:62.3,19.4
 accept 842 Crossroads Conscription | Kargal Battlescar @ 1413:62.3,19.4
 turnin 809 Ak'Zeloth | Ak'Zeloth @ 1413:62.3,20.1
@@ -312,6 +316,7 @@ do 3922 Nugget Slugs | Bring 15 Nugget Slugs to Wenikee Boltbucket in the Barren
 turnin 3922 Nugget Slugs | Wenikee Boltbucket @ 1413:49.0,11.2
 do 876 Serena Bloodfeather | Slay Serena Bloodfeather and return her head to Darsok Swiftdagger at… @ 1413:39.2,12.2
 turnin 876 Serena Bloodfeather | Darsok Swiftdagger @ 1413:51.6,30.9
+note Next: the Horde 14-60 guide
 ]==] },
     { name = "Tauren 1-14 (Camp Narache)", text = [==[
 accept 747 The Hunt Begins | Grull Hawkwind @ 1412:44.5,77.5
@@ -402,6 +407,7 @@ do 745 Sharing the Land | Kill 10 Palemane Tanners, 8 Palemane Skinners, and 5 P
 turnin 745 Sharing the Land | Baine Bloodhoof @ 1412:46.7,63.4
 turnin 96130 Chakuyak | Yaw Sharpmane @ 1412:46.9,59.6
 note Travel to Thunder Bluff
+learnflight 22 Learn the flight point: Thunder Bluff, Mulgore @ 1456:46.7,49.9
 turnin 99082 The High Chieftain | Cairne Bloodhoof @ 1456:60.3,51.7
 accept 97485 Traditions of the Bluff | Eylah Sunhorn @ 1456:38.0,55.9
 accept 744 Preparation for Ceremony | Eyahn Eagletalon @ 1456:37.8,59.6
@@ -414,6 +420,9 @@ turnin 744 Preparation for Ceremony | Eyahn Eagletalon @ 1456:37.8,59.6
 accept 886 The Barrens Oases | Arch Druid Hamuul Runetotem @ 1456:78.6,28.6
 [DRUID] turnin 5928 Heeding the Call | Turak Runetotem @ 1456:76.5,27.2
 note Travel to The Barrens
+learnflight 25 Learn the flight point: Crossroads, The Barrens @ 1413:51.5,30.4
+learnflight 77 Learn the flight point: Camp Taurajo, The Barrens @ 1413:44.5,59.1
+learnflight 80 Learn the flight point: Ratchet, The Barrens @ 1413:63.1,37.1
 [SHAMAN] turnin 1523 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
 accept 6361 A Bundle of Hides | Jahan Hawkwing @ 1413:51.2,29.1
 accept 1492 Wharfmaster Dizzywig | Apothecary Helbrim @ 1413:51.4,30.1
@@ -485,6 +494,7 @@ accept 6363 Tal the Wind Rider Master | Ahanu @ 1456:45.8,55.8
 turnin 6363 Tal the Wind Rider Master | Tal @ 1456:47.0,49.8
 turnin 853 Apothecary Zamah | Apothecary Zamah @ 1456:22.8,20.9
 level 14 | Run Ragefire Chasm (Orgrimmar) with a group, or kill monsters in this zone, until level 14
+note Next: the Horde 14-60 guide
 ]==] },
     { name = "Undead 1-14 (Deathknell)", text = [==[
 accept 8 A Rogue's Deal | Calvin Montague @ 1420:38.2,56.8
@@ -672,6 +682,7 @@ turnin 95314 That Shadowvale Green Elixir | Carolai Anise @ 1420:59.4,52.2
 do 372 At War With The Scarlet Crusade | Executor Zygand in the town of Brill wants you to assassinate Captain… @ 1420:79.5,25.1
 turnin 372 At War With The Scarlet Crusade | Executor Zygand @ 1420:60.6,51.8
 note Travel to Undercity
+learnflight 11 Learn the flight point: Undercity, Tirisfal @ 1458:63.1,48.3
 turnin 405 The Prodigal Lich | Bethor Iceshard @ 1458:84.1,17.4
 [MAGE] turnin 1881 Speak with Anastasia | Anastasia Hartwell @ 1458:85.1,10.0
 [WARLOCK] turnin 1478 Halgar's Summons | Carendin Halgar @ 1458:85.1,26.0
@@ -683,6 +694,7 @@ turnin 97891 Prompt Potion Runner | Doctor Martin Felben @ 1458:46.6,74.1
 [ROGUE] turnin 1885 Mennet Carkad | Mennet Carkad @ 1458:83.5,69.1
 [PRIEST] turnin 5663 Touch of Weakness | Aelthalyste @ 1458:49.3,17.1
 note Travel to Silverpine Forest
+learnflight 10 Learn the flight point: The Sepulcher, Silverpine Forest @ 1421:45.6,42.4
 turnin 445 Delivery to Silverpine Forest | Apothecary Renferrel @ 1421:42.8,40.9
 accept 428 Lost Deathstalkers | High Executor Hadrec @ 1421:43.4,40.9
 accept 477 Border Crossings | Shadow Priest Allister @ 1421:44.0,40.9
@@ -716,6 +728,7 @@ do 424 Arugal's Folly | Kill Grimson the Pale and bring his head to Dalar Dawnwe
 turnin 424 Arugal's Folly | Dalar Dawnweaver @ 1421:44.2,39.8
 do 479 Ambermill Investigations | Obtain 8 Dalaran Pendants for Shadow Priest Allister at the Sepulcher. @ 1421:60.2,65.2
 turnin 479 Ambermill Investigations | Shadow Priest Allister @ 1421:44.0,40.9
+note Next: the Horde 14-60 guide
 ]==] },
     { name = "Skyborne Horde 1-14 (Zephras Isle)", text = [==[
 accept 92460 Coming of Age | Ailee Farheart @ 2521:42.8,23.4
@@ -926,6 +939,7 @@ turnin 93949 Bugged | Valennia Stormfist @ 2521:66.2,76.6
 [SHAMAN] do 97257 Call of Fire | Wait for Olariaan to begin the ritual at the Brazier of Offering and… @ 2521:51.2,85.9
 [SHAMAN] turnin 97257 Call of Fire | Sessaria Skystride @ 2521:58.2,78.6
 note Take the airship from Zephras Isle to Mulgore, then travel to Thunder Bluff
+learnflight 22 Learn the flight point: Thunder Bluff, Mulgore @ 1456:46.7,49.9
 accept 744 Preparation for Ceremony | Eyahn Eagletalon @ 1456:37.8,59.6
 accept 97485 Traditions of the Bluff | Eylah Sunhorn @ 1456:38.0,55.9
 do 744 Preparation for Ceremony | Collect 6 Azure Feathers and 6 Bronze Feathers, and bring them to… @ 1456:13.2,23.2
@@ -968,9 +982,13 @@ do 764 The Venture Co. | Kill 14 Venture Co. Workers and 6 Venture Co. Superviso
 do 765 Supervisor Fizsprocket | Kill Supervisor Fizsprocket and return his clipboard to Morin… @ 1412:61.2,49.3
 turnin 764 The Venture Co. | Morin Cloudstalker @ 1412:54.8,64.3
 turnin 765 Supervisor Fizsprocket | Morin Cloudstalker @ 1412:54.8,64.3
+note Next: the Horde 14-60 guide
 ]==] },
     { name = "Horde 14-60", text = [==[
 [UNDEAD] note Take the zeppelin from Tirisfal Glades to Orgrimmar, then head south into The Barrens
+learnflight 25 Learn the flight point: Crossroads, The Barrens @ 1413:51.5,30.4
+learnflight 77 Learn the flight point: Camp Taurajo, The Barrens @ 1413:44.5,59.1
+learnflight 80 Learn the flight point: Ratchet, The Barrens @ 1413:63.1,37.1
 accept 844 Plainstrider Menace | Sergra Darkthorn @ 1413:52.2,31.0
 accept 867 Harpy Raiders | Darsok Swiftdagger @ 1413:51.6,30.9
 accept 871 Disrupt the Attacks | Thork @ 1413:51.5,30.9
@@ -1087,6 +1105,7 @@ turnin 95774 Her Name Is Olgra | Mankrik @ 1413:52.0,31.6
 do 868 Egg Hunt | Bring 12 Silithid Eggs and the Digging Claw to Korran at the… @ 1413:44.2,71.3
 turnin 868 Egg Hunt | Korran @ 1413:51.1,29.6
 note Travel to Stonetalon Mountains
+learnflight 29 Learn the flight point: Sun Rock Retreat, Stonetalon Mountains @ 1442:45.2,59.9
 turnin 1483 Ziz Fizziks | Ziz Fizziks @ 1442:59.0,62.6
 accept 1093 Super Reaper 6000 | Ziz Fizziks @ 1442:59.0,62.6
 accept 6562 Trouble in the Deeps | Tsunaman @ 1442:47.4,64.2
@@ -1098,6 +1117,7 @@ do 1093 Super Reaper 6000 | Get the Super Reaper 6000 Blueprints for Ziz Fizziks
 turnin 1093 Super Reaper 6000 | Ziz Fizziks @ 1442:59.0,62.6
 accept 1094 Further Instructions | Ziz Fizziks @ 1442:59.0,62.6
 note Travel to Orgrimmar
+learnflight 23 Learn the flight point: Orgrimmar, Durotar @ 1454:45.3,63.7
 [ORC,TROLL] turnin 6384 Ride to Orgrimmar | Innkeeper Gryshka @ 1454:54.1,68.4
 [ORC,TROLL] accept 6385 Doras the Wind Rider Master | Innkeeper Gryshka @ 1454:54.1,68.4
 accept 8803 A Festive Gift | Festive Gift @ 1454:52.4,69.3
@@ -1135,6 +1155,8 @@ accept 843 Gann's Reclamation | Gann Stonespire @ 1413:45.9,77.0
 do 843 Gann's Reclamation | Gann Stonespire wants you to kill 15 Bael'dun Excavators and 5… @ 1413:47.6,85.3
 turnin 843 Gann's Reclamation | Gann Stonespire @ 1413:45.9,77.0
 note Travel to Ashenvale
+learnflight 58 Learn the flight point: Zoram'gar Outpost, Ashenvale @ 1440:12.2,33.8
+learnflight 61 Learn the flight point: Splintertree Post, Ashenvale @ 1440:73.3,61.7
 turnin 6562 Trouble in the Deeps | Je'neu Sancrea @ 1440:11.6,34.3
 accept 6563 The Essence of Aku'Mai | Je'neu Sancrea @ 1440:11.6,34.3
 accept 6442 Naga at the Zoram Strand | Marukai @ 1440:11.7,34.9
@@ -1155,6 +1177,7 @@ accept 6503 Ashenvale Outrunners | Kuray'bin @ 1440:71.1,68.1
 do 6503 Ashenvale Outrunners | Kill 9 Ashenvale Outrunners, then return to Kuray'bin at Splintertree… @ 1440:73.6,70.8
 turnin 6503 Ashenvale Outrunners | Kuray'bin @ 1440:71.1,68.1
 note Take the zeppelin from Orgrimmar to Tirisfal Glades or Grom'gol (Stranglethorn Vale), then head for Silverpine Forest
+learnflight 10 Learn the flight point: The Sepulcher, Silverpine Forest @ 1421:45.6,42.4
 accept 428 Lost Deathstalkers | High Executor Hadrec @ 1421:43.4,40.9
 accept 79096 Ataeric: On Arcane Curiosities | Owen Thadd @ 1421:43.4,41.2
 do 79096 Ataeric: On Arcane Curiosities | Finish the objectives @ 1421:43.4,41.2
@@ -1187,6 +1210,7 @@ accept 480 The Weaver | Shadow Priest Allister @ 1421:44.0,40.9
 do 480 The Weaver | Kill the Dalaran archmage, then retrieve his staff for Shadow Priest… @ 1421:63.4,64.3
 turnin 480 The Weaver | Shadow Priest Allister @ 1421:44.0,40.9
 note Travel to Hillsbrad Foothills
+learnflight 13 Learn the flight point: Tarren Mill, Hillsbrad @ 1424:60.2,18.8
 turnin 493 Journey to Hillsbrad Foothills | Apothecary Lydon @ 1424:61.4,19.1
 accept 496 Elixir of Suffering | Apothecary Lydon @ 1424:61.4,19.1
 accept 501 Elixir of Pain | Apothecary Lydon @ 1424:61.4,19.1
@@ -1224,6 +1248,7 @@ accept 532 Battle of Hillsbrad | High Executor Darthalia @ 1424:62.3,20.4
 do 532 Battle of Hillsbrad | Kill Magistrate Burnside and 4 Hillsbrad Councilmen. Destroy the… @ 1424:29.7,41.8
 turnin 532 Battle of Hillsbrad | High Executor Darthalia @ 1424:62.3,20.4
 note Travel to Undercity
+learnflight 11 Learn the flight point: Undercity, Tirisfal @ 1458:63.1,48.3
 turnin 79096 Ataeric: On Arcane Curiosities | Owen Thadd @ 1458:73.4,33.0
 turnin 78127 The Dalaran Digest | Owen Thadd @ 1458:73.4,33.0
 accept 78150 Friend of the Library | Owen Thadd @ 1458:73.4,33.0
@@ -1304,6 +1329,7 @@ do 6571 Warsong Supplies | Collect the Warsong Supplies: Warsong Saw Blades, Log
 turnin 216 Between a Rock and a Thistlefur | Karang Amakkar @ 1440:11.9,34.5
 turnin 6571 Warsong Supplies | Locke Okarr @ 1440:71.4,67.6
 note Travel to Thousand Needles
+learnflight 30 Learn the flight point: Freewind Post, Thousand Needles @ 1441:45.0,49.1
 turnin 5881 Calling in the Reserves | Grish Longrunner @ 1441:31.9,21.7
 accept 4542 Message to Freewind Post | Brave Moonhorn @ 1441:32.2,22.2
 accept 4821 Alien Egg | Hagar Lightninghoof @ 1441:44.6,50.3
@@ -1327,6 +1353,7 @@ turnin 5147 WANTED: Arnak Grimtotem | Cliffwatcher Longhorn @ 1441:45.7,50.7
 do 4767 Wind Rider | Bring 10 Highperch Wyvern Eggs to Elu in Freewind Post. @ 1441:12.2,36.1
 turnin 4767 Wind Rider | Elu @ 1441:44.9,48.9
 note Travel to Thunder Bluff
+learnflight 22 Learn the flight point: Thunder Bluff, Mulgore @ 1456:46.7,49.9
 [TAUREN] turnin 6362 Ride to Thunder Bluff | Ahanu @ 1456:45.8,55.8
 turnin 5062 Sacred Fire | Magatha Grimtotem @ 1456:69.8,30.9
 [SKYBORNE,TAUREN,DRUID] accept 98340 The Great Cat Spirit | Turak Runetotem @ 1456:76.5,27.2
@@ -1406,6 +1433,7 @@ turnin 857 The Tear of the Moons | Feegly the Exiled @ 1413:49.0,86.3
 level 30 | Run Razorfen Kraul (The Barrens) with a group, or kill monsters in this zone, until level 30
 accept 1362 The Kolkar of Desolace | Regthar Deathgate @ 1413:45.3,28.4
 note Travel to Desolace
+learnflight 38 Learn the flight point: Shadowprey Village, Desolace @ 1443:21.6,74.0
 turnin 1362 The Kolkar of Desolace | Felgur Twocuts @ 1443:56.2,59.6
 accept 1434 Befouled by Satyr | Takata Steelblade @ 1443:52.6,54.4
 accept 5741 Sceptre of Light | Azore Aldamort @ 1443:38.9,27.2
@@ -1422,6 +1450,7 @@ level 31 | Run Razorfen Kraul (The Barrens) with a group, or kill monsters in th
 [DUNGEON491] turnin 1102 A Vengeful Fate | Auld Stonespire @ 1456:36.0,59.9
 [DUNGEON491] turnin 1109 Going, Going, Guano! | Master Apothecary Faranell @ 1458:48.8,69.3
 note Travel to Dustwallow Marsh
+learnflight 55 Learn the flight point: Brackenwall Village, Dustwallow Marsh @ 1445:35.6,31.8
 accept 1201 Theramore Spies | Nazeer Bloodpike @ 1445:35.2,30.7
 do 1201 Theramore Spies | Kill 9 Theramore Infiltrators, then return to Nazeer Bloodpike in… @ 1445:40.9,25.5
 turnin 1201 Theramore Spies | Nazeer Bloodpike @ 1445:35.2,30.7
@@ -1441,6 +1470,8 @@ turnin 1239 The Severed Head | Nazeer Bloodpike @ 1445:35.2,30.7
 do 1202 The Theramore Docks | Bring the Captain's Documents to Nazeer Bloodpike in Brackenwall… @ 1445:71.5,51.2
 turnin 1202 The Theramore Docks | Nazeer Bloodpike @ 1445:35.2,30.7
 note Take the zeppelin from Orgrimmar to Tirisfal Glades or Grom'gol (Stranglethorn Vale), then head for Stranglethorn Vale
+learnflight 18 Learn the flight point: Booty Bay, Stranglethorn @ 1434:26.8,77.0
+learnflight 20 Learn the flight point: Grom'gol, Stranglethorn @ 1434:32.5,29.3
 accept 189 Bloodscalp Ears | Kebok @ 1434:27.0,77.1
 accept 605 Singing Blue Shards | Crank Fizzlebub @ 1434:27.1,77.2
 accept 575 Supply and Demand | Drizzlik @ 1434:28.3,77.6
@@ -1491,6 +1522,7 @@ do 213 Hostile Takeover | Retrieve 8 Tumbled Crystals and return them to Kebok i
 turnin 213 Hostile Takeover | Kebok @ 1434:27.0,77.1
 turnin 577 Some Assembly Required | Drizzlik @ 1434:28.3,77.6
 note Travel to Arathi Highlands
+learnflight 17 Learn the flight point: Hammerfall, Arathi @ 1417:73.1,32.6
 accept 655 Hammerfall | Gor'mul @ 1417:72.6,33.9
 turnin 655 Hammerfall | Tor'gan @ 1417:74.7,36.3
 accept 671 Foul Magics | Tor'gan @ 1417:74.7,36.3
@@ -1594,6 +1626,7 @@ turnin 79229 Highway Robbery | Bibbly F'utzbuckle @ 1443:62.3,39.0
 do 93225 Carved Centaur Totems | Acquire 5 Carved Centaur Totems by slaying centaur of any clan… @ 1443:65.8,72.3
 turnin 93225 Carved Centaur Totems | Gurda Wildmane @ 1443:56.3,59.7
 note Travel to Riverglades
+learnflight 3203 Learn the flight point: Rog'mar, Riverglades @ 2548:59.6,45.1
 accept 93786 A Message in Blood | Krom'rosh @ 2548:59.4,45.6
 accept 93788 Borrowed Blades | Kreza Darkthorn @ 2548:59.8,46.0
 accept 96107 Feathers for Fletching | Neza Bloodsnout @ 2548:60.4,47.8
@@ -1612,6 +1645,7 @@ turnin 95121 A Taste of the Sea | Fimbo Greasemitz @ 2548:79.0,54.0
 do 93786 A Message in Blood | Slay 12 Meadowsbrook Farmhands, then return to Krom'rosh with news of… @ 2548:45.2,80.7
 turnin 93786 A Message in Blood | Krom'rosh @ 2548:59.4,45.6
 note Travel to Badlands
+learnflight 21 Learn the flight point: Kargath, Badlands @ 1418:4.1,44.9
 accept 710 Study of the Elements: Rock | Lotwil Veriatus @ 1418:25.9,44.9
 do 710 Study of the Elements: Rock | Find 10 Small Stone Shards and bring them to Lotwil Veriatus in the… @ 1418:18.8,43.0
 turnin 710 Study of the Elements: Rock | Lotwil Veriatus @ 1418:25.9,44.9
@@ -1625,6 +1659,7 @@ turnin 1419 Coyote Thieves | Neeka Bloodscar @ 1418:6.5,47.2
 do 711 Study of the Elements: Rock | Bring 3 Large Stone Slabs to Lotwil Veriatus in the Badlands. @ 1418:40.5,78.3
 turnin 711 Study of the Elements: Rock | Lotwil Veriatus @ 1418:25.9,44.9
 note Travel to Swamp of Sorrows
+learnflight 56 Learn the flight point: Stonard, Swamp of Sorrows @ 1435:46.1,54.7
 turnin 1420 Report to Helgrum | Helgrum the Swift @ 1435:47.7,55.2
 accept 1418 Neeka Bloodscar | Helgrum the Swift @ 1435:47.7,55.2
 accept 698 Lack of Surplus | Dar @ 1435:44.7,57.2
@@ -1739,6 +1774,7 @@ turnin 1145 The Swarm Grows | Belgrom Rockmaul @ 1454:75.2,34.2
 accept 1146 The Swarm Grows | Belgrom Rockmaul @ 1454:75.2,34.2
 accept 2981 A Threat in Feralas | Belgrom Rockmaul @ 1454:75.2,34.2
 note Travel to Feralas
+learnflight 42 Learn the flight point: Camp Mojache, Feralas @ 1444:75.4,44.3
 turnin 2981 A Threat in Feralas | Rok Orhan @ 1444:75.8,43.6
 accept 2975 The Ogres of Feralas | Rok Orhan @ 1444:75.8,43.6
 accept 2862 War on the Woodpaw | Hadoken Swiftstrider @ 1444:74.9,42.5
@@ -1766,6 +1802,7 @@ do 1147 The Swarm Grows | Kill 5 Silithid Searchers, 5 Silithid Hive Drones, and
 turnin 1147 The Swarm Grows | Moktar Krin @ 1441:67.6,63.9
 level 41 | Run Razorfen Downs (The Barrens) with a group, or kill monsters in this zone, until level 41
 note Travel to Tanaris
+learnflight 40 Learn the flight point: Gadgetzan, Tanaris @ 1446:51.6,25.5
 accept 1690 Wastewander Justice | Chief Engineer Bilgewhizzle @ 1446:52.5,28.5
 accept 1707 Water Pouch Bounty | Spigot Operator Luglunket @ 1446:52.5,28.4
 accept 2875 WANTED: Andre Firebeard | Wanted Poster @ 1446:51.8,27.0
@@ -1866,6 +1903,7 @@ do 712 Study of the Elements: Rock | Bring 5 Bracers of Rock Binding to Lotwil V
 turnin 782 Broken Alliances | Gorn @ 1418:2.9,45.6
 turnin 712 Study of the Elements: Rock | Lotwil Veriatus @ 1418:25.9,44.9
 note Travel to The Hinterlands
+learnflight 76 Learn the flight point: Revantusk Village, The Hinterlands @ 1425:81.7,81.9
 turnin 1429 The Atal'ai Exile | Atal'ai Exile @ 1425:33.8,75.2
 accept 81954 Venomous Journeys | Owen Thadd @ 1425:36.0,72.8
 do 81954 Venomous Journeys | Finish the objectives @ 1425:36.0,72.8
@@ -1902,6 +1940,7 @@ do 7842 Another Message to the Wildhammer | Otho Moji'ko at Revantusk Village in
 turnin 7842 Another Message to the Wildhammer | Otho Moji'ko @ 1425:79.4,79.1
 level 45 | Run Zul'Farrak (Tanaris) with a group, or kill monsters in this zone, until level 45
 note Travel to Searing Gorge
+learnflight 75 Learn the flight point: Thorium Point, Searing Gorge @ 1427:34.8,30.6
 accept 7723 Curse These Fat Fingers | Hansel Heavyhands @ 1427:38.6,27.8
 accept 7724 Fiery Menace! | Hansel Heavyhands @ 1427:38.6,27.8
 accept 7727 Incendosaurs? Whateverosaur is More Like It | Hansel Heavyhands @ 1427:38.6,27.8
@@ -2081,6 +2120,7 @@ turnin 97540 Oasis | Tooga @ 1446:31.8,74.2
 do 3362 Thistleshrub Valley | Tran'rek in Gadgetzan wants you to kill 8 Gnarled Thistleshrubs and 8… @ 1446:29.7,66.3
 turnin 3362 Thistleshrub Valley | Tran'rek @ 1446:51.6,26.8
 note Travel to Azshara
+learnflight 44 Learn the flight point: Valormok, Azshara @ 1447:22.0,49.7
 accept 3517 Stealing Knowledge | Jediga @ 1447:22.6,51.4
 accept 5535 Spiritual Unrest | Loh'atu @ 1447:11.4,78.2
 accept 5536 A Land Filled with Hatred | Loh'atu @ 1447:11.4,78.2
@@ -2103,6 +2143,7 @@ turnin 3518 Delivery to Magatha | Magatha Grimtotem @ 1456:69.8,30.9
 accept 3562 Magatha's Payment to Jediga | Magatha Grimtotem @ 1456:69.8,30.9
 turnin 3762 Assisting Arch Druid Runetotem | Arch Druid Hamuul Runetotem @ 1456:78.6,28.6
 note Travel to Un'Goro Crater
+learnflight 79 Learn the flight point: Marshal's Refuge, Un'Goro Crater @ 1449:45.3,6.0
 accept 3844 It's a Secret to Everybody | A Wrecked Raft @ 1449:63.0,68.6
 turnin 3844 It's a Secret to Everybody | A Small Pack @ 1449:63.1,69.1
 accept 4290 The Fare of Lar'korwi | Torwa Pathfinder @ 1449:71.6,76.0
@@ -2148,6 +2189,7 @@ note Travel to Azshara
 turnin 3563 Jes'rimon's Payment to Jediga | Jediga @ 1447:22.6,51.4
 turnin 3504 Betrayed | Ag'tor Bloodfist @ 1447:22.3,51.5
 note Travel to Felwood
+learnflight 48 Learn the flight point: Bloodvenom Post, Felwood @ 1448:34.4,53.9
 accept 5155 Forces of Jaedenar | Greta Mosshoof @ 1448:51.2,82.1
 accept 8460 Timbermaw Ally | Grazle @ 1448:50.9,85.0
 do 8460 Timbermaw Ally | Grazle wants you to prove yourself by killing 6 Deadwood Warriors, 6… @ 1448:48.3,90.9
@@ -2195,6 +2237,7 @@ accept 4301 The Mighty U'cha | Torwa Pathfinder @ 1449:71.6,76.0
 do 4301 The Mighty U'cha | Bring U'cha's Pelt to Torwa Pathfinder at the entrance of Un'Goro… @ 1449:68.1,12.6
 turnin 4301 The Mighty U'cha | Torwa Pathfinder @ 1449:71.6,76.0
 note Travel to Winterspring
+learnflight 53 Learn the flight point: Everlook, Winterspring @ 1452:60.5,36.3
 turnin 8465 Speak to Salfa | Salfa @ 1452:27.7,34.5
 turnin 980 The New Springs | Donova Snowden @ 1452:31.3,45.2
 level 52 | Run The Temple of Atal'Hakkar (Swamp of Sorrows) with a group, or kill monsters in this zone, until level 52
@@ -2207,6 +2250,7 @@ accept 5082 Threat of the Winterfall | Donova Snowden @ 1452:31.3,45.2
 do 5082 Threat of the Winterfall | Donova Snowden in Winterspring wants you to kill 8 Winterfall… @ 1452:39.8,42.7
 turnin 5082 Threat of the Winterfall | Donova Snowden @ 1452:31.3,45.2
 note Take the zeppelin from Orgrimmar to Tirisfal Glades or Grom'gol (Stranglethorn Vale), then head for Eastern Plaguelands
+learnflight 68 Learn the flight point: Light's Hope Chapel, Eastern Plaguelands @ 1423:70.4,47.6
 accept 5503 Argent Dawn Commission | Duke Nicholas Zverenhoff @ 1423:71.6,50.1
 turnin 5503 Argent Dawn Commission | Duke Nicholas Zverenhoff @ 1423:71.6,50.1
 accept 6021 Zaeldarr the Outcast | Caretaker Alen @ 1423:69.9,53.7
@@ -2256,6 +2300,8 @@ accept 6042 Un-Life's Little Annoyances | Nathanos Blightcaller @ 1423:22.2,63.5
 do 6042 Un-Life's Little Annoyances | Slay 20 Noxious Plaguebats and 10 Monstrous Plaguebats. Return to… @ 1423:48.2,42.1
 turnin 6042 Un-Life's Little Annoyances | Nathanos Blightcaller @ 1423:22.2,63.5
 note Take the zeppelin from Tirisfal Glades or Grom'gol (Stranglethorn Vale) to Orgrimmar, then head for Mount Hyjal
+learnflight 559 Learn the flight point: Summit of Eternity, Mount Hyjal @ 2482:68.6,44.1
+learnflight 3242 Learn the flight point: Tainted Foothills, Mount Hyjal @ 2482:55.1,82.5
 accept 90865 Eyes of the Watchers | Eluneth @ 2482:18.4,61.8
 accept 92609 Feathers in Flight | Zet'gan @ 2482:14.0,54.8
 accept 95026 Blight No More | Zet'gan @ 2482:14.0,54.8
@@ -2275,6 +2321,7 @@ accept 1018 The New Frontier | Warcaller Gorlach @ 1454:37.6,75.4
 accept 8276 Taking Back Silithus | Cenarion Emissary Blackhoof @ 1454:47.6,65.8
 accept 4494 March of the Silithid | Zilzibin Drumlore @ 1454:56.3,46.7
 note Travel to Silithus
+learnflight 72 Learn the flight point: Cenarion Hold, Silithus @ 1451:48.8,36.7
 turnin 8276 Taking Back Silithus | Windcaller Proudhorn @ 1451:51.1,38.3
 accept 8277 Deadly Desert Venom | Beetix Ficklespragg @ 1451:51.6,38.6
 accept 8284 The Twilight Mystery | Geologist Larksbane @ 1451:49.7,37.5
@@ -2433,6 +2480,7 @@ accept 4122 Grark Lorkrub | Lexlort @ 1418:5.9,47.6
 accept 98325 Blood and Thunder | Warlord Goretooth @ 1418:5.8,47.5
 turnin 98325 Blood and Thunder | Warlord Goretooth @ 1418:5.8,47.5
 note Travel to Burning Steppes
+learnflight 70 Learn the flight point: Flame Crest, Burning Steppes @ 1428:65.6,24.2
 turnin 4122 Grark Lorkrub | Grark Lorkrub @ 1428:40.2,34.2
 accept 84396 Magma or Lava? | Oran Snakewrithe @ 1428:26.4,24.4
 do 84396 Magma or Lava? | Finish the objectives @ 1428:26.4,24.4
@@ -2477,6 +2525,8 @@ turnin 84161 An Earnest Proposition | Mokvar @ 1454:35.2,37.4
 accept 84162 An Earnest Proposition | Mokvar @ 1454:35.2,37.4
 turnin 84162 An Earnest Proposition | Mokvar @ 1454:35.2,37.4
 note Travel to Moonglade
+learnflight 63 Learn the flight point: Nighthaven, Moonglade @ 1450:44.3,45.7
+learnflight 69 Learn the flight point: Moonglade @ 1450:32.2,66.3
 [SKYBORNE,TAUREN,DRUID] turnin 98340 The Great Cat Spirit | Dendrite Starblaze @ 1450:56.2,30.6
 turnin 8883 Valadar Starsong | Valadar Starsong @ 1450:53.6,35.3
 turnin 1123 Rabine Saturna | Rabine Saturna @ 1450:51.7,45.1

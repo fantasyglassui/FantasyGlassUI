@@ -10042,14 +10042,30 @@ try("13.5.12: dungeon quests in Alliance 14-60, each dungeon skippable, all of t
     local run = ns.GuideParseLine("[DUNGEON1581] dungeon 36 1581 Run The Deadmines @ 1436:43.0,72.0")
     if run.kind ~= "dungeon" or run.instance ~= 36 or ns.GuideDungeonOf(run) ~= 1581 then error("the run step") end
     -- the switch off: the marked steps are passed by; the planned route's own dungeon steps are not
-    local keep = ns.db.guideDungeons
+    local keep = ns.db.plannerDungeons
     local w = { completed = function() return false end, ready = function() return false end, onQuest = function() return false end }
-    ns.db.guideDungeons = false
+    ns.db.plannerDungeons = false
     if not ns.GuideStepDone(plain, w, false) then error("switched off, a dungeon step is passed") end
     if ns.GuideStepDone({ kind = "turnin", quest = 167, dungeonZone = 1581 }, w, false) then error("a planned step is the planner's switch's") end
-    ns.db.guideDungeons = true
+    ns.db.plannerDungeons = true
     if ns.GuideStepDone(plain, w, false) then error("switched on, it waits for the hand-in") end
-    ns.db.guideDungeons = keep
+    ns.db.plannerDungeons = keep
+    -- (13.5.15) the planner's switches hold for written guides: class quests, flight points
+    local keepC, keepF = ns.db.plannerClassQuests, ns.db.plannerLearnFlights
+    local cls = ns.GuideParseLine("[WARRIOR] accept 1640 The Bait | Trainer @ 1429:41.1,65.8")
+    local fly = ns.GuideParseLine("learnflight 4 Learn the flight point: Sentinel Hill, Westfall @ 1436:56.6,52.7")
+    if fly.kind ~= "learnflight" or fly.node ~= 4 then error("a learnflight step is read") end
+    local ww = { classFile = "WARRIOR", raceFile = "HUMAN", completed = function() return false end, ready = function() return false end,
+                 onQuest = function() return false end, knownFlight = function() return false end }
+    ns.db.plannerClassQuests, ns.db.plannerLearnFlights = false, false
+    if not ns.GuideStepDone(cls, ww, false) then error("class quests off: a class step is passed") end
+    if not ns.GuideStepDone(fly, ww, false) then error("flight points off: a learnflight step is passed") end
+    ns.db.plannerClassQuests, ns.db.plannerLearnFlights = true, true
+    if ns.GuideStepDone(cls, ww, false) or ns.GuideStepDone(fly, ww, false) then error("switched on, they wait") end
+    ns.db.plannerClassQuests, ns.db.plannerLearnFlights = keepC, keepF
+    local flights = 0
+    for _, st in ipairs(ns.builtinGuides["Alliance 14-60"].steps) do if st.kind == "learnflight" then flights = flights + 1 end end
+    if flights < 10 then error("Alliance 14-60 learns too few flight points: " .. flights) end
     -- the guide: blocks of quests, a group, the run, hand-ins
     local steps = ns.builtinGuides["Alliance 14-60"].steps
     local blocks, kinds = {}, {}
