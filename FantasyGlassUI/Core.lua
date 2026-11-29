@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 _G.FantasyGlassUI = ns
-ns.version = "13.5.10"
+ns.version = "13.5.11"
 ns.author = "DustyMouse"
 
 ns.modules = {}
@@ -1698,6 +1698,7 @@ end
 
 -- What's new: shown once after an update (never on a first install, where the setup opens instead).
 ns.whatsNew = {
+    { "13.5.11", { "Nameplate bars keep the right color: a mob's bar no longer stays gray or green after a fight or after you change the color-blind setting, and always matches the game's own color when no threat color is on it." } },
     { "13.5.10", { "The Alliance 14-60 guide no longer starts with the Night Elves' boat note for everyone: only Night Elves see it, and everyone else starts on the Westfall quests." } },
     { "13.5.9", { "Lighter while you play: nameplates check only your target's plate for the target edge, closed windows and the info bar no longer do work every frame, buff icons out of sight are left alone, and the Celestial sky holds still during fights." } },
     { "13.5.8", { "Levelling guides for every Alliance race now come with the add-on: one for each start (Human, Dwarf and Gnome, Night Elf, Skyborne) from 1 to 14, then Alliance 14-60. Class and race quests are in, and you only see your own. Open the quest guides and pick one." } },

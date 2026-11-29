@@ -117,6 +117,36 @@ ns:NewModule("nameplates", function()
         ns.PlateEdge(bar, badge, selected)
     end
 
+    -- (13.5.11) Our bar takes the game's bar color as it is now, when the two differ.
+    function ns.PlateFollowColor(bar)
+        local own = type(bar) == "table" and rawget(bar, "suiOwn")
+        if not own then return end
+        local okC, r, g, b = pcall(bar.GetStatusBarColor, bar)
+        if not okC or r == nil then return end
+        if type(r) ~= "number" or Secret(r) or Secret(g) or Secret(b) then   -- (a hidden color: passed on as it is)
+            pcall(own.SetStatusBarColor, own, r, g, b)
+            return
+        end
+        local okO, r0, g0, b0 = pcall(own.GetStatusBarColor, own)
+        if okO and type(r0) == "number" and not Secret(r0) and math.abs(r0 - r) < 0.01 and math.abs(g0 - g) < 0.01
+            and math.abs(b0 - b) < 0.01 then return end
+        pcall(own.SetStatusBarColor, own, r, g, b)
+    end
+    -- (13.5.11) The game's own color back on its bar, after ours (threat, class) is taken off. The game
+    -- notes the color it last set (bar.r, .g, .b) and sets it again only when that changes, so it would
+    -- never undo ours: its note is read (not written, which would taint it) and put back.
+    function ns.PlateGameColor(frame, bar, unit)
+        if type(bar) ~= "table" then return end
+        local r, g, b = rawget(bar, "r"), rawget(bar, "g"), rawget(bar, "b")
+        if not (type(r) == "number" and type(g) == "number" and type(b) == "number") and UnitSelectionColor and unit then
+            local ok, sr, sg, sb = pcall(UnitSelectionColor, unit)
+            if ok then r, g, b = sr, sg, sb end
+            local okT, denied = pcall(UnitIsTapDenied, unit)  -- (another player's mob: the game's gray)
+            if okT and ns.Yes(denied) then r, g, b = 0.9, 0.9, 0.9 end
+        end
+        if r ~= nil then pcall(bar.SetStatusBarColor, bar, r, g, b) end
+        ns.PlateFollowColor(bar)
+    end
     -- (11.16) Our own nameplate: the game's health bar is kept running but out of sight, and a bar of
     -- our own stands in its place - our texture, a black backing (the game's tinted its backing in the
     -- bar's own color, so a red bar sat on red), our rim or the Starcut cut. Whatever the game puts on
@@ -147,6 +177,12 @@ ns:NewModule("nameplates", function()
             hooksecurefunc(bar, "Show", function() own:Show() end)
             hooksecurefunc(bar, "Hide", function() own:Hide() end)
             if bar.SetShown then hooksecurefunc(bar, "SetShown", function(_, on) own:SetShown(on and true or false) end) end
+        end
+        -- (13.5.11) the game can color its bar through the bar's texture, not SetStatusBarColor (a hostile
+        -- mob's plate stayed grey while the game's bar was red): that is followed too
+        local okT, tex = pcall(bar.GetStatusBarTexture, bar)
+        if hooksecurefunc and okT and type(tex) == "table" and tex.SetVertexColor then
+            hooksecurefunc(tex, "SetVertexColor", function() ns.PlateFollowColor(bar) end)
         end
         local okS, shown = pcall(bar.IsShown, bar)
         if okS and shown == false then own:Hide() end
@@ -366,7 +402,14 @@ ns:NewModule("nameplates", function()
             end
         end
         if tr and pd.threat then r, g, b = tr, tg, tb end
-        if r then bar:SetStatusBarColor(r, g, b) end
+        if r then
+            bar:SetStatusBarColor(r, g, b)
+            bar.suiOurColor = true
+        elseif rawget(bar, "suiOurColor") then                -- (13.5.11: the threat is over, or the plate has a new unit)
+            bar.suiOurColor = nil
+            ns.PlateGameColor(frame, bar, unit)
+        end
+        ns.PlateFollowColor(bar)
         -- (12.1) with the color-blind option the threat has a mark too, not only a color: "!" when it is
         -- slipping, "!!" when it is lost (for a tank) or when it is on you (for anyone else)
         local mark = rawget(bar, "suiThreatMark")
@@ -912,6 +955,7 @@ ns:NewModule("nameplates", function()
     f:RegisterEvent("NAME_PLATE_UNIT_ADDED")
     f:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
     f:RegisterEvent("UNIT_THREAT_LIST_UPDATE")
+    f:RegisterEvent("PLAYER_REGEN_ENABLED")                   -- (13.5.11: out of the fight, the threat colors come off)
     f:SetScript("OnEvent", ns:Guard("Nameplates", function(_, event, unit)
         if event == "NAME_PLATE_UNIT_ADDED" then
             local plate = C_NamePlate.GetNamePlateForUnit(unit)
@@ -937,21 +981,29 @@ ns:NewModule("nameplates", function()
             end
         end
     end))
+    -- (13.5.11) a theme or color setting changed (the color-blind switch among them): every plate's color again
+    ns:OnTheme(function()
+        if not C_NamePlate.GetNamePlates then return end
+        for _, plate in ipairs(C_NamePlate.GetNamePlates()) do
+            if plate.UnitFrame then pcall(Color, plate.UnitFrame) end
+        end
+    end)
     -- which plate is your target: at once when you change target, and three times a second as well
     -- (for the moments the game moves a plate to another unit without saying so)
-    local function Selection()
-        for uf in pairs(plates) do
-            if Usable(uf) and uf.IsVisible and uf:IsVisible() then pcall(ShowSelection, uf) end
+    local function Check(uf)
+        if Usable(uf) and uf.IsVisible and uf:IsVisible() then
+            pcall(ShowSelection, uf)
+            pcall(ns.PlateFollowColor, HealthBar(uf))         -- (13.5.11: and its color, as the game has it now)
         end
+    end
+    local function Selection()
+        for uf in pairs(plates) do Check(uf) end
     end
     local sel = CreateFrame("Frame")
     sel:RegisterEvent("PLAYER_TARGET_CHANGED")
     sel:SetScript("OnEvent", ns:Guard("Nameplates events", function() Selection() end))
     -- (13.5.9) Three times a second only the plates that can have changed are looked at: your target's,
     -- and those lit now; every plate once in 3 seconds (a busy city has dozens, nearly all unchanged).
-    local function Check(uf)
-        if Usable(uf) and uf.IsVisible and uf:IsVisible() then pcall(ShowSelection, uf) end
-    end
     local sweep = 0
     ns.PlateSelectionTick = function()
         sweep = sweep + 1

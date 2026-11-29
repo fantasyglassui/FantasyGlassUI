@@ -10001,6 +10001,30 @@ try("Nameplates: our own bar stands in for the game's, and takes what the game p
     bar:SetStatusBarColor(0.9, 0.1, 0.1)
     if env.hooksecurefunc and got ~= nil and got ~= 0.9 then error("the color was not passed on") end
 end)
+try("13.5.11: our plate bar follows the game's color, and the game's color comes back after the threat", function()
+    local function Bar(r, g, b)
+        local t = { c = { r, g, b } }
+        function t:GetStatusBarColor() return self.c[1], self.c[2], self.c[3], 1 end
+        function t:SetStatusBarColor(r2, g2, b2) self.c = { r2, g2, b2 }; self.sets = (self.sets or 0) + 1 end
+        return t
+    end
+    -- the game's bar red (set through its texture, so no SetStatusBarColor reached us), ours still gray
+    local game, own = Bar(1, 0, 0), Bar(0.5, 0.5, 0.5)
+    game.suiOwn = own
+    ns.PlateFollowColor(game)
+    if own.c[1] ~= 1 or own.c[2] ~= 0 then error("our bar did not take the game's red") end
+    local n = own.sets
+    ns.PlateFollowColor(game)
+    if own.sets ~= n then error("the same color was set again") end
+    -- our threat color on the game's bar, then off: the color the game noted last (bar.r, .g, .b) comes back
+    game.r, game.g, game.b = 1, 0, 0
+    game:SetStatusBarColor(0.30, 0.90, 0.40)
+    ns.PlateFollowColor(game)
+    ns.PlateGameColor({}, game, "nameplate1")
+    if game.c[1] ~= 1 or game.c[2] ~= 0 or own.c[1] ~= 1 or own.c[2] ~= 0 then error("the game's red did not come back") end
+    if game.r ~= 1 then error("the game's note was changed") end
+    ns.PlateFollowColor(nil); ns.PlateFollowColor({})          -- (no bar, no bar of ours: nothing)
+end)
 try("Loot wishlist: star, call out, where it drops, and the boss's own tooltip", function()
     if type(ns.LootWishToggle) ~= "function" then error("no wishlist") end
     local link = "|cffa335ee|Hitem:424243::::::::60:::::|h[Sapphiron Drape]|h|r"
