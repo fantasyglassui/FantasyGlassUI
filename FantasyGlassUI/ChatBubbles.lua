@@ -48,6 +48,15 @@ ns:NewModule("chatBubbles", function()
         return known[lang] == true
     end
     ns.BubbleKnowsLanguage = Knows
+    -- (14.0, bubble idea 14) players whose bubbles you muted (/fgui bubblemute Name); their chat lines stay
+    function ns.BubbleMuted(name)
+        if type(name) ~= "string" or name == "" then return false end
+        local short = name:gsub("%-.*$", ""):lower()
+        for _, m in ipairs(ns:SavedList("bubbleMute")) do
+            if tostring(m):gsub("%-.*$", ""):lower() == short then return true end
+        end
+        return false
+    end
     ev:SetScript("OnEvent", ns:Guard("Chat bubbles", function(_, event, text, sender, lang, _, _, _, _, _, _, _, _, guid)
         if type(text) ~= "string" or ns:IsSecret(text) or type(sender) ~= "string" or ns:IsSecret(sender) then return end
         local class
@@ -380,6 +389,14 @@ ns:NewModule("chatBubbles", function()
         if halo.SetBlendMode then halo:SetBlendMode("ADD") end
         halo:Hide()
         holder.suiHalo = halo
+        local ownBar = tex("ownBar", 4, "BORDER")                 -- (14.0) your own bubble: a bar in the accent on its right
+        ownBar:SetTexture(ns.FLAT)
+        ownBar:SetPoint("TOPRIGHT", fill, "TOPRIGHT", -1, -3)
+        ownBar:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", -1, 3)
+        ownBar:SetWidth(3)
+        ns:Paint(ownBar, "SetVertexColor", "@accent", 0.9)
+        ownBar:Hide()
+        holder.suiOwnBar = ownBar
         if halo.CreateAnimationGroup then                     -- (14.0) the pulse when your name is said
             local ok, pulse = pcall(halo.CreateAnimationGroup, halo)
             if ok and pulse then
@@ -561,7 +578,12 @@ ns:NewModule("chatBubbles", function()
         local k = who and who.kind
         local keep = k == "MONSTER_YELL" or k == "PARTY" or k == "PARTY_LEADER" or k == "RAID" or k == "RAID_LEADER" or k == "MONSTER_PARTY"
         local fight = ns.db.bubbleCombatQuiet ~= false and not keep and ns.Yes(UnitAffectingCombat and UnitAffectingCombat("player"))
-        local want = (fight and 0.4) or (holder.suiQuiet and 0.6) or 1
+        local muted = who and ns.BubbleMuted(who.name) or false
+        local want = (muted and 0) or (fight and 0.4) or (holder.suiQuiet and 0.6) or 1
+        -- (14.0, bubble idea 5) your own bubbles: an accent bar along the right side
+        local me = UnitName and UnitName("player")
+        local own = ns.db.bubbleOwnBar ~= false and who and type(me) == "string" and not ns:IsSecret(me) and who.name == me or false
+        if holder.suiOwnBar and holder.suiOwnShown ~= own then holder.suiOwnShown = own; holder.suiOwnBar:SetShown(own) end
         if holder.suiAlphaWant ~= want then holder.suiAlphaWant = want; pcall(holder.SetAlpha, holder, want) end
 
         -- (14.0, bubble idea 34) a boss yell that names you: a red flash and the raid warning sound, once

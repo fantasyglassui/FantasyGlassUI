@@ -1,0 +1,6 @@
+{
+ "Nothing said nearby yet.": ["In der Nähe wurde noch nichts gesagt.", "Rien n'a encore été dit à proximité.", "Todavía no se ha dicho nada cerca.", "Рядом пока ничего не сказали.", "Nada foi dito por perto ainda.", "Nessuno ha ancora parlato qui vicino.", "아직 근처에서 한 말이 없습니다.", "附近还没有人说话。"],
+ "Said nearby (newest last):": ["In der Nähe gesagt (neueste zuletzt):", "Dit à proximité (le plus récent en dernier) :", "Dicho cerca (lo más reciente al final):", "Сказано рядом (новое внизу):", "Dito por perto (mais recente por último):", "Detto qui vicino (il più recente in fondo):", "근처에서 한 말 (최근 것이 아래):", "附近说过的话（最新的在最后）："],
+ "yells": ["ruft", "crie", "grita", "кричит", "grita", "urla", "외침", "大喊"],
+ "the last 20 lines said nearby, with the time": ["die letzten 20 Zeilen in deiner Nähe, mit Uhrzeit", "les 20 dernières phrases dites à proximité, avec l'heure", "las últimas 20 líneas dichas cerca, con la hora", "последние 20 реплик рядом, со временем", "as últimas 20 falas por perto, com o horário", "le ultime 20 righe dette qui vicino, con l'ora", "근처에서 한 최근 20줄, 시간 포함", "附近最近说的 20 句话，附带时间"]
+}

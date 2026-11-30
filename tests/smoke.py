@@ -10158,6 +10158,17 @@ try("14.0: a language you speak is known to bubbles; one you don't is not", func
     if not ok1 then error("Common should be known") end
     if ok2 then error("Orcish should not be known") end
 end)
+try("14.0: /fgui bubblemute hides a player's bubbles (any realm, any case) and again brings them back", function()
+    if type(ns.BubbleMuted) ~= "function" then error("no ns.BubbleMuted") end
+    local keep = ns.db.bubbleMute
+    ns.db.bubbleMute = {}
+    ns:ListCommand("bubbleMute", "Spammy", "Muted bubbles")
+    if not ns.BubbleMuted("spammy-OtherRealm") or not ns.BubbleMuted("Spammy") then error("not muted") end
+    if ns.BubbleMuted("Friendly") then error("someone else muted") end
+    ns:ListCommand("bubbleMute", "Spammy", "Muted bubbles")
+    if ns.BubbleMuted("Spammy") then error("still muted after the second time") end
+    ns.db.bubbleMute = keep
+end)
 try("14.0: bars take a little of the theme and keep their meaning; off gives the game's own colors", function()
     if type(ns.ThemeBar) ~= "function" then error("no ns.ThemeBar") end
     local was, style = ns.db.ufThemeBars, ns.style

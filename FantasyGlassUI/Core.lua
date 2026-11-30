@@ -304,6 +304,7 @@ ns.defaults = {
     bubbleMarkers    = true,        -- (14.0) raid markers written as {skull} or {rt1} drawn as their icons
     bubbleFriends    = true,        -- (14.0) a small star before a friend's or guildmate's name on its bubble
     bubbleLanguage   = true,        -- (14.0) a line in a language you don't speak says which ("speaks Orcish")
+    bubbleOwnBar     = true,        -- (14.0) your own bubbles carry an accent bar on the right
     fontScale        = 100,         -- all lettering, percent
     uiScale          = 100,         -- the whole interface, percent of the game's (or pixel-perfect) scale
     smoothBars       = true,
@@ -2760,6 +2761,7 @@ ns.helpLines = {
     { "/fgui whispers", "the whisper window" },
     { "/fgui chattabs", "make a Loot tab and a Whispers tab" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
+    { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
     { "/fgui invword <word>", "the word a whisper must be for an invite (see \"Invite by whisper\")" },
     { "/fgui send <name> layout", "send your layout (or profile, or theme) to another player who has the add-on" },
     { "/fgui pack", "your whole UI (profile, layout, theme, bars, mail rules) in one string to share" },
@@ -2901,6 +2903,7 @@ ns.toolCommands = {
     remind = function(t) ns:ListCommand("remindBuffs", t, "Missing buff reminder") end,
     hidebuff = function(t) ns:ListCommand("auraHide", t, "Hidden buffs") end,
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
+    bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
     execute = function(t) ns:ExecuteCommand(t) end,
     mount = function() ns:MountUp() end,
     note = function(t) ns:NoteCommand(t) end,

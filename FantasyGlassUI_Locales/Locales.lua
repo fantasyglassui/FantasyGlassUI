@@ -21,6 +21,10 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Chat bubbles: mark my own"] = "Sprechblasen: meine eigenen markieren",
+    ["Your own bubbles carry a bar in your accent color on the right, so you can find them."] = "Deine eigenen Sprechblasen tragen rechts einen Balken in deiner Akzentfarbe, damit du sie findest.",
+    ["Muted bubbles"] = "Stummgeschaltete Sprechblasen",
+    ["hide that player's chat bubbles; chat stays (again to stop)"] = "die Sprechblasen dieses Spielers ausblenden; der Chat bleibt (erneut zum Beenden)",
     ["Chat bubbles: name the language"] = "Sprechblasen: die Sprache nennen",
     ["speaks %s"] = "spricht %s",
     ["When someone speaks a language you don't know, like the other faction's, their bubble's name says which one."] = "Spricht jemand eine Sprache, die du nicht kennst, etwa die der anderen Fraktion, nennt der Name an seiner Sprechblase sie.",
@@ -4053,6 +4057,10 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Chat bubbles: mark my own"] = "Bulles : marquer les miennes",
+    ["Your own bubbles carry a bar in your accent color on the right, so you can find them."] = "Tes propres bulles portent une barre à ta couleur d'accent à droite, pour les repérer.",
+    ["Muted bubbles"] = "Bulles masquées",
+    ["hide that player's chat bubbles; chat stays (again to stop)"] = "masquer les bulles de ce joueur ; le chat reste (à nouveau pour arrêter)",
     ["Chat bubbles: name the language"] = "Bulles : nommer la langue",
     ["speaks %s"] = "parle %s",
     ["When someone speaks a language you don't know, like the other faction's, their bubble's name says which one."] = "Quand quelqu'un parle une langue que tu ne connais pas, comme celle de l'autre faction, le nom sur sa bulle l'indique.",
@@ -8085,6 +8093,10 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Chat bubbles: mark my own"] = "Bocadillos: marcar los míos",
+    ["Your own bubbles carry a bar in your accent color on the right, so you can find them."] = "Tus propios bocadillos llevan una barra de tu color de acento a la derecha, para encontrarlos.",
+    ["Muted bubbles"] = "Bocadillos silenciados",
+    ["hide that player's chat bubbles; chat stays (again to stop)"] = "ocultar los bocadillos de ese jugador; el chat sigue (otra vez para dejarlo)",
     ["Chat bubbles: name the language"] = "Bocadillos: nombrar el idioma",
     ["speaks %s"] = "habla %s",
     ["When someone speaks a language you don't know, like the other faction's, their bubble's name says which one."] = "Cuando alguien habla un idioma que no conoces, como el de la otra facción, el nombre de su bocadillo lo indica.",
@@ -12120,6 +12132,10 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Chat bubbles: mark my own"] = "Облачка: отмечать мои",
+    ["Your own bubbles carry a bar in your accent color on the right, so you can find them."] = "Твои облачка отмечены полоской цвета акцента справа, чтобы их было легко найти.",
+    ["Muted bubbles"] = "Скрытые облачка",
+    ["hide that player's chat bubbles; chat stays (again to stop)"] = "скрыть облачка этого игрока; чат остаётся (ещё раз, чтобы вернуть)",
     ["Chat bubbles: name the language"] = "Облачка: называть язык",
     ["speaks %s"] = "говорит на: %s",
     ["When someone speaks a language you don't know, like the other faction's, their bubble's name says which one."] = "Если кто-то говорит на незнакомом тебе языке, например другой фракции, имя на облачке укажет его.",
@@ -16152,6 +16168,10 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Chat bubbles: mark my own"] = "Balões: marcar os meus",
+    ["Your own bubbles carry a bar in your accent color on the right, so you can find them."] = "Seus próprios balões têm uma barra na sua cor de destaque à direita, para você achá-los.",
+    ["Muted bubbles"] = "Balões silenciados",
+    ["hide that player's chat bubbles; chat stays (again to stop)"] = "esconder os balões desse jogador; o chat continua (de novo para parar)",
     ["Chat bubbles: name the language"] = "Balões: dizer o idioma",
     ["speaks %s"] = "fala %s",
     ["When someone speaks a language you don't know, like the other faction's, their bubble's name says which one."] = "Quando alguém fala um idioma que você não conhece, como o da outra facção, o nome no balão diz qual é.",
@@ -20184,6 +20204,10 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Chat bubbles: mark my own"] = "Fumetti: segna i miei",
+    ["Your own bubbles carry a bar in your accent color on the right, so you can find them."] = "I tuoi fumetti hanno una barra del tuo colore d'accento a destra, per trovarli.",
+    ["Muted bubbles"] = "Fumetti silenziati",
+    ["hide that player's chat bubbles; chat stays (again to stop)"] = "nascondi i fumetti di quel giocatore; la chat resta (di nuovo per smettere)",
     ["Chat bubbles: name the language"] = "Fumetti: indica la lingua",
     ["speaks %s"] = "parla %s",
     ["When someone speaks a language you don't know, like the other faction's, their bubble's name says which one."] = "Quando qualcuno parla una lingua che non conosci, come quella dell'altra fazione, il nome sul fumetto la indica.",
@@ -24216,6 +24240,10 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Chat bubbles: mark my own"] = "말풍선: 내 말 표시",
+    ["Your own bubbles carry a bar in your accent color on the right, so you can find them."] = "내 말풍선 오른쪽에 강조 색 막대가 붙어 쉽게 찾을 수 있습니다.",
+    ["Muted bubbles"] = "숨긴 말풍선",
+    ["hide that player's chat bubbles; chat stays (again to stop)"] = "그 플레이어의 말풍선 숨기기, 채팅은 그대로 (다시 하면 해제)",
     ["Chat bubbles: name the language"] = "말풍선: 언어 표시",
     ["speaks %s"] = "%s 사용",
     ["When someone speaks a language you don't know, like the other faction's, their bubble's name says which one."] = "다른 진영처럼 내가 모르는 언어로 말하면 말풍선 이름에 그 언어가 표시됩니다.",
@@ -28251,6 +28279,10 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Chat bubbles: mark my own"] = "聊天气泡：标记我自己的",
+    ["Your own bubbles carry a bar in your accent color on the right, so you can find them."] = "你自己的气泡右侧带有一条强调色的竖条，方便找到。",
+    ["Muted bubbles"] = "已屏蔽的气泡",
+    ["hide that player's chat bubbles; chat stays (again to stop)"] = "隐藏该玩家的气泡，聊天照常显示（再次输入可取消）",
     ["Chat bubbles: name the language"] = "聊天气泡：标明语言",
     ["speaks %s"] = "说%s",
     ["When someone speaks a language you don't know, like the other faction's, their bubble's name says which one."] = "当有人说你不懂的语言（比如另一阵营的语言）时，气泡上的名字会标明是哪种。",
