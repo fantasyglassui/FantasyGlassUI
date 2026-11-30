@@ -10219,12 +10219,33 @@ try("14.0: the patch notes window shows releases as headings and lines, and See 
     if #all ~= #ns.whatsNew then error("See all changes should list every release") end
     local w = ns:ShowPatchNotes(four, 0)
     if not w or w.shown ~= four then error("the window did not show them") end
-    local headings = 0
-    for _, fs in ipairs(w.lines) do if (fs:GetText() or ""):find("^" .. ns:Tr("Version")) then headings = headings + 1 end end
-    if headings ~= #four then error("one heading per release: " .. headings) end
+    if w.headings ~= #four then error("one heading per release: " .. tostring(w.headings)) end
+    local lines = 0
+    for _, e in ipairs(four) do lines = lines + 1 + #e[2] end
+    if #w.lines < lines then error("not every line was drawn: " .. #w.lines .. " of " .. lines) end
     ns:ShowPatchNotes(all, 0)
     if #w.shown ~= #ns.whatsNew then error("all releases not shown") end
     w:Hide()
+end)
+try("14.0: profile codes and packs carry the planner's choices and the gold window's weighting", function()
+    local keepW, keepG = ns.root.goldWeights, ns.db.plannerGroup
+    ns.root.goldWeights = { gold = 60, ease = 30, safety = 10 }
+    ns.db.plannerGroup = "group"
+    local code, pack = ns:ExportProfile(), ns:ExportPack()
+    ns.root.goldWeights = { gold = 100, ease = 0, safety = 0 }
+    local ok, err = ns:ImportProfile("FGUI14 code test", code)
+    if not ok then error("profile import: " .. tostring(err)) end
+    local w = ns.root.goldWeights
+    if not (w.gold == 60 and w.ease == 30 and w.safety == 10) then error("the code did not carry the gold weighting") end
+    if ns.root.profiles["FGUI14 code test"].plannerGroup ~= "group" then error("the code did not carry the planner's choice") end
+    ns.root.goldWeights = { gold = 100, ease = 0, safety = 0 }
+    local ok2, err2 = ns:ImportPack("FGUI14 pack test", pack)
+    if not ok2 then error("pack import: " .. tostring(err2)) end
+    if ns.root.goldWeights.ease ~= 30 then error("the pack did not carry the gold weighting") end
+    if ns.root.profiles["FGUI14 pack test"].plannerGroup ~= "group" then error("the pack did not carry the planner's choice") end
+    if ns.GoldWeightsIn({ gold = "x" }) then error("a broken weighting was taken in") end
+    ns.root.profiles["FGUI14 code test"], ns.root.profiles["FGUI14 pack test"] = nil, nil
+    ns.root.goldWeights, ns.db.plannerGroup = keepW, keepG
 end)
 try("14.0: bars take a little of the theme and keep their meaning; off gives the game's own colors", function()
     if type(ns.ThemeBar) ~= "function" then error("no ns.ThemeBar") end

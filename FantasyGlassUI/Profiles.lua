@@ -160,9 +160,32 @@ local function KeepOwn(clean)
     return clean
 end
 
+-- 14.0 (roadmap 11): the gold window's weighting (gold, ease, safety) is kept for the whole account; profile
+-- codes and packs carry it too, as _goldWeights, and taking one in sets it. The planner's choices are settings.
+local function GoldWeightsOut()
+    local w = type(ns.root) == "table" and ns.root.goldWeights
+    if type(w) ~= "table" then return nil end
+    return { gold = tonumber(w.gold), ease = tonumber(w.ease), safety = tonumber(w.safety) }
+end
+local function GoldWeightsIn(w)
+    if type(w) ~= "table" or type(ns.root) ~= "table" then return false end
+    local function n(v) v = tonumber(v); return v and math.max(0, math.min(100, math.floor(v / 10 + 0.5) * 10)) end
+    local g, e, s = n(w.gold), n(w.ease), n(w.safety)
+    if not (g and e and s) then return false end
+    ns.root.goldWeights = { gold = g, ease = e, safety = s }
+    return true
+end
+ns.GoldWeightsIn = GoldWeightsIn
 function ns:ExportProfile()
     local out = {}
-    Encode(Shareable(ns.db), out, 0)
+    local db, gw = Shareable(ns.db), GoldWeightsOut()
+    if gw then
+        local copy = {}
+        for k, v in pairs(db) do copy[k] = v end
+        copy._goldWeights = gw
+        db = copy
+    end
+    Encode(db, out, 0)
     return HEADER .. table.concat(out)
 end
 
@@ -207,6 +230,7 @@ function ns:ImportProfile(name, text)
         end
     end
     ns.root.profiles[name] = clean
+    GoldWeightsIn(data._goldWeights)                         -- (14.0) the gold window's weighting, if the code has one
     return true, format(ns:Tr("Profile \"%s\" imported. Click Use to switch to it."), name)
 end
 
@@ -454,6 +478,7 @@ function ns:ExportPack()
     local data = { v = 1, profile = Shareable(ns.db), from = UnitName("player") }
     if type(ns.root.mailRules) == "table" then data.mailRules = ns.root.mailRules end
     if type(ns.root.mailTo) == "table" then data.mailTo = ns.root.mailTo end
+    data.goldWeights = GoldWeightsOut()                       -- (14.0) the gold window's weighting
     data.editMode = EditModeString()
     local out = {}
     Encode(data, out, 0)
@@ -496,6 +521,7 @@ function ns:ImportPack(name, text, withMail)
     ns.root.profiles[name] = ns.CleanPackProfile(data.profile)
     if withMail ~= false and type(data.mailRules) == "table" then ns.root.mailRules = DeepCopy(data.mailRules) end
     if withMail ~= false and type(data.mailTo) == "table" then ns.root.mailTo = DeepCopy(data.mailTo) end
+    if withMail ~= false then GoldWeightsIn(data.goldWeights) end
     ns.packEditMode = type(data.editMode) == "string" and data.editMode or nil
     return true, format(ns:Tr("Pack saved as the profile \"%s\". Click Use to switch to it."), name), ns.packEditMode
 end

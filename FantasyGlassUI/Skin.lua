@@ -3460,8 +3460,10 @@ function ns:ShowPatchNotes(entries, more)
         if ns:IsSecret(h) or h < size then h = size + 2 end
         y = y - h - 4
     end
+    notesWin.headings = 0
     for i, e in ipairs(entries) do
         Line(ns:Tr("Version") .. " " .. e[1], 15, true, 0, i > 1 and 10 or 0)
+        notesWin.headings = notesWin.headings + 1
         for _, text in ipairs(e[2]) do Line("\226\128\162  " .. ns:Tr(text), 12, false, 10) end
     end
     if (more or 0) > 0 then Line(format(ns:Tr("And %d earlier updates since yours: the full list is in the changelog on CurseForge and GitHub."), more), 11, false, 0, 8) end
