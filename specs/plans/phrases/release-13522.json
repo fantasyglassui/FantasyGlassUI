@@ -1,0 +1,12 @@
+{
+  "Fixed a Lua error (C_Item.IsEquippableItem) when the Open all button or a right-click in our bags used a slot that had just emptied.": [
+    "Ein Lua-Fehler (C_Item.IsEquippableItem) ist behoben, wenn die Schaltfläche „Alle öffnen“ oder ein Rechtsklick in unseren Taschen einen gerade geleerten Platz benutzte.",
+    "Correction d'une erreur Lua (C_Item.IsEquippableItem) quand le bouton Tout ouvrir ou un clic droit dans nos sacs utilisait un emplacement qui venait de se vider.",
+    "Corregido un error de Lua (C_Item.IsEquippableItem) cuando el botón Abrir todo o un clic derecho en nuestras bolsas usaba una casilla que acababa de vaciarse.",
+    "Исправлена ошибка Lua (C_Item.IsEquippableItem), когда кнопка «Открыть всё» или правый щелчок в наших сумках использовали только что опустевшую ячейку.",
+    "Corrigido um erro de Lua (C_Item.IsEquippableItem) quando o botão Abrir tudo ou um clique direito nas nossas bolsas usava um espaço que tinha acabado de esvaziar.",
+    "Corretto un errore Lua (C_Item.IsEquippableItem) quando il pulsante Apri tutto o un clic destro nelle nostre borse usava uno spazio appena svuotato.",
+    "'모두 열기' 버튼이나 가방의 우클릭이 방금 빈 칸을 사용할 때 나던 Lua 오류(C_Item.IsEquippableItem)를 고쳤습니다.",
+    "修复了“全部打开”按钮或在我们的背包中右键点击刚刚清空的格子时出现的 Lua 错误（C_Item.IsEquippableItem）。"
+  ]
+}

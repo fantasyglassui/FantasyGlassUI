@@ -226,6 +226,7 @@ local function NewWindow(cfg)
         if overlay.target == b and overlay:IsShown() then return true end
         overlay.target = b
         overlay:SetAttribute("item", b.bag .. " " .. b.slot)
+        overlay:SetAttribute("macrotext2", "/use " .. b.bag .. " " .. b.slot)   -- (13.5.22: the right-click, see below)
         overlay:ClearAllPoints()
         overlay:SetAllPoints(b)
         overlay:Show()
@@ -330,7 +331,7 @@ local function NewWindow(cfg)
     -- (attributes can only change outside a fight: in one, it waits for the end)
     local function RightToGame()
         if InCombatLockdown() then return end
-        local value = (not ns.BagHandOver()) and "item" or nil
+        local value = (not ns.BagHandOver()) and "macro" or nil
         EachSlot(function(b) if b.suiUse and b.suiUse:GetAttribute("type2") ~= value then b.suiUse:SetAttribute("type2", value) end end)
         if overlay and overlay:GetAttribute("type2") ~= value then overlay:SetAttribute("type2", value) end
     end
@@ -358,7 +359,10 @@ local function NewWindow(cfg)
         u:SetFrameLevel((b:GetFrameLevel() or 1) + 3)
         u:RegisterForClicks("AnyUp", "AnyDown")
         u:RegisterForDrag("LeftButton")
-        u:SetAttribute("type2", "item")
+        -- (13.5.22) the right-click is "/use bag slot", not the game's secure "item" action: that one hands an empty
+        -- slot on with no name, and C_Item.IsEquippableItem(nil) is an error on WoW Forever. /use equips gear the same.
+        u:SetAttribute("type2", "macro")
+        u:SetAttribute("macrotext2", "/use " .. tostring(b.bag) .. " " .. tostring(b.slot))
         u:SetAttribute("item", tostring(b.bag) .. " " .. tostring(b.slot))      -- "bag slot": which item this button uses
         u.target = b
         if ns.BagHandOver() then u:SetAttribute("type2", nil) end
@@ -481,7 +485,7 @@ local function NewWindow(cfg)
         overlay:SetFrameLevel(win:GetFrameLevel() + 30)
         overlay:RegisterForClicks("AnyUp", "AnyDown")
         overlay:RegisterForDrag("LeftButton")
-        overlay:SetAttribute("type2", "item")
+        overlay:SetAttribute("type2", "macro")
         overlay:Hide()
         overlay:SetScript("PreClick", SpellPreClick)
         overlay:SetScript("PostClick", function(self, button, down)

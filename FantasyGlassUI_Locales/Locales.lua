@@ -21,6 +21,7 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Fixed a Lua error (C_Item.IsEquippableItem) when the Open all button or a right-click in our bags used a slot that had just emptied."] = "Ein Lua-Fehler (C_Item.IsEquippableItem) ist behoben, wenn die Schaltfläche „Alle öffnen“ oder ein Rechtsklick in unseren Taschen einen gerade geleerten Platz benutzte.",
     ["Starcut: with 3D portraits chosen, the diamond shows the portrait picture cut to its shape, so no square model sits in it. Out of Starcut, 3D stays the live model."] = "Starcut: Mit 3D-Porträts zeigt die Raute das Porträtbild, auf ihre Form zugeschnitten, statt eines eckigen Modells darin. Ohne Starcut bleibt 3D das lebende Modell.",
     ["Starcut: the 3D portrait is back inside the diamond (13.5.19 made it stick out past the diamond's sides)."] = "Starcut: Das 3D-Porträt sitzt wieder innerhalb der Raute (in 13.5.19 ragte es über ihre Seiten hinaus).",
     ["Fixed a Lua error when a right-click menu opened from a list (Use of function 'CreateTexture' is disallowed): those menus are skinned without touching them."] = "Ein Lua-Fehler beim Öffnen eines Rechtsklickmenüs aus einer Liste ist behoben (Use of function 'CreateTexture' is disallowed): Diese Menüs werden gestaltet, ohne sie anzufassen.",
@@ -3998,6 +3999,7 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Fixed a Lua error (C_Item.IsEquippableItem) when the Open all button or a right-click in our bags used a slot that had just emptied."] = "Correction d'une erreur Lua (C_Item.IsEquippableItem) quand le bouton Tout ouvrir ou un clic droit dans nos sacs utilisait un emplacement qui venait de se vider.",
     ["Starcut: with 3D portraits chosen, the diamond shows the portrait picture cut to its shape, so no square model sits in it. Out of Starcut, 3D stays the live model."] = "Starcut : avec les portraits 3D, le losange montre l'image du portrait découpée à sa forme, sans modèle carré dedans. Hors Starcut, la 3D reste le modèle animé.",
     ["Starcut: the 3D portrait is back inside the diamond (13.5.19 made it stick out past the diamond's sides)."] = "Starcut : le portrait 3D est de nouveau dans le losange (en 13.5.19, il dépassait de ses côtés).",
     ["Fixed a Lua error when a right-click menu opened from a list (Use of function 'CreateTexture' is disallowed): those menus are skinned without touching them."] = "Correction d'une erreur Lua à l'ouverture d'un menu contextuel depuis une liste (Use of function 'CreateTexture' is disallowed) : ces menus sont habillés sans y toucher.",
@@ -7975,6 +7977,7 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Fixed a Lua error (C_Item.IsEquippableItem) when the Open all button or a right-click in our bags used a slot that had just emptied."] = "Corregido un error de Lua (C_Item.IsEquippableItem) cuando el botón Abrir todo o un clic derecho en nuestras bolsas usaba una casilla que acababa de vaciarse.",
     ["Starcut: with 3D portraits chosen, the diamond shows the portrait picture cut to its shape, so no square model sits in it. Out of Starcut, 3D stays the live model."] = "Starcut: con retratos 3D, el rombo muestra la imagen del retrato recortada a su forma, sin un modelo cuadrado dentro. Fuera de Starcut, 3D sigue siendo el modelo animado.",
     ["Starcut: the 3D portrait is back inside the diamond (13.5.19 made it stick out past the diamond's sides)."] = "Starcut: el retrato 3D vuelve a estar dentro del rombo (en 13.5.19 sobresalía por sus lados).",
     ["Fixed a Lua error when a right-click menu opened from a list (Use of function 'CreateTexture' is disallowed): those menus are skinned without touching them."] = "Corregido un error de Lua al abrir un menú contextual desde una lista (Use of function 'CreateTexture' is disallowed): esos menús se decoran sin tocarlos.",
@@ -11955,6 +11958,7 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Fixed a Lua error (C_Item.IsEquippableItem) when the Open all button or a right-click in our bags used a slot that had just emptied."] = "Исправлена ошибка Lua (C_Item.IsEquippableItem), когда кнопка «Открыть всё» или правый щелчок в наших сумках использовали только что опустевшую ячейку.",
     ["Starcut: with 3D portraits chosen, the diamond shows the portrait picture cut to its shape, so no square model sits in it. Out of Starcut, 3D stays the live model."] = "Starcut: при 3D-портретах ромб показывает картинку портрета, вырезанную по его форме, без квадратной модели внутри. Вне Starcut 3D остаётся живой моделью.",
     ["Starcut: the 3D portrait is back inside the diamond (13.5.19 made it stick out past the diamond's sides)."] = "Starcut: 3D-портрет снова внутри ромба (в 13.5.19 он выступал за его стороны).",
     ["Fixed a Lua error when a right-click menu opened from a list (Use of function 'CreateTexture' is disallowed): those menus are skinned without touching them."] = "Исправлена ошибка Lua при открытии контекстного меню из списка (Use of function 'CreateTexture' is disallowed): такие меню оформляются, не затрагивая их самих.",
@@ -15932,6 +15936,7 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Fixed a Lua error (C_Item.IsEquippableItem) when the Open all button or a right-click in our bags used a slot that had just emptied."] = "Corrigido um erro de Lua (C_Item.IsEquippableItem) quando o botão Abrir tudo ou um clique direito nas nossas bolsas usava um espaço que tinha acabado de esvaziar.",
     ["Starcut: with 3D portraits chosen, the diamond shows the portrait picture cut to its shape, so no square model sits in it. Out of Starcut, 3D stays the live model."] = "Starcut: com retratos 3D, o losango mostra a imagem do retrato recortada no formato dele, sem um modelo quadrado dentro. Fora do Starcut, o 3D continua sendo o modelo animado.",
     ["Starcut: the 3D portrait is back inside the diamond (13.5.19 made it stick out past the diamond's sides)."] = "Starcut: o retrato 3D voltou a ficar dentro do losango (na 13.5.19 ele passava dos lados).",
     ["Fixed a Lua error when a right-click menu opened from a list (Use of function 'CreateTexture' is disallowed): those menus are skinned without touching them."] = "Corrigido um erro de Lua ao abrir um menu de botão direito a partir de uma lista (Use of function 'CreateTexture' is disallowed): esses menus são estilizados sem mexer neles.",
@@ -19909,6 +19914,7 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Fixed a Lua error (C_Item.IsEquippableItem) when the Open all button or a right-click in our bags used a slot that had just emptied."] = "Corretto un errore Lua (C_Item.IsEquippableItem) quando il pulsante Apri tutto o un clic destro nelle nostre borse usava uno spazio appena svuotato.",
     ["Starcut: with 3D portraits chosen, the diamond shows the portrait picture cut to its shape, so no square model sits in it. Out of Starcut, 3D stays the live model."] = "Starcut: con i ritratti 3D, il rombo mostra l'immagine del ritratto ritagliata sulla sua forma, senza un modello quadrato dentro. Fuori da Starcut, il 3D resta il modello animato.",
     ["Starcut: the 3D portrait is back inside the diamond (13.5.19 made it stick out past the diamond's sides)."] = "Starcut: il ritratto 3D è di nuovo dentro il rombo (nella 13.5.19 sporgeva dai lati).",
     ["Fixed a Lua error when a right-click menu opened from a list (Use of function 'CreateTexture' is disallowed): those menus are skinned without touching them."] = "Corretto un errore Lua all'apertura di un menu contestuale da un elenco (Use of function 'CreateTexture' is disallowed): questi menu vengono decorati senza toccarli.",
@@ -23886,6 +23892,7 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Fixed a Lua error (C_Item.IsEquippableItem) when the Open all button or a right-click in our bags used a slot that had just emptied."] = "'모두 열기' 버튼이나 가방의 우클릭이 방금 빈 칸을 사용할 때 나던 Lua 오류(C_Item.IsEquippableItem)를 고쳤습니다.",
     ["Starcut: with 3D portraits chosen, the diamond shows the portrait picture cut to its shape, so no square model sits in it. Out of Starcut, 3D stays the live model."] = "Starcut: 3D 초상화를 고르면 마름모 안에 사각형 모델 대신 마름모 모양으로 자른 초상화 그림이 보입니다. Starcut이 아니면 3D는 그대로 움직이는 모델입니다.",
     ["Starcut: the 3D portrait is back inside the diamond (13.5.19 made it stick out past the diamond's sides)."] = "Starcut: 3D 초상화가 다시 마름모 안에 들어갑니다(13.5.19에서는 변 밖으로 튀어나왔습니다).",
     ["Fixed a Lua error when a right-click menu opened from a list (Use of function 'CreateTexture' is disallowed): those menus are skinned without touching them."] = "목록에서 우클릭 메뉴를 열 때 나던 Lua 오류(Use of function 'CreateTexture' is disallowed)를 고쳤습니다: 이런 메뉴는 건드리지 않고 꾸밉니다.",
@@ -27866,6 +27873,7 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Fixed a Lua error (C_Item.IsEquippableItem) when the Open all button or a right-click in our bags used a slot that had just emptied."] = "修复了“全部打开”按钮或在我们的背包中右键点击刚刚清空的格子时出现的 Lua 错误（C_Item.IsEquippableItem）。",
     ["Starcut: with 3D portraits chosen, the diamond shows the portrait picture cut to its shape, so no square model sits in it. Out of Starcut, 3D stays the live model."] = "Starcut：选择 3D 头像时，菱形内显示按其形状裁剪的头像图片，不再有方形模型。不在 Starcut 中时，3D 仍是动态模型。",
     ["Starcut: the 3D portrait is back inside the diamond (13.5.19 made it stick out past the diamond's sides)."] = "Starcut：3D 头像重新回到菱形内（13.5.19 中它会超出菱形的边）。",
     ["Fixed a Lua error when a right-click menu opened from a list (Use of function 'CreateTexture' is disallowed): those menus are skinned without touching them."] = "修复了从列表打开右键菜单时出现的 Lua 错误（Use of function 'CreateTexture' is disallowed）：这类菜单现在在不触碰其本身的情况下进行美化。",

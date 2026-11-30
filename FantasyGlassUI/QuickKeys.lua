@@ -221,10 +221,16 @@ function ns:SecureRow(name, size, gap, max)
                 b = b or Button(i)
                 if b then
                     b.entry = e
-                    b:SetAttribute("type", e.kind)
-                    b:SetAttribute("item", e.kind == "item" and e.value or nil)
-                    b:SetAttribute("spell", e.kind == "spell" and e.value or nil)
-                    b:SetAttribute("macrotext", e.kind == "macro" and e.value or nil)
+                    -- (13.5.22) an item given by its bag and slot ("2 8") is used through /use: the game's own item
+                    -- action hands it on with no name, and C_Item.IsEquippableItem(nil) is an error on WoW Forever
+                    local kind, value = e.kind, e.value
+                    if kind == "item" and type(value) == "string" and value:match("^%d+ %d+$") then
+                        kind, value = "macro", "/use " .. value
+                    end
+                    b:SetAttribute("type", kind)
+                    b:SetAttribute("item", kind == "item" and value or nil)
+                    b:SetAttribute("spell", kind == "spell" and value or nil)
+                    b:SetAttribute("macrotext", kind == "macro" and value or nil)
                     pcall(b.icon.SetTexture, b.icon, e.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
                     b.count:SetText(e.count and e.count > 1 and tostring(e.count) or "")
                     b:Show()

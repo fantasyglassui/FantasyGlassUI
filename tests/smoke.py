@@ -10001,6 +10001,27 @@ try("Nameplates: our own bar stands in for the game's, and takes what the game p
     bar:SetStatusBarColor(0.9, 0.1, 0.1)
     if env.hooksecurefunc and got ~= nil and got ~= 0.9 then error("the color was not passed on") end
 end)
+try("13.5.22: a button for a bag slot uses it through /use (the game's item action errors on an empty slot)", function()
+    local row = ns:SecureRow("FantasyGlassUITestRow", 20, 2, 4)
+    local attrs = {}
+    local function Watch(b) local set = b.SetAttribute; b.SetAttribute = function(self, k, v) attrs[k] = v; return set(self, k, v) end end
+    local realCF = env.CreateFrame
+    env.CreateFrame = function(...) local f = realCF(...); if select(4, ...) == "SecureActionButtonTemplate" then Watch(f) end; return f end
+    local keepLock = env.InCombatLockdown
+    env.InCombatLockdown = function() return false end
+    local ok, err = pcall(row.Set, row, { { kind = "item", value = "2 8", icon = 134400 } })
+    env.CreateFrame, env.InCombatLockdown = realCF, keepLock
+    if not ok then error(err) end
+    if attrs.type ~= "macro" or attrs.macrotext ~= "/use 2 8" or attrs.item ~= nil then
+        error("a bag slot button: type " .. tostring(attrs.type) .. ", macrotext " .. tostring(attrs.macrotext)) end
+    attrs = {}
+    local realCF2 = env.CreateFrame
+    row.buttons[1].SetAttribute = (function(set) return function(self, k, v) attrs[k] = v; return set(self, k, v) end end)(row.buttons[1].SetAttribute)
+    env.InCombatLockdown = function() return false end
+    row:Set({ { kind = "item", value = "item:6948", icon = 134400 } })
+    env.InCombatLockdown = keepLock
+    if attrs.type ~= "item" or attrs.item ~= "item:6948" then error("an item by its id stays the game's item action") end
+end)
 try("13.5.21: in Starcut's diamond the portrait is the picture, cut to it, not the square 3D model", function()
     local f = env.FantasyGlassUI_Target
     if not (f and f.portrait and ns.ufPortraitTest) then error("no target frame or portrait test hook") end

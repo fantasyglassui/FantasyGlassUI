@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 _G.FantasyGlassUI = ns
-ns.version = "13.5.21"
+ns.version = "13.5.22"
 ns.author = "DustyMouse"
 
 ns.modules = {}
@@ -1698,6 +1698,7 @@ end
 
 -- What's new: shown once after an update (never on a first install, where the setup opens instead).
 ns.whatsNew = {
+    { "13.5.22", { "Fixed a Lua error (C_Item.IsEquippableItem) when the Open all button or a right-click in our bags used a slot that had just emptied." } },
     { "13.5.21", { "Starcut: with 3D portraits chosen, the diamond shows the portrait picture cut to its shape, so no square model sits in it. Out of Starcut, 3D stays the live model." } },
     { "13.5.20", { "Starcut: the 3D portrait is back inside the diamond (13.5.19 made it stick out past the diamond's sides)." } },
     { "13.5.19", { "Fixed a Lua error when a right-click menu opened from a list (Use of function 'CreateTexture' is disallowed): those menus are skinned without touching them.", "Starcut: the 3D portrait fills the largest square that fits in the diamond, instead of a small one in its middle." } },
