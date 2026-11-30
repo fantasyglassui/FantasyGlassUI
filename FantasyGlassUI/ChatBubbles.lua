@@ -51,7 +51,13 @@ ns:NewModule("chatBubbles", function()
             for k, at in pairs(said) do if now - at > 60 then said[k] = nil end end
             saidN = 0
         end
-        recent[text] = { name = (sender:gsub("%-.*$", "")), class = class, at = now, kind = kind, again = again }
+        local friend                                          -- (14.0, bubble idea 3) a friend or a guildmate
+        if type(guid) == "string" and not ns:IsSecret(guid) then
+            local okF, f = pcall(function() return C_FriendList and C_FriendList.IsFriend and C_FriendList.IsFriend(guid) end)
+            local okG, g = pcall(function() return IsGuildMember and IsGuildMember(guid) end)
+            friend = (okF and ns.Yes(f)) and "friend" or (okG and ns.Yes(g)) and "guild" or nil
+        end
+        recent[text] = { name = (sender:gsub("%-.*$", "")), class = class, at = now, kind = kind, again = again, friend = friend }
     end))
     -- Bubbles only appear when someone speaks, so the look below runs for a while after a line is
     -- heard and sleeps the rest of the time. (Any chat line wakes it, even one the add-on can't read.)
@@ -147,6 +153,19 @@ ns:NewModule("chatBubbles", function()
         return nil
     end
     ns.BubbleAlphabet = Alphabet
+
+    -- (14.0, bubble idea 4) raid markers written in a line ({skull}, {rt1}...) drawn as their icons
+    local MARKS = { star = 1, circle = 2, coin = 2, diamond = 3, triangle = 4, moon = 5, square = 6, cross = 7, x = 7, skull = 8 }
+    local function Markers(text)
+        if type(text) ~= "string" or not text:find("{", 1, true) then return text end
+        return (text:gsub("{(%w+)}", function(word)
+            local w = word:lower()
+            local n = tonumber(w:match("^rt(%d)$")) or MARKS[w]
+            if not n or n < 1 or n > 8 then return nil end
+            return "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_" .. n .. ":0|t"
+        end))
+    end
+    ns.BubbleMarkers = Markers
     local function NeedsFamily(text)
         if ns.db.bubbleLetters == false then return false end
         local a = Alphabet(text)
@@ -491,6 +510,7 @@ ns:NewModule("chatBubbles", function()
                 local quiet = who and who.again and ns.db.bubbleQuietRepeats ~= false
                 if quiet then clean = Quiet(clean ~= "" and clean or text) end
                 holder.suiQuiet = quiet
+                if ns.db.bubbleMarkers ~= false then clean = Markers(clean ~= "" and clean or text) end
                 local lit, mine = LightName(clean ~= "" and clean or text)
                 if mine then clean = lit end
                 -- (14.0, bubble idea 45) your chat keyword alerts light the words and the glow
@@ -576,7 +596,8 @@ ns:NewModule("chatBubbles", function()
         local label = holder.suiName
         local shown = false
         if ns.db.bubbleNames and who then
-            label:SetText(who.name)
+            local star = (who.friend and ns.db.bubbleFriends ~= false) and ("|T" .. ns.MEDIA .. "sparkle.tga:12:12|t ") or ""
+            label:SetText(star .. who.name)                          -- (14.0) a small star before a friend's or guildmate's name
             local npc = type(who.kind) == "string" and who.kind:find("^MONSTER") ~= nil
             local r, g, b = ns:ClassRGB(who.class)
             if npc then ns:Unpaint(label, "SetTextColor"); label:SetTextColor(1, 0.82, 0.25)

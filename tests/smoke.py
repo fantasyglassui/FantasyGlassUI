@@ -10140,6 +10140,14 @@ try("14.0: a bubble in another alphabet is known, and uses the game's font famil
     ns.db.bubbleLetters = true
     if off then error("off still switches the font") end
 end)
+try("14.0: raid markers in a bubble are drawn as their icons; anything else in braces stays", function()
+    if type(ns.BubbleMarkers) ~= "function" then error("no ns.BubbleMarkers") end
+    local out = ns.BubbleMarkers("kill {skull} then {RT1} and {x}")
+    if not out:find("UI%-RaidTargetingIcon_8") or not out:find("UI%-RaidTargetingIcon_1") or not out:find("UI%-RaidTargetingIcon_7") then error(out) end
+    if out:find("{", 1, true) then error("a marker stayed as words: " .. out) end
+    if ns.BubbleMarkers("{rt9} {hello}") ~= "{rt9} {hello}" then error("braces that are not markers changed") end
+    if ns.BubbleMarkers("no braces") ~= "no braces" then error("plain words changed") end
+end)
 try("14.0: bars take a little of the theme and keep their meaning; off gives the game's own colors", function()
     if type(ns.ThemeBar) ~= "function" then error("no ns.ThemeBar") end
     local was, style = ns.db.ufThemeBars, ns.style

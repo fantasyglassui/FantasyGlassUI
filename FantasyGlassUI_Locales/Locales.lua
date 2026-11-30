@@ -21,6 +21,10 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Chat bubbles: raid marker icons"] = "Sprechblasen: Schlachtzugsmarkierungen als Symbole",
+    ["Chat bubbles: mark friends"] = "Sprechblasen: Freunde markieren",
+    ["Raid markers written in a line, like {skull} or {rt1}, are drawn as their icons."] = "Schlachtzugsmarkierungen in einer Zeile, etwa {skull} oder {rt1}, werden als Symbole gezeigt.",
+    ["A small star before the name of a friend or guildmate on their bubble."] = "Ein kleiner Stern vor dem Namen eines Freundes oder Gildenmitglieds an seiner Sprechblase.",
     ["Chat bubbles: every alphabet"] = "Sprechblasen: jedes Alphabet",
     ["A line in Korean, Chinese or Russian is drawn in the game's own font when your lettering doesn't have those letters."] = "Eine Zeile auf Koreanisch, Chinesisch oder Russisch wird in der Schrift des Spiels gezeigt, wenn deine Schrift diese Buchstaben nicht hat.",
     ["Chat bubbles: light my keywords"] = "Sprechblasen: meine Stichwörter hervorheben",
@@ -4046,6 +4050,10 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Chat bubbles: raid marker icons"] = "Bulles : icônes des marqueurs de raid",
+    ["Chat bubbles: mark friends"] = "Bulles : marquer les amis",
+    ["Raid markers written in a line, like {skull} or {rt1}, are drawn as their icons."] = "Les marqueurs de raid écrits dans une phrase, comme {skull} ou {rt1}, s'affichent en icônes.",
+    ["A small star before the name of a friend or guildmate on their bubble."] = "Une petite étoile devant le nom d'un ami ou d'un membre de guilde sur sa bulle.",
     ["Chat bubbles: every alphabet"] = "Bulles : tous les alphabets",
     ["A line in Korean, Chinese or Russian is drawn in the game's own font when your lettering doesn't have those letters."] = "Une phrase en coréen, chinois ou russe s'affiche dans la police du jeu quand ta police n'a pas ces lettres.",
     ["Chat bubbles: light my keywords"] = "Bulles : faire briller mes mots-clés",
@@ -8071,6 +8079,10 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Chat bubbles: raid marker icons"] = "Bocadillos: iconos de marcas de banda",
+    ["Chat bubbles: mark friends"] = "Bocadillos: marcar amigos",
+    ["Raid markers written in a line, like {skull} or {rt1}, are drawn as their icons."] = "Las marcas de banda escritas en una línea, como {skull} o {rt1}, se muestran como iconos.",
+    ["A small star before the name of a friend or guildmate on their bubble."] = "Una pequeña estrella antes del nombre de un amigo o compañero de hermandad en su bocadillo.",
     ["Chat bubbles: every alphabet"] = "Bocadillos: todos los alfabetos",
     ["A line in Korean, Chinese or Russian is drawn in the game's own font when your lettering doesn't have those letters."] = "Una línea en coreano, chino o ruso se muestra con la letra del juego cuando la tuya no tiene esas letras.",
     ["Chat bubbles: light my keywords"] = "Bocadillos: resaltar mis palabras clave",
@@ -12099,6 +12111,10 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Chat bubbles: raid marker icons"] = "Облачка: значки рейдовых меток",
+    ["Chat bubbles: mark friends"] = "Облачка: отмечать друзей",
+    ["Raid markers written in a line, like {skull} or {rt1}, are drawn as their icons."] = "Рейдовые метки в строке, например {skull} или {rt1}, рисуются значками.",
+    ["A small star before the name of a friend or guildmate on their bubble."] = "Маленькая звёздочка перед именем друга или согильдийца на его облачке.",
     ["Chat bubbles: every alphabet"] = "Облачка: любой алфавит",
     ["A line in Korean, Chinese or Russian is drawn in the game's own font when your lettering doesn't have those letters."] = "Строка на корейском, китайском или русском рисуется шрифтом игры, если в твоём шрифте нет этих букв.",
     ["Chat bubbles: light my keywords"] = "Облачка: подсвечивать мои ключевые слова",
@@ -16124,6 +16140,10 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Chat bubbles: raid marker icons"] = "Balões: ícones de marcadores de raide",
+    ["Chat bubbles: mark friends"] = "Balões: marcar amigos",
+    ["Raid markers written in a line, like {skull} or {rt1}, are drawn as their icons."] = "Marcadores de raide escritos numa linha, como {skull} ou {rt1}, aparecem como ícones.",
+    ["A small star before the name of a friend or guildmate on their bubble."] = "Uma pequena estrela antes do nome de um amigo ou membro da guilda no balão.",
     ["Chat bubbles: every alphabet"] = "Balões: todos os alfabetos",
     ["A line in Korean, Chinese or Russian is drawn in the game's own font when your lettering doesn't have those letters."] = "Uma linha em coreano, chinês ou russo aparece na fonte do jogo quando a sua não tem essas letras.",
     ["Chat bubbles: light my keywords"] = "Balões: destacar minhas palavras-chave",
@@ -20149,6 +20169,10 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Chat bubbles: raid marker icons"] = "Fumetti: icone dei segnalini d'incursione",
+    ["Chat bubbles: mark friends"] = "Fumetti: segna gli amici",
+    ["Raid markers written in a line, like {skull} or {rt1}, are drawn as their icons."] = "I segnalini d'incursione scritti in una riga, come {skull} o {rt1}, appaiono come icone.",
+    ["A small star before the name of a friend or guildmate on their bubble."] = "Una piccola stella prima del nome di un amico o compagno di gilda sul suo fumetto.",
     ["Chat bubbles: every alphabet"] = "Fumetti: ogni alfabeto",
     ["A line in Korean, Chinese or Russian is drawn in the game's own font when your lettering doesn't have those letters."] = "Una riga in coreano, cinese o russo usa il carattere del gioco quando il tuo non ha quelle lettere.",
     ["Chat bubbles: light my keywords"] = "Fumetti: evidenzia le mie parole chiave",
@@ -24174,6 +24198,10 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Chat bubbles: raid marker icons"] = "말풍선: 공격대 징표 아이콘",
+    ["Chat bubbles: mark friends"] = "말풍선: 친구 표시",
+    ["Raid markers written in a line, like {skull} or {rt1}, are drawn as their icons."] = "{skull}, {rt1}처럼 줄에 쓴 공격대 징표가 아이콘으로 표시됩니다.",
+    ["A small star before the name of a friend or guildmate on their bubble."] = "친구나 길드원의 말풍선 이름 앞에 작은 별이 붙습니다.",
     ["Chat bubbles: every alphabet"] = "말풍선: 모든 문자",
     ["A line in Korean, Chinese or Russian is drawn in the game's own font when your lettering doesn't have those letters."] = "내 글꼴에 없는 한국어·중국어·러시아어 글자는 게임 기본 글꼴로 표시됩니다.",
     ["Chat bubbles: light my keywords"] = "말풍선: 내 키워드 강조",
@@ -28202,6 +28230,10 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Chat bubbles: raid marker icons"] = "聊天气泡：团队标记图标",
+    ["Chat bubbles: mark friends"] = "聊天气泡：标记好友",
+    ["Raid markers written in a line, like {skull} or {rt1}, are drawn as their icons."] = "句子里写的团队标记（如 {skull} 或 {rt1}）会显示为图标。",
+    ["A small star before the name of a friend or guildmate on their bubble."] = "好友或公会成员的气泡名字前会有一颗小星星。",
     ["Chat bubbles: every alphabet"] = "聊天气泡：所有文字",
     ["A line in Korean, Chinese or Russian is drawn in the game's own font when your lettering doesn't have those letters."] = "当你的字体没有这些字时，韩文、中文或俄文的句子会用游戏自带字体显示。",
     ["Chat bubbles: light my keywords"] = "聊天气泡：点亮我的关键词",
