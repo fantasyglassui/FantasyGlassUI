@@ -2129,6 +2129,23 @@ function ns:WhatsNew(force)
     return table.concat(out, "\n")
 end
 
+-- 14.0 (roadmap 42): the releases to show in the patch notes window. Since the version you last saw (none after
+-- a fresh install), the last four when asked for, or every release when all is true. Returns the list and how
+-- many more there were past the five a long break shows.
+function ns:PatchNoteEntries(force, all)
+    local root = FantasyGlassUIDB
+    local seen = type(root) == "table" and root.seenVersion or nil
+    if all then return ns.whatsNew, 0 end
+    local since, out, more = VersionNumber(seen), {}, 0
+    for i, entry in ipairs(ns.whatsNew) do
+        if (force and i <= 4) or (not force and VersionNumber(entry[1]) > since) then
+            if seen == nil and not force and i > 1 then break end
+            if #out >= 5 then more = more + 1 else out[#out + 1] = entry end
+        end
+    end
+    return out, more
+end
+
 -- Is this piece of gear a higher item level than what is worn in its slot?
 -- A plain item-level comparison: it knows nothing about stats, so treat the arrow as "worth a look".
 local EQUIP_SLOTS = {
@@ -2568,8 +2585,12 @@ f:SetScript("OnEvent", function(_, event, name)
             if FantasyGlassUIDB then FantasyGlassUIDB.seenVersion = ns.version end          -- a first run gets the setup, not release notes
         else
             ns:After(4, function()
+                local entries, more = ns:PatchNoteEntries(false)      -- (14.0: the patch notes window; read before WhatsNew marks it seen)
                 local text = ns:WhatsNew()
-                if text and ns.ShowTextWindow and not InCombatLockdown() then ns:ShowTextWindow("What's new in Fantasy Glass UI", text) end
+                if text and not InCombatLockdown() then
+                    if ns.ShowPatchNotes then ns:ShowPatchNotes(entries, more)
+                    elseif ns.ShowTextWindow then ns:ShowTextWindow("What's new in Fantasy Glass UI", text) end
+                end
             end)
         end
     end
@@ -3095,7 +3116,7 @@ SlashCmdList["FANTASYGLASSUI"] = function(msg)
     elseif msg == "session" then
         if ns.ShowSession then ns:ShowSession() else ns:PrintSession() end
     elseif msg == "new" then
-        ns:ShowTextWindow("What's new in Fantasy Glass UI", ns:WhatsNew(true))
+        if ns.ShowPatchNotes then ns:ShowPatchNotes(ns:PatchNoteEntries(true)) else ns:ShowTextWindow("What's new in Fantasy Glass UI", ns:WhatsNew(true)) end
     elseif msg == "strings" then
         ns:ExportStrings()
     elseif msg == "tree" then

@@ -10211,6 +10211,21 @@ try("14.0: streamer mode hides your name, gold, whispers and trade chat, and put
     if ns.Streaming() or ns.StreamerFilter() then error("still on after the second time") end
     ns.db.streamerMode = keep
 end)
+try("14.0: the patch notes window shows releases as headings and lines, and See all changes lists every one", function()
+    if type(ns.ShowPatchNotes) ~= "function" or type(ns.PatchNoteEntries) ~= "function" then error("no patch notes window") end
+    local four = ns:PatchNoteEntries(true)
+    if #four ~= math.min(4, #ns.whatsNew) or four[1][1] ~= ns.whatsNew[1][1] then error("asked for: the last four, newest first") end
+    local all = ns:PatchNoteEntries(nil, true)
+    if #all ~= #ns.whatsNew then error("See all changes should list every release") end
+    local w = ns:ShowPatchNotes(four, 0)
+    if not w or w.shown ~= four then error("the window did not show them") end
+    local headings = 0
+    for _, fs in ipairs(w.lines) do if (fs:GetText() or ""):find("^" .. ns:Tr("Version")) then headings = headings + 1 end end
+    if headings ~= #four then error("one heading per release: " .. headings) end
+    ns:ShowPatchNotes(all, 0)
+    if #w.shown ~= #ns.whatsNew then error("all releases not shown") end
+    w:Hide()
+end)
 try("14.0: bars take a little of the theme and keep their meaning; off gives the game's own colors", function()
     if type(ns.ThemeBar) ~= "function" then error("no ns.ThemeBar") end
     local was, style = ns.db.ufThemeBars, ns.style

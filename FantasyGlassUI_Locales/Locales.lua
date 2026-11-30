@@ -21,6 +21,9 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["See all changes"] = "Alle Änderungen",
+    ["Copy as text"] = "Als Text kopieren",
+    ["/fgui new shows this again"] = "/fgui new zeigt dies erneut",
     ["Streamer mode"] = "Streamer-Modus",
     ["hidden"] = "verborgen",
     ["Streamer mode on: your name, gold, whispers and trade chat are hidden."] = "Streamer-Modus an: dein Name, Gold, Flüstern und der Handelschat sind verborgen.",
@@ -4069,6 +4072,9 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["See all changes"] = "Voir tous les changements",
+    ["Copy as text"] = "Copier en texte",
+    ["/fgui new shows this again"] = "/fgui new l'affiche à nouveau",
     ["Streamer mode"] = "Mode streamer",
     ["hidden"] = "masqué",
     ["Streamer mode on: your name, gold, whispers and trade chat are hidden."] = "Mode streamer activé : ton nom, ton or, les chuchotements et le canal commerce sont masqués.",
@@ -8117,6 +8123,9 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["See all changes"] = "Ver todos los cambios",
+    ["Copy as text"] = "Copiar como texto",
+    ["/fgui new shows this again"] = "/fgui new lo muestra de nuevo",
     ["Streamer mode"] = "Modo streamer",
     ["hidden"] = "oculto",
     ["Streamer mode on: your name, gold, whispers and trade chat are hidden."] = "Modo streamer activado: tu nombre, tu oro, los susurros y el chat de comercio están ocultos.",
@@ -12168,6 +12177,9 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["See all changes"] = "Все изменения",
+    ["Copy as text"] = "Копировать текстом",
+    ["/fgui new shows this again"] = "/fgui new покажет это снова",
     ["Streamer mode"] = "Режим стримера",
     ["hidden"] = "скрыто",
     ["Streamer mode on: your name, gold, whispers and trade chat are hidden."] = "Режим стримера включён: имя, золото, шёпот и торговый чат скрыты.",
@@ -16216,6 +16228,9 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["See all changes"] = "Ver todas as mudanças",
+    ["Copy as text"] = "Copiar como texto",
+    ["/fgui new shows this again"] = "/fgui new mostra isto de novo",
     ["Streamer mode"] = "Modo streamer",
     ["hidden"] = "oculto",
     ["Streamer mode on: your name, gold, whispers and trade chat are hidden."] = "Modo streamer ligado: seu nome, ouro, sussurros e o chat de comércio estão ocultos.",
@@ -20264,6 +20279,9 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["See all changes"] = "Vedi tutte le modifiche",
+    ["Copy as text"] = "Copia come testo",
+    ["/fgui new shows this again"] = "/fgui new lo mostra di nuovo",
     ["Streamer mode"] = "Modalità streamer",
     ["hidden"] = "nascosto",
     ["Streamer mode on: your name, gold, whispers and trade chat are hidden."] = "Modalità streamer attiva: nome, oro, sussurri e chat commercio sono nascosti.",
@@ -24312,6 +24330,9 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["See all changes"] = "모든 변경 사항",
+    ["Copy as text"] = "텍스트로 복사",
+    ["/fgui new shows this again"] = "/fgui new로 다시 보기",
     ["Streamer mode"] = "방송 모드",
     ["hidden"] = "숨김",
     ["Streamer mode on: your name, gold, whispers and trade chat are hidden."] = "방송 모드 켜짐: 이름, 골드, 귓속말, 거래 채팅을 숨깁니다.",
@@ -28363,6 +28384,9 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["See all changes"] = "查看全部更新",
+    ["Copy as text"] = "复制为文本",
+    ["/fgui new shows this again"] = "输入 /fgui new 可再次查看",
     ["Streamer mode"] = "直播模式",
     ["hidden"] = "已隐藏",
     ["Streamer mode on: your name, gold, whispers and trade chat are hidden."] = "直播模式已开启：你的名字、金币、密语和交易频道已隐藏。",

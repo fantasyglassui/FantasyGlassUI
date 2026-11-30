@@ -3388,6 +3388,91 @@ end
 -- address in a box that selects itself when clicked, and a numbered list of what to do with it.
 -- alt (optional, with a link): a second place, { label = "...", link = "..." }, in a row of its own
 -- under the first (the report: the Discord server, besides the form).
+-- 14.0 (roadmap 42): the patch notes window. Each release a heading in the accent and its changes as bullet
+-- lines; "See all changes" lists every release; "Copy as text" opens the plain text to copy.
+local notesWin
+function ns:ShowPatchNotes(entries, more)
+    entries = entries or {}
+    if not notesWin then
+        local W, H = 600, 470
+        notesWin = CreateFrame("Frame", "FantasyGlassUIPatchNotes", UIParent, ns.template)
+        notesWin:SetSize(W, H)
+        notesWin:SetPoint("CENTER")
+        notesWin:SetFrameStrata("DIALOG")
+        if notesWin.SetToplevel then notesWin:SetToplevel(true) end
+        notesWin:SetBackdrop(ns.BACKDROP)
+        ns:Paint(notesWin, "SetBackdropColor", "@bg", 1)
+        ns:Paint(notesWin, "SetBackdropBorderColor", "@border", 1)
+        ns:Dress(notesWin)
+        notesWin:EnableMouse(true)
+        notesWin:SetMovable(true)
+        notesWin:SetClampedToScreen(true)
+        notesWin:RegisterForDrag("LeftButton")
+        notesWin:SetScript("OnDragStart", notesWin.StartMoving)
+        notesWin:SetScript("OnDragStop", notesWin.StopMovingOrSizing)
+        tinsert(UISpecialFrames, "FantasyGlassUIPatchNotes")
+        notesWin.title = ns:NewText(notesWin, 17, "LEFT", true)
+        notesWin.title:SetPoint("TOPLEFT", 18, -14)
+        notesWin.title:SetText(ns:Tr("What's new in Fantasy Glass UI"))
+        ns:Paint(notesWin.title, "SetTextColor", "@accent")
+        local close = ns:CreateButton(notesWin, "X", 22, 22, function() notesWin:Hide() end)
+        close:SetPoint("TOPRIGHT", -8, -8)
+        local area, sheet = ns:ScrollArea(notesWin, W - 46, H - 104)
+        area:SetPoint("TOPLEFT", 18, -46)
+        notesWin.area, notesWin.sheet, notesWin.lines, notesWin.contentW = area, sheet, {}, W - 46
+        local all = ns:CreateButton(notesWin, "See all changes", 150, 26, function() ns:ShowPatchNotes(ns:PatchNoteEntries(nil, true), 0) end)
+        all:SetPoint("BOTTOMLEFT", 18, 14)
+        notesWin.all = all
+        local copy = ns:CreateButton(notesWin, "Copy as text", 130, 26, function()
+            local out = {}
+            for _, e in ipairs(notesWin.shown or {}) do
+                out[#out + 1] = ns:Tr("Version") .. " " .. e[1]
+                for _, line in ipairs(e[2]) do out[#out + 1] = "  - " .. ns:Tr(line) end
+                out[#out + 1] = ""
+            end
+            notesWin:Hide()
+            ns:ShowTextWindow("What's new in Fantasy Glass UI", table.concat(out, "\n"))
+        end)
+        copy:SetPoint("LEFT", all, "RIGHT", 8, 0)
+        local foot = ns:NewText(notesWin, 11, "RIGHT")
+        foot:SetPoint("BOTTOMRIGHT", -18, 20)
+        foot:SetText(ns:Tr("/fgui new shows this again"))
+        ns:Paint(foot, "SetTextColor", "faint")
+    end
+    notesWin.shown = entries
+    local sheet, pool, width = notesWin.sheet, notesWin.lines, notesWin.contentW - 8
+    for _, fs in ipairs(pool) do fs:Hide() end
+    local n, y = 0, 0
+    local function Line(text, size, heading, indent, gap)
+        n = n + 1
+        local fs = pool[n]
+        if not fs then fs = sheet:CreateFontString(nil, "OVERLAY"); fs:SetJustifyH("LEFT"); pool[n] = fs end
+        ns:Font(fs, size, heading)
+        if fs.SetWordWrap then fs:SetWordWrap(true) end
+        fs:SetWidth(width - indent)
+        fs:ClearAllPoints()
+        y = y - (gap or 0)
+        fs:SetPoint("TOPLEFT", sheet, "TOPLEFT", indent, y)
+        fs:SetText(text)
+        if heading then ns:Paint(fs, "SetTextColor", "@accent") else ns:Paint(fs, "SetTextColor", "text") end
+        fs:Show()
+        local h = tonumber(fs.GetStringHeight and fs:GetStringHeight()) or size
+        if ns:IsSecret(h) or h < size then h = size + 2 end
+        y = y - h - 4
+    end
+    for i, e in ipairs(entries) do
+        Line(ns:Tr("Version") .. " " .. e[1], 15, true, 0, i > 1 and 10 or 0)
+        for _, text in ipairs(e[2]) do Line("\226\128\162  " .. ns:Tr(text), 12, false, 10) end
+    end
+    if (more or 0) > 0 then Line(format(ns:Tr("And %d earlier updates since yours: the full list is in the changelog on CurseForge and GitHub."), more), 11, false, 0, 8) end
+    sheet:SetWidth(width)
+    if notesWin.area.SetContentHeight then notesWin.area:SetContentHeight(math.max(1, -y)) end
+    notesWin.all:SetShown(#entries < #ns.whatsNew)
+    notesWin:Show()
+    return notesWin
+end
+ns.PatchNotesWindow = function() return notesWin end
+
 function ns:ShowTextWindow(title, text, toBottom, link, alt)
     if not textWin then
         textWin = CreateFrame("Frame", "FantasyGlassUIText", UIParent, ns.template)
