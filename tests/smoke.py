@@ -1738,7 +1738,7 @@ try("Setup offers every theme", function()
         local th = ns.themes[key]
         if not th.custom then if th.style == "GLASS" then glass = glass + 1 elseif th.style == "CELESTIAL" then celestial = celestial + 1 else fantasy = fantasy + 1 end end
     end
-    if glass ~= 38 or fantasy ~= 39 or celestial ~= 39 then error("expected 38 + 39 + 39 themes, found " .. glass .. " + " .. fantasy .. " + " .. celestial) end
+    if glass ~= 43 or fantasy ~= 49 or celestial ~= 44 then error("expected 43 + 49 + 44 themes, found " .. glass .. " + " .. fantasy .. " + " .. celestial) end
     -- (a family no longer has to fit four rows: the setup's grid scrolls, which is tested further down)
     ns.db.theme, ns.db.accent = "SMOKE", "AZURE"; ns:Retheme()
     ns:ShowSetup()
@@ -2172,7 +2172,7 @@ try("Look tab sections", function()
     local pk = page.themePicker
     local function listOf(fam) pk.family = fam; pk.Draw(); local out = {}; for i, k in ipairs(pk.list) do out[i] = k end return out end
     local glass, fantasy, skyG = listOf("GLASS"), listOf("FANTASY"), listOf("CELESTIAL")
-    if #glass ~= 38 or #fantasy ~= 39 or #skyG ~= 39 then error("expected 38 glass, 39 fantasy and 39 celestial tiles, got " .. #glass .. ", " .. #fantasy .. " and " .. #skyG) end
+    if #glass ~= 43 or #fantasy ~= 49 or #skyG ~= 44 then error("expected 43 glass, 49 fantasy and 44 celestial tiles, got " .. #glass .. ", " .. #fantasy .. " and " .. #skyG) end
     for _, k in ipairs(glass) do if ns.themes[k].style ~= "GLASS" then error("a fantasy theme is under Glass: " .. k) end end
     for _, k in ipairs(fantasy) do if ns.themes[k].style == "GLASS" or ns.themes[k].style == "CELESTIAL" or ns.themes[k].custom then error("wrong theme under Fantasy: " .. k) end end
     for _, k in ipairs(skyG) do if ns.themes[k].style ~= "CELESTIAL" then error("wrong theme under Celestial: " .. k) end end
@@ -2185,7 +2185,7 @@ try("Look tab sections", function()
     page.Refresh()
     local mine = listOf("MINE")
     if #mine ~= 1 or mine[1] ~= key then error("your own theme should be listed under Your themes") end
-    if #listOf("FANTASY") ~= 39 then error("your own fantasy theme must not be listed under Fantasy as well") end
+    if #listOf("FANTASY") ~= 49 then error("your own fantasy theme must not be listed under Fantasy as well") end
     ns:DeleteCustomTheme("Mine Own"); page.Refresh()
     -- the panel behind the action bars starts off, and the switch reaches the bars
     if ns.defaults.barPanel ~= false then error("the action bar panel should start off") end
@@ -10076,7 +10076,7 @@ try("14.0: each Fantasy theme wears the corner piece of its material, and a them
     local file, art = ns.CornerArt("WARM")
     if art ~= nil or not file:find("corner.tga", 1, true) then error("Warm should keep the gold bracket: " .. file) end
     local keepTheme, keepAccent = ns.db.theme, ns.db.accent
-    local host = CreateFrame("Frame", nil, UIParent)
+    local host = env.CreateFrame("Frame", nil, env.UIParent)
     ns.db.theme, ns.db.accent = "WARM", ns.themes.WARM.accent
     ns:Retheme()
     if ns.style ~= "FANTASY" then ns.db.theme, ns.db.accent = keepTheme, keepAccent; ns:Retheme(); return end   -- (a family switch waits for a reload)
@@ -10116,6 +10116,15 @@ try("14.0: a line said again soon shows quietly in its bubble: its first words a
     if not u:find("\226\128\166$") then error("no ellipsis on a long accented line") end
     local body = u:sub(1, -4)
     if #body % 2 ~= 0 then error("cut inside a letter: " .. #body) end
+end)
+try("14.0: battleground calls in a bubble are known: short calls for help, not long lines that happen to say a word", function()
+    if type(ns.BubbleIsCall) ~= "function" then error("no ns.BubbleIsCall") end
+    for _, t in ipairs({ "inc", "INC mid!", "help farm", "efc", "flag room", "Def stables" }) do
+        if not ns.BubbleIsCall(t) then error("not a call: " .. t) end
+    end
+    for _, t in ipairs({ "incredible weather", "can anyone help me find the flight master in this town please", "flagrant", "" }) do
+        if ns.BubbleIsCall(t) then error("a call: " .. t) end
+    end
 end)
 try("14.0: bars take a little of the theme and keep their meaning; off gives the game's own colors", function()
     if type(ns.ThemeBar) ~= "function" then error("no ns.ThemeBar") end

@@ -126,6 +126,21 @@ ns:NewModule("chatBubbles", function()
     end
     ns.BubbleQuiet = Quiet
 
+    -- (14.0, bubble idea 48) A battleground call: in a battleground, a line that is a short call for help
+    -- ("inc", "help", "flag", "efc", "def"...) is urgent: an orange-red glow and a shake.
+    local CALLS = { "inc", "incoming", "help", "flag", "efc", "fc", "def", "defend", "push", "regroup" }
+    local function IsCall(text)
+        if type(text) ~= "string" or #text > 40 then return false end
+        local lower = " " .. text:lower():gsub("[%p]", " ") .. " "
+        for _, w in ipairs(CALLS) do if lower:find(" " .. w .. " ", 1, true) then return true end end
+        return false
+    end
+    ns.BubbleIsCall = IsCall
+    local function InBattleground()
+        local ok, inside, kind = pcall(IsInInstance)
+        return ok and ns.Yes(inside) and kind == "pvp"
+    end
+
     -- (13.5.23) The channel's own color (the game's chat colors), for every kind but a plain say,
     -- which keeps the theme's colors; an NPC's say is the theme's too, with its name in gold.
     local function KindColor(kind)
@@ -449,6 +464,18 @@ ns:NewModule("chatBubbles", function()
                 holder.suiQuiet = quiet
                 local lit, mine = LightName(clean ~= "" and clean or text)
                 if mine then clean = lit end
+                -- (14.0, bubble idea 45) your chat keyword alerts light the words and the glow
+                local hit = 0
+                if ns.db.chatKeywords and ns.db.bubbleKeywords ~= false and ns.SavedList and ns.HighlightWords then
+                    local words = ns:SavedList("keywords")
+                    if #words > 0 then
+                        local out, n = ns.HighlightWords(clean ~= "" and clean or text, words)
+                        if n > 0 then clean, hit = out, n end
+                    end
+                end
+                holder.suiKeyword = hit > 0
+                holder.suiCall = ns.db.bubbleCalls ~= false and IsCall(Drawable(text)) and InBattleground() or false
+                if holder.suiCall and holder.suiShake and ns.db.bubbleMotion ~= false then pcall(holder.suiShake.Play, holder.suiShake) end
                 if clean ~= text and clean ~= "" then
                     if who then recent[clean] = who end
                     pcall(str.SetText, str, clean)
@@ -484,7 +511,8 @@ ns:NewModule("chatBubbles", function()
 
         -- the words in the theme's light text; the kind of speech in the rim, tail and glow
         local kind = who and who.kind or nil
-        local mineLook = holder.suiMine and (holder.suiBossNamed and "boss" or "me") or nil
+        local mineLook = holder.suiMine and (holder.suiBossNamed and "boss" or "me")
+            or (holder.suiCall and "call") or (holder.suiKeyword and "keyword") or nil
         if holder.suiKind ~= kind or holder.suiGen ~= themeGen or holder.suiStarcut ~= ns.StarcutOn() or holder.suiMineShown ~= mineLook then
             holder.suiKind, holder.suiGen, holder.suiStarcut, holder.suiMineShown = kind, themeGen, ns.StarcutOn(), mineLook
             local tr, tg, tb = RoleRGB("text")
@@ -500,6 +528,10 @@ ns:NewModule("chatBubbles", function()
                 if holder.suiMine then                         -- (14.0) your name: the glow in your accent, pulsing (red when a boss says it)
                     local a = holder.suiBossNamed and { 1, 0.15, 0.1 } or ns.theme.accent
                     halo:SetVertexColor(a[1], a[2], a[3], holder.suiBossNamed and 0.9 or 0.7); halo:Show()
+                    if holder.suiNamePulse and ns.db.bubbleMotion ~= false then pcall(holder.suiNamePulse.Play, holder.suiNamePulse) end
+                elseif mineLook == "call" or mineLook == "keyword" then   -- (14.0) a battleground call, or one of your keywords
+                    if mineLook == "call" then halo:SetVertexColor(1, 0.35, 0.1, 0.85) else halo:SetVertexColor(0.4, 1, 0.6, 0.6) end
+                    halo:Show()
                     if holder.suiNamePulse and ns.db.bubbleMotion ~= false then pcall(holder.suiNamePulse.Play, holder.suiNamePulse) end
                 else
                     if holder.suiNamePulse then pcall(holder.suiNamePulse.Stop, holder.suiNamePulse) end

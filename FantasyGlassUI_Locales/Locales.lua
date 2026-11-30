@@ -21,6 +21,10 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Chat bubbles: light my keywords"] = "Sprechblasen: meine Stichwörter hervorheben",
+    ["Chat bubbles: battleground calls"] = "Sprechblasen: Schlachtfeldrufe",
+    ["The words you chose for chat keyword alerts are lit in a bubble too, and it glows green."] = "Die Wörter, die du für Chat-Stichwortalarme gewählt hast, werden auch in Sprechblasen hervorgehoben, und die Blase leuchtet grün.",
+    ["In a battleground, a quick call like \"inc\", \"help\", \"flag\" or \"efc\" glows orange and shakes."] = "Auf einem Schlachtfeld leuchtet ein kurzer Ruf wie \"inc\", \"help\", \"flag\" oder \"efc\" orange und wackelt.",
     ["Chat bubbles: big boss yells"] = "Sprechblasen: große Bossrufe",
     ["Chat bubbles: step back in a fight"] = "Sprechblasen: im Kampf zurücktreten",
     ["A boss's yell gets a bigger bubble in the heading lettering. If it says your name, it flashes red and the raid warning sounds."] = "Der Ruf eines Bosses bekommt eine größere Sprechblase in der Überschriftenschrift. Nennt er deinen Namen, blinkt sie rot und die Schlachtzugswarnung ertönt.",
@@ -4040,6 +4044,10 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Chat bubbles: light my keywords"] = "Bulles : faire briller mes mots-clés",
+    ["Chat bubbles: battleground calls"] = "Bulles : appels en champ de bataille",
+    ["The words you chose for chat keyword alerts are lit in a bubble too, and it glows green."] = "Les mots choisis pour les alertes de mots-clés brillent aussi dans les bulles, qui s'illuminent en vert.",
+    ["In a battleground, a quick call like \"inc\", \"help\", \"flag\" or \"efc\" glows orange and shakes."] = "En champ de bataille, un appel bref comme \"inc\", \"help\", \"flag\" ou \"efc\" brille en orange et tremble.",
     ["Chat bubbles: big boss yells"] = "Bulles : grands cris de boss",
     ["Chat bubbles: step back in a fight"] = "Bulles : s'effacer en combat",
     ["A boss's yell gets a bigger bubble in the heading lettering. If it says your name, it flashes red and the raid warning sounds."] = "Le cri d'un boss obtient une bulle plus grande dans la police des titres. S'il dit ton nom, elle clignote en rouge et l'alerte de raid retentit.",
@@ -8059,6 +8067,10 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Chat bubbles: light my keywords"] = "Bocadillos: resaltar mis palabras clave",
+    ["Chat bubbles: battleground calls"] = "Bocadillos: avisos en campo de batalla",
+    ["The words you chose for chat keyword alerts are lit in a bubble too, and it glows green."] = "Las palabras que elegiste para las alertas de palabras clave también se resaltan en los bocadillos, que brillan en verde.",
+    ["In a battleground, a quick call like \"inc\", \"help\", \"flag\" or \"efc\" glows orange and shakes."] = "En un campo de batalla, un aviso corto como \"inc\", \"help\", \"flag\" o \"efc\" brilla en naranja y tiembla.",
     ["Chat bubbles: big boss yells"] = "Bocadillos: gritos de jefe grandes",
     ["Chat bubbles: step back in a fight"] = "Bocadillos: atenuar en combate",
     ["A boss's yell gets a bigger bubble in the heading lettering. If it says your name, it flashes red and the raid warning sounds."] = "El grito de un jefe tiene un bocadillo más grande con la letra de los títulos. Si dice tu nombre, destella en rojo y suena el aviso de banda.",
@@ -12081,6 +12093,10 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Chat bubbles: light my keywords"] = "Облачка: подсвечивать мои ключевые слова",
+    ["Chat bubbles: battleground calls"] = "Облачка: призывы на полях боя",
+    ["The words you chose for chat keyword alerts are lit in a bubble too, and it glows green."] = "Слова, выбранные для оповещений в чате, подсвечиваются и в облачках, а облачко светится зелёным.",
+    ["In a battleground, a quick call like \"inc\", \"help\", \"flag\" or \"efc\" glows orange and shakes."] = "На поле боя короткий призыв вроде \"inc\", \"help\", \"flag\" или \"efc\" светится оранжевым и дрожит.",
     ["Chat bubbles: big boss yells"] = "Облачка: крупные крики боссов",
     ["Chat bubbles: step back in a fight"] = "Облачка: приглушать в бою",
     ["A boss's yell gets a bigger bubble in the heading lettering. If it says your name, it flashes red and the raid warning sounds."] = "Крик босса получает облачко крупнее, шрифтом заголовков. Если в нём твоё имя, оно вспыхивает красным и звучит предупреждение рейда.",
@@ -16100,6 +16116,10 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Chat bubbles: light my keywords"] = "Balões: destacar minhas palavras-chave",
+    ["Chat bubbles: battleground calls"] = "Balões: chamados no campo de batalha",
+    ["The words you chose for chat keyword alerts are lit in a bubble too, and it glows green."] = "As palavras escolhidas para os alertas de palavras-chave também se destacam nos balões, que brilham em verde.",
+    ["In a battleground, a quick call like \"inc\", \"help\", \"flag\" or \"efc\" glows orange and shakes."] = "No campo de batalha, um chamado curto como \"inc\", \"help\", \"flag\" ou \"efc\" brilha em laranja e treme.",
     ["Chat bubbles: big boss yells"] = "Balões: gritos de chefe grandes",
     ["Chat bubbles: step back in a fight"] = "Balões: recuar em combate",
     ["A boss's yell gets a bigger bubble in the heading lettering. If it says your name, it flashes red and the raid warning sounds."] = "O grito de um chefe ganha um balão maior na letra dos títulos. Se disser seu nome, ele pisca em vermelho e soa o aviso de raide.",
@@ -20119,6 +20139,10 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Chat bubbles: light my keywords"] = "Fumetti: evidenzia le mie parole chiave",
+    ["Chat bubbles: battleground calls"] = "Fumetti: richiami nei campi di battaglia",
+    ["The words you chose for chat keyword alerts are lit in a bubble too, and it glows green."] = "Le parole scelte per gli avvisi di parole chiave si illuminano anche nei fumetti, che brillano di verde.",
+    ["In a battleground, a quick call like \"inc\", \"help\", \"flag\" or \"efc\" glows orange and shakes."] = "In un campo di battaglia, un richiamo breve come \"inc\", \"help\", \"flag\" o \"efc\" brilla d'arancione e trema.",
     ["Chat bubbles: big boss yells"] = "Fumetti: urla dei boss grandi",
     ["Chat bubbles: step back in a fight"] = "Fumetti: in disparte in combattimento",
     ["A boss's yell gets a bigger bubble in the heading lettering. If it says your name, it flashes red and the raid warning sounds."] = "L'urlo di un boss ha un fumetto più grande con il carattere dei titoli. Se dice il tuo nome, lampeggia in rosso e suona l'avviso d'incursione.",
@@ -24138,6 +24162,10 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Chat bubbles: light my keywords"] = "말풍선: 내 키워드 강조",
+    ["Chat bubbles: battleground calls"] = "말풍선: 전장 신호",
+    ["The words you chose for chat keyword alerts are lit in a bubble too, and it glows green."] = "채팅 키워드 알림으로 고른 단어가 말풍선에서도 강조되고, 말풍선이 초록빛으로 빛납니다.",
+    ["In a battleground, a quick call like \"inc\", \"help\", \"flag\" or \"efc\" glows orange and shakes."] = "전장에서 \"inc\", \"help\", \"flag\", \"efc\" 같은 짧은 신호는 주황빛으로 빛나며 흔들립니다.",
     ["Chat bubbles: big boss yells"] = "말풍선: 큰 우두머리 외침",
     ["Chat bubbles: step back in a fight"] = "말풍선: 전투 중 흐리게",
     ["A boss's yell gets a bigger bubble in the heading lettering. If it says your name, it flashes red and the raid warning sounds."] = "우두머리의 외침은 제목 글꼴로 더 큰 말풍선에 표시됩니다. 내 이름을 말하면 빨갛게 번쩍이고 공격대 경보가 울립니다.",
@@ -28160,6 +28188,10 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Chat bubbles: light my keywords"] = "聊天气泡：点亮我的关键词",
+    ["Chat bubbles: battleground calls"] = "聊天气泡：战场呼叫",
+    ["The words you chose for chat keyword alerts are lit in a bubble too, and it glows green."] = "你为聊天关键词提醒选的词在气泡里也会点亮，气泡发出绿光。",
+    ["In a battleground, a quick call like \"inc\", \"help\", \"flag\" or \"efc\" glows orange and shakes."] = "在战场中，\"inc\"、\"help\"、\"flag\" 或 \"efc\" 这类简短呼叫会发出橙光并抖动。",
     ["Chat bubbles: big boss yells"] = "聊天气泡：首领喊话放大",
     ["Chat bubbles: step back in a fight"] = "聊天气泡：战斗中淡化",
     ["A boss's yell gets a bigger bubble in the heading lettering. If it says your name, it flashes red and the raid warning sounds."] = "首领的喊话会以标题字体显示在更大的气泡里。若喊到你的名字，气泡会闪红光并响起团队警报。",

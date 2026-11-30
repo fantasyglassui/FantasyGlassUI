@@ -926,7 +926,7 @@ function ns.SkyFeature(key)
     key = key or (ns.db and ns.CelestialFor and ns.CelestialFor(ns.db.theme))
     local t = key and ns.themes[key]
     if not (t and t.style == "CELESTIAL" and type(t.name) == "string") then return nil end
-    local name = t.name:lower()
+    local name = t.name:gsub("^[^:]*:%s*", ""):gsub("%s*%(.*$", ""):lower()   -- (the theme's own name, not its few words)
     for _, row in ipairs(SKY_WORDS) do
         for _, w in ipairs(row[2]) do if name:find(w, 1, true) then return row[1] end end
     end
