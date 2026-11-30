@@ -22,6 +22,25 @@ local _, ns = ...
 -- The game creates and recycles the bubble frames itself. We look them up a few times a second and
 -- dress each one once; nothing is hooked. Inside dungeons and raids the game locks bubbles away from
 -- add-ons, so there they keep Blizzard's look.
+-- (14.0, bubble idea 18) the last lines said nearby, newest last, for /fgui heard (kept while you play, not saved)
+ns.bubbleHistory = ns.bubbleHistory or {}
+local HISTORY = 20
+function ns.BubbleHeardLine(name, text, kind)
+    if type(name) ~= "string" or type(text) ~= "string" or ns:IsSecret(text) or ns:IsSecret(name) then return end
+    local h = ns.bubbleHistory
+    local okT, stamp = pcall(date, "%H:%M")
+    h[#h + 1] = { name = name, text = text, kind = kind, time = okT and stamp or "" }
+    while #h > HISTORY do table.remove(h, 1) end
+end
+function ns:ShowHeard()
+    local h = ns.bubbleHistory
+    if #h == 0 then ns:Print("Nothing said nearby yet.") return end
+    ns:Print("Said nearby (newest last):")
+    for _, e in ipairs(h) do
+        local yell = (e.kind == "YELL" or e.kind == "MONSTER_YELL") and ("|cffff6060" .. ns:Tr("yells") .. "|r ") or ""
+        ns:PrintRaw(format("|cff9a9a9a%s|r %s%s: %s", e.time, yell, e.name, e.text))
+    end
+end
 ns:NewModule("chatBubbles", function()
     local CB = C_ChatBubbles
     if not (type(CB) == "table" and CB.GetAllChatBubbles) then return end
@@ -82,6 +101,7 @@ ns:NewModule("chatBubbles", function()
         end
         local foreign = type(lang) == "string" and lang ~= "" and not ns:IsSecret(lang) and not (kind and kind:find("^MONSTER")) and not Knows(lang) and lang or nil
         recent[text] = { name = (sender:gsub("%-.*$", "")), class = class, at = now, kind = kind, again = again, friend = friend, foreign = foreign }
+        ns.BubbleHeardLine(sender:gsub("%-.*$", ""), text, kind)
     end))
     -- Bubbles only appear when someone speaks, so the look below runs for a while after a line is
     -- heard and sleeps the rest of the time. (Any chat line wakes it, even one the add-on can't read.)

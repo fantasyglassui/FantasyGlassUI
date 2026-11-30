@@ -10169,6 +10169,15 @@ try("14.0: /fgui bubblemute hides a player's bubbles (any realm, any case) and a
     if ns.BubbleMuted("Spammy") then error("still muted after the second time") end
     ns.db.bubbleMute = keep
 end)
+try("14.0: /fgui heard keeps the last 20 lines said nearby, newest last", function()
+    if type(ns.BubbleHeardLine) ~= "function" or type(ns.ShowHeard) ~= "function" then error("no bubble history") end
+    local keep = ns.bubbleHistory
+    ns.bubbleHistory = {}
+    for i = 1, 25 do ns.BubbleHeardLine("Bob", "line " .. i, "SAY") end
+    if #ns.bubbleHistory ~= 20 or ns.bubbleHistory[20].text ~= "line 25" or ns.bubbleHistory[1].text ~= "line 6" then error("not the last 20, newest last") end
+    ns:ShowHeard()
+    ns.bubbleHistory = keep
+end)
 try("14.0: bars take a little of the theme and keep their meaning; off gives the game's own colors", function()
     if type(ns.ThemeBar) ~= "function" then error("no ns.ThemeBar") end
     local was, style = ns.db.ufThemeBars, ns.style

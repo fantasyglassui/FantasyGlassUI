@@ -21,6 +21,10 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Nothing said nearby yet."] = "In der Nähe wurde noch nichts gesagt.",
+    ["Said nearby (newest last):"] = "In der Nähe gesagt (neueste zuletzt):",
+    ["yells"] = "ruft",
+    ["the last 20 lines said nearby, with the time"] = "die letzten 20 Zeilen in deiner Nähe, mit Uhrzeit",
     ["Chat bubbles: mark my own"] = "Sprechblasen: meine eigenen markieren",
     ["Your own bubbles carry a bar in your accent color on the right, so you can find them."] = "Deine eigenen Sprechblasen tragen rechts einen Balken in deiner Akzentfarbe, damit du sie findest.",
     ["Muted bubbles"] = "Stummgeschaltete Sprechblasen",
@@ -4057,6 +4061,10 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Nothing said nearby yet."] = "Rien n'a encore été dit à proximité.",
+    ["Said nearby (newest last):"] = "Dit à proximité (le plus récent en dernier) :",
+    ["yells"] = "crie",
+    ["the last 20 lines said nearby, with the time"] = "les 20 dernières phrases dites à proximité, avec l'heure",
     ["Chat bubbles: mark my own"] = "Bulles : marquer les miennes",
     ["Your own bubbles carry a bar in your accent color on the right, so you can find them."] = "Tes propres bulles portent une barre à ta couleur d'accent à droite, pour les repérer.",
     ["Muted bubbles"] = "Bulles masquées",
@@ -8093,6 +8101,10 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Nothing said nearby yet."] = "Todavía no se ha dicho nada cerca.",
+    ["Said nearby (newest last):"] = "Dicho cerca (lo más reciente al final):",
+    ["yells"] = "grita",
+    ["the last 20 lines said nearby, with the time"] = "las últimas 20 líneas dichas cerca, con la hora",
     ["Chat bubbles: mark my own"] = "Bocadillos: marcar los míos",
     ["Your own bubbles carry a bar in your accent color on the right, so you can find them."] = "Tus propios bocadillos llevan una barra de tu color de acento a la derecha, para encontrarlos.",
     ["Muted bubbles"] = "Bocadillos silenciados",
@@ -12132,6 +12144,10 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Nothing said nearby yet."] = "Рядом пока ничего не сказали.",
+    ["Said nearby (newest last):"] = "Сказано рядом (новое внизу):",
+    ["yells"] = "кричит",
+    ["the last 20 lines said nearby, with the time"] = "последние 20 реплик рядом, со временем",
     ["Chat bubbles: mark my own"] = "Облачка: отмечать мои",
     ["Your own bubbles carry a bar in your accent color on the right, so you can find them."] = "Твои облачка отмечены полоской цвета акцента справа, чтобы их было легко найти.",
     ["Muted bubbles"] = "Скрытые облачка",
@@ -16168,6 +16184,10 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Nothing said nearby yet."] = "Nada foi dito por perto ainda.",
+    ["Said nearby (newest last):"] = "Dito por perto (mais recente por último):",
+    ["yells"] = "grita",
+    ["the last 20 lines said nearby, with the time"] = "as últimas 20 falas por perto, com o horário",
     ["Chat bubbles: mark my own"] = "Balões: marcar os meus",
     ["Your own bubbles carry a bar in your accent color on the right, so you can find them."] = "Seus próprios balões têm uma barra na sua cor de destaque à direita, para você achá-los.",
     ["Muted bubbles"] = "Balões silenciados",
@@ -20204,6 +20224,10 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Nothing said nearby yet."] = "Nessuno ha ancora parlato qui vicino.",
+    ["Said nearby (newest last):"] = "Detto qui vicino (il più recente in fondo):",
+    ["yells"] = "urla",
+    ["the last 20 lines said nearby, with the time"] = "le ultime 20 righe dette qui vicino, con l'ora",
     ["Chat bubbles: mark my own"] = "Fumetti: segna i miei",
     ["Your own bubbles carry a bar in your accent color on the right, so you can find them."] = "I tuoi fumetti hanno una barra del tuo colore d'accento a destra, per trovarli.",
     ["Muted bubbles"] = "Fumetti silenziati",
@@ -24240,6 +24264,10 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Nothing said nearby yet."] = "아직 근처에서 한 말이 없습니다.",
+    ["Said nearby (newest last):"] = "근처에서 한 말 (최근 것이 아래):",
+    ["yells"] = "외침",
+    ["the last 20 lines said nearby, with the time"] = "근처에서 한 최근 20줄, 시간 포함",
     ["Chat bubbles: mark my own"] = "말풍선: 내 말 표시",
     ["Your own bubbles carry a bar in your accent color on the right, so you can find them."] = "내 말풍선 오른쪽에 강조 색 막대가 붙어 쉽게 찾을 수 있습니다.",
     ["Muted bubbles"] = "숨긴 말풍선",
@@ -28279,6 +28307,10 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Nothing said nearby yet."] = "附近还没有人说话。",
+    ["Said nearby (newest last):"] = "附近说过的话（最新的在最后）：",
+    ["yells"] = "大喊",
+    ["the last 20 lines said nearby, with the time"] = "附近最近说的 20 句话，附带时间",
     ["Chat bubbles: mark my own"] = "聊天气泡：标记我自己的",
     ["Your own bubbles carry a bar in your accent color on the right, so you can find them."] = "你自己的气泡右侧带有一条强调色的竖条，方便找到。",
     ["Muted bubbles"] = "已屏蔽的气泡",
