@@ -1,0 +1,65 @@
+# The themes' quality bar (14.0 theme overhaul, idea 98): every theme in FantasyGlassUI/Core.lua is measured.
+#   python3 tests/theme_quality.py      prints each failure and exits 1 if any.
+# Checks: words readable (text 7:1, dim 4.5:1 to the background); a border you can see (2.5:1 to the background);
+# no two themes with the same name (the family prefix aside; "High contrast" is one per family on purpose);
+# no look-alike twins in a family (background, accent and border together at least TWIN apart).
+import re, os, sys, math, itertools
+from collections import Counter
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = open(os.path.join(ROOT, 'FantasyGlassUI', 'Core.lua'), encoding='utf-8').read()
+
+def themes():
+    a = SRC.index('ns.themes = {'); b = SRC.index('\n}\n', a)
+    parts = re.split(r'^    (\w+)\s*=\s*\{', SRC[a:b], flags=re.M)
+    out = []
+    for key, body in zip(parts[1::2], parts[2::2]):
+        name = re.search(r'name = "([^"]+)"', body).group(1)
+        if 'accent = "CLASS"' in body and 'bg =' not in body: continue   # built from the class color at login
+        def col(k):
+            m = re.search(r'\b' + k + r' = \{\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)', body)
+            return tuple(map(float, m.groups())) if m else None
+        ac = re.search(r'accent = "(\w+)"', body)
+        out.append(dict(key=key, name=name, acc=accents().get(ac.group(1)) if ac else None, bg=col('bg'), border=col('border'), text=col('text'), dim=col('dim')))
+    return out
+
+def lum(c):
+    f = lambda x: x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4
+    r, g, b = map(f, c); return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+def contrast(a, b):
+    x, y = sorted((lum(a), lum(b)), reverse=True); return (x + 0.05) / (y + 0.05)
+
+TWIN = 0.1
+
+def accents():
+    a = SRC.index('ns.accents = {'); b = SRC.index('\n}\n', a)
+    return {m[0]: tuple(map(float, m[1:])) for m in re.findall(r'(\w+)\s*=\s*\{[^}]*?([\d.]+),\s*([\d.]+),\s*([\d.]+)', SRC[a:b])}
+
+def likeness(x, y):
+    """How far apart two themes look: the background counts four times, then the accent and the border."""
+    return math.dist(x['bg'], y['bg']) * 4 + math.dist(x['acc'], y['acc']) + math.dist(x['border'], y['border'])
+
+def short(name): return name.split(': ', 1)[-1].split(' (')[0]
+
+def problems():
+    ts, out = themes(), []
+    if len(ts) < 100: out.append(f'only {len(ts)} themes read from Core.lua (the reader is out of step)')
+    for t in ts:
+        for k in ('bg', 'border', 'text', 'dim'):
+            if not t[k]: out.append(f'{t["key"]}: no {k}')
+        if not all(t[k] for k in ('bg', 'border', 'text', 'dim')): continue
+        if contrast(t['text'], t['bg']) < 7: out.append(f'{t["key"]}: text {contrast(t["text"], t["bg"]):.2f}:1, below 7:1')
+        if contrast(t['dim'], t['bg']) < 4.5: out.append(f'{t["key"]}: dim text {contrast(t["dim"], t["bg"]):.2f}:1, below 4.5:1')
+        if contrast(t['border'], t['bg']) < 2.5: out.append(f'{t["key"]}: border {contrast(t["border"], t["bg"]):.2f}:1, below 2.5:1')
+    for x, y in itertools.combinations(ts, 2):
+        if x['name'].split(':')[0] != y['name'].split(':')[0] or not (x['acc'] and y['acc'] and x['bg'] and y['bg']): continue
+        if likeness(x, y) < TWIN: out.append(f'{x["key"]} and {y["key"]} look alike ({likeness(x, y):.3f}, under {TWIN})')
+    for n, c in Counter(short(t['name']) for t in ts).items():
+        if c > 1 and n != 'High contrast': out.append(f'the name "{n}" is used by {c} themes')
+    return out
+
+if __name__ == '__main__':
+    p = problems()
+    for x in p: print(x)
+    print(f'themes: {len(themes())} measured, {len(p)} problems')
+    sys.exit(1 if p else 0)

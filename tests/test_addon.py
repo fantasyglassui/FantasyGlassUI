@@ -332,3 +332,9 @@ def test_gold_recorders_in_main():
         assert not again, f"{FOLDER_KEYS['gold']}/{f} defines {again} too"
         heard = [ev for ev in events + ["PLAYER_REGEN_ENABLED"] if f'"{ev}"' in text]
         assert not heard, f"{FOLDER_KEYS['gold']}/{f} still listens for {heard}"
+
+
+def test_theme_quality():
+    """Every theme meets the quality bar (tests/theme_quality.py): readable words, a border you can see, a name of its own."""
+    p = subprocess.run([sys.executable, os.path.join(TESTS, "theme_quality.py")], cwd=ROOT, capture_output=True, text=True, timeout=60)
+    assert p.returncode == 0, p.stdout

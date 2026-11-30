@@ -21,6 +21,9 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Glass: Seafoam"] = "Glas: Meerschaum",
+    ["Glass: Umbra (black and purple)"] = "Glas: Umbra (Schwarz und Violett)",
+    ["Fantasy: Nightsilver (night purple and silver)"] = "Fantasy: Nachtsilber (Nachtviolett und Silber)",
     ["Chat bubbles: the words are easy-to-read light text, and the kind of speech (yell, party, raid, an NPC) colors the rim, tail and a soft glow instead."] = "Sprechblasen: Die Worte sind gut lesbarer heller Text, und die Art der Rede (Schreien, Gruppe, Schlachtzug, ein NSC) färbt stattdessen Rand, Spitze und einen sanften Schein.",
     ["The name tab shows the speaker's class mark (an NPC's name in gold); Starcut adds cut gems on the corners and a glint, Fantasy a seal on the tail."] = "Das Namensschild zeigt das Klassenzeichen des Sprechers (der Name eines NSC in Gold); Starcut fügt geschliffene Steine an den Ecken und ein Funkeln hinzu, Fantasy ein Siegel an der Spitze.",
     ["New bubbles pop in and yells give a small shake (Chat bubbles pop in, in the Chat settings), and emoji the game can't draw no longer show as empty boxes."] = "Neue Sprechblasen springen auf, Schreie wackeln kurz (Sprechblasen springen auf, in den Chat-Einstellungen), und Emojis, die das Spiel nicht darstellen kann, erscheinen nicht mehr als leere Kästchen.",
@@ -4004,6 +4007,9 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Glass: Seafoam"] = "Verre : Écume de mer",
+    ["Glass: Umbra (black and purple)"] = "Verre : Ombre portée (noir et violet)",
+    ["Fantasy: Nightsilver (night purple and silver)"] = "Fantasy : Argent nocturne (pourpre nuit et argent)",
     ["Chat bubbles: the words are easy-to-read light text, and the kind of speech (yell, party, raid, an NPC) colors the rim, tail and a soft glow instead."] = "Bulles de discussion : les mots sont en texte clair facile à lire, et le type de parole (cri, groupe, raid, un PNJ) colore à la place le bord, la pointe et un léger halo.",
     ["The name tab shows the speaker's class mark (an NPC's name in gold); Starcut adds cut gems on the corners and a glint, Fantasy a seal on the tail."] = "L'onglet du nom montre l'emblème de classe de l'orateur (le nom d'un PNJ en or) ; Starcut ajoute des gemmes taillées aux coins et un éclat, Fantasy un sceau sur la pointe.",
     ["New bubbles pop in and yells give a small shake (Chat bubbles pop in, in the Chat settings), and emoji the game can't draw no longer show as empty boxes."] = "Les nouvelles bulles apparaissent avec un petit bond et les cris tremblent un peu (Les bulles apparaissent, dans les réglages du chat), et les emoji que le jeu ne sait pas dessiner ne s'affichent plus en carrés vides.",
@@ -7987,6 +7993,9 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Glass: Seafoam"] = "Cristal: Espuma de mar",
+    ["Glass: Umbra (black and purple)"] = "Cristal: Umbra (negro y morado)",
+    ["Fantasy: Nightsilver (night purple and silver)"] = "Fantasía: Plata nocturna (púrpura nocturno y plata)",
     ["Chat bubbles: the words are easy-to-read light text, and the kind of speech (yell, party, raid, an NPC) colors the rim, tail and a soft glow instead."] = "Bocadillos de chat: las palabras son texto claro y fácil de leer, y el tipo de mensaje (grito, grupo, banda, un PNJ) colorea en su lugar el borde, la punta y un brillo suave.",
     ["The name tab shows the speaker's class mark (an NPC's name in gold); Starcut adds cut gems on the corners and a glint, Fantasy a seal on the tail."] = "La pestaña del nombre muestra la marca de clase de quien habla (el nombre de un PNJ en dorado); Starcut añade gemas talladas en las esquinas y un destello, Fantasy un sello en la punta.",
     ["New bubbles pop in and yells give a small shake (Chat bubbles pop in, in the Chat settings), and emoji the game can't draw no longer show as empty boxes."] = "Los bocadillos nuevos aparecen con un pequeño salto y los gritos tiemblan un poco (Los bocadillos aparecen, en los ajustes de chat), y los emoji que el juego no puede dibujar ya no salen como cuadros vacíos.",
@@ -11973,6 +11982,9 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Glass: Seafoam"] = "Стекло: Морская пена",
+    ["Glass: Umbra (black and purple)"] = "Стекло: Умбра (чёрный и фиолетовый)",
+    ["Fantasy: Nightsilver (night purple and silver)"] = "Фэнтези: Ночное серебро (ночной пурпур и серебро)",
     ["Chat bubbles: the words are easy-to-read light text, and the kind of speech (yell, party, raid, an NPC) colors the rim, tail and a soft glow instead."] = "Облачка чата: слова теперь светлым, легко читаемым текстом, а вид речи (крик, группа, рейд, NPC) окрашивает край, хвостик и мягкое свечение.",
     ["The name tab shows the speaker's class mark (an NPC's name in gold); Starcut adds cut gems on the corners and a glint, Fantasy a seal on the tail."] = "На ярлыке имени — знак класса говорящего (имя NPC — золотом); Starcut добавляет ограненные камни в углах и блик, Fantasy — печать на хвостике.",
     ["New bubbles pop in and yells give a small shake (Chat bubbles pop in, in the Chat settings), and emoji the game can't draw no longer show as empty boxes."] = "Новые облачка появляются с лёгким всплывающим эффектом, крики слегка дрожат (Облачка всплывают, в настройках чата), а эмодзи, которые игра не может нарисовать, больше не показываются пустыми квадратами.",
@@ -15956,6 +15968,9 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Glass: Seafoam"] = "Vidro: Espuma do mar",
+    ["Glass: Umbra (black and purple)"] = "Vidro: Umbra (preto e roxo)",
+    ["Fantasy: Nightsilver (night purple and silver)"] = "Fantasia: Prata noturna (roxo noturno e prata)",
     ["Chat bubbles: the words are easy-to-read light text, and the kind of speech (yell, party, raid, an NPC) colors the rim, tail and a soft glow instead."] = "Balões de fala: as palavras ficam em texto claro e fácil de ler, e o tipo de fala (grito, grupo, raide, um PNJ) colore a borda, a ponta e um brilho suave.",
     ["The name tab shows the speaker's class mark (an NPC's name in gold); Starcut adds cut gems on the corners and a glint, Fantasy a seal on the tail."] = "A aba do nome mostra a marca da classe de quem fala (o nome de um PNJ em dourado); o Starcut acrescenta gemas lapidadas nos cantos e um brilho, o Fantasy um selo na ponta.",
     ["New bubbles pop in and yells give a small shake (Chat bubbles pop in, in the Chat settings), and emoji the game can't draw no longer show as empty boxes."] = "Balões novos surgem com um pulinho e gritos tremem um pouco (Balões surgem, nas opções do chat), e emojis que o jogo não consegue desenhar não aparecem mais como quadrados vazios.",
@@ -19939,6 +19954,9 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Glass: Seafoam"] = "Vetro: Spuma di mare",
+    ["Glass: Umbra (black and purple)"] = "Vetro: Umbra (nero e viola)",
+    ["Fantasy: Nightsilver (night purple and silver)"] = "Fantasy: Argento notturno (porpora notte e argento)",
     ["Chat bubbles: the words are easy-to-read light text, and the kind of speech (yell, party, raid, an NPC) colors the rim, tail and a soft glow instead."] = "Fumetti della chat: le parole sono in testo chiaro e facile da leggere, e il tipo di messaggio (urlo, gruppo, incursione, un PNG) colora invece il bordo, la punta e un leggero bagliore.",
     ["The name tab shows the speaker's class mark (an NPC's name in gold); Starcut adds cut gems on the corners and a glint, Fantasy a seal on the tail."] = "La linguetta del nome mostra il simbolo della classe di chi parla (il nome di un PNG in oro); Starcut aggiunge gemme tagliate agli angoli e un luccichio, Fantasy un sigillo sulla punta.",
     ["New bubbles pop in and yells give a small shake (Chat bubbles pop in, in the Chat settings), and emoji the game can't draw no longer show as empty boxes."] = "I nuovi fumetti compaiono con un piccolo balzo e gli urli tremano un po' (I fumetti compaiono, nelle impostazioni della chat), e le emoji che il gioco non sa disegnare non appaiono più come quadratini vuoti.",
@@ -23922,6 +23940,9 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Glass: Seafoam"] = "유리: 바다 거품",
+    ["Glass: Umbra (black and purple)"] = "유리: 본그림자 (검정과 보라)",
+    ["Fantasy: Nightsilver (night purple and silver)"] = "판타지: 밤의 은빛 (밤 보라와 은색)",
     ["Chat bubbles: the words are easy-to-read light text, and the kind of speech (yell, party, raid, an NPC) colors the rim, tail and a soft glow instead."] = "말풍선: 글자는 읽기 쉬운 밝은 색이 되고, 말의 종류(외침, 파티, 공격대, NPC)는 테두리와 꼬리, 은은한 빛으로 표시됩니다.",
     ["The name tab shows the speaker's class mark (an NPC's name in gold); Starcut adds cut gems on the corners and a glint, Fantasy a seal on the tail."] = "이름 탭에 말하는 사람의 직업 표시가 나오며(NPC 이름은 금색), Starcut은 모서리에 깎은 보석과 반짝임을, Fantasy는 꼬리에 봉인을 더합니다.",
     ["New bubbles pop in and yells give a small shake (Chat bubbles pop in, in the Chat settings), and emoji the game can't draw no longer show as empty boxes."] = "새 말풍선은 톡 튀어나오고 외침은 살짝 흔들립니다(채팅 설정의 '말풍선 튀어나오기'). 게임이 그릴 수 없는 이모지는 더 이상 빈 네모로 보이지 않습니다.",
@@ -27908,6 +27929,9 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Glass: Seafoam"] = "玻璃：海沫",
+    ["Glass: Umbra (black and purple)"] = "玻璃：本影（黑与紫）",
+    ["Fantasy: Nightsilver (night purple and silver)"] = "奇幻：夜银（夜紫与银）",
     ["Chat bubbles: the words are easy-to-read light text, and the kind of speech (yell, party, raid, an NPC) colors the rim, tail and a soft glow instead."] = "聊天气泡：文字改为易读的浅色，说话类型（大喊、小队、团队、NPC）改为显示在边框、尾巴和柔和的光晕上。",
     ["The name tab shows the speaker's class mark (an NPC's name in gold); Starcut adds cut gems on the corners and a glint, Fantasy a seal on the tail."] = "名字标签显示说话者的职业标记（NPC 的名字为金色）；Starcut 在四角加上切割宝石和闪光，Fantasy 在尾巴上加上封印。",
     ["New bubbles pop in and yells give a small shake (Chat bubbles pop in, in the Chat settings), and emoji the game can't draw no longer show as empty boxes."] = "新气泡会弹出，大喊会轻轻晃动（聊天设置中的“聊天气泡弹出”），游戏无法显示的表情符号也不再显示为空方块。",
