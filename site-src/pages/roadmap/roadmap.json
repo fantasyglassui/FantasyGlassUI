@@ -62,6 +62,7 @@
   {"n": 40, "group": "everyone", "status": "progress", "version": "14.0", "title": "Larger text everywhere", "text": "One switch that makes all of the add-on's text larger."},
   {"n": 41, "group": "everyone", "status": "progress", "version": "14.0", "title": "Help with translations", "text": "A page on the website for players who would like to help translate."},
   {"n": 42, "group": "everyone", "status": "progress", "version": "14.0", "title": "Patch notes in the game", "text": "What's new, shown in the game the first time you log in after an update."},
-  {"n": 43, "group": "behind", "status": "ready", "version": "13.5", "title": "A beta channel", "text": "Early test versions on CurseForge, for players who like to try new things first.", "preview": "Early test versions on CurseForge, for players who want to try things first. Set Fantasy Glass UI to Beta in the CurseForge app to get them, and back to Release to stop. A beta says so when you log in, and Report a problem notes it too."}
+  {"n": 43, "group": "behind", "status": "ready", "version": "13.5", "title": "A beta channel", "text": "Early test versions on CurseForge, for players who like to try new things first.", "preview": "Early test versions on CurseForge, for players who want to try things first. Set Fantasy Glass UI to Beta in the CurseForge app to get them, and back to Release to stop. A beta says so when you log in, and Report a problem notes it too."},
+  {"n": 44, "group": "everyone", "status": "progress", "version": "14.0", "title": "Theme overhaul", "text": "Every theme looked over again: clearer borders, backgrounds that tell themes apart, Starcut and the chat bubbles made to match each theme, and better names."}
  ]
 }

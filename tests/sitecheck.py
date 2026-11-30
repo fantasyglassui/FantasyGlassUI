@@ -237,6 +237,11 @@ with tempfile.TemporaryDirectory() as tmp:
     pend = re.search(r'class="ver card pending" id="(v[\w-]+)"', log)       # (the 13.0 stand-in, until CHANGELOG.md has 13.0)
     if pend and any((it.findtext("link") or "").endswith("#" + pend.group(1)) for it in items):
         fail("feed.xml lists a release that is not out yet")
+# (30 Nov 2026) the home page's Latest version box is the add-on's newest What's new entry, not a list left behind
+_news = re.search(r'window\.FG_NEWS=(\[.*?\]);', text(os.path.join(ROOT, "site-src", "site", "data.js")), re.S)
+_ver = re.search(r'^ns\.version = "([^"]+)"', text(os.path.join(ROOT, "FantasyGlassUI", "Core.lua")), re.M)
+if not (_news and _ver and json.loads(_news.group(1)) and json.loads(_news.group(1))[0]["v"] == _ver.group(1)):
+    fail("the home page's Latest version box is not the add-on's newest What's new (site-src/tools/make_news.py)")
 if status() != before or before:
     fail("docs or site-src/site changed: " + (status() or before))
 print("site: %d pages in %d languages; plan page published; feed of %d releases" % (len(PAGES) * len(LANGS), len(LANGS), len(items)))

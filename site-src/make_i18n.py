@@ -8,6 +8,8 @@ from words import T
 from words_more import M
 from words_zh import Z
 d = json.load(open(S + '/site/features.json'))
+sys.path.insert(0, S + '/tools')
+import make_news; make_news.write()               # (the Latest version box, from the add-on's What's new)
 js = open(S + '/site/data.js').read()
 news = json.loads(re.search(r'window.FG_NEWS=(\[.*?\]);', js, re.S).group(1))
 keys = set()

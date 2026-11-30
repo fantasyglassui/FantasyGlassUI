@@ -63,6 +63,8 @@ def forever_build():
 
 
 FEATURES = json.load(open(D + '/features.json', encoding='utf-8'))
+sys.path.insert(0, S + '/tools')
+import make_news; make_news.write()                # (the Latest version box, from the add-on's What's new)
 DATA_JS = read(D + '/data.js')
 THEMES = json.loads(re.search(r'window.FG_THEMES=(\[.*?\]);', DATA_JS, re.S).group(1))
 VERSION = addon_version()
