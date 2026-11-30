@@ -21,6 +21,8 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Bars in the theme's colors"] = "Leisten in den Farben des Themes",
+    ["Health and power bars take a little of your theme's color. Red still means an enemy and blue still means mana."] = "Lebens- und Ressourcenleisten nehmen etwas von der Farbe deines Themes an. Rot bedeutet weiterhin Feind und Blau weiterhin Mana.",
     ["Glass: Seafoam"] = "Glas: Meerschaum",
     ["Glass: Umbra (black and purple)"] = "Glas: Umbra (Schwarz und Violett)",
     ["Fantasy: Nightsilver (night purple and silver)"] = "Fantasy: Nachtsilber (Nachtviolett und Silber)",
@@ -4007,6 +4009,8 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Bars in the theme's colors"] = "Barres aux couleurs du thème",
+    ["Health and power bars take a little of your theme's color. Red still means an enemy and blue still means mana."] = "Les barres de vie et de ressource prennent un peu de la couleur de ton thème. Le rouge signifie toujours un ennemi et le bleu toujours le mana.",
     ["Glass: Seafoam"] = "Verre : Écume de mer",
     ["Glass: Umbra (black and purple)"] = "Verre : Ombre portée (noir et violet)",
     ["Fantasy: Nightsilver (night purple and silver)"] = "Fantasy : Argent nocturne (pourpre nuit et argent)",
@@ -7993,6 +7997,8 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Bars in the theme's colors"] = "Barras con los colores del tema",
+    ["Health and power bars take a little of your theme's color. Red still means an enemy and blue still means mana."] = "Las barras de salud y de recurso toman un poco del color de tu tema. El rojo sigue indicando un enemigo y el azul sigue siendo maná.",
     ["Glass: Seafoam"] = "Cristal: Espuma de mar",
     ["Glass: Umbra (black and purple)"] = "Cristal: Umbra (negro y morado)",
     ["Fantasy: Nightsilver (night purple and silver)"] = "Fantasía: Plata nocturna (púrpura nocturno y plata)",
@@ -11982,6 +11988,8 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Bars in the theme's colors"] = "Полосы в цветах темы",
+    ["Health and power bars take a little of your theme's color. Red still means an enemy and blue still means mana."] = "Полосы здоровья и ресурса немного окрашиваются в цвет твоей темы. Красный по-прежнему значит враг, а синий — мана.",
     ["Glass: Seafoam"] = "Стекло: Морская пена",
     ["Glass: Umbra (black and purple)"] = "Стекло: Умбра (чёрный и фиолетовый)",
     ["Fantasy: Nightsilver (night purple and silver)"] = "Фэнтези: Ночное серебро (ночной пурпур и серебро)",
@@ -15968,6 +15976,8 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Bars in the theme's colors"] = "Barras nas cores do tema",
+    ["Health and power bars take a little of your theme's color. Red still means an enemy and blue still means mana."] = "As barras de vida e de recurso pegam um pouco da cor do seu tema. Vermelho continua indicando inimigo e azul continua sendo mana.",
     ["Glass: Seafoam"] = "Vidro: Espuma do mar",
     ["Glass: Umbra (black and purple)"] = "Vidro: Umbra (preto e roxo)",
     ["Fantasy: Nightsilver (night purple and silver)"] = "Fantasia: Prata noturna (roxo noturno e prata)",
@@ -19954,6 +19964,8 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Bars in the theme's colors"] = "Barre nei colori del tema",
+    ["Health and power bars take a little of your theme's color. Red still means an enemy and blue still means mana."] = "Le barre di salute e di risorsa prendono un po' del colore del tuo tema. Il rosso indica sempre un nemico e il blu sempre il mana.",
     ["Glass: Seafoam"] = "Vetro: Spuma di mare",
     ["Glass: Umbra (black and purple)"] = "Vetro: Umbra (nero e viola)",
     ["Fantasy: Nightsilver (night purple and silver)"] = "Fantasy: Argento notturno (porpora notte e argento)",
@@ -23940,6 +23952,8 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Bars in the theme's colors"] = "테마 색의 막대",
+    ["Health and power bars take a little of your theme's color. Red still means an enemy and blue still means mana."] = "생명력과 자원 막대가 테마 색을 조금 띱니다. 빨강은 여전히 적, 파랑은 여전히 마나를 뜻합니다.",
     ["Glass: Seafoam"] = "유리: 바다 거품",
     ["Glass: Umbra (black and purple)"] = "유리: 본그림자 (검정과 보라)",
     ["Fantasy: Nightsilver (night purple and silver)"] = "판타지: 밤의 은빛 (밤 보라와 은색)",
@@ -27929,6 +27943,8 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Bars in the theme's colors"] = "主题配色的血条与能量条",
+    ["Health and power bars take a little of your theme's color. Red still means an enemy and blue still means mana."] = "生命条和能量条会带上一点主题的颜色。红色仍表示敌人，蓝色仍表示法力。",
     ["Glass: Seafoam"] = "玻璃：海沫",
     ["Glass: Umbra (black and purple)"] = "玻璃：本影（黑与紫）",
     ["Fantasy: Nightsilver (night purple and silver)"] = "奇幻：夜银（夜紫与银）",

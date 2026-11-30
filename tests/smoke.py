@@ -10001,6 +10001,24 @@ try("Nameplates: our own bar stands in for the game's, and takes what the game p
     bar:SetStatusBarColor(0.9, 0.1, 0.1)
     if env.hooksecurefunc and got ~= nil and got ~= 0.9 then error("the color was not passed on") end
 end)
+try("14.0: bars take a little of the theme and keep their meaning; off gives the game's own colors", function()
+    if type(ns.ThemeBar) ~= "function" then error("no ns.ThemeBar") end
+    local was, style = ns.db.ufThemeBars, ns.style
+    ns.db.ufThemeBars = false
+    local r, g, b = ns.ThemeBar(0.9, 0.3, 0.25)
+    if r ~= 0.9 or g ~= 0.3 or b ~= 0.25 then error("off changed the color") end
+    ns.db.ufThemeBars = true
+    for _, st in ipairs({ "FANTASY", "CELESTIAL", "GLASS" }) do
+        ns.style = st
+        local hr, hg, hb = ns.ThemeBar(0.9, 0.3, 0.25)            -- hostile red
+        if not (hr > hg and hr > hb) then error(st .. ": red is no longer red") end
+        local mr, mg, mb = ns.ThemeBar(0.25, 0.5, 1)               -- mana blue
+        if not (mb > mr and mb > mg) then error(st .. ": mana is no longer blue") end
+        if math.abs(hr - 0.9) + math.abs(hg - 0.3) + math.abs(hb - 0.25) < 0.005 then error(st .. ": no lean at all") end
+        for _, c in ipairs({ hr, hg, hb, mr, mg, mb }) do if c < 0 or c > 1 then error(st .. ": out of range") end end
+    end
+    ns.db.ufThemeBars, ns.style = was, style
+end)
 try("13.5.23: chat bubbles: readable words, the channel in the rim, a class mark, a pop, no undrawable letters", function()
     if type(ns.StyleBubble) ~= "function" or type(ns.BubbleDrawable) ~= "function" then error("no bubble hooks") end
     -- letters no font can draw are taken out; others stay

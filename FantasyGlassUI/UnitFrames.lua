@@ -571,7 +571,7 @@ UpdatePower = function(f)
     local u = f.unit
     local ptype, token = UnitPowerType(u)
     local c = PowerBarColor and (PowerBarColor[token] or PowerBarColor[ptype])
-    if c and c.r then f.power:SetStatusBarColor(c.r, c.g, c.b) else f.power:SetStatusBarColor(0.25, 0.5, 1) end
+    if c and c.r then f.power:SetStatusBarColor(ns.ThemeBar(c.r, c.g, c.b)) else f.power:SetStatusBarColor(ns.ThemeBar(0.25, 0.5, 1)) end
     if f.power.sc then ScTint(f.power, 0.6) end
     pcall(function()
         f.power:SetMinMaxValues(0, UnitPowerMax(u))
@@ -603,7 +603,7 @@ end
 local function UpdateInfo(f)
     if f.showcase == true then return end
     local u = f.unit
-    f.health:SetStatusBarColor(UnitColor(u))
+    f.health:SetStatusBarColor(ns.ThemeBar(UnitColor(u)))
     f.name:SetText(UnitName(u) or "")
     if f.level then
         local lvl = UnitLevel(u)
@@ -951,13 +951,13 @@ function ns.UnitFrameSample(f, d)
     end
     c = c or { 0.2, 0.6, 1 }
     f.health:SetMinMaxValues(0, 100); f.health:SetValue(d.hp or 100)
-    f.health:SetStatusBarColor(c[1], c[2], c[3])
+    f.health:SetStatusBarColor(ns.ThemeBar(c[1], c[2], c[3]))
     if f.health.sc then ScTint(f.health, 0.5) end
     if f.pct then f.pct:SetText((d.hp or 100) .. "%") end
     if f.power then
         local pc = d.powerColor or { 0.25, 0.5, 1 }
         f.power:SetMinMaxValues(0, 100); f.power:SetValue(d.pp or 0)
-        f.power:SetStatusBarColor(pc[1], pc[2], pc[3])
+        f.power:SetStatusBarColor(ns.ThemeBar(pc[1], pc[2], pc[3]))
         if f.power.sc then ScTint(f.power, 0.6) end
         if f.ppct then f.ppct:SetText(d.pp and (d.pp .. "%") or "") end
     end

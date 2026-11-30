@@ -2,8 +2,10 @@
 #   python3 tests/theme_quality.py      prints each failure and exits 1 if any.
 # Checks: words readable (text 7:1, dim 4.5:1 to the background); a border you can see (2.5:1 to the background);
 # no two themes with the same name (the family prefix aside; "High contrast" is one per family on purpose);
-# no look-alike twins in a family (background, accent and border together at least TWIN apart).
-import re, os, sys, math, itertools
+# no look-alike twins in a family (background, accent and border together at least TWIN apart);
+# each family's accents spread round the color wheel (at least 7 hue groups, none with more than 30%).
+import re, os, sys, math, itertools, colorsys
+from collections import defaultdict
 from collections import Counter
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = open(os.path.join(ROOT, 'FantasyGlassUI', 'Core.lua'), encoding='utf-8').read()
@@ -33,11 +35,18 @@ TWIN = 0.1
 
 def accents():
     a = SRC.index('ns.accents = {'); b = SRC.index('\n}\n', a)
-    return {m[0]: tuple(map(float, m[1:])) for m in re.findall(r'(\w+)\s*=\s*\{[^}]*?([\d.]+),\s*([\d.]+),\s*([\d.]+)', SRC[a:b])}
+    return {m[0]: tuple(map(float, m[1:])) for m in re.findall(r'^\s+(\w+)\s*=\s*\{\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)', SRC[a:b], re.M)}
 
 def likeness(x, y):
     """How far apart two themes look: the background counts four times, then the accent and the border."""
     return math.dist(x['bg'], y['bg']) * 4 + math.dist(x['acc'], y['acc']) + math.dist(x['border'], y['border'])
+
+def hue_group(c):
+    h, l, sat = colorsys.rgb_to_hls(*c)
+    if sat < 0.25 or max(c) - min(c) < 0.15: return 'neutral'
+    h *= 360
+    for lim, n in ((15, 'red'), (35, 'orange'), (55, 'gold'), (150, 'green'), (195, 'teal'), (245, 'blue'), (290, 'violet'), (340, 'pink'), (361, 'red')):
+        if h < lim: return n
 
 def short(name): return name.split(': ', 1)[-1].split(' (')[0]
 
@@ -54,6 +63,13 @@ def problems():
     for x, y in itertools.combinations(ts, 2):
         if x['name'].split(':')[0] != y['name'].split(':')[0] or not (x['acc'] and y['acc'] and x['bg'] and y['bg']): continue
         if likeness(x, y) < TWIN: out.append(f'{x["key"]} and {y["key"]} look alike ({likeness(x, y):.3f}, under {TWIN})')
+    fam = defaultdict(Counter)
+    for t in ts:
+        if t['acc']: fam[t['name'].split(':')[0]][hue_group(t['acc'])] += 1
+    for f, c in fam.items():
+        total, (top, most) = sum(c.values()), c.most_common(1)[0]
+        if len(c) < 7: out.append(f'{f}: accents in only {len(c)} hue groups ({", ".join(c)})')
+        if most > 0.3 * total: out.append(f'{f}: {most} of {total} accents are {top}')
     for n, c in Counter(short(t['name']) for t in ts).items():
         if c > 1 and n != 'High contrast': out.append(f'the name "{n}" is used by {c} themes')
     return out
