@@ -10082,10 +10082,11 @@ try("14.0: each Fantasy theme wears the corner piece of its material, and a them
     if ns.style ~= "FANTASY" then ns.db.theme, ns.db.accent = keepTheme, keepAccent; ns:Retheme(); return end   -- (a family switch waits for a reload)
     local made = ns:Corners(host, host, 18, 1) or {}
     if #made ~= 4 then ns.db.theme, ns.db.accent = keepTheme, keepAccent; ns:Retheme(); error("four corners: " .. #made) end
+    local tex
+    rawset(made[1], "SetTexture", function(_, f) tex = f end)
     ns.db.theme, ns.db.accent = "FOREST", ns.themes.FOREST.accent
     ns:Retheme()
-    local tex = rawget(made[1], "rec") and rawget(made[1], "rec").file or (made[1].GetTexture and made[1]:GetTexture())
-    if tex and not tostring(tex):find("corner_leaf", 1, true) then error("the corners stayed after the switch: " .. tostring(tex)) end
+    if not tostring(tex):find("corner_leaf", 1, true) then ns.db.theme, ns.db.accent = keepTheme, keepAccent; ns:Retheme(); error("the corners stayed after the switch: " .. tostring(tex)) end
     ns.db.theme, ns.db.accent = keepTheme, keepAccent
     ns:Retheme()
 end)
