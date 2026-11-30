@@ -650,6 +650,42 @@ function ns:CelestialButtonEdge(btn)
     return t
 end
 
+-- 14.0 (theme overhaul, idea 12): each Fantasy theme's corner piece, by its material. Others keep the gold bracket.
+local CORNER_ART = {
+    rivet   = { "FORGE", "STEEL", "TITAN", "MOLTEN", "ASHEN", "ONYX", "DARK", "BLOOD", "IRONFORGE", "BLACKROCK", "MOLTENCORE" },
+    leaf    = { "FOREST", "DREAM", "JUNGLE", "VERDIGRIS", "OAK", "AUTUMN", "FEL", "PLAGUE", "UNGORO", "STRANGLETHORN", "ZULGURUB" },
+    crystal = { "COLD", "TUNDRA", "FROSTFIRE", "MOON", "STARLIGHT", "ABYSS", "STORMCALLER", "TIDAL" },
+    rune    = { "ARCANE", "SHADOW", "NETHER", "TWILIGHT", "ROYAL", "DRAGONSCALE", "ONYXIA", "AHNQIRAJ" },
+}
+local cornerOf = {}
+for art, keys in pairs(CORNER_ART) do for _, k in ipairs(keys) do cornerOf[k] = art end end
+function ns.CornerArt(key)
+    key = key or (ns.db and ns.db.theme)
+    local art = key and cornerOf[key]
+    return ns.MEDIA .. (art and ("corner_" .. art) or "corner") .. ".tga", art
+end
+local cornerTex = setmetatable({}, { __mode = "k" })
+-- 14.0 (idea 11): each Fantasy theme's material, the grain under its panels (all the same brightness, so the
+-- theme's grain strength holds). Leather (panel.tga) for the rest.
+local MATERIAL = {
+    wood   = { "OAK", "ROSEWOOD", "AUTUMN" },
+    stone  = { "SAND", "ASHEN", "DARK", "ONYX", "BLACKROCK", "MOLTENCORE", "ONYXIA", "TANARIS", "AHNQIRAJ", "ZULGURUB" },
+    metal  = { "FORGE", "STEEL", "TITAN", "MOLTEN", "LIGHTFORGED", "BLOOD", "VERDIGRIS", "IRONFORGE" },
+    bark   = { "FOREST", "DREAM", "JUNGLE", "FEL", "UNGORO", "STRANGLETHORN" },
+    vellum = { "BONE", "SUNWELL" },
+}
+local materialOf = {}
+for m, keys in pairs(MATERIAL) do for _, k in ipairs(keys) do materialOf[k] = m end end
+function ns.MaterialArt(key)
+    key = key or (ns.db and ns.db.theme)
+    local m = key and materialOf[key]
+    return ns.MEDIA .. (m and ("panel_" .. m) or "panel") .. ".tga", m or "leather"
+end
+local materialTex = setmetatable({}, { __mode = "k" })
+function ns.SetMaterial(tex)
+    local file = ns.MaterialArt()
+    if not pcall(tex.SetTexture, tex, file, "REPEAT", "REPEAT") then tex:SetTexture(file) end
+end     -- every corner piece made, so a theme switch can redraw it
 function ns:Corners(host, anchor, size, offset)
     if ns.style == "GLASS" then return end          -- glass has no ornament
     if ns.style == "CELESTIAL" then return end     -- (Celestial's panels carry their own small star, at the top)
@@ -665,7 +701,8 @@ function ns:Corners(host, anchor, size, offset)
     for point, c in pairs(coords) do
         local t = host:CreateTexture(nil, "OVERLAY")
         made[#made + 1] = t
-        t:SetTexture(ns.MEDIA .. "corner.tga")
+        t:SetTexture((ns.CornerArt()))
+        cornerTex[t] = true
         t:SetTexCoord(c[1], c[2], c[3], c[4])
         t:SetSize(size, size)
         t:SetPoint(point, anchor, point, c[5], c[6])
@@ -674,6 +711,15 @@ function ns:Corners(host, anchor, size, offset)
     end
     return made                                         -- (so a frame can put them away: Starcut)
 end
+ns:OnTheme(function()
+    local file = ns.CornerArt()
+    for t in pairs(cornerTex) do t:SetTexture(file) end
+    local gt = ns.theme.grain
+    for t in pairs(materialTex) do
+        ns.SetMaterial(t)
+        if gt then t:SetVertexColor(gt[1], gt[2], gt[3], gt[4] or 0.3) end
+    end
+end)
 
 -- A jewelled divider line, tinted with the accent.
 function ns:Divider(parent, height)
@@ -871,9 +917,9 @@ end
 -- 14.0 (idea 13): a sky feature by the theme's name, drawn faintly in the accent in a large window's top-left
 -- corner: 0 a moon, 1 an aurora, 2 a nebula, 3 a sun's glow (skyfeatures.tga); nil for a plain night.
 local SKY_WORDS = {
-    { 0, { "moon" } },
-    { 1, { "aurora", "spirit lights", "fel sky" } },
-    { 2, { "nebula", "void", "arcane", "deep space", "dusk", "opaline" } },
+    { 0, { "moon", "ashenvale", "hyjal" } },
+    { 1, { "aurora", "spirit lights", "fel sky", "felwood", "naxxramas" } },
+    { 2, { "nebula", "void", "arcane", "deep space", "dusk", "opaline", "shen'dralas" } },
     { 3, { "solstice", "dawn", "desert", "evening star", "eclipse", "zenith", "comet", "gilded" } },
 }
 function ns.SkyFeature(key)
@@ -1129,13 +1175,12 @@ function ns:Dress(frame, plain)
     local grain = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
     grain:SetPoint("TOPLEFT", 1, -1)
     grain:SetPoint("BOTTOMRIGHT", -1, 1)
-    if not pcall(grain.SetTexture, grain, ns.MEDIA .. "panel.tga", "REPEAT", "REPEAT") then
-        grain:SetTexture(ns.MEDIA .. "panel.tga")
-    end
+    ns.SetMaterial(grain)                                            -- (14.0) the theme's material: leather, wood, stone...
     if grain.SetHorizTile then grain:SetHorizTile(true); grain:SetVertTile(true) end
     local gt = ns.theme.grain
     grain:SetVertexColor(gt[1], gt[2], gt[3], gt[4] or 0.3)
     frame.suiGrain = grain
+    materialTex[grain] = true
     grain.sui = true
 
     local light = frame:CreateTexture(nil, "BACKGROUND", nil, 2)

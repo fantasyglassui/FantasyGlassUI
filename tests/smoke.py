@@ -2378,7 +2378,7 @@ try("Chat bubbles in each style", function()
             local rec, part = rawget(tx, "rec"), rawget(tx, "part")
             if part == "tail" and not (rec.file:find("tail.tga", 1, true) and same(rec.color, wr, wg, wb)) then error(style .. ": the tail should be the pane's color") end
             if part == "tailEdge" and not (rec.file:find("tail_edge.tga", 1, true) and same(rec.color, br, bg, bb)) then error(style .. ": the tail's edge should be the rim's color") end
-            if part == "corner" and not (rec.file:find("corner.tga", 1, true) and same(rec.color, ar, ag, ab)) then error(style .. ": corner brackets should be in the accent color") end
+            if part == "corner" and not (rec.file:find("corner[_%a]*%.tga") and same(rec.color, ar, ag, ab)) then error(style .. ": corner brackets should be in the accent color") end
             if part == "accent" and not same(rec.color, ar, ag, ab) then error(style .. ": the side bar should be in the accent color") end
         end
         if style == "celestial" then
@@ -10010,13 +10010,10 @@ try("14.0: the theme picker previews on hover, says a theme's own few words, and
     ns.db.recentThemes = {}
     pk.family = "FANTASY"; pk.Draw()
     pk.Pick("WARM")
-    local tile
-    for i, k in ipairs(pk.list) do if k == "DARK" then tile = pk.tiles[i] end end
-    if not tile then error("no Dark tile") end
-    tile:GetScript("OnEnter")(tile)
+    pk.Hover("DARK")
     if not (pk.nameText or ""):find(ns:ThemeName("DARK", "short"), 1, true) then error("hover did not preview Dark: " .. tostring(pk.nameText)) end
     if not (pk.descText or ""):find("^Obsidian%. ") then error("Dark's own words not first: " .. tostring(pk.descText)) end
-    tile:GetScript("OnLeave")(tile)
+    pk.Hover(nil)
     if not (pk.nameText or ""):find(ns:ThemeName("WARM", "short"), 1, true) then error("leaving did not put the picked theme back") end
     if pk.familyButtons.RECENT:IsShown() == true then error("Recent shows with nothing in it") end
     pk.Apply("DARK"); pk.Apply("C_POLARIS"); pk.Apply("DARK")
@@ -10028,10 +10025,10 @@ try("14.0: the theme picker previews on hover, says a theme's own few words, and
     if #pk.list ~= 8 or pk.list[1] ~= "CRIMSON" then error("the Recent group lists them") end
     local near = ns:ThemeLike("C_POLARIS")
     if not near or near == "C_POLARIS" or not ns.themes[near] then error("More like this: " .. tostring(near)) end
-    pk.Pick("C_POLARIS"); pk.like:GetScript("OnClick")(pk.like)
+    pk.Pick("C_POLARIS"); pk.Visit(ns:ThemeLike(pk.picked))
     if pk.picked ~= near or pk.family ~= (ns.themes[near].style == "CELESTIAL" and "CELESTIAL" or ns.themes[near].style == "GLASS" and "GLASS" or "FANTASY") then error("More like this did not open " .. near) end
     local before = pk.picked
-    pk.shuffle:GetScript("OnClick")(pk.shuffle)
+    pk.Shuffle()
     if pk.picked == before or not ns.themes[pk.picked] then error("Surprise me stayed put") end
     if not (pk.sample.slotEdge and pk.sample.slot) then error("no bag slot in the preview") end
     ns.db.theme, ns.db.accent, ns.db.recentThemes = keepTheme, keepAccent, keepRecent
@@ -10065,6 +10062,50 @@ try("14.0: each Celestial theme has its own constellation, neighbours differ, an
     local sky = { SetTexCoord = function() end, SetShown = function(_, v) shown = v end }
     ns.SetSkyFeature(sky, "C_POLARIS"); if shown ~= false then error("the feature stays on a plain night") end
     ns.SetSkyFeature(sky, "C_MOON"); if shown ~= true then error("no moon on Moonlight") end
+end)
+try("14.0: each Fantasy theme wears the corner piece of its material, and a theme switch redraws them", function()
+    if type(ns.CornerArt) ~= "function" then error("no ns.CornerArt") end
+    for key, want in pairs({ FORGE = "rivet", FOREST = "leaf", COLD = "crystal", ARCANE = "rune" }) do
+        local file, art = ns.CornerArt(key)
+        if art ~= want or not file:find("corner_" .. want .. ".tga", 1, true) then error(key .. ": " .. tostring(file)) end
+    end
+    for key, want in pairs({ OAK = "wood", SAND = "stone", FORGE = "metal", FOREST = "bark", BONE = "vellum", WARM = "leather" }) do
+        local f, m = ns.MaterialArt(key)
+        if m ~= want or not f:find(want == "leather" and "panel.tga" or ("panel_" .. want .. ".tga"), 1, true) then error(key .. " material " .. tostring(m) .. " " .. f) end
+    end
+    local file, art = ns.CornerArt("WARM")
+    if art ~= nil or not file:find("corner.tga", 1, true) then error("Warm should keep the gold bracket: " .. file) end
+    local keepTheme, keepAccent = ns.db.theme, ns.db.accent
+    local host = CreateFrame("Frame", nil, UIParent)
+    ns.db.theme, ns.db.accent = "WARM", ns.themes.WARM.accent
+    ns:Retheme()
+    if ns.style ~= "FANTASY" then ns.db.theme, ns.db.accent = keepTheme, keepAccent; ns:Retheme(); return end   -- (a family switch waits for a reload)
+    local made = ns:Corners(host, host, 18, 1) or {}
+    if #made ~= 4 then ns.db.theme, ns.db.accent = keepTheme, keepAccent; ns:Retheme(); error("four corners: " .. #made) end
+    ns.db.theme, ns.db.accent = "FOREST", ns.themes.FOREST.accent
+    ns:Retheme()
+    local tex = rawget(made[1], "rec") and rawget(made[1], "rec").file or (made[1].GetTexture and made[1]:GetTexture())
+    if tex and not tostring(tex):find("corner_leaf", 1, true) then error("the corners stayed after the switch: " .. tostring(tex)) end
+    ns.db.theme, ns.db.accent = keepTheme, keepAccent
+    ns:Retheme()
+end)
+try("14.0: your name said in a bubble is lit in your accent, whole words only, and can be switched off", function()
+    if type(ns.BubbleLightName) ~= "function" then error("no ns.BubbleLightName") end
+    local realName = env.UnitName
+    env.UnitName = function(u) if u == "player" then return "Dusty" end return realName and realName(u) end
+    local lit, mine = ns.BubbleLightName("hey dusty, over here")
+    if not mine or not lit:find("|c%x%x%x%x%x%x%x%xdusty|r") then error("not lit: " .. tostring(lit)) end
+    if not lit:find("^hey ") or not lit:find(", over here$") then error("the rest of the words changed: " .. lit) end
+    local _, m2 = ns.BubbleLightName("dustywind blows")
+    if m2 then error("a longer word was lit") end
+    local l3, m3 = ns.BubbleLightName("DUSTY! Dusty?")
+    local _, n = l3:gsub("|r", "")
+    if not m3 or n ~= 2 then error("both should be lit: " .. l3) end
+    ns.db.bubbleNameGlow = false
+    local l4, m4 = ns.BubbleLightName("hey dusty")
+    ns.db.bubbleNameGlow = true
+    if m4 or l4 ~= "hey dusty" then error("off still lit it") end
+    env.UnitName = realName
 end)
 try("14.0: bars take a little of the theme and keep their meaning; off gives the game's own colors", function()
     if type(ns.ThemeBar) ~= "function" then error("no ns.ThemeBar") end

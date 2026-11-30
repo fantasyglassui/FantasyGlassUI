@@ -1,0 +1,202 @@
+{
+ "Glass: Moonwell (silver water)": [
+  "Glas: Mondbrunnen (silbernes Wasser)",
+  "Verre : Puits de lune (eau argentée)",
+  "Cristal: Pozo de la Luna (agua plateada)",
+  "Стекло: Лунный колодец (серебряная вода)",
+  "Vidro: Poço da Lua (água prateada)",
+  "Vetro: Pozzo Lunare (acqua argentata)",
+  "유리: 달샘 (은빛 물)",
+  "玻璃：月亮井（银色之水）"
+ ],
+ "Glass: Elwynn Spring (meadow green)": [
+  "Glas: Elwynnfrühling (Wiesengrün)",
+  "Verre : Printemps d'Elwynn (vert prairie)",
+  "Cristal: Primavera de Elwynn (verde pradera)",
+  "Стекло: Весна Элвинна (луговая зелень)",
+  "Vidro: Primavera de Elwynn (verde campina)",
+  "Vetro: Primavera di Elwynn (verde prato)",
+  "유리: 엘윈의 봄 (초원의 초록)",
+  "玻璃：艾尔文之春（草地绿）"
+ ],
+ "Glass: Winterspring (snow and lilac)": [
+  "Glas: Winterquell (Schnee und Flieder)",
+  "Verre : Berceau-de-l'Hiver (neige et lilas)",
+  "Cristal: Cuna del Invierno (nieve y lila)",
+  "Стекло: Зимние Ключи (снег и сирень)",
+  "Vidro: Hibérnia (neve e lilás)",
+  "Vetro: Fontinverno (neve e lilla)",
+  "유리: 여명의 설원 (눈과 라일락)",
+  "玻璃：冬泉谷（雪与丁香）"
+ ],
+ "Glass: Riverglades (reeds and river)": [
+  "Glas: Riverglades (Schilf und Fluss)",
+  "Verre : Riverglades (roseaux et rivière)",
+  "Cristal: Riverglades (juncos y río)",
+  "Стекло: Riverglades (камыш и река)",
+  "Vidro: Riverglades (juncos e rio)",
+  "Vetro: Riverglades (canne e fiume)",
+  "유리: Riverglades (갈대와 강)",
+  "玻璃：Riverglades（芦苇与河流）"
+ ],
+ "Glass: Zephras Isle (sea breeze)": [
+  "Glas: Zephras-Insel (Meeresbrise)",
+  "Verre : Île de Zephras (brise marine)",
+  "Cristal: Isla Zephras (brisa marina)",
+  "Стекло: Остров Зефрас (морской бриз)",
+  "Vidro: Ilha Zephras (brisa do mar)",
+  "Vetro: Isola di Zephras (brezza marina)",
+  "유리: 제프라스 섬 (바닷바람)",
+  "玻璃：泽弗拉斯岛（海风）"
+ ],
+ "Fantasy: Dragonscale (black scales, crimson)": [
+  "Fantasy: Drachenschuppe (schwarze Schuppen, Karmesin)",
+  "Fantasy : Écailles de dragon (écailles noires, cramoisi)",
+  "Fantasía: Escama de dragón (escamas negras, carmesí)",
+  "Фэнтези: Драконья чешуя (чёрная чешуя, багрянец)",
+  "Fantasia: Escamas de Dragão (escamas negras, carmesim)",
+  "Fantasy: Scaglie di Drago (scaglie nere, cremisi)",
+  "판타지: 용비늘 (검은 비늘, 진홍)",
+  "奇幻：龙鳞（黑鳞，绯红）"
+ ],
+ "Fantasy: Ironforge (forge stone and amber)": [
+  "Fantasy: Eisenschmiede (Schmiedestein und Bernstein)",
+  "Fantasy : Forgefer (pierre de forge et ambre)",
+  "Fantasía: Forjaz (piedra de forja y ámbar)",
+  "Фэнтези: Стальгорн (кузнечный камень и янтарь)",
+  "Fantasia: Altaforja (pedra de forja e âmbar)",
+  "Fantasy: Forgiardente (pietra di forgia e ambra)",
+  "판타지: 아이언포지 (대장간 돌과 호박색)",
+  "奇幻：铁炉堡（锻炉之石与琥珀）"
+ ],
+ "Fantasy: Tanaris Dunes (sun-baked sand)": [
+  "Fantasy: Dünen von Tanaris (sonnengebackener Sand)",
+  "Fantasy : Dunes de Tanaris (sable brûlé de soleil)",
+  "Fantasía: Dunas de Tanaris (arena tostada al sol)",
+  "Фэнтези: Дюны Танариса (выжженный песок)",
+  "Fantasia: Dunas de Tanaris (areia queimada de sol)",
+  "Fantasy: Dune di Tanaris (sabbia cotta dal sole)",
+  "판타지: 타나리스 모래언덕 (햇볕에 달군 모래)",
+  "奇幻：塔纳利斯沙丘（烈日烤沙）"
+ ],
+ "Fantasy: Un'Goro Crater (lush crater)": [
+  "Fantasy: Krater von Un'Goro (üppiger Krater)",
+  "Fantasy : Cratère d'Un'Goro (cratère luxuriant)",
+  "Fantasía: Cráter de Un'Goro (cráter frondoso)",
+  "Фэнтези: Кратер Ун'Горо (пышный кратер)",
+  "Fantasia: Cratera Un'Goro (cratera exuberante)",
+  "Fantasy: Cratere di Un'Goro (cratere lussureggiante)",
+  "판타지: 운고로 분화구 (무성한 분화구)",
+  "奇幻：安戈洛环形山（繁茂的环形山）"
+ ],
+ "Fantasy: Stranglethorn (deep jungle)": [
+  "Fantasy: Schlingendorn (tiefer Dschungel)",
+  "Fantasy : Strangleronce (jungle profonde)",
+  "Fantasía: Tuercespina (selva profunda)",
+  "Фэнтези: Тернистая долина (глубокие джунгли)",
+  "Fantasia: Espinhaço (selva profunda)",
+  "Fantasy: Rovotorto (giungla profonda)",
+  "판타지: 가시덤불 (깊은 밀림)",
+  "奇幻：荆棘谷（密林深处）"
+ ],
+ "Fantasy: Blackrock (black rock and lava)": [
+  "Fantasy: Schwarzfels (schwarzer Fels und Lava)",
+  "Fantasy : Rochenoire (roche noire et lave)",
+  "Fantasía: Roca Negra (roca negra y lava)",
+  "Фэнтези: Черная гора (чёрная скала и лава)",
+  "Fantasia: Rocha Negra (rocha negra e lava)",
+  "Fantasy: Roccianera (roccia nera e lava)",
+  "판타지: 검은바위 (검은 바위와 용암)",
+  "奇幻：黑石（黑岩与熔岩）"
+ ],
+ "Fantasy: Zul'Gurub (jungle stone and teal)": [
+  "Fantasy: Zul'Gurub (Dschungelstein und Türkis)",
+  "Fantasy : Zul'Gurub (pierre de jungle et sarcelle)",
+  "Fantasía: Zul'Gurub (piedra de selva y turquesa)",
+  "Фэнтези: Зул'Гуруб (камень джунглей и бирюза)",
+  "Fantasia: Zul'Gurub (pedra da selva e turquesa)",
+  "Fantasy: Zul'Gurub (pietra della giungla e verde acqua)",
+  "판타지: 줄구룹 (밀림의 돌과 청록)",
+  "奇幻：祖尔格拉布（丛林之石与青绿）"
+ ],
+ "Fantasy: Ahn'Qiraj (gold sand and indigo)": [
+  "Fantasy: Ahn'Qiraj (Goldsand und Indigo)",
+  "Fantasy : Ahn'Qiraj (sable doré et indigo)",
+  "Fantasía: Ahn'Qiraj (arena dorada e índigo)",
+  "Фэнтези: Ан'Кираж (золотой песок и индиго)",
+  "Fantasia: Ahn'Qiraj (areia dourada e índigo)",
+  "Fantasy: Ahn'Qiraj (sabbia dorata e indaco)",
+  "판타지: 안퀴라즈 (금빛 모래와 남색)",
+  "奇幻：安其拉（金沙与靛蓝）"
+ ],
+ "Fantasy: Molten Core (magma)": [
+  "Fantasy: Geschmolzener Kern (Magma)",
+  "Fantasy : Cœur du Magma (magma)",
+  "Fantasía: Núcleo de Magma (magma)",
+  "Фэнтези: Огненные Недра (магма)",
+  "Fantasia: Núcleo Derretido (magma)",
+  "Fantasy: Nucleo Ardente (magma)",
+  "판타지: 화산 심장부 (마그마)",
+  "奇幻：熔火之心（岩浆）"
+ ],
+ "Fantasy: Onyxia's Lair (black dragon, violet)": [
+  "Fantasy: Onyxias Hort (schwarzer Drache, Violett)",
+  "Fantasy : Repaire d'Onyxia (dragon noir, violet)",
+  "Fantasía: Guarida de Onyxia (dragón negro, violeta)",
+  "Фэнтези: Логово Ониксии (чёрный дракон, фиалковый)",
+  "Fantasia: Covil da Onyxia (dragão negro, violeta)",
+  "Fantasy: Antro di Onyxia (drago nero, viola)",
+  "판타지: 오닉시아의 둥지 (검은 용, 보라)",
+  "奇幻：奥妮克希亚的巢穴（黑龙，紫罗兰）"
+ ],
+ "Celestial: Naxxramas (frozen necropolis)": [
+  "Himmel: Naxxramas (gefrorene Nekropole)",
+  "Céleste: Naxxramas (nécropole gelée)",
+  "Celeste: Naxxramas (necrópolis helada)",
+  "Небо: Наксрамас (замёрзший некрополь)",
+  "Celestial: Naxxramas (necrópole congelada)",
+  "Celeste: Naxxramas (necropoli gelata)",
+  "천상: 낙스라마스 (얼어붙은 네크로폴리스)",
+  "星空：纳克萨玛斯（冰封的浮空城）"
+ ],
+ "Celestial: Hyjal Summit (world tree night)": [
+  "Himmel: Hyjalgipfel (Nacht am Weltenbaum)",
+  "Céleste: Sommet d'Hyjal (nuit de l'arbre-monde)",
+  "Celeste: Cima Hyjal (noche del Árbol del Mundo)",
+  "Небо: Вершина Хиджала (ночь у Древа Мира)",
+  "Celestial: Cume Hyjal (noite da Árvore do Mundo)",
+  "Celeste: Vetta di Hyjal (notte dell'Albero del Mondo)",
+  "천상: 하이잘 정상 (세계수의 밤)",
+  "星空：海加尔峰（世界之树之夜）"
+ ],
+ "Celestial: Shen'dralas (highborne violet)": [
+  "Himmel: Shen'dralas (Hochgeborenen-Violett)",
+  "Céleste: Shen'dralas (violet bien-né)",
+  "Celeste: Shen'dralas (violeta altonato)",
+  "Небо: Шен'драла (фиолет высокорождённых)",
+  "Celestial: Shen'dralas (violeta dos altaneiros)",
+  "Celeste: Shen'dralas (viola degli Alti Nati)",
+  "천상: 셴드랄라스 (명가 보라)",
+  "星空：辛德拉斯（上层精灵紫）"
+ ],
+ "Celestial: Felwood (tainted woods)": [
+  "Himmel: Teufelswald (verderbte Wälder)",
+  "Céleste: Gangrebois (bois corrompus)",
+  "Celeste: Frondavil (bosques corruptos)",
+  "Небо: Оскверненный лес (осквернённые леса)",
+  "Celestial: Bosque Vil (bosques corrompidos)",
+  "Celeste: Vilbosco (boschi corrotti)",
+  "천상: 악령의 숲 (타락한 숲)",
+  "星空：费伍德森林（被污染的森林）"
+ ],
+ "Celestial: Ashenvale (violet forest)": [
+  "Himmel: Eschental (violetter Wald)",
+  "Céleste: Orneval (forêt violette)",
+  "Celeste: Vallefresno (bosque violeta)",
+  "Небо: Ясеневый лес (фиолетовый лес)",
+  "Celestial: Vale Gris (floresta violeta)",
+  "Celeste: Valtetra (foresta viola)",
+  "천상: 잿빛 골짜기 (보랏빛 숲)",
+  "星空：灰谷（紫色森林）"
+ ]
+}

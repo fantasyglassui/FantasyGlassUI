@@ -1,0 +1,22 @@
+{
+ "Chat bubbles: quiet repeated lines": [
+  "Sprechblasen: wiederholte Zeilen leiser",
+  "Bulles : atténuer les répétitions",
+  "Bocadillos: atenuar líneas repetidas",
+  "Облачка: приглушать повторы",
+  "Balões: suavizar linhas repetidas",
+  "Fumetti: attenua le righe ripetute",
+  "말풍선: 반복된 말 줄이기",
+  "聊天气泡：淡化重复的话"
+ ],
+ "A line someone says again within a minute shows as its first few words, a little see-through.": [
+  "Eine Zeile, die jemand innerhalb einer Minute wiederholt, erscheint nur mit ihren ersten Worten und etwas durchsichtig.",
+  "Une phrase répétée dans la minute s'affiche avec ses premiers mots seulement, un peu transparente.",
+  "Una línea que alguien repite en un minuto se muestra solo con sus primeras palabras, algo transparente.",
+  "Фраза, повторённая в течение минуты, показывается лишь первыми словами и слегка прозрачной.",
+  "Uma linha repetida em um minuto aparece só com as primeiras palavras, um pouco transparente.",
+  "Una frase ripetuta entro un minuto mostra solo le prime parole, un po' trasparente.",
+  "1분 안에 다시 한 말은 앞 몇 단어만 조금 투명하게 보입니다.",
+  "一分钟内重复说的话只显示开头几个词，并稍微透明。"
+ ]
+}

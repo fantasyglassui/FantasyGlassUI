@@ -74,6 +74,35 @@ ns:NewModule("chatBubbles", function()
     end
     ns.BubbleDrawable = Drawable
 
+    -- (14.0, bubble idea 1) Your name said nearby: lit in your accent in the words (whole words only, any case),
+    -- and the bubble's glow pulses in the accent. Off with bubbleNameGlow = false.
+    local function LightName(text)
+        if ns.db.bubbleNameGlow == false or type(text) ~= "string" then return text, false end
+        local me = UnitName and UnitName("player")
+        if type(me) ~= "string" or me == "" or ns:IsSecret(me) then return text, false end
+        local a = ns.theme and ns.theme.accent or { 1, 0.82, 0.4 }
+        local hex = string.format("ff%02x%02x%02x", math.floor(a[1] * 255 + 0.5), math.floor(a[2] * 255 + 0.5), math.floor(a[3] * 255 + 0.5))
+        local lower, lme = text:lower(), me:lower()
+        local out, pos, found = {}, 1, false
+        while true do
+            local s1, e1 = lower:find(lme, pos, true)
+            if not s1 then break end
+            local before, after = s1 > 1 and lower:sub(s1 - 1, s1 - 1) or "", lower:sub(e1 + 1, e1 + 1)
+            if not before:find("[%w\128-\255]") and not after:find("[%w\128-\255]") then
+                out[#out + 1] = text:sub(pos, s1 - 1)
+                out[#out + 1] = "|c" .. hex .. text:sub(s1, e1) .. "|r"
+                found = true
+            else
+                out[#out + 1] = text:sub(pos, e1)
+            end
+            pos = e1 + 1
+        end
+        if not found then return text, false end
+        out[#out + 1] = text:sub(pos)
+        return table.concat(out), true
+    end
+    ns.BubbleLightName = LightName
+
     -- (13.5.23) The channel's own color (the game's chat colors), for every kind but a plain say,
     -- which keeps the theme's colors; an NPC's say is the theme's too, with its name in gold.
     local function KindColor(kind)
@@ -95,7 +124,10 @@ ns:NewModule("chatBubbles", function()
     local grains = setmetatable({}, { __mode = "k" })      -- fantasy grain takes the theme's tint
     ns:OnTheme(function()
         local g = ns.theme.grain
-        for tex in pairs(grains) do pcall(tex.SetVertexColor, tex, g[1], g[2], g[3], g[4] or 0.13) end
+        for tex in pairs(grains) do
+            if ns.SetMaterial then pcall(ns.SetMaterial, tex) end
+            pcall(tex.SetVertexColor, tex, g[1], g[2], g[3], g[4] or 0.13)
+        end
     end)
 
     -- Everything is drawn as textures on the bubble's own frame, in its background layer, so the
@@ -214,7 +246,8 @@ ns:NewModule("chatBubbles", function()
             local grain = tex("grain", -5)
             grain:SetPoint("TOPLEFT", fill, "TOPLEFT", 1, -1)
             grain:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", -1, 1)
-            if not pcall(grain.SetTexture, grain, ns.MEDIA .. "panel.tga", "REPEAT", "REPEAT") then
+            if ns.SetMaterial then ns.SetMaterial(grain)        -- (14.0) the theme's own material
+            elseif not pcall(grain.SetTexture, grain, ns.MEDIA .. "panel.tga", "REPEAT", "REPEAT") then
                 grain:SetTexture(ns.MEDIA .. "panel.tga")
             end
             if grain.SetHorizTile then grain:SetHorizTile(true); grain:SetVertTile(true) end
@@ -236,7 +269,7 @@ ns:NewModule("chatBubbles", function()
             for point, c in pairs({ TOPLEFT = { 0, 1, 0, 1, 1, -1 }, TOPRIGHT = { 1, 0, 0, 1, -1, -1 },
                                     BOTTOMLEFT = { 0, 1, 1, 0, 1, 1 }, BOTTOMRIGHT = { 1, 0, 1, 0, -1, 1 } }) do
                 local t = tex("corner", 1, "BORDER")         -- the small brackets our fantasy panels wear
-                t:SetTexture(ns.MEDIA .. "corner.tga")
+                t:SetTexture((ns.CornerArt and ns.CornerArt()) or (ns.MEDIA .. "corner.tga"))   -- (14.0: the theme's own corner piece)
                 t:SetTexCoord(c[1], c[2], c[3], c[4])
                 t:SetSize(9, 9)
                 t:SetPoint(point, fill, point, c[5], c[6])
@@ -253,6 +286,15 @@ ns:NewModule("chatBubbles", function()
         if halo.SetBlendMode then halo:SetBlendMode("ADD") end
         halo:Hide()
         holder.suiHalo = halo
+        if halo.CreateAnimationGroup then                     -- (14.0) the pulse when your name is said
+            local ok, pulse = pcall(halo.CreateAnimationGroup, halo)
+            if ok and pulse then
+                local a = pulse:CreateAnimation("Alpha"); a:SetFromAlpha(1); a:SetToAlpha(0.35); a:SetDuration(0.7)
+                if a.SetSmoothing then a:SetSmoothing("IN_OUT") end
+                if pulse.SetLooping then pulse:SetLooping("BOUNCE") end
+                holder.suiNamePulse = pulse
+            end
+        end
 
         -- (13.5.23) under Starcut, a small cut gem on each corner
         local gems = {}
@@ -376,11 +418,14 @@ ns:NewModule("chatBubbles", function()
             who = recent[text]
             if text ~= holder.suiText then                   -- (a new line, or the game reused the bubble)
                 local clean = Drawable(text)
+                local lit, mine = LightName(clean ~= "" and clean or text)
+                if mine then clean = lit end
                 if clean ~= text and clean ~= "" then
                     if who then recent[clean] = who end
                     pcall(str.SetText, str, clean)
                     text = clean
                 end
+                holder.suiMine = mine
                 holder.suiText = text
                 holder.suiGen = nil                               -- (the game may have colored the words again)
                 if ns.db.bubbleMotion ~= false then
@@ -394,8 +439,8 @@ ns:NewModule("chatBubbles", function()
 
         -- the words in the theme's light text; the kind of speech in the rim, tail and glow
         local kind = who and who.kind or nil
-        if holder.suiKind ~= kind or holder.suiGen ~= themeGen or holder.suiStarcut ~= ns.StarcutOn() then
-            holder.suiKind, holder.suiGen, holder.suiStarcut = kind, themeGen, ns.StarcutOn()
+        if holder.suiKind ~= kind or holder.suiGen ~= themeGen or holder.suiStarcut ~= ns.StarcutOn() or holder.suiMineShown ~= holder.suiMine then
+            holder.suiKind, holder.suiGen, holder.suiStarcut, holder.suiMineShown = kind, themeGen, ns.StarcutOn(), holder.suiMine
             local tr, tg, tb = RoleRGB("text")
             pcall(str.SetTextColor, str, tr, tg, tb)
             local cr, cg, cb = KindColor(kind)
@@ -406,7 +451,14 @@ ns:NewModule("chatBubbles", function()
             end
             local halo = holder.suiHalo
             if halo then
-                if cr then halo:SetVertexColor(cr, cg, cb, 0.35); halo:Show() else halo:Hide() end
+                if holder.suiMine then                         -- (14.0) your name: the glow in your accent, pulsing
+                    local a = ns.theme.accent
+                    halo:SetVertexColor(a[1], a[2], a[3], 0.7); halo:Show()
+                    if holder.suiNamePulse and ns.db.bubbleMotion ~= false then pcall(holder.suiNamePulse.Play, holder.suiNamePulse) end
+                else
+                    if holder.suiNamePulse then pcall(holder.suiNamePulse.Stop, holder.suiNamePulse) end
+                    if cr then halo:SetVertexColor(cr, cg, cb, 0.35); halo:Show() else halo:Hide() end
+                end
             end
             local cut = ns.StarcutOn()
             for _, g in ipairs(holder.suiGems or {}) do g:SetShown(cut) end

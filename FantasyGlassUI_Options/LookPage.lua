@@ -97,6 +97,7 @@ local function BuildLook(page)
         Changed()
     end
     picker.Pick, picker.Apply = Pick, Apply
+    function picker.Hover(key) picker.hover = key; if Preview then Preview() end end
 
     local function NewTile(i)
         local b = CreateFrame("Button", nil, gsheet)
@@ -125,10 +126,9 @@ local function BuildLook(page)
             GameTooltip:AddLine(ns:ThemeName(self.key))
             if t.custom then GameTooltip:AddLine(ns:Tr("One of your own themes."), 0.6, 0.6, 0.6) end
             GameTooltip:Show()
-            picker.hover = self.key                          -- (14.0) the preview follows the mouse; leaving puts the picked one back
-            Preview()
+            picker.Hover(self.key)                           -- (14.0) the preview follows the mouse; leaving puts the picked one back
         end)
-        b:SetScript("OnLeave", function() GameTooltip:Hide(); picker.hover = nil; Preview() end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide(); picker.Hover(nil) end)
         picker.tiles[i] = b
         return b
     end
@@ -283,11 +283,12 @@ local function BuildLook(page)
         Visit(ns:ThemeLike(picker.picked))
     end)
     like:SetPoint("TOPLEFT", own, "BOTTOMLEFT", 0, -8)
-    local shuffle = ns:CreateButton(pv, "Surprise me", math.floor((PV_W - 6) / 2), 24, function()
+    function picker.Shuffle()
         local pool = {}
         for _, k in ipairs(picker.list) do if k ~= picker.picked then pool[#pool + 1] = k end end
         if #pool > 0 then Visit(pool[math.random(#pool)]) end
-    end)
+    end
+    local shuffle = ns:CreateButton(pv, "Surprise me", math.floor((PV_W - 6) / 2), 24, function() picker.Shuffle() end)
     shuffle:SetPoint("LEFT", like, "RIGHT", 6, 0)
     picker.like, picker.shuffle = like, shuffle
     -- the column's width: the sample frame's bars and the lines and buttons under it follow it
