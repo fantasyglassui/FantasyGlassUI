@@ -449,6 +449,20 @@ function ns:RestoreKeys()
     return n
 end
 
+-- Larger text (14.0, roadmap 40): one switch. On, every piece of the add-on's lettering goes to 125% (or
+-- stays, if your text size is larger already); off puts back the size you had. The slider stays for fine steps.
+ns.LARGER_TEXT = 125
+function ns:ApplyLargerText()
+    local now = tonumber(ns.db.fontScale) or 100
+    if ns.db.largerText then
+        if now < ns.LARGER_TEXT then ns.db.fontScaleBefore = now; ns.db.fontScale = ns.LARGER_TEXT end
+    elseif ns.db.fontScaleBefore then
+        if now == ns.LARGER_TEXT then ns.db.fontScale = ns.db.fontScaleBefore end
+        ns.db.fontScaleBefore = nil
+    end
+    if ns.Retheme then pcall(ns.Retheme, ns) end
+end
+
 -- High contrast: the high-contrast theme of the family you use ------------------------------------
 ns.CONTRAST_THEMES = { GLASS = "CONTRAST", FANTASY = "FCONTRAST", CELESTIAL = "C_CONTRAST" }
 function ns:UseHighContrast()

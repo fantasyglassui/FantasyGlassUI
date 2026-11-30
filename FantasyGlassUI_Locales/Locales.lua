@@ -21,6 +21,8 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Larger text"] = "Größerer Text",
+    ["All of the add-on's lettering at 125% in one go. Off puts back the size you had. For finer steps, use Text size % on the Look tab."] = "Alle Schrift des Add-ons auf einmal auf 125 %. Aus stellt deine vorige Größe wieder her. Für feinere Stufen nimm Textgröße % im Aussehen-Tab.",
     ["Nothing said nearby yet."] = "In der Nähe wurde noch nichts gesagt.",
     ["Said nearby (newest last):"] = "In der Nähe gesagt (neueste zuletzt):",
     ["yells"] = "ruft",
@@ -4061,6 +4063,8 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Larger text"] = "Texte plus grand",
+    ["All of the add-on's lettering at 125% in one go. Off puts back the size you had. For finer steps, use Text size % on the Look tab."] = "Tout le texte de l'add-on à 125 % d'un coup. Désactivé, ta taille d'avant revient. Pour des réglages plus fins, utilise Taille du texte % dans l'onglet Apparence.",
     ["Nothing said nearby yet."] = "Rien n'a encore été dit à proximité.",
     ["Said nearby (newest last):"] = "Dit à proximité (le plus récent en dernier) :",
     ["yells"] = "crie",
@@ -8101,6 +8105,8 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Larger text"] = "Texto más grande",
+    ["All of the add-on's lettering at 125% in one go. Off puts back the size you had. For finer steps, use Text size % on the Look tab."] = "Todas las letras del accesorio al 125 % de una vez. Al apagarlo vuelve el tamaño que tenías. Para pasos más finos, usa Tamaño del texto % en la pestaña Aspecto.",
     ["Nothing said nearby yet."] = "Todavía no se ha dicho nada cerca.",
     ["Said nearby (newest last):"] = "Dicho cerca (lo más reciente al final):",
     ["yells"] = "grita",
@@ -12144,6 +12150,8 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Larger text"] = "Крупный текст",
+    ["All of the add-on's lettering at 125% in one go. Off puts back the size you had. For finer steps, use Text size % on the Look tab."] = "Весь текст аддона сразу на 125 %. Выключение возвращает прежний размер. Для точной настройки используй «Размер текста %» на вкладке «Вид».",
     ["Nothing said nearby yet."] = "Рядом пока ничего не сказали.",
     ["Said nearby (newest last):"] = "Сказано рядом (новое внизу):",
     ["yells"] = "кричит",
@@ -16184,6 +16192,8 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Larger text"] = "Texto maior",
+    ["All of the add-on's lettering at 125% in one go. Off puts back the size you had. For finer steps, use Text size % on the Look tab."] = "Todas as letras do addon a 125% de uma vez. Desligado, volta o tamanho que você tinha. Para passos finos, use Tamanho do texto % na aba Visual.",
     ["Nothing said nearby yet."] = "Nada foi dito por perto ainda.",
     ["Said nearby (newest last):"] = "Dito por perto (mais recente por último):",
     ["yells"] = "grita",
@@ -20224,6 +20234,8 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Larger text"] = "Testo più grande",
+    ["All of the add-on's lettering at 125% in one go. Off puts back the size you had. For finer steps, use Text size % on the Look tab."] = "Tutto il testo dell'add-on al 125% in un colpo. Spento, torna la dimensione che avevi. Per passi più fini, usa Dimensione testo % nella scheda Aspetto.",
     ["Nothing said nearby yet."] = "Nessuno ha ancora parlato qui vicino.",
     ["Said nearby (newest last):"] = "Detto qui vicino (il più recente in fondo):",
     ["yells"] = "urla",
@@ -24264,6 +24276,8 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Larger text"] = "큰 글자",
+    ["All of the add-on's lettering at 125% in one go. Off puts back the size you had. For finer steps, use Text size % on the Look tab."] = "애드온의 모든 글자를 한 번에 125%로. 끄면 원래 크기로 돌아갑니다. 더 세밀하게는 모양 탭의 글자 크기 %를 쓰세요.",
     ["Nothing said nearby yet."] = "아직 근처에서 한 말이 없습니다.",
     ["Said nearby (newest last):"] = "근처에서 한 말 (최근 것이 아래):",
     ["yells"] = "외침",
@@ -28307,6 +28321,8 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Larger text"] = "放大文字",
+    ["All of the add-on's lettering at 125% in one go. Off puts back the size you had. For finer steps, use Text size % on the Look tab."] = "一键把插件的所有文字放大到 125%。关闭后恢复原来的大小。想要更细的调节，请用外观页的文字大小 %。",
     ["Nothing said nearby yet."] = "附近还没有人说话。",
     ["Said nearby (newest last):"] = "附近说过的话（最新的在最后）：",
     ["yells"] = "大喊",

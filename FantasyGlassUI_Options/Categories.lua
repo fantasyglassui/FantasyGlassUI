@@ -89,6 +89,8 @@ ns.settingRows = {
     -- accessibility (12.2)
     highContrast  = { kind = "button", label = "Use the high-contrast theme", run = function() ns:UseHighContrast() end,
                       desc = "Pure black panels, white lettering and the strongest rims, in the family you use: glass, fantasy or celestial." },
+    largerText    = { kind = "check", label = "Larger text", apply = After("ApplyLargerText"),
+                      desc = "All of the add-on's lettering at 125% in one go. Off puts back the size you had. For finer steps, use Text size % on the Look tab." },
     stillSky      = { kind = "check", label = "Still sky", desc = "The celestial sky keeps its stars but holds still: no twinkling, no breathing light, no shooting stars. Everything else moves as usual." },
     tooltipDelay  = { kind = "slider", label = "Wait before a tooltip shows (ms)", min = 0, max = 2000, step = 250, default = 0,
                       desc = "How long the mouse must rest on something before its tooltip shows, so sweeping across the screen does not throw one up after another. 0 shows them at once." },
@@ -141,7 +143,7 @@ ns.settingsCategories = {
         { title = "Away and screenshots", blocks = { { host = "combat", from = "AFK screen" } } },
     } },
     { id = "access", title = "Accessibility", desc = "Seeing, hearing, flashing, calm, reading aloud and the keyboard.", new = true, sections = {
-        { title = "Seeing", simple = true, new = true, rows = { "highContrast", "colorblind", "colorVision", "readableFont", "textOutline", "textBands", "targetOutline", "uiScale" },
+        { title = "Seeing", simple = true, new = true, rows = { "highContrast", "largerText", "colorblind", "colorVision", "readableFont", "textOutline", "textBands", "targetOutline", "uiScale" },
           blocks = { { host = "look", from = "Contrast and text size" } } },
         { title = "Hearing", simple = true, new = true, rows = { "spokenAlerts" } },
         { title = "Flashing and motion", simple = true, new = true, rows = { "reduceMotion", "stillSky", "safeFlash" } },

@@ -10178,6 +10178,23 @@ try("14.0: /fgui heard keeps the last 20 lines said nearby, newest last", functi
     ns:ShowHeard()
     ns.bubbleHistory = keep
 end)
+try("14.0: the Larger text switch takes the lettering to 125% and puts your own size back", function()
+    if type(ns.ApplyLargerText) ~= "function" then error("no ns.ApplyLargerText") end
+    local keepScale, keepOn = ns.db.fontScale, ns.db.largerText
+    ns.db.fontScale, ns.db.largerText = 100, true
+    ns:ApplyLargerText()
+    if ns.db.fontScale ~= 125 or math.abs((ns.fontScale or 0) - 1.25) > 1e-6 then error("not 125%: " .. tostring(ns.db.fontScale)) end
+    ns.db.largerText = false
+    ns:ApplyLargerText()
+    if ns.db.fontScale ~= 100 or ns.db.fontScaleBefore ~= nil then error("not put back: " .. tostring(ns.db.fontScale)) end
+    ns.db.fontScale, ns.db.largerText = 140, true
+    ns:ApplyLargerText()
+    if ns.db.fontScale ~= 140 then error("a larger size of your own was made smaller") end
+    ns.db.largerText = false; ns:ApplyLargerText()
+    if ns.db.fontScale ~= 140 then error("your own larger size changed when switched off") end
+    ns.db.fontScale, ns.db.largerText = keepScale, keepOn
+    ns:Retheme()
+end)
 try("14.0: bars take a little of the theme and keep their meaning; off gives the game's own colors", function()
     if type(ns.ThemeBar) ~= "function" then error("no ns.ThemeBar") end
     local was, style = ns.db.ufThemeBars, ns.style
