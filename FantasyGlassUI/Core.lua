@@ -303,6 +303,7 @@ ns.defaults = {
     bubbleLetters    = true,        -- (14.0) a line in Korean, Chinese or Russian uses the game's font when ours lacks the letters
     bubbleMarkers    = true,        -- (14.0) raid markers written as {skull} or {rt1} drawn as their icons
     bubbleFriends    = true,        -- (14.0) a small star before a friend's or guildmate's name on its bubble
+    bubbleLanguage   = true,        -- (14.0) a line in a language you don't speak says which ("speaks Orcish")
     fontScale        = 100,         -- all lettering, percent
     uiScale          = 100,         -- the whole interface, percent of the game's (or pixel-perfect) scale
     smoothBars       = true,

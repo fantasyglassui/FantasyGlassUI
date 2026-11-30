@@ -34,7 +34,21 @@ ns:NewModule("chatBubbles", function()
                          "CHAT_MSG_RAID_LEADER", "CHAT_MSG_MONSTER_SAY", "CHAT_MSG_MONSTER_YELL", "CHAT_MSG_MONSTER_PARTY" }) do
         pcall(ev.RegisterEvent, ev, e)
     end
-    ev:SetScript("OnEvent", ns:Guard("Chat bubbles", function(_, event, text, sender, _, _, _, _, _, _, _, _, _, guid)
+    -- (14.0, bubble idea 13) the languages you speak, so a line in one you don't (the other faction's) is named
+    local known
+    local function Knows(lang)
+        if not known then
+            known = {}
+            local okN, n = pcall(GetNumLanguages)
+            for i = 1, (okN and tonumber(n)) or 0 do
+                local okL, name = pcall(GetLanguageByIndex, i)
+                if okL and type(name) == "string" then known[name] = true end
+            end
+        end
+        return known[lang] == true
+    end
+    ns.BubbleKnowsLanguage = Knows
+    ev:SetScript("OnEvent", ns:Guard("Chat bubbles", function(_, event, text, sender, lang, _, _, _, _, _, _, _, _, guid)
         if type(text) ~= "string" or ns:IsSecret(text) or type(sender) ~= "string" or ns:IsSecret(sender) then return end
         local class
         if type(guid) == "string" and GetPlayerInfoByGUID then
@@ -57,7 +71,8 @@ ns:NewModule("chatBubbles", function()
             local okG, g = pcall(function() return IsGuildMember and IsGuildMember(guid) end)
             friend = (okF and ns.Yes(f)) and "friend" or (okG and ns.Yes(g)) and "guild" or nil
         end
-        recent[text] = { name = (sender:gsub("%-.*$", "")), class = class, at = now, kind = kind, again = again, friend = friend }
+        local foreign = type(lang) == "string" and lang ~= "" and not ns:IsSecret(lang) and not (kind and kind:find("^MONSTER")) and not Knows(lang) and lang or nil
+        recent[text] = { name = (sender:gsub("%-.*$", "")), class = class, at = now, kind = kind, again = again, friend = friend, foreign = foreign }
     end))
     -- Bubbles only appear when someone speaks, so the look below runs for a while after a line is
     -- heard and sleeps the rest of the time. (Any chat line wakes it, even one the add-on can't read.)
@@ -597,7 +612,8 @@ ns:NewModule("chatBubbles", function()
         local shown = false
         if ns.db.bubbleNames and who then
             local star = (who.friend and ns.db.bubbleFriends ~= false) and ("|T" .. ns.MEDIA .. "sparkle.tga:12:12|t ") or ""
-            label:SetText(star .. who.name)                          -- (14.0) a small star before a friend's or guildmate's name
+            local tongue = (who.foreign and ns.db.bubbleLanguage ~= false) and ("  |cff9a9a9a" .. format(ns:Tr("speaks %s"), who.foreign) .. "|r") or ""
+            label:SetText(star .. who.name .. tongue)                -- (14.0) a star for a friend or guildmate; "speaks Orcish" for the other faction
             local npc = type(who.kind) == "string" and who.kind:find("^MONSTER") ~= nil
             local r, g, b = ns:ClassRGB(who.class)
             if npc then ns:Unpaint(label, "SetTextColor"); label:SetTextColor(1, 0.82, 0.25)

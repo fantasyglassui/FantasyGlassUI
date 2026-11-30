@@ -21,6 +21,9 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Chat bubbles: name the language"] = "Sprechblasen: die Sprache nennen",
+    ["speaks %s"] = "spricht %s",
+    ["When someone speaks a language you don't know, like the other faction's, their bubble's name says which one."] = "Spricht jemand eine Sprache, die du nicht kennst, etwa die der anderen Fraktion, nennt der Name an seiner Sprechblase sie.",
     ["Chat bubbles: raid marker icons"] = "Sprechblasen: Schlachtzugsmarkierungen als Symbole",
     ["Chat bubbles: mark friends"] = "Sprechblasen: Freunde markieren",
     ["Raid markers written in a line, like {skull} or {rt1}, are drawn as their icons."] = "Schlachtzugsmarkierungen in einer Zeile, etwa {skull} oder {rt1}, werden als Symbole gezeigt.",
@@ -4050,6 +4053,9 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Chat bubbles: name the language"] = "Bulles : nommer la langue",
+    ["speaks %s"] = "parle %s",
+    ["When someone speaks a language you don't know, like the other faction's, their bubble's name says which one."] = "Quand quelqu'un parle une langue que tu ne connais pas, comme celle de l'autre faction, le nom sur sa bulle l'indique.",
     ["Chat bubbles: raid marker icons"] = "Bulles : icônes des marqueurs de raid",
     ["Chat bubbles: mark friends"] = "Bulles : marquer les amis",
     ["Raid markers written in a line, like {skull} or {rt1}, are drawn as their icons."] = "Les marqueurs de raid écrits dans une phrase, comme {skull} ou {rt1}, s'affichent en icônes.",
@@ -8079,6 +8085,9 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Chat bubbles: name the language"] = "Bocadillos: nombrar el idioma",
+    ["speaks %s"] = "habla %s",
+    ["When someone speaks a language you don't know, like the other faction's, their bubble's name says which one."] = "Cuando alguien habla un idioma que no conoces, como el de la otra facción, el nombre de su bocadillo lo indica.",
     ["Chat bubbles: raid marker icons"] = "Bocadillos: iconos de marcas de banda",
     ["Chat bubbles: mark friends"] = "Bocadillos: marcar amigos",
     ["Raid markers written in a line, like {skull} or {rt1}, are drawn as their icons."] = "Las marcas de banda escritas en una línea, como {skull} o {rt1}, se muestran como iconos.",
@@ -12111,6 +12120,9 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Chat bubbles: name the language"] = "Облачка: называть язык",
+    ["speaks %s"] = "говорит на: %s",
+    ["When someone speaks a language you don't know, like the other faction's, their bubble's name says which one."] = "Если кто-то говорит на незнакомом тебе языке, например другой фракции, имя на облачке укажет его.",
     ["Chat bubbles: raid marker icons"] = "Облачка: значки рейдовых меток",
     ["Chat bubbles: mark friends"] = "Облачка: отмечать друзей",
     ["Raid markers written in a line, like {skull} or {rt1}, are drawn as their icons."] = "Рейдовые метки в строке, например {skull} или {rt1}, рисуются значками.",
@@ -16140,6 +16152,9 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Chat bubbles: name the language"] = "Balões: dizer o idioma",
+    ["speaks %s"] = "fala %s",
+    ["When someone speaks a language you don't know, like the other faction's, their bubble's name says which one."] = "Quando alguém fala um idioma que você não conhece, como o da outra facção, o nome no balão diz qual é.",
     ["Chat bubbles: raid marker icons"] = "Balões: ícones de marcadores de raide",
     ["Chat bubbles: mark friends"] = "Balões: marcar amigos",
     ["Raid markers written in a line, like {skull} or {rt1}, are drawn as their icons."] = "Marcadores de raide escritos numa linha, como {skull} ou {rt1}, aparecem como ícones.",
@@ -20169,6 +20184,9 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Chat bubbles: name the language"] = "Fumetti: indica la lingua",
+    ["speaks %s"] = "parla %s",
+    ["When someone speaks a language you don't know, like the other faction's, their bubble's name says which one."] = "Quando qualcuno parla una lingua che non conosci, come quella dell'altra fazione, il nome sul fumetto la indica.",
     ["Chat bubbles: raid marker icons"] = "Fumetti: icone dei segnalini d'incursione",
     ["Chat bubbles: mark friends"] = "Fumetti: segna gli amici",
     ["Raid markers written in a line, like {skull} or {rt1}, are drawn as their icons."] = "I segnalini d'incursione scritti in una riga, come {skull} o {rt1}, appaiono come icone.",
@@ -24198,6 +24216,9 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Chat bubbles: name the language"] = "말풍선: 언어 표시",
+    ["speaks %s"] = "%s 사용",
+    ["When someone speaks a language you don't know, like the other faction's, their bubble's name says which one."] = "다른 진영처럼 내가 모르는 언어로 말하면 말풍선 이름에 그 언어가 표시됩니다.",
     ["Chat bubbles: raid marker icons"] = "말풍선: 공격대 징표 아이콘",
     ["Chat bubbles: mark friends"] = "말풍선: 친구 표시",
     ["Raid markers written in a line, like {skull} or {rt1}, are drawn as their icons."] = "{skull}, {rt1}처럼 줄에 쓴 공격대 징표가 아이콘으로 표시됩니다.",
@@ -28230,6 +28251,9 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Chat bubbles: name the language"] = "聊天气泡：标明语言",
+    ["speaks %s"] = "说%s",
+    ["When someone speaks a language you don't know, like the other faction's, their bubble's name says which one."] = "当有人说你不懂的语言（比如另一阵营的语言）时，气泡上的名字会标明是哪种。",
     ["Chat bubbles: raid marker icons"] = "聊天气泡：团队标记图标",
     ["Chat bubbles: mark friends"] = "聊天气泡：标记好友",
     ["Raid markers written in a line, like {skull} or {rt1}, are drawn as their icons."] = "句子里写的团队标记（如 {skull} 或 {rt1}）会显示为图标。",

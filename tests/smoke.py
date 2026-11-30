@@ -10148,6 +10148,16 @@ try("14.0: raid markers in a bubble are drawn as their icons; anything else in b
     if ns.BubbleMarkers("{rt9} {hello}") ~= "{rt9} {hello}" then error("braces that are not markers changed") end
     if ns.BubbleMarkers("no braces") ~= "no braces" then error("plain words changed") end
 end)
+try("14.0: a language you speak is known to bubbles; one you don't is not", function()
+    if type(ns.BubbleKnowsLanguage) ~= "function" then error("no ns.BubbleKnowsLanguage") end
+    local n, by = env.GetNumLanguages, env.GetLanguageByIndex
+    env.GetNumLanguages = function() return 2 end
+    env.GetLanguageByIndex = function(i) return ({ "Common", "Darnassian" })[i] end
+    local ok1, ok2 = ns.BubbleKnowsLanguage("Common"), ns.BubbleKnowsLanguage("Orcish")
+    env.GetNumLanguages, env.GetLanguageByIndex = n, by
+    if not ok1 then error("Common should be known") end
+    if ok2 then error("Orcish should not be known") end
+end)
 try("14.0: bars take a little of the theme and keep their meaning; off gives the game's own colors", function()
     if type(ns.ThemeBar) ~= "function" then error("no ns.ThemeBar") end
     local was, style = ns.db.ufThemeBars, ns.style

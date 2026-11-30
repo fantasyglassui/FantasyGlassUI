@@ -318,6 +318,7 @@ read_globals = {
     "IsControlKeyDown",
     "IsFlying",
     "IsGuildMember",
+    "GetNumLanguages", "GetLanguageByIndex",
     "IsInGroup",
     "IsInGuild",
     "IsInInstance",
