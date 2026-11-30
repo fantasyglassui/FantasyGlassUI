@@ -21,6 +21,8 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Chat bubbles: every alphabet"] = "Sprechblasen: jedes Alphabet",
+    ["A line in Korean, Chinese or Russian is drawn in the game's own font when your lettering doesn't have those letters."] = "Eine Zeile auf Koreanisch, Chinesisch oder Russisch wird in der Schrift des Spiels gezeigt, wenn deine Schrift diese Buchstaben nicht hat.",
     ["Chat bubbles: light my keywords"] = "Sprechblasen: meine Stichwörter hervorheben",
     ["Chat bubbles: battleground calls"] = "Sprechblasen: Schlachtfeldrufe",
     ["The words you chose for chat keyword alerts are lit in a bubble too, and it glows green."] = "Die Wörter, die du für Chat-Stichwortalarme gewählt hast, werden auch in Sprechblasen hervorgehoben, und die Blase leuchtet grün.",
@@ -4044,6 +4046,8 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Chat bubbles: every alphabet"] = "Bulles : tous les alphabets",
+    ["A line in Korean, Chinese or Russian is drawn in the game's own font when your lettering doesn't have those letters."] = "Une phrase en coréen, chinois ou russe s'affiche dans la police du jeu quand ta police n'a pas ces lettres.",
     ["Chat bubbles: light my keywords"] = "Bulles : faire briller mes mots-clés",
     ["Chat bubbles: battleground calls"] = "Bulles : appels en champ de bataille",
     ["The words you chose for chat keyword alerts are lit in a bubble too, and it glows green."] = "Les mots choisis pour les alertes de mots-clés brillent aussi dans les bulles, qui s'illuminent en vert.",
@@ -8067,6 +8071,8 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Chat bubbles: every alphabet"] = "Bocadillos: todos los alfabetos",
+    ["A line in Korean, Chinese or Russian is drawn in the game's own font when your lettering doesn't have those letters."] = "Una línea en coreano, chino o ruso se muestra con la letra del juego cuando la tuya no tiene esas letras.",
     ["Chat bubbles: light my keywords"] = "Bocadillos: resaltar mis palabras clave",
     ["Chat bubbles: battleground calls"] = "Bocadillos: avisos en campo de batalla",
     ["The words you chose for chat keyword alerts are lit in a bubble too, and it glows green."] = "Las palabras que elegiste para las alertas de palabras clave también se resaltan en los bocadillos, que brillan en verde.",
@@ -12093,6 +12099,8 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Chat bubbles: every alphabet"] = "Облачка: любой алфавит",
+    ["A line in Korean, Chinese or Russian is drawn in the game's own font when your lettering doesn't have those letters."] = "Строка на корейском, китайском или русском рисуется шрифтом игры, если в твоём шрифте нет этих букв.",
     ["Chat bubbles: light my keywords"] = "Облачка: подсвечивать мои ключевые слова",
     ["Chat bubbles: battleground calls"] = "Облачка: призывы на полях боя",
     ["The words you chose for chat keyword alerts are lit in a bubble too, and it glows green."] = "Слова, выбранные для оповещений в чате, подсвечиваются и в облачках, а облачко светится зелёным.",
@@ -16116,6 +16124,8 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Chat bubbles: every alphabet"] = "Balões: todos os alfabetos",
+    ["A line in Korean, Chinese or Russian is drawn in the game's own font when your lettering doesn't have those letters."] = "Uma linha em coreano, chinês ou russo aparece na fonte do jogo quando a sua não tem essas letras.",
     ["Chat bubbles: light my keywords"] = "Balões: destacar minhas palavras-chave",
     ["Chat bubbles: battleground calls"] = "Balões: chamados no campo de batalha",
     ["The words you chose for chat keyword alerts are lit in a bubble too, and it glows green."] = "As palavras escolhidas para os alertas de palavras-chave também se destacam nos balões, que brilham em verde.",
@@ -20139,6 +20149,8 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Chat bubbles: every alphabet"] = "Fumetti: ogni alfabeto",
+    ["A line in Korean, Chinese or Russian is drawn in the game's own font when your lettering doesn't have those letters."] = "Una riga in coreano, cinese o russo usa il carattere del gioco quando il tuo non ha quelle lettere.",
     ["Chat bubbles: light my keywords"] = "Fumetti: evidenzia le mie parole chiave",
     ["Chat bubbles: battleground calls"] = "Fumetti: richiami nei campi di battaglia",
     ["The words you chose for chat keyword alerts are lit in a bubble too, and it glows green."] = "Le parole scelte per gli avvisi di parole chiave si illuminano anche nei fumetti, che brillano di verde.",
@@ -24162,6 +24174,8 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Chat bubbles: every alphabet"] = "말풍선: 모든 문자",
+    ["A line in Korean, Chinese or Russian is drawn in the game's own font when your lettering doesn't have those letters."] = "내 글꼴에 없는 한국어·중국어·러시아어 글자는 게임 기본 글꼴로 표시됩니다.",
     ["Chat bubbles: light my keywords"] = "말풍선: 내 키워드 강조",
     ["Chat bubbles: battleground calls"] = "말풍선: 전장 신호",
     ["The words you chose for chat keyword alerts are lit in a bubble too, and it glows green."] = "채팅 키워드 알림으로 고른 단어가 말풍선에서도 강조되고, 말풍선이 초록빛으로 빛납니다.",
@@ -28188,6 +28202,8 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Chat bubbles: every alphabet"] = "聊天气泡：所有文字",
+    ["A line in Korean, Chinese or Russian is drawn in the game's own font when your lettering doesn't have those letters."] = "当你的字体没有这些字时，韩文、中文或俄文的句子会用游戏自带字体显示。",
     ["Chat bubbles: light my keywords"] = "聊天气泡：点亮我的关键词",
     ["Chat bubbles: battleground calls"] = "聊天气泡：战场呼叫",
     ["The words you chose for chat keyword alerts are lit in a bubble too, and it glows green."] = "你为聊天关键词提醒选的词在气泡里也会点亮，气泡发出绿光。",

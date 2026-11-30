@@ -10127,6 +10127,19 @@ try("14.0: battleground calls in a bubble are known: short calls for help, not l
         if ns.BubbleIsCall(t) then error("a call: " .. t) end
     end
 end)
+try("14.0: a bubble in another alphabet is known, and uses the game's font family where our lettering lacks it", function()
+    if type(ns.BubbleAlphabet) ~= "function" then error("no ns.BubbleAlphabet") end
+    if ns.BubbleAlphabet("hello there") ~= nil then error("Latin is not another alphabet") end
+    if ns.BubbleAlphabet("caf\195\169") ~= nil then error("an accent is still Latin") end
+    if ns.BubbleAlphabet("\236\149\136\235\133\149") ~= "cjk" then error("Korean") end
+    if ns.BubbleAlphabet("\228\189\160\229\165\189") ~= "cjk" then error("Chinese") end
+    if ns.BubbleAlphabet("\208\159\209\128\208\184\208\178\208\181\209\130") ~= "cyrillic" then error("Russian") end
+    if not ns.BubbleNeedsFamily("\236\149\136\235\133\149") then error("Korean needs the family") end
+    ns.db.bubbleLetters = false
+    local off = ns.BubbleNeedsFamily("\236\149\136\235\133\149")
+    ns.db.bubbleLetters = true
+    if off then error("off still switches the font") end
+end)
 try("14.0: bars take a little of the theme and keep their meaning; off gives the game's own colors", function()
     if type(ns.ThemeBar) ~= "function" then error("no ns.ThemeBar") end
     local was, style = ns.db.ufThemeBars, ns.style

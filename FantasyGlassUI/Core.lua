@@ -300,6 +300,7 @@ ns.defaults = {
     bubbleCombatQuiet = true,       -- (14.0) in a fight, bubbles other than boss yells and your group's step back
     bubbleKeywords   = true,        -- (14.0) your chat keyword alerts light the words and glow in a bubble
     bubbleCalls      = true,        -- (14.0) in a battleground, a call for help ("inc", "flag", "efc") glows and shakes
+    bubbleLetters    = true,        -- (14.0) a line in Korean, Chinese or Russian uses the game's font when ours lacks the letters
     fontScale        = 100,         -- all lettering, percent
     uiScale          = 100,         -- the whole interface, percent of the game's (or pixel-perfect) scale
     smoothBars       = true,

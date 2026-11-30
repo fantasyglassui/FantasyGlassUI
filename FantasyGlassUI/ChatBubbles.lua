@@ -136,6 +136,28 @@ ns:NewModule("chatBubbles", function()
         return false
     end
     ns.BubbleIsCall = IsCall
+
+    -- (14.0, bubble idea 27) The alphabet a line is in: "cjk" for Korean, Chinese or Japanese, "cyrillic" for
+    -- Russian and the like, nil for Latin. Those lines use the game's own font family, which has every alphabet,
+    -- when the chosen lettering can't draw them (none of ours has CJK; a "wide" one has Cyrillic).
+    local function Alphabet(text)
+        if type(text) ~= "string" then return nil end
+        if text:find("[\227-\237][\128-\191][\128-\191]") then return "cjk" end
+        if text:find("[\208-\211][\128-\191]") then return "cyrillic" end
+        return nil
+    end
+    ns.BubbleAlphabet = Alphabet
+    local function NeedsFamily(text)
+        if ns.db.bubbleLetters == false then return false end
+        local a = Alphabet(text)
+        if a == "cjk" then return true end
+        if a == "cyrillic" then
+            local style = ns.fontStyles and ns.fontStyles[ns.db.fontStyle or "GLASS"]
+            return not (style and (style.wide or not style.body))      -- (the game's own face has Cyrillic)
+        end
+        return false
+    end
+    ns.BubbleNeedsFamily = NeedsFamily
     local function InBattleground()
         local ok, inside, kind = pcall(IsInInstance)
         return ok and ns.Yes(inside) and kind == "pvp"
@@ -447,9 +469,16 @@ ns:NewModule("chatBubbles", function()
         local okT, said = pcall(str.GetText, str)
         local boss = okT and type(said) == "string" and not ns:IsSecret(said) and recent[said] and recent[said].kind == "MONSTER_YELL"
         boss = boss and ns.db.bubbleBossBig ~= false or false
-        if holder.suiFontSize ~= size or holder.suiFontScale ~= ns.fontScale or holder.suiBoss ~= boss then    -- (only when it changed: this runs ten times a second)
-            holder.suiFontSize, holder.suiFontScale, holder.suiBoss = size, ns.fontScale, boss
-            if boss then ns:Font(str, size + 3, true) else ns:Font(str, size) end   -- (14.0) a boss's yell: bigger, in the heading face
+        local family = okT and type(said) == "string" and not ns:IsSecret(said) and NeedsFamily(said) or false
+        if holder.suiFontSize ~= size or holder.suiFontScale ~= ns.fontScale or holder.suiBoss ~= boss or holder.suiFamilyOn ~= family then    -- (only when it changed: this runs ten times a second)
+            holder.suiFontSize, holder.suiFontScale, holder.suiBoss, holder.suiFamilyOn = size, ns.fontScale, boss, family
+            if family then
+                ns:Font(str, size)
+                ns:LanguageFont(str, "koKR")                    -- (any code with its own face: the family is used, every alphabet in it)
+            else
+                if rawget(str, "suiFamily") or rawget(str, "suiFixedFont") then ns:LanguageFont(str, nil) end
+                if boss then ns:Font(str, size + 3, true) else ns:Font(str, size) end   -- (14.0) a boss's yell: bigger, in the heading face
+            end
         end
 
         -- (13.5.23) what is said: a new line pops in (a yell shakes); letters the fonts can't draw go
