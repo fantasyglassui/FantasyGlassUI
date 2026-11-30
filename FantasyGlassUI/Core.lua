@@ -1492,6 +1492,7 @@ function ns.SeasonOn(month, day)
     return nil
 end
 function ns.SeasonTheme(season)
+    if type(season) ~= "string" then return nil end      -- (no holiday: no theme, not the first one without a season)
     for _, key in ipairs(ns.themeOrder) do
         local t = ns.themes[key]
         if t and t.season == season then return key end
