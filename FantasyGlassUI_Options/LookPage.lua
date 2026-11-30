@@ -50,7 +50,7 @@ local function BuildLook(page)
     -- tile and the preview carry the theme's own colours, set straight on their textures: the
     -- window wears a look of its own, so a role would give them the look's colours instead. Only the
     -- chrome (names, the ring, the buttons) uses roles.
-    local FAMILIES = { { "GLASS", "Glass" }, { "FANTASY", "Fantasy" }, { "CELESTIAL", "Celestial" }, { "RECENT", "Recent" }, { "MINE", "Your themes" } }
+    local FAMILIES = { { "GLASS", "Glass" }, { "FANTASY", "Fantasy" }, { "CELESTIAL", "Celestial" }, { "RECENT", "Recent" }, { "SEASON", "Seasonal" }, { "MINE", "Your themes" } }
     local FAMILY_LINE = {
         GLASS = "See-through panes with soft shadows and a bright top edge.",
         FANTASY = "Solid panels with a dark rim, a grain and corner ornaments.",
@@ -352,11 +352,12 @@ local function BuildLook(page)
     -- everything that changes with the family, the theme in use or the colours
     function picker.Draw()
         local mine = {}
-        local recent = {}
-        local lists = { GLASS = {}, FANTASY = {}, CELESTIAL = {}, MINE = mine, RECENT = recent }
+        local recent, seasonal = {}, {}
+        local lists = { GLASS = {}, FANTASY = {}, CELESTIAL = {}, MINE = mine, RECENT = recent, SEASON = seasonal }
         for _, key in ipairs(ns.themeOrder) do
             local t = ns.themes[key]
             if t then table.insert(lists[GroupOf(t)], key) end
+            if t and t.season then seasonal[#seasonal + 1] = key end        -- (14.0) holiday themes: in their family and here
         end
         for _, key in ipairs(type(ns.db.recentThemes) == "table" and ns.db.recentThemes or {}) do
             if ns.themes[key] then recent[#recent + 1] = key end

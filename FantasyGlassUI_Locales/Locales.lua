@@ -21,6 +21,16 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Glass: Love is in the Air (rose and plum)"] = "Glas: Liebe liegt in der Luft (Rose und Pflaume)",
+    ["Glass: Darkmoon Faire (purple tents, teal lights)"] = "Glas: Dunkelmond-Jahrmarkt (violette Zelte, türkise Lichter)",
+    ["Fantasy: Hallow's End (pumpkin and night)"] = "Fantasy: Schlotternächte (Kürbis und Nacht)",
+    ["Fantasy: Winter Veil (pine green and red)"] = "Fantasy: Winterhauch (Tannengrün und Rot)",
+    ["Fantasy: Brewfest (barrel wood and ale)"] = "Fantasy: Braufest (Fassholz und Ale)",
+    ["Celestial: Lunar Festival (red sky, lantern gold)"] = "Himmel: Mondfest (roter Himmel, Laternengold)",
+    ["Celestial: Midsummer (warm night, bonfire)"] = "Himmel: Sonnenwendfest (warme Nacht, Feuer)",
+    ["Seasonal"] = "Jahreszeiten",
+    ["Holiday themes by date"] = "Feiertags-Themes nach Datum",
+    ["During Winter Veil, Love is in the Air, the Lunar Festival, Midsummer, Brewfest and Hallow's End the add-on wears that holiday's theme, and afterwards the one you had. Darkmoon Faire's is in the Seasonal list to pick yourself."] = "Während Winterhauch, Liebe liegt in der Luft, Mondfest, Sonnenwendfest, Braufest und Schlotternächten trägt das Add-on das Theme des Festes und danach wieder deins. Das des Dunkelmond-Jahrmarkts findest du zum Auswählen in der Liste Jahreszeiten.",
     ["See all changes"] = "Alle Änderungen",
     ["Copy as text"] = "Als Text kopieren",
     ["/fgui new shows this again"] = "/fgui new zeigt dies erneut",
@@ -4072,6 +4082,16 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Glass: Love is in the Air (rose and plum)"] = "Verre : De l'amour dans l'air (rose et prune)",
+    ["Glass: Darkmoon Faire (purple tents, teal lights)"] = "Verre : Foire de Sombrelune (tentes violettes, lumières turquoise)",
+    ["Fantasy: Hallow's End (pumpkin and night)"] = "Fantasy : Sanssaint (citrouille et nuit)",
+    ["Fantasy: Winter Veil (pine green and red)"] = "Fantasy : Voile d'hiver (vert sapin et rouge)",
+    ["Fantasy: Brewfest (barrel wood and ale)"] = "Fantasy : Fête des Brasseurs (bois de tonneau et bière)",
+    ["Celestial: Lunar Festival (red sky, lantern gold)"] = "Céleste: Fête lunaire (ciel rouge, or des lanternes)",
+    ["Celestial: Midsummer (warm night, bonfire)"] = "Céleste: Solstice d'été (nuit chaude, feu de joie)",
+    ["Seasonal"] = "Saisonniers",
+    ["Holiday themes by date"] = "Thèmes de fête selon la date",
+    ["During Winter Veil, Love is in the Air, the Lunar Festival, Midsummer, Brewfest and Hallow's End the add-on wears that holiday's theme, and afterwards the one you had. Darkmoon Faire's is in the Seasonal list to pick yourself."] = "Pendant le Voile d'hiver, De l'amour dans l'air, la Fête lunaire, le Solstice d'été, la Fête des Brasseurs et Sanssaint, l'add-on porte le thème de la fête, puis reprend le tien. Celui de la Foire de Sombrelune est dans la liste Saisonniers, à choisir toi-même.",
     ["See all changes"] = "Voir tous les changements",
     ["Copy as text"] = "Copier en texte",
     ["/fgui new shows this again"] = "/fgui new l'affiche à nouveau",
@@ -8123,6 +8143,16 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Glass: Love is in the Air (rose and plum)"] = "Cristal: Amor en el aire (rosa y ciruela)",
+    ["Glass: Darkmoon Faire (purple tents, teal lights)"] = "Cristal: Feria de la Luna Negra (carpas moradas, luces turquesa)",
+    ["Fantasy: Hallow's End (pumpkin and night)"] = "Fantasía: Halloween (calabaza y noche)",
+    ["Fantasy: Winter Veil (pine green and red)"] = "Fantasía: Festival de Invierno (verde pino y rojo)",
+    ["Fantasy: Brewfest (barrel wood and ale)"] = "Fantasía: Fiesta de la Cerveza (madera de barril y cerveza)",
+    ["Celestial: Lunar Festival (red sky, lantern gold)"] = "Celeste: Festival Lunar (cielo rojo, oro de farolillos)",
+    ["Celestial: Midsummer (warm night, bonfire)"] = "Celeste: Solsticio de Verano (noche cálida, hoguera)",
+    ["Seasonal"] = "De temporada",
+    ["Holiday themes by date"] = "Temas festivos según la fecha",
+    ["During Winter Veil, Love is in the Air, the Lunar Festival, Midsummer, Brewfest and Hallow's End the add-on wears that holiday's theme, and afterwards the one you had. Darkmoon Faire's is in the Seasonal list to pick yourself."] = "Durante el Festival de Invierno, Amor en el aire, el Festival Lunar, el Solsticio de Verano, la Fiesta de la Cerveza y Halloween, el accesorio usa el tema de la fiesta y después vuelve el tuyo. El de la Feria de la Luna Negra está en la lista De temporada para elegirlo tú.",
     ["See all changes"] = "Ver todos los cambios",
     ["Copy as text"] = "Copiar como texto",
     ["/fgui new shows this again"] = "/fgui new lo muestra de nuevo",
@@ -12177,6 +12207,16 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Glass: Love is in the Air (rose and plum)"] = "Стекло: Любовная лихорадка (роза и слива)",
+    ["Glass: Darkmoon Faire (purple tents, teal lights)"] = "Стекло: Ярмарка Новолуния (фиолетовые шатры, бирюзовые огни)",
+    ["Fantasy: Hallow's End (pumpkin and night)"] = "Фэнтези: Тыквовин (тыква и ночь)",
+    ["Fantasy: Winter Veil (pine green and red)"] = "Фэнтези: Зимний Покров (хвойный зелёный и красный)",
+    ["Fantasy: Brewfest (barrel wood and ale)"] = "Фэнтези: Хмельной фестиваль (бочонок и эль)",
+    ["Celestial: Lunar Festival (red sky, lantern gold)"] = "Небо: Лунный фестиваль (красное небо, золото фонарей)",
+    ["Celestial: Midsummer (warm night, bonfire)"] = "Небо: Огненный солнцеворот (тёплая ночь, костёр)",
+    ["Seasonal"] = "Сезонные",
+    ["Holiday themes by date"] = "Праздничные темы по дате",
+    ["During Winter Veil, Love is in the Air, the Lunar Festival, Midsummer, Brewfest and Hallow's End the add-on wears that holiday's theme, and afterwards the one you had. Darkmoon Faire's is in the Seasonal list to pick yourself."] = "Во время Зимнего Покрова, Любовной лихорадки, Лунного фестиваля, Огненного солнцеворота, Хмельного фестиваля и Тыквовина аддон надевает тему праздника, а потом возвращает твою. Тему Ярмарки Новолуния можно выбрать в списке «Сезонные».",
     ["See all changes"] = "Все изменения",
     ["Copy as text"] = "Копировать текстом",
     ["/fgui new shows this again"] = "/fgui new покажет это снова",
@@ -16228,6 +16268,16 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Glass: Love is in the Air (rose and plum)"] = "Vidro: O Amor Está no Ar (rosa e ameixa)",
+    ["Glass: Darkmoon Faire (purple tents, teal lights)"] = "Vidro: Feira de Negraluna (tendas roxas, luzes turquesa)",
+    ["Fantasy: Hallow's End (pumpkin and night)"] = "Fantasia: Noturnália (abóbora e noite)",
+    ["Fantasy: Winter Veil (pine green and red)"] = "Fantasia: Véu de Inverno (verde pinho e vermelho)",
+    ["Fantasy: Brewfest (barrel wood and ale)"] = "Fantasia: CervaFest (madeira de barril e cerveja)",
+    ["Celestial: Lunar Festival (red sky, lantern gold)"] = "Celestial: Festival da Lua (céu vermelho, ouro das lanternas)",
+    ["Celestial: Midsummer (warm night, bonfire)"] = "Celestial: Solstício (noite quente, fogueira)",
+    ["Seasonal"] = "Sazonais",
+    ["Holiday themes by date"] = "Temas de festas pela data",
+    ["During Winter Veil, Love is in the Air, the Lunar Festival, Midsummer, Brewfest and Hallow's End the add-on wears that holiday's theme, and afterwards the one you had. Darkmoon Faire's is in the Seasonal list to pick yourself."] = "Durante o Véu de Inverno, O Amor Está no Ar, o Festival da Lua, o Solstício, a CervaFest e a Noturnália, o addon usa o tema da festa e depois volta o seu. O da Feira de Negraluna está na lista Sazonais para você escolher.",
     ["See all changes"] = "Ver todas as mudanças",
     ["Copy as text"] = "Copiar como texto",
     ["/fgui new shows this again"] = "/fgui new mostra isto de novo",
@@ -20279,6 +20329,16 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Glass: Love is in the Air (rose and plum)"] = "Vetro: Amore nell'aria (rosa e prugna)",
+    ["Glass: Darkmoon Faire (purple tents, teal lights)"] = "Vetro: Fiera di Lunacupa (tende viola, luci turchesi)",
+    ["Fantasy: Hallow's End (pumpkin and night)"] = "Fantasy: Veglia delle Ombre (zucca e notte)",
+    ["Fantasy: Winter Veil (pine green and red)"] = "Fantasy: Vigilia di Grande Inverno (verde pino e rosso)",
+    ["Fantasy: Brewfest (barrel wood and ale)"] = "Fantasy: Festa della Birra (legno di botte e birra)",
+    ["Celestial: Lunar Festival (red sky, lantern gold)"] = "Celeste: Festival della Luna (cielo rosso, oro delle lanterne)",
+    ["Celestial: Midsummer (warm night, bonfire)"] = "Celeste: Fuochi di Mezza Estate (notte calda, falò)",
+    ["Seasonal"] = "Stagionali",
+    ["Holiday themes by date"] = "Temi delle festività per data",
+    ["During Winter Veil, Love is in the Air, the Lunar Festival, Midsummer, Brewfest and Hallow's End the add-on wears that holiday's theme, and afterwards the one you had. Darkmoon Faire's is in the Seasonal list to pick yourself."] = "Durante la Vigilia di Grande Inverno, Amore nell'aria, il Festival della Luna, i Fuochi di Mezza Estate, la Festa della Birra e la Veglia delle Ombre l'add-on usa il tema della festa, poi torna il tuo. Quello della Fiera di Lunacupa è nella lista Stagionali da scegliere tu.",
     ["See all changes"] = "Vedi tutte le modifiche",
     ["Copy as text"] = "Copia come testo",
     ["/fgui new shows this again"] = "/fgui new lo mostra di nuovo",
@@ -24330,6 +24390,16 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Glass: Love is in the Air (rose and plum)"] = "유리: 온누리에 사랑을 (장미와 자두)",
+    ["Glass: Darkmoon Faire (purple tents, teal lights)"] = "유리: 다크문 축제 (보라 천막, 청록 불빛)",
+    ["Fantasy: Hallow's End (pumpkin and night)"] = "판타지: 할로윈 축제 (호박과 밤)",
+    ["Fantasy: Winter Veil (pine green and red)"] = "판타지: 겨울맞이 축제 (전나무 초록과 빨강)",
+    ["Fantasy: Brewfest (barrel wood and ale)"] = "판타지: 가을 축제 (통나무와 맥주)",
+    ["Celestial: Lunar Festival (red sky, lantern gold)"] = "천상: 달의 축제 (붉은 하늘, 등불 금빛)",
+    ["Celestial: Midsummer (warm night, bonfire)"] = "천상: 한여름 불꽃축제 (따뜻한 밤, 모닥불)",
+    ["Seasonal"] = "계절",
+    ["Holiday themes by date"] = "날짜별 축제 테마",
+    ["During Winter Veil, Love is in the Air, the Lunar Festival, Midsummer, Brewfest and Hallow's End the add-on wears that holiday's theme, and afterwards the one you had. Darkmoon Faire's is in the Seasonal list to pick yourself."] = "겨울맞이 축제, 온누리에 사랑을, 달의 축제, 한여름 불꽃축제, 가을 축제, 할로윈 축제 동안에는 그 축제의 테마를 쓰고, 끝나면 원래 테마로 돌아갑니다. 다크문 축제 테마는 계절 목록에서 직접 고르세요.",
     ["See all changes"] = "모든 변경 사항",
     ["Copy as text"] = "텍스트로 복사",
     ["/fgui new shows this again"] = "/fgui new로 다시 보기",
@@ -28384,6 +28454,16 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Glass: Love is in the Air (rose and plum)"] = "玻璃：情人节（玫瑰与梅紫）",
+    ["Glass: Darkmoon Faire (purple tents, teal lights)"] = "玻璃：暗月马戏团（紫色帐篷，青色灯光）",
+    ["Fantasy: Hallow's End (pumpkin and night)"] = "奇幻：万圣节（南瓜与夜色）",
+    ["Fantasy: Winter Veil (pine green and red)"] = "奇幻：冬幕节（松绿与红）",
+    ["Fantasy: Brewfest (barrel wood and ale)"] = "奇幻：美酒节（酒桶与麦酒）",
+    ["Celestial: Lunar Festival (red sky, lantern gold)"] = "星空：春节（红色天空，灯笼金）",
+    ["Celestial: Midsummer (warm night, bonfire)"] = "星空：仲夏火焰节（温暖夜晚，篝火）",
+    ["Seasonal"] = "节日",
+    ["Holiday themes by date"] = "按日期使用节日主题",
+    ["During Winter Veil, Love is in the Air, the Lunar Festival, Midsummer, Brewfest and Hallow's End the add-on wears that holiday's theme, and afterwards the one you had. Darkmoon Faire's is in the Seasonal list to pick yourself."] = "在冬幕节、情人节、春节、仲夏火焰节、美酒节和万圣节期间，插件会换上节日主题，结束后换回你原来的主题。暗月马戏团的主题在“节日”列表中自行选择。",
     ["See all changes"] = "查看全部更新",
     ["Copy as text"] = "复制为文本",
     ["/fgui new shows this again"] = "输入 /fgui new 可再次查看",

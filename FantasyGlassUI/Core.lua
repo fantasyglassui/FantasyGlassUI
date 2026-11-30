@@ -305,6 +305,7 @@ ns.defaults = {
     bubbleFriends    = true,        -- (14.0) a small star before a friend's or guildmate's name on its bubble
     bubbleLanguage   = true,        -- (14.0) a line in a language you don't speak says which ("speaks Orcish")
     bubbleOwnBar     = true,        -- (14.0) your own bubbles carry an accent bar on the right
+    seasonalThemes   = false,       -- (14.0) during a holiday, its theme; afterwards yours again (themeBeforeSeason)
     streamerMode     = false,       -- (14.0) hide your name, gold, whispers and trade chat for streaming (/fgui streamer)
     largerText       = false,       -- (14.0) one switch: all the add-on's lettering at 125% (fontScaleBefore keeps your own size)
     fontScale        = 100,         -- all lettering, percent
@@ -1109,6 +1110,35 @@ ns.themes = {
         bg = { 0.045, 0.035, 0.06 }, border = { 0.36, 0.32, 0.46 }, rim = { 0.011, 0.009, 0.015 },
         grain = { 1, 1, 1, 0 }, light = { 1, 0.85, 0.895 }, plate = { 0.117, 0.091, 0.156 },
         text = { 0.94, 0.935, 0.953 }, dim = { 0.782, 0.742, 0.766 }, faint = { 0.613, 0.566, 0.588 }, btn = { 1, 0.865, 0.905 } },
+    -- 14.0 (roadmap 38, ideas 121-125): the seasonal themes (season = the holiday; on by date with seasonalThemes)
+    S_LOVE = { name = "Glass: Love is in the Air (rose and plum)", season = "LOVE", style = "GLASS", accent = "BLUSH",
+        bg = { 0.11, 0.05, 0.08 }, border = { 0.66, 0.38, 0.5 }, rim = { 0.028, 0.013, 0.02 },
+        grain = { 1, 1, 1, 0 }, light = { 1, 0.85, 0.895 }, plate = { 0.286, 0.13, 0.208 },
+        text = { 0.953, 0.928, 0.938 }, dim = { 0.791, 0.737, 0.755 }, faint = { 0.62, 0.563, 0.581 }, btn = { 1, 0.865, 0.905 } },
+    S_DARKMOON = { name = "Glass: Darkmoon Faire (purple tents, teal lights)", season = "DARKMOON", style = "GLASS", accent = "TURQUOISE",
+        bg = { 0.08, 0.04, 0.11 }, border = { 0.52, 0.32, 0.64 }, rim = { 0.02, 0.01, 0.028 },
+        grain = { 1, 1, 1, 0 }, light = { 0.58, 0.86, 0.95 }, plate = { 0.208, 0.104, 0.286 },
+        text = { 0.942, 0.923, 0.953 }, dim = { 0.682, 0.736, 0.779 }, faint = { 0.488, 0.563, 0.605 }, btn = { 0.622, 0.874, 0.955 } },
+    S_HALLOW = { name = "Fantasy: Hallow's End (pumpkin and night)", season = "HALLOW", accent = "EMBER",
+        bg = { 0.05, 0.035, 0.06 }, border = { 0.62, 0.34, 0.12 }, rim = { 0.013, 0.009, 0.015 },
+        grain = { 0.868, 0.476, 0.168, 0.12 }, light = { 0.975, 0.71, 0.61 }, plate = { 0.13, 0.091, 0.156 },
+        text = { 0.953, 0.926, 0.905 }, dim = { 0.785, 0.702, 0.664 }, faint = { 0.612, 0.52, 0.479 }, btn = { 0.978, 0.739, 0.649 } },
+    S_WINTERVEIL = { name = "Fantasy: Winter Veil (pine green and red)", season = "WINTERVEIL", accent = "ICE",
+        bg = { 0.03, 0.07, 0.045 }, border = { 0.62, 0.2, 0.2 }, rim = { 0.007, 0.018, 0.011 },
+        grain = { 0.868, 0.28, 0.28, 0.12 }, light = { 0.86, 0.965, 1 }, plate = { 0.078, 0.182, 0.117 },
+        text = { 0.953, 0.912, 0.912 }, dim = { 0.757, 0.754, 0.762 }, faint = { 0.578, 0.589, 0.6 }, btn = { 0.874, 0.969, 1 } },
+    S_BREWFEST = { name = "Fantasy: Brewfest (barrel wood and ale)", season = "BREWFEST", accent = "AMBER",
+        bg = { 0.09, 0.06, 0.035 }, border = { 0.56, 0.4, 0.22 }, rim = { 0.022, 0.015, 0.009 },
+        grain = { 0.784, 0.56, 0.308, 0.12 }, light = { 1, 0.87, 0.65 }, plate = { 0.234, 0.156, 0.091 },
+        text = { 0.953, 0.936, 0.917 }, dim = { 0.791, 0.748, 0.682 }, faint = { 0.62, 0.572, 0.497 }, btn = { 1, 0.883, 0.685 } },
+    C_LUNAR = { name = "Celestial: Lunar Festival (red sky, lantern gold)", season = "LUNAR", style = "CELESTIAL", accent = "GOLD",
+        bg = { 0.07, 0.03, 0.035 }, border = { 0.5, 0.28, 0.24 }, rim = { 0.018, 0.007, 0.009 },
+        grain = { 1, 1, 1, 0 }, light = { 1, 0.91, 0.7 }, plate = { 0.182, 0.078, 0.091 },
+        text = { 0.953, 0.927, 0.922 }, dim = { 0.791, 0.751, 0.697 }, faint = { 0.62, 0.58, 0.515 }, btn = { 1, 0.919, 0.73 } },
+    C_MIDSUMMER = { name = "Celestial: Midsummer (warm night, bonfire)", season = "MIDSUMMER", style = "CELESTIAL", accent = "PEACH",
+        bg = { 0.06, 0.045, 0.03 }, border = { 0.46, 0.36, 0.26 }, rim = { 0.015, 0.011, 0.007 },
+        grain = { 1, 1, 1, 0 }, light = { 1, 0.865, 0.78 }, plate = { 0.156, 0.117, 0.078 },
+        text = { 0.953, 0.94, 0.927 }, dim = { 0.791, 0.749, 0.72 }, faint = { 0.62, 0.573, 0.541 }, btn = { 1, 0.879, 0.802 } },
     CCLASS = { name = "Celestial: your class color", style = "CELESTIAL", accent = "CLASS" },      -- built from your class color at login
 }
 -- Lettering styles. body / title are files in Media (left out = the game's own face).
@@ -1163,17 +1193,17 @@ ns.themeOrder = { "SMOKE", "FROSTED", "MIDNIGHT", "AURORA", "BLUSH", "EMERALD", 
                   "GLACIER", "AMETHYST", "LAGOON", "HONEY", "STORM", "CORALREEF", "JADE", "NEBULA",
                   "SAPPHIRE", "RUBY", "TOPAZ", "PEARL", "OBSIDIAN", "MINTLEAF", "LAVENDER", "COPPER",
                   "DEEPSEA", "BLOSSOM", "LIME", "INDIGO", "STEELBLUE", "MOCHA", "VOID",
-                  "GRAPHITE", "NOIR", "CONTRAST", "MOONWELL", "ELWYNN", "WINTERSPRING", "RIVERGLADES", "ZEPHRAS", "GCLASS",
+                  "GRAPHITE", "NOIR", "CONTRAST", "MOONWELL", "ELWYNN", "WINTERSPRING", "RIVERGLADES", "ZEPHRAS", "S_LOVE", "S_DARKMOON", "GCLASS",
                   "WARM", "DARK", "COLD", "FOREST", "BLOOD", "ARCANE", "SAND", "FORGE", "ROYAL", "ABYSS", "FEL", "BONE", "ONYX", "FCONTRAST",
                   "DRAGON", "MOON", "VERDIGRIS", "AUTUMN", "TWILIGHT", "PLAGUE", "STEEL", "SUNWELL", "ROSEWOOD",
                   "FROSTFIRE", "DREAM", "SHADOW", "TITAN", "LIGHTFORGED", "NETHER", "TUNDRA", "JUNGLE",
-                  "MOLTEN", "TIDAL", "WINE", "ASHEN", "OAK", "STORMCALLER", "STARLIGHT", "DRAGONSCALE", "IRONFORGE", "TANARIS", "UNGORO", "STRANGLETHORN", "BLACKROCK", "ZULGURUB", "AHNQIRAJ", "MOLTENCORE", "ONYXIA", "CLASS",
+                  "MOLTEN", "TIDAL", "WINE", "ASHEN", "OAK", "STORMCALLER", "STARLIGHT", "DRAGONSCALE", "IRONFORGE", "TANARIS", "UNGORO", "STRANGLETHORN", "BLACKROCK", "ZULGURUB", "AHNQIRAJ", "MOLTENCORE", "ONYXIA", "S_HALLOW", "S_WINTERVEIL", "S_BREWFEST", "CLASS",
                   "C_POLARIS", "C_ECLIPSE", "C_BLUEHOUR", "C_ZENITH", "C_DESERT", "C_MOON", "C_BLOODMOON",
                   "C_AURORA", "C_WINTER", "C_COMET", "C_STARSTORM", "C_SOLSTICE", "C_VOID", "C_GROVE",
                   "C_TIDES", "C_HARVEST", "C_CLEAR", "C_DAWN", "C_DUSK", "C_STARLIGHT", "C_REDPLANET",
                   "C_GILDED", "C_SILVERMIST", "C_EVENINGSTAR", "C_HONEYMOON", "C_OPALINE", "C_DEEPSPACE", "C_FELSKY",
                   "C_ASHENSKY", "C_PEARLMOON", "C_SPIRIT", "C_ARCANE", "C_NEBULA", "C_SAPPHIRE", "C_EMERALD",
-                  "C_CRYSTAL", "C_ASTROLABE", "C_CONTRAST", "C_NAXX", "C_HYJAL", "C_SHENDRALAS", "C_FELWOOD", "C_ASHENVALE", "CCLASS" }
+                  "C_CRYSTAL", "C_ASTROLABE", "C_CONTRAST", "C_NAXX", "C_HYJAL", "C_SHENDRALAS", "C_FELWOOD", "C_ASHENVALE", "C_LUNAR", "C_MIDSUMMER", "CCLASS" }
 ns.colors = {}
 
 -- A theme derived from the player's class color: dark panels tinted with it, rims in a muted version of it.
@@ -1446,6 +1476,54 @@ function ns:PreloadFonts()
     ns.fontHolder = holder                                          -- (kept: an unseen "Aa" per face costs nothing)
 end
 
+-- 14.0 (roadmap 38): seasonal themes. With seasonalThemes on, during a holiday the add-on wears that holiday's
+-- theme, and afterwards the theme you had comes back (themeBeforeSeason), unless you picked another meanwhile.
+-- The dates are the holidays' usual ones; Darkmoon Faire moves each month, so it is only picked by hand.
+ns.SEASONS = {
+    { "WINTERVEIL", 12, 16, 1, 2 }, { "LOVE", 2, 7, 2, 21 }, { "LUNAR", 1, 25, 2, 14 },
+    { "MIDSUMMER", 6, 21, 7, 5 }, { "BREWFEST", 9, 20, 10, 6 }, { "HALLOW", 10, 18, 11, 1 },
+}
+function ns.SeasonOn(month, day)
+    local d = month * 100 + day
+    for _, s in ipairs(ns.SEASONS) do
+        local from, to = s[2] * 100 + s[3], s[4] * 100 + s[5]
+        if (from <= to and d >= from and d <= to) or (from > to and (d >= from or d <= to)) then return s[1] end
+    end
+    return nil
+end
+function ns.SeasonTheme(season)
+    for _, key in ipairs(ns.themeOrder) do
+        local t = ns.themes[key]
+        if t and t.season == season then return key end
+    end
+    return nil
+end
+-- Sets the theme for today (no redraw: at login this runs before anything is drawn; the switch redraws).
+function ns:CheckSeason(month, day)
+    if type(ns.db) ~= "table" then return nil end
+    if not month then
+        local ok, m, dd = pcall(function() return tonumber(date("%m")), tonumber(date("%d")) end)
+        if not ok then return nil end
+        month, day = m, dd
+    end
+    local cur = ns.themes[ns.db.theme or ""]
+    local key = ns.db.seasonalThemes and ns.SeasonTheme(ns.SeasonOn(month, day)) or nil
+    if key then
+        if ns.db.theme ~= key then
+            if not (cur and cur.season) then ns.db.themeBeforeSeason = ns.db.theme end
+            ns.db.theme, ns.db.accent = key, ns.themes[key].accent or ns.db.accent
+        end
+    elseif ns.db.themeBeforeSeason then
+        if cur and cur.season and ns.themes[ns.db.themeBeforeSeason] then
+            ns.db.theme = ns.db.themeBeforeSeason
+            ns.db.accent = ns.themes[ns.db.theme].accent or ns.db.accent
+        end
+        ns.db.themeBeforeSeason = nil
+    end
+    return key
+end
+function ns:ApplySeasonalThemes() ns:CheckSeason(); if ns.Retheme then ns:Retheme() end end
+
 function ns:ApplyTheme()
     ns:PreloadFonts()
     ns.fontScale = math.max(0.7, math.min(1.5, (tonumber(ns.db.fontScale) or 100) / 100))
@@ -1459,6 +1537,7 @@ function ns:ApplyTheme()
         local probe = ns.hidden:CreateTexture()
         ns.roundOK = (probe.SetTextureSliceMargins ~= nil)
     end
+    if not ns.seasonChecked then ns.seasonChecked = true; pcall(ns.CheckSeason, ns) end     -- (14.0) a holiday's theme
     ns:BuildPalette()
     ns:ApplyAccent()
     local gameLocale = GetLocale and GetLocale() or "enUS"

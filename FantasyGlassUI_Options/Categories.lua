@@ -89,6 +89,8 @@ ns.settingRows = {
     -- accessibility (12.2)
     highContrast  = { kind = "button", label = "Use the high-contrast theme", run = function() ns:UseHighContrast() end,
                       desc = "Pure black panels, white lettering and the strongest rims, in the family you use: glass, fantasy or celestial." },
+    seasonalThemes = { kind = "check", label = "Holiday themes by date", apply = After("ApplySeasonalThemes"),
+                      desc = "During Winter Veil, Love is in the Air, the Lunar Festival, Midsummer, Brewfest and Hallow's End the add-on wears that holiday's theme, and afterwards the one you had. Darkmoon Faire's is in the Seasonal list to pick yourself." },
     streamerMode  = { kind = "check", label = "Streamer mode", apply = After("ApplyStreamer"),
                       desc = "For streaming: your name on your frame and over your head, your gold, whispers and the trade and general channels are hidden. Party, raid, guild and say stay. Also /fgui streamer." },
     largerText    = { kind = "check", label = "Larger text", apply = After("ApplyLargerText"),
@@ -135,7 +137,7 @@ ns.settingRows = {
 ns.settingsCategories = {
     { id = "home", title = "Home", home = true },
     { id = "look", title = "Look and themes", desc = "Themes, accent, lettering, the game's windows and sounds.", sections = {
-        { title = "Themes", simple = true, blocks = { { host = "look", from = "Glass", to = "Your themes" } } },
+        { title = "Themes", simple = true, rows = { "seasonalThemes" }, blocks = { { host = "look", from = "Glass", to = "Your themes" } } },
         { title = "Accent and lettering", simple = true, rows = { "sharedFont", "sharedBar" }, blocks = { { host = "look", from = "Accent", to = "Lettering" } } },
         { title = "Your own theme", blocks = { { host = "look", from = "Make your own theme" } } },
         { title = "Theme by place", blocks = { { host = "look", from = "Theme by place" } } },

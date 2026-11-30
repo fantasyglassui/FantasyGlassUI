@@ -1679,7 +1679,7 @@ try("Talent tree", function()
 end)
 try("Theme palette", function()
     local function lum(c) return c[1] * 0.30 + c[2] * 0.59 + c[3] * 0.11 end
-    if #ns.themeOrder ~= 136 then error("expected 136 built-in themes, found " .. #ns.themeOrder) end
+    if #ns.themeOrder ~= 143 then error("expected 143 built-in themes, found " .. #ns.themeOrder) end
     local seen = {}
     for _, key in ipairs(ns.themeOrder) do
         if seen[key] then error("theme listed twice: " .. key) end
@@ -1738,7 +1738,7 @@ try("Setup offers every theme", function()
         local th = ns.themes[key]
         if not th.custom then if th.style == "GLASS" then glass = glass + 1 elseif th.style == "CELESTIAL" then celestial = celestial + 1 else fantasy = fantasy + 1 end end
     end
-    if glass ~= 43 or fantasy ~= 49 or celestial ~= 44 then error("expected 43 + 49 + 44 themes, found " .. glass .. " + " .. fantasy .. " + " .. celestial) end
+    if glass ~= 45 or fantasy ~= 52 or celestial ~= 46 then error("expected 45 + 52 + 46 themes, found " .. glass .. " + " .. fantasy .. " + " .. celestial) end
     -- (a family no longer has to fit four rows: the setup's grid scrolls, which is tested further down)
     ns.db.theme, ns.db.accent = "SMOKE", "AZURE"; ns:Retheme()
     ns:ShowSetup()
@@ -2172,7 +2172,7 @@ try("Look tab sections", function()
     local pk = page.themePicker
     local function listOf(fam) pk.family = fam; pk.Draw(); local out = {}; for i, k in ipairs(pk.list) do out[i] = k end return out end
     local glass, fantasy, skyG = listOf("GLASS"), listOf("FANTASY"), listOf("CELESTIAL")
-    if #glass ~= 43 or #fantasy ~= 49 or #skyG ~= 44 then error("expected 43 glass, 49 fantasy and 44 celestial tiles, got " .. #glass .. ", " .. #fantasy .. " and " .. #skyG) end
+    if #glass ~= 45 or #fantasy ~= 52 or #skyG ~= 46 then error("expected 45 glass, 52 fantasy and 46 celestial tiles, got " .. #glass .. ", " .. #fantasy .. " and " .. #skyG) end
     for _, k in ipairs(glass) do if ns.themes[k].style ~= "GLASS" then error("a fantasy theme is under Glass: " .. k) end end
     for _, k in ipairs(fantasy) do if ns.themes[k].style == "GLASS" or ns.themes[k].style == "CELESTIAL" or ns.themes[k].custom then error("wrong theme under Fantasy: " .. k) end end
     for _, k in ipairs(skyG) do if ns.themes[k].style ~= "CELESTIAL" then error("wrong theme under Celestial: " .. k) end end
@@ -2185,7 +2185,7 @@ try("Look tab sections", function()
     page.Refresh()
     local mine = listOf("MINE")
     if #mine ~= 1 or mine[1] ~= key then error("your own theme should be listed under Your themes") end
-    if #listOf("FANTASY") ~= 49 then error("your own fantasy theme must not be listed under Fantasy as well") end
+    if #listOf("FANTASY") ~= 52 then error("your own fantasy theme must not be listed under Fantasy as well") end
     ns:DeleteCustomTheme("Mine Own"); page.Refresh()
     -- the panel behind the action bars starts off, and the switch reaches the bars
     if ns.defaults.barPanel ~= false then error("the action bar panel should start off") end
@@ -10246,6 +10246,25 @@ try("14.0: profile codes and packs carry the planner's choices and the gold wind
     if ns.GoldWeightsIn({ gold = "x" }) then error("a broken weighting was taken in") end
     ns.root.profiles["FGUI14 code test"], ns.root.profiles["FGUI14 pack test"] = nil, nil
     ns.root.goldWeights, ns.db.plannerGroup = keepW, keepG
+end)
+try("14.0: holiday themes by date: the holiday's theme in its days, and yours again after", function()
+    if type(ns.CheckSeason) ~= "function" then error("no ns.CheckSeason") end
+    if ns.SeasonOn(12, 25) ~= "WINTERVEIL" or ns.SeasonOn(1, 1) ~= "WINTERVEIL" then error("Winter Veil crosses the new year") end
+    if ns.SeasonOn(10, 31) ~= "HALLOW" or ns.SeasonOn(2, 14) ~= "LOVE" or ns.SeasonOn(6, 24) ~= "MIDSUMMER" then error("the holidays") end
+    if ns.SeasonOn(4, 10) ~= nil then error("an ordinary day has no holiday") end
+    local keepT, keepA, keepOn, keepB = ns.db.theme, ns.db.accent, ns.db.seasonalThemes, ns.db.themeBeforeSeason
+    ns.db.theme, ns.db.seasonalThemes, ns.db.themeBeforeSeason = "OCEAN", true, nil
+    ns:CheckSeason(10, 31)
+    if ns.db.theme ~= "S_HALLOW" or ns.db.themeBeforeSeason ~= "OCEAN" then error("Hallow's End: " .. tostring(ns.db.theme)) end
+    ns:CheckSeason(11, 5)
+    if ns.db.theme ~= "OCEAN" or ns.db.themeBeforeSeason ~= nil then error("not put back after: " .. tostring(ns.db.theme)) end
+    ns:CheckSeason(10, 31); ns.db.theme = "JADE"                -- (picked another theme during the holiday)
+    ns:CheckSeason(11, 5)
+    if ns.db.theme ~= "JADE" then error("a theme picked during the holiday was replaced") end
+    ns.db.seasonalThemes = false
+    ns:CheckSeason(10, 31)
+    if ns.db.theme ~= "JADE" then error("off still changed the theme") end
+    ns.db.theme, ns.db.accent, ns.db.seasonalThemes, ns.db.themeBeforeSeason = keepT, keepA, keepOn, keepB
 end)
 try("14.0: bars take a little of the theme and keep their meaning; off gives the game's own colors", function()
     if type(ns.ThemeBar) ~= "function" then error("no ns.ThemeBar") end

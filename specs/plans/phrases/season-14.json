@@ -1,0 +1,102 @@
+{
+ "Glass: Love is in the Air (rose and plum)": [
+  "Glas: Liebe liegt in der Luft (Rose und Pflaume)",
+  "Verre : De l'amour dans l'air (rose et prune)",
+  "Cristal: Amor en el aire (rosa y ciruela)",
+  "Стекло: Любовная лихорадка (роза и слива)",
+  "Vidro: O Amor Está no Ar (rosa e ameixa)",
+  "Vetro: Amore nell'aria (rosa e prugna)",
+  "유리: 온누리에 사랑을 (장미와 자두)",
+  "玻璃：情人节（玫瑰与梅紫）"
+ ],
+ "Glass: Darkmoon Faire (purple tents, teal lights)": [
+  "Glas: Dunkelmond-Jahrmarkt (violette Zelte, türkise Lichter)",
+  "Verre : Foire de Sombrelune (tentes violettes, lumières turquoise)",
+  "Cristal: Feria de la Luna Negra (carpas moradas, luces turquesa)",
+  "Стекло: Ярмарка Новолуния (фиолетовые шатры, бирюзовые огни)",
+  "Vidro: Feira de Negraluna (tendas roxas, luzes turquesa)",
+  "Vetro: Fiera di Lunacupa (tende viola, luci turchesi)",
+  "유리: 다크문 축제 (보라 천막, 청록 불빛)",
+  "玻璃：暗月马戏团（紫色帐篷，青色灯光）"
+ ],
+ "Fantasy: Hallow's End (pumpkin and night)": [
+  "Fantasy: Schlotternächte (Kürbis und Nacht)",
+  "Fantasy : Sanssaint (citrouille et nuit)",
+  "Fantasía: Halloween (calabaza y noche)",
+  "Фэнтези: Тыквовин (тыква и ночь)",
+  "Fantasia: Noturnália (abóbora e noite)",
+  "Fantasy: Veglia delle Ombre (zucca e notte)",
+  "판타지: 할로윈 축제 (호박과 밤)",
+  "奇幻：万圣节（南瓜与夜色）"
+ ],
+ "Fantasy: Winter Veil (pine green and red)": [
+  "Fantasy: Winterhauch (Tannengrün und Rot)",
+  "Fantasy : Voile d'hiver (vert sapin et rouge)",
+  "Fantasía: Festival de Invierno (verde pino y rojo)",
+  "Фэнтези: Зимний Покров (хвойный зелёный и красный)",
+  "Fantasia: Véu de Inverno (verde pinho e vermelho)",
+  "Fantasy: Vigilia di Grande Inverno (verde pino e rosso)",
+  "판타지: 겨울맞이 축제 (전나무 초록과 빨강)",
+  "奇幻：冬幕节（松绿与红）"
+ ],
+ "Fantasy: Brewfest (barrel wood and ale)": [
+  "Fantasy: Braufest (Fassholz und Ale)",
+  "Fantasy : Fête des Brasseurs (bois de tonneau et bière)",
+  "Fantasía: Fiesta de la Cerveza (madera de barril y cerveza)",
+  "Фэнтези: Хмельной фестиваль (бочонок и эль)",
+  "Fantasia: CervaFest (madeira de barril e cerveja)",
+  "Fantasy: Festa della Birra (legno di botte e birra)",
+  "판타지: 가을 축제 (통나무와 맥주)",
+  "奇幻：美酒节（酒桶与麦酒）"
+ ],
+ "Celestial: Lunar Festival (red sky, lantern gold)": [
+  "Himmel: Mondfest (roter Himmel, Laternengold)",
+  "Céleste: Fête lunaire (ciel rouge, or des lanternes)",
+  "Celeste: Festival Lunar (cielo rojo, oro de farolillos)",
+  "Небо: Лунный фестиваль (красное небо, золото фонарей)",
+  "Celestial: Festival da Lua (céu vermelho, ouro das lanternas)",
+  "Celeste: Festival della Luna (cielo rosso, oro delle lanterne)",
+  "천상: 달의 축제 (붉은 하늘, 등불 금빛)",
+  "星空：春节（红色天空，灯笼金）"
+ ],
+ "Celestial: Midsummer (warm night, bonfire)": [
+  "Himmel: Sonnenwendfest (warme Nacht, Feuer)",
+  "Céleste: Solstice d'été (nuit chaude, feu de joie)",
+  "Celeste: Solsticio de Verano (noche cálida, hoguera)",
+  "Небо: Огненный солнцеворот (тёплая ночь, костёр)",
+  "Celestial: Solstício (noite quente, fogueira)",
+  "Celeste: Fuochi di Mezza Estate (notte calda, falò)",
+  "천상: 한여름 불꽃축제 (따뜻한 밤, 모닥불)",
+  "星空：仲夏火焰节（温暖夜晚，篝火）"
+ ],
+ "Seasonal": [
+  "Jahreszeiten",
+  "Saisonniers",
+  "De temporada",
+  "Сезонные",
+  "Sazonais",
+  "Stagionali",
+  "계절",
+  "节日"
+ ],
+ "Holiday themes by date": [
+  "Feiertags-Themes nach Datum",
+  "Thèmes de fête selon la date",
+  "Temas festivos según la fecha",
+  "Праздничные темы по дате",
+  "Temas de festas pela data",
+  "Temi delle festività per data",
+  "날짜별 축제 테마",
+  "按日期使用节日主题"
+ ],
+ "During Winter Veil, Love is in the Air, the Lunar Festival, Midsummer, Brewfest and Hallow's End the add-on wears that holiday's theme, and afterwards the one you had. Darkmoon Faire's is in the Seasonal list to pick yourself.": [
+  "Während Winterhauch, Liebe liegt in der Luft, Mondfest, Sonnenwendfest, Braufest und Schlotternächten trägt das Add-on das Theme des Festes und danach wieder deins. Das des Dunkelmond-Jahrmarkts findest du zum Auswählen in der Liste Jahreszeiten.",
+  "Pendant le Voile d'hiver, De l'amour dans l'air, la Fête lunaire, le Solstice d'été, la Fête des Brasseurs et Sanssaint, l'add-on porte le thème de la fête, puis reprend le tien. Celui de la Foire de Sombrelune est dans la liste Saisonniers, à choisir toi-même.",
+  "Durante el Festival de Invierno, Amor en el aire, el Festival Lunar, el Solsticio de Verano, la Fiesta de la Cerveza y Halloween, el accesorio usa el tema de la fiesta y después vuelve el tuyo. El de la Feria de la Luna Negra está en la lista De temporada para elegirlo tú.",
+  "Во время Зимнего Покрова, Любовной лихорадки, Лунного фестиваля, Огненного солнцеворота, Хмельного фестиваля и Тыквовина аддон надевает тему праздника, а потом возвращает твою. Тему Ярмарки Новолуния можно выбрать в списке «Сезонные».",
+  "Durante o Véu de Inverno, O Amor Está no Ar, o Festival da Lua, o Solstício, a CervaFest e a Noturnália, o addon usa o tema da festa e depois volta o seu. O da Feira de Negraluna está na lista Sazonais para você escolher.",
+  "Durante la Vigilia di Grande Inverno, Amore nell'aria, il Festival della Luna, i Fuochi di Mezza Estate, la Festa della Birra e la Veglia delle Ombre l'add-on usa il tema della festa, poi torna il tuo. Quello della Fiera di Lunacupa è nella lista Stagionali da scegliere tu.",
+  "겨울맞이 축제, 온누리에 사랑을, 달의 축제, 한여름 불꽃축제, 가을 축제, 할로윈 축제 동안에는 그 축제의 테마를 쓰고, 끝나면 원래 테마로 돌아갑니다. 다크문 축제 테마는 계절 목록에서 직접 고르세요.",
+  "在冬幕节、情人节、春节、仲夏火焰节、美酒节和万圣节期间，插件会换上节日主题，结束后换回你原来的主题。暗月马戏团的主题在“节日”列表中自行选择。"
+ ]
+}

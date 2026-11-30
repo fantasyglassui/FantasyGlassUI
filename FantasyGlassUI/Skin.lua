@@ -917,10 +917,10 @@ end
 -- 14.0 (idea 13): a sky feature by the theme's name, drawn faintly in the accent in a large window's top-left
 -- corner: 0 a moon, 1 an aurora, 2 a nebula, 3 a sun's glow (skyfeatures.tga); nil for a plain night.
 local SKY_WORDS = {
-    { 0, { "moon", "ashenvale", "hyjal" } },
+    { 0, { "moon", "ashenvale", "hyjal", "lunar" } },
     { 1, { "aurora", "spirit lights", "fel sky", "felwood", "naxxramas" } },
     { 2, { "nebula", "void", "arcane", "deep space", "dusk", "opaline", "shen'dralas" } },
-    { 3, { "solstice", "dawn", "desert", "evening star", "eclipse", "zenith", "comet", "gilded" } },
+    { 3, { "solstice", "dawn", "desert", "evening star", "eclipse", "zenith", "comet", "gilded", "midsummer" } },
 }
 function ns.SkyFeature(key)
     key = key or (ns.db and ns.CelestialFor and ns.CelestialFor(ns.db.theme))
