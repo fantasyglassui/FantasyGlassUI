@@ -10001,6 +10001,35 @@ try("Nameplates: our own bar stands in for the game's, and takes what the game p
     bar:SetStatusBarColor(0.9, 0.1, 0.1)
     if env.hooksecurefunc and got ~= nil and got ~= 0.9 then error("the color was not passed on") end
 end)
+try("13.5.21: in Starcut's diamond the portrait is the picture, cut to it, not the square 3D model", function()
+    local f = env.FantasyGlassUI_Target
+    if not (f and f.portrait and ns.ufPortraitTest) then error("no target frame or portrait test hook") end
+    local p = f.portrait
+    local state = {}
+    local function Track(obj, name)                          -- (this harness's IsShown doesn't keep state: the calls do)
+        local show, hide = obj.Show, obj.Hide
+        obj.Show = function(self, ...) state[name] = true; return show(self, ...) end
+        obj.Hide = function(self, ...) state[name] = false; return hide(self, ...) end
+        return function() obj.Show, obj.Hide = show, hide end
+    end
+    local undoM, undoT = Track(p.model, "model"), Track(p.tex, "tex")
+    local keep = { env.UnitExists, env.UnitIsVisible, env.UnitIsPlayer, ns.db.ufPortrait, p.scSize, f.showcase, p.IsShown }
+    env.UnitExists = function() return true end
+    env.UnitIsVisible = function() return true end
+    env.UnitIsPlayer = function() return false end
+    p.IsShown = function() return true end
+    ns.db.ufPortrait, f.showcase = "3D", nil
+    p.scSize = 40
+    ns.ufPortraitTest(f)
+    local inDiamond = { state.model, state.tex }
+    p.scSize = false                                         -- (this harness answers a missing field with a stand-in)
+    ns.ufPortraitTest(f)
+    local inBox = { state.model, state.tex }
+    env.UnitExists, env.UnitIsVisible, env.UnitIsPlayer, ns.db.ufPortrait, p.scSize, f.showcase, p.IsShown = keep[1], keep[2], keep[3], keep[4], keep[5], keep[6], keep[7]
+    undoM(); undoT()
+    if inDiamond[1] or not inDiamond[2] then error("Starcut's diamond shows the picture, not the model") end
+    if not inBox[1] or inBox[2] then error("out of Starcut, 3D is the model") end
+end)
 try("13.5.19: a menu the game builds through its compositor is painted behind, never touched for CreateTexture", function()
     if not (ns.menuTest and ns.MenuComposited) then error("no menu test hooks") end
     local menu = env.CreateFrame("Frame", nil, env.UIParent)

@@ -418,7 +418,9 @@ local function UpdatePortrait(f)
 
     -- (13.5.12) with class emblems, a unit with no class of ours (a mob, an NPC) shows its 3D model, not the flat picture
     local classless = style == "CLASS" and not ns.Yes(UnitIsPlayer(unit))
-    if (style == "3D" or classless) and ns.Yes(UnitIsVisible(unit)) then
+    -- (13.5.21) in Starcut's diamond (p.scSize) the picture stands in for the 3D model: a model can't be cut to the
+    -- diamond and sat in it as a square; the picture, cut to it, fills it
+    if (style == "3D" or classless) and not p.scSize and ns.Yes(UnitIsVisible(unit)) then
         p.model:Show()
         p.model:ClearModel()
         p.model:SetUnit(unit)
@@ -442,6 +444,7 @@ local function UpdatePortrait(f)
     p.tex:SetVertexColor(1, 1, 1)
     p.tex:Show()
 end
+ns.ufPortraitTest = UpdatePortrait
 
 ------------------------------------------------------------------------------------------
 -- Updates

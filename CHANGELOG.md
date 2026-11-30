@@ -2,6 +2,12 @@
 
 The releases published on CurseForge. Each lists what changed since the release before it.
 
+## 13.5.21
+
+- Starcut portraits: with 3D chosen (or a classless unit under Class emblem), the diamond shows the game's portrait
+  picture, cut to the diamond, in place of the 3D model: the game can't cut a model to a shape, and a square model in
+  a diamond looked out of place. Out of Starcut, 3D is the live model as before.
+
 ## 13.5.20
 
 - Starcut portraits: 13.5.19 sized the 3D model to S/sqrt(2), the diamond's own side, not the largest square inside
