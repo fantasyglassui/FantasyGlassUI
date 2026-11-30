@@ -203,7 +203,10 @@ local function ScPortrait(f, S, mirror)
     p.tex:SetPoint("TOPLEFT", p, "TOPLEFT", 2, -2); p.tex:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT", -2, 2)
     ScMasked(p.tex, s.mask, true)
     p.model:ClearAllPoints()
-    p.model:SetPoint("TOPLEFT", p, "TOPLEFT", S / 4 + 1, -(S / 4 + 1)); p.model:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT", -(S / 4 + 1), S / 4 + 1)
+    -- (13.5.19) the largest square inside the diamond: its side S/sqrt(2), so S(1 - 1/sqrt(2))/2 in from each edge
+    -- (it used S/4, half the diamond across); a hair more keeps it inside the diamond's rim line
+    local inset = math.floor(S * (1 - 1 / math.sqrt(2)) / 2 + 0.5) + 1
+    p.model:SetPoint("TOPLEFT", p, "TOPLEFT", inset, -inset); p.model:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT", -inset, inset)
     if (ns.db.ufPortrait or "3D") == "CLASS" then EmblemMake(f) else EmblemFill(f) end   -- the emblem fills the whole diamond
     if s.top then
         local side = mirror and "RIGHT" or "LEFT"

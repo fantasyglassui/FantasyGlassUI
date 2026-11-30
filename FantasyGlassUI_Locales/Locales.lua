@@ -21,6 +21,8 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Fixed a Lua error when a right-click menu opened from a list (Use of function 'CreateTexture' is disallowed): those menus are skinned without touching them."] = "Ein Lua-Fehler beim Öffnen eines Rechtsklickmenüs aus einer Liste ist behoben (Use of function 'CreateTexture' is disallowed): Diese Menüs werden gestaltet, ohne sie anzufassen.",
+    ["Starcut: the 3D portrait fills the largest square that fits in the diamond, instead of a small one in its middle."] = "Starcut: Das 3D-Porträt füllt das größte Quadrat, das in die Raute passt, statt eines kleinen in ihrer Mitte.",
     ["Fixed a Lua error from the game's minimap when new mail arrived."] = "Ein Lua-Fehler der Minikarte des Spiels bei neuer Post ist behoben.",
     ["Class quests in the guides: a Skyborne druid gets the Windborne steps of the Great Cat Spirit, every class step shows only to the races that can take it, and no quest is listed twice."] = "Klassenquests in den Guides: Ein Skyborne-Druide bekommt die Windborne-Schritte des Großen Katzengeists, jeder Klassenschritt erscheint nur für die Völker, die ihn annehmen können, und keine Quest steht doppelt da.",
     ["The built-in guides now include your class quests: pets, forms, totems, demons, stances and the rest, each chain at the level it opens. Only your class sees them, and Plan class quests in the planner window switches them off."] = "Die mitgelieferten Guides enthalten jetzt deine Klassenquests: Begleiter, Gestalten, Totems, Dämonen, Haltungen und den Rest, jede Kette auf der Stufe, auf der sie beginnt. Nur deine Klasse sieht sie, und „Klassenquests planen“ im Planerfenster schaltet sie aus.",
@@ -3994,6 +3996,8 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Fixed a Lua error when a right-click menu opened from a list (Use of function 'CreateTexture' is disallowed): those menus are skinned without touching them."] = "Correction d'une erreur Lua à l'ouverture d'un menu contextuel depuis une liste (Use of function 'CreateTexture' is disallowed) : ces menus sont habillés sans y toucher.",
+    ["Starcut: the 3D portrait fills the largest square that fits in the diamond, instead of a small one in its middle."] = "Starcut : le portrait 3D remplit le plus grand carré qui tient dans le losange, au lieu d'un petit en son centre.",
     ["Fixed a Lua error from the game's minimap when new mail arrived."] = "Correction d'une erreur Lua de la minicarte du jeu à l'arrivée d'un nouveau courrier.",
     ["Class quests in the guides: a Skyborne druid gets the Windborne steps of the Great Cat Spirit, every class step shows only to the races that can take it, and no quest is listed twice."] = "Quêtes de classe dans les guides : un druide Skyborne obtient les étapes Windborne du Grand esprit du chat, chaque étape de classe ne s'affiche que pour les races qui peuvent la prendre, et aucune quête n'apparaît deux fois.",
     ["The built-in guides now include your class quests: pets, forms, totems, demons, stances and the rest, each chain at the level it opens. Only your class sees them, and Plan class quests in the planner window switches them off."] = "Les guides fournis incluent maintenant vos quêtes de classe : familiers, formes, totems, démons, postures et le reste, chaque chaîne au niveau où elle s'ouvre. Seule votre classe les voit, et Planifier les quêtes de classe dans la fenêtre du planificateur les désactive.",
@@ -7967,6 +7971,8 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Fixed a Lua error when a right-click menu opened from a list (Use of function 'CreateTexture' is disallowed): those menus are skinned without touching them."] = "Corregido un error de Lua al abrir un menú contextual desde una lista (Use of function 'CreateTexture' is disallowed): esos menús se decoran sin tocarlos.",
+    ["Starcut: the 3D portrait fills the largest square that fits in the diamond, instead of a small one in its middle."] = "Starcut: el retrato 3D llena el cuadrado más grande que cabe en el rombo, en lugar de uno pequeño en su centro.",
     ["Fixed a Lua error from the game's minimap when new mail arrived."] = "Corregido un error de Lua del minimapa del juego al llegar correo nuevo.",
     ["Class quests in the guides: a Skyborne druid gets the Windborne steps of the Great Cat Spirit, every class step shows only to the races that can take it, and no quest is listed twice."] = "Misiones de clase en las guías: un druida Skyborne recibe los pasos Windborne del Gran espíritu felino, cada paso de clase solo aparece para las razas que pueden tomarlo y ninguna misión sale dos veces.",
     ["The built-in guides now include your class quests: pets, forms, totems, demons, stances and the rest, each chain at the level it opens. Only your class sees them, and Plan class quests in the planner window switches them off."] = "Las guías incluidas ahora traen tus misiones de clase: mascotas, formas, tótems, demonios, actitudes y el resto, cada cadena en el nivel en que se abre. Solo tu clase las ve, y Planificar misiones de clase en la ventana del planificador las desactiva.",
@@ -11943,6 +11949,8 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Fixed a Lua error when a right-click menu opened from a list (Use of function 'CreateTexture' is disallowed): those menus are skinned without touching them."] = "Исправлена ошибка Lua при открытии контекстного меню из списка (Use of function 'CreateTexture' is disallowed): такие меню оформляются, не затрагивая их самих.",
+    ["Starcut: the 3D portrait fills the largest square that fits in the diamond, instead of a small one in its middle."] = "Starcut: 3D-портрет занимает самый большой квадрат, который помещается в ромб, а не маленький в его центре.",
     ["Fixed a Lua error from the game's minimap when new mail arrived."] = "Исправлена ошибка Lua миникарты игры при получении новой почты.",
     ["Class quests in the guides: a Skyborne druid gets the Windborne steps of the Great Cat Spirit, every class step shows only to the races that can take it, and no quest is listed twice."] = "Классовые задания в гайдах: друид Skyborne получает шаги Windborne цепочки Великого духа кошки, каждый классовый шаг виден только тем расам, которые могут его взять, и ни одно задание не повторяется.",
     ["The built-in guides now include your class quests: pets, forms, totems, demons, stances and the rest, each chain at the level it opens. Only your class sees them, and Plan class quests in the planner window switches them off."] = "Встроенные гайды теперь включают классовые задания: питомцы, облики, тотемы, демоны, стойки и всё остальное, каждая цепочка — на уровне, где она открывается. Их видит только ваш класс, а «Планировать классовые задания» в окне планировщика их отключает.",
@@ -15916,6 +15924,8 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Fixed a Lua error when a right-click menu opened from a list (Use of function 'CreateTexture' is disallowed): those menus are skinned without touching them."] = "Corrigido um erro de Lua ao abrir um menu de botão direito a partir de uma lista (Use of function 'CreateTexture' is disallowed): esses menus são estilizados sem mexer neles.",
+    ["Starcut: the 3D portrait fills the largest square that fits in the diamond, instead of a small one in its middle."] = "Starcut: o retrato 3D preenche o maior quadrado que cabe no losango, em vez de um pequeno no meio.",
     ["Fixed a Lua error from the game's minimap when new mail arrived."] = "Corrigido um erro de Lua do minimapa do jogo quando chegava correio novo.",
     ["Class quests in the guides: a Skyborne druid gets the Windborne steps of the Great Cat Spirit, every class step shows only to the races that can take it, and no quest is listed twice."] = "Missões de classe nos guias: um druida Skyborne recebe os passos Windborne do Grande Espírito Felino, cada passo de classe aparece só para as raças que podem pegá-lo e nenhuma missão aparece duas vezes.",
     ["The built-in guides now include your class quests: pets, forms, totems, demons, stances and the rest, each chain at the level it opens. Only your class sees them, and Plan class quests in the planner window switches them off."] = "Os guias incluídos agora têm suas missões de classe: mascotes, formas, totens, demônios, posturas e o resto, cada cadeia no nível em que começa. Só a sua classe as vê, e Planejar missões de classe na janela do planejador as desliga.",
@@ -19889,6 +19899,8 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Fixed a Lua error when a right-click menu opened from a list (Use of function 'CreateTexture' is disallowed): those menus are skinned without touching them."] = "Corretto un errore Lua all'apertura di un menu contestuale da un elenco (Use of function 'CreateTexture' is disallowed): questi menu vengono decorati senza toccarli.",
+    ["Starcut: the 3D portrait fills the largest square that fits in the diamond, instead of a small one in its middle."] = "Starcut: il ritratto 3D riempie il quadrato più grande che entra nel rombo, invece di uno piccolo al centro.",
     ["Fixed a Lua error from the game's minimap when new mail arrived."] = "Corretto un errore Lua della minimappa del gioco all'arrivo di nuova posta.",
     ["Class quests in the guides: a Skyborne druid gets the Windborne steps of the Great Cat Spirit, every class step shows only to the races that can take it, and no quest is listed twice."] = "Missioni di classe nelle guide: un druido Skyborne riceve i passi Windborne del Grande spirito del gatto, ogni passo di classe compare solo alle razze che possono prenderlo e nessuna missione è elencata due volte.",
     ["The built-in guides now include your class quests: pets, forms, totems, demons, stances and the rest, each chain at the level it opens. Only your class sees them, and Plan class quests in the planner window switches them off."] = "Le guide incluse ora contengono le missioni di classe: famigli, forme, totem, demoni, posture e il resto, ogni catena al livello in cui si apre. Le vede solo la tua classe, e Pianifica le missioni di classe nella finestra del pianificatore le disattiva.",
@@ -23862,6 +23874,8 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Fixed a Lua error when a right-click menu opened from a list (Use of function 'CreateTexture' is disallowed): those menus are skinned without touching them."] = "목록에서 우클릭 메뉴를 열 때 나던 Lua 오류(Use of function 'CreateTexture' is disallowed)를 고쳤습니다: 이런 메뉴는 건드리지 않고 꾸밉니다.",
+    ["Starcut: the 3D portrait fills the largest square that fits in the diamond, instead of a small one in its middle."] = "Starcut: 3D 초상화가 마름모 가운데의 작은 사각형 대신 마름모에 들어가는 가장 큰 사각형을 채웁니다.",
     ["Fixed a Lua error from the game's minimap when new mail arrived."] = "새 우편이 도착할 때 게임 미니맵에서 나던 Lua 오류를 고쳤습니다.",
     ["Class quests in the guides: a Skyborne druid gets the Windborne steps of the Great Cat Spirit, every class step shows only to the races that can take it, and no quest is listed twice."] = "가이드의 직업 퀘스트: Skyborne 드루이드는 위대한 고양이 정령의 Windborne 단계를 받고, 각 직업 단계는 받을 수 있는 종족에게만 보이며, 같은 퀘스트가 두 번 나오지 않습니다.",
     ["The built-in guides now include your class quests: pets, forms, totems, demons, stances and the rest, each chain at the level it opens. Only your class sees them, and Plan class quests in the planner window switches them off."] = "기본 제공 가이드에 이제 직업 퀘스트가 들어 있습니다: 소환수, 변신, 토템, 악마, 태세 등 각 연계 퀘스트가 열리는 레벨에 배치됩니다. 자기 직업에만 보이며, 플래너 창의 '직업 퀘스트 계획'으로 끌 수 있습니다.",
@@ -27838,6 +27852,8 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Fixed a Lua error when a right-click menu opened from a list (Use of function 'CreateTexture' is disallowed): those menus are skinned without touching them."] = "修复了从列表打开右键菜单时出现的 Lua 错误（Use of function 'CreateTexture' is disallowed）：这类菜单现在在不触碰其本身的情况下进行美化。",
+    ["Starcut: the 3D portrait fills the largest square that fits in the diamond, instead of a small one in its middle."] = "Starcut：3D 头像现在填满菱形中能容纳的最大正方形，而不是中间的小方块。",
     ["Fixed a Lua error from the game's minimap when new mail arrived."] = "修复了收到新邮件时游戏小地图出现的 Lua 错误。",
     ["Class quests in the guides: a Skyborne druid gets the Windborne steps of the Great Cat Spirit, every class step shows only to the races that can take it, and no quest is listed twice."] = "指南中的职业任务：Skyborne 德鲁伊会得到伟大猫之灵的 Windborne 步骤，每个职业步骤只对能接取的种族显示，任务也不会重复出现。",
     ["The built-in guides now include your class quests: pets, forms, totems, demons, stances and the rest, each chain at the level it opens. Only your class sees them, and Plan class quests in the planner window switches them off."] = "内置指南现在包含你的职业任务：宠物、形态、图腾、恶魔、姿态等，每条任务链都在开放的等级出现。只有你的职业能看到，在规划器窗口中关闭“规划职业任务”即可关掉它们。",

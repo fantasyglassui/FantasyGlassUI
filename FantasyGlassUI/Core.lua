@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 _G.FantasyGlassUI = ns
-ns.version = "13.5.18"
+ns.version = "13.5.19"
 ns.author = "DustyMouse"
 
 ns.modules = {}
@@ -1698,6 +1698,7 @@ end
 
 -- What's new: shown once after an update (never on a first install, where the setup opens instead).
 ns.whatsNew = {
+    { "13.5.19", { "Fixed a Lua error when a right-click menu opened from a list (Use of function 'CreateTexture' is disallowed): those menus are skinned without touching them.", "Starcut: the 3D portrait fills the largest square that fits in the diamond, instead of a small one in its middle." } },
     { "13.5.18", { "Fixed a Lua error from the game's minimap when new mail arrived." } },
     { "13.5.17", { "Class quests in the guides: a Skyborne druid gets the Windborne steps of the Great Cat Spirit, every class step shows only to the races that can take it, and no quest is listed twice." } },
     { "13.5.16", { "The built-in guides now include your class quests: pets, forms, totems, demons, stances and the rest, each chain at the level it opens. Only your class sees them, and Plan class quests in the planner window switches them off." } },

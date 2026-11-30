@@ -1,0 +1,12 @@
+{
+  "Fixed a Lua error when a right-click menu opened from a list (Use of function 'CreateTexture' is disallowed): those menus are skinned without touching them.": [
+    "Ein Lua-Fehler beim Öffnen eines Rechtsklickmenüs aus einer Liste ist behoben (Use of function 'CreateTexture' is disallowed): Diese Menüs werden gestaltet, ohne sie anzufassen.",
+    "Correction d'une erreur Lua à l'ouverture d'un menu contextuel depuis une liste (Use of function 'CreateTexture' is disallowed) : ces menus sont habillés sans y toucher.",
+    "Corregido un error de Lua al abrir un menú contextual desde una lista (Use of function 'CreateTexture' is disallowed): esos menús se decoran sin tocarlos.",
+    "Исправлена ошибка Lua при открытии контекстного меню из списка (Use of function 'CreateTexture' is disallowed): такие меню оформляются, не затрагивая их самих.",
+    "Corrigido um erro de Lua ao abrir um menu de botão direito a partir de uma lista (Use of function 'CreateTexture' is disallowed): esses menus são estilizados sem mexer neles.",
+    "Corretto un errore Lua all'apertura di un menu contestuale da un elenco (Use of function 'CreateTexture' is disallowed): questi menu vengono decorati senza toccarli.",
+    "목록에서 우클릭 메뉴를 열 때 나던 Lua 오류(Use of function 'CreateTexture' is disallowed)를 고쳤습니다: 이런 메뉴는 건드리지 않고 꾸밉니다.",
+    "修复了从列表打开右键菜单时出现的 Lua 错误（Use of function 'CreateTexture' is disallowed）：这类菜单现在在不触碰其本身的情况下进行美化。"
+  ]
+}

@@ -55,19 +55,37 @@ ns:NewModule("windows", function()
     -- second and painted.
     local seen = setmetatable({}, { __mode = "k" })
     local MENU_ART = { "NineSlice", "Background", "Bg", "Border", "Backdrop", "MenuBackdrop" }
+    -- (13.5.19) A menu the game builds through its compositor (a list's right-click menu: MenuProxyTemplate) wraps
+    -- the frame so that even looking up CreateTexture on it is an error. Such a frame is told by its metatable (an
+    -- __index function, where a plain frame's is a table); it is painted on a frame of ours behind its contents.
+    local function Composited(menu)
+        if rawget(menu, "isMenuProxy") then return true end
+        local ok, mt = pcall(getmetatable, menu)
+        return ok and type(mt) == "table" and type(rawget(mt, "__index")) == "function"
+    end
+    ns.MenuComposited = Composited
     local function PaintMenu(menu)
         if type(menu) ~= "table" or not menu.GetRegions or (menu.IsForbidden and menu:IsForbidden()) then return end
+        local wrapped = Composited(menu)
         for _, k in ipairs(MENU_ART) do
-            local o = menu[k]
+            local o = rawget(menu, k) or (not wrapped and menu[k]) or nil
             if type(o) == "table" and not o.sui and o.SetAlpha then o:SetAlpha(0) end
         end
         ns:StripArt(menu)                    -- any art drawn straight on the menu (ours is tagged and kept)
         if not seen[menu] then
             seen[menu] = true
-            ns:PaintPanel(menu, 0.98, true)
+            if wrapped then
+                local back = CreateFrame("Frame", nil, menu)   -- (a child: shown and hidden with the menu)
+                back:SetAllPoints(menu)
+                back:SetFrameLevel(menu:GetFrameLevel())       -- (under the menu's entries, which sit a level up)
+                ns:PaintPanel(back, 0.98, true)
+            else
+                ns:PaintPanel(menu, 0.98, true)
+            end
         end
     end
 
+    ns.menuTest = { Paint = PaintMenu }
     -- older dropdown lists
     for i = 1, 3 do
         local list = _G["DropDownList" .. i]

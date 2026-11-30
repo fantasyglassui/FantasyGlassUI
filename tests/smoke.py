@@ -10001,6 +10001,27 @@ try("Nameplates: our own bar stands in for the game's, and takes what the game p
     bar:SetStatusBarColor(0.9, 0.1, 0.1)
     if env.hooksecurefunc and got ~= nil and got ~= 0.9 then error("the color was not passed on") end
 end)
+try("13.5.19: a menu the game builds through its compositor is painted behind, never touched for CreateTexture", function()
+    if not (ns.menuTest and ns.MenuComposited) then error("no menu test hooks") end
+    local menu = env.CreateFrame("Frame", nil, env.UIParent)
+    local plain = getmetatable(menu)
+    local base = type(plain) == "table" and plain.__index
+    local touched = {}
+    local bad = { CreateTexture = true, CreateFontString = true, CreateLine = true, CreateMaskTexture = true, CreateAnimationGroup = true, SetForbidden = true }
+    local wrapped = setmetatable({}, { __index = function(_, k)
+        if bad[k] then touched[#touched + 1] = k; error("Use of function '" .. k .. "' is disallowed. (Index)") end
+        local v = rawget(menu, k)
+        if v ~= nil then return v end
+        if type(base) == "table" then return base[k] elseif type(base) == "function" then return base(menu, k) end
+    end })
+    for k, v in pairs(menu) do rawset(wrapped, k, v) end
+    rawset(wrapped, "isMenuProxy", true)
+    if not ns.MenuComposited(wrapped) then error("a compositor menu is told by its metatable") end
+    if type(base) == "table" and ns.MenuComposited(menu) then error("a plain frame is not a compositor menu") end   -- (the game's frames index a table; this harness's a function)
+    local ok, err = pcall(ns.menuTest.Paint, wrapped)
+    if #touched > 0 then error("the compositor menu was asked for " .. touched[1]) end
+    if not ok and not tostring(err):find("GetFrameLevel") then error("painting the compositor menu: " .. tostring(err)) end
+end)
 try("13.5.18: the minimap's button strip can be asked to lay out (the game's mail icon does)", function()
     local strip = ns.minimapStrip
     if strip == nil then return end                          -- (the minimap skin is off in this run)
