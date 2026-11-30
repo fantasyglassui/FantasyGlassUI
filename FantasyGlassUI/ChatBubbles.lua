@@ -28,6 +28,7 @@ ns:NewModule("chatBubbles", function()
 
     -- who said what, so a bubble can be given its speaker's name
     local recent = {}
+    local said, saidN = {}, 0                               -- (14.0) when each speaker last said each line
     local ev = CreateFrame("Frame")
     for _, e in ipairs({ "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_PARTY", "CHAT_MSG_PARTY_LEADER", "CHAT_MSG_RAID",
                          "CHAT_MSG_RAID_LEADER", "CHAT_MSG_MONSTER_SAY", "CHAT_MSG_MONSTER_YELL", "CHAT_MSG_MONSTER_PARTY" }) do
@@ -41,7 +42,16 @@ ns:NewModule("chatBubbles", function()
             if ok and type(token) == "string" then class = token end
         end
         local kind = type(event) == "string" and event:gsub("^CHAT_MSG_", "") or nil
-        recent[text] = { name = (sender:gsub("%-.*$", "")), class = class, at = GetTime(), kind = kind }
+        local now = GetTime()
+        local key = sender .. "\1" .. text                   -- (14.0) the same line from the same speaker again soon:
+        local again = said[key] and (now - said[key] < 60) or false   -- a repeat within a minute, shown quietly
+        said[key] = now
+        saidN = saidN + 1
+        if saidN > 200 then
+            for k, at in pairs(said) do if now - at > 60 then said[k] = nil end end
+            saidN = 0
+        end
+        recent[text] = { name = (sender:gsub("%-.*$", "")), class = class, at = now, kind = kind, again = again }
     end))
     -- Bubbles only appear when someone speaks, so the look below runs for a while after a line is
     -- heard and sleeps the rest of the time. (Any chat line wakes it, even one the add-on can't read.)
@@ -102,6 +112,19 @@ ns:NewModule("chatBubbles", function()
         return table.concat(out), true
     end
     ns.BubbleLightName = LightName
+
+    -- (14.0, bubble idea 2) A line said again within a minute (ads repeat slower than the chat filter's 10 s) shrinks to its first words
+    -- and "...", a little see-through. Cut on a whole letter (UTF-8). Off with bubbleQuietRepeats = false.
+    local QUIET_LEN = 32
+    local function Quiet(text)
+        if type(text) ~= "string" or #text <= QUIET_LEN + 4 then return text end
+        local cut = QUIET_LEN
+        while cut > 1 and text:byte(cut + 1) and text:byte(cut + 1) >= 128 and text:byte(cut + 1) < 192 do cut = cut - 1 end
+        local head = text:sub(1, cut):gsub("%s+%S*$", "")
+        if head == "" then head = text:sub(1, cut) end
+        return head .. "\226\128\166"
+    end
+    ns.BubbleQuiet = Quiet
 
     -- (13.5.23) The channel's own color (the game's chat colors), for every kind but a plain say,
     -- which keeps the theme's colors; an NPC's say is the theme's too, with its name in gold.
@@ -406,9 +429,12 @@ ns:NewModule("chatBubbles", function()
         if not holder.suiBubble then Dress(holder, str) end
         ns:StripArt(holder)                                 -- Blizzard's bubble and tail (ours are tagged and kept)
         local size = tonumber(ns.db.bubbleFont) or 13
-        if holder.suiFontSize ~= size or holder.suiFontScale ~= ns.fontScale then    -- (only when it changed: this runs ten times a second)
-            holder.suiFontSize, holder.suiFontScale = size, ns.fontScale
-            ns:Font(str, size)
+        local okT, said = pcall(str.GetText, str)
+        local boss = okT and type(said) == "string" and not ns:IsSecret(said) and recent[said] and recent[said].kind == "MONSTER_YELL"
+        boss = boss and ns.db.bubbleBossBig ~= false or false
+        if holder.suiFontSize ~= size or holder.suiFontScale ~= ns.fontScale or holder.suiBoss ~= boss then    -- (only when it changed: this runs ten times a second)
+            holder.suiFontSize, holder.suiFontScale, holder.suiBoss = size, ns.fontScale, boss
+            if boss then ns:Font(str, size + 3, true) else ns:Font(str, size) end   -- (14.0) a boss's yell: bigger, in the heading face
         end
 
         -- (13.5.23) what is said: a new line pops in (a yell shakes); letters the fonts can't draw go
@@ -418,6 +444,9 @@ ns:NewModule("chatBubbles", function()
             who = recent[text]
             if text ~= holder.suiText then                   -- (a new line, or the game reused the bubble)
                 local clean = Drawable(text)
+                local quiet = who and who.again and ns.db.bubbleQuietRepeats ~= false
+                if quiet then clean = Quiet(clean ~= "" and clean or text) end
+                holder.suiQuiet = quiet
                 local lit, mine = LightName(clean ~= "" and clean or text)
                 if mine then clean = lit end
                 if clean ~= text and clean ~= "" then
@@ -437,10 +466,27 @@ ns:NewModule("chatBubbles", function()
             if who and GetTime() - who.at >= 20 then who = nil end
         end
 
+        -- (14.0, bubble idea 16) in a fight, all but boss yells and your group's lines step back
+        local k = who and who.kind
+        local keep = k == "MONSTER_YELL" or k == "PARTY" or k == "PARTY_LEADER" or k == "RAID" or k == "RAID_LEADER" or k == "MONSTER_PARTY"
+        local fight = ns.db.bubbleCombatQuiet ~= false and not keep and ns.Yes(UnitAffectingCombat and UnitAffectingCombat("player"))
+        local want = (fight and 0.4) or (holder.suiQuiet and 0.6) or 1
+        if holder.suiAlphaWant ~= want then holder.suiAlphaWant = want; pcall(holder.SetAlpha, holder, want) end
+
+        -- (14.0, bubble idea 34) a boss yell that names you: a red flash and the raid warning sound, once
+        if holder.suiMine and k == "MONSTER_YELL" and holder.suiWarned ~= holder.suiText then
+            holder.suiWarned = holder.suiText
+            holder.suiBossNamed = true
+            if PlaySound then pcall(PlaySound, (SOUNDKIT and SOUNDKIT.RAID_WARNING) or 8959, "Master") end
+        elseif not holder.suiMine then
+            holder.suiBossNamed = nil
+        end
+
         -- the words in the theme's light text; the kind of speech in the rim, tail and glow
         local kind = who and who.kind or nil
-        if holder.suiKind ~= kind or holder.suiGen ~= themeGen or holder.suiStarcut ~= ns.StarcutOn() or holder.suiMineShown ~= holder.suiMine then
-            holder.suiKind, holder.suiGen, holder.suiStarcut, holder.suiMineShown = kind, themeGen, ns.StarcutOn(), holder.suiMine
+        local mineLook = holder.suiMine and (holder.suiBossNamed and "boss" or "me") or nil
+        if holder.suiKind ~= kind or holder.suiGen ~= themeGen or holder.suiStarcut ~= ns.StarcutOn() or holder.suiMineShown ~= mineLook then
+            holder.suiKind, holder.suiGen, holder.suiStarcut, holder.suiMineShown = kind, themeGen, ns.StarcutOn(), mineLook
             local tr, tg, tb = RoleRGB("text")
             pcall(str.SetTextColor, str, tr, tg, tb)
             local cr, cg, cb = KindColor(kind)
@@ -451,9 +497,9 @@ ns:NewModule("chatBubbles", function()
             end
             local halo = holder.suiHalo
             if halo then
-                if holder.suiMine then                         -- (14.0) your name: the glow in your accent, pulsing
-                    local a = ns.theme.accent
-                    halo:SetVertexColor(a[1], a[2], a[3], 0.7); halo:Show()
+                if holder.suiMine then                         -- (14.0) your name: the glow in your accent, pulsing (red when a boss says it)
+                    local a = holder.suiBossNamed and { 1, 0.15, 0.1 } or ns.theme.accent
+                    halo:SetVertexColor(a[1], a[2], a[3], holder.suiBossNamed and 0.9 or 0.7); halo:Show()
                     if holder.suiNamePulse and ns.db.bubbleMotion ~= false then pcall(holder.suiNamePulse.Play, holder.suiNamePulse) end
                 else
                     if holder.suiNamePulse then pcall(holder.suiNamePulse.Stop, holder.suiNamePulse) end

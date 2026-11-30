@@ -21,6 +21,12 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Chat bubbles: big boss yells"] = "Sprechblasen: große Bossrufe",
+    ["Chat bubbles: step back in a fight"] = "Sprechblasen: im Kampf zurücktreten",
+    ["A boss's yell gets a bigger bubble in the heading lettering. If it says your name, it flashes red and the raid warning sounds."] = "Der Ruf eines Bosses bekommt eine größere Sprechblase in der Überschriftenschrift. Nennt er deinen Namen, blinkt sie rot und die Schlachtzugswarnung ertönt.",
+    ["In a fight, bubbles fade back, except boss yells and your party's and raid's lines."] = "Im Kampf treten Sprechblasen zurück, außer Bossrufen und den Zeilen deiner Gruppe und deines Schlachtzugs.",
+    ["Chat bubbles: quiet repeated lines"] = "Sprechblasen: wiederholte Zeilen leiser",
+    ["A line someone says again within a minute shows as its first few words, a little see-through."] = "Eine Zeile, die jemand innerhalb einer Minute wiederholt, erscheint nur mit ihren ersten Worten und etwas durchsichtig.",
     ["Chat bubbles: light up my name"] = "Sprechblasen: meinen Namen hervorheben",
     ["When someone nearby says your name, it shows in your accent color and the bubble glows."] = "Wenn jemand in der Nähe deinen Namen sagt, erscheint er in deiner Akzentfarbe und die Sprechblase leuchtet.",
     ["Glass: Moonwell (silver water)"] = "Glas: Mondbrunnen (silbernes Wasser)",
@@ -4034,6 +4040,12 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Chat bubbles: big boss yells"] = "Bulles : grands cris de boss",
+    ["Chat bubbles: step back in a fight"] = "Bulles : s'effacer en combat",
+    ["A boss's yell gets a bigger bubble in the heading lettering. If it says your name, it flashes red and the raid warning sounds."] = "Le cri d'un boss obtient une bulle plus grande dans la police des titres. S'il dit ton nom, elle clignote en rouge et l'alerte de raid retentit.",
+    ["In a fight, bubbles fade back, except boss yells and your party's and raid's lines."] = "En combat, les bulles s'estompent, sauf les cris de boss et les messages de ton groupe et de ton raid.",
+    ["Chat bubbles: quiet repeated lines"] = "Bulles : atténuer les répétitions",
+    ["A line someone says again within a minute shows as its first few words, a little see-through."] = "Une phrase répétée dans la minute s'affiche avec ses premiers mots seulement, un peu transparente.",
     ["Chat bubbles: light up my name"] = "Bulles : faire briller mon nom",
     ["When someone nearby says your name, it shows in your accent color and the bubble glows."] = "Quand quelqu'un près de toi dit ton nom, il s'affiche dans ta couleur d'accent et la bulle brille.",
     ["Glass: Moonwell (silver water)"] = "Verre : Puits de lune (eau argentée)",
@@ -8047,6 +8059,12 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Chat bubbles: big boss yells"] = "Bocadillos: gritos de jefe grandes",
+    ["Chat bubbles: step back in a fight"] = "Bocadillos: atenuar en combate",
+    ["A boss's yell gets a bigger bubble in the heading lettering. If it says your name, it flashes red and the raid warning sounds."] = "El grito de un jefe tiene un bocadillo más grande con la letra de los títulos. Si dice tu nombre, destella en rojo y suena el aviso de banda.",
+    ["In a fight, bubbles fade back, except boss yells and your party's and raid's lines."] = "En combate, los bocadillos se atenúan, salvo los gritos de jefe y las líneas de tu grupo y tu banda.",
+    ["Chat bubbles: quiet repeated lines"] = "Bocadillos: atenuar líneas repetidas",
+    ["A line someone says again within a minute shows as its first few words, a little see-through."] = "Una línea que alguien repite en un minuto se muestra solo con sus primeras palabras, algo transparente.",
     ["Chat bubbles: light up my name"] = "Bocadillos: resaltar mi nombre",
     ["When someone nearby says your name, it shows in your accent color and the bubble glows."] = "Cuando alguien cerca dice tu nombre, aparece en tu color de acento y el bocadillo brilla.",
     ["Glass: Moonwell (silver water)"] = "Cristal: Pozo de la Luna (agua plateada)",
@@ -12063,6 +12081,12 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Chat bubbles: big boss yells"] = "Облачка: крупные крики боссов",
+    ["Chat bubbles: step back in a fight"] = "Облачка: приглушать в бою",
+    ["A boss's yell gets a bigger bubble in the heading lettering. If it says your name, it flashes red and the raid warning sounds."] = "Крик босса получает облачко крупнее, шрифтом заголовков. Если в нём твоё имя, оно вспыхивает красным и звучит предупреждение рейда.",
+    ["In a fight, bubbles fade back, except boss yells and your party's and raid's lines."] = "В бою облачка приглушаются, кроме криков боссов и реплик твоей группы и рейда.",
+    ["Chat bubbles: quiet repeated lines"] = "Облачка: приглушать повторы",
+    ["A line someone says again within a minute shows as its first few words, a little see-through."] = "Фраза, повторённая в течение минуты, показывается лишь первыми словами и слегка прозрачной.",
     ["Chat bubbles: light up my name"] = "Облачка: подсвечивать моё имя",
     ["When someone nearby says your name, it shows in your accent color and the bubble glows."] = "Когда кто-то рядом называет твоё имя, оно выделяется цветом акцента, а облачко светится.",
     ["Glass: Moonwell (silver water)"] = "Стекло: Лунный колодец (серебряная вода)",
@@ -16076,6 +16100,12 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Chat bubbles: big boss yells"] = "Balões: gritos de chefe grandes",
+    ["Chat bubbles: step back in a fight"] = "Balões: recuar em combate",
+    ["A boss's yell gets a bigger bubble in the heading lettering. If it says your name, it flashes red and the raid warning sounds."] = "O grito de um chefe ganha um balão maior na letra dos títulos. Se disser seu nome, ele pisca em vermelho e soa o aviso de raide.",
+    ["In a fight, bubbles fade back, except boss yells and your party's and raid's lines."] = "Em combate, os balões recuam, exceto gritos de chefe e as falas do seu grupo e raide.",
+    ["Chat bubbles: quiet repeated lines"] = "Balões: suavizar linhas repetidas",
+    ["A line someone says again within a minute shows as its first few words, a little see-through."] = "Uma linha repetida em um minuto aparece só com as primeiras palavras, um pouco transparente.",
     ["Chat bubbles: light up my name"] = "Balões: destacar meu nome",
     ["When someone nearby says your name, it shows in your accent color and the bubble glows."] = "Quando alguém por perto diz seu nome, ele aparece na sua cor de destaque e o balão brilha.",
     ["Glass: Moonwell (silver water)"] = "Vidro: Poço da Lua (água prateada)",
@@ -20089,6 +20119,12 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Chat bubbles: big boss yells"] = "Fumetti: urla dei boss grandi",
+    ["Chat bubbles: step back in a fight"] = "Fumetti: in disparte in combattimento",
+    ["A boss's yell gets a bigger bubble in the heading lettering. If it says your name, it flashes red and the raid warning sounds."] = "L'urlo di un boss ha un fumetto più grande con il carattere dei titoli. Se dice il tuo nome, lampeggia in rosso e suona l'avviso d'incursione.",
+    ["In a fight, bubbles fade back, except boss yells and your party's and raid's lines."] = "In combattimento i fumetti si attenuano, tranne le urla dei boss e le righe del tuo gruppo e della tua incursione.",
+    ["Chat bubbles: quiet repeated lines"] = "Fumetti: attenua le righe ripetute",
+    ["A line someone says again within a minute shows as its first few words, a little see-through."] = "Una frase ripetuta entro un minuto mostra solo le prime parole, un po' trasparente.",
     ["Chat bubbles: light up my name"] = "Fumetti: evidenzia il mio nome",
     ["When someone nearby says your name, it shows in your accent color and the bubble glows."] = "Quando qualcuno vicino dice il tuo nome, appare nel tuo colore d'accento e il fumetto si illumina.",
     ["Glass: Moonwell (silver water)"] = "Vetro: Pozzo Lunare (acqua argentata)",
@@ -24102,6 +24138,12 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Chat bubbles: big boss yells"] = "말풍선: 큰 우두머리 외침",
+    ["Chat bubbles: step back in a fight"] = "말풍선: 전투 중 흐리게",
+    ["A boss's yell gets a bigger bubble in the heading lettering. If it says your name, it flashes red and the raid warning sounds."] = "우두머리의 외침은 제목 글꼴로 더 큰 말풍선에 표시됩니다. 내 이름을 말하면 빨갛게 번쩍이고 공격대 경보가 울립니다.",
+    ["In a fight, bubbles fade back, except boss yells and your party's and raid's lines."] = "전투 중에는 우두머리 외침과 파티·공격대 대화를 빼고 말풍선이 흐려집니다.",
+    ["Chat bubbles: quiet repeated lines"] = "말풍선: 반복된 말 줄이기",
+    ["A line someone says again within a minute shows as its first few words, a little see-through."] = "1분 안에 다시 한 말은 앞 몇 단어만 조금 투명하게 보입니다.",
     ["Chat bubbles: light up my name"] = "말풍선: 내 이름 강조",
     ["When someone nearby says your name, it shows in your accent color and the bubble glows."] = "근처에서 누군가 내 이름을 말하면 강조 색으로 표시되고 말풍선이 빛납니다.",
     ["Glass: Moonwell (silver water)"] = "유리: 달샘 (은빛 물)",
@@ -28118,6 +28160,12 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Chat bubbles: big boss yells"] = "聊天气泡：首领喊话放大",
+    ["Chat bubbles: step back in a fight"] = "聊天气泡：战斗中淡化",
+    ["A boss's yell gets a bigger bubble in the heading lettering. If it says your name, it flashes red and the raid warning sounds."] = "首领的喊话会以标题字体显示在更大的气泡里。若喊到你的名字，气泡会闪红光并响起团队警报。",
+    ["In a fight, bubbles fade back, except boss yells and your party's and raid's lines."] = "战斗中气泡会淡化，首领喊话以及你的小队和团队的话除外。",
+    ["Chat bubbles: quiet repeated lines"] = "聊天气泡：淡化重复的话",
+    ["A line someone says again within a minute shows as its first few words, a little see-through."] = "一分钟内重复说的话只显示开头几个词，并稍微透明。",
     ["Chat bubbles: light up my name"] = "聊天气泡：点亮我的名字",
     ["When someone nearby says your name, it shows in your accent color and the bubble glows."] = "附近有人说出你的名字时，它会以你的强调色显示，气泡也会发光。",
     ["Glass: Moonwell (silver water)"] = "玻璃：月亮井（银色之水）",

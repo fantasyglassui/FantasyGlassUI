@@ -1679,7 +1679,7 @@ try("Talent tree", function()
 end)
 try("Theme palette", function()
     local function lum(c) return c[1] * 0.30 + c[2] * 0.59 + c[3] * 0.11 end
-    if #ns.themeOrder ~= 116 then error("expected 116 built-in themes, found " .. #ns.themeOrder) end
+    if #ns.themeOrder ~= 136 then error("expected 136 built-in themes, found " .. #ns.themeOrder) end
     local seen = {}
     for _, key in ipairs(ns.themeOrder) do
         if seen[key] then error("theme listed twice: " .. key) end
@@ -10106,6 +10106,16 @@ try("14.0: your name said in a bubble is lit in your accent, whole words only, a
     ns.db.bubbleNameGlow = true
     if m4 or l4 ~= "hey dusty" then error("off still lit it") end
     env.UnitName = realName
+end)
+try("14.0: a line said again soon shows quietly in its bubble: its first words and an ellipsis, cut on a whole letter", function()
+    if type(ns.BubbleQuiet) ~= "function" then error("no ns.BubbleQuiet") end
+    if ns.BubbleQuiet("short line") ~= "short line" then error("a short line changed") end
+    local q = ns.BubbleQuiet("WTS Arcanite Bar cheap, whisper me for prices on all my crafted goods")
+    if not q:find("\226\128\166$") or #q > 40 or q:find("%s\226") then error("not quieted well: " .. q) end
+    local u = ns.BubbleQuiet(string.rep("\195\169", 30))
+    if not u:find("\226\128\166$") then error("no ellipsis on a long accented line") end
+    local body = u:sub(1, -4)
+    if #body % 2 ~= 0 then error("cut inside a letter: " .. #body) end
 end)
 try("14.0: bars take a little of the theme and keep their meaning; off gives the game's own colors", function()
     if type(ns.ThemeBar) ~= "function" then error("no ns.ThemeBar") end
