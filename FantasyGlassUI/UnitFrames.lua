@@ -604,7 +604,7 @@ local function UpdateInfo(f)
     if f.showcase == true then return end
     local u = f.unit
     f.health:SetStatusBarColor(ns.ThemeBar(UnitColor(u)))
-    f.name:SetText(UnitName(u) or "")
+    f.name:SetText(ns.SafeUnitName(u, UnitName(u) or ""))      -- (14.0: "You" in streamer mode)
     if f.level then
         local lvl = UnitLevel(u)
         if Secret(lvl) then

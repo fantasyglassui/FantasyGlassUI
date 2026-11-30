@@ -21,6 +21,12 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Streamer mode"] = "Streamer-Modus",
+    ["hidden"] = "verborgen",
+    ["Streamer mode on: your name, gold, whispers and trade chat are hidden."] = "Streamer-Modus an: dein Name, Gold, Flüstern und der Handelschat sind verborgen.",
+    ["Streamer mode off."] = "Streamer-Modus aus.",
+    ["For streaming: your name on your frame and over your head, your gold, whispers and the trade and general channels are hidden. Party, raid, guild and say stay. Also /fgui streamer."] = "Zum Streamen: dein Name an deinem Rahmen und über deinem Kopf, dein Gold, Flüstern sowie Handels- und allgemeiner Kanal werden verborgen. Gruppe, Schlachtzug, Gilde und Sagen bleiben. Auch /fgui streamer.",
+    ["streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo)"] = "Streamer-Modus: Name, Gold, Flüstern und Handelschat verborgen; du kannst weiterspielen (erneut zum Aufheben)",
     ["Larger text"] = "Größerer Text",
     ["All of the add-on's lettering at 125% in one go. Off puts back the size you had. For finer steps, use Text size % on the Look tab."] = "Alle Schrift des Add-ons auf einmal auf 125 %. Aus stellt deine vorige Größe wieder her. Für feinere Stufen nimm Textgröße % im Aussehen-Tab.",
     ["Nothing said nearby yet."] = "In der Nähe wurde noch nichts gesagt.",
@@ -4063,6 +4069,12 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Streamer mode"] = "Mode streamer",
+    ["hidden"] = "masqué",
+    ["Streamer mode on: your name, gold, whispers and trade chat are hidden."] = "Mode streamer activé : ton nom, ton or, les chuchotements et le canal commerce sont masqués.",
+    ["Streamer mode off."] = "Mode streamer désactivé.",
+    ["For streaming: your name on your frame and over your head, your gold, whispers and the trade and general channels are hidden. Party, raid, guild and say stay. Also /fgui streamer."] = "Pour le streaming : ton nom sur ton cadre et au-dessus de ta tête, ton or, les chuchotements et les canaux commerce et général sont masqués. Groupe, raid, guilde et dire restent. Aussi /fgui streamer.",
+    ["streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo)"] = "mode streamer : nom, or, chuchotements et canal commerce masqués ; tu peux jouer (à nouveau pour annuler)",
     ["Larger text"] = "Texte plus grand",
     ["All of the add-on's lettering at 125% in one go. Off puts back the size you had. For finer steps, use Text size % on the Look tab."] = "Tout le texte de l'add-on à 125 % d'un coup. Désactivé, ta taille d'avant revient. Pour des réglages plus fins, utilise Taille du texte % dans l'onglet Apparence.",
     ["Nothing said nearby yet."] = "Rien n'a encore été dit à proximité.",
@@ -8105,6 +8117,12 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Streamer mode"] = "Modo streamer",
+    ["hidden"] = "oculto",
+    ["Streamer mode on: your name, gold, whispers and trade chat are hidden."] = "Modo streamer activado: tu nombre, tu oro, los susurros y el chat de comercio están ocultos.",
+    ["Streamer mode off."] = "Modo streamer desactivado.",
+    ["For streaming: your name on your frame and over your head, your gold, whispers and the trade and general channels are hidden. Party, raid, guild and say stay. Also /fgui streamer."] = "Para transmitir: se ocultan tu nombre en tu marco y sobre tu cabeza, tu oro, los susurros y los canales de comercio y general. Grupo, banda, hermandad y decir se quedan. También /fgui streamer.",
+    ["streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo)"] = "modo streamer: nombre, oro, susurros y comercio ocultos; puedes seguir jugando (otra vez para deshacer)",
     ["Larger text"] = "Texto más grande",
     ["All of the add-on's lettering at 125% in one go. Off puts back the size you had. For finer steps, use Text size % on the Look tab."] = "Todas las letras del accesorio al 125 % de una vez. Al apagarlo vuelve el tamaño que tenías. Para pasos más finos, usa Tamaño del texto % en la pestaña Aspecto.",
     ["Nothing said nearby yet."] = "Todavía no se ha dicho nada cerca.",
@@ -12150,6 +12168,12 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Streamer mode"] = "Режим стримера",
+    ["hidden"] = "скрыто",
+    ["Streamer mode on: your name, gold, whispers and trade chat are hidden."] = "Режим стримера включён: имя, золото, шёпот и торговый чат скрыты.",
+    ["Streamer mode off."] = "Режим стримера выключен.",
+    ["For streaming: your name on your frame and over your head, your gold, whispers and the trade and general channels are hidden. Party, raid, guild and say stay. Also /fgui streamer."] = "Для стримов: скрываются имя на рамке и над головой, золото, шёпот, торговый и общий каналы. Группа, рейд, гильдия и «сказать» остаются. Также /fgui streamer.",
+    ["streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo)"] = "режим стримера: имя, золото, шёпот и торговый чат скрыты; играть можно (ещё раз — отменить)",
     ["Larger text"] = "Крупный текст",
     ["All of the add-on's lettering at 125% in one go. Off puts back the size you had. For finer steps, use Text size % on the Look tab."] = "Весь текст аддона сразу на 125 %. Выключение возвращает прежний размер. Для точной настройки используй «Размер текста %» на вкладке «Вид».",
     ["Nothing said nearby yet."] = "Рядом пока ничего не сказали.",
@@ -16192,6 +16216,12 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Streamer mode"] = "Modo streamer",
+    ["hidden"] = "oculto",
+    ["Streamer mode on: your name, gold, whispers and trade chat are hidden."] = "Modo streamer ligado: seu nome, ouro, sussurros e o chat de comércio estão ocultos.",
+    ["Streamer mode off."] = "Modo streamer desligado.",
+    ["For streaming: your name on your frame and over your head, your gold, whispers and the trade and general channels are hidden. Party, raid, guild and say stay. Also /fgui streamer."] = "Para transmitir: seu nome no quadro e acima da cabeça, seu ouro, sussurros e os canais de comércio e geral ficam ocultos. Grupo, raide, guilda e dizer continuam. Também /fgui streamer.",
+    ["streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo)"] = "modo streamer: nome, ouro, sussurros e comércio ocultos; você ainda pode jogar (de novo para desfazer)",
     ["Larger text"] = "Texto maior",
     ["All of the add-on's lettering at 125% in one go. Off puts back the size you had. For finer steps, use Text size % on the Look tab."] = "Todas as letras do addon a 125% de uma vez. Desligado, volta o tamanho que você tinha. Para passos finos, use Tamanho do texto % na aba Visual.",
     ["Nothing said nearby yet."] = "Nada foi dito por perto ainda.",
@@ -20234,6 +20264,12 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Streamer mode"] = "Modalità streamer",
+    ["hidden"] = "nascosto",
+    ["Streamer mode on: your name, gold, whispers and trade chat are hidden."] = "Modalità streamer attiva: nome, oro, sussurri e chat commercio sono nascosti.",
+    ["Streamer mode off."] = "Modalità streamer disattivata.",
+    ["For streaming: your name on your frame and over your head, your gold, whispers and the trade and general channels are hidden. Party, raid, guild and say stay. Also /fgui streamer."] = "Per lo streaming: nome sul riquadro e sopra la testa, oro, sussurri e canali commercio e generale sono nascosti. Gruppo, incursione, gilda e dire restano. Anche /fgui streamer.",
+    ["streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo)"] = "modalità streamer: nome, oro, sussurri e commercio nascosti; puoi giocare (di nuovo per annullare)",
     ["Larger text"] = "Testo più grande",
     ["All of the add-on's lettering at 125% in one go. Off puts back the size you had. For finer steps, use Text size % on the Look tab."] = "Tutto il testo dell'add-on al 125% in un colpo. Spento, torna la dimensione che avevi. Per passi più fini, usa Dimensione testo % nella scheda Aspetto.",
     ["Nothing said nearby yet."] = "Nessuno ha ancora parlato qui vicino.",
@@ -24276,6 +24312,12 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Streamer mode"] = "방송 모드",
+    ["hidden"] = "숨김",
+    ["Streamer mode on: your name, gold, whispers and trade chat are hidden."] = "방송 모드 켜짐: 이름, 골드, 귓속말, 거래 채팅을 숨깁니다.",
+    ["Streamer mode off."] = "방송 모드 꺼짐.",
+    ["For streaming: your name on your frame and over your head, your gold, whispers and the trade and general channels are hidden. Party, raid, guild and say stay. Also /fgui streamer."] = "방송용: 내 프레임과 머리 위의 이름, 골드, 귓속말, 거래·일반 채널을 숨깁니다. 파티, 공격대, 길드, 일반 대화는 남습니다. /fgui streamer로도 켭니다.",
+    ["streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo)"] = "방송 모드: 이름, 골드, 귓속말, 거래 채팅 숨김, 계속 플레이 가능 (다시 하면 해제)",
     ["Larger text"] = "큰 글자",
     ["All of the add-on's lettering at 125% in one go. Off puts back the size you had. For finer steps, use Text size % on the Look tab."] = "애드온의 모든 글자를 한 번에 125%로. 끄면 원래 크기로 돌아갑니다. 더 세밀하게는 모양 탭의 글자 크기 %를 쓰세요.",
     ["Nothing said nearby yet."] = "아직 근처에서 한 말이 없습니다.",
@@ -28321,6 +28363,12 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Streamer mode"] = "直播模式",
+    ["hidden"] = "已隐藏",
+    ["Streamer mode on: your name, gold, whispers and trade chat are hidden."] = "直播模式已开启：你的名字、金币、密语和交易频道已隐藏。",
+    ["Streamer mode off."] = "直播模式已关闭。",
+    ["For streaming: your name on your frame and over your head, your gold, whispers and the trade and general channels are hidden. Party, raid, guild and say stay. Also /fgui streamer."] = "直播用：隐藏你头像框和头顶上的名字、金币、密语以及交易和综合频道。小队、团队、公会和说话保留。也可输入 /fgui streamer。",
+    ["streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo)"] = "直播模式：隐藏名字、金币、密语和交易频道，仍可正常游戏（再次输入取消）",
     ["Larger text"] = "放大文字",
     ["All of the add-on's lettering at 125% in one go. Off puts back the size you had. For finer steps, use Text size % on the Look tab."] = "一键把插件的所有文字放大到 125%。关闭后恢复原来的大小。想要更细的调节，请用外观页的文字大小 %。",
     ["Nothing said nearby yet."] = "附近还没有人说话。",

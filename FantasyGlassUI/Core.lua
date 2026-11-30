@@ -305,6 +305,7 @@ ns.defaults = {
     bubbleFriends    = true,        -- (14.0) a small star before a friend's or guildmate's name on its bubble
     bubbleLanguage   = true,        -- (14.0) a line in a language you don't speak says which ("speaks Orcish")
     bubbleOwnBar     = true,        -- (14.0) your own bubbles carry an accent bar on the right
+    streamerMode     = false,       -- (14.0) hide your name, gold, whispers and trade chat for streaming (/fgui streamer)
     largerText       = false,       -- (14.0) one switch: all the add-on's lettering at 125% (fontScaleBefore keeps your own size)
     fontScale        = 100,         -- all lettering, percent
     uiScale          = 100,         -- the whole interface, percent of the game's (or pixel-perfect) scale
@@ -2684,6 +2685,7 @@ ns.helpLines = {
     { "/fgui demo", "fill the screen with samples, to see everything at once" },
     { "/fgui clean", "hide the interface for a few seconds (for screenshots)" },
     { "/fgui quiet", "quiet mode: no chat, names or info bar, for screenshots and streaming (again to undo)" },
+    { "/fgui streamer", "streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo)" },
     { "/fgui language", "choose the add-on's language" },
     { "/fgui new", "what changed in this version" },
     { "Quest guides and gold" },
@@ -2831,6 +2833,7 @@ ns.toolCommands = {
     kicks = function(t) ns:KickCommand(t) end,
     crafts = function(t) ns:ShowCrafts(t) end,
     quiet = function() ns:ToggleQuiet() end,
+    streamer = function() ns:ToggleStreamer() end,
     testgroup = function() ns:ToggleTestGroup() end,
     showcase = function() ns:ToggleShowcase() end,
     drops = function(t) ns:ShowDrops(t) end,

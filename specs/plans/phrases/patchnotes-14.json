@@ -1,0 +1,5 @@
+{
+ "See all changes": ["Alle Änderungen", "Voir tous les changements", "Ver todos los cambios", "Все изменения", "Ver todas as mudanças", "Vedi tutte le modifiche", "모든 변경 사항", "查看全部更新"],
+ "Copy as text": ["Als Text kopieren", "Copier en texte", "Copiar como texto", "Копировать текстом", "Copiar como texto", "Copia come testo", "텍스트로 복사", "复制为文本"],
+ "/fgui new shows this again": ["/fgui new zeigt dies erneut", "/fgui new l'affiche à nouveau", "/fgui new lo muestra de nuevo", "/fgui new покажет это снова", "/fgui new mostra isto de novo", "/fgui new lo mostra di nuovo", "/fgui new로 다시 보기", "输入 /fgui new 可再次查看"]
+}

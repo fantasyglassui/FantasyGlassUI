@@ -10195,6 +10195,22 @@ try("14.0: the Larger text switch takes the lettering to 125% and puts your own 
     ns.db.fontScale, ns.db.largerText = keepScale, keepOn
     ns:Retheme()
 end)
+try("14.0: streamer mode hides your name, gold, whispers and trade chat, and puts them back", function()
+    if type(ns.ToggleStreamer) ~= "function" or type(ns.SafeCoins) ~= "function" then error("no streamer mode") end
+    local keep = ns.db.streamerMode
+    ns.db.streamerMode = false
+    if ns:SafeCoins(12345) ~= ns:Coins(12345) then error("gold hidden while off") end
+    if ns.SafeUnitName("player", "Dusty") ~= "Dusty" then error("name hidden while off") end
+    ns:ToggleStreamer()
+    if not ns.Streaming() then error("not on") end
+    if ns:SafeCoins(12345) == ns:Coins(12345) then error("gold shows while streaming") end
+    if ns.SafeUnitName("player", "Dusty") == "Dusty" then error("your name shows while streaming") end
+    if ns.SafeUnitName("target", "Hogger") ~= "Hogger" then error("other names should stay") end
+    if ns.StreamerFilter() ~= true then error("whispers and trade chat are not filtered") end
+    ns:ToggleStreamer()
+    if ns.Streaming() or ns.StreamerFilter() then error("still on after the second time") end
+    ns.db.streamerMode = keep
+end)
 try("14.0: bars take a little of the theme and keep their meaning; off gives the game's own colors", function()
     if type(ns.ThemeBar) ~= "function" then error("no ns.ThemeBar") end
     local was, style = ns.db.ufThemeBars, ns.style

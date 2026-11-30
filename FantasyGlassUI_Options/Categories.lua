@@ -89,6 +89,8 @@ ns.settingRows = {
     -- accessibility (12.2)
     highContrast  = { kind = "button", label = "Use the high-contrast theme", run = function() ns:UseHighContrast() end,
                       desc = "Pure black panels, white lettering and the strongest rims, in the family you use: glass, fantasy or celestial." },
+    streamerMode  = { kind = "check", label = "Streamer mode", apply = After("ApplyStreamer"),
+                      desc = "For streaming: your name on your frame and over your head, your gold, whispers and the trade and general channels are hidden. Party, raid, guild and say stay. Also /fgui streamer." },
     largerText    = { kind = "check", label = "Larger text", apply = After("ApplyLargerText"),
                       desc = "All of the add-on's lettering at 125% in one go. Off puts back the size you had. For finer steps, use Text size % on the Look tab." },
     stillSky      = { kind = "check", label = "Still sky", desc = "The celestial sky keeps its stars but holds still: no twinkling, no breathing light, no shooting stars. Everything else moves as usual." },
@@ -140,7 +142,7 @@ ns.settingsCategories = {
         { title = "Class colors", rows = { "emblemAnim" }, blocks = { { host = "look", from = "Class colors" } } },
         { title = "Game windows" , rows = { "fades", "panelAlpha", "windowAlpha" } },
         { title = "Sounds and notifications" },
-        { title = "Away and screenshots", blocks = { { host = "combat", from = "AFK screen" } } },
+        { title = "Away and screenshots", rows = { "streamerMode" }, blocks = { { host = "combat", from = "AFK screen" } } },
     } },
     { id = "access", title = "Accessibility", desc = "Seeing, hearing, flashing, calm, reading aloud and the keyboard.", new = true, sections = {
         { title = "Seeing", simple = true, new = true, rows = { "highContrast", "largerText", "colorblind", "colorVision", "readableFont", "textOutline", "textBands", "targetOutline", "uiScale" },

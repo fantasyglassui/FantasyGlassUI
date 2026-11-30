@@ -777,7 +777,7 @@ local function NewWindow(cfg)
         if InCombatLockdown() and (secure > 0 or ns:Locked(win)) then   -- frozen: keep what each slot shows up to date, move nothing
             pendingLayout = true
             EachSlot(function(b) if b:IsShown() then Refresh(b) end end)
-            if cfg.money then money:SetText(ns:Coins(GetMoney())) end
+            if cfg.money then money:SetText(ns:SafeCoins(GetMoney())) end
             return
         end
         if secure > 0 and not CombatUse() then TakeOff() end                 -- the option was switched off
@@ -869,7 +869,7 @@ local function NewWindow(cfg)
             if cfg.extra.visible() then extraBtn:Show() else extraBtn:Hide() end
         end
         if cfg.money then
-            money:SetText(ns:Coins(GetMoney()))
+            money:SetText(ns:SafeCoins(GetMoney()))
         end
     end
 

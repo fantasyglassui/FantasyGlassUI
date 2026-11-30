@@ -667,6 +667,57 @@ function ns:ToggleQuiet(on)
     end
     return ns.quietOn
 end
+-- Streamer mode (14.0, roadmap 26): one switch for streaming. Unlike quiet mode the game stays playable; what
+-- says who you are goes: your name on your frame and over your head, your gold, whispers and the public
+-- channels (trade, general). Party, raid, guild and say stay. Off puts it all back.
+function ns.Streaming() return type(ns.db) == "table" and ns.db.streamerMode == true end
+function ns:SafeCoins(amount)
+    if ns.Streaming() then return "|cff9a9a9a" .. ns:Tr("hidden") .. "|r" end
+    return ns:Coins(amount)
+end
+function ns.SafeUnitName(unit, name)
+    if ns.Streaming() and unit == "player" then return ns:Tr("You") end
+    return name
+end
+local STREAM_HIDE = { "CHAT_MSG_WHISPER", "CHAT_MSG_WHISPER_INFORM", "CHAT_MSG_BN_WHISPER", "CHAT_MSG_BN_WHISPER_INFORM", "CHAT_MSG_CHANNEL" }
+function ns.StreamerFilter() return ns.Streaming() end
+local streamFiltered = false
+function ns:ApplyStreamer()
+    local on = ns.Streaming()
+    if not streamFiltered and ChatFrameUtil and type(ChatFrameUtil.AddMessageEventFilter) == "function" then
+        streamFiltered = true
+        for _, e in ipairs(STREAM_HIDE) do pcall(ChatFrameUtil.AddMessageEventFilter, e, ns.StreamerFilter) end
+    end
+    local Get = (C_CVar and C_CVar.GetCVar) or GetCVar
+    local Set = (C_CVar and C_CVar.SetCVar) or SetCVar
+    if type(ns.root) == "table" then
+        if on and ns.root.streamNameCVar == nil then
+            local ok, v = pcall(Get, "UnitNameOwn")
+            if ok and v ~= nil then ns.root.streamNameCVar = v; pcall(Set, "UnitNameOwn", "0") end
+        elseif not on and ns.root.streamNameCVar ~= nil then
+            pcall(Set, "UnitNameOwn", ns.root.streamNameCVar)
+            ns.root.streamNameCVar = nil
+        end
+    end
+    if ns.RefreshUnitFrames then pcall(ns.RefreshUnitFrames, ns) end
+    if ns.InfoBarRefresh then pcall(ns.InfoBarRefresh) end
+    if ns.BagMoneyRefresh then pcall(ns.BagMoneyRefresh) end
+    return on
+end
+function ns:ToggleStreamer()
+    ns.db.streamerMode = not ns.db.streamerMode
+    ns:ApplyStreamer()
+    ns:Print(ns.db.streamerMode and "Streamer mode on: your name, gold, whispers and trade chat are hidden." or "Streamer mode off.")
+end
+do
+    local ev = CreateFrame("Frame")
+    pcall(ev.RegisterEvent, ev, "PLAYER_ENTERING_WORLD")
+    ev:SetScript("OnEvent", ns:Guard("Streamer mode", function(self)
+        self:UnregisterAllEvents()
+        if ns.Streaming() or (type(ns.root) == "table" and ns.root.streamNameCVar ~= nil) then ns:ApplyStreamer() end
+    end))
+end
+
 -- names over heads switched off by quiet mode come back after a reload or a log out mid-way
 do
     local ev = CreateFrame("Frame")

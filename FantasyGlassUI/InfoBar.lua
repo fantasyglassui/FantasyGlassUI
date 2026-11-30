@@ -131,7 +131,7 @@ ns:NewModule("infobar", function()
             local dur = floor(ns:LowestDurability())
             parts[#parts + 1] = format("%s%d%%|r %s", ColorFor(dur, 60, 25, true), dur, ns:Tr("durability"))
         end
-        if On("gold") then parts[#parts + 1] = ns:Coins(GetMoney()) end
+        if On("gold") then parts[#parts + 1] = ns:SafeCoins(GetMoney()) end
         if ns.db.infobarExtras then
             local free = On("bags") and FreeBagSlots()
             if free then parts[#parts + 1] = format("%s%d|r %s", ColorFor(free, 8, 3, true), free, ns:Tr("free")) end
