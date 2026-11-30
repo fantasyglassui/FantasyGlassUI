@@ -333,6 +333,7 @@ ns.defaults = {
     tooltipIDs       = false,       -- item and spell ID numbers in tooltips
     moveWindows      = true,        -- the game's own windows can be dragged, and open where they were left
     windowPos        = {},          -- where: [window name] = { point, relative point, x, y }
+    recentThemes     = {},          -- (14.0) the themes last put to use, newest first (the picker's Recent)
     chatClassColors  = true,        -- player names in chat take their class color
     repFollow        = false,       -- the reputation bar follows the faction you last gained with
     trainAll         = true,        -- a "Learn all" button at trainers
@@ -1250,6 +1251,34 @@ function ns:ThemeColors(key)
     else accent = ns.accents[t.accent or "AZURE"] or ns.accents.AZURE end
     return { style = t.style or "FANTASY", bg = t.bg, border = t.border, text = t.text or { 0.95, 0.95, 0.95 },
              plate = t.plate or t.bg, btn = t.btn or t.text or { 1, 1, 1 }, accent = accent }
+end
+
+-- 14.0 (the picker's "More like this"): the built-in theme that looks most like `key`, in any family but
+-- never itself; the same measure as tests/theme_quality.py (background four times, then accent and border).
+function ns:ThemeLike(key)
+    local a = ns:ThemeColors(key)
+    if not a then return nil end
+    local function d(x, y) return math.sqrt((x[1] - y[1]) ^ 2 + (x[2] - y[2]) ^ 2 + (x[3] - y[3]) ^ 2) end
+    local best, bestD
+    for _, k in ipairs(ns.themeOrder) do
+        local t = ns.themes[k]
+        if k ~= key and t and not t.custom and t.accent ~= "CLASS" then
+            local b = ns:ThemeColors(k)
+            local dist = b and (d(a.bg, b.bg) * 4 + d(a.accent, b.accent) + d(a.border, b.border))
+            if dist and (not bestD or dist < bestD) then best, bestD = k, dist end
+        end
+    end
+    return best
+end
+
+-- 14.0 (the picker's Recent): remember a theme put to use, newest first, eight at most, no repeats.
+function ns.NoteRecentTheme(key)
+    if not (ns.db and type(key) == "string" and ns.themes[key]) then return end
+    local list = type(ns.db.recentThemes) == "table" and ns.db.recentThemes or {}
+    for i = #list, 1, -1 do if list[i] == key then table.remove(list, i) end end
+    table.insert(list, 1, key)
+    for i = #list, 9, -1 do list[i] = nil end
+    ns.db.recentThemes = list
 end
 
 function ns:BuildPalette()

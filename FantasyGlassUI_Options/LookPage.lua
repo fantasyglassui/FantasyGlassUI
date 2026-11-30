@@ -50,7 +50,7 @@ local function BuildLook(page)
     -- tile and the preview carry the theme's own colours, set straight on their textures: the
     -- window wears a look of its own, so a role would give them the look's colours instead. Only the
     -- chrome (names, the ring, the buttons) uses roles.
-    local FAMILIES = { { "GLASS", "Glass" }, { "FANTASY", "Fantasy" }, { "CELESTIAL", "Celestial" }, { "MINE", "Your themes" } }
+    local FAMILIES = { { "GLASS", "Glass" }, { "FANTASY", "Fantasy" }, { "CELESTIAL", "Celestial" }, { "RECENT", "Recent" }, { "MINE", "Your themes" } }
     local FAMILY_LINE = {
         GLASS = "See-through panes with soft shadows and a bright top edge.",
         FANTASY = "Solid panels with a dark rim, a grain and corner ornaments.",
@@ -92,6 +92,7 @@ local function BuildLook(page)
         if not t then return end                             -- (a theme deleted since this tile was drawn)
         ns.db.theme = key
         ns.db.accent = t.accent or ns.db.accent
+        ns.NoteRecentTheme(key)
         if ns.NoteHomeTheme then ns:NoteHomeTheme() end
         Changed()
     end
@@ -124,8 +125,10 @@ local function BuildLook(page)
             GameTooltip:AddLine(ns:ThemeName(self.key))
             if t.custom then GameTooltip:AddLine(ns:Tr("One of your own themes."), 0.6, 0.6, 0.6) end
             GameTooltip:Show()
+            picker.hover = self.key                          -- (14.0) the preview follows the mouse; leaving puts the picked one back
+            Preview()
         end)
-        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide(); picker.hover = nil; Preview() end)
         picker.tiles[i] = b
         return b
     end
@@ -199,7 +202,7 @@ local function BuildLook(page)
 
     -- the preview column: a sample frame in the picked theme's colours, its name, its family's line, the two buttons
     local pv = CreateFrame("Frame", nil, page)
-    pv:SetSize(PV_W, 300)
+    pv:SetSize(PV_W, 330)
     picker.pv = pv
     local sf = CreateFrame("Frame", nil, pv)
     sf:SetSize(PV_W, 104)
@@ -220,6 +223,9 @@ local function BuildLook(page)
     S.plateEdge = Tex(sf, "ARTWORK", 0); S.plateEdge:SetSize(78, 22); S.plateEdge:SetPoint("BOTTOMLEFT", 12, 8)
     S.plate = Tex(sf, "ARTWORK", 1); S.plate:SetPoint("TOPLEFT", S.plateEdge, "TOPLEFT", 1, -1); S.plate:SetPoint("BOTTOMRIGHT", S.plateEdge, "BOTTOMRIGHT", -1, 1)
     S.btn = sf:CreateFontString(nil, "OVERLAY"); ns:Font(S.btn, 11); S.btn:SetPoint("CENTER", S.plateEdge, "CENTER")
+    -- (14.0) a bag slot: an epic item's purple edge on the theme's plate, to see how quality colours sit on it
+    S.slotEdge = Tex(sf, "ARTWORK", 0); S.slotEdge:SetSize(22, 22); S.slotEdge:SetPoint("LEFT", S.plateEdge, "RIGHT", 10, 0)
+    S.slot = Tex(sf, "ARTWORK", 1); S.slot:SetPoint("TOPLEFT", S.slotEdge, "TOPLEFT", 2, -2); S.slot:SetPoint("BOTTOMRIGHT", S.slotEdge, "BOTTOMRIGHT", -2, 2)
     S.studs = {}
     for k, point in ipairs({ "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
         local d = sf:CreateTexture(nil, "OVERLAY")
@@ -263,18 +269,40 @@ local function BuildLook(page)
     end)
     own:SetPoint("TOPLEFT", use, "BOTTOMLEFT", 0, -8)
     picker.own = own
+    -- (14.0) two small ways to look around: a theme like this one (any family), or any theme in this family
+    local function Visit(key)
+        local t = key and ns.themes[key]
+        if not t then return end
+        picker.family = GroupOf(t)
+        picker.picked = key
+        picker.scrollTo = nil
+        picker.Draw()
+    end
+    picker.Visit = Visit
+    local like = ns:CreateButton(pv, "More like this", math.floor((PV_W - 6) / 2), 24, function()
+        Visit(ns:ThemeLike(picker.picked))
+    end)
+    like:SetPoint("TOPLEFT", own, "BOTTOMLEFT", 0, -8)
+    local shuffle = ns:CreateButton(pv, "Surprise me", math.floor((PV_W - 6) / 2), 24, function()
+        local pool = {}
+        for _, k in ipairs(picker.list) do if k ~= picker.picked then pool[#pool + 1] = k end end
+        if #pool > 0 then Visit(pool[math.random(#pool)]) end
+    end)
+    shuffle:SetPoint("LEFT", like, "RIGHT", 6, 0)
+    picker.like, picker.shuffle = like, shuffle
     -- the column's width: the sample frame's bars and the lines and buttons under it follow it
     function picker.SizePreview(pw)
         pv:SetWidth(pw); sf:SetWidth(pw)
         pvName:SetWidth(pw); pvDesc:SetWidth(pw)
         use:SetWidth(pw); own:SetWidth(pw)
+        like:SetWidth(math.floor((pw - 6) / 2)); shuffle:SetWidth(math.floor((pw - 6) / 2))
         local bar = math.max(60, pw - 64 - 22)
         S.hpBack:SetWidth(bar); S.hp:SetWidth(math.floor(bar * 0.72))
         S.mpBack:SetWidth(bar); S.mp:SetWidth(math.floor(bar * 0.51))
     end
 
     Preview = function()
-        local key = picker.picked
+        local key = (picker.hover and ns.themes[picker.hover]) and picker.hover or picker.picked
         local c = key and ns:ThemeColors(key)
         if not c then return end
         local t = ns.themes[key]
@@ -282,6 +310,7 @@ local function BuildLook(page)
         V(S.edge, c.border); V(S.fill, c.bg); V(S.portEdge, c.border); V(S.port, c.plate)
         V(S.hpBack, c.border, 0.55); V(S.hp, c.accent); V(S.mpBack, c.border, 0.55); V(S.mp, c.accent, 0.6)
         V(S.plateEdge, c.border); V(S.plate, c.plate)
+        S.slotEdge:SetVertexColor(0.64, 0.21, 0.93, 1); V(S.slot, c.plate)
         S.gloss:SetVertexColor(1, 1, 1, c.style == "GLASS" and 0.5 or 0)
         for _, d in ipairs(S.studs) do
             if c.style == "CELESTIAL" then V(d, c.accent) else V(d, c.border) end
@@ -297,7 +326,8 @@ local function BuildLook(page)
         local label
         for _, def in ipairs(FAMILIES) do if def[1] == fam then label = def[2] end end
         picker.nameText = ns:Tr(label) .. ": " .. ns:ThemeName(key, "short")
-        picker.descText = ns:Tr(FAMILY_LINE[fam])
+        local note = ns:ThemeName(key):match("%((.-)%)%s*$")   -- (14.0) the theme's own few words first, then its family's line
+        picker.descText = (note and (note:sub(1, 1):upper() .. note:sub(2) .. ". ") or "") .. ns:Tr(FAMILY_LINE[fam])
         pvName:SetText(picker.nameText)
         pvDesc:SetText(picker.descText)
         S.panel, S.rim, S.key = c.bg, c.border, key
@@ -321,16 +351,22 @@ local function BuildLook(page)
     -- everything that changes with the family, the theme in use or the colours
     function picker.Draw()
         local mine = {}
-        local lists = { GLASS = {}, FANTASY = {}, CELESTIAL = {}, MINE = mine }
+        local recent = {}
+        local lists = { GLASS = {}, FANTASY = {}, CELESTIAL = {}, MINE = mine, RECENT = recent }
         for _, key in ipairs(ns.themeOrder) do
             local t = ns.themes[key]
             if t then table.insert(lists[GroupOf(t)], key) end
         end
+        for _, key in ipairs(type(ns.db.recentThemes) == "table" and ns.db.recentThemes or {}) do
+            if ns.themes[key] then recent[#recent + 1] = key end
+        end
         if picker.family == "MINE" and #mine == 0 then picker.family = "GLASS" end
+        if picker.family == "RECENT" and #recent == 0 then picker.family = "GLASS" end
         for _, def in ipairs(FAMILIES) do
             local b = familyButtons[def[1]]
             Mark(b, def[1] == picker.family)
             if def[1] == "MINE" then b:SetShown(#mine > 0) end
+            if def[1] == "RECENT" then b:SetShown(#recent > 0) end
         end
         picker.list = lists[picker.family]
         if not (picker.picked and ns.themes[picker.picked]) then picker.picked = ns.db.theme or "SMOKE" end

@@ -417,6 +417,7 @@ local function BuildLook(page)
         if not t then return end
         ns.db.theme = key
         ns.db.accent = t.accent or ns.db.accent
+        ns.NoteRecentTheme(key)
         if not ns:Retheme() then needReload = true end       -- glass <-> fantasy: finishes at the reload
         Refresh()
     end

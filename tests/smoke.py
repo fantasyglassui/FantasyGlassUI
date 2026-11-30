@@ -10001,6 +10001,71 @@ try("Nameplates: our own bar stands in for the game's, and takes what the game p
     bar:SetStatusBarColor(0.9, 0.1, 0.1)
     if env.hooksecurefunc and got ~= nil and got ~= 0.9 then error("the color was not passed on") end
 end)
+try("14.0: the theme picker previews on hover, says a theme's own few words, and keeps a Recent group", function()
+    ns:ToggleConfig("look")
+    local page = ns.lookPage
+    local pk = page and page.themePicker
+    if not pk then error("the Look page") end
+    local keepTheme, keepAccent, keepRecent = ns.db.theme, ns.db.accent, ns.db.recentThemes
+    ns.db.recentThemes = {}
+    pk.family = "FANTASY"; pk.Draw()
+    pk.Pick("WARM")
+    local tile
+    for i, k in ipairs(pk.list) do if k == "DARK" then tile = pk.tiles[i] end end
+    if not tile then error("no Dark tile") end
+    tile:GetScript("OnEnter")(tile)
+    if not (pk.nameText or ""):find(ns:ThemeName("DARK", "short"), 1, true) then error("hover did not preview Dark: " .. tostring(pk.nameText)) end
+    if not (pk.descText or ""):find("^Obsidian%. ") then error("Dark's own words not first: " .. tostring(pk.descText)) end
+    tile:GetScript("OnLeave")(tile)
+    if not (pk.nameText or ""):find(ns:ThemeName("WARM", "short"), 1, true) then error("leaving did not put the picked theme back") end
+    if pk.familyButtons.RECENT:IsShown() == true then error("Recent shows with nothing in it") end
+    pk.Apply("DARK"); pk.Apply("C_POLARIS"); pk.Apply("DARK")
+    local r = ns.db.recentThemes
+    if not (r[1] == "DARK" and r[2] == "C_POLARIS" and #r == 2) then error("recent order: " .. table.concat(r, ",")) end
+    for _, k in ipairs({ "SMOKE", "FROSTED", "MIDNIGHT", "AURORA", "BLUSH", "EMERALD", "OCEAN", "SUNSET", "CRIMSON" }) do ns.NoteRecentTheme(k) end
+    if #ns.db.recentThemes ~= 8 or ns.db.recentThemes[1] ~= "CRIMSON" then error("recent keeps eight, newest first") end
+    pk.family = "RECENT"; pk.Draw()
+    if #pk.list ~= 8 or pk.list[1] ~= "CRIMSON" then error("the Recent group lists them") end
+    local near = ns:ThemeLike("C_POLARIS")
+    if not near or near == "C_POLARIS" or not ns.themes[near] then error("More like this: " .. tostring(near)) end
+    pk.Pick("C_POLARIS"); pk.like:GetScript("OnClick")(pk.like)
+    if pk.picked ~= near or pk.family ~= (ns.themes[near].style == "CELESTIAL" and "CELESTIAL" or ns.themes[near].style == "GLASS" and "GLASS" or "FANTASY") then error("More like this did not open " .. near) end
+    local before = pk.picked
+    pk.shuffle:GetScript("OnClick")(pk.shuffle)
+    if pk.picked == before or not ns.themes[pk.picked] then error("Surprise me stayed put") end
+    if not (pk.sample.slotEdge and pk.sample.slot) then error("no bag slot in the preview") end
+    ns.db.theme, ns.db.accent, ns.db.recentThemes = keepTheme, keepAccent, keepRecent
+    ns:Retheme()
+    pk.family = "GLASS"; pk.Draw()
+end)
+try("14.0: each Celestial theme has its own constellation, neighbours differ, and a switch redraws it", function()
+    if type(ns.ThemeConstellation) ~= "function" or type(ns.SetConstellation) ~= "function" then error("no constellation helpers") end
+    local seen, prev, cel = {}, nil, 0
+    for _, k in ipairs(ns.themeOrder) do
+        local t = ns.themes[k]
+        if t and t.style == "CELESTIAL" then
+            local c = ns.ThemeConstellation(k)
+            if c < 0 or c > 7 then error(k .. " has no cell: " .. tostring(c)) end
+            if prev and c == prev then error(k .. " has its neighbour's constellation") end
+            seen[c], prev, cel = true, c, cel + 1
+        end
+    end
+    local kinds = 0
+    for _ in pairs(seen) do kinds = kinds + 1 end
+    if cel >= 8 and kinds ~= 8 then error("only " .. kinds .. " of the 8 constellations are used") end
+    local got
+    local tex = { SetTexCoord = function(_, a, b, c, d) got = { a, b, c, d } end }
+    local cell = ns.SetConstellation(tex, "C_POLARIS")
+    if not got or math.abs(got[1] - (cell % 4) * 0.25) > 1e-6 or math.abs(got[3] - math.floor(cell / 4) * 0.5) > 1e-6 then error("the wrong part of the atlas") end
+    for key, want in pairs({ C_MOON = 0, C_BLOODMOON = 0, C_AURORA = 1, C_VOID = 2, C_NEBULA = 2, C_SOLSTICE = 3, C_DAWN = 3 }) do
+        if ns.SkyFeature(key) ~= want then error(key .. " sky feature " .. tostring(ns.SkyFeature(key)) .. ", wanted " .. want) end
+    end
+    if ns.SkyFeature("C_POLARIS") ~= nil or ns.SkyFeature("SMOKE") ~= nil then error("a plain night, or a Glass theme, got a sky feature") end
+    local shown
+    local sky = { SetTexCoord = function() end, SetShown = function(_, v) shown = v end }
+    ns.SetSkyFeature(sky, "C_POLARIS"); if shown ~= false then error("the feature stays on a plain night") end
+    ns.SetSkyFeature(sky, "C_MOON"); if shown ~= true then error("no moon on Moonlight") end
+end)
 try("14.0: bars take a little of the theme and keep their meaning; off gives the game's own colors", function()
     if type(ns.ThemeBar) ~= "function" then error("no ns.ThemeBar") end
     local was, style = ns.db.ufThemeBars, ns.style

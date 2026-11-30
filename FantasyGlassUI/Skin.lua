@@ -846,6 +846,60 @@ end
 local function SkyMoves() return ns:Motion() and not (ns.db and ns.db.stillSky) end
 ns.SkyMoves = SkyMoves
 local skyLoops, skyWindows, skyWatch, skyFight = {}, setmetatable({}, { __mode = "k" }), false, false
+-- 14.0 (theme overhaul, idea 65): each Celestial theme has a constellation of its own, one of the eight in
+-- constellations.tga (the Plough, Cygnus, Cassiopeia, Aquila, Draco's head, Crux, Lyra, Scorpius), given out
+-- in the order the themes are listed, so neighbours differ. A theme switch redraws it on every open window.
+function ns.ThemeConstellation(key)
+    key = key or (ns.db and ns.CelestialFor and ns.CelestialFor(ns.db.theme)) or ""
+    local n = 0
+    for _, k in ipairs(ns.themeOrder or {}) do
+        local t = ns.themes[k]
+        if t and t.style == "CELESTIAL" then
+            if k == key then return n % 8 end
+            n = n + 1
+        end
+    end
+    local sum = 0
+    for i = 1, #key do sum = sum + key:byte(i) end       -- (a theme of the player's own: from its name)
+    return sum % 8
+end
+function ns.SetConstellation(tex, key)
+    local cell = ns.ThemeConstellation(key)
+    tex:SetTexCoord((cell % 4) * 0.25, (cell % 4) * 0.25 + 0.25, math.floor(cell / 4) * 0.5, math.floor(cell / 4) * 0.5 + 0.5)
+    return cell
+end
+-- 14.0 (idea 13): a sky feature by the theme's name, drawn faintly in the accent in a large window's top-left
+-- corner: 0 a moon, 1 an aurora, 2 a nebula, 3 a sun's glow (skyfeatures.tga); nil for a plain night.
+local SKY_WORDS = {
+    { 0, { "moon" } },
+    { 1, { "aurora", "spirit lights", "fel sky" } },
+    { 2, { "nebula", "void", "arcane", "deep space", "dusk", "opaline" } },
+    { 3, { "solstice", "dawn", "desert", "evening star", "eclipse", "zenith", "comet", "gilded" } },
+}
+function ns.SkyFeature(key)
+    key = key or (ns.db and ns.CelestialFor and ns.CelestialFor(ns.db.theme))
+    local t = key and ns.themes[key]
+    if not (t and t.style == "CELESTIAL" and type(t.name) == "string") then return nil end
+    local name = t.name:lower()
+    for _, row in ipairs(SKY_WORDS) do
+        for _, w in ipairs(row[2]) do if name:find(w, 1, true) then return row[1] end end
+    end
+    return nil
+end
+function ns.SetSkyFeature(tex, key)
+    local n = ns.SkyFeature(key)
+    if n then tex:SetTexCoord((n % 2) * 0.5, (n % 2) * 0.5 + 0.5, math.floor(n / 2) * 0.5, math.floor(n / 2) * 0.5 + 0.5) end
+    tex:SetShown(n ~= nil)
+    return n
+end
+ns:OnTheme(function()
+    for f in pairs(skyWindows) do
+        local c = rawget(f, "suiConstellation")
+        if c then ns.SetConstellation(c) end
+        local sky = rawget(f, "suiSkyFeature")
+        if sky then ns.SetSkyFeature(sky) end
+    end
+end)
 function ns.SkyInFight() return skyFight end
 function ns:SkyLoop(region, kind, time, set, bounce)
     if not (region and region.CreateAnimationGroup) then return nil end
@@ -1017,10 +1071,20 @@ local function DressCelestial(frame, plain)
         star.sui = true
         ns:SkyLoop(star, "Rotation", 10, function(r) r:SetDegrees(-360) end, false)    -- turning
         Breathe(star, 0.5, 1, 1.6)
-        local cell = n % 6                                              -- one real constellation, a different one per window
-        local c = frame:CreateTexture(nil, "BORDER", nil, 1)
+        local c = frame:CreateTexture(nil, "BORDER", nil, 1)            -- (14.0) the theme's own constellation, on every window
         c:SetTexture(ns.MEDIA .. "constellations.tga")
-        c:SetTexCoord((cell % 4) * 0.25, (cell % 4) * 0.25 + 0.25, math.floor(cell / 4) * 0.5, math.floor(cell / 4) * 0.5 + 0.5)
+        ns.SetConstellation(c)
+        frame.suiConstellation = c
+        local sky = frame:CreateTexture(nil, "BORDER", nil, 0)         -- (14.0) the theme's moon, aurora, nebula or sun
+        sky:SetTexture(ns.MEDIA .. "skyfeatures.tga")
+        sky:SetSize(120, 120)
+        sky:SetPoint("TOPLEFT", 4, -4)
+        if sky.SetBlendMode then sky:SetBlendMode("ADD") end
+        sky.sui = true
+        ns:Paint(sky, "SetVertexColor", "@accent", 0.22)
+        ns.SetSkyFeature(sky)
+        Breathe(sky, 0.7, 1, 6)
+        frame.suiSkyFeature = sky
         c:SetPoint("TOPRIGHT", -10, -12)
         local o = frame:CreateTexture(nil, "BORDER", nil, 1)             -- an orbit swept across the bottom-right corner
         o:SetTexture(ns.MEDIA .. "orbit.tga")
