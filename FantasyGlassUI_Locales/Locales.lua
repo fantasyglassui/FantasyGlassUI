@@ -21,6 +21,11 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Chat bubbles: the words are easy-to-read light text, and the kind of speech (yell, party, raid, an NPC) colors the rim, tail and a soft glow instead."] = "Sprechblasen: Die Worte sind gut lesbarer heller Text, und die Art der Rede (Schreien, Gruppe, Schlachtzug, ein NSC) färbt stattdessen Rand, Spitze und einen sanften Schein.",
+    ["The name tab shows the speaker's class mark (an NPC's name in gold); Starcut adds cut gems on the corners and a glint, Fantasy a seal on the tail."] = "Das Namensschild zeigt das Klassenzeichen des Sprechers (der Name eines NSC in Gold); Starcut fügt geschliffene Steine an den Ecken und ein Funkeln hinzu, Fantasy ein Siegel an der Spitze.",
+    ["New bubbles pop in and yells give a small shake (Chat bubbles pop in, in the Chat settings), and emoji the game can't draw no longer show as empty boxes."] = "Neue Sprechblasen springen auf, Schreie wackeln kurz (Sprechblasen springen auf, in den Chat-Einstellungen), und Emojis, die das Spiel nicht darstellen kann, erscheinen nicht mehr als leere Kästchen.",
+    ["Chat bubbles pop in"] = "Sprechblasen springen auf",
+    ["A new chat bubble pops in, and a yell gives it a small shake."] = "Eine neue Sprechblase springt auf, und ein Schrei lässt sie kurz wackeln.",
     ["Fixed a Lua error (C_Item.IsEquippableItem) when the Open all button or a right-click in our bags used a slot that had just emptied."] = "Ein Lua-Fehler (C_Item.IsEquippableItem) ist behoben, wenn die Schaltfläche „Alle öffnen“ oder ein Rechtsklick in unseren Taschen einen gerade geleerten Platz benutzte.",
     ["Starcut: with 3D portraits chosen, the diamond shows the portrait picture cut to its shape, so no square model sits in it. Out of Starcut, 3D stays the live model."] = "Starcut: Mit 3D-Porträts zeigt die Raute das Porträtbild, auf ihre Form zugeschnitten, statt eines eckigen Modells darin. Ohne Starcut bleibt 3D das lebende Modell.",
     ["Starcut: the 3D portrait is back inside the diamond (13.5.19 made it stick out past the diamond's sides)."] = "Starcut: Das 3D-Porträt sitzt wieder innerhalb der Raute (in 13.5.19 ragte es über ihre Seiten hinaus).",
@@ -3999,6 +4004,11 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Chat bubbles: the words are easy-to-read light text, and the kind of speech (yell, party, raid, an NPC) colors the rim, tail and a soft glow instead."] = "Bulles de discussion : les mots sont en texte clair facile à lire, et le type de parole (cri, groupe, raid, un PNJ) colore à la place le bord, la pointe et un léger halo.",
+    ["The name tab shows the speaker's class mark (an NPC's name in gold); Starcut adds cut gems on the corners and a glint, Fantasy a seal on the tail."] = "L'onglet du nom montre l'emblème de classe de l'orateur (le nom d'un PNJ en or) ; Starcut ajoute des gemmes taillées aux coins et un éclat, Fantasy un sceau sur la pointe.",
+    ["New bubbles pop in and yells give a small shake (Chat bubbles pop in, in the Chat settings), and emoji the game can't draw no longer show as empty boxes."] = "Les nouvelles bulles apparaissent avec un petit bond et les cris tremblent un peu (Les bulles apparaissent, dans les réglages du chat), et les emoji que le jeu ne sait pas dessiner ne s'affichent plus en carrés vides.",
+    ["Chat bubbles pop in"] = "Les bulles apparaissent",
+    ["A new chat bubble pops in, and a yell gives it a small shake."] = "Une nouvelle bulle apparaît avec un petit bond, et un cri la fait un peu trembler.",
     ["Fixed a Lua error (C_Item.IsEquippableItem) when the Open all button or a right-click in our bags used a slot that had just emptied."] = "Correction d'une erreur Lua (C_Item.IsEquippableItem) quand le bouton Tout ouvrir ou un clic droit dans nos sacs utilisait un emplacement qui venait de se vider.",
     ["Starcut: with 3D portraits chosen, the diamond shows the portrait picture cut to its shape, so no square model sits in it. Out of Starcut, 3D stays the live model."] = "Starcut : avec les portraits 3D, le losange montre l'image du portrait découpée à sa forme, sans modèle carré dedans. Hors Starcut, la 3D reste le modèle animé.",
     ["Starcut: the 3D portrait is back inside the diamond (13.5.19 made it stick out past the diamond's sides)."] = "Starcut : le portrait 3D est de nouveau dans le losange (en 13.5.19, il dépassait de ses côtés).",
@@ -7977,6 +7987,11 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Chat bubbles: the words are easy-to-read light text, and the kind of speech (yell, party, raid, an NPC) colors the rim, tail and a soft glow instead."] = "Bocadillos de chat: las palabras son texto claro y fácil de leer, y el tipo de mensaje (grito, grupo, banda, un PNJ) colorea en su lugar el borde, la punta y un brillo suave.",
+    ["The name tab shows the speaker's class mark (an NPC's name in gold); Starcut adds cut gems on the corners and a glint, Fantasy a seal on the tail."] = "La pestaña del nombre muestra la marca de clase de quien habla (el nombre de un PNJ en dorado); Starcut añade gemas talladas en las esquinas y un destello, Fantasy un sello en la punta.",
+    ["New bubbles pop in and yells give a small shake (Chat bubbles pop in, in the Chat settings), and emoji the game can't draw no longer show as empty boxes."] = "Los bocadillos nuevos aparecen con un pequeño salto y los gritos tiemblan un poco (Los bocadillos aparecen, en los ajustes de chat), y los emoji que el juego no puede dibujar ya no salen como cuadros vacíos.",
+    ["Chat bubbles pop in"] = "Los bocadillos aparecen",
+    ["A new chat bubble pops in, and a yell gives it a small shake."] = "Un bocadillo nuevo aparece con un pequeño salto, y un grito lo hace temblar un poco.",
     ["Fixed a Lua error (C_Item.IsEquippableItem) when the Open all button or a right-click in our bags used a slot that had just emptied."] = "Corregido un error de Lua (C_Item.IsEquippableItem) cuando el botón Abrir todo o un clic derecho en nuestras bolsas usaba una casilla que acababa de vaciarse.",
     ["Starcut: with 3D portraits chosen, the diamond shows the portrait picture cut to its shape, so no square model sits in it. Out of Starcut, 3D stays the live model."] = "Starcut: con retratos 3D, el rombo muestra la imagen del retrato recortada a su forma, sin un modelo cuadrado dentro. Fuera de Starcut, 3D sigue siendo el modelo animado.",
     ["Starcut: the 3D portrait is back inside the diamond (13.5.19 made it stick out past the diamond's sides)."] = "Starcut: el retrato 3D vuelve a estar dentro del rombo (en 13.5.19 sobresalía por sus lados).",
@@ -11958,6 +11973,11 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Chat bubbles: the words are easy-to-read light text, and the kind of speech (yell, party, raid, an NPC) colors the rim, tail and a soft glow instead."] = "Облачка чата: слова теперь светлым, легко читаемым текстом, а вид речи (крик, группа, рейд, NPC) окрашивает край, хвостик и мягкое свечение.",
+    ["The name tab shows the speaker's class mark (an NPC's name in gold); Starcut adds cut gems on the corners and a glint, Fantasy a seal on the tail."] = "На ярлыке имени — знак класса говорящего (имя NPC — золотом); Starcut добавляет ограненные камни в углах и блик, Fantasy — печать на хвостике.",
+    ["New bubbles pop in and yells give a small shake (Chat bubbles pop in, in the Chat settings), and emoji the game can't draw no longer show as empty boxes."] = "Новые облачка появляются с лёгким всплывающим эффектом, крики слегка дрожат (Облачка всплывают, в настройках чата), а эмодзи, которые игра не может нарисовать, больше не показываются пустыми квадратами.",
+    ["Chat bubbles pop in"] = "Облачка всплывают",
+    ["A new chat bubble pops in, and a yell gives it a small shake."] = "Новое облачко появляется с лёгким всплывающим эффектом, а крик слегка его встряхивает.",
     ["Fixed a Lua error (C_Item.IsEquippableItem) when the Open all button or a right-click in our bags used a slot that had just emptied."] = "Исправлена ошибка Lua (C_Item.IsEquippableItem), когда кнопка «Открыть всё» или правый щелчок в наших сумках использовали только что опустевшую ячейку.",
     ["Starcut: with 3D portraits chosen, the diamond shows the portrait picture cut to its shape, so no square model sits in it. Out of Starcut, 3D stays the live model."] = "Starcut: при 3D-портретах ромб показывает картинку портрета, вырезанную по его форме, без квадратной модели внутри. Вне Starcut 3D остаётся живой моделью.",
     ["Starcut: the 3D portrait is back inside the diamond (13.5.19 made it stick out past the diamond's sides)."] = "Starcut: 3D-портрет снова внутри ромба (в 13.5.19 он выступал за его стороны).",
@@ -15936,6 +15956,11 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Chat bubbles: the words are easy-to-read light text, and the kind of speech (yell, party, raid, an NPC) colors the rim, tail and a soft glow instead."] = "Balões de fala: as palavras ficam em texto claro e fácil de ler, e o tipo de fala (grito, grupo, raide, um PNJ) colore a borda, a ponta e um brilho suave.",
+    ["The name tab shows the speaker's class mark (an NPC's name in gold); Starcut adds cut gems on the corners and a glint, Fantasy a seal on the tail."] = "A aba do nome mostra a marca da classe de quem fala (o nome de um PNJ em dourado); o Starcut acrescenta gemas lapidadas nos cantos e um brilho, o Fantasy um selo na ponta.",
+    ["New bubbles pop in and yells give a small shake (Chat bubbles pop in, in the Chat settings), and emoji the game can't draw no longer show as empty boxes."] = "Balões novos surgem com um pulinho e gritos tremem um pouco (Balões surgem, nas opções do chat), e emojis que o jogo não consegue desenhar não aparecem mais como quadrados vazios.",
+    ["Chat bubbles pop in"] = "Balões surgem",
+    ["A new chat bubble pops in, and a yell gives it a small shake."] = "Um balão novo surge com um pulinho, e um grito o faz tremer um pouco.",
     ["Fixed a Lua error (C_Item.IsEquippableItem) when the Open all button or a right-click in our bags used a slot that had just emptied."] = "Corrigido um erro de Lua (C_Item.IsEquippableItem) quando o botão Abrir tudo ou um clique direito nas nossas bolsas usava um espaço que tinha acabado de esvaziar.",
     ["Starcut: with 3D portraits chosen, the diamond shows the portrait picture cut to its shape, so no square model sits in it. Out of Starcut, 3D stays the live model."] = "Starcut: com retratos 3D, o losango mostra a imagem do retrato recortada no formato dele, sem um modelo quadrado dentro. Fora do Starcut, o 3D continua sendo o modelo animado.",
     ["Starcut: the 3D portrait is back inside the diamond (13.5.19 made it stick out past the diamond's sides)."] = "Starcut: o retrato 3D voltou a ficar dentro do losango (na 13.5.19 ele passava dos lados).",
@@ -19914,6 +19939,11 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Chat bubbles: the words are easy-to-read light text, and the kind of speech (yell, party, raid, an NPC) colors the rim, tail and a soft glow instead."] = "Fumetti della chat: le parole sono in testo chiaro e facile da leggere, e il tipo di messaggio (urlo, gruppo, incursione, un PNG) colora invece il bordo, la punta e un leggero bagliore.",
+    ["The name tab shows the speaker's class mark (an NPC's name in gold); Starcut adds cut gems on the corners and a glint, Fantasy a seal on the tail."] = "La linguetta del nome mostra il simbolo della classe di chi parla (il nome di un PNG in oro); Starcut aggiunge gemme tagliate agli angoli e un luccichio, Fantasy un sigillo sulla punta.",
+    ["New bubbles pop in and yells give a small shake (Chat bubbles pop in, in the Chat settings), and emoji the game can't draw no longer show as empty boxes."] = "I nuovi fumetti compaiono con un piccolo balzo e gli urli tremano un po' (I fumetti compaiono, nelle impostazioni della chat), e le emoji che il gioco non sa disegnare non appaiono più come quadratini vuoti.",
+    ["Chat bubbles pop in"] = "I fumetti compaiono",
+    ["A new chat bubble pops in, and a yell gives it a small shake."] = "Un nuovo fumetto compare con un piccolo balzo, e un urlo lo fa tremare un po'.",
     ["Fixed a Lua error (C_Item.IsEquippableItem) when the Open all button or a right-click in our bags used a slot that had just emptied."] = "Corretto un errore Lua (C_Item.IsEquippableItem) quando il pulsante Apri tutto o un clic destro nelle nostre borse usava uno spazio appena svuotato.",
     ["Starcut: with 3D portraits chosen, the diamond shows the portrait picture cut to its shape, so no square model sits in it. Out of Starcut, 3D stays the live model."] = "Starcut: con i ritratti 3D, il rombo mostra l'immagine del ritratto ritagliata sulla sua forma, senza un modello quadrato dentro. Fuori da Starcut, il 3D resta il modello animato.",
     ["Starcut: the 3D portrait is back inside the diamond (13.5.19 made it stick out past the diamond's sides)."] = "Starcut: il ritratto 3D è di nuovo dentro il rombo (nella 13.5.19 sporgeva dai lati).",
@@ -23892,6 +23922,11 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Chat bubbles: the words are easy-to-read light text, and the kind of speech (yell, party, raid, an NPC) colors the rim, tail and a soft glow instead."] = "말풍선: 글자는 읽기 쉬운 밝은 색이 되고, 말의 종류(외침, 파티, 공격대, NPC)는 테두리와 꼬리, 은은한 빛으로 표시됩니다.",
+    ["The name tab shows the speaker's class mark (an NPC's name in gold); Starcut adds cut gems on the corners and a glint, Fantasy a seal on the tail."] = "이름 탭에 말하는 사람의 직업 표시가 나오며(NPC 이름은 금색), Starcut은 모서리에 깎은 보석과 반짝임을, Fantasy는 꼬리에 봉인을 더합니다.",
+    ["New bubbles pop in and yells give a small shake (Chat bubbles pop in, in the Chat settings), and emoji the game can't draw no longer show as empty boxes."] = "새 말풍선은 톡 튀어나오고 외침은 살짝 흔들립니다(채팅 설정의 '말풍선 튀어나오기'). 게임이 그릴 수 없는 이모지는 더 이상 빈 네모로 보이지 않습니다.",
+    ["Chat bubbles pop in"] = "말풍선 튀어나오기",
+    ["A new chat bubble pops in, and a yell gives it a small shake."] = "새 말풍선이 톡 튀어나오고, 외침은 말풍선을 살짝 흔듭니다.",
     ["Fixed a Lua error (C_Item.IsEquippableItem) when the Open all button or a right-click in our bags used a slot that had just emptied."] = "'모두 열기' 버튼이나 가방의 우클릭이 방금 빈 칸을 사용할 때 나던 Lua 오류(C_Item.IsEquippableItem)를 고쳤습니다.",
     ["Starcut: with 3D portraits chosen, the diamond shows the portrait picture cut to its shape, so no square model sits in it. Out of Starcut, 3D stays the live model."] = "Starcut: 3D 초상화를 고르면 마름모 안에 사각형 모델 대신 마름모 모양으로 자른 초상화 그림이 보입니다. Starcut이 아니면 3D는 그대로 움직이는 모델입니다.",
     ["Starcut: the 3D portrait is back inside the diamond (13.5.19 made it stick out past the diamond's sides)."] = "Starcut: 3D 초상화가 다시 마름모 안에 들어갑니다(13.5.19에서는 변 밖으로 튀어나왔습니다).",
@@ -27873,6 +27908,11 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Chat bubbles: the words are easy-to-read light text, and the kind of speech (yell, party, raid, an NPC) colors the rim, tail and a soft glow instead."] = "聊天气泡：文字改为易读的浅色，说话类型（大喊、小队、团队、NPC）改为显示在边框、尾巴和柔和的光晕上。",
+    ["The name tab shows the speaker's class mark (an NPC's name in gold); Starcut adds cut gems on the corners and a glint, Fantasy a seal on the tail."] = "名字标签显示说话者的职业标记（NPC 的名字为金色）；Starcut 在四角加上切割宝石和闪光，Fantasy 在尾巴上加上封印。",
+    ["New bubbles pop in and yells give a small shake (Chat bubbles pop in, in the Chat settings), and emoji the game can't draw no longer show as empty boxes."] = "新气泡会弹出，大喊会轻轻晃动（聊天设置中的“聊天气泡弹出”），游戏无法显示的表情符号也不再显示为空方块。",
+    ["Chat bubbles pop in"] = "聊天气泡弹出",
+    ["A new chat bubble pops in, and a yell gives it a small shake."] = "新的聊天气泡会弹出，大喊会让它轻轻晃动。",
     ["Fixed a Lua error (C_Item.IsEquippableItem) when the Open all button or a right-click in our bags used a slot that had just emptied."] = "修复了“全部打开”按钮或在我们的背包中右键点击刚刚清空的格子时出现的 Lua 错误（C_Item.IsEquippableItem）。",
     ["Starcut: with 3D portraits chosen, the diamond shows the portrait picture cut to its shape, so no square model sits in it. Out of Starcut, 3D stays the live model."] = "Starcut：选择 3D 头像时，菱形内显示按其形状裁剪的头像图片，不再有方形模型。不在 Starcut 中时，3D 仍是动态模型。",
     ["Starcut: the 3D portrait is back inside the diamond (13.5.19 made it stick out past the diamond's sides)."] = "Starcut：3D 头像重新回到菱形内（13.5.19 中它会超出菱形的边）。",

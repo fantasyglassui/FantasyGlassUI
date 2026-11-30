@@ -864,6 +864,11 @@
      "desc": "Shows the speaker's name above each chat bubble."
     },
     {
+     "key": "bubbleMotion",
+     "label": "Chat bubbles pop in",
+     "desc": "A new chat bubble pops in, and a yell gives it a small shake."
+    },
+    {
      "key": "chatKeywords",
      "label": "Chat: keyword alerts",
      "desc": "Words you choose are picked out in green in any channel, with a sound. Choose them with /fgui keyword and the word."

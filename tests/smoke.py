@@ -10001,6 +10001,67 @@ try("Nameplates: our own bar stands in for the game's, and takes what the game p
     bar:SetStatusBarColor(0.9, 0.1, 0.1)
     if env.hooksecurefunc and got ~= nil and got ~= 0.9 then error("the color was not passed on") end
 end)
+try("13.5.23: chat bubbles: readable words, the channel in the rim, a class mark, a pop, no undrawable letters", function()
+    if type(ns.StyleBubble) ~= "function" or type(ns.BubbleDrawable) ~= "function" then error("no bubble hooks") end
+    -- letters no font can draw are taken out; others stay
+    if ns.BubbleDrawable("REVELATION \240\159\146\142\240\159\148\165 go") ~= "REVELATION go" then error("emoji stay: " .. ns.BubbleDrawable("REVELATION \240\159\146\142\240\159\148\165 go")) end
+    if ns.BubbleDrawable("caf\195\169 \226\152\133") ~= "caf\195\169" then error("a symbol stays, or an accent goes") end
+    if ns.BubbleDrawable("Hello") ~= "Hello" then error("plain words change") end
+    -- a stand-in bubble
+    local made, said, colors, played = {}, { text = "SABER'S MAX \240\159\146\142" }, {}, {}
+    local holder = newmock()
+    rawset(holder, "CreateTexture", function()
+        local tx = newmock(); local rec = {}
+        rawset(tx, "rec", rec)
+        rawset(tx, "SetVertexColor", function(_, r, g, b, al) rec.color = { r, g, b, al } end)
+        rawset(tx, "Show", function() rec.hidden = false end); rawset(tx, "Hide", function() rec.hidden = true end)
+        rawset(tx, "SetShown", function(_, v) rec.hidden = not v end)
+        made[#made + 1] = tx; return tx
+    end)
+    rawset(holder, "CreateFontString", function() local fs = newmock(); rawset(fs, "Show", function() end); rawset(fs, "Hide", function() end); return fs end)
+    rawset(holder, "CreateAnimationGroup", function()
+        local g = newmock(); rawset(g, "Play", function(self) played[#played + 1] = self end); return g end)
+    local str = newmock()
+    rawset(str, "GetText", function() return said.text end)
+    rawset(str, "SetText", function(_, t) said.text = t end)
+    rawset(str, "SetTextColor", function(_, r, g, b) colors.text = { r, g, b } end)
+    rawset(holder, "String", str)
+    rawset(holder, "GetRegions", function() return end)
+    rawset(holder, "IsForbidden", function() return false end)
+    local bubble = newmock()
+    rawset(bubble, "GetChildren", function() return holder end)
+    rawset(bubble, "IsForbidden", function() return false end)
+    local keepTheme = ns.db.theme
+    ns.db.theme = "ROYAL"; ns:BuildPalette()
+    ns:BubbleHeard("SABER'S MAX \240\159\146\142", "Saber", "PALADIN", "YELL")
+    ns.StyleBubble(bubble)
+    if said.text ~= "SABER'S MAX" then error("the emoji should be taken out of the bubble: " .. tostring(said.text)) end
+    local tr = ns:Role("text")
+    if not (colors.text and math.abs(colors.text[1] - tr) < 0.01) then error("the words should be the theme's text color") end
+    local yell = env.ChatTypeInfo and env.ChatTypeInfo.YELL
+    local rimTinted, halo = false, nil
+    for _, tx in ipairs(made) do
+        local part, rec = rawget(tx, "part"), rawget(tx, "rec")
+        if part == "rim" and yell and rec.color and math.abs(rec.color[1] - yell.r) < 0.01 and math.abs(rec.color[2] - yell.g) < 0.01 then rimTinted = true end
+        if part == "halo" then halo = rec end
+    end
+    if yell and not rimTinted then error("a yell's rim should be the yell color") end
+    if yell and not (halo and halo.hidden == false) then error("a yell has a glow") end
+    if #played < 2 then error("a new yell pops in and shakes: " .. #played) end
+    -- the same line again: no second pop; a say: the theme's colors, no glow
+    local n = #played
+    ns.StyleBubble(bubble)
+    if #played ~= n then error("the same line pops only once") end
+    ns:BubbleHeard("SABER'S MAX", "Saber", "PALADIN", "SAY")
+    ns.StyleBubble(bubble)
+    if halo.hidden ~= true then error("a plain say has no glow") end
+    ns.db.bubbleMotion = false
+    said.text = "next line"; ns.StyleBubble(bubble)
+    if #played ~= n then error("with motion off, nothing pops") end
+    ns.db.bubbleMotion = true
+    ns:BubbleHeard("SABER'S MAX", nil); ns:BubbleHeard("SABER'S MAX \240\159\146\142", nil)
+    ns.db.theme = keepTheme; ns:BuildPalette()
+end)
 try("13.5.22: a button for a bag slot uses it through /use (the game's item action errors on an empty slot)", function()
     local row = ns:SecureRow("FantasyGlassUITestRow", 20, 2, 4)
     local attrs = {}
