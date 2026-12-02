@@ -19,6 +19,7 @@ Shared.lua
 FeatureList.lua
 Categories.lua
 FeaturesPage.lua
+ThemeRulesPage.lua
 LookPage.lua
 LayoutPage.lua
 CombatPage.lua

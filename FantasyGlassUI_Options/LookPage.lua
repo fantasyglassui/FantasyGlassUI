@@ -861,7 +861,12 @@ local function BuildLook(page)
             else fs:SetText(ns:Tr(key == "world" and "the theme you choose above" or "no change")); ns:Paint(fs, "SetTextColor", "faint") end
         end
     end
-    local PY = TY - 30 - 4 * 28 - 16
+    -- (14.0) Theme rules: "when <this> wear <that theme>", under the places (ThemeRulesPage.lua)
+    local RY = TY - 30 - 4 * 28 - 16
+    local rulesHeight, rulesRefresh = O.ThemeRulesBlock(page, RY)
+    local lookRefresh1 = Refresh
+    Refresh = function() lookRefresh1(); rulesRefresh() end
+    local PY = RY - rulesHeight
     Header(page, "Frame style", 0, PY)                      -- (shown with the unit frames, in Frames and bars)
     -- the unit frames' style: Starcut (bars cut to points, a diamond portrait) or Classic (the box)
     local slabel = page:CreateFontString(nil, "OVERLAY")
