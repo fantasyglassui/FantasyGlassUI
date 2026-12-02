@@ -249,6 +249,7 @@ def body(ctx):
   <h1>[[Players' theme gallery]]</h1>
   <p class="lede">[[Themes made by players and by us, to copy into your game. Each one is a short code: nothing is downloaded.]]</p>
   <p class="start">[[In the game: <code>/fgui look</code>, then Your own theme, and paste the code.]]</p>
+  <p class="start">[[Dashboard layouts and animations for the Studio have a page of their own: <a href="/marketplace/">Studio layouts</a>.]]</p>
   <p class="start gal-jump"><a href="#month">[[Theme of the month]]</a> · <a href="#card">[[An image card of a theme]]</a> · <a href="#pictures">[[Pictures]]</a> · <a href="#video">[[Videos]]</a> · <a href="#join">[[Join in]]</a></p>
 </div>
 <div class="wrap gal-wrap">

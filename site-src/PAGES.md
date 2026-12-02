@@ -25,6 +25,7 @@ belongs to the team that fills it. **One page is one folder, and nobody edits an
 | Press kit | `pages/press/` | `/press/` | `/de/press/` | W3 |
 | World map | `pages/map/` | `/map/` | `/de/map/` | W3 |
 | Theme gallery (14.0) | `pages/gallery/` (`gallery.json` holds the themes; `media.json` the theme of the month, pictures and videos) | `/gallery/` | `/de/gallery/` | W3 |
+| Studio layouts (14.0, the community marketplace) | `pages/marketplace/` (`catalog.json` holds the codes; `catalog.py` checks them, as strictly as the add-on) | `/marketplace/` | `/de/marketplace/` | W3 |
 | Help with translations (14.0) | `pages/translate/` (reads `FantasyGlassUI_Locales/Locales.lua`; needs lupa) | `/translate/` | `/de/translate/` | W3 |
 | Plan page | `plan/` (`plan_page.py`) | `/plan/` (every language inside it) | | W3 |
 
@@ -95,6 +96,13 @@ empty cue list (`"cues": []`), and while it is empty no caption file and no `<tr
   `"url"` is filled in (a `"file"` in `site/video/` also plays it on the page). The press kit shows the same pictures,
   and the animated Starcut banner (`pages/press/files/`, the SVG by hand, the GIF by the same tool). An image card of
   any theme is drawn in the browser (`script.js`, canvas to PNG). There is no voting: the site has no server.
+- Studio layouts (14.0, `pages/marketplace/`): reviewed codes for the add-on's Studio, a dashboard layout (`FGN1;L;...`)
+  or an animation (`FGN1;A;...`), pasted in the game in `/fgui nexus` (the Community marketplace window, which prints this
+  page's address). Its own page, linked both ways with the theme gallery. Every entry in `catalog.json` is checked by
+  `catalog.py` (`read_catalog`, `valid_code`: the same limits as `FantasyGlassUI/NexusExchange.lua`; never loosen
+  them, `tests/test_site_marketplace.py`) and a bad one stops the build; the checked list is also served as
+  `/marketplace/catalog.json`. An entry's title and description are shown translated when `site_tr.py` has them
+  (Studio layouts block), otherwise in the author's English, marked `lang="en"`. No uploads: entries are added by hand.
 - Changelog: built from the repository's `CHANGELOG.md` by `pages/changelog/body.py` (anchors `#v12-4-1` as before).
 - Accessibility: `pages/accessibility/body.py`, the text of the old page (anchors `#seeing-color` and so on as before).
 - Guide and Gold: the planner, Questie, gold, the hints, links to the five how-to pages and to the plan page (/plan/).
