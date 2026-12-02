@@ -246,9 +246,9 @@ function ns.ThemeEdgeWeight(key)
     key = key or (ns.db and ns.db.theme)
     local t = key and ns.themes[key]
     if not t or (t.style or "FANTASY") ~= "FANTASY" then return 1 end
-    local material, corner, _
-    if ns.MaterialArt then _, material = ns.MaterialArt(key) end    -- (an `and` would keep only the path)
-    if ns.CornerArt then _, corner = ns.CornerArt(key) end
+    local material, corner
+    if ns.MaterialArt then material = select(2, ns.MaterialArt(key)) end   -- (the `and` form kept only the first value)
+    if ns.CornerArt then corner = select(2, ns.CornerArt(key)) end
     if material == "metal" or material == "stone" or corner == "rivet" then return 2 end
     return 1
 end

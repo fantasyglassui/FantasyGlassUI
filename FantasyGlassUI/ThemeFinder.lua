@@ -234,7 +234,7 @@ function ns.ThemeNumberFace(key)
     local style = t.style or "FANTASY"
     if NUM_BY_FAMILY[style] then return NUM_BY_FAMILY[style] end
     local material
-    if ns.MaterialArt then local _; _, material = ns.MaterialArt(key) end      -- (an `and` would keep only the path)
+    if ns.MaterialArt then material = select(2, ns.MaterialArt(key)) end   -- (the `and` form kept only the first value)
     return NUM_BY_MATERIAL[material or "leather"] or NUM_BY_MATERIAL.leather
 end
 -- The face for numbers now (ApplyTheme asks), or nil: themeNumbers off, or a reading lettering chosen.

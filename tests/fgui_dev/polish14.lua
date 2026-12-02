@@ -1,6 +1,6 @@
 -- Tests for the actual 14.0 preview's Starcut and automatic theme code. No live-client claims.
 local ns={MEDIA='',db={starcutFacetLight=true,starcutGems=true},style='FANTASY',theme={accent={.2,.3,.4}}}
-local frames, pending, hooks, clocks = {}, {}, {}, {}
+local frames, pending, hooks, clocks = {}, {}, {}, {}  -- luacheck: ignore clocks (filled by the fixture's clock stubs)
 local moving, speed, combat, near, fpsFactor = true,1,false,false,1
 local secret={}; function ns:IsSecret(v) return v==secret end
 function ns.Yes(v) return not ns:IsSecret(v) and v and true or false end
