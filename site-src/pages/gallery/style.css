@@ -1,0 +1,21 @@
+/* The players' theme gallery: a card per shared theme, painted from its three colors. */
+.page-head .lede { color: var(--text); font-size: 1.2rem; margin: 0 0 12px; }
+.page-head .start { color: var(--dim); margin: 0; }
+.gal-wrap { padding-block: 28px 24px; }
+.gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 20px; }
+.gal { padding: 18px 18px 14px; }
+.gal h2 { font-size: 1.35rem; margin: 14px 0 2px; }
+.gal-by { color: var(--dim); margin: 0 0 6px; font-size: .92rem; }
+.gal-note { color: var(--dim); margin: 0 0 12px; }
+.gal-pane { display: grid; gap: 8px; padding: 14px; background: var(--p); border: 2px solid var(--r); min-height: 96px; align-content: start; }
+.gal-title { color: #f1f1f1; font-weight: 600; }
+.gal-bar { height: 8px; width: 55%; background: var(--a); }
+.gal-line { height: 6px; width: 80%; background: color-mix(in srgb, var(--r) 55%, var(--p)); }
+.gal-line.short { width: 48%; }
+.gal-code input { width: 100%; box-sizing: border-box; font: .82rem ui-monospace, monospace; padding: 8px; background: var(--raised); color: var(--text); border: 1px solid var(--edge); }
+.gal-do { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.gal-share { border-left: 3px solid var(--gold); padding: 4px 0 4px 18px; margin: 36px 0 0; }
+.gal-share h2 { font-size: 1.5rem; margin-bottom: 8px; }
+.gal-share p { color: var(--dim); }
+.gal-fine { font-size: .92rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

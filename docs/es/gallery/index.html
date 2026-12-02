@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es" data-lang="es" data-page="gallery">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Galería de temas · Fantasy Glass UI</title>
+<meta name="description" content="Temas hechos por jugadores para Fantasy Glass UI, cada uno un código corto para copiar en el juego, y cómo compartir el tuyo.">
+<link rel="canonical" href="https://fantasyglassui.com/es/gallery/">
+<link rel="alternate" hreflang="en" href="https://fantasyglassui.com/gallery/">
+<link rel="alternate" hreflang="de" href="https://fantasyglassui.com/de/gallery/">
+<link rel="alternate" hreflang="fr" href="https://fantasyglassui.com/fr/gallery/">
+<link rel="alternate" hreflang="es" href="https://fantasyglassui.com/es/gallery/">
+<link rel="alternate" hreflang="ru" href="https://fantasyglassui.com/ru/gallery/">
+<link rel="alternate" hreflang="pt" href="https://fantasyglassui.com/pt/gallery/">
+<link rel="alternate" hreflang="it" href="https://fantasyglassui.com/it/gallery/">
+<link rel="alternate" hreflang="ko" href="https://fantasyglassui.com/ko/gallery/">
+<link rel="alternate" hreflang="zh-Hans" href="https://fantasyglassui.com/zh/gallery/">
+<link rel="alternate" hreflang="x-default" href="https://fantasyglassui.com/gallery/">
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Fantasy Glass UI releases" href="/feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fantasy Glass UI">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:title" content="Galería de temas · Fantasy Glass UI">
+<meta property="og:description" content="Temas hechos por jugadores para Fantasy Glass UI, cada uno un código corto para copiar en el juego, y cómo compartir el tuyo.">
+<meta property="og:url" content="https://fantasyglassui.com/es/gallery/">
+<meta property="og:image" content="https://fantasyglassui.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fantasy Glass UI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Galería de temas · Fantasy Glass UI">
+<meta name="twitter:description" content="Temas hechos por jugadores para Fantasy Glass UI, cada uno un código corto para copiar en el juego, y cómo compartir el tuyo.">
+<meta name="twitter:image" content="https://fantasyglassui.com/og.jpg">
+<meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="es",page="gallery/",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
+<link rel="preload" href="/fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=9495293704">
+<style>
+/* The players' theme gallery: a card per shared theme, painted from its three colors. */
+.page-head .lede { color: var(--text); font-size: 1.2rem; margin: 0 0 12px; }
+.page-head .start { color: var(--dim); margin: 0; }
+.gal-wrap { padding-block: 28px 24px; }
+.gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 20px; }
+.gal { padding: 18px 18px 14px; }
+.gal h2 { font-size: 1.35rem; margin: 14px 0 2px; }
+.gal-by { color: var(--dim); margin: 0 0 6px; font-size: .92rem; }
+.gal-note { color: var(--dim); margin: 0 0 12px; }
+.gal-pane { display: grid; gap: 8px; padding: 14px; background: var(--p); border: 2px solid var(--r); min-height: 96px; align-content: start; }
+.gal-title { color: #f1f1f1; font-weight: 600; }
+.gal-bar { height: 8px; width: 55%; background: var(--a); }
+.gal-line { height: 6px; width: 80%; background: color-mix(in srgb, var(--r) 55%, var(--p)); }
+.gal-line.short { width: 48%; }
+.gal-code input { width: 100%; box-sizing: border-box; font: .82rem ui-monospace, monospace; padding: 8px; background: var(--raised); color: var(--text); border: 1px solid var(--edge); }
+.gal-do { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.gal-share { border-left: 3px solid var(--gold); padding: 4px 0 4px 18px; margin: 36px 0 0; }
+.gal-share h2 { font-size: 1.5rem; margin-bottom: 8px; }
+.gal-share p { color: var(--dim); }
+.gal-fine { font-size: .92rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/es/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
+    <nav class="site-nav" id="site-nav" aria-label="Páginas">
+      <ul><li><a href="/es/">Inicio</a></li><li><a href="/es/features/">Funciones</a></li><li><a href="/es/themes/">Temas</a></li><li><a href="/es/guide-and-gold/">Guía y oro</a></li><li><a href="/es/get-started/">Empezar</a></li><li><a href="/es/changelog/">Historial</a></li><li><a href="/es/roadmap/">Hoja de ruta</a></li><li><a href="/es/map/">Mapa del mundo</a></li></ul>
+      <div class="head-tools">
+        <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">Idioma</span><select id="lang"><option value="/gallery/" data-code="en" lang="en">English</option><option value="/de/gallery/" data-code="de" lang="de">Deutsch</option><option value="/fr/gallery/" data-code="fr" lang="fr">Français</option><option value="/es/gallery/" data-code="es" lang="es" selected>Español</option><option value="/ru/gallery/" data-code="ru" lang="ru">Русский</option><option value="/pt/gallery/" data-code="pt" lang="pt">Português</option><option value="/it/gallery/" data-code="it" lang="it">Italiano</option><option value="/ko/gallery/" data-code="ko" lang="ko">한국어</option><option value="/zh/gallery/" data-code="zh" lang="zh-Hans">中文</option></select></label>
+        <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="Modo oscuro"><span class="sr-only">Modo oscuro</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+    </nav>
+    <a class="btn small head-dl" href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">Descargar</a>
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="sr-only">Menú</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="chip wearing" id="unwear" type="button" hidden>Llevas <b id="wearname"></b>: volver a los colores del sitio</button>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<!-- The players' theme gallery (14.0). pages/gallery/body.py and gallery.json; see site-src/PAGES.md. -->
+<div class="wrap narrow page-head">
+  <h1>Galería de temas de los jugadores</h1>
+  <p class="lede">Temas hechos por jugadores y por nosotros, para copiar en tu juego. Cada uno es un código corto: no se descarga nada.</p>
+  <p class="start">En el juego: <code>/fgui look</code>, luego Tu propio tema, y pega el código.</p>
+</div>
+<div class="wrap gal-wrap">
+  <div class="gal-grid">
+    <article class="gal card" style="--p:#161c22;--r:#7d98a8;--a:#9fd6e8">
+      <div class="gal-pane" aria-hidden="true"><span class="gal-title">Harbor Fog</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
+      <h2>Harbor Fog</h2>
+      <p class="gal-by">Por Fantasy Glass UI · Cristal</p>
+      <p class="gal-note">Cristal gris azulado con un acento de mar pálido.</p>
+      <label class="gal-code"><span class="sr">Código del tema</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N0.6235;N2;N0.8392;N3;N0.9098;}S4:nameS10:Harbor FogS5:panel{N1;N0.0863;N2;N0.1098;N3;N0.1333;}S3:rim{N1;N0.4902;N2;N0.5961;N3;N0.6588;}S5:styleS5:GLASS}" id="gal-code-0"></label>
+      <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-0">Copiar el código</button> <a class="btn line small" href="/es/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.6235%3BN2%3BN0.8392%3BN3%3BN0.9098%3B%7DS4%3AnameS10%3AHarbor%20FogS5%3Apanel%7BN1%3BN0.0863%3BN2%3BN0.1098%3BN3%3BN0.1333%3B%7DS3%3Arim%7BN1%3BN0.4902%3BN2%3BN0.5961%3BN3%3BN0.6588%3B%7DS5%3AstyleS5%3AGLASS%7D#maker">Probarlo en el creador</a></p>
+    </article>
+    <article class="gal card" style="--p:#1f160e;--r:#a8793c;--a:#ffcf7a">
+      <div class="gal-pane" aria-hidden="true"><span class="gal-title">Candlelit Study</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
+      <h2>Candlelit Study</h2>
+      <p class="gal-by">Por Fantasy Glass UI · Fantasía</p>
+      <p class="gal-note">Nogal oscuro y latón, oro cálido de vela.</p>
+      <label class="gal-code"><span class="sr">Código del tema</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.8118;N3;N0.4784;}S4:nameS15:Candlelit StudyS5:panel{N1;N0.1216;N2;N0.0863;N3;N0.0549;}S3:rim{N1;N0.6588;N2;N0.4745;N3;N0.2353;}S5:styleS7:FANTASY}" id="gal-code-1"></label>
+      <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-1">Copiar el código</button> <a class="btn line small" href="/es/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.8118%3BN3%3BN0.4784%3B%7DS4%3AnameS15%3ACandlelit%20StudyS5%3Apanel%7BN1%3BN0.1216%3BN2%3BN0.0863%3BN3%3BN0.0549%3B%7DS3%3Arim%7BN1%3BN0.6588%3BN2%3BN0.4745%3BN3%3BN0.2353%3B%7DS5%3AstyleS7%3AFANTASY%7D#maker">Probarlo en el creador</a></p>
+    </article>
+    <article class="gal card" style="--p:#23161c;--r:#c48aa0;--a:#ffb3cf">
+      <div class="gal-pane" aria-hidden="true"><span class="gal-title">Rose Quartz</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
+      <h2>Rose Quartz</h2>
+      <p class="gal-by">Por Fantasy Glass UI · Cristal</p>
+      <p class="gal-note">Cristal ciruela profundo con un borde rosa suave.</p>
+      <label class="gal-code"><span class="sr">Código del tema</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.702;N3;N0.8118;}S4:nameS11:Rose QuartzS5:panel{N1;N0.1373;N2;N0.0863;N3;N0.1098;}S3:rim{N1;N0.7686;N2;N0.5412;N3;N0.6275;}S5:styleS5:GLASS}" id="gal-code-2"></label>
+      <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-2">Copiar el código</button> <a class="btn line small" href="/es/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.702%3BN3%3BN0.8118%3B%7DS4%3AnameS11%3ARose%20QuartzS5%3Apanel%7BN1%3BN0.1373%3BN2%3BN0.0863%3BN3%3BN0.1098%3B%7DS3%3Arim%7BN1%3BN0.7686%3BN2%3BN0.5412%3BN3%3BN0.6275%3B%7DS5%3AstyleS5%3AGLASS%7D#maker">Probarlo en el creador</a></p>
+    </article>
+    <article class="gal card" style="--p:#121a12;--r:#6f8f5a;--a:#b8e07a">
+      <div class="gal-pane" aria-hidden="true"><span class="gal-title">Mossy Ruin</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
+      <h2>Mossy Ruin</h2>
+      <p class="gal-by">Por Fantasy Glass UI · Fantasía</p>
+      <p class="gal-note">Piedra antigua bajo el musgo, verde primavera.</p>
+      <label class="gal-code"><span class="sr">Código del tema</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N0.7216;N2;N0.8784;N3;N0.4784;}S4:nameS10:Mossy RuinS5:panel{N1;N0.0706;N2;N0.102;N3;N0.0706;}S3:rim{N1;N0.4353;N2;N0.5608;N3;N0.3529;}S5:styleS7:FANTASY}" id="gal-code-3"></label>
+      <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-3">Copiar el código</button> <a class="btn line small" href="/es/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.7216%3BN2%3BN0.8784%3BN3%3BN0.4784%3B%7DS4%3AnameS10%3AMossy%20RuinS5%3Apanel%7BN1%3BN0.0706%3BN2%3BN0.102%3BN3%3BN0.0706%3B%7DS3%3Arim%7BN1%3BN0.4353%3BN2%3BN0.5608%3BN3%3BN0.3529%3B%7DS5%3AstyleS7%3AFANTASY%7D#maker">Probarlo en el creador</a></p>
+    </article>
+    <article class="gal card" style="--p:#0a1220;--r:#4d7a8c;--a:#6dffc9">
+      <div class="gal-pane" aria-hidden="true"><span class="gal-title">Northern Lights</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
+      <h2>Northern Lights</h2>
+      <p class="gal-by">Por Fantasy Glass UI · Celeste</p>
+      <p class="gal-note">Un cielo nocturno frío con un resplandor verde.</p>
+      <label class="gal-code"><span class="sr">Código del tema</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N0.4275;N2;N1;N3;N0.7882;}S4:nameS15:Northern LightsS5:panel{N1;N0.0392;N2;N0.0706;N3;N0.1255;}S3:rim{N1;N0.302;N2;N0.4784;N3;N0.549;}S5:styleS9:CELESTIAL}" id="gal-code-4"></label>
+      <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-4">Copiar el código</button> <a class="btn line small" href="/es/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.4275%3BN2%3BN1%3BN3%3BN0.7882%3B%7DS4%3AnameS15%3ANorthern%20LightsS5%3Apanel%7BN1%3BN0.0392%3BN2%3BN0.0706%3BN3%3BN0.1255%3B%7DS3%3Arim%7BN1%3BN0.302%3BN2%3BN0.4784%3BN3%3BN0.549%3B%7DS5%3AstyleS9%3ACELESTIAL%7D#maker">Probarlo en el creador</a></p>
+    </article>
+    <article class="gal card" style="--p:#160c12;--r:#8c4d4d;--a:#ff9a5c">
+      <div class="gal-pane" aria-hidden="true"><span class="gal-title">Ember Sky</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
+      <h2>Ember Sky</h2>
+      <p class="gal-by">Por Fantasy Glass UI · Celeste</p>
+      <p class="gal-note">Rojo crepúsculo con un sol naranja bajo.</p>
+      <label class="gal-code"><span class="sr">Código del tema</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.6039;N3;N0.3608;}S4:nameS9:Ember SkyS5:panel{N1;N0.0863;N2;N0.0471;N3;N0.0706;}S3:rim{N1;N0.549;N2;N0.302;N3;N0.302;}S5:styleS9:CELESTIAL}" id="gal-code-5"></label>
+      <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-5">Copiar el código</button> <a class="btn line small" href="/es/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.6039%3BN3%3BN0.3608%3B%7DS4%3AnameS9%3AEmber%20SkyS5%3Apanel%7BN1%3BN0.0863%3BN2%3BN0.0471%3BN3%3BN0.0706%3B%7DS3%3Arim%7BN1%3BN0.549%3BN2%3BN0.302%3BN3%3BN0.302%3B%7DS5%3AstyleS9%3ACELESTIAL%7D#maker">Probarlo en el creador</a></p>
+    </article>
+  </div>
+  <section class="gal-share" aria-labelledby="h-share">
+    <h2 id="h-share">Comparte el tuyo</h2>
+    <p>Crea un tema en <a href="/es/themes/#maker">el creador de temas</a> o en el juego, copia su código y envíanoslo con un nombre para él y el nombre que quieres que se muestre.</p>
+    <p><a class="btn" href="https://discord.gg/qeSMwQWyPR">Publicarlo en Discord</a> <a class="btn line" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%20for%20the%20gallery">O abrir una incidencia en GitHub</a></p>
+    <p class="gal-fine">Revisamos cada tema antes de publicarlo: su texto debe ser legible y su nombre apto para todos.</p>
+  </section>
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-row">
+      <span>Fantasy Glass UI de DustyMouse. Gratis, para WoW Forever.</span>
+      <ul>
+        <li><a href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">CurseForge</a></li>
+        <li><a href="https://discord.gg/qeSMwQWyPR">Discord</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI">GitHub</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI/wiki">Wiki</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new/choose">Informar de un error</a></li>
+        <li><a href="/es/accessibility/">Accesibilidad</a></li>
+        <li><a href="/es/press/">Kit de prensa</a></li>
+        <li><a href="/es/gallery/">Galería de temas</a></li>
+        <li><a href="/es/translate/">Ayuda con las traducciones</a></li>
+        <li><a href="/marketplace/">Mercado comunitario</a></li>
+        <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
+        <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
+        <li><a href="https://warcrest-addon.com">Warcrest</a></li>
+      </ul>
+    </div>
+    <div class="foot-row">
+      <span>Contacto: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
+      <p class="status"><span>Versión <b>13.5.23</b></span><span class="sep" aria-hidden="true">·</span><span>Actualizado el <time datetime="2026-11-30">2026-11-30</time></span><span class="sep" aria-hidden="true">·</span><span>Comprobado con WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Código fuente</a></span></p>
+    </div>
+    <nav class="foot-row foot-langs" aria-label="Idioma"><ul><li><a href="/gallery/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/gallery/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/gallery/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/gallery/" hreflang="es" lang="es" data-code="es" aria-current="true">Español</a></li><li><a href="/ru/gallery/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/gallery/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/gallery/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/gallery/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/gallery/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
+    <p class="trnote">Esta página se tradujo sin revisión de un hablante nativo. Las correcciones son bienvenidas.</p>
+  </div>
+</footer>
+<script src="/assets/site.js?v=2dd8abee61" defer></script>
+<script src="/assets/gallery.js?v=377738350c" defer></script>
+</body>
+</html>

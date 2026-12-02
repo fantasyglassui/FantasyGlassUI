@@ -1,0 +1,49 @@
+// Help with translations: a language's phrases are loaded when it is picked (/translate/data/<code>.json: pairs of
+// English and translation), searched as you type, 50 at a time, each with a link that opens a filled-in note on GitHub.
+(function () {
+  var FG = window.FG, $ = FG.$, cache = {}, shown = 0, found = [], STEP = 50;
+  var NAMES = { de: "Deutsch", fr: "Français", es: "Español", ru: "Русский", pt: "Português", it: "Italiano", ko: "한국어", zh: "中文" };
+  var ISSUES = "https://github.com/fantasyglassui/FantasyGlassUI/issues/new";
+  function fixLink(code, en, tr) {
+    var body = "Language: " + NAMES[code] + "\n\nEnglish:\n" + en + "\n\nNow:\n" + tr + "\n\nBetter:\n";
+    return ISSUES + "?title=" + encodeURIComponent("Translation fix (" + NAMES[code] + ")") + "&body=" + encodeURIComponent(body);
+  }
+  function draw(more) {
+    var code = $("tr-lang").value, list = $("tr-list");
+    if (!more) { list.innerHTML = ""; shown = 0; }
+    var html = "";
+    for (var end = Math.min(found.length, shown + STEP); shown < end; shown++) {
+      var p = found[shown], same = p[0] === p[1];
+      html += '<li' + (same ? ' class="same"' : "") + '><p class="en" lang="en">' + FG.esc(p[0]) + '</p><p class="to" lang="' + code + '">' + FG.esc(p[1]) +
+        '</p><a href="' + FG.esc(fixLink(code, p[0], p[1])) + '" rel="noopener">' + FG.esc(FG.L("Suggest a fix")) + "</a></li>";
+    }
+    list.insertAdjacentHTML("beforeend", html);
+    $("tr-count").textContent = FG.F("%s phrases", String(found.length));
+    $("tr-more").hidden = shown >= found.length;
+  }
+  function search() {
+    var code = $("tr-lang").value, all = cache[code] || [], q = $("tr-q").value.trim().toLowerCase(), only = $("tr-same").checked;
+    found = all.filter(function (p) {
+      if (only && !(p[0] === p[1] && /\s/.test(p[0]) && /[A-Za-z]/.test(p[0]))) return false;
+      return !q || p[0].toLowerCase().indexOf(q) >= 0 || p[1].toLowerCase().indexOf(q) >= 0;
+    });
+    draw(false);
+  }
+  function load() {
+    var code = $("tr-lang").value;
+    if (cache[code]) { search(); return; }
+    $("tr-count").textContent = FG.L("Loading…");
+    fetch("/translate/data/" + code + ".json").then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (d) { cache[code] = d; search(); }, function () { $("tr-count").textContent = FG.L("That list did not load. Try again in a moment."); });
+  }
+  FG.ready(function () {
+    $("tr-lang").addEventListener("change", load);
+    $("tr-q").addEventListener("input", search);
+    $("tr-same").addEventListener("change", search);
+    $("tr-more").addEventListener("click", function () { draw(true); });
+    document.querySelectorAll("[data-lang]").forEach(function (b) {
+      b.addEventListener("click", function () { $("tr-lang").value = b.getAttribute("data-lang"); load(); $("look").scrollIntoView(); $("tr-q").focus(); });
+    });
+    load();
+  });
+})();

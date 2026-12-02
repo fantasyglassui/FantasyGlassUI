@@ -1,0 +1,22 @@
+/* Help with translations: the counts per language, one search across a language's phrases, and how to send a fix. */
+.page-head .lede { color: var(--text); font-size: 1.2rem; margin: 0 0 12px; }
+.tr { padding-block: 28px 24px; }
+.tr-sum { width: 100%; border-collapse: collapse; margin: 0 0 34px; }
+.tr-sum th, .tr-sum td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.tr-sum td { color: var(--dim); }
+.tr-tools { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: end; margin: 12px 0; }
+.tr-tools label { display: grid; gap: 4px; color: var(--dim); }
+.tr-tools label.grow { flex: 1 1 220px; }
+.tr-tools label.tick { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.tr-tools select, .tr-tools input[type=search] { font: inherit; padding: 8px 10px; background: var(--raised); color: var(--text); border: 1px solid var(--edge); min-height: 40px; box-sizing: border-box; width: 100%; }
+.tr-count { color: var(--dim); margin: 8px 0; }
+.tr-list { list-style: none; margin: 0 0 14px; padding: 0; }
+.tr-list li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.tr-list .en { color: var(--dim); margin: 0 0 4px; }
+.tr-list .to { color: var(--text); margin: 0 0 6px; }
+.tr-list .same .to { color: var(--gold); }
+.tr-list a { font-size: .92rem; }
+.tr-how { border-left: 3px solid var(--gold); padding: 4px 0 4px 18px; margin: 34px 0 0; color: var(--dim); }
+.tr-how h2 { font-size: 1.5rem; margin-bottom: 8px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 560px) { .tr-sum th, .tr-sum td { padding: 8px 4px; } }

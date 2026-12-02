@@ -24,6 +24,8 @@ belongs to the team that fills it. **One page is one folder, and nobody edits an
 | How-to pages (5) | `pages/guide-and-gold/<name>/` | `/guide-and-gold/<name>/` | `/de/guide-and-gold/<name>/` | W3 |
 | Press kit | `pages/press/` | `/press/` | `/de/press/` | W3 |
 | World map | `pages/map/` | `/map/` | `/de/map/` | W3 |
+| Theme gallery (14.0) | `pages/gallery/` (`gallery.json` holds the themes) | `/gallery/` | `/de/gallery/` | W3 |
+| Help with translations (14.0) | `pages/translate/` (reads `FantasyGlassUI_Locales/Locales.lua`; needs lupa) | `/translate/` | `/de/translate/` | W3 |
 | Plan page | `plan/` (`plan_page.py`) | `/plan/` (every language inside it) | | W3 |
 
 The languages are en, de, fr, es, ru, pt, it, ko and zh (`/de/`, `/fr/` ... `/zh/`). The list of pages, their

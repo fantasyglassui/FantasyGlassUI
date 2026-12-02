@@ -1,0 +1,12 @@
+{
+ "_about": "The players' theme gallery (14.0). One entry per shared theme: name (24 bytes at most), by, family (Glass, Fantasy or Celestial), panel, rim and accent as #rrggbb, and a short note. The build makes each entry's SUIT1! code, the same one the theme maker and the game make. To add a player's theme: paste their code into the maker on /themes/#maker, read the three colors off it, and add an entry with their name in \"by\".",
+ "_translate": ["note"],
+ "themes": [
+  {"name": "Harbor Fog", "by": "Fantasy Glass UI", "family": "Glass", "panel": "#161c22", "rim": "#7d98a8", "accent": "#9fd6e8", "note": "Grey-blue glass with a pale sea accent."},
+  {"name": "Candlelit Study", "by": "Fantasy Glass UI", "family": "Fantasy", "panel": "#1f160e", "rim": "#a8793c", "accent": "#ffcf7a", "note": "Dark walnut and brass, warm candle gold."},
+  {"name": "Rose Quartz", "by": "Fantasy Glass UI", "family": "Glass", "panel": "#23161c", "rim": "#c48aa0", "accent": "#ffb3cf", "note": "Deep plum glass with a soft pink rim."},
+  {"name": "Mossy Ruin", "by": "Fantasy Glass UI", "family": "Fantasy", "panel": "#121a12", "rim": "#6f8f5a", "accent": "#b8e07a", "note": "Old stone under moss, spring green."},
+  {"name": "Northern Lights", "by": "Fantasy Glass UI", "family": "Celestial", "panel": "#0a1220", "rim": "#4d7a8c", "accent": "#6dffc9", "note": "A cold night sky with a green glow."},
+  {"name": "Ember Sky", "by": "Fantasy Glass UI", "family": "Celestial", "panel": "#160c12", "rim": "#8c4d4d", "accent": "#ff9a5c", "note": "Dusk red with a low orange sun."}
+ ]
+}
