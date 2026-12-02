@@ -1,4 +1,5 @@
--- Local, explicitly started measurement. No performance claims from mocked tests.
+-- (14.0) The performance test (/fgui perf benchmark): thirty seconds of frame rate and the cost of each
+-- callback, started by you, out of a fight.
 local _, ns = ...
 local H, R, S, A = ns.roadmap, ns.nextRuntime, ns.fantasy15, ns.api
 local B = {}
@@ -56,29 +57,18 @@ end
 function B.show()
     if R.inCombat() then return end
     if not panel then
-        panel = CreateFrame("Frame", nil, UIParent, ns.template)
-        panel:SetSize(370, 240)
-        panel:SetPoint("CENTER")
-        A.Style(panel)
-        local c = CreateFrame("Button", nil, panel, "UIPanelCloseButton")
-        c:SetPoint("TOPRIGHT")
-        local title = panel:CreateFontString(nil, "OVERLAY")
-        title:SetPoint("TOPLEFT", 12, -12)
-        A.StyleText(title, 16, true)
-        title:SetText(T("Performance test"))
-        output = panel:CreateFontString(nil, "OVERLAY")
+        local K = R.kit
+        panel = K.window("PerformanceTest", 370, 240, "Performance test")     -- (14.0) the add-on's own window
+        output = K.text(panel, 12)
         output:SetPoint("TOPLEFT", 16, -50)
-        A.StyleText(output, 12)
-        output:SetJustifyH("LEFT")
+        output:SetPoint("RIGHT", -16, 0)
+        output:SetWordWrap(true)
         local function button(t, x, fn)
-            local b = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-            b:SetSize(155, 26)
+            local b = K.button(panel, t, 160, 26, function() fn() end)
             b:SetPoint("BOTTOMLEFT", x, 16)
-            b:SetText(T(t))
-            b:SetScript("OnClick", fn)
         end
         button("Start test", 16, function() B.start(30) end)
-        button("Stop test", 185, B.stop)
+        button("Stop test", 194, B.stop)
     end
     if not latest and not active then
         output:SetText(T("Start test") .. " (30s)")

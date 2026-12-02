@@ -1,4 +1,5 @@
--- World observations and route exchange. No fabricated spawn coordinates or automatic movement.
+-- (14.0) World observations you record (/fgui world observe) and routes to share as text. No spawn places
+-- are made up, and nothing moves your character.
 local _, ns = ...
 local H, R = ns.roadmap, ns.nextRuntime
 local W = {}

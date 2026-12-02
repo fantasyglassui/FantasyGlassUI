@@ -1,3 +1,5 @@
+-- (14.0) Market tools on the prices already kept: alerts at a price (/fgui market watch), trends, a chart
+-- in text, supply, and the arithmetic of a flip, a craft or a vendor sale.
 local _, ns = ...
 local H, R, E = ns.roadmap, ns.nextRuntime, ns.nextEconomy
 local M = {}

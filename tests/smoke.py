@@ -35710,6 +35710,78 @@ try("13.5.1: Show the chat buttons: off silences them, on gives them back, both 
     if not ok then error(err, 0) end
 end)
 -- 13.5.1 chat buttons tests: end
+try("14.0: Tools › Commands: the directory in the settings window, favorites first, recents only when asked, a click prepares and never runs", function()
+    local C = ns.commandRegistry
+    if not C or type(ns.FeatureExtras.commandDirectory) ~= "function" then error("no Commands page") end
+    local placed
+    for _, cat in ipairs(ns.settingsCategories) do
+        for _, sec in ipairs(cat.sections or {}) do
+            for _, b in ipairs(sec.blocks or {}) do if b.extra == "commandDirectory" then placed = cat.id .. ":" .. sec.title end end
+        end
+    end
+    if placed ~= "tools:Commands" then error("the page should be Tools › Commands: " .. tostring(placed)) end
+    local keepPrefs, keepChat, keepCombat = ns.root.commandPreferences, rawget(env, "ChatFrameUtil"), env.InCombatLockdown
+    local opened = {}
+    ns.root.commandPreferences = nil
+    env.ChatFrameUtil = { OpenChat = function(text) opened[#opened + 1] = text end }
+    local function restore()
+        ns.root.commandPreferences, env.ChatFrameUtil, env.InCombatLockdown = keepPrefs, keepChat, keepCombat
+    end
+    local ok, err = pcall(function()
+        local f, h = ns.FeatureExtras.commandDirectory(env.UIParent)
+        if type(f) ~= "table" or h ~= 430 or type(f.Refresh) ~= "function" or not rawget(f, "remember") then error("the page did not build") end
+        f.Refresh()
+        local lines = rawget(f, "lines")
+        if type(lines) ~= "table" or #lines < 100 then error("the page lists too few commands: " .. tostring(lines and #lines)) end
+        for _, l in ipairs(lines) do
+            if l.head then error("headings with nothing starred or remembered") end
+            local word = l.entry.path:match("^%S+")
+            if word == "rules" or C.hiddenWord(word) then error("an older name is shown: " .. l.entry.path) end
+        end
+        -- a search
+        f.Search("fishing")
+        lines = rawget(f, "lines")
+        if #lines < 3 then error("the search found too little") end
+        for _, l in ipairs(lines) do if not (l.entry.path .. " " .. l.entry.label .. " " .. (l.entry.target or "")):lower():find("fish", 1, true) then error("the search kept " .. l.entry.path) end end
+        -- a click prepares the command in the chat box; nothing runs
+        local i = 1
+        while lines[i] and lines[i].entry.path ~= "fishing start" do i = i + 1 end
+        if not lines[i] then error("no fishing start") end
+        local started = ns.nextGathering and ns.nextGathering.session and ns.nextGathering.session()
+        if not f.Press(i, "LeftButton") or opened[#opened] ~= "/fgui fishing start " then error("a click should put the command in the chat box: " .. tostring(opened[#opened])) end
+        if ns.nextGathering and ns.nextGathering.session and ns.nextGathering.session() ~= started then error("a click ran the command") end
+        -- a right-click stars it; the star comes first, under its heading
+        f.Press(i, "RightButton")
+        f.Search("")
+        lines = rawget(f, "lines")
+        if lines[1].head ~= "Favorites" or lines[2].entry.path ~= "fishing start" or not lines[2].favorite then error("the favorite should come first") end
+        if C.rowText(lines[2].entry, true):sub(1, 2) ~= "* " then error("a favorite has its star") end
+        -- recents: none until asked, then the canonical path only, never the arguments
+        env.SlashCmdList.FANTASYGLASSUI("tools commands favorites")
+        f.Refresh()
+        for _, l in ipairs(rawget(f, "lines")) do if l.head == "Recently used" then error("recents without being asked") end end
+        if not C.tracking(true) then error("tracking did not switch on") end
+        env.SlashCmdList.FANTASYGLASSUI("market history 2589")
+        f.Refresh()
+        local recent
+        for n, l in ipairs(rawget(f, "lines")) do if l.head == "Recently used" then recent = rawget(f, "lines")[n + 1] end end
+        if not recent or recent.entry.path ~= "market history" then error("the command used should be remembered") end
+        for _, v in ipairs(ns.root.commandPreferences.recent) do if v:find("2589", 1, true) then error("arguments were kept") end end
+        C.tracking(false)
+        f.Refresh()
+        for _, l in ipairs(rawget(f, "lines")) do if l.head == "Recently used" then error("recents after switching off") end end
+        if #ns.root.commandPreferences.recent ~= 0 then error("switching off should forget them") end
+        -- in a fight: nothing is prepared or starred
+        env.InCombatLockdown = function() return true end
+        local before = #opened
+        f.Press(2, "LeftButton")
+        f.Press(2, "RightButton")
+        env.InCombatLockdown = keepCombat
+        if #opened ~= before or not ns.root.commandPreferences.favorites["fishing start"] then error("a click in a fight did something") end
+    end)
+    restore()
+    if not ok then error(err) end
+end)
 try("Delayed calls", function() runTimers(); fireEvent("PLAYER_ENTERING_WORLD"); runTimers() end)
 try("Preview off", function() ns:TogglePreview(true); if ns.previewing then error("preview stuck on") end end)
 fire()

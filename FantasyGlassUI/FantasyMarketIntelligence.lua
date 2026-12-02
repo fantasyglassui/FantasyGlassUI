@@ -1,3 +1,5 @@
+-- (14.0) The gold ledger you keep by hand (/fgui gold record, /fgui gold ledger): income, spending,
+-- break-even and a cautious forecast.
 local _, ns = ...
 local H, S = ns.roadmap, ns.fantasy15
 local M = {}

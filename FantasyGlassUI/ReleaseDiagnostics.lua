@@ -1,4 +1,5 @@
--- Explicitly started, bounded local measurements; never forces collection or loads another addon.
+-- (14.0) Longer diagnostics you start (/fgui perf session start), the saved data and add-on conflicts
+-- (/fgui support storage, conflicts). Never forces a memory collection or loads another add-on.
 local _, ns = ...
 local R, H, A = ns.nextRuntime, ns.roadmap, ns.api
 local D = { version = 1 }
@@ -257,7 +258,7 @@ A.RegisterCommand("fgrelease", function(arg)
         for _, r in ipairs(a.knownConflicts) do say(r.feature .. " : " .. r.addon) end
         say("Known overlap only; absence of a warning is not compatibility certification.")
     else
-        say("/fgui fgrelease start <seconds> <interval> | stop | report | storage | conflicts")
+        say("/fgui perf session start <seconds> <interval> | stop | report; /fgui support storage | conflicts")
     end
 end, "Local release diagnostics and long-session benchmark")
 A.ReleaseDiagnostics = {

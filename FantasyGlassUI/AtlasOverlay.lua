@@ -1,4 +1,5 @@
--- Pooled display-only pins anchored to the map's own canvas (not the map window).
+-- (14.0) World map overlays (/fgui world): small pins for your marks on the map's own canvas (never the map
+-- window), reused, frozen in a fight. A window of switches turns the layers on and off.
 local _, ns = ...
 local H, R, S, A = ns.roadmap, ns.nextRuntime, ns.fantasy15, ns.api
 local O = {}
@@ -49,7 +50,6 @@ function O.points(map, filter)
     for i = math.max(1, #list - 199), #list do out[#out + 1] = list[i] end
     return out
 end
-local function T(s) return ns.Tr and ns:Tr(s) or s end
 local function settings()
     local t = S.store("overlay")
     if not t then return nil end
@@ -149,34 +149,32 @@ local panel
 function O.show()
     if R.inCombat() then return end
     if not panel then
-        panel = CreateFrame("Frame", nil, UIParent, ns.template)
-        panel:SetSize(280, 300)
-        panel:SetPoint("CENTER")
-        A.Style(panel)
-        panel:SetFrameStrata("DIALOG")
-        local close = CreateFrame("Button", nil, panel, "UIPanelCloseButton")
-        close:SetPoint("TOPRIGHT")
-        local title = panel:CreateFontString(nil, "OVERLAY")
-        A.StyleText(title, 15, true)
-        title:SetPoint("TOPLEFT", 12, -12)
-        title:SetText(T("World map overlays"))
+        local K = R.kit
+        panel = K.window("WorldMapOverlays", 310, 310, "World map overlays")   -- (14.0) the add-on's own window and switches
         panel.checks = {}
+        -- Each switch shows what is saved after its change: a refused change (a fight began) springs back.
+        local function sync()
+            local s = settings()
+            if not s then return end
+            panel.checks.enabled:SetChecked(s.enabled == true)
+            for k in pairs(colors) do panel.checks[k]:SetChecked(s.layers[k] == true) end
+        end
         local function check(key, label, y, fn)
-            local c = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
-            c:SetPoint("TOPLEFT", 12, y)
-            local l = panel:CreateFontString(nil, "OVERLAY")
-            A.StyleText(l, 12)
-            l:SetPoint("LEFT", c, "RIGHT", 3, 0)
-            l:SetText(T(label))
-            c:SetScript("OnClick", function(self)
-                if not R.inCombat() then
-                    local checked = R.boolean(R.frameRead(self, "GetChecked"))
-                    if checked ~= nil then fn(checked) end
-                end
+            local c = K.switch(panel, label, false, function(on)
+                if not R.inCombat() then fn(on) end
+                sync()
             end)
+            c:SetPoint("TOPLEFT", 30, y)
+            local dot = colors[key] and panel:CreateTexture(nil, "ARTWORK")       -- (the layer's pin color, as on the map)
+            if dot then
+                dot:SetSize(8, 8)
+                dot:SetPoint("RIGHT", c, "LEFT", -8, 0)
+                local col = colors[key]
+                dot:SetColorTexture(col[1], col[2], col[3], 0.85)
+            end
             panel.checks[key] = c
         end
-        check("enabled", "Enable overlays", -40, O.enable)
+        check("enabled", "Enable overlays", -44, O.enable)
         local labels = {
             death = "Deaths",
             enemy = "Enemies",
@@ -188,7 +186,7 @@ function O.show()
         }
         for i, k in ipairs({ "death", "enemy", "competition", "discovery", "bookmark", "hazard", "resource" }) do
             local kind = k
-            check(k, labels[k], -40 - i * 30, function(v) O.layer(kind, v) end)
+            check(k, labels[k], -50 - i * 30, function(v) O.layer(kind, v) end)
         end
     end
     local s = settings()

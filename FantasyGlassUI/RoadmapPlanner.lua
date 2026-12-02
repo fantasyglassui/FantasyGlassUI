@@ -1,3 +1,5 @@
+-- (14.0) The activity planner (/fgui tools plan) and the search over what the add-on knows (/fgui tools
+-- search). Estimates come from your own records.
 local _, ns = ...
 local H, R = ns.roadmap, ns.nextRuntime
 local P = {}

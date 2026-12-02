@@ -1,4 +1,5 @@
--- Opt-in dashboard, plugin SDK and slash commands. Load after RoadmapPlanner.lua.
+-- (14.0) The developer tools window (/fgui dev), the widgets in it, the add-on's developer API and the
+-- older /fgui fg14 words behind the /fgui dev, market, world... routes. Load after RoadmapPlanner.lua.
 local _, ns = ...
 local H, R, A = ns.roadmap, ns.nextRuntime, ns.api
 local U = {}
@@ -86,41 +87,18 @@ end
 function U.show()
     if R.inCombat() then return nil, "outside combat only" end
     if not panel then
-        panel = CreateFrame("Frame", nil, UIParent, ns.template)
-        panel:SetSize(620, 565)
-        panel:SetPoint("CENTER")
-        panel:SetFrameStrata("DIALOG")
-        panel:SetClampedToScreen(true)
-        panel:EnableMouse(true)
-        panel:SetMovable(true)
-        A.Style(panel)
-        local header = panel:CreateFontString(nil, "OVERLAY")
-        header:SetPoint("TOPLEFT", 14, -12)
-        A.StyleText(header, 16, true)
-        header:SetText(ns.Tr and ns:Tr("Fantasy Glass 14.x Dashboard") or "Fantasy Glass 14.x Dashboard")
-        local close = CreateFrame("Button", nil, panel, "UIPanelCloseButton")
-        close:SetPoint("TOPRIGHT")
-        local move = CreateFrame("Button", nil, panel)
-        move:SetPoint("TOPLEFT", 10, -4)
-        move:SetSize(400, 28)
-        move:RegisterForDrag("LeftButton")
-        move:SetScript("OnDragStart", function()
-            if R.frameWritable(panel) then panel:StartMoving() end
-        end)
-        move:SetScript("OnDragStop", function()
-            if R.frameWritable(panel, true) then panel:StopMovingOrSizing() end
-        end)
+        local K = R.kit
+        panel = K.window("DeveloperTools", 620, 565, "Developer tools")      -- (14.0) the add-on's own window
         rows = {}
         for i = 1, 16 do
             local row = CreateFrame("Button", nil, panel)
             row:SetPoint("TOPLEFT", 12, -38 - (i - 1) * 29)
             row:SetSize(596, 28)
             row:RegisterForDrag("LeftButton")
-            row.text = row:CreateFontString(nil, "OVERLAY")
+            row.text = K.text(row, 12)
             row.text:SetPoint("LEFT", 4, 0)
             row.text:SetWidth(585)
-            row.text:SetJustifyH("LEFT")
-            A.StyleText(row.text, 12)
+            K.highlight(row)
             row:SetScript("OnDragStart", function(self)
                 if not R.inCombat() then drag = self.index end
             end)
@@ -138,16 +116,8 @@ function U.show()
             end)
             rows[i] = row
         end
-        local b = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-        b:SetPoint("BOTTOMRIGHT", -12, 12)
-        b:SetSize(100, 22)
-        b:SetText(ns.Tr and ns:Tr("Refresh") or "Refresh")
-        b:SetScript("OnClick", refresh)
-        A.OnThemeChanged(function()
-            A.Style(panel)
-            A.StyleText(header, 16, true)
-            for _, row in ipairs(rows) do A.StyleText(row.text, 12) end
-        end)
+        local b = K.button(panel, "Refresh", 100, 22, function() refresh() end)
+        b:SetPoint("BOTTOMRIGHT", -14, 12)
         panel:SetScript("OnShow", refresh)
         panel:Hide()
     end
@@ -155,11 +125,13 @@ function U.show()
     refresh()
     return true
 end
+-- (14.0) The frame rate is the info bar's (its FPS piece); this row keeps what only it knows: the
+-- performance mode and how far it has slowed the timers.
 U.widget("performance", "Performance", function()
     local p = H.performance()
-    return string.format("%s | FPS %.0f | interval x%d", p.mode, p.fps or 0, p.factor)
+    return string.format("%s | interval x%d", p.mode, p.factor)
 end)
-U.widget("market", "Market", function() return "Use /fgui fg14 watch ITEM LOW HIGH or trend ITEM DAYS" end)
+U.widget("market", "Market", function() return "Use /fgui market watch ITEM LOW HIGH or /fgui market trend ITEM DAYS" end)
 U.widget("fishing", "Fishing", function()
     local a = H.gather.rank()
     if not a[1] then return "No recorded fishing loot" end
@@ -377,8 +349,10 @@ local function command(arg)
         H.say("FantasyGlassUI_API.Roadmap v1: Modules, Diagnostics, RegisterModule, RegisterProvider, Read, RegisterWidget, RegisterNotification, World, Market, Gathering, Combat, Planner")
         H.say(table.concat(H.providers(), ", "))
     else
-        H.say("fg14: dashboard, start, stop, mode, enable, disable, recover, backup, restore, status, perf, memory, conflicts, heal, compat, observe, world, routeimport, routeexport, watch, unwatch, trend, chart, supply, fishadd, fish, fishguide, combat, chance, plan, search, layout, api")
+        H.say(ns.Tr and ns:Tr("Developer tools: /fgui dev, /fgui market, /fgui world, /fgui fishing and more. /fgui tools commands lists them all.") or "Developer tools: /fgui dev, /fgui market, /fgui world, /fgui fishing and more. /fgui tools commands lists them all.")
     end
 end
-A.RegisterCommand("fg14", command, "14.x opt-in developer dashboard and analytics; /fgui fg14 help")
+-- (14.0) The older word stays for macros and the routes in CommandRegistry.lua, out of the help: players
+-- see /fgui dev, /fgui market, /fgui world... instead.
+A.RegisterCommand("fg14", command)
 A.RegisterToolWindow("Developer tools", U.show, { id = "fgui:analytics14", category = "The add-on itself" })

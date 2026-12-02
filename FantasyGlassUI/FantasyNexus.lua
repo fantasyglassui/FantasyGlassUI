@@ -1,3 +1,4 @@
+-- (14.0) The community library's list (/fgui nexus library): names, versions and reviews only.
 local _, ns = ...
 local H, R, S = ns.roadmap, ns.nextRuntime, ns.fantasy15
 local N = {}

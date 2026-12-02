@@ -1,4 +1,5 @@
--- Additive API; version 1 clients continue to work. No protected gameplay actions.
+-- (14.0) What other add-ons may call, added to the API (version 1 clients keep working): read-only values
+-- and registrations that can be taken back. Nothing here takes a protected action.
 local _, ns = ...
 local API = assert(ns.api, "load after API.lua")
 local R, G, E = ns.nextRuntime, ns.nextGathering, ns.nextEconomy

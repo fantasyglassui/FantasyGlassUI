@@ -1,3 +1,5 @@
+-- (14.0) The world atlas: places you mark (deaths are marked by themselves while it is on), a grid of where
+-- they happened and how risky a route is. Off until /fgui world enable.
 local _, ns = ...
 local H, R, S = ns.roadmap, ns.nextRuntime, ns.fantasy15
 local W = {}

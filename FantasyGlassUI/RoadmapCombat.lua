@@ -1,4 +1,5 @@
--- Bounded passive encounter observations. Never performs protected gameplay actions.
+-- (14.0) Encounters you were in, kept briefly (/fgui combat history), and a loot chance worked out from the
+-- numbers you give (/fgui combat loot chance). Watches only; never acts.
 local unpack = unpack or rawget(table, "unpack")
 local _, ns = ...
 local H, R = ns.roadmap, ns.nextRuntime

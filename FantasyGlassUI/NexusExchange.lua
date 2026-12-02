@@ -1,4 +1,5 @@
--- Versioned, data-only exchange with the curated website catalog. No network or execution.
+-- (14.0) The community marketplace (/fgui nexus): layouts and animations as text codes from the website,
+-- checked field by field, previewed, then applied. Codes are data: no network, nothing run.
 local _, ns = ...
 local R, S, A = ns.nextRuntime, ns.fantasy15, ns.api
 local W = S.workbench
@@ -70,44 +71,29 @@ local panel, box, status, pending
 function X.show()
     if R.inCombat() then return end
     if not panel then
-        panel = CreateFrame("Frame", nil, UIParent, ns.template)
-        panel:SetSize(570, 275)
-        panel:SetPoint("CENTER")
-        panel:SetFrameStrata("DIALOG")
-        A.Style(panel)
-        local close = CreateFrame("Button", nil, panel, "UIPanelCloseButton")
-        close:SetPoint("TOPRIGHT")
-        local title = panel:CreateFontString(nil, "OVERLAY")
-        A.StyleText(title, 16, true)
-        title:SetPoint("TOPLEFT", 16, -12)
-        title:SetText(T("Community marketplace"))
-        local url = panel:CreateFontString(nil, "OVERLAY")
-        A.StyleText(url, 12)
-        url:SetPoint("TOPLEFT", 16, -44)
+        local K = R.kit
+        panel = K.window("Marketplace", 570, 275, "Community marketplace")     -- (14.0) the add-on's own window
+        local url = K.text(panel, 12)
+        url:SetPoint("TOPLEFT", 16, -46)
         url:SetText("https://fantasyglassui.com/marketplace/")
-        box = CreateFrame("EditBox", nil, panel, "InputBoxTemplate")
-        box:SetSize(520, 28)
-        box:SetPoint("TOPLEFT", 25, -83)
-        box:SetAutoFocus(false)
+        if ns.Paint then ns:Paint(url, "SetTextColor", "dim") end
+        box = K.edit(panel, 538, 26, "Paste a marketplace code")
+        box:SetPoint("TOPLEFT", 16, -80)
         box:SetMaxLetters(4096)
-        status = panel:CreateFontString(nil, "OVERLAY")
-        A.StyleText(status, 12)
+        status = K.text(panel, 12)
         status:SetPoint("TOPLEFT", 16, -125)
         status:SetPoint("RIGHT", -16, 0)
-        status:SetJustifyH("LEFT")
         status:SetWordWrap(true)
-        box:SetScript("OnTextChanged", function()
+        -- Any change to the code takes back its preview: Apply needs a preview of exactly this text.
+        K.onEdit(box, "OnTextChanged", function()
             pending = nil
             status:SetText(T("Preview before applying"))
         end)
         local function button(t, x, y, fn)
-            local b = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-            b:SetSize(166, 26)
-            b:SetPoint("TOPLEFT", x, y)
-            b:SetText(T(t))
-            b:SetScript("OnClick", function()
+            local b = K.button(panel, t, 166, 26, function()
                 if not R.inCombat() then fn() end
             end)
+            b:SetPoint("TOPLEFT", x, y)
         end
         button("Export layout", 16, -175, function()
             local c = X.encode("layout", W.load())

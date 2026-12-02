@@ -1,3 +1,5 @@
+-- (14.0) Fishing places: your own catalog (/fgui fishing catalog), where your observed catches came from,
+-- and which map paid best per loot window.
 local _, ns = ...
 local H, R, G, E = ns.roadmap, ns.nextRuntime, ns.nextGathering, ns.nextEconomy
 local F = {}

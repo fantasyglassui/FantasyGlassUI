@@ -1,3 +1,5 @@
+-- (14.0) Suggestions (/fgui tools advisor) from what is already recorded: a plan, bag space, a slow frame
+-- rate, deaths on this map. Advice only.
 local _, ns = ...
 local H, R, S = ns.roadmap, ns.nextRuntime, ns.fantasy15
 local A = {}

@@ -1,4 +1,5 @@
--- Passive fishing observations; existing gathering records are read, never duplicated.
+-- (14.0) Fishing statistics, kept only while you ask (/fgui fishing start): the loot windows you see, never
+-- a cast or a click. The gathering records the add-on already keeps are read, never copied.
 local _, ns = ...
 local R = ns.nextRuntime
 local G = {}

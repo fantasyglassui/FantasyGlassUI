@@ -1,4 +1,6 @@
--- Fantasy Glass UI: opt-in extension runtime (Lua 5.1-compatible).
+-- (14.0) The extension runtime the newer modules share: values read only when the game lets them be read
+-- (never a hidden one), timers and events with their own error counts that pause a part after three
+-- errors in a row, jobs held back in a fight, and (at the end) the add-on's own widgets for their windows.
 local _, ns = ...
 local R = {}
 ns.nextRuntime = R
@@ -331,3 +333,101 @@ frame:SetScript("OnEvent", function(_, event, ...)
         if e.active then R.invoke(e.key, e.fn, event, ...) end
     end
 end)
+
+-- (14.0) The add-on's own widgets for the windows of these modules: its button plates, text boxes,
+-- switches and scroll track, a dressed window with the title in the accent on its title plate and an X.
+-- So the theme and its family, Starcut, Larger text, high contrast and Reduce motion reach them as they
+-- reach the list windows. Where the kit is missing (the dev checks' bare client) a plain frame stands in.
+local K = {}
+R.kit = K
+local function kit(name) return type(ns[name]) == "function" end
+function K.text(parent, size, title)
+    local fs
+    if kit("NewText") then
+        fs = ns:NewText(parent, size, "LEFT", title)
+    else
+        fs = parent:CreateFontString(nil, "OVERLAY")
+    end
+    return fs
+end
+-- A plate with `label` on it (translated by the kit); onClick(self, mouseButton).
+function K.button(parent, label, w, h, onClick)
+    if kit("CreateButton") then return ns:CreateButton(parent, label, w, h, onClick) end
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(w, h)
+    if b.SetText then b:SetText(label) end
+    if onClick then b:SetScript("OnClick", onClick) end
+    return b
+end
+function K.edit(parent, w, h, hint)
+    local eb
+    if kit("CreateEditBox") then
+        eb = ns:CreateEditBox(parent, w, h, hint)
+    else
+        eb = CreateFrame("EditBox", nil, parent)
+        eb:SetSize(w, h)
+        eb:SetAutoFocus(false)
+    end
+    return eb
+end
+-- A text box's own script added to the kit's (which shows and hides the hint), not put in its place.
+function K.onEdit(eb, script, fn)
+    if eb.HookScript then eb:HookScript(script, fn) else eb:SetScript(script, fn) end
+end
+-- An on/off switch; onChange(on) after a click.
+function K.switch(parent, label, checked, onChange)
+    if kit("CreateCheckbox") then return ns:CreateCheckbox(parent, label, checked, onChange) end
+    local c = CreateFrame("CheckButton", nil, parent)
+    c:SetChecked(checked)
+    c:SetScript("OnClick", function(self)
+        local on = R.boolean(R.frameRead(self, "GetChecked"))
+        if on ~= nil and onChange then onChange(on) end
+    end)
+    return c
+end
+-- A row's glow under the mouse, in the accent.
+function K.highlight(row)
+    if not kit("Paint") or not ns.FLAT then return end
+    local hl = row:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetAllPoints()
+    hl:SetTexture(ns.FLAT)
+    ns:Paint(hl, "SetVertexColor", "@accent", 0.14)
+end
+-- A scrolling sheet: the area, the sheet to fill, and area:SetContentHeight(h).
+function K.scroll(parent, w, h)
+    if kit("ScrollArea") then return ns:ScrollArea(parent, w, h) end
+    local area = CreateFrame("ScrollFrame", nil, parent)
+    area:SetSize(w, h)
+    local sheet = CreateFrame("Frame", nil, area)
+    sheet:SetSize(w, 1)
+    area:SetScrollChild(sheet)
+    function area:SetContentHeight(v) sheet:SetHeight(math.max(1, v)) end
+    return area, sheet
+end
+-- A window of ours: dressed, on the dialog layer, kept on the screen, dragged by any free part (never
+-- while a fight could make it unsafe), closed with its X or Escape. `key` names it (a global name is
+-- needed for Escape); title is translated here.
+function K.window(key, w, h, title)
+    local name = "FantasyGlassUIPanel" .. key
+    local f = CreateFrame("Frame", name, UIParent, ns.template)
+    f:SetSize(w, h)
+    f:SetPoint("CENTER")
+    f:SetFrameStrata("DIALOG")
+    f:SetClampedToScreen(true)
+    if ns.api and ns.api.Style then ns.api.Style(f) end
+    if kit("TitlePlate") then ns:TitlePlate(f, 34) end
+    f:EnableMouse(true)
+    f:SetMovable(true)
+    f:RegisterForDrag("LeftButton")
+    f:SetScript("OnDragStart", function(self) if R.frameWritable(self) then self:StartMoving() end end)
+    f:SetScript("OnDragStop", function(self) if R.frameWritable(self, true) then self:StopMovingOrSizing() end end)
+    if type(UISpecialFrames) == "table" then table.insert(UISpecialFrames, name) end
+    local t = K.text(f, 14, true)
+    t:SetPoint("TOPLEFT", 14, -12)
+    if kit("Paint") then ns:Paint(t, "SetTextColor", "@accent") end
+    t:SetText(ns.Tr and ns:Tr(title) or title)
+    local x = K.button(f, "X", 22, 20, function() f:Hide() end)
+    x:SetPoint("TOPRIGHT", -8, -8)
+    f.title, f.close = t, x
+    return f
+end

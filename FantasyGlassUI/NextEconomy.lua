@@ -1,4 +1,5 @@
--- Analytical estimates based on existing faction/realm price store. All amounts in copper.
+-- (14.0) Estimates from the prices the add-on already keeps for your faction and realm: medians, change,
+-- value per hour of gathering. All amounts in copper.
 local _, ns = ...
 local R = ns.nextRuntime
 local E = {}

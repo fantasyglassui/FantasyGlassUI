@@ -1,4 +1,5 @@
--- Opt-in slash commands and a lightweight, themed, read-only dashboard.
+-- (14.0) Advanced analytics: /fgui fishing, /fgui market history and the extension diagnostics, in a
+-- read-only window of the add-on's own. The fishing count can be a piece of the info bar (off until chosen).
 local _, ns = ...
 local R, G, E = ns.nextRuntime, ns.nextGathering, ns.nextEconomy
 local API = ns.api
@@ -16,7 +17,7 @@ local function lines()
         local v = E.value(s.items)
         out[#out + 1] = string.format("%d windows | %.1f/hour | %s estimated", s.windows, s.windowsPerHour, coins(v.estimatedCopper))
     else
-        out[#out + 1] = tr("No active fishing session. /fgui fishstats start")
+        out[#out + 1] = tr("No active fishing session. /fgui fishing start")
     end
     out[#out + 1] = ""
     out[#out + 1] = tr("Gathering: estimated value/hour at currently recorded prices")
@@ -61,55 +62,24 @@ local function show()
         return
     end
     if not panel then
-        panel = CreateFrame("Frame", nil, UIParent, ns.template)
-        panel:SetSize(590, 430)
-        panel:SetPoint("CENTER")
-        panel:SetFrameStrata("DIALOG")
-        panel:SetClampedToScreen(true)
-        API.Style(panel)
-        panel:EnableMouse(true)
-        panel:SetMovable(true)
-        panel:RegisterForDrag("LeftButton")
-        panel:SetScript("OnDragStart", function(self)
-            if R.frameWritable(self) then self:StartMoving() end
-        end)
-        panel:SetScript("OnDragStop", function(self)
-            if R.frameWritable(self, true) then self:StopMovingOrSizing() end
-        end)
-        local title = panel:CreateFontString(nil, "OVERLAY")
-        title:SetPoint("TOPLEFT", 16, -16)
-        API.StyleText(title, 16, true)
-        title:SetText(tr("Fantasy Glass Analytics"))
-        local close = CreateFrame("Button", nil, panel, "UIPanelCloseButton")
-        close:SetPoint("TOPRIGHT")
-        local refresh = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-        refresh:SetSize(90, 22)
-        refresh:SetPoint("BOTTOMRIGHT", -15, 12)
-        refresh:SetText(tr("Refresh"))
-        local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
-        scroll:SetPoint("TOPLEFT", 15, -47)
-        scroll:SetPoint("BOTTOMRIGHT", -35, 45)
-        local content = CreateFrame("Frame", nil, scroll)
-        content:SetSize(520, 1)
-        scroll:SetScrollChild(content)
-        body = content:CreateFontString(nil, "OVERLAY")
+        local K = R.kit
+        panel = K.window("Analytics", 590, 430, "Advanced analytics")          -- (14.0) the add-on's own window
+        local scroll, content = K.scroll(panel, 540, 330)
+        scroll:SetPoint("TOPLEFT", 16, -44)
+        body = K.text(content, 12)
         body:SetPoint("TOPLEFT")
-        body:SetWidth(510)
+        body:SetWidth(530)
         body:SetJustifyH("LEFT")
-        API.StyleText(body, 12)
+        if body.SetWordWrap then body:SetWordWrap(true) end
         local function update()
             if not R.frameWritable(panel) or not R.frameWritable(content) then return end
             body:SetText(lines())
             local h = R.number(R.frameRead(body, "GetStringHeight"))
-            if h then content:SetHeight(math.max(1, h + 10)) end
+            if h then scroll:SetContentHeight(math.max(1, h + 10)) end
         end
+        local refresh = K.button(panel, "Refresh", 100, 22, update)
+        refresh:SetPoint("BOTTOMRIGHT", -14, 12)
         panel:SetScript("OnShow", update)
-        refresh:SetScript("OnClick", update)
-        API.OnThemeChanged(function()
-            API.Style(panel)
-            API.StyleText(title, 16, true)
-            API.StyleText(body, 12)
-        end)
         panel:Hide()
         panel:Show()
     elseif R.frameWritable(panel) then
@@ -137,7 +107,7 @@ API.RegisterCommand("marketstats", function(arg)
     local id = tonumber(arg)
     local p, why = E.price(id)
     if not p then
-        say(tostring(why) .. " (/fgui marketstats itemID)")
+        say(tostring(why) .. " (/fgui market history itemID)")
         return
     end
     say(string.format("Item %d | Latest %s | Median %s | Samples %d | Age %s days | Change %s", id, p.latest and coins(p.latest) or "?", p.median and coins(p.median) or "?", p.samples, tostring(p.ageDays or "?"), p.changePct and string.format("%.1f%%", p.changePct) or "?"))

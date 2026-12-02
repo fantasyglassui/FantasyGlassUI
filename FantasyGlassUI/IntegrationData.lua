@@ -1,4 +1,5 @@
--- Shared schema access and bounded history helpers; no replacement of legacy saved data.
+-- (14.0) Saved data for the newer tools: each part checked against its schema before use, histories with
+-- a cap and a retention, backups that need CONFIRM to restore. Older saved data is never replaced.
 local _, ns = ...
 local R = ns.nextRuntime
 local D = { version = 1 }

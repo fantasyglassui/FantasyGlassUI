@@ -1,4 +1,5 @@
--- Read only explicitly identified local-player rows from supported native damage-meter sessions.
+-- (14.0) The combat session coach (/fgui combat coach): your own rows from the game's damage meter sessions,
+-- and only rows the game marks as yours. Missing numbers are shown as missing, never as zero.
 local _, ns = ...
 local H, R, S, A = ns.roadmap, ns.nextRuntime, ns.fantasy15, ns.api
 local C = {}
@@ -99,37 +100,21 @@ local panel, output, current, previous
 function C.show()
     if R.inCombat() then return end
     if not panel then
-        panel = CreateFrame("Frame", nil, UIParent, ns.template)
-        panel:SetSize(500, 340)
-        panel:SetPoint("CENTER")
-        panel:SetFrameStrata("DIALOG")
-        A.Style(panel)
-        local title = panel:CreateFontString(nil, "OVERLAY")
-        A.StyleText(title, 16, true)
-        title:SetPoint("TOPLEFT", 12, -12)
-        title:SetText(T("Combat session coach"))
-        local close = CreateFrame("Button", nil, panel, "UIPanelCloseButton")
-        close:SetPoint("TOPRIGHT")
-        local input = CreateFrame("EditBox", nil, panel, "InputBoxTemplate")
-        input:SetSize(100, 24)
-        input:SetPoint("TOPLEFT", 16, -45)
-        input:SetAutoFocus(false)
+        local K = R.kit
+        panel = K.window("CombatCoach", 500, 340, "Combat session coach")      -- (14.0) the add-on's own window
+        local input = K.edit(panel, 100, 24, "Session ID")
+        input:SetPoint("TOPLEFT", 16, -48)
         input:SetNumeric(true)
-        output = panel:CreateFontString(nil, "OVERLAY")
-        A.StyleText(output, 12)
+        output = K.text(panel, 12)
         output:SetPoint("TOPLEFT", 16, -90)
         output:SetPoint("BOTTOMRIGHT", -16, 16)
-        output:SetJustifyH("LEFT")
         output:SetJustifyV("TOP")
         output:SetWordWrap(true)
         local function button(txt, x, fn)
-            local b = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-            b:SetSize(110, 24)
-            b:SetPoint("TOPLEFT", x, -45)
-            b:SetText(T(txt))
-            b:SetScript("OnClick", function()
+            local b = K.button(panel, txt, 110, 24, function()
                 if not R.inCombat() then fn() end
             end)
+            b:SetPoint("TOPLEFT", x, -48)
         end
         local labels = {
             damage = "Damage done",

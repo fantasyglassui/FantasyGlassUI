@@ -1,3 +1,5 @@
+-- (14.0) Estimated inventory value (/fgui inventory): your bags read through the game's container calls,
+-- priced from the prices already kept (the info bar shows the free bag slots on its own).
 local _, ns = ...
 local H, R, S = ns.roadmap, ns.nextRuntime, ns.fantasy15
 local I = {}

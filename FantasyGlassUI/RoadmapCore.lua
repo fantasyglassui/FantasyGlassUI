@@ -1,4 +1,5 @@
--- 14.x development layer; load after NextTools.lua. Lua 5.1 compatible.
+-- (14.0) Developer tools: the modules behind /fgui dev, /fgui market, /fgui world and the rest, each off
+-- until started, started and stopped as one, with saved data of its own. Load after NextTools.lua.
 local _, ns = ...
 local R = assert(ns.nextRuntime, "Apply the first developer package before this one")
 local A = assert(ns.api)

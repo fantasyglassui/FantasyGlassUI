@@ -1,0 +1,15 @@
+{
+  "Commands": {},
+  "Search commands": {},
+  "Remember the commands I use": {},
+  "All commands": {},
+  "Click a command to put it in the chat box (nothing runs until you press Enter); right-click to star it.": {},
+  "Session ID": {},
+  "Paste a marketplace code": {},
+  "No active fishing session. /fgui fishing start": {},
+  "Developer tools: /fgui dev, /fgui market, /fgui world, /fgui fishing and more. /fgui tools commands lists them all.": {},
+  "Use /fgui market watch ITEM LOW HIGH or /fgui market trend ITEM DAYS": {},
+  "Preview only. Use /fgui profile merge new | base | source | setting1,setting2 to create a copy.": {},
+  "Sections / approximate record nodes. /fgui data history retention, backup and export manage them.": {},
+  "Use /fgui data compact undo CONFIRM": {}
+}

@@ -1,4 +1,6 @@
--- Canonical slash routes over the existing dispatcher. Legacy handlers remain authoritative.
+-- (14.0) Every /fgui command by family (/fgui market trend, /fgui alerts list...), each checked before it runs
+-- and only out of a fight, over the older commands, which still work. The directory (/fgui tools commands
+-- and Tools › Commands): search, favorites, and recent commands only if you let it remember them.
 local _, ns = ...
 local R = assert(ns.nextRuntime)
 local C = { revision = 0 }
@@ -87,6 +89,20 @@ end
 -- Each definition is both routing and help metadata. Targets are fixed existing handlers,
 -- never executable strings. Defaults for existing families are deliberately NOT replaced.
 local function add(p, target, label, usage, validate) return route(p, target, label, usage, validate) end
+-- (14.0) An older path kept working beside its new name: every route under `new` is reached by `old` too
+-- (rules -> alerts). Hidden from the directory, the Commands page and the help; recorded under the new name.
+local function alias(old, new)
+    local list = {}
+    for p, r in pairs(routes) do
+        if p == new or p:sub(1, #new + 1) == new .. " " then list[#list + 1] = r end
+    end
+    table.sort(list, function(x, y) return x.path < y.path end)
+    for _, r in ipairs(list) do
+        local a = route(old .. r.path:sub(#new + 1), r.target, r.label, r.usage, r.validate, { handler = r.handler, combat = r.combat })
+        a.hidden = true
+        a.canonical = r.path
+    end
+end
 add("character", "alts", "Your characters")
 add("character history", "characterhistory", "Character progression")
 add("character summary", "fgcompact", "Character progression summary")
@@ -145,15 +161,17 @@ add("inventory", "fg15 inventory", "Estimated inventory value")
 add("inventory summary", "fg15 inventory", "Estimated inventory value")
 add("social", "groupoverview", "Group overview")
 add("social group", "groupoverview", "Group overview")
+add("studio designer", "studio", "Visual interface designer")
 add("studio animation", "animation", "Theme animation studio")
 add("studio windows", "studiotools", "Existing tool windows")
 add("studio dashboard", "studiodash", "Fantasy dashboard")
 add("studio layout", "fg14 layout", "Layout panels", "[code]", optional)
-add("rules", "fg15 rules", "Fantasy Rule Studio — alerts only")
-add("rules enable", "fg15 enable rules", "Enable rules")
-add("rules disable", "fg15 disable rules", "Disable rules")
-add("rules list", "fg15 list", "Notification rules")
-add("rules remove", "fg15 remove", "Remove rule", "<id>", one)
+add("alerts", "fg15 rules", "Fantasy Rule Studio — alerts only")
+add("alerts enable", "fg15 enable rules", "Enable rules")
+add("alerts disable", "fg15 disable rules", "Disable rules")
+add("alerts list", "fg15 list", "Notification rules")
+add("alerts remove", "fg15 remove", "Remove rule", "<id>", one)
+alias("rules", "alerts")
 add("nexus library", "fg15 library", "Community marketplace", "[kind]", optional)
 add("tools advisor", "fg15 advisor", "Activity recommendations", "[minutes] [goal]", plan)
 add("tools plan", "fg14 plan", "Activity planner", "[minutes] [goal]", plan)
@@ -215,11 +233,17 @@ local newRoots = {
     inventory = true,
     social = true,
     rules = true,
+    alerts = true,
     support = true,
     dev = true,
     plugin = true,
 }
 local function legacyWord(p) return p:match("^%S+") end
+-- (14.0) Older words that still work (macros, habit) but that players are not shown: the help, the
+-- directory and the Commands page name the routes above in their place.
+local hiddenWords = { fg14 = true, fg15 = true }
+function C.hiddenWord(w) return hiddenWords[w] == true end
+local function hiddenLine(l) return type(l[1]) == "string" and hiddenWords[l[1]:match("^/fgui%s+(%S+)") or ""] == true end
 function C.reservedWord(w) return reserved[w] or roots[w] or newRoots[w] or false end
 function C.changed() touch() end
 local function legacyExists(p)
@@ -289,6 +313,7 @@ local record
 function C.favorite(p)
     local r = text(p, 160) and record(p)
     if not r or r.owner ~= "FantasyGlassUI" then return nil end
+    p = r.canonical or p                                         -- (14.0) an older path is starred under its new name
     local s = prefs(true)
     if not s then return nil end
     if s.favorites[p] then
@@ -309,13 +334,19 @@ function C.tracking(on)
     if not on then p.recent = {} end
     return true
 end
+-- (14.0) Whether the commands you use are being remembered (off until you say so).
+function C.isTracking()
+    local p = prefs(false)
+    return p ~= nil and p.track == true
+end
 local function note(r)
     local p = prefs(false)
     if not p or not p.track or r.owner ~= "FantasyGlassUI" then return end
+    local path = r.canonical or r.path
     for i = #p.recent, 1, -1 do
-        if p.recent[i] == r.path then table.remove(p.recent, i) end
+        if p.recent[i] == path then table.remove(p.recent, i) end
     end
-    table.insert(p.recent, 1, r.path)
+    table.insert(p.recent, 1, path)
     while #p.recent > 20 do table.remove(p.recent) end
 end
 function C.search(q, modeName)
@@ -334,7 +365,7 @@ function C.search(q, modeName)
         return a
     end
     for _, r in pairs(routes) do
-        if (modeName ~= "favorites" or (p and p.favorites[r.path])) and (r.path .. " " .. r.label .. " " .. tr(r.label) .. " " .. r.usage .. " " .. (r.target or "")):lower():find(q, 1, true) then
+        if not r.hidden and (modeName ~= "favorites" or (p and p.favorites[r.path])) and (r.path .. " " .. r.label .. " " .. tr(r.label) .. " " .. r.usage .. " " .. (r.target or "")):lower():find(q, 1, true) then
             a[#a + 1] = r
         end
     end
@@ -352,7 +383,7 @@ local function legacyEntries()
             if cmd then
                 local prefix = trim(cmd:gsub("%s*[%[<].*$", ""))
                 local p = path(prefix)
-                if p and not routes[p] and not seen[p] and legacyExists(p) then
+                if p and not routes[p] and not seen[p] and not hiddenWords[legacyWord(p)] and legacyExists(p) then
                     seen[p] = true
                     a[#a + 1] = {
                         path = p,
@@ -396,30 +427,77 @@ function C.prepare(p)
     if type(fn) ~= "function" then return false end
     return pcall(fn, "/fgui " .. p .. " ")
 end
+-- (14.0) The directory as the Commands page and the directory window show it: your favorites first, then
+-- what you used lately (only while you let it remember), then every other command. Rows are
+-- { head = "Favorites" } or { entry = route, favorite = true/false }; the headings only when there is
+-- more than one part. The same search, the same records: nothing new is kept.
+function C.sections(q)
+    local all = C.directory(q or "")
+    local p = prefs(false)
+    local fav, rest, matched = {}, {}, {}
+    for _, r in ipairs(all) do
+        matched[r.path] = r
+        if p and p.favorites[r.path] then fav[#fav + 1] = r else rest[#rest + 1] = r end
+    end
+    local recent = {}
+    if p and p.track then
+        for _, r in ipairs(C.search("", "recent")) do
+            if matched[r.path] then recent[#recent + 1] = r end
+        end
+    end
+    local out = {}
+    local parts = (#fav > 0 and 1 or 0) + (#recent > 0 and 1 or 0)
+    local function part(title, list)
+        if #list == 0 then return end
+        if parts > 0 then out[#out + 1] = { head = title } end
+        for _, r in ipairs(list) do out[#out + 1] = { entry = r, favorite = (p and p.favorites[r.path]) == true } end
+    end
+    part("Favorites", fav)
+    part("Recently used", recent)
+    part("All commands", rest)
+    return out
+end
+-- What a row says: "/fgui path <arguments>", a star in front of a favorite.
+function C.rowText(r, favorite)
+    return (favorite and "* " or "") .. "/fgui " .. r.path .. (r.usage ~= "" and " " .. r.usage or "")
+end
 function C.show(q, modeName)
     if R.inCombat() then return false end
     local rows = {}
-    local prefsNow = prefs(false)
-    for _, r in ipairs(C.directory(q or "", modeName)) do
-        local p = r.path
-        local star = prefsNow and prefsNow.favorites[p] and "* " or ""
-        rows[#rows + 1] = {
-            left = star .. "/fgui " .. p .. (r.usage ~= "" and " " .. r.usage or ""),
-            right = tr(r.label),
-            tip = {
-                tr(r.label),
-                tr("Click to prepare; right-click to toggle favorite"),
-                C.available(r) and tr("Available") or tr("Unavailable"),
-            },
-            click = function(button)
-                if button == "RightButton" then
-                    C.favorite(p)
-                    C.show(q, modeName)
-                else
-                    C.prepare(p)
-                end
-            end,
-        }
+    local list
+    if modeName then
+        list = {}
+        local prefsNow = prefs(false)
+        for _, r in ipairs(C.directory(q or "", modeName)) do
+            list[#list + 1] = { entry = r, favorite = (prefsNow and prefsNow.favorites[r.path]) == true }
+        end
+    else
+        list = C.sections(q)
+    end
+    for _, line in ipairs(list) do
+        if line.head then
+            rows[#rows + 1] = { left = (ns.AccentHex and ns:AccentHex() or "") .. tr(line.head) .. "|r" }
+        else
+            local r = line.entry
+            local p = r.path
+            rows[#rows + 1] = {
+                left = C.rowText(r, line.favorite),
+                right = tr(r.label),
+                tip = {
+                    tr(r.label),
+                    tr("Click to prepare; right-click to toggle favorite"),
+                    C.available(r) and tr("Available") or tr("Unavailable"),
+                },
+                click = function(button)
+                    if button == "RightButton" then
+                        C.favorite(p)
+                        C.show(q, modeName)
+                    else
+                        C.prepare(p)
+                    end
+                end,
+            }
+        end
     end
     if #rows == 0 then rows[1] = { left = tr("No matching commands") } end
     return ns:ShowList("FGCommandDirectory", tr("Command directory"), rows, tr("Click to prepare; right-click to toggle favorite"), 680, 440)
@@ -454,7 +532,9 @@ route("tools commands tracking", nil, "Command history", "<on|off>", enum("on of
 })
 function C.helpLines()
     local a = {}
-    for _, l in ipairs(ns.helpLines or {}) do a[#a + 1] = l end
+    for _, l in ipairs(ns.helpLines or {}) do
+        if not hiddenLine(l) then a[#a + 1] = l end
+    end
     local known = {}
     for _, l in ipairs(a) do known[l[1]] = true end
     local family

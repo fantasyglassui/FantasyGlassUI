@@ -1,3 +1,5 @@
+-- (14.0) A look back at one recorded fight (/fgui combat review): the rates, gaps and a score from your
+-- own numbers. Advice only.
 local _, ns = ...
 local H, S = ns.roadmap, ns.fantasy15
 local C = {}

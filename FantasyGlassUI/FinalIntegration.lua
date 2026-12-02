@@ -1,4 +1,5 @@
--- Final integration hardening: extends existing Tools, settings history, data and diagnostics.
+-- (14.0) The last pieces: the support report (/fgui support), history compaction (/fgui data compact),
+-- settings undo and redo, and the checks that keep them safe.
 local _, ns = ...
 local R, D, H, I, A = ns.nextRuntime, ns.integrationData, ns.roadmap, ns.integration, ns.api
 local F = { version = 1 }
@@ -226,7 +227,7 @@ function F.showData()
             }, "Only the selected character; one undo record is kept.", 520, 280)
         end,
     }
-    rows[#rows + 1] = { left = T("Undo last compaction"), click = function() say("Use /fgui fgcompact undo CONFIRM") end }
+    rows[#rows + 1] = { left = T("Undo last compaction"), click = function() say("Use /fgui data compact undo CONFIRM") end }
     return ns:ShowList("FGProgressionSummary", "Character progression", rows, "Observed daily snapshots only.", 520, 380)
 end
 A.RegisterCommand("fgsupport", F.showSupport, "Sanitized aggregate support report")
@@ -239,7 +240,7 @@ A.RegisterCommand("fgcompact", function(arg)
     elseif op == "preview" then
         local p = D.compactPreview(id, tonumber(n))
         if p then
-            say(("/fgui fgcompact apply %d %s"):format(tonumber(n), p.token))
+            say(("/fgui data compact apply %d %s"):format(tonumber(n), p.token))
         else
             say("Unavailable")
         end

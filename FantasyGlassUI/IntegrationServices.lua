@@ -1,4 +1,5 @@
--- Extensions of existing character, profile, guide, social and data tools.
+-- (14.0) More for the tools already here: character progression, profile compare and merge, guide
+-- revisions, the group overview and your gameplay history (/fgui character, profile, data history...).
 local _, ns = ...
 local D, R = ns.integrationData, ns.nextRuntime
 local I = {}
@@ -149,7 +150,7 @@ function I.showProfileCompare(name)
     for _, d in ipairs(I.compareProfiles(ns.profile, name) or {}) do
         rows[#rows + 1] = { left = d.key, right = tostring(d.from) .. " > " .. tostring(d.to) }
     end
-    return list("FGCompareProfile", "Compare profiles", rows, "Preview only. Use /fgui profilemerge new | base | source | setting1,setting2 to create a copy.")
+    return list("FGCompareProfile", "Compare profiles", rows, "Preview only. Use /fgui profile merge new | base | source | setting1,setting2 to create a copy.")
 end
 -- Route editor uses the existing parser; structural warnings are not claims about quest prerequisites.
 function I.validateGuide(guide)
@@ -254,7 +255,7 @@ function I.showData()
     for _, r in ipairs(D.report()) do
         rows[#rows + 1] = { left = r.name, right = tostring(r.count) .. " / " .. tostring(r.nodes or "—") }
     end
-    return list("FGIntegratedData", "Gameplay history", rows, "Sections / approximate record nodes. Use /fgui historydata help for retention, backup and export.")
+    return list("FGIntegratedData", "Gameplay history", rows, "Sections / approximate record nodes. /fgui data history retention, backup and export manage them.")
 end
 local function historyCommand(arg)
     local word, section, n = (arg or ""):match("^(%S+)%s*(%S*)%s*(%S*)")
@@ -290,7 +291,7 @@ local function historyCommand(arg)
             if ok then ns:ShowCopyBox(text, tr("Local data export")) end
         end
     elseif word == "help" then
-        say("/fgui historydata track on|off; recent on|off|clear; retention characters|guideVersions N; backup SECTION; restore SECTION CONFIRM; export SECTION")
+        say("/fgui data history track on|off; recent on|off|clear; retention characters|guideVersions N; backup SECTION; restore SECTION CONFIRM; export SECTION")
     else
         I.showData()
     end
