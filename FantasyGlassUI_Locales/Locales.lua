@@ -199,7 +199,6 @@ ns.locales.deDE = {
     ["Your alerts"] = "Deine Hinweise",
     ["Previous"] = "Zurück",
     ["No alerts yet. Build one above, or start from a ready-made one."] = "Noch keine Hinweise. Bau oben einen oder starte mit einem fertigen.",
-    ["Remove"] = "Entfernen",
     ["You have the most alerts there can be (64)."] = "Du hast die größtmögliche Zahl an Hinweisen (64).",
     ["This alert can't be saved."] = "Dieser Hinweis kann nicht gespeichert werden.",
     ["Alert saved."] = "Hinweis gespeichert.",
@@ -5318,7 +5317,6 @@ ns.locales.frFR = {
     ["Your alerts"] = "Tes alertes",
     ["Previous"] = "Précédent",
     ["No alerts yet. Build one above, or start from a ready-made one."] = "Pas encore d'alerte. Construis-en une ci-dessus, ou pars d'une alerte toute prête.",
-    ["Remove"] = "Supprimer",
     ["You have the most alerts there can be (64)."] = "Tu as le nombre maximal d'alertes (64).",
     ["This alert can't be saved."] = "Cette alerte ne peut pas être enregistrée.",
     ["Alert saved."] = "Alerte enregistrée.",
@@ -10437,7 +10435,6 @@ ns.locales.esES = {
     ["Your alerts"] = "Tus avisos",
     ["Previous"] = "Anterior",
     ["No alerts yet. Build one above, or start from a ready-made one."] = "Aún no hay avisos. Crea uno arriba o empieza con uno listo.",
-    ["Remove"] = "Quitar",
     ["You have the most alerts there can be (64)."] = "Tienes el máximo de avisos posible (64).",
     ["This alert can't be saved."] = "Este aviso no se puede guardar.",
     ["Alert saved."] = "Aviso guardado.",
@@ -15559,7 +15556,6 @@ ns.locales.ruRU = {
     ["Your alerts"] = "Твои оповещения",
     ["Previous"] = "Назад",
     ["No alerts yet. Build one above, or start from a ready-made one."] = "Оповещений пока нет. Собери одно выше или начни с готового.",
-    ["Remove"] = "Удалить",
     ["You have the most alerts there can be (64)."] = "У тебя максимальное число оповещений (64).",
     ["This alert can't be saved."] = "Это оповещение нельзя сохранить.",
     ["Alert saved."] = "Оповещение сохранено.",
@@ -20678,7 +20674,6 @@ ns.locales.ptBR = {
     ["Your alerts"] = "Seus alertas",
     ["Previous"] = "Anterior",
     ["No alerts yet. Build one above, or start from a ready-made one."] = "Nenhum alerta ainda. Monte um acima ou comece de um pronto.",
-    ["Remove"] = "Remover",
     ["You have the most alerts there can be (64)."] = "Você já tem o máximo de alertas possível (64).",
     ["This alert can't be saved."] = "Este alerta não pode ser salvo.",
     ["Alert saved."] = "Alerta salvo.",
@@ -25797,7 +25792,6 @@ ns.locales.itIT = {
     ["Your alerts"] = "I tuoi avvisi",
     ["Previous"] = "Indietro",
     ["No alerts yet. Build one above, or start from a ready-made one."] = "Ancora nessun avviso. Costruiscine uno qui sopra o parti da uno pronto.",
-    ["Remove"] = "Rimuovi",
     ["You have the most alerts there can be (64)."] = "Hai il numero massimo di avvisi (64).",
     ["This alert can't be saved."] = "Questo avviso non può essere salvato.",
     ["Alert saved."] = "Avviso salvato.",
@@ -30916,7 +30910,6 @@ ns.locales.koKR = {
     ["Your alerts"] = "내 알림",
     ["Previous"] = "이전",
     ["No alerts yet. Build one above, or start from a ready-made one."] = "아직 알림이 없습니다. 위에서 만들거나 미리 만든 알림에서 시작하세요.",
-    ["Remove"] = "삭제",
     ["You have the most alerts there can be (64)."] = "알림을 최대 개수(64개)만큼 가지고 있습니다.",
     ["This alert can't be saved."] = "이 알림은 저장할 수 없습니다.",
     ["Alert saved."] = "알림을 저장했습니다.",
@@ -36038,7 +36031,6 @@ ns.locales.zhCN = {
     ["Your alerts"] = "你的提醒",
     ["Previous"] = "上一步",
     ["No alerts yet. Build one above, or start from a ready-made one."] = "还没有提醒。在上方创建一个，或从现成的提醒开始。",
-    ["Remove"] = "删除",
     ["You have the most alerts there can be (64)."] = "你的提醒已达上限（64 个）。",
     ["This alert can't be saved."] = "无法保存此提醒。",
     ["Alert saved."] = "提醒已保存。",
@@ -42522,4 +42514,282 @@ do
     L["Universal search"] = "全局搜索"
     L["World observations"] = "世界观察记录"
     L["Legacy command"] = "旧版命令"
+end
+
+-- 14.0 retention preview and recovery (review by native speakers remains welcome).
+do
+    local L = ns.locales.deDE
+    L["Preview retention cleanup"] = "Aufbewahrungsbereinigung prüfen"
+    L["Apply retention cleanup"] = "Aufbewahrungsbereinigung anwenden"
+    L["Undo retention cleanup"] = "Aufbewahrungsbereinigung rückgängig machen"
+    L["Records removed from active history; one local undo is retained."] = "Einträge aus dem aktiven Verlauf entfernt; eine lokale Rückgängig-Kopie bleibt erhalten."
+    L["Restore only if the history has not changed."] = "Nur wiederherstellen, wenn sich der Verlauf nicht geändert hat."
+    L["Discard retention undo"] = "Rückgängig-Kopie der Bereinigung verwerfen"
+    L["This permanently removes the retention undo copy, not the active history."] = "Dadurch wird die Rückgängig-Kopie dauerhaft entfernt, nicht der aktive Verlauf."
+end
+do
+    local L = ns.locales.frFR
+    L["Preview retention cleanup"] = "Aperçu du nettoyage des historiques"
+    L["Apply retention cleanup"] = "Appliquer le nettoyage des historiques"
+    L["Undo retention cleanup"] = "Annuler le nettoyage des historiques"
+    L["Records removed from active history; one local undo is retained."] = "Les entrées sont retirées de l’historique actif ; une copie locale permet de revenir en arrière."
+    L["Restore only if the history has not changed."] = "Restaurer uniquement si l’historique n’a pas changé."
+    L["Discard retention undo"] = "Supprimer la copie d’annulation"
+    L["This permanently removes the retention undo copy, not the active history."] = "Cela supprime définitivement la copie d’annulation, pas l’historique actif."
+end
+do
+    local L = ns.locales.esES
+    L["Preview retention cleanup"] = "Vista previa de la limpieza del historial"
+    L["Apply retention cleanup"] = "Aplicar la limpieza del historial"
+    L["Undo retention cleanup"] = "Deshacer la limpieza del historial"
+    L["Records removed from active history; one local undo is retained."] = "Se eliminan registros del historial activo; se conserva una copia local para deshacer."
+    L["Restore only if the history has not changed."] = "Restaurar solo si el historial no ha cambiado."
+    L["Discard retention undo"] = "Descartar la copia para deshacer"
+    L["This permanently removes the retention undo copy, not the active history."] = "Esto elimina definitivamente la copia para deshacer, no el historial activo."
+end
+do
+    local L = ns.locales.ruRU
+    L["Preview retention cleanup"] = "Предпросмотр очистки истории"
+    L["Apply retention cleanup"] = "Применить очистку истории"
+    L["Undo retention cleanup"] = "Отменить очистку истории"
+    L["Records removed from active history; one local undo is retained."] = "Записи удаляются из активной истории; сохраняется локальная копия для отмены."
+    L["Restore only if the history has not changed."] = "Восстановление возможно, только если история не изменилась."
+    L["Discard retention undo"] = "Удалить копию для отмены очистки"
+    L["This permanently removes the retention undo copy, not the active history."] = "Копия для отмены будет удалена навсегда; активная история сохранится."
+end
+do
+    local L = ns.locales.ptBR
+    L["Preview retention cleanup"] = "Prévia da limpeza do histórico"
+    L["Apply retention cleanup"] = "Aplicar a limpeza do histórico"
+    L["Undo retention cleanup"] = "Desfazer a limpeza do histórico"
+    L["Records removed from active history; one local undo is retained."] = "Os registros são removidos do histórico ativo; uma cópia local é mantida para desfazer."
+    L["Restore only if the history has not changed."] = "Restaure somente se o histórico não tiver mudado."
+    L["Discard retention undo"] = "Descartar a cópia para desfazer"
+    L["This permanently removes the retention undo copy, not the active history."] = "Isso remove permanentemente a cópia para desfazer, não o histórico ativo."
+end
+do
+    local L = ns.locales.itIT
+    L["Preview retention cleanup"] = "Anteprima della pulizia della cronologia"
+    L["Apply retention cleanup"] = "Applica la pulizia della cronologia"
+    L["Undo retention cleanup"] = "Annulla la pulizia della cronologia"
+    L["Records removed from active history; one local undo is retained."] = "Le voci vengono rimosse dalla cronologia attiva; viene conservata una copia locale per annullare."
+    L["Restore only if the history has not changed."] = "Ripristina solo se la cronologia non è cambiata."
+    L["Discard retention undo"] = "Elimina la copia per annullare"
+    L["This permanently removes the retention undo copy, not the active history."] = "Questa operazione elimina definitivamente la copia per annullare, non la cronologia attiva."
+end
+do
+    local L = ns.locales.koKR
+    L["Preview retention cleanup"] = "기록 정리 미리 보기"
+    L["Apply retention cleanup"] = "기록 정리 적용"
+    L["Undo retention cleanup"] = "기록 정리 실행 취소"
+    L["Records removed from active history; one local undo is retained."] = "활성 기록에서 항목을 제거하고 실행 취소용 로컬 사본을 보관합니다."
+    L["Restore only if the history has not changed."] = "기록이 변경되지 않은 경우에만 복원합니다."
+    L["Discard retention undo"] = "정리 실행 취소 사본 삭제"
+    L["This permanently removes the retention undo copy, not the active history."] = "활성 기록이 아니라 실행 취소 사본을 영구적으로 삭제합니다."
+end
+do
+    local L = ns.locales.zhCN
+    L["Preview retention cleanup"] = "预览历史记录清理"
+    L["Apply retention cleanup"] = "应用历史记录清理"
+    L["Undo retention cleanup"] = "撤销历史记录清理"
+    L["Records removed from active history; one local undo is retained."] = "从活动历史记录中移除条目，并保留一份本地撤销副本。"
+    L["Restore only if the history has not changed."] = "仅在历史记录未发生变化时恢复。"
+    L["Discard retention undo"] = "删除清理撤销副本"
+    L["This permanently removes the retention undo copy, not the active history."] = "此操作将永久删除撤销副本，不会删除活动历史记录。"
+end
+
+-- Previously missing literal UI labels found by the localization check.
+do
+    local L = ns.locales.deDE
+    L["%d d %d h"] = "%d T %d Std"
+    L["Callback reset."] = "Rückruf zurückgesetzt."
+    L["Click again to confirm"] = "Zum Bestätigen erneut klicken"
+    L["Extension callbacks (session totals)"] = "Erweiterungsrückrufe (Sitzungssummen)"
+    L["Fishing (observed loot windows, not confirmed inventory gains)"] = "Angeln (beobachtete Beutefenster, keine bestätigten Inventarzuwächse)"
+    L["Fishing recorder disabled."] = "Angelaufzeichnung deaktiviert."
+    L["Fishing session started."] = "Angelsitzung gestartet."
+    L["Gathering: estimated value/hour at currently recorded prices"] = "Sammeln: geschätzter Wert/Stunde zu den aktuell erfassten Preisen"
+    L["No active session."] = "Keine aktive Sitzung."
+    L["Online"] = "Online"
+    L["Open the analytics window outside combat."] = "Das Analysefenster außerhalb des Kampfes öffnen."
+    L["Read-only safety diagnostics"] = "Schreibgeschützte Sicherheitsdiagnose"
+    L["Revision"] = "Revision"
+    L["Unknown callback."] = "Unbekannter Rückruf."
+end
+do
+    local L = ns.locales.frFR
+    L["%d d %d h"] = "%d j %d h"
+    L["Callback reset."] = "Rappel réinitialisé."
+    L["Click again to confirm"] = "Cliquer de nouveau pour confirmer"
+    L["Extension callbacks (session totals)"] = "Rappels des extensions (totaux de la session)"
+    L["Fishing (observed loot windows, not confirmed inventory gains)"] = "Pêche (fenêtres de butin observées, gains d’inventaire non confirmés)"
+    L["Fishing recorder disabled."] = "Enregistrement de pêche désactivé."
+    L["Fishing session started."] = "Session de pêche démarrée."
+    L["Gathering: estimated value/hour at currently recorded prices"] = "Récolte : valeur horaire estimée selon les prix enregistrés"
+    L["No active session."] = "Aucune session active."
+    L["Online"] = "En ligne"
+    L["Open the analytics window outside combat."] = "Ouvrir la fenêtre d’analyse hors combat."
+    L["Read-only safety diagnostics"] = "Diagnostic de sécurité en lecture seule"
+    L["Revision"] = "Révision"
+    L["Unknown callback."] = "Rappel inconnu."
+end
+do
+    local L = ns.locales.esES
+    L["%d d %d h"] = "%d d %d h"
+    L["Callback reset."] = "Función de retorno restablecida."
+    L["Click again to confirm"] = "Haz clic otra vez para confirmar"
+    L["Extension callbacks (session totals)"] = "Funciones de retorno de extensiones (totales de la sesión)"
+    L["Fishing (observed loot windows, not confirmed inventory gains)"] = "Pesca (ventanas de botín observadas, no ganancias de inventario confirmadas)"
+    L["Fishing recorder disabled."] = "Registro de pesca desactivado."
+    L["Fishing session started."] = "Sesión de pesca iniciada."
+    L["Gathering: estimated value/hour at currently recorded prices"] = "Recolección: valor estimado por hora a los precios registrados"
+    L["No active session."] = "No hay ninguna sesión activa."
+    L["Online"] = "En línea"
+    L["Open the analytics window outside combat."] = "Abre la ventana de análisis fuera de combate."
+    L["Read-only safety diagnostics"] = "Diagnóstico de seguridad de solo lectura"
+    L["Revision"] = "Revisión"
+    L["Unknown callback."] = "Función de retorno desconocida."
+end
+do
+    local L = ns.locales.ruRU
+    L["%d d %d h"] = "%d д %d ч"
+    L["Callback reset."] = "Обработчик сброшен."
+    L["Click again to confirm"] = "Нажмите ещё раз для подтверждения"
+    L["Extension callbacks (session totals)"] = "Обработчики расширений (итоги сеанса)"
+    L["Fishing (observed loot windows, not confirmed inventory gains)"] = "Рыбалка (наблюдаемые окна добычи, а не подтверждённые поступления в сумки)"
+    L["Fishing recorder disabled."] = "Запись рыбалки отключена."
+    L["Fishing session started."] = "Сеанс рыбалки начат."
+    L["Gathering: estimated value/hour at currently recorded prices"] = "Сбор: оценка стоимости в час по текущим записанным ценам"
+    L["No active session."] = "Нет активного сеанса."
+    L["Online"] = "В сети"
+    L["Open the analytics window outside combat."] = "Откройте окно анализа вне боя."
+    L["Read-only safety diagnostics"] = "Диагностика безопасности только для чтения"
+    L["Revision"] = "Редакция"
+    L["Unknown callback."] = "Неизвестный обработчик."
+end
+do
+    local L = ns.locales.ptBR
+    L["%d d %d h"] = "%d d %d h"
+    L["Callback reset."] = "Retorno de chamada redefinido."
+    L["Click again to confirm"] = "Clique novamente para confirmar"
+    L["Extension callbacks (session totals)"] = "Retornos de chamada de extensões (totais da sessão)"
+    L["Fishing (observed loot windows, not confirmed inventory gains)"] = "Pesca (janelas de saque observadas, não ganhos confirmados no inventário)"
+    L["Fishing recorder disabled."] = "Registro de pesca desativado."
+    L["Fishing session started."] = "Sessão de pesca iniciada."
+    L["Gathering: estimated value/hour at currently recorded prices"] = "Coleta: valor estimado por hora aos preços registrados"
+    L["No active session."] = "Nenhuma sessão ativa."
+    L["Online"] = "Online"
+    L["Open the analytics window outside combat."] = "Abra a janela de análises fora de combate."
+    L["Read-only safety diagnostics"] = "Diagnóstico de segurança somente leitura"
+    L["Revision"] = "Revisão"
+    L["Unknown callback."] = "Retorno de chamada desconhecido."
+end
+do
+    local L = ns.locales.itIT
+    L["%d d %d h"] = "%d g %d h"
+    L["Callback reset."] = "Callback ripristinata."
+    L["Click again to confirm"] = "Fai clic di nuovo per confermare"
+    L["Extension callbacks (session totals)"] = "Callback delle estensioni (totali della sessione)"
+    L["Fishing (observed loot windows, not confirmed inventory gains)"] = "Pesca (finestre del bottino osservate, guadagni di inventario non confermati)"
+    L["Fishing recorder disabled."] = "Registrazione della pesca disattivata."
+    L["Fishing session started."] = "Sessione di pesca avviata."
+    L["Gathering: estimated value/hour at currently recorded prices"] = "Raccolta: valore orario stimato ai prezzi registrati"
+    L["No active session."] = "Nessuna sessione attiva."
+    L["Online"] = "Online"
+    L["Open the analytics window outside combat."] = "Apri la finestra di analisi fuori dal combattimento."
+    L["Read-only safety diagnostics"] = "Diagnostica di sicurezza in sola lettura"
+    L["Revision"] = "Revisione"
+    L["Unknown callback."] = "Callback sconosciuta."
+end
+do
+    local L = ns.locales.koKR
+    L["%d d %d h"] = "%d일 %d시간"
+    L["Callback reset."] = "콜백을 초기화했습니다."
+    L["Click again to confirm"] = "다시 클릭하여 확인"
+    L["Extension callbacks (session totals)"] = "확장 콜백 (세션 합계)"
+    L["Fishing (observed loot windows, not confirmed inventory gains)"] = "낚시 (관찰한 전리품 창, 가방 획득 확인 아님)"
+    L["Fishing recorder disabled."] = "낚시 기록을 비활성화했습니다."
+    L["Fishing session started."] = "낚시 세션을 시작했습니다."
+    L["Gathering: estimated value/hour at currently recorded prices"] = "채집: 현재 기록된 가격 기준 시간당 예상 가치"
+    L["No active session."] = "활성 세션이 없습니다."
+    L["Online"] = "온라인"
+    L["Open the analytics window outside combat."] = "전투 중이 아닐 때 분석 창을 여세요."
+    L["Read-only safety diagnostics"] = "읽기 전용 안전 진단"
+    L["Revision"] = "개정판"
+    L["Unknown callback."] = "알 수 없는 콜백입니다."
+end
+do
+    local L = ns.locales.zhCN
+    L["%d d %d h"] = "%d天 %d小时"
+    L["Callback reset."] = "已重置回调。"
+    L["Click again to confirm"] = "再次点击以确认"
+    L["Extension callbacks (session totals)"] = "扩展回调（会话总计）"
+    L["Fishing (observed loot windows, not confirmed inventory gains)"] = "钓鱼（观察到的拾取窗口，并非已确认的背包收益）"
+    L["Fishing recorder disabled."] = "已禁用钓鱼记录。"
+    L["Fishing session started."] = "已开始钓鱼会话。"
+    L["Gathering: estimated value/hour at currently recorded prices"] = "采集：按当前记录价格估算的每小时价值"
+    L["No active session."] = "没有活动会话。"
+    L["Online"] = "在线"
+    L["Open the analytics window outside combat."] = "请在非战斗状态下打开分析窗口。"
+    L["Read-only safety diagnostics"] = "只读安全诊断"
+    L["Revision"] = "修订版"
+    L["Unknown callback."] = "未知回调。"
+end
+
+-- Storage inventory category labels.
+do
+    local L = ns.locales.deDE
+    L["Gathering"] = "Sammeln"
+    L["Monster loot"] = "Monsterbeute"
+    L["Quest history"] = "Questverlauf"
+    L["Vendor prices"] = "Händlerpreise"
+end
+do
+    local L = ns.locales.frFR
+    L["Gathering"] = "Récolte"
+    L["Monster loot"] = "Butin des monstres"
+    L["Quest history"] = "Historique des quêtes"
+    L["Vendor prices"] = "Prix des marchands"
+end
+do
+    local L = ns.locales.esES
+    L["Gathering"] = "Recolección"
+    L["Monster loot"] = "Botín de monstruos"
+    L["Quest history"] = "Historial de misiones"
+    L["Vendor prices"] = "Precios de vendedores"
+end
+do
+    local L = ns.locales.ruRU
+    L["Gathering"] = "Сбор ресурсов"
+    L["Monster loot"] = "Добыча с монстров"
+    L["Quest history"] = "История заданий"
+    L["Vendor prices"] = "Цены торговцев"
+end
+do
+    local L = ns.locales.ptBR
+    L["Gathering"] = "Coleta"
+    L["Monster loot"] = "Saque de monstros"
+    L["Quest history"] = "Histórico de missões"
+    L["Vendor prices"] = "Preços de vendedores"
+end
+do
+    local L = ns.locales.itIT
+    L["Gathering"] = "Raccolta"
+    L["Monster loot"] = "Bottino dei mostri"
+    L["Quest history"] = "Cronologia delle missioni"
+    L["Vendor prices"] = "Prezzi dei mercanti"
+end
+do
+    local L = ns.locales.koKR
+    L["Gathering"] = "채집"
+    L["Monster loot"] = "몬스터 전리품"
+    L["Quest history"] = "퀘스트 기록"
+    L["Vendor prices"] = "상인 가격"
+end
+do
+    local L = ns.locales.zhCN
+    L["Gathering"] = "采集"
+    L["Monster loot"] = "怪物掉落"
+    L["Quest history"] = "任务历史"
+    L["Vendor prices"] = "商人价格"
 end

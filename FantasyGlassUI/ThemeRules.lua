@@ -206,12 +206,13 @@ local function Wear(key, accent)
     if type(db.recentThemes) == "table" then recent = { unpack(db.recentThemes) } end
     local was = ns.placeSwitching
     local previous, previousAccent = db.theme, db.accent
+    local previousCustom = type(db.customAccent) == "table" and { unpack(db.customAccent) } or db.customAccent
     ns.placeSwitching = true
     local ok = pcall(ns.UseTheme, ns, key, accent)
     ns.placeSwitching = was
     db.themeBefore, db.recentThemes = back, recent
     if not ok or db.theme ~= (ns.RetiredTheme and ns.RetiredTheme(key) or key) then   -- (a retired key puts on its twin)
-        db.theme, db.accent = previous, previousAccent
+        db.theme, db.accent, db.customAccent = previous, previousAccent, previousCustom
         if ns.Retheme then pcall(ns.Retheme, ns) end
         ns.themeRuleWhy = { "Theme change failed; previous settings restored." }
         return false

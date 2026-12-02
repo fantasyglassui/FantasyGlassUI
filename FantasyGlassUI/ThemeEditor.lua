@@ -21,15 +21,7 @@ function ns:IsNewTheme(key)
 end
 
 -- How readable: the same sums as tests/theme_quality.py (and the web's contrast rule).
-local function Lum(c)
-    local function f(x) if x <= 0.03928 then return x / 12.92 end return ((x + 0.055) / 1.055) ^ 2.4 end
-    return 0.2126 * f(c[1]) + 0.7152 * f(c[2]) + 0.0722 * f(c[3])
-end
-function ns.ThemeContrast(a, b)
-    local x, y = Lum(a), Lum(b)
-    if x < y then x, y = y, x end
-    return (x + 0.05) / (y + 0.05)
-end
+ns.ThemeContrast = ns.ThemeLooksContrast
 ns.THEME_NEEDS = { text = 7, dim = 4.5, border = 2.5 }      -- words, quieter words, the rim: each against the panel
 
 -- What is hard to see in a definition: a list of { kind = "text" | "dim" | "border", ratio =, need = },

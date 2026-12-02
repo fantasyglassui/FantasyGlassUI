@@ -7,6 +7,7 @@ local _, ns = ...
 -- Skin.lua call them where the palette is built and the panels are dressed.
 
 local function Clamp(x) return math.max(0, math.min(1, tonumber(x) or 0)) end
+function ns.ThemeMix(a, b, k) return { a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k } end
 local function Scaled(c, f) return { Clamp(c[1] * f), Clamp(c[2] * f), Clamp(c[3] * f) } end
 local function Lum(c)                                         -- (as tests/theme_quality.py measures it)
     local function f(x) if x <= 0.03928 then return x / 12.92 end return ((x + 0.055) / 1.055) ^ 2.4 end
@@ -17,6 +18,7 @@ local function Contrast(a, b)
     if x < y then x, y = y, x end
     return (x + 0.05) / (y + 0.05)
 end
+ns.ThemeLuminance = Lum
 ns.ThemeLooksContrast = Contrast                             -- (ThemeEditor.lua has ns.ThemeContrast)
 
 ------------------------------------------------------------------------------------------------------------
@@ -159,12 +161,8 @@ function ns.SetThemeBrightness(v, key)
 end
 local NIGHT = { text = 0.84, light = 0.7, btn = 0.86, border = 0.88, accent = 0.85 }
 ns.NIGHT = NIGHT
-function ns.AdjustPalette()
-    local db, th, C = ns.db, ns.theme, ns.colors
-    if not (db and th and C and C.bg) then return end
-    local f = ns.ThemeBrightness(ns.CelestialFor and ns.CelestialFor(db.theme) or db.theme) / 100
-    local night = db.nightMode and true or false
-    if f == 1 and not night then return end
+function ns.AdjustPaletteValues(th, C, edge, f, night)
+    if f == 1 and not night then return edge end
     local edgeF = (1 + (f - 1) * 0.6) * (night and NIGHT.border or 1)
     if f ~= 1 then
         for _, role in ipairs(PANEL_ROLES) do if C[role] then C[role] = Scaled(C[role], f) end end
@@ -172,12 +170,19 @@ function ns.AdjustPalette()
     end
     for i = 1, 3 do th.border[i] = Clamp(th.border[i] * edgeF) end
     C.border = { th.border[1], th.border[2], th.border[3] }
-    if ns.celestialEdge then ns.celestialEdge = Scaled(ns.celestialEdge, edgeF) end
+    if edge then edge = Scaled(edge, edgeF) end
     if night then
         for _, role in ipairs({ "text", "dim", "faint" }) do if C[role] then C[role] = Scaled(C[role], NIGHT.text) end end
         if th.light then th.light = Scaled(th.light, NIGHT.light) end
         if th.btn then th.btn = Scaled(th.btn, NIGHT.btn) end
     end
+    return edge
+end
+function ns.AdjustPalette()
+    local db, th, C = ns.db, ns.theme, ns.colors
+    if not (db and th and C and C.bg) then return end
+    local f = ns.ThemeBrightness(ns.CelestialFor and ns.CelestialFor(db.theme) or db.theme) / 100
+    ns.celestialEdge = ns.AdjustPaletteValues(th, C, ns.celestialEdge, f, db.nightMode and true or false)
 end
 
 ------------------------------------------------------------------------------------------------------------

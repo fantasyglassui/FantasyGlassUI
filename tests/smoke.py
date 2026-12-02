@@ -2139,7 +2139,7 @@ try("Rename", function()
     ns.db, env.FantasyGlassUIDB, ns.settingsReset, ns.freshInstall = nil, flat, nil, nil
     ns:InitDB()
     if not ns.settingsReset or not ns.freshInstall then error("settings from before profiles should start afresh, with the setup") end
-    if env.FantasyGlassUIDB.barScale ~= nil or ns.db.barScale == 120 then error("the old flat settings should be gone") end
+    if env.FantasyGlassUIDB.barScale ~= 120 or ns.db.barScale == 120 then error("the old flat settings are kept for recovery, not read as settings") end   -- (14.0, the owner's package: no longer erased)
     local current = { profiles = { Default = { barScale = 90 } }, chars = {} }
     ns.db, env.FantasyGlassUIDB, ns.settingsReset = nil, current, nil
     ns:InitDB()
@@ -10561,7 +10561,7 @@ try("14.0: shields in the second accent (theme idea 172), and combat text in the
     if not ok then error(err, 0) end
 end)
 try("14.0: theme lock in raids (theme idea 190): first in the one order of precedence, the rules, the place and the holiday wait, and the reason says so", function()
-    if type(ns.ThemeLocked) ~= "function" or ns.THEME_SOURCES[1] ~= "lock" then error("the lock is not first in the order") end
+    if type(ns.ThemeRaidLocked) ~= "function" or ns.THEME_SOURCES[1] ~= "lock" then error("the lock is not first in the order") end
     if ns.defaults.themeRaidLock ~= false then error("off at first") end
     local db = ns.db
     local keep = { db.themeRaidLock, db.themeRules, db.seasonalThemes, db.themeByPlace, db.theme, db.accent, ns.themeRuleWhy, ns.placeState }
@@ -10569,9 +10569,9 @@ try("14.0: theme lock in raids (theme idea 190): first in the one order of prece
     local ok, err = pcall(function()
         env.IsInInstance = function() return true, "raid" end
         db.themeRaidLock, db.themeByPlace = false, true
-        if ns:ThemeLocked() or ns:ThemeOutranked("place") == "lock" then error("off: no lock") end
+        if ns:ThemeRaidLocked() or ns:ThemeOutranked("place") == "lock" then error("off: no lock") end
         db.themeRaidLock = true
-        if not ns:ThemeLocked() or ns:ThemeOutranked("rule") ~= "lock" or ns:ThemeOutranked("place") ~= "lock" or ns:ThemeOutranked("season") ~= "lock" then error("in a raid, the lock outranks them all") end
+        if not ns:ThemeRaidLocked() or ns:ThemeOutranked("rule") ~= "lock" or ns:ThemeOutranked("place") ~= "lock" or ns:ThemeOutranked("season") ~= "lock" then error("in a raid, the lock outranks them all") end
         db.themeRules = true
         local theme = db.theme
         ns:ApplyThemeRules()
@@ -10582,7 +10582,7 @@ try("14.0: theme lock in raids (theme idea 190): first in the one order of prece
         local r = ns:ThemeReason()
         if not (r and r.locked and #r.notes >= 1) then error("the reason says the theme is locked") end
         env.IsInInstance = function() return true, "party" end
-        if ns:ThemeLocked() or ns:ThemeOutranked("rule") == "lock" or ns:ThemeReason().locked then error("a dungeon is not a raid") end
+        if ns:ThemeRaidLocked() or ns:ThemeOutranked("rule") == "lock" or ns:ThemeReason().locked then error("a dungeon is not a raid") end
     end)
     env.IsInInstance = realInst
     db.themeRaidLock, db.themeRules, db.seasonalThemes, db.themeByPlace, db.theme, db.accent, ns.themeRuleWhy, ns.placeState = keep[1], keep[2], keep[3], keep[4], keep[5], keep[6], keep[7], keep[8]

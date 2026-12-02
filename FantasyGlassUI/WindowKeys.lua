@@ -15,11 +15,21 @@ ns.WINDOW_KEYS_FRAMES = { "GossipFrame", "QuestFrame", "QuestLogPopupDetailFrame
 -- (not the game menu: logging out and quitting are the game's own to press)
 local POPUPS = { "StaticPopup1", "StaticPopup2", "StaticPopup3", "StaticPopup4" }
 local shownAt = setmetatable({}, { __mode = "k" })
+local owned = setmetatable({}, { __mode = "k" })
+local order = 0
+-- Only the original shared list and window constructors opt in. No arbitrary Blizzard frame registration.
+function ns.RegisterOwnedKeyWindow(f)
+    local R = ns.nextRuntime
+    if not R or not R.frameWritable(f) or not f.HookScript or owned[f] then return false end
+    order = order + 1; owned[f] = order
+    f:HookScript("OnShow", function(self) order = order + 1; owned[self] = order end)
+    return true
+end
 
 local function Shown(f)
-    if type(f) ~= "table" or not f.IsVisible then return false end
+    if Secret(f) or type(f) ~= "table" or not f.IsVisible then return false end
     local ok, v = pcall(f.IsVisible, f)
-    return ok and v == true
+    return ok and not Secret(v) and v == true
 end
 -- The window in front: a question box first, then the one opened last.
 function ns.WindowKeysFront()
@@ -35,16 +45,35 @@ function ns.WindowKeysFront()
             if t > at then best, at = f, t end
         end
     end
+    if best then return best end
+    -- The settings window has its own keyboard handler. Avoid two consumers of one key.
+    if ns.db and ns.db.keyNav and Shown(_G.FantasyGlassUIConfig) then return nil end
+    local R = ns.nextRuntime
+    if R and not R.inCombat() then
+        for f, seq in pairs(owned) do
+            if seq > at and R.frameWritable(f) and Shown(f) then best, at = f, seq end
+        end
+    end
     return best
 end
 
 -- What can be pressed in a window, top to bottom and left to right.
-local function Pressable(b)
+local function Locked()
+    if ns.nextRuntime then return ns.nextRuntime.inCombat() end
+    if type(InCombatLockdown) ~= "function" then return true end
+    local ok, v = pcall(InCombatLockdown)
+    return not ok or Secret(v) or v ~= false
+end
+local function Pressable(b, own)
+    if Secret(b) or type(b) ~= "table" then return false end
+    local R = ns.nextRuntime
+    if own and (not R or not R.frameWritable(b) or not b.Click) then return false end
+    if b.IsForbidden then local ok, v = pcall(b.IsForbidden, b); if not ok or Secret(v) or v ~= false then return false end end
     if b.suiNavSkip then return false end
     local okT, isButton = pcall(b.IsObjectType, b, "Button")
-    if not (okT and isButton) or not Shown(b) then return false end
-    if b.IsEnabled then local ok, on = pcall(b.IsEnabled, b); if ok and on == false then return false end end
-    if b.IsMouseClickEnabled then local ok, on = pcall(b.IsMouseClickEnabled, b); if ok and on == false then return false end end
+    if not (okT and not Secret(isButton) and isButton == true) or not Shown(b) then return false end
+    if b.IsEnabled then local ok, on = pcall(b.IsEnabled, b); if not ok or Secret(on) or on == false or (own and on ~= true) then return false end end
+    if b.IsMouseClickEnabled then local ok, on = pcall(b.IsMouseClickEnabled, b); if not ok or Secret(on) or on == false or (own and on ~= true) then return false end end
     local okW, w = pcall(b.GetWidth, b)
     local okH, h = pcall(b.GetHeight, b)
     if okW and okH and type(w) == "number" and type(h) == "number" and not Secret(w) and not Secret(h) and (w < 8 or h < 8) then return false end
@@ -52,14 +81,29 @@ local function Pressable(b)
 end
 function ns.WindowKeysButtons(frame)
     local list, seen, count = {}, {}, 0
+    local own = owned[frame] ~= nil
     local function walk(f, depth)
-        if depth > 8 or count > 400 or type(f) ~= "table" or not f.GetChildren then return end
-        for _, child in ipairs({ f:GetChildren() }) do
+        if depth > 8 or count >= 400 or Secret(f) or type(f) ~= "table" or not f.GetChildren then return end
+        if f.IsForbidden then local ok, v = pcall(f.IsForbidden, f); if not ok or Secret(v) or v ~= false then return end end
+        local ok, children = pcall(function() return { f:GetChildren() } end)
+        if not ok then return end
+        for _, child in ipairs(children) do
+            if count >= 400 then return end
             count = count + 1
-            if type(child) == "table" and not seen[child] then
+            if not Secret(child) and type(child) == "table" and not seen[child] then
                 seen[child] = true
-                if Pressable(child) then list[#list + 1] = child end
-                if Shown(child) then walk(child, depth + 1) end
+                if Pressable(child, own) then
+                    local eligible = true
+                    if own and frame.area and child.line then
+                        -- Only rows intersecting the scroll viewport are actionable by keyboard.
+                        local R = ns.nextRuntime
+                        local top, bottom = R.number(R.frameRead(child, "GetTop")), R.number(R.frameRead(child, "GetBottom"))
+                        local high, low = R.number(R.frameRead(frame.area, "GetTop")), R.number(R.frameRead(frame.area, "GetBottom"))
+                        eligible = top and bottom and high and low and top > low and bottom < high
+                    end
+                    if eligible then list[#list + 1] = child end
+                end
+                if Shown(child) and (not own or ns.nextRuntime.frameWritable(child)) then walk(child, depth + 1) end
             end
         end
     end
@@ -71,11 +115,13 @@ function ns.WindowKeysButtons(frame)
         left = (okL and type(left) == "number" and not Secret(left)) and left or 0
         return math.floor(top / 6 + 0.5), left                      -- (buttons a few pixels apart count as one row)
     end
+    local positions = {}
+    for i, b in ipairs(list) do local t, l = place(b); positions[b] = { t, l, i } end
     table.sort(list, function(a, b)
-        local ta, la = place(a)
-        local tb, lb = place(b)
-        if ta ~= tb then return ta > tb end
-        return la < lb
+        local x, y = positions[a], positions[b]
+        if x[1] ~= y[1] then return x[1] > y[1] end
+        if x[2] ~= y[2] then return x[2] < y[2] end
+        return x[3] < y[3]
     end)
     return list
 end
@@ -102,7 +148,7 @@ local function TextOf(f)
     return nil
 end
 function ns.WindowKeysLabel(b)
-    local t = TextOf(b)
+    local t = Clean(rawget(b, "suiNavLabel")) or TextOf(b)
     if t then return t end
     local parent = b.GetParent and b:GetParent()
     t = parent and TextOf(parent)
@@ -113,7 +159,11 @@ function ns.WindowKeysLabel(b)
 end
 
 -- Moving and pressing ---------------------------------------------------------------------------
-local keys, ring, at, front
+local keys, ring, at, front, focusedLine
+local function LineOf(b)
+    local line = rawget(b, "line")
+    if not Secret(line) then return line end
+end
 local function Ring()
     if ring then return ring end
     ring = CreateFrame("Frame", nil, UIParent)
@@ -138,6 +188,7 @@ local function Focus(b, index, total)
     r:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 4, -4)
     r:Show()
     ns.windowKeysFocus = b
+    focusedLine = owned[front] and LineOf(b) or nil
     local label = ns.WindowKeysLabel(b)
     ns.windowKeysSaid = format(ns:Tr("%s, %d of %d"), label, index, total)
     if ns.db.windowKeysSay then ns:StopReading(); ns:Speak(ns.windowKeysSaid) end
@@ -145,14 +196,20 @@ local function Focus(b, index, total)
 end
 -- Act on one key. Returns true when the key was used (and the game should not have it).
 function ns.WindowKeysPress(key)
-    if not (ns.db and ns.db.windowKeys) or InCombatLockdown() then return false end
-    if GetCurrentKeyBoardFocus and GetCurrentKeyBoardFocus() then return false end      -- (you are typing)
+    if not (ns.db and ns.db.windowKeys) or Locked() then return false end
+    if GetCurrentKeyBoardFocus then
+        local ok, focus = pcall(GetCurrentKeyBoardFocus)
+        if not ok or Secret(focus) or focus then return false end
+    end      -- (you are typing)
     local f = ns.WindowKeysFront()
     if not f then return false end
-    if f ~= front then front, at = f, 0 end
+    if f ~= front then front, at, focusedLine, ns.windowKeysFocus = f, 0, nil, nil; if ring then ring:Hide() end end
     local list = ns.WindowKeysButtons(f)
     if #list == 0 then return false end
-    for i, b in ipairs(list) do if b == ns.windowKeysFocus then at = i end end       -- (the list may have changed under it)
+    local current = 0
+    for i, b in ipairs(list) do if b == ns.windowKeysFocus and (not owned[f] or LineOf(b) == focusedLine) then current = i end end
+    at = current
+    if current == 0 then ns.windowKeysFocus, focusedLine = nil, nil; if ring then ring:Hide() end end       -- (the list may have changed under it)
     if key == "TAB" or key == "DOWN" or key == "UP" then
         local back = key == "UP" or (key == "TAB" and IsShiftKeyDown())
         local now = (at and at > 0) and at or 0
@@ -160,12 +217,12 @@ function ns.WindowKeysPress(key)
         Focus(list[at], at, #list)
         return true
     elseif key == "ENTER" or key == "SPACE" then
-        local b = list[at or 0] or ns.windowKeysFocus
-        if not (b and Shown(b)) then return false end
+        local b = list[at or 0]
+        if not (b and b == ns.windowKeysFocus and Pressable(b, owned[f] ~= nil)) then return false end
         ns.windowKeysPressed = b
         pcall(b.Click, b, "LeftButton")
         if ring then ring:Hide() end
-        ns.windowKeysFocus = nil
+        ns.windowKeysFocus, focusedLine, at = nil, nil, 0
         return true
     end
     return false
@@ -179,7 +236,7 @@ start:SetScript("OnEvent", function()
     keys:SetFrameStrata("DIALOG")
     keys:Hide()
     keys:SetScript("OnKeyDown", function(self, key)
-        if InCombatLockdown() then return end                      -- (the game owns the keys in a fight)
+        if Locked() then return end                      -- (the game owns the keys in a fight)
         local used = ns.WindowKeysPress(key)
         pcall(self.SetPropagateKeyboardInput, self, not used)
     end)
@@ -195,7 +252,7 @@ start:SetScript("OnEvent", function()
     ev:SetScript("OnEvent", function() keys:Hide(); if ring then ring:Hide() end end)
     ns:Every(0.25, "Window keys", function()
         for _, name in ipairs(ns.WINDOW_KEYS_FRAMES) do Watch(_G[name]) end           -- (windows that load later)
-        local want = ns.db.windowKeys and not InCombatLockdown() and ns.WindowKeysFront() ~= nil
+        local want = ns.db.windowKeys and not Locked() and ns.WindowKeysFront() ~= nil
         if want and not keys:IsShown() then
             keys:Show()
             keys:EnableKeyboard(true)

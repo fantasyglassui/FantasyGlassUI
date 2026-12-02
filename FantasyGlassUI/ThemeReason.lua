@@ -61,7 +61,7 @@ SOURCE.lock = function(state)
     return db.theme or "SMOKE", "raid"
 end
 -- Is the theme locked now (themeRaidLock, in a raid)? The automatic systems ask ns:ThemeOutranked; this is for the rest.
-function ns:ThemeLocked(state)
+function ns:ThemeRaidLocked(state)   -- (not ns:ThemeLocked: that one is a saved theme's edit lock, ThemeEditor.lua)
     if type(ns.db) ~= "table" or not ns.db.themeRaidLock then return false end
     local ok, key = pcall(SOURCE.lock, state or ns:ThemeReasonFacts())
     return ok and key ~= nil or false

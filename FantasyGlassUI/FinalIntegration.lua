@@ -39,7 +39,7 @@ function F.support()
     end
     local sizes = {}
     for _, r in ipairs(D.report()) do
-        sizes[r.name] = { records = r.count, nodes = r.nodes, textBytes = r.textBytes }
+        sizes[r.name] = { records = r.count, nodes = r.nodes, textBytes = r.textBytes, healthy = r.healthy }
     end
     local pools = ns.ListPoolStats and ns.ListPoolStats() or {}
     local _, build = R.ask(GetBuildInfo)
@@ -49,9 +49,11 @@ function F.support()
         mode = H.performance().mode,
         lifecycle = life,
         eventsObserved = eventTotal,
+        legacyTimers = ns.LegacyTimerCount and ns.LegacyTimerCount() or nil,
         modules = modules,
         errorGroups = groups,
         listPools = pools,
+        mainPalette = ns.MainPaletteStats and ns.MainPaletteStats() or nil,
         storage = sizes,
         scope = "aggregate local diagnostics only",
     }

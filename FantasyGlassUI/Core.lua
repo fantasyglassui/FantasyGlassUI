@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 _G.FantasyGlassUI = ns
-ns.version = "13.5.23"
+ns.version = "14.0.0"
 ns.author = "DustyMouse"
 
 ns.modules = {}
@@ -1745,14 +1745,37 @@ local function ThemeFromDef(name, def)
     return t
 end
 ns.ThemeFromDef = function(name, def) return ThemeFromDef(name, def) end      -- (for themes other add-ons register: API.lua)
+local customThemeInputs = {}
+local function sameDef(a, b)
+    if type(a) ~= type(b) then return false end
+    if type(a) ~= "table" then return a == b end
+    if getmetatable(a) or getmetatable(b) then return false end
+    for k, v in pairs(a) do
+        if type(v) == "table" then
+            if type(b[k]) ~= "table" then return false end
+            for i, x in pairs(v) do if type(x) == "table" or x ~= b[k][i] then return false end end
+            for i in pairs(b[k]) do if v[i] == nil then return false end end
+        elseif v ~= b[k] then return false end
+    end
+    for k in pairs(b) do if a[k] == nil then return false end end
+    return true
+end
+local function copyDef(def)
+    local c = {}
+    for k, v in pairs(def) do
+        if type(v) == "table" then local x = {}; for i, a in pairs(v) do x[i] = a end; c[k] = x else c[k] = v end
+    end
+    return c
+end
 function ns:RegisterCustomThemes()
     local mine = ns.db and ns.db.customThemes
-    if type(mine) ~= "table" then return end
+    if type(mine) ~= "table" then mine = {} end
     for i = #ns.themeOrder, 1, -1 do                       -- drop registrations whose theme is gone
         local key = ns.themeOrder[i]
         local t = ns.themes[key]
         if t and t.custom and mine[t.customName] == nil then
             ns.themes[key] = nil
+            customThemeInputs[key] = nil
             table.remove(ns.themeOrder, i)
         end
     end
@@ -1760,10 +1783,17 @@ function ns:RegisterCustomThemes()
     for name in pairs(mine) do if type(name) == "string" then names[#names + 1] = name end end
     table.sort(names)
     for _, name in ipairs(names) do
-        mine[name] = ns:CleanThemeDef(mine[name])
         local key = "U:" .. name
-        if not ns.themes[key] then ns.themeOrder[#ns.themeOrder + 1] = key end
-        ns.themes[key] = ThemeFromDef(name, mine[name])
+        local registered, previous = ns.themes[key], customThemeInputs[key]
+        if not (registered and previous and previous.theme == registered and sameDef(mine[name], previous.input)) then
+            mine[name] = ns:CleanThemeDef(mine[name])
+            if not registered then ns.themeOrder[#ns.themeOrder + 1] = key end
+            local theme = ThemeFromDef(name, mine[name])
+            ns.themes[key] = theme
+            customThemeInputs[key] = { theme = theme, input = copyDef(mine[name]) }
+        else
+            registered.custom = mine[name] -- equivalent definition on another profile, not the old profile table
+        end
     end
 end
 function ns:SaveCustomTheme(name, def)
@@ -1998,21 +2028,14 @@ function ns:BuildPalette()
     -- full windows (options, bags, quest log, and the game's own windows) carry a lot of text, so they
     -- get their own, much higher opacity instead of the see-through HUD setting
     ns.windowAlpha = (ns.style == "GLASS") and math.max(0.5, math.min(1, (tonumber(ns.db.windowAlpha) or 95) / 100)) or 1
-    local function scaled(c, f) return { math.min(1, c[1] * f), math.min(1, c[2] * f), math.min(1, c[3] * f) } end
     local th = ns.theme
-    th.bg[1], th.bg[2], th.bg[3] = t.bg[1], t.bg[2], t.bg[3]
-    th.border[1], th.border[2], th.border[3] = t.border[1], t.border[2], t.border[3]
-    ns.celestialEdge = (ns.style == "CELESTIAL") and { t.border[1], t.border[2], t.border[3] } or nil
-    th.rim[1], th.rim[2], th.rim[3] = t.rim[1], t.rim[2], t.rim[3]
-    th.grain, th.light, th.btn = t.grain, t.light, t.btn
-    ns.colors = {
-        bg = t.bg, bg2 = scaled(t.bg, 0.80), bg3 = scaled(t.bg, 0.67), bg4 = scaled(t.bg, 0.53),
-        window = t.bg, inset = scaled(t.bg, 0.55),
-        field = scaled(t.bg, 1.45), trough = scaled(t.bg, 1.30),
-        plate = t.plate, plate2 = scaled(t.plate, 0.82), border = t.border,
-        text = t.text, dim = t.dim, faint = t.faint,
-    }
-    if ns.AdjustPalette then ns.AdjustPalette() end          -- (14.0) the theme's own brightness, and night mode (ThemeLooks.lua)
+    local parts, colors, edge = ns.BuildBasePalette(t, ns.ThemeBrightness(key) / 100, ns.db.nightMode and true or false)
+    -- Keep the live RGB arrays for consumers that retain references to these three roles.
+    for _, k in ipairs({ "bg", "border", "rim" }) do
+        th[k][1], th[k][2], th[k][3] = parts[k][1], parts[k][2], parts[k][3]
+    end
+    th.grain, th.light, th.btn = parts.grain, parts.light, parts.btn
+    ns.colors, ns.celestialEdge = colors, edge
     if ns.LightPalette then ns.LightPalette() end            -- (14.0) a light theme: the game's windows keep a dark palette (LightPanels.lua)
 end
 
@@ -2383,9 +2406,9 @@ function ns:InitDB()
             -- Preserve other records and keep the original profile value for offline recovery.
             if root.profiles ~= nil or root.chars ~= nil or root.nextFishing ~= nil or root.roadmap14 ~= nil or root.integration ~= nil or root.toolPreferences ~= nil or root.commandPreferences ~= nil then
                 if root.profiles ~= nil and root.damagedProfiles == nil then root.damagedProfiles = root.profiles end
-            else
-                for k in pairs(root) do root[k] = nil end
             end
+            -- Unrecognized pre-profile fields remain available for offline recovery.
+            -- They are not interpreted as modern settings, and no unrelated history is erased.
             ns.settingsReset = true
             ns.freshInstall = true                             -- (so the setup opens, as on a first install)
         end

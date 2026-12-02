@@ -2,6 +2,17 @@
 
 The releases published on CurseForge. Each lists what changed since the release before it.
 
+## 14.0.0 (testing build)
+
+- Redesigned themes, secondary accents, per-window and character themes, theme rules and Starcut visual effects.
+- Added light themes (including light Frost, Midnight and Warm) and themed chat bubbles; retired eleven look-alike themes, moving their wearers to the twin.
+- Integrated Studio, Alerts, gameplay analytics, community content and searchable commands with legacy aliases.
+- Fixed theme comparison rendering, temporary theme and accent restoration, animation speed and Starcut driver reuse.
+- Reduced redundant visual updates, added action-slot indexing and bounded palette caching.
+- Strengthened saved-data validation, retention previews, recovery, settings history and plugin lifecycle cleanup.
+- Expanded keyboard navigation, contrast checks, localized labels and internal performance diagnostics.
+- Live-client acceptance and strict dependency-based audits remain required before public release.
+
 ## 13.5.23
 
 - Chat bubbles: the words are the theme's light text (ns:Role("text")), not the channel color: a red yell on a dark pane
