@@ -369,8 +369,7 @@ local function PopFx(b, s)
         if not pcall(function()
             fade = g:CreateAnimation("Alpha"); fade:SetFromAlpha(A.popAlpha); fade:SetToAlpha(0)
             grow = g:CreateAnimation("Scale")
-            if grow.SetScaleFrom then grow:SetScaleFrom(0.8, 0.8); grow:SetScaleTo(A.popScale, A.popScale)
-            else grow:SetFromScale(0.8, 0.8); grow:SetToScale(A.popScale, A.popScale) end
+            grow:SetScaleFrom(0.8, 0.8); grow:SetScaleTo(A.popScale, A.popScale)   -- (the names WoW Forever has)
             if grow.SetSmoothing then grow:SetSmoothing("OUT") end
         end) then return nil end
         s.pop = { tex = t, group = g, parts = { fade, grow } }

@@ -230,13 +230,13 @@ def test_harness():
 
 
 def test_hidden_values():
-    out = run("secretaudit.py", ROOT, 1500)
+    out = run("secretaudit.py", ROOT, 3600)   # (14.0: the larger test set)
     first = out.splitlines()[0] if out else ""
     assert "; 0 lines compared a hidden value" in first, out[-4000:]
 
 
 def test_combat_locks():
-    out = run("lockaudit.py", ROOT, 900)
+    out = run("lockaudit.py", ROOT, 2700)   # (14.0: the larger test set)
     blocked = [l for l in out.splitlines() if re.match(r"^ +[0-9]+  [A-Za-z_/]+\.lua:[0-9]+", l)]
     assert re.search(r"events the add-on listens for: \d+; handlers replayed in combat: [1-9]\d*", out), "combat audit did not complete:\n" + out[-3000:]
     assert not blocked, "the add-on would be blocked here:\n" + "\n".join(blocked)

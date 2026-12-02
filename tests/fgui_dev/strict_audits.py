@@ -37,11 +37,12 @@ steps = [
     ("theme quality", [py, "tests/theme_quality.py"], 120),
     ("theme pictures", [py, "tests/theme_shots.py"], 300),
     ("Starcut scales", [py, "tests/starcut_scales.py"], 300),
+    ("website phrases", [py, "site-src/make_i18n.py"], 300),          # (the site's generated language files, which sitecheck needs)
     ("website", [py, "tests/sitecheck.py"], 900),
     # the four long audits, one step each, so each has its own time limit and its own line in the table
     ("harness (smoke)", [py, "-m", "pytest", "tests/test_addon.py", "-q", "-k", "test_harness"], 3000),
-    ("hidden values", [py, "-m", "pytest", "tests/test_addon.py", "-q", "-k", "test_hidden_values"], 2400),
-    ("combat locks", [py, "-m", "pytest", "tests/test_addon.py", "-q", "-k", "test_combat_locks"], 1800),
+    ("hidden values", [py, "-m", "pytest", "tests/test_addon.py", "-q", "-k", "test_hidden_values"], 3900),
+    ("combat locks", [py, "-m", "pytest", "tests/test_addon.py", "-q", "-k", "test_combat_locks"], 3000),
     ("Forever API", [py, "-m", "pytest", "tests/test_addon.py", "-q", "-k", "test_forever_api"], 600),
 ]
 
