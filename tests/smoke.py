@@ -10004,6 +10004,167 @@ try("Nameplates: our own bar stands in for the game's, and takes what the game p
     bar:SetStatusBarColor(0.9, 0.1, 0.1)
     if env.hooksecurefunc and got ~= nil and got ~= 0.9 then error("the color was not passed on") end
 end)
+try("14.0: the theme picker searches every family by name and by the words in brackets", function()
+    ns:ToggleConfig("look")
+    local pk = ns.lookPage and ns.lookPage.themePicker
+    if not (pk and pk.Search and pk.Matches) then error("the picker has no search") end
+    local function has(list, key) for _, k in ipairs(list) do if k == key then return true end end return false end
+    pk.family = "GLASS"; pk.Draw()
+    local glass = #pk.list
+    local hits = pk.Search("gold")
+    if hits ~= pk.list then error("Search hands back the list it shows") end
+    if not (has(hits, "ROYAL") and has(hits, "C_ZENITH") and has(hits, "SUNWELL")) then error("\"gold\" finds themes in two families by their bracket words") end
+    if has(hits, "SMOKE") then error("\"gold\" must not list Smoke") end
+    for _, def in ipairs({ "GLASS", "FANTASY", "CELESTIAL" }) do
+        if pk.familyButtons[def].picked then error("no family is marked during a search") end
+    end
+    if not has(pk.Search("ice"), "TUNDRA") or not has(pk.Search("FOREST"), "C_GROVE") then error("\"ice\" and \"FOREST\" (any case) find themes") end
+    hits = pk.Search("  forge ember ")
+    if #hits ~= 1 or hits[1] ~= "FORGE" then error("every typed word must fit: forge ember gives Forge alone, got " .. table.concat(hits, ",")) end
+    if #pk.Search("high contrast") ~= 3 then error("High contrast is in all three families") end
+    if #pk.Search("zzqqxx") ~= 0 or pk.noneShown ~= true then error("a search with no hits shows none and says so") end
+    pk.Search("")
+    if pk.query ~= "" or pk.family ~= "GLASS" or #pk.list ~= glass or not pk.familyButtons.GLASS.picked then error("clearing the search returns to the family") end
+    if pk.noneShown ~= false then error("the no-hits line stays after the search is cleared") end
+    -- "More like this" leaves a search for the theme's family
+    pk.Search("gold"); pk.Visit("SMOKE")
+    if pk.query ~= "" or pk.family ~= "GLASS" or pk.picked ~= "SMOKE" then error("Visit leaves the search") end
+    pk.Pick(ns.db.theme or "SMOKE")
+end)
+try("14.0: favorite themes: starred from the preview or a tile, listed under Favorites", function()
+    ns:ToggleConfig("look")
+    local pk = ns.lookPage and ns.lookPage.themePicker
+    if not (pk and pk.Favorite) then error("the picker has no favorites") end
+    if type(ns.defaults.favoriteThemes) ~= "table" then error("favoriteThemes has no default") end
+    local keep = ns.db.favoriteThemes
+    ns.db.favoriteThemes = {}
+    pk.family = "GLASS"; pk.Draw()
+    if pk.familyShown.FAVORITE ~= false then error("Favorites shows with nothing in it") end
+    pk.Pick("SMOKE")
+    if pk.Favorite() ~= true or not ns:IsFavoriteTheme("SMOKE") or pk.starOn ~= true then error("the star marks the picked theme") end
+    local tile
+    for i, k in ipairs(pk.list) do if k == "FROSTED" then tile = pk.tiles[i] end end
+    if not tile then error("no tile for FROSTED") end
+    tile:suiClick("RightButton")
+    if pk.picked ~= "SMOKE" then error("a right-click must not pick the tile") end
+    pk.Favorite("C_POLARIS")
+    local f = ns.db.favoriteThemes
+    if not (#f == 3 and f[1] == "SMOKE" and f[2] == "FROSTED" and f[3] == "C_POLARIS") then error("favorites in the order starred: " .. table.concat(f, ",")) end
+    if pk.familyShown.FAVORITE ~= true then error("Favorites is offered once there is one") end
+    pk.family = "FAVORITE"; pk.Draw()
+    if #pk.list ~= 3 or pk.list[3] ~= "C_POLARIS" then error("the Favorites group lists them") end
+    if ns:ToggleFavoriteTheme("NOPE") ~= false or #ns.db.favoriteThemes ~= 3 then error("a theme that does not exist is no favorite") end
+    pk.Favorite("FROSTED")
+    if ns:IsFavoriteTheme("FROSTED") or #pk.list ~= 2 then error("a second click takes the star off") end
+    pk.Pick("FROSTED")
+    if pk.starOn ~= false then error("the star is off for a theme that is no favorite") end
+    pk.Favorite("SMOKE"); pk.Favorite("C_POLARIS")
+    if #ns.db.favoriteThemes ~= 0 or pk.family ~= "GLASS" then error("with the last one gone, the picker is back on a family") end
+    ns.db.favoriteThemes = keep
+    pk.Pick(ns.db.theme or "SMOKE"); pk.Draw()
+end)
+try("14.0: the theme picker groups by the color of the accent", function()
+    if type(ns.HueGroup) ~= "function" then error("no hue groups") end
+    -- the same groups as tests/theme_quality.py
+    local want = { { { 1, 0.1, 0.1 }, "red" }, { { 1, 0.5, 0.1 }, "orange" }, { { 1, 0.82, 0.4 }, "gold" }, { { 0.3, 0.9, 0.4 }, "green" }, { { 0.36, 0.92, 0.72 }, "teal" },
+                   { { 0.2, 0.85, 0.9 }, "teal" }, { { 0.36, 0.72, 1 }, "blue" }, { { 0.68, 0.54, 1 }, "violet" }, { { 1, 0.4, 0.8 }, "pink" },
+                   { { 1, 0.48, 0.6 }, "red" }, { { 0.8, 0.8, 0.84 }, "neutral" }, { { 0.5, 0.45, 0.42 }, "neutral" } }
+    for _, w in ipairs(want) do
+        if ns.HueGroup(w[1]) ~= w[2] then error(table.concat(w[1], ",") .. " should be " .. w[2] .. ", got " .. tostring(ns.HueGroup(w[1]))) end
+    end
+    ns:ToggleConfig("look")
+    local pk = ns.lookPage and ns.lookPage.themePicker
+    if not (pk and pk.ByColor) then error("the picker has no color grouping") end
+    pk.family = "FANTASY"; pk.Draw()
+    local plain = {}
+    for i, k in ipairs(pk.list) do plain[i] = k end
+    pk.ByColor(true)
+    if #pk.list ~= #plain or not pk.hues then error("grouping keeps every theme of the family") end
+    local place, last, groups = {}, 0, 0
+    for i, h in ipairs(ns.hueOrder) do place[h] = i end
+    for i, k in ipairs(pk.list) do
+        local h = ns:ThemeHue(k)
+        if pk.hues[i] ~= h then error(k .. " is under " .. tostring(pk.hues[i]) .. ", its accent is " .. h) end
+        if place[h] < last then error("the groups come in the order of the color wheel") end
+        if place[h] > last then groups = groups + 1 end
+        last = place[h]
+    end
+    if groups < 7 or pk.headCount ~= groups then error("Fantasy has at least 7 hue groups, each with a heading: " .. groups .. " and " .. tostring(pk.headCount)) end
+    -- each group starts a row of its own, under its heading
+    for i = 2, #pk.list do
+        if pk.hues[i] ~= pk.hues[i - 1] and (pk.tiles[i].px ~= 0 or pk.tiles[i].py >= pk.tiles[i - 1].py) then error("a group must start a new row at " .. pk.list[i]) end
+    end
+    -- a search is grouped as well
+    pk.Search("gold")
+    if not pk.hues or #pk.hues ~= #pk.list or #pk.list < 5 then error("a search can be grouped by color too") end
+    pk.Search("")
+    pk.ByColor(false)
+    if pk.hues or pk.headCount ~= 0 then error("grouping off: no headings") end
+    for i, k in ipairs(plain) do if pk.list[i] ~= k then error("grouping off puts the family's own order back") end end
+    pk.family = "GLASS"; pk.Draw()
+end)
+try("14.0: /fgui theme <name> switches by name, lists the closest for an unclear one, and goes back", function()
+    if type(ns.ThemeByName) ~= "function" or type(ns.toolCommands.theme) ~= "function" then error("no /fgui theme") end
+    local keepTheme, keepAccent, keepRecent, keepBefore = ns.db.theme, ns.db.accent, ns.db.recentThemes, ns.db.themeBefore
+    if type(ns.defaults.themeBefore) ~= "table" then error("themeBefore has no default") end
+    ns.db.theme, ns.db.accent, ns.db.recentThemes, ns.db.themeBefore = "SMOKE", "AZURE", {}, {}
+    ns:Retheme()
+    if ns:ThemeByName("smoke") ~= "SMOKE" or ns:ThemeByName("  FORGE ") ~= "FORGE" or ns:ThemeByName("c_polaris") ~= "C_POLARIS" then error("a name in any case, or a key") end
+    if ns:ThemeByName("Glass: Smoke") ~= "SMOKE" or ns:ThemeByName("fantasy high contrast") ~= "FCONTRAST" then error("the family in front settles a shared name") end
+    if ns:ThemeByName("polar") ~= "C_POLARIS" then error("the only theme that starts so") end
+    local key, few = ns:ThemeByName("high contrast")
+    if key ~= nil or #few ~= 3 then error("High contrast is three themes: none is guessed") end
+    key, few = ns:ThemeByName("smoek")
+    if key ~= nil or few[1] ~= "SMOKE" then error("a misspelt name is offered, not put on") end
+    key, few = ns:ThemeByName("zzqqxx")
+    if key ~= nil or #few ~= 0 then error("no theme is anything like zzqqxx") end
+    key, few = ns:ThemeByName("s")
+    if key ~= nil or #few ~= 5 then error("an unclear name lists five at most") end
+    -- the command: through UseTheme (recent, the theme before), and Retheme
+    local rethemed = 0
+    local realRetheme = ns.Retheme
+    ns.Retheme = function(self) rethemed = rethemed + 1; return realRetheme(self) end
+    local mark = #printed
+    env.SlashCmdList.FANTASYGLASSUI("theme Frost")
+    if ns.db.theme ~= "FROSTED" or ns.db.accent ~= ns.themes.FROSTED.accent then error("/fgui theme Frost puts Frost on, got " .. tostring(ns.db.theme)) end
+    if rethemed ~= 1 or ns.db.recentThemes[1] ~= "FROSTED" then error("the command goes the picker's way: Retheme and the recent list") end
+    if ns.db.themeBefore[1] ~= "SMOKE" or ns.db.themeBefore[2] ~= "AZURE" then error("the theme before is kept") end
+    if #printed == mark then error("the command says what it did") end
+    env.SlashCmdList.FANTASYGLASSUI("theme high contrast")
+    env.SlashCmdList.FANTASYGLASSUI("theme zzqqxx")
+    if ns.db.theme ~= "FROSTED" or rethemed ~= 1 then error("an unclear or unknown name changes nothing") end
+    local said = false
+    for i = mark + 1, #printed do if tostring(printed[i]):find(ns:ThemeName("FCONTRAST", "plain"), 1, true) then said = true end end
+    if not said then error("the closest themes are listed by name") end
+    -- back, and back again
+    ns.db.accent = "MINT"
+    env.SlashCmdList.FANTASYGLASSUI("theme back")
+    if ns.db.theme ~= "SMOKE" or ns.db.accent ~= "AZURE" then error("back returns to the theme and the accent before") end
+    if ns.db.themeBefore[1] ~= "FROSTED" or ns.db.themeBefore[2] ~= "MINT" then error("back can be undone") end
+    -- not in a fight
+    local realCombat = env.InCombatLockdown
+    env.InCombatLockdown = function() return true end
+    env.SlashCmdList.FANTASYGLASSUI("theme Midnight")
+    env.InCombatLockdown = realCombat
+    if ns.db.theme ~= "SMOKE" then error("no theme change during a fight") end
+    -- the picker's button, and a theme put on again is not its own "before"
+    ns:ToggleConfig("look")
+    local pk = ns.lookPage and ns.lookPage.themePicker
+    if not (pk and pk.Back and pk.back) then error("the picker has no Back") end
+    pk.Draw()
+    if pk.backKey ~= "FROSTED" then error("the picker offers Back to Frost") end
+    pk.Apply("SMOKE")
+    if ns.db.themeBefore[1] ~= "FROSTED" then error("using the theme in use forgets nothing") end
+    if pk.Back() ~= "FROSTED" or ns.db.theme ~= "FROSTED" or pk.backKey ~= "SMOKE" then error("Back in the picker") end
+    ns.db.themeBefore = {}
+    pk.Draw()
+    if pk.backKey ~= nil or ns:ThemeBack() ~= nil then error("nothing to go back to: no button") end
+    ns.Retheme = realRetheme
+    ns.db.theme, ns.db.accent, ns.db.recentThemes, ns.db.themeBefore = keepTheme, keepAccent, keepRecent, keepBefore
+    ns:Retheme()
+    if ns.lookPage.Refresh then ns.lookPage.Refresh() end
+    pk.family = "GLASS"; pk.Draw()
+end)
 try("14.0: the theme picker previews on hover, says a theme's own few words, and keeps a Recent group", function()
     ns:ToggleConfig("look")
     local page = ns.lookPage
