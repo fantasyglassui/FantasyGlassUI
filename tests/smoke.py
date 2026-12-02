@@ -10841,6 +10841,8 @@ try("14.0: Starcut motion: its speed, its budget, none in fights when asked, and
     env.InCombatLockdown = combat
     ns.db.ufStyle, ns.db.reduceMotion, ns.db.starcutMotion, ns.db.safeFlash, ns.db.starcutMotionSpeed, ns.db.starcutCalmFights = keep[1], keep[2], keep[3], keep[4], keep[5], keep[6]
     ns.StarcutBudgetReset(); ns.StarcutSweepReset()
+    if not ok then error(err) end
+end)
 try("14.0: Starcut light: the sun by the clock, the light toward the pointer, trails by family, loot quality, gem moments by the settings", function()
     for _, fn in ipairs({ "StarcutSunSpot", "StarcutCursorSpot", "StarcutTrailKind", "StarcutLootQuality", "StarcutCountAt", "StarcutGemFor", "StarcutChimeFile", "GemAtlas", "GemOnto" }) do
         if type(ns[fn]) ~= "function" then error("no ns." .. fn) end
