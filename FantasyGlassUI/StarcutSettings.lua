@@ -11,6 +11,7 @@ local _, ns = ...
 ------------------------------------------------------------------------------------------
 ns.STARCUT_KEYS = { "starcutQuality", "starcutWhen", "starcutIdleFade", "starcutStrength", "starcutGem", "starcutRim", "starcutCut",
                     "starcutBars", "starcutButtons", "starcutWindows", "starcutTips", "starcutFramesOnly",
+                    "starcutPlayer", "starcutTarget", "starcutParty", "starcutRaid", "starcutPlates", "starcutLoginTip",   -- (14.0: per frame, the tip)
                     "starcutDiamond", "starcutZoom" }   -- (14.0: the diamond's size and its picture's zoom)
 ns.STARCUT_RANGE = {                                         -- least, most, step (the sliders and a pasted line keep to these)
     starcutStrength = { 40, 150, 5 }, starcutGem = { 60, 160, 10 }, starcutRim = { 1, 3, 1 }, starcutCut = { 6, 18, 3 },
@@ -194,6 +195,7 @@ end
 -- Back to the theme's look: every Starcut setting as it comes. The frame style itself (Starcut or Classic) stays.
 function ns:StarcutReset()
     for _, k in ipairs(ns.STARCUT_KEYS) do ns.db[k] = ns.defaults[k] end
+    ns.db.starcutWindowsOff = {}                                 -- (14.0: every window cut again)
     ns:ApplyStarcut()
     return true
 end
@@ -287,9 +289,12 @@ end
 function ns.StarcutSummary()
     local db = ns.db or {}
     local off = {}
-    for _, k in ipairs({ "starcutBars", "starcutButtons", "starcutWindows", "starcutTips" }) do
+    for _, k in ipairs({ "starcutBars", "starcutButtons", "starcutWindows", "starcutTips", "starcutPlayer", "starcutTarget", "starcutParty", "starcutRaid", "starcutPlates" }) do
         if db[k] == false then off[#off + 1] = k:sub(8):lower() end
     end
+    local wins = 0
+    for _ in pairs(type(db.starcutWindowsOff) == "table" and db.starcutWindowsOff or {}) do wins = wins + 1 end
+    if wins > 0 then off[#off + 1] = wins .. " window(s)" end
     return format("%s, %s, quality %s, worn %s, strength %d%%, stars %d%%, rim %d px, cut %d px, off: %s%s",
         (db.ufStyle == "CLASSIC") and "Classic frames" or "Starcut frames", db.starcutFramesOnly and "frames only" or "everywhere",
         tostring(db.starcutQuality or "HIGH"):lower(), tostring(db.starcutWhen or "ALWAYS"):lower(),
@@ -330,9 +335,142 @@ function ns:StarcutCommand(arg)
         if rest ~= "" then ns:StarcutImport(rest) else ns:Print("Type /fgui starcut paste, a space, and then paste the line (Ctrl+V).") end
     elseif word == "check" then
         for _, line in ipairs((ns:StarcutCheckLines())) do ns:PrintRaw(line) end
+    elseif word == "window" then
+        ns:StarcutWindowCommand(rest)
+    elseif word == "windows" then
+        if rest:lower() == "clear" then
+            ns:Print("Starcut is back on %d windows.", ns:StarcutWindowRestore())
+        else
+            ns:ShowStarcutWindows()
+        end
+    elseif word == "help" then
+        ns:ShowStarcutHelp()
+    elseif word == "tip" then
+        ns:StarcutTip()
     else
-        ns:Print("Type /fgui starcut for its settings, or add subtle, classic, ornate, lite, reset, copy, paste or check.")
+        ns:Print("Type /fgui starcut for its settings, or add subtle, classic, ornate, lite, reset, copy, paste, check, window, windows, tip or help.")
     end
+end
+
+-- (14.0) Starcut off per window. /fgui starcut window: the window under the mouse (a key binding or a macro
+-- works best: the mouse stays on the window); /fgui starcut window <name>: that window, by its frame name.
+function ns:StarcutWindowCommand(name)
+    local frame
+    name = type(name) == "string" and name:gsub("^%s+", ""):gsub("%s+$", "") or ""
+    if name ~= "" then
+        frame = ns.StarcutWindowOf(_G[name])
+        if not frame then
+            if type(ns.db.starcutWindowsOff) == "table" and ns.db.starcutWindowsOff[name] then   -- (a window not made yet: just forget it)
+                ns:StarcutWindowRestore(name)
+                ns:Print("Starcut is back on %s.", name)
+                return true
+            end
+            ns:Print("No window wearing Starcut is called %s.", name)
+            return false
+        end
+    else
+        local ok, list = pcall(GetMouseFoci)
+        frame = ns.StarcutWindowOf(ok and type(list) == "table" and list[1] or nil)
+        if not frame then ns:Print("Point at a window first (a key binding or a macro with /fgui starcut window works best), or add its name."); return false end
+    end
+    local label = ns.StarcutWindowName(frame)
+    local on = ns:StarcutWindowSet(frame)
+    if on == nil then ns:Print("That window has no name, so the add-on cannot remember it."); return false end
+    if on then ns:Print("Starcut is back on %s.", label) else ns:Print("Starcut is off on %s: square corners. Again to put it back.", label) end
+    return true
+end
+-- The windows that keep square corners: click one to give it Starcut again.
+function ns:ShowStarcutWindows()
+    local names = {}
+    for k, v in pairs(type(ns.db.starcutWindowsOff) == "table" and ns.db.starcutWindowsOff or {}) do if v == true then names[#names + 1] = k end end
+    table.sort(names)
+    local lines = {}
+    for _, k in ipairs(names) do
+        lines[#lines + 1] = { left = k, right = ns:Tr("click: Starcut again"), click = function()
+            ns:StarcutWindowRestore(k)
+            ns:ShowStarcutWindows()
+        end }
+    end
+    if #lines == 0 then lines[1] = { left = ns:Tr("Every window wears Starcut."), tone = "dim" } end
+    return ns:ShowList("StarcutWindows", "Windows without Starcut", lines,
+        "/fgui starcut window, with the mouse on a window, switches Starcut off or on for it. /fgui starcut windows clear puts it back on all.", 520, 360)
+end
+
+-- (14.0) Starcut tips. A loading screen cannot be drawn on by an add-on, so the tips come in the help page,
+-- with /fgui starcut tip, and (starcutLoginTip) one in chat after the login line, at most once a day.
+ns.STARCUT_TIPS = {
+    "/fgui starcut subtle, classic or ornate sets a whole Starcut look in one word.",
+    "A slow computer? /fgui starcut lite keeps the cut but leaves out the glows and stars.",
+    "Starcut can be worn only in a fight, or only out of one: Frames and bars › Starcut, Wear Starcut.",
+    "Each kind of frame has its own Starcut switch: your frame, target and focus, party, raid and nameplates.",
+    "A window you'd rather keep square: point at it and type /fgui starcut window.",
+    "/fgui starcut copy gives your Starcut settings as one line to share; /fgui starcut paste takes one.",
+    "In move mode (/fgui move), under Starcut, a small diamond marks the point each panel is held by.",
+    "Starcut's rims follow your theme: frosted in Glass, metal in Fantasy, starlit in Celestial.",
+    "Something about Starcut looks wrong? /fgui starcut check says whether its pictures are there and how fast it draws.",
+}
+function ns.StarcutTipPick(n)
+    local list = ns.STARCUT_TIPS
+    n = math.floor(tonumber(n) or 1)
+    return list[((n - 1) % #list) + 1], ((n % #list) + 1)
+end
+function ns:StarcutTip()
+    local root = type(ns.root) == "table" and ns.root or {}
+    local tip, nextN = ns.StarcutTipPick(root.starcutTipNext)
+    root.starcutTipNext = nextN
+    ns:Print("Starcut tip: %s", ns:Tr(tip))
+    return tip
+end
+-- Once a day at most, and only with the login line and Starcut worn.
+function ns.StarcutLoginTipDue(db, today, last)
+    if type(db) ~= "table" or db.starcutLoginTip ~= true or db.loginLine == false then return false end
+    if (db.ufStyle or "STARCUT") == "CLASSIC" then return false end
+    return tonumber(last) ~= tonumber(today)
+end
+function ns:StarcutLoginTip()
+    local root = type(ns.root) == "table" and ns.root or {}
+    local today = ns.Today and ns.Today() or 0
+    if not ns.StarcutLoginTipDue(ns.db, today, root.starcutTipDay) then return false end
+    root.starcutTipDay = today
+    ns:StarcutTip()
+    return true
+end
+
+-- (14.0) The Starcut help page (/fgui starcut help, and a button on Frames and bars › Starcut): what it is,
+-- where each part is set, the commands, and the tips. A click on a line does what it says.
+function ns.StarcutHelpLines()
+    local function Head(text) return { left = ns:AccentHex() .. ns:Tr(text) .. "|r" } end
+    local function Line(text, click) return { left = ns:Tr(text), wrap = true, indent = 10, click = click, action = click and true or nil } end
+    local function Cmd(cmd, text) return { left = "|cffffd100" .. cmd .. "|r  " .. ns:Tr(text), wrap = true, indent = 10,
+        click = function() if ChatFrameUtil and type(ChatFrameUtil.OpenChat) == "function" then pcall(ChatFrameUtil.OpenChat, cmd .. " ") end end } end
+    local out = {
+        Head("What Starcut is"),
+        Line("Starcut is the cut look: bars with pointed ends, a diamond portrait with small stars, buttons and bag slots cut like gems, windows with cut corners."),
+        Line("Its rims and highlights come from your theme, so it changes with it. The frame style Classic turns it off everywhere."),
+        Head("Where it is set"),
+        Line("Frames and bars › Starcut: presets, strength, star size, rims, corner cuts, detail, when it is worn. Click to open it.", function() ns:ToggleConfig("frames:Starcut") end),
+        Line("Switches per part (other bars, buttons, windows, tooltips) and per frame (your frame, target and focus, party, raid, nameplates)."),
+        Line("Starcut on frames only: the frames and nameplates keep it, everything else goes back to plain boxes."),
+        Line("Starcut off for one window: point at it and type /fgui starcut window. Click here for the windows you switched off.", function() ns:ShowStarcutWindows() end),
+        Line("Move mode (/fgui move) shows the panels' anchors as diamonds under Starcut; panels snap to the grid and to each other."),
+        Head("Commands"),
+        Cmd("/fgui starcut", "the Starcut settings"),
+        Cmd("/fgui starcut subtle", "a preset; also classic and ornate"),
+        Cmd("/fgui starcut lite", "for slow computers: no glows or stars"),
+        Cmd("/fgui starcut reset", "back to the theme's look"),
+        Cmd("/fgui starcut copy", "your settings as one line; paste takes one"),
+        Cmd("/fgui starcut check", "are its pictures there, how fast it draws"),
+        Cmd("/fgui starcut window", "Starcut off or on for the window under the mouse"),
+        Cmd("/fgui starcut tip", "a Starcut tip in chat"),
+        Head("If something looks wrong"),
+        Line("Run /fgui starcut check. Missing pictures mean the add-on should be installed again. Report a problem carries the Starcut settings."),
+        Head("Tips"),
+    }
+    for _, tip in ipairs(ns.STARCUT_TIPS) do out[#out + 1] = Line(tip) end
+    return out
+end
+function ns:ShowStarcutHelp()
+    return ns:ShowList("StarcutHelp", "Starcut help", ns.StarcutHelpLines(), "Click a line in color to go there. /fgui starcut help opens this page.", 640, 480)
 end
 
 -- Report a problem: the data line in English, the sentence translated.
@@ -358,12 +496,14 @@ function ns.StarcutFightChanged(fighting)
     return redraw
 end
 do
+    local loginTipDone
     local f = CreateFrame("Frame")
     for _, e in ipairs({ "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "PLAYER_ENTERING_WORLD" }) do pcall(f.RegisterEvent, f, e) end
     f:SetScript("OnEvent", ns:Guard("Starcut events", function(_, event)
         if not ns.db then return end
         if event == "PLAYER_ENTERING_WORLD" then
             ns.StarcutFightChanged(InCombatLockdown() and true or false)
+            if not loginTipDone then loginTipDone = true; ns:After(4, function() pcall(ns.StarcutLoginTip, ns) end) end   -- (14.0)
             if ns.StarcutGem(100) ~= 100 then pcall(ns.StarcutGemFit) end
         else
             ns.StarcutFightChanged(event == "PLAYER_REGEN_DISABLED")

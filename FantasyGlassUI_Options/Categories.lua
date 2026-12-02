@@ -32,7 +32,9 @@ end
 -- (14.0) Starcut's rows: a change is drawn at once (after the fight, in one), and the rows beside it follow
 -- (a preset moves the sliders, a slider changes which preset it is).
 local STARCUT_ROWS = { "starcutPreset", "starcutStrength", "starcutGem", "starcutRim", "starcutCut", "starcutDiamond", "starcutZoom", "starcutOutline", "starcutQuality", "starcutMotionSpeed", "starcutWhen", "starcutIdleFade",
-                       "starcutBars", "starcutButtons", "starcutWindows", "starcutTips", "starcutCopyLook", "starcutShare", "starcutCheck", "starcutReset" }
+                       "starcutBars", "starcutButtons", "starcutWindows", "starcutTips",
+                       "starcutPlayer", "starcutTarget", "starcutParty", "starcutRaid", "starcutPlates", "starcutWindowList",   -- (14.0: per frame, per window)
+                       "starcutCopyLook", "starcutShare", "starcutCheck", "starcutReset", "starcutHelp", "starcutLoginTip" }
 local function StarcutRows()
     local page = ns.featuresPage
     for _, name in ipairs(STARCUT_ROWS) do
@@ -68,6 +70,11 @@ ns.settingRows = {
     barScale  = { kind = "slider", label = "Action bar size %", min = 70, max = 140, step = 5, apply = After("ApplyBarScale"), desc = "The size of every action bar. Each bar can be sized again on its own, below." },
     chatBg    = { kind = "slider", label = "Chat background %", min = 0, max = 80, step = 5, apply = After("ApplyChatBackground"), desc = "How dark the chat background is. 0 is none." },
     bubbleFont = { kind = "slider", label = "Chat bubble text size", min = 9, max = 20, step = 1, desc = "The size of the text in chat bubbles." },
+    bubbleMax = { kind = "slider", label = "Most chat bubbles at once", min = 0, max = 10, step = 1, desc = "How many chat bubbles show at the same time; the newest stay. 0 is no limit." },
+    bubbleStyle = { kind = "cycle", label = "Chat bubble look", choices = { "theme", "GLASS", "FANTASY", "CELESTIAL" }, default = "theme",
+                    apply = function() if ns.BubbleWake then ns.BubbleWake() end end,
+                    names = { theme = "As the theme", GLASS = "Glass", FANTASY = "Fantasy", CELESTIAL = "Celestial" },
+                    desc = "The shape chat bubbles are drawn in: Glass, Fantasy or Celestial, apart from the rest of the UI. Their colors stay your theme's." },
     bubbleAlpha = { kind = "slider", label = "Chat bubble background %", min = 20, max = 100, step = 5, desc = "How solid the pane behind a chat bubble's words is. The rim and the words stay as they are." },
     starcutMotionSpeed = { kind = "slider", label = "Starcut animation speed %", min = 50, max = 200, step = 25, default = 100,
                            desc = "How fast the Starcut animations play. 100 is as they came, 200 twice as fast, 50 half as fast." },     -- (14.0)
@@ -207,6 +214,17 @@ ns.settingRows = {
     starcutButtons = { kind = "check", label = "Starcut on buttons and bag slots", apply = Starcut, desc = "Action buttons and bag slots are cut like gems. Off: they stay square." },
     starcutWindows = { kind = "check", label = "Starcut on windows", apply = Starcut, desc = "Windows get cut corners, and big ones a star on each top corner. Off: square corners." },
     starcutTips   = { kind = "check", label = "Starcut on tooltips", apply = Starcut, desc = "Tooltips get small cut corners. Off: square corners." },
+    -- (14.0) per frame: each kind of frame keeps or drops Starcut on its own (Starcut on frames only still holds)
+    starcutPlayer = { kind = "check", label = "Starcut on my frame", apply = Starcut, desc = "Your own frame and your pet's wear Starcut: the diamond portrait and the cut bars. Off: they keep the Classic look while the rest stays cut." },
+    starcutTarget = { kind = "check", label = "Starcut on target and focus", apply = Starcut, desc = "The target, focus and their targets' frames wear Starcut. Off: they keep the Classic look." },
+    starcutParty  = { kind = "check", label = "Starcut on party, boss and arena frames", apply = Starcut, desc = "The party, boss and arena frames wear Starcut. Off: they keep the Classic look." },
+    starcutRaid   = { kind = "check", label = "Starcut on raid frames", apply = Starcut, desc = "The raid frames' bars are cut to points. Off: each cell keeps its box." },
+    starcutPlates = { kind = "check", label = "Starcut on nameplates", apply = Starcut, desc = "The nameplates' bars are cut to points, and your target's glows. Off: they keep their box." },
+    starcutWindowList = { kind = "button", label = "Windows without Starcut", run = function() ns:StarcutCommand("windows") end,
+                      desc = "The windows you switched Starcut off for, to give it back. To switch it off for one, point at the window and type /fgui starcut window (a key binding or a macro works best)." },
+    starcutHelp   = { kind = "button", label = "Starcut help", run = function() ns:StarcutCommand("help") end,
+                      desc = "A page on Starcut: what it is, where each part is set, its commands and a few tips. Also /fgui starcut help." },
+    starcutLoginTip = { kind = "check", label = "A Starcut tip at login", desc = "Once a day, a short Starcut tip in chat after the line that says the add-on loaded. /fgui starcut tip gives one at any time." },
     starcutCopyLook = { kind = "button", label = "Copy my frame's look to every frame",
                       run = function() if ns.CopyFrameLook then ns:Print("Your frame's look is now on %d other frames.", ns:CopyFrameLook("Player")) end end,
                       desc = "The text size, the power bar's height and where the name and health text sit on your own frame (set in the frame designer) are given to the target, focus, pet and the other frames. Sizes and portrait sides stay." },
@@ -280,7 +298,7 @@ ns.settingsCategories = {
         { title = "Progress", blocks = { { rule = "checklist" } } },
     } },
     { id = "chat", title = "Chat and people", desc = "Chat, whispers, what tooltips say about players, and the people you meet.", sections = {
-        { title = "Chat", rows = { "chatBg", "bubbleFont", "bubbleAlpha" }, blocks = { { list = "keywords" }, { extra = "bubblePreview" } } },
+        { title = "Chat", rows = { "chatBg", "bubbleFont", "bubbleAlpha", "bubbleMax", "bubbleStyle" }, blocks = { { list = "keywords" }, { extra = "bubblePreview" } } },
         { title = "Whispers and invites" }, { title = "Player tooltips" }, { title = "People" },
     } },
     { id = "auto", title = "Done for you", desc = "Small jobs done by themselves, and the game's own settings set for you.", sections = {
@@ -300,10 +318,9 @@ ns.settingsCategories = {
 
 -- Every feature's switch, by section (the same order as the list in the setup).
 local PLACE = {
-    ["Look and themes › Themes"] = { "themeDetails" },
     ["Look and themes › Game windows"] = { "windows", "spellbook", "characterWindow", "moveWindows", "toolWindowsTheme", "rounded", "barTexture", "combatTextFont", "snapPanels" },
     ["Accessibility › Seeing"] = { "cursorRing", "colorblindAccent" },
-    ["Look and themes › Themes"] = { "glassFrost", "themeMotion", "themeFonts", "themeQuality", "nightMode", "themeOfWeek" },      -- (14.0)
+    ["Look and themes › Themes"] = { "glassFrost", "themeMotion", "themeFonts", "themeQuality", "nightMode", "themeOfWeek", "themeDetails" },      -- (14.0)
     ["Accessibility › Hearing"] = { "captions" },
     ["Accessibility › Focus and calm"] = { "quietErrors" },
     ["Look and themes › Sounds and notifications"] = { "toasts", "versionNotice", "questSounds", "loginSplash", "loginLine" },
@@ -339,7 +356,7 @@ local PLACE = {
     ["Quests and map › Info bar"] = { "infobar", "infobarExtras", "infobarPlugins", "clock12", "clockServer" },
     ["Quests and map › World map and travel"] = { "mapCoords", "mapGroup", "smallMap", "mapWindowed", "flightTimer" },
     ["Quests and map › Progress"] = { "goalsPanel", "loginBriefing", "weeklyRecap", "milestones", "lifetimeStats", "holidayJobs", "repFollow" },
-    ["Chat and people › Chat"] = { "chat", "chatSkin", "chatExtras", "chatClassColors", "chatHighlight", "chatNameSound", "chatHistory", "chatEditTop", "chatButtons", "chatBubbles", "bubbleNames", "bubbleMotion", "bubbleNameGlow", "bubbleQuietRepeats", "bubbleBossBig", "bubbleCombatQuiet", "bubbleKeywords", "bubbleCalls", "bubbleLetters", "bubbleMarkers", "bubbleFriends", "bubbleLanguage", "bubbleOwnBar", "bubbleShapes", "bubbleEmoteIcons", "bubbleTarget", "bubbleSound", "bubbleRepeatCount", "bubbleClassName", "bubbleEmoteSoft", "bubbleIgnored", "bubbleHideCombat", "bubbleHideRaid", "bubbleHideCity", "speechNotes", "chatKeywords", "chatSpam", "shortCommands" },
+    ["Chat and people › Chat"] = { "chat", "chatSkin", "chatExtras", "chatClassColors", "chatHighlight", "chatNameSound", "chatHistory", "chatEditTop", "chatButtons", "chatBubbles", "bubbleNames", "bubbleMotion", "bubbleNameGlow", "bubbleQuietRepeats", "bubbleBossBig", "bubbleCombatQuiet", "bubbleKeywords", "bubbleCalls", "bubbleLetters", "bubbleMarkers", "bubbleFriends", "bubbleLanguage", "bubbleOwnBar", "bubbleShapes", "bubbleEmoteIcons", "bubbleTarget", "bubbleSound", "bubbleRepeatCount", "bubbleClassName", "bubbleEmoteSoft", "bubbleIgnored", "bubbleHideCombat", "bubbleHideRaid", "bubbleHideCity", "bubbleMood", "bubbleFold", "bubbleQuest", "bubbleThreads", "bubblePortraits", "bubbleShorthand", "bubbleParty", "bubbleClicks", "speechNotes", "chatKeywords", "chatSpam", "shortCommands" },
     ["Chat and people › Whispers and invites"] = { "whisperWindow", "chatNames", "autoInvite", "whisperInvite", "whisperInviteAll", "declineDuels" },
     ["Chat and people › Player tooltips"] = { "playerTips", "tipTitle", "tipRealm", "tipGuild", "tipGuildRank", "tipLevel", "tipFaction", "tipPvP", "tipHealthBar", "tipTarget", "tipRole", "tipFriend", "tipHealth", "tipCombatHide" },
     ["Chat and people › People"] = { "friendColors", "playerNotes", "recentMates", "groupNotices", "guildNotices" },

@@ -10841,6 +10841,8 @@ try("14.0: Starcut motion: its speed, its budget, none in fights when asked, and
     env.InCombatLockdown = combat
     ns.db.ufStyle, ns.db.reduceMotion, ns.db.starcutMotion, ns.db.safeFlash, ns.db.starcutMotionSpeed, ns.db.starcutCalmFights = keep[1], keep[2], keep[3], keep[4], keep[5], keep[6]
     ns.StarcutBudgetReset(); ns.StarcutSweepReset()
+    if not ok then error(err) end
+end)
 try("14.0: Starcut light: the sun by the clock, the light toward the pointer, trails by family, loot quality, gem moments by the settings", function()
     for _, fn in ipairs({ "StarcutSunSpot", "StarcutCursorSpot", "StarcutTrailKind", "StarcutLootQuality", "StarcutCountAt", "StarcutGemFor", "StarcutChimeFile", "GemAtlas", "GemOnto" }) do
         if type(ns[fn]) ~= "function" then error("no ns." .. fn) end
@@ -11557,6 +11559,164 @@ try("14.0: the settings have a bubble of their own to try the look on, and Test 
     ns:BubbleHeard(rawget(f, "suiWhoText"), nil)
     if kept ~= (at or 0) + 15 then error("the preview's line is kept fresh") end
 end)
+try("14.0: bubble lines fold: web addresses become [link] (always while streaming), a wall of text ends with more in chat, never inside a link", function()
+    if type(ns.BubbleFold) ~= "function" or type(ns.BubbleFoldCut) ~= "function" then error("no ns.BubbleFold") end
+    local keepF, keepS = ns.db.bubbleFold, ns.db.streamerMode
+    ns.db.bubbleFold, ns.db.streamerMode = true, false
+    local short = ns.BubbleFold("Well met!")
+    local url = ns.BubbleFold("see https://example.com/x now")
+    local long = ns.BubbleFold(string.rep("word ", 60))
+    local link = "|cffa335ee|Hitem:19019::::::::60:::::|h[Thunderfury, Blessed Blade of the Windseeker]|h|r"
+    local cut = ns.BubbleFoldCut(string.rep("a", 120) .. " " .. link, 140)
+    ns.db.bubbleFold = false
+    local off = ns.BubbleFold("see https://example.com/x now")
+    ns.db.streamerMode = true
+    local stream = ns.BubbleFold("see https://example.com/x now")
+    ns.db.bubbleFold, ns.db.streamerMode = keepF, keepS
+    if short ~= "Well met!" then error("a short line changed: " .. tostring(short)) end
+    if url ~= "see [link] now" then error("a web address: " .. tostring(url)) end
+    if not long:find("more in chat", 1, true) or #ns.BubblePlainText(long) > 170 then error("a wall of text is not folded: " .. long) end
+    if not cut or cut:find("|H", 1, true) or cut:find("Thunderfury", 1, true) then error("the cut went into the link: " .. tostring(cut)) end
+    if off ~= "see https://example.com/x now" then error("with the switch off the line stays") end
+    if stream ~= "see [link] now" then error("streaming hides web addresses even with the switch off") end
+end)
+try("14.0: bubble moods (a bolder rim for !, a glint for ?, a bounce for a laugh) and a sparkle for an epic or legendary item", function()
+    if type(ns.BubbleMood) ~= "function" or type(ns.BubbleTreasure) ~= "function" then error("no mood helpers") end
+    local keep = ns.db.bubbleMood
+    ns.db.bubbleMood = true
+    local laugh, loud, ask, plain = ns.BubbleMood("haha nice one"), ns.BubbleMood("Run!"), ns.BubbleMood("Ready?"), ns.BubbleMood("Hello there.")
+    local lol = ns.BubbleMood("that was close lol!")
+    local q = ns.BubbleTreasure("look |cffa335ee|Hitem:1::::|h[Big Axe]|h|r here")
+    local q5 = ns.BubbleTreasure("|cffff8000|Hitem:2::::|h[Old Blade]|h|r")
+    local blue = ns.BubbleTreasure("|cff0070dd|Hitem:3::::|h[Shield]|h|r")
+    ns.db.bubbleMood = false
+    local off = ns.BubbleMood("Run!")
+    ns.db.bubbleMood = keep
+    if laugh ~= "laugh" or lol ~= "laugh" or loud ~= "loud" or ask ~= "ask" or plain ~= nil then error("the moods") end
+    if q ~= 4 or q5 ~= 5 or blue ~= nil then error("the item qualities: " .. tostring(q) .. " " .. tostring(q5) .. " " .. tostring(blue)) end
+    if off ~= nil then error("a mood while switched off") end
+end)
+try("14.0: bubble shorthand hints, holiday NPCs, a bubble look of its own and Celestial night", function()
+    local keepS, keepStyle, keepShapes = ns.db.bubbleShorthand, ns.db.bubbleStyle, ns.db.bubbleShapes
+    ns.db.bubbleShorthand = false
+    local off = ns.BubbleShorthand("WTS ore, pst")
+    ns.db.bubbleShorthand = true
+    local on = ns.BubbleShorthand("WTS ore, pst")
+    local none = ns.BubbleShorthand("Hello")
+    ns.db.bubbleShapes = true
+    local horse, say, nobody = ns.BubbleHolidayNPC("Headless Horseman", "MONSTER_YELL"), ns.BubbleHolidayNPC("Headless Horseman", "SAY"), ns.BubbleHolidayNPC("Bob", "MONSTER_SAY")
+    ns.db.bubbleStyle = "CELESTIAL"
+    local fam = ns.BubbleStyle()
+    ns.db.bubbleStyle = "theme"
+    local same = ns.BubbleStyle()
+    ns.db.bubbleShorthand, ns.db.bubbleStyle, ns.db.bubbleShapes = keepS, keepStyle, keepShapes
+    if off ~= nil or none ~= nil then error("a shorthand hint while off, or for nothing") end
+    if type(on) ~= "string" or not on:find("WTS: want to sell", 1, true) or not on:find("PST", 1, true) then error("the shorthand hint: " .. tostring(on)) end
+    if horse ~= 3 or say ~= nil or nobody ~= nil then error("the holiday NPCs") end
+    if fam ~= "CELESTIAL" or same ~= (ns.style or "GLASS") then error("the bubble look: " .. tostring(fam) .. " " .. tostring(same)) end
+    if ns.BubbleNight(22) ~= true or ns.BubbleNight(3) ~= true or ns.BubbleNight(12) ~= false then error("night by the game clock") end
+end)
+try("14.0: an NPC named in one of your quests takes the quest's color in its bubble", function()
+    if type(ns.BubbleQuestFor) ~= "function" then error("no ns.BubbleQuestFor") end
+    local keepQL, keep = env.C_QuestLog, ns.db.bubbleQuest
+    env.C_QuestLog = { GetNumQuestLogEntries = function() return 2 end,
+        GetInfo = function(i) if i == 1 then return { isHeader = true, title = "Elwynn" } end return { questID = 7, title = "Report to Marshal Dughan", level = 5 } end,
+        GetQuestObjectives = function() return { { text = "Wolves slain: 0/8" } } end }
+    ns.db.bubbleQuest = true
+    ns.BubbleQuestDirty()
+    local q, other = ns.BubbleQuestFor("Marshal Dughan"), ns.BubbleQuestFor("Guard Thomas")
+    local r = q and ns.BubbleQuestRGB(q)
+    ns.db.bubbleQuest = false
+    local off = ns.BubbleQuestFor("Marshal Dughan")
+    env.C_QuestLog, ns.db.bubbleQuest = keepQL, keep
+    ns.BubbleQuestDirty()
+    if type(q) ~= "table" or q.level ~= 5 or other ~= nil or off ~= nil then error("the quest NPC") end
+    if type(r) ~= "number" then error("the quest's color") end
+end)
+try("14.0: a speaker in view: their unit, level, guild and the other faction's edge", function()
+    if type(ns.BubbleUnitFor) ~= "function" then error("no ns.BubbleUnitFor") end
+    local keep = { UnitName = env.UnitName, UnitLevel = env.UnitLevel, GetGuildInfo = env.GetGuildInfo, UnitFactionGroup = env.UnitFactionGroup }
+    local keepL, keepC = ns.db.bubbleLanguage, ns.db.bubbleClassName
+    env.UnitName = function(u) if u == "party2" then return "Sela" elseif u == "player" then return "Me" end return nil end
+    env.UnitLevel = function() return 42 end
+    env.GetGuildInfo = function() return "Dawn" end
+    env.UnitFactionGroup = function(u) if u == "player" then return "Alliance" end return "Horde" end
+    ns.db.bubbleLanguage, ns.db.bubbleClassName = true, true
+    local unit, nobody = ns.BubbleUnitFor("Sela"), ns.BubbleUnitFor("Nobody")
+    local info = ns.BubbleSpeakerInfo(unit)
+    local edgeGroup = ns.BubbleFactionEdge({ faction = "Horde", grouped = true })
+    local edge = ns.BubbleFactionEdge({ faction = "Horde" })
+    local mine = ns.BubbleFactionEdge({ faction = "Alliance" })
+    local word = ns.BubbleClassWord("MAGE", 42)
+    ns.db.bubbleLanguage = false
+    local off = ns.BubbleFactionEdge({ faction = "Horde" })
+    for k, v in pairs(keep) do env[k] = v end
+    ns.db.bubbleLanguage, ns.db.bubbleClassName = keepL, keepC
+    if unit ~= "party2" or nobody ~= nil then error("the unit by name: " .. tostring(unit)) end
+    if info.level ~= 42 or info.guild ~= "Dawn" or info.faction ~= "Horde" or info.grouped ~= true then error("the speaker's level, guild and faction") end
+    if edgeGroup ~= nil or type(edge) ~= "number" or mine ~= nil or off ~= nil then error("the faction edge") end
+    if type(word) ~= "string" or not word:find("42", 1, true) then error("the level after the class: " .. tostring(word)) end
+end)
+try("14.0: most bubbles at once keeps the newest, the middle stays clear in a fight, threads join answers, Alt-click", function()
+    local a, b, c = {}, {}, {}
+    rawset(a, "suiSeenAt", 1); rawset(b, "suiSeenAt", 3); rawset(c, "suiSeenAt", 2)
+    local over = ns.BubbleOverLimit({ a, b, c }, 2)
+    local none = ns.BubbleOverLimit({ a, b, c }, 0)
+    if not over[a] or over[b] or over[c] or next(none) ~= nil then error("the oldest goes over the limit") end
+    if ns.BubbleInMiddle(500, 400, 1000, 800) ~= true or ns.BubbleInMiddle(100, 400, 1000, 800) ~= false or ns.BubbleInMiddle(nil, 1, 1, 1) ~= false then error("the middle of the screen") end
+    local keepT = ns.db.bubbleThreads
+    ns.db.bubbleThreads = true
+    local pairsOf = ns.BubbleThreadPairs({ { name = "Lyra", words = "anyone?", seen = 1 }, { name = "Borin", words = "lyra, i am in", seen = 3 },
+                                          { name = "Tarn", words = "lyrical", seen = 4 } })
+    ns.db.bubbleThreads = false
+    local offPairs = ns.BubbleThreadPairs({ { name = "Lyra", words = "x", seen = 1 }, { name = "Borin", words = "lyra", seen = 2 } })
+    ns.db.bubbleThreads = keepT
+    if #pairsOf ~= 1 or pairsOf[1][1] ~= 1 or pairsOf[1][2] ~= 2 or #offPairs ~= 0 then error("the conversation threads") end
+    if ns.BubbleClickAction("LeftButton", true, "Lyra") ~= "copy" or ns.BubbleClickAction("LeftButton", false, "Lyra") ~= "whisper"
+       or ns.BubbleClickAction("LeftButton", false, "Boss", true) ~= nil or ns.BubbleClickAction("RightButton", false, "Lyra") ~= nil then error("the Alt-click actions") end
+end)
+try("14.0: quiet bubble places: /fgui bubblezone adds the place you stand, and bubbles are hidden there", function()
+    if type(ns.BubbleZoneCommand) ~= "function" or type(ns.BubbleHideReason) ~= "function" then error("no bubble places") end
+    local keepList, keepSub, keepReal, keepPrint, keepRaw = ns.db.bubbleZones, env.GetSubZoneText, env.GetRealZoneText, ns.Print, ns.PrintRaw
+    local keepH, keepQ = ns.bubblesHidden, ns.quietOn
+    ns.db.bubbleZones, ns.bubblesHidden, ns.quietOn = {}, false, false
+    ns.Print, ns.PrintRaw = function() end, function() end
+    env.GetSubZoneText = function() return "Trade District" end
+    env.GetRealZoneText = function() return "Stormwind City" end
+    local before = ns.BubbleZoneQuiet()
+    local did = ns:BubbleZoneCommand("")
+    local inside, why = ns.BubbleZoneQuiet(), ns.BubbleHideReason()
+    ns:BubbleZoneCommand("trade district")
+    local after = ns.BubbleZoneQuiet()
+    ns.db.bubbleZones, env.GetSubZoneText, env.GetRealZoneText, ns.Print, ns.PrintRaw = keepList, keepSub, keepReal, keepPrint, keepRaw
+    ns.bubblesHidden, ns.quietOn = keepH, keepQ
+    if before ~= false or did ~= "added" or inside ~= true or why ~= "zone" or after ~= false then
+        error("the quiet places: " .. tostring(before) .. " " .. tostring(did) .. " " .. tostring(inside) .. " " .. tostring(why) .. " " .. tostring(after))
+    end
+end)
+try("14.0: speech notes: a new pet or demon says it is at your side, the one you log in with says nothing", function()
+    if type(ns.SpeechNotePet) ~= "function" then error("no ns.SpeechNotePet") end
+    ns.SpeechNotePetPrime("Pet-1")
+    local same = ns.SpeechNotePet("Pet-1", "Fang")
+    local new = ns.SpeechNotePet("Pet-2", "Imp")
+    ns.SpeechNotePet(nil, nil)
+    local back = ns.SpeechNotePet("Pet-2", "Imp")
+    ns.SpeechNotePetPrime(nil)
+    if same ~= nil or type(new) ~= "table" or new.kind ~= "pet" or new.name ~= "Imp" or type(back) ~= "table" then error("the pet notes") end
+    if ns.SpeechNoteTab({ kind = "pet", name = "Imp" }) ~= "Imp" then error("the pet's name on the tab") end
+end)
+try("14.0: bubble speed: styling a bubble stays cheap", function()
+    if type(ns.BubblePreview) ~= "function" then error("no preview") end
+    local list = {}
+    for i = 1, 10 do list[i] = ns:BubblePreview(env.UIParent) end
+    local start = os.clock()
+    for round = 1, 20 do
+        for i, f in ipairs(list) do ns:BubbleTest(f, (round + i) % #ns.BUBBLE_SAMPLES + 1) end
+    end
+    local ms = (os.clock() - start) * 1000
+    for _, f in ipairs(list) do ns:BubbleHeard(rawget(f, "suiWhoText"), nil) end
+    if ms > 1500 then error(string.format("200 bubbles took %.0f ms", ms)) end
+end)
 try("14.0: a line said again soon shows quietly in its bubble: its first words and an ellipsis, cut on a whole letter", function()
     if type(ns.BubbleQuiet) ~= "function" then error("no ns.BubbleQuiet") end
     if ns.BubbleQuiet("short line") ~= "short line" then error("a short line changed") end
@@ -12132,6 +12292,99 @@ try("14.0: the Starcut page: every row has its words, the sliders keep to the sa
     if n ~= #ns.DESIGN_FRAMES - 1 then error("the look went to " .. tostring(n) .. " frames") end
     if not (t.font == 15 and t.name == "CENTER" and t.w == 222 and t.portrait == "LEFT") then error("the target did not take the look, or lost its size or side") end
     if not (type(focus) == "table" and focus.font == 15 and focus.w == nil) then error("a frame with no design of its own did not take the look") end
+end)
+try("14.0: Starcut per frame and per window, its help page and tips, and move mode's anchors as diamonds", function()
+    local keys = { "starcutPlayer", "starcutTarget", "starcutParty", "starcutRaid", "starcutPlates", "starcutLoginTip" }
+    local keep = {}
+    for _, k in ipairs(ns.STARCUT_KEYS) do keep[k] = ns.db[k] end
+    local keepStyle, keepWhen, keepOnly, keepWins = ns.db.ufStyle, ns.db.starcutWhen, ns.db.starcutFramesOnly, ns.db.starcutWindowsOff
+    local function restore()
+        for _, k in ipairs(ns.STARCUT_KEYS) do ns.db[k] = keep[k] end
+        ns.db.ufStyle, ns.db.starcutWhen, ns.db.starcutFramesOnly, ns.db.starcutWindowsOff = keepStyle, keepWhen, keepOnly, keepWins
+        ns:ApplyFrameStyle()
+    end
+    local ok, err = pcall(function()
+        for _, k in ipairs(keys) do
+            if type(ns.defaults[k]) ~= "boolean" or type(ns.settingRows[k]) ~= "table" or #(ns.settingRows[k].desc or "") < 20 then error(k .. " has no setting or no row") end
+        end
+        for _, k in ipairs({ "starcutWindowList", "starcutHelp" }) do if type(ns.settingRows[k]) ~= "table" or type(ns.settingRows[k].run) ~= "function" then error(k .. " has no button") end end
+        -- which frame is which
+        local function F(u) local t = {}; t.unit = u; return t end
+        local want = { player = "player", pet = "player", target = "target", focustarget = "target", party2 = "party", boss1 = "party", arena3 = "party", raid17 = "raid", nameplate4 = "plates", mouseover = false }
+        for u, kind in pairs(want) do
+            if (ns.StarcutKind(F(u)) or false) ~= kind then error(u .. " is taken for " .. tostring(ns.StarcutKind(F(u)))) end
+        end
+        local own = { scKind = "raid", unit = "player" }
+        if ns.StarcutKind(own) ~= "raid" or ns.StarcutKind("plates") ~= "plates" or ns.StarcutKind("nonsense") ~= nil then error("a frame's own kind is not what counts") end
+        -- a switch takes Starcut off that kind of frame only
+        ns.db.ufStyle, ns.db.starcutWhen, ns.db.starcutFramesOnly = "STARCUT", "ALWAYS", false
+        for _, k in ipairs(keys) do ns.db[k] = true end
+        if not (ns.StarcutFrames() and ns.StarcutFrames("raid") and ns.StarcutFrames(F("party1"))) then error("Starcut is not on every frame as it comes") end
+        ns.db.starcutRaid = false
+        if ns.StarcutFrames("raid") or not ns.StarcutFrames() or not ns.StarcutOn() or not ns.StarcutFrames(F("target")) then error("the raid switch reached further than the raid frames") end
+        ns.db.starcutRaid = true
+        ns.db.ufStyle = "CLASSIC"
+        if ns.StarcutFrames("raid") then error("a frame switch on brings Starcut back under Classic") end
+        ns.db.ufStyle = "STARCUT"
+        -- a frame's own bar follows its switch, also with "frames only"
+        local bar = ns:NewStatusBar(env.UIParent, true)
+        local seen
+        bar.scOnStyle = function(_, on) seen = on end
+        bar.scFrame, bar.scKind = true, "plates"
+        ns.db.starcutFramesOnly = true
+        ns:StarcutStyleBar(bar, false)
+        if seen ~= true then error("a nameplate's bar lost the cut with frames only") end
+        ns.db.starcutPlates = false
+        ns:ApplyFrameStyle()
+        if seen ~= false then error("the nameplates' switch did not take the cut off their bar") end
+        ns.db.starcutPlates = true
+        ns:ApplyFrameStyle()
+        if seen ~= true then error("the cut did not come back on the nameplate's bar") end
+        ns.db.starcutFramesOnly = false
+        -- one window
+        ns.db.starcutWindowsOff = {}
+        local win = env.CreateFrame("Frame", nil, env.UIParent)
+        rawset(win, "GetName", function() return "FGScWinTest" end)
+        pcall(ns.StarcutWindow, win)
+        if ns.starcutWindowTest.State(win) == nil then error("the test window is not cut") end
+        local inside = env.CreateFrame("Frame", nil, win)
+        rawset(inside, "GetParent", function() return win end)
+        if ns.StarcutWindowOf(inside) ~= win then error("a button in a window does not lead to it") end
+        if ns:StarcutWindowSet(win) ~= false or not ns.StarcutWindowOff(win) or ns.db.starcutWindowsOff.FGScWinTest ~= true then error("Starcut did not go off for one window") end
+        if rawget(win, "scCut") then error("the window kept its cut") end
+        if ns:StarcutWindowRestore() ~= 1 or ns.StarcutWindowOff(win) then error("the window did not get Starcut back") end
+        local unnamed = env.CreateFrame("Frame", nil, env.UIParent)
+        rawset(unnamed, "GetName", function() return nil end)
+        if ns:StarcutWindowSet(unnamed) ~= nil then error("a window with no name was remembered") end
+        ns.db.starcutWindowsOff.FGScWinTest = true
+        ns:StarcutReset()
+        if next(ns.db.starcutWindowsOff) ~= nil then error("reset did not give every window Starcut back") end
+        -- the help page and the tips
+        local lines = ns.StarcutHelpLines()
+        if #lines < 15 then error("the help page is nearly empty") end
+        for _, l in ipairs(lines) do if type(l.left) ~= "string" or l.left == "" then error("a help line with no words") end end
+        if type(ns:ShowStarcutHelp()) ~= "table" or type(ns:ShowStarcutWindows()) ~= "table" then error("a Starcut page did not open") end
+        local first, n2 = ns.StarcutTipPick(1)
+        local last, back = ns.StarcutTipPick(#ns.STARCUT_TIPS)
+        if first ~= ns.STARCUT_TIPS[1] or n2 ~= 2 or last ~= ns.STARCUT_TIPS[#ns.STARCUT_TIPS] or back ~= 1 then error("the tips do not go round") end
+        local db = { starcutLoginTip = true, ufStyle = "STARCUT" }
+        if not ns.StarcutLoginTipDue(db, 20261202, 20261201) or ns.StarcutLoginTipDue(db, 20261202, 20261202) then error("the login tip is not once a day") end
+        db.loginLine = false
+        if ns.StarcutLoginTipDue(db, 20261202, nil) then error("a tip with no login line") end
+        if ns.StarcutLoginTipDue({ starcutLoginTip = false }, 1, nil) then error("a tip that was not asked for") end
+        -- move mode: the point a panel is held by
+        local p = env.CreateFrame("Frame", nil, env.UIParent)
+        rawset(p, "GetPoint", function() return "TOPLEFT", env.UIParent, "TOPLEFT", 4, -4 end)
+        if ns.MoveAnchorPoint(p) ~= "TOPLEFT" then error("the anchor is not the panel's own point") end
+        rawset(p, "GetPoint", function() return nil end)
+        if ns.MoveAnchorPoint(p) ~= "CENTER" then error("a panel with no point has no anchor") end
+        if ns.MoveAnchorsOn() ~= (ns.StarcutFrames() and true or false) then error("the diamonds do not follow Starcut") end
+        local m = { frame = p, overlay = env.CreateFrame("Frame", nil, env.UIParent) }
+        ns:PlaceMoveAnchor(m)
+        if ns.MoveAnchorsOn() and rawget(m.overlay, "scAnchor") == nil then error("no diamond on the panel") end
+    end)
+    restore()
+    if not ok then error(err) end
 end)
 try("14.0: raid markers in a bubble are drawn as their icons; anything else in braces stays", function()
     if type(ns.BubbleMarkers) ~= "function" then error("no ns.BubbleMarkers") end

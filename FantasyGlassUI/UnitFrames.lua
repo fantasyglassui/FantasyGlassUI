@@ -199,7 +199,7 @@ local function ScDress(f, make)
     local S = p and p.scSize
     if not (s and s.ring and S) then return end
     local art = ns.STARCUT_ART
-    local shown = ns.StarcutFrames() and p:IsShown() and S >= art.min
+    local shown = ns.StarcutFrames(f) and p:IsShown() and S >= art.min
     local runes = shown and ns.StarcutRunes() or false
     if runes and make and not s.collar then
         s.collar = ScTex(p, "BACKGROUND", -7, SC .. "collar", "bg", 0.96)
@@ -455,7 +455,7 @@ ns.ufStarcutStop = ScStop
 local function ScGrey(f, dead)
     local s, p = f.scParts, f.portrait
     if not (s and s.ring and p and f.textLayer) then return end
-    dead = dead and ns.StarcutFrames() and true or false
+    dead = dead and ns.StarcutFrames(f) and true or false
     if dead and not s.grey then
         s.grey = f.textLayer:CreateTexture(nil, "OVERLAY", nil, 0)
         s.grey:SetTexture(SC .. "diamond")
@@ -529,7 +529,7 @@ end
 local SC_KINDS = { "elite", "rare", "rareelite", "worldboss" }
 local function ScMark(f)
     local s, p = f.scParts, f.portrait
-    if not (s and s.ring and p and p.scSize and ns.StarcutFrames()) then return end
+    if not (s and s.ring and p and p.scSize and ns.StarcutFrames(f)) then return end
     local u = f.unit
     local class = UnitClassification and UnitClassification(u)
     local kind
@@ -636,7 +636,7 @@ local function ScThreat(f)
     local s, p = f.scParts, f.portrait
     if not (s and s.threat and p and p.scSize) then return end
     local u, status = f.unit, nil
-    if ns.db.starcutThreatRing and ns.StarcutFrames() and p:IsShown() and ns.Yes(UnitExists(u)) and f.showcase ~= true then
+    if ns.db.starcutThreatRing and ns.StarcutFrames(f) and p:IsShown() and ns.Yes(UnitExists(u)) and f.showcase ~= true then
         local ok, v
         if ns.Yes(UnitCanAttack("player", u)) then ok, v = pcall(UnitThreatSituation, "player", u) else ok, v = pcall(UnitThreatSituation, u) end
         if ok then status = v end
@@ -664,7 +664,7 @@ local function ScExtras(f)
     local s, p = f.scParts, f.portrait
     if not (s and s.crown and p and p.scSize) then return end
     local u = f.unit
-    local on = ns.StarcutFrames() and p:IsShown() and f.showcase ~= true and ns.Yes(UnitExists(u))
+    local on = ns.StarcutFrames(f) and p:IsShown() and f.showcase ~= true and ns.Yes(UnitExists(u))
     local class = on and UnitClassification and UnitClassification(u)
     local kind = ns.Is(class, "worldboss") and "worldboss" or nil
     local crown = on and ns.StarcutWearsCrown(kind, UnitIsBossMob and ns.Yes(UnitIsBossMob(u)) or false)
@@ -704,7 +704,7 @@ local function EmblemFill(f)
     local p = f.portrait
     local m = p and p.emblem
     if not m then return end
-    if ns.StarcutFrames() and p.scSize then m:FillShape(p, "diamond", p.scSize) else m:FillShape(nil, nil, nil, 1) end
+    if ns.StarcutFrames(f) and p.scSize then m:FillShape(p, "diamond", p.scSize) else m:FillShape(nil, nil, nil, 1) end
 end
 -- (made before it is needed, at layout, so it is already the right size and shape when it first shows)
 local function EmblemMake(f)
@@ -781,7 +781,7 @@ end
 -- The point stars give way to what stands on their point (a raid mark, the crown, combat or rest).
 local function ScPoints(f)
     local s = f.scParts
-    if not (s and s.top and ns.StarcutFrames()) then return end
+    if not (s and s.top and ns.StarcutFrames(f)) then return end
     s.top:SetShown(not (f.raidIcon and f.raidIcon:IsShown()) and not (s.crown and s.crown:IsShown()))   -- (14.0: or a boss's crown)
     s.bottom:SetShown(not (f.leader and f.leader:IsShown()))
     s.outer:SetShown(not (s.state and s.state:IsShown()))
@@ -804,7 +804,7 @@ local function ScName(f, mirror, d)
 end
 -- (the name's width follows its text, up to the room there is; set after each new name)
 local function ScNameFit(f)
-    if not f.scNameMax or not ns.StarcutFrames() or not f.opt.stars then return end
+    if not f.scNameMax or not ns.StarcutFrames(f) or not f.opt.stars then return end
     local ok, w = pcall(function() return (f.name.GetUnboundedStringWidth and f.name:GetUnboundedStringWidth()) or f.name:GetStringWidth() end)
     if ok and type(w) == "number" and not Secret(w) then f.name:SetWidth(math.min(w + 2, f.scNameMax)) else f.name:SetWidth(f.scNameMax) end
 end
@@ -1055,7 +1055,7 @@ end
 -- glow over the bar's own, colored by the same curve (so it holds in a fight as well)
 local function LowGlow(f)
     local sc = rawget(f.health, "sc")
-    local want = type(sc) == "table" and sc.glow and sc.glow:IsShown() and ns.StarcutFrames() and true or false
+    local want = type(sc) == "table" and sc.glow and sc.glow:IsShown() and ns.StarcutFrames(f) and true or false
     local g = rawget(f, "lowGlow")
     if want and not g then
         g = f.health:CreateTexture(nil, "BACKGROUND", nil, -7)
@@ -1279,7 +1279,7 @@ end
 
 local function UpdateStatus(f)   -- player only: combat edge + resting mark
     local state = f.scParts and f.scParts.state
-    if state and ns.StarcutFrames() then                          -- Starcut: crossed swords or a resting sign on the outer point
+    if state and ns.StarcutFrames(f) then                          -- Starcut: crossed swords or a resting sign on the outer point
         local fighting, resting = UnitAffectingCombat("player"), IsResting and IsResting()
         if ns.Yes(fighting) then state:SetTexCoord(0.5, 1, 0, 0.484375); state:Show()
         elseif ns.Yes(resting) then state:SetTexCoord(0, 0.5, 0, 0.421875); state:Show()
@@ -1445,7 +1445,7 @@ local function AuraRowLayout(row)
     row:SetHeight(d.size)
     local pad = 6
     local side = d.side
-    local sc = ns.StarcutFrames()
+    local sc = ns.StarcutFrames(f)
     if sc then
         local saved = type(ns.db.auraDesign) == "table" and type(ns.db.auraDesign[row.kind]) == "table" and ns.db.auraDesign[row.kind].side
         if not saved then side = "below" end                         -- (no side chosen yet)
@@ -1671,7 +1671,7 @@ ns.UnitFrameUpdate = UpdateAll                                 -- (screenshot mo
 -- Layout (portrait side / hidden)
 ------------------------------------------------------------------------------------------
 local function Layout(f)
-    local want = ns.StarcutFrames()
+    local want = ns.StarcutFrames(f)
     local switched = f.scStyleWas ~= nil and f.scStyleWas ~= want
     f.scStyleWas = want
     if want then
@@ -1782,7 +1782,7 @@ function ns.ApplyDesign(f)
     end
     local size = math.max(8, math.min(22, tonumber(d.font) or base.font))
     local layer = f.textLayer
-    if f.name and layer and ns.StarcutFrames() and f.opt.stars then
+    if f.name and layer and ns.StarcutFrames(f) and f.opt.stars then
         ns:Font(f.name, size)
         ScName(f, f.opt.portrait == "RIGHT", d)
     elseif f.name and layer then
@@ -1796,7 +1796,7 @@ function ns.ApplyDesign(f)
             f.name:SetJustifyH("CENTER")
         else
             f.name:SetJustifyH("LEFT")
-            local edge = ns.StarcutFrames() and 14 or 6              -- (Starcut: clear of the bar's points)
+            local edge = ns.StarcutFrames(f) and 14 or 6              -- (Starcut: clear of the bar's points)
             if f.level then f.name:SetPoint("LEFT", f.level, "RIGHT", 4, 0) else f.name:SetPoint("LEFT", layer, "LEFT", edge, 0) end
             local right = (d.health or "RIGHT") == "RIGHT" and (f.ppctInline and f.ppct or f.pct) or nil
             if right then f.name:SetPoint("RIGHT", right, "LEFT", -6, 0) else f.name:SetPoint("RIGHT", layer, "RIGHT", -edge, 0) end
@@ -1805,9 +1805,9 @@ function ns.ApplyDesign(f)
     if f.pct and layer then
         ns:Font(f.pct, size)
         f.pct:ClearAllPoints()
-        local where = d.health or ((ns.StarcutFrames() and f.opt.portrait == "RIGHT") and "LEFT") or "RIGHT"
+        local where = d.health or ((ns.StarcutFrames(f) and f.opt.portrait == "RIGHT") and "LEFT") or "RIGHT"
         f.pct:SetAlpha(where == "OFF" and 0 or 1)
-        local inset = ns.StarcutFrames() and 16 or 6                 -- (Starcut: clear of the bar's points)
+        local inset = ns.StarcutFrames(f) and 16 or 6                 -- (Starcut: clear of the bar's points)
         if where == "CENTER" then f.pct:SetPoint("CENTER", layer, "CENTER", 0, 0); f.pct:SetJustifyH("CENTER")
         elseif where == "LEFT" then f.pct:SetPoint("LEFT", layer, "LEFT", inset, 0); f.pct:SetJustifyH("LEFT")
         else f.pct:SetPoint("RIGHT", layer, "RIGHT", -inset, 0); f.pct:SetJustifyH("RIGHT") end
@@ -1833,6 +1833,8 @@ local function CreateUnit(key, unit, w, h, opt)
 
     f.health = NewBar(f)
     if (opt.power or 0) > 0 then f.power = NewBar(f) end
+    f.health.scKind = ns.StarcutKind and ns.StarcutKind(f) or nil   -- (14.0: its bars follow the frame's own Starcut switch)
+    if f.power then f.power.scKind = f.health.scKind end
     do                                                       -- (14.0) the low-health wash, cut with the bar under Starcut
         local t = f.health:CreateTexture(nil, "ARTWORK", nil, 3)
         t:SetAllPoints(); t:SetTexture(ns.FLAT); t:Hide()
