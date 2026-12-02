@@ -182,6 +182,7 @@ function D.start(seconds, interval)
     if not ok or not handle then return nil, "scheduler unavailable" end
     run = x
     cancel = handle
+    if H.visualProfileStart then H.visualProfileStart() end
     sample(R.now())
     return true
 end
@@ -189,6 +190,7 @@ function D.stop()
     if not run then return nil, "no active test" end
     local x = run
     run = nil
+    x.visual = H.visualProfileStop and H.visualProfileStop() or nil
     if cancel then
         cancel()
         cancel = nil
@@ -227,6 +229,9 @@ function D.report()
         if x.storageStart[k] ~= nil then
             say(("Saved entries %s: %d -> %d (count capped at 10000)"):format(k, x.storageStart[k], v))
         end
+    end
+    for key, v in pairs(x.visual or {}) do
+        say(("Visual %s: %d calls, %.2f ms total, %.3f ms max (inclusive Lua time)"):format(key, v.calls, v.ms, v.maxMS))
     end
     say("Memory growth is not proof of a leak. Compare matching load states and repeated cycles.")
 end

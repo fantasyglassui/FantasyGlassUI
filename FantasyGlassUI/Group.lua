@@ -288,7 +288,7 @@ ns:NewModule("groupCDs", function()
             local r = Row(1)
             r.icon:SetTexture(nil)
             r.name:SetText(ns:Tr("Nobody with the add-on yet"))
-            r.name:SetTextColor(0.6, 0.62, 0.68)
+            r.name:SetTextColor(ns.ReadableRGB(0.6, 0.62, 0.68, r.name))     -- (14.0: deepened on a light theme)
             r.left:SetText("")
             r:Show()
         end

@@ -64,7 +64,8 @@ local function BuildLook(page)
         if t.custom then return "MINE" end
         return StyleFamily(t)
     end
-    local TOP, GRID_H = 72, 388                              -- the grid starts under the family control and the search row (14.0), and is this tall
+    local TOP, GRID_H = 72, 420                              -- the grid starts under the family control and the search row (14.0), and is this tall
+                                                             -- (14.0: 420, so the preview column's Compare row, Back and Classic accent row and note fit above the section's foot)
     local HEAD_H = 22                                        -- (14.0) a color group's heading in the grid
     local PV_W, PV_MIN, GAP = 250, 180, 16                   -- the preview column (narrower in a narrow window), and the space between it and the grid
     local CELL_W, CELL_H, TILE_W = 98, 88, 90
@@ -264,6 +265,7 @@ local function BuildLook(page)
         picker.previewX = w - picker.pvW
         grid:SetWidth(picker.gridW)
         if picker.LayFamilies then picker.LayFamilies() end
+        if picker.LaySearch then picker.LaySearch() end      -- (14.0)
         if picker.SizePreview then picker.SizePreview(picker.pvW) end
         picker.pv:ClearAllPoints()
         picker.pv:SetPoint("TOPLEFT", page, "TOPLEFT", picker.previewX, -TOP)
@@ -290,21 +292,25 @@ local function BuildLook(page)
     -- (14.0) the buttons that show stand side by side, no gaps, and narrow together when the card is narrow
     local familyShown = { GLASS = true, FANTASY = true, CELESTIAL = true, FORCLASS = true, QUIZ = true }
     picker.familyShown = familyShown
+    -- (14.0) A label longer than that share (another language, or all eleven groups shown) makes its button
+    -- wider; when the row would then run past the card, every button gives way in proportion (O.RowWidths).
     function picker.LayFamilies()
-        local n = 0
-        for _, def in ipairs(FAMILIES) do if familyShown[def[1]] then n = n + 1 end end
-        local bw = math.max(60, math.min(110, math.floor((picker.width - (n - 1) * 6) / math.max(1, n))))
+        local shown = {}
+        for _, def in ipairs(FAMILIES) do if familyShown[def[1]] then shown[#shown + 1] = familyButtons[def[1]] end end
+        local n = #shown
+        local room = picker.width or 736
+        local bw = math.max(60, math.min(110, math.floor((room - (n - 1) * 6) / math.max(1, n))))
+        local wants = {}
+        for i, b in ipairs(shown) do wants[i] = math.max(bw, O.LabelWidth(b) + 16) end
+        local widths = O.RowWidths(wants, room, 6, 30)
         local x = 0
-        for _, def in ipairs(FAMILIES) do
-            local b = familyButtons[def[1]]
-            if familyShown[def[1]] then
-                b:SetWidth(bw)
-                b:ClearAllPoints()
-                b:SetPoint("TOPLEFT", x, 0)
-                x = x + bw + 6
-            end
+        for i, b in ipairs(shown) do
+            b:SetWidth(widths[i])
+            b:ClearAllPoints()
+            b:SetPoint("TOPLEFT", x, 0)
+            x = x + widths[i] + 6
         end
-        picker.familyWidth = bw
+        picker.familyWidth, picker.familyWidths, picker.familyRight = bw, widths, x - 6
     end
 
     -- (14.0) the second row: a search through every family, and the grouping by color
@@ -391,6 +397,27 @@ local function BuildLook(page)
     shadeBtn:SetPoint("LEFT", sortBtn, "RIGHT", 6, 0)
     O.Tip(shadeBtn, "Light or dark", "Click to show only the dark themes, only the light ones, or both. Your own theme turns light with Make lighter.")
     picker.sortButton, picker.shadeButton = sortBtn, shadeBtn
+    -- (14.0) the search row in the card's width: each button as wide as the longest of its labels (at least as
+    -- it was), the search box narrowing from 220 to 140 for them, then the buttons giving way in proportion
+    function picker.LaySearch()
+        local room = picker.width or 736
+        local function Want(b, labels, least)
+            local w = least
+            for _, def in ipairs(labels) do w = math.max(w, O.TextWidth(b, ns:Tr(def[2]), 12) + 16) end
+            return w
+        end
+        local buttons = { byColor, byMood, sortBtn, shadeBtn }
+        local wants = { Want(byColor, { { 0, "By color" } }, 100), Want(byMood, { { 0, "By mood" } }, 100), Want(sortBtn, SORTS, 110), Want(shadeBtn, SHADES, 120) }
+        local need = 18
+        for _, w in ipairs(wants) do need = need + w end
+        local sw = math.max(140, math.min(220, room - need - 8))
+        local widths = O.RowWidths(wants, room - sw - 8, 6, 40)
+        search:SetWidth(sw)
+        local right = sw + 8
+        for i, b in ipairs(buttons) do b:SetWidth(widths[i]); right = right + widths[i] + (i > 1 and 6 or 0) end
+        picker.searchWidth, picker.searchRight = sw, right
+        return right
+    end
     function picker.Sort(how)
         picker.sort = (how == "name" or how == "new") and how or "usual"
         sortBtn.text:SetText(ns:Tr(Label(SORTS, picker.sort)))
@@ -507,7 +534,7 @@ local function BuildLook(page)
 
     -- the preview column: a sample frame in the picked theme's colours, its name, its family's line, the two buttons
     local pv = CreateFrame("Frame", nil, page)
-    pv:SetSize(PV_W, 360)
+    pv:SetSize(PV_W, GRID_H)
     picker.pv = pv
     local sf = CreateFrame("Frame", nil, pv)
     sf:SetSize(PV_W, 104)
@@ -635,6 +662,21 @@ local function BuildLook(page)
         GameTooltip:Show()
     end)
     whyTip:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    -- (14.0) the button as wide as its label, but never more than 45% of the column, and the line the rest: at the
+    -- narrowest column (180) a long reason is cut short with "..." (the whole of it is on the mouse, whyTip) and a
+    -- long label is drawn smaller or cut, with the whole of it in its tooltip (CreateButton)
+    function picker.LayWhy(pw)
+        pw = tonumber(pw) or picker.pvW or PV_W
+        local ww = 0
+        if picker.reasonDoes then
+            ww = math.max(56, math.min(O.LabelWidth(why) + 14, math.floor(pw * 0.45)))
+            why:SetWidth(ww)
+            ww = ww + 6
+        end
+        pvNow:SetWidth(math.max(40, pw - ww))
+        picker.whyWidth, picker.nowWidth = ww, math.max(40, pw - ww)
+        return ww
+    end
     -- what the line and its button say: pure, so it can be looked at without the game
     function picker.ReasonRow(inUse)
         local r = inUse and ns.ThemeReason and ns:ThemeReason() or nil
@@ -780,7 +822,7 @@ local function BuildLook(page)
         return picker.compare
     end
     local back = ns:CreateButton(pv, "", PV_W, 24, function() picker.Back() end)
-    back:SetPoint("TOPLEFT", cmpBtn, "BOTTOMLEFT", 0, -8)
+    back:SetPoint("TOPLEFT", cmpBtn, "BOTTOMLEFT", 0, -8)    -- (picker.LayLower places it, and Classic accent beside it)
     back:Hide()
     picker.back = back
     -- (14.0, theme idea 97) a reworked favorite as it was: the accent it wore before 14.0 changed it
@@ -804,12 +846,12 @@ local function BuildLook(page)
         local showB, showC = back:IsShown() and true or false, classic:IsShown() and true or false
         local half = math.floor((pw - 6) / 2)
         back:ClearAllPoints(); classic:ClearAllPoints()
-        back:SetPoint("TOPLEFT", like, "BOTTOMLEFT", 0, -8)
+        back:SetPoint("TOPLEFT", cmpBtn, "BOTTOMLEFT", 0, -8)        -- (14.0: under Compare, which is under More like this)
         back:SetWidth((showB and showC) and half or pw)
-        if showB then classic:SetPoint("LEFT", back, "RIGHT", 6, 0) else classic:SetPoint("TOPLEFT", like, "BOTTOMLEFT", 0, -8) end
+        if showB then classic:SetPoint("LEFT", back, "RIGHT", 6, 0) else classic:SetPoint("TOPLEFT", cmpBtn, "BOTTOMLEFT", 0, -8) end
         classic:SetWidth((showB and showC) and half or pw)
         noteBox:ClearAllPoints()
-        noteBox:SetPoint("TOPLEFT", (showB or showC) and back or like, "BOTTOMLEFT", 0, -8)
+        noteBox:SetPoint("TOPLEFT", (showB and back) or (showC and classic) or cmpBtn, "BOTTOMLEFT", 0, -8)
         noteBox:SetWidth(pw)
     end
     -- the classic button and the note follow the picked theme
@@ -841,6 +883,7 @@ local function BuildLook(page)
             X.mpBack:SetWidth(bar); X.mp:SetWidth(math.floor(bar * (picker.mpShare or 0.51)))
         end
         if picker.LayLower then picker.LayLower(pw) end
+        if picker.LayWhy then picker.LayWhy(pw) end
     end
 
     -- (14.0, theme idea 84) your own health and mana, as they are now, in the sample's bars
@@ -855,7 +898,7 @@ local function BuildLook(page)
         picker.mpShare = (UnitPower and UnitPowerMax and Share(UnitPower, UnitPowerMax)) or 0.51
         return picker.hpShare, picker.mpShare
     end
-    local function V(x, col, a) x:SetVertexColor(col[1], col[2], col[3], a or 1) end   -- (also the Compare half below)
+    local function V(x, col, a) x:SetVertexColor(col[1], col[2], col[3], a or 1) end
     PaintSample = function(X, c, key)
         local a2 = (ns.Accent2Color and ns.Accent2Color(key, ns.themes[key] and ns.themes[key].accent, c.accent)) or c.accent
         V(X.edge, c.border); V(X.fill, c.bg); V(X.portEdge, c.border); V(X.port, c.plate)
@@ -934,18 +977,15 @@ local function BuildLook(page)
         if r then pvNow:SetText(r.line) end
         local why = picker.whyButton
         why.suiDoes = does
-        if does then
-            why.text:SetText(ns:Tr(does == "stop" and "Stop this" or "Go to that setting"))
-            why:SetWidth(does == "stop" and 84 or 128)
-        end
+        if does then why.text:SetText(ns:Tr(does == "stop" and "Stop this" or "Go to that setting")) end
         why:SetShown(does ~= nil)
-        pvNow:SetWidth(math.max(40, (picker.pvW or PV_W) - (does and (why:GetWidth() + 6) or 0)))
+        picker.LayWhy()
         -- (14.0, idea 26) the compared theme on the right half
         local other = picker.compare and ns:ThemeColors(picker.compare)
         if other then
             local o = other
             V(C.edge, o.border); V(C.fill, o.bg); V(C.split, c.border)
-            V(C.hpBack, o.border, 0.55); V(C.hp, o.accent); V(C.mpBack, o.border, 0.55); V(C.mp, o.accent, 0.6)
+            V(C.hpBack, o.border, 0.55); V(C.hp, o.accent); V(C.mpBack, o.border, 0.55); V(C.mp, (ns.Accent2Color and ns.Accent2Color(picker.compare, ns.themes[picker.compare].accent, o.accent)) or o.accent, 0.85)
             V(C.plateEdge, o.border); V(C.plate, o.plate)
             C.who:SetText(ns:ThemeName(picker.compare, "short"))
             C.who:SetTextColor(o.accent[1], o.accent[2], o.accent[3])
@@ -1285,11 +1325,10 @@ local function BuildLook(page)
         return false
     end
     page.Shade, page.Match, page.FromClass, page.Reset = Shade, Match, FromClass, Reset
-    local toolX = 0
+    local tools = {}
     local function Tool(label, w, fn, tip)
         local b = ns:CreateButton(page, label, w, 24, fn)
-        b:SetPoint("TOPLEFT", toolX, EY - 88)
-        toolX = toolX + w + 6
+        tools[#tools + 1] = b
         b:HookScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
             GameTooltip:AddLine(ns:Tr(label))
@@ -1304,6 +1343,20 @@ local function BuildLook(page)
     Tool("Match these to my accent", 196, function() Match() end, "Makes a panel and a rim that go with your accent color: a whole palette from one color.")
     Tool("From my class color", 164, function() FromClass() end, "Your class color as the accent, with a panel and a rim to match.")
     local reset = Tool("Reset", 86, function() Reset() end, "Back to how this theme was when you opened it this session.")
+    -- (14.0) the five side by side, each as wide as its label needs (at least as wide as in English), and all of
+    -- them narrowed together if that would run past the page's 736 pixels (German and Russian labels are longer)
+    do
+        local wants = {}
+        for i, b in ipairs(tools) do wants[i] = math.max(b.suiW or 80, O.LabelWidth(b) + 16) end
+        local widths = O.RowWidths(wants, 736, 6, 40)
+        local x = 0
+        for i, b in ipairs(tools) do
+            b:SetWidth(widths[i])
+            b:SetPoint("TOPLEFT", x, EY - 88)
+            x = x + widths[i] + 6
+        end
+        page.toolRowWidth = x - 6
+    end
 
     local nameBox = ns:CreateEditBox(page, 330, 24, "Name for your theme, or a theme string to import")
     nameBox:SetPoint("TOPLEFT", 0, EY - 120)
@@ -1876,6 +1929,11 @@ function BuildColors(page)
         Changed()
     end))
     resetAll:SetPoint("LEFT", reset, "RIGHT", 10, 0)
+    -- (14.0) as wide as their labels ("Diese Klasse zurücksetzen"), within the 736 pixels the page has
+    local wants = {}
+    for i, b in ipairs({ wheel, reset, resetAll }) do wants[i] = math.max(130, O.LabelWidth(b) + 16) end
+    local widths = O.RowWidths(wants, 736 - X, 10, 60)
+    wheel:SetWidth(widths[1]); reset:SetWidth(widths[2]); resetAll:SetWidth(widths[3])
 
     page.Refresh = Paint
     Paint()

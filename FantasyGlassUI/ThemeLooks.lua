@@ -486,14 +486,15 @@ function ns.CharThemeLogin()
     local mine = ns:CharTheme()
     local db = ns.db
     if not (mine and db) or ns.charThemeShared then return nil end
-    -- (14.0) the profile's holiday and rule notes go aside with its theme: a holiday or a rule worn now
-    -- remembers this character's theme under it, never writing it into the profile's (fixed: a holiday at
-    -- login kept this character's theme as the profile's one to come back to)
-    ns.charThemeShared = { db.theme, db.accent, db.themeHome, season = db.themeBeforeSeason, ruleWorn = db.themeRuleWorn, ruleBefore = db.themeBeforeRule }
-    db.themeBeforeSeason, db.themeRuleWorn, db.themeBeforeRule = nil, nil, nil
+    -- (14.0) the profile's own pair goes aside, never a holiday's or a rule's worn over it, and their notes are
+    -- cleared: a holiday or a rule worn now remembers this character's theme under it, never writing it into the
+    -- profile's (fixed: a holiday at login kept this character's theme as the profile's one to come back to)
+    local key, accent = ns.OwnThemePair(db)
+    ns.charThemeShared = { key, accent, db.themeHome, db.themeHomeAccent }
     db.theme = mine[1]
     db.accent = type(mine[2]) == "string" and mine[2] or (ns.themes[mine[1]].accent or db.accent)
-    if db.themeHome ~= nil then db.themeHome = mine[1] end
+    if db.themeHome ~= nil then db.themeHome, db.themeHomeAccent = mine[1], db.accent end
+    db.themeBeforeRule, db.themeRuleWorn, db.themeBeforeSeason, db.accentBeforeSeason = nil, nil, nil, nil
     if ns.NoteThemeSource then ns:NoteThemeSource("char") end          -- (14.0) ThemeReason.lua
     return mine[1]
 end
@@ -504,17 +505,36 @@ function ns.NoteCharTheme()
     if not (mine and db) or ns.placeSwitching then return end
     mine[1], mine[2] = db.theme, db.accent
 end
--- The theme this character would come back to (not a holiday's, not a place's).
-local function OwnNow()
-    local db = ns.db
-    local key = db.theme
+-- The theme this character would come back to (not a holiday's, not a rule's, not a place's).
+-- Resolve the permanent pair without persisting an automatic override. (14.0: ThemeReason.lua asks this too;
+-- fixed: logging out while a rule held made the rule's theme this character's)
+function ns.OwnThemePair(db)
+    db = db or ns.db
+    local key, accent = db.theme, db.accent
+    local function take(k, a)
+        if type(k) == "string" and ns.themes[k] then key, accent = k, a or ns.themes[k].accent or accent end
+    end
     local t = key and ns.themes[key]
-    if t and t.season and type(db.themeBeforeSeason) == "string" and ns.themes[db.themeBeforeSeason] then key = db.themeBeforeSeason end
-    -- (14.0) nor a theme rule's (fixed: logging out while a rule held made the rule's theme this character's)
+    if t and t.season then take(db.themeBeforeSeason, db.accentBeforeSeason) end
     local before = db.themeBeforeRule
-    if db.themeRuleWorn and db.themeRuleWorn == db.theme and type(before) == "table" and ns.themes[before[1] or ""] then key = before[1] end
-    if db.themeByPlace and type(db.themeHome) == "string" and ns.themes[db.themeHome] then key = db.themeHome end
-    return key
+    if key == db.themeRuleWorn and type(before) == "table" then take(before[1], before[2]) end
+    if db.themeByPlace then take(db.themeHome, db.themeHomeAccent or (db.themeHome == key and accent or nil)) end
+    return key, accent
+end
+-- (14.0) The other way round: a permanent pair put back under the holiday's, rule's or place's theme worn now,
+-- so that one keeps its place (ns.THEME_SOURCES). Returns false when nothing automatic is worn: wear it.
+function ns.SetOwnThemePair(db, key, accent)
+    local t = ns.themes[db.theme or ""]
+    if t and t.season and type(db.themeBeforeSeason) == "string" then
+        db.themeBeforeSeason, db.accentBeforeSeason = key, accent
+    elseif db.themeRuleWorn and db.themeRuleWorn == db.theme and type(db.themeBeforeRule) == "table" then
+        db.themeBeforeRule = { key, accent }
+    elseif db.themeByPlace and type(db.themeHome) == "string" and db.themeHome ~= db.theme then
+        db.themeHome, db.themeHomeAccent = key, accent
+    else
+        return false
+    end
+    return true
 end
 -- Logging out (or /reload): the profile's own theme back, this character's kept for next time.
 function ns.CharThemeLogout()
@@ -522,10 +542,10 @@ function ns.CharThemeLogout()
     local shared = ns.charThemeShared
     local db = ns.db
     if not (mine and shared and db) then return false end
-    mine[1] = OwnNow() or mine[1]
-    mine[2] = db.accent
-    db.theme, db.accent, db.themeHome = shared[1], shared[2], shared[3]
-    db.themeBeforeSeason, db.themeRuleWorn, db.themeBeforeRule = shared.season, shared.ruleWorn, shared.ruleBefore     -- (14.0)
+    local key, accent = ns.OwnThemePair(db)
+    mine[1], mine[2] = key or mine[1], accent or mine[2]
+    db.theme, db.accent, db.themeHome, db.themeHomeAccent = shared[1], shared[2], shared[3], shared[4]
+    db.themeBeforeRule, db.themeRuleWorn, db.themeBeforeSeason, db.accentBeforeSeason = nil, nil, nil, nil
     ns.charThemeShared = nil
     return true
 end
@@ -540,13 +560,15 @@ function ns:ToggleCharTheme()
         root.charThemes[me] = nil
         local shared = ns.charThemeShared
         ns.charThemeShared = nil
-        if shared and type(shared[1]) == "string" and ns.themes[shared[1]] and shared[1] ~= db.theme then
-            return false, ns:UseTheme(shared[1], shared[2])
+        if shared and type(shared[1]) == "string" and ns.themes[shared[1]] then
+            if ns.SetOwnThemePair(db, shared[1], shared[2]) then return false end   -- (14.0: a holiday, rule or place keeps its theme on)
+            if shared[1] ~= db.theme or shared[2] ~= db.accent then return false, ns:UseTheme(shared[1], shared[2]) end
         end
         return false
     end
-    root.charThemes[me] = { OwnNow() or db.theme or "SMOKE", db.accent }
-    ns.charThemeShared = { db.theme, db.accent, db.themeHome, season = db.themeBeforeSeason, ruleWorn = db.themeRuleWorn, ruleBefore = db.themeBeforeRule }
+    local key, accent = ns.OwnThemePair(db)
+    root.charThemes[me] = { key or db.theme or "SMOKE", accent }
+    ns.charThemeShared = { key, accent, db.themeHome, db.themeHomeAccent }
     return true
 end
 do

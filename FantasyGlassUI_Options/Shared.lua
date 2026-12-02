@@ -167,3 +167,44 @@ function O.ShowThemeSwatch(s, key)
     s.halo:SetVertexColor(c.accent[1], c.accent[2], c.accent[3], 0.5)
     s.rune:SetShown(c.style == "CELESTIAL"); s.halo:SetShown(c.style == "CELESTIAL")
 end
+
+-- (14.0) How wide words are at a size, in the lettering of `owner` (a button or a page): measured on a hidden
+-- ruler under it, or about 0.55 of the size a letter (letters, not bytes) where the game can't say.
+function O.TextWidth(owner, text, size)
+    text = type(text) == "string" and text or ""
+    size = tonumber(size) or 12
+    local ruler = type(owner) == "table" and rawget(owner, "suiRuler")
+    if not ruler and type(owner) == "table" and owner.CreateFontString then
+        ruler = owner:CreateFontString(nil, "OVERLAY")
+        if ruler and ruler.Hide then ruler:Hide() end
+        rawset(owner, "suiRuler", ruler)
+    end
+    if ruler and ruler.SetText and ruler.GetStringWidth then
+        ns:Font(ruler, size)
+        pcall(ruler.SetText, ruler, text)
+        local ok, w = pcall(ruler.GetStringWidth, ruler)
+        if ok and type(w) == "number" and not ns:IsSecret(w) and w > 0 then return math.ceil(w) end
+    end
+    local plain = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+    local _, letters = plain:gsub("[^\128-\191]", "")
+    return math.ceil(letters * size * 0.55 * (tonumber(ns.fontScale) or 1))
+end
+-- (14.0) A button's label at its full size (CreateButton draws a label too long for its button smaller).
+function O.LabelWidth(b)
+    local t = b and b.text
+    local ok, text = false, nil
+    if t and t.GetText then ok, text = pcall(t.GetText, t) end
+    return O.TextWidth(b, ok and text or "", 12)
+end
+-- (14.0) Widths for a row of buttons that want `wants` pixels each, `gap` apart, in `room` pixels: as wanted
+-- when they fit; otherwise each narrowed in proportion, never under `least` (CreateButton then draws a label
+-- smaller, down to 9 points, or cuts it short with the whole of it in its tooltip). Pure: the tests read it.
+function O.RowWidths(wants, room, gap, least)
+    local n, sum = #wants, 0
+    for _, w in ipairs(wants) do sum = sum + w end
+    local free = (tonumber(room) or 0) - (gap or 0) * math.max(0, n - 1)
+    local k = (sum > free and sum > 0) and math.max(0, free) / sum or 1
+    local out = {}
+    for i, w in ipairs(wants) do out[i] = math.max(least or 1, math.floor(w * k)) end
+    return out, k
+end

@@ -1233,6 +1233,8 @@ UpdatePower = function(f)
             if c and c.r then r, g, b = c.r, c.g, c.b end
             if ns.themeLight then f.ppct:SetTextColor(r * 0.5, g * 0.5, b * 0.5)          -- (14.0) and darkened on a light one
             else f.ppct:SetTextColor(r + (1 - r) * 0.45, g + (1 - g) * 0.45, b + (1 - b) * 0.45) end
+            local light = ns.themeLight and true or false
+            if rawget(f, "ppctShadeLight") ~= light then f.ppctShadeLight = light; ns.PlainShadow(f.ppct) end    -- (14.0: the shadow for its new color, once per switch)
         end
     end
 end
@@ -1249,7 +1251,9 @@ local function UpdateInfo(f)
     if f.showcase == true then return end
     local u = f.unit
     f.health:SetStatusBarColor(ns.ThemeBar(UnitColor(u)))
-    f.name:SetText(ns.SafeUnitName(u, UnitName(u) or ""))      -- (14.0: "You" in streamer mode)
+    local name = ns.SafeUnitName(u, UnitName(u) or "")
+    local shown = f.name:GetText()
+    if Secret(name) or Secret(shown) or name ~= shown then f.name:SetText(name) end      -- (14.0: "You" in streamer mode)
     if f.level then
         local lvl = UnitLevel(u)
         if Secret(lvl) then
@@ -1901,7 +1905,7 @@ local function CreateUnit(key, unit, w, h, opt)
             f.ppctInline = true
         end
         f.ppctInlineBase = f.ppctInline
-        if f.ppct.SetShadowOffset and not ns.themeLight then f.ppct:SetShadowOffset(1, -1); f.ppct:SetShadowColor(0, 0, 0, 1) end   -- readable on any color (14.0: a light theme keeps its pale one)
+        ns.PlainShadow(f.ppct)                               -- readable on any color (14.0: a light theme's pale one, and it follows a theme switch)
     end
     local anchor, ax = layer, 6
     if opt.level then
@@ -2062,18 +2066,21 @@ ns:NewModule("unitFrames", function()
 
     -- target-of-target (and the focus's target) get no events of their own: refresh them a few times a second
     local tacc = 0
+    local polled = { tot, focusTarget or false }
     local poll = CreateFrame("Frame")
     poll:SetScript("OnUpdate", ns:Guard("Unit frames", function(_, e)
         tacc = tacc + e
         if tacc < 0.25 then return end
         tacc = 0
-        for _, f in ipairs({ tot, focusTarget or false }) do
+        local started = ns.VisualProfileBegin and ns.VisualProfileBegin()
+        for _, f in ipairs(polled) do
             if f and f:IsShown() then
                 UpdateInfo(f); UpdateHealth(f)
                 local key = ScVitalsKey(f.unit)                -- (14.0: a new unit there: its picture in the diamond)
                 if key ~= f.scPictureKey then f.scPictureKey = key; pcall(UpdatePortrait, f) end
             end
         end
+        if started and ns.VisualProfileEnd then ns.VisualProfileEnd("Target-of-target refresh", started) end
     end))
 
     -- Combo points: a five-segment bar that takes the raw value

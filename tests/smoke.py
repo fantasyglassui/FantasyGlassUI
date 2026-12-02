@@ -13257,7 +13257,8 @@ try("14.0: theme rules: the first rule that holds wins, yours returns after, and
     local db = ns.db
     local keep = { theme = db.theme, accent = db.accent, themeRules = db.themeRules, themeRuleList = db.themeRuleList, themeRuleWorn = db.themeRuleWorn,
                    themeBeforeRule = db.themeBeforeRule, themeBefore = db.themeBefore, recentThemes = db.recentThemes, seasonalThemes = db.seasonalThemes,
-                   themeBeforeSeason = db.themeBeforeSeason, themeByPlace = db.themeByPlace, themeHome = db.themeHome }
+                   themeBeforeSeason = db.themeBeforeSeason, themeByPlace = db.themeByPlace, themeHome = db.themeHome,
+                   themeHomeAccent = db.themeHomeAccent, accentBeforeSeason = db.accentBeforeSeason }
     local realState, realCombat = ns.ThemeRuleState, env.InCombatLockdown
     local keepNs = { ns.themeRuleSeen, ns.themeRuleHeld, ns.themeRuleYield }
     local ok, err = pcall(function()
@@ -13314,7 +13315,7 @@ try("14.0: theme rules: the first rule that holds wins, yours returns after, and
     ns.ThemeRuleState, env.InCombatLockdown = realState, realCombat
     ns.themeRuleSeen, ns.themeRuleHeld, ns.themeRuleYield = keepNs[1], keepNs[2], keepNs[3]
     for k in pairs({ theme = 1, accent = 1, themeRules = 1, themeRuleList = 1, themeRuleWorn = 1, themeBeforeRule = 1, themeBefore = 1, recentThemes = 1,
-                     seasonalThemes = 1, themeBeforeSeason = 1, themeByPlace = 1, themeHome = 1 }) do db[k] = keep[k] end
+                     seasonalThemes = 1, themeBeforeSeason = 1, themeByPlace = 1, themeHome = 1, themeHomeAccent = 1, accentBeforeSeason = 1 }) do db[k] = keep[k] end
     pcall(ns.Retheme, ns)
     if not ok then error(err) end
     if type(ns.ThemeRulesCommand) ~= "function" then error("no /fgui themerules") end
@@ -13909,7 +13910,7 @@ try("14.0: why this theme is on: one answer for the holiday, the rules, the plac
     if not (A and B and C and P) then error("the family needs four themes for this test") end
     local db = ns.db
     local KEYS = { "theme", "accent", "themeRules", "themeRuleList", "themeRuleWorn", "themeBeforeRule", "themeBefore", "recentThemes", "seasonalThemes",
-                   "themeBeforeSeason", "themeByPlace", "themeHome", "placeThemes", "windowThemes", "accentFrom" }
+                   "themeBeforeSeason", "themeByPlace", "themeHome", "placeThemes", "windowThemes", "accentFrom", "themeHomeAccent", "accentBeforeSeason" }
     local keep = {}
     for _, k in ipairs(KEYS) do keep[k] = db[k] end
     local keepNs = { ns.themeRuleSeen, ns.themeRuleHeld, ns.themeRuleYield, ns.themeRuleIndex, ns.themeSource, ns.charThemeShared, ns.root.charThemes, ns.themeRulePending, ns.placePending }
@@ -14008,7 +14009,10 @@ try("14.0: why this theme is on: one answer for the holiday, the rules, the plac
         ns.CharThemeLogin(); ns:CheckSeason(10, 31)
         if db.theme ~= "S_HALLOW" or db.themeBeforeSeason ~= C then error("the character's theme under the holiday") end
         ns.CharThemeLogout()
-        if db.themeBeforeSeason ~= P or ns:CharTheme()[1] ~= C then error("the profile's theme to come back to: " .. tostring(db.themeBeforeSeason)) end
+        -- (the profile keeps its own pair, the holiday's note cleared; the next login's holiday check puts it on over P again)
+        if db.theme ~= P or db.themeBeforeSeason ~= nil or ns:CharTheme()[1] ~= C then error("the profile's theme to come back to: " .. tostring(db.theme)) end
+        ns:CheckSeason(10, 31)
+        if db.theme ~= "S_HALLOW" or db.themeBeforeSeason ~= P then error("the holiday again, over the profile's: " .. tostring(db.themeBeforeSeason)) end
         db.seasonalThemes, db.themeBeforeSeason = false, nil
         ns.root.charThemes = {}
         -- the rest of the picture: a window's own theme and the accent's source

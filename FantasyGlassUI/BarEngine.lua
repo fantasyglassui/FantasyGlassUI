@@ -251,13 +251,21 @@ local function ApplyState(b, a)
     local okU, usable, noMana = pcall(C_ActionBar.IsUsableAction, a)
     local okR, inRange = pcall(C_ActionBar.IsActionInRange, a)
     local Tint = ns.ButtonTint                                -- (14.0: the theme's colors for each state; ActionBars.lua)
-    if okR and inRange == false and not ns:IsSecret(inRange) then b.icon:SetVertexColor(Tint("range"))
-    elseif okU and not ns:IsSecret(usable) and usable then b.icon:SetVertexColor(1, 1, 1)
-    elseif okU and not ns:IsSecret(noMana) and noMana then b.icon:SetVertexColor(Tint("mana"))
-    elseif okU and not ns:IsSecret(usable) then b.icon:SetVertexColor(Tint("no"))
-    else b.icon:SetVertexColor(1, 1, 1) end
-    local cur = C_ActionBar.IsCurrentAction(a) or C_ActionBar.IsAutoRepeatAction(a)
-    if b.suiLit and not ns:IsSecret(cur) then b.suiLit:SetShown(cur and true or false) end
+    local r, g, blue = 1, 1, 1
+    if okR and not ns:IsSecret(inRange) and inRange == false then r, g, blue = Tint("range")
+    elseif okU and not ns:IsSecret(usable) and usable then -- white
+    elseif okU and not ns:IsSecret(noMana) and noMana then r, g, blue = Tint("mana")
+    elseif okU and not ns:IsSecret(usable) then r, g, blue = Tint("no") end
+    local cr, cg, cb
+    if b.icon.GetVertexColor then cr, cg, cb = b.icon:GetVertexColor() end
+    if ns:IsSecret(cr) or ns:IsSecret(cg) or ns:IsSecret(cb) or cr ~= r or cg ~= g or cb ~= blue then
+        b.icon:SetVertexColor(r, g, blue)
+    end
+    local current, repeating = C_ActionBar.IsCurrentAction(a), C_ActionBar.IsAutoRepeatAction(a)
+    if b.suiLit and not ns:IsSecret(current) and not ns:IsSecret(repeating) then
+        local lit = current and true or repeating and true or false
+        if not b.suiLit.IsShown or not ns.Is(b.suiLit:IsShown(), lit) then b.suiLit:SetShown(lit) end
+    end
 end
 function engine.UpdateState(b)
     local a = b.suiHas and ActionOf(b)
@@ -279,7 +287,7 @@ function engine.ActionSpell(a)
     return type(id) == "number" and id or nil
 end
 local function Overlayed(id)
-    local check = C_SpellActivationOverlay and C_SpellActivationOverlay.IsSpellOverlayed or _G.IsSpellOverlayed
+    local check = C_SpellActivationOverlay and C_SpellActivationOverlay.IsSpellOverlayed
     if not (id and check) then return false end
     local ok, lit = pcall(check, id)
     return ok and ns.Yes(lit) or false
@@ -382,14 +390,18 @@ end
 -- (only the buttons on screen: a bar that is off or hidden by its visibility rules is brought up to
 -- date the moment it shows)
 local function UpdateAllButtons()
+    local started = ns.VisualProfileBegin and ns.VisualProfileBegin()
     for _, b in ipairs(engine.all) do
         if b:IsVisible() then pcall(engine.UpdateButton, b) end
     end
+    if started and ns.VisualProfileEnd then ns.VisualProfileEnd("Action bar refresh", started) end
 end
 local function UpdateAllStates()
+    local started = ns.VisualProfileBegin and ns.VisualProfileBegin()
     for _, b in ipairs(engine.all) do
         if b.suiHas and b:IsVisible() then pcall(engine.UpdateState, b) end
     end
+    if started and ns.VisualProfileEnd then ns.VisualProfileEnd("Action bar state", started) end
 end
 engine.UpdateAll = UpdateAllButtons
 do
@@ -407,7 +419,7 @@ do
         if event == "UPDATE_BINDINGS" or event == "PLAYER_ENTERING_WORLD" then
             for _, b in ipairs(engine.all) do pcall(engine.UpdateHotkey, b) end
         end
-        if event == "ACTIONBAR_SLOT_CHANGED" and type(arg) == "number" and arg > 0 then
+        if event == "ACTIONBAR_SLOT_CHANGED" and type(arg) == "number" and not ns:IsSecret(arg) and arg > 0 then
             for _, b in ipairs(engine.all) do if ActionOf(b) == arg then pcall(engine.UpdateButton, b) end end
             return
         end

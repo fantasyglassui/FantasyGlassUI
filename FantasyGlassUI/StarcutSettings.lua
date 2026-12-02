@@ -169,6 +169,7 @@ function ns:ApplyStarcut()
     end
     if ns.ApplyStarcutScope then pcall(ns.ApplyStarcutScope, ns) end
     ns:ApplyFrameStyle()
+    if ns.StarcutFacetTick then ns.StarcutFacetTick() end
     return true
 end
 
@@ -470,7 +471,7 @@ function ns.StarcutHelpLines()
     return out
 end
 function ns:ShowStarcutHelp()
-    return ns:ShowList("StarcutHelp", "Starcut help", ns.StarcutHelpLines(), "Click a line in color to go there. /fgui starcut help opens this page.", 640, 480)
+    return ns:ShowList("StarcutHelp", "Starcut help", ns.StarcutHelpLines(), "Click a line in color to go there. /fgui starcut help opens this page.", 700, 480)   -- (14.0: 700, so a long line fits its two in German and Russian)
 end
 
 -- Report a problem: the data line in English, the sentence translated.

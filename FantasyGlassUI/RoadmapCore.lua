@@ -61,6 +61,30 @@ local recoveryState = {}
 local mode = "normal"
 local interval = { normal = 1, light = 3, adaptive = 1 }
 local factor = 1
+-- Only decorative work uses this multiplier; combat data and core updates keep their cadence.
+function ns.VisualUpdateFactor() return math.max(1, math.min(3, factor)) end
+-- Only active during an explicitly started release benchmark. Fixed call-site names,
+-- no player data, no per-call history, no permanent profiling overhead.
+local visualStats
+function H.visualProfileStart()
+    visualStats = {}
+    ns.VisualProfileBegin = function() return R.number(R.ask(debugprofilestop)) end
+    ns.VisualProfileEnd = function(key, started)
+        if not started then return end
+        local now = R.number(R.ask(debugprofilestop))
+        if not now or now < started then return end
+        local v = visualStats[key] or { calls = 0, ms = 0, maxMS = 0 }
+        visualStats[key] = v
+        local elapsed = now - started
+        v.calls, v.ms, v.maxMS = v.calls + 1, v.ms + elapsed, math.max(v.maxMS, elapsed)
+    end
+end
+function H.visualProfileStop()
+    ns.VisualProfileBegin, ns.VisualProfileEnd = nil, nil
+    local result = visualStats
+    visualStats = nil
+    return result or {}
+end
 function H.recovery(enabled)
     if enabled ~= nil then recovery = enabled == true end
     return recovery
