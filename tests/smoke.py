@@ -1679,7 +1679,7 @@ try("Talent tree", function()
 end)
 try("Theme palette", function()
     local function lum(c) return c[1] * 0.30 + c[2] * 0.59 + c[3] * 0.11 end
-    if #ns.themeOrder ~= 143 then error("expected 143 built-in themes, found " .. #ns.themeOrder) end
+    if #ns.themeOrder ~= 186 then error("expected 186 built-in themes, found " .. #ns.themeOrder) end
     local seen = {}
     for _, key in ipairs(ns.themeOrder) do
         if seen[key] then error("theme listed twice: " .. key) end
@@ -1738,7 +1738,7 @@ try("Setup offers every theme", function()
         local th = ns.themes[key]
         if not th.custom then if th.style == "GLASS" then glass = glass + 1 elseif th.style == "CELESTIAL" then celestial = celestial + 1 else fantasy = fantasy + 1 end end
     end
-    if glass ~= 45 or fantasy ~= 52 or celestial ~= 46 then error("expected 45 + 52 + 46 themes, found " .. glass .. " + " .. fantasy .. " + " .. celestial) end
+    if glass ~= 61 or fantasy ~= 69 or celestial ~= 56 then error("expected 61 + 69 + 56 themes, found " .. glass .. " + " .. fantasy .. " + " .. celestial) end
     -- (a family no longer has to fit four rows: the setup's grid scrolls, which is tested further down)
     ns.db.theme, ns.db.accent = "SMOKE", "AZURE"; ns:Retheme()
     ns:ShowSetup()
@@ -2172,7 +2172,7 @@ try("Look tab sections", function()
     local pk = page.themePicker
     local function listOf(fam) pk.family = fam; pk.Draw(); local out = {}; for i, k in ipairs(pk.list) do out[i] = k end return out end
     local glass, fantasy, skyG = listOf("GLASS"), listOf("FANTASY"), listOf("CELESTIAL")
-    if #glass ~= 45 or #fantasy ~= 52 or #skyG ~= 46 then error("expected 45 glass, 52 fantasy and 46 celestial tiles, got " .. #glass .. ", " .. #fantasy .. " and " .. #skyG) end
+    if #glass ~= 61 or #fantasy ~= 69 or #skyG ~= 56 then error("expected 61 glass, 69 fantasy and 56 celestial tiles, got " .. #glass .. ", " .. #fantasy .. " and " .. #skyG) end
     for _, k in ipairs(glass) do if ns.themes[k].style ~= "GLASS" then error("a fantasy theme is under Glass: " .. k) end end
     for _, k in ipairs(fantasy) do if ns.themes[k].style == "GLASS" or ns.themes[k].style == "CELESTIAL" or ns.themes[k].custom then error("wrong theme under Fantasy: " .. k) end end
     for _, k in ipairs(skyG) do if ns.themes[k].style ~= "CELESTIAL" then error("wrong theme under Celestial: " .. k) end end
@@ -2185,7 +2185,7 @@ try("Look tab sections", function()
     page.Refresh()
     local mine = listOf("MINE")
     if #mine ~= 1 or mine[1] ~= key then error("your own theme should be listed under Your themes") end
-    if #listOf("FANTASY") ~= 52 then error("your own fantasy theme must not be listed under Fantasy as well") end
+    if #listOf("FANTASY") ~= 69 then error("your own fantasy theme must not be listed under Fantasy as well") end
     ns:DeleteCustomTheme("Mine Own"); page.Refresh()
     -- the panel behind the action bars starts off, and the switch reaches the bars
     if ns.defaults.barPanel ~= false then error("the action bar panel should start off") end
@@ -10198,6 +10198,45 @@ try("14.0: the theme picker previews on hover, says a theme's own few words, and
     ns.db.theme, ns.db.accent, ns.db.recentThemes = keepTheme, keepAccent, keepRecent
     ns:Retheme()
     pk.family = "GLASS"; pk.Draw()
+end)
+try("14.0: the elements, moods, races, factions and more zones and dungeons are themes, each in its family", function()
+    local want = {
+        GLASS = { "HOLYLIGHT", "NATURE", "E_FIRE", "E_WATER", "E_EARTH", "E_AIR", "CALM", "BOLD", "GNOME", "FERALAS", "AZSHARA", "DUNMOROGH", "DUSTWALLOW", "BLACKFATHOM", "WAILING", "MARAUDON" },
+        FANTASY = { "LIBRARY", "COSY", "ALLIANCE", "HORDE", "HUMAN", "DWARF", "ORC", "TROLL", "TAUREN", "WESTFALL", "HINTERLANDS", "DEADMINES", "SCARLETMON", "SCHOLOMANCE", "STRATHOLME", "ULDAMAN", "GNOMEREGAN" },
+        CELESTIAL = { "C_QUIET", "C_CAMPFIRE", "C_NIGHTELF", "C_UNDEAD", "C_SKYBORNE", "C_DUSKWOOD", "C_DARKSHORE", "C_MOONGLADE", "C_BLASTED", "C_SHADOWFANG" },
+    }
+    local place = {}
+    for i, k in ipairs(ns.themeOrder) do place[k] = i end
+    local last = { GLASS = "GCLASS", FANTASY = "CLASS", CELESTIAL = "CCLASS" }
+    for family, keys in pairs(want) do
+        for _, k in ipairs(keys) do
+            local t = ns.themes[k]
+            if type(t) ~= "table" or type(t.bg) ~= "table" then error(k .. " is not a theme") end
+            if (t.style or "FANTASY") ~= family then error(k .. " is in the wrong family: " .. tostring(t.style)) end
+            if not place[k] or place[k] > place[last[family]] then error(k .. " is not listed before its family's class theme") end
+            if t.name:sub(1, #family + 1):lower() ~= family:lower() .. ":" or not t.name:find(" %(.+%)$") then error(k .. " is named " .. t.name) end
+            if family == "FANTASY" then
+                local _, art = ns.CornerArt(k)
+                local _, material = ns.MaterialArt(k)
+                if not art then error(k .. " has no corner piece of its own") end
+                if material == "leather" then error(k .. " has no material of its own") end
+            else
+                local _, art = ns.CornerArt(k)
+                if art then error(k .. " is not a Fantasy theme but has a corner piece") end
+            end
+            if family == "CELESTIAL" and ns.SkyFeature(k) == nil then error(k .. " has no sky feature") end
+        end
+    end
+    for key, feature in pairs({ C_QUIET = 0, C_NIGHTELF = 0, C_DUSKWOOD = 0, C_MOONGLADE = 0, C_SHADOWFANG = 0, C_UNDEAD = 1, C_DARKSHORE = 1, C_BLASTED = 2, C_CAMPFIRE = 3, C_SKYBORNE = 3 }) do
+        if ns.SkyFeature(key) ~= feature then error(key .. " sky feature " .. tostring(ns.SkyFeature(key)) .. ", wanted " .. feature) end
+    end
+    if ns.SkyFeature("C_DUSK") ~= 2 or ns.SkyFeature("C_POLARIS") ~= nil then error("the older skies changed") end
+    -- the two factions wear their colors: blue ground and gold for the Alliance, red ground for the Horde
+    local a, h = ns.themes.ALLIANCE, ns.themes.HORDE
+    if not (a.bg[3] > a.bg[1] * 2 and a.accent == "GOLD") then error("the Alliance is not blue and gold") end
+    if not (h.bg[1] > h.bg[3] * 2 and h.accent == "SCARLET") then error("the Horde is not red") end
+    -- nothing seasonal among them (they never come and go by date)
+    for _, keys in pairs(want) do for _, k in ipairs(keys) do if ns.themes[k].season then error(k .. " must not be seasonal") end end end
 end)
 try("14.0: each Celestial theme has its own constellation, neighbours differ, and a switch redraws it", function()
     if type(ns.ThemeConstellation) ~= "function" or type(ns.SetConstellation) ~= "function" then error("no constellation helpers") end

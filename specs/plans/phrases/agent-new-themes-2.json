@@ -1,0 +1,432 @@
+{
+ "Glass: Holy Light (white gold)": [
+  "Glas: Heiliges Licht (Weißgold)",
+  "Verre : Lumière sacrée (or blanc)",
+  "Cristal: Luz Sagrada (oro blanco)",
+  "Стекло: Свет (белое золото)",
+  "Vidro: Luz Sagrada (ouro branco)",
+  "Vetro: Luce Sacra (oro bianco)",
+  "유리: 성스러운 빛 (백금빛)",
+  "玻璃：圣光（白金）"
+ ],
+ "Glass: Nature (moss and bark)": [
+  "Glas: Natur (Moos und Rinde)",
+  "Verre : Nature (mousse et écorce)",
+  "Cristal: Naturaleza (musgo y corteza)",
+  "Стекло: Природа (мох и кора)",
+  "Vidro: Natureza (musgo e casca)",
+  "Vetro: Natura (muschio e corteccia)",
+  "유리: 자연 (이끼와 나무껍질)",
+  "玻璃：自然（苔藓与树皮）"
+ ],
+ "Glass: Fire (flame and soot)": [
+  "Glas: Feuer (Flamme und Ruß)",
+  "Verre : Feu (flamme et suie)",
+  "Cristal: Fuego (llama y hollín)",
+  "Стекло: Огонь (пламя и сажа)",
+  "Vidro: Fogo (chama e fuligem)",
+  "Vetro: Fuoco (fiamma e fuliggine)",
+  "유리: 불 (불꽃과 그을음)",
+  "玻璃：火（火焰与烟灰）"
+ ],
+ "Glass: Water (clear spring)": [
+  "Glas: Wasser (klare Quelle)",
+  "Verre : Eau (source claire)",
+  "Cristal: Agua (manantial claro)",
+  "Стекло: Вода (чистый родник)",
+  "Vidro: Água (nascente clara)",
+  "Vetro: Acqua (sorgente limpida)",
+  "유리: 물 (맑은 샘)",
+  "玻璃：水（清泉）"
+ ],
+ "Glass: Earth (clay and stone)": [
+  "Glas: Erde (Lehm und Stein)",
+  "Verre : Terre (argile et pierre)",
+  "Cristal: Tierra (arcilla y piedra)",
+  "Стекло: Земля (глина и камень)",
+  "Vidro: Terra (argila e pedra)",
+  "Vetro: Terra (argilla e pietra)",
+  "유리: 대지 (점토와 돌)",
+  "玻璃：土（黏土与岩石）"
+ ],
+ "Glass: Air (open sky)": [
+  "Glas: Luft (offener Himmel)",
+  "Verre : Air (ciel ouvert)",
+  "Cristal: Aire (cielo abierto)",
+  "Стекло: Воздух (открытое небо)",
+  "Vidro: Ar (céu aberto)",
+  "Vetro: Aria (cielo aperto)",
+  "유리: 바람 (탁 트인 하늘)",
+  "玻璃：风（开阔的天空）"
+ ],
+ "Glass: Calm (soft gray-blue)": [
+  "Glas: Ruhig (sanftes Graublau)",
+  "Verre : Calme (gris-bleu doux)",
+  "Cristal: Calma (gris azulado suave)",
+  "Стекло: Спокойствие (мягкий серо-голубой)",
+  "Vidro: Calma (cinza-azulado suave)",
+  "Vetro: Calma (grigio-azzurro tenue)",
+  "유리: 차분함 (부드러운 회청색)",
+  "玻璃：宁静（柔和的灰蓝）"
+ ],
+ "Glass: Bold (black and magenta)": [
+  "Glas: Kühn (Schwarz und Magenta)",
+  "Verre : Audacieux (noir et magenta)",
+  "Cristal: Audaz (negro y magenta)",
+  "Стекло: Смелость (чёрный и пурпурный)",
+  "Vidro: Ousado (preto e magenta)",
+  "Vetro: Audace (nero e magenta)",
+  "유리: 대담함 (검정과 자홍)",
+  "玻璃：大胆（黑与品红）"
+ ],
+ "Glass: Gnome (steel and tinker pink)": [
+  "Glas: Gnom (Stahl und Tüftler-Rosa)",
+  "Verre : Gnome (acier et rose bricoleur)",
+  "Cristal: Gnomo (acero y rosa de inventor)",
+  "Стекло: Гном (сталь и розовый цвет механиков)",
+  "Vidro: Gnomo (aço e rosa de inventor)",
+  "Vetro: Gnomo (acciaio e rosa da inventore)",
+  "유리: 노움 (강철과 땜장이의 분홍)",
+  "玻璃：侏儒（钢铁与工匠粉）"
+ ],
+ "Glass: Feralas (rain forest)": [
+  "Glas: Feralas (Regenwald)",
+  "Verre : Féralas (forêt tropicale)",
+  "Cristal: Feralas (selva lluviosa)",
+  "Стекло: Фералас (дождевой лес)",
+  "Vidro: Feralas (floresta tropical)",
+  "Vetro: Feralas (foresta pluviale)",
+  "유리: 페랄라스 (우림)",
+  "玻璃：菲拉斯（雨林）"
+ ],
+ "Glass: Azshara (autumn coast)": [
+  "Glas: Azshara (Herbstküste)",
+  "Verre : Azshara (côte d'automne)",
+  "Cristal: Azshara (costa otoñal)",
+  "Стекло: Азшара (осенний берег)",
+  "Vidro: Azshara (costa de outono)",
+  "Vetro: Azshara (costa d'autunno)",
+  "유리: 아즈샤라 (가을 해안)",
+  "玻璃：艾萨拉（秋日海岸）"
+ ],
+ "Glass: Dun Morogh (snow and pine)": [
+  "Glas: Dun Morogh (Schnee und Kiefern)",
+  "Verre : Dun Morogh (neige et pins)",
+  "Cristal: Dun Morogh (nieve y pinos)",
+  "Стекло: Дун Морог (снег и сосны)",
+  "Vidro: Dun Morogh (neve e pinheiros)",
+  "Vetro: Dun Morogh (neve e pini)",
+  "유리: 던 모로 (눈과 소나무)",
+  "玻璃：丹莫罗（雪与松林）"
+ ],
+ "Glass: Dustwallow Marsh (murky swamp)": [
+  "Glas: Düstermarschen (trüber Sumpf)",
+  "Verre : Marécage d'Âprefange (marais trouble)",
+  "Cristal: Marjal Revolcafango (pantano turbio)",
+  "Стекло: Пылевые топи (мутное болото)",
+  "Vidro: Pântano Vadeoso (pântano turvo)",
+  "Vetro: Acquemorte (palude torbida)",
+  "유리: 먼지진흙 습지대 (탁한 늪)",
+  "玻璃：尘泥沼泽（浑浊的沼泽）"
+ ],
+ "Glass: Blackfathom Deeps (sunken temple)": [
+  "Glas: Tiefschwarze Grotte (versunkener Tempel)",
+  "Verre : Profondeurs de Brassenoire (temple englouti)",
+  "Cristal: Cavernas de Brazanegra (templo sumergido)",
+  "Стекло: Непроглядная Пучина (затонувший храм)",
+  "Vidro: Profundezas Negras (templo submerso)",
+  "Vetro: Abissi di Fondocupo (tempio sommerso)",
+  "유리: 검은심연 나락 (가라앉은 사원)",
+  "玻璃：黑暗深渊（沉没的神殿）"
+ ],
+ "Glass: Wailing Caverns (glowing cave)": [
+  "Glas: Die Höhlen des Wehklagens (leuchtende Höhle)",
+  "Verre : Cavernes des Lamentations (grotte luisante)",
+  "Cristal: Cuevas de los Lamentos (cueva luminosa)",
+  "Стекло: Пещеры Стенаний (светящаяся пещера)",
+  "Vidro: Caverna Ululante (caverna luminosa)",
+  "Vetro: Caverne dei Lamenti (grotta luminosa)",
+  "유리: 통곡의 동굴 (빛나는 동굴)",
+  "玻璃：哀嚎洞穴（发光的洞窟）"
+ ],
+ "Glass: Maraudon (crystal caves)": [
+  "Glas: Maraudon (Kristallhöhlen)",
+  "Verre : Maraudon (grottes de cristal)",
+  "Cristal: Maraudon (cuevas de cristal)",
+  "Стекло: Мародон (хрустальные пещеры)",
+  "Vidro: Maraudon (cavernas de cristal)",
+  "Vetro: Maraudon (grotte di cristallo)",
+  "유리: 마라우돈 (수정 동굴)",
+  "玻璃：玛拉顿（水晶洞窟）"
+ ],
+ "Fantasy: Arcane Library (old books, violet ink)": [
+  "Fantasy: Arkane Bibliothek (alte Bücher, violette Tinte)",
+  "Fantasy : Bibliothèque des arcanes (vieux livres, encre violette)",
+  "Fantasía: Biblioteca Arcana (libros viejos, tinta violeta)",
+  "Фэнтези: Тайная библиотека (старые книги, фиолетовые чернила)",
+  "Fantasia: Biblioteca Arcana (livros antigos, tinta violeta)",
+  "Fantasy: Biblioteca Arcana (vecchi libri, inchiostro viola)",
+  "판타지: 비전 도서관 (오래된 책, 보랏빛 잉크)",
+  "奇幻：奥术图书馆（古书与紫墨）"
+ ],
+ "Fantasy: Cosy (hearth and wool)": [
+  "Fantasy: Gemütlich (Herdfeuer und Wolle)",
+  "Fantasy : Douillet (âtre et laine)",
+  "Fantasía: Acogedor (hogar y lana)",
+  "Фэнтези: Уют (очаг и шерсть)",
+  "Fantasia: Aconchegante (lareira e lã)",
+  "Fantasy: Accogliente (focolare e lana)",
+  "판타지: 아늑함 (화롯불과 양모)",
+  "奇幻：温馨（炉火与羊毛）"
+ ],
+ "Fantasy: Alliance (blue and gold)": [
+  "Fantasy: Allianz (Blau und Gold)",
+  "Fantasy : Alliance (bleu et or)",
+  "Fantasía: Alianza (azul y oro)",
+  "Фэнтези: Альянс (синий и золото)",
+  "Fantasia: Aliança (azul e ouro)",
+  "Fantasy: Alleanza (blu e oro)",
+  "판타지: 얼라이언스 (파랑과 금빛)",
+  "奇幻：联盟（蓝与金）"
+ ],
+ "Fantasy: Horde (red and iron)": [
+  "Fantasy: Horde (Rot und Eisen)",
+  "Fantasy : Horde (rouge et fer)",
+  "Fantasía: Horda (rojo y hierro)",
+  "Фэнтези: Орда (красный и железо)",
+  "Fantasia: Horda (vermelho e ferro)",
+  "Fantasy: Orda (rosso e ferro)",
+  "판타지: 호드 (붉은색과 무쇠)",
+  "奇幻：部落（红与铁）"
+ ],
+ "Fantasy: Human (Stormwind stone and blue)": [
+  "Fantasy: Mensch (Sturmwinds Stein und Blau)",
+  "Fantasy : Humain (pierre et bleu de Hurlevent)",
+  "Fantasía: Humano (piedra y azul de Ventormenta)",
+  "Фэнтези: Человек (камень и синева Штормграда)",
+  "Fantasia: Humano (pedra e azul de Ventobravo)",
+  "Fantasy: Umano (pietra e blu di Roccavento)",
+  "판타지: 인간 (스톰윈드의 돌과 파랑)",
+  "奇幻：人类（暴风城的石与蓝）"
+ ],
+ "Fantasy: Dwarf (cold stone and bronze)": [
+  "Fantasy: Zwerg (kalter Stein und Bronze)",
+  "Fantasy : Nain (pierre froide et bronze)",
+  "Fantasía: Enano (piedra fría y bronce)",
+  "Фэнтези: Дворф (холодный камень и бронза)",
+  "Fantasia: Anão (pedra fria e bronze)",
+  "Fantasy: Nano (pietra fredda e bronzo)",
+  "판타지: 드워프 (차가운 돌과 청동)",
+  "奇幻：矮人（冷石与青铜）"
+ ],
+ "Fantasy: Orc (red rock and war paint)": [
+  "Fantasy: Orc (roter Fels und Kriegsbemalung)",
+  "Fantasy : Orc (roche rouge et peinture de guerre)",
+  "Fantasía: Orco (roca roja y pintura de guerra)",
+  "Фэнтези: Орк (красная скала и боевая раскраска)",
+  "Fantasia: Orc (rocha vermelha e pintura de guerra)",
+  "Fantasy: Orco (roccia rossa e pittura di guerra)",
+  "판타지: 오크 (붉은 바위와 전투 문양)",
+  "奇幻：兽人（红岩与战纹）"
+ ],
+ "Fantasy: Troll (island blue and voodoo)": [
+  "Fantasy: Troll (Inselblau und Voodoo)",
+  "Fantasy : Troll (bleu des îles et vaudou)",
+  "Fantasía: Trol (azul isleño y vudú)",
+  "Фэнтези: Тролль (островная синева и вуду)",
+  "Fantasia: Troll (azul das ilhas e vodu)",
+  "Fantasy: Troll (blu delle isole e voodoo)",
+  "판타지: 트롤 (섬의 파랑과 부두)",
+  "奇幻：巨魔（海岛蓝与巫毒）"
+ ],
+ "Fantasy: Tauren (hide and turquoise)": [
+  "Fantasy: Tauren (Leder und Türkis)",
+  "Fantasy : Tauren (cuir et turquoise)",
+  "Fantasía: Tauren (cuero y turquesa)",
+  "Фэнтези: Таурен (шкура и бирюза)",
+  "Fantasia: Tauren (couro e turquesa)",
+  "Fantasy: Tauren (cuoio e turchese)",
+  "판타지: 타우렌 (가죽과 터키석)",
+  "奇幻：牛头人（皮革与绿松石）"
+ ],
+ "Fantasy: Westfall (golden wheat)": [
+  "Fantasy: Westfall (goldener Weizen)",
+  "Fantasy : Marche de l'Ouest (blé doré)",
+  "Fantasía: Páramos de Poniente (trigo dorado)",
+  "Фэнтези: Западный Край (золотая пшеница)",
+  "Fantasia: Cerro Oeste (trigo dourado)",
+  "Fantasy: Marche Occidentali (grano dorato)",
+  "판타지: 서부 몰락지대 (황금빛 밀밭)",
+  "奇幻：西部荒野（金色麦田）"
+ ],
+ "Fantasy: The Hinterlands (highland pines)": [
+  "Fantasy: Hinterland (Hochlandkiefern)",
+  "Fantasy : Les Hinterlands (pins des hautes terres)",
+  "Fantasía: Tierras del Interior (pinos de las tierras altas)",
+  "Фэнтези: Внутренние земли (горные сосны)",
+  "Fantasia: Terras Agrestes (pinheiros das terras altas)",
+  "Fantasy: Entroterre (pini degli altopiani)",
+  "판타지: 동부 내륙지 (고원의 소나무)",
+  "奇幻：辛特兰（高地松林）"
+ ],
+ "Fantasy: The Deadmines (ship timber and red sash)": [
+  "Fantasy: Die Todesminen (Schiffsholz und rote Schärpe)",
+  "Fantasy : Les Mortemines (bois de navire et écharpe rouge)",
+  "Fantasía: Las Minas de la Muerte (madera de barco y fajín rojo)",
+  "Фэнтези: Мертвые копи (корабельное дерево и красный кушак)",
+  "Fantasia: Minas Mortas (madeira de navio e faixa vermelha)",
+  "Fantasy: Miniere della Morte (legno di nave e fascia rossa)",
+  "판타지: 죽음의 폐광 (배의 목재와 붉은 띠)",
+  "奇幻：死亡矿井（船木与红头巾）"
+ ],
+ "Fantasy: Scarlet Monastery (white stone and scarlet)": [
+  "Fantasy: Das Scharlachrote Kloster (weißer Stein und Scharlachrot)",
+  "Fantasy : Monastère Écarlate (pierre blanche et écarlate)",
+  "Fantasía: Monasterio Escarlata (piedra blanca y escarlata)",
+  "Фэнтези: Монастырь Алого ордена (белый камень и алый)",
+  "Fantasia: Monastério Escarlate (pedra branca e escarlate)",
+  "Fantasy: Monastero Scarlatto (pietra bianca e scarlatto)",
+  "판타지: 붉은십자군 수도원 (흰 돌과 진홍)",
+  "奇幻：血色修道院（白石与猩红）"
+ ],
+ "Fantasy: Scholomance (dark school, ghost light)": [
+  "Fantasy: Scholomance (dunkle Schule, Geisterlicht)",
+  "Fantasy : Scholomance (école sombre, lueur spectrale)",
+  "Fantasía: Scholomance (escuela oscura, luz espectral)",
+  "Фэнтези: Некроситет (тёмная школа, призрачный свет)",
+  "Fantasia: Scolomântia (escola sombria, luz espectral)",
+  "Fantasy: Scholomance (scuola oscura, luce spettrale)",
+  "판타지: 스칼로맨스 (어두운 학교, 유령의 빛)",
+  "奇幻：通灵学院（幽暗学院与鬼火）"
+ ],
+ "Fantasy: Stratholme (burning city)": [
+  "Fantasy: Stratholme (brennende Stadt)",
+  "Fantasy : Stratholme (ville en flammes)",
+  "Fantasía: Stratholme (ciudad en llamas)",
+  "Фэнтези: Стратхольм (горящий город)",
+  "Fantasia: Stratholme (cidade em chamas)",
+  "Fantasy: Stratholme (città in fiamme)",
+  "판타지: 스트라솔름 (불타는 도시)",
+  "奇幻：斯坦索姆（燃烧的城市）"
+ ],
+ "Fantasy: Uldaman (titan vault)": [
+  "Fantasy: Uldaman (Titanengewölbe)",
+  "Fantasy : Uldaman (caveau des titans)",
+  "Fantasía: Uldaman (cámara de los titanes)",
+  "Фэнтези: Ульдаман (хранилище титанов)",
+  "Fantasia: Uldaman (câmara dos titãs)",
+  "Fantasy: Uldaman (cripta dei titani)",
+  "판타지: 울다만 (티탄의 금고)",
+  "奇幻：奥达曼（泰坦宝库）"
+ ],
+ "Fantasy: Gnomeregan (brass and toxic green)": [
+  "Fantasy: Gnomeregan (Messing und Giftgrün)",
+  "Fantasy : Gnomeregan (laiton et vert toxique)",
+  "Fantasía: Gnomeregan (latón y verde tóxico)",
+  "Фэнтези: Гномреган (латунь и ядовитая зелень)",
+  "Fantasia: Gnomeregan (latão e verde tóxico)",
+  "Fantasy: Gnomeregan (ottone e verde tossico)",
+  "판타지: 놈리건 (황동과 독성 녹색)",
+  "奇幻：诺莫瑞根（黄铜与毒绿）"
+ ],
+ "Celestial: Quiet Night (calm blue, soft stars)": [
+  "Himmel: Stille Nacht (ruhiges Blau, sanfte Sterne)",
+  "Céleste: Nuit paisible (bleu calme, étoiles douces)",
+  "Celeste: Noche tranquila (azul sereno, estrellas suaves)",
+  "Небо: Тихая ночь (спокойная синева, мягкие звёзды)",
+  "Celestial: Noite tranquila (azul sereno, estrelas suaves)",
+  "Celeste: Notte quieta (blu calmo, stelle tenui)",
+  "천상: 고요한 밤 (차분한 파랑, 은은한 별)",
+  "星空：静夜（宁静的蓝与柔和星光）"
+ ],
+ "Celestial: Campfire Sky (cosy embers)": [
+  "Himmel: Lagerfeuerhimmel (gemütliche Glut)",
+  "Céleste: Ciel de feu de camp (braises douillettes)",
+  "Celeste: Cielo de hoguera (brasas acogedoras)",
+  "Небо: Небо у костра (уютные угли)",
+  "Celestial: Céu de fogueira (brasas aconchegantes)",
+  "Celeste: Cielo del falò (braci accoglienti)",
+  "천상: 모닥불 하늘 (아늑한 불씨)",
+  "星空：篝火夜空（温馨的余烬）"
+ ],
+ "Celestial: Night Elf (Teldrassil moonlight)": [
+  "Himmel: Nachtelf (Teldrassils Mondlicht)",
+  "Céleste: Elfe de la nuit (clair de lune de Teldrassil)",
+  "Celeste: Elfo de la noche (luz de luna de Teldrassil)",
+  "Небо: Ночной эльф (лунный свет Тельдрассила)",
+  "Celestial: Elfo Noturno (luar de Teldrassil)",
+  "Celeste: Elfo della Notte (chiaro di luna di Teldrassil)",
+  "천상: 나이트 엘프 (텔드랏실의 달빛)",
+  "星空：暗夜精灵（泰达希尔的月光）"
+ ],
+ "Celestial: Undead (Tirisfal gloom)": [
+  "Himmel: Untoter (Düsternis von Tirisfal)",
+  "Céleste: Mort-vivant (pénombre de Tirisfal)",
+  "Celeste: No-muerto (penumbra de Tirisfal)",
+  "Небо: Нежить (мрак Тирисфаля)",
+  "Celestial: Morto-vivo (penumbra de Tirisfal)",
+  "Celeste: Non Morto (penombra di Tirisfal)",
+  "천상: 언데드 (티리스팔의 어스름)",
+  "星空：亡灵（提瑞斯法的阴霾）"
+ ],
+ "Celestial: Skyborne (high winds, sun gold)": [
+  "Himmel: Skyborne (Höhenwinde, Sonnengold)",
+  "Céleste: Skyborne (vents d'altitude, or solaire)",
+  "Celeste: Skyborne (vientos de altura, oro solar)",
+  "Небо: Skyborne (высотные ветры, солнечное золото)",
+  "Celestial: Skyborne (ventos de altitude, ouro solar)",
+  "Celeste: Skyborne (venti d'alta quota, oro solare)",
+  "천상: Skyborne (높은 바람, 태양의 금빛)",
+  "星空：Skyborne（高空之风与日金）"
+ ],
+ "Celestial: Duskwood (haunted woods)": [
+  "Himmel: Dämmerwald (Spukwald)",
+  "Céleste: Bois de la Pénombre (bois hantés)",
+  "Celeste: Bosque del Ocaso (bosque encantado)",
+  "Небо: Сумеречный лес (лес с привидениями)",
+  "Celestial: Floresta do Crepúsculo (bosque assombrado)",
+  "Celeste: Boscovespro (bosco infestato)",
+  "천상: 그늘숲 (귀신 들린 숲)",
+  "星空：暮色森林（闹鬼的树林）"
+ ],
+ "Celestial: Darkshore (misty shore)": [
+  "Himmel: Dunkelküste (neblige Küste)",
+  "Céleste: Sombrivage (rivage brumeux)",
+  "Celeste: Costa Oscura (orilla brumosa)",
+  "Небо: Темные берега (туманный берег)",
+  "Celestial: Costa Negra (praia enevoada)",
+  "Celeste: Rivafosca (riva nebbiosa)",
+  "천상: 어둠의 해안 (안개 낀 해안)",
+  "星空：黑海岸（薄雾海岸）"
+ ],
+ "Celestial: Moonglade (druids' rest)": [
+  "Himmel: Mondlichtung (Ruheort der Druiden)",
+  "Céleste: Reflet-de-Lune (repos des druides)",
+  "Celeste: Claro de la Luna (descanso de los druidas)",
+  "Небо: Лунная поляна (приют друидов)",
+  "Celestial: Clareira da Lua (descanso dos druidas)",
+  "Celeste: Radaluna (riposo dei druidi)",
+  "천상: 달의 숲 (드루이드의 쉼터)",
+  "星空：月光林地（德鲁伊的憩息地）"
+ ],
+ "Celestial: Blasted Lands (red waste, fel portal)": [
+  "Himmel: Verwüstete Lande (rote Ödnis, Teufelsportal)",
+  "Céleste: Terres Foudroyées (désert rouge, portail gangrené)",
+  "Celeste: Las Tierras Devastadas (yermo rojo, portal vil)",
+  "Небо: Выжженные земли (красная пустошь, портал Скверны)",
+  "Celestial: Barreira do Inferno (ermo vermelho, portal vil)",
+  "Celeste: Terre Devastate (desolazione rossa, portale vile)",
+  "천상: 저주받은 땅 (붉은 황무지, 지옥 차원문)",
+  "星空：诅咒之地（红色荒原与邪能之门）"
+ ],
+ "Celestial: Shadowfang Keep (moonlit keep)": [
+  "Himmel: Burg Schattenfang (mondbeschienene Burg)",
+  "Céleste: Donjon d'Ombrecroc (donjon au clair de lune)",
+  "Celeste: Castillo de Colmillo Oscuro (castillo a la luz de la luna)",
+  "Небо: Крепость Темного Клыка (крепость в лунном свете)",
+  "Celestial: Bastilha da Presa Negra (castelo ao luar)",
+  "Celeste: Forte di Zannascura (forte al chiaro di luna)",
+  "천상: 그림자송곳니 성채 (달빛 어린 성채)",
+  "星空：影牙城堡（月下城堡）"
+ ]
+}

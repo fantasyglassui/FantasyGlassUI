@@ -527,10 +527,10 @@ end
 
 -- 14.0 (theme overhaul, idea 12): each Fantasy theme's corner piece, by its material. Others keep the gold bracket.
 local CORNER_ART = {
-    rivet   = { "FORGE", "STEEL", "TITAN", "MOLTEN", "ASHEN", "ONYX", "DARK", "BLOOD", "IRONFORGE", "BLACKROCK", "MOLTENCORE" },
-    leaf    = { "FOREST", "DREAM", "JUNGLE", "VERDIGRIS", "OAK", "AUTUMN", "FEL", "PLAGUE", "UNGORO", "STRANGLETHORN", "ZULGURUB" },
-    crystal = { "COLD", "TUNDRA", "FROSTFIRE", "MOON", "STARLIGHT", "ABYSS", "STORMCALLER", "TIDAL" },
-    rune    = { "ARCANE", "SHADOW", "NETHER", "TWILIGHT", "ROYAL", "DRAGONSCALE", "ONYXIA", "AHNQIRAJ" },
+    rivet   = { "FORGE", "STEEL", "TITAN", "MOLTEN", "ASHEN", "ONYX", "DARK", "BLOOD", "IRONFORGE", "BLACKROCK", "MOLTENCORE", "ALLIANCE", "HORDE", "HUMAN", "DWARF", "ORC", "DEADMINES", "STRATHOLME", "GNOMEREGAN" },
+    leaf    = { "FOREST", "DREAM", "JUNGLE", "VERDIGRIS", "OAK", "AUTUMN", "FEL", "PLAGUE", "UNGORO", "STRANGLETHORN", "ZULGURUB", "COSY", "TAUREN", "WESTFALL", "HINTERLANDS" },
+    crystal = { "COLD", "TUNDRA", "FROSTFIRE", "MOON", "STARLIGHT", "ABYSS", "STORMCALLER", "TIDAL", "ULDAMAN" },
+    rune    = { "ARCANE", "SHADOW", "NETHER", "TWILIGHT", "ROYAL", "DRAGONSCALE", "ONYXIA", "AHNQIRAJ", "LIBRARY", "TROLL", "SCARLETMON", "SCHOLOMANCE" },
 }
 local cornerOf = {}
 for art, keys in pairs(CORNER_ART) do for _, k in ipairs(keys) do cornerOf[k] = art end end
@@ -543,11 +543,11 @@ local cornerTex = setmetatable({}, { __mode = "k" })
 -- 14.0 (idea 11): each Fantasy theme's material, the grain under its panels (all the same brightness, so the
 -- theme's grain strength holds). Leather (panel.tga) for the rest.
 local MATERIAL = {
-    wood   = { "OAK", "ROSEWOOD", "AUTUMN" },
-    stone  = { "SAND", "ASHEN", "DARK", "ONYX", "BLACKROCK", "MOLTENCORE", "ONYXIA", "TANARIS", "AHNQIRAJ", "ZULGURUB" },
-    metal  = { "FORGE", "STEEL", "TITAN", "MOLTEN", "LIGHTFORGED", "BLOOD", "VERDIGRIS", "IRONFORGE" },
-    bark   = { "FOREST", "DREAM", "JUNGLE", "FEL", "UNGORO", "STRANGLETHORN" },
-    vellum = { "BONE", "SUNWELL" },
+    wood   = { "OAK", "ROSEWOOD", "AUTUMN", "LIBRARY", "COSY", "TAUREN", "WESTFALL", "DEADMINES" },
+    stone  = { "SAND", "ASHEN", "DARK", "ONYX", "BLACKROCK", "MOLTENCORE", "ONYXIA", "TANARIS", "AHNQIRAJ", "ZULGURUB", "HUMAN", "DWARF", "ORC", "SCARLETMON", "STRATHOLME", "ULDAMAN" },
+    metal  = { "FORGE", "STEEL", "TITAN", "MOLTEN", "LIGHTFORGED", "BLOOD", "VERDIGRIS", "IRONFORGE", "ALLIANCE", "HORDE", "GNOMEREGAN" },
+    bark   = { "FOREST", "DREAM", "JUNGLE", "FEL", "UNGORO", "STRANGLETHORN", "TROLL", "HINTERLANDS" },
+    vellum = { "BONE", "SUNWELL", "SCHOLOMANCE" },
 }
 local materialOf = {}
 for m, keys in pairs(MATERIAL) do for _, k in ipairs(keys) do materialOf[k] = m end end
@@ -792,10 +792,10 @@ end
 -- 14.0 (idea 13): a sky feature by the theme's name, drawn faintly in the accent in a large window's top-left
 -- corner: 0 a moon, 1 an aurora, 2 a nebula, 3 a sun's glow (skyfeatures.tga); nil for a plain night.
 local SKY_WORDS = {
-    { 0, { "moon", "ashenvale", "hyjal", "lunar" } },
-    { 1, { "aurora", "spirit lights", "fel sky", "felwood", "naxxramas" } },
-    { 2, { "nebula", "void", "arcane", "deep space", "dusk", "opaline", "shen'dralas" } },
-    { 3, { "solstice", "dawn", "desert", "evening star", "eclipse", "zenith", "comet", "gilded", "midsummer" } },
+    { 0, { "moon", "ashenvale", "hyjal", "lunar", "quiet night", "night elf", "duskwood", "shadowfang" } },
+    { 1, { "aurora", "spirit lights", "fel sky", "felwood", "naxxramas", "undead", "darkshore" } },
+    { 2, { "nebula", "void", "arcane", "deep space", "dusk", "opaline", "shen'dralas", "blasted lands" } },
+    { 3, { "solstice", "dawn", "desert", "evening star", "eclipse", "zenith", "comet", "gilded", "midsummer", "campfire", "skyborne" } },
 }
 function ns.SkyFeature(key)
     key = key or (ns.db and ns.CelestialFor and ns.CelestialFor(ns.db.theme))
