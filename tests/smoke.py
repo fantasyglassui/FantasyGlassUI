@@ -13927,6 +13927,87 @@ try("14.0: Starcut gap ideas: quest item, map stops, prices, tabs, tick boxes, r
     ns:ApplyStarcutControls(true)
     if not ok then error(err, 0) end
 end)
+try("14.0: window chrome by family: radius per theme, soft sky corners, spacing and titles, tabs, handles, empty lists, scroll shadows, close fade, screen tint, raid plate", function()
+    for _, f in ipairs({ "ThemeRadius", "RoundArt", "ControlRadius", "SoftCornersWanted", "ChromeHandleSpec", "ChromeSpacing", "ChromeLayoutList",
+                         "ChromeEmptyCell", "ChromeEmpty", "ChromeTabLook", "ScrollShadowShown", "ChromeCloseWanted", "FadeClose",
+                         "ModalTintWanted", "RaidPlateSize", "RaidPlateAlpha", "ApplyWindowChrome" }) do
+        if type(ns[f]) ~= "function" then error("no ns." .. f) end
+    end
+    local keep = { chrome = ns.db.themeChrome, fades = ns.db.fades, tint = ns.db.modalTint, style = ns.style }
+    local function back() ns.db.themeChrome, ns.db.fades, ns.db.modalTint, ns.style = keep.chrome, keep.fades, keep.tint, keep.style end
+    local ok, err = pcall(function()
+        -- 150: one radius per theme, a file and a margin for each; Fantasy square; controls never past 8
+        for key, t in pairs(ns.themes) do
+            local r = ns.ThemeRadius(key)
+            if t.style == "FANTASY" and r ~= 0 then error("a Fantasy theme is square: " .. key) end
+            if t.style ~= "FANTASY" then
+                local found = false
+                for _, v in ipairs(ns.CHROME_RADII) do if v == r then found = true end end
+                if not found then error("a radius with no art: " .. key .. " " .. tostring(r)) end
+            end
+        end
+        local f8, e8, m8 = ns.RoundArt(8)
+        if not (f8:find("round.tga", 1, true) and e8:find("round_edge", 1, true) and m8 == 8) then error("radius 8 is the old round art") end
+        local f12, _, m12 = ns.RoundArt(12)
+        if not (f12:find("chrome", 1, true) and m12 == 12) then error("radius 12 art") end
+        if ns.ControlRadius(12, true) ~= 8 or ns.ControlRadius(12, false) ~= 12 or ns.ControlRadius(4, true) ~= 4 then error("a button keeps at most 8") end
+        -- 131: soft corners only on the sky, only when rounding is on, the client can slice, and Starcut does not cut
+        if not ns.SoftCornersWanted("CELESTIAL", true, true, nil, 10) then error("a sky window is rounded") end
+        if ns.SoftCornersWanted("CELESTIAL", true, true, true, 10) or ns.SoftCornersWanted("GLASS", true, true, nil, 8)
+           or ns.SoftCornersWanted("CELESTIAL", false, true, nil, 10) or ns.SoftCornersWanted("CELESTIAL", true, false, nil, 10) then error("soft corners where they should not be") end
+        -- 132, 133: spacing and title by family; chrome off is the old layout
+        local g, fa, c = ns.ChromeSpacing("GLASS", true), ns.ChromeSpacing("FANTASY", true), ns.ChromeSpacing("CELESTIAL", true)
+        if g.align ~= "LEFT" or fa.align ~= "CENTER" or c.align ~= "CENTER" or not (g.pad < fa.pad) then error("spacing and titles by family") end
+        local off = ns.ChromeSpacing("FANTASY", false)
+        if off.pad ~= 14 or off.top ~= 40 or off.align ~= "LEFT" then error("chrome off keeps the old layout") end
+        -- 140, 137: a handle row and an empty picture for each family, all different
+        local rg, yg = ns.ChromeHandleSpec("GLASS")
+        local rc, yc = ns.ChromeHandleSpec("CELESTIAL")
+        if rg[1] == rc[1] or yc ~= 0 or yg >= 0 then error("the handles") end
+        if ns.ChromeEmptyCell("GLASS") == ns.ChromeEmptyCell("FANTASY") or ns.ChromeEmptyCell("FANTASY") == ns.ChromeEmptyCell("CELESTIAL") then error("empty pictures") end
+        -- 135: tabs
+        local tg, tc, tf = ns.ChromeTabLook("GLASS", true, true), ns.ChromeTabLook("CELESTIAL", true, true), ns.ChromeTabLook("FANTASY", false, true)
+        if not tg.line or tg.star or not tc.star or tc.line or not tf.bevel or tf.role ~= "plate" then error("tabs by family") end
+        local plain = ns.ChromeTabLook("GLASS", true, false)
+        if plain.line or plain.alpha ~= 0.45 or plain.role ~= "@accent" then error("chrome off: the old selected tab") end
+        -- 149: shadows only where there is more
+        local up, down = ns.ScrollShadowShown(0, 0, 100)
+        if up or not down then error("at the top: a shadow at the foot only") end
+        up, down = ns.ScrollShadowShown(100, 0, 100)
+        if not up or down then error("at the foot: a shadow at the top only") end
+        up, down = ns.ScrollShadowShown(0, 0, 0)
+        if up or down then error("nothing to scroll: no shadows") end
+        -- 141: the tint
+        if not ns.ModalTintWanted(1, false, true) or ns.ModalTintWanted(1, true, true) or ns.ModalTintWanted(0, false, true) or ns.ModalTintWanted(1, false, false) then error("the screen tint") end
+        -- S217: the raid plate
+        local w, h = ns.RaidPlateSize(200, 20)
+        if w ~= 240 or h ~= 32 or ns.RaidPlateSize(nil, 20) then error("raid plate size") end
+        if ns.RaidPlateAlpha(true, "Move!", 1) <= 0 or ns.RaidPlateAlpha(false, "Move!", 1) ~= 0 or ns.RaidPlateAlpha(true, "", 1) ~= 0 then error("raid plate alpha") end
+        -- 138: no fade with fades off; a close that cannot fade hides at once
+        ns.db.fades = false
+        if ns.ChromeCloseWanted(newmock()) then error("fades off: no close fade") end
+        ns.db.fades = true
+        local win = newmock()
+        local hidden = false
+        rawset(win, "Hide", function() hidden = true end)
+        rawset(win, "IsVisible", function() return true end)
+        ns:FadeClose(win)
+        if not hidden then error("a fade that does not start must hide at once") end
+        -- 137: an empty list window shows its picture; a full one does not
+        local lw = ns:ListWindow("ChromeTest", "Chrome test")
+        lw:SetLines({})
+        local art = rawget(lw, "chromeEmpty")
+        if type(art) ~= "table" then error("no empty picture") end
+        lw:SetLines({ { left = "one" } })
+        lw:Hide()
+        ns.db.themeChrome = false
+        pcall(ns.ApplyWindowChrome, ns)
+        if lw.chromeTop ~= 40 then error("chrome off: the old list layout, got " .. tostring(lw.chromeTop)) end
+    end)
+    back()
+    pcall(ns.ApplyWindowChrome, ns)
+    if not ok then error(err, 0) end
+end)
 try("14.0: the theme picker's words, story lines, order, light or dark, look-alikes, tile emblems, Starcut sample, text color and the collar switch", function()
     local keep = { theme = ns.db.theme, accent = ns.db.accent, hide = ns.db.themeHideLookalikes, orn = ns.db.starcutOrnaments, uf = ns.db.ufStyle }
     local ok, err = pcall(function()

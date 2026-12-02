@@ -83,7 +83,7 @@ function ns:ListWindow(key, title, note, width, height)
         w.title = ns:NewText(w, 14, "LEFT")
         w.title:SetPoint("TOPLEFT", 14, -12)
         ns:Paint(w.title, "SetTextColor", "@accent")
-        local close = ns:CreateButton(w, "X", 22, 20, function() w:Hide() end)
+        local close = ns:CreateButton(w, "X", 22, 20, function() if ns.FadeClose then ns:FadeClose(w) else w:Hide() end end)   -- (14.0: fades out)
         close:SetPoint("TOPRIGHT", -8, -8)
         w.title:SetPoint("RIGHT", close, "LEFT", -8, 0)       -- (a long title is cut short before the X)
         w.rowWidth = width - 34
@@ -93,6 +93,7 @@ function ns:ListWindow(key, title, note, width, height)
         w.note = ns:NewText(w, 11, "LEFT")
         w.note:SetPoint("BOTTOMLEFT", 14, 9)
         w.note:SetPoint("BOTTOMRIGHT", -14, 9)
+        if ns.ChromeLayoutList then ns.ChromeLayoutList(w) end    -- (14.0) the family's spacing and title (WindowChrome.lua)
         if w.note.SetWordWrap then w.note:SetWordWrap(true) end
         if w.note.SetMaxLines then w.note:SetMaxLines(2) end
         ns:Paint(w.note, "SetTextColor", "dim")
@@ -212,6 +213,7 @@ function ns:ListWindow(key, title, note, width, height)
             end
             if self.area.SetContentHeight then self.area:SetContentHeight(y) end
             if self.virtual then self:RefreshViewport(true) end
+            if ns.ChromeEmpty then pcall(ns.ChromeEmpty, self, #self.lines == 0 or self.lines.suiEmpty == true) end   -- (14.0) the family's empty picture
         end
         w.area.OnViewportChanged=function() w:RefreshViewport(false) end
         w:HookScript('OnShow',function() w:RefreshViewport(true) end)
@@ -227,7 +229,7 @@ function ns:ListWindow(key, title, note, width, height)
         v = (ok and not ns:IsSecret(v)) and tonumber(v) or nil
         nh = (v and v > 0) and math.ceil(v) or math.ceil(11 * (tonumber(ns.fontScale) or 1))
     end
-    w.area:SetHeight(w.baseHeight - 40 - math.max(30, nh + 16))
+    w.area:SetHeight(w.baseHeight - (w.chromeTop or 40) - math.max(30, nh + 16))
     return w
 end
 -- Existing list windows can be edited from the integrated studio. Only frames created
@@ -255,7 +257,7 @@ function ns:EditListWindow(key)
             if not R.frameWritable(w,true) then return end; w:StopMovingOrSizing(); if not R.frameWritable(w) then return end
             local width,height=R.number(R.frameRead(w,'GetWidth')),R.number(R.frameRead(w,'GetHeight')); if not width or not height then return end
             if ns.root.listSize==nil then ns.root.listSize={} end; if type(ns.root.listSize)~='table' then return end
-            ns.root.listSize[key]={math.floor(width+.5),math.floor(height+.5)}; w.rowWidth=width-34; w.baseHeight=height; w.area:SetWidth(width-28); w.area:SetHeight(math.max(1,height-80)); w:SetLines(w.lines)
+            ns.root.listSize[key]={math.floor(width+.5),math.floor(height+.5)}; w.rowWidth=width-34; w.baseHeight=height; w.area:SetWidth(width-28); w.area:SetHeight(math.max(1,height-80)); if ns.ChromeLayoutList then ns.ChromeLayoutList(w) end; w:SetLines(w.lines)
         end)
         w.studioGrip=grip
     end
@@ -278,7 +280,7 @@ end
 -- Open a list window with these lines (the usual case). `opts`: rawTitle / rawNote = the title or the
 -- note is shown as it is, already translated or not meant to be (a name made from the game's data).
 function ns:ShowList(key, title, lines, note, width, height, opts)
-    if type(lines) ~= "table" or #lines == 0 then lines = { { left = ns:Tr("Nothing here yet."), tone = "dim" } } end
+    if type(lines) ~= "table" or #lines == 0 then lines = { { left = ns:Tr("Nothing here yet."), tone = "dim" }, suiEmpty = true } end
     local rawTitle, rawNote = type(opts) == "table" and opts.rawTitle, type(opts) == "table" and opts.rawNote
     local w = ns:ListWindow(key, (not rawTitle) and title or nil, (not rawNote) and note or nil, width, height)
     if rawTitle then w.title:SetText(tostring(title or "")) end

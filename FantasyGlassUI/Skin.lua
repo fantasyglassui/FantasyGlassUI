@@ -741,6 +741,7 @@ function ns:Round(frame)
     frame:SetBackdropColor(type(r) == "number" and r or 0, g or 0, b or 0, a or 1)
     frame:SetBackdropBorderColor(type(er) == "number" and er or 0, eg or 0, eb or 0, ea or 1)
     frame.suiRound = true
+    if ns.ChromeRound then ns.ChromeRound(frame, fill, edge) end       -- (14.0) the theme's own corner radius (WindowChrome.lua)
     return true
 end
 
@@ -1089,7 +1090,10 @@ end
 function ns:Dress(frame, plain)
     if type(frame) ~= "table" or frame.suiDressed or not frame.CreateTexture then return end
     frame.suiDressed = true
-    if ns.After then ns:After(0, function() if ns.StarcutWindow then pcall(ns.StarcutWindow, frame) end end) end   -- (Starcut cuts its corners once it is dressed)
+    if ns.After then ns:After(0, function()                          -- (Starcut cuts its corners once it is dressed)
+        if ns.StarcutWindow then pcall(ns.StarcutWindow, frame) end
+        if ns.ChromeDress then pcall(ns.ChromeDress, frame, plain) end -- (14.0) soft Celestial corners, a drag handle (WindowChrome.lua)
+    end) end
     if not plain and not frame.suiNoRound then pcall(ns.FadeIn, ns, frame) end       -- our windows only, never the game's
     if ns.style == "GLASS" then return DressGlass(frame, plain) end
     if ns.style == "CELESTIAL" then return DressCelestial(frame, plain) end
@@ -1354,6 +1358,7 @@ function ns:AutoSkin(root, depth, budget)
                     PaintControl(child, "plate", 3)
                     tabs[child] = true
                     child.suiPanelTab = true                                                     -- (14.0: a panel tab, for Starcut's diamond)
+                    if ns.ChromeTabMade then pcall(ns.ChromeTabMade, child) end   -- (14.0) the family's tab (WindowChrome.lua)
                 elseif IsTexture(child.Left) and IsTexture(child.Right) then                     -- a standard push button
                     for _, k in ipairs(BUTTON_PARTS) do if IsTexture(child[k]) then child[k]:SetAlpha(0) end end
                     PaintControl(child, "plate", 0)
@@ -2290,6 +2295,7 @@ function ns:ScrollArea(parent, width, height)
     thumb:SetWidth(3)
     ns:Paint(thumb, "SetVertexColor", "@accent", 0.9)
     if ns.StarcutThumb then ns:StarcutThumb(thumb, parent) end          -- (14.0, Starcut: a gem on the thumb)
+    local shade = ns.ChromeScrollShadow and ns.ChromeScrollShadow(area)   -- (14.0) shadows where there is more (WindowChrome.lua)
 
     local offset, content = 0, 0
     local band                                                -- { top, height }: only this slice of the sheet is reachable
@@ -2314,6 +2320,7 @@ function ns:ScrollArea(parent, width, height)
             track:Show(); thumb:Show()
         end
         area.offset, area.most, area.least = offset, most, least
+        if shade then pcall(shade, offset, least, most) end
         if area.OnViewportChanged then area.OnViewportChanged() end
     end
     area:EnableMouseWheel(true)
@@ -3326,6 +3333,7 @@ function ns:CreateEditBox(parent, w, h, hintText)
     local ring = ns:Outline(eb, -2, 1, 1, 1, 0.45, "BACKGROUND")
     for i = 1, 4 do ns:Paint(ring[i], "SetVertexColor", "@accent", 0.45); ring[i]:Hide() end
     eb.suiFocusRing = ring
+    if ns.ChromeEditBox then ns.ChromeEditBox(eb) end                   -- (14.0) selected text in the accent (WindowChrome.lua)
     eb:HookScript("OnEditFocusGained", function(self)
         ns:Paint(self, "SetBackdropBorderColor", "@accent", 1)
         for i = 1, 4 do ring[i]:Show() end
@@ -3585,7 +3593,7 @@ function ns:ShowTextWindow(title, text, toBottom, link, alt)
         hint:SetText(ns:Tr("click in the text, Ctrl+A then Ctrl+C to copy"))
         ns:Paint(hint, "SetTextColor", "faint")
         textWin.hint = hint
-        local close = ns:CreateButton(textWin, "X", 22, 22, function() textWin:Hide() end)
+        local close = ns:CreateButton(textWin, "X", 22, 22, function() if ns.FadeClose then ns:FadeClose(textWin) else textWin:Hide() end end)   -- (14.0: fades out)
         close:SetPoint("TOPRIGHT", -8, -8)
         hint:SetPoint("RIGHT", close, "LEFT", -8, 0)            -- (cut short before the X when the title is long)
         local sf = CreateFrame("ScrollFrame", nil, textWin)
@@ -3804,6 +3812,7 @@ ns:Every(0.15, "Tabs", function()
                 if selected then ns:Paint(tab.suiFill, "SetVertexColor", "@accent", 0.45)
                 else ns:Paint(tab.suiFill, "SetVertexColor", "plate", 1) end
                 if ns.StarcutTab and rawget(tab, "suiPanelTab") then pcall(ns.StarcutTab, ns, tab, selected) end   -- (14.0, Starcut idea 242: a diamond at its foot)
+                if ns.ChromeTab then pcall(ns.ChromeTab, tab, selected) end
             end
         end
     end

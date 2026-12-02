@@ -55,7 +55,7 @@ end
 ns.settingRows = {
     -- switches that take effect at once
     smoothBars    = { kind = "check", label = "Bars glide to their new value", desc = "Health and power bars slide to a new value instead of jumping." },
-    fades         = { kind = "check", label = "Windows fade in, alerts pop", desc = "Windows fade in as they open, and alerts pop up instead of appearing." },
+    fades         = { kind = "check", label = "Windows fade in and out, alerts pop", desc = "Windows fade in as they open and out when closed with their X, and alerts pop up instead of appearing." },
     hitFlash      = { kind = "check", label = "Flash on critical hits and heals", desc = "Your frame flashes for a moment on a critical hit or heal." },
     idleFade      = { kind = "check", label = "Dim my frame when idle", desc = "Your own frame fades out while you are at full health and out of combat." },
     imbueCombatOnly = { kind = "check", label = "Imbue reminder only in combat", desc = "The weapon imbue reminder shows only while you fight." },
@@ -315,10 +315,16 @@ ns.settingsCategories = {
         { title = "Guide", blocks = { { host = "guide" } } },
     } },
 }
+-- (14.0, theme idea 136) an icon beside each category (Media/caticons, drawn by tools/window_chrome.py)
+ns.CATEGORY_ICONS = { home = true, look = true, access = true, frames = true, combat = true, groups = true, items = true,
+                      quests = true, chat = true, auto = true, layout = true, tools = true, guide = true }
+for _, cat in ipairs(ns.settingsCategories) do
+    if cat.icon == nil and ns.CATEGORY_ICONS[cat.id] then cat.icon = "caticons\\" .. cat.id .. ".tga" end
+end
 
 -- Every feature's switch, by section (the same order as the list in the setup).
 local PLACE = {
-    ["Look and themes › Game windows"] = { "windows", "spellbook", "characterWindow", "moveWindows", "toolWindowsTheme", "rounded", "barTexture", "combatTextFont", "snapPanels" },
+    ["Look and themes › Game windows"] = { "windows", "spellbook", "characterWindow", "moveWindows", "toolWindowsTheme", "rounded", "themeChrome", "modalTint", "barTexture", "combatTextFont", "snapPanels" },
     ["Accessibility › Seeing"] = { "cursorRing", "colorblindAccent" },
     ["Look and themes › Themes"] = { "glassFrost", "themeMotion", "themeFonts", "themeQuality", "nightMode", "themeOfWeek", "themeDetails", "themeHideLookalikes" },      -- (14.0)
     ["Accessibility › Hearing"] = { "captions" },

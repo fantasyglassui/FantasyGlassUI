@@ -57,6 +57,7 @@ read_globals = {
     "AcceptGroup",
     "AcceptQuest",
     "AcceptResurrect",
+    "AlertFrame",
     "Ambiguate",
     "AnchorUtil",
     "AuraUtil",
