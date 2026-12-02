@@ -17,6 +17,7 @@ local groups = {
         { "ufArena",        "Arena enemy frames" },
         { "ufFocusTarget",  "Focus's target frame" },
         { "ufThemeBars",    "Bars in the theme's colors" },
+        { "starcutFramesOnly", "Starcut on frames only" },
         { "raidFrames",     "Raid frames" },
         { "powerText",      "Resource % on frames & nameplates" },
         { "healthNumbers",  "Health as numbers, not %" },
@@ -387,6 +388,7 @@ local DESC = {
     powerText     = "Shows mana, rage, energy or whatever the resource is as a percentage: on every unit frame that has a power bar, and beside the bar on nameplates of units that have a resource.",
     plateHealth   = "Shows health on each nameplate's bar: a percentage, or the amount if \"Health as numbers, not %\" is switched on, beside it.",
     ufThemeBars   = "Health and power bars take a little of your theme's color. Red still means an enemy and blue still means mana.",
+    starcutFramesOnly = "Only your unit, party and raid frames and the nameplates wear the Starcut look. Buttons, bag slots, windows, tooltips and the other bars go back to their plain boxes.",
     ufFocusTarget = "A small frame for whatever your focus is targeting, like the target's target frame. It appears only while your focus has a target.",
     chatHighlight = "When someone else says your character's name in say, yell, party, raid, guild or a channel, the name is picked out in a bright color. Whispers are left alone.",
     chatNameSound = "Also plays the whisper sound when your name is said (at most once every three seconds). Needs \"Chat: highlight my name\".",
@@ -635,7 +637,7 @@ local DESC = {
 local NO_PRESET = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRank = true, tipLevel = true, tipFaction = true, tipPvP = true, tipHealthBar = true, tipTarget = true, tipRole = true, tipFriend = true, tipHealth = true, tipCombatHide = true,
                     totemBar = true, acceptShared = true, hideRaidManager = true, healthNumbers = true, powerNumbers = true, xpNumbers = true, bagSecMine = true, bagSecUpgrades = true, bagSecSets = true, bagSecBoE = true, bagSecMats = true, bagSecConsumables = true, bagSecRecipes = true,
                     mailButton = true, mailRulesOn = true, mailCloth = true, mailLeather = true, mailOre = true, mailHerbs = true, mailCooking = true, mailElemental = true, mailEnchanting = true, mailGems = true, mailPotions = true,
-                    pixelPerfect = true, minimapRound = true, minimapDiamond = true, barEngine = true, fishingMode = true, raidGraphics = true, autoCombatLog = true, combatLogDungeons = true, restockOn = true, talkingHeadHide = true, talkingHeadMove = true,
+                    pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, barEngine = true, fishingMode = true, raidGraphics = true, autoCombatLog = true, combatLogDungeons = true, restockOn = true, talkingHeadHide = true, talkingHeadMove = true,
                     chatSpam = true, bossShot = true, barTexture = true, rounded = true, autoQuest = true,       -- look options and anything that acts for you
                     barHotkeys = true, barMacroNames = true, quietErrors = true, snapPanels = true, chatNameSound = true,
                     repFollow = true, gossipOne = true, repairGuild = true, clock12 = true, clockServer = true, tooltipIDs = true,
@@ -699,7 +701,7 @@ local NEEDS = {
     tipTitle = "playerTips", tipRealm = "playerTips", tipGuild = "playerTips", tipLevel = "playerTips", tipFaction = "playerTips",
     tipPvP = "playerTips", tipHealthBar = "playerTips", tipRole = "playerTips", tipFriend = "playerTips", tipHealth = "playerTips",
     tipCombatHide = "playerTips", tipGuildRank = "tooltip", tipTarget = "tooltip",
-    questRewards = "questTracker", bubbleNames = "chatBubbles", bubbleMotion = "chatBubbles", bubbleNameGlow = "chatBubbles", bubbleQuietRepeats = "chatBubbles", bubbleBossBig = "chatBubbles", bubbleCombatQuiet = "chatBubbles", bubbleKeywords = "chatBubbles", bubbleCalls = "chatBubbles", bubbleLetters = "chatBubbles", bubbleMarkers = "chatBubbles", bubbleFriends = "chatBubbles", bubbleLanguage = "chatBubbles", bubbleOwnBar = "chatBubbles", bubbleRepeatCount = "chatBubbles", bubbleClassName = "chatBubbles", bubbleEmoteSoft = "chatBubbles", bubbleIgnored = "chatBubbles", bubbleHideCombat = "chatBubbles", bubbleHideRaid = "chatBubbles", bubbleHideCity = "chatBubbles", ufThemeBars = "unitFrames", chatButtons = "chat",
+    questRewards = "questTracker", bubbleNames = "chatBubbles", bubbleMotion = "chatBubbles", bubbleNameGlow = "chatBubbles", bubbleQuietRepeats = "chatBubbles", bubbleBossBig = "chatBubbles", bubbleCombatQuiet = "chatBubbles", bubbleKeywords = "chatBubbles", bubbleCalls = "chatBubbles", bubbleLetters = "chatBubbles", bubbleMarkers = "chatBubbles", bubbleFriends = "chatBubbles", bubbleLanguage = "chatBubbles", bubbleOwnBar = "chatBubbles", bubbleRepeatCount = "chatBubbles", bubbleClassName = "chatBubbles", bubbleEmoteSoft = "chatBubbles", bubbleIgnored = "chatBubbles", bubbleHideCombat = "chatBubbles", bubbleHideRaid = "chatBubbles", bubbleHideCity = "chatBubbles", ufThemeBars = "unitFrames", chatButtons = "chat", starcutFramesOnly = "unitFrames",
     bagSecMine = "bagWindow", bagSecUpgrades = "bagWindow", bagSecSets = "bagWindow", bagSecBoE = "bagWindow",
     bagSecMats = "bagWindow", bagSecConsumables = "bagWindow", bagSecRecipes = "bagWindow",
 }
@@ -750,7 +752,7 @@ end
 local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRank = true, tipLevel = true, tipFaction = true, tipPvP = true, tipHealthBar = true, tipTarget = true, tipRole = true, tipFriend = true, tipHealth = true, tipCombatHide = true,
                   madeByTip = true, acceptShared = true, hideRaidManager = true, healthNumbers = true, powerNumbers = true, xpNumbers = true, bagSecMine = true, bagSecUpgrades = true, bagSecSets = true, bagSecBoE = true, bagSecMats = true, bagSecConsumables = true, bagSecRecipes = true,
                   mailButton = true, mailRulesOn = true, mailCloth = true, mailLeather = true, mailOre = true, mailHerbs = true, mailCooking = true, mailElemental = true, mailEnchanting = true, mailGems = true, mailPotions = true,
-                  pixelPerfect = true, minimapRound = true, minimapDiamond = true, holidayJobs = true, speakAlerts = true, questRewards = true, themeByPlace = true, combatLogDungeons = true, bagSetMark = true, auraFilter = true, recentMates = true, groupNotices = true, barHotkeys = true, barMacroNames = true, clock12 = true, clockServer = true, snapPanels = true, bagBoE = true, bagJunkIcon = true,
+                  pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, holidayJobs = true, speakAlerts = true, questRewards = true, themeByPlace = true, combatLogDungeons = true, bagSetMark = true, auraFilter = true, recentMates = true, groupNotices = true, barHotkeys = true, barMacroNames = true, clock12 = true, clockServer = true, snapPanels = true, bagBoE = true, bagJunkIcon = true,
                   tooltipIDs = true, tooltipExtras = true, itemCounts = true, repairGuild = true, chatNameSound = true, plateHealth = true,
                   powerText = true, infobarExtras = true, autoSell = true, autoRepair = true,
                   tweakCamera = true, tweakErrorVoice = true, tweakBgSound = true, tweakScreenshot = true,
@@ -758,7 +760,7 @@ local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRan
                   meterAuto = true, whisperInviteAll = true, minimapPlanner = true, minimapGold = true, goldAuctionPanel = true, chatButtons = true }
 ns.featureInstant = INSTANT
 function ns:ApplyInstant()                                   -- redraw whatever those switches show
-    for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "GoldAuctionApplySwitch", "ApplyChatButtons" }) do
+    for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "GoldAuctionApplySwitch", "ApplyChatButtons", "ApplyStarcutScope" }) do
         if ns[fn] then pcall(ns[fn], ns) end
     end
 end

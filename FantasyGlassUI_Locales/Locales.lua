@@ -21,6 +21,8 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Starcut on frames only"] = "Starcut nur auf den Fenstern",
+    ["Only your unit, party and raid frames and the nameplates wear the Starcut look. Buttons, bag slots, windows, tooltips and the other bars go back to their plain boxes."] = "Nur deine Einheiten-, Gruppen- und Schlachtzugsfenster und die Namensplaketten tragen den Starcut-Look. Tasten, Taschenplätze, Fenster, Tooltips und die übrigen Leisten bekommen wieder ihre schlichten Kästen.",
     ["Chat bubbles: count repeats"] = "Sprechblasen: Wiederholungen zählen",
     ["Chat bubbles: class in words"] = "Sprechblasen: Klasse als Wort",
     ["Chat bubbles: softer emotes"] = "Sprechblasen: sanftere Emotes",
@@ -4120,6 +4122,8 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Starcut on frames only"] = "Starcut sur les cadres seulement",
+    ["Only your unit, party and raid frames and the nameplates wear the Starcut look. Buttons, bag slots, windows, tooltips and the other bars go back to their plain boxes."] = "Seuls tes cadres d'unité, de groupe et de raid et les barres de nom portent le style Starcut. Les boutons, les emplacements de sac, les fenêtres, les infobulles et les autres barres retrouvent leurs cadres simples.",
     ["Chat bubbles: count repeats"] = "Bulles : compter les répétitions",
     ["Chat bubbles: class in words"] = "Bulles : classe en toutes lettres",
     ["Chat bubbles: softer emotes"] = "Bulles : emotes plus doux",
@@ -8219,6 +8223,8 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Starcut on frames only"] = "Starcut solo en los marcos",
+    ["Only your unit, party and raid frames and the nameplates wear the Starcut look. Buttons, bag slots, windows, tooltips and the other bars go back to their plain boxes."] = "Solo tus marcos de unidad, de grupo y de banda y las placas de nombre llevan el estilo Starcut. Los botones, las casillas de las bolsas, las ventanas, las descripciones y las demás barras vuelven a sus cajas sencillas.",
     ["Chat bubbles: count repeats"] = "Bocadillos: contar repeticiones",
     ["Chat bubbles: class in words"] = "Bocadillos: clase en palabras",
     ["Chat bubbles: softer emotes"] = "Bocadillos: emociones más suaves",
@@ -12321,6 +12327,8 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Starcut on frames only"] = "Starcut только на рамках",
+    ["Only your unit, party and raid frames and the nameplates wear the Starcut look. Buttons, bag slots, windows, tooltips and the other bars go back to their plain boxes."] = "Стиль Starcut остаётся только на твоих рамках юнитов, группы и рейда и на индикаторах здоровья. Кнопки, ячейки сумок, окна, подсказки и остальные полосы возвращаются к простым рамкам.",
     ["Chat bubbles: count repeats"] = "Облачка: считать повторы",
     ["Chat bubbles: class in words"] = "Облачка: класс словами",
     ["Chat bubbles: softer emotes"] = "Облачка: эмоции мягче",
@@ -16420,6 +16428,8 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Starcut on frames only"] = "Starcut só nos quadros",
+    ["Only your unit, party and raid frames and the nameplates wear the Starcut look. Buttons, bag slots, windows, tooltips and the other bars go back to their plain boxes."] = "Só os seus quadros de unidade, de grupo e de raide e as placas de identificação usam o visual Starcut. Botões, espaços das bolsas, janelas, dicas e as outras barras voltam às caixas simples.",
     ["Chat bubbles: count repeats"] = "Balões: contar repetições",
     ["Chat bubbles: class in words"] = "Balões: classe por extenso",
     ["Chat bubbles: softer emotes"] = "Balões: emotes mais suaves",
@@ -20519,6 +20529,8 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Starcut on frames only"] = "Starcut solo sui riquadri",
+    ["Only your unit, party and raid frames and the nameplates wear the Starcut look. Buttons, bag slots, windows, tooltips and the other bars go back to their plain boxes."] = "Solo i tuoi riquadri delle unità, del gruppo e dell'incursione e le targhette portano lo stile Starcut. Pulsanti, caselle delle borse, finestre, suggerimenti e le altre barre tornano ai loro riquadri semplici.",
     ["Chat bubbles: count repeats"] = "Fumetti: conta le ripetizioni",
     ["Chat bubbles: class in words"] = "Fumetti: classe a parole",
     ["Chat bubbles: softer emotes"] = "Fumetti: emote più tenui",
@@ -24618,6 +24630,8 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Starcut on frames only"] = "프레임에만 Starcut",
+    ["Only your unit, party and raid frames and the nameplates wear the Starcut look. Buttons, bag slots, windows, tooltips and the other bars go back to their plain boxes."] = "유닛, 파티, 공격대 프레임과 이름표에만 Starcut 모양을 씁니다. 버튼, 가방 칸, 창, 툴팁과 나머지 막대는 원래의 단순한 상자로 돌아갑니다.",
     ["Chat bubbles: count repeats"] = "말풍선: 반복 횟수 표시",
     ["Chat bubbles: class in words"] = "말풍선: 직업을 글자로 표시",
     ["Chat bubbles: softer emotes"] = "말풍선: 감정 표현을 부드럽게",
@@ -28720,6 +28734,8 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Starcut on frames only"] = "仅在框体上使用 Starcut",
+    ["Only your unit, party and raid frames and the nameplates wear the Starcut look. Buttons, bag slots, windows, tooltips and the other bars go back to their plain boxes."] = "只有你的单位框体、小队框体、团队框体和姓名板使用 Starcut 外观。按钮、背包格、窗口、鼠标提示和其他计时条恢复为普通方框。",
     ["Chat bubbles: count repeats"] = "聊天气泡：统计重复次数",
     ["Chat bubbles: class in words"] = "聊天气泡：用文字显示职业",
     ["Chat bubbles: softer emotes"] = "聊天气泡：表情更柔和",

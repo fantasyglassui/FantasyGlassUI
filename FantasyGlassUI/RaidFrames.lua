@@ -295,6 +295,7 @@ function ns.RaidStyle(b)
             ns.StarcutMasked(b.incoming:GetStatusBarTexture(), incMask, on)
         end
     end
+    b.health.scFrame, b.power.scFrame = true, true          -- (14.0: a frame's bars, cut with "Starcut on frames only" too)
     ns:StarcutStyleBar(b.health, false)
     ns:StarcutStyleBar(b.power, false)
 

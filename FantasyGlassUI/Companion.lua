@@ -246,7 +246,7 @@ local function Diamond(on)
         local rim = diamondRing:CreateTexture(nil, "OVERLAY")
         rim:SetTexture(SC .. "ring")
         rim:SetPoint("TOPLEFT", -2, 2); rim:SetPoint("BOTTOMRIGHT", 2, -2)
-        ns:Paint(rim, "SetVertexColor", "@rim", 1)
+        ns:Paint(rim, "SetVertexColor", "@scRing", 1)      -- (14.0: the theme's Starcut ring)
         diamondRing.rim = rim
         diamondRing.stars = {}
         for i, pt in ipairs({ "TOP", "RIGHT", "BOTTOM", "LEFT" }) do

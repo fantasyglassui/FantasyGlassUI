@@ -68,7 +68,7 @@ ns:NewModule("nameplates", function()
         if edge then
             if selected then ns:Paint(edge, "SetVertexColor", "@accent", 1)
             elseif t then ns:Unpaint(edge, "SetVertexColor"); edge:SetVertexColor(t[1], t[2], t[3], 1)
-            else ns:Paint(edge, "SetVertexColor", "@rim", 0.55) end
+            else ns:Paint(edge, "SetVertexColor", "@scRim", 0.8) end        -- (14.0: back to the theme's Starcut rim)
         end
         bar.scEdgeShown = selected and "target" or (t and "threat") or "plain"
         -- (12.1) "Outline round my target": a thick ring of its own, as wide as chosen, so the target
@@ -161,6 +161,7 @@ ns:NewModule("nameplates", function()
         own:SetFrameLevel((bar.GetFrameLevel and bar:GetFrameLevel() or 1) + 1)
         if own.bg then own.bg:SetVertexColor(0.04, 0.04, 0.05, 0.9) end
         ns:AddBorder(own, 0, 0, 0, 1)
+        own.scFrame = true                                   -- (14.0: cut with "Starcut on frames only" too)
         ns:StarcutStyleBar(own, false)
         bar.suiOwn = own
         local okMM, lo, hi = pcall(bar.GetMinMaxValues, bar)
@@ -561,6 +562,7 @@ ns:NewModule("nameplates", function()
             ns.StarcutMasked(self.icon, iconMask, on)
             self.icon:SetSize(on and 15 or 12, on and 15 or 12)
         end
+        bar.scFrame = true
         ns:StarcutStyleBar(bar, false)
         bar:Hide()
         bar:SetScript("OnUpdate", ns:Guard("Nameplate casts", function(self)

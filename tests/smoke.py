@@ -10064,6 +10064,173 @@ try("14.0: each Celestial theme has its own constellation, neighbours differ, an
     ns.SetSkyFeature(sky, "C_POLARIS"); if shown ~= false then error("the feature stays on a plain night") end
     ns.SetSkyFeature(sky, "C_MOON"); if shown ~= true then error("no moon on Moonlight") end
 end)
+try("14.0: Starcut takes its colors from the theme: every theme's rim reads, and each family treats it its own way", function()
+    if type(ns.StarcutPalette) ~= "function" or type(ns.StarcutRimColor) ~= "function" then error("no Starcut palette") end
+    local function lum(r, g, b) return 0.2126 * r + 0.7152 * g + 0.0722 * b end
+    local seen, kinds, n = {}, 0, 0
+    for _, k in ipairs(ns.themeOrder) do
+        local t = ns.themes[k]
+        if t and t.bg then
+            local r, g, b, a = ns.StarcutRimColor(k)
+            if not r then error(k .. " has no Starcut rim") end
+            for _, c in ipairs({ r, g, b, a }) do if c < 0 or c > 1 then error(k .. ": rim out of range") end end
+            if lum(r, g, b) - lum(t.bg[1], t.bg[2], t.bg[3]) < 0.27 then error(k .. ": the rim is lost against the ground") end
+            if a < 0.35 then error(k .. ": the rim is too faint, " .. a) end
+            local id = string.format("%.2f %.2f %.2f", r, g, b)
+            if not seen[id] then seen[id] = true; kinds = kinds + 1 end
+            n = n + 1
+        end
+    end
+    if n < 20 or kinds < n * 0.8 then error("the themes share their rims: " .. kinds .. " colors for " .. n .. " themes") end
+    if ns.StarcutRimColor("GCLASS") ~= nil or ns.StarcutRimColor("no such theme") ~= nil then error("a rim for a theme with no palette") end
+    -- one palette, the three families: frosted is pale and soft, metal nearly solid, starlight between
+    local bg, border, light, accent = { 0.06, 0.07, 0.10 }, { 0.40, 0.42, 0.50 }, { 0.9, 0.95, 1 }, { 1, 0.5, 0.2 }
+    local G = ns.StarcutPalette("GLASS", bg, border, light, accent)
+    local F = ns.StarcutPalette("FANTASY", bg, border, light, accent)
+    local C = ns.StarcutPalette("CELESTIAL", bg, border, light, accent)
+    if not (G.rim[4] < C.rim[4] and C.rim[4] < F.rim[4]) then error("the families' rims are equally strong") end
+    if not (lum(G.rim[1], G.rim[2], G.rim[3]) > lum(F.rim[1], F.rim[2], F.rim[3])) then error("Glass is not paler than Fantasy") end
+    if G.file == F.file or F.file == C.file or G.file == C.file then error("the families share one highlight") end
+    if not (F.ring[4] >= F.rim[4] and G.ring[4] > G.rim[4]) then error("the diamond's ring is not firmer than a bar's rim") end
+    for _, p in ipairs({ G, F, C }) do
+        if not (lum(p.shade[1], p.shade[2], p.shade[3]) < lum(bg[1], bg[2], bg[3])) then error("the inner shadow is not darker than the ground") end
+        if not (lum(p.shine[1], p.shine[2], p.shine[3]) > lum(p.rim[1], p.rim[2], p.rim[3]) - 0.05) then error("the highlight is duller than the rim") end
+    end
+    -- the accent shows in the rim; a bold border gives a bold rim
+    local warm = ns.StarcutPalette("FANTASY", bg, border, light, { 1, 0.1, 0.1 })
+    local cool = ns.StarcutPalette("FANTASY", bg, border, light, { 0.1, 0.1, 1 })
+    if not (warm.rim[1] > cool.rim[1] and warm.rim[3] < cool.rim[3]) then error("the accent does not show in the rim") end
+    local quiet = ns.StarcutPalette("FANTASY", bg, { 0.16, 0.17, 0.20 }, light, accent)
+    local bold = ns.StarcutPalette("FANTASY", bg, { 0.70, 0.72, 0.80 }, light, accent)
+    if not (quiet.strength < bold.strength and quiet.rim[4] < bold.rim[4]) then error("the rim does not follow the border's strength") end
+    if ns.StarcutBorderStrength(bg, { 0.02, 0.02, 0.02 }) ~= 0.6 or ns.StarcutBorderStrength(bg, { 1, 1, 1 }) ~= 1 then error("the strength leaves 0.6 to 1") end
+    -- color-blind safe: full strength and brighter; no color at all: gray; high contrast: the border itself, solid
+    local safe = ns.StarcutPalette("GLASS", bg, { 0.16, 0.17, 0.20 }, light, accent, "redgreen")
+    if safe.strength ~= 1 or lum(safe.rim[1], safe.rim[2], safe.rim[3]) - lum(bg[1], bg[2], bg[3]) < 0.449 then error("color-blind safe: the rim is no clearer") end
+    local gray = ns.StarcutPalette("FANTASY", bg, border, light, accent, "none")
+    if math.abs(gray.rim[1] - gray.rim[2]) > 1e-9 or math.abs(gray.rim[2] - gray.rim[3]) > 1e-9 then error("no color at all: the rim still has a hue") end
+    local hc = ns.StarcutPalette("FANTASY", { 0, 0, 0 }, { 1, 0.82, 0.3 }, { 1, 1, 1 }, accent, nil, true)
+    if hc.rim[1] ~= 1 or hc.rim[2] ~= 0.82 or hc.rim[3] ~= 0.3 or hc.rim[4] ~= 1 or hc.shine[4] ~= 1 then error("high contrast: the rim is not the border, solid") end
+end)
+try("14.0: a Starcut rim repaints with the theme, your own accent and the color-blind setting", function()
+    local keep = { ns.db.theme, ns.db.accent, ns.db.customAccent, ns.db.colorblind, ns.db.colorVision }
+    local got
+    local tex = { SetVertexColor = function(_, r, g, b, a) got = { r, g, b, a } end }
+    ns:Paint(tex, "SetVertexColor", "@scRim", 0.5)
+    local live = ns.StarcutLive()
+    if not got or got[1] ~= live.rim[1] or math.abs(got[4] - 0.5 * live.rim[4]) > 1e-9 then error("the rim was not painted from the theme") end
+    local first = { got[1], got[2], got[3] }
+    -- another theme of the same family (so nothing waits for a reload)
+    local other
+    for _, k in ipairs(ns.themeOrder) do
+        local t = ns.themes[k]
+        if t and t.bg and not t.custom and ns.CelestialFor(k) == k and (t.style or "FANTASY") == ns.style and k ~= ns.db.theme and not other then
+            local r, g, b = ns.StarcutRimColor(k)
+            if math.abs(r - first[1]) + math.abs(g - first[2]) + math.abs(b - first[3]) > 0.15 then other = k end
+        end
+    end
+    if not other then error("no second theme in this family") end
+    ns.db.theme = other; ns.db.accent = ns.themes[other].accent; ns:Retheme()
+    if math.abs(got[1] - first[1]) + math.abs(got[2] - first[2]) + math.abs(got[3] - first[3]) < 0.05 then error("the rim kept the old theme's color") end
+    local r, g, b = ns.StarcutRimColor(other)
+    if math.abs(got[1] - r) + math.abs(got[2] - g) + math.abs(got[3] - b) > 0.02 then error("the live rim is not the theme's own") end
+    -- your own accent
+    ns.db.accent = "CUSTOM"; ns.db.customAccent = { 1, 0, 0 }; ns:Retheme()
+    local red = { got[1], got[2], got[3] }
+    ns.db.customAccent = { 0, 0, 1 }; ns:Retheme()
+    if not (red[1] > got[1] and red[3] < got[3]) then error("your own accent does not show in the rim") end
+    -- color-blind safe colors
+    ns.db.colorblind, ns.db.colorVision = true, "none"; ns:Retheme()
+    if ns.StarcutLive().strength ~= 1 or math.abs(got[1] - got[2]) > 1e-9 or math.abs(got[2] - got[3]) > 1e-9 then error("color-blind: the live rim did not follow") end
+    local sr, sg, sb = ns.StarcutTone("silver")
+    if sr ~= 1 or sg ~= 1 or sb ~= 1 then error("color-blind: a rare's silver is not plain white") end
+    ns.db.colorblind = false
+    sr, sg, sb = ns.StarcutTone("silver")
+    if not (sb > sr and sr > 0.7) then error("silver is not silver") end
+    ns:Unpaint(tex, "SetVertexColor")
+    ns.db.theme, ns.db.accent, ns.db.customAccent, ns.db.colorblind, ns.db.colorVision = keep[1], keep[2], keep[3], keep[4], keep[5]
+    ns:Retheme()
+end)
+try("14.0: the diamond's rings: a second ring for an elite, silver for a rare, gold for a boss, a glow on your target", function()
+    if type(ns.StarcutRingLook) ~= "function" or type(ns.ufStarcutMark) ~= "function" then error("no ring looks") end
+    local function look(kind, ring, second)
+        local a, b = ns.StarcutRingLook(kind)
+        if a ~= ring or b ~= second then error(tostring(kind) .. ": " .. tostring(a) .. " / " .. tostring(b)) end
+    end
+    look(nil, "theme", nil); look("normal", "theme", nil); look("elite", "theme", "theme")
+    look("rare", "silver", nil); look("rareelite", "silver", "gold"); look("worldboss", "gold", "gold")
+    if not (ns.StarcutHalo(true) > ns.StarcutHalo(false) + 0.2) then error("the target's halo is no brighter") end
+    local gr, gg, gb = ns.StarcutTone("gold")
+    if not (gr > gb + 0.4 and gg > gb) then error("gold is not gold") end
+    -- on the target frame
+    local T
+    for _, f in ipairs(ns.unitFrameList or {}) do if f.designKey == "Target" then T = f end end
+    if not T then error("no target frame") end
+    local keepStyle, keepPortrait = ns.db.ufStyle, ns.db.ufPortrait
+    ns.db.ufStyle, ns.db.ufPortrait = "STARCUT", "2D"
+    ns:RefreshUnitFrames()
+    local s = rawget(T, "scParts")
+    if not (s and s.ring and s.ring2 and s.shade and s.shine) then error("the diamond has no second ring, inner shadow or highlight") end
+    if s.shineFile ~= ns.StarcutLive().file then error("the highlight is not the family's") end
+    local realClass, realIs, realExists = env.UnitClassification, env.UnitIsUnit, env.UnitExists
+    local shown, ringColor, halo
+    rawset(s.ring2, "SetShown", function(_, v) shown = v end)
+    rawset(s.ring, "SetVertexColor", function(_, r, g, b) ringColor = { r, g, b } end)
+    rawset(s.halo, "SetVertexColor", function(_, _, _, _, a) halo = a end)
+    env.UnitExists = function() return true end
+    env.UnitClassification = function() return "rareelite" end
+    env.UnitIsUnit = function() return true end
+    ns.ufStarcutMark(T)
+    if rawget(T, "scMarked") ~= "rareelite+target" then error("a rare elite that is my target: " .. tostring(rawget(T, "scMarked"))) end
+    if halo ~= ns.StarcutHalo(true) then error("my target's halo does not glow") end
+    local sr, sg, sb = ns.StarcutTone("silver")
+    if not ringColor or ringColor[1] ~= sr or ringColor[2] ~= sg or ringColor[3] ~= sb then error("a rare's ring is not silver") end
+    env.UnitClassification = function() return "elite" end
+    env.UnitIsUnit = function() return false end
+    ns.ufStarcutMark(T)
+    if rawget(T, "scMarked") ~= "elite" or halo ~= ns.StarcutHalo(false) then error("an elite that is not my target: " .. tostring(rawget(T, "scMarked"))) end
+    local live = ns.StarcutLive().ring
+    if ringColor[1] ~= live[1] or ringColor[2] ~= live[2] or ringColor[3] ~= live[3] then error("an elite's ring is not the theme's") end
+    env.UnitClassification = function() return "normal" end
+    shown = nil
+    ns.ufStarcutMark(T)
+    if rawget(T, "scMarked") ~= "plain" or shown ~= false then error("an ordinary unit kept the second ring") end
+    env.UnitClassification, env.UnitIsUnit, env.UnitExists = realClass, realIs, realExists
+    rawset(s.ring2, "SetShown", nil); rawset(s.ring, "SetVertexColor", nil); rawset(s.halo, "SetVertexColor", nil)
+    ns.db.ufStyle, ns.db.ufPortrait = keepStyle, keepPortrait
+    ns:RefreshUnitFrames()
+end)
+try("14.0: Starcut on frames only: the frames keep the cut, the other bars go back to their box", function()
+    if type(ns.StarcutFrames) ~= "function" or type(ns.ApplyStarcutScope) ~= "function" then error("no frames-only switch") end
+    if ns.defaults.starcutFramesOnly ~= false then error("frames only must start off") end
+    if not ns.featureInstant.starcutFramesOnly or type(ns.featureDesc.starcutFramesOnly) ~= "string" or ns.featureNeeds.starcutFramesOnly ~= "unitFrames" then error("the switch is not set up") end
+    local keepStyle, keepOnly = ns.db.ufStyle, ns.db.starcutFramesOnly
+    ns.db.ufStyle, ns.db.starcutFramesOnly = "STARCUT", false
+    ns:ApplyStarcutScope()
+    if not (ns.StarcutOn() and ns.StarcutFrames()) then error("Starcut everywhere is the usual") end
+    local other, mine
+    local bar = ns:NewStatusBar(UIParent, true)
+    bar.scOnStyle = function(_, on) other = on end
+    ns:StarcutStyleBar(bar, false)
+    local fbar = ns:NewStatusBar(UIParent, true)
+    fbar.scFrame = true
+    fbar.scOnStyle = function(_, on) mine = on end
+    ns:StarcutStyleBar(fbar, false)
+    if other ~= true or mine ~= true then error("both bars start cut") end
+    ns.db.starcutFramesOnly = true
+    if ns:ApplyStarcutScope() ~= true then error("the switch was not applied") end
+    if ns.StarcutOn() or not ns.StarcutFrames() then error("frames only: the frames keep Starcut, the rest does not") end
+    if other ~= false then error("frames only: another bar is still cut") end
+    if mine ~= true then error("frames only: a frame's own bar lost its cut") end
+    if ns:ApplyStarcutScope() ~= false then error("nothing changed, yet everything was drawn again") end
+    ns.db.ufStyle = "CLASSIC"
+    if ns.StarcutOn() or ns.StarcutFrames() then error("Classic is Classic everywhere") end
+    ns.db.ufStyle, ns.db.starcutFramesOnly = "STARCUT", false
+    if ns:ApplyStarcutScope() ~= true or other ~= true then error("back to everywhere: the other bar is not cut again") end
+    ns.db.ufStyle, ns.db.starcutFramesOnly = keepStyle, keepOnly
+    ns:ApplyStarcutScope()
+    ns:ApplyFrameStyle()
+end)
 try("14.0: each Fantasy theme wears the corner piece of its material, and a theme switch redraws them", function()
     if type(ns.CornerArt) ~= "function" then error("no ns.CornerArt") end
     for key, want in pairs({ FORGE = "rivet", FOREST = "leaf", COLD = "crystal", ARCANE = "rune" }) do

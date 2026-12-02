@@ -121,7 +121,7 @@ ns:NewModule("totems", function()
                 b.scRing = b:CreateTexture(nil, "OVERLAY", nil, 6)
                 b.scRing:SetTexture(SCM .. "ring")
                 b.scRing:SetPoint("TOPLEFT", -2, 2); b.scRing:SetPoint("BOTTOMRIGHT", 2, -2)
-                ns:Paint(b.scRing, "SetVertexColor", "@rim", 1)
+                ns:Paint(b.scRing, "SetVertexColor", "@scRing", 1)
             end
             ns.StarcutMasked(b.tex, b.scMask, on)
             if b.scRing then b.scRing:SetShown(on) end
