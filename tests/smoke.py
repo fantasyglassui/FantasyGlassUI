@@ -2211,7 +2211,7 @@ try("Look tab sections", function()
     local pk = page.themePicker
     local function listOf(fam) pk.family = fam; pk.Draw(); local out = {}; for i, k in ipairs(pk.list) do out[i] = k end return out end
     local glass, fantasy, skyG = listOf("GLASS"), listOf("FANTASY"), listOf("CELESTIAL")
-    if #glass ~= 61 or #fantasy ~= 72 or #skyG ~= 50 then error("expected 61 glass, 72 fantasy and 50 celestial tiles, got " .. #glass .. ", " .. #fantasy .. " and " .. #skyG) end
+    if #glass ~= 63 or #fantasy ~= 73 or #skyG ~= 50 then error("expected 63 glass, 73 fantasy and 50 celestial tiles, got " .. #glass .. ", " .. #fantasy .. " and " .. #skyG) end
     for _, k in ipairs(glass) do if ns.themes[k].style ~= "GLASS" then error("a fantasy theme is under Glass: " .. k) end end
     for _, k in ipairs(fantasy) do if ns.themes[k].style == "GLASS" or ns.themes[k].style == "CELESTIAL" or ns.themes[k].custom then error("wrong theme under Fantasy: " .. k) end end
     for _, k in ipairs(skyG) do if ns.themes[k].style ~= "CELESTIAL" then error("wrong theme under Celestial: " .. k) end end
@@ -2224,7 +2224,7 @@ try("Look tab sections", function()
     page.Refresh()
     local mine = listOf("MINE")
     if #mine ~= 1 or mine[1] ~= key then error("your own theme should be listed under Your themes") end
-    if #listOf("FANTASY") ~= 72 then error("your own fantasy theme must not be listed under Fantasy as well") end
+    if #listOf("FANTASY") ~= 73 then error("your own fantasy theme must not be listed under Fantasy as well") end
     ns:DeleteCustomTheme("Mine Own"); page.Refresh()
     -- the panel behind the action bars starts off, and the switch reaches the bars
     if ns.defaults.barPanel ~= false then error("the action bar panel should start off") end
@@ -3812,7 +3812,9 @@ try("Every theme and lettering style can be reached", function()
         page.themePicker.family = fam; page.themePicker.Draw()
         for _, k in ipairs(page.themePicker.list) do if ns.themes[k] and not ns.themes[k].custom then shown = shown + 1 end end
     end
-    if shown ~= #ns.themeOrder then error("the Look tab shows " .. shown .. " of " .. #ns.themeOrder .. " themes") end
+    local builtIn = 0                                          -- (themes of your own share ns.themeOrder; they have a family of their own)
+    for _, k in ipairs(ns.themeOrder) do if ns.themes[k] and not ns.themes[k].custom then builtIn = builtIn + 1 end end
+    if shown ~= builtIn then error("the Look tab shows " .. shown .. " of " .. builtIn .. " themes") end
     local fonts = 0
     for key in pairs(page.fontButtons) do if ns.fontStyles[key] then fonts = fonts + 1 end end
     if fonts ~= #ns.fontOrder then error("the Look tab shows " .. fonts .. " of " .. #ns.fontOrder .. " lettering styles") end
@@ -6894,6 +6896,7 @@ try("10.0: chat, characters and the rest", function()
     local sorted, total = ns.AddonLines({ { name = "B", kb = 100 }, { name = "A", kb = 3000 } })
     if sorted[1].name ~= "A" or total ~= 3100 or ns.Memory(3000) ~= "2.9 MB" or ns.Memory(100) ~= "100 KB" then error("add-on memory list") end
     -- every tool command has its function, and runs
+    local keepStream = ns.db.streamerMode                    -- (/fgui streamer is one of them: it switches Streamer mode on)
     for word in pairs(ns.toolCommands) do
         if word ~= "resetinstances" and word ~= "deposit" and word ~= "spec" and word ~= "mount" then
             local before = #printed
@@ -6901,6 +6904,7 @@ try("10.0: chat, characters and the rest", function()
             for i = before + 1, #printed do if printed[i]:find("|cffff4444/fgui", 1, true) then error("/fgui " .. word .. " failed: " .. printed[i]) end end
         end
     end
+    ns.db.streamerMode = keepStream
     if ns:ToolCommand("nonsense", "nonsense") then error("an unknown word is not a tool command") end
     ns:ClearWaypoint(true)
     for _, key in ipairs({ "Notes", "Recent", "Rolls", "Lockouts", "Gold", "Trades", "Loot", "Todo", "Addons", "TestList" }) do
@@ -10187,11 +10191,12 @@ try("14.0: a number face per theme, from faces the add-on already loads", functi
     ns.db.themeNumbers = false
     local off = ns.ThemeNumberFont()
     ns.db.themeNumbers = true
+    ns.db.fontStyle = ns.defaults.fontStyle                     -- (the harness's clicks may have left a reading lettering on)
     local on = ns.ThemeNumberFont()
     ns.db.fontStyle = "READABLE"
     local reading = ns.ThemeNumberFont()
     ns.db.themeNumbers, ns.db.fontStyle = keepN, keepS
-    if off ~= nil or type(on) ~= "string" or reading ~= nil then error("themeNumbers off, on, and under Readable") end
+    if off ~= nil or type(on) ~= "string" or reading ~= nil then error("themeNumbers off, on, and under Readable: " .. tostring(off) .. ", " .. tostring(on) .. ", " .. tostring(reading) .. " (theme " .. tostring(ns.db.theme) .. ")") end
 end)
 try("14.0: a family switch: pieces put away stay hidden", function()
     if not (ns.RetirePiece and ns.RedressFamily and ns.RedressWindow) then error("no live family switch") end
@@ -12500,7 +12505,13 @@ try("14.0: Starcut's settings: as they come the look is as it was, and each is k
     ns.db.starcutRim = 1
     ns.db.starcutCut = 7; check(ns.StarcutCut() == 6, "a cut between two sizes")
     ns.db.starcutCut = 500; check(ns.StarcutCut() == 18 and ns.StarcutCutSpec("window").size > famDepth and ns.StarcutCutSpec("tip").size == 8, "the largest cut")
-    ns.db.starcutCut = 6; check(ns.StarcutCutSpec("window").size < famDepth and ns.StarcutCutSpec("tip").size == 6, "the smallest cut")
+    -- (the smallest: a step under each family's own depth, but never below the second depth on a window, so Glass, whose
+    --  own depth is that floor already, stays at it; Fantasy and Celestial come down)
+    ns.db.starcutCut = 6
+    local function cutOf(style) local _, d = ns.StarcutCutLook(style, "window", 300, 200); return d end
+    check(ns.StarcutCutSpec("window").size <= famDepth and ns.StarcutCutSpec("tip").size == 6
+        and cutOf("FANTASY") < ns.STARCUT_CUTS.FANTASY.depth and cutOf("CELESTIAL") < ns.STARCUT_CUTS.CELESTIAL.depth
+        and cutOf("GLASS") == ns.STARCUT_DEPTHS[2], "the smallest cut")
     ns.db.starcutCut = 12
     ns.db.starcutQuality = "SILLY"; check(ns.StarcutQuality() == 3, "a detail that is none of the three")
     ns.db.starcutQuality = "HIGH"
@@ -13509,8 +13520,9 @@ try("14.0: Starcut on the controls: which dress a button, a switch and a slider 
     if not ok then error(err, 0) end
 end)
 try("14.0: Starcut gems: what a gem's color and fill say", function()
-    local function same(r, g, b, r2, g2, b2) return r == r2 and g == g2 and b == b2 end
-    local G = ns.GemColor
+    -- (a call inside an argument list gives only its first value, so each color is taken whole first)
+    local function same(a, b) return a[1] == b[1] and a[2] == b[2] and a[3] == b[3] end
+    local function G(...) return { ns.GemColor(...) } end
     if same(G("quality", 0), G("quality", 4)) or same(G("quality", 3), G("quality", 4)) then error("qualities share a color") end
     if not same(G("quality", 99), G("quality", 1)) then error("an unknown quality is not the common one") end
     if same(G("reputation", 1), G("reputation", 8)) or not same(G("reputation", 0), G("reputation", 1)) then error("standings: hated and exalted") end
@@ -14043,7 +14055,8 @@ try("14.0: heals on their way and shields on a frame's health bar, in the theme'
     ns.db.ufForecast = false
     local off = ns:BarForecastUpdate(bar, "target")
     ns.db.ufForecast = true
-    env.UnitGetIncomingHeals, env.UnitGetTotalAbsorbs = nil, function() error("no such unit") end
+    -- (false, not nil: a nil here falls through to the harness's own stand-in, which answers 40)
+    env.UnitGetIncomingHeals, env.UnitGetTotalAbsorbs = false, function() error("no such unit") end
     got = {}
     local bare = ns:BarForecastUpdate(bar, "target")
     local gone = ns:BarForecastUpdate(bar, nil)
@@ -14051,7 +14064,7 @@ try("14.0: heals on their way and shields on a frame's health bar, in the theme'
     env.UnitGetIncomingHeals, env.UnitGetTotalAbsorbs = realHeals, realAbsorbs
     rawset(fc.heal, "SetValue", nil); rawset(fc.shield, "SetValue", nil)
     if shown ~= true or off ~= false or gone ~= false then error("shown with the switch and a unit, put away without") end
-    if bare ~= true or got.heal ~= 0 or got.shield ~= 0 then error("a game without the amounts, or one that fails: empty bars, no error") end
+    if bare ~= true or got.heal ~= 0 or got.shield ~= 0 then error("a game without the amounts, or one that fails: empty bars, no error: " .. tostring(bare) .. " " .. tostring(got.heal) .. " " .. tostring(got.shield)) end
     if ns:BarForecastUpdate(ns:NewStatusBar(UIParent, true), "target") ~= false then error("a bar without the extras is left alone") end
     ns:RefreshBarExtras()
 end)
@@ -14150,7 +14163,7 @@ try("14.0: /fgui themecheck measures every built-in theme as tests/theme_quality
     if ns:ThemeCheck("NO_SUCH_THEME") ~= nil then error("a theme that does not exist") end
     for _, key in ipairs(ns.themeOrder) do
         local t = ns.themes[key]
-        if t and t.accent ~= "CLASS" and not t.custom then
+        if t and t.accent ~= "CLASS" and not t.custom and not t.plugin then      -- (another add-on's theme, API.lua, is not built in)
             local r = ns:ThemeCheck(key)
             if not r then error(key .. ": no result") end
             if #r.rows ~= 3 then error(key .. ": three measures expected") end
@@ -14652,8 +14665,9 @@ try("14.0: theme character: accent pairs, fitted signals, shadows, gradients, me
     if not (ok1 and ok2) then error("the details redraw") end
 end)
 try("14.0: Starcut gap ideas: profession, honor and guild gems, quality and difficulty gems in text", function()
-    local function same(r, g, b, r2, g2, b2) return r == r2 and g == g2 and b == b2 end
-    local G = ns.GemColor
+    -- (a call inside an argument list gives only its first value, so each color is taken whole first)
+    local function same(a, b) return a[1] == b[1] and a[2] == b[2] and a[3] == b[3] end
+    local function G(...) return { ns.GemColor(...) } end
     if same(G("profession", 0.1), G("profession", 1)) or same(G("profession", 0.5), G("profession", 0.8)) then error("profession steps share a color") end
     if same(G("honor", 1), G("honor", 120)) or same(G("guild", 0), G("guild", 3)) then error("honor or guild: not told apart") end
     if ns.defaults.starcutGemsMore ~= false then error("More status gems must start off") end
@@ -14686,18 +14700,18 @@ try("14.0: Starcut gap ideas: quest item, map stops, prices, tabs, tick boxes, r
         ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.starcutMinimap = "STARCUT", false, true, true
         ns:ApplyStarcutControls()
         -- the quest item's button
-        local b = CreateFrame("Button")
+        local b = env.CreateFrame("Button")
         local icon = b:CreateTexture()
         ns:StarcutQuestItem(b, icon)
         if rawget(b, "scDiamondOn") ~= true then error("the quest item is not a diamond") end
         -- a numbered stop
-        local pin = CreateFrame("Frame")
+        local pin = env.CreateFrame("Frame")
         local tex = pin:CreateTexture()
         rawset(tex, "GetParent", function() return pin end)
         ns:StarcutBadge(tex)
         if rawget(tex, "scBadge") ~= true then error("the stop is not a diamond") end
         -- a price
-        local row = CreateFrame("Button")
+        local row = env.CreateFrame("Button")
         local fs = row:CreateFontString()
         local width = 40
         rawset(fs, "GetStringWidth", function() return width end)
@@ -14707,14 +14721,14 @@ try("14.0: Starcut gap ideas: quest item, map stops, prices, tabs, tick boxes, r
         if ns.StarcutPriceFit(fs) ~= false then error("no price, yet a badge") end
         width = 40
         -- a tab
-        local tab = CreateFrame("Button")
+        local tab = env.CreateFrame("Button")
         ns:StarcutTab(tab, true)
         if rawget(tab, "scTab") == nil or rawget(tab, "scTabSel") ~= true then error("the open tab has no diamond") end
         ns:StarcutTab(tab, false)
         if rawget(tab, "scTabSel") ~= false then error("the tab did not follow") end
         -- a tick box and a radio button
         local function Tick(name, atlas)
-            local f = CreateFrame("CheckButton")
+            local f = env.CreateFrame("CheckButton")
             rawset(f, "GetName", function() return name end)
             local set = {}
             local checked = f:CreateTexture()
@@ -14731,12 +14745,12 @@ try("14.0: Starcut gap ideas: quest item, map stops, prices, tabs, tick boxes, r
         if ns.TickIsRadio(box) or not ns.TickIsRadio(radio) then error("a radio button by its name") end
         -- the tray
         if ns.StarcutTrayGap(4) ~= 16 then error("the tray makes no room for its diamonds") end
-        local panel = CreateFrame("Frame")
+        local panel = env.CreateFrame("Frame")
         ns:StarcutTray(panel, { { 8, -8 }, { 50, -8 } }, 32)
         if rawget(panel, "scTray").n ~= 2 then error("the tray's diamonds") end
         -- the bag bar
         for _, n in ipairs(names) do
-            local bb = CreateFrame("Button")
+            local bb = env.CreateFrame("Button")
             rawset(bb, "icon", bb:CreateTexture())
             rawset(env, n, bb)
         end
@@ -14766,22 +14780,22 @@ try("14.0: Starcut final gaps: chat tabs, tracker header, micro menu, category i
         ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.contrastArrow, ns.db.starcutButtons = "STARCUT", false, true, false, nil
         ns:ApplyStarcutControls()
         -- (16, 17) a chat tab and the tracker's header on pointed plates; the open tab's rim in the accent
-        local tab = CreateFrame("Button")
+        local tab = env.CreateFrame("Button")
         local text = tab:CreateFontString()
         ns:StarcutChatTab(tab, text)
         local plate = rawget(tab, "scPlate")
         if type(plate) ~= "table" or plate.on ~= true then error("the chat tab has no plate") end
         if ns.StarcutChatTabPick(tab, true) ~= true or plate.picked ~= true or ns.StarcutChatTabPick(tab, false) ~= false then error("the open tab") end
-        if ns.StarcutChatTabPick(CreateFrame("Button"), true) ~= nil then error("a tab with no plate") end
-        local header = CreateFrame("Button")
+        if ns.StarcutChatTabPick(env.CreateFrame("Button"), true) ~= nil then error("a tab with no plate") end
+        local header = env.CreateFrame("Button")
         if type(ns:StarcutTrackerHeader(header)) ~= "table" or rawget(header, "scPlate").on ~= true then error("the tracker's header has no plate") end
         -- (79) the game's menu buttons: only the plates are told apart, by their pictures' names
         local function Tex(host, atlas) local t = host:CreateTexture(); rawset(t, "GetAtlas", function() return atlas end); return t end
         if ns.StarcutMicroPart(Tex(tab, "UI-HUD-MicroMenu-ButtonBG-Up")) ~= "plate" or ns.StarcutMicroPart(Tex(tab, "UI-HUD-MicroMenu-HighlightAlert")) ~= "alert"
             or ns.StarcutMicroPart(Tex(tab, "UI-HUD-MicroMenu-Achievements-Up")) ~= nil then error("the menu buttons' pictures") end
-        local mb, bare = CreateFrame("Button"), CreateFrame("Button")
+        local mb, bare = env.CreateFrame("Button"), env.CreateFrame("Button")
         local regions = { Tex(mb, "UI-HUD-MicroMenu-ButtonBG-Up"), Tex(mb, "UI-HUD-MicroMenu-HighlightAlert"), Tex(mb, "UI-HUD-MicroMenu-Questlog-Up") }
-        rawset(mb, "GetRegions", function() return unpack(regions) end)
+        rawset(mb, "GetRegions", function() return table.unpack(regions) end)
         rawset(mb, "IsProtected", function() return false end)
         rawset(bare, "GetRegions", function() return Tex(bare, "something-else") end)
         rawset(bare, "IsProtected", function() return false end)
@@ -14790,7 +14804,7 @@ try("14.0: Starcut final gaps: chat tabs, tracker header, micro menu, category i
         local d = rawget(mb, "scMicro")
         if not d or #d.plates ~= 1 or #d.alerts ~= 1 or rawget(mb, "scMicroOn") ~= true then error("the menu button is not in a diamond") end
         -- (241) a category's icon in a diamond
-        local cat = CreateFrame("Button")
+        local cat = env.CreateFrame("Button")
         local icon = cat:CreateTexture()
         rawset(icon, "IsShown", function() return true end)
         ns:StarcutCatIcon(cat, icon)
@@ -14825,7 +14839,7 @@ try("14.0: Starcut final gaps: chat tabs, tracker header, micro menu, category i
         if ns.StarcutAuraNew("SmokeRow", { auraInstanceID = 1 }) or not ns.StarcutAuraNew("SmokeRow", { auraInstanceID = 2 }) then error("which aura is new") end
         if ns.StarcutAuraNew("SmokeRow", { auraInstanceID = "x" }) or ns.StarcutAuraNew("NoRow", { auraInstanceID = 3 }) then error("an aura with no number, or no row") end
         ns.StarcutAuraForget("SmokeRow")
-        if ns.StarcutAuraPop(CreateFrame("Button")) ~= false then error("a pop on a button that is not an aura") end
+        if ns.StarcutAuraPop(env.CreateFrame("Button")) ~= false then error("a pop on a button that is not an aura") end
         -- (129) the warning: only from a readable time, blinking only when it may
         if ns.StarcutAuraLeft({ expirationTime = 110, duration = 30 }, 100) ~= 10 or ns.StarcutAuraLeft({ expirationTime = 0, duration = 0 }, 100) ~= nil then error("time left") end
         if ns.StarcutAuraWarn(3, true, true) ~= 1 or ns.StarcutAuraWarn(3, false, true) ~= 0 or ns.StarcutAuraWarn(3, false, false) ~= 1 then error("the blink") end
@@ -14997,9 +15011,16 @@ try("14.0: the theme picker's words, story lines, order, light or dark, tile emb
         for i = 2, #pk.list do if ns:ThemeName(pk.list[i - 1], "short"):lower() > ns:ThemeName(pk.list[i], "short"):lower() then error("the grid A to Z") end end
         if type(rawget(pk.tiles[1], "emblemShape")) ~= "number" then error("a tile carries its theme's emblem") end
         pk.Shade("light")
-        local ownLight = false
-        for _, key in ipairs(ns.themeOrder) do if ns.themes[key].custom and ns.ThemeShade(key) == "light" then ownLight = true end end
-        if not ownLight and (#pk.list ~= 0 or pk.noneShown ~= true) then error("no light theme here: the grid says so") end
+        -- (14.0: the family has light themes of its own now, Porcelain and the rest: the grid holds them and only them;
+        --  with none, the grid says so)
+        for _, key in ipairs(pk.list) do if ns.ThemeShade(key) ~= "light" then error("a dark theme under light: " .. key) end end
+        local lightHere = 0
+        for _, key in ipairs(ns.themeOrder) do
+            local t = ns.themes[key]
+            if t and not t.custom and (t.style or "FANTASY") == pk.family and ns.ThemeShade(key) == "light" then lightHere = lightHere + 1 end
+        end
+        if lightHere > 0 and #pk.list == 0 then error("the family's " .. lightHere .. " light themes are not in the grid") end
+        if (#pk.list == 0) ~= (pk.noneShown == true) then error("no light theme here: the grid says so") end
         pk.Shade("any"); pk.Sort("usual")
         if pk.sort ~= "usual" or pk.shade ~= "any" then error("back to the usual order") end
         ns.db.ufStyle = "STARCUT"; pk.Preview()
@@ -15014,6 +15035,8 @@ end)
 try("14.0: a look set after a window was first painted is used (the look cache is reset)", function()
     local win = env.CreateFrame("Frame", nil, env.UIParent)
     local child = env.CreateFrame("Frame", nil, win)
+    rawset(child, "GetParent", function() return win end)              -- (the harness's frames know no parent of their own)
+    rawset(win, "GetParent", function() return env.UIParent end)
     local before = ns:LookOf(child)                                    -- (the cache remembers the child's look)
     ns:SetLook(win, "settings")
     local after = ns:LookOf(child)
@@ -15738,7 +15761,10 @@ try("folders: nothing loads until it is asked for", function()
         if extra then extra(tip) end
         return n
     end
-    if Lines(ns.LauncherTipExtra) ~= Lines(nil) + 1 then error("the launcher's tooltip names Ctrl-click") end
+    -- (14.0: the theme picker's Alt-click line is there too, so the Ctrl-click line is looked for by its words)
+    local ctrlLines = 0
+    ns.LauncherTipExtra({ AddLine = function(_, text) if tostring(text):find("Ctrl", 1, true) then ctrlLines = ctrlLines + 1 end end, AddDoubleLine = function() end })
+    if Lines(ns.LauncherTipExtra) ~= Lines(nil) + 2 or ctrlLines ~= 1 then error("the launcher's tooltip names Ctrl-click") end
     if ns.folderReady.gold then error("the tooltip loads nothing") end
 end)
 -- folders tests unloaded A (planner recorders): begin
@@ -16054,7 +16080,8 @@ try("keep-and-ids: a quest Questie numbers otherwise, before the planner loads",
         if ns.GuideProgress(steps[2]) ~= "3/8" then error("no text from the log: the bare count") end
         objText = "Agitators slain"
         kills = 8
-        if ns.GuideProgress(steps[2]) ~= "Agitators slain: 8/8 |TInterface\\RaidFrame\\ReadyCheck-Ready:0|t" then error("finished: marked: " .. tostring(ns.GuideProgress(steps[2]))) end
+        -- (14.0: under Starcut on controls the tick is a gem; ns.GemTick gives whichever is worn)
+        if ns.GuideProgress(steps[2]) ~= "Agitators slain: 8/8 " .. ns.GemTick("|TInterface\\RaidFrame\\ReadyCheck-Ready:0|t") then error("finished: marked: " .. tostring(ns.GuideProgress(steps[2]))) end
         ns:GuideRedraw()
         local heard = ns:ReadText("guide")
         if not (heard and heard:find("Agitators slain: 8/8 " .. ns:Tr("done"), 1, true)) then error("R-M3: read aloud says the tick as a word: " .. tostring(heard)) end
@@ -16334,7 +16361,14 @@ try("folders unloaded B: gold records while unloaded", function()
         -- (the planner's skill function and node recorder are group A's: stood in for here)
         ns.PlannerGatherSkill = function(id) if id == 2366 then return 182 end end
         local folded = {}
-        ns.PlannerRecordNode = function(map, x, y, name, skill) folded[#folded + 1] = { map, x, y, name, skill }; return true end
+        ns.PlannerRecordNode = function(map, x, y, name, skill)
+            folded[#folded + 1] = { map, x, y, name, skill }
+            -- (14.0.0: the fold lets a node go only once the planner's memory holds it, so the stand-in keeps it there too)
+            ns.root.plannerNodesSeen = ns.root.plannerNodesSeen or {}
+            ns.root.plannerNodesSeen[map] = ns.root.plannerNodesSeen[map] or {}
+            table.insert(ns.root.plannerNodesSeen[map], { name = name, x = x, y = y, skill = skill })
+            return true
+        end
         local PEACE, LINEN, FANG = "|Hitem:2447::|h[Peacebloom]|h", "|Hitem:2589::|h[Linen Cloth]|h", "|Hitem:3300::|h[Fang]|h"
         local kobold = "Creature-0-1-2-3-475-0000F0F0"
         local function Everything()
@@ -21476,11 +21510,13 @@ try("13.4 feel C: time you have, breaks, catch-up", function()
                     time = env.time, getTime = env.GetTime, combat = env.InCombatLockdown, start = ns.PlannerStart, session = ns.plannerSessionStart,
                     sessionAt = ns.root.plannerSessionAt, guideState = ns.root.guideState, guides = ns.root.guides,
                     whatsNew = ns.whatsNew, catch = ns.PlannerCatchUp, logQ = env.C_QuestLog,
-                    planner = ns.root.planner, breaks = ns.db.plannerBreaks, minutes = ns.db.plannerBreakMinutes, level = env.UnitLevel }
+                    planner = ns.root.planner, breaks = ns.db.plannerBreaks, minutes = ns.db.plannerBreakMinutes, level = env.UnitLevel,
+                    notes = ns.db.speechNotes }
     local now, clock = 1800000000, 100000
     env.time = function() return now end
     env.GetTime = function() return clock end
     local ok, err = pcall(function()
+        ns.db.speechNotes = false                              -- (14.0: with speech notes on, the reminders are notes, not chat lines)
         ns.GuideOn = function() return true end
         ns.GuideHere = function() return 1, 30, 40 end
         ns.root.planner = {}
@@ -21827,7 +21863,7 @@ try("13.4 feel C: time you have, breaks, catch-up", function()
     rawset(env, "CreateVector2D", saved.vec)
     ns.PlannerStart, ns.plannerSessionStart, ns.root.plannerSessionAt = saved.start, saved.session, saved.sessionAt
     ns.root.guideState, ns.root.guides, ns.root.planner = saved.guideState, saved.guides, saved.planner
-    ns.db.plannerBreaks, ns.db.plannerBreakMinutes = saved.breaks, saved.minutes
+    ns.db.plannerBreaks, ns.db.plannerBreakMinutes, ns.db.speechNotes = saved.breaks, saved.minutes, saved.notes
     ns:HideLists()
     if not ok then error(err, 0) end
 end)
@@ -24303,8 +24339,10 @@ try("12.3 settings look: palette, accent, contrast, lettering", function()
         local win = ns.configFrame
         if rawget(win, "suiLook") ~= "settings" then error("the settings window is marked with its look") end
         if type(ns.LOOKS) ~= "table" or type(ns.LOOKS.settings) ~= "table" or type(ns.LOOKS.settingsContrast) ~= "table" then error("the two looks") end
-        for _, look in pairs(ns.LOOKS) do
-            if look["@accent"] or look.accent then error("a look never holds the accent") end
+        for name, look in pairs(ns.LOOKS) do
+            -- (14.0: a theme lent to one window, /fgui windowtheme, is that theme's look, accent and all)
+            local lent = tostring(name):find("^windowTheme:") ~= nil
+            if not lent and (look["@accent"] or look.accent) then error("a look never holds the accent: " .. tostring(name)) end
             for _, role in ipairs({ "window", "@bg", "bg", "field", "@border", "@rim", "@light", "@btn", "text", "dim", "faint" }) do
                 if type(look[role]) ~= "table" then error("a look holds " .. role) end
             end
@@ -24826,7 +24864,9 @@ try("12.3 settings look: rows and switches", function()
         local inWin = ns:CreateCheckbox(holder, "x", true)
         local outWin = ns:CreateCheckbox(away, "x", true)
         if rawget(inWin.box, "sz")[1] ~= 38 or rawget(inWin.box, "sz")[2] ~= 22 then error("the switch track is 38 x 22") end
-        if rawget(inWin.tick, "sz")[1] ~= 16 then error("the knob is 16") end
+        -- (14.0: under Starcut on controls the knob is a cut gem, a little larger: ns.StarcutKnobSize)
+        local knob = (rawget(inWin, "scKnob") == true) and ns.StarcutKnobSize(true, true) or 16
+        if rawget(inWin.tick, "sz")[1] ~= knob then error("the knob is " .. knob .. ", not " .. tostring(rawget(inWin.tick, "sz")[1])) end
         if rawget(outWin.box, "sz")[1] ~= 28 then error("a switch outside the window keeps its size") end
         local function Track(c) local t = c.fill and rawget(c.fill, "rgba") or rawget(c.box, "bg"); return hex(t) end
         local function Knob(c) return hex(rawget(c.tick, "rgba")) end
@@ -28204,7 +28244,9 @@ try("polish P2: list rows and colours", function()
         if heights[1] ~= 26 then error("a row at 1.5 is 26 high: " .. tostring(heights[1])) end
         if heights[3] ~= 26 + 18 then error("a wrapping row takes a second line: " .. tostring(heights[3])) end
         if tops[1] ~= 0 or tops[2] ~= -26 or tops[4] ~= -(26 * 2 + 44) then error("rows are placed one under another: " .. tostring(tops[2]) .. " " .. tostring(tops[4])) end
-        if areaH ~= 300 - 40 - 44 then error("the list stops above a two-line note: " .. tostring(areaH)) end
+        -- (14.0: the title band's height is the family's window chrome, ns.ChromeSpacing; 40 without it)
+        local top = rawget(w, "chromeTop") or 40
+        if areaH ~= 300 - top - 44 then error("the list stops above a two-line note: " .. tostring(areaH) .. " (top " .. top .. ")") end
         local ar, ag, ab = ns:Role("@accent")
         if not (colors[2] and colors[2][1] == ar and colors[2][2] == ag and colors[2][3] == ab) then error("an action row is in the accent") end
         local tr, tg, tb = ns:Role("text")
@@ -29480,7 +29522,8 @@ try("gold seams: the window and the panel", function()
         local function Click(b, button) local f = Handler(b, "OnClick"); if not f then error("nothing to click") end; f(b, button or "LeftButton") end
         local function Settle() local n = 0; while ns.GoldBusy() and n < 200 do ns.GoldRunSlice(); n = n + 1 end; runTimers() end
         local added = 0
-        local tip = { AddLine = function() added = added + 1 end, AddDoubleLine = function() added = added + 1 end }
+        -- (14.0: only the Ctrl-click line is counted; the theme picker's Alt-click line is the launcher's too)
+        local tip = { AddLine = function(_, text) if tostring(text):find("Ctrl", 1, true) then added = added + 1 end end, AddDoubleLine = function() added = added + 1 end }
         env.IsControlKeyDown = function() return true end
         -- the launcher, with no sources (and old records forgotten on the first open)
         local today = 20261125
@@ -31091,17 +31134,20 @@ try("folders 0: one branch, one node memory", function()
             ns.root.plannerNodesSeen = { [1429] = { Node("Peacebloom", 10, 10) } }
             ns.root.goldNodesSeen = { [1429] = { Node("Peacebloom", 10, 10), Node("Silverleaf", 40, 40), Node("Silverleaf", 40.03, 40) } }
         end
+        -- (14.0.0: a node only near one the planner has is never thrown away: C stays in the old memory; A and B,
+        --  now the planner's, leave it)
         local function OnlyAB(where)
             local l = ns.root.plannerNodesSeen[1429]
             if #l ~= 2 or l[1].name ~= A.name or l[1].x ~= A.x or l[2].name ~= B.name or l[2].x ~= B.x or l[2].y ~= B.y then error(where .. ": the planner gained exactly B (" .. #l .. ")") end
-            if ns.root.goldNodesSeen ~= nil then error(where .. ": goldNodesSeen is gone") end
+            local left = ns.root.goldNodesSeen and ns.root.goldNodesSeen[1429]
+            if type(left) ~= "table" or #left ~= 1 or left[1].x ~= C.x or left[1].name ~= C.name then error(where .. ": goldNodesSeen keeps only C, the near one") end
         end
         Fresh()
         if not ns.GoldFoldNodes() then error("the fold is queued") end
         if ns.GoldFoldNodes() then error("queued once") end
         Settle()
         OnlyAB("the fold")
-        if ns.GoldFoldNodes() then error("nothing left to fold: not queued") end
+        ns.GoldFoldNodes()
         Settle()
         OnlyAB("run again")
         -- stopped after its first entry: everything stays, and the next run finishes with no duplicate
@@ -33622,7 +33668,7 @@ local function ok(cond, msg) if not cond then error(msg, 2) end end
 -- the warrior's level 10 class quest 1638 starts in Stormwind, 500 is a level 4 quest there.
 local function classWorld(body)
     local rec0 = ns.PlannerCharRecord(true)
-    local saved = { map = env.C_Map, vec = rawget(env, "CreateVector2D"), print = ns.PrintRaw, cq = ns.db.plannerClassQuests, told = rec0.classTold, level = env.UnitLevel }
+    local saved = { map = env.C_Map, vec = rawget(env, "CreateVector2D"), print = ns.PrintRaw, cq = ns.db.plannerClassQuests, told = rec0.classTold, level = env.UnitLevel, notes = ns.db.speechNotes }
     local fine, err = pcall(function()
         local cm = {}
         for k, v in pairs(saved.map) do cm[k] = v end
@@ -33639,6 +33685,7 @@ local function classWorld(body)
         env.C_Map = cm
         env.CreateVector2D = function(x, y) return { x = x, y = y } end
         ns.db.plannerClassQuests = true
+        ns.db.speechNotes = false                              -- (14.0: with speech notes on, the heads-up is a note, not a chat line)
         rec0.classTold = nil
         local W = { recs = {}, order = {}, done = {}, logged = {}, printed = {}, level = 8 }
         env.UnitLevel = function() return W.level end        -- (the panel's heads-up line reads your level: the test's)
@@ -33680,6 +33727,7 @@ local function classWorld(body)
     ns.PlannerHook("extra", "t135b", nil)
     env.C_Map = saved.map; rawset(env, "CreateVector2D", saved.vec)
     ns.PrintRaw, ns.db.plannerClassQuests, rec0.classTold, env.UnitLevel = saved.print, saved.cq, saved.told, saved.level
+    ns.db.speechNotes = saved.notes
     if not fine then error(err, 0) end
 end
 local LINE = "Your level 10 class quest is coming: it starts in Stormwind City."
@@ -36997,7 +37045,7 @@ do
     function PlateWorldRun(label, body)
         local keep = {}
         for _, k in ipairs({ "CreateFrame", "hooksecurefunc", "UnitCanAttack", "UnitReaction", "UnitIsPlayer", "UnitLevel", "UnitName",
-                             "UnitHealth", "UnitHealthMax", "UnitIsFriend" }) do keep[k] = env[k] end
+                             "UnitHealth", "UnitHealthMax", "UnitIsFriend", "UnitIsOtherPlayersPet", "UnitPlayerControlled" }) do keep[k] = env[k] end
         local realPlates = rawget(env.C_NamePlate, "GetNamePlateForUnit")
         local keepDb = { ns.db.plateDesign, ns.db.healthNumbers, ns.db.plateHealth, ns.db.powerText }
         local errs = #ns.errors
@@ -37016,6 +37064,9 @@ do
                 env.UnitReaction = function(u) return U(u).foe and 2 or 5 end
                 env.UnitIsFriend = function(_, u) return not U(u).foe end
                 env.UnitIsPlayer = function(u) return U(u).player == true end
+                -- (14.0: a pet's plate is drawn shorter; the harness's stand-ins answered "a pet" for everyone)
+                env.UnitIsOtherPlayersPet = function(u) return U(u).pet == true end
+                env.UnitPlayerControlled = function(u) return U(u).player == true or U(u).pet == true end
                 env.UnitLevel = function(u) return U(u).level or 1 end
                 env.UnitName = function(u) return U(u).name end
                 env.UnitHealth = function() return 155 end
@@ -37164,7 +37215,7 @@ try("Nameplates 13.5.3: a friendly plate with a bar shows its name over our bar,
         end
         local r = W.TextRect(fs)
         if not (r and r[2] >= br[4]) then error(style .. ": the name sits inside the bar, not over it") end
-        if not (r[1] >= br[1] - 1 and r[3] <= br[3] + 1) then error(style .. ": the name should be over the bar, as wide as it") end
+        if not (r[1] >= br[1] - 1 and r[3] <= br[3] + 1) then error(style .. ": the name should be over the bar, as wide as it (name " .. table.concat(r, ",") .. ", bar " .. table.concat(br, ",") .. ")") end
         local lv = rawget(uf, "suiLevel")
         local lr = lv and W.Shows(lv) and W.TextRect(lv)
         if not lr then error(style .. ": the level should still show beside the bar") end
