@@ -68,6 +68,7 @@ function ns:ListWindow(key, title, note, width, height)
         ns:Paint(w, "SetBackdropColor", "window", 0.97)
         ns:Paint(w, "SetBackdropBorderColor", "@border", 1)
         ns:Dress(w)
+        if ns.TitlePlate then ns:TitlePlate(w, 34) end                    -- (14.0) an engraved plate or frosted strip under the title
         w:EnableMouse(true)
         w:SetMovable(true)
         if w.SetClampedToScreen then w:SetClampedToScreen(true) end        -- (a kept place can never leave it off the screen)

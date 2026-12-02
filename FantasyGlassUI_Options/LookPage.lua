@@ -292,6 +292,7 @@ local function BuildLook(page)
             local t = ns.themes[key]
             if t then
                 local hay = ns:ThemeName(key):lower() .. "\n" .. tostring(t.name or ""):lower()
+                    .. "\n" .. (ns.ThemeWords and ns:ThemeWords(key) or "")       -- (14.0: color, mood, light or dark, material, sky, holiday, your note)
                 local all = true
                 for _, w in ipairs(words) do if not hay:find(w, 1, true) then all = false; break end end
                 if all then out[#out + 1] = key end
@@ -375,32 +376,44 @@ local function BuildLook(page)
     sf:SetSize(PV_W, 104)
     sf:SetPoint("TOPLEFT", 0, 0)
     local function Tex(parent, layer, sub) local t = parent:CreateTexture(nil, layer, nil, sub); t:SetTexture(ns.FLAT); return t end
+    local PaintSample                                        -- (14.0: below; the before/after split uses it too)
+    local function BuildSample(host)                           -- (14.0: a function, so the before/after split can draw a second)
     local S = {}
-    S.edge = Tex(sf, "BACKGROUND", 0); S.edge:SetAllPoints()
-    S.fill = Tex(sf, "BACKGROUND", 1); S.fill:SetPoint("TOPLEFT", 2, -2); S.fill:SetPoint("BOTTOMRIGHT", -2, 2)
-    S.gloss = Tex(sf, "BORDER", 0); S.gloss:SetPoint("TOPLEFT", 2, -2); S.gloss:SetPoint("TOPRIGHT", -2, -2); S.gloss:SetHeight(1)
-    S.portEdge = Tex(sf, "ARTWORK", 0); S.portEdge:SetSize(42, 42); S.portEdge:SetPoint("TOPLEFT", 12, -12)
-    S.port = Tex(sf, "ARTWORK", 1); S.port:SetPoint("TOPLEFT", S.portEdge, "TOPLEFT", 1, -1); S.port:SetPoint("BOTTOMRIGHT", S.portEdge, "BOTTOMRIGHT", -1, 1)
-    S.hpBack = Tex(sf, "ARTWORK", 0); S.hpBack:SetSize(164, 12); S.hpBack:SetPoint("TOPLEFT", 64, -30)
-    S.hp = Tex(sf, "ARTWORK", 1); S.hp:SetSize(118, 12); S.hp:SetPoint("TOPLEFT", S.hpBack, "TOPLEFT", 0, 0)
-    S.mpBack = Tex(sf, "ARTWORK", 0); S.mpBack:SetSize(164, 8); S.mpBack:SetPoint("TOPLEFT", 64, -46)
-    S.mp = Tex(sf, "ARTWORK", 1); S.mp:SetSize(84, 8); S.mp:SetPoint("TOPLEFT", S.mpBack, "TOPLEFT", 0, 0)
-    S.who = sf:CreateFontString(nil, "OVERLAY"); ns:Font(S.who, 12, true); S.who:SetPoint("TOPLEFT", 64, -12)
-    S.line = sf:CreateFontString(nil, "OVERLAY"); ns:Font(S.line, 11); S.line:SetPoint("TOPLEFT", 12, -66)
-    S.plateEdge = Tex(sf, "ARTWORK", 0); S.plateEdge:SetSize(78, 22); S.plateEdge:SetPoint("BOTTOMLEFT", 12, 8)
-    S.plate = Tex(sf, "ARTWORK", 1); S.plate:SetPoint("TOPLEFT", S.plateEdge, "TOPLEFT", 1, -1); S.plate:SetPoint("BOTTOMRIGHT", S.plateEdge, "BOTTOMRIGHT", -1, 1)
-    S.btn = sf:CreateFontString(nil, "OVERLAY"); ns:Font(S.btn, 11); S.btn:SetPoint("CENTER", S.plateEdge, "CENTER")
+    S.edge = Tex(host, "BACKGROUND", 0); S.edge:SetAllPoints()
+    S.fill = Tex(host, "BACKGROUND", 1); S.fill:SetPoint("TOPLEFT", 2, -2); S.fill:SetPoint("BOTTOMRIGHT", -2, 2)
+    S.gloss = Tex(host, "BORDER", 0); S.gloss:SetPoint("TOPLEFT", 2, -2); S.gloss:SetPoint("TOPRIGHT", -2, -2); S.gloss:SetHeight(1)
+    S.portEdge = Tex(host, "ARTWORK", 0); S.portEdge:SetSize(42, 42); S.portEdge:SetPoint("TOPLEFT", 12, -12)
+    S.port = Tex(host, "ARTWORK", 1); S.port:SetPoint("TOPLEFT", S.portEdge, "TOPLEFT", 1, -1); S.port:SetPoint("BOTTOMRIGHT", S.portEdge, "BOTTOMRIGHT", -1, 1)
+    S.hpBack = Tex(host, "ARTWORK", 0); S.hpBack:SetSize(164, 12); S.hpBack:SetPoint("TOPLEFT", 64, -30)
+    S.hp = Tex(host, "ARTWORK", 1); S.hp:SetSize(118, 12); S.hp:SetPoint("TOPLEFT", S.hpBack, "TOPLEFT", 0, 0)
+    S.mpBack = Tex(host, "ARTWORK", 0); S.mpBack:SetSize(164, 8); S.mpBack:SetPoint("TOPLEFT", 64, -46)
+    S.mp = Tex(host, "ARTWORK", 1); S.mp:SetSize(84, 8); S.mp:SetPoint("TOPLEFT", S.mpBack, "TOPLEFT", 0, 0)
+    S.who = host:CreateFontString(nil, "OVERLAY"); ns:Font(S.who, 12, true); S.who:SetPoint("TOPLEFT", 64, -12)
+    S.line = host:CreateFontString(nil, "OVERLAY"); ns:Font(S.line, 11); S.line:SetPoint("TOPLEFT", 12, -66)
+    S.plateEdge = Tex(host, "ARTWORK", 0); S.plateEdge:SetSize(78, 22); S.plateEdge:SetPoint("BOTTOMLEFT", 12, 8)
+    S.plate = Tex(host, "ARTWORK", 1); S.plate:SetPoint("TOPLEFT", S.plateEdge, "TOPLEFT", 1, -1); S.plate:SetPoint("BOTTOMRIGHT", S.plateEdge, "BOTTOMRIGHT", -1, 1)
+    S.btn = host:CreateFontString(nil, "OVERLAY"); ns:Font(S.btn, 11); S.btn:SetPoint("CENTER", S.plateEdge, "CENTER")
     -- (14.0) a bag slot: an epic item's purple edge on the theme's plate, to see how quality colours sit on it
-    S.slotEdge = Tex(sf, "ARTWORK", 0); S.slotEdge:SetSize(22, 22); S.slotEdge:SetPoint("LEFT", S.plateEdge, "RIGHT", 10, 0)
-    S.slot = Tex(sf, "ARTWORK", 1); S.slot:SetPoint("TOPLEFT", S.slotEdge, "TOPLEFT", 2, -2); S.slot:SetPoint("BOTTOMRIGHT", S.slotEdge, "BOTTOMRIGHT", -2, 2)
+    S.slotEdge = Tex(host, "ARTWORK", 0); S.slotEdge:SetSize(22, 22); S.slotEdge:SetPoint("LEFT", S.plateEdge, "RIGHT", 10, 0)
+    S.slot = Tex(host, "ARTWORK", 1); S.slot:SetPoint("TOPLEFT", S.slotEdge, "TOPLEFT", 2, -2); S.slot:SetPoint("BOTTOMRIGHT", S.slotEdge, "BOTTOMRIGHT", -2, 2)
     S.studs = {}
     for k, point in ipairs({ "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
-        local d = sf:CreateTexture(nil, "OVERLAY")
+        local d = host:CreateTexture(nil, "OVERLAY")
         d:SetTexture(ns.MEDIA .. "dot.tga")
         d:SetSize(6, 6)
-        d:SetPoint("CENTER", sf, point, point:find("LEFT") and 6 or -6, point:find("TOP") and -6 or 6)
+        d:SetPoint("CENTER", host, point, point:find("LEFT") and 6 or -6, point:find("TOP") and -6 or 6)
         S.studs[k] = d
     end
+    -- (14.0, theme idea 84) your own portrait, and (79) the theme's emblem in the corner
+    S.face = host:CreateTexture(nil, "ARTWORK", nil, 2)
+    S.face:SetPoint("TOPLEFT", S.portEdge, "TOPLEFT", 3, -3); S.face:SetPoint("BOTTOMRIGHT", S.portEdge, "BOTTOMRIGHT", -3, 3)
+    if SetPortraitTexture then pcall(SetPortraitTexture, S.face, "player") end
+    S.emblem = host:CreateTexture(nil, "OVERLAY")
+    S.emblem:SetSize(24, 24)
+    S.emblem:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", -12, 10)
+    return S
+    end
+    local S = BuildSample(sf)
     picker.sample = S
     -- (14.0) the star: the picked theme is a favorite (gold) or not (faint, in the theme's text color)
     local star = CreateFrame("Button", nil, sf)
@@ -434,6 +447,63 @@ local function BuildLook(page)
     pvDesc:SetHeight(50)
     ns:Paint(pvDesc, "SetTextColor", "dim")
     picker.name, picker.desc, picker.now = pvName, pvDesc, pvNow
+
+    -- (14.0, theme idea 85) before and after: with the mouse over the sample, the part left of the mouse
+    -- shows the theme in use now and the part right of it the one being looked at; the mouse moves the seam.
+    local clip = CreateFrame("Frame", nil, sf)
+    clip:SetPoint("TOPLEFT", sf, "TOPLEFT", 0, 0)
+    clip:SetPoint("BOTTOMLEFT", sf, "BOTTOMLEFT", 0, 0)
+    clip:SetWidth(1)
+    if clip.SetClipsChildren then clip:SetClipsChildren(true) end
+    local bsf = CreateFrame("Frame", nil, clip)
+    bsf:SetPoint("TOPLEFT", sf, "TOPLEFT", 0, 0)
+    bsf:SetSize(PV_W, 104)
+    picker.before = BuildSample(bsf)
+    local seam = clip:CreateTexture(nil, "OVERLAY", nil, 7)
+    seam:SetTexture(ns.FLAT)
+    seam:SetWidth(2)
+    seam:SetPoint("TOPRIGHT", clip, "TOPRIGHT", 0, 0)
+    seam:SetPoint("BOTTOMRIGHT", clip, "BOTTOMRIGHT", 0, 0)
+    seam:SetVertexColor(1, 1, 1, 0.85)
+    clip:Hide()
+    picker.clip = clip
+    if star.SetFrameLevel and clip.GetFrameLevel then star:SetFrameLevel((tonumber(clip:GetFrameLevel()) or 1) + 5) end
+    -- x: pixels from the sample's left edge, or nil to put the split away. True while it shows.
+    function picker.SplitAt(x)
+        local key, now = picker.shownKey, ns.db.theme or "SMOKE"
+        if type(x) ~= "number" or not key or key == now or not ns.themes[now] then
+            clip:Hide(); picker.splitShown = false
+            return false
+        end
+        local okW, w = pcall(sf.GetWidth, sf)
+        w = (okW and type(w) == "number" and w > 0) and w or PV_W
+        clip:SetWidth(math.max(1, math.min(w, x)))
+        bsf:SetWidth(w)
+        clip:Show(); picker.splitShown = true
+        return true
+    end
+    function picker.SplitPaint(key)
+        picker.shownKey = key
+        local now = ns.db.theme or "SMOKE"
+        local c = ns:ThemeColors(now)
+        if c then PaintSample(picker.before, c, now) end
+        if key == now then picker.SplitAt(nil) end
+    end
+    if sf.EnableMouse then sf:EnableMouse(true) end
+    sf:SetScript("OnEnter", function(self)
+        self:SetScript("OnUpdate", function(f)
+            local cx = GetCursorPosition()
+            local scale, left = f:GetEffectiveScale(), f:GetLeft()
+            if type(cx) ~= "number" or type(scale) ~= "number" or scale <= 0 or type(left) ~= "number" then return end
+            picker.SplitAt(cx / scale - left)
+        end)
+        if picker.shownKey and picker.shownKey ~= (ns.db.theme or "SMOKE") then pvNow:SetText(ns:Tr("Left of the mouse: the theme you use now.")) end
+    end)
+    sf:SetScript("OnLeave", function(self)
+        self:SetScript("OnUpdate", nil)
+        picker.SplitAt(nil)
+        Preview()
+    end)
 
     local use = ns:CreateButton(pv, "Use this theme", PV_W, 30, function() Apply(picker.picked) end)
     use:SetPoint("TOPLEFT", sf, "BOTTOMLEFT", 0, -116)
@@ -508,6 +578,47 @@ local function BuildLook(page)
     back:SetPoint("TOPLEFT", cmpBtn, "BOTTOMLEFT", 0, -8)
     back:Hide()
     picker.back = back
+    -- (14.0, theme idea 97) a reworked favorite as it was: the accent it wore before 14.0 changed it
+    local classic = ns:CreateButton(pv, "Classic accent", PV_W, 24, function()
+        if picker.picked and ns:UseClassicTheme(picker.picked) == false then O.frame.note:Show() end
+        Refresh()
+    end)
+    ns:ButtonTip(classic, "This theme with the accent it wore before 14.0 changed it.")
+    classic:Hide()
+    picker.classic = classic
+    -- (14.0, theme idea 88) a note of your own on any theme; the search finds it
+    local noteBox = ns:CreateEditBox(pv, PV_W, 22, "Your note on this theme")
+    if noteBox.SetMaxLetters then noteBox:SetMaxLetters(80) end
+    noteBox:HookScript("OnEditFocusLost", function(self)
+        local text = self:GetText()
+        if picker.noteKey and ns.SetThemeUserNote then ns.SetThemeUserNote(picker.noteKey, type(text) == "string" and text or "") end
+    end)
+    picker.noteBox = noteBox
+    function picker.LayLower(pw)
+        pw = tonumber(pw) or picker.pvW or PV_W
+        local showB, showC = back:IsShown() and true or false, classic:IsShown() and true or false
+        local half = math.floor((pw - 6) / 2)
+        back:ClearAllPoints(); classic:ClearAllPoints()
+        back:SetPoint("TOPLEFT", like, "BOTTOMLEFT", 0, -8)
+        back:SetWidth((showB and showC) and half or pw)
+        if showB then classic:SetPoint("LEFT", back, "RIGHT", 6, 0) else classic:SetPoint("TOPLEFT", like, "BOTTOMLEFT", 0, -8) end
+        classic:SetWidth((showB and showC) and half or pw)
+        noteBox:ClearAllPoints()
+        noteBox:SetPoint("TOPLEFT", (showB or showC) and back or like, "BOTTOMLEFT", 0, -8)
+        noteBox:SetWidth(pw)
+    end
+    -- the classic button and the note follow the picked theme
+    function picker.SyncLower()
+        local key = picker.picked
+        local ca = key and ns.ClassicAccent and ns.ClassicAccent(key)
+        classic:SetShown(ca ~= nil and not (key == ns.db.theme and ns.db.accent == ca))
+        if key ~= picker.noteKey then
+            if noteBox.HasFocus and ns.Yes(noteBox:HasFocus()) then noteBox:ClearFocus() end      -- (the old one is kept first)
+            picker.noteKey = key
+            noteBox:SetText((key and ns.ThemeUserNote and ns.ThemeUserNote(key)) or "")
+        end
+        picker.LayLower()
+    end
     -- the column's width: the sample frame's bars and the lines and buttons under it follow it
     function picker.SizePreview(pw)
         pv:SetWidth(pw); sf:SetWidth(pw)
@@ -519,31 +630,59 @@ local function BuildLook(page)
         C.mpBack:SetWidth(half - 20); C.mp:SetWidth(math.floor((half - 20) * 0.51))
         like:SetWidth(math.floor((pw - 6) / 2)); shuffle:SetWidth(math.floor((pw - 6) / 2))
         local bar = math.max(60, pw - 64 - 22)
-        S.hpBack:SetWidth(bar); S.hp:SetWidth(math.floor(bar * 0.72))
-        S.mpBack:SetWidth(bar); S.mp:SetWidth(math.floor(bar * 0.51))
+        for _, X in ipairs({ S, picker.before }) do
+            X.barW = bar
+            X.hpBack:SetWidth(bar); X.hp:SetWidth(math.floor(bar * (picker.hpShare or 0.72)))
+            X.mpBack:SetWidth(bar); X.mp:SetWidth(math.floor(bar * (picker.mpShare or 0.51)))
+        end
+        if picker.LayLower then picker.LayLower(pw) end
     end
 
+    -- (14.0, theme idea 84) your own health and mana, as they are now, in the sample's bars
+    local function Share(cur, top)
+        local ok, v, m = pcall(function() return cur("player"), top("player") end)
+        if ok and type(v) == "number" and type(m) == "number" and not ns:IsSecret(v) and not ns:IsSecret(m) and m > 0 then
+            return math.max(0.05, math.min(1, v / m))
+        end
+    end
+    function picker.OwnBars()
+        picker.hpShare = (UnitHealth and UnitHealthMax and Share(UnitHealth, UnitHealthMax)) or 0.72
+        picker.mpShare = (UnitPower and UnitPowerMax and Share(UnitPower, UnitPowerMax)) or 0.51
+        return picker.hpShare, picker.mpShare
+    end
+    PaintSample = function(X, c, key)
+        local function V(x, col, a) x:SetVertexColor(col[1], col[2], col[3], a or 1) end
+        local a2 = (ns.Accent2Color and ns.Accent2Color(key, ns.themes[key] and ns.themes[key].accent, c.accent)) or c.accent
+        V(X.edge, c.border); V(X.fill, c.bg); V(X.portEdge, c.border); V(X.port, c.plate)
+        V(X.hpBack, c.border, 0.55); V(X.hp, c.accent); V(X.mpBack, c.border, 0.55); V(X.mp, a2, 0.85)      -- (14.0: the accent's partner)
+        V(X.plateEdge, c.border); V(X.plate, c.plate)
+        X.slotEdge:SetVertexColor(0.64, 0.21, 0.93, 1); V(X.slot, c.plate)
+        X.gloss:SetVertexColor(1, 1, 1, c.style == "GLASS" and 0.5 or 0)
+        for _, d in ipairs(X.studs) do
+            if c.style == "CELESTIAL" then V(d, c.accent) else V(d, c.border) end
+            d:SetShown(c.style ~= "GLASS")
+        end
+        X.who:SetText((UnitName and UnitName("player")) or "")
+        X.who:SetTextColor(c.accent[1], c.accent[2], c.accent[3])
+        X.line:SetText(ns:Tr("Unit frames, bags and quests"))
+        X.line:SetTextColor(c.text[1], c.text[2], c.text[3])
+        X.btn:SetText(ns:Tr("Button"))
+        X.btn:SetTextColor(c.btn[1], c.btn[2], c.btn[3])
+        if ns.SetEmblem then ns.SetEmblem(X.emblem, key); V(X.emblem, c.accent, 0.85) end
+        local bar = X.barW or 164
+        X.hp:SetWidth(math.max(1, math.floor(bar * (picker.hpShare or 0.72))))
+        X.mp:SetWidth(math.max(1, math.floor(bar * (picker.mpShare or 0.51))))
+    end
+    picker.PaintSample = PaintSample
     Preview = function()
         local key = (picker.hover and ns.themes[picker.hover]) and picker.hover or picker.picked
         local c = key and ns:ThemeColors(key)
         if not c then return end
         local t = ns.themes[key]
-        local function V(x, col, a) x:SetVertexColor(col[1], col[2], col[3], a or 1) end
-        V(S.edge, c.border); V(S.fill, c.bg); V(S.portEdge, c.border); V(S.port, c.plate)
-        V(S.hpBack, c.border, 0.55); V(S.hp, c.accent); V(S.mpBack, c.border, 0.55); V(S.mp, c.accent, 0.6)
-        V(S.plateEdge, c.border); V(S.plate, c.plate)
-        S.slotEdge:SetVertexColor(0.64, 0.21, 0.93, 1); V(S.slot, c.plate)
-        S.gloss:SetVertexColor(1, 1, 1, c.style == "GLASS" and 0.5 or 0)
-        for _, d in ipairs(S.studs) do
-            if c.style == "CELESTIAL" then V(d, c.accent) else V(d, c.border) end
-            d:SetShown(c.style ~= "GLASS")
-        end
-        S.who:SetText((UnitName and UnitName("player")) or "")
-        S.who:SetTextColor(c.accent[1], c.accent[2], c.accent[3])
-        S.line:SetText(ns:Tr("Unit frames, bags and quests"))
-        S.line:SetTextColor(c.text[1], c.text[2], c.text[3])
-        S.btn:SetText(ns:Tr("Button"))
-        S.btn:SetTextColor(c.btn[1], c.btn[2], c.btn[3])
+        picker.OwnBars()
+        PaintSample(S, c, key)
+        if picker.SyncLower then picker.SyncLower() end
+        if picker.SplitPaint then picker.SplitPaint(key) end
         local fam = StyleFamily(t)
         local label
         for _, def in ipairs(FAMILIES) do if def[1] == fam then label = def[2] end end

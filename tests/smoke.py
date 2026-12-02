@@ -13403,6 +13403,113 @@ try("14.0: Alt-click on the minimap button opens the theme picker, and its toolt
     for _, l in ipairs(lines) do if tostring(l):find(ns:Tr("Alt-click: the theme picker"), 1, true) then found = true end end
     if not found then error("the tooltip does not say Alt-click") end
 end)
+try("14.0: theme character: accent pairs, fitted signals, shadows, gradients, metal, glass, stars, emblems, words, notes, classic, accent from gear and mount, packs", function()
+    for _, f in ipairs({ "Accent2Key", "Accent2Color", "TurnHue", "FitSignalColor", "ShadowTint", "ThemeGradient", "MetalFinish", "GlassSubStyle", "ShootingStyle",
+                         "TextShadow", "ThemeEmblem", "ThemeUserNote", "SetThemeUserNote", "ClassicAccent", "BestQualityAccent", "MountAccent", "ThemePackData" }) do
+        if type(ns[f]) ~= "function" then error("no ns." .. f) end
+    end
+    -- 53: every accent's partner exists and is another; a theme's own pair first; your own color turned round the wheel
+    for k, p in pairs(ns.ACCENT_PAIR) do if p == k or not ns.accents[p] or not ns.accents[k] then error("the pair of " .. k) end end
+    if ns.Accent2Key("FROSTFIRE", "ICE") ~= "EMBER" or ns.Accent2Key("SMOKE", "AZURE") ~= "AMBER" then error("a theme's own pair, then the accent's") end
+    local turned = ns.TurnHue({ 1, 0, 0 }, 120)
+    if not (turned[2] > 0.9 and turned[1] < 0.1 and turned[3] < 0.1) then error("red turned by 120 degrees is green") end
+    if type(ns.theme.accent2) ~= "table" or type((ns:Role("@accent2"))) ~= "number" then error("the @accent2 role") end
+    -- 58: signals keep their hue and read on the panel
+    for _, bg in ipairs({ { 0.02, 0.02, 0.03 }, { 0.30, 0.05, 0.05 } }) do
+        local bad = ns.FitSignalColor({ 1, 0.25, 0.25 }, "FANTASY", { 0.36, 0.72, 1 }, bg)
+        local good = ns.FitSignalColor({ 0.3, 0.9, 0.4 }, "CELESTIAL", { 1, 0.82, 0.4 }, bg)
+        if not (bad[1] > bad[2] and bad[1] > bad[3] and good[2] > good[1] and good[2] > good[3]) then error("signals keep their hue") end
+        if ns.LooksContrast(bad, bg) < 3 or ns.LooksContrast(good, bg) < 3 then error("a signal must read on the panel") end
+    end
+    local keepCB = ns.db.colorblind
+    ns.db.colorblind = false
+    local gr, gg = ns:Signal("good")
+    local br, bg2 = ns:Signal("bad")
+    ns.db.colorblind = keepCB
+    if not (gg > gr and br > bg2) then error("fitted signals are still green and red") end
+    -- 54, 55: the shadow in the panel's own dark; the shade toward the foot in the rim's color
+    local r, _, b = ns.ShadowTint({ 0.1, 0.2, 0.4 })
+    if not (b > r and b < 0.2) then error("a shadow in the panel's own dark") end
+    local tr, _, _, ta, _, _, _, ba = ns.ThemeGradient("shade", { light = { 1, 1, 1 }, accent = { 1, 0, 0 }, rim = { 0.1, 0, 0 } })
+    if ta ~= 0 or ba <= 0 or tr ~= 0.1 then error("the shade deepens toward the foot in the rim's color") end
+    local _, _, _, la = ns.ThemeGradient("light", { light = { 1, 1, 1 }, accent = { 1, 0.8, 0.4 }, rim = { 0, 0, 0 } })
+    if not (la > 0 and la < 0.2) then error("a soft light along the top") end
+    -- 62, 69, 70, 66, 73, 79
+    if ns.MetalFinish("SUNWELL") ~= "gold" or ns.MetalFinish("STEEL") ~= "iron" then error("metal finishes: " .. tostring(ns.MetalFinish("SUNWELL")) .. " " .. tostring(ns.MetalFinish("STEEL"))) end
+    if ns.GlassSubStyle("HOLYLIGHT") ~= "stained" or ns.GlassSubStyle("GLACIER") ~= "crystal" or ns.GlassSubStyle("SMOKE") ~= nil or ns.GlassSubStyle("WARM") ~= nil then error("glass sub-styles") end
+    for sub, keys in pairs(ns.GLASS_SUBSTYLE) do
+        for _, k in ipairs(keys) do if not (ns.themes[k] and ns.themes[k].style == "GLASS") then error(sub .. ": " .. k .. " is not a Glass theme") end end
+    end
+    if not (ns.ShootingStyle("C_COMET").gap < ns.ShootingStyle("C_POLARIS").gap) then error("a comet's sky has more shooting stars") end
+    local sr, _, _, sa = ns.TextShadow("GLASS")
+    if sr ~= 0 or sa < 0.5 then error("Glass: a soft black shadow under the letters") end
+    for _, key in ipairs(ns.themeOrder) do
+        local n = ns.ThemeEmblem(key)
+        if type(n) ~= "number" or n < 0 or n > 15 then error("the emblem of " .. key) end
+    end
+    if ns.EMBLEMS[ns.ThemeEmblem("E_FIRE") + 1] ~= "flame" then error("Fire's emblem is a flame") end
+    -- 82, 88: words to search by, and your note
+    local keepNotes = ns.db.themeNotes
+    ns.db.themeNotes = {}
+    local okN, errN = pcall(function()
+        local n = ns.SetThemeUserNote("WARM", "for my raid nights")
+        if n ~= "for my raid nights" or ns.ThemeUserNote("WARM") ~= n then error("a note is kept") end
+        if not ns:ThemeWords("WARM"):find("raid nights", 1, true) then error("the search finds a note") end
+        if not ns:ThemeWords("C_POLARIS"):find("dark", 1, true) then error("a dark theme is found by \"dark\"") end
+        if ns.SetThemeUserNote("NO_SUCH_THEME", "x") ~= nil then error("no note on a theme that does not exist") end
+        ns.SetThemeUserNote("WARM", "")
+        if ns.ThemeUserNote("WARM") ~= nil then error("an empty note goes") end
+    end)
+    ns.db.themeNotes = keepNotes
+    if not okN then error(errN, 0) end
+    -- 97
+    for k, a in pairs(ns.CLASSIC_ACCENT) do if not ns.themes[k] or not ns.accents[a] or ns.themes[k].accent == a then error("the classic accent of " .. k) end end
+    -- 92, 93
+    local acc, best = ns.BestQualityAccent({ 2, 4, 3, 1 })
+    if acc ~= "ORCHID" or best ~= 4 or ns.BestQualityAccent({ 1, 0 }) ~= nil then error("the best item's quality") end
+    if ns.MountAccent("Swift Blue Raptor") ~= "AZURE" or ns.MountAccent("Black Stallion") ~= "PLATINUM" or ns.MountAccent("Red Skeletal Horse") ~= "SCARLET"
+        or ns.MountAccent("Reins of the Raven Lord") ~= nil or ns.MountAccent("Bred Kodo") ~= nil or ns.MountAccent(nil) ~= nil then error("colors in mount names") end
+    local keep = { accent = ns.db.accent, from = ns.db.accentFrom, was = ns.db.accentFromWas, q = rawget(env, "GetInventoryItemQuality") }
+    local okA, errA = pcall(function()
+        env.GetInventoryItemQuality = function(_, slot) return slot == 5 and 4 or 2 end
+        ns.db.accentFrom = "gear"
+        ns:ApplyAccentFrom()
+        if ns.db.accent ~= "ORCHID" then error("an epic chest: the accent in epic purple, got " .. tostring(ns.db.accent)) end
+        ns.db.accentFrom = "theme"
+        ns:ApplyAccentFrom()
+        local t = ns.themes[ns.db.theme or "SMOKE"]
+        if t and t.accent and ns.db.accent ~= t.accent then error("back to the theme's own accent") end
+    end)
+    rawset(env, "GetInventoryItemQuality", keep.q)
+    ns.db.accent, ns.db.accentFrom, ns.db.accentFromWas = keep.accent, keep.from, keep.was
+    pcall(ns.Retheme, ns)
+    if not okA then error(errA, 0) end
+    -- 100: a theme pack adds every theme beside yours
+    local keepMine = ns.db.customThemes
+    local okP, errP = pcall(function()
+        ns.db.customThemes = { A = ns:CleanThemeDef({ style = "FANTASY", desc = "one" }), B = ns:CleanThemeDef({}) }
+        local code = ns:ExportThemePack()
+        if code:sub(1, 7) ~= "SUITP1!" then error("a pack's header") end
+        if ns:DecodeShared(code) ~= "themepack" then error("a pack is told apart") end
+        local ok, said = ns:ImportTheme(code)
+        if not ok then error("a pack imports: " .. tostring(said)) end
+        local n = 0
+        for _ in pairs(ns.db.customThemes) do n = n + 1 end
+        local a2 = ns.db.customThemes["A 2"]
+        if n ~= 4 or not a2 or a2.style ~= "FANTASY" or a2.desc ~= "one" then error("added beside yours, never over them: " .. n) end
+        if (ns:ImportThemePack("SUITP1!garbage")) ~= false then error("a damaged pack is refused") end
+    end)
+    ns.db.customThemes = keepMine
+    pcall(ns.RegisterCustomThemes, ns)
+    if not okP then error(errP, 0) end
+    -- the details redraw with the switch either way
+    local keepD = ns.db.themeDetails
+    ns.db.themeDetails = false
+    local ok1 = pcall(ns.ApplyThemeDetails, ns)
+    ns.db.themeDetails = keepD
+    local ok2 = pcall(ns.ApplyThemeDetails, ns)
+    if not (ok1 and ok2) then error("the details redraw") end
+end)
 try("13.5.23: chat bubbles: readable words, the channel in the rim, a class mark, a pop, no undrawable letters", function()
     if type(ns.StyleBubble) ~= "function" or type(ns.BubbleDrawable) ~= "function" then error("no bubble hooks") end
     -- letters no font can draw are taken out; others stay

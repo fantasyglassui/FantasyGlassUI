@@ -1376,7 +1376,8 @@ local function CastCheck(f)
     bar.text:SetText(name)
     pcall(bar.icon.SetTexture, bar.icon, texture)
     local a = ns.theme.accent
-    if channel then bar:SetStatusBarColor(0.35, 0.85, 0.45) else bar:SetStatusBarColor(a[1], a[2], a[3]) end
+    local a2 = ns.theme.accent2 or { 0.35, 0.85, 0.45 }                -- (14.0) a channel in the accent's partner
+    if channel then bar:SetStatusBarColor(a2[1], a2[2], a2[3]) else bar:SetStatusBarColor(a[1], a[2], a[3]) end
     if bar.sc then ScTint(bar, 0.55) end
     -- remember the end time only when the client lets us read it (used as a safety net)
     bar.endsAt = (not Secret(endMS) and endMS) and (endMS / 1000) or nil

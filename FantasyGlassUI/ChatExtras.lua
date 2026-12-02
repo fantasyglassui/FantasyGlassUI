@@ -62,7 +62,8 @@ ns:NewModule("chatExtras", function()
         local out = msg:gsub("%S+", function(word)
             if word:find("^https?://") or word:find("^www%.[%w%-]+%.%a") then
                 local url, tail = word:match("^(.-)([%.,;:!%?%)]*)$")      -- (a full stop after an address is not part of it)
-                return "|cff66bbff|Haddon:FantasyGlassUI:" .. url .. "|h[" .. url .. "]|h|r" .. tail
+                local color = (ns.AccentHex and ns:AccentHex()) or "|cff66bbff"          -- (14.0: in the accent)
+                return color .. "|Haddon:FantasyGlassUI:" .. url .. "|h[" .. url .. "]|h|r" .. tail
             end
         end)
         return false, out, ...

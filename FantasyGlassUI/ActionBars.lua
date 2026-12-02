@@ -453,6 +453,7 @@ local function SkinButton(btn)
     bg:SetTexture(ns.FLAT)
     ns:Paint(bg, "SetVertexColor", "bg2", 0.85)
     ns:AddBorder(btn, 0, 0, 0, 1)
+    if ns.IconEdge then pcall(ns.IconEdge, ns, btn) end            -- (14.0) studs, a line of light or a star, by family
     ns:CelestialButtonEdge(btn)                              -- (Celestial themes: a fine frame with star points)
 
     if btn.GetHighlightTexture then ns:ColorTex(btn:GetHighlightTexture(), 1, 1, 1, 0.25) end

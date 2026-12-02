@@ -132,7 +132,7 @@ ns:NewModule("playerCast", function()
         end
         name:SetText(spell)
         pcall(icon.SetTexture, icon, texture)
-        if isChannel then bar:SetStatusBarColor(0.35, 0.85, 0.45)
+        if isChannel then ns:Paint(bar, "SetStatusBarColor", "@accent2")      -- (14.0) a channel in the accent's partner
         else ns:Paint(bar, "SetStatusBarColor", "@accent") end
         spark:Show()
         Notches(isChannel and ns.ChannelParts(channelID) or nil)

@@ -6,6 +6,7 @@ ns.theme = {
     bg     = { 0.075, 0.060, 0.045, 0.94 },
     border = { 0.42, 0.32, 0.17, 1.00 },      -- bronze
     accent = { 1.00, 0.82, 0.40, 1.00 },      -- gold; replaced by the chosen accent at login
+    accent2 = { 0.36, 0.72, 1.00, 1.00 },     -- (14.0) the accent's partner, "@accent2" (ThemeCharacter.lua)
     rim    = { 0.03, 0.025, 0.015, 1.00 },    -- dark line outside every border
     grain  = { 0.62, 0.47, 0.29, 0.13 },      -- tint and strength of the leather grain
     light  = { 1.00, 0.88, 0.62 },            -- color of the soft light along a panel's top
@@ -233,6 +234,7 @@ local function FaceOf(fs, title)
 end
 
 local fonts = setmetatable({}, { __mode = "k" })
+local fontShadow = setmetatable({}, { __mode = "k" })      -- (14.0) the shadow ns:Font gave each, so a theme change can follow it
 function ns:Font(fs, size, title)
     if not fs or not fs.SetFont then return end
     local e = fonts[fs]
@@ -241,8 +243,11 @@ function ns:Font(fs, size, title)
     local face, flags = FaceOf(fs, title)
     fs:SetFont(face, size * (ns.fontScale or 1), flags)
     if fs.SetShadowOffset then
-        fs:SetShadowOffset(1, -1)
-        fs:SetShadowColor(0, 0, 0, 0.9)
+        local r, g, b, a, x, y = 0, 0, 0, 0.9, 1, -1
+        if ns.TextShadow then r, g, b, a, x, y = ns.TextShadow() end          -- (14.0) the family's own shadow
+        fs:SetShadowOffset(x, y)
+        fs:SetShadowColor(r, g, b, a)
+        fontShadow[fs] = { r, g, b, a }
     end
 end
 
@@ -385,7 +390,7 @@ end)
 -- accent change can repaint everything on the spot. Roles starting with "@" read the theme table
 -- directly ("@accent", "@border", "@bg", "@btn", "@light", "@rim"); the rest are palette roles.
 local painted = setmetatable({}, { __mode = "k" })
-local DIRECT = { ["@accent"] = "accent", ["@border"] = "border", ["@bg"] = "bg", ["@btn"] = "btn", ["@light"] = "light", ["@rim"] = "rim" }
+local DIRECT = { ["@accent2"] = "accent2", ["@accent"] = "accent", ["@border"] = "border", ["@bg"] = "bg", ["@btn"] = "btn", ["@light"] = "light", ["@rim"] = "rim" }
 -- (14.0) Starcut's own colors, worked out from the theme (ns.StarcutLive, below): the rim round a bar or a
 -- button, the ring round a diamond, its inner shadow and its highlight. Each carries its own strength, and
 -- the alpha asked for is a share of that.
@@ -446,7 +451,19 @@ function ns:Repaint()
             if fn then pcall(fn, obj, ns:Role(e[1], e[2], obj)) end
         end
     end
+    -- (14.0) the lettering's shadow follows the theme, where it is still the one ns:Font gave (a caller's own is kept)
+    local sr, sg, sb, sa = 0, 0, 0, 0.9
+    if ns.TextShadow then sr, sg, sb, sa = ns.TextShadow() end
+    local function Near(x, y) return type(x) == "number" and not ns:IsSecret(x) and math.abs(x - y) < 0.01 end
     for fs, e in pairs(fonts) do
+        local was = fontShadow[fs]
+        if was and fs.GetShadowColor and fs.SetShadowColor then
+            local ok, r, g, b, a = pcall(fs.GetShadowColor, fs)
+            if ok and Near(r, was[1]) and Near(g, was[2]) and Near(b, was[3]) and Near(a, was[4]) then
+                pcall(fs.SetShadowColor, fs, sr, sg, sb, sa)
+                was[1], was[2], was[3], was[4] = sr, sg, sb, sa
+            end
+        end
         if memo then lookKey[fs] = FindLook(fs, memo) end
         if not rawget(fs, "suiFamily") then
             local face, flags = FaceOf(fs, e[2])
@@ -631,6 +648,7 @@ end
 -- The Fantasy Glass UI panel look: leather grain, warm top light, dark outer rim, inner gold hairline
 -- and corner filigree. plain = true leaves the corners off (thin strips and resizing panels).
 -- Soft drop shadow around a frame: gradient strips along the edges, a rounded falloff in the corners.
+local shadows = setmetatable({}, { __mode = "k" })
 function ns:Shadow(frame, size, strength)
     if not (CreateColor and frame.CreateTexture) then return end
     size, strength = size or 8, strength or 0.4
@@ -640,7 +658,9 @@ function ns:Shadow(frame, size, strength)
         t.sui = true
         return t
     end
-    local dark, clear = CreateColor(0, 0, 0, strength), CreateColor(0, 0, 0, 0)
+    local tr, tg, tb = 0, 0, 0
+    if ns.ShadowTint then tr, tg, tb = ns.ShadowTint() end             -- (14.0) the theme's own dark, not plain black
+    local dark, clear = CreateColor(tr, tg, tb, strength), CreateColor(tr, tg, tb, 0)
     local top, bottom, left, right = strip(), strip(), strip(), strip()
     if not top.SetGradient then return end
     top:SetPoint("BOTTOMLEFT", frame, "TOPLEFT", 0, 0);        top:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", 0, 0);       top:SetHeight(size)
@@ -657,16 +677,31 @@ function ns:Shadow(frame, size, strength)
         { "TOPRIGHT",    "BOTTOMLEFT",  0, 1, 1, 0 },
         { "TOPLEFT",     "BOTTOMRIGHT", 1, 0, 1, 0 },
     }
+    local made = {}
     for _, c in ipairs(corners) do
         local t = frame:CreateTexture(nil, "BACKGROUND", nil, -8)
         t:SetTexture(ns.MEDIA .. "shadow.tga")
         t:SetTexCoord(c[3], c[4], c[5], c[6])
         t:SetSize(size, size)
         t:SetPoint(c[1], frame, c[2], 0, 0)
-        t:SetVertexColor(0, 0, 0, strength)
+        t:SetVertexColor(tr, tg, tb, strength)
         t.sui = true
+        made[#made + 1] = t
     end
+    shadows[frame] = { top, bottom, left, right, made, strength }
 end
+-- (14.0) a theme change tints every shadow again
+ns:OnTheme(function()
+    if not CreateColor then return end
+    local r, g, b = 0, 0, 0
+    if ns.ShadowTint then r, g, b = ns.ShadowTint() end
+    for _, s in pairs(shadows) do
+        local dark, clear = CreateColor(r, g, b, s[6]), CreateColor(r, g, b, 0)
+        pcall(s[1].SetGradient, s[1], "VERTICAL", dark, clear); pcall(s[2].SetGradient, s[2], "VERTICAL", clear, dark)
+        pcall(s[3].SetGradient, s[3], "HORIZONTAL", clear, dark); pcall(s[4].SetGradient, s[4], "HORIZONTAL", dark, clear)
+        for _, t in ipairs(s[5]) do t:SetVertexColor(r, g, b, s[6]) end
+    end
+end)
 
 -- Rounded corners. A rounded tile is cut into nine slices by the game so the corners keep their
 -- shape at any panel size. Needs a client that can slice textures; otherwise panels stay square.
@@ -719,7 +754,8 @@ local function DressGlass(frame, plain)
     sheen:SetPoint("BOTTOMRIGHT", -side, 1)
     sheen:SetTexture(ns.FLAT)
     sheen.sui = true
-    if sheen.SetGradient and CreateColor then
+    if ns.PaintGradient and ns.PaintGradient(sheen, "sheen") then              -- (14.0) the theme's own light
+    elseif sheen.SetGradient and CreateColor then
         sheen:SetGradient("VERTICAL", CreateColor(lt[1], lt[2], lt[3], 0), CreateColor(lt[1], lt[2], lt[3], 0.10))
     else
         sheen:SetVertexColor(lt[1], lt[2], lt[3], 0.04)
@@ -735,6 +771,7 @@ local function DressGlass(frame, plain)
     ns:Shadow(frame, plain and 5 or 9, plain and 0.28 or 0.40)
     if ns.GlassFrost then ns.GlassFrost(frame, side) end                -- (14.0) the frosted sides (ThemeLooks.lua)
     if not plain and ns.GlassMotion then ns.GlassMotion(frame) end      -- (14.0) a glint along the top now and then
+    if not plain and ns.GlassPane then pcall(ns.GlassPane, ns, frame) end    -- (14.0) stained or crystal glass, on a few themes
 end
 
 -- Celestial panel (11.11): a night sky with depth. The sky deepens toward the top, a glow lies along
@@ -929,6 +966,13 @@ local function ShootingStar(frame)
     local okH, h = pcall(frame.GetHeight, frame)
     if not (okW and type(w) == "number") or ns:IsSecret(w) then w = 300 end      -- (size not known: a guess will do)
     if not (okH and type(h) == "number") or ns:IsSecret(h) then h = 200 end
+    if ns.ShootingStyle then                                         -- (14.0) the streak's color and fall by theme
+        local ok, st = pcall(ns.ShootingStyle)
+        if ok and type(st) == "table" then
+            s:SetVertexColor(st.color[1], st.color[2], st.color[3], 1)
+            if s.SetRotation then pcall(s.SetRotation, s, math.rad(st.angle)) end
+        end
+    end
     s:ClearAllPoints()
     s:SetPoint("CENTER", frame, "TOPLEFT", w * (0.15 + math.random() * 0.4), -h * (0.15 + math.random() * 0.25))
     if s.flight then s.flight:Stop(); s.flight:Play() end
@@ -940,7 +984,9 @@ local function ShootingTick()
     if not SkyMoves() or skyFight or ns.style ~= "CELESTIAL" then return end       -- (no shooting stars in a fight)
     local now = GetTime()
     if now < nextShot then return end
-    nextShot = now + 6 + math.random() * 8                         -- (one every ten seconds or so, somewhere)
+    local gap = 9                                                  -- (one every ten seconds or so, somewhere; a comet's sky more often)
+    if ns.ShootingStyle then local ok, st = pcall(ns.ShootingStyle); if ok and type(st) == "table" then gap = st.gap end end
+    nextShot = now + gap * (0.6 + math.random() * 0.9)
     local shown = {}
     for f in pairs(skyWindows) do
         local ok, v = pcall(f.IsVisible, f)
@@ -1066,7 +1112,8 @@ function ns:Dress(frame, plain)
     light:SetHeight(36)
     light:SetTexture(ns.FLAT)
     light.sui = true
-    if light.SetGradient and CreateColor then
+    if ns.PaintGradient and ns.PaintGradient(light, "light") then              -- (14.0) the theme's own light and shade
+    elseif light.SetGradient and CreateColor then
         local lt = ns.theme.light
         light:SetGradient("VERTICAL", CreateColor(lt[1], lt[2], lt[3], 0), CreateColor(lt[1], lt[2], lt[3], 0.10))
     else
@@ -1079,7 +1126,8 @@ function ns:Dress(frame, plain)
     shade:SetPoint("BOTTOMRIGHT", -1, 1)
     shade:SetTexture(ns.FLAT)
     shade.sui = true
-    if shade.SetGradient and CreateColor then
+    if ns.PaintGradient and ns.PaintGradient(shade, "shade") then
+    elseif shade.SetGradient and CreateColor then
         shade:SetGradient("VERTICAL", CreateColor(0, 0, 0, 0.30), CreateColor(0, 0, 0, 0))
     else
         shade:SetVertexColor(0, 0, 0, 0.08)
@@ -1090,6 +1138,7 @@ function ns:Dress(frame, plain)
     if not plain then frame.suiCorners = ns:Corners(frame, frame, 20, 1) end   -- clean gold brackets in the corners
     if ns.HeavyRim then ns.HeavyRim(frame) end                          -- (14.0) a heavier rim on metal and stone themes
     if not plain and ns.CornerFlicker then ns.CornerFlicker(frame.suiCorners) end   -- (14.0) the corners' candle flicker
+    if not plain and ns.MetalRim then pcall(ns.MetalRim, ns, frame) end      -- (14.0) a bevel in the theme's metal
 end
 
 -- Dress the standard controls inside a Blizzard window (buttons, tabs, text boxes, insets), by
@@ -1519,6 +1568,45 @@ function ns:CreateButton(parent, text, w, h, onClick, template, name)
     end)
     if onClick then b:SetScript("OnClick", onClick) end
     b:SetScript("PostClick", function() ns.UISound("IG_MAINMENU_OPTION") end)    -- (the game's own click, whatever OnClick becomes)
+    -- (14.0, theme idea 56) pressed and switched off, plain to see: pressed, the label steps down a pixel
+    -- and the plate sinks; switched off, the label fades to the theme's faint and the plate dims.
+    local function Enabled(self)
+        if not self.IsEnabled then return true end
+        local ok, v = pcall(self.IsEnabled, self)
+        return not ok or ns.Yes(v)
+    end
+    local function Nudge(self, d)
+        local t = self.text
+        local ok, p, rel, rp, x, y = pcall(t.GetPoint, t, 1)
+        if ok and p and type(x) == "number" and type(y) == "number" then pcall(t.SetPoint, t, p, rel, rp, x + d, y - d) end
+    end
+    b:HookScript("OnMouseDown", function(self)
+        if self.suiPressed or not Enabled(self) then return end
+        self.suiPressed = true
+        Nudge(self, 1)
+        if self.plate then self.plate:SetAlpha(0.35) end
+    end)
+    b:HookScript("OnMouseUp", function(self)
+        if not self.suiPressed then return end
+        self.suiPressed = nil
+        Nudge(self, -1)
+        if self.plate then self.plate:SetAlpha(Enabled(self) and 1 or 0.35) end
+    end)
+    function b.suiState(self)
+        local on = Enabled(self)
+        if self.plate then self.plate:SetAlpha(on and 1 or 0.35) end
+        local own = self.suiTextColor
+        if not on then ns:Paint(self.text, "SetTextColor", "faint"); self.wash:Hide()
+        elseif type(own) == "table" then ns:Unpaint(self.text, "SetTextColor"); self.text:SetTextColor(own[1], own[2], own[3])
+        else ns:Paint(self.text, "SetTextColor", "@btn") end
+        self.suiOff = (not on) or nil
+    end
+    for _, m in ipairs({ "Enable", "Disable", "SetEnabled" }) do
+        if b[m] and hooksecurefunc then pcall(hooksecurefunc, b, m, function(self) pcall(self.suiState, self) end) end
+    end
+    local function Faded(self) if not Enabled(self) then ns:Paint(self.text, "SetTextColor", "faint"); self.wash:Hide() end end
+    b:HookScript("OnEnter", Faded)
+    b:HookScript("OnLeave", Faded)
     ns:IndexOption(text, b)
     if ns.StarcutButton then ns:StarcutButton(b, text, w, h) end       -- (14.0, Starcut: a gem on each side; a small X sits in a diamond)
     return b
@@ -3182,6 +3270,19 @@ function ns:CreateEditBox(parent, w, h, hintText)
     ns:Paint(eb, "SetBackdropBorderColor", "@border", 1)
     eb:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     eb:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    -- (14.0, theme idea 57) a ring you can see while the box has the keyboard: its rim in the accent, a soft
+    -- ring just outside it
+    local ring = ns:Outline(eb, -2, 1, 1, 1, 0.45, "BACKGROUND")
+    for i = 1, 4 do ns:Paint(ring[i], "SetVertexColor", "@accent", 0.45); ring[i]:Hide() end
+    eb.suiFocusRing = ring
+    eb:HookScript("OnEditFocusGained", function(self)
+        ns:Paint(self, "SetBackdropBorderColor", "@accent", 1)
+        for i = 1, 4 do ring[i]:Show() end
+    end)
+    eb:HookScript("OnEditFocusLost", function(self)
+        ns:Paint(self, "SetBackdropBorderColor", "@border", 1)
+        for i = 1, 4 do ring[i]:Hide() end
+    end)
     if hintText then
         local hint = eb:CreateFontString(nil, "OVERLAY")
         ns:Font(hint, 11)
@@ -3418,6 +3519,7 @@ function ns:ShowTextWindow(title, text, toBottom, link, alt)
         ns:Paint(textWin, "SetBackdropColor", "@bg", 1)
         ns:Paint(textWin, "SetBackdropBorderColor", "@border", 1)
         ns:Dress(textWin)
+        if ns.TitlePlate then ns:TitlePlate(textWin, 36) end              -- (14.0) an engraved plate or frosted strip under the title
         textWin:EnableMouse(true)
         textWin:SetMovable(true)
         textWin:SetClampedToScreen(true)
