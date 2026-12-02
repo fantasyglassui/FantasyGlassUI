@@ -410,7 +410,7 @@ function ns:ExportTheme()
     -- (14.0: with its description, author, tags and version when it has them; the website's maker and older
     -- versions of the add-on read the five keys they know and pass over the rest. The lock stays at home.)
     Encode({ name = name, panel = def.panel, rim = def.rim, accent = def.accent, style = def.style,
-             desc = def.desc, author = def.author, tags = def.tags, rev = def.rev }, out, 0)
+             desc = def.desc, author = def.author, tags = def.tags, rev = def.rev, text = def.text }, out, 0)
     return THEME_HEADER .. table.concat(out)
 end
 function ns:ImportTheme(text)
@@ -443,7 +443,7 @@ function ns.ThemePackData(mine)
         local d = mine[name]
         if type(d) == "table" then
             list[#list + 1] = { name = name, panel = d.panel, rim = d.rim, accent = d.accent, style = d.style,
-                                desc = d.desc, author = d.author, tags = d.tags, rev = d.rev }
+                                desc = d.desc, author = d.author, tags = d.tags, rev = d.rev, text = d.text }
         end
     end
     return { themes = list }

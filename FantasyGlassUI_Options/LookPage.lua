@@ -140,6 +140,10 @@ local function BuildLook(page)
         fav.star:SetVertexColor(1, 0.82, 0.25, 1)
         fav:Hide()
         b.fav = fav
+        -- (14.0, theme idea 250) the theme's emblem in the tile's lower left, in its accent
+        b.emblem = b.swatch:CreateTexture(nil, "OVERLAY")
+        b.emblem:SetSize(14, 14)
+        b.emblem:SetPoint("CENTER", b.swatch, "TOPLEFT", 15, -41)
         b.suiClick = function(self, button)
             if not self.key then return end
             if button == "RightButton" then picker.Favorite(self.key) else Pick(self.key) end
@@ -155,6 +159,10 @@ local function BuildLook(page)
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
             GameTooltip:AddLine(ns:ThemeName(self.key))
             if t.custom then GameTooltip:AddLine(ns:Tr("One of your own themes."), 0.6, 0.6, 0.6) end
+            local story = nil
+            if ns.ThemeAbout then story = select(2, ns.ThemeAbout(self.key)) end   -- (14.0, idea 249) its story line
+            if story then GameTooltip:AddLine(story, 1, 1, 1, true) end
+            if FAMILY_LINE[StyleFamily(t)] then GameTooltip:AddLine(ns:Tr(FAMILY_LINE[StyleFamily(t)]), 0.6, 0.6, 0.6, true) end
             if ns.ThemeNotesTip then ns.ThemeNotesTip(GameTooltip, self.key) end      -- (14.0: the theme's release notes)
             GameTooltip:AddLine(ns:Tr("Right-click: add to your favorites, or take it off."), 0.6, 0.6, 0.6)
             GameTooltip:Show()
@@ -205,6 +213,8 @@ local function BuildLook(page)
             b.text:SetText(ns:ThemeName(key, "short"))
             if key == (ns.db.theme or "SMOKE") then ns:Paint(b.text, "SetTextColor", "@accent") else ns:Paint(b.text, "SetTextColor", "text") end
             ShowSwatch(b.swatch, key)
+            local ec = ns:ThemeColors(key)                   -- (14.0, idea 250)
+            if ns.SetEmblem and ec then b.emblemShape = ns.SetEmblem(b.emblem, key); b.emblem:SetVertexColor(ec.accent[1], ec.accent[2], ec.accent[3], 0.9) end
             b.picked = (key == picker.picked)
             b.ring:SetShown(key == picker.picked)
             b.fav:SetShown(ns:IsFavoriteTheme(key))
@@ -217,7 +227,7 @@ local function BuildLook(page)
         picker.headCount = heads
         grid:SetContentHeight(math.max(1, y))
         -- a family just opened (or a search, or the grouping changed): start where the picked tile is
-        local view = picker.family .. "|" .. (picker.query or "") .. "|" .. (picker.byColor and "c" or "") .. (picker.byMood and "m" or "")
+        local view = picker.family .. "|" .. (picker.query or "") .. "|" .. (picker.byColor and "c" or "") .. (picker.byMood and "m" or "") .. (picker.sort or "") .. (picker.shade or "")
         if at and picker.scrollTo ~= view then
             picker.scrollTo = view
             grid:ScrollToShow(at, CELL_H)
@@ -293,6 +303,10 @@ local function BuildLook(page)
             if t then
                 local hay = ns:ThemeName(key):lower() .. "\n" .. tostring(t.name or ""):lower()
                     .. "\n" .. (ns.ThemeWords and ns:ThemeWords(key) or "")       -- (14.0: color, mood, light or dark, material, sky, holiday, your note)
+                local about, story = nil, nil
+                if ns.ThemeAbout then about, story = ns.ThemeAbout(key) end     -- (14.0, ideas 242 and 249)
+                hay = hay .. "\n" .. tostring(about or ""):lower() .. "\n" .. tostring(story or ""):lower()
+                if ns.THEME_WORDS and ns.THEME_WORDS[key] then hay = hay .. "\n" .. ns.THEME_WORDS[key]:lower() end
                 local all = true
                 for _, w in ipairs(words) do if not hay:find(w, 1, true) then all = false; break end end
                 if all then out[#out + 1] = key end
@@ -336,6 +350,37 @@ local function BuildLook(page)
         picker.byMood = on and true or false
         if picker.byMood then picker.byColor = false end
         picker.Draw()
+    end
+    -- (14.0, ideas 209 and 208) the order (as they come, A to Z, newest first) and light or dark, each a
+    -- button that steps on to its next choice
+    local SORTS = { { "usual", "Usual order" }, { "name", "A to Z" }, { "new", "Newest first" } }
+    local SHADES = { { "any", "Light and dark" }, { "dark", "Dark only" }, { "light", "Light only" } }
+    local function Next(list, now)
+        for i, def in ipairs(list) do if def[1] == now then return list[i % #list + 1][1] end end
+        return list[2][1]
+    end
+    local function Label(list, now)
+        for _, def in ipairs(list) do if def[1] == now then return def[2] end end
+        return list[1][2]
+    end
+    local sortBtn = Choice("Usual order", 110, function() picker.Sort(Next(SORTS, picker.sort or "usual")) end)
+    sortBtn:SetPoint("LEFT", byMood, "RIGHT", 6, 0)
+    O.Tip(sortBtn, "Order", "Click for the next order: as they come, A to Z by name, or the newest themes first.")
+    local shadeBtn = Choice("Light and dark", 120, function() picker.Shade(Next(SHADES, picker.shade or "any")) end)
+    shadeBtn:SetPoint("LEFT", sortBtn, "RIGHT", 6, 0)
+    O.Tip(shadeBtn, "Light or dark", "Click to show only the dark themes, only the light ones, or both. Your own theme turns light with Make lighter.")
+    picker.sortButton, picker.shadeButton = sortBtn, shadeBtn
+    function picker.Sort(how)
+        picker.sort = (how == "name" or how == "new") and how or "usual"
+        sortBtn.text:SetText(ns:Tr(Label(SORTS, picker.sort)))
+        picker.Draw()
+        return picker.list
+    end
+    function picker.Shade(which)
+        picker.shade = (which == "dark" or which == "light") and which or "any"
+        shadeBtn.text:SetText(ns:Tr(Label(SHADES, picker.shade)))
+        picker.Draw()
+        return picker.list
     end
     -- the list in hue groups (ns.hueOrder), each group in the order it came; and each tile's group
     local function ByHue(list)
@@ -411,6 +456,27 @@ local function BuildLook(page)
     S.emblem = host:CreateTexture(nil, "OVERLAY")
     S.emblem:SetSize(24, 24)
     S.emblem:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", -12, 10)
+    -- (14.0, Starcut idea 107) with the Starcut frames on, the portrait is a diamond in the theme's Starcut rim
+    -- with its ring and the theme's gem on the top point, and the bars are cut to points, as the frames wear them
+    local SCD = ns.MEDIA .. "starcut\\"
+    local function Sc(file, sub, size)
+        local x = host:CreateTexture(nil, "ARTWORK", nil, sub)
+        x:SetTexture(SCD .. file)
+        x:SetSize(size, size)
+        x:SetPoint("CENTER", S.portEdge, "CENTER", 0, 0)
+        x:Hide()
+        return x
+    end
+    S.scEdge, S.scFill, S.scRing = Sc("diamond", 0, 46), Sc("diamond", 1, 42), Sc("ring", 3, 46)
+    S.scGem = host:CreateTexture(nil, "OVERLAY")
+    S.scGem:SetSize(11, 11)
+    S.scGem:SetPoint("CENTER", S.scEdge, "TOP", 0, -1)
+    S.scGem:Hide()
+    if host.CreateMaskTexture and ns.StarcutMask then
+        S.scFaceMask = ns.StarcutMask(host, "diamond", S.face, 0)
+        S.scHpMask = ns.StarcutMask(host, "bar_mask", S.hpBack, 0)
+        S.scMpMask = ns.StarcutMask(host, "bar_mask", S.mpBack, 0)
+    end
     return S
     end
     local S = BuildSample(sf)
@@ -669,11 +735,38 @@ local function BuildLook(page)
         X.btn:SetText(ns:Tr("Button"))
         X.btn:SetTextColor(c.btn[1], c.btn[2], c.btn[3])
         if ns.SetEmblem then ns.SetEmblem(X.emblem, key); V(X.emblem, c.accent, 0.85) end
+        picker.StarcutSample(X, c, key)
         local bar = X.barW or 164
         X.hp:SetWidth(math.max(1, math.floor(bar * (picker.hpShare or 0.72))))
         X.mp:SetWidth(math.max(1, math.floor(bar * (picker.mpShare or 0.51))))
     end
     picker.PaintSample = PaintSample
+    -- (14.0, Starcut idea 107) the sample in the Starcut look or the classic box, as the frames are now
+    function picker.StarcutSample(X, c, key)
+        local on = (ns.StarcutFrames and ns.StarcutFrames("player")) and true or false      -- (your own frame's switch)
+        X.scOn = on
+        X.portEdge:SetShown(not on); X.port:SetShown(not on)
+        for _, t in ipairs({ X.scEdge, X.scFill, X.scRing, X.scGem }) do t:SetShown(on) end
+        if ns.StarcutMasked then
+            ns.StarcutMasked(X.face, X.scFaceMask, on)
+            ns.StarcutMasked(X.hpBack, X.scHpMask, on); ns.StarcutMasked(X.hp, X.scHpMask, on)
+            ns.StarcutMasked(X.mpBack, X.scMpMask, on); ns.StarcutMasked(X.mp, X.scMpMask, on)
+        end
+        if not on then return false end
+        local r, g, b = nil, nil, nil
+        if ns.StarcutRimColor then r, g, b = ns.StarcutRimColor(key) end
+        if type(r) ~= "number" then r, g, b = c.border[1], c.border[2], c.border[3] end
+        X.scRim = { r, g, b }
+        X.scEdge:SetVertexColor(r, g, b, 1)
+        X.scFill:SetVertexColor(c.plate[1], c.plate[2], c.plate[3], 1)
+        X.scRing:SetVertexColor(r, g, b, 0.9)
+        local shape = nil
+        if ns.GemArt then local _; _, shape = ns.GemArt(key) end
+        if ns.GemOnto then ns.GemOnto(X.scGem, shape) end
+        X.scGemShape = shape
+        X.scGem:SetVertexColor(c.accent[1], c.accent[2], c.accent[3], 1)
+        return true
+    end
     Preview = function()
         local key = (picker.hover and ns.themes[picker.hover]) and picker.hover or picker.picked
         local c = key and ns:ThemeColors(key)
@@ -687,8 +780,11 @@ local function BuildLook(page)
         local label
         for _, def in ipairs(FAMILIES) do if def[1] == fam then label = def[2] end end
         picker.nameText = ns:Tr(label) .. ": " .. ns:ThemeName(key, "short")
-        local note = ns:ThemeName(key):match("%((.-)%)%s*$")   -- (14.0) the theme's own few words first, then its family's line
-        picker.descText = (note and (note:sub(1, 1):upper() .. note:sub(2) .. ". ") or "") .. ns:Tr(FAMILY_LINE[fam])
+        -- (14.0) the theme's own few words first, then its story line (ideas 242 and 249), or its family's line
+        local note, story = ns:ThemeName(key):match("%((.-)%)%s*$"), nil
+        if ns.ThemeAbout then note, story = ns.ThemeAbout(key) end
+        picker.storyText = story
+        picker.descText = (note and (note:sub(1, 1):upper() .. note:sub(2) .. ". ") or "") .. (story or ns:Tr(FAMILY_LINE[fam]))
         pvName:SetText(picker.nameText)
         pvDesc:SetText(picker.descText)
         S.panel, S.rim, S.key = c.bg, c.border, key
@@ -757,14 +853,23 @@ local function BuildLook(page)
         end
         picker.LayFamilies()
         local list = (query ~= "") and picker.Matches(query) or lists[picker.family]
+        -- (14.0, ideas 247, 208 and 209) look-alikes left out (with the switch on; never in Favorites or Recent),
+        -- light or dark, then the order
+        if ns.HideLookalikes and (query ~= "" or not (picker.family == "FAVORITE" or picker.family == "RECENT")) then list = ns.HideLookalikes(list) end
+        if ns.FilterThemeShade then list = ns.FilterThemeShade(list, picker.shade) end
+        if ns.SortThemes then list = ns.SortThemes(list, picker.sort) end
         picker.hues = nil
         if picker.byColor then list, picker.hues = ByHue(list)          -- (14.0)
         elseif picker.byMood and ns.ByMood then list, picker.hues = ns.ByMood(list) end
         picker.list = list
         Mark(byColor, picker.byColor)
         Mark(byMood, picker.byMood)
-        none:SetText((query ~= "" and #list == 0) and format(ns:Tr("No theme matches \"%s\"."), query) or "")
-        picker.noneShown = (query ~= "" and #list == 0)
+        local shaded = (picker.shade == "dark" or picker.shade == "light")
+        if query ~= "" and #list == 0 then none:SetText(format(ns:Tr("No theme matches \"%s\"."), query))
+        elseif shaded and #list == 0 then      -- (14.0) the built-in themes are all dark for now
+            none:SetText(ns:Tr(picker.shade == "light" and "No light theme here yet. Make my own, then Make lighter, makes one." or "No dark theme here."))
+        else none:SetText("") end
+        picker.noneShown = ((query ~= "" or shaded) and #list == 0)
         none:SetShown(picker.noneShown)
         local before = ns:ThemeBefore()
         if before then back.text:SetText(format(ns:Tr("Back to %s"), ns:ThemeName(before, "short"))) end
@@ -912,6 +1017,7 @@ local function BuildLook(page)
     local function SetPart(part, r, g, b)
         return Edit(function(def)
             def[part] = { r, g, b }
+            if part == "text" and type(r) ~= "number" then def.text = nil end      -- (14.0) no color: the lettering follows the panel again
             if part == "accent" then ns.db.accent = "CUSTOM" end
         end)
     end
@@ -941,17 +1047,24 @@ local function BuildLook(page)
     end
 
     local partButtons = {}
-    for i, def in ipairs({ { "panel", "Panel color" }, { "rim", "Rim color" }, { "accent", "Accent color" } }) do
-        local b = ns:CreateButton(page, def[2], 150, 24, function()
+    -- (14.0, idea 229) and the lettering: a fourth button; a right-click on it gives the lettering back to the panel
+    for i, def in ipairs({ { "panel", "Panel color" }, { "rim", "Rim color" }, { "accent", "Accent color" }, { "text", "Text color" } }) do
+        local b = ns:CreateButton(page, def[2], 112, 24, function()
             if Locked() then return end
             local d = Work()
-            local c = d[def[1]]
+            local c = d[def[1]] or (ns.themes[ns.db.theme] and ns.themes[ns.db.theme].text) or { 0.93, 0.95, 0.98 }     -- (the text: as it shows now)
             if not PickColor(c[1], c[2], c[3], function(r, g, bl) SetPart(def[1], r, g, bl) end) then
                 msg:SetText("|cffffd100" .. ns:Tr("This client has no color wheel to open.") .. "|r")
             end
             Refresh()
         end)
-        b:SetPoint("TOPLEFT", (i - 1) * 188, EY - 28)
+        b:SetPoint("TOPLEFT", (i - 1) * 136, EY - 28)
+        if def[1] == "text" then
+            b:HookScript("OnMouseUp", function(_, button)
+                if button == "RightButton" then page.SetPart("text", nil) end
+            end)
+            O.Tip(b, "Text color", "The color of the words in your theme. Right-click: the words follow the panel again (dark on a light panel, light on a dark one).")
+        end
         local chip = b:CreateTexture(nil, "OVERLAY")           -- shows the color itself
         chip:SetTexture(ns.FLAT)
         chip:SetSize(14, 14)
@@ -1281,7 +1394,7 @@ local function BuildLook(page)
         local def = (t and t.custom) and ns.db.customThemes[t.customName] or nil
         local ar, ag, ab = ns:AccentColor(ns.db.accent or "AZURE")
         local now = { panel = def and def.panel or { th.bg[1], th.bg[2], th.bg[3] }, rim = def and def.rim or { th.border[1], th.border[2], th.border[3] },
-                      accent = { ar, ag, ab } }
+                      accent = { ar, ag, ab }, text = { ns:Role("text") } }      -- (14.0: the words as they show)
         for part, b in pairs(partButtons) do b.chip:SetVertexColor(now[part][1], now[part][2], now[part][3], 1) end
         local family = def and def.style or ns.style
         for key, b in pairs(styleButtons) do Mark(b, key == family) end

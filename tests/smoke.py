@@ -13763,6 +13763,90 @@ try("14.0: theme character: accent pairs, fitted signals, shadows, gradients, me
     local ok2 = pcall(ns.ApplyThemeDetails, ns)
     if not (ok1 and ok2) then error("the details redraw") end
 end)
+try("14.0: the theme picker's words, story lines, order, light or dark, look-alikes, tile emblems, Starcut sample, text color and the collar switch", function()
+    local keep = { theme = ns.db.theme, accent = ns.db.accent, hide = ns.db.themeHideLookalikes, orn = ns.db.starcutOrnaments, uf = ns.db.ufStyle }
+    local ok, err = pcall(function()
+        for _, f in ipairs({ "ThemeAbout", "ThemeShade", "FilterThemeShade", "SortThemes", "ThemeAddedIn", "ThemeHiddenLookalike", "HideLookalikes" }) do
+            if type(ns[f]) ~= "function" then error("no ns." .. f) end
+        end
+        -- 242, 249: words and a story line for the built-in themes (nearly all: a theme added later may wait for its line)
+        local all, told = 0, 0
+        for _, key in ipairs(ns.themeOrder) do
+            local t = ns.themes[key]
+            if t and not t.custom then
+                all = all + 1
+                local w, st = ns.ThemeAbout(key)
+                if type(w) == "string" and w ~= "" and type(st) == "string" and st ~= "" then told = told + 1 end
+            end
+        end
+        if all < 100 or told < all * 0.95 then error("words and a story for " .. told .. " of " .. all .. " themes") end
+        for _, tbl in ipairs({ ns.THEME_STORY, ns.THEME_WORDS, ns.THEME_LOOKALIKE }) do
+            for key in pairs(tbl) do if not ns.themes[key] then error("a line for a theme that is gone: " .. key) end end
+        end
+        for k, v in pairs(ns.THEME_LOOKALIKE) do if not ns.themes[v] or ns.THEME_LOOKALIKE[v] then error("a look-alike must point at a theme that stays: " .. k) end end
+        local w, st = ns.ThemeAbout("SMOKE")
+        if w ~= ns:Tr(ns.THEME_WORDS.SMOKE) or st ~= ns:Tr(ns.THEME_STORY.SMOKE) then error("Smoke's words come from the table") end
+        if ns.ThemeAbout("DARK") ~= ns:ThemeName("DARK"):match("%((.-)%)%s*$") then error("a name's own words come first") end
+        -- 209: A to Z by the name shown; newest first by the release notes
+        local byName = ns.SortThemes({ "SMOKE", "AMETHYST", "BLUSH", "WARM" }, "name")
+        for i = 2, #byName do if ns:ThemeName(byName[i - 1], "short"):lower() > ns:ThemeName(byName[i], "short"):lower() then error("A to Z: " .. table.concat(byName, ",")) end end
+        local new = ns.SortThemes({ "SMOKE", "CCLASS", "AHNQIRAJ" }, "new")
+        if table.concat(new, ",") ~= "AHNQIRAJ,CCLASS,SMOKE" then error("newest first: " .. table.concat(new, ",")) end
+        local same = { "SMOKE", "WARM" }
+        if ns.SortThemes(same, "usual") ~= same then error("the usual order is the list as it is") end
+        -- 208: light or dark by the panel
+        if ns.ThemeShade("SMOKE") ~= "dark" or #ns.FilterThemeShade({ "SMOKE", "WARM" }, "light") ~= 0 or #ns.FilterThemeShade({ "SMOKE" }, "any") ~= 1 then error("light or dark") end
+        local pale = ns:SaveCustomTheme("ZZ Pale Test", { panel = { 0.92, 0.92, 0.9 }, rim = { 0.3, 0.3, 0.3 }, accent = { 0.2, 0.4, 0.8 } })
+        if ns.ThemeShade(pale) ~= "light" then error("a pale theme of your own is light") end
+        ns:DeleteCustomTheme("ZZ Pale Test")
+        -- 247: hidden only with the switch on, and never the theme in use
+        ns.db.themeHideLookalikes = false
+        if #ns.HideLookalikes({ "AMETHYST", "ORCHID" }) ~= 2 then error("the switch is off: all show") end
+        ns.db.themeHideLookalikes = true
+        ns.db.theme = "SMOKE"
+        local left = ns.HideLookalikes({ "AMETHYST", "ORCHID" })
+        if #left ~= 1 or left[1] ~= "ORCHID" then error("Amethyst is hidden beside Orchid") end
+        ns.db.theme = "AMETHYST"
+        if #ns.HideLookalikes({ "AMETHYST", "ORCHID" }) ~= 2 then error("the theme in use always shows") end
+        ns.db.theme = keep.theme
+        -- 229: lettering you choose; Fix moves it and keeps your panel
+        local d = ns:CleanThemeDef({ panel = { 0.05, 0.05, 0.05 }, rim = { 0.5, 0.5, 0.5 }, accent = { 1, 0, 0 }, text = { 0.8, 0, 0 } })
+        if not (d.text and d.text[1] == 0.8) or ns:CleanThemeDef({}).text ~= nil then error("the text color is kept when chosen, absent otherwise") end
+        local t = ns.ThemeFromDef("x", d)
+        if t.text[1] ~= 0.8 or t.text[2] ~= 0 then error("the theme takes the chosen text color") end
+        if #ns:ThemeDefProblems(d) == 0 then error("dark red words on black are hard to read") end
+        local fixed = ns:ThemeDefFix(d)
+        if #ns:ThemeDefProblems(fixed) ~= 0 or math.abs(fixed.panel[1] - 0.05) > 0.001 then error("Fix moves the words and keeps the panel") end
+        -- 115: the collar on every theme, only with the switch
+        ns.db.starcutOrnaments = false
+        if ns.StarcutRunes("SMOKE") or ns.StarcutRunes("C_MOON") then error("no collar off Fantasy") end
+        ns.db.starcutOrnaments = true
+        if not (ns.StarcutRunes("SMOKE") and ns.StarcutRunes("C_MOON")) then error("the collar on every theme") end
+        ns.db.starcutOrnaments = keep.orn
+        if type(ns.ApplyStarcutOrnaments) ~= "function" then error("no ns:ApplyStarcutOrnaments") end
+        -- the picker: the order and shade buttons, emblems on the tiles, the Starcut sample
+        ns.db.themeHideLookalikes = keep.hide
+        ns:ToggleConfig("look")
+        local pk = ns.lookPage and ns.lookPage.themePicker
+        if not (pk and pk.Sort and pk.Shade and pk.StarcutSample) then error("the picker's new parts") end
+        pk.Sort("name")
+        for i = 2, #pk.list do if ns:ThemeName(pk.list[i - 1], "short"):lower() > ns:ThemeName(pk.list[i], "short"):lower() then error("the grid A to Z") end end
+        if type(rawget(pk.tiles[1], "emblemShape")) ~= "number" then error("a tile carries its theme's emblem") end
+        pk.Shade("light")
+        local ownLight = false
+        for _, key in ipairs(ns.themeOrder) do if ns.themes[key].custom and ns.ThemeShade(key) == "light" then ownLight = true end end
+        if not ownLight and (#pk.list ~= 0 or pk.noneShown ~= true) then error("no light theme here: the grid says so") end
+        pk.Shade("any"); pk.Sort("usual")
+        if pk.sort ~= "usual" or pk.shade ~= "any" then error("back to the usual order") end
+        ns.db.ufStyle = "STARCUT"; pk.Preview()
+        if ns.StarcutFrames("player") and (pk.sample.scOn ~= true or type(pk.sample.scRim) ~= "table") then error("the sample wears Starcut") end
+        ns.db.ufStyle = "CLASSIC"; pk.Preview()
+        if pk.sample.scOn ~= false then error("Classic frames: the sample is the box") end
+    end)
+    ns.db.theme, ns.db.accent, ns.db.themeHideLookalikes, ns.db.starcutOrnaments, ns.db.ufStyle = keep.theme, keep.accent, keep.hide, keep.orn, keep.uf
+    if ns.db.customThemes then ns.db.customThemes["ZZ Pale Test"] = nil; ns:RegisterCustomThemes() end
+    if not ok then error(err, 0) end
+end)
 try("13.5.23: chat bubbles: readable words, the channel in the rim, a class mark, a pop, no undrawable letters", function()
     if type(ns.StyleBubble) ~= "function" or type(ns.BubbleDrawable) ~= "function" then error("no bubble hooks") end
     -- letters no font can draw are taken out; others stay
@@ -23730,7 +23814,8 @@ try("12.3 settings look: themes page", function()
         if #r ~= 1 or r[1] ~= "MIDNIGHT" then error("the theme in use is the one ringed, got " .. table.concat(r, ",")) end
         local famName = ns:Tr("Glass") .. ": " .. ns:ThemeName("MIDNIGHT", "short")
         if pk.nameText ~= famName then error("the preview names '" .. famName .. "', got " .. tostring(pk.nameText)) end
-        if pk.descText ~= ns:Tr("See-through panes with soft shadows and a bright top edge.") then error("the preview gives the family's line") end
+        local mw, mst = ns.ThemeAbout("MIDNIGHT")          -- (14.0: the theme's words and its story line, ideas 242 and 249)
+        if pk.descText ~= mw:sub(1, 1):upper() .. mw:sub(2) .. ". " .. mst then error("the preview gives the theme's words and story, got " .. tostring(pk.descText)) end
         -- clicking a tile previews: the name changes, the theme does not
         local before = ns.db.theme
         tileOf.SMOKE:suiClick()
