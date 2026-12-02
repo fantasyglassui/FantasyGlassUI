@@ -1704,7 +1704,7 @@ try("Talent tree", function()
 end)
 try("Theme palette", function()
     local function lum(c) return c[1] * 0.30 + c[2] * 0.59 + c[3] * 0.11 end
-    if #ns.themeOrder ~= 183 then error("expected 183 built-in themes, found " .. #ns.themeOrder) end
+    if #ns.themeOrder ~= 186 then error("expected 186 built-in themes, found " .. #ns.themeOrder) end
     local seen = {}
     for _, key in ipairs(ns.themeOrder) do
         if seen[key] then error("theme listed twice: " .. key) end
@@ -1765,7 +1765,7 @@ try("Setup offers every theme", function()
         local th = ns.themes[key]
         if not th.custom then if th.style == "GLASS" then glass = glass + 1 elseif th.style == "CELESTIAL" then celestial = celestial + 1 else fantasy = fantasy + 1 end end
     end
-    if glass ~= 61 or fantasy ~= 72 or celestial ~= 50 then error("expected 61 + 72 + 50 themes, found " .. glass .. " + " .. fantasy .. " + " .. celestial) end
+    if glass ~= 63 or fantasy ~= 73 or celestial ~= 50 then error("expected 63 + 73 + 50 themes, found " .. glass .. " + " .. fantasy .. " + " .. celestial) end
     -- (a family no longer has to fit four rows: the setup's grid scrolls, which is tested further down)
     ns.db.theme, ns.db.accent = "SMOKE", "AZURE"; ns:Retheme()
     ns:ShowSetup()
@@ -10369,7 +10369,7 @@ try("14.0: light themes letter their own panes dark, and the game's windows keep
         end
     end
     if ns.SkyFeature("C_DAYBREAK") ~= 3 or ns.SkyFeature("C_DAYMOON") ~= 0 then error("the day skies' features") end
-    if #ns.FilterThemeShade(ns.themeOrder, "light") ~= 8 then error("Light only should show the eight light themes") end
+    if #ns.FilterThemeShade(ns.themeOrder, "light") ~= 11 then error("Light only should show the eleven light themes") end
     -- the pure parts: which frames are the game's (by a mark or a name that is not ours), and the game palette
     local function node(name, parent) return { GetName = function() return name end, GetParent = function() return parent end } end
     local top = node("UIParent", nil)
@@ -10416,6 +10416,204 @@ try("14.0: light themes letter their own panes dark, and the game's windows keep
     ns.db.theme, ns.db.accent = keepTheme, keepAccent; ns:Retheme()
     if not ok then error(err, 0) end
     if ns.PlainTextRGB() ~= 1 or ns.WordsHex() ~= "|cffffffff" then error("back on a dark theme, plain words are white again") end
+end)
+try("14.0: light versions of three favourites (theme idea 68): Frost, Midnight and Warm, each with its dark one", function()
+    for light, dark in pairs({ FROSTLIGHT = "FROSTED", MIDNIGHTLIGHT = "MIDNIGHT", WARMLIGHT = "WARM" }) do
+        local t, d = ns.themes[light], ns.themes[dark]
+        if type(t) ~= "table" or type(d) ~= "table" then error(light .. " or " .. dark .. " is missing") end
+        if t.lightOf ~= dark or (t.style or "FANTASY") ~= (d.style or "FANTASY") or t.accent ~= d.accent then error(light .. " is not the light " .. dark) end
+        if ns.ThemeShade(light) ~= "light" or ns.ThemeShade(dark) ~= "dark" then error(light .. " should be light, " .. dark .. " dark") end
+        if not ns:IsNewTheme(light) or not ns.THEME_STORY[light] or not t.name:find(" %(.+%)$") then error(light .. ": new, with a story and its words") end
+        local listed = false
+        for _, k in ipairs(ns.themeOrder) do if k == light then listed = true end end
+        if not listed then error(light .. " is not in the picker's list") end
+    end
+    local _, material = ns.MaterialArt("WARMLIGHT")
+    if material ~= "wood" or ns.ThemeFont("WARMLIGHT") ~= "STORYBOOK" or ns.ThemeFont("MIDNIGHTLIGHT") ~= ns.ThemeFont("MIDNIGHT") then error("the light versions keep their dark ones' lettering") end
+end)
+try("14.0: glass tints the world behind it (theme idea 15): a faint wash in the pane, glass only, off at first", function()
+    if type(ns.GlassTintColor) ~= "function" or type(ns.GlassTint) ~= "function" then error("no glass tint") end
+    if ns.defaults.glassWorldTint ~= false then error("off at first") end
+    local c, top, foot = ns.GlassTintColor({ 1, 1, 1 }, { 0, 0, 1 }, 0.78, false)
+    if math.abs(c[1] - 0.5) > 0.001 or c[3] ~= 1 or not (top < foot and foot > 0.05 and foot < 0.2) then error("the wash: half way to the accent, deeper at the foot") end
+    local _, _, clearer = ns.GlassTintColor({ 1, 1, 1 }, { 0, 0, 1 }, 0.4, false)
+    local _, _, pale = ns.GlassTintColor({ 1, 1, 1 }, { 0, 0, 1 }, 0.78, true)
+    if not (clearer > foot) or math.abs(pale - foot / 2) > 0.0001 then error("more see-through shows more; a light theme takes half") end
+    local function tex() return setmetatable({}, { __index = function(_, k)
+        if k == "SetShown" then return function(self, v) rawset(self, "shown", v and true or false) end end
+        return function() end end }) end
+    local made = 0
+    local pane = { CreateTexture = function() made = made + 1; return tex() end }
+    local keep = { ns.db.theme, ns.db.accent, ns.db.glassWorldTint }
+    local ok, err = pcall(function()
+        local t = ns.GlassTint(pane)
+        if not t or rawget(pane, "suiWorldTint") ~= t or ns.GlassTint(pane) ~= nil or made ~= 1 then error("one wash per pane") end
+        ns.db.theme, ns.db.accent, ns.db.glassWorldTint = "FROSTED", "AZURE", true; ns:Retheme()
+        if rawget(t, "shown") ~= true then error("on with a glass theme") end
+        ns.db.glassWorldTint = false; ns:Retheme()
+        if rawget(t, "shown") ~= false then error("off with the switch") end
+        ns.db.theme, ns.db.accent, ns.db.glassWorldTint = "WARM", "GOLD", true; ns:Retheme()
+        if rawget(t, "shown") ~= false then error("glass only") end
+    end)
+    ns.db.theme, ns.db.accent, ns.db.glassWorldTint = keep[1], keep[2], keep[3]; ns:Retheme()
+    if not ok then error(err, 0) end
+end)
+try("14.0: headings in capitals (theme idea 74): our headings only, codes kept, the words as written come back", function()
+    if type(ns.UpperHeading) ~= "function" or type(ns.HeadingCapsHook) ~= "function" then error("no heading capitals") end
+    if ns.defaults.headingCaps ~= false then error("off at first") end
+    local cases = { ["Look and themes"] = "LOOK AND THEMES", ["\195\169cran"] = "\195\137CRAN", ["\208\189\208\176\209\129\209\130\209\128\208\190\208\185\208\186\208\184"] = "\208\157\208\144\208\161\208\162\208\160\208\158\208\153\208\154\208\152",
+                    ["|cffff0000red|r and |Hitem:1|h[sword]|h"] = "|cffff0000RED|r AND |Hitem:1|h[SWORD]|h", ["|TInterface\\icon:14|t go"] = "|TInterface\\icon:14|t GO",
+                    ["\236\163\188\235\172\184 spells"] = "\236\163\188\235\172\184 SPELLS" }
+    for from, want in pairs(cases) do
+        if ns.UpperHeading(from) ~= want then error("capitals of " .. from .. ": " .. tostring(ns.UpperHeading(from))) end
+    end
+    local function fs(parent)
+        return { SetText = function(self, t) rawset(self, "shown", t) end, GetText = function(self) return rawget(self, "shown") end,
+                 GetParent = parent and function() return parent end or nil }
+    end
+    local keep = ns.db.headingCaps
+    local ok, err = pcall(function()
+        ns.db.headingCaps = false; ns:Retheme()
+        local mine = fs()
+        mine:SetText("Spells")
+        if not ns.HeadingCapsHook(mine) or ns.HeadingCapsHook(mine) then error("one hook per heading") end
+        if rawget(mine, "shown") ~= "Spells" then error("off: as written") end
+        ns.db.headingCaps = true; ns:Retheme()
+        if rawget(mine, "shown") ~= "SPELLS" then error("on: the heading in capitals, at once: " .. tostring(rawget(mine, "shown"))) end
+        mine:SetText("Talents")
+        if rawget(mine, "shown") ~= "TALENTS" or rawget(mine, "suiCapsText") ~= "Talents" then error("new words in capitals, kept as written") end
+        local game = fs({ GetName = function() return "PlayerSpellsFrame" end })
+        game:SetText("Fire")
+        if ns.HeadingCapsHook(game) or rawget(game, "shown") ~= "Fire" then error("the game's headings stay as they are") end
+        ns.db.headingCaps = false; ns:Retheme()
+        if rawget(mine, "shown") ~= "Talents" then error("off again: the words as written") end
+    end)
+    ns.db.headingCaps = keep; ns:Retheme()
+    if not ok then error(err, 0) end
+end)
+try("14.0: the spellbook in its family (theme idea 153): a tome, a star chart or a fold of light behind the pages", function()
+    if type(ns.SpellbookLook) ~= "function" or type(ns.SpellbookCover) ~= "function" then error("no spellbook cover") end
+    if ns.SpellbookLook("FANTASY") ~= "tome" or ns.SpellbookLook("CELESTIAL") ~= "chart" or ns.SpellbookLook("GLASS") ~= "glass" then error("a look per family") end
+    local function tex() return setmetatable({}, { __index = function(_, k)
+        if k == "SetShown" then return function(self, v) rawset(self, "shown", v and true or false) end end
+        return function() end end }) end
+    local made = 0
+    local book = { CreateTexture = function() made = made + 1; return tex() end, GetHeight = function() return 420 end }
+    local keep = { ns.db.theme, ns.db.accent }
+    local ok, err = pcall(function()
+        local c = ns.SpellbookCover(book)
+        if type(c) ~= "table" or rawget(book, "suiCover") ~= c or ns.SpellbookCover(book) ~= c then error("made once") end
+        if #c.pages ~= 2 or #c.stars ~= 2 or #c.lines ~= 4 or made ~= 13 then error("the cover's pieces: " .. made) end
+        for _, want in ipairs({ { "WARM", "GOLD", "tome" }, { "C_POLARIS", ns.themes.C_POLARIS.accent, "chart" }, { "FROSTED", "AZURE", "glass" } }) do
+            ns.db.theme, ns.db.accent = want[1], want[2]; ns:Retheme()
+            if c.look ~= want[3] then error(want[1] .. ": the " .. want[3] .. ", not " .. tostring(c.look)) end
+            local tome, chart, glass = rawget(c.fold, "shown"), rawget(c.stars[1], "shown"), rawget(c.glint, "shown")
+            if tome ~= (want[3] == "tome") or chart ~= (want[3] == "chart") or glass ~= (want[3] == "glass") then error(want[1] .. ": only its own family's pieces show") end
+        end
+    end)
+    ns.db.theme, ns.db.accent = keep[1], keep[2]; ns:Retheme()
+    if not ok then error(err, 0) end
+end)
+try("14.0: the level-up banner in the theme (theme idea 170): the heading face at the game's size, the toast hooked once", function()
+    if type(ns.LevelUpFace) ~= "function" or type(ns.GameWindowSkinner("levelUpBanner")) ~= "function" then error("no level-up banner") end
+    local set
+    local words = { GetFont = function() return "Fonts\\FRIZQT__.TTF", 26, "OUTLINE" end, SetFont = function(_, f, s, fl) set = { f, s, fl } end }
+    if not ns.LevelUpFace(words) or not set or set[1] ~= ns.TITLEFONT or set[2] ~= 26 or set[3] ~= "OUTLINE" then error("the theme's heading face, the game's size and outline") end
+    if ns.LevelUpFace({ GetFont = function() return nil end, SetFont = function() error("set") end }) then error("no size: left alone") end
+    local realHook, hooked = env.hooksecurefunc, 0
+    env.hooksecurefunc = function(t, name, fn) if name == "DisplayToast" then hooked = hooked + 1; rawset(t, "__hook", fn) end end
+    local ok, err = pcall(function()
+        local toastSet
+        local frame = { DisplayToast = function() end,
+                        currentDisplayingToast = { Title = { GetFont = function() return "x", 20, "" end, SetFont = function() toastSet = true end } } }
+        ns.GameWindowSkinner("levelUpBanner")(frame, "EventToastManagerFrame")
+        ns.GameWindowSkinner("levelUpBanner")(frame, "EventToastManagerFrame")
+        if hooked ~= 1 or not toastSet then error("hooked once, and the toast up now lettered") end
+    end)
+    env.hooksecurefunc = realHook
+    if not ok then error(err, 0) end
+end)
+try("14.0: shields in the second accent (theme idea 172), and combat text in the theme's lettering (theme idea 182)", function()
+    local keep = { ns.db.secondAccent, ns.db.theme, ns.db.accent, ns.db.themeFonts, ns.db.fontStyle, ns.db.combatTextFont, ns.root.combatTextFile }
+    local ok, err = pcall(function()
+        ns.db.theme, ns.db.accent, ns.db.secondAccent = "WARM", "GOLD", false; ns:Retheme()
+        local sc = ns.StarcutLive and ns.StarcutLive().shine
+        local r, g, b = ns.ForecastShieldColor()
+        if type(sc) == "table" and (r ~= sc[1] or g ~= sc[2] or b ~= sc[3]) then error("off: the shine") end
+        ns.db.secondAccent = true; ns:Retheme()
+        local s = ns.theme.second
+        r, g, b = ns.ForecastShieldColor()
+        if not (s and r == s[1] and g == s[2] and b == s[3]) then error("on: the accent's partner") end
+        ns.db.themeFonts, ns.db.fontStyle = false, "GLASS"
+        local mine = ns:CombatTextFontFile()
+        ns.db.themeFonts = true
+        local style = ns.ThemeFontStyle()
+        local want = style and ns.fontStyles[style] and (ns.MEDIA .. (ns.fontStyles[style].title or ns.fontStyles[style].body))
+        if not style or ns:CombatTextFontFile() ~= want then error("with the theme's lettering on, the combat text takes it: " .. tostring(ns:CombatTextFontFile())) end
+        if mine == want and style ~= "GLASS" then error("off, it was your own lettering") end
+        ns.db.combatTextFont = true; ns.root.combatTextFile = "old"
+        if ns:FollowCombatTextFont() ~= want or ns.root.combatTextFile ~= want then error("a theme change keeps the file for the next login") end
+        ns.db.combatTextFont = false
+        if ns:FollowCombatTextFont() ~= nil then error("switched off: nothing kept") end
+    end)
+    ns.db.secondAccent, ns.db.theme, ns.db.accent, ns.db.themeFonts, ns.db.fontStyle, ns.db.combatTextFont, ns.root.combatTextFile = keep[1], keep[2], keep[3], keep[4], keep[5], keep[6], keep[7]
+    ns:Retheme()
+    if not ok then error(err, 0) end
+end)
+try("14.0: theme lock in raids (theme idea 190): first in the one order of precedence, the rules, the place and the holiday wait, and the reason says so", function()
+    if type(ns.ThemeLocked) ~= "function" or ns.THEME_SOURCES[1] ~= "lock" then error("the lock is not first in the order") end
+    if ns.defaults.themeRaidLock ~= false then error("off at first") end
+    local db = ns.db
+    local keep = { db.themeRaidLock, db.themeRules, db.seasonalThemes, db.themeByPlace, db.theme, db.accent, ns.themeRuleWhy, ns.placeState }
+    local realInst = env.IsInInstance
+    local ok, err = pcall(function()
+        env.IsInInstance = function() return true, "raid" end
+        db.themeRaidLock, db.themeByPlace = false, true
+        if ns:ThemeLocked() or ns:ThemeOutranked("place") == "lock" then error("off: no lock") end
+        db.themeRaidLock = true
+        if not ns:ThemeLocked() or ns:ThemeOutranked("rule") ~= "lock" or ns:ThemeOutranked("place") ~= "lock" or ns:ThemeOutranked("season") ~= "lock" then error("in a raid, the lock outranks them all") end
+        db.themeRules = true
+        local theme = db.theme
+        ns:ApplyThemeRules()
+        if db.theme ~= theme or type(ns.themeRuleWhy) ~= "table" or not tostring(ns.themeRuleWhy[1]):find("Theme lock in raids", 1, true) then error("the rules wait: " .. tostring(ns.themeRuleWhy and ns.themeRuleWhy[1])) end
+        if ns:ApplyPlaceTheme() ~= false or not tostring(ns.placeState):find("lock", 1, true) then error("the place waits") end
+        db.seasonalThemes = true
+        if ns:CheckSeason(12, 25) ~= nil or db.theme ~= theme then error("the holiday waits") end
+        local r = ns:ThemeReason()
+        if not (r and r.locked and #r.notes >= 1) then error("the reason says the theme is locked") end
+        env.IsInInstance = function() return true, "party" end
+        if ns:ThemeLocked() or ns:ThemeOutranked("rule") == "lock" or ns:ThemeReason().locked then error("a dungeon is not a raid") end
+    end)
+    env.IsInInstance = realInst
+    db.themeRaidLock, db.themeRules, db.seasonalThemes, db.themeByPlace, db.theme, db.accent, ns.themeRuleWhy, ns.placeState = keep[1], keep[2], keep[3], keep[4], keep[5], keep[6], keep[7], keep[8]
+    ns:Retheme()
+    if not ok then error(err, 0) end
+end)
+try("14.0: the theme quick-switch keys (theme idea 292): round your favourites both ways, Back when there are none", function()
+    if type(ns.NextFavoriteTheme) ~= "function" or type(ns.CycleFavoriteTheme) ~= "function" then error("no quick-switch") end
+    local list = { "SMOKE", "NOPE", "FROSTED", "MIDNIGHT" }
+    if ns.NextFavoriteTheme(list, "SMOKE", 1) ~= "FROSTED" or ns.NextFavoriteTheme(list, "MIDNIGHT", 1) ~= "SMOKE" or ns.NextFavoriteTheme(list, "SMOKE", -1) ~= "MIDNIGHT"
+       or ns.NextFavoriteTheme(list, "WARM", 1) ~= "SMOKE" or ns.NextFavoriteTheme(list, "WARM", -1) ~= "MIDNIGHT" or ns.NextFavoriteTheme({}, "SMOKE", 1) ~= nil then error("the order round the favourites") end
+    for _, which in ipairs({ "THEMENEXT", "THEMEPREV" }) do
+        if type(env["BINDING_NAME_FANTASYGLASSUI_" .. which]) ~= "string" then error(which .. " has no name in the key bindings window") end
+    end
+    local db = ns.db
+    local keep = { db.theme, db.accent, db.favoriteThemes, db.themeBefore, db.recentThemes, db.themeHome, db.themeHomeAccent, ns.themeSource }
+    local ok, err = pcall(function()
+        db.theme, db.accent, db.favoriteThemes = "SMOKE", ns.themes.SMOKE.accent, { "SMOKE", "FROSTED" }
+        env.FantasyGlassUI_Binding("THEMENEXT")
+        if db.theme ~= "FROSTED" then error("next: " .. tostring(db.theme)) end
+        env.FantasyGlassUI_Binding("THEMENEXT")
+        if db.theme ~= "SMOKE" then error("round again: " .. tostring(db.theme)) end
+        env.FantasyGlassUI_Binding("THEMEPREV")
+        if db.theme ~= "FROSTED" then error("back the other way: " .. tostring(db.theme)) end
+        db.favoriteThemes = {}
+        env.FantasyGlassUI_Binding("THEMENEXT")
+        if db.theme ~= "SMOKE" then error("no favourites: the theme before, " .. tostring(db.theme)) end
+    end)
+    db.theme, db.accent, db.favoriteThemes, db.themeBefore, db.recentThemes, db.themeHome, db.themeHomeAccent, ns.themeSource = keep[1], keep[2], keep[3], keep[4], keep[5], keep[6], keep[7], keep[8]
+    ns:Retheme()
+    if not ok then error(err, 0) end
 end)
 try("14.0: each Celestial theme has its own constellation, neighbours differ, and a switch redraws it", function()
     if type(ns.ThemeConstellation) ~= "function" or type(ns.SetConstellation) ~= "function" then error("no constellation helpers") end
@@ -12918,7 +13116,7 @@ try("14.0: every game window on the list has a skinner, and running one twice on
     if type(ns.GAME_WINDOWS) ~= "table" or type(ns.GameWindowSkin) ~= "function" or type(ns.GameWindowSkinner) ~= "function" then error("no list of game windows") end
     local want = { "achievements", "calendar", "calendarDialogs", "friends", "guildInvite", "sideDressUp", "popups", "stackSplit", "iconPickers",
                    "score", "queuePopups", "queueStatus", "readyCheck", "friendToast", "durability", "vehicleSeats", "chatFrames", "chatEditBox",
-                   "combatLogBar", "errors", "raidWarnings", "tooltipHeading", "tickbox", "slider", "dropdown", "grip" }
+                   "combatLogBar", "errors", "raidWarnings", "tooltipHeading", "tickbox", "slider", "dropdown", "grip", "alertToasts", "levelUpBanner" }
     for _, key in ipairs(want) do
         if type(ns.GameWindowSkinner(key)) ~= "function" then error(key .. ": no skinner registered") end
     end
@@ -13899,7 +14097,7 @@ end)
 try("14.0: why this theme is on: one answer for the holiday, the rules, the place, this character and your choice, one order of precedence, and the conflicts between them", function()
     if type(ns.ThemeReason) ~= "function" or type(ns.ThemeOutranked) ~= "function" then error("no ns:ThemeReason") end
     local order = table.concat(ns.THEME_SOURCES, ",")
-    if order ~= "season,rule,place,char,own" then error("the order of precedence: " .. order) end
+    if order ~= "lock,season,rule,place,char,own" then error("the order of precedence: " .. order) end      -- (14.0: lock, Theme lock in raids)
     local fam = ns.style or "FANTASY"
     local same = {}
     for _, key in ipairs(ns.themeOrder) do

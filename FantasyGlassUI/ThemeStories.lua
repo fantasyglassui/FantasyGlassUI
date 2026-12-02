@@ -78,6 +78,8 @@ ns.THEME_STORY = {
     PORCELAIN = "A cobalt-painted bowl on a white tablecloth in Stormwind.",
     LINEN = "Sunlit sheets drying in a Goldshire yard.",
     MORNINGMIST = "Sea mist lifting off the Westfall coast at first light.",
+    FROSTLIGHT = "Frost in the light of morning: hoarfrost on the pines of Dun Morogh.",
+    MIDNIGHTLIGHT = "Midnight at first light: the violet sky turning lavender over Teldrassil.",
     MOONWELL = "Silver water in a night elf moonwell.",
     ELWYNN = "Spring meadows on the road to Goldshire.",
     WINTERSPRING = "Snow and lilac shadows in Winterspring.",
@@ -158,6 +160,7 @@ ns.THEME_STORY = {
     PARCHMENT = "A quest scroll, the ink still drying, sealed in red wax.",
     BIRCHWOOD = "Pale birch trunks and new leaves in the Hillsbrad Foothills.",
     MARBLEHALL = "White stone and royal banners in the Cathedral of Light.",
+    WARMLIGHT = "Warm by day: the tavern's shutters open and the sun on the floorboards.",
     CLASS = "Your own class color, in metal and wood.",
     -- Celestial
     C_POLARIS = "The north star, silver over the frost.",

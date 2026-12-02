@@ -2,7 +2,7 @@
 
 Solid panels with a dark rim, a grain and gold corner ornaments. With Starcut on, Fantasy windows take a wide cut with a square notch, and the portraits an engraved collar.
 
-72 Fantasy themes, one of them in your class color. In the game: `/fgui look`, then the **Fantasy** row; click a theme to see it larger, then **Use this theme**. Switching to another family finishes after a `/reload`. The holiday themes are marked *seasonal*; they are also in the picker's Seasonal group.
+73 Fantasy themes, one of them in your class color. In the game: `/fgui look`, then the **Fantasy** row; click a theme to see it larger, then **Use this theme**. Switching to another family finishes after a `/reload`. The holiday themes are marked *seasonal*; they are also in the picker's Seasonal group.
 
 The colors are the theme's **panel** (the ground of every window), its **rim** (the line round each panel) and its **accent** (what is lit). "Open it" shows the theme on the website, where you can wear it on the page, compare it with another, and change its colors in the theme maker.
 
@@ -79,6 +79,7 @@ The colors are the theme's **panel** (the ground of every window), its **rim** (
 | Parchment | ink on vellum | `#ede0c2` | `#735433` | `#ff5761` | [open it](https://fantasyglassui.com/themes/?theme=fantasy-parchment) |
 | Birchwood | pale wood, leaf green | `#e0decc` | `#616b47` | `#2ecc75` | [open it](https://fantasyglassui.com/themes/?theme=fantasy-birchwood) |
 | Marble Hall | white stone, royal blue | `#e3e3e6` | `#6b6b7a` | `#7a70ff` | [open it](https://fantasyglassui.com/themes/?theme=fantasy-marble-hall) |
+| Warm Daylight | sunlit tavern, gold | `#f5e3c9` | `#80592b` | `#ffd166` | [open it](https://fantasyglassui.com/themes/?theme=fantasy-warm-daylight) |
 | Class | your class color | | | | takes the color of the class you play |
 
 ## See also

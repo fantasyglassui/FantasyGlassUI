@@ -594,6 +594,7 @@ function ns:ApplyAccentFrom()
     elseif db.accentFromWas then want = own end                      -- (switched back: the theme's own accent)
     db.accentFromWas = (source == "gear" or source == "mount") or nil
     if not want or want == db.accent then return false end
+    if (source == "gear" or source == "mount") and ns.ThemeLocked and ns:ThemeLocked() then return false end   -- (14.0) Theme lock in raids
     if ns.Yes(InCombatLockdown and InCombatLockdown()) then ns.accentPending = true; return false end
     ns.accentPending = nil
     ns.accentFromBusy = true
