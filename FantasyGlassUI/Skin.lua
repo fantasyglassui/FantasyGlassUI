@@ -733,7 +733,7 @@ local function DressGlass(frame, plain)
     edge.sui = true
     if not round then ns:Outline(frame, -1, 0, 0, 0, 0.45, "BACKGROUND") end
     ns:Shadow(frame, plain and 5 or 9, plain and 0.28 or 0.40)
-    if ns.GlassFrost then ns.GlassFrost(frame, side) end                -- (14.0) the frosted sides (ThemeExtras.lua)
+    if ns.GlassFrost then ns.GlassFrost(frame, side) end                -- (14.0) the frosted sides (ThemeLooks.lua)
     if not plain and ns.GlassMotion then ns.GlassMotion(frame) end      -- (14.0) a glint along the top now and then
 end
 

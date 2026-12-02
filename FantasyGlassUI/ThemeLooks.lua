@@ -543,9 +543,9 @@ do
     local ev = CreateFrame("Frame")
     pcall(ev.RegisterEvent, ev, "PLAYER_LOGOUT")
     pcall(ev.RegisterEvent, ev, "PLAYER_LOGIN")
-    ev:SetScript("OnEvent", ns:Guard("Theme extras", function(_, event)
+    ev:SetScript("OnEvent", ns:Guard("Theme looks", function(_, event)
         if event == "PLAYER_LOGOUT" then ns.CharThemeLogout(); return end
-        if ns.ThemeExtrasState then ns.lastThemeExtras = ns.ThemeExtrasState() end
+        if ns.ThemeLooksState then ns.lastThemeLooks = ns.ThemeLooksState() end
         if ns.After then ns:After(8, function() pcall(ns.ThemeWeekNote, ns) end) end    -- (after the login lines)
     end))
 end
@@ -555,15 +555,15 @@ end
 ------------------------------------------------------------------------------------------------------------
 -- (Every instant switch calls this, so it redraws only when one of these has changed since it last looked.)
 local EXTRA_KEYS = { "glassFrost", "themeMotion", "themeFonts", "themeQuality", "nightMode", "colorblindAccent", "colorblind", "colorVision" }
-function ns.ThemeExtrasState()
+function ns.ThemeLooksState()
     local db, out = ns.db or {}, {}
     for i, k in ipairs(EXTRA_KEYS) do out[i] = tostring(db[k]) end
     return table.concat(out, ",")
 end
-function ns:ApplyThemeExtras()
-    local now = ns.ThemeExtrasState()
-    if now == ns.lastThemeExtras then return false end
-    ns.lastThemeExtras = now
+function ns:ApplyThemeLooks()
+    local now = ns.ThemeLooksState()
+    if now == ns.lastThemeLooks then return false end
+    ns.lastThemeLooks = now
     if ns.Retheme then pcall(ns.Retheme, ns) end               -- (the palette, the accent, the lettering, the frost and the rims)
     if ns.ApplyThemeMotion then pcall(ns.ApplyThemeMotion) end
     if ns.RefreshBagWindow then pcall(ns.RefreshBagWindow, ns) end      -- (quality colors)

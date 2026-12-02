@@ -317,7 +317,7 @@ ns.defaults = {
     speakDirections  = false,       -- (14.0) the guide's and the waypoint's directions said aloud ("Turn left, 120 yards")
     contrastArrow    = false,       -- (14.0) a bright yellow, black-edged arrow and a thick yellow route line on the map
     seasonalThemes   = false,       -- (14.0) during a holiday, its theme; afterwards yours again (themeBeforeSeason)
-    glassFrost       = true,        -- (14.0) a frost along a glass pane's sides, lit at the top and fading down (ThemeExtras.lua)
+    glassFrost       = true,        -- (14.0) a frost along a glass pane's sides, lit at the top and fading down (ThemeLooks.lua)
     themeMotion      = true,        -- (14.0) a glint along glass windows now and then, a candle flicker in Fantasy corners
     themeFonts       = false,       -- (14.0) the lettering follows the theme (never over Readable or Dyslexia-friendly)
     themeQuality     = true,        -- (14.0) item quality colors lean a little toward the theme, their meaning kept
@@ -587,7 +587,7 @@ function ns:ApplyAccent()
         local e = ns.theme.border
         for i = 1, 3 do e[i] = base[i] * 0.55 + a[i] * 0.45 end
     end
-    if ns.AdjustAccent then ns.AdjustAccent() end            -- (14.0) a color-blind-safe accent, and night mode (ThemeExtras.lua)
+    if ns.AdjustAccent then ns.AdjustAccent() end            -- (14.0) a color-blind-safe accent, and night mode (ThemeLooks.lua)
 end
 
 -- Themes: the whole palette in one place. Every panel, button and bar reads its colors from here.
@@ -1724,7 +1724,7 @@ function ns:BuildPalette()
         plate = t.plate, plate2 = scaled(t.plate, 0.82), border = t.border,
         text = t.text, dim = t.dim, faint = t.faint,
     }
-    if ns.AdjustPalette then ns.AdjustPalette() end          -- (14.0) the theme's own brightness, and night mode (ThemeExtras.lua)
+    if ns.AdjustPalette then ns.AdjustPalette() end          -- (14.0) the theme's own brightness, and night mode (ThemeLooks.lua)
 end
 
 -- Font and bar texture: ours (in Media) or the game's
