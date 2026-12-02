@@ -205,6 +205,7 @@ ns:NewModule("nameplates", function()
         if own.bg then own.bg:SetVertexColor(0.04, 0.04, 0.05, 0.9) end
         ns:AddBorder(own, 0, 0, 0, 1)
         own.scFrame = true                                   -- (14.0: cut with "Starcut on frames only" too)
+        own.scKind = "plates"                                -- (14.0: and with the nameplates' own Starcut switch)
         own.suiThemed = true                                 -- (14.0: its colors lean to the theme)
         ns:StarcutStyleBar(own, false)
         bar.suiOwn = own
@@ -616,7 +617,7 @@ ns:NewModule("nameplates", function()
             ns.StarcutMasked(self.icon, iconMask, on)
             self.icon:SetSize(on and 15 or 12, on and 15 or 12)
         end
-        bar.scFrame = true
+        bar.scFrame, bar.scKind = true, "plates"
         ns:StarcutStyleBar(bar, false)
         bar:Hide()
         bar:SetScript("OnUpdate", ns:Guard("Nameplate casts", function(self)
@@ -683,7 +684,7 @@ ns:NewModule("nameplates", function()
     -- (14.0) Starcut: the health text on a small dark plate, so it reads on a bar of any color
     local function HealthPlate(h, on)
         local p = rawget(h, "suiPlate")
-        on = on and ns.PlateMarksOn() and ns.StarcutFrames() and ns.PlateDesign().healthPos ~= "OFF" or false
+        on = on and ns.PlateMarksOn() and ns.StarcutFrames("plates") and ns.PlateDesign().healthPos ~= "OFF" or false
         if on and not p then
             p = h:CreateTexture(nil, "BACKGROUND")
             p:SetTexture(ns.MEDIA .. "starcut\\bar_mask")
@@ -1078,7 +1079,7 @@ ns:NewModule("nameplates", function()
         -- your target's bar glows in the accent (Starcut)
         local glow = bar.sc and bar.sc.glow
         if type(glow) == "table" and glow.SetVertexColor then
-            local lit = target and ns.StarcutFrames() and BarDrawn(bar)
+            local lit = target and ns.StarcutFrames("plates") and BarDrawn(bar)
             if lit then
                 local okW, w = pcall(bar.GetWidth, bar)
                 local okH, h = pcall(bar.GetHeight, bar)
