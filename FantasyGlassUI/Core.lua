@@ -336,6 +336,16 @@ ns.defaults = {
     bubbleClassName  = false,       -- (14.0) the speaker's class in words after their name ("Mage")
     bubbleEmoteSoft  = true,        -- (14.0) an emote's bubble is a little see-through, its words in a softer color
     bubbleAlpha      = 100,         -- (14.0) how solid the pane behind a bubble's words is, percent
+    bubbleStyle      = "theme",     -- (14.0) the bubbles' own family (GLASS, FANTASY, CELESTIAL) or the theme's
+    bubbleMax        = 0,           -- (14.0) at most this many bubbles at once, the newest kept (0: no limit)
+    bubbleMood       = true,        -- (14.0) "!" a bolder rim, "?" a glint, a laugh a small bounce, an epic item a sparkle
+    bubbleFold       = true,        -- (14.0) web addresses as "[link]", a wall of text ends "... (more in chat)"
+    bubbleQuest      = true,        -- (14.0) an NPC named in one of your quests: the bubble in the quest tracker's color
+    bubbleThreads    = true,        -- (14.0) a faint thread from a line to the bubble of the one it names
+    bubblePortraits  = false,       -- (14.0) the speaker's small portrait on the tab, when they are in view
+    bubbleShorthand  = false,       -- (14.0) shorthand explained after the line ("WTS: want to sell")
+    bubbleParty      = false,       -- (14.0) a party member's line beside their party frame for a moment
+    bubbleClicks     = false,       -- (14.0) hold Alt over a bubble: click to whisper, Shift-click to copy, links work
     soundPack        = false,       -- (14.0) clicks and windows opening and closing in the theme family's own sounds
     barButtonStates  = true,        -- (14.0) action buttons in the theme: cooldown shade, out of range and out of mana, hover and pressed rims, a lit ability
     barReadyFlash    = false,       -- (14.0) a flash in your accent when an ability's cooldown ends
@@ -3313,6 +3323,7 @@ ns.helpLines = {
     { "/fgui chattabs", "make a Loot tab and a Whispers tab" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui bubblezone", "no chat bubbles in the place you stand (again to stop; a name: that place; \"list\": the list)" },
     { "/fgui themerules", "the theme rules in their order, which one holds now, and why" },
     { "/fgui themecheck [name]", "how readable a theme is (yours if no name), its accent, and the theme of its family most like it" },
     { "/fgui starcut", "the Starcut settings (subtle, classic, ornate or lite: a preset; reset; copy; paste <line>; check; window: off or on for the window under the mouse; windows; tip; help)" },
@@ -3464,6 +3475,7 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    bubblezone = function(t) ns:BubbleZoneCommand(t) end,           -- (14.0) ChatBubbles.lua
     themerules = function() ns:ThemeRulesCommand() end,           -- (14.0) ThemeRules.lua
     themecheck = function(t) ns:ThemeCheckCommand(t) end,         -- (14.0) ThemeEditor.lua
     starcut = function(t) ns:StarcutCommand(t) end,              -- (14.0)
