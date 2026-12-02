@@ -2018,6 +2018,53 @@ local function ScreenRect(frame)
     return { l * k, (l + w) * k, (b + h) * k, b * k }
 end
 
+-- (14.0) Under Starcut, move mode marks the point each panel is held by with a small diamond (and the
+-- grid's centre with a bigger one). The point is the panel's own first anchor: "CENTER" once it was dragged.
+local VALID_POINTS = { TOPLEFT = true, TOP = true, TOPRIGHT = true, LEFT = true, CENTER = true, RIGHT = true, BOTTOMLEFT = true, BOTTOM = true, BOTTOMRIGHT = true }
+function ns.MoveAnchorPoint(frame)
+    local ok, point = pcall(function() return frame:GetPoint(1) end)
+    if ok and type(point) == "string" and VALID_POINTS[point] then return point end
+    return "CENTER"
+end
+function ns.MoveAnchorsOn() return ns.StarcutFrames() and true or false end
+local function MoveDiamond(parent, size, layer)
+    local back = parent:CreateTexture(nil, layer or "OVERLAY", nil, 6)
+    back:SetTexture(ns.MEDIA .. "starcut\\diamond")
+    back:SetSize(size + 4, size + 4)
+    ns:Paint(back, "SetVertexColor", "@bg", 0.95)
+    local gem = parent:CreateTexture(nil, layer or "OVERLAY", nil, 7)
+    gem:SetTexture(ns.MEDIA .. "starcut\\diamond")
+    gem:SetSize(size, size)
+    gem:SetPoint("CENTER", back, "CENTER", 0, 0)
+    ns:Paint(gem, "SetVertexColor", "@accent", 1)
+    return back, gem
+end
+function ns:PlaceMoveAnchor(m)
+    local ov = m and m.overlay
+    if not ov then return false end
+    local on = ns.MoveAnchorsOn()
+    if on and not ov.scAnchor then ov.scAnchor, ov.scAnchorGem = MoveDiamond(ov, 10) end
+    local d = ov.scAnchor
+    if not d then return false end
+    if on then
+        d:ClearAllPoints()
+        d:SetPoint("CENTER", ov, ns.MoveAnchorPoint(m.frame), 0, 0)
+    end
+    d:SetShown(on); ov.scAnchorGem:SetShown(on)
+    return on
+end
+function ns:PlaceMoveAnchors()
+    local n = 0
+    for _, m in ipairs(ns.movables or {}) do if ns:PlaceMoveAnchor(m) then n = n + 1 end end
+    local g = ns.grid
+    if g then
+        local on = ns.MoveAnchorsOn()
+        if on and not g.scCentre then g.scCentre, g.scCentreGem = MoveDiamond(g, 14, "ARTWORK"); g.scCentre:SetPoint("CENTER", g, "CENTER", 0, 0) end
+        if g.scCentre then g.scCentre:SetShown(on); g.scCentreGem:SetShown(on) end
+    end
+    return n
+end
+
 function ns:RegisterMovable(frame, key, label)
     frame:SetMovable(true)
     frame:SetClampedToScreen(true)
@@ -2090,6 +2137,7 @@ function ns:RegisterMovable(frame, key, label)
         local point, _, relPoint, x, y = frame:GetPoint()
         ns.db.pos[key] = { point, relPoint, x, y }
         if entry.onMoved then pcall(entry.onMoved) end      -- (action bars follow their handle)
+        pcall(ns.PlaceMoveAnchor, ns, entry)                -- (14.0)
     end)
     ov:SetScript("OnMouseUp", function(self, button)
         if button == "RightButton" then ns:OpenPanelMenu(key) end      -- this panel's own settings
@@ -2822,6 +2870,7 @@ function ns:ToggleMove()
     if ns.grid then
         if ns.moving then ns.grid:Show() else ns.grid:Hide() end
     end
+    if ns.moving then pcall(ns.PlaceMoveAnchors, ns) end   -- (14.0: the anchors as diamonds, under Starcut)
     if not ns.moving and panelMenu then panelMenu:Hide() end
     -- a small bar at the top while panels are being moved: Undo, and a way out
     if ns.moving and not ns.moveBar then
@@ -2863,6 +2912,7 @@ function ns:ToggleMove()
         local n = #ns.undoStack
         bar.undo.text:SetText(n > 0 and (ns:Tr("Undo") .. "  (" .. n .. ")") or ns:Tr("Undo"))
         bar.undo:SetAlpha(n > 0 and 1 or 0.45)
+        if ns.moving then pcall(ns.PlaceMoveAnchors, ns) end   -- (14.0: after an undo or a nudge)
     end
     if ns.moveBar then
         if ns.moving then ns.moveBar:Show(); ns:RefreshMoveBar() else ns.moveBar:Hide() end
@@ -4058,7 +4108,34 @@ function ns.StarcutGlowShare(level)
     if level ~= nil then scGlow = math.max(0, math.min(1, tonumber(level) or 1)) end
     return scGlow * ns.StarcutStrength()
 end
-function ns.StarcutFrames() ScOnly(); return (ns.db and ns.db.ufStyle or "STARCUT") ~= "CLASSIC" and ns.StarcutActive(ns.db and ns.db.starcutWhen, scFight) end
+-- (14.0) Starcut per frame: your frame, target and focus, party (boss, arena), raid frames and nameplates each
+-- have a switch. ns.StarcutFrames(who) asks for one of them: `who` is a kind ("player", "target", "party",
+-- "raid", "plates"), or a frame or bar that says its kind (scKind) or has a unit. Without `who`: Starcut at all.
+ns.STARCUT_FRAME_KEYS = { player = "starcutPlayer", target = "starcutTarget", party = "starcutParty", raid = "starcutRaid", plates = "starcutPlates" }
+local SC_UNIT_KIND = { player = "player", pet = "player", vehicle = "player", target = "target", targettarget = "target", focus = "target", focustarget = "target" }
+function ns.StarcutKind(who)
+    if type(who) == "string" then return ns.STARCUT_FRAME_KEYS[who] and who or nil end
+    if type(who) ~= "table" then return nil end
+    local k = rawget(who, "scKind")
+    if type(k) == "string" then return ns.STARCUT_FRAME_KEYS[k] and k or nil end
+    local u = rawget(who, "realUnit") or rawget(who, "unit")
+    if type(u) ~= "string" then return nil end
+    if SC_UNIT_KIND[u] then return SC_UNIT_KIND[u] end
+    if u:match("^party%d") or u:match("^boss%d") or u:match("^arena%d") then return "party" end
+    if u:match("^raid%d") then return "raid" end
+    if u:match("^nameplate%d") then return "plates" end
+    return nil
+end
+function ns.StarcutFrameSwitch(who)                        -- false when that kind of frame was switched off
+    local key = ns.STARCUT_FRAME_KEYS[ns.StarcutKind(who) or ""]
+    return not (key and ns.db and ns.db[key] == false)
+end
+function ns.StarcutFrames(who)
+    ScOnly()
+    local on = (ns.db and ns.db.ufStyle or "STARCUT") ~= "CLASSIC" and ns.StarcutActive(ns.db and ns.db.starcutWhen, scFight)
+    if on and who ~= nil then return ns.StarcutFrameSwitch(who) end
+    return on
+end
 function ns.StarcutOn() return not ScOnly() and ns.StarcutFrames() end
 
 -- (14.0) Starcut tied to the theme. Until now every rim was the theme's near-black outline, the same in
@@ -4263,8 +4340,11 @@ end)
 -- ns.STARCUT_ART: how many times the diamond's width each picture is across (as tools/starcut_art.py draws
 -- them), and the smallest diamond that wears them.
 ns.STARCUT_ART = { collar = 1.30, const = 1.70, min = 40 }
+local scOrn                                                 -- (14.0: "Starcut collar on every theme" as the frames were last dressed)
 function ns.StarcutRunes(key)
     key = key or (ns.db and ns.CelestialFor and ns.CelestialFor(ns.db.theme))
+    if scOrn == nil and ns.db then scOrn = ns.db.starcutOrnaments and true or false end
+    if ns.db and ns.db.starcutOrnaments then return true end      -- (14.0, idea 115) every theme wears the collar
     if ThemeStyle(key) ~= "FANTASY" then return false end
     local _, corner = ns.CornerArt(key)
     local _, material = ns.MaterialArt(key)
@@ -4274,6 +4354,20 @@ function ns.StarcutConstellation(key)
     key = key or (ns.db and ns.CelestialFor and ns.CelestialFor(ns.db.theme))
     if ThemeStyle(key) ~= "CELESTIAL" then return nil end
     return ns.ThemeConstellation(key)
+end
+-- (14.0, idea 115) the switch was flipped: the frames dress again, once (after the fight, if in one)
+function ns:ApplyStarcutOrnaments()
+    local now = ns.db and ns.db.starcutOrnaments and true or false
+    if scOrn == nil or scOrn == now then scOrn = now; return false end
+    if InCombatLockdown and InCombatLockdown() then
+        local wait = CreateFrame("Frame")
+        wait:RegisterEvent("PLAYER_REGEN_ENABLED")
+        wait:SetScript("OnEvent", function(self) self:UnregisterAllEvents(); self:SetScript("OnEvent", nil); ns:ApplyStarcutOrnaments() end)
+        return false
+    end
+    scOrn = now
+    if ns.RefreshUnitFrames then pcall(ns.RefreshUnitFrames, ns) end
+    return true
 end
 -- (the part of const_ring.tga for one constellation; `mirror` for a diamond on the right of its bars)
 function ns.StarcutConstellationCoords(cell, mirror)
@@ -4495,6 +4589,10 @@ local function ScTint(bar, alpha)
     local g = bar and bar.sc and bar.sc.glow
     if not g or not g:IsShown() then return end
     local ok, r, gg, b = pcall(bar.GetStatusBarColor, bar)
+    if ns.db and ns.db.starcutGlowAccent and ns.theme and ns.theme.accent then      -- (14.0, idea 42: the glow in your accent)
+        local a = ns.theme.accent
+        ok, r, gg, b = true, a[1], a[2], a[3]
+    end
     if ok and type(r) == "number" then g:SetVertexColor(r, gg, b, math.min(1, (alpha or 0.5) * ns.StarcutGlowShare())) end
 end
 ns.StarcutTint = ScTint
@@ -4557,7 +4655,8 @@ end
 -- that bar changes (its icon, where its text sits).
 local scBars = setmetatable({}, { __mode = "k" })
 local function ScApplyOne(bar, glow)
-    local on = (rawget(bar, "scFrame") == true and ns.StarcutFrames()) or (ns.StarcutOn() and ns.StarcutPart("starcutBars"))   -- (a frame's own bar keeps the cut with "frames only")
+    local own = rawget(bar, "scFrame") == true
+    local on = (own and ns.StarcutFrames(bar)) or (not own and ns.StarcutOn() and ns.StarcutPart("starcutBars"))   -- (a frame's own bar keeps the cut with "frames only"; 14.0: and follows its frame's switch)
     ScBar(bar, on, glow)
     local b = bar.suiBorder
     if b then b:SetShown(not on); if b.outer then b.outer:SetShown(not on) end end
@@ -4751,6 +4850,7 @@ local function WindowApply(frame, on)
     local w = scWindows[frame]
     if not w then return end
     on = on and ns.StarcutPart(w.kind == "tip" and "starcutTips" or "starcutWindows")   -- (14.0: each has its own switch)
+    on = on and not ns.StarcutWindowOff(frame)                                         -- (14.0: and each window its own)
     local cut = on and CanSlice(frame)
     local fw, fh = WindowSize(frame)
     local shape, d = ns.StarcutCutLook(ns.style, w.kind, fw, fh)
@@ -4881,6 +4981,48 @@ function ns.StarcutWindow(frame, kind)
     end
     if w.kind ~= "tip" then w.kind = kind or w.kind or "window" end   -- (a tooltip stays a tooltip)
     WindowApply(frame, ns.StarcutOn())
+end
+-- (14.0) Starcut off for one window (ns.db.starcutWindowsOff[its name] = true): it keeps square corners.
+-- Only a window with a name can be remembered.
+function ns.StarcutWindowName(frame)
+    if type(frame) ~= "table" or not frame.GetName then return nil end
+    local ok, name = pcall(frame.GetName, frame)
+    if ok and type(name) == "string" and name ~= "" and not ns:IsSecret(name) then return name end
+    return nil
+end
+function ns.StarcutWindowOff(frame)
+    local list, name = ns.db and ns.db.starcutWindowsOff, ns.StarcutWindowName(frame)
+    return (type(list) == "table" and name and list[name] == true) and true or false
+end
+-- The cut window `frame` is, or sits in (a few parents up), or nil. Tooltips do not count.
+function ns.StarcutWindowOf(frame)
+    for _ = 1, 12 do
+        if type(frame) ~= "table" then return nil end
+        local w = scWindows[frame]
+        if w and w.kind ~= "tip" then return frame end
+        local ok, parent = pcall(function() return frame.GetParent and frame:GetParent() end)
+        frame = ok and parent or nil
+    end
+    return nil
+end
+-- Switch it for that window (on = true: Starcut back; nil: the other way). The new state, or nil when it has no name.
+function ns:StarcutWindowSet(frame, on)
+    local name = ns.StarcutWindowName(frame)
+    if not name then return nil end
+    if type(ns.db.starcutWindowsOff) ~= "table" then ns.db.starcutWindowsOff = {} end
+    if on == nil then on = ns.db.starcutWindowsOff[name] == true end
+    ns.db.starcutWindowsOff[name] = (not on) and true or nil
+    if scWindows[frame] then pcall(WindowApply, frame, ns.StarcutOn()) end
+    return on
+end
+-- Every remembered window by its name, put back (the list in /fgui starcut windows).
+function ns:StarcutWindowRestore(name)
+    local list = ns.db and ns.db.starcutWindowsOff
+    if type(list) ~= "table" then return 0 end
+    local n = 0
+    for k in pairs(list) do if name == nil or k == name then list[k] = nil; n = n + 1 end end
+    ns:ApplyStarcutWindows()
+    return n
 end
 -- (14.0) every cut window again: the outline was changed, or the theme (its family's cut and colors)
 function ns:ApplyStarcutWindows()
