@@ -415,7 +415,13 @@ function ns:ApplyPlaceTheme(force)
     if not ns.db or not ns.db.themeByPlace then ns.placeState = "off"; return false end
     if ns.Yes(InCombatLockdown and InCombatLockdown()) then ns.placePending = true; return false end
     ns.placePending = nil
-    if ns.db.themeRules and ns.themeRuleHeld then ns.placeState = "a theme rule holds (/fgui themerules)"; return false end   -- (14.0) ThemeRules.lua
+    -- (14.0) a holiday's theme or a theme rule outranks the place (ThemeReason.lua: ns.THEME_SOURCES). Asked of the
+    -- facts now, not of the rules' last look: on the event that starts a rule, the place no longer switches first.
+    local above
+    if ns.ThemeOutranked then above = ns:ThemeOutranked("place")
+    elseif ns.db.themeRules and ns.themeRuleHeld then above = "rule" end
+    if above == "rule" then ns.placeState = "a theme rule holds (/fgui themerules)"; return false end
+    if above == "season" then ns.placeState = "a holiday's theme is worn"; return false end
     local ok, kind = pcall(function() return select(2, IsInInstance()) end)
     local place = ns.PlaceNow(ok and not Secret(kind) and kind or nil, ns.Yes(IsResting and IsResting()))
     local places = type(ns.db.placeThemes) == "table" and ns.db.placeThemes or {}
@@ -431,6 +437,7 @@ function ns:ApplyPlaceTheme(force)
     ns.placeSwitching = true
     ns.db.theme = want
     ns.db.accent = t.accent or ns.db.accent
+    if ns.NoteThemeSource then ns:NoteThemeSource(places[place] == want and "place" or nil, place) end   -- (14.0) ThemeReason.lua
     pcall(ns.Retheme, ns)
     ns.placeSwitching = nil
     return true

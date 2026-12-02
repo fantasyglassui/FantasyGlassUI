@@ -226,6 +226,7 @@ local function Restore()
     local key = type(before) == "table" and before[1]
     if type(key) ~= "string" or not ns.themes[key] or key == db.theme then return false end
     Wear(key, type(before[2]) == "string" and before[2] or nil)
+    if ns.NoteThemeSource then ns:NoteThemeSource(nil) end      -- (14.0) yours again: ThemeReason.lua says whose
     return true
 end
 
@@ -239,7 +240,9 @@ local function Evaluate()
     ns.themeRulePending = nil
     local state = ns:ThemeRuleState()
     -- a holiday's theme outranks the rules; the theme to return to after it is yours, never a rule's
-    if db.seasonalThemes and state.month and ns.SeasonTheme(ns.SeasonOn(state.month, state.monthDay)) then
+    -- (14.0: who outranks whom is written once, in ThemeReason.lua's ns.THEME_SOURCES)
+    local above = ns.ThemeOutranked and ns:ThemeOutranked("rule", state)
+    if above == "season" or (not ns.ThemeOutranked and db.seasonalThemes and state.month and ns.SeasonTheme(ns.SeasonOn(state.month, state.monthDay))) then
         local worn, before = db.themeRuleWorn, db.themeBeforeRule
         if worn and db.theme ~= worn then
             if db.themeBeforeSeason == worn and type(before) == "table" and ns.themes[before[1] or ""] then db.themeBeforeSeason = before[1] end
@@ -277,6 +280,7 @@ local function Evaluate()
     if not db.themeRuleWorn then db.themeBeforeRule = { db.theme, db.accent } end
     db.themeRuleWorn = key
     Wear(key)
+    if ns.NoteThemeSource then ns:NoteThemeSource("rule", i) end   -- (14.0) ThemeReason.lua
     return true
 end
 -- Looks at the rules and wears what they say. Returns true when the theme changed.
@@ -284,6 +288,21 @@ function ns:ApplyThemeRules()
     if type(ns.db) ~= "table" then return false end
     local ok, did = pcall(Evaluate)
     ns.themeRuleSeen = ns.db.theme
+    return ok and did or false
+end
+
+-- (14.0) "Stop this" (Look and themes, /fgui theme why): the rule that holds is put aside, as a pick by hand
+-- puts it aside, and the theme under it comes back. The rule returns the next time it starts.
+function ns:ThemeRulePause()
+    local db = ns.db
+    if type(db) ~= "table" or not (db.themeRuleWorn and ns.themeRuleHeld and db.theme == db.themeRuleWorn) then return false end
+    if ns.Yes(InCombatLockdown and InCombatLockdown()) then return false end
+    local i = ns.themeRuleIndex
+    ns.themeRuleYield = ns.themeRuleHeld
+    local ok, did = pcall(Restore)
+    ns.themeRuleSeen = db.theme
+    local list = ns:ThemeRuleList()
+    if i and list[i] then ns.themeRuleWhy = { "Rule %d holds (%s), but you chose another theme by hand. The rule returns the next time it starts.", i, ns:ThemeRuleText(list[i]) } end
     return ok and did or false
 end
 

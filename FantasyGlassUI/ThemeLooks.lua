@@ -485,10 +485,15 @@ function ns.CharThemeLogin()
     local mine = ns:CharTheme()
     local db = ns.db
     if not (mine and db) or ns.charThemeShared then return nil end
-    ns.charThemeShared = { db.theme, db.accent, db.themeHome }
+    -- (14.0) the profile's holiday and rule notes go aside with its theme: a holiday or a rule worn now
+    -- remembers this character's theme under it, never writing it into the profile's (fixed: a holiday at
+    -- login kept this character's theme as the profile's one to come back to)
+    ns.charThemeShared = { db.theme, db.accent, db.themeHome, season = db.themeBeforeSeason, ruleWorn = db.themeRuleWorn, ruleBefore = db.themeBeforeRule }
+    db.themeBeforeSeason, db.themeRuleWorn, db.themeBeforeRule = nil, nil, nil
     db.theme = mine[1]
     db.accent = type(mine[2]) == "string" and mine[2] or (ns.themes[mine[1]].accent or db.accent)
     if db.themeHome ~= nil then db.themeHome = mine[1] end
+    if ns.NoteThemeSource then ns:NoteThemeSource("char") end          -- (14.0) ThemeReason.lua
     return mine[1]
 end
 -- A theme picked while this character has its own: that becomes its own.
@@ -504,6 +509,9 @@ local function OwnNow()
     local key = db.theme
     local t = key and ns.themes[key]
     if t and t.season and type(db.themeBeforeSeason) == "string" and ns.themes[db.themeBeforeSeason] then key = db.themeBeforeSeason end
+    -- (14.0) nor a theme rule's (fixed: logging out while a rule held made the rule's theme this character's)
+    local before = db.themeBeforeRule
+    if db.themeRuleWorn and db.themeRuleWorn == db.theme and type(before) == "table" and ns.themes[before[1] or ""] then key = before[1] end
     if db.themeByPlace and type(db.themeHome) == "string" and ns.themes[db.themeHome] then key = db.themeHome end
     return key
 end
@@ -516,6 +524,7 @@ function ns.CharThemeLogout()
     mine[1] = OwnNow() or mine[1]
     mine[2] = db.accent
     db.theme, db.accent, db.themeHome = shared[1], shared[2], shared[3]
+    db.themeBeforeSeason, db.themeRuleWorn, db.themeBeforeRule = shared.season, shared.ruleWorn, shared.ruleBefore     -- (14.0)
     ns.charThemeShared = nil
     return true
 end
@@ -536,7 +545,7 @@ function ns:ToggleCharTheme()
         return false
     end
     root.charThemes[me] = { OwnNow() or db.theme or "SMOKE", db.accent }
-    ns.charThemeShared = { db.theme, db.accent, db.themeHome }
+    ns.charThemeShared = { db.theme, db.accent, db.themeHome, season = db.themeBeforeSeason, ruleWorn = db.themeRuleWorn, ruleBefore = db.themeBeforeRule }
     return true
 end
 do

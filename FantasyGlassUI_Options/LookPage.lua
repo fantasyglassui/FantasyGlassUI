@@ -178,6 +178,7 @@ local function BuildLook(page)
             if FAMILY_LINE[StyleFamily(t)] then GameTooltip:AddLine(ns:Tr(FAMILY_LINE[StyleFamily(t)]), 0.6, 0.6, 0.6, true) end
             if ns.ThemeNotesTip then ns.ThemeNotesTip(GameTooltip, self.key) end      -- (14.0: the theme's release notes)
             if ns.ThemeUseText and ns.ThemeUseText(self.key) then GameTooltip:AddLine(ns.ThemeUseText(self.key), 0.6, 0.6, 0.6) end   -- (14.0, idea 87: local only)
+            if self.key == (ns.db.theme or "SMOKE") and ns.ThemeReasonTip then ns:ThemeReasonTip(GameTooltip) end   -- (14.0) why it is on
             GameTooltip:AddLine(ns:Tr("Right-click: add to your favorites, or take it off."), 0.6, 0.6, 0.6)
             if ns.IsThemeHidden and ns.IsThemeHidden(self.key) then GameTooltip:AddLine(ns:Tr("Shift-right-click: show it in the picker again."), 0.6, 0.6, 0.6)
             else GameTooltip:AddLine(ns:Tr("Shift-right-click: hide it from the picker."), 0.6, 0.6, 0.6) end
@@ -604,6 +605,46 @@ local function BuildLook(page)
     pvDesc:SetHeight(50)
     ns:Paint(pvDesc, "SetTextColor", "dim")
     picker.name, picker.desc, picker.now = pvName, pvDesc, pvNow
+    -- (14.0) under the name of the theme in use: why it is on ("Wearing <theme> because: ..."), the whole
+    -- answer on the mouse, and "Stop this" or "Go to that setting" beside it where one makes sense
+    if pvNow.SetWordWrap then pvNow:SetWordWrap(false) end
+    pvNow:SetJustifyH("LEFT")
+    pvNow:SetWidth(PV_W)
+    local why = ns:CreateButton(pv, "Stop this", 84, 18, function(self)
+        local r = picker.reason
+        if not r then return end
+        if self.suiDoes == "stop" then
+            ns:ThemeReasonStop()
+            Refresh()
+        elseif self.suiDoes == "setting" and r.setting and O.Open then
+            O.Open(r.setting)
+        end
+    end)
+    why:SetPoint("TOPRIGHT", pvName, "BOTTOMRIGHT", 0, -1)
+    why:Hide()
+    picker.whyButton = why
+    local whyTip = CreateFrame("Frame", nil, pv)
+    whyTip:SetPoint("TOPLEFT", pvNow, "TOPLEFT", 0, 2)
+    whyTip:SetPoint("BOTTOMRIGHT", pvNow, "BOTTOMRIGHT", 0, -2)
+    if whyTip.EnableMouse then whyTip:EnableMouse(true) end
+    whyTip:SetScript("OnEnter", function(self)
+        if not picker.reason then return end
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine(ns:Tr("Why this theme"))
+        ns:ThemeReasonTip(GameTooltip, picker.reason)
+        GameTooltip:Show()
+    end)
+    whyTip:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    -- what the line and its button say: pure, so it can be looked at without the game
+    function picker.ReasonRow(inUse)
+        local r = inUse and ns.ThemeReason and ns:ThemeReason() or nil
+        picker.reason = r
+        local does = nil
+        if r and r.stop then does = "stop"
+        elseif r and r.setting and r.setting ~= "look:Themes" then does = "setting" end      -- (the Themes section is this page)
+        picker.reasonDoes = does
+        return r, does
+    end
 
     -- (14.0, theme idea 85) before and after: with the mouse over the sample, the part left of the mouse
     -- shows the theme in use now and the part right of it the one being looked at; the mouse moves the seam.
@@ -655,8 +696,15 @@ local function BuildLook(page)
             picker.SplitAt(cx / scale - left)
         end)
         if picker.shownKey and picker.shownKey ~= (ns.db.theme or "SMOKE") then pvNow:SetText(ns:Tr("Left of the mouse: the theme you use now.")) end
+        if ns.ThemeReasonTip then                                    -- (14.0) the theme in use, and why it is on
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            GameTooltip:AddLine(format(ns:Tr("In use now: %s"), ns:ThemeName(ns.db.theme or "SMOKE", "plain")))
+            ns:ThemeReasonTip(GameTooltip)
+            GameTooltip:Show()
+        end
     end)
     sf:SetScript("OnLeave", function(self)
+        GameTooltip:Hide()
         self:SetScript("OnUpdate", nil)
         picker.SplitAt(nil)
         Preview()
@@ -882,6 +930,16 @@ local function BuildLook(page)
         local inUse = key == (ns.db.theme or "SMOKE")
         local own = inUse and ns.CharTheme and ns:CharTheme()                -- (14.0, idea 45) kept for this character
         pvNow:SetText(inUse and ns:Tr(own and "In use now, this character's own" or "In use now") or "")
+        local r, does = picker.ReasonRow(inUse)                              -- (14.0) why it is on
+        if r then pvNow:SetText(r.line) end
+        local why = picker.whyButton
+        why.suiDoes = does
+        if does then
+            why.text:SetText(ns:Tr(does == "stop" and "Stop this" or "Go to that setting"))
+            why:SetWidth(does == "stop" and 84 or 128)
+        end
+        why:SetShown(does ~= nil)
+        pvNow:SetWidth(math.max(40, (picker.pvW or PV_W) - (does and (why:GetWidth() + 6) or 0)))
         -- (14.0, idea 26) the compared theme on the right half
         local other = picker.compare and ns:ThemeColors(picker.compare)
         if other then

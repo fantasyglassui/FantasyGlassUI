@@ -133,6 +133,7 @@ CharMore.lua
 System.lua
 Journey.lua
 ThemeRules.lua
+ThemeReason.lua
 Insight.lua
 Gallery.lua
 Alerts.lua
