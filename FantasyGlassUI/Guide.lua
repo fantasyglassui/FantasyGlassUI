@@ -1659,6 +1659,7 @@ Draw = function()
     end
     if planned and st.notHere then table.insert(extra, 1, ns:Tr("Not here? Right-click: skip this quest for now")) end
     texts.extra = #extra > 0 and table.concat(extra, "\n") or nil
+    if ns.SpeechNoteGuide then ns.SpeechNoteGuide(texts) end        -- (14.0) new lines as speech notes too, when that is on
     if panel.advice.SetMaxLines then panel.advice:SetMaxLines(math.max(2, #advice * 2)) end   -- (each advice line may take two)
     if panel.extra.SetMaxLines then panel.extra:SetMaxLines(math.max(2, #extra * 2)) end
     panel.lineShown = {}

@@ -21,6 +21,18 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Speech notes"] = "Sprechnotizen",
+    ["Small bubbles from the add-on itself: a /roll nearby, a loot roll won, an achievement in your group or guild, a party member's new level, new letters at the mailbox, and new lines from the quest guide and the planner. At most three at once, away in Quiet mode, no names in Streamer mode."] = "Kleine Sprechblasen vom Add-on selbst: ein /roll in der Nähe, ein gewonnener Beutewurf, ein Erfolg in deiner Gruppe oder Gilde, die neue Stufe eines Gruppenmitglieds, neue Briefe am Briefkasten und neue Zeilen vom Questführer und vom Planer. Höchstens drei auf einmal, im Ruhemodus weg, im Streamer-Modus ohne Namen.",
+    ["Rolled %s (%s-%s)"] = "Gewürfelt: %s (%s-%s)",
+    ["Won %s"] = "Gewonnen: %s",
+    ["Earned %s"] = "Errungen: %s",
+    ["1 new letter"] = "1 neuer Brief",
+    ["%d new letters"] = "%d neue Briefe",
+    ["From %s"] = "Von %s",
+    ["Roll"] = "Wurf",
+    ["Achievement"] = "Erfolg",
+    ["Level up"] = "Stufenaufstieg",
+    ["Speech notes appear here."] = "Sprechnotizen erscheinen hier.",
     ["Tooltips: heading plate"] = "Tooltips: Titelplatte",
     ["A soft plate in your accent color behind a tooltip's first line, with a fine line under it."] = "Eine sanfte Platte in deiner Akzentfarbe hinter der ersten Zeile eines Tooltips, mit einer feinen Linie darunter.",
     ["Theme rules"] = "Themenregeln",
@@ -4263,6 +4275,18 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Speech notes"] = "Notes parlées",
+    ["Small bubbles from the add-on itself: a /roll nearby, a loot roll won, an achievement in your group or guild, a party member's new level, new letters at the mailbox, and new lines from the quest guide and the planner. At most three at once, away in Quiet mode, no names in Streamer mode."] = "De petites bulles créées par l'add-on lui-même : un /roll à proximité, un jet de butin gagné, un haut fait dans ton groupe ou ta guilde, le nouveau niveau d'un membre du groupe, les nouvelles lettres à la boîte aux lettres, et les nouvelles lignes du guide de quêtes et du planificateur. Trois au plus à la fois, absentes en mode silencieux, sans noms en mode streamer.",
+    ["Rolled %s (%s-%s)"] = "A obtenu %s (%s-%s)",
+    ["Won %s"] = "A gagné %s",
+    ["Earned %s"] = "A obtenu %s",
+    ["1 new letter"] = "1 nouvelle lettre",
+    ["%d new letters"] = "%d nouvelles lettres",
+    ["From %s"] = "De %s",
+    ["Roll"] = "Jet",
+    ["Achievement"] = "Haut fait",
+    ["Level up"] = "Niveau supérieur",
+    ["Speech notes appear here."] = "Les notes parlées apparaissent ici.",
     ["Tooltips: heading plate"] = "Infobulles : plaque de titre",
     ["A soft plate in your accent color behind a tooltip's first line, with a fine line under it."] = "Une plaque douce à ta couleur d'accent derrière la première ligne d'une infobulle, avec un fin trait dessous.",
     ["Theme rules"] = "Règles de thème",
@@ -8505,6 +8529,18 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Speech notes"] = "Notas habladas",
+    ["Small bubbles from the add-on itself: a /roll nearby, a loot roll won, an achievement in your group or guild, a party member's new level, new letters at the mailbox, and new lines from the quest guide and the planner. At most three at once, away in Quiet mode, no names in Streamer mode."] = "Pequeños bocadillos del propio addon: un /roll cercano, una tirada de botín ganada, un logro en tu grupo o hermandad, el nuevo nivel de un miembro del grupo, cartas nuevas en el buzón y líneas nuevas de la guía de misiones y del planificador. Tres como mucho a la vez, ocultos en el modo silencioso, sin nombres en el modo streamer.",
+    ["Rolled %s (%s-%s)"] = "Ha sacado %s (%s-%s)",
+    ["Won %s"] = "Ha ganado %s",
+    ["Earned %s"] = "Ha conseguido %s",
+    ["1 new letter"] = "1 carta nueva",
+    ["%d new letters"] = "%d cartas nuevas",
+    ["From %s"] = "De %s",
+    ["Roll"] = "Tirada",
+    ["Achievement"] = "Logro",
+    ["Level up"] = "Subida de nivel",
+    ["Speech notes appear here."] = "Las notas habladas aparecen aquí.",
     ["Tooltips: heading plate"] = "Descripciones: placa del título",
     ["A soft plate in your accent color behind a tooltip's first line, with a fine line under it."] = "Una placa suave de tu color de acento detrás de la primera línea de una descripción, con una línea fina debajo.",
     ["Theme rules"] = "Reglas de tema",
@@ -12750,6 +12786,18 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Speech notes"] = "Заметки-облачка",
+    ["Small bubbles from the add-on itself: a /roll nearby, a loot roll won, an achievement in your group or guild, a party member's new level, new letters at the mailbox, and new lines from the quest guide and the planner. At most three at once, away in Quiet mode, no names in Streamer mode."] = "Небольшие облачка от самого аддона: /roll поблизости, выигранный бросок за добычу, достижение в твоей группе или гильдии, новый уровень участника группы, новые письма у почтового ящика и новые строки путеводителя по заданиям и планировщика. Не больше трёх сразу, скрыты в тихом режиме, без имён в режиме стримера.",
+    ["Rolled %s (%s-%s)"] = "Выпало %s (%s-%s)",
+    ["Won %s"] = "Выигрыш: %s",
+    ["Earned %s"] = "Получено: %s",
+    ["1 new letter"] = "1 новое письмо",
+    ["%d new letters"] = "Новых писем: %d",
+    ["From %s"] = "От: %s",
+    ["Roll"] = "Бросок",
+    ["Achievement"] = "Достижение",
+    ["Level up"] = "Новый уровень",
+    ["Speech notes appear here."] = "Заметки-облачка появляются здесь.",
     ["Tooltips: heading plate"] = "Подсказки: плашка заголовка",
     ["A soft plate in your accent color behind a tooltip's first line, with a fine line under it."] = "Мягкая плашка цвета акцента за первой строкой подсказки и тонкая линия под ней.",
     ["Theme rules"] = "Правила тем",
@@ -16992,6 +17040,18 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Speech notes"] = "Notas faladas",
+    ["Small bubbles from the add-on itself: a /roll nearby, a loot roll won, an achievement in your group or guild, a party member's new level, new letters at the mailbox, and new lines from the quest guide and the planner. At most three at once, away in Quiet mode, no names in Streamer mode."] = "Pequenos balões do próprio addon: um /roll por perto, uma disputa de saque vencida, uma conquista no seu grupo ou guilda, o novo nível de um membro do grupo, cartas novas na caixa de correio e linhas novas do guia de missões e do planejador. No máximo três de cada vez, somem no modo silencioso, sem nomes no modo streamer.",
+    ["Rolled %s (%s-%s)"] = "Tirou %s (%s-%s)",
+    ["Won %s"] = "Ganhou %s",
+    ["Earned %s"] = "Conquistou %s",
+    ["1 new letter"] = "1 carta nova",
+    ["%d new letters"] = "%d cartas novas",
+    ["From %s"] = "De %s",
+    ["Roll"] = "Rolagem",
+    ["Achievement"] = "Conquista",
+    ["Level up"] = "Subiu de nível",
+    ["Speech notes appear here."] = "As notas faladas aparecem aqui.",
     ["Tooltips: heading plate"] = "Dicas: placa do título",
     ["A soft plate in your accent color behind a tooltip's first line, with a fine line under it."] = "Uma placa suave na sua cor de destaque atrás da primeira linha de uma dica, com uma linha fina embaixo.",
     ["Theme rules"] = "Regras de tema",
@@ -21234,6 +21294,18 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Speech notes"] = "Note parlate",
+    ["Small bubbles from the add-on itself: a /roll nearby, a loot roll won, an achievement in your group or guild, a party member's new level, new letters at the mailbox, and new lines from the quest guide and the planner. At most three at once, away in Quiet mode, no names in Streamer mode."] = "Piccoli fumetti creati dall'add-on stesso: un /roll nelle vicinanze, un tiro per il bottino vinto, un'impresa nel tuo gruppo o nella tua gilda, il nuovo livello di un membro del gruppo, le nuove lettere alla cassetta della posta e le nuove righe della guida alle missioni e del pianificatore. Al massimo tre alla volta, assenti in modalità silenziosa, senza nomi in modalità streamer.",
+    ["Rolled %s (%s-%s)"] = "Ha tirato %s (%s-%s)",
+    ["Won %s"] = "Ha vinto %s",
+    ["Earned %s"] = "Ha ottenuto %s",
+    ["1 new letter"] = "1 nuova lettera",
+    ["%d new letters"] = "%d nuove lettere",
+    ["From %s"] = "Da %s",
+    ["Roll"] = "Tiro",
+    ["Achievement"] = "Impresa",
+    ["Level up"] = "Nuovo livello",
+    ["Speech notes appear here."] = "Le note parlate appaiono qui.",
     ["Tooltips: heading plate"] = "Tooltip: targhetta del titolo",
     ["A soft plate in your accent color behind a tooltip's first line, with a fine line under it."] = "Una targhetta tenue nel tuo colore d'accento dietro la prima riga di un tooltip, con una linea sottile sotto.",
     ["Theme rules"] = "Regole dei temi",
@@ -25476,6 +25548,18 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Speech notes"] = "말풍선 알림",
+    ["Small bubbles from the add-on itself: a /roll nearby, a loot roll won, an achievement in your group or guild, a party member's new level, new letters at the mailbox, and new lines from the quest guide and the planner. At most three at once, away in Quiet mode, no names in Streamer mode."] = "애드온이 직접 만드는 작은 말풍선: 근처의 /roll, 이긴 전리품 주사위, 파티나 길드의 업적, 파티원의 새 레벨, 우편함의 새 편지, 퀘스트 안내와 플래너의 새 줄. 한 번에 최대 세 개, 조용한 모드에서는 숨겨지고 스트리머 모드에서는 이름이 빠져.",
+    ["Rolled %s (%s-%s)"] = "주사위 %s (%s-%s)",
+    ["Won %s"] = "획득: %s",
+    ["Earned %s"] = "달성: %s",
+    ["1 new letter"] = "새 편지 1통",
+    ["%d new letters"] = "새 편지 %d통",
+    ["From %s"] = "보낸 이: %s",
+    ["Roll"] = "주사위",
+    ["Achievement"] = "업적",
+    ["Level up"] = "레벨 업",
+    ["Speech notes appear here."] = "말풍선 알림이 여기에 나타나.",
     ["Tooltips: heading plate"] = "툴팁: 제목 판",
     ["A soft plate in your accent color behind a tooltip's first line, with a fine line under it."] = "툴팁 첫 줄 뒤에 강조 색의 은은한 판을 깔고, 그 아래에 가는 선을 긋습니다.",
     ["Theme rules"] = "테마 규칙",
@@ -29721,6 +29805,18 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Speech notes"] = "气泡提示",
+    ["Small bubbles from the add-on itself: a /roll nearby, a loot roll won, an achievement in your group or guild, a party member's new level, new letters at the mailbox, and new lines from the quest guide and the planner. At most three at once, away in Quiet mode, no names in Streamer mode."] = "插件自己生成的小气泡：附近的 /roll、赢得的拾取掷骰、小队或公会里的成就、队友升级、邮箱里的新信件，以及任务指南和规划器的新提示。最多同时显示三个，安静模式下隐藏，主播模式下不显示名字。",
+    ["Rolled %s (%s-%s)"] = "掷出 %s（%s-%s）",
+    ["Won %s"] = "赢得 %s",
+    ["Earned %s"] = "获得 %s",
+    ["1 new letter"] = "1 封新信件",
+    ["%d new letters"] = "%d 封新信件",
+    ["From %s"] = "来自 %s",
+    ["Roll"] = "掷骰",
+    ["Achievement"] = "成就",
+    ["Level up"] = "升级",
+    ["Speech notes appear here."] = "气泡提示显示在这里。",
     ["Tooltips: heading plate"] = "鼠标提示：标题底板",
     ["A soft plate in your accent color behind a tooltip's first line, with a fine line under it."] = "在鼠标提示的第一行后面加一块强调色的柔和底板，下面带一条细线。",
     ["Theme rules"] = "主题规则",

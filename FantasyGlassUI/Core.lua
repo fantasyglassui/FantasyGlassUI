@@ -301,6 +301,7 @@ ns.defaults = {
     bubbleKeywords   = true,        -- (14.0) your chat keyword alerts light the words and glow in a bubble
     bubbleCalls      = true,        -- (14.0) in a battleground, a call for help ("inc", "flag", "efc") glows and shakes
     bubbleLetters    = true,        -- (14.0) a line in Korean, Chinese or Russian uses the game's font when ours lacks the letters
+    speechNotes      = false,       -- (14.0) speech notes: rolls, loot wins, achievements, levels, mail and the guide's lines as small bubbles (SpeechNotes.lua)
     bubbleMarkers    = true,        -- (14.0) raid markers written as {skull} or {rt1} drawn as their icons
     bubbleFriends    = true,        -- (14.0) a small star before a friend's or guildmate's name on its bubble
     bubbleLanguage   = true,        -- (14.0) a line in a language you don't speak says which ("speaks Orcish")
@@ -1986,11 +1987,13 @@ function ns:PrintRaw(msg)
     DEFAULT_CHAT_FRAME:AddMessage("|cffffd166Fantasy Glass UI|r: " .. tostring(msg))
 end
 function ns:Print(msg, ...)
+    local key = msg
     if type(msg) == "string" and ns.Tr then msg = ns:Tr(msg) end
     if select("#", ...) > 0 then
         local ok, text = pcall(format, msg, ...)
         if ok then msg = text end
     end
+    if ns.SpeechNotePrint and ns.SpeechNotePrint(key, msg) then return end   -- (14.0) a planner reminder as a speech note
     ns:PrintRaw(msg)
 end
 
