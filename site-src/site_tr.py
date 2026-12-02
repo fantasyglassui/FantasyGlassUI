@@ -4855,3 +4855,9 @@ THEMES.update({
 "pale dawn sky, rose sun": ("blasser Morgenhimmel, rosa Sonne", "ciel pâle de l'aube, soleil rose", "cielo pálido del alba, sol rosado", "бледное рассветное небо, розовое солнце", "céu pálido da aurora, sol rosado", "cielo pallido dell'alba, sole rosa", "옅은 새벽하늘, 장밋빛 해", "淡淡的黎明天空，玫瑰色太阳"),
 "pale blue sky, lilac moon": ("hellblauer Himmel, fliederfarbener Mond", "ciel bleu pâle, lune lilas", "cielo azul pálido, luna lila", "бледно-голубое небо, сиреневая луна", "céu azul-claro, lua lilás", "cielo azzurro pallido, luna lilla", "옅은 파란 하늘, 라일락빛 달", "淡蓝天空，丁香色月亮"),
 })
+
+THEMES.update({  # (14.0) light versions of favourites
+"hoarfrost morning, azure": ("Raureifmorgen, Azur", "matin de givre, azur", "mañana de escarcha, azur", "утро в инее, лазурь", "manhã de geada, azul-celeste", "mattina di brina, azzurro", "서리 내린 아침, 하늘색", "霜晨，天蓝"),
+"lavender dawn, violet": ("Lavendeldämmerung, Violett", "aube lavande, violet", "amanecer lavanda, violeta", "лавандовый рассвет, фиолетовый", "aurora lavanda, violeta", "alba lavanda, viola", "라벤더빛 새벽, 보라", "薰衣草黎明，紫罗兰"),
+"sunlit tavern, gold": ("sonnige Taverne, Gold", "taverne ensoleillée, or", "taberna soleada, oro", "солнечная таверна, золото", "taverna ensolarada, dourado", "taverna soleggiata, oro", "햇살 드는 선술집, 금빛", "阳光酒馆，金色"),
+})
