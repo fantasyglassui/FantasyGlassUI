@@ -1158,6 +1158,15 @@ local function SkinClose(btn)
         hl:SetPoint("TOPLEFT", inset + 1, -inset - 1)
         hl:SetPoint("BOTTOMRIGHT", -inset - 1, inset + 1)
     end
+    if ns.StarcutFollow and btn.CreateTexture then                      -- (14.0, Starcut: the X sits in a diamond)
+        local ring = btn:CreateTexture(nil, "ARTWORK")
+        ring:SetTexture(ns.MEDIA .. "starcut\\gem_ring")
+        ring:SetPoint("TOPLEFT", inset - 2, -inset + 2)
+        ring:SetPoint("BOTTOMRIGHT", -inset + 2, inset - 2)
+        ring.sui = true
+        ns:Paint(ring, "SetVertexColor", "@scRim", 1)
+        ns:StarcutFollow(ring, function(self, on) self:SetShown(on) end)
+    end
 end
 
 -- Scroll bar: slim dark trough, accent-colored thumb, arrows tinted to match. Handles both the
@@ -1199,6 +1208,7 @@ local function SkinScrollBar(sb)
             t:SetWidth(6)
             t:SetTexture(ns.FLAT)
             ns:Paint(t, "SetVertexColor", "@accent", 0.85)
+            if ns.StarcutThumb then ns:StarcutThumb(thumb) end          -- (14.0, Starcut: a gem on the thumb)
         end
         TintArrow(sb.Back); TintArrow(sb.Forward)
     end
@@ -1506,6 +1516,7 @@ function ns:CreateButton(parent, text, w, h, onClick, template, name)
     if onClick then b:SetScript("OnClick", onClick) end
     b:SetScript("PostClick", function() ns.UISound("IG_MAINMENU_OPTION") end)    -- (the game's own click, whatever OnClick becomes)
     ns:IndexOption(text, b)
+    if ns.StarcutButton then ns:StarcutButton(b, text, w, h) end       -- (14.0, Starcut: a gem on each side; a small X sits in a diamond)
     return b
 end
 -- (12.3) A button that reloads the interface. This client refuses its reload when the call comes
@@ -1744,6 +1755,7 @@ function ns:CreateCheckbox(parent, label, checked, onChange)
         if self.suiTipShown then self.suiTipShown = nil; GameTooltip:Hide() end
     end)
     ns:IndexOption(label, c)
+    if ns.StarcutSwitch then ns:StarcutSwitch(c) end                    -- (14.0, Starcut: the knob is a cut gem)
     return c
 end
 
@@ -1759,6 +1771,7 @@ function ns:CreateScroll(parent, width)
     thumb:SetTexture(ns.FLAT)
     ns:Paint(thumb, "SetVertexColor", "@accent", 0.6)
     thumb:SetWidth(3)
+    if ns.StarcutThumb then ns:StarcutThumb(thumb, sf) end              -- (14.0, Starcut: a gem on the thumb)
 
     local function UpdateThumb()
         local viewH, contentH = sf:GetHeight(), content:GetHeight()
@@ -2122,6 +2135,7 @@ function ns:ScrollArea(parent, width, height)
     thumb:SetTexture(ns.FLAT)
     thumb:SetWidth(3)
     ns:Paint(thumb, "SetVertexColor", "@accent", 0.9)
+    if ns.StarcutThumb then ns:StarcutThumb(thumb, parent) end          -- (14.0, Starcut: a gem on the thumb)
 
     local offset, content = 0, 0
     local band                                                -- { top, height }: only this slice of the sheet is reachable
@@ -3132,6 +3146,7 @@ function ns:CreateSlider(parent, label, minV, maxV, step, value, fmt, onChange, 
         end
     end)
     c.slider = s
+    if ns.StarcutSlider then ns:StarcutSlider(c, thumb) end             -- (14.0, Starcut: the thumb is a cut gem)
     function c:SetValue(v) s:SetValue(Snap(v)) end       -- (the container is a plain frame; the slider is inside it)
     ns:IndexOption(label, c)
     return c
@@ -3361,7 +3376,7 @@ function ns:ShowPatchNotes(entries, more)
     for i, e in ipairs(entries) do
         Line(ns:Tr("Version") .. " " .. e[1], 15, true, 0, i > 1 and 10 or 0)
         notesWin.headings = notesWin.headings + 1
-        for _, text in ipairs(e[2]) do Line("\226\128\162  " .. ns:Tr(text), 12, false, 10) end
+        for _, text in ipairs(e[2]) do Line((ns.GemBullet and ns.GemBullet() or "\226\128\162") .. "  " .. ns:Tr(text), 12, false, 10) end
     end
     if (more or 0) > 0 then Line(format(ns:Tr("And %d earlier updates since yours: the full list is in the changelog on CurseForge and GitHub."), more), 11, false, 0, 8) end
     sheet:SetWidth(width)
@@ -3703,6 +3718,7 @@ function kit.ItemButton(btn, icon)
         icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     end
     ns:AddBorder(btn, 0, 0, 0, 1, 0)
+    if ns.StarcutSlot then ns:StarcutSlot(btn, IsTexture(icon) and icon or nil) end   -- (14.0, Starcut: cut like a bag slot)
 end
 function kit.ItemQuality(btn)
     local rim, mark = btn.suiBorder, btn.IconBorder
@@ -3712,10 +3728,12 @@ function kit.ItemQuality(btn)
         if type(r) == "number" and not ns:IsSecret(r) then
             mark:SetAlpha(0)
             rim:SetBackdropBorderColor(r, g, b, 1)
+            if ns.StarcutSlotRim then ns.StarcutSlotRim(btn, r, g, b) end        -- (14.0: the cut rim takes the quality color too)
             return
         end
     end
     ns:Paint(rim, "SetBackdropBorderColor", "@border", 1)
+    if ns.StarcutSlotRim then ns.StarcutSlotRim(btn) end
 end
 
 -- Bars built from a Fill texture cut to shape by a Mask, inside an ornate Border on a Background

@@ -158,6 +158,9 @@ ns:NewModule("minimap", function()
     end))
     UpdateZone()
 
+    -- (14.0) Starcut: cut corners, plates under the zone and the clock, diamonds behind the small buttons, status gems
+    if ns.StarcutMinimapDress then pcall(ns.StarcutMinimapDress, ns, { box = box, zone = zone, clock = clock, coords = coords, strip = strip, items = items }) end
+
     ns:RegisterMovable(box, "minimap", "Minimap")
 end)
 

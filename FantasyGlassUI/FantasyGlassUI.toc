@@ -26,6 +26,7 @@ Contact.lua
 CallbackGuards.lua
 SharedTimers.lua
 Skin.lua
+StarcutControls.lua
 Blocked.lua
 Crashes.lua
 HealthNeeds.lua

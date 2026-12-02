@@ -635,6 +635,7 @@ local function Show(n)
     if pages[step].Refresh then pcall(pages[step].Refresh) end
     for i, dot in ipairs(dots) do
         if i == step then ns:Paint(dot, "SetVertexColor", "@accent", 1) else ns:Paint(dot, "SetVertexColor", "faint", 0.6) end
+        if ns.StarcutStep then ns:StarcutStep(dot, i == step) end        -- (14.0, Starcut: a gem on each step)
     end
     frame.back:SetAlpha(step == 1 and 0.4 or 1)
     if step < #STEPS then frame.next:Show(); frame.finish:Hide() else frame.next:Hide(); frame.finish:Show() end

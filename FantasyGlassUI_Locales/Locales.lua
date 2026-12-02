@@ -21,6 +21,12 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Starcut on buttons and switches"] = "Starcut auf Schaltflächen und Schaltern",
+    ["Under Starcut the add-on's own controls are cut like gems: a small gem on each side of a button, a gem for a switch's knob, a slider's thumb and on scroll bars, a diamond round a close button, gems for bullets. Nothing moves and every click area stays as it is. Off: the plain boxes, with Starcut kept on everything else."] = "Unter Starcut sind die eigenen Bedienelemente des Add-ons wie Edelsteine geschliffen: ein kleiner Edelstein an jeder Seite einer Schaltfläche, ein Edelstein als Knopf eines Schalters, als Schieberegler-Griff und auf Bildlaufleisten, eine Raute um die Schließen-Schaltfläche, Edelsteine als Aufzählungszeichen. Nichts verschiebt sich und jede Klickfläche bleibt, wie sie ist. Aus: die schlichten Kästen, Starcut bleibt auf allem anderen.",
+    ["Minimap: Starcut plates and gems"] = "Minikarte: Starcut-Plaketten und Edelsteine",
+    ["Under Starcut the square minimap has its corners cut, the zone's name and the clock sit on pointed plates, the small buttons under the map get a diamond behind them, and three gems under the map show how far through the level you are (blue while rested), whether mail is waiting and how worn your gear is (cracked at 20% or less). Point at a gem for the number."] = "Unter Starcut hat die quadratische Minikarte abgeschnittene Ecken, der Zonenname und die Uhr sitzen auf spitzen Plaketten, die kleinen Schaltflächen unter der Karte bekommen eine Raute dahinter, und drei Edelsteine unter der Karte zeigen, wie weit du im Level bist (blau, solange du erholt bist), ob Post wartet und wie abgenutzt deine Ausrüstung ist (gesprungen bei 20 % oder weniger). Zeig auf einen Edelstein, um die Zahl zu sehen.",
+    ["No new mail"] = "Keine neue Post",
+    ["Reputation"] = "Ruf",
     ["Speech notes"] = "Sprechnotizen",
     ["Small bubbles from the add-on itself: a /roll nearby, a loot roll won, an achievement in your group or guild, a party member's new level, new letters at the mailbox, and new lines from the quest guide and the planner. At most three at once, away in Quiet mode, no names in Streamer mode."] = "Kleine Sprechblasen vom Add-on selbst: ein /roll in der Nähe, ein gewonnener Beutewurf, ein Erfolg in deiner Gruppe oder Gilde, die neue Stufe eines Gruppenmitglieds, neue Briefe am Briefkasten und neue Zeilen vom Questführer und vom Planer. Höchstens drei auf einmal, im Ruhemodus weg, im Streamer-Modus ohne Namen.",
     ["Rolled %s (%s-%s)"] = "Gewürfelt: %s (%s-%s)",
@@ -4275,6 +4281,12 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Starcut on buttons and switches"] = "Starcut sur les boutons et les interrupteurs",
+    ["Under Starcut the add-on's own controls are cut like gems: a small gem on each side of a button, a gem for a switch's knob, a slider's thumb and on scroll bars, a diamond round a close button, gems for bullets. Nothing moves and every click area stays as it is. Off: the plain boxes, with Starcut kept on everything else."] = "Avec Starcut, les commandes de l'add-on sont taillées comme des gemmes : une petite gemme de chaque côté d'un bouton, une gemme pour le curseur d'un interrupteur, pour la poignée d'une réglette et sur les barres de défilement, un losange autour du bouton de fermeture, des gemmes en guise de puces. Rien ne bouge et chaque zone de clic reste telle quelle. Désactivé : les cases simples, Starcut reste partout ailleurs.",
+    ["Minimap: Starcut plates and gems"] = "Mini-carte : plaques et gemmes Starcut",
+    ["Under Starcut the square minimap has its corners cut, the zone's name and the clock sit on pointed plates, the small buttons under the map get a diamond behind them, and three gems under the map show how far through the level you are (blue while rested), whether mail is waiting and how worn your gear is (cracked at 20% or less). Point at a gem for the number."] = "Avec Starcut, la mini-carte carrée a les coins coupés, le nom de la zone et l'horloge reposent sur des plaques en pointe, les petits boutons sous la carte reçoivent un losange derrière eux, et trois gemmes sous la carte montrent où tu en es dans le niveau (bleu tant que tu es reposé), si du courrier t'attend et l'usure de ton équipement (fêlée à 20 % ou moins). Pointe une gemme pour voir le chiffre.",
+    ["No new mail"] = "Pas de nouveau courrier",
+    ["Reputation"] = "Réputation",
     ["Speech notes"] = "Notes parlées",
     ["Small bubbles from the add-on itself: a /roll nearby, a loot roll won, an achievement in your group or guild, a party member's new level, new letters at the mailbox, and new lines from the quest guide and the planner. At most three at once, away in Quiet mode, no names in Streamer mode."] = "De petites bulles créées par l'add-on lui-même : un /roll à proximité, un jet de butin gagné, un haut fait dans ton groupe ou ta guilde, le nouveau niveau d'un membre du groupe, les nouvelles lettres à la boîte aux lettres, et les nouvelles lignes du guide de quêtes et du planificateur. Trois au plus à la fois, absentes en mode silencieux, sans noms en mode streamer.",
     ["Rolled %s (%s-%s)"] = "A obtenu %s (%s-%s)",
@@ -8529,6 +8541,12 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Starcut on buttons and switches"] = "Starcut en botones e interruptores",
+    ["Under Starcut the add-on's own controls are cut like gems: a small gem on each side of a button, a gem for a switch's knob, a slider's thumb and on scroll bars, a diamond round a close button, gems for bullets. Nothing moves and every click area stays as it is. Off: the plain boxes, with Starcut kept on everything else."] = "Con Starcut, los controles del addon están tallados como gemas: una gema pequeña a cada lado de un botón, una gema como perilla de un interruptor, como tirador de un deslizador y en las barras de desplazamiento, un rombo alrededor del botón de cerrar, gemas como viñetas. Nada se mueve y cada zona de clic queda como está. Desactivado: las cajas sencillas, y Starcut sigue en todo lo demás.",
+    ["Minimap: Starcut plates and gems"] = "Minimapa: placas y gemas Starcut",
+    ["Under Starcut the square minimap has its corners cut, the zone's name and the clock sit on pointed plates, the small buttons under the map get a diamond behind them, and three gems under the map show how far through the level you are (blue while rested), whether mail is waiting and how worn your gear is (cracked at 20% or less). Point at a gem for the number."] = "Con Starcut, el minimapa cuadrado tiene las esquinas cortadas, el nombre de la zona y el reloj van sobre placas en punta, los botones pequeños bajo el mapa llevan un rombo detrás, y tres gemas bajo el mapa muestran cuánto llevas del nivel (azul mientras estás descansado), si hay correo esperando y lo gastado que está tu equipo (agrietada con un 20 % o menos). Apunta a una gema para ver el número.",
+    ["No new mail"] = "No hay correo nuevo",
+    ["Reputation"] = "Reputación",
     ["Speech notes"] = "Notas habladas",
     ["Small bubbles from the add-on itself: a /roll nearby, a loot roll won, an achievement in your group or guild, a party member's new level, new letters at the mailbox, and new lines from the quest guide and the planner. At most three at once, away in Quiet mode, no names in Streamer mode."] = "Pequeños bocadillos del propio addon: un /roll cercano, una tirada de botín ganada, un logro en tu grupo o hermandad, el nuevo nivel de un miembro del grupo, cartas nuevas en el buzón y líneas nuevas de la guía de misiones y del planificador. Tres como mucho a la vez, ocultos en el modo silencioso, sin nombres en el modo streamer.",
     ["Rolled %s (%s-%s)"] = "Ha sacado %s (%s-%s)",
@@ -12786,6 +12804,12 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Starcut on buttons and switches"] = "Starcut на кнопках и переключателях",
+    ["Under Starcut the add-on's own controls are cut like gems: a small gem on each side of a button, a gem for a switch's knob, a slider's thumb and on scroll bars, a diamond round a close button, gems for bullets. Nothing moves and every click area stays as it is. Off: the plain boxes, with Starcut kept on everything else."] = "Со Starcut элементы управления аддона огранены как самоцветы: маленький самоцвет с каждой стороны кнопки, самоцвет вместо ручки переключателя, ползунка и на полосах прокрутки, ромб вокруг кнопки закрытия, самоцветы вместо маркеров списка. Ничего не сдвигается, и каждая область нажатия остаётся прежней. Выключено: простые рамки, а Starcut остаётся на всём остальном.",
+    ["Minimap: Starcut plates and gems"] = "Миникарта: таблички и самоцветы Starcut",
+    ["Under Starcut the square minimap has its corners cut, the zone's name and the clock sit on pointed plates, the small buttons under the map get a diamond behind them, and three gems under the map show how far through the level you are (blue while rested), whether mail is waiting and how worn your gear is (cracked at 20% or less). Point at a gem for the number."] = "Со Starcut у квадратной миникарты срезаны углы, название зоны и часы лежат на заострённых табличках, за маленькими кнопками под картой появляется ромб, а три самоцвета под картой показывают, сколько уровня ты прошёл (синий, пока ты отдохнувший), ждёт ли почта и насколько изношено снаряжение (с трещиной при 20 % и меньше). Наведи указатель на самоцвет, чтобы увидеть число.",
+    ["No new mail"] = "Новой почты нет",
+    ["Reputation"] = "Репутация",
     ["Speech notes"] = "Заметки-облачка",
     ["Small bubbles from the add-on itself: a /roll nearby, a loot roll won, an achievement in your group or guild, a party member's new level, new letters at the mailbox, and new lines from the quest guide and the planner. At most three at once, away in Quiet mode, no names in Streamer mode."] = "Небольшие облачка от самого аддона: /roll поблизости, выигранный бросок за добычу, достижение в твоей группе или гильдии, новый уровень участника группы, новые письма у почтового ящика и новые строки путеводителя по заданиям и планировщика. Не больше трёх сразу, скрыты в тихом режиме, без имён в режиме стримера.",
     ["Rolled %s (%s-%s)"] = "Выпало %s (%s-%s)",
@@ -17040,6 +17064,12 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Starcut on buttons and switches"] = "Starcut em botões e interruptores",
+    ["Under Starcut the add-on's own controls are cut like gems: a small gem on each side of a button, a gem for a switch's knob, a slider's thumb and on scroll bars, a diamond round a close button, gems for bullets. Nothing moves and every click area stays as it is. Off: the plain boxes, with Starcut kept on everything else."] = "Com o Starcut, os controles do addon são lapidados como gemas: uma pequena gema de cada lado de um botão, uma gema como botão de um interruptor, como pegador de um controle deslizante e nas barras de rolagem, um losango em volta do botão de fechar, gemas como marcadores. Nada sai do lugar e cada área de clique fica como está. Desligado: as caixas simples, com o Starcut mantido em todo o resto.",
+    ["Minimap: Starcut plates and gems"] = "Minimapa: placas e gemas Starcut",
+    ["Under Starcut the square minimap has its corners cut, the zone's name and the clock sit on pointed plates, the small buttons under the map get a diamond behind them, and three gems under the map show how far through the level you are (blue while rested), whether mail is waiting and how worn your gear is (cracked at 20% or less). Point at a gem for the number."] = "Com o Starcut, o minimapa quadrado tem os cantos cortados, o nome da zona e o relógio ficam em placas pontudas, os botõezinhos sob o mapa ganham um losango atrás, e três gemas sob o mapa mostram quanto do nível você já fez (azul enquanto estiver descansado), se há correio esperando e o desgaste do seu equipamento (rachada com 20% ou menos). Aponte para uma gema para ver o número.",
+    ["No new mail"] = "Nenhum correio novo",
+    ["Reputation"] = "Reputação",
     ["Speech notes"] = "Notas faladas",
     ["Small bubbles from the add-on itself: a /roll nearby, a loot roll won, an achievement in your group or guild, a party member's new level, new letters at the mailbox, and new lines from the quest guide and the planner. At most three at once, away in Quiet mode, no names in Streamer mode."] = "Pequenos balões do próprio addon: um /roll por perto, uma disputa de saque vencida, uma conquista no seu grupo ou guilda, o novo nível de um membro do grupo, cartas novas na caixa de correio e linhas novas do guia de missões e do planejador. No máximo três de cada vez, somem no modo silencioso, sem nomes no modo streamer.",
     ["Rolled %s (%s-%s)"] = "Tirou %s (%s-%s)",
@@ -21294,6 +21324,12 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Starcut on buttons and switches"] = "Starcut su pulsanti e interruttori",
+    ["Under Starcut the add-on's own controls are cut like gems: a small gem on each side of a button, a gem for a switch's knob, a slider's thumb and on scroll bars, a diamond round a close button, gems for bullets. Nothing moves and every click area stays as it is. Off: the plain boxes, with Starcut kept on everything else."] = "Con Starcut i controlli dell'add-on sono tagliati come gemme: una piccola gemma su ogni lato di un pulsante, una gemma come manopola di un interruttore, come cursore di uno slider e sulle barre di scorrimento, un rombo intorno al pulsante di chiusura, gemme come punti elenco. Niente si sposta e ogni area di clic resta com'è. Spento: i riquadri semplici, con Starcut che resta su tutto il resto.",
+    ["Minimap: Starcut plates and gems"] = "Minimappa: targhe e gemme Starcut",
+    ["Under Starcut the square minimap has its corners cut, the zone's name and the clock sit on pointed plates, the small buttons under the map get a diamond behind them, and three gems under the map show how far through the level you are (blue while rested), whether mail is waiting and how worn your gear is (cracked at 20% or less). Point at a gem for the number."] = "Con Starcut la minimappa quadrata ha gli angoli tagliati, il nome della zona e l'orologio stanno su targhe a punta, i piccoli pulsanti sotto la mappa hanno un rombo dietro, e tre gemme sotto la mappa mostrano a che punto sei del livello (blu finché sei riposato), se c'è posta in attesa e quanto è usurato il tuo equipaggiamento (incrinata al 20% o meno). Punta una gemma per vedere il numero.",
+    ["No new mail"] = "Nessuna nuova posta",
+    ["Reputation"] = "Reputazione",
     ["Speech notes"] = "Note parlate",
     ["Small bubbles from the add-on itself: a /roll nearby, a loot roll won, an achievement in your group or guild, a party member's new level, new letters at the mailbox, and new lines from the quest guide and the planner. At most three at once, away in Quiet mode, no names in Streamer mode."] = "Piccoli fumetti creati dall'add-on stesso: un /roll nelle vicinanze, un tiro per il bottino vinto, un'impresa nel tuo gruppo o nella tua gilda, il nuovo livello di un membro del gruppo, le nuove lettere alla cassetta della posta e le nuove righe della guida alle missioni e del pianificatore. Al massimo tre alla volta, assenti in modalità silenziosa, senza nomi in modalità streamer.",
     ["Rolled %s (%s-%s)"] = "Ha tirato %s (%s-%s)",
@@ -25548,6 +25584,12 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Starcut on buttons and switches"] = "버튼과 스위치에 스타컷",
+    ["Under Starcut the add-on's own controls are cut like gems: a small gem on each side of a button, a gem for a switch's knob, a slider's thumb and on scroll bars, a diamond round a close button, gems for bullets. Nothing moves and every click area stays as it is. Off: the plain boxes, with Starcut kept on everything else."] = "스타컷에서는 애드온의 조작 요소가 보석처럼 깎입니다. 버튼 양쪽에 작은 보석, 스위치 손잡이와 슬라이더 손잡이, 스크롤 막대에 보석, 닫기 버튼 둘레에 마름모, 글머리 기호도 보석입니다. 아무것도 움직이지 않고 클릭 영역도 그대로입니다. 끄면 단순한 상자로 돌아가고, 나머지에는 스타컷이 그대로 남습니다.",
+    ["Minimap: Starcut plates and gems"] = "미니맵: 스타컷 명판과 보석",
+    ["Under Starcut the square minimap has its corners cut, the zone's name and the clock sit on pointed plates, the small buttons under the map get a diamond behind them, and three gems under the map show how far through the level you are (blue while rested), whether mail is waiting and how worn your gear is (cracked at 20% or less). Point at a gem for the number."] = "스타컷에서는 사각 미니맵의 모서리가 깎이고, 지역 이름과 시계가 뾰족한 명판 위에 놓이며, 지도 아래 작은 버튼 뒤에 마름모가 생깁니다. 지도 아래 보석 세 개는 레벨 진행도(휴식 중이면 파란색), 우편 도착 여부, 장비 마모도(20% 이하면 금이 감)를 보여 줍니다. 보석에 마우스를 올리면 수치가 보입니다.",
+    ["No new mail"] = "새 우편 없음",
+    ["Reputation"] = "평판",
     ["Speech notes"] = "말풍선 알림",
     ["Small bubbles from the add-on itself: a /roll nearby, a loot roll won, an achievement in your group or guild, a party member's new level, new letters at the mailbox, and new lines from the quest guide and the planner. At most three at once, away in Quiet mode, no names in Streamer mode."] = "애드온이 직접 만드는 작은 말풍선: 근처의 /roll, 이긴 전리품 주사위, 파티나 길드의 업적, 파티원의 새 레벨, 우편함의 새 편지, 퀘스트 안내와 플래너의 새 줄. 한 번에 최대 세 개, 조용한 모드에서는 숨겨지고 스트리머 모드에서는 이름이 빠져.",
     ["Rolled %s (%s-%s)"] = "주사위 %s (%s-%s)",
@@ -29805,6 +29847,12 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Starcut on buttons and switches"] = "按钮和开关使用星切风格",
+    ["Under Starcut the add-on's own controls are cut like gems: a small gem on each side of a button, a gem for a switch's knob, a slider's thumb and on scroll bars, a diamond round a close button, gems for bullets. Nothing moves and every click area stays as it is. Off: the plain boxes, with Starcut kept on everything else."] = "在星切风格下，插件自己的控件像宝石一样切割：按钮两侧各有一颗小宝石，开关的滑块、滑动条的拖柄和滚动条上都是宝石，关闭按钮外有一个菱形，列表符号也是宝石。位置不变，每个点击区域也保持原样。关闭：恢复朴素的方框，其他地方仍保留星切风格。",
+    ["Minimap: Starcut plates and gems"] = "小地图：星切铭牌和宝石",
+    ["Under Starcut the square minimap has its corners cut, the zone's name and the clock sit on pointed plates, the small buttons under the map get a diamond behind them, and three gems under the map show how far through the level you are (blue while rested), whether mail is waiting and how worn your gear is (cracked at 20% or less). Point at a gem for the number."] = "在星切风格下，方形小地图的四角被切去，区域名称和时钟放在尖头铭牌上，地图下方的小按钮背后有一个菱形，地图下方的三颗宝石显示你本级的进度（精力充沛时为蓝色）、是否有邮件在等你，以及装备的磨损程度（剩余 20% 或更少时出现裂纹）。把鼠标指向宝石即可看到数值。",
+    ["No new mail"] = "没有新邮件",
+    ["Reputation"] = "声望",
     ["Speech notes"] = "气泡提示",
     ["Small bubbles from the add-on itself: a /roll nearby, a loot roll won, an achievement in your group or guild, a party member's new level, new letters at the mailbox, and new lines from the quest guide and the planner. At most three at once, away in Quiet mode, no names in Streamer mode."] = "插件自己生成的小气泡：附近的 /roll、赢得的拾取掷骰、小队或公会里的成就、队友升级、邮箱里的新信件，以及任务指南和规划器的新提示。最多同时显示三个，安静模式下隐藏，主播模式下不显示名字。",
     ["Rolled %s (%s-%s)"] = "掷出 %s（%s-%s）",
