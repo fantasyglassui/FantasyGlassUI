@@ -26263,13 +26263,13 @@ try("folders 0: one branch, one node memory", function()
         if not ns.GoldFoldNodes() then error("the fold again") end
         Settle()
         OnlyAB("after a stop")
-        -- a full map: nothing is added, and the old memory is still cleared
+        -- a full map: nothing is added, and (14.0) the node that did not fit is kept in the old memory for later
         local full = {}
         for i = 1, 300 do full[i] = Node("Copper Vein", i / 10, 90, 186) end
         ns.root.plannerNodesSeen = { [1429] = full }
         ns.root.goldNodesSeen = { [1429] = { Node("Silverleaf", 40, 40) } }
         ns.GoldFoldNodes(); Settle()
-        if #full ~= 300 or full[1].name ~= "Copper Vein" or full[300].name ~= "Copper Vein" or ns.root.goldNodesSeen ~= nil then error("a full map: nothing added, the store cleared") end
+        if #full ~= 300 or full[1].name ~= "Copper Vein" or full[300].name ~= "Copper Vein" or not (ns.root.goldNodesSeen and ns.root.goldNodesSeen[1429] and ns.root.goldNodesSeen[1429][1].name == "Silverleaf") then error("a full map: nothing added, the node kept for later") end
         -- pending: the ideas still see both memories
         ns.GoldItemValue = function(id) return id == 2447 and 100 or 0, "vendor", nil end
         ns.root.goldNodeItems = { Peacebloom = { n = 3, items = { [2447] = 3 } } }
