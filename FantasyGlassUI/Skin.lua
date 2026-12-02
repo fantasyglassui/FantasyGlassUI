@@ -7,6 +7,7 @@ ns.theme = {
     border = { 0.42, 0.32, 0.17, 1.00 },      -- bronze
     accent = { 1.00, 0.82, 0.40, 1.00 },      -- gold; replaced by the chosen accent at login
     accent2 = { 0.36, 0.72, 1.00, 1.00 },     -- (14.0) the accent's partner, "@accent2" (ThemeCharacter.lua)
+    second = { 1.00, 0.82, 0.40, 1.00 },      -- (14.0) "@second": secondary highlights, the partner with "Second accent" on, else the accent (ThemeAccentRoles.lua)
     rim    = { 0.03, 0.025, 0.015, 1.00 },    -- dark line outside every border
     grain  = { 0.62, 0.47, 0.29, 0.13 },      -- tint and strength of the leather grain
     light  = { 1.00, 0.88, 0.62 },            -- color of the soft light along a panel's top
@@ -225,11 +226,17 @@ function ns:LookOf(obj)
     if CONTRAST_LOOK[key] and ns:IsHighContrast() then key = CONTRAST_LOOK[key] end
     return ns.LOOKS[key]
 end
+-- (14.0) Under a look of its own (the settings window's), not one that only lends a theme's colors to a window
+-- (ThemeAccentRoles.lua): such a window keeps the theme's buttons, switches and lettering.
+function ns:InLook(obj)
+    local look = ns:LookOf(obj)
+    return look ~= nil and not look.palette
+end
 -- The face and outline for a font string: a language's own face first, then the look's, then the theme's.
 local function FaceOf(fs, title)
     local fixed = rawget(fs, "suiFixedFont")
     if fixed then return fixed, ns.FONTFLAGS end
-    if ns.LOOKFONT and ns:LookOf(fs) then return (title and ns.LOOKTITLEFONT or ns.LOOKFONT), ns.LOOKFLAGS or ns.FONTFLAGS end
+    if ns.LOOKFONT and ns:InLook(fs) then return (title and ns.LOOKTITLEFONT or ns.LOOKFONT), ns.LOOKFLAGS or ns.FONTFLAGS end
     return (title and ns.TITLEFONT or ns.FONT), ns.FONTFLAGS
 end
 
@@ -390,7 +397,7 @@ end)
 -- accent change can repaint everything on the spot. Roles starting with "@" read the theme table
 -- directly ("@accent", "@border", "@bg", "@btn", "@light", "@rim"); the rest are palette roles.
 local painted = setmetatable({}, { __mode = "k" })
-local DIRECT = { ["@accent2"] = "accent2", ["@accent"] = "accent", ["@border"] = "border", ["@bg"] = "bg", ["@btn"] = "btn", ["@light"] = "light", ["@rim"] = "rim" }
+local DIRECT = { ["@second"] = "second", ["@accent2"] = "accent2", ["@accent"] = "accent", ["@border"] = "border", ["@bg"] = "bg", ["@btn"] = "btn", ["@light"] = "light", ["@rim"] = "rim" }
 -- (14.0) Starcut's own colors, worked out from the theme (ns.StarcutLive, below): the rim round a bar or a
 -- button, the ring round a diamond, its inner shadow and its highlight. Each carries its own strength, and
 -- the alpha asked for is a share of that.
@@ -402,6 +409,9 @@ function ns:Role(role, alpha, obj)
         local look = ns:LookOf(obj)
         local c = look and (look[role] or ((role == "@scRim" or role == "@scRing") and look["@rim"]))   -- (in a look: its own rim)
         if c then
+            if alpha ~= nil and look.palette then                -- (14.0: a theme lent to a window is see-through as the theme is)
+                if role == "window" then alpha = alpha * (ns.windowAlpha or 1) elseif role:find("^bg%d?$") then alpha = alpha * (ns.panelAlpha or 1) end
+            end
             if alpha ~= nil then return c[1], c[2], c[3], alpha end
             return c[1], c[2], c[3]
         end
@@ -613,25 +623,25 @@ ns:OnTheme(function()
     end
 end)
 
--- A jewelled divider line, tinted with the accent.
+-- A jewelled divider line, tinted with the accent (14.0: the second accent with that switch).
 function ns:Divider(parent, height)
     local a = ns.theme.accent
     local t = parent:CreateTexture(nil, "ARTWORK")
     if ns.style == "GLASS" then                     -- a line of light that fades out at both ends
         t:SetTexture(ns.MEDIA .. "line.tga")
         t:SetHeight(5)
-        ns:Paint(t, "SetVertexColor", "@accent", 1)
+        ns:Paint(t, "SetVertexColor", "@second", 1)
     elseif ns.style == "CELESTIAL" then             -- a fine line of light with a star at its middle
         t:SetTexture(ns.MEDIA .. "line.tga")
         t:SetHeight(5)
         if t.SetBlendMode then t:SetBlendMode("ADD") end
-        ns:Paint(t, "SetVertexColor", "@accent", 0.85)
+        ns:Paint(t, "SetVertexColor", "@second", 0.85)
         local star = parent:CreateTexture(nil, "OVERLAY")
         star:SetTexture(ns.MEDIA .. "sparkle.tga")
         star:SetSize(22, 22)
         star:SetPoint("CENTER", t, "CENTER", 0, 0)
         if star.SetBlendMode then star:SetBlendMode("ADD") end
-        ns:Paint(star, "SetVertexColor", "@accent", 1)
+        ns:Paint(star, "SetVertexColor", "@second", 1)
         star.sui = true
         if ns.SkyBreathe then ns.SkyBreathe(star, 0.6, 1, 3.4) end   -- (breathing slowly)
         t.suiStar = star
@@ -640,7 +650,7 @@ function ns:Divider(parent, height)
     else
         t:SetTexture(ns.MEDIA .. "divider.tga")
         t:SetHeight(height or 12)
-        ns:Paint(t, "SetVertexColor", "@accent", 0.9)
+        ns:Paint(t, "SetVertexColor", "@second", 0.9)
     end
     return t
 end
@@ -1474,7 +1484,7 @@ function ns:CreateButton(parent, text, w, h, onClick, template, name)
     b:SetBackdrop(ns.BACKDROP)
     -- (12.3) Inside a look (the settings window) a button is the look's flat plate, the same on
     -- every theme and family: opaque, no lit top edge, a lighter plate under the mouse.
-    local inLook = ns:LookOf(b) ~= nil
+    local inLook = ns:InLook(b)
     b.suiInLook = inLook or nil
     ns:Paint(b, "SetBackdropColor", "plate", inLook and 1 or ((ns.style == "GLASS") and 0.55 or 1))
     ns:Paint(b, "SetBackdropBorderColor", "@border", 1)
@@ -1552,7 +1562,7 @@ function ns:CreateButton(parent, text, w, h, onClick, template, name)
         if type(own) == "table" then
             ns:Unpaint(self.text, "SetTextColor")
             self.text:SetTextColor(own[1], own[2], own[3])
-        elseif ns:LookOf(self) then ns:Paint(self.text, "SetTextColor", "text") else self.text:SetTextColor(1, 1, 1) end   -- (in the window's look: its text colour)
+        elseif ns:InLook(self) then ns:Paint(self.text, "SetTextColor", "text") else self.text:SetTextColor(1, 1, 1) end   -- (in the window's look: its text colour)
         self.wash:Show()
         local tip = self.suiTip or (type(text) == "string" and ns.BUTTON_TIPS[text])
         local cut = self.text.IsTruncated and ns.Yes(self.text:IsTruncated())
@@ -1777,7 +1787,7 @@ function ns:CreateCheckbox(parent, label, checked, onChange)
     c:SetSize(260, 22)
     local round = ns:CanRound()
     c.box = CreateFrame("Frame", nil, c, (not round) and ns.template or nil)
-    local inLook = ns:LookOf(c) and true or false              -- (12.3: in the settings window, a bigger switch with no outline)
+    local inLook = ns:InLook(c)              -- (12.3: in the settings window, a bigger switch with no outline)
     c.suiSwitch = inLook
     c.box:SetSize(inLook and 38 or 28, inLook and 22 or 14)
     c.box:SetPoint("LEFT", 0, 0)
@@ -4863,7 +4873,7 @@ local function WindowApply(frame, on)
     local cut = on and CanSlice(frame)
     local fw, fh = WindowSize(frame)
     local shape, d = ns.StarcutCutLook(ns.style, w.kind, fw, fh)
-    local look = ns:LookOf(frame) and true or false
+    local look = ns:InLook(frame)
     if cut and not w.mask then
         w.mask = frame:CreateMaskTexture()
     end
@@ -4983,7 +4993,7 @@ function ns.StarcutWindow(frame, kind)
                 if not (ns.StarcutOn() and self.IsShown and self:IsShown()) then return end
                 local fw, fh = WindowSize(self)
                 local shape, d = ns.StarcutCutLook(ns.style, ww.kind, fw, fh)
-                local role = ns.StarcutInnerLine(ns.db and ns.db.starcutOutline or "HAIRLINE", ww.kind, d, math.min(fw, fh), ns:LookOf(self) and true or false)
+                local role = ns.StarcutInnerLine(ns.db and ns.db.starcutOutline or "HAIRLINE", ww.kind, d, math.min(fw, fh), ns:InLook(self))
                 if ww.look ~= shape .. d or ww.innerRole ~= role then pcall(WindowApply, self, true) end
             end)
         end

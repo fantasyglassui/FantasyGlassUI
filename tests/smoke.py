@@ -14092,6 +14092,63 @@ try("14.0: the theme picker's words, story lines, order, light or dark, look-ali
     if ns.db.customThemes then ns.db.customThemes["ZZ Pale Test"] = nil; ns:RegisterCustomThemes() end
     if not ok then error(err, 0) end
 end)
+try("14.0: the second accent, lighter window headers and a theme lent to one window", function()
+    local keep = { theme = ns.db.theme, accent = ns.db.accent, second = ns.db.secondAccent, lift = ns.db.headerLift, wt = ns.db.windowThemes }
+    local ok, err = pcall(function()
+        for _, f in ipairs({ "SecondAccentColor", "HeaderBandColor", "ApplyAccentRolesNow", "AccentRolesState", "WindowThemeFor", "WindowThemeLook",
+                             "WindowThemeMark", "ApplyWindowThemes", "HeaderRowWash", "SecondAccentOn", "HeaderLiftOn" }) do
+            if type(ns[f]) ~= "function" then error("no ns." .. f) end
+        end
+        -- 4, 9: on every theme the second accent reads as words (4.5:1) and the words read on the header band (7:1)
+        for _, key in ipairs(ns.themeOrder) do
+            local t = ns.themes[key]
+            if t and t.bg and t.text and t.accent ~= "CLASS" then
+                local acc = ns.accents[t.accent or "AZURE"] or ns.accents.AZURE
+                local c = ns.SecondAccentColor(ns.Accent2Color(key, t.accent, acc), t.bg, t.text)
+                if ns.LooksContrast(c, t.bg) < 4.5 then error(key .. ": the second accent does not read on the panel") end
+                local band = ns.HeaderBandColor(t.bg, t.text, acc, t.style)
+                if ns.LooksContrast(t.text, band) < 7 then error(key .. ": words on the header band below 7:1") end
+            end
+        end
+        local band, k = ns.HeaderBandColor({ 0.07, 0.08, 0.1 }, { 0.94, 0.93, 0.87 }, { 0.36, 0.72, 1 }, "GLASS")
+        if not (k > 0 and band[1] > 0.07) then error("a dark panel's header band is a touch lighter") end
+        -- the switch: off, "@second" is the accent; on, the partner; a high-contrast theme keeps its one accent
+        ns.db.theme, ns.db.accent, ns.db.secondAccent, ns.db.headerLift = "SMOKE", "AZURE", false, false
+        ns:Retheme()
+        local function Same(a, b) local ar, ag, ab = ns:Role(a); local br, bg, bb = ns:Role(b); return math.abs(ar - br) + math.abs(ag - bg) + math.abs(ab - bb) < 0.01 end
+        if not Same("@second", "@accent") then error("off: the second accent is the accent") end
+        ns.db.secondAccent = true
+        ns:Retheme()
+        if Same("@second", "@accent") then error("on: the second accent is the partner") end
+        if type((ns:T("header"))) ~= "number" then error("the header role") end
+        ns.db.theme, ns.db.accent = "CONTRAST", ns.themes.CONTRAST.accent or "GOLD"
+        ns:Retheme()
+        if not Same("@second", "@accent") then error("a high-contrast theme keeps one accent") end
+        -- 191: a theme of the same family is lent to a window; another family's is not
+        ns.db.theme, ns.db.accent = "SMOKE", "AZURE"
+        ns.db.windowThemes = { quests = "MIDNIGHT", bags = "WARM" }
+        ns:Retheme()
+        if ns.WindowThemeFor("quests") ~= "MIDNIGHT" then error("the quest log wears Midnight") end
+        local key, why = ns.WindowThemeFor("bags")
+        if key ~= nil or why ~= "family" then error("a Fantasy theme is not lent on Glass") end
+        local f = env.CreateFrame("Frame")
+        ns.WindowThemeMark(f, "quests")
+        if rawget(f, "suiLook") ~= "windowTheme:MIDNIGHT" then error("the window is marked with the lent theme") end
+        local look = ns:LookOf(f)
+        if not (look and look.palette and look.window and look["@second"] and look.header) then error("the lent theme's look") end
+        if ns:InLook(f) then error("a lent theme keeps the theme's buttons and lettering") end
+        local r, g, b = ns:Role("window", nil, f)
+        local mb = ns.themes.MIDNIGHT.bg
+        if math.abs(r - mb[1]) + math.abs(g - mb[2]) + math.abs(b - mb[3]) > 0.01 then error("the window's fill is Midnight's") end
+        ns.db.windowThemes = {}
+        ns.ApplyWindowThemes()
+        if rawget(f, "suiLook") ~= nil then error("off: the window wears your theme again") end
+    end)
+    ns.db.theme, ns.db.accent, ns.db.secondAccent, ns.db.headerLift, ns.db.windowThemes = keep.theme, keep.accent, keep.second, keep.lift, keep.wt
+    ns:Retheme()
+    if not ok then error(err) end
+end)
+
 try("13.5.23: chat bubbles: readable words, the channel in the rim, a class mark, a pop, no undrawable letters", function()
     if type(ns.StyleBubble) ~= "function" or type(ns.BubbleDrawable) ~= "function" then error("no bubble hooks") end
     -- letters no font can draw are taken out; others stay
