@@ -733,6 +733,8 @@ local function DressGlass(frame, plain)
     edge.sui = true
     if not round then ns:Outline(frame, -1, 0, 0, 0, 0.45, "BACKGROUND") end
     ns:Shadow(frame, plain and 5 or 9, plain and 0.28 or 0.40)
+    if ns.GlassFrost then ns.GlassFrost(frame, side) end                -- (14.0) the frosted sides (ThemeLooks.lua)
+    if not plain and ns.GlassMotion then ns.GlassMotion(frame) end      -- (14.0) a glint along the top now and then
 end
 
 -- Celestial panel (11.11): a night sky with depth. The sky deepens toward the top, a glow lies along
@@ -1086,6 +1088,8 @@ function ns:Dress(frame, plain)
     local rim = ns.theme.rim
     ns:Outline(frame, -1, rim[1], rim[2], rim[3], 0.95, "BACKGROUND")      -- dark line just outside the rim
     if not plain then frame.suiCorners = ns:Corners(frame, frame, 20, 1) end   -- clean gold brackets in the corners
+    if ns.HeavyRim then ns.HeavyRim(frame) end                          -- (14.0) a heavier rim on metal and stone themes
+    if not plain and ns.CornerFlicker then ns.CornerFlicker(frame.suiCorners) end   -- (14.0) the corners' candle flicker
 end
 
 -- Dress the standard controls inside a Blizzard window (buttons, tabs, text boxes, insets), by

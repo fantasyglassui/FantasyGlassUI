@@ -345,6 +345,14 @@ ns.defaults = {
     tweakPlateDim    = false,       -- (14.0) the game's own setting: nameplates that are not your target fainter
     toolWindowsTheme = false,       -- (14.0) the planner and gold windows wear the theme, not the settings window's calm look
     seasonalThemes   = false,       -- (14.0) during a holiday, its theme; afterwards yours again (themeBeforeSeason)
+    glassFrost       = true,        -- (14.0) a frost along a glass pane's sides, lit at the top and fading down (ThemeLooks.lua)
+    themeMotion      = true,        -- (14.0) a glint along glass windows now and then, a candle flicker in Fantasy corners
+    themeFonts       = false,       -- (14.0) the lettering follows the theme (never over Readable or Dyslexia-friendly)
+    themeQuality     = true,        -- (14.0) item quality colors lean a little toward the theme, their meaning kept
+    nightMode        = false,       -- (14.0) the brightest parts dimmed: words, the panes' light, rims and the accent
+    colorblindAccent = true,        -- (14.0) with the color-blind switch on, an accent that color vision mixes up is moved
+    themeOfWeek      = false,       -- (14.0) once a week at login, a line naming the theme of the week (/fgui theme week)
+    themeBright      = {},          -- (14.0) a brightness per theme for its panels: { [theme] = percent, 70 to 130 }
     themeRules       = false,       -- (14.0) theme rules: "when <this> wear <that theme>", first match wins (ThemeRules.lua; the list is themeRuleList)
     themeNightFrom   = 20,          -- (14.0) the rules' night, by the game's clock: from this hour...
     themeNightTo     = 6,           -- (14.0) ...to this one
@@ -617,6 +625,7 @@ function ns:ApplyAccent()
         local e = ns.theme.border
         for i = 1, 3 do e[i] = base[i] * 0.55 + a[i] * 0.45 end
     end
+    if ns.AdjustAccent then ns.AdjustAccent() end            -- (14.0) a color-blind-safe accent, and night mode (ThemeLooks.lua)
 end
 
 -- Themes: the whole palette in one place. Every panel, button and bar reads its colors from here.
@@ -1730,6 +1739,7 @@ function ns:UseTheme(key, accent)
     ns.db.accent = accent or t.accent or ns.db.accent
     ns.NoteRecentTheme(key)
     if ns.NoteHomeTheme then ns:NoteHomeTheme() end
+    if ns.NoteCharTheme then ns.NoteCharTheme() end          -- (14.0) a character with a theme of its own keeps this one
     return ns:Retheme()
 end
 -- The theme "Back" would return to, or nil (none yet, deleted since, or the one in use).
@@ -1785,6 +1795,7 @@ function ns:BuildPalette()
         plate = t.plate, plate2 = scaled(t.plate, 0.82), border = t.border,
         text = t.text, dim = t.dim, faint = t.faint,
     }
+    if ns.AdjustPalette then ns.AdjustPalette() end          -- (14.0) the theme's own brightness, and night mode (ThemeLooks.lua)
 end
 
 -- Font and bar texture: ours (in Media) or the game's
@@ -1880,7 +1891,11 @@ function ns:ApplyTheme()
         local probe = ns.hidden:CreateTexture()
         ns.roundOK = (probe.SetTextureSliceMargins ~= nil)
     end
-    if not ns.seasonChecked then ns.seasonChecked = true; pcall(ns.CheckSeason, ns) end     -- (14.0) a holiday's theme
+    if not ns.seasonChecked then
+        ns.seasonChecked = true
+        if ns.CharThemeLogin then pcall(ns.CharThemeLogin) end                      -- (14.0) this character's own theme
+        pcall(ns.CheckSeason, ns)                                                   -- (14.0) a holiday's theme
+    end
     ns:BuildPalette()
     ns:ApplyAccent()
     local gameLocale = GetLocale and GetLocale() or "enUS"
@@ -1898,7 +1913,7 @@ function ns:ApplyTheme()
     -- Lettering. A style names a body face and a heading face from the Media folder; a face left out
     -- means "the game's own". Bundled faces are only used where they have the letters the language
     -- needs (ns.fontStyles says which); otherwise the game's fonts stand in, so text is never missing.
-    local style = ns.fontStyles[ns.db.fontStyle or "GLASS"] or ns.fontStyles.GLASS
+    local style = ns.fontStyles[(ns.ThemeFontStyle and ns.ThemeFontStyle()) or ns.db.fontStyle or "GLASS"] or ns.fontStyles.GLASS   -- (14.0: themeFonts)
     local latin = { enUS = 1, enGB = 1, deDE = 1, frFR = 1, esES = 1, esMX = 1, itIT = 1, ptBR = 1, ptPT = 1 }
     local usable = (style.wide and not cjk) or latin[locale]
     local gameBody = GameFont("GameFontNormal", "Fonts\\FRIZQT__.TTF")
@@ -3136,6 +3151,21 @@ function ns:ThemeCommand(text)
     if text:lower() == "back" then
         key = ns:ThemeBack()
         if not key then ns:Print("There is no earlier theme to go back to."); return nil end
+    elseif text:lower() == "char" and ns.ToggleCharTheme then         -- (14.0) a theme for this character only, or not
+        local on = ns:ToggleCharTheme()
+        if on then ns:Print("%s is now this character's own theme. Pick another and it stays this character's.", ns:ThemeName(ns.db.theme, "plain"))
+        else ns:Print("This character wears the profile's theme again: %s.", ns:ThemeName(ns.db.theme, "plain")) end
+        local page = ns.lookPage
+        if page and type(page.Refresh) == "function" then pcall(page.Refresh) end
+        return ns.db.theme
+    elseif text:lower() == "week" and ns.ThemeOfWeek then              -- (14.0) the theme of the week
+        key = ns.ThemeOfWeek()
+        if not key then return nil end
+        if key == (ns.db.theme or "SMOKE") then
+            ns:Print("%s is the theme in use.", ns:ThemeName(key, "plain"))
+            return key
+        end
+        ns:UseTheme(key)
     else
         local few
         key, few = ns:ThemeByName(text)
@@ -3172,6 +3202,8 @@ ns.helpLines = {
     { "/fgui toolmenu", "every tool window in one small panel (also \"Tools\" on the Menu button)" },
     { "/fgui bars", "Frames and bars: each action bar's size, opacity, when it shows, rows and spacing" },
     { "/fgui theme <name>", "switch to that theme by its name; \"back\" returns to the one before, and alone it opens the picker" },
+    { "/fgui theme week", "put on the theme of the week" },
+    { "/fgui theme char", "keep the theme in use for this character only (again: the profile's theme back)" },
     { "/fgui bind", "keybind mode: hover an action button and press a key" },
     { "/fgui keys", "every action bar with its keys (or hold the key you bind for it)" },
     { "/fgui gallery", "whole screen layouts to choose from, each with a picture" },

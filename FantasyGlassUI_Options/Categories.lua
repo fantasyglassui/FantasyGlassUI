@@ -113,6 +113,13 @@ ns.settingRows = {
                       desc = "Pure black panels, white lettering and the strongest rims, in the family you use: glass, fantasy or celestial." },
     seasonalThemes = { kind = "check", label = "Holiday themes by date", apply = After("ApplySeasonalThemes"),
                       desc = "During Winter Veil, Love is in the Air, the Lunar Festival, Midsummer, Brewfest and Hallow's End the add-on wears that holiday's theme, and afterwards the one you had. Darkmoon Faire's is in the Seasonal list to pick yourself." },
+    -- (14.0, ideas 29 and 45) the theme in use: its own brightness, and kept for this character only
+    themeBright   = { kind = "slider", label = "This theme's brightness %", min = 70, max = 130, step = 5, default = 100,
+                      get = function() return ns.ThemeBrightness and ns.ThemeBrightness() or 100 end,
+                      set = function(v) if ns.SetThemeBrightness then ns.SetThemeBrightness(v) end end, apply = Settle("Retheme"),
+                      desc = "Lighter or darker panels for the theme in use; each theme keeps its own. The words keep their color. 100 is the theme as made." },
+    themeForChar  = { kind = "button", label = "Keep this theme for this character", run = function() ns:ThemeCommand("char") end,
+                      desc = "This character keeps the theme in use as its own, even when it shares a profile with others. Click again to wear the profile's theme. Also /fgui theme char." },
     -- (14.0) theme rules (ThemeRules.lua); the rules themselves are listed under these, from the Look page
     themeRules     = { kind = "check", label = "Theme rules", apply = After("ApplyThemeRules"),
                       desc = "Wears another theme by itself when one of your rules holds: at night or by day by the game's clock, while resting, in a battleground, dungeon or raid, in one specialization or zone, for a minute after a level up, or a different theme every day. The first rule that holds wins, and your own theme comes back when none does. Never during a fight. Also /fgui themerules." },
@@ -205,7 +212,7 @@ ns.settingRows = {
 ns.settingsCategories = {
     { id = "home", title = "Home", home = true },
     { id = "look", title = "Look and themes", desc = "Themes, accent, lettering, the game's windows and sounds.", sections = {
-        { title = "Themes", simple = true, rows = { "seasonalThemes" }, blocks = { { host = "look", from = "Glass", to = "Your themes" } } },
+        { title = "Themes", simple = true, rows = { "seasonalThemes", "themeBright", "themeForChar" }, blocks = { { host = "look", from = "Glass", to = "Your themes" } } },
         { title = "Accent and lettering", simple = true, rows = { "sharedFont", "sharedBar" }, blocks = { { host = "look", from = "Accent", to = "Lettering" } } },
         { title = "Your own theme", blocks = { { host = "look", from = "Make your own theme" } } },
         { title = "Theme by place", blocks = { { host = "look", from = "Theme by place" } } },
@@ -284,7 +291,8 @@ ns.settingsCategories = {
 -- Every feature's switch, by section (the same order as the list in the setup).
 local PLACE = {
     ["Look and themes › Game windows"] = { "windows", "spellbook", "characterWindow", "moveWindows", "toolWindowsTheme", "rounded", "barTexture", "combatTextFont", "snapPanels" },
-    ["Accessibility › Seeing"] = { "cursorRing" },
+    ["Accessibility › Seeing"] = { "cursorRing", "colorblindAccent" },
+    ["Look and themes › Themes"] = { "glassFrost", "themeMotion", "themeFonts", "themeQuality", "nightMode", "themeOfWeek" },      -- (14.0)
     ["Accessibility › Hearing"] = { "captions" },
     ["Accessibility › Focus and calm"] = { "quietErrors" },
     ["Look and themes › Sounds and notifications"] = { "toasts", "versionNotice", "questSounds", "loginSplash", "loginLine" },

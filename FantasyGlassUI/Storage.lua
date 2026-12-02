@@ -409,7 +409,7 @@ ns:NewModule("storage", function()
                     b.count:SetText((type(it[2]) == "number" and it[2] > 1) and it[2] or "")
                     local q = it[3]
                     local c = type(q) == "number" and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q]
-                    if c and q > 1 then b.suiBorder:SetBackdropBorderColor(c.r, c.g, c.b, 1)
+                    if c and q > 1 then local qr, qg, qb = ns.ThemeQuality(c.r, c.g, c.b); b.suiBorder:SetBackdropBorderColor(qr, qg, qb, 1)
                     elseif q == 0 then b.suiBorder:SetBackdropBorderColor(0.45, 0.45, 0.45, 1)
                     else ns:Paint(b.suiBorder, "SetBackdropBorderColor", "border", 1) end
                     if ns.StarcutSlotRim then                 -- (14.0, Starcut: the cut rim says the quality too)

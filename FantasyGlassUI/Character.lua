@@ -114,8 +114,9 @@ ns:NewModule("characterWindow", function()
         local c = type(quality) == "number" and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
         ns:QualityPips(slot, quality)
         if c and quality > 1 then
-            slot.suiBorder:SetBackdropBorderColor(c.r, c.g, c.b, 1)
-            if ns.StarcutSlotRim then ns.StarcutSlotRim(slot, c.r, c.g, c.b) end
+            local qr, qg, qb = ns.ThemeQuality(c.r, c.g, c.b)       -- (14.0: fitted to the theme)
+            slot.suiBorder:SetBackdropBorderColor(qr, qg, qb, 1)
+            if ns.StarcutSlotRim then ns.StarcutSlotRim(slot, qr, qg, qb) end
         else
             ns:Paint(slot.suiBorder, "SetBackdropBorderColor", "@border", 1)
             if ns.StarcutSlotRim then ns.StarcutSlotRim(slot) end
