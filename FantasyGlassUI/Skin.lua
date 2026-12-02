@@ -4890,10 +4890,17 @@ end
 -- The line inside the rim for outline `mode`: its color role and strength, or nil for none (a tooltip, a
 -- shallow cut, a window too small for it, or "SINGLE"). `look`: the window wears a look of its own.
 function ns.StarcutInnerLine(mode, kind, depth, side, look)
-    if kind == "tip" or (tonumber(depth) or 0) < 8 or (tonumber(side) or 0) < 48 then return nil end
+    depth = tonumber(depth) or 0
+    if kind == "tip" or depth < 8 or (tonumber(side) or 0) < math.max(48, depth * 3 + 4) then return nil end   -- (room for both corner pieces)
     if mode == "HAIRLINE" then return "@accent", 0.45 end
     if mode == "DOUBLE" then return look and "@rim" or "@border", 0.9 end
     return nil
+end
+-- How far the inner line's corner piece reaches: the cut's depth, and half as far again on the soft cut, whose
+-- rounded join turns into the straight run only beyond it (tools/starcut_window_cuts.py, inner_extent).
+function ns.StarcutInnerSize(shape, depth)
+    if shape == "soft" then return math.floor(depth * 1.5 + 0.5) end
+    return depth
 end
 -- One screen pixel in interface units for a frame of effective scale `scale` on a screen `screenH` pixels
 -- high (1 where either is not known); and `v` moved to the nearest whole number of them (at least one).
@@ -5027,14 +5034,16 @@ local function WindowApply(frame, on)
             local o, size, ins, thick = ns.StarcutSnap(CUT_OUT, px), ns.StarcutSnap(d, px), ns.StarcutSnap(CUT_INSET, px), ns.StarcutSnap(1, px)
             w.mask:ClearAllPoints()
             w.mask:SetPoint("TOPLEFT", -o, o); w.mask:SetPoint("BOTTOMRIGHT", o, -o)
+            local isize = ns.StarcutSnap(ns.StarcutInnerSize(shape, d), px)          -- (the inner line's piece: larger on the soft cut)
             for i, c in ipairs(CUT_CORNERS) do
                 for _, t in ipairs({ w.lines[i], w.bevels[i], w.inner[i] }) do
                     t:ClearAllPoints()
                     t:SetSize(size, size)
                     t:SetPoint(c[1], frame, c[1], c[6] * o, c[7] * o)
                 end
+                w.inner[i]:SetSize(isize, isize)
             end
-            local run, r = size - o, w.rules                 -- (the straight lines start where the corner pieces end)
+            local run, r = isize - o, w.rules                -- (the straight lines start where the inner line's pieces end)
             for _, t in ipairs(r) do t:ClearAllPoints() end
             r[1]:SetPoint("TOPLEFT", run, -ins); r[1]:SetPoint("TOPRIGHT", -run, -ins); r[1]:SetHeight(thick)
             r[2]:SetPoint("BOTTOMLEFT", run, ins); r[2]:SetPoint("BOTTOMRIGHT", -run, ins); r[2]:SetHeight(thick)

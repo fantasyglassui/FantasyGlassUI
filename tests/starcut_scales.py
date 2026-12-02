@@ -114,10 +114,15 @@ def sample(tex, ux, onx, uy, ony):
     return out * ony[:, None] * onx[None, :]
 
 
-def draw(shape, d, px, o_px, size_px, edge_at):
+def snap(v, px):
+    """ns.StarcutSnap."""
+    return max(px, math.floor(v / px + 0.5) * px)
+
+
+def draw(shape, d, px, o_px, size_px, edge_at, inner_px=None):
     """The top-left corner on a screen patch: the window's visible shape (mask times the window), the rim, the
     bevel and the inner line. The window's edge is on screen pixel `edge_at`; the pieces start o_px before it."""
-    n = int(math.ceil(max(size_px, d / px) + o_px)) + edge_at + 6
+    n = int(math.ceil(max(size_px, inner_px or 0, d / px) + o_px)) + edge_at + 6
     left = edge_at - o_px
     base = '%s%d' % (shape, d)
     um, onm = coords(n, left, d / px, 64, slice_d=d)
@@ -125,7 +130,10 @@ def draw(shape, d, px, o_px, size_px, edge_at):
     cover = np.clip(np.arange(n) + 1.0 - edge_at, 0, 1)                       # (the window itself starts at its edge)
     win = mask * cover[:, None] * cover[None, :]
     up, onp = coords(n, left, size_px, 32)
-    parts = {k: sample(alpha(base + '_' + k), up, onp, up, onp) for k in ('edge', 'bevel', 'inner')}
+    parts = {k: sample(alpha(base + '_' + k), up, onp, up, onp) for k in ('edge', 'bevel')}
+    inner = alpha(base + '_inner')                                             # (its piece may reach further: inner_extent)
+    ui, oni = coords(n, left, inner_px or size_px, inner.shape[0])
+    parts['inner'] = sample(inner, ui, oni, ui, oni)
     return win, parts
 
 
@@ -182,7 +190,8 @@ def measure(win, parts, edge_at, d, px):
 def check(shape, d, pl, outset, used):
     px, o, size, ins, thick = pl['px'], pl['o'], pl['size'], pl['ins'], pl['thick']
     bad, worst = [], dict(depth=0.0, rim=0.0, bevel=0.0, inner=0.0)
-    whole = dict(reach=o / px, size=size / px, inset=ins / px, line=thick / px, run=(size - o) / px)
+    isize = snap(cuts.inner_extent(shape, d), px)
+    whole = dict(reach=o / px, size=size / px, inset=ins / px, line=thick / px, run=(isize - o) / px, inner=isize / px)
     for k, v in whole.items():
         if abs(v - round(v)) > 1e-6:
             bad.append('%s is %.3f screen pixels, not a whole number' % (k, v))
@@ -192,8 +201,8 @@ def check(shape, d, pl, outset, used):
     o_px, size_px = round(o / px), round(size / px)
     if abs(size_px - d / px) > 1:
         bad.append('the corner pieces are %d pixels, intended %.2f' % (size_px, d / px))
-    win, parts = draw(shape, d, px, o_px, size_px, edge_at)                     # as placed
-    iwin, iparts = draw(shape, d, px, outset[0] / px, d / px, edge_at)          # unsnapped: the intended drawing
+    win, parts = draw(shape, d, px, o_px, size_px, edge_at, round(isize / px))   # as placed
+    iwin, iparts = draw(shape, d, px, outset[0] / px, d / px, edge_at, cuts.inner_extent(shape, d) / px)   # unsnapped: the intended drawing
     got, want = measure(win, parts, edge_at, d, px), measure(iwin, iparts, edge_at, d, px)
     for k in sorted(want):
         if k not in got:
@@ -220,7 +229,7 @@ def design_jog(shape, d):
     col = inner[:, n - 1]
     if col.sum() < 0.05:
         return None
-    k = n / float(d)
+    k = n / float(cuts.inner_extent(shape, d))
     return float(((np.arange(n) + 0.5) / k * col).sum() / col.sum()) - (cuts.INNER + cuts.INNER_W / 2.0)
 
 
@@ -285,8 +294,8 @@ def main(argv):
         j = design_jog(shape, d)
         if j is None or abs(j) > 0.5:
             print('NOTE %s%d: the inner line ends its corner piece %s the straight line it runs into, at every scale '
-                  '(the art: tools/starcut_window_cuts.py draws it only over the cut\'s own %d pixels)'
-                  % (shape, d, 'without reaching' if j is None else '%.1f pixels off' % j, d))
+                  '(the art: tools/starcut_window_cuts.py draws it over %d pixels, inner_extent)'
+                  % (shape, d, 'without reaching' if j is None else '%.1f pixels off' % j, cuts.inner_extent(shape, d)))
     for line in problems:
         print('FAIL', line)
     print('starcut scales: %d cuts x %d scales x %d screens; worst: depth %.2f px, rim %.2f, bevel %.2f, inner line %.2f; %s'
