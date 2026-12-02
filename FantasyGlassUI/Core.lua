@@ -2564,6 +2564,37 @@ local function VersionNumber(v)
     local a, b, c = tostring(v or ""):match("^(%d+)%.(%d+)%.?(%d*)")
     return (tonumber(a) or 0) * 10000 + (tonumber(b) or 0) * 100 + (tonumber(c) or 0)
 end
+-- (14.0, Starcut 196, theme 96) The 14.0 notes, written ahead of the release, grouped by the start of each line.
+-- They join the list above only once the add-on's version is 14.0 or later, so a 13.5 build never shows them
+-- (nor does the website's Latest version box: site-src/tools/make_news.py reads them the same way). `tour`: the
+-- patch notes window offers "Take the tour" (Insight.lua, ns:StartWhatsNewTour).
+ns.whatsNewNext = { "14.0.0", {
+    "Themes: every theme redrawn, over 40 new ones (the elements, moods, races, factions, zones and dungeons), and holiday themes that come and go by date.",
+    "Theme picker: search, favorites, light or dark, by color or mood, two themes side by side, a theme of the week and a theme per character. /fgui theme <name> wears one, /fgui theme back undoes it.",
+    "Theme maker: it says when a theme is hard to read and fixes it, makes it lighter or darker, and builds a palette from your accent or class color. /fgui themepack shares all of yours.",
+    "Theme rules: wear a theme by night or day, while resting, in a dungeon, raid or battleground, by spec or by zone (Look and themes > Theme rules; /fgui themerules).",
+    "Theme details: metal bevels, wax seals, stained and frosted glass, each family's own bars, and the game's windows, alert toasts and raid warnings in your theme.",
+    "Starcut: frames, bars, buttons, buffs, nameplates, bags, the minimap and windows cut like gems, in your theme's own rim, gem and motion.",
+    "Starcut: its own page under Frames and bars > Starcut, with presets (Subtle, Classic, Ornate), a lite mode, a switch per frame and per window, and /fgui starcut.",
+    "Chat bubbles: in your theme family's shape, colored by the kind of speech, with raid markers as icons and a Test bubble button in the Chat settings.",
+    "Chat bubbles: hide them in fights, raids or cities, mute one player (/fgui bubblemute), read the last lines said nearby (/fgui heard), or switch them all off with /fgui bubbles.",
+    "Alerts: your own alerts for bag space, frame rate or gold, built as a sentence, with ready-made ones to start from (Look and themes > Alerts; /fgui alerts).",
+    "Studio: the interface designer, a dashboard and the animation preview in the add-on's own look (/fgui studio).",
+    "Commands: every command in one searchable list with favorites (Tools > Commands, or /fgui tools commands). The old commands still work.",
+    "Patch notes: this window, with See all changes and Copy as text; /fgui new opens it again.",
+}, tour = true }
+-- Puts `entry` into `list` (newest first) when `version` has reached it and it is not there yet. True if it went in.
+function ns.WhatsNewJoin(list, entry, version)
+    if type(list) ~= "table" or type(entry) ~= "table" or VersionNumber(version) < VersionNumber(entry[1]) then return false end
+    local at = #list + 1
+    for i, e in ipairs(list) do
+        if e[1] == entry[1] then return false end
+        if at > #list and VersionNumber(e[1]) < VersionNumber(entry[1]) then at = i end
+    end
+    table.insert(list, at, entry)
+    return true
+end
+ns.WhatsNewJoin(ns.whatsNew, ns.whatsNewNext, ns.version)
 -- Returns the text that would be shown, or nil when there is nothing new for this player.
 function ns:WhatsNew(force)
     local root = FantasyGlassUIDB

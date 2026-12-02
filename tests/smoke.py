@@ -12762,6 +12762,33 @@ try("14.0: the patch notes window shows releases as headings and lines, and See 
     if #w.shown ~= #ns.whatsNew then error("all releases not shown") end
     w:Hide()
 end)
+try("14.0: the 14.0 notes wait for 14.0, join in order once it is the version, and their tour opens real settings pages", function()
+    local nx = ns.whatsNewNext
+    if type(nx) ~= "table" or nx[1] ~= "14.0.0" or nx.tour ~= true or #nx[2] < 8 then error("the 14.0 notes are not set up") end
+    local listed = false
+    for _, e in ipairs(ns.whatsNew) do if e == nx then listed = true end end
+    if listed ~= (not ns:IsNewerVersion(nx[1], ns.version)) then error("the 14.0 notes listed: " .. tostring(listed) .. " at " .. tostring(ns.version)) end
+    local l = { { "13.5.23", { "a" } } }
+    if ns.WhatsNewJoin(l, nx, "13.5.23") ~= false or #l ~= 1 then error("joined before its version") end
+    if ns.WhatsNewJoin(l, nx, "14.0.0") ~= true or l[1] ~= nx then error("not first once 14.0") end
+    if ns.WhatsNewJoin(l, nx, "14.0.0") ~= false or #l ~= 2 then error("joined twice") end
+    local m = { { "14.0.1", { "b" } }, { "13.5.23", { "a" } } }
+    ns.WhatsNewJoin(m, nx, "14.0.1")
+    if m[2] ~= nx then error("not in version order") end
+    if ns.PatchNotesHaveTour({ { "13.5.23", { "a" } } }) ~= false or ns.PatchNotesHaveTour({ nx }) ~= true then error("the tour button's test is wrong") end
+    if type(ns.TOUR_14) ~= "table" or #ns.TOUR_14 ~= 4 then error("four tour steps") end
+    ns:LoadOptions()
+    for i, s in ipairs(ns.TOUR_14) do
+        local place = ns:WhatsNewTourPlace(s)
+        if place ~= s.places[1] or not ns:SettingsSection(place) then error("step " .. i .. " opens no settings section: " .. tostring(place)) end
+    end
+    if ns:WhatsNewTourPlace({ places = { "nowhere:Nothing" } }) ~= nil then error("an unknown place was opened") end
+    local w = ns:ShowPatchNotes({ nx }, 0)
+    if rawget(w, "hasTour") ~= true then error("no Take the tour for 14.0") end
+    ns:ShowPatchNotes({ { "13.5.23", { "a" } } }, 0)
+    if rawget(w, "hasTour") ~= false then error("Take the tour on a release without one") end
+    w:Hide()
+end)
 try("14.0: Starcut on the controls: its two switches are set up, and the controls follow them", function()
     for _, key in ipairs({ "starcutControls", "starcutMinimap" }) do
         if ns.defaults[key] ~= true then error(key .. " must start on") end

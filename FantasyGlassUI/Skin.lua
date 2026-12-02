@@ -3506,6 +3506,12 @@ function ns:ShowPatchNotes(entries, more)
         ns:Paint(notesWin.title, "SetTextColor", "@accent")
         local close = ns:CreateButton(notesWin, "X", 22, 22, function() notesWin:Hide() end)
         close:SetPoint("TOPRIGHT", -8, -8)
+        -- (14.0, Starcut 196) a release with a tour (its entry's `tour`) offers it beside the X
+        notesWin.tour = ns:CreateButton(notesWin, "Take the tour", 120, 22, function()
+            notesWin:Hide()
+            if ns.StartWhatsNewTour then ns:StartWhatsNewTour() end
+        end)
+        notesWin.tour:SetPoint("RIGHT", close, "LEFT", -6, 0)
         local area, sheet = ns:ScrollArea(notesWin, W - 46, H - 104)
         area:SetPoint("TOPLEFT", 18, -46)
         notesWin.area, notesWin.sheet, notesWin.lines, notesWin.contentW = area, sheet, {}, W - 46
@@ -3559,10 +3565,20 @@ function ns:ShowPatchNotes(entries, more)
     sheet:SetWidth(width)
     if notesWin.area.SetContentHeight then notesWin.area:SetContentHeight(math.max(1, -y)) end
     notesWin.all:SetShown(#entries < #ns.whatsNew)
+    notesWin.hasTour = ns.PatchNotesHaveTour(entries)
+    notesWin.tour:SetShown(notesWin.hasTour)
     notesWin:Show()
     return notesWin
 end
 ns.PatchNotesWindow = function() return notesWin end
+-- (14.0) Does one of these releases come with a tour (and is the tour there to take)?
+function ns.PatchNotesHaveTour(entries)
+    if not ns.StartWhatsNewTour then return false end
+    for _, e in ipairs(type(entries) == "table" and entries or {}) do
+        if type(e) == "table" and e.tour == true then return true end
+    end
+    return false
+end
 
 function ns:ShowTextWindow(title, text, toBottom, link, alt)
     if not textWin then
