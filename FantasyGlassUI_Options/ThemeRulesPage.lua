@@ -64,6 +64,7 @@ function O.ThemeRulesBlock(page, y)
         Did()
     end)
     add:SetPoint("LEFT", whenButton, "RIGHT", 10, 0)
+    if O.LabelWidth then add:SetWidth(math.min(736 - 340, math.max(230, O.LabelWidth(add) + 16))) end     -- (14.0: as wide as its label, to the page's edge)
     local hint = Text(11, "faint", 0, ay - 30, 720)
     hint:SetText(ns:Tr("The first rule that holds wins. A holiday's theme outranks them, nothing changes during a fight, and only themes of the family in use are worn."))
     if hint.SetWordWrap then hint:SetWordWrap(true) end

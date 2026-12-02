@@ -145,6 +145,18 @@ function ns.PlainText(fs, gold)
     if w then w[1], w[2], w[3], w[4] = r, g, b, gold and true or false else plain[fs] = { r, g, b, gold and true or false } end
     if ns.FollowShadow then ns.FollowShadow(fs) end
 end
+-- (14.0) The firm shadow under plain words on a bar (the power text, the XP and reputation text): black on a dark
+-- theme, readable on any bar color; on a light theme the one ns.ShadowFor gives (pale under dark words). Kept in
+-- step when the theme changes, as the words' color is, so a switch to or from a light theme needs no /reload.
+local firm = setmetatable({}, { __mode = "k" })
+function ns.PlainShadow(fs)
+    if type(fs) ~= "table" or not (fs.SetShadowOffset and fs.SetShadowColor) then return end
+    firm[fs] = true
+    local r, g, b, a, x, y = 0, 0, 0, 1, 1, -1
+    if ns.themeLight then r, g, b, a, x, y = ns.ShadowFor(fs) end
+    pcall(fs.SetShadowOffset, fs, x or 1, y or -1)
+    pcall(fs.SetShadowColor, fs, r, g, b, a)
+end
 ns:OnTheme(function()
     local function Near(x, y) return type(x) == "number" and not ns:IsSecret(x) and math.abs(x - y) < 0.01 end
     for fs, was in pairs(plain) do
@@ -156,4 +168,5 @@ ns:OnTheme(function()
             if ns.FollowShadow then ns.FollowShadow(fs) end
         end
     end
+    for fs in pairs(firm) do ns.PlainShadow(fs) end          -- (14.0: after the words' color, which the shadow follows)
 end)

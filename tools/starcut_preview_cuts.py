@@ -4,6 +4,7 @@
 # and a light ground, at real size and enlarged three times (for the pixels).
 #   python3 tools/starcut_preview_cuts.py OUTDIR        writes cuts.png
 import os, sys
+import numpy as np
 from PIL import Image, ImageDraw
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CUT = os.path.join(ROOT, 'FantasyGlassUI', 'Media', 'starcut', 'cut')
@@ -45,9 +46,28 @@ def sliced_mask(name, d, w, h):
     return out
 
 
+def game_resize(im, size):
+    """The picture drawn size x size pixels as the game draws it: sampled (bilinear) at each pixel's centre, as
+    tests/starcut_scales.py does. (PIL's resize averages every texel under a pixel when it shrinks, which smears a
+    one-pixel line in a 32- or 64-texel piece over two pixels at half strength: the dark spots where the soft
+    cut's inner line met the straight run were that, not the art.)"""
+    a = np.asarray(im.split()[3], dtype=np.float64)
+    n = a.shape[0]
+    t = np.clip((np.arange(size) + 0.5) / size * n - 0.5, 0, n - 1)
+    i0 = np.floor(t).astype(int)
+    i1 = np.minimum(i0 + 1, n - 1)
+    f = t - i0
+    rows = a[i0] * (1 - f)[:, None] + a[i1] * f[:, None]
+    out = rows[:, i0] * (1 - f)[None, :] + rows[:, i1] * f[None, :]
+    alpha = Image.fromarray(np.clip(out + 0.5, 0, 255).astype(np.uint8), 'L')
+    solid = Image.new('RGBA', (size, size), (255, 255, 255, 255))
+    solid.putalpha(alpha)
+    return solid
+
+
 def corners(img, name, d, x0, y0, w, h, rgb, alpha, which=(0, 1, 2, 3)):
     """A corner piece at each corner (flipped as the game's tex coords flip it), d x d, 2 pixels outside."""
-    base = load(name).resize((d, d), Image.BILINEAR)
+    base = game_resize(load(name), d)
     for i in which:
         p = base
         if i in (1, 3): p = p.transpose(Image.FLIP_LEFT_RIGHT)
