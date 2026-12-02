@@ -143,6 +143,62 @@ function ns:StartTour()
     if ns.Yes(InCombatLockdown()) then ns:Print("The tour waits until the fight is over."); return false end
     return ns:TourStep(1)
 end
+
+-- (14.0, Starcut 196, theme 96) What's new tour: "Take the tour" in the patch notes window opens the settings
+-- pages of 14.0 in turn, a card beside the window for each. `places`: the section, then the category if a later
+-- settings window has moved it.
+ns.TOUR_14 = {
+    { places = { "look:Themes", "look" }, title = "Themes, made over",
+      text = "Every theme redrawn, and many more. Search, favorites, light or dark, two side by side; make your own under Your own theme, and let Theme rules change it by time or place." },
+    { places = { "frames:Starcut", "frames" }, title = "Starcut",
+      text = "Frames, bars, buttons and windows cut like gems, in your theme's own shape. Try a preset here: Subtle, Classic or Ornate. /fgui starcut window switches it off for the window under the mouse." },
+    { places = { "chat:Chat", "chat" }, title = "Chat bubbles",
+      text = "Bubbles in your theme's shape, colored by the kind of speech. Press Test bubble to see them; /fgui bubbles hides them all until you type it again." },
+    { places = { "combat:Alerts and warnings", "combat" }, title = "Alerts",
+      text = "The game's alerts and raid warnings now wear your theme. Your own alerts for bag space, frame rate or gold: /fgui rules." },
+}
+-- The settings place a step opens: the first of its places the settings window knows (the first, unchecked,
+-- when it can't say), or nil.
+function ns:WhatsNewTourPlace(step)
+    if type(step) ~= "table" or type(step.places) ~= "table" then return nil end
+    if type(ns.SettingsSection) ~= "function" then return step.places[1] end
+    for _, id in ipairs(step.places) do
+        if ns:SettingsSection(id) or (ns.SettingsCategory and ns:SettingsCategory(id)) then return id end
+    end
+    return nil
+end
+function ns:WhatsNewTourStep(i)
+    local c = Callout()
+    local steps = ns.TOUR_14
+    if not i or i < 1 or i > #steps then c:Hide(); c.ring:Hide(); ns.whatsNewTourAt = nil; return false end
+    if ns.Yes(InCombatLockdown()) then
+        c:Hide(); c.ring:Hide(); ns.whatsNewTourAt = nil
+        ns:Print("The tour waits until the fight is over.")
+        return false
+    end
+    if not ns:LoadOptions() then return false end
+    local s = steps[i]
+    local place = ns:WhatsNewTourPlace(s)
+    if place then pcall(ns.ToggleConfig, ns, place) end
+    ns.whatsNewTourAt = i
+    c.step:SetText(format("%d / %d", i, #steps))
+    c.title:SetText(ns:Tr(s.title))
+    c.text:SetText(ns:Tr(s.text))
+    c:SetHeight(math.max(130, 76 + (c.text:GetStringHeight() or 40)))
+    c.next.text:SetText(ns:Tr(i < #steps and "Next" or "Done"))
+    c.back:SetShown(i > 1)
+    c.onNext = function() ns:WhatsNewTourStep(i + 1) end
+    c.onBack = function() ns:WhatsNewTourStep(i - 1) end
+    c.onClose = function() ns:WhatsNewTourStep(nil) end
+    -- the card beside the settings window (it stays on screen), or in the middle without one
+    c:ClearAllPoints(); c.ring:Hide()
+    local cfg = _G.FantasyGlassUIConfig
+    local okV, shown = pcall(function() return cfg and cfg:IsVisible() end)
+    if okV and ns.Yes(shown) then c:SetPoint("TOPLEFT", cfg, "TOPRIGHT", 12, -40) else c:SetPoint("CENTER", UIParent, "CENTER", 0, 60) end
+    c:Show()
+    return i
+end
+function ns:StartWhatsNewTour() return ns:WhatsNewTourStep(1) end
 do  -- the first time, after the setup is done
     local ev = CreateFrame("Frame")
     ev:RegisterEvent("PLAYER_ENTERING_WORLD")
