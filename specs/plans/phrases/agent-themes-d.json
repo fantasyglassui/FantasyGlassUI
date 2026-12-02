@@ -1,8 +1,8 @@
 {
-  "Alt-click: the theme picker": {},
-  "New in version %s": {},
-  "Version %s: new colors": {},
-  "Version %s: a new name": {},
-  "Planner and gold windows in your theme": {},
-  "The route planner and the gold window wear your theme (its panel, material and corners) instead of the calm dark look of the settings window.": {}
+ "Alt-click: the theme picker": ["Alt-Klick: die Themenauswahl", "Alt-clic : le sélecteur de thèmes", "Alt-clic: el selector de temas", "Alt-щелчок: выбор темы", "Alt-clique: o seletor de temas", "Alt-clic: il selettore dei temi", "Alt-클릭: 테마 선택기", "Alt-点击：主题选择器"],
+ "New in version %s": ["Neu in Version %s", "Nouveau dans la version %s", "Nuevo en la versión %s", "Новое в версии %s", "Novo na versão %s", "Nuovo nella versione %s", "%s 버전에 추가됨", "%s 版新增"],
+ "Version %s: new colors": ["Version %s: neue Farben", "Version %s : nouvelles couleurs", "Versión %s: colores nuevos", "Версия %s: новые цвета", "Versão %s: cores novas", "Versione %s: nuovi colori", "%s 버전: 새 색상", "%s 版：新配色"],
+ "Version %s: a new name": ["Version %s: ein neuer Name", "Version %s : un nouveau nom", "Versión %s: un nombre nuevo", "Версия %s: новое имя", "Versão %s: um nome novo", "Versione %s: un nuovo nome", "%s 버전: 새 이름", "%s 版：新名称"],
+ "Planner and gold windows in your theme": ["Planer- und Gold-Fenster in deinem Thema", "Fenêtres du planificateur et de l'or dans ton thème", "Ventanas del planificador y del oro en tu tema", "Окна планировщика и золота в твоей теме", "Janelas do planejador e do ouro no seu tema", "Finestre del pianificatore e dell'oro nel tuo tema", "플래너와 골드 창에 내 테마 적용", "规划和赚金窗口使用你的主题"],
+ "The route planner and the gold window wear your theme (its panel, material and corners) instead of the calm dark look of the settings window.": ["Der Routenplaner und das Gold-Fenster tragen dein Thema (seine Fläche, sein Material und seine Ecken) statt des ruhigen dunklen Looks des Einstellungsfensters.", "Le planificateur d'itinéraire et la fenêtre de l'or portent ton thème (son panneau, sa matière et ses coins) au lieu de l'aspect sombre et sobre de la fenêtre des réglages.", "El planificador de rutas y la ventana del oro llevan tu tema (su panel, material y esquinas) en lugar del aspecto oscuro y sobrio de la ventana de ajustes.", "Планировщик маршрута и окно золота носят твою тему (её панель, материал и углы) вместо спокойного тёмного вида окна настроек.", "O planejador de rotas e a janela do ouro usam o seu tema (painel, material e cantos) em vez do visual escuro e sóbrio da janela de configurações.", "Il pianificatore di percorsi e la finestra dell'oro vestono il tuo tema (pannello, materiale e angoli) invece dell'aspetto scuro e sobrio della finestra delle impostazioni.", "경로 플래너와 골드 창이 설정 창의 차분한 어두운 모양 대신 내 테마(패널, 재질, 모서리)를 입습니다.", "路线规划器和赚金窗口使用你的主题（面板、材质和边角），而不是设置窗口那种沉稳的深色外观。"]
 }

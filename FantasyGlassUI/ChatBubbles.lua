@@ -442,17 +442,26 @@ ns:NewModule("chatBubbles", function()
         local t = type(ns.themes) == "table" and ns.themes[ns.db.theme] or nil
         return type(t) == "table" and SEASONS[t.season] or nil
     end
-    -- (14.0, bubble idea 91) the commonest emotes, known by a word of the emote's line (English, German, French
-    -- and Spanish clients): its place in Media/bubble/emotes.tga, or nil. Only for emotes, never for speech.
+    -- (14.0, bubble idea 91) the commonest emotes, known by a word of the emote's line (English, German, French,
+    -- Spanish, Russian, Portuguese, Italian, Korean and Chinese clients): its place in Media/bubble/emotes.tga, or nil.
+    -- Only for emotes, never for speech.
     local EMOTE_WORDS = {
-        { "wave", "waves", "winkt", "salue", "saluda" },
-        { "laugh", "laughs", "giggle", "giggles", "lol", "rofl", "lacht", "kichert", "rit", "rigole", "r\195\173e" },
-        { "cheer", "cheers", "applaud", "applauds", "clap", "claps", "jubelt", "applaudiert", "klatscht", "acclame", "applaudit", "vitorea", "aplaude" },
-        { "dance", "dances", "tanzt", "danse", "baila" },
-        { "cry", "cries", "weep", "weeps", "sob", "sobs", "weint", "pleure", "llora" },
-        { "kiss", "kisses", "love", "loves", "hug", "hugs", "k\195\188sst", "kusshand", "liebt", "umarmt", "embrasse", "baiser", "besa", "beso", "abraza" },
-        { "sleep", "sleeps", "asleep", "yawn", "yawns", "schl\195\164ft", "g\195\164hnt", "endort", "b\195\162ille", "duerme", "bosteza" },
-        { "angry", "angrily", "glare", "glares", "growl", "growls", "rude", "w\195\188tend", "knurrt", "col\195\168re", "grogne", "gru\195\177e" },
+        { "wave", "waves", "winkt", "salue", "saluda",
+          "\208\188\208\176\209\136\208\181\209\130", "acena", "saluta", "\237\157\148\235\147\173\235\139\136\235\139\164", "\230\140\165\230\137\139" },
+        { "laugh", "laughs", "giggle", "giggles", "lol", "rofl", "lacht", "kichert", "rit", "rigole", "r\195\173e",
+          "\209\129\208\188\208\181\209\145\209\130\209\129\209\143", "\209\129\208\188\208\181\208\181\209\130\209\129\209\143", "\209\133\208\184\209\133\208\184\208\186\208\176\208\181\209\130", "ri", "gargalha", "ride", "ridacchia", "\236\155\131\236\138\181\235\139\136\235\139\164", "\237\130\165\237\130\165\234\177\176\235\166\189\235\139\136\235\139\164", "\229\164\167\231\172\145", "\231\172\145" },
+        { "cheer", "cheers", "applaud", "applauds", "clap", "claps", "jubelt", "applaudiert", "klatscht", "acclame", "applaudit", "vitorea", "aplaude",
+          "\208\187\208\184\208\186\209\131\208\181\209\130", "\208\176\208\191\208\187\208\190\208\180\208\184\209\128\209\131\208\181\209\130", "\209\133\208\187\208\190\208\191\208\176\208\181\209\130", "comemora", "vibra", "esulta", "applaude", "acclama", "\237\153\152\237\152\184\237\149\169\235\139\136\235\139\164", "\235\176\149\236\136\152\235\165\188", "\230\172\162\229\145\188", "\233\188\147\230\142\140" },
+        { "dance", "dances", "tanzt", "danse", "baila",
+          "\209\130\208\176\208\189\209\134\209\131\208\181\209\130", "dan\195\167a", "balla", "danza", "\236\182\164\236\157\132", "\236\182\165\235\139\136\235\139\164", "\232\183\179\232\136\158" },
+        { "cry", "cries", "weep", "weeps", "sob", "sobs", "weint", "pleure", "llora",
+          "\208\191\208\187\208\176\209\135\208\181\209\130", "\209\128\209\139\208\180\208\176\208\181\209\130", "chora", "piange", "\236\155\129\235\139\136\235\139\164", "\237\157\144\235\138\144\235\130\141\235\139\136\235\139\164", "\229\147\173\230\179\163", "\229\147\173" },
+        { "kiss", "kisses", "love", "loves", "hug", "hugs", "k\195\188sst", "kusshand", "liebt", "umarmt", "embrasse", "baiser", "besa", "beso", "abraza",
+          "\209\134\208\181\208\187\209\131\208\181\209\130", "\208\190\208\177\208\189\208\184\208\188\208\176\208\181\209\130", "\208\191\208\190\209\134\208\181\208\187\209\131\208\185", "\208\187\209\142\208\177\208\184\209\130", "beija", "abra\195\167a", "beijo", "ama", "bacia", "abbraccia", "bacio", "\237\130\164\236\138\164\235\165\188", "\237\143\172\236\152\185\237\149\169\235\139\136\235\139\164", "\234\187\180\236\149\136\236\138\181\235\139\136\235\139\164", "\228\186\178\229\144\187", "\230\139\165\230\138\177", "\233\163\158\229\144\187" },
+        { "sleep", "sleeps", "asleep", "yawn", "yawns", "schl\195\164ft", "g\195\164hnt", "endort", "b\195\162ille", "duerme", "bosteza",
+          "\209\129\208\191\208\184\209\130", "\208\183\208\176\209\129\209\139\208\191\208\176\208\181\209\130", "\208\183\208\181\208\178\208\176\208\181\209\130", "dorme", "boceja", "adormece", "sbadiglia", "addormenta", "\236\158\160\235\147\173\235\139\136\235\139\164", "\237\149\152\237\146\136\237\149\169\235\139\136\235\139\164", "\237\149\152\237\146\136\236\157\132", "\231\157\161\232\167\137", "\230\137\147\229\147\136\230\172\160" },
+        { "angry", "angrily", "glare", "glares", "growl", "growls", "rude", "w\195\188tend", "knurrt", "col\195\168re", "grogne", "gru\195\177e",
+          "\208\183\208\187\208\184\209\130\209\129\209\143", "\209\129\208\181\209\128\208\180\208\184\209\130\209\129\209\143", "\209\129\208\181\209\128\208\180\208\184\209\130\208\190", "\209\128\209\139\209\135\208\184\209\130", "zangado", "zangada", "rosna", "irritado", "irritada", "arrabbiato", "arrabbiata", "arrabbia", "ringhia", "\237\153\148\235\165\188", "\236\156\188\235\165\180\235\160\129\234\177\176\235\166\189\235\139\136\235\139\164", "\235\133\184\235\160\164\235\180\133\235\139\136\235\139\164", "\231\148\159\230\176\148", "\230\132\164\230\128\146", "\230\128\146\232\167\134" },
     }
     local emoteOf = {}
     for i, words in ipairs(EMOTE_WORDS) do for _, w in ipairs(words) do emoteOf[w] = i end end
