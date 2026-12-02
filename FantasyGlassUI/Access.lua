@@ -11,11 +11,12 @@ local Secret = function(v) return ns:IsSecret(v) end
 -- /fgui read tooltip | quest | whisper picks one.
 -- (the ready-check tick a finished objective ends in, Guide.lua: said as a word, since a texture is not read)
 local TICK = "|T[Ii]nterface\\[Rr]aid[Ff]rame\\[Rr]eady[Cc]heck%-[Rr]eady[^|]*|t"
+local GEM_TICK = "|T[^|]*\\starcut\\gem_check[^|]*|t"           -- (14.0: the same tick as a Starcut gem, ns.GemTick)
 local function Plain(text)
     if type(text) ~= "string" or Secret(text) then return nil end
-    if text:find(TICK) then
+    if text:find(TICK) or text:find(GEM_TICK) then
         local word = tostring(ns:Tr("done")):gsub("%%", "%%%%")
-        text = text:gsub(TICK, " " .. word)
+        text = text:gsub(TICK, " " .. word):gsub(GEM_TICK, " " .. word)
     end
     text = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", ""):gsub("|A.-|a", ""):gsub("|H.-|h(.-)|h", "%1"):gsub("|n", " ")
     text = text:gsub("%s+", " "):gsub("^ ", ""):gsub(" $", "")
