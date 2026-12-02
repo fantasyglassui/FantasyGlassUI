@@ -47,6 +47,7 @@ ns.settingRows = {
     barScale  = { kind = "slider", label = "Action bar size %", min = 70, max = 140, step = 5, apply = After("ApplyBarScale"), desc = "The size of every action bar. Each bar can be sized again on its own, below." },
     chatBg    = { kind = "slider", label = "Chat background %", min = 0, max = 80, step = 5, apply = After("ApplyChatBackground"), desc = "How dark the chat background is. 0 is none." },
     bubbleFont = { kind = "slider", label = "Chat bubble text size", min = 9, max = 20, step = 1, desc = "The size of the text in chat bubbles." },
+    bubbleAlpha = { kind = "slider", label = "Chat bubble background %", min = 20, max = 100, step = 5, desc = "How solid the pane behind a chat bubble's words is. The rim and the words stay as they are." },
     infobarBg = { kind = "slider", label = "Info bar background %", min = 0, max = 100, step = 5, apply = After("ApplyInfoBarBg"), desc = "How dark the info bar's background is. 0 is none." },
     panelAlpha = { kind = "slider", label = "HUD panel opacity %", min = 40, max = 100, step = 2, apply = After("Retheme"), desc = "How solid the panels on your screen are: unit frames, bars, minimap." },
     windowAlpha = { kind = "slider", label = "Window opacity %", min = 60, max = 100, step = 1, apply = After("Retheme"), desc = "How solid windows are: bags, these settings, lists." },
@@ -197,7 +198,7 @@ ns.settingsCategories = {
         { title = "Progress", blocks = { { rule = "checklist" } } },
     } },
     { id = "chat", title = "Chat and people", desc = "Chat, whispers, what tooltips say about players, and the people you meet.", sections = {
-        { title = "Chat", rows = { "chatBg", "bubbleFont" }, blocks = { { list = "keywords" } } },
+        { title = "Chat", rows = { "chatBg", "bubbleFont", "bubbleAlpha" }, blocks = { { list = "keywords" } } },
         { title = "Whispers and invites" }, { title = "Player tooltips" }, { title = "People" },
     } },
     { id = "auto", title = "Done for you", desc = "Small jobs done by themselves, and the game's own settings set for you.", sections = {
@@ -253,7 +254,7 @@ local PLACE = {
     ["Quests and map › Info bar"] = { "infobar", "infobarExtras", "infobarPlugins", "clock12", "clockServer" },
     ["Quests and map › World map and travel"] = { "mapCoords", "mapGroup", "smallMap", "mapWindowed", "flightTimer" },
     ["Quests and map › Progress"] = { "goalsPanel", "loginBriefing", "weeklyRecap", "milestones", "lifetimeStats", "holidayJobs", "repFollow" },
-    ["Chat and people › Chat"] = { "chat", "chatSkin", "chatExtras", "chatClassColors", "chatHighlight", "chatNameSound", "chatHistory", "chatEditTop", "chatButtons", "chatBubbles", "bubbleNames", "bubbleMotion", "bubbleNameGlow", "bubbleQuietRepeats", "bubbleBossBig", "bubbleCombatQuiet", "bubbleKeywords", "bubbleCalls", "bubbleLetters", "bubbleMarkers", "bubbleFriends", "bubbleLanguage", "bubbleOwnBar", "chatKeywords", "chatSpam", "shortCommands" },
+    ["Chat and people › Chat"] = { "chat", "chatSkin", "chatExtras", "chatClassColors", "chatHighlight", "chatNameSound", "chatHistory", "chatEditTop", "chatButtons", "chatBubbles", "bubbleNames", "bubbleMotion", "bubbleNameGlow", "bubbleQuietRepeats", "bubbleBossBig", "bubbleCombatQuiet", "bubbleKeywords", "bubbleCalls", "bubbleLetters", "bubbleMarkers", "bubbleFriends", "bubbleLanguage", "bubbleOwnBar", "bubbleRepeatCount", "bubbleClassName", "bubbleEmoteSoft", "bubbleIgnored", "bubbleHideCombat", "bubbleHideRaid", "bubbleHideCity", "chatKeywords", "chatSpam", "shortCommands" },
     ["Chat and people › Whispers and invites"] = { "whisperWindow", "chatNames", "autoInvite", "whisperInvite", "whisperInviteAll", "declineDuels" },
     ["Chat and people › Player tooltips"] = { "playerTips", "tipTitle", "tipRealm", "tipGuild", "tipGuildRank", "tipLevel", "tipFaction", "tipPvP", "tipHealthBar", "tipTarget", "tipRole", "tipFriend", "tipHealth", "tipCombatHide" },
     ["Chat and people › People"] = { "friendColors", "playerNotes", "recentMates", "groupNotices", "guildNotices" },

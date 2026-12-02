@@ -305,6 +305,14 @@ ns.defaults = {
     bubbleFriends    = true,        -- (14.0) a small star before a friend's or guildmate's name on its bubble
     bubbleLanguage   = true,        -- (14.0) a line in a language you don't speak says which ("speaks Orcish")
     bubbleOwnBar     = true,        -- (14.0) your own bubbles carry an accent bar on the right
+    bubbleHideCombat = false,       -- (14.0) no chat bubbles at all while you are in a fight
+    bubbleHideRaid   = false,       -- (14.0) no chat bubbles while you are in a raid group
+    bubbleHideCity   = false,       -- (14.0) no chat bubbles in cities and inns (where you rest)
+    bubbleIgnored    = true,        -- (14.0) bubbles of players on your ignore list are hidden
+    bubbleRepeatCount = true,       -- (14.0) a line said again within a minute carries "x2", "x3"
+    bubbleClassName  = false,       -- (14.0) the speaker's class in words after their name ("Mage")
+    bubbleEmoteSoft  = true,        -- (14.0) an emote's bubble is a little see-through, its words in a softer color
+    bubbleAlpha      = 100,         -- (14.0) how solid the pane behind a bubble's words is, percent
     speakDirections  = false,       -- (14.0) the guide's and the waypoint's directions said aloud ("Turn left, 120 yards")
     contrastArrow    = false,       -- (14.0) a bright yellow, black-edged arrow and a thick yellow route line on the map
     seasonalThemes   = false,       -- (14.0) during a holiday, its theme; afterwards yours again (themeBeforeSeason)
@@ -2841,6 +2849,8 @@ ns.helpLines = {
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
     { "/fgui heard", "the last 20 lines said nearby, with the time" },
+    { "/fgui heard <word>", "only the lines said nearby with that word (\"copy\": all of them in a window to copy)" },
+    { "/fgui bubbles", "hide every chat bubble until you type it again (subtle, normal or loud: a preset)" },
     { "/fgui invword <word>", "the word a whisper must be for an invite (see \"Invite by whisper\")" },
     { "/fgui send <name> layout", "send your layout (or profile, or theme) to another player who has the add-on" },
     { "/fgui pack", "your whole UI (profile, layout, theme, bars, mail rules) in one string to share" },
@@ -2984,7 +2994,8 @@ ns.toolCommands = {
     hidebuff = function(t) ns:ListCommand("auraHide", t, "Hidden buffs") end,
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
-    heard = function() ns:ShowHeard() end,
+    heard = function(t) ns:ShowHeard(t) end,
+    bubbles = function(t) ns:BubblesCommand(t) end,
     execute = function(t) ns:ExecuteCommand(t) end,
     mount = function() ns:MountUp() end,
     note = function(t) ns:NoteCommand(t) end,
