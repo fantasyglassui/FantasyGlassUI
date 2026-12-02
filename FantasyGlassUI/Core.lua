@@ -468,6 +468,12 @@ ns.defaults = {
     starcutOutline = "HAIRLINE",    -- (14.0) the line inside a Starcut window's rim: SINGLE (none), HAIRLINE (in the accent) or DOUBLE (in the rim's color)
     starcutGems = true,             -- (14.0) Starcut gem moments on your diamond: rares near, rare loot, new and finished quests, a fight, money counted up
     starcutFacetLight = false,      -- (14.0) a soft light on the Starcut diamonds by the game's clock, leaning toward the mouse pointer
+    starcutDiamond = 100,           -- (14.0) the size of the Starcut diamond portraits, % of what the frame's height gives (70 to 140)
+    starcutZoom = 100,              -- (14.0) how far the picture in a Starcut diamond is zoomed in, % (100 to 150)
+    starcutRaceArt = false,         -- (14.0) a player's Starcut diamond shows their race's picture
+    starcutBadges = false,          -- (14.0) the level and a PvP flag as small badges on the Starcut diamonds
+    starcutThreatRing = false,      -- (14.0) a light round a Starcut diamond's edge while its unit has aggro
+    starcutGlowAccent = false,      -- (14.0) the glow round Starcut bars in your accent, not the bar's own color
     chatHighlight    = true,        -- pick out your name when someone else says it in chat
     chatNameSound    = false,       -- and play a sound
     infobarParts     = {},          -- info bar pieces switched off: [piece] = false (absent = shown)

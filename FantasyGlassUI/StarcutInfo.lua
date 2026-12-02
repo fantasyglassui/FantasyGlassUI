@@ -72,8 +72,14 @@ function ns.AuraTimed(a)
     return d > 0
 end
 -- How much larger than the rest of its row an icon is drawn: a boss's debuff stands out.
+-- (14.0, idea 147) and an important one a little larger: one the game itself marks to show on every nameplate
+-- (stuns, fears and other crowd control, and the debuffs an encounter wants seen)
+function ns.AuraIsImportant(a) return type(a) == "table" and ns.Is(a.nameplateShowAll, true) end
 function ns.AuraScale(a, debuff, frames)
-    if debuff and ns.StarcutAurasOn(frames ~= false) and ns.AuraIsBoss(a) then return 1.3 end
+    if debuff and ns.StarcutAurasOn(frames ~= false) then
+        if ns.AuraIsBoss(a) then return 1.3 end
+        if ns.AuraIsImportant(a) then return 1.15 end
+    end
     return 1
 end
 

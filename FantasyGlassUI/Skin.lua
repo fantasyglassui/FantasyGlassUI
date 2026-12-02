@@ -4493,6 +4493,10 @@ local function ScTint(bar, alpha)
     local g = bar and bar.sc and bar.sc.glow
     if not g or not g:IsShown() then return end
     local ok, r, gg, b = pcall(bar.GetStatusBarColor, bar)
+    if ns.db and ns.db.starcutGlowAccent and ns.theme and ns.theme.accent then      -- (14.0, idea 42: the glow in your accent)
+        local a = ns.theme.accent
+        ok, r, gg, b = true, a[1], a[2], a[3]
+    end
     if ok and type(r) == "number" then g:SetVertexColor(r, gg, b, math.min(1, (alpha or 0.5) * ns.StarcutGlowShare())) end
 end
 ns.StarcutTint = ScTint
