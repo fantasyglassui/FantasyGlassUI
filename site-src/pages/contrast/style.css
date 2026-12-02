@@ -1,0 +1,44 @@
+/* Theme contrast (14.0): the three bars, and the table of every theme with its numbers. */
+.page-head .lede { color: var(--text); }
+.ok-line { margin: 4px 0 0; color: var(--text); }
+.bars, .all { margin: 34px 0 0; }
+.bars h2, .all h2 { font-size: 1.6rem; margin-bottom: 12px; }
+.bars dl { display: grid; gap: 14px; margin: 0 0 14px; }
+.bars dl > div { border-left: 3px solid var(--gold); padding: 2px 0 2px 14px; }
+.bars dt { font-weight: 700; color: var(--text); }
+.bars dd { margin: 2px 0 0; color: var(--dim); }
+.how { color: var(--dim); margin: 0 0 10px; max-width: 75ch; }
+.all { padding-bottom: 40px; }
+.ctable { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ctable th, .ctable td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+.ctable thead th { border-bottom: 2px solid var(--line); padding: 0; }
+.ctable thead button { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 6px 10px; background: none; border: 0;
+  color: var(--gold); font: 700 .92rem/1.2 var(--body); text-align: left; cursor: pointer; }
+.ctable thead button:hover { color: var(--gold-hover); text-decoration: underline; }
+.ctable thead button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.ctable thead .num button { justify-content: flex-end; text-align: right; }
+.arrow { display: inline-block; width: 0; height: 0; border: 5px solid transparent; opacity: .35; border-top-color: currentColor; margin-top: 5px; }
+[aria-sort="ascending"] .arrow { opacity: 1; border-top-color: transparent; border-bottom-color: currentColor; margin: 0 0 5px; }
+[aria-sort="descending"] .arrow { opacity: 1; }
+.ctable td.n { text-align: right; white-space: nowrap; color: var(--text); }
+.ctable td.low { font-weight: 700; color: var(--danger, var(--text)); }
+.ctable td.fam { color: var(--dim); }
+.ctable tbody th { font-weight: 400; }
+.cn { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cs { flex: none; display: grid; place-items: center; width: 46px; height: 34px; border: 2px solid; position: relative;
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px); }
+.cs b { font: 700 .95rem/1 var(--display); }
+.cs i { position: absolute; left: 8px; right: 8px; bottom: 5px; height: 3px; }
+.ct { display: grid; min-width: 0; }
+.ct a { font-weight: 600; overflow-wrap: anywhere; }
+.ct small { color: var(--faint); font-size: .82rem; line-height: 1.3; }
+.ctable tbody tr:hover { background: var(--band); }
+.more { margin-top: 18px; }
+@media (max-width: 640px) {
+  .ctable .fam { display: none; }
+  .ctable th, .ctable td { padding: 7px 5px; }
+  .ctable thead button { padding: 6px 4px; font-size: .84rem; gap: 3px; }
+  .cs { width: 36px; height: 30px; }
+  .cs b { font-size: .8rem; }
+  .cn { gap: 7px; }
+}

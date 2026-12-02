@@ -27,6 +27,7 @@ belongs to the team that fills it. **One page is one folder, and nobody edits an
 | Theme gallery (14.0) | `pages/gallery/` (`gallery.json` holds the themes; `media.json` the theme of the month, pictures and videos) | `/gallery/` | `/de/gallery/` | W3 |
 | Studio layouts (14.0, the community marketplace) | `pages/marketplace/` (`catalog.json` holds the codes; `catalog.py` checks them, as strictly as the add-on) | `/marketplace/` | `/de/marketplace/` | W3 |
 | Help with translations (14.0) | `pages/translate/` (reads `FantasyGlassUI_Locales/Locales.lua`; needs lupa) | `/translate/` | `/de/translate/` | W3 |
+| Theme contrast (14.0, hidden: not in the top row; linked from the Themes page and the gallery's guide) | `pages/contrast/` (the numbers from `FantasyGlassUI/Core.lua` through `tests/theme_quality.py`, at build time) | `/contrast/` | `/de/contrast/` | W2 |
 | Plan page | `plan/` (`plan_page.py`) | `/plan/` (every language inside it) | | W3 |
 
 The languages are en, de, fr, es, ru, pt, it, ko and zh (`/de/`, `/fr/` ... `/zh/`). The list of pages, their
@@ -96,6 +97,15 @@ empty cue list (`"cues": []`), and while it is empty no caption file and no `<tr
   `"url"` is filled in (a `"file"` in `site/video/` also plays it on the page). The press kit shows the same pictures,
   and the animated Starcut banner (`pages/press/files/`, the SVG by hand, the GIF by the same tool). An image card of
   any theme is drawn in the browser (`script.js`, canvas to PNG). There is no voting: the site has no server.
+- Theme contest (14.0, on the gallery, `#contest`): a prompt for each month in `media.json` (`"contest"`, by month
+  number, the same every year; the build shows its month's, the page the reader's). Entries are posted in #themes on
+  Discord; the owner adds the month's winner to `gallery.json` like any entry, with `"contest": "YYYY-MM"` (the month it
+  won), and its card gets a Contest winner badge with that month's prompt, and a line under Winners. No server, no voting.
+- Theme contrast (14.0, `pages/contrast/`): every theme with fixed colors in `site/data.js`, with its words, quieter
+  words and rim against the panel, worked out at build time from the add-on's own colors by `tests/theme_quality.py`
+  (the same sums as the release check); the table sorts in the browser. The Themes page's maker (14.0) also makes a
+  theme from a picture (read in the browser on a canvas, never uploaded) and shows its preview with Starcut (the
+  family's corner cut and a gem, with a switch).
 - Studio layouts (14.0, `pages/marketplace/`): reviewed codes for the add-on's Studio, a dashboard layout (`FGN1;L;...`)
   or an animation (`FGN1;A;...`), pasted in the game in `/fgui nexus` (the Community marketplace window, which prints this
   page's address). Its own page, linked both ways with the theme gallery. Every entry in `catalog.json` is checked by

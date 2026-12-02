@@ -188,8 +188,27 @@
     var round = function (c) { return c.map(function (v) { return Math.round(v * 10000) / 10000; }); };
     return "SUIT1!" + encode({ name: cleanName(mk.name), panel: round(rgb01(mk.panel)), rim: round(rgb01(mk.rim)), accent: round(rgb01(mk.accent)), style: STYLE[mk.f] });
   }
+  // (14.0, Starcut idea 293) the preview with Starcut on: the family's corner cut, the rim along it, and a gem set in
+  // the rim (Glass with studs, Fantasy with gold points, Celestial with stars), as the add-on draws its frames
+  var starcut = true;
+  function gem(t) {
+    var f = t.f, ac = t.ac || "#f0c66b", bd = t.bd || "#4a4f63", x = "";
+    if (f === "Fantasy") x = '<path d="M20 0 l4 5 -4 5 -4 -5Z M20 46 l4 5 -4 5 -4 -5Z" fill="' + ac + '"/>';
+    else if (f === "Celestial") x = '<path d="M5 6 l1.2 3.3 3.3 1.2 -3.3 1.2 -1.2 3.3 -1.2 -3.3 -3.3 -1.2 3.3 -1.2Z M35 44 l1 2.8 2.8 1 -2.8 1 -1 2.8 -1 -2.8 -2.8 -1 2.8 -1Z" fill="' + (t.tx || "#e8ecff") + '"/>';
+    else x = '<ellipse cx="20" cy="4" rx="3" ry="4" fill="' + bd + '"/><ellipse cx="20" cy="52" rx="3" ry="4" fill="' + bd + '"/>';
+    return '<svg class="sc-gem" viewBox="0 0 40 56" aria-hidden="true" focusable="false">' + x +
+      '<path d="M20 8 L36 28 L20 48 L4 28Z" fill="' + shade(bd, -.45) + '" stroke="' + bd + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M20 12 L32 28 L20 44 L8 28Z" fill="' + ac + '"/>' +
+      '<path d="M20 12 L32 28 L20 28Z" fill="#fff" fill-opacity=".42"/><path d="M20 12 L8 28 L20 28Z" fill="#fff" fill-opacity=".16"/>' +
+      '<path d="M8 28 L20 44 L20 28Z" fill="#000" fill-opacity=".28"/></svg>';
+  }
+  function demo(t) {
+    if (!starcut) return pane(t);
+    return '<div class="sc-demo sc-' + t.f.toLowerCase() + '" style="--r:' + (t.bd || "#4a4f63") + ';--a:' + (t.ac || "#f0c66b") + '"><div class="sc-frame">' + pane(t) + "</div>" + gem(t) + "</div>";
+  }
   function drawMaker() {
-    $("mkpane").innerHTML = pane(makerTheme());
+    $("mkpane").innerHTML = demo(makerTheme());
+    $("mksc").setAttribute("aria-checked", String(starcut)); $("mksc").textContent = starcut ? L("Starcut on") : L("Starcut off");
     $("mkfam").innerHTML = ["Glass", "Fantasy", "Celestial"].map(function (f) { return '<button class="chip cut" type="button" data-mf="' + f + '" aria-pressed="' + (f === mk.f) + '">' + L(f) + "</button>"; }).join("");
     ["panel", "rim", "accent"].forEach(function (k) { $("mk" + k).value = mk[k]; $("mk" + k + "hex").textContent = mk[k].toUpperCase(); });
     $("mkcode").value = makerCode();
@@ -199,6 +218,7 @@
       (low ? '<b class="low">' + esc(L("Hard to read: our own themes keep words at 7:1 and the rim at 2.5:1 or more.")) + "</b>" : "");
     $("mkcheck").classList.toggle("low", low);
   }
+  $("mksc").addEventListener("click", function () { starcut = !starcut; drawMaker(); });
   ["panel", "rim", "accent"].forEach(function (k) { $("mk" + k).addEventListener("input", function () { mk[k] = this.value; drawMaker(); }); });
   $("mkname").addEventListener("input", function () { mk.name = this.value; drawMaker(); });
   $("mkfam").addEventListener("click", function (ev) { var b = ev.target.closest("[data-mf]"); if (!b) return; mk.f = b.getAttribute("data-mf"); drawMaker(); });
@@ -226,6 +246,81 @@
     } catch (e) { msg.textContent = L("That isn't a theme code (they start with SUIT1!)."); return false; }
   }
   $("mkin").addEventListener("input", function () { loadCode(this.value.trim()); });
+  // (14.0, theme idea 186) a theme from a picture: the browser reads the picture's pixels here (a canvas; nothing is
+  // uploaded), finds its main colors and suggests a panel, rim and accent that pass the maker's checks: words 7:1 on a
+  // dark panel in the picture's main hue, a rim of 2.5:1 (aimed at 3:1) and an accent of 4.5:1 that stands out.
+  function hsl2hex(h, s, l) {
+    h = ((h % 360) + 360) % 360; s = Math.max(0, Math.min(1, s)); l = Math.max(0, Math.min(1, l));
+    var c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2, r;
+    r = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    return hex01(r.map(function (v) { return v + m; }));
+  }
+  function hslOf(c) {
+    var r = c[0], g = c[1], b = c[2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2, h = 0;
+    var s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+    if (d) h = mx === r ? 60 * (((g - b) / d) % 6) : mx === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4);
+    return [(h + 360) % 360, s, l];
+  }
+  function hueGap(a, b) { var d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; }
+  // the picture's colors in buckets (16 steps a channel), biggest first: [{ c: [r, g, b] 0-1, n: share 0-1, h, s, l }]
+  function paletteOf(px) {
+    var box = {}, total = 0;
+    for (var i = 0; i < px.length; i += 4) {
+      if (px[i + 3] < 128) continue;                        // (see-through pixels are not the picture's colors)
+      var k = (px[i] >> 4) << 8 | (px[i + 1] >> 4) << 4 | (px[i + 2] >> 4), b = box[k] || (box[k] = [0, 0, 0, 0]);
+      b[0] += px[i]; b[1] += px[i + 1]; b[2] += px[i + 2]; b[3]++; total++;
+    }
+    return Object.keys(box).map(function (k) {
+      var b = box[k], c = [b[0] / b[3] / 255, b[1] / b[3] / 255, b[2] / b[3] / 255], q = hslOf(c);
+      return { c: c, n: b[3] / Math.max(1, total), h: q[0], s: q[1], l: q[2] };
+    }).sort(function (a, b) { return b.n - a.n; });
+  }
+  function themeFromPalette(pal) {
+    if (!pal.length) return null;
+    // the panel: the main color, made dark (never darker than needed to hold words at 7:1 and to stay a color)
+    var base = pal[0], ps = Math.min(base.s, 0.55) * (base.s < 0.08 ? 0 : 1), panel, l, tx;
+    tx = hex01(mk.f === "Fantasy" ? [.90, .87, .80] : [.93, .95, .98]);      // (makerTheme's words on a dark panel)
+    for (l = 0.13; l > 0.02; l -= 0.01) { panel = hsl2hex(base.h, ps, l); if (contrast(tx, panel) >= 7.5) break; }
+    // the accent: the most telling bright color (common and colorful), lifted until it stands out at 4.5:1
+    var best = null, score = -1;
+    pal.forEach(function (p) { var v = Math.sqrt(p.n) * (p.s * p.s + 0.02) * (p.l > 0.12 && p.l < 0.92 ? 1 : 0.3); if (v > score) { score = v; best = p; } });
+    var as = best.s < 0.12 ? 0.08 : Math.max(best.s, 0.6), accent = hsl2hex(best.h, as, Math.max(best.l, 0.55));
+    for (l = Math.max(best.l, 0.55); contrast(accent, panel) < 4.5 && l < 0.95; l += 0.02) accent = hsl2hex(best.h, as, l);
+    // the rim: a second color of the picture (another hue than the panel, if it has one), quiet, at 3:1 to the panel
+    var second = null;
+    for (var i = 1; i < pal.length && !second; i++) if (pal[i].n > 0.02 && pal[i].s > 0.08 && hueGap(pal[i].h, base.h) > 25 && pal[i] !== best) second = pal[i];
+    var rp = second || base, rs = Math.min(rp.s, 0.45), rim = hsl2hex(rp.h, rs, 0.3);
+    for (l = 0.3; contrast(rim, panel) < 3 && l < 0.9; l += 0.02) rim = hsl2hex(rp.h, rs, l);
+    return { panel: panel, rim: rim, accent: accent };
+  }
+  function pictureName(file) {
+    var n = String(file && file.name || "").replace(/\.[a-z0-9]+$/i, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+    return cleanName(n ? n.charAt(0).toUpperCase() + n.slice(1) : "My theme");
+  }
+  function fromPicture(file) {
+    var msg = $("mkimgmsg"), view = $("mkimgview");
+    if (!file) return;
+    if (file.type && file.type.indexOf("image/") !== 0) { msg.textContent = L("That file isn't a picture this browser can read."); return; }
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      URL.revokeObjectURL(url);
+      var w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, 64 / Math.max(w, h, 1)), c, px, t;
+      try {
+        view.width = Math.max(1, Math.round(w * k)); view.height = Math.max(1, Math.round(h * k));
+        c = view.getContext("2d"); c.clearRect(0, 0, view.width, view.height); c.drawImage(img, 0, 0, view.width, view.height);
+        px = c.getImageData(0, 0, view.width, view.height).data;
+      } catch (e) { msg.textContent = L("That file isn't a picture this browser can read."); return; }
+      t = themeFromPalette(paletteOf(px));
+      if (!t) { msg.textContent = L("That file isn't a picture this browser can read."); return; }
+      mk.panel = t.panel; mk.rim = t.rim; mk.accent = t.accent; mk.name = pictureName(file); $("mkname").value = mk.name;
+      view.hidden = false; drawMaker();
+      msg.textContent = L("Made from your picture: the panel, rim and accent pass the contrast checks. Change any you like.");
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); msg.textContent = L("That file isn't a picture this browser can read."); };
+    img.src = url;
+  }
+  $("mkimgbtn").addEventListener("click", function () { $("mkimg").click(); });
+  $("mkimg").addEventListener("change", function () { fromPicture(this.files && this.files[0]); this.value = ""; });
   // links to a theme or to a made theme: fantasyglassui.com/themes/?theme=celestial-polaris, ?code=SUIT1!...#maker
   function slug(t) { return (t.f + "-" + t.n).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
   function pageUrl() { return FG.site.replace(/\/$/, "") + FG.url("themes/"); }

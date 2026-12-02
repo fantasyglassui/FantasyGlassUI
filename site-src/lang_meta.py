@@ -39,6 +39,8 @@ PAGES = [
     {"slug": "marketplace", "nav": "Studio layouts", "top": False, "foot": True, "desc": "Dashboard layouts and animation settings for the Studio of Fantasy Glass UI, each a short code to copy into the game, checked before it goes up."},
     {"slug": "translate", "nav": "Help with translations", "top": False, "foot": True, "desc": "Every phrase of Fantasy Glass UI in its eight other languages, which ones still read in English, and how to send a better translation."},
     {"slug": "map", "nav": "World map", "desc": "Kalimdor and the Eastern Kingdoms of WoW Forever in one map to drag and zoom, from the game's own zone maps."},
+    # (14.0) hidden: linked from the Themes page and the gallery's theme maker's guide
+    {"slug": "contrast", "nav": "Theme contrast", "top": False, "desc": "How readable every theme of Fantasy Glass UI is: its words, its quieter words and its rim against the panel, measured, in a table to sort."},
 ]
 LANG_NAMES = {"en": "English", "de": "Deutsch", "fr": "Français", "es": "Español", "ru": "Русский", "pt": "Português", "it": "Italiano", "ko": "한국어", "zh": "中文"}
 # the structured data on Home (search engines read it); the theme count is filled in by the build
