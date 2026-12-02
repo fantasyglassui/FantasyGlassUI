@@ -84,6 +84,7 @@ ns:NewModule("auraBars", function()
             end)
             b:SetScript("OnLeave", function() GameTooltip:Hide() end)
             holder.buttons[i] = b
+            if ns.StarcutAura then ns:StarcutAura(b, { icon = b.icon, cooldown = b.cd, count = b.count, numbers = true }) end     -- (14.0)
             return b
         end
 
@@ -101,6 +102,10 @@ ns:NewModule("auraBars", function()
                     local c = e.charges
                     if not Secret(c) and type(c) == "number" and c > 1 then b.count:SetText(c) else b.count:SetText("") end
                     b.suiBorder:SetBackdropBorderColor(0.64, 0.36, 0.95, 1)        -- purple: a weapon enchant
+                    if ns.StarcutAuraRim then                                      -- (14.0: Starcut's cut rim, the same purple)
+                        ns.StarcutAuraRim(b, 0.64, 0.36, 0.95)
+                        ns.StarcutAuraSet(b, false, not Secret(c) and type(c) == "number" and c > 1, false, false)
+                    end
                     b:Show()
                 end
             end
@@ -132,6 +137,7 @@ ns:NewModule("auraBars", function()
                 else
                     ns:Paint(b.suiBorder, "SetBackdropBorderColor", "@border", 1)
                 end
+                if ns.StarcutAuraLook then ns.StarcutAuraLook(b, a, filter == "HARMFUL", false, false) end     -- (14.0)
                 b:Show()
                 end
             end

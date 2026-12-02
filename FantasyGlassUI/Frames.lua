@@ -136,6 +136,7 @@ function ns.StyleGameAura(btn, noBox)
             old:Hide()
             if old.outer then old.outer:Hide() end
         end
+        if ns.StarcutAuraGame then pcall(ns.StarcutAuraGame, btn, true, false) end     -- (14.0: Starcut cuts the icon's corners)
         return
     end
     RecolorAura(btn)
@@ -149,6 +150,7 @@ function ns.StyleGameAura(btn, noBox)
                 if want then border.outer:Show() else border.outer:Hide() end
             end
         end
+        if ns.StarcutAuraGame then pcall(ns.StarcutAuraGame, btn, false, want) end     -- (14.0: Starcut: a cut rim instead of the box)
     end
 end
 
