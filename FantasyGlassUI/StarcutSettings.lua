@@ -28,7 +28,8 @@ ns.STARCUT_PRESET_ORDER = { "SUBTLE", "NORMAL", "ORNATE" }
 -- Every picture Starcut draws with (Media\starcut). The check asks the game for each; a test keeps the list and
 -- the folder the same.
 ns.STARCUT_TEXTURES = { "bar_glow", "bar_mask", "cut_line", "cut_line_tip", "diamond", "facet",
-                        "facet_ring", "halo", "ring", "ring_bevel", "ring_frost", "ring_shade", "ring_stars", "star", "tip_cut", "window_cut" }
+                        "facet_ring", "halo", "ring", "ring_bevel", "ring_frost", "ring_shade", "ring_stars", "star", "tip_cut", "window_cut",
+                        "gems", "facet_light", "trails" }   -- (14.0: the gem atlas, the facet light and the trails, StarcutLight.lua)
 for _, name in ipairs(ns.StarcutCutFiles and ns.StarcutCutFiles() or {}) do ns.STARCUT_TEXTURES[#ns.STARCUT_TEXTURES + 1] = name end   -- (the window cuts, Media\starcut\cut)
 
 -- One setting's value made safe: the value to keep, or nil when it is not one this setting can have.

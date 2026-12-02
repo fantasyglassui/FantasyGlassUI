@@ -10502,10 +10502,10 @@ try("14.0: Starcut's gems: each seasonal theme its own, a shape for every theme,
     ns.db.theme, ns.db.accent = "FORGE", ns.themes.FORGE.accent
     ns:Retheme()
     ns.SetGem(tex)
-    if not tostring(seen):find("gem_hex", 1, true) then ns.db.theme, ns.db.accent = keepTheme, keepAccent; ns:Retheme(); error("Forge's gem: " .. tostring(seen)) end
+    if tex.scGemShape ~= "hex" or seen ~= ns.GEM_ATLAS then ns.db.theme, ns.db.accent = keepTheme, keepAccent; ns:Retheme(); error("Forge's gem: " .. tostring(tex.scGemShape) .. " from " .. tostring(seen)) end   -- (14.0: from the gem atlas)
     ns.db.theme, ns.db.accent = "S_HALLOW", ns.themes.S_HALLOW.accent
     ns:Retheme()
-    if not tostring(seen):find("gem_pumpkin", 1, true) then ns.db.theme, ns.db.accent = keepTheme, keepAccent; ns:Retheme(); error("the gem stayed after the switch: " .. tostring(seen)) end
+    if tex.scGemShape ~= "pumpkin" then ns.db.theme, ns.db.accent = keepTheme, keepAccent; ns:Retheme(); error("the gem stayed after the switch: " .. tostring(seen)) end
     ns.db.theme, ns.db.accent = keepTheme, keepAccent
     ns:Retheme()
     if sets < 3 then error("the gem was not set again on the way back") end
@@ -10833,6 +10833,357 @@ try("14.0: Starcut motion: its speed, its budget, none in fights when asked, and
     env.InCombatLockdown = combat
     ns.db.ufStyle, ns.db.reduceMotion, ns.db.starcutMotion, ns.db.safeFlash, ns.db.starcutMotionSpeed, ns.db.starcutCalmFights = keep[1], keep[2], keep[3], keep[4], keep[5], keep[6]
     ns.StarcutBudgetReset(); ns.StarcutSweepReset()
+try("14.0: Starcut light: the sun by the clock, the light toward the pointer, trails by family, loot quality, gem moments by the settings", function()
+    for _, fn in ipairs({ "StarcutSunSpot", "StarcutCursorSpot", "StarcutTrailKind", "StarcutLootQuality", "StarcutCountAt", "StarcutGemFor", "StarcutChimeFile", "GemAtlas", "GemOnto" }) do
+        if type(ns[fn]) ~= "function" then error("no ns." .. fn) end
+    end
+    if ns.defaults.starcutGems ~= true or ns.defaults.starcutFacetLight ~= false then error("gem moments start on, the facet light off") end
+    for _, k in ipairs({ "starcutGems", "starcutFacetLight" }) do
+        if not ns.featureInstant[k] or type(ns.featureDesc[k]) ~= "string" or ns.featureNeeds[k] ~= "unitFrames" then error(k .. ": the switch is not set up") end
+    end
+    -- the atlas: every gem shape has a cell of its own, a quarter of the picture, a little inside it
+    local seen = {}
+    for _, shape in ipairs(ns.GEM_SHAPES) do
+        local file, l, r, t, b = ns.GemAtlas(shape)
+        if file ~= ns.GEM_ATLAS or not file:find("gems.tga", 1, true) then error(shape .. ": not from the atlas") end
+        if not (l > 0 and r < 1.0001 and r - l < 0.25 and r - l > 0.245 and b - t < 0.25 and t >= 0) then error(shape .. ": its cell " .. l .. " " .. r .. " " .. t .. " " .. b) end
+        local cell = ns.GEM_CELL[shape]
+        if seen[cell] then error(shape .. " shares a cell") end
+        seen[cell] = true
+    end
+    -- the sun: from the left in the morning, overhead at noon, to the right in the evening; a dimmer moon at night
+    local F = ns.STARCUT_LIGHT.facet
+    local x6, y6, a6 = ns.StarcutSunSpot(6.5)
+    local x12, y12, a12, n12 = ns.StarcutSunSpot(12)
+    local x17, _, _, n17 = ns.StarcutSunSpot(17.5)
+    local x0, y0, a0, n0 = ns.StarcutSunSpot(0)
+    if not (x6 < -0.2 and math.abs(x12) < 0.001 and y12 > y6 and x17 > 0.2) then error("the sun does not cross the diamond") end
+    if n12 or n17 or not n0 or not (a0 < a12) or not (a6 < a12) then error("night, day and their strengths") end
+    if math.abs(x0) > 0.001 or y0 <= 0 then error("the moon stands overhead at midnight") end
+    local xs = ns.StarcutSunSpot(36)
+    if math.abs(xs - x12) > 0.001 then error("hours past 24 go round") end
+    -- the pointer: none when far, at full reach past the diamond's edge, less nearer its middle
+    if ns.StarcutCursorSpot(1000, 0, 80) ~= nil or ns.StarcutCursorSpot(nil, 0, 80) ~= nil or ns.StarcutCursorSpot(5, 5, 0) ~= nil then error("a far pointer, or none") end
+    local cx, cy = ns.StarcutCursorSpot(0, 100, 80)
+    if math.abs(cx) > 0.001 or math.abs(cy - F.reach) > 0.001 then error("toward a pointer above: " .. cx .. ", " .. cy) end
+    local nx = ns.StarcutCursorSpot(10, 0, 80)
+    if not (nx > 0 and nx < F.reach) then error("a pointer over the diamond leans the light less") end
+    -- trails
+    for key, want in pairs({ C_POLARIS = "star", FORGE = "ember", ARCANE = "ember", MIDNIGHT = "frost", OCEAN = "frost" }) do
+        if ns.StarcutTrailKind(key) ~= want then error(key .. ": a " .. tostring(ns.StarcutTrailKind(key)) .. " trail, not " .. want) end
+    end
+    local k, shape = ns.StarcutTrailKind("S_HALLOW")
+    if k ~= "gem" or shape ~= "pumpkin" then error("a seasonal theme trails its own gem") end
+    for kind in pairs({ star = 1, ember = 1, frost = 1, gem = 1 }) do if not ns.STARCUT_TRAIL_ROW[kind] then error("no row for " .. kind) end end
+    -- loot quality, from the link's color
+    if ns.StarcutLootQuality("|cff0070dd|Hitem:1::|h[Blue]|h|r") ~= 3 or ns.StarcutLootQuality("|cffa335ee|Hitem:2::|h[Purple]|h|r") ~= 4 then error("rare and epic") end
+    if ns.StarcutLootQuality("|cnIQ4:|Hitem:2::|h[Purple]|h|r") ~= 4 or ns.StarcutLootQuality("|cff1eff00|Hitem:3::|h[Green]|h|r") ~= 2 then error("a quality code, and green") end
+    if ns.StarcutLootQuality(nil) ~= nil or ns.StarcutLootQuality("no link") ~= nil then error("no link, no quality") end
+    -- the count: from where it starts to where it ends, never back
+    if ns.StarcutCountAt(0, 1000, 0, 0.9) ~= 0 or ns.StarcutCountAt(0, 1000, 0.9, 0.9) ~= 1000 or ns.StarcutCountAt(0, 1000, 5, 0.9) ~= 1000 then error("the ends of a count") end
+    local last = -1
+    for i = 0, 18 do
+        local v = ns.StarcutCountAt(200, 1000, i * 0.05, 0.9)
+        if v < last or v < 200 or v > 1000 then error("the count went back at " .. i) end
+        last = v
+    end
+    -- which moment, by the settings
+    local keep = { ns.db.ufStyle, ns.db.reduceMotion, ns.db.starcutMotion, ns.db.starcutGems, ns.db.soundPack, ns.db.streamerMode }
+    local keepAnimated = ns.StarcutAnimated
+    local ok, err = pcall(function()
+        ns.db.ufStyle, ns.db.reduceMotion, ns.db.starcutMotion, ns.db.starcutGems, ns.db.soundPack, ns.db.streamerMode = "STARCUT", false, true, true, false, false
+        local yes = function() return true end
+        ns.StarcutAnimated = yes                                -- (the Starcut detail setting, where there is one: full)
+        ns.StarcutGemReset()
+        if ns.StarcutBudgetReset then ns.StarcutBudgetReset() end
+        local want = { quest = "drop", done = "shatter", fight = "orbit", gold = "count", rare = "shine", loot = "shine" }
+        for what, kind in pairs(want) do
+            if ns.StarcutGemFor(what, 100) ~= kind then error(what .. ": " .. tostring(ns.StarcutGemFor(what, 100)) .. ", not " .. kind) end
+        end
+        if ns.StarcutGemFor("rare", 101) ~= nil or ns.StarcutGemFor("rare", 100 + ns.STARCUT_RARE_GAP) ~= "shine" then error("one rare shine in a while") end
+        if ns.StarcutGemFor("loot", 100.5) ~= nil or ns.StarcutGemFor("loot", 100 + ns.STARCUT_CHIME_GAP) ~= "shine" then error("one loot shine in a while") end
+        if ns.StarcutGemFor("anything", 500) ~= nil then error("nothing else has a moment") end
+        ns.db.streamerMode = true
+        if ns.StarcutGemFor("gold", 500) ~= nil then error("Streamer mode hides the gold") end
+        ns.db.streamerMode = false
+        if ns.StarcutChimeFile() ~= nil then error("no chime without the sound pack") end
+        -- motion off: what moves stops; money is shown still, the chime alone stays with the sound pack
+        for _, off in ipairs({ "reduceMotion", "starcutMotion", "animated" }) do
+            ns.db.reduceMotion, ns.db.starcutMotion = (off == "reduceMotion"), (off ~= "starcutMotion")
+            ns.StarcutAnimated = (off == "animated") and function() return false end or yes
+            ns.StarcutGemReset()
+            for _, what in ipairs({ "quest", "done", "fight", "rare", "loot" }) do
+                if ns.StarcutGemFor(what, 600) ~= nil then error(off .. ": " .. what .. " still has a moment") end
+            end
+            if ns.StarcutGemFor("gold", 600) ~= "still" then error(off .. ": money is shown without counting") end
+            ns.db.soundPack = true
+            if ns.StarcutGemFor("loot", 700) ~= "still" or not tostring(ns.StarcutChimeFile()):find("_chime.ogg", 1, true) then error(off .. ": rare loot keeps its chime") end
+            ns.db.soundPack = false
+        end
+        ns.StarcutAnimated = yes
+        ns.db.reduceMotion, ns.db.starcutMotion = false, true
+        -- the switch off, or Classic frames: nothing at all
+        for _, off in ipairs({ "starcutGems", "ufStyle" }) do
+            ns.db.starcutGems, ns.db.ufStyle = (off ~= "starcutGems"), (off == "ufStyle") and "CLASSIC" or "STARCUT"
+            ns.StarcutGemReset()
+            for what in pairs(want) do if ns.StarcutGemFor(what, 800) ~= nil then error(off .. ": " .. what .. " has a moment") end end
+        end
+    end)
+    ns.db.ufStyle, ns.db.reduceMotion, ns.db.starcutMotion, ns.db.starcutGems, ns.db.soundPack, ns.db.streamerMode = keep[1], keep[2], keep[3], keep[4], keep[5], keep[6]
+    ns.StarcutAnimated = keepAnimated
+    ns.StarcutGemReset()
+    if ns.StarcutBudgetReset then ns.StarcutBudgetReset() end
+    if not ok then error(err) end
+end)
+try("14.0: Starcut gem moments, trails and facet light on a diamond: each piece made once, nothing with motion off (memory check)", function()
+    local made, groups, plays = 0, 0, 0
+    local noop = function() end
+    local function stub(extra)                                   -- (anything not given is a call that does nothing)
+        local t = extra or {}
+        return setmetatable(t, { __index = function() return noop end })
+    end
+    local function fakeAnim() return stub({ SetOffset = function(self, x, y) rawset(self, "offset", { x, y }) end }) end
+    local function fakeTex()
+        local t = stub()
+        rawset(t, "SetAlpha", function(self, v) rawset(self, "alpha", v) end)
+        rawset(t, "SetPoint", function(self, _, _, _, x, y) rawset(self, "at", { x or 0, y or 0 }) end)
+        rawset(t, "CreateAnimationGroup", function()
+            groups = groups + 1
+            return stub({ CreateAnimation = function() return fakeAnim() end, Play = function() plays = plays + 1 end })
+        end)
+        return t
+    end
+    local layer = { CreateTexture = function() made = made + 1; return fakeTex() end, CreateMaskTexture = function() return fakeTex() end,
+                    CreateFontString = function() made = made + 1; return fakeTex() end }
+    local function frame(mirror)
+        local p = { scSize = 82, scMirror = mirror, IsShown = function() return true end }
+        local line = fakeTex(); rawset(line, "GetWidth", function() return 240 end)
+        return { portrait = p, textLayer = layer, IsShown = function() return true end, GetWidth = function() return 220 end,
+                 scParts = { ring = fakeTex(), top = fakeTex(), bottom = fakeTex(), outer = fakeTex(), line = line, endStar = fakeTex() } }
+    end
+    local keep = { ns.db.ufStyle, ns.db.reduceMotion, ns.db.starcutMotion, ns.db.starcutGems, ns.db.starcutFacetLight, ns.db.streamerMode, ns.db.soundPack }
+    local f = frame(false)
+    local keepAnimated = ns.StarcutAnimated
+    ns.StarcutAnimated = function() return true end             -- (the Starcut detail setting, where there is one: full)
+    local ok, err = pcall(function()
+        ns.db.ufStyle, ns.db.reduceMotion, ns.db.starcutMotion, ns.db.starcutGems, ns.db.starcutFacetLight, ns.db.streamerMode, ns.db.soundPack = "STARCUT", false, true, true, false, false, false
+        ns.StarcutGemReset()
+        if ns.StarcutBudgetReset then ns.StarcutBudgetReset() end
+        local function all(now)
+            local got = {}
+            for _, what in ipairs({ "quest", "done", "fight", "rare", "loot" }) do got[what] = ns.StarcutMoment(f, what, nil, now) end
+            got.gold = ns.StarcutMoment(f, "gold", 12345, now)
+            got.trail = ns.StarcutTrail(f)
+            return got
+        end
+        local got = all(1000)
+        for what, kind in pairs({ quest = "drop", done = "shatter", fight = "orbit", rare = "shine", loot = "shine", gold = "count" }) do
+            if got[what] ~= kind then error(what .. " played " .. tostring(got[what]) .. ", not " .. kind) end
+        end
+        if got.trail ~= ns.StarcutTrailKind() then error("the trail: " .. tostring(got.trail)) end
+        if not f.scOrbiting then error("the gems do not circle in a fight") end
+        ns.StarcutOrbitStop(f)
+        if f.scOrbiting or f.scMoments.orbit[1].tex.alpha ~= 0 then error("the circling did not stop") end
+        if ns.StarcutCounter.to ~= 12345 or not ns.StarcutCounter.running then error("the count's sum") end
+        ns.StarcutMoment(f, "gold", 100, 1000)
+        if ns.StarcutCounter.to ~= 12445 then error("a second sum adds on: " .. tostring(ns.StarcutCounter.to)) end
+        -- the trail runs the whole line, toward the far gem
+        local mv = f.scMoments.trail.move.offset
+        if not mv or mv[1] ~= 240 or mv[2] ~= 0 then error("the trail's run on a left diamond") end
+        local right = frame(true)
+        ns.StarcutTrail(right)
+        if right.scMoments.trail.move.offset[1] ~= -240 then error("on a right diamond the trail runs left") end
+        -- the shards fly out from the top gem, and the gem drops from above it
+        local d = f.scMoments.drop
+        if not (d.gem.scMove.offset and d.gem.scMove.offset[2] < 0) or d.gem.scGemShape == nil then error("the drop falls onto the point, in the theme's gem") end
+        local madeOnce, groupsOnce = made, groups
+        if madeOnce == 0 or groupsOnce == 0 then error("nothing was made") end
+        -- again (after the gaps), and again: nothing new is made
+        for i = 1, 3 do all(1000 + i * (ns.STARCUT_RARE_GAP + 1)) end
+        if made ~= madeOnce or groups ~= groupsOnce then error("pieces were made again: " .. made .. " textures, " .. groups .. " groups") end
+        -- every piece rests unseen
+        for _, key in ipairs({ "drop", "shatter", "trail" }) do
+            local m = f.scMoments[key]
+            for _, t in pairs(m) do if type(t) == "table" and rawget(t, "alpha") and t.alpha ~= 0 and t ~= m.shards then error(key .. " does not rest unseen") end end
+        end
+        -- the facet light: by the clock, toward the pointer, put away when switched off
+        if ns.StarcutFacetPlace(f, 12) ~= false then error("the facet light starts off") end
+        ns.db.starcutFacetLight = true
+        if ns.StarcutFacetPlace(f, 12) ~= true or not f.scFacet then error("the facet light did not show") end
+        local L = f.scFacet
+        local _, sy = ns.StarcutSunSpot(12)
+        if not (L.tex.alpha and L.tex.alpha > 0) or math.abs(L.tex.at[2] - sy * 82) > 0.01 then error("the noon light is not overhead") end
+        local madeFacet = made
+        ns.StarcutFacetPlace(f, 12, 200, 0, 1)
+        if not (L.tex.at[1] > 0) then error("the light did not lean toward a pointer on the right") end
+        ns.StarcutFacetPlace(f, 12, 200, 0, 0.5)
+        ns.StarcutFacetPlace(f, 0)
+        if L.night ~= true then error("midnight's light is the moon") end
+        if made ~= madeFacet then error("the facet light was made again") end
+        ns.db.reduceMotion = true
+        ns.StarcutFacetPlace(f, 12, -200, 0, 1)
+        if math.abs(L.tex.at[1]) > 0.01 then error("with motion reduced the light keeps to the sun") end
+        ns.db.reduceMotion = false
+        ns.db.starcutFacetLight = false
+        if ns.StarcutFacetPlace(f, 12) ~= false or L.tex.alpha ~= 0 then error("switched off, the light stays") end
+        -- motion off: nothing moves, nothing is made; money is shown still
+        local before, playsBefore = made, plays
+        local fresh = frame(false)
+        ns.db.reduceMotion = true
+        for _, what in ipairs({ "quest", "done", "fight", "rare" }) do
+            if ns.StarcutMoment(fresh, what, nil, 9000) ~= nil then error("reduce motion: " .. what .. " played") end
+        end
+        if ns.StarcutTrail(fresh) ~= nil then error("reduce motion: the trail ran") end
+        if plays ~= playsBefore or made ~= before or fresh.scMoments then error("with motion off something was made or played") end
+        if ns.StarcutMoment(f, "gold", 50, 9000) ~= "still" then error("money is shown without counting") end
+        ns.db.reduceMotion = false
+        -- not shown, or no diamond: nothing
+        fresh.IsShown = function() return false end
+        if ns.StarcutMoment(fresh, "quest", nil, 9100) ~= nil or ns.StarcutMoment({}, "quest", nil, 9100) ~= nil or ns.StarcutTrail({}) ~= nil then error("played on a frame that is not there") end
+        -- memory: two hundred more rounds leave next to nothing behind
+        collectgarbage("collect")
+        local kb, madeBefore = collectgarbage("count"), made
+        for i = 1, 200 do all(20000 + i * (ns.STARCUT_RARE_GAP + 1)); ns.StarcutOrbitStop(f) end
+        collectgarbage("collect")
+        local grew = collectgarbage("count") - kb
+        if grew > 64 then error("two hundred rounds kept " .. math.floor(grew) .. " KB") end
+        if made ~= madeBefore then error("the rounds made pieces") end
+    end)
+    ns.db.ufStyle, ns.db.reduceMotion, ns.db.starcutMotion, ns.db.starcutGems, ns.db.starcutFacetLight, ns.db.streamerMode, ns.db.soundPack = keep[1], keep[2], keep[3], keep[4], keep[5], keep[6], keep[7]
+    ns.StarcutGemReset()
+    ns.StarcutCounter.running, ns.StarcutCounter.to, ns.StarcutCounter.owner, ns.StarcutCounter.fs = nil, 0, nil, nil
+    ns.StarcutAnimated = keepAnimated
+    if ns.StarcutBudgetReset then ns.StarcutBudgetReset() end
+    if not ok then error(err) end
+end)
+try("14.0: Starcut speed and memory per window: windows, tooltips, buttons and bars cut inside the budget, nothing made twice", function()
+    local made = 0
+    local noop = function() end
+    local function stub(extra) return setmetatable(extra or {}, { __index = function() return noop end }) end
+    local function region(layer)
+        return stub({ GetObjectType = function() return "Texture" end, GetDrawLayer = function() return layer end, AddMaskTexture = noop, RemoveMaskTexture = noop })
+    end
+    local function window(n)
+        local regions = {}
+        for i = 1, n do regions[i] = region(i % 3 == 0 and "ARTWORK" or "BACKGROUND") end
+        local w = { GetRegions = function() return (table.unpack or unpack)(regions) end, GetNumRegions = function() return #regions end,
+                    GetWidth = function() return 420 end, GetHeight = function() return 320 end, HookScript = noop }
+        w.CreateTexture = function() made = made + 1; return stub() end
+        w.CreateMaskTexture = function() made = made + 1; return stub({ SetTextureSliceMargins = noop }) end
+        return w
+    end
+    local function button()
+        local b = { CreateTexture = function() made = made + 1; return stub() end, CreateMaskTexture = function() made = made + 1; return stub() end }
+        return b, { icon = stub(), cooldown = stub({ SetSwipeTexture = noop }) }
+    end
+    local function bar()
+        local b = { GetStatusBarTexture = function() return stub() end, GetWidth = function() return 200 end, GetHeight = function() return 14 end,
+                    HookScript = noop, bg = stub() }
+        b.CreateTexture = function() made = made + 1; return stub() end
+        b.CreateMaskTexture = function() made = made + 1; return stub() end
+        return b
+    end
+    local keepStyle, keepOnly = ns.db.ufStyle, ns.db.starcutFramesOnly
+    ns.StarcutCanSlice(true)                                     -- (the stand-in windows can slice their masks)
+    local ok, err = pcall(function()
+        ns.db.ufStyle, ns.db.starcutFramesOnly = "STARCUT", false
+        -- budget, in milliseconds a piece (the stand-in game is slower than the real one, so these are generous)
+        local BUDGET = { window = 4, again = 1, button = 2, bar = 2, gem = 0.2, facet = 0.5 }
+        local N = 120
+        local wins, buttons, bars = {}, {}, {}
+        local at = os.clock()
+        for i = 1, N do wins[i] = window(12); ns.StarcutWindow(wins[i], (i % 4 == 0) and "tip" or "window") end
+        local per = (os.clock() - at) * 1000 / N
+        if per > BUDGET.window then error(string.format("a window takes %.2f ms to cut", per)) end
+        local madeWin = made
+        if madeWin == 0 then error("the windows were not cut") end
+        collectgarbage("collect")
+        local kb = collectgarbage("count")
+        at = os.clock()
+        for _ = 1, 3 do for i = 1, N do ns.StarcutWindow(wins[i]) end end
+        per = (os.clock() - at) * 1000 / (3 * N)
+        if per > BUDGET.again then error(string.format("cutting a cut window again takes %.2f ms", per)) end
+        if made ~= madeWin then error("cutting again made " .. (made - madeWin) .. " new pieces") end
+        collectgarbage("collect")
+        if collectgarbage("count") - kb > 48 then error("cutting again kept " .. math.floor(collectgarbage("count") - kb) .. " KB") end
+        at = os.clock()
+        for i = 1, N do local b, parts = button(); buttons[i] = b; ns:StarcutFacet(b, parts) end
+        per = (os.clock() - at) * 1000 / N
+        if per > BUDGET.button then error(string.format("a button takes %.2f ms", per)) end
+        at = os.clock()
+        for i = 1, N do bars[i] = bar(); ns:StarcutStyleBar(bars[i], false) end
+        per = (os.clock() - at) * 1000 / N
+        if per > BUDGET.bar then error(string.format("a bar takes %.2f ms", per)) end
+        local madeAll = made
+        ns:ApplyFrameStyle()                                       -- (every window, button and bar once more)
+        if made ~= madeAll then error("a frame style pass made " .. (made - madeAll) .. " new pieces") end
+        -- the gems from the atlas, and the facet light's sum
+        at = os.clock()
+        local tex = { SetTexture = noop, SetTexCoord = noop }
+        for _ = 1, 2000 do ns.GemOnto(tex, "hex") end
+        per = (os.clock() - at) * 1000 / 2000
+        if per > BUDGET.gem then error(string.format("a gem takes %.3f ms", per)) end
+        at = os.clock()
+        for i = 1, 2000 do ns.StarcutSunSpot(i % 24); ns.StarcutCursorSpot(i % 300, 40, 82) end
+        per = (os.clock() - at) * 1000 / 2000
+        if per > BUDGET.facet then error(string.format("the light's place takes %.3f ms", per)) end
+        -- Classic and back: everything follows, still with nothing new
+        ns.db.ufStyle = "CLASSIC"; ns:ApplyFrameStyle()
+        ns.db.ufStyle = "STARCUT"; ns:ApplyFrameStyle()
+        if made ~= madeAll then error("Classic and back made new pieces") end
+    end)
+    ns.db.ufStyle, ns.db.starcutFramesOnly = keepStyle, keepOnly
+    ns:ApplyFrameStyle()
+    ns.StarcutCanSlice(true)
+    if not ok then error(err) end
+end)
+try("14.0: the Starcut skin API: other add-ons' windows, buttons and bars, refused when forbidden, waiting out a fight", function()
+    local FG = ns.api
+    for _, fn in ipairs({ "StarcutIsOn", "StarcutSkinWindow", "StarcutSkinButton", "StarcutSkinBar", "StarcutColors", "StarcutGem", "OnStarcutChanged" }) do
+        if type(FG[fn]) ~= "function" then error("no FG." .. fn) end
+    end
+    local made = 0
+    local noop = function() end
+    local function stub(extra) return setmetatable(extra or {}, { __index = function() return noop end }) end
+    local function win(forbidden)
+        local w = { GetRegions = function() return end, GetNumRegions = function() return 0 end, GetWidth = function() return 300 end, GetHeight = function() return 200 end,
+                    HookScript = noop, IsForbidden = function() return forbidden end }
+        w.CreateTexture = function() made = made + 1; return stub() end
+        w.CreateMaskTexture = function() made = made + 1; return stub({ SetTextureSliceMargins = noop }) end
+        return w
+    end
+    local keepStyle, keepOnly, combat = ns.db.ufStyle, ns.db.starcutFramesOnly, env.InCombatLockdown
+    ns.StarcutCanSlice(true)
+    local ok, err = pcall(function()
+        ns.db.ufStyle, ns.db.starcutFramesOnly = "STARCUT", false
+        if FG.StarcutIsOn() ~= true then error("Starcut is on") end
+        if FG.StarcutSkinWindow(win(false)) ~= true or made == 0 then error("a window was not cut") end
+        local before = made
+        if FG.StarcutSkinWindow(win(true)) ~= false or made ~= before then error("a forbidden window was touched") end
+        if pcall(FG.StarcutSkinWindow, "not a frame") or pcall(FG.StarcutSkinWindow, win(false), "round") then error("bad calls must raise an error") end
+        env.InCombatLockdown = function() return true end
+        local waiting = ns.apiStarcutWaiting()
+        if FG.StarcutSkinWindow(win(false)) ~= true or made ~= before or ns.apiStarcutWaiting() ~= waiting + 1 then error("in a fight the window should wait") end
+        env.InCombatLockdown = combat
+        local c = FG.StarcutColors()
+        for _, k in ipairs({ "rim", "ring", "shade", "shine" }) do
+            if type(c[k]) ~= "table" or type(c[k][4]) ~= "number" then error("no " .. k .. " color") end
+        end
+        c.rim[1] = -5
+        if ns.StarcutLive().rim[1] == -5 then error("the colors given out are not a copy") end
+        local tex = stub({ SetTexture = function(self, f) rawset(self, "file", f) end })
+        if FG.StarcutGem(tex, "heart") ~= "heart" or tex.file ~= ns.GEM_ATLAS then error("a fixed gem") end
+        if pcall(FG.StarcutGem, tex, "shard1") or pcall(FG.StarcutGem, tex, "nonsense") then error("only gem shapes are given out") end
+        local _, theme = ns.GemArt()
+        if FG.StarcutGem(tex) ~= theme then error("the theme's gem") end
+        local heard
+        FG.OnStarcutChanged(function(on) heard = on end)
+        ns:ApplyFrameStyle()
+        if heard ~= true then error("OnStarcutChanged was not told") end
+    end)
+    env.InCombatLockdown = combat
+    ns.db.ufStyle, ns.db.starcutFramesOnly = keepStyle, keepOnly
+    ns.StarcutCanSlice(true)
     if not ok then error(err) end
 end)
 try("14.0: each Fantasy theme wears the corner piece of its material, and a theme switch redraws them", function()

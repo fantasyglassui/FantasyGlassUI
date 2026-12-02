@@ -60,6 +60,45 @@ Lets your frame be dragged with `/fgui move` and saves its place with the player
 - `FG.StyleText(fontString, size, isTitle)` sets a font string in the add-on's lettering.
 - `FG.OnThemeChanged(function() end)` runs your function after every change of theme or accent.
 
+## Starcut for your frames (14.0)
+
+Starcut is the add-on's frame style: windows with small cut corners and a fine rim along each cut, square
+buttons cut like a gem, bars cut to points at both ends with a glow in their own color. These calls give your
+frames the same cut. Each one follows the player's theme, their accent and color-blind setting, and the frame
+style: under Classic frames, or with "Starcut on frames only", your frames go back to how they were (their own
+textures are only masked, never replaced). A forbidden frame is refused (`false`). In a fight the work waits
+until the fight ends, so protected frames are safe to pass; the call still returns `true`.
+
+- `FG.StarcutIsOn()`: is Starcut on for windows, buttons and bars right now?
+- `FG.StarcutSkinWindow(frame, kind)`: cuts a window's corners (`kind` `"window"`, the default) or a tooltip's
+  smaller ones (`"tip"`). The textures in its BACKGROUND and BORDER layers are cut; new ones are picked up each
+  time it shows. Big windows on Fantasy and Celestial themes get a small star on their two top corners.
+- `FG.StarcutSkinButton(button, parts)`: a square button cut like a gem, with a rim in the theme's Starcut
+  color. `parts` is `{ icon = texture, also = { more textures to cut }, cooldown = cooldown frame, ownRim = true }`;
+  with `ownRim` you color the rim yourself (`button.scFacetRim`), as the bags do by item quality.
+- `FG.StarcutSkinBar(statusBar, glow)`: a status bar cut to points, with a fine rim and a dark line under it.
+  Pass `glow = false` for bars that come by the dozen. Its glow takes the bar's color whenever you set it.
+- `FG.StarcutColors()` returns `{ rim = { r, g, b, a }, ring = ..., shade = ..., shine = ..., style = "GLASS" }`:
+  the theme's Starcut rim, the diamond ring, the inner shadow and the highlight (a copy; ask again after a change).
+- `FG.StarcutGem(texture, shape)` sets a texture of yours to the theme's gem, and keeps it the theme's gem
+  through every theme change; with `shape` (one of `FG.StarcutGemShapes`) it is that gem, fixed. Returns the
+  shape. The gems are white, so tint them with `SetVertexColor`.
+- `FG.OnStarcutChanged(function(isOn) end)` runs your function when Starcut is switched on or off and after
+  every change of theme, for anything of yours that should follow it.
+
+```lua
+local FG = FantasyGlassUI_API
+if FG and FG.StarcutSkinWindow then
+    FG.StarcutSkinWindow(MyAddonFrame)
+    FG.StarcutSkinBar(MyAddonFrame.progress)
+    FG.StarcutSkinButton(MyAddonFrame.button, { icon = MyAddonFrame.button.icon })
+    FG.OnStarcutChanged(function(on) MyAddonFrame.title:SetShown(not on) end)
+end
+```
+
+Check for the function (as above) rather than the version: these calls came with Fantasy Glass UI 14.0 and
+`FG.version` is still 1.
+
 ## Messages
 
 - `FG.Toast(title, text, icon)`: a notice in the corner of the screen.
