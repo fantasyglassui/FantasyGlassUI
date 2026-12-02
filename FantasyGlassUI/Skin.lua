@@ -234,6 +234,7 @@ function ns:SetLook(frame, name)
     if type(frame) ~= "table" then return end
     frame.suiLook = name or nil
     lookGen = lookGen + 1
+    for k in pairs(lookKey) do lookKey[k] = nil end           -- (14.0) a look set: every frame's look is found again (children too)
 end
 function ns:LookOf(obj)
     if type(obj) ~= "table" then return nil end
@@ -256,8 +257,8 @@ end
 function ns:MarkGameFrame(frame)
     if type(frame) ~= "table" or rawget(frame, "suiLook") then return end
     frame.suiLook = "game"
-    lookKey[frame] = nil
     lookGen = lookGen + 1
+    for k in pairs(lookKey) do lookKey[k] = nil end           -- (14.0) children under it are found again too
 end
 -- (14.0) Under a look of its own (the settings window's), not one that only lends a theme's colors to a window
 -- (ThemeAccentRoles.lua): such a window keeps the theme's buttons, switches and lettering.

@@ -2394,6 +2394,16 @@ function ns:BagSectionsNote()
     ns:Print("Your bags now sort items into sections (upgrades, sets, materials and more). Turn them off in /fgui > Bags and items.")
 end
 
+-- (14.0) Settings from before profiles are kept in `root.beforeProfiles` for offline recovery for 90 days, then let go.
+ns.BEFORE_PROFILES_DAYS = 90
+function ns.PruneBeforeProfiles(root, now)
+    local b = type(root) == "table" and root.beforeProfiles
+    if type(b) ~= "table" then return false end
+    now = now or (time and time()) or 0
+    local when = tonumber(b.when) or 0
+    if when > 0 and now - when > ns.BEFORE_PROFILES_DAYS * 86400 then root.beforeProfiles = nil; return true end
+    return false
+end
 function ns:InitDB()
     if ns.db then return ns.db end
     if type(FantasyGlassUIDB) ~= "table" then FantasyGlassUIDB = {} end
@@ -2410,11 +2420,26 @@ function ns:InitDB()
             end
             -- Unrecognized pre-profile fields remain available for offline recovery.
             -- They are not interpreted as modern settings, and no unrelated history is erased.
+            -- (14.0) A true pre-profile database (none of the modern records above): its fields are moved, once,
+            -- into one clearly named record, `root.beforeProfiles` (when, the version, and the fields), instead of
+            -- staying loose at the top level for good; ns.PruneBeforeProfiles lets it go after 90 days.
+            if root.profiles == nil and root.chars == nil and root.nextFishing == nil and root.roadmap14 == nil and root.integration == nil
+               and root.toolPreferences == nil and root.commandPreferences == nil and root.beforeProfiles == nil then
+                local kept = {}
+                for k, v in pairs(root) do
+                    if type(k) == "string" and k ~= "backups" and k ~= "seenVersion" then kept[k] = v end
+                end
+                for k in pairs(kept) do root[k] = nil end
+                if next(kept) ~= nil then
+                    root.beforeProfiles = { when = time and time() or 0, version = ns.version, fields = kept }
+                end
+            end
             ns.settingsReset = true
             ns.freshInstall = true                             -- (so the setup opens, as on a first install)
         end
         root.profiles = { Default = {} }
     end
+    if ns.PruneBeforeProfiles then ns.PruneBeforeProfiles(root) end
     if type(root.chars) ~= "table" then
         if root.chars ~= nil and root.damagedChars == nil then root.damagedChars = root.chars end
         root.chars = {}

@@ -2146,7 +2146,12 @@ try("Rename", function()
     ns.db, env.FantasyGlassUIDB, ns.settingsReset, ns.freshInstall = nil, flat, nil, nil
     ns:InitDB()
     if not ns.settingsReset or not ns.freshInstall then error("settings from before profiles should start afresh, with the setup") end
-    if env.FantasyGlassUIDB.barScale ~= 120 or ns.db.barScale == 120 then error("the old flat settings are kept for recovery, not read as settings") end   -- (14.0, the owner's package: no longer erased)
+    local bp = env.FantasyGlassUIDB.beforeProfiles                                 -- (14.0: kept for recovery in one named record)
+    if env.FantasyGlassUIDB.barScale ~= nil or ns.db.barScale == 120 then error("the old flat settings left loose at the top, or read as settings") end
+    if type(bp) ~= "table" or type(bp.fields) ~= "table" or bp.fields.barScale ~= 120 then error("the old flat settings were not kept in beforeProfiles") end
+    if ns.PruneBeforeProfiles({ beforeProfiles = { when = 1000 } }, 1000 + 89 * 86400) then error("beforeProfiles let go before 90 days") end
+    local old = { beforeProfiles = { when = 1000 } }
+    if not ns.PruneBeforeProfiles(old, 1000 + 91 * 86400) or old.beforeProfiles ~= nil then error("beforeProfiles kept past 90 days") end
     local current = { profiles = { Default = { barScale = 90 } }, chars = {} }
     ns.db, env.FantasyGlassUIDB, ns.settingsReset = nil, current, nil
     ns:InitDB()
@@ -15005,6 +15010,16 @@ try("14.0: the theme picker's words, story lines, order, light or dark, tile emb
     ns.db.theme, ns.db.accent, ns.db.starcutOrnaments, ns.db.ufStyle = keep.theme, keep.accent, keep.orn, keep.uf
     if ns.db.customThemes then ns.db.customThemes["ZZ Pale Test"] = nil; ns:RegisterCustomThemes() end
     if not ok then error(err, 0) end
+end)
+try("14.0: a look set after a window was first painted is used (the look cache is reset)", function()
+    local win = env.CreateFrame("Frame", nil, env.UIParent)
+    local child = env.CreateFrame("Frame", nil, win)
+    local before = ns:LookOf(child)                                    -- (the cache remembers the child's look)
+    ns:SetLook(win, "settings")
+    local after = ns:LookOf(child)
+    if after == nil or after == before then error("the child kept its old look after its window was given one") end
+    ns:SetLook(win, nil)
+    if ns:LookOf(child) ~= before then error("the child kept the window's look after it was taken away") end
 end)
 try("14.0: retired look-alike themes move to their twins in every saved place, imports too, and say so once", function()
     for _, f in ipairs({ "RetiredTheme", "MigrateRetiredProfile", "MigrateRetiredThemes", "RetiredThemeNote", "RetiredByName" }) do
