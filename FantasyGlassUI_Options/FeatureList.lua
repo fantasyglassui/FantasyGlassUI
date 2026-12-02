@@ -757,6 +757,7 @@ local NO_PRESET = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildR
                     chatSpam = true, bossShot = true, barTexture = true, rounded = true, autoQuest = true,       -- look options and anything that acts for you
                     themeDetails = true, secondAccent = true, headerLift = true, modalTint = true, tipHeader = true,     -- (14.0) the Look presets' switches (Calm, Rich, Showcase)
                     glassWorldTint = true, headingCaps = true, themeRaidLock = true,     -- (14.0)
+                    bubbleHideRaid = true, bubbleHideCity = true, bubbleHideCombat = true,     -- (14.0 polish: hide switches; Everything never hides bubbles)
                     bubbleMotion = true, bubbleShapes = true, bubbleMood = true, bubbleThreads = true, bubbleEmoteIcons = true, bubbleOwnBar = true, bubblePortraits = true,
                     barHotkeys = true, barMacroNames = true, barButtonStates = true, barReadyFlash = true, barTextPlates = true, ufForecast = true, quietErrors = true, snapPanels = true, chatNameSound = true,
                     repFollow = true, gossipOne = true, repairGuild = true, clock12 = true, clockServer = true, tooltipIDs = true,
