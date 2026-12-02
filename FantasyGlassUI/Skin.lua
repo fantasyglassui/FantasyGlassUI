@@ -5275,3 +5275,40 @@ function ns.StarcutCounts()
     for _ in pairs(scWindows) do windows = windows + 1 end
     return bars, buttons, windows
 end
+-- (14.0, Starcut idea 296) How long each kind takes to be drawn again, with `clock` (milliseconds, as debugprofilestop):
+-- { { kind = "window", n = 12, ms = 0.8 }, ... } for the bars, the buttons and each kind of window (a window, a
+-- tooltip ...), slowest first, and the slowest windows by name ({ name = ..., ms = ... }, at most three). Each is drawn
+-- as it is now (nothing changes); nil without a clock.
+function ns.StarcutTimeParts(clock)
+    if type(clock) ~= "function" then return nil end
+    local on = ns.StarcutOn()
+    local out, byKind, slow = {}, {}, {}
+    local function Now() local ok, t = pcall(clock); return (ok and type(t) == "number") and t or nil end
+    local function Entry(kind)
+        local e = byKind[kind]
+        if not e then e = { kind = kind, n = 0, ms = 0 }; byKind[kind] = e; out[#out + 1] = e end
+        return e
+    end
+    local function One(e, fn, obj, arg)
+        local t0 = Now()
+        pcall(fn, obj, arg)
+        local t1 = Now()
+        e.n = e.n + 1
+        local ms = (t0 and t1) and math.max(0, t1 - t0) or 0
+        e.ms = e.ms + ms
+        return ms
+    end
+    local e = Entry("bars")
+    for bar, glow in pairs(scBars) do One(e, ScApplyOne, bar, glow) end
+    e = Entry("buttons")
+    for btn in pairs(scButtons) do One(e, FacetApply, btn, on) end
+    for frame, w in pairs(scWindows) do
+        local ms = One(Entry(type(w.kind) == "string" and w.kind or "window"), WindowApply, frame, on)
+        local name = ns.StarcutWindowName(frame)
+        if name and w.kind ~= "tip" then slow[#slow + 1] = { name = name, ms = ms } end
+    end
+    table.sort(out, function(a, b) if a.ms ~= b.ms then return a.ms > b.ms end return a.kind < b.kind end)
+    table.sort(slow, function(a, b) if a.ms ~= b.ms then return a.ms > b.ms end return a.name < b.name end)
+    for i = #slow, 4, -1 do slow[i] = nil end
+    return out, slow
+end

@@ -21,6 +21,15 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["bars"] = "Leisten",
+    ["buttons"] = "Tasten",
+    ["windows"] = "Fenster",
+    ["tooltips"] = "Tooltips",
+    ["By kind: %s."] = "Nach Art: %s.",
+    ["Slowest windows: %s."] = "Langsamste Fenster: %s.",
+    ["Starcut is on %d pieces. Its memory is measured only out of a fight."] = "Starcut ist an %d Teilen. Sein Speicher wird nur außerhalb des Kampfes gemessen.",
+    ["Starcut memory: %d pieces; drawing them all again left %.1f KB to clear."] = "Starcut-Speicher: %d Teile; alle neu zu zeichnen hat %.1f KB zum Aufräumen hinterlassen.",
+    ["The add-on holds %.0f KB in all."] = "Das Addon belegt insgesamt %.0f KB.",
     ["Chat bubbles: notes for my group's lines"] = "Sprechblasen: Notizen für die Zeilen meiner Gruppe",
     ["Chat bubbles: whisper peek"] = "Sprechblasen: Flüstern kurz zeigen",
     ["Chat bubbles: my emotes over me"] = "Sprechblasen: meine Emotes über mir",
@@ -5112,6 +5121,15 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["bars"] = "barres",
+    ["buttons"] = "boutons",
+    ["windows"] = "fenêtres",
+    ["tooltips"] = "infobulles",
+    ["By kind: %s."] = "Par type : %s.",
+    ["Slowest windows: %s."] = "Fenêtres les plus lentes : %s.",
+    ["Starcut is on %d pieces. Its memory is measured only out of a fight."] = "Starcut est sur %d éléments. Sa mémoire n'est mesurée que hors combat.",
+    ["Starcut memory: %d pieces; drawing them all again left %.1f KB to clear."] = "Mémoire de Starcut : %d éléments ; tout redessiner a laissé %.1f Ko à libérer.",
+    ["The add-on holds %.0f KB in all."] = "L'addon occupe %.0f Ko en tout.",
     ["Chat bubbles: notes for my group's lines"] = "Bulles : notes pour les messages de mon groupe",
     ["Chat bubbles: whisper peek"] = "Bulles : aperçu des chuchotements",
     ["Chat bubbles: my emotes over me"] = "Bulles : mes émotes au-dessus de moi",
@@ -10203,6 +10221,15 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["bars"] = "barras",
+    ["buttons"] = "botones",
+    ["windows"] = "ventanas",
+    ["tooltips"] = "descripciones emergentes",
+    ["By kind: %s."] = "Por tipo: %s.",
+    ["Slowest windows: %s."] = "Ventanas más lentas: %s.",
+    ["Starcut is on %d pieces. Its memory is measured only out of a fight."] = "Starcut está en %d piezas. Su memoria solo se mide fuera de combate.",
+    ["Starcut memory: %d pieces; drawing them all again left %.1f KB to clear."] = "Memoria de Starcut: %d piezas; volver a dibujarlas todas dejó %.1f KB por liberar.",
+    ["The add-on holds %.0f KB in all."] = "El addon ocupa %.0f KB en total.",
     ["Chat bubbles: notes for my group's lines"] = "Bocadillos: notas para las líneas de mi grupo",
     ["Chat bubbles: whisper peek"] = "Bocadillos: vistazo a los susurros",
     ["Chat bubbles: my emotes over me"] = "Bocadillos: mis emociones sobre mí",
@@ -15297,6 +15324,15 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["bars"] = "полосы",
+    ["buttons"] = "кнопки",
+    ["windows"] = "окна",
+    ["tooltips"] = "подсказки",
+    ["By kind: %s."] = "По видам: %s.",
+    ["Slowest windows: %s."] = "Самые медленные окна: %s.",
+    ["Starcut is on %d pieces. Its memory is measured only out of a fight."] = "Starcut используется на %d элементах. Память измеряется только вне боя.",
+    ["Starcut memory: %d pieces; drawing them all again left %.1f KB to clear."] = "Память Starcut: элементов — %d; полная перерисовка оставила %.1f КБ на очистку.",
+    ["The add-on holds %.0f KB in all."] = "Аддон занимает всего %.0f КБ.",
     ["Chat bubbles: notes for my group's lines"] = "Облачка: заметки для реплик моей группы",
     ["Chat bubbles: whisper peek"] = "Облачка: подсмотреть шёпот",
     ["Chat bubbles: my emotes over me"] = "Облачка: мои эмоции надо мной",
@@ -20388,6 +20424,15 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["bars"] = "barras",
+    ["buttons"] = "botões",
+    ["windows"] = "janelas",
+    ["tooltips"] = "dicas",
+    ["By kind: %s."] = "Por tipo: %s.",
+    ["Slowest windows: %s."] = "Janelas mais lentas: %s.",
+    ["Starcut is on %d pieces. Its memory is measured only out of a fight."] = "O Starcut está em %d peças. A memória dele só é medida fora de combate.",
+    ["Starcut memory: %d pieces; drawing them all again left %.1f KB to clear."] = "Memória do Starcut: %d peças; redesenhar todas deixou %.1f KB para liberar.",
+    ["The add-on holds %.0f KB in all."] = "O addon ocupa %.0f KB no total.",
     ["Chat bubbles: notes for my group's lines"] = "Balões: notas para as falas do meu grupo",
     ["Chat bubbles: whisper peek"] = "Balões: espiar sussurros",
     ["Chat bubbles: my emotes over me"] = "Balões: meus emotes sobre mim",
@@ -25479,6 +25524,15 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["bars"] = "barre",
+    ["buttons"] = "pulsanti",
+    ["windows"] = "finestre",
+    ["tooltips"] = "tooltip",
+    ["By kind: %s."] = "Per tipo: %s.",
+    ["Slowest windows: %s."] = "Finestre più lente: %s.",
+    ["Starcut is on %d pieces. Its memory is measured only out of a fight."] = "Starcut è su %d elementi. La sua memoria si misura solo fuori dal combattimento.",
+    ["Starcut memory: %d pieces; drawing them all again left %.1f KB to clear."] = "Memoria di Starcut: %d elementi; ridisegnarli tutti ha lasciato %.1f KB da liberare.",
+    ["The add-on holds %.0f KB in all."] = "L'addon occupa %.0f KB in tutto.",
     ["Chat bubbles: notes for my group's lines"] = "Fumetti: note per le righe del mio gruppo",
     ["Chat bubbles: whisper peek"] = "Fumetti: sbirciata ai sussurri",
     ["Chat bubbles: my emotes over me"] = "Fumetti: le mie emote sopra di me",
@@ -30570,6 +30624,15 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["bars"] = "바",
+    ["buttons"] = "버튼",
+    ["windows"] = "창",
+    ["tooltips"] = "툴팁",
+    ["By kind: %s."] = "종류별: %s.",
+    ["Slowest windows: %s."] = "가장 느린 창: %s.",
+    ["Starcut is on %d pieces. Its memory is measured only out of a fight."] = "Starcut이 요소 %d개에 적용되어 있습니다. 메모리는 전투 중이 아닐 때만 잽니다.",
+    ["Starcut memory: %d pieces; drawing them all again left %.1f KB to clear."] = "Starcut 메모리: 요소 %d개, 모두 다시 그리고 나니 정리할 것이 %.1f KB 남았습니다.",
+    ["The add-on holds %.0f KB in all."] = "애드온 전체가 %.0f KB를 씁니다.",
     ["Chat bubbles: notes for my group's lines"] = "말풍선: 내 그룹 대화를 알림으로",
     ["Chat bubbles: whisper peek"] = "말풍선: 귓속말 미리 보기",
     ["Chat bubbles: my emotes over me"] = "말풍선: 내 감정 표현을 내 머리 위에",
@@ -35664,6 +35727,15 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["bars"] = "条",
+    ["buttons"] = "按钮",
+    ["windows"] = "窗口",
+    ["tooltips"] = "鼠标提示",
+    ["By kind: %s."] = "按类别：%s。",
+    ["Slowest windows: %s."] = "最慢的窗口：%s。",
+    ["Starcut is on %d pieces. Its memory is measured only out of a fight."] = "Starcut 用于 %d 个部件。它的内存只在战斗外测量。",
+    ["Starcut memory: %d pieces; drawing them all again left %.1f KB to clear."] = "Starcut 内存：%d 个部件；全部重绘后留下 %.1f KB 待回收。",
+    ["The add-on holds %.0f KB in all."] = "插件总共占用 %.0f KB。",
     ["Chat bubbles: notes for my group's lines"] = "聊天气泡：我的队伍发言显示为提示",
     ["Chat bubbles: whisper peek"] = "聊天气泡：悄悄话速览",
     ["Chat bubbles: my emotes over me"] = "聊天气泡：我的表情显示在我头顶",

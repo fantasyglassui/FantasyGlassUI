@@ -59,6 +59,7 @@ ns:NewModule("chatSkin", function()
                 end
                 local text = tab.Text or _G["ChatFrame" .. i .. "TabText"]
                 if text and text.SetFont then ns:Font(text, 12) end
+                if ns.StarcutChatTab then pcall(ns.StarcutChatTab, ns, tab, text) end     -- (14.0, Starcut idea 16: on a pointed plate)
             end
 
             local eb = _G["ChatFrame" .. i .. "EditBox"]
@@ -77,6 +78,11 @@ ns:NewModule("chatSkin", function()
                 if eb.UpdateHeader then hooksecurefunc(eb, "UpdateHeader", RimColor) end   -- (the game calls the box's own method)
             end
         end
+    end
+
+    -- (14.0, Starcut idea 16) the open chat tab's plate has its rim in the accent: the game says which, as it colors its tabs
+    if hooksecurefunc and type(_G.FCFTab_UpdateColors) == "function" and ns.StarcutChatTabPick then
+        pcall(hooksecurefunc, "FCFTab_UpdateColors", function(tab, selected) pcall(ns.StarcutChatTabPick, tab, selected) end)
     end
 
     -- live adjustment from the options slider

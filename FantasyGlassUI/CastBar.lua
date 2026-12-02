@@ -1,5 +1,6 @@
 local _, ns = ...
 local Secret = function(v) return ns:IsSecret(v) end
+local SC = ns.MEDIA .. "starcut\\"
 
 -- (14.0) Channel ticks as small notches. How many equal parts a channelled spell is dealt in, by spell: the
 -- length changes with haste, the number of parts does not. A spell not listed gets no notches (better none
@@ -30,6 +31,38 @@ function ns.CastSparkColor()
     local c = ns.StarcutLive and ns.StarcutLive().shine
     if type(c) ~= "table" then return 1, 1, 1, 0.9 end
     return c[1], c[2], c[3], 0.95
+end
+
+-- (14.0, Starcut ideas 131 and 132) Under Starcut a cast that finishes flashes once in the theme's highlight, and
+-- one that is interrupted breaks: the bar's fill in pieces (Media\starcut\bar_shards, tools/starcut_shatter.py),
+-- thrown out and falling. Each is the game's own animation on a few textures, and plays only when Starcut's motion
+-- may (Reduce motion, Starcut animations, the detail setting, "No Starcut animations in fights", Classic frames)
+-- and Starcut's budget of animations starting at once allows. The numbers are seconds, pixels and degrees;
+-- STARCUT_SHARDS holds each piece's middle along the bar, in 256ths (as tools/starcut_shatter.py cuts them).
+ns.STARCUT_CAST = { flash = { rise = 0.06, fall = 0.32, alpha = 0.75 }, shatter = { time = 0.55, spread = 26, drop = 16, turn = 16 } }
+ns.STARCUT_SHARDS = { 22, 66, 108, 149, 191, 234 }
+-- Did the cast end whole? A cast: the game said it succeeded. A channel: its time ran out (not when that time is
+-- hidden from add-ons: then it is not known, and nothing flashes).
+function ns.CastEndedWhole(channel, raw, left, succeeded)
+    if channel then return not raw and type(left) == "number" and not ns:IsSecret(left) and left <= 0.25 end
+    return succeeded == true
+end
+-- May an effect play on the cast bar now (and it is counted)?
+function ns.CastFxWanted(now)
+    if not (ns.StarcutMotion and ns.StarcutMotion()) then return false end
+    if ns.StarcutBudget and not ns.StarcutBudget(now) then return false end
+    return true
+end
+-- Where piece `i` of a bar `width` across is thrown: its move (x, y) and its turn in degrees. The pieces fly apart
+-- from the middle and fall, the outer ones farther; they turn away from the middle.
+function ns.CastShardMove(i, width)
+    local S, at = ns.STARCUT_CAST.shatter, ns.STARCUT_SHARDS[i]
+    if not at then return 0, 0, 0 end
+    width = (type(width) == "number" and width > 0) and width or 260
+    local side = (at - 128) / 128                              -- (-1 at the left point, 1 at the right)
+    local dx = side * S.spread + side * width * 0.06
+    local dy = -(S.drop + math.abs(side) * S.drop * 0.6)
+    return dx, dy, -side * S.turn, (at / 256 - 0.5) * width
 end
 
 -- Our own player cast bar. Replaces Blizzard's (which is silenced, not hooked).
@@ -106,8 +139,105 @@ ns:NewModule("playerCast", function()
     end
     ns:StarcutStyleBar(bar, true)
 
+    -- (14.0, Starcut ideas 131 and 132) the flash and the shatter: made when first played, resting unseen
+    local fx = {}
+    local function FxBar()
+        local sc = rawget(bar, "sc")
+        if type(sc) ~= "table" or not sc.edge or not ns.Yes(sc.edge:IsShown()) then return nil end    -- (the bar wears Starcut now)
+        return sc
+    end
+    local function Group(tex, build)
+        if not (tex and tex.CreateAnimationGroup) then return nil end
+        local ok, g = pcall(tex.CreateAnimationGroup, tex)
+        if not ok or not g or not pcall(build, g) then return nil end
+        return g
+    end
+    local function T(t) return ns.StarcutTime and ns.StarcutTime(t) or t end
+    local function Flash()
+        local sc = FxBar()
+        if not sc or not ns.CastFxWanted(GetTime()) then return false end
+        local A = ns.STARCUT_CAST.flash
+        if not fx.flash then
+            local fill = bar:CreateTexture(nil, "OVERLAY", nil, 2)
+            fill:SetTexture(ns.FLAT)
+            fill:SetAllPoints()
+            if fill.SetBlendMode then fill:SetBlendMode("ADD") end
+            fill:SetAlpha(0)
+            ns.StarcutMasked(fill, sc.mask, true)
+            local glow = bar:CreateTexture(nil, "BACKGROUND", nil, -8)
+            glow:SetTexture(SC .. "bar_glow")
+            glow:SetAllPoints(sc.glow)
+            if glow.SetBlendMode then glow:SetBlendMode("ADD") end
+            glow:SetAlpha(0)
+            fx.flash = { fill = fill, glow = glow, groups = {} }
+            for _, t in ipairs({ fill, glow }) do
+                local parts = {}
+                local g = Group(t, function(gr)
+                    parts[1] = gr:CreateAnimation("Alpha"); parts[1]:SetFromAlpha(0); parts[1]:SetToAlpha(A.alpha); parts[1]:SetOrder(1)
+                    parts[2] = gr:CreateAnimation("Alpha"); parts[2]:SetFromAlpha(A.alpha); parts[2]:SetToAlpha(0); parts[2]:SetOrder(2)
+                end)
+                if g then fx.flash.groups[#fx.flash.groups + 1] = { g, parts } end
+            end
+        end
+        local r, g, b = ns.CastSparkColor()
+        local played = false
+        for _, t in ipairs({ fx.flash.fill, fx.flash.glow }) do t:SetVertexColor(r, g, b, 1) end
+        for _, e in ipairs(fx.flash.groups) do
+            e[2][1]:SetDuration(T(A.rise)); e[2][2]:SetDuration(T(A.fall))
+            pcall(e[1].Stop, e[1])
+            if pcall(e[1].Play, e[1]) then played = true end
+        end
+        bar.scFlashed = played
+        return played
+    end
+    local function Shatter()
+        local sc = FxBar()
+        if not sc or not ns.CastFxWanted(GetTime()) then return false end
+        local A = ns.STARCUT_CAST.shatter
+        if not fx.shards then
+            fx.shards = {}
+            for i in ipairs(ns.STARCUT_SHARDS) do
+                local t = bar:CreateTexture(nil, "OVERLAY", nil, 1)
+                t:SetTexture(SC .. "bar_shards")
+                t:SetTexCoord(0, 1, (i - 1) / 8, i / 8)       -- (piece i: row i of the sheet, laid over the whole bar)
+                t:SetAllPoints()
+                t:SetAlpha(0)
+                local one = { tex = t }
+                one.group = Group(t, function(gr)
+                    one.fade = gr:CreateAnimation("Alpha"); one.fade:SetFromAlpha(1); one.fade:SetToAlpha(0)
+                    if one.fade.SetSmoothing then one.fade:SetSmoothing("IN") end
+                    one.move = gr:CreateAnimation("Translation")
+                    if one.move.SetSmoothing then one.move:SetSmoothing("OUT") end
+                    one.turn = gr:CreateAnimation("Rotation")
+                end)
+                fx.shards[i] = one
+            end
+        end
+        local w = bar:GetWidth()
+        w = (type(w) == "number" and not ns:IsSecret(w) and w > 0) and w or 260
+        local r, g, b = ns:Signal("bad")
+        local played = false
+        for i, one in ipairs(fx.shards) do
+            if one.group and one.move and one.turn then
+                local dx, dy, deg, ox = ns.CastShardMove(i, w)
+                one.tex:SetVertexColor(r, g, b, 1)
+                for _, a in ipairs({ one.fade, one.move, one.turn }) do a:SetDuration(T(A.time)) end
+                local ok = pcall(one.move.SetOffset, one.move, dx, dy) and pcall(one.turn.SetDegrees, one.turn, deg)
+                if one.turn.SetOrigin then pcall(one.turn.SetOrigin, one.turn, "CENTER", ox, 0) end
+                pcall(one.group.Stop, one.group)
+                if ok and pcall(one.group.Play, one.group) then played = true end
+            end
+        end
+        if played then pcall(function() bar:GetStatusBarTexture():SetAlpha(0) end) end   -- (the fill is the pieces now; back with the next cast)
+        bar.scShattered = played
+        return played
+    end
+    local function Whole() pcall(function() bar:GetStatusBarTexture():SetAlpha(1) end) end
+    ns.castFx = { Flash = Flash, Shatter = Shatter }
+
     -- State ---------------------------------------------------------------------------
     local active, channel, raw = false, false, false
+    local castDone = false                                  -- (14.0: the game said this cast succeeded)
     local startS, endS = nil, nil
     local holdUntil, fadeStart = nil, nil
 
@@ -138,16 +268,21 @@ ns:NewModule("playerCast", function()
         spark:Show()
         Notches(isChannel and ns.ChannelParts(channelID) or nil)
         active, holdUntil, fadeStart = true, nil, nil
+        castDone = false
+        Whole()
         bar:SetAlpha(1)
         bar:Show()
         return true
     end
 
     local function Finish()
+        local left = (not raw and endS) and (endS - GetTime()) or nil
+        local whole = active and ns.CastEndedWhole(channel, raw, left, castDone)
         active = false
         spark:Hide()
         Notches(nil)
         fadeStart = GetTime()
+        if whole then pcall(Flash) end                       -- (14.0, Starcut idea 131)
     end
 
     local function Interrupted()
@@ -161,6 +296,7 @@ ns:NewModule("playerCast", function()
         timer:SetText("")
         bar:SetAlpha(1)
         holdUntil, fadeStart = GetTime() + 0.7, nil
+        pcall(Shatter)                                       -- (14.0, Starcut idea 132)
     end
 
     local preview = false
@@ -198,7 +334,7 @@ ns:NewModule("playerCast", function()
     end))
 
     local ev = CreateFrame("Frame")
-    for _, e in ipairs({ "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_INTERRUPTED",
+    for _, e in ipairs({ "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_SUCCEEDED",
                          "UNIT_SPELLCAST_DELAYED", "UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST_CHANNEL_STOP",
                          "UNIT_SPELLCAST_CHANNEL_UPDATE" }) do
         pcall(ev.RegisterUnitEvent, ev, e, "player")
@@ -207,6 +343,10 @@ ns:NewModule("playerCast", function()
     ev:SetScript("OnEvent", ns:Guard("Cast bar", function(_, event)
         if event == "UNIT_SPELLCAST_INTERRUPTED" then
             if active then Interrupted() end
+            return
+        end
+        if event == "UNIT_SPELLCAST_SUCCEEDED" then          -- (14.0: a cast, not a channel, that went off: it flashes as it ends)
+            if active and not channel then castDone = true end
             return
         end
         -- any other event: ask the game what we are casting right now
@@ -234,6 +374,7 @@ ns:NewModule("playerCast", function()
         preview = on
         active, holdUntil, fadeStart = false, nil, nil
         if on then
+            Whole()
             bar:SetMinMaxValues(0, 2.5)
             ns:Paint(bar, "SetStatusBarColor", "@accent")
             name:SetText(ns:Tr("Sample Spell"))

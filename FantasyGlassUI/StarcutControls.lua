@@ -47,6 +47,8 @@ function ns:ApplyStarcutControls(force)
     return n
 end
 for scope, fn in pairs(SCOPE) do lastState[scope] = fn() and true or false end
+-- (14.0, Starcut idea 297) how many pieces follow the look (the memory check)
+function ns.StarcutFollowCount() local n = 0; for _ in pairs(followers) do n = n + 1 end return n end
 
 local function Piece(host, layer, sub, file, size)
     local t = host:CreateTexture(nil, layer, nil, sub or 0)
@@ -699,6 +701,8 @@ local function BadgeApply(tex, on)
     end
     rawget(tex, "scRing"):SetShown(on)
     tex.scBadge = on and true or false
+    local kind = rawget(tex, "scStopKind")                 -- (14.0: a planner stop's kind color, which only Starcut wears)
+    if kind ~= nil then ns.StarcutStopPaint(tex, kind or nil) end
 end
 function ns:StarcutBadge(tex)
     if type(tex) ~= "table" or not tex.GetParent or rawget(tex, "scHost") then return end
@@ -902,6 +906,150 @@ function ns:StarcutBagBar()
         end
     end
     return n
+end
+
+------------------------------------------------------------------------------------------
+-- (14.0, Starcut ideas 16, 17, 79, 234, 235 and 241) More pointed plates and diamonds: the chat tabs and the quest
+-- tracker's header on pointed plates (the open chat tab's rim in the accent), the game's own menu buttons in
+-- diamonds when that menu is shown, the settings' category icons in diamonds, and the planner's stops on the map that
+-- are a flight, a trainer or a vendor in their own colors. Pictures only, as everything above.
+------------------------------------------------------------------------------------------
+
+-- A chat tab: a pointed plate behind its name (`text`), its rim in the accent while its window is the one open.
+local function ChatTabPaint(p)
+    if p.picked then ns:Paint(p.edge, "SetVertexColor", "@accent", 0.95) else ns:Paint(p.edge, "SetVertexColor", "@scRim", 0.8) end
+end
+function ns:StarcutChatTab(tab, text)
+    if type(tab) ~= "table" or not tab.CreateTexture or rawget(tab, "scPlate") then return end
+    local anchor = (type(text) == "table" and text.GetStringWidth) and text or tab
+    local p = ns:StarcutPlate(tab, "controls", function(t, out)
+        if anchor == tab then
+            t:SetPoint("TOPLEFT", tab, "TOPLEFT", 4 - out, -6 + out)
+            t:SetPoint("BOTTOMRIGHT", tab, "BOTTOMRIGHT", -4 + out, 4 - out)
+        else
+            t:SetPoint("LEFT", anchor, "LEFT", -11 - out, 0)
+            t:SetPoint("RIGHT", anchor, "RIGHT", 11 + out, 0)
+            t:SetHeight(18 + 2 * out)
+        end
+    end)
+    if not p then return end
+    tab.scPlate = p
+    ChatTabPaint(p)
+    return p
+end
+-- Which tab is open (the game says, as it colors its tabs).
+function ns.StarcutChatTabPick(tab, picked)
+    local p = type(tab) == "table" and rawget(tab, "scPlate")
+    if not p then return nil end
+    p.picked = picked and true or false
+    ChatTabPaint(p)
+    return p.picked
+end
+
+-- The quest tracker's header on a pointed plate, the width of the tracker, above its line.
+function ns:StarcutTrackerHeader(header)
+    if type(header) ~= "table" or not header.CreateTexture or rawget(header, "scPlate") then return end
+    header.scPlate = ns:StarcutPlate(header, "controls", function(t, out)
+        t:SetPoint("TOPLEFT", header, "TOPLEFT", 3 - out, -2 + out)
+        t:SetPoint("BOTTOMRIGHT", header, "BOTTOMRIGHT", -3 + out, 5 - out)
+    end)
+    return header.scPlate
+end
+
+-- The game's own menu buttons (character, spellbook, talents ...), when that menu is shown (Game menu & bag bar
+-- not hidden): each button's square plate set aside for a diamond plate with a cut rim, its alert glow cut to the
+-- diamond. The icon itself is a picture of its own on these buttons and stays as it is. Only the plates' pictures
+-- are told apart, by the game's own names for them; a button that is protected, or whose plate is not found, is
+-- left as it is.
+local function MicroPlate(t)
+    local ok, a = pcall(function() return t.GetAtlas and t:GetAtlas() end)
+    a = (ok and type(a) == "string") and a:lower() or ""
+    if a:find("micromenu%-buttonbg") then return "plate" end
+    if a:find("micromenu%-highlightalert") then return "alert" end
+    return nil
+end
+ns.StarcutMicroPart = MicroPlate
+local function MicroApply(b, on)
+    local d = rawget(b, "scMicro")
+    if not d then return end
+    on = on and ns.StarcutPart("starcutButtons") and true or false
+    for _, t in ipairs(d.plates) do pcall(t.SetAlpha, t, on and 0 or 1) end
+    for _, t in ipairs(d.alerts) do ns.StarcutMasked(t, d.mask, on) end
+    d.fill:SetShown(on); d.ring:SetShown(on)
+    b.scMicroOn = on
+end
+function ns:StarcutMicroMenu(micro)
+    if type(micro) ~= "table" or not micro.GetChildren then return 0 end
+    local n = 0
+    for _, b in ipairs({ micro:GetChildren() }) do
+        local okP, prot = pcall(function() return b.IsProtected and b:IsProtected() end)
+        if type(b) == "table" and b.CreateTexture and b.GetRegions and not rawget(b, "scMicro") and okP and prot ~= true then
+            local d = { plates = {}, alerts = {} }
+            for _, r in ipairs({ b:GetRegions() }) do
+                local kind = type(r) == "table" and MicroPlate(r)
+                if kind == "plate" then d.plates[#d.plates + 1] = r elseif kind == "alert" then d.alerts[#d.alerts + 1] = r end
+            end
+            if #d.plates > 0 and ns.StarcutMask then
+                local okW, w = pcall(b.GetWidth, b)
+                w = (okW and type(w) == "number" and not ns:IsSecret(w) and w > 0) and w or 32
+                local size = math.floor(w + 2)
+                d.fill = Piece(b, "BACKGROUND", 1, "diamond", size)
+                d.fill:SetPoint("CENTER")
+                ns:Paint(d.fill, "SetVertexColor", "@bg", 0.92)
+                d.ring = Piece(b, "BACKGROUND", 2, "ring", size + 2)
+                d.ring:SetPoint("CENTER")
+                ns:Paint(d.ring, "SetVertexColor", "@scRim", 1)
+                d.mask = ns.StarcutMask(b, "diamond", d.fill, 0)
+                d.fill:Hide(); d.ring:Hide()
+                b.scMicro = d
+                ns:StarcutFollow(b, MicroApply)
+                n = n + 1
+            end
+        end
+    end
+    return n
+end
+
+-- A category's icon in the settings' list: in a diamond, its rim in the accent on the page you are on.
+local function CatIconApply(b, on)
+    local icon, d = rawget(b, "scIcon"), rawget(b, "scIconRing")
+    if type(icon) ~= "table" then return end
+    local shown = ns.Yes(icon:IsShown())
+    on = on and shown and true or false
+    if on and not d then
+        d = Piece(b, "ARTWORK", -1, "gem_ring", 24)
+        d:SetPoint("CENTER", icon, "CENTER", 0, 0)
+        b.scIconRing = d
+    end
+    icon:SetSize(on and 13 or 16, on and 13 or 16)
+    if not d then return end
+    if rawget(b, "picked") == true then ns:Paint(d, "SetVertexColor", "@accent", 1) else ns:Paint(d, "SetVertexColor", "@scRim", 0.9) end
+    d:SetShown(on)
+    b.scIconOn = on
+end
+function ns:StarcutCatIcon(b, icon)
+    if type(b) ~= "table" or not b.CreateTexture or type(icon) ~= "table" then return end
+    b.scIcon = icon
+    if rawget(b, "scIconFollow") then return CatIconApply(b, ns.StarcutControlsOn()) end
+    b.scIconFollow = true
+    return ns:StarcutFollow(b, CatIconApply)
+end
+
+-- A stop of the planner's route on the map: a flight (or a boat) in the theme's light, a trainer or a vendor in the
+-- accent's partner, the rest in the accent. Only under Starcut, where the stops are diamonds; the high-contrast route
+-- keeps its own yellow.
+ns.STARCUT_STOP_ROLE = { fly = "@light", learnflight = "@light", sail = "@light", train = "@accent2", vendor = "@accent2" }
+function ns.StarcutStopRole(kind)
+    if not ns.StarcutControlsOn() then return "@accent" end
+    return ns.STARCUT_STOP_ROLE[kind or ""] or "@accent"
+end
+function ns.StarcutStopPaint(tex, kind)
+    if type(tex) ~= "table" then return nil end
+    tex.scStopKind = kind or false
+    if ns.db and ns.db.contrastArrow then return nil end
+    local role = ns.StarcutStopRole(kind)
+    ns:Paint(tex, "SetVertexColor", role, 1)
+    return role
 end
 
 -- The frame style changed (or "Starcut on frames only"): the controls follow, and the minimap's shape.
