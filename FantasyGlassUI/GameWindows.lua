@@ -231,6 +231,86 @@ local function TipHeader(tip, name)
 end
 
 ------------------------------------------------------------------------------------------
+-- (14.0, S217) A raid warning on a plate: a slim panel behind each line while it shows, as large as its
+-- words and fading with them, cut by Starcut when Starcut is on. The plate is drawn on the warning frame's
+-- own bottom layer, under its lettering; the game's colors and lines stay as they are.
+------------------------------------------------------------------------------------------
+function ns.RaidPlateSize(w, h)
+    w, h = tonumber(w), tonumber(h)
+    if not w or not h or w <= 0 or h <= 0 then return nil end
+    return math.floor(w + 40 + 0.5), math.floor(h + 12 + 0.5)
+end
+-- How strong the plate is: none for a hidden line, an empty one or one the game keeps hidden from add-ons.
+function ns.RaidPlateAlpha(shown, text, alpha)
+    if shown ~= true or type(text) ~= "string" or text == "" or ns:IsSecret(text) then return 0 end
+    alpha = tonumber(alpha)
+    if not alpha or ns:IsSecret(alpha) then return 0 end
+    return math.max(0, math.min(1, alpha)) * 0.85
+end
+local function RaidPlate(frame, slot)
+    if type(slot) ~= "table" or not frame.CreateTexture or rawget(slot, "suiPlate") then return end
+    local fill = frame:CreateTexture(nil, "BACKGROUND", nil, -6)
+    fill.sui = true
+    fill:SetTexture(ns.FLAT)
+    fill:SetPoint("CENTER", slot, "CENTER", 0, 0)
+    ns:Paint(fill, "SetVertexColor", "@bg", 0.8)
+    local rim = frame:CreateTexture(nil, "BACKGROUND", nil, -5)
+    rim.sui = true
+    rim:SetPoint("TOPLEFT", fill, "TOPLEFT", -1, 1); rim:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", 1, -1)
+    rim:SetTexture(ns.FLAT)
+    ns:Paint(rim, "SetVertexColor", "@border", 0.9)
+    local mask, cut
+    local ok, m = pcall(frame.CreateMaskTexture, frame)
+    if ok and type(m) == "table" and type(m.SetTextureSliceMargins) == "function" then
+        m:SetPoint("TOPLEFT", rim, "TOPLEFT", 0, 0); m:SetPoint("BOTTOMRIGHT", rim, "BOTTOMRIGHT", 0, 0)
+        m:SetTexture(SC .. "tip_cut", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+        pcall(m.SetTextureSliceMargins, m, 6, 6, 6, 6)
+        if m.SetTextureSliceMode then pcall(m.SetTextureSliceMode, m, 0) end
+        mask = m
+    end
+    slot.suiPlate = fill
+    local function Cut(on)
+        if not mask or cut == on then return end
+        cut = on
+        for _, t in ipairs({ fill, rim }) do
+            if on then pcall(t.AddMaskTexture, t, mask) else pcall(t.RemoveMaskTexture, t, mask) end
+        end
+    end
+    local watch, acc = CreateFrame("Frame", nil, frame), 0
+    watch:SetScript("OnUpdate", function(_, e)
+        acc = acc + (tonumber(e) or 0)
+        if acc < 0.03 then return end
+        acc = 0
+        local okS, shown = pcall(slot.IsShown, slot)
+        local okT, text = pcall(slot.GetText, slot)
+        local okA, alpha = pcall(slot.GetAlpha, slot)
+        local a = ns.RaidPlateAlpha(okS and shown, okT and text, okA and alpha)
+        if a > 0 then
+            local okW, sw = pcall(slot.GetStringWidth, slot)
+            local okH, sh = pcall(slot.GetStringHeight, slot)
+            local w, h = ns.RaidPlateSize(okW and not ns:IsSecret(sw) and sw, okH and not ns:IsSecret(sh) and sh)
+            if not w then a = 0 else fill:SetSize(w, h) end
+        end
+        fill:SetAlpha(a); rim:SetAlpha(a * 0.9)
+        fill:SetShown(a > 0); rim:SetShown(a > 0)
+        Cut(ns.StarcutOn() and true or false)
+    end)
+end
+
+------------------------------------------------------------------------------------------
+-- (14.0, theme 279) The game's alert toasts (an achievement, loot won, money, a new recipe...): their
+-- background keeps its shape and loses its gold, tinted in the theme. The icon, its quality border, the
+-- lettering and the game's shine stay. Met as the game adds a toast (AlertFrame:AddAlertFrame, hooked).
+------------------------------------------------------------------------------------------
+local TOAST_ART = { "Background", "background", "BG", "Bg", "Border", "BackgroundTexture", "ToastBackground" }
+local function AlertToast(frame)
+    for _, k in ipairs(TOAST_ART) do
+        local t = frame[k]
+        if IsTexture(t) then Tint(t) end
+    end
+end
+
+------------------------------------------------------------------------------------------
 -- The list.
 ------------------------------------------------------------------------------------------
 local CALENDAR_ART = { "TopLeftTexture", "TopMiddleTexture", "TopRightTexture", "LeftTopTexture", "LeftMiddleTexture", "LeftBottomTexture",
@@ -323,8 +403,11 @@ ns.GAME_WINDOWS = {
           for i = 1, 2 do
               local slot = frame["slot" .. i] or (type(name) == "string" and _G[name .. "Slot" .. i]) or nil
               if type(slot) == "table" and slot.SetFont then pcall(ns.Font, ns, slot, 20, true) end
+              if type(slot) == "table" and slot.GetStringWidth then pcall(RaidPlate, frame, slot) end     -- (14.0, S217) on a plate
           end
       end },
+    -- (14.0) The game's alert toasts: the theme's tint on their background.
+    { key = "alertToasts", ideas = "279", widget = true, skin = AlertToast },
     -- Tooltips: the heading plate (their border already takes the item's quality color: Tooltip.lua).
     { key = "tooltipHeading", ideas = "276", frames = { "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2" }, skin = TipHeader },
     -- The small controls, wherever a window holds them.
@@ -371,6 +454,12 @@ ns:NewModule("windows", function()
         end
     end
     Try()
+    -- (14.0) each alert toast as the game puts it up (they are made as needed and used again)
+    if hooksecurefunc and type(AlertFrame) == "table" and type(AlertFrame.AddAlertFrame) == "function" then
+        pcall(hooksecurefunc, AlertFrame, "AddAlertFrame", function(_, toast)
+            if type(toast) == "table" and not Protected(toast) then ns.GameWindowSkin("alertToasts", toast) end
+        end)
+    end
     local ev = CreateFrame("Frame")                         -- (windows the game loads when first opened)
     ev:RegisterEvent("ADDON_LOADED")
     ev:SetScript("OnEvent", ns:Guard("Game windows", Try))
