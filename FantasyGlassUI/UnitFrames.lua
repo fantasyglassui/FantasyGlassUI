@@ -877,6 +877,7 @@ local function UpdateInfo(f)
     if f.leader then
         if UnitIsGroupLeader and UnitIsGroupLeader(u) then f.leader:Show() else f.leader:Hide() end
     end
+    if ns.FrameBadgeTint then ns.FrameBadgeTint(f) end        -- (14.0: an offline party member's bar stays gray)
     if f.health.sc then ScTint(f.health, 0.5) end
     if f.scNameMax then ScNameFit(f) end
     if f.scParts then ScPoints(f); pcall(ScMark, f) end
@@ -975,6 +976,7 @@ local function DressGameAura(row, debuff, b)               -- our look on one of
         edge:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 1, -1)
         edge:SetColorTexture(1, 1, 1, 1)
         b:AddDispelTypeTexture(edge, { style = styles.PreserveAsset, showWithoutDispelType = true })
+        b.suiDispelEdge = edge
         b.suiBorder:Hide()                             -- (the outer dark line stays)
         if ns.db.colorblind then                       -- color-blind aid: M / C / P / D
             local letter = Text(b, 9, "LEFT")
@@ -983,6 +985,11 @@ local function DressGameAura(row, debuff, b)               -- our look on one of
         end
     end
     if b.SetTooltipAnchorPoint then b:SetTooltipAnchorPoint("ANCHOR_BOTTOMRIGHT") end
+    -- (14.0) Starcut: cut corners, the time on its plate; a debuff's own colored edge is cut to match
+    if ns.StarcutAura then
+        ns:StarcutAura(b, { icon = icon, cooldown = (ok and cd) or nil, count = count, frames = true, gameEdge = rawget(b, "suiDispelEdge"),
+                            borderOff = rawget(b, "suiDispelEdge") ~= nil })
+    end
 end
 local function GameAuraButton(row, debuff)
     return function(b) pcall(DressGameAura, row, debuff, b) end           -- (the game is making its button: never break that)
@@ -1064,6 +1071,7 @@ local function AuraRowLayout(row)
         b:ClearAllPoints()
         b:SetPoint(point, row, point, x, 0)
     end
+    row.grow, row.side, row.gridSig = d.grow, side, nil      -- (14.0: the icons are placed again, wrapping, as they fill)
     GameAurasLayout(row, d, side)
 end
 local function AuraButton(row, i)
@@ -1097,6 +1105,7 @@ local function AuraButton(row, i)
     end)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
     row.buttons[i] = b
+    if ns.StarcutAura then ns:StarcutAura(b, { icon = b.icon, cooldown = b.cd, count = b.count, frames = true }) end     -- (14.0)
     return b
 end
 
@@ -1115,6 +1124,9 @@ local function UpdateAuras(f, newUnit)
     end
     local n = 0
     local get = ns.GetAura
+    local sizes = rawget(row, "sizes") or {}
+    row.sizes = sizes
+    local foe = ns.Yes(UnitCanAttack("player", f.unit))
     local function add(filter, debuff)
         for i = 1, 40 do
             if n >= row.max then return end
@@ -1134,10 +1146,14 @@ local function UpdateAuras(f, newUnit)
             local apps = a.applications
             if not Secret(apps) and apps and apps > 1 then b.count:SetText(apps) else b.count:SetText("") end
             b.kind:SetText((debuff and ns.db.colorblind) and ns:DispelLetter(a.dispelName) or "")
-            if debuff and ns.db.auraFilter and f.unit ~= "player" and ns.Is(a.isFromPlayerOrPlayerPet, true) then
+            local mine = debuff and ns.db.auraFilter and f.unit ~= "player" and ns.Is(a.isFromPlayerOrPlayerPet, true)
+            if mine then
                 ns:Paint(b.suiBorder, "SetBackdropBorderColor", "@accent", 1)          -- your own debuff: rimmed in the accent color
             elseif debuff then b.suiBorder:SetBackdropBorderColor(ns:DebuffColor(a.dispelName))     -- (magic blue, curse purple ...)
             else b.suiBorder:SetBackdropBorderColor(0, 0, 0, 1) end
+            -- (14.0) Starcut: the cut rim in the same color, the time's plate, the count's diamond; a boss's debuff larger and crowned
+            sizes[n] = math.floor((row.size or 22) * (ns.AuraScale and ns.AuraScale(a, debuff, true) or 1) + 0.5)
+            if ns.StarcutAuraLook then ns.StarcutAuraLook(b, a, debuff, mine, foe) end
             b:Show()
             end
         end
@@ -1149,6 +1165,7 @@ local function UpdateAuras(f, newUnit)
         if d.show == "both" or d.show == "buffs" then add("HELPFUL", false) end
     end
     for i = n + 1, #row.buttons do row.buttons[i]:Hide() end
+    if ns.AuraRowPlace then ns.AuraRowPlace(row, n, rawget(row, "grow") or d.grow, rawget(row, "side") or d.side) end     -- (14.0: a long row wraps)
 end
 
 -- Cast bar (target / focus) -----------------------------------------------------------------
@@ -1679,6 +1696,7 @@ ns:NewModule("unitFrames", function()
             f.visDriver = "[group:raid] hide; [@party" .. i .. ",exists] show; hide"
             RegisterStateDriver(f, "visibility", f.visDriver)
             party[i] = f
+            if ns.FrameBadgeSetup then ns.FrameBadgeSetup(f, "party", UpdateInfo) end     -- (14.0: role, ready check and the rest in diamonds)
         end
     end
 

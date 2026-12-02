@@ -295,14 +295,30 @@ ns.defaults = {
     bubbleFont       = 13,
     bubbleMotion     = true,        -- (13.5.23) a new chat bubble pops in, and a yell gives a small shake
     bubbleNameGlow   = true,        -- (14.0) your name said nearby: lit in your accent, and the bubble glows
+    bubbleShapes     = true,        -- (14.0) a bubble shape for each theme family (scroll, starry, frosted), a shadow in the theme's color, a holiday mark
+    bubbleEmoteIcons = true,        -- (14.0) an emote's bubble: three dots for a tail and a small picture (wave, laugh, cheer...)
+    bubbleTarget     = true,        -- (14.0) a glint on the bubble of the one you have targeted
+    bubbleSound      = true,        -- (14.0) with the sound pack on: a soft sound on a yell or a boss's line in a bubble
     bubbleQuietRepeats = true,      -- (14.0) a line said again soon shows as its first words and "...", quieter
     bubbleBossBig    = true,        -- (14.0) a boss's yell in a bigger bubble, in the heading face
     bubbleCombatQuiet = true,       -- (14.0) in a fight, bubbles other than boss yells and your group's step back
     bubbleKeywords   = true,        -- (14.0) your chat keyword alerts light the words and glow in a bubble
     bubbleCalls      = true,        -- (14.0) in a battleground, a call for help ("inc", "flag", "efc") glows and shakes
     bubbleLetters    = true,        -- (14.0) a line in Korean, Chinese or Russian uses the game's font when ours lacks the letters
+    speechNotes      = false,       -- (14.0) speech notes: rolls, loot wins, achievements, levels, mail and the guide's lines as small bubbles (SpeechNotes.lua)
     bubbleMarkers    = true,        -- (14.0) raid markers written as {skull} or {rt1} drawn as their icons
-    bubbleFriends    = true,        -- (14.0) a small star before a friend's or guildmate's name on its bubble
+    bubbleFriends    = true,        -- (14.0) a small heart before a friend's name on its bubble, a crest before a guildmate's
+    starcutQuality   = "HIGH",      -- (14.0) Starcut's detail: "HIGH" (all of it), "MEDIUM" (no highlights in the diamonds, no Starcut animation) or "LOW" (lite: no glows or stars either)
+    starcutWhen      = "ALWAYS",    -- (14.0) Starcut worn "ALWAYS", only in a fight ("COMBAT") or only out of one ("NOCOMBAT")
+    starcutIdleFade  = false,       -- (14.0) Starcut's glows dim out of a fight
+    starcutStrength  = 100,         -- (14.0) how strong Starcut's rims and glows are, % (40 to 150)
+    starcutGem       = 100,         -- (14.0) the size of Starcut's stars, % (60 to 160)
+    starcutRim       = 1,           -- (14.0) the width of the line round a cut bar, pixels (1 to 3)
+    starcutCut       = 12,          -- (14.0) how much is cut off a window's corners, pixels (6 to 18)
+    starcutBars      = true,        -- (14.0) Starcut on the other bars (cast bar, timers, experience)
+    starcutButtons   = true,        -- (14.0) Starcut on action buttons and bag slots
+    starcutWindows   = true,        -- (14.0) Starcut on windows
+    starcutTips      = true,        -- (14.0) Starcut on tooltips
     bubbleLanguage   = true,        -- (14.0) a line in a language you don't speak says which ("speaks Orcish")
     bubbleOwnBar     = true,        -- (14.0) your own bubbles carry an accent bar on the right
     bubbleHideCombat = false,       -- (14.0) no chat bubbles at all while you are in a fight
@@ -314,8 +330,20 @@ ns.defaults = {
     bubbleEmoteSoft  = true,        -- (14.0) an emote's bubble is a little see-through, its words in a softer color
     bubbleAlpha      = 100,         -- (14.0) how solid the pane behind a bubble's words is, percent
     soundPack        = false,       -- (14.0) clicks and windows opening and closing in the theme family's own sounds
+    barButtonStates  = true,        -- (14.0) action buttons in the theme: cooldown shade, out of range and out of mana, hover and pressed rims, a lit ability
+    barReadyFlash    = false,       -- (14.0) a flash in your accent when an ability's cooldown ends
+    barTextPlates    = false,       -- (14.0) a small plate behind key text and macro names, the count in a diamond
+    ufForecast       = true,        -- (14.0) incoming heals and shields drawn on the health bars of your frames
     speakDirections  = false,       -- (14.0) the guide's and the waypoint's directions said aloud ("Turn left, 120 yards")
+    starcutControls  = true,        -- (14.0) Starcut on the add-on's own controls: gems on buttons, switches, sliders, scroll bars and close buttons
+    starcutMinimap   = true,        -- (14.0) Starcut on the minimap: cut corners, plates under the zone and clock, diamonds behind its icons, three status gems
     contrastArrow    = false,       -- (14.0) a bright yellow, black-edged arrow and a thick yellow route line on the map
+    starcutAuras     = true,        -- (14.0) Starcut on buffs and debuffs: cut corners, the time on a plate, the count in a diamond, a boss's debuff crowned
+    frameBadges      = true,        -- (14.0) role, assistant, ready check, summon, resurrection, phase, dead and offline as diamonds on party frames and raid cells
+    plateMarks       = true,        -- (14.0) diamonds on your target's and focus's nameplate, elite and rare gems, the raid marker in a diamond
+    tweakPlateTarget = false,       -- (14.0) the game's own setting: your target's nameplate larger
+    tweakPlateDim    = false,       -- (14.0) the game's own setting: nameplates that are not your target fainter
+    toolWindowsTheme = false,       -- (14.0) the planner and gold windows wear the theme, not the settings window's calm look
     seasonalThemes   = false,       -- (14.0) during a holiday, its theme; afterwards yours again (themeBeforeSeason)
     glassFrost       = true,        -- (14.0) a frost along a glass pane's sides, lit at the top and fading down (ThemeLooks.lua)
     themeMotion      = true,        -- (14.0) a glint along glass windows now and then, a candle flicker in Fantasy corners
@@ -325,7 +353,12 @@ ns.defaults = {
     colorblindAccent = true,        -- (14.0) with the color-blind switch on, an accent that color vision mixes up is moved
     themeOfWeek      = false,       -- (14.0) once a week at login, a line naming the theme of the week (/fgui theme week)
     themeBright      = {},          -- (14.0) a brightness per theme for its panels: { [theme] = percent, 70 to 130 }
+    themeRules       = false,       -- (14.0) theme rules: "when <this> wear <that theme>", first match wins (ThemeRules.lua; the list is themeRuleList)
+    themeNightFrom   = 20,          -- (14.0) the rules' night, by the game's clock: from this hour...
+    themeNightTo     = 6,           -- (14.0) ...to this one
+    themeDayMood     = "any",       -- (14.0) the theme of the day's mood: any, calm, cosy or bold
     streamerMode     = false,       -- (14.0) hide your name, gold, whispers and trade chat for streaming (/fgui streamer)
+    tipHeader        = true,        -- (14.0) a plate in the accent behind a tooltip's first line
     largerText       = false,       -- (14.0) one switch: all the add-on's lettering at 125% (fontScaleBefore keeps your own size)
     fontScale        = 100,         -- all lettering, percent
     uiScale          = 100,         -- the whole interface, percent of the game's (or pixel-perfect) scale
@@ -561,6 +594,10 @@ function ns:AccentColor(key)
     c = c or ns.accents.AZURE
     return c[1], c[2], c[3]
 end
+
+-- (14.0) The glossy bar texture of each theme family: glass, starlit for Celestial, the plain gloss for Fantasy.
+local BAR_ART = { GLASS = "bar_glass.tga", CELESTIAL = "bar_celestial.tga" }
+function ns.BarArt(style) return BAR_ART[style] or "bar.tga" end
 
 -- 14.0 (theme overhaul, idea 10): a health or power color with a little of the theme in it. The game's
 -- color stays what it means (red is still hostile, blue still mana); Fantasy deepens it a touch, Celestial
@@ -1463,10 +1500,39 @@ local function Triple(c, fallback)
     end
     return { fallback[1], fallback[2], fallback[3] }
 end
+-- (14.0) The words a theme of your own may carry: a short description, who made it, a few tags. They can
+-- come from a stranger's share code, so color codes, line breaks and brackets are taken out and the
+-- length is held (cut between letters, never inside one).
+function ns.CleanThemeWords(s, max)
+    if type(s) ~= "string" then return nil end
+    s = strtrim((s:gsub("[|%c]", ""):gsub("[%(%):]", ""):gsub("%s+", " ")))
+    if #s > max then
+        local n = max
+        while n > 0 and s:byte(n + 1) >= 128 and s:byte(n + 1) < 192 do n = n - 1 end
+        s = strtrim(s:sub(1, n))
+    end
+    if s == "" then return nil end
+    return s
+end
+local function ThemeTags(tags)
+    if type(tags) ~= "table" then return nil end
+    local out, seen = {}, {}
+    for i = 1, 12 do
+        local w = ns.CleanThemeWords(tags[i], 16)
+        w = w and w:lower():gsub(",", "")
+        if w and w ~= "" and not seen[w] and #out < 5 then seen[w] = true; out[#out + 1] = w end
+    end
+    if #out == 0 then return nil end
+    return out
+end
 function ns:CleanThemeDef(def)
     if type(def) ~= "table" then def = {} end
     return { panel = Triple(def.panel, { 0.07, 0.08, 0.10 }), rim = Triple(def.rim, { 0.34, 0.38, 0.44 }), accent = Triple(def.accent, { 0.36, 0.72, 1.00 }),
-             style = (def.style == "FANTASY" or def.style == "CELESTIAL") and def.style or (def.style == "RUNIC") and "CELESTIAL" or "GLASS" }    -- (Runic is gone: its own themes became Celestial)
+             style = (def.style == "FANTASY" or def.style == "CELESTIAL") and def.style or (def.style == "RUNIC") and "CELESTIAL" or "GLASS",    -- (Runic is gone: its own themes became Celestial)
+             -- (14.0: the theme maker's extras; all optional, old themes and old share codes have none)
+             desc = ns.CleanThemeWords(def.desc, 80), author = ns.CleanThemeWords(def.author, 24), tags = ThemeTags(def.tags),
+             rev = (type(def.rev) == "number" and def.rev >= 1 and def.rev < 100000) and math.floor(def.rev) or nil,
+             locked = (def.locked == true) or nil }
 end
 local function ThemeFromDef(name, def)
     local p, r = def.panel, def.rim
@@ -1536,7 +1602,11 @@ end
 function ns:ThemeName(key, how)
     local t = ns.themes[key]
     if not t then return tostring(key) end
-    if t.custom then return tostring(t.name) end
+    if t.custom then
+        local desc = type(t.custom) == "table" and t.custom.desc       -- (14.0) its description, as the built-in ones carry theirs
+        if how == nil and desc and not tostring(t.name):find("[%(%)]") then return tostring(t.name) .. " (" .. desc .. ")" end
+        return tostring(t.name)
+    end
     local name = ns:Tr(t.name)
     if how == "plain" or how == "short" then
         name = name:gsub("%s*%(.-%)%s*$", ""):gsub("%s*（.-）%s*$", "")
@@ -1874,7 +1944,7 @@ function ns:ApplyTheme()
     else
         ns.LOOKFONT, ns.LOOKTITLEFONT, ns.LOOKFLAGS = nil, nil, nil
     end
-    ns.BAR = ns.db.barTexture and (ns.MEDIA .. ((ns.style == "GLASS") and "bar_glass.tga" or "bar.tga")) or ns.FLAT
+    ns.BAR = ns.db.barTexture and (ns.MEDIA .. ns.BarArt(ns.style)) or ns.FLAT
     if ns.ApplySharedMedia then pcall(ns.ApplySharedMedia, ns) end        -- (a font or bar texture chosen from another add-on)
 end
 
@@ -1963,11 +2033,13 @@ function ns:PrintRaw(msg)
     DEFAULT_CHAT_FRAME:AddMessage("|cffffd166Fantasy Glass UI|r: " .. tostring(msg))
 end
 function ns:Print(msg, ...)
+    local key = msg
     if type(msg) == "string" and ns.Tr then msg = ns:Tr(msg) end
     if select("#", ...) > 0 then
         local ok, text = pcall(format, msg, ...)
         if ok then msg = text end
     end
+    if ns.SpeechNotePrint and ns.SpeechNotePrint(key, msg) then return end   -- (14.0) a planner reminder as a speech note
     ns:PrintRaw(msg)
 end
 
@@ -3220,6 +3292,8 @@ ns.helpLines = {
     { "/fgui chattabs", "make a Loot tab and a Whispers tab" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui themerules", "the theme rules in their order, which one holds now, and why" },
+    { "/fgui starcut", "the Starcut settings (subtle, classic, ornate or lite: a preset; reset; copy; paste <line>; check)" },
     { "/fgui heard", "the last 20 lines said nearby, with the time" },
     { "/fgui heard <word>", "only the lines said nearby with that word (\"copy\": all of them in a window to copy)" },
     { "/fgui bubbles", "hide every chat bubble until you type it again (subtle, normal or loud: a preset)" },
@@ -3367,6 +3441,8 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    themerules = function() ns:ThemeRulesCommand() end,           -- (14.0) ThemeRules.lua
+    starcut = function(t) ns:StarcutCommand(t) end,              -- (14.0)
     heard = function(t) ns:ShowHeard(t) end,
     bubbles = function(t) ns:BubblesCommand(t) end,
     execute = function(t) ns:ExecuteCommand(t) end,

@@ -326,6 +326,7 @@ ns:NewModule("storage", function()
         b.count = ns:NewText(b, 11, "RIGHT")
         b.count:SetPoint("BOTTOMRIGHT", -2, 2)
         ns:AddBorder(b, 0, 0, 0, 1, 0)
+        if ns.StarcutSlot then ns:StarcutSlot(b, b.icon, { b.bg }) end      -- (14.0, Starcut: cut like a bag slot)
         b:EnableMouseWheel(true)                             -- (the wheel over an item scrolls the list)
         b:SetScript("OnMouseWheel", function(_, delta) win.area:Scroll(-(tonumber(delta) or 0) * 42) end)
         b:SetScript("OnEnter", function(self)
@@ -411,6 +412,9 @@ ns:NewModule("storage", function()
                     if c and q > 1 then local qr, qg, qb = ns.ThemeQuality(c.r, c.g, c.b); b.suiBorder:SetBackdropBorderColor(qr, qg, qb, 1)
                     elseif q == 0 then b.suiBorder:SetBackdropBorderColor(0.45, 0.45, 0.45, 1)
                     else ns:Paint(b.suiBorder, "SetBackdropBorderColor", "border", 1) end
+                    if ns.StarcutSlotRim then                 -- (14.0, Starcut: the cut rim says the quality too)
+                        if c and q > 1 then ns.StarcutSlotRim(b, c.r, c.g, c.b) elseif q == 0 then ns.StarcutSlotRim(b, 0.45, 0.45, 0.45, 0.45) else ns.StarcutSlotRim(b) end
+                    end
                     b:Show()
                 end
                 y = y - math.ceil(#shown / COLS) * (SIZE + GAP) - 6

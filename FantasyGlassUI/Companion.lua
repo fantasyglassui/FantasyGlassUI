@@ -269,12 +269,15 @@ function ns:ApplyMinimapShape()
         if roundRing then roundRing:Hide() end
         Diamond(true)
         if ns.minimapRunes then ns.minimapRunes:Hide() end
+        if ns.StarcutMinimapRim then ns:StarcutMinimapRim(false) end
         ns.minimapShape = "DIAMOND"
         return "DIAMOND"
     end
     Diamond(false)
     local round = ns.db.minimapRound and true or false
-    Minimap:SetMaskTexture(round and "Interface\\CharacterFrame\\TempPortraitAlphaMask" or "Interface\\ChatFrame\\ChatFrameBackground")
+    local cut = ns.StarcutMinimapCut and ns.StarcutMinimapCut() or false     -- (14.0, Starcut: the square with its corners cut)
+    Minimap:SetMaskTexture(round and "Interface\\CharacterFrame\\TempPortraitAlphaMask" or (cut and ns.StarcutMinimapMask()) or "Interface\\ChatFrame\\ChatFrameBackground")
+    if ns.StarcutMinimapRim then ns:StarcutMinimapRim(cut) end
     _G.GetMinimapShape = function() return round and "ROUND" or "SQUARE" end
     if round and not roundRing then
         roundRing = CreateFrame("Frame", nil, Minimap)

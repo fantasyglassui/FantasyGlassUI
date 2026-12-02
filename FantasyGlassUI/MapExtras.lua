@@ -96,6 +96,7 @@ function ns.ContrastArrow()
         a.tex:SetSize(36, 36)
         ns:Paint(a.tex, "SetVertexColor", "@accent", 0.85)
     end
+    if ns.StarcutArrowLook then ns.StarcutArrowLook(a) end
     if ns.WaypointFit then pcall(ns.WaypointFit) end
     if ns.PlannerMapRecolor then pcall(ns.PlannerMapRecolor) end
 end
@@ -123,6 +124,7 @@ function ns:SetWaypoint(x, y, label, onMap, quiet)
         arrow.tex:SetSize(36, 36)
         arrow.tex:SetPoint("TOP")
         arrow.tex:SetTexture("Interface\\Minimap\\MinimapArrow")
+        if ns.StarcutArrow then ns:StarcutArrow(arrow) end        -- (14.0, Starcut: the arrow sits in a diamond)
         local pulse = arrow:CreateAnimationGroup()                -- (one short pulse when you arrive)
         local grow = pulse:CreateAnimation("Scale")
         if grow.SetScaleFrom then grow:SetScaleFrom(1.35, 1.35); grow:SetScaleTo(1, 1) end
@@ -135,6 +137,7 @@ function ns:SetWaypoint(x, y, label, onMap, quiet)
         arrow.name = ns:NewText(arrow, 10, "CENTER")
         arrow.name:SetPoint("TOP", arrow.text, "BOTTOM", 0, -1)
         ns:Paint(arrow.name, "SetTextColor", "dim")
+        arrow.name.suiWayRole = "dim"
         arrow.band = arrow:CreateTexture(nil, "BACKGROUND")
         arrow.band:SetTexture(ns.FLAT)
         arrow.band:SetPoint("TOP", arrow.text, "TOP", 0, 3)
@@ -220,7 +223,9 @@ function ns.WaypointFit()
     local tw = Measure(arrow.text, "GetStringWidth", 0)     -- (the top line: the yards, or "On another map: …", which is longer)
     if nw == 0 then nh = 0 end
     arrow.band:SetSize(math.max(nw, tw, math.ceil(70 * scale)) + 16, th + 1 + nh + 6)
-    arrow.band:SetVertexColor(0, 0, 0, (ns.db and (ns.db.contrastArrow and 0.88 or ns.db.textBands and 0.72)) or 0.55)   -- (stronger with "Dark band behind messages", strongest with the high-contrast arrow)
+    local bandAlpha = (ns.db and (ns.db.contrastArrow and 0.88 or ns.db.textBands and 0.72)) or 0.55   -- (stronger with "Dark band behind messages", strongest with the high-contrast arrow)
+    if ns.WaypointBand then ns.WaypointBand(arrow.band, bandAlpha, { arrow.text, arrow.name })   -- (14.0, idea 283: the theme's panel and words; black with the high-contrast arrow)
+    else arrow.band:SetVertexColor(0, 0, 0, bandAlpha) end
     arrow:SetHeight(36 + 2 + th + 1 + nh + 4)
 end
 -- A map's name, or nil.

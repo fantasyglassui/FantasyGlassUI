@@ -90,7 +90,8 @@ ns:NewModule("characterWindow", function()
         Unmask(icon, slot.Mask)
         if icon and icon.SetTexCoord then icon:SetTexCoord(0.08, 0.92, 0.08, 0.92) end
 
-        Plate(slot, 0, "bg3", 0.9)
+        local plate = Plate(slot, 0, "bg3", 0.9)
+        if ns.StarcutSlot then ns:StarcutSlot(slot, icon, { plate }) end    -- (14.0, Starcut: cut like a bag slot)
         ns:ColorTex(hl, 1, 1, 1, 0.22)
         ns:ColorTex(pushed, 1, 0.85, 0.2, 0.30)
 
@@ -115,8 +116,10 @@ ns:NewModule("characterWindow", function()
         if c and quality > 1 then
             local qr, qg, qb = ns.ThemeQuality(c.r, c.g, c.b)       -- (14.0: fitted to the theme)
             slot.suiBorder:SetBackdropBorderColor(qr, qg, qb, 1)
+            if ns.StarcutSlotRim then ns.StarcutSlotRim(slot, qr, qg, qb) end
         else
             ns:Paint(slot.suiBorder, "SetBackdropBorderColor", "@border", 1)
+            if ns.StarcutSlotRim then ns.StarcutSlotRim(slot) end
         end
         local text, level = "", nil
         local link = GetInventoryItemLink and GetInventoryItemLink("player", id)

@@ -17,7 +17,7 @@ local function Contrast(a, b)
     if x < y then x, y = y, x end
     return (x + 0.05) / (y + 0.05)
 end
-ns.ThemeContrast = Contrast
+ns.ThemeLooksContrast = Contrast                             -- (ThemeEditor.lua has ns.ThemeContrast)
 
 ------------------------------------------------------------------------------------------------------------
 -- Idea 18: moods inside each family. Worked out from the theme's colors: a near-black sky with a faint rim
@@ -28,7 +28,7 @@ ns.moodOrder = { "bold", "warm", "cool", "calm", "dark" }
 ns.moodNames = { bold = "Bold", warm = "Warm", cool = "Cool", calm = "Calm", dark = "Dark" }
 local MOOD_OF = { CALM = "calm", BOLD = "bold", COSY = "warm", C_QUIET = "calm", C_CAMPFIRE = "warm" }
 local WARM_HUES = { red = true, orange = true, gold = true, pink = true }
-function ns.ThemeMood(key)
+function ns.ThemeFeel(key)
     local t = key and ns.themes[key]
     if not t then return nil end
     if type(t.mood) == "string" and ns.moodNames[t.mood] then return t.mood end
@@ -49,7 +49,7 @@ end
 function ns.ByMood(list)
     local buckets = {}
     for _, key in ipairs(list or {}) do
-        local m = ns.ThemeMood(key) or "calm"
+        local m = ns.ThemeFeel(key) or "calm"
         buckets[m] = buckets[m] or {}
         table.insert(buckets[m], key)
     end

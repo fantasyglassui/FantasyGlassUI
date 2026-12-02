@@ -53,6 +53,7 @@ ns:NewModule("lootRoll", function()
         r.icon:SetAllPoints()
         r.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
         ns:AddBorder(r.iconBox, 0, 0, 0, 1)
+        if ns.StarcutSlot then ns:StarcutSlot(r.iconBox, r.icon) end        -- (14.0, Starcut: cut like a bag slot)
         r.upgrade = ns:NewText(r.iconBox, 14, "LEFT")           -- a green arrow on gear better than what you wear
         r.upgrade:SetPoint("BOTTOMLEFT", 1, 1)
         r.upgrade:SetText("|cff33ff55^|r")

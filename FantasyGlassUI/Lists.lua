@@ -438,6 +438,7 @@ function ns:AddSizeGrip(w, key, minW, minH, maxW, maxH)
     grip.tex = grip:CreateTexture(nil, "OVERLAY")
     grip.tex:SetAllPoints()
     grip.tex:SetTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+    if ns.StarcutGrip then ns:StarcutGrip(grip.tex) end       -- (14.0, Starcut: three small gems in the corner)
     grip:SetScript("OnMouseDown", function() if w.StartSizing then w:StartSizing("BOTTOMRIGHT") end end)
     grip:SetScript("OnMouseUp", function()
         if w.StopMovingOrSizing then w:StopMovingOrSizing() end

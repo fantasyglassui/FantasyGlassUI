@@ -1,0 +1,302 @@
+{
+ "Chat bubbles: a shape for each theme": [
+  "Sprechblasen: eine Form je Design",
+  "Bulles : une forme par thème",
+  "Bocadillos: una forma por tema",
+  "Облачка: своя форма у каждой темы",
+  "Balões: uma forma para cada tema",
+  "Fumetti: una forma per ogni tema",
+  "말풍선: 테마마다 다른 모양",
+  "聊天气泡：每种主题一种形状"
+ ],
+ "Chat bubbles: emote pictures": [
+  "Sprechblasen: Emote-Bildchen",
+  "Bulles : images d'emotes",
+  "Bocadillos: dibujos de emociones",
+  "Облачка: картинки эмоций",
+  "Balões: figuras de emotes",
+  "Fumetti: figure delle emote",
+  "말풍선: 감정 표현 그림",
+  "聊天气泡：表情小图"
+ ],
+ "Chat bubbles: mark my target": [
+  "Sprechblasen: mein Ziel markieren",
+  "Bulles : marquer ma cible",
+  "Bocadillos: marcar mi objetivo",
+  "Облачка: отмечать мою цель",
+  "Balões: marcar meu alvo",
+  "Fumetti: segna il mio bersaglio",
+  "말풍선: 내 대상 표시",
+  "聊天气泡：标记我的目标"
+ ],
+ "Chat bubbles: sound on yells": [
+  "Sprechblasen: Ton bei Schreien",
+  "Bulles : son sur les cris",
+  "Bocadillos: sonido en los gritos",
+  "Облачка: звук при крике",
+  "Balões: som nos gritos",
+  "Fumetti: suono sulle urla",
+  "말풍선: 외침 소리",
+  "聊天气泡：大喊时的声音"
+ ],
+ "Fantasy bubbles are scrolls with rolled ends, Celestial ones have small stars along their edges, and Glass ones are frosted inside the rim. Each has a soft shadow in the theme's color, and a holiday theme adds its own small mark.": [
+  "Fantasy-Sprechblasen sind Schriftrollen mit eingerollten Enden, Celestial-Blasen tragen kleine Sterne an den Kanten, und Glass-Blasen sind innen am Rand mattiert. Jede hat einen weichen Schatten in der Farbe des Designs, und ein Feiertagsdesign fügt sein eigenes kleines Zeichen hinzu.",
+  "Les bulles Fantasy sont des parchemins aux bouts enroulés, les Celestial portent de petites étoiles le long des bords, et les Glass sont givrées à l'intérieur du contour. Chacune a une ombre douce à la couleur du thème, et un thème de fête ajoute sa petite marque.",
+  "Los bocadillos Fantasy son pergaminos con los extremos enrollados, los Celestial llevan estrellitas en los bordes y los Glass están escarchados por dentro del borde. Cada uno tiene una sombra suave del color del tema, y un tema festivo añade su propia marca pequeña.",
+  "Облачка Fantasy — свитки с закрученными краями, у Celestial по кромке идут маленькие звёзды, а у Glass изнутри по ободку лежит иней. У каждого мягкая тень цвета темы, а праздничная тема добавляет свой значок.",
+  "Os balões Fantasy são pergaminhos com as pontas enroladas, os Celestial têm estrelinhas nas bordas e os Glass são foscos por dentro da borda. Cada um tem uma sombra suave na cor do tema, e um tema de feriado acrescenta sua própria marquinha.",
+  "I fumetti Fantasy sono pergamene con le estremità arrotolate, quelli Celestial hanno stelline lungo i bordi e quelli Glass sono smerigliati dentro il bordo. Ognuno ha un'ombra morbida nel colore del tema, e un tema festivo aggiunge il suo piccolo segno.",
+  "Fantasy 말풍선은 양끝이 말린 두루마리이고, Celestial은 가장자리를 따라 작은 별이 있으며, Glass는 테두리 안쪽에 서리가 낍니다. 모두 테마 색의 부드러운 그림자가 있고, 축제 테마는 작은 표시를 하나 더합니다.",
+  "Fantasy 气泡是两端卷起的卷轴，Celestial 气泡的边缘有小星星，Glass 气泡的边框内侧带霜。每个气泡都有主题颜色的柔和阴影，节日主题还会加上自己的小标记。"
+ ],
+ "An emote's bubble has three small dots in place of its tail, and a small picture for a wave, a laugh, a cheer, a dance, tears, love, sleep or anger.": [
+  "Die Sprechblase eines Emotes hat drei kleine Punkte statt der Spitze und ein kleines Bild für Winken, Lachen, Jubeln, Tanzen, Tränen, Liebe, Schlaf oder Ärger.",
+  "La bulle d'une emote a trois petits points à la place de sa pointe, et une petite image pour un salut, un rire, une acclamation, une danse, des larmes, l'amour, le sommeil ou la colère.",
+  "El bocadillo de una emoción tiene tres puntitos en lugar de la cola y un dibujo pequeño para un saludo, una risa, un vítor, un baile, lágrimas, amor, sueño o enfado.",
+  "У облачка эмоции вместо хвостика три точки и маленькая картинка: приветствие, смех, ликование, танец, слёзы, любовь, сон или злость.",
+  "O balão de um emote tem três pontinhos no lugar da ponta e uma figurinha para aceno, riso, comemoração, dança, lágrimas, amor, sono ou raiva.",
+  "Il fumetto di un'emote ha tre puntini al posto della coda e una piccola figura per un saluto, una risata, un'esultanza, un ballo, lacrime, amore, sonno o rabbia.",
+  "감정 표현 말풍선은 꼬리 대신 작은 점 세 개가 있고, 손 흔들기, 웃음, 환호, 춤, 눈물, 사랑, 잠, 화를 나타내는 작은 그림이 붙습니다.",
+  "表情的气泡用三个小圆点代替尾巴，并为挥手、大笑、欢呼、跳舞、哭泣、爱、睡觉或生气配上小图。"
+ ],
+ "The bubble of the one you have targeted carries a small glint on its corner.": [
+  "Die Sprechblase deines Ziels trägt ein kleines Funkeln an der Ecke.",
+  "La bulle de ta cible porte un petit éclat sur son coin.",
+  "El bocadillo de tu objetivo lleva un pequeño destello en la esquina.",
+  "На облачке твоей цели в углу горит маленький блик.",
+  "O balão do seu alvo tem um pequeno brilho no canto.",
+  "Il fumetto del tuo bersaglio ha un piccolo bagliore sull'angolo.",
+  "대상으로 잡은 이의 말풍선은 모서리에 작은 반짝임이 붙습니다.",
+  "你选中的目标的气泡角上有一点闪光。"
+ ],
+ "With the sound pack on, a yell or a boss's line in a bubble plays a soft sound in your theme's style, at most once every 3 seconds.": [
+  "Mit eingeschaltetem Klangpaket spielt ein Schrei oder die Zeile eines Bosses in einer Sprechblase einen leisen Ton im Stil deines Designs, höchstens einmal alle 3 Sekunden.",
+  "Avec le pack de sons activé, un cri ou une réplique de boss dans une bulle joue un son doux dans le style de ton thème, au plus une fois toutes les 3 secondes.",
+  "Con el paquete de sonidos activado, un grito o la frase de un jefe en un bocadillo suena con un sonido suave al estilo de tu tema, como mucho una vez cada 3 segundos.",
+  "Когда включён набор звуков, крик или реплика босса в облачке звучит мягким звуком в стиле твоей темы, не чаще раза в 3 секунды.",
+  "Com o pacote de sons ligado, um grito ou a fala de um chefe em um balão toca um som suave no estilo do seu tema, no máximo uma vez a cada 3 segundos.",
+  "Con il pacchetto di suoni attivo, un urlo o la battuta di un boss in un fumetto riproduce un suono morbido nello stile del tuo tema, al massimo una volta ogni 3 secondi.",
+  "소리 팩이 켜져 있으면 말풍선에 외침이나 우두머리의 대사가 뜰 때 테마 스타일의 부드러운 소리가 납니다. 3초에 한 번까지만 납니다.",
+  "开启声音包后，气泡里出现大喊或首领台词时，会播放一声符合你主题风格的柔和声音，最多每 3 秒一次。"
+ ],
+ "A small heart before a friend's name and a small crest before a guildmate's on their bubble.": [
+  "Ein kleines Herz vor dem Namen eines Freundes und ein kleines Wappen vor dem eines Gildenmitglieds auf ihrer Sprechblase.",
+  "Un petit cœur devant le nom d'un ami et un petit blason devant celui d'un membre de ta guilde sur leur bulle.",
+  "Un corazón pequeño delante del nombre de un amigo y un escudo pequeño delante del de un compañero de hermandad en su bocadillo.",
+  "Маленькое сердце перед именем друга и маленький герб перед именем согильдийца на их облачке.",
+  "Um coraçãozinho antes do nome de um amigo e um pequeno brasão antes do de um colega de guilda no balão deles.",
+  "Un cuoricino davanti al nome di un amico e un piccolo stemma davanti a quello di un compagno di gilda sul loro fumetto.",
+  "말풍선에서 친구 이름 앞에는 작은 하트, 길드원 이름 앞에는 작은 문장이 붙습니다.",
+  "在气泡上，好友的名字前有一颗小心，公会成员的名字前有一枚小徽章。"
+ ],
+ "Bubble preview": [
+  "Sprechblasen-Vorschau",
+  "Aperçu de la bulle",
+  "Vista previa del bocadillo",
+  "Просмотр облачка",
+  "Prévia do balão",
+  "Anteprima del fumetto",
+  "말풍선 미리 보기",
+  "气泡预览"
+ ],
+ "Test bubble": [
+  "Testblase",
+  "Bulle d'essai",
+  "Bocadillo de prueba",
+  "Пробное облачко",
+  "Balão de teste",
+  "Fumetto di prova",
+  "시험 말풍선",
+  "测试气泡"
+ ],
+ "Switch on Chat bubbles to see one here.": [
+  "Schalte die Sprechblasen ein, um hier eine zu sehen.",
+  "Active les bulles de discussion pour en voir une ici.",
+  "Activa los bocadillos de chat para ver uno aquí.",
+  "Включи облачка чата, чтобы увидеть одно здесь.",
+  "Ligue os balões de conversa para ver um aqui.",
+  "Attiva i fumetti della chat per vederne uno qui.",
+  "대화 말풍선을 켜면 여기에 하나가 보입니다.",
+  "开启聊天气泡后，这里会显示一个。"
+ ],
+ "Say": [
+  "Sagen",
+  "Dire",
+  "Decir",
+  "Сказать",
+  "Dizer",
+  "Parla",
+  "일반 대화",
+  "说"
+ ],
+ "Yell": [
+  "Schreien",
+  "Crier",
+  "Gritar",
+  "Крик",
+  "Gritar",
+  "Urla",
+  "외침",
+  "大喊"
+ ],
+ "Party": [
+  "Gruppe",
+  "Groupe",
+  "Grupo",
+  "Группа",
+  "Grupo",
+  "Gruppo",
+  "파티",
+  "小队"
+ ],
+ "Emote": [
+  "Emote",
+  "Emote",
+  "Emoción",
+  "Эмоция",
+  "Emote",
+  "Emote",
+  "감정 표현",
+  "表情"
+ ],
+ "Boss yell": [
+  "Boss-Schrei",
+  "Cri de boss",
+  "Grito de jefe",
+  "Крик босса",
+  "Grito de chefe",
+  "Urlo del boss",
+  "우두머리의 외침",
+  "首领大喊"
+ ],
+ "Raid warning": [
+  "Schlachtzugswarnung",
+  "Avertissement de raid",
+  "Aviso de banda",
+  "Объявление рейду",
+  "Aviso de raide",
+  "Avviso d'incursione",
+  "공격대 경보",
+  "团队警告"
+ ],
+ "A friend": [
+  "Ein Freund",
+  "Un ami",
+  "Un amigo",
+  "Друг",
+  "Um amigo",
+  "Un amico",
+  "친구",
+  "好友"
+ ],
+ "A guildmate": [
+  "Ein Gildenmitglied",
+  "Un membre de ta guilde",
+  "Un compañero de hermandad",
+  "Согильдиец",
+  "Um colega de guilda",
+  "Un compagno di gilda",
+  "길드원",
+  "公会成员"
+ ],
+ "Your target": [
+  "Dein Ziel",
+  "Ta cible",
+  "Tu objetivo",
+  "Твоя цель",
+  "Seu alvo",
+  "Il tuo bersaglio",
+  "내 대상",
+  "你的目标"
+ ],
+ "Well met, traveler!": [
+  "Seid gegrüßt, Reisender!",
+  "Salutations, voyageur !",
+  "¡Bien hallado, viajero!",
+  "Приветствую, путник!",
+  "Salve, viajante!",
+  "Salute a te, viaggiatore!",
+  "반갑소, 여행자여!",
+  "幸会，旅行者！"
+ ],
+ "To arms! To arms!": [
+  "Zu den Waffen! Zu den Waffen!",
+  "Aux armes ! Aux armes !",
+  "¡A las armas! ¡A las armas!",
+  "К оружию! К оружию!",
+  "Às armas! Às armas!",
+  "Alle armi! Alle armi!",
+  "무기를 들어라! 무기를 들어라!",
+  "拿起武器！拿起武器！"
+ ],
+ "Ready when you are.": [
+  "Bereit, wenn du es bist.",
+  "Prêt quand tu veux.",
+  "Listo cuando quieras.",
+  "Готов, когда скажешь.",
+  "Pronto quando você quiser.",
+  "Pronto quando vuoi.",
+  "준비되면 말해.",
+  "你好了就开始。"
+ ],
+ "Lyra waves at you.": [
+  "Lyra winkt dir zu.",
+  "Lyra te salue de la main.",
+  "Lyra te saluda con la mano.",
+  "Лира машет тебе рукой.",
+  "Lyra acena para você.",
+  "Lyra ti saluta con la mano.",
+  "Lyra가 당신에게 손을 흔듭니다.",
+  "Lyra 向你挥手。"
+ ],
+ "None of you will leave this place!": [
+  "Keiner von euch wird diesen Ort verlassen!",
+  "Aucun de vous ne quittera cet endroit !",
+  "¡Ninguno de vosotros saldrá de este lugar!",
+  "Никто из вас не уйдёт отсюда!",
+  "Nenhum de vocês sairá deste lugar!",
+  "Nessuno di voi lascerà questo posto!",
+  "너희 중 누구도 이곳을 떠나지 못하리라!",
+  "你们谁也别想离开这里！"
+ ],
+ "Move out of the fire!": [
+  "Raus aus dem Feuer!",
+  "Sortez du feu !",
+  "¡Salid del fuego!",
+  "Выходите из огня!",
+  "Saiam do fogo!",
+  "Fuori dal fuoco!",
+  "불에서 나와!",
+  "离开火焰！"
+ ],
+ "Good to see you again!": [
+  "Schön, dich wiederzusehen!",
+  "Content de te revoir !",
+  "¡Qué bueno verte de nuevo!",
+  "Рад снова тебя видеть!",
+  "Bom ver você de novo!",
+  "Che bello rivederti!",
+  "다시 만나서 반가워!",
+  "很高兴再见到你！"
+ ],
+ "Guild run tonight?": [
+  "Gildenlauf heute Abend?",
+  "Sortie de guilde ce soir ?",
+  "¿Salida de hermandad esta noche?",
+  "Идём сегодня гильдией?",
+  "Vamos com a guilda hoje à noite?",
+  "Uscita di gilda stasera?",
+  "오늘 밤 길드 공략 갈까?",
+  "今晚公会活动吗？"
+ ],
+ "Were you looking for me?": [
+  "Hast du mich gesucht?",
+  "Tu me cherchais ?",
+  "¿Me buscabas?",
+  "Ты меня искал?",
+  "Estava me procurando?",
+  "Mi stavi cercando?",
+  "나를 찾고 있었어?",
+  "你在找我吗？"
+ ]
+}

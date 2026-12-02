@@ -135,6 +135,8 @@ ns.TWEAKS = {
     { key = "tweakSelfCast", cvar = "autoSelfCast", on = "1" },
     { key = "tweakPlateRange", cvar = "nameplateMaxDistance", on = "41", atLeast = true },
     { key = "tweakPlateStack", cvar = "nameplateMotion", on = "1" },
+    { key = "tweakPlateTarget", cvar = "nameplateSelectedScale", on = "1.3", atLeast = true },              -- (14.0) your target's plate larger
+    { key = "tweakPlateDim", cvar = "nameplateNotSelectedAlpha", on = "0.5", atMost = true },                -- (14.0) the others fainter
     { key = "tweakCameraFollow", cvar = "cameraSmoothStyle", on = "0" },
     { key = "tweakWeather", cvar = "weatherDensity", on = "0", atMost = true },
     { key = "tweakBgFps", cvar = "maxFPSBk", on = "30", atMost = true },

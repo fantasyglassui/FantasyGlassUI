@@ -9,6 +9,11 @@ local _, ns = ...
 --   Celestial themes a small piece of night sky with a few stars, one fine line with a soft glow
 --                    inside it, and a small star at the top.
 --
+-- (14.0) Each family has a shape of its own too (bubbleShapes): rolled scroll ends on Fantasy, small stars along
+-- the edges on Celestial, frost inside the rim on Glass; a soft shadow in the theme's color; a holiday theme's
+-- small mark on a corner. A boss's line stands in a barbed frame, an emote has three dots for a tail and a small
+-- picture, your target's bubble a glint. The art is drawn by tools/bubble_art.py (Media/bubble).
+--
 -- Both have a tail that is part of the outline, and the speaker's name on a small tab above, in
 -- their class color with their class's mark (an NPC's in gold).
 --
@@ -200,7 +205,7 @@ ns:NewModule("chatBubbles", function()
         if not MayNote(recent[text], kind, now) then return end
         local ignored = not (kind and kind:find("^MONSTER")) and Ignored(guid, sender)
         recent[text] = { name = (sender:gsub("%-.*$", "")), class = class, at = now, kind = kind, again = again, friend = friend, foreign = foreign,
-                         count = count[key], ignored = ignored }
+                         count = count[key], ignored = ignored, emote = ns.BubbleEmoteIcon and ns.BubbleEmoteIcon(text, kind) or nil }
         if not FAR[kind] and not ignored then ns.BubbleHeardLine(sender:gsub("%-.*$", ""), text, kind) end
     end))
     -- Bubbles only appear when someone speaks, so the look below runs for a while after a line is
@@ -380,6 +385,91 @@ ns:NewModule("chatBubbles", function()
         return (tr + er) / 2, (tg + eg) / 2, (tb + eb) / 2
     end
 
+    -- (14.0, bubble ideas 54 to 57) the pane's own shape by theme family: a scroll with rolled ends (Fantasy), small
+    -- stars along the edges (Celestial), frost inside the rim (Glass). nil with bubbleShapes off.
+    function ns.BubbleShape()
+        if ns.db.bubbleShapes == false then return nil end
+        return (ns.style == "GLASS" and "frost") or (ns.style == "CELESTIAL" and "starry") or "scroll"
+    end
+    -- (14.0, bubble idea 58) a holiday theme's mark on the bubble's corner: its place in Media/bubble/season.tga
+    local SEASONS = { LOVE = 1, DARKMOON = 2, HALLOW = 3, WINTERVEIL = 4, BREWFEST = 5, LUNAR = 6, MIDSUMMER = 7 }
+    function ns.BubbleSeason()
+        if ns.db.bubbleShapes == false then return nil end
+        local t = type(ns.themes) == "table" and ns.themes[ns.db.theme] or nil
+        return type(t) == "table" and SEASONS[t.season] or nil
+    end
+    -- (14.0, bubble idea 91) the commonest emotes, known by a word of the emote's line (English, German, French
+    -- and Spanish clients): its place in Media/bubble/emotes.tga, or nil. Only for emotes, never for speech.
+    local EMOTE_WORDS = {
+        { "wave", "waves", "winkt", "salue", "saluda" },
+        { "laugh", "laughs", "giggle", "giggles", "lol", "rofl", "lacht", "kichert", "rit", "rigole", "r\195\173e" },
+        { "cheer", "cheers", "applaud", "applauds", "clap", "claps", "jubelt", "applaudiert", "klatscht", "acclame", "applaudit", "vitorea", "aplaude" },
+        { "dance", "dances", "tanzt", "danse", "baila" },
+        { "cry", "cries", "weep", "weeps", "sob", "sobs", "weint", "pleure", "llora" },
+        { "kiss", "kisses", "love", "loves", "hug", "hugs", "k\195\188sst", "kusshand", "liebt", "umarmt", "embrasse", "baiser", "besa", "beso", "abraza" },
+        { "sleep", "sleeps", "asleep", "yawn", "yawns", "schl\195\164ft", "g\195\164hnt", "endort", "b\195\162ille", "duerme", "bosteza" },
+        { "angry", "angrily", "glare", "glares", "growl", "growls", "rude", "w\195\188tend", "knurrt", "col\195\168re", "grogne", "gru\195\177e" },
+    }
+    local emoteOf = {}
+    for i, words in ipairs(EMOTE_WORDS) do for _, w in ipairs(words) do emoteOf[w] = i end end
+    function ns.BubbleEmoteIcon(text, kind)
+        if not EMOTE[kind] or type(text) ~= "string" or ns:IsSecret(text) then return nil end
+        for word in text:lower():gmatch("[%a\128-\255]+") do
+            if emoteOf[word] then return emoteOf[word] end
+        end
+        return nil
+    end
+    -- (14.0, bubble ideas 70 and 71) before a name on the tab: a small heart for a friend (in your accent), a small
+    -- crest for a guildmate (in the guild chat color)
+    function ns.BubbleFriendMark(friend)
+        if ns.db.bubbleFriends == false or (friend ~= "friend" and friend ~= "guild") then return "" end
+        local r, g, b
+        if friend == "friend" then
+            local a = ns.theme and ns.theme.accent or { 1, 0.82, 0.4 }
+            r, g, b = a[1], a[2], a[3]
+        else
+            local info = type(ChatTypeInfo) == "table" and ChatTypeInfo.GUILD
+            if type(info) == "table" and type(info.r) == "number" then r, g, b = info.r, info.g, info.b else r, g, b = 0.25, 1, 0.25 end
+        end
+        return format("|T%sbubble\\%s.tga:12:12:0:0:32:32:0:32:0:32:%d:%d:%d|t ", ns.MEDIA, friend == "friend" and "heart" or "crest",
+            math.floor(r * 255 + 0.5), math.floor(g * 255 + 0.5), math.floor(b * 255 + 0.5))
+    end
+    -- (14.0, bubble idea 106) is the speaker the one you have targeted? By name; never from a hidden value.
+    function ns.BubbleIsTarget(name)
+        if type(name) ~= "string" or name == "" or ns:IsSecret(name) or not UnitName then return false end
+        local ok, target = pcall(UnitName, "target")
+        if not ok or type(target) ~= "string" or ns:IsSecret(target) then return false end
+        return target == name
+    end
+    -- (14.0, bubble idea 118) high-contrast bubbles: with a high-contrast theme, or the color-blind setting. The
+    -- pane is solid whatever the slider says, a second rim line is drawn, nothing fades below easy reading, and
+    -- the warning glows take the color-blind safe colors.
+    function ns.BubbleHighContrast()
+        return (ns.IsHighContrast and ns:IsHighContrast() or (ns.db and ns.db.colorblind)) and true or false
+    end
+    function ns.BubbleSignalRGB(kind, r, g, b)
+        if ns.ColorVision and ns:ColorVision() and ns.Signal then return ns:Signal(kind) end
+        return r, g, b
+    end
+    -- (14.0, bubble idea 116) the shadow under a bubble: a dark shade of the theme's accent (black in high contrast)
+    function ns.BubbleShadowRGB()
+        if ns.BubbleHighContrast() then return 0, 0, 0, 0.6 end
+        local a, bg = ns.theme.accent, ns.theme.bg
+        return a[1] * 0.24 + bg[1] * 0.2, a[2] * 0.24 + bg[2] * 0.2, a[3] * 0.24 + bg[3] * 0.2, 0.5
+    end
+    -- (14.0, bubble ideas 129 and 130) with the sound pack on, a yell or a boss's line in a bubble plays the theme
+    -- family's soft "yell" sound: one in 3 seconds at most. Off with bubbleSound = false.
+    local SOUND_GAP, soundAt = 3, nil
+    function ns.BubbleSoundDue(kind, now)
+        if kind ~= "YELL" and kind ~= "MONSTER_YELL" then return false end
+        if not (ns.db.soundPack and ns.db.bubbleSound ~= false) then return false end
+        now = tonumber(now) or GetTime()
+        if soundAt and now - soundAt < SOUND_GAP and now >= soundAt then return false end
+        soundAt = now
+        return true
+    end
+    local function Moves() return ns.db.bubbleMotion ~= false and ns:Motion() end
+
     -- (13.5.23) The channel's own color (the game's chat colors), for every kind but a plain say,
     -- which keeps the theme's colors; an NPC's say is the theme's too, with its name in gold.
     local function KindColor(kind)
@@ -413,7 +503,17 @@ ns:NewModule("chatBubbles", function()
     -- Everything is drawn as textures on the bubble's own frame, in its background layer, so the
     -- game's text always stays on top. Each piece is tagged (.sui) so it survives the strip of
     -- Blizzard's art, and named (.part) so it can be told apart.
+    local RESET = { "suiTabShown", "suiOwnShown", "suiKind", "suiGen", "suiBackAlpha", "suiBossShown", "suiThinkShown", "suiEmoteShown",
+                    "suiTargetShown", "suiHCShown", "suiMineShown", "suiAlphaWant" }
     local function Dress(holder, str)
+        if holder.suiParts then                              -- (14.0) dressed before in another family's look: those pieces go
+            for _, t in ipairs(holder.suiParts) do pcall(t.Hide, t) end
+            if holder.suiName then pcall(holder.suiName.Hide, holder.suiName) end
+            if holder.suiNamePulse then pcall(holder.suiNamePulse.Stop, holder.suiNamePulse) end
+            for _, k in ipairs(RESET) do holder[k] = nil end
+        end
+        local parts = {}
+        holder.suiParts, holder.suiShadow = parts, nil
         holder.suiBubble = true
         local chan = {}                                      -- (13.5.23) the parts that take the channel's color
         local function Chan(t, role, a) chan[#chan + 1] = { t = t, role = role, a = a }; return t end
@@ -423,6 +523,7 @@ ns:NewModule("chatBubbles", function()
         local function tex(part, sub, layer)
             local t = holder:CreateTexture(nil, layer or "BACKGROUND", nil, sub)
             t.sui, t.part = true, part
+            parts[#parts + 1] = t
             return t
         end
         local function flat(part, sub, layer)
@@ -471,6 +572,7 @@ ns:NewModule("chatBubbles", function()
             if round then ns:SliceTexture(shadow, "round.tga") else shadow:SetTexture(ns.FLAT) end
             shadow:SetVertexColor(0, 0, 0, 0.34)
             back[#back + 1] = shadow
+            holder.suiShadow = ns.BubbleShape() and shadow or nil   -- (14.0) with the shapes on, in the theme's color
             -- (13.0.2) No sheen and no lit top edge on a bubble: both were set in from the rounded
             -- corners, so they drew a lighter box inside the pane and the words looked boxed in. The
             -- pane, its rim, the accent bar, the tail and the name tab are the whole bubble.
@@ -563,6 +665,130 @@ ns:NewModule("chatBubbles", function()
             end
         end
 
+        -- (14.0, bubble ideas 54 to 57, 116) the family's own shape, and a soft shadow in the theme's color
+        local shape = ns.BubbleShape()
+        if shape and not glass then
+            local sh = tex("themeShadow", -8)
+            if ns.roundOK and sh.SetTextureSliceMargins then
+                sh:SetTexture(ns.MEDIA .. "bubble\\shadow.tga")
+                sh:SetTextureSliceMargins(20, 20, 20, 20)
+                if sh.SetTextureSliceMode and Enum and Enum.UITextureSliceMode then sh:SetTextureSliceMode(Enum.UITextureSliceMode.Stretched) end
+                sh:SetPoint("TOPLEFT", fill, "TOPLEFT", -13, 9)
+                sh:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", 13, -17)
+            else
+                sh:SetTexture(ns.MEDIA .. "starcut\\halo.tga")      -- (a client that can't slice: a soft patch under the pane)
+                sh:SetPoint("TOPLEFT", fill, "TOPLEFT", -12, 4)
+                sh:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", 12, -14)
+            end
+            back[#back + 1] = sh
+            holder.suiShadow = sh
+        end
+        if shape == "frost" and round then
+            -- frost inside the rounded rim, brighter along the top. It follows the pane's own shape to the pixel
+            -- (the art is cut from round.tga), so it draws no box round the words (see 13.0.2 above).
+            local frost = tex("frost", -5)
+            frost:SetAllPoints(fill)
+            ns:SliceTexture(frost, "bubble\\frost.tga")
+            ns:Paint(frost, "SetVertexColor", "@light", 0.22)
+            back[#back + 1] = frost
+        elseif shape == "starry" then
+            for i = 1, 2 do                                  -- small stars along the top and the bottom edge
+                local row = tex("starry", 2, "BORDER")
+                if row.SetHorizTile and pcall(row.SetTexture, row, ns.MEDIA .. "bubble\\starry.tga", "REPEAT", "CLAMP") then
+                    row:SetHorizTile(true)
+                    row:SetHeight(8)
+                    local edge = i == 1 and "TOP" or "BOTTOM"
+                    row:SetPoint("LEFT", fill, edge .. "LEFT", i == 1 and 4 or 22, 0)
+                    row:SetPoint("RIGHT", fill, edge .. "RIGHT", -4, 0)
+                    if row.SetBlendMode then row:SetBlendMode("ADD") end
+                    ns:Paint(row, "SetVertexColor", "@accent", 0.9)
+                    Chan(row, "@accent", 0.9)
+                else
+                    row:Hide()
+                end
+            end
+        elseif shape == "scroll" then
+            -- a scroll: a rolled end at either side, each a top knob, a roll that stretches, and a bottom knob
+            for side = 1, 2 do
+                local u0, u1 = side == 1 and 0 or 1, side == 1 and 1 or 0
+                local near, far = side == 1 and "LEFT" or "RIGHT", side == 1 and "RIGHT" or "LEFT"
+                local dx = side == 1 and 1 or -1
+                for layer, file in ipairs({ "scroll_fill.tga", "scroll.tga" }) do
+                    local top, body, foot = tex("scroll", layer - 1), tex("scroll", layer - 1), tex("scroll", layer - 1)
+                    for _, t in ipairs({ top, body, foot }) do t:SetTexture(ns.MEDIA .. "bubble\\" .. file) end
+                    top:SetTexCoord(u0, u1, 0, 0.25); body:SetTexCoord(u0, u1, 0.25, 0.75); foot:SetTexCoord(u0, u1, 0.75, 1)
+                    top:SetSize(9, 8); foot:SetSize(9, 8)
+                    top:SetPoint("TOP" .. far, fill, "TOP" .. near, dx, 3)
+                    foot:SetPoint("BOTTOM" .. far, fill, "BOTTOM" .. near, dx, -3)
+                    body:SetPoint("TOPLEFT", top, "BOTTOMLEFT", 0, 0)
+                    body:SetPoint("BOTTOMRIGHT", foot, "TOPRIGHT", 0, 0)
+                    for _, t in ipairs({ top, body, foot }) do
+                        if layer == 1 then ns:Paint(t, "SetVertexColor", "window", 1); back[#back + 1] = t
+                        else ns:Paint(t, "SetVertexColor", "@border", 1); Chan(t, "@border", 1) end
+                    end
+                end
+            end
+        end
+        -- (14.0, bubble idea 118) high contrast: a second rim line inside the first
+        local hcRim = {}
+        Lines("rim2", fill, glass and 3 or 2, -3, "@border", 1, hcRim)
+        for _, t in ipairs(hcRim) do Chan(t, "@border", 1); t:Hide() end
+        holder.suiHC = hcRim
+        -- (14.0, bubble ideas 66 and 67) a boss's line or a raid warning: an outer line and a barbed piece on each corner
+        local bossParts = {}
+        Lines("bossLine", fill, -4, -7, "@border", 0.9, bossParts)
+        for _, t in ipairs(bossParts) do Chan(t, "@border", 0.9) end
+        for point, c in pairs({ TOPLEFT = { 0, 1, 0, 1, -8, 8 }, TOPRIGHT = { 1, 0, 0, 1, 8, 8 },
+                                BOTTOMLEFT = { 0, 1, 1, 0, -8, -8 }, BOTTOMRIGHT = { 1, 0, 1, 0, 8, -8 } }) do
+            local t = tex("bossCorner", 3, "BORDER")
+            t:SetTexture(ns.MEDIA .. "bubble\\boss.tga")
+            t:SetTexCoord(c[1], c[2], c[3], c[4])
+            t:SetSize(20, 20)
+            t:SetPoint(point, fill, point, c[5], c[6])
+            ns:Paint(t, "SetVertexColor", "@accent", 1)
+            Chan(t, "@accent", 1)
+            bossParts[#bossParts + 1] = t
+        end
+        for _, t in ipairs(bossParts) do t:Hide() end
+        holder.suiBossParts = bossParts
+        -- small marks on the corners, each on a round patch of the pane's color so the rim does not cut through it:
+        -- an emote's picture (top right, idea 91), a holiday theme's mark (bottom right, idea 58)
+        local function Badge(part, file, point, x, y, chanToo)
+            local patch = tex(part .. "Back", 6, "BORDER")
+            patch:SetTexture(ns.MEDIA .. "dot.tga")
+            patch:SetSize(18, 18)
+            patch:SetPoint("CENTER", fill, point, x, y)
+            ns:Paint(patch, "SetVertexColor", "window", 1)
+            local pic = tex(part, 7, "BORDER")
+            pic:SetTexture(ns.MEDIA .. "bubble\\" .. file)
+            pic:SetSize(14, 14)
+            pic:SetPoint("CENTER", patch, "CENTER", 0, 0)
+            ns:Paint(pic, "SetVertexColor", "@accent", 1)
+            if chanToo then Chan(pic, "@accent", 1) end
+            pic:Hide(); patch:Hide()
+            return { pic, patch }
+        end
+        holder.suiEmote = Badge("emoteIcon", "emotes.tga", "TOPRIGHT", -3, 1, true)
+        holder.suiSeason = Badge("seasonMark", "season.tga", "BOTTOMRIGHT", -3, 1, false)
+        -- (14.0, bubble idea 106) a glint on the bubble of the one you have targeted
+        local tg = tex("targetGlint", 7, "BORDER")
+        tg:SetTexture(ns.MEDIA .. "sparkle.tga")
+        tg:SetSize(20, 20)
+        tg:SetPoint("CENTER", fill, "TOPLEFT", 1, -1)
+        if tg.SetBlendMode then tg:SetBlendMode("ADD") end
+        ns:Paint(tg, "SetVertexColor", "@accent", 1)
+        tg:Hide()
+        holder.suiTarget, holder.suiTargetPulse = tg, nil
+        if tg.CreateAnimationGroup then
+            local ok, pulse = pcall(tg.CreateAnimationGroup, tg)
+            if ok and pulse then
+                local a = pulse:CreateAnimation("Alpha"); a:SetFromAlpha(1); a:SetToAlpha(0.4); a:SetDuration(0.9)
+                if a.SetSmoothing then a:SetSmoothing("IN_OUT") end
+                if pulse.SetLooping then pulse:SetLooping("BOUNCE") end
+                holder.suiTargetPulse = pulse
+            end
+        end
+
         -- (13.5.23) a soft glow round the pane, in the channel's color (none for a plain say)
         local halo = tex("halo", -8)
         halo:SetTexture(ns.MEDIA .. "starcut\\halo.tga")
@@ -620,6 +846,22 @@ ns:NewModule("chatBubbles", function()
         tailEdge:SetAllPoints(tail)
         ns:Paint(tailEdge, "SetVertexColor", "@border", 1)
         Chan(tailEdge, "@border", 1)
+        local tailParts = { joint, tail, tailEdge }
+        holder.suiTail = tailParts
+        -- (14.0, bubble idea 59) an emote: three dots in place of the tail, as on a thought
+        local think = tex("think", -2)
+        think:SetTexture(ns.MEDIA .. "bubble\\think.tga")
+        think:SetSize(18, 18)
+        think:SetPoint("TOP", fill, "BOTTOM", -2, -2)
+        ns:Paint(think, "SetVertexColor", "window", alpha)
+        back[#back + 1] = think
+        local thinkEdge = tex("thinkEdge", -1)
+        thinkEdge:SetTexture(ns.MEDIA .. "bubble\\think_edge.tga")
+        thinkEdge:SetAllPoints(think)
+        ns:Paint(thinkEdge, "SetVertexColor", "@border", 1)
+        Chan(thinkEdge, "@border", 1)
+        think:Hide(); thinkEdge:Hide()
+        holder.suiThink = { think, thinkEdge }
         if not glass and ns.style ~= "CELESTIAL" then             -- (13.5.23) Fantasy: a seal where the tail joins
             local seal = tex("seal", 6, "BORDER")
             seal:SetTexture(ns.MEDIA .. "dot.tga")
@@ -627,6 +869,7 @@ ns:NewModule("chatBubbles", function()
             seal:SetPoint("CENTER", fill, "BOTTOM", 0, drop - 1)
             ns:Paint(seal, "SetVertexColor", "@accent", 1)
             Chan(seal, "@accent", 1)
+            tailParts[#tailParts + 1] = seal
         end
 
         -- The speaker's name, on a tab of its own: a floating chip on glass, attached on fantasy.
@@ -635,6 +878,7 @@ ns:NewModule("chatBubbles", function()
         name:SetPoint("BOTTOMLEFT", fill, "TOPLEFT", (glass and 13 or 11) + 15, glass and 7 or 4)
         local mark = holder:CreateTexture(nil, "OVERLAY")       -- (13.5.23) the speaker's class
         mark.sui, mark.part = true, "mark"
+        parts[#parts + 1] = mark
         mark:SetSize(13, 13)
         mark:SetPoint("RIGHT", name, "LEFT", -3, 0)
         holder.suiMark = mark
@@ -670,7 +914,7 @@ ns:NewModule("chatBubbles", function()
         holder.suiName, holder.suiTab, holder.suiString, holder.suiChan = name, tabParts, str, chan
 
         -- (13.5.23) a new bubble pops in; a yell gives a small shake
-        if holder.CreateAnimationGroup then
+        if holder.CreateAnimationGroup and not holder.suiPop then    -- (once: these stay when the look is drawn again)
             local ok, pop = pcall(holder.CreateAnimationGroup, holder)
             if ok and pop then
                 local a = pop:CreateAnimation("Alpha"); a:SetFromAlpha(0); a:SetToAlpha(1); a:SetDuration(0.16)
@@ -699,7 +943,13 @@ ns:NewModule("chatBubbles", function()
         local str = holder.suiString or FindString(holder)
         if not str then return end
 
-        if not holder.suiBubble then Dress(holder, str) end
+        -- (14.0) dressed once, and again only when the theme's family, the rounding or the shapes switch changed
+        local shapes, canRound = ns.BubbleShape() or false, ns:CanRound()
+        if not holder.suiBubble or holder.suiStyle ~= ns.style or holder.suiRoundOn ~= canRound or holder.suiShapes ~= shapes then
+            Dress(holder, str)
+            holder.suiStyle, holder.suiRoundOn, holder.suiShapes = ns.style, canRound, shapes
+        end
+        local preview = holder.suiPreview == true            -- (14.0) the settings window's own bubble: never hidden or faded
         ns:StripArt(holder)                                 -- Blizzard's bubble and tail (ours are tagged and kept)
         local size = tonumber(ns.db.bubbleFont) or 13
         local okT, said = pcall(str.GetText, str)
@@ -719,7 +969,7 @@ ns:NewModule("chatBubbles", function()
 
         -- (13.5.23) what is said: a new line pops in (a yell shakes); letters the fonts can't draw go
         local ok, text = pcall(str.GetText, str)
-        local who
+        local who, newLine
         if ok and type(text) == "string" and not ns:IsSecret(text) then
             who = recent[text]
             if text ~= holder.suiText then                   -- (a new line, or the game reused the bubble)
@@ -753,6 +1003,7 @@ ns:NewModule("chatBubbles", function()
                 end
                 holder.suiMine = mine
                 holder.suiText = text
+                newLine = true
                 holder.suiGen = nil                               -- (the game may have colored the words again)
                 if ns.db.bubbleMotion ~= false then
                     if holder.suiPop then pcall(holder.suiPop.Play, holder.suiPop) end
@@ -766,13 +1017,17 @@ ns:NewModule("chatBubbles", function()
         -- (14.0, bubble idea 16) in a fight, all but boss yells and your group's lines step back
         local k = who and who.kind
         local keep = GROUP[k] == true
-        local fight = ns.db.bubbleCombatQuiet ~= false and not keep and ns.Yes(UnitAffectingCombat and UnitAffectingCombat("player"))
+        local fight = not preview and ns.db.bubbleCombatQuiet ~= false and not keep and ns.Yes(UnitAffectingCombat and UnitAffectingCombat("player"))
         -- (14.0) hidden altogether: the command, quiet mode, a hide switch, muted, ignored, a whisper while streaming
-        local gone = HideReason() ~= nil or Hidden(who)
+        local gone = not preview and (HideReason() ~= nil or Hidden(who))
         local soft = EMOTE[k] == true and ns.db.bubbleEmoteSoft ~= false       -- (14.0, bubble idea 60) an emote: softer
         local want = (gone and 0) or (fight and 0.4) or (holder.suiQuiet and 0.6) or (soft and 0.85) or 1
+        local hc = ns.BubbleHighContrast()                    -- (14.0, bubble idea 118) high contrast: nothing fades far, the pane is solid
+        if hc and not gone then want = math.max(want, 0.85) end
         if gone then anyHidden = true end
-        local backA = ns.BubbleBackAlpha()                    -- (14.0, bubble idea 95) the pane as solid as you set it
+        -- (14.0, bubble ideas 129 and 130) a yell or a boss's line that just appeared: the sound pack's soft call
+        if newLine and not gone and not holder.suiQuiet and ns.BubbleSoundDue(k) and ns.PlayPackSound then ns.PlayPackSound("yell") end
+        local backA = hc and 1 or ns.BubbleBackAlpha()        -- (14.0, bubble idea 95) the pane as solid as you set it
         if holder.suiBackAlpha ~= backA then
             holder.suiBackAlpha = backA
             for _, t in ipairs(holder.suiBack or {}) do pcall(t.SetAlpha, t, backA) end
@@ -782,6 +1037,44 @@ ns:NewModule("chatBubbles", function()
         local own = ns.db.bubbleOwnBar ~= false and who and type(me) == "string" and not ns:IsSecret(me) and who.name == me or false
         if holder.suiOwnBar and holder.suiOwnShown ~= own then holder.suiOwnShown = own; holder.suiOwnBar:SetShown(own) end
         if holder.suiAlphaWant ~= want then holder.suiAlphaWant = want; pcall(holder.SetAlpha, holder, want) end
+        -- (14.0, bubble ideas 66 and 67) a boss's line, or a raid warning: the barbed frame
+        local grand = boss or (k == "RAID_WARNING" and ns.db.bubbleBossBig ~= false)
+        if holder.suiBossShown ~= grand then
+            holder.suiBossShown = grand
+            for _, t in ipairs(holder.suiBossParts or {}) do t:SetShown(grand) end
+        end
+        -- (14.0, bubble ideas 59 and 91) an emote: dots for a tail, and its small picture
+        local icons = ns.db.bubbleEmoteIcons ~= false
+        local thought = icons and EMOTE[k] == true
+        if holder.suiThinkShown ~= thought then
+            holder.suiThinkShown = thought
+            for _, t in ipairs(holder.suiThink or {}) do t:SetShown(thought) end
+            for _, t in ipairs(holder.suiTail or {}) do t:SetShown(not thought) end
+        end
+        local pic = icons and who and tonumber(who.emote) or false
+        if holder.suiEmoteShown ~= pic then
+            holder.suiEmoteShown = pic
+            local e = holder.suiEmote
+            if e then
+                if pic then pcall(e[1].SetTexCoord, e[1], (pic - 1) / 8, pic / 8, 0, 1) end
+                for _, t in ipairs(e) do t:SetShown(pic and true or false) end
+            end
+        end
+        -- (14.0, bubble idea 106) the one you have targeted: a glint on the corner
+        local aimed = ns.db.bubbleTarget ~= false and who and (who.target == true or ns.BubbleIsTarget(who.name)) or false
+        if holder.suiTargetShown ~= aimed then
+            holder.suiTargetShown = aimed
+            if holder.suiTarget then holder.suiTarget:SetShown(aimed) end
+            local pulse = holder.suiTargetPulse
+            if pulse then
+                if aimed and Moves() then pcall(pulse.Play, pulse) else pcall(pulse.Stop, pulse) end
+            end
+        end
+        if holder.suiHCShown ~= hc then
+            holder.suiHCShown = hc
+            holder.suiGen = nil                                  -- (the glows' colors follow)
+            for _, t in ipairs(holder.suiHC or {}) do t:SetShown(hc) end
+        end
 
         -- (14.0, bubble idea 34) a boss yell that names you: a red flash and the raid warning sound, once
         if holder.suiMine and k == "MONSTER_YELL" and holder.suiWarned ~= holder.suiText then
@@ -810,17 +1103,28 @@ ns:NewModule("chatBubbles", function()
             local halo = holder.suiHalo
             if halo then
                 if holder.suiMine then                         -- (14.0) your name: the glow in your accent, pulsing (red when a boss says it)
-                    local a = holder.suiBossNamed and { 1, 0.15, 0.1 } or ns.theme.accent
+                    local a = holder.suiBossNamed and { ns.BubbleSignalRGB("bad", 1, 0.15, 0.1) } or ns.theme.accent
                     halo:SetVertexColor(a[1], a[2], a[3], holder.suiBossNamed and 0.9 or 0.7); halo:Show()
                     if holder.suiNamePulse and ns.db.bubbleMotion ~= false then pcall(holder.suiNamePulse.Play, holder.suiNamePulse) end
                 elseif mineLook == "call" or mineLook == "keyword" then   -- (14.0) a battleground call, or one of your keywords
-                    if mineLook == "call" then halo:SetVertexColor(1, 0.35, 0.1, 0.85) else halo:SetVertexColor(0.4, 1, 0.6, 0.6) end
+                    local hr, hg, hb = ns.BubbleSignalRGB(mineLook == "call" and "warn" or "good", mineLook == "call" and 1 or 0.4, mineLook == "call" and 0.35 or 1, mineLook == "call" and 0.1 or 0.6)
+                    halo:SetVertexColor(hr, hg, hb, mineLook == "call" and 0.85 or 0.6)
                     halo:Show()
                     if holder.suiNamePulse and ns.db.bubbleMotion ~= false then pcall(holder.suiNamePulse.Play, holder.suiNamePulse) end
                 else
                     if holder.suiNamePulse then pcall(holder.suiNamePulse.Stop, holder.suiNamePulse) end
-                    if cr then halo:SetVertexColor(cr, cg, cb, 0.35); halo:Show() else halo:Hide() end
+                    local warn = kind == "RAID_WARNING"            -- (14.0, bubble idea 105) a raid warning: a stronger glow that pulses
+                    if cr then halo:SetVertexColor(cr, cg, cb, warn and 0.75 or 0.35); halo:Show() else halo:Hide() end
+                    if warn and cr and holder.suiNamePulse and Moves() then pcall(holder.suiNamePulse.Play, holder.suiNamePulse) end
                 end
+            end
+            if holder.suiShadow and holder.suiShapes then         -- (14.0, bubble idea 116) the shadow in the theme's color
+                pcall(holder.suiShadow.SetVertexColor, holder.suiShadow, ns.BubbleShadowRGB())
+            end
+            local season, sm = ns.BubbleSeason(), holder.suiSeason   -- (14.0, bubble idea 58) a holiday theme's mark
+            if sm then
+                if season then pcall(sm[1].SetTexCoord, sm[1], (season - 1) / 8, season / 8, 0, 1) end
+                for _, t in ipairs(sm) do t:SetShown(season ~= nil) end
             end
             local cut = ns.StarcutOn()
             for _, g in ipairs(holder.suiGems or {}) do g:SetShown(cut) end
@@ -831,12 +1135,12 @@ ns:NewModule("chatBubbles", function()
         local label = holder.suiName
         local shown = false
         if ns.BubbleShowsName(who) then
-            local star = (who.friend and ns.db.bubbleFriends ~= false) and ("|T" .. ns.MEDIA .. "sparkle.tga:12:12|t ") or ""
+            local star = ns.BubbleFriendMark(who.friend)        -- (14.0, bubble ideas 70 and 71) a heart for a friend, a crest for a guildmate
             local tongue = (who.foreign and ns.db.bubbleLanguage ~= false) and ("  |cff9a9a9a" .. format(ns:Tr("speaks %s"), who.foreign) .. "|r") or ""
             local npc = type(who.kind) == "string" and who.kind:find("^MONSTER") ~= nil
             local word = not npc and ns.BubbleClassWord(who.class)       -- (14.0, bubble idea 109) "Mage", when switched on
             local class = word and ("  |cff9a9a9a" .. word .. "|r") or ""
-            label:SetText(star .. who.name .. class .. tongue)       -- (14.0) a star for a friend or guildmate; "speaks Orcish" for the other faction
+            label:SetText(star .. who.name .. class .. tongue)       -- (14.0) "speaks Orcish" for the other faction
             local r, g, b = ns:ClassRGB(who.class)
             if npc then ns:Unpaint(label, "SetTextColor"); label:SetTextColor(1, 0.82, 0.25)
             elseif r then ns:Unpaint(label, "SetTextColor"); label:SetTextColor(r, g, b)
@@ -868,8 +1172,58 @@ ns:NewModule("chatBubbles", function()
     end
     ns.StyleBubble = Style
     -- (for tests) note a line as heard from someone; with no name, forget it
-    function ns:BubbleHeard(text, name, class, kind)
-        recent[text] = name and { name = name, class = class, at = GetTime(), kind = kind } or nil
+    function ns:BubbleHeard(text, name, class, kind, more)
+        local who = name and { name = name, class = class, at = GetTime(), kind = kind } or nil
+        if who and type(more) == "table" then for k, v in pairs(more) do who[k] = v end end
+        recent[text] = who
+        return who
+    end
+
+    -- (14.0, bubble ideas 120 and 121) A bubble of the add-on's own for the settings window: a plain frame with a
+    -- line of text, dressed and styled by the very code that dresses the game's bubbles, so what you switch shows
+    -- at once. "Test bubble" walks through the kinds of line below. Nothing is said in chat.
+    local SAMPLES = {
+        { label = "Say", kind = "SAY", text = "Well met, traveler!", name = "Lyra", class = "MAGE" },
+        { label = "Yell", kind = "YELL", text = "To arms! To arms!", name = "Borin", class = "WARRIOR" },
+        { label = "Party", kind = "PARTY", text = "Ready when you are.", name = "Sela", class = "PRIEST" },
+        { label = "Emote", kind = "TEXT_EMOTE", text = "Lyra waves at you.", name = "Lyra", class = "MAGE", emote = 1 },
+        { label = "Boss yell", kind = "MONSTER_YELL", text = "None of you will leave this place!", name = "Boss", npc = true },
+        { label = "Raid warning", kind = "RAID_WARNING", text = "Move out of the fire!", name = "Borin", class = "WARRIOR" },
+        { label = "A friend", kind = "SAY", text = "Good to see you again!", name = "Mira", class = "DRUID", friend = "friend" },
+        { label = "A guildmate", kind = "SAY", text = "Guild run tonight?", name = "Tarn", class = "HUNTER", friend = "guild" },
+        { label = "Your target", kind = "SAY", text = "Were you looking for me?", name = "Vex", class = "ROGUE", target = true },
+    }
+    ns.BUBBLE_SAMPLES = SAMPLES
+    function ns:BubblePreview(parent)
+        local f = CreateFrame("Frame", nil, parent)
+        f:SetSize(260, 64)
+        local str = f:CreateFontString(nil, "OVERLAY")
+        ns:Font(str, tonumber(ns.db.bubbleFont) or 13)
+        str:SetPoint("CENTER", 0, 0)
+        f.String = str
+        f.suiPreview = true
+        return f
+    end
+    -- Show sample i (the next one with no number) on a preview bubble; returns the kind's name and its number.
+    function ns:BubbleTest(f, i)
+        if type(f) ~= "table" or not f.String then return nil end
+        local n = #SAMPLES
+        i = tonumber(i) or ((tonumber(f.suiSample) or 0) % n + 1)
+        i = math.max(1, math.min(n, math.floor(i)))
+        local s = SAMPLES[i]
+        local text = ns:Tr(s.text)
+        if f.suiWhoText and f.suiWhoText ~= text then recent[f.suiWhoText] = nil end
+        f.suiSample, f.suiWhoText = i, text
+        f.suiWho = ns:BubbleHeard(text, s.npc and ns:Tr(s.name) or s.name, s.class, s.kind, { friend = s.friend, emote = s.emote, target = s.target })
+        pcall(f.String.SetText, f.String, text)
+        pcall(Style, f)
+        return ns:Tr(s.label), i
+    end
+    -- Keep a preview bubble's line fresh (a heard line is forgotten after 20 seconds) and style it again.
+    function ns:BubbleKeep(f)
+        if type(f) ~= "table" or type(f.suiWho) ~= "table" then return end
+        f.suiWho.at = GetTime()
+        pcall(Style, f)
     end
 
     local function Poll()
