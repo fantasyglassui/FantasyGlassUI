@@ -11,9 +11,11 @@ local _, ns = ...
 ------------------------------------------------------------------------------------------
 ns.STARCUT_KEYS = { "starcutQuality", "starcutWhen", "starcutIdleFade", "starcutStrength", "starcutGem", "starcutRim", "starcutCut",
                     "starcutBars", "starcutButtons", "starcutWindows", "starcutTips", "starcutFramesOnly",
-                    "starcutPlayer", "starcutTarget", "starcutParty", "starcutRaid", "starcutPlates", "starcutLoginTip" }   -- (14.0: per frame, the tip)
+                    "starcutPlayer", "starcutTarget", "starcutParty", "starcutRaid", "starcutPlates", "starcutLoginTip",   -- (14.0: per frame, the tip)
+                    "starcutDiamond", "starcutZoom" }   -- (14.0: the diamond's size and its picture's zoom)
 ns.STARCUT_RANGE = {                                         -- least, most, step (the sliders and a pasted line keep to these)
     starcutStrength = { 40, 150, 5 }, starcutGem = { 60, 160, 10 }, starcutRim = { 1, 3, 1 }, starcutCut = { 6, 18, 3 },
+    starcutDiamond = { 70, 140, 10 }, starcutZoom = { 100, 150, 10 },
 }
 ns.STARCUT_CHOICES = {
     starcutQuality = { "HIGH", "MEDIUM", "LOW" },
@@ -30,7 +32,7 @@ ns.STARCUT_PRESET_ORDER = { "SUBTLE", "NORMAL", "ORNATE" }
 -- the folder the same.
 ns.STARCUT_TEXTURES = { "bar_glow", "bar_mask", "cut_line", "cut_line_tip", "diamond", "facet",
                         "facet_ring", "halo", "ring", "ring_bevel", "ring_frost", "ring_shade", "ring_stars", "star", "tip_cut", "window_cut",
-                        "gems", "facet_light", "trails" }   -- (14.0: the gem atlas, the facet light and the trails, StarcutLight.lua)
+                        "gems", "facet_light", "trails", "diamond_more" }   -- (diamond_more: the diamond's crown, shadow, badges, threat light, UnitFrames.lua)   -- (14.0: the gem atlas, the facet light and the trails, StarcutLight.lua)
 for _, name in ipairs(ns.StarcutCutFiles and ns.StarcutCutFiles() or {}) do ns.STARCUT_TEXTURES[#ns.STARCUT_TEXTURES + 1] = name end   -- (the window cuts, Media\starcut\cut)
 
 -- One setting's value made safe: the value to keep, or nil when it is not one this setting can have.
@@ -66,6 +68,41 @@ function ns.StarcutGemFit()
     return n
 end
 ns:OnFrameStyle(function() pcall(ns.StarcutGemFit) end)
+
+-- (14.0, Starcut ideas 30-33) The diamond portrait's own settings. Its size, a share of what the frame's height
+-- gives (starcutDiamond, 70 to 140%); how far its picture is zoomed in (starcutZoom, 100 to 150%), keeping the
+-- face in the middle (a portrait's face sits a little above its centre, so the crop leans up as it closes in).
+local function Pct(key, lo, hi)
+    local v = tonumber(ns.db and ns.db[key]) or 100
+    if v ~= v then v = 100 end
+    return math.max(lo, math.min(hi, v)) / 100
+end
+function ns.StarcutDiamondShare() return Pct("starcutDiamond", 70, 140) end
+function ns.StarcutZoom() return math.floor(Pct("starcutZoom", 100, 150) * 100 + 0.5) end
+function ns.StarcutPictureCoords(zoom)
+    zoom = math.max(100, math.min(150, tonumber(zoom) or 100))
+    local half = 0.35 * 100 / zoom
+    local cy = 0.5 - 0.06 * (zoom - 100) / 50
+    return 0.5 - half, 0.5 + half, cy - half, cy + half
+end
+-- A player's race art (starcutRaceArt): the game's own race picture, by the race's file name and sex (2 male,
+-- 3 female); nil for a race it has none for.
+local RACE_ART = { Scourge = "undead", HighmountainTauren = "highmountain", LightforgedDraenei = "lightforged", ZandalariTroll = "zandalari",
+                   KulTiran = "kultiran", DarkIronDwarf = "darkirondwarf", MagharOrc = "magharorc", EarthenDwarf = "earthen", VoidElf = "voidelf",
+                   BloodElf = "bloodelf", NightElf = "nightelf", Nightborne = "nightborne", Mechagnome = "mechagnome", Dracthyr = "dracthyr" }
+local RACE_HAS = { bloodelf = 1, darkirondwarf = 1, dracthyr = 1, draenei = 1, dwarf = 1, earthen = 1, gnome = 1, goblin = 1, highmountain = 1,
+                   human = 1, kultiran = 1, lightforged = 1, magharorc = 1, mechagnome = 1, nightborne = 1, nightelf = 1, orc = 1, pandaren = 1,
+                   tauren = 1, troll = 1, undead = 1, voidelf = 1, vulpera = 1, worgen = 1, zandalari = 1 }
+function ns.StarcutRaceAtlas(race, sex)
+    if type(race) ~= "string" or ns:IsSecret(race) or ns:IsSecret(sex) then return nil end
+    local stem = RACE_ART[race] or race:lower()
+    local kind = (sex == 2 and "male") or (sex == 3 and "female") or nil
+    if not (RACE_HAS[stem] and kind) then return nil end
+    return "raceicon128-" .. stem .. "-" .. kind
+end
+-- The theme's head and shoulders instead of a picture: when the unit is out of sight (the game would draw a
+-- question mark) or the game could not draw one at all.
+function ns.StarcutFallbackWanted(visible, drawn) return not (visible and drawn) end
 
 -- The glows rest out of a fight (starcutIdleFade): down to this share, in a few steps unless motion is reduced.
 ns.STARCUT_IDLE_GLOW = 0.4
@@ -103,6 +140,19 @@ function ns.StarcutIdle(instant)
     Next()
     return want
 end
+
+-- (14.0) The diamonds' switches (race art, badges, threat light, glow in the accent): the frames drawn again, now or
+-- as the fight ends; the glows in the accent follow a new theme or accent.
+function ns:ApplyStarcutDiamonds()
+    Retint()
+    if InCombatLockdown() then
+        ns:AfterFight("Starcut diamonds", function() ns:ApplyStarcutDiamonds() end, true)
+        return false
+    end
+    if ns.RefreshUnitFrames then ns:RefreshUnitFrames() end
+    return true
+end
+ns:OnTheme(function() if ns.db and ns.db.starcutGlowAccent then Retint() end end)
 
 -- A setting changed: everything Starcut is drawn again, at once, or as the fight ends when in one.
 local drawnWith

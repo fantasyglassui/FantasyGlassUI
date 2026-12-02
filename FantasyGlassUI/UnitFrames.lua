@@ -178,7 +178,8 @@ local function ScShow(s, on)
     if s.state and not on then s.state:Hide() end
     if s.ring2 and not on then s.ring2:Hide() end             -- (shown by ScMark, for an elite)
     if not on then                                            -- (shown by ScDress, by the theme)
-        for _, k in ipairs({ "collar", "collarLine", "runesCut", "runes", "const" }) do
+        for _, k in ipairs({ "collar", "collarLine", "runesCut", "runes", "const",
+                             "shadow", "crown", "threat", "plate", "plateRim", "lvl", "pvpBack", "pvpRing", "pvp" }) do   -- (14.0: and what ScExtras shows)
             if s[k] then s[k]:Hide() end
         end
         if s.grey then s.grey:SetAlpha(0); s.greyOn = nil end  -- (14.0: the grey of a dead unit, and the loops)
@@ -545,6 +546,157 @@ end
 function ns.StarcutHalo(isTarget) return isTarget and 0.62 or 0.30 end
 ns.ufStarcutMark = ScMark
 
+-- (14.0, Starcut ideas 25, 28, 31, 39, 40 and 150) More on the diamond, all from one sheet (diamond_more.tga,
+-- tools/starcut_diamond_more.py): a soft shadow under it, down and to the right; a boss's crown on its top point;
+-- the level on a small plate on its lower outer edge and crossed swords on its upper outer edge for a unit
+-- flagged for PvP (both with "Level and PvP badges on the diamonds", starcutBadges); a light round its edge in
+-- the warning color while the unit has aggro (starcutThreatRing); and a head and shoulders in the theme for a
+-- unit the game has no picture of. Hidden values from the game show nothing.
+ns.STARCUT_MORE = { crown = 1, shadow = 2, plate = 3, rim = 4, swords = 5, bust = 6, glow = 7 }
+function ns.StarcutMoreCoords(name, band)                   -- a cell's part of the sheet (band: its middle rows, the plate's)
+    local i = ns.STARCUT_MORE[name]
+    if not i then return nil end
+    local col, row = (i - 1) % 4, math.floor((i - 1) / 4)
+    local t, b = row / 2, (row + 1) / 2
+    if band then t, b = t + 0.125, t + 0.375 end
+    return col / 4, (col + 1) / 4, t, b
+end
+function ns.StarcutWearsCrown(kind, bossMob) return kind == "worldboss" or bossMob == true end
+-- the danger a threat status says: "bad" holding aggro, "warn" about to, nil for none or a hidden one
+function ns.StarcutThreatTone(status)
+    if type(status) ~= "number" or ns:IsSecret(status) then return nil end
+    if status >= 3 then return "bad" elseif status == 2 then return "warn" end
+    return nil
+end
+-- (idea 27) the same unit going from out of a fight into one: its ring echoes
+function ns.StarcutCombatTurn(lastKey, lastFight, key, fight)
+    return key ~= nil and key == lastKey and lastFight == false and fight == true
+end
+-- the level as the badge shows it ("60", "60+" for an elite, "??" when the game won't say)
+function ns.StarcutLevelText(lvl, class)
+    if type(lvl) ~= "number" or ns:IsSecret(lvl) then return nil end
+    if lvl <= 0 then return "??" end
+    local elite = ns.Is(class, "elite") or ns.Is(class, "rareelite") or ns.Is(class, "worldboss")
+    return lvl .. (elite and "+" or "")
+end
+local SC_MORE = SC .. "diamond_more"
+local PVP_TONE = { Alliance = { 0.35, 0.60, 1.00 }, Horde = { 1.00, 0.32, 0.25 } }
+local function ScMoreTex(host, layer, sub, name, band)
+    local t = host:CreateTexture(nil, layer, nil, sub)
+    t:SetTexture(SC_MORE)
+    t:SetTexCoord(ns.StarcutMoreCoords(name, band))
+    t:Hide()
+    return t
+end
+-- made once, at layout; placed for a diamond S across (`mirror`: on the right of its bars)
+local function ScMorePlace(f, S, mirror)
+    local s, p = f.scParts, f.portrait
+    if not s.crown then
+        s.shadow = ScMoreTex(f, "BACKGROUND", -7, "shadow")
+        s.crown = ScMoreTex(f.textLayer, "OVERLAY", 2, "crown")
+        s.threat = ScMoreTex(p, "BACKGROUND", -5, "glow")
+        if s.threat.SetBlendMode then s.threat:SetBlendMode("ADD") end
+        s.plate = ScMoreTex(f.textLayer, "OVERLAY", 2, "plate", true)
+        s.plateRim = ScMoreTex(f.textLayer, "OVERLAY", 3, "rim", true)
+        s.lvl = Text(f.textLayer, 9, "CENTER")
+        s.lvl:Hide()
+        s.pvpBack = ScTex(f.textLayer, "OVERLAY", 2, SC .. "diamond", "bg", 0.95)
+        s.pvpRing = ScTex(f.textLayer, "OVERLAY", 3, SC .. "ring", "@scRing", 1)
+        s.pvp = ScMoreTex(f.textLayer, "OVERLAY", 4, "swords")
+        s.pvpBack:Hide(); s.pvpRing:Hide()
+    end
+    local out = mirror and 1 or -1
+    local big = f.scCollar and (S * ns.STARCUT_ART.collar) or S
+    s.shadow:ClearAllPoints(); s.shadow:SetPoint("CENTER", p, "CENTER", big * 0.05, -big * 0.07)
+    s.shadow:SetSize(big * 4 / 3, big * 4 / 3)
+    local sr, sg, sb = 0, 0, 0
+    if ns.ShadowTint then sr, sg, sb = ns.ShadowTint() end   -- (the theme's own dark, not plain black)
+    s.shadow:SetVertexColor(sr, sg, sb, 0.6)
+    s.shadow:SetShown(ns.StarcutQuality() >= 2)                -- (lite: no shadow, as no glows)
+    s.threat:ClearAllPoints(); s.threat:SetPoint("CENTER", p, "CENTER", 0, 0); s.threat:SetSize(S * 4 / 3, S * 4 / 3)
+    local c = math.floor(S * 0.56 + 0.5)
+    s.crown:SetSize(c, c)
+    s.crownLift = c * (92 - 64) / 128 - 2                       -- (the crown's notch on the diamond's top point)
+    local w = math.floor(math.max(24, S * 0.46) + 0.5)
+    for _, t in ipairs({ s.plate, s.plateRim }) do
+        t:ClearAllPoints(); t:SetPoint("CENTER", p, "CENTER", out * S * 0.30, -S * 0.30); t:SetSize(w, w / 2)
+    end
+    ns:Paint(s.plate, "SetVertexColor", "bg", 0.95)
+    ns:Paint(s.plateRim, "SetVertexColor", "@scRing", 1)
+    s.lvl:ClearAllPoints(); s.lvl:SetPoint("CENTER", s.plate, "CENTER", 0, 0)
+    ns:Font(s.lvl, math.max(8, math.min(11, math.floor(w / 3))))
+    local g = math.floor(math.max(14, S * 0.28) + 0.5)
+    for _, t in ipairs({ s.pvpBack, s.pvpRing }) do
+        t:ClearAllPoints(); t:SetPoint("CENTER", p, "CENTER", out * S * 0.30, S * 0.30); t:SetSize(g, g)
+    end
+    s.pvp:ClearAllPoints(); s.pvp:SetPoint("CENTER", s.pvpBack, "CENTER", 0, 0); s.pvp:SetSize(g * 0.62, g * 0.62)
+end
+-- (idea 150) the light round the edge while the unit has aggro: an enemy's threat is yours on it, a friend's its own
+local function ScThreat(f)
+    local s, p = f.scParts, f.portrait
+    if not (s and s.threat and p and p.scSize) then return end
+    local u, status = f.unit, nil
+    if ns.db.starcutThreatRing and ns.StarcutFrames(f) and p:IsShown() and ns.Yes(UnitExists(u)) and f.showcase ~= true then
+        local ok, v
+        if ns.Yes(UnitCanAttack("player", u)) then ok, v = pcall(UnitThreatSituation, "player", u) else ok, v = pcall(UnitThreatSituation, u) end
+        if ok then status = v end
+    end
+    local tone = ns.StarcutThreatTone(status)
+    if tone then
+        local r, g, b = ns:Signal(tone)
+        s.threat:SetVertexColor(r, g, b, 0.9)
+    end
+    s.threat:SetShown(tone ~= nil)
+    f.scThreat = tone
+end
+-- (idea 27) a unit other than you coming into a fight: its ring echoes, as yours does
+local function ScCombat(f)
+    local s = f.scParts
+    if not (s and s.ring) or f.realUnit == "player" or f.showcase == true then return end
+    local key = ScVitalsKey(f.unit)
+    local ok, v = pcall(UnitAffectingCombat, f.unit)
+    local fight = ok and ns.Yes(v) or false
+    if ns.StarcutCombatTurn(f.scFightKey, f.scFight, key, fight) then ScPlay(f, "combat") end
+    f.scFightKey, f.scFight = key, fight
+end
+-- the crown, the level and the PvP badge: looked at again with the rest of what the frame says
+local function ScExtras(f)
+    local s, p = f.scParts, f.portrait
+    if not (s and s.crown and p and p.scSize) then return end
+    local u = f.unit
+    local on = ns.StarcutFrames(f) and p:IsShown() and f.showcase ~= true and ns.Yes(UnitExists(u))
+    local class = on and UnitClassification and UnitClassification(u)
+    local kind = ns.Is(class, "worldboss") and "worldboss" or nil
+    local crown = on and ns.StarcutWearsCrown(kind, UnitIsBossMob and ns.Yes(UnitIsBossMob(u)) or false)
+    s.crown:ClearAllPoints()
+    s.crown:SetPoint("CENTER", p, "TOP", 0, s.crownLift + ((f.raidIcon and f.raidIcon:IsShown()) and 9 or 0))
+    s.crown:SetVertexColor(ns.StarcutTone("gold"))
+    s.crown:SetShown(crown and true or false)
+    local badges = on and ns.db.starcutBadges and p.scSize >= 26
+    local lvl = badges and UnitLevel(u)
+    local text = badges and ns.StarcutLevelText(lvl, class) or nil
+    if text then
+        s.lvl:SetText(text)
+        local dc = (GetCreatureDifficultyColor and ns.Yes(UnitCanAttack("player", u)) and lvl > 0) and GetCreatureDifficultyColor(lvl)
+        if dc then s.lvl:SetTextColor(dc.r, dc.g, dc.b) else s.lvl:SetTextColor(1, 0.82, 0) end
+    end
+    for _, t in ipairs({ s.plate, s.plateRim, s.lvl }) do t:SetShown(text ~= nil) end
+    if f.level then f.level:SetAlpha(text and 0 or 1) end   -- (the level moves onto the badge)
+    local tone
+    if badges then
+        if ns.Yes(UnitIsPVPFreeForAll and UnitIsPVPFreeForAll(u)) then tone = { ns.StarcutTone("gold") }
+        elseif ns.Yes(UnitIsPVP and UnitIsPVP(u)) then
+            local faction = UnitFactionGroup(u)
+            tone = (ns.Is(faction, "Alliance") and PVP_TONE.Alliance) or (ns.Is(faction, "Horde") and PVP_TONE.Horde) or { ns.StarcutTone("gold") }
+        end
+    end
+    if tone then s.pvp:SetVertexColor(tone[1], tone[2], tone[3], 1) end
+    for _, t in ipairs({ s.pvpBack, s.pvpRing, s.pvp }) do t:SetShown(tone ~= nil) end
+    f.scExtras = (crown and "crown" or "") .. (text and "+level" or "") .. (tone and "+pvp" or "")
+    ScThreat(f)
+end
+ns.ufStarcutExtras, ns.ufStarcutThreat, ns.ufStarcutCombat = ScExtras, ScThreat, ScCombat
+
 -- The class emblem stands in for the portrait: under Starcut it fills the whole diamond and is cut to
 -- it, in Classic it fills the box. Called whenever the emblem shows and whenever the frame is laid out.
 -- The medallion is a plain frame of our own, so this is the same in a fight as out of one.
@@ -579,6 +731,7 @@ local function ScPortrait(f, S, mirror)
     s.ring2:ClearAllPoints()
     s.ring2:SetPoint("CENTER", p, "CENTER", 0, 0)
     ScDress(f, true)                                          -- (the collar or the constellation, and the second ring's size)
+    ScMorePlace(f, S, mirror)                                 -- (14.0: the shadow, crown, badges and threat light)
     local file = ns.StarcutLive().file
     if s.shineFile ~= file then
         s.shineFile = file
@@ -617,6 +770,7 @@ local function ClassicPortrait(f)
         p.model:ClearAllPoints(); p.model:SetPoint("TOPLEFT", 1, -1); p.model:SetPoint("BOTTOMRIGHT", -1, 1)
         p.scSize = nil
         EmblemFill(f)
+        if f.level then f.level:SetAlpha(1) end               -- (14.0: the level back from the diamond's badge)
         if s then ScMasked(p.tex, s.mask, false) end
     end
     if s then ScShow(s, false) end
@@ -628,7 +782,7 @@ end
 local function ScPoints(f)
     local s = f.scParts
     if not (s and s.top and ns.StarcutFrames(f)) then return end
-    s.top:SetShown(not (f.raidIcon and f.raidIcon:IsShown()))
+    s.top:SetShown(not (f.raidIcon and f.raidIcon:IsShown()) and not (s.crown and s.crown:IsShown()))   -- (14.0: or a boss's crown)
     s.bottom:SetShown(not (f.leader and f.leader:IsShown()))
     s.outer:SetShown(not (s.state and s.state:IsShown()))
 end
@@ -703,7 +857,8 @@ local function ScLayout(f)
         else
             f.portrait:Show()
             ScShow(s, true)
-            ScPortrait(f, math.floor(H * (o.stars and 1.7 or 1.3) + 0.5), mirror)        -- (smaller off the player and target: party frames sit close)
+            -- (smaller off the player and target: party frames sit close; (14.0) times the Starcut diamond size setting)
+            ScPortrait(f, math.floor(H * (o.stars and 1.7 or 1.3) * ns.StarcutDiamondShare() + 0.5), mirror)
         end
     end
     -- the line from the diamond past the bars to a star
@@ -828,9 +983,40 @@ local function UpdatePortrait(f)
             return
         end
     end
+    -- (14.0, Starcut ideas 30, 31 and 32) in the diamond: a player's race art (starcutRaceArt), a head and shoulders
+    -- in the theme for a unit the game has no picture of (out of sight, or the game gives none), and the picture
+    -- zoomed in as far as the Starcut setting says with the face kept in the middle
+    if p.scSize then
+        p.scPicture = nil
+        if ns.db.starcutRaceArt and ns.Yes(UnitIsPlayer(unit)) then
+            local _, race = UnitRace(unit)
+            local atlas = ns.StarcutRaceAtlas(race, UnitSex and UnitSex(unit))
+            if atlas and p.tex.SetAtlas and pcall(p.tex.SetAtlas, p.tex, atlas) then
+                p.tex:SetVertexColor(1, 1, 1, 1)
+                p.tex:Show()
+                p.scPicture = "race"
+                return
+            end
+        end
+        local visible = ns.Yes(UnitIsVisible(unit))
+        local drawn = visible and pcall(SetPortraitTexture, p.tex, unit)
+        if ns.StarcutFallbackWanted(visible, drawn) then
+            p.tex:SetTexture(SC .. "diamond_more")
+            p.tex:SetTexCoord(ns.StarcutMoreCoords("bust"))
+            local r, g, b = ns.StarcutTone("theme")
+            p.tex:SetVertexColor(r, g, b, 0.6)
+            p.scPicture = "fallback"
+        else
+            p.tex:SetTexCoord(ns.StarcutPictureCoords(ns.StarcutZoom()))
+            p.tex:SetVertexColor(1, 1, 1, 1)
+            p.scPicture = "picture"
+        end
+        p.tex:Show()
+        return
+    end
     SetPortraitTexture(p.tex, unit)
     p.tex:SetTexCoord(0.15, 0.85, 0.15, 0.85)
-    p.tex:SetVertexColor(1, 1, 1)
+    p.tex:SetVertexColor(1, 1, 1, 1)
     p.tex:Show()
 end
 ns.ufPortraitTest = UpdatePortrait
@@ -865,20 +1051,41 @@ local function LowCurve()
     end
     return lowCurve or nil
 end
+-- (14.0, Starcut idea 48) and under Starcut the same red rises in the glow round the bar's cut edge: a second
+-- glow over the bar's own, colored by the same curve (so it holds in a fight as well)
+local function LowGlow(f)
+    local sc = rawget(f.health, "sc")
+    local want = type(sc) == "table" and sc.glow and sc.glow:IsShown() and ns.StarcutFrames(f) and true or false
+    local g = rawget(f, "lowGlow")
+    if want and not g then
+        g = f.health:CreateTexture(nil, "BACKGROUND", nil, -7)
+        g:SetTexture(SC .. "bar_glow")
+        if g.SetBlendMode then g:SetBlendMode("ADD") end
+        g:SetAllPoints(sc.glow)
+        f.lowGlow = g
+    end
+    if g and not want then g:Hide() end
+    return want and g or nil
+end
 local function UpdateLowHealth(f)
     local t = rawget(f, "lowTint")
     if not t then return end
     local u = f.unit
-    if ns.db.ufLowHealth == false or ns.Yes(UnitIsDeadOrGhost(u)) or ns.Is(UnitIsConnected(u), false) then t:Hide(); return end
+    local function Off() t:Hide(); if rawget(f, "lowGlow") then f.lowGlow:Hide() end end
+    if ns.db.ufLowHealth == false or ns.Yes(UnitIsDeadOrGhost(u)) or ns.Is(UnitIsConnected(u), false) then Off(); return end
     local curve = UnitHealthPercent and LowCurve()
+    local g = LowGlow(f)
     if curve and pcall(function()
         local c = UnitHealthPercent(u, true, curve)
         t:SetVertexColor(c:GetRGBA())
-    end) then t:Show(); return end
+        if g then g:SetVertexColor(c:GetRGBA()) end
+    end) then t:Show(); if g then g:Show() end; return end
     local hp, max = UnitHealth(u), UnitHealthMax(u)
-    if ns:IsSecret(hp) or ns:IsSecret(max) or type(hp) ~= "number" or type(max) ~= "number" or max <= 0 then t:Hide(); return end
-    t:SetVertexColor(1, 0.12, 0.08, ns.LowHealthTint(hp / max))
+    if ns:IsSecret(hp) or ns:IsSecret(max) or type(hp) ~= "number" or type(max) ~= "number" or max <= 0 then Off(); return end
+    local a = ns.LowHealthTint(hp / max)
+    t:SetVertexColor(1, 0.12, 0.08, a)
     t:Show()
+    if g then g:SetVertexColor(1, 0.12, 0.08, a); g:Show() end
 end
 ns.ufUpdateLowHealth = UpdateLowHealth
 
@@ -1067,7 +1274,7 @@ local function UpdateInfo(f)
     if ns.FrameBadgeTint then ns.FrameBadgeTint(f) end        -- (14.0: an offline party member's bar stays gray)
     if f.health.sc then ScTint(f.health, 0.5) end
     if f.scNameMax then ScNameFit(f) end
-    if f.scParts then ScPoints(f); pcall(ScMark, f) end
+    if f.scParts then pcall(ScMark, f); pcall(ScExtras, f); pcall(ScCombat, f); ScPoints(f) end   -- (14.0: crown and badges, then the points)
 end
 
 local function UpdateStatus(f)   -- player only: combat edge + resting mark
@@ -1480,7 +1687,7 @@ local function Layout(f)
     local left, right = 1, -1
     if f.portrait then
         f.portrait:SetSize(h, h)
-        if style == "OFF" or f.portraitOff then
+        if style == "OFF" or f.portraitOff or o.scPortraitOnly then          -- (14.0: a small frame's diamond is Starcut's only)
             f.portrait:Hide()
         else
             f.portrait:Show()
@@ -1514,6 +1721,7 @@ local UNIT_EVENTS = {
     "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_POWER_UPDATE", "UNIT_MAXPOWER", "UNIT_DISPLAYPOWER",
     "UNIT_NAME_UPDATE", "UNIT_LEVEL", "UNIT_FACTION", "UNIT_CONNECTION",
     "UNIT_PORTRAIT_UPDATE", "UNIT_MODEL_CHANGED", "UNIT_AURA",
+    "UNIT_THREAT_SITUATION_UPDATE", "UNIT_THREAT_LIST_UPDATE", "UNIT_FLAGS",    -- (14.0: the diamond's threat light and combat echo)
 }
 local CAST_EVENTS = {
     "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_INTERRUPTED",
@@ -1534,6 +1742,10 @@ local function OnEvent(self, event, _, ...)
         UpdatePortrait(self)
     elseif event:find("^UNIT_SPELLCAST") then
         CastCheck(self)
+    elseif event == "UNIT_THREAT_SITUATION_UPDATE" or event == "UNIT_THREAT_LIST_UPDATE" then
+        if self.scParts then ScThreat(self) end
+    elseif event == "UNIT_FLAGS" then
+        if self.scParts then ScCombat(self) end
     elseif event == "PLAYER_REGEN_DISABLED" or event == "PLAYER_REGEN_ENABLED" or event == "PLAYER_UPDATE_RESTING" then
         UpdateStatus(self)
     elseif event == "RAID_TARGET_UPDATE" or event == "PARTY_LEADER_CHANGED" or event == "UNIT_NAME_UPDATE"
@@ -1811,7 +2023,9 @@ ns:NewModule("unitFrames", function()
     player.sizeKey, target.sizeKey = "main", "main"
     ns.ufStarcutMain = { player = player, target = target }   -- (14.0: the facet light and gem moments, StarcutLight.lua)
 
-    local tot = CreateUnit("TargetTarget", "targettarget", 120, 24, { font = 11 })
+    -- (14.0, Starcut ideas 35, 36 and 151) the target's target, the focus's target and the pet wear a small diamond
+    -- too (under Starcut only: Classic keeps their plain bars); the frame designer can take each one off
+    local tot = CreateUnit("TargetTarget", "targettarget", 120, 24, { font = 11, portrait = "RIGHT", scPortraitOnly = true })
     tot:SetPoint("CENTER", UIParent, "CENTER", 440, -168)
 
     local focus = CreateUnit("Focus", "focus", 180, 34,
@@ -1821,12 +2035,12 @@ ns:NewModule("unitFrames", function()
     -- what your focus is targeting: a small frame like the target's target, under the focus frame
     local focusTarget
     if ns.db.ufFocusTarget then
-        focusTarget = CreateUnit("FocusTarget", "focustarget", 120, 24, { font = 11 })
+        focusTarget = CreateUnit("FocusTarget", "focustarget", 120, 24, { font = 11, portrait = "RIGHT", scPortraitOnly = true })
         focusTarget:SetPoint("CENTER", UIParent, "CENTER", -400, -98)
     end
     ns.focusTargetFrame = focusTarget
 
-    local pet = CreateUnit("Pet", "pet", 140, 26, { power = 4, font = 11 })
+    local pet = CreateUnit("Pet", "pet", 140, 26, { power = 4, font = 11, portrait = "LEFT", scPortraitOnly = true })
     pet:SetPoint("CENTER", UIParent, "CENTER", -200, -230)
     pcall(pet.RegisterUnitEvent, pet, "UNIT_PET", "player")
 
@@ -1840,8 +2054,13 @@ ns:NewModule("unitFrames", function()
         tacc = tacc + e
         if tacc < 0.25 then return end
         tacc = 0
-        if tot:IsShown() then UpdateInfo(tot); UpdateHealth(tot) end
-        if focusTarget and focusTarget:IsShown() then UpdateInfo(focusTarget); UpdateHealth(focusTarget) end
+        for _, f in ipairs({ tot, focusTarget or false }) do
+            if f and f:IsShown() then
+                UpdateInfo(f); UpdateHealth(f)
+                local key = ScVitalsKey(f.unit)                -- (14.0: a new unit there: its picture in the diamond)
+                if key ~= f.scPictureKey then f.scPictureKey = key; pcall(UpdatePortrait, f) end
+            end
+        end
     end))
 
     -- Combo points: a five-segment bar that takes the raw value

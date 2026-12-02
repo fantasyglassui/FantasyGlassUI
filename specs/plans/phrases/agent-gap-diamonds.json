@@ -1,0 +1,14 @@
+{
+  "Race art in Starcut diamonds": {},
+  "Level and PvP badges on the diamonds": {},
+  "Threat light round the diamonds": {},
+  "Starcut bar glow in your accent": {},
+  "Starcut diamond size %": {},
+  "How big the diamond portraits are next to their frame. 100 is as it comes.": {},
+  "Diamond picture zoom %": {},
+  "How far the picture in a diamond is zoomed in on the face, which stays in the middle. 100 is as it comes.": {},
+  "A player's Starcut diamond shows the picture of their race instead of their face. Others keep their picture. Not with class emblems chosen as the portrait.": {},
+  "The level moves onto a small plate on the lower edge of each Starcut diamond, and crossed swords on its upper edge show a unit flagged for PvP: blue for the Alliance, red for the Horde, gold for a free-for-all.": {},
+  "A light round the edge of a Starcut diamond while its unit has aggro: amber when it is about to, red when it holds it. On an enemy it is your own threat on it. Nothing shows when the game hides threat in a fight.": {},
+  "The soft glow round Starcut health and power bars takes your accent color instead of the bar's own color.": {}
+}

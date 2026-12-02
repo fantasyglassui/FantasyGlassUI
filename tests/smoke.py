@@ -12178,6 +12178,66 @@ try("14.0: the Starcut check: every picture listed is a file, the count of what 
     for _, s in ipairs(ns.reportSections) do if s.key == "starcut" then section = s.fn() end end
     if type(section) ~= "table" or section[1] ~= "STARCUT" or #section < 4 then error("Report a problem has no Starcut lines") end
 end)
+try("14.0: Starcut diamonds: crown, badges, threat light, combat echo, size, zoom, race art, fallback, small diamonds", function()
+    -- the sheet's cells
+    local l, r, t, b = ns.StarcutMoreCoords("bust")
+    if l ~= 0.25 or r ~= 0.5 or t ~= 0.5 or b ~= 1 then error("the bust's cell") end
+    l, r, t, b = ns.StarcutMoreCoords("plate", true)
+    if l ~= 0.5 or t ~= 0.125 or b ~= 0.375 then error("the plate's band") end
+    if ns.StarcutMoreCoords("nothing") ~= nil then error("a cell that is not there") end
+    -- crown, threat, combat echo, level text
+    if not ns.StarcutWearsCrown("worldboss", false) or not ns.StarcutWearsCrown(nil, true) or ns.StarcutWearsCrown("elite", false) then error("the crown") end
+    if ns.StarcutThreatTone(3) ~= "bad" or ns.StarcutThreatTone(2) ~= "warn" or ns.StarcutThreatTone(1) ~= nil or ns.StarcutThreatTone(nil) ~= nil then error("threat tones") end
+    if not ns.StarcutCombatTurn("g1", false, "g1", true) then error("no echo into a fight") end
+    if ns.StarcutCombatTurn("g1", false, "g2", true) or ns.StarcutCombatTurn(nil, false, nil, true) or ns.StarcutCombatTurn("g1", true, "g1", true) then error("an echo for a new unit or no change") end
+    if ns.StarcutLevelText(60, "elite") ~= "60+" or ns.StarcutLevelText(12, "normal") ~= "12" or ns.StarcutLevelText(-1) ~= "??" or ns.StarcutLevelText(nil) ~= nil then error("level text") end
+    -- size, zoom, race art, fallback
+    local keep = { ns.db.starcutDiamond, ns.db.starcutZoom }
+    local function back() ns.db.starcutDiamond, ns.db.starcutZoom = keep[1], keep[2] end
+    ns.db.starcutDiamond, ns.db.starcutZoom = 500, 10
+    local share, zoom = ns.StarcutDiamondShare(), ns.StarcutZoom()
+    ns.db.starcutDiamond, ns.db.starcutZoom = nil, nil
+    local share0, zoom0 = ns.StarcutDiamondShare(), ns.StarcutZoom()
+    back()
+    if share ~= 1.4 or zoom ~= 100 or share0 ~= 1 or zoom0 ~= 100 then error("the sliders' range") end
+    l, r, t, b = ns.StarcutPictureCoords(100)
+    if math.abs(l - 0.15) > 1e-6 or math.abs(r - 0.85) > 1e-6 or math.abs(t - 0.15) > 1e-6 or math.abs(b - 0.85) > 1e-6 then error("100% is not the old crop") end
+    l, r, t, b = ns.StarcutPictureCoords(150)
+    if not (r - l < 0.7 and t < 0.15 + 0.12 and t >= 0 and b <= 1 and math.abs((l + r) / 2 - 0.5) < 1e-6) then error("zoomed in, the face is not kept in the middle") end
+    if ns.StarcutRaceAtlas("Scourge", 2) ~= "raceicon128-undead-male" or ns.StarcutRaceAtlas("Human", 3) ~= "raceicon128-human-female" then error("race art names") end
+    if ns.StarcutRaceAtlas("Murloc", 2) ~= nil or ns.StarcutRaceAtlas("Human", 1) ~= nil or ns.StarcutRaceAtlas(nil, 2) ~= nil then error("race art for a race it has none for") end
+    if not ns.StarcutFallbackWanted(false, false) or not ns.StarcutFallbackWanted(true, false) or ns.StarcutFallbackWanted(true, true) then error("the fallback picture") end
+    -- important debuffs a little larger, a boss's the largest
+    if ns.AuraScale({ nameplateShowAll = true }, true, true) ~= 1.15 or ns.AuraScale({ nameplateShowAll = true }, false, true) ~= 1 then error("an important debuff is not larger") end
+    -- the settings: defaults, rows, the Starcut page
+    for _, k in ipairs({ "starcutRaceArt", "starcutBadges", "starcutThreatRing", "starcutGlowAccent" }) do
+        if ns.defaults[k] ~= false then error(k .. " should start off") end
+    end
+    if ns.defaults.starcutDiamond ~= 100 or ns.defaults.starcutZoom ~= 100 then error("the sliders' defaults") end
+    for _, k in ipairs({ "starcutDiamond", "starcutZoom" }) do
+        if not ns.settingRows[k] or ns.settingRows[k].kind ~= "slider" then error(k .. " has no slider") end
+    end
+    -- the small frames wear a diamond, and the sheet is listed for the check
+    local seen = {}
+    for _, f in ipairs(ns.unitFrameList or {}) do if f.designKey then seen[f.designKey] = f end end
+    for _, key in ipairs({ "TargetTarget", "Pet" }) do
+        local f = seen[key]
+        if not f or not rawget(f, "portrait") or f.opt.scPortraitOnly ~= true then error(key .. " has no diamond") end
+    end
+    local listed = false
+    for _, n in ipairs(ns.STARCUT_TEXTURES) do if n == "diamond_more" then listed = true end end
+    if not listed then error("diamond_more is not in the Starcut check") end
+    -- the extras on a real frame do not fail, with every switch on
+    local keep2 = { ns.db.starcutBadges, ns.db.starcutThreatRing }
+    ns.db.starcutBadges, ns.db.starcutThreatRing = true, true
+    local ok, err = pcall(function()
+        for _, f in ipairs(ns.unitFrameList or {}) do
+            if rawget(f, "scParts") then ns.ufStarcutExtras(f); ns.ufStarcutCombat(f); ns.ufStarcutThreat(f) end
+        end
+    end)
+    ns.db.starcutBadges, ns.db.starcutThreatRing = keep2[1], keep2[2]
+    if not ok then error("the extras: " .. tostring(err)) end
+end)
 try("14.0: the Starcut page: every row has its words, the sliders keep to the safe range, a preview, the guide's answer", function()
     ns:ToggleConfig("frames:Starcut")
     local sec = ns:SettingsSection("frames:Starcut")

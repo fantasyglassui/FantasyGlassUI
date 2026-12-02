@@ -31,7 +31,7 @@ local function Volume()
 end
 -- (14.0) Starcut's rows: a change is drawn at once (after the fight, in one), and the rows beside it follow
 -- (a preset moves the sliders, a slider changes which preset it is).
-local STARCUT_ROWS = { "starcutPreset", "starcutStrength", "starcutGem", "starcutRim", "starcutCut", "starcutOutline", "starcutQuality", "starcutMotionSpeed", "starcutWhen", "starcutIdleFade",
+local STARCUT_ROWS = { "starcutPreset", "starcutStrength", "starcutGem", "starcutRim", "starcutCut", "starcutDiamond", "starcutZoom", "starcutOutline", "starcutQuality", "starcutMotionSpeed", "starcutWhen", "starcutIdleFade",
                        "starcutBars", "starcutButtons", "starcutWindows", "starcutTips",
                        "starcutPlayer", "starcutTarget", "starcutParty", "starcutRaid", "starcutPlates", "starcutWindowList",   -- (14.0: per frame, per window)
                        "starcutCopyLook", "starcutShare", "starcutCheck", "starcutReset", "starcutHelp", "starcutLoginTip" }
@@ -198,6 +198,8 @@ ns.settingRows = {
                       desc = "Sets the four sliders below in one click. Subtle: fainter rims, smaller stars and cuts. Classic: Starcut as it comes. Ornate: stronger rims, bigger stars and cuts. Your own: you moved a slider." },
     starcutStrength = StarcutSlider("starcutStrength", "Starcut strength %", "How strong the rims round bars, buttons and diamonds are, and the glow round a bar. 100 is as the theme has it."),
     starcutGem    = StarcutSlider("starcutGem", "Starcut star size %", "The size of the small stars on your frame, your target's and the top corners of big windows. 100 is as it comes."),
+    starcutDiamond = StarcutSlider("starcutDiamond", "Starcut diamond size %", "How big the diamond portraits are next to their frame. 100 is as it comes."),     -- (14.0)
+    starcutZoom   = StarcutSlider("starcutZoom", "Diamond picture zoom %", "How far the picture in a diamond is zoomed in on the face, which stays in the middle. 100 is as it comes."),
     starcutRim    = StarcutSlider("starcutRim", "Starcut rim width (pixels)", "How wide the line round a cut bar is. 1 is as it comes."),
     starcutCut    = StarcutSlider("starcutCut", "Corner cut on windows (pixels)", "How much is cut off the corners of windows. 12 is as it comes. Tooltips keep a small cut."),
     starcutQuality = { kind = "cycle", label = "Starcut detail", choices = { "HIGH", "MEDIUM", "LOW" }, default = "HIGH", apply = Starcut,
@@ -324,7 +326,7 @@ local PLACE = {
     ["Look and themes › Sounds and notifications"] = { "toasts", "versionNotice", "questSounds", "loginSplash", "loginLine" },
     ["Look and themes › Away and screenshots"] = { "afkScreen", "levelShot", "bossShot" },
     ["Frames and bars › Your frames"] = { "unitFrames", "ufFocusTarget", "ufThemeBars", "ufForecast", "ufLowHealth", "playerCast", "xpBar", "mirrorBars", "auraBars", "auraFilter", "classBar", "classResource", "consumeBar" },
-    ["Frames and bars › Starcut"] = { "starcutFramesOnly", "starcutControls", "starcutMotion", "starcutCalmFights", "starcutGems", "starcutFacetLight", "starcutAuras", "starcutOrnaments" },
+    ["Frames and bars › Starcut"] = { "starcutFramesOnly", "starcutControls", "starcutMotion", "starcutCalmFights", "starcutGems", "starcutFacetLight", "starcutAuras", "starcutRaceArt", "starcutBadges", "starcutThreatRing", "starcutGlowAccent", "starcutOrnaments" },
     ["Frames and bars › Party, boss and arena"] = { "ufParty", "ufBoss", "ufArena", "frameBadges" },
     ["Frames and bars › Raid frames"] = { "raidFrames", "buffCoverage" },
     ["Frames and bars › Numbers on frames"] = { "powerText", "healthNumbers", "powerNumbers", "xpNumbers", "plateHealth" },
