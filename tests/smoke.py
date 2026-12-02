@@ -10089,6 +10089,92 @@ try("14.0: favorite themes: starred from the preview or a tile, listed under Fav
     ns.db.favoriteThemes = keep
     pk.Pick(ns.db.theme or "SMOKE"); pk.Draw()
 end)
+try("14.0: hidden themes: Shift-right-click hides one for the account, never the one in use or a starred one", function()
+    ns:ToggleConfig("look")
+    local pk = ns.lookPage and ns.lookPage.themePicker
+    if not (pk and pk.HideTheme and ns.ToggleHiddenTheme) then error("no hiding in the picker") end
+    local keepH, keepF, keepT = ns.root.hiddenThemes, ns.db.favoriteThemes, ns.db.theme
+    local function back() ns.root.hiddenThemes, ns.db.favoriteThemes, ns.db.theme = keepH, keepF, keepT; pk.family = "GLASS"; pk.Draw() end
+    ns.root.hiddenThemes, ns.db.favoriteThemes, ns.db.theme = {}, {}, "SMOKE"
+    local function has(list, k) for _, x in ipairs(list) do if x == k then return true end end return false end
+    local problem
+    if ns:ToggleHiddenTheme("SMOKE") ~= nil then problem = "the theme in use was hidden" end
+    if not problem and pk.HideTheme("FROSTED") ~= true then problem = "FROSTED was not hidden" end
+    pk.family = "GLASS"; pk.Draw()
+    if not problem and has(pk.list, "FROSTED") then problem = "a hidden theme still shows in its family" end
+    if not problem and pk.familyShown.HIDDEN ~= true then problem = "the Hidden group is not offered" end
+    pk.family = "HIDDEN"; pk.Draw()
+    if not problem and not (#pk.list == 1 and pk.list[1] == "FROSTED") then problem = "the Hidden group lists the hidden theme" end
+    ns:ToggleFavoriteTheme("C_POLARIS")
+    if not problem and ns:ToggleHiddenTheme("C_POLARIS") ~= nil then problem = "a starred theme was hidden" end
+    ns.db.favoriteThemes = { "FROSTED" }
+    if not problem and ns.ThemeHiddenNow("FROSTED") then problem = "a starred theme stays out of the picker" end
+    ns.db.favoriteThemes = {}
+    if not problem and pk.HideTheme("FROSTED") ~= false then problem = "a second Shift-right-click shows it again" end
+    pk.Draw()
+    if not problem and pk.family ~= "GLASS" then problem = "with nothing hidden, the picker is back on a family" end
+    back()
+    if problem then error(problem) end
+end)
+try("14.0: most used themes: minutes worn, counted locally, longest first", function()
+    if not (ns.NoteThemeMinute and ns.MostUsedThemes and ns.ClearThemeUse) then error("no theme use") end
+    local keep = ns.root.themeUse
+    ns.root.themeUse = {}
+    ns.NoteThemeMinute("SMOKE", 30); ns.NoteThemeMinute("FROSTED", 90); ns.NoteThemeMinute("C_POLARIS", 5); ns.NoteThemeMinute("NOPE", 50)
+    local list = ns.MostUsedThemes(8)
+    local problem
+    if not (#list == 2 and list[1] == "FROSTED" and list[2] == "SMOKE") then problem = "most used, longest first, ten minutes or more: " .. table.concat(list, ",") end
+    if not problem and ns.ThemeUseText("C_POLARIS") ~= nil then problem = "five minutes says nothing" end
+    if not problem and not tostring(ns.ThemeUseText("FROSTED")):find("90", 1, true) then problem = "the tooltip line gives the minutes" end
+    ns.ClearThemeUse()
+    if not problem and #ns.MostUsedThemes() ~= 0 then problem = "clear forgets them" end
+    ns.root.themeUse = keep
+    if problem then error(problem) end
+end)
+try("14.0: find my theme: five questions rank the themes, the best three show", function()
+    if not (ns.THEME_QUIZ and ns.ThemeQuizRank) then error("no quiz") end
+    if #ns.THEME_QUIZ < 4 or #ns.THEME_QUIZ > 6 then error("four to six questions") end
+    local top = ns.ThemeQuizRank({ family = "CELESTIAL", detail = "ornate" }, 3)
+    if #top ~= 3 then error("three themes") end
+    for _, k in ipairs(top) do if ns.themes[k].style ~= "CELESTIAL" then error("Celestial asked for, got " .. k) end end
+    top = ns.ThemeQuizRank({ family = "GLASS", temp = "warm", feel = "bold" }, 3)
+    for _, k in ipairs(top) do if ns.themes[k].style ~= "GLASS" then error("Glass asked for, got " .. k) end end
+    local pk = ns.lookPage and ns.lookPage.themePicker
+    if not (pk and pk.QuizAnswer) then error("the picker has no quiz") end
+    pk.family = "QUIZ"; pk.QuizStart(); pk.Search("")
+    if #pk.list ~= 0 then error("no tiles while the questions are asked") end
+    for i = 1, #ns.THEME_QUIZ do pk.QuizAnswer(i == 1 and "dark" or false) end
+    local ok = #pk.list == 3 and pk.picked == pk.list[1]
+    pk.family = "GLASS"; pk.quiz = nil; pk.Pick(ns.db.theme or "SMOKE"); pk.Draw()
+    if not ok then error("the best three show, the first picked") end
+end)
+try("14.0: a number face per theme, from faces the add-on already loads", function()
+    if not (ns.ThemeNumberFace and ns.ThemeNumberFont) then error("no number faces") end
+    local loaded = {}
+    for _, st in pairs(ns.fontStyles) do if st.body then loaded[st.body] = true end; if st.title then loaded[st.title] = true end end
+    for _, key in ipairs(ns.themeOrder) do
+        local f = ns.ThemeNumberFace(key)
+        if f ~= nil and not loaded[f] then error(key .. ": " .. tostring(f) .. " is not a face loaded at login") end
+    end
+    if ns.ThemeNumberFace("CONTRAST") ~= nil then error("high contrast keeps its lettering") end
+    local keepN, keepS = ns.db.themeNumbers, ns.db.fontStyle
+    ns.db.themeNumbers = false
+    local off = ns.ThemeNumberFont()
+    ns.db.themeNumbers = true
+    local on = ns.ThemeNumberFont()
+    ns.db.fontStyle = "READABLE"
+    local reading = ns.ThemeNumberFont()
+    ns.db.themeNumbers, ns.db.fontStyle = keepN, keepS
+    if off ~= nil or type(on) ~= "string" or reading ~= nil then error("themeNumbers off, on, and under Readable") end
+end)
+try("14.0: a family switch: pieces put away stay hidden", function()
+    if not (ns.RetirePiece and ns.RedressFamily and ns.RedressWindow) then error("no live family switch") end
+    local shown = true
+    local p = { Hide = function() shown = false end, Show = function() shown = true end, SetShown = function(_, v) shown = v end, SetAlpha = function() end }
+    ns.RetirePiece(p)
+    p:Show(); p:SetShown(true)
+    if shown or rawget(p, "suiRetired") ~= true then error("a piece put away came back") end
+end)
 try("14.0: the theme picker groups by the color of the accent", function()
     if type(ns.HueGroup) ~= "function" then error("no hue groups") end
     -- the same groups as tests/theme_quality.py
@@ -11445,13 +11531,31 @@ try("14.0: an emote's bubble knows the commonest emotes by a word of the line, a
     if type(ns.BubbleEmoteIcon) ~= "function" then error("no ns.BubbleEmoteIcon") end
     local want = { ["Borin waves at you."] = 1, ["Borin laughs."] = 2, ["Borin cheers at you."] = 3, ["Borin dances with you."] = 4,
                    ["Borin cries."] = 5, ["Borin blows you a kiss."] = 6, ["Borin falls asleep. Zzzzzzz."] = 7, ["Borin growls at you."] = 8,
-                   ["Borin winkt Euch zu."] = 1, ["Borin danse avec vous."] = 4, ["Borin llora."] = 5 }
+                   ["Borin winkt Euch zu."] = { 1, "deDE" }, ["Borin danse avec vous."] = { 4, "frFR" }, ["Borin llora."] = { 5, "esMX" } }
+    local realLocale = env.GetLocale
     for line, n in pairs(want) do
-        if ns.BubbleEmoteIcon(line, "TEXT_EMOTE") ~= n then error(line .. " -> " .. tostring(ns.BubbleEmoteIcon(line, "TEXT_EMOTE"))) end
+        local loc = type(n) == "table" and n[2] or "enUS"
+        n = type(n) == "table" and n[1] or n
+        env.GetLocale = function() return loc end
+        local got = ns.BubbleEmoteIcon(line, "TEXT_EMOTE")
+        env.GetLocale = realLocale
+        if got ~= n then error(line .. " (" .. loc .. ") -> " .. tostring(got)) end
     end
     if ns.BubbleEmoteIcon("Borin waves at you.", "SAY") ~= nil or ns.BubbleEmoteIcon("wave", "YELL") ~= nil then error("speech is not an emote") end
     if ns.BubbleEmoteIcon("Borin checks his gloves.", "EMOTE") ~= nil then error("a word inside another word is not it") end
     if ns.BubbleEmoteIcon(nil, "EMOTE") ~= nil or ns.BubbleEmoteIcon("Borin nods.", "EMOTE") ~= nil then error("an emote we have no picture for") end
+    -- (14.0) each language's words only on its own client (plus English); Chinese words are found inside the line
+    env.GetLocale = function() return "enUS" end
+    local enRide = ns.BubbleEmoteIcon("Borin goes for a ride.", "EMOTE")
+    env.GetLocale = function() return "itIT" end
+    local itRide, itWave = ns.BubbleEmoteIcon("Borin ride.", "TEXT_EMOTE"), ns.BubbleEmoteIcon("Borin waves at you.", "TEXT_EMOTE")
+    env.GetLocale = function() return "zhCN" end
+    local zhWave, zhDance = ns.BubbleEmoteIcon("Borin\229\144\145\228\189\160\230\140\165\230\137\139\227\128\130", "TEXT_EMOTE"),
+                            ns.BubbleEmoteIcon("Borin\229\146\140\228\189\160\228\184\128\232\181\183\232\183\179\232\136\158\227\128\130", "TEXT_EMOTE")
+    env.GetLocale = realLocale
+    if enRide ~= nil then error("Italian 'ride' is not a laugh on an English client") end
+    if itRide ~= 2 or itWave ~= 1 then error("an Italian client knows Italian and English: " .. tostring(itRide) .. ", " .. tostring(itWave)) end
+    if zhWave ~= 1 or zhDance ~= 4 then error("a Chinese line is found without spaces: " .. tostring(zhWave) .. ", " .. tostring(zhDance)) end
     if ns.defaults.bubbleEmoteIcons ~= true then error("emote pictures are on by default") end
 end)
 try("14.0: on a bubble's name tab a friend has a small heart and a guildmate a small crest; the target is told by name", function()
@@ -12760,6 +12864,33 @@ try("14.0: the patch notes window shows releases as headings and lines, and See 
     if #w.lines < lines then error("not every line was drawn: " .. #w.lines .. " of " .. lines) end
     ns:ShowPatchNotes(all, 0)
     if #w.shown ~= #ns.whatsNew then error("all releases not shown") end
+    w:Hide()
+end)
+try("14.0: the 14.0 notes wait for 14.0, join in order once it is the version, and their tour opens real settings pages", function()
+    local nx = ns.whatsNewNext
+    if type(nx) ~= "table" or nx[1] ~= "14.0.0" or nx.tour ~= true or #nx[2] < 8 then error("the 14.0 notes are not set up") end
+    local listed = false
+    for _, e in ipairs(ns.whatsNew) do if e == nx then listed = true end end
+    if listed ~= (not ns:IsNewerVersion(nx[1], ns.version)) then error("the 14.0 notes listed: " .. tostring(listed) .. " at " .. tostring(ns.version)) end
+    local l = { { "13.5.23", { "a" } } }
+    if ns.WhatsNewJoin(l, nx, "13.5.23") ~= false or #l ~= 1 then error("joined before its version") end
+    if ns.WhatsNewJoin(l, nx, "14.0.0") ~= true or l[1] ~= nx then error("not first once 14.0") end
+    if ns.WhatsNewJoin(l, nx, "14.0.0") ~= false or #l ~= 2 then error("joined twice") end
+    local m = { { "14.0.1", { "b" } }, { "13.5.23", { "a" } } }
+    ns.WhatsNewJoin(m, nx, "14.0.1")
+    if m[2] ~= nx then error("not in version order") end
+    if ns.PatchNotesHaveTour({ { "13.5.23", { "a" } } }) ~= false or ns.PatchNotesHaveTour({ nx }) ~= true then error("the tour button's test is wrong") end
+    if type(ns.TOUR_14) ~= "table" or #ns.TOUR_14 ~= 4 then error("four tour steps") end
+    ns:LoadOptions()
+    for i, s in ipairs(ns.TOUR_14) do
+        local place = ns:WhatsNewTourPlace(s)
+        if place ~= s.places[1] or not ns:SettingsSection(place) then error("step " .. i .. " opens no settings section: " .. tostring(place)) end
+    end
+    if ns:WhatsNewTourPlace({ places = { "nowhere:Nothing" } }) ~= nil then error("an unknown place was opened") end
+    local w = ns:ShowPatchNotes({ nx }, 0)
+    if rawget(w, "hasTour") ~= true then error("no Take the tour for 14.0") end
+    ns:ShowPatchNotes({ { "13.5.23", { "a" } } }, 0)
+    if rawget(w, "hasTour") ~= false then error("Take the tour on a release without one") end
     w:Hide()
 end)
 try("14.0: Starcut on the controls: its two switches are set up, and the controls follow them", function()
@@ -14092,6 +14223,63 @@ try("14.0: the theme picker's words, story lines, order, light or dark, look-ali
     if ns.db.customThemes then ns.db.customThemes["ZZ Pale Test"] = nil; ns:RegisterCustomThemes() end
     if not ok then error(err, 0) end
 end)
+try("14.0: the second accent, lighter window headers and a theme lent to one window", function()
+    local keep = { theme = ns.db.theme, accent = ns.db.accent, second = ns.db.secondAccent, lift = ns.db.headerLift, wt = ns.db.windowThemes }
+    local ok, err = pcall(function()
+        for _, f in ipairs({ "SecondAccentColor", "HeaderBandColor", "ApplyAccentRolesNow", "AccentRolesState", "WindowThemeFor", "WindowThemeLook",
+                             "WindowThemeMark", "ApplyWindowThemes", "HeaderRowWash", "SecondAccentOn", "HeaderLiftOn" }) do
+            if type(ns[f]) ~= "function" then error("no ns." .. f) end
+        end
+        -- 4, 9: on every theme the second accent reads as words (4.5:1) and the words read on the header band (7:1)
+        for _, key in ipairs(ns.themeOrder) do
+            local t = ns.themes[key]
+            if t and t.bg and t.text and t.accent ~= "CLASS" then
+                local acc = ns.accents[t.accent or "AZURE"] or ns.accents.AZURE
+                local c = ns.SecondAccentColor(ns.Accent2Color(key, t.accent, acc), t.bg, t.text)
+                if ns.LooksContrast(c, t.bg) < 4.5 then error(key .. ": the second accent does not read on the panel") end
+                local band = ns.HeaderBandColor(t.bg, t.text, acc, t.style)
+                if ns.LooksContrast(t.text, band) < 7 then error(key .. ": words on the header band below 7:1") end
+            end
+        end
+        local band, k = ns.HeaderBandColor({ 0.07, 0.08, 0.1 }, { 0.94, 0.93, 0.87 }, { 0.36, 0.72, 1 }, "GLASS")
+        if not (k > 0 and band[1] > 0.07) then error("a dark panel's header band is a touch lighter") end
+        -- the switch: off, "@second" is the accent; on, the partner; a high-contrast theme keeps its one accent
+        ns.db.theme, ns.db.accent, ns.db.secondAccent, ns.db.headerLift = "SMOKE", "AZURE", false, false
+        ns:Retheme()
+        local function Same(a, b) local ar, ag, ab = ns:Role(a); local br, bg, bb = ns:Role(b); return math.abs(ar - br) + math.abs(ag - bg) + math.abs(ab - bb) < 0.01 end
+        if not Same("@second", "@accent") then error("off: the second accent is the accent") end
+        ns.db.secondAccent = true
+        ns:Retheme()
+        if Same("@second", "@accent") then error("on: the second accent is the partner") end
+        if type((ns:T("header"))) ~= "number" then error("the header role") end
+        ns.db.theme, ns.db.accent = "CONTRAST", ns.themes.CONTRAST.accent or "GOLD"
+        ns:Retheme()
+        if not Same("@second", "@accent") then error("a high-contrast theme keeps one accent") end
+        -- 191: a theme of the same family is lent to a window; another family's is not
+        ns.db.theme, ns.db.accent = "SMOKE", "AZURE"
+        ns.db.windowThemes = { quests = "MIDNIGHT", bags = "WARM" }
+        ns:Retheme()
+        if ns.WindowThemeFor("quests") ~= "MIDNIGHT" then error("the quest log wears Midnight") end
+        local key, why = ns.WindowThemeFor("bags")
+        if key ~= nil or why ~= "family" then error("a Fantasy theme is not lent on Glass") end
+        local f = env.CreateFrame("Frame")
+        ns.WindowThemeMark(f, "quests")
+        if rawget(f, "suiLook") ~= "windowTheme:MIDNIGHT" then error("the window is marked with the lent theme") end
+        local look = ns:LookOf(f)
+        if not (look and look.palette and look.window and look["@second"] and look.header) then error("the lent theme's look") end
+        if ns:InLook(f) then error("a lent theme keeps the theme's buttons and lettering") end
+        local r, g, b = ns:Role("window", nil, f)
+        local mb = ns.themes.MIDNIGHT.bg
+        if math.abs(r - mb[1]) + math.abs(g - mb[2]) + math.abs(b - mb[3]) > 0.01 then error("the window's fill is Midnight's") end
+        ns.db.windowThemes = {}
+        ns.ApplyWindowThemes()
+        if rawget(f, "suiLook") ~= nil then error("off: the window wears your theme again") end
+    end)
+    ns.db.theme, ns.db.accent, ns.db.secondAccent, ns.db.headerLift, ns.db.windowThemes = keep.theme, keep.accent, keep.second, keep.lift, keep.wt
+    ns:Retheme()
+    if not ok then error(err) end
+end)
+
 try("13.5.23: chat bubbles: readable words, the channel in the rim, a class mark, a pop, no undrawable letters", function()
     if type(ns.StyleBubble) ~= "function" or type(ns.BubbleDrawable) ~= "function" then error("no bubble hooks") end
     -- letters no font can draw are taken out; others stay
@@ -32907,6 +33095,93 @@ try("13.5 C speed: login with every part on", function() speedReport("login", sp
 try("13.5 C speed: the planner window", function() speedReport("plannerWindow", speed.plannerWindow) end)
 try("13.5 C speed: the gold window", function() speedReport("goldWindow", speed.goldWindow) end)
 try("13.5 C speed: the settings window", function() speedReport("settings", speed.settings) end)
+try("14.0: Alerts and the Studio: one list of numbers, the sentence's checks, where an alert is said, one layout check, calm motion, the Alerts page", function()
+    local S = ns.fantasy15
+    if type(S) ~= "table" or type(S.rules) ~= "table" or type(S.workbench) ~= "table" then error("no Alerts or Studio") end
+    local Q, Wb = S.rules, S.workbench
+    -- one list of numbers, read by Alerts and shown on the dashboard
+    for _, k in ipairs({ "fps", "bags", "gold", "clock" }) do
+        local s = S.sourceInfo(k)
+        if not s or not s.panel or Wb.widgets[k] ~= s.label then error("Alerts and the dashboard do not share " .. k) end
+    end
+    -- a sentence as the player types it: gold in gold (kept in copper), and what is wrong said plainly
+    local def = Q.fromDraft({ source = "gold", op = "ge", number = "1000", message = "  Rich at last ", cooldown = 60 })
+    if not def or def.threshold ~= 10000000 or def.message ~= "Rich at last" or def.enabled ~= true then error("the gold sentence: " .. tostring(def and def.threshold)) end
+    local bad = {
+        { source = "nope", op = "lt", number = "1", message = "x", cooldown = 60 },
+        { source = "fps", op = "lt", number = "fast", message = "x", cooldown = 60 },
+        { source = "fps", op = "lt", number = "1", message = "   ", cooldown = 60 },
+        { source = "fps", op = "lt", number = "1", message = "a|b", cooldown = 60 },
+        { source = "fps", op = "lt", number = "1", message = string.rep("a", 161), cooldown = 60 },
+        { source = "fps", op = "lt", number = "1", message = "x", cooldown = 1 },
+        { source = "fps", op = "is", number = "1", message = "x", cooldown = 60 },
+    }
+    for i, d in ipairs(bad) do
+        local ok, why = Q.fromDraft(d)
+        if ok or type(why) ~= "string" then error("draft " .. i .. " should be refused with a reason") end
+    end
+    for _, s in ipairs(Q.STARTERS) do
+        local d = Q.fromDraft({ source = s.source, op = s.op, number = s.number, message = ns:Tr(s.message), cooldown = s.cooldown })
+        if not d then error("the ready-made alert does not pass: " .. s.name) end
+    end
+    if Q.toDraft(def).number ~= "1000" then error("back to the sentence: " .. tostring(Q.toDraft(def).number)) end
+    if not Q.sentence(def):find("Rich at last", 1, true) then error("the list's sentence: " .. Q.sentence(def)) end
+    -- would it fire right now?
+    local realMoney = rawget(env, "GetMoney")
+    env.GetMoney = function() return 20000000 end
+    local yes, v = Q.wouldFire(def)
+    local line = Q.nowLine(def)
+    env.GetMoney = function() return 5 end
+    local no = Q.wouldFire(def)
+    rawset(env, "GetMoney", realMoney)
+    if yes ~= true or v ~= 20000000 or no ~= false then error("would it fire: " .. tostring(yes) .. " " .. tostring(no)) end
+    if not line:find("2000.00", 1, true) then error("the line shows the gold now: " .. line) end
+    -- said as a notification, else a speech note, else in chat
+    local keep = { toasts = ns.db.toasts, notes = ns.db.speechNotes, toast = ns.Toast, push = ns.SpeechNotePush, print = ns.Print }
+    local got = {}
+    ns.Toast = function(_, _, _, text) got[#got + 1] = "toast:" .. text end
+    ns.SpeechNotePush = function(note) if ns.db.speechNotes then got[#got + 1] = "note:" .. note.text; return true end; return false end
+    ns.Print = function(_, _, text) got[#got + 1] = "chat:" .. tostring(text) end
+    ns.db.toasts, ns.db.speechNotes = true, true
+    local a = Q.deliver("one")
+    ns.db.toasts = false
+    local b = Q.deliver("two")
+    ns.db.speechNotes = false
+    local c = Q.deliver("three")
+    ns.db.toasts, ns.db.speechNotes, ns.Toast, ns.SpeechNotePush, ns.Print = keep.toasts, keep.notes, keep.toast, keep.push, keep.print
+    if a ~= "toast" or b ~= "note" or c ~= "chat" or table.concat(got, ",") ~= "toast:one,note:two,chat:three" then error("where alerts are said: " .. table.concat(got, ",")) end
+    -- one layout check for the stored layouts and the designer
+    if not S.layoutCheck({ { id = "a", x = 0, y = 0, w = 0.5, h = 0.5 } }) then error("a plain layout is refused") end
+    if S.layoutCheck({ { id = "a", x = 0.8, y = 0, w = 0.5, h = 0.5 } }) then error("a panel off the edge passes") end
+    if Wb.validate({ { id = "a", kind = "evil", x = 0, y = 0, w = 0.5, h = 0.5 } }) then error("an unknown panel kind passes") end
+    if not Wb.validate(Wb.default()) then error("the default dashboard is refused") end
+    if #S.overlaps({ { id = "a", x = 0, y = 0, w = 0.5, h = 0.5 }, { id = "b", x = 0.4, y = 0.4, w = 0.5, h = 0.5 } }) ~= 1 then error("the overlap is not found") end
+    -- motion: nothing with Reduce motion or Safe flashing
+    local keepRM, keepSF = ns.db.reduceMotion, ns.db.safeFlash
+    ns.db.reduceMotion, ns.db.safeFlash = true, false
+    local calm, calmWhy = Wb.motionPlan({ mode = "fade", duration = 1, opacity = 0.5 }), Wb.stillReason()
+    ns.db.reduceMotion, ns.db.safeFlash = false, true
+    local safe, safeWhy = Wb.motionPlan({ mode = "glow", duration = 1, opacity = 0.5 }), Wb.stillReason()
+    ns.db.safeFlash = false
+    local free, freeWhy = Wb.motionPlan({ mode = "glow", duration = 1, opacity = 0.5 }), Wb.stillReason()
+    ns.db.reduceMotion, ns.db.safeFlash = keepRM, keepSF
+    if calm or not calmWhy or safe or not safeWhy then error("motion played with Reduce motion or Safe flashing") end
+    if freeWhy == nil and not (free and free.loop == true and free.from == 0.5) then error("the glow should play when nothing holds it") end
+    -- the Alerts page: a saved alert is in its list
+    local id = Q.newId()
+    if not Q.save(id, def) then error("the alert was not saved") end
+    ns:ToggleConfig("look:Alerts")
+    local page = ns.alertsPage
+    local listed = false
+    if page then
+        page.Refresh()
+        for _, row in ipairs(rawget(page, "rows") or {}) do if row.id == id then listed = true end end
+    end
+    Q.remove(id)
+    if ns.optUI and ns.optUI.frame and ns.optUI.frame:IsShown() then ns:ToggleConfig() end
+    if not page then error("the Alerts section did not build its page") end
+    if not listed then error("the saved alert is not in the page's list") end
+end)
 try("14.0 speed: a live theme change", function()
     if type(speed.themeSwitch) ~= "number" then error("the theme change was not timed") end
     speedReport("themeSwitch", speed.themeSwitch)
@@ -36133,6 +36408,78 @@ try("13.5.1: Show the chat buttons: off silences them, on gives them back, both 
     if not ok then error(err, 0) end
 end)
 -- 13.5.1 chat buttons tests: end
+try("14.0: Tools › Commands: the directory in the settings window, favorites first, recents only when asked, a click prepares and never runs", function()
+    local C = ns.commandRegistry
+    if not C or type(ns.FeatureExtras.commandDirectory) ~= "function" then error("no Commands page") end
+    local placed
+    for _, cat in ipairs(ns.settingsCategories) do
+        for _, sec in ipairs(cat.sections or {}) do
+            for _, b in ipairs(sec.blocks or {}) do if b.extra == "commandDirectory" then placed = cat.id .. ":" .. sec.title end end
+        end
+    end
+    if placed ~= "tools:Commands" then error("the page should be Tools › Commands: " .. tostring(placed)) end
+    local keepPrefs, keepChat, keepCombat = ns.root.commandPreferences, rawget(env, "ChatFrameUtil"), env.InCombatLockdown
+    local opened = {}
+    ns.root.commandPreferences = nil
+    env.ChatFrameUtil = { OpenChat = function(text) opened[#opened + 1] = text end }
+    local function restore()
+        ns.root.commandPreferences, env.ChatFrameUtil, env.InCombatLockdown = keepPrefs, keepChat, keepCombat
+    end
+    local ok, err = pcall(function()
+        local f, h = ns.FeatureExtras.commandDirectory(env.UIParent)
+        if type(f) ~= "table" or h ~= 430 or type(f.Refresh) ~= "function" or not rawget(f, "remember") then error("the page did not build") end
+        f.Refresh()
+        local lines = rawget(f, "lines")
+        if type(lines) ~= "table" or #lines < 100 then error("the page lists too few commands: " .. tostring(lines and #lines)) end
+        for _, l in ipairs(lines) do
+            if l.head then error("headings with nothing starred or remembered") end
+            local word = l.entry.path:match("^%S+")
+            if word == "rules" or C.hiddenWord(word) then error("an older name is shown: " .. l.entry.path) end
+        end
+        -- a search
+        f.Search("fishing")
+        lines = rawget(f, "lines")
+        if #lines < 3 then error("the search found too little") end
+        for _, l in ipairs(lines) do if not (l.entry.path .. " " .. l.entry.label .. " " .. (l.entry.target or "")):lower():find("fish", 1, true) then error("the search kept " .. l.entry.path) end end
+        -- a click prepares the command in the chat box; nothing runs
+        local i = 1
+        while lines[i] and lines[i].entry.path ~= "fishing start" do i = i + 1 end
+        if not lines[i] then error("no fishing start") end
+        local started = ns.nextGathering and ns.nextGathering.session and ns.nextGathering.session()
+        if not f.Press(i, "LeftButton") or opened[#opened] ~= "/fgui fishing start " then error("a click should put the command in the chat box: " .. tostring(opened[#opened])) end
+        if ns.nextGathering and ns.nextGathering.session and ns.nextGathering.session() ~= started then error("a click ran the command") end
+        -- a right-click stars it; the star comes first, under its heading
+        f.Press(i, "RightButton")
+        f.Search("")
+        lines = rawget(f, "lines")
+        if lines[1].head ~= "Favorites" or lines[2].entry.path ~= "fishing start" or not lines[2].favorite then error("the favorite should come first") end
+        if C.rowText(lines[2].entry, true):sub(1, 2) ~= "* " then error("a favorite has its star") end
+        -- recents: none until asked, then the canonical path only, never the arguments
+        env.SlashCmdList.FANTASYGLASSUI("tools commands favorites")
+        f.Refresh()
+        for _, l in ipairs(rawget(f, "lines")) do if l.head == "Recently used" then error("recents without being asked") end end
+        if not C.tracking(true) then error("tracking did not switch on") end
+        env.SlashCmdList.FANTASYGLASSUI("market history 2589")
+        f.Refresh()
+        local recent
+        for n, l in ipairs(rawget(f, "lines")) do if l.head == "Recently used" then recent = rawget(f, "lines")[n + 1] end end
+        if not recent or recent.entry.path ~= "market history" then error("the command used should be remembered") end
+        for _, v in ipairs(ns.root.commandPreferences.recent) do if v:find("2589", 1, true) then error("arguments were kept") end end
+        C.tracking(false)
+        f.Refresh()
+        for _, l in ipairs(rawget(f, "lines")) do if l.head == "Recently used" then error("recents after switching off") end end
+        if #ns.root.commandPreferences.recent ~= 0 then error("switching off should forget them") end
+        -- in a fight: nothing is prepared or starred
+        env.InCombatLockdown = function() return true end
+        local before = #opened
+        f.Press(2, "LeftButton")
+        f.Press(2, "RightButton")
+        env.InCombatLockdown = keepCombat
+        if #opened ~= before or not ns.root.commandPreferences.favorites["fishing start"] then error("a click in a fight did something") end
+    end)
+    restore()
+    if not ok then error(err) end
+end)
 try("Delayed calls", function() runTimers(); fireEvent("PLAYER_ENTERING_WORLD"); runTimers() end)
 try("Preview off", function() ns:TogglePreview(true); if ns.previewing then error("preview stuck on") end end)
 fire()

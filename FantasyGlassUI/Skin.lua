@@ -7,6 +7,7 @@ ns.theme = {
     border = { 0.42, 0.32, 0.17, 1.00 },      -- bronze
     accent = { 1.00, 0.82, 0.40, 1.00 },      -- gold; replaced by the chosen accent at login
     accent2 = { 0.36, 0.72, 1.00, 1.00 },     -- (14.0) the accent's partner, "@accent2" (ThemeCharacter.lua)
+    second = { 1.00, 0.82, 0.40, 1.00 },      -- (14.0) "@second": secondary highlights, the partner with "Second accent" on, else the accent (ThemeAccentRoles.lua)
     rim    = { 0.03, 0.025, 0.015, 1.00 },    -- dark line outside every border
     grain  = { 0.62, 0.47, 0.29, 0.13 },      -- tint and strength of the leather grain
     light  = { 1.00, 0.88, 0.62 },            -- color of the soft light along a panel's top
@@ -225,11 +226,18 @@ function ns:LookOf(obj)
     if CONTRAST_LOOK[key] and ns:IsHighContrast() then key = CONTRAST_LOOK[key] end
     return ns.LOOKS[key]
 end
+-- (14.0) Under a look of its own (the settings window's), not one that only lends a theme's colors to a window
+-- (ThemeAccentRoles.lua): such a window keeps the theme's buttons, switches and lettering.
+function ns:InLook(obj)
+    local look = ns:LookOf(obj)
+    return look ~= nil and not look.palette
+end
 -- The face and outline for a font string: a language's own face first, then the look's, then the theme's.
 local function FaceOf(fs, title)
     local fixed = rawget(fs, "suiFixedFont")
     if fixed then return fixed, ns.FONTFLAGS end
-    if ns.LOOKFONT and ns:LookOf(fs) then return (title and ns.LOOKTITLEFONT or ns.LOOKFONT), ns.LOOKFLAGS or ns.FONTFLAGS end
+    if ns.NUMFONT and rawget(fs, "suiNumber") then return ns.NUMFONT, ns.FONTFLAGS end      -- (14.0, theme idea 72)
+    if ns.LOOKFONT and ns:InLook(fs) then return (title and ns.LOOKTITLEFONT or ns.LOOKFONT), ns.LOOKFLAGS or ns.FONTFLAGS end
     return (title and ns.TITLEFONT or ns.FONT), ns.FONTFLAGS
 end
 
@@ -249,6 +257,14 @@ function ns:Font(fs, size, title)
         fs:SetShadowColor(r, g, b, a)
         fontShadow[fs] = { r, g, b, a }
     end
+end
+
+-- (14.0, theme idea 72) a font string (or font) that shows numbers: with themeNumbers on, the theme's number face
+function ns:NumberFont(fs)
+    if type(fs) ~= "table" or not fs.SetFont then return end
+    rawset(fs, "suiNumber", true)
+    local e = fonts[fs]
+    if e then ns:Font(fs, e[1], e[2]) end
 end
 
 -- A language's own name needs a face that has its letters: the add-on's lettering has none for
@@ -390,7 +406,7 @@ end)
 -- accent change can repaint everything on the spot. Roles starting with "@" read the theme table
 -- directly ("@accent", "@border", "@bg", "@btn", "@light", "@rim"); the rest are palette roles.
 local painted = setmetatable({}, { __mode = "k" })
-local DIRECT = { ["@accent2"] = "accent2", ["@accent"] = "accent", ["@border"] = "border", ["@bg"] = "bg", ["@btn"] = "btn", ["@light"] = "light", ["@rim"] = "rim" }
+local DIRECT = { ["@second"] = "second", ["@accent2"] = "accent2", ["@accent"] = "accent", ["@border"] = "border", ["@bg"] = "bg", ["@btn"] = "btn", ["@light"] = "light", ["@rim"] = "rim" }
 -- (14.0) Starcut's own colors, worked out from the theme (ns.StarcutLive, below): the rim round a bar or a
 -- button, the ring round a diamond, its inner shadow and its highlight. Each carries its own strength, and
 -- the alpha asked for is a share of that.
@@ -402,6 +418,9 @@ function ns:Role(role, alpha, obj)
         local look = ns:LookOf(obj)
         local c = look and (look[role] or ((role == "@scRim" or role == "@scRing") and look["@rim"]))   -- (in a look: its own rim)
         if c then
+            if alpha ~= nil and look.palette then                -- (14.0: a theme lent to a window is see-through as the theme is)
+                if role == "window" then alpha = alpha * (ns.windowAlpha or 1) elseif role:find("^bg%d?$") then alpha = alpha * (ns.panelAlpha or 1) end
+            end
             if alpha ~= nil then return c[1], c[2], c[3], alpha end
             return c[1], c[2], c[3]
         end
@@ -613,25 +632,25 @@ ns:OnTheme(function()
     end
 end)
 
--- A jewelled divider line, tinted with the accent.
+-- A jewelled divider line, tinted with the accent (14.0: the second accent with that switch).
 function ns:Divider(parent, height)
     local a = ns.theme.accent
     local t = parent:CreateTexture(nil, "ARTWORK")
     if ns.style == "GLASS" then                     -- a line of light that fades out at both ends
         t:SetTexture(ns.MEDIA .. "line.tga")
         t:SetHeight(5)
-        ns:Paint(t, "SetVertexColor", "@accent", 1)
+        ns:Paint(t, "SetVertexColor", "@second", 1)
     elseif ns.style == "CELESTIAL" then             -- a fine line of light with a star at its middle
         t:SetTexture(ns.MEDIA .. "line.tga")
         t:SetHeight(5)
         if t.SetBlendMode then t:SetBlendMode("ADD") end
-        ns:Paint(t, "SetVertexColor", "@accent", 0.85)
+        ns:Paint(t, "SetVertexColor", "@second", 0.85)
         local star = parent:CreateTexture(nil, "OVERLAY")
         star:SetTexture(ns.MEDIA .. "sparkle.tga")
         star:SetSize(22, 22)
         star:SetPoint("CENTER", t, "CENTER", 0, 0)
         if star.SetBlendMode then star:SetBlendMode("ADD") end
-        ns:Paint(star, "SetVertexColor", "@accent", 1)
+        ns:Paint(star, "SetVertexColor", "@second", 1)
         star.sui = true
         if ns.SkyBreathe then ns.SkyBreathe(star, 0.6, 1, 3.4) end   -- (breathing slowly)
         t.suiStar = star
@@ -640,7 +659,7 @@ function ns:Divider(parent, height)
     else
         t:SetTexture(ns.MEDIA .. "divider.tga")
         t:SetHeight(height or 12)
-        ns:Paint(t, "SetVertexColor", "@accent", 0.9)
+        ns:Paint(t, "SetVertexColor", "@second", 0.9)
     end
     return t
 end
@@ -741,6 +760,7 @@ function ns:Round(frame)
     frame:SetBackdropColor(type(r) == "number" and r or 0, g or 0, b or 0, a or 1)
     frame:SetBackdropBorderColor(type(er) == "number" and er or 0, eg or 0, eb or 0, ea or 1)
     frame.suiRound = true
+    frame.suiRoundFill, frame.suiRoundEdge = fill, edge            -- (14.0: so a switch out of Glass can square it again)
     if ns.ChromeRound then ns.ChromeRound(frame, fill, edge) end       -- (14.0) the theme's own corner radius (WindowChrome.lua)
     return true
 end
@@ -1087,14 +1107,15 @@ local function DressCelestial(frame, plain)
     if frame.HookScript then pcall(frame.HookScript, frame, "OnSizeChanged", Fit) end
 end
 
-function ns:Dress(frame, plain)
+local redressing = false
+local function DressNow(frame, plain)
     if type(frame) ~= "table" or frame.suiDressed or not frame.CreateTexture then return end
     frame.suiDressed = true
     if ns.After then ns:After(0, function()                          -- (Starcut cuts its corners once it is dressed)
         if ns.StarcutWindow then pcall(ns.StarcutWindow, frame) end
         if ns.ChromeDress then pcall(ns.ChromeDress, frame, plain) end -- (14.0) soft Celestial corners, a drag handle (WindowChrome.lua)
     end) end
-    if not plain and not frame.suiNoRound then pcall(ns.FadeIn, ns, frame) end       -- our windows only, never the game's
+    if not plain and not frame.suiNoRound and not redressing then pcall(ns.FadeIn, ns, frame) end       -- our windows only, never the game's
     if ns.style == "GLASS" then return DressGlass(frame, plain) end
     if ns.style == "CELESTIAL" then return DressCelestial(frame, plain) end
     local a = ns.theme.accent
@@ -1143,6 +1164,92 @@ function ns:Dress(frame, plain)
     if ns.HeavyRim then ns.HeavyRim(frame) end                          -- (14.0) a heavier rim on metal and stone themes
     if not plain and ns.CornerFlicker then ns.CornerFlicker(frame.suiCorners) end   -- (14.0) the corners' candle flicker
     if not plain and ns.MetalRim then pcall(ns.MetalRim, ns, frame) end      -- (14.0) a bevel in the theme's metal
+end
+
+-- (14.0, theme idea 193) Switching family without a /reload. Each of our own windows keeps the pieces its
+-- dressing made (found as the regions and children it gained), so a switch between Glass, Fantasy and
+-- Celestial can put them away and dress the window again in the new family. Game windows (suiNoRound) are
+-- left as they are until a /reload. Pieces put away are hidden for good: Show and SetShown do nothing on them.
+local dressedOwn = setmetatable({}, { __mode = "k" })
+ns.dressedOwn = dressedOwn
+local function Pieces(frame)
+    local set = {}
+    local ok, list = pcall(function() return { frame:GetRegions() } end)
+    if ok then for _, r in ipairs(list) do set[r] = true end end
+    if frame.GetChildren then
+        ok, list = pcall(function() return { frame:GetChildren() } end)
+        if ok then for _, c in ipairs(list) do set[c] = true end end
+    end
+    return set
+end
+function ns:Dress(frame, plain)
+    local own = type(frame) == "table" and frame.CreateTexture and frame.GetRegions and not frame.suiDressed
+        and not rawget(frame, "suiNoRound")
+    local before = own and Pieces(frame) or nil
+    DressNow(frame, plain)
+    if before then
+        local made = {}
+        for p in pairs(Pieces(frame)) do if not before[p] then made[#made + 1] = p end end
+        dressedOwn[frame] = { plain = plain and true or false, made = made, style = ns.style }
+    end
+end
+local function Nop() end
+function ns.RetirePiece(p)
+    if type(p) ~= "table" then return end
+    if p.GetAnimationGroups then
+        local ok, groups = pcall(function() return { p:GetAnimationGroups() } end)
+        if ok then for _, g in ipairs(groups) do pcall(g.Stop, g) end end
+    end
+    if p.Hide then pcall(p.Hide, p) end
+    if p.SetAlpha then pcall(p.SetAlpha, p, 0) end
+    rawset(p, "Show", Nop)
+    rawset(p, "SetShown", Nop)
+    rawset(p, "suiRetired", true)
+end
+-- what one family's dressing hangs on the frame (cleared so the next family makes its own)
+local DRESS_FIELDS = { "suiGrain", "suiCorners", "suiFrost", "suiHeavyRim", "suiMetal", "suiPane", "suiConstellation",
+                       "suiSkyFeature", "suiMotes", "suiGlint", "suiShooting" }
+local LATE = { "suiGlint", "suiShooting" }                       -- (made later, when first needed: not among the pieces)
+function ns.RedressWindow(frame)
+    local rec = dressedOwn[frame]
+    if not rec then return false end
+    local fill, edge = rawget(frame, "suiRoundFill"), rawget(frame, "suiRoundEdge")
+    if fill and edge and not ns:CanRound() then                       -- (leaving Glass: the frame's own backdrop again)
+        local ok1, r, g, b, a = pcall(fill.GetVertexColor, fill)
+        local ok2, er, eg, eb, ea = pcall(edge.GetVertexColor, edge)
+        rawset(frame, "SetBackdropColor", nil)
+        rawset(frame, "SetBackdropBorderColor", nil)
+        if ok1 and type(r) == "number" then pcall(frame.SetBackdropColor, frame, r, g, b, a) end
+        if ok2 and type(er) == "number" then pcall(frame.SetBackdropBorderColor, frame, er, eg, eb, ea) end
+        rawset(frame, "suiRound", nil)
+        rawset(frame, "suiRoundFill", nil)
+        rawset(frame, "suiRoundEdge", nil)
+        ns.RetirePiece(fill); ns.RetirePiece(edge)
+    end
+    for _, p in ipairs(rec.made) do ns.RetirePiece(p) end
+    for _, k in ipairs(LATE) do ns.RetirePiece(rawget(frame, k)) end
+    for _, k in ipairs(DRESS_FIELDS) do rawset(frame, k, nil) end
+    skyWindows[frame], shadows[frame] = nil, nil
+    rawset(frame, "suiDressed", nil)
+    dressedOwn[frame] = nil
+    redressing = true
+    local ok = pcall(ns.Dress, ns, frame, rec.plain)
+    redressing = false
+    return ok
+end
+-- Every one of our windows dressed in another family, dressed again in this one. Out of a fight only (after
+-- one, when asked during it). Returns how many, or nil when it waits for the fight to end.
+function ns:RedressFamily()
+    if InCombatLockdown and InCombatLockdown() then
+        if ns.AfterFight and ns:AfterFight("Theme family", function() ns:RedressFamily() end, true) then return nil end
+        return nil
+    end
+    local n = 0
+    local list = {}
+    for f, rec in pairs(dressedOwn) do if rec.style ~= ns.style then list[#list + 1] = f end end
+    for _, f in ipairs(list) do if ns.RedressWindow(f) then n = n + 1 end end
+    pcall(ns.Repaint, ns)
+    return n
 end
 
 -- Dress the standard controls inside a Blizzard window (buttons, tabs, text boxes, insets), by
@@ -1474,7 +1581,7 @@ function ns:CreateButton(parent, text, w, h, onClick, template, name)
     b:SetBackdrop(ns.BACKDROP)
     -- (12.3) Inside a look (the settings window) a button is the look's flat plate, the same on
     -- every theme and family: opaque, no lit top edge, a lighter plate under the mouse.
-    local inLook = ns:LookOf(b) ~= nil
+    local inLook = ns:InLook(b)
     b.suiInLook = inLook or nil
     ns:Paint(b, "SetBackdropColor", "plate", inLook and 1 or ((ns.style == "GLASS") and 0.55 or 1))
     ns:Paint(b, "SetBackdropBorderColor", "@border", 1)
@@ -1552,7 +1659,7 @@ function ns:CreateButton(parent, text, w, h, onClick, template, name)
         if type(own) == "table" then
             ns:Unpaint(self.text, "SetTextColor")
             self.text:SetTextColor(own[1], own[2], own[3])
-        elseif ns:LookOf(self) then ns:Paint(self.text, "SetTextColor", "text") else self.text:SetTextColor(1, 1, 1) end   -- (in the window's look: its text colour)
+        elseif ns:InLook(self) then ns:Paint(self.text, "SetTextColor", "text") else self.text:SetTextColor(1, 1, 1) end   -- (in the window's look: its text colour)
         self.wash:Show()
         local tip = self.suiTip or (type(text) == "string" and ns.BUTTON_TIPS[text])
         local cut = self.text.IsTruncated and ns.Yes(self.text:IsTruncated())
@@ -1777,7 +1884,7 @@ function ns:CreateCheckbox(parent, label, checked, onChange)
     c:SetSize(260, 22)
     local round = ns:CanRound()
     c.box = CreateFrame("Frame", nil, c, (not round) and ns.template or nil)
-    local inLook = ns:LookOf(c) and true or false              -- (12.3: in the settings window, a bigger switch with no outline)
+    local inLook = ns:InLook(c)              -- (12.3: in the settings window, a bigger switch with no outline)
     c.suiSwitch = inLook
     c.box:SetSize(inLook and 38 or 28, inLook and 22 or 14)
     c.box:SetPoint("LEFT", 0, 0)
@@ -3506,6 +3613,12 @@ function ns:ShowPatchNotes(entries, more)
         ns:Paint(notesWin.title, "SetTextColor", "@accent")
         local close = ns:CreateButton(notesWin, "X", 22, 22, function() notesWin:Hide() end)
         close:SetPoint("TOPRIGHT", -8, -8)
+        -- (14.0, Starcut 196) a release with a tour (its entry's `tour`) offers it beside the X
+        notesWin.tour = ns:CreateButton(notesWin, "Take the tour", 120, 22, function()
+            notesWin:Hide()
+            if ns.StartWhatsNewTour then ns:StartWhatsNewTour() end
+        end)
+        notesWin.tour:SetPoint("RIGHT", close, "LEFT", -6, 0)
         local area, sheet = ns:ScrollArea(notesWin, W - 46, H - 104)
         area:SetPoint("TOPLEFT", 18, -46)
         notesWin.area, notesWin.sheet, notesWin.lines, notesWin.contentW = area, sheet, {}, W - 46
@@ -3559,10 +3672,20 @@ function ns:ShowPatchNotes(entries, more)
     sheet:SetWidth(width)
     if notesWin.area.SetContentHeight then notesWin.area:SetContentHeight(math.max(1, -y)) end
     notesWin.all:SetShown(#entries < #ns.whatsNew)
+    notesWin.hasTour = ns.PatchNotesHaveTour(entries)
+    notesWin.tour:SetShown(notesWin.hasTour)
     notesWin:Show()
     return notesWin
 end
 ns.PatchNotesWindow = function() return notesWin end
+-- (14.0) Does one of these releases come with a tour (and is the tour there to take)?
+function ns.PatchNotesHaveTour(entries)
+    if not ns.StartWhatsNewTour then return false end
+    for _, e in ipairs(type(entries) == "table" and entries or {}) do
+        if type(e) == "table" and e.tour == true then return true end
+    end
+    return false
+end
 
 function ns:ShowTextWindow(title, text, toBottom, link, alt)
     if not textWin then
@@ -4767,10 +4890,17 @@ end
 -- The line inside the rim for outline `mode`: its color role and strength, or nil for none (a tooltip, a
 -- shallow cut, a window too small for it, or "SINGLE"). `look`: the window wears a look of its own.
 function ns.StarcutInnerLine(mode, kind, depth, side, look)
-    if kind == "tip" or (tonumber(depth) or 0) < 8 or (tonumber(side) or 0) < 48 then return nil end
+    depth = tonumber(depth) or 0
+    if kind == "tip" or depth < 8 or (tonumber(side) or 0) < math.max(48, depth * 3 + 4) then return nil end   -- (room for both corner pieces)
     if mode == "HAIRLINE" then return "@accent", 0.45 end
     if mode == "DOUBLE" then return look and "@rim" or "@border", 0.9 end
     return nil
+end
+-- How far the inner line's corner piece reaches: the cut's depth, and half as far again on the soft cut, whose
+-- rounded join turns into the straight run only beyond it (tools/starcut_window_cuts.py, inner_extent).
+function ns.StarcutInnerSize(shape, depth)
+    if shape == "soft" then return math.floor(depth * 1.5 + 0.5) end
+    return depth
 end
 -- One screen pixel in interface units for a frame of effective scale `scale` on a screen `screenH` pixels
 -- high (1 where either is not known); and `v` moved to the nearest whole number of them (at least one).
@@ -4863,7 +4993,7 @@ local function WindowApply(frame, on)
     local cut = on and CanSlice(frame)
     local fw, fh = WindowSize(frame)
     local shape, d = ns.StarcutCutLook(ns.style, w.kind, fw, fh)
-    local look = ns:LookOf(frame) and true or false
+    local look = ns:InLook(frame)
     if cut and not w.mask then
         w.mask = frame:CreateMaskTexture()
     end
@@ -4904,14 +5034,16 @@ local function WindowApply(frame, on)
             local o, size, ins, thick = ns.StarcutSnap(CUT_OUT, px), ns.StarcutSnap(d, px), ns.StarcutSnap(CUT_INSET, px), ns.StarcutSnap(1, px)
             w.mask:ClearAllPoints()
             w.mask:SetPoint("TOPLEFT", -o, o); w.mask:SetPoint("BOTTOMRIGHT", o, -o)
+            local isize = ns.StarcutSnap(ns.StarcutInnerSize(shape, d), px)          -- (the inner line's piece: larger on the soft cut)
             for i, c in ipairs(CUT_CORNERS) do
                 for _, t in ipairs({ w.lines[i], w.bevels[i], w.inner[i] }) do
                     t:ClearAllPoints()
                     t:SetSize(size, size)
                     t:SetPoint(c[1], frame, c[1], c[6] * o, c[7] * o)
                 end
+                w.inner[i]:SetSize(isize, isize)
             end
-            local run, r = size - o, w.rules                 -- (the straight lines start where the corner pieces end)
+            local run, r = isize - o, w.rules                -- (the straight lines start where the inner line's pieces end)
             for _, t in ipairs(r) do t:ClearAllPoints() end
             r[1]:SetPoint("TOPLEFT", run, -ins); r[1]:SetPoint("TOPRIGHT", -run, -ins); r[1]:SetHeight(thick)
             r[2]:SetPoint("BOTTOMLEFT", run, ins); r[2]:SetPoint("BOTTOMRIGHT", -run, ins); r[2]:SetHeight(thick)
@@ -4983,7 +5115,7 @@ function ns.StarcutWindow(frame, kind)
                 if not (ns.StarcutOn() and self.IsShown and self:IsShown()) then return end
                 local fw, fh = WindowSize(self)
                 local shape, d = ns.StarcutCutLook(ns.style, ww.kind, fw, fh)
-                local role = ns.StarcutInnerLine(ns.db and ns.db.starcutOutline or "HAIRLINE", ww.kind, d, math.min(fw, fh), ns:LookOf(self) and true or false)
+                local role = ns.StarcutInnerLine(ns.db and ns.db.starcutOutline or "HAIRLINE", ww.kind, d, math.min(fw, fh), ns:InLook(self))
                 if ww.look ~= shape .. d or ww.innerRole ~= role then pcall(WindowApply, self, true) end
             end)
         end

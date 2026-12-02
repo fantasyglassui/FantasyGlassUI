@@ -479,10 +479,14 @@ ns.defaults = {
     themeDetails     = true,        -- (14.0) metal rims, title plates, wax seals, stained and crystal glass, icon edges (ThemeCharacter.lua)
     themeChrome      = true,        -- (14.0) window chrome by family: spacing, titles, tabs, drag handles, empty lists, scroll shadows (WindowChrome.lua)
     modalTint        = false,       -- (14.0) a tint of the theme over the screen behind confirmation boxes (WindowChrome.lua)
+    secondAccent     = false,       -- (14.0) secondary highlights in the accent's partner, "@second" (ThemeAccentRoles.lua)
+    headerLift       = false,       -- (14.0) a band a touch lighter than the panel across our windows' headers (ThemeAccentRoles.lua)
+    windowThemes     = {},          -- (14.0) a theme lent to one window: { bags = key, quests = key } (/fgui windowtheme)
     accentFrom       = "theme",     -- (14.0) the accent: "theme" (its own), "gear" (your best item's quality), "mount" (a color in its name)
     starcutFramesOnly = false,      -- (14.0) Starcut on the frames and nameplates only: buttons, bag slots, windows and other bars keep their box
     starcutOrnaments = false,       -- (14.0, Starcut idea 115) the engraved collar round the diamond on every theme, not only Fantasy's runes, stone and metal
     themeHideLookalikes = false,    -- (14.0, theme idea 247) the picker leaves out themes that look like another (ThemeStories.lua); none is removed
+    themeNumbers     = false,       -- (14.0, theme idea 72) numbers on our frames in the theme's own number face (ThemeFinder.lua)
     starcutMotion = true,           -- (14.0) Starcut's short animations: a shine across the diamond on a new target, a sparkle on a level, a pulse on entering a fight
     starcutCalmFights = false,      -- (14.0) no Starcut animations while you fight
     starcutMotionSpeed = 100,       -- (14.0) how fast Starcut's animations play, percent (50 to 200)
@@ -1988,6 +1992,7 @@ function ns:ApplyTheme()
     else
         ns.LOOKFONT, ns.LOOKTITLEFONT, ns.LOOKFLAGS = nil, nil, nil
     end
+    ns.NUMFONT = latin[locale] and ns.ThemeNumberFont and ns.ThemeNumberFont() or nil     -- (14.0, theme idea 72: themeNumbers)
     ns.BAR = ns.db.barTexture and (ns.MEDIA .. ns.BarArt(ns.style)) or ns.FLAT
     if ns.ApplySharedMedia then pcall(ns.ApplySharedMedia, ns) end        -- (a font or bar texture chosen from another add-on)
 end
@@ -1999,7 +2004,16 @@ function ns:Retheme()
     ns:ApplyTheme()
     ns:Repaint()
     if before ~= ns.style then
-        ns:Print("Switching between glass, fantasy and celestial themes finishes after a |cffffff00/reload|r.")
+        -- (14.0, theme idea 193) our own windows are dressed again in the new family on the spot (after a fight,
+        -- in one); the game's windows, buttons and dividers keep the old family's touches until a /reload
+        local n = ns.RedressFamily and ns:RedressFamily()
+        if n == nil and ns.RedressFamily then
+            ns:Print("The new family dresses your windows as soon as this fight ends. The game's own windows and a few small parts (buttons, dividers) finish after a |cffffff00/reload|r.")
+        elseif n then
+            ns:Print("Your windows now wear the new family. The game's own windows and a few small parts (buttons, dividers) finish after a |cffffff00/reload|r.")
+        else
+            ns:Print("Switching between glass, fantasy and celestial themes finishes after a |cffffff00/reload|r.")
+        end
         return false
     end
     return true
@@ -2564,6 +2578,37 @@ local function VersionNumber(v)
     local a, b, c = tostring(v or ""):match("^(%d+)%.(%d+)%.?(%d*)")
     return (tonumber(a) or 0) * 10000 + (tonumber(b) or 0) * 100 + (tonumber(c) or 0)
 end
+-- (14.0, Starcut 196, theme 96) The 14.0 notes, written ahead of the release, grouped by the start of each line.
+-- They join the list above only once the add-on's version is 14.0 or later, so a 13.5 build never shows them
+-- (nor does the website's Latest version box: site-src/tools/make_news.py reads them the same way). `tour`: the
+-- patch notes window offers "Take the tour" (Insight.lua, ns:StartWhatsNewTour).
+ns.whatsNewNext = { "14.0.0", {
+    "Themes: every theme redrawn, over 40 new ones (the elements, moods, races, factions, zones and dungeons), and holiday themes that come and go by date.",
+    "Theme picker: search, favorites, light or dark, by color or mood, two themes side by side, a theme of the week and a theme per character. /fgui theme <name> wears one, /fgui theme back undoes it.",
+    "Theme maker: it says when a theme is hard to read and fixes it, makes it lighter or darker, and builds a palette from your accent or class color. /fgui themepack shares all of yours.",
+    "Theme rules: wear a theme by night or day, while resting, in a dungeon, raid or battleground, by spec or by zone (Look and themes > Theme rules; /fgui themerules).",
+    "Theme details: metal bevels, wax seals, stained and frosted glass, each family's own bars, and the game's windows, alert toasts and raid warnings in your theme.",
+    "Starcut: frames, bars, buttons, buffs, nameplates, bags, the minimap and windows cut like gems, in your theme's own rim, gem and motion.",
+    "Starcut: its own page under Frames and bars > Starcut, with presets (Subtle, Classic, Ornate), a lite mode, a switch per frame and per window, and /fgui starcut.",
+    "Chat bubbles: in your theme family's shape, colored by the kind of speech, with raid markers as icons and a Test bubble button in the Chat settings.",
+    "Chat bubbles: hide them in fights, raids or cities, mute one player (/fgui bubblemute), read the last lines said nearby (/fgui heard), or switch them all off with /fgui bubbles.",
+    "Alerts: your own alerts for bag space, frame rate or gold, built as a sentence, with ready-made ones to start from (Look and themes > Alerts; /fgui alerts).",
+    "Studio: the interface designer, a dashboard and the animation preview in the add-on's own look (/fgui studio).",
+    "Commands: every command in one searchable list with favorites (Tools > Commands, or /fgui tools commands). The old commands still work.",
+    "Patch notes: this window, with See all changes and Copy as text; /fgui new opens it again.",
+}, tour = true }
+-- Puts `entry` into `list` (newest first) when `version` has reached it and it is not there yet. True if it went in.
+function ns.WhatsNewJoin(list, entry, version)
+    if type(list) ~= "table" or type(entry) ~= "table" or VersionNumber(version) < VersionNumber(entry[1]) then return false end
+    local at = #list + 1
+    for i, e in ipairs(list) do
+        if e[1] == entry[1] then return false end
+        if at > #list and VersionNumber(e[1]) < VersionNumber(entry[1]) then at = i end
+    end
+    table.insert(list, at, entry)
+    return true
+end
+ns.WhatsNewJoin(ns.whatsNew, ns.whatsNewNext, ns.version)
 -- Returns the text that would be shown, or nil when there is nothing new for this player.
 function ns:WhatsNew(force)
     local root = FantasyGlassUIDB
@@ -3205,6 +3250,9 @@ function ns:ThemeCommand(text)
         local page = ns.lookPage
         if page and type(page.Refresh) == "function" then pcall(page.Refresh) end
         return ns.db.theme
+    elseif (text:lower() == "used" or text:lower():match("^used%s")) and ns.ThemeUsedCommand then   -- (14.0) your most worn themes, local only
+        ns:ThemeUsedCommand(text:match("^%S+%s+(.-)%s*$"))
+        return nil
     elseif text:lower() == "week" and ns.ThemeOfWeek then              -- (14.0) the theme of the week
         key = ns.ThemeOfWeek()
         if not key then return nil end
@@ -3250,6 +3298,7 @@ ns.helpLines = {
     { "/fgui bars", "Frames and bars: each action bar's size, opacity, when it shows, rows and spacing" },
     { "/fgui theme <name>", "switch to that theme by its name; \"back\" returns to the one before, and alone it opens the picker" },
     { "/fgui theme week", "put on the theme of the week" },
+    { "/fgui theme used", "your most worn themes, counted on this computer only and never sent (\"used clear\" forgets them)" },
     { "/fgui theme char", "keep the theme in use for this character only (again: the profile's theme back)" },
     { "/fgui bind", "keybind mode: hover an action button and press a key" },
     { "/fgui keys", "every action bar with its keys (or hold the key you bind for it)" },
@@ -3340,6 +3389,7 @@ ns.helpLines = {
     { "/fgui chattabs", "make a Loot tab and a Whispers tab" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui windowtheme bags <theme>", "the bag window (or quests: the quest log) in another theme of your family; off: your theme again" },
     { "/fgui bubblezone", "no chat bubbles in the place you stand (again to stop; a name: that place; \"list\": the list)" },
     { "/fgui themerules", "the theme rules in their order, which one holds now, and why" },
     { "/fgui themecheck [name]", "how readable a theme is (yours if no name), its accent, and the theme of its family most like it" },
@@ -3492,6 +3542,7 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    windowtheme = function(t) ns:WindowThemeCommand(t) end,         -- (14.0) ThemeAccentRoles.lua
     bubblezone = function(t) ns:BubbleZoneCommand(t) end,           -- (14.0) ChatBubbles.lua
     themerules = function() ns:ThemeRulesCommand() end,           -- (14.0) ThemeRules.lua
     themecheck = function(t) ns:ThemeCheckCommand(t) end,         -- (14.0) ThemeEditor.lua

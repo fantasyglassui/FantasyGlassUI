@@ -1359,6 +1359,7 @@ local function DressGameAura(row, debuff, b)               -- our look on one of
         b:SetDurationCooldown(cd)
     end
     local count = Text(b, 10, "RIGHT")
+    ns:NumberFont(count)                                     -- (14.0: themeNumbers)
     count:SetPoint("BOTTOMRIGHT", 1, 0)
     b:SetApplicationCount(count)
     ns:AddBorder(b, 0, 0, 0, 1)
@@ -1487,6 +1488,7 @@ local function AuraButton(row, i)
         b.cd = cd
     end
     b.count = Text(b, 10, "RIGHT")
+    ns:NumberFont(b.count)                                   -- (14.0: themeNumbers)
     b.count:SetPoint("BOTTOMRIGHT", 1, 0)
     b.kind = Text(b, 9, "LEFT")                       -- color-blind aid: M / C / P / D for the debuff type
     b.kind:SetPoint("TOPLEFT", 1, -1)
@@ -1878,14 +1880,17 @@ local function CreateUnit(key, unit, w, h, opt)
     if opt.ornate then f.corners = ns:Corners(layer, f, opt.ornate, -3) end     -- gold filigree hugging the frame's corners
     local fs = opt.font or 12
     f.pct = Text(layer, fs, "RIGHT")
+    ns:NumberFont(f.pct)                                     -- (14.0: themeNumbers, the theme's number face)
     f.pct:SetPoint("RIGHT", layer, "RIGHT", -6, 0)
     if f.power then
         if (opt.power or 0) >= 8 then                        -- a power bar tall enough to carry the text itself
             f.ppct = Text(layer, 9, "RIGHT")
+            ns:NumberFont(f.ppct)
             f.ppct:SetPoint("RIGHT", f.power, "RIGHT", -4, 0)
             f.ppct:SetTextColor(1, 1, 1)
         else                                                 -- a thin bar: the text sits left of the health text instead,
             f.ppct = Text(layer, math.max(9, fs - 2), "RIGHT")   -- in the resource's own color so the two can be told apart
+            ns:NumberFont(f.ppct)
             f.ppct:SetPoint("RIGHT", f.pct, "LEFT", -6, 0)
             f.ppctInline = true
         end

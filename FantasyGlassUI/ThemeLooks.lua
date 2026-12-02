@@ -554,7 +554,7 @@ end
 -- A switch above was changed in the settings: redraw what it changes.
 ------------------------------------------------------------------------------------------------------------
 -- (Every instant switch calls this, so it redraws only when one of these has changed since it last looked.)
-local EXTRA_KEYS = { "glassFrost", "themeMotion", "themeFonts", "themeQuality", "nightMode", "colorblindAccent", "colorblind", "colorVision" }
+local EXTRA_KEYS = { "glassFrost", "themeMotion", "themeFonts", "themeNumbers", "themeQuality", "nightMode", "colorblindAccent", "colorblind", "colorVision" }
 function ns.ThemeLooksState()
     local db, out = ns.db or {}, {}
     for i, k in ipairs(EXTRA_KEYS) do out[i] = tostring(db[k]) end

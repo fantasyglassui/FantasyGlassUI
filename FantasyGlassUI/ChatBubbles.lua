@@ -442,24 +442,135 @@ ns:NewModule("chatBubbles", function()
         local t = type(ns.themes) == "table" and ns.themes[ns.db.theme] or nil
         return type(t) == "table" and SEASONS[t.season] or nil
     end
-    -- (14.0, bubble idea 91) the commonest emotes, known by a word of the emote's line (English, German, French
-    -- and Spanish clients): its place in Media/bubble/emotes.tga, or nil. Only for emotes, never for speech.
+    -- (14.0, bubble idea 91) the commonest emotes, known by a word of the emote's line: its place in
+    -- Media/bubble/emotes.tga, or nil. Only for emotes, never for speech. English words count on every client, the
+    -- other words only on their own client (GetLocale), so Italian "ride" (laughs) is not an English ride. Chinese
+    -- has no spaces between words, so its words are also found inside the line.
     local EMOTE_WORDS = {
-        { "wave", "waves", "winkt", "salue", "saluda" },
-        { "laugh", "laughs", "giggle", "giggles", "lol", "rofl", "lacht", "kichert", "rit", "rigole", "r\195\173e" },
-        { "cheer", "cheers", "applaud", "applauds", "clap", "claps", "jubelt", "applaudiert", "klatscht", "acclame", "applaudit", "vitorea", "aplaude" },
-        { "dance", "dances", "tanzt", "danse", "baila" },
-        { "cry", "cries", "weep", "weeps", "sob", "sobs", "weint", "pleure", "llora" },
-        { "kiss", "kisses", "love", "loves", "hug", "hugs", "k\195\188sst", "kusshand", "liebt", "umarmt", "embrasse", "baiser", "besa", "beso", "abraza" },
-        { "sleep", "sleeps", "asleep", "yawn", "yawns", "schl\195\164ft", "g\195\164hnt", "endort", "b\195\162ille", "duerme", "bosteza" },
-        { "angry", "angrily", "glare", "glares", "growl", "growls", "rude", "w\195\188tend", "knurrt", "col\195\168re", "grogne", "gru\195\177e" },
+        enUS = {
+            { "wave", "waves" },
+            { "laugh", "laughs", "giggle", "giggles", "lol", "rofl" },
+            { "cheer", "cheers", "applaud", "applauds", "clap", "claps" },
+            { "dance", "dances" },
+            { "cry", "cries", "weep", "weeps", "sob", "sobs" },
+            { "kiss", "kisses", "love", "loves", "hug", "hugs" },
+            { "sleep", "sleeps", "asleep", "yawn", "yawns" },
+            { "angry", "angrily", "glare", "glares", "growl", "growls", "rude" },
+        },
+        deDE = {
+            { "winkt" },
+            { "lacht", "kichert" },
+            { "jubelt", "applaudiert", "klatscht" },
+            { "tanzt" },
+            { "weint" },
+            { "k\195\188sst", "kusshand", "liebt", "umarmt" },
+            { "schl\195\164ft", "g\195\164hnt" },
+            { "w\195\188tend", "knurrt" },
+        },
+        frFR = {
+            { "salue" },
+            { "rit", "rigole" },
+            { "acclame", "applaudit" },
+            { "danse" },
+            { "pleure" },
+            { "embrasse", "baiser" },
+            { "endort", "b\195\162ille" },
+            { "col\195\168re", "grogne" },
+        },
+        esES = {
+            { "saluda" },
+            { "r\195\173e" },
+            { "vitorea", "aplaude" },
+            { "baila" },
+            { "llora" },
+            { "besa", "beso", "abraza" },
+            { "duerme", "bosteza" },
+            { "gru\195\177e" },
+        },
+        ruRU = {
+            { "\208\188\208\176\209\136\208\181\209\130" },
+            { "\209\129\208\188\208\181\209\145\209\130\209\129\209\143", "\209\129\208\188\208\181\208\181\209\130\209\129\209\143", "\209\133\208\184\209\133\208\184\208\186\208\176\208\181\209\130" },
+            { "\208\187\208\184\208\186\209\131\208\181\209\130", "\208\176\208\191\208\187\208\190\208\180\208\184\209\128\209\131\208\181\209\130", "\209\133\208\187\208\190\208\191\208\176\208\181\209\130" },
+            { "\209\130\208\176\208\189\209\134\209\131\208\181\209\130" },
+            { "\208\191\208\187\208\176\209\135\208\181\209\130", "\209\128\209\139\208\180\208\176\208\181\209\130" },
+            { "\209\134\208\181\208\187\209\131\208\181\209\130", "\208\190\208\177\208\189\208\184\208\188\208\176\208\181\209\130", "\208\191\208\190\209\134\208\181\208\187\209\131\208\185", "\208\187\209\142\208\177\208\184\209\130" },
+            { "\209\129\208\191\208\184\209\130", "\208\183\208\176\209\129\209\139\208\191\208\176\208\181\209\130", "\208\183\208\181\208\178\208\176\208\181\209\130" },
+            { "\208\183\208\187\208\184\209\130\209\129\209\143", "\209\129\208\181\209\128\208\180\208\184\209\130\209\129\209\143", "\209\129\208\181\209\128\208\180\208\184\209\130\208\190", "\209\128\209\139\209\135\208\184\209\130" },
+        },
+        ptBR = {
+            { "acena" },
+            { "ri", "gargalha" },
+            { "comemora", "vibra", "aplaude" },
+            { "dan\195\167a" },
+            { "chora" },
+            { "beija", "abra\195\167a", "beijo", "ama" },
+            { "dorme", "boceja", "adormece" },
+            { "zangado", "zangada", "rosna", "irritado", "irritada" },
+        },
+        itIT = {
+            { "saluta" },
+            { "ride", "ridacchia" },
+            { "esulta", "applaude", "acclama" },
+            { "balla", "danza" },
+            { "piange" },
+            { "bacia", "abbraccia", "bacio", "ama" },
+            { "dorme", "sbadiglia", "addormenta" },
+            { "arrabbiato", "arrabbiata", "arrabbia", "ringhia" },
+        },
+        koKR = {
+            { "\237\157\148\235\147\173\235\139\136\235\139\164" },
+            { "\236\155\131\236\138\181\235\139\136\235\139\164", "\237\130\165\237\130\165\234\177\176\235\166\189\235\139\136\235\139\164" },
+            { "\237\153\152\237\152\184\237\149\169\235\139\136\235\139\164", "\235\176\149\236\136\152\235\165\188" },
+            { "\236\182\164\236\157\132", "\236\182\165\235\139\136\235\139\164" },
+            { "\236\155\129\235\139\136\235\139\164", "\237\157\144\235\138\144\235\130\141\235\139\136\235\139\164" },
+            { "\237\130\164\236\138\164\235\165\188", "\237\143\172\236\152\185\237\149\169\235\139\136\235\139\164", "\234\187\180\236\149\136\236\138\181\235\139\136\235\139\164" },
+            { "\236\158\160\235\147\173\235\139\136\235\139\164", "\237\149\152\237\146\136\237\149\169\235\139\136\235\139\164", "\237\149\152\237\146\136\236\157\132" },
+            { "\237\153\148\235\165\188", "\236\156\188\235\165\180\235\160\129\234\177\176\235\166\189\235\139\136\235\139\164", "\235\133\184\235\160\164\235\180\133\235\139\136\235\139\164" },
+        },
+        zhCN = {
+            { "\230\140\165\230\137\139" },
+            { "\229\164\167\231\172\145", "\231\172\145" },
+            { "\230\172\162\229\145\188", "\233\188\147\230\142\140" },
+            { "\232\183\179\232\136\158" },
+            { "\229\147\173\230\179\163", "\229\147\173" },
+            { "\228\186\178\229\144\187", "\230\139\165\230\138\177", "\233\163\158\229\144\187" },
+            { "\231\157\161\232\167\137", "\230\137\147\229\147\136\230\172\160" },
+            { "\231\148\159\230\176\148", "\230\132\164\230\128\146", "\230\128\146\232\167\134" },
+        },
     }
-    local emoteOf = {}
-    for i, words in ipairs(EMOTE_WORDS) do for _, w in ipairs(words) do emoteOf[w] = i end end
+    local EMOTE_LOCALE = { enGB = "enUS", esMX = "esES", ptPT = "ptBR", zhTW = "zhCN" }
+    local EMOTE_INSIDE = { zhCN = true }
+    local emoteOf = {}                                       -- per client language: word -> place, made once
+    local function EmoteLocale()
+        local ok, loc = pcall(GetLocale)
+        loc = ok and type(loc) == "string" and loc or "enUS"
+        return EMOTE_LOCALE[loc] or loc
+    end
+    local function EmoteWords(loc)
+        if not emoteOf[loc] then
+            local map = {}
+            for _, l in ipairs({ "enUS", loc }) do
+                for i, words in ipairs(EMOTE_WORDS[l] or {}) do
+                    for _, w in ipairs(words) do map[w] = map[w] or i end
+                end
+            end
+            emoteOf[loc] = map
+        end
+        return emoteOf[loc]
+    end
     function ns.BubbleEmoteIcon(text, kind)
         if not EMOTE[kind] or type(text) ~= "string" or ns:IsSecret(text) then return nil end
+        local loc = EmoteLocale()
+        local map = EmoteWords(loc)
         for word in text:lower():gmatch("[%a\128-\255]+") do
-            if emoteOf[word] then return emoteOf[word] end
+            if map[word] then return map[word] end
+        end
+        if EMOTE_INSIDE[loc] then
+            for i, words in ipairs(EMOTE_WORDS[loc]) do
+                for _, w in ipairs(words) do
+                    if text:find(w, 1, true) then return i end
+                end
+            end
         end
         return nil
     end

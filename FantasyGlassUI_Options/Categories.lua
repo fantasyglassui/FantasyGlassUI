@@ -248,6 +248,7 @@ ns.settingsCategories = {
         { title = "Class colors", rows = { "emblemAnim" }, blocks = { { host = "look", from = "Class colors" } } },
         { title = "Game windows" , rows = { "fades", "panelAlpha", "windowAlpha" } },
         { title = "Sounds and notifications", rows = { "soundPack" } },
+        { title = "Alerts", blocks = { { extra = "alerts" } } },                                 -- (14.0) your own alerts (AlertsPage.lua)
         { title = "Away and screenshots", rows = { "streamerMode" }, blocks = { { host = "combat", from = "AFK screen" } } },
     } },
     { id = "access", title = "Accessibility", desc = "Seeing, hearing, flashing, calm, reading aloud and the keyboard.", new = true, sections = {
@@ -310,6 +311,7 @@ ns.settingsCategories = {
     } },
     { id = "tools", title = "Tools", desc = "Windows to open and things to do once.", allOnly = true, sections = {
         { title = "Tools", blocks = { { host = "tools" } } },
+        { title = "Commands", blocks = { { extra = "commandDirectory" } } },     -- (14.0) every /fgui command, searchable
     } },
     { id = "guide", title = "Guide", desc = "Quest guides.", guide = true, sections = {
         { title = "Guide", blocks = { { host = "guide" } } },
@@ -326,7 +328,7 @@ end
 local PLACE = {
     ["Look and themes › Game windows"] = { "windows", "spellbook", "characterWindow", "moveWindows", "toolWindowsTheme", "rounded", "themeChrome", "modalTint", "barTexture", "combatTextFont", "snapPanels" },
     ["Accessibility › Seeing"] = { "cursorRing", "colorblindAccent" },
-    ["Look and themes › Themes"] = { "glassFrost", "themeMotion", "themeFonts", "themeQuality", "nightMode", "themeOfWeek", "themeDetails", "themeHideLookalikes" },      -- (14.0)
+    ["Look and themes › Themes"] = { "glassFrost", "themeMotion", "themeFonts", "themeNumbers", "themeQuality", "nightMode", "themeOfWeek", "themeDetails", "secondAccent", "headerLift", "themeHideLookalikes" },      -- (14.0)
     ["Accessibility › Hearing"] = { "captions" },
     ["Accessibility › Focus and calm"] = { "quietErrors" },
     ["Look and themes › Sounds and notifications"] = { "toasts", "versionNotice", "questSounds", "loginSplash", "loginLine" },

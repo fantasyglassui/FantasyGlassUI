@@ -34,7 +34,7 @@ get two of everything.
 
 ## Commands
 
-The consolidated [command reference](COMMANDS.md) lists canonical families and legacy targets. Use `/fgui tools commands` for the searchable command directory in the existing Tools page. All original commands remain available; the new routes are additive.
+The consolidated [command reference](COMMANDS.md) lists canonical families and legacy targets. Use `/fgui tools commands` for the searchable command directory, or the Commands page in `/fgui` (Tools › Commands): a search box, your favorites first (right-click a command to star it), the commands you used lately while "Remember the commands I use" is on, and a click puts a command in the chat box without running it. Alert rules are `/fgui alerts` (the older `/fgui rules` still works) and the interface studio is `/fgui studio`. All original commands remain available; the new routes are additive.
 
 | Command | What it does |
 |---|---|
@@ -47,6 +47,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui look` | Open Look and themes (themes, accent, lettering, your own theme, accessibility) |
 | `/fgui theme <name>`, `/fgui theme back` | Switch to a theme by its name (an unclear name lists the closest few); `back` returns to the theme before. `/fgui theme` alone opens the picker |
 | `/fgui theme week`, `/fgui theme char` | `week` puts on the theme of the week; `char` keeps the theme in use for this character only (again: the profile's theme back) |
+| `/fgui theme used` | your most worn themes, counted on this computer only and never sent; `used clear` forgets them |
 | `/fgui themerules` | The theme rules in their order, which one holds now, and why |
 | `/fgui themecheck [name]` | How readable a theme is (yours if no name: words, quieter words and rim against the panel), its accent, and the theme of its family most like it |
 | `/fgui tools` | Open Tools (a button for every window, and things to do once) |
@@ -128,6 +129,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui keys` | Every action bar with its keys (or hold the key you bind for it) |
 | `/fgui quiet` | Quiet mode: no chat, names or info bar, for screenshots and streaming (again to undo) |
 | `/fgui streamer` | Streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo) |
+| `/fgui windowtheme bags <theme>` | The bag window (or `quests`: the quest log) in another theme of your family; `off`: your theme again |
 | `/fgui bubblemute <name>`, `/fgui heard` | Hide one player's chat bubbles (chat stays); the last 20 lines said nearby |
 | `/fgui heard <word>`, `/fgui heard copy` | Only the lines said nearby with that word; all of them in a window to copy |
 | `/fgui themepack` | All your own themes as one string, to share; Import on the Look tab takes it back |

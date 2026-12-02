@@ -11,6 +11,8 @@
 #   <shape><depth>_edge.tga    32x32  the rim along the cut (the top-left corner; the others are flipped)
 #   <shape><depth>_bevel.tga   32x32  the bevel: a band of light (top corners) or shade (bottom) just inside
 #   <shape><depth>_inner.tga   32x32  the inner line (hairline or double outline), INNER pixels in from the
+#                                     picture's edge (3 in from the window's and from the cut); over the soft cut's
+#                                     depth and half as far again, in 64x64 (inner_extent), so it meets the straight run
 #                                     window's edge, following the cut and running on along both sides
 # The shapes are polygons in interface pixels (the corner at 0,0); everything is worked out at K times the
 # size and brought down, so the edges are smooth. Only numpy and Pillow.
@@ -127,11 +129,33 @@ def corner(shape, d):
     mid = np.hypot(x - d / 2.0, y - d / 2.0) if shape != 'notch' else np.minimum(np.hypot(x - d / 2.0, y - d / 2.0), np.hypot(x - d * 0.62, y - d * 0.62))
     bevel = k * smooth(dc, BEVEL[0] - 0.4, BEVEL[0] + 0.3) * (1 - smooth(dc, BEVEL[1] - 0.6, BEVEL[1] + 0.3))
     bevel *= (1 - smooth(mid, d * 0.30, d * 0.62)) * inside_win
-    # the inner line follows every edge of the window, INNER in from it
-    full = [(BIG, 0.0)] + path + [(0.0, BIG)]
-    db = seg_dist(x, y, full)
-    inner = k * smooth(db, INNER - 0.5, INNER + 0.1) * (1 - smooth(db, INNER + INNER_W - 0.3, INNER + INNER_W + 0.4))
-    return edge, bevel, inner, n
+    # the inner line keeps the same distance from every edge you see: the window's sides (OUTSET in from the
+    # picture's edges) and the cut itself. So it turns from the cut into the straight run inside the piece, and
+    # leaves it on the straight line that carries on (tests/starcut_scales.py measures that)
+    return edge, bevel, inner_line(shape, d, n, d), n
+
+
+def inner_extent(shape, d):
+    """How far the inner line's corner piece reaches, in pixels: the cut's depth, but half as far again for the
+    soft cut, whose rounded join turns into the straight run only beyond its depth (Skin.lua, ns.StarcutInnerSize)."""
+    return int(round(d * 1.5)) if shape == 'soft' else d
+
+
+def inner_line(shape, d, n, extent):
+    """The inner line over `extent` pixels in an n-texel picture. It keeps the same distance from every edge you
+    see: the window's sides (OUTSET in from the picture's edges) and the cut itself, so it leaves the piece on the
+    straight line that carries on (tests/starcut_scales.py measures that)."""
+    s = n / float(extent)
+    x, y = grid(n)
+    x, y = x / s, y / s
+    path = cut_path(shape, d)
+    im = Image.new('L', (n * K, n * K), 0)
+    poly = [(px * s * K, py * s * K) for px, py in path + [(0.0, BIG), (BIG, BIG), (BIG, 0.0)]]
+    ImageDraw.Draw(im).polygon(poly, fill=255)
+    k = np.asarray(im) > 127
+    gap = INNER - OUTSET
+    db = np.minimum(seg_dist(x, y, path), np.minimum(x - OUTSET, y - OUTSET))
+    return k * smooth(db, gap - 0.5, gap + 0.1) * (1 - smooth(db, gap + INNER_W - 0.3, gap + INNER_W + 0.4))
 
 
 def main():
@@ -144,6 +168,9 @@ def main():
             edge, bevel, inner, n = corner(shape, d)
             save(edge, n, '%s%d_edge' % (shape, d))
             save(bevel, n, '%s%d_bevel' % (shape, d))
+            e = inner_extent(shape, d)
+            if e != d:                       # (a larger piece: drawn larger, so the line keeps its sharpness)
+                n = 64; inner = inner_line(shape, d, n, e)
             save(inner, n, '%s%d_inner' % (shape, d))
             made += 4
     print('wrote', made, 'pictures to', OUT)
