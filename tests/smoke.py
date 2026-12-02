@@ -10369,7 +10369,9 @@ try("14.0: Starcut takes its colors from the theme: every theme's rim reads, and
             local r, g, b, a = ns.StarcutRimColor(k)
             if not r then error(k .. " has no Starcut rim") end
             for _, c in ipairs({ r, g, b, a }) do if c < 0 or c > 1 then error(k .. ": rim out of range") end end
-            if lum(r, g, b) - lum(t.bg[1], t.bg[2], t.bg[3]) < 0.27 then error(k .. ": the rim is lost against the ground") end
+            local apart = lum(r, g, b) - lum(t.bg[1], t.bg[2], t.bg[3])
+            if ns.IsPalePanel(t.bg) then apart = -apart end           -- (14.0) a light theme: the rim darker than its pale ground
+            if apart < 0.27 then error(k .. ": the rim is lost against the ground") end
             if a < 0.35 then error(k .. ": the rim is too faint, " .. a) end
             local id = string.format("%.2f %.2f %.2f", r, g, b)
             if not seen[id] then seen[id] = true; kinds = kinds + 1 end

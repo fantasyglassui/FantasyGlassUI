@@ -101,10 +101,12 @@ function ns.ShadowFor(fs)
 end
 
 -- Plain words the add-on letters itself without a role (names and numbers over its own bars): white on
--- a dark theme, the theme's text on a light one (white still under one of the game's windows, `fs`).
+-- a dark theme, the theme's text on a light one (white still under one of the game's windows, or on words
+-- with fs.suiOverWorld: drawn over the game world, with no panel under them).
 -- `gold`: the yellow of a level number, deepened on a light theme.
 function ns.PlainTextRGB(gold, fs)
-    if ns.themeLight and ns.colors and ns.colors.text and not (fs and ns:GameShadeOf(fs)) then
+    local away = type(fs) == "table" and (rawget(fs, "suiOverWorld") or ns:GameShadeOf(fs))      -- (over the world, or a game window)
+    if ns.themeLight and ns.colors and ns.colors.text and not away then
         if gold then return 0.55, 0.38, 0 end
         local c = ns.colors.text
         return c[1], c[2], c[3]

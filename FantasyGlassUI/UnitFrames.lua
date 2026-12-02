@@ -796,6 +796,8 @@ local function ScName(f, mirror, d)
     f.name:ClearAllPoints()
     f.name:SetJustifyH(mirror and "RIGHT" or "LEFT")
     if mirror then f.name:SetPoint("BOTTOMRIGHT", f, "TOPRIGHT", -14, 5) else f.name:SetPoint("BOTTOMLEFT", f, "TOPLEFT", 14, 5) end
+    f.name.suiOverWorld = true; ns.PlainText(f.name)          -- (14.0) over the world, not a panel: white on a light theme too
+    if f.level then f.level.suiOverWorld = true end
     f.scNameMax = math.max(60, (f:GetWidth() or 200) - 70)
     if f.level then
         f.level:ClearAllPoints()
@@ -1788,6 +1790,8 @@ function ns.ApplyDesign(f)
         ScName(f, f.opt.portrait == "RIGHT", d)
     elseif f.name and layer then
         ns:Font(f.name, size)
+        f.name.suiOverWorld = nil; ns.PlainText(f.name)          -- (14.0) back on the bar: dark on a light theme
+        if f.level then f.level.suiOverWorld = nil end
         f.name:ClearAllPoints()
         local where = d.name or "LEFT"
         f.name:SetAlpha(where == "OFF" and 0 or 1)

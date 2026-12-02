@@ -202,25 +202,26 @@ local function GameNamed(f)
     return ok and type(n) == "string" and not NOT_GAME[n] and n:sub(1, #OURS) ~= OURS
 end
 local function FindLook(obj, memo)
-    local f, key, n = obj, false, 0
+    local f, key, n, gi = obj, false, 0, nil
     for _ = 0, 30 do
         if type(f) ~= "table" then break end
         local mark = rawget(f, "suiLook")
         if mark then key = mark break end
-        if GameNamed(f) then key = "game" break end
         if memo then
             local m = memo[f]
             if m ~= nil then key = m break end
             n = n + 1; walked[n] = f
         end
+        if not gi and GameNamed(f) then gi = n end          -- (the first of the game's frames on the way up: its place)
         local get = f.GetParent
         if not get then break end
         local ok, p = pcall(get, f)                         -- (a forbidden frame up the line: stop there)
         if not ok or p == f then break end
         f = p
     end
-    for i = 1, n do memo[walked[i]] = key; walked[i] = nil end
-    return key
+    local found = key or (gi and "game") or false           -- (a window's own look further up still wins)
+    for i = 1, n do memo[walked[i]] = (gi and i <= gi) and found or key; walked[i] = nil end
+    return found
 end
 function ns:SetLook(frame, name)
     if type(frame) ~= "table" then return end
@@ -434,6 +435,17 @@ local DIRECT = { ["@accent2"] = "accent2", ["@accent"] = "accent", ["@border"] =
 -- button, the ring round a diamond, its inner shadow and its highlight. Each carries its own strength, and
 -- the alpha asked for is a share of that.
 local SC_ROLE = { ["@scRim"] = "rim", ["@scRing"] = "ring", ["@scShade"] = "shade", ["@scShine"] = "shine" }
+-- (14.0) Starcut's colors for the game's windows under a light theme: from their dark palette, kept until it or the accent changes.
+local gameSc, gameScSig = {}, {}
+local GAME_PANES = { bg = true, bg2 = true, bg3 = true, bg4 = true }
+local function GameStarcut(game)
+    local a = ns.theme.accent
+    local vision = ns.ColorVision and ns:ColorVision() or false
+    local sig = gameScSig
+    if gameSc.rim and sig[1] == game and sig[2] == a[1] and sig[3] == a[2] and sig[4] == a[3] and sig[5] == vision and sig[6] == ns.style then return gameSc end
+    sig[1], sig[2], sig[3], sig[4], sig[5], sig[6] = game, a[1], a[2], a[3], vision, ns.style
+    return ns.StarcutPalette(ns.style, rawget(game, "bg"), rawget(game, "border"), rawget(game, "@light"), a, vision or nil, false, gameSc)
+end
 
 -- With `obj`, an object under a look takes the look's color for any role the look holds.
 function ns:Role(role, alpha, obj)
@@ -445,9 +457,17 @@ function ns:Role(role, alpha, obj)
             return c[1], c[2], c[3]
         end
         local game = ns.gameLook and ns:GameShadeOf(obj)          -- (14.0) a game window on a light theme: its dark palette
+        local sc = game and SC_ROLE[role]
+        if sc then                                               -- (and Starcut's colors worked out for that dark panel)
+            local p = GameStarcut(game)[sc]
+            return p[1], p[2], p[3], math.min(1, (alpha or 1) * p[4] * (ns.StarcutShare and ns.StarcutShare(sc) or 1))
+        end
         local g = game and game[role]
         if g then
-            if alpha ~= nil then return g[1], g[2], g[3], alpha end
+            if alpha ~= nil then                                 -- (see-through as ns:T makes the theme's panes)
+                if GAME_PANES[role] then alpha = alpha * (ns.panelAlpha or 1) elseif role == "window" then alpha = alpha * (ns.windowAlpha or 1) end
+                return g[1], g[2], g[3], alpha
+            end
             return g[1], g[2], g[3]
         end
     end
@@ -4232,7 +4252,9 @@ local function ScClamp(v) return math.max(0, math.min(1, v)) end
 -- How strong a theme's border is, 0.6 to 1: how much brighter than the ground it stands.
 function ns.StarcutBorderStrength(bg, border)
     if type(bg) ~= "table" or type(border) ~= "table" then return 1 end
-    return math.max(0.6, math.min(1, 0.55 + (ScLum(border) - ScLum(bg))))
+    local d = ScLum(border) - ScLum(bg)
+    if ns.IsPalePanel and ns.IsPalePanel(bg) then d = -d end      -- (14.0) a light theme: how much darker
+    return math.max(0.6, math.min(1, 0.55 + d))
 end
 -- The Starcut colors for one palette, into `out` (or a new table): rim, ring, shade and shine as
 -- { r, g, b, strength }, the border's strength, and the picture of the family's highlight. `vision` is the
@@ -4253,6 +4275,9 @@ function ns.StarcutPalette(style, bg, border, light, accent, vision, contrast, o
     if contrast then
         rim[1], rim[2], rim[3] = border[1], border[2], border[3]
         strength = 1
+    elseif ns.IsPalePanel and ns.IsPalePanel(bg) then        -- (14.0) a light theme: the rim darker than the pale ground
+        local short = floor - (ScLum(bg) - ScLum(rim))
+        if short > 0 then for i = 1, 3 do rim[i] = ScClamp(rim[i] - short) end end
     else
         local short = floor - (ScLum(rim) - ScLum(bg))       -- never lost against the ground
         if short > 0 then for i = 1, 3 do rim[i] = ScClamp(rim[i] + short) end end
