@@ -206,6 +206,7 @@ local function BuildWelcome(page)
         desc:SetText(ns:Tr(def[3]))
         ns:Paint(desc, "SetTextColor", "dim")
         cards[def[1]] = card
+        if ns.StarcutWindow then pcall(ns.StarcutWindow, card) end   -- (14.0: the Starcut corner cut, as the windows)
     end
     page.cards = cards
     page.Mark()
@@ -344,6 +345,7 @@ local function BuildPlay(page)
             card:HookScript("OnLeave", function() if ns.db.role == "NONE" then ns:Paint(card, "SetBackdropBorderColor", "@accent", 1) end end)
             page.noRole = card
         end
+        if ns.StarcutWindow then pcall(ns.StarcutWindow, card) end   -- (14.0: the Starcut corner cut, as the windows)
     end
 
     Label(page, "What do you enjoy? (pick any)", 0, -140)

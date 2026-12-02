@@ -418,6 +418,9 @@ ns.defaults = {
     ufThemeBars      = true,        -- (14.0) health and power bars lean a little toward the theme, their meaning kept
     starcutFramesOnly = false,      -- (14.0) Starcut on the frames and nameplates only: buttons, bag slots, windows and other bars keep their box
     starcutMotion = true,           -- (14.0) Starcut's short animations: a shine across the diamond on a new target, a sparkle on a level, a pulse on entering a fight
+    starcutCalmFights = false,      -- (14.0) no Starcut animations while you fight
+    starcutMotionSpeed = 100,       -- (14.0) how fast Starcut's animations play, percent (50 to 200)
+    starcutOutline = "HAIRLINE",    -- (14.0) the line inside a Starcut window's rim: SINGLE (none), HAIRLINE (in the accent) or DOUBLE (in the rim's color)
     chatHighlight    = true,        -- pick out your name when someone else says it in chat
     chatNameSound    = false,       -- and play a sound
     infobarParts     = {},          -- info bar pieces switched off: [piece] = false (absent = shown)

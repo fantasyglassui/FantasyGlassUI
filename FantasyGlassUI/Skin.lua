@@ -4103,11 +4103,49 @@ ns.STARCUT_ANIM = {
     levelup = { rise = 0.18, fall = 0.62, step = 0.15, size = 0.62, turn = 45 },
     combat  = { time = 0.55, scale = 1.38, alpha = 0.85 },
     ready   = { rise = 0.15, fall = 0.50, alpha = 0.50 },
+    -- (14.0) the ring spinning in, a big hit, resting, out of a fight, low health, death and coming back
+    spin      = { time = 0.45, scale = 0.62, turn = 90, alpha = 0.90 },
+    hit       = { rise = 0.06, fall = 0.34, alpha = 0.90 },
+    rest      = { time = 2.60, low = 0.10, high = 0.45 },
+    leave     = { time = 0.70, scale = 1.30, alpha = 0.55 },
+    heartbeat = { beat = 0.12, gap = 0.16, rest = 0.62, alpha = 0.75 },
+    dead      = { time = 0.60, alpha = 0.62 },
+    rez       = { rise = 0.35, fall = 1.10, scale = 1.25, alpha = 0.85 },
 }
 ns.STARCUT_SWEEP_GAP = 3                                    -- seconds between two lights on a new target
+-- (14.0, idea 139) with "No Starcut animations in fights" (ns.db.starcutCalmFights) none plays while you fight
+local function ScFighting()
+    local ok, v = pcall(InCombatLockdown)
+    return ok and v == true
+end
 function ns.StarcutMotion()
     return ns.StarcutFrames() and ns:Motion() and not (ns.db and ns.db.starcutMotion == false)
+        and not (ns.db and ns.db.starcutCalmFights and ScFighting())
+        and not (ns.StarcutAnimated and not ns.StarcutAnimated())     -- (the Starcut settings: high detail, motion allowed)
 end
+-- (14.0, idea 137) how fast they play: ns.db.starcutMotionSpeed, 50 to 200 percent; ns.StarcutTime(t) is a
+-- length of time from ns.STARCUT_ANIM at that speed
+function ns.StarcutSpeed()
+    local v = tonumber(ns.db and ns.db.starcutMotionSpeed) or 100
+    return math.max(50, math.min(200, v)) / 100
+end
+function ns.StarcutTime(t) return (tonumber(t) or 0) / ns.StarcutSpeed() end
+-- (14.0, idea 140) the budget: at most ns.STARCUT_BUDGET.starts animations begin in any ns.STARCUT_BUDGET.span
+-- seconds (a whole party appearing at once, a burst of hits), and at most .loops keep going (each one is the
+-- game's own animation on one texture, nothing redrawn by the add-on, so they cost nothing between frames)
+ns.STARCUT_BUDGET = { starts = 12, span = 1, loops = 2 }
+local budget = {}
+function ns.StarcutBudget(now, peek)
+    if type(now) ~= "number" then return false end
+    local span, n = ns.STARCUT_BUDGET.span, 0
+    for i = #budget, 1, -1 do
+        if now - budget[i] >= span or now < budget[i] then table.remove(budget, i) else n = n + 1 end
+    end
+    if n >= ns.STARCUT_BUDGET.starts then return false end
+    if not peek then budget[#budget + 1] = now end
+    return true
+end
+function ns.StarcutBudgetReset() for i = #budget, 1, -1 do budget[i] = nil end end
 -- May the light for a new target play now? True at most once in ns.STARCUT_SWEEP_GAP seconds (and it notes
 -- the time, unless `peek`).
 local sweepAt
@@ -4122,17 +4160,59 @@ local SC_SWEEP = { GLASS = "sweep", FANTASY = "gleam", CELESTIAL = "twinkle" }
 function ns.StarcutSweepKind(style) return SC_SWEEP[style or ns.style] or "gleam" end
 -- Which animation to play for what happened ("target", "levelup", "combat", "ready") at time `now`, or nil
 -- for none.
+-- (14.0, ideas 122, 124, 125, 127, 130, 133 and 134) more of them, on the diamonds:
+--   "appear"  a frame comes into sight (a target, a focus, a party member, a boss): its ring spins in
+--   "hit"     a big hit on you (ns.StarcutVitals): the ring flashes in the warning color (not with "Safe flashing")
+--   "rest"    resting in an inn or a city: your diamond's halo breathes, slowly, over and over
+--   "leave"   out of a fight: the ring's echo comes back in and fades
+--   "low"     low health: the ring beats like a heart, over and over, until you are out of danger
+--   "dead"    a diamond greys as its unit dies (the grey itself stays with motion off; only its fade is motion)
+--   "rez"     brought back to life: a warm glow rises from the diamond and fades
+local SC_KIND = { levelup = "levelup", combat = "combat", appear = "spin", rest = "rest", leave = "leave", low = "heartbeat", dead = "dead", rez = "rez" }
+local SC_LOOP = { rest = true, heartbeat = true }
+ns.STARCUT_LOOPS = SC_LOOP
 function ns.StarcutAnimFor(what, now)
     if not ns.StarcutMotion() then return nil end
+    if not ns.StarcutBudget(now, true) then return nil end
+    local kind
     if what == "target" then
         if not ns.StarcutSweepDue(now) then return nil end
-        return ns.StarcutSweepKind()
-    elseif what == "levelup" or what == "combat" then
-        return what
-    elseif what == "ready" then
-        return ns:Flashy() and "ready" or nil
+        kind = ns.StarcutSweepKind()
+    elseif what == "ready" or what == "hit" then
+        kind = ns:Flashy() and what or nil
+    else
+        kind = SC_KIND[what]
     end
-    return nil
+    if kind then ns.StarcutBudget(now) end
+    return kind
+end
+-- (14.0, ideas 124, 130, 133 and 134) What a change in a unit's health means for its diamond. `last` is what
+-- this said the time before (nil for a new unit); `cur` and `max` its health (nil, or hidden from add-ons, when
+-- not known); `dead` whether it is dead. Gives the new state and what happened: "hit" (a fall of at least
+-- STARCUT_VITALS.hit of its health at once), "low" and "safe" (into and out of danger: below .low, back above
+-- .safe), "dead" and "rez".
+ns.STARCUT_VITALS = { hit = 0.15, low = 0.25, safe = 0.32 }
+function ns.StarcutVitals(last, cur, max, dead)
+    local V = ns.STARCUT_VITALS
+    local pct
+    if type(cur) == "number" and type(max) == "number" and not ns:IsSecret(cur) and not ns:IsSecret(max) and max > 0 then
+        pct = math.max(0, math.min(1, cur / max))
+    end
+    dead = dead and true or false
+    local now = { pct = pct, dead = dead, low = last and last.low or false }
+    local what
+    if last then
+        if last.dead and not dead then what = "rez"
+        elseif dead and not last.dead then what = "dead"
+        elseif not dead and pct and last.pct and last.pct - pct >= V.hit then what = "hit" end
+    end
+    if dead then now.low = false
+    elseif pct then
+        if not now.low and pct <= V.low then now.low = true
+        elseif now.low and pct >= V.safe then now.low = false end
+    end
+    local turned = (now.low ~= (last and last.low or false)) and (now.low and "low" or "safe") or nil
+    return now, what, turned
 end
 
 -- A mask the size of `region` plus `out` pixels all round.
@@ -4307,11 +4387,71 @@ ns:OnFrameStyle(function(on) for btn in pairs(scButtons) do FacetApply(btn, on) 
 -- along the cut, and on big windows (not Glass, which wears no ornament) a star on the two top cuts.
 -- The cut is a mask drawn in nine slices, so it keeps its size on any window; on a game client whose
 -- masks cannot be sliced, windows keep their square corners and get only the stars.
+-- (14.0, Starcut ideas 1 to 8) The cut is the theme family's own: a small, sharp chamfer on Glass, a wide cut
+-- with a square notch on Fantasy, a soft cut (its joins rounded) on Celestial. Its depth follows the window's
+-- size (a menu's is a step smaller, a big window's a step larger); a bevel lies inside every cut (light on the
+-- top two, shade on the bottom two); and a second line runs inside the rim, a hairline in the accent or a
+-- double outline in the rim's color (ns.db.starcutOutline). Every piece sits on whole screen pixels at any
+-- interface scale. The art: tools/starcut_cuts.py.
 local scWindows = setmetatable({}, { __mode = "k" })
-local CUT = { window = { mask = "window_cut", line = "cut_line", size = 12 }, tip = { mask = "tip_cut", line = "cut_line_tip", size = 6 } }
-local CUT_CORNERS = {                                 -- point, line tex coords, offset out of the frame
-    { "TOPLEFT", 0, 1, 0, 1, -2, 2 }, { "TOPRIGHT", 1, 0, 0, 1, 2, 2 },
-    { "BOTTOMLEFT", 0, 1, 1, 0, -2, -2 }, { "BOTTOMRIGHT", 1, 0, 1, 0, 2, -2 },
+local CUT_ART = SC .. "cut\\"
+ns.STARCUT_CUTS = { GLASS = { shape = "chamfer", depth = 8 }, FANTASY = { shape = "notch", depth = 16 }, CELESTIAL = { shape = "soft", depth = 12 } }
+ns.STARCUT_DEPTHS = { 6, 8, 12, 16, 20 }                 -- (the depths drawn; a tooltip's is the first, the notch's from 12)
+ns.STARCUT_CUT_SIZES = { small = 160, large = 520 }       -- a window's shorter side: below small its cut is a step smaller, from large a step larger
+ns.STARCUT_OUTLINES = { "SINGLE", "HAIRLINE", "DOUBLE" }
+local CUT_OUT, CUT_INSET = 2, 3                           -- the mask reaches 2 pixels outside the window; the inner line runs 3 in
+-- The cut of a window of family `style`, of kind "window" or "tip", w x h: its shape and its depth.
+function ns.StarcutCutLook(style, kind, w, h)
+    local fam = ns.STARCUT_CUTS[style] or ns.STARCUT_CUTS.FANTASY
+    local shape, depths = fam.shape, ns.STARCUT_DEPTHS
+    if kind == "tip" then return (shape == "notch") and "chamfer" or shape, depths[1] end
+    local i = 2
+    for n, d in ipairs(depths) do if d == fam.depth then i = n end end
+    local side = math.min(tonumber(w) or 0, tonumber(h) or 0)
+    if side > 0 and side < ns.STARCUT_CUT_SIZES.small then i = i - 1 elseif side >= ns.STARCUT_CUT_SIZES.large then i = i + 1 end
+    local d = depths[math.max(2, math.min(#depths, i))]
+    if shape == "notch" and d < 12 then shape = "chamfer" end
+    return shape, d
+end
+-- The line inside the rim for outline `mode`: its color role and strength, or nil for none (a tooltip, a
+-- shallow cut, a window too small for it, or "SINGLE"). `look`: the window wears a look of its own.
+function ns.StarcutInnerLine(mode, kind, depth, side, look)
+    if kind == "tip" or (tonumber(depth) or 0) < 8 or (tonumber(side) or 0) < 48 then return nil end
+    if mode == "HAIRLINE" then return "@accent", 0.45 end
+    if mode == "DOUBLE" then return look and "@rim" or "@border", 0.9 end
+    return nil
+end
+-- One screen pixel in interface units for a frame of effective scale `scale` on a screen `screenH` pixels
+-- high (1 where either is not known); and `v` moved to the nearest whole number of them (at least one).
+function ns.StarcutPixel(scale, screenH)
+    scale, screenH = tonumber(scale), tonumber(screenH)
+    if not scale or not screenH or scale <= 0 or screenH <= 0 then return 1 end
+    return 768 / screenH / scale
+end
+function ns.StarcutSnap(v, px)
+    if type(v) ~= "number" or type(px) ~= "number" or px <= 0 then return v end
+    return math.max(px, math.floor(v / px + 0.5) * px)
+end
+local function FramePixel(frame)
+    local okS, s = pcall(frame.GetEffectiveScale, frame)
+    if not okS or ns:IsSecret(s) then s = nil end
+    local h
+    if GetPhysicalScreenSize then
+        local ok, _, ph = pcall(GetPhysicalScreenSize)
+        if ok and not ns:IsSecret(ph) then h = ph end
+    end
+    return ns.StarcutPixel(s, h)
+end
+local function WindowSize(frame)
+    local okW, w = pcall(frame.GetWidth, frame)
+    local okH, h = pcall(frame.GetHeight, frame)
+    w = (okW and not ns:IsSecret(w) and tonumber(w)) or 0
+    h = (okH and not ns:IsSecret(h) and tonumber(h)) or 0
+    return w, h
+end
+local CUT_CORNERS = {                                 -- point, tex coords (flipped for each corner), which way is out
+    { "TOPLEFT", 0, 1, 0, 1, -1, 1 }, { "TOPRIGHT", 1, 0, 0, 1, 1, 1 },
+    { "BOTTOMLEFT", 0, 1, 1, 0, -1, -1 }, { "BOTTOMRIGHT", 1, 0, 1, 0, 1, -1 },
 }
 local sliceOK
 local function CanSlice(frame)
@@ -4326,7 +4466,7 @@ local function CutRegions(frame, mask, on, w)
     w.masked = w.masked or {}
     if on then
         for _, r in ipairs({ frame:GetRegions() }) do
-            if not w.masked[r] and r.GetObjectType and r:GetObjectType() == "Texture" and r.scCutLine ~= true then
+            if not w.masked[r] and r.GetObjectType and r:GetObjectType() == "Texture" and r.scCutLine ~= true and r.scCutPiece ~= true then
                 local layer = r.GetDrawLayer and r:GetDrawLayer()
                 if layer == "BACKGROUND" or layer == "BORDER" then
                     if pcall(r.AddMaskTexture, r, mask) then w.masked[r] = true end
@@ -4340,60 +4480,117 @@ local function CutRegions(frame, mask, on, w)
         w.regions = nil
     end
 end
+local function CutPiece(frame, sub, rim)              -- (one of our own pieces: never cut by the mask, not snapped twice)
+    local t = frame:CreateTexture(nil, "BORDER", nil, sub)
+    if rim then t.scCutLine = true else t.scCutPiece = true end      -- (the rim along the cut; the bevel and the inner line)
+    if t.SetSnapToPixelGrid then pcall(t.SetSnapToPixelGrid, t, false) end
+    if t.SetTexelSnappingBias then pcall(t.SetTexelSnappingBias, t, 0) end
+    return t
+end
 local function WindowApply(frame, on)
     local w = scWindows[frame]
     if not w then return end
-    local spec = CUT[w.kind] or CUT.window
     local cut = on and CanSlice(frame)
+    local fw, fh = WindowSize(frame)
+    local shape, d = ns.StarcutCutLook(ns.style, w.kind, fw, fh)
+    local look = ns:LookOf(frame) and true or false
     if cut and not w.mask then
         w.mask = frame:CreateMaskTexture()
-        w.mask:SetPoint("TOPLEFT", -2, 2); w.mask:SetPoint("BOTTOMRIGHT", 2, -2)
     end
-    if w.mask and w.maskKind ~= w.kind then
-        w.mask:SetTexture(SC .. spec.mask, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-        pcall(w.mask.SetTextureSliceMargins, w.mask, spec.size, spec.size, spec.size, spec.size)
-        if w.mask.SetTextureSliceMode then pcall(w.mask.SetTextureSliceMode, w.mask, 0) end
-        w.maskKind = w.kind
-        if w.lines then for _, l in ipairs(w.lines) do l:SetTexture(SC .. spec.line); l:SetSize(spec.size, spec.size) end end
-    end
-    if w.mask then CutRegions(frame, w.mask, cut, w) end
-    -- the rim along each cut
+    -- the rim along each cut, the bevel inside it, and the inner line's corner and its straight run
     if cut and not w.lines then
-        w.lines = {}
+        w.lines, w.bevels, w.inner, w.rules = {}, {}, {}, {}
         for i, c in ipairs(CUT_CORNERS) do
-            local l = frame:CreateTexture(nil, "BORDER", nil, 7)
-            l.scCutLine = true
-            l:SetTexture(SC .. spec.line)
-            l:SetTexCoord(c[2], c[3], c[4], c[5])
-            l:SetSize(spec.size, spec.size)
-            l:SetPoint(c[1], frame, c[1], c[6], c[7])
-            ns:Paint(l, "SetVertexColor", ns:LookOf(frame) and "@rim" or "@border", 1)    -- (in a look: its window rim)
-            w.lines[i] = l
+            local l = CutPiece(frame, 7, true)
+            ns:Paint(l, "SetVertexColor", look and "@rim" or "@border", 1)    -- (in a look: its window rim)
+            local b = CutPiece(frame, 6)
+            if i <= 2 and b.SetBlendMode then b:SetBlendMode("ADD") end
+            ns:Paint(b, "SetVertexColor", i <= 2 and "@scShine" or "@scShade", i <= 2 and 0.35 or 0.55)
+            local n = CutPiece(frame, 6)
+            for _, t in ipairs({ l, b, n }) do t:SetTexCoord(c[2], c[3], c[4], c[5]) end
+            w.lines[i], w.bevels[i], w.inner[i] = l, b, n
+            w.rules[i] = CutPiece(frame, 6)
+            w.rules[i]:SetTexture(ns.FLAT)
         end
     end
-    if w.lines then for _, l in ipairs(w.lines) do l:SetShown(cut and true or false) end end
+    local key = shape .. d
+    if cut and w.look ~= key then
+        w.look, w.placed = key, nil
+        local base = CUT_ART .. key
+        w.mask:SetTexture(base .. "_mask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+        pcall(w.mask.SetTextureSliceMargins, w.mask, d, d, d, d)
+        if w.mask.SetTextureSliceMode then pcall(w.mask.SetTextureSliceMode, w.mask, 0) end
+        for i = 1, 4 do
+            w.lines[i]:SetTexture(base .. "_edge"); w.bevels[i]:SetTexture(base .. "_bevel"); w.inner[i]:SetTexture(base .. "_inner")
+        end
+    end
+    if w.mask then CutRegions(frame, w.mask, cut, w) end
+    -- on whole screen pixels: the mask's reach, each corner piece, and the inner line's place and width
+    if cut then
+        local px = FramePixel(frame)
+        local placed = key .. ":" .. px
+        if w.placed ~= placed then
+            w.placed = placed
+            local o, size, ins, thick = ns.StarcutSnap(CUT_OUT, px), ns.StarcutSnap(d, px), ns.StarcutSnap(CUT_INSET, px), ns.StarcutSnap(1, px)
+            w.mask:ClearAllPoints()
+            w.mask:SetPoint("TOPLEFT", -o, o); w.mask:SetPoint("BOTTOMRIGHT", o, -o)
+            for i, c in ipairs(CUT_CORNERS) do
+                for _, t in ipairs({ w.lines[i], w.bevels[i], w.inner[i] }) do
+                    t:ClearAllPoints()
+                    t:SetSize(size, size)
+                    t:SetPoint(c[1], frame, c[1], c[6] * o, c[7] * o)
+                end
+            end
+            local run, r = size - o, w.rules                 -- (the straight lines start where the corner pieces end)
+            for _, t in ipairs(r) do t:ClearAllPoints() end
+            r[1]:SetPoint("TOPLEFT", run, -ins); r[1]:SetPoint("TOPRIGHT", -run, -ins); r[1]:SetHeight(thick)
+            r[2]:SetPoint("BOTTOMLEFT", run, ins); r[2]:SetPoint("BOTTOMRIGHT", -run, ins); r[2]:SetHeight(thick)
+            r[3]:SetPoint("TOPLEFT", ins, -run); r[3]:SetPoint("BOTTOMLEFT", ins, run); r[3]:SetWidth(thick)
+            r[4]:SetPoint("TOPRIGHT", -ins, -run); r[4]:SetPoint("BOTTOMRIGHT", -ins, run); r[4]:SetWidth(thick)
+        end
+    end
+    local role, alpha
+    if cut then role, alpha = ns.StarcutInnerLine(ns.db and ns.db.starcutOutline or "HAIRLINE", w.kind, d, math.min(fw, fh), look) end
+    if role and w.innerPaint ~= role .. alpha then
+        w.innerPaint = role .. alpha
+        for i = 1, 4 do ns:Paint(w.inner[i], "SetVertexColor", role, alpha); ns:Paint(w.rules[i], "SetVertexColor", role, alpha) end
+    end
+    w.innerRole = role
+    if w.lines then
+        for i = 1, 4 do
+            w.lines[i]:SetShown(cut and true or false)
+            w.bevels[i]:SetShown(cut and d >= 8 or false)
+            w.inner[i]:SetShown(role ~= nil); w.rules[i]:SetShown(role ~= nil)
+        end
+    end
     -- the corner brackets would hang in the air over a cut corner
     for _, t in ipairs(type(frame.suiCorners) == "table" and frame.suiCorners or {}) do
         if t.SetShown then t:SetShown(not cut) end
     end
     -- stars on the two top cuts of a big window
-    local big = w.kind == "window" and ns.style ~= "GLASS" and not ns:LookOf(frame) and (frame:GetWidth() or 0) >= 300 and (frame:GetHeight() or 0) >= 200
+    local big = w.kind == "window" and ns.style ~= "GLASS" and not look and fw >= 300 and fh >= 200
     if on and big and not w.stars then
         w.stars = {}
-        for i, pt in ipairs({ "TOPLEFT", "TOPRIGHT" }) do
+        for i in ipairs({ "TOPLEFT", "TOPRIGHT" }) do
             local s = frame:CreateTexture(nil, "OVERLAY", nil, 6)
             s:SetTexture(SC .. "star")
             s:SetSize(14, 14)
-            local x = (i == 1) and (spec.size / 2 - 2) or -(spec.size / 2 - 2)
-            s:SetPoint("CENTER", frame, pt, x, -(spec.size / 2 - 2))
             if s.SetBlendMode then s:SetBlendMode("ADD") end
             ns:Paint(s, "SetVertexColor", "@accent", 0.9)
             w.stars[i] = s
         end
     end
-    if w.stars then for _, s in ipairs(w.stars) do s:SetShown(on and big and true or false) end end
+    if w.stars then
+        for i, pt in ipairs({ "TOPLEFT", "TOPRIGHT" }) do
+            local s, x = w.stars[i], d / 2 - 2
+            s:ClearAllPoints()
+            s:SetPoint("CENTER", frame, pt, (i == 1) and x or -x, -x)
+            s:SetShown(on and big and true or false)
+        end
+    end
     frame.scCut = cut or nil
 end
+ns.starcutWindowTest = { State = function(frame) return scWindows[frame] end, Apply = WindowApply }
 function ns.StarcutWindow(frame, kind)
     if type(frame) ~= "table" or not frame.CreateTexture or not frame.GetRegions then return end
     local w = scWindows[frame]
@@ -4406,10 +4603,26 @@ function ns.StarcutWindow(frame, kind)
                 local n = self.GetNumRegions and self:GetNumRegions() or 0
                 if ww and ns.StarcutOn() and (ww.regions ~= n or not ww.sized) then ww.sized = true; WindowApply(self, true) end
             end)
-            pcall(frame.HookScript, frame, "OnSizeChanged", function(self) local ww = scWindows[self]; if ww then ww.sized = nil end end)
+            pcall(frame.HookScript, frame, "OnSizeChanged", function(self)
+                local ww = scWindows[self]
+                if not ww then return end
+                ww.sized = nil
+                -- (14.0) a cut that grows or shrinks with the window: looked at again at once, only if it changes
+                if not (ns.StarcutOn() and self.IsShown and self:IsShown()) then return end
+                local fw, fh = WindowSize(self)
+                local shape, d = ns.StarcutCutLook(ns.style, ww.kind, fw, fh)
+                local role = ns.StarcutInnerLine(ns.db and ns.db.starcutOutline or "HAIRLINE", ww.kind, d, math.min(fw, fh), ns:LookOf(self) and true or false)
+                if ww.look ~= shape .. d or ww.innerRole ~= role then pcall(WindowApply, self, true) end
+            end)
         end
     end
     if w.kind ~= "tip" then w.kind = kind or w.kind or "window" end   -- (a tooltip stays a tooltip)
     WindowApply(frame, ns.StarcutOn())
 end
+-- (14.0) every cut window again: the outline was changed, or the theme (its family's cut and colors)
+function ns:ApplyStarcutWindows()
+    local on = ns.StarcutOn()
+    for frame in pairs(scWindows) do pcall(WindowApply, frame, on) end
+end
 ns:OnFrameStyle(function(on) for frame in pairs(scWindows) do pcall(WindowApply, frame, on) end end)
+ns:OnTheme(function() ns:ApplyStarcutWindows() end)

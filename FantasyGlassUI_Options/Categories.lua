@@ -48,6 +48,8 @@ ns.settingRows = {
     chatBg    = { kind = "slider", label = "Chat background %", min = 0, max = 80, step = 5, apply = After("ApplyChatBackground"), desc = "How dark the chat background is. 0 is none." },
     bubbleFont = { kind = "slider", label = "Chat bubble text size", min = 9, max = 20, step = 1, desc = "The size of the text in chat bubbles." },
     bubbleAlpha = { kind = "slider", label = "Chat bubble background %", min = 20, max = 100, step = 5, desc = "How solid the pane behind a chat bubble's words is. The rim and the words stay as they are." },
+    starcutMotionSpeed = { kind = "slider", label = "Starcut animation speed %", min = 50, max = 200, step = 25, default = 100,
+                           desc = "How fast the Starcut animations play. 100 is as they came, 200 twice as fast, 50 half as fast." },     -- (14.0)
     infobarBg = { kind = "slider", label = "Info bar background %", min = 0, max = 100, step = 5, apply = After("ApplyInfoBarBg"), desc = "How dark the info bar's background is. 0 is none." },
     panelAlpha = { kind = "slider", label = "HUD panel opacity %", min = 40, max = 100, step = 2, apply = After("Retheme"), desc = "How solid the panels on your screen are: unit frames, bars, minimap." },
     windowAlpha = { kind = "slider", label = "Window opacity %", min = 60, max = 100, step = 1, apply = After("Retheme"), desc = "How solid windows are: bags, these settings, lists." },
@@ -66,6 +68,9 @@ ns.settingRows = {
     colorVision   = { kind = "cycle", label = "Color vision", choices = { "redgreen", "blueyellow", "none" }, default = "redgreen", apply = After("Retheme"),
                       names = { redgreen = "Red-green", blueyellow = "Blue-yellow", none = "No color" },
                       desc = "Red-green: the most common, blue and orange. Blue-yellow: teal, pink and red. No color: brightness and marks only." },
+    starcutOutline = { kind = "cycle", label = "Starcut window outline", choices = { "SINGLE", "HAIRLINE", "DOUBLE" }, default = "HAIRLINE", apply = After("ApplyStarcutWindows"),
+                       names = { SINGLE = "Single", HAIRLINE = "Accent hairline", DOUBLE = "Double" },
+                       desc = "The line inside the rim of Starcut windows, menus and cards: none, a thin hairline in your accent, or a second line in the rim's color." },     -- (14.0)
     readableFont  = { kind = "cycle", label = "Readable lettering", choices = { "off", "READABLE", "DYSLEXIC" },
                       names = { off = "As chosen", READABLE = "Readable", DYSLEXIC = "Dyslexia-friendly" },
                       get = function() return ns:ReadableFont() end, set = function(v) ns:SetReadableFont(v) end,
@@ -165,7 +170,7 @@ ns.settingsCategories = {
         { title = "Help and problems", rows = { "crashReports", "crashShow" } },
     } },
     { id = "frames", title = "Frames and bars", desc = "Unit frames, raid frames, action bars and nameplates.", samples = true, sections = {
-        { title = "Your frames", simple = true, rows = { "ufW", "ufH", "smoothBars", "hitFlash", "idleFade" },
+        { title = "Your frames", simple = true, rows = { "ufW", "ufH", "smoothBars", "hitFlash", "idleFade", "starcutOutline", "starcutMotionSpeed" },
           blocks = { { host = "look", from = "Frame style" }, { bars = "frames" }, { list = "auraHide" }, { list = "auraBlock" } } },
         { title = "Party, boss and arena", rows = { "partyW", "partyH" } },
         { title = "Raid frames", rows = { "raidSort" }, blocks = { { bars = "Raid frames" }, { host = "combat", from = "Click casting" } } },
@@ -226,7 +231,7 @@ local PLACE = {
     ["Accessibility › Focus and calm"] = { "quietErrors" },
     ["Look and themes › Sounds and notifications"] = { "toasts", "versionNotice", "questSounds", "loginSplash", "loginLine" },
     ["Look and themes › Away and screenshots"] = { "afkScreen", "levelShot", "bossShot" },
-    ["Frames and bars › Your frames"] = { "unitFrames", "ufFocusTarget", "ufThemeBars", "starcutFramesOnly", "starcutMotion", "playerCast", "xpBar", "mirrorBars", "auraBars", "auraFilter", "classBar", "classResource", "consumeBar" },
+    ["Frames and bars › Your frames"] = { "unitFrames", "ufFocusTarget", "ufThemeBars", "starcutFramesOnly", "starcutMotion", "starcutCalmFights", "playerCast", "xpBar", "mirrorBars", "auraBars", "auraFilter", "classBar", "classResource", "consumeBar" },
     ["Frames and bars › Party, boss and arena"] = { "ufParty", "ufBoss", "ufArena" },
     ["Frames and bars › Raid frames"] = { "raidFrames", "buffCoverage" },
     ["Frames and bars › Numbers on frames"] = { "powerText", "healthNumbers", "powerNumbers", "xpNumbers", "plateHealth" },

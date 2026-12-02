@@ -10672,6 +10672,151 @@ try("14.0: Starcut animations: one light per few seconds on a new target, none w
     ns.StarcutSweepReset()
     if not ok then error(err) end
 end)
+try("14.0: Starcut window cuts: each family its own shape, a depth that follows the size, the inner line and whole pixels", function()
+    for _, k in ipairs({ "StarcutCutLook", "StarcutInnerLine", "StarcutPixel", "StarcutSnap" }) do
+        if type(ns[k]) ~= "function" then error("no ns." .. k) end
+    end
+    if type(ns.ApplyStarcutWindows) ~= "function" then error("no ns:ApplyStarcutWindows") end
+    local function look(style, kind, w, h) local s, d = ns.StarcutCutLook(style, kind, w, h); return s .. d end
+    -- the family's own shape and depth on an ordinary window
+    if look("GLASS", "window", 400, 300) ~= "chamfer8" then error("Glass: " .. look("GLASS", "window", 400, 300)) end
+    if look("FANTASY", "window", 400, 300) ~= "notch16" then error("Fantasy: " .. look("FANTASY", "window", 400, 300)) end
+    if look("CELESTIAL", "window", 400, 300) ~= "soft12" then error("Celestial: " .. look("CELESTIAL", "window", 400, 300)) end
+    if look("SOMETHING", "window", 400, 300) ~= "notch16" then error("an unknown family is cut as Fantasy") end
+    -- smaller on a menu, larger on a big window, never below the second depth on a window
+    if look("FANTASY", "window", 200, 120) ~= "notch12" or look("FANTASY", "window", 900, 600) ~= "notch20" then error("Fantasy's depth does not follow the size") end
+    if look("GLASS", "window", 200, 120) ~= "chamfer8" or look("GLASS", "window", 900, 600) ~= "chamfer12" then error("Glass's depth does not follow the size") end
+    if look("CELESTIAL", "window", 120, 90) ~= "soft8" then error("a small Celestial window") end
+    if look("FANTASY", "window", 0, 0) ~= "notch16" then error("a window with no size yet keeps the family's depth") end
+    -- tooltips: the smallest depth, and no notch
+    if look("FANTASY", "tip", 300, 60) ~= "chamfer6" or look("CELESTIAL", "tip", 300, 60) ~= "soft6" or look("GLASS", "tip") ~= "chamfer6" then error("tooltips") end
+    -- every look made exists among the depths drawn (tools/starcut_cuts.py), the notch only from 12
+    for _, style in ipairs({ "GLASS", "FANTASY", "CELESTIAL" }) do
+        for _, size in ipairs({ { 10, 10 }, { 150, 100 }, { 400, 300 }, { 1200, 900 } }) do
+            for _, kind in ipairs({ "window", "tip" }) do
+                local s, d = ns.StarcutCutLook(style, kind, size[1], size[2])
+                local drawn = false
+                for _, v in ipairs(ns.STARCUT_DEPTHS) do if v == d then drawn = true end end
+                if not drawn or (s == "notch" and d < 12) then error("a cut that was not drawn: " .. s .. d) end
+            end
+        end
+    end
+    -- the inner line
+    local role, alpha = ns.StarcutInnerLine("HAIRLINE", "window", 12, 200, false)
+    if role ~= "@accent" or not (alpha > 0 and alpha < 1) then error("the hairline is in the accent, a little see-through") end
+    if ns.StarcutInnerLine("DOUBLE", "window", 12, 200, false) ~= "@border" or ns.StarcutInnerLine("DOUBLE", "window", 12, 200, true) ~= "@rim" then error("the double outline is the rim's color") end
+    if ns.StarcutInnerLine("SINGLE", "window", 12, 200) ~= nil then error("single: no inner line") end
+    if ns.StarcutInnerLine("HAIRLINE", "tip", 12, 200) ~= nil or ns.StarcutInnerLine("HAIRLINE", "window", 6, 200) ~= nil or ns.StarcutInnerLine("HAIRLINE", "window", 12, 30) ~= nil then error("no inner line on a tooltip, a shallow cut or a tiny window") end
+    if ns.defaults.starcutOutline ~= "HAIRLINE" or not ns.settingRows.starcutOutline or ns.settingRows.starcutOutline.kind ~= "cycle" then error("the outline setting is not set up") end
+    -- whole pixels
+    if ns.StarcutPixel(nil, 1080) ~= 1 or ns.StarcutPixel(1, nil) ~= 1 or ns.StarcutPixel(0, 1080) ~= 1 then error("no scale or screen: one unit") end
+    local px = ns.StarcutPixel(1, 1440)
+    if math.abs(px - 768 / 1440) > 1e-9 then error("a pixel at 1440: " .. px) end
+    for _, v in ipairs({ 2, 3, 12, 16 }) do
+        local s = ns.StarcutSnap(v, px)
+        local n = s / px
+        if math.abs(n - math.floor(n + 0.5)) > 1e-6 or math.abs(s - v) > px / 2 + 1e-9 then error("not on a whole pixel: " .. v .. " -> " .. s) end
+    end
+    if ns.StarcutSnap(0.1, px) ~= px then error("never less than one pixel") end
+    if ns.StarcutSnap(5, nil) ~= 5 then error("no pixel size: as it was") end
+end)
+try("14.0: Starcut motion: its speed, its budget, none in fights when asked, and what a unit's health means for its diamond", function()
+    for _, k in ipairs({ "StarcutSpeed", "StarcutTime", "StarcutBudget", "StarcutBudgetReset", "StarcutVitals", "ufStarcutVitals", "ufStarcutStop", "ufStarcutRest" }) do
+        if type(ns[k]) ~= "function" then error("no ns." .. k) end
+    end
+    if ns.defaults.starcutMotionSpeed ~= 100 or ns.defaults.starcutCalmFights ~= false then error("the defaults") end
+    if not ns.settingRows.starcutMotionSpeed or ns.settingRows.starcutMotionSpeed.kind ~= "slider" then error("no speed slider") end
+    if not ns.featureInstant.starcutCalmFights or type(ns.featureDesc.starcutCalmFights) ~= "string" or ns.featureNeeds.starcutCalmFights ~= "unitFrames" then error("the fights switch is not set up") end
+    for _, kind in ipairs({ "spin", "hit", "rest", "leave", "heartbeat", "dead", "rez" }) do
+        if type(ns.STARCUT_ANIM[kind]) ~= "table" then error("no numbers for " .. kind) end
+    end
+    local keep = { ns.db.ufStyle, ns.db.reduceMotion, ns.db.starcutMotion, ns.db.safeFlash, ns.db.starcutMotionSpeed, ns.db.starcutCalmFights }
+    local combat = env.InCombatLockdown
+    local ok, err = pcall(function()
+        ns.db.ufStyle, ns.db.reduceMotion, ns.db.starcutMotion, ns.db.safeFlash, ns.db.starcutCalmFights = "STARCUT", false, true, false, false
+        -- speed
+        ns.db.starcutMotionSpeed = 200
+        if ns.StarcutTime(1) ~= 0.5 then error("twice as fast: half the time") end
+        ns.db.starcutMotionSpeed = 50
+        if ns.StarcutTime(1) ~= 2 then error("half as fast: twice the time") end
+        ns.db.starcutMotionSpeed = 900
+        if ns.StarcutSpeed() ~= 2 then error("the speed is held to 200%") end
+        ns.db.starcutMotionSpeed = nil
+        if ns.StarcutSpeed() ~= 1 then error("no speed set: as it came") end
+        -- the kinds
+        ns.StarcutBudgetReset()
+        for what, kind in pairs({ appear = "spin", hit = "hit", rest = "rest", leave = "leave", low = "heartbeat", rez = "rez" }) do
+            if ns.StarcutAnimFor(what, 3000) ~= kind then error(what .. " should play " .. kind) end
+        end
+        ns.db.safeFlash = true
+        if ns.StarcutAnimFor("hit", 3005) ~= nil then error("safe flashing: no flash on a big hit") end
+        ns.db.safeFlash = false
+        -- the budget
+        ns.StarcutBudgetReset()
+        local n = 0
+        for _ = 1, 40 do if ns.StarcutAnimFor("appear", 4000) then n = n + 1 end end
+        if n ~= ns.STARCUT_BUDGET.starts then error("the budget let " .. n .. " start at once") end
+        if ns.StarcutAnimFor("appear", 4000 + ns.STARCUT_BUDGET.span) == nil then error("the budget is spent for good") end
+        ns.StarcutBudgetReset()
+        if not ns.StarcutBudget(10, true) or ns.StarcutBudget("x") then error("budget peek") end
+        -- none in fights, when asked
+        env.InCombatLockdown = function() return true end
+        if not ns.StarcutMotion() then error("in a fight, with the switch off: motion stays") end
+        ns.db.starcutCalmFights = true
+        if ns.StarcutMotion() or ns.StarcutAnimFor("appear", 5000) ~= nil then error("calm fights: still moving in a fight") end
+        env.InCombatLockdown = function() return false end
+        if not ns.StarcutMotion() then error("calm fights: out of the fight, motion is back") end
+        ns.db.starcutCalmFights = false
+        env.InCombatLockdown = combat
+        -- the vitals
+        local V = ns.StarcutVitals
+        local s, what, turned = V(nil, 100, 100, false)
+        if what or turned or s.low or s.dead or s.pct ~= 1 then error("a new unit: nothing happens") end
+        s, what = V(s, 80, 100, false)
+        if what ~= "hit" then error("a fall of a fifth is a big hit") end
+        s, what = V(s, 75, 100, false)
+        if what ~= nil then error("a small fall is no big hit") end
+        s, what, turned = V(s, 20, 100, false)
+        if not s.low or turned ~= "low" then error("into danger below a quarter") end
+        s, what, turned = V(s, 28, 100, false)
+        if not s.low or turned ~= nil then error("not out of danger yet just above a quarter") end
+        s, what, turned = V(s, 60, 100, false)
+        if s.low or turned ~= "safe" then error("out of danger") end
+        s, what, turned = V(s, 0, 100, true)
+        if what ~= "dead" or not s.dead or s.low then error("death") end
+        s, what = V(s, 30, 100, false)
+        if what ~= "rez" or s.dead then error("coming back") end
+        local before = s
+        s, what = V(s, nil, nil, false)
+        if what ~= nil or s.pct ~= nil or s.low ~= before.low then error("health hidden: nothing is read into it") end
+        s, what = V({ pct = 1, dead = false, low = false }, 1, 0, false)
+        if what ~= nil then error("no maximum: no hit") end
+        -- on a diamond: the grey shows with motion off too, and goes in Classic
+        local made = 0
+        local function tex()
+            local t = { alpha = 1 }
+            for _, m in ipairs({ "SetTexture", "SetVertexColor", "SetAllPoints", "SetPoint", "ClearAllPoints", "SetSize", "SetBlendMode", "Hide", "Show", "SetShown" }) do t[m] = function() end end
+            t.SetAlpha = function(self, v) self.alpha = v end
+            t.CreateAnimationGroup = function() return { CreateAnimation = function() local a = {}; setmetatable(a, { __index = function() return function() end end }); return a end, Play = function() end, Stop = function() end } end
+            return t
+        end
+        local f = { portrait = { scSize = 60, IsShown = function() return true end }, IsShown = function() return true end,
+                    textLayer = { CreateTexture = function() made = made + 1; return tex() end }, scParts = { ring = tex() } }
+        ns.db.reduceMotion = true
+        ns.ufStarcutGrey(f, true)
+        if not f.scParts.grey or not (f.scParts.grey.alpha > 0) or not f.scParts.greyOn then error("a dead unit's diamond is not grey") end
+        ns.ufStarcutGrey(f, false)
+        if f.scParts.grey.alpha ~= 0 or f.scParts.greyOn then error("alive again, still grey") end
+        ns.db.ufStyle = "CLASSIC"
+        ns.ufStarcutGrey(f, true)
+        if f.scParts.grey.alpha ~= 0 then error("Classic frames: no grey") end
+        if made ~= 1 then error("the grey was made " .. made .. " times") end
+    end)
+    env.InCombatLockdown = combat
+    ns.db.ufStyle, ns.db.reduceMotion, ns.db.starcutMotion, ns.db.safeFlash, ns.db.starcutMotionSpeed, ns.db.starcutCalmFights = keep[1], keep[2], keep[3], keep[4], keep[5], keep[6]
+    ns.StarcutBudgetReset(); ns.StarcutSweepReset()
+    if not ok then error(err) end
+end)
 try("14.0: each Fantasy theme wears the corner piece of its material, and a theme switch redraws them", function()
     if type(ns.CornerArt) ~= "function" then error("no ns.CornerArt") end
     for key, want in pairs({ FORGE = "rivet", FOREST = "leaf", COLD = "crystal", ARCANE = "rune" }) do
