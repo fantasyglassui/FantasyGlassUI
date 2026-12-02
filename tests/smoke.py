@@ -12233,6 +12233,99 @@ try("14.0: the Starcut page: every row has its words, the sliders keep to the sa
     if not (t.font == 15 and t.name == "CENTER" and t.w == 222 and t.portrait == "LEFT") then error("the target did not take the look, or lost its size or side") end
     if not (type(focus) == "table" and focus.font == 15 and focus.w == nil) then error("a frame with no design of its own did not take the look") end
 end)
+try("14.0: Starcut per frame and per window, its help page and tips, and move mode's anchors as diamonds", function()
+    local keys = { "starcutPlayer", "starcutTarget", "starcutParty", "starcutRaid", "starcutPlates", "starcutLoginTip" }
+    local keep = {}
+    for _, k in ipairs(ns.STARCUT_KEYS) do keep[k] = ns.db[k] end
+    local keepStyle, keepWhen, keepOnly, keepWins = ns.db.ufStyle, ns.db.starcutWhen, ns.db.starcutFramesOnly, ns.db.starcutWindowsOff
+    local function restore()
+        for _, k in ipairs(ns.STARCUT_KEYS) do ns.db[k] = keep[k] end
+        ns.db.ufStyle, ns.db.starcutWhen, ns.db.starcutFramesOnly, ns.db.starcutWindowsOff = keepStyle, keepWhen, keepOnly, keepWins
+        ns:ApplyFrameStyle()
+    end
+    local ok, err = pcall(function()
+        for _, k in ipairs(keys) do
+            if type(ns.defaults[k]) ~= "boolean" or type(ns.settingRows[k]) ~= "table" or #(ns.settingRows[k].desc or "") < 20 then error(k .. " has no setting or no row") end
+        end
+        for _, k in ipairs({ "starcutWindowList", "starcutHelp" }) do if type(ns.settingRows[k]) ~= "table" or type(ns.settingRows[k].run) ~= "function" then error(k .. " has no button") end end
+        -- which frame is which
+        local function F(u) local t = {}; t.unit = u; return t end
+        local want = { player = "player", pet = "player", target = "target", focustarget = "target", party2 = "party", boss1 = "party", arena3 = "party", raid17 = "raid", nameplate4 = "plates", mouseover = false }
+        for u, kind in pairs(want) do
+            if (ns.StarcutKind(F(u)) or false) ~= kind then error(u .. " is taken for " .. tostring(ns.StarcutKind(F(u)))) end
+        end
+        local own = { scKind = "raid", unit = "player" }
+        if ns.StarcutKind(own) ~= "raid" or ns.StarcutKind("plates") ~= "plates" or ns.StarcutKind("nonsense") ~= nil then error("a frame's own kind is not what counts") end
+        -- a switch takes Starcut off that kind of frame only
+        ns.db.ufStyle, ns.db.starcutWhen, ns.db.starcutFramesOnly = "STARCUT", "ALWAYS", false
+        for _, k in ipairs(keys) do ns.db[k] = true end
+        if not (ns.StarcutFrames() and ns.StarcutFrames("raid") and ns.StarcutFrames(F("party1"))) then error("Starcut is not on every frame as it comes") end
+        ns.db.starcutRaid = false
+        if ns.StarcutFrames("raid") or not ns.StarcutFrames() or not ns.StarcutOn() or not ns.StarcutFrames(F("target")) then error("the raid switch reached further than the raid frames") end
+        ns.db.starcutRaid = true
+        ns.db.ufStyle = "CLASSIC"
+        if ns.StarcutFrames("raid") then error("a frame switch on brings Starcut back under Classic") end
+        ns.db.ufStyle = "STARCUT"
+        -- a frame's own bar follows its switch, also with "frames only"
+        local bar = ns:NewStatusBar(env.UIParent, true)
+        local seen
+        bar.scOnStyle = function(_, on) seen = on end
+        bar.scFrame, bar.scKind = true, "plates"
+        ns.db.starcutFramesOnly = true
+        ns:StarcutStyleBar(bar, false)
+        if seen ~= true then error("a nameplate's bar lost the cut with frames only") end
+        ns.db.starcutPlates = false
+        ns:ApplyFrameStyle()
+        if seen ~= false then error("the nameplates' switch did not take the cut off their bar") end
+        ns.db.starcutPlates = true
+        ns:ApplyFrameStyle()
+        if seen ~= true then error("the cut did not come back on the nameplate's bar") end
+        ns.db.starcutFramesOnly = false
+        -- one window
+        ns.db.starcutWindowsOff = {}
+        local win = env.CreateFrame("Frame", nil, env.UIParent)
+        rawset(win, "GetName", function() return "FGScWinTest" end)
+        pcall(ns.StarcutWindow, win)
+        if ns.starcutWindowTest.State(win) == nil then error("the test window is not cut") end
+        local inside = env.CreateFrame("Frame", nil, win)
+        rawset(inside, "GetParent", function() return win end)
+        if ns.StarcutWindowOf(inside) ~= win then error("a button in a window does not lead to it") end
+        if ns:StarcutWindowSet(win) ~= false or not ns.StarcutWindowOff(win) or ns.db.starcutWindowsOff.FGScWinTest ~= true then error("Starcut did not go off for one window") end
+        if rawget(win, "scCut") then error("the window kept its cut") end
+        if ns:StarcutWindowRestore() ~= 1 or ns.StarcutWindowOff(win) then error("the window did not get Starcut back") end
+        local unnamed = env.CreateFrame("Frame", nil, env.UIParent)
+        rawset(unnamed, "GetName", function() return nil end)
+        if ns:StarcutWindowSet(unnamed) ~= nil then error("a window with no name was remembered") end
+        ns.db.starcutWindowsOff.FGScWinTest = true
+        ns:StarcutReset()
+        if next(ns.db.starcutWindowsOff) ~= nil then error("reset did not give every window Starcut back") end
+        -- the help page and the tips
+        local lines = ns.StarcutHelpLines()
+        if #lines < 15 then error("the help page is nearly empty") end
+        for _, l in ipairs(lines) do if type(l.left) ~= "string" or l.left == "" then error("a help line with no words") end end
+        if type(ns:ShowStarcutHelp()) ~= "table" or type(ns:ShowStarcutWindows()) ~= "table" then error("a Starcut page did not open") end
+        local first, n2 = ns.StarcutTipPick(1)
+        local last, back = ns.StarcutTipPick(#ns.STARCUT_TIPS)
+        if first ~= ns.STARCUT_TIPS[1] or n2 ~= 2 or last ~= ns.STARCUT_TIPS[#ns.STARCUT_TIPS] or back ~= 1 then error("the tips do not go round") end
+        local db = { starcutLoginTip = true, ufStyle = "STARCUT" }
+        if not ns.StarcutLoginTipDue(db, 20261202, 20261201) or ns.StarcutLoginTipDue(db, 20261202, 20261202) then error("the login tip is not once a day") end
+        db.loginLine = false
+        if ns.StarcutLoginTipDue(db, 20261202, nil) then error("a tip with no login line") end
+        if ns.StarcutLoginTipDue({ starcutLoginTip = false }, 1, nil) then error("a tip that was not asked for") end
+        -- move mode: the point a panel is held by
+        local p = env.CreateFrame("Frame", nil, env.UIParent)
+        rawset(p, "GetPoint", function() return "TOPLEFT", env.UIParent, "TOPLEFT", 4, -4 end)
+        if ns.MoveAnchorPoint(p) ~= "TOPLEFT" then error("the anchor is not the panel's own point") end
+        rawset(p, "GetPoint", function() return nil end)
+        if ns.MoveAnchorPoint(p) ~= "CENTER" then error("a panel with no point has no anchor") end
+        if ns.MoveAnchorsOn() ~= (ns.StarcutFrames() and true or false) then error("the diamonds do not follow Starcut") end
+        local m = { frame = p, overlay = env.CreateFrame("Frame", nil, env.UIParent) }
+        ns:PlaceMoveAnchor(m)
+        if ns.MoveAnchorsOn() and rawget(m.overlay, "scAnchor") == nil then error("no diamond on the panel") end
+    end)
+    restore()
+    if not ok then error(err) end
+end)
 try("14.0: raid markers in a bubble are drawn as their icons; anything else in braces stays", function()
     if type(ns.BubbleMarkers) ~= "function" then error("no ns.BubbleMarkers") end
     local out = ns.BubbleMarkers("kill {skull} then {RT1} and {x}")

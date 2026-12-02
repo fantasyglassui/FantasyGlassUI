@@ -319,6 +319,13 @@ ns.defaults = {
     starcutButtons   = true,        -- (14.0) Starcut on action buttons and bag slots
     starcutWindows   = true,        -- (14.0) Starcut on windows
     starcutTips      = true,        -- (14.0) Starcut on tooltips
+    starcutPlayer    = true,        -- (14.0) Starcut on your own frame and your pet's
+    starcutTarget    = true,        -- (14.0) Starcut on the target, focus and their targets' frames
+    starcutParty     = true,        -- (14.0) Starcut on the party, boss and arena frames
+    starcutRaid      = true,        -- (14.0) Starcut on the raid frames
+    starcutPlates    = true,        -- (14.0) Starcut on the nameplates
+    starcutWindowsOff = {},         -- (14.0) windows that keep square corners: [window name] = true (/fgui starcut window)
+    starcutLoginTip  = false,       -- (14.0) a Starcut tip in chat after the login line, once a day
     bubbleLanguage   = true,        -- (14.0) a line in a language you don't speak says which ("speaks Orcish")
     bubbleOwnBar     = true,        -- (14.0) your own bubbles carry an accent bar on the right
     bubbleHideCombat = false,       -- (14.0) no chat bubbles at all while you are in a fight
@@ -3319,7 +3326,7 @@ ns.helpLines = {
     { "/fgui bubblezone", "no chat bubbles in the place you stand (again to stop; a name: that place; \"list\": the list)" },
     { "/fgui themerules", "the theme rules in their order, which one holds now, and why" },
     { "/fgui themecheck [name]", "how readable a theme is (yours if no name), its accent, and the theme of its family most like it" },
-    { "/fgui starcut", "the Starcut settings (subtle, classic, ornate or lite: a preset; reset; copy; paste <line>; check)" },
+    { "/fgui starcut", "the Starcut settings (subtle, classic, ornate or lite: a preset; reset; copy; paste <line>; check; window: off or on for the window under the mouse; windows; tip; help)" },
     { "/fgui themepack", "all your own themes as one string to share" },
     { "/fgui heard", "the last 20 lines said nearby, with the time" },
     { "/fgui heard <word>", "only the lines said nearby with that word (\"copy\": all of them in a window to copy)" },

@@ -392,7 +392,7 @@ function ns.FrameRim(owner, bar, why, r, g, b)
     end
     -- something to remove also glows, in its own color
     local glow = rawget(bar, "scDispelGlow")
-    local lit = top == "dispel" and ns.StarcutFrames() and bar.CreateTexture
+    local lit = top == "dispel" and ns.StarcutFrames(bar) and bar.CreateTexture
     if lit and not glow then
         glow = bar:CreateTexture(nil, "BACKGROUND", nil, -8)
         glow:SetTexture(SC .. "bar_glow")
@@ -423,7 +423,7 @@ function ns.RaidDispelLook(b, aura)
         return
     end
     local r, g, bl = ns.DispelRimColor(aura.dispelName)
-    if ns.StarcutFrames() then
+    if ns.StarcutFrames(b) then
         ns.FrameRim(b, b.health, "dispel", r, g, bl)
         if type(box) == "table" and box.Hide then box:Hide() end
     else
@@ -556,7 +556,7 @@ local function Refresh(f)
     end
     local list, n = ns.BadgeList(s, st.opt.max, st.opt.skip, st.list)
     local away = (s.afk and "afk") or (s.dnd and "dnd") or nil
-    local diamond = ns.StarcutFrames() and true or false
+    local diamond = ns.StarcutFrames(f) and true or false
     local sig = table.concat(list, ",") .. "|" .. tostring(away) .. "|" .. tostring(diamond)
     if st.sig ~= sig then
         st.sig = sig

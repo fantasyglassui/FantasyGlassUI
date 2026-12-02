@@ -32,7 +32,9 @@ end
 -- (14.0) Starcut's rows: a change is drawn at once (after the fight, in one), and the rows beside it follow
 -- (a preset moves the sliders, a slider changes which preset it is).
 local STARCUT_ROWS = { "starcutPreset", "starcutStrength", "starcutGem", "starcutRim", "starcutCut", "starcutOutline", "starcutQuality", "starcutMotionSpeed", "starcutWhen", "starcutIdleFade",
-                       "starcutBars", "starcutButtons", "starcutWindows", "starcutTips", "starcutCopyLook", "starcutShare", "starcutCheck", "starcutReset" }
+                       "starcutBars", "starcutButtons", "starcutWindows", "starcutTips",
+                       "starcutPlayer", "starcutTarget", "starcutParty", "starcutRaid", "starcutPlates", "starcutWindowList",   -- (14.0: per frame, per window)
+                       "starcutCopyLook", "starcutShare", "starcutCheck", "starcutReset", "starcutHelp", "starcutLoginTip" }
 local function StarcutRows()
     local page = ns.featuresPage
     for _, name in ipairs(STARCUT_ROWS) do
@@ -210,6 +212,17 @@ ns.settingRows = {
     starcutButtons = { kind = "check", label = "Starcut on buttons and bag slots", apply = Starcut, desc = "Action buttons and bag slots are cut like gems. Off: they stay square." },
     starcutWindows = { kind = "check", label = "Starcut on windows", apply = Starcut, desc = "Windows get cut corners, and big ones a star on each top corner. Off: square corners." },
     starcutTips   = { kind = "check", label = "Starcut on tooltips", apply = Starcut, desc = "Tooltips get small cut corners. Off: square corners." },
+    -- (14.0) per frame: each kind of frame keeps or drops Starcut on its own (Starcut on frames only still holds)
+    starcutPlayer = { kind = "check", label = "Starcut on my frame", apply = Starcut, desc = "Your own frame and your pet's wear Starcut: the diamond portrait and the cut bars. Off: they keep the Classic look while the rest stays cut." },
+    starcutTarget = { kind = "check", label = "Starcut on target and focus", apply = Starcut, desc = "The target, focus and their targets' frames wear Starcut. Off: they keep the Classic look." },
+    starcutParty  = { kind = "check", label = "Starcut on party, boss and arena frames", apply = Starcut, desc = "The party, boss and arena frames wear Starcut. Off: they keep the Classic look." },
+    starcutRaid   = { kind = "check", label = "Starcut on raid frames", apply = Starcut, desc = "The raid frames' bars are cut to points. Off: each cell keeps its box." },
+    starcutPlates = { kind = "check", label = "Starcut on nameplates", apply = Starcut, desc = "The nameplates' bars are cut to points, and your target's glows. Off: they keep their box." },
+    starcutWindowList = { kind = "button", label = "Windows without Starcut", run = function() ns:StarcutCommand("windows") end,
+                      desc = "The windows you switched Starcut off for, to give it back. To switch it off for one, point at the window and type /fgui starcut window (a key binding or a macro works best)." },
+    starcutHelp   = { kind = "button", label = "Starcut help", run = function() ns:StarcutCommand("help") end,
+                      desc = "A page on Starcut: what it is, where each part is set, its commands and a few tips. Also /fgui starcut help." },
+    starcutLoginTip = { kind = "check", label = "A Starcut tip at login", desc = "Once a day, a short Starcut tip in chat after the line that says the add-on loaded. /fgui starcut tip gives one at any time." },
     starcutCopyLook = { kind = "button", label = "Copy my frame's look to every frame",
                       run = function() if ns.CopyFrameLook then ns:Print("Your frame's look is now on %d other frames.", ns:CopyFrameLook("Player")) end end,
                       desc = "The text size, the power bar's height and where the name and health text sit on your own frame (set in the frame designer) are given to the target, focus, pet and the other frames. Sizes and portrait sides stay." },
