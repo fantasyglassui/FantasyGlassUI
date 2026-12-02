@@ -2578,9 +2578,9 @@ ns.whatsNewNext = { "14.0.0", {
     "Starcut: its own page under Frames and bars > Starcut, with presets (Subtle, Classic, Ornate), a lite mode, a switch per frame and per window, and /fgui starcut.",
     "Chat bubbles: in your theme family's shape, colored by the kind of speech, with raid markers as icons and a Test bubble button in the Chat settings.",
     "Chat bubbles: hide them in fights, raids or cities, mute one player (/fgui bubblemute), read the last lines said nearby (/fgui heard), or switch them all off with /fgui bubbles.",
-    "Alerts: simple alerts of your own for bag space, frame rate or gold (/fgui rules; /fgui rules enable switches them on).",
-    "Studio: the theme animation studio and layout panels (/fgui studio animation, /fgui studio layout).",
-    "Commands: every command in one searchable list with favorites (/fgui tools commands). The old commands still work.",
+    "Alerts: your own alerts for bag space, frame rate or gold, built as a sentence, with ready-made ones to start from (Look and themes > Alerts; /fgui alerts).",
+    "Studio: the interface designer, a dashboard and the animation preview in the add-on's own look (/fgui studio).",
+    "Commands: every command in one searchable list with favorites (Tools > Commands, or /fgui tools commands). The old commands still work.",
     "Patch notes: this window, with See all changes and Copy as text; /fgui new opens it again.",
 }, tour = true }
 -- Puts `entry` into `list` (newest first) when `version` has reached it and it is not there yet. True if it went in.

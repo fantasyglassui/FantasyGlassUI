@@ -154,8 +154,8 @@ ns.TOUR_14 = {
       text = "Frames, bars, buttons and windows cut like gems, in your theme's own shape. Try a preset here: Subtle, Classic or Ornate. /fgui starcut window switches it off for the window under the mouse." },
     { places = { "chat:Chat", "chat" }, title = "Chat bubbles",
       text = "Bubbles in your theme's shape, colored by the kind of speech. Press Test bubble to see them; /fgui bubbles hides them all until you type it again." },
-    { places = { "combat:Alerts and warnings", "combat" }, title = "Alerts",
-      text = "The game's alerts and raid warnings now wear your theme. Your own alerts for bag space, frame rate or gold: /fgui rules." },
+    { places = { "look:Alerts", "combat:Alerts and warnings" }, title = "Alerts",
+      text = "Your own alerts: build one as a sentence (when free bag slots are below 3, tell me), or start from a ready-made one. Switch them on here; /fgui alerts opens this page too." },
 }
 -- The settings place a step opens: the first of its places the settings window knows (the first, unchecked,
 -- when it can't say), or nil.

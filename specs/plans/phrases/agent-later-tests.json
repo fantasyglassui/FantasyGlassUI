@@ -8,9 +8,9 @@
  "Starcut: its own page under Frames and bars > Starcut, with presets (Subtle, Classic, Ornate), a lite mode, a switch per frame and per window, and /fgui starcut.": {},
  "Chat bubbles: in your theme family's shape, colored by the kind of speech, with raid markers as icons and a Test bubble button in the Chat settings.": {},
  "Chat bubbles: hide them in fights, raids or cities, mute one player (/fgui bubblemute), read the last lines said nearby (/fgui heard), or switch them all off with /fgui bubbles.": {},
- "Alerts: simple alerts of your own for bag space, frame rate or gold (/fgui rules; /fgui rules enable switches them on).": {},
- "Studio: the theme animation studio and layout panels (/fgui studio animation, /fgui studio layout).": {},
- "Commands: every command in one searchable list with favorites (/fgui tools commands). The old commands still work.": {},
+ "Alerts: your own alerts for bag space, frame rate or gold, built as a sentence, with ready-made ones to start from (Look and themes > Alerts; /fgui alerts).": {},
+ "Studio: the interface designer, a dashboard and the animation preview in the add-on's own look (/fgui studio).": {},
+ "Commands: every command in one searchable list with favorites (Tools > Commands, or /fgui tools commands). The old commands still work.": {},
  "Patch notes: this window, with See all changes and Copy as text; /fgui new opens it again.": {},
  "Themes, made over": {},
  "Every theme redrawn, and many more. Search, favorites, light or dark, two side by side; make your own under Your own theme, and let Theme rules change it by time or place.": {},
@@ -19,6 +19,6 @@
  "Chat bubbles": {},
  "Bubbles in your theme's shape, colored by the kind of speech. Press Test bubble to see them; /fgui bubbles hides them all until you type it again.": {},
  "Alerts": {},
- "The game's alerts and raid warnings now wear your theme. Your own alerts for bag space, frame rate or gold: /fgui rules.": {},
+ "Your own alerts: build one as a sentence (when free bag slots are below 3, tell me), or start from a ready-made one. Switch them on here; /fgui alerts opens this page too.": {},
  "Take the tour": {}
 }
