@@ -1,6 +1,6 @@
 # Themes
 
-183 themes in three families (61 Glass, 72 Fantasy and 50 Celestial; each count takes in the family's one theme in your class color), in **Look and themes** (`/fgui look`) and in the setup. Each theme shows a small picture in the grid; click one to preview it beside the grid (a sample frame in its colors, its name and family), then **Use this theme** to wear it. `/fgui theme <name>` wears one by its name and `/fgui theme back` returns to the one before. Switching to another family finishes after a `/reload`.
+186 themes in three families (63 Glass, 73 Fantasy and 50 Celestial; each count takes in the family's one theme in your class color), in **Look and themes** (`/fgui look`) and in the setup. Each theme shows a small picture in the grid; click one to preview it beside the grid (a sample frame in its colors, its name and family), then **Use this theme** to wear it. `/fgui theme <name>` wears one by its name and `/fgui theme back` returns to the one before. Switching to another family finishes after a `/reload`.
 
 - **Glass:** see-through panes with soft shadows and a bright top edge. How see-through is yours to set (Look and themes › Game windows).
 - **Fantasy:** solid panels with a dark rim, a grain and gold corner ornaments. Metal and stone themes wear a heavier rim.
@@ -13,7 +13,7 @@ Each family also has one theme in **your class color**. You can make your own fr
 ## What 14.0 changed
 
 - **Every theme redrawn, and over 40 new ones:** the elements (Fire, Water, Earth, Air), moods (Calm, Bold, Cosy), races and factions, zones and dungeons, and holiday themes that come and go by date (marked *holiday* below; switch on **Holiday themes by date** under Look and themes › Theme rules to wear each one while it lasts).
-- **Light themes:** eight pale themes with dark lettering, in all three families (marked *light* below). The picker can show only light or only dark themes.
+- **Light themes:** eleven pale themes with dark lettering, in all three families (marked *light* below), among them light versions of Frost, Midnight and Warm. The picker can show only light or only dark themes.
 - **Eleven look-alikes retired:** Amethyst, Jade and Deep sea (Glass), and the Celestial Quiet Night, Silver Mist, Honey Moon, Clear Night, Sapphire Night, Ashen Sky, Evening Star and Gilded Sky looked almost like another theme. If you wore one, or a profile, pack or code names one, you now wear its twin (Orchid, Feralas, Ocean, Moonlight, Desert Sky, Blue Hour, Comet, Dawn or Harvest Moon), and `/fgui theme <old name>` finds the twin too.
 - **New names:** the Glass Aurora is now **Seafoam**, the Glass Void **Umbra**, and the Fantasy Starlight **Nightsilver**.
 - **A look in one click** (Look and themes › Themes): **Calm** (fewer ornaments, no decorative motion), **Rich** (as the add-on comes) or **Showcase** (every visual extra on). It sets the themes, Starcut and chat bubbles together and never changes what a feature does.
@@ -21,13 +21,13 @@ Each family also has one theme in **your class color**. You can make your own fr
 - **Chat bubbles** take your family's shape and are colored by the kind of speech, with raid markers as icons. See [Commands](Commands) for `/fgui bubbles`, `/fgui bubblemute` and `/fgui heard`.
 - **Why this theme?** `/fgui theme why` says what put the theme in use on (a holiday, a rule, the place, this character or your choice) and what follows it. `/fgui themerules` lists your theme rules and which one holds now.
 
-## Glass (61, one in your class color)
+## Glass (63, one in your class color)
 
-Smoke, Frost, Midnight, Seafoam, Rose, Emerald, Ocean, Sunset, Crimson, Orchid, Gilded, Graphite, Noir, High contrast, Glacier, Lagoon, Honey, Storm, Coral, Nebula, Sapphire, Ruby, Topaz, Pearl, Obsidian, Mint, Lavender, Copper, Cherry blossom, Lime, Indigo, Steel blue, Mocha, Umbra, Moonwell, Elwynn Spring, Winterspring, Riverglades, Zephras Isle, Love is in the Air *(holiday)*, Darkmoon Faire *(holiday)*, Holy Light, Nature, Fire, Water, Earth, Air, Calm, Bold, Gnome, Feralas, Azshara, Dun Morogh, Dustwallow Marsh, Blackfathom Deeps, Wailing Caverns, Maraudon, Porcelain *(light)*, Linen *(light)*, Morning Mist *(light)*, your class color
+Smoke, Frost, Midnight, Seafoam, Rose, Emerald, Ocean, Sunset, Crimson, Orchid, Gilded, Graphite, Noir, High contrast, Glacier, Lagoon, Honey, Storm, Coral, Nebula, Sapphire, Ruby, Topaz, Pearl, Obsidian, Mint, Lavender, Copper, Cherry blossom, Lime, Indigo, Steel blue, Mocha, Umbra, Moonwell, Elwynn Spring, Winterspring, Riverglades, Zephras Isle, Love is in the Air *(holiday)*, Darkmoon Faire *(holiday)*, Holy Light, Nature, Fire, Water, Earth, Air, Calm, Bold, Gnome, Feralas, Azshara, Dun Morogh, Dustwallow Marsh, Blackfathom Deeps, Wailing Caverns, Maraudon, Porcelain *(light)*, Linen *(light)*, Morning Mist *(light)*, Frost Light *(light)*, Midnight Light *(light)*, your class color
 
-## Fantasy (72, one in your class color)
+## Fantasy (73, one in your class color)
 
-Warm, Dark, Cold, Forest, Blood, Arcane, Sand, Forge, Royal, Abyss, Fel, Bone, Onyx, High contrast, Dragonfire, Moonlit, Verdigris, Autumn, Twilight, Plague, Steel, Sunwell, Rosewood, Frostfire, Emerald Dream, Shadow, Titan, Lightforged, Nether, Tundra, Jungle, Molten, Tidal, Wine, Ashen, Oak, Stormcaller, Nightsilver, Dragonscale, Ironforge, Tanaris Dunes, Un'Goro Crater, Stranglethorn, Blackrock, Zul'Gurub, Ahn'Qiraj, Molten Core, Onyxia's Lair, Hallow's End *(holiday)*, Winter Veil *(holiday)*, Brewfest *(holiday)*, Arcane Library, Cosy, Alliance, Horde, Human, Dwarf, Orc, Troll, Tauren, Westfall, The Hinterlands, The Deadmines, Scarlet Monastery, Scholomance, Stratholme, Uldaman, Gnomeregan, Parchment *(light)*, Birchwood *(light)*, Marble Hall *(light)*, your class color
+Warm, Dark, Cold, Forest, Blood, Arcane, Sand, Forge, Royal, Abyss, Fel, Bone, Onyx, High contrast, Dragonfire, Moonlit, Verdigris, Autumn, Twilight, Plague, Steel, Sunwell, Rosewood, Frostfire, Emerald Dream, Shadow, Titan, Lightforged, Nether, Tundra, Jungle, Molten, Tidal, Wine, Ashen, Oak, Stormcaller, Nightsilver, Dragonscale, Ironforge, Tanaris Dunes, Un'Goro Crater, Stranglethorn, Blackrock, Zul'Gurub, Ahn'Qiraj, Molten Core, Onyxia's Lair, Hallow's End *(holiday)*, Winter Veil *(holiday)*, Brewfest *(holiday)*, Arcane Library, Cosy, Alliance, Horde, Human, Dwarf, Orc, Troll, Tauren, Westfall, The Hinterlands, The Deadmines, Scarlet Monastery, Scholomance, Stratholme, Uldaman, Gnomeregan, Parchment *(light)*, Birchwood *(light)*, Marble Hall *(light)*, Warm Daylight *(light)*, your class color
 
 ## Celestial (50, one in your class color)
 

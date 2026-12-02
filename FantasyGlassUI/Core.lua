@@ -370,6 +370,7 @@ ns.defaults = {
     tweakPlateDim    = false,       -- (14.0) the game's own setting: nameplates that are not your target fainter
     toolWindowsTheme = false,       -- (14.0) the planner and gold windows wear the theme, not the settings window's calm look
     seasonalThemes   = false,       -- (14.0) during a holiday, its theme; afterwards yours again (themeBeforeSeason)
+    themeRaidLock    = false,       -- (14.0) in a raid, nothing changes the theme by itself (ThemeReason.lua, the "lock" source)
     glassFrost       = true,        -- (14.0) a frost along a glass pane's sides, lit at the top and fading down (ThemeLooks.lua)
     themeMotion      = true,        -- (14.0) a glint along glass windows now and then, a candle flicker in Fantasy corners
     themeFonts       = false,       -- (14.0) the lettering follows the theme (never over Readable or Dyslexia-friendly)
@@ -489,6 +490,8 @@ ns.defaults = {
     modalTint        = false,       -- (14.0) a tint of the theme over the screen behind confirmation boxes (WindowChrome.lua)
     secondAccent     = false,       -- (14.0) secondary highlights in the accent's partner, "@second" (ThemeAccentRoles.lua)
     headerLift       = true,        -- (14.0) a band a touch lighter than the panel across our windows' headers (ThemeAccentRoles.lua; quiet, kept to 7:1, so on at first)
+    glassWorldTint   = false,       -- (14.0) glass panes tint the world seen through them in the theme's light (ThemeLooks.lua)
+    headingCaps      = false,       -- (14.0) our windows' headings in capitals, in the heading face (Skin.lua ns:Font)
     windowThemes     = {},          -- (14.0) a theme lent to one window: { bags = key, quests = key } (/fgui windowtheme)
     accentFrom       = "theme",     -- (14.0) the accent: "theme" (its own), "gear" (your best item's quality), "mount" (a color in its name)
     starcutFramesOnly = false,      -- (14.0) Starcut on the frames and nameplates only: buttons, bag slots, windows and other bars keep their box
@@ -897,6 +900,15 @@ ns.themes = {
         bg = { 0.88, 0.92, 0.91 }, border = { 0.33, 0.5, 0.49 }, rim = { 0.55, 0.66, 0.65 },
         grain = { 1, 1, 1, 0 }, light = { 1, 1, 1 }, plate = { 0.8, 0.85, 0.84 },
         text = { 0.06, 0.12, 0.12 }, dim = { 0.22, 0.32, 0.32 }, faint = { 0.37, 0.46, 0.46 }, btn = { 0.07, 0.14, 0.14 } },
+    -- 14.0 (theme idea 68): light versions of two favourites, Frost and Midnight (lightOf: the dark one)
+    FROSTLIGHT = { name = "Glass: Frost Light (hoarfrost morning, azure)", style = "GLASS", accent = "AZURE", lightOf = "FROSTED",
+        bg = { 0.85, 0.92, 0.97 }, border = { 0.26, 0.47, 0.64 }, rim = { 0.5, 0.64, 0.76 },
+        grain = { 1, 1, 1, 0 }, light = { 1, 1, 1 }, plate = { 0.76, 0.85, 0.92 },
+        text = { 0.04, 0.09, 0.15 }, dim = { 0.19, 0.28, 0.38 }, faint = { 0.34, 0.43, 0.53 }, btn = { 0.05, 0.11, 0.19 } },
+    MIDNIGHTLIGHT = { name = "Glass: Midnight Light (lavender dawn, violet)", style = "GLASS", accent = "VIOLET", lightOf = "MIDNIGHT", font = "TOMORROW",
+        bg = { 0.9, 0.87, 0.97 }, border = { 0.44, 0.37, 0.64 }, rim = { 0.62, 0.57, 0.76 },
+        grain = { 1, 1, 1, 0 }, light = { 1, 0.98, 1 }, plate = { 0.83, 0.79, 0.93 },
+        text = { 0.08, 0.06, 0.16 }, dim = { 0.27, 0.22, 0.38 }, faint = { 0.42, 0.37, 0.53 }, btn = { 0.1, 0.07, 0.2 } },
     GCLASS   = { name = "Glass: your class color", style = "GLASS", accent = "CLASS" },      -- built at login
 
     WARM   = { name = "Fantasy: Warm (tavern leather)", accent = "GOLD",
@@ -1134,6 +1146,11 @@ ns.themes = {
         bg = { 0.89, 0.89, 0.9 }, border = { 0.42, 0.42, 0.48 }, rim = { 0.55, 0.55, 0.6 },
         grain = { 0.5, 0.5, 0.55, 0.12 }, light = { 1, 1, 1 }, plate = { 0.8, 0.8, 0.82 },
         text = { 0.08, 0.08, 0.12 }, dim = { 0.27, 0.27, 0.33 }, faint = { 0.42, 0.42, 0.48 }, btn = { 0.1, 0.1, 0.16 } },
+    -- 14.0 (theme idea 68): the light version of a favourite, Warm (lightOf: the dark one)
+    WARMLIGHT = { name = "Fantasy: Warm Daylight (sunlit tavern, gold)", accent = "GOLD", lightOf = "WARM", font = "STORYBOOK",
+        bg = { 0.96, 0.89, 0.79 }, border = { 0.5, 0.35, 0.17 }, rim = { 0.62, 0.49, 0.33 },
+        grain = { 0.6, 0.45, 0.25, 0.12 }, light = { 1, 0.95, 0.82 }, plate = { 0.89, 0.8, 0.66 },
+        text = { 0.15, 0.1, 0.04 }, dim = { 0.35, 0.25, 0.13 }, faint = { 0.49, 0.39, 0.25 }, btn = { 0.18, 0.12, 0.05 } },
     CLASS  = { name = "Fantasy: Class (your class color)", accent = "CLASS" },      -- built from your class color at login
     -- Celestial (11.11, in place of Runic): a night sky deepening toward the top with a horizon glow
     -- at its foot, sparse stars and a faint Milky Way, one fine line round each panel, and on large
@@ -1472,12 +1489,12 @@ ns.themeOrder = { "SMOKE", "FROSTED", "MIDNIGHT", "AURORA", "BLUSH", "EMERALD", 
                   "GLACIER", "LAGOON", "HONEY", "STORM", "CORALREEF", "NEBULA",
                   "SAPPHIRE", "RUBY", "TOPAZ", "PEARL", "OBSIDIAN", "MINTLEAF", "LAVENDER", "COPPER",
                   "BLOSSOM", "LIME", "INDIGO", "STEELBLUE", "MOCHA", "VOID",
-                  "GRAPHITE", "NOIR", "CONTRAST", "MOONWELL", "ELWYNN", "WINTERSPRING", "RIVERGLADES", "ZEPHRAS", "S_LOVE", "S_DARKMOON", "HOLYLIGHT", "NATURE", "E_FIRE", "E_WATER", "E_EARTH", "E_AIR", "CALM", "BOLD", "GNOME", "FERALAS", "AZSHARA", "DUNMOROGH", "DUSTWALLOW", "BLACKFATHOM", "WAILING", "MARAUDON", "PORCELAIN", "LINEN", "MORNINGMIST",
+                  "GRAPHITE", "NOIR", "CONTRAST", "MOONWELL", "ELWYNN", "WINTERSPRING", "RIVERGLADES", "ZEPHRAS", "S_LOVE", "S_DARKMOON", "HOLYLIGHT", "NATURE", "E_FIRE", "E_WATER", "E_EARTH", "E_AIR", "CALM", "BOLD", "GNOME", "FERALAS", "AZSHARA", "DUNMOROGH", "DUSTWALLOW", "BLACKFATHOM", "WAILING", "MARAUDON", "PORCELAIN", "LINEN", "MORNINGMIST", "FROSTLIGHT", "MIDNIGHTLIGHT",
                   "GCLASS",
                   "WARM", "DARK", "COLD", "FOREST", "BLOOD", "ARCANE", "SAND", "FORGE", "ROYAL", "ABYSS", "FEL", "BONE", "ONYX", "FCONTRAST",
                   "DRAGON", "MOON", "VERDIGRIS", "AUTUMN", "TWILIGHT", "PLAGUE", "STEEL", "SUNWELL", "ROSEWOOD",
                   "FROSTFIRE", "DREAM", "SHADOW", "TITAN", "LIGHTFORGED", "NETHER", "TUNDRA", "JUNGLE",
-                  "MOLTEN", "TIDAL", "WINE", "ASHEN", "OAK", "STORMCALLER", "STARLIGHT", "DRAGONSCALE", "IRONFORGE", "TANARIS", "UNGORO", "STRANGLETHORN", "BLACKROCK", "ZULGURUB", "AHNQIRAJ", "MOLTENCORE", "ONYXIA", "S_HALLOW", "S_WINTERVEIL", "S_BREWFEST", "LIBRARY", "COSY", "ALLIANCE", "HORDE", "HUMAN", "DWARF", "ORC", "TROLL", "TAUREN", "WESTFALL", "HINTERLANDS", "DEADMINES", "SCARLETMON", "SCHOLOMANCE", "STRATHOLME", "ULDAMAN", "GNOMEREGAN", "PARCHMENT", "BIRCHWOOD", "MARBLEHALL",
+                  "MOLTEN", "TIDAL", "WINE", "ASHEN", "OAK", "STORMCALLER", "STARLIGHT", "DRAGONSCALE", "IRONFORGE", "TANARIS", "UNGORO", "STRANGLETHORN", "BLACKROCK", "ZULGURUB", "AHNQIRAJ", "MOLTENCORE", "ONYXIA", "S_HALLOW", "S_WINTERVEIL", "S_BREWFEST", "LIBRARY", "COSY", "ALLIANCE", "HORDE", "HUMAN", "DWARF", "ORC", "TROLL", "TAUREN", "WESTFALL", "HINTERLANDS", "DEADMINES", "SCARLETMON", "SCHOLOMANCE", "STRATHOLME", "ULDAMAN", "GNOMEREGAN", "PARCHMENT", "BIRCHWOOD", "MARBLEHALL", "WARMLIGHT",
                   "CLASS",
                   "C_POLARIS", "C_ECLIPSE", "C_BLUEHOUR", "C_ZENITH", "C_DESERT", "C_MOON", "C_BLOODMOON",
                   "C_AURORA", "C_WINTER", "C_COMET", "C_STARSTORM", "C_SOLSTICE", "C_VOID", "C_GROVE",
@@ -1860,6 +1877,37 @@ function ns:ToggleFavoriteTheme(key)
     return true
 end
 
+-- (14.0, theme idea 292) The theme quick-switch keys: the next (or previous) of your favourite themes, from
+-- the one you wear (the first when it is not a favourite). With no favourites, the key goes back to the theme
+-- before (as "Back" does). Put on as a pick of yours, so Back and the theme reason follow it.
+function ns.NextFavoriteTheme(list, current, step)
+    if type(list) ~= "table" then return nil end
+    local keys = {}
+    for _, k in ipairs(list) do if type(k) == "string" and ns.themes[k] then keys[#keys + 1] = k end end
+    if #keys == 0 then return nil end
+    local at
+    for i, k in ipairs(keys) do if k == current then at = i end end
+    if not at then return (step or 1) < 0 and keys[#keys] or keys[1] end
+    return keys[(at - 1 + (step or 1)) % #keys + 1]
+end
+function ns:CycleFavoriteTheme(step)
+    if not ns.db then return nil end
+    local key = ns.NextFavoriteTheme(ns.db.favoriteThemes, ns.db.theme or "SMOKE", step)
+    if not key then
+        key = ns:ThemeBefore()
+        if not key then ns:Print("Star themes in the picker (/fgui theme) and this key goes round them."); return nil end
+        ns:ThemeBack()
+    elseif key ~= (ns.db.theme or "SMOKE") then
+        ns:UseTheme(key)
+    else
+        return key
+    end
+    ns:Print("Theme: %s. |cffffff00/fgui theme back|r returns to the one before.", ns:ThemeName(key, "plain"))
+    local page = ns.lookPage
+    if page and type(page.Refresh) == "function" then pcall(page.Refresh) end
+    return key
+end
+
 -- 14.0 (the picker's "By color"): the hue group of a colour, as tests/theme_quality.py sorts accents.
 ns.hueOrder = { "red", "orange", "gold", "green", "teal", "blue", "violet", "pink", "neutral" }
 ns.hueNames = { red = "Red", orange = "Orange", gold = "Gold", green = "Green", teal = "Teal", blue = "Blue",
@@ -2025,6 +2073,7 @@ end
 -- Sets the theme for today (no redraw: at login this runs before anything is drawn; the switch redraws).
 function ns:CheckSeason(month, day)
     if type(ns.db) ~= "table" then return nil end
+    if ns.ThemeOutranked and ns:ThemeOutranked("season") == "lock" then return nil end   -- (14.0) Theme lock in raids
     if not month then
         local ok, m, dd = pcall(function() return tonumber(date("%m")), tonumber(date("%d")) end)
         if not ok then return nil end
@@ -2724,7 +2773,7 @@ end
 ns.whatsNewNext = { "14.0.0", {
     "Themes: every theme redrawn, over 40 new ones (the elements, moods, races, factions, zones and dungeons), and holiday themes that come and go by date.",
     "Theme picker: search, favorites, light or dark, by color or mood, two themes side by side, a theme of the week and a theme per character. /fgui theme <name> wears one, /fgui theme back undoes it.",
-    "Light themes: eight pale themes with dark lettering, in all three families.",
+    "Light themes: eleven pale themes with dark lettering in all three families, among them light versions of Frost, Midnight and Warm.",
     "Eleven themes that looked almost like another were retired; if you wore one, you now wear its twin.",
     "Theme maker: it says when a theme is hard to read and fixes it, makes it lighter or darker, and builds a palette from your accent or class color. /fgui themepack shares all of yours.",
     "Theme rules: wear a theme by night or day, while resting, in a dungeon, raid or battleground, by spec or by zone (Look and themes > Theme rules; /fgui themerules).",
@@ -3072,6 +3121,8 @@ BINDING_NAME_FANTASYGLASSUI_BRIEFING = "Login briefing (what is waiting)"
 BINDING_NAME_FANTASYGLASSUI_RECAP = "Weekly recap"
 BINDING_NAME_FANTASYGLASSUI_SKILLUPS = "Skill-ups (profession window open)"
 BINDING_NAME_FANTASYGLASSUI_READ = "Read aloud (tooltip, quest or last whisper)"
+BINDING_NAME_FANTASYGLASSUI_THEMENEXT = "Next favorite theme"
+BINDING_NAME_FANTASYGLASSUI_THEMEPREV = "Previous favorite theme"
 for i = 1, 5 do _G["BINDING_NAME_FANTASYGLASSUI_GEARSET" .. i] = format("Gear set %d (A to Z)", i) end
 for i = 1, 4 do _G["BINDING_NAME_CLICK FantasyGlassUIConsumable" .. i .. ":LeftButton"] = format("Consumables bar: button %d", i) end
 -- Binding labels are translated by Skin.lua, retaining the original English names.
@@ -3081,6 +3132,7 @@ function FantasyGlassUI_Binding(which, keystate)
     local setNumber = tonumber(tostring(which):match("^GEARSET(%d)$"))
     if setNumber then if ns.WearSetNumber then ns:WearSetNumber(setNumber) end; return end
     if which == "READ" then if ns.ReadAloud then ns:ReadAloud() end; return end
+    if which == "THEMENEXT" or which == "THEMEPREV" then ns:CycleFavoriteTheme(which == "THEMEPREV" and -1 or 1); return end   -- (14.0)
     if which == "OPTIONS" then ns:ToggleConfig()
     elseif which == "MOVE" then ns:ToggleMove()
     elseif which == "KEYBIND" then ns:ToggleKeybindMode()

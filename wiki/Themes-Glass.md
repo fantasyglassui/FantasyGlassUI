@@ -2,7 +2,7 @@
 
 See-through panes with soft shadows and a bright top edge. How see-through is yours to set (Look and themes › Game windows). With Starcut on, Glass windows and frames take a sharp, straight cut at each corner.
 
-61 Glass themes, one of them in your class color. In the game: `/fgui look`, then the **Glass** row; click a theme to see it larger, then **Use this theme**. Switching to another family finishes after a `/reload`. The holiday themes are marked *seasonal*; they are also in the picker's Seasonal group.
+63 Glass themes, one of them in your class color. In the game: `/fgui look`, then the **Glass** row; click a theme to see it larger, then **Use this theme**. Switching to another family finishes after a `/reload`. The holiday themes are marked *seasonal*; they are also in the picker's Seasonal group.
 
 The colors are the theme's **panel** (the ground of every window), its **rim** (the line round each panel) and its **accent** (what is lit). "Open it" shows the theme on the website, where you can wear it on the page, compare it with another, and change its colors in the theme maker.
 
@@ -68,6 +68,8 @@ The colors are the theme's **panel** (the ground of every window), its **rim** (
 | Porcelain | white glaze, cobalt | `#eceef2` | `#5c709e` | `#5c75f5` | [open it](https://fantasyglassui.com/themes/?theme=glass-porcelain) |
 | Linen | warm white, bronze | `#f2ece0` | `#8c704c` | `#d1914f` | [open it](https://fantasyglassui.com/themes/?theme=glass-linen) |
 | Morning Mist | pale sea gray, teal | `#e0ebe8` | `#54807d` | `#40dbd6` | [open it](https://fantasyglassui.com/themes/?theme=glass-morning-mist) |
+| Frost Light | hoarfrost morning, azure | `#d9ebf7` | `#4278a3` | `#5cb8ff` | [open it](https://fantasyglassui.com/themes/?theme=glass-frost-light) |
+| Midnight Light | lavender dawn, violet | `#e6def7` | `#705ea3` | `#ad8aff` | [open it](https://fantasyglassui.com/themes/?theme=glass-midnight-light) |
 | Your class color | your class color | | | | takes the color of the class you play |
 
 ## See also

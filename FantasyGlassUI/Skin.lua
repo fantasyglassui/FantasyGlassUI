@@ -224,6 +224,12 @@ local function FindLook(obj, memo)
     for i = 1, n do memo[walked[i]] = (gi and i <= gi) and found or key; walked[i] = nil end
     return found
 end
+-- (14.0) Is this under one of the game's windows (a name not ours, or marked as the game's)?
+function ns.UnderGameFrame(obj)
+    if type(obj) ~= "table" then return false end
+    local ok, key = pcall(FindLook, obj)
+    return ok and key == "game"
+end
 function ns:SetLook(frame, name)
     if type(frame) ~= "table" then return end
     frame.suiLook = name or nil
@@ -277,6 +283,7 @@ function ns:Font(fs, size, title)
     if rawget(fs, "suiFamily") then return end              -- (a language name drawn with the game's font family)
     local face, flags = FaceOf(fs, title)
     fs:SetFont(face, size * (ns.fontScale or 1), flags)
+    if title and ns.HeadingCapsHook then ns.HeadingCapsHook(fs) end      -- (14.0) headings in capitals (headingCaps, ThemeLooks.lua)
     if fs.SetShadowOffset then
         local r, g, b, a, x, y = 0, 0, 0, 0.9, 1, -1
         if ns.ShadowFor then r, g, b, a, x, y = ns.ShadowFor(fs)              -- (14.0) a light theme: a pale shadow under dark words
@@ -654,7 +661,7 @@ local cornerTex = setmetatable({}, { __mode = "k" })
 -- 14.0 (idea 11): each Fantasy theme's material, the grain under its panels (all the same brightness, so the
 -- theme's grain strength holds). Leather (panel.tga) for the rest.
 local MATERIAL = {
-    wood   = { "OAK", "ROSEWOOD", "AUTUMN", "LIBRARY", "COSY", "TAUREN", "WESTFALL", "DEADMINES", "BIRCHWOOD" },
+    wood   = { "OAK", "ROSEWOOD", "AUTUMN", "LIBRARY", "COSY", "TAUREN", "WESTFALL", "DEADMINES", "BIRCHWOOD", "WARMLIGHT" },
     stone  = { "SAND", "ASHEN", "DARK", "ONYX", "BLACKROCK", "MOLTENCORE", "ONYXIA", "TANARIS", "AHNQIRAJ", "ZULGURUB", "HUMAN", "DWARF", "ORC", "SCARLETMON", "STRATHOLME", "ULDAMAN", "MARBLEHALL" },
     metal  = { "FORGE", "STEEL", "TITAN", "MOLTEN", "LIGHTFORGED", "BLOOD", "VERDIGRIS", "IRONFORGE", "ALLIANCE", "HORDE", "GNOMEREGAN" },
     bark   = { "FOREST", "DREAM", "JUNGLE", "FEL", "UNGORO", "STRANGLETHORN", "TROLL", "HINTERLANDS" },
@@ -866,6 +873,7 @@ local function DressGlass(frame, plain)
     if not round then ns:Outline(frame, -1, 0, 0, 0, 0.45, "BACKGROUND") end
     ns:Shadow(frame, plain and 5 or 9, plain and 0.28 or 0.40)
     if ns.GlassFrost then ns.GlassFrost(frame, side) end                -- (14.0) the frosted sides (ThemeLooks.lua)
+    if ns.GlassTint then pcall(ns.GlassTint, frame) end                 -- (14.0) the world seen through the pane, tinted (glassWorldTint)
     if not plain and ns.GlassMotion then ns.GlassMotion(frame) end      -- (14.0) a glint along the top now and then
     if not plain and ns.GlassPane then pcall(ns.GlassPane, ns, frame) end    -- (14.0) stained or crystal glass, on a few themes
 end

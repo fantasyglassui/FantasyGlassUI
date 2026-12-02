@@ -93,6 +93,12 @@
     <Binding name="FANTASYGLASSUI_READ" category="ADDONS">
         FantasyGlassUI_Binding("READ")
     </Binding>
+    <Binding name="FANTASYGLASSUI_THEMENEXT" category="ADDONS">
+        FantasyGlassUI_Binding("THEMENEXT")
+    </Binding>
+    <Binding name="FANTASYGLASSUI_THEMEPREV" category="ADDONS">
+        FantasyGlassUI_Binding("THEMEPREV")
+    </Binding>
     <Binding name="FANTASYGLASSUI_EXTRA1" category="ADDONS">
         FantasyGlassUI_ExtraBinding(1)
     </Binding>

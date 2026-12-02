@@ -187,6 +187,9 @@ local groups = {
         { "modalTint",      "Dim the screen behind questions" },
         { "secondAccent",   "Second accent" },
         { "headerLift",     "Lighter window headers" },
+        { "glassWorldTint", "Glass tints the world behind it" },
+        { "headingCaps",    "Headings in capitals" },
+        { "themeRaidLock",  "Theme lock in raids" },
         { "loginSplash", "Login splash" },
         { "loginLine",   "\"Loaded\" line in chat at login" },
         { "loginBriefing", "Login briefing: what is waiting" },
@@ -503,10 +506,13 @@ local DESC = {
     rareMemory = "Remembers where the rare alert spotted each rare or treasure, and marks them on the world map. Only what you have found yourself. /fgui rares lists them.",
     questRewards = "The experience and money each quest gives, beside its name on the tracker; in gold once the quest is ready to turn in.",
     goalsPanel = "A small panel of what you are working towards, with a bar each: reputations (/fgui goal rep <name>), gold on all your characters (/fgui goal gold 10000), a level (/fgui goal level 60), a mount (/fgui goal mount <name>), achievements, your own goals, and items (/fgui goal and a shift-clicked item with a number), counted on all your characters, with where a boss drop drops in its tooltip. A goal reached says so once.",
-    combatTextFont = "The numbers that float up in combat use the add-on's lettering. The game reads that font as the world loads, so a change shows after a relog.",
+    combatTextFont = "The numbers that float up in combat use the add-on's lettering, or the theme's with Lettering follows the theme on. The game reads that font as the world loads, so a change shows after a relog.",
     loginSplash = "As you log in, the add-on's emblem, your character and where you are, for a moment. Click to close it sooner. (The loading screen itself is the game's: add-ons cannot draw over it.)",
     themeChrome = "Our windows follow the family of your theme: tighter with the title on the left on Glass, wider with the title in the middle on Fantasy and the sky themes. A drag handle in your accent on windows you can move, the game's tabs in the family's style, a picture of the family in an empty list, and a soft shadow at the top or foot of a list when there is more to scroll to.",
     modalTint = "When the game asks a question in a box (destroy an item, leave the group), the rest of the screen dims a little in your theme's color. Never in a fight.",
+    glassWorldTint = "Glass panes carry a faint wash of the theme's light and accent, deeper at the foot, so the world you see through them takes the theme's hue. The more see-through your panes, the more it shows. Glass themes only.",
+    headingCaps = "The headings of the add-on's own windows in capitals, in the theme's heading face. The game has no small caps or letter spacing, so capitals are what it can do. Korean and Chinese stay as they are; the game's windows keep their headings.",
+    themeRaidLock = "Inside a raid, nothing changes the theme by itself: no holiday theme, theme rule, theme by place or accent from your gear or mount. The theme you went in with stays until you leave; one you pick by hand still goes on.",
     secondAccent = "Your accent's partner color on the quieter highlights: the bars in our list windows, the bag window's section headings, the quest log's zone headings and the quest you picked, the line under the gear set you wear, and dividers. Titles, buttons and focus keep your accent. Always readable on the panel; a high-contrast theme keeps its one accent.",
     headerLift = "A band a touch lighter than the panel across the top of our list and text windows and behind the quest log's zone headings, so the title stands apart from what is under it. The words stay as readable as on the panel.",
     themeDetails = "Small touches drawn in your theme: a metal bevel inside Fantasy rims, an engraved plate or a frosted strip under window titles, a wax seal with ribbons on quest windows and letters, stained or crystal glass on a few Glass themes, and the edges of action buttons.",
@@ -750,6 +756,7 @@ local NO_PRESET = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildR
                     pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, starcutOrnaments = true, starcutMotion = true, starcutGems = true, starcutFacetLight = true, starcutGemsMore = true, starcutRaceArt = true, starcutBadges = true, starcutThreatRing = true, starcutGlowAccent = true, starcutCalmFights = true, glassFrost = true, themeMotion = true, themeFonts = true, themeNumbers = true, themeQuality = true, nightMode = true, colorblindAccent = true, themeOfWeek = true, toolWindowsTheme = true, starcutAuras = true, frameBadges = true, plateMarks = true, barEngine = true, fishingMode = true, raidGraphics = true, autoCombatLog = true, combatLogDungeons = true, restockOn = true, talkingHeadHide = true, talkingHeadMove = true, starcutControls = true, starcutMinimap = true,
                     chatSpam = true, bossShot = true, barTexture = true, rounded = true, autoQuest = true,       -- look options and anything that acts for you
                     themeDetails = true, secondAccent = true, headerLift = true, modalTint = true, tipHeader = true,     -- (14.0) the Look presets' switches (Calm, Rich, Showcase)
+                    glassWorldTint = true, headingCaps = true, themeRaidLock = true,     -- (14.0)
                     bubbleMotion = true, bubbleShapes = true, bubbleMood = true, bubbleThreads = true, bubbleEmoteIcons = true, bubbleOwnBar = true, bubblePortraits = true,
                     barHotkeys = true, barMacroNames = true, barButtonStates = true, barReadyFlash = true, barTextPlates = true, ufForecast = true, quietErrors = true, snapPanels = true, chatNameSound = true,
                     repFollow = true, gossipOne = true, repairGuild = true, clock12 = true, clockServer = true, tooltipIDs = true,
@@ -979,7 +986,8 @@ local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRan
                   powerText = true, infobarExtras = true, autoSell = true, autoRepair = true,
                   tweakCamera = true, tweakErrorVoice = true, tweakBgSound = true, tweakScreenshot = true,
                   tweakAutoLoot = true, tweakLootMouse = true, tweakSelfCast = true, tweakPlateRange = true, tweakPlateStack = true, tweakPlateTarget = true, tweakPlateDim = true, tweakCameraFollow = true, tweakWeather = true, tweakBgFps = true, tweakTutorials = true, tweakProfanity = true, tweakMusic = true, tweakAmbience = true, tweakDeathGrey = true, tweakGlow = true,
-                  meterAuto = true, whisperInviteAll = true, minimapPlanner = true, minimapGold = true, goldAuctionPanel = true, chatButtons = true }
+                  meterAuto = true, whisperInviteAll = true, minimapPlanner = true, minimapGold = true, goldAuctionPanel = true, chatButtons = true,
+                  glassWorldTint = true, headingCaps = true, themeRaidLock = true }     -- (14.0)
 ns.featureInstant = INSTANT
 function ns:ApplyInstant()                                   -- redraw whatever those switches show
     for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "GoldAuctionApplySwitch", "ApplyChatButtons", "ApplyStarcutScope", "ApplyThemeDetails", "ApplyButtonLook", "RefreshBarExtras", "ApplyStarcutControls", "ApplyStarcutAuras", "ApplyStarcutOrnaments", "ApplyFrameBadges", "ApplyPlateMarks", "ApplyThemeLooks", "ApplyStarcutDiamonds", "ApplyAccentRoles" }) do

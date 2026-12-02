@@ -19,8 +19,11 @@ function ns.ForecastHealColor(r, g, b)
     if type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number" then r, g, b = 0.35, 0.8, 0.45 end
     return r + (1 - r) * 0.45, g + (1 - g) * 0.45, b + (1 - b) * 0.45, 0.6
 end
--- The shade of a shield: the theme's highlight (Starcut's shine).
+-- The shade of a shield: the theme's highlight (Starcut's shine), or (14.0, theme idea 172) with Second
+-- accent on, the accent's partner ("@second", ThemeAccentRoles.lua).
 function ns.ForecastShieldColor()
+    local second = ns.SecondAccentOn and ns.SecondAccentOn() and ns.theme and ns.theme.second
+    if type(second) == "table" and type(second[1]) == "number" then return second[1], second[2], second[3], 0.55 end
     local c = ns.StarcutLive and ns.StarcutLive().shine
     if type(c) ~= "table" then return 1, 1, 1, 0.5 end
     return c[1], c[2], c[3], 0.5
@@ -75,6 +78,10 @@ function ns:BarForecast(bar, owner)
     Recolor(fc, bar)
     return fc
 end
+-- (14.0) a theme change, or Second accent switched: the shields take the new shade
+ns:OnTheme(function()
+    for bar, fc in pairs(made) do Recolor(fc, bar) end
+end)
 -- Fill them for a unit. Returns false when they are put away (switched off, or nobody there).
 function ns:BarForecastUpdate(bar, unit)
     local fc = made[bar]

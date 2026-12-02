@@ -261,6 +261,10 @@ local function Evaluate()
     -- a holiday's theme outranks the rules; the theme to return to after it is yours, never a rule's
     -- (14.0: who outranks whom is written once, in ThemeReason.lua's ns.THEME_SOURCES)
     local above = ns.ThemeOutranked and ns:ThemeOutranked("rule", state)
+    if above == "lock" then                                    -- (14.0) Theme lock in raids: the rules wait until you leave
+        ns.themeRuleWhy = { "Theme lock in raids: the rules wait until you leave the raid." }
+        return false
+    end
     if above == "season" or (not ns.ThemeOutranked and db.seasonalThemes and state.month and ns.SeasonTheme(ns.SeasonOn(state.month, state.monthDay))) then
         local worn, before = db.themeRuleWorn, db.themeBeforeRule
         if worn and db.theme ~= worn then
