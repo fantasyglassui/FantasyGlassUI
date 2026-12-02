@@ -20,6 +20,7 @@ local groups = {
         { "starcutFramesOnly", "Starcut on frames only" },
         { "starcutMotion",  "Starcut animations" },
         { "starcutControls", "Starcut on buttons and switches" },
+        { "ufForecast",     "Incoming heals and shields on frames" },
         { "raidFrames",     "Raid frames" },
         { "powerText",      "Resource % on frames & nameplates" },
         { "healthNumbers",  "Health as numbers, not %" },
@@ -44,6 +45,9 @@ local groups = {
         { "cooldownText",   "Cooldown numbers" },
         { "barHotkeys",     "Action bars: key text" },
         { "barMacroNames",  "Action bars: macro names" },
+        { "barButtonStates", "Action buttons in the theme" },
+        { "barReadyFlash",  "Action buttons: ready flash" },
+        { "barTextPlates",  "Action buttons: text plates" },
     } },
     { "Combat and groups", {
         { "roleHUD",        "Role HUD" },
@@ -402,6 +406,10 @@ local DESC = {
     mailAlts      = "While you are writing a letter, lists your other characters beside the mail window. Click one to address the letter to it.",
     barHotkeys    = "The key each action button is bound to, in its top right corner. Switch off for buttons with no key text. Takes effect at once.",
     barMacroNames = "The name of a macro, along the bottom of its button. Takes effect at once.",
+    barButtonStates = "Action buttons follow your theme: the cooldown's shade, out of range in the warning color, short of mana in the color of your resource, a lighter rim under the mouse, a darker one while pressed, a dim rim on empty slots, and the cut rim lit in your accent when an ability lights up. Off gives the plain look back.",
+    barReadyFlash = "An action button flashes once in your accent color when its cooldown ends. Only for cooldowns of two seconds or more. Follows Reduce motion and Safe flashing.",
+    barTextPlates = "A small dark plate behind the key text and the macro name on action buttons, and the count in a diamond, so they read on any icon.",
+    ufForecast    = "Heals on their way show as a paler stretch on the health bars of your frames, and shields after them with a slow shimmer, in your theme's shades.",
     cursorRing    = "A ring in the accent color round the mouse pointer, so it is easy to find in a fight. It hides while you hold a mouse button to turn or look around.",
     quietErrors   = "Drops the red lines that repeat constantly in a fight: not enough mana or rage, not ready yet, out of range, wrong facing, no target. Everything else the game says there still shows. Presets never change this.",
     snapPanels    = "In move mode, a panel you drag snaps to the edges of nearby panels as well as to the grid, so things line up. Hold Shift to place freely.",
@@ -649,7 +657,7 @@ local NO_PRESET = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildR
                     mailButton = true, mailRulesOn = true, mailCloth = true, mailLeather = true, mailOre = true, mailHerbs = true, mailCooking = true, mailElemental = true, mailEnchanting = true, mailGems = true, mailPotions = true,
                     pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, starcutMotion = true, barEngine = true, fishingMode = true, raidGraphics = true, autoCombatLog = true, combatLogDungeons = true, restockOn = true, talkingHeadHide = true, talkingHeadMove = true, starcutControls = true, starcutMinimap = true,
                     chatSpam = true, bossShot = true, barTexture = true, rounded = true, autoQuest = true,       -- look options and anything that acts for you
-                    barHotkeys = true, barMacroNames = true, quietErrors = true, snapPanels = true, chatNameSound = true,
+                    barHotkeys = true, barMacroNames = true, barButtonStates = true, barReadyFlash = true, barTextPlates = true, ufForecast = true, quietErrors = true, snapPanels = true, chatNameSound = true,
                     repFollow = true, gossipOne = true, repairGuild = true, clock12 = true, clockServer = true, tooltipIDs = true,
                     autoInvite = true, fastLoot = true, deleteFill = true, skipCinematics = true, bagCombatUse = true,
                     autoStand = true, autoDismount = true, autoRes = true, autoSummon = true, autoGreed = true, chatEditTop = true, chatButtons = true,
@@ -711,6 +719,7 @@ local NEEDS = {
     tipTitle = "playerTips", tipRealm = "playerTips", tipGuild = "playerTips", tipLevel = "playerTips", tipFaction = "playerTips",
     tipPvP = "playerTips", tipHealthBar = "playerTips", tipRole = "playerTips", tipFriend = "playerTips", tipHealth = "playerTips",
     tipCombatHide = "playerTips", tipGuildRank = "tooltip", tipTarget = "tooltip", tipHeader = "tooltip",
+    barButtonStates = "actionBars", barReadyFlash = "actionBars", barTextPlates = "actionBars", ufForecast = "unitFrames",
     questRewards = "questTracker", bubbleNames = "chatBubbles", bubbleMotion = "chatBubbles", bubbleNameGlow = "chatBubbles", bubbleQuietRepeats = "chatBubbles", bubbleBossBig = "chatBubbles", bubbleCombatQuiet = "chatBubbles", bubbleKeywords = "chatBubbles", bubbleCalls = "chatBubbles", bubbleLetters = "chatBubbles", bubbleMarkers = "chatBubbles", bubbleFriends = "chatBubbles", bubbleLanguage = "chatBubbles", bubbleOwnBar = "chatBubbles", bubbleRepeatCount = "chatBubbles", bubbleClassName = "chatBubbles", bubbleEmoteSoft = "chatBubbles", bubbleIgnored = "chatBubbles", bubbleHideCombat = "chatBubbles", bubbleHideRaid = "chatBubbles", bubbleHideCity = "chatBubbles", ufThemeBars = "unitFrames", chatButtons = "chat", starcutFramesOnly = "unitFrames", starcutMotion = "unitFrames", starcutControls = "unitFrames", starcutMinimap = "minimap",
     bagSecMine = "bagWindow", bagSecUpgrades = "bagWindow", bagSecSets = "bagWindow", bagSecBoE = "bagWindow",
     bagSecMats = "bagWindow", bagSecConsumables = "bagWindow", bagSecRecipes = "bagWindow",
@@ -762,7 +771,7 @@ end
 local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRank = true, tipLevel = true, tipFaction = true, tipPvP = true, tipHealthBar = true, tipTarget = true, tipRole = true, tipFriend = true, tipHealth = true, tipCombatHide = true,
                   madeByTip = true, acceptShared = true, hideRaidManager = true, healthNumbers = true, powerNumbers = true, xpNumbers = true, bagSecMine = true, bagSecUpgrades = true, bagSecSets = true, bagSecBoE = true, bagSecMats = true, bagSecConsumables = true, bagSecRecipes = true,
                   mailButton = true, mailRulesOn = true, mailCloth = true, mailLeather = true, mailOre = true, mailHerbs = true, mailCooking = true, mailElemental = true, mailEnchanting = true, mailGems = true, mailPotions = true,
-                  pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, starcutMotion = true, holidayJobs = true, speakAlerts = true, questRewards = true, themeByPlace = true, combatLogDungeons = true, bagSetMark = true, auraFilter = true, recentMates = true, groupNotices = true, barHotkeys = true, barMacroNames = true, clock12 = true, clockServer = true, snapPanels = true, bagBoE = true, bagJunkIcon = true, speechNotes = true, starcutControls = true, starcutMinimap = true,
+                  pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, starcutMotion = true, barButtonStates = true, barReadyFlash = true, barTextPlates = true, ufForecast = true, holidayJobs = true, speakAlerts = true, questRewards = true, themeByPlace = true, combatLogDungeons = true, bagSetMark = true, auraFilter = true, recentMates = true, groupNotices = true, barHotkeys = true, barMacroNames = true, clock12 = true, clockServer = true, snapPanels = true, bagBoE = true, bagJunkIcon = true, speechNotes = true, starcutControls = true, starcutMinimap = true,
                   tooltipIDs = true, tipHeader = true, tooltipExtras = true, itemCounts = true, repairGuild = true, chatNameSound = true, plateHealth = true,
                   powerText = true, infobarExtras = true, autoSell = true, autoRepair = true,
                   tweakCamera = true, tweakErrorVoice = true, tweakBgSound = true, tweakScreenshot = true,
@@ -770,7 +779,7 @@ local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRan
                   meterAuto = true, whisperInviteAll = true, minimapPlanner = true, minimapGold = true, goldAuctionPanel = true, chatButtons = true }
 ns.featureInstant = INSTANT
 function ns:ApplyInstant()                                   -- redraw whatever those switches show
-    for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "GoldAuctionApplySwitch", "ApplyChatButtons", "ApplyStarcutScope", "ApplyStarcutControls" }) do
+    for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "GoldAuctionApplySwitch", "ApplyChatButtons", "ApplyStarcutScope", "ApplyButtonLook", "RefreshBarExtras", "ApplyStarcutControls" }) do
         if ns[fn] then pcall(ns[fn], ns) end
     end
 end

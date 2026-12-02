@@ -11762,6 +11762,135 @@ try("14.0: directions in words and spoken, and the high-contrast arrow", functio
     ns.db.contrastArrow = keepC
     ns:ClearWaypoint(true)
 end)
+try("14.0: action buttons in the theme: tints that keep their meaning, the sweep, the ghost rim, the flash and the plates", function()
+    for _, fn in ipairs({ "ButtonUseState", "ButtonTint", "ButtonSwipeColor", "ButtonGhostAlpha", "ReadyFlashFor", "TextPlateSize", "CountDiamondSize", "MenuTextInset" }) do
+        if type(ns[fn]) ~= "function" then error("no ns." .. fn) end
+    end
+    if ns.defaults.barButtonStates ~= true or ns.defaults.barReadyFlash ~= false or ns.defaults.barTextPlates ~= false then error("the looks start on, the flash and the plates off") end
+    for _, key in ipairs({ "barButtonStates", "barReadyFlash", "barTextPlates" }) do
+        if not ns.featureInstant[key] or type(ns.featureDesc[key]) ~= "string" or ns.featureNeeds[key] ~= "actionBars" then error(key .. " is not set up") end
+    end
+    -- what the game's own color says
+    if ns.ButtonUseState(1, 1, 1) ~= "ok" or ns.ButtonUseState(0.5, 0.5, 1) ~= "mana" or ns.ButtonUseState(0.4, 0.4, 0.4) ~= "no" then error("the game's colors are misread") end
+    if ns.ButtonUseState(nil) ~= "ok" then error("an unreadable color must count as usable") end
+    local keep = { ns.db.barButtonStates, ns.db.barReadyFlash, ns.db.reduceMotion, ns.style }
+    local function back() ns.db.barButtonStates, ns.db.barReadyFlash, ns.db.reduceMotion, ns.style = keep[1], keep[2], keep[3], keep[4] end
+    local ok, err = pcall(function()
+        ns.db.barButtonStates = false
+        local r, g, b = ns.ButtonTint("range")
+        if r ~= 0.85 or g ~= 0.25 or b ~= 0.25 then error("off: out of range is the plain red") end
+        r, g, b = ns.ButtonTint("mana")
+        if r ~= 0.35 or g ~= 0.45 or b ~= 1 then error("off: out of mana is the plain blue") end
+        local sr, sg, sb, sa = ns.ButtonSwipeColor()
+        if sr ~= 0 or sg ~= 0 or sb ~= 0 or sa ~= 0.8 then error("off: the sweep is the game's black") end
+        ns.db.barButtonStates = true
+        for _, st in ipairs({ "FANTASY", "CELESTIAL", "GLASS" }) do
+            ns.style = st
+            r, g, b = ns.ButtonTint("ok")
+            if r ~= 1 or g ~= 1 or b ~= 1 then error(st .. ": a usable ability is untinted") end
+            local nr, ng, nb = ns.ButtonTint("no")
+            if not (nr < 0.6 and ng < 0.6 and nb < 0.6) then error(st .. ": unusable must stay dark") end
+            local mr, mg, mb = ns.ButtonTint("mana")
+            for _, c in ipairs({ mr, mg, mb, nr, ng, nb }) do if c < 0 or c > 1 then error(st .. ": out of range") end end
+            if mr + mg + mb <= nr + ng + nb then error(st .. ": short of mana must read lighter than unusable") end
+            sr, sg, sb, sa = ns.ButtonSwipeColor()
+            if sa ~= 0.8 or sr + sg + sb > 1.2 then error(st .. ": the sweep must stay a dark shade") end
+        end
+        if not ns:ColorVision() then
+            r, g, b = ns.ButtonTint("range")
+            if not (r > g and r > b) then error("out of range is no longer the warning red") end
+        end
+        -- the flash: only when on, only with motion, only a real cooldown whose length can be read
+        ns.db.barReadyFlash, ns.db.reduceMotion = false, false
+        if ns.ReadyFlashFor(30000) then error("off flashed") end
+        ns.db.barReadyFlash = true
+        if not ns.ReadyFlashFor(30000) or ns.ReadyFlashFor(1500) or ns.ReadyFlashFor(nil) or ns.ReadyFlashFor("x") then error("only cooldowns of two seconds or more flash") end
+        ns.db.reduceMotion = true
+        if ns.ReadyFlashFor(30000) then error("Reduce motion still flashed") end
+    end)
+    back()
+    if not ok then error(err, 0) end
+    if ns.ButtonGhostAlpha(true) ~= 1 or not (ns.ButtonGhostAlpha(false) < 0.6) then error("an empty slot keeps a ghost of its rim") end
+    local w, h = ns.TextPlateSize(11.2, 10)
+    if w ~= 18 or h ~= 12 then error("plate: " .. tostring(w) .. " x " .. tostring(h)) end
+    if ns.TextPlateSize(0, 10) ~= nil or ns.TextPlateSize(nil, 10) ~= nil then error("no text, no plate") end
+    if ns.CountDiamondSize(6, 10) ~= 19 or ns.CountDiamondSize(40, 10) ~= 26 or ns.CountDiamondSize(0, 0) ~= nil then error("the count's diamond is sized by its text, within limits") end
+    if ns.MenuTextInset(true) <= ns.MenuTextInset(false) then error("Starcut steps the menu's names in for the diamond") end
+    if type(ns.buttonLooks) ~= "table" or type(ns.ApplyButtonLook) ~= "function" or type(ns.ApplyButtonPlates) ~= "function" then error("the buttons are not decorated") end
+    ns:ApplyButtonLook()
+end)
+try("14.0: bars: a texture per family, channel notches, the spark, the steel rim of a cast that cannot be interrupted", function()
+    if type(ns.BarArt) ~= "function" then error("no ns.BarArt") end
+    if ns.BarArt("GLASS") ~= "bar_glass.tga" or ns.BarArt("CELESTIAL") ~= "bar_celestial.tga" or ns.BarArt("FANTASY") ~= "bar.tga" or ns.BarArt(nil) ~= "bar.tga" then error("each family has its own bar texture") end
+    if type(ns.ChannelParts) ~= "function" or type(ns.ChannelNotches) ~= "function" then error("no channel notches") end
+    if ns.ChannelParts(15407) ~= 6 or ns.ChannelParts(1) ~= nil or ns.ChannelParts(nil) ~= nil or ns.ChannelParts("15407") ~= nil then error("parts come from the list only") end
+    for id, n in pairs(ns.channelParts) do if type(id) ~= "number" or type(n) ~= "number" or n < 2 or n > 20 then error("a bad entry in the list: " .. tostring(id)) end end
+    local at = ns.ChannelNotches(4, 260)
+    if #at ~= 3 or at[1] ~= 65 or at[2] ~= 130 or at[3] ~= 195 then error("four parts: three notches, evenly") end
+    if #ns.ChannelNotches(nil, 260) ~= 0 or #ns.ChannelNotches(1, 260) ~= 0 or #ns.ChannelNotches(4, 0) ~= 0 then error("nothing to mark, no notches") end
+    local r, g, b, a = ns.CastSparkColor()
+    for _, c in ipairs({ r, g, b, a }) do if type(c) ~= "number" or c < 0 or c > 1 then error("the spark's color") end end
+    if r + g + b < 1.5 or a < 0.8 then error("the spark must stay bright") end
+    -- the rim
+    if type(ns.StarcutBarLock) ~= "function" then error("no ns:StarcutBarLock") end
+    local bar = ns:NewStatusBar(UIParent, true)
+    ns:StarcutStyleBar(bar, false)
+    local rim, told = ns:StarcutBarLock(bar, true)
+    if not rim or told ~= true or rawget(bar, "scLocked") ~= true then error("a locked cast must show its rim") end
+    local again
+    again, told = ns:StarcutBarLock(bar, false)
+    if again ~= rim or told ~= false or rawget(bar, "scLocked") ~= false then error("the same rim, put away") end
+    local hidden = setmetatable({ __secret = true }, {})
+    local given
+    rawset(rim, "SetAlphaFromBoolean", function(_, v, yes, no) given = { v, yes, no } end)
+    again, told = ns:StarcutBarLock(bar, hidden)
+    rawset(rim, "SetAlphaFromBoolean", nil)
+    if told ~= "hidden" or not given or not rawequal(given[1], hidden) or given[2] ~= 1 or given[3] ~= 0 then error("a hidden yes or no goes to the game untouched") end
+    if ns:StarcutBarLock(nil, true) ~= nil then error("no bar, no rim") end
+end)
+try("14.0: heals on their way and shields on a frame's health bar, in the theme's shades, off with the switch", function()
+    for _, fn in ipairs({ "ForecastHealColor", "ForecastShieldColor" }) do if type(ns[fn]) ~= "function" then error("no ns." .. fn) end end
+    if type(ns.BarForecast) ~= "function" or type(ns.BarForecastUpdate) ~= "function" or type(ns.RefreshBarExtras) ~= "function" then error("no forecast") end
+    if ns.defaults.ufForecast ~= true or not ns.featureInstant.ufForecast or type(ns.featureDesc.ufForecast) ~= "string" or ns.featureNeeds.ufForecast ~= "unitFrames" then error("the switch is not set up") end
+    local r, g, b, a = ns.ForecastHealColor(0.2, 0.6, 0.2)
+    if not (r > 0.2 and g > 0.6 and b > 0.2 and g > r and a < 1) then error("a heal on its way is the bar's own color, paler") end
+    r, g, b, a = ns.ForecastHealColor(nil)
+    if type(r) ~= "number" then error("an unreadable bar color still gives a shade") end
+    r, g, b, a = ns.ForecastShieldColor()
+    for _, c in ipairs({ r, g, b, a }) do if type(c) ~= "number" or c < 0 or c > 1 then error("the shield's shade") end end
+    local bar = ns:NewStatusBar(UIParent, true)
+    local keepFight = env.InCombatLockdown
+    env.InCombatLockdown = function() return true end
+    local inFight = ns:BarForecast(bar)
+    env.InCombatLockdown = keepFight
+    if inFight ~= nil then error("nothing is made on a frame's bar during a fight") end
+    local fc = ns:BarForecast(bar)
+    if type(fc) ~= "table" or not fc.heal or not fc.shield or not fc.clip then error("the two bars were not made") end
+    if ns:BarForecast(bar) ~= fc then error("made twice") end
+    local keep = ns.db.ufForecast
+    local realHeals, realAbsorbs = env.UnitGetIncomingHeals, env.UnitGetTotalAbsorbs
+    local got = {}
+    rawset(fc.heal, "SetValue", function(_, v) got.heal = v end)
+    rawset(fc.shield, "SetValue", function(_, v) got.shield = v end)
+    env.UnitGetIncomingHeals = function() return 40 end
+    env.UnitGetTotalAbsorbs = function() return 25 end
+    ns.db.ufForecast = true
+    local shown = ns:BarForecastUpdate(bar, "target")
+    ns.db.ufForecast = false
+    local off = ns:BarForecastUpdate(bar, "target")
+    ns.db.ufForecast = true
+    env.UnitGetIncomingHeals, env.UnitGetTotalAbsorbs = nil, function() error("no such unit") end
+    got = {}
+    local bare = ns:BarForecastUpdate(bar, "target")
+    local gone = ns:BarForecastUpdate(bar, nil)
+    ns.db.ufForecast = keep
+    env.UnitGetIncomingHeals, env.UnitGetTotalAbsorbs = realHeals, realAbsorbs
+    rawset(fc.heal, "SetValue", nil); rawset(fc.shield, "SetValue", nil)
+    if shown ~= true or off ~= false or gone ~= false then error("shown with the switch and a unit, put away without") end
+    if bare ~= true or got.heal ~= 0 or got.shield ~= 0 then error("a game without the amounts, or one that fails: empty bars, no error") end
+    if ns:BarForecastUpdate(ns:NewStatusBar(UIParent, true), "target") ~= false then error("a bar without the extras is left alone") end
+    ns:RefreshBarExtras()
+end)
 try("14.0: the sound pack plays the family's own click, open and close, and is silent about it when off", function()
     if type(ns.SoundPackFile) ~= "function" then error("no sound pack") end
     local keep, style = ns.db.soundPack, ns.style

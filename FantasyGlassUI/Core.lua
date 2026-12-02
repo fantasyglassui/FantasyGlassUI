@@ -315,6 +315,10 @@ ns.defaults = {
     bubbleEmoteSoft  = true,        -- (14.0) an emote's bubble is a little see-through, its words in a softer color
     bubbleAlpha      = 100,         -- (14.0) how solid the pane behind a bubble's words is, percent
     soundPack        = false,       -- (14.0) clicks and windows opening and closing in the theme family's own sounds
+    barButtonStates  = true,        -- (14.0) action buttons in the theme: cooldown shade, out of range and out of mana, hover and pressed rims, a lit ability
+    barReadyFlash    = false,       -- (14.0) a flash in your accent when an ability's cooldown ends
+    barTextPlates    = false,       -- (14.0) a small plate behind key text and macro names, the count in a diamond
+    ufForecast       = true,        -- (14.0) incoming heals and shields drawn on the health bars of your frames
     speakDirections  = false,       -- (14.0) the guide's and the waypoint's directions said aloud ("Turn left, 120 yards")
     starcutControls  = true,        -- (14.0) Starcut on the add-on's own controls: gems on buttons, switches, sliders, scroll bars and close buttons
     starcutMinimap   = true,        -- (14.0) Starcut on the minimap: cut corners, plates under the zone and clock, diamonds behind its icons, three status gems
@@ -561,6 +565,10 @@ function ns:AccentColor(key)
     c = c or ns.accents.AZURE
     return c[1], c[2], c[3]
 end
+
+-- (14.0) The glossy bar texture of each theme family: glass, starlit for Celestial, the plain gloss for Fantasy.
+local BAR_ART = { GLASS = "bar_glass.tga", CELESTIAL = "bar_celestial.tga" }
+function ns.BarArt(style) return BAR_ART[style] or "bar.tga" end
 
 -- 14.0 (theme overhaul, idea 10): a health or power color with a little of the theme in it. The game's
 -- color stays what it means (red is still hostile, blue still mana); Fantasy deepens it a touch, Celestial
@@ -1900,7 +1908,7 @@ function ns:ApplyTheme()
     else
         ns.LOOKFONT, ns.LOOKTITLEFONT, ns.LOOKFLAGS = nil, nil, nil
     end
-    ns.BAR = ns.db.barTexture and (ns.MEDIA .. ((ns.style == "GLASS") and "bar_glass.tga" or "bar.tga")) or ns.FLAT
+    ns.BAR = ns.db.barTexture and (ns.MEDIA .. ns.BarArt(ns.style)) or ns.FLAT
     if ns.ApplySharedMedia then pcall(ns.ApplySharedMedia, ns) end        -- (a font or bar texture chosen from another add-on)
 end
 

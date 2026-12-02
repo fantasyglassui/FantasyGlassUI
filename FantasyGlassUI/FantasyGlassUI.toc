@@ -94,6 +94,7 @@ Captions.lua
 Access.lua
 WindowKeys.lua
 ClassBar.lua
+BarExtras.lua
 LootRoll.lua
 Mail.lua
 MinimapButtons.lua
