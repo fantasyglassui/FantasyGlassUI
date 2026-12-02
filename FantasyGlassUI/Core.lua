@@ -319,6 +319,13 @@ ns.defaults = {
     starcutButtons   = true,        -- (14.0) Starcut on action buttons and bag slots
     starcutWindows   = true,        -- (14.0) Starcut on windows
     starcutTips      = true,        -- (14.0) Starcut on tooltips
+    starcutPlayer    = true,        -- (14.0) Starcut on your own frame and your pet's
+    starcutTarget    = true,        -- (14.0) Starcut on the target, focus and their targets' frames
+    starcutParty     = true,        -- (14.0) Starcut on the party, boss and arena frames
+    starcutRaid      = true,        -- (14.0) Starcut on the raid frames
+    starcutPlates    = true,        -- (14.0) Starcut on the nameplates
+    starcutWindowsOff = {},         -- (14.0) windows that keep square corners: [window name] = true (/fgui starcut window)
+    starcutLoginTip  = false,       -- (14.0) a Starcut tip in chat after the login line, once a day
     bubbleLanguage   = true,        -- (14.0) a line in a language you don't speak says which ("speaks Orcish")
     bubbleOwnBar     = true,        -- (14.0) your own bubbles carry an accent bar on the right
     bubbleHideCombat = false,       -- (14.0) no chat bubbles at all while you are in a fight
@@ -329,6 +336,16 @@ ns.defaults = {
     bubbleClassName  = false,       -- (14.0) the speaker's class in words after their name ("Mage")
     bubbleEmoteSoft  = true,        -- (14.0) an emote's bubble is a little see-through, its words in a softer color
     bubbleAlpha      = 100,         -- (14.0) how solid the pane behind a bubble's words is, percent
+    bubbleStyle      = "theme",     -- (14.0) the bubbles' own family (GLASS, FANTASY, CELESTIAL) or the theme's
+    bubbleMax        = 0,           -- (14.0) at most this many bubbles at once, the newest kept (0: no limit)
+    bubbleMood       = true,        -- (14.0) "!" a bolder rim, "?" a glint, a laugh a small bounce, an epic item a sparkle
+    bubbleFold       = true,        -- (14.0) web addresses as "[link]", a wall of text ends "... (more in chat)"
+    bubbleQuest      = true,        -- (14.0) an NPC named in one of your quests: the bubble in the quest tracker's color
+    bubbleThreads    = true,        -- (14.0) a faint thread from a line to the bubble of the one it names
+    bubblePortraits  = false,       -- (14.0) the speaker's small portrait on the tab, when they are in view
+    bubbleShorthand  = false,       -- (14.0) shorthand explained after the line ("WTS: want to sell")
+    bubbleParty      = false,       -- (14.0) a party member's line beside their party frame for a moment
+    bubbleClicks     = false,       -- (14.0) hold Alt over a bubble: click to whisper, Shift-click to copy, links work
     soundPack        = false,       -- (14.0) clicks and windows opening and closing in the theme family's own sounds
     barButtonStates  = true,        -- (14.0) action buttons in the theme: cooldown shade, out of range and out of mana, hover and pressed rims, a lit ability
     barReadyFlash    = false,       -- (14.0) a flash in your accent when an ability's cooldown ends
@@ -464,12 +481,20 @@ ns.defaults = {
     modalTint        = false,       -- (14.0) a tint of the theme over the screen behind confirmation boxes (WindowChrome.lua)
     accentFrom       = "theme",     -- (14.0) the accent: "theme" (its own), "gear" (your best item's quality), "mount" (a color in its name)
     starcutFramesOnly = false,      -- (14.0) Starcut on the frames and nameplates only: buttons, bag slots, windows and other bars keep their box
+    starcutOrnaments = false,       -- (14.0, Starcut idea 115) the engraved collar round the diamond on every theme, not only Fantasy's runes, stone and metal
+    themeHideLookalikes = false,    -- (14.0, theme idea 247) the picker leaves out themes that look like another (ThemeStories.lua); none is removed
     starcutMotion = true,           -- (14.0) Starcut's short animations: a shine across the diamond on a new target, a sparkle on a level, a pulse on entering a fight
     starcutCalmFights = false,      -- (14.0) no Starcut animations while you fight
     starcutMotionSpeed = 100,       -- (14.0) how fast Starcut's animations play, percent (50 to 200)
     starcutOutline = "HAIRLINE",    -- (14.0) the line inside a Starcut window's rim: SINGLE (none), HAIRLINE (in the accent) or DOUBLE (in the rim's color)
     starcutGems = true,             -- (14.0) Starcut gem moments on your diamond: rares near, rare loot, new and finished quests, a fight, money counted up
     starcutFacetLight = false,      -- (14.0) a soft light on the Starcut diamonds by the game's clock, leaning toward the mouse pointer
+    starcutDiamond = 100,           -- (14.0) the size of the Starcut diamond portraits, % of what the frame's height gives (70 to 140)
+    starcutZoom = 100,              -- (14.0) how far the picture in a Starcut diamond is zoomed in, % (100 to 150)
+    starcutRaceArt = false,         -- (14.0) a player's Starcut diamond shows their race's picture
+    starcutBadges = false,          -- (14.0) the level and a PvP flag as small badges on the Starcut diamonds
+    starcutThreatRing = false,      -- (14.0) a light round a Starcut diamond's edge while its unit has aggro
+    starcutGlowAccent = false,      -- (14.0) the glow round Starcut bars in your accent, not the bar's own color
     chatHighlight    = true,        -- pick out your name when someone else says it in chat
     chatNameSound    = false,       -- and play a sound
     infobarParts     = {},          -- info bar pieces switched off: [piece] = false (absent = shown)
@@ -1544,7 +1569,8 @@ function ns:CleanThemeDef(def)
              -- (14.0: the theme maker's extras; all optional, old themes and old share codes have none)
              desc = ns.CleanThemeWords(def.desc, 80), author = ns.CleanThemeWords(def.author, 24), tags = ThemeTags(def.tags),
              rev = (type(def.rev) == "number" and def.rev >= 1 and def.rev < 100000) and math.floor(def.rev) or nil,
-             locked = (def.locked == true) or nil }
+             locked = (def.locked == true) or nil,
+             text = (type(def.text) == "table" and type(def.text[1]) == "number") and Triple(def.text, { 0.93, 0.95, 0.98 }) or nil }    -- (14.0, idea 229: the lettering, when chosen)
 end
 local function ThemeFromDef(name, def)
     local p, r = def.panel, def.rim
@@ -1572,6 +1598,11 @@ local function ThemeFromDef(name, def)
         t.faint = pale and { 0.42, 0.44, 0.48 } or { 0.50, 0.54, 0.60 }
         t.btn   = pale and { 0.10, 0.11, 0.13 } or { 0.94, 0.97, 1.00 }
         if def.style == "CELESTIAL" then t.rim, t.light = { 0, 0, 0.01 }, lift(def.accent, 0.75, 0.25) end    -- (starlight in the accent)
+    end
+    if def.text then                                         -- (14.0, idea 229) lettering you chose: the quieter kinds lean toward the panel
+        local x = def.text
+        local function toward(k) return { x[1] + (p[1] - x[1]) * k, x[2] + (p[2] - x[2]) * k, x[3] + (p[3] - x[3]) * k } end
+        t.text, t.dim, t.faint = { x[1], x[2], x[3] }, toward(0.22), toward(0.42)
     end
     return t
 end
@@ -3308,9 +3339,10 @@ ns.helpLines = {
     { "/fgui chattabs", "make a Loot tab and a Whispers tab" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui bubblezone", "no chat bubbles in the place you stand (again to stop; a name: that place; \"list\": the list)" },
     { "/fgui themerules", "the theme rules in their order, which one holds now, and why" },
     { "/fgui themecheck [name]", "how readable a theme is (yours if no name), its accent, and the theme of its family most like it" },
-    { "/fgui starcut", "the Starcut settings (subtle, classic, ornate or lite: a preset; reset; copy; paste <line>; check)" },
+    { "/fgui starcut", "the Starcut settings (subtle, classic, ornate or lite: a preset; reset; copy; paste <line>; check; window: off or on for the window under the mouse; windows; tip; help)" },
     { "/fgui themepack", "all your own themes as one string to share" },
     { "/fgui heard", "the last 20 lines said nearby, with the time" },
     { "/fgui heard <word>", "only the lines said nearby with that word (\"copy\": all of them in a window to copy)" },
@@ -3459,6 +3491,7 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    bubblezone = function(t) ns:BubbleZoneCommand(t) end,           -- (14.0) ChatBubbles.lua
     themerules = function() ns:ThemeRulesCommand() end,           -- (14.0) ThemeRules.lua
     themecheck = function(t) ns:ThemeCheckCommand(t) end,         -- (14.0) ThemeEditor.lua
     starcut = function(t) ns:StarcutCommand(t) end,              -- (14.0)

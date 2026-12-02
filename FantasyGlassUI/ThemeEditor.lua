@@ -32,7 +32,7 @@ end
 ns.THEME_NEEDS = { text = 7, dim = 4.5, border = 2.5 }      -- words, quieter words, the rim: each against the panel
 
 -- What is hard to see in a definition: a list of { kind = "text" | "dim" | "border", ratio =, need = },
--- empty when all is well. The lettering is not chosen: it follows the panel (dark on pale, pale on dark).
+-- empty when all is well. The lettering follows the panel (dark on pale, pale on dark) unless you chose it (def.text).
 function ns:ThemeDefProblems(def)
     def = ns:CleanThemeDef(def)
     local t = ns.ThemeFromDef("?", def)
@@ -67,6 +67,8 @@ function ns:ThemeDefFix(def, which)
         d[part] = from
         return false
     end
+    -- (14.0) lettering you chose moves first, so the panel you chose stays; then the panel, as before
+    if which ~= "rim" and d.text and Has(ns:ThemeDefProblems(d), "words") and Search("text", "words") then changed = changed + 1 end
     if which ~= "rim" and Has(ns:ThemeDefProblems(d), "words") and Search("panel", "words") then changed = changed + 1 end
     if which ~= "panel" and Has(ns:ThemeDefProblems(d), "border") and Search("rim", "border") then changed = changed + 1 end
     return ns:CleanThemeDef(d), changed
@@ -156,6 +158,8 @@ local function Same(a, b)
     for _, part in ipairs({ "panel", "rim", "accent" }) do
         for i = 1, 3 do if math.abs(a[part][i] - b[part][i]) > 0.0005 then return false end end
     end
+    if (a.text == nil) ~= (b.text == nil) then return false end          -- (14.0: the lettering, when chosen)
+    if a.text then for i = 1, 3 do if math.abs(a.text[i] - b.text[i]) > 0.0005 then return false end end end
     return a.style == b.style and a.desc == b.desc and a.author == b.author and ns.ThemeTagsText(a) == ns.ThemeTagsText(b)
 end
 -- Has it changed since it was opened?
@@ -172,6 +176,7 @@ function ns:ThemeChange(name, fn)
     local got = fn(def)
     if type(got) == "table" then                             -- (a whole new definition: its colors and family are taken, the words stay)
         def.panel, def.rim, def.accent, def.style = got.panel, got.rim, got.accent, got.style or def.style
+        def.text = got.text                                  -- (14.0: a palette made anew brings its own lettering)
     end
     ns.db.customThemes[name] = ns:CleanThemeDef(def)
     ns:RegisterCustomThemes()
@@ -212,9 +217,10 @@ function ns:DuplicateTheme(key)
         if type(r) == "number" then def.accent = { r, g, b } end
     end
     if t.custom then
-        def.desc, def.author, def.tags = t.custom.desc, t.custom.author, t.custom.tags
+        def.desc, def.author, def.tags, def.text = t.custom.desc, t.custom.author, t.custom.tags, t.custom.text
     else
         def.desc = ns:ThemeName(key):match("%((.-)%)%s*$") or ns:ThemeName(key):match("（(.-)）%s*$")
+            or (ns.ThemeAbout and (ns.ThemeAbout(key)))      -- (14.0: the words of a theme whose name has none)
         def.author = "Fantasy Glass UI"
         def.tags = { (c.style or "glass"):lower() }
     end
