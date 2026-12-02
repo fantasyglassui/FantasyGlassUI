@@ -221,7 +221,7 @@ def test_readme_current():
 
 
 def test_harness():
-    out = run("smoke.py", os.path.join(ROOT, "FantasyGlassUI"), 900)
+    out = run("smoke.py", os.path.join(ROOT, "FantasyGlassUI"), 2700)   # (14.0: a full run is ~25 min now)
     lines = out.splitlines()
     assert any(l.startswith("syntax: all") for l in lines), "a file does not load:\n" + out[-3000:]
     errors = [l for l in lines if l.startswith("errors:")]

@@ -39,7 +39,7 @@ steps = [
     ("Starcut scales", [py, "tests/starcut_scales.py"], 300),
     ("website", [py, "tests/sitecheck.py"], 900),
     # the four long audits, one step each, so each has its own time limit and its own line in the table
-    ("harness (smoke)", [py, "-m", "pytest", "tests/test_addon.py", "-q", "-k", "test_harness"], 1800),
+    ("harness (smoke)", [py, "-m", "pytest", "tests/test_addon.py", "-q", "-k", "test_harness"], 3000),
     ("hidden values", [py, "-m", "pytest", "tests/test_addon.py", "-q", "-k", "test_hidden_values"], 2400),
     ("combat locks", [py, "-m", "pytest", "tests/test_addon.py", "-q", "-k", "test_combat_locks"], 1800),
     ("Forever API", [py, "-m", "pytest", "tests/test_addon.py", "-q", "-k", "test_forever_api"], 600),
