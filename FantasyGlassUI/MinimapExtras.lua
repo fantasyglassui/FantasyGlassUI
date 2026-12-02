@@ -94,6 +94,7 @@ local function Build(def)
     end
     if not drawn then btn.icon:SetTexture(def.texture) end
     if def.crop then btn.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92) end   -- (an item icon's own frame trimmed off)
+    if ns.MinimapButtonLook then pcall(ns.MinimapButtonLook, ns, btn) end      -- (14.0) drawn per family, as the launcher
     btn:RegisterForClicks("LeftButtonUp")
     btn:RegisterForDrag("LeftButton")
     btn.suiKey = def.key

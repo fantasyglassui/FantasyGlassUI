@@ -164,6 +164,7 @@ local groups = {
     { "Look, sounds and notifications", {
         { "barTexture",     "Glossy bar texture" },
         { "themeByPlace", "Theme by place" },
+        { "themeDetails", "Theme details" },
         { "loginSplash", "Login splash" },
         { "loginLine",   "\"Loaded\" line in chat at login" },
         { "loginBriefing", "Login briefing: what is waiting" },
@@ -458,6 +459,7 @@ local DESC = {
     goalsPanel = "A small panel of what you are working towards, with a bar each: reputations (/fgui goal rep <name>), gold on all your characters (/fgui goal gold 10000), a level (/fgui goal level 60), a mount (/fgui goal mount <name>), achievements, your own goals, and items (/fgui goal and a shift-clicked item with a number), counted on all your characters, with where a boss drop drops in its tooltip. A goal reached says so once.",
     combatTextFont = "The numbers that float up in combat use the add-on's lettering. The game reads that font as the world loads, so a change shows after a relog.",
     loginSplash = "As you log in, the add-on's emblem, your character and where you are, for a moment. Click to close it sooner. (The loading screen itself is the game's: add-ons cannot draw over it.)",
+    themeDetails = "Small touches drawn in your theme: a metal bevel inside Fantasy rims, an engraved plate or a frosted strip under window titles, a wax seal with ribbons on quest windows and letters, stained or crystal glass on a few Glass themes, and the edges of action buttons.",
     themeByPlace = "Switches to the theme you chose for cities and inns, dungeons, raids or everywhere else, as you travel. Choose them below. Only between themes of the same family.",
     clock12       = "Clocks read 3:05pm instead of 15:05. Takes effect at once. Presets never change this.",
     clockServer   = "Clocks show the game server's time instead of your computer's. Takes effect at once. Presets never change this.",
@@ -789,7 +791,7 @@ end
 local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRank = true, tipLevel = true, tipFaction = true, tipPvP = true, tipHealthBar = true, tipTarget = true, tipRole = true, tipFriend = true, tipHealth = true, tipCombatHide = true,
                   madeByTip = true, acceptShared = true, hideRaidManager = true, healthNumbers = true, powerNumbers = true, xpNumbers = true, bagSecMine = true, bagSecUpgrades = true, bagSecSets = true, bagSecBoE = true, bagSecMats = true, bagSecConsumables = true, bagSecRecipes = true,
                   mailButton = true, mailRulesOn = true, mailCloth = true, mailLeather = true, mailOre = true, mailHerbs = true, mailCooking = true, mailElemental = true, mailEnchanting = true, mailGems = true, mailPotions = true,
-                  pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, starcutMotion = true, barButtonStates = true, barReadyFlash = true, barTextPlates = true, ufForecast = true, starcutAuras = true, frameBadges = true, plateMarks = true, holidayJobs = true, speakAlerts = true, questRewards = true, themeByPlace = true, combatLogDungeons = true, bagSetMark = true, auraFilter = true, recentMates = true, groupNotices = true, barHotkeys = true, barMacroNames = true, clock12 = true, clockServer = true, snapPanels = true, bagBoE = true, bagJunkIcon = true, speechNotes = true, starcutControls = true, starcutMinimap = true,
+                  pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, starcutMotion = true, barButtonStates = true, barReadyFlash = true, barTextPlates = true, ufForecast = true, starcutAuras = true, frameBadges = true, plateMarks = true, holidayJobs = true, speakAlerts = true, questRewards = true, themeByPlace = true, themeDetails = true, combatLogDungeons = true, bagSetMark = true, auraFilter = true, recentMates = true, groupNotices = true, barHotkeys = true, barMacroNames = true, clock12 = true, clockServer = true, snapPanels = true, bagBoE = true, bagJunkIcon = true, speechNotes = true, starcutControls = true, starcutMinimap = true,
                   tooltipIDs = true, tipHeader = true, tooltipExtras = true, itemCounts = true, repairGuild = true, chatNameSound = true, plateHealth = true,
                   powerText = true, infobarExtras = true, autoSell = true, autoRepair = true,
                   tweakCamera = true, tweakErrorVoice = true, tweakBgSound = true, tweakScreenshot = true,
@@ -797,7 +799,7 @@ local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRan
                   meterAuto = true, whisperInviteAll = true, minimapPlanner = true, minimapGold = true, goldAuctionPanel = true, chatButtons = true }
 ns.featureInstant = INSTANT
 function ns:ApplyInstant()                                   -- redraw whatever those switches show
-    for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "GoldAuctionApplySwitch", "ApplyChatButtons", "ApplyStarcutScope", "ApplyButtonLook", "RefreshBarExtras", "ApplyStarcutControls", "ApplyStarcutAuras", "ApplyFrameBadges", "ApplyPlateMarks" }) do
+    for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "GoldAuctionApplySwitch", "ApplyChatButtons", "ApplyStarcutScope", "ApplyThemeDetails", "ApplyButtonLook", "RefreshBarExtras", "ApplyStarcutControls", "ApplyStarcutAuras", "ApplyFrameBadges", "ApplyPlateMarks" }) do
         if ns[fn] then pcall(ns[fn], ns) end
     end
 end

@@ -393,6 +393,7 @@ ns.defaults = {
     windowPos        = {},          -- where: [window name] = { point, relative point, x, y }
     recentThemes     = {},          -- (14.0) the themes last put to use, newest first (the picker's Recent)
     favoriteThemes   = {},          -- (14.0) the themes you starred, in the order you starred them (the picker's Favorites)
+    themeNotes       = {},          -- (14.0) your own note on any theme, by its key (the picker)
     themeBefore      = {},          -- (14.0) { theme, accent } in use before the last theme change ("Back to ...", /fgui theme back)
     chatClassColors  = true,        -- player names in chat take their class color
     repFollow        = false,       -- the reputation bar follows the faction you last gained with
@@ -449,6 +450,8 @@ ns.defaults = {
     themeByPlace     = false,
     ufFocusTarget    = true,        -- a small frame for what your focus is targeting
     ufThemeBars      = true,        -- (14.0) health and power bars lean a little toward the theme, their meaning kept
+    themeDetails     = true,        -- (14.0) metal rims, title plates, wax seals, stained and crystal glass, icon edges (ThemeCharacter.lua)
+    accentFrom       = "theme",     -- (14.0) the accent: "theme" (its own), "gear" (your best item's quality), "mount" (a color in its name)
     starcutFramesOnly = false,      -- (14.0) Starcut on the frames and nameplates only: buttons, bag slots, windows and other bars keep their box
     starcutMotion = true,           -- (14.0) Starcut's short animations: a shine across the diamond on a new target, a sparkle on a level, a pulse on entering a fight
     chatHighlight    = true,        -- pick out your name when someone else says it in chat
@@ -616,6 +619,7 @@ function ns:ApplyAccent()
         local e = ns.theme.border
         for i = 1, 3 do e[i] = base[i] * 0.55 + a[i] * 0.45 end
     end
+    if ns.ApplyAccent2 then pcall(ns.ApplyAccent2) end          -- (14.0) the accent's partner, "@accent2" (ThemeCharacter.lua)
 end
 
 -- Themes: the whole palette in one place. Every panel, button and bar reads its colors from here.
@@ -2674,6 +2678,10 @@ function ns:Signal(kind)
         local c = VISION[v][kind] or VISION[v].warn
         return c[1], c[2], c[3]
     end
+    if ns.FitSignal then                                     -- (14.0) fitted to the theme, the meaning kept (ThemeCharacter.lua)
+        local ok, r, g, b = pcall(ns.FitSignal, kind)
+        if ok and r then return r, g, b end
+    end
     if kind == "good" then return 0.30, 0.90, 0.40 end
     if kind == "bad"  then return 1.00, 0.25, 0.25 end
     return 1.00, 0.85, 0.20
@@ -3262,6 +3270,7 @@ ns.helpLines = {
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
     { "/fgui themerules", "the theme rules in their order, which one holds now, and why" },
     { "/fgui starcut", "the Starcut settings (subtle, classic, ornate or lite: a preset; reset; copy; paste <line>; check)" },
+    { "/fgui themepack", "all your own themes as one string to share" },
     { "/fgui heard", "the last 20 lines said nearby, with the time" },
     { "/fgui heard <word>", "only the lines said nearby with that word (\"copy\": all of them in a window to copy)" },
     { "/fgui bubbles", "hide every chat bubble until you type it again (subtle, normal or loud: a preset)" },
@@ -3411,6 +3420,7 @@ ns.toolCommands = {
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
     themerules = function() ns:ThemeRulesCommand() end,           -- (14.0) ThemeRules.lua
     starcut = function(t) ns:StarcutCommand(t) end,              -- (14.0)
+    themepack = function() ns:ShowCopyBox(ns:ExportThemePack(), ns:Tr("All your own themes in one string. Paste it into Import on the Look tab.")) end,      -- (14.0)
     heard = function(t) ns:ShowHeard(t) end,
     bubbles = function(t) ns:BubblesCommand(t) end,
     execute = function(t) ns:ExecuteCommand(t) end,

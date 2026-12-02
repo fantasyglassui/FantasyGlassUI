@@ -416,6 +416,7 @@ end
 function ns:ImportTheme(text)
     if (ns.nextRuntime and not ns.nextRuntime.readable(text)) or type(text) ~= "string" or #text>2097152 then return false, "Nothing to import." end
     text = strtrim(text)
+    if text:sub(1, #ns.THEME_PACK_HEADER) == ns.THEME_PACK_HEADER then return ns:ImportThemePack(text) end    -- (14.0)
     if text:sub(1, #THEME_HEADER) ~= THEME_HEADER then return false, "That isn't a Fantasy Glass UI theme string." end
     local ok, data, stop = pcall(Decode, text, #THEME_HEADER + 1, 0)
     if not ok or type(data) ~= "table" or stop ~= #text + 1 then return false, "The theme string is damaged or incomplete." end
@@ -429,11 +430,58 @@ function ns:ImportTheme(text)
     return true, name
 end
 
+-- (14.0, theme idea 100) A theme pack: all your own themes in one string, each as its share code has it.
+-- Imported, every one is added beside yours (a name you have already gets a number, never overwritten).
+ns.THEME_PACK_HEADER = "SUITP1!"
+function ns.ThemePackData(mine)
+    local names, list = {}, {}
+    for name in pairs(type(mine) == "table" and mine or {}) do
+        if type(name) == "string" and name ~= "*" then names[#names + 1] = name end
+    end
+    table.sort(names)
+    for _, name in ipairs(names) do
+        local d = mine[name]
+        if type(d) == "table" then
+            list[#list + 1] = { name = name, panel = d.panel, rim = d.rim, accent = d.accent, style = d.style,
+                                desc = d.desc, author = d.author, tags = d.tags, rev = d.rev }
+        end
+    end
+    return { themes = list }
+end
+function ns:ExportThemePack()
+    local out = {}
+    Encode(ns.ThemePackData(ns.db and ns.db.customThemes), out, 0)
+    return ns.THEME_PACK_HEADER .. table.concat(out)
+end
+function ns:ImportThemePack(text)
+    if type(text) ~= "string" then return false, "Nothing to import." end
+    text = strtrim(text)
+    if text:sub(1, #ns.THEME_PACK_HEADER) ~= ns.THEME_PACK_HEADER then return false, "That isn't a Fantasy Glass UI theme string." end
+    local ok, data, stop = pcall(Decode, text, #ns.THEME_PACK_HEADER + 1, 0)
+    if not ok or type(data) ~= "table" or stop ~= #text + 1 or type(data.themes) ~= "table" then return false, "The theme string is damaged or incomplete." end
+    local added, first = 0, nil
+    for i = 1, math.min(#data.themes, 100) do
+        local d = data.themes[i]
+        if type(d) == "table" then
+            local name = type(d.name) == "string" and strtrim(d.name):gsub("[|:%c]", ""):sub(1, 24) or ""
+            if name == "" or name == "*" then name = "Imported" end
+            local base, n = name, 1
+            while ns.db.customThemes[name] do n = n + 1; name = (base:sub(1, 21) .. " " .. n) end
+            d.locked = nil
+            ns.db.customThemes[name] = ns:CleanThemeDef(d)
+            added, first = added + 1, first or name
+        end
+    end
+    if added == 0 then return false, "The theme string is damaged or incomplete." end
+    ns:RegisterCustomThemes()
+    return true, format(ns:Tr("%d themes, from %s"), added, first)
+end
+
 -- What a shared string holds, read but not taken (for the preview): kind, data  or  nil, why.
 function ns:DecodeShared(text)
     if (ns.nextRuntime and not ns.nextRuntime.readable(text)) or type(text) ~= "string" or #text>2097152 then return nil, "Nothing to import." end
     text = strtrim(text)
-    for _, h in ipairs({ { HEADER, "profile" }, { LAYOUT_HEADER, "layout" }, { THEME_HEADER, "theme" }, { ns.PACK_HEADER, "pack" } }) do
+    for _, h in ipairs({ { HEADER, "profile" }, { LAYOUT_HEADER, "layout" }, { THEME_HEADER, "theme" }, { ns.PACK_HEADER, "pack" }, { ns.THEME_PACK_HEADER, "themepack" } }) do
         if text:sub(1, #h[1]) == h[1] then
             local ok, data, stop = pcall(Decode, text, #h[1] + 1, 0)
             if not ok or type(data) ~= "table" or stop ~= #text + 1 then return nil, "The string is damaged or incomplete." end

@@ -111,6 +111,9 @@ ns.settingRows = {
     -- accessibility (12.2)
     highContrast  = { kind = "button", label = "Use the high-contrast theme", run = function() ns:UseHighContrast() end,
                       desc = "Pure black panels, white lettering and the strongest rims, in the family you use: glass, fantasy or celestial." },
+    accentFrom    = { kind = "cycle", label = "Accent from", choices = { "theme", "gear", "mount" }, default = "theme", apply = After("ApplyAccentFrom"),
+                      names = { theme = "The theme", gear = "My best item", mount = "My mount" },
+                      desc = "The theme: its own accent. My best item: the quality color of your best equipped item (green, blue, purple, orange). My mount: a color its name says (Swift Blue Raptor, Black Stallion) while you ride; on foot the theme's own." },
     seasonalThemes = { kind = "check", label = "Holiday themes by date", apply = After("ApplySeasonalThemes"),
                       desc = "During Winter Veil, Love is in the Air, the Lunar Festival, Midsummer, Brewfest and Hallow's End the add-on wears that holiday's theme, and afterwards the one you had. Darkmoon Faire's is in the Seasonal list to pick yourself." },
     -- (14.0) theme rules (ThemeRules.lua); the rules themselves are listed under these, from the Look page
@@ -206,7 +209,7 @@ ns.settingsCategories = {
     { id = "home", title = "Home", home = true },
     { id = "look", title = "Look and themes", desc = "Themes, accent, lettering, the game's windows and sounds.", sections = {
         { title = "Themes", simple = true, rows = { "seasonalThemes" }, blocks = { { host = "look", from = "Glass", to = "Your themes" } } },
-        { title = "Accent and lettering", simple = true, rows = { "sharedFont", "sharedBar" }, blocks = { { host = "look", from = "Accent", to = "Lettering" } } },
+        { title = "Accent and lettering", simple = true, rows = { "accentFrom", "sharedFont", "sharedBar" }, blocks = { { host = "look", from = "Accent", to = "Lettering" } } },
         { title = "Your own theme", blocks = { { host = "look", from = "Make your own theme" } } },
         { title = "Theme by place", blocks = { { host = "look", from = "Theme by place" } } },
         { title = "Theme rules", rows = { "themeRules", "themeNightFrom", "themeNightTo", "themeDayMood" }, blocks = { { host = "look", from = "Theme rules" } } },
@@ -283,6 +286,7 @@ ns.settingsCategories = {
 
 -- Every feature's switch, by section (the same order as the list in the setup).
 local PLACE = {
+    ["Look and themes › Themes"] = { "themeDetails" },
     ["Look and themes › Game windows"] = { "windows", "spellbook", "characterWindow", "moveWindows", "toolWindowsTheme", "rounded", "barTexture", "combatTextFont", "snapPanels" },
     ["Accessibility › Seeing"] = { "cursorRing" },
     ["Accessibility › Hearing"] = { "captions" },

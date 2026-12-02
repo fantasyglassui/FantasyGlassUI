@@ -40,6 +40,7 @@ ns:NewModule("launcher", function()
         btn.icon:SetPoint("TOPLEFT", 2, -2)
         btn.icon:SetPoint("BOTTOMRIGHT", -2, 2)
         btn.icon:SetTexture(ns.MEDIA .. "icon.tga")
+        if ns.MinimapButtonLook then pcall(ns.MinimapButtonLook, ns, btn) end      -- (14.0) drawn per family
         btn:RegisterForClicks("AnyUp")
         btn:RegisterForDrag("LeftButton")
 
