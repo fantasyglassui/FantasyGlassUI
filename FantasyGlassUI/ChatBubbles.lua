@@ -146,6 +146,19 @@ ns:NewModule("chatBubbles", function()
 
     -- who said what, so a bubble can be given its speaker's name
     local recent = {}
+    local recentWrites = 0
+    local function Remember(text, who)
+        recent[text] = who
+        if not who then return end
+        recentWrites = recentWrites + 1
+        if recentWrites < 128 then return end
+        recentWrites = 0
+        local keys = {}
+        for k in pairs(recent) do keys[#keys + 1] = k end
+        if #keys <= 512 then return end
+        table.sort(keys, function(a,b) return recent[a].at > recent[b].at end)
+        for i = 513, #keys do recent[keys[i]] = nil end
+    end
     local said, saidN = {}, 0                               -- (14.0) when each speaker last said each line
     local count = {}                                        -- (14.0, bubble idea 98) and how many times in a row
     local ev = CreateFrame("Frame")
@@ -156,7 +169,7 @@ ns:NewModule("chatBubbles", function()
                      "CHAT_MSG_RAID_LEADER", "CHAT_MSG_MONSTER_SAY", "CHAT_MSG_MONSTER_YELL", "CHAT_MSG_MONSTER_PARTY",
                      "CHAT_MSG_EMOTE", "CHAT_MSG_TEXT_EMOTE", "CHAT_MSG_MONSTER_EMOTE",
                      "CHAT_MSG_GUILD", "CHAT_MSG_OFFICER", "CHAT_MSG_INSTANCE_CHAT", "CHAT_MSG_INSTANCE_CHAT_LEADER",
-                     "CHAT_MSG_BATTLEGROUND", "CHAT_MSG_BATTLEGROUND_LEADER", "CHAT_MSG_RAID_WARNING",
+                     "CHAT_MSG_RAID_WARNING",
                      "CHAT_MSG_WHISPER", "CHAT_MSG_MONSTER_WHISPER" }
     local FAR = { GUILD = true, OFFICER = true, INSTANCE_CHAT = true, INSTANCE_CHAT_LEADER = true, BATTLEGROUND = true,
                   BATTLEGROUND_LEADER = true, RAID_WARNING = true, WHISPER = true, MONSTER_WHISPER = true }
@@ -225,7 +238,15 @@ ns:NewModule("chatBubbles", function()
         count[key] = again and (count[key] or 1) + 1 or 1       -- (14.0, bubble idea 98) the second time, the third...
         saidN = saidN + 1
         if saidN > 200 then
-            for k, at in pairs(said) do if now - at > 60 then said[k], count[k] = nil, nil end end
+            local kept = {}
+            for k, at in pairs(said) do
+                if now - at > 60 then said[k], count[k] = nil, nil
+                else kept[#kept + 1] = k end
+            end
+            if #kept > 512 then
+                table.sort(kept, function(a,b) return said[a] > said[b] end)
+                for i = 513, #kept do said[kept[i]], count[kept[i]] = nil, nil end
+            end
             saidN = 0
         end
         local friend                                          -- (14.0, bubble idea 3) a friend or a guildmate
@@ -237,8 +258,8 @@ ns:NewModule("chatBubbles", function()
         local foreign = type(lang) == "string" and lang ~= "" and not ns:IsSecret(lang) and not (kind and kind:find("^MONSTER")) and not Knows(lang) and lang or nil
         if not MayNote(recent[text], kind, now) then return end
         local ignored = not (kind and kind:find("^MONSTER")) and Ignored(guid, sender)
-        recent[text] = { name = (sender:gsub("%-.*$", "")), class = class, at = now, kind = kind, again = again, friend = friend, foreign = foreign,
-                         count = count[key], ignored = ignored, emote = ns.BubbleEmoteIcon and ns.BubbleEmoteIcon(text, kind) or nil }
+        Remember(text, { name = (sender:gsub("%-.*$", "")), class = class, at = now, kind = kind, again = again, friend = friend, foreign = foreign,
+                         count = count[key], ignored = ignored, emote = ns.BubbleEmoteIcon and ns.BubbleEmoteIcon(text, kind) or nil })
         if not FAR[kind] and not ignored then ns.BubbleHeardLine(sender:gsub("%-.*$", ""), text, kind) end
         if (kind == "PARTY" or kind == "PARTY_LEADER") and ns.db.bubbleParty == true and not ignored and not ns.BubbleMuted(sender)
            and ns.BubblePartyLine and ns.BubblePartyIndex then                  -- (14.0, bubble idea 43)
@@ -1501,9 +1522,9 @@ ns:NewModule("chatBubbles", function()
     end
 
     local anyHidden = false                                 -- (14.0) a bubble on screen is hidden by us right now
-    local function Style(bubble)
+    local function Style(bubble, resolvedHolder)
         if type(bubble) ~= "table" or (bubble.IsForbidden and bubble:IsForbidden()) then return end
-        local holder = bubble.GetChildren and bubble:GetChildren()        -- newer clients keep the art on a child frame
+        local holder = resolvedHolder or (bubble.GetChildren and bubble:GetChildren())        -- newer clients keep the art on a child frame
         if type(holder) ~= "table" or not holder.GetRegions then holder = bubble end
         if holder.IsForbidden and holder:IsForbidden() then return end
         local str = holder.suiString or FindString(holder)
@@ -1577,7 +1598,7 @@ ns:NewModule("chatBubbles", function()
                     clean = RepeatMark(clean ~= "" and clean or base, who.count)
                 end
                 if clean ~= text and clean ~= "" then
-                    if who then recent[clean] = who end
+                    if who then Remember(clean, who) end
                     pcall(str.SetText, str, clean)
                     text = clean
                 end
@@ -1810,7 +1831,7 @@ ns:NewModule("chatBubbles", function()
     function ns:BubbleHeard(text, name, class, kind, more)
         local who = name and { name = name, class = class, at = GetTime(), kind = kind } or nil
         if who and type(more) == "table" then for k, v in pairs(more) do who[k] = v end end
-        recent[text] = who
+        Remember(text, who)
         return who
     end
 
@@ -1866,7 +1887,7 @@ ns:NewModule("chatBubbles", function()
     local function HolderOf(bubble)
         if type(bubble) ~= "table" then return nil end
         local okF, forbidden = pcall(function() return bubble.IsForbidden and bubble:IsForbidden() end)
-        if not okF or forbidden == true then return nil end
+        if not okF or ns:IsSecret(forbidden) or forbidden == true then return nil end
         local ok, holder = pcall(function() return bubble.GetChildren and bubble:GetChildren() end)
         if not ok or type(holder) ~= "table" or not holder.GetRegions then holder = bubble end
         return holder
@@ -1909,19 +1930,24 @@ ns:NewModule("chatBubbles", function()
         threadsUp = #pairsOf > 0
     end
 
+    local held, items, holders = {}, {}, {}
     local function Poll()
         if GetTime() > awakeUntil and not anyHidden and not threadsUp then return end  -- (14.0: awake while a bubble on screen is hidden, to bring it back)
+        local started = ns.VisualProfileBegin and ns.VisualProfileBegin()
         anyHidden = false
         local ok, list = pcall(CB.GetAllChatBubbles, false)          -- false: skip the ones the game has locked
-        if not ok or type(list) ~= "table" then return end
+        if not ok or type(list) ~= "table" or ns:IsSecret(list) then return end
         -- (14.0, bubble idea 76) at most bubbleMax at once: the older ones are hidden
         local max = tonumber(ns.db.bubbleMax) or 0
-        local held = {}
+        for k in pairs(held) do held[k] = nil end
+        for k in pairs(items) do items[k] = nil end
+        for k in pairs(holders) do holders[k] = nil end
         for _, bubble in pairs(list) do
             local h = HolderOf(bubble)
+            if h then holders[bubble] = h end
             if h then
                 local okS, shown = pcall(h.IsVisible, h)
-                if max > 0 and rawget(h, "suiSeenAt") and rawget(h, "suiGoneOwn") ~= true and okS and shown then held[#held + 1] = h end
+                if max > 0 and rawget(h, "suiSeenAt") and rawget(h, "suiGoneOwn") ~= true and okS and ns.Yes(shown) then held[#held + 1] = h end
                 if max <= 0 and rawget(h, "suiOver") then h.suiOver = nil end
             end
         end
@@ -1929,20 +1955,26 @@ ns:NewModule("chatBubbles", function()
             local over = ns.BubbleOverLimit(held, max)
             for _, h in ipairs(held) do h.suiOver = over[h] or nil end
         end
-        for _, bubble in pairs(list) do pcall(Style, bubble) end
+        for bubble, h in pairs(holders) do pcall(Style, bubble, h) end
         -- (14.0, bubble idea 19) who answers whom, among the bubbles that show
-        local items = {}
         if ns.db.bubbleThreads ~= false then
-            for _, bubble in pairs(list) do
-                local h = HolderOf(bubble)
+            for _, h in pairs(holders) do
                 local okS, shown = false, false
                 if h then okS, shown = pcall(h.IsVisible, h) end
-                if h and okS and shown and (tonumber(rawget(h, "suiAlphaWant")) or 0) > 0.3 and type(rawget(h, "suiSpeaker")) == "string" then
+                if h and okS and ns.Yes(shown) and (tonumber(rawget(h, "suiAlphaWant")) or 0) > 0.3 and type(rawget(h, "suiSpeaker")) == "string" then
                     items[#items + 1] = { holder = h, name = h.suiSpeaker, words = rawget(h, "suiWords"), seen = rawget(h, "suiSeenAt") }
                 end
             end
         end
+        if #items > 64 then
+            table.sort(items, function(a,b) return (a.seen or 0) > (b.seen or 0) end)
+            for i = #items, 65, -1 do items[i] = nil end
+        end
         if #items > 1 or threadsUp then DrawThreads(items) end
+        for k in pairs(held) do held[k] = nil end
+        for k in pairs(items) do items[k] = nil end
+        for k in pairs(holders) do holders[k] = nil end
+        if started and ns.VisualProfileEnd then ns.VisualProfileEnd("Chat bubbles", started) end
     end
     ns.BubblePoll = Poll
     ns:Every(0.1, "Chat bubbles", Poll)

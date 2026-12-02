@@ -526,6 +526,7 @@ function ns:OnTheme(fn) themeHooks[#themeHooks + 1] = fn end
 
 -- Re-apply every remembered color and font, then let modules refresh what they draw themselves.
 function ns:Repaint()
+    local started = ns.VisualProfileBegin and ns.VisualProfileBegin()
     local memo = (paintedGen ~= lookGen) and {} or nil      -- (a look was set since: each frame's found again, once)
     paintedGen = lookGen
     for obj, list in pairs(painted) do
@@ -553,12 +554,18 @@ function ns:Repaint()
         if memo then lookKey[fs] = FindLook(fs, memo) end
         if not rawget(fs, "suiFamily") then
             local face, flags = FaceOf(fs, e[2])
-            pcall(fs.SetFont, fs, face, e[1] * (ns.fontScale or 1), flags)
+            local size = e[1] * (ns.fontScale or 1)
+            local ok, oldFace, oldSize, oldFlags = pcall(function() return fs:GetFont() end)
+            if not ok or ns:IsSecret(oldFace) or ns:IsSecret(oldSize) or ns:IsSecret(oldFlags)
+                or oldFace ~= face or not Near(oldSize, size) or (oldFlags or "") ~= (flags or "") then
+                pcall(fs.SetFont, fs, face, size, flags)
+            end
         end
         local fit = rawget(fs, "suiFit")
         if fit then pcall(fit) end                               -- (a button's label: fitted again at the new size)
     end
     for _, fn in ipairs(themeHooks) do pcall(fn) end
+    if started and ns.VisualProfileEnd then ns.VisualProfileEnd("Theme repaint", started) end
 end
 
 -- Four thin textures forming a rectangle outline; inset < 0 draws outside the frame.

@@ -485,10 +485,12 @@ function ns.CharThemeLogin()
     local mine = ns:CharTheme()
     local db = ns.db
     if not (mine and db) or ns.charThemeShared then return nil end
-    ns.charThemeShared = { db.theme, db.accent, db.themeHome }
+    local key, accent = ns.OwnThemePair(db)
+    ns.charThemeShared = { key, accent, db.themeHome, db.themeHomeAccent }
     db.theme = mine[1]
     db.accent = type(mine[2]) == "string" and mine[2] or (ns.themes[mine[1]].accent or db.accent)
-    if db.themeHome ~= nil then db.themeHome = mine[1] end
+    if db.themeHome ~= nil then db.themeHome, db.themeHomeAccent = mine[1], db.accent end
+    db.themeBeforeRule, db.themeRuleWorn, db.themeBeforeSeason, db.accentBeforeSeason = nil, nil, nil, nil
     return mine[1]
 end
 -- A theme picked while this character has its own: that becomes its own.
@@ -499,13 +501,19 @@ function ns.NoteCharTheme()
     mine[1], mine[2] = db.theme, db.accent
 end
 -- The theme this character would come back to (not a holiday's, not a place's).
-local function OwnNow()
-    local db = ns.db
-    local key = db.theme
+-- Resolve the permanent pair without persisting an automatic override.
+function ns.OwnThemePair(db)
+    db = db or ns.db
+    local key, accent = db.theme, db.accent
+    local function take(k, a)
+        if type(k) == "string" and ns.themes[k] then key, accent = k, a or ns.themes[k].accent or accent end
+    end
     local t = key and ns.themes[key]
-    if t and t.season and type(db.themeBeforeSeason) == "string" and ns.themes[db.themeBeforeSeason] then key = db.themeBeforeSeason end
-    if db.themeByPlace and type(db.themeHome) == "string" and ns.themes[db.themeHome] then key = db.themeHome end
-    return key
+    if t and t.season then take(db.themeBeforeSeason, db.accentBeforeSeason) end
+    local before = db.themeBeforeRule
+    if key == db.themeRuleWorn and type(before) == "table" then take(before[1], before[2]) end
+    if db.themeByPlace then take(db.themeHome, db.themeHomeAccent or (db.themeHome == key and accent or nil)) end
+    return key, accent
 end
 -- Logging out (or /reload): the profile's own theme back, this character's kept for next time.
 function ns.CharThemeLogout()
@@ -513,9 +521,10 @@ function ns.CharThemeLogout()
     local shared = ns.charThemeShared
     local db = ns.db
     if not (mine and shared and db) then return false end
-    mine[1] = OwnNow() or mine[1]
-    mine[2] = db.accent
-    db.theme, db.accent, db.themeHome = shared[1], shared[2], shared[3]
+    local key, accent = ns.OwnThemePair(db)
+    mine[1], mine[2] = key or mine[1], accent or mine[2]
+    db.theme, db.accent, db.themeHome, db.themeHomeAccent = shared[1], shared[2], shared[3], shared[4]
+    db.themeBeforeRule, db.themeRuleWorn, db.themeBeforeSeason, db.accentBeforeSeason = nil, nil, nil, nil
     ns.charThemeShared = nil
     return true
 end
@@ -530,13 +539,14 @@ function ns:ToggleCharTheme()
         root.charThemes[me] = nil
         local shared = ns.charThemeShared
         ns.charThemeShared = nil
-        if shared and type(shared[1]) == "string" and ns.themes[shared[1]] and shared[1] ~= db.theme then
+        if shared and type(shared[1]) == "string" and ns.themes[shared[1]] and (shared[1] ~= db.theme or shared[2] ~= db.accent) then
             return false, ns:UseTheme(shared[1], shared[2])
         end
         return false
     end
-    root.charThemes[me] = { OwnNow() or db.theme or "SMOKE", db.accent }
-    ns.charThemeShared = { db.theme, db.accent, db.themeHome }
+    local key, accent = ns.OwnThemePair(db)
+    root.charThemes[me] = { key or db.theme or "SMOKE", accent }
+    ns.charThemeShared = { key, accent, db.themeHome, db.themeHomeAccent }
     return true
 end
 do

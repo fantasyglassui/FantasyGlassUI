@@ -807,8 +807,8 @@ local function BuildLook(page)
         picker.mpShare = (UnitPower and UnitPowerMax and Share(UnitPower, UnitPowerMax)) or 0.51
         return picker.hpShare, picker.mpShare
     end
+    local function V(x, col, a) x:SetVertexColor(col[1], col[2], col[3], a or 1) end
     PaintSample = function(X, c, key)
-        local function V(x, col, a) x:SetVertexColor(col[1], col[2], col[3], a or 1) end
         local a2 = (ns.Accent2Color and ns.Accent2Color(key, ns.themes[key] and ns.themes[key].accent, c.accent)) or c.accent
         V(X.edge, c.border); V(X.fill, c.bg); V(X.portEdge, c.border); V(X.port, c.plate)
         V(X.hpBack, c.border, 0.55); V(X.hp, c.accent); V(X.mpBack, c.border, 0.55); V(X.mp, a2, 0.85)      -- (14.0: the accent's partner)
@@ -887,7 +887,7 @@ local function BuildLook(page)
         if other then
             local o = other
             V(C.edge, o.border); V(C.fill, o.bg); V(C.split, c.border)
-            V(C.hpBack, o.border, 0.55); V(C.hp, o.accent); V(C.mpBack, o.border, 0.55); V(C.mp, o.accent, 0.6)
+            V(C.hpBack, o.border, 0.55); V(C.hp, o.accent); V(C.mpBack, o.border, 0.55); V(C.mp, (ns.Accent2Color and ns.Accent2Color(picker.compare, ns.themes[picker.compare].accent, o.accent)) or o.accent, 0.85)
             V(C.plateEdge, o.border); V(C.plate, o.plate)
             C.who:SetText(ns:ThemeName(picker.compare, "short"))
             C.who:SetTextColor(o.accent[1], o.accent[2], o.accent[3])

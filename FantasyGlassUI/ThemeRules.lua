@@ -205,12 +205,20 @@ local function Wear(key, accent)
     local back, recent = db.themeBefore, nil
     if type(db.recentThemes) == "table" then recent = { unpack(db.recentThemes) } end
     local was = ns.placeSwitching
+    local previous, previousAccent = db.theme, db.accent
     ns.placeSwitching = true
-    pcall(ns.UseTheme, ns, key, accent)
+    local ok = pcall(ns.UseTheme, ns, key, accent)
     ns.placeSwitching = was
     db.themeBefore, db.recentThemes = back, recent
+    if not ok or db.theme ~= key then
+        db.theme, db.accent = previous, previousAccent
+        if ns.Retheme then pcall(ns.Retheme, ns) end
+        ns.themeRuleWhy = { "Theme change failed; previous settings restored." }
+        return false
+    end
     local page = ns.lookPage                                    -- (the picker, if it is open, follows)
     if page and type(page.Refresh) == "function" then pcall(page.Refresh) end
+    return true
 end
 -- Your own theme again (or the place's, with Theme by place on).
 local function Restore()
@@ -221,14 +229,21 @@ local function Restore()
     if db.themeByPlace and ns.ApplyPlaceTheme then
         local ok, did = pcall(ns.ApplyPlaceTheme, ns)           -- (no rule holds any more: the place may choose)
         if ok and did then return true end
-        if type(db.themeHome) == "string" and db.themeHome == db.theme then return false end
+        if type(db.themeHome) == "string" and db.themeHome == db.theme and (not db.themeHomeAccent or db.themeHomeAccent == db.accent) then return false end
     end
     local key = type(before) == "table" and before[1]
-    if type(key) ~= "string" or not ns.themes[key] or key == db.theme then return false end
-    Wear(key, type(before[2]) == "string" and before[2] or nil)
-    return true
+    if type(key) ~= "string" or not ns.themes[key] or (key == db.theme and before[2] == db.accent) then return false end
+    if Wear(key, type(before[2]) == "string" and before[2] or nil) then return true end
+    db.themeRuleWorn, db.themeBeforeRule = worn, before
+    return false
 end
 
+function ns.HolidayThemeActive()
+    local db = ns.db
+    if not (db and db.seasonalThemes) then return false end
+    local ok, m, d = pcall(function() return tonumber(date("%m")), tonumber(date("%d")) end)
+    return ok and m and d and ns.SeasonTheme(ns.SeasonOn(m, d)) ~= nil or false
+end
 local function Evaluate()
     local db = ns.db
     if ns.Yes(InCombatLockdown and InCombatLockdown()) then
@@ -242,7 +257,7 @@ local function Evaluate()
     if db.seasonalThemes and state.month and ns.SeasonTheme(ns.SeasonOn(state.month, state.monthDay)) then
         local worn, before = db.themeRuleWorn, db.themeBeforeRule
         if worn and db.theme ~= worn then
-            if db.themeBeforeSeason == worn and type(before) == "table" and ns.themes[before[1] or ""] then db.themeBeforeSeason = before[1] end
+            if db.themeBeforeSeason == worn and type(before) == "table" and ns.themes[before[1] or ""] then db.themeBeforeSeason, db.accentBeforeSeason = before[1], before[2] end
             db.themeRuleWorn, db.themeBeforeRule = nil, nil
         end
         ns.themeRuleHeld, ns.themeRuleYield = nil, nil
@@ -274,10 +289,12 @@ local function Evaluate()
     end
     ns.themeRuleWhy = { "Rule %d holds: %s. Wearing %s.", i, ns:ThemeRuleText(list[i], state), ns:ThemeName(key, "plain") }
     if db.theme == key then return false end
+    local previousWorn, previousBefore = db.themeRuleWorn, db.themeBeforeRule
     if not db.themeRuleWorn then db.themeBeforeRule = { db.theme, db.accent } end
     db.themeRuleWorn = key
-    Wear(key)
-    return true
+    if Wear(key) then return true end
+    db.themeRuleWorn, db.themeBeforeRule = previousWorn, previousBefore
+    return false
 end
 -- Looks at the rules and wears what they say. Returns true when the theme changed.
 function ns:ApplyThemeRules()
@@ -285,6 +302,19 @@ function ns:ApplyThemeRules()
     local ok, did = pcall(Evaluate)
     ns.themeRuleSeen = ns.db.theme
     return ok and did or false
+end
+
+-- Event bursts from both automatic sources share one pass. Explicit user actions stay synchronous.
+local queued = false
+function ns:QueueAutomaticThemes()
+    if queued then return end
+    queued = true
+    ns:After(0.05, function()
+        queued = false
+        if not ns.db then return end
+        if ns.db.themeRules or ns.db.themeRuleWorn then ns:ApplyThemeRules() end
+        if ns.db.themeByPlace and ns.ApplyPlaceTheme and not ns.HolidayThemeActive() then ns:ApplyPlaceTheme() end
+    end)
 end
 
 -- /fgui themerules: the rules in their order, which one holds now, and why.
@@ -326,14 +356,14 @@ do
     ev:SetScript("OnEvent", ns:Guard("Theme rules", function(_, event)
         if not (ns.db and (ns.db.themeRules or ns.db.themeRuleWorn)) then return end
         if event == "PLAYER_REGEN_ENABLED" then
-            if ns.themeRulePending then ns:ApplyThemeRules() end
+            if ns.themeRulePending then ns:QueueAutomaticThemes() end
             return
         end
         if event == "PLAYER_LEVEL_UP" then
             ns.themeRuleLevelUntil = (type(GetTime) == "function" and GetTime() or 0) + 60
-            ns:After(61, function() if ns.db and ns.db.themeRules then ns:ApplyThemeRules() end end)
+            ns:After(61, function() if ns.db and ns.db.themeRules then ns:QueueAutomaticThemes() end end)
         end
-        ns:ApplyThemeRules()
+        ns:QueueAutomaticThemes()
     end))
     -- the clock and the calendar have no event: a look once a minute, and a switch only when night, day or the date turned
     ns:Every(60, "Theme rules", function()
@@ -342,7 +372,7 @@ do
         local mark = tostring(s.hour ~= nil and ns.IsNight(s.hour, s.nightFrom, s.nightTo)) .. ":" .. tostring(s.day)
         if mark ~= ns.themeRuleClock then
             ns.themeRuleClock = mark
-            ns:ApplyThemeRules()
+            ns:QueueAutomaticThemes()
         end
     end)
 end

@@ -169,6 +169,7 @@ function ns:ApplyStarcut()
     end
     if ns.ApplyStarcutScope then pcall(ns.ApplyStarcutScope, ns) end
     ns:ApplyFrameStyle()
+    if ns.StarcutFacetTick then ns.StarcutFacetTick() end
     return true
 end
 

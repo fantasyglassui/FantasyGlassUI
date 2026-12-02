@@ -76,7 +76,7 @@ ns.settingRows = {
                     names = { theme = "As the theme", GLASS = "Glass", FANTASY = "Fantasy", CELESTIAL = "Celestial" },
                     desc = "The shape chat bubbles are drawn in: Glass, Fantasy or Celestial, apart from the rest of the UI. Their colors stay your theme's." },
     bubbleAlpha = { kind = "slider", label = "Chat bubble background %", min = 20, max = 100, step = 5, desc = "How solid the pane behind a chat bubble's words is. The rim and the words stay as they are." },
-    starcutMotionSpeed = { kind = "slider", label = "Starcut animation speed %", min = 50, max = 200, step = 25, default = 100,
+    starcutMotionSpeed = { kind = "slider", label = "Starcut animation speed %", min = 50, max = 200, step = 25, default = 100, apply = After("StarcutFacetTick"),
                            desc = "How fast the Starcut animations play. 100 is as they came, 200 twice as fast, 50 half as fast." },     -- (14.0)
     infobarBg = { kind = "slider", label = "Info bar background %", min = 0, max = 100, step = 5, apply = After("ApplyInfoBarBg"), desc = "How dark the info bar's background is. 0 is none." },
     panelAlpha = { kind = "slider", label = "HUD panel opacity %", min = 40, max = 100, step = 2, apply = After("Retheme"), desc = "How solid the panels on your screen are: unit frames, bars, minimap." },

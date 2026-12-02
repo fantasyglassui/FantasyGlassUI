@@ -1249,7 +1249,9 @@ local function UpdateInfo(f)
     if f.showcase == true then return end
     local u = f.unit
     f.health:SetStatusBarColor(ns.ThemeBar(UnitColor(u)))
-    f.name:SetText(ns.SafeUnitName(u, UnitName(u) or ""))      -- (14.0: "You" in streamer mode)
+    local name = ns.SafeUnitName(u, UnitName(u) or "")
+    local shown = f.name:GetText()
+    if Secret(name) or Secret(shown) or name ~= shown then f.name:SetText(name) end      -- (14.0: "You" in streamer mode)
     if f.level then
         local lvl = UnitLevel(u)
         if Secret(lvl) then
@@ -2062,18 +2064,21 @@ ns:NewModule("unitFrames", function()
 
     -- target-of-target (and the focus's target) get no events of their own: refresh them a few times a second
     local tacc = 0
+    local polled = { tot, focusTarget or false }
     local poll = CreateFrame("Frame")
     poll:SetScript("OnUpdate", ns:Guard("Unit frames", function(_, e)
         tacc = tacc + e
         if tacc < 0.25 then return end
         tacc = 0
-        for _, f in ipairs({ tot, focusTarget or false }) do
+        local started = ns.VisualProfileBegin and ns.VisualProfileBegin()
+        for _, f in ipairs(polled) do
             if f and f:IsShown() then
                 UpdateInfo(f); UpdateHealth(f)
                 local key = ScVitalsKey(f.unit)                -- (14.0: a new unit there: its picture in the diamond)
                 if key ~= f.scPictureKey then f.scPictureKey = key; pcall(UpdatePortrait, f) end
             end
         end
+        if started and ns.VisualProfileEnd then ns.VisualProfileEnd("Target-of-target refresh", started) end
     end))
 
     -- Combo points: a five-segment bar that takes the raw value

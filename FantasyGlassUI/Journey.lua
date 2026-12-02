@@ -415,34 +415,45 @@ function ns:ApplyPlaceTheme(force)
     if not ns.db or not ns.db.themeByPlace then ns.placeState = "off"; return false end
     if ns.Yes(InCombatLockdown and InCombatLockdown()) then ns.placePending = true; return false end
     ns.placePending = nil
+    if ns.HolidayThemeActive and ns.HolidayThemeActive() then ns.placeState = "holiday theme"; return false end
     if ns.db.themeRules and ns.themeRuleHeld then ns.placeState = "a theme rule holds (/fgui themerules)"; return false end   -- (14.0) ThemeRules.lua
     local ok, kind = pcall(function() return select(2, IsInInstance()) end)
     local place = ns.PlaceNow(ok and not Secret(kind) and kind or nil, ns.Yes(IsResting and IsResting()))
     local places = type(ns.db.placeThemes) == "table" and ns.db.placeThemes or {}
-    if not ns.db.themeHome then ns.db.themeHome = ns.db.theme end
+    if not ns.db.themeHome then
+        local key, accent = ns.db.theme, ns.db.accent
+        if ns.OwnThemePair then key, accent = ns.OwnThemePair(ns.db) end
+        ns.db.themeHome, ns.db.themeHomeAccent = key, accent
+    end
     local want = ns.PlaceTheme(places, place, ns.db.themeHome)
     local t = want and ns.themes[want]
     ns.placeState = place .. ": " .. tostring(t and t.name or "your own choice")
-    if not t or want == ns.db.theme then return false end
+    local accent = want == ns.db.themeHome and ns.db.themeHomeAccent or (t and t.accent)
+    if not t or (want == ns.db.theme and (not accent or accent == ns.db.accent)) then return false end
     if (t.style or "FANTASY") ~= (ns.style or "FANTASY") then
         ns.placeState = ns.placeState .. " (not switched: the other family needs a /reload)"
         return false
     end
+    local previous, previousAccent, switching = ns.db.theme, ns.db.accent, ns.placeSwitching
     ns.placeSwitching = true
     ns.db.theme = want
-    ns.db.accent = t.accent or ns.db.accent
-    pcall(ns.Retheme, ns)
-    ns.placeSwitching = nil
-    return true
+    ns.db.accent = accent or ns.db.accent
+    local ok = pcall(ns.Retheme, ns)
+    ns.placeSwitching = switching
+    if ok then ns.themeRuleSeen = ns.db.theme
+    else ns.db.theme, ns.db.accent = previous, previousAccent; pcall(ns.Retheme, ns) end
+    return ok
 end
 -- The theme you pick yourself is the one "everywhere else" falls back to.
-function ns:NoteHomeTheme() if not ns.placeSwitching and ns.db then ns.db.themeHome = ns.db.theme end end
+function ns:NoteHomeTheme() if not ns.placeSwitching and ns.db then ns.db.themeHome, ns.db.themeHomeAccent = ns.db.theme, ns.db.accent end end
 do
     local ev = CreateFrame("Frame")
     for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "PLAYER_UPDATE_RESTING", "PLAYER_REGEN_ENABLED" }) do pcall(ev.RegisterEvent, ev, e) end
     ev:SetScript("OnEvent", ns:Guard("Theme by place", function(_, event)
         if event == "PLAYER_REGEN_ENABLED" and not ns.placePending then return end
-        if ns.db and ns.db.themeByPlace then ns:ApplyPlaceTheme() end
+        if ns.db and ns.db.themeByPlace then
+            if ns.QueueAutomaticThemes then ns:QueueAutomaticThemes() else ns:ApplyPlaceTheme() end
+        end
     end))
 end
 

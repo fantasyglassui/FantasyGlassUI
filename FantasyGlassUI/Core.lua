@@ -1818,6 +1818,10 @@ function ns:UseTheme(key, accent)
     local t = key and ns.themes[key]
     if not (t and ns.db) then return nil end
     local was = ns.db.theme or "SMOKE"
+    if not ns.placeSwitching and ns.themeRuleHeld then
+        ns.themeRuleYield = ns.themeRuleHeld
+        ns.db.themeRuleWorn, ns.db.themeBeforeRule = nil, nil
+    end
     if was ~= key then ns.db.themeBefore = { was, ns.db.accent } end
     ns.db.theme = key
     ns.db.accent = accent or t.accent or ns.db.accent
@@ -1949,19 +1953,31 @@ function ns:CheckSeason(month, day)
     local key = ns.db.seasonalThemes and ns.SeasonTheme(ns.SeasonOn(month, day)) or nil
     if key then
         if ns.db.theme ~= key then
-            if not (cur and cur.season) then ns.db.themeBeforeSeason = ns.db.theme end
+            if not (cur and cur.season) then
+                local before = ns.db.themeBeforeRule
+                if ns.db.theme == ns.db.themeRuleWorn and type(before) == "table" and ns.themes[before[1] or ""] then
+                    ns.db.themeBeforeSeason, ns.db.accentBeforeSeason = before[1], before[2]
+                    ns.db.themeRuleWorn, ns.db.themeBeforeRule = nil, nil
+                else
+                    ns.db.themeBeforeSeason, ns.db.accentBeforeSeason = ns.db.theme, ns.db.accent
+                end
+            end
             ns.db.theme, ns.db.accent = key, ns.themes[key].accent or ns.db.accent
         end
     elseif ns.db.themeBeforeSeason then
         if cur and cur.season and ns.themes[ns.db.themeBeforeSeason] then
             ns.db.theme = ns.db.themeBeforeSeason
-            ns.db.accent = ns.themes[ns.db.theme].accent or ns.db.accent
+            ns.db.accent = ns.db.accentBeforeSeason or ns.themes[ns.db.theme].accent or ns.db.accent
         end
-        ns.db.themeBeforeSeason = nil
+        ns.db.themeBeforeSeason, ns.db.accentBeforeSeason = nil, nil
     end
     return key
 end
-function ns:ApplySeasonalThemes() ns:CheckSeason(); if ns.Retheme then ns:Retheme() end end
+function ns:ApplySeasonalThemes()
+    ns:CheckSeason()
+    if ns.Retheme then ns:Retheme() end
+    if ns.QueueAutomaticThemes then ns:QueueAutomaticThemes() end
+end
 
 function ns:ApplyTheme()
     ns:PreloadFonts()
