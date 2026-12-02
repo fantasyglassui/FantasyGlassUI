@@ -10890,6 +10890,151 @@ try("14.0: your name said in a bubble is lit in your accent, whole words only, a
     if m4 or l4 ~= "hey dusty" then error("off still lit it") end
     env.UnitName = realName
 end)
+try("14.0: a chat bubble has a shape for each theme family, and a holiday theme's mark; off with one switch", function()
+    if type(ns.BubbleShape) ~= "function" or type(ns.BubbleSeason) ~= "function" then error("no ns.BubbleShape or ns.BubbleSeason") end
+    if ns.defaults.bubbleShapes ~= true then error("the shapes are on by default") end
+    local keepStyle, keepTheme, keepOn = ns.style, ns.db.theme, ns.db.bubbleShapes
+    local got = {}
+    ns.db.bubbleShapes = true
+    for _, style in ipairs({ "GLASS", "FANTASY", "CELESTIAL" }) do ns.style = style; got[style] = ns.BubbleShape() end
+    ns.db.theme = "S_HALLOW"; got.hallow = ns.BubbleSeason()
+    ns.db.theme = "S_WINTERVEIL"; got.winter = ns.BubbleSeason()
+    ns.db.theme = "ROYAL"; got.plain = ns.BubbleSeason()
+    local seasons, marks = 0, {}
+    for key, t in pairs(ns.themes) do
+        if type(t) == "table" and t.season then
+            ns.db.theme = key
+            local m = ns.BubbleSeason()
+            seasons = seasons + 1
+            if m and m >= 1 and m <= 8 and not marks[m] then marks[m] = true else got.badSeason = key end
+        end
+    end
+    ns.db.bubbleShapes = false
+    ns.db.theme = "S_HALLOW"; got.off, got.offSeason = ns.BubbleShape(), ns.BubbleSeason()
+    ns.style, ns.db.theme, ns.db.bubbleShapes = keepStyle, keepTheme, keepOn
+    if got.GLASS ~= "frost" or got.FANTASY ~= "scroll" or got.CELESTIAL ~= "starry" then error("frost on Glass, a scroll on Fantasy, stars on Celestial") end
+    if got.hallow ~= 3 or got.winter ~= 4 or got.plain ~= nil then error("Hallow's End is the pumpkin, Winter Veil the snowflake, a plain theme has no mark") end
+    if seasons < 7 or got.badSeason then error("every holiday theme has a mark of its own: " .. tostring(got.badSeason)) end
+    if got.off ~= nil or got.offSeason ~= nil then error("switched off, there is no shape and no mark") end
+end)
+try("14.0: an emote's bubble knows the commonest emotes by a word of the line, and only for emotes", function()
+    if type(ns.BubbleEmoteIcon) ~= "function" then error("no ns.BubbleEmoteIcon") end
+    local want = { ["Borin waves at you."] = 1, ["Borin laughs."] = 2, ["Borin cheers at you."] = 3, ["Borin dances with you."] = 4,
+                   ["Borin cries."] = 5, ["Borin blows you a kiss."] = 6, ["Borin falls asleep. Zzzzzzz."] = 7, ["Borin growls at you."] = 8,
+                   ["Borin winkt Euch zu."] = 1, ["Borin danse avec vous."] = 4, ["Borin llora."] = 5 }
+    for line, n in pairs(want) do
+        if ns.BubbleEmoteIcon(line, "TEXT_EMOTE") ~= n then error(line .. " -> " .. tostring(ns.BubbleEmoteIcon(line, "TEXT_EMOTE"))) end
+    end
+    if ns.BubbleEmoteIcon("Borin waves at you.", "SAY") ~= nil or ns.BubbleEmoteIcon("wave", "YELL") ~= nil then error("speech is not an emote") end
+    if ns.BubbleEmoteIcon("Borin checks his gloves.", "EMOTE") ~= nil then error("a word inside another word is not it") end
+    if ns.BubbleEmoteIcon(nil, "EMOTE") ~= nil or ns.BubbleEmoteIcon("Borin nods.", "EMOTE") ~= nil then error("an emote we have no picture for") end
+    if ns.defaults.bubbleEmoteIcons ~= true then error("emote pictures are on by default") end
+end)
+try("14.0: on a bubble's name tab a friend has a small heart and a guildmate a small crest; the target is told by name", function()
+    if type(ns.BubbleFriendMark) ~= "function" or type(ns.BubbleIsTarget) ~= "function" then error("no ns.BubbleFriendMark or ns.BubbleIsTarget") end
+    local keep = ns.db.bubbleFriends
+    ns.db.bubbleFriends = true
+    local heart, crest, none = ns.BubbleFriendMark("friend"), ns.BubbleFriendMark("guild"), ns.BubbleFriendMark(nil)
+    ns.db.bubbleFriends = false
+    local off = ns.BubbleFriendMark("friend")
+    ns.db.bubbleFriends = keep
+    if not heart:find("bubble\\heart.tga", 1, true) or not crest:find("bubble\\crest.tga", 1, true) then error("a heart and a crest: " .. heart .. " " .. crest) end
+    if heart:find("sparkle", 1, true) or crest:find("sparkle", 1, true) then error("the same star for both") end
+    if none ~= "" or off ~= "" then error("no mark for a stranger, or with the switch off") end
+    local realName = env.UnitName
+    env.UnitName = function(unit) if unit == "target" then return "Vexa" end return "Dusty" end
+    local yes, no, blank = ns.BubbleIsTarget("Vexa"), ns.BubbleIsTarget("Borin"), ns.BubbleIsTarget(nil)
+    env.UnitName = function() return nil end
+    local nobody = ns.BubbleIsTarget("Vexa")
+    env.UnitName = realName
+    if not yes or no or blank or nobody then error("only the one you have targeted, by name") end
+    if ns.defaults.bubbleTarget ~= true then error("the target's glint is on by default") end
+end)
+try("14.0: with the sound pack on, a yell or a boss's line in a bubble plays the family's soft sound, one in 3 seconds", function()
+    if type(ns.BubbleSoundDue) ~= "function" or type(ns.SoundPackOwn) ~= "function" or type(ns.PlayPackSound) ~= "function" then error("no bubble sound hooks") end
+    local keepPack, keepOn, keepStyle = ns.db.soundPack, ns.db.bubbleSound, ns.style
+    local played, realFile = {}, env.PlaySoundFile
+    env.PlaySoundFile = function(f, ch) played[#played + 1] = f .. "|" .. tostring(ch); return true end
+    local got = {}
+    ns.db.soundPack, ns.db.bubbleSound = false, true
+    got.packOff = ns.BubbleSoundDue("YELL", 1000) or ns.SoundPackOwn("yell") ~= nil or ns.PlayPackSound("yell")
+    ns.db.soundPack = true
+    got.say = ns.BubbleSoundDue("SAY", 2000)
+    got.first = ns.BubbleSoundDue("YELL", 2000)
+    got.soon = ns.BubbleSoundDue("MONSTER_YELL", 2002.5)
+    got.later = ns.BubbleSoundDue("MONSTER_YELL", 2003.5)
+    ns.db.bubbleSound = false
+    got.switchOff = ns.BubbleSoundDue("YELL", 3000)
+    ns.db.bubbleSound = true
+    for _, style in ipairs({ "GLASS", "FANTASY", "CELESTIAL" }) do ns.style = style; got[style] = ns.SoundPackOwn("yell") end
+    got.other = ns.SoundPackOwn("click")
+    got.played = ns.PlayPackSound("yell")
+    ns.BubbleSoundDue("YELL", 0)                                -- (the clock of this test is not the game's: start over)
+    env.PlaySoundFile = realFile
+    ns.db.soundPack, ns.db.bubbleSound, ns.style = keepPack, keepOn, keepStyle
+    if got.packOff then error("with the sound pack off there is no sound") end
+    if got.say or not got.first or got.soon or not got.later then error("a yell sounds, a say does not, and not twice within 3 seconds") end
+    if got.switchOff then error("bubbleSound off still sounds") end
+    if not (got.GLASS:find("glass_yell.ogg", 1, true) and got.FANTASY:find("fantasy_yell.ogg", 1, true) and got.CELESTIAL:find("celestial_yell.ogg", 1, true)) then error("each family has its own yell sound") end
+    if got.other ~= nil then error("only the pack's own kinds") end
+    if not got.played or #played ~= 1 or not played[1]:find("celestial_yell.ogg|SFX", 1, true) then error("played on the effects channel: " .. tostring(played[1])) end
+end)
+try("14.0: high-contrast bubbles follow the high-contrast themes and the color-blind setting", function()
+    if type(ns.BubbleHighContrast) ~= "function" or type(ns.BubbleSignalRGB) ~= "function" or type(ns.BubbleShadowRGB) ~= "function" then error("no high-contrast hooks") end
+    local keepTheme, keepBlind = ns.db.theme, ns.db.colorblind
+    local got = {}
+    ns.db.colorblind = false
+    ns.db.theme = "ROYAL"; got.plain = ns.BubbleHighContrast()
+    got.r, got.g, got.b = ns.BubbleSignalRGB("bad", 1, 0.15, 0.1)
+    for _, key in ipairs({ "CONTRAST", "FCONTRAST", "C_CONTRAST" }) do ns.db.theme = key; got[key] = ns.BubbleHighContrast() end
+    local _, _, _, sa = ns.BubbleShadowRGB()
+    local sr = ns.BubbleShadowRGB()
+    ns.db.theme = "ROYAL"; ns.db.colorblind = true
+    got.blind = ns.BubbleHighContrast()
+    got.sr, got.sg, got.sb = ns.BubbleSignalRGB("bad", 1, 0.15, 0.1)
+    local wr, wg, wb = ns:Signal("bad")
+    ns.db.theme, ns.db.colorblind = keepTheme, keepBlind
+    if got.plain then error("a plain theme is not high contrast") end
+    if not (got.CONTRAST and got.FCONTRAST and got.C_CONTRAST) then error("each family's high-contrast theme") end
+    if not got.blind then error("the color-blind setting") end
+    if got.r ~= 1 or got.g ~= 0.15 then error("without the color-blind setting the glow keeps its color") end
+    if got.sr ~= wr or got.sg ~= wg or got.sb ~= wb then error("with it, the color-blind safe one") end
+    if sr ~= 0 or not (sa and sa > 0.5) then error("in high contrast the shadow is black") end
+end)
+try("14.0: the settings have a bubble of their own to try the look on, and Test bubble walks through the kinds of line", function()
+    if type(ns.BubblePreview) ~= "function" or type(ns.BubbleTest) ~= "function" or type(ns.BubbleKeep) ~= "function" then error("no preview hooks") end
+    local samples = ns.BUBBLE_SAMPLES
+    if type(samples) ~= "table" or #samples < 6 then error("too few samples") end
+    local kinds, texts = {}, {}
+    for _, s in ipairs(samples) do
+        kinds[s.kind] = true
+        if texts[s.text] then error("two samples with the same line: " .. s.text) end
+        texts[s.text] = true
+        if type(s.label) ~= "string" or type(s.name) ~= "string" then error("a sample without a label or a speaker") end
+    end
+    for _, k in ipairs({ "SAY", "YELL", "TEXT_EMOTE", "MONSTER_YELL", "RAID_WARNING" }) do if not kinds[k] then error("no sample for " .. k) end end
+    local f = ns:BubblePreview(env.UIParent)
+    if rawget(f, "suiPreview") ~= true or not rawget(f, "String") then error("the preview is a frame with its own line of text") end
+    local label, n = ns:BubbleTest(f)
+    local who = rawget(f, "suiWho")
+    if n ~= 1 or type(label) ~= "string" or type(who) ~= "table" or who.kind ~= samples[1].kind then error("the first sample") end
+    local _, n2 = ns:BubbleTest(f)
+    if n2 ~= 2 or rawget(f, "suiWho").kind ~= samples[2].kind then error("the next sample") end
+    local _, n4 = ns:BubbleTest(f, 4)
+    local emote = rawget(f, "suiWho")
+    if n4 ~= 4 or not ns.BubbleIsEmote(emote.kind) or emote.emote ~= 1 then error("the emote sample has its picture") end
+    local _, last = ns:BubbleTest(f, 99)
+    local _, again = ns:BubbleTest(f)
+    if last ~= #samples or again ~= 1 then error("after the last sample comes the first") end
+    local at = rawget(f, "suiWho").at
+    local realTime = env.GetTime
+    env.GetTime = function() return (at or 0) + 15 end
+    ns:BubbleKeep(f)
+    local kept = rawget(f, "suiWho").at
+    env.GetTime = realTime
+    ns:BubbleHeard(rawget(f, "suiWhoText"), nil)
+    if kept ~= (at or 0) + 15 then error("the preview's line is kept fresh") end
+end)
 try("14.0: a line said again soon shows quietly in its bubble: its first words and an ellipsis, cut on a whole letter", function()
     if type(ns.BubbleQuiet) ~= "function" then error("no ns.BubbleQuiet") end
     if ns.BubbleQuiet("short line") ~= "short line" then error("a short line changed") end
@@ -10909,6 +11054,163 @@ try("14.0: battleground calls in a bubble are known: short calls for help, not l
         if ns.BubbleIsCall(t) then error("a call: " .. t) end
     end
 end)
+try("14.0: speech notes read a /roll, a loot roll won and an achievement through the game's own sentences", function()
+    if type(ns.SpeechNoteParse) ~= "function" then error("no ns.SpeechNoteParse") end
+    local keepR, keepY, keepW = env.RANDOM_ROLL_RESULT, env.LOOT_ROLL_YOU_WON, env.LOOT_ROLL_WON
+    env.RANDOM_ROLL_RESULT = "%1$s w\195\188rfelt. Ergebnis: %2$d (%3$d-%4$d)"      -- (German, numbered: no English pattern)
+    env.LOOT_ROLL_YOU_WON, env.LOOT_ROLL_WON = "Ihr habt gewonnen: %s", "%s gewinnt: %s"
+    ns.SpeechNoteForget()
+    local ok, err = pcall(function()
+        local n = ns.SpeechNoteParse("CHAT_MSG_SYSTEM", "Thrall-Realm w\195\188rfelt. Ergebnis: 57 (1-100)")
+        if not n or n.kind ~= "roll" or n.name ~= "Thrall" or not n.text:find("57", 1, true) or not n.text:find("1-100", 1, true) then error("the German roll") end
+        if ns.SpeechNoteParse("CHAT_MSG_SYSTEM", "Thrall rolls 57 (1-100)") then error("an English line fit the German sentence") end
+        if ns.SpeechNoteParse("CHAT_MSG_SYSTEM", "Thrall has come online.") then error("another system line became a roll") end
+        local mine = ns.SpeechNoteParse("CHAT_MSG_LOOT", "Ihr habt gewonnen: [Sword]")
+        if not mine or mine.kind ~= "loot" or mine.you ~= true or not mine.text:find("[Sword]", 1, true) then error("your own win") end
+        local theirs = ns.SpeechNoteParse("CHAT_MSG_LOOT", "Jaina gewinnt: [Staff]")
+        if not theirs or theirs.name ~= "Jaina" or not theirs.text:find("[Staff]", 1, true) then error("someone's win") end
+        if ns.SpeechNoteParse("CHAT_MSG_LOOT", "You receive loot: [Sword]") then error("plain loot became a win") end
+        local line = "%s has earned the achievement |cffffff00|Hachievement:6:x|h[Level 10]|h|r!"
+        local a = ns.SpeechNoteParse("CHAT_MSG_GUILD_ACHIEVEMENT", line, "Bob-Realm")
+        if not a or a.kind ~= "achievement" or a.name ~= "Bob" or not a.text:find("[Level 10]", 1, true) then error("a guild achievement") end
+        if ns.SpeechNoteParse("CHAT_MSG_ACHIEVEMENT", line, "Bob", false) then error("a stranger's achievement became a note") end
+        if not ns.SpeechNoteParse("CHAT_MSG_ACHIEVEMENT", line, "Bob", true) then error("a group member's achievement") end
+        local pattern, order = ns.SpeechNotePattern("%2$s (50%%) + %1$d.")
+        local args = ns.SpeechNoteMatch("abc (50%) + 7.", pattern, order)
+        if not args or args[1] ~= "7" or args[2] ~= "abc" then error("numbered values in their own order") end
+    end)
+    env.RANDOM_ROLL_RESULT, env.LOOT_ROLL_YOU_WON, env.LOOT_ROLL_WON = keepR, keepY, keepW
+    ns.SpeechNoteForget()
+    if not ok then error(err) end
+end)
+try("14.0: speech notes are off unless switched on, at most three show, and Quiet and screenshot mode put them away", function()
+    if type(ns.SpeechNotePush) ~= "function" or type(ns.SpeechNoteStep) ~= "function" then error("no speech note queue") end
+    if ns.defaults.speechNotes ~= false then error("speechNotes should be off by default") end
+    local keepOn, keepQuiet, keepShow, keepCalm = ns.db.speechNotes, ns.quietOn, ns.showcasing, ns.db.calmMode
+    local ok, err = pcall(function()
+        ns.quietOn, ns.showcasing, ns.db.calmMode = false, nil, false
+        ns.SpeechNoteClear()
+        ns.db.speechNotes = false
+        if ns.SpeechNotePush({ kind = "roll", name = "A", text = "one" }) then error("a note with the switch off") end
+        ns.db.speechNotes = true
+        for i = 1, 6 do
+            if not ns.SpeechNotePush({ kind = "roll", name = "A", text = "note " .. i }) then error("a note was refused") end
+        end
+        local now = ns.SpeechNoteQueue()[1].at
+        if ns.SpeechNoteStep(now, false) ~= 3 or #ns.SpeechNoteQueue() ~= 3 then error("three at once, the rest wait") end
+        if ns.SpeechNoteStep(now + 1, true) ~= 3 or #ns.SpeechNoteQueue() ~= 3 then error("a blocked step changed something") end
+        if ns.SpeechNoteStep(now + 20, false) ~= 3 or #ns.SpeechNoteQueue() ~= 0 then error("the next three did not follow") end
+        ns.SpeechNotePush({ kind = "roll", name = "A", text = "old news" })
+        if ns.SpeechNoteStep(now + 200, false) ~= 0 then error("a note that waited too long still showed") end
+        ns.db.calmMode = true
+        ns.SpeechNotePush({ kind = "roll", name = "A", text = "a" }); ns.SpeechNotePush({ kind = "roll", name = "A", text = "b" })
+        now = ns.SpeechNoteQueue()[1].at
+        if ns.SpeechNoteStep(now, false) ~= 1 then error("Calm mode: one at a time") end
+        ns.db.calmMode = false
+        ns.quietOn = true
+        if ns.SpeechNotePush({ kind = "roll", name = "A", text = "quiet" }) then error("a note in Quiet mode") end
+        if ns.SpeechNoteStep(now, false) ~= 0 or #ns.SpeechNoteQueue() ~= 0 then error("Quiet mode left notes up") end
+        ns.quietOn, ns.showcasing = false, true
+        if ns.SpeechNotePush({ kind = "roll", name = "A", text = "shot" }) then error("a note in screenshot mode") end
+        ns.showcasing = nil
+        local order = ns.SpeechNoteOrder({ { started = 1, text = "p" }, { started = 2, guide = true, text = "g" }, { started = 0, text = "q" } })
+        if order[1].text ~= "g" or order[2].text ~= "q" or order[3].text ~= "p" then error("the guide mark's note sits lowest, then oldest first") end
+    end)
+    ns.SpeechNoteClear()
+    ns.db.speechNotes, ns.quietOn, ns.showcasing, ns.db.calmMode = keepOn, keepQuiet, keepShow, keepCalm
+    if not ok then error(err) end
+end)
+try("14.0: speech notes keep off the middle of the screen in a fight, and Streamer mode takes the names out", function()
+    if not ns.SpeechNoteInMiddle(800, 450, 236, 150, 1920, 1080) then error("the middle of the screen") end
+    if ns.SpeechNoteInMiddle(24, 330, 236, 150, 1920, 1080) then error("the left edge is not the middle") end
+    if ns.SpeechNoteInMiddle(1500, 800, 236, 150, 1920, 1080) then error("the top right is not the middle") end
+    if ns.SpeechNoteInMiddle(nil, 0, 1, 1, 1920, 1080) then error("no place is not the middle") end
+    local keep = ns.db.streamerMode
+    local ok, err = pcall(function()
+        local note = { kind = "roll", name = "Thrall", text = "Thrall and Jaina (1-100)" }
+        local mail = ns.SpeechNoteMailNote(2, { "Jaina" })
+        ns.db.streamerMode = false
+        if ns.SpeechNoteTab(note) ~= "Thrall" then error("the name on the tab") end
+        if not ns.SpeechNoteText(mail):find("Jaina", 1, true) then error("the sender, when names may show") end
+        if ns.SpeechNoteTab({ kind = "planner", guide = true, name = "Thrall", text = "x" }) == "Thrall" then error("a guide note carries a name") end
+        ns.db.streamerMode = true
+        if ns.SpeechNoteTab(note):find("Thrall", 1, true) then error("streaming: the name stayed on the tab") end
+        local text = ns.SpeechNoteText(note, { "Jaina" })
+        if text:find("Thrall", 1, true) or text:find("Jaina", 1, true) then error("streaming: a name stayed in the words: " .. text) end
+        if ns.SpeechNoteText(mail):find("Jaina", 1, true) then error("streaming: the sender stayed") end
+        if ns.SpeechNoteSafe("a.b and axb", { "a.b" }) ~= "... and axb" then error("a name is taken out as written, not as a pattern") end
+    end)
+    ns.db.streamerMode = keep
+    if not ok then error(err) end
+end)
+try("14.0: speech notes for a party member's level, and at the mailbox from the inbox list alone", function()
+    if ns.SpeechNoteLevel("Levelling", 10) then error("the first sight is not a level-up") end
+    if not ns.SpeechNoteLevel("Levelling", 11) then error("11 after 10 is a level-up") end
+    if ns.SpeechNoteLevel("Levelling", 11) then error("the same level again") end
+    if ns.SpeechNoteLevel("Levelling", 0) or ns.SpeechNoteLevel(nil, 5) then error("no level, no name") end
+    local keepN, keepH = env.GetInboxNumItems, env.GetInboxHeaderInfo
+    local asked = {}
+    env.GetInboxNumItems = function() return 3 end
+    env.GetInboxHeaderInfo = function(i)
+        asked[#asked + 1] = i
+        local read = (i == 2) and true or nil
+        return "icon", "paper", (i == 1) and "Jaina" or "Thrall", "Subject", 0, 0, 30, nil, read
+    end
+    local ok, err = pcall(function()
+        local unread, senders, count = ns.SpeechNoteMail()
+        if unread ~= 2 or count ~= 3 or #senders ~= 2 or senders[1] ~= "Jaina" or senders[2] ~= "Thrall" then error("two of three unread") end
+        local note = ns.SpeechNoteMailNote(unread, senders)
+        if not note or note.kind ~= "mail" or not note.text:find("2", 1, true) then error("the mail note") end
+        if ns.SpeechNoteMailNote(0, {}) then error("no new letters is no note") end
+    end)
+    env.GetInboxNumItems, env.GetInboxHeaderInfo = keepN, keepH
+    if not ok then error(err) end
+end)
+try("14.0: the guide's new lines and the planner's reminders become speech notes only when that is on, each once", function()
+    if type(ns.SpeechNoteGuide) ~= "function" or type(ns.SpeechNotePrint) ~= "function" then error("no guide notes") end
+    local keepOn, keepQuiet, keepShow = ns.db.speechNotes, ns.quietOn, ns.showcasing
+    local reminder = "You've been playing %s; this is a good place to stop"
+    local ok, err = pcall(function()
+        ns.quietOn, ns.showcasing = false, nil
+        ns.SpeechNoteClear(); ns.SpeechNoteGuideForget()
+        ns.db.speechNotes = false
+        if ns.SpeechNoteGuide({ advice = "Sell your greys" }, 10) ~= 0 or #ns.SpeechNoteQueue() ~= 0 then error("a guide note with the switch off") end
+        if ns.SpeechNotePrint(reminder, "You've been playing 2 h; this is a good place to stop") then error("a reminder taken with the switch off") end
+        ns.db.speechNotes = true
+        if ns.SpeechNoteGuide({ advice = "Go there, 12 min away\nSell your greys" }, 20) ~= 0 then error("the first look should only remember") end
+        if ns.SpeechNoteGuide({ advice = "Go there, 11 min away\nSell your greys" }, 30) ~= 0 then error("a number that ticked made a note") end
+        if ns.SpeechNoteGuide({ advice = "Go there, 11 min away\nTrain at level 20", riding = "Riding: 5g to go" }, 40) ~= 2 then error("a new planner line and the gold line") end
+        local q = ns.SpeechNoteQueue()
+        if q[1].kind ~= "planner" or q[1].text ~= "Train at level 20" or q[1].guide ~= true or q[2].kind ~= "gold" then error("what the notes say and where from") end
+        if ns.SpeechNoteGuide({ advice = "One more thing" }, 50) ~= 0 then error("two planner notes within a minute") end
+        if ns.SpeechNoteGuide({ skipped = "Skipped 1 quest" }, 60) ~= 1 then error("the guide's own line") end
+        if not ns.SpeechNotePrint(reminder, "You've been playing 2 h; this is a good place to stop") then error("the break reminder as a note") end
+        if ns.SpeechNotePrint("Demo OFF.", "Demo OFF.") then error("an ordinary chat line became a note") end
+        ns.quietOn = true
+        if ns.SpeechNotePrint(reminder, "x") then error("Quiet mode: the reminder should be said the usual way") end
+    end)
+    ns.SpeechNoteClear(); ns.SpeechNoteGuideForget()
+    ns.db.speechNotes, ns.quietOn, ns.showcasing = keepOn, keepQuiet, keepShow
+    if not ok then error(err) end
+end)
+try("14.0: Report a problem lists the bubble settings, and Speech notes has its row under Chat", function()
+    if type(ns.SpeechNoteReportLines) ~= "function" then error("no ns.SpeechNoteReportLines") end
+    local found
+    for _, s in ipairs(ns.reportSections or {}) do if s.key == "bubbles" then found = s end end
+    if not found then error("no bubbles section in Report a problem") end
+    local keepMute, keepOn = ns.db.bubbleMute, ns.db.speechNotes
+    ns.db.bubbleMute, ns.db.speechNotes = { ["secretname"] = true }, false
+    local ok, lines = pcall(found.fn)
+    ns.db.bubbleMute, ns.db.speechNotes = keepMute, keepOn
+    if not ok then error(lines) end
+    local text = table.concat(lines, "\n")
+    if lines[1] ~= "CHAT BUBBLES" then error("the heading") end
+    for _, want in ipairs({ "chatBubbles", "Names", "Font", "HideCity", "speechNotes off" }) do
+        if not text:find(want, 1, true) then error("missing " .. want .. " in: " .. text) end
+    end
+    if text:find("secretname", 1, true) then error("a muted player's name is in the report") end
+    for _, line in ipairs(lines) do if #line > 130 then error("a line too long to read") end end
+end)
 try("14.0: a bubble in another alphabet is known, and uses the game's font family where our lettering lacks it", function()
     if type(ns.BubbleAlphabet) ~= "function" then error("no ns.BubbleAlphabet") end
     if ns.BubbleAlphabet("hello there") ~= nil then error("Latin is not another alphabet") end
@@ -10921,6 +11223,332 @@ try("14.0: a bubble in another alphabet is known, and uses the game's font famil
     local off = ns.BubbleNeedsFamily("\236\149\136\235\133\149")
     ns.db.bubbleLetters = true
     if off then error("off still switches the font") end
+end)
+try("14.0: Starcut's settings: as they come the look is as it was, and each is kept in a safe range", function()
+    for _, fn in ipairs({ "StarcutStrength", "StarcutGem", "StarcutRimWidth", "StarcutCut", "StarcutQuality", "StarcutPart", "StarcutActive", "StarcutShare", "StarcutClean" }) do
+        if type(ns[fn]) ~= "function" then error("no ns." .. fn) end
+    end
+    local d = ns.defaults
+    if d.starcutQuality ~= "HIGH" or d.starcutWhen ~= "ALWAYS" or d.starcutIdleFade ~= false or d.starcutStrength ~= 100 or d.starcutGem ~= 100
+        or d.starcutRim ~= 1 or d.starcutCut ~= 12 or d.starcutBars ~= true or d.starcutButtons ~= true or d.starcutWindows ~= true or d.starcutTips ~= true then
+        error("a Starcut default changed: the look would no longer be the one it was")
+    end
+    local keep = {}
+    for _, k in ipairs(ns.STARCUT_KEYS) do keep[k] = ns.db[k]; ns.db[k] = ns.defaults[k] end
+    local function back() for _, k in ipairs(ns.STARCUT_KEYS) do ns.db[k] = keep[k] end end
+    local function check(ok, why) if not ok then back(); error(why) end end
+    check(ns.StarcutStrength() == 1 and ns.StarcutGem(16) == 16 and ns.StarcutGem(11) == 11 and ns.StarcutRimWidth() == 1 and ns.StarcutCut() == 12 and ns.StarcutQuality() == 3,
+        "as they come, the numbers are not the ones the look was drawn with")
+    check(ns.StarcutShare("rim") == 1 and ns.StarcutShare("ring") == 1 and ns.StarcutShare("shine") == 1 and ns.StarcutShare("shade") == 1 and ns.StarcutGlowShare() == 1, "as they come, a rim or glow is not at its own strength")
+    check(ns.StarcutCutSpec("window").mask == "window_cut" and ns.StarcutCutSpec("window").size == 12 and ns.StarcutCutSpec("tip").mask == "tip_cut" and ns.StarcutCutSpec("tip").size == 6, "as they come, the corner cuts are not 12 and 6")
+    ns.db.starcutStrength = 9999; check(ns.StarcutStrength() == 1.5, "strength has no ceiling")
+    ns.db.starcutStrength = -5; check(ns.StarcutStrength() == 0.4, "strength has no floor")
+    ns.db.starcutStrength = "much"; check(ns.StarcutStrength() == 1, "a strength that is no number")
+    ns.db.starcutStrength = 100
+    ns.db.starcutGem = 100000; check(ns.StarcutGem(10) == 16, "star size has no ceiling")
+    ns.db.starcutGem = 0; check(ns.StarcutGem(10) == 6, "star size has no floor")
+    ns.db.starcutGem = 100
+    ns.db.starcutRim = 99; check(ns.StarcutRimWidth() == 3, "rim width has no ceiling")
+    ns.db.starcutRim = 0; check(ns.StarcutRimWidth() == 1, "rim width has no floor")
+    ns.db.starcutRim = 1
+    ns.db.starcutCut = 7; check(ns.StarcutCut() == 6, "a cut between two sizes")
+    ns.db.starcutCut = 500; check(ns.StarcutCut() == 18 and ns.StarcutCutSpec("window").mask == "cut_18" and ns.StarcutCutSpec("tip").size == 9, "the largest cut")
+    ns.db.starcutCut = 9; check(ns.StarcutCutSpec("window").mask == "cut_9" and ns.StarcutCutSpec("tip").size == 6, "a 9 pixel cut")
+    ns.db.starcutCut = 12
+    ns.db.starcutQuality = "SILLY"; check(ns.StarcutQuality() == 3, "a detail that is none of the three")
+    ns.db.starcutQuality = "HIGH"
+    check(ns.StarcutClean("starcutRim", 2.4) == 2 and ns.StarcutClean("starcutRim", "x") == nil and ns.StarcutClean("starcutWhen", "COMBAT") == "COMBAT"
+        and ns.StarcutClean("starcutWhen", "NEVER") == nil and ns.StarcutClean("starcutTips", 1) == nil and ns.StarcutClean("starcutCut", 100) == 18, "ns.StarcutClean")
+    back()
+end)
+try("14.0: Starcut strength, detail and rim width: the rim follows, lite drops glows and highlights", function()
+    local keep = {}
+    for _, k in ipairs(ns.STARCUT_KEYS) do keep[k] = ns.db[k]; ns.db[k] = ns.defaults[k] end
+    local keepStyle = ns.db.ufStyle
+    ns.db.ufStyle = "STARCUT"
+    ns:ApplyStarcut()
+    local function back() for _, k in ipairs(ns.STARCUT_KEYS) do ns.db[k] = keep[k] end; ns.db.ufStyle = keepStyle; ns:ApplyStarcut() end
+    local function check(ok, why) if not ok then back(); error(why) end end
+    local _, _, _, full = ns:Role("@scRim", 1)
+    local _, _, _, shade = ns:Role("@scShade", 1)
+    ns.db.starcutStrength = 50
+    local _, _, _, half = ns:Role("@scRim", 1)
+    local _, _, _, shade2 = ns:Role("@scShade", 1)
+    check(math.abs(half - full * 0.5) < 1e-9, "half strength is not half the rim")
+    check(shade2 == shade, "the inner shadow should not follow the strength")
+    ns.db.starcutStrength = 150
+    local _, _, _, strong = ns:Role("@scRing", 1)
+    check(strong <= 1, "a rim stronger than solid")
+    ns.db.starcutStrength = 100
+    local _, _, _, shine = ns:Role("@scShine", 1)
+    ns.db.starcutQuality = "MEDIUM"
+    local _, _, _, shineMed = ns:Role("@scShine", 1)
+    check(shine > 0 and shineMed == 0, "medium detail keeps the highlight")
+    check(ns.StarcutAnimated() == false, "medium detail still animates")
+    -- a glowing bar: lit at high and medium, dark at lite; its line steps out with the rim width
+    local bar = ns:NewStatusBar(env.UIParent, true)
+    ns:StarcutStyleBar(bar, true)
+    local sc = rawget(bar, "sc")
+    check(type(sc) == "table" and sc.rimW == 1, "the bar was not cut, or its line is not 1 wide")
+    local lit
+    rawset(sc.glow, "SetShown", function(_, v) lit = v end)
+    ns:ApplyStarcut()
+    check(lit == true, "medium detail lost the glow")
+    ns.db.starcutQuality = "LOW"; ns:ApplyStarcut()
+    check(lit == false, "lite still glows")
+    ns.db.starcutQuality = "HIGH"; ns.db.starcutRim = 3; ns:ApplyStarcut()
+    check(lit == true and sc.rimW == 3, "back to high: no glow, or the line did not widen")
+    ns.db.starcutRim = 1; ns:ApplyStarcut()
+    check(sc.rimW == 1, "the line did not narrow again")
+    rawset(sc.glow, "SetShown", nil)
+    back()
+end)
+try("14.0: Starcut per part: other bars, buttons, windows and tooltips each have a switch; the frames' own bars stay", function()
+    local keep = {}
+    for _, k in ipairs(ns.STARCUT_KEYS) do keep[k] = ns.db[k]; ns.db[k] = ns.defaults[k] end
+    local keepStyle = ns.db.ufStyle
+    ns.db.ufStyle = "STARCUT"
+    ns:ApplyStarcut()
+    local was = ns.StarcutCanSlice()
+    local function back()
+        for _, k in ipairs(ns.STARCUT_KEYS) do ns.db[k] = keep[k] end
+        ns.db.ufStyle = keepStyle
+        ns.StarcutCanSlice(true)
+        if was ~= nil then ns.StarcutWindow(env.CreateFrame("Frame")) end
+        ns:ApplyStarcut()
+    end
+    local function check(ok, why) if not ok then back(); error(why) end end
+    local other, mine
+    local bar = ns:NewStatusBar(env.UIParent, true)
+    bar.scOnStyle = function(_, on) other = on end
+    ns:StarcutStyleBar(bar, false)
+    local fbar = ns:NewStatusBar(env.UIParent, true)
+    fbar.scFrame = true
+    fbar.scOnStyle = function(_, on) mine = on end
+    ns:StarcutStyleBar(fbar, false)
+    local btn = env.CreateFrame("Button", nil, env.UIParent)
+    ns:StarcutFacet(btn, {})
+    local function window(kind)
+        local f = env.CreateFrame("Frame", nil, env.UIParent)
+        f:SetSize(400, 300)
+        rawset(f, "CreateMaskTexture", function() local m = newmock(); rawset(m, "SetTextureSliceMargins", function() end); return m end)
+        rawset(f, "GetRegions", function() return nil end)
+        ns.StarcutCanSlice(true)
+        ns.StarcutWindow(f, kind)
+        return f
+    end
+    local win, tip = window(), window("tip")
+    check(other == true and mine == true and rawget(btn, "scFacetOn") == true and rawget(win, "scCut") == true and rawget(tip, "scCut") == true, "everything starts cut")
+    ns.db.starcutBars = false; ns:ApplyStarcut()
+    check(other == false and mine == true, "bars off: another bar is still cut, or a frame's own bar lost its cut")
+    check(rawget(btn, "scFacetOn") == true and rawget(win, "scCut") == true, "bars off took the buttons or windows with it")
+    ns.db.starcutButtons = false; ns:ApplyStarcut()
+    check(rawget(btn, "scFacetOn") == nil, "buttons off: a button is still cut")
+    ns.db.starcutWindows = false; ns:ApplyStarcut()
+    check(rawget(win, "scCut") == nil and rawget(tip, "scCut") == true, "windows off: the window is still cut, or the tooltip lost its cut")
+    ns.db.starcutTips = false; ns:ApplyStarcut()
+    check(rawget(tip, "scCut") == nil, "tooltips off: the tooltip is still cut")
+    ns.db.starcutBars, ns.db.starcutButtons, ns.db.starcutWindows, ns.db.starcutTips = true, true, true, true
+    ns.db.starcutCut = 18; ns:ApplyStarcut()
+    check(other == true and rawget(btn, "scFacetOn") == true and rawget(win, "scCut") == true and rawget(tip, "scCut") == true, "all on again: something stayed square")
+    local b, n, w = ns.StarcutCounts()
+    check(b >= 2 and n >= 1 and w >= 2, "the count of what wears Starcut")
+    back()
+end)
+try("14.0: Starcut only in a fight or only out of one; glows that rest out of a fight", function()
+    if type(ns.StarcutFightChanged) ~= "function" or type(ns.StarcutIdle) ~= "function" then error("no fight following") end
+    if not (ns.StarcutActive("ALWAYS", true) and ns.StarcutActive("ALWAYS", false) and ns.StarcutActive(nil, false) and ns.StarcutActive("COMBAT", true)
+        and not ns.StarcutActive("COMBAT", false) and ns.StarcutActive("NOCOMBAT", false) and not ns.StarcutActive("NOCOMBAT", true)) then error("ns.StarcutActive") end
+    if ns.StarcutIdleWant(true, false) ~= ns.STARCUT_IDLE_GLOW or ns.StarcutIdleWant(true, true) ~= 1 or ns.StarcutIdleWant(false, false) ~= 1 then error("ns.StarcutIdleWant") end
+    local keep = {}
+    for _, k in ipairs(ns.STARCUT_KEYS) do keep[k] = ns.db[k]; ns.db[k] = ns.defaults[k] end
+    local keepStyle, keepMotion, keepFight = ns.db.ufStyle, ns.db.reduceMotion, ns.StarcutFight()
+    ns.db.ufStyle, ns.db.reduceMotion = "STARCUT", true           -- (no steps: the glows change at once)
+    ns.StarcutFightChanged(false)
+    local function back()
+        for _, k in ipairs(ns.STARCUT_KEYS) do ns.db[k] = keep[k] end
+        ns.db.ufStyle, ns.db.reduceMotion = keepStyle, keepMotion
+        ns.StarcutFightChanged(keepFight)
+        ns:ApplyStarcut()
+    end
+    local function check(ok, why) if not ok then back(); error(why) end end
+    check(ns.StarcutFrames() and ns.StarcutOn(), "always: Starcut is worn out of a fight")
+    check(ns.StarcutFightChanged(true) == false and ns.StarcutFrames(), "always: a fight should change nothing")
+    ns.StarcutFightChanged(false)
+    ns.db.starcutWhen = "COMBAT"
+    check(not ns.StarcutFrames() and not ns.StarcutOn(), "only in a fight: worn out of one")
+    check(ns.StarcutFightChanged(true) == true and ns.StarcutFrames() and ns.StarcutOn(), "only in a fight: not worn as it starts")
+    check(ns.StarcutFightChanged(true) == false, "the same fight drew everything again")
+    check(ns.StarcutFightChanged(false) == true and not ns.StarcutFrames(), "only in a fight: still worn after it")
+    ns.db.starcutWhen = "NOCOMBAT"
+    check(ns.StarcutFrames(), "only out of a fight: not worn out of one")
+    ns.StarcutFightChanged(true)
+    check(not ns.StarcutFrames(), "only out of a fight: worn in one")
+    ns.db.ufStyle = "CLASSIC"; ns.StarcutFightChanged(false)
+    check(not ns.StarcutFrames(), "Classic is Classic whenever")
+    ns.db.ufStyle, ns.db.starcutWhen = "STARCUT", "ALWAYS"
+    -- the glows
+    ns.db.starcutIdleFade = true
+    check(ns.StarcutIdle() == ns.STARCUT_IDLE_GLOW and math.abs(ns.StarcutGlowShare() - ns.STARCUT_IDLE_GLOW) < 1e-9, "out of a fight the glows did not rest")
+    ns.StarcutFightChanged(true)
+    check(ns.StarcutGlowShare() == 1, "in a fight the glows did not come back")
+    ns.StarcutFightChanged(false)
+    ns.db.starcutStrength = 50
+    check(math.abs(ns.StarcutGlowShare() - ns.STARCUT_IDLE_GLOW * 0.5) < 1e-9, "the glow does not follow the strength")
+    ns.db.starcutIdleFade = false; ns.StarcutIdle()
+    check(ns.StarcutGlowShare() == 0.5, "switched off, the glows still rest")
+    back()
+end)
+try("14.0: Starcut presets, back to the theme's look, the line to share, and profile codes and packs carry it", function()
+    local keep = {}
+    for _, k in ipairs(ns.STARCUT_KEYS) do keep[k] = ns.db[k]; ns.db[k] = ns.defaults[k] end
+    local keepStyle = ns.db.ufStyle
+    ns.db.ufStyle = "STARCUT"
+    local function back()
+        for _, k in ipairs(ns.STARCUT_KEYS) do ns.db[k] = keep[k] end
+        ns.db.ufStyle = keepStyle
+        ns.root.profiles["starcut test"] = nil
+        ns:ApplyStarcut()
+    end
+    local function check(ok, why) if not ok then back(); error(why) end end
+    check(ns.StarcutPresetNow() == "NORMAL", "as it comes, Starcut is the Classic preset")
+    for _, name in ipairs(ns.STARCUT_PRESET_ORDER) do
+        local p = ns.STARCUT_PRESETS[name]
+        for k, v in pairs(p) do check(ns.StarcutClean(k, v) == v, name .. ": " .. k .. " is outside what the slider allows") end
+    end
+    for k, v in pairs(ns.STARCUT_PRESETS.NORMAL) do check(ns.defaults[k] == v, "the Classic preset is not Starcut as it comes: " .. k) end
+    check(ns:StarcutPreset("subtle") and ns.StarcutPresetNow() == "SUBTLE" and ns.db.starcutCut == 6 and ns.StarcutStrength() < 1, "Subtle")
+    check(ns:StarcutPreset("ORNATE") and ns.StarcutPresetNow() == "ORNATE" and ns.db.starcutRim == 2 and ns.StarcutStrength() > 1 and ns.StarcutGem(10) > 10, "Ornate")
+    check(ns:StarcutPreset("classic") and ns.StarcutPresetNow() == "NORMAL", "Classic")
+    check(ns:StarcutPreset("gaudy") == false and ns.StarcutPresetNow() == "NORMAL", "a preset that does not exist changed something")
+    ns.db.starcutGem = 110
+    check(ns.StarcutPresetNow() == "CUSTOM", "a moved slider is your own")
+    -- the setup's one choice
+    check(ns:SetupFrameLook() == "CUSTOM", "the setup: your own")
+    ns:SetupFrameLook("BOX")
+    check(ns.db.ufStyle == "CLASSIC" and ns:SetupFrameLook() == "BOX", "the setup: plain boxes")
+    ns:SetupFrameLook("ORNATE")
+    check(ns.db.ufStyle == "STARCUT" and ns:SetupFrameLook() == "ORNATE", "the setup: Starcut, ornate")
+    for _, item in ipairs(ns.SETUP_FRAME_LOOKS) do check(item[1] == "BOX" or ns.STARCUT_PRESETS[item[1]] ~= nil, "the setup offers a look that does not exist") end
+    -- the line
+    ns.db.starcutQuality, ns.db.starcutWhen, ns.db.starcutTips, ns.db.starcutIdleFade = "LOW", "NOCOMBAT", false, true
+    local line = ns:StarcutExport()
+    local set, n = ns:StarcutParse("  " .. line .. "  ")
+    check(type(set) == "table" and n == #ns.STARCUT_KEYS, "the line does not hold every setting")
+    for _, k in ipairs(ns.STARCUT_KEYS) do check(set[k] == ns.db[k], "the line changed " .. k) end
+    set, n = ns:StarcutParse("FGSC1:starcutStrength=9999;starcutQuality=EVIL;starcutBars=0;theme=SMOKE;starcutCut=7;starcutTips=yes")
+    check(n == 3 and set.starcutStrength == 150 and set.starcutBars == false and set.starcutCut == 6 and set.starcutQuality == nil and set.theme == nil and set.starcutTips == nil, "a line with nonsense in it")
+    check(ns:StarcutParse("hello") == nil and ns:StarcutParse(nil) == nil and ns:StarcutParse("FGSC1:") == nil, "a line that is not one")
+    -- a profile code and a pack
+    local code = ns:ExportProfile()
+    check(ns:ImportProfile("starcut test", code) == true, "the profile code did not come back")
+    local p = ns.root.profiles["starcut test"]
+    for _, k in ipairs(ns.STARCUT_KEYS) do check(p[k] == ns.db[k], "the profile code lost " .. k) end
+    local clean = ns.CleanPackProfile({ starcutCut = 18, starcutQuality = 5, starcutWhen = "COMBAT", starcutBars = false })
+    check(clean.starcutCut == 18 and clean.starcutQuality == nil and clean.starcutWhen == "COMBAT" and clean.starcutBars == false, "a pack's Starcut settings")
+    -- back to the theme's look
+    ns:StarcutReset()
+    for _, k in ipairs(ns.STARCUT_KEYS) do check(ns.db[k] == ns.defaults[k], "reset left " .. k) end
+    check(ns.db.ufStyle == "STARCUT", "reset should leave the frame style")
+    check(ns:StarcutImport(line) == #ns.STARCUT_KEYS and ns.db.starcutQuality == "LOW" and ns.db.starcutTips == false, "the line was not taken")
+    ns:StarcutCommand("reset")
+    check(ns.db.starcutQuality == "HIGH", "/fgui starcut reset")
+    ns:StarcutCommand("lite")
+    check(ns.db.starcutQuality == "LOW", "/fgui starcut lite")
+    ns:StarcutCommand("ornate")
+    check(ns.StarcutPresetNow() == "ORNATE", "/fgui starcut ornate")
+    back()
+end)
+try("14.0: the Starcut check: every picture listed is a file, the count of what wears it, Report a problem's lines", function()
+    if type(ns.STARCUT_TEXTURES) ~= "table" or #ns.STARCUT_TEXTURES < 19 then error("no list of Starcut's pictures") end
+    local seen = {}
+    for _, name in ipairs(ns.STARCUT_TEXTURES) do
+        if seen[name] then error(name .. " is listed twice") end
+        seen[name] = true
+    end
+    for _, name in ipairs({ "bar_mask", "bar_glow", "facet", "facet_ring", "window_cut", "tip_cut", "cut_9", "cut_15", "cut_18", "cut_line", "cut_line_tip", "diamond", "ring", "star", "halo" }) do
+        if not seen[name] then error(name .. " is drawn with but not listed") end
+    end
+    local probe = io and io.open and io.open("FantasyGlassUI.toc", "rb")       -- (the tests run in the add-on's folder)
+    if probe then
+        probe:close()
+        for _, name in ipairs(ns.STARCUT_TEXTURES) do
+            local fh = io.open("Media/starcut/" .. name .. ".tga", "rb")
+            if not fh then error("Media/starcut/" .. name .. ".tga is listed but is not there") end
+            local size = fh:seek("end")
+            fh:close()
+            if not size or size < 1000 then error(name .. ".tga is empty") end
+        end
+    end
+    local missing, asked = ns:StarcutTextureCheck()
+    if type(missing) ~= "table" or #missing ~= 0 or asked ~= #ns.STARCUT_TEXTURES then error("the pictures' check") end
+    local keepHidden = ns.hidden
+    ns.hidden = { CreateTexture = function() return { SetTexture = function(_, path) if type(path) == "string" and path:find("star$") then return false end return true end } end }
+    local ok, gone = pcall(ns.StarcutTextureCheck, ns)
+    ns.hidden = keepHidden
+    if not ok or #gone ~= 1 or gone[1] ~= "star" then error("a picture that does not load is not named") end
+    local lines = ns:StarcutCheckLines()
+    if type(lines) ~= "table" or #lines < 2 or not lines[1]:find(tostring(#ns.STARCUT_TEXTURES), 1, true) then error("the check's lines") end
+    local summary = ns.StarcutSummary()
+    if type(summary) ~= "string" or not summary:find("strength", 1, true) or not summary:find("cut", 1, true) then error("the summary") end
+    local section
+    for _, s in ipairs(ns.reportSections) do if s.key == "starcut" then section = s.fn() end end
+    if type(section) ~= "table" or section[1] ~= "STARCUT" or #section < 4 then error("Report a problem has no Starcut lines") end
+end)
+try("14.0: the Starcut page: every row has its words, the sliders keep to the safe range, a preview, the guide's answer", function()
+    ns:ToggleConfig("frames:Starcut")
+    local sec = ns:SettingsSection("frames:Starcut")
+    if not sec then error("no Starcut section under Frames and bars") end
+    if sec.rows[1] ~= "starcutFramesOnly" then error("Starcut on frames only is not on the Starcut page") end
+    local rows = {}
+    for _, name in ipairs(sec.rows) do rows[name] = true end
+    for _, name in ipairs({ "starcutPreset", "starcutStrength", "starcutGem", "starcutRim", "starcutCut", "starcutQuality", "starcutWhen", "starcutIdleFade",
+                            "starcutBars", "starcutButtons", "starcutWindows", "starcutTips", "starcutCopyLook", "starcutShare", "starcutCheck", "starcutReset" }) do
+        local def = ns.settingRows[name]
+        if not rows[name] or type(def) ~= "table" then error(name .. " is not on the page") end
+        if type(def.label) ~= "string" or def.label == "" or type(def.desc) ~= "string" or #def.desc < 20 then error(name .. " has no name or no words on pointing at it") end
+        if def.kind == "check" and type(ns.defaults[name]) ~= "boolean" then error(name .. " is a switch with no setting") end
+    end
+    for key, r in pairs(ns.STARCUT_RANGE) do
+        local def = ns.settingRows[key]
+        if def.kind ~= "slider" or def.min ~= r[1] or def.max ~= r[2] or def.step ~= r[3] then error(key .. ": the slider goes outside the safe range") end
+        if ns.defaults[key] < r[1] or ns.defaults[key] > r[2] then error(key .. ": as it comes it is outside its own slider") end
+    end
+    for key, list in pairs(ns.STARCUT_CHOICES) do
+        local def = ns.settingRows[key]
+        for i, c in ipairs(list) do if def.choices[i] ~= c or type(def.names[c]) ~= "string" then error(key .. ": a choice with no name") end end
+    end
+    for _, c in ipairs(ns.settingRows.starcutPreset.choices) do if not ns.STARCUT_PRESETS[c] then error("a preset on the page that does not exist") end end
+    if type(ns.settingRows.starcutPreset.names.CUSTOM) ~= "string" then error("no word for your own") end
+    -- the preview
+    if type(ns.FeatureExtras.starcutPreview) ~= "function" then error("no preview") end
+    local f, h = ns.FeatureExtras.starcutPreview(env.UIParent)
+    if type(f) ~= "table" or h ~= 150 or type(f.Refresh) ~= "function" then error("the preview did not build") end
+    f.Refresh()
+    if rawget(f.health, "sc") == nil and ns.StarcutFrames() then error("the preview's bar is not cut") end
+    local keepStyle, keepOnly = ns.db.ufStyle, ns.db.starcutFramesOnly
+    ns.db.ufStyle = "CLASSIC"
+    local classic = ns.StarcutPreviewNote()
+    ns.db.ufStyle, ns.db.starcutFramesOnly = "STARCUT", true
+    local only = ns.StarcutPreviewNote()
+    ns.db.starcutFramesOnly = false
+    local plain = ns.StarcutPreviewNote()
+    ns.db.ufStyle, ns.db.starcutFramesOnly = keepStyle, keepOnly
+    if classic == "" or only == "" or classic == only then error("the preview does not say why nothing is cut") end
+    if plain ~= "" and ns.StarcutFight() == false and ns.db.starcutWhen == "ALWAYS" then error("the preview has a note with nothing to say") end
+    -- the guide
+    local best = ns:GuideAnswer("starcut")
+    if not best or best.title ~= "Starcut" or best.command ~= "/fgui starcut" then error("the guide has no answer about Starcut") end
+    -- your frame's look on the others
+    local keepDesign = ns.db.ufDesign
+    ns.db.ufDesign = { Player = { font = 15, name = "CENTER", w = 300 }, Target = { font = 9, w = 222, portrait = "LEFT" } }
+    local n = ns:CopyFrameLook("Player")
+    local t, focus = ns.db.ufDesign.Target, ns.db.ufDesign.Focus
+    ns.db.ufDesign = keepDesign
+    ns:ApplyFrameDesign()
+    if n ~= #ns.DESIGN_FRAMES - 1 then error("the look went to " .. tostring(n) .. " frames") end
+    if not (t.font == 15 and t.name == "CENTER" and t.w == 222 and t.portrait == "LEFT") then error("the target did not take the look, or lost its size or side") end
+    if not (type(focus) == "table" and focus.font == 15 and focus.w == nil) then error("a frame with no design of its own did not take the look") end
 end)
 try("14.0: raid markers in a bubble are drawn as their icons; anything else in braces stays", function()
     if type(ns.BubbleMarkers) ~= "function" then error("no ns.BubbleMarkers") end
@@ -11184,6 +11812,88 @@ try("14.0: the Larger text switch takes the lettering to 125% and puts your own 
     ns.db.fontScale, ns.db.largerText = keepScale, keepOn
     ns:Retheme()
 end)
+try("14.0: every game window on the list has a skinner, and running one twice on a window is harmless", function()
+    if type(ns.GAME_WINDOWS) ~= "table" or type(ns.GameWindowSkin) ~= "function" or type(ns.GameWindowSkinner) ~= "function" then error("no list of game windows") end
+    local want = { "achievements", "calendar", "calendarDialogs", "friends", "guildInvite", "sideDressUp", "popups", "stackSplit", "iconPickers",
+                   "score", "queuePopups", "queueStatus", "readyCheck", "friendToast", "durability", "vehicleSeats", "chatFrames", "chatEditBox",
+                   "combatLogBar", "errors", "raidWarnings", "tooltipHeading", "tickbox", "slider", "dropdown", "grip" }
+    for _, key in ipairs(want) do
+        if type(ns.GameWindowSkinner(key)) ~= "function" then error(key .. ": no skinner registered") end
+    end
+    if ns.GameWindowSkinner("no such window") ~= nil then error("a skinner for a window that is not on the list") end
+    local seen, count = {}, 0
+    for _, e in ipairs(ns.GAME_WINDOWS) do
+        if type(e.key) ~= "string" or seen[e.key] then error("a key missing or twice: " .. tostring(e.key)) end
+        seen[e.key] = true
+        count = count + 1
+        if type(e.skin) ~= "function" or type(e.ideas) ~= "string" then error(e.key .. ": no skinner, or not tied to an idea") end
+        if not e.widget and (type(e.frames) ~= "table" or #e.frames == 0) then error(e.key .. ": names no window") end
+        local made = 0
+        local win = newmock()
+        rawset(win, "CreateTexture", function() made = made + 1; return newmock() end)
+        local name = e.frames and e.frames[1] or nil
+        local ok, err = ns.GameWindowSkin(e.key, win, name)
+        if ok ~= true then error(e.key .. ", first run: " .. tostring(err)) end
+        local after = made
+        if ns.GameWindowSkin(e.key, win, name) ~= nil then error(e.key .. ": skinned a second time") end
+        local ok2, err2 = pcall(e.skin, win, name)             -- (the skinner itself, past the once-only guard)
+        if not ok2 then error(e.key .. ", second run: " .. tostring(err2)) end
+        if made ~= after then error(e.key .. ": a second run painted again (" .. after .. " -> " .. made .. ")") end
+    end
+    if count ~= #want then error("the list has " .. count .. " entries, the test knows " .. #want) end
+    if ns.GameWindowSkin("errors", nil) ~= nil or ns.GameWindowSkin("no such window", newmock()) ~= nil then error("skinned nothing, or an unknown window") end
+end)
+try("14.0: tick boxes, sliders, dropdowns and grips are told apart; the tooltip heading plate; a cut where the paint is", function()
+    if type(ns.WidgetKind) ~= "function" or type(ns.SkinWidget) ~= "function" or type(ns.TipHeaderShown) ~= "function" or type(ns.StarcutPadCut) ~= "function" then error("no widget helpers") end
+    local function tex() local t = newmock(); rawset(t, "GetObjectType", function() return "Texture" end); return t end
+    local function piece(kind, w, name)
+        local f = newmock()
+        rawset(f, "__kind", kind)
+        rawset(f, "GetWidth", function() return w end); rawset(f, "GetHeight", function() return w end)
+        rawset(f, "GetName", function() return name end)
+        rawset(f, "Left", false)
+        return f
+    end
+    local box, mark = piece("CheckButton", 24), tex()
+    rawset(box, "GetCheckedTexture", function() return mark end)
+    if ns.WidgetKind(box, "CheckButton") ~= "tickbox" then error("a tick box is not seen as one") end
+    if ns.WidgetKind(piece("CheckButton", 64), "CheckButton") ~= nil then error("a big check button (an icon) taken for a tick box") end
+    local icon = piece("CheckButton", 24); rawset(icon, "Icon", tex())
+    if ns.WidgetKind(icon, "CheckButton") ~= nil then error("a button with an icon taken for a tick box") end
+    local across, down = piece("Slider", 120), piece("Slider", 120)
+    rawset(across, "GetOrientation", function() return "HORIZONTAL" end); rawset(down, "GetOrientation", function() return "VERTICAL" end)
+    if ns.WidgetKind(across, "Slider") ~= "slider" or ns.WidgetKind(down, "Slider") ~= nil then error("sliders: across is ours, down is a scroll bar") end
+    local drop = piece("Button", 120); rawset(drop, "Arrow", tex()); rawset(drop, "Background", tex())
+    if ns.WidgetKind(drop, "Button") ~= "dropdown" then error("a dropdown is not seen as one") end
+    if ns.WidgetKind(piece("Button", 16, "ChatFrame1ResizeButton"), "Button") ~= "grip" then error("a resize grip is not seen as one") end
+    if ns.WidgetKind(piece("Button", 80, "SomeOkayButton"), "Button") ~= nil then error("a plain button taken for something") end
+    -- skinned once, in the theme's color; a secure one is left alone
+    if ns.SkinWidget(box, "CheckButton") ~= "tickbox" or mark.suiTinted ~= true then error("the tick was not tinted") end
+    local secure, mark2 = piece("CheckButton", 24), tex()
+    rawset(secure, "GetCheckedTexture", function() return mark2 end); rawset(secure, "IsProtected", function() return true end)
+    if ns.SkinWidget(secure, "CheckButton") ~= nil or mark2.suiTinted then error("a secure button was restyled") end
+    -- the heading plate: more than a heading, and the switch on
+    local keep = ns.db.tipHeader
+    ns.db.tipHeader = true
+    local one, two, odd = ns.TipHeaderShown(1), ns.TipHeaderShown(2), ns.TipHeaderShown("x")
+    ns.db.tipHeader = false
+    local off = ns.TipHeaderShown(5)
+    ns.db.tipHeader = keep
+    if one or not two or odd or off then error("the heading plate shows at the wrong time") end
+    if ns.defaults.tipHeader ~= true then error("no default for tipHeader") end
+    -- a cut where the paint is: the tint and its four rim lines take the mask, once
+    local masked, frame, fill, rim = 0, newmock(), newmock(), {}
+    rawset(frame, "CreateMaskTexture", function() local m = newmock(); rawset(m, "SetTextureSliceMargins", function() end); return m end)
+    rawset(fill, "AddMaskTexture", function() masked = masked + 1 end)
+    for i = 1, 4 do rim[i] = newmock(); rawset(rim[i], "AddMaskTexture", function() masked = masked + 1 end) end
+    local cut = ns.StarcutPadCut(frame, 4, fill, rim)
+    if type(cut) ~= "table" or #cut.textures ~= 5 then error("the cut did not take the tint and its rim") end
+    if ns.StarcutOn() then
+        if masked ~= 5 or #cut.lines ~= 4 then error("Starcut on: " .. masked .. " pieces cut") end
+    elseif masked ~= 0 then error("cut with Starcut off") end
+    if ns.StarcutPadCut(frame, 4, fill, rim) ~= nil then error("cut a second time") end
+    if ns.StarcutPadCut(newmock(), 4, nil, nil) ~= nil then error("a cut with nothing to cut") end
+end)
 try("14.0: streamer mode hides your name, gold, whispers and trade chat, and puts them back", function()
     if type(ns.ToggleStreamer) ~= "function" or type(ns.SafeCoins) ~= "function" then error("no streamer mode") end
     local keep = ns.db.streamerMode
@@ -11215,6 +11925,125 @@ try("14.0: the patch notes window shows releases as headings and lines, and See 
     ns:ShowPatchNotes(all, 0)
     if #w.shown ~= #ns.whatsNew then error("all releases not shown") end
     w:Hide()
+end)
+try("14.0: Starcut on the controls: its two switches are set up, and the controls follow them", function()
+    for _, key in ipairs({ "starcutControls", "starcutMinimap" }) do
+        if ns.defaults[key] ~= true then error(key .. " must start on") end
+        if not ns.featureInstant[key] or type(ns.featureDesc[key]) ~= "string" then error(key .. " is not set up") end
+    end
+    if ns.featureNeeds.starcutControls ~= "unitFrames" or ns.featureNeeds.starcutMinimap ~= "minimap" then error("the switches hang on the wrong feature") end
+    local keepStyle, keepOnly, keepC, keepM = ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.starcutMinimap
+    local ok, err = pcall(function()
+        ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.starcutMinimap = "STARCUT", false, true, true
+        ns:ApplyStarcutControls(true)
+        if not (ns.StarcutControlsOn() and ns.StarcutMinimapOn()) then error("on by default under Starcut") end
+        local seen, all
+        local obj, other = {}, {}
+        if ns:StarcutFollow(obj, function(_, on) seen = on end) ~= true or seen ~= true then error("a follower is told at once") end
+        ns:StarcutFollow(other, function(_, on) all = on end, "all")
+        ns.db.starcutControls = false
+        if ns:ApplyStarcutControls() < 1 or seen ~= false then error("the switch off: the control keeps its gem") end
+        if all ~= true then error("a bag slot's mark follows plain Starcut, not the controls' switch") end
+        if ns.StarcutControlsOn() or not ns.StarcutMinimapOn() then error("each switch is its own") end
+        if ns:ApplyStarcutControls() ~= 0 then error("nothing changed, yet everything was drawn again") end
+        ns.db.starcutControls, ns.db.starcutFramesOnly = true, true
+        ns:ApplyStarcutControls()
+        if seen ~= false or all ~= false or ns.StarcutMinimapOn() then error("frames only: the controls go back to their boxes") end
+        ns.db.starcutFramesOnly, ns.db.ufStyle = false, "CLASSIC"
+        if ns.StarcutControlsOn() then error("Classic is Classic") end
+        ns.db.ufStyle = "STARCUT"
+        ns:ApplyStarcutControls()
+        if seen ~= true or all ~= true then error("back under Starcut: the gems return") end
+    end)
+    ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.starcutMinimap = keepStyle, keepOnly, keepC, keepM
+    ns:ApplyStarcutControls(true)
+    if not ok then error(err, 0) end
+end)
+try("14.0: Starcut on the controls: which dress a button, a switch and a slider take", function()
+    local K = ns.StarcutButtonKind
+    if K("X", 22, 22) ~= "close" then error("a small X is a close button") end
+    if K("Sort", 100, 24) ~= "studs" or K(nil) ~= "studs" then error("an ordinary button wears studs") end
+    if K("+", 20, 20) ~= "plain" or K("Tile", 120, 60) ~= "plain" or K("Sort", 100, 24, true) ~= "plain" then error("small, tall and flat-look buttons stay plain") end
+    if ns.StarcutKnobSize(false, false) ~= 10 or ns.StarcutKnobSize(true, false) ~= 16 then error("the plain knob changed size") end
+    if ns.StarcutKnobSize(false, true) > 14 or ns.StarcutKnobSize(true, true) > 22 then error("the gem knob does not fit its track") end
+    local keepStyle, keepOnly, keepC = ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls
+    local ok, err = pcall(function()
+        ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls = "STARCUT", false, true
+        ns:ApplyStarcutControls(true)
+        local b = ns:CreateButton(UIParent, "Sort bags", 100, 24)
+        if rawget(b, "scKind") ~= "studs" or rawget(b, "scGemsOn") ~= true or #rawget(b, "scGems") ~= 4 then error("the button has no studs") end
+        local x = ns:CreateButton(UIParent, "X", 22, 22)
+        if rawget(x, "scKind") ~= "close" or #rawget(x, "scGems") ~= 2 then error("the close button has no diamond") end
+        local c = ns:CreateCheckbox(UIParent, "A switch", true)
+        if rawget(c, "scKnob") ~= true then error("the switch's knob is not a gem") end
+        local s = ns:CreateSlider(UIParent, "A slider", 0, 10, 1, 5)
+        if rawget(s, "scThumbOn") ~= true or type(rawget(s, "scThumb")) ~= "table" then error("the slider's thumb is not a gem") end
+        ns.db.starcutControls = false
+        ns:ApplyStarcutControls()
+        if rawget(b, "scGemsOn") ~= false or rawget(x, "scGemsOn") ~= false or rawget(c, "scKnob") ~= false or rawget(s, "scThumbOn") ~= false then error("switched off: a control kept its gem") end
+        local plain = ns:CreateButton(UIParent, "Later", 100, 24)
+        if rawget(plain, "scGems") ~= nil then error("a button made while it is off was given gems anyway") end
+    end)
+    ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls = keepStyle, keepOnly, keepC
+    ns:ApplyStarcutControls(true)
+    if not ok then error(err, 0) end
+end)
+try("14.0: Starcut gems: what a gem's color and fill say", function()
+    local function same(r, g, b, r2, g2, b2) return r == r2 and g == g2 and b == b2 end
+    local G = ns.GemColor
+    if same(G("quality", 0), G("quality", 4)) or same(G("quality", 3), G("quality", 4)) then error("qualities share a color") end
+    if not same(G("quality", 99), G("quality", 1)) then error("an unknown quality is not the common one") end
+    if same(G("reputation", 1), G("reputation", 8)) or not same(G("reputation", 0), G("reputation", 1)) then error("standings: hated and exalted") end
+    if same(G("difficulty", 6), G("difficulty", 0)) or same(G("difficulty", 0), G("difficulty", -5)) or same(G("difficulty", -5), G("difficulty", -20)) then error("quest difficulty: red, yellow, green, gray") end
+    if not same(G("difficulty", -10, 12), G("difficulty", -5)) then error("the green range is the game's, when given") end
+    if same(G("durability", 80), G("durability", 40)) or same(G("durability", 40), G("durability", 10)) then error("durability: good, worn, nearly broken") end
+    if same(G("xp", true), G("xp", false)) or same(G("mail", true), G("mail", false)) then error("rested and mail are not told apart") end
+    if ns.GemFill(50, 200) ~= 0.25 or ns.GemFill(300, 200) ~= 1 or ns.GemFill(nil, 200) ~= 0 or ns.GemFill(5, 0) ~= 0 then error("the fill is wrong") end
+    local g = ns.StatusGems({ xp = 300, xpMax = 1200, rested = 500, level = 12, maxLevel = 60, mail = true, durability = 15 })
+    if g.xp.kind ~= "rested" or g.xp.fill ~= 0.25 then error("the XP gem: a quarter full, rested") end
+    if not g.mail.lit or g.mail.fill ~= 1 then error("mail waiting: the gem is not lit") end
+    if not g.gear.cracked or g.gear.percent ~= 15 then error("15% left: the gem is not cracked") end
+    g = ns.StatusGems({ xp = 0, xpMax = 0, level = 60, maxLevel = 60, standing = 6, repCur = 3000, repMax = 12000, durability = 90 })
+    if g.xp.kind ~= "reputation" or g.xp.fill ~= 0.25 then error("at the top level the gem is the watched faction") end
+    if g.mail.lit or g.gear.cracked then error("no mail, sound gear: lit or cracked all the same") end
+    g = ns.StatusGems(nil)
+    if g.xp.fill ~= 0 or g.gear.percent ~= 100 then error("nothing readable: an empty gem, whole gear") end
+    if ns.StarcutRimAlpha(true) >= ns.StarcutRimAlpha(false) or ns.StarcutRimAlpha(nil) ~= 1 then error("junk is not dimmed") end
+end)
+try("14.0: Starcut marks: bullets and ticks are gems, the square minimap is cut, a slot's rim keeps its color", function()
+    local keepStyle, keepOnly, keepC, keepM = ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.starcutMinimap
+    local keepRound, keepDiamond, keepParts, keepFamily = ns.db.minimapRound, ns.db.minimapDiamond, ns.minimapParts, ns.style
+    local ok, err = pcall(function()
+        ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.starcutMinimap = "STARCUT", false, true, true
+        local bullet, tick = ns.GemBullet(), ns.GemTick("plain")
+        if not bullet:find("starcut\\gem:", 1, true) or not tick:find("gem_check", 1, true) then error("no gem in the bullet or the tick") end
+        if ns.GemEscape("gem", 1, 0, 0.5):sub(-12) ~= ":255:0:128|t" then error("the gem's color is not written into the line") end
+        ns.db.starcutControls = false
+        if ns.GemBullet() ~= "\226\128\162" or ns.GemTick("plain") ~= "plain" then error("switched off: the plain dot and the game's tick") end
+        ns.db.minimapRound, ns.db.minimapDiamond, ns.minimapParts, ns.style = false, false, { box = {} }, "FANTASY"
+        if ns.StarcutMinimapCut() ~= true then error("the square minimap is not cut") end
+        if not ns.StarcutMinimapMask():find("map_cut", 1, true) then error("the cut's mask") end
+        ns.db.minimapRound = true
+        if ns.StarcutMinimapCut() then error("a round map is not cut") end
+        ns.db.minimapRound, ns.db.minimapDiamond = false, true
+        if ns.StarcutMinimapCut() then error("a diamond map is not cut") end
+        ns.db.minimapDiamond, ns.style = false, "CELESTIAL"
+        if ns.StarcutMinimapCut() then error("the star chart keeps its square") end
+        ns.style, ns.db.starcutMinimap = "FANTASY", false
+        if ns.StarcutMinimapCut() then error("switched off: still cut") end
+        ns.db.starcutMinimap, ns.minimapParts = true, nil
+        if ns.StarcutMinimapCut() then error("without the add-on's minimap panel nothing is cut") end
+        local slot = {}
+        ns.StarcutSlotRim(slot, 0.2, 0.4, 0.6)
+        local c = slot.scRimColor
+        if not c or c[1] ~= 0.2 or c[3] ~= 0.6 or c[4] ~= 1 then error("the slot forgot its quality color") end
+        ns.StarcutSlotRim(slot)
+        if slot.scRimColor ~= nil then error("no quality: the theme's rim again") end
+    end)
+    ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.starcutMinimap = keepStyle, keepOnly, keepC, keepM
+    ns.db.minimapRound, ns.db.minimapDiamond, ns.minimapParts, ns.style = keepRound, keepDiamond, keepParts, keepFamily
+    ns:ApplyStarcutControls(true)
+    if not ok then error(err, 0) end
 end)
 try("14.0: profile codes and packs carry the planner's choices and the gold window's weighting", function()
     local keepW, keepG = ns.root.goldWeights, ns.db.plannerGroup
@@ -11404,6 +12233,135 @@ try("14.0: directions in words and spoken, and the high-contrast arrow", functio
     ns.db.contrastArrow = keepC
     ns:ClearWaypoint(true)
 end)
+try("14.0: action buttons in the theme: tints that keep their meaning, the sweep, the ghost rim, the flash and the plates", function()
+    for _, fn in ipairs({ "ButtonUseState", "ButtonTint", "ButtonSwipeColor", "ButtonGhostAlpha", "ReadyFlashFor", "TextPlateSize", "CountDiamondSize", "MenuTextInset" }) do
+        if type(ns[fn]) ~= "function" then error("no ns." .. fn) end
+    end
+    if ns.defaults.barButtonStates ~= true or ns.defaults.barReadyFlash ~= false or ns.defaults.barTextPlates ~= false then error("the looks start on, the flash and the plates off") end
+    for _, key in ipairs({ "barButtonStates", "barReadyFlash", "barTextPlates" }) do
+        if not ns.featureInstant[key] or type(ns.featureDesc[key]) ~= "string" or ns.featureNeeds[key] ~= "actionBars" then error(key .. " is not set up") end
+    end
+    -- what the game's own color says
+    if ns.ButtonUseState(1, 1, 1) ~= "ok" or ns.ButtonUseState(0.5, 0.5, 1) ~= "mana" or ns.ButtonUseState(0.4, 0.4, 0.4) ~= "no" then error("the game's colors are misread") end
+    if ns.ButtonUseState(nil) ~= "ok" then error("an unreadable color must count as usable") end
+    local keep = { ns.db.barButtonStates, ns.db.barReadyFlash, ns.db.reduceMotion, ns.style }
+    local function back() ns.db.barButtonStates, ns.db.barReadyFlash, ns.db.reduceMotion, ns.style = keep[1], keep[2], keep[3], keep[4] end
+    local ok, err = pcall(function()
+        ns.db.barButtonStates = false
+        local r, g, b = ns.ButtonTint("range")
+        if r ~= 0.85 or g ~= 0.25 or b ~= 0.25 then error("off: out of range is the plain red") end
+        r, g, b = ns.ButtonTint("mana")
+        if r ~= 0.35 or g ~= 0.45 or b ~= 1 then error("off: out of mana is the plain blue") end
+        local sr, sg, sb, sa = ns.ButtonSwipeColor()
+        if sr ~= 0 or sg ~= 0 or sb ~= 0 or sa ~= 0.8 then error("off: the sweep is the game's black") end
+        ns.db.barButtonStates = true
+        for _, st in ipairs({ "FANTASY", "CELESTIAL", "GLASS" }) do
+            ns.style = st
+            r, g, b = ns.ButtonTint("ok")
+            if r ~= 1 or g ~= 1 or b ~= 1 then error(st .. ": a usable ability is untinted") end
+            local nr, ng, nb = ns.ButtonTint("no")
+            if not (nr < 0.6 and ng < 0.6 and nb < 0.6) then error(st .. ": unusable must stay dark") end
+            local mr, mg, mb = ns.ButtonTint("mana")
+            for _, c in ipairs({ mr, mg, mb, nr, ng, nb }) do if c < 0 or c > 1 then error(st .. ": out of range") end end
+            if mr + mg + mb <= nr + ng + nb then error(st .. ": short of mana must read lighter than unusable") end
+            sr, sg, sb, sa = ns.ButtonSwipeColor()
+            if sa ~= 0.8 or sr + sg + sb > 1.2 then error(st .. ": the sweep must stay a dark shade") end
+        end
+        if not ns:ColorVision() then
+            r, g, b = ns.ButtonTint("range")
+            if not (r > g and r > b) then error("out of range is no longer the warning red") end
+        end
+        -- the flash: only when on, only with motion, only a real cooldown whose length can be read
+        ns.db.barReadyFlash, ns.db.reduceMotion = false, false
+        if ns.ReadyFlashFor(30000) then error("off flashed") end
+        ns.db.barReadyFlash = true
+        if not ns.ReadyFlashFor(30000) or ns.ReadyFlashFor(1500) or ns.ReadyFlashFor(nil) or ns.ReadyFlashFor("x") then error("only cooldowns of two seconds or more flash") end
+        ns.db.reduceMotion = true
+        if ns.ReadyFlashFor(30000) then error("Reduce motion still flashed") end
+    end)
+    back()
+    if not ok then error(err, 0) end
+    if ns.ButtonGhostAlpha(true) ~= 1 or not (ns.ButtonGhostAlpha(false) < 0.6) then error("an empty slot keeps a ghost of its rim") end
+    local w, h = ns.TextPlateSize(11.2, 10)
+    if w ~= 18 or h ~= 12 then error("plate: " .. tostring(w) .. " x " .. tostring(h)) end
+    if ns.TextPlateSize(0, 10) ~= nil or ns.TextPlateSize(nil, 10) ~= nil then error("no text, no plate") end
+    if ns.CountDiamondSize(6, 10) ~= 19 or ns.CountDiamondSize(40, 10) ~= 26 or ns.CountDiamondSize(0, 0) ~= nil then error("the count's diamond is sized by its text, within limits") end
+    if ns.MenuTextInset(true) <= ns.MenuTextInset(false) then error("Starcut steps the menu's names in for the diamond") end
+    if type(ns.buttonLooks) ~= "table" or type(ns.ApplyButtonLook) ~= "function" or type(ns.ApplyButtonPlates) ~= "function" then error("the buttons are not decorated") end
+    ns:ApplyButtonLook()
+end)
+try("14.0: bars: a texture per family, channel notches, the spark, the steel rim of a cast that cannot be interrupted", function()
+    if type(ns.BarArt) ~= "function" then error("no ns.BarArt") end
+    if ns.BarArt("GLASS") ~= "bar_glass.tga" or ns.BarArt("CELESTIAL") ~= "bar_celestial.tga" or ns.BarArt("FANTASY") ~= "bar_fantasy.tga" or ns.BarArt(nil) ~= "bar.tga" then error("each family has its own bar texture") end
+    if type(ns.ChannelParts) ~= "function" or type(ns.ChannelNotches) ~= "function" then error("no channel notches") end
+    if ns.ChannelParts(15407) ~= 6 or ns.ChannelParts(1) ~= nil or ns.ChannelParts(nil) ~= nil or ns.ChannelParts("15407") ~= nil then error("parts come from the list only") end
+    for id, n in pairs(ns.channelParts) do if type(id) ~= "number" or type(n) ~= "number" or n < 2 or n > 20 then error("a bad entry in the list: " .. tostring(id)) end end
+    local at = ns.ChannelNotches(4, 260)
+    if #at ~= 3 or at[1] ~= 65 or at[2] ~= 130 or at[3] ~= 195 then error("four parts: three notches, evenly") end
+    if #ns.ChannelNotches(nil, 260) ~= 0 or #ns.ChannelNotches(1, 260) ~= 0 or #ns.ChannelNotches(4, 0) ~= 0 then error("nothing to mark, no notches") end
+    local r, g, b, a = ns.CastSparkColor()
+    for _, c in ipairs({ r, g, b, a }) do if type(c) ~= "number" or c < 0 or c > 1 then error("the spark's color") end end
+    if r + g + b < 1.5 or a < 0.8 then error("the spark must stay bright") end
+    -- the rim
+    if type(ns.StarcutBarLock) ~= "function" then error("no ns:StarcutBarLock") end
+    local bar = ns:NewStatusBar(UIParent, true)
+    ns:StarcutStyleBar(bar, false)
+    local rim, told = ns:StarcutBarLock(bar, true)
+    if not rim or told ~= true or rawget(bar, "scLocked") ~= true then error("a locked cast must show its rim") end
+    local again
+    again, told = ns:StarcutBarLock(bar, false)
+    if again ~= rim or told ~= false or rawget(bar, "scLocked") ~= false then error("the same rim, put away") end
+    local hidden = setmetatable({ __secret = true }, {})
+    local given
+    rawset(rim, "SetAlphaFromBoolean", function(_, v, yes, no) given = { v, yes, no } end)
+    again, told = ns:StarcutBarLock(bar, hidden)
+    rawset(rim, "SetAlphaFromBoolean", nil)
+    if told ~= "hidden" or not given or not rawequal(given[1], hidden) or given[2] ~= 1 or given[3] ~= 0 then error("a hidden yes or no goes to the game untouched") end
+    if ns:StarcutBarLock(nil, true) ~= nil then error("no bar, no rim") end
+end)
+try("14.0: heals on their way and shields on a frame's health bar, in the theme's shades, off with the switch", function()
+    for _, fn in ipairs({ "ForecastHealColor", "ForecastShieldColor" }) do if type(ns[fn]) ~= "function" then error("no ns." .. fn) end end
+    if type(ns.BarForecast) ~= "function" or type(ns.BarForecastUpdate) ~= "function" or type(ns.RefreshBarExtras) ~= "function" then error("no forecast") end
+    if ns.defaults.ufForecast ~= true or not ns.featureInstant.ufForecast or type(ns.featureDesc.ufForecast) ~= "string" or ns.featureNeeds.ufForecast ~= "unitFrames" then error("the switch is not set up") end
+    local r, g, b, a = ns.ForecastHealColor(0.2, 0.6, 0.2)
+    if not (r > 0.2 and g > 0.6 and b > 0.2 and g > r and a < 1) then error("a heal on its way is the bar's own color, paler") end
+    r, g, b, a = ns.ForecastHealColor(nil)
+    if type(r) ~= "number" then error("an unreadable bar color still gives a shade") end
+    r, g, b, a = ns.ForecastShieldColor()
+    for _, c in ipairs({ r, g, b, a }) do if type(c) ~= "number" or c < 0 or c > 1 then error("the shield's shade") end end
+    local bar = ns:NewStatusBar(UIParent, true)
+    local keepFight = env.InCombatLockdown
+    env.InCombatLockdown = function() return true end
+    local inFight = ns:BarForecast(bar)
+    env.InCombatLockdown = keepFight
+    if inFight ~= nil then error("nothing is made on a frame's bar during a fight") end
+    local fc = ns:BarForecast(bar)
+    if type(fc) ~= "table" or not fc.heal or not fc.shield or not fc.clip then error("the two bars were not made") end
+    if ns:BarForecast(bar) ~= fc then error("made twice") end
+    local keep = ns.db.ufForecast
+    local realHeals, realAbsorbs = env.UnitGetIncomingHeals, env.UnitGetTotalAbsorbs
+    local got = {}
+    rawset(fc.heal, "SetValue", function(_, v) got.heal = v end)
+    rawset(fc.shield, "SetValue", function(_, v) got.shield = v end)
+    env.UnitGetIncomingHeals = function() return 40 end
+    env.UnitGetTotalAbsorbs = function() return 25 end
+    ns.db.ufForecast = true
+    local shown = ns:BarForecastUpdate(bar, "target")
+    ns.db.ufForecast = false
+    local off = ns:BarForecastUpdate(bar, "target")
+    ns.db.ufForecast = true
+    env.UnitGetIncomingHeals, env.UnitGetTotalAbsorbs = nil, function() error("no such unit") end
+    got = {}
+    local bare = ns:BarForecastUpdate(bar, "target")
+    local gone = ns:BarForecastUpdate(bar, nil)
+    ns.db.ufForecast = keep
+    env.UnitGetIncomingHeals, env.UnitGetTotalAbsorbs = realHeals, realAbsorbs
+    rawset(fc.heal, "SetValue", nil); rawset(fc.shield, "SetValue", nil)
+    if shown ~= true or off ~= false or gone ~= false then error("shown with the switch and a unit, put away without") end
+    if bare ~= true or got.heal ~= 0 or got.shield ~= 0 then error("a game without the amounts, or one that fails: empty bars, no error") end
+    if ns:BarForecastUpdate(ns:NewStatusBar(UIParent, true), "target") ~= false then error("a bar without the extras is left alone") end
+    ns:RefreshBarExtras()
+end)
 try("14.0: the sound pack plays the family's own click, open and close, and is silent about it when off", function()
     if type(ns.SoundPackFile) ~= "function" then error("no sound pack") end
     local keep, style = ns.db.soundPack, ns.style
@@ -11448,14 +12406,8 @@ try("14.0: bars take a little of the theme and keep their meaning; off gives the
     end
     ns.db.ufThemeBars, ns.style = was, style
 end)
-try("14.0: each family wears its own bar texture; the plain one otherwise", function()
-    if type(ns.BarFileFor) ~= "function" then error("no ns.BarFileFor") end
-    local want = { GLASS = "bar_glass.tga", FANTASY = "bar_fantasy.tga", CELESTIAL = "bar_celestial.tga" }
-    for st, file in pairs(want) do if ns.BarFileFor(st) ~= file then error(st .. ": " .. tostring(ns.BarFileFor(st))) end end
-    if ns.BarFileFor(nil) ~= "bar.tga" or ns.BarFileFor("ODD") ~= "bar.tga" then error("an unknown family should take the plain bar") end
-end)
-try("14.0: shields and the low-health wash are on by default; the wash grows as health falls and is gone above a third", function()
-    if ns.defaults.ufAbsorbs ~= true or ns.defaults.ufLowHealth ~= true then error("both should default on") end
+try("14.0: the low-health wash is on by default; it grows as health falls and is gone above a third", function()
+    if ns.defaults.ufLowHealth ~= true then error("it should default on") end
     if type(ns.LowHealthTint) ~= "function" then error("no ns.LowHealthTint") end
     for _, share in ipairs({ 1, 0.8, 0.5, 0.35 }) do if ns.LowHealthTint(share) ~= 0 then error("a wash at " .. share) end end
     if math.abs(ns.LowHealthTint(0) - 0.42) > 1e-6 or math.abs(ns.LowHealthTint(0.2) - 0.30) > 1e-6 then error("the curve's points moved") end
@@ -11466,9 +12418,9 @@ try("14.0: shields and the low-health wash are on by default; the wash grows as 
         last = a
     end
     if ns.LowHealthTint(nil) ~= 0 then error("no number should give no wash") end
-    if type(ns.ufUpdateAbsorb) ~= "function" or type(ns.ufUpdateLowHealth) ~= "function" then error("no frame updates") end
+    if type(ns.ufUpdateLowHealth) ~= "function" then error("no frame update") end
 end)
-try("14.0: proc glows: the button's spell (or its macro's) and a glow that comes and goes", function()
+try("14.0: proc glows: the button's spell (or its macro's); a cut button takes the shared lit rim, a square one its own glow", function()
     local engine = ns.engine
     if not (engine and type(engine.ActionSpell) == "function" and type(engine.ProcGlow) == "function") then error("no proc glow") end
     local wasInfo, wasMacro = env.GetActionInfo, env.GetMacroSpell
@@ -11480,11 +12432,22 @@ try("14.0: proc glows: the button's spell (or its macro's) and a glow that comes
         if engine.ActionSpell(1) ~= 123 then error("a spell's own id") end
         if engine.ActionSpell(2) ~= 77 then error("a macro's spell") end
         if engine.ActionSpell(3) ~= nil then error("an item has no proc") end
-        local b = newmock()
+        local b = newmock()                                    -- a square button: our own glow
         engine.ProcGlow(b, true)
-        if rawget(b, "fgProcOn") ~= true or not rawget(b, "fgProc") then error("the glow should show") end
+        if rawget(b, "fgProcOn") ~= true or rawget(b, "fgProcOwn") ~= true or not rawget(b, "fgProc") then error("the glow should show") end
         engine.ProcGlow(b, false)
-        if rawget(b, "fgProcOn") ~= false then error("the glow should go") end
+        if rawget(b, "fgProcOn") ~= false or rawget(b, "fgProcOwn") ~= false then error("the glow should go") end
+        local c = newmock()                                    -- a cut button: the shared lit rim, no second glow
+        rawset(c, "scFacetOn", true)
+        local keep = ns.db.barButtonStates
+        ns.db.barButtonStates = true
+        engine.ProcGlow(c, true)
+        local on, own, made = rawget(c, "fgProcOn"), rawget(c, "fgProcOwn"), rawget(c, "fgProc")
+        ns.db.barButtonStates = false
+        local sharedOff = engine.ProcShared(c)
+        ns.db.barButtonStates = keep
+        if on ~= true or own ~= false or made then error("a cut button should take the shared lit rim only") end
+        if sharedOff then error("with Button states off, our own glow stands in") end
     end)
     env.GetActionInfo, env.GetMacroSpell = wasInfo, wasMacro
     if not ok then error(err, 0) end

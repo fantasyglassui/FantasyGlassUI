@@ -250,10 +250,11 @@ local function Num(v) return type(v) == "number" and not ns:IsSecret(v) and v or
 local function ApplyState(b, a)
     local okU, usable, noMana = pcall(C_ActionBar.IsUsableAction, a)
     local okR, inRange = pcall(C_ActionBar.IsActionInRange, a)
-    if okR and inRange == false and not ns:IsSecret(inRange) then b.icon:SetVertexColor(0.85, 0.25, 0.25)
+    local Tint = ns.ButtonTint                                -- (14.0: the theme's colors for each state; ActionBars.lua)
+    if okR and inRange == false and not ns:IsSecret(inRange) then b.icon:SetVertexColor(Tint("range"))
     elseif okU and not ns:IsSecret(usable) and usable then b.icon:SetVertexColor(1, 1, 1)
-    elseif okU and not ns:IsSecret(noMana) and noMana then b.icon:SetVertexColor(0.35, 0.45, 1)
-    elseif okU and not ns:IsSecret(usable) then b.icon:SetVertexColor(0.4, 0.4, 0.4)
+    elseif okU and not ns:IsSecret(noMana) and noMana then b.icon:SetVertexColor(Tint("mana"))
+    elseif okU and not ns:IsSecret(usable) then b.icon:SetVertexColor(Tint("no"))
     else b.icon:SetVertexColor(1, 1, 1) end
     local cur = C_ActionBar.IsCurrentAction(a) or C_ActionBar.IsAutoRepeatAction(a)
     if b.suiLit and not ns:IsSecret(cur) then b.suiLit:SetShown(cur and true or false) end
@@ -262,9 +263,10 @@ function engine.UpdateState(b)
     local a = b.suiHas and ActionOf(b)
     if a then ApplyState(b, a) end
 end
--- (14.0, idea 181) A proc lights the button of the ability it is for: a glow round the button in the accent (a cut
--- rim round a gem under Starcut), breathing slowly unless motion is off. The game says which spells are lit; the
--- button's spell is its own, or the one its macro would cast.
+-- (14.0, idea 181) A proc lights the button of the ability it is for. Under Starcut the button wears the same
+-- lit rim and glow in the accent as the game's buttons (ActionBars.lua, "Button states"); in the square box, where
+-- the game would draw its own square glow, a glow round it in the accent, breathing slowly unless motion is off.
+-- The game says which spells are lit; the button's spell is its own, or the one its macro would cast.
 function engine.ActionSpell(a)
     local okI, kind, id = pcall(GetActionInfo, a)
     if not okI or ns:IsSecret(kind) or ns:IsSecret(id) then return nil end
@@ -282,12 +284,21 @@ local function Overlayed(id)
     local ok, lit = pcall(check, id)
     return ok and ns.Yes(lit) or false
 end
+-- Whether the shared lit rim carries it (a cut button with "Button states" on); otherwise our own square glow.
+function engine.ProcShared(b)
+    return rawget(b, "scFacetOn") == true and not (ns.db and ns.db.barButtonStates == false)
+end
 function engine.ProcGlow(b, on)
     on = on and true or false
-    if rawget(b, "fgProcOn") == on then return end
+    local shared = engine.ProcShared(b)
+    local own = on and not shared
+    if rawget(b, "fgProcOn") == on and rawget(b, "fgProcOwn") == own then return end
+    b.fgProcOn, b.fgProcOwn = on, own
+    if shared and ns.ButtonLitTick then pcall(ns.ButtonLitTick, ns) end      -- (at once, not at the next look)
     local g = rawget(b, "fgProc")
-    if on and not g then
+    if own and not g then
         g = b:CreateTexture(nil, "OVERLAY", nil, 6)
+        g:SetTexture(ns.MEDIA .. "proc_glow")                    -- (the button sits in its middle 40 of 64)
         if g.SetBlendMode then g:SetBlendMode("ADD") end
         ns:Paint(g, "SetVertexColor", "@accent", 0.95)
         if g.CreateAnimationGroup then
@@ -300,30 +311,20 @@ function engine.ProcGlow(b, on)
         end
         b.fgProc = g
     end
-    if g then
-        if on then
-            local cut = rawget(b, "scFacetOn") == true
-            g:ClearAllPoints()
-            if cut then
-                g:SetTexture(ns.MEDIA .. "starcut\\facet_ring")
-                g:SetPoint("TOPLEFT", -3, 3); g:SetPoint("BOTTOMRIGHT", 3, -3)
-            else
-                g:SetTexture(ns.MEDIA .. "proc_glow")          -- (the button sits in its middle 40 of 64)
-                local w = b:GetWidth()
-                w = ((type(w) == "number" and not ns:IsSecret(w) and w > 0) and w or 36) * 12 / 40
-                g:SetPoint("TOPLEFT", -w, w); g:SetPoint("BOTTOMRIGHT", w, -w)
-            end
-            g:SetAlpha(1)
-            g:Show()
-            local br = rawget(g, "breathe")
-            if br then if ns:Motion() then br:Play() else br:Stop() end end
-        else
-            local br = rawget(g, "breathe")
-            if br then br:Stop() end
-            g:Hide()
-        end
+    if not g then return end
+    local br = rawget(g, "breathe")
+    if own then
+        local w = b:GetWidth()
+        w = ((type(w) == "number" and not ns:IsSecret(w) and w > 0) and w or 36) * 12 / 40
+        g:ClearAllPoints()
+        g:SetPoint("TOPLEFT", -w, w); g:SetPoint("BOTTOMRIGHT", w, -w)
+        g:SetAlpha(1)
+        g:Show()
+        if br then if ns:Flashy() then br:Play() else br:Stop() end end
+    else
+        if br then br:Stop() end
+        g:Hide()
     end
-    b.fgProcOn = on
 end
 function engine.UpdateButton(b)
     local a = ActionOf(b)

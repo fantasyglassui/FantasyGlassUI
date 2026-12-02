@@ -61,7 +61,7 @@ ns:NewModule("classBar", function()
     if res then
         pips = Bar(6)
         pips:SetPoint("TOPLEFT"); pips:SetPoint("TOPRIGHT")
-        pips:SetStatusBarColor(res[2][1], res[2][2], res[2][3])
+        pips:SetStatusBarColor(ns.ThemeBar(res[2][1], res[2][2], res[2][3]))      -- (14.0: softened to the theme)
         ticks = {}
     end
     local function UpdatePips()
@@ -105,7 +105,7 @@ ns:NewModule("classBar", function()
         for i = 1, 6 do
             local r = Bar(6)
             r:SetMinMaxValues(0, 1)
-            r:SetStatusBarColor(0.55, 0.80, 0.95)
+            r:SetStatusBarColor(ns.ThemeBar(0.55, 0.80, 0.95))
             runes[i] = r
         end
     end
@@ -136,7 +136,12 @@ ns:NewModule("classBar", function()
     local MANA = PT.Mana or 0
     local mana = Bar(5)
     local mc = (PowerBarColor and PowerBarColor["MANA"]) or { r = 0.25, g = 0.45, b = 1 }
-    mana:SetStatusBarColor(mc.r or 0.25, mc.g or 0.45, mc.b or 1)
+    mana:SetStatusBarColor(ns.ThemeBar(mc.r or 0.25, mc.g or 0.45, mc.b or 1))
+    ns:OnTheme(function()                                    -- (14.0) the theme changed: the same colors, leaning to the new one
+        mana:SetStatusBarColor(ns.ThemeBar(mc.r or 0.25, mc.g or 0.45, mc.b or 1))
+        if pips then pips:SetStatusBarColor(ns.ThemeBar(res[2][1], res[2][2], res[2][3])) end
+        for _, r in ipairs(runes or {}) do r:SetStatusBarColor(ns.ThemeBar(0.55, 0.80, 0.95)) end
+    end)
     local manaOn, pipsOn = false, false
     local function UpdateMana(slotTaken)
         local kind = Number(UnitPowerType, "player")

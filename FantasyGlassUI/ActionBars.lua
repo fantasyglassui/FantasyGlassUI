@@ -58,9 +58,13 @@ end
 local function ApplyButtonText(btn)
     local key = btn.suiBarKey
     local hk = btn.HotKey
-    if type(hk) == "table" and hk.SetAlpha then hk:SetAlpha(((key and ns:BarSetting(key, "hotkeys")) or (not key and ns.db.barHotkeys ~= false)) and 1 or 0) end
+    local hotOn = ((key and ns:BarSetting(key, "hotkeys")) or (not key and ns.db.barHotkeys ~= false)) and true or false
+    if type(hk) == "table" and hk.SetAlpha then hk:SetAlpha(hotOn and 1 or 0) end
     local name = btn.Name
-    if type(name) == "table" and name.SetAlpha then name:SetAlpha(((key and ns:BarSetting(key, "names")) or (not key and ns.db.barMacroNames)) and 1 or 0) end
+    local nameOn = ((key and ns:BarSetting(key, "names")) or (not key and ns.db.barMacroNames)) and true or false
+    if type(name) == "table" and name.SetAlpha then name:SetAlpha(nameOn and 1 or 0) end
+    local rec = ns.buttonLooks and ns.buttonLooks[btn]          -- (14.0: the plates behind them follow)
+    if rec then rec.hotOn, rec.nameOn = hotOn, nameOn end
 end
 function ns:ApplyBarText()
     for _, btn in ipairs(skinned) do pcall(ApplyButtonText, btn) end
@@ -73,6 +77,359 @@ local function HideButtonArt(btn)
         ns:Kill(btn[k])
     end
 end
+
+------------------------------------------------------------------------------------------
+-- (14.0) Action buttons tied to the theme. Everything here only decorates: textures and text of the button,
+-- colors, and the look of its cooldown. Nothing of a button is moved, shown, hidden or given an attribute.
+--   barButtonStates  the cooldown's shade, out of range and out of mana on the icon, a lighter rim under the
+--                    mouse and a darker one while pressed, a dim rim on an empty slot, the cut rim lit while
+--                    an ability has lit up
+--   barReadyFlash    a flash in the accent when a cooldown ends
+--   barTextPlates    a small plate behind the key text and the macro name, the count in a diamond
+------------------------------------------------------------------------------------------
+local SC = ns.MEDIA .. "starcut\\"
+local looks = {}                                             -- every decorated button: { btn, icon, cd, ... }
+local function LooksOn() return not (ns.db and ns.db.barButtonStates == false) end
+
+-- What the game's own color on an icon says: "ok", "mana" (its blue) or "no" (its gray).
+function ns.ButtonUseState(r, g, b)
+    if type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number" then return "ok" end
+    if r >= 0.95 and g >= 0.95 and b >= 0.95 then return "ok" end
+    if b - r > 0.25 then return "mana" end
+    return "no"
+end
+-- The icon's color for a state. With the theme: out of range in the theme's warning color, short of mana (or
+-- rage, or energy) in the color of your own resource, lifted so the picture still reads. Without: as before.
+local PLAIN_TINT = { ok = { 1, 1, 1 }, range = { 0.85, 0.25, 0.25 }, mana = { 0.35, 0.45, 1 }, no = { 0.4, 0.4, 0.4 } }
+function ns.ButtonTint(state)
+    local p = PLAIN_TINT[state] or PLAIN_TINT.ok
+    if not LooksOn() or state == "ok" or not PLAIN_TINT[state] then return p[1], p[2], p[3] end
+    if state == "range" then
+        local r, g, b = ns:Signal("bad")
+        r, g, b = ns.ThemeBar(r, g, b)
+        return r * 0.9, g * 0.9, b * 0.9
+    end
+    if state == "mana" then
+        local r, g, b = 0.25, 0.5, 1
+        local ok, ptype, token = pcall(UnitPowerType, "player")
+        if ok and type(PowerBarColor) == "table" then
+            local c = (type(token) == "string" and not ns:IsSecret(token) and PowerBarColor[token])
+                   or (type(ptype) == "number" and not ns:IsSecret(ptype) and PowerBarColor[ptype])
+            if type(c) == "table" and type(c.r) == "number" then r, g, b = c.r, c.g, c.b end
+        end
+        r, g, b = ns.ThemeBar(r, g, b)
+        return r + (1 - r) * 0.35, g + (1 - g) * 0.35, b + (1 - b) * 0.35
+    end
+    return ns.ThemeBar(p[1], p[2], p[3])
+end
+-- The shade the cooldown sweeps over a button: the theme's own dark with a breath of the accent.
+function ns.ButtonSwipeColor()
+    local th = ns.theme
+    if not (LooksOn() and th and th.bg and th.accent) then return 0, 0, 0, 0.8 end
+    local out = {}
+    for i = 1, 3 do out[i] = math.max(0, math.min(1, th.bg[i] * 0.55 + th.accent[i] * 0.10)) end
+    local sum = out[1] + out[2] + out[3]
+    local k = sum > 0.6 and 0.6 / sum or 1                    -- (a light theme: the sweep still has to darken the icon)
+    return out[1] * k, out[2] * k, out[3] * k, 0.8
+end
+-- An empty slot keeps only a ghost of its rim.
+function ns.ButtonGhostAlpha(has) return has and 1 or 0.4 end
+-- May a cooldown that just ended flash? Only one of two seconds or more (not the pause after every ability),
+-- and only one whose length can be read.
+function ns.ReadyFlashFor(ms)
+    if not (ns.db and ns.db.barReadyFlash) or not ns:Motion() then return false end
+    if ns:IsSecret(ms) or type(ms) ~= "number" then return false end
+    return ms >= 2000
+end
+-- The plate behind a piece of text `w` wide and `h` high: its width and height, or nil for no text.
+function ns.TextPlateSize(w, h)
+    if type(w) ~= "number" or type(h) ~= "number" or w < 1 or h < 1 then return nil end
+    return math.ceil(w) + 6, math.ceil(h) + 2
+end
+-- The diamond behind a count: its side (a diamond holds a square of half its width).
+function ns.CountDiamondSize(w, h)
+    if type(w) ~= "number" or type(h) ~= "number" or w < 1 or h < 1 then return nil end
+    return math.max(14, math.min(26, math.ceil(math.max(w, h) * 1.5) + 4))
+end
+
+local cdFont
+local function CountdownFont()                               -- the numbers on a cooldown, in the theme's lettering
+    if cdFont == nil then
+        cdFont = false
+        local ok, f = pcall(CreateFont, "FantasyGlassUICooldownFont")
+        if ok and type(f) == "table" and f.SetFont then
+            ns:Font(f, 15, true)
+            cdFont = "FantasyGlassUICooldownFont"
+        end
+    end
+    return cdFont
+end
+
+local function PaintIcon(rec, state)
+    if rec.icon and rec.icon.SetVertexColor then rec.icon:SetVertexColor(ns.ButtonTint(state)) end
+    rec.shown = state
+end
+local GAME_TINT = { ok = { 1, 1, 1 }, mana = { 0.5, 0.5, 1 }, no = { 0.4, 0.4, 0.4 } }
+-- One of the game's buttons: what the game said (rec.use), and whether its target is out of range.
+local function PaintState(rec)
+    local use = rec.use or "ok"
+    if not LooksOn() then                                    -- the game's own look, exactly
+        if rec.shown and rec.shown ~= "game" then
+            local c = GAME_TINT[use] or GAME_TINT.ok
+            rec.icon:SetVertexColor(c[1], c[2], c[3])
+            rec.shown = "game"
+        end
+        return
+    end
+    local state = use
+    local a = rec.btn.action
+    if type(a) == "number" and not ns:IsSecret(a) and C_ActionBar and C_ActionBar.IsActionInRange then
+        local ok, inRange = pcall(C_ActionBar.IsActionInRange, a)
+        if ok and not ns:IsSecret(inRange) and inRange == false then state = "range" end
+    end
+    PaintIcon(rec, state)
+end
+local AfterUsable = ns:Guard("Action button states", function(self)
+    local rec = type(self) == "table" and looks[self]
+    if not rec or not rec.icon then return end
+    local ok, r, g, b = pcall(rec.icon.GetVertexColor, rec.icon)
+    if ok then rec.use = ns.ButtonUseState(r, g, b) end
+    PaintState(rec)
+end)
+
+-- Hover, pressed, the sweep and the lit rim follow the frame style and the switch.
+local function ApplyLook(rec)
+    local btn = rec.btn
+    local cut = rawget(btn, "scFacetOn") == true and LooksOn()
+    local hl = btn.GetHighlightTexture and btn:GetHighlightTexture()
+    local pt = btn.GetPushedTexture and btn:GetPushedTexture()
+    if cut and not rec.hover then
+        rec.hover = btn:CreateTexture(nil, "HIGHLIGHT")
+        rec.hover:SetTexture(SC .. "facet_ring")
+        rec.hover:SetPoint("TOPLEFT", -1, 1); rec.hover:SetPoint("BOTTOMRIGHT", 1, -1)
+        ns:Paint(rec.hover, "SetVertexColor", "@light", 0.95)
+    end
+    if rec.hover then rec.hover:SetShown(cut) end
+    if rec.cut ~= cut then
+        rec.cut = cut
+        if type(hl) == "table" then ns:ColorTex(hl, 1, 1, 1, cut and 0.10 or 0.25) end
+        if type(pt) == "table" and pt.SetTexture then
+            if cut then
+                pt:SetTexture(SC .. "facet_press")
+                ns:Paint(pt, "SetVertexColor", "@scShade", 1)
+            else
+                ns:Unpaint(pt, "SetVertexColor")
+                pt:SetVertexColor(1, 1, 1, 1)
+                ns:ColorTex(pt, 1, 0.85, 0.2, 0.35)
+            end
+        end
+    end
+    if rec.cd and rec.cd.SetSwipeColor then pcall(rec.cd.SetSwipeColor, rec.cd, ns.ButtonSwipeColor()) end
+end
+
+-- The rim of a button whose ability has lit up: in the accent, a soft glow in the button's own cut shape
+-- round it, and the game's square glow turned down. Looked at a few times a second; nothing is hooked.
+local function Lit(rec, on)
+    if rec.lit == on then return end
+    rec.lit = on
+    local btn = rec.btn
+    local rim = rawget(btn, "scFacetRim")
+    if type(rim) == "table" then ns:Paint(rim, "SetVertexColor", on and "@accent" or "@scRim", 1) end
+    if on and not rec.glow then
+        local g = btn:CreateTexture(nil, "OVERLAY", nil, 4)
+        g:SetTexture(SC .. "facet_glow")
+        if g.SetBlendMode then g:SetBlendMode("ADD") end
+        ns:Paint(g, "SetVertexColor", "@accent", 0.9)
+        rec.glow = g
+        if g.CreateAnimationGroup then
+            local grp = g:CreateAnimationGroup()
+            local a = grp:CreateAnimation("Alpha")
+            a:SetFromAlpha(1); a:SetToAlpha(0.45); a:SetDuration(0.7)
+            if a.SetSmoothing then a:SetSmoothing("IN_OUT") end
+            if grp.SetLooping then grp:SetLooping("BOUNCE") end
+            rec.pulse = grp
+        end
+    end
+    if rec.glow then
+        if on then
+            local w = btn:GetWidth()
+            local out = (type(w) == "number" and w > 0 and w or 36) / 6          -- (the picture holds the button in its middle 96 of 128)
+            rec.glow:ClearAllPoints()
+            rec.glow:SetPoint("TOPLEFT", btn, "TOPLEFT", -out, out)
+            rec.glow:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", out, -out)
+        end
+        rec.glow:SetShown(on)
+        if rec.pulse then
+            if on and ns:Flashy() then rec.pulse:Play() else rec.pulse:Stop() end
+        end
+    end
+    local alert = rawget(btn, "SpellActivationAlert")
+    if type(alert) == "table" and alert.SetAlpha then pcall(alert.SetAlpha, alert, on and 0.45 or 1) end
+end
+function ns:ButtonLitTick()
+    local n = 0
+    for _, rec in pairs(looks) do
+        local alert = rawget(rec.btn, "SpellActivationAlert")
+        local on = false
+        if type(alert) == "table" and alert.IsShown and rawget(rec.btn, "scFacetOn") == true and LooksOn() then
+            local ok, shown = pcall(alert.IsShown, alert)
+            on = ok and ns.Yes(shown)
+        end
+        if not on and rawget(rec.btn, "fgProcOn") == true and rawget(rec.btn, "scFacetOn") == true and LooksOn() then
+            on = true                                        -- (14.0) one of our own bar's buttons, lit by a proc (BarEngine.lua)
+        end
+        if on then n = n + 1 end
+        Lit(rec, on)
+    end
+    return n
+end
+
+-- An empty slot: its rim only a ghost. (Pet and stance buttons have no slot number and keep their rim.)
+function ns:ButtonGhostTick()
+    for _, rec in pairs(looks) do
+        local rim = rawget(rec.btn, "scFacetRim")
+        if type(rim) == "table" and rim.SetAlpha then
+            local alpha = 1
+            local a = rec.btn.action
+            if LooksOn() and type(a) == "number" and not ns:IsSecret(a) and C_ActionBar and C_ActionBar.HasAction then
+                local ok, has = pcall(C_ActionBar.HasAction, a)
+                if ok and not ns:IsSecret(has) then alpha = ns.ButtonGhostAlpha(has and true or false) end
+            end
+            if rec.ghost ~= alpha then rec.ghost = alpha; rim:SetAlpha(alpha) end
+        end
+    end
+end
+
+-- The ready flash: the button's own cut shape, once, in the accent.
+local function ReadyFlash(rec)
+    local btn = rec.btn
+    if not rec.flash then
+        local t = btn:CreateTexture(nil, "OVERLAY", nil, 6)
+        t:SetTexture(SC .. "facet_glow")
+        if t.SetBlendMode then t:SetBlendMode("ADD") end
+        ns:Paint(t, "SetVertexColor", "@accent", 1)
+        t:SetAlpha(0)
+        rec.flash = t
+        if t.CreateAnimationGroup then
+            local grp = t:CreateAnimationGroup()
+            local a = grp:CreateAnimation("Alpha")
+            a:SetFromAlpha(1); a:SetToAlpha(0); a:SetDuration(0.5)
+            if a.SetSmoothing then a:SetSmoothing("OUT") end
+            rec.flashAnim, rec.flashAlpha = grp, a
+        end
+    end
+    if not rec.flashAnim or not ns:FlashAllowed(btn) then return false end
+    local w = btn:GetWidth()
+    local out = (type(w) == "number" and w > 0 and w or 36) / 6
+    rec.flash:ClearAllPoints()
+    rec.flash:SetPoint("TOPLEFT", btn, "TOPLEFT", -out, out)
+    rec.flash:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", out, -out)
+    rec.flashAlpha:SetFromAlpha((ns.db and ns.db.safeFlash) and 0.45 or 1)
+    rec.flashAnim:Stop(); rec.flashAnim:Play()
+    return true
+end
+
+-- Plates: a small dark plate behind the key text and the macro name, and the count in a diamond.
+local function PlateFor(rec, key, diamond)
+    local t = rec[key]
+    if t then return t end
+    t = rec.btn:CreateTexture(nil, "ARTWORK", nil, -1)
+    t:SetTexture(diamond and (SC .. "diamond") or ns.FLAT)
+    ns:Paint(t, "SetVertexColor", "bg2", 0.82)
+    rec[key] = t
+    if diamond then
+        local ring = rec.btn:CreateTexture(nil, "ARTWORK", nil, 0)
+        ring:SetTexture(SC .. "ring")
+        ring:SetAllPoints(t)
+        ns:Paint(ring, "SetVertexColor", "@scRim", 1)
+        rec[key .. "Ring"] = ring
+    end
+    return t
+end
+local function TextSize(fs)
+    if type(fs) ~= "table" or not fs.GetStringWidth then return nil end
+    local ok, w = pcall(fs.GetStringWidth, fs)
+    local ok2, h = pcall(fs.GetStringHeight or fs.GetHeight, fs)
+    if ok and ok2 and type(w) == "number" and type(h) == "number" and not ns:IsSecret(w) and not ns:IsSecret(h) then return w, h end
+end
+local function PlateOne(rec)
+    local btn = rec.btn
+    local on = ns.db and ns.db.barTextPlates and true or false
+    local cut = ns.StarcutOn()
+    for _, def in ipairs({ { "HotKey", "plateKey", "RIGHT", rec.hotOn }, { "Name", "plateName", "CENTER", rec.nameOn } }) do
+        local fs = btn[def[1]]
+        local w, h = TextSize(fs)
+        local pw, ph
+        if on and def[4] ~= false and w then
+            if def[1] == "Name" then local okW, fw = pcall(fs.GetWidth, fs); if okW and type(fw) == "number" and fw > 0 then w = math.min(w, fw) end end
+            pw, ph = ns.TextPlateSize(w, h)
+        end
+        if pw then
+            local t = PlateFor(rec, def[2])
+            t:SetTexture(cut and (SC .. "bar_mask") or ns.FLAT)       -- (Starcut: the plate's ends cut to points)
+            t:ClearAllPoints()
+            t:SetPoint(def[3], fs, def[3], def[3] == "RIGHT" and (cut and 5 or 3) or 0, 0)
+            t:SetSize(pw + (cut and 4 or 0), ph)
+            t:Show()
+        elseif rec[def[2]] then
+            rec[def[2]]:Hide()
+        end
+    end
+    local count = btn.Count
+    local w, h = TextSize(count)
+    local side = on and w and ns.CountDiamondSize(w, h)
+    if side then
+        local t = PlateFor(rec, "plateCount", true)
+        t:ClearAllPoints()
+        t:SetPoint("CENTER", count, "RIGHT", -w / 2, 0)
+        t:SetSize(side, side)
+        t:Show(); rec.plateCountRing:Show()
+    elseif rec.plateCount then
+        rec.plateCount:Hide(); rec.plateCountRing:Hide()
+    end
+end
+function ns:ApplyButtonPlates()
+    local n = 0
+    for _, rec in pairs(looks) do pcall(PlateOne, rec); n = n + 1 end
+    return n
+end
+-- Everything at once: the switches were changed, the theme or the frame style.
+function ns:ApplyButtonLook()
+    local n = 0
+    for _, rec in pairs(looks) do
+        pcall(ApplyLook, rec)
+        if rec.stateHooked then pcall(PaintState, rec) end
+        n = n + 1
+    end
+    ns:ButtonLitTick(); ns:ButtonGhostTick(); ns:ApplyButtonPlates()
+    return n
+end
+ns:OnFrameStyle(function() ns:ApplyButtonLook() end)
+ns:OnTheme(function() ns:ApplyButtonLook() end)
+
+local function Decorate(btn, icon, cd)
+    if looks[btn] then return looks[btn] end
+    local rec = { btn = btn, icon = icon, cd = cd }
+    looks[btn] = rec
+    if cd then
+        local font = CountdownFont()
+        if font and cd.SetCountdownFont then pcall(cd.SetCountdownFont, cd, font) end
+        if cd.HookScript then
+            pcall(cd.HookScript, cd, "OnCooldownDone", ns:Guard("Ready flash", function(self)
+                if not (ns.db and ns.db.barReadyFlash) then return end
+                local ok, ms = pcall(self.GetCooldownDuration, self)
+                if ok and ns.ReadyFlashFor(ms) then ReadyFlash(rec) end
+            end))
+        end
+    end
+    -- the game's own buttons say when they have colored their icon: ours follows (as with the key text)
+    if icon and type(btn.UpdateUsable) == "function" and hooksecurefunc then
+        rec.stateHooked = pcall(hooksecurefunc, btn, "UpdateUsable", AfterUsable)
+    end
+    pcall(ApplyLook, rec)
+    return rec
+end
+ns.buttonLooks = looks
 
 local function SkinButton(btn)
     if not btn or btn.suiSkinned then return end
@@ -116,9 +473,14 @@ local function SkinButton(btn)
     -- Starcut: the button cut like a gem, its cooldown sweep to match (Classic: the square box)
     local cd = btn.cooldown or btn.Cooldown or _G[name .. "Cooldown"]
     ns:StarcutFacet(btn, { icon = icon, also = { bg }, cooldown = (type(cd) == "table") and cd or nil })
+    Decorate(btn, icon, (type(cd) == "table") and cd or nil)  -- (14.0) the theme's states, flash and plates
+    ApplyButtonText(btn)
 end
 
 ns.SkinActionButton, ns.AbbrevHotkey = SkinButton, Abbrev      -- (the add-on's own bars use these too: BarEngine.lua)
+
+-- (14.0) Where a row's name begins in the Menu list: stepped in for the diamond under Starcut.
+function ns.MenuTextInset(on) return on and 20 or 8 end
 
 -- Dim a frame until the mouse is over it (polled; no hooks on Blizzard frames)
 local function MakeFade(frame, idle)
@@ -173,6 +535,32 @@ ns:NewModule("actionBars", function()
         end
     end
 
+    -- (14.0) The vehicle bar's six buttons wear the same look (the bar itself is the game's, left where it is).
+    for i = 1, 6 do
+        local btn = _G["OverrideActionBarButton" .. i]
+        if type(btn) == "table" and btn.CreateTexture then pcall(SkinButton, btn); pcall(Abbrev, btn) end
+    end
+
+    -- (14.0) Starcut: the extra action button sits in a big diamond, in the theme's ring color.
+    local function BigDiamond(b)
+        local d = rawget(b, "scBigDiamond")
+        if not d then
+            d = { b:CreateTexture(nil, "BACKGROUND", nil, -8), b:CreateTexture(nil, "BACKGROUND", nil, -7) }
+            d[1]:SetTexture(SC .. "diamond"); ns:Paint(d[1], "SetVertexColor", "bg", 0.55)
+            d[2]:SetTexture(SC .. "ring"); ns:Paint(d[2], "SetVertexColor", "@scRing", 1)
+            for _, t in ipairs(d) do
+                t:SetPoint("CENTER")
+                local w = b:GetWidth()
+                w = (type(w) == "number" and w > 0 and w or 52) * 1.9          -- (a diamond holds a square of half its width)
+                t:SetSize(w, w)
+            end
+            b.scBigDiamond = d
+            ns:OnFrameStyle(function(on) for _, t in ipairs(d) do t:SetShown(on) end end)
+        end
+        for _, t in ipairs(d) do t:SetShown(ns.StarcutOn()) end
+    end
+    ns.ButtonBigDiamond = BigDiamond
+
     -- The extra action button (some quests and encounters give you one) and the zone ability button.
     -- Each sits in an ornate frame the game picks per encounter; that frame is kept out of sight and
     -- the button itself gets the same look as the action bars. These only appear in particular
@@ -184,6 +572,7 @@ ns:NewModule("actionBars", function()
             if type(b) == "table" and ns:Usable(b) then
                 if type(b.style) == "table" and b.style.SetAlpha and not b.style.suiKilled then ns:Kill(b.style) end
                 if not b.suiSkinned then pcall(SkinButton, b) end       -- (it marks the button itself)
+                if not rawget(b, "scBigDiamond") then pcall(BigDiamond, b) end
                 styled = styled + 1
             end
         end
@@ -199,6 +588,28 @@ ns:NewModule("actionBars", function()
     -- (the switches apply when changed, and each button as it is skinned; this only catches the game
     -- resetting a label, so it need not run every second)
     ns:Every(10, "Action button text", function() ns:ApplyBarText() end)
+
+    -- (14.0) The theme's states on the buttons. Out of range arrives as an event for one slot; a lit ability and
+    -- an empty slot are looked at now and then; the plates follow their text once a second while they are on.
+    local rangeEv = CreateFrame("Frame")
+    pcall(rangeEv.RegisterEvent, rangeEv, "ACTION_RANGE_CHECK_UPDATE")
+    pcall(rangeEv.RegisterEvent, rangeEv, "ACTIONBAR_SLOT_CHANGED")
+    rangeEv:SetScript("OnEvent", ns:Guard("Action button states", function(_, event, slot)
+        if event == "ACTIONBAR_SLOT_CHANGED" then ns:ButtonGhostTick() return end
+        if ns:IsSecret(slot) or type(slot) ~= "number" then return end
+        for btn, rec in pairs(looks) do
+            if rec.stateHooked and btn.action == slot then PaintState(rec) end
+        end
+    end))
+    ns:Every(0.25, "Action button glow", function() ns:ButtonLitTick() end)
+    ns:Every(2, "Action button empty slots", function() ns:ButtonGhostTick() end)
+    ns:Every(1, "Action button plates", function()
+        if ns.db.barTextPlates or ns.buttonPlatesShown then
+            ns.buttonPlatesShown = ns.db.barTextPlates and true or nil
+            ns:ApplyButtonPlates()
+        end
+    end)
+    ns:ApplyButtonLook()
 
     -- The panels are an option ("Frame behind action bars", Look tab) and start hidden: buttons on their
     -- own look cleaner, and a panel on a bar whose buttons are not laid out in a row shows as a stray line.
@@ -313,6 +724,11 @@ ns:NewModule("microMenu", function()
         r.bg:SetVertexColor(1, 1, 1, 0)
         r.text = ns:NewText(r, 12, "LEFT")
         r.text:SetPoint("LEFT", 8, 0)
+        r.gem = r:CreateTexture(nil, "ARTWORK")                -- (14.0) Starcut: a small diamond before each name
+        r.gem:SetTexture(SC .. "diamond")
+        r.gem:SetSize(7, 7)
+        r.gem:SetPoint("LEFT", 7, 0)
+        ns:Paint(r.gem, "SetVertexColor", "@accent", 0.9)
         r:SetScript("OnEnter", function(self) ns:Paint(self.bg, "SetVertexColor", "@accent", 0.3) end)
         r:SetScript("OnLeave", function(self) self.bg:SetVertexColor(1, 1, 1, 0) end)
         r:SetScript("PostClick", function(self, _, down)
@@ -365,6 +781,15 @@ ns:NewModule("microMenu", function()
     local optionsRow = Row(nil, function() ns:ToggleConfig() end)
     optionsRow.label, optionsRow.accent = "Fantasy Glass UI options", true
     list:SetSize(182, #rows * 20 + 16)
+    local function MenuGems(on)                               -- (the rows are our own; only their text and gem move)
+        for _, r in ipairs(rows) do
+            r.gem:SetShown(on)
+            r.text:ClearAllPoints()
+            r.text:SetPoint("LEFT", ns.MenuTextInset(on), 0)
+        end
+    end
+    MenuGems(ns.StarcutOn())
+    ns:OnFrameStyle(MenuGems)
 
     local function Relabel()                                  -- names can change (level-ups unlock buttons)
         for _, r in ipairs(rows) do

@@ -137,6 +137,10 @@ function ns:SelfCheck(quiet)
     add(format("Profile: %s   Theme: %s   Lettering: %s   Role: %s", tostring(ns.profile), theme and theme.name or tostring(ns.db.theme),
         tostring(ns.db.fontStyle), tostring(ns.db.role or "not set")))
     add("Rounded corners: " .. (ns.roundOK and (ns.db.rounded and "supported, on" or "supported, off") or "not supported by this client"))
+    if ns.StarcutSummary then                                 -- (14.0) Starcut's settings, and whether its pictures are there
+        local missing, asked = ns:StarcutTextureCheck()
+        add("Starcut: " .. ns.StarcutSummary() .. "; pictures: " .. asked .. " listed, " .. ((#missing > 0) and ("NOT LOADING: " .. table.concat(missing, ", ")) or "all load"))
+    end
     if ns.safeMode then add("SAFE MODE: on. No feature has been started; /fgui safe leaves it.") end
     add("In combat: " .. (InCombatLockdown() and "yes (some lines below may differ in combat)" or "no"))
     add("Buffs and debuffs in combat: " .. (ns.aurasLocked and "hidden from add-ons on this client (the game's own buff frames are used, restyled)" or "readable, as far as seen"))

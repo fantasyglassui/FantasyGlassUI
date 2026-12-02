@@ -139,10 +139,12 @@
     FG.ready(label);
   })();
 
-  // ---- try a theme: nine of them, three from each family, painted from their colors
+  // ---- try a theme: three from each family, painted from their colors, and (14.0) a row of the new zone themes,
+  // one from each family. A name the theme data no longer has is left out, so no count is typed anywhere.
   (function tryTheme() {
     var pick = $("trypick"), stage = $("trystage"); if (!pick || !stage) return;
     var NINE = { Glass: ["Smoke", "Frost", "Midnight"], Fantasy: ["Warm", "Dark", "Cold"], Celestial: ["Polaris", "Eclipse", "Blue Hour"] };
+    var ZONES = ["Glass|Winterspring", "Fantasy|Stranglethorn", "Celestial|Ashenvale"];
     var byName = {}, painted = [];
     THEMES.forEach(function (t) { if (t.bg) { byName[t.f + "|" + t.n] = t; painted.push(t); } });
     var cur = byName["Celestial|Polaris"] || painted[0]; if (!cur) return;
@@ -152,7 +154,14 @@
           var t = byName[f + "|" + n]; if (!t) return "";
           return '<button class="chip" type="button" data-t="' + esc(f + "|" + n) + '" aria-pressed="' + (t === cur) + '"><i aria-hidden="true" style="background:' + t.bg + ';box-shadow:inset 0 0 0 3px ' + t.ac + ';border:1px solid ' + t.bd + '"></i>' + esc(L(t.n)) + "</button>";
         }).join("") + "</div></fieldset>";
+      }).join("") + zones();
+    }
+    function zones() {
+      var chips = ZONES.map(function (k) {
+        var t = byName[k]; if (!t) return "";
+        return '<button class="chip" type="button" data-t="' + esc(k) + '" aria-pressed="' + (t === cur) + '"><i aria-hidden="true" style="background:' + t.bg + ';box-shadow:inset 0 0 0 3px ' + t.ac + ';border:1px solid ' + t.bd + '"></i>' + esc(L(t.n)) + "</button>";
       }).join("");
+      return chips ? '<fieldset><legend>' + esc(L("New zone themes")) + '</legend><div class="filters">' + chips + "</div></fieldset>" : "";
     }
     function paint() {
       var st = stage.style;

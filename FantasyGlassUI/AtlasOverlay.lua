@@ -29,7 +29,7 @@ function O.refresh(force)
     local id=H.id(R.frameRead(map,'GetMapID')); local w,h=R.number(R.frameRead(canvas,'GetWidth')),R.number(R.frameRead(canvas,'GetHeight')); if not id or not w or not h or w<=0 or h<=0 then clear(); return end
     if canvas~=parent then clear(); parent=canvas; pools[canvas]=pools[canvas] or {}; pins=pools[canvas] end
     local pts=O.points(id,s.layers); local sig={id,w,h}; for _,p in ipairs(pts) do sig[#sig+1]=p.kind..':'..p.x..':'..p.y end; sig=table.concat(sig,';'); if not force and sig==last then return end; last=sig
-    for i,p in ipairs(pts) do local tex=pins[i]; if not tex then tex=canvas:CreateTexture(nil,'OVERLAY'); tex:SetSize(7,7); pins[i]=tex end; local c=colors[p.kind]; tex:SetColorTexture(c[1],c[2],c[3],.85); tex:ClearAllPoints(); tex:SetPoint('CENTER',canvas,'TOPLEFT',p.x*w,-p.y*h); tex:Show() end
+    for i,p in ipairs(pts) do local tex=pins[i]; if not tex then tex=canvas:CreateTexture(nil,'OVERLAY'); tex:SetSize(7,7); pins[i]=tex end; local c=colors[p.kind]; if ns.StarcutPin then ns.StarcutPin(tex,c[1],c[2],c[3],.85) else tex:SetColorTexture(c[1],c[2],c[3],.85) end; tex:ClearAllPoints(); tex:SetPoint('CENTER',canvas,'TOPLEFT',p.x*w,-p.y*h); tex:Show() end
     for i=#pts+1,#pins do pins[i]:Hide() end
 end
 local cancel

@@ -141,6 +141,19 @@ def test_folder_seams_listed():
     assert not sorted(listed - defined_folders - stubs), f"listed but defined in no folder file: {sorted(listed - defined_folders - stubs)}"
 
 
+def test_speech_note_reminders_still_said():
+    """(14.0) The planner reminders SpeechNotes.lua shows as notes are keyed by the English line ns:Print is
+    called with: each is still said, word for word, by a planner folder file."""
+    notes = open(os.path.join(ROOT, "FantasyGlassUI", "SpeechNotes.lua"), encoding="utf-8").read()
+    block = re.search(r"^ns\.SPEECH_NOTE_PRINTS = \{\n(.*?)^\}", notes, re.M | re.S)
+    assert block, "SpeechNotes.lua has no ns.SPEECH_NOTE_PRINTS"
+    keys = re.findall(r'^\s*\["(.+)"\] = true,$', block.group(1), re.M)
+    assert len(keys) >= 3, keys
+    planner = "".join(open(os.path.join(ROOT, "FantasyGlassUI_Planner", f), encoding="utf-8").read() for f in folder_files("planner"))
+    missing = [k for k in keys if f'ns:Print("{k}"' not in planner]
+    assert not missing, f"no planner file prints: {missing}"
+
+
 # The planner's recorders (the folders plan's Task 4): moved to the main add-on, defined there only.
 PLANNER_RECORDERS = ["PlannerCharRecord", "PlannerKillXP", "PlannerRecordQuestTime", "PlannerRecordSoloElite", "PlannerClassToken",
                      "PlannerRecordDeath", "PlannerMountSeen", "PlannerBestChoice", "PlannerGatherSkill", "PlannerRecordNode", "PlannerSeen",
