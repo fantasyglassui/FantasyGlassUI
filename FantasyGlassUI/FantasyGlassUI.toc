@@ -20,8 +20,11 @@
 ## OptionalDeps: Questie
 ## SavedVariables: FantasyGlassUIDB
 
+ClientValues.lua
 Core.lua
 Contact.lua
+CallbackGuards.lua
+SharedTimers.lua
 Skin.lua
 Blocked.lua
 Crashes.lua
@@ -63,6 +66,7 @@ QuickKeys.lua
 Encounters.lua
 Social.lua
 MapExtras.lua
+GuideCodec.lua
 Guide.lua
 GuidesAlliance.lua
 GuidesHorde.lua
@@ -114,6 +118,7 @@ Journey.lua
 Insight.lua
 Gallery.lua
 Alerts.lua
+ToolRegistry.lua
 API.lua
 Checklist.lua
 Companion.lua
@@ -141,3 +146,39 @@ SkillUps.lua
 Recap.lua
 Briefing.lua
 SelfTest.lua
+
+NextRuntime.lua
+IntegrationData.lua
+NextGathering.lua
+NextEconomy.lua
+NextAPI.lua
+NextTools.lua
+RoadmapCore.lua
+RoadmapWorld.lua
+RoadmapMarket.lua
+RoadmapGather.lua
+RoadmapCombat.lua
+RoadmapPlanner.lua
+RoadmapUI.lua
+FantasySentinel.lua
+FantasyRuleStudio.lua
+FantasyWorldAtlas.lua
+FantasyMarketIntelligence.lua
+FantasyCombatCoach.lua
+FantasyInventory.lua
+FantasyIntelligence.lua
+FantasyNexus.lua
+FantasyUIStudio.lua
+StudioWorkbench.lua
+AtlasOverlay.lua
+CoachSessions.lua
+NexusExchange.lua
+FinishBenchmark.lua
+
+ReleaseDiagnostics.lua
+
+IntegrationServices.lua
+
+FinalIntegration.lua
+
+CommandRegistry.lua

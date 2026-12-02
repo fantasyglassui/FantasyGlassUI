@@ -1,0 +1,4 @@
+[
+  {"id":"starter-dashboard","title":"Starter dashboard","description":"Two panels for frame rate and free bag slots.","author":"Fantasy Glass UI","revision":1,"code":"FGN1;L;fps,fps,40,40,280,240;bags,bags,360,40,280,240"},
+  {"id":"gentle-fade","title":"Gentle fade","description":"A one-second dashboard fade, subject to reduced-motion settings.","author":"Fantasy Glass UI","revision":1,"code":"FGN1;A;fade;1000;700"}
+]

@@ -55,6 +55,22 @@ jobs:
           if [ -z "$kind" ]; then echo "nothing to release from here"; exit 1; fi
           echo "KIND=$kind" >> "$GITHUB_ENV"
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tests/requirements.txt
+
+      - name: Install release validation dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lua-check
+          pip install -r tests/requirements.txt playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Validate before tagging or publishing
+        run: python tests/fgui_dev/release_gate.py --full
+
       - name: Tag the version ([release] and [beta] commits)
         if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/beta/')
         env:
@@ -63,6 +79,9 @@ jobs:
           version=$(bash .github/release-version.sh "$KIND") || { echo "$version"; exit 1; }
           echo "Version in the TOC: $version"
           if git rev-parse -q --verify "refs/tags/$version" >/dev/null; then
+            if [ "$(git rev-list -n 1 "refs/tags/$version")" != "$(git rev-parse HEAD)" ]; then
+              echo "existing tag is not the validated commit"; exit 1
+            fi
             # already tagged: release it only if it has not been released yet (a run that stopped part way)
             if gh release view "$version" >/dev/null 2>&1; then
               echo "$version is already released: raise the version before releasing again"; exit 1

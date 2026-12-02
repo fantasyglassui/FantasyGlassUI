@@ -1,0 +1,116 @@
+local _, ns = ...
+
+-- One error disables the wrapped function (prints once) instead of spamming.
+-- (13.5) While Keep crash reports is on (Crashes.lua), Safe and Guard call through xpcall instead, so
+-- the handler can note where it happened, and every failure is kept, not only the first. The game's
+-- xpcall hands the arguments on (ns.CRASH_XPCALL_ARGS), so nothing is made per call; where it would not,
+-- a closure is made, on the wrapper's own line, so a call stack shows the two as one place (ns.guardAt,
+-- which Blocked.lua steps over). While it is off, the call is the plain pcall it always was.
+do
+    local ok, v = xpcall(function(a) return a end, function(e) return e end, true)
+    ns.CRASH_XPCALL_ARGS = ok and v == true
+end
+function ns:Safe(label, fn)
+    local failed = false
+    return function(...) if failed then return end local on, call = ns.CrashOn and ns.CrashOn(), nil; if on and not ns.CRASH_XPCALL_ARGS then local args, n = { ... }, select("#", ...); call = function() return fn(unpack(args, 1, n)) end end
+        if on then
+            local ok, err
+            if call then ok, err = xpcall(call, ns.CrashHandler) else ok, err = xpcall(fn, ns.CrashHandler, ...) end
+            if not ok then
+                failed = true
+                pcall(ns.CrashKeep, label, err, ns.crashStack)
+                ns.crashStack = nil
+                if #ns.errors < 60 then rawset(ns.errors, #ns.errors + 1, label .. " (switched off): " .. tostring(err)) end
+                ns:PrintRaw("|cffff4444" .. label .. " disabled after an error:|r " .. tostring(err))
+            end
+            return
+        end
+        local ok, err = pcall(fn, ...)
+        if not ok then
+            failed = true
+            if #ns.errors < 60 then ns.errors[#ns.errors + 1] = label .. " (switched off): " .. tostring(err) end
+            ns:PrintRaw("|cffff4444" .. label .. " disabled after an error:|r " .. tostring(err))
+        end
+    end
+end
+
+-- Some of the game's frames are "forbidden": an add-on may not call anything on them at all (doing
+-- so raises an error), except to ask whether they are forbidden. So anything that walks through
+-- frames it did not create - the screen's children, whatever is under the mouse - asks this first.
+function ns:Usable(f)
+    if type(f) ~= "table" then return false end
+    local check = f.IsForbidden
+    if check then
+        local ok, forbidden = pcall(check, f)
+        if not ok or forbidden then return false end
+    end
+    return true
+end
+
+-- Like Safe, but keeps running: reports the first error only.
+-- (13.5.9) An OnUpdate that runs `fn` (guarded, timed by /fgui perf) only every `every` seconds: the time is
+-- counted outside the guard, so the frames in between cost one addition, not a protected call each.
+-- fn gets (frame, seconds since it last ran).
+function ns:Throttle(label, every, fn)
+    local guarded, acc = ns:Guard(label, fn), 0
+    return function(self, e)
+        acc = acc + (e or 0)
+        if acc < every then return end
+        local spent = acc
+        acc = 0
+        guarded(self, spent)
+    end
+end
+function ns:Guard(label, fn)
+    local told = false
+    return function(...) local on, call = ns.CrashOn and ns.CrashOn(), nil; if on and not ns.CRASH_XPCALL_ARGS then local args, n = { ... }, select("#", ...); call = function() return fn(unpack(args, 1, n)) end end
+        local ok, err
+        if on then                                           -- (13.5: Keep crash reports is on; see ns:Safe)
+            local t0 = ns.perfOn and debugprofilestop()
+            if call then ok, err = xpcall(call, ns.CrashHandler) else ok, err = xpcall(fn, ns.CrashHandler, ...) end
+            if t0 then ns:PerfAdd(label, debugprofilestop() - t0) end
+            if not ok then
+                pcall(ns.CrashKeep, label, err, ns.crashStack)
+                ns.crashStack = nil
+                if not told then
+                    told = true
+                    if #ns.errors < 60 then rawset(ns.errors, #ns.errors + 1, label .. ": " .. tostring(err)) end
+                    ns:PrintRaw("|cffff4444" .. label .. ":|r " .. tostring(err))
+                end
+            end
+            return
+        end
+        if ns.perfOn then                                    -- /fgui perf is measuring: time this call
+            local t0 = debugprofilestop()
+            ok, err = pcall(fn, ...)
+            ns:PerfAdd(label, debugprofilestop() - t0)
+        else
+            ok, err = pcall(fn, ...)
+        end
+        if not ok and not told then
+            told = true
+            if #ns.errors < 60 then ns.errors[#ns.errors + 1] = label .. ": " .. tostring(err) end
+            ns:PrintRaw("|cffff4444" .. label .. ":|r " .. tostring(err))
+        end
+    end
+end
+-- Where ns:Guard's wrapper is defined ("Skin.lua:299"), read from a call stack taken inside a
+-- guarded function: the first function of this add-on there is that function, the next different
+-- one is the wrapper. Blocked.lua steps over it to name the line that really asked.
+function ns.GuardFrameOf(stack)
+    if type(stack) ~= "string" then return nil end
+    local inner
+    for line in stack:gmatch("[^\n]+") do
+        local file, def = line:match("in function <[^>]-FantasyGlassUI[%w_]*[/\\]([%w_]+%.lua):(%d+)>")
+        if file then
+            local at = file .. ":" .. def
+            if not inner then inner = at elseif at ~= inner then return at end
+        end
+    end
+    return nil
+end
+do
+    local ok, stack
+    ns:Guard("probe", function() ok, stack = pcall(debugstack, 1, 6, 0) end)()
+    ns.guardAt = ok and ns.GuardFrameOf(stack) or nil
+end

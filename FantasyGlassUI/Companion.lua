@@ -11,48 +11,12 @@ local Secret = function(v) return ns:IsSecret(v) end
 -- Tools from the Menu button: "Tools" in the Menu button's list opens a small palette with a button
 -- for every tool window, so they can be used without opening the options.
 ------------------------------------------------------------------------------------------
-ns.TOOL_MENU = {                                             -- (in groups: see ns.TOOL_MENU_GROUPS)
-    { "Am I ready?", "ready", "me" }, { "Ready check", "ready" }, { "Who is missing", "missing" },
-    { "Raid composition", "comp" }, { "Boss notes", "bossnote", "list" }, { "Death recap", "death" },
-    { "Rolls", "rolls" }, { "Group practice", "testgroup" }, { "Battleground score", "bgscore" },
-    { "Lockouts", "lockouts" },
-    { "Your characters", "alts" }, { "Checklist", "checklist" }, { "Professions", "crafts" },
-    { "Profession cooldowns", "profcd" }, { "Reputations and currencies", "reps" }, { "Goals", "goal" },
-    { "Talent builds", "talents" }, { "Session", "session" }, { "Gold history", "gold" },
-    { "Login briefing", "briefing" }, { "Weekly recap", "recap" }, { "Skill-ups", "skillups" },
-    { "Sort bags", "sort" }, { "Put on upgrades", "equipbest" }, { "Bag rules", "bagrules" },
-    { "Mail rules", "mailrules" }, { "Worth selling", "ah" }, { "Shopping list", "shop" },
-    { "Crafting queue", "queue", "list" }, { "Loot log", "loot" }, { "Trades", "trades" },
-    { "Notes on players", "note", "list" }, { "Recent group mates", "recent" }, { "Whisper window", "whispers" },
-    { "To do", "todo" }, { "Notepad", "notepad" },
-    { "Where to level", "level" }, { "Rares you have seen", "rares" }, { "Events and holidays", "events" },
-    { "Key bindings", "keys" }, { "Quiet mode", "quiet" }, { "Layout gallery", "gallery" },
-    { "Preview a shared string", "sharepreview" }, { "Backups", "backup" }, { "Changes to this profile", "history" },
-    { "What's this?", "whatsthis" }, { "Check new features", "checknew" }, { "Performance", "perf" },
-    { "Self-test", "selftest" },
-}
--- Where each group of the Tools menu starts, and its heading (the menu's buttons are in this order).
-ns.TOOL_MENU_GROUPS = { [1] = "Groups and raids", [11] = "Your characters", [23] = "Bags, gear and trade",
-                        [32] = "People and notes", [37] = "The world", [40] = "The add-on itself" }
 -- Entries other files add at the end, under "Guide": { key, label, typed, fn, shown }. The same key replaces
 -- (in its place), fn nil removes. Each shows only while its shown() is true (no shown(): always).
-local extras = {}
 function ns.RegisterToolExtra(key, label, typed, fn, shown)
-    if key == nil then return end
-    for i, e in ipairs(extras) do
-        if e.key == key then
-            if type(fn) == "function" then extras[i] = { key = key, label = label, typed = typed, fn = fn, shown = shown } else table.remove(extras, i) end
-            return
-        end
-    end
-    if type(fn) == "function" then extras[#extras + 1] = { key = key, label = label, typed = typed, fn = fn, shown = shown } end
+    return ns.toolsRegistry.extra(key,label,typed,fn,shown)
 end
--- (the entries as registered: a copy, for the tests)
-function ns.ToolExtrasList()
-    local out = {}
-    for i, e in ipairs(extras) do out[i] = { key = e.key, label = e.label, typed = e.typed, fn = e.fn, shown = e.shown } end
-    return out
-end
+function ns.ToolExtrasList() return ns.toolsRegistry.extras() end
 for _, e in ipairs(ns.toolExtrasWaiting or {}) do ns.RegisterToolExtra(e[1], e[2], e[3], e[4], e[5]) end   -- (files loaded before this one)
 ns.toolExtrasWaiting = nil
 local palette
@@ -61,6 +25,7 @@ local function PlaceExtras()
     local p = palette
     if not p then return end
     local COLS, BW, BH, HEAD = 4, 156, 22, 18
+    local extras = ns.ToolExtrasList()
     p.extraButtons = p.extraButtons or {}
     local col, any = 0, false
     local y = p.extrasY - HEAD
@@ -147,6 +112,8 @@ function ns:ToggleToolsMenu(anchor)
     ns:Paint(title, "SetTextColor", "@accent")
     local close = ns:CreateButton(palette, "X", 20, 18, function() palette:Hide() end)
     close:SetPoint("TOPRIGHT", -6, -6)
+    local all = ns:CreateButton(palette, "All tools", 110, 18, function() palette:Hide(); ns:ToggleConfig("tools") end)
+    all:SetPoint("RIGHT", close, "LEFT", -6, 0)
     for _, h in ipairs(headings) do
         local fs = ns:NewText(palette, 11, "LEFT")
         fs:SetPoint("TOPLEFT", 10, h.y - 3)
@@ -158,7 +125,7 @@ function ns:ToggleToolsMenu(anchor)
         local b = ns:CreateButton(palette, def[1], BW, BH, function()
             palette:Hide()
             local word = def[2]
-            ns:ToolCommand(word .. (def[3] and (" " .. def[3]) or ""), word .. (def[3] and (" " .. def[3]) or ""))
+            ns.toolsRegistry.openCommand(word,def[3])
         end)
         b:SetPoint("TOPLEFT", spots[i].x, spots[i].y)
         local typed = (def[2] == "checknew") and "/fgui check new" or ("/fgui " .. def[2] .. (def[3] and (" " .. def[3]) or ""))

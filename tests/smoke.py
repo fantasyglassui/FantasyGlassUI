@@ -5117,10 +5117,11 @@ try("Help and the Combat tab", function()
     local realList = ns.ShowList
     ns.ShowList = function(_, key, title, rows) if key == "Help" then listed = #rows end return realList(ns, key, title, rows) end
     env.SlashCmdList.FANTASYGLASSUI("help")
-    if listed ~= #ns.helpLines then error("/fgui help should list every heading and command: " .. listed) end
+    local expectedHelp = ns.commandRegistry and ns.commandRegistry.helpLines() or ns.helpLines
+    if listed ~= #expectedHelp then error("/fgui help should list every heading and command: " .. listed) end
     env.SlashCmdList.FANTASYGLASSUI("help bags")
     ns.ShowList = realList
-    if listed < 2 or listed >= #ns.helpLines then error("/fgui help bags should keep only the bag commands: " .. listed) end
+    if listed < 2 or listed >= #expectedHelp then error("/fgui help bags should keep only the bag commands: " .. listed) end
     local m = ns.HelpMatches(ns.helpLines, "equipbest")
     if #m ~= 2 or m[1][2] or m[2][1] ~= "/fgui equipbest" then error("a match comes with its heading") end
     if #ns.HelpMatches(ns.helpLines, "zzzz") ~= 0 then error("nothing matches nonsense") end
@@ -6896,7 +6897,7 @@ try("10.1: the Tools tab and the guide", function()
     -- the tab
     local T = ns.toolsPage
     if not T then error("the Tools tab did not build") end
-    if #T.windowButtons ~= #ns.toolWindows then error("a button for every window") end
+    if #T.windowButtons < #ns.toolsRegistry.list() then error("initial capacity for every registered tool") end
     for _, def in ipairs(ns.toolWindows) do
         if def[2] ~= "alts" and not ns.toolCommands[def[2]] then error("the Tools tab has a button for /fgui " .. def[2] .. ", which does not exist") end
     end
@@ -29633,6 +29634,7 @@ try("13.5 D: /fgui data", function()
         local root = Fixture()
         root.backups = { daily = { profiles = {} } }
         root.someNewThing = { 1, 2, 3 }
+        root.integration = { schema = 1, characters = {} }
         local sizes = ns.DataSizes(root)
         for _, p in ipairs(ns.DATA_PARTS) do ok((sizes[p.id] or 0) > 0, "a size for " .. p.id) end
         local noNew = Fixture(); noNew.backups = root.backups

@@ -16,6 +16,7 @@ ns.DATA_PARTS = {
     { id = "gold", label = "Ways to make gold", prefix = "gold" },
     { id = "prices", label = "Auction prices", keys = { "prices" } },
     { id = "backups", label = "Backups", keys = { "backups" } },
+    { id = "integration", label = "Gameplay history", keys = { "integration", "toolPreferences", "commandPreferences", "roadmap14", "nextFishing" } },
     { id = "other", label = "Everything else", rest = true },
 }
 ns.DATA_CHAR_DAYS = 180

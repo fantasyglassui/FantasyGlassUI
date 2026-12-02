@@ -43,6 +43,7 @@ function ns:RecordCharacter()
         end
     end)
     root.alts[key] = entry
+    if ns.integration then ns.integration.captureCharacter(key,entry) end
     return entry
 end
 
@@ -74,6 +75,7 @@ function ns:ForgetCharacter(key)
         end
         if type(root.checklist) == "table" and type(root.checklist.done) == "table" then root.checklist.done[key] = nil end
         if type(root.inventory) == "table" and type(root.inventory.chars) == "table" then root.inventory.chars[key] = nil end
+        if ns.integrationData then ns.integrationData.forgetCharacter(key) end
         if root.mainChar == key then root.mainChar = nil end
         return true
     end
@@ -130,6 +132,10 @@ function ns:ShowCharacters()
         window.note:SetTextColor(0.6, 0.6, 0.6)
         window.note:SetText(ns:Tr("Right-click a line twice to forget that character."))
         window.rows = {}
+        if ns.integration then
+            local h=ns:CreateButton(window,"History",70,20,function() ns.integration.showCharacters() end)
+            h:SetPoint("BOTTOMLEFT",14,25)
+        end
     end
     local list, total = ns:Characters()
     for i, c in ipairs(list) do

@@ -51,5 +51,8 @@ jobs:
           key: audit-${{ hashFiles('FantasyGlassUI/**/*.lua', 'FantasyGlassUI_Options/**/*.lua') }}
           restore-keys: audit-
 
+      - name: Validate release manifest and targeted regression checks
+        run: python tests/fgui_dev/release_gate.py
+
       - name: Run the tests
         run: pytest tests -v

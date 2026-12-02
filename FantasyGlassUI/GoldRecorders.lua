@@ -720,16 +720,32 @@ local function FoldNodes()
     for map in pairs(gold) do maps[#maps + 1] = map end           -- (the keys first: the walk yields)
     for _, map in ipairs(maps) do
         local list = gold[map]
-        for _, n in ipairs(type(list) == "table" and list or {}) do
-            local mine = type(root.plannerNodesSeen) == "table" and root.plannerNodesSeen[map] or nil
-            local skip = type(n) ~= "table" or (type(mine) == "table" and #mine >= cap) or total >= totalCap   -- (a full map, or all maps full: the planner's own nodes stay)
-            if not skip and type(mine) == "table" then
-                for _, m in ipairs(mine) do if SameNode(m, n) then skip = true; break end end   -- (folded before: an interrupted fold runs again)
+        if type(list) == "table" then
+            local keep={}; local initial=#list
+            for i=1,initial do
+                local n=list[i]
+                local mine = type(root.plannerNodesSeen) == "table" and root.plannerNodesSeen[map] or nil
+                local duplicate=false
+                if type(n)=="table" and type(mine)=="table" then
+                    for _,m in ipairs(mine) do if SameNode(m,n) then duplicate=true; break end end
+                end
+                local recorded=false
+                local known=type(n)=="table"
+                if known then for k in pairs(n) do if k~='name' and k~='x' and k~='y' and k~='skill' then known=false; break end end end
+                if not duplicate and known and (type(mine)~="table" or #mine<cap) and total<totalCap then
+                    recorded=ns.PlannerRecordNode(map,Num(n.x),Num(n.y),n.name,n.skill)==true
+                    if recorded then total=total+1 end
+                end
+                if (not duplicate or not known) and not recorded then keep[#keep+1]=n end
+                ns.GoldYield()
             end
-            if not skip and ns.PlannerRecordNode(map, Num(n.x), Num(n.y), n.name, n.skill) then total = total + 1 end   -- (its 10-yard rule)
-            ns.GoldYield()
+            -- The legacy table may change while yielding; preserve newly appended data.
+            if gold[map]==list and #list>=initial then
+                for i=initial+1,#list do keep[#keep+1]=list[i] end
+                for k,v in pairs(list) do if type(k)~='number' or k<1 or k~=math.floor(k) or k>#list then keep[k]=v end end
+                gold[map]=next(keep) and keep or nil
+            end
         end
-        gold[map] = nil                                             -- (this map is moved, all of it)
     end
     if next(gold) == nil and root.goldNodesSeen == gold then root.goldNodesSeen = nil end
 end

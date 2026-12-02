@@ -5,6 +5,22 @@ local _, ns = ...
 -- middle of the screen, an alert that is hard to miss, and lists of names kept with the settings.
 ------------------------------------------------------------------------------------------
 local windows = {}
+-- Passive lists can use a bounded viewport pool. Interactive/secret-bearing rows retain
+-- the existing layout so keyboard navigation and secret rendering stay unchanged.
+function ns.ListViewport(offsets, offset, height)
+    local n=#offsets-1; if n<1 then return 1,0 end
+    local function at(y)
+        local a,b=1,n
+        while a<b do local mid=math.floor((a+b)/2); if offsets[mid+1]<=y then a=mid+1 else b=mid end end
+        return a
+    end
+    return math.max(1,at(offset)-1),math.min(n,at(offset+height)+1)
+end
+function ns.ListPoolStats()
+    local count,rows,shown=0,0,0
+    for _,w in pairs(windows) do count=count+1; rows=rows+#w.rows; if w.virtual then shown=shown+1 end end
+    return {windows=count,pooledRows=rows,virtualizedWindows=shown}
+end
 local shownSeq = 0                                      -- (the order list windows were opened in: the newest is the front one)
 -- A row's height: at least 22 (a click target), and room for its lettering at every font scale.
 local function RowH() return math.max(22, math.ceil(12 * (tonumber(ns.fontScale) or 1)) + 8) end
@@ -41,6 +57,8 @@ function ns:ListWindow(key, title, note, width, height)
     local w = windows[key]
     if not w then
         width, height = width or 380, height or 320
+        local R=ns.nextRuntime; local size=ns.root and type(ns.root.listSize)=='table' and ns.root.listSize[key]
+        if R and type(size)=='table' and R.number(size[1]) and R.number(size[2]) and size[1]>=300 and size[1]<=1600 and size[2]>=220 and size[2]<=1200 then width,height=size[1],size[2] end
         local name = "FantasyGlassUIList" .. key
         w = CreateFrame("Frame", name, UIParent, ns.template)
         w:SetSize(width, height)
@@ -54,7 +72,7 @@ function ns:ListWindow(key, title, note, width, height)
         w:SetMovable(true)
         if w.SetClampedToScreen then w:SetClampedToScreen(true) end        -- (a kept place can never leave it off the screen)
         w:RegisterForDrag("LeftButton")
-        w:SetScript("OnDragStart", function(self) self:StartMoving() end)
+        w:SetScript("OnDragStart", function(self) if not ns.nextRuntime or ns.nextRuntime.frameWritable(self) then self:StartMoving() end end)
         ns:KeepPlace(w, key)
         if type(UISpecialFrames) == "table" then tinsert(UISpecialFrames, name) end
         local Sound = ns.UISound
@@ -78,10 +96,11 @@ function ns:ListWindow(key, title, note, width, height)
         if w.note.SetMaxLines then w.note:SetMaxLines(2) end
         ns:Paint(w.note, "SetTextColor", "dim")
         w.rows, w.lines = {}, {}
-        function w:SetLines(lines)
-            self.lines = lines or {}
-            local rh, y = RowH(), 0
-            for i, line in ipairs(self.lines) do
+        function w:RenderLines(first,last)
+            local rh, y = RowH(), self.offsets and self.offsets[first] or 0
+            local count=0
+            for index=first,last do
+                local line=self.lines[index]; count=count+1; local i=count
                 local row = self.rows[i]
                 if not row then
                     row = CreateFrame("Button", nil, self.sheet)
@@ -129,6 +148,7 @@ function ns:ListWindow(key, title, note, width, height)
                     row:SetScript("OnLeave", function() GameTooltip:Hide() end)
                     self.rows[i] = row
                 end
+                if self.virtual and row.line~=line and GameTooltip and GameTooltip.IsOwned and GameTooltip:IsOwned(row) then GameTooltip:Hide() end
                 row.line = line
                 local h = line.wrap and (rh + math.ceil(12 * (tonumber(ns.fontScale) or 1))) or rh
                 row:SetSize(self.rowWidth, h)
@@ -163,9 +183,37 @@ function ns:ListWindow(key, title, note, width, height)
                 LineColor(row.left, line)
                 row:Show()
             end
-            for i = #self.lines + 1, #self.rows do self.rows[i].line = nil; self.rows[i]:Hide() end
-            if self.area.SetContentHeight then self.area:SetContentHeight(y) end
+            for i = count + 1, #self.rows do self.rows[i].line = nil; self.rows[i]:Hide() end
         end
+        function w:RefreshViewport(force)
+            if not self.virtual or (not force and not self:IsShown()) then return end
+            local R=ns.nextRuntime
+            if not R or not R.frameWritable(self,true) then return end
+            local view=R.number(R.frameRead(self.area,'GetHeight')); if not view or view<=0 then return end
+            local first,last=ns.ListViewport(self.offsets,self.area.offset or 0,view)
+            -- Do not allocate new frames during combat. The existing pool may still be reused.
+            if R.inCombat() and last-first+1>#self.rows then return end
+            if force or first~=self.first or last~=self.last then self.first,self.last=first,last; self:RenderLines(first,last) end
+        end
+        function w:SetLines(lines)
+            self.lines=lines or {}; self.virtual=false; self.offsets=nil; self.first,self.last=nil,nil
+            local R=ns.nextRuntime
+            local virtual=R and not R.inCombat() and #self.lines>100
+            if virtual then for _,line in ipairs(self.lines) do if line.click or line.link or line.hasSecret or line.action then virtual=false; break end end end
+            local y,rh=0,RowH()
+            if virtual then
+                self.offsets={0}
+                for _,line in ipairs(self.lines) do y=y+rh+(line.wrap and math.ceil(12*(tonumber(ns.fontScale) or 1)) or 0); self.offsets[#self.offsets+1]=y end
+                self.virtual=true
+            else
+                self:RenderLines(1,#self.lines)
+                for _,line in ipairs(self.lines) do y=y+rh+(line.wrap and math.ceil(12*(tonumber(ns.fontScale) or 1)) or 0) end
+            end
+            if self.area.SetContentHeight then self.area:SetContentHeight(y) end
+            if self.virtual then self:RefreshViewport(true) end
+        end
+        w.area.OnViewportChanged=function() w:RefreshViewport(false) end
+        w:HookScript('OnShow',function() w:RefreshViewport(true) end)
         windows[key] = w
     end
     w.titleText = ns:Tr(title or "")
@@ -180,6 +228,37 @@ function ns:ListWindow(key, title, note, width, height)
     end
     w.area:SetHeight(w.baseHeight - 40 - math.max(30, nh + 16))
     return w
+end
+-- Existing list windows can be edited from the integrated studio. Only frames created
+-- by ListWindow are eligible; the normal KeepPlace and listSize stores are reused.
+function ns.ListStudioEntries()
+    local rows={}; for key,w in pairs(windows) do if key~='FGListStudio' then rows[#rows+1]={key=key,title=w.titleText or key} end end
+    table.sort(rows,function(a,b) return a.title<b.title end); return rows
+end
+function ns.ListStudioFrame(key)
+    local w=windows[key]; local R=ns.nextRuntime
+    if key~='FGListStudio' and w and R and R.frameWritable(w) then return w end
+end
+function ns:EditListWindow(key)
+    local w=ns.ListStudioFrame(key); if not w then return false end
+    local R=ns.nextRuntime
+    if not w.studioGrip then
+        local screenW,screenH=R.number(R.ask(GetScreenWidth)),R.number(R.ask(GetScreenHeight))
+        if not screenW or not screenH or screenW<320 or screenH<240 then return false end
+        local maxW,maxH=math.min(1600,screenW-16),math.min(1200,screenH-16)
+        if maxW<300 or maxH<220 then return false end
+        w:SetResizable(true); w:SetResizeBounds(300,220,maxW,maxH)
+        local grip=CreateFrame('Button',nil,w); grip:SetSize(18,18); grip:SetPoint('BOTTOMRIGHT',-3,3); grip:SetNormalTexture('Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up')
+        grip:SetScript('OnMouseDown',function() if R.frameWritable(w) then w:StartSizing('BOTTOMRIGHT') end end)
+        grip:SetScript('OnMouseUp',function()
+            if not R.frameWritable(w,true) then return end; w:StopMovingOrSizing(); if not R.frameWritable(w) then return end
+            local width,height=R.number(R.frameRead(w,'GetWidth')),R.number(R.frameRead(w,'GetHeight')); if not width or not height then return end
+            if ns.root.listSize==nil then ns.root.listSize={} end; if type(ns.root.listSize)~='table' then return end
+            ns.root.listSize[key]={math.floor(width+.5),math.floor(height+.5)}; w.rowWidth=width-34; w.baseHeight=height; w.area:SetWidth(width-28); w.area:SetHeight(math.max(1,height-80)); w:SetLines(w.lines)
+        end)
+        w.studioGrip=grip
+    end
+    w:Show(); if w.Raise then w:Raise() end; return true
 end
 -- The list window in front (the one opened last that is still shown), or nil.
 function ns:FrontList()

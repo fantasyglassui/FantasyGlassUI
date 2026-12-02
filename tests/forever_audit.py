@@ -123,8 +123,11 @@ def scan():
     os.makedirs(os.path.dirname(cfg), exist_ok=True)
     open(cfg, "w").write('std = "lua51"\nmax_line_length = false\nignore = { "2", "4", "5", "6" }\nglobals = {'
                          + ", ".join(f'"{g}"' for g in sorted(own)) + "}\n")
-    lc = subprocess.run(["luacheck", *FOLDERS, "--config", cfg, "--formatter", "plain", "--codes", "--no-color", "-q"],
-                        cwd=ROOT, capture_output=True, text=True).stdout
+    proc = subprocess.run(["luacheck", *FOLDERS, "--config", cfg, "--formatter", "plain", "--codes", "--no-color", "-q"],
+                          cwd=ROOT, capture_output=True, text=True)
+    if proc.returncode not in (0, 1):
+        raise RuntimeError(f"Luacheck did not complete: {proc.returncode}\n{proc.stdout}\n{proc.stderr}")
+    lc = proc.stdout
     read = collections.defaultdict(list)
     for line in lc.splitlines():
         m = re.match(r"(.+?):(\d+):\d+: \(W113\) accessing undefined variable '(.+)'", line)

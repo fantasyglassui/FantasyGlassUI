@@ -34,6 +34,8 @@ get two of everything.
 
 ## Commands
 
+The consolidated [command reference](COMMANDS.md) lists canonical families and legacy targets. Use `/fgui tools commands` for the searchable command directory in the existing Tools page. All original commands remain available; the new routes are additive.
+
 | Command | What it does |
 |---|---|
 | `/fgui` | Open the options window |
@@ -121,6 +123,8 @@ get two of everything.
 | `/fgui help [word]` | Every command in a window you can search; click one to put it in the chat box |
 | `/fgui keys` | Every action bar with its keys (or hold the key you bind for it) |
 | `/fgui quiet` | Quiet mode: no chat, names or info bar, for screenshots and streaming (again to undo) |
+| `/fgui streamer` | Streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo) |
+| `/fgui bubblemute <name>`, `/fgui heard` | Hide one player's chat bubbles (chat stays); the last 20 lines said nearby |
 | `/fgui bossnote` | Your target's boss note, to read or write (/fgui bossnote send: to the group; list: all of them) |
 | `/fgui death` | What hit you before you last died |
 | `/fgui kicks <name> <name> ...` | The order your group takes turns interrupting (empty: everyone, A to Z) |
@@ -153,6 +157,7 @@ get two of everything.
 | `/fgui backup` | The backups of your settings, made before each update, once a day and before a reset; click one to see how to put it back |
 | `/fgui data` | What each part of the add-on keeps, roughly how big, and a tidy-up that asks before it removes anything |
 | `/fgui history` | What you changed in this profile, and when; click a change to undo it |
+| `/fgui fgrelease start 3600 15` | Start a local release benchmark (seconds, sample interval); stop/report/storage/conflicts subcommands |
 | `/fgui blocked` | Anything the game refused to let the add-on do, and where |
 | `/fgui recap` | Your last week on every character: gold, time played, levels, raids and dungeons, best loot ("this": this week so far) |
 | `/fgui invword <word>` | The word a whisper must be for an invite (see "Invite by whisper") |

@@ -39,21 +39,23 @@ local function Encode(v, out, depth)
     end
 end
 
-local function Decode(s, i, depth)
-    if depth > 20 then error("too deep") end
+local function Decode(s, i, depth, budget)
+    budget=budget or {nodes=0}
+    budget.nodes=budget.nodes+1
+    if type(s)~="string" or #s>2097152 or type(i)~="number" or i<1 or i~=math.floor(i) or depth>20 or budget.nodes>100000 then error("import limit") end
     local c = s:sub(i, i)
     if c == "T" then return true, i + 1 end
     if c == "F" then return false, i + 1 end
     if c == "N" then
         local j = s:find(";", i, true)
         local n = j and tonumber(s:sub(i + 1, j - 1))
-        if not n then error("bad number") end
+        if not n or n~=n or math.abs(n)==math.huge then error("bad number") end
         return n, j + 1
     end
     if c == "S" then
         local j = s:find(":", i, true)
         local len = j and tonumber(s:sub(i + 1, j - 1))
-        if not len or len < 0 or len > 4096 then error("bad text") end
+        if not len or len < 0 or len > 4096 or len~=math.floor(len) then error("bad text") end
         local str = s:sub(j + 1, j + len)
         if #str ~= len then error("text cut short") end
         return str, j + len + 1
@@ -64,9 +66,10 @@ local function Decode(s, i, depth)
         while s:sub(i, i) ~= "}" do
             if i > #s then error("unfinished") end
             local k, v
-            k, i = Decode(s, i, depth + 1)
-            v, i = Decode(s, i, depth + 1)
+            k, i = Decode(s, i, depth + 1, budget)
+            v, i = Decode(s, i, depth + 1, budget)
             if type(k) ~= "string" and type(k) ~= "number" then error("bad key") end
+            if t[k]~=nil then error("duplicate key") end
             t[k] = v
         end
         return t, i + 1
@@ -82,7 +85,7 @@ function ns.ShareEncode(value)
 end
 -- value, the index after it; nil when the text is not a well-formed value (never raises).
 function ns.ShareDecode(text, start)
-    if type(text) ~= "string" then return nil end
+    if (ns.nextRuntime and not ns.nextRuntime.readable(text)) or type(text) ~= "string" then return nil end
     local ok, value, stop = pcall(Decode, text, start or 1, 0)
     if ok then return value, stop end
     return nil
@@ -193,7 +196,7 @@ function ns:ImportProfile(name, text)
     name = CleanName(name)
     if not name then return false, "Give the imported profile a name." end
     if ns.root.profiles[name] then return false, format(ns:Tr("A profile called \"%s\" already exists."), name) end
-    if type(text) ~= "string" then return false, "Nothing to import." end
+    if (ns.nextRuntime and not ns.nextRuntime.readable(text)) or type(text) ~= "string" or #text>2097152 then return false, "Nothing to import." end
     text = strtrim(text)
     if text:sub(1, #HEADER) ~= HEADER then return false, "That isn't a Fantasy Glass UI profile string." end
     local ok, data, stop = pcall(Decode, text, #HEADER + 1, 0)
@@ -307,7 +310,7 @@ function ns:ExportLayout()
 end
 
 function ns:ImportLayout(text)
-    if type(text) ~= "string" then return false, "Nothing to import." end
+    if (ns.nextRuntime and not ns.nextRuntime.readable(text)) or type(text) ~= "string" or #text>2097152 then return false, "Nothing to import." end
     text = strtrim(text)
     if text:sub(1, #HEADER) == HEADER then return false, "That is a whole profile, not a layout. Import it in Layout and profiles › Profiles." end
     if text:sub(1, #LAYOUT_HEADER) ~= LAYOUT_HEADER then return false, "That isn't a Fantasy Glass UI layout string." end
@@ -408,7 +411,7 @@ function ns:ExportTheme()
     return THEME_HEADER .. table.concat(out)
 end
 function ns:ImportTheme(text)
-    if type(text) ~= "string" then return false, "Nothing to import." end
+    if (ns.nextRuntime and not ns.nextRuntime.readable(text)) or type(text) ~= "string" or #text>2097152 then return false, "Nothing to import." end
     text = strtrim(text)
     if text:sub(1, #THEME_HEADER) ~= THEME_HEADER then return false, "That isn't a Fantasy Glass UI theme string." end
     local ok, data, stop = pcall(Decode, text, #THEME_HEADER + 1, 0)
@@ -424,7 +427,7 @@ end
 
 -- What a shared string holds, read but not taken (for the preview): kind, data  or  nil, why.
 function ns:DecodeShared(text)
-    if type(text) ~= "string" then return nil, "Nothing to import." end
+    if (ns.nextRuntime and not ns.nextRuntime.readable(text)) or type(text) ~= "string" or #text>2097152 then return nil, "Nothing to import." end
     text = strtrim(text)
     for _, h in ipairs({ { HEADER, "profile" }, { LAYOUT_HEADER, "layout" }, { THEME_HEADER, "theme" }, { ns.PACK_HEADER, "pack" } }) do
         if text:sub(1, #h[1]) == h[1] then

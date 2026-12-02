@@ -22,6 +22,7 @@ TESTS = os.path.join(ROOT, "tests")
 def run(script, cwd, timeout):
     p = subprocess.run([sys.executable, os.path.join(TESTS, script)], cwd=cwd,
                        capture_output=True, text=True, timeout=timeout)
+    assert p.returncode == 0, p.stdout + p.stderr
     return p.stdout + p.stderr
 
 
@@ -224,7 +225,7 @@ def test_hidden_values():
 def test_combat_locks():
     out = run("lockaudit.py", ROOT, 900)
     blocked = [l for l in out.splitlines() if re.match(r"^ +[0-9]+  [A-Za-z_/]+\.lua:[0-9]+", l)]
-    assert out.strip(), "the combat audit printed nothing"
+    assert re.search(r"events the add-on listens for: \d+; handlers replayed in combat: [1-9]\d*", out), "combat audit did not complete:\n" + out[-3000:]
     assert not blocked, "the add-on would be blocked here:\n" + "\n".join(blocked)
 
 
@@ -307,7 +308,8 @@ def test_guide_seams_listed():
     used -= {n for n in used if re.search(r"^(?:function ns[.:]%s\b|ns\.%s\s*=)" % (n, n), bars, re.M)}
     missing = sorted(used - listed)
     assert not missing, f"used by the planner but not in the seam list: {missing}"
-    undefined = sorted(n for n in listed if not re.search(r"^(?:function ns[.:]%s\b|ns\.%s\s*=)" % (n, n), guide, re.M))
+    codec = open(os.path.join(folder, "GuideCodec.lua"), encoding="utf-8").read()
+    undefined = sorted(n for n in listed if not re.search(r"^(?:function ns[.:]%s\b|ns\.%s\s*=)" % (n, n), guide + "\n" + codec, re.M))
     assert not undefined, f"in the seam list but not defined in Guide.lua: {undefined}"
     assert not wrappers, f"a planner file wraps a guide function: {wrappers}"
     assert not assigned, f"a planner or gold file sets a guide function (only Guide.lua defines them): {assigned}"
@@ -338,3 +340,9 @@ def test_theme_quality():
     """Every theme meets the quality bar (tests/theme_quality.py): readable words, a border you can see, a name of its own."""
     p = subprocess.run([sys.executable, os.path.join(TESTS, "theme_quality.py")], cwd=ROOT, capture_output=True, text=True, timeout=60)
     assert p.returncode == 0, p.stdout
+
+
+def test_developer_regressions():
+    """Run targeted development regressions alongside the original full audits."""
+    p = subprocess.run([sys.executable, os.path.join(TESTS, "fgui_dev", "run.py")], cwd=ROOT, capture_output=True, text=True, timeout=120)
+    assert p.returncode == 0, p.stdout + p.stderr

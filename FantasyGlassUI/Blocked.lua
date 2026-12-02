@@ -49,10 +49,10 @@ function ns.BlockedWhere(stack)
 end
 
 function ns:NoteBlocked(event, addon, func, stack)
-    if type(addon) ~= "string" or addon:sub(1, #ADDON) ~= ADDON then return false end      -- (this add-on, or its options folder)
+    if ns:IsSecret(addon) or type(addon) ~= "string" or addon:sub(1, #ADDON) ~= ADDON then return false end      -- (this add-on, or its options folder)
     local b = ns.blocked
     b.total = b.total + 1
-    local what = type(func) == "string" and func or "?"
+    local what = not ns:IsSecret(func) and type(func) == "string" and func or "?"
     if event == "ADDON_ACTION_FORBIDDEN" then what = what .. " (never allowed for add-ons)" end
     -- A reload the game refused (asked for from add-on code): the game's own /reload always works,
     -- so the player is never left stuck halfway.
@@ -68,7 +68,8 @@ function ns:NoteBlocked(event, addon, func, stack)
         end
     end
     entry.count = entry.count + 1
-    if InCombatLockdown and InCombatLockdown() then entry.combat = entry.combat + 1 end
+    local ok, combat = pcall(InCombatLockdown)
+    if ok and not ns:IsSecret(combat) and combat == true then entry.combat = entry.combat + 1 end
     -- kept with your settings too, so the count survives the reload you do before reporting it
     if ns.root then
         local saved = {}
@@ -127,10 +128,16 @@ do
     end))
 end
 
--- May this frame be shown, hidden, moved or resized right now? (Always yes outside combat.)
+-- Fail closed if combat/protection cannot be read. Forbidden frames are never mutated.
 function ns:Locked(frame)
-    if not (InCombatLockdown and InCombatLockdown()) then return false end
-    if type(frame) ~= "table" or not frame.IsProtected then return false end
-    local ok, protected = pcall(frame.IsProtected, frame)
-    return (not ok) or (protected and true or false)
+    if ns:IsSecret(frame) or type(frame) ~= "table" then return true end
+    local function flag(method)
+        local ok, value = pcall(function() return frame[method](frame) end)
+        if ok and not ns:IsSecret(value) and type(value) == "boolean" then return value end
+    end
+    if flag("IsForbidden") ~= false then return true end
+    local ok, combat = pcall(InCombatLockdown)
+    if not ok or ns:IsSecret(combat) or type(combat) ~= "boolean" then return true end
+    if combat == false then return false end
+    return flag("IsProtected") ~= false
 end
