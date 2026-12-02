@@ -27,7 +27,7 @@ local function ColorItem(btn)
     if bag and slot then
         local _, _, quality = ns:BagItem(bag, slot)
         local c = quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
-        if c and quality > 1 then r, g, b = c.r, c.g, c.b
+        if c and quality > 1 then r, g, b = ns.ThemeQuality(c.r, c.g, c.b)      -- (14.0: fitted to the theme)
         elseif quality == 0 then r, g, b = 0.45, 0.45, 0.45 end
         ns:QualityPips(btn, quality)
     end

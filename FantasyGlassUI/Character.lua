@@ -113,7 +113,8 @@ ns:NewModule("characterWindow", function()
         local c = type(quality) == "number" and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
         ns:QualityPips(slot, quality)
         if c and quality > 1 then
-            slot.suiBorder:SetBackdropBorderColor(c.r, c.g, c.b, 1)
+            local qr, qg, qb = ns.ThemeQuality(c.r, c.g, c.b)       -- (14.0: fitted to the theme)
+            slot.suiBorder:SetBackdropBorderColor(qr, qg, qb, 1)
         else
             ns:Paint(slot.suiBorder, "SetBackdropBorderColor", "@border", 1)
         end

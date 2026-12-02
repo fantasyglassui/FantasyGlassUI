@@ -51,7 +51,7 @@ local function BuildLook(page)
     -- window wears a look of its own, so a role would give them the look's colours instead. Only the
     -- chrome (names, the ring, the buttons) uses roles.
     -- (14.0: Favorites, shown once a theme is starred)
-    local FAMILIES = { { "GLASS", "Glass" }, { "FANTASY", "Fantasy" }, { "CELESTIAL", "Celestial" }, { "FAVORITE", "Favorites" }, { "RECENT", "Recent" }, { "SEASON", "Seasonal" }, { "MINE", "Your themes" } }
+    local FAMILIES = { { "GLASS", "Glass" }, { "FANTASY", "Fantasy" }, { "CELESTIAL", "Celestial" }, { "FAVORITE", "Favorites" }, { "RECENT", "Recent" }, { "FORCLASS", "Your class" }, { "SEASON", "Seasonal" }, { "MINE", "Your themes" } }
     local FAMILY_LINE = {
         GLASS = "See-through panes with soft shadows and a bright top edge.",
         FANTASY = "Solid panels with a dark rim, a grain and corner ornaments.",
@@ -192,7 +192,7 @@ local function BuildLook(page)
                 local h = Head(heads)
                 h:ClearAllPoints()
                 h:SetPoint("TOPLEFT", gsheet, "TOPLEFT", 2, -(y + 4))
-                h:SetText(ns:Tr(ns.hueNames[group] or group))
+                h:SetText(ns:Tr(ns.hueNames[group] or (ns.moodNames and ns.moodNames[group]) or group))
                 h:Show()
                 y = y + HEAD_H
             end
@@ -216,7 +216,7 @@ local function BuildLook(page)
         picker.headCount = heads
         grid:SetContentHeight(math.max(1, y))
         -- a family just opened (or a search, or the grouping changed): start where the picked tile is
-        local view = picker.family .. "|" .. (picker.query or "") .. "|" .. (picker.byColor and "c" or "")
+        local view = picker.family .. "|" .. (picker.query or "") .. "|" .. (picker.byColor and "c" or "") .. (picker.byMood and "m" or "")
         if at and picker.scrollTo ~= view then
             picker.scrollTo = view
             grid:ScrollToShow(at, CELL_H)
@@ -256,7 +256,7 @@ local function BuildLook(page)
     end
     picker.familyButtons = familyButtons
     -- (14.0) the buttons that show stand side by side, no gaps, and narrow together when the card is narrow
-    local familyShown = { GLASS = true, FANTASY = true, CELESTIAL = true }
+    local familyShown = { GLASS = true, FANTASY = true, CELESTIAL = true, FORCLASS = true }
     picker.familyShown = familyShown
     function picker.LayFamilies()
         local n = 0
@@ -322,6 +322,17 @@ local function BuildLook(page)
     picker.byColorButton = byColor
     function picker.ByColor(on)
         picker.byColor = on and true or false
+        if picker.byColor then picker.byMood = false end
+        picker.Draw()
+    end
+    -- (14.0, idea 18) By mood: bold, warm, cool, calm and dark, worked out from each theme's colors
+    local byMood = Choice("By mood", 100, function() picker.ByMood(not picker.byMood) end)
+    byMood:SetPoint("LEFT", byColor, "RIGHT", 6, 0)
+    O.Tip(byMood, "By mood", "Groups the themes shown by their mood: bold, warm, cool, calm and dark.")
+    picker.byMoodButton = byMood
+    function picker.ByMood(on)
+        picker.byMood = on and true or false
+        if picker.byMood then picker.byColor = false end
         picker.Draw()
     end
     -- the list in hue groups (ns.hueOrder), each group in the order it came; and each tile's group
@@ -458,15 +469,53 @@ local function BuildLook(page)
     shuffle:SetPoint("LEFT", like, "RIGHT", 6, 0)
     picker.like, picker.shuffle = like, shuffle
     -- (14.0) "Back to <theme>": the theme in use before the last change, once there is one
+    -- (14.0, idea 26) side by side: "Compare" keeps the theme picked now on the sample's right half, and the
+    -- left half follows the tiles picked or pointed at after it; again, and the sample is whole again
+    local cmpBtn = ns:CreateButton(pv, "Compare", PV_W, 24, function() picker.Compare() end)
+    cmpBtn:SetPoint("TOPLEFT", like, "BOTTOMLEFT", 0, -8)
+    O.Tip(cmpBtn, "Compare", "Keeps this theme on the right half of the sample, so the next one you pick or point at shows beside it. Click again to stop.")
+    picker.compareButton = cmpBtn
+    local cmp = CreateFrame("Frame", nil, sf)
+    cmp:SetPoint("TOPRIGHT", sf, "TOPRIGHT", 0, 0)
+    cmp:SetPoint("BOTTOMRIGHT", sf, "BOTTOMRIGHT", 0, 0)
+    cmp:SetWidth(math.floor(PV_W / 2))
+    if cmp.SetFrameLevel and sf.GetFrameLevel then cmp:SetFrameLevel((tonumber(sf:GetFrameLevel()) or 1) + 4) end
+    if star.SetFrameLevel and cmp.GetFrameLevel then star:SetFrameLevel((tonumber(cmp:GetFrameLevel()) or 1) + 1) end
+    local C = {}
+    C.edge = Tex(cmp, "BACKGROUND", 0); C.edge:SetAllPoints()
+    C.fill = Tex(cmp, "BACKGROUND", 1); C.fill:SetPoint("TOPLEFT", 0, -2); C.fill:SetPoint("BOTTOMRIGHT", -2, 2)
+    C.split = Tex(cmp, "ARTWORK", 2); C.split:SetPoint("TOPLEFT", 0, 0); C.split:SetPoint("BOTTOMLEFT", 0, 0); C.split:SetWidth(2)
+    C.who = cmp:CreateFontString(nil, "OVERLAY"); ns:Font(C.who, 12, true); C.who:SetPoint("TOPLEFT", 10, -12); C.who:SetJustifyH("LEFT")
+    if C.who.SetWordWrap then C.who:SetWordWrap(false) end
+    C.hpBack = Tex(cmp, "ARTWORK", 0); C.hpBack:SetHeight(12); C.hpBack:SetPoint("TOPLEFT", 10, -30)
+    C.hp = Tex(cmp, "ARTWORK", 1); C.hp:SetHeight(12); C.hp:SetPoint("TOPLEFT", C.hpBack, "TOPLEFT", 0, 0)
+    C.mpBack = Tex(cmp, "ARTWORK", 0); C.mpBack:SetHeight(8); C.mpBack:SetPoint("TOPLEFT", 10, -46)
+    C.mp = Tex(cmp, "ARTWORK", 1); C.mp:SetHeight(8); C.mp:SetPoint("TOPLEFT", C.mpBack, "TOPLEFT", 0, 0)
+    C.plateEdge = Tex(cmp, "ARTWORK", 0); C.plateEdge:SetSize(78, 22); C.plateEdge:SetPoint("BOTTOMLEFT", 10, 8)
+    C.plate = Tex(cmp, "ARTWORK", 1); C.plate:SetPoint("TOPLEFT", C.plateEdge, "TOPLEFT", 1, -1); C.plate:SetPoint("BOTTOMRIGHT", C.plateEdge, "BOTTOMRIGHT", -1, 1)
+    C.btn = cmp:CreateFontString(nil, "OVERLAY"); ns:Font(C.btn, 11); C.btn:SetPoint("CENTER", C.plateEdge, "CENTER")
+    cmp:Hide()
+    picker.compareSample = C
+    function picker.Compare(key)
+        if key == nil and picker.compare then picker.compare = nil
+        else picker.compare = (key and ns.themes[key]) and key or picker.picked end
+        cmpBtn.text:SetText(ns:Tr(picker.compare and "Stop comparing" or "Compare"))
+        Preview()
+        return picker.compare
+    end
     local back = ns:CreateButton(pv, "", PV_W, 24, function() picker.Back() end)
-    back:SetPoint("TOPLEFT", like, "BOTTOMLEFT", 0, -8)
+    back:SetPoint("TOPLEFT", cmpBtn, "BOTTOMLEFT", 0, -8)
     back:Hide()
     picker.back = back
     -- the column's width: the sample frame's bars and the lines and buttons under it follow it
     function picker.SizePreview(pw)
         pv:SetWidth(pw); sf:SetWidth(pw)
         pvName:SetWidth(pw); pvDesc:SetWidth(pw)
-        use:SetWidth(pw); own:SetWidth(pw); back:SetWidth(pw)
+        use:SetWidth(pw); own:SetWidth(pw); back:SetWidth(pw); cmpBtn:SetWidth(pw)
+        local half = math.floor(pw / 2)                          -- (14.0) the compared half and its bars
+        cmp:SetWidth(half); C.who:SetWidth(half - 20)
+        C.hpBack:SetWidth(half - 20); C.hp:SetWidth(math.floor((half - 20) * 0.72))
+        C.mpBack:SetWidth(half - 20); C.mp:SetWidth(math.floor((half - 20) * 0.51))
         like:SetWidth(math.floor((pw - 6) / 2)); shuffle:SetWidth(math.floor((pw - 6) / 2))
         local bar = math.max(60, pw - 64 - 22)
         S.hpBack:SetWidth(bar); S.hp:SetWidth(math.floor(bar * 0.72))
@@ -503,7 +552,24 @@ local function BuildLook(page)
         pvName:SetText(picker.nameText)
         pvDesc:SetText(picker.descText)
         S.panel, S.rim, S.key = c.bg, c.border, key
-        pvNow:SetText(key == (ns.db.theme or "SMOKE") and ns:Tr("In use now") or "")
+        local inUse = key == (ns.db.theme or "SMOKE")
+        local own = inUse and ns.CharTheme and ns:CharTheme()                -- (14.0, idea 45) kept for this character
+        pvNow:SetText(inUse and ns:Tr(own and "In use now, this character's own" or "In use now") or "")
+        -- (14.0, idea 26) the compared theme on the right half
+        local other = picker.compare and ns:ThemeColors(picker.compare)
+        if other then
+            local o = other
+            V(C.edge, o.border); V(C.fill, o.bg); V(C.split, c.border)
+            V(C.hpBack, o.border, 0.55); V(C.hp, o.accent); V(C.mpBack, o.border, 0.55); V(C.mp, o.accent, 0.6)
+            V(C.plateEdge, o.border); V(C.plate, o.plate)
+            C.who:SetText(ns:ThemeName(picker.compare, "short"))
+            C.who:SetTextColor(o.accent[1], o.accent[2], o.accent[3])
+            C.btn:SetText(ns:Tr("Button"))
+            C.btn:SetTextColor(o.btn[1], o.btn[2], o.btn[3])
+        end
+        cmp:SetShown(other ~= nil)
+        S.line:SetShown(not other); S.slotEdge:SetShown(not other); S.slot:SetShown(not other)
+        picker.comparing = other and picker.compare or nil
         picker.starOn = ns:IsFavoriteTheme(picker.picked)
         if picker.starOn then star.icon:SetVertexColor(1, 0.82, 0.25, 1) else star.icon:SetVertexColor(c.text[1], c.text[2], c.text[3], 0.35) end
         picker.UseLabel()
@@ -526,7 +592,8 @@ local function BuildLook(page)
     function picker.Draw()
         local mine = {}
         local recent, seasonal, favorite = {}, {}, {}
-        local lists = { GLASS = {}, FANTASY = {}, CELESTIAL = {}, MINE = mine, RECENT = recent, SEASON = seasonal, FAVORITE = favorite }
+        local lists = { GLASS = {}, FANTASY = {}, CELESTIAL = {}, MINE = mine, RECENT = recent, SEASON = seasonal, FAVORITE = favorite,
+                        FORCLASS = ns.ClassThemes and ns.ClassThemes() or {} }      -- (14.0, idea 20) suggested for your class
         for _, key in ipairs(ns.themeOrder) do
             local t = ns.themes[key]
             if t then table.insert(lists[GroupOf(t)], key) end
@@ -551,9 +618,11 @@ local function BuildLook(page)
         picker.LayFamilies()
         local list = (query ~= "") and picker.Matches(query) or lists[picker.family]
         picker.hues = nil
-        if picker.byColor then list, picker.hues = ByHue(list) end      -- (14.0)
+        if picker.byColor then list, picker.hues = ByHue(list)          -- (14.0)
+        elseif picker.byMood and ns.ByMood then list, picker.hues = ns.ByMood(list) end
         picker.list = list
         Mark(byColor, picker.byColor)
+        Mark(byMood, picker.byMood)
         none:SetText((query ~= "" and #list == 0) and format(ns:Tr("No theme matches \"%s\"."), query) or "")
         picker.noneShown = (query ~= "" and #list == 0)
         none:SetShown(picker.noneShown)

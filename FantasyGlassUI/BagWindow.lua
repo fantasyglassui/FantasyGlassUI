@@ -683,7 +683,7 @@ local function NewWindow(cfg)
             b.count:SetText((n and n > 1) and n or "")
             local q = info.quality
             local c = q and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q]
-            if c and q > 1 then r, g, bl = c.r, c.g, c.b elseif q == 0 then r, g, bl = 0.45, 0.45, 0.45 end
+            if c and q > 1 then r, g, bl = ns.ThemeQuality(c.r, c.g, c.b) elseif q == 0 then r, g, bl = 0.45, 0.45, 0.45 end
             ns:QualityPips(b, q)
             if GetInstant and info.itemID then
                 local _, _, _, _, _, classID = GetInstant(info.itemID)

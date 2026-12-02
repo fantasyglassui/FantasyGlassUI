@@ -155,6 +155,13 @@ local groups = {
     { "Look, sounds and notifications", {
         { "barTexture",     "Glossy bar texture" },
         { "themeByPlace", "Theme by place" },
+        { "glassFrost",     "Frosted edge on glass panes" },
+        { "themeMotion",    "Gentle motion in the theme" },
+        { "themeFonts",     "Lettering follows the theme" },
+        { "themeQuality",   "Item quality colors fitted to the theme" },
+        { "nightMode",      "Night mode: the brightest parts dimmed" },
+        { "colorblindAccent", "Color-blind-safe accent" },
+        { "themeOfWeek",    "Theme of the week at login" },
         { "loginSplash", "Login splash" },
         { "loginLine",   "\"Loaded\" line in chat at login" },
         { "loginBriefing", "Login briefing: what is waiting" },
@@ -635,11 +642,18 @@ local DESC = {
     levelShot     = "Takes a screenshot each time you gain a level.",
     barTexture    = "A glossy texture on health and power bars instead of a flat one.",
     rounded       = "Rounded corners on panels and buttons, on glass themes.",
+    glassFrost    = "Glass panes catch a frost along their two sides, bright at the top and fading away going down, so it never boxes the pane in.",
+    themeMotion   = "A little life in the theme: now and then a glint runs along the top of a glass window, and Fantasy corner pieces flicker softly like candlelight. Still in a fight and with Reduce motion. (Celestial's stars have Still sky.)",
+    themeFonts    = "Each theme brings a lettering that suits it: modern faces for Glass, book and carved letters for Fantasy, scholarly ones for Celestial. Readable and Dyslexia-friendly lettering are never replaced. Off: the lettering you chose.",
+    themeQuality  = "Item quality colors on bag slots and gear lean a little toward your theme: purple is still epic and blue still rare.",
+    nightMode     = "For playing in a dark room: the words, the light along the panes, the rims and the accent are dimmed a little.",
+    colorblindAccent = "With color-blind safe colors on, an accent in a hue your kind of color vision mixes up moves to one you tell apart, and every accent is kept bright enough to stand out.",
+    themeOfWeek   = "Once a week at login, one line in chat names the theme of the week. /fgui theme week puts it on; /fgui theme back takes it off.",
 }
 local NO_PRESET = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRank = true, tipLevel = true, tipFaction = true, tipPvP = true, tipHealthBar = true, tipTarget = true, tipRole = true, tipFriend = true, tipHealth = true, tipCombatHide = true,
                     totemBar = true, acceptShared = true, hideRaidManager = true, healthNumbers = true, powerNumbers = true, xpNumbers = true, bagSecMine = true, bagSecUpgrades = true, bagSecSets = true, bagSecBoE = true, bagSecMats = true, bagSecConsumables = true, bagSecRecipes = true,
                     mailButton = true, mailRulesOn = true, mailCloth = true, mailLeather = true, mailOre = true, mailHerbs = true, mailCooking = true, mailElemental = true, mailEnchanting = true, mailGems = true, mailPotions = true,
-                    pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, starcutMotion = true, barEngine = true, fishingMode = true, raidGraphics = true, autoCombatLog = true, combatLogDungeons = true, restockOn = true, talkingHeadHide = true, talkingHeadMove = true,
+                    pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, starcutMotion = true, glassFrost = true, themeMotion = true, themeFonts = true, themeQuality = true, nightMode = true, colorblindAccent = true, themeOfWeek = true, barEngine = true, fishingMode = true, raidGraphics = true, autoCombatLog = true, combatLogDungeons = true, restockOn = true, talkingHeadHide = true, talkingHeadMove = true,
                     chatSpam = true, bossShot = true, barTexture = true, rounded = true, autoQuest = true,       -- look options and anything that acts for you
                     barHotkeys = true, barMacroNames = true, quietErrors = true, snapPanels = true, chatNameSound = true,
                     repFollow = true, gossipOne = true, repairGuild = true, clock12 = true, clockServer = true, tooltipIDs = true,
@@ -703,7 +717,7 @@ local NEEDS = {
     tipTitle = "playerTips", tipRealm = "playerTips", tipGuild = "playerTips", tipLevel = "playerTips", tipFaction = "playerTips",
     tipPvP = "playerTips", tipHealthBar = "playerTips", tipRole = "playerTips", tipFriend = "playerTips", tipHealth = "playerTips",
     tipCombatHide = "playerTips", tipGuildRank = "tooltip", tipTarget = "tooltip",
-    questRewards = "questTracker", bubbleNames = "chatBubbles", bubbleMotion = "chatBubbles", bubbleNameGlow = "chatBubbles", bubbleQuietRepeats = "chatBubbles", bubbleBossBig = "chatBubbles", bubbleCombatQuiet = "chatBubbles", bubbleKeywords = "chatBubbles", bubbleCalls = "chatBubbles", bubbleLetters = "chatBubbles", bubbleMarkers = "chatBubbles", bubbleFriends = "chatBubbles", bubbleLanguage = "chatBubbles", bubbleOwnBar = "chatBubbles", bubbleRepeatCount = "chatBubbles", bubbleClassName = "chatBubbles", bubbleEmoteSoft = "chatBubbles", bubbleIgnored = "chatBubbles", bubbleHideCombat = "chatBubbles", bubbleHideRaid = "chatBubbles", bubbleHideCity = "chatBubbles", ufThemeBars = "unitFrames", chatButtons = "chat", starcutFramesOnly = "unitFrames", starcutMotion = "unitFrames",
+    questRewards = "questTracker", colorblindAccent = "colorblind", bubbleNames = "chatBubbles", bubbleMotion = "chatBubbles", bubbleNameGlow = "chatBubbles", bubbleQuietRepeats = "chatBubbles", bubbleBossBig = "chatBubbles", bubbleCombatQuiet = "chatBubbles", bubbleKeywords = "chatBubbles", bubbleCalls = "chatBubbles", bubbleLetters = "chatBubbles", bubbleMarkers = "chatBubbles", bubbleFriends = "chatBubbles", bubbleLanguage = "chatBubbles", bubbleOwnBar = "chatBubbles", bubbleRepeatCount = "chatBubbles", bubbleClassName = "chatBubbles", bubbleEmoteSoft = "chatBubbles", bubbleIgnored = "chatBubbles", bubbleHideCombat = "chatBubbles", bubbleHideRaid = "chatBubbles", bubbleHideCity = "chatBubbles", ufThemeBars = "unitFrames", chatButtons = "chat", starcutFramesOnly = "unitFrames", starcutMotion = "unitFrames",
     bagSecMine = "bagWindow", bagSecUpgrades = "bagWindow", bagSecSets = "bagWindow", bagSecBoE = "bagWindow",
     bagSecMats = "bagWindow", bagSecConsumables = "bagWindow", bagSecRecipes = "bagWindow",
 }
@@ -754,7 +768,7 @@ end
 local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRank = true, tipLevel = true, tipFaction = true, tipPvP = true, tipHealthBar = true, tipTarget = true, tipRole = true, tipFriend = true, tipHealth = true, tipCombatHide = true,
                   madeByTip = true, acceptShared = true, hideRaidManager = true, healthNumbers = true, powerNumbers = true, xpNumbers = true, bagSecMine = true, bagSecUpgrades = true, bagSecSets = true, bagSecBoE = true, bagSecMats = true, bagSecConsumables = true, bagSecRecipes = true,
                   mailButton = true, mailRulesOn = true, mailCloth = true, mailLeather = true, mailOre = true, mailHerbs = true, mailCooking = true, mailElemental = true, mailEnchanting = true, mailGems = true, mailPotions = true,
-                  pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, starcutMotion = true, holidayJobs = true, speakAlerts = true, questRewards = true, themeByPlace = true, combatLogDungeons = true, bagSetMark = true, auraFilter = true, recentMates = true, groupNotices = true, barHotkeys = true, barMacroNames = true, clock12 = true, clockServer = true, snapPanels = true, bagBoE = true, bagJunkIcon = true,
+                  pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, starcutMotion = true, glassFrost = true, themeMotion = true, themeFonts = true, themeQuality = true, nightMode = true, colorblindAccent = true, themeOfWeek = true, holidayJobs = true, speakAlerts = true, questRewards = true, themeByPlace = true, combatLogDungeons = true, bagSetMark = true, auraFilter = true, recentMates = true, groupNotices = true, barHotkeys = true, barMacroNames = true, clock12 = true, clockServer = true, snapPanels = true, bagBoE = true, bagJunkIcon = true,
                   tooltipIDs = true, tooltipExtras = true, itemCounts = true, repairGuild = true, chatNameSound = true, plateHealth = true,
                   powerText = true, infobarExtras = true, autoSell = true, autoRepair = true,
                   tweakCamera = true, tweakErrorVoice = true, tweakBgSound = true, tweakScreenshot = true,
@@ -762,7 +776,7 @@ local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRan
                   meterAuto = true, whisperInviteAll = true, minimapPlanner = true, minimapGold = true, goldAuctionPanel = true, chatButtons = true }
 ns.featureInstant = INSTANT
 function ns:ApplyInstant()                                   -- redraw whatever those switches show
-    for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "GoldAuctionApplySwitch", "ApplyChatButtons", "ApplyStarcutScope" }) do
+    for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "GoldAuctionApplySwitch", "ApplyChatButtons", "ApplyStarcutScope", "ApplyThemeExtras" }) do
         if ns[fn] then pcall(ns[fn], ns) end
     end
 end

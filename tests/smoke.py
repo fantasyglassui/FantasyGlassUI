@@ -11116,6 +11116,155 @@ try("14.0: bars take a little of the theme and keep their meaning; off gives the
     end
     ns.db.ufThemeBars, ns.style = was, style
 end)
+try("14.0: theme moods, themes for your class and lettering by theme", function()
+    if type(ns.ThemeMood) ~= "function" or type(ns.ClassThemes) ~= "function" or type(ns.ThemeFont) ~= "function" then error("no theme helpers") end
+    local seen = {}
+    for _, k in ipairs(ns.themeOrder) do
+        local m = ns.ThemeMood(k)
+        if not ns.moodNames[m] then error(k .. ": no mood") end
+        seen[m] = (seen[m] or 0) + 1
+        local f = ns.ThemeFont(k)
+        if f ~= nil and not ns.fontStyles[f] then error(k .. ": a lettering that does not exist: " .. tostring(f)) end
+    end
+    for _, m in ipairs(ns.moodOrder) do if (seen[m] or 0) < 3 then error("hardly a theme is " .. m) end end
+    if ns.ThemeMood("CALM") ~= "calm" or ns.ThemeMood("BOLD") ~= "bold" then error("the mood themes name their own mood") end
+    if ns.ThemeFont("CONTRAST") ~= nil then error("high contrast keeps your lettering") end
+    local list, groups = ns.ByMood({ "CALM", "BOLD", "OCEAN" })
+    if #list ~= 3 or list[1] ~= "BOLD" or groups[1] ~= "bold" then error("ByMood puts bold first") end
+    for class, keys in pairs(ns.CLASS_THEMES) do
+        for _, k in ipairs(keys) do if not ns.themes[k] then error(class .. ": no theme " .. k) end end
+    end
+    local mage = ns.ClassThemes("MAGE")
+    if mage[1] ~= "GCLASS" or #mage < 6 then error("the class color's themes first, then the class's own") end
+    local keepOn, keepFont, keepT = ns.db.themeFonts, ns.db.fontStyle, ns.db.theme
+    local ok, err = pcall(function()
+        ns.db.theme, ns.db.themeFonts, ns.db.fontStyle = "LIBRARY", true, "GLASS"
+        if ns.ThemeFontStyle() ~= "SCHOLAR" then error("Arcane Library brings its lettering: " .. tostring(ns.ThemeFontStyle())) end
+        ns.db.fontStyle = "DYSLEXIC"
+        if ns.ThemeFontStyle() ~= nil then error("a lettering made for reading is never replaced") end
+        ns.db.themeFonts, ns.db.fontStyle = false, "GLASS"
+        if ns.ThemeFontStyle() ~= nil then error("off: your own lettering") end
+    end)
+    ns.db.themeFonts, ns.db.fontStyle, ns.db.theme = keepOn, keepFont, keepT
+    if not ok then error(err) end
+end)
+try("14.0: a brightness per theme, night mode and color-blind-safe accents", function()
+    if type(ns.AdjustPalette) ~= "function" or type(ns.SafeAccent) ~= "function" then error("no palette helpers") end
+    local keepT, keepA, keepB, keepN, keepCB, keepV = ns.db.theme, ns.db.accent, ns.db.themeBright, ns.db.nightMode, ns.db.colorblind, ns.db.colorVision
+    local ok, err = pcall(function()
+        ns.db.theme, ns.db.accent, ns.db.themeBright, ns.db.nightMode, ns.db.colorblind = "SMOKE", "AZURE", {}, false, false
+        ns:ApplyTheme()
+        local bg, text = ns.colors.bg[1], ns.colors.text[1]
+        if ns.SetThemeBrightness(200) ~= 130 or ns.ThemeBrightness() ~= 130 then error("brightness is kept between 70 and 130") end
+        ns:ApplyTheme()
+        if not (ns.colors.bg[1] > bg) or ns.colors.text[1] ~= text then error("brighter panels, the words as they were") end
+        if ns.themes.SMOKE.bg[1] ~= bg then error("the theme itself was changed") end
+        if ns.ThemeBrightness("OCEAN") ~= 100 then error("each theme keeps its own brightness") end
+        ns.SetThemeBrightness(100)
+        if ns.db.themeBright.SMOKE ~= nil then error("100 keeps nothing") end
+        ns.db.nightMode = true
+        ns:ApplyTheme()
+        if not (ns.colors.text[1] < text) or not (ns.theme.accent[1] < 0.36) then error("night mode dims the words and the accent") end
+        if ns.themes.SMOKE.text[1] ~= text then error("night mode changed the theme itself") end
+        ns.db.nightMode = false
+        local r, g, b = ns.SafeAccent(0.45, 0.85, 0.45, "redgreen")
+        if ns.HueGroup({ r, g, b }) == "green" then error("red-green: a green accent moves") end
+        r, g, b = ns.SafeAccent(0.36, 0.72, 1.00, "redgreen")
+        if ns.HueGroup({ r, g, b }) ~= "blue" then error("a blue accent stays blue") end
+        r, g, b = ns.SafeAccent(0.1, 0.1, 0.4, "none")
+        if 0.299 * r + 0.587 * g + 0.114 * b < 0.6 then error("an accent is kept bright enough to see") end
+        ns.db.colorblind, ns.db.colorVision, ns.db.accent = true, "redgreen", "VERDANT"
+        ns:ApplyTheme()
+        if ns.HueGroup(ns.theme.accent) == "green" then error("the color-blind switch moves a green accent") end
+    end)
+    ns.db.theme, ns.db.accent, ns.db.themeBright, ns.db.nightMode, ns.db.colorblind, ns.db.colorVision = keepT, keepA, keepB, keepN, keepCB, keepV
+    ns:ApplyTheme()
+    if not ok then error(err) end
+end)
+try("14.0: quality colors fitted to the theme, heavy rims, the glass frost and the theme of the week", function()
+    if type(ns.ThemeQuality) ~= "function" or type(ns.ThemeEdgeWeight) ~= "function" or type(ns.ThemeOfWeek) ~= "function" then error("no helpers") end
+    local keepQ, style = ns.db.themeQuality, ns.style
+    local ok, err = pcall(function()
+        for _, st in ipairs({ "FANTASY", "CELESTIAL", "GLASS" }) do
+            ns.style, ns.db.themeQuality = st, true
+            local r, g, b = ns.ThemeQuality(0.64, 0.21, 0.93)       -- epic purple
+            if not (b > r and r > g) then error(st .. ": epic is no longer purple") end
+            for _, c in ipairs({ r, g, b }) do if c < 0 or c > 1 then error(st .. ": out of range") end end
+        end
+        ns.db.themeQuality = false
+        local r = ns.ThemeQuality(0.64, 0.21, 0.93)
+        if r ~= 0.64 then error("off: the game's own colors") end
+    end)
+    ns.db.themeQuality, ns.style = keepQ, style
+    if not ok then error(err) end
+    if ns.ThemeEdgeWeight("FORGE") ~= 2 or ns.ThemeEdgeWeight("SMOKE") ~= 1 or ns.ThemeEdgeWeight("C_POLARIS") ~= 1 then error("metal Fantasy rims are heavier, others fine") end
+    local host = newmock()
+    local made = 0
+    rawset(host, "CreateTexture", function() made = made + 1; return newmock() end)
+    local frost = ns.GlassFrost(host, 1)
+    if type(frost) ~= "table" or #frost ~= 4 or rawget(host, "suiFrost") ~= frost then error("the frost: two lines and two hazes") end
+    if ns.GlassFrost(host, 1) ~= nil then error("frosted twice") end
+    local rim = ns.HeavyRim(host)
+    if type(rim) ~= "table" or #rim ~= 4 then error("the heavy rim's four lines") end
+    local week = 2900
+    local a = ns.ThemeOfWeek(week * 604800)
+    if not a or ns.ThemeOfWeek(week * 604800 + 3600) ~= a then error("the same theme all week") end
+    if ns.themes[a].season or ns.themes[a].accent == "CLASS" then error("the theme of the week is an ordinary theme") end
+    local keepW, keepS = ns.db.themeOfWeek, ns.db.themeWeekSeen
+    ns.db.themeOfWeek, ns.db.themeWeekSeen = true, nil
+    local said = ns:ThemeWeekNote(week * 604800)
+    local again = ns:ThemeWeekNote(week * 604800 + 60)
+    ns.db.themeOfWeek, ns.db.themeWeekSeen = keepW, keepS
+    if said ~= a or again ~= nil then error("named once a week") end
+end)
+try("14.0: a theme kept for one character, the profile's own back at logout", function()
+    if type(ns.ToggleCharTheme) ~= "function" then error("no ns.ToggleCharTheme") end
+    local keep = { ns.db.theme, ns.db.accent, ns.root.charThemes, ns.charThemeShared, ns.db.themeByPlace, ns.db.themeBefore, ns.db.recentThemes, ns.db.themeHome }
+    local ok, err = pcall(function()
+        ns.root.charThemes, ns.charThemeShared, ns.db.themeByPlace = nil, nil, false
+        ns.db.theme, ns.db.accent = "OCEAN", "TEAL"
+        if ns:ToggleCharTheme() ~= true or ns:CharTheme()[1] ~= "OCEAN" then error("on: the theme in use becomes this character's") end
+        ns:UseTheme("JADE")
+        if ns:CharTheme()[1] ~= "JADE" then error("a theme picked now is this character's") end
+        ns.CharThemeLogout()
+        if ns.db.theme ~= "OCEAN" or ns.db.accent ~= "TEAL" then error("logout gives the profile its own back: " .. tostring(ns.db.theme)) end
+        if ns:CharTheme()[1] ~= "JADE" then error("the character's is kept") end
+        ns.CharThemeLogin()
+        if ns.db.theme ~= "JADE" then error("login puts the character's on") end
+        ns:ToggleCharTheme()
+        if ns:CharTheme() ~= nil or ns.db.theme ~= "OCEAN" then error("off: the profile's theme again, got " .. tostring(ns.db.theme)) end
+    end)
+    ns.db.theme, ns.db.accent, ns.root.charThemes, ns.charThemeShared, ns.db.themeByPlace, ns.db.themeBefore, ns.db.recentThemes, ns.db.themeHome = keep[1], keep[2], keep[3], keep[4], keep[5], keep[6], keep[7], keep[8]
+    ns:Retheme()
+    if not ok then error(err) end
+end)
+try("14.0: the picker groups by mood, lists your class's themes and compares two side by side", function()
+    ns:ToggleConfig("look")
+    local page = ns.lookPage
+    local pk = page and page.themePicker
+    if not pk then error("no theme picker") end
+    local fam, keepPicked = pk.family, pk.picked
+    local ok, err = pcall(function()
+        pk.Search(""); pk.family = "GLASS"; pk.ByMood(true)
+        if pk.byColor or not pk.hues or not ns.moodNames[pk.hues[1]] then error("By mood groups the tiles by mood") end
+        pk.ByColor(true)
+        if pk.byMood then error("by color and by mood are one or the other") end
+        pk.ByColor(false)
+        pk.family = "FORCLASS"; pk.Draw()
+        if pk.list[1] ~= "GCLASS" then error("Your class starts with the class color themes") end
+        pk.Pick("OCEAN")
+        pk.Compare()
+        if pk.compare ~= "OCEAN" then error("Compare keeps the picked theme") end
+        pk.Pick("SUNSET")
+        if pk.comparing ~= "OCEAN" then error("the compared theme shows beside the picked one") end
+        pk.Compare()
+        if pk.compare ~= nil or pk.comparing ~= nil then error("again: the sample is whole") end
+    end)
+    pk.byMood, pk.byColor, pk.compare = false, false, nil
+    pk.family, pk.picked = fam, keepPicked
+    pcall(pk.Draw)
+    if not ok then error(err) end
+end)
 try("13.5.23: chat bubbles: readable words, the channel in the rim, a class mark, a pop, no undrawable letters", function()
     if type(ns.StyleBubble) ~= "function" or type(ns.BubbleDrawable) ~= "function" then error("no bubble hooks") end
     -- letters no font can draw are taken out; others stay
