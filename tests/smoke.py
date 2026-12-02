@@ -32907,6 +32907,93 @@ try("13.5 C speed: login with every part on", function() speedReport("login", sp
 try("13.5 C speed: the planner window", function() speedReport("plannerWindow", speed.plannerWindow) end)
 try("13.5 C speed: the gold window", function() speedReport("goldWindow", speed.goldWindow) end)
 try("13.5 C speed: the settings window", function() speedReport("settings", speed.settings) end)
+try("14.0: Alerts and the Studio: one list of numbers, the sentence's checks, where an alert is said, one layout check, calm motion, the Alerts page", function()
+    local S = ns.fantasy15
+    if type(S) ~= "table" or type(S.rules) ~= "table" or type(S.workbench) ~= "table" then error("no Alerts or Studio") end
+    local Q, Wb = S.rules, S.workbench
+    -- one list of numbers, read by Alerts and shown on the dashboard
+    for _, k in ipairs({ "fps", "bags", "gold", "clock" }) do
+        local s = S.sourceInfo(k)
+        if not s or not s.panel or Wb.widgets[k] ~= s.label then error("Alerts and the dashboard do not share " .. k) end
+    end
+    -- a sentence as the player types it: gold in gold (kept in copper), and what is wrong said plainly
+    local def = Q.fromDraft({ source = "gold", op = "ge", number = "1000", message = "  Rich at last ", cooldown = 60 })
+    if not def or def.threshold ~= 10000000 or def.message ~= "Rich at last" or def.enabled ~= true then error("the gold sentence: " .. tostring(def and def.threshold)) end
+    local bad = {
+        { source = "nope", op = "lt", number = "1", message = "x", cooldown = 60 },
+        { source = "fps", op = "lt", number = "fast", message = "x", cooldown = 60 },
+        { source = "fps", op = "lt", number = "1", message = "   ", cooldown = 60 },
+        { source = "fps", op = "lt", number = "1", message = "a|b", cooldown = 60 },
+        { source = "fps", op = "lt", number = "1", message = string.rep("a", 161), cooldown = 60 },
+        { source = "fps", op = "lt", number = "1", message = "x", cooldown = 1 },
+        { source = "fps", op = "is", number = "1", message = "x", cooldown = 60 },
+    }
+    for i, d in ipairs(bad) do
+        local ok, why = Q.fromDraft(d)
+        if ok or type(why) ~= "string" then error("draft " .. i .. " should be refused with a reason") end
+    end
+    for _, s in ipairs(Q.STARTERS) do
+        local d = Q.fromDraft({ source = s.source, op = s.op, number = s.number, message = ns:Tr(s.message), cooldown = s.cooldown })
+        if not d then error("the ready-made alert does not pass: " .. s.name) end
+    end
+    if Q.toDraft(def).number ~= "1000" then error("back to the sentence: " .. tostring(Q.toDraft(def).number)) end
+    if not Q.sentence(def):find("Rich at last", 1, true) then error("the list's sentence: " .. Q.sentence(def)) end
+    -- would it fire right now?
+    local realMoney = rawget(env, "GetMoney")
+    env.GetMoney = function() return 20000000 end
+    local yes, v = Q.wouldFire(def)
+    local line = Q.nowLine(def)
+    env.GetMoney = function() return 5 end
+    local no = Q.wouldFire(def)
+    rawset(env, "GetMoney", realMoney)
+    if yes ~= true or v ~= 20000000 or no ~= false then error("would it fire: " .. tostring(yes) .. " " .. tostring(no)) end
+    if not line:find("2000.00", 1, true) then error("the line shows the gold now: " .. line) end
+    -- said as a notification, else a speech note, else in chat
+    local keep = { toasts = ns.db.toasts, notes = ns.db.speechNotes, toast = ns.Toast, push = ns.SpeechNotePush, print = ns.Print }
+    local got = {}
+    ns.Toast = function(_, _, _, text) got[#got + 1] = "toast:" .. text end
+    ns.SpeechNotePush = function(note) if ns.db.speechNotes then got[#got + 1] = "note:" .. note.text; return true end; return false end
+    ns.Print = function(_, _, text) got[#got + 1] = "chat:" .. tostring(text) end
+    ns.db.toasts, ns.db.speechNotes = true, true
+    local a = Q.deliver("one")
+    ns.db.toasts = false
+    local b = Q.deliver("two")
+    ns.db.speechNotes = false
+    local c = Q.deliver("three")
+    ns.db.toasts, ns.db.speechNotes, ns.Toast, ns.SpeechNotePush, ns.Print = keep.toasts, keep.notes, keep.toast, keep.push, keep.print
+    if a ~= "toast" or b ~= "note" or c ~= "chat" or table.concat(got, ",") ~= "toast:one,note:two,chat:three" then error("where alerts are said: " .. table.concat(got, ",")) end
+    -- one layout check for the stored layouts and the designer
+    if not S.layoutCheck({ { id = "a", x = 0, y = 0, w = 0.5, h = 0.5 } }) then error("a plain layout is refused") end
+    if S.layoutCheck({ { id = "a", x = 0.8, y = 0, w = 0.5, h = 0.5 } }) then error("a panel off the edge passes") end
+    if Wb.validate({ { id = "a", kind = "evil", x = 0, y = 0, w = 0.5, h = 0.5 } }) then error("an unknown panel kind passes") end
+    if not Wb.validate(Wb.default()) then error("the default dashboard is refused") end
+    if #S.overlaps({ { id = "a", x = 0, y = 0, w = 0.5, h = 0.5 }, { id = "b", x = 0.4, y = 0.4, w = 0.5, h = 0.5 } }) ~= 1 then error("the overlap is not found") end
+    -- motion: nothing with Reduce motion or Safe flashing
+    local keepRM, keepSF = ns.db.reduceMotion, ns.db.safeFlash
+    ns.db.reduceMotion, ns.db.safeFlash = true, false
+    local calm, calmWhy = Wb.motionPlan({ mode = "fade", duration = 1, opacity = 0.5 }), Wb.stillReason()
+    ns.db.reduceMotion, ns.db.safeFlash = false, true
+    local safe, safeWhy = Wb.motionPlan({ mode = "glow", duration = 1, opacity = 0.5 }), Wb.stillReason()
+    ns.db.safeFlash = false
+    local free, freeWhy = Wb.motionPlan({ mode = "glow", duration = 1, opacity = 0.5 }), Wb.stillReason()
+    ns.db.reduceMotion, ns.db.safeFlash = keepRM, keepSF
+    if calm or not calmWhy or safe or not safeWhy then error("motion played with Reduce motion or Safe flashing") end
+    if freeWhy == nil and not (free and free.loop == true and free.from == 0.5) then error("the glow should play when nothing holds it") end
+    -- the Alerts page: a saved alert is in its list
+    local id = Q.newId()
+    if not Q.save(id, def) then error("the alert was not saved") end
+    ns:ToggleConfig("look:Alerts")
+    local page = ns.alertsPage
+    local listed = false
+    if page then
+        page.Refresh()
+        for _, row in ipairs(rawget(page, "rows") or {}) do if row.id == id then listed = true end end
+    end
+    Q.remove(id)
+    if ns.optUI and ns.optUI.frame and ns.optUI.frame:IsShown() then ns:ToggleConfig() end
+    if not page then error("the Alerts section did not build its page") end
+    if not listed then error("the saved alert is not in the page's list") end
+end)
 try("14.0 speed: a live theme change", function()
     if type(speed.themeSwitch) ~= "number" then error("the theme change was not timed") end
     speedReport("themeSwitch", speed.themeSwitch)

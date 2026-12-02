@@ -97,7 +97,7 @@ test('read-only taint status preserves original globals and unknown results',fun
 end)
 test('repeated dashboard open close reuses frames and cancels timer',function()
     assert(S.workbench.dashboard()); local dash
-    for _,f in ipairs(frames) do if f.title and f.title.text=='Fantasy dashboard' then dash=f; break end end
+    for _,f in ipairs(frames) do if f.title and f.title.text=='Studio dashboard' then dash=f; break end end
     assert(dash); dash:Hide(); local baseline=R.lifecycle().jobs; assert(S.workbench.dashboard()); dash:Hide(); local count=#frames
     for _=1,200 do assert(S.workbench.dashboard()); dash:Hide(); assert(R.lifecycle().jobs==baseline) end
     assert(#frames==count)
