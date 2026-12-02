@@ -483,6 +483,7 @@ ns.defaults = {
     starcutFramesOnly = false,      -- (14.0) Starcut on the frames and nameplates only: buttons, bag slots, windows and other bars keep their box
     starcutOrnaments = false,       -- (14.0, Starcut idea 115) the engraved collar round the diamond on every theme, not only Fantasy's runes, stone and metal
     themeHideLookalikes = false,    -- (14.0, theme idea 247) the picker leaves out themes that look like another (ThemeStories.lua); none is removed
+    themeNumbers     = false,       -- (14.0, theme idea 72) numbers on our frames in the theme's own number face (ThemeFinder.lua)
     starcutMotion = true,           -- (14.0) Starcut's short animations: a shine across the diamond on a new target, a sparkle on a level, a pulse on entering a fight
     starcutCalmFights = false,      -- (14.0) no Starcut animations while you fight
     starcutMotionSpeed = 100,       -- (14.0) how fast Starcut's animations play, percent (50 to 200)
@@ -1988,6 +1989,7 @@ function ns:ApplyTheme()
     else
         ns.LOOKFONT, ns.LOOKTITLEFONT, ns.LOOKFLAGS = nil, nil, nil
     end
+    ns.NUMFONT = latin[locale] and ns.ThemeNumberFont and ns.ThemeNumberFont() or nil     -- (14.0, theme idea 72: themeNumbers)
     ns.BAR = ns.db.barTexture and (ns.MEDIA .. ns.BarArt(ns.style)) or ns.FLAT
     if ns.ApplySharedMedia then pcall(ns.ApplySharedMedia, ns) end        -- (a font or bar texture chosen from another add-on)
 end
@@ -1999,7 +2001,16 @@ function ns:Retheme()
     ns:ApplyTheme()
     ns:Repaint()
     if before ~= ns.style then
-        ns:Print("Switching between glass, fantasy and celestial themes finishes after a |cffffff00/reload|r.")
+        -- (14.0, theme idea 193) our own windows are dressed again in the new family on the spot (after a fight,
+        -- in one); the game's windows, buttons and dividers keep the old family's touches until a /reload
+        local n = ns.RedressFamily and ns:RedressFamily()
+        if n == nil and ns.RedressFamily then
+            ns:Print("The new family dresses your windows as soon as this fight ends. The game's own windows and a few small parts (buttons, dividers) finish after a |cffffff00/reload|r.")
+        elseif n then
+            ns:Print("Your windows now wear the new family. The game's own windows and a few small parts (buttons, dividers) finish after a |cffffff00/reload|r.")
+        else
+            ns:Print("Switching between glass, fantasy and celestial themes finishes after a |cffffff00/reload|r.")
+        end
         return false
     end
     return true
@@ -3205,6 +3216,9 @@ function ns:ThemeCommand(text)
         local page = ns.lookPage
         if page and type(page.Refresh) == "function" then pcall(page.Refresh) end
         return ns.db.theme
+    elseif (text:lower() == "used" or text:lower():match("^used%s")) and ns.ThemeUsedCommand then   -- (14.0) your most worn themes, local only
+        ns:ThemeUsedCommand(text:match("^%S+%s+(.-)%s*$"))
+        return nil
     elseif text:lower() == "week" and ns.ThemeOfWeek then              -- (14.0) the theme of the week
         key = ns.ThemeOfWeek()
         if not key then return nil end
@@ -3250,6 +3264,7 @@ ns.helpLines = {
     { "/fgui bars", "Frames and bars: each action bar's size, opacity, when it shows, rows and spacing" },
     { "/fgui theme <name>", "switch to that theme by its name; \"back\" returns to the one before, and alone it opens the picker" },
     { "/fgui theme week", "put on the theme of the week" },
+    { "/fgui theme used", "your most worn themes, counted on this computer only and never sent (\"used clear\" forgets them)" },
     { "/fgui theme char", "keep the theme in use for this character only (again: the profile's theme back)" },
     { "/fgui bind", "keybind mode: hover an action button and press a key" },
     { "/fgui keys", "every action bar with its keys (or hold the key you bind for it)" },
