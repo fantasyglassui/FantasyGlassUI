@@ -6898,6 +6898,7 @@ try("10.0: chat, characters and the rest", function()
     -- every tool command has its function, and runs
     -- (/fgui streamer and /fgui contrast are among them: they switch Streamer mode and the high-contrast theme on)
     local keepStream, keepTheme, keepAccent = ns.db.streamerMode, ns.db.theme, ns.db.accent
+    local keepHome, keepHomeAccent = ns.db.themeHome, ns.db.themeHomeAccent     -- (/fgui contrast notes it as your home theme too)
     for word in pairs(ns.toolCommands) do
         if word ~= "resetinstances" and word ~= "deposit" and word ~= "spec" and word ~= "mount" then
             local before = #printed
@@ -6906,6 +6907,7 @@ try("10.0: chat, characters and the rest", function()
         end
     end
     ns.db.streamerMode = keepStream
+    ns.db.themeHome, ns.db.themeHomeAccent = keepHome, keepHomeAccent
     if ns.db.theme ~= keepTheme or ns.db.accent ~= keepAccent then ns.db.theme, ns.db.accent = keepTheme, keepAccent; ns:Retheme() end
     if ns:ToolCommand("nonsense", "nonsense") then error("an unknown word is not a tool command") end
     ns:ClearWaypoint(true)
@@ -7271,7 +7273,7 @@ try("12.0: the settings window", function()
     click(page.boxes.autoSell)
     if ns.db.autoSell == keep then error("the switch changes the setting") end
     local last = O.changes[#O.changes]
-    if not last or last.key ~= "autoSell" or last.old ~= keep then error("the change is noted") end
+    if not last or last.key ~= "autoSell" or last.old ~= keep then error("the change is noted: " .. tostring(last and last.key) .. " " .. tostring(last and last.old) .. " " .. tostring(keep) .. " " .. #O.changes) end
     if O.Undo().key ~= "autoSell" or ns.db.autoSell ~= keep then error("undo puts it back") end
     if page.boxes.autoSell.checked ~= (keep and true or false) then error("the switch follows the undo") end
     -- Reset a category to how it came: its switches and sliders, nothing else
