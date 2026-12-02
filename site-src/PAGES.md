@@ -24,7 +24,7 @@ belongs to the team that fills it. **One page is one folder, and nobody edits an
 | How-to pages (5) | `pages/guide-and-gold/<name>/` | `/guide-and-gold/<name>/` | `/de/guide-and-gold/<name>/` | W3 |
 | Press kit | `pages/press/` | `/press/` | `/de/press/` | W3 |
 | World map | `pages/map/` | `/map/` | `/de/map/` | W3 |
-| Theme gallery (14.0) | `pages/gallery/` (`gallery.json` holds the themes) | `/gallery/` | `/de/gallery/` | W3 |
+| Theme gallery (14.0) | `pages/gallery/` (`gallery.json` holds the themes; `media.json` the theme of the month, pictures and videos) | `/gallery/` | `/de/gallery/` | W3 |
 | Help with translations (14.0) | `pages/translate/` (reads `FantasyGlassUI_Locales/Locales.lua`; needs lupa) | `/translate/` | `/de/translate/` | W3 |
 | Plan page | `plan/` (`plan_page.py`) | `/plan/` (every language inside it) | | W3 |
 
@@ -86,6 +86,15 @@ empty cue list (`"cues": []`), and while it is empty no caption file and no `<tr
 
 `python3 -m pytest tests -q -k site_captions` checks that a sample file makes valid WebVTT in every language.
 
+- Theme gallery (14.0, `pages/gallery/media.json`): the theme of the month (by month number, a theme's English name from
+  `site/data.js`; the build shows its month's, the page the reader's), the pictures of Starcut and the chat bubbles, Starcut
+  off and on, and the videos. **Each picture is an illustration** (`site/shots/illus-*.webp`, drawn by
+  `tools/site_illustrations.py` from the add-on's own art and colors, stamped ILLUSTRATION and captioned so) until a
+  screenshot from the game is put in its place: add `site/shots/<name>.webp` (with `-480` and `-800`) and give its
+  name as that picture's `"shot"`; the caption then says Screenshot from the game. A video says Coming soon until its
+  `"url"` is filled in (a `"file"` in `site/video/` also plays it on the page). The press kit shows the same pictures,
+  and the animated Starcut banner (`pages/press/files/`, the SVG by hand, the GIF by the same tool). An image card of
+  any theme is drawn in the browser (`script.js`, canvas to PNG). There is no voting: the site has no server.
 - Changelog: built from the repository's `CHANGELOG.md` by `pages/changelog/body.py` (anchors `#v12-4-1` as before).
 - Accessibility: `pages/accessibility/body.py`, the text of the old page (anchors `#seeing-color` and so on as before).
 - Guide and Gold: the planner, Questie, gold, the hints, links to the five how-to pages and to the plan page (/plan/).

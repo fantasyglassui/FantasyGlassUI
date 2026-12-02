@@ -54,8 +54,14 @@
 .gal h2 { font-size: 1.35rem; margin: 14px 0 2px; }
 .gal-by { color: var(--dim); margin: 0 0 6px; font-size: .92rem; }
 .gal-note { color: var(--dim); margin: 0 0 12px; }
-.gal-pane { display: grid; gap: 8px; padding: 14px; background: var(--p); border: 2px solid var(--r); min-height: 96px; align-content: start; }
-.gal-title { color: #f1f1f1; font-weight: 600; }
+/* (14.0) the pane wears the family's Starcut cut: the rim is the outer shape, the panel the inner one */
+.gal-pane { --k: 12px; padding: 2px; background: var(--r); min-height: 96px; clip-path: var(--shape); }
+.gal-in { position: relative; display: grid; gap: 8px; padding: 14px; background: var(--p); min-height: 92px; align-content: start; clip-path: var(--shape); height: 100%; box-sizing: border-box; }
+.sc-glass, .sc-celestial { --shape: polygon(var(--k) 0, calc(100% - var(--k)) 0, 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, var(--k) 100%, 0 calc(100% - var(--k)), 0 var(--k)); }
+.sc-celestial { --k: 9px; }
+.sc-fantasy { --s: calc(var(--k) / 2); --shape: polygon(var(--k) 0, calc(100% - var(--k)) 0, calc(100% - var(--k)) var(--s), calc(100% - var(--s)) var(--s), calc(100% - var(--s)) var(--k), 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--s)) calc(100% - var(--k)), calc(100% - var(--s)) calc(100% - var(--s)), calc(100% - var(--k)) calc(100% - var(--s)), calc(100% - var(--k)) 100%, var(--k) 100%, var(--k) calc(100% - var(--s)), var(--s) calc(100% - var(--s)), var(--s) calc(100% - var(--k)), 0 calc(100% - var(--k)), 0 var(--k), var(--s) var(--k), var(--s) var(--s), var(--k) var(--s)); }
+.gal-gem { position: absolute; top: 14px; right: 16px; width: 14px; height: 14px; transform: rotate(45deg); background: var(--a); box-shadow: 0 0 0 2px var(--r), 0 0 10px var(--a); }
+.gal-title { color: var(--x, #f1f1f1); font-weight: 600; padding-right: 28px; }
 .gal-bar { height: 8px; width: 55%; background: var(--a); }
 .gal-line { height: 6px; width: 80%; background: color-mix(in srgb, var(--r) 55%, var(--p)); }
 .gal-line.short { width: 48%; }
@@ -82,6 +88,55 @@
 .gal-share p { color: var(--dim); }
 .gal-fine { font-size: .92rem; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* (14.0) the theme of the month, the image card, the pictures with Starcut off and on, the videos, and voting */
+.gal-jump { margin-top: 10px; }
+.gal-month { margin: 0 0 40px; }
+.gal-month > h2, .gal-card > h2, .gal-pics > h2, .gal-vids > h2 { font-size: 1.7rem; margin-bottom: 12px; }
+.tom { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+.tom[hidden] { display: none; }
+.tom .gal-pane.big { --k: 18px; min-height: 180px; }
+.tom .gal-pane.big .gal-in { min-height: 176px; padding: 22px; gap: 12px; }
+.tom .gal-pane.big .gal-title { font: 1.3rem/1.2 var(--display); color: var(--a); }
+.tom .gal-pane.big .gal-bar { height: 10px; }
+.tom h3 { font-size: 1.6rem; margin: 0 0 4px; }
+.tom-text p { color: var(--dim); margin: 0 0 10px; }
+.tom-text .gal-by { margin-bottom: 8px; }
+@media (max-width: 700px) { .tom { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+.gal-card, .gal-pics, .gal-vids { margin: 44px 0 0; padding-top: 32px; border-top: 1px solid var(--rule); }
+.gal-card .lede, .gal-pics .lede { color: var(--dim); margin: 0 0 18px; max-width: 70ch; }
+.card-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 18px; margin-bottom: 16px; }
+.card-tools .mk-row { display: grid; gap: 6px; min-width: min(100%, 320px); }
+.card-tools .mk-row > span { font-weight: 600; font-size: .9rem; color: var(--dim); }
+.card-tools select { min-height: 44px; padding: 8px 10px; background: var(--raised); color: var(--text); border: 1px solid var(--edge); font: inherit; }
+.card-tools .cta { margin: 0; }
+#card-canvas { display: block; width: 100%; max-width: 900px; height: auto; background: var(--shot); }
+.pic-note { color: var(--text); border-left: 3px solid var(--gold); padding: 2px 0 2px 12px; margin: 0 0 18px; max-width: 75ch; }
+.pics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 26px; }
+.pic { margin: 0; }
+.pic img { display: block; width: 100%; height: auto; background: var(--shot); }
+.pic figcaption, .pic-cap { color: var(--dim); font-size: .95rem; margin-top: 10px; }
+.pic figcaption b { color: var(--text); }
+.pic-tag { display: inline-block; font: 700 .72rem/1 var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 4px 7px; margin-right: 4px; border: 1px solid var(--eyebrow); color: var(--eyebrow); vertical-align: 1px; }
+.pic-tag.real { border-color: var(--frost); color: var(--frost); }
+.gal-pics h3 { font-size: 1.3rem; margin: 34px 0 12px; }
+.ba { position: relative; max-width: 900px; overflow: hidden; background: var(--shot); }
+.ba-pane img { display: block; width: 100%; height: auto; }
+.ba-on { position: absolute; inset: 0; }
+.ba-label { position: absolute; top: 10px; padding: 4px 8px; background: rgba(0, 0, 0, .72); color: #fff; font-size: .85rem; font-weight: 600; }
+.ba-off .ba-label { left: 10px; }
+.ba-on .ba-label { right: 10px; }
+.ba-range { display: flex; align-items: center; gap: 12px; max-width: 900px; margin-top: 10px; color: var(--dim); font-size: .92rem; }
+.ba-range input { flex: 1 1 auto; min-width: 0; accent-color: var(--gold); min-height: 32px; }
+.vids { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 26px; }
+.vid h3 { font-size: 1.25rem; margin: 12px 0 4px; }
+.vid p { color: var(--dim); margin: 0 0 8px; }
+.vid video { display: block; width: 100%; height: auto; background: #000; }
+.vid-soon { position: relative; }
+.vid-soon img { display: block; width: 100%; height: auto; opacity: .35; filter: grayscale(.4); }
+.vid-soon span { position: absolute; inset: 0; display: grid; place-items: center; font: 1.6rem/1 var(--display); color: #fff; text-shadow: 0 2px 8px #000; background: rgba(10, 12, 18, .35); }
+.vid-wait { color: var(--faint); font-size: .92rem; }
+.gal-share h3 { font-size: 1.2rem; margin: 22px 0 6px; }
+@media (max-width: 600px) { .ba-label { font-size: .72rem; top: 4px; padding: 2px 5px; } .ba-off .ba-label { left: 4px; } .ba-on .ba-label { right: 4px; } }
 </style>
 </head>
 <body>
@@ -102,73 +157,212 @@
   </div>
 </header>
 <main id="main" tabindex="-1">
-<!-- The players' theme gallery (14.0). pages/gallery/body.py and gallery.json; see site-src/PAGES.md. -->
+<!-- The players' theme gallery (14.0). pages/gallery/body.py, gallery.json and media.json; see site-src/PAGES.md. -->
 <div class="wrap narrow page-head">
   <h1>플레이어 테마 갤러리</h1>
   <p class="lede">플레이어와 우리가 만든 테마를 게임에 복사해 쓰세요. 각 테마는 짧은 코드이며, 아무것도 내려받지 않습니다.</p>
   <p class="start">게임에서: <code>/fgui look</code>, 그다음 나만의 테마에서 코드를 붙여 넣으세요.</p>
+  <p class="start gal-jump"><a href="#month">이달의 테마</a> · <a href="#card">테마 이미지 카드</a> · <a href="#pictures">그림</a> · <a href="#video">영상</a> · <a href="#join">함께하기</a></p>
 </div>
 <div class="wrap gal-wrap">
+  <section class="gal-month" id="month" aria-labelledby="h-month">
+    <h2 id="h-month">이달의 테마</h2>
+    <article class="tom" data-m="01" hidden style="--p:#120809;--r:#80473d;--a:#ffd166;--x:#f3eceb">
+      <div class="gal-pane sc-celestial big" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">Lunar Festival</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div></div>
+      <div class="tom-text">
+        <h3>Lunar Festival</h3>
+        <p class="gal-by">천상 · 붉은 하늘, 등불 금빛</p>
+        <p>달의 축제: 새해를 맞는 붉은 하늘과 등불의 금빛.</p>
+        <p class="gal-do"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Celestial&quot;, &quot;n&quot;: &quot;Lunar Festival&quot;, &quot;bg&quot;: &quot;#120809&quot;, &quot;bd&quot;: &quot;#80473d&quot;, &quot;ac&quot;: &quot;#ffd166&quot;, &quot;tx&quot;: &quot;#f3eceb&quot;, &quot;pl&quot;: &quot;#2e1417&quot;}">이 페이지에 적용</button> <a class="btn line small" href="/ko/themes/?theme=celestial-lunar-festival#themes">테마 페이지에서 보기</a> <a class="btn line small" href="#card" data-card="b:Lunar Festival">이미지 카드 만들기</a></p>
+      </div>
+    </article>
+    <article class="tom" data-m="02" hidden style="--p:#1c0d14;--r:#a86180;--a:#ffb2c9;--x:#f3edef">
+      <div class="gal-pane sc-glass big" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">Love is in the Air</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div></div>
+      <div class="tom-text">
+        <h3>Love is in the Air</h3>
+        <p class="gal-by">유리 · 장미와 자두</p>
+        <p>사랑의 계절: 하트의 달을 위한 장미와 자두색.</p>
+        <p class="gal-do"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Glass&quot;, &quot;n&quot;: &quot;Love is in the Air&quot;, &quot;bg&quot;: &quot;#1c0d14&quot;, &quot;bd&quot;: &quot;#a86180&quot;, &quot;ac&quot;: &quot;#ffb2c9&quot;, &quot;tx&quot;: &quot;#f3edef&quot;, &quot;pl&quot;: &quot;#492135&quot;}">이 페이지에 적용</button> <a class="btn line small" href="/ko/themes/?theme=glass-love-is-in-the-air#themes">테마 페이지에서 보기</a> <a class="btn line small" href="#card" data-card="b:Love is in the Air">이미지 카드 만들기</a></p>
+      </div>
+    </article>
+    <article class="tom" data-m="03" hidden style="--p:#0f1c0f;--r:#6b9e5c;--a:#2ecc75;--x:#eef3ed">
+      <div class="gal-pane sc-glass big" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">Elwynn Spring</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div></div>
+      <div class="tom-text">
+        <h3>Elwynn Spring</h3>
+        <p class="gal-by">유리 · 초원의 초록</p>
+        <p>엘윈에 봄이 옵니다: 첫 따뜻한 날을 위한 초원의 초록.</p>
+        <p class="gal-do"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Glass&quot;, &quot;n&quot;: &quot;Elwynn Spring&quot;, &quot;bg&quot;: &quot;#0f1c0f&quot;, &quot;bd&quot;: &quot;#6b9e5c&quot;, &quot;ac&quot;: &quot;#2ecc75&quot;, &quot;tx&quot;: &quot;#eef3ed&quot;, &quot;pl&quot;: &quot;#284928&quot;}">이 페이지에 적용</button> <a class="btn line small" href="/ko/themes/?theme=glass-elwynn-spring#themes">테마 페이지에서 보기</a> <a class="btn line small" href="#card" data-card="b:Elwynn Spring">이미지 카드 만들기</a></p>
+      </div>
+    </article>
+    <article class="tom" data-m="04" hidden style="--p:#08110d;--r:#4c806b;--a:#5cebb8;--x:#edf3f1">
+      <div class="gal-pane sc-celestial big" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">Moonglade</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div></div>
+      <div class="tom-text">
+        <h3>Moonglade</h3>
+        <p class="gal-by">천상 · 드루이드의 쉼터</p>
+        <p>긴 봄 저녁을 위한 달의 숲의 고요한 밤.</p>
+        <p class="gal-do"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Celestial&quot;, &quot;n&quot;: &quot;Moonglade&quot;, &quot;bg&quot;: &quot;#08110d&quot;, &quot;bd&quot;: &quot;#4c806b&quot;, &quot;ac&quot;: &quot;#5cebb8&quot;, &quot;tx&quot;: &quot;#edf3f1&quot;, &quot;pl&quot;: &quot;#142b21&quot;}">이 페이지에 적용</button> <a class="btn line small" href="/ko/themes/?theme=celestial-moonglade#themes">테마 페이지에서 보기</a> <a class="btn line small" href="#card" data-card="b:Moonglade">이미지 카드 만들기</a></p>
+      </div>
+    </article>
+    <article class="tom" data-m="05" hidden style="--p:#0a1716;--r:#4c8f8f;--a:#29b8e6;--x:#ecf3f3">
+      <div class="gal-pane sc-glass big" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">Riverglades</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div></div>
+      <div class="tom-text">
+        <h3>Riverglades</h3>
+        <p class="gal-by">유리 · 갈대와 강</p>
+        <p>초록의 달을 위한 갈대와 강.</p>
+        <p class="gal-do"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Glass&quot;, &quot;n&quot;: &quot;Riverglades&quot;, &quot;bg&quot;: &quot;#0a1716&quot;, &quot;bd&quot;: &quot;#4c8f8f&quot;, &quot;ac&quot;: &quot;#29b8e6&quot;, &quot;tx&quot;: &quot;#ecf3f3&quot;, &quot;pl&quot;: &quot;#1b3c38&quot;}">이 페이지에 적용</button> <a class="btn line small" href="/ko/themes/?theme=glass-riverglades#themes">테마 페이지에서 보기</a> <a class="btn line small" href="#card" data-card="b:Riverglades">이미지 카드 만들기</a></p>
+      </div>
+    </article>
+    <article class="tom" data-m="06" hidden style="--p:#0f0b08;--r:#755c42;--a:#ffba8f;--x:#f3f0ec">
+      <div class="gal-pane sc-celestial big" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">Midsummer</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div></div>
+      <div class="tom-text">
+        <h3>Midsummer</h3>
+        <p class="gal-by">천상 · 따뜻한 밤, 모닥불</p>
+        <p>한여름 불꽃 축제: 따뜻한 밤과 모닥불.</p>
+        <p class="gal-do"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Celestial&quot;, &quot;n&quot;: &quot;Midsummer&quot;, &quot;bg&quot;: &quot;#0f0b08&quot;, &quot;bd&quot;: &quot;#755c42&quot;, &quot;ac&quot;: &quot;#ffba8f&quot;, &quot;tx&quot;: &quot;#f3f0ec&quot;, &quot;pl&quot;: &quot;#281e14&quot;}">이 페이지에 적용</button> <a class="btn line small" href="/ko/themes/?theme=celestial-midsummer#themes">테마 페이지에서 보기</a> <a class="btn line small" href="#card" data-card="b:Midsummer">이미지 카드 만들기</a></p>
+      </div>
+    </article>
+    <article class="tom" data-m="07" hidden style="--p:#0d1321;--r:#6680b8;--a:#5c75f5;--x:#eceef3">
+      <div class="gal-pane sc-glass big" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">Zephras Isle</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div></div>
+      <div class="tom-text">
+        <h3>Zephras Isle</h3>
+        <p class="gal-by">유리 · 바닷바람</p>
+        <p>한여름을 위한 바닷바람.</p>
+        <p class="gal-do"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Glass&quot;, &quot;n&quot;: &quot;Zephras Isle&quot;, &quot;bg&quot;: &quot;#0d1321&quot;, &quot;bd&quot;: &quot;#6680b8&quot;, &quot;ac&quot;: &quot;#5c75f5&quot;, &quot;tx&quot;: &quot;#eceef3&quot;, &quot;pl&quot;: &quot;#213256&quot;}">이 페이지에 적용</button> <a class="btn line small" href="/ko/themes/?theme=glass-zephras-isle#themes">테마 페이지에서 보기</a> <a class="btn line small" href="#card" data-card="b:Zephras Isle">이미지 카드 만들기</a></p>
+      </div>
+    </article>
+    <article class="tom" data-m="08" hidden style="--p:#1c140d;--r:#a88052;--a:#ffba8f;--x:#f3efeb">
+      <div class="gal-pane sc-fantasy big" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">Tanaris Dunes</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div></div>
+      <div class="tom-text">
+        <h3>Tanaris Dunes</h3>
+        <p class="gal-by">판타지 · 햇볕에 달군 모래</p>
+        <p>가장 더운 달을 위한 햇볕에 달군 모래.</p>
+        <p class="gal-do"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Fantasy&quot;, &quot;n&quot;: &quot;Tanaris Dunes&quot;, &quot;bg&quot;: &quot;#1c140d&quot;, &quot;bd&quot;: &quot;#a88052&quot;, &quot;ac&quot;: &quot;#ffba8f&quot;, &quot;tx&quot;: &quot;#f3efeb&quot;, &quot;pl&quot;: &quot;#493521&quot;}">이 페이지에 적용</button> <a class="btn line small" href="/ko/themes/?theme=fantasy-tanaris-dunes#themes">테마 페이지에서 보기</a> <a class="btn line small" href="#card" data-card="b:Tanaris Dunes">이미지 카드 만들기</a></p>
+      </div>
+    </article>
+    <article class="tom" data-m="09" hidden style="--p:#170f09;--r:#8f6638;--a:#ffbd4c;--x:#f3efea">
+      <div class="gal-pane sc-fantasy big" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">Brewfest</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div></div>
+      <div class="tom-text">
+        <h3>Brewfest</h3>
+        <p class="gal-by">판타지 · 통나무와 맥주</p>
+        <p>가을 축제: 통나무와 맥주.</p>
+        <p class="gal-do"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Fantasy&quot;, &quot;n&quot;: &quot;Brewfest&quot;, &quot;bg&quot;: &quot;#170f09&quot;, &quot;bd&quot;: &quot;#8f6638&quot;, &quot;ac&quot;: &quot;#ffbd4c&quot;, &quot;tx&quot;: &quot;#f3efea&quot;, &quot;pl&quot;: &quot;#3c2817&quot;}">이 페이지에 적용</button> <a class="btn line small" href="/ko/themes/?theme=fantasy-brewfest#themes">테마 페이지에서 보기</a> <a class="btn line small" href="#card" data-card="b:Brewfest">이미지 카드 만들기</a></p>
+      </div>
+    </article>
+    <article class="tom" data-m="10" hidden style="--p:#0d090f;--r:#9e571f;--a:#f26b38;--x:#f3ece7">
+      <div class="gal-pane sc-fantasy big" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">Hallow&#x27;s End</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div></div>
+      <div class="tom-text">
+        <h3>Hallow&#x27;s End</h3>
+        <p class="gal-by">판타지 · 호박과 밤</p>
+        <p>할로윈 축제: 호박과 밤.</p>
+        <p class="gal-do"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Fantasy&quot;, &quot;n&quot;: &quot;Hallow&#x27;s End&quot;, &quot;bg&quot;: &quot;#0d090f&quot;, &quot;bd&quot;: &quot;#9e571f&quot;, &quot;ac&quot;: &quot;#f26b38&quot;, &quot;tx&quot;: &quot;#f3ece7&quot;, &quot;pl&quot;: &quot;#211728&quot;}">이 페이지에 적용</button> <a class="btn line small" href="/ko/themes/?theme=fantasy-hallow-s-end#themes">테마 페이지에서 보기</a> <a class="btn line small" href="#card" data-card="b:Hallow&#x27;s End">이미지 카드 만들기</a></p>
+      </div>
+    </article>
+    <article class="tom" data-m="11" hidden style="--p:#1c0f0a;--r:#b2704c;--a:#ff9173;--x:#f3edea">
+      <div class="gal-pane sc-glass big" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">Azshara</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div></div>
+      <div class="tom-text">
+        <h3>Azshara</h3>
+        <p class="gal-by">유리 · 가을 해안</p>
+        <p>잎이 물드는 아즈샤라의 가을 해안.</p>
+        <p class="gal-do"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Glass&quot;, &quot;n&quot;: &quot;Azshara&quot;, &quot;bg&quot;: &quot;#1c0f0a&quot;, &quot;bd&quot;: &quot;#b2704c&quot;, &quot;ac&quot;: &quot;#ff9173&quot;, &quot;tx&quot;: &quot;#f3edea&quot;, &quot;pl&quot;: &quot;#49281b&quot;}">이 페이지에 적용</button> <a class="btn line small" href="/ko/themes/?theme=glass-azshara#themes">테마 페이지에서 보기</a> <a class="btn line small" href="#card" data-card="b:Azshara">이미지 카드 만들기</a></p>
+      </div>
+    </article>
+    <article class="tom" data-m="12" style="--p:#08120b;--r:#9e3333;--a:#b8edff;--x:#f3e9e9">
+      <div class="gal-pane sc-fantasy big" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">Winter Veil</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div></div>
+      <div class="tom-text">
+        <h3>Winter Veil</h3>
+        <p class="gal-by">판타지 · 전나무 초록과 빨강</p>
+        <p>겨울맞이 축제: 전나무 초록과 빨강.</p>
+        <p class="gal-do"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Fantasy&quot;, &quot;n&quot;: &quot;Winter Veil&quot;, &quot;bg&quot;: &quot;#08120b&quot;, &quot;bd&quot;: &quot;#9e3333&quot;, &quot;ac&quot;: &quot;#b8edff&quot;, &quot;tx&quot;: &quot;#f3e9e9&quot;, &quot;pl&quot;: &quot;#142e1e&quot;}">이 페이지에 적용</button> <a class="btn line small" href="/ko/themes/?theme=fantasy-winter-veil#themes">테마 페이지에서 보기</a> <a class="btn line small" href="#card" data-card="b:Winter Veil">이미지 카드 만들기</a></p>
+      </div>
+    </article>
+  </section>
   <div class="gal-tools">
     <div class="filters" id="gal-fam" role="group" aria-label="테마 계열"><button class="chip cut" type="button" data-f="All" aria-pressed="true">전체<span>6</span></button><button class="chip cut" type="button" data-f="Glass" aria-pressed="false">유리<span>2</span></button><button class="chip cut" type="button" data-f="Fantasy" aria-pressed="false">판타지<span>2</span></button><button class="chip cut" type="button" data-f="Celestial" aria-pressed="false">천상<span>2</span></button></div>
     <p class="count" id="gal-count" aria-live="polite" data-n="6">테마 6가지</p>
   </div>
   <div class="gal-grid" id="gal-grid">
     <article class="gal card" data-f="Glass" style="--p:#161c22;--r:#7d98a8;--a:#9fd6e8">
-      <div class="gal-pane" aria-hidden="true"><span class="gal-title">Harbor Fog</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
+      <div class="gal-pane sc-glass" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">Harbor Fog</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div></div>
       <h2>Harbor Fog</h2>
       <p class="gal-by">제작: Fantasy Glass UI · 유리</p>
       <p class="gal-note">옅은 바다빛 강조의 회청색 유리.</p>
       <p class="gal-check">판 위의 글자: 15.3:1 · 판 대비 테두리: 5.7:1</p>
       <label class="gal-code"><span class="sr">테마 코드</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N0.6235;N2;N0.8392;N3;N0.9098;}S4:nameS10:Harbor FogS5:panel{N1;N0.0863;N2;N0.1098;N3;N0.1333;}S3:rim{N1;N0.4902;N2;N0.5961;N3;N0.6588;}S5:styleS5:GLASS}" id="gal-code-0"></label>
-      <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-0">코드 복사</button> <a class="btn line small" href="/ko/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.6235%3BN2%3BN0.8392%3BN3%3BN0.9098%3B%7DS4%3AnameS10%3AHarbor%20FogS5%3Apanel%7BN1%3BN0.0863%3BN2%3BN0.1098%3BN3%3BN0.1333%3B%7DS3%3Arim%7BN1%3BN0.4902%3BN2%3BN0.5961%3BN3%3BN0.6588%3B%7DS5%3AstyleS5%3AGLASS%7D#maker">제작기에서 보기</a></p>
+      <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-0">코드 복사</button> <a class="btn line small" href="/ko/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.6235%3BN2%3BN0.8392%3BN3%3BN0.9098%3B%7DS4%3AnameS10%3AHarbor%20FogS5%3Apanel%7BN1%3BN0.0863%3BN2%3BN0.1098%3BN3%3BN0.1333%3B%7DS3%3Arim%7BN1%3BN0.4902%3BN2%3BN0.5961%3BN3%3BN0.6588%3B%7DS5%3AstyleS5%3AGLASS%7D#maker">제작기에서 보기</a> <a class="btn line small" href="#card" data-card="g:0">이미지 카드 만들기</a></p>
     </article>
     <article class="gal card" data-f="Fantasy" style="--p:#1f160e;--r:#a8793c;--a:#ffcf7a">
-      <div class="gal-pane" aria-hidden="true"><span class="gal-title">Candlelit Study</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
+      <div class="gal-pane sc-fantasy" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">Candlelit Study</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div></div>
       <h2>Candlelit Study</h2>
       <p class="gal-by">제작: Fantasy Glass UI · 판타지</p>
       <p class="gal-note">짙은 호두나무와 황동, 따뜻한 촛불 금빛.</p>
       <p class="gal-check">판 위의 글자: 13.3:1 · 판 대비 테두리: 4.6:1</p>
       <label class="gal-code"><span class="sr">테마 코드</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.8118;N3;N0.4784;}S4:nameS15:Candlelit StudyS5:panel{N1;N0.1216;N2;N0.0863;N3;N0.0549;}S3:rim{N1;N0.6588;N2;N0.4745;N3;N0.2353;}S5:styleS7:FANTASY}" id="gal-code-1"></label>
-      <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-1">코드 복사</button> <a class="btn line small" href="/ko/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.8118%3BN3%3BN0.4784%3B%7DS4%3AnameS15%3ACandlelit%20StudyS5%3Apanel%7BN1%3BN0.1216%3BN2%3BN0.0863%3BN3%3BN0.0549%3B%7DS3%3Arim%7BN1%3BN0.6588%3BN2%3BN0.4745%3BN3%3BN0.2353%3B%7DS5%3AstyleS7%3AFANTASY%7D#maker">제작기에서 보기</a></p>
+      <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-1">코드 복사</button> <a class="btn line small" href="/ko/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.8118%3BN3%3BN0.4784%3B%7DS4%3AnameS15%3ACandlelit%20StudyS5%3Apanel%7BN1%3BN0.1216%3BN2%3BN0.0863%3BN3%3BN0.0549%3B%7DS3%3Arim%7BN1%3BN0.6588%3BN2%3BN0.4745%3BN3%3BN0.2353%3B%7DS5%3AstyleS7%3AFANTASY%7D#maker">제작기에서 보기</a> <a class="btn line small" href="#card" data-card="g:1">이미지 카드 만들기</a></p>
     </article>
     <article class="gal card" data-f="Glass" style="--p:#23161c;--r:#c48aa0;--a:#ffb3cf">
-      <div class="gal-pane" aria-hidden="true"><span class="gal-title">Rose Quartz</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
+      <div class="gal-pane sc-glass" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">Rose Quartz</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div></div>
       <h2>Rose Quartz</h2>
       <p class="gal-by">제작: Fantasy Glass UI · 유리</p>
       <p class="gal-note">부드러운 분홍 테두리의 짙은 자두빛 유리.</p>
       <p class="gal-check">판 위의 글자: 15.6:1 · 판 대비 테두리: 6.2:1</p>
       <label class="gal-code"><span class="sr">테마 코드</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.702;N3;N0.8118;}S4:nameS11:Rose QuartzS5:panel{N1;N0.1373;N2;N0.0863;N3;N0.1098;}S3:rim{N1;N0.7686;N2;N0.5412;N3;N0.6275;}S5:styleS5:GLASS}" id="gal-code-2"></label>
-      <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-2">코드 복사</button> <a class="btn line small" href="/ko/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.702%3BN3%3BN0.8118%3B%7DS4%3AnameS11%3ARose%20QuartzS5%3Apanel%7BN1%3BN0.1373%3BN2%3BN0.0863%3BN3%3BN0.1098%3B%7DS3%3Arim%7BN1%3BN0.7686%3BN2%3BN0.5412%3BN3%3BN0.6275%3B%7DS5%3AstyleS5%3AGLASS%7D#maker">제작기에서 보기</a></p>
+      <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-2">코드 복사</button> <a class="btn line small" href="/ko/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.702%3BN3%3BN0.8118%3B%7DS4%3AnameS11%3ARose%20QuartzS5%3Apanel%7BN1%3BN0.1373%3BN2%3BN0.0863%3BN3%3BN0.1098%3B%7DS3%3Arim%7BN1%3BN0.7686%3BN2%3BN0.5412%3BN3%3BN0.6275%3B%7DS5%3AstyleS5%3AGLASS%7D#maker">제작기에서 보기</a> <a class="btn line small" href="#card" data-card="g:2">이미지 카드 만들기</a></p>
     </article>
     <article class="gal card" data-f="Fantasy" style="--p:#121a12;--r:#6f8f5a;--a:#b8e07a">
-      <div class="gal-pane" aria-hidden="true"><span class="gal-title">Mossy Ruin</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
+      <div class="gal-pane sc-fantasy" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">Mossy Ruin</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div></div>
       <h2>Mossy Ruin</h2>
       <p class="gal-by">제작: Fantasy Glass UI · 판타지</p>
       <p class="gal-note">이끼 낀 오래된 돌, 봄의 초록.</p>
       <p class="gal-check">판 위의 글자: 13.2:1 · 판 대비 테두리: 4.9:1</p>
       <label class="gal-code"><span class="sr">테마 코드</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N0.7216;N2;N0.8784;N3;N0.4784;}S4:nameS10:Mossy RuinS5:panel{N1;N0.0706;N2;N0.102;N3;N0.0706;}S3:rim{N1;N0.4353;N2;N0.5608;N3;N0.3529;}S5:styleS7:FANTASY}" id="gal-code-3"></label>
-      <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-3">코드 복사</button> <a class="btn line small" href="/ko/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.7216%3BN2%3BN0.8784%3BN3%3BN0.4784%3B%7DS4%3AnameS10%3AMossy%20RuinS5%3Apanel%7BN1%3BN0.0706%3BN2%3BN0.102%3BN3%3BN0.0706%3B%7DS3%3Arim%7BN1%3BN0.4353%3BN2%3BN0.5608%3BN3%3BN0.3529%3B%7DS5%3AstyleS7%3AFANTASY%7D#maker">제작기에서 보기</a></p>
+      <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-3">코드 복사</button> <a class="btn line small" href="/ko/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.7216%3BN2%3BN0.8784%3BN3%3BN0.4784%3B%7DS4%3AnameS10%3AMossy%20RuinS5%3Apanel%7BN1%3BN0.0706%3BN2%3BN0.102%3BN3%3BN0.0706%3B%7DS3%3Arim%7BN1%3BN0.4353%3BN2%3BN0.5608%3BN3%3BN0.3529%3B%7DS5%3AstyleS7%3AFANTASY%7D#maker">제작기에서 보기</a> <a class="btn line small" href="#card" data-card="g:3">이미지 카드 만들기</a></p>
     </article>
     <article class="gal card" data-f="Celestial" style="--p:#0a1220;--r:#4d7a8c;--a:#6dffc9">
-      <div class="gal-pane" aria-hidden="true"><span class="gal-title">Northern Lights</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
+      <div class="gal-pane sc-celestial" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">Northern Lights</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div></div>
       <h2>Northern Lights</h2>
       <p class="gal-by">제작: Fantasy Glass UI · 천상</p>
       <p class="gal-note">초록빛이 감도는 차가운 밤하늘.</p>
       <p class="gal-check">판 위의 글자: 16.7:1 · 판 대비 테두리: 4.0:1</p>
       <label class="gal-code"><span class="sr">테마 코드</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N0.4275;N2;N1;N3;N0.7882;}S4:nameS15:Northern LightsS5:panel{N1;N0.0392;N2;N0.0706;N3;N0.1255;}S3:rim{N1;N0.302;N2;N0.4784;N3;N0.549;}S5:styleS9:CELESTIAL}" id="gal-code-4"></label>
-      <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-4">코드 복사</button> <a class="btn line small" href="/ko/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.4275%3BN2%3BN1%3BN3%3BN0.7882%3B%7DS4%3AnameS15%3ANorthern%20LightsS5%3Apanel%7BN1%3BN0.0392%3BN2%3BN0.0706%3BN3%3BN0.1255%3B%7DS3%3Arim%7BN1%3BN0.302%3BN2%3BN0.4784%3BN3%3BN0.549%3B%7DS5%3AstyleS9%3ACELESTIAL%7D#maker">제작기에서 보기</a></p>
+      <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-4">코드 복사</button> <a class="btn line small" href="/ko/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.4275%3BN2%3BN1%3BN3%3BN0.7882%3B%7DS4%3AnameS15%3ANorthern%20LightsS5%3Apanel%7BN1%3BN0.0392%3BN2%3BN0.0706%3BN3%3BN0.1255%3B%7DS3%3Arim%7BN1%3BN0.302%3BN2%3BN0.4784%3BN3%3BN0.549%3B%7DS5%3AstyleS9%3ACELESTIAL%7D#maker">제작기에서 보기</a> <a class="btn line small" href="#card" data-card="g:4">이미지 카드 만들기</a></p>
     </article>
     <article class="gal card" data-f="Celestial" style="--p:#160c12;--r:#8c4d4d;--a:#ff9a5c">
-      <div class="gal-pane" aria-hidden="true"><span class="gal-title">Ember Sky</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
+      <div class="gal-pane sc-celestial" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">Ember Sky</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div></div>
       <h2>Ember Sky</h2>
       <p class="gal-by">제작: Fantasy Glass UI · 천상</p>
       <p class="gal-note">낮게 걸린 주황빛 해와 황혼의 붉은빛.</p>
       <p class="gal-check">판 위의 글자: 17.1:1 · 판 대비 테두리: 3.0:1</p>
       <label class="gal-code"><span class="sr">테마 코드</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.6039;N3;N0.3608;}S4:nameS9:Ember SkyS5:panel{N1;N0.0863;N2;N0.0471;N3;N0.0706;}S3:rim{N1;N0.549;N2;N0.302;N3;N0.302;}S5:styleS9:CELESTIAL}" id="gal-code-5"></label>
-      <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-5">코드 복사</button> <a class="btn line small" href="/ko/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.6039%3BN3%3BN0.3608%3B%7DS4%3AnameS9%3AEmber%20SkyS5%3Apanel%7BN1%3BN0.0863%3BN2%3BN0.0471%3BN3%3BN0.0706%3B%7DS3%3Arim%7BN1%3BN0.549%3BN2%3BN0.302%3BN3%3BN0.302%3B%7DS5%3AstyleS9%3ACELESTIAL%7D#maker">제작기에서 보기</a></p>
+      <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-5">코드 복사</button> <a class="btn line small" href="/ko/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.6039%3BN3%3BN0.3608%3B%7DS4%3AnameS9%3AEmber%20SkyS5%3Apanel%7BN1%3BN0.0863%3BN2%3BN0.0471%3BN3%3BN0.0706%3B%7DS3%3Arim%7BN1%3BN0.549%3BN2%3BN0.302%3BN3%3BN0.302%3B%7DS5%3AstyleS9%3ACELESTIAL%7D#maker">제작기에서 보기</a> <a class="btn line small" href="#card" data-card="g:5">이미지 카드 만들기</a></p>
     </article>
   </div>
+  <section class="gal-card" id="card" aria-labelledby="h-card" data-gallery="[{&quot;f&quot;: &quot;Glass&quot;, &quot;n&quot;: &quot;Harbor Fog&quot;, &quot;bg&quot;: &quot;#161c22&quot;, &quot;bd&quot;: &quot;#7d98a8&quot;, &quot;ac&quot;: &quot;#9fd6e8&quot;, &quot;d&quot;: &quot;Grey-blue glass with a pale sea accent.&quot;, &quot;tx&quot;: &quot;#edf2fa&quot;}, {&quot;f&quot;: &quot;Fantasy&quot;, &quot;n&quot;: &quot;Candlelit Study&quot;, &quot;bg&quot;: &quot;#1f160e&quot;, &quot;bd&quot;: &quot;#a8793c&quot;, &quot;ac&quot;: &quot;#ffcf7a&quot;, &quot;d&quot;: &quot;Dark walnut and brass, warm candle gold.&quot;, &quot;tx&quot;: &quot;#e6decc&quot;}, {&quot;f&quot;: &quot;Glass&quot;, &quot;n&quot;: &quot;Rose Quartz&quot;, &quot;bg&quot;: &quot;#23161c&quot;, &quot;bd&quot;: &quot;#c48aa0&quot;, &quot;ac&quot;: &quot;#ffb3cf&quot;, &quot;d&quot;: &quot;Deep plum glass with a soft pink rim.&quot;, &quot;tx&quot;: &quot;#edf2fa&quot;}, {&quot;f&quot;: &quot;Fantasy&quot;, &quot;n&quot;: &quot;Mossy Ruin&quot;, &quot;bg&quot;: &quot;#121a12&quot;, &quot;bd&quot;: &quot;#6f8f5a&quot;, &quot;ac&quot;: &quot;#b8e07a&quot;, &quot;d&quot;: &quot;Old stone under moss, spring green.&quot;, &quot;tx&quot;: &quot;#e6decc&quot;}, {&quot;f&quot;: &quot;Celestial&quot;, &quot;n&quot;: &quot;Northern Lights&quot;, &quot;bg&quot;: &quot;#0a1220&quot;, &quot;bd&quot;: &quot;#4d7a8c&quot;, &quot;ac&quot;: &quot;#6dffc9&quot;, &quot;d&quot;: &quot;A cold night sky with a green glow.&quot;, &quot;tx&quot;: &quot;#edf2fa&quot;}, {&quot;f&quot;: &quot;Celestial&quot;, &quot;n&quot;: &quot;Ember Sky&quot;, &quot;bg&quot;: &quot;#160c12&quot;, &quot;bd&quot;: &quot;#8c4d4d&quot;, &quot;ac&quot;: &quot;#ff9a5c&quot;, &quot;d&quot;: &quot;Dusk red with a low orange sun.&quot;, &quot;tx&quot;: &quot;#edf2fa&quot;}]">
+    <h2 id="h-card">테마 이미지 카드</h2>
+    <p class="lede">어디에나 올릴 수 있는 테마 그림입니다. 이름, 세 가지 색, 찾는 곳이 담깁니다. 브라우저가 테마의 색으로 직접 그리며, 아무것도 전송하지 않습니다.</p>
+    <div class="card-tools">
+      <label class="mk-row"><span>테마</span><select id="card-theme" class="field"><optgroup label="유리"><option value="b:Smoke">Smoke</option><option value="b:Frost">Frost</option><option value="b:Midnight">Midnight</option><option value="b:Seafoam">Seafoam</option><option value="b:Rose">Rose</option><option value="b:Emerald">Emerald</option><option value="b:Ocean">Ocean</option><option value="b:Sunset">Sunset</option><option value="b:Crimson">Crimson</option><option value="b:Orchid">Orchid</option><option value="b:Gilded">Gilded</option><option value="b:Graphite">Graphite</option><option value="b:Noir">Noir</option><option value="b:High contrast">High contrast</option><option value="b:Glacier">Glacier</option><option value="b:Amethyst">Amethyst</option><option value="b:Lagoon">Lagoon</option><option value="b:Honey">Honey</option><option value="b:Storm">Storm</option><option value="b:Coral">Coral</option><option value="b:Jade">Jade</option><option value="b:Nebula">Nebula</option><option value="b:Sapphire">Sapphire</option><option value="b:Ruby">Ruby</option><option value="b:Topaz">Topaz</option><option value="b:Pearl">Pearl</option><option value="b:Obsidian">Obsidian</option><option value="b:Mint">Mint</option><option value="b:Lavender">Lavender</option><option value="b:Copper">Copper</option><option value="b:Deep sea">Deep sea</option><option value="b:Cherry blossom">Cherry blossom</option><option value="b:Lime">Lime</option><option value="b:Indigo">Indigo</option><option value="b:Steel blue">Steel blue</option><option value="b:Mocha">Mocha</option><option value="b:Umbra">Umbra</option><option value="b:Moonwell">Moonwell</option><option value="b:Elwynn Spring">Elwynn Spring</option><option value="b:Winterspring">Winterspring</option><option value="b:Riverglades">Riverglades</option><option value="b:Zephras Isle">Zephras Isle</option><option value="b:Love is in the Air">Love is in the Air</option><option value="b:Darkmoon Faire">Darkmoon Faire</option><option value="b:Holy Light">Holy Light</option><option value="b:Nature">Nature</option><option value="b:Fire">Fire</option><option value="b:Water">Water</option><option value="b:Earth">Earth</option><option value="b:Air">Air</option><option value="b:Calm">Calm</option><option value="b:Bold">Bold</option><option value="b:Gnome">Gnome</option><option value="b:Feralas">Feralas</option><option value="b:Azshara">Azshara</option><option value="b:Dun Morogh">Dun Morogh</option><option value="b:Dustwallow Marsh">Dustwallow Marsh</option><option value="b:Blackfathom Deeps">Blackfathom Deeps</option><option value="b:Wailing Caverns">Wailing Caverns</option><option value="b:Maraudon">Maraudon</option></optgroup><optgroup label="판타지"><option value="b:Warm">Warm</option><option value="b:Dark">Dark</option><option value="b:Cold">Cold</option><option value="b:Forest">Forest</option><option value="b:Blood">Blood</option><option value="b:Arcane">Arcane</option><option value="b:Sand">Sand</option><option value="b:Forge">Forge</option><option value="b:Royal">Royal</option><option value="b:Abyss">Abyss</option><option value="b:Fel">Fel</option><option value="b:Bone">Bone</option><option value="b:Onyx">Onyx</option><option value="b:High contrast">High contrast</option><option value="b:Dragonfire">Dragonfire</option><option value="b:Moonlit">Moonlit</option><option value="b:Verdigris">Verdigris</option><option value="b:Autumn">Autumn</option><option value="b:Twilight">Twilight</option><option value="b:Plague">Plague</option><option value="b:Steel">Steel</option><option value="b:Sunwell">Sunwell</option><option value="b:Rosewood">Rosewood</option><option value="b:Frostfire">Frostfire</option><option value="b:Emerald Dream">Emerald Dream</option><option value="b:Shadow">Shadow</option><option value="b:Titan">Titan</option><option value="b:Lightforged">Lightforged</option><option value="b:Nether">Nether</option><option value="b:Tundra">Tundra</option><option value="b:Jungle">Jungle</option><option value="b:Molten">Molten</option><option value="b:Tidal">Tidal</option><option value="b:Wine">Wine</option><option value="b:Ashen">Ashen</option><option value="b:Oak">Oak</option><option value="b:Stormcaller">Stormcaller</option><option value="b:Nightsilver">Nightsilver</option><option value="b:Dragonscale">Dragonscale</option><option value="b:Ironforge">Ironforge</option><option value="b:Tanaris Dunes">Tanaris Dunes</option><option value="b:Un&#x27;Goro Crater">Un&#x27;Goro Crater</option><option value="b:Stranglethorn">Stranglethorn</option><option value="b:Blackrock">Blackrock</option><option value="b:Zul&#x27;Gurub">Zul&#x27;Gurub</option><option value="b:Ahn&#x27;Qiraj">Ahn&#x27;Qiraj</option><option value="b:Molten Core">Molten Core</option><option value="b:Onyxia&#x27;s Lair">Onyxia&#x27;s Lair</option><option value="b:Hallow&#x27;s End">Hallow&#x27;s End</option><option value="b:Winter Veil">Winter Veil</option><option value="b:Brewfest">Brewfest</option><option value="b:Arcane Library">Arcane Library</option><option value="b:Cosy">Cosy</option><option value="b:Alliance">Alliance</option><option value="b:Horde">Horde</option><option value="b:Human">Human</option><option value="b:Dwarf">Dwarf</option><option value="b:Orc">Orc</option><option value="b:Troll">Troll</option><option value="b:Tauren">Tauren</option><option value="b:Westfall">Westfall</option><option value="b:The Hinterlands">The Hinterlands</option><option value="b:The Deadmines">The Deadmines</option><option value="b:Scarlet Monastery">Scarlet Monastery</option><option value="b:Scholomance">Scholomance</option><option value="b:Stratholme">Stratholme</option><option value="b:Uldaman">Uldaman</option><option value="b:Gnomeregan">Gnomeregan</option></optgroup><optgroup label="천상"><option value="b:Polaris">Polaris</option><option value="b:Eclipse">Eclipse</option><option value="b:Blue Hour">Blue Hour</option><option value="b:Zenith">Zenith</option><option value="b:Desert Sky">Desert Sky</option><option value="b:Moonlight">Moonlight</option><option value="b:Blood Moon">Blood Moon</option><option value="b:Aurora">Aurora</option><option value="b:Winter Sky">Winter Sky</option><option value="b:Comet">Comet</option><option value="b:Starstorm">Starstorm</option><option value="b:Solstice">Solstice</option><option value="b:Void">Void</option><option value="b:Moonlit Grove">Moonlit Grove</option><option value="b:Tides">Tides</option><option value="b:Harvest Moon">Harvest Moon</option><option value="b:Clear Night">Clear Night</option><option value="b:Dawn">Dawn</option><option value="b:Dusk">Dusk</option><option value="b:Starlight">Starlight</option><option value="b:Red Planet">Red Planet</option><option value="b:Gilded Sky">Gilded Sky</option><option value="b:Silver Mist">Silver Mist</option><option value="b:Evening Star">Evening Star</option><option value="b:Honey Moon">Honey Moon</option><option value="b:Opaline">Opaline</option><option value="b:Deep Space">Deep Space</option><option value="b:Fel Sky">Fel Sky</option><option value="b:Ashen Sky">Ashen Sky</option><option value="b:Pearl Moon">Pearl Moon</option><option value="b:Spirit Lights">Spirit Lights</option><option value="b:Arcane Sky">Arcane Sky</option><option value="b:Crimson Nebula">Crimson Nebula</option><option value="b:Sapphire Night">Sapphire Night</option><option value="b:Emerald Night">Emerald Night</option><option value="b:Crystal Sky">Crystal Sky</option><option value="b:Astrolabe">Astrolabe</option><option value="b:High contrast">High contrast</option><option value="b:Naxxramas">Naxxramas</option><option value="b:Hyjal Summit">Hyjal Summit</option><option value="b:Shen&#x27;dralas">Shen&#x27;dralas</option><option value="b:Felwood">Felwood</option><option value="b:Ashenvale">Ashenvale</option><option value="b:Lunar Festival">Lunar Festival</option><option value="b:Midsummer">Midsummer</option><option value="b:Quiet Night">Quiet Night</option><option value="b:Campfire Sky">Campfire Sky</option><option value="b:Night Elf">Night Elf</option><option value="b:Undead">Undead</option><option value="b:Skyborne">Skyborne</option><option value="b:Duskwood">Duskwood</option><option value="b:Darkshore">Darkshore</option><option value="b:Moonglade">Moonglade</option><option value="b:Blasted Lands">Blasted Lands</option><option value="b:Shadowfang Keep">Shadowfang Keep</option></optgroup><optgroup label="플레이어 테마 갤러리"><option value="g:0">Harbor Fog</option><option value="g:1">Candlelit Study</option><option value="g:2">Rose Quartz</option><option value="g:3">Mossy Ruin</option><option value="g:4">Northern Lights</option><option value="g:5">Ember Sky</option></optgroup></select></label>
+      <div class="cta"><button class="btn" type="button" id="card-save">그림 저장</button></div>
+    </div>
+    <canvas id="card-canvas" class="cut" width="1200" height="630" role="img" aria-label="고른 테마의 이미지 카드"></canvas>
+    <noscript><p class="pic-note">이미지 카드는 브라우저가 그리므로 JavaScript가 필요합니다.</p></noscript>
+  </section>
+  <section class="gal-pics" id="pictures" aria-labelledby="h-pics">
+    <h2 id="h-pics">그림으로 보는 Starcut과 말풍선</h2>
+    <p class="lede">Starcut은 모든 프레임, 바, 창을 보석처럼 깎고, 말풍선은 테마의 계열을 따릅니다. 둘 다 14.0의 새 기능입니다.</p>
+    <p class="pic-note">이 그림들은 일러스트입니다. 게임에서 찍은 것이 아니라 애드온 자체의 그래픽과 색으로 그렸습니다. 게임 스크린샷으로 바뀔 예정입니다.</p>
+    <div class="pics"><figure class="pic"><img src="/shots/illus-starcut-glass.webp" srcset="/shots/illus-starcut-glass-480.webp 480w, /shots/illus-starcut-glass-800.webp 800w, /shots/illus-starcut-glass.webp 1200w" sizes="(max-width: 760px) 100vw, 560px" width="1200" height="676" alt="유리 테마의 Starcut" class="cut" loading="lazy" decoding="async"><figcaption><span class="pic-tag">일러스트</span> <b>유리 테마의 Starcut.</b> 깎은 마름모 모양의 플레이어와 대상 프레임, 모서리를 깎은 창, 툴팁, 버튼 바.</figcaption></figure><figure class="pic"><img src="/shots/illus-starcut-fantasy.webp" srcset="/shots/illus-starcut-fantasy-480.webp 480w, /shots/illus-starcut-fantasy-800.webp 800w, /shots/illus-starcut-fantasy.webp 1200w" sizes="(max-width: 760px) 100vw, 560px" width="1200" height="676" alt="판타지 테마의 Starcut" class="cut" loading="lazy" decoding="async"><figcaption><span class="pic-tag">일러스트</span> <b>판타지 테마의 Starcut.</b> 같은 부분에 마름모를 두른 새김 테두리와 판타지의 홈 파인 모서리가 더해집니다.</figcaption></figure><figure class="pic"><img src="/shots/illus-starcut-celestial.webp" srcset="/shots/illus-starcut-celestial-480.webp 480w, /shots/illus-starcut-celestial-800.webp 800w, /shots/illus-starcut-celestial.webp 1200w" sizes="(max-width: 760px) 100vw, 560px" width="1200" height="676" alt="천상 테마의 Starcut" class="cut" loading="lazy" decoding="async"><figcaption><span class="pic-tag">일러스트</span> <b>천상 테마의 Starcut.</b> 부드러운 모서리, 그리고 마름모마다 두른 별자리.</figcaption></figure><figure class="pic"><img src="/shots/illus-bubbles.webp" srcset="/shots/illus-bubbles-480.webp 480w, /shots/illus-bubbles-800.webp 800w, /shots/illus-bubbles.webp 1200w" sizes="(max-width: 760px) 100vw, 560px" width="1200" height="536" alt="세 계열의 말풍선" class="cut" loading="lazy" decoding="async"><figcaption><span class="pic-tag">일러스트</span> <b>세 계열의 말풍선.</b> 말, 감정 표현, 보스, 외침: 서리 낀 유리, 두루마리, 별이 박힌 테두리.</figcaption></figure></div>
+    <h3 id="before-after">Starcut 끔과 켬</h3>
+    <div class="ba" id="ba">
+      <div class="ba-pane ba-off"><img src="/shots/illus-starcut-off.webp" srcset="/shots/illus-starcut-off-480.webp 480w, /shots/illus-starcut-off-800.webp 800w, /shots/illus-starcut-off.webp 1200w" sizes="(max-width: 960px) 100vw, 900px" width="1200" height="676" alt="Starcut 끔" class="" loading="lazy" decoding="async"><span class="ba-label">Starcut 끔</span></div>
+      <div class="ba-pane ba-on" id="ba-on"><img src="/shots/illus-starcut-glass.webp" srcset="/shots/illus-starcut-glass-480.webp 480w, /shots/illus-starcut-glass-800.webp 800w, /shots/illus-starcut-glass.webp 1200w" sizes="(max-width: 960px) 100vw, 900px" width="1200" height="676" alt="Starcut 켬" class="" loading="lazy" decoding="async"><span class="ba-label">Starcut 켬</span></div>
+    </div>
+    <label class="ba-range"><span>밀어서 비교</span><input type="range" id="ba-slide" min="0" max="100" value="50"></label>
+    <p class="pic-cap"><span class="pic-tag">일러스트</span> 같은 유리 테마를 Starcut을 끈 상태(네모난 프레임과 창)와 켠 상태(보석처럼 깎음)로 비교합니다. 게임에서: <code>/fgui</code>, 프레임 및 바, Starcut.</p>
+  </section>
+  <section class="gal-vids" id="video" aria-labelledby="h-vids">
+    <h2 id="h-vids">영상</h2>
+    <div class="vids"><article class="vid" id="video-starcut"><div class="vid-soon"><img src="/shots/illus-starcut-celestial.webp" srcset="/shots/illus-starcut-celestial-480.webp 480w, /shots/illus-starcut-celestial-800.webp 800w, /shots/illus-starcut-celestial.webp 1200w" sizes="(max-width: 760px) 100vw, 560px" width="1200" height="676" alt="" loading="lazy" decoding="async"><span>곧 출시</span></div><h3>30초로 보는 Starcut</h3><p>게임 속의 깎은 마름모, 그 보석, 그리고 그 위를 지나는 빛.</p><p><span class="vid-wait">아직 촬영하지 않았습니다. 영상이 준비되면 여기에 링크됩니다.</span></p></article><article class="vid" id="video-bubbles"><div class="vid-soon"><img src="/shots/illus-bubbles.webp" srcset="/shots/illus-bubbles-480.webp 480w, /shots/illus-bubbles-800.webp 800w, /shots/illus-bubbles.webp 1200w" sizes="(max-width: 760px) 100vw, 560px" width="1200" height="536" alt="" loading="lazy" decoding="async"><span>곧 출시</span></div><h3>30초로 보는 말풍선</h3><p>도시에서, 파티에서, 보스전에서 말풍선이 하는 일.</p><p><span class="vid-wait">아직 촬영하지 않았습니다. 영상이 준비되면 여기에 링크됩니다.</span></p></article></div>
+  </section>
   <section class="gal-guide" id="guide" aria-labelledby="h-guide">
     <h2 id="h-guide">테마 제작 안내</h2>
     <p class="lede">테마는 세 가지 색과 계열 하나로 이루어집니다. 나머지는 애드온이 거기서 계산하므로, 그 세 가지 색이 전체 모습을 좌우합니다.</p>
@@ -202,11 +396,14 @@
       </div>
     </div>
   </section>
-  <section class="gal-share" aria-labelledby="h-share">
+  <section class="gal-share" id="join" aria-labelledby="h-share">
     <h2 id="h-share">내 테마 공유</h2>
     <p><a href="/ko/themes/#maker">테마 제작기</a>나 게임에서 테마를 만들고 코드를 복사해, 테마 이름과 표시할 이름과 함께 보내 주세요.</p>
     <p><a class="btn" href="https://discord.gg/qeSMwQWyPR">Discord에 올리기</a> <a class="btn line" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%20for%20the%20gallery">또는 GitHub에 이슈 열기</a></p>
     <p class="gal-fine">모든 테마는 올리기 전에 확인합니다: 글자가 잘 읽히고 이름이 누구에게나 적절해야 합니다.</p>
+    <h3>왜 투표가 없나요?</h3>
+    <p>투표를 세려면 서버가 필요한데, 이 사이트는 서버 없는 단순한 페이지라 여기서는 투표가 없습니다. 대신 Discord의 <b>#themes</b>에서 마음에 드는 테마를 알려 주세요. 이달의 테마와 이 갤러리의 다음 테마는 플레이어들이 그곳에 공유한 것에서 고릅니다.</p>
+    <p><a class="btn line" href="https://discord.gg/qeSMwQWyPR">Discord에서 테마 이야기하기</a></p>
   </section>
 </div>
 </main>
@@ -239,6 +436,7 @@
   </div>
 </footer>
 <script src="/assets/site.js?v=2dd8abee61" defer></script>
-<script src="/assets/gallery.js?v=571f80044b" defer></script>
+<script src="/assets/data.js?v=bbe0a7da56" defer></script>
+<script src="/assets/gallery.js?v=edf20805ee" defer></script>
 </body>
 </html>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="Fantasy Glass UI: Starcut">
+  <!-- The animated Starcut banner (14.0, Starcut idea 294), drawn by hand in the add-on's family colors: three cut
+       diamonds (Glass, Fantasy, Celestial), a light crossing each in turn, and stars that twinkle. Still under
+       prefers-reduced-motion. The GIF beside it (for CurseForge) is drawn by tools/site_illustrations.py. -->
+  <style>
+    .gleam { animation: gleam 3s ease-in-out infinite; transform-box: fill-box; }
+    .g2 { animation-delay: .8s; } .g3 { animation-delay: 1.6s; }
+    @keyframes gleam { 0% { transform: translate(-120%, -120%); opacity: 0 } 6% { opacity: 1 } 24% { transform: translate(120%, 120%); opacity: 0 } 100% { transform: translate(120%, 120%); opacity: 0 } }
+    .tw { animation: tw 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .t2 { animation-delay: .6s; } .t3 { animation-delay: 1.2s; } .t4 { animation-delay: 1.8s; }
+    @keyframes tw { 0%, 100% { opacity: .35; transform: scale(.7) } 50% { opacity: 1; transform: scale(1.1) } }
+    .cut { animation: cut 6s linear infinite; }
+    @keyframes cut { from { stroke-dashoffset: 0 } to { stroke-dashoffset: -200 } }
+    @media (prefers-reduced-motion: reduce) { .gleam, .tw, .cut { animation: none; } .gleam { opacity: 0; } }
+  </style>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#151925"/><stop offset="1" stop-color="#0d0f16"/></linearGradient>
+    <radialGradient id="face" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#d8b8a6"/><stop offset=".55" stop-color="#8d7473"/><stop offset="1" stop-color="#3b3440"/></radialGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset=".65" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <clipPath id="d1"><path d="M760 70 L840 150 L760 230 L680 150 Z"/></clipPath>
+    <clipPath id="d2"><path d="M900 70 L980 150 L900 230 L820 150 Z"/></clipPath>
+    <clipPath id="d3"><path d="M1040 70 L1120 150 L1040 230 L960 150 Z"/></clipPath>
+  </defs>
+  <path d="M24 0 H1176 L1200 24 V276 L1176 300 H24 L0 276 V24 Z" fill="url(#bg)"/>
+  <path class="cut" d="M30 12 H1170 L1188 30 V270 L1170 288 H30 L12 270 V30 Z" fill="none" stroke="#f0c66b" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="140 60"/>
+  <text x="70" y="160" font-family="Marcellus, 'Marcellus FG', Georgia, serif" font-size="64" fill="#f0c66b">Fantasy Glass UI</text>
+  <text x="74" y="212" font-family="'Source Sans 3', system-ui, sans-serif" font-size="30" letter-spacing="6" fill="#c8cee2">STARCUT</text>
+  <g transform="translate(-40 0)">
+  <!-- Glass -->
+  <path d="M760 66 L844 150 L760 234 L676 150 Z" fill="none" stroke="#a8c2e6" stroke-width="5"/>
+  <path d="M760 70 L840 150 L760 230 L680 150 Z" fill="url(#face)"/>
+  <g clip-path="url(#d1)"><rect class="gleam" x="680" y="70" width="160" height="160" fill="url(#shine)"/></g>
+  <ellipse cx="760" cy="60" rx="7" ry="10" fill="#a8c2e6"/><ellipse cx="760" cy="240" rx="7" ry="10" fill="#a8c2e6"/>
+  </g>
+  <!-- Fantasy -->
+  <path d="M900 52 L998 150 L900 248 L802 150 Z" fill="#2b2016" stroke="#bd9457" stroke-width="3"/>
+  <path d="M900 66 L984 150 L900 234 L816 150 Z" fill="none" stroke="#bd9457" stroke-width="5"/>
+  <path d="M900 70 L980 150 L900 230 L820 150 Z" fill="url(#face)"/>
+  <g clip-path="url(#d2)"><rect class="gleam g2" x="820" y="70" width="160" height="160" fill="url(#shine)"/></g>
+  <path d="M900 44 l7 8 -7 8 -7 -8 Z M900 240 l7 8 -7 8 -7 -8 Z" fill="#f2a840"/>
+  <g transform="translate(30 0)">
+  <!-- Celestial -->
+  <path d="M1040 66 L1124 150 L1040 234 L956 150 Z" fill="none" stroke="#94a8f0" stroke-width="5"/>
+  <path d="M1040 70 L1120 150 L1040 230 L960 150 Z" fill="url(#face)"/>
+  <g clip-path="url(#d3)"><rect class="gleam g3" x="960" y="70" width="160" height="160" fill="url(#shine)"/></g>
+  <path d="M1085 60 L1110 48 L1135 66 L1150 40" fill="none" stroke="#94a8f0" stroke-opacity=".6" stroke-width="1.5"/>
+  <g fill="#e8ecff">
+    <path class="tw" d="M1085 52 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 Z"/>
+    <path class="tw t2" d="M1110 40 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 Z"/>
+    <path class="tw t3" d="M1135 58 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 Z"/>
+    <path class="tw t4" d="M1150 32 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 Z"/>
+    <path class="tw t2" d="M1040 50 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 Z"/>
+    <path class="tw t4" d="M1040 236 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 Z"/>
+  </g>
+  </g>
+</svg>

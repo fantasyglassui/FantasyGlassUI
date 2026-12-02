@@ -1,0 +1,30 @@
+{
+ "_about": "(14.0) The gallery's pictures, videos and theme of the month; the press kit reads the pictures and videos too. pictures: each one shows site/shots/<shot>.webp when that file is there (a screenshot taken in the game: add it with -480 and -800 copies and fill in \"shot\"), and otherwise the illustration site/shots/<illustration>.webp, drawn by tools/site_illustrations.py from the add-on's own art and colors and always captioned as an illustration. videos: \"url\" is a link to the finished video (YouTube, CurseForge ...); while it is empty the section says Coming soon. \"file\" may name a video in site/video/ (served at /video/) to play on the page itself. month: the theme of the month, by month number (01 to 12, the same every year), with the theme's English name exactly as in site/data.js and a line on why.",
+ "_translate": ["title", "text", "why"],
+ "pictures": [
+  {"illustration": "illus-starcut-glass", "shot": "", "title": "Starcut in a Glass theme", "text": "The player and target frames as cut diamonds, a window with cut corners, a tooltip and a bar of buttons."},
+  {"illustration": "illus-starcut-fantasy", "shot": "", "title": "Starcut in a Fantasy theme", "text": "The same parts with the engraved collar round the diamonds and the notched corners of Fantasy."},
+  {"illustration": "illus-starcut-celestial", "shot": "", "title": "Starcut in a Celestial theme", "text": "Soft corners, and a constellation round each diamond."},
+  {"illustration": "illus-bubbles", "shot": "", "title": "Chat bubbles in the three families", "text": "Something said, an emote, a boss and a yell: frosted glass, a scroll and a starry edge."}
+ ],
+ "before": {"illustration": "illus-starcut-off", "shot": ""},
+ "after": {"illustration": "illus-starcut-glass", "shot": ""},
+ "videos": [
+  {"id": "starcut", "url": "", "file": "", "poster": "illus-starcut-celestial", "title": "Starcut, in half a minute", "text": "The cut diamonds, their gems and the light that crosses them, in the game."},
+  {"id": "bubbles", "url": "", "file": "", "poster": "illus-bubbles", "title": "Chat bubbles, in half a minute", "text": "What the bubbles do in a city, in a group and in a boss fight."}
+ ],
+ "month": {
+  "01": {"theme": "Lunar Festival", "why": "The Lunar Festival: red sky and lantern gold for the new year."},
+  "02": {"theme": "Love is in the Air", "why": "Love is in the Air: rose and plum for the month of hearts."},
+  "03": {"theme": "Elwynn Spring", "why": "Spring comes to Elwynn: meadow green for the first warm days."},
+  "04": {"theme": "Moonglade", "why": "A quiet night in Moonglade, for the long spring evenings."},
+  "05": {"theme": "Riverglades", "why": "Reeds and river, for a month of green."},
+  "06": {"theme": "Midsummer", "why": "The Midsummer Fire Festival: a warm night and a bonfire."},
+  "07": {"theme": "Zephras Isle", "why": "A sea breeze for high summer."},
+  "08": {"theme": "Tanaris Dunes", "why": "Sun-baked sand, for the hottest month."},
+  "09": {"theme": "Brewfest", "why": "Brewfest: barrel wood and ale."},
+  "10": {"theme": "Hallow's End", "why": "Hallow's End: pumpkin and night."},
+  "11": {"theme": "Azshara", "why": "The autumn coast of Azshara, as the leaves turn."},
+  "12": {"theme": "Winter Veil", "why": "The Feast of Winter Veil: pine green and red."}
+ }
+}

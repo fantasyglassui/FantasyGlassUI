@@ -6,6 +6,8 @@
 - **Fantasy:** solid panels with a dark rim, a grain and gold corner ornaments.
 - **Celestial:** moving night skies (twinkling stars, a slowly breathing horizon, now and then a shooting star) that deepen toward the top and glow along the foot, sparse stars and a faint Milky Way, one real constellation and an orbit on large windows, buttons lit from inside, and the minimap as a star chart (square with degree marks and the sun or moon along the top, or round with a slowly turning orbit). (Celestial took the place of Runic in 11.11: a Runic theme in use became the Celestial theme made from it.)
 
+Every theme of a family, with its colors and a link to see it on the website: [Glass themes](Themes-Glass), [Fantasy themes](Themes-Fantasy), [Celestial themes](Themes-Celestial).
+
 Each family also has one theme in **your class color**. You can make your own from three colors (panel, edge, accent) in Look and themes › Your own theme, in any family, and share a theme as a line of text.
 
 ## Glass (38, one in your class color)

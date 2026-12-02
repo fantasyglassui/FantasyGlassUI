@@ -2,9 +2,16 @@
 # painted preview, its code to copy, and a link that opens it in the theme maker. (14.0) A filter by family with a
 # count, each card's two contrast numbers, and the theme maker's guide. The codes are made here, in the
 # add-on's share format (the same as pages/themes/script.js: S<bytes>:text, N<number>;, { key value ... } keys sorted).
-import json, os, urllib.parse
+# (14.0) Also, from media.json: the theme of the month (by month, static: the build shows this month's, script.js the
+# reader's), Starcut cuts on the cards, an image card of any theme (drawn in the browser), the pictures (each an
+# illustration until a screenshot from the game is put in its place), Starcut on and off, the videos (Coming soon
+# until a link is given), and why there is no voting here.
+import datetime, json, os, re, sys, urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+SITE_DIR = os.path.normpath(HERE + '/../../site')
+sys.path.insert(0, os.path.normpath(HERE + '/../..'))
+from site_tr import THEMES as THEME_WORDS
 STYLE = {"Glass": "GLASS", "Fantasy": "FANTASY", "Celestial": "CELESTIAL"}
 
 
@@ -92,8 +99,133 @@ def themes():
     return json.load(open(os.path.join(HERE, "gallery.json"), encoding="utf-8"))["themes"]
 
 
+# ---- (14.0) the add-on's own themes (site/data.js), media.json, and what is built from them -----------------------
+def builtin():
+    js = open(os.path.join(SITE_DIR, "data.js"), encoding="utf-8").read()
+    return json.loads(re.search(r'window.FG_THEMES=(\[.*?\]);', js, re.S).group(1))
+
+
+def media():
+    return json.load(open(os.path.join(HERE, "media.json"), encoding="utf-8"))
+
+
+def slug(t):                                    # as slug() in pages/themes/script.js
+    return re.sub(r'^-|-$', '', re.sub(r'[^a-z0-9]+', '-', (t["f"] + "-" + t["n"]).lower()))
+
+
+def describe(t, lang):
+    d = t.get("d") or ""
+    if not d or lang == "en": return d
+    if d not in THEME_WORDS: raise SystemExit(f"pages/gallery: no translation of the theme description {d!r} in site_tr.py THEMES")
+    return THEME_WORDS[d][LANGS.index(lang)]
+
+
+LANGS = ("de", "fr", "es", "ru", "pt", "it", "ko", "zh")     # (the order of site_tr.py's translations)
+
+
+def has_shot(name):
+    return bool(name) and os.path.isfile(os.path.join(SITE_DIR, "shots", name + ".webp"))
+
+
+def picture(ctx, p, sizes, cls=""):
+    """A screenshot from the game when there is one; until then the illustration, always said to be one."""
+    real = has_shot(p.get("shot", ""))
+    name = p["shot"] if real else p["illustration"]
+    tag = '<span class="pic-tag real">[[Screenshot from the game]]</span>' if real else '<span class="pic-tag">[[Illustration]]</span>'
+    alt = ctx.esc(ctx.T(p["title"]))
+    return real, f'<fg-shot name="{name}" class="{cls}" sizes="{sizes}" alt="{alt}">', tag
+
+
+def month_cards(ctx, all_builtin):
+    by_name = {t["n"]: t for t in all_builtin if t.get("bg")}
+    now = datetime.date.today().strftime("%m")
+    out = []
+    for m, v in sorted(media()["month"].items()):
+        t = by_name.get(v["theme"])
+        if not t: raise SystemExit(f"pages/gallery/media.json: month {m}: no theme named {v['theme']!r} in site/data.js")
+        e = ctx.esc
+        d = describe(t, ctx.lang)
+        wear = e(json.dumps({k: t[k] for k in ("f", "n", "bg", "bd", "ac", "tx", "pl") if k in t}))
+        out.append(f'''    <article class="tom" data-m="{m}"{'' if m == now else ' hidden'} style="--p:{t["bg"]};--r:{t["bd"]};--a:{t["ac"]};--x:{t["tx"]}">
+      <div class="gal-pane sc-{t["f"].lower()} big" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">{e(t["n"])}</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div></div>
+      <div class="tom-text">
+        <h3>{e(t["n"])}</h3>
+        <p class="gal-by">{ctx.T(t["f"])}{(" · " + e(d)) if d else ""}</p>
+        <p>{e(ctx.T(v["why"]))}</p>
+        <p class="gal-do"><button type="button" class="btn small" data-wear="{wear}">[[Wear it on this page]]</button> <a class="btn line small" href="{ctx.url("themes")}?theme={slug(t)}#themes">[[See it on the Themes page]]</a> <a class="btn line small" href="#card" data-card="b:{e(t["n"])}">[[Make an image card]]</a></p>
+      </div>
+    </article>''')
+    return "\n".join(out)
+
+
+def pictures_html(ctx):
+    md, figs = media(), []
+    for p in md["pictures"]:
+        real, img, tag = picture(ctx, p, "(max-width: 760px) 100vw, 560px", "cut")
+        figs.append(f'<figure class="pic">{img}<figcaption>{tag} <b>{ctx.esc(ctx.T(p["title"]))}.</b> {ctx.esc(ctx.T(p["text"]))}</figcaption></figure>')
+    b, a = md["before"], md["after"]
+    _, off, _ = picture(ctx, dict(b, title="Starcut off"), "(max-width: 960px) 100vw, 900px")
+    _, on, _ = picture(ctx, dict(a, title="Starcut on"), "(max-width: 960px) 100vw, 900px")
+    both_real = has_shot(b.get("shot", "")) and has_shot(a.get("shot", ""))
+    tag = '<span class="pic-tag real">[[Screenshot from the game]]</span>' if both_real else '<span class="pic-tag">[[Illustration]]</span>'
+    return f'''  <section class="gal-pics" id="pictures" aria-labelledby="h-pics">
+    <h2 id="h-pics">[[Starcut and chat bubbles in pictures]]</h2>
+    <p class="lede">[[Starcut cuts every frame, bar and window like a gem, and the chat bubbles take on your theme's family. Both are new in 14.0.]]</p>
+    <p class="pic-note">[[These pictures are illustrations: drawn from the add-on's own art and colors, not taken in the game. Screenshots from the game will take their place.]]</p>
+    <div class="pics">{"".join(figs)}</div>
+    <h3 id="before-after">[[Starcut off and on]]</h3>
+    <div class="ba" id="ba">
+      <div class="ba-pane ba-off">{off}<span class="ba-label">[[Starcut off]]</span></div>
+      <div class="ba-pane ba-on" id="ba-on">{on}<span class="ba-label">[[Starcut on]]</span></div>
+    </div>
+    <label class="ba-range"><span>[[Slide to compare]]</span><input type="range" id="ba-slide" min="0" max="100" value="50"></label>
+    <p class="pic-cap">{tag} [[The same Glass theme with Starcut off (square frames and windows) and on (cut like a gem). In the game: <code>/fgui</code>, Frames and bars, Starcut.]]</p>
+  </section>'''
+
+
+def videos_html(ctx):
+    vids = []
+    for v in media()["videos"]:
+        e = ctx.esc
+        f = v.get("file", "")
+        if f and not os.path.isfile(os.path.join(SITE_DIR, "video", f)): raise SystemExit(f"pages/gallery/media.json: no video site-src/site/video/{f}")
+        title, text = e(ctx.T(v["title"])), e(ctx.T(v["text"]))
+        if f:
+            kind = "video/webm" if f.endswith(".webm") else "video/mp4"
+            view = f'<video controls preload="none" playsinline poster="/shots/{v["poster"]}-800.webp" aria-label="{title}"><source src="/video/{e(f)}" type="{kind}"></video>'
+        else:
+            view = f'<div class="vid-soon"><fg-shot name="{v["poster"]}" sizes="(max-width: 760px) 100vw, 560px" alt=""><span>[[Coming soon]]</span></div>'
+        link = f'<a class="btn small" href="{e(v["url"])}" target="_blank" rel="noopener">[[Watch the video]]</a>' if v.get("url") else '<span class="vid-wait">[[Not filmed yet: the video will be linked here when it is ready.]]</span>'
+        vids.append(f'<article class="vid" id="video-{e(v["id"])}">{view}<h3>{title}</h3><p>{text}</p><p>{link}</p></article>')
+    return f'''  <section class="gal-vids" id="video" aria-labelledby="h-vids">
+    <h2 id="h-vids">[[Videos]]</h2>
+    <div class="vids">{"".join(vids)}</div>
+  </section>'''
+
+
+def card_html(ctx, all_builtin, all_gallery):
+    opts = []
+    for fam in ("Glass", "Fantasy", "Celestial"):
+        o = "".join(f'<option value="b:{ctx.esc(t["n"])}">{ctx.esc(t["n"])}</option>' for t in all_builtin if t["f"] == fam and t.get("bg"))
+        opts.append(f'<optgroup label="{ctx.T(fam)}">{o}</optgroup>')
+    o = "".join(f'<option value="g:{i}">{ctx.esc(t["name"])}</option>' for i, t in enumerate(all_gallery))
+    opts.append(f"<optgroup label=\"[[Players' theme gallery]]\">{o}</optgroup>")
+    gal = ctx.esc(json.dumps([{"f": t["family"], "n": t["name"], "bg": t["panel"], "bd": t["rim"], "ac": t["accent"], "d": t["note"],
+                               "tx": "#%02x%02x%02x" % tuple(round(v * 255) for v in words_on(t))} for t in all_gallery]))
+    return f'''  <section class="gal-card" id="card" aria-labelledby="h-card" data-gallery="{gal}">
+    <h2 id="h-card">[[An image card of a theme]]</h2>
+    <p class="lede">[[A picture of a theme to post anywhere: its name, its three colors and where to find it. Your browser draws it from the theme's colors; nothing is sent anywhere.]]</p>
+    <div class="card-tools">
+      <label class="mk-row"><span>[[Theme]]</span><select id="card-theme" class="field">{"".join(opts)}</select></label>
+      <div class="cta"><button class="btn" type="button" id="card-save">[[Save the picture]]</button></div>
+    </div>
+    <canvas id="card-canvas" class="cut" width="1200" height="630" role="img" aria-label="[[An image card of the chosen theme]]"></canvas>
+    <noscript><p class="pic-note">[[The image card is drawn by your browser, so it needs JavaScript.]]</p></noscript>
+  </section>'''
+
+
 def body(ctx):
-    cards, all_themes = [], themes()
+    cards, all_themes, all_builtin = [], themes(), builtin()
     fams = ["All"] + [f for f in ("Glass", "Fantasy", "Celestial") if any(t["family"] == f for t in all_themes)]
     chips = "".join(f'<button class="chip cut" type="button" data-f="{f}" aria-pressed="{str(f == "All").lower()}">{ctx.T(f)}<span>{len(all_themes) if f == "All" else sum(t["family"] == f for t in all_themes)}</span></button>' for f in fams)
     for i, t in enumerate(all_themes):
@@ -104,21 +236,26 @@ def body(ctx):
         link = ctx.url("themes") + "?code=" + urllib.parse.quote(code, safe="") + "#maker"
         e = ctx.esc
         cards.append(f'''    <article class="gal card" data-f="{e(t["family"])}" style="--p:{e(t["panel"])};--r:{e(t["rim"])};--a:{e(t["accent"])}">
-      <div class="gal-pane" aria-hidden="true"><span class="gal-title">{e(t["name"])}</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
+      <div class="gal-pane sc-{e(t["family"].lower())}" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">{e(t["name"])}</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div></div>
       <h2>{e(t["name"])}</h2>
       <p class="gal-by">[[By]] {e(t["by"])} · {ctx.T(t["family"])}</p>
       <p class="gal-note">{e(ctx.T(t["note"]))}</p>
       <p class="gal-check">{e(check)}</p>
       <label class="gal-code"><span class="sr">[[Theme code]]</span><input type="text" readonly value="{e(code)}" id="gal-code-{i}"></label>
-      <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-{i}">[[Copy the code]]</button> <a class="btn line small" href="{e(link)}">[[Try it in the maker]]</a></p>
+      <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-{i}">[[Copy the code]]</button> <a class="btn line small" href="{e(link)}">[[Try it in the maker]]</a> <a class="btn line small" href="#card" data-card="g:{i}">[[Make an image card]]</a></p>
     </article>''')
-    return f'''<!-- The players' theme gallery (14.0). pages/gallery/body.py and gallery.json; see site-src/PAGES.md. -->
+    return f'''<!-- The players' theme gallery (14.0). pages/gallery/body.py, gallery.json and media.json; see site-src/PAGES.md. -->
 <div class="wrap narrow page-head">
   <h1>[[Players' theme gallery]]</h1>
   <p class="lede">[[Themes made by players and by us, to copy into your game. Each one is a short code: nothing is downloaded.]]</p>
   <p class="start">[[In the game: <code>/fgui look</code>, then Your own theme, and paste the code.]]</p>
+  <p class="start gal-jump"><a href="#month">[[Theme of the month]]</a> · <a href="#card">[[An image card of a theme]]</a> · <a href="#pictures">[[Pictures]]</a> · <a href="#video">[[Videos]]</a> · <a href="#join">[[Join in]]</a></p>
 </div>
 <div class="wrap gal-wrap">
+  <section class="gal-month" id="month" aria-labelledby="h-month">
+    <h2 id="h-month">[[Theme of the month]]</h2>
+{month_cards(ctx, all_builtin)}
+  </section>
   <div class="gal-tools">
     <div class="filters" id="gal-fam" role="group" aria-label="[[Theme family]]">{chips}</div>
     <p class="count" id="gal-count" aria-live="polite" data-n="{len(all_themes)}">{ctx.F("%d themes", len(all_themes))}</p>
@@ -126,11 +263,17 @@ def body(ctx):
   <div class="gal-grid" id="gal-grid">
 {chr(10).join(cards)}
   </div>
+{card_html(ctx, all_builtin, all_themes)}
+{pictures_html(ctx)}
+{videos_html(ctx)}
 {GUIDE}
-  <section class="gal-share" aria-labelledby="h-share">
+  <section class="gal-share" id="join" aria-labelledby="h-share">
     <h2 id="h-share">[[Share yours]]</h2>
     {SHARE}
     <p class="gal-fine">[[We look at every theme before it goes up: its words must be readable and its name fit for everyone.]]</p>
+    <h3>[[Why is there no voting?]]</h3>
+    <p>[[Counting votes needs a server, and this site is plain pages with none, so there is no voting here. Tell us which themes you like in <b>#themes</b> on Discord instead: the theme of the month and the next themes in this gallery are picked from what players share there.]]</p>
+    <p><a class="btn line" href="{{{{discord}}}}">[[Talk themes on Discord]]</a></p>
   </section>
 </div>
 '''
