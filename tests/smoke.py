@@ -1704,7 +1704,7 @@ try("Talent tree", function()
 end)
 try("Theme palette", function()
     local function lum(c) return c[1] * 0.30 + c[2] * 0.59 + c[3] * 0.11 end
-    if #ns.themeOrder ~= 194 then error("expected 194 built-in themes, found " .. #ns.themeOrder) end
+    if #ns.themeOrder ~= 183 then error("expected 183 built-in themes, found " .. #ns.themeOrder) end
     local seen = {}
     for _, key in ipairs(ns.themeOrder) do
         if seen[key] then error("theme listed twice: " .. key) end
@@ -1765,7 +1765,7 @@ try("Setup offers every theme", function()
         local th = ns.themes[key]
         if not th.custom then if th.style == "GLASS" then glass = glass + 1 elseif th.style == "CELESTIAL" then celestial = celestial + 1 else fantasy = fantasy + 1 end end
     end
-    if glass ~= 64 or fantasy ~= 72 or celestial ~= 58 then error("expected 64 + 72 + 58 themes, found " .. glass .. " + " .. fantasy .. " + " .. celestial) end
+    if glass ~= 61 or fantasy ~= 72 or celestial ~= 50 then error("expected 61 + 72 + 50 themes, found " .. glass .. " + " .. fantasy .. " + " .. celestial) end
     -- (a family no longer has to fit four rows: the setup's grid scrolls, which is tested further down)
     ns.db.theme, ns.db.accent = "SMOKE", "AZURE"; ns:Retheme()
     ns:ShowSetup()
@@ -10317,7 +10317,7 @@ try("14.0: the elements, moods, races, factions and more zones and dungeons are 
     local want = {
         GLASS = { "HOLYLIGHT", "NATURE", "E_FIRE", "E_WATER", "E_EARTH", "E_AIR", "CALM", "BOLD", "GNOME", "FERALAS", "AZSHARA", "DUNMOROGH", "DUSTWALLOW", "BLACKFATHOM", "WAILING", "MARAUDON" },
         FANTASY = { "LIBRARY", "COSY", "ALLIANCE", "HORDE", "HUMAN", "DWARF", "ORC", "TROLL", "TAUREN", "WESTFALL", "HINTERLANDS", "DEADMINES", "SCARLETMON", "SCHOLOMANCE", "STRATHOLME", "ULDAMAN", "GNOMEREGAN" },
-        CELESTIAL = { "C_QUIET", "C_CAMPFIRE", "C_NIGHTELF", "C_UNDEAD", "C_SKYBORNE", "C_DUSKWOOD", "C_DARKSHORE", "C_MOONGLADE", "C_BLASTED", "C_SHADOWFANG" },
+        CELESTIAL = { "C_CAMPFIRE", "C_NIGHTELF", "C_UNDEAD", "C_SKYBORNE", "C_DUSKWOOD", "C_DARKSHORE", "C_MOONGLADE", "C_BLASTED", "C_SHADOWFANG" },
     }
     local place = {}
     for i, k in ipairs(ns.themeOrder) do place[k] = i end
@@ -10341,7 +10341,7 @@ try("14.0: the elements, moods, races, factions and more zones and dungeons are 
             if family == "CELESTIAL" and ns.SkyFeature(k) == nil then error(k .. " has no sky feature") end
         end
     end
-    for key, feature in pairs({ C_QUIET = 0, C_NIGHTELF = 0, C_DUSKWOOD = 0, C_MOONGLADE = 0, C_SHADOWFANG = 0, C_UNDEAD = 1, C_DARKSHORE = 1, C_BLASTED = 2, C_CAMPFIRE = 3, C_SKYBORNE = 3 }) do
+    for key, feature in pairs({ C_NIGHTELF = 0, C_DUSKWOOD = 0, C_MOONGLADE = 0, C_SHADOWFANG = 0, C_UNDEAD = 1, C_DARKSHORE = 1, C_BLASTED = 2, C_CAMPFIRE = 3, C_SKYBORNE = 3 }) do
         if ns.SkyFeature(key) ~= feature then error(key .. " sky feature " .. tostring(ns.SkyFeature(key)) .. ", wanted " .. feature) end
     end
     if ns.SkyFeature("C_DUSK") ~= 2 or ns.SkyFeature("C_POLARIS") ~= nil then error("the older skies changed") end
@@ -13330,12 +13330,12 @@ try("14.0: holiday themes by date: the holiday's theme in its days, and yours ag
     if ns.db.theme ~= "S_HALLOW" or ns.db.themeBeforeSeason ~= "OCEAN" then error("Hallow's End: " .. tostring(ns.db.theme)) end
     ns:CheckSeason(11, 5)
     if ns.db.theme ~= "OCEAN" or ns.db.themeBeforeSeason ~= nil then error("not put back after: " .. tostring(ns.db.theme)) end
-    ns:CheckSeason(10, 31); ns.db.theme = "JADE"                -- (picked another theme during the holiday)
+    ns:CheckSeason(10, 31); ns.db.theme = "FERALAS"                -- (picked another theme during the holiday)
     ns:CheckSeason(11, 5)
-    if ns.db.theme ~= "JADE" then error("a theme picked during the holiday was replaced") end
+    if ns.db.theme ~= "FERALAS" then error("a theme picked during the holiday was replaced") end
     ns.db.seasonalThemes = false
     ns:CheckSeason(10, 31)
-    if ns.db.theme ~= "JADE" then error("off still changed the theme") end
+    if ns.db.theme ~= "FERALAS" then error("off still changed the theme") end
     ns.db.theme, ns.db.accent, ns.db.seasonalThemes, ns.db.themeBeforeSeason = keepT, keepA, keepOn, keepB
 end)
 try("14.0: Starcut buffs and debuffs: the switch, rows that wrap, a boss's debuff larger, the look on and off", function()
@@ -13881,18 +13881,158 @@ try("14.0: a theme kept for one character, the profile's own back at logout", fu
         ns.root.charThemes, ns.charThemeShared, ns.db.themeByPlace = nil, nil, false
         ns.db.theme, ns.db.accent = "OCEAN", "TEAL"
         if ns:ToggleCharTheme() ~= true or ns:CharTheme()[1] ~= "OCEAN" then error("on: the theme in use becomes this character's") end
-        ns:UseTheme("JADE")
-        if ns:CharTheme()[1] ~= "JADE" then error("a theme picked now is this character's") end
+        ns:UseTheme("FERALAS")
+        if ns:CharTheme()[1] ~= "FERALAS" then error("a theme picked now is this character's") end
         ns.CharThemeLogout()
         if ns.db.theme ~= "OCEAN" or ns.db.accent ~= "TEAL" then error("logout gives the profile its own back: " .. tostring(ns.db.theme)) end
-        if ns:CharTheme()[1] ~= "JADE" then error("the character's is kept") end
+        if ns:CharTheme()[1] ~= "FERALAS" then error("the character's is kept") end
         ns.CharThemeLogin()
-        if ns.db.theme ~= "JADE" then error("login puts the character's on") end
+        if ns.db.theme ~= "FERALAS" then error("login puts the character's on") end
         ns:ToggleCharTheme()
         if ns:CharTheme() ~= nil or ns.db.theme ~= "OCEAN" then error("off: the profile's theme again, got " .. tostring(ns.db.theme)) end
     end)
     ns.db.theme, ns.db.accent, ns.root.charThemes, ns.charThemeShared, ns.db.themeByPlace, ns.db.themeBefore, ns.db.recentThemes, ns.db.themeHome = keep[1], keep[2], keep[3], keep[4], keep[5], keep[6], keep[7], keep[8]
     ns:Retheme()
+    if not ok then error(err) end
+end)
+try("14.0: why this theme is on: one answer for the holiday, the rules, the place, this character and your choice, one order of precedence, and the conflicts between them", function()
+    if type(ns.ThemeReason) ~= "function" or type(ns.ThemeOutranked) ~= "function" then error("no ns:ThemeReason") end
+    local order = table.concat(ns.THEME_SOURCES, ",")
+    if order ~= "season,rule,place,char,own" then error("the order of precedence: " .. order) end
+    local fam = ns.style or "FANTASY"
+    local same = {}
+    for _, key in ipairs(ns.themeOrder) do
+        local t = ns.themes[key]
+        if t and not t.season and not t.custom and (t.style or "FANTASY") == fam then same[#same + 1] = key end
+    end
+    local A, B, C, P = same[1], same[2], same[3], same[4]
+    if not (A and B and C and P) then error("the family needs four themes for this test") end
+    local db = ns.db
+    local KEYS = { "theme", "accent", "themeRules", "themeRuleList", "themeRuleWorn", "themeBeforeRule", "themeBefore", "recentThemes", "seasonalThemes",
+                   "themeBeforeSeason", "themeByPlace", "themeHome", "placeThemes", "windowThemes", "accentFrom" }
+    local keep = {}
+    for _, k in ipairs(KEYS) do keep[k] = db[k] end
+    local keepNs = { ns.themeRuleSeen, ns.themeRuleHeld, ns.themeRuleYield, ns.themeRuleIndex, ns.themeSource, ns.charThemeShared, ns.root.charThemes, ns.themeRulePending, ns.placePending }
+    local realState, realInst, realRest, realRetheme = ns.ThemeRuleState, env.IsInInstance, env.IsResting, ns.Retheme
+    local ok, err = pcall(function()
+        local facts = { family = fam, hour = 12, nightFrom = 20, nightTo = 6, month = 4, monthDay = 10, day = 1 }
+        ns.ThemeRuleState = function() return facts end
+        env.IsInInstance = function() return false, "none" end
+        env.IsResting = function() return false end
+        db.themeRules, db.themeRuleList, db.themeRuleWorn, db.themeBeforeRule, db.seasonalThemes, db.themeByPlace = false, {}, nil, nil, false, false
+        db.themeBeforeSeason, db.placeThemes, db.windowThemes, db.accentFrom = nil, {}, {}, "theme"
+        ns.themeRuleSeen, ns.themeRuleHeld, ns.themeRuleYield, ns.themeRuleIndex, ns.root.charThemes, ns.charThemeShared = nil, nil, nil, nil, {}, nil
+        ns.themeRulePending, ns.placePending = nil, nil
+        -- your choice
+        ns:UseTheme(A)
+        local r = ns:ThemeReason()
+        if r.source ~= "own" or r.theme ~= A or r.next or r.stop or not r.line:find(ns:ThemeName(A, "short"), 1, true) then error("your choice: " .. tostring(r.source) .. " " .. tostring(r.line)) end
+        local wk = ns.ThemeOfWeek and ns.ThemeOfWeek()
+        if wk and wk ~= A and ns.themes[wk] and (ns.themes[wk].style or "FANTASY") == fam then     -- (only within the family: no /reload)
+            ns:ThemeCommand("week")
+            r = ns:ThemeReason()
+            if r.source ~= "own" or r.detail ~= "week" or r.text == ns:Tr("Your choice") then error("the theme of the week is a choice of yours: " .. tostring(r.text)) end
+            ns:UseTheme(A)
+        end
+        ns:NoteThemeSource("own", "week")
+        if ns:ThemeReason().detail ~= "week" then error("a note of the theme of the week") end
+        ns:UseTheme(B); ns:UseTheme(A)
+        if ns:ThemeReason().detail ~= nil then error("a pick after it is a plain choice") end
+        -- a theme rule: its place in the list, its words, what follows it, and "Stop this"
+        db.themeRules = true
+        ns:ThemeRuleAdd("night", B)
+        facts.hour = 23; ns:ApplyThemeRules()
+        r = ns:ThemeReason()
+        if db.theme ~= B or r.source ~= "rule" or r.detail ~= 1 or not r.stop or r.setting ~= "look:Theme rules" then error("a rule: " .. tostring(r.source) .. " " .. tostring(r.text)) end
+        if not (r.next and r.next.source == "own" and r.next.theme == A) or not ns:ThemeReasonNext(r) then error("after the rule, your own") end
+        ns.themeSource = nil                                       -- (no note: the state alone gives the same answer)
+        if ns:ThemeReason().source ~= "rule" then error("a rule, from the state alone") end
+        if not ns:ThemeReasonStop() or db.theme ~= A then error("Stop this: the theme under the rule again, got " .. tostring(db.theme)) end
+        r = ns:ThemeReason()
+        if r.source ~= "own" or #r.notes < 1 then error("stopped: your own, the rule waiting") end
+        ns:ApplyThemeRules()
+        if db.theme ~= A then error("a stopped rule stays aside while it holds") end
+        facts.hour = 12; ns:ApplyThemeRules(); facts.hour = 23; ns:ApplyThemeRules()
+        if db.theme ~= B then error("the stopped rule returns the next time it starts") end
+        facts.hour = 12; ns:ApplyThemeRules()
+        if db.theme ~= A then error("by day: yours") end
+        -- theme by place
+        db.themeByPlace, db.themeHome, db.placeThemes = true, A, { dungeon = C }
+        env.IsInInstance = function() return true, "party" end; facts.instance = "party"
+        ns:ApplyPlaceTheme()
+        r = ns:ThemeReason()
+        if db.theme ~= C or r.source ~= "place" or r.detail ~= "dungeon" or r.stop or r.setting ~= "look:Theme by place" then error("by place: " .. tostring(r.text)) end
+        if not (r.next and r.next.theme == A) then error("after the place, yours") end
+        -- fixed: a rule that starts on the same event as the place's switch: one switch, the rule's (it outranks the place)
+        env.IsInInstance = function() return false, "none" end; facts.instance = nil
+        ns:ApplyPlaceTheme(); ns:ApplyThemeRules()
+        ns:ThemeRuleAdd("dungeon", B)
+        local switches = 0
+        ns.Retheme = function(...) switches = switches + 1; return realRetheme(...) end
+        env.IsInInstance = function() return true, "party" end; facts.instance = "party"
+        ns:ApplyPlaceTheme()
+        ns:ApplyThemeRules()
+        ns.Retheme = realRetheme
+        if db.theme ~= B or switches ~= 1 then error("a rule and the place on one event: " .. tostring(db.theme) .. ", " .. switches .. " switches") end
+        r = ns:ThemeReason()
+        if r.source ~= "rule" or not (r.next and r.next.source == "place" and r.next.theme == C) then error("after the dungeon rule, the place") end
+        db.themeRuleList = {}; ns:ApplyThemeRules()
+        if db.theme ~= C then error("no rule: the place's theme, got " .. tostring(db.theme)) end
+        -- a holiday outranks them all; fixed: the place no longer switches over it
+        db.seasonalThemes = true; facts.month, facts.monthDay = 10, 31
+        ns:CheckSeason(10, 31)
+        r = ns:ThemeReason()
+        if db.theme ~= "S_HALLOW" or r.source ~= "season" or not r.stop or not r.text:find(ns:ThemeName("S_HALLOW", "short"), 1, true) then error("the holiday: " .. tostring(r.text)) end
+        if ns:ThemeOutranked("place") ~= "season" or ns:ThemeOutranked("rule") ~= "season" or ns:ThemeOutranked("season") ~= nil then error("who outranks whom") end
+        ns:ApplyPlaceTheme()
+        if db.theme ~= "S_HALLOW" then error("the place switched over the holiday: " .. tostring(db.theme)) end
+        db.seasonalThemes, db.themeByPlace = false, false
+        facts.month, facts.monthDay = 4, 10
+        ns:CheckSeason(4, 10)
+        env.IsInInstance = function() return false, "none" end; facts.instance = nil
+        -- this character's own theme; fixed: a rule's theme is not written into it at logout
+        db.theme, db.themeRuleWorn, db.themeBeforeRule, ns.themeRuleSeen, ns.themeRuleYield = P, nil, nil, nil, nil
+        ns.root.charThemes[ns:CharKey()] = { C, db.accent }
+        ns.charThemeShared = nil
+        ns.CharThemeLogin()
+        r = ns:ThemeReason()
+        if db.theme ~= C or r.source ~= "char" or not r.stop then error("this character's own: " .. tostring(r.text)) end
+        ns:ThemeRuleAdd("night", B)
+        facts.hour = 23; ns:ApplyThemeRules()
+        if db.theme ~= B or ns:ThemeReason().source ~= "rule" then error("a rule over this character's theme") end
+        ns.CharThemeLogout()
+        if ns:CharTheme()[1] ~= C or db.theme ~= P then error("logout: the character keeps " .. C .. ", got " .. tostring(ns:CharTheme()[1])) end
+        -- fixed: a holiday at login keeps the profile's theme to come back to, not this character's
+        db.themeRules, db.themeRuleList = false, {}
+        db.theme, db.themeBeforeSeason, db.seasonalThemes = "S_HALLOW", P, true
+        ns.CharThemeLogin(); ns:CheckSeason(10, 31)
+        if db.theme ~= "S_HALLOW" or db.themeBeforeSeason ~= C then error("the character's theme under the holiday") end
+        ns.CharThemeLogout()
+        if db.themeBeforeSeason ~= P or ns:CharTheme()[1] ~= C then error("the profile's theme to come back to: " .. tostring(db.themeBeforeSeason)) end
+        db.seasonalThemes, db.themeBeforeSeason = false, nil
+        ns.root.charThemes = {}
+        -- the rest of the picture: a window's own theme and the accent's source
+        db.theme = A
+        db.windowThemes, db.accentFrom = { bags = B }, "gear"
+        r = ns:ThemeReason()
+        if #r.notes < 2 then error("the window's theme and the accent from gear are named") end
+        local lines = {}
+        local tip = { AddLine = function(_, text) lines[#lines + 1] = text end }
+        if not ns:ThemeReasonTip(tip) or lines[1] ~= r.line then error("the tooltip lines") end
+        if ns:ThemeWhyCommand().source ~= "own" then error("/fgui theme why") end
+        -- the Look page: the line under the name, and its button
+        ns:ToggleConfig("look")
+        local pk = ns.lookPage and ns.lookPage.themePicker
+        if not (pk and pk.ReasonRow) then error("no reason row in the picker") end
+        local pr, does = pk.ReasonRow(true)
+        if not pr or pr.line ~= r.line or does ~= nil then error("the picker's line for your choice") end
+        if pk.ReasonRow(false) ~= nil then error("no line for a theme not in use") end
+    end)
+    ns.ThemeRuleState, env.IsInInstance, env.IsResting, ns.Retheme = realState, realInst, realRest, realRetheme
+    for _, k in ipairs(KEYS) do db[k] = keep[k] end
+    ns.themeRuleSeen, ns.themeRuleHeld, ns.themeRuleYield, ns.themeRuleIndex, ns.themeSource, ns.charThemeShared, ns.root.charThemes = keepNs[1], keepNs[2], keepNs[3], keepNs[4], keepNs[5], keepNs[6], keepNs[7]
+    ns.themeRulePending, ns.placePending = keepNs[8], keepNs[9]
+    pcall(ns.Retheme, ns)
     if not ok then error(err) end
 end)
 try("14.0: the picker groups by mood, lists your class's themes and compares two side by side", function()
@@ -14301,10 +14441,10 @@ try("14.0: window chrome by family: radius per theme, soft sky corners, spacing 
     pcall(ns.ApplyWindowChrome, ns)
     if not ok then error(err, 0) end
 end)
-try("14.0: the theme picker's words, story lines, order, light or dark, look-alikes, tile emblems, Starcut sample, text color and the collar switch", function()
-    local keep = { theme = ns.db.theme, accent = ns.db.accent, hide = ns.db.themeHideLookalikes, orn = ns.db.starcutOrnaments, uf = ns.db.ufStyle }
+try("14.0: the theme picker's words, story lines, order, light or dark, tile emblems, Starcut sample, text color and the collar switch", function()
+    local keep = { theme = ns.db.theme, accent = ns.db.accent, orn = ns.db.starcutOrnaments, uf = ns.db.ufStyle }
     local ok, err = pcall(function()
-        for _, f in ipairs({ "ThemeAbout", "ThemeShade", "FilterThemeShade", "SortThemes", "ThemeAddedIn", "ThemeHiddenLookalike", "HideLookalikes" }) do
+        for _, f in ipairs({ "ThemeAbout", "ThemeShade", "FilterThemeShade", "SortThemes", "ThemeAddedIn" }) do
             if type(ns[f]) ~= "function" then error("no ns." .. f) end
         end
         -- 242, 249: words and a story line for the built-in themes (nearly all: a theme added later may wait for its line)
@@ -14318,15 +14458,14 @@ try("14.0: the theme picker's words, story lines, order, light or dark, look-ali
             end
         end
         if all < 100 or told < all * 0.95 then error("words and a story for " .. told .. " of " .. all .. " themes") end
-        for _, tbl in ipairs({ ns.THEME_STORY, ns.THEME_WORDS, ns.THEME_LOOKALIKE }) do
+        for _, tbl in ipairs({ ns.THEME_STORY, ns.THEME_WORDS }) do
             for key in pairs(tbl) do if not ns.themes[key] then error("a line for a theme that is gone: " .. key) end end
         end
-        for k, v in pairs(ns.THEME_LOOKALIKE) do if not ns.themes[v] or ns.THEME_LOOKALIKE[v] then error("a look-alike must point at a theme that stays: " .. k) end end
         local w, st = ns.ThemeAbout("SMOKE")
         if w ~= ns:Tr(ns.THEME_WORDS.SMOKE) or st ~= ns:Tr(ns.THEME_STORY.SMOKE) then error("Smoke's words come from the table") end
         if ns.ThemeAbout("DARK") ~= ns:ThemeName("DARK"):match("%((.-)%)%s*$") then error("a name's own words come first") end
         -- 209: A to Z by the name shown; newest first by the release notes
-        local byName = ns.SortThemes({ "SMOKE", "AMETHYST", "BLUSH", "WARM" }, "name")
+        local byName = ns.SortThemes({ "SMOKE", "ORCHID", "BLUSH", "WARM" }, "name")
         for i = 2, #byName do if ns:ThemeName(byName[i - 1], "short"):lower() > ns:ThemeName(byName[i], "short"):lower() then error("A to Z: " .. table.concat(byName, ",")) end end
         local new = ns.SortThemes({ "SMOKE", "CCLASS", "AHNQIRAJ" }, "new")
         if table.concat(new, ",") ~= "AHNQIRAJ,CCLASS,SMOKE" then error("newest first: " .. table.concat(new, ",")) end
@@ -14337,16 +14476,6 @@ try("14.0: the theme picker's words, story lines, order, light or dark, look-ali
         local pale = ns:SaveCustomTheme("ZZ Pale Test", { panel = { 0.92, 0.92, 0.9 }, rim = { 0.3, 0.3, 0.3 }, accent = { 0.2, 0.4, 0.8 } })
         if ns.ThemeShade(pale) ~= "light" then error("a pale theme of your own is light") end
         ns:DeleteCustomTheme("ZZ Pale Test")
-        -- 247: hidden only with the switch on, and never the theme in use
-        ns.db.themeHideLookalikes = false
-        if #ns.HideLookalikes({ "AMETHYST", "ORCHID" }) ~= 2 then error("the switch is off: all show") end
-        ns.db.themeHideLookalikes = true
-        ns.db.theme = "SMOKE"
-        local left = ns.HideLookalikes({ "AMETHYST", "ORCHID" })
-        if #left ~= 1 or left[1] ~= "ORCHID" then error("Amethyst is hidden beside Orchid") end
-        ns.db.theme = "AMETHYST"
-        if #ns.HideLookalikes({ "AMETHYST", "ORCHID" }) ~= 2 then error("the theme in use always shows") end
-        ns.db.theme = keep.theme
         -- 229: lettering you choose; Fix moves it and keeps your panel
         local d = ns:CleanThemeDef({ panel = { 0.05, 0.05, 0.05 }, rim = { 0.5, 0.5, 0.5 }, accent = { 1, 0, 0 }, text = { 0.8, 0, 0 } })
         if not (d.text and d.text[1] == 0.8) or ns:CleanThemeDef({}).text ~= nil then error("the text color is kept when chosen, absent otherwise") end
@@ -14363,7 +14492,6 @@ try("14.0: the theme picker's words, story lines, order, light or dark, look-ali
         ns.db.starcutOrnaments = keep.orn
         if type(ns.ApplyStarcutOrnaments) ~= "function" then error("no ns:ApplyStarcutOrnaments") end
         -- the picker: the order and shade buttons, emblems on the tiles, the Starcut sample
-        ns.db.themeHideLookalikes = keep.hide
         ns:ToggleConfig("look")
         local pk = ns.lookPage and ns.lookPage.themePicker
         if not (pk and pk.Sort and pk.Shade and pk.StarcutSample) then error("the picker's new parts") end
@@ -14381,9 +14509,94 @@ try("14.0: the theme picker's words, story lines, order, light or dark, look-ali
         ns.db.ufStyle = "CLASSIC"; pk.Preview()
         if pk.sample.scOn ~= false then error("Classic frames: the sample is the box") end
     end)
-    ns.db.theme, ns.db.accent, ns.db.themeHideLookalikes, ns.db.starcutOrnaments, ns.db.ufStyle = keep.theme, keep.accent, keep.hide, keep.orn, keep.uf
+    ns.db.theme, ns.db.accent, ns.db.starcutOrnaments, ns.db.ufStyle = keep.theme, keep.accent, keep.orn, keep.uf
     if ns.db.customThemes then ns.db.customThemes["ZZ Pale Test"] = nil; ns:RegisterCustomThemes() end
     if not ok then error(err, 0) end
+end)
+try("14.0: retired look-alike themes move to their twins in every saved place, imports too, and say so once", function()
+    for _, f in ipairs({ "RetiredTheme", "MigrateRetiredProfile", "MigrateRetiredThemes", "RetiredThemeNote", "RetiredByName" }) do
+        if type(ns[f]) ~= "function" then error("no ns." .. f) end
+    end
+    local n = 0
+    for old, new in pairs(ns.RETIRED_THEMES) do
+        n = n + 1
+        if ns.themes[old] then error(old .. " is retired but still a theme") end
+        if not ns.themes[new] or ns.RETIRED_THEMES[new] then error(old .. " must point at a theme that stays: " .. tostring(new)) end
+        if type(ns.RETIRED_THEME_NAMES[old]) ~= "string" then error(old .. " has no name to tell") end
+        if ns.RetiredTheme(old) ~= new or ns.CelestialFor(old) ~= new then error(old .. " is not mapped") end
+    end
+    if n ~= 11 then error("eleven retired themes, " .. n .. " found") end
+    for _, key in ipairs(ns.themeOrder) do if ns.RETIRED_THEMES[key] then error("still listed: " .. key) end end
+    if ns.RetiredTheme("SMOKE") ~= "SMOKE" or ns.RetiredTheme(nil) ~= nil then error("other keys stay as they are") end
+    if ns.defaults.themeHideLookalikes ~= nil then error("the look-alike switch is gone") end
+    -- every saved place, in a root of its own
+    local p = { theme = "C_QUIET", accent = "PLATINUM", themeBefore = { "AMETHYST", "ORCHID" }, recentThemes = { "JADE", "FERALAS", "SMOKE", "DEEPSEA" },
+                favoriteThemes = { "C_CLEAR", "C_SAPPHIRE" }, themeHome = "C_GILDED", placeThemes = { city = "C_HONEYMOON", raid = "SMOKE" },
+                themeRuleList = { { when = "night", theme = "C_ASHENSKY" }, { when = "zone", arg = "Duskwood", theme = "WARM" } },
+                themeRuleWorn = "C_EVENINGSTAR", themeBeforeRule = { "C_SILVERMIST", "PLATINUM" }, themeBeforeSeason = "DEEPSEA",
+                windowThemes = { bags = "AMETHYST", quests = "WARM" }, themeBright = { JADE = 120 }, themeNotes = { AMETHYST = "mine" } }
+    local other = { theme = "SMOKE", accent = "AZURE" }
+    local root = { profiles = { ["ZZ Retire"] = p, Other = other },
+                   charThemes = { ["Me - Here"] = { "C_SILVERMIST", "PLATINUM" }, ["Alt - Here"] = { "JADE", "VERDANT" } },
+                   hiddenThemes = { DEEPSEA = true, WARM = true }, themeUse = { C_CLEAR = 30, C_BLUEHOUR = 10, C_SAPPHIRE = 5 } }
+    ns.MigrateRetiredThemes(root)
+    local function Scan(t, path, seen)
+        seen = seen or {}
+        if seen[t] then return end
+        seen[t] = true
+        for k, v in pairs(t) do
+            if ns.RETIRED_THEMES[k] or ns.RETIRED_THEMES[v] then error("left pointing at a retired theme: " .. path .. "." .. tostring(k)) end
+            if type(v) == "table" and k ~= "retiredMoves" then Scan(v, path .. "." .. tostring(k), seen) end
+        end
+    end
+    Scan(root, "root")
+    if p.theme ~= "C_MOON" or p.themeHome ~= "C_HARVEST" or p.themeRuleWorn ~= "C_DAWN" or p.themeBeforeSeason ~= "OCEAN" then error("the profile's own keys") end
+    if p.accent ~= (ns.themes.C_MOON.accent or "PLATINUM") then error("the old theme's own accent follows the twin: " .. tostring(p.accent)) end
+    if p.themeBefore[1] ~= "ORCHID" or p.themeBefore[2] ~= "ORCHID" or p.themeBeforeRule[1] ~= "C_MOON" then error("the pairs") end
+    if table.concat(p.recentThemes, ",") ~= "FERALAS,SMOKE,OCEAN" then error("recent, once each: " .. table.concat(p.recentThemes, ",")) end
+    if table.concat(p.favoriteThemes, ",") ~= "C_BLUEHOUR" then error("favorites, once each: " .. table.concat(p.favoriteThemes, ",")) end
+    if p.placeThemes.city ~= "C_DESERT" or p.placeThemes.raid ~= "SMOKE" then error("by place") end
+    if p.themeRuleList[1].theme ~= "C_COMET" or p.themeRuleList[2].theme ~= "WARM" then error("theme rules") end
+    if p.windowThemes.bags ~= "ORCHID" or p.windowThemes.quests ~= "WARM" then error("a window's theme") end
+    if p.themeBright.FERALAS ~= 120 or p.themeNotes.ORCHID ~= "mine" then error("brightness and notes go to the twin") end
+    if root.charThemes["Alt - Here"][1] ~= "FERALAS" or root.charThemes["Alt - Here"][2] ~= ns.themes.FERALAS.accent then error("another character's own theme") end
+    if root.hiddenThemes.OCEAN or not root.hiddenThemes.WARM then error("a hidden retired theme never hides its twin") end
+    if root.themeUse.C_BLUEHOUR ~= 45 then error("minutes worn add up on the twin: " .. tostring(root.themeUse.C_BLUEHOUR)) end
+    if other.theme ~= "SMOKE" or not (root.retiredMoves and root.retiredMoves["p:ZZ Retire"] and root.retiredMoves["c:Me - Here"]) then error("the moves kept to tell") end
+    -- the chat line: once, for this character (its own theme first), then never again
+    local keep = { root = ns.root, profile = ns.profile, CharKey = ns.CharKey, Print = ns.Print }
+    local said = {}
+    local ok, err = pcall(function()
+        ns.root, ns.profile = root, "Other"
+        ns.CharKey = function() return "Nobody - Here" end
+        ns.Print = function(_, msg, ...) said[#said + 1] = string.format(msg, ...) end
+        if ns:RetiredThemeNote() ~= nil or #said ~= 0 then error("nothing of mine moved: no line") end
+        ns.CharKey = function() return "Me - Here" end
+        local old, new = ns:RetiredThemeNote()
+        if old ~= "C_SILVERMIST" or new ~= "C_MOON" or #said ~= 1 then error("the line for my own theme: " .. tostring(old)) end
+        if not said[1]:find("Silver Mist was retired in 14.0", 1, true) or not said[1]:find("near twin", 1, true) then error("the line: " .. said[1]) end
+        ns.CharKey = function() return "Alt - Here" end
+        if ns:RetiredThemeNote() ~= nil or #said ~= 1 or not root.retiredThemesTold or root.retiredMoves ~= nil then error("once per account") end
+        root.profiles.Again = { theme = "JADE" }
+        ns.MigrateRetiredThemes(root)
+        if root.profiles.Again.theme ~= "FERALAS" or root.retiredMoves ~= nil then error("moved later, never told again") end
+    end)
+    ns.root, ns.profile, ns.CharKey, ns.Print = keep.root, keep.profile, keep.CharKey, keep.Print
+    if not ok then error(err, 0) end
+    -- /fgui theme with an old name finds the twin
+    if ns.RetiredByName("quiet night") ~= "C_MOON" or ns.RetiredByName("Glass: Jade") ~= "FERALAS" or ns.RetiredByName("amethyst") ~= "ORCHID"
+       or ns.RetiredByName("c_sapphire") ~= "C_BLUEHOUR" or ns.RetiredByName("smoke") ~= nil or ns.RetiredByName("sapphire") ~= nil then error("old names") end
+    -- an imported profile code with a retired theme in it
+    local keepT, keepF = ns.db.theme, ns.db.favoriteThemes
+    ns.db.theme, ns.db.favoriteThemes = "DEEPSEA", { "C_QUIET" }
+    local okE, code = pcall(ns.ExportProfile, ns)
+    ns.db.theme, ns.db.favoriteThemes = keepT, keepF
+    if not okE then error(code, 0) end
+    ns.root.profiles["ZZ Retire Import"] = nil
+    local okI = ns:ImportProfile("ZZ Retire Import", code)
+    local got = ns.root.profiles["ZZ Retire Import"]
+    ns.root.profiles["ZZ Retire Import"] = nil
+    if not okI or not got or got.theme ~= "OCEAN" or got.favoriteThemes[1] ~= "C_MOON" then error("an imported code wears the twin") end
 end)
 try("14.0: the second accent, lighter window headers and a theme lent to one window", function()
     local keep = { theme = ns.db.theme, accent = ns.db.accent, second = ns.db.secondAccent, lift = ns.db.headerLift, wt = ns.db.windowThemes }

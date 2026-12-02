@@ -920,10 +920,10 @@ end
 -- 14.0 (idea 13): a sky feature by the theme's name, drawn faintly in the accent in a large window's top-left
 -- corner: 0 a moon, 1 an aurora, 2 a nebula, 3 a sun's glow (skyfeatures.tga); nil for a plain night.
 local SKY_WORDS = {
-    { 0, { "moon", "ashenvale", "hyjal", "lunar", "quiet night", "night elf", "duskwood", "shadowfang" } },
+    { 0, { "moon", "ashenvale", "hyjal", "lunar", "night elf", "duskwood", "shadowfang" } },
     { 1, { "aurora", "spirit lights", "fel sky", "felwood", "naxxramas", "undead", "darkshore" } },
     { 2, { "nebula", "void", "arcane", "deep space", "dusk", "opaline", "shen'dralas", "blasted lands" } },
-    { 3, { "solstice", "dawn", "desert", "evening star", "eclipse", "zenith", "comet", "gilded", "midsummer", "campfire", "skyborne", "daybreak" } },
+    { 3, { "solstice", "dawn", "desert", "eclipse", "zenith", "comet", "midsummer", "campfire", "skyborne", "daybreak" } },
 }
 function ns.SkyFeature(key)
     key = key or (ns.db and ns.CelestialFor and ns.CelestialFor(ns.db.theme))
@@ -4486,13 +4486,13 @@ end
 local GEM = {
     heart = { "S_LOVE" }, faire = { "S_DARKMOON" }, pumpkin = { "S_HALLOW" }, snow = { "S_WINTERVEIL" },
     stein = { "S_BREWFEST" }, lantern = { "C_LUNAR" }, flame = { "C_MIDSUMMER" },
-    tear    = { "AURORA", "OCEAN", "GLACIER", "LAGOON", "STORM", "CORALREEF", "MINTLEAF", "DEEPSEA", "BLOSSOM", "LIME", "MOONWELL", "WINTERSPRING", "RIVERGLADES",
+    tear    = { "AURORA", "OCEAN", "GLACIER", "LAGOON", "STORM", "CORALREEF", "MINTLEAF", "BLOSSOM", "LIME", "MOONWELL", "WINTERSPRING", "RIVERGLADES",
                 "C_COMET", "C_TIDES", "C_AURORA", "C_SPIRIT", "C_GROVE", "C_FELSKY", "C_FELWOOD" },
-    diamond = { "EMERALD", "AMETHYST", "JADE", "SAPPHIRE", "RUBY", "TOPAZ", "OBSIDIAN", "CONTRAST",
-                "C_WINTER", "C_SAPPHIRE", "C_EMERALD", "C_CRYSTAL", "C_CONTRAST", "C_NAXX" },
-    oval    = { "C_MOON", "C_BLOODMOON", "C_HONEYMOON", "C_PEARLMOON", "C_OPALINE", "C_SILVERMIST", "C_ECLIPSE", "C_HYJAL", "C_ASHENVALE" },
+    diamond = { "EMERALD", "SAPPHIRE", "RUBY", "TOPAZ", "OBSIDIAN", "CONTRAST",
+                "C_WINTER", "C_EMERALD", "C_CRYSTAL", "C_CONTRAST", "C_NAXX" },
+    oval    = { "C_MOON", "C_BLOODMOON", "C_PEARLMOON", "C_OPALINE", "C_ECLIPSE", "C_HYJAL", "C_ASHENVALE" },
     star    = { "NEBULA", "VOID", "MIDNIGHT", "INDIGO" },
-    hex     = { "GRAPHITE", "STEELBLUE", "COPPER", "C_ASTROLABE", "C_GILDED", "C_REDPLANET" },
+    hex     = { "GRAPHITE", "STEELBLUE", "COPPER", "C_ASTROLABE", "C_REDPLANET" },
 }
 local GEM_FAMILY = { GLASS = "oval", FANTASY = "diamond", CELESTIAL = "star" }
 local GEM_CORNER = { rune = "star", crystal = "diamond" }                       -- (a Fantasy theme: first by these corners,

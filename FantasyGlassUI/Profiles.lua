@@ -232,6 +232,7 @@ function ns:ImportProfile(name, text)
             end
         end
     end
+    if ns.MigrateRetiredProfile then ns.MigrateRetiredProfile(clean) end      -- (14.0) a retired theme in the code: its twin
     ns.root.profiles[name] = clean
     GoldWeightsIn(data._goldWeights)                         -- (14.0) the gold window's weighting, if the code has one
     return true, format(ns:Tr("Profile \"%s\" imported. Click Use to switch to it."), name)
@@ -574,6 +575,7 @@ function ns:ImportPack(name, text, withMail)
     local kind, data = ns:DecodeShared(text)
     if kind ~= "pack" then return false, "That isn't a Fantasy Glass UI pack." end
     ns.root.profiles[name] = ns.CleanPackProfile(data.profile)
+    if ns.MigrateRetiredProfile then ns.MigrateRetiredProfile(ns.root.profiles[name]) end   -- (14.0) retired themes: their twins
     if withMail ~= false and type(data.mailRules) == "table" then ns.root.mailRules = DeepCopy(data.mailRules) end
     if withMail ~= false and type(data.mailTo) == "table" then ns.root.mailTo = DeepCopy(data.mailTo) end
     if withMail ~= false then GoldWeightsIn(data.goldWeights) end

@@ -1,12 +1,10 @@
 local _, ns = ...
 
 ------------------------------------------------------------------------------------------
--- (14.0) The theme picker's words and order (theme ideas 208, 209, 242, 247, 249):
+-- (14.0) The theme picker's words and order (theme ideas 208, 209, 242, 249; 247's look-alikes were retired, see ns.RETIRED_THEMES):
 --   a few words for the built-in themes whose name has none in brackets (ns.THEME_WORDS),
 --   one short story line for every built-in theme (ns.THEME_STORY), shown in the picker's preview,
---   light or dark (ns.ThemeShade) and the usual order, A to Z or newest first (ns.SortThemes),
---   look-alike themes kept but hidden from the picker when "Hide look-alike themes" is on
---   (ns.THEME_LOOKALIKE: the hidden one, and the one it looks like that stays).
+--   light or dark (ns.ThemeShade) and the usual order, A to Z or newest first (ns.SortThemes).
 -- English for now: the words go through ns:Tr like every other line.
 ------------------------------------------------------------------------------------------
 
@@ -15,11 +13,11 @@ ns.THEME_WORDS = {
     SMOKE = "dark gray and azure", FROSTED = "frosted blue", MIDNIGHT = "violet night", AURORA = "sea green",
     BLUSH = "dusky rose", EMERALD = "deep green", OCEAN = "blue-green water", SUNSET = "warm orange dusk",
     CRIMSON = "dark red", ORCHID = "purple bloom", GILDED = "black and gold", GRAPHITE = "pencil gray",
-    CONTRAST = "black and white, the clearest", GLACIER = "pale ice blue", AMETHYST = "purple stone",
+    CONTRAST = "black and white, the clearest", GLACIER = "pale ice blue",
     LAGOON = "bright teal", HONEY = "amber and brown", STORM = "slate and lightning", CORALREEF = "coral and sea",
-    JADE = "green stone", NEBULA = "violet and magenta", SAPPHIRE = "royal blue", RUBY = "red gem",
+    NEBULA = "violet and magenta", SAPPHIRE = "royal blue", RUBY = "red gem",
     TOPAZ = "golden amber", PEARL = "silver gray", OBSIDIAN = "volcanic black", MINTLEAF = "fresh mint",
-    LAVENDER = "soft lilac", COPPER = "copper and rust", DEEPSEA = "dark ocean", BLOSSOM = "pink petals",
+    LAVENDER = "soft lilac", COPPER = "copper and rust", BLOSSOM = "pink petals",
     LIME = "lime green", INDIGO = "deep blue-violet", STEELBLUE = "cool steel", MOCHA = "coffee brown",
     FCONTRAST = "black and white, the clearest", GCLASS = "your class color", CCLASS = "your class color",
 }
@@ -42,12 +40,10 @@ ns.THEME_STORY = {
     NOIR = "A rogue's mask: black cloth and one red thread.",
     CONTRAST = "Every word as clear as it can be.",
     GLACIER = "Blue light inside a wall of ancient ice.",
-    AMETHYST = "A purple stone held up to the lamp.",
     LAGOON = "A warm, bright lagoon behind a coral reef.",
     HONEY = "Amber honey in a jar on a farmhouse sill.",
     STORM = "Slate clouds, and the first flash over the hills.",
     CORALREEF = "Coral and bright fish under a calm sea.",
-    JADE = "A carved jade figure, cool in the hand.",
     NEBULA = "A cloud of far-off stars, violet and rose.",
     SAPPHIRE = "A royal blue stone set in a silver ring.",
     RUBY = "A ruby catching the firelight.",
@@ -57,7 +53,6 @@ ns.THEME_STORY = {
     MINTLEAF = "Fresh mint in a herb garden after rain.",
     LAVENDER = "Rows of lavender on a summer hillside.",
     COPPER = "Old copper pots hanging in a warm kitchen.",
-    DEEPSEA = "Where the sunlight gives out under the waves.",
     BLOSSOM = "Cherry blossom falling on a temple path.",
     LIME = "Bright new leaves in a jungle clearing.",
     INDIGO = "Indigo dye, drying in the sun.",
@@ -181,24 +176,17 @@ ns.THEME_STORY = {
     C_GROVE = "A moonlit grove with green stars above.",
     C_TIDES = "The night sea, the tide pulled by the moon.",
     C_HARVEST = "A big brown dusk under the harvest moon.",
-    C_CLEAR = "A clear night, pale blue to the edge.",
     C_DAWN = "A rose sky as the night gives way.",
     C_DUSK = "A plum sky with orchid stars coming out.",
     C_STARLIGHT = "Night blue and silver starlight.",
     C_REDPLANET = "A red planet low in a dark sky.",
-    C_GILDED = "A dark bronze sky with gold stars.",
-    C_SILVERMIST = "Gray mist with silver stars behind it.",
-    C_EVENINGSTAR = "The evening star in a copper dusk.",
-    C_HONEYMOON = "An amber moon in a warm dusk.",
     C_OPALINE = "A milky night with rose stars.",
     C_DEEPSPACE = "Black space and arcane stars, far from home.",
     C_FELSKY = "A tainted night lit by fel stars.",
-    C_ASHENSKY = "Smoke gray with embers rising into it.",
     C_PEARLMOON = "A pale night under a pearl moon.",
     C_SPIRIT = "Ghostly lights drifting through the night.",
     C_ARCANE = "A violet night, thick with arcane stars.",
     C_NEBULA = "A crimson nebula in a wine-dark night.",
-    C_SAPPHIRE = "A deep blue night with azure stars.",
     C_EMERALD = "A deep green night with green stars.",
     C_CRYSTAL = "A night so clear the stars look like crystal.",
     C_ASTROLABE = "Old brass rings that map the stars.",
@@ -210,7 +198,6 @@ ns.THEME_STORY = {
     C_ASHENVALE = "A violet forest night in Ashenvale.",
     C_LUNAR = "The Lunar Festival: a red sky and lantern gold.",
     C_MIDSUMMER = "Midsummer: a warm night and a bonfire.",
-    C_QUIET = "A calm blue night with soft stars.",
     C_CAMPFIRE = "Sparks from a campfire drifting up.",
     C_NIGHTELF = "Moonlight over Teldrassil.",
     C_UNDEAD = "Gloom over the fields of Tirisfal.",
@@ -293,25 +280,3 @@ function ns.SortThemes(list, how)
     return out
 end
 
--- (247) Near-duplicates: each pair measured by tests/theme_quality.py's likeness (under 0.16 apart, while two
--- themes of a family must be 0.1 apart). None is removed: a saved choice, a favorite, a theme rule and
--- /fgui theme keep working. With "Hide look-alike themes" on, the picker leaves the first of each pair out
--- (never the theme in use or a favorite). Hidden = the one it looks like.
-ns.THEME_LOOKALIKE = {
-    C_QUIET = "C_MOON", C_SILVERMIST = "C_MOON", C_HONEYMOON = "C_DESERT", C_CLEAR = "C_BLUEHOUR",
-    C_SAPPHIRE = "C_BLUEHOUR", C_ASHENSKY = "C_COMET", C_EVENINGSTAR = "C_DAWN", C_GILDED = "C_HARVEST",
-    AMETHYST = "ORCHID", JADE = "FERALAS", DEEPSEA = "OCEAN",
-}
-function ns.ThemeHiddenLookalike(key)
-    if not (ns.db and ns.db.themeHideLookalikes) then return false end
-    if not (ns.THEME_LOOKALIKE[key] and ns.themes[ns.THEME_LOOKALIKE[key]]) then return false end
-    if key == (ns.db.theme or "SMOKE") then return false end
-    if ns.IsFavoriteTheme and ns:IsFavoriteTheme(key) then return false end
-    return true
-end
-function ns.HideLookalikes(list)
-    if not (ns.db and ns.db.themeHideLookalikes) then return list end
-    local out = {}
-    for _, key in ipairs(list) do if not ns.ThemeHiddenLookalike(key) then out[#out + 1] = key end end
-    return out
-end

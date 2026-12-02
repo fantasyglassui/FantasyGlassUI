@@ -1,5 +1,9 @@
-"""Generate a reviewed static catalog. Never accept executable uploads."""
-import html, json, re
+"""The Studio layouts catalog (pages/marketplace/catalog.json): reviewed, data-only codes. Never accept uploads or
+executable content. (14.0) Moved here unchanged from site-src/marketplace/build.py: valid_code() is the same check as
+the add-on's own (FantasyGlassUI/NexusExchange.lua S.exchange.decode, StudioWorkbench.lua W.validate and
+W.validateAnimation, FantasySentinel.lua S.layoutCheck). Keep the two in step and never loosen either.
+tests/test_site_marketplace.py checks it."""
+import json, re
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 KEY=re.compile(r'[A-Za-z0-9_-]{1,64}\Z')
@@ -29,9 +33,3 @@ def read_catalog(path=HERE/'catalog.json'):
             if not isinstance(row[key],str) or not 1<=len(row[key])<=limit or any(ord(c)<32 for c in row[key]): raise ValueError('invalid metadata')
         if type(row['revision']) is not int or not 1<=row['revision']<=2147483647 or not valid_code(row['code']): raise ValueError('invalid asset')
     return raw
-def build(out):
-    dest=Path(out)/'marketplace'; dest.mkdir(parents=True,exist_ok=True); esc=html.escape
-    rows=read_catalog(); cards=[]
-    for row in rows:
-        cards.append('<article><h2>'+esc(row['title'])+'</h2><p>'+esc(row['description'])+'</p><p>'+esc(row['author'])+' · revision '+str(row['revision'])+'</p><label>Import code<textarea readonly rows="3">'+esc(row['code'])+'</textarea></label><button type="button">Copy code</button><p class="status" aria-live="polite"></p></article>')
-    template=(HERE/'index.html').read_text(encoding='utf8'); (dest/'index.html').write_text(template.replace('<!--CATALOG-->','\n'.join(cards)),encoding='utf8'); (dest/'catalog.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding='utf8'); (dest/'marketplace.js').write_text((HERE/'marketplace.js').read_text(encoding='utf8'),encoding='utf8')

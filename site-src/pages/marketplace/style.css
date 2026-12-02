@@ -1,0 +1,46 @@
+/* Studio layouts (14.0): a card per code, its layout drawn from the code, how to use one, and what a code can hold. */
+.page-head .lede { color: var(--text); font-size: 1.2rem; margin: 0 0 12px; }
+.page-head .start { color: var(--dim); margin: 0 0 6px; }
+.mk-jump { margin-top: 10px; }
+.mk-wrap { padding-block: 28px 24px; }
+.mk-wrap > section > h2 { font-size: 1.7rem; margin-bottom: 12px; }
+.mk-wrap > section + section { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--rule); }
+.mk-steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 75ch; color: var(--dim); }
+.mk-steps code, .mk-cols code { overflow-wrap: anywhere; }
+.mk-list .tools .filters, .mk-list .tools .count { margin: 0; }
+.mk-list .search { flex: 1 1 220px; min-width: 0; }
+.mk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+@media (max-width: 420px) { .mk-grid { grid-template-columns: minmax(0, 1fr); } }
+.mk { padding: 18px 18px 14px; display: flex; flex-direction: column; min-width: 0; }
+.mk[hidden] { display: none; }
+.mk .eyebrow { margin-bottom: 6px; }
+.mk h3 { font-size: 1.35rem; margin: 0 0 4px; }
+.mk-desc { color: var(--dim); margin: 0 0 12px; }
+.mk-by { color: var(--faint); font-size: .9rem; margin: 10px 0 8px; }
+/* a layout: the Studio dashboard (576 x 300 in the game) with each panel where the code puts it */
+.mk-dash { position: relative; aspect-ratio: 576 / 300; background: var(--band); border: 1px solid var(--line); overflow: hidden; }
+.mk-panel { position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 4px;
+  border: 1px solid var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); color: var(--text);
+  font-size: .8rem; line-height: 1.15; text-align: center; overflow: hidden; }
+/* an animation: a swatch that does what the code says, in the browser (stopped under reduced motion, as everywhere) */
+.mk-anim { display: grid; place-items: center; aspect-ratio: 576 / 300; background: var(--band); border: 1px solid var(--line); }
+.mk-swatch { width: 46%; height: 42%; border: 1px solid var(--gold); background: color-mix(in srgb, var(--gold) 22%, transparent); }
+.mk-fade { animation: mk-fade var(--d) ease-in-out infinite alternate; }
+.mk-glow { animation: mk-glow var(--d) ease-in-out infinite alternate; }
+@keyframes mk-fade { from { opacity: var(--o); } to { opacity: 1; } }
+@keyframes mk-glow { from { opacity: var(--o); box-shadow: none; } to { opacity: 1; box-shadow: 0 0 18px var(--gold); } }
+.mk-facts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 10px 0 0; color: var(--dim); font-size: .92rem; font-variant-numeric: tabular-nums; }
+.mk-facts div { display: flex; gap: 6px; }
+.mk-facts dt { color: var(--faint); }
+.mk-facts dd { margin: 0; color: var(--text); }
+.mk-code { margin-top: auto; }
+.mk-code input { width: 100%; box-sizing: border-box; font: .82rem var(--mono); padding: 8px; background: var(--raised); color: var(--text); border: 1px solid var(--edge); }
+.mk-do { margin: 10px 0 0; }
+.mk-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 36px; }
+.mk-cols h3 { font-size: 1.2rem; margin-bottom: 8px; }
+.mk-cols p { color: var(--dim); margin: 0; }
+@media (max-width: 760px) { .mk-cols { grid-template-columns: minmax(0, 1fr); } }
+.mk-share { border-left: 3px solid var(--gold); padding: 4px 0 4px 18px; }
+.mk-wrap > .mk-share { border-top: 0; padding-top: 4px; }
+.mk-share p { color: var(--dim); }
+.mk-fine { font-size: .92rem; }

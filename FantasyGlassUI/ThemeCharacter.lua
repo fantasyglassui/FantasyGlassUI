@@ -247,7 +247,7 @@ end
 -- 69, 70: two Glass sub-styles: stained glass (lead lines round faintly colored panes) and crystal (cut
 -- facets with a glint), laid lightly over the pane of a few Glass themes.
 ns.GLASS_SUBSTYLE = {
-    stained = { "HOLYLIGHT", "RUBY", "SAPPHIRE", "AMETHYST", "ORCHID", "CRIMSON", "S_LOVE", "BLOSSOM" },
+    stained = { "HOLYLIGHT", "RUBY", "SAPPHIRE", "ORCHID", "CRIMSON", "S_LOVE", "BLOSSOM" },
     crystal = { "GLACIER", "MARAUDON", "TOPAZ", "PEARL", "MOONWELL", "WINTERSPRING", "FROSTED", "DUNMOROGH" },
 }
 local subOf = {}

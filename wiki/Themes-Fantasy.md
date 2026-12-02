@@ -2,7 +2,7 @@
 
 Solid panels with a dark rim, a grain and gold corner ornaments. With Starcut on, Fantasy windows take a wide cut with a square notch, and the portraits an engraved collar.
 
-69 Fantasy themes, one of them in your class color. In the game: `/fgui look`, then the **Fantasy** row; click a theme to see it larger, then **Use this theme**. Switching to another family finishes after a `/reload`. The holiday themes are marked *seasonal*; they are also in the picker's Seasonal group.
+72 Fantasy themes, one of them in your class color. In the game: `/fgui look`, then the **Fantasy** row; click a theme to see it larger, then **Use this theme**. Switching to another family finishes after a `/reload`. The holiday themes are marked *seasonal*; they are also in the picker's Seasonal group.
 
 The colors are the theme's **panel** (the ground of every window), its **rim** (the line round each panel) and its **accent** (what is lit). "Open it" shows the theme on the website, where you can wear it on the page, compare it with another, and change its colors in the theme maker.
 
@@ -76,6 +76,9 @@ The colors are the theme's **panel** (the ground of every window), its **rim** (
 | Stratholme | burning city | `#110a0b` | `#b26629` | `#ffbd4c` | [open it](https://fantasyglassui.com/themes/?theme=fantasy-stratholme) |
 | Uldaman | titan vault | `#14120e` | `#8f8066` | `#80c7ff` | [open it](https://fantasyglassui.com/themes/?theme=fantasy-uldaman) |
 | Gnomeregan | brass and toxic green | `#0f110d` | `#9e8a47` | `#9ef542` | [open it](https://fantasyglassui.com/themes/?theme=fantasy-gnomeregan) |
+| Parchment | ink on vellum | `#ede0c2` | `#735433` | `#ff5761` | [open it](https://fantasyglassui.com/themes/?theme=fantasy-parchment) |
+| Birchwood | pale wood, leaf green | `#e0decc` | `#616b47` | `#2ecc75` | [open it](https://fantasyglassui.com/themes/?theme=fantasy-birchwood) |
+| Marble Hall | white stone, royal blue | `#e3e3e6` | `#6b6b7a` | `#7a70ff` | [open it](https://fantasyglassui.com/themes/?theme=fantasy-marble-hall) |
 | Class | your class color | | | | takes the color of the class you play |
 
 ## See also

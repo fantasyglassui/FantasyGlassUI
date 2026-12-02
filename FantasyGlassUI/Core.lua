@@ -485,7 +485,6 @@ ns.defaults = {
     accentFrom       = "theme",     -- (14.0) the accent: "theme" (its own), "gear" (your best item's quality), "mount" (a color in its name)
     starcutFramesOnly = false,      -- (14.0) Starcut on the frames and nameplates only: buttons, bag slots, windows and other bars keep their box
     starcutOrnaments = false,       -- (14.0, Starcut idea 115) the engraved collar round the diamond on every theme, not only Fantasy's runes, stone and metal
-    themeHideLookalikes = false,    -- (14.0, theme idea 247) the picker leaves out themes that look like another (ThemeStories.lua); none is removed
     themeNumbers     = false,       -- (14.0, theme idea 72) numbers on our frames in the theme's own number face (ThemeFinder.lua)
     starcutMotion = true,           -- (14.0) Starcut's short animations: a shine across the diamond on a new target, a sparkle on a level, a pulse on entering a fight
     starcutCalmFights = false,      -- (14.0) no Starcut animations while you fight
@@ -734,10 +733,6 @@ ns.themes = {
                 bg = { 0.075, 0.105, 0.13 }, border = { 0.52, 0.66, 0.76 }, rim = { 0, 0.01, 0.02 },
                 grain = { 1, 1, 1, 0 }, light = { 0.92, 0.98, 1 }, plate = { 0.2, 0.29, 0.36 },
                 text = { 0.94, 0.98, 1 }, dim = { 0.711, 0.833, 0.93 }, faint = { 0.517, 0.644, 0.745 }, btn = { 0.92, 0.98, 1 } },
-    AMETHYST = { name = "Glass: Amethyst", style = "GLASS", accent = "ORCHID",
-                 bg = { 0.09, 0.05, 0.13 }, border = { 0.52, 0.36, 0.68 }, rim = { 0.02, 0, 0.03 },
-                 grain = { 1, 1, 1, 0 }, light = { 0.96, 0.88, 1 }, plate = { 0.25, 0.14, 0.36 },
-                 text = { 0.97, 0.92, 1 }, dim = { 0.826, 0.697, 0.93 }, faint = { 0.641, 0.504, 0.745 }, btn = { 0.96, 0.9, 1 } },
     LAGOON = { name = "Glass: Lagoon", style = "GLASS", accent = "TEAL",
                bg = { 0.03, 0.12, 0.102 }, border = { 0.26, 0.62, 0.548 }, rim = { 0, 0.02, 0.03 },
                grain = { 1, 1, 1, 0 }, light = { 0.84, 1, 1 }, plate = { 0.09, 0.31, 0.266 },
@@ -754,10 +749,6 @@ ns.themes = {
                   bg = { 0.125, 0.07, 0.06 }, border = { 0.64, 0.42, 0.36 }, rim = { 0.03, 0.01, 0 },
                   grain = { 1, 1, 1, 0 }, light = { 1, 0.92, 0.88 }, plate = { 0.33, 0.19, 0.16 },
                   text = { 1, 0.95, 0.93 }, dim = { 0.912, 0.737, 0.688 }, faint = { 0.728, 0.544, 0.492 }, btn = { 1, 0.93, 0.9 } },
-    JADE = { name = "Glass: Jade", style = "GLASS", accent = "VERDANT",
-             bg = { 0.045, 0.1, 0.055 }, border = { 0.34, 0.58, 0.36 }, rim = { 0, 0.02, 0 },
-             grain = { 1, 1, 1, 0 }, light = { 0.9, 1, 0.9 }, plate = { 0.13, 0.28, 0.15 },
-             text = { 0.915, 0.99, 0.916 }, dim = { 0.688, 0.859, 0.688 }, faint = { 0.492, 0.671, 0.492 }, btn = { 0.9, 1, 0.9 } },
     NEBULA = { name = "Glass: Nebula", style = "GLASS", accent = "ROSE",
                bg = { 0.085, 0.045, 0.115 }, border = { 0.56, 0.34, 0.58 }, rim = { 0.02, 0, 0.03 },
                grain = { 1, 1, 1, 0 }, light = { 1, 0.88, 0.98 }, plate = { 0.24, 0.13, 0.31 },
@@ -795,10 +786,6 @@ ns.themes = {
         bg = { 0.135, 0.089, 0.066 }, border = { 0.64, 0.488, 0.412 }, rim = { 0.03, 0.015, 0.007 },
         grain = { 1, 1, 1, 0 }, light = { 1, 0.921, 0.881 }, plate = { 0.34, 0.234, 0.181 },
         text = { 0.98, 0.93, 0.905 }, dim = { 0.888, 0.728, 0.656 }, faint = { 0.704, 0.529, 0.451 }, btn = { 1, 0.932, 0.898 } },
-    DEEPSEA = { name = "Glass: Deep sea", style = "GLASS", accent = "TEAL",
-        bg = { 0.032, 0.101, 0.115 }, border = { 0.317, 0.586, 0.64 }, rim = { 0, 0.021, 0.025 },
-        grain = { 1, 1, 1, 0 }, light = { 0.832, 0.972, 1 }, plate = { 0.098, 0.257, 0.289 },
-        text = { 0.874, 0.962, 0.98 }, dim = { 0.6, 0.843, 0.875 }, faint = { 0.396, 0.656, 0.687 }, btn = { 0.856, 0.976, 1 } },
     BLOSSOM = { name = "Glass: Cherry blossom", style = "GLASS", accent = "ROSE",
         bg = { 0.135, 0.085, 0.105 }, border = { 0.64, 0.473, 0.54 }, rim = { 0.03, 0.013, 0.02 },
         grain = { 1, 1, 1, 0 }, light = { 1, 0.913, 0.948 }, plate = { 0.34, 0.224, 0.27 },
@@ -1207,10 +1194,6 @@ ns.themes = {
         bg = { 0.052, 0.046, 0.05 }, border = { 0.401, 0.366, 0.328 }, rim = { 0, 0, 0.01 },
         grain = { 1, 1, 1, 0 }, light = { 1, 0.883, 0.685 }, plate = { 0.147, 0.136, 0.151 },
         text = { 0.92, 0.901, 0.872 }, dim = { 0.789, 0.744, 0.668 }, faint = { 0.618, 0.567, 0.483 }, btn = { 1, 0.883, 0.685 } },
-    C_CLEAR = { name = "Celestial: Clear Night (pale blue, azure stars)", style = "CELESTIAL", accent = "AZURE",
-        bg = { 0.047, 0.059, 0.091 }, border = { 0.341, 0.403, 0.493 }, rim = { 0, 0, 0.01 },
-        grain = { 1, 1, 1, 0 }, light = { 0.712, 0.874, 1 }, plate = { 0.136, 0.163, 0.237 },
-        text = { 0.871, 0.896, 0.92 }, dim = { 0.722, 0.743, 0.76 }, faint = { 0.518, 0.536, 0.55 }, btn = { 0.712, 0.874, 1 } },
     C_DAWN = { name = "Celestial: Dawn (rose sky, coral stars)", style = "CELESTIAL", accent = "CORAL",
         bg = { 0.069, 0.048, 0.063 }, border = { 0.447, 0.362, 0.377 }, rim = { 0, 0, 0.01 },
         grain = { 1, 1, 1, 0 }, light = { 1, 0.806, 0.753 }, plate = { 0.183, 0.14, 0.178 },
@@ -1227,22 +1210,6 @@ ns.themes = {
         bg = { 0.047, 0.048, 0.066 }, border = { 0.384, 0.336, 0.369 }, rim = { 0, 0, 0.01 },
         grain = { 1, 1, 1, 0 }, light = { 0.991, 0.64, 0.649 }, plate = { 0.136, 0.14, 0.184 },
         text = { 0.919, 0.868, 0.872 }, dim = { 0.786, 0.651, 0.654 }, faint = { 0.614, 0.464, 0.467 }, btn = { 0.991, 0.64, 0.649 } },
-    C_GILDED = { name = "Celestial: Gilded Sky (dark bronze, gold stars)", style = "CELESTIAL", accent = "GOLD",
-        bg = { 0.052, 0.046, 0.044 }, border = { 0.401, 0.371, 0.32 }, rim = { 0, 0, 0.01 },
-        grain = { 1, 1, 1, 0 }, light = { 1, 0.919, 0.73 }, plate = { 0.147, 0.136, 0.138 },
-        text = { 0.92, 0.906, 0.877 }, dim = { 0.789, 0.758, 0.685 }, faint = { 0.618, 0.583, 0.502 }, btn = { 1, 0.919, 0.73 } },
-    C_SILVERMIST = { name = "Celestial: Silver Mist (gray night, silver stars)", style = "CELESTIAL", accent = "PLATINUM",
-        bg = { 0.063, 0.055, 0.077 }, border = { 0.406, 0.356, 0.492 }, rim = { 0, 0, 0.01 },
-        grain = { 1, 1, 1, 0 }, light = { 0.928, 0.946, 0.973 }, plate = { 0.173, 0.152, 0.209 },
-        text = { 0.904, 0.903, 0.916 }, dim = { 0.761, 0.768, 0.778 }, faint = { 0.587, 0.594, 0.606 }, btn = { 0.928, 0.946, 0.973 } },
-    C_EVENINGSTAR = { name = "Celestial: Evening Star (copper dusk, coral stars)", style = "CELESTIAL", accent = "CORAL",
-        bg = { 0.058, 0.04, 0.047 }, border = { 0.417, 0.339, 0.331 }, rim = { 0, 0, 0.01 },
-        grain = { 1, 1, 1, 0 }, light = { 1, 0.806, 0.753 }, plate = { 0.16, 0.123, 0.144 },
-        text = { 0.92, 0.887, 0.88 }, dim = { 0.789, 0.714, 0.694 }, faint = { 0.618, 0.534, 0.511 }, btn = { 1, 0.806, 0.753 } },
-    C_HONEYMOON = { name = "Celestial: Honey Moon (amber dusk, amber stars)", style = "CELESTIAL", accent = "AMBER",
-        bg = { 0.072, 0.05, 0.03 }, border = { 0.518, 0.354, 0.211 }, rim = { 0, 0, 0.01 },
-        grain = { 1, 1, 1, 0 }, light = { 1, 0.883, 0.685 }, plate = { 0.211, 0.144, 0.086 },
-        text = { 0.92, 0.893, 0.857 }, dim = { 0.789, 0.744, 0.668 }, faint = { 0.618, 0.567, 0.483 }, btn = { 1, 0.883, 0.685 } },
     C_OPALINE = { name = "Celestial: Opaline (milky night, rose stars)", style = "CELESTIAL", accent = "ROSE",
         bg = { 0.052, 0.059, 0.08 }, border = { 0.401, 0.386, 0.434 }, rim = { 0, 0, 0.01 },
         grain = { 1, 1, 1, 0 }, light = { 1, 0.766, 0.82 }, plate = { 0.147, 0.163, 0.214 },
@@ -1255,10 +1222,6 @@ ns.themes = {
         bg = { 0.03, 0.043, 0.041 }, border = { 0.313, 0.374, 0.302 }, rim = { 0, 0, 0.01 },
         grain = { 1, 1, 1, 0 }, light = { 0.829, 0.982, 0.667 }, plate = { 0.1, 0.129, 0.132 },
         text = { 0.891, 0.918, 0.869 }, dim = { 0.723, 0.782, 0.661 }, faint = { 0.544, 0.61, 0.475 }, btn = { 0.829, 0.982, 0.667 } },
-    C_ASHENSKY = { name = "Celestial: Ashen Sky (smoke gray, ember stars)", style = "CELESTIAL", accent = "EMBER",
-        bg = { 0.057, 0.052, 0.052 }, border = { 0.385, 0.356, 0.356 }, rim = { 0, 0, 0.01 },
-        grain = { 1, 1, 1, 0 }, light = { 0.978, 0.739, 0.649 }, plate = { 0.163, 0.151, 0.151 },
-        text = { 0.917, 0.882, 0.87 }, dim = { 0.78, 0.688, 0.654 }, faint = { 0.607, 0.506, 0.467 }, btn = { 0.978, 0.739, 0.649 } },
     C_PEARLMOON = { name = "Celestial: Pearl Moon (pale night, ivory stars)", style = "CELESTIAL", accent = "BONE",
         bg = { 0.063, 0.062, 0.069 }, border = { 0.427, 0.423, 0.414 }, rim = { 0, 0, 0.01 },
         grain = { 1, 1, 1, 0 }, light = { 0.968, 0.951, 0.892 }, plate = { 0.17, 0.17, 0.191 },
@@ -1275,10 +1238,6 @@ ns.themes = {
         bg = { 0.058, 0.026, 0.052 }, border = { 0.417, 0.284, 0.342 }, rim = { 0, 0, 0.01 },
         grain = { 1, 1, 1, 0 }, light = { 1, 0.703, 0.721 }, plate = { 0.16, 0.093, 0.155 },
         text = { 0.92, 0.869, 0.877 }, dim = { 0.789, 0.674, 0.682 }, faint = { 0.618, 0.49, 0.498 }, btn = { 1, 0.703, 0.721 } },
-    C_SAPPHIRE = { name = "Celestial: Sapphire Night (deep blue, azure stars)", style = "CELESTIAL", accent = "AZURE",
-        bg = { 0.025, 0.037, 0.08 }, border = { 0.279, 0.341, 0.462 }, rim = { 0, 0, 0.01 },
-        grain = { 1, 1, 1, 0 }, light = { 0.712, 0.874, 1 }, plate = { 0.09, 0.117, 0.214 },
-        text = { 0.868, 0.894, 0.92 }, dim = { 0.722, 0.743, 0.76 }, faint = { 0.518, 0.536, 0.55 }, btn = { 0.712, 0.874, 1 } },
     C_EMERALD = { name = "Celestial: Emerald Night (deep green, green stars)", style = "CELESTIAL", accent = "VERDANT",
         bg = { 0.02, 0.059, 0.033 }, border = { 0.171, 0.512, 0.285 }, rim = { 0, 0, 0.01 },
         grain = { 1, 1, 1, 0 }, light = { 0.753, 0.932, 0.753 }, plate = { 0.061, 0.184, 0.102 },
@@ -1406,10 +1365,6 @@ ns.themes = {
         grain = { 1, 1, 1, 0 }, light = { 1, 0.865, 0.78 }, plate = { 0.156, 0.117, 0.078 },
         text = { 0.953, 0.94, 0.927 }, dim = { 0.791, 0.749, 0.72 }, faint = { 0.62, 0.573, 0.541 }, btn = { 1, 0.879, 0.802 } },
     -- 14.0 (ideas 126-130, 222, 224-227): elements, moods, races, factions, more zones and dungeons
-    C_QUIET = { name = "Celestial: Quiet Night (calm blue, soft stars)", style = "CELESTIAL", accent = "PLATINUM",
-        bg = { 0.05, 0.06, 0.085 }, border = { 0.38, 0.44, 0.56 }, rim = { 0.013, 0.015, 0.021 },
-        grain = { 1, 1, 1, 0 }, light = { 0.92, 0.94, 0.97 }, plate = { 0.13, 0.156, 0.221 },
-        text = { 0.934, 0.94, 0.953 }, dim = { 0.759, 0.768, 0.783 }, faint = { 0.588, 0.597, 0.611 }, btn = { 0.928, 0.946, 0.973 } },
     C_CAMPFIRE = { name = "Celestial: Campfire Sky (cosy embers)", style = "CELESTIAL", accent = "EMBER",
         bg = { 0.065, 0.04, 0.035 }, border = { 0.5, 0.32, 0.24 }, rim = { 0.016, 0.01, 0.009 },
         grain = { 1, 1, 1, 0 }, light = { 0.975, 0.71, 0.61 }, plate = { 0.169, 0.104, 0.091 },
@@ -1506,9 +1461,9 @@ ns.fontOrder = { "GLASS", "BARLOW", "TITILLIUM", "RAJDHANI", "CHAKRA", "PLAY", "
                  "IMPERIAL", "CHRONICLE", "ROMAN", "MEDIEVAL", "ILLUMINED", "WARBAND", "KNIGHTLY", "READABLE", "DYSLEXIC", "CLASSIC" }
 
 ns.themeOrder = { "SMOKE", "FROSTED", "MIDNIGHT", "AURORA", "BLUSH", "EMERALD", "OCEAN", "SUNSET", "CRIMSON", "ORCHID", "GILDED",
-                  "GLACIER", "AMETHYST", "LAGOON", "HONEY", "STORM", "CORALREEF", "JADE", "NEBULA",
+                  "GLACIER", "LAGOON", "HONEY", "STORM", "CORALREEF", "NEBULA",
                   "SAPPHIRE", "RUBY", "TOPAZ", "PEARL", "OBSIDIAN", "MINTLEAF", "LAVENDER", "COPPER",
-                  "DEEPSEA", "BLOSSOM", "LIME", "INDIGO", "STEELBLUE", "MOCHA", "VOID",
+                  "BLOSSOM", "LIME", "INDIGO", "STEELBLUE", "MOCHA", "VOID",
                   "GRAPHITE", "NOIR", "CONTRAST", "MOONWELL", "ELWYNN", "WINTERSPRING", "RIVERGLADES", "ZEPHRAS", "S_LOVE", "S_DARKMOON", "HOLYLIGHT", "NATURE", "E_FIRE", "E_WATER", "E_EARTH", "E_AIR", "CALM", "BOLD", "GNOME", "FERALAS", "AZSHARA", "DUNMOROGH", "DUSTWALLOW", "BLACKFATHOM", "WAILING", "MARAUDON", "PORCELAIN", "LINEN", "MORNINGMIST",
                   "GCLASS",
                   "WARM", "DARK", "COLD", "FOREST", "BLOOD", "ARCANE", "SAND", "FORGE", "ROYAL", "ABYSS", "FEL", "BONE", "ONYX", "FCONTRAST",
@@ -1518,10 +1473,10 @@ ns.themeOrder = { "SMOKE", "FROSTED", "MIDNIGHT", "AURORA", "BLUSH", "EMERALD", 
                   "CLASS",
                   "C_POLARIS", "C_ECLIPSE", "C_BLUEHOUR", "C_ZENITH", "C_DESERT", "C_MOON", "C_BLOODMOON",
                   "C_AURORA", "C_WINTER", "C_COMET", "C_STARSTORM", "C_SOLSTICE", "C_VOID", "C_GROVE",
-                  "C_TIDES", "C_HARVEST", "C_CLEAR", "C_DAWN", "C_DUSK", "C_STARLIGHT", "C_REDPLANET",
-                  "C_GILDED", "C_SILVERMIST", "C_EVENINGSTAR", "C_HONEYMOON", "C_OPALINE", "C_DEEPSPACE", "C_FELSKY",
-                  "C_ASHENSKY", "C_PEARLMOON", "C_SPIRIT", "C_ARCANE", "C_NEBULA", "C_SAPPHIRE", "C_EMERALD",
-                  "C_CRYSTAL", "C_ASTROLABE", "C_CONTRAST", "C_NAXX", "C_HYJAL", "C_SHENDRALAS", "C_FELWOOD", "C_ASHENVALE", "C_LUNAR", "C_MIDSUMMER", "C_QUIET", "C_CAMPFIRE", "C_NIGHTELF", "C_UNDEAD", "C_SKYBORNE", "C_DUSKWOOD", "C_DARKSHORE", "C_MOONGLADE", "C_BLASTED", "C_SHADOWFANG", "C_DAYBREAK", "C_DAYMOON",
+                  "C_TIDES", "C_HARVEST", "C_DAWN", "C_DUSK", "C_STARLIGHT", "C_REDPLANET",
+                  "C_OPALINE", "C_DEEPSPACE", "C_FELSKY",
+                  "C_PEARLMOON", "C_SPIRIT", "C_ARCANE", "C_NEBULA", "C_EMERALD",
+                  "C_CRYSTAL", "C_ASTROLABE", "C_CONTRAST", "C_NAXX", "C_HYJAL", "C_SHENDRALAS", "C_FELWOOD", "C_ASHENVALE", "C_LUNAR", "C_MIDSUMMER", "C_CAMPFIRE", "C_NIGHTELF", "C_UNDEAD", "C_SKYBORNE", "C_DUSKWOOD", "C_DARKSHORE", "C_MOONGLADE", "C_BLASTED", "C_SHADOWFANG", "C_DAYBREAK", "C_DAYMOON",
                   "CCLASS" }
 ns.colors = {}
 
@@ -1557,7 +1512,121 @@ local function CelestialClassTheme()
 end
 -- Runic themes (11.8 to 11.10) and the Celestial theme that took each one's place in 11.11.
 ns.RUNIC_TO_CELESTIAL = { R_GRANITE = "C_POLARIS", R_BASALT = "C_ECLIPSE", R_SLATE = "C_BLUEHOUR", R_MARBLE = "C_ZENITH", R_SANDSTONE = "C_DESERT", R_MOONSTONE = "C_MOON", R_BLOODSTONE = "C_BLOODMOON", R_JADE = "C_AURORA", R_FROST = "C_WINTER", R_EMBER = "C_COMET", R_STORM = "C_STARSTORM", R_SUN = "C_SOLSTICE", R_VOID = "C_VOID", R_THORN = "C_GROVE", R_TIDE = "C_TIDES", R_EARTH = "C_HARVEST", R_SKY = "C_CLEAR", R_DAWN = "C_DAWN", R_DUSK = "C_DUSK", R_STAR = "C_STARLIGHT", R_IRON = "C_REDPLANET", R_GOLD = "C_GILDED", R_SILVER = "C_SILVERMIST", R_COPPER = "C_EVENINGSTAR", R_AMBER = "C_HONEYMOON", R_OPAL = "C_OPALINE", R_OBSIDIAN = "C_DEEPSPACE", R_FEL = "C_FELSKY", R_ASH = "C_ASHENSKY", R_BONE = "C_PEARLMOON", R_SPIRIT = "C_SPIRIT", R_ARCANE = "C_ARCANE", R_RUBY = "C_NEBULA", R_SAPPHIRE = "C_SAPPHIRE", R_EMERALD = "C_EMERALD", R_CRYSTAL = "C_CRYSTAL", R_ANCIENT = "C_ASTROLABE", RCLASS = "CCLASS" }
-function ns.CelestialFor(key) return ns.RUNIC_TO_CELESTIAL[key] or key end
+function ns.CelestialFor(key) return ns.RetiredTheme(ns.RUNIC_TO_CELESTIAL[key] or key) end
+-- (14.0) Eleven look-alike themes retired, each for its near twin. ns.RetiredTheme maps a key; saved keys
+-- move at login (ns.MigrateRetiredThemes, every profile and the account's own lists), imported profiles and
+-- packs as they come in, and /fgui theme <old name> finds the twin.
+ns.RETIRED_THEMES = {
+    C_QUIET = "C_MOON", C_SILVERMIST = "C_MOON", C_HONEYMOON = "C_DESERT", C_CLEAR = "C_BLUEHOUR",
+    C_SAPPHIRE = "C_BLUEHOUR", C_ASHENSKY = "C_COMET", C_EVENINGSTAR = "C_DAWN", C_GILDED = "C_HARVEST",
+    AMETHYST = "ORCHID", JADE = "FERALAS", DEEPSEA = "OCEAN",
+}
+-- (their names, for the chat line and /fgui theme; their own accent, so an untouched accent follows the twin)
+ns.RETIRED_THEME_NAMES = {
+    C_QUIET = "Celestial: Quiet Night", C_SILVERMIST = "Celestial: Silver Mist", C_HONEYMOON = "Celestial: Honey Moon",
+    C_CLEAR = "Celestial: Clear Night", C_SAPPHIRE = "Celestial: Sapphire Night", C_ASHENSKY = "Celestial: Ashen Sky",
+    C_EVENINGSTAR = "Celestial: Evening Star", C_GILDED = "Celestial: Gilded Sky",
+    AMETHYST = "Glass: Amethyst", JADE = "Glass: Jade", DEEPSEA = "Glass: Deep sea",
+}
+local RETIRED_ACCENT = { C_QUIET = "PLATINUM", C_SILVERMIST = "PLATINUM", C_HONEYMOON = "AMBER", C_CLEAR = "AZURE",
+    C_SAPPHIRE = "AZURE", C_ASHENSKY = "EMBER", C_EVENINGSTAR = "CORAL", C_GILDED = "GOLD",
+    AMETHYST = "ORCHID", JADE = "VERDANT", DEEPSEA = "TEAL" }
+function ns.RetiredTheme(key) return (type(key) == "string" and ns.RETIRED_THEMES[key]) or key end
+-- A { theme, accent } pair (or a profile's theme and accent): the twin, and its accent if the old one's own was kept.
+local function RetirePair(t, ki, ka)
+    local old = t[ki]
+    local new = ns.RetiredTheme(old)
+    if new == old then return nil end
+    t[ki] = new
+    if t[ka] == nil or t[ka] == RETIRED_ACCENT[old] then t[ka] = ns.themes[new] and ns.themes[new].accent or t[ka] end
+    return old, new
+end
+local function RetireList(list)                              -- keys in order: mapped, no repeats
+    if type(list) ~= "table" then return end
+    local seen, out = {}, {}
+    for _, k in ipairs(list) do
+        k = ns.RetiredTheme(k)
+        if not seen[k] then seen[k] = true; out[#out + 1] = k end
+    end
+    for i = #list, 1, -1 do list[i] = nil end
+    for i, k in ipairs(out) do list[i] = k end
+end
+local function RetireKeys(t, how)                            -- a table keyed by theme ("add": minutes summed; "drop": gone)
+    if type(t) ~= "table" then return end
+    for old, new in pairs(ns.RETIRED_THEMES) do
+        local v = t[old]
+        if v ~= nil then
+            t[old] = nil
+            if how == "add" then t[new] = (tonumber(t[new]) or 0) + (tonumber(v) or 0)
+            elseif how ~= "drop" and t[new] == nil then t[new] = v end
+        end
+    end
+end
+-- One profile (saved or just imported). Returns the old and new key when its own theme moved.
+function ns.MigrateRetiredProfile(p)
+    if type(p) ~= "table" then return nil end
+    local old, new = RetirePair(p, "theme", "accent")
+    p.themeHome, p.themeRuleWorn = ns.RetiredTheme(p.themeHome), ns.RetiredTheme(p.themeRuleWorn)
+    p.themeBeforeSeason = ns.RetiredTheme(p.themeBeforeSeason)
+    if type(p.themeBefore) == "table" then RetirePair(p.themeBefore, 1, 2) end
+    if type(p.themeBeforeRule) == "table" then RetirePair(p.themeBeforeRule, 1, 2) end
+    RetireList(p.recentThemes)
+    RetireList(p.favoriteThemes)
+    for _, field in ipairs({ "placeThemes", "windowThemes" }) do
+        if type(p[field]) == "table" then for k, v in pairs(p[field]) do p[field][k] = ns.RetiredTheme(v) end end
+    end
+    if type(p.themeRuleList) == "table" then
+        for _, rule in ipairs(p.themeRuleList) do if type(rule) == "table" then rule.theme = ns.RetiredTheme(rule.theme) end end
+    end
+    RetireKeys(p.themeBright)
+    RetireKeys(p.themeNotes)
+    return old, new
+end
+-- At login: every profile, every character's own theme, the account's hidden themes and minutes worn. A move of
+-- a profile's or a character's own theme is kept (root.retiredMoves) until that character logs in and is told.
+function ns.MigrateRetiredThemes(root)
+    if type(root) ~= "table" then return end
+    local moves = type(root.retiredMoves) == "table" and root.retiredMoves or {}
+    if type(root.profiles) == "table" then
+        for name, p in pairs(root.profiles) do
+            local old, new = ns.MigrateRetiredProfile(p)
+            if old and not root.retiredThemesTold then moves["p:" .. tostring(name)] = { old, new } end
+        end
+    end
+    if type(root.charThemes) == "table" then
+        for who, pair in pairs(root.charThemes) do
+            local old, new
+            if type(pair) == "table" then old, new = RetirePair(pair, 1, 2) end
+            if old and not root.retiredThemesTold then moves["c:" .. tostring(who)] = { old, new } end
+        end
+    end
+    RetireKeys(root.hiddenThemes, "drop")
+    RetireKeys(root.themeUse, "add")
+    root.retiredMoves = (not root.retiredThemesTold and next(moves)) and moves or nil
+end
+-- The chat line, once per account: this character's own theme (or its profile's) was moved.
+function ns:RetiredThemeNote()
+    local root = ns.root
+    local moves = type(root) == "table" and not root.retiredThemesTold and root.retiredMoves
+    if type(moves) ~= "table" then return nil end
+    local m = moves["c:" .. ns:CharKey()] or moves["p:" .. tostring(ns.profile)]
+    if type(m) ~= "table" then return nil end
+    root.retiredThemesTold, root.retiredMoves = true, nil
+    ns:Print("%s was retired in 14.0; you now wear %s, its near twin.", ns:Tr(ns.RETIRED_THEME_NAMES[m[1]] or tostring(m[1])), ns:ThemeName(m[2], "plain"))
+    return m[1], m[2]
+end
+-- /fgui theme <a retired theme's name or key>: its twin's key, and the old key.
+function ns.RetiredByName(text)
+    local q = tostring(text or ""):lower():gsub(":", " "):gsub("%s+", " "):gsub("^ ", ""):gsub(" $", "")
+    if q == "" then return nil end
+    for old, name in pairs(ns.RETIRED_THEME_NAMES) do
+        local full = name:lower():gsub(":", " "):gsub("%s+", " ")
+        local short = full:match("^%S+ (.+)$")
+        local tr = ns.Tr and ns:Tr(name):lower():gsub(":", " "):gsub("%s+", " ") or full
+        if q == old:lower() or q == full or q == tr or q == short then return ns.RETIRED_THEMES[old], old end
+    end
+    return nil
+end
 
 -- Color for a role ("bg", "border", "text", ...). With alpha it returns four values, so use it as the LAST argument.
 local PANES = { bg = true, bg2 = true, bg3 = true, bg4 = true }
@@ -1816,6 +1885,7 @@ end
 -- `accent`: one to put on instead of the theme's own (going back). Returns what Retheme does: false when
 -- a /reload is still needed (Retheme says so), nil for a theme that does not exist.
 function ns:UseTheme(key, accent)
+    key = ns.RetiredTheme(key)                                  -- (14.0: a retired theme's key puts on its twin)
     local t = key and ns.themes[key]
     if not (t and ns.db) then return nil end
     local was = ns.db.theme or "SMOKE"
@@ -1825,6 +1895,7 @@ function ns:UseTheme(key, accent)
     ns.NoteRecentTheme(key)
     if ns.NoteHomeTheme then ns:NoteHomeTheme() end
     if ns.NoteCharTheme then ns.NoteCharTheme() end          -- (14.0) a character with a theme of its own keeps this one
+    if ns.NoteThemeSource and not ns.placeSwitching then ns:NoteThemeSource("own") end      -- (14.0) your choice (ThemeReason.lua)
     return ns:Retheme()
 end
 -- The theme "Back" would return to, or nil (none yet, deleted since, or the one in use).
@@ -1952,11 +2023,13 @@ function ns:CheckSeason(month, day)
         if ns.db.theme ~= key then
             if not (cur and cur.season) then ns.db.themeBeforeSeason = ns.db.theme end
             ns.db.theme, ns.db.accent = key, ns.themes[key].accent or ns.db.accent
+            if ns.NoteThemeSource then ns:NoteThemeSource("season", key) end           -- (14.0) ThemeReason.lua
         end
     elseif ns.db.themeBeforeSeason then
         if cur and cur.season and ns.themes[ns.db.themeBeforeSeason] then
             ns.db.theme = ns.db.themeBeforeSeason
             ns.db.accent = ns.themes[ns.db.theme].accent or ns.db.accent
+            if ns.NoteThemeSource then ns:NoteThemeSource(nil) end
         end
         ns.db.themeBeforeSeason = nil
     end
@@ -2156,7 +2229,8 @@ function ns:FillDefaults(profile)
         profile.theme, profile.accent, profile.fontStyle = "SMOKE", "AZURE", "GLASS"
     end
     for _, stale in ipairs({ "fadeMicro", "ownFont", "modernFont", "hideGryphons", "squareMinimap", "hudPos", "bagGrid",
-                             "classColorHealth", "darkFrames", "castBar", "buffs", "bags" }) do
+                             "classColorHealth", "darkFrames", "castBar", "buffs", "bags",
+                             "themeHideLookalikes" }) do      -- (14.0: the look-alikes were retired, see ns.RETIRED_THEMES)
         profile[stale] = nil
     end
     if type(profile.classColors) ~= "table" then profile.classColors = {} end
@@ -2264,6 +2338,7 @@ function ns:InitDB()
     ns.root, ns.profile = root, name
     ns.db = ns:FillDefaults(root.profiles[name])
     if ns.MigrateBagSections(ns.db) then ns.bagSectionsMoved = true end      -- (told after login: ns:BagSectionsNote)
+    if ns.MigrateRetiredThemes then ns.MigrateRetiredThemes(root) end       -- (14.0) retired themes to their twins (told after login)
     -- Does this client refuse add-ons any buff/debuff data during combat? Remembered once found out.
     if root.aurasLocked == nil then
         local ok, _, _, _, toc = pcall(GetBuildInfo)
@@ -3105,6 +3180,7 @@ f:SetScript("OnEvent", function(_, event, name)
             ns:Print("Leaving some jobs to your other add-ons (%s). |cffffff00/fgui check|r lists which; |cffffff00/fgui conflicts off|r makes Fantasy Glass UI do them anyway.", table.concat(names, ", "))
         end
         ns:BagSectionsNote()                                -- (once, if this profile's bag sections were just switched on)
+        if ns.RetiredThemeNote then ns:RetiredThemeNote() end   -- (14.0) once per account, if your theme was retired for its twin
         if ns.BaganatorTip then ns:BaganatorTip() end       -- (BagWindow.lua: once per account, where to find the bag slots)
         -- swing timers switched off again: give Blizzard's own swing bars back
         if not ns.db.swingTimer and ns.db.swingCVarWasOn then
@@ -3292,6 +3368,9 @@ function ns:ThemeCommand(text)
     elseif (text:lower() == "used" or text:lower():match("^used%s")) and ns.ThemeUsedCommand then   -- (14.0) your most worn themes, local only
         ns:ThemeUsedCommand(text:match("^%S+%s+(.-)%s*$"))
         return nil
+    elseif text:lower() == "why" and ns.ThemeWhyCommand then           -- (14.0) why this theme is on (ThemeReason.lua)
+        ns:ThemeWhyCommand()
+        return nil
     elseif text:lower() == "week" and ns.ThemeOfWeek then              -- (14.0) the theme of the week
         key = ns.ThemeOfWeek()
         if not key then return nil end
@@ -3300,6 +3379,13 @@ function ns:ThemeCommand(text)
             return key
         end
         ns:UseTheme(key)
+    elseif ns.RetiredByName(text) then                               -- (14.0) a retired theme's name: its twin, and why
+        local old
+        key, old = ns.RetiredByName(text)
+        ns:Print("%s was retired in 14.0; %s is its near twin.", ns:Tr(ns.RETIRED_THEME_NAMES[old]), ns:ThemeName(key, "plain"))
+        if key == (ns.db.theme or "SMOKE") then return key end
+        ns:UseTheme(key)
+        if ns.NoteThemeSource then ns:NoteThemeSource("own", "week") end
     else
         local few
         key, few = ns:ThemeByName(text)
@@ -3428,6 +3514,7 @@ ns.helpLines = {
     { "/fgui chattabs", "make a Loot tab and a Whispers tab" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui theme why", "why the theme in use is on (a holiday, a rule, the place, this character or your choice), and what follows it" },
     { "/fgui windowtheme bags <theme>", "the bag window (or quests: the quest log) in another theme of your family; off: your theme again" },
     { "/fgui bubblezone", "no chat bubbles in the place you stand (again to stop; a name: that place; \"list\": the list)" },
     { "/fgui themerules", "the theme rules in their order, which one holds now, and why" },
