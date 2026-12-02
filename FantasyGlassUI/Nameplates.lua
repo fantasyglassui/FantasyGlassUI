@@ -29,7 +29,39 @@ function ns.PlateAuraLift()
     return math.max(16, ns.PlateNameGap() + math.ceil(pd.nameSize * 1.25) + 2)
 end
 function ns.PlateLevelSlot()                                  -- room for "60" or "??", and the gap before the bar
-    return 3 + math.ceil(ns.PlateDesign().nameSize * 1.3)
+    return ns.PlateSideGap() + math.ceil(ns.PlateDesign().nameSize * 1.3)
+end
+-- (14.0) Marks on nameplates (Starcut ideas 162-180), ns.db.plateMarks: small diamonds on the two points of
+-- your target's bar (hollow ones on your focus's), a gem for an elite or a rare, the raid marker in a diamond,
+-- a notch where "execute" begins, friendly plates a little slimmer and pets' plates shorter.
+function ns.PlateMarksOn() return ns.db and ns.db.plateMarks ~= false or false end
+-- How far from the bar's end the level (left) and whatever stands at the right begin: clear of the diamonds on its points.
+function ns.PlateSideGap() return ns.PlateMarksOn() and 8 or 3 end
+-- The gem beside an elite's or a rare's bar, as the diamond portraits say it: the tone of the gem and of the
+-- rim round it (an elite's in the theme's ring color, a rare's silver, a rare elite's silver in gold, a boss's gold).
+function ns.PlateGem(classification)
+    if type(classification) ~= "string" or ns:IsSecret(classification) then return nil end
+    if classification ~= "elite" and classification ~= "rare" and classification ~= "rareelite" and classification ~= "worldboss" then return nil end
+    return ns.StarcutRingLook(classification)
+end
+-- What stands right of the bar, in a row: the gem, then the raid marker, then the resource text.
+-- Returns where the gem's and the marker's middles are, and where the text begins.
+function ns.PlateTray(gem, raid)
+    local x = ns.PlateSideGap()
+    local gemX, raidX
+    if gem then gemX = x + 7; x = x + 16 end
+    if raid then raidX = x + 10; x = x + 22 end
+    return gemX, raidX, x
+end
+-- How much a plate's bar is drawn in from the game's: a friendly unit's a little slimmer, a pet's shorter.
+function ns.PlateShapeFor(foe, pet)
+    return pet and 14 or 0, ((not foe) and 2 or 0) + (pet and 1 or 0)
+end
+-- Where "execute" begins, as a share of health: the same as the execute line on the target frame, and shown
+-- only while that is switched on (0: no notch).
+function ns.PlateExecutePct()
+    if not (ns.db and ns.db.executeLine and ns.PlateMarksOn()) then return 0 end
+    return math.max(1, math.min(99, math.floor(tonumber(ns.db.executePct) or 20)))
 end
 
 ns:NewModule("nameplates", function()
@@ -53,6 +85,14 @@ ns:NewModule("nameplates", function()
     -- another around the level badge (both called selectedBorder). Those are hidden; the game still
     -- shows and hides them, so we read that and turn our own thin rims to the accent color instead.
     local plates = setmetatable({}, { __mode = "k" })        -- unit frame -> was it selected last time we looked
+    local PlateMarks                                         -- (14.0: made below; your target's plate is marked from here too)
+    -- (14.0) A bar color fitted to the theme, its meaning kept (ns.ThemeBar, as the unit frames do): only on a
+    -- bar of ours on a real plate, only a color that can be read, and never with color-blind safe colors.
+    local function Fit(own, r, g, b)
+        if rawget(own, "suiThemed") ~= true or type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number"
+            or Secret(r) or Secret(g) or Secret(b) or not ns.ThemeBar or (ns.ColorVision and ns:ColorVision()) then return r, g, b end
+        return ns.ThemeBar(r, g, b)
+    end
     -- The rim round the bar (Starcut: its edge line): the accent on your target; otherwise, with
     -- "threat on the edge" on, the threat color (11.14: a tank sees which mob is slipping); otherwise plain.
     function ns.PlateEdge(bar, badge, selected)
@@ -115,6 +155,8 @@ ns:NewModule("nameplates", function()
         plates[uf] = selected
         lit[uf] = selected or nil
         ns.PlateEdge(bar, badge, selected)
+        local unit = rawget(uf, "unit") or uf.unit
+        if PlateMarks and type(unit) == "string" then pcall(PlateMarks, uf, unit) end       -- (14.0: the diamonds on its points)
     end
 
     -- (13.5.11) Our bar takes the game's bar color as it is now, when the two differ.
@@ -127,6 +169,7 @@ ns:NewModule("nameplates", function()
             pcall(own.SetStatusBarColor, own, r, g, b)
             return
         end
+        r, g, b = Fit(own, r, g, b)
         local okO, r0, g0, b0 = pcall(own.GetStatusBarColor, own)
         if okO and type(r0) == "number" and not Secret(r0) and math.abs(r0 - r) < 0.01 and math.abs(g0 - g) < 0.01
             and math.abs(b0 - b) < 0.01 then return end
@@ -162,6 +205,7 @@ ns:NewModule("nameplates", function()
         if own.bg then own.bg:SetVertexColor(0.04, 0.04, 0.05, 0.9) end
         ns:AddBorder(own, 0, 0, 0, 1)
         own.scFrame = true                                   -- (14.0: cut with "Starcut on frames only" too)
+        own.suiThemed = true                                 -- (14.0: its colors lean to the theme)
         ns:StarcutStyleBar(own, false)
         bar.suiOwn = own
         local okMM, lo, hi = pcall(bar.GetMinMaxValues, bar)
@@ -169,11 +213,11 @@ ns:NewModule("nameplates", function()
         local okV, v = pcall(bar.GetValue, bar)
         if okV then pcall(own.SetValue, own, v) end
         local okC, r, g, b = pcall(bar.GetStatusBarColor, bar)
-        if okC and type(r) == "number" then pcall(own.SetStatusBarColor, own, r, g, b) end
+        if okC and type(r) == "number" then pcall(own.SetStatusBarColor, own, Fit(own, r, g, b)) end
         if hooksecurefunc then
             hooksecurefunc(bar, "SetMinMaxValues", function(_, a, z) pcall(own.SetMinMaxValues, own, a, z) end)
             hooksecurefunc(bar, "SetValue", function(_, x) pcall(own.SetValue, own, x) end)
-            hooksecurefunc(bar, "SetStatusBarColor", function(_, cr, cg, cb) pcall(own.SetStatusBarColor, own, cr, cg, cb) end)
+            hooksecurefunc(bar, "SetStatusBarColor", function(_, cr, cg, cb) pcall(own.SetStatusBarColor, own, Fit(own, cr, cg, cb)) end)
             -- where the game shows only a name (friendly plates), its bar is hidden: ours goes with it
             hooksecurefunc(bar, "Show", function() own:Show() end)
             hooksecurefunc(bar, "Hide", function() own:Hide() end)
@@ -300,7 +344,7 @@ ns:NewModule("nameplates", function()
             uf.suiLevel = t
         end
         t:ClearAllPoints()
-        t:SetPoint("RIGHT", bar, "LEFT", -3, 0)
+        t:SetPoint("RIGHT", bar, "LEFT", -ns.PlateSideGap(), 0)
         -- (13.5.1) no level where the bar is not drawn (a name-only plate, a bar of no width): there is
         -- nothing for it to stand beside, and the name is where it would land
         if type(unit) ~= "string" or Secret(unit) or not BarDrawn(bar) then t:SetText(""); return end
@@ -491,6 +535,13 @@ ns:NewModule("nameplates", function()
             b.cd = cd
         end
         ns:AddBorder(b, 0, 0, 0, 1)
+        -- (14.0) how many times it is on them, and Starcut's cut corners
+        local top = CreateFrame("Frame", nil, b)
+        top:SetAllPoints()
+        top:SetFrameLevel((b:GetFrameLevel() or 1) + 5)
+        b.count = ns:NewText(top, 9, "RIGHT")
+        b.count:SetPoint("BOTTOMRIGHT", 1, 0)
+        if ns.StarcutAura then ns:StarcutAura(b, { icon = b.icon, cooldown = b.cd, count = b.count, numbers = true, frames = true }) end
         x.auras[i] = b
         return b
     end
@@ -518,6 +569,9 @@ ns:NewModule("nameplates", function()
                     if not shown then shown = pcall(function() b.cd:SetCooldown(a.expirationTime - a.duration, a.duration) end) end
                     if shown then b.cd:Show() else b.cd:Hide() end
                 end
+                local apps = a.applications
+                if b.count then b.count:SetText((not Secret(apps) and type(apps) == "number" and apps > 1) and apps or "") end
+                if ns.StarcutAuraLook then ns.StarcutAuraLook(b, a, true, pd.auraMine == false and ns.AuraIsMine(a), true) end
                 b:Show()
                 end
             end
@@ -626,11 +680,26 @@ ns:NewModule("nameplates", function()
     -- same choice the unit frames follow). It has its own small frame on each plate, so it works
     -- whether or not casts and debuffs on plates are switched on, and on friendly plates too.
     local healthTexts = setmetatable({}, { __mode = "k" })
+    -- (14.0) Starcut: the health text on a small dark plate, so it reads on a bar of any color
+    local function HealthPlate(h, on)
+        local p = rawget(h, "suiPlate")
+        on = on and ns.PlateMarksOn() and ns.StarcutFrames() and ns.PlateDesign().healthPos ~= "OFF" or false
+        if on and not p then
+            p = h:CreateTexture(nil, "BACKGROUND")
+            p:SetTexture(ns.MEDIA .. "starcut\\bar_mask")
+            p:SetPoint("TOPLEFT", h.text, "TOPLEFT", -5, 1)
+            p:SetPoint("BOTTOMRIGHT", h.text, "BOTTOMRIGHT", 5, -1)
+            p:SetVertexColor(0.02, 0.02, 0.04, 0.5)
+            h.suiPlate = p
+        end
+        if p then p:SetShown(on) end
+    end
     local function WriteHealth(h)
-        if not h.suiUnit or not ns.db.plateHealth or not BarDrawn(rawget(h, "suiHome")) then h.text:SetText(""); return end
+        if not h.suiUnit or not ns.db.plateHealth or not BarDrawn(rawget(h, "suiHome")) then h.text:SetText(""); HealthPlate(h, false); return end
         local ok, gone = pcall(function() return UnitIsDeadOrGhost(h.suiUnit) end)
-        if ok and ns.Is(gone, true) then h.text:SetText(""); return end
+        if ok and ns.Is(gone, true) then h.text:SetText(""); HealthPlate(h, false); return end
         if ns.SetHealthText then ns.SetHealthText(h.text, h.suiUnit) end
+        HealthPlate(h, true)
     end
     -- Resource percentage beside the bar, for units that have a resource (most beasts have none). Whether
     -- a unit has one can only be told while its amounts are readable. A plate that first appears in
@@ -749,6 +818,28 @@ ns:NewModule("nameplates", function()
         q:SetPoint("RIGHT", q.suiBar, "LEFT", -(ns.PlateLevelSlot() + 16), 0)
         q.text:SetText(tostring(left))
         q.left = left
+        -- (14.0) the quest sign in a diamond, like the other marks
+        local marks = ns.PlateMarksOn()
+        if marks and not rawget(q, "dia") then
+            q.dia = q:CreateTexture(nil, "BACKGROUND")
+            q.dia:SetTexture(ns.MEDIA .. "starcut\\diamond")
+            q.dia:SetSize(15, 15)
+            q.dia:SetPoint("CENTER", q.icon, "CENTER", 0, 0)
+            q.dia:SetVertexColor(0.04, 0.04, 0.06, 0.94)
+            q.ring = q:CreateTexture(nil, "BORDER")
+            q.ring:SetTexture(ns.MEDIA .. "starcut\\ring")
+            q.ring:SetSize(17, 17)
+            q.ring:SetPoint("CENTER", q.icon, "CENTER", 0, 0)
+            ns:Paint(q.ring, "SetVertexColor", "@scRing", 1)
+            q.glyph = q:CreateTexture(nil, "ARTWORK")
+            q.glyph:SetSize(9, 9)
+            q.glyph:SetPoint("CENTER", q.icon, "CENTER", 0, 0)
+            if ns.BadgeGlyph then ns.BadgeGlyph(q.glyph, "quest") end
+        end
+        if rawget(q, "dia") then
+            q.dia:SetShown(marks); q.ring:SetShown(marks); q.glyph:SetShown(marks)
+        end
+        q.icon:SetAlpha(marks and 0 or 1)
         q:Show()
     end
     ns.plateQuestTest = { PlateQuest = PlateQuest, marks = questMarks }
@@ -867,6 +958,226 @@ ns:NewModule("nameplates", function()
     end
     ns.PlateName = PlateName
 
+    -- (14.0) Marks on a plate. They hang on our own bar (never on the game's frames), so they go wherever it
+    -- goes and are hidden with it. Whatever the game hides about the unit in a fight shows no mark.
+    local SCM = ns.MEDIA .. "starcut\\"
+    local function UnitIs(unit, other)
+        local ok, same = pcall(UnitIsUnit, unit, other)
+        return ok and ns.Yes(same)
+    end
+    local function IsPet(unit)
+        local okO, other = pcall(UnitIsOtherPlayersPet, unit)
+        if okO and ns.Yes(other) then return true end
+        local okP, player = pcall(UnitIsPlayer, unit)
+        local okC, controlled = pcall(UnitPlayerControlled, unit)
+        if not (okP and okC) or Secret(player) or player then return false end
+        return ns.Yes(controlled)
+    end
+    -- a friendly unit's bar a little slimmer, a pet's shorter: ours is drawn in from the game's
+    local function PlateShape(uf, unit)
+        if not Usable(uf) then return end
+        local hb = HealthBar(uf)
+        local own = type(hb) == "table" and rawget(hb, "suiOwn")
+        if not own then return end
+        local dx, dy = 0, 0
+        if ns.PlateMarksOn() and type(unit) == "string" and not Secret(unit) then dx, dy = ns.PlateShapeFor(Foe(unit), IsPet(unit)) end
+        local key = dx .. ":" .. dy
+        if (rawget(own, "suiShape") or "0:0") == key then return end
+        own.suiShape = key
+        own:ClearAllPoints()
+        if dx == 0 and dy == 0 then
+            own:SetAllPoints(hb)
+        else
+            own:SetPoint("TOPLEFT", hb, "TOPLEFT", dx, -dy)
+            own:SetPoint("BOTTOMRIGHT", hb, "BOTTOMRIGHT", -dx, dy)
+        end
+    end
+    local function Diamond(layer, drawLayer, file, size, bar, point, x)
+        local t = layer:CreateTexture(nil, drawLayer)
+        t:SetTexture(SCM .. file)
+        t:SetSize(size, size)
+        t:SetPoint("CENTER", bar, point, x or 0, 0)
+        t:Hide()
+        return t
+    end
+    local function MakeMarks(bar)
+        local m = { tips = {}, rings = {} }
+        local layer = CreateFrame("Frame", nil, bar)
+        layer:SetAllPoints()
+        layer:SetFrameLevel((bar.GetFrameLevel and bar:GetFrameLevel() or 1) + 5)
+        m.layer = layer
+        for i, side in ipairs({ "LEFT", "RIGHT" }) do
+            local dark = Diamond(layer, "BACKGROUND", "diamond", 11, bar, side)
+            dark:SetVertexColor(0, 0, 0, 0.9)
+            local fill = Diamond(layer, "ARTWORK", "diamond", 8, bar, side)
+            ns:Paint(fill, "SetVertexColor", "@accent", 1)
+            m.tips[i * 2 - 1], m.tips[i * 2] = dark, fill
+            m.rings[i] = Diamond(layer, "OVERLAY", "ring", 14, bar, side)
+        end
+        m.gem2 = Diamond(layer, "BACKGROUND", "diamond", 14, bar, "RIGHT")
+        m.gemDark = Diamond(layer, "BORDER", "diamond", 12, bar, "RIGHT")
+        m.gemDark:SetVertexColor(0, 0, 0, 0.9)
+        m.gem = Diamond(layer, "ARTWORK", "diamond", 9, bar, "RIGHT")
+        m.raidBg = Diamond(layer, "BACKGROUND", "diamond", 20, bar, "RIGHT")
+        m.raidBg:SetVertexColor(0.04, 0.04, 0.06, 0.94)
+        m.raidRing = Diamond(layer, "BORDER", "ring", 22, bar, "RIGHT")
+        ns:Paint(m.raidRing, "SetVertexColor", "@scRing", 1)
+        m.raidIcon = layer:CreateTexture(nil, "ARTWORK")
+        m.raidIcon:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
+        m.raidIcon:SetSize(11, 11)
+        m.raidIcon:SetPoint("CENTER", m.raidBg, "CENTER", 0, 0)
+        m.raidIcon:Hide()
+        bar.suiMarks = m
+        return m
+    end
+    -- the notch where "execute" begins: a bar of no color the same size as ours, filled to that share, carries
+    -- the notch at its fill's end (so nothing about the plate's size or the unit's health is asked)
+    local function ExecuteMark(bar, m)
+        local ok, ex = pcall(CreateFrame, "StatusBar", nil, bar)
+        if not ok or type(ex) ~= "table" then return nil end
+        ex:SetAllPoints(bar)
+        ex:SetFrameLevel((bar.GetFrameLevel and bar:GetFrameLevel() or 1) + 2)
+        ex:SetStatusBarTexture(ns.FLAT)
+        ex:SetStatusBarColor(0, 0, 0, 0)
+        ex:SetMinMaxValues(0, 100)
+        local fill = ex:GetStatusBarTexture()
+        if type(fill) ~= "table" then return nil end
+        local dark = ex:CreateTexture(nil, "ARTWORK")
+        dark:SetTexture(ns.FLAT)
+        dark:SetWidth(4)
+        dark:SetPoint("TOP", fill, "TOPRIGHT", 0, 0)
+        dark:SetPoint("BOTTOM", fill, "BOTTOMRIGHT", 0, 0)
+        dark:SetVertexColor(0, 0, 0, 0.75)
+        local notch = ex:CreateTexture(nil, "OVERLAY")
+        notch:SetTexture(ns.FLAT)
+        notch:SetWidth(2)
+        notch:SetPoint("TOP", fill, "TOPRIGHT", 0, 0)
+        notch:SetPoint("BOTTOM", fill, "BOTTOMRIGHT", 0, 0)
+        notch:SetVertexColor(1, 1, 1, 0.95)
+        m.exec = ex
+        return ex
+    end
+    PlateMarks = function(uf, unit)
+        if not Usable(uf) then return end
+        local hb = HealthBar(uf)
+        local bar = type(hb) == "table" and rawget(hb, "suiOwn")
+        if not bar or not bar.CreateTexture then return end
+        local m = rawget(bar, "suiMarks")
+        local on = ns.PlateMarksOn() and type(unit) == "string" and not Secret(unit)
+        if not on and not m then return end
+        m = m or MakeMarks(bar)
+        -- your target: a filled diamond in the accent on each point; your focus: a hollow one
+        local target = on and (plates[uf] == true or UnitIs(unit, "target")) or false
+        local focus = on and UnitIs(unit, "focus") or false
+        for _, t in ipairs(m.tips) do t:SetShown(target) end
+        for _, t in ipairs(m.rings) do
+            t:SetShown(focus)
+            if focus then t:SetVertexColor(ns.StarcutTone("silver")) end
+        end
+        m.shown = (target and "target" or "") .. (focus and "focus" or "")
+        -- your target's bar glows in the accent (Starcut)
+        local glow = bar.sc and bar.sc.glow
+        if type(glow) == "table" and glow.SetVertexColor then
+            local lit = target and ns.StarcutFrames() and BarDrawn(bar)
+            if lit then
+                local okW, w = pcall(bar.GetWidth, bar)
+                local okH, h = pcall(bar.GetHeight, bar)
+                lit = okW and okH and type(w) == "number" and type(h) == "number" and not Secret(w) and not Secret(h) and w > 1 and h > 0
+                if lit then
+                    ns.StarcutGlowFit(bar, w, h)
+                    local a = ns.theme.accent
+                    glow:SetVertexColor(a[1], a[2], a[3], 0.7)
+                    glow:Show()
+                end
+            end
+            if not lit and m.glowOn then glow:Hide() end
+            m.glowOn = lit or nil
+        end
+        -- an elite's or a rare's gem, then the raid marker in its diamond, right of the bar
+        local tone, second
+        if on then
+            local okC, class = pcall(UnitClassification, unit)
+            if okC then tone, second = ns.PlateGem(class) end
+        end
+        local idx
+        if on and GetRaidTargetIndex then
+            local okI, got = pcall(GetRaidTargetIndex, unit)
+            if okI and type(got) == "number" and not Secret(got) then idx = got end
+        end
+        local gemX, raidX, pad = ns.PlateTray(tone ~= nil, idx ~= nil)
+        m.gem:SetShown(tone ~= nil); m.gemDark:SetShown(tone ~= nil); m.gem2:SetShown(second ~= nil)
+        if tone then
+            for _, t in ipairs({ m.gem, m.gemDark, m.gem2 }) do t:ClearAllPoints(); t:SetPoint("CENTER", bar, "RIGHT", gemX, 0) end
+            m.gem:SetVertexColor(ns.StarcutTone(tone))
+            if second then m.gem2:SetVertexColor(ns.StarcutTone(second)) end
+        end
+        m.gemTone = tone
+        if idx and SetRaidTargetIconTexture and pcall(SetRaidTargetIconTexture, m.raidIcon, idx) then
+            m.raidBg:ClearAllPoints(); m.raidBg:SetPoint("CENTER", bar, "RIGHT", raidX, 0)
+            m.raidRing:ClearAllPoints(); m.raidRing:SetPoint("CENTER", bar, "RIGHT", raidX, 0)
+        else
+            idx = nil
+        end
+        m.raidBg:SetShown(idx ~= nil); m.raidRing:SetShown(idx ~= nil); m.raidIcon:SetShown(idx ~= nil)
+        -- the game's own marker steps back while ours is up (and comes back where the game hides which it is)
+        local gr = uf.RaidTargetFrame
+        if type(gr) == "table" and gr.SetAlpha then
+            if idx then
+                if not rawget(gr, "suiKilled") then ns:Kill(gr) end
+            elseif rawget(gr, "suiKilled") then
+                ns:Unkill(gr)
+            end
+        end
+        -- the resource text begins after them
+        local plate = uf.GetParent and uf:GetParent()
+        local h = type(plate) == "table" and healthTexts[plate]
+        if h and h.power and rawget(h, "suiPad") ~= pad then
+            h.suiPad = pad
+            h.power:ClearAllPoints()
+            h.power:SetPoint("LEFT", h, "RIGHT", pad, 0)
+        end
+        -- where "execute" begins, on a unit you can attack
+        local pct = on and rawget(uf, "suiFoe") == true and ns.PlateExecutePct() or 0
+        if pct > 0 and not m.exec then ExecuteMark(bar, m) end
+        if m.exec then
+            m.exec:SetShown(pct > 0)
+            if pct > 0 and m.execPct ~= pct then m.exec:SetValue(pct); m.execPct = pct end
+        end
+        return m
+    end
+    ns.PlateMarks, ns.PlateShape = PlateMarks, PlateShape
+    local function EveryPlate(fn)
+        if not C_NamePlate.GetNamePlates then return 0 end
+        local n = 0
+        for _, plate in ipairs(C_NamePlate.GetNamePlates()) do
+            local uf = plate.UnitFrame
+            local unit = uf and (rawget(uf, "unit") or uf.unit)
+            if type(unit) == "string" and not Secret(unit) then pcall(fn, plate, uf, unit); n = n + 1 end
+        end
+        return n
+    end
+    -- the switch or the execute share changed: every plate on screen again
+    function ns:ApplyPlateMarks()
+        local n = EveryPlate(function(plate, uf, unit)
+            PlateShape(uf, unit)
+            PlateLevel(uf, unit)
+            PlateMarks(uf, unit)
+            PlateQuest(plate, uf, unit)
+        end)
+        if ns.RefreshPlateHealth then ns:RefreshPlateHealth() end
+        return n
+    end
+    do
+        local mk = CreateFrame("Frame")
+        for _, e in ipairs({ "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED", "RAID_TARGET_UPDATE", "UNIT_CLASSIFICATION_CHANGED" }) do
+            pcall(mk.RegisterEvent, mk, e)
+        end
+        mk:SetScript("OnEvent", ns:Guard("Nameplate marks", function()
+            EveryPlate(function(_, uf, unit) PlateMarks(uf, unit) end)
+        end))
+        ns:OnFrameStyle(function() EveryPlate(function(_, uf, unit) PlateMarks(uf, unit) end); if ns.RefreshPlateHealth then ns:RefreshPlateHealth() end end)
+    end
+
     -- (13.5.1) our bar on a unit frame was shown again or resized: its level and its plate's health
     -- text are written afresh (or blanked, if the bar is not drawn)
     function ns.PlateBarChanged(uf)
@@ -970,6 +1281,8 @@ ns:NewModule("nameplates", function()
                 PlateHealth(plate, uf, unit)
                 pcall(PlateName, plate, uf, unit)
                 pcall(PlateQuest, plate, uf, unit)
+                pcall(PlateShape, uf, unit)                   -- (14.0)
+                pcall(PlateMarks, uf, unit)
             end
         elseif event == "NAME_PLATE_UNIT_REMOVED" then
             local plate = C_NamePlate.GetNamePlateForUnit(unit)
@@ -977,6 +1290,7 @@ ns:NewModule("nameplates", function()
             if plate and healthTexts[plate] then PlateHealth(plate, plate.UnitFrame, nil) end
             if plate and plateNames[plate] then pcall(PlateName, plate, plate.UnitFrame, nil) end
             if plate and questMarks[plate] then questMarks[plate]:Hide() end
+            if plate and plate.UnitFrame then pcall(PlateMarks, plate.UnitFrame, nil) end      -- (14.0: its marks go with the unit)
         elseif C_NamePlate.GetNamePlates then
             for _, plate in ipairs(C_NamePlate.GetNamePlates()) do
                 if plate.UnitFrame then Color(plate.UnitFrame) end

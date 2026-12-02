@@ -19,9 +19,10 @@ local groups = {
         { "ufThemeBars",    "Bars in the theme's colors" },
         { "ufLowHealth",    "Low health tint" },
         { "starcutFramesOnly", "Starcut on frames only" },
-        { "starcutMotion",  "Starcut animations" },
+        { "starcutMotion",  "Starcut animations" },        { "starcutAuras",   "Starcut buffs and debuffs" },
         { "starcutControls", "Starcut on buttons and switches" },
-        { "ufForecast",     "Incoming heals and shields on frames" },
+        { "ufForecast",     "Incoming heals and shields on frames" },        { "frameBadges",    "Signs in diamonds on group frames" },
+        { "plateMarks",     "Marks on nameplates" },
         { "raidFrames",     "Raid frames" },
         { "powerText",      "Resource % on frames & nameplates" },
         { "healthNumbers",  "Health as numbers, not %" },
@@ -316,6 +317,8 @@ local groups = {
         { "tweakSelfCast", "Auto self-cast" },
         { "tweakPlateRange", "Nameplates from further away" },
         { "tweakPlateStack", "Stacking nameplates" },
+        { "tweakPlateTarget", "Larger nameplate on my target" },
+        { "tweakPlateDim", "Fainter nameplates off my target" },
         { "tweakCameraFollow", "Camera stays where you turn it" },
         { "tweakWeather", "Clear weather" },
         { "tweakBgFps", "Lower frame rate when tabbed out" },
@@ -405,6 +408,9 @@ local DESC = {
     ufLowHealth   = "A health bar takes a red wash as it runs low, stronger the lower it gets. It works in a fight too.",
     starcutFramesOnly = "Only your unit, party and raid frames and the nameplates wear the Starcut look. Buttons, bag slots, windows, tooltips and the other bars go back to their plain boxes.",
     starcutMotion = "Short animations on the Starcut diamonds: a shine across your target's diamond when you pick a new target, a sparkle on a new level, a pulse when a fight starts and a flash on a ready check. \"Reduce motion\" turns them off as well.",
+    starcutAuras  = "With the Starcut frame style, buff and debuff icons are cut at the corners with a fine rim: a debuff's in the color of what removes it, your own in your accent color. The time left sits on a small plate, the stack count in a diamond, a boss's debuff is larger and wears a crown, and on an enemy the debuffs that are not yours are a little darker. Long rows wrap under each other.",
+    frameBadges   = "Party frames and raid frames show role, raid assistant, ready check, summon, resurrection, another phase, dead and offline as small signs in diamonds, and AFK or DND on a small plate. An offline player's bar turns gray, threat and anything you can remove color the bar's rim, and party frames fade when out of range.",
+    plateMarks    = "Your target's nameplate gets a small diamond on each point of its bar and a glow, your focus's a hollow one. Elites and rares wear a gem, the raid marker sits in a diamond, quest mobs get a diamond sign, and the health text gets a dark plate. Friendly nameplates are a little slimmer, pets' shorter, and bar colors lean toward your theme. With the execute line switched on, a notch shows where execute begins.",
     ufFocusTarget = "A small frame for whatever your focus is targeting, like the target's target frame. It appears only while your focus has a target.",
     chatHighlight = "When someone else says your character's name in say, yell, party, raid, guild or a channel, the name is picked out in a bright color. Whispers are left alone.",
     chatNameSound = "Also plays the whisper sound when your name is said (at most once every three seconds). Needs \"Chat: highlight my name\".",
@@ -478,6 +484,8 @@ local DESC = {
     tweakSelfCast = "A helpful spell cast with no friendly target lands on you instead of asking for a target. A game setting: switching this off puts back what it was. Presets never change this.",
     tweakPlateRange = "Shows nameplates out to 41 yards, the furthest the game allows, so you see enemies before they reach you. It never shortens a longer distance. A game setting: switching this off puts back what it was. Presets never change this.",
     tweakPlateStack = "Nameplates stack above each other instead of overlapping, so in a crowd each one can be read and clicked. A game setting: switching this off puts back what it was. Presets never change this.",
+    tweakPlateTarget = "Your target's nameplate is drawn larger than the others, so it stands out in a crowd. It never makes it smaller than you had it. A game setting: switching this off puts back what it was. Presets never change this.",
+    tweakPlateDim = "Nameplates that are not your target are drawn fainter while you have a target. A game setting: switching this off puts back what it was. Presets never change this.",
     tweakCameraFollow = "The camera no longer swings back behind your character on its own while you move. A game setting: switching this off puts back what it was. Presets never change this.",
     tweakWeather = "Turns rain, snow and sandstorms down to nothing, for a clearer view and a steadier frame rate. A game setting: switching this off puts back what it was. Presets never change this.",
     tweakBgFps = "Holds the game to 30 frames a second while it is in the background, so your computer runs cooler and quieter. A game setting: switching this off puts back what it was. Presets never change this.",
@@ -665,7 +673,7 @@ local DESC = {
 local NO_PRESET = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRank = true, tipLevel = true, tipFaction = true, tipPvP = true, tipHealthBar = true, tipTarget = true, tipRole = true, tipFriend = true, tipHealth = true, tipCombatHide = true,
                     totemBar = true, acceptShared = true, hideRaidManager = true, healthNumbers = true, powerNumbers = true, xpNumbers = true, bagSecMine = true, bagSecUpgrades = true, bagSecSets = true, bagSecBoE = true, bagSecMats = true, bagSecConsumables = true, bagSecRecipes = true,
                     mailButton = true, mailRulesOn = true, mailCloth = true, mailLeather = true, mailOre = true, mailHerbs = true, mailCooking = true, mailElemental = true, mailEnchanting = true, mailGems = true, mailPotions = true,
-                    pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, starcutMotion = true, barEngine = true, fishingMode = true, raidGraphics = true, autoCombatLog = true, combatLogDungeons = true, restockOn = true, talkingHeadHide = true, talkingHeadMove = true, starcutControls = true, starcutMinimap = true,
+                    pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, starcutMotion = true, starcutAuras = true, frameBadges = true, plateMarks = true, barEngine = true, fishingMode = true, raidGraphics = true, autoCombatLog = true, combatLogDungeons = true, restockOn = true, talkingHeadHide = true, talkingHeadMove = true, starcutControls = true, starcutMinimap = true,
                     chatSpam = true, bossShot = true, barTexture = true, rounded = true, autoQuest = true,       -- look options and anything that acts for you
                     barHotkeys = true, barMacroNames = true, barButtonStates = true, barReadyFlash = true, barTextPlates = true, ufForecast = true, quietErrors = true, snapPanels = true, chatNameSound = true,
                     repFollow = true, gossipOne = true, repairGuild = true, clock12 = true, clockServer = true, tooltipIDs = true,
@@ -674,7 +682,7 @@ local NO_PRESET = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildR
                     setsFollowSpec = true, whisperInvite = true, whisperInviteAll = true, declineDuels = true, meterAuto = true,
                     lootBindSolo = true, autoRoleCheck = true, combatAlert = true,
                     tweakCamera = true, tweakErrorVoice = true, tweakBgSound = true, tweakScreenshot = true,
-                    tweakAutoLoot = true, tweakLootMouse = true, tweakSelfCast = true, tweakPlateRange = true, tweakPlateStack = true, tweakCameraFollow = true, tweakWeather = true, tweakBgFps = true, tweakTutorials = true, tweakProfanity = true, tweakMusic = true, tweakAmbience = true, tweakDeathGrey = true, tweakGlow = true }
+                    tweakAutoLoot = true, tweakLootMouse = true, tweakSelfCast = true, tweakPlateRange = true, tweakPlateStack = true, tweakPlateTarget = true, tweakPlateDim = true, tweakCameraFollow = true, tweakWeather = true, tweakBgFps = true, tweakTutorials = true, tweakProfanity = true, tweakMusic = true, tweakAmbience = true, tweakDeathGrey = true, tweakGlow = true }
 local MINIMAL = {
     unitFrames = true, ufParty = true, ufBoss = true, launcher = true, minimapPlanner = true, minimapGold = true, mirrorBars = true, raidFrames = true, playerCast = true, auraBars = true, xpBar = true, nameplates = true,
     actionBars = true, cooldownText = true, minimap = true, infobar = true, questTracker = true, questLog = true, windows = true,
@@ -730,7 +738,7 @@ local NEEDS = {
     tipPvP = "playerTips", tipHealthBar = "playerTips", tipRole = "playerTips", tipFriend = "playerTips", tipHealth = "playerTips",
     tipCombatHide = "playerTips", tipGuildRank = "tooltip", tipTarget = "tooltip", tipHeader = "tooltip",
     barButtonStates = "actionBars", barReadyFlash = "actionBars", barTextPlates = "actionBars", ufForecast = "unitFrames", ufLowHealth = "unitFrames",
-    questRewards = "questTracker", bubbleNames = "chatBubbles", bubbleMotion = "chatBubbles", bubbleNameGlow = "chatBubbles", bubbleQuietRepeats = "chatBubbles", bubbleBossBig = "chatBubbles", bubbleCombatQuiet = "chatBubbles", bubbleKeywords = "chatBubbles", bubbleCalls = "chatBubbles", bubbleLetters = "chatBubbles", bubbleMarkers = "chatBubbles", bubbleFriends = "chatBubbles", bubbleLanguage = "chatBubbles", bubbleOwnBar = "chatBubbles", bubbleShapes = "chatBubbles", bubbleEmoteIcons = "chatBubbles", bubbleTarget = "chatBubbles", bubbleSound = "chatBubbles", bubbleRepeatCount = "chatBubbles", bubbleClassName = "chatBubbles", bubbleEmoteSoft = "chatBubbles", bubbleIgnored = "chatBubbles", bubbleHideCombat = "chatBubbles", bubbleHideRaid = "chatBubbles", bubbleHideCity = "chatBubbles", ufThemeBars = "unitFrames", chatButtons = "chat", starcutFramesOnly = "unitFrames", starcutMotion = "unitFrames", starcutControls = "unitFrames", starcutMinimap = "minimap",
+    questRewards = "questTracker", bubbleNames = "chatBubbles", bubbleMotion = "chatBubbles", bubbleNameGlow = "chatBubbles", bubbleQuietRepeats = "chatBubbles", bubbleBossBig = "chatBubbles", bubbleCombatQuiet = "chatBubbles", bubbleKeywords = "chatBubbles", bubbleCalls = "chatBubbles", bubbleLetters = "chatBubbles", bubbleMarkers = "chatBubbles", bubbleFriends = "chatBubbles", bubbleLanguage = "chatBubbles", bubbleOwnBar = "chatBubbles", bubbleShapes = "chatBubbles", bubbleEmoteIcons = "chatBubbles", bubbleTarget = "chatBubbles", bubbleSound = "chatBubbles", bubbleRepeatCount = "chatBubbles", bubbleClassName = "chatBubbles", bubbleEmoteSoft = "chatBubbles", bubbleIgnored = "chatBubbles", bubbleHideCombat = "chatBubbles", bubbleHideRaid = "chatBubbles", bubbleHideCity = "chatBubbles", ufThemeBars = "unitFrames", chatButtons = "chat", starcutFramesOnly = "unitFrames", starcutMotion = "unitFrames", starcutControls = "unitFrames", starcutMinimap = "minimap", starcutAuras = "unitFrames", frameBadges = "unitFrames", plateMarks = "nameplates",
     bagSecMine = "bagWindow", bagSecUpgrades = "bagWindow", bagSecSets = "bagWindow", bagSecBoE = "bagWindow",
     bagSecMats = "bagWindow", bagSecConsumables = "bagWindow", bagSecRecipes = "bagWindow",
 }
@@ -781,15 +789,15 @@ end
 local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRank = true, tipLevel = true, tipFaction = true, tipPvP = true, tipHealthBar = true, tipTarget = true, tipRole = true, tipFriend = true, tipHealth = true, tipCombatHide = true,
                   madeByTip = true, acceptShared = true, hideRaidManager = true, healthNumbers = true, powerNumbers = true, xpNumbers = true, bagSecMine = true, bagSecUpgrades = true, bagSecSets = true, bagSecBoE = true, bagSecMats = true, bagSecConsumables = true, bagSecRecipes = true,
                   mailButton = true, mailRulesOn = true, mailCloth = true, mailLeather = true, mailOre = true, mailHerbs = true, mailCooking = true, mailElemental = true, mailEnchanting = true, mailGems = true, mailPotions = true,
-                  pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, starcutMotion = true, barButtonStates = true, barReadyFlash = true, barTextPlates = true, ufForecast = true, holidayJobs = true, speakAlerts = true, questRewards = true, themeByPlace = true, combatLogDungeons = true, bagSetMark = true, auraFilter = true, recentMates = true, groupNotices = true, barHotkeys = true, barMacroNames = true, clock12 = true, clockServer = true, snapPanels = true, bagBoE = true, bagJunkIcon = true, speechNotes = true, starcutControls = true, starcutMinimap = true,
+                  pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, starcutMotion = true, barButtonStates = true, barReadyFlash = true, barTextPlates = true, ufForecast = true, starcutAuras = true, frameBadges = true, plateMarks = true, holidayJobs = true, speakAlerts = true, questRewards = true, themeByPlace = true, combatLogDungeons = true, bagSetMark = true, auraFilter = true, recentMates = true, groupNotices = true, barHotkeys = true, barMacroNames = true, clock12 = true, clockServer = true, snapPanels = true, bagBoE = true, bagJunkIcon = true, speechNotes = true, starcutControls = true, starcutMinimap = true,
                   tooltipIDs = true, tipHeader = true, tooltipExtras = true, itemCounts = true, repairGuild = true, chatNameSound = true, plateHealth = true,
                   powerText = true, infobarExtras = true, autoSell = true, autoRepair = true,
                   tweakCamera = true, tweakErrorVoice = true, tweakBgSound = true, tweakScreenshot = true,
-                  tweakAutoLoot = true, tweakLootMouse = true, tweakSelfCast = true, tweakPlateRange = true, tweakPlateStack = true, tweakCameraFollow = true, tweakWeather = true, tweakBgFps = true, tweakTutorials = true, tweakProfanity = true, tweakMusic = true, tweakAmbience = true, tweakDeathGrey = true, tweakGlow = true,
+                  tweakAutoLoot = true, tweakLootMouse = true, tweakSelfCast = true, tweakPlateRange = true, tweakPlateStack = true, tweakPlateTarget = true, tweakPlateDim = true, tweakCameraFollow = true, tweakWeather = true, tweakBgFps = true, tweakTutorials = true, tweakProfanity = true, tweakMusic = true, tweakAmbience = true, tweakDeathGrey = true, tweakGlow = true,
                   meterAuto = true, whisperInviteAll = true, minimapPlanner = true, minimapGold = true, goldAuctionPanel = true, chatButtons = true }
 ns.featureInstant = INSTANT
 function ns:ApplyInstant()                                   -- redraw whatever those switches show
-    for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "GoldAuctionApplySwitch", "ApplyChatButtons", "ApplyStarcutScope", "ApplyButtonLook", "RefreshBarExtras", "ApplyStarcutControls" }) do
+    for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "GoldAuctionApplySwitch", "ApplyChatButtons", "ApplyStarcutScope", "ApplyButtonLook", "RefreshBarExtras", "ApplyStarcutControls", "ApplyStarcutAuras", "ApplyFrameBadges", "ApplyPlateMarks" }) do
         if ns[fn] then pcall(ns[fn], ns) end
     end
 end
