@@ -697,6 +697,98 @@ ns.ufPortraitTest = UpdatePortrait
 ------------------------------------------------------------------------------------------
 -- Updates
 ------------------------------------------------------------------------------------------
+-- (14.0, idea 172) A shield on the health bar: what absorbs damage on the unit, laid on where its health ends, in
+-- the theme's light color. The amount goes straight to a bar of our own (the game may hide it in a fight), and
+-- that bar starts at the edge of the health bar's fill, so nothing has to be read to place it. It runs the
+-- health bar's length at most and is cut to the bar's points under Starcut. Off with ufAbsorbs = false.
+local function AbsorbMake(f)
+    local hp = f.health
+    local a = CreateFrame("StatusBar", nil, hp)
+    a:SetStatusBarTexture(ns.BAR or ns.FLAT)
+    ns:Paint(a:GetStatusBarTexture(), "SetVertexColor", "@light", 0.55)
+    a:SetMinMaxValues(0, 1); a:SetValue(0)
+    a:SetFrameLevel(hp:GetFrameLevel() + 1)
+    if hp.SetClipsChildren then pcall(hp.SetClipsChildren, hp, true) end     -- (never past the bar's end)
+    hp:HookScript("OnSizeChanged", function(_, w, h) if type(w) == "number" then a:SetSize(w, h) end end)
+    f.absorb = a
+    return a
+end
+local function AbsorbPlace(f, a)
+    local hp = f.health
+    local rev = hp.GetReverseFill and ns.Yes(hp:GetReverseFill()) or false
+    if rawget(a, "rev") ~= rev or not rawget(a, "placed") then
+        local fill = hp:GetStatusBarTexture()
+        a:ClearAllPoints()
+        if rev then a:SetPoint("TOPRIGHT", fill, "TOPLEFT", 0, 0)
+        else a:SetPoint("TOPLEFT", fill, "TOPRIGHT", 0, 0) end
+        local w, h = hp:GetWidth(), hp:GetHeight()
+        if type(w) == "number" then a:SetSize(w, h) end
+        if a.SetReverseFill then a:SetReverseFill(rev) end
+        a.rev, a.placed = rev, true
+    end
+    local cut = rawget(hp, "sc") ~= nil and hp.sc.dark:IsShown() or false       -- (Starcut: the health bar is cut to points)
+    if cut and not rawget(a, "scMask") and ScMask then a.scMask = ScMask(a, "bar_mask", hp, 0) end
+    if rawget(a, "scMask") then ScMasked(a:GetStatusBarTexture(), a.scMask, cut) end
+    local file = ns.BAR or ns.FLAT                                       -- (the family's own bar, after a theme change)
+    if rawget(a, "barFile") ~= file then a:SetStatusBarTexture(file); a.barFile = file end
+end
+local function UpdateAbsorb(f)
+    local a = rawget(f, "absorb")
+    if not (ns.db.ufAbsorbs ~= false and UnitGetTotalAbsorbs) then if a then a:Hide() end return end
+    a = a or AbsorbMake(f)
+    local u = f.unit
+    pcall(AbsorbPlace, f, a)
+    local ok = pcall(function()
+        a:SetMinMaxValues(0, UnitHealthMax(u))
+        a:SetValue(UnitGetTotalAbsorbs(u) or 0)
+    end)
+    a:SetShown(ok)
+end
+
+-- (14.0, idea 175) Low health: the health bar takes a red wash as it runs low, stronger as it falls (from a third
+-- left), and none on a dead unit. The game works the color out from the hidden health itself when asked with a
+-- color curve, so this holds in a fight; where it cannot, the readable numbers are used. Off with ufLowHealth = false.
+ns.LOW_HEALTH = { { 0, 0.42 }, { 0.20, 0.30 }, { 0.35, 0 }, { 1, 0 } }    -- (share of health, strength of the wash)
+function ns.LowHealthTint(share)
+    if type(share) ~= "number" then return 0 end
+    local pts = ns.LOW_HEALTH
+    if share <= pts[1][1] then return pts[1][2] end
+    for i = 2, #pts do
+        local a, b = pts[i - 1], pts[i]
+        if share <= b[1] then return a[2] + (b[2] - a[2]) * (share - a[1]) / (b[1] - a[1]) end
+    end
+    return pts[#pts][2]
+end
+local lowCurve
+local function LowCurve()
+    if lowCurve == nil then
+        lowCurve = false
+        pcall(function()
+            local c = C_CurveUtil.CreateColorCurve()
+            if c.SetType and Enum and Enum.LuaCurveType and Enum.LuaCurveType.Linear then c:SetType(Enum.LuaCurveType.Linear) end
+            for _, p in ipairs(ns.LOW_HEALTH) do c:AddPoint(p[1], CreateColor(1, 0.12, 0.08, p[2])) end
+            lowCurve = c
+        end)
+    end
+    return lowCurve or nil
+end
+local function UpdateLowHealth(f)
+    local t = rawget(f, "lowTint")
+    if not t then return end
+    local u = f.unit
+    if ns.db.ufLowHealth == false or ns.Yes(UnitIsDeadOrGhost(u)) or ns.Is(UnitIsConnected(u), false) then t:Hide(); return end
+    local curve = UnitHealthPercent and LowCurve()
+    if curve and pcall(function()
+        local c = UnitHealthPercent(u, true, curve)
+        t:SetVertexColor(c:GetRGBA())
+    end) then t:Show(); return end
+    local hp, max = UnitHealth(u), UnitHealthMax(u)
+    if ns:IsSecret(hp) or ns:IsSecret(max) or type(hp) ~= "number" or type(max) ~= "number" or max <= 0 then t:Hide(); return end
+    t:SetVertexColor(1, 0.12, 0.08, ns.LowHealthTint(hp / max))
+    t:Show()
+end
+ns.ufUpdateAbsorb, ns.ufUpdateLowHealth = UpdateAbsorb, UpdateLowHealth
+
 local function UpdateHealth(f)
     if f.showcase == true then return end
     local u = f.unit
@@ -704,6 +796,7 @@ local function UpdateHealth(f)
         f.health:SetMinMaxValues(0, UnitHealthMax(u))
         ns:SetBar(f.health, UnitHealth(u))
     end)
+    pcall(UpdateAbsorb, f); pcall(UpdateLowHealth, f)
     if not f.pct then return end
     local ok, state = pcall(function()
         if ns.Is(UnitIsConnected(u), false) then return ns.OfflineWord() end
@@ -1308,7 +1401,7 @@ end
 local UNIT_EVENTS = {
     "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_POWER_UPDATE", "UNIT_MAXPOWER", "UNIT_DISPLAYPOWER",
     "UNIT_NAME_UPDATE", "UNIT_LEVEL", "UNIT_FACTION", "UNIT_CONNECTION",
-    "UNIT_PORTRAIT_UPDATE", "UNIT_MODEL_CHANGED", "UNIT_AURA",
+    "UNIT_PORTRAIT_UPDATE", "UNIT_MODEL_CHANGED", "UNIT_AURA", "UNIT_ABSORB_AMOUNT_CHANGED",
 }
 local CAST_EVENTS = {
     "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_INTERRUPTED",
@@ -1318,6 +1411,8 @@ local CAST_EVENTS = {
 local function OnEvent(self, event, _, ...)
     if event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" or event == "UNIT_CONNECTION" then
         UpdateHealth(self)
+    elseif event == "UNIT_ABSORB_AMOUNT_CHANGED" then
+        pcall(UpdateAbsorb, self)
     elseif event == "UNIT_POWER_UPDATE" or event == "UNIT_MAXPOWER" or event == "UNIT_DISPLAYPOWER" then
         UpdatePower(self)
         if self.combo then self.combo.Update() end
@@ -1416,6 +1511,13 @@ local function CreateUnit(key, unit, w, h, opt)
 
     f.health = NewBar(f)
     if (opt.power or 0) > 0 then f.power = NewBar(f) end
+    do                                                       -- (14.0) the low-health wash, cut with the bar under Starcut
+        local t = f.health:CreateTexture(nil, "ARTWORK", nil, 3)
+        t:SetAllPoints(); t:SetTexture(ns.FLAT); t:Hide()
+        f.lowTint = t
+        f.health.scAlso = rawget(f.health, "scAlso") or {}
+        table.insert(f.health.scAlso, t)
+    end
 
     if opt.portrait then
         local p = CreateFrame("Frame", nil, f)

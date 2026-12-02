@@ -11448,6 +11448,67 @@ try("14.0: bars take a little of the theme and keep their meaning; off gives the
     end
     ns.db.ufThemeBars, ns.style = was, style
 end)
+try("14.0: each family wears its own bar texture; the plain one otherwise", function()
+    if type(ns.BarFileFor) ~= "function" then error("no ns.BarFileFor") end
+    local want = { GLASS = "bar_glass.tga", FANTASY = "bar_fantasy.tga", CELESTIAL = "bar_celestial.tga" }
+    for st, file in pairs(want) do if ns.BarFileFor(st) ~= file then error(st .. ": " .. tostring(ns.BarFileFor(st))) end end
+    if ns.BarFileFor(nil) ~= "bar.tga" or ns.BarFileFor("ODD") ~= "bar.tga" then error("an unknown family should take the plain bar") end
+end)
+try("14.0: shields and the low-health wash are on by default; the wash grows as health falls and is gone above a third", function()
+    if ns.defaults.ufAbsorbs ~= true or ns.defaults.ufLowHealth ~= true then error("both should default on") end
+    if type(ns.LowHealthTint) ~= "function" then error("no ns.LowHealthTint") end
+    for _, share in ipairs({ 1, 0.8, 0.5, 0.35 }) do if ns.LowHealthTint(share) ~= 0 then error("a wash at " .. share) end end
+    if math.abs(ns.LowHealthTint(0) - 0.42) > 1e-6 or math.abs(ns.LowHealthTint(0.2) - 0.30) > 1e-6 then error("the curve's points moved") end
+    local last = 1
+    for i = 0, 35 do
+        local a = ns.LowHealthTint(i / 100)
+        if a > last + 1e-9 or a < 0 or a > 1 then error("not falling as health rises, at " .. i .. "%") end
+        last = a
+    end
+    if ns.LowHealthTint(nil) ~= 0 then error("no number should give no wash") end
+    if type(ns.ufUpdateAbsorb) ~= "function" or type(ns.ufUpdateLowHealth) ~= "function" then error("no frame updates") end
+end)
+try("14.0: proc glows: the button's spell (or its macro's) and a glow that comes and goes", function()
+    local engine = ns.engine
+    if not (engine and type(engine.ActionSpell) == "function" and type(engine.ProcGlow) == "function") then error("no proc glow") end
+    local wasInfo, wasMacro = env.GetActionInfo, env.GetMacroSpell
+    local ok, err = pcall(function()
+        env.GetActionInfo = function(a)
+            if a == 1 then return "spell", 123 elseif a == 2 then return "macro", 5 else return "item", 6948 end
+        end
+        env.GetMacroSpell = function(id) if id == 5 then return 77 end end
+        if engine.ActionSpell(1) ~= 123 then error("a spell's own id") end
+        if engine.ActionSpell(2) ~= 77 then error("a macro's spell") end
+        if engine.ActionSpell(3) ~= nil then error("an item has no proc") end
+        local b = newmock()
+        engine.ProcGlow(b, true)
+        if rawget(b, "fgProcOn") ~= true or not rawget(b, "fgProc") then error("the glow should show") end
+        engine.ProcGlow(b, false)
+        if rawget(b, "fgProcOn") ~= false then error("the glow should go") end
+    end)
+    env.GetActionInfo, env.GetMacroSpell = wasInfo, wasMacro
+    if not ok then error(err, 0) end
+end)
+try("14.0: /fgui themecheck measures every built-in theme as tests/theme_quality.py does, and all pass", function()
+    if type(ns.ThemeCheck) ~= "function" or type(ns.ThemeCheckCommand) ~= "function" then error("no theme check") end
+    if ns:ThemeCheck("NO_SUCH_THEME") ~= nil then error("a theme that does not exist") end
+    for _, key in ipairs(ns.themeOrder) do
+        local t = ns.themes[key]
+        if t and t.accent ~= "CLASS" and not t.custom then
+            local r = ns:ThemeCheck(key)
+            if not r then error(key .. ": no result") end
+            if #r.rows ~= 3 then error(key .. ": three measures expected") end
+            if not r.ok then
+                for _, row in ipairs(r.rows) do if not row.ok then error(key .. ": " .. row.kind .. " " .. string.format("%.2f", row.ratio)) end end
+                error(key .. ": looks like " .. tostring(r.twin) .. " (" .. tostring(r.twinDist) .. ")")
+            end
+            if not r.twin then error(key .. ": no theme of its family to compare with") end
+        end
+    end
+    local r = ns:ThemeCheckCommand("")
+    if not (r and r.key == (ns.db.theme or "SMOKE")) then error("no name: the theme in use") end
+    if ns:ThemeCheckCommand("zzzz no theme zzzz") ~= nil then error("a name that fits none") end
+end)
 try("13.5.23: chat bubbles: readable words, the channel in the rim, a class mark, a pop, no undrawable letters", function()
     if type(ns.StyleBubble) ~= "function" or type(ns.BubbleDrawable) ~= "function" then error("no bubble hooks") end
     -- letters no font can draw are taken out; others stay

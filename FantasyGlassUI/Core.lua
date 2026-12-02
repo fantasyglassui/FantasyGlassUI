@@ -420,6 +420,8 @@ ns.defaults = {
     themeByPlace     = false,
     ufFocusTarget    = true,        -- a small frame for what your focus is targeting
     ufThemeBars      = true,        -- (14.0) health and power bars lean a little toward the theme, their meaning kept
+    ufAbsorbs        = true,        -- (14.0) shields on the health bar, in the theme's light color
+    ufLowHealth      = true,        -- (14.0) a red wash on a health bar that runs low
     starcutFramesOnly = false,      -- (14.0) Starcut on the frames and nameplates only: buttons, bag slots, windows and other bars keep their box
     starcutMotion = true,           -- (14.0) Starcut's short animations: a shine across the diamond on a new target, a sparkle on a level, a pulse on entering a fight
     chatHighlight    = true,        -- pick out your name when someone else says it in chat
@@ -1896,9 +1898,14 @@ function ns:ApplyTheme()
     else
         ns.LOOKFONT, ns.LOOKTITLEFONT, ns.LOOKFLAGS = nil, nil, nil
     end
-    ns.BAR = ns.db.barTexture and (ns.MEDIA .. ((ns.style == "GLASS") and "bar_glass.tga" or "bar.tga")) or ns.FLAT
+    ns.BAR = ns.db.barTexture and (ns.MEDIA .. ns.BarFileFor(ns.style)) or ns.FLAT
     if ns.ApplySharedMedia then pcall(ns.ApplySharedMedia, ns) end        -- (a font or bar texture chosen from another add-on)
 end
+
+-- (14.0, idea 171) Each family's own bar: frosted on Glass, hammered metal on Fantasy, starlight on Celestial
+-- (tools/bars_family.py).
+ns.BAR_FILES = { GLASS = "bar_glass.tga", FANTASY = "bar_fantasy.tga", CELESTIAL = "bar_celestial.tga" }
+function ns.BarFileFor(style) return ns.BAR_FILES[style or ""] or "bar.tga" end
 
 -- Change theme, accent or lettering on the spot. Returns false when a reload is still needed
 -- (switching between the glass and fantasy families rebuilds panels differently).
@@ -3226,6 +3233,7 @@ ns.helpLines = {
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
     { "/fgui themerules", "the theme rules in their order, which one holds now, and why" },
+    { "/fgui themecheck [name]", "how readable a theme is (yours if no name), its accent, and the theme of its family most like it" },
     { "/fgui heard", "the last 20 lines said nearby, with the time" },
     { "/fgui heard <word>", "only the lines said nearby with that word (\"copy\": all of them in a window to copy)" },
     { "/fgui bubbles", "hide every chat bubble until you type it again (subtle, normal or loud: a preset)" },
@@ -3374,6 +3382,7 @@ ns.toolCommands = {
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
     themerules = function() ns:ThemeRulesCommand() end,           -- (14.0) ThemeRules.lua
+    themecheck = function(t) ns:ThemeCheckCommand(t) end,         -- (14.0) ThemeEditor.lua
     heard = function(t) ns:ShowHeard(t) end,
     bubbles = function(t) ns:BubblesCommand(t) end,
     execute = function(t) ns:ExecuteCommand(t) end,
