@@ -2166,7 +2166,7 @@ Z = {
     "The two opacity settings apply to glass themes; fantasy panels are always solid.": "两项不透明度设置适用于玻璃主题；奇幻面板始终不透明。",
     "Consumables split into Potions and elixirs, Food and drink, Scrolls and Bandages.": "消耗品分为药水与药剂、食物与饮料、卷轴和绷带。",
     "Ore, stone and bars are sent to the character typed beside \"Ore and stone\" below.": "矿石、石头和锭会发给下方“矿石与石头”旁填写的角色。",
-    "Short channel names, class-colored names, timestamps and wheel scrolling in chat.": "聊天中的短频道名、职业颜色名字、时间戳和滚轮滚动。",
+    "Class-colored names, timestamps and wheel scrolling in chat.": "聊天中的职业颜色名字、时间戳和滚轮滚动。",
     "No fades, pulses, gliding bars or camera drift: things appear and change at once.": "没有淡入淡出、脉动、滑动条或镜头漂移：一切即时出现和变化。",
     "Switch on \"Class resource\" on the Features tab to see it. Move it with move mode.": "在“功能”标签页开启“职业资源”即可看到。用移动模式移动它。",
     "Adds item level and vendor price to item tooltips when the game doesn't show them.": "游戏未显示时，在物品提示中加入物品等级和出售价格。",

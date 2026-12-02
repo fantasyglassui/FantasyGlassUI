@@ -39,29 +39,9 @@ end
 
 ns:NewModule("chat", function()
     ns.chatButtonsReady = true
-    -- Short channel names
-    local short = {
-        CHAT_GUILD_GET          = "|Hchannel:GUILD|h[G]|h %s: ",
-        CHAT_OFFICER_GET        = "|Hchannel:OFFICER|h[O]|h %s: ",
-        CHAT_PARTY_GET          = "|Hchannel:PARTY|h[P]|h %s: ",
-        CHAT_PARTY_LEADER_GET   = "|Hchannel:PARTY|h[PL]|h %s: ",
-        CHAT_PARTY_GUIDE_GET    = "|Hchannel:PARTY|h[PG]|h %s: ",
-        CHAT_RAID_GET           = "|Hchannel:RAID|h[R]|h %s: ",
-        CHAT_RAID_LEADER_GET    = "|Hchannel:RAID|h[RL]|h %s: ",
-        CHAT_RAID_WARNING_GET   = "[RW] %s: ",
-        CHAT_BATTLEGROUND_GET   = "|Hchannel:BATTLEGROUND|h[BG]|h %s: ",
-        CHAT_BATTLEGROUND_LEADER_GET = "|Hchannel:BATTLEGROUND|h[BGL]|h %s: ",
-    }
-    for k, v in pairs(short) do
-        if type(_G[k]) == "string" then _G[k] = v end
-    end
-
-    -- Class-colored names in every chat type
-    if ToggleChatColorNamesByClassGroup and ChatTypeGroup then
-        for group in pairs(ChatTypeGroup) do
-            pcall(ToggleChatColorNamesByClassGroup, true, group)
-        end
-    end
+    -- (14.0) No short channel names and no class colors set from here: writing the game's CHAT_..._GET strings or its
+    -- ChatTypeInfo from an add-on taints the chat window's own handler, and a boss's yell (its sender a secret in an
+    -- encounter) then stops it with an error. Class-colored names are the game's own setting (chatClassColors, Extras.lua).
 
     -- Timestamps: switched on once. If you then choose "None" in the game's chat settings, that stays.
     if not ns.db.chatStampsOffered then

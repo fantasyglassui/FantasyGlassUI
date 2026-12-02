@@ -7,4 +7,5 @@
 - Reduced redundant visual updates, added action-slot indexing and bounded palette caching.
 - Strengthened saved-data validation, retention previews, recovery, settings history and plugin lifecycle cleanup.
 - Expanded keyboard navigation, contrast checks, localized labels and internal performance diagnostics.
+- Chat: no more "attempt to perform string conversion on a secret string value" error when a boss yells in an encounter. The add-on no longer rewrites the game's channel names or chat colour table (that tainted the chat window); class-coloured names stay on through the game's own setting, and channel names are the game's again.
 - Live-client acceptance and strict dependency-based audits remain required before public release.
