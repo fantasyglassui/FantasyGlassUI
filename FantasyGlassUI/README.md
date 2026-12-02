@@ -34,7 +34,7 @@ get two of everything.
 
 ## Commands
 
-The consolidated [command reference](COMMANDS.md) lists canonical families and legacy targets. Use `/fgui tools commands` for the searchable command directory in the existing Tools page. All original commands remain available; the new routes are additive.
+The consolidated [command reference](COMMANDS.md) lists canonical families and legacy targets. Use `/fgui tools commands` for the searchable command directory, or the Commands page in `/fgui` (Tools › Commands): a search box, your favorites first (right-click a command to star it), the commands you used lately while "Remember the commands I use" is on, and a click puts a command in the chat box without running it. Alert rules are `/fgui alerts` (the older `/fgui rules` still works) and the interface studio is `/fgui studio`. All original commands remain available; the new routes are additive.
 
 | Command | What it does |
 |---|---|
