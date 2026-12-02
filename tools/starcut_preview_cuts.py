@@ -78,10 +78,11 @@ def window(ground, fam, w, h, depth=None, line='HAIRLINE', tip=False):
     corners(img, '%s%d_bevel' % (shape, d), d, x0, y0, w, h, shade, 0.55, (2, 3))
     if line != 'SINGLE' and not tip:
         col, al = (accent, 0.45) if line == 'HAIRLINE' else (rim, 0.9)
-        corners(img, '%s%d_inner' % (shape, d), d, x0, y0, w, h, col, al)
+        e = int(round(d * 1.5)) if shape == 'soft' else d       # (the inner line's piece: tools/starcut_window_cuts.py, inner_extent)
+        corners(img, '%s%d_inner' % (shape, d), e, x0, y0, w, h, col, al)
         dr = ImageDraw.Draw(img)
         c = col + (int(255 * al),)
-        s = d - 2                       # the straight lines run on from the corner pieces, 3 pixels in
+        s = e - 2                       # the straight lines run on from the corner pieces, 3 pixels in
         ov = Image.new('RGBA', img.size, (0, 0, 0, 0)); do = ImageDraw.Draw(ov)
         do.line([(x0 + s, y0 + 3), (x0 + w - s - 1, y0 + 3)], fill=c)
         do.line([(x0 + s, y0 + h - 4), (x0 + w - s - 1, y0 + h - 4)], fill=c)
