@@ -1233,6 +1233,8 @@ UpdatePower = function(f)
             if c and c.r then r, g, b = c.r, c.g, c.b end
             if ns.themeLight then f.ppct:SetTextColor(r * 0.5, g * 0.5, b * 0.5)          -- (14.0) and darkened on a light one
             else f.ppct:SetTextColor(r + (1 - r) * 0.45, g + (1 - g) * 0.45, b + (1 - b) * 0.45) end
+            local light = ns.themeLight and true or false
+            if rawget(f, "ppctShadeLight") ~= light then f.ppctShadeLight = light; ns.PlainShadow(f.ppct) end    -- (14.0: the shadow for its new color, once per switch)
         end
     end
 end
@@ -1901,7 +1903,7 @@ local function CreateUnit(key, unit, w, h, opt)
             f.ppctInline = true
         end
         f.ppctInlineBase = f.ppctInline
-        if f.ppct.SetShadowOffset and not ns.themeLight then f.ppct:SetShadowOffset(1, -1); f.ppct:SetShadowColor(0, 0, 0, 1) end   -- readable on any color (14.0: a light theme keeps its pale one)
+        ns.PlainShadow(f.ppct)                               -- readable on any color (14.0: a light theme's pale one, and it follows a theme switch)
     end
     local anchor, ax = layer, 6
     if opt.level then

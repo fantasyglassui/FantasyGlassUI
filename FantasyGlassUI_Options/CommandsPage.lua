@@ -29,6 +29,7 @@ ns.FeatureExtras.commandDirectory = function(parent)
         if f.Refresh then f.Refresh() end
     end)
     remember:SetPoint("TOPLEFT", 360, 0)
+    remember:SetWidth(736 - 360)                            -- (14.0: to the page's edge, so a long label in your language is whole)
     f.remember = remember
     local note = f:CreateFontString(nil, "OVERLAY")
     ns:Font(note, 11)

@@ -228,10 +228,10 @@ function ns:ShowNotepad()
         function w:Load()
             box:SetText(store[Key()] or "")
             if self.mine.text then
-                if self.page == "mine" then ns:Paint(self.mine.text, "SetTextColor", "@accent"); self.all.text:SetTextColor(0.7, 0.7, 0.7)
-                else ns:Paint(self.all.text, "SetTextColor", "@accent"); self.mine.text:SetTextColor(0.7, 0.7, 0.7) end
                 local on, off = (self.page == "mine") and self.mine or self.all, (self.page == "mine") and self.all or self.mine
-                on.suiTextColor, off.suiTextColor = ns.theme.accent, { 0.7, 0.7, 0.7 }
+                ns:Paint(on.text, "SetTextColor", "@accent")
+                ns:Paint(off.text, "SetTextColor", "dim")             -- (14.0: the theme's dim, not a fixed grey: it reads on a light theme)
+                on.suiTextColor, off.suiTextColor = ns.theme.accent, { ns:Role("dim", nil, off.text) }
             end
         end
         w.mine = ns:CreateButton(w, "This character", 130, 20, function() w.page = "mine"; w:Load() end)

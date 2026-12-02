@@ -24,10 +24,25 @@ ns.FeatureExtras.starcutPreview = function(parent)
     ns:Paint(title, "SetTextColor", "@accent")
     local note = f:CreateFontString(nil, "OVERLAY")
     ns:Font(note, 12)
-    note:SetPoint("TOPLEFT", 80, 0)
-    note:SetWidth(650)
+    -- (14.0) one line after the title, however long the title is in your language ("Предпросмотр"): a note too
+    -- long for it is cut short with "...", and the whole of it is on the mouse (a second line ran into the stage)
+    note:SetPoint("LEFT", title, "RIGHT", 12, 0)
+    local O = ns.optUI
+    note:SetWidth(736 - 12 - ((O and O.TextWidth) and math.max(48, O.TextWidth(f, ns:Tr("Preview"), 13)) or 68))
     note:SetJustifyH("LEFT")
+    if note.SetWordWrap then note:SetWordWrap(false) end
     ns:Paint(note, "SetTextColor", "dim")
+    local noteTip = CreateFrame("Frame", nil, f)
+    noteTip:SetAllPoints(note)
+    if noteTip.EnableMouse then noteTip:EnableMouse(true) end
+    noteTip:SetScript("OnEnter", function(self)
+        local text = note:GetText()
+        if type(text) ~= "string" or text == "" then return end
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine(text, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    noteTip:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
     local stage = CreateFrame("Frame", nil, f, ns.template)
     ns:SetLook(stage, "theme")                                -- (no such look: what is on the stage wears the theme itself)
