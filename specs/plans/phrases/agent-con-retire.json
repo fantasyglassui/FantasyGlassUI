@@ -1,4 +1,4 @@
 {
-  "%s was retired in 14.0; you now wear %s, its near twin.": {},
-  "%s was retired in 14.0; %s is its near twin.": {}
+ "%s was retired in 14.0; you now wear %s, its near twin.": ["%s wurde in 14.0 eingestellt; du trägst jetzt %s, seinen nahen Zwilling.", "%s a été retiré dans la 14.0 ; tu portes maintenant %s, son quasi-jumeau.", "%s se retiró en la 14.0; ahora llevas %s, su casi gemelo.", "Тема %s убрана в 14.0; теперь у тебя %s, почти её двойник.", "%s foi aposentado na 14.0; agora você usa %s, seu quase gêmeo.", "%s è stato ritirato nella 14.0; ora indossi %s, il suo quasi gemello.", "%s 테마는 14.0에서 빠졌습니다. 이제 거의 똑같은 %s 테마를 씁니다.", "%s 已在 14.0 中停用；你现在使用的是与它几乎一样的 %s。"],
+ "%s was retired in 14.0; %s is its near twin.": ["%s wurde in 14.0 eingestellt; %s ist sein naher Zwilling.", "%s a été retiré dans la 14.0 ; %s est son quasi-jumeau.", "%s se retiró en la 14.0; %s es su casi gemelo.", "Тема %s убрана в 14.0; %s почти её двойник.", "%s foi aposentado na 14.0; %s é seu quase gêmeo.", "%s è stato ritirato nella 14.0; %s è il suo quasi gemello.", "%s 테마는 14.0에서 빠졌습니다. %s 테마가 거의 똑같습니다.", "%s 已在 14.0 中停用；%s 与它几乎一样。"]
 }
