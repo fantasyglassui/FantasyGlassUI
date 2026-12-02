@@ -116,6 +116,9 @@ ns.guideTopics = {
       text = "Frames and bars › Your frames has four choices for portraits: 3D model, 2D picture, class emblem, or none." },
     { title = "Class colors", tab = "look", find = "Class colors", keys = "class colour color custom paint frame red green blue wheel",
       text = "In Look and themes › Class colors, pick a class and set its color with the sliders or the color wheel. /fgui colors opens it." },
+    -- (14.0)
+    { title = "Starcut", command = "/fgui starcut", keys = "starcut diamond cut gem rim glow star corner preset subtle ornate lite slow strength",
+      text = "Starcut is the cut look: bars with points, a diamond portrait, buttons cut like gems. Frames and bars › Starcut has three presets, sliders for its strength, stars, rims and corners, a lite mode for slow computers, and switches for bars, buttons, windows and tooltips. Tip: /fgui starcut subtle, classic, ornate or lite sets one in a word." },
 }
 
 -- Everything the guide can answer with: { title, text, tab, find, command, key, label = {words}, keys = {words}, desc = {words} }.

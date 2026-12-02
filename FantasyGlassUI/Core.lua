@@ -308,6 +308,17 @@ ns.defaults = {
     speechNotes      = false,       -- (14.0) speech notes: rolls, loot wins, achievements, levels, mail and the guide's lines as small bubbles (SpeechNotes.lua)
     bubbleMarkers    = true,        -- (14.0) raid markers written as {skull} or {rt1} drawn as their icons
     bubbleFriends    = true,        -- (14.0) a small heart before a friend's name on its bubble, a crest before a guildmate's
+    starcutQuality   = "HIGH",      -- (14.0) Starcut's detail: "HIGH" (all of it), "MEDIUM" (no highlights in the diamonds, no Starcut animation) or "LOW" (lite: no glows or stars either)
+    starcutWhen      = "ALWAYS",    -- (14.0) Starcut worn "ALWAYS", only in a fight ("COMBAT") or only out of one ("NOCOMBAT")
+    starcutIdleFade  = false,       -- (14.0) Starcut's glows dim out of a fight
+    starcutStrength  = 100,         -- (14.0) how strong Starcut's rims and glows are, % (40 to 150)
+    starcutGem       = 100,         -- (14.0) the size of Starcut's stars, % (60 to 160)
+    starcutRim       = 1,           -- (14.0) the width of the line round a cut bar, pixels (1 to 3)
+    starcutCut       = 12,          -- (14.0) how much is cut off a window's corners, pixels (6 to 18)
+    starcutBars      = true,        -- (14.0) Starcut on the other bars (cast bar, timers, experience)
+    starcutButtons   = true,        -- (14.0) Starcut on action buttons and bag slots
+    starcutWindows   = true,        -- (14.0) Starcut on windows
+    starcutTips      = true,        -- (14.0) Starcut on tooltips
     bubbleLanguage   = true,        -- (14.0) a line in a language you don't speak says which ("speaks Orcish")
     bubbleOwnBar     = true,        -- (14.0) your own bubbles carry an accent bar on the right
     bubbleHideCombat = false,       -- (14.0) no chat bubbles at all while you are in a fight
@@ -3244,6 +3255,7 @@ ns.helpLines = {
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
     { "/fgui themerules", "the theme rules in their order, which one holds now, and why" },
+    { "/fgui starcut", "the Starcut settings (subtle, classic, ornate or lite: a preset; reset; copy; paste <line>; check)" },
     { "/fgui heard", "the last 20 lines said nearby, with the time" },
     { "/fgui heard <word>", "only the lines said nearby with that word (\"copy\": all of them in a window to copy)" },
     { "/fgui bubbles", "hide every chat bubble until you type it again (subtle, normal or loud: a preset)" },
@@ -3392,6 +3404,7 @@ ns.toolCommands = {
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
     themerules = function() ns:ThemeRulesCommand() end,           -- (14.0) ThemeRules.lua
+    starcut = function(t) ns:StarcutCommand(t) end,              -- (14.0)
     heard = function(t) ns:ShowHeard(t) end,
     bubbles = function(t) ns:BubblesCommand(t) end,
     execute = function(t) ns:ExecuteCommand(t) end,

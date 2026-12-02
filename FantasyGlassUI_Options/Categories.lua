@@ -29,6 +29,27 @@ local function Volume()
     local ok, v = pcall(Get, "Sound_MasterVolume")
     return math.floor(((ok and tonumber(v)) or 1) * 100 + 0.5)
 end
+-- (14.0) Starcut's rows: a change is drawn at once (after the fight, in one), and the rows beside it follow
+-- (a preset moves the sliders, a slider changes which preset it is).
+local STARCUT_ROWS = { "starcutPreset", "starcutStrength", "starcutGem", "starcutRim", "starcutCut", "starcutQuality", "starcutWhen", "starcutIdleFade",
+                       "starcutBars", "starcutButtons", "starcutWindows", "starcutTips", "starcutCopyLook", "starcutShare", "starcutCheck", "starcutReset" }
+local function StarcutRows()
+    local page = ns.featuresPage
+    for _, name in ipairs(STARCUT_ROWS) do
+        local row = page and page.rows and page.rows[name]
+        if row then
+            if row.switch then row.switch:SetChecked(ns.db[name]) end
+            if row.Sync and row:IsShown() then pcall(row.Sync) end
+        end
+    end
+    local row = page and page.rows and page.rows.starcutFramesOnly
+    if row and row.switch then row.switch:SetChecked(ns.db.starcutFramesOnly) end
+end
+local function Starcut() if ns.ApplyStarcut then pcall(ns.ApplyStarcut, ns) end; StarcutRows() end
+local function StarcutSlider(key, label, desc)
+    local r = ns.STARCUT_RANGE and ns.STARCUT_RANGE[key] or { 0, 100, 1 }
+    return { kind = "slider", label = label, min = r[1], max = r[2], step = r[3], default = ns.defaults[key], apply = Starcut, desc = desc }
+end
 ns.settingRows = {
     -- switches that take effect at once
     smoothBars    = { kind = "check", label = "Bars glide to their new value", desc = "Health and power bars slide to a new value instead of jumping." },
@@ -148,6 +169,36 @@ ns.settingRows = {
     sharedFont = { kind = "media", label = "Font", media = "font", desc = "A font another add-on brings (LibSharedMedia). Click to step through them, right-click to step back. /reload shows it everywhere." },
     sharedBar  = { kind = "media", label = "Bar texture", media = "statusbar", desc = "A bar texture another add-on brings (LibSharedMedia). Click to step through them, right-click to step back." },
     infoPieces = { kind = "button", label = "Info bar pieces", run = function(self) ns:ToggleInfoBarPieces(self) end, desc = "Choose what the info bar shows, and in what order." },
+    -- Starcut (14.0)
+    starcutPreset = { kind = "cycle", label = "Starcut preset", choices = { "SUBTLE", "NORMAL", "ORNATE" },
+                      names = { SUBTLE = "Subtle", NORMAL = "Classic", ORNATE = "Ornate", CUSTOM = "Your own" },
+                      get = function() return ns.StarcutPresetNow() end, set = function(v) ns:StarcutPreset(v) end, apply = StarcutRows,
+                      desc = "Sets the four sliders below in one click. Subtle: fainter rims, smaller stars and cuts. Classic: Starcut as it comes. Ornate: stronger rims, bigger stars and cuts. Your own: you moved a slider." },
+    starcutStrength = StarcutSlider("starcutStrength", "Starcut strength %", "How strong the rims round bars, buttons and diamonds are, and the glow round a bar. 100 is as the theme has it."),
+    starcutGem    = StarcutSlider("starcutGem", "Starcut star size %", "The size of the small stars on your frame, your target's and the top corners of big windows. 100 is as it comes."),
+    starcutRim    = StarcutSlider("starcutRim", "Starcut rim width (pixels)", "How wide the line round a cut bar is. 1 is as it comes."),
+    starcutCut    = StarcutSlider("starcutCut", "Corner cut on windows (pixels)", "How much is cut off the corners of windows. 12 is as it comes. Tooltips keep a small cut."),
+    starcutQuality = { kind = "cycle", label = "Starcut detail", choices = { "HIGH", "MEDIUM", "LOW" }, default = "HIGH", apply = Starcut,
+                      names = { HIGH = "High", MEDIUM = "Medium", LOW = "Lite, for slow computers" },
+                      desc = "High: everything. Medium: no highlights inside the diamonds and no Starcut animation. Lite: no glows round bars and no stars on windows either, the least to draw. Also /fgui starcut lite." },
+    starcutWhen   = { kind = "cycle", label = "Wear Starcut", choices = { "ALWAYS", "COMBAT", "NOCOMBAT" }, default = "ALWAYS", apply = Starcut,
+                      names = { ALWAYS = "Always", COMBAT = "Only in a fight", NOCOMBAT = "Only out of a fight" },
+                      desc = "Always, or only while you fight, or only while you don't. The rest of the time everything wears its plain box. The frames are drawn again as a fight starts and ends." },
+    starcutIdleFade = { kind = "check", label = "Starcut glows rest out of a fight", apply = Starcut,
+                      desc = "The glow round your bars dims while you are not fighting and comes back as a fight starts." },
+    starcutBars   = { kind = "check", label = "Starcut on other bars", apply = Starcut, desc = "The cast bar, timers, the experience bar and the other bars are cut to points. Off: they keep their box. Your unit frames are not changed by this." },
+    starcutButtons = { kind = "check", label = "Starcut on buttons and bag slots", apply = Starcut, desc = "Action buttons and bag slots are cut like gems. Off: they stay square." },
+    starcutWindows = { kind = "check", label = "Starcut on windows", apply = Starcut, desc = "Windows get cut corners, and big ones a star on each top corner. Off: square corners." },
+    starcutTips   = { kind = "check", label = "Starcut on tooltips", apply = Starcut, desc = "Tooltips get small cut corners. Off: square corners." },
+    starcutCopyLook = { kind = "button", label = "Copy my frame's look to every frame",
+                      run = function() if ns.CopyFrameLook then ns:Print("Your frame's look is now on %d other frames.", ns:CopyFrameLook("Player")) end end,
+                      desc = "The text size, the power bar's height and where the name and health text sit on your own frame (set in the frame designer) are given to the target, focus, pet and the other frames. Sizes and portrait sides stay." },
+    starcutShare  = { kind = "button", label = "Copy my Starcut settings", run = function() ns:StarcutCommand("copy") end,
+                      desc = "Everything on this page in one line of text, to keep or give to someone. They type /fgui starcut paste and the line. Profile codes and packs carry these settings too." },
+    starcutCheck  = { kind = "button", label = "Check Starcut", run = function() ns:StarcutCommand("check") end,
+                      desc = "Says in chat whether all of Starcut's pictures are there, and how long drawing every Starcut piece takes on your computer. Also /fgui starcut check." },
+    starcutReset  = { kind = "button", label = "Reset Starcut to the theme's look", run = function() ns:StarcutReset(); StarcutRows() end,
+                      desc = "Every setting on this page back to how it comes: the rims, stars and cuts as your theme has them, worn everywhere and always." },
 }
 
 -- The categories, in the order they are listed. `desc` is the line under the category's name.
@@ -178,6 +229,7 @@ ns.settingsCategories = {
     { id = "frames", title = "Frames and bars", desc = "Unit frames, raid frames, action bars and nameplates.", samples = true, sections = {
         { title = "Your frames", simple = true, rows = { "ufW", "ufH", "smoothBars", "hitFlash", "idleFade" },
           blocks = { { host = "look", from = "Frame style" }, { bars = "frames" }, { list = "auraHide" }, { list = "auraBlock" } } },
+        { title = "Starcut", rows = STARCUT_ROWS, blocks = { { extra = "starcutPreview" } } },
         { title = "Party, boss and arena", rows = { "partyW", "partyH" } },
         { title = "Raid frames", rows = { "raidSort" }, blocks = { { bars = "Raid frames" }, { host = "combat", from = "Click casting" } } },
         { title = "Numbers on frames" },
@@ -237,8 +289,8 @@ local PLACE = {
     ["Accessibility › Focus and calm"] = { "quietErrors" },
     ["Look and themes › Sounds and notifications"] = { "toasts", "versionNotice", "questSounds", "loginSplash", "loginLine" },
     ["Look and themes › Away and screenshots"] = { "afkScreen", "levelShot", "bossShot" },
-    ["Frames and bars › Your frames"] = { "unitFrames", "ufFocusTarget", "ufThemeBars", "starcutFramesOnly", "starcutControls", "starcutMotion", "playerCast", "xpBar", "mirrorBars", "auraBars", "auraFilter", "classBar", "classResource", "consumeBar" },
-    ["Frames and bars › Your frames"] = { "unitFrames", "ufFocusTarget", "ufThemeBars", "starcutFramesOnly", "ufForecast", "playerCast", "xpBar", "mirrorBars", "auraBars", "auraFilter", "classBar", "classResource", "consumeBar" },
+    ["Frames and bars › Your frames"] = { "unitFrames", "ufFocusTarget", "ufThemeBars", "ufForecast", "playerCast", "xpBar", "mirrorBars", "auraBars", "auraFilter", "classBar", "classResource", "consumeBar" },
+    ["Frames and bars › Starcut"] = { "starcutFramesOnly", "starcutControls", "starcutMotion" },
     ["Frames and bars › Party, boss and arena"] = { "ufParty", "ufBoss", "ufArena" },
     ["Frames and bars › Raid frames"] = { "raidFrames", "buffCoverage" },
     ["Frames and bars › Numbers on frames"] = { "powerText", "healthNumbers", "powerNumbers", "xpNumbers", "plateHealth" },
