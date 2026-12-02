@@ -31,7 +31,7 @@ local A=ns.api
 local files={'NextTools','RoadmapUI','FantasyUIStudio','StudioWorkbench','AtlasOverlay','CoachSessions','NexusExchange','FinishBenchmark','ReleaseDiagnostics','IntegrationServices','FinalIntegration'}
 for _,name in ipairs(files) do
     local f=assert(io.open('FantasyGlassUI/'..name..'.lua')); local content=f:read('*a'); f:close()
-    for word in content:gmatch("RegisterCommand%('([%w]+)'") do
+    for word in content:gmatch("RegisterCommand%(%s*[\"']([%w]+)[\"']") do
         A.RegisterCommand(word,function(rest) sent[#sent+1]=word..':'..rest; return true end,'fixture help '..word)
     end
 end

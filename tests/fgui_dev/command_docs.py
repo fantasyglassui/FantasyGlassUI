@@ -3,7 +3,8 @@ from pathlib import Path
 import re, sys
 ROOT = Path(__file__).resolve().parents[2]
 source = (ROOT / 'FantasyGlassUI/CommandRegistry.lua').read_text()
-pattern = re.compile(r"^(?:add|route)\('([^']+)',(?:'([^']+)'|nil),'([^']+)'(?:,'([^']*)')?", re.M)
+# Either quote style, with or without spaces after the commas (14.0: the house style).
+pattern = re.compile(r"""^(?:add|route)\(["']([^"']+)["'],\s*(?:["']([^"']+)["']|nil),\s*["']([^"']+)["'](?:,\s*["']([^"']*)["'])?""", re.M)
 rows = sorted(pattern.findall(source))
 assert len(rows) == len(re.findall(r'^(?:add|route)\(', source, re.M)), 'Unrecognized route declaration'
 assert len({r[0] for r in rows}) == len(rows)

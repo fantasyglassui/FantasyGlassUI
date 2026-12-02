@@ -31,7 +31,7 @@ print(f"PASS {len(final_keys)} final hardening labels × {len(langs)} locales")
 
 # Every registry-owned help label must be translated; command syntax itself remains stable.
 registry=(ROOT/'FantasyGlassUI/CommandRegistry.lua').read_text()
-command_keys=set(re.findall(r"^(?:add|route)\('[^']+',(?:'[^']+'|nil),'([^']+)'",registry,re.M))
+command_keys=set(re.findall(r"""^(?:add|route)\(["'][^"']+["'],\s*(?:["'][^"']+["']|nil),\s*["']([^"']+)["']""",registry,re.M))
 command_keys.update(['Click to prepare; right-click to toggle favorite','Available','Unavailable','No matching commands','Command directory','Command inspector','Read-only diagnostics','Outside combat only','Invalid input','Preference saved','Legacy command'])
 for lang in langs:
     original=text.split('ns.locales.'+lang+' = {',1)[1].split('\n}',1)[0]
