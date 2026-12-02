@@ -272,6 +272,7 @@ def footer(slug, code):
         <li><a href="{GITHUB}/wiki">Wiki</a></li>
         <li><a href="{GITHUB}/issues/new/choose">{t("Report a bug")}</a></li>
 {foot_pages}
+        <li><a href="/marketplace/">{e({'en':'Community marketplace','de':'Community-Marktplatz','fr':'Marché communautaire','es':'Mercado comunitario','ru':'Каталог сообщества','pt':'Mercado da comunidade','it':'Mercato della comunità','ko':'커뮤니티 마켓','zh':'社区市场'}[code])}</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>
@@ -432,4 +433,6 @@ if OUT:                                   # (a build elsewhere carries the files
         if os.path.exists(REPO + '/docs/' + f): shutil.copy(REPO + '/docs/' + f, R)
 import plan_page                          # the plan page, /plan/: linked from Guide and Gold, in the sitemap
 plan_page.build(R)
+from marketplace.build import build as build_marketplace
+build_marketplace(R)
 print(f'built {len(written)} pages ({len(PAGES)} in {len(CODES)} languages)')

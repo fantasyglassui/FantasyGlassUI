@@ -1439,37 +1439,6 @@ function ns:AccentHex()
     return format("|cff%02x%02x%02x", floor(a[1] * 255 + 0.5), floor(a[2] * 255 + 0.5), floor(a[3] * 255 + 0.5))
 end
 
--- Secret values: in combat this client hides health, threat etc. from addons.
--- A secret value may be handed to SetValue/SetText but never compared or used in math.
-function ns:IsSecret(v)
-    return issecretvalue ~= nil and issecretvalue(v) == true
-end
--- WoW Forever stops add-ons messaging other players (add-on messages and chat) inside instances.
-function ns:MessagingLocked()
-    local ok, locked = pcall(C_ChatInfo.InChatMessagingLockdown)
-    return ok and locked == true
-end
--- The same, said to the player when something they asked for could not be sent. True when locked.
-function ns:SayMessagingLocked()
-    if not ns:MessagingLocked() then return false end
-    ns:Print("WoW Forever does not let add-ons send messages to other players here. Try again outside the instance.")
-    return true
-end
--- Is this value plainly equal to that one? In combat the game hands add-ons values they may hold but
--- not look at, and comparing one of those is an error - even after a pcall that fetched it. So anything
--- the game returns about a unit, a spell or an item is compared through here: a hidden value is
--- simply "not equal".
-function ns.Is(v, want)
-    if issecretvalue ~= nil and (issecretvalue(v) == true or issecretvalue(want) == true) then return false end
-    return v == want
-end
--- Is this plainly a "yes"? A hidden yes/no cannot even be tested ("if afk then" is an error when the
--- game is hiding afk), so an answer from the game about a unit is tested through here: hidden is "no".
-function ns.Yes(v)
-    if issecretvalue ~= nil and issecretvalue(v) == true then return false end
-    return v and true or false
-end
-
 -- Shared helpers ------------------------------------------------------------
 ns.FLAT = "Interface\\Buttons\\WHITE8X8"
 ns.BACKDROP = {
@@ -1587,14 +1556,26 @@ function ns:InitDB()
         -- Settings from before profiles (before 9.0) are not read any more since 12.0: they start
         -- afresh, and say so once.
         if next(root) ~= nil then
-            for k in pairs(root) do root[k] = nil end
+            -- A modern database with a damaged profile table is not a pre-profile database.
+            -- Preserve other records and keep the original profile value for offline recovery.
+            if root.profiles ~= nil or root.chars ~= nil or root.nextFishing ~= nil or root.roadmap14 ~= nil or root.integration ~= nil or root.toolPreferences ~= nil or root.commandPreferences ~= nil then
+                if root.profiles ~= nil and root.damagedProfiles == nil then root.damagedProfiles = root.profiles end
+            else
+                for k in pairs(root) do root[k] = nil end
+            end
             ns.settingsReset = true
             ns.freshInstall = true                             -- (so the setup opens, as on a first install)
         end
         root.profiles = { Default = {} }
     end
-    if type(root.chars) ~= "table" then root.chars = {} end
-    if type(root.profiles.Default) ~= "table" then root.profiles.Default = {} end
+    if type(root.chars) ~= "table" then
+        if root.chars ~= nil and root.damagedChars == nil then root.damagedChars = root.chars end
+        root.chars = {}
+    end
+    if type(root.profiles.Default) ~= "table" then
+        if root.profiles.Default ~= nil and root.damagedDefaultProfile == nil then root.damagedDefaultProfile = root.profiles.Default end
+        root.profiles.Default = {}
+    end
 
     local key = ns:CharKey()
     local name = root.chars[key]
@@ -2256,17 +2237,7 @@ BINDING_NAME_FANTASYGLASSUI_SKILLUPS = "Skill-ups (profession window open)"
 BINDING_NAME_FANTASYGLASSUI_READ = "Read aloud (tooltip, quest or last whisper)"
 for i = 1, 5 do _G["BINDING_NAME_FANTASYGLASSUI_GEARSET" .. i] = format("Gear set %d (A to Z)", i) end
 for i = 1, 4 do _G["BINDING_NAME_CLICK FantasyGlassUIConsumable" .. i .. ":LeftButton"] = format("Consumables bar: button %d", i) end
--- The names above in the player's language, once the translations are loaded (the game's Key
--- Bindings window reads them only when it opens, so this is in time).
-function ns:TranslateBindings()
-    for _, k in ipairs({ "OPTIONS", "MOVE", "KEYBIND", "CLEAN", "METER", "ALTS", "MOUNT", "PET", "NOTEPAD", "WHISPERS", "TODO", "SORT",
-                         "KEYS", "QUIET", "WHATSTHIS", "TOOLS", "EQUIPBEST", "DEATH", "BOSSNOTE", "HELP", "BRIEFING", "RECAP", "SKILLUPS", "READ" }) do
-        local g = "BINDING_NAME_FANTASYGLASSUI_" .. k
-        if type(_G[g]) == "string" then _G[g] = ns:Tr(_G[g]) end
-    end
-    for i = 1, 4 do _G["BINDING_NAME_CLICK FantasyGlassUIConsumable" .. i .. ":LeftButton"] = format(ns:Tr("Consumables bar: button %d"), i) end
-    for i = 1, 5 do _G["BINDING_NAME_FANTASYGLASSUI_GEARSET" .. i] = format(ns:Tr("Gear set %d (A to Z)"), i) end
-end
+-- Binding labels are translated by Skin.lua, retaining the original English names.
 function FantasyGlassUI_Binding(which, keystate)
     if not ns.db then return end
     if which == "KEYS" then if ns.ShowKeySheet then ns:ShowKeySheet(keystate ~= "up") end; return end
@@ -2453,7 +2424,7 @@ function ns.HelpMatches(lines, word)
     return out
 end
 function ns:ShowHelp(word)
-    local found = ns.HelpMatches(ns.helpLines, word)
+    local found = ns.HelpMatches(ns.commandRegistry and ns.commandRegistry.helpLines() or ns.helpLines, word)
     local rows = {}
     for _, line in ipairs(found) do
         if line[2] then
@@ -2485,6 +2456,7 @@ function ns:ShowDiscord()
 end
 
 function ns.HelpAbout(word, arg)
+    if ns.commandRegistry then local label=ns.commandRegistry.helpAbout(word,arg); if label then return label end end
     if HELP_ALIAS[word] and not arg then word, arg = HELP_ALIAS[word][1], HELP_ALIAS[word][2] end
     local plain
     for _, line in ipairs(ns.helpLines or {}) do
@@ -2516,7 +2488,7 @@ function ns.ClosestCommand(word, lines)
     word = ns.Trim(word):lower():match("^(%S+)") or ""
     if word == "" then return nil end
     local best, bestD
-    for _, line in ipairs(lines or ns.helpLines) do
+    for _, line in ipairs(lines or (ns.commandRegistry and ns.commandRegistry.helpLines()) or ns.helpLines) do
         local w = line[2] and line[1]:lower():match("^/fgui%s+([%a]+)")
         if w then
             local d = Distance(word, w)
@@ -2812,14 +2784,15 @@ function ns:ToolCommand(msg, raw)
     if not fn then return false end
     local rest = (raw or msg):gsub("^%s*%S+%s*", "", 1)
     local ok, err = pcall(fn, rest)
-    if not ok then ns:PrintRaw("|cffff4444/fgui " .. word .. ":|r " .. tostring(err)) end
+    if not ok then ns:PrintRaw("|cffff4444/fgui " .. word .. ":|r " .. tostring(err))
+    elseif err~=false and ns.toolsRegistry then ns.toolsRegistry.noteCommand(word,rest) end
     return true
 end
 
-SlashCmdList["FANTASYGLASSUI"] = function(msg)
+local function LegacySlash(msg, initialized)
     local raw = strtrim(msg or "")
     msg = strlower(raw)
-    ns:InitDB()
+    if not initialized then ns:InitDB() end
     if msg == "reset" then
         ns:ResetProfileCommand()
     elseif msg == "setup" or msg == "role" then
@@ -2975,11 +2948,24 @@ SlashCmdList["FANTASYGLASSUI"] = function(msg)
         local near = ns.ClosestCommand(msg)
         if near then
             ns:Print("\"%s\" is not a command. Did you mean |cffffff00/fgui %s|r?", raw, near)
-        elseif #ns.HelpMatches(ns.helpLines, msg) > 0 then
+        elseif #ns.HelpMatches(ns.commandRegistry and ns.commandRegistry.helpLines() or ns.helpLines, msg) > 0 then
             ns:Print("\"%s\" is not a command. These mention it:", raw)
             ns:ShowHelp(msg)
         else
             ns:Print("\"%s\" is not a command. |cffffff00/fgui help|r lists them all.", raw)
         end
     end
+end
+
+-- Keep the original dispatcher intact; canonical routes translate only explicit new paths.
+SlashCmdList["FANTASYGLASSUI"] = function(msg)
+    if ns.commandRegistry then
+        if not ns.nextRuntime.readable(msg) then return end
+        msg=msg or ""
+        if not ns.nextRuntime.string(msg) then return end
+        ns:InitDB()
+        if ns.commandRegistry.dispatch(msg, function(target) return LegacySlash(target,true) end) then return end
+        return LegacySlash(msg,true)
+    end
+    return LegacySlash(msg)
 end

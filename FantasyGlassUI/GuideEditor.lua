@@ -145,6 +145,7 @@ function ns:GuideRouteEditor(name)
         win.buttons.save = win.B("Save", 100, 14, y2)
         win.buttons.follow = win.B("Save and follow", 140, 120, y2)
         win.buttons.text = win.B("As text", 100, 266, y2)
+        if ns.integration then win.buttons.validate=win.B("Validate",100,400,y2) end
         -- each as wide as its label (a long word in another language), one after another along its row
         for _, row in ipairs({ { "up", "down", "del", "change", "add", "here" }, { "save", "follow", "text" } }) do
             local prev
@@ -175,19 +176,29 @@ function ns:GuideRouteEditor(name)
             local name, n = base, 1
             while ns:GuideGet(name) and n < 99 do n = n + 1; name = format("%s (%d)", base, n) end
             if ns:GuideGet(name) then Say("Too many guides called \"%s\": rename or delete one first.", false, base); return end
-            local ok, why = ns:GuideSave({ name = name, steps = work.steps })
+            local ok, why = ns:GuideSave(Copy({ name = name, steps = work.steps }))
             if not ok then Say(why or "Not saved."); return end
             work.name = name
+            if ns.integration then ns.integration.recordGuide(work) end
             Sync()
             Draw()
             Say(format(ns:TrN(#work.steps, "Saved as guide \"%s\": %d step.", "Saved as guide \"%s\": %d steps."), name, #work.steps), true)
         end
+        if win.buttons.validate then win.buttons.validate:SetScript("OnClick",function() ns.integration.showGuideCheck(work) end) end
+        local function SaveCopy()
+            local copy=Copy(work) -- preserve normal editor save limits; revision snapshots alone are bounded
+            local old=ns:GuideGet(work.name)
+            if old and ns.integration then ns.integration.recordGuide(old) end
+            local ok,why=ns:GuideSave(copy)
+            if ok and ns.integration then ns.integration.recordGuide(work) end
+            return ok,why
+        end
         win.buttons.save:SetScript("OnClick", function()
             if Hidden() then SaveAs(); return end
-            local ok, why = ns:GuideSave(work)
+            local ok, why = SaveCopy()
             if ok then Say(format(ns:TrN(#work.steps, "Saved: %d step.", "Saved: %d steps."), #work.steps), true) else Say(why or "Not saved.") end
         end)
-        win.buttons.follow:SetScript("OnClick", function() if not Hidden() and ns:GuideSave(work) then win:Hide(); ns:GuideFollow(work.name) end end)
+        win.buttons.follow:SetScript("OnClick", function() if not Hidden() and SaveCopy() then win:Hide(); ns:GuideFollow(work.name) end end)
         win.buttons.text:SetScript("OnClick", function() if not Hidden() then ns:GuideEdit(work.name) end end)
     end
     -- The plan or a trip: one button, Save as guide; a saved guide: Save, Save and follow, As text.

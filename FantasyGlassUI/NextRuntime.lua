@@ -1,0 +1,200 @@
+-- Fantasy Glass UI: opt-in extension runtime (Lua 5.1-compatible).
+local _, ns = ...
+local R = {}; ns.nextRuntime = R
+local jobs, events, states = {}, {}, {}
+local stateCount, dropped = 0, 0
+local eventKinds, subscriptions=0,0
+local eventHits={}
+local totals={calls=0,ms=0,errors=0}
+local refs = {}
+local function retain(key) refs[key]=(refs[key] or 0)+1 end
+local function release(key)
+    refs[key]=(refs[key] or 1)-1
+    if refs[key]<=0 then refs[key]=nil; if states[key] then states[key]=nil; stateCount=stateCount-1 end end
+end
+local frame = CreateFrame('Frame')
+local unpack = unpack or table.unpack
+-- Only public, readable values cross extension boundaries. Never stringify a secret.
+local function secret(v)
+    if type(issecretvalue) == 'function' then
+        local ok, answer = pcall(issecretvalue, v)
+        if not ok or answer ~= false then return true end
+    end
+    if type(v) == 'table' and type(issecrettable) == 'function' then
+        local ok, answer = pcall(issecrettable, v)
+        if not ok or answer ~= false then return true end
+    end
+    return false
+end
+function R.readable(v) return not secret(v) end
+function R.field(t,k)
+    if secret(t) or secret(k) or type(t)~='table' then return nil end
+    local ok,v=pcall(function() return t[k] end)
+    if ok and not secret(v) then return v end
+end
+function R.boolean(v)
+    if not secret(v) and type(v)=='boolean' then return v end
+end
+local function public(v) if not secret(v) then return v end end
+function R.number(v)
+    if secret(v) or type(v) ~= 'number' or v ~= v or math.abs(v) == math.huge then return nil end
+    return v
+end
+function R.string(v)
+    if secret(v) or type(v) ~= 'string' then return nil end
+    return v
+end
+function R.ask(fn, ...)
+    if type(fn) ~= 'function' then return nil end
+    local ok, a,b,c,d = pcall(fn, ...)
+    if ok then return public(a),public(b),public(c),public(d) end
+end
+function R.now() return R.number(R.ask(GetTime)) or 0 end
+local function millis() return R.number(R.ask(debugprofilestop)) or R.now()*1000 end
+function R.inCombat()
+    if type(InCombatLockdown) ~= 'function' then return true end
+    local ok, v = pcall(InCombatLockdown)
+    return not ok or R.boolean(v) ~= false
+end
+-- A mutation is allowed only on a readable, non-forbidden, explicitly unprotected frame.
+-- Combat cleanup may use this only for addon-owned, nonsecure objects; not Blizzard frames.
+function R.frameWritable(f, ownedCleanup)
+    if (R.inCombat() and not ownedCleanup) or secret(f) or type(f)~='table' then return false end
+    local forbidden=R.boolean(R.ask(R.field(f,'IsForbidden'),f))
+    if forbidden~=false then return false end
+    local protected=R.boolean(R.ask(R.field(f,'IsProtected'),f))
+    return protected==false
+end
+function R.frameRead(f,method)
+    return R.ask(R.field(f,method),f)
+end
+-- Plugin event arguments are scalar only; preserve nil slots and omit opaque objects.
+function R.pluginArgs(...)
+    local args={}; local n=math.min(select('#',...),32)
+    for i=1,n do local v=select(i,...); if not secret(v) then local t=type(v); if t=='string' or t=='boolean' then args[i]=v elseif t=='number' then args[i]=R.number(v) end end end
+    return unpack(args,1,n)
+end
+-- Observation only: a tainted global is not proof of which addon caused it.
+-- Do not try to overwrite, resecure, or otherwise repair Blizzard's globals.
+function R.taintStatus()
+    local out={}
+    for _,name in ipairs({'UIParent','WorldMapFrame','CreateFrame','InCombatLockdown','hooksecurefunc'}) do
+        local b=R.boolean(R.ask(issecurevariable,name))
+        out[name]=b==true and 'secure' or b==false and 'insecure' or 'unavailable'
+    end
+    return out
+end
+function R.capabilities()
+    return { fishingLoot=type(IsFishingLoot)=='function', map=type(C_Map)=='table' and type(C_Map.GetBestMapForUnit)=='function' and type(C_Map.GetPlayerMapPosition)=='function', profiler=type(debugprofilestop)=='function', combat=type(InCombatLockdown)=='function', price=type(ns.PriceEntry)=='function' }
+end
+function R.position()
+    local m=R.number(R.ask(C_Map and C_Map.GetBestMapForUnit,'player'))
+    if not m or m<=0 then return nil end
+    local p=R.ask(C_Map and C_Map.GetPlayerMapPosition,m,'player')
+    if secret(p) or type(p)~='table' then return m end
+    local x,y
+    local xy=R.field(p,'GetXY'); if type(xy)=='function' then x,y=R.ask(xy,p) else x,y=R.field(p,'x'),R.field(p,'y') end
+    x,y=R.number(x),R.number(y)
+    if not x or not y or x<0 or y<0 or x>1 or y>1 or (x==0 and y==0) then return m end
+    return m,x,y
+end
+function R.copy(v, depth, seen)
+    if secret(v) then return nil end
+    local t=type(v)
+    if t=='number' then return R.number(v) end
+    if t=='string' or t=='boolean' then return v end
+    if t~='table' or (depth or 0)>=8 then return nil end
+    seen=seen or {}; if seen[v] then return nil end; seen[v]=true
+    local out={}; local n=0
+    -- Raw iteration avoids __pairs callbacks supplied by third-party tables.
+    -- Discard the entire table if iteration is denied; never retain a partial restricted table.
+    local key
+    while n<10000 do
+        local ok,k,x=pcall(next,v,key)
+        if not ok then seen[v]=nil; return nil end
+        if secret(k) then seen[v]=nil; return nil end
+        if k==nil then break end
+        key=k; n=n+1
+        if type(k)=='string' or R.number(k) then out[k]=R.copy(x,(depth or 0)+1,seen) end
+    end
+    seen[v]=nil; return out
+end
+local function state(key)
+    if not states[key] then
+        if stateCount>=4096 then dropped=dropped+1; return nil end
+        states[key]={calls=0,ms=0,worst=0,errors=0,streak=0}; stateCount=stateCount+1
+    end
+    return states[key]
+end
+function R.invoke(key,fn,...)
+    if not R.string(key) or #key>256 then return false,'invalid callback key' end
+    local s=state(key); if not s then return false,'callback diagnostic capacity' end; if s.disabled then return false,'circuit open' end
+    local t=millis(); local ok,a,b,c=pcall(fn,...); local ms=math.max(0,millis()-t)
+    totals.calls=totals.calls+1; totals.ms=totals.ms+ms; s.calls=s.calls+1; s.ms=s.ms+ms; s.worst=math.max(s.worst,ms)
+    if ns.perfOn and ns.PerfAdd then pcall(ns.PerfAdd,ns,'Next: '..key,ms) end
+    if ok then s.streak=0; return true,a,b,c end
+    totals.errors=totals.errors+1; s.errors=s.errors+1; s.streak=s.streak+1; s.lastError=R.string(a) or 'callback failed'
+    if s.streak>=3 then s.disabled=true; if ns.PrintRaw then pcall(ns.PrintRaw,ns,'Extension paused: '..key) end end
+    return false,s.lastError
+end
+function R.forget(key)
+    if R.string(key) and not refs[key] and states[key] then states[key]=nil; stateCount=stateCount-1; return true end
+end
+function R.eventCounts() return R.copy(eventHits) end
+function R.reset(key) if states[key] then states[key].disabled=nil; states[key].streak=0; return true end end
+function R.stats() return R.copy(states) end
+function R.lifecycle()
+    local subscriptions,eventCount=0,0
+    for _,list in pairs(events) do eventCount=eventCount+1; subscriptions=subscriptions+#list end
+    return {jobs=#jobs,events=eventCount,subscriptions=subscriptions,callbackRecords=stateCount,capacityDenials=dropped,calls=totals.calls,ms=totals.ms,errors=totals.errors}
+end
+
+local cursor=0
+local function refresh()
+    if #jobs==0 then frame:SetScript('OnUpdate',nil); return end
+    frame:SetScript('OnUpdate',R.tick)
+end
+function R.tick()
+    local start=millis(); local now=R.now(); local visited=0; local cap=#jobs
+    while #jobs>0 and visited<cap and visited<32 and (visited==0 or millis()-start<2) do
+        cursor=cursor%#jobs+1; local j=jobs[cursor]; visited=visited+1
+        if now>=j.due and (not j.outOfCombat or not R.inCombat()) then
+            j.due=now+j.interval
+            R.invoke(j.key,j.fn,now)
+        end
+    end
+end
+function R.every(key, seconds, fn, outOfCombat)
+    assert(R.string(key) and #key<=256 and type(fn)=='function' and R.number(seconds) and seconds>=0.05,'invalid job')
+    assert(#jobs<128,'job limit')
+    local j={key=key,interval=seconds,fn=fn,due=R.now()+seconds,outOfCombat=outOfCombat}
+    jobs[#jobs+1]=j; retain(key); refresh()
+    return function() for i,v in ipairs(jobs) do if v==j then table.remove(jobs,i); release(key); if i<=cursor then cursor=math.max(0,cursor-1) end; refresh(); return true end end end
+end
+-- Restricted events in the repository's Forever 1.60.1 API snapshot.
+local restrictedEvents={COMBAT_LOG_APPLY_FILTER_SETTINGS=true,COMBAT_LOG_EVENT=true,COMBAT_LOG_EVENT_UNFILTERED=true,COMBAT_LOG_REFILTER_ENTRIES=true,UNIT_PING_PIN_ADDED=true,UNIT_PING_PIN_REMOVED=true}
+function R.subscribe(key,event,fn)
+    assert(R.string(key) and #key<=256 and type(event)=='string' and event:match('^[A-Z0-9_]+$') and type(fn)=='function','invalid event')
+    if restrictedEvents[event] then return nil,'event restricted by Forever' end
+    local list=events[event]
+    if subscriptions>=512 then return nil,'total subscription limit' end
+    if not list then
+        if eventKinds>=128 then return nil,'event kind limit' end
+        local ok=pcall(frame.RegisterEvent,frame,event); if not ok then return nil,'unsupported event' end
+        list={}; events[event]=list; eventKinds=eventKinds+1; eventHits[event]=0
+    end
+    if #list>=64 then return nil,'subscriber limit' end
+    local e={key=key,fn=fn,active=true}; list[#list+1]=e; subscriptions=subscriptions+1; retain(key)
+    return function()
+        if not e.active then return false end; e.active=false; subscriptions=subscriptions-1; release(key)
+        for i,v in ipairs(list) do if v==e then table.remove(list,i); break end end
+        if #list==0 and events[event]==list then events[event]=nil; eventKinds=eventKinds-1; eventHits[event]=nil; frame:UnregisterEvent(event) end
+        return true
+    end
+end
+frame:SetScript('OnEvent',function(_,event,...)
+    local list=events[event]; if not list then return end
+    eventHits[event]=math.min(1e12,(eventHits[event] or 0)+1)
+    local snapshot={unpack(list)}
+    for _,e in ipairs(snapshot) do if e.active then R.invoke(e.key,e.fn,event,...) end end
+end)

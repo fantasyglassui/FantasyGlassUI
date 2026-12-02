@@ -122,7 +122,9 @@ ns.guideTopics = {
 local entries
 local function Set(text) local _, set = ns.GuideWords(text); return set end
 function ns:GuideEntries()
-    if entries then return entries end
+    local revision = (ns.toolsRegistry and ns.toolsRegistry.revision or 0) .. ":" .. (ns.commandRegistry and ns.commandRegistry.revision or 0)
+    if entries and ns.guideRegistryRevision == revision then return entries end
+    ns.guideRegistryRevision = revision
     entries = {}
     local topics = {}
     for _, t in ipairs(ns.guideTopics) do topics[#topics + 1] = t end
@@ -145,12 +147,20 @@ function ns:GuideEntries()
                 label = Set(label .. " " .. shown), keys = {}, desc = Set(desc .. " " .. ns:Tr(desc)) }
         end
     end
-    for _, line in ipairs(ns.helpLines or {}) do
+    for _, line in ipairs(ns.commandRegistry and ns.commandRegistry.helpLines() or ns.helpLines or {}) do
         if type(line) == "table" and line[2] and type(line[1]) == "string" and line[1]:sub(1, 1) == "/" then
-            local word = line[1]:match("^/%a+%s+(%a+)") or ""
+            local word = line[1]:match("^/%a+%s+([^%[<]+)") or ""
             -- (a command's description is short and all of it matters: its words count as key words)
             entries[#entries + 1] = { title = line[1], text = ns:Tr(line[2]), command = line[1],
                 label = Set(word), keys = Set(line[2] .. " " .. ns:Tr(line[2])), desc = {} }
+        end
+    end
+    if ns.toolsRegistry then
+        for _,r in ipairs(ns.toolsRegistry.list()) do
+            if r.id:match("^plugin:") or r.extra or r.transient then
+                local label=ns:Tr(r.label)
+                entries[#entries+1]={title=label,text=ns:Tr("Open a window"),toolID=r.id,label=Set(r.label.." "..label),keys={},desc={},low=true}
+            end
         end
     end
     return entries
@@ -214,6 +224,7 @@ end
 -- Take the reader to the answer: the switch or section on its tab, or the command ready to send.
 function ns:GuideShow(entry)
     if type(entry) ~= "table" then return false end
+    if entry.toolID and ns.toolsRegistry then return ns.toolsRegistry.open(entry.toolID) and "tool" or false end
     if entry.tab then
         local hit
         if entry.find then
@@ -260,21 +271,7 @@ end
 ------------------------------------------------------------------------------------------
 -- The Tools tab.
 ------------------------------------------------------------------------------------------
-ns.toolWindows = {
-    { "Gold history", "gold" }, { "Loot log", "loot" }, { "Rolls", "rolls" }, { "Notes on players", "note", "list" },
-    { "Recent group mates", "recent" }, { "Lockouts", "lockouts" }, { "Your characters", "alts" }, { "Trades", "trades" },
-    { "To do", "todo" }, { "Notepad", "notepad" }, { "Add-on memory", "addons" }, { "Whisper window", "whispers" },
-    { "Shopping list", "shop" }, { "Who is missing", "missing" },
-    { "Session", "session" }, { "Rares you have seen", "rares" }, { "Crafting queue", "queue", "list" }, { "Goals", "goal" },
-    { "Ready check", "ready" }, { "Where to level", "level" }, { "Profession cooldowns", "profcd" },
-    { "Performance", "perf" }, { "Tour", "tour" }, { "What's this?", "whatsthis" },
-    { "Layout gallery", "gallery" }, { "Self-test", "selftest" }, { "Checklist", "checklist" },
-    { "Talent builds", "talents" }, { "Events and holidays", "events" }, { "Raid composition", "comp" }, { "Battleground score", "bgscore" },
-    { "Bag rules", "bagrules" }, { "Mail rules", "mailrules" }, { "Preview a shared string", "sharepreview" },
-    { "Reputations and currencies", "reps" }, { "Professions", "crafts" }, { "Key bindings", "keys" },
-    { "Login briefing", "briefing" }, { "Weekly recap", "recap" }, { "Skill-ups", "skillups" },
-}
-for _, w in ipairs(ns.apiToolWindows or {}) do ns.toolWindows[#ns.toolWindows + 1] = w end      -- (other add-ons' windows: API.lua)
+ns.toolWindows = ns.toolsRegistry and ns.toolsRegistry.windows() or (ns.apiToolWindows or {})
 ns.toolActions = {
     { "Make chat tabs", function() ns:SetupChatTabs() end, "A Loot tab and a Whispers tab." },
     { "Reset instances", function() ns:ResetInstancesNow() end, "Resets your instances and tells the group." },
@@ -608,27 +605,68 @@ function ns.BuildToolsPage(page)
     -- Open a window, Do something once: four to a row ---------------------------------------
     local COLS, W = 4, 178
     Heading(page, "Open a window", 0, 0, 736)
+    local registry=ns.toolsRegistry
     T.windowButtons = {}
-    for i, def in ipairs(ns.toolWindows) do
-        local b = ns:CreateButton(page, def[1], W - 6, 22, function()
-            local fn = ns.toolCommands and ns.toolCommands[def[2]]
-            if def[2] == "alts" then fn = function() ns:ShowCharacters() end end
-            if ns.HideConfig then ns.HideConfig() end
-            if fn then fn(def[3] or "") end
+    local capacity=math.max(40,#registry.list())
+    local category,mode,offset=nil,nil,0
+    local draw
+    local filter=ns:CreateButton(page,"All tools",W-6,22,function()
+        local cats=registry.categories; local i=0
+        for j,c in ipairs(cats) do if category==c then i=j end end
+        category=cats[i+1]; mode=nil; offset=0; draw()
+    end)
+    filter:SetPoint("TOPLEFT",0,-28)
+    local fav=ns:CreateButton(page,"Favorites",W-6,22,function() if mode=="favorites" then mode=nil else mode="favorites" end; category=nil; offset=0; draw() end)
+    fav:SetPoint("TOPLEFT",W,-28)
+    local recent=ns:CreateButton(page,"Recently used",W-6,22,function() if mode=="recent" then mode=nil else mode="recent" end; category=nil; offset=0; draw() end)
+    recent:SetPoint("TOPLEFT",2*W,-28)
+    local more=ns:CreateButton(page,"More tools",W-6,22,function() offset=offset+capacity; draw() end)
+    more:SetPoint("TOPLEFT",3*W,-28)
+    local actionButtons={}
+    for i=1,capacity do
+        local b=ns:CreateButton(page,"",W-6,22,function(self,button)
+            if not self.toolID then return end
+            if button=="RightButton" then registry.favorite(self.toolID); draw() else registry.open(self.toolID) end
         end)
-        b:SetPoint("TOPLEFT", ((i - 1) % COLS) * W, -28 - math.floor((i - 1) / COLS) * 26)
-        ns:Font(b.text, 11)
-        T.windowButtons[i] = b
+        b:RegisterForClicks("LeftButtonUp","RightButtonUp")
+        b:SetPoint("TOPLEFT",((i-1)%COLS)*W,-56-math.floor((i-1)/COLS)*26)
+        ns:Font(b.text,11)
+        ns:ButtonTip(b,function() return ns:Tr("Right-click to toggle favorite") end)
+        T.windowButtons[i]=b
     end
-    local y = -28 - math.ceil(#ns.toolWindows / COLS) * 26 - 16
+    draw=function()
+        if registry.inCombat and registry.inCombat() then return end
+        local rows=registry.list(category,mode)
+        if offset>=#rows then offset=0 end
+        if filter.text then filter.text:SetText(ns:Tr(category or "All tools")) end
+        if fav.text then fav.text:SetText((mode=="favorites" and "* " or "")..ns:Tr("Favorites")) end
+        if recent.text then recent.text:SetText((mode=="recent" and "* " or "")..ns:Tr("Recently used")) end
+        for i,b in ipairs(T.windowButtons) do
+            local r=rows[i+offset]; b.toolID=r and r.id or nil
+            if r then b.text:SetText((registry.isFavorite(r.id) and "* " or "")..ns:Tr(r.label)); b:Show() else b:Hide() end
+        end
+        more:SetShown(#rows>capacity)
+        T.registryRevision=registry.revision
+    end
+    T.RefreshWindows=draw
+    draw()
+    local y=-56-math.ceil(capacity/COLS)*26-16
     Heading(page, "Do something once", 0, y, 736)
     for i, def in ipairs(ns.toolActions) do
         local b = ns:CreateButton(page, def[1], W - 6, 22, ns:Guard("Tools", def[2]))
+        actionButtons[i]=b
         b:SetPoint("TOPLEFT", ((i - 1) % COLS) * W, y - 28 - math.floor((i - 1) / COLS) * 26)
         ns:Font(b.text, 11)
         Tip(b, def[3])
     end
     local bottom = y - 28 - math.ceil(#ns.toolActions / COLS) * 26
+    page.FollowWidth=function(width)
+        if registry.inCombat() then return end
+        local pitch=math.floor(math.max(300,width)/COLS)
+        for i,b in ipairs({filter,fav,recent,more}) do b:SetWidth(pitch-6); b:ClearAllPoints(); b:SetPoint("TOPLEFT",(i-1)*pitch,-28) end
+        for i,b in ipairs(T.windowButtons) do b:SetWidth(pitch-6); b:ClearAllPoints(); b:SetPoint("TOPLEFT",((i-1)%COLS)*pitch,-56-math.floor((i-1)/COLS)*26) end
+        for i,b in ipairs(actionButtons) do b:SetWidth(pitch-6); b:ClearAllPoints(); b:SetPoint("TOPLEFT",((i-1)%COLS)*pitch,y-28-math.floor((i-1)/COLS)*26) end
+    end
 
     -- Ask the guide (shown on Home) -----------------------------------------------------------
     local askFrame = CreateFrame("Frame", nil, page)
@@ -654,8 +692,8 @@ function ns.BuildToolsPage(page)
         answerTitle:SetText(best and lines[1] or "")
         answer:SetText(best and lines[2] or lines[1])
         also:SetText(best and lines[3] or "")
-        if best and (best.tab or best.command) then
-            show.text:SetText(ns:Tr(best.tab and "Show me" or "Type it for me"))
+        if best and (best.tab or best.command or best.toolID) then
+            show.text:SetText(ns:Tr((best.tab or best.toolID) and "Show me" or "Type it for me"))
             show:Show()
         else
             show:Hide()
@@ -804,7 +842,7 @@ function ns.BuildToolsPage(page)
 
     page.Refresh = function()
         for _, def in ipairs(ns.toolLists) do T.listBlocks[def.key].editor.Draw() end
-        R.Draw(); DrawSuggest()
+        R.Draw(); DrawSuggest(); T.RefreshWindows()
     end
     page.Refresh()
     page.contentHeight = -bottom + 16

@@ -31,7 +31,7 @@ function ns.BackupRecordKeys(root)
     local keys = {}
     for k in pairs(type(root) == "table" and root or {}) do
         if type(k) == "string" and k ~= "prices"
-           and (k == "guides" or k == "guideState" or k:sub(1, 7) == "planner" or k:sub(1, 4) == "gold") then
+           and (k == "guides" or k == "guideState" or k == "integration" or k == "toolPreferences" or k == "commandPreferences" or k == "roadmap14" or k == "nextFishing" or k:sub(1, 7) == "planner" or k:sub(1, 4) == "gold") then
             keys[#keys + 1] = k
         end
     end
@@ -255,10 +255,10 @@ function ns.SettingsDiff(before, after)
     local out = {}
     for path, a in pairs(after) do
         local b = before[path]
-        if not b or b[1] ~= a[1] then out[#out + 1] = { path = path, old = b and b[1] or "(not set)", new = a[1], oldValue = b and b[2], wasSet = b ~= nil } end
+        if not b or b[1] ~= a[1] then out[#out + 1] = { path = path, old = b and b[1] or "(not set)", new = a[1], oldValue = b and b[2], newValue = a[2], isSet = true, wasSet = b ~= nil } end
     end
     for path, b in pairs(before) do
-        if not after[path] then out[#out + 1] = { path = path, old = b[1], new = "(not set)", oldValue = b[2], wasSet = true } end
+        if not after[path] then out[#out + 1] = { path = path, old = b[1], new = "(not set)", oldValue = b[2], isSet = false, wasSet = true } end
     end
     table.sort(out, function(x, y) return x.path < y.path end)
     return out
@@ -291,25 +291,52 @@ function ns:NoteSettingChanges()
     while #h.changes > KEEP_CHANGES do table.remove(h.changes) end
     return #diff
 end
-function ns:UndoSettingChange(i)
-    local h = HistoryStore()
-    local d = h.changes[i]
-    if type(d) ~= "table" or d.bulk then return false end
-    local key, sub = d.path:match("^([^.]+)%.(.+)$")
-    key = key or d.path
-    local value = d.wasSet and Copy(d.oldValue) or nil
+-- Never apply a stale history entry over a more recent edit. Preserve false (the
+-- Lua a and b or c idiom loses it). A redo is allowed only while the same value is present.
+local redo,redoProfile
+local function HistoryValue(path)
+    local key,sub=path:match("^([^.]+)%.(.+)$"); key=key or path
     if sub then
-        if type(ns.db[key]) ~= "table" then ns.db[key] = {} end
-        local k = tonumber(sub) or sub
-        if ns.db[key][k] == nil and ns.db[key][sub] ~= nil then k = sub end
-        ns.db[key][k] = value
-    else
-        ns.db[key] = value
-        if value == nil and ns.defaults[key] ~= nil then ns.db[key] = Copy(ns.defaults[key]) end
+        local t=ns.db[key]; if type(t)~='table' then return nil end
+        local n=tonumber(sub); if n and t[n]~=nil and t[sub]~=nil then return nil,'ambiguous key' end
+        return t[sub]~=nil and sub or n or sub, t
     end
-    table.remove(h.changes, i)
-    lastFlat = ns.FlattenSettings(ns.db)
-    h.snapshot = lastFlat
+    return key,ns.db
+end
+local function RestoreChange(d,forward)
+    if type(d)~='table' or d.bulk or type(d.path)~='string' then return false end
+    if ns.nextRuntime and ns.nextRuntime.inCombat() then return false end
+    local k,t=HistoryValue(d.path); if not t or type(t)~='table' then return false end
+    local current=ns.FlattenSettings(ns.db)[d.path]
+    local expected=forward and d.old or d.new
+    if (current and current[1] or '(not set)')~=expected then return false end
+    local present=forward and d.wasSet or (not forward and d.isSet)
+    local expectedValue
+    if forward then expectedValue=d.oldValue else expectedValue=d.newValue end
+    if present and ns.integrationData then
+        local digest=ns.integrationData.digest
+        local actual=current and digest(current[2]); local wanted=digest(expectedValue)
+        if not actual or not wanted or actual~=wanted then return false end
+    end
+    local value
+    if forward then if d.isSet then value=Copy(d.newValue) end else if d.wasSet then value=Copy(d.oldValue) end end
+    if not forward and value==nil and t==ns.db and ns.defaults[k]~=nil then value=Copy(ns.defaults[k]) end
+    t[k]=value; return true
+end
+function ns:UndoSettingChange(i)
+    local h=HistoryStore(); local d=h.changes[i]
+    if not RestoreChange(d,false) then return false end
+    table.remove(h.changes,i)
+    redo,redoProfile=d,ns.profile
+    lastFlat=ns.FlattenSettings(ns.db); h.snapshot=lastFlat
+    return true
+end
+function ns:RedoSettingChange()
+    if not redo or redoProfile~=ns.profile or redo.isSet==nil then return false end
+    local h=HistoryStore(); local d=redo
+    if not RestoreChange(d,true) then return false end
+    table.insert(h.changes,1,d); while #h.changes>KEEP_CHANGES do table.remove(h.changes) end
+    redo,redoProfile=nil,nil; lastFlat=ns.FlattenSettings(ns.db); h.snapshot=lastFlat
     return true
 end
 -- How a change reads in the list: the setting's name as the options show it (a switch's label, or the
@@ -362,6 +389,9 @@ function ns:ShowSettingHistory()
             end or nil,
             tip = { name, (not d.bulk) and ns:Tr("Click to put it back as it was.") or nil },
         }
+    end
+    if redo and redoProfile==ns.profile and redo.isSet~=nil then
+        table.insert(lines,1,{left=ns:Tr("Redo"),action=true,click=function() if ns:RedoSettingChange() then ns:ShowSettingHistory() end end})
     end
     if #lines == 0 then lines[1] = { left = ns:Tr("No changes noted yet for this profile.") } end
     ns:ShowList("SettingHistory", format(ns:Tr("Changes to the profile %s"), ns.profile), lines, "Newest first. Click one to undo it.", 520, 380)

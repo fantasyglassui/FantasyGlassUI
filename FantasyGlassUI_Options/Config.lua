@@ -863,6 +863,8 @@ local function Build()
     local function GoTo(hit)
         results:Hide()
         searchBox:ClearFocus()
+        if hit.commandPath then return ns.commandRegistry.prepare(hit.commandPath) end
+        if hit.toolID then return ns.toolsRegistry.open(hit.toolID) end
         local sec = hit.section or O.SectionOfHit(hit)
         if not sec then return false end
         local target = hit.frame
@@ -918,6 +920,23 @@ local function Build()
             local sec = O.SectionOfHit(hit)
             if sec then hit.section = sec; hits[#hits + 1] = hit end
         end
+        if ns.toolsRegistry and #q>=2 then
+            local matches=ns.toolsRegistry.search(q)
+            -- Keep existing settings matches, but reserve two slots for tool matches.
+            if #matches>0 then while #hits>8 do table.remove(hits) end end
+            for _,r in ipairs(matches) do
+                if #hits>=10 then break end
+                hits[#hits+1]={label=ns:Tr(r.label),toolID=r.id,toolCategory=r.category}
+            end
+        end
+        if ns.commandRegistry and #q>=2 then
+            local matches=ns.commandRegistry.directory(q)
+            if #matches>0 then while #hits>8 do table.remove(hits) end end
+            for _,r in ipairs(matches) do
+                if #hits>=10 then break end
+                hits[#hits+1]={label="/fgui "..r.path,commandPath=r.path}
+            end
+        end
         O.frame.searchHits = hits
         if #hits == 0 then
             if q == "" or #q < 2 then results:Hide(); return hits end
@@ -935,7 +954,7 @@ local function Build()
             local row = Row(i)
             row.hit = hit
             row.text:SetText(hit.label)
-            row.where:SetText(O.Breadcrumb(hit.section))
+            row.where:SetText(hit.commandPath and ns:Tr("Command directory") or hit.toolID and (ns:Tr("Tools").." › "..ns:Tr(hit.toolCategory)) or O.Breadcrumb(hit.section))
             row:Show()
         end
         for i = #hits + 1, #results.rows do results.rows[i]:Hide() end
@@ -1166,6 +1185,44 @@ function O.BuildHome(page)
         T.suggestFrame:Show()
     end
 
+    local overview=Card(page,WIDTH,152)
+    local overviewTitle=overview:CreateFontString(nil,"OVERLAY")
+    ns:Font(overviewTitle,14,true); overviewTitle:SetPoint("TOPLEFT",16,-12)
+    overviewTitle:SetText(ns:Tr("Gameplay overview")); ns:Paint(overviewTitle,"SetTextColor","text")
+    local summary=overview:CreateFontString(nil,"OVERLAY")
+    ns:Font(summary,12); summary:SetPoint("TOPLEFT",16,-36); summary:SetJustifyH("LEFT"); ns:Paint(summary,"SetTextColor","dim")
+    local links={}
+    for i,def in ipairs({{"Login briefing","briefing"},{"Weekly recap","recap"},{"Your characters","alts"}}) do
+        local word=def[2]
+        links[i]=ns:CreateButton(overview,def[1],100,22,function() ns.toolsRegistry.openCommand(word) end)
+    end
+    local favoriteTitle=overview:CreateFontString(nil,"OVERLAY")
+    ns:Font(favoriteTitle,12,true); favoriteTitle:SetPoint("TOPLEFT",16,-88); favoriteTitle:SetText(ns:Tr("Favorites")); ns:Paint(favoriteTitle,"SetTextColor","dim")
+    local favoriteButtons={}
+    for i=1,3 do
+        local b=ns:CreateButton(overview,"",100,22,function(self) if self.toolID then ns.toolsRegistry.open(self.toolID) end end)
+        favoriteButtons[i]=b
+    end
+    local empty=overview:CreateFontString(nil,"OVERLAY")
+    ns:Font(empty,11); empty:SetPoint("TOPLEFT",16,-112); empty:SetText(ns:Tr("Right-click to toggle favorite")); ns:Paint(empty,"SetTextColor","dim")
+    page.overview=overview
+    local function LayoutOverview(w)
+        overview:SetWidth(w); summary:SetWidth(w-32)
+        local width=math.floor((w-44)/3)
+        local R=ns.nextRuntime
+        local gold=R and R.number(R.ask(GetMoney))
+        local level=R and R.number(R.ask(UnitLevel,"player"))
+        summary:SetText(ns:Tr("Level")..": "..(level and tostring(level) or "—").."   "..ns:Tr("Gold")..": "..(gold and tostring(math.floor(gold/10000)) or "—"))
+        local favorites=ns.toolsRegistry.list(nil,"favorites")
+        if #favorites==0 then favorites=ns.toolsRegistry.list(nil,"recent"); favoriteTitle:SetText(ns:Tr("Recently used")) else favoriteTitle:SetText(ns:Tr("Favorites")) end
+        empty:SetShown(#favorites==0)
+        for i,b in ipairs(links) do b:SetWidth(width); b:ClearAllPoints(); b:SetPoint("TOPLEFT",16+(i-1)*(width+6),-58) end
+        for i,b in ipairs(favoriteButtons) do
+            b:SetWidth(width); b:ClearAllPoints(); b:SetPoint("TOPLEFT",16+(i-1)*(width+6),-110)
+            local r=favorites[i]; b.toolID=r and r.id or nil; if r then b.text:SetText(ns:Tr(r.label)); b:Show() else b:Hide() end
+        end
+    end
+
     -- Placing the cards: a title of one or two lines, the hint under it, a row as tall as its tallest
     -- card; then the New card, the Ask card and the page's height under them.
     local function Lines(fs)
@@ -1227,7 +1284,8 @@ function O.BuildHome(page)
         page.askCardHeight = askCardH
         askCard:ClearAllPoints()
         askCard:SetPoint("TOPLEFT", newCard, "BOTTOMLEFT", 0, -12)
-        page.contentHeight = -(at + 4) + h + 12 + askCardH + 16
+        overview:ClearAllPoints(); overview:SetPoint("TOPLEFT",askCard,"BOTTOMLEFT",0,-12); LayoutOverview(w)
+        page.contentHeight = -(at + 4) + h + 12 + askCardH + 16 + 164
         page.area:SetContentHeight(page.contentHeight)
     end
     if T then T.OnAnswer = function() if page.Layout then page.Layout() end end end

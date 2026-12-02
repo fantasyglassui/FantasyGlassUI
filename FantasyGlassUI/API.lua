@@ -55,18 +55,25 @@ function API.RegisterCommand(word, fn, help)
     Check(type(word) == "string" and word:match("^%w+$"), "RegisterCommand: word must be letters and numbers")
     Check(type(fn) == "function", "RegisterCommand: fn must be a function")
     word = word:lower()
-    Check(not ns.toolCommands[word], "RegisterCommand: /fgui " .. word .. " is taken")
+    Check(not ns.toolCommands[word] and not (ns.commandRegistry and ns.commandRegistry.reservedWord(word)), "RegisterCommand: /fgui " .. word .. " is taken")
     ns.toolCommands[word] = fn
     if help and ns.helpLines then ns.helpLines[#ns.helpLines + 1] = { "/fgui " .. word, tostring(help) } end
+    if ns.commandRegistry then ns.commandRegistry.changed() end
     return word
 end
 
 -- A button on the Tools tab that opens your window: fn() is called when it is pressed.
-function API.RegisterToolWindow(label, fn)
+function API.RegisterToolWindow(label, fn, meta)
     Check(type(label) == "string" and label ~= "", "RegisterToolWindow: label must be a string")
     Check(type(fn) == "function", "RegisterToolWindow: fn must be a function")
-    ns.apiToolCount = (ns.apiToolCount or 0) + 1
-    local word = "plugin" .. ns.apiToolCount
+    local count = (ns.apiToolCount or 0) + 1
+    local word = "plugin" .. count
+    while ns.toolCommands[word] do count=count+1; word="plugin"..count end
+    if ns.toolsRegistry then
+        local id,why=ns.toolsRegistry.registerWindow(label,word,meta)
+        Check(id,why or "tool registration failed")
+    end
+    ns.apiToolCount = count
     ns.toolCommands[word] = fn
     ns.apiToolWindows = ns.apiToolWindows or {}
     ns.apiToolWindows[#ns.apiToolWindows + 1] = { label, word }
@@ -86,6 +93,7 @@ end
 function API.RegisterPanel(frame, key, label)
     Check(type(frame) == "table" and frame.SetPoint, "RegisterPanel: frame must be a frame")
     Check(type(key) == "string" and key ~= "", "RegisterPanel: key must be a string")
+    if ns.nextRuntime and not ns.nextRuntime.frameWritable(frame) then return false end
     local entry = ns:RegisterMovable(frame, "api_" .. Clean(key), tostring(label or key))
     if type(entry) == "table" then entry.offPage = true end
     return entry ~= nil
@@ -101,6 +109,7 @@ function API.GetFonts() return ns.FONT, ns.TITLEFONT end
 function API.GetStyle() return ns.style, ns.db and ns.db.theme end
 function API.Style(frame, alpha)
     Check(type(frame) == "table", "Style: frame must be a frame")
+    if ns.nextRuntime and not ns.nextRuntime.frameWritable(frame) then return false end
     if not frame.SetBackdrop then return false end
     frame:SetBackdrop(ns.BACKDROP)
     ns:Paint(frame, "SetBackdropColor", "window", alpha or 0.95)
