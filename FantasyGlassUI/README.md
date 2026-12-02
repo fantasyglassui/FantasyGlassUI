@@ -46,6 +46,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui colors` | Open Look and themes › Class colors |
 | `/fgui look` | Open Look and themes (themes, accent, lettering, your own theme, accessibility) |
 | `/fgui theme <name>`, `/fgui theme back` | Switch to a theme by its name (an unclear name lists the closest few); `back` returns to the theme before. `/fgui theme` alone opens the picker |
+| `/fgui themerules` | The theme rules in their order, which one holds now, and why |
 | `/fgui tools` | Open Tools (a button for every window, and things to do once) |
 | `/fgui buttons` | A copyable list of the buttons gathered into the Add-ons panel and how the game is drawing each |
 | `/fgui bars` | Open Frames and bars › Action bars (each action bar's own settings) |

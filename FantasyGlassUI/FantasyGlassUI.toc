@@ -116,6 +116,7 @@ ChatMore.lua
 CharMore.lua
 System.lua
 Journey.lua
+ThemeRules.lua
 Insight.lua
 Gallery.lua
 Alerts.lua

@@ -11236,6 +11236,131 @@ try("14.0: profile codes and packs carry the planner's choices and the gold wind
     ns.root.profiles["FGUI14 code test"], ns.root.profiles["FGUI14 pack test"] = nil, nil
     ns.root.goldWeights, ns.db.plannerGroup = keepW, keepG
 end)
+try("14.0: theme rules: the first rule that holds wins, yours returns after, and a holiday or a pick by hand outranks them", function()
+    if type(ns.ThemeRuleFor) ~= "function" or type(ns.ApplyThemeRules) ~= "function" then error("no theme rules") end
+    if not (ns.IsNight(22, 20, 6) and ns.IsNight(3, 20, 6)) or ns.IsNight(12, 20, 6) or ns.IsNight(6, 20, 6) then error("night across midnight") end
+    if not ns.IsNight(13, 12, 18) or ns.IsNight(18, 12, 18) or ns.IsNight(5, 5, 5) or ns.IsNight(nil, 20, 6) then error("night within a day") end
+    local fam = ns.style or "FANTASY"
+    local same, other = {}, nil
+    for _, key in ipairs(ns.themeOrder) do
+        local t = ns.themes[key]
+        if t and not t.season and not t.custom and key ~= ns.db.theme then
+            if (t.style or "FANTASY") == fam then same[#same + 1] = key else other = other or key end
+        end
+    end
+    local A, B = same[1], same[2]
+    if not (A and B) then error("the family needs two more themes for this test") end
+    -- the pure part: facts in, the rule and its theme out
+    local rules = { { when = "bg", theme = A }, { when = "night", theme = B }, { when = "zone", arg = "Elwynn Forest", theme = A },
+                    { when = "spec", arg = 2, theme = B }, { when = "levelup", theme = A } }
+    local st = { family = fam, hour = 23, nightFrom = 20, nightTo = 6, instance = "pvp" }
+    local i, key = ns.ThemeRuleFor(st, rules)
+    if i ~= 1 or key ~= A then error("in a battleground at night the first rule wins: " .. tostring(i)) end
+    st.instance = "none"; i, key = ns.ThemeRuleFor(st, rules)
+    if i ~= 2 or key ~= B then error("at night: " .. tostring(i)) end
+    st.hour = 12; i = ns.ThemeRuleFor(st, rules)
+    if i ~= nil then error("by day no rule of these holds: " .. tostring(i)) end
+    st.zone = "Elwynn Forest"; if ns.ThemeRuleFor(st, rules) ~= 3 then error("the zone's rule") end
+    st.zone = "Westfall"; st.spec = 2; if ns.ThemeRuleFor(st, rules) ~= 4 then error("the specialization's rule") end
+    st.spec = 1; st.leveled = true; if ns.ThemeRuleFor(st, rules) ~= 5 then error("the level up's rule") end
+    for when, facts in pairs({ day = { hour = 12 }, resting = { resting = true }, dungeon = { instance = "party" }, raid = { instance = "raid" }, bg = { instance = "arena" }, daily = {} }) do
+        facts.family, facts.nightFrom, facts.nightTo, facts.day = fam, 20, 6, 7
+        if ns.ThemeRuleFor(facts, { { when = when, theme = A } }) ~= 1 then error("the rule \"" .. when .. "\" did not hold") end
+        if when ~= "daily" and ns.ThemeRuleFor({ family = fam, hour = 23, nightFrom = 20, nightTo = 6 }, { { when = when, theme = A } }) then error("\"" .. when .. "\" held with nothing to hold it") end
+    end
+    local skipped
+    i, key, skipped = ns.ThemeRuleFor({ family = fam, resting = true }, { { when = "resting", theme = "NO SUCH THEME" }, { when = "resting", theme = other or "NONE" }, { when = "resting", theme = B } })
+    if i ~= 3 or key ~= B or skipped[1] ~= "gone" or (other and skipped[2] ~= "family") then error("a rule whose theme cannot be worn is passed over: " .. tostring(i)) end
+    -- theme of the day: the same all day, another tomorrow, of the family, never a holiday's
+    local d1, count = ns.ThemeOfDay(fam, ns.DayNumber(2026, 12, 2))
+    local d2 = ns.ThemeOfDay(fam, ns.DayNumber(2026, 12, 3))
+    if not d1 or d1 ~= ns.ThemeOfDay(fam, ns.DayNumber(2026, 12, 2)) then error("the theme of the day changed within the day") end
+    if count > 1 and d1 == d2 then error("tomorrow's theme is the same") end
+    if ns.DayNumber(2026, 12, 3) - ns.DayNumber(2026, 12, 2) ~= 1 then error("days count up by one") end
+    local seen = {}
+    for day = 1, count do
+        local k = ns.ThemeOfDay(fam, day)
+        local t = ns.themes[k]
+        if (t.style or "FANTASY") ~= fam or t.season then error("the theme of the day is not one of the family: " .. tostring(k)) end
+        seen[k] = true
+    end
+    local n = 0
+    for _ in pairs(seen) do n = n + 1 end
+    if n ~= count then error("every theme of the family should get its day: " .. n .. " of " .. count) end
+    for _, mood in ipairs({ "calm", "cosy", "bold" }) do
+        local has
+        for k in pairs(seen) do if ns:ThemeMood(k) == mood then has = true end end
+        local k = ns.ThemeOfDay(fam, 3, mood)
+        if has and ns:ThemeMood(k) ~= mood then error("a " .. mood .. " theme of the day was asked for: " .. tostring(k)) end
+        if not k then error("a mood the family lacks falls back to all its themes") end
+    end
+    if ns.ThemeRuleFor({ family = fam, day = 5, mood = "any" }, { { when = "daily" } }) ~= 1 then error("the theme of the day as a rule") end
+    -- the list, and wearing what it says
+    local db = ns.db
+    local keep = { theme = db.theme, accent = db.accent, themeRules = db.themeRules, themeRuleList = db.themeRuleList, themeRuleWorn = db.themeRuleWorn,
+                   themeBeforeRule = db.themeBeforeRule, themeBefore = db.themeBefore, recentThemes = db.recentThemes, seasonalThemes = db.seasonalThemes,
+                   themeBeforeSeason = db.themeBeforeSeason, themeByPlace = db.themeByPlace, themeHome = db.themeHome }
+    local realState, realCombat = ns.ThemeRuleState, env.InCombatLockdown
+    local keepNs = { ns.themeRuleSeen, ns.themeRuleHeld, ns.themeRuleYield }
+    local ok, err = pcall(function()
+        local HOME = db.theme
+        db.themeRules, db.themeRuleList, db.themeRuleWorn, db.themeBeforeRule, db.seasonalThemes, db.themeByPlace = true, {}, nil, nil, false, false
+        db.themeBefore = { "MARK", "AZURE" }
+        ns.themeRuleSeen, ns.themeRuleHeld, ns.themeRuleYield = nil, nil, nil
+        if ns:ThemeRuleAdd("night", A) ~= 1 or ns:ThemeRuleAdd("bg", B) ~= 2 then error("adding rules") end
+        if ns:ThemeRuleAdd("night", B) ~= 1 or #db.themeRuleList ~= 2 or db.themeRuleList[1].theme ~= B then error("the same condition again changes its theme") end
+        ns:ThemeRuleAdd("night", A)
+        if ns:ThemeRuleAdd("zone", A) or ns:ThemeRuleAdd("night", "NO SUCH THEME") or ns:ThemeRuleAdd("nonsense", A) then error("a rule that cannot be was added") end
+        if not ns:ThemeRuleMove(2, -1) or db.themeRuleList[1].when ~= "bg" or ns:ThemeRuleMove(1, -1) then error("moving a rule up") end
+        local facts = { family = fam, hour = 23, nightFrom = 20, nightTo = 6, month = 4, monthDay = 10, day = 1 }
+        ns.ThemeRuleState = function() return facts end
+        if not ns:ApplyThemeRules() or db.theme ~= A or db.themeRuleWorn ~= A then error("at night the night's theme: " .. tostring(db.theme)) end
+        if type(db.themeBeforeRule) ~= "table" or db.themeBeforeRule[1] ~= HOME then error("your own theme was not remembered") end
+        if db.themeBefore[1] ~= "MARK" then error("a rule's switch counted as a pick of yours (Back)") end
+        if not ns:ThemeRulesWhy():find("2", 1, true) then error("why: " .. ns:ThemeRulesWhy()) end
+        facts.instance = "pvp"; ns:ApplyThemeRules()
+        if db.theme ~= B or db.themeBeforeRule[1] ~= HOME then error("a rule's theme was remembered as yours") end
+        env.InCombatLockdown = function() return true end
+        facts.instance = nil
+        if ns:ApplyThemeRules() or db.theme ~= B or not ns.themeRulePending then error("switched during a fight") end
+        env.InCombatLockdown = realCombat
+        ns:ApplyThemeRules()
+        if db.theme ~= A then error("after the fight the rule that holds") end
+        facts.hour = 12; ns:ApplyThemeRules()
+        if db.theme ~= HOME or db.themeRuleWorn ~= nil or db.themeBeforeRule ~= nil then error("your own theme did not come back: " .. tostring(db.theme)) end
+        -- a pick by hand while a rule holds is yours from then on; the rule returns the next time it starts
+        facts.hour = 23; ns:ApplyThemeRules()
+        ns:UseTheme(B)
+        ns:ApplyThemeRules()
+        if db.theme ~= B or db.themeRuleWorn ~= nil then error("a theme picked by hand was replaced") end
+        facts.hour = 12; ns:ApplyThemeRules()
+        if db.theme ~= B then error("the pick by hand is your own theme now") end
+        facts.hour = 23; ns:ApplyThemeRules()
+        if db.theme ~= A then error("the rule returns the next night") end
+        -- a holiday's theme outranks the rules, and comes back to your theme, not a rule's
+        db.seasonalThemes = true
+        ns:CheckSeason(10, 31)
+        facts.month, facts.monthDay = 10, 31
+        ns:ApplyThemeRules()
+        if db.theme ~= "S_HALLOW" or db.themeBeforeSeason ~= B or db.themeRuleWorn ~= nil then error("the holiday: " .. tostring(db.theme) .. ", back to " .. tostring(db.themeBeforeSeason)) end
+        -- switched off: your own theme
+        db.seasonalThemes, db.themeBeforeSeason, db.theme = false, nil, B
+        facts.month, facts.monthDay = 4, 10
+        ns.themeRuleSeen = nil
+        ns:ApplyThemeRules()
+        if db.theme ~= A then error("the rule again after the holiday") end
+        db.themeRules = false; ns:ApplyThemeRules()
+        if db.theme ~= B or db.themeRuleWorn ~= nil then error("off: your own theme") end
+        if not ns:ThemeRuleRemove(1) or #db.themeRuleList ~= 1 or ns:ThemeRuleRemove(5) then error("removing a rule") end
+    end)
+    ns.ThemeRuleState, env.InCombatLockdown = realState, realCombat
+    ns.themeRuleSeen, ns.themeRuleHeld, ns.themeRuleYield = keepNs[1], keepNs[2], keepNs[3]
+    for k in pairs({ theme = 1, accent = 1, themeRules = 1, themeRuleList = 1, themeRuleWorn = 1, themeBeforeRule = 1, themeBefore = 1, recentThemes = 1,
+                     seasonalThemes = 1, themeBeforeSeason = 1, themeByPlace = 1, themeHome = 1 }) do db[k] = keep[k] end
+    pcall(ns.Retheme, ns)
+    if not ok then error(err) end
+    if type(ns.ThemeRulesCommand) ~= "function" then error("no /fgui themerules") end
+end)
 try("14.0: holiday themes by date: the holiday's theme in its days, and yours again after", function()
     if type(ns.CheckSeason) ~= "function" then error("no ns.CheckSeason") end
     if ns.SeasonOn(12, 25) ~= "WINTERVEIL" or ns.SeasonOn(1, 1) ~= "WINTERVEIL" then error("Winter Veil crosses the new year") end
