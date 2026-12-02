@@ -21,6 +21,15 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["bars"] = "Leisten",
+    ["buttons"] = "Tasten",
+    ["windows"] = "Fenster",
+    ["tooltips"] = "Tooltips",
+    ["By kind: %s."] = "Nach Art: %s.",
+    ["Slowest windows: %s."] = "Langsamste Fenster: %s.",
+    ["Starcut is on %d pieces. Its memory is measured only out of a fight."] = "Starcut ist an %d Teilen. Sein Speicher wird nur außerhalb des Kampfes gemessen.",
+    ["Starcut memory: %d pieces; drawing them all again left %.1f KB to clear."] = "Starcut-Speicher: %d Teile; alle neu zu zeichnen hat %.1f KB zum Aufräumen hinterlassen.",
+    ["The add-on holds %.0f KB in all."] = "Das Addon belegt insgesamt %.0f KB.",
     ["Light themes: eight pale themes with dark lettering, in all three families."] = "Helle Themen: acht blasse Themen mit dunkler Schrift, in allen drei Familien.",
     ["Eleven themes that looked almost like another were retired; if you wore one, you now wear its twin."] = "Elf Themen, die einem anderen fast glichen, sind weg; hattest du eins an, trägst du jetzt seinen Zwilling.",
     ["Why this theme? /fgui theme why says what put it on: a holiday, a rule, the place, this character or your choice."] = "Warum dieses Thema? /fgui theme why sagt, was es angelegt hat: ein Feiertag, eine Regel, der Ort, dieser Charakter oder deine Wahl.",
@@ -5093,6 +5102,15 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["bars"] = "barres",
+    ["buttons"] = "boutons",
+    ["windows"] = "fenêtres",
+    ["tooltips"] = "infobulles",
+    ["By kind: %s."] = "Par type : %s.",
+    ["Slowest windows: %s."] = "Fenêtres les plus lentes : %s.",
+    ["Starcut is on %d pieces. Its memory is measured only out of a fight."] = "Starcut est sur %d éléments. Sa mémoire n'est mesurée que hors combat.",
+    ["Starcut memory: %d pieces; drawing them all again left %.1f KB to clear."] = "Mémoire de Starcut : %d éléments ; tout redessiner a laissé %.1f Ko à libérer.",
+    ["The add-on holds %.0f KB in all."] = "L'addon occupe %.0f Ko en tout.",
     ["Light themes: eight pale themes with dark lettering, in all three families."] = "Thèmes clairs : huit thèmes pâles au texte foncé, dans les trois familles.",
     ["Eleven themes that looked almost like another were retired; if you wore one, you now wear its twin."] = "Onze thèmes presque identiques à un autre ont été retirés ; si tu en portais un, tu portes maintenant son jumeau.",
     ["Why this theme? /fgui theme why says what put it on: a holiday, a rule, the place, this character or your choice."] = "Pourquoi ce thème ? /fgui theme why dit ce qui l'a mis : une fête, une règle, le lieu, ce personnage ou ton choix.",
@@ -10165,6 +10183,15 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["bars"] = "barras",
+    ["buttons"] = "botones",
+    ["windows"] = "ventanas",
+    ["tooltips"] = "descripciones emergentes",
+    ["By kind: %s."] = "Por tipo: %s.",
+    ["Slowest windows: %s."] = "Ventanas más lentas: %s.",
+    ["Starcut is on %d pieces. Its memory is measured only out of a fight."] = "Starcut está en %d piezas. Su memoria solo se mide fuera de combate.",
+    ["Starcut memory: %d pieces; drawing them all again left %.1f KB to clear."] = "Memoria de Starcut: %d piezas; volver a dibujarlas todas dejó %.1f KB por liberar.",
+    ["The add-on holds %.0f KB in all."] = "El addon ocupa %.0f KB en total.",
     ["Light themes: eight pale themes with dark lettering, in all three families."] = "Temas claros: ocho temas pálidos con letras oscuras, en las tres familias.",
     ["Eleven themes that looked almost like another were retired; if you wore one, you now wear its twin."] = "Se retiraron once temas casi iguales a otro; si llevabas uno, ahora llevas su gemelo.",
     ["Why this theme? /fgui theme why says what put it on: a holiday, a rule, the place, this character or your choice."] = "¿Por qué este tema? /fgui theme why te dice qué lo puso: una festividad, una regla, el lugar, este personaje o tu elección.",
@@ -15240,6 +15267,15 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["bars"] = "полосы",
+    ["buttons"] = "кнопки",
+    ["windows"] = "окна",
+    ["tooltips"] = "подсказки",
+    ["By kind: %s."] = "По видам: %s.",
+    ["Slowest windows: %s."] = "Самые медленные окна: %s.",
+    ["Starcut is on %d pieces. Its memory is measured only out of a fight."] = "Starcut используется на %d элементах. Память измеряется только вне боя.",
+    ["Starcut memory: %d pieces; drawing them all again left %.1f KB to clear."] = "Память Starcut: элементов — %d; полная перерисовка оставила %.1f КБ на очистку.",
+    ["The add-on holds %.0f KB in all."] = "Аддон занимает всего %.0f КБ.",
     ["Light themes: eight pale themes with dark lettering, in all three families."] = "Светлые темы: восемь бледных тем с тёмным текстом, во всех трёх семействах.",
     ["Eleven themes that looked almost like another were retired; if you wore one, you now wear its twin."] = "Одиннадцать тем, почти неотличимых от других, убраны; если ты носил одну из них, теперь на тебе её близнец.",
     ["Why this theme? /fgui theme why says what put it on: a holiday, a rule, the place, this character or your choice."] = "Почему эта тема? /fgui theme why скажет, что её включило: праздник, правило, место, этот персонаж или твой выбор.",
@@ -20312,6 +20348,15 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["bars"] = "barras",
+    ["buttons"] = "botões",
+    ["windows"] = "janelas",
+    ["tooltips"] = "dicas",
+    ["By kind: %s."] = "Por tipo: %s.",
+    ["Slowest windows: %s."] = "Janelas mais lentas: %s.",
+    ["Starcut is on %d pieces. Its memory is measured only out of a fight."] = "O Starcut está em %d peças. A memória dele só é medida fora de combate.",
+    ["Starcut memory: %d pieces; drawing them all again left %.1f KB to clear."] = "Memória do Starcut: %d peças; redesenhar todas deixou %.1f KB para liberar.",
+    ["The add-on holds %.0f KB in all."] = "O addon ocupa %.0f KB no total.",
     ["Light themes: eight pale themes with dark lettering, in all three families."] = "Temas claros: oito temas pálidos com letras escuras, nas três famílias.",
     ["Eleven themes that looked almost like another were retired; if you wore one, you now wear its twin."] = "Onze temas quase iguais a outro foram aposentados; se você usava um, agora usa o gêmeo dele.",
     ["Why this theme? /fgui theme why says what put it on: a holiday, a rule, the place, this character or your choice."] = "Por que este tema? /fgui theme why diz o que o colocou: um feriado, uma regra, o lugar, este personagem ou sua escolha.",
@@ -25384,6 +25429,15 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["bars"] = "barre",
+    ["buttons"] = "pulsanti",
+    ["windows"] = "finestre",
+    ["tooltips"] = "tooltip",
+    ["By kind: %s."] = "Per tipo: %s.",
+    ["Slowest windows: %s."] = "Finestre più lente: %s.",
+    ["Starcut is on %d pieces. Its memory is measured only out of a fight."] = "Starcut è su %d elementi. La sua memoria si misura solo fuori dal combattimento.",
+    ["Starcut memory: %d pieces; drawing them all again left %.1f KB to clear."] = "Memoria di Starcut: %d elementi; ridisegnarli tutti ha lasciato %.1f KB da liberare.",
+    ["The add-on holds %.0f KB in all."] = "L'addon occupa %.0f KB in tutto.",
     ["Light themes: eight pale themes with dark lettering, in all three families."] = "Temi chiari: otto temi pallidi con scritte scure, in tutte e tre le famiglie.",
     ["Eleven themes that looked almost like another were retired; if you wore one, you now wear its twin."] = "Undici temi quasi identici a un altro sono stati ritirati; se ne indossavi uno, ora indossi il suo gemello.",
     ["Why this theme? /fgui theme why says what put it on: a holiday, a rule, the place, this character or your choice."] = "Perché questo tema? /fgui theme why ti dice cosa l'ha messo: una festività, una regola, il luogo, questo personaggio o la tua scelta.",
@@ -30456,6 +30510,15 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["bars"] = "바",
+    ["buttons"] = "버튼",
+    ["windows"] = "창",
+    ["tooltips"] = "툴팁",
+    ["By kind: %s."] = "종류별: %s.",
+    ["Slowest windows: %s."] = "가장 느린 창: %s.",
+    ["Starcut is on %d pieces. Its memory is measured only out of a fight."] = "Starcut이 요소 %d개에 적용되어 있습니다. 메모리는 전투 중이 아닐 때만 잽니다.",
+    ["Starcut memory: %d pieces; drawing them all again left %.1f KB to clear."] = "Starcut 메모리: 요소 %d개, 모두 다시 그리고 나니 정리할 것이 %.1f KB 남았습니다.",
+    ["The add-on holds %.0f KB in all."] = "애드온 전체가 %.0f KB를 씁니다.",
     ["Light themes: eight pale themes with dark lettering, in all three families."] = "밝은 테마: 어두운 글자를 쓴 밝은 테마 8개, 세 계열 모두에 있습니다.",
     ["Eleven themes that looked almost like another were retired; if you wore one, you now wear its twin."] = "다른 테마와 거의 같던 테마 11개를 정리했습니다. 그중 하나를 쓰고 있었다면 이제 쌍둥이 테마를 씁니다.",
     ["Why this theme? /fgui theme why says what put it on: a holiday, a rule, the place, this character or your choice."] = "왜 이 테마일까요? /fgui theme why가 무엇 때문에 켜졌는지 알려 줍니다: 축제, 규칙, 장소, 이 캐릭터 또는 직접 고른 것.",
@@ -35531,6 +35594,15 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["bars"] = "条",
+    ["buttons"] = "按钮",
+    ["windows"] = "窗口",
+    ["tooltips"] = "鼠标提示",
+    ["By kind: %s."] = "按类别：%s。",
+    ["Slowest windows: %s."] = "最慢的窗口：%s。",
+    ["Starcut is on %d pieces. Its memory is measured only out of a fight."] = "Starcut 用于 %d 个部件。它的内存只在战斗外测量。",
+    ["Starcut memory: %d pieces; drawing them all again left %.1f KB to clear."] = "Starcut 内存：%d 个部件；全部重绘后留下 %.1f KB 待回收。",
+    ["The add-on holds %.0f KB in all."] = "插件总共占用 %.0f KB。",
     ["Light themes: eight pale themes with dark lettering, in all three families."] = "浅色主题：八个配深色文字的浅色主题，三个系列都有。",
     ["Eleven themes that looked almost like another were retired; if you wore one, you now wear its twin."] = "十一个与其他主题几乎一样的主题已退役；如果你在用其中一个，现在会换成它的孪生主题。",
     ["Why this theme? /fgui theme why says what put it on: a holiday, a rule, the place, this character or your choice."] = "为什么是这个主题？/fgui theme why 会告诉你是什么让它生效的：节日、规则、地点、这个角色或你自己的选择。",
