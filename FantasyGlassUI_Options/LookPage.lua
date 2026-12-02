@@ -155,6 +155,7 @@ local function BuildLook(page)
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
             GameTooltip:AddLine(ns:ThemeName(self.key))
             if t.custom then GameTooltip:AddLine(ns:Tr("One of your own themes."), 0.6, 0.6, 0.6) end
+            if ns.ThemeNotesTip then ns.ThemeNotesTip(GameTooltip, self.key) end      -- (14.0: the theme's release notes)
             GameTooltip:AddLine(ns:Tr("Right-click: add to your favorites, or take it off."), 0.6, 0.6, 0.6)
             GameTooltip:Show()
             picker.Hover(self.key)                           -- (14.0) the preview follows the mouse; leaving puts the picked one back
