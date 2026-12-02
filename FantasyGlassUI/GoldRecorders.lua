@@ -709,7 +709,9 @@ local function SameNode(a, b)
     return ax ~= nil and ay ~= nil and bx ~= nil and by ~= nil and a.name == b.name and a.skill == b.skill and ax == bx and ay == by
 end
 local function KnownNode(n)
-    if type(n) ~= "table" or not Num(n.x) or not Num(n.y) or type(n.name) ~= "string" or type(n.skill) ~= "string" then return false end
+    -- (the skill is the game's number, 182 or 186, as gold recorded it and the planner takes it; a word is let through too)
+    local sk = type(n) == "table" and type(n.skill)
+    if type(n) ~= "table" or not Num(n.x) or not Num(n.y) or type(n.name) ~= "string" or (sk ~= "number" and sk ~= "string") then return false end
     for k in pairs(n) do if k ~= "name" and k ~= "x" and k ~= "y" and k ~= "skill" then return false end end
     return true
 end
