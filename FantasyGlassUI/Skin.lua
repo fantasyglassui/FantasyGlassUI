@@ -1614,7 +1614,27 @@ function ns:ConfirmClick(fn)
     end
 end
 -- The game's own interface sounds, by name (quietly nothing on a client without them).
+-- 14.0 (roadmap 39, the sound pack): with soundPack on, a click, a window opening and a window closing play the
+-- theme family's own sound instead (Media/sounds/<family>_<kind>.ogg, made by tools/sound_pack.py; on the game's
+-- effects volume). Any other sound, and everything with the pack off, is the game's own.
+local PACK_KIND = {
+    IG_MAINMENU_OPTION = "click", IG_MAINMENU_OPTION_CHECKBOX_ON = "click", IG_MAINMENU_OPTION_CHECKBOX_OFF = "click",
+    IG_CHARACTER_INFO_OPEN = "open", IG_CHARACTER_INFO_CLOSE = "close",
+    IG_MAINMENU_OPEN = "open", IG_MAINMENU_CLOSE = "close",
+}
+local PACK_FAMILY = { GLASS = "glass", FANTASY = "fantasy", CELESTIAL = "celestial" }
+function ns.SoundPackFile(kit)
+    if not (ns.db and ns.db.soundPack) then return nil end
+    local kind = PACK_KIND[kit]
+    if not kind then return nil end
+    return ns.MEDIA .. "sounds\\" .. (PACK_FAMILY[ns.style] or "glass") .. "_" .. kind .. ".ogg"
+end
 function ns.UISound(kit)
+    local file = ns.SoundPackFile(kit)
+    if file and PlaySoundFile then
+        local ok, played = pcall(PlaySoundFile, file, "SFX")
+        if ok and played ~= false then return end       -- (not played, a file missing: the game's own sound below)
+    end
     if PlaySound and SOUNDKIT and SOUNDKIT[kit] then pcall(PlaySound, SOUNDKIT[kit]) end
 end
 function ns:CreateCheckbox(parent, label, checked, onChange)

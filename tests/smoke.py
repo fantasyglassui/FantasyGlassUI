@@ -10291,6 +10291,32 @@ try("14.0: directions in words and spoken, and the high-contrast arrow", functio
     ns.db.contrastArrow = keepC
     ns:ClearWaypoint(true)
 end)
+try("14.0: the sound pack plays the family's own click, open and close, and is silent about it when off", function()
+    if type(ns.SoundPackFile) ~= "function" then error("no sound pack") end
+    local keep, style = ns.db.soundPack, ns.style
+    ns.db.soundPack = false
+    if ns.SoundPackFile("IG_MAINMENU_OPTION") ~= nil then error("off still names a file") end
+    ns.db.soundPack = true
+    for st, fam in pairs({ GLASS = "glass", FANTASY = "fantasy", CELESTIAL = "celestial" }) do
+        ns.style = st
+        for kit, kind in pairs({ IG_MAINMENU_OPTION = "click", IG_CHARACTER_INFO_OPEN = "open", IG_CHARACTER_INFO_CLOSE = "close" }) do
+            local f = ns.SoundPackFile(kit)
+            if not (f and f:find(fam .. "_" .. kind .. ".ogg", 1, true)) then error(st .. " " .. kit .. ": " .. tostring(f)) end
+        end
+    end
+    if ns.SoundPackFile("IG_PLAYER_INVITE") ~= nil then error("a sound the pack does not have got a file") end
+    local played, realFile, realSound = {}, env.PlaySoundFile, env.PlaySound
+    env.PlaySoundFile = function(f, ch) played[#played + 1] = f .. "|" .. tostring(ch); return true end
+    local kits = 0
+    env.PlaySound = function() kits = kits + 1 end
+    ns.UISound("IG_MAINMENU_OPTION")
+    if #played ~= 1 or not played[1]:find("|SFX", 1, true) or kits ~= 0 then error("the pack's click on the effects channel, and not the game's too") end
+    env.PlaySoundFile = function() return false end
+    ns.UISound("IG_MAINMENU_OPTION")
+    if kits ~= 1 then error("a file that will not play: the game's own sound") end
+    env.PlaySoundFile, env.PlaySound = realFile, realSound
+    ns.db.soundPack, ns.style = keep, style
+end)
 try("14.0: bars take a little of the theme and keep their meaning; off gives the game's own colors", function()
     if type(ns.ThemeBar) ~= "function" then error("no ns.ThemeBar") end
     local was, style = ns.db.ufThemeBars, ns.style

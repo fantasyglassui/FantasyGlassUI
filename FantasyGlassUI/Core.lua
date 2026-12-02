@@ -305,6 +305,7 @@ ns.defaults = {
     bubbleFriends    = true,        -- (14.0) a small star before a friend's or guildmate's name on its bubble
     bubbleLanguage   = true,        -- (14.0) a line in a language you don't speak says which ("speaks Orcish")
     bubbleOwnBar     = true,        -- (14.0) your own bubbles carry an accent bar on the right
+    soundPack        = false,       -- (14.0) clicks and windows opening and closing in the theme family's own sounds
     speakDirections  = false,       -- (14.0) the guide's and the waypoint's directions said aloud ("Turn left, 120 yards")
     contrastArrow    = false,       -- (14.0) a bright yellow, black-edged arrow and a thick yellow route line on the map
     seasonalThemes   = false,       -- (14.0) during a holiday, its theme; afterwards yours again (themeBeforeSeason)

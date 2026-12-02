@@ -487,6 +487,7 @@ read_globals = {
     "hash_SlashCmdList",
     "hooksecurefunc",
     "issecrettable",
+    "PlaySoundFile",
     "GetScreenWidth", "GetScreenHeight", "IsFishingLoot",
     "issecretvalue",
     "issecurevariable",

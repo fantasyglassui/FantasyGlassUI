@@ -91,6 +91,8 @@ ns.settingRows = {
                       desc = "Pure black panels, white lettering and the strongest rims, in the family you use: glass, fantasy or celestial." },
     seasonalThemes = { kind = "check", label = "Holiday themes by date", apply = After("ApplySeasonalThemes"),
                       desc = "During Winter Veil, Love is in the Air, the Lunar Festival, Midsummer, Brewfest and Hallow's End the add-on wears that holiday's theme, and afterwards the one you had. Darkmoon Faire's is in the Seasonal list to pick yourself." },
+    soundPack     = { kind = "check", label = "Theme sounds", apply = function() if ns.db.soundPack then ns.UISound("IG_MAINMENU_OPEN") end end,
+                      desc = "Clicks, and windows opening and closing, in sounds made for your theme's family: glass chimes, a soft thud and bell for Fantasy, starlit bells for Celestial. They follow the game's effects volume." },
     streamerMode  = { kind = "check", label = "Streamer mode", apply = After("ApplyStreamer"),
                       desc = "For streaming: your name on your frame and over your head, your gold, whispers and the trade and general channels are hidden. Party, raid, guild and say stay. Also /fgui streamer." },
     contrastArrow = { kind = "check", label = "High-contrast arrow and route", apply = function() if ns.ContrastArrow then ns.ContrastArrow() end; if ns.PlannerMapRecolor then pcall(ns.PlannerMapRecolor) end end,
@@ -147,7 +149,7 @@ ns.settingsCategories = {
         { title = "Theme by place", blocks = { { host = "look", from = "Theme by place" } } },
         { title = "Class colors", rows = { "emblemAnim" }, blocks = { { host = "look", from = "Class colors" } } },
         { title = "Game windows" , rows = { "fades", "panelAlpha", "windowAlpha" } },
-        { title = "Sounds and notifications" },
+        { title = "Sounds and notifications", rows = { "soundPack" } },
         { title = "Away and screenshots", rows = { "streamerMode" }, blocks = { { host = "combat", from = "AFK screen" } } },
     } },
     { id = "access", title = "Accessibility", desc = "Seeing, hearing, flashing, calm, reading aloud and the keyboard.", new = true, sections = {

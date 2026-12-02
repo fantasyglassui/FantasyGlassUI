@@ -21,6 +21,8 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Theme sounds"] = "Theme-Klänge",
+    ["Clicks, and windows opening and closing, in sounds made for your theme's family: glass chimes, a soft thud and bell for Fantasy, starlit bells for Celestial. They follow the game's effects volume."] = "Klicks sowie das Öffnen und Schließen von Fenstern in Klängen, die für die Familie deines Themes gemacht sind: Glasklänge, ein weicher Schlag mit Glocke für Fantasy, Sternenglocken für Himmel. Sie folgen der Effektlautstärke des Spiels.",
     ["Ahead"] = "Geradeaus",
     ["Behind you"] = "Hinter dir",
     ["Turn left"] = "Links abbiegen",
@@ -4091,6 +4093,8 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Theme sounds"] = "Sons du thème",
+    ["Clicks, and windows opening and closing, in sounds made for your theme's family: glass chimes, a soft thud and bell for Fantasy, starlit bells for Celestial. They follow the game's effects volume."] = "Les clics, et l'ouverture et la fermeture des fenêtres, avec des sons faits pour la famille de ton thème : carillons de verre, un coup sourd et une cloche pour Fantasy, des cloches étoilées pour Céleste. Ils suivent le volume des effets du jeu.",
     ["Ahead"] = "Tout droit",
     ["Behind you"] = "Derrière toi",
     ["Turn left"] = "Tourne à gauche",
@@ -8161,6 +8165,8 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Theme sounds"] = "Sonidos del tema",
+    ["Clicks, and windows opening and closing, in sounds made for your theme's family: glass chimes, a soft thud and bell for Fantasy, starlit bells for Celestial. They follow the game's effects volume."] = "Los clics, y las ventanas al abrirse y cerrarse, con sonidos hechos para la familia de tu tema: campanillas de cristal, un golpe suave y campana para Fantasía, campanas estelares para Celeste. Siguen el volumen de efectos del juego.",
     ["Ahead"] = "Adelante",
     ["Behind you"] = "Detrás de ti",
     ["Turn left"] = "Gira a la izquierda",
@@ -12234,6 +12240,8 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Theme sounds"] = "Звуки темы",
+    ["Clicks, and windows opening and closing, in sounds made for your theme's family: glass chimes, a soft thud and bell for Fantasy, starlit bells for Celestial. They follow the game's effects volume."] = "Щелчки, открытие и закрытие окон звучат в стиле семейства твоей темы: стеклянный перезвон, мягкий стук с колоколом для Фэнтези, звёздные колокольчики для Неба. Громкость — как у эффектов игры.",
     ["Ahead"] = "Прямо",
     ["Behind you"] = "Позади",
     ["Turn left"] = "Поверни налево",
@@ -16304,6 +16312,8 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Theme sounds"] = "Sons do tema",
+    ["Clicks, and windows opening and closing, in sounds made for your theme's family: glass chimes, a soft thud and bell for Fantasy, starlit bells for Celestial. They follow the game's effects volume."] = "Cliques, e janelas abrindo e fechando, com sons feitos para a família do seu tema: sinos de vidro, uma batida suave e sino para Fantasia, sinos estelares para Celestial. Seguem o volume de efeitos do jogo.",
     ["Ahead"] = "Em frente",
     ["Behind you"] = "Atrás de você",
     ["Turn left"] = "Vire à esquerda",
@@ -20374,6 +20384,8 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Theme sounds"] = "Suoni del tema",
+    ["Clicks, and windows opening and closing, in sounds made for your theme's family: glass chimes, a soft thud and bell for Fantasy, starlit bells for Celestial. They follow the game's effects volume."] = "I clic, e le finestre che si aprono e chiudono, con suoni fatti per la famiglia del tuo tema: rintocchi di vetro, un colpo morbido e una campana per Fantasy, campane stellate per Celeste. Seguono il volume degli effetti del gioco.",
     ["Ahead"] = "Avanti",
     ["Behind you"] = "Dietro di te",
     ["Turn left"] = "Gira a sinistra",
@@ -24444,6 +24456,8 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Theme sounds"] = "테마 소리",
+    ["Clicks, and windows opening and closing, in sounds made for your theme's family: glass chimes, a soft thud and bell for Fantasy, starlit bells for Celestial. They follow the game's effects volume."] = "클릭과 창 열고 닫는 소리를 테마 계열에 맞춘 소리로 냅니다: 유리 차임, 판타지의 부드러운 울림과 종, 천상의 별빛 종소리. 게임의 효과음 볼륨을 따릅니다.",
     ["Ahead"] = "앞으로",
     ["Behind you"] = "뒤쪽",
     ["Turn left"] = "왼쪽으로",
@@ -28517,6 +28531,8 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Theme sounds"] = "主题音效",
+    ["Clicks, and windows opening and closing, in sounds made for your theme's family: glass chimes, a soft thud and bell for Fantasy, starlit bells for Celestial. They follow the game's effects volume."] = "点击以及窗口开关时，使用为你的主题系列制作的音效：玻璃的清响、奇幻的轻击与钟声、星空的铃音。音量跟随游戏的效果音量。",
     ["Ahead"] = "前方",
     ["Behind you"] = "在你身后",
     ["Turn left"] = "向左转",

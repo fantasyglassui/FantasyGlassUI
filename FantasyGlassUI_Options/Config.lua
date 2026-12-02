@@ -892,6 +892,9 @@ local function Build()
     ns.GoToOption = GoTo
     ns.OptionsSheet = function(id) return O.pages[id] and O.pages[id].sheet or (id == "features" and O.sections) or nil end
     ns.HideConfig = function() O.frame:Hide() end
+    -- (14.0) the settings window opens and closes with a sound: the sound pack's, or the game's own
+    O.frame:HookScript("OnShow", function() ns.UISound("IG_MAINMENU_OPEN") end)
+    O.frame:HookScript("OnHide", function() ns.UISound("IG_MAINMENU_CLOSE") end)
     local function Row(i)
         local row = results.rows[i]
         if row then return row end
