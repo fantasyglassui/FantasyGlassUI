@@ -1,4 +1,4 @@
-local _, ns = ...
+local ADDON, ns = ...
 
 ------------------------------------------------------------------------------------------
 -- (14.0) Starcut's settings and what they cost. The look itself is in Skin.lua (the bars, buttons and windows)
@@ -32,7 +32,7 @@ ns.STARCUT_PRESET_ORDER = { "SUBTLE", "NORMAL", "ORNATE" }
 -- the folder the same.
 ns.STARCUT_TEXTURES = { "bar_glow", "bar_mask", "cut_line", "cut_line_tip", "diamond", "facet",
                         "facet_ring", "halo", "ring", "ring_bevel", "ring_frost", "ring_shade", "ring_stars", "star", "tip_cut", "window_cut",
-                        "gems", "facet_light", "trails", "diamond_more" }   -- (diamond_more: the diamond's crown, shadow, badges, threat light, UnitFrames.lua)   -- (14.0: the gem atlas, the facet light and the trails, StarcutLight.lua)
+                        "gems", "facet_light", "trails", "diamond_more", "bar_shards" }   -- (diamond_more: the diamond's crown, shadow, badges, threat light, UnitFrames.lua)   -- (14.0: the gem atlas, the facet light and the trails, StarcutLight.lua)
 for _, name in ipairs(ns.StarcutCutFiles and ns.StarcutCutFiles() or {}) do ns.STARCUT_TEXTURES[#ns.STARCUT_TEXTURES + 1] = name end   -- (the window cuts, Media\starcut\cut)
 
 -- One setting's value made safe: the value to keep, or nil when it is not one this setting can have.
@@ -311,7 +311,57 @@ function ns:StarcutCheckLines()
     if ms then out[2] = format(ns:Tr("Drawing Starcut again took %.1f ms (%d bars, %d buttons, %d windows)."), ms, bars, buttons, windows)
     else out[2] = format(ns:Tr("Starcut is on %d bars, %d buttons and %d windows. The drawing time is measured only out of a fight."), bars, buttons, windows) end
     if ms and ms > 50 and ns.StarcutQuality() > 1 then out[3] = ns:Tr("That is slow. Try /fgui starcut lite.") end
+    for _, line in ipairs(ns:StarcutTimeLines()) do out[#out + 1] = line end          -- (14.0, Starcut ideas 296 and 297)
+    out[#out + 1] = ns:StarcutMemoryLine()
     return out, missing, ms
+end
+
+-- (14.0, Starcut idea 296) The time by kind: the bars, the buttons, the windows, the tooltips, and the three slowest
+-- windows by name. Out of a fight only, as the total.
+local KIND_WORD = { bars = "bars", buttons = "buttons", window = "windows", tip = "tooltips" }
+function ns.StarcutTimeText(parts, slow)
+    local bits, names = {}, {}
+    for _, e in ipairs(type(parts) == "table" and parts or {}) do
+        if e.n > 0 then bits[#bits + 1] = format("%s %.1f ms (%d)", ns:Tr(KIND_WORD[e.kind] or tostring(e.kind)), e.ms, e.n) end
+    end
+    for _, w in ipairs(type(slow) == "table" and slow or {}) do names[#names + 1] = format("%s %.2f ms", w.name, w.ms) end
+    local out = {}
+    if #bits > 0 then out[1] = format(ns:Tr("By kind: %s."), table.concat(bits, ", ")) end
+    if #names > 0 then out[#out + 1] = format(ns:Tr("Slowest windows: %s."), table.concat(names, ", ")) end
+    return out
+end
+function ns:StarcutTimeLines()
+    if InCombatLockdown() or type(debugprofilestop) ~= "function" or not ns.StarcutTimeParts then return {} end
+    local parts, slow = ns.StarcutTimeParts(debugprofilestop)
+    return ns.StarcutTimeText(parts, slow)
+end
+
+-- (14.0, Starcut idea 297) What Starcut holds: how many pieces wear it (bars, buttons, windows, the controls and the
+-- auras), how much memory drawing them all again leaves behind to be cleared (it should be little), and the add-on's
+-- memory in all. Out of a fight only. Gives the pieces, the KB of one redraw (never below 0: the game may clear
+-- memory in the middle of it) and the add-on's KB (nil when the game does not say).
+function ns:StarcutMemoryCheck()
+    local bars, buttons, windows = 0, 0, 0
+    if ns.StarcutCounts then bars, buttons, windows = ns.StarcutCounts() end
+    local pieces = bars + buttons + windows + (ns.StarcutFollowCount and ns.StarcutFollowCount() or 0) + (ns.StarcutAuraCount and ns.StarcutAuraCount() or 0)
+    if InCombatLockdown() or type(collectgarbage) ~= "function" then return pieces, nil, nil end
+    local ok0, kb0 = pcall(collectgarbage, "count")
+    ns:ApplyFrameStyle()
+    local ok1, kb1 = pcall(collectgarbage, "count")
+    local made = (ok0 and ok1 and type(kb0) == "number" and type(kb1) == "number") and math.max(0, kb1 - kb0) or nil
+    local total
+    if type(UpdateAddOnMemoryUsage) == "function" and type(GetAddOnMemoryUsage) == "function" and pcall(UpdateAddOnMemoryUsage) then
+        local ok, v = pcall(GetAddOnMemoryUsage, ADDON)
+        if ok and type(v) == "number" and not ns:IsSecret(v) then total = v end
+    end
+    return pieces, made, total
+end
+function ns:StarcutMemoryLine()
+    local pieces, made, total = ns:StarcutMemoryCheck()
+    if not made then return format(ns:Tr("Starcut is on %d pieces. Its memory is measured only out of a fight."), pieces) end
+    local line = format(ns:Tr("Starcut memory: %d pieces; drawing them all again left %.1f KB to clear."), pieces, made)
+    if total then line = line .. " " .. format(ns:Tr("The add-on holds %.0f KB in all."), total) end
+    return line
 end
 
 -- /fgui starcut
@@ -427,6 +477,15 @@ function ns.StarcutLoginTipDue(db, today, last)
     if type(db) ~= "table" or db.starcutLoginTip ~= true or db.loginLine == false then return false end
     if (db.ufStyle or "STARCUT") == "CLASSIC" then return false end
     return tonumber(last) ~= tonumber(today)
+end
+-- (14.0, Starcut idea 197) The guide panel: once a guide or a planned route is at its end (nothing else to do there),
+-- the day's Starcut tip, while Starcut is worn.
+function ns.StarcutGuideTip(steps, at, today)
+    if not ns.StarcutOn() or type(steps) ~= "table" or type(at) ~= "number" or at <= #steps then return nil end
+    return format(ns:Tr("Starcut tip: %s"), ns:Tr((ns.StarcutTipPick(tonumber(today) or 1))))
+end
+if ns.GuideRegisterLine then
+    ns.GuideRegisterLine("starcutTip", function(_, steps, at) return ns.StarcutGuideTip(steps, at, ns.Today and ns.Today() or 1) end)
 end
 function ns:StarcutLoginTip()
     local root = type(ns.root) == "table" and ns.root or {}

@@ -97,6 +97,7 @@ function ns.PlannerMapRecolor()
     for _, d in pairs(dots) do
         if d.tex then
             if on then ns:Unpaint(d.tex, "SetVertexColor"); d.tex:SetVertexColor(1, 0.92, 0.1, 1)
+            elseif ns.StarcutStopPaint then ns.StarcutStopPaint(d.tex, type(d.step) == "table" and d.step.kind or nil)    -- (14.0: by its kind)
             else ns:Paint(d.tex, "SetVertexColor", "@accent", 1) end
         end
     end
@@ -267,6 +268,7 @@ function ns.PlannerMapDraw(mapID)
                         d:SetPoint("CENTER", holder, "TOPLEFT", At(s.x, s.y))
                         d.num:SetText(s.n)
                         d.n, d.step = s.n, s.step
+                        if ns.StarcutStopPaint then ns.StarcutStopPaint(d.tex, type(s.step) == "table" and s.step.kind or nil) end   -- (14.0, Starcut ideas 234 and 235)
                         d:Show()
                         if prev then
                             nLines = nLines + 1

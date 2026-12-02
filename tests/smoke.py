@@ -14364,6 +14364,109 @@ try("14.0: Starcut gap ideas: quest item, map stops, prices, tabs, tick boxes, r
     ns:ApplyStarcutControls(true)
     if not ok then error(err, 0) end
 end)
+try("14.0: Starcut final gaps: chat tabs, tracker header, micro menu, category icons, planner stops, cast flash and shatter, aura pop and warning, timings, memory, guide tip", function()
+    local keep = { ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.starcutMotion, ns.db.contrastArrow, ns.db.starcutButtons, env.InCombatLockdown }
+    local function back()
+        ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.starcutMotion, ns.db.contrastArrow, ns.db.starcutButtons = keep[1], keep[2], keep[3], keep[4], keep[5], keep[6]
+        env.InCombatLockdown = keep[7]
+        ns:ApplyStarcutControls(true)
+    end
+    local ok, err = pcall(function()
+        ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.contrastArrow, ns.db.starcutButtons = "STARCUT", false, true, false, nil
+        ns:ApplyStarcutControls()
+        -- (16, 17) a chat tab and the tracker's header on pointed plates; the open tab's rim in the accent
+        local tab = CreateFrame("Button")
+        local text = tab:CreateFontString()
+        ns:StarcutChatTab(tab, text)
+        local plate = rawget(tab, "scPlate")
+        if type(plate) ~= "table" or plate.on ~= true then error("the chat tab has no plate") end
+        if ns.StarcutChatTabPick(tab, true) ~= true or plate.picked ~= true or ns.StarcutChatTabPick(tab, false) ~= false then error("the open tab") end
+        if ns.StarcutChatTabPick(CreateFrame("Button"), true) ~= nil then error("a tab with no plate") end
+        local header = CreateFrame("Button")
+        if type(ns:StarcutTrackerHeader(header)) ~= "table" or rawget(header, "scPlate").on ~= true then error("the tracker's header has no plate") end
+        -- (79) the game's menu buttons: only the plates are told apart, by their pictures' names
+        local function Tex(host, atlas) local t = host:CreateTexture(); rawset(t, "GetAtlas", function() return atlas end); return t end
+        if ns.StarcutMicroPart(Tex(tab, "UI-HUD-MicroMenu-ButtonBG-Up")) ~= "plate" or ns.StarcutMicroPart(Tex(tab, "UI-HUD-MicroMenu-HighlightAlert")) ~= "alert"
+            or ns.StarcutMicroPart(Tex(tab, "UI-HUD-MicroMenu-Achievements-Up")) ~= nil then error("the menu buttons' pictures") end
+        local mb, bare = CreateFrame("Button"), CreateFrame("Button")
+        local regions = { Tex(mb, "UI-HUD-MicroMenu-ButtonBG-Up"), Tex(mb, "UI-HUD-MicroMenu-HighlightAlert"), Tex(mb, "UI-HUD-MicroMenu-Questlog-Up") }
+        rawset(mb, "GetRegions", function() return unpack(regions) end)
+        rawset(mb, "IsProtected", function() return false end)
+        rawset(bare, "GetRegions", function() return Tex(bare, "something-else") end)
+        rawset(bare, "IsProtected", function() return false end)
+        local micro = { GetChildren = function() return mb, bare end }
+        if ns:StarcutMicroMenu(micro) ~= 1 or ns:StarcutMicroMenu(micro) ~= 0 then error("the menu buttons: each once, and only with a plate") end
+        local d = rawget(mb, "scMicro")
+        if not d or #d.plates ~= 1 or #d.alerts ~= 1 or rawget(mb, "scMicroOn") ~= true then error("the menu button is not in a diamond") end
+        -- (241) a category's icon in a diamond
+        local cat = CreateFrame("Button")
+        local icon = cat:CreateTexture()
+        rawset(icon, "IsShown", function() return true end)
+        ns:StarcutCatIcon(cat, icon)
+        if rawget(cat, "scIconOn") ~= true or rawget(cat, "scIconRing") == nil then error("the category icon is not in a diamond") end
+        -- (234, 235) the planner's stops by their kind
+        if ns.StarcutStopRole("fly") ~= "@light" or ns.StarcutStopRole("vendor") ~= "@accent2" or ns.StarcutStopRole("train") ~= "@accent2" or ns.StarcutStopRole("goto") ~= "@accent" or ns.StarcutStopRole(nil) ~= "@accent" then error("stop colors") end
+        local stop = cat:CreateTexture()
+        if ns.StarcutStopPaint(stop, "learnflight") ~= "@light" or rawget(stop, "scStopKind") ~= "learnflight" then error("a flight stop") end
+        ns.db.contrastArrow = true
+        if ns.StarcutStopPaint(stop, "vendor") ~= nil then error("the high-contrast route keeps its own color") end
+        ns.db.contrastArrow = false
+        -- (131, 132) the cast bar: whole or not, where the pieces go, and none with motion off
+        if not ns.CastEndedWhole(false, false, nil, true) or ns.CastEndedWhole(false, false, nil, false) then error("a cast's end") end
+        if not ns.CastEndedWhole(true, false, 0.1, false) or ns.CastEndedWhole(true, false, 2, true) or ns.CastEndedWhole(true, true, 0, true) then error("a channel's end") end
+        if #ns.STARCUT_SHARDS ~= 6 then error("six pieces") end
+        for i = 1, 6 do
+            local dx, dy, deg, ox = ns.CastShardMove(i, 260)
+            local left = i <= 3
+            if (left and (dx >= 0 or deg <= 0 or ox >= 0)) or (not left and (dx <= 0 or deg >= 0 or ox <= 0)) or dy >= 0 then error("piece " .. i .. " goes the wrong way") end
+        end
+        if ns.CastShardMove(7, 260) ~= 0 then error("a piece that is not there") end
+        local listed = false
+        for _, n in ipairs(ns.STARCUT_TEXTURES) do if n == "bar_shards" then listed = true end end
+        if not listed then error("bar_shards is not in the Starcut check") end
+        ns.db.starcutMotion = false
+        if ns.CastFxWanted(1000) then error("an effect with Starcut animations off") end
+        ns.db.starcutMotion = keep[4]
+        -- (128) which auras are new: none in a row's first round, then only the ones not there before
+        ns.StarcutAuraForget("SmokeRow")
+        if ns.StarcutAuraRound("SmokeRow") ~= false or ns.StarcutAuraNew("SmokeRow", { auraInstanceID = 1 }) then error("a row's first round pops") end
+        ns.StarcutAuraRound("SmokeRow")
+        if ns.StarcutAuraNew("SmokeRow", { auraInstanceID = 1 }) or not ns.StarcutAuraNew("SmokeRow", { auraInstanceID = 2 }) then error("which aura is new") end
+        if ns.StarcutAuraNew("SmokeRow", { auraInstanceID = "x" }) or ns.StarcutAuraNew("NoRow", { auraInstanceID = 3 }) then error("an aura with no number, or no row") end
+        ns.StarcutAuraForget("SmokeRow")
+        if ns.StarcutAuraPop(CreateFrame("Button")) ~= false then error("a pop on a button that is not an aura") end
+        -- (129) the warning: only from a readable time, blinking only when it may
+        if ns.StarcutAuraLeft({ expirationTime = 110, duration = 30 }, 100) ~= 10 or ns.StarcutAuraLeft({ expirationTime = 0, duration = 0 }, 100) ~= nil then error("time left") end
+        if ns.StarcutAuraWarn(3, true, true) ~= 1 or ns.StarcutAuraWarn(3, false, true) ~= 0 or ns.StarcutAuraWarn(3, false, false) ~= 1 then error("the blink") end
+        if ns.StarcutAuraWarn(9, true, false) ~= 0 or ns.StarcutAuraWarn(nil, true, false) ~= 0 then error("a warning too soon, or with no time") end
+        if type(ns.StarcutAuraWarnTick(100)) ~= "number" then error("the warning's tick") end
+        -- (296) the time by kind, with a clock that moves one millisecond a look
+        local t = 0
+        local parts, slow = ns.StarcutTimeParts(function() t = t + 1; return t end)
+        if type(parts) ~= "table" or #parts < 2 or type(slow) ~= "table" or #slow > 3 then error("the time by kind") end
+        for _, e in ipairs(parts) do if e.n > 0 and e.ms <= 0 then error(e.kind .. " took no time") end end
+        if ns.StarcutTimeParts(nil) ~= nil then error("a time with no clock") end
+        local lines = ns.StarcutTimeText({ { kind = "window", n = 2, ms = 1.5 }, { kind = "bars", n = 0, ms = 0 } }, { { name = "SomeWindow", ms = 0.5 } })
+        if #lines ~= 2 or not lines[1]:find("1.5", 1, true) or lines[1]:find(ns:Tr("bars"), 1, true) or not lines[2]:find("SomeWindow", 1, true) then error("the time's lines") end
+        -- (297) the memory: pieces counted, measured only out of a fight
+        local pieces, made = ns:StarcutMemoryCheck()
+        if type(pieces) ~= "number" or pieces < 1 or (made ~= nil and made < 0) then error("the memory check") end
+        if type(ns:StarcutMemoryLine()) ~= "string" then error("the memory line") end
+        env.InCombatLockdown = function() return true end
+        local _, madeInFight = ns:StarcutMemoryCheck()
+        local fightLines = ns:StarcutTimeLines()
+        env.InCombatLockdown = keep[7]
+        if madeInFight ~= nil or #fightLines ~= 0 then error("measured in a fight") end
+        -- (197) the guide panel's tip, once a guide is at its end
+        if type(ns.StarcutGuideTip({ 1, 2 }, 3, 1)) ~= "string" or ns.StarcutGuideTip({ 1, 2 }, 2, 1) ~= nil then error("the guide's tip") end
+        -- switched off: the plates and diamonds go
+        ns.db.starcutControls = false
+        ns:ApplyStarcutControls()
+        if plate.on ~= false or rawget(mb, "scMicroOn") ~= false or rawget(cat, "scIconOn") ~= false or ns.StarcutStopRole("fly") ~= "@accent" then error("switched off: a plate or a diamond stayed") end
+    end)
+    back()
+    if not ok then error(err, 0) end
+end)
 try("14.0: window chrome by family: radius per theme, soft sky corners, spacing and titles, tabs, handles, empty lists, scroll shadows, close fade, screen tint, raid plate", function()
     for _, f in ipairs({ "ThemeRadius", "RoundArt", "ControlRadius", "SoftCornersWanted", "ChromeHandleSpec", "ChromeSpacing", "ChromeLayoutList",
                          "ChromeEmptyCell", "ChromeEmpty", "ChromeTabLook", "ScrollShadowShown", "ChromeCloseWanted", "FadeClose",

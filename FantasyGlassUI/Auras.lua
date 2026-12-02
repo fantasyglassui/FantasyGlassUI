@@ -90,6 +90,7 @@ ns:NewModule("auraBars", function()
 
         function holder.Update()
             local n = 0
+            if ns.StarcutAuraRound then ns.StarcutAuraRound(key) end        -- (14.0, Starcut idea 128: which auras are new)
             if filter == "HELPFUL" then
                 for _, e in ipairs(Enchants()) do
                     n = n + 1
@@ -106,6 +107,7 @@ ns:NewModule("auraBars", function()
                         ns.StarcutAuraRim(b, 0.64, 0.36, 0.95)
                         ns.StarcutAuraSet(b, false, not Secret(c) and type(c) == "number" and c > 1, false, false)
                     end
+                    if ns.StarcutAuraWatch then ns.StarcutAuraWatch(b, nil) end
                     b:Show()
                 end
             end
@@ -138,10 +140,15 @@ ns:NewModule("auraBars", function()
                     ns:Paint(b.suiBorder, "SetBackdropBorderColor", "@border", 1)
                 end
                 if ns.StarcutAuraLook then ns.StarcutAuraLook(b, a, filter == "HARMFUL", false, false) end     -- (14.0)
+                if ns.StarcutAuraNew and ns.StarcutAuraNew(key, a) then ns.StarcutAuraPop(b) end      -- (14.0, Starcut ideas 128 and 129)
+                if ns.StarcutAuraWatch then ns.StarcutAuraWatch(b, "player", a) end
                 b:Show()
                 end
             end
-            for i = n + 1, #holder.buttons do holder.buttons[i]:Hide() end
+            for i = n + 1, #holder.buttons do
+                holder.buttons[i]:Hide()
+                if ns.StarcutAuraWatch then ns.StarcutAuraWatch(holder.buttons[i], nil) end
+            end
         end
 
         ns:RegisterMovable(holder, key, label)
@@ -155,7 +162,8 @@ ns:NewModule("auraBars", function()
     pcall(ev.RegisterUnitEvent, ev, "UNIT_AURA", "player")
     pcall(ev.RegisterUnitEvent, ev, "UNIT_INVENTORY_CHANGED", "player")
     ev:RegisterEvent("PLAYER_ENTERING_WORLD")
-    local refresh = ns:Guard("Buff bars", function()
+    local refresh = ns:Guard("Buff bars", function(_, event)
+        if event == "PLAYER_ENTERING_WORLD" and ns.StarcutAuraForget then ns.StarcutAuraForget("Buffs"); ns.StarcutAuraForget("Debuffs") end   -- (14.0: no pops after a loading screen)
         buffs.Update()
         debuffs.Update()
     end)
