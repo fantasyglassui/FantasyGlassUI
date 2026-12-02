@@ -23,6 +23,7 @@ BubblePreview.lua
 ThemeRulesPage.lua
 StarcutPage.lua
 CommandsPage.lua
+AlertsPage.lua
 LookPage.lua
 LayoutPage.lua
 CombatPage.lua

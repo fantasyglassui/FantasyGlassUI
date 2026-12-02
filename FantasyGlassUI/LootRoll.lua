@@ -110,7 +110,8 @@ ns:NewModule("lootRoll", function()
         if not r then return end
         r.rollID, r.sample = rollID, nil
         r.icon:SetTexture(texture)
-        r.name:SetText(((type(count) == "number" and count > 1) and (count .. "x ") or "") .. tostring(name))
+        local gem = ns.GemQuality and ns.GemQuality(quality) or ""       -- (14.0, Starcut idea 251: a gem in the item's quality color)
+        r.name:SetText(gem .. ((type(count) == "number" and count > 1) and (count .. "x ") or "") .. tostring(name))
         local c = type(quality) == "number" and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
         if c then r.name:SetTextColor(c.r, c.g, c.b) else r.name:SetTextColor(1, 1, 1) end
         ns:QualityPips(r.iconBox, quality)

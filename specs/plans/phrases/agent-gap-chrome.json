@@ -1,0 +1,10 @@
+{
+  "Window chrome by family": {},
+  "Dim the screen behind questions": {},
+  "Rounded corners (glass and sky)": {},
+  "Rounded corners on panels and buttons on glass themes, and on the windows of sky themes when Starcut does not cut them. Each theme has its own radius: sharper on bold themes, softer on calm ones.": {},
+  "Our windows follow the family of your theme: tighter with the title on the left on Glass, wider with the title in the middle on Fantasy and the sky themes. A drag handle in your accent on windows you can move, the game's tabs in the family's style, a picture of the family in an empty list, and a soft shadow at the top or foot of a list when there is more to scroll to.": {},
+  "When the game asks a question in a box (destroy an item, leave the group), the rest of the screen dims a little in your theme's color. Never in a fight.": {},
+  "Windows fade in and out, alerts pop": {},
+  "Windows fade in as they open and out when closed with their X, and alerts pop up instead of appearing.": {}
+}

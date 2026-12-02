@@ -75,6 +75,15 @@
 .fnext p { flex: 1 1 260px; margin: 0; color: var(--dim); }
 .fnext b { color: var(--text); }
 
+/* (14.0) Starcut and the chat bubbles in plain words: a heading, a lede and cards */
+.told h2 { margin-bottom: 10px; }
+.told .lede { margin-bottom: 26px; max-width: 76ch; }
+.told .card h3 { font-size: 1.2rem; margin-bottom: 8px; }
+.told .card p { margin: 0; color: var(--dim); }
+.told .card code { overflow-wrap: anywhere; }
+.told-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; color: var(--dim); }
+.told-list b { color: var(--text); }
+
 /* the comparison */
 #compare h2 { margin-bottom: 10px; }
 #compare .lede { margin-bottom: 26px; }
@@ -131,7 +140,7 @@
   <div class="wrap page-head">
     <h1>功能</h1>
     <p class="lede">Fantasy Glass UI 的全部功能，按你在游戏中正在做的事分组。每个开关都以同样的名称出现在选项窗口里，每一个都可以单独开关。</p>
-    <p class="jump"><a href="#compare">与 ElvUI 和游戏自带界面的比较</a></p>
+    <p class="jump"><a href="#starcut">14.0 的 Starcut</a> · <a href="#bubbles">14.0 的聊天气泡</a> · <a href="#compare">与 ElvUI 和游戏自带界面的比较</a></p>
   </div>
 
   <section class="section" id="features" aria-label="全部开关">
@@ -156,6 +165,40 @@
     </div>
   </section>
 
+  <!-- (14.0) Starcut and the chat bubbles, in plain words: only what 14.0 has built -->
+  <section class="section band told" id="starcut" aria-labelledby="sc-h">
+    <div class="wrap">
+      <div class="eyebrow">14.0 新功能</div>
+      <h2 id="sc-h">Starcut，用你主题自己的颜色</h2>
+      <p class="lede">Starcut 是切割风格的外观：两端收尖的条和嵌在菱形里的头像。以前它的镶边在每款主题里都是同一条近乎黑色的线。在 14.0 中，每款主题都用自己的颜色来画它。</p>
+      <div class="grid told-grid">
+        <div class="card"><h3>每款主题都有自己的镶边</h3><p>条和按钮外的镶边、菱形外的环、它的内阴影和高光，都由主题自己的边框、底色和强调色算出。边框醒目的主题得到醒目的镶边，素净的主题得到素净的镶边，你自己选的强调色也会体现在镶边上。</p></div>
+        <div class="card"><h3>每个系列各有做法</h3><ul class="told-list"><li><b>玻璃</b> 磨砂：浅淡柔和的镶边，略微透明。</li><li><b>奇幻</b> 金属：边框染上强调色的暖意，近乎不透明，带明亮的斜面。</li><li><b>星空</b> 星光：边框与强调色各占一半，向星光的方向提亮。</li></ul></div>
+        <div class="card"><h3>一看环就知道是谁</h3><p>精英在第一道环外再戴一道环。稀有怪的环是银色，稀有精英是银环外加一道金环，首领戴两道金环。你的目标的菱形比其他的更亮。环是形状，所以不靠颜色也能看懂。</p></div>
+        <div class="card"><h3>仅在框体上使用 Starcut</h3><p>一个开关只在你的单位、小队和团队框体以及姓名板上保留切割外观，按钮、背包格、窗口、鼠标提示和其他条则恢复成普通方框。它在<b>框体与动作条</b>下的<b>你的框体</b>里。</p></div>
+        <div class="card"><h3>人人都看得清</h3><p>使用色盲友好配色时，镶边为全强度，并在底色上更亮；如果你选了完全无色，则为灰色。在高对比度主题里，镶边就是主题的边框，完全不透明。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section told" id="bubbles" aria-labelledby="bb-h">
+    <div class="wrap">
+      <div class="eyebrow">14.0 新功能</div>
+      <h2 id="bb-h">懂得轻重的聊天气泡</h2>
+      <p class="lede">角色头顶的聊天气泡跟随你的主题，连边角和材质都一致；在 14.0 中，它们还能把对你说的话从周围的嘈杂中分出来。每一项都有自己的开关，在<b>聊天与玩家</b>下。</p>
+      <div class="grid told-grid">
+        <div class="card"><h3>点亮你的名字</h3><p>附近有人说到你的名字时，名字会用你的强调色显示，气泡也会发光。你为聊天关键词提醒选的词同样会被点亮。</p></div>
+        <div class="card"><h3>重复的话变安静</h3><p>有人在一分钟内重复说的话只显示开头几个词，略微透明，并带一个像 x3 这样的小计数。</p></div>
+        <div class="card"><h3>首领喊话放大</h3><p>首领的喊话会用标题字体显示在更大的气泡里。如果喊到你的名字，气泡会闪红，并响起团队警报。</p></div>
+        <div class="card"><h3>想藏就藏</h3><p>三个开关可在战斗中、团队中，或在城市和旅店里隐藏气泡。<code>/fgui bubbles</code> 会把它们全部隐藏，直到你再输入一次。在地下城和团队副本里，游戏不让插件接触气泡，所以那里的气泡保持游戏原样。</p></div>
+        <div class="card"><h3>三套预设</h3><p><code>/fgui bubbles subtle</code>、<code>normal</code> 或 <code>loud</code> 一次设好气泡的各个开关：从安静半透明到全部点亮。</p></div>
+        <div class="card"><h3>屏蔽某个玩家</h3><p><code>/fgui bubblemute Name</code> 会隐藏该玩家的气泡，但不动其聊天；再输入一次即可取消。屏蔽名单上玩家的气泡也可以隐藏。</p></div>
+        <div class="card"><h3>刚才说了什么</h3><p><code>/fgui heard</code> 列出附近最近说过的 20 句话和时间。<code>/fgui heard word</code> 只显示含有该词的话，<code>/fgui heard copy</code> 则把它们全部打开在一个可复制的窗口里。</p></div>
+        <div class="card"><h3>还有这些小细节</h3><p>好友和公会成员名字前的小星、画成图标的团队标记、用文字写出的说话者职业、你自己气泡上的强调色条、更柔和的表情动作、按频道颜色显示的公会、官员、副本和战场发言，以及调节背景浓淡的滑块。</p></div>
+      </div>
+    </div>
+  </section>
+
   <section class="section band" id="compare" aria-labelledby="cmp-h">
     <div class="wrap">
       <div class="eyebrow">公平的比较</div>
@@ -169,7 +212,7 @@
           <tr><th scope="row">价格</th><td data-label="Fantasy Glass UI">免费</td><td data-label="ElvUI">免费</td><td data-label="游戏自带">随游戏附带</td></tr>
           <tr><th scope="row">安装</th><td data-label="Fantasy Glass UI">通过 CurseForge，或手动安装</td><td data-label="ElvUI">需要安装的插件</td><td data-label="游戏自带">无需安装</td></tr>
           <tr><th scope="row">框体、动作条、背包、姓名板和聊天</th><td data-label="Fantasy Glass UI">自带的，用你选的主题</td><td data-label="ElvUI">自带的</td><td data-label="游戏自带">游戏的</td></tr>
-          <tr><th scope="row">外观</th><td data-label="Fantasy Glass UI">三大系列 143 款主题，或你自己的</td><td data-label="ElvUI">自带的颜色和材质设置</td><td data-label="游戏自带">游戏原本的外观</td></tr>
+          <tr><th scope="row">外观</th><td data-label="Fantasy Glass UI">三大系列 186 款主题，或你自己的</td><td data-label="ElvUI">自带的颜色和材质设置</td><td data-label="游戏自带">游戏原本的外观</td></tr>
           <tr><th scope="row">任务路线规划</th><td data-label="Fantasy Glass UI">有，在“指南”标签页</td><td data-label="ElvUI">不包含</td><td data-label="游戏自带">不包含</td></tr>
           <tr><th scope="row">鼠标提示中的拍卖价格和出售建议</th><td data-label="Fantasy Glass UI">有</td><td data-label="ElvUI">不包含</td><td data-label="游戏自带">不包含</td></tr>
           <tr><th scope="row">语言</th><td data-label="Fantasy Glass UI">9 种，跟随游戏语言</td><td data-label="ElvUI">多种</td><td data-label="游戏自带">游戏的全部语言</td></tr>

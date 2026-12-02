@@ -133,7 +133,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui themepack` | All your own themes as one string, to share; Import on the Look tab takes it back |
 | `/fgui bubbles` | Hide every chat bubble until you type it again (`subtle`, `normal` or `loud`: a preset for the bubble switches) |
 | `/fgui bubblezone` | No chat bubbles in the place you stand (again to stop; a name: that place; `list`: the list) |
-| `/fgui starcut` | The Starcut settings (`subtle`, `classic`, `ornate` or `lite`: a preset; `reset`; `copy`; `paste <line>`; `check`: are its pictures there, how long does drawing take) |
+| `/fgui starcut` | The Starcut settings (`subtle`, `classic`, `ornate` or `lite`: a preset; `reset`; `copy`; `paste <line>`; `check`: are its pictures there, how long does drawing take; `window [name]`: Starcut off or on for the window under the mouse, or by its name; `windows`: the ones switched off (`windows clear`: all back); `tip`: a Starcut tip; `help`: the Starcut help page) |
 | `/fgui bossnote` | Your target's boss note, to read or write (/fgui bossnote send: to the group; list: all of them) |
 | `/fgui death` | What hit you before you last died |
 | `/fgui kicks <name> <name> ...` | The order your group takes turns interrupting (empty: everyone, A to Z) |

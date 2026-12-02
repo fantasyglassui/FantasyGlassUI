@@ -77,6 +77,15 @@
 .fnext p { flex: 1 1 260px; margin: 0; color: var(--dim); }
 .fnext b { color: var(--text); }
 
+/* (14.0) Starcut and the chat bubbles in plain words: a heading, a lede and cards */
+.told h2 { margin-bottom: 10px; }
+.told .lede { margin-bottom: 26px; max-width: 76ch; }
+.told .card h3 { font-size: 1.2rem; margin-bottom: 8px; }
+.told .card p { margin: 0; color: var(--dim); }
+.told .card code { overflow-wrap: anywhere; }
+.told-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; color: var(--dim); }
+.told-list b { color: var(--text); }
+
 /* the comparison */
 #compare h2 { margin-bottom: 10px; }
 #compare .lede { margin-bottom: 26px; }
@@ -133,7 +142,7 @@
   <div class="wrap page-head">
     <h1>Fonctions</h1>
     <p class="lede">Tout ce que fait Fantasy Glass UI, regroupé selon ce que vous faites en jeu. Chaque interrupteur se trouve sous le même nom dans la fenêtre des options, et chacun s'active ou se coupe séparément.</p>
-    <p class="jump"><a href="#compare">Comment il se compare à ElvUI et à l'interface du jeu</a></p>
+    <p class="jump"><a href="#starcut">Starcut dans la 14.0</a> · <a href="#bubbles">Les bulles de discussion dans la 14.0</a> · <a href="#compare">Comment il se compare à ElvUI et à l'interface du jeu</a></p>
   </div>
 
   <section class="section" id="features" aria-label="Tous les interrupteurs">
@@ -158,6 +167,40 @@
     </div>
   </section>
 
+  <!-- (14.0) Starcut and the chat bubbles, in plain words: only what 14.0 has built -->
+  <section class="section band told" id="starcut" aria-labelledby="sc-h">
+    <div class="wrap">
+      <div class="eyebrow">Nouveau dans la 14.0</div>
+      <h2 id="sc-h">Starcut, aux couleurs de votre thème</h2>
+      <p class="lede">Starcut, c'est le style taillé : des barres qui finissent en pointe et des portraits sertis dans un losange. Jusqu'ici, son bord était le même trait presque noir dans tous les thèmes. Dans la 14.0, chaque thème le dessine dans ses propres couleurs.</p>
+      <div class="grid told-grid">
+        <div class="card"><h3>Un bord propre à chaque thème</h3><p>Le bord autour d'une barre ou d'un bouton, l'anneau autour d'un losange, son ombre intérieure et son reflet sont calculés à partir de la bordure, du fond et de l'accent du thème. Un thème à bordure marquée reçoit un bord marqué, un thème discret un bord discret, et une couleur d'accent que vous avez choisie vous-même se voit aussi dans le bord.</p></div>
+        <div class="card"><h3>Chaque famille à sa façon</h3><ul class="told-list"><li><b>Verre</b> givré : un bord pâle et doux, légèrement transparent.</li><li><b>Fantasy</b> métal : la bordure réchauffée par l'accent, presque opaque, avec un biseau clair.</li><li><b>Céleste</b> étoilé : la bordure et l'accent à parts égales, éclaircis vers la lumière des étoiles.</li></ul></div>
+        <div class="card"><h3>Des anneaux qui disent qui c'est</h3><p>Une élite porte un second anneau à l'extérieur du premier. L'anneau d'un rare est argenté, celui d'une élite rare est argenté avec un anneau doré à l'extérieur, et un boss porte deux anneaux dorés. Le losange de votre cible brille plus fort que les autres. Les anneaux sont une forme : ils se lisent donc sans la couleur.</p></div>
+        <div class="card"><h3>Starcut sur les cadres seulement</h3><p>Un seul réglage garde la taille sur vos cadres d'unité, de groupe et de raid et sur les barres de nom, et rend aux boutons, aux emplacements de sac, aux fenêtres, aux infobulles et aux autres barres leurs boîtes simples. Il se trouve sous <b>Cadres et barres</b>, dans <b>Vos cadres</b>.</p></div>
+        <div class="card"><h3>Net pour tous les yeux</h3><p>Avec les couleurs adaptées au daltonisme, le bord est à pleine force et plus clair sur le fond, et gris si vous avez choisi aucune couleur du tout. Dans un thème à fort contraste, le bord est la bordure du thème, opaque.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section told" id="bubbles" aria-labelledby="bb-h">
+    <div class="wrap">
+      <div class="eyebrow">Nouveau dans la 14.0</div>
+      <h2 id="bb-h">Des bulles qui savent ce qui compte</h2>
+      <p class="lede">Les bulles au-dessus de la tête des personnages suivent votre thème, jusqu'à ses coins et sa matière, et dans la 14.0 elles distinguent une ligne qui vous est destinée du bruit autour. Chaque élément a son propre réglage, sous <b>Discussion et joueurs</b>.</p>
+      <div class="grid told-grid">
+        <div class="card"><h3>Votre nom, en lumière</h3><p>Quand quelqu'un à proximité dit votre nom, il s'affiche dans votre couleur d'accent et la bulle brille. Les mots que vous avez choisis pour les alertes de mots-clés du chat sont mis en lumière aussi.</p></div>
+        <div class="card"><h3>Les répétitions, atténuées</h3><p>Une ligne que quelqu'un redit dans la minute n'affiche que ses premiers mots, légèrement transparente, avec un petit compteur comme x3.</p></div>
+        <div class="card"><h3>Les cris de boss, en grand</h3><p>Le cri d'un boss reçoit une bulle plus grande, dans la police des titres. S'il dit votre nom, elle clignote en rouge et l'avertissement de raid retentit.</p></div>
+        <div class="card"><h3>Cachées quand vous le voulez</h3><p>Trois réglages cachent les bulles en combat, dans un groupe de raid, ou dans les villes et les auberges. <code>/fgui bubbles</code> les cache toutes jusqu'à ce que vous le tapiez de nouveau. Dans les donjons et les raids, le jeu tient les bulles hors de portée des add-ons : elles y restent donc telles que le jeu les dessine.</p></div>
+        <div class="card"><h3>Trois préréglages</h3><p><code>/fgui bubbles subtle</code>, <code>normal</code> ou <code>loud</code> règle d'un coup les réglages des bulles : de discret et transparent à tout en lumière.</p></div>
+        <div class="card"><h3>Faire taire un joueur</h3><p><code>/fgui bubblemute Name</code> cache les bulles de ce joueur sans toucher à ses messages ; tapez-le de nouveau pour arrêter. Les bulles des joueurs de votre liste d'ignorés peuvent être cachées aussi.</p></div>
+        <div class="card"><h3>Ce qui a été dit</h3><p><code>/fgui heard</code> liste les 20 dernières lignes dites à proximité, avec l'heure. <code>/fgui heard word</code> ne montre que les lignes contenant ce mot, et <code>/fgui heard copy</code> les ouvre toutes dans une fenêtre pour les copier.</p></div>
+        <div class="card"><h3>Et les petites choses</h3><p>Une étoile devant un ami ou un membre de la guilde, les marqueurs de raid dessinés en icônes, la classe de celui qui parle en toutes lettres, une barre d'accent sur vos propres bulles, des emotes plus doux, les lignes de guilde, d'officier, d'instance et de champ de bataille dans la couleur de leur canal, et un curseur pour l'opacité du fond.</p></div>
+      </div>
+    </div>
+  </section>
+
   <section class="section band" id="compare" aria-labelledby="cmp-h">
     <div class="wrap">
       <div class="eyebrow">Une comparaison honnête</div>
@@ -171,7 +214,7 @@
           <tr><th scope="row">Prix</th><td data-label="Fantasy Glass UI">Gratuit</td><td data-label="ElvUI">Gratuit</td><td data-label="Celle du jeu">Fournie avec le jeu</td></tr>
           <tr><th scope="row">Installation</th><td data-label="Fantasy Glass UI">Depuis CurseForge, ou à la main</td><td data-label="ElvUI">Un add-on à installer</td><td data-label="Celle du jeu">Rien à installer</td></tr>
           <tr><th scope="row">Cadres, barres, sacs, barres de nom et discussion</th><td data-label="Fantasy Glass UI">Les siens, dans le thème de votre choix</td><td data-label="ElvUI">Les siens</td><td data-label="Celle du jeu">Ceux du jeu</td></tr>
-          <tr><th scope="row">Le style</th><td data-label="Fantasy Glass UI">143 thèmes en trois familles, ou le vôtre</td><td data-label="ElvUI">Ses propres réglages de couleurs et de textures</td><td data-label="Celle du jeu">Le style du jeu</td></tr>
+          <tr><th scope="row">Le style</th><td data-label="Fantasy Glass UI">186 thèmes en trois familles, ou le vôtre</td><td data-label="ElvUI">Ses propres réglages de couleurs et de textures</td><td data-label="Celle du jeu">Le style du jeu</td></tr>
           <tr><th scope="row">Un planificateur d'itinéraire de quêtes</th><td data-label="Fantasy Glass UI">Oui, dans l'onglet Guide</td><td data-label="ElvUI">Pas inclus</td><td data-label="Celle du jeu">Pas inclus</td></tr>
           <tr><th scope="row">Prix des enchères et conseils de vente dans les infobulles</th><td data-label="Fantasy Glass UI">Oui</td><td data-label="ElvUI">Pas inclus</td><td data-label="Celle du jeu">Pas inclus</td></tr>
           <tr><th scope="row">Langues</th><td data-label="Fantasy Glass UI">9, selon la langue de votre jeu</td><td data-label="ElvUI">Plusieurs</td><td data-label="Celle du jeu">Toutes les langues du jeu</td></tr>

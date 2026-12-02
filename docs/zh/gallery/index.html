@@ -61,6 +61,22 @@
 .gal-line.short { width: 48%; }
 .gal-code input { width: 100%; box-sizing: border-box; font: .82rem ui-monospace, monospace; padding: 8px; background: var(--raised); color: var(--text); border: 1px solid var(--edge); }
 .gal-do { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+/* (14.0) the family filter with its count, a card's contrast numbers, and the theme maker's guide */
+.gal-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-bottom: 20px; }
+.gal-tools .filters, .gal-tools .count { margin: 0; }
+.gal[hidden] { display: none; }
+.gal-check { color: var(--faint); font-size: .85rem; margin: -6px 0 12px; font-variant-numeric: tabular-nums; }
+.gal-guide { margin: 44px 0 0; padding-top: 32px; border-top: 1px solid var(--rule); }
+.gal-guide > h2 { font-size: 1.7rem; margin-bottom: 8px; }
+.gal-guide .lede { color: var(--dim); margin: 0 0 22px; max-width: 70ch; }
+.gal-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 36px; }
+.gal-cols h3 { font-size: 1.2rem; margin-bottom: 8px; }
+.gal-cols p, .gal-cols li { color: var(--dim); }
+.gal-cols p { margin: 0 0 10px; }
+.gal-cols ul { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 6px; }
+.gal-cols b { color: var(--text); }
+.gal-cols code { overflow-wrap: anywhere; }
+@media (max-width: 760px) { .gal-cols { grid-template-columns: minmax(0, 1fr); } }
 .gal-share { border-left: 3px solid var(--gold); padding: 4px 0 4px 18px; margin: 36px 0 0; }
 .gal-share h2 { font-size: 1.5rem; margin-bottom: 8px; }
 .gal-share p { color: var(--dim); }
@@ -93,56 +109,99 @@
   <p class="start">在游戏中：输入 <code>/fgui look</code>，进入“你自己的主题”，粘贴代码。</p>
 </div>
 <div class="wrap gal-wrap">
-  <div class="gal-grid">
-    <article class="gal card" style="--p:#161c22;--r:#7d98a8;--a:#9fd6e8">
+  <div class="gal-tools">
+    <div class="filters" id="gal-fam" role="group" aria-label="主题系列"><button class="chip cut" type="button" data-f="All" aria-pressed="true">全部<span>6</span></button><button class="chip cut" type="button" data-f="Glass" aria-pressed="false">玻璃<span>2</span></button><button class="chip cut" type="button" data-f="Fantasy" aria-pressed="false">奇幻<span>2</span></button><button class="chip cut" type="button" data-f="Celestial" aria-pressed="false">星空<span>2</span></button></div>
+    <p class="count" id="gal-count" aria-live="polite" data-n="6">6 款主题</p>
+  </div>
+  <div class="gal-grid" id="gal-grid">
+    <article class="gal card" data-f="Glass" style="--p:#161c22;--r:#7d98a8;--a:#9fd6e8">
       <div class="gal-pane" aria-hidden="true"><span class="gal-title">Harbor Fog</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
       <h2>Harbor Fog</h2>
       <p class="gal-by">作者： Fantasy Glass UI · 玻璃</p>
       <p class="gal-note">灰蓝玻璃，配淡海色点缀。</p>
+      <p class="gal-check">面板上的文字：15.3:1 · 边框与面板：5.7:1</p>
       <label class="gal-code"><span class="sr">主题代码</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N0.6235;N2;N0.8392;N3;N0.9098;}S4:nameS10:Harbor FogS5:panel{N1;N0.0863;N2;N0.1098;N3;N0.1333;}S3:rim{N1;N0.4902;N2;N0.5961;N3;N0.6588;}S5:styleS5:GLASS}" id="gal-code-0"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-0">复制代码</button> <a class="btn line small" href="/zh/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.6235%3BN2%3BN0.8392%3BN3%3BN0.9098%3B%7DS4%3AnameS10%3AHarbor%20FogS5%3Apanel%7BN1%3BN0.0863%3BN2%3BN0.1098%3BN3%3BN0.1333%3B%7DS3%3Arim%7BN1%3BN0.4902%3BN2%3BN0.5961%3BN3%3BN0.6588%3B%7DS5%3AstyleS5%3AGLASS%7D#maker">在制作器中试用</a></p>
     </article>
-    <article class="gal card" style="--p:#1f160e;--r:#a8793c;--a:#ffcf7a">
+    <article class="gal card" data-f="Fantasy" style="--p:#1f160e;--r:#a8793c;--a:#ffcf7a">
       <div class="gal-pane" aria-hidden="true"><span class="gal-title">Candlelit Study</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
       <h2>Candlelit Study</h2>
       <p class="gal-by">作者： Fantasy Glass UI · 奇幻</p>
       <p class="gal-note">深色胡桃木与黄铜，温暖的烛光金。</p>
+      <p class="gal-check">面板上的文字：13.3:1 · 边框与面板：4.6:1</p>
       <label class="gal-code"><span class="sr">主题代码</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.8118;N3;N0.4784;}S4:nameS15:Candlelit StudyS5:panel{N1;N0.1216;N2;N0.0863;N3;N0.0549;}S3:rim{N1;N0.6588;N2;N0.4745;N3;N0.2353;}S5:styleS7:FANTASY}" id="gal-code-1"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-1">复制代码</button> <a class="btn line small" href="/zh/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.8118%3BN3%3BN0.4784%3B%7DS4%3AnameS15%3ACandlelit%20StudyS5%3Apanel%7BN1%3BN0.1216%3BN2%3BN0.0863%3BN3%3BN0.0549%3B%7DS3%3Arim%7BN1%3BN0.6588%3BN2%3BN0.4745%3BN3%3BN0.2353%3B%7DS5%3AstyleS7%3AFANTASY%7D#maker">在制作器中试用</a></p>
     </article>
-    <article class="gal card" style="--p:#23161c;--r:#c48aa0;--a:#ffb3cf">
+    <article class="gal card" data-f="Glass" style="--p:#23161c;--r:#c48aa0;--a:#ffb3cf">
       <div class="gal-pane" aria-hidden="true"><span class="gal-title">Rose Quartz</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
       <h2>Rose Quartz</h2>
       <p class="gal-by">作者： Fantasy Glass UI · 玻璃</p>
       <p class="gal-note">深梅色玻璃，配柔粉边框。</p>
+      <p class="gal-check">面板上的文字：15.6:1 · 边框与面板：6.2:1</p>
       <label class="gal-code"><span class="sr">主题代码</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.702;N3;N0.8118;}S4:nameS11:Rose QuartzS5:panel{N1;N0.1373;N2;N0.0863;N3;N0.1098;}S3:rim{N1;N0.7686;N2;N0.5412;N3;N0.6275;}S5:styleS5:GLASS}" id="gal-code-2"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-2">复制代码</button> <a class="btn line small" href="/zh/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.702%3BN3%3BN0.8118%3B%7DS4%3AnameS11%3ARose%20QuartzS5%3Apanel%7BN1%3BN0.1373%3BN2%3BN0.0863%3BN3%3BN0.1098%3B%7DS3%3Arim%7BN1%3BN0.7686%3BN2%3BN0.5412%3BN3%3BN0.6275%3B%7DS5%3AstyleS5%3AGLASS%7D#maker">在制作器中试用</a></p>
     </article>
-    <article class="gal card" style="--p:#121a12;--r:#6f8f5a;--a:#b8e07a">
+    <article class="gal card" data-f="Fantasy" style="--p:#121a12;--r:#6f8f5a;--a:#b8e07a">
       <div class="gal-pane" aria-hidden="true"><span class="gal-title">Mossy Ruin</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
       <h2>Mossy Ruin</h2>
       <p class="gal-by">作者： Fantasy Glass UI · 奇幻</p>
       <p class="gal-note">苔藓下的古石，春日的绿。</p>
+      <p class="gal-check">面板上的文字：13.2:1 · 边框与面板：4.9:1</p>
       <label class="gal-code"><span class="sr">主题代码</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N0.7216;N2;N0.8784;N3;N0.4784;}S4:nameS10:Mossy RuinS5:panel{N1;N0.0706;N2;N0.102;N3;N0.0706;}S3:rim{N1;N0.4353;N2;N0.5608;N3;N0.3529;}S5:styleS7:FANTASY}" id="gal-code-3"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-3">复制代码</button> <a class="btn line small" href="/zh/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.7216%3BN2%3BN0.8784%3BN3%3BN0.4784%3B%7DS4%3AnameS10%3AMossy%20RuinS5%3Apanel%7BN1%3BN0.0706%3BN2%3BN0.102%3BN3%3BN0.0706%3B%7DS3%3Arim%7BN1%3BN0.4353%3BN2%3BN0.5608%3BN3%3BN0.3529%3B%7DS5%3AstyleS7%3AFANTASY%7D#maker">在制作器中试用</a></p>
     </article>
-    <article class="gal card" style="--p:#0a1220;--r:#4d7a8c;--a:#6dffc9">
+    <article class="gal card" data-f="Celestial" style="--p:#0a1220;--r:#4d7a8c;--a:#6dffc9">
       <div class="gal-pane" aria-hidden="true"><span class="gal-title">Northern Lights</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
       <h2>Northern Lights</h2>
       <p class="gal-by">作者： Fantasy Glass UI · 星空</p>
       <p class="gal-note">泛着绿光的寒冷夜空。</p>
+      <p class="gal-check">面板上的文字：16.7:1 · 边框与面板：4.0:1</p>
       <label class="gal-code"><span class="sr">主题代码</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N0.4275;N2;N1;N3;N0.7882;}S4:nameS15:Northern LightsS5:panel{N1;N0.0392;N2;N0.0706;N3;N0.1255;}S3:rim{N1;N0.302;N2;N0.4784;N3;N0.549;}S5:styleS9:CELESTIAL}" id="gal-code-4"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-4">复制代码</button> <a class="btn line small" href="/zh/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.4275%3BN2%3BN1%3BN3%3BN0.7882%3B%7DS4%3AnameS15%3ANorthern%20LightsS5%3Apanel%7BN1%3BN0.0392%3BN2%3BN0.0706%3BN3%3BN0.1255%3B%7DS3%3Arim%7BN1%3BN0.302%3BN2%3BN0.4784%3BN3%3BN0.549%3B%7DS5%3AstyleS9%3ACELESTIAL%7D#maker">在制作器中试用</a></p>
     </article>
-    <article class="gal card" style="--p:#160c12;--r:#8c4d4d;--a:#ff9a5c">
+    <article class="gal card" data-f="Celestial" style="--p:#160c12;--r:#8c4d4d;--a:#ff9a5c">
       <div class="gal-pane" aria-hidden="true"><span class="gal-title">Ember Sky</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
       <h2>Ember Sky</h2>
       <p class="gal-by">作者： Fantasy Glass UI · 星空</p>
       <p class="gal-note">暮色之红，低垂的橙色夕阳。</p>
+      <p class="gal-check">面板上的文字：17.1:1 · 边框与面板：3.0:1</p>
       <label class="gal-code"><span class="sr">主题代码</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.6039;N3;N0.3608;}S4:nameS9:Ember SkyS5:panel{N1;N0.0863;N2;N0.0471;N3;N0.0706;}S3:rim{N1;N0.549;N2;N0.302;N3;N0.302;}S5:styleS9:CELESTIAL}" id="gal-code-5"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-5">复制代码</button> <a class="btn line small" href="/zh/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.6039%3BN3%3BN0.3608%3B%7DS4%3AnameS9%3AEmber%20SkyS5%3Apanel%7BN1%3BN0.0863%3BN2%3BN0.0471%3BN3%3BN0.0706%3B%7DS3%3Arim%7BN1%3BN0.549%3BN2%3BN0.302%3BN3%3BN0.302%3B%7DS5%3AstyleS9%3ACELESTIAL%7D#maker">在制作器中试用</a></p>
     </article>
   </div>
+  <section class="gal-guide" id="guide" aria-labelledby="h-guide">
+    <h2 id="h-guide">主题制作指南</h2>
+    <p class="lede">一款主题就是三种颜色加一个系列。其余的一切都由插件据此算出，所以这三种颜色决定了整体外观。</p>
+    <div class="gal-cols">
+      <div>
+        <h3>三种颜色各管什么</h3>
+        <ul>
+          <li><b>面板.</b> 每个窗口、框体和条的底色。要么深，要么非常浅：插件在深色面板上写浅色字，在浅色面板上写深色字，介于两者之间的面板上哪种字都不好读。</li>
+          <li><b>边框.</b> 每块面板、每个按钮和每根条外面的那道线。它必须和面板分得开，否则窗口会糊在一起。</li>
+          <li><b>强调色.</b> 发亮的部分：光晕、你选中的东西、聊天气泡里你的名字，以及星空主题里的星星。Starcut 的镶边也会偏向它。选一种明亮的颜色，不要选成第二种面板色。</li>
+        </ul>
+      </div>
+      <div>
+        <h3>我们检查的对比度</h3>
+        <p>插件自带的每款主题在发布前都要测量，要进这个画廊的主题也按同样的数字要求：</p>
+        <ul>
+          <li>面板上的文字：至少 7 比 1。</li>
+          <li>面板上较淡的次要文字：至少 4.5 比 1。</li>
+          <li>边框与面板：至少 2.5 比 1。</li>
+          <li>不要双胞胎：同一系列的两款主题不能让人分不清。</li>
+        </ul>
+        <p>上面每张卡片都标着它的两个数字，<a href="/zh/themes/#maker">主题制作器</a>会在你选颜色时显示你的数字。</p>
+      </div>
+      <div>
+        <h3>给它起名</h3>
+        <p>名字最长 24 个英文字母；俄文、韩文和中文的字符更占位置，所以会更短。符号 | 和 : 会被去掉。请起一个插件里没有任何主题用过、并且适合所有人的名字。</p>
+      </div>
+      <div>
+        <h3>分享</h3>
+        <p>主题制作器会给你代码，游戏里也能拿到：输入 <code>/fgui look</code>，进入“你自己的主题”。代码是以 <code>SUIT1!</code> 开头的纯文本，里面只有名字、三种颜色和系列，别无其他。插件只读取它，绝不运行它。</p>
+      </div>
+    </div>
+  </section>
   <section class="gal-share" aria-labelledby="h-share">
     <h2 id="h-share">分享你的主题</h2>
     <p>在<a href="/zh/themes/#maker">主题制作器</a>或游戏中制作主题，复制它的代码，连同主题名称和你想显示的名字一起发给我们。</p>
@@ -180,6 +239,6 @@
   </div>
 </footer>
 <script src="/assets/site.js?v=2dd8abee61" defer></script>
-<script src="/assets/gallery.js?v=377738350c" defer></script>
+<script src="/assets/gallery.js?v=571f80044b" defer></script>
 </body>
 </html>

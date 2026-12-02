@@ -1,0 +1,10 @@
+{
+  "More status gems under the minimap": {},
+  "Under Starcut a second row of gems sits under the minimap, and the minimap's panel grows by that row: your best profession (filled as far as its ranks go, its color rising from white to orange), your honor level (filled toward the next, colored by how high it is) and your guild (lit green while others of it are online; the count is in its tooltip).": {},
+  "No profession": {},
+  "Professions": {},
+  "Honor level %d": {},
+  "Guild: %d online": {},
+  "%d members": {},
+  "Not in a guild": {}
+}
