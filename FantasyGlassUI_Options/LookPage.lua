@@ -743,7 +743,7 @@ local function BuildLook(page)
     picker.PaintSample = PaintSample
     -- (14.0, Starcut idea 107) the sample in the Starcut look or the classic box, as the frames are now
     function picker.StarcutSample(X, c, key)
-        local on = (ns.StarcutFrames and ns.StarcutFrames()) and true or false
+        local on = (ns.StarcutFrames and ns.StarcutFrames("player")) and true or false      -- (your own frame's switch)
         X.scOn = on
         X.portEdge:SetShown(not on); X.port:SetShown(not on)
         for _, t in ipairs({ X.scEdge, X.scFill, X.scRing, X.scGem }) do t:SetShown(on) end
