@@ -1353,6 +1353,7 @@ function ns:AutoSkin(root, depth, budget)
                     for _, k in ipairs(TAB_PARTS) do if IsTexture(child[k]) then child[k]:SetAlpha(0) end end
                     PaintControl(child, "plate", 3)
                     tabs[child] = true
+                    child.suiPanelTab = true                                                     -- (14.0: a panel tab, for Starcut's diamond)
                 elseif IsTexture(child.Left) and IsTexture(child.Right) then                     -- a standard push button
                     for _, k in ipairs(BUTTON_PARTS) do if IsTexture(child[k]) then child[k]:SetAlpha(0) end end
                     PaintControl(child, "plate", 0)
@@ -3752,6 +3753,7 @@ ns:Every(0.15, "Tabs", function()
                 tab.suiSelected = selected
                 if selected then ns:Paint(tab.suiFill, "SetVertexColor", "@accent", 0.45)
                 else ns:Paint(tab.suiFill, "SetVertexColor", "plate", 1) end
+                if ns.StarcutTab and rawget(tab, "suiPanelTab") then pcall(ns.StarcutTab, ns, tab, selected) end   -- (14.0, Starcut idea 242: a diamond at its foot)
             end
         end
     end

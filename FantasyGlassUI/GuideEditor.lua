@@ -242,6 +242,7 @@ do
         p.tex = p:CreateTexture(nil, "ARTWORK")
         p.tex:SetAllPoints()
         p.tex:SetTexture(ns.MEDIA .. "dot.tga")
+        if ns.StarcutBadge then ns:StarcutBadge(p.tex) end            -- (14.0, Starcut idea 233: the stop as a diamond)
         p.num = p:CreateFontString(nil, "OVERLAY")
         ns:Font(p.num, 10, true)
         p.num:SetPoint("CENTER")

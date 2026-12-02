@@ -12,6 +12,7 @@ local _, ns = ...
 -- two switches below off, each control is the box it was.
 --   starcutControls  buttons, switches, sliders, scroll bars, close buttons, bullets, the resize grip
 --   starcutMinimap   the minimap's cut corners, plates, icon diamonds and status gems
+--   starcutGemsMore  (14.0) a second row of status gems: profession, honor level, guild online (off at first)
 ------------------------------------------------------------------------------------------
 local SC = ns.MEDIA .. "starcut\\"
 
@@ -297,6 +298,9 @@ local STANDING = { { 0.8, 0.13, 0.13 }, { 0.8, 0.13, 0.13 }, { 0.75, 0.27, 0 }, 
 --   "durability"  percent left of your most worn piece
 --   "xp"          true while rested
 --   "mail"        true when mail is waiting
+--   "profession"  how far up its ranks your best profession is (0..1)
+--   "honor"       your honor level
+--   "guild"       how many others of your guild are online
 function ns.GemColor(kind, value, range)
     if kind == "quality" then
         local c = QUALITY[tonumber(value) or 1] or QUALITY[1]
@@ -320,6 +324,17 @@ function ns.GemColor(kind, value, range)
     elseif kind == "mail" then
         if value then return 1, 0.82, 0.1 end
         return 0.45, 0.45, 0.45
+    elseif kind == "profession" then                       -- (14.0) how far up its ranks, 0..1: white, green, blue, purple, orange at the top
+        local f = tonumber(value) or 0
+        local c = QUALITY[f >= 1 and 5 or (f >= 0.75 and 4 or (f >= 0.5 and 3 or (f >= 0.25 and 2 or 1)))]
+        return c[1], c[2], c[3]
+    elseif kind == "honor" then                            -- (14.0) an honor level, in the same steps
+        local l = tonumber(value) or 0
+        local c = QUALITY[l >= 200 and 5 or (l >= 100 and 4 or (l >= 50 and 3 or (l >= 10 and 2 or 1)))]
+        return c[1], c[2], c[3]
+    elseif kind == "guild" then                            -- (14.0) how many others of your guild are online
+        if (tonumber(value) or 0) > 0 and ns.Signal then return ns:Signal("good") end
+        return 0.45, 0.45, 0.45
     end
     return 1, 1, 1
 end
@@ -329,7 +344,8 @@ function ns.GemFill(cur, max)
     return math.max(0, math.min(1, cur / max))
 end
 -- The three status gems under the minimap, from what the game says (`s`: xp, xpMax, rested, level,
--- maxLevel, standing, repCur, repMax, mail, durability). Each: fill 0..1, color, and for the gear gem
+-- maxLevel, standing, repCur, repMax, mail, durability; with `more`, also profRank, profMax, honorLevel,
+-- honor, honorMax, guildOnline, guildTotal for the second row). Each: fill 0..1, color, and for the gear gem
 -- whether it is cracked (20% or less left). At the top level the first gem is the faction you watch.
 function ns.StatusGems(s)
     s = type(s) == "table" and s or {}
@@ -347,6 +363,17 @@ function ns.StatusGems(s)
     out.mail = { lit = mail, fill = mail and 1 or 0, color = { ns.GemColor("mail", mail) } }
     local d = type(s.durability) == "number" and math.max(0, math.min(100, s.durability)) or 100
     out.gear = { percent = d, fill = 1, cracked = d <= 20, color = { ns.GemColor("durability", d) } }
+    if s.more then                                         -- (14.0) the second row: profession, honor, guild
+        local f = (type(s.profRank) == "number" and type(s.profMax) == "number") and ns.GemFill(s.profRank, s.profMax) or nil
+        out.prof = { fill = f or 0, none = f == nil, color = { ns.GemColor("profession", f or 0) } }
+        local hl = (type(s.honorLevel) == "number" and not ns:IsSecret(s.honorLevel)) and s.honorLevel or 0
+        out.honor = { level = hl, fill = ns.GemFill(s.honor, s.honorMax), color = { ns.GemColor("honor", hl) } }
+        local on, total = tonumber(s.guildOnline), tonumber(s.guildTotal)
+        local others = on and math.max(0, on - 1) or 0
+        local fill = 0
+        if others > 0 then fill = math.max(0.3, ns.GemFill(others, math.max(1, (total or 1) - 1))) end
+        out.guild = { inGuild = s.guildOnline ~= nil, online = others, total = total or 0, fill = fill, color = { ns.GemColor("guild", others) } }
+    end
     return out
 end
 
@@ -370,8 +397,35 @@ local function ReadStatus()
     s.mail = ns.Yes(Readable(HasNewMail))
     local okD, low = pcall(ns.LowestDurability, ns)
     s.durability = (okD and type(low) == "number" and not ns:IsSecret(low)) and low or 100
+    if ns.StarcutGemsMoreOn() then                         -- (14.0) the second row, read only while it is shown
+        s.more = true
+        s.profs = {}
+        if type(GetProfessions) == "function" and type(GetProfessionInfo) == "function" then
+            local ok, p1, p2 = pcall(GetProfessions)
+            if ok then
+                for _, index in pairs({ p1, p2 }) do
+                    if type(index) == "number" and not ns:IsSecret(index) then
+                        local okI, name, _, rank, maxRank = pcall(GetProfessionInfo, index)
+                        if okI and type(rank) == "number" and type(maxRank) == "number" and not ns:IsSecret(rank) and not ns:IsSecret(maxRank) and maxRank > 0 then
+                            s.profs[#s.profs + 1] = { name = (type(name) == "string" and not ns:IsSecret(name)) and name or "?", rank = rank, max = maxRank }
+                            if not s.profMax or rank / maxRank > s.profRank / s.profMax then s.profRank, s.profMax = rank, maxRank end
+                        end
+                    end
+                end
+            end
+        end
+        s.honorLevel, s.honor, s.honorMax = Readable(UnitHonorLevel, "player"), Readable(UnitHonor, "player"), Readable(UnitHonorMax, "player")
+        if ns.Yes(Readable(IsInGuild)) and type(GetNumGuildMembers) == "function" then
+            local ok, total, online = pcall(GetNumGuildMembers)       -- (the roster the game already has: nothing is asked of the server)
+            if ok and type(total) == "number" and type(online) == "number" and not ns:IsSecret(total) and not ns:IsSecret(online) then
+                s.guildTotal, s.guildOnline = total, online
+            end
+        end
+    end
     return s
 end
+-- (14.0, ideas 254, 255 and 260) "More status gems": a second row under the minimap.
+function ns.StarcutGemsMoreOn() return ns.db ~= nil and ns.db.starcutGemsMore == true end
 
 -- The minimap ------------------------------------------------------------------------------------------
 -- Is the square minimap cut at its corners? Not while it is round or a diamond, and not on Celestial,
@@ -450,6 +504,22 @@ function ns:StatusGemsTick()
     end
     host.mail.tip = ns:Tr(g.mail.lit and "Mail waiting" or "No new mail")
     host.gear.tip = format("%s: %d%%", ns:Tr("Durability"), math.floor(g.gear.percent + 0.5))
+    local more = ns.statusGemsMore
+    if g.prof and more and ns.Yes(more:IsShown()) then     -- (14.0) the second row
+        GemShow(more.prof, g.prof); GemShow(more.honor, g.honor); GemShow(more.guild, g.guild)
+        local lines = {}
+        for _, p in ipairs(s.profs or {}) do lines[#lines + 1] = format("%s %d / %d", p.name, p.rank, p.max) end
+        more.prof.tip = ns:Tr(g.prof.none and "No profession" or "Professions")
+        more.prof.tip2 = #lines > 0 and table.concat(lines, "\n") or nil
+        more.honor.tip = format(ns:Tr("Honor level %d"), g.honor.level)
+        more.honor.tip2 = format("%d%%", math.floor(g.honor.fill * 100 + 0.5))
+        if g.guild.inGuild then
+            more.guild.tip = format(ns:Tr("Guild: %d online"), g.guild.online)
+            more.guild.tip2 = format(ns:Tr("%d members"), g.guild.total)
+        else
+            more.guild.tip, more.guild.tip2 = ns:Tr("Not in a guild"), nil
+        end
+    end
     return g
 end
 
@@ -498,13 +568,38 @@ function ns:StarcutMinimapDress(parts)
     GemFrame(gems, 1, "xp"); GemFrame(gems, 2, "mail"); GemFrame(gems, 3, "gear")
     gems:Hide()
     ns.statusGems = gems
+    -- (14.0, ideas 254, 255 and 260) with "More status gems", a second row above them: your best profession (how
+    -- far up its ranks), your honor level and your guild (how many others are online). The panel grows by one row
+    -- for it, out of a fight only (the panel holds the minimap); the next look after a fight catches up.
+    local more = CreateFrame("Frame", nil, box)
+    more:SetSize(GEM * 3 + 8, GEM)
+    more:SetPoint("BOTTOM", box, "BOTTOM", 0, 5 + GEM + 4)
+    GemFrame(more, 1, "prof"); GemFrame(more, 2, "honor"); GemFrame(more, 3, "guild")
+    more:Hide()
+    more.want = false
+    ns.statusGemsMore = more
+    local baseH
+    local function MoreFit()
+        local want = (ringsOn and ns.StarcutGemsMoreOn()) and true or false
+        if want == rawget(more, "want") then return want end
+        if InCombatLockdown and InCombatLockdown() then return rawget(more, "want") end
+        local okH, h = pcall(box.GetHeight, box)
+        if not baseH and okH and type(h) == "number" and not ns:IsSecret(h) then baseH = h end
+        if baseH then pcall(box.SetHeight, box, baseH + (want and (GEM + 4) or 0)) end
+        more.want = want
+        more:SetShown(want)
+        return want
+    end
+    ns.StatusGemsMoreFit = MoreFit
     ns:StarcutFollow(gems, function(self, on)
         ringsOn = on and true or false
         Rings()
         self:SetShown(on)
+        MoreFit()
         if on then pcall(ns.StatusGemsTick, ns) end
     end, "minimap")
     ns:Every(2, "Minimap gems", function()
+        MoreFit()
         if not ringsOn then return end
         Rings()
         pcall(ns.StatusGemsTick, ns)
@@ -537,6 +632,277 @@ function ns:StarcutArrow(arrow)
     ns:StarcutFollow(arrow, ArrowApply)
 end
 function ns.StarcutArrowLook(arrow) if type(arrow) == "table" and rawget(arrow, "scGem") then ArrowApply(arrow, ns.StarcutControlsOn()) end end
+
+------------------------------------------------------------------------------------------
+-- (14.0, Starcut ideas 80, 87, 231, 233, 236, 237, 242, 243, 245, 251, 253) More of the game and the add-on in
+-- diamonds: the quest item's button, the numbered stops on the map (the guide's and the planner's), the gold
+-- advisor's prices, the tabs and the tick boxes and radio buttons of the game's windows, the gathered add-on
+-- buttons, the game's bag bar, and a gem in an item's quality or a quest's difficulty color in a line of text.
+-- Every piece is a picture: nothing is moved, sized or made clickable, and a secure button only gets pictures.
+------------------------------------------------------------------------------------------
+
+-- A gem in a line of text, in the color of an item's quality (0 poor .. 7), or of a quest's difficulty (its
+-- level minus yours; `done`: a finished quest's ticked gem). "" without Starcut on the controls.
+function ns.GemQuality(q)
+    if not ns.StarcutControlsOn() or type(q) ~= "number" or ns:IsSecret(q) then return "" end
+    return ns.GemEscape("gem", ns.GemColor("quality", q)) .. " "
+end
+function ns.GemDifficulty(diff, done)
+    if not ns.StarcutControlsOn() then return "" end
+    if done then return ns.GemTick("") .. " " end
+    if type(diff) ~= "number" or ns:IsSecret(diff) then return "" end
+    return ns.GemEscape("gem", ns.GemColor("difficulty", diff)) .. " "
+end
+
+-- The quest item's button in the tracker as a diamond: its icon cut to a diamond, a diamond rim round it (the
+-- square's border set aside). The button is secure; only its pictures change (masks and shown or hidden).
+local function QuestItemApply(b, on)
+    local d = rawget(b, "scDiamond")
+    if not d then return end
+    ns.StarcutMasked(d.icon, d.mask, on)
+    d.ring:SetShown(on)
+    local border = rawget(b, "suiBorder")
+    if type(border) == "table" and border.SetShown then
+        border:SetShown(not on)
+        local outer = rawget(border, "outer")
+        if type(outer) == "table" and outer.SetShown then outer:SetShown(not on) end
+    end
+    b.scDiamondOn = on and true or false
+end
+function ns:StarcutQuestItem(b, icon)
+    if type(b) ~= "table" or not b.CreateTexture or type(icon) ~= "table" or rawget(b, "scDiamond") then return end
+    if not ns.StarcutMask then return end
+    local mask = ns.StarcutMask(b, "diamond", b, 0)
+    if not mask then return end
+    local ring = Piece(b, "OVERLAY", 5, "ring")
+    ring:SetPoint("TOPLEFT", b, "TOPLEFT", -2, 2)
+    ring:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 2, -2)
+    ns:Paint(ring, "SetVertexColor", "@scRim", 1)
+    ring:Hide()
+    b.scDiamond = { mask = mask, icon = icon, ring = ring }
+    return ns:StarcutFollow(b, QuestItemApply)
+end
+
+-- A numbered dot on the world map (the guide's next stops, the planner's route) as a diamond: a little larger
+-- than the dot, so its number still fits inside, with a dark line round it. `tex` fills its pin.
+local function BadgeApply(tex, on)
+    local host = rawget(tex, "scHost")
+    if type(host) ~= "table" then return end
+    tex:ClearAllPoints()
+    if on then
+        tex:SetTexture(SC .. "diamond")
+        tex:SetPoint("TOPLEFT", host, "TOPLEFT", -4, 4)
+        tex:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", 4, -4)
+    else
+        tex:SetTexture(ns.MEDIA .. "dot.tga")
+        tex:SetAllPoints(host)
+    end
+    rawget(tex, "scRing"):SetShown(on)
+    tex.scBadge = on and true or false
+end
+function ns:StarcutBadge(tex)
+    if type(tex) ~= "table" or not tex.GetParent or rawget(tex, "scHost") then return end
+    local host = tex:GetParent()
+    if type(host) ~= "table" or not host.CreateTexture then return end
+    tex.scHost = host
+    local ring = Piece(host, "ARTWORK", 1, "ring")
+    ring:SetPoint("TOPLEFT", host, "TOPLEFT", -5, 5)
+    ring:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", 5, -5)
+    ring:SetVertexColor(0, 0, 0, 0.75)
+    ring:Hide()
+    tex.scRing = ring
+    return ns:StarcutFollow(tex, BadgeApply)
+end
+
+-- A price in the gold advisor on a pointed plate as wide as the amount: a badge. `fs` is the amount (its text
+-- set to the right); ns.StarcutPriceFit(fs) after each new amount.
+function ns.StarcutPriceFit(fs)
+    local p = type(fs) == "table" and rawget(fs, "scPrice")
+    if not p then return end
+    local ok, w = pcall(fs.GetStringWidth, fs)
+    w = (ok and type(w) == "number" and not ns:IsSecret(w)) and w or 0
+    p.w = w
+    p.edge:SetWidth(w + 18); p.fill:SetWidth(w + 16)
+    local show = p.on and w > 0
+    p.edge:SetShown(show); p.fill:SetShown(show)
+    return show
+end
+function ns:StarcutPrice(row, fs)
+    if type(row) ~= "table" or not row.CreateTexture or type(fs) ~= "table" or rawget(fs, "scPrice") then return end
+    local p = { fs = fs, on = false, w = 0 }
+    p.edge = row:CreateTexture(nil, "BACKGROUND", nil, 2)
+    p.edge:SetTexture(ns.FLAT)
+    p.edge:SetPoint("RIGHT", fs, "RIGHT", 9, 0)
+    p.edge:SetHeight(18)
+    ns:Paint(p.edge, "SetVertexColor", "@scRim", 0.8)
+    p.fill = row:CreateTexture(nil, "BACKGROUND", nil, 3)
+    p.fill:SetTexture(ns.FLAT)
+    p.fill:SetPoint("RIGHT", fs, "RIGHT", 8, 0)
+    p.fill:SetHeight(16)
+    ns:Paint(p.fill, "SetVertexColor", "@bg", 1)
+    p.edge.sui, p.fill.sui = true, true
+    p.edge:Hide(); p.fill:Hide()
+    if row.CreateMaskTexture and ns.StarcutMask then
+        ns.StarcutMasked(p.edge, ns.StarcutMask(row, "bar_mask", p.edge, 0), true)
+        ns.StarcutMasked(p.fill, ns.StarcutMask(row, "bar_mask", p.fill, 0), true)
+    end
+    fs.scPrice = p
+    return ns:StarcutFollow(p, function(self, on) self.on = on and true or false; ns.StarcutPriceFit(self.fs) end)
+end
+
+-- A tab of the game's windows wears a small diamond at its foot: an outline, filled in the accent on the tab that
+-- is open (Skin.lua reads which one that is).
+local function TabApply(tab, on)
+    local g = rawget(tab, "scTab")
+    if on and not g then
+        g = Piece(tab, "OVERLAY", 2, "gem", 9)
+        g:SetPoint("CENTER", tab, "BOTTOM", 0, 6)
+        tab.scTab = g
+    end
+    if not g then return end
+    local sel = rawget(tab, "scTabSel") == true
+    g:SetTexture(SC .. (sel and "gem" or "gem_ring"))
+    if sel then ns:Paint(g, "SetVertexColor", "@accent", 1) else ns:Paint(g, "SetVertexColor", "@scRim", 0.8) end
+    g:SetShown(on and true or false)
+end
+function ns:StarcutTab(tab, selected)
+    if type(tab) ~= "table" or not tab.CreateTexture then return end
+    tab.scTabSel = selected and true or false
+    if rawget(tab, "scTabFollow") then return TabApply(tab, ns.StarcutControlsOn()) end
+    tab.scTabFollow = true
+    return ns:StarcutFollow(tab, TabApply)
+end
+
+-- The game's own tick boxes and radio buttons: the box becomes a diamond outline in the rim's color, the tick a
+-- diamond with a tick in it (a radio button's dot a solid diamond), in the accent the tick is already painted.
+-- The game still shows and hides the tick; with Starcut off its own pictures come back.
+local function Lower(v) return type(v) == "string" and v:lower() or "" end
+local function TexName(t)
+    if type(t) ~= "table" then return "" end
+    local ok, a = pcall(function() return t.GetAtlas and t:GetAtlas() end)
+    if ok and type(a) == "string" and a ~= "" then return Lower(a) end
+    local okP, path = pcall(function() return t.GetTextureFilePath and t:GetTextureFilePath() end)
+    if okP and type(path) == "string" then return Lower(path) end
+    local okT, file = pcall(function() return t.GetTexture and t:GetTexture() end)
+    return okT and Lower(file) or ""
+end
+function ns.TickIsRadio(f, checked, normal)
+    local okN, name = pcall(function() return f.GetName and f:GetName() end)
+    if okN and Lower(name):find("radio", 1, true) then return true end
+    return TexName(checked):find("radio", 1, true) ~= nil or TexName(normal):find("radio", 1, true) ~= nil
+end
+local function Saved(t)
+    local okA, a = pcall(function() return t.GetAtlas and t:GetAtlas() end)
+    local okT, file = pcall(t.GetTexture, t)
+    local coords = { pcall(t.GetTexCoord, t) }
+    local okC = table.remove(coords, 1)
+    return { tex = t, atlas = (okA and type(a) == "string" and a ~= "") and a or nil, file = okT and file or nil, coords = (okC and #coords >= 8) and coords or nil }
+end
+local function TickApply(f, on)
+    local c = rawget(f, "scTick")
+    if not c then return end
+    if on and not c.ring then
+        c.ring = Piece(f, "ARTWORK", 5, "gem_ring")
+        c.ring:SetAllPoints(c.ticks[1] and c.ticks[1].tex or f)
+        ns:Paint(c.ring, "SetVertexColor", "@scRim", 1)
+    end
+    if c.ring then c.ring:SetShown(on) end
+    for _, r in ipairs(c.box) do pcall(r.SetAlpha, r, on and 0 or 1) end
+    for _, k in ipairs(c.ticks) do
+        local t = k.tex
+        if on then
+            pcall(t.SetTexture, t, SC .. (c.radio and "gem" or "gem_check"))
+            pcall(t.SetTexCoord, t, 0, 1, 0, 1)
+        elseif k.atlas then
+            pcall(t.SetAtlas, t, k.atlas)
+        elseif k.file then
+            pcall(t.SetTexture, t, k.file)
+            if k.coords then pcall(t.SetTexCoord, t, unpack(k.coords)) end
+        end
+    end
+    f.scTickOn = on and true or false
+end
+-- `checked`, `disabledChecked`: the tick's textures; `box`: the rest of the box's art (not its highlight).
+function ns:StarcutTickBox(f, checked, disabledChecked, box)
+    if type(f) ~= "table" or not f.CreateTexture or rawget(f, "scTick") then return end
+    local c = { box = {}, ticks = {} }
+    for _, r in ipairs(box or {}) do if type(r) == "table" and r.SetAlpha then c.box[#c.box + 1] = r end end
+    for _, t in ipairs({ checked, disabledChecked }) do
+        if type(t) == "table" and t.SetTexture then c.ticks[#c.ticks + 1] = Saved(t) end
+    end
+    c.radio = ns.TickIsRadio(f, checked, c.box[1])
+    f.scTick = c
+    return ns:StarcutFollow(f, TickApply)
+end
+
+-- The tray of other add-ons' minimap buttons: a diamond behind each place. `spots`: each place's top left
+-- ({ x, y } from the panel's top left), `size` its side.
+local function TrayApply(panel, on)
+    local t = rawget(panel, "scTray")
+    if not t then return end
+    for i, ring in ipairs(t.rings) do ring:SetShown(on and i <= t.n or false) end
+end
+function ns.StarcutTrayGap(gap) return ns.StarcutMinimapOn() and math.max(tonumber(gap) or 4, 16) or (tonumber(gap) or 4) end
+function ns:StarcutTray(panel, spots, size)
+    if type(panel) ~= "table" or not panel.CreateTexture or type(spots) ~= "table" then return end
+    local t = rawget(panel, "scTray")
+    if not t then t = { rings = {}, n = 0 }; panel.scTray = t end
+    size = tonumber(size) or 32
+    for i, sp in ipairs(spots) do
+        local ring = t.rings[i]
+        if not ring then
+            ring = Piece(panel, "ARTWORK", 1, "ring", size + 14)   -- (its sides just clear a round button; its points stay inside the panel)
+            ns:Paint(ring, "SetVertexColor", "@scRing", 1)
+            t.rings[i] = ring
+        end
+        ring:ClearAllPoints()
+        ring:SetPoint("CENTER", panel, "TOPLEFT", sp[1] + size / 2, sp[2] - size / 2)
+    end
+    t.n = #spots
+    if rawget(panel, "scTrayFollow") then return TrayApply(panel, ns.StarcutMinimapOn()) end
+    panel.scTrayFollow = true
+    return ns:StarcutFollow(panel, TrayApply, "minimap")
+end
+
+-- The game's bag bar, when it is shown ("Game menu & bag bar" not hidden): each bag's button cut like a bag
+-- slot, its frame art and round mask set aside while Starcut is on. A protected button is left as it is.
+ns.STARCUT_BAG_BUTTONS = { "MainMenuBarBackpackButton", "CharacterBag0Slot", "CharacterBag1Slot", "CharacterBag2Slot", "CharacterBag3Slot", "CharacterReagentBag0Slot" }
+local function BagBarApply(b, on)
+    local d = rawget(b, "scBagBar")
+    if not d then return end
+    on = on and ns.StarcutPart("starcutButtons") and true or false
+    for _, t in ipairs(d.art) do pcall(t.SetAlpha, t, on and 0 or 1) end
+    for _, m in ipairs(d.masks) do
+        if on then pcall(d.icon.RemoveMaskTexture, d.icon, m) else pcall(d.icon.AddMaskTexture, d.icon, m) end
+    end
+    b.scBagBarOn = on
+end
+function ns:StarcutBagBar()
+    local n = 0
+    for _, name in ipairs(ns.STARCUT_BAG_BUTTONS) do
+        local b = _G[name]
+        local okP, prot = pcall(function() return b.IsProtected and b:IsProtected() end)
+        if type(b) == "table" and b.CreateTexture and not rawget(b, "scBagBar") and okP and prot ~= true then
+            local icon = rawget(b, "icon") or rawget(b, "Icon") or _G[name .. "IconTexture"]
+            if type(icon) == "table" and icon.SetTexture then
+                local d = { icon = icon, art = {}, masks = {} }
+                local okN, normal = pcall(function() return b.GetNormalTexture and b:GetNormalTexture() end)
+                for _, t in ipairs({ okN and normal or nil, rawget(b, "IconBorder") }) do
+                    if type(t) == "table" and t.SetAlpha then d.art[#d.art + 1] = t end
+                end
+                for _, key in ipairs({ "CircleMask", "IconMask", "Mask" }) do
+                    local m = rawget(b, key)
+                    if type(m) == "table" then d.masks[#d.masks + 1] = m end
+                end
+                b.scBagBar = d
+                ns:StarcutSlot(b, icon)
+                ns:StarcutFollow(b, BagBarApply, "all")
+                n = n + 1
+            end
+        end
+    end
+    return n
+end
 
 -- The frame style changed (or "Starcut on frames only"): the controls follow, and the minimap's shape.
 ns:OnFrameStyle(function()
