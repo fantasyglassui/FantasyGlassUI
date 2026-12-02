@@ -75,6 +75,8 @@ do
         if not lib or type(lib.Register) ~= "function" or not ns.MEDIA then return end
         pcall(lib.Register, lib, "statusbar", "Fantasy Glass", ns.MEDIA .. "bar_glass.tga")
         pcall(lib.Register, lib, "statusbar", "Fantasy Glass (plain)", ns.MEDIA .. "bar.tga")
+        pcall(lib.Register, lib, "statusbar", "Fantasy Glass (metal)", ns.MEDIA .. "bar_fantasy.tga")       -- (14.0)
+        pcall(lib.Register, lib, "statusbar", "Fantasy Glass (starlight)", ns.MEDIA .. "bar_celestial.tga")
     end))
 end
 

@@ -221,3 +221,69 @@ function ns:DuplicateTheme(key)
     local name = ns:FreeThemeName(t.custom and tostring(t.name) or ns:ThemeName(key, "short"))
     return ns:SaveCustomTheme(name, def), name
 end
+
+-- (14.0, idea 198) /fgui themecheck [name]: how a theme measures up, by the same sums as tests/theme_quality.py:
+-- its words, quieter words and rim against its panel, its accent's color, and the theme of its family that looks
+-- most like it (a twin under 0.1 apart). Returns { key, rows = { { kind, ratio, need, ok } }, ok, accent, hue,
+-- twin, twinDist, twinOk }, or nil for a theme that does not exist.
+ns.THEME_TWIN = 0.1
+function ns:ThemeCheck(key)
+    key = key or (ns.db and ns.db.theme) or "SMOKE"
+    local t, c = ns.themes[key], ns:ThemeColors(key)
+    if not (t and c) then return nil end
+    local out = { key = key, rows = {}, ok = true, accent = ns.ThemeContrast(c.accent, c.bg), hue = ns.HueGroup(c.accent) }
+    local parts = { text = c.text, dim = t.dim or c.text, border = c.border }
+    for _, kind in ipairs({ "text", "dim", "border" }) do
+        local ratio, need = ns.ThemeContrast(parts[kind], c.bg), ns.THEME_NEEDS[kind]
+        out.rows[#out.rows + 1] = { kind = kind, ratio = ratio, need = need, ok = ratio >= need }
+        if ratio < need then out.ok = false end
+    end
+    local function d(x, y) return math.sqrt((x[1] - y[1]) ^ 2 + (x[2] - y[2]) ^ 2 + (x[3] - y[3]) ^ 2) end
+    for _, k in ipairs(ns.themeOrder) do
+        local o = ns.themes[k]
+        if k ~= key and o and not o.custom and o.accent ~= "CLASS" then
+            local b = ns:ThemeColors(k)
+            if b and b.style == c.style then
+                local dist = d(c.bg, b.bg) * 4 + d(c.accent, b.accent) + d(c.border, b.border)
+                if not out.twinDist or dist < out.twinDist then out.twin, out.twinDist = k, dist end
+            end
+        end
+    end
+    out.twinOk = not out.twinDist or out.twinDist >= ns.THEME_TWIN
+    if not out.twinOk then out.ok = false end
+    return out
+end
+local CHECK_WORDS = { text = "Words", dim = "Quieter words", border = "Rim" }
+function ns:ThemeCheckCommand(text)
+    text = ns.Trim(text or "")
+    local key = ns.db.theme or "SMOKE"
+    if text ~= "" then
+        local few
+        key, few = ns:ThemeByName(text)
+        if not key then
+            if #few == 0 then ns:Print("No theme is called \"%s\". |cffffff00/fgui theme|r alone opens the picker.", text)
+            else
+                local names = {}
+                for i, k in ipairs(few) do names[i] = ns:ThemeName(k, "plain") end
+                ns:Print("\"%s\" is not one theme's name. The closest: %s", text, table.concat(names, ", "))
+            end
+            return nil
+        end
+    end
+    local r = ns:ThemeCheck(key)
+    if not r then return nil end
+    ns:Print("Theme check: %s", ns:ThemeName(key, "plain"))
+    for _, row in ipairs(r.rows) do
+        ns:PrintRaw(format("  %s: %.1f:1 (%s %s:1) %s", ns:Tr(CHECK_WORDS[row.kind]), row.ratio, ns:Tr("needs"), tostring(row.need),
+            row.ok and ("|cff7fff7f" .. ns:Tr("fine") .. "|r") or ("|cffff7f7f" .. ns:Tr("too faint") .. "|r")))
+    end
+    ns:PrintRaw(format("  %s: %s, %.1f:1", ns:Tr("Accent"), ns:Tr(ns.hueNames[r.hue] or r.hue), r.accent))
+    if r.twin then
+        ns:PrintRaw(format("  %s: %s (%.2f) %s", ns:Tr("Closest in its family"), ns:ThemeName(r.twin, "plain"), r.twinDist,
+            r.twinOk and ("|cff7fff7f" .. ns:Tr("fine") .. "|r") or ("|cffff7f7f" .. ns:Tr("too alike") .. "|r")))
+    end
+    if r.ok then ns:Print("This theme passes every check.")
+    elseif ns.themes[key].custom then ns:Print("Your own theme: Fix it, in Look and themes › Your own theme, makes it readable.")
+    else ns:Print("This theme misses a check. Please tell us (/fgui report).") end
+    return r
+end

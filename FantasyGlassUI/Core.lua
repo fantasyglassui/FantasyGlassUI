@@ -449,6 +449,7 @@ ns.defaults = {
     themeByPlace     = false,
     ufFocusTarget    = true,        -- a small frame for what your focus is targeting
     ufThemeBars      = true,        -- (14.0) health and power bars lean a little toward the theme, their meaning kept
+    ufLowHealth      = true,        -- (14.0) a red wash on a health bar that runs low
     starcutFramesOnly = false,      -- (14.0) Starcut on the frames and nameplates only: buttons, bag slots, windows and other bars keep their box
     starcutMotion = true,           -- (14.0) Starcut's short animations: a shine across the diamond on a new target, a sparkle on a level, a pulse on entering a fight
     chatHighlight    = true,        -- pick out your name when someone else says it in chat
@@ -588,7 +589,7 @@ function ns:AccentColor(key)
 end
 
 -- (14.0) The glossy bar texture of each theme family: glass, starlit for Celestial, the plain gloss for Fantasy.
-local BAR_ART = { GLASS = "bar_glass.tga", CELESTIAL = "bar_celestial.tga" }
+local BAR_ART = { GLASS = "bar_glass.tga", FANTASY = "bar_fantasy.tga", CELESTIAL = "bar_celestial.tga" }   -- (Fantasy's metal: tools/bars_family.py)
 function ns.BarArt(style) return BAR_ART[style] or "bar.tga" end
 
 -- 14.0 (theme overhaul, idea 10): a health or power color with a little of the theme in it. The game's
@@ -3261,6 +3262,7 @@ ns.helpLines = {
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
     { "/fgui themerules", "the theme rules in their order, which one holds now, and why" },
+    { "/fgui themecheck [name]", "how readable a theme is (yours if no name), its accent, and the theme of its family most like it" },
     { "/fgui starcut", "the Starcut settings (subtle, classic, ornate or lite: a preset; reset; copy; paste <line>; check)" },
     { "/fgui heard", "the last 20 lines said nearby, with the time" },
     { "/fgui heard <word>", "only the lines said nearby with that word (\"copy\": all of them in a window to copy)" },
@@ -3410,6 +3412,7 @@ ns.toolCommands = {
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
     themerules = function() ns:ThemeRulesCommand() end,           -- (14.0) ThemeRules.lua
+    themecheck = function(t) ns:ThemeCheckCommand(t) end,         -- (14.0) ThemeEditor.lua
     starcut = function(t) ns:StarcutCommand(t) end,              -- (14.0)
     heard = function(t) ns:ShowHeard(t) end,
     bubbles = function(t) ns:BubblesCommand(t) end,

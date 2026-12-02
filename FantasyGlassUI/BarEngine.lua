@@ -263,6 +263,69 @@ function engine.UpdateState(b)
     local a = b.suiHas and ActionOf(b)
     if a then ApplyState(b, a) end
 end
+-- (14.0, idea 181) A proc lights the button of the ability it is for. Under Starcut the button wears the same
+-- lit rim and glow in the accent as the game's buttons (ActionBars.lua, "Button states"); in the square box, where
+-- the game would draw its own square glow, a glow round it in the accent, breathing slowly unless motion is off.
+-- The game says which spells are lit; the button's spell is its own, or the one its macro would cast.
+function engine.ActionSpell(a)
+    local okI, kind, id = pcall(GetActionInfo, a)
+    if not okI or ns:IsSecret(kind) or ns:IsSecret(id) then return nil end
+    if kind == "macro" and GetMacroSpell then
+        local okM, sid = pcall(GetMacroSpell, id)
+        id = okM and not ns:IsSecret(sid) and sid or nil
+    elseif kind ~= "spell" then
+        id = nil
+    end
+    return type(id) == "number" and id or nil
+end
+local function Overlayed(id)
+    local check = C_SpellActivationOverlay and C_SpellActivationOverlay.IsSpellOverlayed or _G.IsSpellOverlayed
+    if not (id and check) then return false end
+    local ok, lit = pcall(check, id)
+    return ok and ns.Yes(lit) or false
+end
+-- Whether the shared lit rim carries it (a cut button with "Button states" on); otherwise our own square glow.
+function engine.ProcShared(b)
+    return rawget(b, "scFacetOn") == true and not (ns.db and ns.db.barButtonStates == false)
+end
+function engine.ProcGlow(b, on)
+    on = on and true or false
+    local shared = engine.ProcShared(b)
+    local own = on and not shared
+    if rawget(b, "fgProcOn") == on and rawget(b, "fgProcOwn") == own then return end
+    b.fgProcOn, b.fgProcOwn = on, own
+    if shared and ns.ButtonLitTick then pcall(ns.ButtonLitTick, ns) end      -- (at once, not at the next look)
+    local g = rawget(b, "fgProc")
+    if own and not g then
+        g = b:CreateTexture(nil, "OVERLAY", nil, 6)
+        g:SetTexture(ns.MEDIA .. "proc_glow")                    -- (the button sits in its middle 40 of 64)
+        if g.SetBlendMode then g:SetBlendMode("ADD") end
+        ns:Paint(g, "SetVertexColor", "@accent", 0.95)
+        if g.CreateAnimationGroup then
+            local ag = g:CreateAnimationGroup()
+            ag:SetLooping("BOUNCE")
+            local fade = ag:CreateAnimation("Alpha")
+            fade:SetFromAlpha(1); fade:SetToAlpha(0.45); fade:SetDuration(0.7)
+            if fade.SetSmoothing then fade:SetSmoothing("IN_OUT") end
+            g.breathe = ag
+        end
+        b.fgProc = g
+    end
+    if not g then return end
+    local br = rawget(g, "breathe")
+    if own then
+        local w = b:GetWidth()
+        w = ((type(w) == "number" and not ns:IsSecret(w) and w > 0) and w or 36) * 12 / 40
+        g:ClearAllPoints()
+        g:SetPoint("TOPLEFT", -w, w); g:SetPoint("BOTTOMRIGHT", w, -w)
+        g:SetAlpha(1)
+        g:Show()
+        if br then if ns:Flashy() then br:Play() else br:Stop() end end
+    else
+        if br then br:Stop() end
+        g:Hide()
+    end
+end
 function engine.UpdateButton(b)
     local a = ActionOf(b)
     if not a then return end
@@ -293,7 +356,9 @@ function engine.UpdateButton(b)
             if start ~= nil and dur ~= nil then pcall(b.cooldown.SetCooldown, b.cooldown, start, dur) else pcall(b.cooldown.Clear, b.cooldown) end
         end
         ApplyState(b, a)
+        engine.ProcGlow(b, Overlayed(engine.ActionSpell(a)))
     else
+        engine.ProcGlow(b, false)
         b.icon:SetTexture(nil)
         b.Count:SetText("")
         if b.Name then b.Name:SetText("") end
@@ -332,7 +397,8 @@ do
     for _, e in ipairs({ "ACTIONBAR_SLOT_CHANGED", "ACTIONBAR_UPDATE_STATE", "ACTIONBAR_UPDATE_USABLE", "ACTIONBAR_UPDATE_COOLDOWN",
                          "SPELL_UPDATE_COOLDOWN", "SPELL_UPDATE_USABLE", "SPELL_UPDATE_CHARGES", "UPDATE_SHAPESHIFT_FORM", "PLAYER_TARGET_CHANGED",
                          "BAG_UPDATE_DELAYED", "PLAYER_ENTERING_WORLD", "UPDATE_BINDINGS", "UNIT_INVENTORY_CHANGED", "LEARNED_SPELL_IN_SKILL_LINE",
-                         "START_AUTOREPEAT_SPELL", "STOP_AUTOREPEAT_SPELL", "PLAYER_ENTER_COMBAT", "PLAYER_LEAVE_COMBAT", "UPDATE_MACROS", "MODIFIER_STATE_CHANGED" }) do
+                         "START_AUTOREPEAT_SPELL", "STOP_AUTOREPEAT_SPELL", "PLAYER_ENTER_COMBAT", "PLAYER_LEAVE_COMBAT", "UPDATE_MACROS", "MODIFIER_STATE_CHANGED",
+                         "SPELL_ACTIVATION_OVERLAY_GLOW_SHOW", "SPELL_ACTIVATION_OVERLAY_GLOW_HIDE" }) do      -- (14.0: procs)
         pcall(ev.RegisterEvent, ev, e)
     end
     local dirty, acc, ticks = true, 0, 0

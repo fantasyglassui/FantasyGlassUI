@@ -1,0 +1,17 @@
+{
+  "Low health tint": {},
+  "A texture on health and power bars in your family's material instead of a flat one: frosted on Glass, metal on Fantasy, starlight on Celestial.": {},
+  "A health bar takes a red wash as it runs low, stronger the lower it gets. It works in a fight too.": {},
+  "how readable a theme is (yours if no name), its accent, and the theme of its family most like it": {},
+  "Theme check: %s": {},
+  "Words": {},
+  "Quieter words": {},
+  "Rim": {},
+  "fine": {},
+  "too faint": {},
+  "Closest in its family": {},
+  "too alike": {},
+  "This theme passes every check.": {},
+  "Your own theme: Fix it, in Look and themes › Your own theme, makes it readable.": {},
+  "This theme misses a check. Please tell us (/fgui report).": {}
+}

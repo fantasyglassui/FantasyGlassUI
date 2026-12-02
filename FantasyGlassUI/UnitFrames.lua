@@ -697,6 +697,50 @@ ns.ufPortraitTest = UpdatePortrait
 ------------------------------------------------------------------------------------------
 -- Updates
 ------------------------------------------------------------------------------------------
+-- (14.0, idea 175) Low health: the health bar takes a red wash as it runs low, stronger as it falls (from a third
+-- left), and none on a dead unit. The game works the color out from the hidden health itself when asked with a
+-- color curve, so this holds in a fight; where it cannot, the readable numbers are used. Off with ufLowHealth = false.
+ns.LOW_HEALTH = { { 0, 0.42 }, { 0.20, 0.30 }, { 0.35, 0 }, { 1, 0 } }    -- (share of health, strength of the wash)
+function ns.LowHealthTint(share)
+    if type(share) ~= "number" then return 0 end
+    local pts = ns.LOW_HEALTH
+    if share <= pts[1][1] then return pts[1][2] end
+    for i = 2, #pts do
+        local a, b = pts[i - 1], pts[i]
+        if share <= b[1] then return a[2] + (b[2] - a[2]) * (share - a[1]) / (b[1] - a[1]) end
+    end
+    return pts[#pts][2]
+end
+local lowCurve
+local function LowCurve()
+    if lowCurve == nil then
+        lowCurve = false
+        pcall(function()
+            local c = C_CurveUtil.CreateColorCurve()
+            if c.SetType and Enum and Enum.LuaCurveType and Enum.LuaCurveType.Linear then c:SetType(Enum.LuaCurveType.Linear) end
+            for _, p in ipairs(ns.LOW_HEALTH) do c:AddPoint(p[1], CreateColor(1, 0.12, 0.08, p[2])) end
+            lowCurve = c
+        end)
+    end
+    return lowCurve or nil
+end
+local function UpdateLowHealth(f)
+    local t = rawget(f, "lowTint")
+    if not t then return end
+    local u = f.unit
+    if ns.db.ufLowHealth == false or ns.Yes(UnitIsDeadOrGhost(u)) or ns.Is(UnitIsConnected(u), false) then t:Hide(); return end
+    local curve = UnitHealthPercent and LowCurve()
+    if curve and pcall(function()
+        local c = UnitHealthPercent(u, true, curve)
+        t:SetVertexColor(c:GetRGBA())
+    end) then t:Show(); return end
+    local hp, max = UnitHealth(u), UnitHealthMax(u)
+    if ns:IsSecret(hp) or ns:IsSecret(max) or type(hp) ~= "number" or type(max) ~= "number" or max <= 0 then t:Hide(); return end
+    t:SetVertexColor(1, 0.12, 0.08, ns.LowHealthTint(hp / max))
+    t:Show()
+end
+ns.ufUpdateLowHealth = UpdateLowHealth
+
 local function UpdateHealth(f)
     if f.showcase == true then return end
     local u = f.unit
@@ -704,6 +748,7 @@ local function UpdateHealth(f)
         f.health:SetMinMaxValues(0, UnitHealthMax(u))
         ns:SetBar(f.health, UnitHealth(u))
     end)
+    pcall(UpdateLowHealth, f)
     if not f.pct then return end
     local ok, state = pcall(function()
         if ns.Is(UnitIsConnected(u), false) then return ns.OfflineWord() end
@@ -1433,6 +1478,13 @@ local function CreateUnit(key, unit, w, h, opt)
 
     f.health = NewBar(f)
     if (opt.power or 0) > 0 then f.power = NewBar(f) end
+    do                                                       -- (14.0) the low-health wash, cut with the bar under Starcut
+        local t = f.health:CreateTexture(nil, "ARTWORK", nil, 3)
+        t:SetAllPoints(); t:SetTexture(ns.FLAT); t:Hide()
+        f.lowTint = t
+        f.health.scAlso = rawget(f.health, "scAlso") or {}
+        table.insert(f.health.scAlso, t)
+    end
 
     if opt.portrait then
         local p = CreateFrame("Frame", nil, f)

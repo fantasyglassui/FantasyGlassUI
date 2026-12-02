@@ -12482,7 +12482,7 @@ try("14.0: action buttons in the theme: tints that keep their meaning, the sweep
 end)
 try("14.0: bars: a texture per family, channel notches, the spark, the steel rim of a cast that cannot be interrupted", function()
     if type(ns.BarArt) ~= "function" then error("no ns.BarArt") end
-    if ns.BarArt("GLASS") ~= "bar_glass.tga" or ns.BarArt("CELESTIAL") ~= "bar_celestial.tga" or ns.BarArt("FANTASY") ~= "bar.tga" or ns.BarArt(nil) ~= "bar.tga" then error("each family has its own bar texture") end
+    if ns.BarArt("GLASS") ~= "bar_glass.tga" or ns.BarArt("CELESTIAL") ~= "bar_celestial.tga" or ns.BarArt("FANTASY") ~= "bar_fantasy.tga" or ns.BarArt(nil) ~= "bar.tga" then error("each family has its own bar texture") end
     if type(ns.ChannelParts) ~= "function" or type(ns.ChannelNotches) ~= "function" then error("no channel notches") end
     if ns.ChannelParts(15407) ~= 6 or ns.ChannelParts(1) ~= nil or ns.ChannelParts(nil) ~= nil or ns.ChannelParts("15407") ~= nil then error("parts come from the list only") end
     for id, n in pairs(ns.channelParts) do if type(id) ~= "number" or type(n) ~= "number" or n < 2 or n > 20 then error("a bad entry in the list: " .. tostring(id)) end end
@@ -12595,6 +12595,72 @@ try("14.0: bars take a little of the theme and keep their meaning; off gives the
         for _, c in ipairs({ hr, hg, hb, mr, mg, mb }) do if c < 0 or c > 1 then error(st .. ": out of range") end end
     end
     ns.db.ufThemeBars, ns.style = was, style
+end)
+try("14.0: the low-health wash is on by default; it grows as health falls and is gone above a third", function()
+    if ns.defaults.ufLowHealth ~= true then error("it should default on") end
+    if type(ns.LowHealthTint) ~= "function" then error("no ns.LowHealthTint") end
+    for _, share in ipairs({ 1, 0.8, 0.5, 0.35 }) do if ns.LowHealthTint(share) ~= 0 then error("a wash at " .. share) end end
+    if math.abs(ns.LowHealthTint(0) - 0.42) > 1e-6 or math.abs(ns.LowHealthTint(0.2) - 0.30) > 1e-6 then error("the curve's points moved") end
+    local last = 1
+    for i = 0, 35 do
+        local a = ns.LowHealthTint(i / 100)
+        if a > last + 1e-9 or a < 0 or a > 1 then error("not falling as health rises, at " .. i .. "%") end
+        last = a
+    end
+    if ns.LowHealthTint(nil) ~= 0 then error("no number should give no wash") end
+    if type(ns.ufUpdateLowHealth) ~= "function" then error("no frame update") end
+end)
+try("14.0: proc glows: the button's spell (or its macro's); a cut button takes the shared lit rim, a square one its own glow", function()
+    local engine = ns.engine
+    if not (engine and type(engine.ActionSpell) == "function" and type(engine.ProcGlow) == "function") then error("no proc glow") end
+    local wasInfo, wasMacro = env.GetActionInfo, env.GetMacroSpell
+    local ok, err = pcall(function()
+        env.GetActionInfo = function(a)
+            if a == 1 then return "spell", 123 elseif a == 2 then return "macro", 5 else return "item", 6948 end
+        end
+        env.GetMacroSpell = function(id) if id == 5 then return 77 end end
+        if engine.ActionSpell(1) ~= 123 then error("a spell's own id") end
+        if engine.ActionSpell(2) ~= 77 then error("a macro's spell") end
+        if engine.ActionSpell(3) ~= nil then error("an item has no proc") end
+        local b = newmock()                                    -- a square button: our own glow
+        engine.ProcGlow(b, true)
+        if rawget(b, "fgProcOn") ~= true or rawget(b, "fgProcOwn") ~= true or not rawget(b, "fgProc") then error("the glow should show") end
+        engine.ProcGlow(b, false)
+        if rawget(b, "fgProcOn") ~= false or rawget(b, "fgProcOwn") ~= false then error("the glow should go") end
+        local c = newmock()                                    -- a cut button: the shared lit rim, no second glow
+        rawset(c, "scFacetOn", true)
+        local keep = ns.db.barButtonStates
+        ns.db.barButtonStates = true
+        engine.ProcGlow(c, true)
+        local on, own, made = rawget(c, "fgProcOn"), rawget(c, "fgProcOwn"), rawget(c, "fgProc")
+        ns.db.barButtonStates = false
+        local sharedOff = engine.ProcShared(c)
+        ns.db.barButtonStates = keep
+        if on ~= true or own ~= false or made then error("a cut button should take the shared lit rim only") end
+        if sharedOff then error("with Button states off, our own glow stands in") end
+    end)
+    env.GetActionInfo, env.GetMacroSpell = wasInfo, wasMacro
+    if not ok then error(err, 0) end
+end)
+try("14.0: /fgui themecheck measures every built-in theme as tests/theme_quality.py does, and all pass", function()
+    if type(ns.ThemeCheck) ~= "function" or type(ns.ThemeCheckCommand) ~= "function" then error("no theme check") end
+    if ns:ThemeCheck("NO_SUCH_THEME") ~= nil then error("a theme that does not exist") end
+    for _, key in ipairs(ns.themeOrder) do
+        local t = ns.themes[key]
+        if t and t.accent ~= "CLASS" and not t.custom then
+            local r = ns:ThemeCheck(key)
+            if not r then error(key .. ": no result") end
+            if #r.rows ~= 3 then error(key .. ": three measures expected") end
+            if not r.ok then
+                for _, row in ipairs(r.rows) do if not row.ok then error(key .. ": " .. row.kind .. " " .. string.format("%.2f", row.ratio)) end end
+                error(key .. ": looks like " .. tostring(r.twin) .. " (" .. tostring(r.twinDist) .. ")")
+            end
+            if not r.twin then error(key .. ": no theme of its family to compare with") end
+        end
+    end
+    local r = ns:ThemeCheckCommand("")
+    if not (r and r.key == (ns.db.theme or "SMOKE")) then error("no name: the theme in use") end
+    if ns:ThemeCheckCommand("zzzz no theme zzzz") ~= nil then error("a name that fits none") end
 end)
 try("14.0: each theme's release notes: newest first, as lines in the picker's tooltip, only for themes that exist", function()
     if type(ns.THEME_NOTES) ~= "table" or type(ns.ThemeNotes) ~= "function" or type(ns.ThemeNotesTip) ~= "function" then error("no theme notes") end

@@ -275,6 +275,9 @@ function ns:ButtonLitTick()
             local ok, shown = pcall(alert.IsShown, alert)
             on = ok and ns.Yes(shown)
         end
+        if not on and rawget(rec.btn, "fgProcOn") == true and rawget(rec.btn, "scFacetOn") == true and LooksOn() then
+            on = true                                        -- (14.0) one of our own bar's buttons, lit by a proc (BarEngine.lua)
+        end
         if on then n = n + 1 end
         Lit(rec, on)
     end
