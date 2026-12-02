@@ -82,3 +82,19 @@ H.register("fg15atlas", {
         return true
     end,
 })
+-- (14.0) After a reload, an atlas the player switched on earlier starts again (once out of a fight).
+local stopLogin, stopCalm
+local function resume()
+    if R.inCombat() then return end
+    S.resume("atlas")
+    if stopLogin then
+        stopLogin()
+        stopLogin = nil
+    end
+    if stopCalm then
+        stopCalm()
+        stopCalm = nil
+    end
+end
+stopLogin = R.subscribe("fg15atlas:login", "PLAYER_ENTERING_WORLD", resume)
+stopCalm = R.subscribe("fg15atlas:calm", "PLAYER_REGEN_ENABLED", resume)

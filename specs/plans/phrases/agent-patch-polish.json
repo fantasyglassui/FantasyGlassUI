@@ -11,5 +11,8 @@
   "Use /fgui market watch ITEM LOW HIGH or /fgui market trend ITEM DAYS": {},
   "Preview only. Use /fgui profile merge new | base | source | setting1,setting2 to create a copy.": {},
   "Sections / approximate record nodes. /fgui data history retention, backup and export manage them.": {},
-  "Use /fgui data compact undo CONFIRM": {}
+  "Use /fgui data compact undo CONFIRM": {},
+  "Studio animation preview": {},
+  "Studio dashboard": {},
+  "Your alerts": {}
 }

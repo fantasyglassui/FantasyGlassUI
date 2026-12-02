@@ -8,10 +8,10 @@ Canonical routes are deliberately blocked in combat, including when the client c
 
 | Command | Description | Older command |
 |---|---|---|
-| `/fgui alerts` | Fantasy Rule Studio — alerts only | — |
+| `/fgui alerts` | Alerts | — |
 | `/fgui alerts disable` | Disable rules | — |
 | `/fgui alerts enable` | Enable rules | — |
-| `/fgui alerts list` | Notification rules | — |
+| `/fgui alerts list` | Your alerts | — |
 | `/fgui alerts remove <id>` | Remove rule | — |
 | `/fgui character` | Your characters | `/fgui alts` |
 | `/fgui character gear` | Equipment | `/fgui gear` |
@@ -85,8 +85,8 @@ Canonical routes are deliberately blocked in combat, including when the client c
 | `/fgui profile merge groups <new \| base \| source \| groups>` | Merge selected settings | `/fgui profilemergegroups` |
 | `/fgui social` | Group overview | `/fgui groupoverview` |
 | `/fgui social group` | Group overview | `/fgui groupoverview` |
-| `/fgui studio animation` | Theme animation studio | `/fgui animation` |
-| `/fgui studio dashboard` | Fantasy dashboard | `/fgui studiodash` |
+| `/fgui studio animation` | Studio animation preview | `/fgui animation` |
+| `/fgui studio dashboard` | Studio dashboard | `/fgui studiodash` |
 | `/fgui studio designer` | Visual interface designer | `/fgui studio` |
 | `/fgui studio layout [code]` | Layout panels | — |
 | `/fgui studio windows` | Existing tool windows | `/fgui studiotools` |

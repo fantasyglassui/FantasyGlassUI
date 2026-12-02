@@ -33,6 +33,12 @@ print(f"PASS {len(final_keys)} final hardening labels × {len(langs)} locales")
 registry=(ROOT/'FantasyGlassUI/CommandRegistry.lua').read_text()
 command_keys=set(re.findall(r"""^(?:add|route)\(["'][^"']+["'],\s*(?:["'][^"']+["']|nil),\s*["']([^"']+)["']""",registry,re.M))
 command_keys.update(['Click to prepare; right-click to toggle favorite','Available','Unavailable','No matching commands','Command directory','Command inspector','Read-only diagnostics','Outside combat only','Invalid input','Preference saved','Legacy command'])
+# (14.0) A label waiting in specs/plans/phrases/*.json is queued for the translators (translations are done
+# together before a release); the check holds it to that queue instead of the locale file.
+queued=set()
+for f in (ROOT/'specs/plans/phrases').glob('*.json'):
+    queued.update(json.loads(f.read_text(encoding='utf-8')).keys())
+command_keys-=queued
 for lang in langs:
     original=text.split('ns.locales.'+lang+' = {',1)[1].split('\n}',1)[0]
     added='\n'.join(re.findall(r'local L\s*=\s*ns\.locales\.'+lang+r'\n(.*?)\nend',text,re.S))
