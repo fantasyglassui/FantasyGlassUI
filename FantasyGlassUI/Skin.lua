@@ -1638,6 +1638,19 @@ function ns.SoundPackFile(kit)
     if not kind then return nil end
     return ns.MEDIA .. "sounds\\" .. (PACK_FAMILY[ns.style] or "glass") .. "_" .. kind .. ".ogg"
 end
+-- (14.0) a sound of the pack that stands in for no game sound, by its own kind ("yell": a yell or a boss's line in a
+-- chat bubble). Nothing with the pack off. Returns true when it played.
+local PACK_OWN = { yell = true }
+function ns.SoundPackOwn(kind)
+    if not (ns.db and ns.db.soundPack) or not PACK_OWN[kind] then return nil end
+    return ns.MEDIA .. "sounds\\" .. (PACK_FAMILY[ns.style] or "glass") .. "_" .. kind .. ".ogg"
+end
+function ns.PlayPackSound(kind)
+    local file = ns.SoundPackOwn(kind)
+    if not (file and PlaySoundFile) then return false end
+    local ok, played = pcall(PlaySoundFile, file, "SFX")
+    return ok and played ~= false
+end
 function ns.UISound(kit)
     local file = ns.SoundPackFile(kit)
     if file and PlaySoundFile then

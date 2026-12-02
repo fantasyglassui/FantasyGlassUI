@@ -200,7 +200,7 @@ ns.settingsCategories = {
         { title = "Progress", blocks = { { rule = "checklist" } } },
     } },
     { id = "chat", title = "Chat and people", desc = "Chat, whispers, what tooltips say about players, and the people you meet.", sections = {
-        { title = "Chat", rows = { "chatBg", "bubbleFont", "bubbleAlpha" }, blocks = { { list = "keywords" } } },
+        { title = "Chat", rows = { "chatBg", "bubbleFont", "bubbleAlpha" }, blocks = { { list = "keywords" }, { extra = "bubblePreview" } } },
         { title = "Whispers and invites" }, { title = "Player tooltips" }, { title = "People" },
     } },
     { id = "auto", title = "Done for you", desc = "Small jobs done by themselves, and the game's own settings set for you.", sections = {
@@ -256,7 +256,7 @@ local PLACE = {
     ["Quests and map › Info bar"] = { "infobar", "infobarExtras", "infobarPlugins", "clock12", "clockServer" },
     ["Quests and map › World map and travel"] = { "mapCoords", "mapGroup", "smallMap", "mapWindowed", "flightTimer" },
     ["Quests and map › Progress"] = { "goalsPanel", "loginBriefing", "weeklyRecap", "milestones", "lifetimeStats", "holidayJobs", "repFollow" },
-    ["Chat and people › Chat"] = { "chat", "chatSkin", "chatExtras", "chatClassColors", "chatHighlight", "chatNameSound", "chatHistory", "chatEditTop", "chatButtons", "chatBubbles", "bubbleNames", "bubbleMotion", "bubbleNameGlow", "bubbleQuietRepeats", "bubbleBossBig", "bubbleCombatQuiet", "bubbleKeywords", "bubbleCalls", "bubbleLetters", "bubbleMarkers", "bubbleFriends", "bubbleLanguage", "bubbleOwnBar", "bubbleRepeatCount", "bubbleClassName", "bubbleEmoteSoft", "bubbleIgnored", "bubbleHideCombat", "bubbleHideRaid", "bubbleHideCity", "chatKeywords", "chatSpam", "shortCommands" },
+    ["Chat and people › Chat"] = { "chat", "chatSkin", "chatExtras", "chatClassColors", "chatHighlight", "chatNameSound", "chatHistory", "chatEditTop", "chatButtons", "chatBubbles", "bubbleNames", "bubbleMotion", "bubbleNameGlow", "bubbleQuietRepeats", "bubbleBossBig", "bubbleCombatQuiet", "bubbleKeywords", "bubbleCalls", "bubbleLetters", "bubbleMarkers", "bubbleFriends", "bubbleLanguage", "bubbleOwnBar", "bubbleShapes", "bubbleEmoteIcons", "bubbleTarget", "bubbleSound", "bubbleRepeatCount", "bubbleClassName", "bubbleEmoteSoft", "bubbleIgnored", "bubbleHideCombat", "bubbleHideRaid", "bubbleHideCity", "chatKeywords", "chatSpam", "shortCommands" },
     ["Chat and people › Whispers and invites"] = { "whisperWindow", "chatNames", "autoInvite", "whisperInvite", "whisperInviteAll", "declineDuels" },
     ["Chat and people › Player tooltips"] = { "playerTips", "tipTitle", "tipRealm", "tipGuild", "tipGuildRank", "tipLevel", "tipFaction", "tipPvP", "tipHealthBar", "tipTarget", "tipRole", "tipFriend", "tipHealth", "tipCombatHide" },
     ["Chat and people › People"] = { "friendColors", "playerNotes", "recentMates", "groupNotices", "guildNotices" },
