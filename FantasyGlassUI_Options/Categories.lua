@@ -437,7 +437,9 @@ local PLACE = {
     ["Chat and people › Chat bubbles"] = { "chatBubbles", "bubbleNames", "bubbleClassName", "bubbleShapes", "bubbleMotion", "bubbleMood", "bubbleEmoteIcons", "bubbleEmoteSoft", "bubbleOwnBar", "bubbleThreads", "bubblePortraits",
                                           "bubbleNameGlow", "bubbleKeywords", "bubbleCalls", "bubbleFriends", "bubbleTarget", "bubbleMarkers", "bubbleQuest", "bubbleLanguage", "bubbleLetters", "bubbleShorthand",
                                           "bubbleQuietRepeats", "bubbleRepeatCount", "bubbleBossBig", "bubbleFold", "bubbleIgnored", "bubbleHideRaid", "bubbleHideCity",
-                                          "bubbleSound", "bubbleParty", "bubbleClicks", "speechNotes" },
+                                          "bubbleSound", "bubbleParty", "bubbleClicks", "speechNotes",
+                                          "bubbleGroupNotes", "bubbleWhisperPeek", "bubbleMyEmotes", "bubbleChimes", "bubbleRoleplay",   -- (14.0)
+                                          "bubbleVendorQuiet", "bubbleOutline", "bubbleSpeak" },
     ["Chat and people › Whispers and invites"] = { "whisperWindow", "chatNames", "autoInvite", "whisperInvite", "whisperInviteAll", "declineDuels" },
     ["Chat and people › Player tooltips"] = { "playerTips", "tipTitle", "tipRealm", "tipGuild", "tipGuildRank", "tipLevel", "tipFaction", "tipPvP", "tipHealthBar", "tipTarget", "tipRole", "tipFriend", "tipHealth", "tipCombatHide" },
     ["Chat and people › People"] = { "friendColors", "playerNotes", "recentMates", "groupNotices", "guildNotices" },

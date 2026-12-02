@@ -2,6 +2,7 @@
 # recorded or borrowed). One set per theme family: a click, a window opening, a window closing, and (14.0, bubble
 # ideas 129 and 130) a soft low call for a yell or a boss's line in a chat bubble.
 #   python3 tools/sound_pack.py      writes FantasyGlassUI/Media/sounds/<family>_<kind>.ogg (needs ffmpeg)
+#   python3 tools/sound_pack.py party warn name   only the chat cues (14.0, bubble idea 28)
 #   python3 tools/sound_pack.py chime   only the gem chimes for rare loot (14.0, Starcut idea 264); the others stay as they are
 import os, subprocess, tempfile, wave
 import numpy as np
@@ -52,6 +53,17 @@ SOUNDS = {
     'glass_chime':     lambda: seq(tone(2093, 0.6, 7, GLASS, 0.001), tone(2637, 0.6, 7, GLASS, 0.001), tone(3136, 0.8, 6, GLASS, 0.001), gap=0.08),
     'fantasy_chime':   lambda: seq(tone(587.3, 0.8, 5, BELL) * 0.6, tone(880, 0.9, 4.5, BELL) * 0.55, gap=0.11),
     'celestial_chime': lambda: seq(*(tone(f, 1.1, 3.5, BELL, 0.008) for f in (1318.5, 1760, 2217.5, 2637)), gap=0.07),
+    # (14.0, bubble idea 28) chat cues, short and soft: a party line (one light note), a raid warning (two notes, a
+    # little firmer, falling) and your name (two notes rising), in each family's own voice
+    'glass_party':     lambda: tone(1760, 0.35, 11, GLASS, 0.002),
+    'glass_warn':      lambda: seq(tone(1568, 0.3, 10, GLASS, 0.001), tone(1175, 0.4, 9, GLASS, 0.001), gap=0.1),
+    'glass_name':      lambda: seq(tone(1319, 0.35, 10, GLASS, 0.001), tone(1976, 0.45, 9, GLASS, 0.001), gap=0.09),
+    'fantasy_party':   lambda: tone(523.3, 0.5, 8, BELL) * 0.7,
+    'fantasy_warn':    lambda: seq(noise(0.4, 500, 45) * 0.5 + tone(392, 0.4, 8, BELL) * 0.6, tone(293.7, 0.5, 7, BELL) * 0.6, gap=0.12),
+    'fantasy_name':    lambda: seq(tone(440, 0.45, 7, BELL) * 0.6, tone(659.3, 0.55, 6, BELL) * 0.55, gap=0.1),
+    'celestial_party': lambda: tone(1046.5, 0.8, 5, BELL, 0.008) * 0.8,
+    'celestial_warn':  lambda: seq(tone(987.8, 0.7, 5, BELL, 0.006), tone(740, 0.9, 4.5, BELL, 0.006), gap=0.11),
+    'celestial_name':  lambda: seq(*(tone(f, 0.8, 4.5, BELL, 0.008) for f in (880, 1108.7, 1318.5)), gap=0.06),
 }
 
 def write(name, sig):

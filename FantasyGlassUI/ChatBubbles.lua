@@ -834,6 +834,11 @@ ns:NewModule("chatBubbles", function()
         end
         return nil
     end
+    -- (14.0, bubble idea 68) the words on a quest-giver's parchment: a dark brown ink (black in high contrast)
+    function ns.BubbleParchmentInk()
+        if ns.BubbleHighContrast() then return 0, 0, 0 end
+        return 0.24, 0.15, 0.06
+    end
     function ns.BubbleQuestRGB(q)
         if type(q) ~= "table" then return nil end
         if q.done and ns.Signal then return ns:Signal("good") end
@@ -1058,7 +1063,7 @@ ns:NewModule("chatBubbles", function()
     -- Blizzard's art, and named (.part) so it can be told apart.
     local RESET = { "suiTabShown", "suiOwnShown", "suiKind", "suiGen", "suiBackAlpha", "suiBossShown", "suiThinkShown", "suiEmoteShown",
                     "suiTargetShown", "suiHCShown", "suiMineShown", "suiAlphaWant", "suiStars", "suiNight", "suiRim2Shown", "suiMoodShown",
-                    "suiSeasonShown", "suiFactionShown", "suiPortraitText", "suiFontSize" }
+                    "suiSeasonShown", "suiFactionShown", "suiPortraitText", "suiFontSize", "suiParchShown" }
     local function Dress(holder, str)
         if holder.suiParts then                              -- (14.0) dressed before in another family's look: those pieces go
             for _, t in ipairs(holder.suiParts) do pcall(t.Hide, t) end
@@ -1119,6 +1124,14 @@ ns:NewModule("chatBubbles", function()
         local back = { fill }                                -- (14.0, bubble idea 95) what the background slider fades
         holder.suiBack = back
         local lt = ns.theme.light
+        -- (14.0, bubble idea 68) a quest-giver's line on parchment (Media/bubble/parchment.tga, tools/bubble_parchment.py)
+        local parch = tex("parchment", -4)
+        parch:SetPoint("TOPLEFT", fill, "TOPLEFT", 1, -1)
+        parch:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", -1, 1)
+        ns:SliceTexture(parch, "bubble\\parchment.tga")
+        parch:Hide()
+        back[#back + 1] = parch
+        holder.suiParchment = parch
 
         if glass then
             local shadow = tex("shadow", -8)                 -- the same shape in shadow, a little lower and wider
@@ -1546,8 +1559,13 @@ ns:NewModule("chatBubbles", function()
         local boss = heard and heard.kind == "MONSTER_YELL" and ns.db.bubbleBossBig ~= false or false
         local yell = heard and heard.kind == "YELL" and ns.db.bubbleBossBig ~= false or false   -- (14.0, bubble idea 11) a yell: a size up
         local family = okT and type(said) == "string" and not ns:IsSecret(said) and NeedsFamily(said) or false
-        if holder.suiFontSize ~= size or holder.suiFontScale ~= ns.fontScale or holder.suiBoss ~= boss or holder.suiFamilyOn ~= family or holder.suiYell ~= yell then    -- (only when it changed: this runs ten times a second)
+        local outline = ns.db.bubbleOutline == true                 -- (14.0, bubble idea 94) an outline round the letters
+        local story = heard and EMOTE[heard.kind] == true and ns.BubbleRoleplayOn and ns.BubbleRoleplayOn() or false   -- (14.0, idea 21) narration
+        if holder.suiFontSize ~= size or holder.suiFontScale ~= ns.fontScale or holder.suiBoss ~= boss or holder.suiFamilyOn ~= family or holder.suiYell ~= yell
+           or holder.suiOutline ~= outline or holder.suiStory ~= story or holder.suiFontGen ~= themeGen then    -- (only when it changed: this runs ten times a second)
             holder.suiFontSize, holder.suiFontScale, holder.suiBoss, holder.suiFamilyOn, holder.suiYell = size, ns.fontScale, boss, family, yell
+            holder.suiOutline, holder.suiStory, holder.suiFontGen = outline, story, themeGen
+            holder.suiParchShown = nil                                  -- (the parchment's dark words and pale shadow are set again)
             if holder.suiName then ns:Font(holder.suiName, math.max(11, size - 2), true) end   -- (14.0, bubble idea 37) the tab grows with the words
             if family then
                 ns:Font(str, size)
@@ -1556,7 +1574,14 @@ ns:NewModule("chatBubbles", function()
                 if rawget(str, "suiFamily") or rawget(str, "suiFixedFont") then ns:LanguageFont(str, nil) end
                 if boss then ns:Font(str, size + 3, true)          -- (14.0) a boss's yell: bigger, in the heading face
                 elseif yell then ns:Font(str, size + 2)
+                elseif story then ns:Font(str, size, true)        -- (14.0, idea 21) roleplay: an emote told in the heading face
                 else ns:Font(str, size) end
+            end
+            if outline and str.GetFont then
+                local okF, face, fsize = pcall(str.GetFont, str)
+                if okF and type(face) == "string" and type(fsize) == "number" then
+                    pcall(str.SetFont, str, face, fsize, ns.db.textOutline == "thick" and "THICKOUTLINE" or "OUTLINE")
+                end
             end
         end
 
@@ -1572,6 +1597,11 @@ ns:NewModule("chatBubbles", function()
                 holder.suiQuiet = quiet
                 clean = ns.BubbleFold(clean ~= "" and clean or text)          -- (14.0, bubble ideas 33, 46, 97) links and walls of text
                 if ns.db.bubbleMarkers ~= false then clean = Markers(clean ~= "" and clean or text) end
+                holder.suiOOC = false
+                if ns.BubbleRoleplayOn and ns.BubbleRoleplayOn() then   -- (14.0, bubble idea 21) roleplay: OOC in (( )) dimmed
+                    local rp, all = ns.BubbleRoleplayText(clean ~= "" and clean or text)
+                    clean, holder.suiOOC = rp, all
+                end
                 local base = clean ~= "" and clean or text       -- (14.0) what the bubble says, before any coloring
                 local lit, mine = LightName(clean ~= "" and clean or text)
                 if mine then clean = lit end
@@ -1606,6 +1636,9 @@ ns:NewModule("chatBubbles", function()
                 holder.suiMine = mine
                 holder.suiText = text
                 newLine = true
+                if who and not preview and not holder.suiQuiet and not holder.suiOOC and ns.BubbleSpeakLine and not HideReason() and not Hidden(who) then
+                    ns.BubbleSpeakLine(who.name, base, who.kind)       -- (14.0, bubble idea 119) read aloud, with spoken alerts on
+                end
                 if who and not who.looked and not preview then      -- (14.0, bubble ideas 26, 39, 109-113) the speaker in view
                     who.looked = true
                     if ns.db.bubblePortraits == true or ns.db.bubbleClassName == true or ns.db.bubbleLanguage ~= false then
@@ -1647,7 +1680,11 @@ ns:NewModule("chatBubbles", function()
         local gone = goneOwn or (not preview and rawget(holder, "suiOver") == true)   -- (14.0, bubble idea 76) over the limit
         local middle = fight and OverMiddle(holder)                   -- (14.0, bubble idea 79) in a fight, the middle stays clear
         local soft = EMOTE[k] == true and ns.db.bubbleEmoteSoft ~= false       -- (14.0, bubble idea 60) an emote: softer
-        local want = (gone and 0) or (middle and 0.15) or (fight and 0.4) or (holder.suiQuiet and 0.6) or (soft and 0.85) or 1
+        -- (14.0, bubble ideas 61, 69 and 21) dimmed: a whisper, a merchant you have opened, a line wholly out of character
+        if who and who.vendor == nil then who.vendor = (k == "MONSTER_SAY" or k == "MONSTER_YELL") and ns.BubbleIsVendor and ns.BubbleIsVendor(who.name) or false end
+        local vendor = who and who.vendor and ns.db.bubbleVendorQuiet ~= false or false
+        local dim = (vendor and 0.55) or (holder.suiOOC and 0.6) or (ns.BubbleIsWhisper(k) and 0.7) or nil
+        local want = (gone and 0) or (middle and 0.15) or (fight and 0.4) or (holder.suiQuiet and 0.6) or dim or (soft and 0.85) or 1
         local hc = ns.BubbleHighContrast()                    -- (14.0, bubble idea 118) high contrast: nothing fades far, the pane is solid
         if hc and not gone then want = math.max(want, 0.85) end
         if gone then anyHidden = true end
@@ -1733,16 +1770,34 @@ ns:NewModule("chatBubbles", function()
         local kind = who and who.kind or nil
         local mineLook = holder.suiMine and (holder.suiBossNamed and "boss" or "me")
             or (holder.suiCall and "call") or (holder.suiKeyword and "keyword") or nil
-        local questOn = who and who.quest and true or false       -- (14.0, bubble idea 15) an NPC of one of your quests
+        local questOn = who and who.quest and not vendor and ns.db.bubbleQuest ~= false and true or false       -- (14.0, bubble idea 15) an NPC of one of your quests
         local seasonWant = (who and ns.BubbleHolidayNPC(who.name, who.kind)) or ns.BubbleSeason() or false   -- (14.0, ideas 47 and 58)
         if holder.suiKind ~= kind or holder.suiGen ~= themeGen or holder.suiStarcut ~= ns.StarcutOn() or holder.suiMineShown ~= mineLook or holder.suiSoft ~= soft
-           or holder.suiQuestShown ~= questOn or holder.suiSeasonShown ~= seasonWant then
+           or holder.suiQuestShown ~= questOn or holder.suiSeasonShown ~= seasonWant or holder.suiVendorShown ~= vendor or holder.suiParchShown ~= questOn then
+            holder.suiVendorShown = vendor
             holder.suiKind, holder.suiGen, holder.suiStarcut, holder.suiMineShown, holder.suiSoft = kind, themeGen, ns.StarcutOn(), mineLook, soft
             holder.suiQuestShown, holder.suiSeasonShown = questOn, seasonWant
             local tr, tg, tb = RoleRGB("text")
             local cr, cg, cb = KindColor(kind)
             if questOn and (kind == "MONSTER_SAY" or not cr) then cr, cg, cb = ns.BubbleQuestRGB(who.quest) end
             if soft then tr, tg, tb = ns.BubbleEmoteRGB(tr, tg, tb, cr, cg, cb) end   -- (14.0) an emote's words lean to its color
+            if vendor then cr, cg, cb = nil, nil, nil end         -- (14.0, bubble idea 69) a merchant: no glow, the plain rim
+            -- (14.0, bubble idea 68) a quest-giver: parchment, tinted from the theme's light toward old paper, dark words on it
+            local parch = holder.suiParchment
+            holder.suiParchShown = questOn
+            if parch then
+                if questOn then
+                    local l = ns.theme.light or { 1, 1, 1 }
+                    parch:SetVertexColor(0.93 * 0.8 + l[1] * 0.2, 0.86 * 0.8 + l[2] * 0.2, 0.68 * 0.8 + l[3] * 0.2, 0.95)
+                    parch:Show()
+                    tr, tg, tb = ns.BubbleParchmentInk()
+                    pcall(str.SetShadowColor, str, 1, 0.96, 0.85, 0.35)
+                    holder.suiParchInk = true
+                else
+                    parch:Hide()
+                    if holder.suiParchInk then holder.suiParchInk = nil; holder.suiFontSize = nil end   -- (the usual shadow comes back with the font)
+                end
+            end
             pcall(str.SetTextColor, str, tr, tg, tb)
             for _, c in ipairs(holder.suiChan or {}) do
                 local r, g, b = cr, cg, cb
@@ -1783,13 +1838,14 @@ ns:NewModule("chatBubbles", function()
         -- speaker's name, when we saw the line that this bubble is showing
         local label = holder.suiName
         local shown = false
-        if ns.BubbleShowsName(who) then
+        local rp = ns.BubbleRoleplayOn and ns.BubbleRoleplayOn() or false
+        if ns.BubbleShowsName(who) and not (rp and EMOTE[who.kind]) then     -- (14.0, idea 21) roleplay: an emote is narration, no tab
             local star = ns.BubbleFriendMark(who.friend)        -- (14.0, bubble ideas 70 and 71) a heart for a friend, a crest for a guildmate
             local tongue = (who.foreign and ns.db.bubbleLanguage ~= false) and ("  |cff9a9a9a" .. format(ns:Tr("speaks %s"), who.foreign) .. "|r") or ""
             local npc = type(who.kind) == "string" and who.kind:find("^MONSTER") ~= nil
-            local word = not npc and ns.BubbleClassWord(who.class, who.level)   -- (14.0, bubble idea 109) "Mage 60", when switched on
+            local word = not npc and not rp and ns.BubbleClassWord(who.class, who.level)   -- (14.0, bubble idea 109) "Mage 60", when switched on (not in roleplay)
             local class = word and ("  |cff9a9a9a" .. word .. "|r") or ""
-            local guild = (not npc and ns.db.bubbleClassName == true and type(who.guild) == "string") and ("  |cff9a9a9a<" .. who.guild .. ">|r") or ""   -- (110)
+            local guild = (not npc and not rp and ns.db.bubbleClassName == true and type(who.guild) == "string") and ("  |cff9a9a9a<" .. who.guild .. ">|r") or ""   -- (110)
             label:SetText(star .. who.name .. class .. guild .. tongue)       -- (14.0) "speaks Orcish" for the other faction
             local fe = holder.suiFaction                                  -- (14.0, bubble ideas 39 and 113) the other faction's edge
             if fe then
@@ -1851,6 +1907,8 @@ ns:NewModule("chatBubbles", function()
         { label = "Your target", kind = "SAY", text = "Were you looking for me?", name = "Vex", class = "ROGUE", target = true },
         { label = "A laugh", kind = "SAY", text = "Haha, that was close!", name = "Sela", class = "PRIEST" },        -- (14.0, bubble idea 22)
         { label = "A question", kind = "PARTY", text = "Anyone up for a dungeon?", name = "Tarn", class = "HUNTER" },
+        { label = "A quest giver", kind = "MONSTER_SAY", text = "Have you brought the supplies?", name = "Quartermaster", npc = true,   -- (14.0, idea 68)
+          quest = { level = 10 } },
     }
     ns.BUBBLE_SAMPLES = SAMPLES
     function ns:BubblePreview(parent)
@@ -1873,7 +1931,7 @@ ns:NewModule("chatBubbles", function()
         local text = ns:Tr(s.text)
         if f.suiWhoText and f.suiWhoText ~= text then recent[f.suiWhoText] = nil end
         f.suiSample, f.suiWhoText = i, text
-        f.suiWho = ns:BubbleHeard(text, s.npc and ns:Tr(s.name) or s.name, s.class, s.kind, { friend = s.friend, emote = s.emote, target = s.target })
+        f.suiWho = ns:BubbleHeard(text, s.npc and ns:Tr(s.name) or s.name, s.class, s.kind, { friend = s.friend, emote = s.emote, target = s.target, quest = s.quest })
         pcall(f.String.SetText, f.String, text)
         pcall(Style, f)
         return ns:Tr(s.label), i
