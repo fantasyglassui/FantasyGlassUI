@@ -733,8 +733,10 @@ local function FoldNodes()
                 local known=type(n)=="table"
                 if known then for k in pairs(n) do if k~='name' and k~='x' and k~='y' and k~='skill' then known=false; break end end end
                 if not duplicate and known and (type(mine)~="table" or #mine<cap) and total<totalCap then
-                    recorded=ns.PlannerRecordNode(map,Num(n.x),Num(n.y),n.name,n.skill)==true
+                    local okRec, why = ns.PlannerRecordNode(map,Num(n.x),Num(n.y),n.name,n.skill)
+                    recorded = okRec == true
                     if recorded then total=total+1 end
+                    if why == "near" then duplicate = true end      -- (one the planner already has within its yards: not kept)
                 end
                 if (not duplicate or not known) and not recorded then keep[#keep+1]=n end
                 ns.GoldYield()

@@ -26462,7 +26462,9 @@ try("folders: the Task 1 review's minors", function()
         ns.root.goldNodesSeen = { [1429] = { Node("Silverleaf", 40, 40) } }
         ns.GoldFoldNodes(); Settle()
         ns.PLANNER_NODE_CAP = keep.cap
-        if #ns.root.plannerNodesSeen[1429] ~= 2 or ns.root.goldNodesSeen ~= nil then error("the fold reads ns.PLANNER_NODE_CAP: a full map gains nothing") end
+        -- (14.0: a node that does not fit is kept in the old memory for later, not lost)
+        local kept = ns.root.goldNodesSeen and ns.root.goldNodesSeen[1429]
+        if #ns.root.plannerNodesSeen[1429] ~= 2 or not (kept and #kept == 1 and kept[1].name == "Silverleaf") then error("the fold reads ns.PLANNER_NODE_CAP: a full map gains nothing, and the one that did not fit is kept") end
         -- every map together at the cap: nothing is added, nothing pushed out
         local all, total = {}, 0
         for m = 1, 14 do
@@ -26478,7 +26480,7 @@ try("folders: the Task 1 review's minors", function()
         ns.GoldFoldNodes(); Settle()
         local after = 0
         for _, l in pairs(ns.root.plannerNodesSeen) do after = after + #l end
-        if #all[1429] ~= 0 or after ~= total or #all[2001] ~= 286 or ns.root.goldNodesSeen ~= nil then error("all maps at the cap: the fold adds and evicts nothing (" .. after .. ")") end
+        if #all[1429] ~= 0 or after ~= total or #all[2001] ~= 286 or not (ns.root.goldNodesSeen and ns.root.goldNodesSeen[1429]) then error("all maps at the cap: the fold adds and evicts nothing, and keeps the node for later (" .. after .. ")") end
         -- the one SENT recorder, where the game has no unit events: every unit's SENT, and the handler keeps the player's
         local reg, script = {}, nil
         local fakeCF = function(kind, ...)

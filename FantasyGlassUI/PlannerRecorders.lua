@@ -948,7 +948,7 @@ function ns.PlannerRecordNode(map, x, y, name, skill)
         for _, n in ipairs(list) do
             if type(n) == "table" and n.skill == skill and n.name == name then
                 local c2, x2, y2 = NodePos(map, n)
-                if c2 == c1 and sqrt((x1 - x2) ^ 2 + (y1 - y2) ^ 2) <= ns.PLANNER_NODE_YARDS then return false end
+                if c2 == c1 and sqrt((x1 - x2) ^ 2 + (y1 - y2) ^ 2) <= ns.PLANNER_NODE_YARDS then return false, "near" end   -- (already known: the gold fold drops it)
             end
         end
     end
