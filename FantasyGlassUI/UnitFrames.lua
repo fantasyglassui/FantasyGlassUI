@@ -181,6 +181,10 @@ local function ScShow(s, on)
         for _, k in ipairs({ "collar", "collarLine", "runesCut", "runes", "const" }) do
             if s[k] then s[k]:Hide() end
         end
+        if s.grey then s.grey:SetAlpha(0); s.greyOn = nil end  -- (14.0: the grey of a dead unit, and the loops)
+        for _, L in pairs(s.lights or {}) do
+            if L.looping and L.group and L.group.Stop then pcall(L.group.Stop, L.group); L.tex:SetAlpha(0) end
+        end
     end
 end
 
@@ -267,11 +271,11 @@ local function ScSweep(f, kind)
         L.mask = ScMask(f.textLayer, kind == "sweep" and "diamond" or "rim_mask", p, kind == "sweep" and -2 or 0)
         ScMasked(L.tex, L.mask, true)
         L.group = ScGroup(L.tex, function(g)
-            local fadeIn = g:CreateAnimation("Alpha"); fadeIn:SetFromAlpha(0); fadeIn:SetToAlpha(1); fadeIn:SetDuration(A.fadeIn)
+            L.fadeIn = g:CreateAnimation("Alpha"); L.fadeIn:SetFromAlpha(0); L.fadeIn:SetToAlpha(1); L.fadeIn:SetDuration(A.fadeIn)
             L.move = g:CreateAnimation("Translation"); L.move:SetDuration(A.time)
             if L.move.SetSmoothing then L.move:SetSmoothing("IN_OUT") end
-            local fadeOut = g:CreateAnimation("Alpha"); fadeOut:SetFromAlpha(1); fadeOut:SetToAlpha(0); fadeOut:SetDuration(A.fadeOut)
-            if fadeOut.SetStartDelay then fadeOut:SetStartDelay(A.time - A.fadeOut) end
+            L.fadeOut = g:CreateAnimation("Alpha"); L.fadeOut:SetFromAlpha(1); L.fadeOut:SetToAlpha(0); L.fadeOut:SetDuration(A.fadeOut)
+            if L.fadeOut.SetStartDelay then L.fadeOut:SetStartDelay(A.time - A.fadeOut) end
         end)
         s.lights[kind] = L
     end
@@ -283,6 +287,11 @@ local function ScSweep(f, kind)
     local c = ns.StarcutLive().shine
     L.tex:SetVertexColor(c[1], c[2], c[3], A.alpha)
     if not pcall(L.move.SetOffset, L.move, 2 * k, -2 * k) then return false end
+    pcall(function()                                         -- (14.0: at the chosen speed)
+        local T = ns.StarcutTime
+        L.fadeIn:SetDuration(T(A.fadeIn)); L.move:SetDuration(T(A.time)); L.fadeOut:SetDuration(T(A.fadeOut))
+        if L.fadeOut.SetStartDelay then L.fadeOut:SetStartDelay(T(A.time - A.fadeOut)) end
+    end)
     return ScReplay(L.group)
 end
 -- the gems on the diamond's points sparkle one after another (Celestial's twinkle, and a new level)
@@ -315,10 +324,11 @@ local function ScSparkle(f, kind)
             sp.tex:SetSize(size, size)
             sp.tex:SetVertexColor(c[1], c[2], c[3], 1)
             local ok = pcall(function()
-                local wait = (i - 1) * A.step                -- (each a little after the one before)
-                sp.rise:SetDuration(A.rise); sp.grow:SetDuration(A.rise)
+                local T = ns.StarcutTime                     -- (14.0: at the chosen speed)
+                local wait = T((i - 1) * A.step)             -- (each a little after the one before)
+                sp.rise:SetDuration(T(A.rise)); sp.grow:SetDuration(T(A.rise))
                 if sp.rise.SetStartDelay then sp.rise:SetStartDelay(wait); sp.grow:SetStartDelay(wait) end
-                sp.fall:SetDuration(A.fall); sp.turn:SetDuration(A.fall); sp.shrink:SetDuration(A.fall)
+                sp.fall:SetDuration(T(A.fall)); sp.turn:SetDuration(T(A.fall)); sp.shrink:SetDuration(T(A.fall))
                 sp.turn:SetDegrees(-A.turn)
             end)
             if ok and ScReplay(sp.group) then played = true end
@@ -326,41 +336,101 @@ local function ScSparkle(f, kind)
     end
     return played
 end
--- the ring's echo (into a fight) and the flash of the whole diamond (a ready check)
+-- the ring's echo (into a fight) and the flash of the whole diamond (a ready check); (14.0) and the ring spinning
+-- in, a big hit's flash, the echo coming back as a fight ends, a warm glow on coming back to life, and the two
+-- that go on over and over: the halo breathing while resting and the ring's heartbeat at low health. Each
+-- length of time is kept as it is in ns.STARCUT_ANIM and set again at every play, at the chosen speed.
+local function Fade(g, from, to, order, L, time, delay)
+    local a = g:CreateAnimation("Alpha"); a:SetFromAlpha(from); a:SetToAlpha(to); a:SetOrder(order or 1)
+    L.timed[#L.timed + 1] = { a, time, delay }
+    return a
+end
+local function Grow(g, from, to, order, L, time, smooth)
+    local a = g:CreateAnimation("Scale"); a:SetOrder(order or 1)
+    if a.SetScaleFrom then a:SetScaleFrom(from, from); a:SetScaleTo(to, to) end
+    if smooth and a.SetSmoothing then a:SetSmoothing(smooth) end
+    L.timed[#L.timed + 1] = { a, time }
+    return a
+end
+local SC_PULSE = {
+    combat = { file = "ring", build = function(g, A, L)
+        Fade(g, A.alpha, 0, 1, L, A.time); Grow(g, 1, A.scale, 1, L, A.time, "OUT") end },
+    ready = { file = "diamond", tint = "accent", build = function(g, A, L)
+        Fade(g, 0, A.alpha, 1, L, A.rise); Fade(g, A.alpha, 0, 2, L, A.fall) end },
+    spin = { file = "ring", build = function(g, A, L)
+        Fade(g, A.alpha, 0, 1, L, A.time); Grow(g, A.scale, 1, 1, L, A.time, "OUT")
+        local turn = g:CreateAnimation("Rotation"); turn:SetDegrees(-A.turn); if turn.SetSmoothing then turn:SetSmoothing("OUT") end
+        L.timed[#L.timed + 1] = { turn, A.time } end },
+    hit = { file = "ring", tint = "bad", build = function(g, A, L)
+        Fade(g, 0, A.alpha, 1, L, A.rise); Fade(g, A.alpha, 0, 2, L, A.fall) end },
+    leave = { file = "ring", build = function(g, A, L)
+        Fade(g, 0, A.alpha, 1, L, A.time * 0.45); Grow(g, A.scale, 1, 1, L, A.time * 0.45, "IN")
+        Fade(g, A.alpha, 0, 2, L, A.time * 0.55) end },
+    rez = { file = "halo", tint = "warm", sub = 1, build = function(g, A, L)
+        Fade(g, 0, A.alpha, 1, L, A.rise); Grow(g, 1, A.scale, 1, L, A.rise, "OUT")
+        Fade(g, A.alpha, 0, 2, L, A.fall) end },
+    rest = { file = "halo", tint = "accent", sub = 1, loop = "BOUNCE", build = function(g, A, L)
+        Fade(g, A.low, A.high, 1, L, A.time / 2) end },
+    heartbeat = { file = "ring", tint = "bad", loop = "REPEAT", build = function(g, A, L)
+        Fade(g, 0, A.alpha, 1, L, A.beat); Fade(g, A.alpha, 0.15, 2, L, A.beat)
+        Fade(g, 0.15, A.alpha, 3, L, A.beat, A.gap - A.beat); Fade(g, A.alpha, 0, 4, L, A.beat)
+        Fade(g, 0, 0, 5, L, A.rest) end },
+}
+local SC_WARM = { 1.00, 0.86, 0.55 }
 local function ScPulse(f, kind)
     local s, p = f.scParts, f.portrait
-    local A = ns.STARCUT_ANIM[kind]
+    local A, P = ns.STARCUT_ANIM[kind], SC_PULSE[kind]
+    if not (A and P) then return false end
     s.lights = s.lights or {}
     local L = s.lights[kind]
     if not L then
-        L = { tex = ScLightTex(f, kind == "combat" and "ring" or "diamond", 2) }
-        L.tex:SetAllPoints(p)
+        L = { tex = ScLightTex(f, P.file, P.sub or 2), timed = {} }
+        if P.file == "halo" then
+            L.tex:SetPoint("CENTER", p, "CENTER", 0, 0)
+        else
+            L.tex:SetAllPoints(p)
+        end
         L.group = ScGroup(L.tex, function(g)
-            if kind == "combat" then
-                local fade = g:CreateAnimation("Alpha"); fade:SetFromAlpha(A.alpha); fade:SetToAlpha(0); fade:SetDuration(A.time)
-                local grow = g:CreateAnimation("Scale"); grow:SetDuration(A.time)
-                if grow.SetScaleFrom then grow:SetScaleFrom(1, 1); grow:SetScaleTo(A.scale, A.scale) end
-                if grow.SetSmoothing then grow:SetSmoothing("OUT") end
-            else
-                local rise = g:CreateAnimation("Alpha"); rise:SetFromAlpha(0); rise:SetToAlpha(A.alpha); rise:SetDuration(A.rise); rise:SetOrder(1)
-                local fall = g:CreateAnimation("Alpha"); fall:SetFromAlpha(A.alpha); fall:SetToAlpha(0); fall:SetDuration(A.fall); fall:SetOrder(2)
+            P.build(g, A, L)
+            if P.loop then
+                g:SetLooping(P.loop)
+                -- (a loop stops by itself once motion is turned off, as it comes round)
+                g:SetScript("OnLoop", function(self) if not ns.StarcutMotion() then self:Stop(); L.tex:SetAlpha(0) end end)
             end
         end)
         s.lights[kind] = L
     end
     if not L.group then return false end
-    if kind == "combat" then
-        local r, g, b = ns.StarcutTone("theme")
-        L.tex:SetVertexColor(r, g, b, 1)
-    else
-        local a = ns.theme.accent
-        L.tex:SetVertexColor(a[1], a[2], a[3], 1)
-    end
+    if P.file == "halo" then L.tex:SetSize(p.scSize * 1.35, p.scSize * 1.35) end
+    local r, g, b
+    if P.tint == "accent" then local a = ns.theme.accent; r, g, b = a[1], a[2], a[3]
+    elseif P.tint == "bad" then r, g, b = ns:Signal("bad")
+    elseif P.tint == "warm" then r, g, b = SC_WARM[1], SC_WARM[2], SC_WARM[3]
+    else r, g, b = ns.StarcutTone("theme") end
+    L.tex:SetVertexColor(r, g, b, 1)
+    local ok = pcall(function()
+        for _, t in ipairs(L.timed) do
+            t[1]:SetDuration(ns.StarcutTime(t[2]))
+            if t[3] and t[1].SetStartDelay then t[1]:SetStartDelay(ns.StarcutTime(t[3])) end
+        end
+    end)
+    if not ok then return false end
+    L.looping = P.loop and true or nil
     return ScReplay(L.group)
 end
-local SC_PLAY = { sweep = ScSweep, gleam = ScSweep, twinkle = ScSparkle, levelup = ScSparkle, combat = ScPulse, ready = ScPulse }
--- Plays what belongs to `what` ("target", "levelup", "combat", "ready") on one frame's diamond; the kind
--- played, or nil when there is nothing to play it on, motion is off, or it comes too soon.
+-- (14.0) a loop that is playing (resting, low health) is stopped, and its texture rests unseen again
+local function ScStop(f, kind)
+    local L = f.scParts and f.scParts.lights and f.scParts.lights[kind]
+    if not (L and L.group) then return false end
+    if L.group.Stop then pcall(L.group.Stop, L.group) end
+    L.tex:SetAlpha(0)
+    return true
+end
+local SC_PLAY = { sweep = ScSweep, gleam = ScSweep, twinkle = ScSparkle, levelup = ScSparkle }
+for kind in pairs(SC_PULSE) do SC_PLAY[kind] = ScPulse end
+-- Plays what belongs to `what` ("target", "levelup", "combat", "ready"; (14.0) "appear", "hit", "rest",
+-- "leave", "low", "rez") on one frame's diamond; the kind played, or nil when there is nothing to play it on,
+-- motion is off, it comes too soon, or the budget is spent.
 local function ScPlay(f, what)
     local s, p = f.scParts, f.portrait
     if not (s and s.ring and p and p.scSize and f.textLayer) or f.showcase == true then return nil end
@@ -370,9 +440,80 @@ local function ScPlay(f, what)
     if not play then return nil end
     local ok, done = pcall(play, f, kind)
     f.scPlayed = (ok and done) and kind or nil
+    if f.scPlayed then f.scPlayedAt = GetTime() end
     return f.scPlayed
 end
 ns.ufStarcutPlay = ScPlay
+ns.ufStarcutStop = ScStop
+
+-- (14.0, ideas 124, 125, 130, 133 and 134) What the diamond does as its unit's health and state change: it
+-- greys while its unit is dead (shown with motion off too; it fades in with motion on), a warm glow rises as
+-- the unit comes back, and on your own diamond the ring flashes on a big hit and beats like a heart while
+-- your health is low. While you rest in an inn or a city, your halo breathes. ns.StarcutVitals (Skin.lua)
+-- reads the health; a unit that changes (a new target) starts afresh, with nothing played.
+local function ScGrey(f, dead)
+    local s, p = f.scParts, f.portrait
+    if not (s and s.ring and p and f.textLayer) then return end
+    dead = dead and ns.StarcutFrames() and true or false
+    if dead and not s.grey then
+        s.grey = f.textLayer:CreateTexture(nil, "OVERLAY", nil, 0)
+        s.grey:SetTexture(SC .. "diamond")
+        s.grey:SetAllPoints(p)
+        s.grey:SetVertexColor(0.16, 0.16, 0.18, 1)
+        s.grey:SetAlpha(0)
+        s.greyIn = ScGroup(s.grey, function(g)
+            s.greyFade = g:CreateAnimation("Alpha"); s.greyFade:SetFromAlpha(0); s.greyFade:SetToAlpha(1)
+        end)
+    end
+    if not s.grey then return end
+    local A = ns.STARCUT_ANIM.dead
+    if dead and not s.greyOn then
+        s.grey:SetAlpha(A.alpha)
+        if s.greyIn and s.greyFade and ns.StarcutAnimFor("dead", GetTime()) then
+            pcall(s.greyFade.SetToAlpha, s.greyFade, 1); pcall(s.greyFade.SetDuration, s.greyFade, ns.StarcutTime(A.time))
+            ScReplay(s.greyIn)
+        end
+    elseif not dead and s.greyOn then
+        if s.greyIn and s.greyIn.Stop then pcall(s.greyIn.Stop, s.greyIn) end
+        s.grey:SetAlpha(0)
+    end
+    s.greyOn = dead or nil
+end
+local function ScVitalsKey(u)
+    if u == "player" then return "player" end
+    local ok, g = pcall(UnitGUID, u)
+    if ok and type(g) == "string" and not ns:IsSecret(g) then return g end
+    return nil
+end
+local function ScVitals(f)
+    local s, u = f.scParts, f.unit
+    if not (s and s.ring and u) or f.showcase == true then return end
+    local key = ScVitalsKey(u)
+    local last = (key and f.scVitalsKey == key) and f.scVitals or nil
+    local okC, cur = pcall(UnitHealth, u)
+    local okM, max = pcall(UnitHealthMax, u)
+    local okD, dead = pcall(UnitIsDeadOrGhost, u)
+    local now, what, turned = ns.StarcutVitals(last, okC and cur or nil, okM and max or nil, okD and ns.Yes(dead))
+    f.scVitals, f.scVitalsKey = now, key
+    ScGrey(f, now.dead)
+    if what == "rez" then ScPlay(f, "rez")
+    elseif what == "hit" and u == "player" then ScPlay(f, "hit") end
+    if u == "player" then
+        if turned == "low" then ScPlay(f, "low") elseif turned == "safe" then ScStop(f, "heartbeat") end
+    end
+end
+ns.ufStarcutVitals, ns.ufStarcutGrey = ScVitals, ScGrey
+-- (your halo breathing while you rest, and only then: not in a fight, not with motion off)
+local function ScRest(f)
+    if not (f and f.scParts and f.scParts.ring) then return end
+    local ok, resting = pcall(IsResting)
+    local want = ok and ns.Yes(resting) and not InCombatLockdown()
+    local L = f.scParts.lights and f.scParts.lights.rest
+    local playing = L and L.group and L.group.IsPlaying and L.group:IsPlaying()
+    if want and not playing then ScPlay(f, "rest")
+    elseif not want and L then ScStop(f, "rest") end
+end
+ns.ufStarcutRest = ScRest
 
 -- (14.0) What the diamond says about its unit. An elite wears a second ring outside the first; a rare's
 -- ring is silver, a rare elite's silver with a gold one outside, a boss's both gold; and the halo of whoever
@@ -749,6 +890,7 @@ local function UpdateHealth(f)
         ns:SetBar(f.health, UnitHealth(u))
     end)
     pcall(UpdateLowHealth, f)
+    if f.scParts then pcall(ScVitals, f) end                  -- (14.0: the diamond greys, glows, flashes or beats)
     if not f.pct then return end
     local ok, state = pcall(function()
         if ns.Is(UnitIsConnected(u), false) then return ns.OfflineWord() end
@@ -1999,7 +2141,40 @@ ns:NewModule("unitFrames", function()
         if not what or not ns.StarcutMotion() then return end
         local on = (what == "target") and target or player
         if what == "target" and not ns.Yes(UnitExists("target")) then return end
+        if what == "target" and GetTime() - (target.scAppearAt or 0) < 0.3 then return end   -- (14.0: it has just spun in)
         ScPlay(on, what)
+    end))
+    -- (14.0, ideas 122, 125 and 127) a frame coming into sight spins its ring in (not your own, which is always
+    -- there, and not in the first seconds after a loading screen, when everything appears at once); your halo
+    -- breathes while you rest; the ring's echo comes back in as a fight ends. The vitals (UpdateHealth) also
+    -- look again when you die, come back, or a loading screen ends.
+    local settleUntil = 0
+    for _, f in ipairs(frames) do
+        if f ~= player then
+            f:HookScript("OnShow", function(self)
+                if GetTime() < settleUntil or not ns.StarcutMotion() then return end
+                if GetTime() - (self.scPlayedAt or 0) < 0.3 then return end          -- (a light has just played)
+                if ScPlay(self, "appear") then self.scAppearAt = GetTime() end
+            end)
+        end
+    end
+    local calm = CreateFrame("Frame")
+    for _, e in ipairs({ "PLAYER_UPDATE_RESTING", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED", "PLAYER_ENTERING_WORLD", "PLAYER_DEAD", "PLAYER_ALIVE", "PLAYER_UNGHOST" }) do
+        pcall(calm.RegisterEvent, calm, e)
+    end
+    calm:SetScript("OnEvent", ns:Guard("Starcut animations", function(_, event)
+        if event == "PLAYER_ENTERING_WORLD" then settleUntil = GetTime() + 4 end
+        if event == "PLAYER_REGEN_ENABLED" then
+            ScPlay(player, "leave")
+            if player.scVitals and player.scVitals.low then ScPlay(player, "low") end   -- (still low: the heartbeat again)
+        end
+        if event == "PLAYER_DEAD" or event == "PLAYER_ALIVE" or event == "PLAYER_UNGHOST" or event == "PLAYER_ENTERING_WORLD" then
+            pcall(ScVitals, player)
+        end
+        if event == "PLAYER_REGEN_DISABLED" and ns.db.starcutCalmFights then        -- (no motion in fights: the loops stop now)
+            ScStop(player, "heartbeat")
+        end
+        ScRest(player)
     end))
     ns:OnAurasBack(function() ns:RefreshUnitFrames() end)
 

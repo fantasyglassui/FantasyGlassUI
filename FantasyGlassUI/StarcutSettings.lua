@@ -27,8 +27,9 @@ ns.STARCUT_PRESETS = {
 ns.STARCUT_PRESET_ORDER = { "SUBTLE", "NORMAL", "ORNATE" }
 -- Every picture Starcut draws with (Media\starcut). The check asks the game for each; a test keeps the list and
 -- the folder the same.
-ns.STARCUT_TEXTURES = { "bar_glow", "bar_mask", "cut_15", "cut_18", "cut_9", "cut_line", "cut_line_tip", "diamond", "facet",
+ns.STARCUT_TEXTURES = { "bar_glow", "bar_mask", "cut_line", "cut_line_tip", "diamond", "facet",
                         "facet_ring", "halo", "ring", "ring_bevel", "ring_frost", "ring_shade", "ring_stars", "star", "tip_cut", "window_cut" }
+for _, name in ipairs(ns.StarcutCutFiles and ns.StarcutCutFiles() or {}) do ns.STARCUT_TEXTURES[#ns.STARCUT_TEXTURES + 1] = name end   -- (the window cuts, Media\starcut\cut)
 
 -- One setting's value made safe: the value to keep, or nil when it is not one this setting can have.
 function ns.StarcutClean(key, v)

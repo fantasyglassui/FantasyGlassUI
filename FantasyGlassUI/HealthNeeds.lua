@@ -589,7 +589,7 @@ ns.HEALTH_NEEDS = {
         70, 75, 134, 136, 227, 229, 303, 488, 623,
     },
     ["unitFrames"] = { label = "Unit frames",
-        303, 488, 568, 570, 574, 581, 582, 605, 608, 623,
+        303, 471, 488, 568, 570, 574, 581, 582, 605, 608, 623,
     },
     ["upgradeArrows"] = { label = "Upgrade arrows on loot and quest rewards",
         70, 72, 320, 342, 343, 442, 444, 623, 624,
