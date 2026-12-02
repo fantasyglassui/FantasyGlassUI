@@ -15,7 +15,7 @@ def load():
         if i['status'] not in statuses: raise SystemExit(f'roadmap.json: idea {i["n"]} has the status {i["status"]!r}')
         if i['group'] not in groups: raise SystemExit(f'roadmap.json: idea {i["n"]} has the group {i["group"]!r}')
         if i['n'] in seen: raise SystemExit(f'roadmap.json: two ideas numbered {i["n"]}')
-        if i['status'] in ('ready', 'progress') and not i.get('version'): raise SystemExit(f'roadmap.json: {i["status"]} idea {i["n"]} has no "version"')
+        if i['status'] in ('ready', 'done', 'almost', 'progress') and not i.get('version'): raise SystemExit(f'roadmap.json: {i["status"]} idea {i["n"]} has no "version"')
         seen.add(i['n'])
     return d
 
@@ -41,7 +41,7 @@ def previews(d=None):
     d = d or load()
     out = {}
     for i in d['ideas']:
-        if i['status'] == 'progress' and i.get('preview'): out.setdefault(str(i['version']), []).append(i)
+        if i['status'] in ('done', 'almost', 'progress') and i.get('preview'): out.setdefault(str(i['version']), []).append(i)
     key = lambda v: [int(x) for x in v.split('.') if x.isdigit()]
     return [(v, out[v]) for v in sorted(out, key=key)]
 
@@ -76,13 +76,13 @@ def coming(ctx, d, progress_name):
     secs = []
     for v, ideas in previews(d):
         a = anchor(v)
-        cards = ''.join(f'<article class="pv card" id="pv-{i["n"]}" aria-labelledby="pv-h-{i["n"]}"><span class="tag progress">{w(progress_name)}</span>'
+        cards = ''.join(f'<article class="pv card" id="pv-{i["n"]}" aria-labelledby="pv-h-{i["n"]}"><span class="tag {i['status']}">{w(next(s['name'] for s in d['statuses'] if s['id'] == i['status']))}</span>'
                         f'<h3 id="pv-h-{i["n"]}">{w(i["title"])}</h3>'
                         f'<p>{m(i["preview"])}</p>{sketch(i.get("sketch"))}' + (f'<p class="after">{m(i["after"])}</p>' if i.get('after') else '') + '</article>'
                         for i in sorted(ideas, key=lambda i: ({g['id']: k for k, g in enumerate(d['groups'])}[i['group']], i['n'])))
         secs.append(f'<section class="rm-coming" id="{a}" aria-labelledby="h-{a}"><header><span class="eyebrow">[[Preview]]</span>'
                     f'<h2 id="h-{a}">{ctx.F(phrase(COMING), html.escape(v))}</h2>'
-                    f'<p class="dim">[[What the ideas marked In progress will do once they are out, in plain words.]]</p></header>'
+                    f'<p class="dim">[[What these ideas will do once they are out, in plain words.]]</p></header>'
                     f'<p class="notyet" role="note"><b class="tag-soon">[[Not out yet]]</b> {ctx.F(phrase(NOT_YET), html.escape(v))}</p>'
                     f'<div class="previews">{cards}</div></section>')
     return '\n'.join(secs)
@@ -110,7 +110,7 @@ def body(ctx):
     for g in d['groups']:
         ideas = sorted((i for i in d['ideas'] if i['group'] == g['id'] and i['status'] != 'ready'), key=lambda i: (order.index(i['status']), i['n']))
         items = ''.join(f'<li class="idea card" data-status="{i["status"]}"><span class="tag {i["status"]}">{w(next(s["name"] for s in d["statuses"] if s["id"] == i["status"]))}</span>'
-                        + (f'<span class="ver">[[Expected in]] {html.escape(str(i["version"]))}</span>' if i['status'] == 'progress' else '')
+                        + (f'<span class="ver">[[Expected in]] {html.escape(str(i["version"]))}</span>' if i['status'] in ('done', 'almost', 'progress') else '')
                         + f'<h3>{w(i["title"])}</h3><p>{w(i["text"])}</p></li>' for i in ideas)
         secs.append(f'<section class="rm-group" id="{g["id"]}" aria-labelledby="h-{g["id"]}"><header><h2 id="h-{g["id"]}">{w(g["name"])}</h2>'
                     f'<p class="dim">{w(g["text"])}</p></header><ul class="ideas">{items}</ul></section>')

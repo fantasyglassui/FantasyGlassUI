@@ -77,6 +77,15 @@
 .fnext p { flex: 1 1 260px; margin: 0; color: var(--dim); }
 .fnext b { color: var(--text); }
 
+/* (14.0) Starcut and the chat bubbles in plain words: a heading, a lede and cards */
+.told h2 { margin-bottom: 10px; }
+.told .lede { margin-bottom: 26px; max-width: 76ch; }
+.told .card h3 { font-size: 1.2rem; margin-bottom: 8px; }
+.told .card p { margin: 0; color: var(--dim); }
+.told .card code { overflow-wrap: anywhere; }
+.told-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; color: var(--dim); }
+.told-list b { color: var(--text); }
+
 /* the comparison */
 #compare h2 { margin-bottom: 10px; }
 #compare .lede { margin-bottom: 26px; }
@@ -133,7 +142,7 @@
   <div class="wrap page-head">
     <h1>Funktionen</h1>
     <p class="lede">Alles, was Fantasy Glass UI kann, geordnet nach dem, was du im Spiel gerade tust. Jeder Schalter steht unter demselben Namen im Optionsfenster, und jeder lässt sich einzeln ein- und ausschalten.</p>
-    <p class="jump"><a href="#compare">Wie es sich mit ElvUI und der Oberfläche des Spiels vergleicht</a></p>
+    <p class="jump"><a href="#starcut">Starcut in 14.0</a> · <a href="#bubbles">Sprechblasen in 14.0</a> · <a href="#compare">Wie es sich mit ElvUI und der Oberfläche des Spiels vergleicht</a></p>
   </div>
 
   <section class="section" id="features" aria-label="Jeder Schalter">
@@ -158,6 +167,40 @@
     </div>
   </section>
 
+  <!-- (14.0) Starcut and the chat bubbles, in plain words: only what 14.0 has built -->
+  <section class="section band told" id="starcut" aria-labelledby="sc-h">
+    <div class="wrap">
+      <div class="eyebrow">Neu in 14.0</div>
+      <h2 id="sc-h">Starcut, in den Farben deines Themas</h2>
+      <p class="lede">Starcut ist der geschliffene Look: Leisten, die spitz zulaufen, und Porträts in einer Raute. Bisher war sein Rand in jedem Thema dieselbe fast schwarze Linie. In 14.0 zeichnet ihn jedes Thema in seinen eigenen Farben.</p>
+      <div class="grid told-grid">
+        <div class="card"><h3>Ein Rand aus jedem Thema</h3><p>Der Rand um eine Leiste oder eine Taste, der Ring um eine Raute, ihr innerer Schatten und ihr Glanzlicht werden aus Rahmen, Grund und Akzent des Themas berechnet. Ein Thema mit kräftigem Rahmen bekommt einen kräftigen Rand, ein ruhiges einen ruhigen, und eine Akzentfarbe, die du selbst gewählt hast, zeigt sich auch im Rand.</p></div>
+        <div class="card"><h3>Jede Familie auf ihre Art</h3><ul class="told-list"><li><b>Glas</b> mattiert: ein heller, weicher Rand, leicht durchscheinend.</li><li><b>Fantasy</b> Metall: der Rahmen, vom Akzent gewärmt, fast deckend, mit heller Fase.</li><li><b>Himmel</b> sternenhell: Rahmen und Akzent zu gleichen Teilen, zum Sternenlicht hin aufgehellt.</li></ul></div>
+        <div class="card"><h3>Ringe, die sagen, wer es ist</h3><p>Ein Elitegegner trägt einen zweiten Ring außerhalb des ersten. Der Ring eines seltenen Gegners ist silbern, der eines seltenen Elitegegners silbern mit einem goldenen außen, und ein Boss trägt zwei goldene Ringe. Die Raute deines Ziels leuchtet heller als die anderen. Die Ringe sind eine Form und lassen sich also auch ohne Farbe lesen.</p></div>
+        <div class="card"><h3>Starcut nur auf den Fenstern</h3><p>Ein Schalter lässt den Schliff auf deinen Einheiten-, Gruppen- und Schlachtzugsfenstern und auf den Namensplaketten und gibt Tasten, Taschenplätzen, Fenstern, Tooltips und den anderen Leisten ihre schlichten Kästen zurück. Er steht unter <b>Fenster und Leisten</b>, in <b>Deine Fenster</b>.</p></div>
+        <div class="card"><h3>Klar für jedes Auge</h3><p>Mit den Farben für Farbenblinde hat der Rand volle Stärke und hebt sich heller vom Grund ab, und er ist grau, wenn du ganz ohne Farbe gewählt hast. In einem kontrastreichen Thema ist der Rand der Rahmen des Themas, deckend.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section told" id="bubbles" aria-labelledby="bb-h">
+    <div class="wrap">
+      <div class="eyebrow">Neu in 14.0</div>
+      <h2 id="bb-h">Sprechblasen, die wissen, was zählt</h2>
+      <p class="lede">Die Sprechblasen über den Köpfen der Charaktere folgen deinem Thema, bis zu seinen Ecken und seinem Material, und in 14.0 unterscheiden sie eine Zeile, die dir gilt, vom Lärm drumherum. Jeder Teil hat seinen eigenen Schalter, unter <b>Chat und Leute</b>.</p>
+      <div class="grid told-grid">
+        <div class="card"><h3>Dein Name, hervorgehoben</h3><p>Wenn jemand in der Nähe deinen Namen sagt, erscheint er in deiner Akzentfarbe und die Blase leuchtet. Die Wörter, die du für die Stichwort-Warnungen im Chat gewählt hast, werden ebenfalls hervorgehoben.</p></div>
+        <div class="card"><h3>Wiederholungen, leiser</h3><p>Eine Zeile, die jemand innerhalb einer Minute noch einmal sagt, zeigt nur ihre ersten Wörter, leicht durchscheinend, mit einem kleinen Zähler wie x3.</p></div>
+        <div class="card"><h3>Bossrufe, groß</h3><p>Der Ruf eines Bosses bekommt eine größere Blase in der Überschriftenschrift. Nennt er deinen Namen, blinkt sie rot und die Schlachtzugswarnung ertönt.</p></div>
+        <div class="card"><h3>Versteckt, wann du willst</h3><p>Drei Schalter verstecken Sprechblasen im Kampf, in einer Schlachtzugsgruppe oder in Städten und Gasthäusern. <code>/fgui bubbles</code> versteckt alle, bis du es noch einmal eingibst. In Dungeons und Schlachtzügen hält das Spiel die Sprechblasen von Add-ons fern, dort bleiben sie also so, wie das Spiel sie zeichnet.</p></div>
+        <div class="card"><h3>Drei Voreinstellungen</h3><p><code>/fgui bubbles subtle</code>, <code>normal</code> oder <code>loud</code> stellt die Sprechblasen-Schalter auf einmal ein: von ruhig und durchscheinend bis alles hervorgehoben.</p></div>
+        <div class="card"><h3>Einen Spieler stummschalten</h3><p><code>/fgui bubblemute Name</code> versteckt die Sprechblasen dieses Spielers und lässt seinen Chat in Ruhe; gib es noch einmal ein, um aufzuhören. Auch die Sprechblasen von Spielern auf deiner Ignorierliste lassen sich verstecken.</p></div>
+        <div class="card"><h3>Was gesagt wurde</h3><p><code>/fgui heard</code> listet die letzten 20 Zeilen, die in der Nähe gesagt wurden, mit der Uhrzeit. <code>/fgui heard word</code> zeigt nur die Zeilen mit diesem Wort, und <code>/fgui heard copy</code> öffnet alle in einem Fenster zum Kopieren.</p></div>
+        <div class="card"><h3>Und die kleinen Dinge</h3><p>Ein Stern vor Freunden und Gildenmitgliedern, Schlachtzugsmarkierungen als Symbole, die Klasse des Sprechers in Worten, ein Akzentbalken an deinen eigenen Sprechblasen, sanftere Emotes, Gilden-, Offiziers-, Instanz- und Schlachtfeldzeilen in der Farbe ihres Kanals und ein Regler dafür, wie deckend der Hintergrund ist.</p></div>
+      </div>
+    </div>
+  </section>
+
   <section class="section band" id="compare" aria-labelledby="cmp-h">
     <div class="wrap">
       <div class="eyebrow">Ein fairer Vergleich</div>
@@ -171,7 +214,7 @@
           <tr><th scope="row">Preis</th><td data-label="Fantasy Glass UI">Kostenlos</td><td data-label="ElvUI">Kostenlos</td><td data-label="Die des Spiels">Kommt mit dem Spiel</td></tr>
           <tr><th scope="row">Installieren</th><td data-label="Fantasy Glass UI">Über CurseForge oder von Hand</td><td data-label="ElvUI">Ein Add-on zum Installieren</td><td data-label="Die des Spiels">Nichts zu installieren</td></tr>
           <tr><th scope="row">Fenster, Leisten, Taschen, Namensplaketten und Chat</th><td data-label="Fantasy Glass UI">Eigene, im Thema deiner Wahl</td><td data-label="ElvUI">Eigene</td><td data-label="Die des Spiels">Die des Spiels</td></tr>
-          <tr><th scope="row">Der Look</th><td data-label="Fantasy Glass UI">143 Themen in drei Familien oder ein eigenes</td><td data-label="ElvUI">Eigene Einstellungen für Farben und Texturen</td><td data-label="Die des Spiels">Der Look des Spiels</td></tr>
+          <tr><th scope="row">Der Look</th><td data-label="Fantasy Glass UI">186 Themen in drei Familien oder ein eigenes</td><td data-label="ElvUI">Eigene Einstellungen für Farben und Texturen</td><td data-label="Die des Spiels">Der Look des Spiels</td></tr>
           <tr><th scope="row">Ein Planer für Questrouten</th><td data-label="Fantasy Glass UI">Ja, im Reiter Anleitung</td><td data-label="ElvUI">Nicht enthalten</td><td data-label="Die des Spiels">Nicht enthalten</td></tr>
           <tr><th scope="row">Auktionspreise und Verkaufshinweise in Tooltips</th><td data-label="Fantasy Glass UI">Ja</td><td data-label="ElvUI">Nicht enthalten</td><td data-label="Die des Spiels">Nicht enthalten</td></tr>
           <tr><th scope="row">Sprachen</th><td data-label="Fantasy Glass UI">9, folgt der Sprache deines Spiels</td><td data-label="ElvUI">Mehrere</td><td data-label="Die des Spiels">Jede Sprache des Spiels</td></tr>

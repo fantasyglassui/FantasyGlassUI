@@ -63,6 +63,22 @@
 .gal-line.short { width: 48%; }
 .gal-code input { width: 100%; box-sizing: border-box; font: .82rem ui-monospace, monospace; padding: 8px; background: var(--raised); color: var(--text); border: 1px solid var(--edge); }
 .gal-do { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+/* (14.0) the family filter with its count, a card's contrast numbers, and the theme maker's guide */
+.gal-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-bottom: 20px; }
+.gal-tools .filters, .gal-tools .count { margin: 0; }
+.gal[hidden] { display: none; }
+.gal-check { color: var(--faint); font-size: .85rem; margin: -6px 0 12px; font-variant-numeric: tabular-nums; }
+.gal-guide { margin: 44px 0 0; padding-top: 32px; border-top: 1px solid var(--rule); }
+.gal-guide > h2 { font-size: 1.7rem; margin-bottom: 8px; }
+.gal-guide .lede { color: var(--dim); margin: 0 0 22px; max-width: 70ch; }
+.gal-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 36px; }
+.gal-cols h3 { font-size: 1.2rem; margin-bottom: 8px; }
+.gal-cols p, .gal-cols li { color: var(--dim); }
+.gal-cols p { margin: 0 0 10px; }
+.gal-cols ul { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 6px; }
+.gal-cols b { color: var(--text); }
+.gal-cols code { overflow-wrap: anywhere; }
+@media (max-width: 760px) { .gal-cols { grid-template-columns: minmax(0, 1fr); } }
 .gal-share { border-left: 3px solid var(--gold); padding: 4px 0 4px 18px; margin: 36px 0 0; }
 .gal-share h2 { font-size: 1.5rem; margin-bottom: 8px; }
 .gal-share p { color: var(--dim); }
@@ -95,56 +111,99 @@
   <p class="start">En jeu : <code>/fgui look</code>, puis Ton propre thème, et colle le code.</p>
 </div>
 <div class="wrap gal-wrap">
-  <div class="gal-grid">
-    <article class="gal card" style="--p:#161c22;--r:#7d98a8;--a:#9fd6e8">
+  <div class="gal-tools">
+    <div class="filters" id="gal-fam" role="group" aria-label="Famille de thèmes"><button class="chip cut" type="button" data-f="All" aria-pressed="true">Tous<span>6</span></button><button class="chip cut" type="button" data-f="Glass" aria-pressed="false">Verre<span>2</span></button><button class="chip cut" type="button" data-f="Fantasy" aria-pressed="false">Fantasy<span>2</span></button><button class="chip cut" type="button" data-f="Celestial" aria-pressed="false">Céleste<span>2</span></button></div>
+    <p class="count" id="gal-count" aria-live="polite" data-n="6">6 thèmes</p>
+  </div>
+  <div class="gal-grid" id="gal-grid">
+    <article class="gal card" data-f="Glass" style="--p:#161c22;--r:#7d98a8;--a:#9fd6e8">
       <div class="gal-pane" aria-hidden="true"><span class="gal-title">Harbor Fog</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
       <h2>Harbor Fog</h2>
       <p class="gal-by">Par Fantasy Glass UI · Verre</p>
       <p class="gal-note">Verre gris-bleu avec un accent mer pâle.</p>
+      <p class="gal-check">Texte sur le panneau : 15.3:1 · Bord contre le panneau : 5.7:1</p>
       <label class="gal-code"><span class="sr">Code du thème</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N0.6235;N2;N0.8392;N3;N0.9098;}S4:nameS10:Harbor FogS5:panel{N1;N0.0863;N2;N0.1098;N3;N0.1333;}S3:rim{N1;N0.4902;N2;N0.5961;N3;N0.6588;}S5:styleS5:GLASS}" id="gal-code-0"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-0">Copier le code</button> <a class="btn line small" href="/fr/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.6235%3BN2%3BN0.8392%3BN3%3BN0.9098%3B%7DS4%3AnameS10%3AHarbor%20FogS5%3Apanel%7BN1%3BN0.0863%3BN2%3BN0.1098%3BN3%3BN0.1333%3B%7DS3%3Arim%7BN1%3BN0.4902%3BN2%3BN0.5961%3BN3%3BN0.6588%3B%7DS5%3AstyleS5%3AGLASS%7D#maker">L'essayer dans le créateur</a></p>
     </article>
-    <article class="gal card" style="--p:#1f160e;--r:#a8793c;--a:#ffcf7a">
+    <article class="gal card" data-f="Fantasy" style="--p:#1f160e;--r:#a8793c;--a:#ffcf7a">
       <div class="gal-pane" aria-hidden="true"><span class="gal-title">Candlelit Study</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
       <h2>Candlelit Study</h2>
       <p class="gal-by">Par Fantasy Glass UI · Fantasy</p>
       <p class="gal-note">Noyer sombre et laiton, or chaud de bougie.</p>
+      <p class="gal-check">Texte sur le panneau : 13.3:1 · Bord contre le panneau : 4.6:1</p>
       <label class="gal-code"><span class="sr">Code du thème</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.8118;N3;N0.4784;}S4:nameS15:Candlelit StudyS5:panel{N1;N0.1216;N2;N0.0863;N3;N0.0549;}S3:rim{N1;N0.6588;N2;N0.4745;N3;N0.2353;}S5:styleS7:FANTASY}" id="gal-code-1"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-1">Copier le code</button> <a class="btn line small" href="/fr/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.8118%3BN3%3BN0.4784%3B%7DS4%3AnameS15%3ACandlelit%20StudyS5%3Apanel%7BN1%3BN0.1216%3BN2%3BN0.0863%3BN3%3BN0.0549%3B%7DS3%3Arim%7BN1%3BN0.6588%3BN2%3BN0.4745%3BN3%3BN0.2353%3B%7DS5%3AstyleS7%3AFANTASY%7D#maker">L'essayer dans le créateur</a></p>
     </article>
-    <article class="gal card" style="--p:#23161c;--r:#c48aa0;--a:#ffb3cf">
+    <article class="gal card" data-f="Glass" style="--p:#23161c;--r:#c48aa0;--a:#ffb3cf">
       <div class="gal-pane" aria-hidden="true"><span class="gal-title">Rose Quartz</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
       <h2>Rose Quartz</h2>
       <p class="gal-by">Par Fantasy Glass UI · Verre</p>
       <p class="gal-note">Verre prune profond au bord rose doux.</p>
+      <p class="gal-check">Texte sur le panneau : 15.6:1 · Bord contre le panneau : 6.2:1</p>
       <label class="gal-code"><span class="sr">Code du thème</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.702;N3;N0.8118;}S4:nameS11:Rose QuartzS5:panel{N1;N0.1373;N2;N0.0863;N3;N0.1098;}S3:rim{N1;N0.7686;N2;N0.5412;N3;N0.6275;}S5:styleS5:GLASS}" id="gal-code-2"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-2">Copier le code</button> <a class="btn line small" href="/fr/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.702%3BN3%3BN0.8118%3B%7DS4%3AnameS11%3ARose%20QuartzS5%3Apanel%7BN1%3BN0.1373%3BN2%3BN0.0863%3BN3%3BN0.1098%3B%7DS3%3Arim%7BN1%3BN0.7686%3BN2%3BN0.5412%3BN3%3BN0.6275%3B%7DS5%3AstyleS5%3AGLASS%7D#maker">L'essayer dans le créateur</a></p>
     </article>
-    <article class="gal card" style="--p:#121a12;--r:#6f8f5a;--a:#b8e07a">
+    <article class="gal card" data-f="Fantasy" style="--p:#121a12;--r:#6f8f5a;--a:#b8e07a">
       <div class="gal-pane" aria-hidden="true"><span class="gal-title">Mossy Ruin</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
       <h2>Mossy Ruin</h2>
       <p class="gal-by">Par Fantasy Glass UI · Fantasy</p>
       <p class="gal-note">Vieille pierre sous la mousse, vert printemps.</p>
+      <p class="gal-check">Texte sur le panneau : 13.2:1 · Bord contre le panneau : 4.9:1</p>
       <label class="gal-code"><span class="sr">Code du thème</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N0.7216;N2;N0.8784;N3;N0.4784;}S4:nameS10:Mossy RuinS5:panel{N1;N0.0706;N2;N0.102;N3;N0.0706;}S3:rim{N1;N0.4353;N2;N0.5608;N3;N0.3529;}S5:styleS7:FANTASY}" id="gal-code-3"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-3">Copier le code</button> <a class="btn line small" href="/fr/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.7216%3BN2%3BN0.8784%3BN3%3BN0.4784%3B%7DS4%3AnameS10%3AMossy%20RuinS5%3Apanel%7BN1%3BN0.0706%3BN2%3BN0.102%3BN3%3BN0.0706%3B%7DS3%3Arim%7BN1%3BN0.4353%3BN2%3BN0.5608%3BN3%3BN0.3529%3B%7DS5%3AstyleS7%3AFANTASY%7D#maker">L'essayer dans le créateur</a></p>
     </article>
-    <article class="gal card" style="--p:#0a1220;--r:#4d7a8c;--a:#6dffc9">
+    <article class="gal card" data-f="Celestial" style="--p:#0a1220;--r:#4d7a8c;--a:#6dffc9">
       <div class="gal-pane" aria-hidden="true"><span class="gal-title">Northern Lights</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
       <h2>Northern Lights</h2>
       <p class="gal-by">Par Fantasy Glass UI · Céleste</p>
       <p class="gal-note">Un ciel nocturne froid à la lueur verte.</p>
+      <p class="gal-check">Texte sur le panneau : 16.7:1 · Bord contre le panneau : 4.0:1</p>
       <label class="gal-code"><span class="sr">Code du thème</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N0.4275;N2;N1;N3;N0.7882;}S4:nameS15:Northern LightsS5:panel{N1;N0.0392;N2;N0.0706;N3;N0.1255;}S3:rim{N1;N0.302;N2;N0.4784;N3;N0.549;}S5:styleS9:CELESTIAL}" id="gal-code-4"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-4">Copier le code</button> <a class="btn line small" href="/fr/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.4275%3BN2%3BN1%3BN3%3BN0.7882%3B%7DS4%3AnameS15%3ANorthern%20LightsS5%3Apanel%7BN1%3BN0.0392%3BN2%3BN0.0706%3BN3%3BN0.1255%3B%7DS3%3Arim%7BN1%3BN0.302%3BN2%3BN0.4784%3BN3%3BN0.549%3B%7DS5%3AstyleS9%3ACELESTIAL%7D#maker">L'essayer dans le créateur</a></p>
     </article>
-    <article class="gal card" style="--p:#160c12;--r:#8c4d4d;--a:#ff9a5c">
+    <article class="gal card" data-f="Celestial" style="--p:#160c12;--r:#8c4d4d;--a:#ff9a5c">
       <div class="gal-pane" aria-hidden="true"><span class="gal-title">Ember Sky</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div>
       <h2>Ember Sky</h2>
       <p class="gal-by">Par Fantasy Glass UI · Céleste</p>
       <p class="gal-note">Rouge crépuscule avec un soleil orange bas.</p>
+      <p class="gal-check">Texte sur le panneau : 17.1:1 · Bord contre le panneau : 3.0:1</p>
       <label class="gal-code"><span class="sr">Code du thème</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.6039;N3;N0.3608;}S4:nameS9:Ember SkyS5:panel{N1;N0.0863;N2;N0.0471;N3;N0.0706;}S3:rim{N1;N0.549;N2;N0.302;N3;N0.302;}S5:styleS9:CELESTIAL}" id="gal-code-5"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-5">Copier le code</button> <a class="btn line small" href="/fr/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.6039%3BN3%3BN0.3608%3B%7DS4%3AnameS9%3AEmber%20SkyS5%3Apanel%7BN1%3BN0.0863%3BN2%3BN0.0471%3BN3%3BN0.0706%3B%7DS3%3Arim%7BN1%3BN0.549%3BN2%3BN0.302%3BN3%3BN0.302%3B%7DS5%3AstyleS9%3ACELESTIAL%7D#maker">L'essayer dans le créateur</a></p>
     </article>
   </div>
+  <section class="gal-guide" id="guide" aria-labelledby="h-guide">
+    <h2 id="h-guide">Le guide du créateur de thèmes</h2>
+    <p class="lede">Un thème, c'est trois couleurs et une famille. L'add-on en déduit tout le reste : ces trois-là portent donc tout le style.</p>
+    <div class="gal-cols">
+      <div>
+        <h3>À quoi servent les trois couleurs</h3>
+        <ul>
+          <li><b>Panneau.</b> Le fond de chaque fenêtre, cadre et barre. Garde-le sombre, ou très pâle : l'add-on écrit en clair sur un panneau sombre et en foncé sur un panneau pâle, et sur un panneau entre les deux, les deux se lisent mal.</li>
+          <li><b>Bord.</b> Le trait autour de chaque panneau, bouton et barre. Il doit se détacher du panneau, sinon les fenêtres se fondent les unes dans les autres.</li>
+          <li><b>Accent.</b> Ce qui est en lumière : les lueurs, ce que tu as choisi, ton nom dans une bulle et les étoiles d'un thème Céleste. Le bord de Starcut penche vers lui aussi. Prends une seule couleur vive, pas une seconde couleur de panneau.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Le contraste que nous vérifions</h3>
+        <p>Chaque thème fourni avec l'add-on est mesuré avant une sortie, et un thème pour cette galerie doit tenir les mêmes chiffres :</p>
+        <ul>
+          <li>Texte sur le panneau : au moins 7 pour 1.</li>
+          <li>Le second texte, plus discret, sur le panneau : au moins 4,5 pour 1.</li>
+          <li>Le bord contre le panneau : au moins 2,5 pour 1.</li>
+          <li>Pas de jumeaux : deux thèmes d'une même famille ne doivent pas pouvoir être confondus.</li>
+        </ul>
+        <p>Chaque carte ci-dessus affiche ses deux chiffres, et <a href="/fr/themes/#maker">le créateur de thèmes</a> affiche les tiens pendant que tu choisis les couleurs.</p>
+      </div>
+      <div>
+        <h3>Donne-lui un nom</h3>
+        <p>Un nom peut faire 24 lettres, et moins en russe, en coréen ou en chinois, dont les caractères prennent plus de place. Les signes | et : sont retirés. Choisis un nom qu'aucun thème de l'add-on ne porte, et qui convienne à tout le monde.</p>
+      </div>
+      <div>
+        <h3>Partagez-le</h3>
+        <p>Le créateur de thèmes te donne le code, et le jeu aussi : <code>/fgui look</code>, puis Ton propre thème. Un code est du texte simple qui commence par <code>SUIT1!</code>. Il contient le nom, les trois couleurs et la famille, et rien d'autre. L'add-on le lit et ne l'exécute jamais.</p>
+      </div>
+    </div>
+  </section>
   <section class="gal-share" aria-labelledby="h-share">
     <h2 id="h-share">Partage le tien</h2>
     <p>Crée un thème dans <a href="/fr/themes/#maker">le créateur de thèmes</a> ou en jeu, copie son code et envoie-le-nous avec un nom pour lui et le nom à afficher.</p>
@@ -182,6 +241,6 @@
   </div>
 </footer>
 <script src="/assets/site.js?v=2dd8abee61" defer></script>
-<script src="/assets/gallery.js?v=377738350c" defer></script>
+<script src="/assets/gallery.js?v=571f80044b" defer></script>
 </body>
 </html>

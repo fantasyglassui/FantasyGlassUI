@@ -77,6 +77,15 @@
 .fnext p { flex: 1 1 260px; margin: 0; color: var(--dim); }
 .fnext b { color: var(--text); }
 
+/* (14.0) Starcut and the chat bubbles in plain words: a heading, a lede and cards */
+.told h2 { margin-bottom: 10px; }
+.told .lede { margin-bottom: 26px; max-width: 76ch; }
+.told .card h3 { font-size: 1.2rem; margin-bottom: 8px; }
+.told .card p { margin: 0; color: var(--dim); }
+.told .card code { overflow-wrap: anywhere; }
+.told-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; color: var(--dim); }
+.told-list b { color: var(--text); }
+
 /* the comparison */
 #compare h2 { margin-bottom: 10px; }
 #compare .lede { margin-bottom: 26px; }
@@ -133,7 +142,7 @@
   <div class="wrap page-head">
     <h1>Recursos</h1>
     <p class="lede">Tudo o que o Fantasy Glass UI faz, agrupado pelo que você está fazendo no jogo. Cada chave está na janela de opções com o mesmo nome, e cada uma liga ou desliga sozinha.</p>
-    <p class="jump"><a href="#compare">Como ele se compara ao ElvUI e à interface do jogo</a></p>
+    <p class="jump"><a href="#starcut">Starcut na 14.0</a> · <a href="#bubbles">Balões de fala na 14.0</a> · <a href="#compare">Como ele se compara ao ElvUI e à interface do jogo</a></p>
   </div>
 
   <section class="section" id="features" aria-label="Todas as chaves">
@@ -158,6 +167,40 @@
     </div>
   </section>
 
+  <!-- (14.0) Starcut and the chat bubbles, in plain words: only what 14.0 has built -->
+  <section class="section band told" id="starcut" aria-labelledby="sc-h">
+    <div class="wrap">
+      <div class="eyebrow">Novo na 14.0</div>
+      <h2 id="sc-h">Starcut, nas cores do seu tema</h2>
+      <p class="lede">Starcut é o visual lapidado: barras que terminam em ponta e retratos dentro de um losango. Até agora a borda dele era a mesma linha quase preta em todos os temas. Na 14.0 cada tema a desenha com as próprias cores.</p>
+      <div class="grid told-grid">
+        <div class="card"><h3>Uma borda de cada tema</h3><p>A borda em volta de uma barra ou de um botão, o anel em volta de um losango, a sombra interna e o brilho dele são calculados a partir da moldura, do fundo e do destaque do próprio tema. Um tema de moldura forte ganha uma borda forte, um discreto ganha uma discreta, e uma cor de destaque que você mesmo escolheu também aparece na borda.</p></div>
+        <div class="card"><h3>Cada família do seu jeito</h3><ul class="told-list"><li><b>Vidro</b> fosco: uma borda clara e suave, um pouco translúcida.</li><li><b>Fantasia</b> metal: a moldura aquecida pelo destaque, quase sólida, com um chanfro claro.</li><li><b>Celestial</b> estrelado: a moldura e o destaque em partes iguais, clareados rumo à luz das estrelas.</li></ul></div>
+        <div class="card"><h3>Anéis que dizem quem é</h3><p>Um elite usa um segundo anel por fora do primeiro. O anel de um raro é prateado, o de um elite raro é prateado com um dourado por fora, e um chefe usa dois anéis dourados. O losango do seu alvo brilha mais que os outros. Os anéis são uma forma, então dá para ler sem cor.</p></div>
+        <div class="card"><h3>Starcut só nos quadros</h3><p>Uma chave mantém o lapidado nos seus quadros de unidade, de grupo e de raide e nas placas de identificação, e devolve aos botões, espaços de bolsa, janelas, dicas e às outras barras as caixas simples. Fica em <b>Quadros e barras</b>, em <b>Seus quadros</b>.</p></div>
+        <div class="card"><h3>Nítido para todos os olhos</h3><p>Com as cores seguras para daltônicos a borda fica com força total e mais clara sobre o fundo, e cinza se você escolheu nenhuma cor. Num tema de alto contraste a borda é a moldura do tema, sólida.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section told" id="bubbles" aria-labelledby="bb-h">
+    <div class="wrap">
+      <div class="eyebrow">Novo na 14.0</div>
+      <h2 id="bb-h">Balões que sabem o que importa</h2>
+      <p class="lede">Os balões de fala sobre a cabeça dos personagens seguem o seu tema, até os cantos e o material, e na 14.0 eles separam uma fala que é para você do barulho em volta. Cada parte tem a sua chave, em <b>Chat e pessoas</b>.</p>
+      <div class="grid told-grid">
+        <div class="card"><h3>Seu nome, destacado</h3><p>Quando alguém por perto diz o seu nome, ele aparece na sua cor de destaque e o balão brilha. As palavras que você escolheu para os alertas de palavras-chave do chat também são destacadas.</p></div>
+        <div class="card"><h3>Repetições, suavizadas</h3><p>Uma fala que alguém repete dentro de um minuto mostra só as primeiras palavras, um pouco translúcida, com um pequeno contador como x3.</p></div>
+        <div class="card"><h3>Gritos de chefe, grandes</h3><p>O grito de um chefe ganha um balão maior, na letra dos títulos. Se ele disser o seu nome, pisca em vermelho e o aviso de raide toca.</p></div>
+        <div class="card"><h3>Escondidos quando você quiser</h3><p>Três chaves escondem os balões em combate, em um grupo de raide, ou em cidades e estalagens. <code>/fgui bubbles</code> esconde todos até você digitar de novo. Dentro de masmorras e raides o jogo não deixa os addons mexerem nos balões, então lá eles ficam como o jogo os desenha.</p></div>
+        <div class="card"><h3>Três predefinições</h3><p><code>/fgui bubbles subtle</code>, <code>normal</code> ou <code>loud</code> ajusta as chaves dos balões de uma vez: de discreto e translúcido a tudo destacado.</p></div>
+        <div class="card"><h3>Silenciar um jogador</h3><p><code>/fgui bubblemute Name</code> esconde os balões desse jogador e deixa o chat dele como está; digite de novo para parar. Os balões dos jogadores da sua lista de ignorados também podem ser escondidos.</p></div>
+        <div class="card"><h3>O que foi dito</h3><p><code>/fgui heard</code> lista as últimas 20 falas ditas por perto, com a hora. <code>/fgui heard word</code> mostra só as falas com essa palavra, e <code>/fgui heard copy</code> abre todas numa janela para copiar.</p></div>
+        <div class="card"><h3>E as pequenas coisas</h3><p>Uma estrela antes de um amigo ou colega de guilda, marcadores de raide desenhados como ícones, a classe de quem fala por extenso, uma barra de destaque nos seus próprios balões, emotes mais suaves, falas de guilda, oficiais, instância e campo de batalha na cor do canal, e um controle deslizante para o quanto o fundo é sólido.</p></div>
+      </div>
+    </div>
+  </section>
+
   <section class="section band" id="compare" aria-labelledby="cmp-h">
     <div class="wrap">
       <div class="eyebrow">Uma comparação justa</div>
@@ -171,7 +214,7 @@
           <tr><th scope="row">Preço</th><td data-label="Fantasy Glass UI">Grátis</td><td data-label="ElvUI">Grátis</td><td data-label="A do jogo">Vem com o jogo</td></tr>
           <tr><th scope="row">Instalação</th><td data-label="Fantasy Glass UI">Pelo CurseForge, ou à mão</td><td data-label="ElvUI">Um addon para instalar</td><td data-label="A do jogo">Nada para instalar</td></tr>
           <tr><th scope="row">Quadros, barras, bolsas, placas de nome e bate-papo</th><td data-label="Fantasy Glass UI">Próprios, no tema que você escolher</td><td data-label="ElvUI">Próprios</td><td data-label="A do jogo">Os do jogo</td></tr>
-          <tr><th scope="row">O visual</th><td data-label="Fantasy Glass UI">143 temas em três famílias, ou um seu</td><td data-label="ElvUI">Configurações próprias de cores e texturas</td><td data-label="A do jogo">O visual do jogo</td></tr>
+          <tr><th scope="row">O visual</th><td data-label="Fantasy Glass UI">186 temas em três famílias, ou um seu</td><td data-label="ElvUI">Configurações próprias de cores e texturas</td><td data-label="A do jogo">O visual do jogo</td></tr>
           <tr><th scope="row">Um planejador de rotas de missões</th><td data-label="Fantasy Glass UI">Sim, na aba Guia</td><td data-label="ElvUI">Não faz parte</td><td data-label="A do jogo">Não faz parte</td></tr>
           <tr><th scope="row">Preços de leilão e dicas de venda nas dicas</th><td data-label="Fantasy Glass UI">Sim</td><td data-label="ElvUI">Não faz parte</td><td data-label="A do jogo">Não faz parte</td></tr>
           <tr><th scope="row">Idiomas</th><td data-label="Fantasy Glass UI">9, segue o idioma do seu jogo</td><td data-label="ElvUI">Vários</td><td data-label="A do jogo">Todos os idiomas do jogo</td></tr>
