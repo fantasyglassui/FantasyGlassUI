@@ -1,6 +1,6 @@
 # The themes' quality bar (14.0 theme overhaul, idea 98): every theme in FantasyGlassUI/Core.lua is measured.
 #   python3 tests/theme_quality.py      prints each failure and exits 1 if any.
-# Checks: words readable (text 7:1, dim 4.5:1 to the background, dark on light themes); a border you can see (2.5:1 to the background);
+# Checks: words readable (text 7:1, dim 4.5:1 to the background, dark on light themes; text 7:1 on the lighter header band too); a border you can see (2.5:1 to the background);
 # on a light theme, the game's white and gold words 7:1 on the dark panel its windows keep (LightPanels.lua);
 # no two themes with the same name (the family prefix aside; "High contrast" is one per family on purpose);
 # no look-alike twins in a family (background, accent and border together at least TWIN apart);
@@ -51,6 +51,19 @@ def hue_group(c):
 
 def short(name): return name.split(': ', 1)[-1].split(' (')[0]
 
+HEADER_LIFT = {'Glass': 0.07, 'Fantasy': 0.06, 'Celestial': 0.08}
+
+def header_band(t):
+    """(14.0, theme idea 9) the lighter header band, as ns.HeaderBandColor works it out (ThemeAccentRoles.lua)."""
+    bg, text, acc = t['bg'], t['text'], t['acc']
+    k = HEADER_LIFT.get(t['name'].split(':')[0], 0.07)
+    need = min(3, contrast(acc, bg)) if acc else 0
+    while k > 0.005:
+        c = tuple(bg[i] + (text[i] - bg[i]) * k for i in range(3))
+        if contrast(text, c) >= 7 and (not acc or contrast(acc, c) >= need): return c
+        k -= 0.01
+    return bg
+
 def problems():
     ts, out = themes(), []
     if len(ts) < 100: out.append(f'only {len(ts)} themes read from Core.lua (the reader is out of step)')
@@ -66,6 +79,8 @@ def problems():
             words = tuple(x + (1 - x) * 0.35 for x in t['bg'])
             for what, c in (('white', (1, 1, 1)), ('gold', (1, 0.82, 0)), ('pale words', words)):
                 if contrast(c, ink) < 7: out.append(f'{t["key"]}: the game\'s {what} on its dark panel {contrast(c, ink):.2f}:1, below 7:1')
+        band = header_band(t)                                    # (14.0) words on the lighter header band
+        if contrast(t['text'], band) < 7: out.append(f'{t["key"]}: text on the header band {contrast(t["text"], band):.2f}:1, below 7:1')
     for x, y in itertools.combinations(ts, 2):
         if x['name'].split(':')[0] != y['name'].split(':')[0] or not (x['acc'] and y['acc'] and x['bg'] and y['bg']): continue
         if likeness(x, y) < TWIN: out.append(f'{x["key"]} and {y["key"]} look alike ({likeness(x, y):.3f}, under {TWIN})')

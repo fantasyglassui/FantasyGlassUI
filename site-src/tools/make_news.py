@@ -52,7 +52,40 @@ def whats_new():
         end = entries[k + 1][0] if k + 1 < len(entries) else len(body)
         items = lua_strings(body[at:end])[1:]                # (the first string is the version)
         if items: news.append({"v": v, "items": items})
+    upcoming = coming(s)
+    if upcoming and not any(n["v"] == upcoming["v"] for n in news):
+        news.append(upcoming)
+        news.sort(key=lambda n: version_key(n["v"]), reverse=True)
     return news
+
+
+def version_key(v):
+    return tuple(int(x) for x in re.findall(r"\d+", v)[:3])
+
+
+def coming(s):
+    """(14.0) The notes written ahead of a release (ns.whatsNewNext in Core.lua), but only once the add-on's own
+    version (ns.version) has reached theirs, as in the game (ns.WhatsNewJoin): until then the box keeps showing
+    the version that is out."""
+    if "ns.whatsNewNext = {" not in s:
+        return None
+    start = s.index("{", s.index("ns.whatsNewNext = {"))
+    depth, i = 0, start
+    while True:
+        c = s[i]
+        if c == '"':
+            i += 1
+            while s[i] != '"': i += 2 if s[i] == "\\" else 1
+        elif c == "{": depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0: break
+        i += 1
+    strings = lua_strings(s[start:i + 1])
+    have = re.search(r'^ns\.version = "([^"]+)"', s, re.M)
+    if len(strings) < 2 or not have or version_key(have.group(1)) < version_key(strings[0]):
+        return None
+    return {"v": strings[0], "items": strings[1:]}
 
 
 def write(keep=KEEP):

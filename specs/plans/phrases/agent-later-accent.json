@@ -1,0 +1,18 @@
+{
+ "Second accent": {},
+ "Lighter window headers": {},
+ "Your accent's partner color on the quieter highlights: the bars in our list windows, the bag window's section headings, the quest log's zone headings and the quest you picked, the line under the gear set you wear, and dividers. Titles, buttons and focus keep your accent. Always readable on the panel; a high-contrast theme keeps its one accent.": {},
+ "A band a touch lighter than the panel across the top of our list and text windows and behind the quest log's zone headings, so the title stands apart from what is under it. The words stay as readable as on the panel.": {},
+ "the bag window (or quests: the quest log) in another theme of your family; off: your theme again": {},
+ "Bag window": {},
+ "Quest log": {},
+ "your theme": {},
+ "A theme for one window: |cffffff00/fgui windowtheme bags <theme>|r or |cffffff00/fgui windowtheme quests <theme>|r, |cffffff00off|r to follow your theme again.": {},
+ "%s: your theme again.": {},
+ "No theme is called \"%s\".": {},
+ "\"%s\" is not one theme's name. The closest: %s": {},
+ "Only a theme of the family you wear can be lent to one window: its material, corners and sky are drawn with the window.": {},
+ "Kept for later: with a high-contrast theme every window keeps it.": {},
+ "%s: %s.": {},
+ "Not during a fight.": {}
+}

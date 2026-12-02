@@ -158,6 +158,7 @@ local function CountdownFont()                               -- the numbers on a
         cdFont = false
         local ok, f = pcall(CreateFont, "FantasyGlassUICooldownFont")
         if ok and type(f) == "table" and f.SetFont then
+            rawset(f, "suiNumber", true)                     -- (14.0: themeNumbers, the theme's number face)
             ns:Font(f, 15, true)
             cdFont = "FantasyGlassUICooldownFont"
         end
