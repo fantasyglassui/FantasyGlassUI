@@ -208,7 +208,8 @@ end
 -- Is this box (left, bottom, width, height) over the middle of a screen of that size? The middle is the
 -- two fifths around the centre, each way.
 function ns.SpeechNoteInMiddle(left, bottom, w, h, screenW, screenH)
-    for _, v in ipairs({ left, bottom, w, h, screenW, screenH }) do if type(v) ~= "number" then return false end end
+    local all = { left, bottom, w, h, screenW, screenH }
+    for i = 1, 6 do if type(all[i]) ~= "number" then return false end end      -- (not ipairs: it stops at the first nil)
     if screenW <= 0 or screenH <= 0 then return false end
     local l, r, b, t = screenW * 0.3, screenW * 0.7, screenH * 0.3, screenH * 0.7
     return left < r and left + w > l and bottom < t and bottom + h > b
@@ -558,7 +559,8 @@ local function Blocked()
         return anchor:GetLeft(), anchor:GetBottom(), UIParent:GetWidth(), UIParent:GetHeight(), anchor:GetScale()
     end)
     if not ok then return false end
-    for _, v in ipairs({ left, bottom, sw, sh }) do if type(v) ~= "number" or ns:IsSecret(v) then return false end end
+    local all = { left, bottom, sw, sh }
+    for i = 1, 4 do local v = all[i]; if type(v) ~= "number" or ns:IsSecret(v) then return false end end   -- (not ipairs: nil ends it)
     scale = (type(scale) == "number" and not ns:IsSecret(scale) and scale > 0) and scale or 1
     local tall = FOOT
     for _, n in ipairs(shown) do tall = tall + ((type(n.row) == "table" and tonumber(rawget(n.row, "h"))) or 40) + GAP end
