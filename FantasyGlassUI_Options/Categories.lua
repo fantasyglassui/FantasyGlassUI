@@ -311,6 +311,7 @@ ns.settingsCategories = {
     } },
     { id = "tools", title = "Tools", desc = "Windows to open and things to do once.", allOnly = true, sections = {
         { title = "Tools", blocks = { { host = "tools" } } },
+        { title = "Commands", blocks = { { extra = "commandDirectory" } } },     -- (14.0) every /fgui command, searchable
     } },
     { id = "guide", title = "Guide", desc = "Quest guides.", guide = true, sections = {
         { title = "Guide", blocks = { { host = "guide" } } },
