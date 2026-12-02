@@ -18,7 +18,7 @@ local _, ns = ...
 --                      the merchant window names the one you trade with.
 --
 -- Nothing is sent, nobody is asked anything, and the notes go away in Quiet mode, as all notes do.
-local type, ipairs, tostring, tonumber, pcall, format = type, ipairs, tostring, tonumber, pcall, format
+local type, ipairs, tonumber, pcall = type, ipairs, tonumber, pcall
 
 local function DB() return type(ns.db) == "table" and ns.db or {} end
 local function Plain(v) return type(v) == "string" and v ~= "" and not ns:IsSecret(v) end
