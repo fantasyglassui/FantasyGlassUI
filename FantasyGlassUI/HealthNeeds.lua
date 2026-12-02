@@ -120,7 +120,7 @@ ns.HEALTH_NAMES = {
 }
 ns.HEALTH_NEEDS = {
     ["actionBars"] = { label = "Action bars",
-        306, 635,
+        306, 492, 635,
     },
     ["afkScreen"] = { label = "AFK screen",
         62, 67, 306, 381, 475, 492, 524, 525, 592, 610, 634,
