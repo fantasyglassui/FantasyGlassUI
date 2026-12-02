@@ -10890,6 +10890,151 @@ try("14.0: your name said in a bubble is lit in your accent, whole words only, a
     if m4 or l4 ~= "hey dusty" then error("off still lit it") end
     env.UnitName = realName
 end)
+try("14.0: a chat bubble has a shape for each theme family, and a holiday theme's mark; off with one switch", function()
+    if type(ns.BubbleShape) ~= "function" or type(ns.BubbleSeason) ~= "function" then error("no ns.BubbleShape or ns.BubbleSeason") end
+    if ns.defaults.bubbleShapes ~= true then error("the shapes are on by default") end
+    local keepStyle, keepTheme, keepOn = ns.style, ns.db.theme, ns.db.bubbleShapes
+    local got = {}
+    ns.db.bubbleShapes = true
+    for _, style in ipairs({ "GLASS", "FANTASY", "CELESTIAL" }) do ns.style = style; got[style] = ns.BubbleShape() end
+    ns.db.theme = "S_HALLOW"; got.hallow = ns.BubbleSeason()
+    ns.db.theme = "S_WINTERVEIL"; got.winter = ns.BubbleSeason()
+    ns.db.theme = "ROYAL"; got.plain = ns.BubbleSeason()
+    local seasons, marks = 0, {}
+    for key, t in pairs(ns.themes) do
+        if type(t) == "table" and t.season then
+            ns.db.theme = key
+            local m = ns.BubbleSeason()
+            seasons = seasons + 1
+            if m and m >= 1 and m <= 8 and not marks[m] then marks[m] = true else got.badSeason = key end
+        end
+    end
+    ns.db.bubbleShapes = false
+    ns.db.theme = "S_HALLOW"; got.off, got.offSeason = ns.BubbleShape(), ns.BubbleSeason()
+    ns.style, ns.db.theme, ns.db.bubbleShapes = keepStyle, keepTheme, keepOn
+    if got.GLASS ~= "frost" or got.FANTASY ~= "scroll" or got.CELESTIAL ~= "starry" then error("frost on Glass, a scroll on Fantasy, stars on Celestial") end
+    if got.hallow ~= 3 or got.winter ~= 4 or got.plain ~= nil then error("Hallow's End is the pumpkin, Winter Veil the snowflake, a plain theme has no mark") end
+    if seasons < 7 or got.badSeason then error("every holiday theme has a mark of its own: " .. tostring(got.badSeason)) end
+    if got.off ~= nil or got.offSeason ~= nil then error("switched off, there is no shape and no mark") end
+end)
+try("14.0: an emote's bubble knows the commonest emotes by a word of the line, and only for emotes", function()
+    if type(ns.BubbleEmoteIcon) ~= "function" then error("no ns.BubbleEmoteIcon") end
+    local want = { ["Borin waves at you."] = 1, ["Borin laughs."] = 2, ["Borin cheers at you."] = 3, ["Borin dances with you."] = 4,
+                   ["Borin cries."] = 5, ["Borin blows you a kiss."] = 6, ["Borin falls asleep. Zzzzzzz."] = 7, ["Borin growls at you."] = 8,
+                   ["Borin winkt Euch zu."] = 1, ["Borin danse avec vous."] = 4, ["Borin llora."] = 5 }
+    for line, n in pairs(want) do
+        if ns.BubbleEmoteIcon(line, "TEXT_EMOTE") ~= n then error(line .. " -> " .. tostring(ns.BubbleEmoteIcon(line, "TEXT_EMOTE"))) end
+    end
+    if ns.BubbleEmoteIcon("Borin waves at you.", "SAY") ~= nil or ns.BubbleEmoteIcon("wave", "YELL") ~= nil then error("speech is not an emote") end
+    if ns.BubbleEmoteIcon("Borin checks his gloves.", "EMOTE") ~= nil then error("a word inside another word is not it") end
+    if ns.BubbleEmoteIcon(nil, "EMOTE") ~= nil or ns.BubbleEmoteIcon("Borin nods.", "EMOTE") ~= nil then error("an emote we have no picture for") end
+    if ns.defaults.bubbleEmoteIcons ~= true then error("emote pictures are on by default") end
+end)
+try("14.0: on a bubble's name tab a friend has a small heart and a guildmate a small crest; the target is told by name", function()
+    if type(ns.BubbleFriendMark) ~= "function" or type(ns.BubbleIsTarget) ~= "function" then error("no ns.BubbleFriendMark or ns.BubbleIsTarget") end
+    local keep = ns.db.bubbleFriends
+    ns.db.bubbleFriends = true
+    local heart, crest, none = ns.BubbleFriendMark("friend"), ns.BubbleFriendMark("guild"), ns.BubbleFriendMark(nil)
+    ns.db.bubbleFriends = false
+    local off = ns.BubbleFriendMark("friend")
+    ns.db.bubbleFriends = keep
+    if not heart:find("bubble\\heart.tga", 1, true) or not crest:find("bubble\\crest.tga", 1, true) then error("a heart and a crest: " .. heart .. " " .. crest) end
+    if heart:find("sparkle", 1, true) or crest:find("sparkle", 1, true) then error("the same star for both") end
+    if none ~= "" or off ~= "" then error("no mark for a stranger, or with the switch off") end
+    local realName = env.UnitName
+    env.UnitName = function(unit) if unit == "target" then return "Vexa" end return "Dusty" end
+    local yes, no, blank = ns.BubbleIsTarget("Vexa"), ns.BubbleIsTarget("Borin"), ns.BubbleIsTarget(nil)
+    env.UnitName = function() return nil end
+    local nobody = ns.BubbleIsTarget("Vexa")
+    env.UnitName = realName
+    if not yes or no or blank or nobody then error("only the one you have targeted, by name") end
+    if ns.defaults.bubbleTarget ~= true then error("the target's glint is on by default") end
+end)
+try("14.0: with the sound pack on, a yell or a boss's line in a bubble plays the family's soft sound, one in 3 seconds", function()
+    if type(ns.BubbleSoundDue) ~= "function" or type(ns.SoundPackOwn) ~= "function" or type(ns.PlayPackSound) ~= "function" then error("no bubble sound hooks") end
+    local keepPack, keepOn, keepStyle = ns.db.soundPack, ns.db.bubbleSound, ns.style
+    local played, realFile = {}, env.PlaySoundFile
+    env.PlaySoundFile = function(f, ch) played[#played + 1] = f .. "|" .. tostring(ch); return true end
+    local got = {}
+    ns.db.soundPack, ns.db.bubbleSound = false, true
+    got.packOff = ns.BubbleSoundDue("YELL", 1000) or ns.SoundPackOwn("yell") ~= nil or ns.PlayPackSound("yell")
+    ns.db.soundPack = true
+    got.say = ns.BubbleSoundDue("SAY", 2000)
+    got.first = ns.BubbleSoundDue("YELL", 2000)
+    got.soon = ns.BubbleSoundDue("MONSTER_YELL", 2002.5)
+    got.later = ns.BubbleSoundDue("MONSTER_YELL", 2003.5)
+    ns.db.bubbleSound = false
+    got.switchOff = ns.BubbleSoundDue("YELL", 3000)
+    ns.db.bubbleSound = true
+    for _, style in ipairs({ "GLASS", "FANTASY", "CELESTIAL" }) do ns.style = style; got[style] = ns.SoundPackOwn("yell") end
+    got.other = ns.SoundPackOwn("click")
+    got.played = ns.PlayPackSound("yell")
+    ns.BubbleSoundDue("YELL", 0)                                -- (the clock of this test is not the game's: start over)
+    env.PlaySoundFile = realFile
+    ns.db.soundPack, ns.db.bubbleSound, ns.style = keepPack, keepOn, keepStyle
+    if got.packOff then error("with the sound pack off there is no sound") end
+    if got.say or not got.first or got.soon or not got.later then error("a yell sounds, a say does not, and not twice within 3 seconds") end
+    if got.switchOff then error("bubbleSound off still sounds") end
+    if not (got.GLASS:find("glass_yell.ogg", 1, true) and got.FANTASY:find("fantasy_yell.ogg", 1, true) and got.CELESTIAL:find("celestial_yell.ogg", 1, true)) then error("each family has its own yell sound") end
+    if got.other ~= nil then error("only the pack's own kinds") end
+    if not got.played or #played ~= 1 or not played[1]:find("celestial_yell.ogg|SFX", 1, true) then error("played on the effects channel: " .. tostring(played[1])) end
+end)
+try("14.0: high-contrast bubbles follow the high-contrast themes and the color-blind setting", function()
+    if type(ns.BubbleHighContrast) ~= "function" or type(ns.BubbleSignalRGB) ~= "function" or type(ns.BubbleShadowRGB) ~= "function" then error("no high-contrast hooks") end
+    local keepTheme, keepBlind = ns.db.theme, ns.db.colorblind
+    local got = {}
+    ns.db.colorblind = false
+    ns.db.theme = "ROYAL"; got.plain = ns.BubbleHighContrast()
+    got.r, got.g, got.b = ns.BubbleSignalRGB("bad", 1, 0.15, 0.1)
+    for _, key in ipairs({ "CONTRAST", "FCONTRAST", "C_CONTRAST" }) do ns.db.theme = key; got[key] = ns.BubbleHighContrast() end
+    local _, _, _, sa = ns.BubbleShadowRGB()
+    local sr = ns.BubbleShadowRGB()
+    ns.db.theme = "ROYAL"; ns.db.colorblind = true
+    got.blind = ns.BubbleHighContrast()
+    got.sr, got.sg, got.sb = ns.BubbleSignalRGB("bad", 1, 0.15, 0.1)
+    local wr, wg, wb = ns:Signal("bad")
+    ns.db.theme, ns.db.colorblind = keepTheme, keepBlind
+    if got.plain then error("a plain theme is not high contrast") end
+    if not (got.CONTRAST and got.FCONTRAST and got.C_CONTRAST) then error("each family's high-contrast theme") end
+    if not got.blind then error("the color-blind setting") end
+    if got.r ~= 1 or got.g ~= 0.15 then error("without the color-blind setting the glow keeps its color") end
+    if got.sr ~= wr or got.sg ~= wg or got.sb ~= wb then error("with it, the color-blind safe one") end
+    if sr ~= 0 or not (sa and sa > 0.5) then error("in high contrast the shadow is black") end
+end)
+try("14.0: the settings have a bubble of their own to try the look on, and Test bubble walks through the kinds of line", function()
+    if type(ns.BubblePreview) ~= "function" or type(ns.BubbleTest) ~= "function" or type(ns.BubbleKeep) ~= "function" then error("no preview hooks") end
+    local samples = ns.BUBBLE_SAMPLES
+    if type(samples) ~= "table" or #samples < 6 then error("too few samples") end
+    local kinds, texts = {}, {}
+    for _, s in ipairs(samples) do
+        kinds[s.kind] = true
+        if texts[s.text] then error("two samples with the same line: " .. s.text) end
+        texts[s.text] = true
+        if type(s.label) ~= "string" or type(s.name) ~= "string" then error("a sample without a label or a speaker") end
+    end
+    for _, k in ipairs({ "SAY", "YELL", "TEXT_EMOTE", "MONSTER_YELL", "RAID_WARNING" }) do if not kinds[k] then error("no sample for " .. k) end end
+    local f = ns:BubblePreview(env.UIParent)
+    if rawget(f, "suiPreview") ~= true or not rawget(f, "String") then error("the preview is a frame with its own line of text") end
+    local label, n = ns:BubbleTest(f)
+    local who = rawget(f, "suiWho")
+    if n ~= 1 or type(label) ~= "string" or type(who) ~= "table" or who.kind ~= samples[1].kind then error("the first sample") end
+    local _, n2 = ns:BubbleTest(f)
+    if n2 ~= 2 or rawget(f, "suiWho").kind ~= samples[2].kind then error("the next sample") end
+    local _, n4 = ns:BubbleTest(f, 4)
+    local emote = rawget(f, "suiWho")
+    if n4 ~= 4 or not ns.BubbleIsEmote(emote.kind) or emote.emote ~= 1 then error("the emote sample has its picture") end
+    local _, last = ns:BubbleTest(f, 99)
+    local _, again = ns:BubbleTest(f)
+    if last ~= #samples or again ~= 1 then error("after the last sample comes the first") end
+    local at = rawget(f, "suiWho").at
+    local realTime = env.GetTime
+    env.GetTime = function() return (at or 0) + 15 end
+    ns:BubbleKeep(f)
+    local kept = rawget(f, "suiWho").at
+    env.GetTime = realTime
+    ns:BubbleHeard(rawget(f, "suiWhoText"), nil)
+    if kept ~= (at or 0) + 15 then error("the preview's line is kept fresh") end
+end)
 try("14.0: a line said again soon shows quietly in its bubble: its first words and an ellipsis, cut on a whole letter", function()
     if type(ns.BubbleQuiet) ~= "function" then error("no ns.BubbleQuiet") end
     if ns.BubbleQuiet("short line") ~= "short line" then error("a short line changed") end
