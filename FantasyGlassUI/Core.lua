@@ -462,6 +462,8 @@ ns.defaults = {
     themeDetails     = true,        -- (14.0) metal rims, title plates, wax seals, stained and crystal glass, icon edges (ThemeCharacter.lua)
     accentFrom       = "theme",     -- (14.0) the accent: "theme" (its own), "gear" (your best item's quality), "mount" (a color in its name)
     starcutFramesOnly = false,      -- (14.0) Starcut on the frames and nameplates only: buttons, bag slots, windows and other bars keep their box
+    starcutOrnaments = false,       -- (14.0, Starcut idea 115) the engraved collar round the diamond on every theme, not only Fantasy's runes, stone and metal
+    themeHideLookalikes = false,    -- (14.0, theme idea 247) the picker leaves out themes that look like another (ThemeStories.lua); none is removed
     starcutMotion = true,           -- (14.0) Starcut's short animations: a shine across the diamond on a new target, a sparkle on a level, a pulse on entering a fight
     starcutCalmFights = false,      -- (14.0) no Starcut animations while you fight
     starcutMotionSpeed = 100,       -- (14.0) how fast Starcut's animations play, percent (50 to 200)
@@ -1542,7 +1544,8 @@ function ns:CleanThemeDef(def)
              -- (14.0: the theme maker's extras; all optional, old themes and old share codes have none)
              desc = ns.CleanThemeWords(def.desc, 80), author = ns.CleanThemeWords(def.author, 24), tags = ThemeTags(def.tags),
              rev = (type(def.rev) == "number" and def.rev >= 1 and def.rev < 100000) and math.floor(def.rev) or nil,
-             locked = (def.locked == true) or nil }
+             locked = (def.locked == true) or nil,
+             text = (type(def.text) == "table" and type(def.text[1]) == "number") and Triple(def.text, { 0.93, 0.95, 0.98 }) or nil }    -- (14.0, idea 229: the lettering, when chosen)
 end
 local function ThemeFromDef(name, def)
     local p, r = def.panel, def.rim
@@ -1570,6 +1573,11 @@ local function ThemeFromDef(name, def)
         t.faint = pale and { 0.42, 0.44, 0.48 } or { 0.50, 0.54, 0.60 }
         t.btn   = pale and { 0.10, 0.11, 0.13 } or { 0.94, 0.97, 1.00 }
         if def.style == "CELESTIAL" then t.rim, t.light = { 0, 0, 0.01 }, lift(def.accent, 0.75, 0.25) end    -- (starlight in the accent)
+    end
+    if def.text then                                         -- (14.0, idea 229) lettering you chose: the quieter kinds lean toward the panel
+        local x = def.text
+        local function toward(k) return { x[1] + (p[1] - x[1]) * k, x[2] + (p[2] - x[2]) * k, x[3] + (p[3] - x[3]) * k } end
+        t.text, t.dim, t.faint = { x[1], x[2], x[3] }, toward(0.22), toward(0.42)
     end
     return t
 end

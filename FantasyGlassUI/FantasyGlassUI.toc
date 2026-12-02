@@ -118,6 +118,7 @@ Profiles.lua
 ThemeEditor.lua
 StarcutSettings.lua
 ThemeCharacter.lua
+ThemeStories.lua
 Economy.lua
 Prices.lua
 PriceScan.lua

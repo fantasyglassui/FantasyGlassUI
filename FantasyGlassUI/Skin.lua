@@ -4261,8 +4261,11 @@ end)
 -- ns.STARCUT_ART: how many times the diamond's width each picture is across (as tools/starcut_art.py draws
 -- them), and the smallest diamond that wears them.
 ns.STARCUT_ART = { collar = 1.30, const = 1.70, min = 40 }
+local scOrn                                                 -- (14.0: "Starcut collar on every theme" as the frames were last dressed)
 function ns.StarcutRunes(key)
     key = key or (ns.db and ns.CelestialFor and ns.CelestialFor(ns.db.theme))
+    if scOrn == nil and ns.db then scOrn = ns.db.starcutOrnaments and true or false end
+    if ns.db and ns.db.starcutOrnaments then return true end      -- (14.0, idea 115) every theme wears the collar
     if ThemeStyle(key) ~= "FANTASY" then return false end
     local _, corner = ns.CornerArt(key)
     local _, material = ns.MaterialArt(key)
@@ -4272,6 +4275,20 @@ function ns.StarcutConstellation(key)
     key = key or (ns.db and ns.CelestialFor and ns.CelestialFor(ns.db.theme))
     if ThemeStyle(key) ~= "CELESTIAL" then return nil end
     return ns.ThemeConstellation(key)
+end
+-- (14.0, idea 115) the switch was flipped: the frames dress again, once (after the fight, if in one)
+function ns:ApplyStarcutOrnaments()
+    local now = ns.db and ns.db.starcutOrnaments and true or false
+    if scOrn == nil or scOrn == now then scOrn = now; return false end
+    if InCombatLockdown and InCombatLockdown() then
+        local wait = CreateFrame("Frame")
+        wait:RegisterEvent("PLAYER_REGEN_ENABLED")
+        wait:SetScript("OnEvent", function(self) self:UnregisterAllEvents(); self:SetScript("OnEvent", nil); ns:ApplyStarcutOrnaments() end)
+        return false
+    end
+    scOrn = now
+    if ns.RefreshUnitFrames then pcall(ns.RefreshUnitFrames, ns) end
+    return true
 end
 -- (the part of const_ring.tga for one constellation; `mirror` for a diamond on the right of its bars)
 function ns.StarcutConstellationCoords(cell, mirror)

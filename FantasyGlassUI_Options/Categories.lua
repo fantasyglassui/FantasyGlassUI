@@ -298,7 +298,7 @@ ns.settingsCategories = {
 
 -- Every feature's switch, by section (the same order as the list in the setup).
 local PLACE = {
-    ["Look and themes › Themes"] = { "themeDetails" },
+    ["Look and themes › Themes"] = { "themeDetails", "themeHideLookalikes" },
     ["Look and themes › Game windows"] = { "windows", "spellbook", "characterWindow", "moveWindows", "toolWindowsTheme", "rounded", "barTexture", "combatTextFont", "snapPanels" },
     ["Accessibility › Seeing"] = { "cursorRing", "colorblindAccent" },
     ["Look and themes › Themes"] = { "glassFrost", "themeMotion", "themeFonts", "themeQuality", "nightMode", "themeOfWeek" },      -- (14.0)
@@ -307,7 +307,7 @@ local PLACE = {
     ["Look and themes › Sounds and notifications"] = { "toasts", "versionNotice", "questSounds", "loginSplash", "loginLine" },
     ["Look and themes › Away and screenshots"] = { "afkScreen", "levelShot", "bossShot" },
     ["Frames and bars › Your frames"] = { "unitFrames", "ufFocusTarget", "ufThemeBars", "ufForecast", "ufLowHealth", "playerCast", "xpBar", "mirrorBars", "auraBars", "auraFilter", "classBar", "classResource", "consumeBar" },
-    ["Frames and bars › Starcut"] = { "starcutFramesOnly", "starcutControls", "starcutMotion", "starcutCalmFights", "starcutGems", "starcutFacetLight", "starcutAuras" },
+    ["Frames and bars › Starcut"] = { "starcutFramesOnly", "starcutControls", "starcutMotion", "starcutCalmFights", "starcutGems", "starcutFacetLight", "starcutAuras", "starcutOrnaments" },
     ["Frames and bars › Party, boss and arena"] = { "ufParty", "ufBoss", "ufArena", "frameBadges" },
     ["Frames and bars › Raid frames"] = { "raidFrames", "buffCoverage" },
     ["Frames and bars › Numbers on frames"] = { "powerText", "healthNumbers", "powerNumbers", "xpNumbers", "plateHealth" },
