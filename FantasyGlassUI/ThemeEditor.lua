@@ -195,11 +195,20 @@ function ns:ThemeReset(name)
 end
 
 -- A name nobody of yours has yet: "Smoke", then "Smoke 2", "Smoke 3" (as an import does it).
+-- (14.0) Nor a built-in theme's own name: a copy of Smoke is "Smoke 2", so /fgui theme smoke still means Smoke.
+local function BuiltInNamed(name)
+    local low = name:lower()
+    for _, key in ipairs(ns.themeOrder) do
+        local t = ns.themes[key]
+        if t and not t.custom and (ns:ThemeName(key, "short"):lower() == low or key:lower() == low) then return true end
+    end
+    return false
+end
 function ns:FreeThemeName(name)
     name = type(name) == "string" and ns.CleanThemeWords(name, 24) or nil
     if not name or name == "*" then name = "Theme" end
     local base, n = name, 1
-    while ns.db.customThemes[name] do
+    while ns.db.customThemes[name] or BuiltInNamed(name) do
         n = n + 1
         name = (ns.CleanThemeWords(base, 21) or "Theme") .. " " .. n
     end
