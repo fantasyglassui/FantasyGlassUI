@@ -855,8 +855,8 @@ local function BuildLook(page)
         picker.mpShare = (UnitPower and UnitPowerMax and Share(UnitPower, UnitPowerMax)) or 0.51
         return picker.hpShare, picker.mpShare
     end
+    local function V(x, col, a) x:SetVertexColor(col[1], col[2], col[3], a or 1) end   -- (also the Compare half below)
     PaintSample = function(X, c, key)
-        local function V(x, col, a) x:SetVertexColor(col[1], col[2], col[3], a or 1) end
         local a2 = (ns.Accent2Color and ns.Accent2Color(key, ns.themes[key] and ns.themes[key].accent, c.accent)) or c.accent
         V(X.edge, c.border); V(X.fill, c.bg); V(X.portEdge, c.border); V(X.port, c.plate)
         V(X.hpBack, c.border, 0.55); V(X.hp, c.accent); V(X.mpBack, c.border, 0.55); V(X.mp, a2, 0.85)      -- (14.0: the accent's partner)

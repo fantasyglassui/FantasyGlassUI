@@ -415,7 +415,7 @@ end
 -- (269 to 272) the trail along a target's line, from its diamond to the gem at the line's far end
 function ns.StarcutTrail(f)
     if not Animated() then return nil end
-    local s, p, S = Ready(f, false)
+    local s, p = Ready(f, false)
     if not (s and s.line and s.endStar) then return nil end
     local A = ns.STARCUT_LIGHT.trail
     local kind, shape = ns.StarcutTrailKind()
