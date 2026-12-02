@@ -155,7 +155,7 @@ end
 -- What a note shows
 ------------------------------------------------------------------------------------------
 local KIND_LABEL = { roll = "Roll", loot = "Loot", achievement = "Achievement", level = "Level up", mail = "Mail",
-                     guide = "Guide", planner = "Planner", gold = "Gold" }
+                     guide = "Guide", planner = "Planner", gold = "Gold", pet = "Pet" }
 -- The small tab above a note: who said it; in Streamer mode, and for the guide mark's notes, what it is.
 function ns.SpeechNoteTab(note)
     if type(note) ~= "table" then return "" end
@@ -602,19 +602,50 @@ ns:Every(0.05, "Speech notes", function()
     Draw(now, blocked)
 end)
 
+-- (14.0, bubble idea 25) your pet or demon: a short line when a new one comes to your side (tamed or summoned;
+-- the one you log in with only remembered), and its new level. Seen only by you, as notes.
+local petGuid
+function ns.SpeechNotePet(guid, name)
+    if type(guid) ~= "string" or ns:IsSecret(guid) or type(name) ~= "string" or ns:IsSecret(name) or name == "" then
+        if guid == nil then petGuid = nil end
+        return nil
+    end
+    if guid == petGuid then return nil end
+    petGuid = guid
+    return { kind = "pet", name = name, text = ns:Tr("At your side.") }
+end
+function ns.SpeechNotePetPrime(guid) petGuid = (type(guid) == "string" and not ns:IsSecret(guid)) and guid or nil end
+local function PetGuid()
+    if type(UnitGUID) ~= "function" then return nil end
+    local ok, g = pcall(UnitGUID, "pet")
+    return ok and g or nil
+end
+
 ------------------------------------------------------------------------------------------
 -- What sets them off
 ------------------------------------------------------------------------------------------
 local mailWaiting = false
 local ev = CreateFrame("Frame")
 for _, e in ipairs({ "CHAT_MSG_SYSTEM", "CHAT_MSG_LOOT", "CHAT_MSG_ACHIEVEMENT", "CHAT_MSG_GUILD_ACHIEVEMENT", "UNIT_LEVEL",
-                     "MAIL_SHOW", "MAIL_INBOX_UPDATE", "MAIL_CLOSED", "PLAYER_LOGIN" }) do
+                     "MAIL_SHOW", "MAIL_INBOX_UPDATE", "MAIL_CLOSED", "PLAYER_LOGIN", "UNIT_PET" }) do
     pcall(ev.RegisterEvent, ev, e)
 end
 ev:SetScript("OnEvent", ns:Guard("Speech notes", function(_, event, a, b)
     if not On() then return end
     if event == "PLAYER_LOGIN" then                          -- (the stack is there to move from the start)
         if not ns.safeMode then Anchor() end
+        ns.SpeechNotePetPrime(PetGuid())                     -- (the pet you log in with says nothing)
+    elseif event == "UNIT_PET" then                          -- (14.0, bubble idea 25) a new pet or demon
+        if a ~= "player" then return end
+        local note = ns.SpeechNotePet(PetGuid(), UnitNameOf("pet"))
+        if note then ns.SpeechNotePush(note) end
+    elseif event == "UNIT_LEVEL" and a == "pet" then         -- (14.0, bubble idea 25) your pet's new level
+        local name = UnitNameOf("pet")
+        local ok, level = pcall(UnitLevel, "pet")
+        if not name or not ok or type(level) ~= "number" or ns:IsSecret(level) then return end
+        if ns.SpeechNoteLevel("pet\1" .. name, level) then
+            ns.SpeechNotePush({ kind = "pet", name = name, text = format(ns:Tr("Level %s"), tostring(level)) })
+        end
     elseif event == "UNIT_LEVEL" then                        -- (134) party members only
         if type(a) ~= "string" or ns:IsSecret(a) or not a:match("^party%d$") then return end
         local name = UnitNameOf(a)
