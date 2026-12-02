@@ -91,6 +91,7 @@ local PRESETS = {
                bubbleKeywords = true, bubbleCalls = true, bubbleFriends = true, bubbleLanguage = true, bubbleOwnBar = true,
                bubbleRepeatCount = true, bubbleEmoteSoft = false, bubbleAlpha = 100, bubbleMood = true, bubbleThreads = true },
 }
+ns.BUBBLE_PRESETS = PRESETS                                  -- (14.0) the Look presets (Calm, Showcase) take their bubble values from these
 function ns:BubblePreset(which)
     local p = PRESETS[type(which) == "string" and which:lower() or ""]
     if not p then return false end

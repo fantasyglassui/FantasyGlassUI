@@ -341,7 +341,7 @@ ns.defaults = {
     bubbleMood       = true,        -- (14.0) "!" a bolder rim, "?" a glint, a laugh a small bounce, an epic item a sparkle
     bubbleFold       = true,        -- (14.0) web addresses as "[link]", a wall of text ends "... (more in chat)"
     bubbleQuest      = true,        -- (14.0) an NPC named in one of your quests: the bubble in the quest tracker's color
-    bubbleThreads    = true,        -- (14.0) a faint thread from a line to the bubble of the one it names
+    bubbleThreads    = false,       -- (14.0) a faint thread from a line to the bubble of the one it names (off at first: busy in a crowd)
     bubblePortraits  = false,       -- (14.0) the speaker's small portrait on the tab, when they are in view
     bubbleShorthand  = false,       -- (14.0) shorthand explained after the line ("WTS: want to sell")
     bubbleParty      = false,       -- (14.0) a party member's line beside their party frame for a moment
@@ -480,7 +480,7 @@ ns.defaults = {
     themeChrome      = true,        -- (14.0) window chrome by family: spacing, titles, tabs, drag handles, empty lists, scroll shadows (WindowChrome.lua)
     modalTint        = false,       -- (14.0) a tint of the theme over the screen behind confirmation boxes (WindowChrome.lua)
     secondAccent     = false,       -- (14.0) secondary highlights in the accent's partner, "@second" (ThemeAccentRoles.lua)
-    headerLift       = false,       -- (14.0) a band a touch lighter than the panel across our windows' headers (ThemeAccentRoles.lua)
+    headerLift       = true,        -- (14.0) a band a touch lighter than the panel across our windows' headers (ThemeAccentRoles.lua; quiet, kept to 7:1, so on at first)
     windowThemes     = {},          -- (14.0) a theme lent to one window: { bags = key, quests = key } (/fgui windowtheme)
     accentFrom       = "theme",     -- (14.0) the accent: "theme" (its own), "gear" (your best item's quality), "mount" (a color in its name)
     starcutFramesOnly = false,      -- (14.0) Starcut on the frames and nameplates only: buttons, bag slots, windows and other bars keep their box
@@ -500,6 +500,7 @@ ns.defaults = {
     starcutBadges = false,          -- (14.0) the level and a PvP flag as small badges on the Starcut diamonds
     starcutThreatRing = false,      -- (14.0) a light round a Starcut diamond's edge while its unit has aggro
     starcutGlowAccent = false,      -- (14.0) the glow round Starcut bars in your accent, not the bar's own color
+    lookBefore = {},                -- (14.0) the look before a Look preset was chosen: { values = { [key] = value }, applied = "CALM" } ("Back")
     chatHighlight    = true,        -- pick out your name when someone else says it in chat
     chatNameSound    = false,       -- and play a sound
     infobarParts     = {},          -- info bar pieces switched off: [piece] = false (absent = shown)
