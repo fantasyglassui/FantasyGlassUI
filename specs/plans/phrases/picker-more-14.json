@@ -1,0 +1,172 @@
+{
+ "Search themes": [
+  "Designs suchen",
+  "Chercher un thème",
+  "Buscar temas",
+  "Поиск тем",
+  "Buscar temas",
+  "Cerca temi",
+  "테마 검색",
+  "搜索主题"
+ ],
+ "By color": [
+  "Nach Farbe",
+  "Par couleur",
+  "Por color",
+  "По цвету",
+  "Por cor",
+  "Per colore",
+  "색상별",
+  "按颜色"
+ ],
+ "Groups the themes shown by the color of their accent: red, orange, gold, green, teal, blue, violet, pink, then the neutral ones.": [
+  "Ordnet die gezeigten Designs nach der Farbe ihres Akzents: Rot, Orange, Gold, Grün, Blaugrün, Blau, Violett, Rosa, dann die neutralen.",
+  "Regroupe les thèmes affichés selon la couleur de leur accent : rouge, orange, or, vert, sarcelle, bleu, violet, rose, puis les neutres.",
+  "Agrupa los temas mostrados por el color de su acento: rojo, naranja, oro, verde, verde azulado, azul, violeta, rosa y luego los neutros.",
+  "Группирует показанные темы по цвету акцента: красный, оранжевый, золотой, зелёный, бирюзовый, синий, фиолетовый, розовый, затем нейтральные.",
+  "Agrupa os temas mostrados pela cor do destaque: vermelho, laranja, dourado, verde, verde-azulado, azul, violeta, rosa e depois os neutros.",
+  "Raggruppa i temi mostrati per il colore dell'accento: rosso, arancione, oro, verde, verde acqua, blu, viola, rosa, poi i neutri.",
+  "표시된 테마를 강조 색에 따라 묶습니다: 빨강, 주황, 금색, 초록, 청록, 파랑, 보라, 분홍, 그다음 무채색.",
+  "按强调色给显示的主题分组：红、橙、金、绿、青、蓝、紫、粉，最后是中性色。"
+ ],
+ "No theme matches \"%s\".": [
+  "Kein Design passt zu „%s“.",
+  "Aucun thème ne correspond à « %s ».",
+  "Ningún tema coincide con \"%s\".",
+  "Нет тем по запросу «%s».",
+  "Nenhum tema combina com \"%s\".",
+  "Nessun tema corrisponde a \"%s\".",
+  "\"%s\"에 맞는 테마가 없습니다.",
+  "没有与“%s”匹配的主题。"
+ ],
+ "Back to %s": [
+  "Zurück zu %s",
+  "Revenir à %s",
+  "Volver a %s",
+  "Назад к «%s»",
+  "Voltar para %s",
+  "Torna a %s",
+  "%s(으)로 돌아가기",
+  "返回 %s"
+ ],
+ "Favorite": [
+  "Favorit",
+  "Favori",
+  "Favorito",
+  "Избранное",
+  "Favorito",
+  "Preferito",
+  "즐겨찾기",
+  "收藏"
+ ],
+ "Click to add this theme to your favorites, or to take it off again. A right-click on a tile does the same.": [
+  "Klicke, um dieses Design zu deinen Favoriten hinzuzufügen oder es wieder zu entfernen. Ein Rechtsklick auf eine Kachel tut dasselbe.",
+  "Clique pour ajouter ce thème à tes favoris, ou pour l'en retirer. Un clic droit sur une vignette fait la même chose.",
+  "Haz clic para añadir este tema a tus favoritos o para quitarlo. Un clic derecho en una casilla hace lo mismo.",
+  "Щёлкни, чтобы добавить эту тему в избранное или убрать её оттуда. Щелчок правой кнопкой по плитке делает то же самое.",
+  "Clique para adicionar este tema aos seus favoritos ou para tirá-lo. Um clique direito num bloco faz o mesmo.",
+  "Clicca per aggiungere questo tema ai tuoi preferiti o per toglierlo. Un clic destro su una tessera fa lo stesso.",
+  "클릭하면 이 테마를 즐겨찾기에 넣거나 뺍니다. 타일을 우클릭해도 같습니다.",
+  "点击将此主题加入收藏，或取消收藏。右键点击方块效果相同。"
+ ],
+ "Right-click: add to your favorites, or take it off.": [
+  "Rechtsklick: zu deinen Favoriten hinzufügen oder entfernen.",
+  "Clic droit : ajouter à tes favoris, ou retirer.",
+  "Clic derecho: añadir a tus favoritos o quitar.",
+  "Правая кнопка: добавить в избранное или убрать.",
+  "Clique direito: adicionar aos seus favoritos ou tirar.",
+  "Clic destro: aggiungi ai tuoi preferiti o togli.",
+  "우클릭: 즐겨찾기에 넣거나 빼기.",
+  "右键：加入收藏或取消。"
+ ],
+ "Orange": [
+  "Orange",
+  "Orange",
+  "Naranja",
+  "Оранжевый",
+  "Laranja",
+  "Arancione",
+  "주황",
+  "橙色"
+ ],
+ "Pink": [
+  "Rosa",
+  "Rose",
+  "Rosa",
+  "Розовый",
+  "Rosa",
+  "Rosa",
+  "분홍",
+  "粉色"
+ ],
+ "Neutral": [
+  "Neutral",
+  "Neutre",
+  "Neutro",
+  "Нейтральный",
+  "Neutro",
+  "Neutro",
+  "무채색",
+  "中性色"
+ ],
+ "There is no earlier theme to go back to.": [
+  "Es gibt kein früheres Design, zu dem du zurückkehren könntest.",
+  "Il n'y a pas de thème précédent auquel revenir.",
+  "No hay un tema anterior al que volver.",
+  "Нет предыдущей темы, к которой можно вернуться.",
+  "Não há um tema anterior para voltar.",
+  "Non c'è un tema precedente a cui tornare.",
+  "돌아갈 이전 테마가 없습니다.",
+  "没有可以返回的上一个主题。"
+ ],
+ "No theme is called \"%s\". |cffffff00/fgui theme|r alone opens the picker.": [
+  "Kein Design heißt „%s“. |cffffff00/fgui theme|r allein öffnet die Auswahl.",
+  "Aucun thème ne s'appelle « %s ». |cffffff00/fgui theme|r seul ouvre le sélecteur.",
+  "Ningún tema se llama \"%s\". |cffffff00/fgui theme|r solo abre el selector.",
+  "Нет темы с названием «%s». |cffffff00/fgui theme|r без имени открывает выбор тем.",
+  "Nenhum tema se chama \"%s\". |cffffff00/fgui theme|r sozinho abre o seletor.",
+  "Nessun tema si chiama \"%s\". |cffffff00/fgui theme|r da solo apre il selettore.",
+  "\"%s\"(이)라는 테마는 없습니다. |cffffff00/fgui theme|r만 입력하면 선택 창이 열립니다.",
+  "没有名为“%s”的主题。只输入 |cffffff00/fgui theme|r 可打开选择器。"
+ ],
+ "\"%s\" is not one theme's name. The closest: %s": [
+  "„%s“ ist nicht der Name genau eines Designs. Am nächsten: %s",
+  "« %s » n'est pas le nom d'un seul thème. Les plus proches : %s",
+  "\"%s\" no es el nombre de un único tema. Los más parecidos: %s",
+  "«%s» не указывает на одну тему. Самые похожие: %s",
+  "\"%s\" não é o nome de um único tema. Os mais próximos: %s",
+  "\"%s\" non è il nome di un solo tema. I più vicini: %s",
+  "\"%s\"(은)는 한 테마의 이름이 아닙니다. 가장 가까운 것: %s",
+  "“%s”不是某一个主题的名字。最接近的：%s"
+ ],
+ "%s is the theme in use.": [
+  "%s ist das Design, das gerade aktiv ist.",
+  "%s est le thème en cours.",
+  "%s es el tema en uso.",
+  "«%s» — тема, которая уже используется.",
+  "%s é o tema em uso.",
+  "%s è il tema in uso.",
+  "%s 테마를 이미 사용 중입니다.",
+  "%s 就是当前使用的主题。"
+ ],
+ "Theme: %s. |cffffff00/fgui theme back|r returns to the one before.": [
+  "Design: %s. |cffffff00/fgui theme back|r kehrt zum vorherigen zurück.",
+  "Thème : %s. |cffffff00/fgui theme back|r revient au précédent.",
+  "Tema: %s. |cffffff00/fgui theme back|r vuelve al anterior.",
+  "Тема: %s. |cffffff00/fgui theme back|r вернёт предыдущую.",
+  "Tema: %s. |cffffff00/fgui theme back|r volta ao anterior.",
+  "Tema: %s. |cffffff00/fgui theme back|r torna a quello di prima.",
+  "테마: %s. |cffffff00/fgui theme back|r를 입력하면 이전 테마로 돌아갑니다.",
+  "主题：%s。输入 |cffffff00/fgui theme back|r 可回到上一个。"
+ ],
+ "switch to that theme by its name; \"back\" returns to the one before, and alone it opens the picker": [
+  "per Namen zu diesem Design wechseln; „back“ kehrt zum vorherigen zurück, und allein öffnet es die Auswahl",
+  "passer à ce thème par son nom ; « back » revient au précédent, et seul il ouvre le sélecteur",
+  "cambiar a ese tema por su nombre; \"back\" vuelve al anterior, y solo abre el selector",
+  "переключиться на тему по её названию; «back» вернёт предыдущую, а без имени откроется выбор тем",
+  "trocar para esse tema pelo nome; \"back\" volta ao anterior, e sozinho abre o seletor",
+  "passa a quel tema tramite il nome; \"back\" torna a quello di prima, e da solo apre il selettore",
+  "이름으로 그 테마로 바꾸기, \"back\"은 이전 테마로 돌아가고, 단독으로 쓰면 선택 창이 열림",
+  "按名称切换到该主题；“back”回到上一个，单独输入则打开选择器"
+ ]
+}

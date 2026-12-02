@@ -50,7 +50,8 @@ local function BuildLook(page)
     -- tile and the preview carry the theme's own colours, set straight on their textures: the
     -- window wears a look of its own, so a role would give them the look's colours instead. Only the
     -- chrome (names, the ring, the buttons) uses roles.
-    local FAMILIES = { { "GLASS", "Glass" }, { "FANTASY", "Fantasy" }, { "CELESTIAL", "Celestial" }, { "RECENT", "Recent" }, { "SEASON", "Seasonal" }, { "MINE", "Your themes" } }
+    -- (14.0: Favorites, shown once a theme is starred)
+    local FAMILIES = { { "GLASS", "Glass" }, { "FANTASY", "Fantasy" }, { "CELESTIAL", "Celestial" }, { "FAVORITE", "Favorites" }, { "RECENT", "Recent" }, { "SEASON", "Seasonal" }, { "MINE", "Your themes" } }
     local FAMILY_LINE = {
         GLASS = "See-through panes with soft shadows and a bright top edge.",
         FANTASY = "Solid panels with a dark rim, a grain and corner ornaments.",
@@ -63,10 +64,11 @@ local function BuildLook(page)
         if t.custom then return "MINE" end
         return StyleFamily(t)
     end
-    local TOP, GRID_H = 40, 420                              -- the grid starts under the family control and is this tall
+    local TOP, GRID_H = 72, 388                              -- the grid starts under the family control and the search row (14.0), and is this tall
+    local HEAD_H = 22                                        -- (14.0) a color group's heading in the grid
     local PV_W, PV_MIN, GAP = 250, 180, 16                   -- the preview column (narrower in a narrow window), and the space between it and the grid
     local CELL_W, CELL_H, TILE_W = 98, 88, 90
-    local picker = { cols = 4, width = 736, tiles = {}, list = {}, family = "GLASS", cell = { CELL_W, CELL_H } }
+    local picker = { cols = 4, width = 736, tiles = {}, list = {}, family = "GLASS", cell = { CELL_W, CELL_H }, query = "", heads = {} }
     page.themePicker = picker
     local Swatch, ShowSwatch = O.ThemeSwatch, O.ShowThemeSwatch     -- (Shared.lua: the setup uses the small kind too)
     page.ShowSwatch = ShowSwatch
@@ -88,15 +90,27 @@ local function BuildLook(page)
         Preview()
     end
     local function Apply(key)                                -- as clicking a theme did before (the reload note comes from Retheme)
-        local t = key and ns.themes[key]
-        if not t then return end                             -- (a theme deleted since this tile was drawn)
-        ns.db.theme = key
-        ns.db.accent = t.accent or ns.db.accent
-        ns.NoteRecentTheme(key)
-        if ns.NoteHomeTheme then ns:NoteHomeTheme() end
-        Changed()
+        if not (key and ns.themes[key]) then return end      -- (a theme deleted since this tile was drawn)
+        if ns:UseTheme(key) == false then O.frame.note:Show() end      -- (14.0: one way in, shared with /fgui theme)
+        Refresh()
     end
     picker.Pick, picker.Apply = Pick, Apply
+    -- (14.0) back to the theme in use before the last change; again, and it comes forward
+    function picker.Back()
+        local key, ok = ns:ThemeBack()
+        if not key then return nil end
+        if ok == false then O.frame.note:Show() end
+        Refresh()
+        return key
+    end
+    -- (14.0) star a theme or take the star off: the star in the preview, or a right-click on a tile
+    function picker.Favorite(key)
+        key = key or picker.picked
+        if not (key and ns.themes[key]) then return end
+        local on = ns:ToggleFavoriteTheme(key)
+        picker.Draw()
+        return on
+    end
     function picker.Hover(key) picker.hover = key; if Preview then Preview() end end
 
     local function NewTile(i)
@@ -116,8 +130,24 @@ local function BuildLook(page)
         ns:Paint(ring, "SetBackdropBorderColor", "@accent", 1)
         ring:Hide()
         b.ring = ring
-        b.suiClick = function(self) if self.key then Pick(self.key) end end
-        b:SetScript("OnClick", b.suiClick)
+        local fav = CreateFrame("Frame", nil, b)                     -- (14.0) a favorite's small gold star, in the tile's corner
+        fav:SetSize(14, 14)
+        fav:SetPoint("CENTER", b.swatch, "TOPRIGHT", -2, -2)
+        if fav.SetFrameLevel and b.swatch.GetFrameLevel then fav:SetFrameLevel((tonumber(b.swatch:GetFrameLevel()) or 1) + 2) end
+        fav.star = fav:CreateTexture(nil, "OVERLAY")
+        fav.star:SetTexture(ns.MEDIA .. "sparkle.tga")
+        fav.star:SetAllPoints()
+        fav.star:SetVertexColor(1, 0.82, 0.25, 1)
+        fav:Hide()
+        b.fav = fav
+        b.suiClick = function(self, button)
+            if not self.key then return end
+            if button == "RightButton" then picker.Favorite(self.key) else Pick(self.key) end
+        end
+        b:SetScript("OnClick", function(self) self:suiClick() end)
+        b:HookScript("OnMouseUp", function(self, button)             -- (14.0) a right-click stars the theme, or takes the star off
+            if button == "RightButton" then self:suiClick(button) end
+        end)
         b:HookScript("OnClick", function() ns.UISound("IG_MAINMENU_OPTION") end)
         b:SetScript("OnEnter", function(self)
             local t = self.key and ns.themes[self.key]
@@ -125,6 +155,7 @@ local function BuildLook(page)
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
             GameTooltip:AddLine(ns:ThemeName(self.key))
             if t.custom then GameTooltip:AddLine(ns:Tr("One of your own themes."), 0.6, 0.6, 0.6) end
+            GameTooltip:AddLine(ns:Tr("Right-click: add to your favorites, or take it off."), 0.6, 0.6, 0.6)
             GameTooltip:Show()
             picker.Hover(self.key)                           -- (14.0) the preview follows the mouse; leaving puts the picked one back
         end)
@@ -133,14 +164,41 @@ local function BuildLook(page)
         return b
     end
 
+    -- (14.0) By color: each hue group starts a row of its own, under a small heading
+    local function Head(n)
+        local h = picker.heads[n]
+        if not h then
+            h = gsheet:CreateFontString(nil, "OVERLAY")
+            ns:Font(h, 12, true)
+            h:SetJustifyH("LEFT")
+            ns:Paint(h, "SetTextColor", "dim")
+            picker.heads[n] = h
+        end
+        return h
+    end
     -- the tiles in their cells, and the row the picked one is in
     Place = function()
         local cols = picker.cols
         local at
+        local col, y, heads, hue = 0, 0, 0, nil
         for i, key in ipairs(picker.list) do
             local b = picker.tiles[i] or NewTile(i)
             b.key = key
-            b.px, b.py = ((i - 1) % cols) * CELL_W, -math.floor((i - 1) / cols) * CELL_H
+            local group = picker.hues and picker.hues[i]
+            if group and group ~= hue then
+                hue = group
+                if col > 0 then col, y = 0, y + CELL_H end
+                heads = heads + 1
+                local h = Head(heads)
+                h:ClearAllPoints()
+                h:SetPoint("TOPLEFT", gsheet, "TOPLEFT", 2, -(y + 4))
+                h:SetText(ns:Tr(ns.hueNames[group] or group))
+                h:Show()
+                y = y + HEAD_H
+            end
+            b.px, b.py = col * CELL_W, -y
+            col = col + 1
+            if col >= cols then col, y = 0, y + CELL_H end
             b:ClearAllPoints()
             b:SetPoint("TOPLEFT", gsheet, "TOPLEFT", b.px, b.py)
             b.text:SetText(ns:ThemeName(key, "short"))
@@ -148,14 +206,20 @@ local function BuildLook(page)
             ShowSwatch(b.swatch, key)
             b.picked = (key == picker.picked)
             b.ring:SetShown(key == picker.picked)
-            if key == picker.picked then at = i end
+            b.fav:SetShown(ns:IsFavoriteTheme(key))
+            if key == picker.picked then at = -b.py end
             b:Show()
         end
+        if col > 0 then y = y + CELL_H end
         for i = #picker.list + 1, #picker.tiles do picker.tiles[i]:Hide() end
-        grid:SetContentHeight(math.max(1, math.ceil(#picker.list / cols) * CELL_H))
-        if at and picker.scrollTo ~= picker.family then      -- a family just opened: start where the picked tile is
-            picker.scrollTo = picker.family
-            grid:ScrollToShow(math.floor((at - 1) / cols) * CELL_H, CELL_H)
+        for i = heads + 1, #picker.heads do picker.heads[i]:Hide() end
+        picker.headCount = heads
+        grid:SetContentHeight(math.max(1, y))
+        -- a family just opened (or a search, or the grouping changed): start where the picked tile is
+        local view = picker.family .. "|" .. (picker.query or "") .. "|" .. (picker.byColor and "c" or "")
+        if at and picker.scrollTo ~= view then
+            picker.scrollTo = view
+            grid:ScrollToShow(at, CELL_H)
         end
     end
     -- 4 columns at the window's usual width, and one more for each 98 px it is made wider (the preview
@@ -171,6 +235,7 @@ local function BuildLook(page)
         picker.pvW = math.max(PV_MIN, math.min(PV_W, w - picker.gridW - GAP - 8))
         picker.previewX = w - picker.pvW
         grid:SetWidth(picker.gridW)
+        if picker.LayFamilies then picker.LayFamilies() end
         if picker.SizePreview then picker.SizePreview(picker.pvW) end
         picker.pv:ClearAllPoints()
         picker.pv:SetPoint("TOPLEFT", page, "TOPLEFT", picker.previewX, -TOP)
@@ -182,7 +247,7 @@ local function BuildLook(page)
     -- the family control
     local function ShowFamily(which)
         picker.family = which
-        picker.Draw()
+        picker.Search("")                                    -- (14.0: a family's button leaves the search; it draws)
     end
     for i, def in ipairs(FAMILIES) do
         local b = Choice(def[2], 110, function() ShowFamily(def[1]) end)
@@ -190,6 +255,96 @@ local function BuildLook(page)
         familyButtons[def[1]] = b
     end
     picker.familyButtons = familyButtons
+    -- (14.0) the buttons that show stand side by side, no gaps, and narrow together when the card is narrow
+    local familyShown = { GLASS = true, FANTASY = true, CELESTIAL = true }
+    picker.familyShown = familyShown
+    function picker.LayFamilies()
+        local n = 0
+        for _, def in ipairs(FAMILIES) do if familyShown[def[1]] then n = n + 1 end end
+        local bw = math.max(60, math.min(110, math.floor((picker.width - (n - 1) * 6) / math.max(1, n))))
+        local x = 0
+        for _, def in ipairs(FAMILIES) do
+            local b = familyButtons[def[1]]
+            if familyShown[def[1]] then
+                b:SetWidth(bw)
+                b:ClearAllPoints()
+                b:SetPoint("TOPLEFT", x, 0)
+                x = x + bw + 6
+            end
+        end
+        picker.familyWidth = bw
+    end
+
+    -- (14.0) the second row: a search through every family, and the grouping by color
+    local search = ns:CreateEditBox(page, 220, 24, "Search themes")
+    search:SetPoint("TOPLEFT", 0, -34)
+    picker.searchBox = search
+    local settingBox
+    -- Every theme (your own too) whose name, with its words in brackets, has all the typed words: in your
+    -- language or in English. "" is no search: the family shows again.
+    function picker.Matches(text)
+        local words = {}
+        for w in tostring(text or ""):lower():gmatch("%S+") do words[#words + 1] = w end
+        local out = {}
+        if #words == 0 then return out end
+        for _, key in ipairs(ns.themeOrder) do
+            local t = ns.themes[key]
+            if t then
+                local hay = ns:ThemeName(key):lower() .. "\n" .. tostring(t.name or ""):lower()
+                local all = true
+                for _, w in ipairs(words) do if not hay:find(w, 1, true) then all = false; break end end
+                if all then out[#out + 1] = key end
+            end
+        end
+        return out
+    end
+    function picker.Search(text, fromBox)
+        text = type(text) == "string" and text or ""
+        local q = strtrim(text):lower():gsub("%s+", " ")
+        if not fromBox then                                  -- (asked for by a button or a test: the box says so too)
+            settingBox = true
+            search:SetText(q == "" and "" or text)
+            settingBox = nil
+        end
+        picker.query = q
+        picker.Draw()
+        return picker.list
+    end
+    search:HookScript("OnTextChanged", function(self)
+        if settingBox then return end
+        local t = self:GetText()
+        picker.Search(type(t) == "string" and t or "", true)
+    end)
+    search:HookScript("OnEscapePressed", function() picker.Search("") end)
+    local byColor = Choice("By color", 100, function() picker.ByColor(not picker.byColor) end)
+    byColor:SetPoint("LEFT", search, "RIGHT", 8, 0)
+    O.Tip(byColor, "By color", "Groups the themes shown by the color of their accent: red, orange, gold, green, teal, blue, violet, pink, then the neutral ones.")
+    picker.byColorButton = byColor
+    function picker.ByColor(on)
+        picker.byColor = on and true or false
+        picker.Draw()
+    end
+    -- the list in hue groups (ns.hueOrder), each group in the order it came; and each tile's group
+    local function ByHue(list)
+        local buckets = {}
+        for _, key in ipairs(list) do
+            local hue = ns:ThemeHue(key)
+            buckets[hue] = buckets[hue] or {}
+            table.insert(buckets[hue], key)
+        end
+        local out, hues = {}, {}
+        for _, hue in ipairs(ns.hueOrder) do
+            for _, key in ipairs(buckets[hue] or {}) do out[#out + 1] = key; hues[#out] = hue end
+        end
+        return out, hues
+    end
+    local none = page:CreateFontString(nil, "OVERLAY")           -- (a search that finds nothing says so)
+    ns:Font(none, 12)
+    none:SetPoint("TOPLEFT", grid, "TOPLEFT", 4, -10)
+    none:SetJustifyH("LEFT")
+    ns:Paint(none, "SetTextColor", "faint")
+    none:Hide()
+    picker.none = none
     for _, key in ipairs(ns.themeOrder) do                   -- (a search for a theme's name lands on its family)
         local t = ns.themes[key]
         if t and not t.custom then
@@ -202,7 +357,7 @@ local function BuildLook(page)
 
     -- the preview column: a sample frame in the picked theme's colours, its name, its family's line, the two buttons
     local pv = CreateFrame("Frame", nil, page)
-    pv:SetSize(PV_W, 330)
+    pv:SetSize(PV_W, 360)
     picker.pv = pv
     local sf = CreateFrame("Frame", nil, pv)
     sf:SetSize(PV_W, 104)
@@ -235,6 +390,17 @@ local function BuildLook(page)
         S.studs[k] = d
     end
     picker.sample = S
+    -- (14.0) the star: the picked theme is a favorite (gold) or not (faint, in the theme's text color)
+    local star = CreateFrame("Button", nil, sf)
+    star:SetSize(20, 20)
+    star:SetPoint("TOPRIGHT", sf, "TOPRIGHT", -12, -8)
+    star.icon = star:CreateTexture(nil, "OVERLAY")
+    star.icon:SetTexture(ns.MEDIA .. "sparkle.tga")
+    star.icon:SetAllPoints()
+    star:SetScript("OnClick", function() picker.Favorite(picker.picked) end)
+    star:HookScript("OnClick", function() ns.UISound("IG_MAINMENU_OPTION") end)
+    O.Tip(star, "Favorite", "Click to add this theme to your favorites, or to take it off again. A right-click on a tile does the same.")
+    picker.star = star
 
     local pvName = pv:CreateFontString(nil, "OVERLAY")
     ns:Font(pvName, 16, true)
@@ -276,7 +442,7 @@ local function BuildLook(page)
         picker.family = GroupOf(t)
         picker.picked = key
         picker.scrollTo = nil
-        picker.Draw()
+        picker.Search("")                                    -- (14.0: out of a search, into the theme's family; it draws)
     end
     picker.Visit = Visit
     local like = ns:CreateButton(pv, "More like this", math.floor((PV_W - 6) / 2), 24, function()
@@ -291,11 +457,16 @@ local function BuildLook(page)
     local shuffle = ns:CreateButton(pv, "Surprise me", math.floor((PV_W - 6) / 2), 24, function() picker.Shuffle() end)
     shuffle:SetPoint("LEFT", like, "RIGHT", 6, 0)
     picker.like, picker.shuffle = like, shuffle
+    -- (14.0) "Back to <theme>": the theme in use before the last change, once there is one
+    local back = ns:CreateButton(pv, "", PV_W, 24, function() picker.Back() end)
+    back:SetPoint("TOPLEFT", like, "BOTTOMLEFT", 0, -8)
+    back:Hide()
+    picker.back = back
     -- the column's width: the sample frame's bars and the lines and buttons under it follow it
     function picker.SizePreview(pw)
         pv:SetWidth(pw); sf:SetWidth(pw)
         pvName:SetWidth(pw); pvDesc:SetWidth(pw)
-        use:SetWidth(pw); own:SetWidth(pw)
+        use:SetWidth(pw); own:SetWidth(pw); back:SetWidth(pw)
         like:SetWidth(math.floor((pw - 6) / 2)); shuffle:SetWidth(math.floor((pw - 6) / 2))
         local bar = math.max(60, pw - 64 - 22)
         S.hpBack:SetWidth(bar); S.hp:SetWidth(math.floor(bar * 0.72))
@@ -333,6 +504,8 @@ local function BuildLook(page)
         pvDesc:SetText(picker.descText)
         S.panel, S.rim, S.key = c.bg, c.border, key
         pvNow:SetText(key == (ns.db.theme or "SMOKE") and ns:Tr("In use now") or "")
+        picker.starOn = ns:IsFavoriteTheme(picker.picked)
+        if picker.starOn then star.icon:SetVertexColor(1, 0.82, 0.25, 1) else star.icon:SetVertexColor(c.text[1], c.text[2], c.text[3], 0.35) end
         picker.UseLabel()
     end
     picker.Preview = Preview
@@ -352,8 +525,8 @@ local function BuildLook(page)
     -- everything that changes with the family, the theme in use or the colours
     function picker.Draw()
         local mine = {}
-        local recent, seasonal = {}, {}
-        local lists = { GLASS = {}, FANTASY = {}, CELESTIAL = {}, MINE = mine, RECENT = recent, SEASON = seasonal }
+        local recent, seasonal, favorite = {}, {}, {}
+        local lists = { GLASS = {}, FANTASY = {}, CELESTIAL = {}, MINE = mine, RECENT = recent, SEASON = seasonal, FAVORITE = favorite }
         for _, key in ipairs(ns.themeOrder) do
             local t = ns.themes[key]
             if t then table.insert(lists[GroupOf(t)], key) end
@@ -362,15 +535,32 @@ local function BuildLook(page)
         for _, key in ipairs(type(ns.db.recentThemes) == "table" and ns.db.recentThemes or {}) do
             if ns.themes[key] then recent[#recent + 1] = key end
         end
+        for _, key in ipairs(type(ns.db.favoriteThemes) == "table" and ns.db.favoriteThemes or {}) do     -- (14.0)
+            if ns.themes[key] then favorite[#favorite + 1] = key end
+        end
         if picker.family == "MINE" and #mine == 0 then picker.family = "GLASS" end
         if picker.family == "RECENT" and #recent == 0 then picker.family = "GLASS" end
+        if picker.family == "FAVORITE" and #favorite == 0 then picker.family = "GLASS" end
+        local query = picker.query or ""                     -- (14.0) a search looks through every family; none is marked meanwhile
+        familyShown.MINE, familyShown.RECENT, familyShown.FAVORITE, familyShown.SEASON = #mine > 0, #recent > 0, #favorite > 0, true
         for _, def in ipairs(FAMILIES) do
             local b = familyButtons[def[1]]
-            Mark(b, def[1] == picker.family)
-            if def[1] == "MINE" then b:SetShown(#mine > 0) end
-            if def[1] == "RECENT" then b:SetShown(#recent > 0) end
+            Mark(b, query == "" and def[1] == picker.family)
+            if def[1] == "MINE" or def[1] == "RECENT" or def[1] == "FAVORITE" then b:SetShown(familyShown[def[1]]) end
         end
-        picker.list = lists[picker.family]
+        picker.LayFamilies()
+        local list = (query ~= "") and picker.Matches(query) or lists[picker.family]
+        picker.hues = nil
+        if picker.byColor then list, picker.hues = ByHue(list) end      -- (14.0)
+        picker.list = list
+        Mark(byColor, picker.byColor)
+        none:SetText((query ~= "" and #list == 0) and format(ns:Tr("No theme matches \"%s\"."), query) or "")
+        picker.noneShown = (query ~= "" and #list == 0)
+        none:SetShown(picker.noneShown)
+        local before = ns:ThemeBefore()
+        if before then back.text:SetText(format(ns:Tr("Back to %s"), ns:ThemeName(before, "short"))) end
+        back:SetShown(before ~= nil)
+        picker.backKey = before
         if not (picker.picked and ns.themes[picker.picked]) then picker.picked = ns.db.theme or "SMOKE" end
         Place()
         Preview()

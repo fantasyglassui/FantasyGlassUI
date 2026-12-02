@@ -350,6 +350,8 @@ ns.defaults = {
     moveWindows      = true,        -- the game's own windows can be dragged, and open where they were left
     windowPos        = {},          -- where: [window name] = { point, relative point, x, y }
     recentThemes     = {},          -- (14.0) the themes last put to use, newest first (the picker's Recent)
+    favoriteThemes   = {},          -- (14.0) the themes you starred, in the order you starred them (the picker's Favorites)
+    themeBefore      = {},          -- (14.0) { theme, accent } in use before the last theme change ("Back to ...", /fgui theme back)
     chatClassColors  = true,        -- player names in chat take their class color
     repFollow        = false,       -- the reputation bar follows the faction you last gained with
     trainAll         = true,        -- a "Learn all" button at trainers
@@ -1405,6 +1407,84 @@ function ns.NoteRecentTheme(key)
     table.insert(list, 1, key)
     for i = #list, 9, -1 do list[i] = nil end
     ns.db.recentThemes = list
+end
+
+-- 14.0 (the picker's Favorites): a list of theme keys, like the recent ones but kept until taken off.
+function ns:IsFavoriteTheme(key)
+    local list = ns.db and ns.db.favoriteThemes
+    if type(list) ~= "table" then return false end
+    for _, k in ipairs(list) do if k == key then return true end end
+    return false
+end
+-- Stars a theme, or takes its star off again. Returns true when it is a favourite now.
+function ns:ToggleFavoriteTheme(key)
+    if not (ns.db and type(key) == "string" and ns.themes[key]) then return false end
+    local list = type(ns.db.favoriteThemes) == "table" and ns.db.favoriteThemes or {}
+    ns.db.favoriteThemes = list
+    for i = #list, 1, -1 do
+        if list[i] == key then table.remove(list, i); return false end
+    end
+    list[#list + 1] = key
+    return true
+end
+
+-- 14.0 (the picker's "By color"): the hue group of a colour, as tests/theme_quality.py sorts accents.
+ns.hueOrder = { "red", "orange", "gold", "green", "teal", "blue", "violet", "pink", "neutral" }
+ns.hueNames = { red = "Red", orange = "Orange", gold = "Gold", green = "Green", teal = "Teal", blue = "Blue",
+                violet = "Violet", pink = "Pink", neutral = "Neutral" }
+function ns.HueGroup(c)
+    if type(c) ~= "table" then return "neutral" end
+    local r, g, b = tonumber(c[1]) or 0, tonumber(c[2]) or 0, tonumber(c[3]) or 0
+    local hi, lo = math.max(r, g, b), math.min(r, g, b)
+    local d, sum = hi - lo, hi + lo
+    if d < 0.15 then return "neutral" end
+    local sat = (sum <= 1) and (d / sum) or (d / (2 - sum))
+    if sat < 0.25 then return "neutral" end
+    local h
+    if hi == r then h = ((g - b) / d) % 6 elseif hi == g then h = (b - r) / d + 2 else h = (r - g) / d + 4 end
+    h = h * 60
+    if h < 15 or h >= 340 then return "red" end
+    if h < 35 then return "orange" end
+    if h < 55 then return "gold" end
+    if h < 150 then return "green" end
+    if h < 195 then return "teal" end
+    if h < 245 then return "blue" end
+    if h < 290 then return "violet" end
+    return "pink"
+end
+function ns:ThemeHue(key)
+    local c = ns:ThemeColors(key)
+    return ns.HueGroup(c and c.accent)
+end
+
+-- 14.0: put a theme on, as the picker's "Use this theme" does (and /fgui theme <name>): the theme and its
+-- accent, noted as recent and as the theme to come home to. The theme it replaces is kept for "Back".
+-- `accent`: one to put on instead of the theme's own (going back). Returns what Retheme does: false when
+-- a /reload is still needed (Retheme says so), nil for a theme that does not exist.
+function ns:UseTheme(key, accent)
+    local t = key and ns.themes[key]
+    if not (t and ns.db) then return nil end
+    local was = ns.db.theme or "SMOKE"
+    if was ~= key then ns.db.themeBefore = { was, ns.db.accent } end
+    ns.db.theme = key
+    ns.db.accent = accent or t.accent or ns.db.accent
+    ns.NoteRecentTheme(key)
+    if ns.NoteHomeTheme then ns:NoteHomeTheme() end
+    return ns:Retheme()
+end
+-- The theme "Back" would return to, or nil (none yet, deleted since, or the one in use).
+function ns:ThemeBefore()
+    local b = ns.db and ns.db.themeBefore
+    local key = type(b) == "table" and b[1]
+    if type(key) == "string" and ns.themes[key] and key ~= (ns.db.theme or "SMOKE") then return key, b[2] end
+    return nil
+end
+-- Back to it (a second time comes forward again). Returns its key, and what UseTheme returned.
+function ns:ThemeBack()
+    local key, accent = ns:ThemeBefore()
+    if not key then return nil end
+    if type(accent) ~= "string" then accent = nil end
+    return key, ns:UseTheme(key, accent)
 end
 
 function ns:BuildPalette()
@@ -2741,6 +2821,84 @@ function ns.ClosestCommand(word, lines)
     return best
 end
 
+-- 14.0: /fgui theme <name>. The theme a typed name means: its short name in your language or in English
+-- ("smoke"), with its family in front where two families share one ("glass high contrast"), or its key.
+-- One theme: its key. A name that fits several, or only nearly fits: nil and the closest few (five at most).
+local function ThemeWords(s)
+    s = tostring(s or ""):lower():gsub("：", " "):gsub(":", " "):gsub("%s+", " ")
+    return (s:gsub("^ ", ""):gsub(" $", ""))
+end
+local function ThemePlain(name)                                 -- "Glass: Smoke (dark gray)" -> "Glass: Smoke"
+    return (tostring(name):gsub("%s*%(.-%)%s*$", ""):gsub("%s*（.-）%s*$", ""))
+end
+function ns:ThemeByName(text)
+    local q = ThemeWords(text)
+    if q == "" then return nil, {} end
+    local exact, starts, holds, near = {}, {}, {}, {}
+    for _, key in ipairs(ns.themeOrder) do
+        local t = ns.themes[key]
+        if t then
+            local names = { ThemeWords(ns:ThemeName(key, "short")), ThemeWords(ns:ThemeName(key, "plain")) }
+            if not t.custom then
+                local plain = ThemePlain(t.name)
+                names[3], names[4] = ThemeWords(plain:match("^[^:]-:%s*(.+)$") or plain), ThemeWords(plain)
+            end
+            local how
+            for i, n in ipairs(names) do
+                local short = (i % 2 == 1)
+                if n == q then how = 1; break end
+                if n:sub(1, #q) == q then how = math.min(how or 9, 2)
+                elseif short and (" " .. n):find(" " .. q, 1, true) then how = math.min(how or 9, 3)      -- (a later word starts so)
+                elseif short and #q >= 3 and math.abs(#n - #q) <= 2 and Distance(q, n) <= ((#q >= 5) and 2 or 1) then how = math.min(how or 9, 4) end
+            end
+            if key:lower() == q then how = 1 end
+            if how == 1 then exact[#exact + 1] = key elseif how == 2 then starts[#starts + 1] = key
+            elseif how == 3 then holds[#holds + 1] = key elseif how == 4 then near[#near + 1] = key end
+        end
+    end
+    if #exact == 1 then return exact[1] end
+    if #exact == 0 and #starts == 1 then return starts[1] end           -- ("smo": only Smoke starts so)
+    if #exact == 0 and #starts == 0 and #holds == 1 then return holds[1] end   -- ("grove": only Moonlit Grove has that word)
+    local few = {}
+    for _, list in ipairs({ exact, starts, holds, near }) do
+        for _, key in ipairs(list) do if #few < 5 then few[#few + 1] = key end end
+    end
+    return nil, few
+end
+-- /fgui theme <name>, /fgui theme back. (/fgui theme alone opens the Look page.) Returns the theme put on.
+function ns:ThemeCommand(text)
+    text = ns.Trim(text or "")
+    if text == "" then ns:ToggleConfig("look"); return nil end
+    if InCombatLockdown and InCombatLockdown() then ns:Print("Not during a fight."); return nil end
+    local key
+    if text:lower() == "back" then
+        key = ns:ThemeBack()
+        if not key then ns:Print("There is no earlier theme to go back to."); return nil end
+    else
+        local few
+        key, few = ns:ThemeByName(text)
+        if not key then
+            if #few == 0 then
+                ns:Print("No theme is called \"%s\". |cffffff00/fgui theme|r alone opens the picker.", text)
+            else
+                local names = {}
+                for i, k in ipairs(few) do names[i] = ns:ThemeName(k, "plain") end
+                ns:Print("\"%s\" is not one theme's name. The closest: %s", text, table.concat(names, ", "))
+            end
+            return nil
+        end
+        if key == (ns.db.theme or "SMOKE") then
+            ns:Print("%s is the theme in use.", ns:ThemeName(key, "plain"))
+            return key
+        end
+        ns:UseTheme(key)
+    end
+    ns:Print("Theme: %s. |cffffff00/fgui theme back|r returns to the one before.", ns:ThemeName(key, "plain"))
+    local page = ns.lookPage                                    -- (the picker, if it is open, follows)
+    if page and type(page.Refresh) == "function" then pcall(page.Refresh) end
+    return key
+end
+
 ns.helpLines = {
     { "Everyday" },
     { "/fgui", "open the options (or use the minimap button)" },
@@ -2751,6 +2909,7 @@ ns.helpLines = {
     { "/fgui tools", "the settings at Tools: every window, and things to do once" },
     { "/fgui toolmenu", "every tool window in one small panel (also \"Tools\" on the Menu button)" },
     { "/fgui bars", "Frames and bars: each action bar's size, opacity, when it shows, rows and spacing" },
+    { "/fgui theme <name>", "switch to that theme by its name; \"back\" returns to the one before, and alone it opens the picker" },
     { "/fgui bind", "keybind mode: hover an action button and press a key" },
     { "/fgui keys", "every action bar with its keys (or hold the key you bind for it)" },
     { "/fgui gallery", "whole screen layouts to choose from, each with a picture" },
@@ -2982,6 +3141,7 @@ ns.toolCommands = {
         if not ns:ReadyReport() then ns:Print("Not during a fight: the game hides buffs from add-ons until it is over.") end end,
     remind = function(t) ns:ListCommand("remindBuffs", t, "Missing buff reminder") end,
     hidebuff = function(t) ns:ListCommand("auraHide", t, "Hidden buffs") end,
+    theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
     heard = function() ns:ShowHeard() end,
