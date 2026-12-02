@@ -19,7 +19,8 @@ local function tick(_, elapsed)
     -- Jobs added by a callback update nextDue in Every itself.
 end
 function ns:Every(seconds, label, fn)
-    assert(type(seconds) == "number" and seconds > 0 and seconds < math.huge and type(fn) == "function", "invalid periodic callback")
+    -- (0 seconds: every frame, as the old timer did; the planner's own tick asks for that)
+    assert(type(seconds) == "number" and seconds >= 0 and seconds < math.huge and type(fn) == "function", "invalid periodic callback")
     local j = { every = seconds, due = clock + seconds, fn = ns:Guard(label, fn) }
     jobs[#jobs + 1] = j
     if j.due < nextDue then nextDue = j.due end
