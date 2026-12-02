@@ -6896,7 +6896,8 @@ try("10.0: chat, characters and the rest", function()
     local sorted, total = ns.AddonLines({ { name = "B", kb = 100 }, { name = "A", kb = 3000 } })
     if sorted[1].name ~= "A" or total ~= 3100 or ns.Memory(3000) ~= "2.9 MB" or ns.Memory(100) ~= "100 KB" then error("add-on memory list") end
     -- every tool command has its function, and runs
-    local keepStream = ns.db.streamerMode                    -- (/fgui streamer is one of them: it switches Streamer mode on)
+    -- (/fgui streamer and /fgui contrast are among them: they switch Streamer mode and the high-contrast theme on)
+    local keepStream, keepTheme, keepAccent = ns.db.streamerMode, ns.db.theme, ns.db.accent
     for word in pairs(ns.toolCommands) do
         if word ~= "resetinstances" and word ~= "deposit" and word ~= "spec" and word ~= "mount" then
             local before = #printed
@@ -6905,6 +6906,7 @@ try("10.0: chat, characters and the rest", function()
         end
     end
     ns.db.streamerMode = keepStream
+    if ns.db.theme ~= keepTheme or ns.db.accent ~= keepAccent then ns.db.theme, ns.db.accent = keepTheme, keepAccent; ns:Retheme() end
     if ns:ToolCommand("nonsense", "nonsense") then error("an unknown word is not a tool command") end
     ns:ClearWaypoint(true)
     for _, key in ipairs({ "Notes", "Recent", "Rolls", "Lockouts", "Gold", "Trades", "Loot", "Todo", "Addons", "TestList" }) do
