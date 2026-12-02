@@ -1,10 +1,33 @@
 // Themes: the gallery, the chosen theme, wearing one on the site, and the theme maker (moved from the old long page).
-// Links: /themes/?theme=celestial-polaris opens a theme, /themes/?code=SUIT1!...#maker opens a made one.
+// (14.0) One search across the families, a Seasonal group, the themes arranged by the color of their accent, and
+// two themes side by side.
+// Links: /themes/?theme=celestial-polaris opens a theme (&vs=glass-frost puts a second beside it),
+// /themes/?code=SUIT1!...#maker opens a made one.
 (function () {
   "use strict";
   var FG = window.FG, $ = FG.$, esc = FG.esc, L = FG.L, F = FG.F, reduce = FG.reduce;
   var THEMES = window.FG_THEMES || [];
-  var fam = "All", chosenIdx = 0;
+  var fam = "All", chosenIdx = 0, query = "", byColor = false, vsA = -1, vsB = -1, picking = false;
+  // (14.0) the holiday themes, by name: the Seasonal group, as in the game's picker
+  var SEASON = { "Love is in the Air": 1, "Darkmoon Faire": 1, "Hallow's End": 1, "Winter Veil": 1, "Brewfest": 1, "Lunar Festival": 1, "Midsummer": 1 };
+  // (14.0) a theme's color group, from its accent: the same sum as hue_group in tests/theme_quality.py
+  var HUES = ["Red", "Orange", "Golden", "Green", "Teal", "Blue", "Violet", "Pink", "Neutral", "Class color"];
+  function hueOf(t) {
+    if (!t.ac) return "Class color";
+    var n = parseInt(t.ac.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2;
+    var sat = d === 0 ? 0 : (l <= 0.5 ? d / (mx + mn) : d / (2 - mx - mn));
+    if (sat < 0.25 || d < 0.15) return "Neutral";
+    var h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h *= 60; if (h < 0) h += 360;
+    var lim = [[15, "Red"], [35, "Orange"], [55, "Golden"], [150, "Green"], [195, "Teal"], [245, "Blue"], [290, "Violet"], [340, "Pink"], [361, "Red"]];
+    for (var i = 0; i < lim.length; i++) if (h < lim[i][0]) return lim[i][1];
+    return "Red";
+  }
+  function hueWord(k) { return { Red: L("Red"), Orange: L("Orange"), Golden: L("Golden"), Green: L("Green"), Teal: L("Teal"), Blue: L("Blue"), Violet: L("Violet"), Pink: L("Pink"), Neutral: L("Neutral"), "Class color": L("Class color") }[k]; }
+  // how far apart two colors are in brightness (the 1 to 21 the add-on's own themes are measured by)
+  function lum(hex) { var n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255].map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce(function (a, v, i) { return a + v * [0.2126, 0.7152, 0.0722][i]; }, 0); }
+  function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
   var CLASS = "linear-gradient(135deg,#c79c6e,#f58cba,#abd473,#3fc7eb,#8787ed,#fff569,#ff7d0a,#0070de)";
   function pane(t) {
     var bg = t.bg || "#151a2c", bd = t.bd || "#4a4f63", ac = t.ac || "#f0c66b", tx = t.tx || "#e7e9f4";
@@ -22,11 +45,19 @@
   function hexA(hex, a) { var n = parseInt(hex.slice(1), 16); return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")"; }
   function shade(hex, f) { var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; var k = 1 + f; return "rgb(" + Math.round(r * k) + "," + Math.round(g * k) + "," + Math.round(b * k) + ")"; }
   var themesAll = false, PER = (window.matchMedia && window.matchMedia("(max-width: 600px)").matches) ? 4 : 6;
+  function matches(t) {
+    if (fam === "Seasonal" ? !SEASON[t.n] : (fam !== "All" && t.f !== fam)) return false;
+    if (!query) return true;
+    var h = hueOf(t);
+    var hay = [t.n, t.d || "", L(t.d || ""), t.f, L(t.f), h, hueWord(h), SEASON[t.n] ? "Seasonal " + L("Seasonal") : ""].join(" ").toLowerCase();
+    return query.split(/\s+/).every(function (w) { return hay.indexOf(w) !== -1; });
+  }
+  function whole() { return themesAll || fam !== "All" || query || byColor; }       // (not just a row from each family)
   function list() {
     var seen = {};
     return THEMES.map(function (t, i) { return { t: t, i: i }; }).filter(function (e) {
-      if (fam !== "All" && e.t.f !== fam) return false;
-      if (themesAll || fam !== "All") return true;
+      if (!matches(e.t)) return false;
+      if (whole()) return true;
       seen[e.t.f] = (seen[e.t.f] || 0) + 1;                     // a row from each family to start
       return seen[e.t.f] <= PER || e.i === chosenIdx;
     });
@@ -36,23 +67,74 @@
     var about = { Glass: "See-through panes with soft shadows and a bright top edge.", Fantasy: "Solid panels with a dark rim, a grain and gold corner ornaments.", Celestial: "A moving night sky with twinkling stars, a breathing horizon and now and then a shooting star." }[t.f];
     var d = t.d ? L(t.d) : "";
     $("chosen").innerHTML = pane(t) + '<div><div class="eyebrow">' + esc(L(t.f)) + '</div><h3>' + esc(t.n) + '</h3><p>' + esc(d ? d.charAt(0).toUpperCase() + d.slice(1) + ". " : "") + esc(L(about)) + '</p><p>' + F("In the game: %s, then the %s row.", "<code>/fgui look</code>", esc(L(t.f))) + '</p>' +
-      (t.bg ? '<div class="acts"><button class="btn" type="button" id="wear">' + L("Wear it on this page") + '</button><button class="btn line" type="button" id="tweak">' + L("Change its colors") + '</button><button class="btn line" type="button" id="tlink">' + L("Copy a link") + '</button></div>' : '<p>' + L("This one takes your class color, so it looks different for every class.") + '</p>') + '</div>';
+      (t.bg ? '' : '<p>' + L("This one takes your class color, so it looks different for every class.") + '</p>') +
+      '<div class="acts">' + (t.bg ? '<button class="btn" type="button" id="wear">' + L("Wear it on this page") + '</button><button class="btn line" type="button" id="tweak">' + L("Change its colors") + '</button><button class="btn line" type="button" id="tlink">' + L("Copy a link") + '</button>' : '') +
+      '<button class="btn line" type="button" id="tvs">' + L("Compare") + '</button></div></div>';
   }
   function drawGallery() {
-    var fams = ["All", "Glass", "Fantasy", "Celestial"];
+    var fams = ["All", "Glass", "Fantasy", "Celestial", "Seasonal"];
     $("tfilters").innerHTML = fams.map(function (f) {
-      var n = f === "All" ? THEMES.length : THEMES.filter(function (t) { return t.f === f; }).length;
-      return '<button class="chip cut" type="button" data-f="' + f + '" aria-pressed="' + (f === fam) + '">' + esc(L(f)) + '<span>' + n + '</span></button>';
+      var n = f === "All" ? THEMES.length : THEMES.filter(function (t) { return f === "Seasonal" ? SEASON[t.n] : t.f === f; }).length;
+      return '<button class="chip cut" type="button" data-f="' + f + '" aria-pressed="' + (f === fam) + '">' + esc(f === "Seasonal" ? L("Seasonal") : L(f)) + '<span>' + n + '</span></button>';
     }).join("");
-    $("gallery").innerHTML = list().map(function (e) {
-      return '<button class="tcard" type="button" data-i="' + e.i + '" aria-pressed="' + (e.i === chosenIdx) + '">' + pane(e.t) + '<span class="tn">' + esc(e.t.n) + '</span><span class="td">' + esc(L(e.t.d || e.t.f)) + "</span></button>";
+    $("tgroup").innerHTML = '<button class="chip cut" type="button" data-g="0" aria-pressed="' + !byColor + '">' + esc(L("By family")) + '</button><button class="chip cut" type="button" data-g="1" aria-pressed="' + byColor + '">' + esc(L("By color")) + "</button>";
+    function card(e) {
+      var side = e.i === vsA || e.i === vsB;
+      return '<button class="tcard' + (side ? " side" : "") + '" type="button" data-i="' + e.i + '" aria-pressed="' + (e.i === chosenIdx) + '">' + pane(e.t) + '<span class="tn">' + esc(e.t.n) + '</span><span class="td">' + esc(L(e.t.d || e.t.f)) + "</span></button>";
+    }
+    var shown = list(), html;
+    if (!shown.length) html = '<p class="count">' + esc(F("No theme matches “%s”.", $("tsearch").value.trim())) + "</p>";
+    else if (byColor) html = HUES.map(function (h) {
+      var g = shown.filter(function (e) { return hueOf(e.t) === h; });
+      return g.length ? '<section class="tgroup"><h3>' + esc(hueWord(h)) + " <small>" + g.length + '</small></h3><div class="gallery">' + g.map(card).join("") + "</div></section>" : "";
     }).join("");
-    $("tmore").hidden = themesAll || fam !== "All";
+    else html = '<div class="gallery">' + shown.map(card).join("") + "</div>";
+    $("gallery").innerHTML = html;
+    $("gallery").classList.toggle("picking", picking);
+    $("tcount").textContent = shown.length < THEMES.length ? F("%d of %d themes", shown.length, THEMES.length) : F("%d themes", THEMES.length);
+    $("tmore").hidden = !!whole();
     $("tmore").textContent = F("Show all %d themes", THEMES.length);
   }
   $("tfilters").addEventListener("click", function (ev) { var b = ev.target.closest("[data-f]"); if (!b) return; fam = b.getAttribute("data-f"); drawGallery(); });
+  $("tgroup").addEventListener("click", function (ev) { var b = ev.target.closest("[data-g]"); if (!b) return; byColor = b.getAttribute("data-g") === "1"; drawGallery(); });
+  // the search goes across every family: typing puts the family back to All (a family picked after that narrows it)
+  $("tsearch").addEventListener("input", function () { var q = this.value.trim().toLowerCase(); if (q && !query) fam = "All"; query = q; drawGallery(); });
+  // (14.0) two themes side by side: Compare keeps the chosen one, and the next one picked stands beside it
+  function swatches(t) {
+    if (!t.bg) return '<p class="vs-note">' + L("This one takes your class color, so it looks different for every class.") + "</p>";
+    return '<ul class="sw">' + [["Panel", L("Panel"), t.bg], ["Rim", L("Rim"), t.bd], ["Accent", L("Accent"), t.ac], ["Lettering", L("Lettering"), t.tx]].map(function (r) {
+      return '<li><i style="background:' + r[2] + '"></i><b>' + esc(r[1]) + "</b><code>" + r[2].toUpperCase() + "</code></li>";
+    }).join("") + '</ul><p class="vs-note">' + esc(F("Words on the panel: %s:1", contrast(t.tx, t.bg).toFixed(1))) + "</p>";
+  }
+  function drawVs() {
+    var box = $("vs"), a = THEMES[vsA], b = THEMES[vsB];
+    box.hidden = !a; if (!a) return;
+    function side(t, i) {
+      return '<div class="vs-side">' + pane(t) + '<div class="eyebrow">' + esc(L(t.f)) + " · " + esc(hueWord(hueOf(t))) + "</div><h3>" + esc(t.n) + "</h3>" + (t.d ? '<p class="vs-d">' + esc(L(t.d)) + "</p>" : "") + swatches(t) +
+        (t.bg ? '<button class="btn line small" type="button" data-wear="' + i + '">' + L("Wear it on this page") + "</button>" : "") + "</div>";
+    }
+    box.innerHTML = '<div class="vs-head"><h2>' + L("Side by side") + '</h2><button class="btn line small" type="button" id="vsstop">' + L("Stop comparing") + "</button></div>" +
+      '<div class="vs-grid">' + side(a, vsA) + (b ? side(b, vsB) : '<div class="vs-side vs-empty"><p>' + L("Now pick a second theme from the list below.") + "</p></div>") + "</div>" +
+      (b ? '<div class="acts"><button class="btn line small" type="button" id="vsnext">' + L("Pick another") + '</button><button class="btn line small" type="button" id="vslink">' + L("Copy a link to this pair") + "</button></div>" : "");
+  }
+  $("vs").addEventListener("click", function (ev) {
+    var w = ev.target.closest("[data-wear]"), b;
+    if (w) return wear(THEMES[+w.getAttribute("data-wear")]);
+    if (ev.target.closest("#vsstop")) { vsA = vsB = -1; picking = false; drawVs(); drawGallery(); return; }
+    if (ev.target.closest("#vsnext")) { vsB = -1; picking = true; drawVs(); drawGallery(); return; }
+    b = ev.target.closest("#vslink");
+    if (b) copyLink(b, pageUrl() + "?theme=" + slug(THEMES[vsA]) + "&vs=" + slug(THEMES[vsB]), "Copy a link to this pair");
+  });
+  $("chosen").addEventListener("click", function (ev) {
+    if (!ev.target.closest("#tvs")) return;
+    vsA = chosenIdx; vsB = -1; picking = true; drawVs(); drawGallery();
+  });
   $("gallery").addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-i]"); if (!b) return;
+    if (picking && +b.getAttribute("data-i") !== vsA) {
+      vsB = +b.getAttribute("data-i"); picking = false; drawVs(); drawGallery();
+      $("vs").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); return;
+    }
     chosenIdx = +b.getAttribute("data-i"); drawChosen(); drawGallery();
     var c = $("chosen"); if (c.getBoundingClientRect().top < 60) c.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   });
@@ -111,6 +193,11 @@
     $("mkfam").innerHTML = ["Glass", "Fantasy", "Celestial"].map(function (f) { return '<button class="chip cut" type="button" data-mf="' + f + '" aria-pressed="' + (f === mk.f) + '">' + L(f) + "</button>"; }).join("");
     ["panel", "rim", "accent"].forEach(function (k) { $("mk" + k).value = mk[k]; $("mk" + k + "hex").textContent = mk[k].toUpperCase(); });
     $("mkcode").value = makerCode();
+    // (14.0) the two numbers the add-on's own themes are held to: words 7:1, rim 2.5:1 (see the gallery's guide)
+    var mt = makerTheme(), cw = contrast(mt.tx, mt.bg), cr = contrast(mt.bd, mt.bg), low = cw < 7 || cr < 2.5;
+    $("mkcheck").innerHTML = esc(F("Words on the panel: %s:1", cw.toFixed(1))) + " · " + esc(F("Rim against the panel: %s:1", cr.toFixed(1))) +
+      (low ? '<b class="low">' + esc(L("Hard to read: our own themes keep words at 7:1 and the rim at 2.5:1 or more.")) + "</b>" : "");
+    $("mkcheck").classList.toggle("low", low);
   }
   ["panel", "rim", "accent"].forEach(function (k) { $("mk" + k).addEventListener("input", function () { mk[k] = this.value; drawMaker(); }); });
   $("mkname").addEventListener("input", function () { mk.name = this.value; drawMaker(); });
@@ -168,11 +255,12 @@
   drawChosen(); drawGallery();
 
   (function openLink() {
-    var q = location.search, m = /[?&]theme=([a-z0-9-]+)/.exec(q), c = /[?&]code=([^&#]+)/.exec(q), go = null;
+    var q = location.search, m = /[?&]theme=([a-z0-9-]+)/.exec(q), c = /[?&]code=([^&#]+)/.exec(q), v = /[?&]vs=([a-z0-9-]+)/.exec(q), go = null;
     if (m) for (var i = 0; i < THEMES.length; i++) if (slug(THEMES[i]) === m[1]) { chosenIdx = i; fam = "All"; go = "themes"; }
+    if (m && v && go) for (var n = 0; n < THEMES.length; n++) if (slug(THEMES[n]) === v[1] && n !== chosenIdx) { vsA = chosenIdx; vsB = n; drawVs(); }
     if (c) { var code = ""; try { code = decodeURIComponent(c[1]); } catch (e) {} if (code) { $("mkin").value = code; if (loadCode(code)) go = "maker"; } }
     if (go) { drawChosen(); drawGallery(); if (go === "maker") setTimeout(function () { var el = $(go); if (el) el.scrollIntoView({ block: "start" }); }, 60); }
   })();
   $("tmore").addEventListener("click", function () { themesAll = true; drawGallery(); });
-  FG.ready(function () { drawChosen(); drawGallery(); drawMaker(); });
+  FG.ready(function () { drawChosen(); drawGallery(); drawMaker(); drawVs(); });
 })();

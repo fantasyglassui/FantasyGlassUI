@@ -72,8 +72,14 @@ function ns.AuraTimed(a)
     return d > 0
 end
 -- How much larger than the rest of its row an icon is drawn: a boss's debuff stands out.
+-- (14.0, idea 147) and an important one a little larger: one the game itself marks to show on every nameplate
+-- (stuns, fears and other crowd control, and the debuffs an encounter wants seen)
+function ns.AuraIsImportant(a) return type(a) == "table" and ns.Is(a.nameplateShowAll, true) end
 function ns.AuraScale(a, debuff, frames)
-    if debuff and ns.StarcutAurasOn(frames ~= false) and ns.AuraIsBoss(a) then return 1.3 end
+    if debuff and ns.StarcutAurasOn(frames ~= false) then
+        if ns.AuraIsBoss(a) then return 1.3 end
+        if ns.AuraIsImportant(a) then return 1.15 end
+    end
     return 1
 end
 
@@ -392,7 +398,7 @@ function ns.FrameRim(owner, bar, why, r, g, b)
     end
     -- something to remove also glows, in its own color
     local glow = rawget(bar, "scDispelGlow")
-    local lit = top == "dispel" and ns.StarcutFrames() and bar.CreateTexture
+    local lit = top == "dispel" and ns.StarcutFrames(bar) and bar.CreateTexture
     if lit and not glow then
         glow = bar:CreateTexture(nil, "BACKGROUND", nil, -8)
         glow:SetTexture(SC .. "bar_glow")
@@ -423,7 +429,7 @@ function ns.RaidDispelLook(b, aura)
         return
     end
     local r, g, bl = ns.DispelRimColor(aura.dispelName)
-    if ns.StarcutFrames() then
+    if ns.StarcutFrames(b) then
         ns.FrameRim(b, b.health, "dispel", r, g, bl)
         if type(box) == "table" and box.Hide then box:Hide() end
     else
@@ -556,7 +562,7 @@ local function Refresh(f)
     end
     local list, n = ns.BadgeList(s, st.opt.max, st.opt.skip, st.list)
     local away = (s.afk and "afk") or (s.dnd and "dnd") or nil
-    local diamond = ns.StarcutFrames() and true or false
+    local diamond = ns.StarcutFrames(f) and true or false
     local sig = table.concat(list, ",") .. "|" .. tostring(away) .. "|" .. tostring(diamond)
     if st.sig ~= sig then
         st.sig = sig

@@ -308,6 +308,7 @@ function ns.RaidStyle(b)
         end
     end
     b.health.scFrame, b.power.scFrame = true, true          -- (14.0: a frame's bars, cut with "Starcut on frames only" too)
+    b.scKind, b.health.scKind, b.power.scKind = "raid", "raid", "raid"   -- (14.0: and with the raid frames' own Starcut switch)
     ns:StarcutStyleBar(b.health, false)
     ns:StarcutStyleBar(b.power, false)
 

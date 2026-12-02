@@ -26,6 +26,12 @@ local groups = {
         { "plateMarks",     "Marks on nameplates" },
         { "starcutGems",    "Starcut gem moments" },
         { "starcutFacetLight", "Starcut facet light" },
+        { "starcutGemsMore", "More status gems under the minimap" },
+        { "starcutOrnaments", "Starcut collar on every theme" },
+        { "starcutGlowAccent", "Starcut bar glow in your accent" },
+        { "starcutRaceArt", "Race art in Starcut diamonds" },
+        { "starcutBadges",  "Level and PvP badges on the diamonds" },
+        { "starcutThreatRing", "Threat light round the diamonds" },
         { "raidFrames",     "Raid frames" },
         { "powerText",      "Resource % on frames & nameplates" },
         { "healthNumbers",  "Health as numbers, not %" },
@@ -176,6 +182,9 @@ local groups = {
         { "colorblindAccent", "Color-blind-safe accent" },
         { "themeOfWeek",    "Theme of the week at login" },
         { "themeDetails",   "Theme details" },
+        { "themeChrome",    "Window chrome by family" },
+        { "modalTint",      "Dim the screen behind questions" },
+        { "themeHideLookalikes", "Hide look-alike themes" },
         { "loginSplash", "Login splash" },
         { "loginLine",   "\"Loaded\" line in chat at login" },
         { "loginBriefing", "Login briefing: what is waiting" },
@@ -183,7 +192,7 @@ local groups = {
         { "milestones",     "Milestones: a notice when one is reached" },
         { "bossGuide",      "Boss guide: abilities from the journal" },
         { "combatTextFont", "Combat text in your lettering" },
-        { "rounded",        "Rounded corners (glass)" },
+        { "rounded",        "Rounded corners (glass and sky)" },
         { "cursorRing",     "Ring round the mouse pointer" },
         { "quietErrors",    "Quieter red error line" },
         { "snapPanels",     "Panels snap to each other" },
@@ -426,6 +435,8 @@ local DESC = {
     plateHealth   = "Shows health on each nameplate's bar: a percentage, or the amount if \"Health as numbers, not %\" is switched on, beside it.",
     ufThemeBars   = "Health and power bars take a little of your theme's color. Red still means an enemy and blue still means mana.",
     ufLowHealth   = "A health bar takes a red wash as it runs low, stronger the lower it gets. It works in a fight too.",
+    starcutOrnaments = "The engraved collar round your Starcut diamond on every theme. Off, only Fantasy themes of runes, stone or metal wear it (Celestial themes keep their constellation either way).",
+    themeHideLookalikes = "The theme picker leaves out eleven themes that look much like another one (Amethyst like Orchid, Deep sea like Ocean, Quiet Night like Moonlight...). None is removed: a theme you use or starred still shows, and /fgui theme finds them all.",
     starcutFramesOnly = "Only your unit, party and raid frames and the nameplates wear the Starcut look. Buttons, bag slots, windows, tooltips and the other bars go back to their plain boxes.",
     starcutCalmFights = "While you fight, the Starcut diamonds stay still: no shine, pulse, flash or heartbeat. They come back once the fight is over.",
     starcutMotion = "Short animations on the Starcut diamonds: a shine across your target's diamond when you pick a new target, a sparkle on a new level, a pulse when a fight starts and a flash on a ready check. \"Reduce motion\" turns them off as well.",
@@ -433,6 +444,11 @@ local DESC = {
     frameBadges   = "Party frames and raid frames show role, raid assistant, ready check, summon, resurrection, another phase, dead and offline as small signs in diamonds, and AFK or DND on a small plate. An offline player's bar turns gray, threat and anything you can remove color the bar's rim, and party frames fade when out of range.",
     plateMarks    = "Your target's nameplate gets a small diamond on each point of its bar and a glow, your focus's a hollow one. Elites and rares wear a gem, the raid marker sits in a diamond, quest mobs get a diamond sign, and the health text gets a dark plate. Friendly nameplates are a little slimmer, pets' shorter, and bar colors lean toward your theme. With the execute line switched on, a notch shows where execute begins.",
     starcutGems = "Small moments on your own Starcut diamond: its gems shine when a rare is near and on rare loot (with a chime when the sound pack is on), a gem drops onto it for a new quest and breaks on a finished one, three small gems circle it while you fight, and money you get counts up beside it (not in Streamer mode). Only what moves stops with \"Reduce motion\" or \"Starcut animations\" off.",
+    starcutGemsMore = "Under Starcut a second row of gems sits under the minimap, and the minimap's panel grows by that row: your best profession (filled as far as its ranks go, its color rising from white to orange), your honor level (filled toward the next, colored by how high it is) and your guild (lit green while others of it are online; the count is in its tooltip).",
+    starcutRaceArt = "A player's Starcut diamond shows the picture of their race instead of their face. Others keep their picture. Not with class emblems chosen as the portrait.",
+    starcutBadges = "The level moves onto a small plate on the lower edge of each Starcut diamond, and crossed swords on its upper edge show a unit flagged for PvP: blue for the Alliance, red for the Horde, gold for a free-for-all.",
+    starcutThreatRing = "A light round the edge of a Starcut diamond while its unit has aggro: amber when it is about to, red when it holds it. On an enemy it is your own threat on it. Nothing shows when the game hides threat in a fight.",
+    starcutGlowAccent = "The soft glow round Starcut health and power bars takes your accent color instead of the bar's own color.",
     starcutFacetLight = "A soft light on the Starcut diamonds where the sun stands by the game's clock: from the left in the morning, overhead at noon, a dimmer moon at night. With animations on it leans toward the mouse pointer when the pointer is near.",
     ufFocusTarget = "A small frame for whatever your focus is targeting, like the target's target frame. It appears only while your focus has a target.",
     chatHighlight = "When someone else says your character's name in say, yell, party, raid, guild or a channel, the name is picked out in a bright color. Whispers are left alone.",
@@ -482,6 +498,8 @@ local DESC = {
     goalsPanel = "A small panel of what you are working towards, with a bar each: reputations (/fgui goal rep <name>), gold on all your characters (/fgui goal gold 10000), a level (/fgui goal level 60), a mount (/fgui goal mount <name>), achievements, your own goals, and items (/fgui goal and a shift-clicked item with a number), counted on all your characters, with where a boss drop drops in its tooltip. A goal reached says so once.",
     combatTextFont = "The numbers that float up in combat use the add-on's lettering. The game reads that font as the world loads, so a change shows after a relog.",
     loginSplash = "As you log in, the add-on's emblem, your character and where you are, for a moment. Click to close it sooner. (The loading screen itself is the game's: add-ons cannot draw over it.)",
+    themeChrome = "Our windows follow the family of your theme: tighter with the title on the left on Glass, wider with the title in the middle on Fantasy and the sky themes. A drag handle in your accent on windows you can move, the game's tabs in the family's style, a picture of the family in an empty list, and a soft shadow at the top or foot of a list when there is more to scroll to.",
+    modalTint = "When the game asks a question in a box (destroy an item, leave the group), the rest of the screen dims a little in your theme's color. Never in a fight.",
     themeDetails = "Small touches drawn in your theme: a metal bevel inside Fantasy rims, an engraved plate or a frosted strip under window titles, a wax seal with ribbons on quest windows and letters, stained or crystal glass on a few Glass themes, and the edges of action buttons.",
     themeByPlace = "Switches to the theme you chose for cities and inns, dungeons, raids or everywhere else, as you travel. Choose them below. Only between themes of the same family.",
     clock12       = "Clocks read 3:05pm instead of 15:05. Takes effect at once. Presets never change this.",
@@ -701,7 +719,7 @@ local DESC = {
     afkScreen     = "While you are away: the interface fades, the camera drifts, and a panel shows session statistics.",
     levelShot     = "Takes a screenshot each time you gain a level.",
     barTexture    = "A texture on health and power bars in your family's material instead of a flat one: frosted on Glass, metal on Fantasy, starlight on Celestial.",
-    rounded       = "Rounded corners on panels and buttons, on glass themes.",
+    rounded       = "Rounded corners on panels and buttons on glass themes, and on the windows of sky themes when Starcut does not cut them. Each theme has its own radius: sharper on bold themes, softer on calm ones.",
     glassFrost    = "Glass panes catch a frost along their two sides, bright at the top and fading away going down, so it never boxes the pane in.",
     themeMotion   = "A little life in the theme: now and then a glint runs along the top of a glass window, and Fantasy corner pieces flicker softly like candlelight. Still in a fight and with Reduce motion. (Celestial's stars have Still sky.)",
     themeFonts    = "Each theme brings a lettering that suits it: modern faces for Glass, book and carved letters for Fantasy, scholarly ones for Celestial. Readable and Dyslexia-friendly lettering are never replaced. Off: the lettering you chose.",
@@ -713,7 +731,7 @@ local DESC = {
 local NO_PRESET = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRank = true, tipLevel = true, tipFaction = true, tipPvP = true, tipHealthBar = true, tipTarget = true, tipRole = true, tipFriend = true, tipHealth = true, tipCombatHide = true,
                     totemBar = true, acceptShared = true, hideRaidManager = true, healthNumbers = true, powerNumbers = true, xpNumbers = true, bagSecMine = true, bagSecUpgrades = true, bagSecSets = true, bagSecBoE = true, bagSecMats = true, bagSecConsumables = true, bagSecRecipes = true,
                     mailButton = true, mailRulesOn = true, mailCloth = true, mailLeather = true, mailOre = true, mailHerbs = true, mailCooking = true, mailElemental = true, mailEnchanting = true, mailGems = true, mailPotions = true,
-                    pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, starcutMotion = true, starcutGems = true, starcutFacetLight = true, starcutCalmFights = true, glassFrost = true, themeMotion = true, themeFonts = true, themeQuality = true, nightMode = true, colorblindAccent = true, themeOfWeek = true, toolWindowsTheme = true, starcutAuras = true, frameBadges = true, plateMarks = true, barEngine = true, fishingMode = true, raidGraphics = true, autoCombatLog = true, combatLogDungeons = true, restockOn = true, talkingHeadHide = true, talkingHeadMove = true, starcutControls = true, starcutMinimap = true,
+                    pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, starcutOrnaments = true, themeHideLookalikes = true, starcutMotion = true, starcutGems = true, starcutFacetLight = true, starcutGemsMore = true, starcutRaceArt = true, starcutBadges = true, starcutThreatRing = true, starcutGlowAccent = true, starcutCalmFights = true, glassFrost = true, themeMotion = true, themeFonts = true, themeQuality = true, nightMode = true, colorblindAccent = true, themeOfWeek = true, toolWindowsTheme = true, starcutAuras = true, frameBadges = true, plateMarks = true, barEngine = true, fishingMode = true, raidGraphics = true, autoCombatLog = true, combatLogDungeons = true, restockOn = true, talkingHeadHide = true, talkingHeadMove = true, starcutControls = true, starcutMinimap = true,
                     chatSpam = true, bossShot = true, barTexture = true, rounded = true, autoQuest = true,       -- look options and anything that acts for you
                     barHotkeys = true, barMacroNames = true, barButtonStates = true, barReadyFlash = true, barTextPlates = true, ufForecast = true, quietErrors = true, snapPanels = true, chatNameSound = true,
                     repFollow = true, gossipOne = true, repairGuild = true, clock12 = true, clockServer = true, tooltipIDs = true,
@@ -778,8 +796,9 @@ local NEEDS = {
     tipPvP = "playerTips", tipHealthBar = "playerTips", tipRole = "playerTips", tipFriend = "playerTips", tipHealth = "playerTips",
     tipCombatHide = "playerTips", tipGuildRank = "tooltip", tipTarget = "tooltip", tipHeader = "tooltip",
     barButtonStates = "actionBars", barReadyFlash = "actionBars", barTextPlates = "actionBars", ufForecast = "unitFrames", ufLowHealth = "unitFrames",
-    questRewards = "questTracker", colorblindAccent = "colorblind", bubbleNames = "chatBubbles", bubbleMotion = "chatBubbles", bubbleNameGlow = "chatBubbles", bubbleQuietRepeats = "chatBubbles", bubbleBossBig = "chatBubbles", bubbleCombatQuiet = "chatBubbles", bubbleKeywords = "chatBubbles", bubbleCalls = "chatBubbles", bubbleLetters = "chatBubbles", bubbleMarkers = "chatBubbles", bubbleFriends = "chatBubbles", bubbleLanguage = "chatBubbles", bubbleOwnBar = "chatBubbles", bubbleShapes = "chatBubbles", bubbleEmoteIcons = "chatBubbles", bubbleTarget = "chatBubbles", bubbleSound = "chatBubbles", bubbleRepeatCount = "chatBubbles", bubbleClassName = "chatBubbles", bubbleEmoteSoft = "chatBubbles", bubbleIgnored = "chatBubbles", bubbleHideCombat = "chatBubbles", bubbleHideRaid = "chatBubbles", bubbleHideCity = "chatBubbles", bubbleMood = "chatBubbles", bubbleFold = "chatBubbles", bubbleQuest = "chatBubbles", bubbleThreads = "chatBubbles", bubblePortraits = "chatBubbles", bubbleShorthand = "chatBubbles", bubbleParty = "chatBubbles", bubbleClicks = "chatBubbles", ufThemeBars = "unitFrames", chatButtons = "chat", starcutFramesOnly = "unitFrames", starcutMotion = "unitFrames", starcutGems = "unitFrames", starcutFacetLight = "unitFrames", starcutCalmFights = "unitFrames", starcutControls = "unitFrames", starcutMinimap = "minimap", starcutAuras = "unitFrames", frameBadges = "unitFrames", plateMarks = "nameplates",
+    questRewards = "questTracker", colorblindAccent = "colorblind", bubbleNames = "chatBubbles", bubbleMotion = "chatBubbles", bubbleNameGlow = "chatBubbles", bubbleQuietRepeats = "chatBubbles", bubbleBossBig = "chatBubbles", bubbleCombatQuiet = "chatBubbles", bubbleKeywords = "chatBubbles", bubbleCalls = "chatBubbles", bubbleLetters = "chatBubbles", bubbleMarkers = "chatBubbles", bubbleFriends = "chatBubbles", bubbleLanguage = "chatBubbles", bubbleOwnBar = "chatBubbles", bubbleShapes = "chatBubbles", bubbleEmoteIcons = "chatBubbles", bubbleTarget = "chatBubbles", bubbleSound = "chatBubbles", bubbleRepeatCount = "chatBubbles", bubbleClassName = "chatBubbles", bubbleEmoteSoft = "chatBubbles", bubbleIgnored = "chatBubbles", bubbleHideCombat = "chatBubbles", bubbleHideRaid = "chatBubbles", bubbleHideCity = "chatBubbles", bubbleMood = "chatBubbles", bubbleFold = "chatBubbles", bubbleQuest = "chatBubbles", bubbleThreads = "chatBubbles", bubblePortraits = "chatBubbles", bubbleShorthand = "chatBubbles", bubbleParty = "chatBubbles", bubbleClicks = "chatBubbles", ufThemeBars = "unitFrames", chatButtons = "chat", starcutFramesOnly = "unitFrames", starcutOrnaments = "unitFrames", starcutMotion = "unitFrames", starcutGems = "unitFrames", starcutFacetLight = "unitFrames", starcutRaceArt = "unitFrames", starcutBadges = "unitFrames", starcutThreatRing = "unitFrames", starcutGlowAccent = "unitFrames", starcutCalmFights = "unitFrames", starcutControls = "unitFrames", starcutMinimap = "minimap", starcutAuras = "unitFrames", frameBadges = "unitFrames", plateMarks = "nameplates",
     bagSecMine = "bagWindow", bagSecUpgrades = "bagWindow", bagSecSets = "bagWindow", bagSecBoE = "bagWindow",
+    starcutGemsMore = "starcutMinimap",
     bagSecMats = "bagWindow", bagSecConsumables = "bagWindow", bagSecRecipes = "bagWindow",
 }
 ns.featureNeeds = NEEDS
@@ -829,7 +848,7 @@ end
 local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRank = true, tipLevel = true, tipFaction = true, tipPvP = true, tipHealthBar = true, tipTarget = true, tipRole = true, tipFriend = true, tipHealth = true, tipCombatHide = true,
                   madeByTip = true, acceptShared = true, hideRaidManager = true, healthNumbers = true, powerNumbers = true, xpNumbers = true, bagSecMine = true, bagSecUpgrades = true, bagSecSets = true, bagSecBoE = true, bagSecMats = true, bagSecConsumables = true, bagSecRecipes = true,
                   mailButton = true, mailRulesOn = true, mailCloth = true, mailLeather = true, mailOre = true, mailHerbs = true, mailCooking = true, mailElemental = true, mailEnchanting = true, mailGems = true, mailPotions = true,
-                  pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, starcutMotion = true, starcutGems = true, starcutFacetLight = true, starcutCalmFights = true, glassFrost = true, themeMotion = true, themeFonts = true, themeQuality = true, nightMode = true, colorblindAccent = true, themeOfWeek = true, barButtonStates = true, barReadyFlash = true, barTextPlates = true, ufForecast = true, starcutAuras = true, frameBadges = true, plateMarks = true, holidayJobs = true, speakAlerts = true, questRewards = true, themeByPlace = true, themeDetails = true, combatLogDungeons = true, bagSetMark = true, auraFilter = true, recentMates = true, groupNotices = true, barHotkeys = true, barMacroNames = true, clock12 = true, clockServer = true, snapPanels = true, bagBoE = true, bagJunkIcon = true, speechNotes = true, starcutControls = true, starcutMinimap = true,
+                  pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, starcutOrnaments = true, themeHideLookalikes = true, starcutMotion = true, starcutGems = true, starcutFacetLight = true, starcutGemsMore = true, starcutRaceArt = true, starcutBadges = true, starcutThreatRing = true, starcutGlowAccent = true, starcutCalmFights = true, glassFrost = true, themeMotion = true, themeFonts = true, themeQuality = true, nightMode = true, colorblindAccent = true, themeOfWeek = true, barButtonStates = true, barReadyFlash = true, barTextPlates = true, ufForecast = true, starcutAuras = true, frameBadges = true, plateMarks = true, holidayJobs = true, speakAlerts = true, questRewards = true, themeByPlace = true, themeDetails = true, combatLogDungeons = true, bagSetMark = true, auraFilter = true, recentMates = true, groupNotices = true, barHotkeys = true, barMacroNames = true, clock12 = true, clockServer = true, snapPanels = true, bagBoE = true, bagJunkIcon = true, speechNotes = true, starcutControls = true, starcutMinimap = true,
                   tooltipIDs = true, tipHeader = true, tooltipExtras = true, itemCounts = true, repairGuild = true, chatNameSound = true, plateHealth = true,
                   powerText = true, infobarExtras = true, autoSell = true, autoRepair = true,
                   tweakCamera = true, tweakErrorVoice = true, tweakBgSound = true, tweakScreenshot = true,
@@ -837,7 +856,7 @@ local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRan
                   meterAuto = true, whisperInviteAll = true, minimapPlanner = true, minimapGold = true, goldAuctionPanel = true, chatButtons = true }
 ns.featureInstant = INSTANT
 function ns:ApplyInstant()                                   -- redraw whatever those switches show
-    for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "GoldAuctionApplySwitch", "ApplyChatButtons", "ApplyStarcutScope", "ApplyThemeDetails", "ApplyButtonLook", "RefreshBarExtras", "ApplyStarcutControls", "ApplyStarcutAuras", "ApplyFrameBadges", "ApplyPlateMarks", "ApplyThemeLooks" }) do
+    for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "GoldAuctionApplySwitch", "ApplyChatButtons", "ApplyStarcutScope", "ApplyThemeDetails", "ApplyButtonLook", "RefreshBarExtras", "ApplyStarcutControls", "ApplyStarcutAuras", "ApplyStarcutOrnaments", "ApplyFrameBadges", "ApplyPlateMarks", "ApplyThemeLooks", "ApplyStarcutDiamonds" }) do
         if ns[fn] then pcall(ns[fn], ns) end
     end
 end

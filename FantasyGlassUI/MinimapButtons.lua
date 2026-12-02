@@ -70,15 +70,20 @@ ns:NewModule("buttonBag", function()
     local lastShown = -1
     local function Arrange()
         local n = 0
+        local gap = ns.StarcutTrayGap and ns.StarcutTrayGap(GAP) or GAP      -- (14.0: room for Starcut's diamonds)
+        local spots = {}
         for _, f in ipairs(order) do
             if Wanted(f) then                                -- (a hidden one leaves no gap)
                 n = n + 1
                 local col, row = (n - 1) % PER, math.floor((n - 1) / PER)
+                local x, y = 8 + col * (SIZE + gap), -8 - row * (SIZE + gap)
                 f:ClearAllPoints()
-                f:SetPoint("TOPLEFT", panel, "TOPLEFT", 8 + col * (SIZE + GAP), -8 - row * (SIZE + GAP))
+                f:SetPoint("TOPLEFT", panel, "TOPLEFT", x, y)
+                spots[n] = { x, y }
                 Bright(f)
             end
         end
+        if ns.StarcutTray then ns:StarcutTray(panel, spots, SIZE) end      -- (14.0, Starcut idea 87: a diamond behind each)
         lastShown = n
         -- If a button still would not come forward, the panel goes behind it instead: onto that
         -- button's layer, a little below the lowest of them.
@@ -103,7 +108,7 @@ ns:NewModule("buttonBag", function()
         end
         local cols = math.max(1, math.min(n, PER))
         local rowsN = math.max(1, math.ceil(n / PER))
-        panel:SetSize(16 + cols * (SIZE + GAP) - GAP, 16 + rowsN * (SIZE + GAP) - GAP)
+        panel:SetSize(16 + cols * (SIZE + gap) - gap, 16 + rowsN * (SIZE + gap) - gap)
         if n > 0 then toggle:Show() else toggle:Hide(); panel:Hide() end
         toggle.text:SetText(ns:Tr("Add-ons") .. "  " .. n)
         return n

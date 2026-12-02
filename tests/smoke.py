@@ -12178,6 +12178,66 @@ try("14.0: the Starcut check: every picture listed is a file, the count of what 
     for _, s in ipairs(ns.reportSections) do if s.key == "starcut" then section = s.fn() end end
     if type(section) ~= "table" or section[1] ~= "STARCUT" or #section < 4 then error("Report a problem has no Starcut lines") end
 end)
+try("14.0: Starcut diamonds: crown, badges, threat light, combat echo, size, zoom, race art, fallback, small diamonds", function()
+    -- the sheet's cells
+    local l, r, t, b = ns.StarcutMoreCoords("bust")
+    if l ~= 0.25 or r ~= 0.5 or t ~= 0.5 or b ~= 1 then error("the bust's cell") end
+    l, r, t, b = ns.StarcutMoreCoords("plate", true)
+    if l ~= 0.5 or t ~= 0.125 or b ~= 0.375 then error("the plate's band") end
+    if ns.StarcutMoreCoords("nothing") ~= nil then error("a cell that is not there") end
+    -- crown, threat, combat echo, level text
+    if not ns.StarcutWearsCrown("worldboss", false) or not ns.StarcutWearsCrown(nil, true) or ns.StarcutWearsCrown("elite", false) then error("the crown") end
+    if ns.StarcutThreatTone(3) ~= "bad" or ns.StarcutThreatTone(2) ~= "warn" or ns.StarcutThreatTone(1) ~= nil or ns.StarcutThreatTone(nil) ~= nil then error("threat tones") end
+    if not ns.StarcutCombatTurn("g1", false, "g1", true) then error("no echo into a fight") end
+    if ns.StarcutCombatTurn("g1", false, "g2", true) or ns.StarcutCombatTurn(nil, false, nil, true) or ns.StarcutCombatTurn("g1", true, "g1", true) then error("an echo for a new unit or no change") end
+    if ns.StarcutLevelText(60, "elite") ~= "60+" or ns.StarcutLevelText(12, "normal") ~= "12" or ns.StarcutLevelText(-1) ~= "??" or ns.StarcutLevelText(nil) ~= nil then error("level text") end
+    -- size, zoom, race art, fallback
+    local keep = { ns.db.starcutDiamond, ns.db.starcutZoom }
+    local function back() ns.db.starcutDiamond, ns.db.starcutZoom = keep[1], keep[2] end
+    ns.db.starcutDiamond, ns.db.starcutZoom = 500, 10
+    local share, zoom = ns.StarcutDiamondShare(), ns.StarcutZoom()
+    ns.db.starcutDiamond, ns.db.starcutZoom = nil, nil
+    local share0, zoom0 = ns.StarcutDiamondShare(), ns.StarcutZoom()
+    back()
+    if share ~= 1.4 or zoom ~= 100 or share0 ~= 1 or zoom0 ~= 100 then error("the sliders' range") end
+    l, r, t, b = ns.StarcutPictureCoords(100)
+    if math.abs(l - 0.15) > 1e-6 or math.abs(r - 0.85) > 1e-6 or math.abs(t - 0.15) > 1e-6 or math.abs(b - 0.85) > 1e-6 then error("100% is not the old crop") end
+    l, r, t, b = ns.StarcutPictureCoords(150)
+    if not (r - l < 0.7 and t < 0.15 + 0.12 and t >= 0 and b <= 1 and math.abs((l + r) / 2 - 0.5) < 1e-6) then error("zoomed in, the face is not kept in the middle") end
+    if ns.StarcutRaceAtlas("Scourge", 2) ~= "raceicon128-undead-male" or ns.StarcutRaceAtlas("Human", 3) ~= "raceicon128-human-female" then error("race art names") end
+    if ns.StarcutRaceAtlas("Murloc", 2) ~= nil or ns.StarcutRaceAtlas("Human", 1) ~= nil or ns.StarcutRaceAtlas(nil, 2) ~= nil then error("race art for a race it has none for") end
+    if not ns.StarcutFallbackWanted(false, false) or not ns.StarcutFallbackWanted(true, false) or ns.StarcutFallbackWanted(true, true) then error("the fallback picture") end
+    -- important debuffs a little larger, a boss's the largest
+    if ns.AuraScale({ nameplateShowAll = true }, true, true) ~= 1.15 or ns.AuraScale({ nameplateShowAll = true }, false, true) ~= 1 then error("an important debuff is not larger") end
+    -- the settings: defaults, rows, the Starcut page
+    for _, k in ipairs({ "starcutRaceArt", "starcutBadges", "starcutThreatRing", "starcutGlowAccent" }) do
+        if ns.defaults[k] ~= false then error(k .. " should start off") end
+    end
+    if ns.defaults.starcutDiamond ~= 100 or ns.defaults.starcutZoom ~= 100 then error("the sliders' defaults") end
+    for _, k in ipairs({ "starcutDiamond", "starcutZoom" }) do
+        if not ns.settingRows[k] or ns.settingRows[k].kind ~= "slider" then error(k .. " has no slider") end
+    end
+    -- the small frames wear a diamond, and the sheet is listed for the check
+    local seen = {}
+    for _, f in ipairs(ns.unitFrameList or {}) do if f.designKey then seen[f.designKey] = f end end
+    for _, key in ipairs({ "TargetTarget", "Pet" }) do
+        local f = seen[key]
+        if not f or not rawget(f, "portrait") or f.opt.scPortraitOnly ~= true then error(key .. " has no diamond") end
+    end
+    local listed = false
+    for _, n in ipairs(ns.STARCUT_TEXTURES) do if n == "diamond_more" then listed = true end end
+    if not listed then error("diamond_more is not in the Starcut check") end
+    -- the extras on a real frame do not fail, with every switch on
+    local keep2 = { ns.db.starcutBadges, ns.db.starcutThreatRing }
+    ns.db.starcutBadges, ns.db.starcutThreatRing = true, true
+    local ok, err = pcall(function()
+        for _, f in ipairs(ns.unitFrameList or {}) do
+            if rawget(f, "scParts") then ns.ufStarcutExtras(f); ns.ufStarcutCombat(f); ns.ufStarcutThreat(f) end
+        end
+    end)
+    ns.db.starcutBadges, ns.db.starcutThreatRing = keep2[1], keep2[2]
+    if not ok then error("the extras: " .. tostring(err)) end
+end)
 try("14.0: the Starcut page: every row has its words, the sliders keep to the safe range, a preview, the guide's answer", function()
     ns:ToggleConfig("frames:Starcut")
     local sec = ns:SettingsSection("frames:Starcut")
@@ -12232,6 +12292,99 @@ try("14.0: the Starcut page: every row has its words, the sliders keep to the sa
     if n ~= #ns.DESIGN_FRAMES - 1 then error("the look went to " .. tostring(n) .. " frames") end
     if not (t.font == 15 and t.name == "CENTER" and t.w == 222 and t.portrait == "LEFT") then error("the target did not take the look, or lost its size or side") end
     if not (type(focus) == "table" and focus.font == 15 and focus.w == nil) then error("a frame with no design of its own did not take the look") end
+end)
+try("14.0: Starcut per frame and per window, its help page and tips, and move mode's anchors as diamonds", function()
+    local keys = { "starcutPlayer", "starcutTarget", "starcutParty", "starcutRaid", "starcutPlates", "starcutLoginTip" }
+    local keep = {}
+    for _, k in ipairs(ns.STARCUT_KEYS) do keep[k] = ns.db[k] end
+    local keepStyle, keepWhen, keepOnly, keepWins = ns.db.ufStyle, ns.db.starcutWhen, ns.db.starcutFramesOnly, ns.db.starcutWindowsOff
+    local function restore()
+        for _, k in ipairs(ns.STARCUT_KEYS) do ns.db[k] = keep[k] end
+        ns.db.ufStyle, ns.db.starcutWhen, ns.db.starcutFramesOnly, ns.db.starcutWindowsOff = keepStyle, keepWhen, keepOnly, keepWins
+        ns:ApplyFrameStyle()
+    end
+    local ok, err = pcall(function()
+        for _, k in ipairs(keys) do
+            if type(ns.defaults[k]) ~= "boolean" or type(ns.settingRows[k]) ~= "table" or #(ns.settingRows[k].desc or "") < 20 then error(k .. " has no setting or no row") end
+        end
+        for _, k in ipairs({ "starcutWindowList", "starcutHelp" }) do if type(ns.settingRows[k]) ~= "table" or type(ns.settingRows[k].run) ~= "function" then error(k .. " has no button") end end
+        -- which frame is which
+        local function F(u) local t = {}; t.unit = u; return t end
+        local want = { player = "player", pet = "player", target = "target", focustarget = "target", party2 = "party", boss1 = "party", arena3 = "party", raid17 = "raid", nameplate4 = "plates", mouseover = false }
+        for u, kind in pairs(want) do
+            if (ns.StarcutKind(F(u)) or false) ~= kind then error(u .. " is taken for " .. tostring(ns.StarcutKind(F(u)))) end
+        end
+        local own = { scKind = "raid", unit = "player" }
+        if ns.StarcutKind(own) ~= "raid" or ns.StarcutKind("plates") ~= "plates" or ns.StarcutKind("nonsense") ~= nil then error("a frame's own kind is not what counts") end
+        -- a switch takes Starcut off that kind of frame only
+        ns.db.ufStyle, ns.db.starcutWhen, ns.db.starcutFramesOnly = "STARCUT", "ALWAYS", false
+        for _, k in ipairs(keys) do ns.db[k] = true end
+        if not (ns.StarcutFrames() and ns.StarcutFrames("raid") and ns.StarcutFrames(F("party1"))) then error("Starcut is not on every frame as it comes") end
+        ns.db.starcutRaid = false
+        if ns.StarcutFrames("raid") or not ns.StarcutFrames() or not ns.StarcutOn() or not ns.StarcutFrames(F("target")) then error("the raid switch reached further than the raid frames") end
+        ns.db.starcutRaid = true
+        ns.db.ufStyle = "CLASSIC"
+        if ns.StarcutFrames("raid") then error("a frame switch on brings Starcut back under Classic") end
+        ns.db.ufStyle = "STARCUT"
+        -- a frame's own bar follows its switch, also with "frames only"
+        local bar = ns:NewStatusBar(env.UIParent, true)
+        local seen
+        bar.scOnStyle = function(_, on) seen = on end
+        bar.scFrame, bar.scKind = true, "plates"
+        ns.db.starcutFramesOnly = true
+        ns:StarcutStyleBar(bar, false)
+        if seen ~= true then error("a nameplate's bar lost the cut with frames only") end
+        ns.db.starcutPlates = false
+        ns:ApplyFrameStyle()
+        if seen ~= false then error("the nameplates' switch did not take the cut off their bar") end
+        ns.db.starcutPlates = true
+        ns:ApplyFrameStyle()
+        if seen ~= true then error("the cut did not come back on the nameplate's bar") end
+        ns.db.starcutFramesOnly = false
+        -- one window
+        ns.db.starcutWindowsOff = {}
+        local win = env.CreateFrame("Frame", nil, env.UIParent)
+        rawset(win, "GetName", function() return "FGScWinTest" end)
+        pcall(ns.StarcutWindow, win)
+        if ns.starcutWindowTest.State(win) == nil then error("the test window is not cut") end
+        local inside = env.CreateFrame("Frame", nil, win)
+        rawset(inside, "GetParent", function() return win end)
+        if ns.StarcutWindowOf(inside) ~= win then error("a button in a window does not lead to it") end
+        if ns:StarcutWindowSet(win) ~= false or not ns.StarcutWindowOff(win) or ns.db.starcutWindowsOff.FGScWinTest ~= true then error("Starcut did not go off for one window") end
+        if rawget(win, "scCut") then error("the window kept its cut") end
+        if ns:StarcutWindowRestore() ~= 1 or ns.StarcutWindowOff(win) then error("the window did not get Starcut back") end
+        local unnamed = env.CreateFrame("Frame", nil, env.UIParent)
+        rawset(unnamed, "GetName", function() return nil end)
+        if ns:StarcutWindowSet(unnamed) ~= nil then error("a window with no name was remembered") end
+        ns.db.starcutWindowsOff.FGScWinTest = true
+        ns:StarcutReset()
+        if next(ns.db.starcutWindowsOff) ~= nil then error("reset did not give every window Starcut back") end
+        -- the help page and the tips
+        local lines = ns.StarcutHelpLines()
+        if #lines < 15 then error("the help page is nearly empty") end
+        for _, l in ipairs(lines) do if type(l.left) ~= "string" or l.left == "" then error("a help line with no words") end end
+        if type(ns:ShowStarcutHelp()) ~= "table" or type(ns:ShowStarcutWindows()) ~= "table" then error("a Starcut page did not open") end
+        local first, n2 = ns.StarcutTipPick(1)
+        local last, back = ns.StarcutTipPick(#ns.STARCUT_TIPS)
+        if first ~= ns.STARCUT_TIPS[1] or n2 ~= 2 or last ~= ns.STARCUT_TIPS[#ns.STARCUT_TIPS] or back ~= 1 then error("the tips do not go round") end
+        local db = { starcutLoginTip = true, ufStyle = "STARCUT" }
+        if not ns.StarcutLoginTipDue(db, 20261202, 20261201) or ns.StarcutLoginTipDue(db, 20261202, 20261202) then error("the login tip is not once a day") end
+        db.loginLine = false
+        if ns.StarcutLoginTipDue(db, 20261202, nil) then error("a tip with no login line") end
+        if ns.StarcutLoginTipDue({ starcutLoginTip = false }, 1, nil) then error("a tip that was not asked for") end
+        -- move mode: the point a panel is held by
+        local p = env.CreateFrame("Frame", nil, env.UIParent)
+        rawset(p, "GetPoint", function() return "TOPLEFT", env.UIParent, "TOPLEFT", 4, -4 end)
+        if ns.MoveAnchorPoint(p) ~= "TOPLEFT" then error("the anchor is not the panel's own point") end
+        rawset(p, "GetPoint", function() return nil end)
+        if ns.MoveAnchorPoint(p) ~= "CENTER" then error("a panel with no point has no anchor") end
+        if ns.MoveAnchorsOn() ~= (ns.StarcutFrames() and true or false) then error("the diamonds do not follow Starcut") end
+        local m = { frame = p, overlay = env.CreateFrame("Frame", nil, env.UIParent) }
+        ns:PlaceMoveAnchor(m)
+        if ns.MoveAnchorsOn() and rawget(m.overlay, "scAnchor") == nil then error("no diamond on the panel") end
+    end)
+    restore()
+    if not ok then error(err) end
 end)
 try("14.0: raid markers in a bubble are drawn as their icons; anything else in braces stays", function()
     if type(ns.BubbleMarkers) ~= "function" then error("no ns.BubbleMarkers") end
@@ -13669,6 +13822,275 @@ try("14.0: theme character: accent pairs, fitted signals, shadows, gradients, me
     ns.db.themeDetails = keepD
     local ok2 = pcall(ns.ApplyThemeDetails, ns)
     if not (ok1 and ok2) then error("the details redraw") end
+end)
+try("14.0: Starcut gap ideas: profession, honor and guild gems, quality and difficulty gems in text", function()
+    local function same(r, g, b, r2, g2, b2) return r == r2 and g == g2 and b == b2 end
+    local G = ns.GemColor
+    if same(G("profession", 0.1), G("profession", 1)) or same(G("profession", 0.5), G("profession", 0.8)) then error("profession steps share a color") end
+    if same(G("honor", 1), G("honor", 120)) or same(G("guild", 0), G("guild", 3)) then error("honor or guild: not told apart") end
+    if ns.defaults.starcutGemsMore ~= false then error("More status gems must start off") end
+    local g = ns.StatusGems({ more = true, profRank = 150, profMax = 300, honorLevel = 60, honor = 500, honorMax = 1000, guildOnline = 5, guildTotal = 21 })
+    if not g.prof or g.prof.fill ~= 0.5 or g.prof.none then error("the profession gem: half full") end
+    if g.honor.level ~= 60 or g.honor.fill ~= 0.5 then error("the honor gem: level 60, half way") end
+    if not g.guild.inGuild or g.guild.online ~= 4 or g.guild.fill < 0.3 then error("the guild gem: four others online") end
+    g = ns.StatusGems({ more = true })
+    if not g.prof.none or g.prof.fill ~= 0 or g.guild.inGuild or g.guild.fill ~= 0 or g.honor.fill ~= 0 then error("nothing known: empty gems") end
+    if ns.StatusGems({}).prof ~= nil then error("the second row is read only when it is on") end
+    local keep = { ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls }
+    local ok, err = pcall(function()
+        ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls = "STARCUT", false, true
+        ns:ApplyStarcutControls()
+        if not ns.GemQuality(4):find("starcut\\gem:", 1, true) then error("no quality gem") end
+        if ns.GemDifficulty(5) == ns.GemDifficulty(-3) or not ns.GemDifficulty(nil, true):find("gem_check", 1, true) then error("difficulty gems") end
+        if ns.GemDifficulty(nil) ~= "" or ns.GemQuality(nil) ~= "" then error("nothing known: no gem") end
+        ns.db.starcutControls = false
+        ns:ApplyStarcutControls()
+        if ns.GemQuality(4) ~= "" or ns.GemDifficulty(3) ~= "" then error("switched off: gems stayed") end
+    end)
+    ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls = keep[1], keep[2], keep[3]
+    ns:ApplyStarcutControls(true)
+    if not ok then error(err, 0) end
+end)
+try("14.0: Starcut gap ideas: quest item, map stops, prices, tabs, tick boxes, radio buttons, the add-on tray, the bag bar", function()
+    local keep = { ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.starcutMinimap }
+    local names = ns.STARCUT_BAG_BUTTONS
+    local ok, err = pcall(function()
+        ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.starcutMinimap = "STARCUT", false, true, true
+        ns:ApplyStarcutControls()
+        -- the quest item's button
+        local b = CreateFrame("Button")
+        local icon = b:CreateTexture()
+        ns:StarcutQuestItem(b, icon)
+        if rawget(b, "scDiamondOn") ~= true then error("the quest item is not a diamond") end
+        -- a numbered stop
+        local pin = CreateFrame("Frame")
+        local tex = pin:CreateTexture()
+        rawset(tex, "GetParent", function() return pin end)
+        ns:StarcutBadge(tex)
+        if rawget(tex, "scBadge") ~= true then error("the stop is not a diamond") end
+        -- a price
+        local row = CreateFrame("Button")
+        local fs = row:CreateFontString()
+        local width = 40
+        rawset(fs, "GetStringWidth", function() return width end)
+        ns:StarcutPrice(row, fs)
+        if ns.StarcutPriceFit(fs) ~= true then error("the price has no badge") end
+        width = 0
+        if ns.StarcutPriceFit(fs) ~= false then error("no price, yet a badge") end
+        width = 40
+        -- a tab
+        local tab = CreateFrame("Button")
+        ns:StarcutTab(tab, true)
+        if rawget(tab, "scTab") == nil or rawget(tab, "scTabSel") ~= true then error("the open tab has no diamond") end
+        ns:StarcutTab(tab, false)
+        if rawget(tab, "scTabSel") ~= false then error("the tab did not follow") end
+        -- a tick box and a radio button
+        local function Tick(name, atlas)
+            local f = CreateFrame("CheckButton")
+            rawset(f, "GetName", function() return name end)
+            local set = {}
+            local checked = f:CreateTexture()
+            rawset(checked, "GetAtlas", function() return atlas end)
+            rawset(checked, "SetTexture", function(_, file) set[#set + 1] = file end)
+            rawset(checked, "SetAtlas", function(_, a) set[#set + 1] = "atlas:" .. a end)
+            ns:StarcutTickBox(f, checked, nil, { f:CreateTexture() })
+            return f, set
+        end
+        local box, boxSet = Tick("SomeOptionCheckButton", "checkbox-minimal")
+        local radio, radioSet = Tick("SomeRadioButton1", "checkmark-minimal")
+        if rawget(box, "scTickOn") ~= true or not tostring(boxSet[#boxSet]):find("gem_check", 1, true) then error("the tick box's tick is not a gem") end
+        if not tostring(radioSet[#radioSet]):find("starcut\\gem", 1, true) or tostring(radioSet[#radioSet]):find("gem_check", 1, true) then error("the radio button's dot is not a solid gem") end
+        if ns.TickIsRadio(box) or not ns.TickIsRadio(radio) then error("a radio button by its name") end
+        -- the tray
+        if ns.StarcutTrayGap(4) ~= 16 then error("the tray makes no room for its diamonds") end
+        local panel = CreateFrame("Frame")
+        ns:StarcutTray(panel, { { 8, -8 }, { 50, -8 } }, 32)
+        if rawget(panel, "scTray").n ~= 2 then error("the tray's diamonds") end
+        -- the bag bar
+        for _, n in ipairs(names) do
+            local bb = CreateFrame("Button")
+            rawset(bb, "icon", bb:CreateTexture())
+            rawset(env, n, bb)
+        end
+        if ns:StarcutBagBar() ~= #names or ns:StarcutBagBar() ~= 0 then error("the bag bar: each bag once") end
+        if rawget(env[names[1]], "scBagBarOn") ~= true then error("the backpack is not cut") end
+        -- switched off: all of it goes back
+        ns.db.starcutControls, ns.db.ufStyle = false, "CLASSIC"
+        ns:ApplyStarcutControls()
+        if rawget(b, "scDiamondOn") ~= false or rawget(tex, "scBadge") ~= false then error("switched off: the quest item or the stop kept its diamond") end
+        if ns.StarcutPriceFit(fs) ~= false or rawget(box, "scTickOn") ~= false then error("switched off: the price or the tick box kept its look") end
+        if tostring(boxSet[#boxSet]) ~= "atlas:checkbox-minimal" then error("switched off: the game's own tick did not come back") end
+        if ns.StarcutTrayGap(4) ~= 4 or rawget(env[names[1]], "scBagBarOn") ~= false then error("switched off: the tray or the bag bar") end
+    end)
+    for _, n in ipairs(names or {}) do rawset(env, n, nil) end
+    ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.starcutMinimap = keep[1], keep[2], keep[3], keep[4]
+    ns:ApplyStarcutControls(true)
+    if not ok then error(err, 0) end
+end)
+try("14.0: window chrome by family: radius per theme, soft sky corners, spacing and titles, tabs, handles, empty lists, scroll shadows, close fade, screen tint, raid plate", function()
+    for _, f in ipairs({ "ThemeRadius", "RoundArt", "ControlRadius", "SoftCornersWanted", "ChromeHandleSpec", "ChromeSpacing", "ChromeLayoutList",
+                         "ChromeEmptyCell", "ChromeEmpty", "ChromeTabLook", "ScrollShadowShown", "ChromeCloseWanted", "FadeClose",
+                         "ModalTintWanted", "RaidPlateSize", "RaidPlateAlpha", "ApplyWindowChrome" }) do
+        if type(ns[f]) ~= "function" then error("no ns." .. f) end
+    end
+    local keep = { chrome = ns.db.themeChrome, fades = ns.db.fades, tint = ns.db.modalTint, style = ns.style }
+    local function back() ns.db.themeChrome, ns.db.fades, ns.db.modalTint, ns.style = keep.chrome, keep.fades, keep.tint, keep.style end
+    local ok, err = pcall(function()
+        -- 150: one radius per theme, a file and a margin for each; Fantasy square; controls never past 8
+        for key, t in pairs(ns.themes) do
+            local r = ns.ThemeRadius(key)
+            if t.style == "FANTASY" and r ~= 0 then error("a Fantasy theme is square: " .. key) end
+            if t.style ~= "FANTASY" then
+                local found = false
+                for _, v in ipairs(ns.CHROME_RADII) do if v == r then found = true end end
+                if not found then error("a radius with no art: " .. key .. " " .. tostring(r)) end
+            end
+        end
+        local f8, e8, m8 = ns.RoundArt(8)
+        if not (f8:find("round.tga", 1, true) and e8:find("round_edge", 1, true) and m8 == 8) then error("radius 8 is the old round art") end
+        local f12, _, m12 = ns.RoundArt(12)
+        if not (f12:find("chrome", 1, true) and m12 == 12) then error("radius 12 art") end
+        if ns.ControlRadius(12, true) ~= 8 or ns.ControlRadius(12, false) ~= 12 or ns.ControlRadius(4, true) ~= 4 then error("a button keeps at most 8") end
+        -- 131: soft corners only on the sky, only when rounding is on, the client can slice, and Starcut does not cut
+        if not ns.SoftCornersWanted("CELESTIAL", true, true, nil, 10) then error("a sky window is rounded") end
+        if ns.SoftCornersWanted("CELESTIAL", true, true, true, 10) or ns.SoftCornersWanted("GLASS", true, true, nil, 8)
+           or ns.SoftCornersWanted("CELESTIAL", false, true, nil, 10) or ns.SoftCornersWanted("CELESTIAL", true, false, nil, 10) then error("soft corners where they should not be") end
+        -- 132, 133: spacing and title by family; chrome off is the old layout
+        local g, fa, c = ns.ChromeSpacing("GLASS", true), ns.ChromeSpacing("FANTASY", true), ns.ChromeSpacing("CELESTIAL", true)
+        if g.align ~= "LEFT" or fa.align ~= "CENTER" or c.align ~= "CENTER" or not (g.pad < fa.pad) then error("spacing and titles by family") end
+        local off = ns.ChromeSpacing("FANTASY", false)
+        if off.pad ~= 14 or off.top ~= 40 or off.align ~= "LEFT" then error("chrome off keeps the old layout") end
+        -- 140, 137: a handle row and an empty picture for each family, all different
+        local rg, yg = ns.ChromeHandleSpec("GLASS")
+        local rc, yc = ns.ChromeHandleSpec("CELESTIAL")
+        if rg[1] == rc[1] or yc ~= 0 or yg >= 0 then error("the handles") end
+        if ns.ChromeEmptyCell("GLASS") == ns.ChromeEmptyCell("FANTASY") or ns.ChromeEmptyCell("FANTASY") == ns.ChromeEmptyCell("CELESTIAL") then error("empty pictures") end
+        -- 135: tabs
+        local tg, tc, tf = ns.ChromeTabLook("GLASS", true, true), ns.ChromeTabLook("CELESTIAL", true, true), ns.ChromeTabLook("FANTASY", false, true)
+        if not tg.line or tg.star or not tc.star or tc.line or not tf.bevel or tf.role ~= "plate" then error("tabs by family") end
+        local plain = ns.ChromeTabLook("GLASS", true, false)
+        if plain.line or plain.alpha ~= 0.45 or plain.role ~= "@accent" then error("chrome off: the old selected tab") end
+        -- 149: shadows only where there is more
+        local up, down = ns.ScrollShadowShown(0, 0, 100)
+        if up or not down then error("at the top: a shadow at the foot only") end
+        up, down = ns.ScrollShadowShown(100, 0, 100)
+        if not up or down then error("at the foot: a shadow at the top only") end
+        up, down = ns.ScrollShadowShown(0, 0, 0)
+        if up or down then error("nothing to scroll: no shadows") end
+        -- 141: the tint
+        if not ns.ModalTintWanted(1, false, true) or ns.ModalTintWanted(1, true, true) or ns.ModalTintWanted(0, false, true) or ns.ModalTintWanted(1, false, false) then error("the screen tint") end
+        -- S217: the raid plate
+        local w, h = ns.RaidPlateSize(200, 20)
+        if w ~= 240 or h ~= 32 or ns.RaidPlateSize(nil, 20) then error("raid plate size") end
+        if ns.RaidPlateAlpha(true, "Move!", 1) <= 0 or ns.RaidPlateAlpha(false, "Move!", 1) ~= 0 or ns.RaidPlateAlpha(true, "", 1) ~= 0 then error("raid plate alpha") end
+        -- 138: no fade with fades off; a close that cannot fade hides at once
+        ns.db.fades = false
+        if ns.ChromeCloseWanted(newmock()) then error("fades off: no close fade") end
+        ns.db.fades = true
+        local win = newmock()
+        local hidden = false
+        rawset(win, "Hide", function() hidden = true end)
+        rawset(win, "IsVisible", function() return true end)
+        ns:FadeClose(win)
+        if not hidden then error("a fade that does not start must hide at once") end
+        -- 137: an empty list window shows its picture; a full one does not
+        local lw = ns:ListWindow("ChromeTest", "Chrome test")
+        lw:SetLines({})
+        local art = rawget(lw, "chromeEmpty")
+        if type(art) ~= "table" then error("no empty picture") end
+        lw:SetLines({ { left = "one" } })
+        lw:Hide()
+        ns.db.themeChrome = false
+        pcall(ns.ApplyWindowChrome, ns)
+        if lw.chromeTop ~= 40 then error("chrome off: the old list layout, got " .. tostring(lw.chromeTop)) end
+    end)
+    back()
+    pcall(ns.ApplyWindowChrome, ns)
+    if not ok then error(err, 0) end
+end)
+try("14.0: the theme picker's words, story lines, order, light or dark, look-alikes, tile emblems, Starcut sample, text color and the collar switch", function()
+    local keep = { theme = ns.db.theme, accent = ns.db.accent, hide = ns.db.themeHideLookalikes, orn = ns.db.starcutOrnaments, uf = ns.db.ufStyle }
+    local ok, err = pcall(function()
+        for _, f in ipairs({ "ThemeAbout", "ThemeShade", "FilterThemeShade", "SortThemes", "ThemeAddedIn", "ThemeHiddenLookalike", "HideLookalikes" }) do
+            if type(ns[f]) ~= "function" then error("no ns." .. f) end
+        end
+        -- 242, 249: words and a story line for the built-in themes (nearly all: a theme added later may wait for its line)
+        local all, told = 0, 0
+        for _, key in ipairs(ns.themeOrder) do
+            local t = ns.themes[key]
+            if t and not t.custom then
+                all = all + 1
+                local w, st = ns.ThemeAbout(key)
+                if type(w) == "string" and w ~= "" and type(st) == "string" and st ~= "" then told = told + 1 end
+            end
+        end
+        if all < 100 or told < all * 0.95 then error("words and a story for " .. told .. " of " .. all .. " themes") end
+        for _, tbl in ipairs({ ns.THEME_STORY, ns.THEME_WORDS, ns.THEME_LOOKALIKE }) do
+            for key in pairs(tbl) do if not ns.themes[key] then error("a line for a theme that is gone: " .. key) end end
+        end
+        for k, v in pairs(ns.THEME_LOOKALIKE) do if not ns.themes[v] or ns.THEME_LOOKALIKE[v] then error("a look-alike must point at a theme that stays: " .. k) end end
+        local w, st = ns.ThemeAbout("SMOKE")
+        if w ~= ns:Tr(ns.THEME_WORDS.SMOKE) or st ~= ns:Tr(ns.THEME_STORY.SMOKE) then error("Smoke's words come from the table") end
+        if ns.ThemeAbout("DARK") ~= ns:ThemeName("DARK"):match("%((.-)%)%s*$") then error("a name's own words come first") end
+        -- 209: A to Z by the name shown; newest first by the release notes
+        local byName = ns.SortThemes({ "SMOKE", "AMETHYST", "BLUSH", "WARM" }, "name")
+        for i = 2, #byName do if ns:ThemeName(byName[i - 1], "short"):lower() > ns:ThemeName(byName[i], "short"):lower() then error("A to Z: " .. table.concat(byName, ",")) end end
+        local new = ns.SortThemes({ "SMOKE", "CCLASS", "AHNQIRAJ" }, "new")
+        if table.concat(new, ",") ~= "AHNQIRAJ,CCLASS,SMOKE" then error("newest first: " .. table.concat(new, ",")) end
+        local same = { "SMOKE", "WARM" }
+        if ns.SortThemes(same, "usual") ~= same then error("the usual order is the list as it is") end
+        -- 208: light or dark by the panel
+        if ns.ThemeShade("SMOKE") ~= "dark" or #ns.FilterThemeShade({ "SMOKE", "WARM" }, "light") ~= 0 or #ns.FilterThemeShade({ "SMOKE" }, "any") ~= 1 then error("light or dark") end
+        local pale = ns:SaveCustomTheme("ZZ Pale Test", { panel = { 0.92, 0.92, 0.9 }, rim = { 0.3, 0.3, 0.3 }, accent = { 0.2, 0.4, 0.8 } })
+        if ns.ThemeShade(pale) ~= "light" then error("a pale theme of your own is light") end
+        ns:DeleteCustomTheme("ZZ Pale Test")
+        -- 247: hidden only with the switch on, and never the theme in use
+        ns.db.themeHideLookalikes = false
+        if #ns.HideLookalikes({ "AMETHYST", "ORCHID" }) ~= 2 then error("the switch is off: all show") end
+        ns.db.themeHideLookalikes = true
+        ns.db.theme = "SMOKE"
+        local left = ns.HideLookalikes({ "AMETHYST", "ORCHID" })
+        if #left ~= 1 or left[1] ~= "ORCHID" then error("Amethyst is hidden beside Orchid") end
+        ns.db.theme = "AMETHYST"
+        if #ns.HideLookalikes({ "AMETHYST", "ORCHID" }) ~= 2 then error("the theme in use always shows") end
+        ns.db.theme = keep.theme
+        -- 229: lettering you choose; Fix moves it and keeps your panel
+        local d = ns:CleanThemeDef({ panel = { 0.05, 0.05, 0.05 }, rim = { 0.5, 0.5, 0.5 }, accent = { 1, 0, 0 }, text = { 0.8, 0, 0 } })
+        if not (d.text and d.text[1] == 0.8) or ns:CleanThemeDef({}).text ~= nil then error("the text color is kept when chosen, absent otherwise") end
+        local t = ns.ThemeFromDef("x", d)
+        if t.text[1] ~= 0.8 or t.text[2] ~= 0 then error("the theme takes the chosen text color") end
+        if #ns:ThemeDefProblems(d) == 0 then error("dark red words on black are hard to read") end
+        local fixed = ns:ThemeDefFix(d)
+        if #ns:ThemeDefProblems(fixed) ~= 0 or math.abs(fixed.panel[1] - 0.05) > 0.001 then error("Fix moves the words and keeps the panel") end
+        -- 115: the collar on every theme, only with the switch
+        ns.db.starcutOrnaments = false
+        if ns.StarcutRunes("SMOKE") or ns.StarcutRunes("C_MOON") then error("no collar off Fantasy") end
+        ns.db.starcutOrnaments = true
+        if not (ns.StarcutRunes("SMOKE") and ns.StarcutRunes("C_MOON")) then error("the collar on every theme") end
+        ns.db.starcutOrnaments = keep.orn
+        if type(ns.ApplyStarcutOrnaments) ~= "function" then error("no ns:ApplyStarcutOrnaments") end
+        -- the picker: the order and shade buttons, emblems on the tiles, the Starcut sample
+        ns.db.themeHideLookalikes = keep.hide
+        ns:ToggleConfig("look")
+        local pk = ns.lookPage and ns.lookPage.themePicker
+        if not (pk and pk.Sort and pk.Shade and pk.StarcutSample) then error("the picker's new parts") end
+        pk.Sort("name")
+        for i = 2, #pk.list do if ns:ThemeName(pk.list[i - 1], "short"):lower() > ns:ThemeName(pk.list[i], "short"):lower() then error("the grid A to Z") end end
+        if type(rawget(pk.tiles[1], "emblemShape")) ~= "number" then error("a tile carries its theme's emblem") end
+        pk.Shade("light")
+        local ownLight = false
+        for _, key in ipairs(ns.themeOrder) do if ns.themes[key].custom and ns.ThemeShade(key) == "light" then ownLight = true end end
+        if not ownLight and (#pk.list ~= 0 or pk.noneShown ~= true) then error("no light theme here: the grid says so") end
+        pk.Shade("any"); pk.Sort("usual")
+        if pk.sort ~= "usual" or pk.shade ~= "any" then error("back to the usual order") end
+        ns.db.ufStyle = "STARCUT"; pk.Preview()
+        if ns.StarcutFrames("player") and (pk.sample.scOn ~= true or type(pk.sample.scRim) ~= "table") then error("the sample wears Starcut") end
+        ns.db.ufStyle = "CLASSIC"; pk.Preview()
+        if pk.sample.scOn ~= false then error("Classic frames: the sample is the box") end
+    end)
+    ns.db.theme, ns.db.accent, ns.db.themeHideLookalikes, ns.db.starcutOrnaments, ns.db.ufStyle = keep.theme, keep.accent, keep.hide, keep.orn, keep.uf
+    if ns.db.customThemes then ns.db.customThemes["ZZ Pale Test"] = nil; ns:RegisterCustomThemes() end
+    if not ok then error(err, 0) end
 end)
 try("13.5.23: chat bubbles: readable words, the channel in the rim, a class mark, a pop, no undrawable letters", function()
     if type(ns.StyleBubble) ~= "function" or type(ns.BubbleDrawable) ~= "function" then error("no bubble hooks") end
@@ -23637,7 +24059,8 @@ try("12.3 settings look: themes page", function()
         if #r ~= 1 or r[1] ~= "MIDNIGHT" then error("the theme in use is the one ringed, got " .. table.concat(r, ",")) end
         local famName = ns:Tr("Glass") .. ": " .. ns:ThemeName("MIDNIGHT", "short")
         if pk.nameText ~= famName then error("the preview names '" .. famName .. "', got " .. tostring(pk.nameText)) end
-        if pk.descText ~= ns:Tr("See-through panes with soft shadows and a bright top edge.") then error("the preview gives the family's line") end
+        local mw, mst = ns.ThemeAbout("MIDNIGHT")          -- (14.0: the theme's words and its story line, ideas 242 and 249)
+        if pk.descText ~= mw:sub(1, 1):upper() .. mw:sub(2) .. ". " .. mst then error("the preview gives the theme's words and story, got " .. tostring(pk.descText)) end
         -- clicking a tile previews: the name changes, the theme does not
         local before = ns.db.theme
         tileOf.SMOKE:suiClick()

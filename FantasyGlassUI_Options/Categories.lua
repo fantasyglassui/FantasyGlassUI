@@ -31,8 +31,10 @@ local function Volume()
 end
 -- (14.0) Starcut's rows: a change is drawn at once (after the fight, in one), and the rows beside it follow
 -- (a preset moves the sliders, a slider changes which preset it is).
-local STARCUT_ROWS = { "starcutPreset", "starcutStrength", "starcutGem", "starcutRim", "starcutCut", "starcutOutline", "starcutQuality", "starcutMotionSpeed", "starcutWhen", "starcutIdleFade",
-                       "starcutBars", "starcutButtons", "starcutWindows", "starcutTips", "starcutCopyLook", "starcutShare", "starcutCheck", "starcutReset" }
+local STARCUT_ROWS = { "starcutPreset", "starcutStrength", "starcutGem", "starcutRim", "starcutCut", "starcutDiamond", "starcutZoom", "starcutOutline", "starcutQuality", "starcutMotionSpeed", "starcutWhen", "starcutIdleFade",
+                       "starcutBars", "starcutButtons", "starcutWindows", "starcutTips",
+                       "starcutPlayer", "starcutTarget", "starcutParty", "starcutRaid", "starcutPlates", "starcutWindowList",   -- (14.0: per frame, per window)
+                       "starcutCopyLook", "starcutShare", "starcutCheck", "starcutReset", "starcutHelp", "starcutLoginTip" }
 local function StarcutRows()
     local page = ns.featuresPage
     for _, name in ipairs(STARCUT_ROWS) do
@@ -53,7 +55,7 @@ end
 ns.settingRows = {
     -- switches that take effect at once
     smoothBars    = { kind = "check", label = "Bars glide to their new value", desc = "Health and power bars slide to a new value instead of jumping." },
-    fades         = { kind = "check", label = "Windows fade in, alerts pop", desc = "Windows fade in as they open, and alerts pop up instead of appearing." },
+    fades         = { kind = "check", label = "Windows fade in and out, alerts pop", desc = "Windows fade in as they open and out when closed with their X, and alerts pop up instead of appearing." },
     hitFlash      = { kind = "check", label = "Flash on critical hits and heals", desc = "Your frame flashes for a moment on a critical hit or heal." },
     idleFade      = { kind = "check", label = "Dim my frame when idle", desc = "Your own frame fades out while you are at full health and out of combat." },
     imbueCombatOnly = { kind = "check", label = "Imbue reminder only in combat", desc = "The weapon imbue reminder shows only while you fight." },
@@ -196,6 +198,8 @@ ns.settingRows = {
                       desc = "Sets the four sliders below in one click. Subtle: fainter rims, smaller stars and cuts. Classic: Starcut as it comes. Ornate: stronger rims, bigger stars and cuts. Your own: you moved a slider." },
     starcutStrength = StarcutSlider("starcutStrength", "Starcut strength %", "How strong the rims round bars, buttons and diamonds are, and the glow round a bar. 100 is as the theme has it."),
     starcutGem    = StarcutSlider("starcutGem", "Starcut star size %", "The size of the small stars on your frame, your target's and the top corners of big windows. 100 is as it comes."),
+    starcutDiamond = StarcutSlider("starcutDiamond", "Starcut diamond size %", "How big the diamond portraits are next to their frame. 100 is as it comes."),     -- (14.0)
+    starcutZoom   = StarcutSlider("starcutZoom", "Diamond picture zoom %", "How far the picture in a diamond is zoomed in on the face, which stays in the middle. 100 is as it comes."),
     starcutRim    = StarcutSlider("starcutRim", "Starcut rim width (pixels)", "How wide the line round a cut bar is. 1 is as it comes."),
     starcutCut    = StarcutSlider("starcutCut", "Corner cut on windows (pixels)", "How much is cut off the corners of windows. 12 is as it comes. Tooltips keep a small cut."),
     starcutQuality = { kind = "cycle", label = "Starcut detail", choices = { "HIGH", "MEDIUM", "LOW" }, default = "HIGH", apply = Starcut,
@@ -210,6 +214,17 @@ ns.settingRows = {
     starcutButtons = { kind = "check", label = "Starcut on buttons and bag slots", apply = Starcut, desc = "Action buttons and bag slots are cut like gems. Off: they stay square." },
     starcutWindows = { kind = "check", label = "Starcut on windows", apply = Starcut, desc = "Windows get cut corners, and big ones a star on each top corner. Off: square corners." },
     starcutTips   = { kind = "check", label = "Starcut on tooltips", apply = Starcut, desc = "Tooltips get small cut corners. Off: square corners." },
+    -- (14.0) per frame: each kind of frame keeps or drops Starcut on its own (Starcut on frames only still holds)
+    starcutPlayer = { kind = "check", label = "Starcut on my frame", apply = Starcut, desc = "Your own frame and your pet's wear Starcut: the diamond portrait and the cut bars. Off: they keep the Classic look while the rest stays cut." },
+    starcutTarget = { kind = "check", label = "Starcut on target and focus", apply = Starcut, desc = "The target, focus and their targets' frames wear Starcut. Off: they keep the Classic look." },
+    starcutParty  = { kind = "check", label = "Starcut on party, boss and arena frames", apply = Starcut, desc = "The party, boss and arena frames wear Starcut. Off: they keep the Classic look." },
+    starcutRaid   = { kind = "check", label = "Starcut on raid frames", apply = Starcut, desc = "The raid frames' bars are cut to points. Off: each cell keeps its box." },
+    starcutPlates = { kind = "check", label = "Starcut on nameplates", apply = Starcut, desc = "The nameplates' bars are cut to points, and your target's glows. Off: they keep their box." },
+    starcutWindowList = { kind = "button", label = "Windows without Starcut", run = function() ns:StarcutCommand("windows") end,
+                      desc = "The windows you switched Starcut off for, to give it back. To switch it off for one, point at the window and type /fgui starcut window (a key binding or a macro works best)." },
+    starcutHelp   = { kind = "button", label = "Starcut help", run = function() ns:StarcutCommand("help") end,
+                      desc = "A page on Starcut: what it is, where each part is set, its commands and a few tips. Also /fgui starcut help." },
+    starcutLoginTip = { kind = "check", label = "A Starcut tip at login", desc = "Once a day, a short Starcut tip in chat after the line that says the add-on loaded. /fgui starcut tip gives one at any time." },
     starcutCopyLook = { kind = "button", label = "Copy my frame's look to every frame",
                       run = function() if ns.CopyFrameLook then ns:Print("Your frame's look is now on %d other frames.", ns:CopyFrameLook("Player")) end end,
                       desc = "The text size, the power bar's height and where the name and health text sit on your own frame (set in the frame designer) are given to the target, focus, pet and the other frames. Sizes and portrait sides stay." },
@@ -301,18 +316,24 @@ ns.settingsCategories = {
         { title = "Guide", blocks = { { host = "guide" } } },
     } },
 }
+-- (14.0, theme idea 136) an icon beside each category (Media/caticons, drawn by tools/window_chrome.py)
+ns.CATEGORY_ICONS = { home = true, look = true, access = true, frames = true, combat = true, groups = true, items = true,
+                      quests = true, chat = true, auto = true, layout = true, tools = true, guide = true }
+for _, cat in ipairs(ns.settingsCategories) do
+    if cat.icon == nil and ns.CATEGORY_ICONS[cat.id] then cat.icon = "caticons\\" .. cat.id .. ".tga" end
+end
 
 -- Every feature's switch, by section (the same order as the list in the setup).
 local PLACE = {
-    ["Look and themes › Game windows"] = { "windows", "spellbook", "characterWindow", "moveWindows", "toolWindowsTheme", "rounded", "barTexture", "combatTextFont", "snapPanels" },
+    ["Look and themes › Game windows"] = { "windows", "spellbook", "characterWindow", "moveWindows", "toolWindowsTheme", "rounded", "themeChrome", "modalTint", "barTexture", "combatTextFont", "snapPanels" },
     ["Accessibility › Seeing"] = { "cursorRing", "colorblindAccent" },
-    ["Look and themes › Themes"] = { "glassFrost", "themeMotion", "themeFonts", "themeQuality", "nightMode", "themeOfWeek", "themeDetails" },      -- (14.0)
+    ["Look and themes › Themes"] = { "glassFrost", "themeMotion", "themeFonts", "themeQuality", "nightMode", "themeOfWeek", "themeDetails", "themeHideLookalikes" },      -- (14.0)
     ["Accessibility › Hearing"] = { "captions" },
     ["Accessibility › Focus and calm"] = { "quietErrors" },
     ["Look and themes › Sounds and notifications"] = { "toasts", "versionNotice", "questSounds", "loginSplash", "loginLine" },
     ["Look and themes › Away and screenshots"] = { "afkScreen", "levelShot", "bossShot" },
     ["Frames and bars › Your frames"] = { "unitFrames", "ufFocusTarget", "ufThemeBars", "ufForecast", "ufLowHealth", "playerCast", "xpBar", "mirrorBars", "auraBars", "auraFilter", "classBar", "classResource", "consumeBar" },
-    ["Frames and bars › Starcut"] = { "starcutFramesOnly", "starcutControls", "starcutMotion", "starcutCalmFights", "starcutGems", "starcutFacetLight", "starcutAuras" },
+    ["Frames and bars › Starcut"] = { "starcutFramesOnly", "starcutControls", "starcutMotion", "starcutCalmFights", "starcutGems", "starcutFacetLight", "starcutGemsMore", "starcutAuras", "starcutRaceArt", "starcutBadges", "starcutThreatRing", "starcutGlowAccent", "starcutOrnaments" },
     ["Frames and bars › Party, boss and arena"] = { "ufParty", "ufBoss", "ufArena", "frameBadges" },
     ["Frames and bars › Raid frames"] = { "raidFrames", "buffCoverage" },
     ["Frames and bars › Numbers on frames"] = { "powerText", "healthNumbers", "powerNumbers", "xpNumbers", "plateHealth" },
