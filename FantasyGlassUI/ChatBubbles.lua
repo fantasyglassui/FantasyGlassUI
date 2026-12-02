@@ -32,14 +32,75 @@ function ns.BubbleHeardLine(name, text, kind)
     h[#h + 1] = { name = name, text = text, kind = kind, time = okT and stamp or "" }
     while #h > HISTORY do table.remove(h, 1) end
 end
-function ns:ShowHeard()
-    local h = ns.bubbleHistory
-    if #h == 0 then ns:Print("Nothing said nearby yet.") return end
-    ns:Print("Said nearby (newest last):")
-    for _, e in ipairs(h) do
-        local yell = (e.kind == "YELL" or e.kind == "MONSTER_YELL") and ("|cffff6060" .. ns:Tr("yells") .. "|r ") or ""
-        ns:PrintRaw(format("|cff9a9a9a%s|r %s%s: %s", e.time, yell, e.name, e.text))
+-- (14.0, bubble ideas 140 and 141) the history's lines, newest last: only those with the word in the speaker's
+-- name or the line (any case) when one is given; plain (no colors) for the copy window. In streamer mode the
+-- speakers' names are left out.
+function ns.BubbleHeardLines(word, plain)
+    local out = {}
+    local want = type(word) == "string" and word ~= "" and word:lower() or nil
+    local stream = ns.Streaming and ns.Streaming()
+    for _, e in ipairs(ns.bubbleHistory) do
+        if not want or e.text:lower():find(want, 1, true) or (not stream and e.name:lower():find(want, 1, true)) then
+            local name = stream and ns:Tr("hidden") or e.name
+            local yells = (e.kind == "YELL" or e.kind == "MONSTER_YELL") and ns:Tr("yells") or nil
+            if plain then
+                out[#out + 1] = format("%s %s%s: %s", e.time, yells and (yells .. " ") or "", name, e.text)
+            else
+                out[#out + 1] = format("|cff9a9a9a%s|r %s%s: %s", e.time, yells and ("|cffff6060" .. yells .. "|r ") or "", name, e.text)
+            end
+        end
     end
+    return out
+end
+-- /fgui heard: all of it. /fgui heard <word>: the lines with that word. /fgui heard copy: in a window to copy from.
+function ns:ShowHeard(arg)
+    local word = type(arg) == "string" and arg:gsub("^%s+", ""):gsub("%s+$", "") or ""
+    if #ns.bubbleHistory == 0 then ns:Print("Nothing said nearby yet.") return end
+    if word:lower() == "copy" and ns.ShowTextWindow then
+        return ns:ShowTextWindow(ns:Tr("Said nearby"), table.concat(ns.BubbleHeardLines(nil, true), "\n"))
+    end
+    local lines = ns.BubbleHeardLines(word)
+    if #lines == 0 then ns:Print("Nothing said nearby has \"%s\" in it.", word) return end
+    if word ~= "" then ns:Print("Said nearby with \"%s\" (newest last):", word) else ns:Print("Said nearby (newest last):") end
+    for _, line in ipairs(lines) do ns:PrintRaw(line) end
+end
+
+-- (14.0, bubble idea 143) /fgui bubbles: every bubble hidden until you type it again (not kept after you log out)
+function ns:ToggleBubbles()
+    ns.bubblesHidden = not ns.bubblesHidden
+    if ns.BubbleWake then ns.BubbleWake() end
+    ns:Print(ns.bubblesHidden and "Chat bubbles hidden until you type /fgui bubbles again." or "Chat bubbles are back.")
+    return ns.bubblesHidden
+end
+-- (14.0, bubble idea 122) three presets that set the bubble switches in one go. Normal is the add-on's defaults.
+-- The hide switches and the text size are yours and stay as they are.
+local PRESET_KEYS = { "bubbleMotion", "bubbleNameGlow", "bubbleQuietRepeats", "bubbleBossBig", "bubbleCombatQuiet", "bubbleKeywords",
+                      "bubbleCalls", "bubbleFriends", "bubbleLanguage", "bubbleOwnBar", "bubbleRepeatCount", "bubbleEmoteSoft", "bubbleAlpha" }
+local PRESETS = {
+    subtle = { label = "Subtle", bubbleMotion = false, bubbleNameGlow = true, bubbleQuietRepeats = true, bubbleBossBig = false, bubbleCombatQuiet = true,
+               bubbleKeywords = false, bubbleCalls = false, bubbleFriends = false, bubbleLanguage = false, bubbleOwnBar = false,
+               bubbleRepeatCount = false, bubbleEmoteSoft = true, bubbleAlpha = 70 },
+    normal = { label = "Normal" },
+    loud   = { label = "Loud", bubbleMotion = true, bubbleNameGlow = true, bubbleQuietRepeats = false, bubbleBossBig = true, bubbleCombatQuiet = false,
+               bubbleKeywords = true, bubbleCalls = true, bubbleFriends = true, bubbleLanguage = true, bubbleOwnBar = true,
+               bubbleRepeatCount = true, bubbleEmoteSoft = false, bubbleAlpha = 100 },
+}
+function ns:BubblePreset(which)
+    local p = PRESETS[type(which) == "string" and which:lower() or ""]
+    if not p then return false end
+    for _, k in ipairs(PRESET_KEYS) do
+        local v = p[k]
+        if v == nil then v = ns.defaults[k] end
+        ns.db[k] = v
+    end
+    if ns.BubbleWake then ns.BubbleWake() end
+    ns:Print("Chat bubbles: the %s preset.", ns:Tr(p.label))
+    return true
+end
+function ns:BubblesCommand(arg)
+    local word = type(arg) == "string" and arg:gsub("^%s+", ""):gsub("%s+$", ""):lower() or ""
+    if word == "" then return ns:ToggleBubbles() end
+    if not ns:BubblePreset(word) then ns:Print("Type /fgui bubbles to hide or show them, or /fgui bubbles subtle, normal or loud for a preset.") end
 end
 ns:NewModule("chatBubbles", function()
     local CB = C_ChatBubbles
@@ -48,11 +109,46 @@ ns:NewModule("chatBubbles", function()
     -- who said what, so a bubble can be given its speaker's name
     local recent = {}
     local said, saidN = {}, 0                               -- (14.0) when each speaker last said each line
+    local count = {}                                        -- (14.0, bubble idea 98) and how many times in a row
     local ev = CreateFrame("Frame")
-    for _, e in ipairs({ "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_PARTY", "CHAT_MSG_PARTY_LEADER", "CHAT_MSG_RAID",
-                         "CHAT_MSG_RAID_LEADER", "CHAT_MSG_MONSTER_SAY", "CHAT_MSG_MONSTER_YELL", "CHAT_MSG_MONSTER_PARTY" }) do
-        pcall(ev.RegisterEvent, ev, e)
+    -- (14.0, bubble ideas 60 to 65, 126) emotes, and the lines that come from afar (guild, officer, instance and
+    -- battleground chat, raid warnings, whispers), so a bubble showing one takes that channel's color. A far line
+    -- never takes the place of one just said nearby in the same words, and is not kept for /fgui heard.
+    local EVENTS = { "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_PARTY", "CHAT_MSG_PARTY_LEADER", "CHAT_MSG_RAID",
+                     "CHAT_MSG_RAID_LEADER", "CHAT_MSG_MONSTER_SAY", "CHAT_MSG_MONSTER_YELL", "CHAT_MSG_MONSTER_PARTY",
+                     "CHAT_MSG_EMOTE", "CHAT_MSG_TEXT_EMOTE", "CHAT_MSG_MONSTER_EMOTE",
+                     "CHAT_MSG_GUILD", "CHAT_MSG_OFFICER", "CHAT_MSG_INSTANCE_CHAT", "CHAT_MSG_INSTANCE_CHAT_LEADER",
+                     "CHAT_MSG_BATTLEGROUND", "CHAT_MSG_BATTLEGROUND_LEADER", "CHAT_MSG_RAID_WARNING",
+                     "CHAT_MSG_WHISPER", "CHAT_MSG_MONSTER_WHISPER" }
+    local FAR = { GUILD = true, OFFICER = true, INSTANCE_CHAT = true, INSTANCE_CHAT_LEADER = true, BATTLEGROUND = true,
+                  BATTLEGROUND_LEADER = true, RAID_WARNING = true, WHISPER = true, MONSTER_WHISPER = true }
+    local EMOTE = { EMOTE = true, TEXT_EMOTE = true, MONSTER_EMOTE = true }
+    local GROUP = { MONSTER_YELL = true, PARTY = true, PARTY_LEADER = true, RAID = true, RAID_LEADER = true, MONSTER_PARTY = true,
+                    INSTANCE_CHAT = true, INSTANCE_CHAT_LEADER = true, BATTLEGROUND = true, BATTLEGROUND_LEADER = true, RAID_WARNING = true }
+    function ns.BubbleKindFar(kind) return FAR[kind] == true end
+    function ns.BubbleIsEmote(kind) return EMOTE[kind] == true end
+    function ns.BubbleIsWhisper(kind) return kind == "WHISPER" or kind == "MONSTER_WHISPER" end
+    for _, e in ipairs(EVENTS) do pcall(ev.RegisterEvent, ev, e) end
+    -- (14.0, bubble idea 72) on your ignore list (the game's own): by who they are, else by name
+    local function Ignored(guid, name)
+        local F = C_FriendList
+        if type(F) ~= "table" then return false end
+        if type(guid) == "string" and not ns:IsSecret(guid) and F.IsIgnoredByGuid then
+            local ok, yes = pcall(F.IsIgnoredByGuid, guid)
+            if ok and ns.Yes(yes) then return true end
+        end
+        if type(name) == "string" and not ns:IsSecret(name) and F.IsIgnored then
+            local ok, yes = pcall(F.IsIgnored, name)
+            if ok and ns.Yes(yes) then return true end
+        end
+        return false
     end
+    ns.BubbleIgnored = Ignored
+    -- May a line just heard take this text's place? A far line never replaces a nearby one under 20 seconds old.
+    local function MayNote(old, kind, now)
+        return not (FAR[kind] and type(old) == "table" and not FAR[old.kind] and now - (old.at or 0) < 20)
+    end
+    ns.BubbleMayNote = MayNote
     -- (14.0, bubble idea 13) the languages you speak, so a line in one you don't (the other faction's) is named
     local known
     local function Knows(lang)
@@ -88,9 +184,10 @@ ns:NewModule("chatBubbles", function()
         local key = sender .. "\1" .. text                   -- (14.0) the same line from the same speaker again soon:
         local again = said[key] and (now - said[key] < 60) or false   -- a repeat within a minute, shown quietly
         said[key] = now
+        count[key] = again and (count[key] or 1) + 1 or 1       -- (14.0, bubble idea 98) the second time, the third...
         saidN = saidN + 1
         if saidN > 200 then
-            for k, at in pairs(said) do if now - at > 60 then said[k] = nil end end
+            for k, at in pairs(said) do if now - at > 60 then said[k], count[k] = nil, nil end end
             saidN = 0
         end
         local friend                                          -- (14.0, bubble idea 3) a friend or a guildmate
@@ -100,17 +197,18 @@ ns:NewModule("chatBubbles", function()
             friend = (okF and ns.Yes(f)) and "friend" or (okG and ns.Yes(g)) and "guild" or nil
         end
         local foreign = type(lang) == "string" and lang ~= "" and not ns:IsSecret(lang) and not (kind and kind:find("^MONSTER")) and not Knows(lang) and lang or nil
-        recent[text] = { name = (sender:gsub("%-.*$", "")), class = class, at = now, kind = kind, again = again, friend = friend, foreign = foreign }
-        ns.BubbleHeardLine(sender:gsub("%-.*$", ""), text, kind)
+        if not MayNote(recent[text], kind, now) then return end
+        local ignored = not (kind and kind:find("^MONSTER")) and Ignored(guid, sender)
+        recent[text] = { name = (sender:gsub("%-.*$", "")), class = class, at = now, kind = kind, again = again, friend = friend, foreign = foreign,
+                         count = count[key], ignored = ignored }
+        if not FAR[kind] and not ignored then ns.BubbleHeardLine(sender:gsub("%-.*$", ""), text, kind) end
     end))
     -- Bubbles only appear when someone speaks, so the look below runs for a while after a line is
     -- heard and sleeps the rest of the time. (Any chat line wakes it, even one the add-on can't read.)
     local awakeUntil = 0
     local wake = CreateFrame("Frame")
-    for _, e in ipairs({ "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_PARTY", "CHAT_MSG_PARTY_LEADER", "CHAT_MSG_RAID",
-                         "CHAT_MSG_RAID_LEADER", "CHAT_MSG_MONSTER_SAY", "CHAT_MSG_MONSTER_YELL", "CHAT_MSG_MONSTER_PARTY" }) do
-        pcall(wake.RegisterEvent, wake, e)
-    end
+    for _, e in ipairs(EVENTS) do pcall(wake.RegisterEvent, wake, e) end
+    function ns.BubbleWake() awakeUntil = GetTime() + 12 end     -- (14.0) a command or a preset: look again now
     wake:SetScript("OnEvent", function(_, event)
         if type(event) == "string" and event:find("^CHAT_MSG_") then awakeUntil = GetTime() + 12 end
     end)
@@ -226,6 +324,62 @@ ns:NewModule("chatBubbles", function()
         return ok and ns.Yes(inside) and kind == "pvp"
     end
 
+    -- (14.0, bubble idea 98) "x3" after a line said three times in a row within a minute
+    local function RepeatMark(text, n)
+        n = tonumber(n)
+        if type(text) ~= "string" or not n or n < 2 then return text end
+        return text .. " |cff9a9a9ax" .. math.floor(n) .. "|r"
+    end
+    ns.BubbleRepeatMark = RepeatMark
+    -- (14.0, bubble ideas 80 to 82, 128, 143) why every bubble is hidden right now, or nil: the /fgui bubbles
+    -- command, quiet mode, or one of the three switches (in a fight, in a raid group, in a city or inn).
+    -- Bubbles the game locks away from add-ons (inside dungeons and raids) cannot be hidden.
+    local function Flag(fn, ...)
+        if type(fn) ~= "function" then return false end
+        local ok, v = pcall(fn, ...)
+        return ok and ns.Yes(v)
+    end
+    local function HideReason()
+        if ns.bubblesHidden then return "command" end
+        if ns.quietOn then return "quiet" end
+        local db = ns.db
+        if db.bubbleHideCombat and Flag(UnitAffectingCombat, "player") then return "combat" end
+        if db.bubbleHideRaid and Flag(IsInRaid) then return "raid" end
+        if db.bubbleHideCity and Flag(IsResting) then return "city" end
+        return nil
+    end
+    ns.BubbleHideReason = HideReason
+    -- Is this one speaker's bubble hidden? Muted by you, on your ignore list, or a whisper in streamer mode (126).
+    local function Hidden(who)
+        if type(who) ~= "table" then return false end
+        if ns.BubbleMuted(who.name) then return true end
+        if who.ignored and ns.db.bubbleIgnored ~= false then return true end
+        if ns.BubbleIsWhisper(who.kind) and ns.Streaming and ns.Streaming() then return true end
+        return false
+    end
+    ns.BubbleHidden = Hidden
+    -- (14.0, bubble idea 127) the speaker's name on the tab: never in streamer mode
+    function ns.BubbleShowsName(who)
+        return ns.db.bubbleNames and type(who) == "table" and not (ns.Streaming and ns.Streaming()) or false
+    end
+    -- (14.0, bubble idea 109) the speaker's class in words ("Mage"), from the class the chat line came with
+    function ns.BubbleClassWord(token)
+        if ns.db.bubbleClassName ~= true or type(token) ~= "string" then return nil end
+        local names = type(LOCALIZED_CLASS_NAMES_MALE) == "table" and LOCALIZED_CLASS_NAMES_MALE or nil
+        local word = names and names[token]
+        return type(word) == "string" and word ~= "" and word or nil
+    end
+    -- (14.0, bubble idea 95) how solid the pane behind the words is: 20 to 100 percent, as a fraction
+    function ns.BubbleBackAlpha()
+        local pct = tonumber(ns.db.bubbleAlpha) or 100
+        return math.max(20, math.min(100, pct)) / 100
+    end
+    -- (14.0, bubble idea 60) an emote's words: halfway between the theme's text and the game's emote color
+    function ns.BubbleEmoteRGB(tr, tg, tb, er, eg, eb)
+        if type(er) ~= "number" then return tr, tg, tb end
+        return (tr + er) / 2, (tg + eg) / 2, (tb + eb) / 2
+    end
+
     -- (13.5.23) The channel's own color (the game's chat colors), for every kind but a plain say,
     -- which keeps the theme's colors; an NPC's say is the theme's too, with its name in gold.
     local function KindColor(kind)
@@ -233,6 +387,9 @@ ns:NewModule("chatBubbles", function()
         local info = type(ChatTypeInfo) == "table" and ChatTypeInfo[kind]
         if kind == "MONSTER_YELL" then info = info or (ChatTypeInfo and ChatTypeInfo.YELL) end
         if kind == "MONSTER_PARTY" then info = info or (ChatTypeInfo and ChatTypeInfo.PARTY) end
+        if kind == "MONSTER_EMOTE" or kind == "TEXT_EMOTE" then info = info or (ChatTypeInfo and ChatTypeInfo.EMOTE) end   -- (14.0)
+        if kind == "MONSTER_WHISPER" then info = info or (ChatTypeInfo and ChatTypeInfo.WHISPER) end
+        if kind == "BATTLEGROUND" or kind == "BATTLEGROUND_LEADER" then info = info or (ChatTypeInfo and ChatTypeInfo.INSTANCE_CHAT) end
         if type(info) == "table" and type(info.r) == "number" then return info.r, info.g, info.b end
         return nil
     end
@@ -303,6 +460,8 @@ ns:NewModule("chatBubbles", function()
         fill:SetPoint("BOTTOMRIGHT", str, "BOTTOMRIGHT", glass and 12 or 13, -9)
         if round then ns:SliceTexture(fill, "round.tga") else fill:SetTexture(ns.FLAT) end
         ns:Paint(fill, "SetVertexColor", "window", alpha)
+        local back = { fill }                                -- (14.0, bubble idea 95) what the background slider fades
+        holder.suiBack = back
         local lt = ns.theme.light
 
         if glass then
@@ -311,6 +470,7 @@ ns:NewModule("chatBubbles", function()
             shadow:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", 2, -4)
             if round then ns:SliceTexture(shadow, "round.tga") else shadow:SetTexture(ns.FLAT) end
             shadow:SetVertexColor(0, 0, 0, 0.34)
+            back[#back + 1] = shadow
             -- (13.0.2) No sheen and no lit top edge on a bubble: both were set in from the rounded
             -- corners, so they drew a lighter box inside the pane and the words looked boxed in. The
             -- pane, its rim, the accent bar, the tail and the name tab are the whole bubble.
@@ -351,6 +511,7 @@ ns:NewModule("chatBubbles", function()
             stars:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", -1, 1)
             stars:SetTexCoord(0.1, 0.45, 0.2, 0.32)           -- (a strip of the sky: the stars keep their size)
             ns:Paint(stars, "SetVertexColor", "@light", 0.35)
+            back[#back + 1] = sky; back[#back + 1] = horizon
             Lines("outline", fill, -1, -7, "bg", 0.8)
             local keep = {}
             Lines("rim", fill, 0, -3, "@border", 1, keep)
@@ -386,6 +547,7 @@ ns:NewModule("chatBubbles", function()
             shade:SetPoint("TOPLEFT", fill, "TOPLEFT", 1, -1)
             shade:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT", -1, 1)
             Gradient(shade, 0, 0, 0, 0.30, 0, 0.08)
+            back[#back + 1] = grain; back[#back + 1] = light; back[#back + 1] = shade
             local keep = {}
             Lines("rim", fill, 0, -3, "@border", 1, keep)
             for _, t in ipairs(keep) do Chan(t, "@border", 1) end
@@ -452,6 +614,7 @@ ns:NewModule("chatBubbles", function()
         tail:SetSize(14, 8)
         tail:SetPoint("TOP", fill, "BOTTOM", 0, drop)
         ns:Paint(tail, "SetVertexColor", "window", alpha)
+        back[#back + 1] = joint; back[#back + 1] = tail
         local tailEdge = tex("tailEdge", -1)
         tailEdge:SetTexture(ns.MEDIA .. "tail_edge.tga")
         tailEdge:SetAllPoints(tail)
@@ -483,6 +646,7 @@ ns:NewModule("chatBubbles", function()
         if round then ns:SliceTexture(tab, "round.tga") else tab:SetTexture(ns.FLAT) end
         ns:Paint(tab, "SetVertexColor", "window", alpha)
         tabParts[1] = tab
+        back[#back + 1] = tab
         if round then
             local tabRim = tex("tabRim", 3)
             tabRim:SetAllPoints(tab)
@@ -526,6 +690,7 @@ ns:NewModule("chatBubbles", function()
         end
     end
 
+    local anyHidden = false                                 -- (14.0) a bubble on screen is hidden by us right now
     local function Style(bubble)
         if type(bubble) ~= "table" or (bubble.IsForbidden and bubble:IsForbidden()) then return end
         local holder = bubble.GetChildren and bubble:GetChildren()        -- newer clients keep the art on a child frame
@@ -563,6 +728,7 @@ ns:NewModule("chatBubbles", function()
                 if quiet then clean = Quiet(clean ~= "" and clean or text) end
                 holder.suiQuiet = quiet
                 if ns.db.bubbleMarkers ~= false then clean = Markers(clean ~= "" and clean or text) end
+                local base = clean ~= "" and clean or text       -- (14.0) what the bubble says, before any coloring
                 local lit, mine = LightName(clean ~= "" and clean or text)
                 if mine then clean = lit end
                 -- (14.0, bubble idea 45) your chat keyword alerts light the words and the glow
@@ -577,6 +743,9 @@ ns:NewModule("chatBubbles", function()
                 holder.suiKeyword = hit > 0
                 holder.suiCall = ns.db.bubbleCalls ~= false and IsCall(Drawable(text)) and InBattleground() or false
                 if holder.suiCall and holder.suiShake and ns.db.bubbleMotion ~= false then pcall(holder.suiShake.Play, holder.suiShake) end
+                if who and who.again and ns.db.bubbleRepeatCount ~= false then   -- (14.0, bubble idea 98) "x3"
+                    clean = RepeatMark(clean ~= "" and clean or base, who.count)
+                end
                 if clean ~= text and clean ~= "" then
                     if who then recent[clean] = who end
                     pcall(str.SetText, str, clean)
@@ -596,10 +765,18 @@ ns:NewModule("chatBubbles", function()
 
         -- (14.0, bubble idea 16) in a fight, all but boss yells and your group's lines step back
         local k = who and who.kind
-        local keep = k == "MONSTER_YELL" or k == "PARTY" or k == "PARTY_LEADER" or k == "RAID" or k == "RAID_LEADER" or k == "MONSTER_PARTY"
+        local keep = GROUP[k] == true
         local fight = ns.db.bubbleCombatQuiet ~= false and not keep and ns.Yes(UnitAffectingCombat and UnitAffectingCombat("player"))
-        local muted = who and ns.BubbleMuted(who.name) or false
-        local want = (muted and 0) or (fight and 0.4) or (holder.suiQuiet and 0.6) or 1
+        -- (14.0) hidden altogether: the command, quiet mode, a hide switch, muted, ignored, a whisper while streaming
+        local gone = HideReason() ~= nil or Hidden(who)
+        local soft = EMOTE[k] == true and ns.db.bubbleEmoteSoft ~= false       -- (14.0, bubble idea 60) an emote: softer
+        local want = (gone and 0) or (fight and 0.4) or (holder.suiQuiet and 0.6) or (soft and 0.85) or 1
+        if gone then anyHidden = true end
+        local backA = ns.BubbleBackAlpha()                    -- (14.0, bubble idea 95) the pane as solid as you set it
+        if holder.suiBackAlpha ~= backA then
+            holder.suiBackAlpha = backA
+            for _, t in ipairs(holder.suiBack or {}) do pcall(t.SetAlpha, t, backA) end
+        end
         -- (14.0, bubble idea 5) your own bubbles: an accent bar along the right side
         local me = UnitName and UnitName("player")
         local own = ns.db.bubbleOwnBar ~= false and who and type(me) == "string" and not ns:IsSecret(me) and who.name == me or false
@@ -619,11 +796,12 @@ ns:NewModule("chatBubbles", function()
         local kind = who and who.kind or nil
         local mineLook = holder.suiMine and (holder.suiBossNamed and "boss" or "me")
             or (holder.suiCall and "call") or (holder.suiKeyword and "keyword") or nil
-        if holder.suiKind ~= kind or holder.suiGen ~= themeGen or holder.suiStarcut ~= ns.StarcutOn() or holder.suiMineShown ~= mineLook then
-            holder.suiKind, holder.suiGen, holder.suiStarcut, holder.suiMineShown = kind, themeGen, ns.StarcutOn(), mineLook
+        if holder.suiKind ~= kind or holder.suiGen ~= themeGen or holder.suiStarcut ~= ns.StarcutOn() or holder.suiMineShown ~= mineLook or holder.suiSoft ~= soft then
+            holder.suiKind, holder.suiGen, holder.suiStarcut, holder.suiMineShown, holder.suiSoft = kind, themeGen, ns.StarcutOn(), mineLook, soft
             local tr, tg, tb = RoleRGB("text")
-            pcall(str.SetTextColor, str, tr, tg, tb)
             local cr, cg, cb = KindColor(kind)
+            if soft then tr, tg, tb = ns.BubbleEmoteRGB(tr, tg, tb, cr, cg, cb) end   -- (14.0) an emote's words lean to its color
+            pcall(str.SetTextColor, str, tr, tg, tb)
             for _, c in ipairs(holder.suiChan or {}) do
                 local r, g, b = cr, cg, cb
                 if not r then r, g, b = RoleRGB(c.role) end
@@ -652,11 +830,13 @@ ns:NewModule("chatBubbles", function()
         -- speaker's name, when we saw the line that this bubble is showing
         local label = holder.suiName
         local shown = false
-        if ns.db.bubbleNames and who then
+        if ns.BubbleShowsName(who) then
             local star = (who.friend and ns.db.bubbleFriends ~= false) and ("|T" .. ns.MEDIA .. "sparkle.tga:12:12|t ") or ""
             local tongue = (who.foreign and ns.db.bubbleLanguage ~= false) and ("  |cff9a9a9a" .. format(ns:Tr("speaks %s"), who.foreign) .. "|r") or ""
-            label:SetText(star .. who.name .. tongue)                -- (14.0) a star for a friend or guildmate; "speaks Orcish" for the other faction
             local npc = type(who.kind) == "string" and who.kind:find("^MONSTER") ~= nil
+            local word = not npc and ns.BubbleClassWord(who.class)       -- (14.0, bubble idea 109) "Mage", when switched on
+            local class = word and ("  |cff9a9a9a" .. word .. "|r") or ""
+            label:SetText(star .. who.name .. class .. tongue)       -- (14.0) a star for a friend or guildmate; "speaks Orcish" for the other faction
             local r, g, b = ns:ClassRGB(who.class)
             if npc then ns:Unpaint(label, "SetTextColor"); label:SetTextColor(1, 0.82, 0.25)
             elseif r then ns:Unpaint(label, "SetTextColor"); label:SetTextColor(r, g, b)
@@ -693,7 +873,8 @@ ns:NewModule("chatBubbles", function()
     end
 
     local function Poll()
-        if GetTime() > awakeUntil then return end
+        if GetTime() > awakeUntil and not anyHidden then return end  -- (14.0: awake while a bubble on screen is hidden, to bring it back)
+        anyHidden = false
         local ok, list = pcall(CB.GetAllChatBubbles, false)          -- false: skip the ones the game has locked
         if not ok or type(list) ~= "table" then return end
         for _, bubble in pairs(list) do pcall(Style, bubble) end

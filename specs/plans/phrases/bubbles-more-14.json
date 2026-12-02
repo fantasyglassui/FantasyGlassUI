@@ -1,0 +1,272 @@
+{
+ "Chat bubbles: count repeats": [
+  "Sprechblasen: Wiederholungen zählen",
+  "Bulles : compter les répétitions",
+  "Bocadillos: contar repeticiones",
+  "Облачка: считать повторы",
+  "Balões: contar repetições",
+  "Fumetti: conta le ripetizioni",
+  "말풍선: 반복 횟수 표시",
+  "聊天气泡：统计重复次数"
+ ],
+ "Chat bubbles: class in words": [
+  "Sprechblasen: Klasse als Wort",
+  "Bulles : classe en toutes lettres",
+  "Bocadillos: clase en palabras",
+  "Облачка: класс словами",
+  "Balões: classe por extenso",
+  "Fumetti: classe a parole",
+  "말풍선: 직업을 글자로 표시",
+  "聊天气泡：用文字显示职业"
+ ],
+ "Chat bubbles: softer emotes": [
+  "Sprechblasen: sanftere Emotes",
+  "Bulles : emotes plus doux",
+  "Bocadillos: emociones más suaves",
+  "Облачка: эмоции мягче",
+  "Balões: emotes mais suaves",
+  "Fumetti: emote più tenui",
+  "말풍선: 감정 표현을 부드럽게",
+  "聊天气泡：表情更柔和"
+ ],
+ "Chat bubbles: hide ignored players": [
+  "Sprechblasen: ignorierte Spieler ausblenden",
+  "Bulles : masquer les joueurs ignorés",
+  "Bocadillos: ocultar jugadores ignorados",
+  "Облачка: скрывать игнорируемых игроков",
+  "Balões: ocultar jogadores ignorados",
+  "Fumetti: nascondi i giocatori ignorati",
+  "말풍선: 차단한 플레이어 숨기기",
+  "聊天气泡：隐藏已屏蔽的玩家"
+ ],
+ "Chat bubbles: hide in a fight": [
+  "Sprechblasen: im Kampf ausblenden",
+  "Bulles : masquer en combat",
+  "Bocadillos: ocultar en combate",
+  "Облачка: скрывать в бою",
+  "Balões: ocultar em combate",
+  "Fumetti: nascondi in combattimento",
+  "말풍선: 전투 중 숨기기",
+  "聊天气泡：战斗中隐藏"
+ ],
+ "Chat bubbles: hide in a raid group": [
+  "Sprechblasen: in einer Schlachtgruppe ausblenden",
+  "Bulles : masquer en groupe de raid",
+  "Bocadillos: ocultar en un grupo de banda",
+  "Облачка: скрывать в рейдовой группе",
+  "Balões: ocultar em grupo de raide",
+  "Fumetti: nascondi in un gruppo di incursione",
+  "말풍선: 공격대에서 숨기기",
+  "聊天气泡：在团队中隐藏"
+ ],
+ "Chat bubbles: hide in cities": [
+  "Sprechblasen: in Städten ausblenden",
+  "Bulles : masquer en ville",
+  "Bocadillos: ocultar en ciudades",
+  "Облачка: скрывать в городах",
+  "Balões: ocultar em cidades",
+  "Fumetti: nascondi nelle città",
+  "말풍선: 도시에서 숨기기",
+  "聊天气泡：在城市中隐藏"
+ ],
+ "A line someone says again within a minute carries a small count, like x3.": [
+  "Eine Zeile, die jemand innerhalb einer Minute noch einmal sagt, trägt einen kleinen Zähler, etwa x3.",
+  "Une ligne que quelqu'un redit en moins d'une minute porte un petit compteur, comme x3.",
+  "Una línea que alguien repite en menos de un minuto lleva un pequeño contador, como x3.",
+  "Строка, которую кто-то повторяет в течение минуты, получает маленький счётчик, например x3.",
+  "Uma linha que alguém repete em menos de um minuto ganha um pequeno contador, como x3.",
+  "Una riga che qualcuno ripete entro un minuto porta un piccolo contatore, come x3.",
+  "누군가 1분 안에 다시 말한 줄에는 x3 같은 작은 횟수가 붙습니다.",
+  "有人在一分钟内重复说的话会带上一个小计数，比如 x3。"
+ ],
+ "After the speaker's name on a bubble, their class in words, like Mage.": [
+  "Hinter dem Namen des Sprechers auf einer Sprechblase steht seine Klasse als Wort, etwa Magier.",
+  "Après le nom de celui qui parle sur une bulle, sa classe en toutes lettres, comme Mage.",
+  "Tras el nombre de quien habla en un bocadillo, su clase en palabras, como Mago.",
+  "После имени говорящего на облачке его класс словами, например Маг.",
+  "Depois do nome de quem fala no balão, a classe por extenso, como Mago.",
+  "Dopo il nome di chi parla su un fumetto, la sua classe a parole, come Mago.",
+  "말풍선의 말하는 이 이름 뒤에 마법사처럼 직업을 글자로 보여 줍니다.",
+  "在气泡上说话者的名字后面，用文字显示其职业，比如法师。"
+ ],
+ "An emote's bubble is a little see-through, and its words lean to the emote color.": [
+  "Die Sprechblase eines Emotes ist leicht durchsichtig, und ihre Worte gehen in die Emote-Farbe.",
+  "La bulle d'un emote est un peu transparente, et ses mots tirent vers la couleur des emotes.",
+  "El bocadillo de una emoción es algo transparente, y sus palabras tiran al color de las emociones.",
+  "Облачко эмоции слегка прозрачное, а его слова ближе к цвету эмоций.",
+  "O balão de um emote é um pouco transparente, e suas palavras puxam para a cor dos emotes.",
+  "Il fumetto di un'emote è un po' trasparente, e le sue parole tendono al colore delle emote.",
+  "감정 표현의 말풍선은 살짝 비치고, 글자는 감정 표현 색에 가까워집니다.",
+  "表情的气泡略微透明，文字偏向表情的颜色。"
+ ],
+ "Bubbles of players on your ignore list are hidden.": [
+  "Sprechblasen von Spielern auf deiner Ignorierliste werden ausgeblendet.",
+  "Les bulles des joueurs de ta liste d'ignorés sont masquées.",
+  "Los bocadillos de los jugadores de tu lista de ignorados se ocultan.",
+  "Облачка игроков из твоего списка игнорирования скрыты.",
+  "Os balões dos jogadores da sua lista de ignorados ficam ocultos.",
+  "I fumetti dei giocatori nella tua lista degli ignorati sono nascosti.",
+  "차단 목록에 있는 플레이어의 말풍선을 숨깁니다.",
+  "屏蔽列表中玩家的气泡会被隐藏。"
+ ],
+ "No chat bubbles while you are in a fight. Inside dungeons and raids the game keeps bubbles from add-ons, so there they stay.": [
+  "Keine Sprechblasen, solange du kämpfst. In Dungeons und Schlachtzügen hält das Spiel Sprechblasen von Addons fern, dort bleiben sie also.",
+  "Aucune bulle tant que tu es en combat. Dans les donjons et les raids, le jeu garde les bulles hors de portée des add-ons : là, elles restent.",
+  "Sin bocadillos mientras estás en combate. En mazmorras y bandas el juego no deja los bocadillos a los addons, así que allí se quedan.",
+  "Никаких облачков, пока ты в бою. В подземельях и рейдах игра не даёт аддонам доступа к облачкам, поэтому там они остаются.",
+  "Sem balões enquanto você está em combate. Em masmorras e raides o jogo não deixa os addons mexerem nos balões, então lá eles ficam.",
+  "Niente fumetti mentre sei in combattimento. In spedizioni e incursioni il gioco tiene i fumetti lontani dagli add-on, quindi lì restano.",
+  "전투 중에는 말풍선이 없습니다. 던전과 공격대 안에서는 게임이 애드온에게 말풍선을 내주지 않아 그대로 보입니다.",
+  "战斗中不显示聊天气泡。在地下城和团队副本中，游戏不允许插件接触气泡，所以那里的气泡仍会显示。"
+ ],
+ "No chat bubbles while you are in a raid group. Inside dungeons and raids the game keeps bubbles from add-ons, so there they stay.": [
+  "Keine Sprechblasen, solange du in einer Schlachtgruppe bist. In Dungeons und Schlachtzügen hält das Spiel Sprechblasen von Addons fern, dort bleiben sie also.",
+  "Aucune bulle tant que tu es dans un groupe de raid. Dans les donjons et les raids, le jeu garde les bulles hors de portée des add-ons : là, elles restent.",
+  "Sin bocadillos mientras estás en un grupo de banda. En mazmorras y bandas el juego no deja los bocadillos a los addons, así que allí se quedan.",
+  "Никаких облачков, пока ты в рейдовой группе. В подземельях и рейдах игра не даёт аддонам доступа к облачкам, поэтому там они остаются.",
+  "Sem balões enquanto você está em um grupo de raide. Em masmorras e raides o jogo não deixa os addons mexerem nos balões, então lá eles ficam.",
+  "Niente fumetti mentre sei in un gruppo di incursione. In spedizioni e incursioni il gioco tiene i fumetti lontani dagli add-on, quindi lì restano.",
+  "공격대에 있는 동안에는 말풍선이 없습니다. 던전과 공격대 안에서는 게임이 애드온에게 말풍선을 내주지 않아 그대로 보입니다.",
+  "在团队中时不显示聊天气泡。在地下城和团队副本中，游戏不允许插件接触气泡，所以那里的气泡仍会显示。"
+ ],
+ "No chat bubbles in cities and inns, where you rest.": [
+  "Keine Sprechblasen in Städten und Gasthäusern, wo du dich erholst.",
+  "Aucune bulle dans les villes et les auberges, là où tu te reposes.",
+  "Sin bocadillos en ciudades y posadas, donde descansas.",
+  "Никаких облачков в городах и тавернах, где ты отдыхаешь.",
+  "Sem balões em cidades e estalagens, onde você descansa.",
+  "Niente fumetti in città e locande, dove ti riposi.",
+  "휴식하는 도시와 여관에서는 말풍선이 없습니다.",
+  "在城市和旅店等休息的地方不显示聊天气泡。"
+ ],
+ "Chat bubble background %": [
+  "Sprechblasen-Hintergrund %",
+  "Fond des bulles %",
+  "Fondo de los bocadillos %",
+  "Фон облачков %",
+  "Fundo dos balões %",
+  "Sfondo dei fumetti %",
+  "말풍선 배경 %",
+  "聊天气泡背景 %"
+ ],
+ "How solid the pane behind a chat bubble's words is. The rim and the words stay as they are.": [
+  "Wie deckend die Fläche hinter den Worten einer Sprechblase ist. Rand und Worte bleiben, wie sie sind.",
+  "L'opacité du fond derrière les mots d'une bulle. Le bord et les mots restent tels quels.",
+  "Lo opaco que es el fondo tras las palabras de un bocadillo. El borde y las palabras se quedan como están.",
+  "Насколько плотен фон за словами облачка. Кайма и слова остаются как есть.",
+  "O quanto o fundo atrás das palavras de um balão é opaco. A borda e as palavras ficam como estão.",
+  "Quanto è pieno lo sfondo dietro le parole di un fumetto. Il bordo e le parole restano come sono.",
+  "말풍선 글자 뒤 배경이 얼마나 불투명한지 정합니다. 테두리와 글자는 그대로입니다.",
+  "聊天气泡文字后面的底板有多不透明。边框和文字保持不变。"
+ ],
+ "only the lines said nearby with that word (\"copy\": all of them in a window to copy)": [
+  "nur die in der Nähe gesagten Zeilen mit diesem Wort (\"copy\": alle in einem Fenster zum Kopieren)",
+  "seulement les lignes dites à proximité avec ce mot (\"copy\" : toutes dans une fenêtre à copier)",
+  "solo las líneas dichas cerca con esa palabra (\"copy\": todas en una ventana para copiar)",
+  "только сказанные рядом строки с этим словом (\"copy\": все в окне для копирования)",
+  "só as linhas ditas por perto com essa palavra (\"copy\": todas em uma janela para copiar)",
+  "solo le righe dette qui vicino con quella parola (\"copy\": tutte in una finestra da copiare)",
+  "근처에서 한 말 중 그 낱말이 든 줄만 (\"copy\": 전부를 복사용 창에)",
+  "只显示附近说过的含该词的话（\"copy\"：全部放进可复制的窗口）"
+ ],
+ "hide every chat bubble until you type it again (subtle, normal or loud: a preset)": [
+  "alle Sprechblasen ausblenden, bis du es erneut eingibst (subtle, normal oder loud: eine Voreinstellung)",
+  "masquer toutes les bulles jusqu'à ce que tu le retapes (subtle, normal ou loud : un préréglage)",
+  "ocultar todos los bocadillos hasta que lo escribas otra vez (subtle, normal o loud: un ajuste predefinido)",
+  "скрыть все облачка, пока не введёшь команду снова (subtle, normal или loud: готовый набор)",
+  "ocultar todos os balões até você digitar de novo (subtle, normal ou loud: uma predefinição)",
+  "nascondi tutti i fumetti finché non lo scrivi di nuovo (subtle, normal o loud: una preimpostazione)",
+  "다시 입력할 때까지 모든 말풍선 숨기기 (subtle, normal, loud: 사전 설정)",
+  "隐藏所有聊天气泡，直到再次输入（subtle、normal 或 loud：预设）"
+ ],
+ "Chat bubbles hidden until you type /fgui bubbles again.": [
+  "Sprechblasen ausgeblendet, bis du /fgui bubbles erneut eingibst.",
+  "Bulles masquées jusqu'à ce que tu retapes /fgui bubbles.",
+  "Bocadillos ocultos hasta que escribas /fgui bubbles otra vez.",
+  "Облачка скрыты, пока снова не введёшь /fgui bubbles.",
+  "Balões ocultos até você digitar /fgui bubbles de novo.",
+  "Fumetti nascosti finché non scrivi di nuovo /fgui bubbles.",
+  "/fgui bubbles를 다시 입력할 때까지 말풍선을 숨깁니다.",
+  "聊天气泡已隐藏，再次输入 /fgui bubbles 即可恢复。"
+ ],
+ "Chat bubbles are back.": [
+  "Die Sprechblasen sind wieder da.",
+  "Les bulles sont de retour.",
+  "Los bocadillos han vuelto.",
+  "Облачка снова видны.",
+  "Os balões voltaram.",
+  "I fumetti sono tornati.",
+  "말풍선이 다시 보입니다.",
+  "聊天气泡已恢复显示。"
+ ],
+ "Chat bubbles: the %s preset.": [
+  "Sprechblasen: Voreinstellung %s.",
+  "Bulles : préréglage %s.",
+  "Bocadillos: ajuste predefinido %s.",
+  "Облачка: набор «%s».",
+  "Balões: predefinição %s.",
+  "Fumetti: preimpostazione %s.",
+  "말풍선: %s 사전 설정.",
+  "聊天气泡：%s预设。"
+ ],
+ "Subtle": [
+  "Dezent",
+  "Discret",
+  "Sutil",
+  "Сдержанный",
+  "Sutil",
+  "Discreto",
+  "은은하게",
+  "低调"
+ ],
+ "Loud": [
+  "Auffällig",
+  "Voyant",
+  "Llamativo",
+  "Яркий",
+  "Chamativo",
+  "Vistoso",
+  "눈에 띄게",
+  "醒目"
+ ],
+ "Type /fgui bubbles to hide or show them, or /fgui bubbles subtle, normal or loud for a preset.": [
+  "Gib /fgui bubbles ein, um sie aus- oder einzublenden, oder /fgui bubbles subtle, normal oder loud für eine Voreinstellung.",
+  "Tape /fgui bubbles pour les masquer ou les afficher, ou /fgui bubbles subtle, normal ou loud pour un préréglage.",
+  "Escribe /fgui bubbles para ocultarlos o mostrarlos, o /fgui bubbles subtle, normal o loud para un ajuste predefinido.",
+  "Введи /fgui bubbles, чтобы скрыть или показать их, или /fgui bubbles subtle, normal или loud для готового набора.",
+  "Digite /fgui bubbles para ocultar ou mostrar, ou /fgui bubbles subtle, normal ou loud para uma predefinição.",
+  "Scrivi /fgui bubbles per nasconderli o mostrarli, oppure /fgui bubbles subtle, normal o loud per una preimpostazione.",
+  "/fgui bubbles로 숨기거나 보이고, /fgui bubbles subtle, normal, loud로 사전 설정을 고릅니다.",
+  "输入 /fgui bubbles 隐藏或显示气泡，或输入 /fgui bubbles subtle、normal 或 loud 选择预设。"
+ ],
+ "Said nearby": [
+  "In der Nähe gesagt",
+  "Dit à proximité",
+  "Dicho cerca",
+  "Сказано рядом",
+  "Dito por perto",
+  "Detto qui vicino",
+  "근처에서 한 말",
+  "附近说过的话"
+ ],
+ "Nothing said nearby has \"%s\" in it.": [
+  "Nichts in der Nähe Gesagtes enthält \"%s\".",
+  "Rien de ce qui a été dit à proximité ne contient \"%s\".",
+  "Nada de lo dicho cerca contiene \"%s\".",
+  "В сказанном рядом нет \"%s\".",
+  "Nada do que foi dito por perto contém \"%s\".",
+  "Niente di ciò che è stato detto qui vicino contiene \"%s\".",
+  "근처에서 한 말 중에 \"%s\"이(가) 든 것이 없습니다.",
+  "附近说过的话里没有\"%s\"。"
+ ],
+ "Said nearby with \"%s\" (newest last):": [
+  "In der Nähe gesagt, mit \"%s\" (neueste zuletzt):",
+  "Dit à proximité, avec \"%s\" (le plus récent en dernier) :",
+  "Dicho cerca, con \"%s\" (lo más reciente al final):",
+  "Сказано рядом, с \"%s\" (новое внизу):",
+  "Dito por perto, com \"%s\" (mais recente por último):",
+  "Detto qui vicino, con \"%s\" (il più recente in fondo):",
+  "근처에서 한 말 중 \"%s\" 포함 (최근 것이 아래):",
+  "附近说过的含\"%s\"的话（最新的在最后）："
+ ]
+}

@@ -10091,6 +10091,179 @@ try("14.0: each Fantasy theme wears the corner piece of its material, and a them
     ns.db.theme, ns.db.accent = keepTheme, keepAccent
     ns:Retheme()
 end)
+try("14.0: streamer mode hides whisper bubbles and the speakers' names on bubbles and in /fgui heard", function()
+    if type(ns.BubbleHidden) ~= "function" or type(ns.BubbleShowsName) ~= "function" then error("no ns.BubbleHidden / ns.BubbleShowsName") end
+    local keep, keepNames, keepMute, keepHist = ns.db.streamerMode, ns.db.bubbleNames, ns.db.bubbleMute, ns.bubbleHistory
+    ns.db.bubbleMute, ns.db.bubbleNames = {}, true
+    local whisper, say = { name = "Mira", kind = "WHISPER" }, { name = "Mira", kind = "SAY" }
+    ns.db.streamerMode = false
+    if ns.BubbleHidden(whisper) or ns.BubbleHidden(say) then error("hidden while streamer mode is off") end
+    if ns.BubbleShowsName(say) ~= true then error("the name should show while off") end
+    ns.bubbleHistory = {}
+    ns.BubbleHeardLine("Mira", "hello there", "SAY")
+    if not ns.BubbleHeardLines()[1]:find("Mira: hello there", 1, true) then error("the history should name the speaker") end
+    ns.db.streamerMode = true
+    if not ns.BubbleHidden(whisper) then error("a whisper's bubble shows while streaming") end
+    if ns.BubbleHidden(say) then error("a say bubble should stay while streaming") end
+    if ns.BubbleShowsName(say) ~= false then error("a name shows on a bubble while streaming") end
+    if ns.BubbleHeardLines()[1]:find("Mira", 1, true) then error("a name shows in the history while streaming") end
+    if #ns.BubbleHeardLines("mira") ~= 0 then error("a name can be searched for while streaming") end
+    ns.db.bubbleNames = false
+    ns.db.streamerMode = false
+    if ns.BubbleShowsName(say) ~= false then error("names switched off should stay off") end
+    if ns.BubbleShowsName(nil) ~= false then error("no speaker, no name") end
+    ns.db.streamerMode, ns.db.bubbleNames, ns.db.bubbleMute, ns.bubbleHistory = keep, keepNames, keepMute, keepHist
+end)
+try("14.0: bubbles can be hidden in a fight, in a raid group and in cities, in quiet mode, and by /fgui bubbles", function()
+    if type(ns.BubbleHideReason) ~= "function" or type(ns.ToggleBubbles) ~= "function" then error("no ns.BubbleHideReason / ns.ToggleBubbles") end
+    local keepC, keepR, keepT, keepQ, keepH = ns.db.bubbleHideCombat, ns.db.bubbleHideRaid, ns.db.bubbleHideCity, ns.quietOn, ns.bubblesHidden
+    local combat, raid, rest = env.UnitAffectingCombat, env.IsInRaid, env.IsResting
+    local fighting, raiding, resting = false, false, false
+    env.UnitAffectingCombat = function() return fighting end
+    env.IsInRaid = function() return raiding end
+    env.IsResting = function() return resting end
+    ns.quietOn, ns.bubblesHidden = false, false
+    ns.db.bubbleHideCombat, ns.db.bubbleHideRaid, ns.db.bubbleHideCity = false, false, false
+    fighting, raiding, resting = true, true, true
+    local off = ns.BubbleHideReason()
+    ns.db.bubbleHideCity = true
+    local city = ns.BubbleHideReason()
+    ns.db.bubbleHideRaid = true
+    local inRaid = ns.BubbleHideReason()
+    ns.db.bubbleHideCombat = true
+    local fight = ns.BubbleHideReason()
+    fighting, raiding, resting = false, false, false
+    local calm = ns.BubbleHideReason()
+    ns.quietOn = true
+    local quiet = ns.BubbleHideReason()
+    ns.quietOn = false
+    local on = ns:ToggleBubbles()
+    local byCommand = ns.BubbleHideReason()
+    local back = ns:ToggleBubbles()
+    local after = ns.BubbleHideReason()
+    env.UnitAffectingCombat, env.IsInRaid, env.IsResting = combat, raid, rest
+    ns.db.bubbleHideCombat, ns.db.bubbleHideRaid, ns.db.bubbleHideCity, ns.quietOn, ns.bubblesHidden = keepC, keepR, keepT, keepQ, keepH
+    if off ~= nil then error("hidden with every switch off: " .. tostring(off)) end
+    if city ~= "city" or inRaid ~= "raid" or fight ~= "combat" then error("the switches: " .. tostring(city) .. " " .. tostring(inRaid) .. " " .. tostring(fight)) end
+    if calm ~= nil then error("hidden out of a fight, a raid and a city: " .. tostring(calm)) end
+    if quiet ~= "quiet" then error("quiet mode should hide bubbles") end
+    if on ~= true or byCommand ~= "command" then error("/fgui bubbles did not hide them") end
+    if back ~= false or after ~= nil then error("/fgui bubbles again did not bring them back") end
+end)
+try("14.0: bubbles of players on your ignore list are hidden, and the switch brings them back", function()
+    if type(ns.BubbleIgnored) ~= "function" then error("no ns.BubbleIgnored") end
+    local keepF, keepS, keepMute, keepStream = env.C_FriendList, ns.db.bubbleIgnored, ns.db.bubbleMute, ns.db.streamerMode
+    env.C_FriendList = { IsIgnoredByGuid = function(guid) return guid == "Player-1-0BAD" end, IsIgnored = function(name) return name == "Rude-Realm" end }
+    local byGuid, byName, neither = ns.BubbleIgnored("Player-1-0BAD", "Someone"), ns.BubbleIgnored(nil, "Rude-Realm"), ns.BubbleIgnored("Player-1-0001", "Kind")
+    env.C_FriendList = {}
+    local noApi = ns.BubbleIgnored("Player-1-0BAD", "Rude-Realm")
+    env.C_FriendList = keepF
+    ns.db.bubbleMute, ns.db.streamerMode = {}, false
+    ns.db.bubbleIgnored = true
+    local hidden = ns.BubbleHidden({ name = "Rude", kind = "SAY", ignored = true })
+    local other = ns.BubbleHidden({ name = "Kind", kind = "SAY" })
+    ns.db.bubbleIgnored = false
+    local shown = ns.BubbleHidden({ name = "Rude", kind = "SAY", ignored = true })
+    ns.db.bubbleIgnored, ns.db.bubbleMute, ns.db.streamerMode = keepS, keepMute, keepStream
+    if not byGuid or not byName or neither then error("the ignore list was not read right") end
+    if noApi then error("without the game's ignore functions nobody is ignored") end
+    if not hidden or other then error("only the ignored player's bubble hides") end
+    if shown then error("switched off, the bubble should show") end
+end)
+try("14.0: a guild, officer or instance line never takes a nearby line's place; emotes and whispers are told apart", function()
+    if type(ns.BubbleMayNote) ~= "function" or type(ns.BubbleKindFar) ~= "function" or type(ns.BubbleIsEmote) ~= "function" then error("no bubble kinds") end
+    for _, kind in ipairs({ "GUILD", "OFFICER", "INSTANCE_CHAT", "INSTANCE_CHAT_LEADER", "BATTLEGROUND", "RAID_WARNING", "WHISPER" }) do
+        if not ns.BubbleKindFar(kind) then error(kind .. " comes from afar") end
+    end
+    for _, kind in ipairs({ "SAY", "YELL", "PARTY", "RAID", "MONSTER_SAY", "EMOTE", "TEXT_EMOTE" }) do
+        if ns.BubbleKindFar(kind) then error(kind .. " is said nearby") end
+    end
+    if ns.BubbleMayNote({ kind = "SAY", at = 100 }, "GUILD", 105) then error("a guild line took a fresh say line's place") end
+    if not ns.BubbleMayNote({ kind = "SAY", at = 100 }, "GUILD", 125) then error("an old say line should give way") end
+    if not ns.BubbleMayNote({ kind = "GUILD", at = 100 }, "OFFICER", 101) then error("a far line may replace a far line") end
+    if not ns.BubbleMayNote({ kind = "GUILD", at = 100 }, "SAY", 101) or not ns.BubbleMayNote(nil, "GUILD", 1) then error("a nearby line, or the first one, is always noted") end
+    if not (ns.BubbleIsEmote("EMOTE") and ns.BubbleIsEmote("TEXT_EMOTE") and ns.BubbleIsEmote("MONSTER_EMOTE")) or ns.BubbleIsEmote("SAY") or ns.BubbleIsEmote(nil) then error("emotes") end
+    if not ns.BubbleIsWhisper("WHISPER") or not ns.BubbleIsWhisper("MONSTER_WHISPER") or ns.BubbleIsWhisper("SAY") then error("whispers") end
+    local r, g, b = ns.BubbleEmoteRGB(1, 1, 1, 1, 0.5, 0.25)
+    if math.abs(r - 1) > 1e-6 or math.abs(g - 0.75) > 1e-6 or math.abs(b - 0.625) > 1e-6 then error("an emote's words: halfway to the emote color") end
+    local r2, g2, b2 = ns.BubbleEmoteRGB(0.9, 0.8, 0.7, nil)
+    if r2 ~= 0.9 or g2 ~= 0.8 or b2 ~= 0.7 then error("no emote color known: the theme's text") end
+end)
+try("14.0: a repeated bubble line carries x2, x3; the class shows in words when asked; the background slider is kept in bounds", function()
+    if type(ns.BubbleRepeatMark) ~= "function" or type(ns.BubbleClassWord) ~= "function" or type(ns.BubbleBackAlpha) ~= "function" then error("no helpers") end
+    if ns.BubbleRepeatMark("WTS gold", 3) ~= "WTS gold |cff9a9a9ax3|r" then error(ns.BubbleRepeatMark("WTS gold", 3)) end
+    if ns.BubbleRepeatMark("hello", 1) ~= "hello" or ns.BubbleRepeatMark("hello", nil) ~= "hello" then error("a line said once has no count") end
+    local keepW, keepA, names = ns.db.bubbleClassName, ns.db.bubbleAlpha, env.LOCALIZED_CLASS_NAMES_MALE
+    env.LOCALIZED_CLASS_NAMES_MALE = { MAGE = "Mage" }
+    ns.db.bubbleClassName = false
+    local off = ns.BubbleClassWord("MAGE")
+    ns.db.bubbleClassName = true
+    local on, unknown, none = ns.BubbleClassWord("MAGE"), ns.BubbleClassWord("TINKER"), ns.BubbleClassWord(nil)
+    env.LOCALIZED_CLASS_NAMES_MALE = names
+    ns.db.bubbleAlpha = 60;  local a60 = ns.BubbleBackAlpha()
+    ns.db.bubbleAlpha = 5;   local low = ns.BubbleBackAlpha()
+    ns.db.bubbleAlpha = 400; local high = ns.BubbleBackAlpha()
+    ns.db.bubbleAlpha = nil; local unset = ns.BubbleBackAlpha()
+    ns.db.bubbleClassName, ns.db.bubbleAlpha = keepW, keepA
+    if off ~= nil then error("the class shows in words while switched off") end
+    if on ~= "Mage" or unknown ~= nil or none ~= nil then error("the class in words: " .. tostring(on)) end
+    if math.abs(a60 - 0.6) > 1e-6 or math.abs(low - 0.2) > 1e-6 or high ~= 1 or unset ~= 1 then error("the background slider's bounds") end
+    if ns.defaults.bubbleAlpha ~= 100 or ns.defaults.bubbleHideCombat ~= false or ns.defaults.bubbleIgnored ~= true then error("the new bubble defaults") end
+end)
+try("14.0: /fgui bubbles subtle, normal and loud set the bubble switches in one go and leave the hide switches alone", function()
+    if type(ns.BubblePreset) ~= "function" or type(ns.BubblesCommand) ~= "function" then error("no bubble presets") end
+    local keys = { "bubbleMotion", "bubbleNameGlow", "bubbleQuietRepeats", "bubbleBossBig", "bubbleCombatQuiet", "bubbleKeywords", "bubbleCalls",
+                   "bubbleFriends", "bubbleLanguage", "bubbleOwnBar", "bubbleRepeatCount", "bubbleEmoteSoft", "bubbleAlpha", "bubbleHideCity", "bubbleFont" }
+    local keep, keepHidden = {}, ns.bubblesHidden
+    for _, k in ipairs(keys) do keep[k] = ns.db[k] end
+    ns.db.bubbleHideCity, ns.db.bubbleFont = true, 17
+    local problem
+    local function check(cond, what) if not cond and not problem then problem = what end end
+    check(ns:BubblePreset("Subtle") == true, "Subtle is a preset")
+    check(ns.db.bubbleMotion == false and ns.db.bubbleBossBig == false and ns.db.bubbleCombatQuiet == true and ns.db.bubbleAlpha == 70, "Subtle: no motion, no big boss yells, a lighter pane")
+    check(ns.db.bubbleNameGlow == true, "Subtle still lights your name")
+    ns:BubblesCommand(" loud ")
+    check(ns.db.bubbleMotion == true and ns.db.bubbleCombatQuiet == false and ns.db.bubbleQuietRepeats == false and ns.db.bubbleAlpha == 100, "Loud: everything shows, nothing steps back")
+    ns:BubblesCommand("normal")
+    for _, k in ipairs(keys) do
+        if k ~= "bubbleHideCity" and k ~= "bubbleFont" then check(ns.db[k] == ns.defaults[k], "Normal should put " .. k .. " back to its default") end
+    end
+    check(ns.db.bubbleHideCity == true and ns.db.bubbleFont == 17, "a preset changed a hide switch or the text size")
+    check(ns:BubblePreset("deafening") == false, "an unknown preset should change nothing")
+    ns:BubblesCommand("deafening")
+    check(ns.bubblesHidden == keepHidden, "an unknown word hid or showed the bubbles")
+    for _, k in ipairs(keys) do ns.db[k] = keep[k] end
+    ns.bubblesHidden = keepHidden
+    if problem then error(problem) end
+end)
+try("14.0: /fgui heard <word> shows only the lines with that word, and /fgui heard copy opens them in the copy window", function()
+    if type(ns.BubbleHeardLines) ~= "function" then error("no ns.BubbleHeardLines") end
+    local keep, keepStream, realShow, realRaw = ns.bubbleHistory, ns.db.streamerMode, ns.ShowTextWindow, ns.PrintRaw
+    ns.db.streamerMode = false
+    ns.bubbleHistory = {}
+    ns.BubbleHeardLine("Bob", "selling Copper Ore", "SAY")
+    ns.BubbleHeardLine("Hogger", "More bones to gnaw on!", "MONSTER_YELL")
+    ns.BubbleHeardLine("Mira", "anyone for the COPPER run?", "YELL")
+    local all, copper, byName, none = ns.BubbleHeardLines(), ns.BubbleHeardLines("copper"), ns.BubbleHeardLines("hogger"), ns.BubbleHeardLines("mithril")
+    local plain = ns.BubbleHeardLines(nil, true)
+    local title, text, printed = nil, nil, {}
+    ns.ShowTextWindow = function(_, t, body) title, text = t, body end
+    ns.PrintRaw = function(_, m) printed[#printed + 1] = tostring(m) end
+    ns:ShowHeard(" Copy ")
+    local atCopy = #printed
+    ns:ShowHeard("bones")
+    local atBones = #printed
+    ns:ShowHeard("mithril")
+    ns.ShowTextWindow, ns.PrintRaw = realShow, realRaw
+    ns.bubbleHistory, ns.db.streamerMode = keep, keepStream
+    if #all ~= 3 or #copper ~= 2 or #byName ~= 1 or #none ~= 0 then error("the filter: " .. #all .. " " .. #copper .. " " .. #byName .. " " .. #none) end
+    if not copper[1]:find("Bob: selling Copper Ore", 1, true) or not copper[2]:find("COPPER run", 1, true) then error("any case, oldest first") end
+    for _, line in ipairs(plain) do if line:find("|c", 1, true) then error("the copy window's lines should carry no color codes: " .. line) end end
+    if type(text) ~= "string" or not text:find("Hogger: More bones to gnaw on!", 1, true) or select(2, text:gsub("\n", "\n")) ~= 2 then error("the copy window should get all three lines") end
+    if type(title) ~= "string" or atCopy ~= 0 then error("copy should open the window and print nothing") end
+    if atBones ~= 2 or not printed[2]:find("More bones", 1, true) then error("/fgui heard bones: a heading and the one line") end
+    if #printed ~= 3 or not printed[3]:find("mithril", 1, true) then error("a word nobody said should be told so") end
+end)
 try("14.0: your name said in a bubble is lit in your accent, whole words only, and can be switched off", function()
     if type(ns.BubbleLightName) ~= "function" then error("no ns.BubbleLightName") end
     local realName = env.UnitName
