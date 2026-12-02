@@ -233,6 +233,7 @@ ns.settingsCategories = {
         { title = "Class colors", rows = { "emblemAnim" }, blocks = { { host = "look", from = "Class colors" } } },
         { title = "Game windows" , rows = { "fades", "panelAlpha", "windowAlpha" } },
         { title = "Sounds and notifications", rows = { "soundPack" } },
+        { title = "Alerts", blocks = { { extra = "alerts" } } },                                 -- (14.0) your own alerts (AlertsPage.lua)
         { title = "Away and screenshots", rows = { "streamerMode" }, blocks = { { host = "combat", from = "AFK screen" } } },
     } },
     { id = "access", title = "Accessibility", desc = "Seeing, hearing, flashing, calm, reading aloud and the keyboard.", new = true, sections = {
