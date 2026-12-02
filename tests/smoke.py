@@ -807,6 +807,14 @@ do
     ns:Retheme()
 end
 local function try(name, f) local ok, e = pcall(f); if not ok then out[#out+1] = "CALL ERROR " .. name .. " -> " .. tostring(e) end end
+-- FGUI_LOGIN_ONLY=1 (tests/fgui_dev/load_check.py): load and log in, open every window once, and skip the thousands of
+-- feature tests. Seconds instead of minutes; it finds files that fail to load or log in, not features that misbehave.
+if os.getenv("FGUI_LOGIN_ONLY") == "1" then
+    local real = try
+    local KEEP = { ["ToggleConfig"] = true, ["ShowSetup"] = true, ["ToggleMove"] = true, ["Config pages"] = true, ["Themes"] = true,
+                   ["Live theme"] = true, ["slash"] = true, ["Self-check"] = true, ["Delayed calls"] = true, ["Preview off"] = true }
+    try = function(name, f) if KEEP[name] then return real(name, f) end end
+end
 local function fireEvent(ev, ...) for i = 1, #handlers do local h = handlers[i]; if h.name == "OnEvent" then pcall(h.fn, h.self, ev, ...) end end end
 local timers = {}
 env.C_Timer = { After = function(_, fn) if type(fn) == "function" then timers[#timers + 1] = fn end end }
