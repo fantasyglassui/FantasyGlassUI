@@ -47,6 +47,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui look` | Open Look and themes (themes, accent, lettering, your own theme, accessibility) |
 | `/fgui theme <name>`, `/fgui theme back` | Switch to a theme by its name (an unclear name lists the closest few); `back` returns to the theme before. `/fgui theme` alone opens the picker |
 | `/fgui theme week`, `/fgui theme char` | `week` puts on the theme of the week; `char` keeps the theme in use for this character only (again: the profile's theme back) |
+| `/fgui theme used` | your most worn themes, counted on this computer only and never sent; `used clear` forgets them |
 | `/fgui themerules` | The theme rules in their order, which one holds now, and why |
 | `/fgui themecheck [name]` | How readable a theme is (yours if no name: words, quieter words and rim against the panel), its accent, and the theme of its family most like it |
 | `/fgui tools` | Open Tools (a button for every window, and things to do once) |

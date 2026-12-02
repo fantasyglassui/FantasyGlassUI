@@ -229,6 +229,7 @@ end
 local function FaceOf(fs, title)
     local fixed = rawget(fs, "suiFixedFont")
     if fixed then return fixed, ns.FONTFLAGS end
+    if ns.NUMFONT and rawget(fs, "suiNumber") then return ns.NUMFONT, ns.FONTFLAGS end      -- (14.0, theme idea 72)
     if ns.LOOKFONT and ns:LookOf(fs) then return (title and ns.LOOKTITLEFONT or ns.LOOKFONT), ns.LOOKFLAGS or ns.FONTFLAGS end
     return (title and ns.TITLEFONT or ns.FONT), ns.FONTFLAGS
 end
@@ -249,6 +250,14 @@ function ns:Font(fs, size, title)
         fs:SetShadowColor(r, g, b, a)
         fontShadow[fs] = { r, g, b, a }
     end
+end
+
+-- (14.0, theme idea 72) a font string (or font) that shows numbers: with themeNumbers on, the theme's number face
+function ns:NumberFont(fs)
+    if type(fs) ~= "table" or not fs.SetFont then return end
+    rawset(fs, "suiNumber", true)
+    local e = fonts[fs]
+    if e then ns:Font(fs, e[1], e[2]) end
 end
 
 -- A language's own name needs a face that has its letters: the add-on's lettering has none for
@@ -741,6 +750,7 @@ function ns:Round(frame)
     frame:SetBackdropColor(type(r) == "number" and r or 0, g or 0, b or 0, a or 1)
     frame:SetBackdropBorderColor(type(er) == "number" and er or 0, eg or 0, eb or 0, ea or 1)
     frame.suiRound = true
+    frame.suiRoundFill, frame.suiRoundEdge = fill, edge            -- (14.0: so a switch out of Glass can square it again)
     if ns.ChromeRound then ns.ChromeRound(frame, fill, edge) end       -- (14.0) the theme's own corner radius (WindowChrome.lua)
     return true
 end
@@ -1087,14 +1097,15 @@ local function DressCelestial(frame, plain)
     if frame.HookScript then pcall(frame.HookScript, frame, "OnSizeChanged", Fit) end
 end
 
-function ns:Dress(frame, plain)
+local redressing = false
+local function DressNow(frame, plain)
     if type(frame) ~= "table" or frame.suiDressed or not frame.CreateTexture then return end
     frame.suiDressed = true
     if ns.After then ns:After(0, function()                          -- (Starcut cuts its corners once it is dressed)
         if ns.StarcutWindow then pcall(ns.StarcutWindow, frame) end
         if ns.ChromeDress then pcall(ns.ChromeDress, frame, plain) end -- (14.0) soft Celestial corners, a drag handle (WindowChrome.lua)
     end) end
-    if not plain and not frame.suiNoRound then pcall(ns.FadeIn, ns, frame) end       -- our windows only, never the game's
+    if not plain and not frame.suiNoRound and not redressing then pcall(ns.FadeIn, ns, frame) end       -- our windows only, never the game's
     if ns.style == "GLASS" then return DressGlass(frame, plain) end
     if ns.style == "CELESTIAL" then return DressCelestial(frame, plain) end
     local a = ns.theme.accent
@@ -1143,6 +1154,92 @@ function ns:Dress(frame, plain)
     if ns.HeavyRim then ns.HeavyRim(frame) end                          -- (14.0) a heavier rim on metal and stone themes
     if not plain and ns.CornerFlicker then ns.CornerFlicker(frame.suiCorners) end   -- (14.0) the corners' candle flicker
     if not plain and ns.MetalRim then pcall(ns.MetalRim, ns, frame) end      -- (14.0) a bevel in the theme's metal
+end
+
+-- (14.0, theme idea 193) Switching family without a /reload. Each of our own windows keeps the pieces its
+-- dressing made (found as the regions and children it gained), so a switch between Glass, Fantasy and
+-- Celestial can put them away and dress the window again in the new family. Game windows (suiNoRound) are
+-- left as they are until a /reload. Pieces put away are hidden for good: Show and SetShown do nothing on them.
+local dressedOwn = setmetatable({}, { __mode = "k" })
+ns.dressedOwn = dressedOwn
+local function Pieces(frame)
+    local set = {}
+    local ok, list = pcall(function() return { frame:GetRegions() } end)
+    if ok then for _, r in ipairs(list) do set[r] = true end end
+    if frame.GetChildren then
+        ok, list = pcall(function() return { frame:GetChildren() } end)
+        if ok then for _, c in ipairs(list) do set[c] = true end end
+    end
+    return set
+end
+function ns:Dress(frame, plain)
+    local own = type(frame) == "table" and frame.CreateTexture and frame.GetRegions and not frame.suiDressed
+        and not rawget(frame, "suiNoRound")
+    local before = own and Pieces(frame) or nil
+    DressNow(frame, plain)
+    if before then
+        local made = {}
+        for p in pairs(Pieces(frame)) do if not before[p] then made[#made + 1] = p end end
+        dressedOwn[frame] = { plain = plain and true or false, made = made, style = ns.style }
+    end
+end
+local function Nop() end
+function ns.RetirePiece(p)
+    if type(p) ~= "table" then return end
+    if p.GetAnimationGroups then
+        local ok, groups = pcall(function() return { p:GetAnimationGroups() } end)
+        if ok then for _, g in ipairs(groups) do pcall(g.Stop, g) end end
+    end
+    if p.Hide then pcall(p.Hide, p) end
+    if p.SetAlpha then pcall(p.SetAlpha, p, 0) end
+    rawset(p, "Show", Nop)
+    rawset(p, "SetShown", Nop)
+    rawset(p, "suiRetired", true)
+end
+-- what one family's dressing hangs on the frame (cleared so the next family makes its own)
+local DRESS_FIELDS = { "suiGrain", "suiCorners", "suiFrost", "suiHeavyRim", "suiMetal", "suiPane", "suiConstellation",
+                       "suiSkyFeature", "suiMotes", "suiGlint", "suiShooting" }
+local LATE = { "suiGlint", "suiShooting" }                       -- (made later, when first needed: not among the pieces)
+function ns.RedressWindow(frame)
+    local rec = dressedOwn[frame]
+    if not rec then return false end
+    local fill, edge = rawget(frame, "suiRoundFill"), rawget(frame, "suiRoundEdge")
+    if fill and edge and not ns:CanRound() then                       -- (leaving Glass: the frame's own backdrop again)
+        local ok1, r, g, b, a = pcall(fill.GetVertexColor, fill)
+        local ok2, er, eg, eb, ea = pcall(edge.GetVertexColor, edge)
+        rawset(frame, "SetBackdropColor", nil)
+        rawset(frame, "SetBackdropBorderColor", nil)
+        if ok1 and type(r) == "number" then pcall(frame.SetBackdropColor, frame, r, g, b, a) end
+        if ok2 and type(er) == "number" then pcall(frame.SetBackdropBorderColor, frame, er, eg, eb, ea) end
+        rawset(frame, "suiRound", nil)
+        rawset(frame, "suiRoundFill", nil)
+        rawset(frame, "suiRoundEdge", nil)
+        ns.RetirePiece(fill); ns.RetirePiece(edge)
+    end
+    for _, p in ipairs(rec.made) do ns.RetirePiece(p) end
+    for _, k in ipairs(LATE) do ns.RetirePiece(rawget(frame, k)) end
+    for _, k in ipairs(DRESS_FIELDS) do rawset(frame, k, nil) end
+    skyWindows[frame], shadows[frame] = nil, nil
+    rawset(frame, "suiDressed", nil)
+    dressedOwn[frame] = nil
+    redressing = true
+    local ok = pcall(ns.Dress, ns, frame, rec.plain)
+    redressing = false
+    return ok
+end
+-- Every one of our windows dressed in another family, dressed again in this one. Out of a fight only (after
+-- one, when asked during it). Returns how many, or nil when it waits for the fight to end.
+function ns:RedressFamily()
+    if InCombatLockdown and InCombatLockdown() then
+        if ns.AfterFight and ns:AfterFight("Theme family", function() ns:RedressFamily() end, true) then return nil end
+        return nil
+    end
+    local n = 0
+    local list = {}
+    for f, rec in pairs(dressedOwn) do if rec.style ~= ns.style then list[#list + 1] = f end end
+    for _, f in ipairs(list) do if ns.RedressWindow(f) then n = n + 1 end end
+    pcall(ns.Repaint, ns)
+    return n
 end
 
 -- Dress the standard controls inside a Blizzard window (buttons, tabs, text boxes, insets), by

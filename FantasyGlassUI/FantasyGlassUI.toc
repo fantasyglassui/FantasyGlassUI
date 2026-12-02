@@ -119,6 +119,7 @@ ThemeEditor.lua
 StarcutSettings.lua
 ThemeCharacter.lua
 ThemeStories.lua
+ThemeFinder.lua
 WindowChrome.lua
 Economy.lua
 Prices.lua

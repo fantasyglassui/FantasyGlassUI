@@ -10089,6 +10089,92 @@ try("14.0: favorite themes: starred from the preview or a tile, listed under Fav
     ns.db.favoriteThemes = keep
     pk.Pick(ns.db.theme or "SMOKE"); pk.Draw()
 end)
+try("14.0: hidden themes: Shift-right-click hides one for the account, never the one in use or a starred one", function()
+    ns:ToggleConfig("look")
+    local pk = ns.lookPage and ns.lookPage.themePicker
+    if not (pk and pk.HideTheme and ns.ToggleHiddenTheme) then error("no hiding in the picker") end
+    local keepH, keepF, keepT = ns.root.hiddenThemes, ns.db.favoriteThemes, ns.db.theme
+    local function back() ns.root.hiddenThemes, ns.db.favoriteThemes, ns.db.theme = keepH, keepF, keepT; pk.family = "GLASS"; pk.Draw() end
+    ns.root.hiddenThemes, ns.db.favoriteThemes, ns.db.theme = {}, {}, "SMOKE"
+    local function has(list, k) for _, x in ipairs(list) do if x == k then return true end end return false end
+    local problem
+    if ns:ToggleHiddenTheme("SMOKE") ~= nil then problem = "the theme in use was hidden" end
+    if not problem and pk.HideTheme("FROSTED") ~= true then problem = "FROSTED was not hidden" end
+    pk.family = "GLASS"; pk.Draw()
+    if not problem and has(pk.list, "FROSTED") then problem = "a hidden theme still shows in its family" end
+    if not problem and pk.familyShown.HIDDEN ~= true then problem = "the Hidden group is not offered" end
+    pk.family = "HIDDEN"; pk.Draw()
+    if not problem and not (#pk.list == 1 and pk.list[1] == "FROSTED") then problem = "the Hidden group lists the hidden theme" end
+    ns:ToggleFavoriteTheme("C_POLARIS")
+    if not problem and ns:ToggleHiddenTheme("C_POLARIS") ~= nil then problem = "a starred theme was hidden" end
+    ns.db.favoriteThemes = { "FROSTED" }
+    if not problem and ns.ThemeHiddenNow("FROSTED") then problem = "a starred theme stays out of the picker" end
+    ns.db.favoriteThemes = {}
+    if not problem and pk.HideTheme("FROSTED") ~= false then problem = "a second Shift-right-click shows it again" end
+    pk.Draw()
+    if not problem and pk.family ~= "GLASS" then problem = "with nothing hidden, the picker is back on a family" end
+    back()
+    if problem then error(problem) end
+end)
+try("14.0: most used themes: minutes worn, counted locally, longest first", function()
+    if not (ns.NoteThemeMinute and ns.MostUsedThemes and ns.ClearThemeUse) then error("no theme use") end
+    local keep = ns.root.themeUse
+    ns.root.themeUse = {}
+    ns.NoteThemeMinute("SMOKE", 30); ns.NoteThemeMinute("FROSTED", 90); ns.NoteThemeMinute("C_POLARIS", 5); ns.NoteThemeMinute("NOPE", 50)
+    local list = ns.MostUsedThemes(8)
+    local problem
+    if not (#list == 2 and list[1] == "FROSTED" and list[2] == "SMOKE") then problem = "most used, longest first, ten minutes or more: " .. table.concat(list, ",") end
+    if not problem and ns.ThemeUseText("C_POLARIS") ~= nil then problem = "five minutes says nothing" end
+    if not problem and not tostring(ns.ThemeUseText("FROSTED")):find("90", 1, true) then problem = "the tooltip line gives the minutes" end
+    ns.ClearThemeUse()
+    if not problem and #ns.MostUsedThemes() ~= 0 then problem = "clear forgets them" end
+    ns.root.themeUse = keep
+    if problem then error(problem) end
+end)
+try("14.0: find my theme: five questions rank the themes, the best three show", function()
+    if not (ns.THEME_QUIZ and ns.ThemeQuizRank) then error("no quiz") end
+    if #ns.THEME_QUIZ < 4 or #ns.THEME_QUIZ > 6 then error("four to six questions") end
+    local top = ns.ThemeQuizRank({ family = "CELESTIAL", detail = "ornate" }, 3)
+    if #top ~= 3 then error("three themes") end
+    for _, k in ipairs(top) do if ns.themes[k].style ~= "CELESTIAL" then error("Celestial asked for, got " .. k) end end
+    top = ns.ThemeQuizRank({ family = "GLASS", temp = "warm", feel = "bold" }, 3)
+    for _, k in ipairs(top) do if ns.themes[k].style ~= "GLASS" then error("Glass asked for, got " .. k) end end
+    local pk = ns.lookPage and ns.lookPage.themePicker
+    if not (pk and pk.QuizAnswer) then error("the picker has no quiz") end
+    pk.family = "QUIZ"; pk.QuizStart(); pk.Search("")
+    if #pk.list ~= 0 then error("no tiles while the questions are asked") end
+    for i = 1, #ns.THEME_QUIZ do pk.QuizAnswer(i == 1 and "dark" or false) end
+    local ok = #pk.list == 3 and pk.picked == pk.list[1]
+    pk.family = "GLASS"; pk.quiz = nil; pk.Pick(ns.db.theme or "SMOKE"); pk.Draw()
+    if not ok then error("the best three show, the first picked") end
+end)
+try("14.0: a number face per theme, from faces the add-on already loads", function()
+    if not (ns.ThemeNumberFace and ns.ThemeNumberFont) then error("no number faces") end
+    local loaded = {}
+    for _, st in pairs(ns.fontStyles) do if st.body then loaded[st.body] = true end; if st.title then loaded[st.title] = true end end
+    for _, key in ipairs(ns.themeOrder) do
+        local f = ns.ThemeNumberFace(key)
+        if f ~= nil and not loaded[f] then error(key .. ": " .. tostring(f) .. " is not a face loaded at login") end
+    end
+    if ns.ThemeNumberFace("CONTRAST") ~= nil then error("high contrast keeps its lettering") end
+    local keepN, keepS = ns.db.themeNumbers, ns.db.fontStyle
+    ns.db.themeNumbers = false
+    local off = ns.ThemeNumberFont()
+    ns.db.themeNumbers = true
+    local on = ns.ThemeNumberFont()
+    ns.db.fontStyle = "READABLE"
+    local reading = ns.ThemeNumberFont()
+    ns.db.themeNumbers, ns.db.fontStyle = keepN, keepS
+    if off ~= nil or type(on) ~= "string" or reading ~= nil then error("themeNumbers off, on, and under Readable") end
+end)
+try("14.0: a family switch: pieces put away stay hidden", function()
+    if not (ns.RetirePiece and ns.RedressFamily and ns.RedressWindow) then error("no live family switch") end
+    local shown = true
+    local p = { Hide = function() shown = false end, Show = function() shown = true end, SetShown = function(_, v) shown = v end, SetAlpha = function() end }
+    ns.RetirePiece(p)
+    p:Show(); p:SetShown(true)
+    if shown or rawget(p, "suiRetired") ~= true then error("a piece put away came back") end
+end)
 try("14.0: the theme picker groups by the color of the accent", function()
     if type(ns.HueGroup) ~= "function" then error("no hue groups") end
     -- the same groups as tests/theme_quality.py

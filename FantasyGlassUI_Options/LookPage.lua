@@ -51,7 +51,7 @@ local function BuildLook(page)
     -- window wears a look of its own, so a role would give them the look's colours instead. Only the
     -- chrome (names, the ring, the buttons) uses roles.
     -- (14.0: Favorites, shown once a theme is starred)
-    local FAMILIES = { { "GLASS", "Glass" }, { "FANTASY", "Fantasy" }, { "CELESTIAL", "Celestial" }, { "FAVORITE", "Favorites" }, { "RECENT", "Recent" }, { "FORCLASS", "Your class" }, { "SEASON", "Seasonal" }, { "MINE", "Your themes" } }
+    local FAMILIES = { { "GLASS", "Glass" }, { "FANTASY", "Fantasy" }, { "CELESTIAL", "Celestial" }, { "FAVORITE", "Favorites" }, { "RECENT", "Recent" }, { "MOSTUSED", "Most used" }, { "FORCLASS", "Your class" }, { "SEASON", "Seasonal" }, { "MINE", "Your themes" }, { "HIDDEN", "Hidden" }, { "QUIZ", "Quiz" } }
     local FAMILY_LINE = {
         GLASS = "See-through panes with soft shadows and a bright top edge.",
         FANTASY = "Solid panels with a dark rim, a grain and corner ornaments.",
@@ -112,6 +112,18 @@ local function BuildLook(page)
         return on
     end
     function picker.Hover(key) picker.hover = key; if Preview then Preview() end end
+    -- (14.0, idea 194) hide a theme from the picker (for the account), or show it again. Never the theme in use
+    -- or a starred one; the Hidden group lists them, and /fgui theme still finds them.
+    function picker.HideTheme(key)
+        if not (key and ns.ToggleHiddenTheme) then return nil end
+        local on, why = ns:ToggleHiddenTheme(key)
+        if on == nil and why == "inuse" then ns:Print("The theme in use cannot be hidden.")
+        elseif on == nil and why == "starred" then ns:Print("A starred theme cannot be hidden: take its star off first.")
+        elseif on then ns:Print("%s is hidden from the picker. The Hidden group shows it again.", ns:ThemeName(key, "plain")) end
+        if picker.picked == key and on then picker.picked = ns.db.theme or "SMOKE" end
+        picker.Draw()
+        return on
+    end
 
     local function NewTile(i)
         local b = CreateFrame("Button", nil, gsheet)
@@ -146,7 +158,8 @@ local function BuildLook(page)
         b.emblem:SetPoint("CENTER", b.swatch, "TOPLEFT", 15, -41)
         b.suiClick = function(self, button)
             if not self.key then return end
-            if button == "RightButton" then picker.Favorite(self.key) else Pick(self.key) end
+            if button == "RightButton" and IsShiftKeyDown and IsShiftKeyDown() then picker.HideTheme(self.key)     -- (14.0, idea 194)
+            elseif button == "RightButton" then picker.Favorite(self.key) else Pick(self.key) end
         end
         b:SetScript("OnClick", function(self) self:suiClick() end)
         b:HookScript("OnMouseUp", function(self, button)             -- (14.0) a right-click stars the theme, or takes the star off
@@ -164,7 +177,10 @@ local function BuildLook(page)
             if story then GameTooltip:AddLine(story, 1, 1, 1, true) end
             if FAMILY_LINE[StyleFamily(t)] then GameTooltip:AddLine(ns:Tr(FAMILY_LINE[StyleFamily(t)]), 0.6, 0.6, 0.6, true) end
             if ns.ThemeNotesTip then ns.ThemeNotesTip(GameTooltip, self.key) end      -- (14.0: the theme's release notes)
+            if ns.ThemeUseText and ns.ThemeUseText(self.key) then GameTooltip:AddLine(ns.ThemeUseText(self.key), 0.6, 0.6, 0.6) end   -- (14.0, idea 87: local only)
             GameTooltip:AddLine(ns:Tr("Right-click: add to your favorites, or take it off."), 0.6, 0.6, 0.6)
+            if ns.IsThemeHidden and ns.IsThemeHidden(self.key) then GameTooltip:AddLine(ns:Tr("Shift-right-click: show it in the picker again."), 0.6, 0.6, 0.6)
+            else GameTooltip:AddLine(ns:Tr("Shift-right-click: hide it from the picker."), 0.6, 0.6, 0.6) end
             GameTooltip:Show()
             picker.Hover(self.key)                           -- (14.0) the preview follows the mouse; leaving puts the picked one back
         end)
@@ -258,6 +274,7 @@ local function BuildLook(page)
     -- the family control
     local function ShowFamily(which)
         picker.family = which
+        if which == "QUIZ" and picker.QuizStart then picker.QuizStart() end      -- (14.0, idea 195: from the first question)
         picker.Search("")                                    -- (14.0: a family's button leaves the search; it draws)
     end
     for i, def in ipairs(FAMILIES) do
@@ -266,8 +283,11 @@ local function BuildLook(page)
         familyButtons[def[1]] = b
     end
     picker.familyButtons = familyButtons
+    O.Tip(familyButtons.QUIZ, "Find my theme", "Five short questions, then the three themes that suit your answers best, to try.")
+    O.Tip(familyButtons.MOSTUSED, "Most used", "The themes you have worn longest. Counted on this computer only and never sent anywhere: there are no counts from other players. /fgui theme used clear forgets them.")
+    O.Tip(familyButtons.HIDDEN, "Hidden", "The themes you hid with Shift-right-click. Shift-right-click one here to show it again.")
     -- (14.0) the buttons that show stand side by side, no gaps, and narrow together when the card is narrow
-    local familyShown = { GLASS = true, FANTASY = true, CELESTIAL = true, FORCLASS = true }
+    local familyShown = { GLASS = true, FANTASY = true, CELESTIAL = true, FORCLASS = true, QUIZ = true }
     picker.familyShown = familyShown
     function picker.LayFamilies()
         local n = 0
@@ -403,6 +423,77 @@ local function BuildLook(page)
     ns:Paint(none, "SetTextColor", "faint")
     none:Hide()
     picker.none = none
+    -- (14.0, idea 195) Find my theme: a short quiz over the grid, one question at a time; its answers rank the
+    -- themes (ns.ThemeQuizRank: their colors, mood, family and material) and the best three show as tiles.
+    local quiz = CreateFrame("Frame", nil, page)
+    quiz:SetPoint("TOPLEFT", grid, "TOPLEFT", 0, 0)
+    quiz:SetPoint("BOTTOMRIGHT", grid, "BOTTOMRIGHT", 0, 0)
+    quiz:Hide()
+    picker.quizFrame = quiz
+    quiz.step = quiz:CreateFontString(nil, "OVERLAY")
+    ns:Font(quiz.step, 11)
+    ns:Paint(quiz.step, "SetTextColor", "dim")
+    quiz.step:SetPoint("TOPLEFT", 8, -10)
+    quiz.ask = quiz:CreateFontString(nil, "OVERLAY")
+    ns:Font(quiz.ask, 14, true)
+    ns:Paint(quiz.ask, "SetTextColor", "text")
+    quiz.ask:SetPoint("TOPLEFT", 8, -30)
+    quiz.ask:SetPoint("RIGHT", quiz, "RIGHT", -8, 0)
+    quiz.ask:SetJustifyH("LEFT")
+    quiz.buttons = {}
+    for i = 1, 4 do
+        local qb = ns:CreateButton(quiz, "", 260, 26, function(self) if picker.QuizAnswer then picker.QuizAnswer(self.value) end end)
+        qb:SetPoint("TOPLEFT", 8, -66 - (i - 1) * 32)
+        qb:SetPoint("RIGHT", quiz, "RIGHT", -8, 0)
+        quiz.buttons[i] = qb
+    end
+    quiz.back = ns:CreateButton(quiz, "Back", 90, 22, function() if picker.QuizBack then picker.QuizBack() end end)
+    quiz.back:SetPoint("TOPLEFT", 8, -66 - 4 * 32 - 8)
+    function picker.QuizStart()
+        picker.quiz = { step = 1, answers = {} }
+    end
+    function picker.QuizShow(on)
+        quiz:SetShown(on and true or false)
+        if not on then return end
+        local q = picker.quiz or { step = 1, answers = {} }
+        picker.quiz = q
+        local def = ns.THEME_QUIZ and ns.THEME_QUIZ[q.step]
+        if not def then quiz:Hide(); return end
+        quiz.step:SetText(format(ns:Tr("Question %d of %d"), q.step, #ns.THEME_QUIZ))
+        quiz.ask:SetText(ns:Tr(def.q))
+        local n = 0
+        for i, opt in ipairs(def) do
+            local qb = quiz.buttons[i]
+            if qb then qb.value = opt[1]; qb.text:SetText(ns:Tr(opt[2])); qb:Show(); n = i end
+        end
+        local either = quiz.buttons[n + 1]
+        if either then either.value = false; either.text:SetText(ns:Tr("Either is fine")); either:Show(); n = n + 1 end
+        for i = n + 1, #quiz.buttons do quiz.buttons[i]:Hide() end
+        quiz.back:SetShown(q.step > 1)
+    end
+    -- an answer (false: either is fine); after the last one the best three are worked out and shown
+    function picker.QuizAnswer(value)
+        local q = picker.quiz
+        if not q then picker.QuizStart(); q = picker.quiz end
+        local def = ns.THEME_QUIZ and ns.THEME_QUIZ[q.step]
+        if not def then return nil end
+        q.answers[def.id] = value or nil
+        q.step = q.step + 1
+        if q.step > #ns.THEME_QUIZ then
+            q.result = ns.ThemeQuizRank(q.answers, 3)
+            if q.result[1] then picker.picked = q.result[1] end
+            picker.scrollTo = nil
+        end
+        picker.Draw()
+        return q.result
+    end
+    function picker.QuizBack()
+        local q = picker.quiz
+        if not (q and q.step > 1) then return end
+        q.step = q.step - 1
+        q.result = nil
+        picker.Draw()
+    end
     for _, key in ipairs(ns.themeOrder) do                   -- (a search for a theme's name lands on its family)
         local t = ns.themes[key]
         if t and not t.custom then
@@ -828,8 +919,11 @@ local function BuildLook(page)
     function picker.Draw()
         local mine = {}
         local recent, seasonal, favorite = {}, {}, {}
+        local hidden = ns.HiddenThemeList and ns.HiddenThemeList() or {}           -- (14.0, ideas 194, 87 and 195)
+        local used = ns.MostUsedThemes and ns.MostUsedThemes(8) or {}
         local lists = { GLASS = {}, FANTASY = {}, CELESTIAL = {}, MINE = mine, RECENT = recent, SEASON = seasonal, FAVORITE = favorite,
-                        FORCLASS = ns.ClassThemes and ns.ClassThemes() or {} }      -- (14.0, idea 20) suggested for your class
+                        FORCLASS = ns.ClassThemes and ns.ClassThemes() or {},       -- (14.0, idea 20) suggested for your class
+                        HIDDEN = hidden, MOSTUSED = used, QUIZ = (picker.quiz and picker.quiz.result) or {} }
         for _, key in ipairs(ns.themeOrder) do
             local t = ns.themes[key]
             if t then table.insert(lists[GroupOf(t)], key) end
@@ -844,24 +938,33 @@ local function BuildLook(page)
         if picker.family == "MINE" and #mine == 0 then picker.family = "GLASS" end
         if picker.family == "RECENT" and #recent == 0 then picker.family = "GLASS" end
         if picker.family == "FAVORITE" and #favorite == 0 then picker.family = "GLASS" end
+        if (picker.family == "HIDDEN" and #hidden == 0) or (picker.family == "MOSTUSED" and #used == 0) then picker.family = "GLASS" end
         local query = picker.query or ""                     -- (14.0) a search looks through every family; none is marked meanwhile
         familyShown.MINE, familyShown.RECENT, familyShown.FAVORITE, familyShown.SEASON = #mine > 0, #recent > 0, #favorite > 0, true
+        familyShown.HIDDEN, familyShown.MOSTUSED = #hidden > 0, #used > 0
         for _, def in ipairs(FAMILIES) do
             local b = familyButtons[def[1]]
             Mark(b, query == "" and def[1] == picker.family)
-            if def[1] == "MINE" or def[1] == "RECENT" or def[1] == "FAVORITE" then b:SetShown(familyShown[def[1]]) end
+            if def[1] == "MINE" or def[1] == "RECENT" or def[1] == "FAVORITE" or def[1] == "HIDDEN" or def[1] == "MOSTUSED" then b:SetShown(familyShown[def[1]]) end
         end
         picker.LayFamilies()
         local list = (query ~= "") and picker.Matches(query) or lists[picker.family]
         -- (14.0, ideas 247, 208 and 209) look-alikes left out (with the switch on; never in Favorites or Recent),
         -- light or dark, then the order
-        if ns.HideLookalikes and (query ~= "" or not (picker.family == "FAVORITE" or picker.family == "RECENT")) then list = ns.HideLookalikes(list) end
+        if ns.HideLookalikes and (query ~= "" or not (picker.family == "FAVORITE" or picker.family == "RECENT" or picker.family == "HIDDEN" or picker.family == "MOSTUSED")) then list = ns.HideLookalikes(list) end
+        if ns.LeaveOutHidden and (query ~= "" or picker.family ~= "HIDDEN") then list = ns.LeaveOutHidden(list) end    -- (14.0, idea 194)
         if ns.FilterThemeShade then list = ns.FilterThemeShade(list, picker.shade) end
         if ns.SortThemes then list = ns.SortThemes(list, picker.sort) end
         picker.hues = nil
-        if picker.byColor then list, picker.hues = ByHue(list)          -- (14.0)
+        local quizzing = query == "" and picker.family == "QUIZ"         -- (14.0, idea 195) the quiz's best three keep their order
+        if quizzing then
+            if picker.quiz and picker.quiz.result then list = picker.quiz.result else list = {} end
+            picker.hues = {}
+            for i = 1, #list do picker.hues[i] = "Your best three" end
+        elseif picker.byColor then list, picker.hues = ByHue(list)          -- (14.0)
         elseif picker.byMood and ns.ByMood then list, picker.hues = ns.ByMood(list) end
         picker.list = list
+        if picker.QuizShow then picker.QuizShow(quizzing and not (picker.quiz and picker.quiz.result)) end
         Mark(byColor, picker.byColor)
         Mark(byMood, picker.byMood)
         local shaded = (picker.shade == "dark" or picker.shade == "light")
@@ -1039,7 +1142,7 @@ local function BuildLook(page)
             GameTooltip:AddLine(ns:Tr(def[1] == "GLASS" and "See-through panes with soft shadows and a bright top edge."
                 or def[1] == "CELESTIAL" and "A night sky: a fine starfield, constellations and star points in the accent color."
                 or "Solid panels with a dark rim, a grain and corner ornaments."), 1, 1, 1, true)
-            GameTooltip:AddLine(ns:Tr("Changing family finishes after a /reload."), 0.6, 0.6, 0.6, true)
+            GameTooltip:AddLine(ns:Tr("Your windows change family at once; the game's own windows and a few small parts finish after a /reload."), 0.6, 0.6, 0.6, true)
             GameTooltip:Show()
         end)
         b:HookScript("OnLeave", function() GameTooltip:Hide() end)
