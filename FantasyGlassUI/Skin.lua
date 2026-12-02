@@ -1317,6 +1317,7 @@ function ns:AutoSkin(root, depth, budget)
                     ns:Outline(child, 0, th.border[1], th.border[2], th.border[3], 0.6, "BACKGROUND")
                 end
             end
+            if ns.SkinWidget then ns.SkinWidget(child, kind) end       -- (14.0) tick boxes, sliders, dropdowns, resize grips: GameWindows.lua
             ns:AutoSkin(child, depth + 1, budget)
         end
     end

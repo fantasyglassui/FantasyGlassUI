@@ -322,6 +322,7 @@ ns.defaults = {
     themeNightTo     = 6,           -- (14.0) ...to this one
     themeDayMood     = "any",       -- (14.0) the theme of the day's mood: any, calm, cosy or bold
     streamerMode     = false,       -- (14.0) hide your name, gold, whispers and trade chat for streaming (/fgui streamer)
+    tipHeader        = true,        -- (14.0) a plate in the accent behind a tooltip's first line
     largerText       = false,       -- (14.0) one switch: all the add-on's lettering at 125% (fontScaleBefore keeps your own size)
     fontScale        = 100,         -- all lettering, percent
     uiScale          = 100,         -- the whole interface, percent of the game's (or pixel-perfect) scale

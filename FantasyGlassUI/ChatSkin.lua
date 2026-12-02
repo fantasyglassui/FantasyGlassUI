@@ -38,6 +38,7 @@ ns:NewModule("chatSkin", function()
             fills[#fills + 1] = fill
             local rim = ns:Outline(chat, -4, th.border[1], th.border[2], th.border[3], 0.55, "BACKGROUND")
             fill.rim = rim
+            chat.suiChatFill = fill                          -- (14.0: Starcut cuts its corners, GameWindows.lua)
 
             -- Blizzard paints its own dark sheet behind chat; two sheets on top of each other is what made it too dark
             -- (emptied rather than faded, because the game animates that sheet's opacity whenever you hover chat)
@@ -70,6 +71,7 @@ ns:NewModule("chatSkin", function()
                 ebFill:SetPoint("BOTTOMRIGHT", -2, 2)
                 ebFill:SetTexture(ns.FLAT)
                 ns:Paint(ebFill, "SetVertexColor", "@bg", 0.85)
+                eb.suiFill = ebFill                          -- (14.0: Starcut cuts its corners, GameWindows.lua)
                 eb.suiRim = ns:Outline(eb, 2, th.border[1], th.border[2], th.border[3], 1, "BACKGROUND")
                 if eb.UpdateHeader then hooksecurefunc(eb, "UpdateHeader", RimColor) end   -- (the game calls the box's own method)
             end

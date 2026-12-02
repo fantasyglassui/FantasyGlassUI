@@ -11184,6 +11184,88 @@ try("14.0: the Larger text switch takes the lettering to 125% and puts your own 
     ns.db.fontScale, ns.db.largerText = keepScale, keepOn
     ns:Retheme()
 end)
+try("14.0: every game window on the list has a skinner, and running one twice on a window is harmless", function()
+    if type(ns.GAME_WINDOWS) ~= "table" or type(ns.GameWindowSkin) ~= "function" or type(ns.GameWindowSkinner) ~= "function" then error("no list of game windows") end
+    local want = { "achievements", "calendar", "calendarDialogs", "friends", "guildInvite", "sideDressUp", "popups", "stackSplit", "iconPickers",
+                   "score", "queuePopups", "queueStatus", "readyCheck", "friendToast", "durability", "vehicleSeats", "chatFrames", "chatEditBox",
+                   "combatLogBar", "errors", "raidWarnings", "tooltipHeading", "tickbox", "slider", "dropdown", "grip" }
+    for _, key in ipairs(want) do
+        if type(ns.GameWindowSkinner(key)) ~= "function" then error(key .. ": no skinner registered") end
+    end
+    if ns.GameWindowSkinner("no such window") ~= nil then error("a skinner for a window that is not on the list") end
+    local seen, count = {}, 0
+    for _, e in ipairs(ns.GAME_WINDOWS) do
+        if type(e.key) ~= "string" or seen[e.key] then error("a key missing or twice: " .. tostring(e.key)) end
+        seen[e.key] = true
+        count = count + 1
+        if type(e.skin) ~= "function" or type(e.ideas) ~= "string" then error(e.key .. ": no skinner, or not tied to an idea") end
+        if not e.widget and (type(e.frames) ~= "table" or #e.frames == 0) then error(e.key .. ": names no window") end
+        local made = 0
+        local win = newmock()
+        rawset(win, "CreateTexture", function() made = made + 1; return newmock() end)
+        local name = e.frames and e.frames[1] or nil
+        local ok, err = ns.GameWindowSkin(e.key, win, name)
+        if ok ~= true then error(e.key .. ", first run: " .. tostring(err)) end
+        local after = made
+        if ns.GameWindowSkin(e.key, win, name) ~= nil then error(e.key .. ": skinned a second time") end
+        local ok2, err2 = pcall(e.skin, win, name)             -- (the skinner itself, past the once-only guard)
+        if not ok2 then error(e.key .. ", second run: " .. tostring(err2)) end
+        if made ~= after then error(e.key .. ": a second run painted again (" .. after .. " -> " .. made .. ")") end
+    end
+    if count ~= #want then error("the list has " .. count .. " entries, the test knows " .. #want) end
+    if ns.GameWindowSkin("errors", nil) ~= nil or ns.GameWindowSkin("no such window", newmock()) ~= nil then error("skinned nothing, or an unknown window") end
+end)
+try("14.0: tick boxes, sliders, dropdowns and grips are told apart; the tooltip heading plate; a cut where the paint is", function()
+    if type(ns.WidgetKind) ~= "function" or type(ns.SkinWidget) ~= "function" or type(ns.TipHeaderShown) ~= "function" or type(ns.StarcutPadCut) ~= "function" then error("no widget helpers") end
+    local function tex() local t = newmock(); rawset(t, "GetObjectType", function() return "Texture" end); return t end
+    local function piece(kind, w, name)
+        local f = newmock()
+        rawset(f, "__kind", kind)
+        rawset(f, "GetWidth", function() return w end); rawset(f, "GetHeight", function() return w end)
+        rawset(f, "GetName", function() return name end)
+        rawset(f, "Left", false)
+        return f
+    end
+    local box, mark = piece("CheckButton", 24), tex()
+    rawset(box, "GetCheckedTexture", function() return mark end)
+    if ns.WidgetKind(box, "CheckButton") ~= "tickbox" then error("a tick box is not seen as one") end
+    if ns.WidgetKind(piece("CheckButton", 64), "CheckButton") ~= nil then error("a big check button (an icon) taken for a tick box") end
+    local icon = piece("CheckButton", 24); rawset(icon, "Icon", tex())
+    if ns.WidgetKind(icon, "CheckButton") ~= nil then error("a button with an icon taken for a tick box") end
+    local across, down = piece("Slider", 120), piece("Slider", 120)
+    rawset(across, "GetOrientation", function() return "HORIZONTAL" end); rawset(down, "GetOrientation", function() return "VERTICAL" end)
+    if ns.WidgetKind(across, "Slider") ~= "slider" or ns.WidgetKind(down, "Slider") ~= nil then error("sliders: across is ours, down is a scroll bar") end
+    local drop = piece("Button", 120); rawset(drop, "Arrow", tex()); rawset(drop, "Background", tex())
+    if ns.WidgetKind(drop, "Button") ~= "dropdown" then error("a dropdown is not seen as one") end
+    if ns.WidgetKind(piece("Button", 16, "ChatFrame1ResizeButton"), "Button") ~= "grip" then error("a resize grip is not seen as one") end
+    if ns.WidgetKind(piece("Button", 80, "SomeOkayButton"), "Button") ~= nil then error("a plain button taken for something") end
+    -- skinned once, in the theme's color; a secure one is left alone
+    if ns.SkinWidget(box, "CheckButton") ~= "tickbox" or mark.suiTinted ~= true then error("the tick was not tinted") end
+    local secure, mark2 = piece("CheckButton", 24), tex()
+    rawset(secure, "GetCheckedTexture", function() return mark2 end); rawset(secure, "IsProtected", function() return true end)
+    if ns.SkinWidget(secure, "CheckButton") ~= nil or mark2.suiTinted then error("a secure button was restyled") end
+    -- the heading plate: more than a heading, and the switch on
+    local keep = ns.db.tipHeader
+    ns.db.tipHeader = true
+    local one, two, odd = ns.TipHeaderShown(1), ns.TipHeaderShown(2), ns.TipHeaderShown("x")
+    ns.db.tipHeader = false
+    local off = ns.TipHeaderShown(5)
+    ns.db.tipHeader = keep
+    if one or not two or odd or off then error("the heading plate shows at the wrong time") end
+    if ns.defaults.tipHeader ~= true then error("no default for tipHeader") end
+    -- a cut where the paint is: the tint and its four rim lines take the mask, once
+    local masked, frame, fill, rim = 0, newmock(), newmock(), {}
+    rawset(frame, "CreateMaskTexture", function() local m = newmock(); rawset(m, "SetTextureSliceMargins", function() end); return m end)
+    rawset(fill, "AddMaskTexture", function() masked = masked + 1 end)
+    for i = 1, 4 do rim[i] = newmock(); rawset(rim[i], "AddMaskTexture", function() masked = masked + 1 end) end
+    local cut = ns.StarcutPadCut(frame, 4, fill, rim)
+    if type(cut) ~= "table" or #cut.textures ~= 5 then error("the cut did not take the tint and its rim") end
+    if ns.StarcutOn() then
+        if masked ~= 5 or #cut.lines ~= 4 then error("Starcut on: " .. masked .. " pieces cut") end
+    elseif masked ~= 0 then error("cut with Starcut off") end
+    if ns.StarcutPadCut(frame, 4, fill, rim) ~= nil then error("cut a second time") end
+    if ns.StarcutPadCut(newmock(), 4, nil, nil) ~= nil then error("a cut with nothing to cut") end
+end)
 try("14.0: streamer mode hides your name, gold, whispers and trade chat, and puts them back", function()
     if type(ns.ToggleStreamer) ~= "function" or type(ns.SafeCoins) ~= "function" then error("no streamer mode") end
     local keep = ns.db.streamerMode

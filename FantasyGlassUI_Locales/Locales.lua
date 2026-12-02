@@ -21,6 +21,8 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Tooltips: heading plate"] = "Tooltips: Titelplatte",
+    ["A soft plate in your accent color behind a tooltip's first line, with a fine line under it."] = "Eine sanfte Platte in deiner Akzentfarbe hinter der ersten Zeile eines Tooltips, mit einer feinen Linie darunter.",
     ["Theme rules"] = "Themenregeln",
     ["At night (%d:00 to %d:00)"] = "Nachts (%d:00 bis %d:00)",
     ["By day (%d:00 to %d:00)"] = "Tagsüber (%d:00 bis %d:00)",
@@ -4261,6 +4263,8 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Tooltips: heading plate"] = "Infobulles : plaque de titre",
+    ["A soft plate in your accent color behind a tooltip's first line, with a fine line under it."] = "Une plaque douce à ta couleur d'accent derrière la première ligne d'une infobulle, avec un fin trait dessous.",
     ["Theme rules"] = "Règles de thème",
     ["At night (%d:00 to %d:00)"] = "La nuit (de %d:00 à %d:00)",
     ["By day (%d:00 to %d:00)"] = "Le jour (de %d:00 à %d:00)",
@@ -8501,6 +8505,8 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Tooltips: heading plate"] = "Descripciones: placa del título",
+    ["A soft plate in your accent color behind a tooltip's first line, with a fine line under it."] = "Una placa suave de tu color de acento detrás de la primera línea de una descripción, con una línea fina debajo.",
     ["Theme rules"] = "Reglas de tema",
     ["At night (%d:00 to %d:00)"] = "De noche (de %d:00 a %d:00)",
     ["By day (%d:00 to %d:00)"] = "De día (de %d:00 a %d:00)",
@@ -12744,6 +12750,8 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Tooltips: heading plate"] = "Подсказки: плашка заголовка",
+    ["A soft plate in your accent color behind a tooltip's first line, with a fine line under it."] = "Мягкая плашка цвета акцента за первой строкой подсказки и тонкая линия под ней.",
     ["Theme rules"] = "Правила тем",
     ["At night (%d:00 to %d:00)"] = "Ночью (с %d:00 до %d:00)",
     ["By day (%d:00 to %d:00)"] = "Днём (с %d:00 до %d:00)",
@@ -16984,6 +16992,8 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Tooltips: heading plate"] = "Dicas: placa do título",
+    ["A soft plate in your accent color behind a tooltip's first line, with a fine line under it."] = "Uma placa suave na sua cor de destaque atrás da primeira linha de uma dica, com uma linha fina embaixo.",
     ["Theme rules"] = "Regras de tema",
     ["At night (%d:00 to %d:00)"] = "À noite (das %d:00 às %d:00)",
     ["By day (%d:00 to %d:00)"] = "De dia (das %d:00 às %d:00)",
@@ -21224,6 +21234,8 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Tooltips: heading plate"] = "Tooltip: targhetta del titolo",
+    ["A soft plate in your accent color behind a tooltip's first line, with a fine line under it."] = "Una targhetta tenue nel tuo colore d'accento dietro la prima riga di un tooltip, con una linea sottile sotto.",
     ["Theme rules"] = "Regole dei temi",
     ["At night (%d:00 to %d:00)"] = "Di notte (dalle %d:00 alle %d:00)",
     ["By day (%d:00 to %d:00)"] = "Di giorno (dalle %d:00 alle %d:00)",
@@ -25464,6 +25476,8 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Tooltips: heading plate"] = "툴팁: 제목 판",
+    ["A soft plate in your accent color behind a tooltip's first line, with a fine line under it."] = "툴팁 첫 줄 뒤에 강조 색의 은은한 판을 깔고, 그 아래에 가는 선을 긋습니다.",
     ["Theme rules"] = "테마 규칙",
     ["At night (%d:00 to %d:00)"] = "밤에 (%d:00 ~ %d:00)",
     ["By day (%d:00 to %d:00)"] = "낮에 (%d:00 ~ %d:00)",
@@ -29707,6 +29721,8 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Tooltips: heading plate"] = "鼠标提示：标题底板",
+    ["A soft plate in your accent color behind a tooltip's first line, with a fine line under it."] = "在鼠标提示的第一行后面加一块强调色的柔和底板，下面带一条细线。",
     ["Theme rules"] = "主题规则",
     ["At night (%d:00 to %d:00)"] = "夜间（%d:00 至 %d:00）",
     ["By day (%d:00 to %d:00)"] = "白天（%d:00 至 %d:00）",
