@@ -7267,6 +7267,12 @@ try("12.0: the settings window", function()
     if not frame:IsShown() then frame:Show() end
     -- Undo last change: what changed while the window was open, taken back one at a time
     O.Open("items:Vendors")
+    -- (14.0: automatic theme switching, by place or by rule, kept out of it: a theme it puts on in the middle would
+    --  be the last change; a pass still waiting runs first)
+    local keepPlace, keepRules = ns.db.themeByPlace, ns.db.themeRules
+    ns.db.themeByPlace, ns.db.themeRules = false, false
+    runTimers()
+    O.NoteChange(true)
     O.NoteChange()
     local function click(f) for _, h in ipairs(handlers) do if h.self == f and h.name == "OnClick" then h.fn(f, "LeftButton") end end end
     local keep = ns.db.autoSell
@@ -7275,6 +7281,7 @@ try("12.0: the settings window", function()
     local last = O.changes[#O.changes]
     if not last or last.key ~= "autoSell" or last.old ~= keep then error("the change is noted: " .. tostring(last and last.key) .. " " .. tostring(last and last.old) .. " " .. tostring(keep) .. " " .. #O.changes) end
     if O.Undo().key ~= "autoSell" or ns.db.autoSell ~= keep then error("undo puts it back") end
+    ns.db.themeByPlace, ns.db.themeRules = keepPlace, keepRules
     if page.boxes.autoSell.checked ~= (keep and true or false) then error("the switch follows the undo") end
     -- Reset a category to how it came: its switches and sliders, nothing else
     local keepMap, keepCoords = ns.db.mapSize, ns.db.mapCoords
@@ -10191,7 +10198,8 @@ try("14.0: a number face per theme, from faces the add-on already loads", functi
         if f ~= nil and not loaded[f] then error(key .. ": " .. tostring(f) .. " is not a face loaded at login") end
     end
     if ns.ThemeNumberFace("CONTRAST") ~= nil then error("high contrast keeps its lettering") end
-    local keepN, keepS = ns.db.themeNumbers, ns.db.fontStyle
+    local keepN, keepS, keepT = ns.db.themeNumbers, ns.db.fontStyle, ns.db.theme
+    ns.db.theme = "SMOKE"                                       -- (an ordinary theme: a high-contrast one keeps its lettering)
     ns.db.themeNumbers = false
     local off = ns.ThemeNumberFont()
     ns.db.themeNumbers = true
@@ -10199,7 +10207,7 @@ try("14.0: a number face per theme, from faces the add-on already loads", functi
     local on = ns.ThemeNumberFont()
     ns.db.fontStyle = "READABLE"
     local reading = ns.ThemeNumberFont()
-    ns.db.themeNumbers, ns.db.fontStyle = keepN, keepS
+    ns.db.themeNumbers, ns.db.fontStyle, ns.db.theme = keepN, keepS, keepT
     if off ~= nil or type(on) ~= "string" or reading ~= nil then error("themeNumbers off, on, and under Readable: " .. tostring(off) .. ", " .. tostring(on) .. ", " .. tostring(reading) .. " (theme " .. tostring(ns.db.theme) .. ")") end
 end)
 try("14.0: a family switch: pieces put away stay hidden", function()
