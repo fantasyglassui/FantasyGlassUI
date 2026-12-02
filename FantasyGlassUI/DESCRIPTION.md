@@ -4,7 +4,7 @@
 
 **Your whole interface, cut like a gem.**
 
-One add-on restyles everything you look at in WoW Forever: unit frames, action bars, raid frames, nameplates, bags, quests, the minimap, chat, tooltips and every one of the game's own windows. Pick a look from 116 themes, answer a two-minute setup, and play. **Guide and Gold** builds in a quest route planner and a gold advisor, and 13.5 adds dungeon runs to your route and ready-made levelling guides for every Alliance race. Every part has its own switch, so you keep only what you want.
+One add-on restyles everything you look at in WoW Forever: unit frames, action bars, raid frames, nameplates, bags, quests, the minimap, chat, tooltips and every one of the game's own windows. Pick a look from 186 themes, answer a two-minute setup, and play. **Guide and Gold** builds in a quest route planner and a gold advisor, and 13.5 adds dungeon runs to your route and ready-made levelling guides for every Alliance race. Every part has its own switch, so you keep only what you want.
 
 **[Website](https://fantasyglassui.com)**: try every theme, make your own, and search every switch and command · **[Discord](https://discord.gg/qeSMwQWyPR)**: help, screenshots and theme codes · **[Wiki](https://github.com/fantasyglassui/FantasyGlassUI/wiki)**: the full guide · **[World map](https://fantasyglassui.com/map/)**: dungeons, flight masters and boats on one map · **[Roadmap](https://fantasyglassui.com/roadmap/)**: what's coming next · **[Video](https://www.youtube.com/watch?v=_qhRMfO14fs)**: a one-minute look
 
@@ -41,7 +41,9 @@ One add-on restyles everything you look at in WoW Forever: unit frames, action b
 
 ## The look
 
-- **Three families, 116 themes.** **Glass** is clear panes with a bright top edge. **Fantasy** is solid panels with grain, dark rims and gold corners. **Celestial** is the night sky. Each family has a theme in your class color.
+- **Three families, 186 themes** (63 Glass, 73 Fantasy, 50 Celestial, each counting one theme in your class color). **Glass** is clear panes with a bright top edge. **Fantasy** is solid panels with grain, dark rims and gold corners. **Celestial** is the night sky. Themes for the elements, moods, races, factions, zones and dungeons, holiday themes that come and go by date, and eleven light themes with dark lettering on pale panels, among them light versions of Frost, Midnight and Warm.
+- **A look in one click:** Calm, Rich or Showcase sets the themes, Starcut and chat bubbles together. Theme rules can change the theme by night or day, place, spec or zone, and `/fgui theme why` says why the one you wear is on.
+- **Chat bubbles in your theme**, shaped by its family and colored by the kind of speech, with raid markers as icons. Hide them in fights, raids or cities, or mute one player.
 - **31 accent colors and 36 lettering styles**, a preview of every theme, and a theme editor in the game.
 - **A diamond or round minimap**, a glossy bar texture, panels that snap together, and your lettering on the combat text too.
 - **Screenshot mode, a login splash, and an AFK screen** where the camera drifts round your character and your session's stats show.

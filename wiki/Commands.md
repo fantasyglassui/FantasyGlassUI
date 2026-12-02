@@ -16,6 +16,11 @@ Mistype one and the add-on suggests the nearest command instead.
 | `/fgui tools` | the settings at Tools: every window, and things to do once |
 | `/fgui toolmenu` | every tool window in one small panel (also "Tools" on the Menu button) |
 | `/fgui bars` | Frames and bars: each action bar's size, opacity, when it shows, rows and spacing |
+| `/fgui theme <name>` | switch to that theme by its name (an unclear name lists the closest few); alone it opens the picker |
+| `/fgui theme back` | go back to the theme you wore before |
+| `/fgui theme week` | put on the theme of the week |
+| `/fgui theme used` | your most worn themes, counted on this computer only and never sent ("used clear" forgets them) |
+| `/fgui theme char` | keep the theme in use for this character only (again: the profile's theme back) |
 | `/fgui bind` | keybind mode: hover an action button and press a key |
 | `/fgui keys` | every action bar with its keys (or hold the key you bind for it) |
 | `/fgui keys left \| numpad \| back` | keys for one hand: round W, A, S and D, or all on the number pad; back puts your keys as they were |
@@ -27,8 +32,31 @@ Mistype one and the add-on suggests the nearest command instead.
 | `/fgui demo` | fill the screen with samples, to see everything at once |
 | `/fgui clean` | hide the interface for a few seconds (for screenshots) |
 | `/fgui quiet` | quiet mode: no chat, names or info bar, for screenshots and streaming (again to undo) |
+| `/fgui streamer` | streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo) |
 | `/fgui language` | choose the add-on's language |
 | `/fgui new` | what changed in this version |
+
+## Themes, Starcut and chat bubbles (14.0)
+
+| Command | What it does |
+|---|---|
+| `/fgui theme why` | why the theme in use is on (a holiday, a rule, the place, this character or your choice), and what follows it |
+| `/fgui themerules` | the theme rules in their order, which one holds now, and why |
+| `/fgui themecheck [name]` | how readable a theme is (yours if no name), its accent, and the theme of its family most like it |
+| `/fgui themepack` | all your own themes as one string to share; Import on the Look tab takes it back |
+| `/fgui windowtheme bags <theme>` | the bag window (or `quests`: the quest log) in another theme of your family; `off`: your theme again |
+| `/fgui starcut` | the Starcut settings page |
+| `/fgui starcut subtle \| classic \| ornate \| lite` | a Starcut preset |
+| `/fgui starcut reset`, `copy`, `paste <line>` | Starcut as it came; your Starcut settings as one line to share; take a shared line |
+| `/fgui starcut check` | are the Starcut pictures there, and how long drawing takes |
+| `/fgui starcut window [name]` | Starcut off or on for the window under the mouse, or by its name |
+| `/fgui starcut windows` | the windows with Starcut switched off (`windows clear`: all back) |
+| `/fgui starcut tip`, `help` | a Starcut tip; the Starcut help page |
+| `/fgui bubbles` | hide every chat bubble until you type it again (`subtle`, `normal` or `loud`: a preset for the bubble switches) |
+| `/fgui bubblemute <name>` | hide that player's chat bubbles; chat stays (again to stop) |
+| `/fgui bubblezone` | no chat bubbles in the place you stand (again to stop; a name: that place; `list`: the list) |
+| `/fgui heard` | the last 20 lines said nearby, with the time |
+| `/fgui heard <word>`, `/fgui heard copy` | only the lines said nearby with that word; all of them in a window to copy |
 
 ## Quest guides and gold
 
@@ -159,6 +187,9 @@ Mistype one and the add-on suggests the nearest command instead.
 | `/fgui mute <number>` | never play that sound file again |
 | `/fgui buttons` | the minimap buttons the collector has gathered, by name |
 | `/fgui media` | fonts and bar textures other add-ons offer (/fgui font, /fgui bartexture) |
+| `/fgui alerts` | your own alerts for bag space, frame rate or gold (Look and themes › Alerts); `list`, `enable`, `disable`, `remove <id>` (the older `/fgui rules` still works) |
+| `/fgui studio` | the interface designer; `dashboard`, `animation` (the animation preview), `layout [code]`, `windows` (the tool windows) |
+| `/fgui tools commands [word]` | every command in one searchable list with favorites (also Tools › Commands); `favorites`, `recent`, `tracking on\|off` (remember the commands you use, without what you typed after them) |
 
 ## Settings and backups
 
