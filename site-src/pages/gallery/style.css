@@ -14,6 +14,22 @@
 .gal-line.short { width: 48%; }
 .gal-code input { width: 100%; box-sizing: border-box; font: .82rem ui-monospace, monospace; padding: 8px; background: var(--raised); color: var(--text); border: 1px solid var(--edge); }
 .gal-do { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+/* (14.0) the family filter with its count, a card's contrast numbers, and the theme maker's guide */
+.gal-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-bottom: 20px; }
+.gal-tools .filters, .gal-tools .count { margin: 0; }
+.gal[hidden] { display: none; }
+.gal-check { color: var(--faint); font-size: .85rem; margin: -6px 0 12px; font-variant-numeric: tabular-nums; }
+.gal-guide { margin: 44px 0 0; padding-top: 32px; border-top: 1px solid var(--rule); }
+.gal-guide > h2 { font-size: 1.7rem; margin-bottom: 8px; }
+.gal-guide .lede { color: var(--dim); margin: 0 0 22px; max-width: 70ch; }
+.gal-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 36px; }
+.gal-cols h3 { font-size: 1.2rem; margin-bottom: 8px; }
+.gal-cols p, .gal-cols li { color: var(--dim); }
+.gal-cols p { margin: 0 0 10px; }
+.gal-cols ul { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 6px; }
+.gal-cols b { color: var(--text); }
+.gal-cols code { overflow-wrap: anywhere; }
+@media (max-width: 760px) { .gal-cols { grid-template-columns: minmax(0, 1fr); } }
 .gal-share { border-left: 3px solid var(--gold); padding: 4px 0 4px 18px; margin: 36px 0 0; }
 .gal-share h2 { font-size: 1.5rem; margin-bottom: 8px; }
 .gal-share p { color: var(--dim); }
