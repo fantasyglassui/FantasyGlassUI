@@ -10644,6 +10644,332 @@ try("14.0: a bubble in another alphabet is known, and uses the game's font famil
     ns.db.bubbleLetters = true
     if off then error("off still switches the font") end
 end)
+try("14.0: Starcut's settings: as they come the look is as it was, and each is kept in a safe range", function()
+    for _, fn in ipairs({ "StarcutStrength", "StarcutGem", "StarcutRimWidth", "StarcutCut", "StarcutQuality", "StarcutPart", "StarcutActive", "StarcutShare", "StarcutClean" }) do
+        if type(ns[fn]) ~= "function" then error("no ns." .. fn) end
+    end
+    local d = ns.defaults
+    if d.starcutQuality ~= "HIGH" or d.starcutWhen ~= "ALWAYS" or d.starcutIdleFade ~= false or d.starcutStrength ~= 100 or d.starcutGem ~= 100
+        or d.starcutRim ~= 1 or d.starcutCut ~= 12 or d.starcutBars ~= true or d.starcutButtons ~= true or d.starcutWindows ~= true or d.starcutTips ~= true then
+        error("a Starcut default changed: the look would no longer be the one it was")
+    end
+    local keep = {}
+    for _, k in ipairs(ns.STARCUT_KEYS) do keep[k] = ns.db[k]; ns.db[k] = ns.defaults[k] end
+    local function back() for _, k in ipairs(ns.STARCUT_KEYS) do ns.db[k] = keep[k] end end
+    local function check(ok, why) if not ok then back(); error(why) end end
+    check(ns.StarcutStrength() == 1 and ns.StarcutGem(16) == 16 and ns.StarcutGem(11) == 11 and ns.StarcutRimWidth() == 1 and ns.StarcutCut() == 12 and ns.StarcutQuality() == 3,
+        "as they come, the numbers are not the ones the look was drawn with")
+    check(ns.StarcutShare("rim") == 1 and ns.StarcutShare("ring") == 1 and ns.StarcutShare("shine") == 1 and ns.StarcutShare("shade") == 1 and ns.StarcutGlowShare() == 1, "as they come, a rim or glow is not at its own strength")
+    check(ns.StarcutCutSpec("window").mask == "window_cut" and ns.StarcutCutSpec("window").size == 12 and ns.StarcutCutSpec("tip").mask == "tip_cut" and ns.StarcutCutSpec("tip").size == 6, "as they come, the corner cuts are not 12 and 6")
+    ns.db.starcutStrength = 9999; check(ns.StarcutStrength() == 1.5, "strength has no ceiling")
+    ns.db.starcutStrength = -5; check(ns.StarcutStrength() == 0.4, "strength has no floor")
+    ns.db.starcutStrength = "much"; check(ns.StarcutStrength() == 1, "a strength that is no number")
+    ns.db.starcutStrength = 100
+    ns.db.starcutGem = 100000; check(ns.StarcutGem(10) == 16, "star size has no ceiling")
+    ns.db.starcutGem = 0; check(ns.StarcutGem(10) == 6, "star size has no floor")
+    ns.db.starcutGem = 100
+    ns.db.starcutRim = 99; check(ns.StarcutRimWidth() == 3, "rim width has no ceiling")
+    ns.db.starcutRim = 0; check(ns.StarcutRimWidth() == 1, "rim width has no floor")
+    ns.db.starcutRim = 1
+    ns.db.starcutCut = 7; check(ns.StarcutCut() == 6, "a cut between two sizes")
+    ns.db.starcutCut = 500; check(ns.StarcutCut() == 18 and ns.StarcutCutSpec("window").mask == "cut_18" and ns.StarcutCutSpec("tip").size == 9, "the largest cut")
+    ns.db.starcutCut = 9; check(ns.StarcutCutSpec("window").mask == "cut_9" and ns.StarcutCutSpec("tip").size == 6, "a 9 pixel cut")
+    ns.db.starcutCut = 12
+    ns.db.starcutQuality = "SILLY"; check(ns.StarcutQuality() == 3, "a detail that is none of the three")
+    ns.db.starcutQuality = "HIGH"
+    check(ns.StarcutClean("starcutRim", 2.4) == 2 and ns.StarcutClean("starcutRim", "x") == nil and ns.StarcutClean("starcutWhen", "COMBAT") == "COMBAT"
+        and ns.StarcutClean("starcutWhen", "NEVER") == nil and ns.StarcutClean("starcutTips", 1) == nil and ns.StarcutClean("starcutCut", 100) == 18, "ns.StarcutClean")
+    back()
+end)
+try("14.0: Starcut strength, detail and rim width: the rim follows, lite drops glows and highlights", function()
+    local keep = {}
+    for _, k in ipairs(ns.STARCUT_KEYS) do keep[k] = ns.db[k]; ns.db[k] = ns.defaults[k] end
+    local keepStyle = ns.db.ufStyle
+    ns.db.ufStyle = "STARCUT"
+    ns:ApplyStarcut()
+    local function back() for _, k in ipairs(ns.STARCUT_KEYS) do ns.db[k] = keep[k] end; ns.db.ufStyle = keepStyle; ns:ApplyStarcut() end
+    local function check(ok, why) if not ok then back(); error(why) end end
+    local _, _, _, full = ns:Role("@scRim", 1)
+    local _, _, _, shade = ns:Role("@scShade", 1)
+    ns.db.starcutStrength = 50
+    local _, _, _, half = ns:Role("@scRim", 1)
+    local _, _, _, shade2 = ns:Role("@scShade", 1)
+    check(math.abs(half - full * 0.5) < 1e-9, "half strength is not half the rim")
+    check(shade2 == shade, "the inner shadow should not follow the strength")
+    ns.db.starcutStrength = 150
+    local _, _, _, strong = ns:Role("@scRing", 1)
+    check(strong <= 1, "a rim stronger than solid")
+    ns.db.starcutStrength = 100
+    local _, _, _, shine = ns:Role("@scShine", 1)
+    ns.db.starcutQuality = "MEDIUM"
+    local _, _, _, shineMed = ns:Role("@scShine", 1)
+    check(shine > 0 and shineMed == 0, "medium detail keeps the highlight")
+    check(ns.StarcutAnimated() == false, "medium detail still animates")
+    -- a glowing bar: lit at high and medium, dark at lite; its line steps out with the rim width
+    local bar = ns:NewStatusBar(env.UIParent, true)
+    ns:StarcutStyleBar(bar, true)
+    local sc = rawget(bar, "sc")
+    check(type(sc) == "table" and sc.rimW == 1, "the bar was not cut, or its line is not 1 wide")
+    local lit
+    rawset(sc.glow, "SetShown", function(_, v) lit = v end)
+    ns:ApplyStarcut()
+    check(lit == true, "medium detail lost the glow")
+    ns.db.starcutQuality = "LOW"; ns:ApplyStarcut()
+    check(lit == false, "lite still glows")
+    ns.db.starcutQuality = "HIGH"; ns.db.starcutRim = 3; ns:ApplyStarcut()
+    check(lit == true and sc.rimW == 3, "back to high: no glow, or the line did not widen")
+    ns.db.starcutRim = 1; ns:ApplyStarcut()
+    check(sc.rimW == 1, "the line did not narrow again")
+    rawset(sc.glow, "SetShown", nil)
+    back()
+end)
+try("14.0: Starcut per part: other bars, buttons, windows and tooltips each have a switch; the frames' own bars stay", function()
+    local keep = {}
+    for _, k in ipairs(ns.STARCUT_KEYS) do keep[k] = ns.db[k]; ns.db[k] = ns.defaults[k] end
+    local keepStyle = ns.db.ufStyle
+    ns.db.ufStyle = "STARCUT"
+    ns:ApplyStarcut()
+    local was = ns.StarcutCanSlice()
+    local function back()
+        for _, k in ipairs(ns.STARCUT_KEYS) do ns.db[k] = keep[k] end
+        ns.db.ufStyle = keepStyle
+        ns.StarcutCanSlice(true)
+        if was ~= nil then ns.StarcutWindow(env.CreateFrame("Frame")) end
+        ns:ApplyStarcut()
+    end
+    local function check(ok, why) if not ok then back(); error(why) end end
+    local other, mine
+    local bar = ns:NewStatusBar(env.UIParent, true)
+    bar.scOnStyle = function(_, on) other = on end
+    ns:StarcutStyleBar(bar, false)
+    local fbar = ns:NewStatusBar(env.UIParent, true)
+    fbar.scFrame = true
+    fbar.scOnStyle = function(_, on) mine = on end
+    ns:StarcutStyleBar(fbar, false)
+    local btn = env.CreateFrame("Button", nil, env.UIParent)
+    ns:StarcutFacet(btn, {})
+    local function window(kind)
+        local f = env.CreateFrame("Frame", nil, env.UIParent)
+        f:SetSize(400, 300)
+        rawset(f, "CreateMaskTexture", function() local m = newmock(); rawset(m, "SetTextureSliceMargins", function() end); return m end)
+        rawset(f, "GetRegions", function() return nil end)
+        ns.StarcutCanSlice(true)
+        ns.StarcutWindow(f, kind)
+        return f
+    end
+    local win, tip = window(), window("tip")
+    check(other == true and mine == true and rawget(btn, "scFacetOn") == true and rawget(win, "scCut") == true and rawget(tip, "scCut") == true, "everything starts cut")
+    ns.db.starcutBars = false; ns:ApplyStarcut()
+    check(other == false and mine == true, "bars off: another bar is still cut, or a frame's own bar lost its cut")
+    check(rawget(btn, "scFacetOn") == true and rawget(win, "scCut") == true, "bars off took the buttons or windows with it")
+    ns.db.starcutButtons = false; ns:ApplyStarcut()
+    check(rawget(btn, "scFacetOn") == nil, "buttons off: a button is still cut")
+    ns.db.starcutWindows = false; ns:ApplyStarcut()
+    check(rawget(win, "scCut") == nil and rawget(tip, "scCut") == true, "windows off: the window is still cut, or the tooltip lost its cut")
+    ns.db.starcutTips = false; ns:ApplyStarcut()
+    check(rawget(tip, "scCut") == nil, "tooltips off: the tooltip is still cut")
+    ns.db.starcutBars, ns.db.starcutButtons, ns.db.starcutWindows, ns.db.starcutTips = true, true, true, true
+    ns.db.starcutCut = 18; ns:ApplyStarcut()
+    check(other == true and rawget(btn, "scFacetOn") == true and rawget(win, "scCut") == true and rawget(tip, "scCut") == true, "all on again: something stayed square")
+    local b, n, w = ns.StarcutCounts()
+    check(b >= 2 and n >= 1 and w >= 2, "the count of what wears Starcut")
+    back()
+end)
+try("14.0: Starcut only in a fight or only out of one; glows that rest out of a fight", function()
+    if type(ns.StarcutFightChanged) ~= "function" or type(ns.StarcutIdle) ~= "function" then error("no fight following") end
+    if not (ns.StarcutActive("ALWAYS", true) and ns.StarcutActive("ALWAYS", false) and ns.StarcutActive(nil, false) and ns.StarcutActive("COMBAT", true)
+        and not ns.StarcutActive("COMBAT", false) and ns.StarcutActive("NOCOMBAT", false) and not ns.StarcutActive("NOCOMBAT", true)) then error("ns.StarcutActive") end
+    if ns.StarcutIdleWant(true, false) ~= ns.STARCUT_IDLE_GLOW or ns.StarcutIdleWant(true, true) ~= 1 or ns.StarcutIdleWant(false, false) ~= 1 then error("ns.StarcutIdleWant") end
+    local keep = {}
+    for _, k in ipairs(ns.STARCUT_KEYS) do keep[k] = ns.db[k]; ns.db[k] = ns.defaults[k] end
+    local keepStyle, keepMotion, keepFight = ns.db.ufStyle, ns.db.reduceMotion, ns.StarcutFight()
+    ns.db.ufStyle, ns.db.reduceMotion = "STARCUT", true           -- (no steps: the glows change at once)
+    ns.StarcutFightChanged(false)
+    local function back()
+        for _, k in ipairs(ns.STARCUT_KEYS) do ns.db[k] = keep[k] end
+        ns.db.ufStyle, ns.db.reduceMotion = keepStyle, keepMotion
+        ns.StarcutFightChanged(keepFight)
+        ns:ApplyStarcut()
+    end
+    local function check(ok, why) if not ok then back(); error(why) end end
+    check(ns.StarcutFrames() and ns.StarcutOn(), "always: Starcut is worn out of a fight")
+    check(ns.StarcutFightChanged(true) == false and ns.StarcutFrames(), "always: a fight should change nothing")
+    ns.StarcutFightChanged(false)
+    ns.db.starcutWhen = "COMBAT"
+    check(not ns.StarcutFrames() and not ns.StarcutOn(), "only in a fight: worn out of one")
+    check(ns.StarcutFightChanged(true) == true and ns.StarcutFrames() and ns.StarcutOn(), "only in a fight: not worn as it starts")
+    check(ns.StarcutFightChanged(true) == false, "the same fight drew everything again")
+    check(ns.StarcutFightChanged(false) == true and not ns.StarcutFrames(), "only in a fight: still worn after it")
+    ns.db.starcutWhen = "NOCOMBAT"
+    check(ns.StarcutFrames(), "only out of a fight: not worn out of one")
+    ns.StarcutFightChanged(true)
+    check(not ns.StarcutFrames(), "only out of a fight: worn in one")
+    ns.db.ufStyle = "CLASSIC"; ns.StarcutFightChanged(false)
+    check(not ns.StarcutFrames(), "Classic is Classic whenever")
+    ns.db.ufStyle, ns.db.starcutWhen = "STARCUT", "ALWAYS"
+    -- the glows
+    ns.db.starcutIdleFade = true
+    check(ns.StarcutIdle() == ns.STARCUT_IDLE_GLOW and math.abs(ns.StarcutGlowShare() - ns.STARCUT_IDLE_GLOW) < 1e-9, "out of a fight the glows did not rest")
+    ns.StarcutFightChanged(true)
+    check(ns.StarcutGlowShare() == 1, "in a fight the glows did not come back")
+    ns.StarcutFightChanged(false)
+    ns.db.starcutStrength = 50
+    check(math.abs(ns.StarcutGlowShare() - ns.STARCUT_IDLE_GLOW * 0.5) < 1e-9, "the glow does not follow the strength")
+    ns.db.starcutIdleFade = false; ns.StarcutIdle()
+    check(ns.StarcutGlowShare() == 0.5, "switched off, the glows still rest")
+    back()
+end)
+try("14.0: Starcut presets, back to the theme's look, the line to share, and profile codes and packs carry it", function()
+    local keep = {}
+    for _, k in ipairs(ns.STARCUT_KEYS) do keep[k] = ns.db[k]; ns.db[k] = ns.defaults[k] end
+    local keepStyle = ns.db.ufStyle
+    ns.db.ufStyle = "STARCUT"
+    local function back()
+        for _, k in ipairs(ns.STARCUT_KEYS) do ns.db[k] = keep[k] end
+        ns.db.ufStyle = keepStyle
+        ns.root.profiles["starcut test"] = nil
+        ns:ApplyStarcut()
+    end
+    local function check(ok, why) if not ok then back(); error(why) end end
+    check(ns.StarcutPresetNow() == "NORMAL", "as it comes, Starcut is the Classic preset")
+    for _, name in ipairs(ns.STARCUT_PRESET_ORDER) do
+        local p = ns.STARCUT_PRESETS[name]
+        for k, v in pairs(p) do check(ns.StarcutClean(k, v) == v, name .. ": " .. k .. " is outside what the slider allows") end
+    end
+    for k, v in pairs(ns.STARCUT_PRESETS.NORMAL) do check(ns.defaults[k] == v, "the Classic preset is not Starcut as it comes: " .. k) end
+    check(ns:StarcutPreset("subtle") and ns.StarcutPresetNow() == "SUBTLE" and ns.db.starcutCut == 6 and ns.StarcutStrength() < 1, "Subtle")
+    check(ns:StarcutPreset("ORNATE") and ns.StarcutPresetNow() == "ORNATE" and ns.db.starcutRim == 2 and ns.StarcutStrength() > 1 and ns.StarcutGem(10) > 10, "Ornate")
+    check(ns:StarcutPreset("classic") and ns.StarcutPresetNow() == "NORMAL", "Classic")
+    check(ns:StarcutPreset("gaudy") == false and ns.StarcutPresetNow() == "NORMAL", "a preset that does not exist changed something")
+    ns.db.starcutGem = 110
+    check(ns.StarcutPresetNow() == "CUSTOM", "a moved slider is your own")
+    -- the setup's one choice
+    check(ns:SetupFrameLook() == "CUSTOM", "the setup: your own")
+    ns:SetupFrameLook("BOX")
+    check(ns.db.ufStyle == "CLASSIC" and ns:SetupFrameLook() == "BOX", "the setup: plain boxes")
+    ns:SetupFrameLook("ORNATE")
+    check(ns.db.ufStyle == "STARCUT" and ns:SetupFrameLook() == "ORNATE", "the setup: Starcut, ornate")
+    for _, item in ipairs(ns.SETUP_FRAME_LOOKS) do check(item[1] == "BOX" or ns.STARCUT_PRESETS[item[1]] ~= nil, "the setup offers a look that does not exist") end
+    -- the line
+    ns.db.starcutQuality, ns.db.starcutWhen, ns.db.starcutTips, ns.db.starcutIdleFade = "LOW", "NOCOMBAT", false, true
+    local line = ns:StarcutExport()
+    local set, n = ns:StarcutParse("  " .. line .. "  ")
+    check(type(set) == "table" and n == #ns.STARCUT_KEYS, "the line does not hold every setting")
+    for _, k in ipairs(ns.STARCUT_KEYS) do check(set[k] == ns.db[k], "the line changed " .. k) end
+    set, n = ns:StarcutParse("FGSC1:starcutStrength=9999;starcutQuality=EVIL;starcutBars=0;theme=SMOKE;starcutCut=7;starcutTips=yes")
+    check(n == 3 and set.starcutStrength == 150 and set.starcutBars == false and set.starcutCut == 6 and set.starcutQuality == nil and set.theme == nil and set.starcutTips == nil, "a line with nonsense in it")
+    check(ns:StarcutParse("hello") == nil and ns:StarcutParse(nil) == nil and ns:StarcutParse("FGSC1:") == nil, "a line that is not one")
+    -- a profile code and a pack
+    local code = ns:ExportProfile()
+    check(ns:ImportProfile("starcut test", code) == true, "the profile code did not come back")
+    local p = ns.root.profiles["starcut test"]
+    for _, k in ipairs(ns.STARCUT_KEYS) do check(p[k] == ns.db[k], "the profile code lost " .. k) end
+    local clean = ns.CleanPackProfile({ starcutCut = 18, starcutQuality = 5, starcutWhen = "COMBAT", starcutBars = false })
+    check(clean.starcutCut == 18 and clean.starcutQuality == nil and clean.starcutWhen == "COMBAT" and clean.starcutBars == false, "a pack's Starcut settings")
+    -- back to the theme's look
+    ns:StarcutReset()
+    for _, k in ipairs(ns.STARCUT_KEYS) do check(ns.db[k] == ns.defaults[k], "reset left " .. k) end
+    check(ns.db.ufStyle == "STARCUT", "reset should leave the frame style")
+    check(ns:StarcutImport(line) == #ns.STARCUT_KEYS and ns.db.starcutQuality == "LOW" and ns.db.starcutTips == false, "the line was not taken")
+    ns:StarcutCommand("reset")
+    check(ns.db.starcutQuality == "HIGH", "/fgui starcut reset")
+    ns:StarcutCommand("lite")
+    check(ns.db.starcutQuality == "LOW", "/fgui starcut lite")
+    ns:StarcutCommand("ornate")
+    check(ns.StarcutPresetNow() == "ORNATE", "/fgui starcut ornate")
+    back()
+end)
+try("14.0: the Starcut check: every picture listed is a file, the count of what wears it, Report a problem's lines", function()
+    if type(ns.STARCUT_TEXTURES) ~= "table" or #ns.STARCUT_TEXTURES < 19 then error("no list of Starcut's pictures") end
+    local seen = {}
+    for _, name in ipairs(ns.STARCUT_TEXTURES) do
+        if seen[name] then error(name .. " is listed twice") end
+        seen[name] = true
+    end
+    for _, name in ipairs({ "bar_mask", "bar_glow", "facet", "facet_ring", "window_cut", "tip_cut", "cut_9", "cut_15", "cut_18", "cut_line", "cut_line_tip", "diamond", "ring", "star", "halo" }) do
+        if not seen[name] then error(name .. " is drawn with but not listed") end
+    end
+    local probe = io and io.open and io.open("FantasyGlassUI.toc", "rb")       -- (the tests run in the add-on's folder)
+    if probe then
+        probe:close()
+        for _, name in ipairs(ns.STARCUT_TEXTURES) do
+            local fh = io.open("Media/starcut/" .. name .. ".tga", "rb")
+            if not fh then error("Media/starcut/" .. name .. ".tga is listed but is not there") end
+            local size = fh:seek("end")
+            fh:close()
+            if not size or size < 1000 then error(name .. ".tga is empty") end
+        end
+    end
+    local missing, asked = ns:StarcutTextureCheck()
+    if type(missing) ~= "table" or #missing ~= 0 or asked ~= #ns.STARCUT_TEXTURES then error("the pictures' check") end
+    local keepHidden = ns.hidden
+    ns.hidden = { CreateTexture = function() return { SetTexture = function(_, path) if type(path) == "string" and path:find("star$") then return false end return true end } end }
+    local ok, gone = pcall(ns.StarcutTextureCheck, ns)
+    ns.hidden = keepHidden
+    if not ok or #gone ~= 1 or gone[1] ~= "star" then error("a picture that does not load is not named") end
+    local lines = ns:StarcutCheckLines()
+    if type(lines) ~= "table" or #lines < 2 or not lines[1]:find(tostring(#ns.STARCUT_TEXTURES), 1, true) then error("the check's lines") end
+    local summary = ns.StarcutSummary()
+    if type(summary) ~= "string" or not summary:find("strength", 1, true) or not summary:find("cut", 1, true) then error("the summary") end
+    local section
+    for _, s in ipairs(ns.reportSections) do if s.key == "starcut" then section = s.fn() end end
+    if type(section) ~= "table" or section[1] ~= "STARCUT" or #section < 4 then error("Report a problem has no Starcut lines") end
+end)
+try("14.0: the Starcut page: every row has its words, the sliders keep to the safe range, a preview, the guide's answer", function()
+    ns:ToggleConfig("frames:Starcut")
+    local sec = ns:SettingsSection("frames:Starcut")
+    if not sec then error("no Starcut section under Frames and bars") end
+    if sec.rows[1] ~= "starcutFramesOnly" then error("Starcut on frames only is not on the Starcut page") end
+    local rows = {}
+    for _, name in ipairs(sec.rows) do rows[name] = true end
+    for _, name in ipairs({ "starcutPreset", "starcutStrength", "starcutGem", "starcutRim", "starcutCut", "starcutQuality", "starcutWhen", "starcutIdleFade",
+                            "starcutBars", "starcutButtons", "starcutWindows", "starcutTips", "starcutCopyLook", "starcutShare", "starcutCheck", "starcutReset" }) do
+        local def = ns.settingRows[name]
+        if not rows[name] or type(def) ~= "table" then error(name .. " is not on the page") end
+        if type(def.label) ~= "string" or def.label == "" or type(def.desc) ~= "string" or #def.desc < 20 then error(name .. " has no name or no words on pointing at it") end
+        if def.kind == "check" and type(ns.defaults[name]) ~= "boolean" then error(name .. " is a switch with no setting") end
+    end
+    for key, r in pairs(ns.STARCUT_RANGE) do
+        local def = ns.settingRows[key]
+        if def.kind ~= "slider" or def.min ~= r[1] or def.max ~= r[2] or def.step ~= r[3] then error(key .. ": the slider goes outside the safe range") end
+        if ns.defaults[key] < r[1] or ns.defaults[key] > r[2] then error(key .. ": as it comes it is outside its own slider") end
+    end
+    for key, list in pairs(ns.STARCUT_CHOICES) do
+        local def = ns.settingRows[key]
+        for i, c in ipairs(list) do if def.choices[i] ~= c or type(def.names[c]) ~= "string" then error(key .. ": a choice with no name") end end
+    end
+    for _, c in ipairs(ns.settingRows.starcutPreset.choices) do if not ns.STARCUT_PRESETS[c] then error("a preset on the page that does not exist") end end
+    if type(ns.settingRows.starcutPreset.names.CUSTOM) ~= "string" then error("no word for your own") end
+    -- the preview
+    if type(ns.FeatureExtras.starcutPreview) ~= "function" then error("no preview") end
+    local f, h = ns.FeatureExtras.starcutPreview(env.UIParent)
+    if type(f) ~= "table" or h ~= 150 or type(f.Refresh) ~= "function" then error("the preview did not build") end
+    f.Refresh()
+    if rawget(f.health, "sc") == nil and ns.StarcutFrames() then error("the preview's bar is not cut") end
+    local keepStyle, keepOnly = ns.db.ufStyle, ns.db.starcutFramesOnly
+    ns.db.ufStyle = "CLASSIC"
+    local classic = ns.StarcutPreviewNote()
+    ns.db.ufStyle, ns.db.starcutFramesOnly = "STARCUT", true
+    local only = ns.StarcutPreviewNote()
+    ns.db.starcutFramesOnly = false
+    local plain = ns.StarcutPreviewNote()
+    ns.db.ufStyle, ns.db.starcutFramesOnly = keepStyle, keepOnly
+    if classic == "" or only == "" or classic == only then error("the preview does not say why nothing is cut") end
+    if plain ~= "" and ns.StarcutFight() == false and ns.db.starcutWhen == "ALWAYS" then error("the preview has a note with nothing to say") end
+    -- the guide
+    local best = ns:GuideAnswer("starcut")
+    if not best or best.title ~= "Starcut" or best.command ~= "/fgui starcut" then error("the guide has no answer about Starcut") end
+    -- your frame's look on the others
+    local keepDesign = ns.db.ufDesign
+    ns.db.ufDesign = { Player = { font = 15, name = "CENTER", w = 300 }, Target = { font = 9, w = 222, portrait = "LEFT" } }
+    local n = ns:CopyFrameLook("Player")
+    local t, focus = ns.db.ufDesign.Target, ns.db.ufDesign.Focus
+    ns.db.ufDesign = keepDesign
+    ns:ApplyFrameDesign()
+    if n ~= #ns.DESIGN_FRAMES - 1 then error("the look went to " .. tostring(n) .. " frames") end
+    if not (t.font == 15 and t.name == "CENTER" and t.w == 222 and t.portrait == "LEFT") then error("the target did not take the look, or lost its size or side") end
+    if not (type(focus) == "table" and focus.font == 15 and focus.w == nil) then error("a frame with no design of its own did not take the look") end
+end)
 try("14.0: raid markers in a bubble are drawn as their icons; anything else in braces stays", function()
     if type(ns.BubbleMarkers) ~= "function" then error("no ns.BubbleMarkers") end
     local out = ns.BubbleMarkers("kill {skull} then {RT1} and {x}")

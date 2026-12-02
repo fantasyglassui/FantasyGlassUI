@@ -378,6 +378,22 @@ end
 
 -- Step 3: your look: a family, a theme of it, the accent, and how big the lettering is ----------------------
 -- (Themes you made yourself get a fourth group, which only appears once you have some.)
+-- (14.0) The frames' look in one choice: "BOX" (the Classic frame style), or Starcut in a preset. With a key it is set.
+ns.SETUP_FRAME_LOOKS = { { "BOX", "Plain boxes" }, { "SUBTLE", "Starcut: subtle" }, { "NORMAL", "Starcut" }, { "ORNATE", "Starcut: ornate" } }
+function ns:SetupFrameLook(key)
+    if key == nil then
+        if ns.db.ufStyle == "CLASSIC" then return "BOX" end
+        return ns.StarcutPresetNow()
+    end
+    if key == "BOX" then
+        ns.db.ufStyle = "CLASSIC"
+        ns:ApplyFrameStyle()
+    elseif ns.STARCUT_PRESETS[key] then
+        ns.db.ufStyle = "STARCUT"
+        ns:StarcutPreset(key)
+    end
+    return key
+end
 local function BuildLook(page)
     Heading(page, "Your look", "Choose glass, fantasy or celestial, then a theme. The accent is the highlight color. Everything applies as you click; the lettering style and much more are under Look and themes in /fgui.")
 
@@ -407,7 +423,7 @@ local function BuildLook(page)
 
     local note = page:CreateFontString(nil, "OVERLAY")
     ns:Font(note, 11)
-    note:SetPoint("TOPLEFT", 0, -362)
+    note:SetPoint("TOPLEFT", 0, -424)
     note:SetWidth(PAGE_W)
     note:SetJustifyH("LEFT")
     ns:Paint(note, "SetTextColor", "faint")
@@ -483,6 +499,10 @@ local function BuildLook(page)
     Choices(page, y - 26, { { 90, "Small" }, { 100, "Normal" }, { 115, "Large" }, { 130, "Larger" } },
         function() return tonumber(ns.db.fontScale) or 100 end,
         function(v) ns.db.fontScale = v; ns:Retheme() end, 4, 136)
+    -- (14.0) the frames' look: plain boxes, or Starcut in one of its three presets (all of it is in /fgui, Frames and bars > Starcut)
+    Label(page, "Frames", 0, y - 66)
+    Choices(page, y - 88, ns.SETUP_FRAME_LOOKS,
+        function() return ns:SetupFrameLook() end, function(v) ns:SetupFrameLook(v) end, 4, 136)
 
     Refresh = function()
         ns:RegisterCustomThemes()
@@ -644,7 +664,7 @@ end
 local function Build()
     frame = CreateFrame("Frame", "FantasyGlassUISetup", UIParent, ns.template)
     ns.setupFrame = frame
-    frame:SetSize(PAGE_W + 60, 500)
+    frame:SetSize(PAGE_W + 60, 560)                            -- (14.0: 60 taller, for the frames' look on "Your look")
     frame:SetPoint("CENTER", UIParent, "CENTER", 0, 40)
     frame:SetFrameStrata("DIALOG")
     frame:SetBackdrop(ns.BACKDROP)
