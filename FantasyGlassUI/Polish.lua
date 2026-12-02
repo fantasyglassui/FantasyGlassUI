@@ -7,6 +7,7 @@ local _, ns = ...
 --   * Guild / communities: filigree and inner borders, column headers, side tabs, watermark.
 --   * Vendor: item cards, item buttons with quality rims, money plates.
 --   * Mailbox: inbox rows and their item buttons, the Send Mail page's fields.
+--   * Loot and trade windows (14.0): their item slots as the vendor's.
 --   * Quest giver's dialog (and the quest details beside the map): parchment removed, text relit.
 --   * Professions: side tabs, rank bars, ability buttons, gear slots.
 --   * Collections: side tabs, list rows, count plates, icon grids, toy buttons, model controls.
@@ -190,6 +191,51 @@ ns:NewModule("windows", function()
                 end
             end
             if type(_G.MerchantPageText) == "table" then ns:Font(_G.MerchantPageText, 12) end
+        end
+    end
+
+    -- (14.0, Starcut ideas 97 and 99) Loot window and trade window: their item slots as the vendor's -------------
+    -- (the slot art goes, the icon is squared off, our rim in the item's quality color, cut like a bag slot)
+    local function LootWindow()
+        local win = _G.LootFrame
+        if not Shown(win) then return end
+        local box = win.ScrollBox
+        local target = type(box) == "table" and box.ScrollTarget
+        if type(target) == "table" then
+            Each(target, function(el)
+                local btn = el.Item
+                if type(btn) == "table" and btn.CreateTexture and IsTexture(btn.icon or btn.Icon) then
+                    if Once(el, "suiPolish") then Hide(el.NameFrame); Hide(btn.NormalTexture) end
+                    kit.ItemButton(btn)
+                    kit.ItemQuality(btn)
+                end
+            end)
+        end
+        for i = 1, 4 do                                        -- (the older window: LootButton1 to 4)
+            local btn = _G["LootButton" .. i]
+            if type(btn) == "table" then
+                if Once(btn, "suiPolish") then Hide(_G["LootButton" .. i .. "NameFrame"]) end
+                kit.ItemButton(btn, _G["LootButton" .. i .. "IconTexture"])
+                kit.ItemQuality(btn)
+            end
+        end
+    end
+    local function Trade()
+        local win = _G.TradeFrame
+        if not Shown(win) then return end
+        for _, side in ipairs({ "TradePlayerItem", "TradeRecipientItem" }) do
+            for i = 1, 7 do
+                local name = side .. i
+                local btn = _G[name .. "ItemButton"]
+                if type(btn) == "table" then
+                    local item = _G[name]
+                    if type(item) == "table" and Once(item, "suiPolish") then
+                        Hide(_G[name .. "SlotTexture"]); Hide(_G[name .. "NameFrame"])
+                    end
+                    kit.ItemButton(btn, _G[name .. "ItemButtonIconTexture"])
+                    kit.ItemQuality(btn)
+                end
+            end
         end
     end
 
@@ -874,6 +920,8 @@ ns:NewModule("windows", function()
         pcall(QuestPanel)
         pcall(Guild)
         pcall(Merchant)
+        pcall(LootWindow)
+        pcall(Trade)
         pcall(Mail)
         pcall(Professions)
         pcall(Collections)

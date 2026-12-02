@@ -13823,6 +13823,110 @@ try("14.0: theme character: accent pairs, fitted signals, shadows, gradients, me
     local ok2 = pcall(ns.ApplyThemeDetails, ns)
     if not (ok1 and ok2) then error("the details redraw") end
 end)
+try("14.0: Starcut gap ideas: profession, honor and guild gems, quality and difficulty gems in text", function()
+    local function same(r, g, b, r2, g2, b2) return r == r2 and g == g2 and b == b2 end
+    local G = ns.GemColor
+    if same(G("profession", 0.1), G("profession", 1)) or same(G("profession", 0.5), G("profession", 0.8)) then error("profession steps share a color") end
+    if same(G("honor", 1), G("honor", 120)) or same(G("guild", 0), G("guild", 3)) then error("honor or guild: not told apart") end
+    if ns.defaults.starcutGemsMore ~= false then error("More status gems must start off") end
+    local g = ns.StatusGems({ more = true, profRank = 150, profMax = 300, honorLevel = 60, honor = 500, honorMax = 1000, guildOnline = 5, guildTotal = 21 })
+    if not g.prof or g.prof.fill ~= 0.5 or g.prof.none then error("the profession gem: half full") end
+    if g.honor.level ~= 60 or g.honor.fill ~= 0.5 then error("the honor gem: level 60, half way") end
+    if not g.guild.inGuild or g.guild.online ~= 4 or g.guild.fill < 0.3 then error("the guild gem: four others online") end
+    g = ns.StatusGems({ more = true })
+    if not g.prof.none or g.prof.fill ~= 0 or g.guild.inGuild or g.guild.fill ~= 0 or g.honor.fill ~= 0 then error("nothing known: empty gems") end
+    if ns.StatusGems({}).prof ~= nil then error("the second row is read only when it is on") end
+    local keep = { ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls }
+    local ok, err = pcall(function()
+        ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls = "STARCUT", false, true
+        ns:ApplyStarcutControls()
+        if not ns.GemQuality(4):find("starcut\\gem:", 1, true) then error("no quality gem") end
+        if ns.GemDifficulty(5) == ns.GemDifficulty(-3) or not ns.GemDifficulty(nil, true):find("gem_check", 1, true) then error("difficulty gems") end
+        if ns.GemDifficulty(nil) ~= "" or ns.GemQuality(nil) ~= "" then error("nothing known: no gem") end
+        ns.db.starcutControls = false
+        ns:ApplyStarcutControls()
+        if ns.GemQuality(4) ~= "" or ns.GemDifficulty(3) ~= "" then error("switched off: gems stayed") end
+    end)
+    ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls = keep[1], keep[2], keep[3]
+    ns:ApplyStarcutControls(true)
+    if not ok then error(err, 0) end
+end)
+try("14.0: Starcut gap ideas: quest item, map stops, prices, tabs, tick boxes, radio buttons, the add-on tray, the bag bar", function()
+    local keep = { ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.starcutMinimap }
+    local names = ns.STARCUT_BAG_BUTTONS
+    local ok, err = pcall(function()
+        ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.starcutMinimap = "STARCUT", false, true, true
+        ns:ApplyStarcutControls()
+        -- the quest item's button
+        local b = CreateFrame("Button")
+        local icon = b:CreateTexture()
+        ns:StarcutQuestItem(b, icon)
+        if rawget(b, "scDiamondOn") ~= true then error("the quest item is not a diamond") end
+        -- a numbered stop
+        local pin = CreateFrame("Frame")
+        local tex = pin:CreateTexture()
+        rawset(tex, "GetParent", function() return pin end)
+        ns:StarcutBadge(tex)
+        if rawget(tex, "scBadge") ~= true then error("the stop is not a diamond") end
+        -- a price
+        local row = CreateFrame("Button")
+        local fs = row:CreateFontString()
+        local width = 40
+        rawset(fs, "GetStringWidth", function() return width end)
+        ns:StarcutPrice(row, fs)
+        if ns.StarcutPriceFit(fs) ~= true then error("the price has no badge") end
+        width = 0
+        if ns.StarcutPriceFit(fs) ~= false then error("no price, yet a badge") end
+        width = 40
+        -- a tab
+        local tab = CreateFrame("Button")
+        ns:StarcutTab(tab, true)
+        if rawget(tab, "scTab") == nil or rawget(tab, "scTabSel") ~= true then error("the open tab has no diamond") end
+        ns:StarcutTab(tab, false)
+        if rawget(tab, "scTabSel") ~= false then error("the tab did not follow") end
+        -- a tick box and a radio button
+        local function Tick(name, atlas)
+            local f = CreateFrame("CheckButton")
+            rawset(f, "GetName", function() return name end)
+            local set = {}
+            local checked = f:CreateTexture()
+            rawset(checked, "GetAtlas", function() return atlas end)
+            rawset(checked, "SetTexture", function(_, file) set[#set + 1] = file end)
+            rawset(checked, "SetAtlas", function(_, a) set[#set + 1] = "atlas:" .. a end)
+            ns:StarcutTickBox(f, checked, nil, { f:CreateTexture() })
+            return f, set
+        end
+        local box, boxSet = Tick("SomeOptionCheckButton", "checkbox-minimal")
+        local radio, radioSet = Tick("SomeRadioButton1", "checkmark-minimal")
+        if rawget(box, "scTickOn") ~= true or not tostring(boxSet[#boxSet]):find("gem_check", 1, true) then error("the tick box's tick is not a gem") end
+        if not tostring(radioSet[#radioSet]):find("starcut\\gem", 1, true) or tostring(radioSet[#radioSet]):find("gem_check", 1, true) then error("the radio button's dot is not a solid gem") end
+        if ns.TickIsRadio(box) or not ns.TickIsRadio(radio) then error("a radio button by its name") end
+        -- the tray
+        if ns.StarcutTrayGap(4) ~= 16 then error("the tray makes no room for its diamonds") end
+        local panel = CreateFrame("Frame")
+        ns:StarcutTray(panel, { { 8, -8 }, { 50, -8 } }, 32)
+        if rawget(panel, "scTray").n ~= 2 then error("the tray's diamonds") end
+        -- the bag bar
+        for _, n in ipairs(names) do
+            local bb = CreateFrame("Button")
+            rawset(bb, "icon", bb:CreateTexture())
+            rawset(env, n, bb)
+        end
+        if ns:StarcutBagBar() ~= #names or ns:StarcutBagBar() ~= 0 then error("the bag bar: each bag once") end
+        if rawget(env[names[1]], "scBagBarOn") ~= true then error("the backpack is not cut") end
+        -- switched off: all of it goes back
+        ns.db.starcutControls, ns.db.ufStyle = false, "CLASSIC"
+        ns:ApplyStarcutControls()
+        if rawget(b, "scDiamondOn") ~= false or rawget(tex, "scBadge") ~= false then error("switched off: the quest item or the stop kept its diamond") end
+        if ns.StarcutPriceFit(fs) ~= false or rawget(box, "scTickOn") ~= false then error("switched off: the price or the tick box kept its look") end
+        if tostring(boxSet[#boxSet]) ~= "atlas:checkbox-minimal" then error("switched off: the game's own tick did not come back") end
+        if ns.StarcutTrayGap(4) ~= 4 or rawget(env[names[1]], "scBagBarOn") ~= false then error("switched off: the tray or the bag bar") end
+    end)
+    for _, n in ipairs(names or {}) do rawset(env, n, nil) end
+    ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.starcutMinimap = keep[1], keep[2], keep[3], keep[4]
+    ns:ApplyStarcutControls(true)
+    if not ok then error(err, 0) end
+end)
 try("14.0: the theme picker's words, story lines, order, light or dark, look-alikes, tile emblems, Starcut sample, text color and the collar switch", function()
     local keep = { theme = ns.db.theme, accent = ns.db.accent, hide = ns.db.themeHideLookalikes, orn = ns.db.starcutOrnaments, uf = ns.db.ufStyle }
     local ok, err = pcall(function()

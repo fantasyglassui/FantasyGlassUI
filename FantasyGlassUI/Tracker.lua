@@ -117,7 +117,8 @@ ns:NewModule("questTracker", function()
             b.icon:SetAllPoints()
             b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
             ns:AddBorder(b, 0, 0, 0, 1)
-            if ns.StarcutSlot then ns:StarcutSlot(b, b.icon) end            -- (14.0, Starcut: the quest item's button cut like a gem)
+            if ns.StarcutQuestItem then ns:StarcutQuestItem(b, b.icon)       -- (14.0, Starcut idea 231: the quest item's button as a diamond)
+            elseif ns.StarcutSlot then ns:StarcutSlot(b, b.icon) end
             b:Hide()
             items[i] = b
         end
@@ -191,7 +192,13 @@ ns:NewModule("questTracker", function()
                     local xp, money = ns:QuestRewards(id)
                     reward = ns.QuestRewardText(xp, money, complete)
                 end
-                t.text:SetText(((lvl and lvl > 0) and ("[" .. lvl .. "] " .. title) or title) .. reward)
+                local gem = ""                                   -- (14.0, Starcut idea 253: a gem in the quest's difficulty color)
+                if ns.GemDifficulty then
+                    local me = UnitLevel and UnitLevel("player")
+                    local diff = (type(lvl) == "number" and lvl > 0 and type(me) == "number" and not ns:IsSecret(me)) and (lvl - me) or nil
+                    gem = ns.GemDifficulty(diff, complete)
+                end
+                t.text:SetText(gem .. ((lvl and lvl > 0) and ("[" .. lvl .. "] " .. title) or title) .. reward)
                 local h = t.text:GetStringHeight()
                 t:SetHeight(h)
                 if superID == id then t.mark:Show() else t.mark:Hide() end
