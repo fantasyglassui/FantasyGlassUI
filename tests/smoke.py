@@ -945,6 +945,10 @@ if ns.root then ns.root.language = nil; ns.root.resumeSetup = nil end
 ns:LoadLocale()
 ns.db.panelShow = {}                                       -- (and any "when to show" rules those clicks set)
 ns:PanelShowTick()
+-- (14.0) Those clicks also chose a Starcut preset (Ornate) and the bubble hide switches; the 14.0 tests read Starcut's
+-- settings and the bubble switches as they come, so those go back to their defaults (the rest stays as clicked).
+for _, k in ipairs(ns.STARCUT_KEYS or {}) do ns.db[k] = ns.defaults[k] end
+ns.db.bubbleHideCombat, ns.db.bubbleHideRaid, ns.db.bubbleHideCity = ns.defaults.bubbleHideCombat, ns.defaults.bubbleHideRaid, ns.defaults.bubbleHideCity
 try("Storage", function()
     local me = ns.root.inventory.chars["Someone - Realm"]
     if not (me and me.bags and #me.bags > 0) then error("bags were not recorded") end
@@ -1704,14 +1708,17 @@ try("Talent tree", function()
 end)
 try("Theme palette", function()
     local function lum(c) return c[1] * 0.30 + c[2] * 0.59 + c[3] * 0.11 end
-    if #ns.themeOrder ~= 183 then error("expected 183 built-in themes, found " .. #ns.themeOrder) end
+    local builtIn = 0                                       -- (14.0: themes of your own share the list; the editor's Duplicate makes them)
+    for _, key in ipairs(ns.themeOrder) do if not (ns.themes[key] and ns.themes[key].custom) then builtIn = builtIn + 1 end end
+    if builtIn ~= 183 then error("expected 183 built-in themes, found " .. builtIn) end
     local seen = {}
     for _, key in ipairs(ns.themeOrder) do
         if seen[key] then error("theme listed twice: " .. key) end
         seen[key] = true
         local t = ns.themes[key]
         if not t then error("theme in the list but not defined: " .. key) end
-        if ns.accents[t.accent] == nil then error(key .. " names an accent that doesn't exist: " .. tostring(t.accent)) end
+        if t.custom then                                   -- (your own: tested under "Custom themes")
+        elseif ns.accents[t.accent] == nil then error(key .. " names an accent that doesn't exist: " .. tostring(t.accent)) end
         if key ~= "CLASS" and key ~= "GCLASS" and key ~= "CCLASS" then     -- those three are worked out from your class at login
             for _, field in ipairs({ "bg", "border", "rim", "light", "plate", "text", "dim", "faint", "btn" }) do
                 local c = t[field]
@@ -2199,7 +2206,7 @@ try("Look tab sections", function()
     local pk = page.themePicker
     local function listOf(fam) pk.family = fam; pk.Draw(); local out = {}; for i, k in ipairs(pk.list) do out[i] = k end return out end
     local glass, fantasy, skyG = listOf("GLASS"), listOf("FANTASY"), listOf("CELESTIAL")
-    if #glass ~= 64 or #fantasy ~= 72 or #skyG ~= 58 then error("expected 64 glass, 72 fantasy and 58 celestial tiles, got " .. #glass .. ", " .. #fantasy .. " and " .. #skyG) end
+    if #glass ~= 61 or #fantasy ~= 72 or #skyG ~= 50 then error("expected 61 glass, 72 fantasy and 50 celestial tiles, got " .. #glass .. ", " .. #fantasy .. " and " .. #skyG) end
     for _, k in ipairs(glass) do if ns.themes[k].style ~= "GLASS" then error("a fantasy theme is under Glass: " .. k) end end
     for _, k in ipairs(fantasy) do if ns.themes[k].style == "GLASS" or ns.themes[k].style == "CELESTIAL" or ns.themes[k].custom then error("wrong theme under Fantasy: " .. k) end end
     for _, k in ipairs(skyG) do if ns.themes[k].style ~= "CELESTIAL" then error("wrong theme under Celestial: " .. k) end end
@@ -3678,7 +3685,12 @@ end)
 try("No box for an empty totem slot", function()
     local T = ns.totemTest
     if not T then error("the totem timers did not start") end
+    -- (14.0) the box is the Classic look; under Starcut a diamond ring stands in for it (checked at the end). Set
+    -- here, as the harness's clicks may have left either look on.
+    local keepStyle = ns.db.ufStyle
+    ns.db.ufStyle = "CLASSIC"
     local realInfo = env.GetTotemInfo
+    local ok, err = pcall(function()
     env.InCombatLockdown = function() return false end
     if ns.previewing then ns:TogglePreview() end            -- (sample totems would stand in for the real ones)
     -- watch the first slot: is it showing, and does it have its box?
@@ -3721,8 +3733,15 @@ try("No box for an empty totem slot", function()
         if not seen.shown then error("with everything hidden the slot should still be handed to the game to draw") end
         if seen.box then error("with everything hidden the slot must not have a box") end
     end
+    -- under Starcut a standing totem still shows, with no box (its diamond ring instead)
+    ns.db.ufStyle = "STARCUT"
+    now({ true, "Searing Totem", 100, 60, 135825 })
+    if ns.StarcutOn() and (not seen.shown or seen.box) then error("under Starcut a standing totem shows in its ring, not a box") end
+    end)
+    ns.db.ufStyle = keepStyle
     env.GetTotemInfo = realInfo
     T.Update()
+    if not ok then error(err, 0) end
 end)
 try("No boxes on the game's debuff row", function()
     -- a debuff button, with an icon the game shows and hides in a way we cannot see (as on this client)
@@ -3847,7 +3866,7 @@ try("New themes are complete and readable", function()
         if not t then error("theme " .. key .. " is listed but not defined") end
         if names[t.name] then error("two themes are both named " .. t.name) end
         names[t.name] = true
-        if t.accent ~= "CLASS" then                        -- (the two class themes are filled in at login)
+        if t.accent ~= "CLASS" and not t.custom then       -- (the two class themes are filled in at login; your own are tested apart)
             for _, part in ipairs({ "bg", "border", "rim", "grain", "light", "plate", "text", "dim", "faint", "btn" }) do
                 if type(t[part]) ~= "table" or type(t[part][1]) ~= "number" then error(key .. " has no " .. part) end
             end
