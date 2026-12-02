@@ -46,6 +46,12 @@ ns.FeatureExtras.alerts = function(parent)
         return f, 30
     end
     local R = ns.nextRuntime
+    local O = ns.optUI
+    -- (14.0) a button's label at its full size, for buttons sized to their words (German and Russian are longer)
+    local function LabelW(b, text)
+        if O and O.TextWidth then return O.TextWidth(b, ns:Tr(text), 12) end
+        return 0
+    end
     local function InFight() return R and R.inCombat() end
     local function Text(size, role, bold)
         local t = f:CreateFontString(nil, "OVERLAY")
@@ -161,6 +167,8 @@ ns.FeatureExtras.alerts = function(parent)
         f.Refresh()
     end)
     add:SetPoint("TOPLEFT", 0, -150)
+    local addW = math.max(130, LabelW(add, "Add alert") + 16, LabelW(add, "Save alert") + 16)      -- (14.0: either label whole)
+    add:SetWidth(addW)
     local clear = ns:CreateButton(f, "Clear", 90, 24, function()
         editing = nil
         draft = Fresh()
@@ -169,13 +177,16 @@ ns.FeatureExtras.alerts = function(parent)
         f.Draw()
     end)
     clear:SetPoint("LEFT", add, "RIGHT", 8, 0)
+    local clearW = math.max(90, LabelW(clear, "Clear") + 16)
+    clear:SetWidth(clearW)
     status = Text(12, "@accent")
     status:SetPoint("LEFT", clear, "RIGHT", 12, 0)
-    status:SetWidth(W - 250)
+    status:SetWidth(W - addW - clearW - 20)
 
     -- ready-made
     local ready = Word("Ready-made:", nil, -186)
     local prev = ready
+    local starters = {}
     for _, s in ipairs(Q.STARTERS) do
         local starter = s
         local b = ns:CreateButton(f, starter.name, 170, 24, function()
@@ -188,12 +199,20 @@ ns.FeatureExtras.alerts = function(parent)
         end)
         b:SetPoint("LEFT", prev, "RIGHT", 8, 0)
         prev = b
+        starters[#starters + 1] = b
+    end
+    -- (14.0) each as wide as its name, all three within the page after "Ready-made:"
+    if O and O.RowWidths then
+        local wants = {}
+        for i, b in ipairs(starters) do wants[i] = math.max(170, LabelW(b, Q.STARTERS[i].name) + 16) end
+        local widths = O.RowWidths(wants, W - LabelW(f, "Ready-made:") - 8, 8, 60)
+        for i, b in ipairs(starters) do b:SetWidth(widths[i]) end
     end
 
     -- the list
-    Heading("Your alerts", -226)
+    local yours = Heading("Your alerts", -226)
     local count = Text(12, "dim")
-    count:SetPoint("TOPLEFT", 110, -226)
+    count:SetPoint("LEFT", yours, "RIGHT", 12, 0)            -- (14.0: after the heading, however long it is in your language)
     count:SetWidth(300)
     local nextPage = ns:CreateButton(f, "Next", 70, 22, function() page = page + 1; f.Refresh() end)
     nextPage:SetPoint("TOPRIGHT", f, "TOPLEFT", W, -222)
@@ -214,7 +233,6 @@ ns.FeatureExtras.alerts = function(parent)
                 status:SetText(ns:Tr(InFight() and "Not in a fight." or "This alert can't be saved."))
             end
         end)
-        row.switch:SetWidth(W - 150)
         row.switch:SetPoint("TOPLEFT", 0, y)
         row.edit = ns:CreateButton(f, "Edit", 64, 22, function()
             local d = Q.toDraft(Q.list()[row.id])
@@ -224,7 +242,6 @@ ns.FeatureExtras.alerts = function(parent)
             status:SetText(ns:Tr("Editing an alert: change it, then Save alert."))
             f.Draw()
         end)
-        row.edit:SetPoint("TOPLEFT", W - 144, y)
         row.remove = ns:CreateButton(f, "Remove", 74, 22, ns:ConfirmClick(function()
             if InFight() then status:SetText(ns:Tr("Not in a fight.")); return end
             S.backup("rules")                                  -- (one copy kept: /fgui fg15 restore rules)
@@ -232,7 +249,14 @@ ns.FeatureExtras.alerts = function(parent)
             if editing == row.id then editing = nil end
             f.Refresh()
         end))
-        row.remove:SetPoint("TOPLEFT", W - 74, y)
+        -- (14.0) Edit and Remove as wide as their labels ("Bearbeiten"), and the alert's sentence the rest
+        local rw = math.max(74, LabelW(row.remove, "Remove") + 16)
+        local ew = math.max(64, LabelW(row.edit, "Edit") + 16)
+        row.remove:SetWidth(rw); row.edit:SetWidth(ew)
+        row.remove:SetPoint("TOPLEFT", W - rw, y)
+        row.edit:ClearAllPoints()
+        row.edit:SetPoint("TOPLEFT", W - rw - 6 - ew, y)
+        row.switch:SetWidth(W - rw - ew - 12)
         rows[i] = row
     end
     local height = 250 + ROWS * ROW_H
@@ -253,8 +277,17 @@ ns.FeatureExtras.alerts = function(parent)
             now:SetText(Q.nowLine({ source = draft.source, op = draft.op, threshold = 0 }))
         end
     end
+    local sourceW
     function f.Draw()
         local src = S.sourceInfo(draft.source)
+        if not sourceW then                                  -- (14.0) as wide as the longest source's name, up to 240
+            sourceW = 150
+            for _, key in ipairs(S.sourceList()) do
+                local info = S.sourceInfo(key)
+                if info and info.label then sourceW = math.max(sourceW, math.min(240, LabelW(source, info.label) + 16)) end
+            end
+            source:SetWidth(sourceW)
+        end
         Relabel(source, ns:Tr(src and src.label or "?"))
         Relabel(op, ns:Tr(Q.opName(draft.op)))
         Relabel(cooldown, Q.cooldownName(draft.cooldown))
