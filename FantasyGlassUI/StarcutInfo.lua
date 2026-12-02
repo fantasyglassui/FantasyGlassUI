@@ -386,7 +386,7 @@ function ns.StarcutAuraPop(b, now)
     if ns.StarcutBudget and not ns.StarcutBudget(now or GetTime()) then return false end
     local fx = PopFx(b, s)
     if not fx then return false end
-    local r, g, bl = 1, 1, 1
+    local r, g, bl
     if type(p.rim) == "table" then r, g, bl = p.rim[1], p.rim[2], p.rim[3]
     else r, g, bl = ns:Role(type(p.rim) == "string" and p.rim or "@accent") end
     fx.tex:SetVertexColor(r, g, bl, 1)

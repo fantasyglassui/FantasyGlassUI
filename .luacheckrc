@@ -14,6 +14,8 @@ ignore = {
 globals = {
     "BINDING_HEADER_FANTASYGLASSUI",
     "BINDING_NAME_FANTASYGLASSUI_ALTS",
+    "BINDING_NAME_FANTASYGLASSUI_THEMENEXT",
+    "BINDING_NAME_FANTASYGLASSUI_THEMEPREV",
     "BINDING_NAME_FANTASYGLASSUI_READ",
     "BINDING_NAME_FANTASYGLASSUI_BOSSNOTE",
     "BINDING_NAME_FANTASYGLASSUI_CLEAN",
@@ -515,4 +517,14 @@ read_globals = {
     "time",
     "tinsert",
     "wipe",
+}
+
+-- (14.0) The developer tests in tests/fgui_dev are fixtures: they load the add-on outside the game, so they set
+-- and stub the game's own functions and frames (GetTime, CreateFrame, StaticPopup1...) on purpose. Only those
+-- files may define or overwrite globals; the add-on's folders keep every rule above unchanged.
+files["tests/fgui_dev"] = {
+    std = "lua51+lua53",
+    allow_defined = true,
+    allow_defined_top = true,
+    ignore = { "111", "112", "113", "121", "122", "131", "142", "143" },
 }

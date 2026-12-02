@@ -20,7 +20,7 @@ UIParent=CreateFrame('Frame'); UIParent:SetSize(1920,1080)
 local A=ns.api; function A.RegisterCommand(k,v) assert(not ns.toolCommands[k]); ns.toolCommands[k]=v end; function A.RegisterToolWindow() end; function A.RegisterInfoPiece() end; function A.Style() end; function A.StyleText() end; function A.Toast() end
 local function load(n) assert(loadfile('FantasyGlassUI/'..n..'.lua'))('FantasyGlassUI',ns) end
 for _,n in ipairs({'NextRuntime','NextGathering','NextEconomy','NextAPI','RoadmapCore','RoadmapWorld','RoadmapMarket','RoadmapGather','RoadmapCombat','RoadmapPlanner','RoadmapUI','FantasySentinel','FantasyRuleStudio','FantasyWorldAtlas','FantasyMarketIntelligence','FantasyCombatCoach','FantasyInventory','FantasyIntelligence','FantasyNexus','FantasyUIStudio','StudioWorkbench','AtlasOverlay','CoachSessions','NexusExchange','FinishBenchmark'}) do load(n) end
-local S,R,H=ns.fantasy15,ns.nextRuntime,ns.roadmap
+local S,R=ns.fantasy15,ns.nextRuntime
 local n=0; local function test(name,fn) fn(); n=n+1; print('PASS '..name) end
 local function click(text) for i=#frames,1,-1 do local f=frames[i]; if f.kind=='Button' and f.text==text and f.scripts.OnClick then f.scripts.OnClick(f); return f end end; error('no button '..text) end
 test('designer save undo and invalid data',function() local W=S.workbench; local a=W.default(); assert(W.save(a)); a[1].x=.1; assert(W.save(a)); assert(W.load()[1].x==.1); assert(W.undo()); assert(W.load()[1].x==.04); a[1].w=2; assert(not W.save(a)); combat=true; assert(not W.save(W.default())); combat=false end)

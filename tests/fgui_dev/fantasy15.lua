@@ -25,7 +25,7 @@ local function loadAt(path,name) assert(loadfile(path..'/FantasyGlassUI/'..name.
 for _,n in ipairs({'NextRuntime','NextGathering','NextEconomy','NextAPI'}) do loadAt(base,n) end
 for _,n in ipairs({'RoadmapCore','RoadmapWorld','RoadmapMarket','RoadmapGather','RoadmapCombat','RoadmapPlanner','RoadmapUI'}) do loadAt('.',n) end
 for _,n in ipairs({'FantasySentinel','FantasyRuleStudio','FantasyWorldAtlas','FantasyMarketIntelligence','FantasyCombatCoach','FantasyInventory','FantasyIntelligence','FantasyNexus','FantasyUIStudio'}) do loadAt('.',n) end
-local S,H=ns.fantasy15,ns.roadmap
+local S=ns.fantasy15
 local n=0; local function test(name,fn) fn(); n=n+1; print('PASS '..name) end
 test('reject unsafe imports',function() local x={}; x.cycle=x; assert(not S.clean(x)); assert(not S.clean({code=function()end})); assert(not S.clean({bad='a|b'})); assert(S.clean({x=false}).x==false); assert(not S.clean(setmetatable({},{__index={}}))) end)
 test('flags and scoped backups',function() assert(not S.flag('rules')); assert(S.flag('rules',true)); assert(S.backup('flags')); S.flag('rules',false); assert(S.restore('flags')); assert(S.flag('rules')); assert(not S.restore('backups')) end)
