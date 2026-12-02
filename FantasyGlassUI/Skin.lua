@@ -193,6 +193,15 @@ end
 local lookKey = setmetatable({}, { __mode = "k" })
 local walked = {}
 local lookGen, paintedGen = 0, 0
+-- (14.0) The frames a look was looked for through: a look set on one of these makes what is kept stale; a look
+-- set on a frame nothing was looked for under yet (a window being built) keeps it, so building stays quick.
+local lookedThrough = setmetatable({}, { __mode = "k" })
+local function ForgetLooks(frame)
+    lookGen = lookGen + 1
+    if not lookedThrough[frame] then return end
+    for k in pairs(lookKey) do lookKey[k] = nil end
+    for k in pairs(lookedThrough) do lookedThrough[k] = nil end
+end
 -- (14.0, light themes) A frame with a name that is not ours belongs to the game (or to another add-on): its
 -- words are the game's white and gold, so everything under it wears the "game" look (LightPanels.lua).
 local OURS, NOT_GAME = "FantasyGlass", { UIParent = true, WorldFrame = true }
@@ -206,6 +215,7 @@ local function FindLook(obj, memo)
     local f, key, n, gi = obj, false, 0, nil
     for _ = 0, 30 do
         if type(f) ~= "table" then break end
+        lookedThrough[f] = true
         local mark = rawget(f, "suiLook")
         if mark then key = mark break end
         if memo then
@@ -232,9 +242,9 @@ function ns.UnderGameFrame(obj)
 end
 function ns:SetLook(frame, name)
     if type(frame) ~= "table" then return end
+    if rawget(frame, "suiLook") == (name or nil) then return end   -- (the same look: nothing kept changes)
     frame.suiLook = name or nil
-    lookGen = lookGen + 1
-    for k in pairs(lookKey) do lookKey[k] = nil end           -- (14.0) a look set: every frame's look is found again (children too)
+    ForgetLooks(frame)                                        -- (14.0) children under it are found again too
 end
 function ns:LookOf(obj)
     if type(obj) ~= "table" then return nil end
@@ -257,8 +267,7 @@ end
 function ns:MarkGameFrame(frame)
     if type(frame) ~= "table" or rawget(frame, "suiLook") then return end
     frame.suiLook = "game"
-    lookGen = lookGen + 1
-    for k in pairs(lookKey) do lookKey[k] = nil end           -- (14.0) children under it are found again too
+    ForgetLooks(frame)                                        -- (14.0) children under it are found again too
 end
 -- (14.0) Under a look of its own (the settings window's), not one that only lends a theme's colors to a window
 -- (ThemeAccentRoles.lua): such a window keeps the theme's buttons, switches and lettering.
