@@ -21,6 +21,8 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Starcut animations"] = "Starcut-Animationen",
+    ["Short animations on the Starcut diamonds: a shine across your target's diamond when you pick a new target, a sparkle on a new level, a pulse when a fight starts and a flash on a ready check. \"Reduce motion\" turns them off as well."] = "Kurze Animationen auf den Starcut-Rauten: ein Lichtschein über der Raute deines Ziels, wenn du ein neues Ziel wählst, ein Funkeln bei einer neuen Stufe, ein Puls, wenn ein Kampf beginnt, und ein Aufblitzen beim Bereitschaftscheck. „Bewegung reduzieren“ schaltet sie ebenfalls aus.",
     ["Glass: Holy Light (white gold)"] = "Glas: Heiliges Licht (Weißgold)",
     ["Glass: Nature (moss and bark)"] = "Glas: Natur (Moos und Rinde)",
     ["Glass: Fire (flame and soot)"] = "Glas: Feuer (Flamme und Ruß)",
@@ -4182,6 +4184,8 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Starcut animations"] = "Animations Starcut",
+    ["Short animations on the Starcut diamonds: a shine across your target's diamond when you pick a new target, a sparkle on a new level, a pulse when a fight starts and a flash on a ready check. \"Reduce motion\" turns them off as well."] = "De courtes animations sur les losanges Starcut : un reflet qui traverse le losange de ta cible quand tu en choisis une nouvelle, un scintillement à chaque nouveau niveau, une pulsation quand un combat commence et un éclair lors d'un appel. « Réduire les mouvements » les désactive aussi.",
     ["Glass: Holy Light (white gold)"] = "Verre : Lumière sacrée (or blanc)",
     ["Glass: Nature (moss and bark)"] = "Verre : Nature (mousse et écorce)",
     ["Glass: Fire (flame and soot)"] = "Verre : Feu (flamme et suie)",
@@ -8343,6 +8347,8 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Starcut animations"] = "Animaciones de Starcut",
+    ["Short animations on the Starcut diamonds: a shine across your target's diamond when you pick a new target, a sparkle on a new level, a pulse when a fight starts and a flash on a ready check. \"Reduce motion\" turns them off as well."] = "Animaciones breves en los rombos de Starcut: un brillo que cruza el rombo de tu objetivo cuando eliges uno nuevo, un destello al subir de nivel, un pulso cuando empieza un combate y un fogonazo en una comprobación de preparación. «Reducir movimiento» también las apaga.",
     ["Glass: Holy Light (white gold)"] = "Cristal: Luz Sagrada (oro blanco)",
     ["Glass: Nature (moss and bark)"] = "Cristal: Naturaleza (musgo y corteza)",
     ["Glass: Fire (flame and soot)"] = "Cristal: Fuego (llama y hollín)",
@@ -12507,6 +12513,8 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Starcut animations"] = "Анимации Starcut",
+    ["Short animations on the Starcut diamonds: a shine across your target's diamond when you pick a new target, a sparkle on a new level, a pulse when a fight starts and a flash on a ready check. \"Reduce motion\" turns them off as well."] = "Короткие анимации на ромбах Starcut: блик по ромбу цели, когда ты выбираешь новую цель, искры при новом уровне, пульс в начале боя и вспышка при проверке готовности. «Меньше движения» тоже их отключает.",
     ["Glass: Holy Light (white gold)"] = "Стекло: Свет (белое золото)",
     ["Glass: Nature (moss and bark)"] = "Стекло: Природа (мох и кора)",
     ["Glass: Fire (flame and soot)"] = "Стекло: Огонь (пламя и сажа)",
@@ -16668,6 +16676,8 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Starcut animations"] = "Animações do Starcut",
+    ["Short animations on the Starcut diamonds: a shine across your target's diamond when you pick a new target, a sparkle on a new level, a pulse when a fight starts and a flash on a ready check. \"Reduce motion\" turns them off as well."] = "Animações curtas nos losangos do Starcut: um brilho que atravessa o losango do seu alvo quando você escolhe um novo alvo, uma centelha a cada novo nível, um pulso quando uma luta começa e um clarão na checagem de prontidão. \"Reduzir movimento\" também as desliga.",
     ["Glass: Holy Light (white gold)"] = "Vidro: Luz Sagrada (ouro branco)",
     ["Glass: Nature (moss and bark)"] = "Vidro: Natureza (musgo e casca)",
     ["Glass: Fire (flame and soot)"] = "Vidro: Fogo (chama e fuligem)",
@@ -20829,6 +20839,8 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Starcut animations"] = "Animazioni Starcut",
+    ["Short animations on the Starcut diamonds: a shine across your target's diamond when you pick a new target, a sparkle on a new level, a pulse when a fight starts and a flash on a ready check. \"Reduce motion\" turns them off as well."] = "Brevi animazioni sui rombi Starcut: un riflesso che attraversa il rombo del tuo bersaglio quando ne scegli uno nuovo, uno scintillio a ogni nuovo livello, una pulsazione quando inizia uno scontro e un lampo all'appello. Anche \"Riduci movimento\" le spegne.",
     ["Glass: Holy Light (white gold)"] = "Vetro: Luce Sacra (oro bianco)",
     ["Glass: Nature (moss and bark)"] = "Vetro: Natura (muschio e corteccia)",
     ["Glass: Fire (flame and soot)"] = "Vetro: Fuoco (fiamma e fuliggine)",
@@ -24990,6 +25002,8 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Starcut animations"] = "Starcut 애니메이션",
+    ["Short animations on the Starcut diamonds: a shine across your target's diamond when you pick a new target, a sparkle on a new level, a pulse when a fight starts and a flash on a ready check. \"Reduce motion\" turns them off as well."] = "Starcut 마름모의 짧은 애니메이션입니다. 새 대상을 고르면 대상의 마름모 위로 빛이 스치고, 레벨이 오르면 반짝이며, 전투가 시작되면 고리가 퍼지고, 준비 확인 때 한 번 번쩍입니다. \"움직임 줄이기\"를 켜도 함께 꺼집니다.",
     ["Glass: Holy Light (white gold)"] = "유리: 성스러운 빛 (백금빛)",
     ["Glass: Nature (moss and bark)"] = "유리: 자연 (이끼와 나무껍질)",
     ["Glass: Fire (flame and soot)"] = "유리: 불 (불꽃과 그을음)",
@@ -29154,6 +29168,8 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Starcut animations"] = "Starcut 动画",
+    ["Short animations on the Starcut diamonds: a shine across your target's diamond when you pick a new target, a sparkle on a new level, a pulse when a fight starts and a flash on a ready check. \"Reduce motion\" turns them off as well."] = "Starcut 菱形上的短动画：选中新目标时，一道光掠过目标的菱形；升级时宝石闪烁；进入战斗时光环脉动一次；就位确认时闪一下。开启“减少动态效果”时也会一并关闭。",
     ["Glass: Holy Light (white gold)"] = "玻璃：圣光（白金）",
     ["Glass: Nature (moss and bark)"] = "玻璃：自然（苔藓与树皮）",
     ["Glass: Fire (flame and soot)"] = "玻璃：火（火焰与烟灰）",
