@@ -96,6 +96,7 @@ function ns.ContrastArrow()
         a.tex:SetSize(36, 36)
         ns:Paint(a.tex, "SetVertexColor", "@accent", 0.85)
     end
+    if ns.StarcutArrowLook then ns.StarcutArrowLook(a) end
     if ns.WaypointFit then pcall(ns.WaypointFit) end
     if ns.PlannerMapRecolor then pcall(ns.PlannerMapRecolor) end
 end
@@ -123,6 +124,7 @@ function ns:SetWaypoint(x, y, label, onMap, quiet)
         arrow.tex:SetSize(36, 36)
         arrow.tex:SetPoint("TOP")
         arrow.tex:SetTexture("Interface\\Minimap\\MinimapArrow")
+        if ns.StarcutArrow then ns:StarcutArrow(arrow) end        -- (14.0, Starcut: the arrow sits in a diamond)
         local pulse = arrow:CreateAnimationGroup()                -- (one short pulse when you arrive)
         local grow = pulse:CreateAnimation("Scale")
         if grow.SetScaleFrom then grow:SetScaleFrom(1.35, 1.35); grow:SetScaleTo(1, 1) end

@@ -18,6 +18,7 @@ local groups = {
         { "ufFocusTarget",  "Focus's target frame" },
         { "ufThemeBars",    "Bars in the theme's colors" },
         { "starcutFramesOnly", "Starcut on frames only" },
+        { "starcutControls", "Starcut on buttons and switches" },
         { "raidFrames",     "Raid frames" },
         { "powerText",      "Resource % on frames & nameplates" },
         { "healthNumbers",  "Health as numbers, not %" },
@@ -95,6 +96,7 @@ local groups = {
         { "minimap",        "Minimap" },
         { "minimapRound",   "Minimap: round" },
         { "minimapDiamond", "Minimap: diamond" },
+        { "starcutMinimap", "Minimap: Starcut plates and gems" },
         { "pixelPerfect",   "Pixel-perfect scale" },
         { "buttonBag",      "Minimap button collector" },
         { "launcher",       "Minimap button for these options" },
@@ -581,6 +583,8 @@ local DESC = {
     healthNumbers = "Health on the unit frames, raid frames and nameplates is shown as an amount (12.4k) instead of a percentage.",
     powerNumbers  = "Mana, rage, energy and the rest are shown as an amount instead of a percentage.",
     xpNumbers     = "The experience and reputation bar shows amounts (2,340 / 8,800) instead of a percentage.",
+    starcutControls = "Under Starcut the add-on's own controls are cut like gems: a small gem on each side of a button, a gem for a switch's knob, a slider's thumb and on scroll bars, a diamond round a close button, gems for bullets. Nothing moves and every click area stays as it is. Off: the plain boxes, with Starcut kept on everything else.",
+    starcutMinimap = "Under Starcut the square minimap has its corners cut, the zone's name and the clock sit on pointed plates, the small buttons under the map get a diamond behind them, and three gems under the map show how far through the level you are (blue while rested), whether mail is waiting and how worn your gear is (cracked at 20% or less). Point at a gem for the number.",
     minimapDiamond = "A diamond minimap, cut like the Starcut portrait, with a fine rim and a star on each point. It takes the place of round or square while it is on. The zone, coordinates and clock stay on it.",
     minimapRound  = "A round minimap instead of the square one, with a rim in your theme's color. The zone, coordinates and clock stay on it.",
     pixelPerfect  = "Sets the whole interface to the scale where one of its pixels is one of your screen's, so thin rims and lettering stay sharp. Switching it off puts back the scale the game had. Interface size, in Look and themes › Accessibility, still works on top of it.",
@@ -637,7 +641,7 @@ local DESC = {
 local NO_PRESET = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRank = true, tipLevel = true, tipFaction = true, tipPvP = true, tipHealthBar = true, tipTarget = true, tipRole = true, tipFriend = true, tipHealth = true, tipCombatHide = true,
                     totemBar = true, acceptShared = true, hideRaidManager = true, healthNumbers = true, powerNumbers = true, xpNumbers = true, bagSecMine = true, bagSecUpgrades = true, bagSecSets = true, bagSecBoE = true, bagSecMats = true, bagSecConsumables = true, bagSecRecipes = true,
                     mailButton = true, mailRulesOn = true, mailCloth = true, mailLeather = true, mailOre = true, mailHerbs = true, mailCooking = true, mailElemental = true, mailEnchanting = true, mailGems = true, mailPotions = true,
-                    pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, barEngine = true, fishingMode = true, raidGraphics = true, autoCombatLog = true, combatLogDungeons = true, restockOn = true, talkingHeadHide = true, talkingHeadMove = true,
+                    pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, starcutControls = true, starcutMinimap = true, barEngine = true, fishingMode = true, raidGraphics = true, autoCombatLog = true, combatLogDungeons = true, restockOn = true, talkingHeadHide = true, talkingHeadMove = true,
                     chatSpam = true, bossShot = true, barTexture = true, rounded = true, autoQuest = true,       -- look options and anything that acts for you
                     barHotkeys = true, barMacroNames = true, quietErrors = true, snapPanels = true, chatNameSound = true,
                     repFollow = true, gossipOne = true, repairGuild = true, clock12 = true, clockServer = true, tooltipIDs = true,
@@ -701,7 +705,7 @@ local NEEDS = {
     tipTitle = "playerTips", tipRealm = "playerTips", tipGuild = "playerTips", tipLevel = "playerTips", tipFaction = "playerTips",
     tipPvP = "playerTips", tipHealthBar = "playerTips", tipRole = "playerTips", tipFriend = "playerTips", tipHealth = "playerTips",
     tipCombatHide = "playerTips", tipGuildRank = "tooltip", tipTarget = "tooltip",
-    questRewards = "questTracker", bubbleNames = "chatBubbles", bubbleMotion = "chatBubbles", bubbleNameGlow = "chatBubbles", bubbleQuietRepeats = "chatBubbles", bubbleBossBig = "chatBubbles", bubbleCombatQuiet = "chatBubbles", bubbleKeywords = "chatBubbles", bubbleCalls = "chatBubbles", bubbleLetters = "chatBubbles", bubbleMarkers = "chatBubbles", bubbleFriends = "chatBubbles", bubbleLanguage = "chatBubbles", bubbleOwnBar = "chatBubbles", bubbleRepeatCount = "chatBubbles", bubbleClassName = "chatBubbles", bubbleEmoteSoft = "chatBubbles", bubbleIgnored = "chatBubbles", bubbleHideCombat = "chatBubbles", bubbleHideRaid = "chatBubbles", bubbleHideCity = "chatBubbles", ufThemeBars = "unitFrames", chatButtons = "chat", starcutFramesOnly = "unitFrames",
+    questRewards = "questTracker", bubbleNames = "chatBubbles", bubbleMotion = "chatBubbles", bubbleNameGlow = "chatBubbles", bubbleQuietRepeats = "chatBubbles", bubbleBossBig = "chatBubbles", bubbleCombatQuiet = "chatBubbles", bubbleKeywords = "chatBubbles", bubbleCalls = "chatBubbles", bubbleLetters = "chatBubbles", bubbleMarkers = "chatBubbles", bubbleFriends = "chatBubbles", bubbleLanguage = "chatBubbles", bubbleOwnBar = "chatBubbles", bubbleRepeatCount = "chatBubbles", bubbleClassName = "chatBubbles", bubbleEmoteSoft = "chatBubbles", bubbleIgnored = "chatBubbles", bubbleHideCombat = "chatBubbles", bubbleHideRaid = "chatBubbles", bubbleHideCity = "chatBubbles", ufThemeBars = "unitFrames", chatButtons = "chat", starcutFramesOnly = "unitFrames", starcutControls = "unitFrames", starcutMinimap = "minimap",
     bagSecMine = "bagWindow", bagSecUpgrades = "bagWindow", bagSecSets = "bagWindow", bagSecBoE = "bagWindow",
     bagSecMats = "bagWindow", bagSecConsumables = "bagWindow", bagSecRecipes = "bagWindow",
 }
@@ -752,7 +756,7 @@ end
 local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRank = true, tipLevel = true, tipFaction = true, tipPvP = true, tipHealthBar = true, tipTarget = true, tipRole = true, tipFriend = true, tipHealth = true, tipCombatHide = true,
                   madeByTip = true, acceptShared = true, hideRaidManager = true, healthNumbers = true, powerNumbers = true, xpNumbers = true, bagSecMine = true, bagSecUpgrades = true, bagSecSets = true, bagSecBoE = true, bagSecMats = true, bagSecConsumables = true, bagSecRecipes = true,
                   mailButton = true, mailRulesOn = true, mailCloth = true, mailLeather = true, mailOre = true, mailHerbs = true, mailCooking = true, mailElemental = true, mailEnchanting = true, mailGems = true, mailPotions = true,
-                  pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, holidayJobs = true, speakAlerts = true, questRewards = true, themeByPlace = true, combatLogDungeons = true, bagSetMark = true, auraFilter = true, recentMates = true, groupNotices = true, barHotkeys = true, barMacroNames = true, clock12 = true, clockServer = true, snapPanels = true, bagBoE = true, bagJunkIcon = true,
+                  pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, starcutControls = true, starcutMinimap = true, holidayJobs = true, speakAlerts = true, questRewards = true, themeByPlace = true, combatLogDungeons = true, bagSetMark = true, auraFilter = true, recentMates = true, groupNotices = true, barHotkeys = true, barMacroNames = true, clock12 = true, clockServer = true, snapPanels = true, bagBoE = true, bagJunkIcon = true,
                   tooltipIDs = true, tooltipExtras = true, itemCounts = true, repairGuild = true, chatNameSound = true, plateHealth = true,
                   powerText = true, infobarExtras = true, autoSell = true, autoRepair = true,
                   tweakCamera = true, tweakErrorVoice = true, tweakBgSound = true, tweakScreenshot = true,
@@ -760,7 +764,7 @@ local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRan
                   meterAuto = true, whisperInviteAll = true, minimapPlanner = true, minimapGold = true, goldAuctionPanel = true, chatButtons = true }
 ns.featureInstant = INSTANT
 function ns:ApplyInstant()                                   -- redraw whatever those switches show
-    for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "GoldAuctionApplySwitch", "ApplyChatButtons", "ApplyStarcutScope" }) do
+    for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "GoldAuctionApplySwitch", "ApplyChatButtons", "ApplyStarcutScope", "ApplyStarcutControls" }) do
         if ns[fn] then pcall(ns[fn], ns) end
     end
 end

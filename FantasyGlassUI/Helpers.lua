@@ -304,6 +304,7 @@ ns:NewModule("cursorRing", function()
     ring.tex:SetAllPoints()
     ring.tex:SetTexture(ns.MEDIA .. "ring.tga")
     ns:Paint(ring.tex, "SetVertexColor", "@accent", 0.75)
+    if ns.StarcutCursor then ns:StarcutCursor(ring.tex) end   -- (14.0, Starcut: a diamond in place of the ring)
     local hidden = false
     local lastX, lastY, lastScale
     ring:SetScript("OnUpdate", function()

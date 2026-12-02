@@ -10731,6 +10731,125 @@ try("14.0: the patch notes window shows releases as headings and lines, and See 
     if #w.shown ~= #ns.whatsNew then error("all releases not shown") end
     w:Hide()
 end)
+try("14.0: Starcut on the controls: its two switches are set up, and the controls follow them", function()
+    for _, key in ipairs({ "starcutControls", "starcutMinimap" }) do
+        if ns.defaults[key] ~= true then error(key .. " must start on") end
+        if not ns.featureInstant[key] or type(ns.featureDesc[key]) ~= "string" then error(key .. " is not set up") end
+    end
+    if ns.featureNeeds.starcutControls ~= "unitFrames" or ns.featureNeeds.starcutMinimap ~= "minimap" then error("the switches hang on the wrong feature") end
+    local keepStyle, keepOnly, keepC, keepM = ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.starcutMinimap
+    local ok, err = pcall(function()
+        ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.starcutMinimap = "STARCUT", false, true, true
+        ns:ApplyStarcutControls(true)
+        if not (ns.StarcutControlsOn() and ns.StarcutMinimapOn()) then error("on by default under Starcut") end
+        local seen, all
+        local obj, other = {}, {}
+        if ns:StarcutFollow(obj, function(_, on) seen = on end) ~= true or seen ~= true then error("a follower is told at once") end
+        ns:StarcutFollow(other, function(_, on) all = on end, "all")
+        ns.db.starcutControls = false
+        if ns:ApplyStarcutControls() < 1 or seen ~= false then error("the switch off: the control keeps its gem") end
+        if all ~= true then error("a bag slot's mark follows plain Starcut, not the controls' switch") end
+        if ns.StarcutControlsOn() or not ns.StarcutMinimapOn() then error("each switch is its own") end
+        if ns:ApplyStarcutControls() ~= 0 then error("nothing changed, yet everything was drawn again") end
+        ns.db.starcutControls, ns.db.starcutFramesOnly = true, true
+        ns:ApplyStarcutControls()
+        if seen ~= false or all ~= false or ns.StarcutMinimapOn() then error("frames only: the controls go back to their boxes") end
+        ns.db.starcutFramesOnly, ns.db.ufStyle = false, "CLASSIC"
+        if ns.StarcutControlsOn() then error("Classic is Classic") end
+        ns.db.ufStyle = "STARCUT"
+        ns:ApplyStarcutControls()
+        if seen ~= true or all ~= true then error("back under Starcut: the gems return") end
+    end)
+    ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.starcutMinimap = keepStyle, keepOnly, keepC, keepM
+    ns:ApplyStarcutControls(true)
+    if not ok then error(err, 0) end
+end)
+try("14.0: Starcut on the controls: which dress a button, a switch and a slider take", function()
+    local K = ns.StarcutButtonKind
+    if K("X", 22, 22) ~= "close" then error("a small X is a close button") end
+    if K("Sort", 100, 24) ~= "studs" or K(nil) ~= "studs" then error("an ordinary button wears studs") end
+    if K("+", 20, 20) ~= "plain" or K("Tile", 120, 60) ~= "plain" or K("Sort", 100, 24, true) ~= "plain" then error("small, tall and flat-look buttons stay plain") end
+    if ns.StarcutKnobSize(false, false) ~= 10 or ns.StarcutKnobSize(true, false) ~= 16 then error("the plain knob changed size") end
+    if ns.StarcutKnobSize(false, true) > 14 or ns.StarcutKnobSize(true, true) > 22 then error("the gem knob does not fit its track") end
+    local keepStyle, keepOnly, keepC = ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls
+    local ok, err = pcall(function()
+        ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls = "STARCUT", false, true
+        ns:ApplyStarcutControls(true)
+        local b = ns:CreateButton(UIParent, "Sort bags", 100, 24)
+        if rawget(b, "scKind") ~= "studs" or rawget(b, "scGemsOn") ~= true or #rawget(b, "scGems") ~= 4 then error("the button has no studs") end
+        local x = ns:CreateButton(UIParent, "X", 22, 22)
+        if rawget(x, "scKind") ~= "close" or #rawget(x, "scGems") ~= 2 then error("the close button has no diamond") end
+        local c = ns:CreateCheckbox(UIParent, "A switch", true)
+        if rawget(c, "scKnob") ~= true then error("the switch's knob is not a gem") end
+        local s = ns:CreateSlider(UIParent, "A slider", 0, 10, 1, 5)
+        if rawget(s, "scThumbOn") ~= true or type(rawget(s, "scThumb")) ~= "table" then error("the slider's thumb is not a gem") end
+        ns.db.starcutControls = false
+        ns:ApplyStarcutControls()
+        if rawget(b, "scGemsOn") ~= false or rawget(x, "scGemsOn") ~= false or rawget(c, "scKnob") ~= false or rawget(s, "scThumbOn") ~= false then error("switched off: a control kept its gem") end
+        local plain = ns:CreateButton(UIParent, "Later", 100, 24)
+        if rawget(plain, "scGems") ~= nil then error("a button made while it is off was given gems anyway") end
+    end)
+    ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls = keepStyle, keepOnly, keepC
+    ns:ApplyStarcutControls(true)
+    if not ok then error(err, 0) end
+end)
+try("14.0: Starcut gems: what a gem's color and fill say", function()
+    local function same(r, g, b, r2, g2, b2) return r == r2 and g == g2 and b == b2 end
+    local G = ns.GemColor
+    if same(G("quality", 0), G("quality", 4)) or same(G("quality", 3), G("quality", 4)) then error("qualities share a color") end
+    if not same(G("quality", 99), G("quality", 1)) then error("an unknown quality is not the common one") end
+    if same(G("reputation", 1), G("reputation", 8)) or not same(G("reputation", 0), G("reputation", 1)) then error("standings: hated and exalted") end
+    if same(G("difficulty", 6), G("difficulty", 0)) or same(G("difficulty", 0), G("difficulty", -5)) or same(G("difficulty", -5), G("difficulty", -20)) then error("quest difficulty: red, yellow, green, gray") end
+    if not same(G("difficulty", -10, 12), G("difficulty", -5)) then error("the green range is the game's, when given") end
+    if same(G("durability", 80), G("durability", 40)) or same(G("durability", 40), G("durability", 10)) then error("durability: good, worn, nearly broken") end
+    if same(G("xp", true), G("xp", false)) or same(G("mail", true), G("mail", false)) then error("rested and mail are not told apart") end
+    if ns.GemFill(50, 200) ~= 0.25 or ns.GemFill(300, 200) ~= 1 or ns.GemFill(nil, 200) ~= 0 or ns.GemFill(5, 0) ~= 0 then error("the fill is wrong") end
+    local g = ns.StatusGems({ xp = 300, xpMax = 1200, rested = 500, level = 12, maxLevel = 60, mail = true, durability = 15 })
+    if g.xp.kind ~= "rested" or g.xp.fill ~= 0.25 then error("the XP gem: a quarter full, rested") end
+    if not g.mail.lit or g.mail.fill ~= 1 then error("mail waiting: the gem is not lit") end
+    if not g.gear.cracked or g.gear.percent ~= 15 then error("15% left: the gem is not cracked") end
+    g = ns.StatusGems({ xp = 0, xpMax = 0, level = 60, maxLevel = 60, standing = 6, repCur = 3000, repMax = 12000, durability = 90 })
+    if g.xp.kind ~= "reputation" or g.xp.fill ~= 0.25 then error("at the top level the gem is the watched faction") end
+    if g.mail.lit or g.gear.cracked then error("no mail, sound gear: lit or cracked all the same") end
+    g = ns.StatusGems(nil)
+    if g.xp.fill ~= 0 or g.gear.percent ~= 100 then error("nothing readable: an empty gem, whole gear") end
+    if ns.StarcutRimAlpha(true) >= ns.StarcutRimAlpha(false) or ns.StarcutRimAlpha(nil) ~= 1 then error("junk is not dimmed") end
+end)
+try("14.0: Starcut marks: bullets and ticks are gems, the square minimap is cut, a slot's rim keeps its color", function()
+    local keepStyle, keepOnly, keepC, keepM = ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.starcutMinimap
+    local keepRound, keepDiamond, keepParts, keepFamily = ns.db.minimapRound, ns.db.minimapDiamond, ns.minimapParts, ns.style
+    local ok, err = pcall(function()
+        ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.starcutMinimap = "STARCUT", false, true, true
+        local bullet, tick = ns.GemBullet(), ns.GemTick("plain")
+        if not bullet:find("starcut\\gem:", 1, true) or not tick:find("gem_check", 1, true) then error("no gem in the bullet or the tick") end
+        if ns.GemEscape("gem", 1, 0, 0.5):sub(-12) ~= ":255:0:128|t" then error("the gem's color is not written into the line") end
+        ns.db.starcutControls = false
+        if ns.GemBullet() ~= "\226\128\162" or ns.GemTick("plain") ~= "plain" then error("switched off: the plain dot and the game's tick") end
+        ns.db.minimapRound, ns.db.minimapDiamond, ns.minimapParts, ns.style = false, false, { box = {} }, "FANTASY"
+        if ns.StarcutMinimapCut() ~= true then error("the square minimap is not cut") end
+        if not ns.StarcutMinimapMask():find("map_cut", 1, true) then error("the cut's mask") end
+        ns.db.minimapRound = true
+        if ns.StarcutMinimapCut() then error("a round map is not cut") end
+        ns.db.minimapRound, ns.db.minimapDiamond = false, true
+        if ns.StarcutMinimapCut() then error("a diamond map is not cut") end
+        ns.db.minimapDiamond, ns.style = false, "CELESTIAL"
+        if ns.StarcutMinimapCut() then error("the star chart keeps its square") end
+        ns.style, ns.db.starcutMinimap = "FANTASY", false
+        if ns.StarcutMinimapCut() then error("switched off: still cut") end
+        ns.db.starcutMinimap, ns.minimapParts = true, nil
+        if ns.StarcutMinimapCut() then error("without the add-on's minimap panel nothing is cut") end
+        local slot = {}
+        ns.StarcutSlotRim(slot, 0.2, 0.4, 0.6)
+        local c = slot.scRimColor
+        if not c or c[1] ~= 0.2 or c[3] ~= 0.6 or c[4] ~= 1 then error("the slot forgot its quality color") end
+        ns.StarcutSlotRim(slot)
+        if slot.scRimColor ~= nil then error("no quality: the theme's rim again") end
+    end)
+    ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.starcutMinimap = keepStyle, keepOnly, keepC, keepM
+    ns.db.minimapRound, ns.db.minimapDiamond, ns.minimapParts, ns.style = keepRound, keepDiamond, keepParts, keepFamily
+    ns:ApplyStarcutControls(true)
+    if not ok then error(err, 0) end
+end)
 try("14.0: profile codes and packs carry the planner's choices and the gold window's weighting", function()
     local keepW, keepG = ns.root.goldWeights, ns.db.plannerGroup
     ns.root.goldWeights = { gold = 60, ease = 30, safety = 10 }

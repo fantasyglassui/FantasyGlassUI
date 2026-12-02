@@ -444,6 +444,7 @@ local function Build()
             ns:Paint(b, "SetBackdropBorderColor", "select", on and 1 or 0)
             ns:Paint(b.text, "SetTextColor", on and "text" or "dim")
             if b.icon then ns:Paint(b.icon, "SetVertexColor", on and "text" or "dim") end
+            if ns.StarcutPick then ns:StarcutPick(b, on) end           -- (14.0, Starcut: a gem beside the page you are on)
         end
         list[i] = b
         return b
