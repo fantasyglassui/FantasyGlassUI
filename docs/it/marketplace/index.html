@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="it" data-lang="it" data-page="marketplace">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Layout dello Studio · Fantasy Glass UI</title>
+<meta name="description" content="Layout della dashboard e impostazioni delle animazioni per lo Studio di Fantasy Glass UI, ognuno un breve codice da copiare nel gioco, controllato prima di essere pubblicato.">
+<link rel="canonical" href="https://fantasyglassui.com/it/marketplace/">
+<link rel="alternate" hreflang="en" href="https://fantasyglassui.com/marketplace/">
+<link rel="alternate" hreflang="de" href="https://fantasyglassui.com/de/marketplace/">
+<link rel="alternate" hreflang="fr" href="https://fantasyglassui.com/fr/marketplace/">
+<link rel="alternate" hreflang="es" href="https://fantasyglassui.com/es/marketplace/">
+<link rel="alternate" hreflang="ru" href="https://fantasyglassui.com/ru/marketplace/">
+<link rel="alternate" hreflang="pt" href="https://fantasyglassui.com/pt/marketplace/">
+<link rel="alternate" hreflang="it" href="https://fantasyglassui.com/it/marketplace/">
+<link rel="alternate" hreflang="ko" href="https://fantasyglassui.com/ko/marketplace/">
+<link rel="alternate" hreflang="zh-Hans" href="https://fantasyglassui.com/zh/marketplace/">
+<link rel="alternate" hreflang="x-default" href="https://fantasyglassui.com/marketplace/">
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Fantasy Glass UI releases" href="/feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fantasy Glass UI">
+<meta property="og:locale" content="it_IT">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:title" content="Layout dello Studio · Fantasy Glass UI">
+<meta property="og:description" content="Layout della dashboard e impostazioni delle animazioni per lo Studio di Fantasy Glass UI, ognuno un breve codice da copiare nel gioco, controllato prima di essere pubblicato.">
+<meta property="og:url" content="https://fantasyglassui.com/it/marketplace/">
+<meta property="og:image" content="https://fantasyglassui.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fantasy Glass UI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Layout dello Studio · Fantasy Glass UI">
+<meta name="twitter:description" content="Layout della dashboard e impostazioni delle animazioni per lo Studio di Fantasy Glass UI, ognuno un breve codice da copiare nel gioco, controllato prima di essere pubblicato.">
+<meta name="twitter:image" content="https://fantasyglassui.com/og.jpg">
+<meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="it",page="marketplace/",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
+<link rel="preload" href="/fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=9495293704">
+<style>
+/* Studio layouts (14.0): a card per code, its layout drawn from the code, how to use one, and what a code can hold. */
+.page-head .lede { color: var(--text); font-size: 1.2rem; margin: 0 0 12px; }
+.page-head .start { color: var(--dim); margin: 0 0 6px; }
+.mk-jump { margin-top: 10px; }
+.mk-wrap { padding-block: 28px 24px; }
+.mk-wrap > section > h2 { font-size: 1.7rem; margin-bottom: 12px; }
+.mk-wrap > section + section { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--rule); }
+.mk-steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 75ch; color: var(--dim); }
+.mk-steps code, .mk-cols code { overflow-wrap: anywhere; }
+.mk-list .tools .filters, .mk-list .tools .count { margin: 0; }
+.mk-list .search { flex: 1 1 220px; min-width: 0; }
+.mk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+@media (max-width: 420px) { .mk-grid { grid-template-columns: minmax(0, 1fr); } }
+.mk { padding: 18px 18px 14px; display: flex; flex-direction: column; min-width: 0; }
+.mk[hidden] { display: none; }
+.mk .eyebrow { margin-bottom: 6px; }
+.mk h3 { font-size: 1.35rem; margin: 0 0 4px; }
+.mk-desc { color: var(--dim); margin: 0 0 12px; }
+.mk-by { color: var(--faint); font-size: .9rem; margin: 10px 0 8px; }
+/* a layout: the Studio dashboard (576 x 300 in the game) with each panel where the code puts it */
+.mk-dash { position: relative; aspect-ratio: 576 / 300; background: var(--band); border: 1px solid var(--line); overflow: hidden; }
+.mk-panel { position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 4px;
+  border: 1px solid var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); color: var(--text);
+  font-size: .8rem; line-height: 1.15; text-align: center; overflow: hidden; }
+/* an animation: a swatch that does what the code says, in the browser (stopped under reduced motion, as everywhere) */
+.mk-anim { display: grid; place-items: center; aspect-ratio: 576 / 300; background: var(--band); border: 1px solid var(--line); }
+.mk-swatch { width: 46%; height: 42%; border: 1px solid var(--gold); background: color-mix(in srgb, var(--gold) 22%, transparent); }
+.mk-fade { animation: mk-fade var(--d) ease-in-out infinite alternate; }
+.mk-glow { animation: mk-glow var(--d) ease-in-out infinite alternate; }
+@keyframes mk-fade { from { opacity: var(--o); } to { opacity: 1; } }
+@keyframes mk-glow { from { opacity: var(--o); box-shadow: none; } to { opacity: 1; box-shadow: 0 0 18px var(--gold); } }
+.mk-facts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 10px 0 0; color: var(--dim); font-size: .92rem; font-variant-numeric: tabular-nums; }
+.mk-facts div { display: flex; gap: 6px; }
+.mk-facts dt { color: var(--faint); }
+.mk-facts dd { margin: 0; color: var(--text); }
+.mk-code { margin-top: auto; }
+.mk-code input { width: 100%; box-sizing: border-box; font: .82rem var(--mono); padding: 8px; background: var(--raised); color: var(--text); border: 1px solid var(--edge); }
+.mk-do { margin: 10px 0 0; }
+.mk-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 36px; }
+.mk-cols h3 { font-size: 1.2rem; margin-bottom: 8px; }
+.mk-cols p { color: var(--dim); margin: 0; }
+@media (max-width: 760px) { .mk-cols { grid-template-columns: minmax(0, 1fr); } }
+.mk-share { border-left: 3px solid var(--gold); padding: 4px 0 4px 18px; }
+.mk-wrap > .mk-share { border-top: 0; padding-top: 4px; }
+.mk-share p { color: var(--dim); }
+.mk-fine { font-size: .92rem; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Vai al contenuto</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/it/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
+    <nav class="site-nav" id="site-nav" aria-label="Pagine">
+      <ul><li><a href="/it/">Home</a></li><li><a href="/it/features/">Funzioni</a></li><li><a href="/it/themes/">Temi</a></li><li><a href="/it/guide-and-gold/">Guida e oro</a></li><li><a href="/it/get-started/">Inizia</a></li><li><a href="/it/changelog/">Cronologia</a></li><li><a href="/it/roadmap/">Roadmap</a></li><li><a href="/it/map/">Mappa del mondo</a></li></ul>
+      <div class="head-tools">
+        <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">Lingua</span><select id="lang"><option value="/marketplace/" data-code="en" lang="en">English</option><option value="/de/marketplace/" data-code="de" lang="de">Deutsch</option><option value="/fr/marketplace/" data-code="fr" lang="fr">Français</option><option value="/es/marketplace/" data-code="es" lang="es">Español</option><option value="/ru/marketplace/" data-code="ru" lang="ru">Русский</option><option value="/pt/marketplace/" data-code="pt" lang="pt">Português</option><option value="/it/marketplace/" data-code="it" lang="it" selected>Italiano</option><option value="/ko/marketplace/" data-code="ko" lang="ko">한국어</option><option value="/zh/marketplace/" data-code="zh" lang="zh-Hans">中文</option></select></label>
+        <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="Modalità scura"><span class="sr-only">Modalità scura</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+    </nav>
+    <a class="btn small head-dl" href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">Scarica</a>
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="sr-only">Menu</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="chip wearing" id="unwear" type="button" hidden>Indossi <b id="wearname"></b>: torna ai colori del sito</button>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<!-- Studio layouts, the community marketplace (14.0). pages/marketplace/body.py, catalog.json and catalog.py; see site-src/PAGES.md. -->
+<div class="wrap narrow page-head">
+  <span class="eyebrow">Mercato della comunità</span>
+  <h1>Layout dello Studio</h1>
+  <p class="lede">Layout della dashboard e impostazioni delle animazioni per lo Studio dell'add-on, condivisi come brevi codici. Un codice è testo semplice: non si scarica nulla e non si esegue nulla.</p>
+  <p class="start">Nel gioco: <code>/fgui nexus</code>, incolla il codice, premi Anteprima, poi Applica.</p>
+  <p class="start mk-jump"><a href="#how">Come usare un codice</a> · <a href="#codes">I codici</a> · <a href="#format">Cosa può contenere un codice</a> · <a href="#join">Condividi il tuo codice</a></p>
+  <p class="start">Cerchi dei colori? I temi sono nella <a href="/it/gallery/">galleria dei temi</a>.</p>
+</div>
+<div class="wrap mk-wrap">
+  <section class="mk-how" id="how" aria-labelledby="h-how">
+    <h2 id="h-how">Come usare un codice</h2>
+    <ol class="mk-steps">
+      <li>Premi Copia il codice su quello che vuoi.</li>
+      <li>Nel gioco, fuori dal combattimento, scrivi <code>/fgui nexus</code>. Si apre la finestra Mercato della comunità.</li>
+      <li>Incolla il codice nella casella e premi Anteprima. La finestra dice cosa contiene il codice: quanti pannelli o quale animazione. Un codice che non supera un controllo viene rifiutato e non cambia nulla.</li>
+      <li>Premi Applica. Un layout prende il posto del layout della tua dashboard dello Studio, e quello vecchio resta per Annulla nel designer. Un'animazione prende il posto dell'impostazione delle animazioni dello Studio.</li>
+      <li>Per vederlo o cambiarlo: <code>/fgui studio designer</code> per il layout, <code>/fgui studio dashboard</code> per mostrare la dashboard, <code>/fgui studio animation</code> per l'animazione.</li>
+    </ol>
+  </section>
+  <section class="mk-list" id="codes" aria-labelledby="h-codes">
+    <h2 id="h-codes">I codici</h2>
+    <div class="tools">
+      <input class="search" id="mk-q" type="search" placeholder="Cerca tra i codici" aria-label="Cerca tra i codici" autocomplete="off">
+      <div class="filters" id="mk-kind" role="group" aria-label="Tipo di codice"><button class="chip cut" type="button" data-k="all" aria-pressed="true">Tutti<span>2</span></button><button class="chip cut" type="button" data-k="layout" aria-pressed="false">Layout<span>1</span></button><button class="chip cut" type="button" data-k="animation" aria-pressed="false">Animazioni<span>1</span></button></div>
+      <p class="count" id="mk-count" aria-live="polite" data-n="2">2 di 2 mostrati</p>
+    </div>
+    <div class="mk-grid" id="mk-grid">
+    <article class="mk card" id="starter-dashboard" data-k="layout">
+      <span class="eyebrow">Layout della dashboard</span>
+      <h3>Dashboard di partenza</h3>
+      <p class="mk-desc">Due pannelli per i fotogrammi al secondo e gli spazi liberi nelle borse.</p>
+      <div class="mk-dash" role="img" aria-label="Una dashboard con 2 pannelli"><span class="mk-panel" style="left:4%;top:4%;width:28%;height:24%">Fotogrammi al secondo</span><span class="mk-panel" style="left:36%;top:4%;width:28%;height:24%">Spazi liberi nelle borse</span></div><p class="mk-facts">Pannelli: 2</p>
+      <p class="mk-by">Di Fantasy Glass UI · Revisione 1</p>
+      <label class="mk-code"><span class="sr-only">Codice dello Studio</span><input type="text" readonly spellcheck="false" value="FGN1;L;fps,fps,40,40,280,240;bags,bags,360,40,280,240" id="mk-code-0"></label>
+      <p class="mk-do"><button type="button" class="btn small" data-copy="mk-code-0">Copia il codice</button></p>
+    </article>
+    <article class="mk card" id="gentle-fade" data-k="animation">
+      <span class="eyebrow">Animazione</span>
+      <h3>Dissolvenza leggera</h3>
+      <p class="mk-desc">Una dissolvenza di un secondo della dashboard, che rispetta le impostazioni di riduzione del movimento.</p>
+      <div class="mk-anim" aria-hidden="true"><span class="mk-swatch mk-fade" style="--d:1s;--o:0.7"></span></div><dl class="mk-facts"><div><dt>Stile</dt><dd>Dissolvenza</dd></div><div><dt>Durata</dt><dd>1.0 secondi</dd></div><div><dt>Opacità</dt><dd>70%</dd></div></dl>
+      <p class="mk-by">Di Fantasy Glass UI · Revisione 1</p>
+      <label class="mk-code"><span class="sr-only">Codice dello Studio</span><input type="text" readonly spellcheck="false" value="FGN1;A;fade;1000;700" id="mk-code-1"></label>
+      <p class="mk-do"><button type="button" class="btn small" data-copy="mk-code-1">Copia il codice</button></p>
+    </article>
+    </div>
+    <p class="placeholder" id="mk-none" hidden>Nessun codice corrisponde.</p>
+  </section>
+  <section class="mk-format" id="format" aria-labelledby="h-format">
+    <h2 id="h-format">Cosa può contenere un codice</h2>
+    <div class="mk-cols">
+      <div>
+        <h3>Un layout</h3>
+        <p>Inizia con <code>FGN1;L;</code> e contiene da 1 a 16 pannelli. Ogni pannello ha un nome, cosa mostra (fotogrammi al secondo, spazi liberi nelle borse, oro o durata della sessione) e dove si trova sulla dashboard, in millesimi: almeno 120 di larghezza e 120 di altezza, e dentro la dashboard.</p>
+      </div>
+      <div>
+        <h3>Un'animazione</h3>
+        <p>Inizia con <code>FGN1;A;</code> e contiene uno stile (nessuno, dissolvenza o bagliore), una durata da 0,5 a 5 secondi e un'opacità dal 35 al 100 per cento. Lo Studio non la riproduce mai in combattimento, né con Riduci il movimento o Lampeggi sicuri attivo.</p>
+      </div>
+      <div>
+        <h3>Nient'altro</h3>
+        <p>Un codice è fatto di lettere, numeri e dei segni <code>, ; _ -</code>, al massimo 4096. L'add-on controlla ogni parte prima che l'Anteprima mostri qualcosa, e non esegue mai un codice. Questo sito fa gli stessi controlli prima di pubblicare un codice.</p>
+      </div>
+      <div>
+        <h3>Il tuo</h3>
+        <p>Crea un layout in <code>/fgui studio designer</code> e premi Salva, poi apri <code>/fgui nexus</code> e premi Esporta layout (o Esporta animazione). Il codice compare nella casella, pronto da copiare.</p>
+      </div>
+    </div>
+  </section>
+  <section class="mk-share" id="join" aria-labelledby="h-share">
+    <h2 id="h-share">Condividi il tuo codice</h2>
+    <p>Mandaci il codice con un titolo, una riga su a cosa serve e il nome che vuoi mostrare.</p>
+    <p><a class="btn" href="https://discord.gg/qeSMwQWyPR">Pubblicalo su Discord</a> <a class="btn line" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Studio%20code%20for%20the%20marketplace">Oppure apri una segnalazione su GitHub</a></p>
+    <p class="mk-fine">Qui non si carica nulla: i codici sono tenuti nel repository del progetto, e ognuno viene letto e controllato a mano prima di essere pubblicato. L'elenco completo è anche <a href="/marketplace/catalog.json">un file JSON</a>.</p>
+  </section>
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-row">
+      <span>Fantasy Glass UI di DustyMouse. Gratis, per WoW Forever.</span>
+      <ul>
+        <li><a href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">CurseForge</a></li>
+        <li><a href="https://discord.gg/qeSMwQWyPR">Discord</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI">GitHub</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI/wiki">Wiki</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new/choose">Segnala un bug</a></li>
+        <li><a href="/it/accessibility/">Accessibilità</a></li>
+        <li><a href="/it/press/">Cartella stampa</a></li>
+        <li><a href="/it/gallery/">Galleria dei temi</a></li>
+        <li><a href="/it/marketplace/">Layout dello Studio</a></li>
+        <li><a href="/it/translate/">Aiuto con le traduzioni</a></li>
+        <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
+        <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
+        <li><a href="https://warcrest-addon.com">Warcrest</a></li>
+      </ul>
+    </div>
+    <div class="foot-row">
+      <span>Contatti: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
+      <p class="status"><span>Versione <b>13.5.23</b></span><span class="sep" aria-hidden="true">·</span><span>Aggiornato il <time datetime="2026-11-30">2026-11-30</time></span><span class="sep" aria-hidden="true">·</span><span>Verificato con WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Codice sorgente</a></span></p>
+    </div>
+    <nav class="foot-row foot-langs" aria-label="Lingua"><ul><li><a href="/marketplace/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/marketplace/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/marketplace/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/marketplace/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/marketplace/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/marketplace/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/marketplace/" hreflang="it" lang="it" data-code="it" aria-current="true">Italiano</a></li><li><a href="/ko/marketplace/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/marketplace/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
+    <p class="trnote">Questa pagina è stata tradotta senza la revisione di un madrelingua. Le correzioni sono benvenute.</p>
+  </div>
+</footer>
+<script src="/assets/site.js?v=2dd8abee61" defer></script>
+<script src="/assets/marketplace.js?v=be7f1a2e82" defer></script>
+</body>
+</html>

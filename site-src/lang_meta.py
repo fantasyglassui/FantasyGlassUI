@@ -36,6 +36,7 @@ PAGES = [
     {"slug": "guide-and-gold/sell-hints", "nav": "Reading the sell hints", "top": False, "desc": "What Sell now, Hold and Vendor it mean in tooltips and on the bags, and when they show."},
     {"slug": "press", "nav": "Press kit", "top": False, "foot": True, "desc": "The Fantasy Glass UI logo, screenshots and a short description in nine languages, for writing about the add-on."},
     {"slug": "gallery", "nav": "Theme gallery", "top": False, "foot": True, "desc": "Themes made by players for Fantasy Glass UI, each a short code to copy into the game, and how to share your own."},
+    {"slug": "marketplace", "nav": "Studio layouts", "top": False, "foot": True, "desc": "Dashboard layouts and animation settings for the Studio of Fantasy Glass UI, each a short code to copy into the game, checked before it goes up."},
     {"slug": "translate", "nav": "Help with translations", "top": False, "foot": True, "desc": "Every phrase of Fantasy Glass UI in its eight other languages, which ones still read in English, and how to send a better translation."},
     {"slug": "map", "nav": "World map", "desc": "Kalimdor and the Eastern Kingdoms of WoW Forever in one map to drag and zoom, from the game's own zone maps."},
 ]
