@@ -47,6 +47,27 @@ function D.copy(v)
     if ok then return out, n, bytes end
     return nil, "invalid or oversized data"
 end
+-- Exact equality for validated local data, including false and nil. A digest is an
+-- integrity hint, not proof of equality. Copies bound work and reject malformed trees.
+function D.equal(a, b)
+    if not R.readable(a) or not R.readable(b) then return false end
+    if type(a) ~= type(b) then return false end
+    if type(a) ~= "table" then
+        if a == nil then return b == nil end
+        if type(a) == "number" then return R.number(a) ~= nil and R.number(b) ~= nil and a == b end
+        return (type(a) == "boolean" or type(a) == "string") and a == b
+    end
+    local x, y = D.copy(a), D.copy(b)
+    if not x or not y then return false end
+    local function same(m, n)
+        if type(m) ~= type(n) then return false end
+        if type(m) ~= "table" then return m == n end
+        for k, v in pairs(m) do if not same(v, n[k]) then return false end end
+        for k in pairs(n) do if m[k] == nil then return false end end
+        return true
+    end
+    return same(x, y)
+end
 function D.store(name, create)
     local root, e = D.section(ns.root, "integration", "schema", 1, create)
     if not root then return nil, e end
@@ -88,7 +109,7 @@ function D.setRetention(name, n)
 end
 function D.append(name, id, value, replaceDay)
     local copy = D.copy(value)
-    if not plain(copy) then return false end
+    if not plain(copy) or (replaceDay and not R.number(copy.day)) then return false end
     local a = D.get(name, id, true)
     if not a then return false end
     local cap = D.retention(name)
@@ -96,8 +117,11 @@ function D.append(name, id, value, replaceDay)
     for k, v in pairs(a) do
         if not R.number(k) or k ~= math.floor(k) or k < 1 or k > #a or not plain(v) then return false end
     end  -- do not rewrite unexpectedly oversized storage
-    local old = a[#a]
+    local length = #a
+    for i = 1, length do if not plain(rawget(a, i)) then return false end end
+    local old = a[length]
     if old ~= nil and not plain(old) then return false end
+    if replaceDay and plain(old) and not R.number(old.day) then return false end
     if replaceDay and plain(old) and old.day == copy.day then
         a[#a] = copy
     else
@@ -111,9 +135,16 @@ function D.history(name, id)
     return a and D.copy(a) or {}
 end
 function D.forgetCharacter(id)
+    if not key(id) then return false end
     for _, name in ipairs({ "characters", "weekly" }) do
         local t = D.store(name, false)
         if t then t[id] = nil end
+    end
+    local retention = D.store("retentionUndo", false)
+    if retention and plain(rawget(retention, "characters")) then
+        local rec = retention.characters
+        if plain(rec.before) then rec.before[id] = nil end
+        if plain(rec.after) then rec.after[id] = nil end
     end
     local u = D.store("compactionUndo", false)
     if u and type(u.latest) == "table" and u.latest.id == id then u.latest = nil end
@@ -130,10 +161,40 @@ function D.forgetCharacter(id)
 end
 -- Explicit local backup/export. No network, no implicit restoration or cleanup of existing systems.
 local managed = { characters = true, guideVersions = true, preferences = true, weekly = true }
+function D.validateSection(name, value)
+    if not managed[name] or not plain(value) or not D.copy(value) then return false, "invalid or oversized section" end
+    if name == "characters" or name == "guideVersions" then
+        if count(value) > caps[name] then return false, "section capacity" end
+        for id, records in pairs(value) do
+            if not key(id) or not plain(records) or #records > 90 then return false, "invalid history" end
+            local n = #records
+            for k, record in pairs(records) do
+                if not R.number(k) or k < 1 or k > n or k ~= math.floor(k) or not plain(record) then return false, "invalid history row" end
+            end
+            for i = 1, n do if not plain(rawget(records, i)) then return false, "sparse history" end end
+        end
+    elseif name == "weekly" then
+        if count(value) > 40 then return false, "archive capacity" end
+        for id, records in pairs(value) do
+            if not key(id) or not plain(records) or count(records) > 52 then return false, "invalid archive" end
+            for week, record in pairs(records) do
+                if not R.number(week) or week < 0 or week ~= math.floor(week) or not plain(record)
+                    or not R.number(record.samples) or record.samples < 1 or not plain(record.metrics) then return false, "invalid archive row" end
+            end
+        end
+    else
+        for _, k in ipairs({ "characters", "guideVersions" }) do
+            local n = rawget(value, k)
+            if n ~= nil and (not R.number(n) or n < 1 or n ~= math.floor(n) or n > (k == "characters" and 60 or 10)) then return false, "invalid retention" end
+        end
+        if value.trackCharacters ~= nil and R.boolean(value.trackCharacters) == nil then return false, "invalid tracking preference" end
+    end
+    return true
+end
 function D.backup(name)
     if not managed[name] or R.inCombat() then return false end
     local t = D.store(name, false)
-    if not t then return false end
+    if not t or not D.validateSection(name, t) then return false end
     local c = D.copy(t)
     if not c then return false end
     local b = D.store("backups", true)
@@ -144,27 +205,40 @@ function D.backup(name)
     h[name] = digest
     return true
 end
-function D.restore(name, confirm)
-    if not managed[name] or confirm ~= "CONFIRM" or R.inCombat() then return false end
+function D.prepareRestore(name)
+    if not managed[name] or R.inCombat() then return nil end
     local root = D.store(nil, false)
     local b = D.store("backups", false)
-    if not root or not b or not plain(b[name]) then return false end
+    if not root or not b or not plain(b[name]) then return nil end
     local copy = D.copy(b[name])
     local h = D.store("backupChecksums", false)
-    if not copy or (h and h[name] ~= nil and D.digest(copy) ~= h[name]) then return false end
-    -- Do not replace damaged or changed schema; retain a copy of current valid records.
+    local checksum = h and h[name]
+    if not copy or not D.validateSection(name, copy) or (checksum ~= nil and D.digest(copy) ~= checksum) then return nil end
     local current = root[name]
-    if current ~= nil and not plain(current) then return false end
+    if current ~= nil and not D.validateSection(name, current) then return nil end
     local old = current and D.copy(current)
-    if current and not old then return false end
-    if not h then
-        h = D.store("backupChecksums", true)
-        if not h then return false end
+    if current and not old then return nil end
+    local oldDigest = old and D.digest(old)
+    if old and not oldDigest then return nil end
+    local used = false
+    local function commit(confirm)
+        if used or confirm ~= "CONFIRM" or R.inCombat() then return false end
+        if D.store(nil, false) ~= root or D.store("backups", false) ~= b or D.store("backupChecksums", false) ~= h then return false end
+        if not D.equal(root[name], old) or not D.equal(b[name], copy) or (h and h[name] ~= checksum) then return false end
+        local checks = h or D.store("backupChecksums", true)
+        if not checks then return false end
+        -- All validation and copying finished before mutation. The previous contents
+        -- become the undo backup; the prepared closure cannot be replayed.
+        root[name], b[name], checks[name] = copy, old, oldDigest
+        used = true
+        return true
     end
-    root[name] = copy
-    b[name] = old
-    h[name] = old and D.digest(old) or nil
-    return true
+    return { name = name, before = old and count(old) or 0, after = count(copy), verified = checksum ~= nil }, commit
+end
+function D.restore(name, confirm)
+    if confirm ~= "CONFIRM" then return false end
+    local _, commit = D.prepareRestore(name)
+    return commit and commit(confirm) or false
 end
 function D.report()
     local out = {}
@@ -177,6 +251,7 @@ function D.report()
                 count = count(t),
                 nodes = type(nodes) == "number" and nodes or nil,
                 textBytes = bytes,
+                healthy = D.validateSection(name, t) == true,
             }
         end
     end
@@ -273,6 +348,7 @@ function D.compactPreview(id, keep)
             w.lastDay = row.day
             for _, k in ipairs(fields) do
                 local v = R.number(row[k])
+                if row[k] ~= nil and not v then return nil, "invalid daily metric" end
                 if v then
                     local m = w.metrics[k]
                     if not m then
@@ -344,4 +420,83 @@ end
 function D.weekly(id)
     local a = D.store("weekly", false)
     return a and D.copy(rawget(a, id)) or {}
+end
+
+-- Catalog existing authoritative storage without copying it into competing stores.
+-- Legacy entries remain in place and are never implicitly deleted or interpreted.
+local legacyStores = {
+    { "profiles", "Profiles" }, { "chars", "Your characters" },
+    { "goldVendor", "Vendor prices" }, { "goldMobs", "Monster loot" },
+    { "goldChars", "Professions" }, { "goldNodesSeen", "Gathering" },
+    { "plannerNodesSeen", "Gathering" }, { "plannerSeen", "Quest history" },
+    { "plannerTimed", "Quest history" }, { "plannerLevels", "Character progression" },
+    { "plannerQuestIds", "Quest history" }, { "plannerQuestIdTitles", "Quest history" },
+    { "nextFishing", "Fishing statistics", "version", 1 },
+    { "roadmap14", "Gameplay history", "version", 1 },
+    { "integration", "Gameplay history", "schema", 1 },
+}
+function D.storageInventory()
+    local rows = {}
+    if not plain(ns.root) then return rows end
+    for _, def in ipairs(legacyStores) do
+        local v = rawget(ns.root, def[1])
+        if R.readable(v) and v ~= nil then
+            local valid = plain(v) and (not def[3] or R.number(rawget(v, def[3])) == def[4])
+            local n = valid and count(v) or nil
+            rows[#rows+1] = { name = def[1], label = def[2], available = valid, count = n, truncated = n and n > 10000 or false }
+        end
+    end
+    return rows
+end
+-- Explicit retention preview for existing histories. Never remove unknown fields or overwrite an existing backup.
+-- Retention applies to record count, not wall-clock age; archive compaction is a separate operation.
+function D.prepareRetention(name)
+    if R.inCombat() or not caps[name] then return nil end
+    local root = D.store(nil, false)
+    local current = D.store(name, false)
+    if not root or not current or not D.validateSection(name, current) then return nil end
+    local before = D.copy(current)
+    local after = D.copy(current)
+    if not before or not after then return nil end
+    local limit, removed = D.retention(name), 0
+    for _, history in pairs(after) do
+        while #history > limit do table.remove(history, 1); removed = removed + 1 end
+    end
+    if removed == 0 or not D.validateSection(name, after) then return nil end
+    local undo = D.store("retentionUndo", false)
+    if rawget(root, "retentionUndo") ~= nil and not undo then return nil end
+    -- One outstanding undo per section. Do not silently replace a player's prior recovery point.
+    if undo and rawget(undo, name) ~= nil then return nil end
+    local record = { before = before, after = D.copy(after) }
+    if not record.after or not D.copy(record) then return nil end
+    local used = false
+    local function commit(confirm)
+        if used or confirm ~= "CONFIRM" or R.inCombat() or D.store(nil, false) ~= root
+            or D.store(name, false) ~= current or D.retention(name) ~= limit
+            or not D.equal(current, before) or D.store("retentionUndo", false) ~= undo
+            or (undo and rawget(undo, name) ~= nil) then return false end
+        local u = undo or D.store("retentionUndo", true)
+        if not u then return false end
+        u[name], root[name], used = record, after, true
+        return true
+    end
+    return { section = name, removed = removed, limit = limit }, commit
+end
+function D.undoRetention(name, confirm)
+    if confirm ~= "CONFIRM" or R.inCombat() or not caps[name] then return false end
+    local root, undo, current = D.store(nil, false), D.store("retentionUndo", false), D.store(name, false)
+    local rec = undo and D.copy(rawget(undo, name))
+    if not root or not current or not plain(rec) or not D.validateSection(name, rec.before)
+        or not D.validateSection(name, rec.after) or not D.equal(current, rec.after) then return false end
+    root[name], undo[name] = rec.before, nil
+    return true
+end
+
+-- The user may explicitly discard a stale undo record after exporting or reviewing it.
+function D.discardRetentionUndo(name, confirm)
+    if not caps[name] or confirm ~= "CONFIRM" or R.inCombat() then return false end
+    local undo = D.store("retentionUndo", false)
+    if not undo or rawget(undo, name) == nil then return false end
+    undo[name] = nil
+    return true
 end

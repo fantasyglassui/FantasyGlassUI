@@ -7,6 +7,7 @@ local _, ns = ...
 -- Skin.lua call them where the palette is built and the panels are dressed.
 
 local function Clamp(x) return math.max(0, math.min(1, tonumber(x) or 0)) end
+function ns.ThemeMix(a, b, k) return { a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k } end
 local function Scaled(c, f) return { Clamp(c[1] * f), Clamp(c[2] * f), Clamp(c[3] * f) } end
 local function Lum(c)                                         -- (as tests/theme_quality.py measures it)
     local function f(x) if x <= 0.03928 then return x / 12.92 end return ((x + 0.055) / 1.055) ^ 2.4 end
@@ -17,6 +18,7 @@ local function Contrast(a, b)
     if x < y then x, y = y, x end
     return (x + 0.05) / (y + 0.05)
 end
+ns.ThemeLuminance = Lum
 ns.ThemeLooksContrast = Contrast                             -- (ThemeEditor.lua has ns.ThemeContrast)
 
 ------------------------------------------------------------------------------------------------------------
@@ -159,12 +161,8 @@ function ns.SetThemeBrightness(v, key)
 end
 local NIGHT = { text = 0.84, light = 0.7, btn = 0.86, border = 0.88, accent = 0.85 }
 ns.NIGHT = NIGHT
-function ns.AdjustPalette()
-    local db, th, C = ns.db, ns.theme, ns.colors
-    if not (db and th and C and C.bg) then return end
-    local f = ns.ThemeBrightness(ns.CelestialFor and ns.CelestialFor(db.theme) or db.theme) / 100
-    local night = db.nightMode and true or false
-    if f == 1 and not night then return end
+function ns.AdjustPaletteValues(th, C, edge, f, night)
+    if f == 1 and not night then return edge end
     local edgeF = (1 + (f - 1) * 0.6) * (night and NIGHT.border or 1)
     if f ~= 1 then
         for _, role in ipairs(PANEL_ROLES) do if C[role] then C[role] = Scaled(C[role], f) end end
@@ -172,12 +170,19 @@ function ns.AdjustPalette()
     end
     for i = 1, 3 do th.border[i] = Clamp(th.border[i] * edgeF) end
     C.border = { th.border[1], th.border[2], th.border[3] }
-    if ns.celestialEdge then ns.celestialEdge = Scaled(ns.celestialEdge, edgeF) end
+    if edge then edge = Scaled(edge, edgeF) end
     if night then
         for _, role in ipairs({ "text", "dim", "faint" }) do if C[role] then C[role] = Scaled(C[role], NIGHT.text) end end
         if th.light then th.light = Scaled(th.light, NIGHT.light) end
         if th.btn then th.btn = Scaled(th.btn, NIGHT.btn) end
     end
+    return edge
+end
+function ns.AdjustPalette()
+    local db, th, C = ns.db, ns.theme, ns.colors
+    if not (db and th and C and C.bg) then return end
+    local f = ns.ThemeBrightness(ns.CelestialFor and ns.CelestialFor(db.theme) or db.theme) / 100
+    ns.celestialEdge = ns.AdjustPaletteValues(th, C, ns.celestialEdge, f, db.nightMode and true or false)
 end
 
 ------------------------------------------------------------------------------------------------------------
@@ -437,6 +442,133 @@ ns:OnTheme(function()
 end)
 
 ------------------------------------------------------------------------------------------------------------
+-- (14.0, theme idea 15) Glass tinting the world behind it (glassWorldTint, off at first). The game lets no
+-- add-on blur or recolor the world itself, but a glass pane is see-through: a faint wash of the theme's light
+-- and accent laid in the pane, under its words and its sheen, colors what shows through it, deeper at the
+-- foot like tinted glass. The more see-through the panes (Layout), the more it shows; a light theme takes
+-- half as much. Glass only. Still: no motion.
+------------------------------------------------------------------------------------------------------------
+local tints = setmetatable({}, { __mode = "k" })
+-- The wash for a theme: its color (the light, half way to the accent) and the alpha at the top and the foot.
+function ns.GlassTintColor(light, accent, see, pale)
+    light = type(light) == "table" and light or { 1, 1, 1 }
+    accent = type(accent) == "table" and accent or light
+    local c = { Clamp((light[1] + accent[1]) / 2), Clamp((light[2] + accent[2]) / 2), Clamp((light[3] + accent[3]) / 2) }
+    local foot = 0.05 + 0.2 * Clamp(1 - (tonumber(see) or 0.78))
+    if pale then foot = foot / 2 end
+    return c, foot * 0.3, foot
+end
+function ns.GlassTintOn()
+    return ns.db ~= nil and ns.db.glassWorldTint == true and ns.style == "GLASS"
+end
+local function TintColor(t)
+    local th = ns.theme or {}
+    local c, top, foot = ns.GlassTintColor(th.light, th.accent, ns.panelAlpha, ns.IsPalePanel and ns.IsPalePanel(th.bg))
+    if t.SetGradient and CreateColor then
+        t:SetGradient("VERTICAL", CreateColor(c[1], c[2], c[3], foot), CreateColor(c[1], c[2], c[3], top))
+    else
+        t:SetVertexColor(c[1], c[2], c[3], (top + foot) / 2)
+    end
+end
+function ns.GlassTint(frame)
+    if type(frame) ~= "table" or not frame.CreateTexture or rawget(frame, "suiWorldTint") then return nil end
+    local t = frame:CreateTexture(nil, "BACKGROUND", nil, -6)        -- (over the pane's fill at -8, under the sheen)
+    t:SetPoint("TOPLEFT", 1, -1)
+    t:SetPoint("BOTTOMRIGHT", -1, 1)
+    t:SetTexture(ns.FLAT)
+    t.sui = true
+    t.suiGradient = true
+    frame.suiWorldTint = t
+    tints[frame] = true
+    TintColor(t)
+    t:SetShown(ns.GlassTintOn())
+    return t
+end
+ns:OnTheme(function()
+    local on = ns.GlassTintOn()
+    for f in pairs(tints) do
+        local t = rawget(f, "suiWorldTint")
+        if t then TintColor(t); t:SetShown(on) end
+    end
+end)
+
+------------------------------------------------------------------------------------------------------------
+-- (14.0, theme idea 74) Headings in capitals (headingCaps, off at first). The game draws no small caps and
+-- has no letter spacing (a font string only spaces its lines), so this is what can be done: the headings of
+-- the add-on's own windows (what ns:Font letters as a title, in the theme's heading face) are shown in
+-- capitals. The words kept are your own: switched off, they come back as written. Latin letters with
+-- accents and Cyrillic are put in capitals too; Korean and Chinese have none and stay as they are. The
+-- game's windows keep their headings. Color codes, links and icons in a heading are left alone.
+------------------------------------------------------------------------------------------------------------
+local CAPS_PAIR = { [197] = { [147] = 146 } }                 -- (oe: the one French letter outside Latin-1)
+local function CharLen(b)
+    if b >= 240 then return 4 elseif b >= 224 then return 3 elseif b >= 192 then return 2 end
+    return 1
+end
+local ESC_END = { T = "|t", A = "|a", H = "|h", K = "|k" }
+function ns.UpperHeading(text)
+    if type(text) ~= "string" or text == "" then return text end
+    local out, i, n = {}, 1, #text
+    while i <= n do
+        local b = text:byte(i)
+        if b == 124 then                                         -- "|": a code, copied as it is
+            local kind = text:sub(i + 1, i + 1)
+            local j
+            if kind == "c" then j = i + 9
+            elseif ESC_END[kind] then j = (text:find(ESC_END[kind], i + 2, true) or n) + 1
+            else j = i + 1 end
+            out[#out + 1] = text:sub(i, j)
+            i = j + 1
+        elseif b < 128 then
+            out[#out + 1] = string.upper(string.char(b))
+            i = i + 1
+        else
+            local b2 = text:byte(i + 1) or 0
+            if b == 195 and b2 >= 160 and b2 <= 190 and b2 ~= 183 then out[#out + 1] = string.char(195, b2 - 32)    -- a-grave .. thorn
+            elseif b == 208 and b2 >= 176 and b2 <= 191 then out[#out + 1] = string.char(208, b2 - 32)            -- Cyrillic a .. pe
+            elseif b == 209 and b2 >= 128 and b2 <= 143 then out[#out + 1] = string.char(208, b2 + 32)            -- Cyrillic er .. ya
+            elseif b == 209 and b2 == 145 then out[#out + 1] = string.char(208, 129)                              -- yo
+            elseif CAPS_PAIR[b] and CAPS_PAIR[b][b2] then out[#out + 1] = string.char(b, CAPS_PAIR[b][b2])
+            else
+                local len = CharLen(b)
+                out[#out + 1] = text:sub(i, i + len - 1)
+                i = i + len - 2
+            end
+            i = i + 2
+        end
+    end
+    return table.concat(out)
+end
+function ns.HeadingCapsOn() return ns.db ~= nil and ns.db.headingCaps == true end
+local capsFonts = setmetatable({}, { __mode = "k" })
+-- A heading of ours: its SetText keeps the words as written and shows them in capitals while the switch is on.
+function ns.HeadingCapsHook(fs)
+    if type(fs) ~= "table" or capsFonts[fs] ~= nil or type(fs.SetText) ~= "function" then return false end
+    if ns.UnderGameFrame and ns.UnderGameFrame(fs) then capsFonts[fs] = false; return false end
+    local set = fs.SetText
+    capsFonts[fs] = true
+    local ok, now = pcall(fs.GetText, fs)
+    if ok and type(now) == "string" and not ns:IsSecret(now) then fs.suiCapsText = now end
+    fs.SetText = function(self, text, ...)
+        self.suiCapsText = text
+        if type(text) == "string" and ns.HeadingCapsOn() then text = ns.UpperHeading(text) end
+        return set(self, text, ...)
+    end
+    if ns.HeadingCapsOn() and type(fs.suiCapsText) == "string" then pcall(fs.SetText, fs, fs.suiCapsText) end
+    return true
+end
+-- The switch changed (or the theme): every heading shows its words again, in capitals or as written.
+ns:OnTheme(function()
+    local on = ns.HeadingCapsOn()
+    if ns.headingCapsWas == on then return end
+    ns.headingCapsWas = on
+    for fs, hooked in pairs(capsFonts) do
+        local text = hooked and rawget(fs, "suiCapsText")
+        if type(text) == "string" then pcall(fs.SetText, fs, text) end
+    end
+end)
+
+------------------------------------------------------------------------------------------------------------
 -- Idea 34: a theme of the week (themeOfWeek). The same one for everybody that week, from the built-in
 -- themes (not the holiday, class-color or high-contrast ones). At login, once a week, a line says which;
 -- /fgui theme week puts it on (and /fgui theme back takes it off again).
@@ -586,7 +718,7 @@ end
 -- A switch above was changed in the settings: redraw what it changes.
 ------------------------------------------------------------------------------------------------------------
 -- (Every instant switch calls this, so it redraws only when one of these has changed since it last looked.)
-local EXTRA_KEYS = { "glassFrost", "themeMotion", "themeFonts", "themeNumbers", "themeQuality", "nightMode", "colorblindAccent", "colorblind", "colorVision" }
+local EXTRA_KEYS = { "glassFrost", "glassWorldTint", "headingCaps", "themeMotion", "themeFonts", "themeNumbers", "themeQuality", "nightMode", "colorblindAccent", "colorblind", "colorVision" }
 function ns.ThemeLooksState()
     local db, out = ns.db or {}, {}
     for i, k in ipairs(EXTRA_KEYS) do out[i] = tostring(db[k]) end

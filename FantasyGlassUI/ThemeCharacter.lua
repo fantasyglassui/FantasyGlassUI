@@ -9,16 +9,8 @@ local _, ns = ...
 -- (88) and theme packs (100, Profiles.lua). The sums are pure helpers on ns; the drawing hangs off them.
 local type, ipairs, pairs, pcall, math, tostring = type, ipairs, pairs, pcall, math, tostring
 
-local function Mix(a, b, k) return { a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k } end
-local function Lum(c)
-    local function f(x) if x <= 0.03928 then return x / 12.92 end return ((x + 0.055) / 1.055) ^ 2.4 end
-    return 0.2126 * f(c[1]) + 0.7152 * f(c[2]) + 0.0722 * f(c[3])
-end
-local function Contrast(a, b)
-    local x, y = Lum(a), Lum(b)
-    if x < y then x, y = y, x end
-    return (x + 0.05) / (y + 0.05)
-end
+local Mix = ns.ThemeMix
+local Lum, Contrast = ns.ThemeLuminance, ns.ThemeLooksContrast
 ns.LooksContrast = Contrast
 local function ThemeKey() return ns.db and ns.CelestialFor and ns.CelestialFor(ns.db.theme or "SMOKE") or "SMOKE" end
 local function Details() return not (ns.db and ns.db.themeDetails == false) end
@@ -594,6 +586,7 @@ function ns:ApplyAccentFrom()
     elseif db.accentFromWas then want = own end                      -- (switched back: the theme's own accent)
     db.accentFromWas = (source == "gear" or source == "mount") or nil
     if not want or want == db.accent then return false end
+    if (source == "gear" or source == "mount") and ns.ThemeRaidLocked and ns:ThemeRaidLocked() then return false end   -- (14.0) Theme lock in raids
     if ns.Yes(InCombatLockdown and InCombatLockdown()) then ns.accentPending = true; return false end
     ns.accentPending = nil
     ns.accentFromBusy = true

@@ -4,9 +4,9 @@ by DustyMouse
 
 A complete interface replacement for **WoW Forever** (interface 16001): unit frames, raid frames, cast
 bars, action bars, bags and bank, quest tracker and quest log, minimap, buffs, nameplates, chat and
-the game's own windows, in one look that you choose from 116 glass, fantasy and celestial themes.
+the game's own windows, in one look that you choose from 186 glass, fantasy and celestial themes.
 
-Version 13.5.23
+Version 14.0.0
 
 ## Install
 

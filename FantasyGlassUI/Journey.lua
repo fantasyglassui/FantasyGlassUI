@@ -421,6 +421,7 @@ function ns:ApplyPlaceTheme(force)
     if ns.ThemeOutranked then above = ns:ThemeOutranked("place")
     elseif ns.HolidayThemeActive and ns.HolidayThemeActive() then above = "season"
     elseif ns.db.themeRules and ns.themeRuleHeld then above = "rule" end
+    if above == "lock" then ns.placeState = "Theme lock in raids holds the theme"; return false end     -- (14.0)
     if above == "rule" then ns.placeState = "a theme rule holds (/fgui themerules)"; return false end
     if above == "season" then ns.placeState = "a holiday's theme is worn"; return false end
     local ok, kind = pcall(function() return select(2, IsInInstance()) end)
@@ -468,9 +469,12 @@ end
 ------------------------------------------------------------------------------------------
 -- Combat text in your lettering: the numbers that float up over enemies and you, in the add-on's
 -- lettering. The game reads that font as the world loads, so a change shows after a relog.
+-- (14.0, theme idea 182) With "Lettering follows the theme" on, the theme's lettering (ns.ThemeFontStyle),
+-- as the windows wear it; a theme change is kept for the next login and the scrolling text takes it at once.
 ------------------------------------------------------------------------------------------
 function ns:CombatTextFontFile()
-    local style = ns.fontStyles and ns.fontStyles[ns.db and ns.db.fontStyle or "GLASS"]
+    local key = (ns.ThemeFontStyle and ns.ThemeFontStyle()) or (ns.db and ns.db.fontStyle) or "GLASS"
+    local style = ns.fontStyles and ns.fontStyles[key]
     if type(style) ~= "table" then return nil end
     local file = style.title or style.body
     return file and (ns.MEDIA .. file) or nil
@@ -499,10 +503,25 @@ do
             local _, size, flags = CombatTextFont:GetFont()
             pcall(CombatTextFont.SetFont, CombatTextFont, file, size or 25, flags or "")
         end
-        ns.combatTextState = (before == file) and ("on (" .. tostring(ns.db.fontStyle or "GLASS") .. ")")
+        ns.combatTextState = (before == file) and ("on (" .. tostring((ns.ThemeFontStyle and ns.ThemeFontStyle()) or ns.db.fontStyle or "GLASS") .. ")")
             or "on; the numbers over heads change after a relog"
     end))
 end
+-- (14.0) A theme (or lettering) change while playing: the file is kept for the next login, and the
+-- game's scrolling combat text takes it now. The numbers over heads follow after a relog.
+function ns:FollowCombatTextFont()
+    if not (ns.db and ns.db.combatTextFont and type(ns.root) == "table") then return nil end
+    local file = ns:CombatTextFontFile()
+    if not file or file == ns.root.combatTextFile then return nil end
+    ns.root.combatTextFile = file
+    if _G.CombatTextFont and CombatTextFont.GetFont then
+        local ok, _, size, flags = pcall(CombatTextFont.GetFont, CombatTextFont)
+        if ok then pcall(CombatTextFont.SetFont, CombatTextFont, file, size or 25, flags or "") end
+    end
+    ns.combatTextState = "on; the numbers over heads change after a relog"
+    return file
+end
+ns:OnTheme(function() pcall(ns.FollowCombatTextFont, ns) end)
 
 ------------------------------------------------------------------------------------------
 -- Crafting queue: recipes to make, each with how many, and one shopping list for the lot.

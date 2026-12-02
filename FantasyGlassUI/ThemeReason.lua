@@ -5,6 +5,9 @@ local _, ns = ...
 -- answer to which of them put it on, and what takes over when that ends.
 -- The order they outrank each other in is written down once, here (ns.THEME_SOURCES), and the
 -- switching systems ask it before they switch (ns:ThemeOutranked), so the two never disagree:
+--   lock    (14.0, theme idea 190) Theme lock in raids (themeRaidLock): in a raid instance nothing below
+--           changes the theme by itself; the theme worn as you went in stays until you leave. It puts no
+--           theme on of its own, and a theme you pick by hand still goes on.
 --   season  a holiday's theme (seasonalThemes, Core.lua CheckSeason)
 --   rule    the first theme rule that holds (ThemeRules.lua; the theme of the day is a rule too)
 --   place   theme by place (Journey.lua ApplyPlaceTheme)
@@ -14,7 +17,7 @@ local _, ns = ...
 -- no longer worn, or whose system no longer holds, is not believed, and the state decides instead.
 -- A theme lent to one window and the accent from gear or mount sit on top of all of these.
 ------------------------------------------------------------------------------------------
-ns.THEME_SOURCES = { "season", "rule", "place", "char", "own" }
+ns.THEME_SOURCES = { "lock", "season", "rule", "place", "char", "own" }
 
 local PLACE_WORDS = { city = "in a city or inn", dungeon = "in a dungeon", raid = "in a raid", world = "everywhere else" }
 local SETTING = { season = "look:Theme rules", rule = "look:Theme rules", place = "look:Theme by place", char = "look:Themes" }
@@ -51,6 +54,18 @@ end
 
 -- Each source: does it hold now, and the theme it wants (and a detail for the words).
 local SOURCE = {}
+-- (14.0) the lock holds in a raid instance with the switch on; what it "wants" is the theme worn now
+SOURCE.lock = function(state)
+    local db = ns.db
+    if not (db.themeRaidLock and state.instance == "raid") then return nil end
+    return db.theme or "SMOKE", "raid"
+end
+-- Is the theme locked now (themeRaidLock, in a raid)? The automatic systems ask ns:ThemeOutranked; this is for the rest.
+function ns:ThemeRaidLocked(state)   -- (not ns:ThemeLocked: that one is a saved theme's edit lock, ThemeEditor.lua)
+    if type(ns.db) ~= "table" or not ns.db.themeRaidLock then return false end
+    local ok, key = pcall(SOURCE.lock, state or ns:ThemeReasonFacts())
+    return ok and key ~= nil or false
+end
 SOURCE.season = function(state)
     local db = ns.db
     if not (db.seasonalThemes and state.month and ns.SeasonOn and ns.SeasonTheme) then return nil end
@@ -199,6 +214,10 @@ function ns:ThemeReason(state)
         if i then r.notes[#r.notes + 1] = format(ns:Tr("Theme rule %d holds, but waits: it returns the next time it starts."), i) end
     end
     if ns.themeRulePending or ns.placePending then r.notes[#r.notes + 1] = ns:Tr("A switch waits for the fight to end.") end
+    if SOURCE.lock(state) then                                   -- (14.0) Theme lock in raids
+        r.locked = true
+        table.insert(r.notes, 1, ns:Tr("Theme lock in raids: nothing changes the theme by itself until you leave this raid."))
+    end
     if type(db.windowThemes) == "table" and ns.WINDOW_THEME_ORDER then
         for _, slot in ipairs(ns.WINDOW_THEME_ORDER) do
             local k = db.windowThemes[slot]

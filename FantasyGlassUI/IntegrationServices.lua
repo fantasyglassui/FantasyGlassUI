@@ -253,7 +253,35 @@ end
 function I.showData()
     local rows = {}
     for _, r in ipairs(D.report()) do
-        rows[#rows + 1] = { left = r.name, right = tostring(r.count) .. " / " .. tostring(r.nodes or "—") }
+        rows[#rows + 1] = { left = r.name, right = tostring(r.count) .. " / " .. tostring(r.nodes or "—") .. (r.healthy == false and (" / " .. tr("Invalid input")) or ""), tone = r.healthy == false and "warn" or nil }
+    end
+    for _, r in ipairs(D.storageInventory()) do
+        rows[#rows + 1] = { left = tr(r.label) .. " / " .. r.name, right = r.available and (tostring(r.count) .. (r.truncated and "+" or "")) or tr("Unavailable"), tone = r.available and "dim" or "warn" }
+    end
+    for _, section in ipairs({ "characters", "guideVersions" }) do
+        local label = section == "characters" and "Character progression" or "Guide revisions"
+        rows[#rows + 1] = { left = tr("Preview retention cleanup") .. " / " .. tr(label), action = true, click = function()
+            local preview, commit = D.prepareRetention(section)
+            if not preview then say("Unavailable"); return end
+            list("FGRetentionPreview", "Preview retention cleanup", {
+                { left = tr(label), right = tostring(preview.removed) },
+                { left = tr("Apply retention cleanup"), action = true, click = function()
+                    say(commit("CONFIRM") and "Saved" or "Unavailable")
+                    I.showData()
+                end },
+            }, "Records removed from active history; one local undo is retained.")
+        end }
+        rows[#rows + 1] = { left = tr("Discard retention undo") .. " / " .. tr(label), click = function()
+            list("FGRetentionDiscard", "Discard retention undo", {{ left = tr("Click to confirm"), action = true, click = function()
+                say(D.discardRetentionUndo(section, "CONFIRM") and "Saved" or "Unavailable"); I.showData()
+            end }}, "This permanently removes the retention undo copy, not the active history.")
+        end }
+        rows[#rows + 1] = { left = tr("Undo retention cleanup") .. " / " .. tr(label), click = function()
+            -- A separate confirmation view prevents an accidental restore.
+            list("FGRetentionUndo", "Undo retention cleanup", {{ left = tr("Click to confirm"), action = true, click = function()
+                say(D.undoRetention(section, "CONFIRM") and "Saved" or "Unavailable"); I.showData()
+            end }}, "Restore only if the history has not changed.")
+        end }
     end
     return list("FGIntegratedData", "Gameplay history", rows, "Sections / approximate record nodes. /fgui data history retention, backup and export manage them.")
 end

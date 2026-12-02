@@ -1,28 +1,56 @@
 local _, ns = ...
--- Keep one frame and the old callback contract: fn(interval), no catch-up bursts.
--- Skip the job scan when none is due, and preserve registration order.
-local jobs, clock, nextDue = {}, 0, math.huge
+-- One driver; registration order, no catch-up bursts. Cancel is idempotent. During
+-- a tick, mark canceled jobs and compact afterwards so callbacks can cancel peers safely.
+local jobs, clock, nextDue, ticking = {}, 0, math.huge, false
 local driver = CreateFrame("Frame")
+local needsCompact = false
+local function compact()
+    local n = 0
+    needsCompact = false
+    nextDue = math.huge
+    for i = 1, #jobs do
+        local j = jobs[i]
+        if j.active then
+            n = n + 1; jobs[n] = j
+            if j.due < nextDue then nextDue = j.due end
+        end
+    end
+    for i = #jobs, n + 1, -1 do jobs[i] = nil end
+    if n == 0 then driver:SetScript("OnUpdate", nil) end
+end
 local function tick(_, elapsed)
     clock = clock + elapsed
     if clock < nextDue then return end
-    nextDue = math.huge
+    nextDue, ticking = math.huge, true
     local n = #jobs
     for i = 1, n do
         local j = jobs[i]
-        if clock >= j.due then
+        if j.active and clock >= j.due then
             j.due = clock + j.every
             j.fn(j.every)
         end
-        if j.due < nextDue then nextDue = j.due end
+        if j.active and j.due < nextDue then nextDue = j.due end
     end
-    -- Jobs added by a callback update nextDue in Every itself.
+    ticking = false
+    if needsCompact then compact() end
 end
 function ns:Every(seconds, label, fn)
-    -- (0 seconds: every frame, as the old timer did; the planner's own tick asks for that)
+    -- 0 means every frame; callers that ignore the new cancel handle are unchanged.
     assert(type(seconds) == "number" and seconds >= 0 and seconds < math.huge and type(fn) == "function", "invalid periodic callback")
-    local j = { every = seconds, due = clock + seconds, fn = ns:Guard(label, fn) }
+    local j = { every = seconds, due = clock + seconds, fn = ns:Guard(label, fn), active = true }
     jobs[#jobs + 1] = j
     if j.due < nextDue then nextDue = j.due end
     if #jobs == 1 then driver:SetScript("OnUpdate", tick) end
+    return function()
+        if not j.active then return false end
+        j.active = false
+        needsCompact = true
+        if not ticking then compact() end
+        return true
+    end
+end
+function ns.LegacyTimerCount()
+    local n = 0
+    for _, j in ipairs(jobs) do if j.active then n = n + 1 end end
+    return n
 end

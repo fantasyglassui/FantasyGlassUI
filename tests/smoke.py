@@ -1710,7 +1710,7 @@ try("Theme palette", function()
     local function lum(c) return c[1] * 0.30 + c[2] * 0.59 + c[3] * 0.11 end
     local builtIn = 0                                       -- (14.0: themes of your own share the list; the editor's Duplicate makes them)
     for _, key in ipairs(ns.themeOrder) do if not (ns.themes[key] and ns.themes[key].custom) then builtIn = builtIn + 1 end end
-    if builtIn ~= 183 then error("expected 183 built-in themes, found " .. builtIn) end
+    if builtIn ~= 186 then error("expected 186 built-in themes, found " .. builtIn) end
     local seen = {}
     for _, key in ipairs(ns.themeOrder) do
         if seen[key] then error("theme listed twice: " .. key) end
@@ -1772,7 +1772,7 @@ try("Setup offers every theme", function()
         local th = ns.themes[key]
         if not th.custom then if th.style == "GLASS" then glass = glass + 1 elseif th.style == "CELESTIAL" then celestial = celestial + 1 else fantasy = fantasy + 1 end end
     end
-    if glass ~= 61 or fantasy ~= 72 or celestial ~= 50 then error("expected 61 + 72 + 50 themes, found " .. glass .. " + " .. fantasy .. " + " .. celestial) end
+    if glass ~= 63 or fantasy ~= 73 or celestial ~= 50 then error("expected 63 + 73 + 50 themes, found " .. glass .. " + " .. fantasy .. " + " .. celestial) end
     -- (a family no longer has to fit four rows: the setup's grid scrolls, which is tested further down)
     ns.db.theme, ns.db.accent = "SMOKE", "AZURE"; ns:Retheme()
     ns:ShowSetup()
@@ -2146,7 +2146,7 @@ try("Rename", function()
     ns.db, env.FantasyGlassUIDB, ns.settingsReset, ns.freshInstall = nil, flat, nil, nil
     ns:InitDB()
     if not ns.settingsReset or not ns.freshInstall then error("settings from before profiles should start afresh, with the setup") end
-    if env.FantasyGlassUIDB.barScale ~= nil or ns.db.barScale == 120 then error("the old flat settings should be gone") end
+    if env.FantasyGlassUIDB.barScale ~= 120 or ns.db.barScale == 120 then error("the old flat settings are kept for recovery, not read as settings") end   -- (14.0, the owner's package: no longer erased)
     local current = { profiles = { Default = { barScale = 90 } }, chars = {} }
     ns.db, env.FantasyGlassUIDB, ns.settingsReset = nil, current, nil
     ns:InitDB()
@@ -10388,7 +10388,7 @@ try("14.0: light themes letter their own panes dark, and the game's windows keep
         end
     end
     if ns.SkyFeature("C_DAYBREAK") ~= 3 or ns.SkyFeature("C_DAYMOON") ~= 0 then error("the day skies' features") end
-    if #ns.FilterThemeShade(ns.themeOrder, "light") ~= 8 then error("Light only should show the eight light themes") end
+    if #ns.FilterThemeShade(ns.themeOrder, "light") ~= 11 then error("Light only should show the eleven light themes") end
     -- the pure parts: which frames are the game's (by a mark or a name that is not ours), and the game palette
     local function node(name, parent) return { GetName = function() return name end, GetParent = function() return parent end } end
     local top = node("UIParent", nil)
@@ -10435,6 +10435,204 @@ try("14.0: light themes letter their own panes dark, and the game's windows keep
     ns.db.theme, ns.db.accent = keepTheme, keepAccent; ns:Retheme()
     if not ok then error(err, 0) end
     if ns.PlainTextRGB() ~= 1 or ns.WordsHex() ~= "|cffffffff" then error("back on a dark theme, plain words are white again") end
+end)
+try("14.0: light versions of three favourites (theme idea 68): Frost, Midnight and Warm, each with its dark one", function()
+    for light, dark in pairs({ FROSTLIGHT = "FROSTED", MIDNIGHTLIGHT = "MIDNIGHT", WARMLIGHT = "WARM" }) do
+        local t, d = ns.themes[light], ns.themes[dark]
+        if type(t) ~= "table" or type(d) ~= "table" then error(light .. " or " .. dark .. " is missing") end
+        if t.lightOf ~= dark or (t.style or "FANTASY") ~= (d.style or "FANTASY") or t.accent ~= d.accent then error(light .. " is not the light " .. dark) end
+        if ns.ThemeShade(light) ~= "light" or ns.ThemeShade(dark) ~= "dark" then error(light .. " should be light, " .. dark .. " dark") end
+        if not ns:IsNewTheme(light) or not ns.THEME_STORY[light] or not t.name:find(" %(.+%)$") then error(light .. ": new, with a story and its words") end
+        local listed = false
+        for _, k in ipairs(ns.themeOrder) do if k == light then listed = true end end
+        if not listed then error(light .. " is not in the picker's list") end
+    end
+    local _, material = ns.MaterialArt("WARMLIGHT")
+    if material ~= "wood" or ns.ThemeFont("WARMLIGHT") ~= "STORYBOOK" or ns.ThemeFont("MIDNIGHTLIGHT") ~= ns.ThemeFont("MIDNIGHT") then error("the light versions keep their dark ones' lettering") end
+end)
+try("14.0: glass tints the world behind it (theme idea 15): a faint wash in the pane, glass only, off at first", function()
+    if type(ns.GlassTintColor) ~= "function" or type(ns.GlassTint) ~= "function" then error("no glass tint") end
+    if ns.defaults.glassWorldTint ~= false then error("off at first") end
+    local c, top, foot = ns.GlassTintColor({ 1, 1, 1 }, { 0, 0, 1 }, 0.78, false)
+    if math.abs(c[1] - 0.5) > 0.001 or c[3] ~= 1 or not (top < foot and foot > 0.05 and foot < 0.2) then error("the wash: half way to the accent, deeper at the foot") end
+    local _, _, clearer = ns.GlassTintColor({ 1, 1, 1 }, { 0, 0, 1 }, 0.4, false)
+    local _, _, pale = ns.GlassTintColor({ 1, 1, 1 }, { 0, 0, 1 }, 0.78, true)
+    if not (clearer > foot) or math.abs(pale - foot / 2) > 0.0001 then error("more see-through shows more; a light theme takes half") end
+    local function tex() return setmetatable({}, { __index = function(_, k)
+        if k == "SetShown" then return function(self, v) rawset(self, "shown", v and true or false) end end
+        return function() end end }) end
+    local made = 0
+    local pane = { CreateTexture = function() made = made + 1; return tex() end }
+    local keep = { ns.db.theme, ns.db.accent, ns.db.glassWorldTint }
+    local ok, err = pcall(function()
+        local t = ns.GlassTint(pane)
+        if not t or rawget(pane, "suiWorldTint") ~= t or ns.GlassTint(pane) ~= nil or made ~= 1 then error("one wash per pane") end
+        ns.db.theme, ns.db.accent, ns.db.glassWorldTint = "FROSTED", "AZURE", true; ns:Retheme()
+        if rawget(t, "shown") ~= true then error("on with a glass theme") end
+        ns.db.glassWorldTint = false; ns:Retheme()
+        if rawget(t, "shown") ~= false then error("off with the switch") end
+        ns.db.theme, ns.db.accent, ns.db.glassWorldTint = "WARM", "GOLD", true; ns:Retheme()
+        if rawget(t, "shown") ~= false then error("glass only") end
+    end)
+    ns.db.theme, ns.db.accent, ns.db.glassWorldTint = keep[1], keep[2], keep[3]; ns:Retheme()
+    if not ok then error(err, 0) end
+end)
+try("14.0: headings in capitals (theme idea 74): our headings only, codes kept, the words as written come back", function()
+    if type(ns.UpperHeading) ~= "function" or type(ns.HeadingCapsHook) ~= "function" then error("no heading capitals") end
+    if ns.defaults.headingCaps ~= false then error("off at first") end
+    local cases = { ["Look and themes"] = "LOOK AND THEMES", ["\195\169cran"] = "\195\137CRAN", ["\208\189\208\176\209\129\209\130\209\128\208\190\208\185\208\186\208\184"] = "\208\157\208\144\208\161\208\162\208\160\208\158\208\153\208\154\208\152",
+                    ["|cffff0000red|r and |Hitem:1|h[sword]|h"] = "|cffff0000RED|r AND |Hitem:1|h[SWORD]|h", ["|TInterface\\icon:14|t go"] = "|TInterface\\icon:14|t GO",
+                    ["\236\163\188\235\172\184 spells"] = "\236\163\188\235\172\184 SPELLS" }
+    for from, want in pairs(cases) do
+        if ns.UpperHeading(from) ~= want then error("capitals of " .. from .. ": " .. tostring(ns.UpperHeading(from))) end
+    end
+    local function fs(parent)
+        return { SetText = function(self, t) rawset(self, "shown", t) end, GetText = function(self) return rawget(self, "shown") end,
+                 GetParent = parent and function() return parent end or nil }
+    end
+    local keep = ns.db.headingCaps
+    local ok, err = pcall(function()
+        ns.db.headingCaps = false; ns:Retheme()
+        local mine = fs()
+        mine:SetText("Spells")
+        if not ns.HeadingCapsHook(mine) or ns.HeadingCapsHook(mine) then error("one hook per heading") end
+        if rawget(mine, "shown") ~= "Spells" then error("off: as written") end
+        ns.db.headingCaps = true; ns:Retheme()
+        if rawget(mine, "shown") ~= "SPELLS" then error("on: the heading in capitals, at once: " .. tostring(rawget(mine, "shown"))) end
+        mine:SetText("Talents")
+        if rawget(mine, "shown") ~= "TALENTS" or rawget(mine, "suiCapsText") ~= "Talents" then error("new words in capitals, kept as written") end
+        local game = fs({ GetName = function() return "PlayerSpellsFrame" end })
+        game:SetText("Fire")
+        if ns.HeadingCapsHook(game) or rawget(game, "shown") ~= "Fire" then error("the game's headings stay as they are") end
+        ns.db.headingCaps = false; ns:Retheme()
+        if rawget(mine, "shown") ~= "Talents" then error("off again: the words as written") end
+    end)
+    ns.db.headingCaps = keep; ns:Retheme()
+    if not ok then error(err, 0) end
+end)
+try("14.0: the spellbook in its family (theme idea 153): a tome, a star chart or a fold of light behind the pages", function()
+    if type(ns.SpellbookLook) ~= "function" or type(ns.SpellbookCover) ~= "function" then error("no spellbook cover") end
+    if ns.SpellbookLook("FANTASY") ~= "tome" or ns.SpellbookLook("CELESTIAL") ~= "chart" or ns.SpellbookLook("GLASS") ~= "glass" then error("a look per family") end
+    local function tex() return setmetatable({}, { __index = function(_, k)
+        if k == "SetShown" then return function(self, v) rawset(self, "shown", v and true or false) end end
+        return function() end end }) end
+    local made = 0
+    local book = { CreateTexture = function() made = made + 1; return tex() end, GetHeight = function() return 420 end }
+    local keep = { ns.db.theme, ns.db.accent }
+    local ok, err = pcall(function()
+        local c = ns.SpellbookCover(book)
+        if type(c) ~= "table" or rawget(book, "suiCover") ~= c or ns.SpellbookCover(book) ~= c then error("made once") end
+        if #c.pages ~= 2 or #c.stars ~= 2 or #c.lines ~= 4 or made ~= 13 then error("the cover's pieces: " .. made) end
+        for _, want in ipairs({ { "WARM", "GOLD", "tome" }, { "C_POLARIS", ns.themes.C_POLARIS.accent, "chart" }, { "FROSTED", "AZURE", "glass" } }) do
+            ns.db.theme, ns.db.accent = want[1], want[2]; ns:Retheme()
+            if c.look ~= want[3] then error(want[1] .. ": the " .. want[3] .. ", not " .. tostring(c.look)) end
+            local tome, chart, glass = rawget(c.fold, "shown"), rawget(c.stars[1], "shown"), rawget(c.glint, "shown")
+            if tome ~= (want[3] == "tome") or chart ~= (want[3] == "chart") or glass ~= (want[3] == "glass") then error(want[1] .. ": only its own family's pieces show") end
+        end
+    end)
+    ns.db.theme, ns.db.accent = keep[1], keep[2]; ns:Retheme()
+    if not ok then error(err, 0) end
+end)
+try("14.0: the level-up banner in the theme (theme idea 170): the heading face at the game's size, the toast hooked once", function()
+    if type(ns.LevelUpFace) ~= "function" or type(ns.GameWindowSkinner("levelUpBanner")) ~= "function" then error("no level-up banner") end
+    local set
+    local words = { GetFont = function() return "Fonts\\FRIZQT__.TTF", 26, "OUTLINE" end, SetFont = function(_, f, s, fl) set = { f, s, fl } end }
+    if not ns.LevelUpFace(words) or not set or set[1] ~= ns.TITLEFONT or set[2] ~= 26 or set[3] ~= "OUTLINE" then error("the theme's heading face, the game's size and outline") end
+    if ns.LevelUpFace({ GetFont = function() return nil end, SetFont = function() error("set") end }) then error("no size: left alone") end
+    local realHook, hooked = env.hooksecurefunc, 0
+    env.hooksecurefunc = function(t, name, fn) if name == "DisplayToast" then hooked = hooked + 1; rawset(t, "__hook", fn) end end
+    local ok, err = pcall(function()
+        local toastSet
+        local frame = { DisplayToast = function() end,
+                        currentDisplayingToast = { Title = { GetFont = function() return "x", 20, "" end, SetFont = function() toastSet = true end } } }
+        ns.GameWindowSkinner("levelUpBanner")(frame, "EventToastManagerFrame")
+        ns.GameWindowSkinner("levelUpBanner")(frame, "EventToastManagerFrame")
+        if hooked ~= 1 or not toastSet then error("hooked once, and the toast up now lettered") end
+    end)
+    env.hooksecurefunc = realHook
+    if not ok then error(err, 0) end
+end)
+try("14.0: shields in the second accent (theme idea 172), and combat text in the theme's lettering (theme idea 182)", function()
+    local keep = { ns.db.secondAccent, ns.db.theme, ns.db.accent, ns.db.themeFonts, ns.db.fontStyle, ns.db.combatTextFont, ns.root.combatTextFile }
+    local ok, err = pcall(function()
+        ns.db.theme, ns.db.accent, ns.db.secondAccent = "WARM", "GOLD", false; ns:Retheme()
+        local sc = ns.StarcutLive and ns.StarcutLive().shine
+        local r, g, b = ns.ForecastShieldColor()
+        if type(sc) == "table" and (r ~= sc[1] or g ~= sc[2] or b ~= sc[3]) then error("off: the shine") end
+        ns.db.secondAccent = true; ns:Retheme()
+        local s = ns.theme.second
+        r, g, b = ns.ForecastShieldColor()
+        if not (s and r == s[1] and g == s[2] and b == s[3]) then error("on: the accent's partner") end
+        ns.db.themeFonts, ns.db.fontStyle = false, "GLASS"
+        local mine = ns:CombatTextFontFile()
+        ns.db.themeFonts = true
+        local style = ns.ThemeFontStyle()
+        local want = style and ns.fontStyles[style] and (ns.MEDIA .. (ns.fontStyles[style].title or ns.fontStyles[style].body))
+        if not style or ns:CombatTextFontFile() ~= want then error("with the theme's lettering on, the combat text takes it: " .. tostring(ns:CombatTextFontFile())) end
+        if mine == want and style ~= "GLASS" then error("off, it was your own lettering") end
+        ns.db.combatTextFont = true; ns.root.combatTextFile = "old"
+        if ns:FollowCombatTextFont() ~= want or ns.root.combatTextFile ~= want then error("a theme change keeps the file for the next login") end
+        ns.db.combatTextFont = false
+        if ns:FollowCombatTextFont() ~= nil then error("switched off: nothing kept") end
+    end)
+    ns.db.secondAccent, ns.db.theme, ns.db.accent, ns.db.themeFonts, ns.db.fontStyle, ns.db.combatTextFont, ns.root.combatTextFile = keep[1], keep[2], keep[3], keep[4], keep[5], keep[6], keep[7]
+    ns:Retheme()
+    if not ok then error(err, 0) end
+end)
+try("14.0: theme lock in raids (theme idea 190): first in the one order of precedence, the rules, the place and the holiday wait, and the reason says so", function()
+    if type(ns.ThemeRaidLocked) ~= "function" or ns.THEME_SOURCES[1] ~= "lock" then error("the lock is not first in the order") end
+    if ns.defaults.themeRaidLock ~= false then error("off at first") end
+    local db = ns.db
+    local keep = { db.themeRaidLock, db.themeRules, db.seasonalThemes, db.themeByPlace, db.theme, db.accent, ns.themeRuleWhy, ns.placeState }
+    local realInst = env.IsInInstance
+    local ok, err = pcall(function()
+        env.IsInInstance = function() return true, "raid" end
+        db.themeRaidLock, db.themeByPlace = false, true
+        if ns:ThemeRaidLocked() or ns:ThemeOutranked("place") == "lock" then error("off: no lock") end
+        db.themeRaidLock = true
+        if not ns:ThemeRaidLocked() or ns:ThemeOutranked("rule") ~= "lock" or ns:ThemeOutranked("place") ~= "lock" or ns:ThemeOutranked("season") ~= "lock" then error("in a raid, the lock outranks them all") end
+        db.themeRules = true
+        local theme = db.theme
+        ns:ApplyThemeRules()
+        if db.theme ~= theme or type(ns.themeRuleWhy) ~= "table" or not tostring(ns.themeRuleWhy[1]):find("Theme lock in raids", 1, true) then error("the rules wait: " .. tostring(ns.themeRuleWhy and ns.themeRuleWhy[1])) end
+        if ns:ApplyPlaceTheme() ~= false or not tostring(ns.placeState):find("lock", 1, true) then error("the place waits") end
+        db.seasonalThemes = true
+        if ns:CheckSeason(12, 25) ~= nil or db.theme ~= theme then error("the holiday waits") end
+        local r = ns:ThemeReason()
+        if not (r and r.locked and #r.notes >= 1) then error("the reason says the theme is locked") end
+        env.IsInInstance = function() return true, "party" end
+        if ns:ThemeRaidLocked() or ns:ThemeOutranked("rule") == "lock" or ns:ThemeReason().locked then error("a dungeon is not a raid") end
+    end)
+    env.IsInInstance = realInst
+    db.themeRaidLock, db.themeRules, db.seasonalThemes, db.themeByPlace, db.theme, db.accent, ns.themeRuleWhy, ns.placeState = keep[1], keep[2], keep[3], keep[4], keep[5], keep[6], keep[7], keep[8]
+    ns:Retheme()
+    if not ok then error(err, 0) end
+end)
+try("14.0: the theme quick-switch keys (theme idea 292): round your favourites both ways, Back when there are none", function()
+    if type(ns.NextFavoriteTheme) ~= "function" or type(ns.CycleFavoriteTheme) ~= "function" then error("no quick-switch") end
+    local list = { "SMOKE", "NOPE", "FROSTED", "MIDNIGHT" }
+    if ns.NextFavoriteTheme(list, "SMOKE", 1) ~= "FROSTED" or ns.NextFavoriteTheme(list, "MIDNIGHT", 1) ~= "SMOKE" or ns.NextFavoriteTheme(list, "SMOKE", -1) ~= "MIDNIGHT"
+       or ns.NextFavoriteTheme(list, "WARM", 1) ~= "SMOKE" or ns.NextFavoriteTheme(list, "WARM", -1) ~= "MIDNIGHT" or ns.NextFavoriteTheme({}, "SMOKE", 1) ~= nil then error("the order round the favourites") end
+    for _, which in ipairs({ "THEMENEXT", "THEMEPREV" }) do
+        if type(env["BINDING_NAME_FANTASYGLASSUI_" .. which]) ~= "string" then error(which .. " has no name in the key bindings window") end
+    end
+    local db = ns.db
+    local keep = { db.theme, db.accent, db.favoriteThemes, db.themeBefore, db.recentThemes, db.themeHome, db.themeHomeAccent, ns.themeSource }
+    local ok, err = pcall(function()
+        db.theme, db.accent, db.favoriteThemes = "SMOKE", ns.themes.SMOKE.accent, { "SMOKE", "FROSTED" }
+        env.FantasyGlassUI_Binding("THEMENEXT")
+        if db.theme ~= "FROSTED" then error("next: " .. tostring(db.theme)) end
+        env.FantasyGlassUI_Binding("THEMENEXT")
+        if db.theme ~= "SMOKE" then error("round again: " .. tostring(db.theme)) end
+        env.FantasyGlassUI_Binding("THEMEPREV")
+        if db.theme ~= "FROSTED" then error("back the other way: " .. tostring(db.theme)) end
+        db.favoriteThemes = {}
+        env.FantasyGlassUI_Binding("THEMENEXT")
+        if db.theme ~= "SMOKE" then error("no favourites: the theme before, " .. tostring(db.theme)) end
+    end)
+    db.theme, db.accent, db.favoriteThemes, db.themeBefore, db.recentThemes, db.themeHome, db.themeHomeAccent, ns.themeSource = keep[1], keep[2], keep[3], keep[4], keep[5], keep[6], keep[7], keep[8]
+    ns:Retheme()
+    if not ok then error(err, 0) end
 end)
 try("14.0: each Celestial theme has its own constellation, neighbours differ, and a switch redraws it", function()
     if type(ns.ThemeConstellation) ~= "function" or type(ns.SetConstellation) ~= "function" then error("no constellation helpers") end
@@ -12085,6 +12283,175 @@ try("14.0: Report a problem lists the bubble settings, and Speech notes has its 
     if text:find("secretname", 1, true) then error("a muted player's name is in the report") end
     for _, line in ipairs(lines) do if #line > 130 then error("a line too long to read") end end
 end)
+try("14.0: the last bubble switches: noisy ones off at first, each with its row under Chat bubbles", function()
+    local want = { bubbleGroupNotes = false, bubbleWhisperPeek = false, bubbleMyEmotes = false, bubbleChimes = false,
+                   bubbleRoleplay = false, bubbleVendorQuiet = true, bubbleOutline = false, bubbleSpeak = false }
+    for k, v in pairs(want) do
+        if ns.defaults[k] ~= v then error(k .. " should default to " .. tostring(v)) end
+    end
+    if not (ns.SoundPackOwn and ns.MEDIA) then error("no sound pack") end
+    local keep = ns.db.soundPack
+    ns.db.soundPack = true
+    local party, warn, name = ns.SoundPackOwn("party"), ns.SoundPackOwn("warn"), ns.SoundPackOwn("name")
+    ns.db.soundPack = false
+    local off = ns.SoundPackOwn("party")
+    ns.db.soundPack = keep
+    if not (party and party:find("_party.ogg", 1, true) and warn and warn:find("_warn.ogg", 1, true) and name and name:find("_name.ogg", 1, true)) then error("the three chimes are the pack's own sounds") end
+    if off then error("a chime with the sound pack off") end
+end)
+try("14.0: roleplay mode dims ((OOC)) and knows a line that is all out of character; merchants you opened speak quietly", function()
+    local out, all = ns.BubbleRoleplayText("Well met. ((brb, door))")
+    if all or not out:find("|cff8a8a8a((brb, door))|r", 1, true) or not out:find("Well met.", 1, true) then error("a line with an OOC part: " .. tostring(out)) end
+    local _, whole = ns.BubbleRoleplayText("((lag, sorry))  ")
+    if not whole then error("a line that is all OOC") end
+    local same, none = ns.BubbleRoleplayText("Just words (here)")
+    if same ~= "Just words (here)" or none then error("single brackets are not OOC") end
+    local keepOn, keepList, keepQuiet = ns.db.bubbleRoleplay, ns.db.bubbleVendorNames, ns.db.bubbleVendorQuiet
+    local ok, err = pcall(function()
+        ns.db.bubbleRoleplay = false
+        if ns.BubbleRoleplayOn() then error("roleplay mode is one switch") end
+        ns.db.bubbleRoleplay = true
+        if not ns.BubbleRoleplayOn() then error("roleplay mode on") end
+        ns.db.bubbleVendorNames, ns.db.bubbleVendorQuiet = nil, true
+        if ns.BubbleIsVendor("Harlan Sweete") then error("a merchant never opened") end
+        ns.BubbleRememberVendor("Harlan Sweete")
+        if not ns.BubbleIsVendor("Harlan Sweete") then error("a merchant you opened") end
+        for i = 1, 230 do ns.BubbleRememberVendor("Vendor" .. i) end
+        if #ns.db.bubbleVendorNames ~= 200 or ns.BubbleIsVendor("Harlan Sweete") or not ns.BubbleIsVendor("Vendor230") then error("two hundred kept, the newest") end
+        ns.db.bubbleVendorQuiet = false
+        if ns.BubbleIsVendor("Vendor230") then error("the switch off") end
+    end)
+    ns.db.bubbleRoleplay, ns.db.bubbleVendorNames, ns.db.bubbleVendorQuiet = keepOn, keepList, keepQuiet
+    if not ok then error(err) end
+end)
+try("14.0: your group's emotes, far party lines, nearby guildmates, your own emotes and whispers become notes on their own switches", function()
+    local keys = { "speechNotes", "bubbleGroupNotes", "bubbleMyEmotes", "bubbleWhisperPeek", "streamerMode", "calmMode" }
+    local keep = {}
+    for _, k in ipairs(keys) do keep[k] = ns.db[k] end
+    local keepQuiet, keepShow = ns.quietOn, ns.showcasing
+    local ok, err = pcall(function()
+        ns.quietOn, ns.showcasing = false, nil
+        for _, k in ipairs(keys) do ns.db[k] = false end
+        ns.SpeechNoteClear()
+        local ctx = { me = "Me", group = true, guildmate = true, near = true, partyBubbles = true }
+        if ns.BubbleGroupNote("EMOTE", "Lyra-Realm", "dances.", ctx) then error("an emote note with the switch off") end
+        ns.db.bubbleGroupNotes = true
+        local e = ns.BubbleGroupNote("EMOTE", "Lyra-Realm", "dances.", ctx)
+        if not e or e.kind ~= "emote" or e.text ~= "Lyra dances." or e.noTab ~= true or e.over ~= "Lyra" or e.switch ~= "bubbleGroupNotes" then error("a group member's /e") end
+        if ns.BubbleGroupNote("EMOTE", "Stranger", "dances.", { me = "Me", group = false }) then error("a stranger's emote") end
+        local t = ns.BubbleGroupNote("TEXT_EMOTE", "Lyra", "Lyra waves at you.", ctx)
+        if not t or t.text ~= "Lyra waves at you." then error("a /wave keeps its own sentence") end
+        if ns.BubbleGroupNote("PARTY", "Sela", "ready", ctx) then error("a party line the game shows as a bubble") end
+        local far = ns.BubbleGroupNote("PARTY", "Sela", "ready", { me = "Me", near = false, partyBubbles = true })
+        if not far or far.kind ~= "party" or far.name ~= "Sela" then error("a far party line") end
+        if not ns.BubbleGroupNote("PARTY_LEADER", "Sela", "go", { me = "Me", near = true, partyBubbles = false }) then error("party bubbles off: a note") end
+        if ns.BubbleGroupNote("GUILD", "Tarn", "hi", { me = "Me", near = false, guildmate = true }) then error("a guild line from far away") end
+        if not ns.BubbleGroupNote("GUILD", "Tarn", "hi", { me = "Me", near = true, guildmate = true }) then error("a guildmate near you") end
+        if ns.BubbleGroupNote("SAY", "Tarn", "hi", ctx) then error("a say line has its own bubble") end
+        if ns.BubbleGroupNote("PARTY", "Me", "mine", { me = "Me", near = false }) then error("your own party line") end
+        if ns.BubbleGroupNote("EMOTE", "Me", "bows.", ctx) then error("your own emote with bubbleMyEmotes off") end
+        ns.db.bubbleMyEmotes = true
+        local m = ns.BubbleGroupNote("EMOTE", "Me", "bows.", ctx)
+        if not m or m.overMe ~= true or m.text ~= "Me bows." or m.switch ~= "bubbleMyEmotes" then error("your own emote over you") end
+        if ns.BubbleWhisperNote("Jaina", "psst") then error("a whisper note with the switch off") end
+        ns.db.bubbleWhisperPeek = true
+        local w = ns.BubbleWhisperNote("Jaina-Realm", string.rep("long words ", 20))
+        if not w or w.dim ~= true or w.over ~= "Jaina" or #w.text > 100 then error("a short, dimmed whisper over the sender") end
+        ns.db.streamerMode = true
+        if ns.BubbleWhisperNote("Jaina", "psst") then error("a whisper note in Streamer mode") end
+        ns.db.streamerMode = false
+        -- speech notes themselves are off: a note with its own switch on still goes in, one without does not
+        if not ns.SpeechNotesLive() then error("a note switch keeps the notes alive") end
+        if not ns.SpeechNotePush(e) then error("a note on its own switch") end
+        if ns.SpeechNotePush({ kind = "roll", name = "A", text = "x" }) then error("a plain note with speechNotes off") end
+        if ns.SpeechNoteStep(ns.SpeechNoteQueue()[1].at, false) ~= 1 then error("the note shows") end
+        ns.quietOn = true
+        if ns.SpeechNotePush(w) then error("Quiet mode: no notes") end
+    end)
+    ns.SpeechNoteClear()
+    for _, k in ipairs(keys) do ns.db[k] = keep[k] end
+    ns.quietOn, ns.showcasing = keepQuiet, keepShow
+    if not ok then error(err) end
+end)
+try("14.0: a note over someone stands on their nameplate only when it is theirs and not kept from add-ons", function()
+    local keepNP, keepName = env.C_NamePlate, env.UnitName
+    local function Plate(token, forbidden, shown)
+        return { namePlateUnitToken = token, IsForbidden = function() return forbidden end, IsVisible = function() return shown end }
+    end
+    local locked, hidden, good = Plate("nameplate1", true, true), Plate("nameplate2", false, false), Plate("nameplate3", false, true)
+    local names = { nameplate1 = "Lyra", nameplate2 = "Lyra", nameplate3 = "Lyra", player = "Me" }
+    env.UnitName = function(u) return names[u] end
+    env.C_NamePlate = { GetNamePlates = function() return { locked, hidden, good } end, GetNamePlateForUnit = function() return nil end }
+    local ok, err = pcall(function()
+        if ns.SpeechNotePlateFor("Lyra") ~= good then error("the usable, shown plate with that name") end
+        if ns.SpeechNotePlateFor("Sela") then error("nobody of that name") end
+        if ns.SpeechNotePlateFor("Me") then error("your own plate when the game shows none") end
+        names.nameplate3 = "Tarn"
+        if ns.SpeechNotePlateFor("Lyra") then error("a plate reused for someone else") end
+    end)
+    env.C_NamePlate, env.UnitName = keepNP, keepName
+    if not ok then error(err) end
+end)
+try("14.0: chimes for a party line, a raid warning and your name: through the sound pack, one a line, each now and then", function()
+    local keepC, keepS, keepQ, keepCQ, keepHC = ns.db.bubbleChimes, ns.db.soundPack, ns.quietOn, ns.db.bubbleCombatQuiet, ns.db.bubbleHideCombat
+    local ok, err = pcall(function()
+        ns.quietOn, ns.db.bubbleCombatQuiet, ns.db.bubbleHideCombat = false, true, false
+        ns.BubbleChimeForget()
+        ns.db.bubbleChimes, ns.db.soundPack = true, false
+        if ns.BubbleChimeFor("PARTY", "hi", "Sela", "Me", 100) then error("no sound pack, no chime") end
+        ns.db.soundPack = true
+        if ns.BubbleChimeFor("PARTY", "hi", "Sela", "Me", 100) ~= "party" then error("a party line") end
+        if ns.BubbleChimeFor("PARTY", "again", "Sela", "Me", 103) then error("a second party chime too soon") end
+        if ns.BubbleChimeFor("PARTY", "later", "Sela", "Me", 109) ~= "party" then error("the party chime after its gap") end
+        if ns.BubbleChimeFor("RAID_WARNING", "Move!", "Borin", "Me", 110) ~= "warn" then error("a raid warning") end
+        if ns.BubbleChimeFor("SAY", "hey me, look", "Borin", "Me", 111) ~= "name" then error("your name") end
+        if ns.BubbleChimeFor("SAY", "hey meadow", "Borin", "Me", 200) then error("your name inside another word") end
+        if ns.BubbleChimeFor("PARTY", "me too", "Me", "Me", 300) then error("your own line") end
+        if ns.BubbleChimeFor("WHISPER", "Me?", "Borin", "Me", 400) then error("a whisper has the game's own sound") end
+        if ns.BubbleChimeFor("PARTY", "pull", "Sela", "Me", 500, true) then error("in a fight while bubbles step back: no party chime") end
+        if ns.BubbleChimeFor("RAID_WARNING", "Spread", "Borin", "Me", 500, true) ~= "warn" then error("a raid warning in a fight") end
+        ns.quietOn = true
+        if ns.BubbleChimeFor("RAID_WARNING", "x", "Borin", "Me", 900) then error("Quiet mode") end
+        ns.quietOn = false
+        ns.db.bubbleChimes = false
+        if ns.BubbleChimeFor("RAID_WARNING", "x", "Borin", "Me", 1000) then error("the switch off") end
+    end)
+    ns.BubbleChimeForget()
+    ns.db.bubbleChimes, ns.db.soundPack, ns.quietOn, ns.db.bubbleCombatQuiet, ns.db.bubbleHideCombat = keepC, keepS, keepQ, keepCQ, keepHC
+    if not ok then error(err) end
+end)
+try("14.0: bubble lines are read aloud only with that switch and spoken alerts on; names stay out in Streamer mode", function()
+    local keep = { ns.db.bubbleSpeak, ns.db.speakAlerts, ns.db.readDialog, ns.db.streamerMode }
+    local keepQ = ns.quietOn
+    local ok, err = pcall(function()
+        ns.quietOn = false
+        ns.db.bubbleSpeak, ns.db.speakAlerts, ns.db.readDialog, ns.db.streamerMode = true, false, false, false
+        if ns.BubbleSpeakText("Lyra", "Hello there", "SAY", "Me") then error("spoken alerts and reading aloud are off") end
+        ns.db.speakAlerts = true
+        if ns.BubbleSpeakText("Lyra", "Hello there", "SAY", "Me") ~= "Lyra: Hello there" then error("the name and the line") end
+        if ns.BubbleSpeakText("Lyra", "Hi ((afk soon))", "SAY", "Me") ~= "Lyra: Hi " then error("out of character parts are not read") end
+        if ns.BubbleSpeakText("Me", "my own", "SAY", "Me") then error("your own line") end
+        if ns.BubbleSpeakText("Lyra", "Lyra waves.", "TEXT_EMOTE", "Me") ~= "Lyra waves." then error("an emote is read as it is") end
+        if ns.BubbleSpeakText("Lyra", "|cffff0000|Hitem:1|h[Sword]|h|r for sale", "SAY", "Me") ~= "Lyra: [Sword] for sale" then error("links read as their words") end
+        ns.db.streamerMode = true
+        if ns.BubbleSpeakText("Lyra", "Hello there", "SAY", "Me") ~= "Hello there" then error("Streamer mode: the words only") end
+        ns.db.bubbleSpeak = false
+        if ns.BubbleSpeakText("Lyra", "Hello there", "SAY", "Me") then error("the switch off") end
+    end)
+    ns.db.bubbleSpeak, ns.db.speakAlerts, ns.db.readDialog, ns.db.streamerMode = keep[1], keep[2], keep[3], keep[4]
+    ns.quietOn = keepQ
+    if not ok then error(err) end
+end)
+try("14.0: a quest giver's bubble on parchment with dark words, and a shout-out sparkles over the person", function()
+    local r, g, b = ns.BubbleParchmentInk()
+    if not (r < 0.4 and g < 0.4 and b < 0.4) then error("the ink is dark") end
+    local found
+    for _, s in ipairs(ns.BUBBLE_SAMPLES) do if s.kind == "MONSTER_SAY" and s.quest then found = s end end
+    if not found then error("a quest giver among the test bubbles") end
+    local line = "%s has earned the achievement |cffffff00|Hachievement:6:x|h[Level 10]|h|r!"
+    local a = ns.SpeechNoteParse("CHAT_MSG_GUILD_ACHIEVEMENT", line, "Bob-Realm")
+    if not a or a.sparkle ~= true or a.over ~= "Bob" then error("an achievement note sparkles over its earner") end
+end)
 try("14.0: a bubble in another alphabet is known, and uses the game's font family where our lettering lacks it", function()
     if type(ns.BubbleAlphabet) ~= "function" then error("no ns.BubbleAlphabet") end
     if ns.BubbleAlphabet("hello there") ~= nil then error("Latin is not another alphabet") end
@@ -12937,7 +13304,7 @@ try("14.0: every game window on the list has a skinner, and running one twice on
     if type(ns.GAME_WINDOWS) ~= "table" or type(ns.GameWindowSkin) ~= "function" or type(ns.GameWindowSkinner) ~= "function" then error("no list of game windows") end
     local want = { "achievements", "calendar", "calendarDialogs", "friends", "guildInvite", "sideDressUp", "popups", "stackSplit", "iconPickers",
                    "score", "queuePopups", "queueStatus", "readyCheck", "friendToast", "durability", "vehicleSeats", "chatFrames", "chatEditBox",
-                   "combatLogBar", "errors", "raidWarnings", "tooltipHeading", "tickbox", "slider", "dropdown", "grip" }
+                   "combatLogBar", "errors", "raidWarnings", "tooltipHeading", "tickbox", "slider", "dropdown", "grip", "alertToasts", "levelUpBanner" }
     for _, key in ipairs(want) do
         if type(ns.GameWindowSkinner(key)) ~= "function" then error(key .. ": no skinner registered") end
     end
@@ -13918,7 +14285,7 @@ end)
 try("14.0: why this theme is on: one answer for the holiday, the rules, the place, this character and your choice, one order of precedence, and the conflicts between them", function()
     if type(ns.ThemeReason) ~= "function" or type(ns.ThemeOutranked) ~= "function" then error("no ns:ThemeReason") end
     local order = table.concat(ns.THEME_SOURCES, ",")
-    if order ~= "season,rule,place,char,own" then error("the order of precedence: " .. order) end
+    if order ~= "lock,season,rule,place,char,own" then error("the order of precedence: " .. order) end      -- (14.0: lock, Theme lock in raids)
     local fam = ns.style or "FANTASY"
     local same = {}
     for _, key in ipairs(ns.themeOrder) do
@@ -14381,6 +14748,109 @@ try("14.0: Starcut gap ideas: quest item, map stops, prices, tabs, tick boxes, r
     for _, n in ipairs(names or {}) do rawset(env, n, nil) end
     ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.starcutMinimap = keep[1], keep[2], keep[3], keep[4]
     ns:ApplyStarcutControls(true)
+    if not ok then error(err, 0) end
+end)
+try("14.0: Starcut final gaps: chat tabs, tracker header, micro menu, category icons, planner stops, cast flash and shatter, aura pop and warning, timings, memory, guide tip", function()
+    local keep = { ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.starcutMotion, ns.db.contrastArrow, ns.db.starcutButtons, env.InCombatLockdown }
+    local function back()
+        ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.starcutMotion, ns.db.contrastArrow, ns.db.starcutButtons = keep[1], keep[2], keep[3], keep[4], keep[5], keep[6]
+        env.InCombatLockdown = keep[7]
+        ns:ApplyStarcutControls(true)
+    end
+    local ok, err = pcall(function()
+        ns.db.ufStyle, ns.db.starcutFramesOnly, ns.db.starcutControls, ns.db.contrastArrow, ns.db.starcutButtons = "STARCUT", false, true, false, nil
+        ns:ApplyStarcutControls()
+        -- (16, 17) a chat tab and the tracker's header on pointed plates; the open tab's rim in the accent
+        local tab = CreateFrame("Button")
+        local text = tab:CreateFontString()
+        ns:StarcutChatTab(tab, text)
+        local plate = rawget(tab, "scPlate")
+        if type(plate) ~= "table" or plate.on ~= true then error("the chat tab has no plate") end
+        if ns.StarcutChatTabPick(tab, true) ~= true or plate.picked ~= true or ns.StarcutChatTabPick(tab, false) ~= false then error("the open tab") end
+        if ns.StarcutChatTabPick(CreateFrame("Button"), true) ~= nil then error("a tab with no plate") end
+        local header = CreateFrame("Button")
+        if type(ns:StarcutTrackerHeader(header)) ~= "table" or rawget(header, "scPlate").on ~= true then error("the tracker's header has no plate") end
+        -- (79) the game's menu buttons: only the plates are told apart, by their pictures' names
+        local function Tex(host, atlas) local t = host:CreateTexture(); rawset(t, "GetAtlas", function() return atlas end); return t end
+        if ns.StarcutMicroPart(Tex(tab, "UI-HUD-MicroMenu-ButtonBG-Up")) ~= "plate" or ns.StarcutMicroPart(Tex(tab, "UI-HUD-MicroMenu-HighlightAlert")) ~= "alert"
+            or ns.StarcutMicroPart(Tex(tab, "UI-HUD-MicroMenu-Achievements-Up")) ~= nil then error("the menu buttons' pictures") end
+        local mb, bare = CreateFrame("Button"), CreateFrame("Button")
+        local regions = { Tex(mb, "UI-HUD-MicroMenu-ButtonBG-Up"), Tex(mb, "UI-HUD-MicroMenu-HighlightAlert"), Tex(mb, "UI-HUD-MicroMenu-Questlog-Up") }
+        rawset(mb, "GetRegions", function() return unpack(regions) end)
+        rawset(mb, "IsProtected", function() return false end)
+        rawset(bare, "GetRegions", function() return Tex(bare, "something-else") end)
+        rawset(bare, "IsProtected", function() return false end)
+        local micro = { GetChildren = function() return mb, bare end }
+        if ns:StarcutMicroMenu(micro) ~= 1 or ns:StarcutMicroMenu(micro) ~= 0 then error("the menu buttons: each once, and only with a plate") end
+        local d = rawget(mb, "scMicro")
+        if not d or #d.plates ~= 1 or #d.alerts ~= 1 or rawget(mb, "scMicroOn") ~= true then error("the menu button is not in a diamond") end
+        -- (241) a category's icon in a diamond
+        local cat = CreateFrame("Button")
+        local icon = cat:CreateTexture()
+        rawset(icon, "IsShown", function() return true end)
+        ns:StarcutCatIcon(cat, icon)
+        if rawget(cat, "scIconOn") ~= true or rawget(cat, "scIconRing") == nil then error("the category icon is not in a diamond") end
+        -- (234, 235) the planner's stops by their kind
+        if ns.StarcutStopRole("fly") ~= "@light" or ns.StarcutStopRole("vendor") ~= "@accent2" or ns.StarcutStopRole("train") ~= "@accent2" or ns.StarcutStopRole("goto") ~= "@accent" or ns.StarcutStopRole(nil) ~= "@accent" then error("stop colors") end
+        local stop = cat:CreateTexture()
+        if ns.StarcutStopPaint(stop, "learnflight") ~= "@light" or rawget(stop, "scStopKind") ~= "learnflight" then error("a flight stop") end
+        ns.db.contrastArrow = true
+        if ns.StarcutStopPaint(stop, "vendor") ~= nil then error("the high-contrast route keeps its own color") end
+        ns.db.contrastArrow = false
+        -- (131, 132) the cast bar: whole or not, where the pieces go, and none with motion off
+        if not ns.CastEndedWhole(false, false, nil, true) or ns.CastEndedWhole(false, false, nil, false) then error("a cast's end") end
+        if not ns.CastEndedWhole(true, false, 0.1, false) or ns.CastEndedWhole(true, false, 2, true) or ns.CastEndedWhole(true, true, 0, true) then error("a channel's end") end
+        if #ns.STARCUT_SHARDS ~= 6 then error("six pieces") end
+        for i = 1, 6 do
+            local dx, dy, deg, ox = ns.CastShardMove(i, 260)
+            local left = i <= 3
+            if (left and (dx >= 0 or deg <= 0 or ox >= 0)) or (not left and (dx <= 0 or deg >= 0 or ox <= 0)) or dy >= 0 then error("piece " .. i .. " goes the wrong way") end
+        end
+        if ns.CastShardMove(7, 260) ~= 0 then error("a piece that is not there") end
+        local listed = false
+        for _, n in ipairs(ns.STARCUT_TEXTURES) do if n == "bar_shards" then listed = true end end
+        if not listed then error("bar_shards is not in the Starcut check") end
+        ns.db.starcutMotion = false
+        if ns.CastFxWanted(1000) then error("an effect with Starcut animations off") end
+        ns.db.starcutMotion = keep[4]
+        -- (128) which auras are new: none in a row's first round, then only the ones not there before
+        ns.StarcutAuraForget("SmokeRow")
+        if ns.StarcutAuraRound("SmokeRow") ~= false or ns.StarcutAuraNew("SmokeRow", { auraInstanceID = 1 }) then error("a row's first round pops") end
+        ns.StarcutAuraRound("SmokeRow")
+        if ns.StarcutAuraNew("SmokeRow", { auraInstanceID = 1 }) or not ns.StarcutAuraNew("SmokeRow", { auraInstanceID = 2 }) then error("which aura is new") end
+        if ns.StarcutAuraNew("SmokeRow", { auraInstanceID = "x" }) or ns.StarcutAuraNew("NoRow", { auraInstanceID = 3 }) then error("an aura with no number, or no row") end
+        ns.StarcutAuraForget("SmokeRow")
+        if ns.StarcutAuraPop(CreateFrame("Button")) ~= false then error("a pop on a button that is not an aura") end
+        -- (129) the warning: only from a readable time, blinking only when it may
+        if ns.StarcutAuraLeft({ expirationTime = 110, duration = 30 }, 100) ~= 10 or ns.StarcutAuraLeft({ expirationTime = 0, duration = 0 }, 100) ~= nil then error("time left") end
+        if ns.StarcutAuraWarn(3, true, true) ~= 1 or ns.StarcutAuraWarn(3, false, true) ~= 0 or ns.StarcutAuraWarn(3, false, false) ~= 1 then error("the blink") end
+        if ns.StarcutAuraWarn(9, true, false) ~= 0 or ns.StarcutAuraWarn(nil, true, false) ~= 0 then error("a warning too soon, or with no time") end
+        if type(ns.StarcutAuraWarnTick(100)) ~= "number" then error("the warning's tick") end
+        -- (296) the time by kind, with a clock that moves one millisecond a look
+        local t = 0
+        local parts, slow = ns.StarcutTimeParts(function() t = t + 1; return t end)
+        if type(parts) ~= "table" or #parts < 2 or type(slow) ~= "table" or #slow > 3 then error("the time by kind") end
+        for _, e in ipairs(parts) do if e.n > 0 and e.ms <= 0 then error(e.kind .. " took no time") end end
+        if ns.StarcutTimeParts(nil) ~= nil then error("a time with no clock") end
+        local lines = ns.StarcutTimeText({ { kind = "window", n = 2, ms = 1.5 }, { kind = "bars", n = 0, ms = 0 } }, { { name = "SomeWindow", ms = 0.5 } })
+        if #lines ~= 2 or not lines[1]:find("1.5", 1, true) or lines[1]:find(ns:Tr("bars"), 1, true) or not lines[2]:find("SomeWindow", 1, true) then error("the time's lines") end
+        -- (297) the memory: pieces counted, measured only out of a fight
+        local pieces, made = ns:StarcutMemoryCheck()
+        if type(pieces) ~= "number" or pieces < 1 or (made ~= nil and made < 0) then error("the memory check") end
+        if type(ns:StarcutMemoryLine()) ~= "string" then error("the memory line") end
+        env.InCombatLockdown = function() return true end
+        local _, madeInFight = ns:StarcutMemoryCheck()
+        local fightLines = ns:StarcutTimeLines()
+        env.InCombatLockdown = keep[7]
+        if madeInFight ~= nil or #fightLines ~= 0 then error("measured in a fight") end
+        -- (197) the guide panel's tip, once a guide is at its end
+        if type(ns.StarcutGuideTip({ 1, 2 }, 3, 1)) ~= "string" or ns.StarcutGuideTip({ 1, 2 }, 2, 1) ~= nil then error("the guide's tip") end
+        -- switched off: the plates and diamonds go
+        ns.db.starcutControls = false
+        ns:ApplyStarcutControls()
+        if plate.on ~= false or rawget(mb, "scMicroOn") ~= false or rawget(cat, "scIconOn") ~= false or ns.StarcutStopRole("fly") ~= "@accent" then error("switched off: a plate or a diamond stayed") end
+    end)
+    back()
     if not ok then error(err, 0) end
 end)
 try("14.0: window chrome by family: radius per theme, soft sky corners, spacing and titles, tabs, handles, empty lists, scroll shadows, close fade, screen tint, raid plate", function()

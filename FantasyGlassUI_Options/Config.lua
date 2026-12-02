@@ -422,6 +422,7 @@ local function Build()
             b.icon:SetSize(16, 16)
             b.icon:SetPoint("LEFT", 12, 0)
             b.icon:Hide()
+            if ns.StarcutCatIcon then ns:StarcutCatIcon(b, b.icon) end      -- (14.0, Starcut idea 241: the icon in a diamond)
         end
         b.text = b:CreateFontString(nil, "OVERLAY")
         ns:Font(b.text, size >= 36 and 14 or 13)
@@ -448,6 +449,7 @@ local function Build()
             ns:Paint(b.text, "SetTextColor", on and "text" or "dim")
             if b.icon then ns:Paint(b.icon, "SetVertexColor", on and "text" or "dim") end
             if ns.StarcutPick then ns:StarcutPick(b, on) end           -- (14.0, Starcut: a gem beside the page you are on)
+            if b.icon and ns.StarcutCatIcon then ns:StarcutCatIcon(b, b.icon) end
         end
         list[i] = b
         return b

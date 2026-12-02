@@ -1,6 +1,6 @@
 # Fantasy Glass UI
 
-A complete interface in one add-on for **WoW Forever**: unit frames, action bars, raid frames, nameplates, bags, quests, minimap, chat and every one of the game's own windows, in one look you choose from 116 glass, fantasy and celestial themes.
+A complete interface in one add-on for **WoW Forever**: unit frames, action bars, raid frames, nameplates, bags, quests, minimap, chat and every one of the game's own windows, in one look you choose from 186 glass, fantasy and celestial themes.
 
 **Current version: 13.0.0.** [Download on CurseForge](https://www.curseforge.com/wow/addons/fantasy-glass-ui).
 

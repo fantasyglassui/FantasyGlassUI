@@ -22,14 +22,14 @@ print(f'PASS {len(keys)} completion-interface labels × {len(langs)} locales (pr
 # Consolidation labels, validated independently of the earlier completion block.
 consolidation_keys = ['Extensions', 'All tools', 'Favorites', 'Recently used', 'More tools', 'Right-click to toggle favorite', 'Gameplay overview', 'Character progression', 'Compare profiles', 'Group overview', 'Gameplay history', 'Guide revisions', 'Guide revision', 'Guide validation', 'No structural warnings', 'Invalid guide', 'No guide steps', 'Guide too large to validate', 'Invalid guide step', 'Turn-in before recorded acceptance', 'Preference saved', 'Invalid input', 'Local data export', 'Estimated inventory value', 'Unpriced units', 'Manual ledger cash flow', 'Open Tools in settings. Right-click a tool to save a favorite; find it again on Home.', 'Daily snapshots; unavailable values are not zero.', 'Choose a profile to compare with the current profile.', 'Local structure only; server quest prerequisites are not verified.', 'Current readable roster only; no new social history is stored.', 'Click to copy a revision. No live guide is overwritten.']
 for lang in langs:
-    block = text.rsplit("local L = ns.locales."+lang+"\n",1)[1].split("\nend",1)[0]
+    block = "\n".join(re.findall(r"local L\s*=\s*ns\.locales\."+lang+r"\n(.*?)\nend", text, re.S))   # (every block of this language, not only the last)
     for k in consolidation_keys: assert "["+json.dumps(k,ensure_ascii=False)+"]" in block, (lang,k)
 print(f"PASS {len(consolidation_keys)} consolidation strings × {len(langs)} locales (presence, not native review)")
 
 # Final hardening labels (presence, not native linguistic or visual validation).
 final_keys = ['Support report', 'Client build', 'Active jobs', 'Event subscriptions', 'Observed events', 'Callback error groups', 'Pooled rows', 'Copy sanitized report', 'Aggregate diagnostics only. Review before sharing.', 'Character progression summary', 'Rested experience', 'Gold change (copper)', 'Archived week', 'Preview history compaction', 'Apply compaction', 'Daily records to summarize', 'Daily records retained', 'Undo last compaction', 'Only the selected character; one undo record is kept.', 'Observed daily snapshots only.', 'Quest prerequisite hints', 'Possible missing prerequisite', 'Alternative quests', 'Quest prerequisite data unavailable', 'Existing tool windows', 'Open a tool first. Only addon-owned list windows can be edited.', 'Click to edit window', 'Right-click to preview fade', 'Redo', 'Fantasy Rule Studio — alerts only', 'Rule ID', 'Source: bags / fps / gold', 'Operator: lt / le / gt / ge / eq', 'Threshold', 'Cooldown seconds', 'Alert message', 'Rules require explicit enablement.', 'Save rule', 'Rule saved. Enable via /fgui fg15 enable rules.']
 for lang in langs:
-    block = text.rsplit("local L = ns.locales."+lang+"\n",1)[1].split("\nend",1)[0]
+    block = "\n".join(re.findall(r"local L\s*=\s*ns\.locales\."+lang+r"\n(.*?)\nend", text, re.S))   # (every block of this language, not only the last)
     for k in final_keys: assert "["+json.dumps(k,ensure_ascii=False)+"]" in block,(lang,k)
 print(f"PASS {len(final_keys)} final hardening labels × {len(langs)} locales")
 

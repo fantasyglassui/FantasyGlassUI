@@ -1,6 +1,7 @@
 # Run from anywhere; requires Python 3 and system Lua shared library.
 import ctypes as C, ctypes.util, os, pathlib
 root=pathlib.Path(__file__).resolve().parents[2]; os.chdir(root)
+os.environ.pop("FGUI_LINE_HITS", None)  # full matrix in the normal regression run
 # CI installs pinned Lupa; local environments can use the system Lua shared library.
 try:
     from lupa import LuaRuntime

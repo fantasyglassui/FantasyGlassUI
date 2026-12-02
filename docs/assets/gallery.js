@@ -148,3 +148,11 @@
   if (first) sel.value = first.getAttribute("data-card");
   FG.ready(redraw);
 })();
+
+// (14.0) The theme contest: this month's prompt is the reader's month, as with the theme of the month.
+(function () {
+  var all = document.querySelectorAll(".contest-prompt");
+  if (!all.length) return;
+  var m = ("0" + (new Date().getMonth() + 1)).slice(-2), mine = document.querySelector('.contest-prompt[data-m="' + m + '"]');
+  if (mine) all.forEach(function (p) { p.hidden = p !== mine; });
+})();

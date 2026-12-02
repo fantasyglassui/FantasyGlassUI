@@ -17,7 +17,7 @@ local _, ns = ...
 --           window is built; never with a high-contrast theme on.
 local type, pairs, ipairs, pcall, math, tostring = type, pairs, ipairs, pcall, math, tostring
 
-local function Mix(a, b, k) return { a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k } end
+local Mix = ns.ThemeMix
 local function Contrast(a, b) return ns.LooksContrast(a, b) end
 local function Copy(c) return { c[1], c[2], c[3] } end
 function ns.SecondAccentOn() return ns.db ~= nil and ns.db.secondAccent == true end
@@ -36,6 +36,17 @@ function ns.SecondAccentColor(accent2, bg, text, vision, night)
     for _ = 1, 16 do
         if Contrast(c, bg) >= 4.5 then break end
         c = Mix(c, text, 0.15)
+    end
+    if Contrast(c, bg) < 4.5 then
+        local black, white = { 0, 0, 0 }, { 1, 1, 1 }
+        local target = Contrast(black, bg) > Contrast(white, bg) and black or white
+        -- Blend only as far as required rather than flattening the designed accent.
+        local lo, hi = 0, 1
+        for _ = 1, 12 do
+            local mid = (lo + hi) / 2
+            if Contrast(Mix(c, target, mid), bg) >= 4.5 then hi = mid else lo = mid end
+        end
+        c = Mix(c, target, hi)
     end
     return c
 end
@@ -149,24 +160,21 @@ end
 
 -- The look for a theme: its palette worked out as BuildPalette does, its accent and partner, the second
 -- accent and the header band; color-blind-safe and night mode as the theme in use would be.
-function ns.WindowThemeLook(key)
-    local t = ns.themes and ns.themes[key]
-    local base = t and ns:ThemeColors(key)
+local function BuildWindowLook(key, t, base, vision, night, secondOn, a2)
     if not base then return nil end
     local bg, text = Copy(base.bg), Copy(base.text)
     local dim = t.dim and Copy(t.dim) or Mix(text, bg, 0.25)
     local faint = t.faint and Copy(t.faint) or Mix(text, bg, 0.45)
     local border, plate = Copy(base.border), Copy(base.plate)
     local accent = Copy(base.accent or { 1, 0.82, 0.4 })
-    local vision, night = Vision(), ns.db and ns.db.nightMode
     if vision and ns.SafeAccent then accent = { ns.SafeAccent(accent[1], accent[2], accent[3], vision) } end
     if night and ns.NIGHT then
         accent = Scaled(accent, ns.NIGHT.accent); border = Scaled(border, ns.NIGHT.border)
         text, dim, faint = Scaled(text, ns.NIGHT.text), Scaled(dim, ns.NIGHT.text), Scaled(faint, ns.NIGHT.text)
     end
-    local a2 = ns.Accent2Color(key, t.accent, accent)
+    a2 = a2 or ns.Accent2Color(key, t.accent, accent)
     local second = accent
-    if ns.SecondAccentOn() then second = ns.SecondAccentColor(a2, bg, text, vision, night) end
+    if secondOn then second = ns.SecondAccentColor(a2, bg, text, vision, night) end
     local light = t.light and Copy(t.light) or Copy(text)
     local look = {
         palette = true,
@@ -184,13 +192,46 @@ function ns.WindowThemeLook(key)
     return look
 end
 
+-- Public previews still return a fresh look. Internal applied looks may be reused.
+function ns.WindowThemeLook(key)
+    local t = ns.themes and ns.themes[key]
+    return BuildWindowLook(key, t, t and ns:ThemeColors(key), Vision(), ns.db and ns.db.nightMode, ns.SecondAccentOn())
+end
+local lookCache, lookCacheCount = {}, 0
+local function CachedWindowLook(key)
+    local t = ns.themes and ns.themes[key]
+    local base = t and ns:ThemeColors(key)
+    if not base then return nil end
+    local vision, night, secondOn = Vision(), ns.db and ns.db.nightMode, ns.SecondAccentOn()
+    local accent = Copy(base.accent or { 1, 0.82, 0.4 })
+    if vision and ns.SafeAccent then accent = { ns.SafeAccent(accent[1], accent[2], accent[3], vision) } end
+    if night and ns.NIGHT then accent = Scaled(accent, ns.NIGHT.accent) end
+    local a2 = ns.Accent2Color(key, t.accent, accent)
+    local values = { tostring(t.style), tostring(vision), tostring(night), tostring(secondOn), tostring(ns.HEADER_LIFT[t.style or "GLASS"]) }
+    for _, c in ipairs({ base.bg, base.text, base.border, base.plate, base.btn or base.text, base.accent or accent,
+        t.dim or {}, t.faint or {}, t.rim or {}, t.light or {}, accent, a2 }) do
+        for i = 1, 3 do values[#values + 1] = c[i] and ("%.17g"):format(c[i]) or "-" end
+    end
+    for _, k in ipairs({ "accent", "text", "border" }) do values[#values + 1] = tostring(ns.NIGHT and ns.NIGHT[k]) end
+    local signature = table.concat(values, ":")
+    local old = lookCache[key]
+    if old and old.signature == signature then return old.look end
+    local look = BuildWindowLook(key, t, base, vision, night, secondOn, a2)
+    if not old then
+        if lookCacheCount >= 16 then lookCache, lookCacheCount = {}, 0 end
+        lookCacheCount = lookCacheCount + 1
+    end
+    lookCache[key] = { signature = signature, look = look }
+    return look
+end
+ns.CachedWindowThemeLook = CachedWindowLook
 local marked = setmetatable({}, { __mode = "k" })           -- frame -> slot
 local function LookName(key) return "windowTheme:" .. key end
 local function Wear(frame, slot)
     local key = ns.WindowThemeFor(slot)
     local name = key and LookName(key) or nil
     if key then
-        local ok, look = pcall(ns.WindowThemeLook, key)
+        local ok, look = pcall(CachedWindowLook, key)
         if ok and look then ns.LOOKS[name] = look else name = nil end
     end
     local was = rawget(frame, "suiLook")

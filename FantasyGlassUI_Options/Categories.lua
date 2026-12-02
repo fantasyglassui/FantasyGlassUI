@@ -395,8 +395,8 @@ end
 local PLACE = {
     ["Look and themes › Game windows"] = { "windows", "spellbook", "characterWindow", "moveWindows", "toolWindowsTheme", "rounded", "themeChrome", "modalTint", "barTexture", "combatTextFont", "snapPanels" },
     ["Accessibility › Seeing"] = { "cursorRing", "colorblindAccent" },
-    ["Look and themes › Themes"] = { "nightMode", "themeFonts", "themeNumbers", "glassFrost", "themeMotion", "themeDetails", "headerLift", "secondAccent", "themeQuality" },      -- (14.0)
-    ["Look and themes › Theme rules"] = { "themeOfWeek" },                                                                                           -- (14.0)
+    ["Look and themes › Themes"] = { "nightMode", "themeFonts", "themeNumbers", "glassFrost", "themeMotion", "themeDetails", "headerLift", "secondAccent", "themeQuality", "glassWorldTint", "headingCaps" },      -- (14.0)
+    ["Look and themes › Theme rules"] = { "themeOfWeek", "themeRaidLock" },                                                                                           -- (14.0)
     ["Accessibility › Hearing"] = { "captions" },
     ["Accessibility › Focus and calm"] = { "quietErrors" },
     ["Look and themes › Sounds and notifications"] = { "toasts", "versionNotice", "questSounds", "loginSplash", "loginLine" },
@@ -437,7 +437,9 @@ local PLACE = {
     ["Chat and people › Chat bubbles"] = { "chatBubbles", "bubbleNames", "bubbleClassName", "bubbleShapes", "bubbleMotion", "bubbleMood", "bubbleEmoteIcons", "bubbleEmoteSoft", "bubbleOwnBar", "bubbleThreads", "bubblePortraits",
                                           "bubbleNameGlow", "bubbleKeywords", "bubbleCalls", "bubbleFriends", "bubbleTarget", "bubbleMarkers", "bubbleQuest", "bubbleLanguage", "bubbleLetters", "bubbleShorthand",
                                           "bubbleQuietRepeats", "bubbleRepeatCount", "bubbleBossBig", "bubbleFold", "bubbleIgnored", "bubbleHideRaid", "bubbleHideCity",
-                                          "bubbleSound", "bubbleParty", "bubbleClicks", "speechNotes" },
+                                          "bubbleSound", "bubbleParty", "bubbleClicks", "speechNotes",
+                                          "bubbleGroupNotes", "bubbleWhisperPeek", "bubbleMyEmotes", "bubbleChimes", "bubbleRoleplay",   -- (14.0)
+                                          "bubbleVendorQuiet", "bubbleOutline", "bubbleSpeak" },
     ["Chat and people › Whispers and invites"] = { "whisperWindow", "chatNames", "autoInvite", "whisperInvite", "whisperInviteAll", "declineDuels" },
     ["Chat and people › Player tooltips"] = { "playerTips", "tipTitle", "tipRealm", "tipGuild", "tipGuildRank", "tipLevel", "tipFaction", "tipPvP", "tipHealthBar", "tipTarget", "tipRole", "tipFriend", "tipHealth", "tipCombatHide" },
     ["Chat and people › People"] = { "friendColors", "playerNotes", "recentMates", "groupNotices", "guildNotices" },

@@ -224,6 +224,12 @@ local function FindLook(obj, memo)
     for i = 1, n do memo[walked[i]] = (gi and i <= gi) and found or key; walked[i] = nil end
     return found
 end
+-- (14.0) Is this under one of the game's windows (a name not ours, or marked as the game's)?
+function ns.UnderGameFrame(obj)
+    if type(obj) ~= "table" then return false end
+    local ok, key = pcall(FindLook, obj)
+    return ok and key == "game"
+end
 function ns:SetLook(frame, name)
     if type(frame) ~= "table" then return end
     frame.suiLook = name or nil
@@ -277,6 +283,7 @@ function ns:Font(fs, size, title)
     if rawget(fs, "suiFamily") then return end              -- (a language name drawn with the game's font family)
     local face, flags = FaceOf(fs, title)
     fs:SetFont(face, size * (ns.fontScale or 1), flags)
+    if title and ns.HeadingCapsHook then ns.HeadingCapsHook(fs) end      -- (14.0) headings in capitals (headingCaps, ThemeLooks.lua)
     if fs.SetShadowOffset then
         local r, g, b, a, x, y = 0, 0, 0, 0.9, 1, -1
         if ns.ShadowFor then r, g, b, a, x, y = ns.ShadowFor(fs)              -- (14.0) a light theme: a pale shadow under dark words
@@ -654,7 +661,7 @@ local cornerTex = setmetatable({}, { __mode = "k" })
 -- 14.0 (idea 11): each Fantasy theme's material, the grain under its panels (all the same brightness, so the
 -- theme's grain strength holds). Leather (panel.tga) for the rest.
 local MATERIAL = {
-    wood   = { "OAK", "ROSEWOOD", "AUTUMN", "LIBRARY", "COSY", "TAUREN", "WESTFALL", "DEADMINES", "BIRCHWOOD" },
+    wood   = { "OAK", "ROSEWOOD", "AUTUMN", "LIBRARY", "COSY", "TAUREN", "WESTFALL", "DEADMINES", "BIRCHWOOD", "WARMLIGHT" },
     stone  = { "SAND", "ASHEN", "DARK", "ONYX", "BLACKROCK", "MOLTENCORE", "ONYXIA", "TANARIS", "AHNQIRAJ", "ZULGURUB", "HUMAN", "DWARF", "ORC", "SCARLETMON", "STRATHOLME", "ULDAMAN", "MARBLEHALL" },
     metal  = { "FORGE", "STEEL", "TITAN", "MOLTEN", "LIGHTFORGED", "BLOOD", "VERDIGRIS", "IRONFORGE", "ALLIANCE", "HORDE", "GNOMEREGAN" },
     bark   = { "FOREST", "DREAM", "JUNGLE", "FEL", "UNGORO", "STRANGLETHORN", "TROLL", "HINTERLANDS" },
@@ -866,6 +873,7 @@ local function DressGlass(frame, plain)
     if not round then ns:Outline(frame, -1, 0, 0, 0, 0.45, "BACKGROUND") end
     ns:Shadow(frame, plain and 5 or 9, plain and 0.28 or 0.40)
     if ns.GlassFrost then ns.GlassFrost(frame, side) end                -- (14.0) the frosted sides (ThemeLooks.lua)
+    if ns.GlassTint then pcall(ns.GlassTint, frame) end                 -- (14.0) the world seen through the pane, tinted (glassWorldTint)
     if not plain and ns.GlassMotion then ns.GlassMotion(frame) end      -- (14.0) a glint along the top now and then
     if not plain and ns.GlassPane then pcall(ns.GlassPane, ns, frame) end    -- (14.0) stained or crystal glass, on a few themes
 end
@@ -1947,7 +1955,7 @@ function ns.SoundPackFile(kit)
 end
 -- (14.0) a sound of the pack that stands in for no game sound, by its own kind ("yell": a yell or a boss's line in a
 -- chat bubble). Nothing with the pack off. Returns true when it played.
-local PACK_OWN = { yell = true }
+local PACK_OWN = { yell = true, party = true, warn = true, name = true }   -- (14.0, bubble idea 28: the chimes for a party line, a raid warning, your name)
 function ns.SoundPackOwn(kind)
     if not (ns.db and ns.db.soundPack) or not PACK_OWN[kind] then return nil end
     return ns.MEDIA .. "sounds\\" .. (PACK_FAMILY[ns.style] or "glass") .. "_" .. kind .. ".ogg"
@@ -5274,4 +5282,41 @@ function ns.StarcutCounts()
     for _ in pairs(scButtons) do buttons = buttons + 1 end
     for _ in pairs(scWindows) do windows = windows + 1 end
     return bars, buttons, windows
+end
+-- (14.0, Starcut idea 296) How long each kind takes to be drawn again, with `clock` (milliseconds, as debugprofilestop):
+-- { { kind = "window", n = 12, ms = 0.8 }, ... } for the bars, the buttons and each kind of window (a window, a
+-- tooltip ...), slowest first, and the slowest windows by name ({ name = ..., ms = ... }, at most three). Each is drawn
+-- as it is now (nothing changes); nil without a clock.
+function ns.StarcutTimeParts(clock)
+    if type(clock) ~= "function" then return nil end
+    local on = ns.StarcutOn()
+    local out, byKind, slow = {}, {}, {}
+    local function Now() local ok, t = pcall(clock); return (ok and type(t) == "number") and t or nil end
+    local function Entry(kind)
+        local e = byKind[kind]
+        if not e then e = { kind = kind, n = 0, ms = 0 }; byKind[kind] = e; out[#out + 1] = e end
+        return e
+    end
+    local function One(e, fn, obj, arg)
+        local t0 = Now()
+        pcall(fn, obj, arg)
+        local t1 = Now()
+        e.n = e.n + 1
+        local ms = (t0 and t1) and math.max(0, t1 - t0) or 0
+        e.ms = e.ms + ms
+        return ms
+    end
+    local e = Entry("bars")
+    for bar, glow in pairs(scBars) do One(e, ScApplyOne, bar, glow) end
+    e = Entry("buttons")
+    for btn in pairs(scButtons) do One(e, FacetApply, btn, on) end
+    for frame, w in pairs(scWindows) do
+        local ms = One(Entry(type(w.kind) == "string" and w.kind or "window"), WindowApply, frame, on)
+        local name = ns.StarcutWindowName(frame)
+        if name and w.kind ~= "tip" then slow[#slow + 1] = { name = name, ms = ms } end
+    end
+    table.sort(out, function(a, b) if a.ms ~= b.ms then return a.ms > b.ms end return a.kind < b.kind end)
+    table.sort(slow, function(a, b) if a.ms ~= b.ms then return a.ms > b.ms end return a.name < b.name end)
+    for i = #slow, 4, -1 do slow[i] = nil end
+    return out, slow
 end

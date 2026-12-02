@@ -314,6 +314,35 @@ local function AlertToast(frame)
 end
 
 ------------------------------------------------------------------------------------------
+-- (14.0, theme idea 170) The level-up banner. On this client the game's event toasts (EventToastManagerFrame)
+-- carry "You have reached level N" and the other big banners: their dark band takes the theme's panel color,
+-- the gold lines above and below it the accent, and the words the theme's heading face at the game's own size
+-- and color. Met as each toast shows (DisplayToast, hooked, where the client has it). Nothing is shown, hidden
+-- or moved, and the game's own animation is left as it is.
+------------------------------------------------------------------------------------------
+local TOAST_WORDS = { "Title", "SubTitle", "Description", "Text" }
+function ns.LevelUpFace(fs)
+    if type(fs) ~= "table" or not fs.GetFont or not fs.SetFont or not ns.TITLEFONT then return false end
+    local ok, _, size, flags = pcall(fs.GetFont, fs)
+    if not ok or type(size) ~= "number" or ns:IsSecret(size) or size <= 0 then return false end
+    return pcall(fs.SetFont, fs, ns.TITLEFONT, size, flags or "")
+end
+local function LevelUpToast(toast)
+    if type(toast) ~= "table" then return end
+    for _, k in ipairs(TOAST_WORDS) do ns.LevelUpFace(toast[k]) end
+end
+local function LevelUpBanner(frame)
+    Tint(frame.BlackBG, "@bg", 0.8)
+    Tint(frame.GLine, "@accent", 1)
+    Tint(frame.GLine2, "@accent", 1)
+    LevelUpToast(frame.currentDisplayingToast)
+    if hooksecurefunc and type(frame.DisplayToast) == "function" and not frame.suiLevelUpHook then
+        frame.suiLevelUpHook = true
+        pcall(hooksecurefunc, frame, "DisplayToast", function(self) pcall(LevelUpToast, self.currentDisplayingToast) end)
+    end
+end
+
+------------------------------------------------------------------------------------------
 -- The list.
 ------------------------------------------------------------------------------------------
 local CALENDAR_ART = { "TopLeftTexture", "TopMiddleTexture", "TopRightTexture", "LeftTopTexture", "LeftMiddleTexture", "LeftBottomTexture",
@@ -411,6 +440,8 @@ ns.GAME_WINDOWS = {
       end },
     -- (14.0) The game's alert toasts: the theme's tint on their background.
     { key = "alertToasts", ideas = "279", widget = true, skin = AlertToast },
+    -- (14.0) The level-up banner and the game's other event toasts.
+    { key = "levelUpBanner", ideas = "170", frames = { "EventToastManagerFrame" }, skin = LevelUpBanner },
     -- Tooltips: the heading plate (their border already takes the item's quality color: Tooltip.lua).
     { key = "tooltipHeading", ideas = "276", frames = { "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2" }, skin = TipHeader },
     -- The small controls, wherever a window holds them.

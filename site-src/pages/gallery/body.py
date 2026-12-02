@@ -5,7 +5,8 @@
 # (14.0) Also, from media.json: the theme of the month (by month, static: the build shows this month's, script.js the
 # reader's), Starcut cuts on the cards, an image card of any theme (drawn in the browser), the pictures (each an
 # illustration until a screenshot from the game is put in its place), Starcut on and off, the videos (Coming soon
-# until a link is given), and why there is no voting here.
+# until a link is given), and why there is no voting here. (14.0) The theme contest (a prompt each month, winners
+# marked in gallery.json), and a link to the contrast of every theme (/contrast/).
 import datetime, json, os, re, sys, urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -82,6 +83,7 @@ GUIDE = '''  <section class="gal-guide" id="guide" aria-labelledby="h-guide">
           <li>[[No twins: two themes of one family must not be taken for each other.]]</li>
         </ul>
         <p>[[Each card above shows its two numbers, and <a href="{{url:themes}}#maker">the theme maker</a> shows yours as you pick the colors.]]</p>
+        <p>[[The numbers of every theme that comes with the add-on are on <a href="/contrast/">one page</a>, in a table to sort.]]</p>
       </div>
       <div>
         <h3>[[Name it]]</h3>
@@ -107,6 +109,64 @@ def builtin():
 
 def media():
     return json.load(open(os.path.join(HERE, "media.json"), encoding="utf-8"))
+
+
+# (14.0, theme idea 99) the theme contest: a prompt for each month (media.json "contest"), entries shared on Discord,
+# and the owner adds the winner to gallery.json with "contest": "YYYY-MM". Static: no server, no voting.
+def winner_month(t):
+    m = t.get("contest")
+    if m is None: return None
+    if not (isinstance(m, str) and re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", m)):
+        raise SystemExit(f"pages/gallery/gallery.json: {t.get('name')!r}: \"contest\" must be the month it won, as YYYY-MM, not {m!r}")
+    return m
+
+
+def prompt_of(month, lang_T):
+    p = media().get("contest", {}).get(month[-2:])
+    if not p: raise SystemExit(f"pages/gallery/media.json: no contest prompt for month {month[-2:]}")
+    return lang_T(p["prompt"])
+
+
+def winner_badge(ctx, t):
+    m = winner_month(t)
+    if not m: return ""
+    return f'<p class="gal-win"><span class="gal-badge">[[Contest winner]]</span> {ctx.esc(m)} · {ctx.esc(prompt_of(m, ctx.T))}</p>'
+
+
+def contest_html(ctx, all_gallery):
+    e, now = ctx.esc, datetime.date.today().strftime("%m")
+    prompts = media().get("contest", {})
+    if sorted(prompts) != ["%02d" % i for i in range(1, 13)]: raise SystemExit("pages/gallery/media.json: \"contest\" needs a prompt for each month, 01 to 12")
+    shown = "".join(f'<p class="contest-prompt" data-m="{m}"{"" if m == now else " hidden"}>{e(ctx.T(v["prompt"]))}</p>' for m, v in sorted(prompts.items()))
+    wins = sorted(((winner_month(t), t) for t in all_gallery if winner_month(t)), key=lambda x: x[0], reverse=True)
+    if wins:
+        won = "<ul class=\"contest-wins\">" + "".join(f'<li><a href="#gal-{i}">{e(t["name"])}</a> · {e(t["by"])} · {e(m)} · {e(prompt_of(m, ctx.T))}</li>' for m, t in wins for i in [all_gallery.index(t)]) + "</ul>"
+    else:
+        won = "<p class=\"contest-none\">[[No winners yet: the first contest is this month's.]]</p>"
+    return f'''  <section class="gal-contest" id="contest" aria-labelledby="h-contest">
+    <h2 id="h-contest">[[Theme contest]]</h2>
+    <p class="lede">[[Every month a prompt, and a theme made for it by you. Make one, share its code on Discord, and the one we pick joins this gallery.]]</p>
+    <div class="contest-now">
+      <p class="eyebrow">[[This month's prompt]]</p>
+{shown}
+    </div>
+    <div class="gal-cols">
+      <div>
+        <h3>[[How it works]]</h3>
+        <ol>
+          <li>[[Make a theme for the prompt in <a href="/themes/#maker">the theme maker</a> or in the game.]]</li>
+          <li>[[Post its code in <b>#themes</b> on Discord before the month ends, and say it is for the contest.]]</li>
+          <li>[[Early the next month we pick one entry by hand and add it to this gallery with a Contest winner badge, under the name you gave.]]</li>
+        </ol>
+        <p><a class="btn" href="{{{{discord}}}}">[[Enter on Discord]]</a></p>
+        <p class="gal-fine">[[There is no server and no voting here, so nothing is sent from this page: the entries are on Discord, and the pick is made by hand.]]</p>
+      </div>
+      <div>
+        <h3>[[Winners]]</h3>
+        {won}
+      </div>
+    </div>
+  </section>'''
 
 
 def slug(t):                                    # as slug() in pages/themes/script.js
@@ -235,11 +295,11 @@ def body(ctx):
         code = code_of(t)
         link = ctx.url("themes") + "?code=" + urllib.parse.quote(code, safe="") + "#maker"
         e = ctx.esc
-        cards.append(f'''    <article class="gal card" data-f="{e(t["family"])}" style="--p:{e(t["panel"])};--r:{e(t["rim"])};--a:{e(t["accent"])}">
+        cards.append(f'''    <article class="gal card{" won" if winner_month(t) else ""}" id="gal-{i}" data-f="{e(t["family"])}" style="--p:{e(t["panel"])};--r:{e(t["rim"])};--a:{e(t["accent"])}">
       <div class="gal-pane sc-{e(t["family"].lower())}" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">{e(t["name"])}</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div></div>
       <h2>{e(t["name"])}</h2>
       <p class="gal-by">[[By]] {e(t["by"])} · {ctx.T(t["family"])}</p>
-      <p class="gal-note">{e(ctx.T(t["note"]))}</p>
+      {winner_badge(ctx, t)}<p class="gal-note">{e(ctx.T(t["note"]))}</p>
       <p class="gal-check">{e(check)}</p>
       <label class="gal-code"><span class="sr">[[Theme code]]</span><input type="text" readonly value="{e(code)}" id="gal-code-{i}"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-{i}">[[Copy the code]]</button> <a class="btn line small" href="{e(link)}">[[Try it in the maker]]</a> <a class="btn line small" href="#card" data-card="g:{i}">[[Make an image card]]</a></p>
@@ -250,13 +310,14 @@ def body(ctx):
   <p class="lede">[[Themes made by players and by us, to copy into your game. Each one is a short code: nothing is downloaded.]]</p>
   <p class="start">[[In the game: <code>/fgui look</code>, then Your own theme, and paste the code.]]</p>
   <p class="start">[[Dashboard layouts and animations for the Studio have a page of their own: <a href="/marketplace/">Studio layouts</a>.]]</p>
-  <p class="start gal-jump"><a href="#month">[[Theme of the month]]</a> · <a href="#card">[[An image card of a theme]]</a> · <a href="#pictures">[[Pictures]]</a> · <a href="#video">[[Videos]]</a> · <a href="#join">[[Join in]]</a></p>
+  <p class="start gal-jump"><a href="#month">[[Theme of the month]]</a> · <a href="#contest">[[Theme contest]]</a> · <a href="#card">[[An image card of a theme]]</a> · <a href="#pictures">[[Pictures]]</a> · <a href="#video">[[Videos]]</a> · <a href="#join">[[Join in]]</a></p>
 </div>
 <div class="wrap gal-wrap">
   <section class="gal-month" id="month" aria-labelledby="h-month">
     <h2 id="h-month">[[Theme of the month]]</h2>
 {month_cards(ctx, all_builtin)}
   </section>
+{contest_html(ctx, all_themes)}
   <div class="gal-tools">
     <div class="filters" id="gal-fam" role="group" aria-label="[[Theme family]]">{chips}</div>
     <p class="count" id="gal-count" aria-live="polite" data-n="{len(all_themes)}">{ctx.F("%d themes", len(all_themes))}</p>

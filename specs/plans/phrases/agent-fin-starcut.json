@@ -1,0 +1,11 @@
+{
+ "bars": ["Leisten", "barres", "barras", "полосы", "barras", "barre", "바", "条"],
+ "buttons": ["Tasten", "boutons", "botones", "кнопки", "botões", "pulsanti", "버튼", "按钮"],
+ "windows": ["Fenster", "fenêtres", "ventanas", "окна", "janelas", "finestre", "창", "窗口"],
+ "tooltips": ["Tooltips", "infobulles", "descripciones emergentes", "подсказки", "dicas", "tooltip", "툴팁", "鼠标提示"],
+ "By kind: %s.": ["Nach Art: %s.", "Par type : %s.", "Por tipo: %s.", "По видам: %s.", "Por tipo: %s.", "Per tipo: %s.", "종류별: %s.", "按类别：%s。"],
+ "Slowest windows: %s.": ["Langsamste Fenster: %s.", "Fenêtres les plus lentes : %s.", "Ventanas más lentas: %s.", "Самые медленные окна: %s.", "Janelas mais lentas: %s.", "Finestre più lente: %s.", "가장 느린 창: %s.", "最慢的窗口：%s。"],
+ "Starcut is on %d pieces. Its memory is measured only out of a fight.": ["Starcut ist an %d Teilen. Sein Speicher wird nur außerhalb des Kampfes gemessen.", "Starcut est sur %d éléments. Sa mémoire n'est mesurée que hors combat.", "Starcut está en %d piezas. Su memoria solo se mide fuera de combate.", "Starcut используется на %d элементах. Память измеряется только вне боя.", "O Starcut está em %d peças. A memória dele só é medida fora de combate.", "Starcut è su %d elementi. La sua memoria si misura solo fuori dal combattimento.", "Starcut이 요소 %d개에 적용되어 있습니다. 메모리는 전투 중이 아닐 때만 잽니다.", "Starcut 用于 %d 个部件。它的内存只在战斗外测量。"],
+ "Starcut memory: %d pieces; drawing them all again left %.1f KB to clear.": ["Starcut-Speicher: %d Teile; alle neu zu zeichnen hat %.1f KB zum Aufräumen hinterlassen.", "Mémoire de Starcut : %d éléments ; tout redessiner a laissé %.1f Ko à libérer.", "Memoria de Starcut: %d piezas; volver a dibujarlas todas dejó %.1f KB por liberar.", "Память Starcut: элементов — %d; полная перерисовка оставила %.1f КБ на очистку.", "Memória do Starcut: %d peças; redesenhar todas deixou %.1f KB para liberar.", "Memoria di Starcut: %d elementi; ridisegnarli tutti ha lasciato %.1f KB da liberare.", "Starcut 메모리: 요소 %d개, 모두 다시 그리고 나니 정리할 것이 %.1f KB 남았습니다.", "Starcut 内存：%d 个部件；全部重绘后留下 %.1f KB 待回收。"],
+ "The add-on holds %.0f KB in all.": ["Das Addon belegt insgesamt %.0f KB.", "L'addon occupe %.0f Ko en tout.", "El addon ocupa %.0f KB en total.", "Аддон занимает всего %.0f КБ.", "O addon ocupa %.0f KB no total.", "L'addon occupa %.0f KB in tutto.", "애드온 전체가 %.0f KB를 씁니다.", "插件总共占用 %.0f KB。"]
+}

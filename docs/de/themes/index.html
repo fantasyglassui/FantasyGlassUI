@@ -131,6 +131,25 @@
 @media (max-width: 520px) { .mk-colors { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) { .chosen { grid-template-columns: minmax(0, 1fr); gap: 16px; } .chosen .mini { height: 140px; } }
 .tcommunity { margin: 18px 0 0; color: var(--dim); }
+/* (14.0, Starcut idea 293) the maker's preview with Starcut: the family's corner cut (as on the gallery's cards), the
+   rim along the cut, and a gem set in the top rim; the switch under the buttons turns it off */
+.sc-demo { --k: 22px; position: relative; padding-top: 22px; }
+.sc-frame { padding: 2px; background: var(--r); clip-path: var(--shape); }
+.sc-frame .mini { clip-path: var(--shape); }
+.sc-glass { --shape: polygon(var(--k) 0, calc(100% - var(--k)) 0, 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, var(--k) 100%, 0 calc(100% - var(--k)), 0 var(--k)); }
+.sc-celestial { --shape: polygon(var(--k) 0, calc(100% - var(--k)) 0, calc(100% - var(--k) * .35) calc(var(--k) * .12), calc(100% - var(--k) * .12) calc(var(--k) * .35), 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--k) * .12) calc(100% - var(--k) * .35), calc(100% - var(--k) * .35) calc(100% - var(--k) * .12), calc(100% - var(--k)) 100%, var(--k) 100%, calc(var(--k) * .35) calc(100% - var(--k) * .12), calc(var(--k) * .12) calc(100% - var(--k) * .35), 0 calc(100% - var(--k)), 0 var(--k), calc(var(--k) * .12) calc(var(--k) * .35), calc(var(--k) * .35) calc(var(--k) * .12)); }
+.sc-fantasy { --s: calc(var(--k) / 2); --shape: polygon(var(--k) 0, calc(100% - var(--k)) 0, calc(100% - var(--k)) var(--s), calc(100% - var(--s)) var(--s), calc(100% - var(--s)) var(--k), 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--s)) calc(100% - var(--k)), calc(100% - var(--s)) calc(100% - var(--s)), calc(100% - var(--k)) calc(100% - var(--s)), calc(100% - var(--k)) 100%, var(--k) 100%, var(--k) calc(100% - var(--s)), var(--s) calc(100% - var(--s)), var(--s) calc(100% - var(--k)), 0 calc(100% - var(--k)), 0 var(--k), var(--s) var(--k), var(--s) var(--s), var(--k) var(--s)); }
+.sc-gem { position: absolute; top: 0; right: 54px; width: 32px; height: 45px; filter: drop-shadow(0 0 6px var(--a)); }
+.mk-sc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
+.mk-sc .count { margin: 0; flex: 1 1 260px; }
+.mk-sc .chip[aria-checked="true"] { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
+/* (14.0, theme idea 186) a theme from a picture */
+.mk-pic { display: grid; gap: 6px; padding-top: 4px; }
+.mk-pic-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+#mkimgview { height: 48px; width: auto; max-width: 96px; border: 1px solid var(--edge); image-rendering: pixelated; }
+#mkimgview[hidden] { display: none; }
+.mk-pic .count { margin: 0; }
+.mk-private { color: var(--dim); }
 </style>
 </head>
 <body>
@@ -156,7 +175,7 @@
     <div class="wrap">
       <header>
         <div class="eyebrow">Themen</div>
-        <h1>183 Themen in drei Familien</h1>
+        <h1>186 Themen in drei Familien</h1>
         <p class="lede">Glas sind durchsichtige Scheiben mit hellem Oberrand. Fantasy sind massive Tafeln mit dunklem Rand, Maserung und goldenen Ecken. Himmel ist ein bewegter Nachthimmel mit Sternen, einer zarten Milchstraße und einem echten Sternbild auf großen Fenstern. Jede Familie hat ein Thema in deiner Klassenfarbe, und aus drei Farben machst du dein eigenes. Klick ein Thema an, um es größer zu sehen. Durchsuche alle auf einmal, ordne sie nach Farbe oder stell zwei nebeneinander.</p>
       </header>
       <div class="chosen card" id="chosen" aria-live="polite"></div>
@@ -171,8 +190,9 @@
       <div class="filters" id="tfilters" role="group" aria-label="Themenfamilie"></div>
       <div class="filters" id="tgroup" role="group" aria-label="Themen anordnen"></div>
       <div id="gallery"></div>
-      <button class="btn line more" type="button" id="tmore">Show all 183 themes</button>
+      <button class="btn line more" type="button" id="tmore">Show all 186 themes</button>
       <p class="tcommunity">Mehr von Spielern: <a href="/de/gallery/#month">das Thema des Monats</a>, <a href="/de/gallery/">ihre Themengalerie</a>, <a href="/de/gallery/#card">eine Bildkarte von jedem Thema</a> und <a href="https://discord.gg/qeSMwQWyPR">#themes auf Discord</a>.</p>
+      <p class="tcommunity">Wie gut lässt sich jedes Thema lesen? <a href="/de/contrast/">Der Kontrast jedes Themas</a>, gemessen und in einer Tabelle zum Sortieren.</p>
     </div>
   </section>
 
@@ -190,6 +210,10 @@
             <button class="btn" type="button" id="mkwear">Auf dieser Seite tragen</button>
             <button class="btn line" type="button" id="mkrandom">Überrasch mich</button>
           </div>
+          <div class="mk-sc">
+            <button class="chip cut" type="button" id="mksc" role="switch" aria-checked="true">Starcut an</button>
+            <p class="count">Starcut schleift die Ecken des Fensters wie einen Edelstein und setzt einen Edelstein in seinen Rand, wie im Spiel: <code>/fgui</code>, Fenster und Leisten, Starcut.</p>
+          </div>
         </div>
         <div class="mk-form card">
           <label class="mk-row"><span>Name</span><input class="field" id="mkname" type="text" maxlength="24" value="My theme" autocomplete="off"></label>
@@ -200,6 +224,15 @@
             <label class="mk-color"><input type="color" id="mkaccent" value="#f0c66b"><span><b>Akzent</b><small id="mkaccenthex"></small></span></label>
           </div>
           <p class="count mk-check" id="mkcheck" aria-live="polite"></p>
+          <div class="mk-pic">
+            <div class="mk-pic-row">
+              <button class="btn line" type="button" id="mkimgbtn">Thema aus einem Bild machen</button>
+              <input type="file" id="mkimg" accept="image/*" hidden>
+              <canvas id="mkimgview" width="64" height="64" role="img" aria-label="Das Bild, das du gewählt hast, verkleinert" hidden></canvas>
+            </div>
+            <p class="count" id="mkimgmsg" aria-live="polite"></p>
+            <p class="count mk-private">Dein Browser liest das Bild hier auf deinem eigenen Computer, um die Farben zu wählen. Nichts wird hochgeladen oder irgendwohin geschickt.</p>
+          </div>
           <label class="mk-row"><span>Code für das Spiel</span><textarea class="code" id="mkcode" rows="3" readonly spellcheck="false"></textarea></label>
           <div class="cta"><button class="btn" type="button" id="mkcopy">Code kopieren</button><button class="btn line" type="button" id="mklink">Link dazu kopieren</button></div>
           <p class="count" id="mkshare">Gefällt dir dein Thema? Teile den Code in <b>#themes</b> auf <a href="https://discord.gg/qeSMwQWyPR" target="_blank" rel="noopener">unserem Discord</a>.</p>
@@ -234,14 +267,14 @@
     </div>
     <div class="foot-row">
       <span>Kontakt: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>Version <b>13.5.23</b></span><span class="sep" aria-hidden="true">·</span><span>Aktualisiert am <time datetime="2026-11-30">2026-11-30</time></span><span class="sep" aria-hidden="true">·</span><span>Geprüft mit WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Quellcode</a></span></p>
+      <p class="status"><span>Version <b>14.0.0</b></span><span class="sep" aria-hidden="true">·</span><span>Aktualisiert am <time datetime="2026-11-30">2026-11-30</time></span><span class="sep" aria-hidden="true">·</span><span>Geprüft mit WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Quellcode</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="Sprache"><ul><li><a href="/themes/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/themes/" hreflang="de" lang="de" data-code="de" aria-current="true">Deutsch</a></li><li><a href="/fr/themes/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/themes/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/themes/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/themes/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/themes/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/themes/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/themes/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
     <p class="trnote">Diese Seite wurde ohne Prüfung durch Muttersprachler übersetzt. Korrekturen sind willkommen.</p>
   </div>
 </footer>
 <script src="/assets/site.js?v=2dd8abee61" defer></script>
-<script src="/assets/data.js?v=157909d67e" defer></script>
-<script src="/assets/themes.js?v=d89fbfc7f1" defer></script>
+<script src="/assets/data.js?v=bddd471432" defer></script>
+<script src="/assets/themes.js?v=28acf0c5cf" defer></script>
 </body>
 </html>

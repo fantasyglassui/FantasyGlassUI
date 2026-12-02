@@ -16,7 +16,8 @@
 #   python3 tests/starcut_scales.py              checks
 #   python3 tests/starcut_scales.py --update     keeps the drawings as they are now (after a change on purpose)
 #   python3 tests/starcut_scales.py --out DIR    also writes the drawings, eight times larger, one sheet per cut
-# Not in any gate: run it after changing the cut art or how Skin.lua places it. Needs numpy, Pillow and lua5.1.
+# Run by pytest (tests/test_addon.py, test_starcut_scales), not by the release gate; run it after changing the cut
+# art or how Skin.lua places it. Needs numpy, Pillow and lua5.1 (pytest skips it without them).
 import hashlib, importlib.util, json, math, os, re, shutil, subprocess, sys
 import numpy as np
 from PIL import Image

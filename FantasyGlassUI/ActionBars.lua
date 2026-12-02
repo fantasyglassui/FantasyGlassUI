@@ -677,6 +677,8 @@ ns:NewModule("microMenu", function()
     local micro, bagsBar = _G.MicroMenu, _G.BagsBar
     -- (14.0, Starcut idea 80) the game's bag bar, wherever it shows, has its bags cut like bag slots
     if mode ~= "HIDE" and ns.StarcutBagBar then pcall(ns.StarcutBagBar, ns) end
+    -- (14.0, Starcut idea 79) and its menu buttons stand in diamonds
+    if mode ~= "HIDE" and ns.StarcutMicroMenu then pcall(ns.StarcutMicroMenu, ns, micro) end
 
     if mode == "SHOW" then return end
     if mode == "HOVER" or mode == "DIM" then

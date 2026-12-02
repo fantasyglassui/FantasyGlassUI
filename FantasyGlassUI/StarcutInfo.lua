@@ -312,6 +312,170 @@ function ns:ApplyStarcutAuras()
     return n
 end
 ns:OnFrameStyle(function() for b in pairs(auraButtons) do pcall(AuraApply, b) end end)
+function ns.StarcutAuraCount() local n = 0; for _ in pairs(auraButtons) do n = n + 1 end return n end   -- (14.0: the memory check)
+
+-- (14.0, Starcut ideas 128 and 129) Your own buffs and debuffs (the rows of Auras.lua) under Starcut:
+--   a new one pops   a soft light the shape of the cut icon grows out of it and fades, once (the game's animation)
+--   one running out  its cut rim turns to the warning color in its last ns.STARCUT_AURA_TIME.warn seconds, and
+--                    blinks while motion is allowed (not with "Safe flashing"; steady otherwise)
+-- The time left may be hidden from add-ons in a fight. It is never worked out then: the game itself turns its own
+-- clock for that aura into the rim's strength through a curve (C_UnitAuras.GetAuraDuration and
+-- EvaluateRemainingDuration), and only for an aura already known to run out (its length was readable before);
+-- where the game cannot, the rim stays as it is. The pop keeps to Starcut's motion and its budget of animations
+-- starting at once; nothing new is seen in the first moment a row is shown, or just after a loading screen.
+ns.STARCUT_AURA_TIME = { warn = 5, blink = 0.25, pop = 0.40, popScale = 1.55, popAlpha = 0.85 }
+-- Which auras are new: each row's auras of the round before, by the game's own number for each (auraInstanceID).
+local auraRound = {}
+function ns.StarcutAuraRound(group)
+    local g = auraRound[group]
+    if not g then auraRound[group] = { cur = {} }; return false end
+    g.prev, g.cur = g.cur, {}
+    return true
+end
+function ns.StarcutAuraNew(group, a)
+    local g = auraRound[group]
+    local id = type(a) == "table" and a.auraInstanceID
+    if not g or type(id) ~= "number" or Secret(id) then return false end
+    g.cur[id] = true
+    return g.prev ~= nil and not g.prev[id]
+end
+function ns.StarcutAuraForget(group) auraRound[group] = nil end
+-- How long the aura has, as far as can be told without a hidden value: seconds, or nil.
+function ns.StarcutAuraLeft(a, now)
+    if type(a) ~= "table" or type(now) ~= "number" then return nil end
+    local e, d = a.expirationTime, a.duration
+    if Secret(e) or Secret(d) or type(e) ~= "number" or type(d) ~= "number" or d <= 0 or e <= 0 then return nil end
+    return math.max(0, e - now)
+end
+-- The rim's strength for `left` seconds (nil: not known), in a blink's `lit` half or not: 1 warning, 0 none.
+function ns.StarcutAuraWarn(left, lit, blinks)
+    if type(left) ~= "number" or left > ns.STARCUT_AURA_TIME.warn then return 0 end
+    if blinks and not lit then return 0 end
+    return 1
+end
+local function PopFx(b, s)
+    if s.pop == nil then
+        s.pop = false
+        local t = s.layer:CreateTexture(nil, "OVERLAY", nil, 3)
+        t:SetTexture(SC .. "facet_glow")
+        t:SetAllPoints(b)
+        if t.SetBlendMode then t:SetBlendMode("ADD") end
+        t:SetAlpha(0)
+        if not t.CreateAnimationGroup then return nil end
+        local ok, g = pcall(t.CreateAnimationGroup, t)
+        if not ok or not g then return nil end
+        local A = ns.STARCUT_AURA_TIME
+        local fade, grow
+        if not pcall(function()
+            fade = g:CreateAnimation("Alpha"); fade:SetFromAlpha(A.popAlpha); fade:SetToAlpha(0)
+            grow = g:CreateAnimation("Scale")
+            if grow.SetScaleFrom then grow:SetScaleFrom(0.8, 0.8); grow:SetScaleTo(A.popScale, A.popScale)
+            else grow:SetFromScale(0.8, 0.8); grow:SetToScale(A.popScale, A.popScale) end
+            if grow.SetSmoothing then grow:SetSmoothing("OUT") end
+        end) then return nil end
+        s.pop = { tex = t, group = g, parts = { fade, grow } }
+    end
+    return s.pop or nil
+end
+-- A new aura on button `b`: it pops, when it may. True when it played.
+function ns.StarcutAuraPop(b, now)
+    local p = auraButtons[b]
+    local s = p and rawget(b, "scAura")
+    if not (s and s.on and s.layer) then return false end
+    if not (ns.StarcutMotion and ns.StarcutMotion()) then return false end
+    if ns.StarcutBudget and not ns.StarcutBudget(now or GetTime()) then return false end
+    local fx = PopFx(b, s)
+    if not fx then return false end
+    local r, g, bl = 1, 1, 1
+    if type(p.rim) == "table" then r, g, bl = p.rim[1], p.rim[2], p.rim[3]
+    else r, g, bl = ns:Role(type(p.rim) == "string" and p.rim or "@accent") end
+    fx.tex:SetVertexColor(r, g, bl, 1)
+    local T = ns.StarcutTime and ns.StarcutTime(ns.STARCUT_AURA_TIME.pop) or ns.STARCUT_AURA_TIME.pop
+    for _, a in ipairs(fx.parts) do a:SetDuration(T) end
+    pcall(fx.group.Stop, fx.group)
+    local ok = pcall(fx.group.Play, fx.group)
+    b.scPopped = ok
+    return ok
+end
+-- The game's clock for an aura, turned by the game into 1 in its last seconds and 0 before.
+local warnCurve
+local function WarnCurve()
+    if warnCurve == nil then
+        warnCurve = false
+        pcall(function()
+            local c = C_CurveUtil.CreateCurve()
+            if c.SetType and Enum and Enum.LuaCurveType and Enum.LuaCurveType.Step then c:SetType(Enum.LuaCurveType.Step) end
+            c:AddPoint(0, 1); c:AddPoint(ns.STARCUT_AURA_TIME.warn, 0)
+            warnCurve = c
+        end)
+    end
+    return warnCurve or nil
+end
+-- What button `b` holds now (its unit and aura), for the warning rim. `a` nil: nothing to watch.
+local timedIDs, timedCount = {}, 0                           -- auraInstanceID -> true once its length was readable
+local watched = setmetatable({}, { __mode = "k" })
+local warnTicker
+local function WarnTex(b, s)
+    if not s.warn then
+        s.warn = s.layer:CreateTexture(nil, "BORDER", nil, 1)
+        s.warn:SetTexture(SC .. "facet_ring")
+        s.warn:SetPoint("TOPLEFT", b, "TOPLEFT", -1, 1)
+        s.warn:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 1, -1)
+        s.warn:SetAlpha(0)
+    end
+    return s.warn
+end
+local blinkLit = true
+local function WarnOne(b, w, now)
+    local s = rawget(b, "scAura")
+    if not (s and s.on and s.layer and b.IsShown and ns.Yes(b:IsShown())) then if s and s.warn then s.warn:SetAlpha(0) end; return end
+    local t = WarnTex(b, s)
+    t:SetVertexColor(ns:Signal("warn"))
+    local blinks = ns.StarcutMotion and ns.StarcutMotion() and ns:Flashy()
+    local left = ns.StarcutAuraLeft(w.aura, now)
+    if left then t:SetAlpha(ns.StarcutAuraWarn(left, blinkLit, blinks)); return end
+    if not w.timed or (blinks and not blinkLit) then t:SetAlpha(0); return end
+    -- hidden: the game's own clock through the curve (never looked at here), or nothing
+    local curve = WarnCurve()
+    local fn = C_UnitAuras and C_UnitAuras.GetAuraDuration
+    if not (curve and type(fn) == "function" and type(w.id) == "number") or not pcall(function()
+        local d = fn(w.unit, w.id)
+        t:SetAlpha(d:EvaluateRemainingDuration(curve))
+    end) then t:SetAlpha(0) end
+end
+function ns.StarcutAuraWarnTick(now)
+    blinkLit = not blinkLit
+    now = now or GetTime()
+    local n = 0
+    for b, w in pairs(watched) do pcall(WarnOne, b, w, now); n = n + 1 end
+    return n
+end
+function ns.StarcutAuraWatch(b, unit, a)
+    if not auraButtons[b] then return end
+    if type(a) ~= "table" then
+        watched[b] = nil
+        local s = rawget(b, "scAura")
+        if s and s.warn then s.warn:SetAlpha(0) end
+        return
+    end
+    local id = a.auraInstanceID
+    if Secret(id) or type(id) ~= "number" then id = nil end
+    local timed = ns.AuraTimed(a)
+    if id and timed ~= nil and (timedIDs[id] or nil) ~= (timed or nil) then  -- (known now: kept for when it is hidden)
+        if timed and timedCount >= 300 then timedIDs, timedCount = {}, 0 end   -- (a long session: begun again)
+        if timed then timedCount = timedCount + 1 end
+        timedIDs[id] = timed or nil
+    end
+    local w = watched[b] or {}
+    w.unit, w.aura, w.id = unit, a, id
+    w.timed = (timed == true) or (timed == nil and id ~= nil and timedIDs[id] == true)
+    watched[b] = w
+    if not warnTicker and ns.Every then
+        warnTicker = true
+        ns:Every(ns.STARCUT_AURA_TIME.blink, "Starcut aura warning", function() if next(watched) then ns.StarcutAuraWarnTick() end end)
+    end
+    return w.timed
+end
 
 -- One of the game's own buff buttons (Frames.lua restyles them): its icon cut at the corners, and where it
 -- had our box (`want`: it holds something, and is not one of the debuff slots the game shows and hides out
