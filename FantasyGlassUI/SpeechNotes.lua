@@ -26,6 +26,20 @@ local STALE_PEOPLE, STALE_GUIDE = 30, 120                -- seconds a waiting no
 
 local function On() return type(ns.db) == "table" and ns.db.speechNotes == true end
 ns.SpeechNotesOn = On
+-- (14.0, bubble ideas 8, 30 and 36) notes with a switch of their own (BubbleNotesExtra.lua): they show with that
+-- switch on even while speechNotes is off.
+local OWN_SWITCHES = { "bubbleGroupNotes", "bubbleWhisperPeek", "bubbleMyEmotes" }
+local function Live()
+    if On() then return true end
+    if type(ns.db) ~= "table" then return false end
+    for _, k in ipairs(OWN_SWITCHES) do if ns.db[k] == true then return true end end
+    return false
+end
+ns.SpeechNotesLive = Live
+local function Allowed(note)
+    if On() then return true end
+    return type(note.switch) == "string" and type(ns.db) == "table" and ns.db[note.switch] == true
+end
 -- (142) away altogether: Quiet mode and screenshot mode
 local function Away() return ns.quietOn == true or ns.showcasing == true end
 ns.SpeechNotesAway = Away
@@ -109,7 +123,7 @@ function ns.SpeechNoteParse(event, a, b, inGroup)
         if event == "CHAT_MSG_ACHIEVEMENT" and not inGroup then return nil end
         local link = a:match("(|c%x+|Hachievement:.-|h.-|h|r)") or a:match("(|Hachievement:.-|h.-|h)")
         if not link then return nil end
-        return { kind = "achievement", name = Short(b), text = format(ns:Tr("Earned %s"), link) }
+        return { kind = "achievement", name = Short(b), text = format(ns:Tr("Earned %s"), link), sparkle = true, over = Short(b) }   -- (14.0, idea 31)
     end
     return nil
 end
@@ -155,7 +169,8 @@ end
 -- What a note shows
 ------------------------------------------------------------------------------------------
 local KIND_LABEL = { roll = "Roll", loot = "Loot", achievement = "Achievement", level = "Level up", mail = "Mail",
-                     guide = "Guide", planner = "Planner", gold = "Gold", pet = "Pet" }
+                     guide = "Guide", planner = "Planner", gold = "Gold", pet = "Pet",
+                     party = "Party", guild = "Guild", emote = "Emote", whisper = "Whisper" }      -- (14.0, bubble ideas 8, 30, 36)
 -- The small tab above a note: who said it; in Streamer mode, and for the guide mark's notes, what it is.
 function ns.SpeechNoteTab(note)
     if type(note) ~= "table" then return "" end
@@ -243,7 +258,7 @@ end
 -- A new note. False when the switch is off or the notes are away (the caller then says it its usual way).
 function ns.SpeechNotePush(note)
     if type(note) ~= "table" or type(note.text) ~= "string" or note.text == "" or ns:IsSecret(note.text) then return false end
-    if not On() or Away() then return false end
+    if not Allowed(note) or Away() then return false end
     seq = seq + 1
     note.at, note.seq = Now(), seq
     queue[#queue + 1] = note
@@ -253,7 +268,7 @@ end
 -- One step: the ones whose time is over go, and waiting ones come while there is room. `blocked`: in a
 -- fight over the middle of the screen, where nothing new comes. Returns how many show.
 function ns.SpeechNoteStep(now, blocked)
-    if not On() or Away() then ns.SpeechNoteClear(); return 0 end
+    if not Live() or Away() then ns.SpeechNoteClear(); return 0 end
     local life = FADE_IN + Hold() + FADE_OUT
     for i = #shown, 1, -1 do
         if now - (shown[i].started or 0) >= life then Release(shown[i]); table.remove(shown, i) end
@@ -293,7 +308,7 @@ local function BuildSkin(row, style)
         t:SetTexture(ns.FLAT)
         return t
     end
-    local function Lines(target, inset, sub, role, a)        -- four one-pixel lines round a region
+    local function Lines(target, inset, sub, role, a, keep)  -- four one-pixel lines round a region
         for _, def in ipairs({ { "TOPLEFT", "TOPRIGHT", false }, { "BOTTOMLEFT", "BOTTOMRIGHT", false },
                                { "TOPLEFT", "BOTTOMLEFT", true }, { "TOPRIGHT", "BOTTOMRIGHT", true } }) do
             local t = flat(sub)
@@ -303,6 +318,7 @@ local function BuildSkin(row, style)
             end
             if def[3] then t:SetWidth(1) else t:SetHeight(1) end
             ns:Paint(t, "SetVertexColor", role, a)
+            if keep then keep[#keep + 1] = t end
         end
     end
     local function Gradient(t, r, g, b, bottomAlpha, topAlpha, fallback)
@@ -445,17 +461,19 @@ local function BuildSkin(row, style)
     tab:SetPoint("BOTTOMRIGHT", row.name, "BOTTOMRIGHT", 7, -3)
     if round then ns:SliceTexture(tab, "round.tga") else tab:SetTexture(ns.FLAT) end
     ns:Paint(tab, "SetVertexColor", "window", alpha)
+    local tabParts = { tab }                                 -- (14.0) a note with no tab (an emote) hides these
     if round then
         local tabRim = tex(3)
         tabRim:SetAllPoints(tab)
         ns:SliceTexture(tabRim, "round_edge.tga")
         ns:Paint(tabRim, "SetVertexColor", "@border", 1)
+        tabParts[#tabParts + 1] = tabRim
     else
-        if not glass then Lines(tab, -1, 1, "@rim", 0.95) end
-        Lines(tab, 0, 3, "@border", 1)
+        if not glass then Lines(tab, -1, 1, "@rim", 0.95, tabParts) end
+        Lines(tab, 0, 3, "@border", 1, tabParts)
     end
 
-    local skin = { frame = s, glass = glass }
+    local skin = { frame = s, glass = glass, tabParts = tabParts }
     function skin.Retint() for _, fn in ipairs(retint) do pcall(fn) end end
     skin.Retint()
     return skin
@@ -485,6 +503,13 @@ local function Row(i)
     ns:Paint(r.text, "SetTextColor", "text")
     r.name = ns:NewText(r.top, 11, "LEFT", true)
     r.name:SetPoint("BOTTOMLEFT", r, "TOPLEFT", 18, 4)
+    r.sparkle = r.top:CreateTexture(nil, "OVERLAY")          -- (14.0, bubble idea 31) a shout-out's sparkle
+    r.sparkle:SetTexture(ns.MEDIA .. "sparkle.tga")
+    r.sparkle:SetSize(22, 22)
+    r.sparkle:SetPoint("CENTER", r, "TOPRIGHT", -4, -2)
+    if r.sparkle.SetBlendMode then r.sparkle:SetBlendMode("ADD") end
+    ns:Paint(r.sparkle, "SetVertexColor", "@accent", 1)
+    r.sparkle:Hide()
     r:EnableMouse(true)
     r:SetScript("OnMouseUp", function(self)                  -- (a click: it goes now)
         local n = rawget(self, "note")
@@ -541,8 +566,17 @@ local function Fill(row, note)
     ns:Font(row.text, math.max(10, math.min(18, tonumber(ns.db.bubbleFont) or 13)))
     local streaming = ns.Streaming and ns.Streaming() or false
     row.text:SetText(ns.SpeechNoteText(note, streaming and GroupNames() or nil))
-    row.name:SetText(ns.SpeechNoteTab(note))
+    local tabOn = not note.noTab                             -- (14.0, bubble ideas 8 and 36) an emote: no tab
+    row.name:SetText(tabOn and ns.SpeechNoteTab(note) or "")
+    for _, t in ipairs(row.skin and row.skin.tabParts or {}) do t:SetShown(tabOn) end
     if note.guide then ns:Paint(row.name, "SetTextColor", "@accent") else ns:Paint(row.name, "SetTextColor", "text") end
+    ns:Paint(row.text, "SetTextColor", "text")
+    if type(note.rgb) == "table" then                        -- (14.0) the channel's color: on the tab, or on an emote's words
+        local target = tabOn and row.name or row.text
+        ns:Unpaint(target, "SetTextColor")
+        pcall(target.SetTextColor, target, note.rgb[1], note.rgb[2], note.rgb[3])
+    end
+    row.sparkle:SetShown(note.sparkle == true)
     local h = row.text.GetStringHeight and row.text:GetStringHeight()
     if type(h) ~= "number" or ns:IsSecret(h) or h < 10 then h = 14 end
     row.h = math.floor(h + 19.5)
@@ -564,10 +598,49 @@ local function Blocked()
     for _, n in ipairs(shown) do tall = tall + ((type(n.row) == "table" and tonumber(rawget(n.row, "h"))) or 40) + GAP end
     return ns.SpeechNoteInMiddle(left * scale, bottom * scale, W * scale, math.max(tall, 80) * scale, sw, sh)
 end
+-- (14.0, bubble ideas 8, 30, 31 and 36) A note about someone near you stands over their nameplate while it shows
+-- (never one the game keeps from add-ons); otherwise it waits in the stack. Your own emote stands over your own
+-- nameplate, or a little above the middle of the screen, where your character is.
+local function PlateUsable(p)
+    if type(p) ~= "table" or not ns:Usable(p) then return false end
+    local ok, vis = pcall(p.IsVisible, p)
+    return ok and vis == true
+end
+function ns.SpeechNotePlateFor(name)
+    local NP = C_NamePlate
+    if type(name) ~= "string" or name == "" or ns:IsSecret(name) or type(NP) ~= "table" then return nil end
+    if name == UnitNameOf("player") then
+        if type(NP.GetNamePlateForUnit) ~= "function" then return nil end
+        local ok, p = pcall(NP.GetNamePlateForUnit, "player")
+        return (ok and PlateUsable(p)) and p or nil
+    end
+    if type(NP.GetNamePlates) ~= "function" then return nil end
+    local ok, plates = pcall(NP.GetNamePlates)
+    if not ok or type(plates) ~= "table" then return nil end
+    for _, p in ipairs(plates) do
+        local okU, unit = pcall(function()
+            local u = p.namePlateUnitToken
+            if type(u) ~= "string" and type(p.UnitFrame) == "table" then u = p.UnitFrame.unit end
+            return u
+        end)
+        if okU and type(unit) == "string" and not ns:IsSecret(unit) and UnitNameOf(unit) == name and PlateUsable(p) then return p end
+    end
+    return nil
+end
+local function PlateOf(note, now)                            -- (looked for again four times a second: plates are reused)
+    if type(note.over) ~= "string" then return nil end
+    if not note.plateAt or now - note.plateAt >= 0.25 or now < note.plateAt then
+        note.plateAt, note.plate = now, ns.SpeechNotePlateFor(note.over)
+    end
+    if note.plate and not PlateUsable(note.plate) then note.plate = nil end
+    return note.plate
+end
 local function Draw(now, blocked)
     Anchor()
     local list = ns.SpeechNoteOrder(shown)
     local y, life = FOOT, FADE_IN + Hold()
+    local fight = ns.Yes(InCombatLockdown())
+    local first
     for _, n in ipairs(list) do
         if not n.row then
             for i = 1, MAX do
@@ -578,24 +651,35 @@ local function Draw(now, blocked)
         local r = n.row
         if r then
             r:ClearAllPoints()
-            r:SetPoint("BOTTOMLEFT", anchor, "BOTTOMLEFT", 0, y)
-            y = y + (tonumber(rawget(r, "h")) or 34) + GAP + 12        -- (room for the next one's tab)
+            local plate = PlateOf(n, now)
+            local placed = plate and pcall(r.SetPoint, r, "BOTTOM", plate, "TOP", 0, 10)
+            if not placed and n.overMe then placed = pcall(r.SetPoint, r, "BOTTOM", UIParent, "CENTER", 0, 150) end
+            if not placed then
+                r:ClearAllPoints()
+                r:SetPoint("BOTTOMLEFT", anchor, "BOTTOMLEFT", 0, y)
+                y = y + (tonumber(rawget(r, "h")) or 34) + GAP + 12        -- (room for the next one's tab)
+                first = first or n
+            end
             local a = 1
             if ns:Motion() then
                 local age = now - (n.started or now)
                 if age < FADE_IN then a = age / FADE_IN elseif age > life then a = 1 - (age - life) / FADE_OUT end
             end
-            r:SetAlpha(blocked and 0 or math.max(0, math.min(1, a)))
+            if n.dim then a = a * 0.75 end                   -- (14.0, bubble idea 61) a whisper: dimmed
+            if n.sparkle then                                -- (14.0, bubble idea 31) the sparkle glints (still with Reduce motion)
+                r.sparkle:SetAlpha(ns:Motion() and (0.55 + 0.45 * math.abs(math.sin(now * 2.5))) or 1)
+            end
+            local hide = (placed and fight) or (not placed and blocked)   -- (in a fight, nothing over the middle)
+            r:SetAlpha(hide and 0 or math.max(0, math.min(1, a)))
         end
     end
-    local first = list[1]
     mark:SetShown(not blocked and first ~= nil and first.guide == true)
     if first and first.guide then MarkArt() end
 end
 ns:Every(0.05, "Speech notes", function()
     -- (twenty times a second: with nothing showing and nothing waiting it leaves at once)
     if #queue == 0 and #shown == 0 then return end
-    if not On() or Away() or type(ns.db) ~= "table" then ns.SpeechNoteClear(); return end
+    if not Live() or Away() or type(ns.db) ~= "table" then ns.SpeechNoteClear(); return end
     local now = Now()
     local blocked = Blocked()
     ns.SpeechNoteStep(now, blocked)
@@ -652,7 +736,7 @@ ev:SetScript("OnEvent", ns:Guard("Speech notes", function(_, event, a, b)
         local ok, level = pcall(UnitLevel, a)
         if not name or not ok or type(level) ~= "number" or ns:IsSecret(level) then return end
         if ns.SpeechNoteLevel(name, level) then
-            ns.SpeechNotePush({ kind = "level", name = name, text = format(ns:Tr("Level %s"), tostring(level)) })
+            ns.SpeechNotePush({ kind = "level", name = name, text = format(ns:Tr("Level %s"), tostring(level)), sparkle = true, over = name })   -- (14.0, idea 31)
         end
     elseif event == "MAIL_SHOW" then
         mailWaiting = true

@@ -1947,7 +1947,7 @@ function ns.SoundPackFile(kit)
 end
 -- (14.0) a sound of the pack that stands in for no game sound, by its own kind ("yell": a yell or a boss's line in a
 -- chat bubble). Nothing with the pack off. Returns true when it played.
-local PACK_OWN = { yell = true }
+local PACK_OWN = { yell = true, party = true, warn = true, name = true }   -- (14.0, bubble idea 28: the chimes for a party line, a raid warning, your name)
 function ns.SoundPackOwn(kind)
     if not (ns.db and ns.db.soundPack) or not PACK_OWN[kind] then return nil end
     return ns.MEDIA .. "sounds\\" .. (PACK_FAMILY[ns.style] or "glass") .. "_" .. kind .. ".ogg"
