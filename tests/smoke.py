@@ -10002,7 +10002,8 @@ try("Nameplates: our own bar stands in for the game's, and takes what the game p
     local got
     rawset(own, "SetStatusBarColor", function(_, r) got = r end)
     bar:SetStatusBarColor(0.9, 0.1, 0.1)
-    if env.hooksecurefunc and got ~= nil and got ~= 0.9 then error("the color was not passed on") end
+    local want = ns.ThemeBar(0.9, 0.1, 0.1)                -- (14.0: fitted to the theme on its way, as the unit frames' bars are)
+    if env.hooksecurefunc and got ~= nil and math.abs(got - want) > 0.001 then error("the color was not passed on") end
 end)
 try("14.0: the theme picker searches every family by name and by the words in brackets", function()
     ns:ToggleConfig("look")
@@ -10769,6 +10770,178 @@ try("14.0: holiday themes by date: the holiday's theme in its days, and yours ag
     ns:CheckSeason(10, 31)
     if ns.db.theme ~= "JADE" then error("off still changed the theme") end
     ns.db.theme, ns.db.accent, ns.db.seasonalThemes, ns.db.themeBeforeSeason = keepT, keepA, keepOn, keepB
+end)
+try("14.0: Starcut buffs and debuffs: the switch, rows that wrap, a boss's debuff larger, the look on and off", function()
+    for _, key in ipairs({ "starcutAuras", "frameBadges", "plateMarks" }) do
+        if ns.defaults[key] ~= true then error(key .. " should start on") end
+        if not ns.featureInstant[key] or type(ns.featureDesc[key]) ~= "string" then error(key .. " is not set up") end
+    end
+    if ns.featureNeeds.starcutAuras ~= "unitFrames" or ns.featureNeeds.frameBadges ~= "unitFrames" or ns.featureNeeds.plateMarks ~= "nameplates" then error("the switches' parts") end
+    if type(ns.AuraGrid) ~= "function" or type(ns.StarcutAura) ~= "function" then error("no Starcut auras") end
+    -- five icons of 22 in a row 60 wide: two to a row, rows going up, 6 more between rows for the time plates
+    local point, rows, xs, ys = ns.AuraGrid({ 22, 22, 22, 22, 22 }, 5, 60, "right", "above", 6)
+    if point ~= "BOTTOMLEFT" or rows ~= 3 or xs[2] ~= 25 or xs[3] ~= 0 or ys[3] ~= 31 or ys[5] ~= 62 then error("a wrapped row: " .. table.concat(xs, ",") .. " / " .. table.concat(ys, ",")) end
+    -- growing left, below the frame: to the left and down; a larger icon makes its row taller
+    point, rows, xs, ys = ns.AuraGrid({ 29, 22, 22 }, 3, 60, "left", "below", 0)
+    if point ~= "BOTTOMRIGHT" or rows ~= 2 or xs[2] ~= -32 or ys[3] ~= -32 then error("left and down: " .. table.concat(xs, ",") .. " / " .. table.concat(ys, ",")) end
+    -- no width known: one long row, as before
+    point, rows, xs, ys = ns.AuraGrid({ 22, 22, 22 }, 3, nil, "right", "above", 0)
+    if rows ~= 1 or xs[3] ~= 50 or ys[3] ~= 0 then error("an unknown width must not wrap") end
+    if ns.AuraTimed({ duration = 0 }) ~= false or ns.AuraTimed({ duration = 12 }) ~= true or ns.AuraTimed({}) ~= nil then error("is its time running") end
+    local keep = { style = ns.db.ufStyle, auras = ns.db.starcutAuras, only = ns.db.starcutFramesOnly }
+    local ok, err = pcall(function()
+        ns.db.ufStyle, ns.db.starcutAuras, ns.db.starcutFramesOnly = "STARCUT", true, false
+        ns:ApplyStarcutAuras()
+        if ns.AuraScale({ isBossAura = true }, true, true) ~= 1.3 then error("a boss's debuff is not larger") end
+        if ns.AuraScale({ isBossAura = true }, false, true) ~= 1 or ns.AuraScale({}, true, true) ~= 1 then error("only a boss's debuff is larger") end
+        if ns.AuraLead(true) ~= 6 then error("no room for the time plates") end
+        local b = env.CreateFrame("Frame")
+        ns:StarcutAura(b, { icon = b:CreateTexture(), frames = true })
+        local sc = rawget(b, "scAura")
+        if not sc or sc.on ~= true then error("the icon does not wear the look") end
+        local crown
+        rawset(sc.crown, "SetShown", function(_, v) crown = v end)
+        ns.StarcutAuraLook(b, { isBossAura = true, duration = 10, applications = 3, dispelName = "Magic" }, true, false, true)
+        if crown ~= true then error("a boss's debuff has no crown") end
+        ns.StarcutAuraLook(b, { duration = 10 }, true, false, true)
+        if crown ~= false then error("the crown stayed on an ordinary debuff") end
+        ns.db.starcutAuras = false
+        ns:ApplyStarcutAuras()
+        if sc.on ~= false then error("switched off, the icon still wears the look") end
+        if ns.AuraScale({ isBossAura = true }, true, true) ~= 1 or ns.AuraLead(true) ~= 0 then error("switched off, rows are as before") end
+        ns.db.starcutAuras, ns.db.ufStyle = true, "CLASSIC"
+        ns:ApplyStarcutAuras()
+        if sc.on ~= false then error("Classic frames: no Starcut on the icons") end
+    end)
+    ns.db.ufStyle, ns.db.starcutAuras, ns.db.starcutFramesOnly = keep.style, keep.auras, keep.only
+    ns:ApplyStarcutAuras()
+    if not ok then error(err, 0) end
+end)
+try("14.0: signs on group frames: which show, in which order, what the game says, the rim's reasons", function()
+    if type(ns.BadgeList) ~= "function" or type(ns.UnitBadgeState) ~= "function" then error("no signs") end
+    local l, r, t, b = ns.BadgeCoords("summon")
+    if l ~= 0 or r ~= 0.125 or t ~= 0.5 or b ~= 1 then error("the summon sign's place on the sheet") end
+    if ns.BadgeCoords("nothing") ~= nil then error("an unknown sign has no place") end
+    for name in pairs(ns.BADGE_CELLS) do
+        local cr = ns.BadgeColor(name)
+        if type(cr) ~= "number" then error(name .. " has no color") end
+    end
+    local names = { "UnitGroupRolesAssigned", "UnitIsGroupLeader", "UnitIsGroupAssistant", "GetReadyCheckStatus", "C_IncomingSummon",
+                    "UnitHasIncomingResurrection", "UnitIsConnected", "UnitIsDeadOrGhost", "UnitPhaseReason", "UnitIsAFK", "UnitIsDND", "UnitThreatSituation" }
+    local keep, keepHold = {}, ns.badgeReadyHold
+    for _, n in ipairs(names) do keep[n] = env[n] end
+    local ok, err = pcall(function()
+        local ready = "waiting"
+        env.UnitGroupRolesAssigned = function() return "HEALER" end
+        env.UnitIsGroupLeader = function() return false end
+        env.UnitIsGroupAssistant = function() return true end
+        env.GetReadyCheckStatus = function() return ready end
+        env.C_IncomingSummon = { HasIncomingSummon = function() return true end, IncomingSummonStatus = function() return 1 end }
+        env.UnitHasIncomingResurrection = function() return false end
+        env.UnitIsConnected = function() return true end
+        env.UnitIsDeadOrGhost = function() return true end
+        env.UnitPhaseReason = function() return nil end
+        env.UnitIsAFK = function() return true end
+        env.UnitIsDND = function() return true end
+        env.UnitThreatSituation = function() return 3 end
+        local s = ns.UnitBadgeState("party1", {})
+        if s.role ~= "healer" or s.assist ~= true or s.leader ~= false or s.dead ~= true or s.offline ~= false then error("what the game says about them") end
+        if s.afk ~= true or s.dnd ~= false or s.threat ~= 3 or s.summon ~= true or s.res ~= false then error("away, threat, summon") end
+        local list, n = ns.BadgeList(s, 4)
+        if n ~= 4 or table.concat(list, ",") ~= "waiting,summon,dead,healer" then error("most pressing first: " .. table.concat(list, ",")) end
+        list, n = ns.BadgeList(s, 8, { summon = true })
+        if table.concat(list, ",") ~= "waiting,dead,healer,assist" then error("a frame's own signs are left out: " .. table.concat(list, ",")) end
+        -- the ready check is over: its answer stays a while, no answer counting as not ready, then goes
+        ready = nil
+        ns.badgeReadyHold = math.huge
+        ns.UnitBadgeState("party1", s)
+        if s.ready ~= "notready" then error("a finished ready check should stay up") end
+        ns.badgeReadyHold = 0
+        ns.UnitBadgeState("party1", s)
+        if s.ready ~= nil then error("the ready check never goes") end
+        -- offline: nothing else is said about them
+        env.UnitIsConnected = function() return false end
+        ns.UnitBadgeState("party1", s)
+        list = ns.BadgeList(s, 4)
+        if s.offline ~= true or s.dead or s.afk or list[1] ~= "summon" or list[2] ~= "offline" then error("offline: " .. table.concat(list, ",")) end
+        -- an answer the game errors on is "no"
+        env.UnitIsAFK = function() error("hidden") end
+        env.UnitIsConnected = function() return true end
+        ns.UnitBadgeState("party1", s)
+        if s.afk ~= false then error("an answer that cannot be had counts as no") end
+    end)
+    for _, n in ipairs(names) do env[n] = keep[n] end
+    ns.badgeReadyHold = keepHold
+    if not ok then error(err, 0) end
+    -- the bar's rim: something to remove comes before threat
+    local why = ns.FrameRimTop({ threat = { 1, 0, 0 }, dispel = { 0, 0, 1 } })
+    if why ~= "dispel" or ns.FrameRimTop({ threat = { 1, 0, 0 } }) ~= "threat" or ns.FrameRimTop({}) ~= nil then error("the rim's reasons") end
+    local bar = env.CreateFrame("StatusBar")
+    ns.FrameRim(nil, bar, "threat", 1, 0, 0)
+    if rawget(bar, "scRimShown") ~= "threat" then error("threat is not on the rim") end
+    ns.FrameRim(nil, bar, "dispel", 0, 0, 1)
+    if rawget(bar, "scRimShown") ~= "dispel" then error("something to remove comes first") end
+    ns.FrameRim(nil, bar, "dispel"); ns.FrameRim(nil, bar, "threat")
+    if rawget(bar, "scRimShown") ~= "plain" then error("the rim did not go back") end
+    if ns.RangeAlpha(false, true) ~= 0.45 or ns.RangeAlpha(true, true) ~= 1 or ns.RangeAlpha(false, false) ~= 1 then error("out of range fades") end
+    if type(ns.AwayWord("afk")) ~= "string" or ns.AwayWord("afk") == "" or ns.AwayWord("dnd") == "" then error("no word for away") end
+end)
+try("14.0: marks on nameplates: room for the diamonds, gems, the tray, shapes, the execute notch, theme colors", function()
+    if type(ns.PlateTray) ~= "function" or type(ns.PlateGem) ~= "function" then error("no plate marks") end
+    local keep = { marks = ns.db.plateMarks, line = ns.db.executeLine, pct = ns.db.executePct, bars = ns.db.ufThemeBars, cb = ns.db.colorblind }
+    local ok, err = pcall(function()
+        ns.db.plateMarks = true
+        if ns.PlateSideGap() ~= 8 then error("no room for the diamonds on the bar's points") end
+        local wide = ns.PlateLevelSlot()
+        local gemX, raidX, pad = ns.PlateTray(true, true)
+        if gemX ~= 15 or raidX ~= 34 or pad ~= 46 then error("gem, marker, text: " .. tostring(gemX) .. "," .. tostring(raidX) .. "," .. tostring(pad)) end
+        gemX, raidX, pad = ns.PlateTray(false, true)
+        if gemX ~= nil or raidX ~= 18 or pad ~= 30 then error("the marker alone") end
+        ns.db.executeLine, ns.db.executePct = true, 35
+        if ns.PlateExecutePct() ~= 35 then error("the notch follows the execute line's share") end
+        ns.db.executeLine = false
+        if ns.PlateExecutePct() ~= 0 then error("no execute line, no notch") end
+        ns.db.executeLine, ns.db.plateMarks = true, false
+        if ns.PlateExecutePct() ~= 0 or ns.PlateSideGap() ~= 3 or ns.PlateLevelSlot() ~= wide - 5 then error("marks off: plates as before") end
+        gemX, raidX, pad = ns.PlateTray(false, false)
+        if pad ~= 3 then error("marks off: the resource text where it was") end
+        ns.db.plateMarks = true
+        local tone, second = ns.PlateGem("rareelite")
+        if tone ~= "silver" or second ~= "gold" then error("a rare elite's gem") end
+        tone, second = ns.PlateGem("rare")
+        if tone ~= "silver" or second ~= nil then error("a rare's gem") end
+        if ns.PlateGem("normal") ~= nil or ns.PlateGem(nil) ~= nil or ns.PlateGem("minus") ~= nil then error("an ordinary unit has no gem") end
+        local dx, dy = ns.PlateShapeFor(true, false)
+        if dx ~= 0 or dy ~= 0 then error("an enemy's plate is as the game sizes it") end
+        dx, dy = ns.PlateShapeFor(false, false)
+        if dx ~= 0 or dy ~= 2 then error("a friendly plate is slimmer") end
+        dx, dy = ns.PlateShapeFor(true, true)
+        if dx ~= 14 or dy ~= 1 then error("a pet's plate is shorter") end
+        -- a real plate's bar of ours leans to the theme; with color-blind safe colors it takes the color as it is
+        local function Bar(r, g, b)
+            local t = { c = { r, g, b } }
+            function t:GetStatusBarColor() return self.c[1], self.c[2], self.c[3], 1 end
+            function t:SetStatusBarColor(r2, g2, b2) self.c = { r2, g2, b2 } end
+            return t
+        end
+        ns.db.ufThemeBars, ns.db.colorblind = true, false
+        local game, own = Bar(1, 0, 0), Bar(0.5, 0.5, 0.5)
+        game.suiOwn, own.suiThemed = own, true
+        ns.PlateFollowColor(game)
+        local wr, wg = ns.ThemeBar(1, 0, 0)
+        if math.abs(own.c[1] - wr) > 0.001 or math.abs(own.c[2] - wg) > 0.001 then error("the plate's color is not fitted to the theme") end
+        if own.c[1] < 0.7 or own.c[1] < own.c[2] + 0.4 then error("red must still read as red") end
+        ns.db.colorblind = true
+        own.c = { 0.5, 0.5, 0.5 }
+        ns.PlateFollowColor(game)
+        if own.c[1] ~= 1 or own.c[2] ~= 0 then error("color-blind safe colors are left exactly as they are") end
+    end)
+    ns.db.plateMarks, ns.db.executeLine, ns.db.executePct, ns.db.ufThemeBars, ns.db.colorblind = keep.marks, keep.line, keep.pct, keep.bars, keep.cb
+    if not ok then error(err, 0) end
+    -- the game's own two settings, as switches
+    local have = {}
+    for _, t in ipairs(ns.TWEAKS) do have[t.key] = t.cvar end
+    if have.tweakPlateTarget ~= "nameplateSelectedScale" or have.tweakPlateDim ~= "nameplateNotSelectedAlpha" then error("the target's size and the others' fading") end
 end)
 try("14.0: directions in words and spoken, and the high-contrast arrow", function()
     if type(ns.DirectionWords) ~= "function" or type(ns.SpeakDirections) ~= "function" then error("no spoken directions") end

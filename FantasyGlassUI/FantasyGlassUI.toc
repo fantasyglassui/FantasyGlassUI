@@ -33,6 +33,7 @@ Health.lua
 Lists.lua
 Frames.lua
 ClickCast.lua
+StarcutInfo.lua
 UnitFrames.lua
 RaidFrames.lua
 CastBar.lua
