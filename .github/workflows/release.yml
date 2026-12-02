@@ -61,15 +61,13 @@ jobs:
           cache: pip
           cache-dependency-path: tests/requirements.txt
 
-      - name: Install release validation dependencies
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq lua-check
-          pip install -r tests/requirements.txt playwright
-          python -m playwright install --with-deps chromium
+      # (the quick gate, as the owner asked on 2 Dec 2026: the five TOCs, the versions and the file lists agree, the
+      # developer regressions pass and the command reference is current. The full tests run on every push in Testing.yml.)
+      - name: Install what the quick gate needs
+        run: pip install -r tests/requirements.txt
 
       - name: Validate before tagging or publishing
-        run: python tests/fgui_dev/release_gate.py --full
+        run: python tests/fgui_dev/release_gate.py
 
       - name: Tag the version ([release] and [beta] commits)
         if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/beta/')
