@@ -789,6 +789,23 @@ for name, stub in pairs(ns.optionsStubs) do
     if ns[name] == stub then out[#out+1] = "ns:" .. name .. " was not replaced when the options loaded" end
 end
 if not ns.featureGroups or not ns.configFrame then out[#out+1] = "the options did not come up after loading" end
+-- 14.0 (idea 293): a live theme change, timed here (after login and the settings window) so every run times the same
+-- number of painted pieces: one round of every Glass theme after one to warm up; the mean per change, then put back.
+do
+    local glass, keep = {}, { ns.db.theme, ns.db.accent }
+    for _, key in ipairs(ns.themeOrder) do local t = ns.themes[key]; if t and t.style == "GLASS" and not t.custom then glass[#glass + 1] = key end end
+    local function Wear(key) ns.db.theme = key; ns.db.accent = ns.themes[key].accent or ns.db.accent; ns:Retheme() end
+    if #glass > 1 then
+        Wear(glass[2])
+        collectgarbage("stop")
+        local at = os.clock()
+        for _, key in ipairs(glass) do Wear(key) end
+        speed.themeSwitch = (os.clock() - at) * 1000 / #glass
+        collectgarbage("restart")
+    end
+    ns.db.theme, ns.db.accent = keep[1], keep[2]
+    ns:Retheme()
+end
 local function try(name, f) local ok, e = pcall(f); if not ok then out[#out+1] = "CALL ERROR " .. name .. " -> " .. tostring(e) end end
 local function fireEvent(ev, ...) for i = 1, #handlers do local h = handlers[i]; if h.name == "OnEvent" then pcall(h.fn, h.self, ev, ...) end end end
 local timers = {}
@@ -11529,6 +11546,93 @@ try("14.0: bars take a little of the theme and keep their meaning; off gives the
         for _, c in ipairs({ hr, hg, hb, mr, mg, mb }) do if c < 0 or c > 1 then error(st .. ": out of range") end end
     end
     ns.db.ufThemeBars, ns.style = was, style
+end)
+try("14.0: each theme's release notes: newest first, as lines in the picker's tooltip, only for themes that exist", function()
+    if type(ns.THEME_NOTES) ~= "table" or type(ns.ThemeNotes) ~= "function" or type(ns.ThemeNotesTip) ~= "function" then error("no theme notes") end
+    local count = 0
+    for key, raw in pairs(ns.THEME_NOTES) do
+        count = count + 1
+        if not ns.themes[key] then error("notes for a theme that is not there: " .. key) end
+        if type(raw) ~= "string" or not raw:match("^[acn][%d%.]+") then error(key .. ": notes not in the a/c/n form") end
+    end
+    if count < 100 then error("too few themes have notes: " .. count) end
+    local notes = ns.ThemeNotes("AHNQIRAJ")
+    if #notes < 1 or notes[#notes].kind ~= "added" or notes[#notes].version ~= "14.0" then error("Ahn'Qiraj came in 14.0") end
+    local two = ns.ThemeNotes("ASHEN")
+    if #two < 2 or two[#two].kind ~= "name" then error("the oldest note should be last") end
+    if #ns.ThemeNotes("NO_SUCH_THEME") ~= 0 or #ns.ThemeNotes(nil) ~= 0 then error("notes for nothing") end
+    local said = {}
+    local tip = newmock()
+    rawset(tip, "AddLine", function(_, text) said[#said + 1] = text end)
+    local n = ns.ThemeNotesTip(tip, "AHNQIRAJ")
+    if n ~= #said or n < 1 or not tostring(said[n]):find("14.0", 1, true) then error("the tooltip lines: " .. table.concat(said, " | ")) end
+    if #ns.ThemeNotesLines("ASHEN", 1) ~= 1 then error("at most as many lines as asked") end
+end)
+try("14.0: the route line's edge and the waypoint's band follow the theme; the high-contrast arrow makes them black", function()
+    if type(ns.RouteCasing) ~= "function" or type(ns.PaintRouteCasing) ~= "function" or type(ns.WaypointBand) ~= "function" then error("no route or waypoint helpers") end
+    local g, f, c = ns.RouteCasing("GLASS"), ns.RouteCasing("FANTASY"), ns.RouteCasing("CELESTIAL")
+    if g == f or f == c or g == c then error("each family has its own edge") end
+    if c[4] ~= true or g[4] or f[4] then error("only Celestial glows") end
+    if ns.RouteCasing("CELESTIAL", true)[1] ~= false then error("high contrast: a black edge") end
+    local keep = ns.db.contrastArrow
+    local rec = {}
+    local line = newmock()
+    rawset(line, "SetVertexColor", function(_, r, gg, b, a) rec.color = { r, gg, b, a } end)
+    rawset(line, "SetThickness", function(_, t) rec.thick = t end)
+    ns.db.contrastArrow = true
+    local got = ns.PaintRouteCasing(line)
+    local black = rec.color and rec.color[1] == 0 and rec.color[2] == 0 and rec.color[3] == 0
+    local thick = rec.thick
+    local band = newmock()
+    local bandRec = {}
+    rawset(band, "SetVertexColor", function(_, r, gg, b, a) bandRec.color = { r, gg, b, a } end)
+    local words = newmock()
+    rawset(words, "SetTextColor", function(_, r, gg, b) bandRec.words = { r, gg, b } end)
+    local kindOn = ns.WaypointBand(band, 0.88, { words })
+    ns.db.contrastArrow = false
+    local kindOff = ns.WaypointBand(band, 0.55, { words })
+    ns.db.contrastArrow = keep
+    if got ~= ns.RouteCasing(nil, true) or not black or thick ~= 9 then error("high contrast: the edge is not heavy black") end
+    if kindOn ~= "black" or kindOff ~= "theme" then error("the band: " .. tostring(kindOn) .. ", " .. tostring(kindOff)) end
+end)
+try("14.0: Planner and gold windows in your theme: off keeps the settings look, on dresses the window once", function()
+    if type(ns.ToolWindowDress) ~= "function" then error("no ns.ToolWindowDress") end
+    if ns.defaults.toolWindowsTheme ~= false then error("the switch should be off unless chosen") end
+    local keep = ns.db.toolWindowsTheme
+    local win = newmock()
+    ns:SetLook(win, "settings")
+    ns.db.toolWindowsTheme = false
+    local off = ns.ToolWindowDress(win)
+    local lookOff = rawget(win, "suiLook")
+    ns.db.toolWindowsTheme = true
+    local on = ns.ToolWindowDress(win)
+    local lookOn = rawget(win, "suiLook")
+    local again = ns.ToolWindowDress(win)
+    ns.db.toolWindowsTheme = keep
+    if off ~= false or lookOff ~= "settings" then error("off changed the window") end
+    if on ~= true or lookOn ~= nil then error("on: the settings look stayed") end
+    if again ~= false then error("dressed twice") end
+end)
+try("14.0: Alt-click on the minimap button opens the theme picker, and its tooltip says so", function()
+    if type(ns.LauncherClickExtra) ~= "function" or type(ns.LauncherTipExtra) ~= "function" then error("no launcher extras") end
+    local real = { alt = rawget(env, "IsAltKeyDown"), ctrl = rawget(env, "IsControlKeyDown"), toggle = ns.ToggleConfig }
+    local asked
+    ns.ToggleConfig = function(_, page) asked = page end
+    env.IsControlKeyDown = function() return false end
+    env.IsAltKeyDown = function() return true end
+    local okAlt, took = pcall(ns.LauncherClickExtra, "LeftButton")
+    env.IsAltKeyDown = function() return false end
+    local okPlain, plain = pcall(ns.LauncherClickExtra, "LeftButton")
+    rawset(env, "IsAltKeyDown", real.alt); rawset(env, "IsControlKeyDown", real.ctrl); ns.ToggleConfig = real.toggle
+    if not okAlt or took ~= true or asked ~= "look" then error("Alt-click did not open the picker: " .. tostring(took) .. " " .. tostring(asked)) end
+    if not okPlain or plain ~= false then error("a plain click was taken") end
+    local lines = {}
+    local tip = newmock()
+    rawset(tip, "AddLine", function(_, text) lines[#lines + 1] = text end)
+    ns.LauncherTipExtra(tip)
+    local found = false
+    for _, l in ipairs(lines) do if tostring(l):find(ns:Tr("Alt-click: the theme picker"), 1, true) then found = true end end
+    if not found then error("the tooltip does not say Alt-click") end
 end)
 try("13.5.23: chat bubbles: readable words, the channel in the rim, a class mark, a pop, no undrawable letters", function()
     if type(ns.StyleBubble) ~= "function" or type(ns.BubbleDrawable) ~= "function" then error("no bubble hooks") end
@@ -30219,6 +30323,8 @@ local SPEED_LIMITS_MS = {
     login = 420,          -- 93.6 / 141.1, 121.3 / 106.6, 92.1 / 104.1, 87.7 / 103.5, 94.6 / 98.0: medians 93.6 / 104.1, 4 x 104.1 = 416.4
     plannerWindow = 80,   -- 10.0 / 21.8, 16.6 / 16.4, 17.2 / 20.0, 19.5 / 18.0, 18.5 / 11.3: medians 17.2 / 18.0, 4 x 18.0 = 72.0
     goldWindow = 60,      -- 23.2 / 14.8, 9.9 / 9.3, 13.4 / 8.8, 13.0 / 9.4, 9.6 / 8.7: medians 13.0 / 9.3, 4 x 13.0 = 52.0
+    themeSwitch = 60,     -- (14.0, idea 293: the mean of one live change through every Glass theme; 2 Dec 2026, a small timing run
+                          -- of the harness's login, not smoke.py) readable 11.6 to 13.5, median 12.5; secret 10.0 to 16.0, median 14.4: 4 x 14.4 = 57.6
     settings = 480,       -- 119.8 / 121.9, 127.2 / 113.9, 118.0 / 111.0, 110.9 / 109.8, 119.1 / 110.0: medians 119.1 / 111.0, 4 x 119.1 = 476.4
     -- (Before: 4 x the slowest of three runs, login 760 after one secret run of 187.7 ms. Secret-mode login was about
     -- 124 ms then; with the needs cut to the game's own functions and globals it is about 104, near readable's 94.)
@@ -30342,6 +30448,10 @@ try("13.5 C speed: login with every part on", function() speedReport("login", sp
 try("13.5 C speed: the planner window", function() speedReport("plannerWindow", speed.plannerWindow) end)
 try("13.5 C speed: the gold window", function() speedReport("goldWindow", speed.goldWindow) end)
 try("13.5 C speed: the settings window", function() speedReport("settings", speed.settings) end)
+try("14.0 speed: a live theme change", function()
+    if type(speed.themeSwitch) ~= "number" then error("the theme change was not timed") end
+    speedReport("themeSwitch", speed.themeSwitch)
+end)
 try("13.5 C speed: slices keep to their budget", function()
     local realClock, realCombat = env.debugprofilestop, env.InCombatLockdown
     env.debugprofilestop = function() return os.clock() * 1000 end

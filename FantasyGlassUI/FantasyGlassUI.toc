@@ -78,6 +78,8 @@ PlannerLearn.lua
 PlannerKills.lua
 Polish.lua
 GameWindows.lua
+ThemeNotesData.lua
+ThemeExtras.lua
 Bags.lua
 BagWindow.lua
 Storage.lua

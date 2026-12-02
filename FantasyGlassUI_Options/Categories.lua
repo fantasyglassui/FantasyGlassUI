@@ -231,7 +231,7 @@ ns.settingsCategories = {
 
 -- Every feature's switch, by section (the same order as the list in the setup).
 local PLACE = {
-    ["Look and themes › Game windows"] = { "windows", "spellbook", "characterWindow", "moveWindows", "rounded", "barTexture", "combatTextFont", "snapPanels" },
+    ["Look and themes › Game windows"] = { "windows", "spellbook", "characterWindow", "moveWindows", "toolWindowsTheme", "rounded", "barTexture", "combatTextFont", "snapPanels" },
     ["Accessibility › Seeing"] = { "cursorRing" },
     ["Accessibility › Hearing"] = { "captions" },
     ["Accessibility › Focus and calm"] = { "quietErrors" },
