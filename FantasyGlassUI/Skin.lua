@@ -4113,7 +4113,7 @@ end
 -- that bar changes (its icon, where its text sits).
 local scBars = setmetatable({}, { __mode = "k" })
 local function ScApplyOne(bar, glow)
-    local on = (bar.scFrame and ns.StarcutFrames()) or ns.StarcutOn()   -- (a frame's own bar keeps the cut with "frames only")
+    local on = (rawget(bar, "scFrame") == true and ns.StarcutFrames()) or ns.StarcutOn()   -- (a frame's own bar keeps the cut with "frames only")
     ScBar(bar, on, glow)
     local b = bar.suiBorder
     if b then b:SetShown(not on); if b.outer then b.outer:SetShown(not on) end end

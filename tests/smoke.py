@@ -9578,6 +9578,8 @@ end)
 try("Chat bubbles: the look sleeps until someone speaks", function()
     if type(ns.BubblePoll) ~= "function" then error("no bubble poll") end
     local realTime, realGet = env.GetTime, known.C_ChatBubbles.GetAllChatBubbles
+    known.C_ChatBubbles.GetAllChatBubbles = function() return {} end
+    ns.BubblePoll()                                    -- (14.0: a bubble an earlier test left hidden keeps the look awake once; settle it)
     local asked = 0
     known.C_ChatBubbles.GetAllChatBubbles = function() asked = asked + 1; return {} end
     env.GetTime = function() return 5000 end
