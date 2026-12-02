@@ -405,6 +405,7 @@ ns.defaults = {
     themeByPlace     = false,
     ufFocusTarget    = true,        -- a small frame for what your focus is targeting
     ufThemeBars      = true,        -- (14.0) health and power bars lean a little toward the theme, their meaning kept
+    starcutFramesOnly = false,      -- (14.0) Starcut on the frames and nameplates only: buttons, bag slots, windows and other bars keep their box
     chatHighlight    = true,        -- pick out your name when someone else says it in chat
     chatNameSound    = false,       -- and play a sound
     infobarParts     = {},          -- info bar pieces switched off: [piece] = false (absent = shown)

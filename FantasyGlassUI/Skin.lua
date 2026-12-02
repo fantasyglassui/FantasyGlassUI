@@ -386,16 +386,25 @@ end)
 -- directly ("@accent", "@border", "@bg", "@btn", "@light", "@rim"); the rest are palette roles.
 local painted = setmetatable({}, { __mode = "k" })
 local DIRECT = { ["@accent"] = "accent", ["@border"] = "border", ["@bg"] = "bg", ["@btn"] = "btn", ["@light"] = "light", ["@rim"] = "rim" }
+-- (14.0) Starcut's own colors, worked out from the theme (ns.StarcutLive, below): the rim round a bar or a
+-- button, the ring round a diamond, its inner shadow and its highlight. Each carries its own strength, and
+-- the alpha asked for is a share of that.
+local SC_ROLE = { ["@scRim"] = "rim", ["@scRing"] = "ring", ["@scShade"] = "shade", ["@scShine"] = "shine" }
 
 -- With `obj`, an object under a look takes the look's color for any role the look holds.
 function ns:Role(role, alpha, obj)
     if obj ~= nil then
         local look = ns:LookOf(obj)
-        local c = look and look[role]
+        local c = look and (look[role] or ((role == "@scRim" or role == "@scRing") and look["@rim"]))   -- (in a look: its own rim)
         if c then
             if alpha ~= nil then return c[1], c[2], c[3], alpha end
             return c[1], c[2], c[3]
         end
+    end
+    local part = SC_ROLE[role]
+    if part then
+        local c = ns.StarcutLive()[part]
+        return c[1], c[2], c[3], (alpha or 1) * c[4]
     end
     local key = DIRECT[role]
     if key then
@@ -3845,7 +3854,135 @@ end)
 -- changes: each shape is a mask on the game's own textures.
 ------------------------------------------------------------------------------------------
 local SC = ns.MEDIA .. "starcut\\"
-function ns.StarcutOn() return (ns.db and ns.db.ufStyle or "STARCUT") ~= "CLASSIC" end
+-- (14.0) "Starcut on frames only" (ns.db.starcutFramesOnly): the unit, party and raid frames and the nameplates
+-- keep the cut, and everything else (buttons, bag slots, windows, tooltips, the other bars) goes back to its
+-- box. ns.StarcutFrames() is what the frames ask; ns.StarcutOn() is what everything else asks.
+local scScope                                              -- (the choice as everything was last drawn with it)
+local function ScOnly()
+    local only = ns.db and ns.db.starcutFramesOnly and true or false
+    if scScope == nil and ns.db then scScope = only end
+    return only
+end
+function ns.StarcutFrames() ScOnly(); return (ns.db and ns.db.ufStyle or "STARCUT") ~= "CLASSIC" end
+function ns.StarcutOn() return not ScOnly() and ns.StarcutFrames() end
+
+-- (14.0) Starcut tied to the theme. Until now every rim was the theme's near-black outline, the same in
+-- every theme. Now the rim, the diamond's ring, its inner shadow and its highlight are worked out from the
+-- theme's own border, ground, light and accent, and each family treats them its own way:
+--   Glass      frosted: a pale rim, lifted well toward the theme's light, soft and a little see-through
+--   Fantasy    metal: the border warmed with the accent, nearly solid, with a bright bevel
+--   Celestial  starlit: the border and the accent in equal parts, lifted toward starlight
+-- A theme with a bold border (bright against its ground) gets a bold rim, a quiet one a quiet rim. The
+-- accent is read live, so your own accent color shows in the rim. With color-blind safe colors the rim is
+-- at full strength and brighter against the ground (and gray with "no color at all"); a high-contrast
+-- theme's rim is its border, solid.
+local SC_FAMILY = {      -- lean to the accent, lift to the light, the rim's strength, the highlight's, the shadow's, the highlight's picture
+    GLASS     = { accent = 0.15, lift = 0.50, rim = 0.62, shine = 0.38, shade = 0.40, file = "ring_frost" },
+    FANTASY   = { accent = 0.30, lift = 0.12, rim = 0.95, shine = 0.70, shade = 0.65, file = "ring_bevel" },
+    CELESTIAL = { accent = 0.45, lift = 0.30, rim = 0.85, shine = 0.90, shade = 0.50, file = "ring_stars" },
+}
+local WHITE = { 1, 1, 1 }
+local function ScLum(c) return 0.2126 * c[1] + 0.7152 * c[2] + 0.0722 * c[3] end
+local function ScClamp(v) return math.max(0, math.min(1, v)) end
+-- How strong a theme's border is, 0.6 to 1: how much brighter than the ground it stands.
+function ns.StarcutBorderStrength(bg, border)
+    if type(bg) ~= "table" or type(border) ~= "table" then return 1 end
+    return math.max(0.6, math.min(1, 0.55 + (ScLum(border) - ScLum(bg))))
+end
+-- The Starcut colors for one palette, into `out` (or a new table): rim, ring, shade and shine as
+-- { r, g, b, strength }, the border's strength, and the picture of the family's highlight. `vision` is the
+-- kind of color vision chosen (or nil), `contrast` true for a high-contrast theme.
+function ns.StarcutPalette(style, bg, border, light, accent, vision, contrast, out)
+    local fam = SC_FAMILY[style] or SC_FAMILY.FANTASY
+    bg, border, accent = bg or WHITE, border or WHITE, accent or border or WHITE
+    light = type(light) == "table" and light or WHITE
+    out = out or {}
+    out.rim, out.ring, out.shade, out.shine = out.rim or {}, out.ring or {}, out.shade or {}, out.shine or {}
+    local strength = ns.StarcutBorderStrength(bg, border)
+    local rim, floor = out.rim, 0.28
+    for i = 1, 3 do
+        local v = border[i] + (accent[i] - border[i]) * fam.accent
+        rim[i] = ScClamp(v + (light[i] - v) * fam.lift)
+    end
+    if vision then strength, floor = 1, 0.45 end           -- (color-blind safe: the clearest edge)
+    if contrast then
+        rim[1], rim[2], rim[3] = border[1], border[2], border[3]
+        strength = 1
+    else
+        local short = floor - (ScLum(rim) - ScLum(bg))       -- never lost against the ground
+        if short > 0 then for i = 1, 3 do rim[i] = ScClamp(rim[i] + short) end end
+    end
+    if vision == "none" then local l = ScLum(rim); rim[1], rim[2], rim[3] = l, l, l end
+    rim[4] = contrast and 1 or fam.rim * strength
+    local ring, shade, shine = out.ring, out.shade, out.shine
+    ring[1], ring[2], ring[3], ring[4] = rim[1], rim[2], rim[3], math.min(1, rim[4] + 0.2)     -- (the diamond's ring: a little firmer)
+    for i = 1, 3 do
+        shade[i] = contrast and 0 or bg[i] * 0.35
+        shine[i] = contrast and 1 or ScClamp(light[i] + (accent[i] - light[i]) * 0.25)
+    end
+    if vision == "none" then local l = ScLum(shine); shine[1], shine[2], shine[3] = l, l, l end
+    shade[4], shine[4] = fam.shade, contrast and 1 or fam.shine * strength
+    out.strength, out.file, out.style = strength, fam.file, SC_FAMILY[style] and style or "FANTASY"
+    return out
+end
+-- The colors for the theme in use. Worked out again only when something they come from has changed.
+local scLive, scSig = {}, {}
+function ns.StarcutLive()
+    local th = ns.theme
+    local vision = ns.ColorVision and ns:ColorVision() or false
+    local contrast = ns:IsHighContrast()
+    local a, b, g = th.accent, th.border, th.bg
+    local sig = scSig
+    if scLive.rim and sig[1] == ns.style and sig[2] == vision and sig[3] == contrast and sig[4] == th.light
+        and sig[5] == a[1] and sig[6] == a[2] and sig[7] == a[3] and sig[8] == b[1] and sig[9] == b[2] and sig[10] == b[3]
+        and sig[11] == g[1] and sig[12] == g[2] and sig[13] == g[3] then
+        return scLive
+    end
+    sig[1], sig[2], sig[3], sig[4] = ns.style, vision, contrast, th.light
+    sig[5], sig[6], sig[7], sig[8], sig[9], sig[10], sig[11], sig[12], sig[13] = a[1], a[2], a[3], b[1], b[2], b[3], g[1], g[2], g[3]
+    return ns.StarcutPalette(ns.style, g, b, th.light, a, vision or nil, contrast, scLive)
+end
+-- One theme's rim as it comes (its own accent, no color-blind setting): r, g, b, strength. The class-color
+-- themes are built at login, so they have none here.
+function ns.StarcutRimColor(key)
+    local t = ns.themes and ns.themes[key]
+    if type(t) ~= "table" or not t.bg or not t.border then return nil end
+    local ar, ag, ab = ns:AccentColor(t.accent or "AZURE")
+    local border = t.border
+    if t.style == "CELESTIAL" then                           -- (as ns:ApplyAccent: Celestial's line leans to the accent)
+        border = { border[1] * 0.55 + ar * 0.45, border[2] * 0.55 + ag * 0.45, border[3] * 0.55 + ab * 0.45 }
+    end
+    local contrast = false
+    for _, v in pairs(type(ns.CONTRAST_THEMES) == "table" and ns.CONTRAST_THEMES or {}) do if v == key then contrast = true end end
+    local p = ns.StarcutPalette(t.style or "FANTASY", t.bg, border, t.light, { ar, ag, ab }, nil, contrast or HIGH_CONTRAST[key] or false)
+    return p.rim[1], p.rim[2], p.rim[3], p.rim[4]
+end
+-- The ring round a diamond portrait, by what the unit is: its first ring in the theme's color, silver (a
+-- rare) or gold (a boss), and a second ring outside it for an elite. Rings are a shape, so they read
+-- without color; with color-blind safe colors silver is plain white as well.
+local SC_RINGS = {
+    elite     = { ring = "theme",  second = "theme" },
+    rare      = { ring = "silver" },
+    rareelite = { ring = "silver", second = "gold" },
+    worldboss = { ring = "gold",   second = "gold" },
+}
+local SC_PLAIN = { ring = "theme" }
+function ns.StarcutRingLook(classification)
+    local l = type(classification) == "string" and SC_RINGS[classification] or SC_PLAIN
+    return l.ring, l.second
+end
+function ns.StarcutTone(tone)
+    local vision = ns.ColorVision and ns:ColorVision()
+    if tone == "silver" then
+        if vision then return 1, 1, 1 end
+        return 0.82, 0.86, 0.92
+    elseif tone == "gold" then
+        if vision == "none" then return 0.80, 0.80, 0.80 end
+        return 1.00, 0.80, 0.32
+    end
+    local c = ns.StarcutLive().ring
+    return c[1], c[2], c[3]
+end
 
 -- A mask the size of `region` plus `out` pixels all round.
 local function ScMask(host, file, region, out)
@@ -3880,7 +4017,7 @@ local function ScBar(bar, on, glow)
         sc.edge = bar:CreateTexture(nil, "BACKGROUND", nil, -6)
         sc.edge:SetTexture(ns.FLAT)
         sc.edge:SetPoint("TOPLEFT", -1, 1); sc.edge:SetPoint("BOTTOMRIGHT", 1, -1)
-        ns:Paint(sc.edge, "SetVertexColor", "@rim", 0.55)
+        ns:Paint(sc.edge, "SetVertexColor", "@scRim", 0.8)       -- (14.0: the theme's Starcut rim, a little lighter on a bar)
         sc.edgeMask = ScMask(bar, file, bar, 1)
         ScMasked(sc.dark, sc.darkMask, true)
         ScMasked(sc.edge, sc.edgeMask, true)
@@ -3940,6 +4077,14 @@ function ns:RunFrameStyleHooks()                 -- (after a fight, when the cha
     ns.styleHooksPending = nil
     for _, fn in ipairs(styleHooks) do pcall(fn, ns.StarcutOn()) end
 end
+-- (14.0) "Starcut on frames only" was switched: everything follows, once (after the fight, if in one).
+function ns:ApplyStarcutScope()
+    local now = ns.db and ns.db.starcutFramesOnly and true or false
+    if scScope == nil or scScope == now then scScope = now; return false end
+    scScope = now
+    ns:ApplyFrameStyle()
+    return true
+end
 
 -- A bar made with ns:NewStatusBar that should follow the frame style from now on: cut to points (and
 -- its box border put away) under Starcut, back in its box under Classic. Its glow takes its color
@@ -3948,7 +4093,7 @@ end
 -- that bar changes (its icon, where its text sits).
 local scBars = setmetatable({}, { __mode = "k" })
 local function ScApplyOne(bar, glow)
-    local on = ns.StarcutOn()
+    local on = (bar.scFrame and ns.StarcutFrames()) or ns.StarcutOn()   -- (a frame's own bar keeps the cut with "frames only")
     ScBar(bar, on, glow)
     local b = bar.suiBorder
     if b then b:SetShown(not on); if b.outer then b.outer:SetShown(not on) end end
@@ -3981,7 +4126,7 @@ local function FacetApply(btn, on)
         local rim = btn:CreateTexture(nil, "OVERLAY", nil, 5)
         rim:SetTexture(SC .. "facet_ring")
         rim:SetPoint("TOPLEFT", -1, 1); rim:SetPoint("BOTTOMRIGHT", 1, -1)
-        if not p.ownRim then ns:Paint(rim, "SetVertexColor", "@rim", 1) end   -- (bag slots color it by the item's quality)
+        if not p.ownRim then ns:Paint(rim, "SetVertexColor", "@scRim", 1) end   -- (bag slots color it by the item's quality)
         btn.scFacetRim = rim
     end
     local mask = btn.scFacet

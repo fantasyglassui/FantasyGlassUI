@@ -136,8 +136,16 @@ local function ScParts(f)
     if p then
         s.halo = ScTex(p, "BACKGROUND", -8, SC .. "halo", "@accent", 0.30)
         s.fill = ScTex(p, "BACKGROUND", -7, SC .. "diamond", "bg", 0.95)
-        s.ring = ScTex(p, "OVERLAY", 5, SC .. "ring", "@rim", 1)
+        -- (14.0) the ring in the theme's Starcut color; inside it an inner shadow and the family's highlight
+        -- (frost on Glass, a metal bevel on Fantasy, starlight on Celestial); outside it a second ring, for an elite
+        s.ring = ScTex(p, "OVERLAY", 5, SC .. "ring", "@scRing", 1)
+        s.shade = ScTex(p, "OVERLAY", 3, SC .. "ring_shade", "@scShade", 1)
+        s.shine = ScTex(p, "OVERLAY", 4, nil, "@scShine", 1)
+        s.ring2 = ScTex(p, "OVERLAY", 5, SC .. "ring", "@scRing", 1)
+        s.ring2:Hide()
         s.ring:SetAllPoints(p)
+        s.shade:SetAllPoints(p)
+        s.shine:SetAllPoints(p)
         s.fill:SetAllPoints(p)
         s.mask = ScMask(p, "diamond", p, -2)
     end
@@ -147,9 +155,9 @@ local function ScParts(f)
         s.endStar = ScTex(f, "ARTWORK", 0, SC .. "star", "@accent", 1)
         s.endStar:SetSize(16, 16)
         local layer = f.textLayer
-        s.top = ScTex(layer, "OVERLAY", 1, SC .. "star", "@rim", 1)
-        s.bottom = ScTex(layer, "OVERLAY", 1, SC .. "star", "@rim", 1)
-        s.outer = ScTex(layer, "OVERLAY", 1, SC .. "star", "@rim", 1)
+        s.top = ScTex(layer, "OVERLAY", 1, SC .. "star", "@scRing", 1)
+        s.bottom = ScTex(layer, "OVERLAY", 1, SC .. "star", "@scRing", 1)
+        s.outer = ScTex(layer, "OVERLAY", 1, SC .. "star", "@scRing", 1)
         for _, t in ipairs({ s.top, s.bottom, s.outer }) do t:SetSize(11, 11) end
         if f.opt.status then                                  -- combat swords or resting, on the outer point
             s.state = layer:CreateTexture(nil, "OVERLAY", nil, 2)
@@ -162,11 +170,42 @@ local function ScParts(f)
     return s
 end
 local function ScShow(s, on)
-    for _, k in ipairs({ "halo", "fill", "ring", "line", "endStar", "top", "bottom", "outer" }) do
+    for _, k in ipairs({ "halo", "fill", "ring", "shade", "shine", "line", "endStar", "top", "bottom", "outer" }) do
         if s[k] then s[k]:SetShown(on) end
     end
     if s.state and not on then s.state:Hide() end
+    if s.ring2 and not on then s.ring2:Hide() end             -- (shown by ScMark, for an elite)
 end
+
+-- (14.0) What the diamond says about its unit. An elite wears a second ring outside the first; a rare's
+-- ring is silver, a rare elite's silver with a gold one outside, a boss's both gold; and the halo of whoever
+-- is your target glows brighter. Only textures of our own are touched, so this is the same in a fight; a
+-- hidden answer from the game counts as "an ordinary unit" and "not my target".
+local function ScRingPaint(tex, tone)
+    if tone == "theme" then ns:Paint(tex, "SetVertexColor", "@scRing", 1) return end
+    ns:Unpaint(tex, "SetVertexColor")
+    local r, g, b = ns.StarcutTone(tone)
+    tex:SetVertexColor(r, g, b, 1)
+end
+local SC_KINDS = { "elite", "rare", "rareelite", "worldboss" }
+local function ScMark(f)
+    local s, p = f.scParts, f.portrait
+    if not (s and s.ring and p and p.scSize and ns.StarcutFrames()) then return end
+    local u = f.unit
+    local class = UnitClassification and UnitClassification(u)
+    local kind
+    for _, k in ipairs(SC_KINDS) do if ns.Is(class, k) then kind = k end end
+    local ring, second = ns.StarcutRingLook(kind)
+    ScRingPaint(s.ring, ring)
+    if second then ScRingPaint(s.ring2, second) end
+    s.ring2:SetShown(second and p:IsShown() and true or false)
+    local mine = ns.Yes(UnitExists(u)) and ns.Yes(UnitIsUnit(u, "target"))
+    ns:Paint(s.halo, "SetVertexColor", "@accent", ns.StarcutHalo(mine))
+    f.scMarked = (kind or "plain") .. (mine and "+target" or "")
+end
+-- (how bright the halo is: your target's, and everyone else's)
+function ns.StarcutHalo(isTarget) return isTarget and 0.62 or 0.30 end
+ns.ufStarcutMark = ScMark
 
 -- The class emblem stands in for the portrait: under Starcut it fills the whole diamond and is cut to
 -- it, in Classic it fills the box. Called whenever the emblem shows and whenever the frame is laid out.
@@ -175,7 +214,7 @@ local function EmblemFill(f)
     local p = f.portrait
     local m = p and p.emblem
     if not m then return end
-    if ns.StarcutOn() and p.scSize then m:FillShape(p, "diamond", p.scSize) else m:FillShape(nil, nil, nil, 1) end
+    if ns.StarcutFrames() and p.scSize then m:FillShape(p, "diamond", p.scSize) else m:FillShape(nil, nil, nil, 1) end
 end
 -- (made before it is needed, at layout, so it is already the right size and shape when it first shows)
 local function EmblemMake(f)
@@ -198,6 +237,16 @@ local function ScPortrait(f, S, mirror)
     s.halo:ClearAllPoints()
     s.halo:SetPoint("CENTER", p, "CENTER", 0, 0)
     s.halo:SetSize(S * 1.35, S * 1.35)
+    -- (14.0) the second ring a little outside the first; the highlight is the theme family's
+    s.ring2:ClearAllPoints()
+    s.ring2:SetPoint("CENTER", p, "CENTER", 0, 0)
+    s.ring2:SetSize(S + 10, S + 10)
+    local file = ns.StarcutLive().file
+    if s.shineFile ~= file then
+        s.shineFile = file
+        s.shine:SetTexture(SC .. file)
+        if s.shine.SetBlendMode then s.shine:SetBlendMode(file == "ring_stars" and "ADD" or "BLEND") end   -- (starlight is light)
+    end
     -- the picture fills the diamond; the 3D model, which can't be cut to shape, sits in the square inside it
     p.tex:ClearAllPoints()
     p.tex:SetPoint("TOPLEFT", p, "TOPLEFT", 2, -2); p.tex:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT", -2, 2)
@@ -238,7 +287,7 @@ end
 -- The point stars give way to what stands on their point (a raid mark, the crown, combat or rest).
 local function ScPoints(f)
     local s = f.scParts
-    if not (s and s.top and ns.StarcutOn()) then return end
+    if not (s and s.top and ns.StarcutFrames()) then return end
     s.top:SetShown(not (f.raidIcon and f.raidIcon:IsShown()))
     s.bottom:SetShown(not (f.leader and f.leader:IsShown()))
     s.outer:SetShown(not (s.state and s.state:IsShown()))
@@ -261,7 +310,7 @@ local function ScName(f, mirror, d)
 end
 -- (the name's width follows its text, up to the room there is; set after each new name)
 local function ScNameFit(f)
-    if not f.scNameMax or not ns.StarcutOn() or not f.opt.stars then return end
+    if not f.scNameMax or not ns.StarcutFrames() or not f.opt.stars then return end
     local ok, w = pcall(function() return (f.name.GetUnboundedStringWidth and f.name:GetUnboundedStringWidth()) or f.name:GetStringWidth() end)
     if ok and type(w) == "number" and not Secret(w) then f.name:SetWidth(math.min(w + 2, f.scNameMax)) else f.name:SetWidth(f.scNameMax) end
 end
@@ -631,12 +680,12 @@ local function UpdateInfo(f)
     end
     if f.health.sc then ScTint(f.health, 0.5) end
     if f.scNameMax then ScNameFit(f) end
-    if f.scParts then ScPoints(f) end
+    if f.scParts then ScPoints(f); pcall(ScMark, f) end
 end
 
 local function UpdateStatus(f)   -- player only: combat edge + resting mark
     local state = f.scParts and f.scParts.state
-    if state and ns.StarcutOn() then                          -- Starcut: crossed swords or a resting sign on the outer point
+    if state and ns.StarcutFrames() then                          -- Starcut: crossed swords or a resting sign on the outer point
         local fighting, resting = UnitAffectingCombat("player"), IsResting and IsResting()
         if ns.Yes(fighting) then state:SetTexCoord(0.5, 1, 0, 0.484375); state:Show()
         elseif ns.Yes(resting) then state:SetTexCoord(0, 0.5, 0, 0.421875); state:Show()
@@ -796,7 +845,7 @@ local function AuraRowLayout(row)
     row:SetHeight(d.size)
     local pad = 6
     local side = d.side
-    local sc = ns.StarcutOn()
+    local sc = ns.StarcutFrames()
     if sc then
         local saved = type(ns.db.auraDesign) == "table" and type(ns.db.auraDesign[row.kind]) == "table" and ns.db.auraDesign[row.kind].side
         if not saved then side = "below" end                         -- (no side chosen yet)
@@ -1011,7 +1060,7 @@ ns.UnitFrameUpdate = UpdateAll                                 -- (screenshot mo
 -- Layout (portrait side / hidden)
 ------------------------------------------------------------------------------------------
 local function Layout(f)
-    local want = ns.StarcutOn()
+    local want = ns.StarcutFrames()
     local switched = f.scStyleWas ~= nil and f.scStyleWas ~= want
     f.scStyleWas = want
     if want then
@@ -1117,7 +1166,7 @@ function ns.ApplyDesign(f)
     end
     local size = math.max(8, math.min(22, tonumber(d.font) or base.font))
     local layer = f.textLayer
-    if f.name and layer and ns.StarcutOn() and f.opt.stars then
+    if f.name and layer and ns.StarcutFrames() and f.opt.stars then
         ns:Font(f.name, size)
         ScName(f, f.opt.portrait == "RIGHT", d)
     elseif f.name and layer then
@@ -1131,7 +1180,7 @@ function ns.ApplyDesign(f)
             f.name:SetJustifyH("CENTER")
         else
             f.name:SetJustifyH("LEFT")
-            local edge = ns.StarcutOn() and 14 or 6              -- (Starcut: clear of the bar's points)
+            local edge = ns.StarcutFrames() and 14 or 6              -- (Starcut: clear of the bar's points)
             if f.level then f.name:SetPoint("LEFT", f.level, "RIGHT", 4, 0) else f.name:SetPoint("LEFT", layer, "LEFT", edge, 0) end
             local right = (d.health or "RIGHT") == "RIGHT" and (f.ppctInline and f.ppct or f.pct) or nil
             if right then f.name:SetPoint("RIGHT", right, "LEFT", -6, 0) else f.name:SetPoint("RIGHT", layer, "RIGHT", -edge, 0) end
@@ -1140,9 +1189,9 @@ function ns.ApplyDesign(f)
     if f.pct and layer then
         ns:Font(f.pct, size)
         f.pct:ClearAllPoints()
-        local where = d.health or ((ns.StarcutOn() and f.opt.portrait == "RIGHT") and "LEFT") or "RIGHT"
+        local where = d.health or ((ns.StarcutFrames() and f.opt.portrait == "RIGHT") and "LEFT") or "RIGHT"
         f.pct:SetAlpha(where == "OFF" and 0 or 1)
-        local inset = ns.StarcutOn() and 16 or 6                 -- (Starcut: clear of the bar's points)
+        local inset = ns.StarcutFrames() and 16 or 6                 -- (Starcut: clear of the bar's points)
         if where == "CENTER" then f.pct:SetPoint("CENTER", layer, "CENTER", 0, 0); f.pct:SetJustifyH("CENTER")
         elseif where == "LEFT" then f.pct:SetPoint("LEFT", layer, "LEFT", inset, 0); f.pct:SetJustifyH("LEFT")
         else f.pct:SetPoint("RIGHT", layer, "RIGHT", -inset, 0); f.pct:SetJustifyH("RIGHT") end
@@ -1660,6 +1709,14 @@ ns:NewModule("unitFrames", function()
     end)
 
     ns:OnTheme(function() if not InCombatLockdown() then ns:RefreshUnitFrames() end end)
+    -- (14.0) the diamond of whoever is your target glows: looked at again whenever your target changes
+    local mark = CreateFrame("Frame")
+    mark:RegisterEvent("PLAYER_TARGET_CHANGED")
+    mark:SetScript("OnEvent", ns:Guard("Starcut target glow", function()
+        for _, f in ipairs(frames) do
+            if f.scParts and f.showcase ~= true and f:IsShown() then pcall(ScMark, f) end
+        end
+    end))
     ns:OnAurasBack(function() ns:RefreshUnitFrames() end)
 
     UpdateAll(player)
