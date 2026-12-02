@@ -1,6 +1,7 @@
 # The themes' quality bar (14.0 theme overhaul, idea 98): every theme in FantasyGlassUI/Core.lua is measured.
 #   python3 tests/theme_quality.py      prints each failure and exits 1 if any.
-# Checks: words readable (text 7:1, dim 4.5:1 to the background); a border you can see (2.5:1 to the background);
+# Checks: words readable (text 7:1, dim 4.5:1 to the background, dark on light themes); a border you can see (2.5:1 to the background);
+# on a light theme, the game's white and gold words 7:1 on the dark panel its windows keep (LightPanels.lua);
 # no two themes with the same name (the family prefix aside; "High contrast" is one per family on purpose);
 # no look-alike twins in a family (background, accent and border together at least TWIN apart);
 # each family's accents spread round the color wheel (at least 7 hue groups, none with more than 30%).
@@ -60,6 +61,11 @@ def problems():
         if contrast(t['text'], t['bg']) < 7: out.append(f'{t["key"]}: text {contrast(t["text"], t["bg"]):.2f}:1, below 7:1')
         if contrast(t['dim'], t['bg']) < 4.5: out.append(f'{t["key"]}: dim text {contrast(t["dim"], t["bg"]):.2f}:1, below 4.5:1')
         if contrast(t['border'], t['bg']) < 2.5: out.append(f'{t["key"]}: border {contrast(t["border"], t["bg"]):.2f}:1, below 2.5:1')
+        if lum(t['bg']) > 0.18:     # a light theme: the game's own windows keep a dark panel made from it (ns.GamePalette)
+            ink = tuple(0.035 + c * 0.13 for c in t['border'])
+            words = tuple(x + (1 - x) * 0.35 for x in t['bg'])
+            for what, c in (('white', (1, 1, 1)), ('gold', (1, 0.82, 0)), ('pale words', words)):
+                if contrast(c, ink) < 7: out.append(f'{t["key"]}: the game\'s {what} on its dark panel {contrast(c, ink):.2f}:1, below 7:1')
     for x, y in itertools.combinations(ts, 2):
         if x['name'].split(':')[0] != y['name'].split(':')[0] or not (x['acc'] and y['acc'] and x['bg'] and y['bg']): continue
         if likeness(x, y) < TWIN: out.append(f'{x["key"]} and {y["key"]} look alike ({likeness(x, y):.3f}, under {TWIN})')

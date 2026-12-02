@@ -192,12 +192,22 @@ end
 local lookKey = setmetatable({}, { __mode = "k" })
 local walked = {}
 local lookGen, paintedGen = 0, 0
+-- (14.0, light themes) A frame with a name that is not ours belongs to the game (or to another add-on): its
+-- words are the game's white and gold, so everything under it wears the "game" look (LightPanels.lua).
+local OURS, NOT_GAME = "FantasyGlass", { UIParent = true, WorldFrame = true }
+local function GameNamed(f)
+    local get = f.GetName
+    if not get then return false end
+    local ok, n = pcall(get, f)
+    return ok and type(n) == "string" and not NOT_GAME[n] and n:sub(1, #OURS) ~= OURS
+end
 local function FindLook(obj, memo)
     local f, key, n = obj, false, 0
     for _ = 0, 30 do
         if type(f) ~= "table" then break end
         local mark = rawget(f, "suiLook")
         if mark then key = mark break end
+        if GameNamed(f) then key = "game" break end
         if memo then
             local m = memo[f]
             if m ~= nil then key = m break end
@@ -221,9 +231,25 @@ function ns:LookOf(obj)
     if type(obj) ~= "table" then return nil end
     local key = lookKey[obj]
     if key == nil then key = FindLook(obj); lookKey[obj] = key end
-    if not key then return nil end
+    if not key or key == "game" then return nil end           -- (the game's windows: ns:GameShadeOf)
     if CONTRAST_LOOK[key] and ns:IsHighContrast() then key = CONTRAST_LOOK[key] end
     return ns.LOOKS[key]
+end
+-- (14.0) Under a light theme, the dark palette an object under one of the game's windows is painted from
+-- (ns.gameLook, LightPanels.lua); nil on a dark theme, or for the add-on's own frames.
+function ns:GameShadeOf(obj)
+    local pal = ns.gameLook
+    if not pal or type(obj) ~= "table" then return nil end
+    local key = lookKey[obj]
+    if key == nil then key = FindLook(obj); lookKey[obj] = key end
+    return key == "game" and pal or nil
+end
+-- (14.0) Mark a frame of the game's that has no name as the game's (its panel then stays dark on a light theme).
+function ns:MarkGameFrame(frame)
+    if type(frame) ~= "table" or rawget(frame, "suiLook") then return end
+    frame.suiLook = "game"
+    lookKey[frame] = nil
+    lookGen = lookGen + 1
 end
 -- The face and outline for a font string: a language's own face first, then the look's, then the theme's.
 local function FaceOf(fs, title)
@@ -244,11 +270,24 @@ function ns:Font(fs, size, title)
     fs:SetFont(face, size * (ns.fontScale or 1), flags)
     if fs.SetShadowOffset then
         local r, g, b, a, x, y = 0, 0, 0, 0.9, 1, -1
-        if ns.TextShadow then r, g, b, a, x, y = ns.TextShadow() end          -- (14.0) the family's own shadow
+        if ns.ShadowFor then r, g, b, a, x, y = ns.ShadowFor(fs)              -- (14.0) a light theme: a pale shadow under dark words
+        elseif ns.TextShadow then r, g, b, a, x, y = ns.TextShadow() end      -- (14.0) the family's own shadow
         fs:SetShadowOffset(x, y)
         fs:SetShadowColor(r, g, b, a)
         fontShadow[fs] = { r, g, b, a }
     end
+end
+
+-- (14.0) The shadow ns:Font gave a font string, worked out again for its words' color now (ns.ShadowFor: on
+-- a light theme, pale under the add-on's dark words). A shadow a caller chose since is left alone.
+local function NearV(x, y) return type(x) == "number" and not ns:IsSecret(x) and math.abs(x - y) < 0.01 end
+function ns.FollowShadow(fs)
+    local was = fontShadow[fs]
+    if not (was and ns.ShadowFor and fs.GetShadowColor and fs.SetShadowColor) then return end
+    local ok, r, g, b, a = pcall(fs.GetShadowColor, fs)
+    if not (ok and NearV(r, was[1]) and NearV(g, was[2]) and NearV(b, was[3]) and NearV(a, was[4])) then return end
+    local nr, ng, nb, na = ns.ShadowFor(fs)
+    if pcall(fs.SetShadowColor, fs, nr, ng, nb, na) then was[1], was[2], was[3], was[4] = nr, ng, nb, na end
 end
 
 -- A language's own name needs a face that has its letters: the add-on's lettering has none for
@@ -405,6 +444,12 @@ function ns:Role(role, alpha, obj)
             if alpha ~= nil then return c[1], c[2], c[3], alpha end
             return c[1], c[2], c[3]
         end
+        local game = ns.gameLook and ns:GameShadeOf(obj)          -- (14.0) a game window on a light theme: its dark palette
+        local g = game and game[role]
+        if g then
+            if alpha ~= nil then return g[1], g[2], g[3], alpha end
+            return g[1], g[2], g[3]
+        end
     end
     local part = SC_ROLE[role]
     if part then
@@ -429,6 +474,7 @@ function ns:Paint(obj, method, role, alpha)
     local e = list[method]
     if e then e[1], e[2] = role, alpha else list[method] = { role, alpha } end
     fn(obj, ns:Role(role, alpha, obj))
+    if method == "SetTextColor" and ns.themeLight then ns.FollowShadow(obj) end      -- (14.0) dark words on a light theme: a pale shadow
 end
 
 -- Stop re-applying a remembered color (the object is about to take one of its own).
@@ -460,6 +506,8 @@ function ns:Repaint()
         if was and fs.GetShadowColor and fs.SetShadowColor then
             local ok, r, g, b, a = pcall(fs.GetShadowColor, fs)
             if ok and Near(r, was[1]) and Near(g, was[2]) and Near(b, was[3]) and Near(a, was[4]) then
+                if memo then lookKey[fs] = FindLook(fs, memo) end
+                if ns.ShadowFor then sr, sg, sb, sa = ns.ShadowFor(fs) end       -- (14.0) pale on a light theme's own panes
                 pcall(fs.SetShadowColor, fs, sr, sg, sb, sa)
                 was[1], was[2], was[3], was[4] = sr, sg, sb, sa
             end
@@ -502,7 +550,7 @@ function ns:PaintPanel(frame, alpha, plain)
     if type(frame) ~= "table" or frame.suiPainted or not frame.CreateTexture then return end
     frame.suiPainted = true
     frame.suiNoRound = true              -- a game frame: never swap out its own methods for rounded art
-    local th = ns.theme
+    ns:MarkGameFrame(frame)              -- (14.0) and so it keeps a dark panel on a light theme
     -- Some of the game's frames carry a CreateTexture that gives nothing back (seen on one of the
     -- pop-up menu frames). Such a frame can't be painted; it is left as the game draws it. It stays
     -- marked as done above, so it is not tried again every time the menu opens.
@@ -513,7 +561,8 @@ function ns:PaintPanel(frame, alpha, plain)
     ns:Paint(fill, "SetVertexColor", "window", alpha or 0.97)
     fill.sui = true
     frame.suiFill = fill
-    frame.suiRim = ns:Outline(frame, 0, th.border[1], th.border[2], th.border[3], 1, "BACKGROUND")
+    local er, eg, eb = ns:Role("@border", nil, frame)                -- (14.0: the game's own rim on a light theme)
+    frame.suiRim = ns:Outline(frame, 0, er, eg, eb, 1, "BACKGROUND")
     ns:Dress(frame, plain)
     return fill
 end
@@ -544,10 +593,10 @@ end
 
 -- 14.0 (theme overhaul, idea 12): each Fantasy theme's corner piece, by its material. Others keep the gold bracket.
 local CORNER_ART = {
-    rivet   = { "FORGE", "STEEL", "TITAN", "MOLTEN", "ASHEN", "ONYX", "DARK", "BLOOD", "IRONFORGE", "BLACKROCK", "MOLTENCORE", "ALLIANCE", "HORDE", "HUMAN", "DWARF", "ORC", "DEADMINES", "STRATHOLME", "GNOMEREGAN" },
-    leaf    = { "FOREST", "DREAM", "JUNGLE", "VERDIGRIS", "OAK", "AUTUMN", "FEL", "PLAGUE", "UNGORO", "STRANGLETHORN", "ZULGURUB", "COSY", "TAUREN", "WESTFALL", "HINTERLANDS" },
+    rivet   = { "FORGE", "STEEL", "TITAN", "MOLTEN", "ASHEN", "ONYX", "DARK", "BLOOD", "IRONFORGE", "BLACKROCK", "MOLTENCORE", "ALLIANCE", "HORDE", "HUMAN", "DWARF", "ORC", "DEADMINES", "STRATHOLME", "GNOMEREGAN", "MARBLEHALL" },
+    leaf    = { "FOREST", "DREAM", "JUNGLE", "VERDIGRIS", "OAK", "AUTUMN", "FEL", "PLAGUE", "UNGORO", "STRANGLETHORN", "ZULGURUB", "COSY", "TAUREN", "WESTFALL", "HINTERLANDS", "BIRCHWOOD" },
     crystal = { "COLD", "TUNDRA", "FROSTFIRE", "MOON", "STARLIGHT", "ABYSS", "STORMCALLER", "TIDAL", "ULDAMAN" },
-    rune    = { "ARCANE", "SHADOW", "NETHER", "TWILIGHT", "ROYAL", "DRAGONSCALE", "ONYXIA", "AHNQIRAJ", "LIBRARY", "TROLL", "SCARLETMON", "SCHOLOMANCE" },
+    rune    = { "ARCANE", "SHADOW", "NETHER", "TWILIGHT", "ROYAL", "DRAGONSCALE", "ONYXIA", "AHNQIRAJ", "LIBRARY", "TROLL", "SCARLETMON", "SCHOLOMANCE", "PARCHMENT" },
 }
 local cornerOf = {}
 for art, keys in pairs(CORNER_ART) do for _, k in ipairs(keys) do cornerOf[k] = art end end
@@ -560,11 +609,11 @@ local cornerTex = setmetatable({}, { __mode = "k" })
 -- 14.0 (idea 11): each Fantasy theme's material, the grain under its panels (all the same brightness, so the
 -- theme's grain strength holds). Leather (panel.tga) for the rest.
 local MATERIAL = {
-    wood   = { "OAK", "ROSEWOOD", "AUTUMN", "LIBRARY", "COSY", "TAUREN", "WESTFALL", "DEADMINES" },
-    stone  = { "SAND", "ASHEN", "DARK", "ONYX", "BLACKROCK", "MOLTENCORE", "ONYXIA", "TANARIS", "AHNQIRAJ", "ZULGURUB", "HUMAN", "DWARF", "ORC", "SCARLETMON", "STRATHOLME", "ULDAMAN" },
+    wood   = { "OAK", "ROSEWOOD", "AUTUMN", "LIBRARY", "COSY", "TAUREN", "WESTFALL", "DEADMINES", "BIRCHWOOD" },
+    stone  = { "SAND", "ASHEN", "DARK", "ONYX", "BLACKROCK", "MOLTENCORE", "ONYXIA", "TANARIS", "AHNQIRAJ", "ZULGURUB", "HUMAN", "DWARF", "ORC", "SCARLETMON", "STRATHOLME", "ULDAMAN", "MARBLEHALL" },
     metal  = { "FORGE", "STEEL", "TITAN", "MOLTEN", "LIGHTFORGED", "BLOOD", "VERDIGRIS", "IRONFORGE", "ALLIANCE", "HORDE", "GNOMEREGAN" },
     bark   = { "FOREST", "DREAM", "JUNGLE", "FEL", "UNGORO", "STRANGLETHORN", "TROLL", "HINTERLANDS" },
-    vellum = { "BONE", "SUNWELL", "SCHOLOMANCE" },
+    vellum = { "BONE", "SUNWELL", "SCHOLOMANCE", "PARCHMENT" },
 }
 local materialOf = {}
 for m, keys in pairs(MATERIAL) do for _, k in ipairs(keys) do materialOf[k] = m end end
@@ -835,7 +884,7 @@ local SKY_WORDS = {
     { 0, { "moon", "ashenvale", "hyjal", "lunar", "quiet night", "night elf", "duskwood", "shadowfang" } },
     { 1, { "aurora", "spirit lights", "fel sky", "felwood", "naxxramas", "undead", "darkshore" } },
     { 2, { "nebula", "void", "arcane", "deep space", "dusk", "opaline", "shen'dralas", "blasted lands" } },
-    { 3, { "solstice", "dawn", "desert", "evening star", "eclipse", "zenith", "comet", "gilded", "midsummer", "campfire", "skyborne" } },
+    { 3, { "solstice", "dawn", "desert", "evening star", "eclipse", "zenith", "comet", "gilded", "midsummer", "campfire", "skyborne", "daybreak" } },
 }
 function ns.SkyFeature(key)
     key = key or (ns.db and ns.CelestialFor and ns.CelestialFor(ns.db.theme))
@@ -1002,12 +1051,19 @@ local function DressCelestial(frame, plain)
     local n = skyCount
     local th = ns.theme
     local a, bg, lt = th.accent, th.bg, th.light
+    local game = ns:GameShadeOf(frame)                                  -- (14.0) a game window on a light theme: its dark sky
+    if game then bg = game.bg end
+    local day = ns.themeLight and not game                              -- (14.0) a light theme's own window: a day sky
     local sky = frame:CreateTexture(nil, "BACKGROUND", nil, 1)          -- deeper toward the top
     sky:SetPoint("TOPLEFT", 1, -1)
     sky:SetPoint("BOTTOMRIGHT", -1, 1)
     sky:SetTexture(ns.FLAT)
     sky.sui = true
-    Gradient(sky, { math.min(1, bg[1] * 1.6 + a[1] * 0.05), math.min(1, bg[2] * 1.6 + a[2] * 0.05), math.min(1, bg[3] * 1.6 + a[3] * 0.05 + 0.012) }, 0.9, bg, 0)
+    if day then             -- (a day sky deepens a little toward the top, a touch of the accent in it)
+        Gradient(sky, { bg[1] * 0.9 + a[1] * 0.04, bg[2] * 0.9 + a[2] * 0.04, bg[3] * 0.9 + a[3] * 0.04 }, 0.9, bg, 0)
+    else
+        Gradient(sky, { math.min(1, bg[1] * 1.6 + a[1] * 0.05), math.min(1, bg[2] * 1.6 + a[2] * 0.05), math.min(1, bg[3] * 1.6 + a[3] * 0.05 + 0.012) }, 0.9, bg, 0)
+    end
     local horizon = frame:CreateTexture(nil, "BACKGROUND", nil, 2)      -- and lit along its foot
     horizon:SetPoint("BOTTOMLEFT", 1, 1)
     horizon:SetPoint("BOTTOMRIGHT", -1, 1)
@@ -1027,6 +1083,14 @@ local function DressCelestial(frame, plain)
         local tw = SkyLayer(frame, "twinkle.tga", 5, 512, (n * 0.53 + k * 0.29) % 1, lt[1], lt[2], lt[3], plain and 0.35 or 0.8)
         layers[#layers + 1] = tw
         Breathe(tw, 0.05, 1, time + (n % 4) * 0.2)
+    end
+    if day then             -- (14.0) light added to a pale sky can't be seen: its stars are drawn in the rim's color instead
+        local e = th.border
+        for _, t in ipairs(layers) do
+            if t.SetBlendMode then t:SetBlendMode("BLEND") end
+            local _, _, _, al = t:GetVertexColor()
+            t:SetVertexColor(e[1], e[2], e[3], (tonumber(al) or 0.5) * 0.45)
+        end
     end
     for i, alpha in ipairs({ 0.10, 0.06, 0.03 }) do ns:Outline(frame, i, a[1], a[2], a[3], plain and alpha * 0.6 or alpha, "BORDER") end   -- the edge's glow, inward
     ns:Outline(frame, -1, 0, 0, 0.01, 0.8, "BACKGROUND")
@@ -1164,7 +1228,7 @@ local function PaintControl(f, role, inset)
     fill:SetPoint("TOPLEFT", inset + 1, -inset - 1)
     fill:SetPoint("BOTTOMRIGHT", -inset - 1, inset + 1)
     fill:SetTexture(ns.FLAT)
-    fill:SetVertexColor(ns:T(role, 1))
+    ns:Paint(fill, "SetVertexColor", role, 1)                 -- (14.0: in a game window, its dark palette on a light theme)
     f.suiFill = fill
     if role == "plate" then
         local lit = f:CreateTexture(nil, "BACKGROUND", nil, -7)
@@ -1176,7 +1240,8 @@ local function PaintControl(f, role, inset)
             lit:SetVertexColor(1, 1, 1, 0.04)
         end
     end
-    ns:Outline(f, inset, th.border[1], th.border[2], th.border[3], 1, "BACKGROUND")
+    local er, eg, eb = ns:Role("@border", nil, f)
+    ns:Outline(f, inset, er, eg, eb, 1, "BACKGROUND")
 end
 
 local function Alpha0(o)
@@ -1407,9 +1472,8 @@ function ns:NewBackdrop(parent, bg, border, levelOffset, pad)
     f:SetFrameLevel(math.max(0, parent:GetFrameLevel() + (levelOffset or -1)))
     f:EnableMouse(false)
     f:SetBackdrop(ns.BACKDROP)
-    bg, border = bg or ns.theme.bg, border or ns.theme.border
-    f:SetBackdropColor(bg[1], bg[2], bg[3], bg[4] or 1)
-    f:SetBackdropBorderColor(border[1], border[2], border[3], border[4] or 1)
+    if bg then f:SetBackdropColor(bg[1], bg[2], bg[3], bg[4] or 1) else ns:Paint(f, "SetBackdropColor", "@bg", 1) end            -- (14.0: by role, so a game window's stays dark)
+    if border then f:SetBackdropBorderColor(border[1], border[2], border[3], border[4] or 1) else ns:Paint(f, "SetBackdropBorderColor", "@border", 1) end
     return f
 end
 
@@ -1552,7 +1616,7 @@ function ns:CreateButton(parent, text, w, h, onClick, template, name)
         if type(own) == "table" then
             ns:Unpaint(self.text, "SetTextColor")
             self.text:SetTextColor(own[1], own[2], own[3])
-        elseif ns:LookOf(self) then ns:Paint(self.text, "SetTextColor", "text") else self.text:SetTextColor(1, 1, 1) end   -- (in the window's look: its text colour)
+        elseif ns:LookOf(self) or ns.themeLight then ns:Paint(self.text, "SetTextColor", "text") else self.text:SetTextColor(1, 1, 1) end   -- (in the window's look, or on a light theme: its text colour)
         self.wash:Show()
         local tip = self.suiTip or (type(text) == "string" and ns.BUTTON_TIPS[text])
         local cut = self.text.IsTruncated and ns.Yes(self.text:IsTruncated())

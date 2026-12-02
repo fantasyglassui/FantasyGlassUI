@@ -113,7 +113,7 @@ ns:NewModule("lootRoll", function()
         local gem = ns.GemQuality and ns.GemQuality(quality) or ""       -- (14.0, Starcut idea 251: a gem in the item's quality color)
         r.name:SetText(gem .. ((type(count) == "number" and count > 1) and (count .. "x ") or "") .. tostring(name))
         local c = type(quality) == "number" and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
-        if c then r.name:SetTextColor(c.r, c.g, c.b) else r.name:SetTextColor(1, 1, 1) end
+        if c then r.name:SetTextColor(ns.ReadableRGB(c.r, c.g, c.b, r.name)) else ns.PlainText(r.name) end
         ns:QualityPips(r.iconBox, quality)
         local link = GetLootRollItemLink and select(2, pcall(GetLootRollItemLink, rollID))
         if ns.db.upgradeArrows and ns.UpgradeAmount and type(link) == "string" and ns.UpgradeAmount(link) then r.upgrade:Show() else r.upgrade:Hide() end

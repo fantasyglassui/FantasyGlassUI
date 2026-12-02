@@ -9,7 +9,7 @@ ns:NewModule("spellbook", function()
     local LAYERS = { BACKGROUND = true, BORDER = true, ARTWORK = true }
 
     local function Color(fs, role)
-        if type(fs) == "table" and fs.SetTextColor then fs:SetTextColor(ns:T(role)) end
+        if type(fs) == "table" and fs.SetTextColor then fs:SetTextColor(ns:Role(role, nil, fs)) end      -- (14.0: the game book keeps pale words on a light theme)
     end
     local function Icon(btn, tex)
         if type(btn) ~= "table" or btn.suiSpell then return end

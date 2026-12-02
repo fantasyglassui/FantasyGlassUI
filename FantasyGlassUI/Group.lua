@@ -271,7 +271,7 @@ ns:NewModule("groupCDs", function()
             r.icon:SetTexture(SpellIcon(l.id))
             local cr, cg, cb = ns:ClassRGB(l.class)
             r.name:SetText(l.name)
-            r.name:SetTextColor(cr or 1, cg or 1, cb or 1)
+            r.name:SetTextColor(ns.ReadableRGB(cr or 1, cg or 1, cb or 1, r.name))       -- (14.0: deepened on a light theme)
             if l.left > 0 then
                 r.left:SetText(ns.Clock and ns.Clock(l.left) or tostring(math.ceil(l.left)))
                 r.left:SetTextColor(ns:Signal("bad"))

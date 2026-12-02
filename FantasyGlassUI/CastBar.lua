@@ -64,6 +64,7 @@ ns:NewModule("playerCast", function()
     local timer = ns:NewText(bar, 12, "RIGHT")
     timer:SetPoint("RIGHT", -6, 0)
     name:SetPoint("RIGHT", timer, "LEFT", -6, 0)
+    ns.PlainText(name); ns.PlainText(timer)                  -- (14.0) white, or dark on a light theme
 
     -- (14.0) notches between a channel's ticks
     local notches = {}

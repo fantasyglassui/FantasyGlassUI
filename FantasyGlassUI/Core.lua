@@ -656,6 +656,7 @@ function ns:ApplyAccent()
     local r, g, b = ns:AccentColor(ns.db.accent or "AZURE")
     local a = ns.theme.accent
     a[1], a[2], a[3] = r, g, b
+    if ns.LightAccent then ns.LightAccent(a) end             -- (14.0) a light theme: the accent deepened to show on the pale panel
     local base = ns.celestialEdge                            -- Celestial: the one fine line round a panel leans to the accent
     if ns.style == "CELESTIAL" and base then
         local e = ns.theme.border
@@ -882,6 +883,20 @@ ns.themes = {
         bg = { 0.09, 0.05, 0.09 }, border = { 0.6, 0.4, 0.56 }, rim = { 0.022, 0.013, 0.022 },
         grain = { 1, 1, 1, 0 }, light = { 0.935, 0.765, 1 }, plate = { 0.234, 0.13, 0.234 },
         text = { 0.953, 0.933, 0.949 }, dim = { 0.774, 0.719, 0.788 }, faint = { 0.599, 0.539, 0.619 }, btn = { 0.942, 0.788, 1 } },
+    -- 14.0 (theme ideas 67 and 68): light themes, pale panels with dark lettering. The game's own windows and
+    -- tooltips keep a dark panel made from the theme, as their words are the game's white and gold (LightPanels.lua).
+    PORCELAIN = { name = "Glass: Porcelain (white glaze, cobalt)", style = "GLASS", accent = "MIDNIGHT",
+        bg = { 0.925, 0.935, 0.95 }, border = { 0.36, 0.44, 0.62 }, rim = { 0.55, 0.6, 0.7 },
+        grain = { 1, 1, 1, 0 }, light = { 1, 1, 1 }, plate = { 0.84, 0.86, 0.9 },
+        text = { 0.07, 0.09, 0.15 }, dim = { 0.25, 0.29, 0.38 }, faint = { 0.4, 0.44, 0.52 }, btn = { 0.08, 0.1, 0.18 } },
+    LINEN = { name = "Glass: Linen (warm white, bronze)", style = "GLASS", accent = "BRONZE",
+        bg = { 0.95, 0.925, 0.88 }, border = { 0.55, 0.44, 0.3 }, rim = { 0.7, 0.62, 0.5 },
+        grain = { 1, 1, 1, 0 }, light = { 1, 1, 0.97 }, plate = { 0.88, 0.85, 0.79 },
+        text = { 0.14, 0.11, 0.07 }, dim = { 0.34, 0.29, 0.22 }, faint = { 0.48, 0.43, 0.35 }, btn = { 0.16, 0.12, 0.08 } },
+    MORNINGMIST = { name = "Glass: Morning Mist (pale sea gray, teal)", style = "GLASS", accent = "TEAL",
+        bg = { 0.88, 0.92, 0.91 }, border = { 0.33, 0.5, 0.49 }, rim = { 0.55, 0.66, 0.65 },
+        grain = { 1, 1, 1, 0 }, light = { 1, 1, 1 }, plate = { 0.8, 0.85, 0.84 },
+        text = { 0.06, 0.12, 0.12 }, dim = { 0.22, 0.32, 0.32 }, faint = { 0.37, 0.46, 0.46 }, btn = { 0.07, 0.14, 0.14 } },
     GCLASS   = { name = "Glass: your class color", style = "GLASS", accent = "CLASS" },      -- built at login
 
     WARM   = { name = "Fantasy: Warm (tavern leather)", accent = "GOLD",
@@ -1106,6 +1121,19 @@ ns.themes = {
         bg = { 0.06, 0.065, 0.05 }, border = { 0.62, 0.54, 0.28 }, rim = { 0.015, 0.016, 0.013 },
         grain = { 0.868, 0.756, 0.392, 0.12 }, light = { 0.81, 0.98, 0.63 }, plate = { 0.156, 0.169, 0.13 },
         text = { 0.953, 0.945, 0.92 }, dim = { 0.742, 0.781, 0.678 }, faint = { 0.56, 0.611, 0.492 }, btn = { 0.829, 0.982, 0.667 } },
+    -- 14.0 (theme ideas 67 and 68): light Fantasy themes, ink on pale grounds (LightPanels.lua)
+    PARCHMENT = { name = "Fantasy: Parchment (ink on vellum)", accent = "CRIMSON",
+        bg = { 0.93, 0.88, 0.76 }, border = { 0.45, 0.33, 0.2 }, rim = { 0.55, 0.45, 0.32 },
+        grain = { 0.55, 0.42, 0.25, 0.12 }, light = { 1, 0.97, 0.88 }, plate = { 0.85, 0.79, 0.65 },
+        text = { 0.16, 0.11, 0.06 }, dim = { 0.36, 0.28, 0.18 }, faint = { 0.5, 0.42, 0.3 }, btn = { 0.2, 0.13, 0.06 } },
+    BIRCHWOOD = { name = "Fantasy: Birchwood (pale wood, leaf green)", accent = "EMERALD",
+        bg = { 0.88, 0.87, 0.8 }, border = { 0.38, 0.42, 0.28 }, rim = { 0.5, 0.5, 0.4 },
+        grain = { 0.45, 0.42, 0.3, 0.12 }, light = { 1, 1, 0.92 }, plate = { 0.8, 0.79, 0.7 },
+        text = { 0.1, 0.12, 0.07 }, dim = { 0.28, 0.31, 0.22 }, faint = { 0.42, 0.45, 0.35 }, btn = { 0.12, 0.15, 0.08 } },
+    MARBLEHALL = { name = "Fantasy: Marble Hall (white stone, royal blue)", accent = "INDIGO",
+        bg = { 0.89, 0.89, 0.9 }, border = { 0.42, 0.42, 0.48 }, rim = { 0.55, 0.55, 0.6 },
+        grain = { 0.5, 0.5, 0.55, 0.12 }, light = { 1, 1, 1 }, plate = { 0.8, 0.8, 0.82 },
+        text = { 0.08, 0.08, 0.12 }, dim = { 0.27, 0.27, 0.33 }, faint = { 0.42, 0.42, 0.48 }, btn = { 0.1, 0.1, 0.16 } },
     CLASS  = { name = "Fantasy: Class (your class color)", accent = "CLASS" },      -- built from your class color at login
     -- Celestial (11.11, in place of Runic): a night sky deepening toward the top with a horizon glow
     -- at its foot, sparse stars and a faint Milky Way, one fine line round each panel, and on large
@@ -1413,6 +1441,15 @@ ns.themes = {
         bg = { 0.04, 0.04, 0.05 }, border = { 0.4, 0.42, 0.5 }, rim = { 0.01, 0.01, 0.013 },
         grain = { 1, 1, 1, 0 }, light = { 0.965, 0.945, 0.88 }, plate = { 0.104, 0.104, 0.13 },
         text = { 0.941, 0.943, 0.953 }, dim = { 0.775, 0.771, 0.76 }, faint = { 0.605, 0.6, 0.582 }, btn = { 0.969, 0.951, 0.892 } },
+    -- 14.0 (theme ideas 67 and 68): light Celestial themes, a day sky (LightPanels.lua)
+    C_DAYBREAK = { name = "Celestial: Daybreak (pale dawn sky, rose sun)", style = "CELESTIAL", accent = "CORAL",
+        bg = { 0.95, 0.89, 0.87 }, border = { 0.6, 0.4, 0.42 }, rim = { 0.7, 0.55, 0.56 },
+        grain = { 1, 1, 1, 0 }, light = { 1, 0.86, 0.8 }, plate = { 0.88, 0.8, 0.79 },
+        text = { 0.15, 0.08, 0.1 }, dim = { 0.36, 0.25, 0.28 }, faint = { 0.5, 0.38, 0.4 }, btn = { 0.18, 0.09, 0.11 } },
+    C_DAYMOON = { name = "Celestial: Day Moon (pale blue sky, lilac moon)", style = "CELESTIAL", accent = "VIOLET",
+        bg = { 0.86, 0.9, 0.96 }, border = { 0.38, 0.46, 0.62 }, rim = { 0.55, 0.6, 0.72 },
+        grain = { 1, 1, 1, 0 }, light = { 0.92, 0.9, 1 }, plate = { 0.77, 0.82, 0.9 },
+        text = { 0.06, 0.09, 0.16 }, dim = { 0.24, 0.29, 0.38 }, faint = { 0.39, 0.44, 0.54 }, btn = { 0.08, 0.1, 0.2 } },
     CCLASS = { name = "Celestial: your class color", style = "CELESTIAL", accent = "CLASS" },      -- built from your class color at login
 }
 -- Lettering styles. body / title are files in Media (left out = the game's own face).
@@ -1467,19 +1504,19 @@ ns.themeOrder = { "SMOKE", "FROSTED", "MIDNIGHT", "AURORA", "BLUSH", "EMERALD", 
                   "GLACIER", "AMETHYST", "LAGOON", "HONEY", "STORM", "CORALREEF", "JADE", "NEBULA",
                   "SAPPHIRE", "RUBY", "TOPAZ", "PEARL", "OBSIDIAN", "MINTLEAF", "LAVENDER", "COPPER",
                   "DEEPSEA", "BLOSSOM", "LIME", "INDIGO", "STEELBLUE", "MOCHA", "VOID",
-                  "GRAPHITE", "NOIR", "CONTRAST", "MOONWELL", "ELWYNN", "WINTERSPRING", "RIVERGLADES", "ZEPHRAS", "S_LOVE", "S_DARKMOON", "HOLYLIGHT", "NATURE", "E_FIRE", "E_WATER", "E_EARTH", "E_AIR", "CALM", "BOLD", "GNOME", "FERALAS", "AZSHARA", "DUNMOROGH", "DUSTWALLOW", "BLACKFATHOM", "WAILING", "MARAUDON",
+                  "GRAPHITE", "NOIR", "CONTRAST", "MOONWELL", "ELWYNN", "WINTERSPRING", "RIVERGLADES", "ZEPHRAS", "S_LOVE", "S_DARKMOON", "HOLYLIGHT", "NATURE", "E_FIRE", "E_WATER", "E_EARTH", "E_AIR", "CALM", "BOLD", "GNOME", "FERALAS", "AZSHARA", "DUNMOROGH", "DUSTWALLOW", "BLACKFATHOM", "WAILING", "MARAUDON", "PORCELAIN", "LINEN", "MORNINGMIST",
                   "GCLASS",
                   "WARM", "DARK", "COLD", "FOREST", "BLOOD", "ARCANE", "SAND", "FORGE", "ROYAL", "ABYSS", "FEL", "BONE", "ONYX", "FCONTRAST",
                   "DRAGON", "MOON", "VERDIGRIS", "AUTUMN", "TWILIGHT", "PLAGUE", "STEEL", "SUNWELL", "ROSEWOOD",
                   "FROSTFIRE", "DREAM", "SHADOW", "TITAN", "LIGHTFORGED", "NETHER", "TUNDRA", "JUNGLE",
-                  "MOLTEN", "TIDAL", "WINE", "ASHEN", "OAK", "STORMCALLER", "STARLIGHT", "DRAGONSCALE", "IRONFORGE", "TANARIS", "UNGORO", "STRANGLETHORN", "BLACKROCK", "ZULGURUB", "AHNQIRAJ", "MOLTENCORE", "ONYXIA", "S_HALLOW", "S_WINTERVEIL", "S_BREWFEST", "LIBRARY", "COSY", "ALLIANCE", "HORDE", "HUMAN", "DWARF", "ORC", "TROLL", "TAUREN", "WESTFALL", "HINTERLANDS", "DEADMINES", "SCARLETMON", "SCHOLOMANCE", "STRATHOLME", "ULDAMAN", "GNOMEREGAN",
+                  "MOLTEN", "TIDAL", "WINE", "ASHEN", "OAK", "STORMCALLER", "STARLIGHT", "DRAGONSCALE", "IRONFORGE", "TANARIS", "UNGORO", "STRANGLETHORN", "BLACKROCK", "ZULGURUB", "AHNQIRAJ", "MOLTENCORE", "ONYXIA", "S_HALLOW", "S_WINTERVEIL", "S_BREWFEST", "LIBRARY", "COSY", "ALLIANCE", "HORDE", "HUMAN", "DWARF", "ORC", "TROLL", "TAUREN", "WESTFALL", "HINTERLANDS", "DEADMINES", "SCARLETMON", "SCHOLOMANCE", "STRATHOLME", "ULDAMAN", "GNOMEREGAN", "PARCHMENT", "BIRCHWOOD", "MARBLEHALL",
                   "CLASS",
                   "C_POLARIS", "C_ECLIPSE", "C_BLUEHOUR", "C_ZENITH", "C_DESERT", "C_MOON", "C_BLOODMOON",
                   "C_AURORA", "C_WINTER", "C_COMET", "C_STARSTORM", "C_SOLSTICE", "C_VOID", "C_GROVE",
                   "C_TIDES", "C_HARVEST", "C_CLEAR", "C_DAWN", "C_DUSK", "C_STARLIGHT", "C_REDPLANET",
                   "C_GILDED", "C_SILVERMIST", "C_EVENINGSTAR", "C_HONEYMOON", "C_OPALINE", "C_DEEPSPACE", "C_FELSKY",
                   "C_ASHENSKY", "C_PEARLMOON", "C_SPIRIT", "C_ARCANE", "C_NEBULA", "C_SAPPHIRE", "C_EMERALD",
-                  "C_CRYSTAL", "C_ASTROLABE", "C_CONTRAST", "C_NAXX", "C_HYJAL", "C_SHENDRALAS", "C_FELWOOD", "C_ASHENVALE", "C_LUNAR", "C_MIDSUMMER", "C_QUIET", "C_CAMPFIRE", "C_NIGHTELF", "C_UNDEAD", "C_SKYBORNE", "C_DUSKWOOD", "C_DARKSHORE", "C_MOONGLADE", "C_BLASTED", "C_SHADOWFANG",
+                  "C_CRYSTAL", "C_ASTROLABE", "C_CONTRAST", "C_NAXX", "C_HYJAL", "C_SHENDRALAS", "C_FELWOOD", "C_ASHENVALE", "C_LUNAR", "C_MIDSUMMER", "C_QUIET", "C_CAMPFIRE", "C_NIGHTELF", "C_UNDEAD", "C_SKYBORNE", "C_DUSKWOOD", "C_DARKSHORE", "C_MOONGLADE", "C_BLASTED", "C_SHADOWFANG", "C_DAYBREAK", "C_DAYMOON",
                   "CCLASS" }
 ns.colors = {}
 
@@ -1839,6 +1876,7 @@ function ns:BuildPalette()
         text = t.text, dim = t.dim, faint = t.faint,
     }
     if ns.AdjustPalette then ns.AdjustPalette() end          -- (14.0) the theme's own brightness, and night mode (ThemeLooks.lua)
+    if ns.LightPalette then ns.LightPalette() end            -- (14.0) a light theme: the game's windows keep a dark palette (LightPanels.lua)
 end
 
 -- Font and bar texture: ours (in Media) or the game's

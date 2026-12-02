@@ -135,14 +135,14 @@ ns:NewModule("infobar", function()
         if ns.db.infobarExtras then
             local free = On("bags") and FreeBagSlots()
             if free then parts[#parts + 1] = format("%s%d|r %s", ColorFor(free, 8, 3, true), free, ns:Tr("free")) end
-            if On("friends") then parts[#parts + 1] = format("|cffffffff%d|r %s", FriendsOnline(), ns:Tr("friends")) end
+            if On("friends") then parts[#parts + 1] = format(ns.WordsHex() .. "%d|r %s", FriendsOnline(), ns:Tr("friends")) end
             local guild = On("guild") and GuildOnline()
-            if guild then parts[#parts + 1] = format("|cffffffff%d|r %s", guild, ns:Tr("guild")) end
-            if On("mail") and HasNewMail and HasNewMail() then parts[#parts + 1] = "|cffffd100" .. ns:Tr("mail") .. "|r" end
+            if guild then parts[#parts + 1] = format(ns.WordsHex() .. "%d|r %s", guild, ns:Tr("guild")) end
+            if On("mail") and HasNewMail and HasNewMail() then parts[#parts + 1] = ns.WordsHex(true) .. ns:Tr("mail") .. "|r" end
         end
         if On("speed") then
             local pct = ns.SpeedPercent()
-            if pct then parts[#parts + 1] = format("|cffffffff%d%%|r %s", pct, ns:Tr("speed")) end
+            if pct then parts[#parts + 1] = format(ns.WordsHex() .. "%d%%|r %s", pct, ns:Tr("speed")) end
         end
         for _, extra in ipairs(MORE) do
             if On(extra) and ns.InfoPiece then
@@ -156,7 +156,7 @@ ns:NewModule("infobar", function()
                 if ok and type(txt) == "string" and txt ~= "" then parts[#parts + 1] = txt end
             end
         end
-        if On("clock") then parts[#parts + 1] = "|cffffffff" .. ns:ClockText() .. "|r" end
+        if On("clock") then parts[#parts + 1] = ns.WordsHex() .. ns:ClockText() .. "|r" end
         return table.concat(parts, "   "), #parts
     end
     ns.InfoBarCompose = Compose
