@@ -343,6 +343,7 @@ ns.defaults = {
     plateMarks       = true,        -- (14.0) diamonds on your target's and focus's nameplate, elite and rare gems, the raid marker in a diamond
     tweakPlateTarget = false,       -- (14.0) the game's own setting: your target's nameplate larger
     tweakPlateDim    = false,       -- (14.0) the game's own setting: nameplates that are not your target fainter
+    toolWindowsTheme = false,       -- (14.0) the planner and gold windows wear the theme, not the settings window's calm look
     seasonalThemes   = false,       -- (14.0) during a holiday, its theme; afterwards yours again (themeBeforeSeason)
     themeRules       = false,       -- (14.0) theme rules: "when <this> wear <that theme>", first match wins (ThemeRules.lua; the list is themeRuleList)
     themeNightFrom   = 20,          -- (14.0) the rules' night, by the game's clock: from this hour...
