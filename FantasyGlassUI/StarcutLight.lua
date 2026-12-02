@@ -149,11 +149,23 @@ end
 ------------------------------------------------------------------------------------------
 -- The pieces (on the frame's text layer, above the 3D portrait; every one rests unseen)
 ------------------------------------------------------------------------------------------
+local timings = setmetatable({}, { __mode = "k" })
+local groups = setmetatable({}, { __mode = "k" })
+local groupSpeed = setmetatable({}, { __mode = "k" })
+local function Duration(a, dur)
+    local t = timings[a] or {}; timings[a] = t; t.duration = dur
+    a:SetDuration(T(dur))
+end
+local function Delay(a, dur)
+    local t = timings[a] or {}; timings[a] = t; t.delay = dur
+    a:SetStartDelay(T(dur))
+end
 local function Group(tex, build)
     if not (tex and tex.CreateAnimationGroup) then return nil end
     local ok, g = pcall(tex.CreateAnimationGroup, tex)
     if not ok or not g then return nil end
     if not pcall(build, g) then return nil end
+    groups[g], groupSpeed[g] = tex, T(1)
     return g
 end
 local function Tex(f, sub, add)
@@ -165,13 +177,24 @@ end
 local function Replay(g)
     if not (g and g.Play) then return false end
     if g.Stop then pcall(g.Stop, g) end
+    local speed = T(1)
+    if groupSpeed[g] ~= speed and g.GetAnimations then
+        for _, a in ipairs({g:GetAnimations()}) do
+            local t = timings[a]
+            if t then
+                if t.duration then a:SetDuration(T(t.duration)) end
+                if t.delay then a:SetStartDelay(T(t.delay)) end
+            end
+        end
+        groupSpeed[g] = speed
+    end
     return (pcall(g.Play, g))
 end
 local function Fade(g, from, to, dur, order, delay)
     local a = g:CreateAnimation("Alpha")
-    a:SetFromAlpha(from); a:SetToAlpha(to); a:SetDuration(T(dur))
+    a:SetFromAlpha(from); a:SetToAlpha(to); Duration(a, dur)
     if order and a.SetOrder then a:SetOrder(order) end
-    if delay and a.SetStartDelay then a:SetStartDelay(T(delay)) end
+    if delay and a.SetStartDelay then Delay(a, delay) end
     return a
 end
 -- a diamond that can show a moment: shown, laid out, not the settings window's sample
@@ -179,6 +202,7 @@ local function Ready(f, needGems)
     local s, p = f and f.scParts, f and f.portrait
     if not (s and s.ring and p and p.scSize and f.textLayer) or f.showcase == true then return nil end
     if not (f:IsShown() and p:IsShown()) then return nil end
+    if f.IsVisible and not ns.Yes(f:IsVisible()) then return nil end
     if needGems and not s.top then return nil end
     return s, p, p.scSize
 end
@@ -232,7 +256,7 @@ local function Drop(f, s, p, S)
         local function falling(tex, alpha)
             return Group(tex, function(gr)
                 Fade(gr, 0, alpha, 0.08, 1)
-                local mv = gr:CreateAnimation("Translation"); mv:SetDuration(T(A.time)); mv:SetOrder(1)
+                local mv = gr:CreateAnimation("Translation"); Duration(mv, A.time); mv:SetOrder(1)
                 if mv.SetSmoothing then mv:SetSmoothing("IN") end
                 tex.scMove = mv
                 Fade(gr, alpha, 0, 0.12, 2)
@@ -269,7 +293,7 @@ local function Shatter(f, s, p, S)
         local sh = { flash = Tex(f, 5, true), shards = {} }
         sh.flashGroup = Group(sh.flash, function(gr)
             Fade(gr, 1, 0, A.time)
-            local grow = gr:CreateAnimation("Scale"); grow:SetDuration(T(A.time))
+            local grow = gr:CreateAnimation("Scale"); Duration(grow, A.time)
             if grow.SetScaleFrom then grow:SetScaleFrom(1, 1); grow:SetScaleTo(A.flash, A.flash) end
             if grow.SetSmoothing then grow:SetSmoothing("OUT") end
         end)
@@ -279,9 +303,9 @@ local function Shatter(f, s, p, S)
             local one = { tex = t, angle = math.rad(def[2]) }
             one.group = Group(t, function(gr)
                 Fade(gr, 1, 0, A.time)
-                one.move = gr:CreateAnimation("Translation"); one.move:SetDuration(T(A.time))
+                one.move = gr:CreateAnimation("Translation"); Duration(one.move, A.time)
                 if one.move.SetSmoothing then one.move:SetSmoothing("OUT") end
-                local turn = gr:CreateAnimation("Rotation"); turn:SetDuration(T(A.time))
+                local turn = gr:CreateAnimation("Rotation"); Duration(turn, A.time)
                 turn:SetDegrees((i % 2 == 0) and A.turn or -A.turn)
             end)
             sh.shards[i] = one
@@ -316,7 +340,7 @@ local function Orbit(f, s, p, S)
         for i = 1, 3 do
             local one = { tex = Tex(f, 1), angle = math.rad(90 + (i - 1) * 120) }
             one.group = Group(one.tex, function(gr)
-                one.turn = gr:CreateAnimation("Rotation"); one.turn:SetDuration(T(A.lap)); one.turn:SetDegrees(-360)
+                one.turn = gr:CreateAnimation("Rotation"); Duration(one.turn, A.lap); one.turn:SetDegrees(-360)
                 if gr.SetLooping then gr:SetLooping("REPEAT") end
             end)
             m.orbit[i] = one
@@ -357,7 +381,7 @@ local function CountStep(_, elapsed)
     if not fs then return end
     counter.t = counter.t + (elapsed or 0)
     local t = counter.t
-    local still = counter.still
+    local still = counter.still or not Animated()
     local value = still and counter.to or ns.StarcutCountAt(counter.from, counter.to, t, C.time)
     if value ~= counter.shown then counter.shown = value; fs:SetText("+" .. ns:Coins(value)) end
     local hold = (still and 0 or C.time) + C.hold
@@ -428,10 +452,10 @@ function ns.StarcutTrail(f)
             local mv
             local g = Group(tex, function(gr)
                 Fade(gr, 0, 1, A.fadeIn)
-                mv = gr:CreateAnimation("Translation"); mv:SetDuration(T(A.time))
+                mv = gr:CreateAnimation("Translation"); Duration(mv, A.time)
                 if mv.SetSmoothing then mv:SetSmoothing("IN_OUT") end
                 local out = Fade(gr, 1, 0, A.fadeOut)
-                if out.SetStartDelay then out:SetStartDelay(T(A.time - A.fadeOut)) end
+                if out.SetStartDelay then Delay(out, A.time - A.fadeOut) end
             end)
             return g, mv
         end
@@ -484,7 +508,7 @@ end
 local function GameHour()
     if not GetGameTime then return 12 end
     local ok, h, m = pcall(GetGameTime)
-    if not ok or type(h) ~= "number" then return 12 end
+    if not ok or type(h) ~= "number" or ns:IsSecret(h) or ns:IsSecret(m) then return 12 end
     return h + (tonumber(m) or 0) / 60
 end
 local function FacetPiece(f, p)
@@ -504,7 +528,7 @@ function ns.StarcutFacetPlace(f, hour, cdx, cdy, step)
     local s, p, S = Ready(f, false)
     local L = f and f.scFacet
     if not (s and ns.StarcutFacetOn()) then
-        if L then L.tex:SetAlpha(0) end
+        if L and L.alpha ~= 0 then L.tex:SetAlpha(0); L.alpha = 0 end
         return false
     end
     L = L == nil and FacetPiece(f, p) or L
@@ -518,11 +542,17 @@ function ns.StarcutFacetPlace(f, hour, cdx, cdy, step)
     step = step or 1
     L.x, L.y = L.x + (x - L.x) * step, L.y + (y - L.y) * step
     local size = S * F.size
-    L.tex:SetSize(size, size)
-    L.tex:ClearAllPoints(); L.tex:SetPoint("CENTER", p, "CENTER", L.x * S, L.y * S)
+    if L.size ~= size then L.tex:SetSize(size, size); L.size = size end
+    local ox, oy = L.x * S, L.y * S
+    if L.anchor ~= p or not L.ox or math.abs(ox - L.ox) >= 0.1 or math.abs(oy - L.oy) >= 0.1 then
+        L.tex:ClearAllPoints(); L.tex:SetPoint("CENTER", p, "CENTER", ox, oy)
+        L.anchor, L.ox, L.oy = p, ox, oy
+    end
     local c = night and MOON or ns.StarcutLive().shine
-    L.tex:SetVertexColor(c[1], c[2], c[3], 1)
-    L.tex:SetAlpha(alpha)
+    if L.r ~= c[1] or L.g ~= c[2] or L.b ~= c[3] then
+        L.tex:SetVertexColor(c[1], c[2], c[3], 1); L.r, L.g, L.b = c[1], c[2], c[3]
+    end
+    if L.alpha ~= alpha then L.tex:SetAlpha(alpha); L.alpha = alpha end
     L.night = night
     return true
 end
@@ -531,49 +561,92 @@ end
 -- Wiring
 ------------------------------------------------------------------------------------------
 local function Main() return ns.ufStarcutMain end            -- (UnitFrames.lua: { player = ..., target = ... })
-local follow, followClock = nil, 0
-local function Follow(_, elapsed)                            -- (the light leaning toward the pointer, 30 times a second)
+local follow, followClock, following = nil, 0, false
+local nextInterval, hour, hourAge = 0.033, 12, 60
+local lastSpeed, lastMoving = nil, nil
+local function Follow(_, elapsed)
     followClock = followClock + (elapsed or 0)
-    if followClock < 0.033 then return end
+    hourAge = hourAge + (elapsed or 0)
+    if followClock < nextInterval then return end
     local step = math.min(1, followClock * ns.STARCUT_LIGHT.facet.ease)
     followClock = 0
     local main = Main()
     if not main then return end
-    local hour = GameHour()
+    local started = ns.VisualProfileBegin and ns.VisualProfileBegin()
+    if hourAge >= 1 then hour, hourAge = GameHour(), 0 end
     local ok, mx, my = pcall(GetCursorPosition)
+    local active = false
     for _, f in pairs(main) do
         local p = f.portrait
         local cdx, cdy
-        if ok and type(mx) == "number" and p and p.GetCenter then
+        if Ready(f, false) and ok and type(mx) == "number" and type(my) == "number" and not ns:IsSecret(mx) and not ns:IsSecret(my) and p and p.GetCenter then
             local px, py = p:GetCenter()
-            local sc = p:GetEffectiveScale() or 1
-            if type(px) == "number" and sc > 0 then cdx, cdy = mx / sc - px, my / sc - py end
+            local sc = p:GetEffectiveScale()
+            if type(px) == "number" and type(py) == "number" and type(sc) == "number" and not ns:IsSecret(px) and not ns:IsSecret(py) and not ns:IsSecret(sc) and sc > 0 then
+                cdx, cdy = mx / sc - px, my / sc - py
+                if ns.StarcutCursorSpot(cdx, cdy, p.scSize) then active = true end
+            end
         end
         ns.StarcutFacetPlace(f, hour, cdx, cdy, step)
+        local l = f.scFacet
+        if l and l.alpha and l.alpha > 0 then
+            local x,y = ns.StarcutSunSpot(hour)
+            if math.abs(l.x-x) > 0.002 or math.abs(l.y-y) > 0.002 then active = true end
+        end
     end
+    local factor = ns.VisualUpdateFactor and ns.VisualUpdateFactor() or 1
+    nextInterval = active and (0.033 * factor) or 0.2
+    if started and ns.VisualProfileEnd then ns.VisualProfileEnd("Starcut follow", started) end
 end
--- Once a second: the light by the clock, and the pointer's driver on or off as the settings stand.
+-- Keep one driver for the session. Idle checks still notice a pointer entering range promptly.
 local function FacetTick()
     local main = Main()
     if not main then return end
+    local started = ns.VisualProfileBegin and ns.VisualProfileBegin()
     local moving = Animated()
     local any = false
-    local hour = GameHour()
+    hour, hourAge = GameHour(), 0
     for _, f in pairs(main) do
-        if follow and moving and ns.StarcutFacetOn() then         -- (the driver places it while it runs)
-            if Ready(f, false) then any = true elseif f.scFacet then f.scFacet.tex:SetAlpha(0) end
+        if following and moving and ns.StarcutFacetOn() then
+            if Ready(f, false) then any = true else ns.StarcutFacetPlace(f, hour, nil, nil, 1) end
         elseif ns.StarcutFacetPlace(f, hour, nil, nil, 1) then any = true end
-        if f.scOrbiting and not (moving and f:IsShown()) then ns.StarcutOrbitStop(f) end
+        if f.scOrbiting and not (moving and Ready(f, false)) then ns.StarcutOrbitStop(f) end
     end
+    local speed = T(1)
+    if moving and lastSpeed and speed ~= lastSpeed then
+        for _, f in pairs(main) do
+            if f.scOrbiting then
+                local s, p, size = Ready(f, true)
+                if s then Orbit(f, s, p, size) end
+            end
+        end
+    end
+    lastSpeed = speed
     local want = any and moving
-    if want and not follow then
+    if want and not following then
         follow = follow or CreateFrame("Frame")
+        followClock, nextInterval = 0, 0.033
         follow:SetScript("OnUpdate", Follow)
-    elseif not want and follow then
-        follow:SetScript("OnUpdate", nil); follow = nil
+        following = true
+    elseif not want and following then
+        follow:SetScript("OnUpdate", nil)
+        following = false
     end
+    if not moving and lastMoving ~= false then
+        for g, tex in pairs(groups) do
+            if g.IsPlaying and g:IsPlaying() then g:Stop(); tex:SetAlpha(0) end
+        end
+    end
+    lastMoving = moving
+    if not moving then
+        if counter.running and not counter.still then
+            counter.still = true; counter.t = 0; CountStep(nil, 0)
+        end
+    end
+    if started and ns.VisualProfileEnd then ns.VisualProfileEnd("Starcut tick", started) end
 end
 ns.StarcutFacetTick = FacetTick
+if ns.OnTheme then ns:OnTheme(FacetTick) end
 
 local lootPatterns
 local function OwnLoot(msg)
@@ -593,7 +666,7 @@ local EVENTS = { "PLAYER_ENTERING_WORLD", "PLAYER_MONEY", "QUEST_ACCEPTED", "QUE
 local function OnEvent(_, event, a)
     local main = Main()
     local me = main and main.player
-    if event == "PLAYER_ENTERING_WORLD" then lastMoney = GetMoney and GetMoney() or nil; return end
+    if event == "PLAYER_ENTERING_WORLD" then local value = GetMoney and GetMoney(); lastMoney = type(value) == "number" and not ns:IsSecret(value) and value or nil; return end
     if not me then return end
     if event == "PLAYER_MONEY" then
         local now = GetMoney and GetMoney()

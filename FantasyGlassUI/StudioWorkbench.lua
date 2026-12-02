@@ -143,6 +143,12 @@ local function canClean(f) return owned[f] and R.frameWritable(f, true) end
 local function close(f)
     local b = newButton(f, "X", 22, 20, function() if canClean(f) then f:Hide() end end)
     b:SetPoint("TOPRIGHT", -6, -6)
+    if f.title then
+        f.title:ClearAllPoints()
+        f.title:SetPoint("TOPLEFT", 8, -8)
+        f.title:SetPoint("TOPRIGHT", b, "TOPLEFT", -8, -2)
+        if f.title.SetWordWrap then f.title:SetWordWrap(false) end
+    end
 end
 local function movable(f, key)                                   -- (a window: dragged where the player likes it)
     if ns.MakeWindowMovable then pcall(ns.MakeWindowMovable, ns, f, key) end

@@ -408,6 +408,7 @@ end
 -- while a fight could make it unsafe), closed with its X or Escape. `key` names it (a global name is
 -- needed for Escape); title is translated here.
 function K.window(key, w, h, title)
+    local started = ns.VisualProfileBegin and ns.VisualProfileBegin()
     local name = "FantasyGlassUIPanel" .. key
     local f = CreateFrame("Frame", name, UIParent, ns.template)
     f:SetSize(w, h)
@@ -421,13 +422,21 @@ function K.window(key, w, h, title)
     f:RegisterForDrag("LeftButton")
     f:SetScript("OnDragStart", function(self) if R.frameWritable(self) then self:StartMoving() end end)
     f:SetScript("OnDragStop", function(self) if R.frameWritable(self, true) then self:StopMovingOrSizing() end end)
-    if type(UISpecialFrames) == "table" then table.insert(UISpecialFrames, name) end
+    if type(UISpecialFrames) == "table" then
+        local found = false
+        for _, existing in ipairs(UISpecialFrames) do if existing == name then found = true; break end end
+        if not found then table.insert(UISpecialFrames, name) end
+    end
     local t = K.text(f, 14, true)
     t:SetPoint("TOPLEFT", 14, -12)
     if kit("Paint") then ns:Paint(t, "SetTextColor", "@accent") end
     t:SetText(ns.Tr and ns:Tr(title) or title)
     local x = K.button(f, "X", 22, 20, function() f:Hide() end)
     x:SetPoint("TOPRIGHT", -8, -8)
+    if t.SetWordWrap then t:SetWordWrap(false) end
+    if t.SetMaxLines then t:SetMaxLines(1) end
+    t:SetPoint("TOPRIGHT", x, "TOPLEFT", -8, -4)
     f.title, f.close = t, x
+    if started and ns.VisualProfileEnd then ns.VisualProfileEnd("Tool window construction", started) end
     return f
 end

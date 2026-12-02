@@ -38,6 +38,7 @@ local function Wearable(key, state)
 end
 -- The theme you chose yourself, under whatever wears another now.
 local function OwnTheme()
+    if ns.OwnThemePair then return (ns.OwnThemePair(ns.db)) end        -- (ThemeLooks.lua: the one resolver, with its accent)
     local db = ns.db
     local key = db.theme
     local t = key and ns.themes[key]
