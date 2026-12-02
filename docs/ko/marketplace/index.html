@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko" data-lang="ko" data-page="marketplace">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>스튜디오 배치 · Fantasy Glass UI</title>
+<meta name="description" content="Fantasy Glass UI 스튜디오의 대시보드 배치와 애니메이션 설정. 각각 게임에 복사해 넣는 짧은 코드이며, 올리기 전에 확인합니다.">
+<link rel="canonical" href="https://fantasyglassui.com/ko/marketplace/">
+<link rel="alternate" hreflang="en" href="https://fantasyglassui.com/marketplace/">
+<link rel="alternate" hreflang="de" href="https://fantasyglassui.com/de/marketplace/">
+<link rel="alternate" hreflang="fr" href="https://fantasyglassui.com/fr/marketplace/">
+<link rel="alternate" hreflang="es" href="https://fantasyglassui.com/es/marketplace/">
+<link rel="alternate" hreflang="ru" href="https://fantasyglassui.com/ru/marketplace/">
+<link rel="alternate" hreflang="pt" href="https://fantasyglassui.com/pt/marketplace/">
+<link rel="alternate" hreflang="it" href="https://fantasyglassui.com/it/marketplace/">
+<link rel="alternate" hreflang="ko" href="https://fantasyglassui.com/ko/marketplace/">
+<link rel="alternate" hreflang="zh-Hans" href="https://fantasyglassui.com/zh/marketplace/">
+<link rel="alternate" hreflang="x-default" href="https://fantasyglassui.com/marketplace/">
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Fantasy Glass UI releases" href="/feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fantasy Glass UI">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:title" content="스튜디오 배치 · Fantasy Glass UI">
+<meta property="og:description" content="Fantasy Glass UI 스튜디오의 대시보드 배치와 애니메이션 설정. 각각 게임에 복사해 넣는 짧은 코드이며, 올리기 전에 확인합니다.">
+<meta property="og:url" content="https://fantasyglassui.com/ko/marketplace/">
+<meta property="og:image" content="https://fantasyglassui.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fantasy Glass UI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="스튜디오 배치 · Fantasy Glass UI">
+<meta name="twitter:description" content="Fantasy Glass UI 스튜디오의 대시보드 배치와 애니메이션 설정. 각각 게임에 복사해 넣는 짧은 코드이며, 올리기 전에 확인합니다.">
+<meta name="twitter:image" content="https://fantasyglassui.com/og.jpg">
+<meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="ko",page="marketplace/",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=9495293704">
+<style>
+/* Studio layouts (14.0): a card per code, its layout drawn from the code, how to use one, and what a code can hold. */
+.page-head .lede { color: var(--text); font-size: 1.2rem; margin: 0 0 12px; }
+.page-head .start { color: var(--dim); margin: 0 0 6px; }
+.mk-jump { margin-top: 10px; }
+.mk-wrap { padding-block: 28px 24px; }
+.mk-wrap > section > h2 { font-size: 1.7rem; margin-bottom: 12px; }
+.mk-wrap > section + section { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--rule); }
+.mk-steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 75ch; color: var(--dim); }
+.mk-steps code, .mk-cols code { overflow-wrap: anywhere; }
+.mk-list .tools .filters, .mk-list .tools .count { margin: 0; }
+.mk-list .search { flex: 1 1 220px; min-width: 0; }
+.mk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+@media (max-width: 420px) { .mk-grid { grid-template-columns: minmax(0, 1fr); } }
+.mk { padding: 18px 18px 14px; display: flex; flex-direction: column; min-width: 0; }
+.mk[hidden] { display: none; }
+.mk .eyebrow { margin-bottom: 6px; }
+.mk h3 { font-size: 1.35rem; margin: 0 0 4px; }
+.mk-desc { color: var(--dim); margin: 0 0 12px; }
+.mk-by { color: var(--faint); font-size: .9rem; margin: 10px 0 8px; }
+/* a layout: the Studio dashboard (576 x 300 in the game) with each panel where the code puts it */
+.mk-dash { position: relative; aspect-ratio: 576 / 300; background: var(--band); border: 1px solid var(--line); overflow: hidden; }
+.mk-panel { position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 4px;
+  border: 1px solid var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); color: var(--text);
+  font-size: .8rem; line-height: 1.15; text-align: center; overflow: hidden; }
+/* an animation: a swatch that does what the code says, in the browser (stopped under reduced motion, as everywhere) */
+.mk-anim { display: grid; place-items: center; aspect-ratio: 576 / 300; background: var(--band); border: 1px solid var(--line); }
+.mk-swatch { width: 46%; height: 42%; border: 1px solid var(--gold); background: color-mix(in srgb, var(--gold) 22%, transparent); }
+.mk-fade { animation: mk-fade var(--d) ease-in-out infinite alternate; }
+.mk-glow { animation: mk-glow var(--d) ease-in-out infinite alternate; }
+@keyframes mk-fade { from { opacity: var(--o); } to { opacity: 1; } }
+@keyframes mk-glow { from { opacity: var(--o); box-shadow: none; } to { opacity: 1; box-shadow: 0 0 18px var(--gold); } }
+.mk-facts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 10px 0 0; color: var(--dim); font-size: .92rem; font-variant-numeric: tabular-nums; }
+.mk-facts div { display: flex; gap: 6px; }
+.mk-facts dt { color: var(--faint); }
+.mk-facts dd { margin: 0; color: var(--text); }
+.mk-code { margin-top: auto; }
+.mk-code input { width: 100%; box-sizing: border-box; font: .82rem var(--mono); padding: 8px; background: var(--raised); color: var(--text); border: 1px solid var(--edge); }
+.mk-do { margin: 10px 0 0; }
+.mk-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 36px; }
+.mk-cols h3 { font-size: 1.2rem; margin-bottom: 8px; }
+.mk-cols p { color: var(--dim); margin: 0; }
+@media (max-width: 760px) { .mk-cols { grid-template-columns: minmax(0, 1fr); } }
+.mk-share { border-left: 3px solid var(--gold); padding: 4px 0 4px 18px; }
+.mk-wrap > .mk-share { border-top: 0; padding-top: 4px; }
+.mk-share p { color: var(--dim); }
+.mk-fine { font-size: .92rem; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/ko/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
+    <nav class="site-nav" id="site-nav" aria-label="페이지">
+      <ul><li><a href="/ko/">홈</a></li><li><a href="/ko/features/">기능</a></li><li><a href="/ko/themes/">테마</a></li><li><a href="/ko/guide-and-gold/">안내서와 골드</a></li><li><a href="/ko/get-started/">시작하기</a></li><li><a href="/ko/changelog/">변경 내역</a></li><li><a href="/ko/roadmap/">로드맵</a></li><li><a href="/ko/map/">세계 지도</a></li></ul>
+      <div class="head-tools">
+        <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">언어</span><select id="lang"><option value="/marketplace/" data-code="en" lang="en">English</option><option value="/de/marketplace/" data-code="de" lang="de">Deutsch</option><option value="/fr/marketplace/" data-code="fr" lang="fr">Français</option><option value="/es/marketplace/" data-code="es" lang="es">Español</option><option value="/ru/marketplace/" data-code="ru" lang="ru">Русский</option><option value="/pt/marketplace/" data-code="pt" lang="pt">Português</option><option value="/it/marketplace/" data-code="it" lang="it">Italiano</option><option value="/ko/marketplace/" data-code="ko" lang="ko" selected>한국어</option><option value="/zh/marketplace/" data-code="zh" lang="zh-Hans">中文</option></select></label>
+        <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="어두운 모드"><span class="sr-only">어두운 모드</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+    </nav>
+    <a class="btn small head-dl" href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">다운로드</a>
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="sr-only">메뉴</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="chip wearing" id="unwear" type="button" hidden><b id="wearname"></b> 적용 중: 사이트 색으로 돌아가기</button>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<!-- Studio layouts, the community marketplace (14.0). pages/marketplace/body.py, catalog.json and catalog.py; see site-src/PAGES.md. -->
+<div class="wrap narrow page-head">
+  <span class="eyebrow">커뮤니티 마켓</span>
+  <h1>스튜디오 배치</h1>
+  <p class="lede">애드온 스튜디오의 대시보드 배치와 애니메이션 설정을 짧은 코드로 나눕니다. 코드는 그냥 글자일 뿐이라 아무것도 내려받지 않고 아무것도 실행되지 않습니다.</p>
+  <p class="start">게임에서: <code>/fgui nexus</code>, 코드를 붙여넣고 미리보기, 그다음 적용을 누릅니다.</p>
+  <p class="start mk-jump"><a href="#how">코드 사용법</a> · <a href="#codes">코드 목록</a> · <a href="#format">코드에 담을 수 있는 것</a> · <a href="#join">내 코드 공유하기</a></p>
+  <p class="start">색을 찾나요? 테마는 <a href="/ko/gallery/">테마 갤러리</a>에 있습니다.</p>
+</div>
+<div class="wrap mk-wrap">
+  <section class="mk-how" id="how" aria-labelledby="h-how">
+    <h2 id="h-how">코드 사용법</h2>
+    <ol class="mk-steps">
+      <li>원하는 코드에서 코드 복사를 누릅니다.</li>
+      <li>게임에서 전투 중이 아닐 때 <code>/fgui nexus</code>를 입력합니다. 커뮤니티 마켓 창이 열립니다.</li>
+      <li>상자에 코드를 붙여넣고 미리보기를 누릅니다. 창에 코드에 담긴 것, 곧 패널 수나 애니메이션 종류가 나옵니다. 확인을 통과하지 못한 코드는 거부되고 아무것도 바뀌지 않습니다.</li>
+      <li>적용을 누릅니다. 배치는 스튜디오 대시보드의 배치를 바꾸고, 예전 배치는 디자이너의 되돌리기용으로 남습니다. 애니메이션은 스튜디오의 애니메이션 설정을 바꿉니다.</li>
+      <li>보거나 바꾸려면: 배치는 <code>/fgui studio designer</code>, 대시보드를 보려면 <code>/fgui studio dashboard</code>, 애니메이션은 <code>/fgui studio animation</code>.</li>
+    </ol>
+  </section>
+  <section class="mk-list" id="codes" aria-labelledby="h-codes">
+    <h2 id="h-codes">코드 목록</h2>
+    <div class="tools">
+      <input class="search" id="mk-q" type="search" placeholder="코드 검색" aria-label="코드 검색" autocomplete="off">
+      <div class="filters" id="mk-kind" role="group" aria-label="코드 종류"><button class="chip cut" type="button" data-k="all" aria-pressed="true">전체<span>2</span></button><button class="chip cut" type="button" data-k="layout" aria-pressed="false">배치<span>1</span></button><button class="chip cut" type="button" data-k="animation" aria-pressed="false">애니메이션<span>1</span></button></div>
+      <p class="count" id="mk-count" aria-live="polite" data-n="2">2개 중 2개 표시</p>
+    </div>
+    <div class="mk-grid" id="mk-grid">
+    <article class="mk card" id="starter-dashboard" data-k="layout">
+      <span class="eyebrow">대시보드 배치</span>
+      <h3>기본 대시보드</h3>
+      <p class="mk-desc">초당 프레임과 빈 가방 칸을 보여 주는 패널 두 개.</p>
+      <div class="mk-dash" role="img" aria-label="패널 2개가 있는 대시보드"><span class="mk-panel" style="left:4%;top:4%;width:28%;height:24%">초당 프레임</span><span class="mk-panel" style="left:36%;top:4%;width:28%;height:24%">빈 가방 칸</span></div><p class="mk-facts">패널: 2개</p>
+      <p class="mk-by">제작: Fantasy Glass UI · 개정 1</p>
+      <label class="mk-code"><span class="sr-only">스튜디오 코드</span><input type="text" readonly spellcheck="false" value="FGN1;L;fps,fps,40,40,280,240;bags,bags,360,40,280,240" id="mk-code-0"></label>
+      <p class="mk-do"><button type="button" class="btn small" data-copy="mk-code-0">코드 복사</button></p>
+    </article>
+    <article class="mk card" id="gentle-fade" data-k="animation">
+      <span class="eyebrow">애니메이션</span>
+      <h3>부드러운 페이드</h3>
+      <p class="mk-desc">1초 동안의 대시보드 페이드. 움직임 줄이기 설정을 따릅니다.</p>
+      <div class="mk-anim" aria-hidden="true"><span class="mk-swatch mk-fade" style="--d:1s;--o:0.7"></span></div><dl class="mk-facts"><div><dt>방식</dt><dd>페이드</dd></div><div><dt>길이</dt><dd>1.0초</dd></div><div><dt>불투명도</dt><dd>70%</dd></div></dl>
+      <p class="mk-by">제작: Fantasy Glass UI · 개정 1</p>
+      <label class="mk-code"><span class="sr-only">스튜디오 코드</span><input type="text" readonly spellcheck="false" value="FGN1;A;fade;1000;700" id="mk-code-1"></label>
+      <p class="mk-do"><button type="button" class="btn small" data-copy="mk-code-1">코드 복사</button></p>
+    </article>
+    </div>
+    <p class="placeholder" id="mk-none" hidden>맞는 코드가 없습니다.</p>
+  </section>
+  <section class="mk-format" id="format" aria-labelledby="h-format">
+    <h2 id="h-format">코드에 담을 수 있는 것</h2>
+    <div class="mk-cols">
+      <div>
+        <h3>배치</h3>
+        <p><code>FGN1;L;</code>로 시작하며 패널 1~16개를 담습니다. 각 패널에는 이름, 보여 주는 것(초당 프레임, 빈 가방 칸, 골드, 접속 시간), 그리고 대시보드 위 위치가 1000분의 1 단위로 들어 있습니다. 너비와 높이는 각각 120 이상이어야 하고 대시보드 안에 있어야 합니다.</p>
+      </div>
+      <div>
+        <h3>애니메이션</h3>
+        <p><code>FGN1;A;</code>로 시작하며 방식(없음, 페이드, 빛남), 0.5~5초의 길이, 35~100퍼센트의 불투명도를 담습니다. 스튜디오는 전투 중에는, 그리고 움직임 줄이기나 안전한 깜빡임이 켜져 있으면 절대 재생하지 않습니다.</p>
+      </div>
+      <div>
+        <h3>그 밖에는 없음</h3>
+        <p>코드는 글자, 숫자, 그리고 <code>, ; _ -</code> 기호로만 이루어지며 최대 4096자입니다. 애드온은 미리보기가 무언가를 보여 주기 전에 모든 부분을 확인하고, 코드를 절대 실행하지 않습니다. 이 사이트도 코드를 올리기 전에 같은 확인을 합니다.</p>
+      </div>
+      <div>
+        <h3>내 코드</h3>
+        <p><code>/fgui studio designer</code>에서 배치를 만들고 저장을 누른 다음, <code>/fgui nexus</code>를 열고 배치 내보내기(또는 애니메이션 내보내기)를 누릅니다. 코드가 상자에 나타나니 복사하면 됩니다.</p>
+      </div>
+    </div>
+  </section>
+  <section class="mk-share" id="join" aria-labelledby="h-share">
+    <h2 id="h-share">내 코드 공유하기</h2>
+    <p>코드에 제목, 무엇에 쓰는지 한 줄 설명, 그리고 표시할 이름을 붙여 보내 주세요.</p>
+    <p><a class="btn" href="https://discord.gg/qeSMwQWyPR">Discord에 올리기</a> <a class="btn line" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Studio%20code%20for%20the%20marketplace">또는 GitHub에 이슈 열기</a></p>
+    <p class="mk-fine">여기에는 올리기 기능이 없습니다. 코드는 프로젝트 저장소에 보관되며, 하나하나 사람이 직접 읽고 확인한 뒤 올립니다. 전체 목록은 <a href="/marketplace/catalog.json">JSON 파일</a>로도 있습니다.</p>
+  </section>
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-row">
+      <span>DustyMouse의 Fantasy Glass UI. WoW Forever용 무료 애드온.</span>
+      <ul>
+        <li><a href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">CurseForge</a></li>
+        <li><a href="https://discord.gg/qeSMwQWyPR">Discord</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI">GitHub</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI/wiki">Wiki</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new/choose">버그 신고</a></li>
+        <li><a href="/ko/accessibility/">접근성</a></li>
+        <li><a href="/ko/press/">보도 자료</a></li>
+        <li><a href="/ko/gallery/">테마 갤러리</a></li>
+        <li><a href="/ko/marketplace/">스튜디오 배치</a></li>
+        <li><a href="/ko/translate/">번역 돕기</a></li>
+        <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
+        <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
+        <li><a href="https://warcrest-addon.com">Warcrest</a></li>
+      </ul>
+    </div>
+    <div class="foot-row">
+      <span>연락처: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
+      <p class="status"><span>버전 <b>13.5.23</b></span><span class="sep" aria-hidden="true">·</span><span><time datetime="2026-11-30">2026-11-30</time> 업데이트</span><span class="sep" aria-hidden="true">·</span><span>WoW: Forever <b>1.60.1 (70938)</b> 기준으로 확인</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">소스 코드</a></span></p>
+    </div>
+    <nav class="foot-row foot-langs" aria-label="언어"><ul><li><a href="/marketplace/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/marketplace/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/marketplace/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/marketplace/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/marketplace/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/marketplace/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/marketplace/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/marketplace/" hreflang="ko" lang="ko" data-code="ko" aria-current="true">한국어</a></li><li><a href="/zh/marketplace/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
+    <p class="trnote">이 페이지는 원어민 검토 없이 번역되었습니다. 수정 제안을 환영합니다.</p>
+  </div>
+</footer>
+<script src="/assets/site.js?v=2dd8abee61" defer></script>
+<script src="/assets/marketplace.js?v=be7f1a2e82" defer></script>
+</body>
+</html>

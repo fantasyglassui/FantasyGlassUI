@@ -1,11 +1,15 @@
 """Check website exchange validation and locale coverage for the completion interfaces."""
 import importlib.util, json, pathlib, re, tempfile
 ROOT=pathlib.Path(__file__).resolve().parents[2]
-spec=importlib.util.spec_from_file_location('fg_market_build',ROOT/'site-src/marketplace/build.py'); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+spec=importlib.util.spec_from_file_location('fg_market_build',ROOT/'site-src/pages/marketplace/catalog.py'); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)   # (14.0: the Studio layouts page's checks)
 for row in m.read_catalog(): assert m.valid_code(row['code'])
 for code in ['FGN1;A;fade;0;700','FGN1;A;fade;500;2000','FGN1;L;x,fps,900,0,200,300','FGN1;L;x,fps,0,0,200,300;x,gold,0,0,200,300','FGN1;L;x,evil,0,0,200,300','return os.execute("bad")','a'*4097]: assert not m.valid_code(code),code
+spec=importlib.util.spec_from_file_location('fg_market_page',ROOT/'site-src/pages/marketplace/body.py'); page=importlib.util.module_from_spec(spec); spec.loader.exec_module(page)
+class Ctx:
+    lang='en'; T=staticmethod(lambda s: s); F=staticmethod(lambda s,*a: s); esc=staticmethod(lambda s: __import__('html').escape(s, quote=True))
+html=page.body(Ctx()); assert all(row['code'] in html for row in m.read_catalog())
 with tempfile.TemporaryDirectory() as d:
-    m.build(d); html=(pathlib.Path(d)/'marketplace/index.html').read_text(); assert all(row['code'] in html for row in m.read_catalog()); assert '<!--CATALOG-->' not in html
+    page.extra(d,{}); assert json.loads((pathlib.Path(d)/'marketplace/catalog.json').read_text())==m.read_catalog()
 print('PASS website catalog and invalid-code fixtures')
 text=(ROOT/'FantasyGlassUI_Locales/Locales.lua').read_text(); langs=['deDE','frFR','esES','ruRU','ptBR','itIT','koKR','zhCN']
 keys='Frame rate|Gold|Free bag slots|Session time|Invalid layout|Outside combat only|Unavailable|Invalid animation|Fantasy dashboard|Overlaps|Visual interface designer|Remove|Reset|Undo|Save|Saved|Dashboard|Theme animation studio|Animation preview|Duration|Opacity|None|Fade|Glow|Duration -|Duration +|Opacity -|Opacity +|Preview|World map overlays|Enable overlays|Deaths|Enemies|Competition|Discoveries|Bookmarks|Hazards|Resources|Combat session coach|No readable player statistics|Damage done|Healing done|Damage taken|Interrupts|Dispels|Enter a session ID|Sessions|Analyze|Readable native statistics|Missing data is not zero|Compare|Rate change between selected sessions|Context may differ|Invalid exchange code|Community marketplace|Preview before applying|Export layout|Export animation|Layout panels|Apply|Performance test|Start test|Stop test|Test running|Sample count|Average FPS|Minimum FPS|Elapsed seconds|Completed|Top abilities|No comparable data'.split('|')
