@@ -704,48 +704,71 @@ end
 -- plannerNodesSeen once, as a sliced job, and is then gone. Until it is done, both are read (Stores below).
 ------------------------------------------------------------------------------------------
 local function SameNode(a, b)
-    return type(a) == "table" and type(b) == "table" and a.name == b.name and a.skill == b.skill
-        and tonumber(a.x) == tonumber(b.x) and tonumber(a.y) == tonumber(b.y)
+    if type(a) ~= "table" or type(b) ~= "table" then return false end
+    local ax, ay, bx, by = Num(a.x), Num(a.y), Num(b.x), Num(b.y)
+    return ax ~= nil and ay ~= nil and bx ~= nil and by ~= nil and a.name == b.name and a.skill == b.skill and ax == bx and ay == by
+end
+local function KnownNode(n)
+    if type(n) ~= "table" or not Num(n.x) or not Num(n.y) or type(n.name) ~= "string" or type(n.skill) ~= "string" then return false end
+    for k in pairs(n) do if k ~= "name" and k ~= "x" and k ~= "y" and k ~= "skill" then return false end end
+    return true
 end
 local function FoldNodes()
     local root = Root()
     local gold = root and root.goldNodesSeen
     if type(gold) ~= "table" then return end
-    local cap, totalCap = tonumber(ns.PLANNER_NODE_CAP) or 300, tonumber(ns.PLANNER_NODES_TOTAL) or 4000   -- (the planner's caps)
+    local cap, totalCap = tonumber(ns.PLANNER_NODE_CAP) or 300, tonumber(ns.PLANNER_NODES_TOTAL) or 4000
     local total = 0
     for _, l in pairs(type(root.plannerNodesSeen) == "table" and root.plannerNodesSeen or {}) do
         if type(l) == "table" then total = total + #l end
     end
     local maps = {}
-    for map in pairs(gold) do maps[#maps + 1] = map end           -- (the keys first: the walk yields)
+    for map in pairs(gold) do maps[#maps + 1] = map end
     for _, map in ipairs(maps) do
+        if Root() ~= root or root.goldNodesSeen ~= gold then return end
         local list = gold[map]
         if type(list) == "table" then
-            local keep={}; local initial=#list
-            for i=1,initial do
-                local n=list[i]
-                local mine = type(root.plannerNodesSeen) == "table" and root.plannerNodesSeen[map] or nil
-                local duplicate=false
-                if type(n)=="table" and type(mine)=="table" then
-                    for _,m in ipairs(mine) do if SameNode(m,n) then duplicate=true; break end end
+            local candidates, initial = {}, #list
+            local dense = true
+            for i = 1, initial do if list[i] == nil then dense = false; break end end
+            if dense then
+                for i = 1, initial do
+                    if Root() ~= root or root.goldNodesSeen ~= gold or gold[map] ~= list then break end
+                    local n = list[i]
+                    if KnownNode(n) then
+                        local mine = type(root.plannerNodesSeen) == "table" and root.plannerNodesSeen[map] or nil
+                        local duplicate = false
+                        if type(mine) == "table" then
+                            for _, m in ipairs(mine) do if SameNode(m, n) then duplicate = true; break end end
+                        end
+                        local recorded = false
+                        if not duplicate and (type(mine) ~= "table" or #mine < cap) and total < totalCap then
+                            recorded = ns.PlannerRecordNode(map, Num(n.x), Num(n.y), n.name, n.skill) == true
+                            if recorded then total = total + 1 end
+                        end
+                        -- Never discard a mere nearby match or unknown fields. Recheck the exact
+                        -- row (including fields) after yielding, and verify destination still holds it.
+                        if recorded or duplicate then candidates[i] = { ref = n, name = n.name, skill = n.skill, x = n.x, y = n.y } end
+                    end
+                    ns.GoldYield()
                 end
-                local recorded=false
-                local known=type(n)=="table"
-                if known then for k in pairs(n) do if k~='name' and k~='x' and k~='y' and k~='skill' then known=false; break end end end
-                if not duplicate and known and (type(mine)~="table" or #mine<cap) and total<totalCap then
-                    local okRec, why = ns.PlannerRecordNode(map,Num(n.x),Num(n.y),n.name,n.skill)
-                    recorded = okRec == true
-                    if recorded then total=total+1 end
-                    if why == "near" then duplicate = true end      -- (one the planner already has within its yards: not kept)
+                if Root() == root and root.goldNodesSeen == gold and gold[map] == list and #list >= initial then
+                    local keep, valid = {}, true
+                    local mine = type(root.plannerNodesSeen) == "table" and root.plannerNodesSeen[map] or nil
+                    for i = 1, #list do
+                        local n, c = list[i], candidates[i]
+                        if n == nil then valid = false; break end
+                        local remove = false
+                        if c and c.ref == n and KnownNode(n) and SameNode(c, n) and type(mine) == "table" then
+                            for _, m in ipairs(mine) do if SameNode(m, n) then remove = true; break end end
+                        end
+                        if not remove then keep[#keep + 1] = n end
+                    end
+                    if valid then
+                        for k, v in pairs(list) do if type(k) ~= "number" or k < 1 or k ~= math.floor(k) or k > #list then keep[k] = v end end
+                        gold[map] = next(keep) and keep or nil
+                    end
                 end
-                if (not duplicate or not known) and not recorded then keep[#keep+1]=n end
-                ns.GoldYield()
-            end
-            -- The legacy table may change while yielding; preserve newly appended data.
-            if gold[map]==list and #list>=initial then
-                for i=initial+1,#list do keep[#keep+1]=list[i] end
-                for k,v in pairs(list) do if type(k)~='number' or k<1 or k~=math.floor(k) or k>#list then keep[k]=v end end
-                gold[map]=next(keep) and keep or nil
             end
         end
     end

@@ -209,7 +209,7 @@ function R.forget(key)
 end
 function R.eventCounts() return R.copy(eventHits) end
 function R.reset(key)
-    if states[key] then
+    if R.string(key) and states[key] then
         states[key].disabled = nil
         states[key].streak = 0
         return true
@@ -251,7 +251,7 @@ function R.tick()
         cursor = cursor % #jobs + 1
         local j = jobs[cursor]
         visited = visited + 1
-        if now >= j.due and (not j.outOfCombat or not R.inCombat()) then
+        if now >= j.due and not (states[j.key] and states[j.key].disabled) and (not j.outOfCombat or not R.inCombat()) then
             j.due = now + j.interval
             R.invoke(j.key, j.fn, now)
         end
@@ -421,7 +421,10 @@ function K.window(key, w, h, title)
     f:SetMovable(true)
     f:RegisterForDrag("LeftButton")
     f:SetScript("OnDragStart", function(self) if R.frameWritable(self) then self:StartMoving() end end)
-    f:SetScript("OnDragStop", function(self) if R.frameWritable(self, true) then self:StopMovingOrSizing() end end)
+    local function stopDrag(self) if R.frameWritable(self, true) then self:StopMovingOrSizing() end end
+    f:SetScript("OnDragStop", stopDrag)
+    if f.HookScript then f:HookScript("OnHide", stopDrag) end
+    if kit("KeepPlace") then ns:KeepPlace(f, "Panel:" .. key) end
     if type(UISpecialFrames) == "table" then
         local found = false
         for _, existing in ipairs(UISpecialFrames) do if existing == name then found = true; break end end
@@ -431,12 +434,18 @@ function K.window(key, w, h, title)
     t:SetPoint("TOPLEFT", 14, -12)
     if kit("Paint") then ns:Paint(t, "SetTextColor", "@accent") end
     t:SetText(ns.Tr and ns:Tr(title) or title)
-    local x = K.button(f, "X", 22, 20, function() f:Hide() end)
+    local x = K.button(f, "X", 22, 20, function()
+        if not R.frameWritable(f, true) then return end
+        if kit("FadeClose") and not R.inCombat() then ns:FadeClose(f) else f:Hide() end
+    end)
     x:SetPoint("TOPRIGHT", -8, -8)
+    if kit("ButtonTip") then ns:ButtonTip(x, ns.Tr and ns:Tr("Close") or "Close") end
     if t.SetWordWrap then t:SetWordWrap(false) end
     if t.SetMaxLines then t:SetMaxLines(1) end
     t:SetPoint("TOPRIGHT", x, "TOPLEFT", -8, -4)
+    x.suiNavLabel = ns.Tr and ns:Tr("Close") or "Close"
     f.title, f.close = t, x
+    if ns.RegisterOwnedKeyWindow then ns.RegisterOwnedKeyWindow(f) end
     if started and ns.VisualProfileEnd then ns.VisualProfileEnd("Tool window construction", started) end
     return f
 end

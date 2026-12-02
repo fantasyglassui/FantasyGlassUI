@@ -255,7 +255,11 @@ function ns.SettingsDiff(before, after)
     local out = {}
     for path, a in pairs(after) do
         local b = before[path]
-        if not b or b[1] ~= a[1] then out[#out + 1] = { path = path, old = b and b[1] or "(not set)", new = a[1], oldValue = b and b[2], newValue = a[2], isSet = true, wasSet = b ~= nil } end
+        local changed = not b or b[1] ~= a[1]
+        if not changed and ns.integrationData and ns.integrationData.equal then
+            changed = not ns.integrationData.equal(b[2], a[2])
+        end
+        if changed then out[#out + 1] = { path = path, old = b and b[1] or "(not set)", new = a[1], oldValue = b and b[2], newValue = a[2], isSet = true, wasSet = b ~= nil } end
     end
     for path, b in pairs(before) do
         if not after[path] then out[#out + 1] = { path = path, old = b[1], new = "(not set)", oldValue = b[2], isSet = false, wasSet = true } end
@@ -269,14 +273,14 @@ local function HistoryStore()
     root.history[ns.profile] = type(root.history[ns.profile]) == "table" and root.history[ns.profile] or { changes = {} }
     return root.history[ns.profile]
 end
-local lastFlat
+local lastFlat, lastProfile, lastDB
 -- Compare with last time and note what changed. Returns how many changes were noted.
 function ns:NoteSettingChanges()
     if not (ns.db and ns.root) then return 0 end
     local now = ns.FlattenSettings(ns.db)
     local h = HistoryStore()
-    local before = lastFlat or h.snapshot
-    lastFlat = now
+    local before = (lastProfile == ns.profile and lastDB == ns.db and lastFlat) or h.snapshot
+    lastFlat, lastProfile, lastDB = now, ns.profile, ns.db
     h.snapshot = now
     if not before then return 0 end
     local diff = ns.SettingsDiff(before, now)
@@ -299,7 +303,11 @@ local function HistoryValue(path)
     if sub then
         local t=ns.db[key]; if type(t)~='table' then return nil end
         local n=tonumber(sub); if n and t[n]~=nil and t[sub]~=nil then return nil,'ambiguous key' end
-        return t[sub]~=nil and sub or n or sub, t
+        if t[sub] ~= nil then return sub, t end
+        if n and tostring(n) == sub and t[n] ~= nil then return n, t end
+        -- A missing numeric-looking key has ambiguous historical type. Do not guess.
+        if n then return nil, nil end
+        return sub, t
     end
     return key,ns.db
 end
@@ -314,9 +322,7 @@ local function RestoreChange(d,forward)
     local expectedValue
     if forward then expectedValue=d.oldValue else expectedValue=d.newValue end
     if present and ns.integrationData then
-        local digest=ns.integrationData.digest
-        local actual=current and digest(current[2]); local wanted=digest(expectedValue)
-        if not actual or not wanted or actual~=wanted then return false end
+        if not current or not ns.integrationData.equal(current[2], expectedValue) then return false end
     end
     local value
     if forward then if d.isSet then value=Copy(d.newValue) end else if d.wasSet then value=Copy(d.oldValue) end end
@@ -328,7 +334,7 @@ function ns:UndoSettingChange(i)
     if not RestoreChange(d,false) then return false end
     table.remove(h.changes,i)
     redo,redoProfile=d,ns.profile
-    lastFlat=ns.FlattenSettings(ns.db); h.snapshot=lastFlat
+    lastFlat=ns.FlattenSettings(ns.db); lastProfile,lastDB=ns.profile,ns.db; h.snapshot=lastFlat
     return true
 end
 function ns:RedoSettingChange()
@@ -336,7 +342,7 @@ function ns:RedoSettingChange()
     local h=HistoryStore(); local d=redo
     if not RestoreChange(d,true) then return false end
     table.insert(h.changes,1,d); while #h.changes>KEEP_CHANGES do table.remove(h.changes) end
-    redo,redoProfile=nil,nil; lastFlat=ns.FlattenSettings(ns.db); h.snapshot=lastFlat
+    redo,redoProfile=nil,nil; lastFlat=ns.FlattenSettings(ns.db); lastProfile,lastDB=ns.profile,ns.db; h.snapshot=lastFlat
     return true
 end
 -- How a change reads in the list: the setting's name as the options show it (a switch's label, or the

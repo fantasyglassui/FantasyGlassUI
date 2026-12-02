@@ -134,8 +134,10 @@ local function cleanup(m)
     local failed = {}
     for i = #m.clean, 1, -1 do
         local fn = m.clean[i]
-        local ok = pcall(fn)
-        if not ok then failed[#failed + 1] = fn end
+        local ok, result = pcall(fn)
+        if not ok or not R.readable(result) or R.boolean(result) == false then
+            table.insert(failed, 1, fn) -- preserve original registration order for retry
+        end
     end
     m.clean = failed
     return #failed == 0
@@ -148,11 +150,17 @@ function H.register(id, def)
     if not R.readable(def.requires) or (def.requires ~= nil and (type(def.requires) ~= "table" or getmetatable(def.requires))) then
         return nil, "invalid dependency list"
     end
+    local size = 0
+    for k in pairs(def.requires or {}) do
+        if not R.number(k) or k < 1 or k > 16 or k ~= math.floor(k) then return nil, "invalid dependency list" end
+        size = size + 1
+    end
     for _, v in ipairs(def.requires or {}) do
         if not H.key(v) or seen[v] or #deps >= 16 then return nil, "invalid dependency" end
         seen[v] = true
         deps[#deps + 1] = v
     end
+    if size ~= #deps then return nil, "sparse dependency list" end
     mods[id] = { start = def.start, deps = deps, state = "off", clean = {}, starts = 0, startMS = 0 }
     return true
 end

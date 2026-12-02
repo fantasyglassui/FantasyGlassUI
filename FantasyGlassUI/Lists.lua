@@ -84,6 +84,7 @@ function ns:ListWindow(key, title, note, width, height)
         w.title:SetPoint("TOPLEFT", 14, -12)
         ns:Paint(w.title, "SetTextColor", "@accent")
         local close = ns:CreateButton(w, "X", 22, 20, function() if ns.FadeClose then ns:FadeClose(w) else w:Hide() end end)   -- (14.0: fades out)
+        close.suiNavLabel = ns:Tr("Close")
         close:SetPoint("TOPRIGHT", -8, -8)
         w.title:SetPoint("RIGHT", close, "LEFT", -8, 0)       -- (a long title is cut short before the X)
         w.rowWidth = width - 34
@@ -125,7 +126,7 @@ function ns:ListWindow(key, title, note, width, height)
                     row:SetScript("OnClick", ns:Guard("List", function(r, button) if r.line and r.line.click then r.line.click(button) end end))
                     row:SetScript("OnEnter", function(r)
                         local link = r.line and r.line.link              -- (a line about an item: the item's own tooltip)
-                        if type(link) == "string" and link:find("|H", 1, true) and not ns:IsSecret(link) then
+                        if not ns:IsSecret(link) and type(link) == "string" and link:find("|H", 1, true) then
                             GameTooltip:SetOwner(r, "ANCHOR_RIGHT")
                             if pcall(GameTooltip.SetHyperlink, GameTooltip, link) then GameTooltip:Show() return end
                         end
@@ -135,9 +136,9 @@ function ns:ListWindow(key, title, note, width, height)
                             local cut = (r.left.IsTruncated and r.left:IsTruncated()) or (r.right.IsTruncated and r.right:IsTruncated())
                             if not cut then return end
                             GameTooltip:SetOwner(r, "ANCHOR_RIGHT")
-                            GameTooltip:AddLine(r.left:GetText() or "", 1, 1, 1, true)
-                            local right = r.right:GetText()
-                            if right and right ~= "" then GameTooltip:AddLine(right, 1, 1, 1, true) end
+                            local left, right = r.left:GetText(), r.right:GetText()
+                            if not ns:IsSecret(left) and type(left) == "string" then GameTooltip:AddLine(left, 1, 1, 1, true) end
+                            if not ns:IsSecret(right) and type(right) == "string" and right ~= "" then GameTooltip:AddLine(right, 1, 1, 1, true) end
                             GameTooltip:Show()
                             return
                         end
@@ -164,7 +165,8 @@ function ns:ListWindow(key, title, note, width, height)
                 if row.left.SetWordWrap then row.left:SetWordWrap(line.wrap and true or false) end
                 if row.left.SetMaxLines then row.left:SetMaxLines(line.wrap and 2 or 1) end
                 local does = (line.click or line.link) and true or false
-                row.suiNavSkip = not does or nil                      -- (Tab passes over a row that does nothing)
+                row.suiNavLabel = not line.hasSecret and type(line.left or line[1]) == "string" and not ns:IsSecret(line.left or line[1]) and (line.left or line[1]) or nil
+                row.suiNavSkip = not line.click or nil                      -- (Tab passes over a row that does nothing)
                 row.hl:SetShown(line.click ~= nil)                    -- (only a row you can click lights up)
                 if line.action then ns:Paint(row.hl, "SetVertexColor", "@accent", 0.12) else ns:Unpaint(row.hl, "SetVertexColor"); row.hl:SetVertexColor(1, 1, 1, 0.08) end
                 if type(line.bar) == "number" and line.bar > 0 then
@@ -198,6 +200,7 @@ function ns:ListWindow(key, title, note, width, height)
             if force or first~=self.first or last~=self.last then self.first,self.last=first,last; self:RenderLines(first,last) end
         end
         function w:SetLines(lines)
+            self.layoutFontScale = tonumber(ns.fontScale) or 1
             self.lines=lines or {}; self.virtual=false; self.offsets=nil; self.first,self.last=nil,nil
             local R=ns.nextRuntime
             local virtual=R and not R.inCombat() and #self.lines>100
@@ -216,8 +219,16 @@ function ns:ListWindow(key, title, note, width, height)
             if ns.ChromeEmpty then pcall(ns.ChromeEmpty, self, #self.lines == 0 or self.lines.suiEmpty == true) end   -- (14.0) the family's empty picture
         end
         w.area.OnViewportChanged=function() w:RefreshViewport(false) end
-        w:HookScript('OnShow',function() w:RefreshViewport(true) end)
+        function w:RefreshFontLayout()
+            if self.layoutFontScale == (tonumber(ns.fontScale) or 1) then return false end
+            local R = ns.nextRuntime
+            if R and not R.frameWritable(self) then return false end
+            self:SetLines(self.lines)
+            return true
+        end
+        w:HookScript('OnShow',function() if not w:RefreshFontLayout() then w:RefreshViewport(true) end end)
         windows[key] = w
+        if key ~= "SelfTest" and ns.RegisterOwnedKeyWindow then ns.RegisterOwnedKeyWindow(w) end
     end
     w.titleText = ns:Tr(title or "")
     w.title:SetText(w.titleText)
@@ -232,6 +243,19 @@ function ns:ListWindow(key, title, note, width, height)
     w.area:SetHeight(w.baseHeight - (w.chromeTop or 40) - math.max(30, nh + 16))
     return w
 end
+-- Visible lists reflow when the theme changes font scale. Hidden lists reflow on
+-- their next show; combat defers layout rather than constructing rows in combat.
+function ns.RefreshListFontLayouts()
+    local R = ns.nextRuntime
+    if R and R.inCombat() then
+        if ns.AfterFight then ns:AfterFight("List font layout", ns.RefreshListFontLayouts, true) end
+        return
+    end
+    for _, w in pairs(windows) do
+        if w:IsShown() and w.RefreshFontLayout then w:RefreshFontLayout() end
+    end
+end
+if ns.OnTheme then ns:OnTheme(ns.RefreshListFontLayouts) end
 -- Existing list windows can be edited from the integrated studio. Only frames created
 -- by ListWindow are eligible; the normal KeepPlace and listSize stores are reused.
 function ns.ListStudioEntries()
@@ -400,20 +424,36 @@ end
 ------------------------------------------------------------------------------------------
 -- A window that stays where you drag it, for every character (kept under its key; list windows
 -- and the add-on's other windows share the one table). Sets the window's OnDragStop.
+local validAnchor = { TOPLEFT=true, TOP=true, TOPRIGHT=true, LEFT=true, CENTER=true, RIGHT=true, BOTTOMLEFT=true, BOTTOM=true, BOTTOMRIGHT=true }
+local function savedOffset(v)
+    if ns:IsSecret(v) then return nil end
+    local n = tonumber(v)
+    if n and n == n and math.abs(n) <= 10000 then return n end
+end
 function ns:KeepPlace(w, key)
     if type(w) ~= "table" or not w.SetScript then return end
     w:SetScript("OnDragStop", function(self)
+        local R = ns.nextRuntime
+        if R and not R.frameWritable(self, true) then return end
         self:StopMovingOrSizing()
+        if R and R.inCombat() then return end
         local point, _, rel, x, y = self:GetPoint()
-        if type(ns.root) == "table" and point then
+        if ns:IsSecret(point) or ns:IsSecret(rel) then return end
+        x, y = savedOffset(x), savedOffset(y)
+        if type(ns.root) == "table" and validAnchor[point] and (rel == nil or validAnchor[rel]) and x and y then
             ns.root.listPos = type(ns.root.listPos) == "table" and ns.root.listPos or {}
             ns.root.listPos[key] = { point, rel or point, math.floor((x or 0) + 0.5), math.floor((y or 0) + 0.5) }
         end
     end)
     local saved = type(ns.root) == "table" and type(ns.root.listPos) == "table" and ns.root.listPos[key]
-    if type(saved) == "table" and type(saved[1]) == "string" then
-        w:ClearAllPoints()
-        w:SetPoint(saved[1], UIParent, saved[2] or saved[1], tonumber(saved[3]) or 0, tonumber(saved[4]) or 0)
+    local R = ns.nextRuntime
+    if R and not R.frameWritable(w) then return end
+    if type(saved) == "table" and not ns:IsSecret(saved[1]) and not ns:IsSecret(saved[2]) and validAnchor[saved[1]] and (saved[2] == nil or validAnchor[saved[2]]) then
+        local x, y = savedOffset(saved[3]), savedOffset(saved[4])
+        if x and y then
+            w:ClearAllPoints()
+            w:SetPoint(saved[1], UIParent, saved[2] or saved[1], x, y)
+        end
     end
 end
 

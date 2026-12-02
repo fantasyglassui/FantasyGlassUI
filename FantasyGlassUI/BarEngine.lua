@@ -183,10 +183,38 @@ end
 engine.all = {}
 local function ActionOf(b)
     local a = b:GetAttribute("action")
+    if ns:IsSecret(a) then return nil end
     if type(a) ~= "number" then a = b.suiAction end
+    if ns:IsSecret(a) or type(a) ~= "number" or a ~= a or a <= 0 or a == math.huge then return nil end
     return a
 end
 engine.ActionOf = ActionOf
+local slots, indexed = {}, {}
+local function IndexButton(b)
+    local a, old = ActionOf(b), indexed[b]
+    if old == a then return a end
+    if old then
+        local set = slots[old]
+        if set then set[b] = nil; if not next(set) then slots[old] = nil end end
+    end
+    indexed[b] = a
+    if a then
+        slots[a] = slots[a] or {}
+        slots[a][b] = true
+    end
+    return a
+end
+local function RefreshSlot(a)
+    local set = slots[a]
+    if not set then return false end
+    local found = false
+    -- Verify the attribute again in case a secure page changed between events.
+    for b in pairs(set) do
+        if ActionOf(b) == a then found = true; pcall(engine.UpdateButton, b) end
+    end
+    return found
+end
+engine.IndexButton, engine.RefreshSlot = IndexButton, RefreshSlot
 -- (one of each handler, shared by every button)
 local function ButtonEnter(self)
     local a = ActionOf(self)
@@ -335,7 +363,7 @@ function engine.ProcGlow(b, on)
     end
 end
 function engine.UpdateButton(b)
-    local a = ActionOf(b)
+    local a = IndexButton(b)
     if not a then return end
     local has = C_ActionBar.HasAction(a)
     if ns:IsSecret(has) then has = true end
@@ -392,7 +420,7 @@ end
 local function UpdateAllButtons()
     local started = ns.VisualProfileBegin and ns.VisualProfileBegin()
     for _, b in ipairs(engine.all) do
-        if b:IsVisible() then pcall(engine.UpdateButton, b) end
+        if b:IsVisible() then pcall(engine.UpdateButton, b) else pcall(IndexButton, b) end
     end
     if started and ns.VisualProfileEnd then ns.VisualProfileEnd("Action bar refresh", started) end
 end
@@ -420,7 +448,7 @@ do
             for _, b in ipairs(engine.all) do pcall(engine.UpdateHotkey, b) end
         end
         if event == "ACTIONBAR_SLOT_CHANGED" and type(arg) == "number" and not ns:IsSecret(arg) and arg > 0 then
-            for _, b in ipairs(engine.all) do if ActionOf(b) == arg then pcall(engine.UpdateButton, b) end end
+            if not RefreshSlot(arg) then dirty = true end -- periodic full pass repairs a missed attribute notification
             return
         end
         dirty = true
@@ -561,6 +589,7 @@ ns:NewModule("barEngine", function()
             b.suiBarKey = "fgbar" .. k
             b:HookScript("OnAttributeChanged", ButtonAttribute)
             engine.all[#engine.all + 1] = b
+            pcall(IndexButton, b)
             b:HookScript("OnShow", ButtonShown)
             bar:SetFrameRef("b" .. i, b)
             if ns.SkinActionButton then pcall(ns.SkinActionButton, b) end

@@ -11,16 +11,8 @@ local _, ns = ...
 -- and nothing at all changes. tests/theme_quality.py checks white and gold on every light theme's game panel.
 ------------------------------------------------------------------------------------------
 
-local function Lum(c)
-    local function f(x) if x <= 0.03928 then return x / 12.92 end return ((x + 0.055) / 1.055) ^ 2.4 end
-    return 0.2126 * f(c[1]) + 0.7152 * f(c[2]) + 0.0722 * f(c[3])
-end
-local function Contrast(a, b)
-    local x, y = Lum(a), Lum(b)
-    if x < y then x, y = y, x end
-    return (x + 0.05) / (y + 0.05)
-end
-local function Mix(a, b, k) return { a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k } end
+local Lum, Contrast = ns.ThemeLuminance, ns.ThemeLooksContrast
+local Mix = ns.ThemeMix
 local function Scaled(c, f) return { math.min(1, c[1] * f), math.min(1, c[2] * f), math.min(1, c[3] * f) } end
 local WHITE = { 1, 1, 1 }
 
@@ -87,7 +79,7 @@ end
 local function DarkWords(fs)
     if type(fs) ~= "table" or not fs.GetTextColor then return false end
     local ok, r, g, b = pcall(fs.GetTextColor, fs)
-    if not ok or type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number" or ns:IsSecret(r) then return false end
+    if not ok or type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number" or ns:IsSecret(r) or ns:IsSecret(g) or ns:IsSecret(b) then return false end
     return r * 0.30 + g * 0.59 + b * 0.11 < 0.45
 end
 function ns.ShadowFor(fs)
