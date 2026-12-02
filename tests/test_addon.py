@@ -355,6 +355,31 @@ def test_theme_quality():
     assert p.returncode == 0, p.stdout
 
 
+def _needs(*modules):
+    """(14.0) Skip cleanly when a module the picture tests draw with is not installed."""
+    import importlib.util
+    missing = [m for m in modules if importlib.util.find_spec(m) is None]
+    if missing:
+        pytest.skip("needs " + ", ".join(missing))
+
+
+def test_theme_shots():
+    """(14.0) Every theme drawn as a small window matches the picture kept in tests/theme_shots.json (tests/theme_shots.py)."""
+    _needs("PIL")
+    p = subprocess.run([sys.executable, os.path.join(TESTS, "theme_shots.py")], cwd=ROOT, capture_output=True, text=True, timeout=300)
+    assert p.returncode == 0, p.stdout + p.stderr
+
+
+def test_starcut_scales():
+    """(14.0) The Starcut window cuts land on whole screen pixels at every interface scale (tests/starcut_scales.py)."""
+    _needs("numpy", "PIL")
+    import shutil
+    if not (shutil.which("lua5.1") or shutil.which("lua")):
+        pytest.skip("needs lua5.1")
+    p = subprocess.run([sys.executable, os.path.join(TESTS, "starcut_scales.py")], cwd=ROOT, capture_output=True, text=True, timeout=600)
+    assert p.returncode == 0, p.stdout + p.stderr
+
+
 def test_developer_regressions():
     """Run targeted development regressions alongside the original full audits."""
     p = subprocess.run([sys.executable, os.path.join(TESTS, "fgui_dev", "run.py")], cwd=ROOT, capture_output=True, text=True, timeout=120)
