@@ -1,11 +1,67 @@
-"""Fail-closed entry point for the maintainer's full repository / CI, not the installable ZIP."""
-import importlib.util,pathlib,shutil,subprocess,sys
-root=pathlib.Path(__file__).resolve().parents[2]
-missing=[n for n in ('lupa','luaparser','pytest') if not importlib.util.find_spec(n)]
-if not shutil.which('luacheck'): missing.append('luacheck')
-for n in ('.luacheckrc','tests/forever_api.json.gz','tests/forever_audit.py','tests/lockaudit.py','tests/secretaudit.py','tests/smoke.py','tests/test_addon.py'):
-    if not (root/n).is_file():missing.append(n)
-if missing: raise SystemExit('Strict audits blocked: '+', '.join(missing))
-steps=[([sys.executable,'tests/fgui_dev/run.py'],300),([sys.executable,'tests/fgui_dev/architecture_check.py'],60),([sys.executable,'tests/fgui_dev/localization_check.py'],120),(['luacheck','.'],600),([sys.executable,'-m','pytest','tests/test_addon.py','-v','-k','test_harness or test_hidden_values or test_combat_locks or test_forever_api'],3000)]
-for cmd,timeout in steps: subprocess.run(cmd,cwd=root,timeout=timeout,check=True)
-print('Strict audit entry point completed. Full release CI and actual client acceptance remain required.')
+"""Fail-closed entry point for the maintainer's full repository / CI, not the installable ZIP.
+
+Every step runs, even after one fails, and a table at the end gives each step's result and time, so one run shows
+everything (a slow step and a hung one look different: a timeout says so). The exit status is non-zero if any step
+failed, timed out, or could not start. Missing tools still block the whole run before anything starts.
+"""
+import importlib.util
+import pathlib
+import shutil
+import subprocess
+import sys
+import time
+
+root = pathlib.Path(__file__).resolve().parents[2]
+
+INSTALL = {"lupa": "pip install lupa", "luaparser": "pip install luaparser", "pytest": "pip install pytest",
+           "luacheck": "luarocks install luacheck"}
+missing = [n for n in ("lupa", "luaparser", "pytest") if not importlib.util.find_spec(n)]
+if not shutil.which("luacheck"):
+    missing.append("luacheck")
+for n in (".luacheckrc", "tests/forever_api.json.gz", "tests/forever_audit.py", "tests/lockaudit.py", "tests/secretaudit.py",
+          "tests/smoke.py", "tests/test_addon.py"):
+    if not (root / n).is_file():
+        missing.append(n)
+if missing:
+    hints = "; ".join(f"{n}: {INSTALL[n]}" for n in missing if n in INSTALL)
+    raise SystemExit("Strict audits blocked: " + ", ".join(missing) + (f" ({hints})" if hints else ""))
+
+py = sys.executable
+steps = [
+    ("developer tests", [py, "tests/fgui_dev/run.py"], 300),
+    ("architecture", [py, "tests/fgui_dev/architecture_check.py"], 60),
+    ("localization", [py, "tests/fgui_dev/localization_check.py"], 120),
+    ("luacheck (whole repository)", ["luacheck", "."], 600),
+    ("command reference", [py, "tests/fgui_dev/command_docs.py", "--check"], 60),
+    ("health needs", [py, "tests/health_needs.py", "--check"], 120),
+    ("theme quality", [py, "tests/theme_quality.py"], 120),
+    ("theme pictures", [py, "tests/theme_shots.py"], 300),
+    ("Starcut scales", [py, "tests/starcut_scales.py"], 300),
+    ("website", [py, "tests/sitecheck.py"], 900),
+    # the four long audits, one step each, so each has its own time limit and its own line in the table
+    ("harness (smoke)", [py, "-m", "pytest", "tests/test_addon.py", "-q", "-k", "test_harness"], 1800),
+    ("hidden values", [py, "-m", "pytest", "tests/test_addon.py", "-q", "-k", "test_hidden_values"], 2400),
+    ("combat locks", [py, "-m", "pytest", "tests/test_addon.py", "-q", "-k", "test_combat_locks"], 1800),
+    ("Forever API", [py, "-m", "pytest", "tests/test_addon.py", "-q", "-k", "test_forever_api"], 600),
+]
+
+results = []
+for name, cmd, limit in steps:
+    print(f"\n=== {name}: {' '.join(cmd)}", flush=True)
+    start = time.monotonic()
+    try:
+        status = "PASS" if subprocess.run(cmd, cwd=root, timeout=limit).returncode == 0 else "FAIL"
+    except subprocess.TimeoutExpired:
+        status = f"TIMEOUT (limit {limit} s)"
+    except OSError as e:
+        status = f"COULD NOT START ({e})"
+    results.append((name, status, time.monotonic() - start))
+
+print("\nStrict audits:")
+width = max(len(n) for n, _, _ in results)
+for name, status, took in results:
+    print(f"  {name:<{width}}  {took:7.1f} s  {status}")
+bad = [n for n, s, _ in results if s != "PASS"]
+if bad:
+    raise SystemExit(f"Strict audits: {len(bad)} of {len(results)} steps did not pass: " + ", ".join(bad))
+print("Strict audit entry point completed. Full release CI and actual client acceptance remain required.")
