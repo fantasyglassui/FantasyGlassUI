@@ -74,6 +74,8 @@ function O.RowDesc(name)
 end
 
 local SLIDER_H, BUTTON_H, MIN_H, PAD = 66, 58, 58, 16     -- (12.3) a switch row grows with its description; the others are this tall
+local NEST, MORE_H = 20, 44                               -- (14.0) how far a row under its own is set in; the "More..." line's height
+local function Ind(row) return PAD + (row.indent or 0) end
 local function BuildSections(page)
     page.rows = {}                                            -- every row, made once: { [name] = frame }
     page.boxes = {}                                           -- a feature's switch, by its key
@@ -194,6 +196,18 @@ local function BuildSections(page)
         GameTooltip:AddLine(ns:Tr(O.RowLabel(name) or name))
         local desc = O.RowDesc(name)
         if desc ~= "" then GameTooltip:AddLine(ns:Tr(desc), 1, 1, 1, true) end
+        local def = ns.settingRows[name]
+        if def and def.detail then
+            local ok, more = pcall(def.detail)
+            if ok and type(more) == "string" then GameTooltip:AddLine(more, 0.8, 0.8, 0.8, true) end
+        end
+        for _, cond in pairs({ ns.settingsNest and ns.settingsNest[name] or false, ns.settingsDimBy and ns.settingsDimBy[name] or false }) do     -- (14.0)
+            if cond and cond ~= (ns.featureNeeds and ns.featureNeeds[name]) and not ns:SettingsCondition(cond) then
+                local key = cond:gsub("^!", "")
+                local fmt = (cond:sub(1, 1) == "!") and "Has no effect while \"%s\" is on." or "Needs \"%s\" switched on."
+                GameTooltip:AddLine(format(ns:Tr(fmt), ns:Tr(O.RowLabel(key) or key)), 1, 0.82, 0, true)
+            end
+        end
         if row.feature then
             local needs = ns.featureNeeds and ns.featureNeeds[name]
             if needs and not ns.db[needs] then
@@ -259,13 +273,15 @@ local function BuildSections(page)
             row.reserve = row.reserve + 76 + 12
         end
         row.Layout = function()
-            local w = RowWidth() - PAD - row.reserve
+            local w = RowWidth() - Ind(row) - row.reserve
             row.title:SetWidth(w)
             row.desc:SetWidth(w)
             local th = TextHeight(row.title, 14, w)
             local dh = (text ~= "") and TextHeight(row.desc, 13, w) or 0
+            row.title:ClearAllPoints()
+            row.title:SetPoint("TOPLEFT", row, "TOPLEFT", Ind(row), -14)
             row.desc:ClearAllPoints()
-            row.desc:SetPoint("TOPLEFT", row, "TOPLEFT", PAD, -(14 + th + 4))
+            row.desc:SetPoint("TOPLEFT", row, "TOPLEFT", Ind(row), -(14 + th + 4))
             local h = math.max(MIN_H, 14 + th + ((dh > 0) and (4 + dh) or 0) + 14)
             row:SetHeight(h)
             return h
@@ -280,6 +296,7 @@ local function BuildSections(page)
                 local def = ns.settingRows[name]
                 if def and def.apply then pcall(def.apply, v) end
                 if ns.ApplyInstant then pcall(ns.ApplyInstant, ns) end
+                if page.Dim then page.Dim() end                   -- (14.0: the rows under it follow)
             end
             O.NoteChange()
         end)
@@ -321,7 +338,11 @@ local function BuildSections(page)
         if row.desc.SetWordWrap then row.desc:SetWordWrap(true) end
         ns:Paint(row.desc, "SetTextColor", "dim")
         row.desc:SetText(ns:Tr(def.desc or ""))
-        row.Layout = function() return GrowTo(row, row.desc, 352, SLIDER_H, 14) end
+        row.Layout = function()
+            s:ClearAllPoints()
+            s:SetPoint("TOPLEFT", Ind(row), -12)
+            return GrowTo(row, row.desc, 352, SLIDER_H, 14)
+        end
         if s.slider then s.slider:HookScript("OnEnter", function() Hover(row, true); Explain(row) end); s.slider:HookScript("OnLeave", function() Hover(row, false); GameTooltip:Hide() end) end
         s.row = row
         Words(row, name)
@@ -385,7 +406,11 @@ local function BuildSections(page)
         row.desc:SetJustifyH("LEFT")
         row.desc:SetJustifyV("TOP")
         if row.desc.SetWordWrap then row.desc:SetWordWrap(true) end
-        row.Layout = function() return GrowTo(row, row.desc, 332, BUTTON_H, 19) end
+        row.Layout = function()
+            b:ClearAllPoints()
+            b:SetPoint("TOPLEFT", Ind(row), -17)
+            return GrowTo(row, row.desc, 332, BUTTON_H, 19)
+        end
         ns:Paint(row.desc, "SetTextColor", "dim")
         local desc = def.desc or ""
         if def.kind == "media" and not (ns.SharedMedia and ns.SharedMedia()) then desc = "No add-on here brings LibSharedMedia, so there is nothing to choose from yet." end
@@ -393,6 +418,84 @@ local function BuildSections(page)
         Draw()
         Words(row, name)
         b.words = row.words
+        return row
+    end
+
+    -- (14.0) a choice made in one click: a button for each, the one in use lit, and "Back" when the def has one
+    -- (the Look presets). Its words say which is in use, or "Your own".
+    local function MakeChoiceRow(name, def)
+        local row = Base(name, BUTTON_H)
+        row.chips = {}
+        local n = #def.choices + (def.back and 1 or 0)
+        local gap = 6
+        local w = math.floor((290 - gap * (n - 1)) / n)
+        local function Now() local ok, v = pcall(def.get); return ok and v or nil end
+        local function Draw()
+            local now = Now()
+            for i, c in ipairs(def.choices) do ns:Paint(row.chips[i], "SetBackdropBorderColor", (c == now) and "@accent" or "@border", 1) end
+            if row.back then row.back:SetAlpha((def.canBack and def.canBack()) and 1 or 0.45) end
+            local said = ns:Tr((def.names and def.names[now or "CUSTOM"]) or tostring(now))
+            row.desc:SetText(ns:Tr(def.desc or "") .. "  " .. format(ns:Tr("Now: %s."), said))
+        end
+        local function Pick(v)
+            if v == "BACK" then
+                if not (def.canBack and def.canBack()) then return end
+                pcall(def.back)
+            else
+                pcall(def.set, v)
+            end
+            if def.apply then pcall(def.apply) end
+            Draw()
+            if page.Dim then page.Dim() end
+            O.NoteChange()
+        end
+        local function Hook(b)
+            b:HookScript("OnEnter", function() Hover(row, true); Explain(row) end)
+            b:HookScript("OnLeave", function() Hover(row, false); GameTooltip:Hide() end)
+            b.row = row
+            ns:Font(b.text, 12)
+        end
+        for i, c in ipairs(def.choices) do
+            local b = ns:CreateButton(row, (def.names and def.names[c]) or c, w, 24, function() Pick(c) end)
+            Hook(b)
+            row.chips[i] = b
+        end
+        if def.back then
+            row.back = ns:CreateButton(row, def.backLabel or "Back", w, 24, function() Pick("BACK") end)
+            Hook(row.back)
+        end
+        row.desc = row:CreateFontString(nil, "OVERLAY")
+        ns:Font(row.desc, 13)
+        row.desc:SetPoint("TOPLEFT", 332, -19)
+        row.desc:SetJustifyH("LEFT")
+        row.desc:SetJustifyV("TOP")
+        if row.desc.SetWordWrap then row.desc:SetWordWrap(true) end
+        ns:Paint(row.desc, "SetTextColor", "dim")
+        row.Layout = function()
+            local all = {}
+            for _, b in ipairs(row.chips) do all[#all + 1] = b end
+            if row.back then all[#all + 1] = row.back end
+            for i, b in ipairs(all) do
+                b:ClearAllPoints()
+                b:SetPoint("TOPLEFT", Ind(row) + (i - 1) * (w + gap), -17)
+            end
+            return GrowTo(row, row.desc, 332, BUTTON_H, 19)
+        end
+        -- the settings window's keys: Enter and Space step to the next look, Left and Right step either way
+        row.button = { GetScript = function()
+            return function(_, button)
+                local at = 0
+                local now = Now()
+                for i, c in ipairs(def.choices) do if c == now then at = i end end
+                if button == "RightButton" then at = (at <= 1) and #def.choices or (at - 1) else at = at % #def.choices + 1 end
+                Pick(def.choices[at])
+            end
+        end }
+        row.Sync = Draw
+        Draw()
+        Words(row, name)
+        for _, b in ipairs(row.chips) do b.words = row.words end
+        if row.back then row.back.words = row.words end
         return row
     end
 
@@ -408,6 +511,7 @@ local function BuildSections(page)
                         if not (ns.aurasLocked and LOCKED_HIDE[name]) and ns.featureLabels[name] then row = MakeSwitchRow(name, true) end
                     elseif def.kind == "check" then row = MakeSwitchRow(name, false)
                     elseif def.kind == "slider" then row = MakeSliderRow(name, def)
+                    elseif def.kind == "choice" then row = MakeChoiceRow(name, def)
                     else row = MakeButtonRow(name, def) end
                 end
                 if row then
@@ -421,12 +525,52 @@ local function BuildSections(page)
     ns.indexingTab = nil
 
     -- a switch whose parent is off is dimmed (it can still be set, ready for when the parent is on)
+    -- (14.0) and a row under its own (ns.settingsNest), or one that another setting makes moot (ns.settingsDimBy), likewise
     function page.Dim()
         local needs = ns.featureNeeds or {}
-        for key, sw in pairs(page.boxes) do
-            local parent = needs[key]
-            if sw.row and sw.row.SetAlpha then sw.row:SetAlpha((parent and not ns.db[parent]) and 0.5 or 1) end
+        local nest, by = ns.settingsNest or {}, ns.settingsDimBy or {}
+        for name, row in pairs(page.rows) do
+            if row.SetAlpha then
+                local parent = row.feature and needs[name]
+                local off = (parent and not ns.db[parent]) or not ns:SettingsCondition(nest[name]) or not ns:SettingsCondition(by[name])
+                row:SetAlpha(off and 0.5 or 1)
+            end
         end
+    end
+
+    -- (14.0) "More...": a section with `fold` shows its first rows, and the rest after one click. The search, the On and
+    -- Off filter and a row found from elsewhere open it. Made when first needed, so the search never lists it.
+    page.unfolded = {}
+    local function MoreRow()
+        local row = page.rows.__more
+        if row then return row end
+        row = Base("__more", MORE_H)
+        row.text = row:CreateFontString(nil, "OVERLAY")
+        ns:Font(row.text, 13, true)
+        row.text:SetPoint("LEFT", row, "LEFT", PAD, 0)
+        ns:Paint(row.text, "SetTextColor", "@accent")
+        row:SetScript("OnEnter", function(self) Hover(self, true) end)
+        row:SetScript("OnClick", function() page.ToggleFold() end)
+        row.button = { GetScript = function() return function() page.ToggleFold() end end }
+        row.suiNoStep = true
+        row.Layout = function() row:SetHeight(MORE_H); return MORE_H end
+        row.Sync = function() end
+        return row
+    end
+    function page.ToggleFold()
+        local sec = page.section
+        if not (sec and sec.foldAt) then return end
+        page.unfolded[sec.id] = (not page.unfolded[sec.id]) or nil
+        page.Show(sec, true)
+    end
+    -- Open the fold when `row` (a row, or a control of one) is under it.
+    function O.UnfoldFor(sec, row)
+        if type(sec) ~= "table" or not sec.foldAt or type(row) ~= "table" then return false end
+        local name = rawget(row, "name") or (type(rawget(row, "row")) == "table" and rawget(row.row, "name")) or rawget(row, "key")
+        for i, r in ipairs(sec.rows or {}) do
+            if r == name and i > sec.foldAt then page.unfolded[sec.id] = true; return true end
+        end
+        return false
     end
 
     -- Blocks -------------------------------------------------------------------------------------
@@ -677,9 +821,16 @@ local function BuildSections(page)
         local top = math.min(-92, introY - introH - 16)
         local y = top
         local shown, switches = {}, 0
-        for _, name in ipairs(sec.rows) do
+        local foldAt = sec.foldAt
+        local open = not foldAt or page.unfolded[sec.id] or page.filter ~= "all"
+        local folded, past, placed = 0, 0, {}
+        for i, name in ipairs(sec.rows) do
             local row = page.rows[name]
-            if row and page.RowShown(name) then
+            local under = foldAt and i > foldAt and page.RowShown(name) and row
+            if under then past = past + 1 end
+            if under and not open then
+                folded = folded + 1
+            elseif row and page.RowShown(name) then
                 local isSwitch = row.switch and row.switch.key == name or false
                 if isSwitch then switches = switches + 1 end
                 local off = isSwitch and page.filter ~= "all" and ((ns.db[name] and true or false) ~= (page.filter == "on"))
@@ -690,6 +841,19 @@ local function BuildSections(page)
                     if row.switch then row.switch:SetChecked(ns.db[name]) end
                     if row.Sync then row.Sync() end
                     row.line:SetShown(#shown > 0)
+                    local own = ns.settingsNest and ns.settingsNest[name]           -- (14.0) set in under its own row
+                    own = own and own:gsub("^!", "")
+                    row.indent = (own and placed[own]) and NEST or 0
+                    if row.indent > 0 and not row.nestMark then
+                        row.nestMark = row:CreateTexture(nil, "BORDER")
+                        row.nestMark:SetTexture(ns.FLAT)
+                        row.nestMark:SetWidth(2)
+                        row.nestMark:SetPoint("TOPLEFT", PAD + 4, -12)
+                        row.nestMark:SetPoint("BOTTOMLEFT", PAD + 4, 12)
+                        ns:Paint(row.nestMark, "SetVertexColor", "@accent", 0.45)
+                    end
+                    if row.nestMark then row.nestMark:SetShown(row.indent > 0) end
+                    placed[name] = true
                     -- (12.1) "Bigger controls": taller lines and larger switches and buttons
                     local big = ns.db.bigControls
                     local h = row.Layout() + (big and 12 or 0)
@@ -701,6 +865,18 @@ local function BuildSections(page)
                     shown[#shown + 1] = name
                 end
             end
+        end
+        if foldAt and page.filter == "all" and past > 0 then               -- (14.0) the "More..." line, or "Fewer" when open
+            local more = MoreRow()
+            more.text:SetText(open and ns:Tr("Fewer") or (ns:Tr("More…") .. "  (" .. folded .. ")"))
+            more:ClearAllPoints()
+            more:SetPoint("TOPLEFT", page, "TOPLEFT", 0, y)
+            more:SetPoint("RIGHT", page, "RIGHT", -12, 0)
+            more.line:SetShown(#shown > 0)
+            local h = more.Layout()
+            more:Show()
+            y = y - h
+            shown[#shown + 1] = "__more"
         end
         for _, b in pairs(page.filterButtons) do b:SetShown(switches > 0) end
         if #shown > 0 then

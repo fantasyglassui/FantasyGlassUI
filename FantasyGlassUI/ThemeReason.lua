@@ -17,7 +17,7 @@ local _, ns = ...
 ns.THEME_SOURCES = { "season", "rule", "place", "char", "own" }
 
 local PLACE_WORDS = { city = "in a city or inn", dungeon = "in a dungeon", raid = "in a raid", world = "everywhere else" }
-local SETTING = { season = "look:Themes", rule = "look:Theme rules", place = "look:Theme by place", char = "look:Themes" }
+local SETTING = { season = "look:Theme rules", rule = "look:Theme rules", place = "look:Theme by place", char = "look:Themes" }
 
 -- The facts the sources look at (those the theme rules read: the hour, the date, the place).
 function ns:ThemeReasonFacts()

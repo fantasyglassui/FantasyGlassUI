@@ -228,7 +228,6 @@ local groups = {
         { "bubbleNameGlow", "Chat bubbles: light up my name" },
         { "bubbleQuietRepeats", "Chat bubbles: quiet repeated lines" },
         { "bubbleBossBig",  "Chat bubbles: big boss yells" },
-        { "bubbleCombatQuiet", "Chat bubbles: step back in a fight" },
         { "bubbleKeywords", "Chat bubbles: light my keywords" },
         { "bubbleCalls",    "Chat bubbles: battleground calls" },
         { "bubbleLetters",  "Chat bubbles: every alphabet" },
@@ -244,7 +243,6 @@ local groups = {
         { "bubbleClassName", "Chat bubbles: class in words" },
         { "bubbleEmoteSoft", "Chat bubbles: softer emotes" },
         { "bubbleIgnored",  "Chat bubbles: hide ignored players" },
-        { "bubbleHideCombat", "Chat bubbles: hide in a fight" },
         { "bubbleHideRaid", "Chat bubbles: hide in a raid group" },
         { "bubbleHideCity", "Chat bubbles: hide in cities" },
         { "bubbleMood",     "Chat bubbles: moods and treasures" },
@@ -681,11 +679,10 @@ local DESC = {
     chatExtras    = "Clickable web links, a Copy button on each chat tab, and chat history after a reload.",
     chatBubbles   = "Speech bubbles over characters' heads in our style.",
     bubbleNames   = "Shows the speaker's name above each chat bubble.",
-    bubbleMotion  = "A new chat bubble pops in, and a yell gives it a small shake.",
+    bubbleMotion  = "A new chat bubble pops in, and a yell gives it a small shake. \"Reduce motion\" turns this off as well.",
     bubbleNameGlow = "When someone nearby says your name, it shows in your accent color and the bubble glows.",
     bubbleQuietRepeats = "A line someone says again within a minute shows as its first few words, a little see-through.",
     bubbleBossBig = "A boss's yell gets a bigger bubble in the heading lettering, and a raid warning a barbed frame. A player's yell is a size larger too. If a boss says your name, it flashes red and the raid warning sounds.",
-    bubbleCombatQuiet = "In a fight, bubbles fade back, except boss yells and your party's and raid's lines. Those over the middle of the screen fade almost away.",
     bubbleKeywords = "The words you chose for chat keyword alerts are lit in a bubble too, and it glows green.",
     bubbleMarkers = "Raid markers written in a line, like {skull} or {rt1}, are drawn as their icons.",
     bubbleOwnBar = "Your own bubbles carry a bar in your accent color on the right, so you can find them.",
@@ -697,7 +694,6 @@ local DESC = {
     bubbleClassName = "After the speaker's name on a bubble, their class in words, like Mage, with their level and guild when they are in view.",
     bubbleEmoteSoft = "An emote's bubble is a little see-through, and its words lean to the emote color.",
     bubbleIgnored = "Bubbles of players on your ignore list are hidden.",
-    bubbleHideCombat = "No chat bubbles while you are in a fight. Inside dungeons and raids the game keeps bubbles from add-ons, so there they stay.",
     bubbleHideRaid = "No chat bubbles while you are in a raid group. Inside dungeons and raids the game keeps bubbles from add-ons, so there they stay.",
     bubbleHideCity = "No chat bubbles in cities and inns, where you rest. To keep them away from places of your own choosing, like an auction house or a bank, type /fgui bubblezone where you stand.",
     bubbleMood = "A line ending in \"!\" gets a bolder rim, a question a small glint, and a laugh (lol, haha) a small bounce. An epic or legendary item linked in it sparkles in its color.",
@@ -737,6 +733,8 @@ local NO_PRESET = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildR
                     mailButton = true, mailRulesOn = true, mailCloth = true, mailLeather = true, mailOre = true, mailHerbs = true, mailCooking = true, mailElemental = true, mailEnchanting = true, mailGems = true, mailPotions = true,
                     pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, starcutOrnaments = true, starcutMotion = true, starcutGems = true, starcutFacetLight = true, starcutGemsMore = true, starcutRaceArt = true, starcutBadges = true, starcutThreatRing = true, starcutGlowAccent = true, starcutCalmFights = true, glassFrost = true, themeMotion = true, themeFonts = true, themeNumbers = true, themeQuality = true, nightMode = true, colorblindAccent = true, themeOfWeek = true, toolWindowsTheme = true, starcutAuras = true, frameBadges = true, plateMarks = true, barEngine = true, fishingMode = true, raidGraphics = true, autoCombatLog = true, combatLogDungeons = true, restockOn = true, talkingHeadHide = true, talkingHeadMove = true, starcutControls = true, starcutMinimap = true,
                     chatSpam = true, bossShot = true, barTexture = true, rounded = true, autoQuest = true,       -- look options and anything that acts for you
+                    themeDetails = true, secondAccent = true, headerLift = true, modalTint = true, tipHeader = true,     -- (14.0) the Look presets' switches (Calm, Rich, Showcase)
+                    bubbleMotion = true, bubbleShapes = true, bubbleMood = true, bubbleThreads = true, bubbleEmoteIcons = true, bubbleOwnBar = true, bubblePortraits = true,
                     barHotkeys = true, barMacroNames = true, barButtonStates = true, barReadyFlash = true, barTextPlates = true, ufForecast = true, quietErrors = true, snapPanels = true, chatNameSound = true,
                     repFollow = true, gossipOne = true, repairGuild = true, clock12 = true, clockServer = true, tooltipIDs = true,
                     autoInvite = true, fastLoot = true, deleteFill = true, skipCinematics = true, bagCombatUse = true,
@@ -800,7 +798,7 @@ local NEEDS = {
     tipPvP = "playerTips", tipHealthBar = "playerTips", tipRole = "playerTips", tipFriend = "playerTips", tipHealth = "playerTips",
     tipCombatHide = "playerTips", tipGuildRank = "tooltip", tipTarget = "tooltip", tipHeader = "tooltip",
     barButtonStates = "actionBars", barReadyFlash = "actionBars", barTextPlates = "actionBars", ufForecast = "unitFrames", ufLowHealth = "unitFrames",
-    questRewards = "questTracker", colorblindAccent = "colorblind", bubbleNames = "chatBubbles", bubbleMotion = "chatBubbles", bubbleNameGlow = "chatBubbles", bubbleQuietRepeats = "chatBubbles", bubbleBossBig = "chatBubbles", bubbleCombatQuiet = "chatBubbles", bubbleKeywords = "chatBubbles", bubbleCalls = "chatBubbles", bubbleLetters = "chatBubbles", bubbleMarkers = "chatBubbles", bubbleFriends = "chatBubbles", bubbleLanguage = "chatBubbles", bubbleOwnBar = "chatBubbles", bubbleShapes = "chatBubbles", bubbleEmoteIcons = "chatBubbles", bubbleTarget = "chatBubbles", bubbleSound = "chatBubbles", bubbleRepeatCount = "chatBubbles", bubbleClassName = "chatBubbles", bubbleEmoteSoft = "chatBubbles", bubbleIgnored = "chatBubbles", bubbleHideCombat = "chatBubbles", bubbleHideRaid = "chatBubbles", bubbleHideCity = "chatBubbles", bubbleMood = "chatBubbles", bubbleFold = "chatBubbles", bubbleQuest = "chatBubbles", bubbleThreads = "chatBubbles", bubblePortraits = "chatBubbles", bubbleShorthand = "chatBubbles", bubbleParty = "chatBubbles", bubbleClicks = "chatBubbles", ufThemeBars = "unitFrames", chatButtons = "chat", starcutFramesOnly = "unitFrames", starcutOrnaments = "unitFrames", starcutMotion = "unitFrames", starcutGems = "unitFrames", starcutFacetLight = "unitFrames", starcutRaceArt = "unitFrames", starcutBadges = "unitFrames", starcutThreatRing = "unitFrames", starcutGlowAccent = "unitFrames", starcutCalmFights = "unitFrames", starcutControls = "unitFrames", starcutMinimap = "minimap", starcutAuras = "unitFrames", frameBadges = "unitFrames", plateMarks = "nameplates",
+    questRewards = "questTracker", colorblindAccent = "colorblind", bubbleNames = "chatBubbles", bubbleMotion = "chatBubbles", bubbleNameGlow = "chatBubbles", bubbleQuietRepeats = "chatBubbles", bubbleBossBig = "chatBubbles", bubbleKeywords = "chatBubbles", bubbleCalls = "chatBubbles", bubbleLetters = "chatBubbles", bubbleMarkers = "chatBubbles", bubbleFriends = "chatBubbles", bubbleLanguage = "chatBubbles", bubbleOwnBar = "chatBubbles", bubbleShapes = "chatBubbles", bubbleEmoteIcons = "chatBubbles", bubbleTarget = "chatBubbles", bubbleSound = "chatBubbles", bubbleRepeatCount = "chatBubbles", bubbleClassName = "chatBubbles", bubbleEmoteSoft = "chatBubbles", bubbleIgnored = "chatBubbles", bubbleHideRaid = "chatBubbles", bubbleHideCity = "chatBubbles", bubbleMood = "chatBubbles", bubbleFold = "chatBubbles", bubbleQuest = "chatBubbles", bubbleThreads = "chatBubbles", bubblePortraits = "chatBubbles", bubbleShorthand = "chatBubbles", bubbleParty = "chatBubbles", bubbleClicks = "chatBubbles", ufThemeBars = "unitFrames", chatButtons = "chat", starcutFramesOnly = "unitFrames", starcutOrnaments = "unitFrames", starcutMotion = "unitFrames", starcutGems = "unitFrames", starcutFacetLight = "unitFrames", starcutRaceArt = "unitFrames", starcutBadges = "unitFrames", starcutThreatRing = "unitFrames", starcutGlowAccent = "unitFrames", starcutCalmFights = "unitFrames", starcutControls = "unitFrames", starcutMinimap = "minimap", starcutAuras = "unitFrames", frameBadges = "unitFrames", plateMarks = "nameplates",
     bagSecMine = "bagWindow", bagSecUpgrades = "bagWindow", bagSecSets = "bagWindow", bagSecBoE = "bagWindow",
     starcutGemsMore = "starcutMinimap",
     bagSecMats = "bagWindow", bagSecConsumables = "bagWindow", bagSecRecipes = "bagWindow",
@@ -838,6 +836,114 @@ function ns:CurrentPreset()
         if same then return preset end
     end
 end
+-- (14.0) Look presets: three looks for the 14.0 visuals, beside the feature presets above. Those say which
+-- features are on and leave the look alone (NO_PRESET); these set how themes, Starcut and chat bubbles look and
+-- nothing else: never what a feature does, accessibility (Reduce motion, Still sky, color-blind colors, night
+-- mode, text size) or privacy (streamer mode). Starcut's sliders come from its own presets (Subtle, Classic,
+-- Ornate) and the bubbles' from theirs (subtle, loud), so the three systems agree.
+--   CALM      fewer ornaments and no decorative motion
+--   RICH      as the add-on comes (the defaults)
+--   SHOWCASE  every visual extra on
+-- The previous values are kept (ns.db.lookBefore) so "Back" puts them back. Going from one preset straight to
+-- another keeps the look from before the first, so Back always returns to your own.
+ns.LOOK_KEYS = {
+    "glassFrost", "themeMotion", "themeDetails", "secondAccent", "headerLift", "themeFonts", "themeNumbers", "modalTint", "tipHeader", "barTextPlates",
+    "starcutStrength", "starcutGem", "starcutRim", "starcutCut", "starcutOutline", "starcutMotion", "starcutCalmFights", "starcutIdleFade",
+    "starcutGems", "starcutFacetLight", "starcutOrnaments", "starcutGlowAccent", "starcutRaceArt", "starcutBadges",
+    "bubbleShapes", "bubbleMotion", "bubbleMood", "bubbleThreads", "bubbleEmoteIcons", "bubbleOwnBar", "bubblePortraits",
+}
+ns.LOOK_PRESET_ORDER = { "CALM", "RICH", "SHOWCASE" }
+local LOOK_OWN = {                                           -- (what is not from Starcut's or the bubbles' presets; RICH is the defaults)
+    CALM = { starcut = "SUBTLE", bubbles = "subtle", glassFrost = false, themeMotion = false, themeDetails = false, secondAccent = false,
+             themeFonts = false, themeNumbers = false, modalTint = false, barTextPlates = false, starcutOutline = "SINGLE",
+             starcutMotion = false, starcutCalmFights = true, starcutIdleFade = true, starcutGems = false, starcutFacetLight = false,
+             starcutOrnaments = false, starcutGlowAccent = false, starcutRaceArt = false, starcutBadges = false,
+             bubbleShapes = false, bubbleEmoteIcons = false, bubblePortraits = false },
+    RICH = { starcut = "NORMAL" },
+    SHOWCASE = { starcut = "ORNATE", bubbles = "loud", glassFrost = true, themeMotion = true, themeDetails = true, secondAccent = true, headerLift = true,
+                 themeFonts = true, themeNumbers = true, modalTint = true, tipHeader = true, barTextPlates = true, starcutOutline = "DOUBLE",
+                 starcutMotion = true, starcutCalmFights = false, starcutIdleFade = false, starcutGems = true, starcutFacetLight = true,
+                 starcutOrnaments = true, starcutGlowAccent = true, starcutRaceArt = true, starcutBadges = true,
+                 bubbleShapes = true, bubbleEmoteIcons = true, bubblePortraits = true },
+}
+local LOOK_KEY = {}
+for _, k in ipairs(ns.LOOK_KEYS) do LOOK_KEY[k] = true end
+-- What a look sets a setting to (nil: not one of the look's settings, or no such look).
+function ns:LookPresetValue(preset, key)
+    local own = LOOK_OWN[preset]
+    if not own or not LOOK_KEY[key] then return nil end
+    if own[key] ~= nil then return own[key] end
+    local sc = ns.STARCUT_PRESETS and ns.STARCUT_PRESETS[own.starcut]
+    if sc and sc[key] ~= nil then return sc[key] end
+    local bp = own.bubbles and ns.BUBBLE_PRESETS and ns.BUBBLE_PRESETS[own.bubbles]
+    if bp and bp[key] ~= nil then return bp[key] end
+    return ns.defaults[key]
+end
+local function LookNow(key)
+    local v = ns.db[key]
+    if v == nil then v = ns.defaults[key] end
+    if type(ns.defaults[key]) == "boolean" then return v and true or false end
+    return v
+end
+-- Which look the settings match now ("CALM", "RICH", "SHOWCASE"), or nil: your own.
+function ns:CurrentLookPreset()
+    for _, preset in ipairs(ns.LOOK_PRESET_ORDER) do
+        local same = true
+        for _, key in ipairs(ns.LOOK_KEYS) do
+            if LookNow(key) ~= ns:LookPresetValue(preset, key) then same = false; break end
+        end
+        if same then return preset end
+    end
+    return nil
+end
+function ns:LookCanGoBack()
+    local b = ns.db and ns.db.lookBefore
+    return type(b) == "table" and type(b.values) == "table" and next(b.values) ~= nil or false
+end
+-- Everything a look touches drawn again; the switches that only change after a reload are noted. `keys`: those changed.
+local function LookRedraw(keys)
+    if ns.ApplyInstant then pcall(ns.ApplyInstant, ns) end
+    if ns.ApplyStarcut then pcall(ns.ApplyStarcut, ns) end
+    if ns.ApplyStarcutWindows then pcall(ns.ApplyStarcutWindows, ns) end
+    if ns.BubbleWake then pcall(ns.BubbleWake) end
+    for _, key in ipairs(keys) do
+        if ns.featureLabels[key] and not ns.featureInstant[key] and not key:find("^bubble") then
+            if O and O.NeedReload then O.NeedReload("look") end
+            break
+        end
+    end
+end
+-- Wear a look. Returns how many settings changed, or false for no such look.
+function ns:ApplyLookPreset(preset)
+    if not LOOK_OWN[preset] then return false end
+    local before = ns.db.lookBefore
+    if not (ns:LookCanGoBack() and before.applied and ns:CurrentLookPreset() == before.applied) then
+        local values = {}
+        for _, key in ipairs(ns.LOOK_KEYS) do values[key] = LookNow(key) end
+        before = { values = values }
+    end
+    local changed = {}
+    for _, key in ipairs(ns.LOOK_KEYS) do
+        local v = ns:LookPresetValue(preset, key)
+        if LookNow(key) ~= v then ns.db[key] = v; changed[#changed + 1] = key end
+    end
+    before.applied = preset
+    ns.db.lookBefore = before
+    LookRedraw(changed)
+    return #changed
+end
+-- "Back": the look from before the presets, then nothing to go back to.
+function ns:LookPresetBack()
+    if not ns:LookCanGoBack() then return false end
+    local changed = {}
+    for key, v in pairs(ns.db.lookBefore.values) do
+        if LOOK_KEY[key] and LookNow(key) ~= v then ns.db[key] = v; changed[#changed + 1] = key end
+    end
+    ns.db.lookBefore = {}
+    LookRedraw(changed)
+    return true
+end
+
 function ns:CountFeatures()
     local on, total = 0, 0
     EachFeature(function(key)

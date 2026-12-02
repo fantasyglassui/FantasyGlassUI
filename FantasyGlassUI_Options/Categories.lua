@@ -234,17 +234,79 @@ ns.settingRows = {
                       desc = "Says in chat whether all of Starcut's pictures are there, and how long drawing every Starcut piece takes on your computer. Also /fgui starcut check." },
     starcutReset  = { kind = "button", label = "Reset Starcut to the theme's look", run = function() ns:StarcutReset(); StarcutRows() end,
                       desc = "Every setting on this page back to how it comes: the rims, stars and cuts as your theme has them, worn everywhere and always." },
+    -- (14.0) the Look presets (FeatureList.lua): one click for the look of themes, Starcut and chat bubbles, and Back
+    lookPreset    = { kind = "choice", label = "Look", choices = ns.LOOK_PRESET_ORDER,
+                      names = { CALM = "Calm", RICH = "Rich", SHOWCASE = "Showcase", CUSTOM = "Your own" },
+                      get = function() return ns:CurrentLookPreset() or "CUSTOM" end,
+                      set = function(v) ns:ApplyLookPreset(v) end,
+                      back = function() return ns:LookPresetBack() end, canBack = function() return ns:LookCanGoBack() end, backLabel = "Back",
+                      apply = function() StarcutRows(); if ns.optUI and ns.optUI.RefreshAll then pcall(ns.optUI.RefreshAll) end end,
+                      detail = function()
+                          local names = {}
+                          for _, key in ipairs(ns.LOOK_KEYS) do
+                              local l = ns.optUI and ns.optUI.RowLabel and ns.optUI.RowLabel(key)
+                              names[#names + 1] = ns:Tr(l or key)
+                          end
+                          return ns:Tr("A look sets these and nothing else:") .. " " .. table.concat(names, ", ") .. "."
+                      end,
+                      desc = "One click for the look of the themes, Starcut and chat bubbles. Calm: fewer ornaments and no decorative motion. Rich: as the add-on comes. Showcase: every visual extra on. Back puts back the look you had before. Never changes what a feature does, accessibility or streamer mode." },
+    -- (14.0) one choice for chat bubbles in a fight, in place of two switches that overlapped ("hide in a fight" and
+    -- "step back in a fight"). It reads and writes the same saved settings, so nothing needs to move.
+    bubbleFight   = { kind = "cycle", label = "Chat bubbles in a fight", choices = { "USUAL", "QUIET", "HIDE" }, default = "QUIET",
+                      names = { USUAL = "As usual", QUIET = "Others step back", HIDE = "Hidden" },
+                      get = function() return ns.BubbleFightNow() end, set = function(v) ns.SetBubbleFight(v) end,
+                      reset = function() if ns.BubbleFightNow() == "QUIET" then return false end ns.SetBubbleFight("QUIET"); return true end,
+                      apply = function() if ns.BubbleWake then ns.BubbleWake() end end,
+                      desc = "As usual: nothing changes in a fight. Others step back: bubbles fade back, except boss yells and your party's and raid's lines. Hidden: no chat bubbles while you fight. Inside dungeons and raids the game keeps bubbles from add-ons, so there they stay." },
 }
+-- (14.0) bubbleFight's two saved settings: bubbleHideCombat (hidden) and bubbleCombatQuiet (others step back).
+function ns.BubbleFightNow(db)
+    db = db or ns.db
+    if type(db) ~= "table" then return "QUIET" end
+    if db.bubbleHideCombat then return "HIDE" end
+    if db.bubbleCombatQuiet == false then return "USUAL" end
+    return "QUIET"
+end
+function ns.SetBubbleFight(v, db)
+    db = db or ns.db
+    if v == "HIDE" then db.bubbleHideCombat = true
+    elseif v == "USUAL" then db.bubbleHideCombat, db.bubbleCombatQuiet = false, false
+    else db.bubbleHideCombat, db.bubbleCombatQuiet = false, true end
+end
+
+-- (14.0) Rows that belong to another row. ns.settingsNest: shown just under that row in the same section, set in
+-- a little, and dimmed while it is off ("!key": while it is on). ns.settingsDimBy: only dimmed, from anywhere.
+ns.settingsNest = {
+    colorVision = "colorblind", colorblindAccent = "colorblind",
+    starcutBars = "!starcutFramesOnly", starcutButtons = "!starcutFramesOnly", starcutWindows = "!starcutFramesOnly", starcutTips = "!starcutFramesOnly",
+    starcutCalmFights = "starcutMotion", starcutMotionSpeed = "starcutMotion",
+    themeNightFrom = "themeRules", themeNightTo = "themeRules", themeDayMood = "themeRules",
+    bubbleClassName = "bubbleNames", windowKeysSay = "windowKeys",
+}
+ns.settingsDimBy = {
+    starcutMotion = "!reduceMotion", themeMotion = "!reduceMotion", bubbleMotion = "!reduceMotion",
+    bubbleFont = "chatBubbles", bubbleAlpha = "chatBubbles", bubbleMax = "chatBubbles", bubbleStyle = "chatBubbles", bubbleFight = "chatBubbles",
+}
+-- Does a row's condition hold? ("key": that setting on, "!key": off; none: yes)
+function ns:SettingsCondition(cond)
+    if type(cond) ~= "string" then return true end
+    local neg = cond:sub(1, 1) == "!"
+    local key = neg and cond:sub(2) or cond
+    local on = ns.db and ns.db[key] and true or false
+    return on ~= neg
+end
 
 -- The categories, in the order they are listed. `desc` is the line under the category's name.
 ns.settingsCategories = {
     { id = "home", title = "Home", home = true },
     { id = "look", title = "Look and themes", desc = "Themes, accent, lettering, the game's windows and sounds.", sections = {
-        { title = "Themes", simple = true, rows = { "seasonalThemes", "themeBright", "themeForChar" }, blocks = { { host = "look", from = "Glass", to = "Your themes" } } },
+        { title = "Themes", simple = true, rows = { "lookPreset", "themeBright", "themeForChar" }, blocks = { { host = "look", from = "Glass", to = "Your themes" } },
+          first = { "lookPreset", "themeBright", "nightMode", "themeFonts", "themeForChar" }, fold = true },     -- (14.0: the rest under More...)
         { title = "Accent and lettering", simple = true, rows = { "accentFrom", "sharedFont", "sharedBar" }, blocks = { { host = "look", from = "Accent", to = "Lettering" } } },
         { title = "Your own theme", blocks = { { host = "look", from = "Make your own theme" } } },
         { title = "Theme by place", blocks = { { host = "look", from = "Theme by place" } } },
-        { title = "Theme rules", rows = { "themeRules", "themeNightFrom", "themeNightTo", "themeDayMood" }, blocks = { { host = "look", from = "Theme rules" } } },
+        { title = "Theme rules", rows = { "themeRules", "themeNightFrom", "themeNightTo", "themeDayMood", "seasonalThemes" }, blocks = { { host = "look", from = "Theme rules" } },
+          first = { "themeRules", "seasonalThemes", "themeOfWeek" } },     -- (14.0: everything that changes the theme by itself, together)
         { title = "Class colors", rows = { "emblemAnim" }, blocks = { { host = "look", from = "Class colors" } } },
         { title = "Game windows" , rows = { "fades", "panelAlpha", "windowAlpha" } },
         { title = "Sounds and notifications", rows = { "soundPack" } },
@@ -265,7 +327,10 @@ ns.settingsCategories = {
     { id = "frames", title = "Frames and bars", desc = "Unit frames, raid frames, action bars and nameplates.", samples = true, sections = {
         { title = "Your frames", simple = true, rows = { "ufW", "ufH", "smoothBars", "hitFlash", "idleFade" },
           blocks = { { host = "look", from = "Frame style" }, { bars = "frames" }, { list = "auraHide" }, { list = "auraBlock" } } },
-        { title = "Starcut", rows = STARCUT_ROWS, blocks = { { extra = "starcutPreview" } } },
+        { title = "Starcut", rows = STARCUT_ROWS, blocks = { { extra = "starcutPreview" } },
+          first = { "starcutFramesOnly", "starcutPreset", "starcutMotion", "starcutQuality", "starcutWhen" }, fold = true,
+          rest = { "starcutStrength", "starcutGem", "starcutRim", "starcutCut", "starcutDiamond", "starcutZoom", "starcutOutline", "starcutIdleFade",
+                   "starcutPlayer", "starcutTarget", "starcutParty", "starcutRaid", "starcutPlates", "starcutWindowList" } },     -- (14.0: the rest under More...)
         { title = "Party, boss and arena", rows = { "partyW", "partyH" } },
         { title = "Raid frames", rows = { "raidSort" }, blocks = { { bars = "Raid frames" }, { host = "combat", from = "Click casting" } } },
         { title = "Numbers on frames" },
@@ -299,7 +364,9 @@ ns.settingsCategories = {
         { title = "Progress", blocks = { { rule = "checklist" } } },
     } },
     { id = "chat", title = "Chat and people", desc = "Chat, whispers, what tooltips say about players, and the people you meet.", sections = {
-        { title = "Chat", rows = { "chatBg", "bubbleFont", "bubbleAlpha", "bubbleMax", "bubbleStyle" }, blocks = { { list = "keywords" }, { extra = "bubblePreview" } } },
+        { title = "Chat", rows = { "chatBg" }, blocks = { { list = "keywords" } } },
+        { title = "Chat bubbles", simple = true, rows = { "bubbleStyle", "bubbleFont", "bubbleAlpha", "bubbleFight", "bubbleMax" }, blocks = { { extra = "bubblePreview" } },     -- (14.0)
+          first = { "chatBubbles", "bubbleStyle", "bubbleFont", "bubbleAlpha", "bubbleNames", "bubbleFight" }, fold = true },
         { title = "Whispers and invites" }, { title = "Player tooltips" }, { title = "People" },
     } },
     { id = "auto", title = "Done for you", desc = "Small jobs done by themselves, and the game's own settings set for you.", sections = {
@@ -328,13 +395,14 @@ end
 local PLACE = {
     ["Look and themes › Game windows"] = { "windows", "spellbook", "characterWindow", "moveWindows", "toolWindowsTheme", "rounded", "themeChrome", "modalTint", "barTexture", "combatTextFont", "snapPanels" },
     ["Accessibility › Seeing"] = { "cursorRing", "colorblindAccent" },
-    ["Look and themes › Themes"] = { "glassFrost", "themeMotion", "themeFonts", "themeNumbers", "themeQuality", "nightMode", "themeOfWeek", "themeDetails", "secondAccent", "headerLift" },      -- (14.0)
+    ["Look and themes › Themes"] = { "nightMode", "themeFonts", "themeNumbers", "glassFrost", "themeMotion", "themeDetails", "headerLift", "secondAccent", "themeQuality" },      -- (14.0)
+    ["Look and themes › Theme rules"] = { "themeOfWeek" },                                                                                           -- (14.0)
     ["Accessibility › Hearing"] = { "captions" },
     ["Accessibility › Focus and calm"] = { "quietErrors" },
     ["Look and themes › Sounds and notifications"] = { "toasts", "versionNotice", "questSounds", "loginSplash", "loginLine" },
     ["Look and themes › Away and screenshots"] = { "afkScreen", "levelShot", "bossShot" },
     ["Frames and bars › Your frames"] = { "unitFrames", "ufFocusTarget", "ufThemeBars", "ufForecast", "ufLowHealth", "playerCast", "xpBar", "mirrorBars", "auraBars", "auraFilter", "classBar", "classResource", "consumeBar" },
-    ["Frames and bars › Starcut"] = { "starcutFramesOnly", "starcutControls", "starcutMotion", "starcutCalmFights", "starcutGems", "starcutFacetLight", "starcutGemsMore", "starcutAuras", "starcutRaceArt", "starcutBadges", "starcutThreatRing", "starcutGlowAccent", "starcutOrnaments" },
+    ["Frames and bars › Starcut"] = { "starcutFramesOnly", "starcutMotion", "starcutCalmFights", "starcutControls", "starcutAuras", "starcutGems", "starcutFacetLight", "starcutOrnaments", "starcutGlowAccent", "starcutRaceArt", "starcutBadges", "starcutThreatRing", "starcutGemsMore" },
     ["Frames and bars › Party, boss and arena"] = { "ufParty", "ufBoss", "ufArena", "frameBadges" },
     ["Frames and bars › Raid frames"] = { "raidFrames", "buffCoverage" },
     ["Frames and bars › Numbers on frames"] = { "powerText", "healthNumbers", "powerNumbers", "xpNumbers", "plateHealth" },
@@ -364,7 +432,12 @@ local PLACE = {
     ["Quests and map › Info bar"] = { "infobar", "infobarExtras", "infobarPlugins", "clock12", "clockServer" },
     ["Quests and map › World map and travel"] = { "mapCoords", "mapGroup", "smallMap", "mapWindowed", "flightTimer" },
     ["Quests and map › Progress"] = { "goalsPanel", "loginBriefing", "weeklyRecap", "milestones", "lifetimeStats", "holidayJobs", "repFollow" },
-    ["Chat and people › Chat"] = { "chat", "chatSkin", "chatExtras", "chatClassColors", "chatHighlight", "chatNameSound", "chatHistory", "chatEditTop", "chatButtons", "chatBubbles", "bubbleNames", "bubbleMotion", "bubbleNameGlow", "bubbleQuietRepeats", "bubbleBossBig", "bubbleCombatQuiet", "bubbleKeywords", "bubbleCalls", "bubbleLetters", "bubbleMarkers", "bubbleFriends", "bubbleLanguage", "bubbleOwnBar", "bubbleShapes", "bubbleEmoteIcons", "bubbleTarget", "bubbleSound", "bubbleRepeatCount", "bubbleClassName", "bubbleEmoteSoft", "bubbleIgnored", "bubbleHideCombat", "bubbleHideRaid", "bubbleHideCity", "bubbleMood", "bubbleFold", "bubbleQuest", "bubbleThreads", "bubblePortraits", "bubbleShorthand", "bubbleParty", "bubbleClicks", "speechNotes", "chatKeywords", "chatSpam", "shortCommands" },
+    ["Chat and people › Chat"] = { "chat", "chatSkin", "chatExtras", "chatClassColors", "chatHighlight", "chatNameSound", "chatHistory", "chatEditTop", "chatButtons", "chatKeywords", "chatSpam", "shortCommands" },
+    -- (14.0) the bubbles on a section of their own: the look first, then what they mark, then what quiets them
+    ["Chat and people › Chat bubbles"] = { "chatBubbles", "bubbleNames", "bubbleClassName", "bubbleShapes", "bubbleMotion", "bubbleMood", "bubbleEmoteIcons", "bubbleEmoteSoft", "bubbleOwnBar", "bubbleThreads", "bubblePortraits",
+                                          "bubbleNameGlow", "bubbleKeywords", "bubbleCalls", "bubbleFriends", "bubbleTarget", "bubbleMarkers", "bubbleQuest", "bubbleLanguage", "bubbleLetters", "bubbleShorthand",
+                                          "bubbleQuietRepeats", "bubbleRepeatCount", "bubbleBossBig", "bubbleFold", "bubbleIgnored", "bubbleHideRaid", "bubbleHideCity",
+                                          "bubbleSound", "bubbleParty", "bubbleClicks", "speechNotes" },
     ["Chat and people › Whispers and invites"] = { "whisperWindow", "chatNames", "autoInvite", "whisperInvite", "whisperInviteAll", "declineDuels" },
     ["Chat and people › Player tooltips"] = { "playerTips", "tipTitle", "tipRealm", "tipGuild", "tipGuildRank", "tipLevel", "tipFaction", "tipPvP", "tipHealthBar", "tipTarget", "tipRole", "tipFriend", "tipHealth", "tipCombatHide" },
     ["Chat and people › People"] = { "friendColors", "playerNotes", "recentMates", "groupNotices", "guildNotices" },
@@ -375,6 +448,33 @@ local PLACE = {
 -- (Theme by place's switch is on its own section, with the places: it is the same setting.)
 ns.featurePlace = PLACE
 
+-- (14.0) A section's rows in the order shown: those named in `first` (in that order), then those in `rest`, then the others; each row
+-- of ns.settingsNest straight under its own. With `fold`, the rows after the first ones (and theirs) wait under
+-- "More..." (the second value: how many come before it). Every row stays in the list, for the search.
+function ns.SettingsOrder(rows, first, fold, rest)
+    local has, order, used, out = {}, {}, {}, {}
+    for _, r in ipairs(rows) do has[r] = true end
+    for _, r in ipairs(first or {}) do if has[r] and not used[r] then order[#order + 1] = r; used[r] = true end end
+    local nFirst = #order
+    for _, r in ipairs(rest or {}) do if has[r] and not used[r] then order[#order + 1] = r; used[r] = true end end
+    for _, r in ipairs(rows) do if not used[r] then order[#order + 1] = r; used[r] = true end end
+    local function Parent(r) local p = ns.settingsNest[r]; p = p and p:gsub("^!", ""); return (p and has[p]) and p or nil end
+    local placed, foldAt = {}, nil
+    local function Put(r)
+        if placed[r] then return end
+        placed[r] = true
+        out[#out + 1] = r
+        for _, c in ipairs(order) do if Parent(c) == r then Put(c) end end
+    end
+    for i, r in ipairs(order) do
+        if not Parent(r) then Put(r) end
+        if i == nFirst then foldAt = #out end
+    end
+    for _, r in ipairs(order) do Put(r) end                  -- (a row whose own is nested in it in turn: never lost)
+    if not fold or not first or (foldAt or 0) >= #out then foldAt = nil end
+    return out, foldAt
+end
+
 -- Each section gets its feature switches in front of its other rows, and an id: "category:Section".
 for _, cat in ipairs(ns.settingsCategories) do
     for _, sec in ipairs(cat.sections or {}) do
@@ -384,7 +484,7 @@ for _, cat in ipairs(ns.settingsCategories) do
         local rows = {}
         for _, key in ipairs(keys or {}) do rows[#rows + 1] = key end
         for _, name in ipairs(sec.rows or {}) do rows[#rows + 1] = name end
-        sec.rows = rows
+        sec.rows, sec.foldAt = ns.SettingsOrder(rows, sec.first, sec.fold, sec.rest)
         sec.keys = keys or {}
     end
 end

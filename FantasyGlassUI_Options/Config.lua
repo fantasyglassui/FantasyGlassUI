@@ -59,7 +59,9 @@ function O.ResetCategory(cat)
     for _, sec in ipairs(cat.sections or {}) do
         for _, name in ipairs(sec.rows or {}) do
             local def = ns.settingRows[name]
-            if not (def and (def.set or def.run)) then
+            if def and def.reset then                                -- (14.0) a row over saved settings of its own (bubbleFight)
+                if def.reset() then changed = changed + 1 end
+            elseif not (def and (def.set or def.run)) then
                 local want = ns.defaults[name]
                 if want == nil and def then want = def.default end
                 if ns.db[name] ~= want and not ns:FeatureHidden(name) then
@@ -871,6 +873,7 @@ local function Build()
         if not sec then return false end
         local target = hit.frame
         if type(target) == "table" and rawget(target, "key") and ns:SettingsSimple() and not ns.simpleFeatures[target.key] and not ns.settingRows[target.key] then O.SetSimple(false) end
+        if O.UnfoldFor and not sec.home then O.UnfoldFor(sec, target) end      -- (14.0) a row under "More..." is shown
         O.Open(sec.home and "home" or sec.id)
         local sheet = sec.home and O.home or O.sections
         local area = sec.home and hArea or sArea

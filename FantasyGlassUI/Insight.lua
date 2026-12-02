@@ -149,10 +149,10 @@ end
 -- settings window has moved it.
 ns.TOUR_14 = {
     { places = { "look:Themes", "look" }, title = "Themes, made over",
-      text = "Every theme redrawn, and many more. Search, favorites, light or dark, two side by side; make your own under Your own theme, and let Theme rules change it by time or place." },
+      text = "Every theme redrawn, and many more. Search, favorites, light or dark, two side by side. At the top, a Look in one click: Calm, Rich or Showcase. Make your own under Your own theme, and let Theme rules change it by time or place." },
     { places = { "frames:Starcut", "frames" }, title = "Starcut",
       text = "Frames, bars, buttons and windows cut like gems, in your theme's own shape. Try a preset here: Subtle, Classic or Ornate. /fgui starcut window switches it off for the window under the mouse." },
-    { places = { "chat:Chat", "chat" }, title = "Chat bubbles",
+    { places = { "chat:Chat bubbles", "chat:Chat", "chat" }, title = "Chat bubbles",
       text = "Bubbles in your theme's shape, colored by the kind of speech. Press Test bubble to see them; /fgui bubbles hides them all until you type it again." },
     { places = { "look:Alerts", "combat:Alerts and warnings" }, title = "Alerts",
       text = "Your own alerts: build one as a sentence (when free bag slots are below 3, tell me), or start from a ready-made one. Switch them on here; /fgui alerts opens this page too." },

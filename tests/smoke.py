@@ -12411,6 +12411,99 @@ try("14.0: Starcut diamonds: crown, badges, threat light, combat echo, size, zoo
     ns.db.starcutBadges, ns.db.starcutThreatRing = keep2[1], keep2[2]
     if not ok then error("the extras: " .. tostring(err)) end
 end)
+try("14.0: Look presets (Calm, Rich, Showcase): set, shown as active, Back restores; More... folds; rows under their own; bubbles in a fight", function()
+    ns:ToggleConfig("look:Themes")
+    local O, fp = ns.optUI, ns.featuresPage
+    local keys = ns.LOOK_KEYS
+    if type(keys) ~= "table" or #keys < 20 or type(ns.ApplyLookPreset) ~= "function" then error("no Look presets") end
+    local keep, keepBefore, keepMode = {}, ns.db.lookBefore, ns.root.settingsMode
+    for _, k in ipairs(keys) do keep[k] = ns.db[k] end
+    local keepOther = { streamerMode = ns.db.streamerMode, reduceMotion = ns.db.reduceMotion, colorblind = ns.db.colorblind, nightMode = ns.db.nightMode }
+    local keepFight = { ns.db.bubbleHideCombat, ns.db.bubbleCombatQuiet, ns.db.starcutFramesOnly }
+    local function Has(list, x) for _, v in ipairs(list or {}) do if v == x then return true end end return false end
+    local ok, err = pcall(function()
+        ns.root.settingsMode = "all"
+        for _, k in ipairs(keys) do ns.db[k] = ns.defaults[k] end
+        ns.db.lookBefore = {}
+        if ns:CurrentLookPreset() ~= "RICH" then error("as it comes the look is Rich: " .. tostring(ns:CurrentLookPreset())) end
+        local def = ns.settingRows.lookPreset
+        if not (def and def.kind == "choice" and ns:SectionOfRow("lookPreset") == ns:SettingsSection("look:Themes")) then error("the Look row is on Look and themes > Themes") end
+        local row = fp.rows.lookPreset
+        if not (row and #row.chips == 3 and row.back) then error("a button for each look, and Back") end
+        -- only the look: never accessibility, privacy or what a feature does; the feature presets leave the look alone
+        for _, k in ipairs({ "reduceMotion", "stillSky", "safeFlash", "colorblind", "colorblindAccent", "nightMode", "largerText", "streamerMode",
+                             "bubbleHideRaid", "starcutWhen", "starcutQuality", "starcutThreatRing", "chatBubbles", "unitFrames", "soundPack" }) do
+            for _, p in ipairs(ns.LOOK_PRESET_ORDER) do if ns:LookPresetValue(p, k) ~= nil then error(p .. " must leave " .. k .. " alone") end end
+        end
+        for _, k in ipairs(keys) do
+            if ns.defaults[k] == nil then error(k .. " is no setting") end
+            if ns.featureLabels[k] and ns:PresetValue("EVERYTHING", k) ~= nil then error("the feature presets must leave the look's " .. k .. " alone") end
+        end
+        -- your own, then Calm, then Showcase, then Back: your own again
+        ns.db.themeMotion = false
+        if ns:CurrentLookPreset() ~= nil or def.get() ~= "CUSTOM" then error("a hand-made change is your own") end
+        def.set("CALM")
+        if ns:CurrentLookPreset() ~= "CALM" or def.get() ~= "CALM" then error("Calm is shown as the look in use") end
+        if ns.db.glassFrost ~= false or ns.db.bubbleMotion ~= false or ns.db.starcutMotion ~= false or ns.StarcutPresetNow() ~= "SUBTLE" then error("Calm: no frost, no motion, Starcut's Subtle") end
+        if not def.canBack() then error("Back is offered") end
+        def.set("SHOWCASE")
+        if ns:CurrentLookPreset() ~= "SHOWCASE" or ns.db.starcutOrnaments ~= true or ns.db.bubblePortraits ~= true or ns.StarcutPresetNow() ~= "ORNATE" then error("Showcase: every extra on, Starcut's Ornate") end
+        for k, v in pairs(keepOther) do if ns.db[k] ~= v then error("a look changed " .. k) end end
+        if not def.back() then error("Back") end
+        if ns.db.themeMotion ~= false or ns:CurrentLookPreset() ~= nil then error("Back puts back your own look, from before the first preset") end
+        for _, k in ipairs(keys) do if k ~= "themeMotion" and ns.db[k] ~= ns.defaults[k] then error("Back restores " .. k) end end
+        if def.canBack() or ns:LookPresetBack() then error("then there is nothing to go back to") end
+        ns.db.themeMotion = true
+        def.set("RICH")
+        if ns:CurrentLookPreset() ~= "RICH" then error("Rich is the defaults") end
+        -- More...: the first rows, then a click for the rest; every row is still in the section for the search
+        local sec = ns:SettingsSection("chat:Chat bubbles")
+        if not (sec and sec.foldAt and sec.foldAt < #sec.rows) then error("the bubbles fold their rarer switches") end
+        if not (Has(sec.rows, "bubbleThreads") and Has(sec.rows, "bubbleMax") and Has(sec.rows, "speechNotes")) then error("every row stays in the section") end
+        fp.unfolded[sec.id] = nil
+        O.Open("chat:Chat bubbles")
+        if not Has(fp.shownKeys, "__more") or Has(fp.shownKeys, "bubbleThreads") or not Has(fp.shownKeys, "bubbleFight") then error("folded: the first rows and More...") end
+        if not O.UnfoldFor(sec, fp.rows.bubbleThreads) then error("a row found by the search opens the fold") end
+        O.Open("chat:Chat bubbles")
+        if not Has(fp.shownKeys, "bubbleThreads") then error("unfolded, every row shows") end
+        fp.ToggleFold()
+        if Has(fp.shownKeys, "bubbleThreads") then error("Fewer folds it again") end
+        -- rows under their own: Starcut's parts under "frames only", dimmed while it is on
+        local sc = ns:SettingsSection("frames:Starcut")
+        if sc.rows[1] ~= "starcutFramesOnly" or sc.rows[2] ~= "starcutBars" or not sc.foldAt then error("Starcut's parts sit under Starcut on frames only") end
+        local bars = fp.rows.starcutBars
+        rawset(bars, "SetAlpha", function(r, a) rawset(r, "alpha", a) end)
+        ns.db.starcutFramesOnly = true; fp.Dim()
+        local dimmed = rawget(bars, "alpha")
+        ns.db.starcutFramesOnly = false; fp.Dim()
+        local lit = rawget(bars, "alpha")
+        rawset(bars, "SetAlpha", nil); rawset(bars, "alpha", nil)
+        if dimmed ~= 0.5 or lit ~= 1 then error("the parts are dimmed while frames only is on: " .. tostring(dimmed) .. "/" .. tostring(lit)) end
+        local see = ns:SettingsSection("access:Seeing").rows
+        local at = {}
+        for i, n in ipairs(see) do at[n] = i end
+        if not (at.colorblindAccent and at.colorblindAccent > at.colorblind and at.colorblindAccent <= at.colorblind + 2) then error("the color-blind accent sits under color-blind colors") end
+        -- bubbles in a fight: one choice in place of two switches, on the same saved settings (nothing to move)
+        if ns.featureLabels.bubbleHideCombat or ns.featureLabels.bubbleCombatQuiet then error("the two switches are one choice now") end
+        if ns.BubbleFightNow({}) ~= "QUIET" or ns.BubbleFightNow({ bubbleHideCombat = true, bubbleCombatQuiet = false }) ~= "HIDE"
+           or ns.BubbleFightNow({ bubbleHideCombat = false, bubbleCombatQuiet = false }) ~= "USUAL" then error("a profile saved with the old switches reads as the choice") end
+        local d = {}
+        ns.SetBubbleFight("USUAL", d)
+        if d.bubbleHideCombat ~= false or d.bubbleCombatQuiet ~= false then error("As usual") end
+        ns.SetBubbleFight("HIDE", d)
+        if d.bubbleHideCombat ~= true then error("Hidden") end
+        ns.SetBubbleFight("QUIET", d)
+        if d.bubbleHideCombat ~= false or d.bubbleCombatQuiet ~= true then error("Others step back") end
+        if ns.defaults.headerLift ~= true or ns.defaults.bubbleThreads ~= false then error("the 14.0 defaults: header band on, bubble threads off") end
+    end)
+    for k, v in pairs(keep) do ns.db[k] = v end
+    ns.db.lookBefore, ns.root.settingsMode = keepBefore, keepMode
+    ns.db.bubbleHideCombat, ns.db.bubbleCombatQuiet, ns.db.starcutFramesOnly = keepFight[1], keepFight[2], keepFight[3]
+    if fp and fp.unfolded then fp.unfolded["chat:Chat bubbles"] = nil end
+    if ns.ApplyStarcut then pcall(ns.ApplyStarcut, ns) end
+    ns:ToggleConfig()
+    if not ok then error(err, 0) end
+end)
 try("14.0: the Starcut page: every row has its words, the sliders keep to the safe range, a preview, the guide's answer", function()
     ns:ToggleConfig("frames:Starcut")
     local sec = ns:SettingsSection("frames:Starcut")
