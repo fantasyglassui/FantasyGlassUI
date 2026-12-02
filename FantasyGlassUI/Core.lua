@@ -1454,10 +1454,39 @@ local function Triple(c, fallback)
     end
     return { fallback[1], fallback[2], fallback[3] }
 end
+-- (14.0) The words a theme of your own may carry: a short description, who made it, a few tags. They can
+-- come from a stranger's share code, so color codes, line breaks and brackets are taken out and the
+-- length is held (cut between letters, never inside one).
+function ns.CleanThemeWords(s, max)
+    if type(s) ~= "string" then return nil end
+    s = strtrim((s:gsub("[|%c]", ""):gsub("[%(%):]", ""):gsub("%s+", " ")))
+    if #s > max then
+        local n = max
+        while n > 0 and s:byte(n + 1) >= 128 and s:byte(n + 1) < 192 do n = n - 1 end
+        s = strtrim(s:sub(1, n))
+    end
+    if s == "" then return nil end
+    return s
+end
+local function ThemeTags(tags)
+    if type(tags) ~= "table" then return nil end
+    local out, seen = {}, {}
+    for i = 1, 12 do
+        local w = ns.CleanThemeWords(tags[i], 16)
+        w = w and w:lower():gsub(",", "")
+        if w and w ~= "" and not seen[w] and #out < 5 then seen[w] = true; out[#out + 1] = w end
+    end
+    if #out == 0 then return nil end
+    return out
+end
 function ns:CleanThemeDef(def)
     if type(def) ~= "table" then def = {} end
     return { panel = Triple(def.panel, { 0.07, 0.08, 0.10 }), rim = Triple(def.rim, { 0.34, 0.38, 0.44 }), accent = Triple(def.accent, { 0.36, 0.72, 1.00 }),
-             style = (def.style == "FANTASY" or def.style == "CELESTIAL") and def.style or (def.style == "RUNIC") and "CELESTIAL" or "GLASS" }    -- (Runic is gone: its own themes became Celestial)
+             style = (def.style == "FANTASY" or def.style == "CELESTIAL") and def.style or (def.style == "RUNIC") and "CELESTIAL" or "GLASS",    -- (Runic is gone: its own themes became Celestial)
+             -- (14.0: the theme maker's extras; all optional, old themes and old share codes have none)
+             desc = ns.CleanThemeWords(def.desc, 80), author = ns.CleanThemeWords(def.author, 24), tags = ThemeTags(def.tags),
+             rev = (type(def.rev) == "number" and def.rev >= 1 and def.rev < 100000) and math.floor(def.rev) or nil,
+             locked = (def.locked == true) or nil }
 end
 local function ThemeFromDef(name, def)
     local p, r = def.panel, def.rim
@@ -1527,7 +1556,11 @@ end
 function ns:ThemeName(key, how)
     local t = ns.themes[key]
     if not t then return tostring(key) end
-    if t.custom then return tostring(t.name) end
+    if t.custom then
+        local desc = type(t.custom) == "table" and t.custom.desc       -- (14.0) its description, as the built-in ones carry theirs
+        if how == nil and desc and not tostring(t.name):find("[%(%)]") then return tostring(t.name) .. " (" .. desc .. ")" end
+        return tostring(t.name)
+    end
     local name = ns:Tr(t.name)
     if how == "plain" or how == "short" then
         name = name:gsub("%s*%(.-%)%s*$", ""):gsub("%s*（.-）%s*$", "")

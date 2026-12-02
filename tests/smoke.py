@@ -10960,6 +10960,213 @@ try("14.0: /fgui heard keeps the last 20 lines said nearby, newest last", functi
     ns:ShowHeard()
     ns.bubbleHistory = keep
 end)
+try("14.0: the theme maker says when a theme is hard to read and fixes it with the smallest change", function()
+    if type(ns.ThemeDefProblems) ~= "function" or type(ns.ThemeDefFix) ~= "function" then error("no theme maker workings") end
+    if math.abs(ns.ThemeContrast({ 1, 1, 1 }, { 0, 0, 0 }) - 21) > 0.01 then error("white on black is 21:1") end
+    local fine = { panel = { 0.07, 0.08, 0.10 }, rim = { 0.34, 0.38, 0.44 }, accent = { 0.36, 0.72, 1 }, style = "GLASS" }
+    if #ns:ThemeDefProblems(fine) ~= 0 then error("a dark panel with a gray rim reads well") end
+    local _, none = ns:ThemeDefFix(fine)
+    if none ~= 0 then error("nothing to fix, yet something changed") end
+    local gray = { panel = { 0.40, 0.40, 0.45 }, rim = { 0.42, 0.42, 0.42 }, accent = { 1, 0.5, 0.2 }, style = "GLASS" }
+    local p = ns:ThemeDefProblems(gray)
+    local kinds = {}
+    for _, x in ipairs(p) do kinds[x.kind] = x end
+    if not (kinds.text and kinds.dim and kinds.border) then error("a mid-gray panel with a rim of its own gray: all three should be hard to see") end
+    if kinds.text.need ~= 7 or kinds.dim.need ~= 4.5 or kinds.border.need ~= 2.5 then error("the bar is 7, 4.5 and 2.5 to 1") end
+    local fixed, n = ns:ThemeDefFix(gray)
+    if n ~= 2 or #ns:ThemeDefProblems(fixed) ~= 0 then error("Fix it left something hard to see") end
+    if math.abs(fixed.panel[1] - 0.40) > 0.15 then error("Fix it moved the panel further than it had to: " .. fixed.panel[1]) end
+    if fixed.accent[2] ~= 0.5 or fixed.style ~= "GLASS" then error("Fix it is for the panel and the rim only") end
+    local rimOnly = ns:ThemeDefFix(gray, "rim")
+    if rimOnly.panel[1] ~= 0.40 then error("asked for the rim alone") end
+    for _, style in ipairs({ "GLASS", "FANTASY", "CELESTIAL" }) do      -- whatever is picked, one click makes it readable
+        for _, c in ipairs({ { 0, 0, 0 }, { 1, 1, 1 }, { 0.5, 0.5, 0.5 }, { 0.55, 0.56, 0.5 }, { 1, 0, 0 }, { 0, 1, 0 }, { 0.2, 0.3, 0.9 } }) do
+            local d = ns:ThemeDefFix({ panel = c, rim = c, accent = c, style = style })
+            if #ns:ThemeDefProblems(d) ~= 0 then error("not fixed: " .. style .. " " .. table.concat(c, ",")) end
+        end
+    end
+end)
+try("14.0: the theme maker makes a theme lighter and darker, and a palette from one color", function()
+    local d = ns:CleanThemeDef({ panel = { 0.07, 0.08, 0.10 }, rim = { 0.34, 0.38, 0.44 } })
+    local first = ns:ThemeDefShade(d, 1)
+    if not (first.panel[1] > d.panel[1] and first.rim[1] > d.rim[1]) then error("Make lighter did not lighten") end
+    local x = d
+    for _ = 1, 12 do
+        x = ns:ThemeDefShade(x, 1)
+        if #ns:ThemeDefProblems(x) ~= 0 then error("a readable theme became hard to read on the way to light") end
+    end
+    if not ns.ThemeDefPale(x) then error("made lighter often enough, a dark theme is a light one") end
+    for _ = 1, 14 do
+        x = ns:ThemeDefShade(x, -1)
+        if #ns:ThemeDefProblems(x) ~= 0 then error("a readable theme became hard to read on the way to dark") end
+    end
+    if ns.ThemeDefPale(x) then error("made darker often enough, it is dark again") end
+    for _, pale in ipairs({ false, true }) do
+        for _, a in ipairs({ { 1, 0, 0 }, { 0, 0, 1 }, { 1, 1, 0.4 }, { 0.1, 0.1, 0.1 }, { 1, 1, 1 } }) do
+            local m = ns:ThemeDefFromAccent(a, "FANTASY", pale)
+            if #ns:ThemeDefProblems(m) ~= 0 then error("a palette from one color should read well") end
+            if m.accent[1] ~= a[1] or m.style ~= "FANTASY" or ns.ThemeDefPale(m) ~= pale then error("the accent, the family and light or dark are kept") end
+        end
+    end
+    local red = ns:ThemeDefFromAccent({ 1, 0, 0 }, "GLASS", false)
+    if not (red.panel[1] > red.panel[2] and red.rim[1] > red.rim[3]) then error("a red accent gives a panel and a rim tinted red") end
+    local mine = ns:ClassAccent()
+    if mine and not (type(mine[1]) == "number" and type(mine[3]) == "number") then error("the class color is three numbers") end
+end)
+try("14.0: a theme of your own keeps its description, author, tags and version, in its share code too", function()
+    local keepTheme, keepAccent = ns.db.theme, ns.db.accent
+    local made = {}
+    local ok, why = pcall(function()
+        local c = ns:CleanThemeDef({ desc = "A |cffff0000warm|r (red) night\nsky", author = "Dusty|Mouse", tags = { "Dark", "dark", "WARM", 5, "a", "b", "c", "d" }, rev = 3.7, locked = true })
+        if c.desc:find("[|%c%(%)]") or c.author ~= "DustyMouse" then error("color codes, line breaks and brackets are taken out: " .. c.desc) end
+        if table.concat(c.tags, "/") ~= "dark/warm/a/b/c" then error("tags: lower case, no repeats, five at most: " .. table.concat(c.tags, "/")) end
+        if c.rev ~= 3 or c.locked ~= true then error("the version is a whole number, the lock is kept") end
+        local long = ns.CleanThemeWords(string.rep("\195\169", 60), 80)
+        if #long ~= 80 or long:byte(#long) ~= 169 then error("a long text is cut between letters") end
+        local bare = ns:CleanThemeDef({ panel = { 0.1, 0.1, 0.1 } })
+        if bare.desc ~= nil or bare.author ~= nil or bare.tags ~= nil or bare.rev ~= nil or bare.locked ~= nil then error("an old theme has no extras") end
+        if table.concat(ns.ThemeTagsFromText(" Dark,  warm ; raid,,"), "/") ~= "dark/warm/raid" or ns.ThemeTagsFromText("") ~= nil then error("tags from typed text") end
+        -- the trip through a share code
+        local key = ns:SaveCustomTheme("Ember Dusk", { panel = { 0.10, 0.04, 0.03 }, rim = { 0.6, 0.3, 0.2 }, accent = { 1, 0.5, 0.2 }, style = "FANTASY",
+            desc = "Coals at night", author = "Dusty", tags = { "warm", "dark" }, rev = 4, locked = true })
+        made[#made + 1] = "Ember Dusk"
+        if ns:ThemeName(key) ~= "Ember Dusk (Coals at night)" or ns:ThemeName(key, "short") ~= "Ember Dusk" then error("the description rides in the whole name only: " .. ns:ThemeName(key)) end
+        ns.db.theme, ns.db.accent = key, "CUSTOM"; ns:BuildPalette()
+        local code = ns:ExportTheme()
+        if code:sub(1, 6) ~= "SUIT1!" then error("the header stays SUIT1!") end
+        for _, want in ipairs({ "S4:desc", "S14:Coals at night", "S6:author", "S5:Dusty", "S4:tags", "S4:warm", "S3:rev", "S5:panel", "S5:style" }) do
+            if not code:find(want, 1, true) then error("the code lacks " .. want) end
+        end
+        if code:find("locked", 1, true) then error("the lock stays at home") end
+        local good, name = ns:ImportTheme(code)
+        made[#made + 1] = name
+        local copy = ns.db.customThemes[name]
+        if not good or name ~= "Ember Dusk 2" then error("import: " .. tostring(name)) end
+        if copy.desc ~= "Coals at night" or copy.author ~= "Dusty" or table.concat(copy.tags, ",") ~= "warm,dark" or copy.rev ~= 4 then error("the words did not survive the trip") end
+        if copy.locked then error("a theme never arrives locked") end
+        -- a code from before 14.0 (and from the website's maker): five keys, still read
+        local old = "SUIT1!{S6:accent{N1;N1;N2;N0.5;N3;N0.2;}S4:nameS8:Old CodeS5:panel{N1;N0.1;N2;N0.04;N3;N0.03;}S3:rim{N1;N0.6;N2;N0.3;N3;N0.2;}S5:styleS7:FANTASY}"
+        local good2, name2 = ns:ImportTheme(old)
+        made[#made + 1] = name2
+        local o = good2 and ns.db.customThemes[name2]
+        if not o or name2 ~= "Old Code" or o.style ~= "FANTASY" or math.abs(o.rim[1] - 0.6) > 0.001 or o.desc ~= nil or o.author ~= nil then error("an old code no longer imports") end
+        -- a code that tries to lock itself, or to color its words
+        local sly = "SUIT1!{S4:descS12:|cffff0000hiS6:lockedTS4:nameS3:SlyS5:panel{N1;N0.1;N2;N0.1;N3;N0.1;}}"
+        local good3, name3 = ns:ImportTheme(sly)
+        made[#made + 1] = name3
+        local sl = good3 and ns.db.customThemes[name3]
+        if not sl or sl.locked or (sl.desc or ""):find("|", 1, true) then error("a sly code got through") end
+    end)
+    for _, n in ipairs(made) do if type(n) == "string" then ns:DeleteCustomTheme(n) end end
+    ns.db.theme, ns.db.accent = keepTheme, keepAccent; ns:Retheme()
+    if not ok then error(why, 0) end
+end)
+try("14.0: duplicate a built-in theme, lock it, change it and reset it", function()
+    local keepTheme, keepAccent, keepBefore, keepRecent = ns.db.theme, ns.db.accent, ns.db.themeBefore, ns.db.recentThemes
+    local made = {}
+    local ok, why = pcall(function()
+        ns.db.theme, ns.db.accent = "DARK", ns.themes.DARK.accent; ns:Retheme()
+        local key, name = ns:DuplicateTheme("DARK")
+        made[#made + 1] = name
+        local def = key and ns.db.customThemes[name]
+        if not def or key ~= "U:" .. name or not ns.themes[key].custom then error("no copy of Dark") end
+        local c = ns:ThemeColors("DARK")
+        if math.abs(def.panel[1] - c.bg[1]) > 0.001 or math.abs(def.rim[2] - c.border[2]) > 0.001 or def.style ~= c.style then error("the copy has Dark's colors and family") end
+        if def.author ~= "Fantasy Glass UI" or def.desc ~= "obsidian" or not def.tags then error("the copy says where it came from: " .. tostring(def.desc)) end
+        local key2, name2 = ns:DuplicateTheme("DARK")
+        made[#made + 1] = name2
+        if name2 == name or not ns.db.customThemes[name2] then error("a second copy gets a name of its own") end
+        if ns:DuplicateTheme("NOPE") ~= nil then error("no such theme to copy") end
+        -- changes go through ThemeChange: put by first, refused when locked
+        if ns:ThemeChanged(name) then error("not changed yet") end
+        if not ns:ThemeChange(name, function(d) d.panel = { 0.2, 0.1, 0.1 }; d.desc = "mine now" end) then error("a change was refused") end
+        if math.abs(ns.db.customThemes[name].panel[1] - 0.2) > 0.001 or not ns:ThemeChanged(name) then error("the change did not land") end
+        if math.abs(ns.themes[key].bg[1] - 0.2) > 0.001 then error("the registered theme did not follow") end
+        if not ns:ThemeChange(name, function(d) return ns:ThemeDefFromAccent({ 0, 0.6, 1 }, d.style, false) end) then error("a whole new set of colors was refused") end
+        if ns.db.customThemes[name].accent[3] ~= 1 or ns.db.customThemes[name].desc ~= "mine now" then error("new colors keep the words") end
+        ns:SetThemeLocked(name, true)
+        if not ns:ThemeLocked(name) then error("not locked") end
+        if ns:ThemeChange(name, function(d) d.panel = { 1, 1, 1 } end) or ns.db.customThemes[name].panel[1] == 1 then error("a locked theme changed") end
+        if ns:ThemeReset(name) then error("a locked theme was reset") end
+        ns:SetThemeLocked(name, false)
+        if not ns:ThemeReset(name) then error("Reset did nothing") end
+        local back = ns.db.customThemes[name]
+        if math.abs(back.panel[1] - c.bg[1]) > 0.001 or back.desc ~= "obsidian" or ns:ThemeChanged(name) then error("Reset did not bring back how it was when opened") end
+        if ns:ThemeReset(name) then error("nothing to reset twice") end
+        if ns:SetThemeLocked("*", true) or ns:SetThemeLocked("No Such", true) then error("only a saved theme can be locked") end
+        -- the Look page's own buttons
+        ns:ToggleConfig("look")
+        local page = ns.lookPage
+        if not (page and page.Fix and page.Shade and page.Match and page.Reset and page.Duplicate and page.ToggleLock and page.SetWords) then error("the maker's buttons are not on the Look page") end
+        ns.db.theme, ns.db.accent = key, "CUSTOM"; ns:Retheme(); page.Refresh()
+        page.SetPart("panel", 0.45, 0.45, 0.45)
+        if rawget(page, "readableBad") ~= true or not tostring(rawget(page, "readableText")):find("7:1", 1, true) then error("no warning for a mid-gray panel: " .. tostring(rawget(page, "readableText"))) end
+        page.Fix()
+        if rawget(page, "readableBad") ~= false or #ns:ThemeDefProblems(ns.db.customThemes[name]) ~= 0 then error("Fix it on the page") end
+        local before = ns.db.customThemes[name].panel[1]
+        page.Shade(-1)
+        if not (ns.db.customThemes[name].panel[1] < before) then error("Make darker on the page") end
+        page.SetPart("accent", 1, 0, 0); page.Match()
+        local m = ns.db.customThemes[name]
+        if not (m.panel[1] > m.panel[2] and m.accent[1] == 1) then error("Match these to my accent on the page") end
+        page.SetWords("desc", "Blood (and) coal"); page.SetWords("author", "Dusty"); page.SetWords("tags", "Red, ZZQTAG")
+        m = ns.db.customThemes[name]
+        if m.desc ~= "Blood and coal" or m.author ~= "Dusty" or table.concat(m.tags, ",") ~= "red,zzqtag" then error("the words typed on the page") end
+        if not page.Credit(m):find("Dusty", 1, true) or not page.Credit(m):find("red, zzqtag", 1, true) then error("the credit line: " .. page.Credit(m)) end
+        if #page.themePicker.Matches("zzqtag") ~= 1 or page.themePicker.Matches("zzqtag")[1] ~= key then error("the search finds your theme by its tag") end
+        page.ToggleLock()
+        if not ns:ThemeLocked(name) or not page.Credit(ns.db.customThemes[name]):find(ns:Tr("locked"), 1, true) then error("Lock on the page") end
+        page.SetPart("panel", 1, 1, 1); page.Shade(1); page.Fix(); page.Match(); page.SetWords("desc", "x"); page.Reset(); page.Delete(); page.Delete()
+        m = ns.db.customThemes[name]
+        if not m or m.panel[1] == 1 or m.desc ~= "Blood and coal" then error("the page changed a locked theme") end
+        page.ToggleLock()
+        if not page.Reset() or ns.db.customThemes[name].desc ~= "obsidian" then error("Reset on the page") end
+        -- from a built-in theme, Duplicate puts the copy on
+        ns.db.theme, ns.db.accent = "MIDNIGHT", "VIOLET"; ns:Retheme(); page.Refresh()
+        local key3 = page.Duplicate()
+        made[#made + 1] = key3 and ns.themes[key3] and ns.themes[key3].customName
+        if not key3 or ns.db.theme ~= key3 or ns.db.accent ~= "CUSTOM" then error("Duplicate on the page") end
+        local r, g, b = ns:AccentColor("VIOLET")
+        local d3 = ns.db.customThemes[ns.themes[key3].customName]
+        if math.abs(d3.accent[1] - r) > 0.001 or math.abs(d3.accent[2] - g) > 0.001 or math.abs(d3.accent[3] - b) > 0.001 then error("the copy takes the accent in use") end
+        ns:ToggleConfig()
+    end)
+    for _, n in ipairs(made) do if type(n) == "string" then ns:DeleteCustomTheme(n); ns.themeOpened[n] = nil end end
+    ns:DeleteCustomTheme("*"); ns.themeOpened["*"] = nil
+    ns.db.theme, ns.db.accent, ns.db.themeBefore, ns.db.recentThemes = keepTheme, keepAccent, keepBefore, keepRecent
+    ns:Retheme()
+    if ns.lookPage and ns.lookPage.Refresh then ns.lookPage.Refresh() end
+    if not ok then error(why, 0) end
+end)
+try("14.0: themes that came with this version are marked new in the picker", function()
+    if type(ns.NEW_THEMES) ~= "table" or type(ns.IsNewTheme) ~= "function" then error("no list of new themes") end
+    local n = 0
+    for key in pairs(ns.NEW_THEMES) do
+        n = n + 1
+        if not ns.themes[key] then error("a new theme that is not a theme: " .. key) end
+    end
+    if n < 10 then error("14.0 came with more new themes than " .. n) end
+    if not ns:IsNewTheme("TANARIS") or ns:IsNewTheme("SMOKE") or ns:IsNewTheme("NOPE") or ns:IsNewTheme(nil) then error("Tanaris is new, Smoke is not") end
+    ns:ToggleConfig("look")
+    local pk = ns.lookPage and ns.lookPage.themePicker
+    if not pk then error("the Look page") end
+    local keepFamily = pk.family
+    pk.family = "FANTASY"; pk.Search("")
+    local want = 0
+    for i, key in ipairs(pk.list) do
+        local on = ns:IsNewTheme(key)
+        if on then want = want + 1 end
+        if rawget(pk.tiles[i], "isNew") ~= on then error("the badge of " .. key) end
+        if on and not rawget(pk.tiles[i], "newBadge") then error("no badge on " .. key) end
+    end
+    if want == 0 or pk.newCount ~= want then error("badges shown: " .. tostring(pk.newCount) .. " of " .. want) end
+    local found = pk.Matches("new")
+    local all = 0
+    for _, key in ipairs(found) do if ns:IsNewTheme(key) then all = all + 1 end end
+    if all ~= n then error("searching for new finds " .. all .. " of " .. n) end
+    pk.family = keepFamily; pk.Search("")
+    ns:ToggleConfig()
+end)
 try("14.0: the Larger text switch takes the lettering to 125% and puts your own size back", function()
     if type(ns.ApplyLargerText) ~= "function" then error("no ns.ApplyLargerText") end
     local keepScale, keepOn = ns.db.fontScale, ns.db.largerText
