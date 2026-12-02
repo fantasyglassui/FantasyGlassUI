@@ -15060,6 +15060,17 @@ try("14.0: a look set after a window was first painted is used (the look cache i
     ns:SetLook(win, nil)
     if ns:LookOf(child) ~= before then error("the child kept the window's look after it was taken away") end
 end)
+try("14.0: the target's target sits clear of the target's diamond and halo, at any diamond size", function()
+    local keep = { w = ns.db.ufW, h = ns.db.ufH, d = ns.db.starcutDiamond }
+    for _, case in ipairs({ { 240, 48, 100 }, { 240, 48, 140 }, { 320, 64, 140 }, { 180, 36, 70 } }) do
+        ns.db.ufW, ns.db.ufH, ns.db.starcutDiamond = case[1], case[2], case[3]
+        local S = math.floor(case[2] * 1.7 * case[3] / 100 + 0.5)
+        local diamondEdge = 250 + case[1] / 2 + 6 + S / 2 + S * 1.35 / 2
+        local totLeft = ns.ToTHomeX() - 60
+        if totLeft <= diamondEdge then error(("ToT left edge %.0f is inside the target's diamond (to %.0f) at %d/%d/%d"):format(totLeft, diamondEdge, case[1], case[2], case[3])) end
+    end
+    ns.db.ufW, ns.db.ufH, ns.db.starcutDiamond = keep.w, keep.h, keep.d
+end)
 try("14.0: retired look-alike themes move to their twins in every saved place, imports too, and say so once", function()
     for _, f in ipairs({ "RetiredTheme", "MigrateRetiredProfile", "MigrateRetiredThemes", "RetiredThemeNote", "RetiredByName" }) do
         if type(ns[f]) ~= "function" then error("no ns." .. f) end

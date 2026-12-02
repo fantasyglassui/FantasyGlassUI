@@ -2022,6 +2022,16 @@ local function CreateUnit(key, unit, w, h, opt)
     return f
 end
 
+-- (14.0) Where the target's target sits when it has never been moved: right of the target, clear of the target's
+-- diamond and its halo (Starcut puts an S-wide diamond 6 past the target's right edge), with a little gap.
+function ns.ToTHomeX()
+    local w, h = tonumber(ns.db.ufW) or 240, tonumber(ns.db.ufH) or 48
+    local share = ns.StarcutDiamondShare and ns.StarcutDiamondShare() or 1
+    local S = math.floor(h * 1.7 * (tonumber(share) or 1) + 0.5)
+    local reach = 6 + S / 2 + S * 1.35 / 2                  -- (the halo is 1.35 times the diamond, around its centre)
+    return 250 + w / 2 + reach + 12 + 60                   -- (the target's centre, its half width, the reach, a gap, half the ToT)
+end
+
 ------------------------------------------------------------------------------------------
 -- Module
 ------------------------------------------------------------------------------------------
@@ -2043,7 +2053,7 @@ ns:NewModule("unitFrames", function()
     -- (14.0, Starcut ideas 35, 36 and 151) the target's target, the focus's target and the pet wear a small diamond
     -- too (under Starcut only: Classic keeps their plain bars); the frame designer can take each one off
     local tot = CreateUnit("TargetTarget", "targettarget", 120, 24, { font = 11, portrait = "RIGHT", scPortraitOnly = true })
-    tot:SetPoint("CENTER", UIParent, "CENTER", 440, -168)
+    tot:SetPoint("CENTER", UIParent, "CENTER", ns.ToTHomeX(), -168)
 
     local focus = CreateUnit("Focus", "focus", 180, 34,
         { portrait = "LEFT", power = 5, font = 12, cast = true, ornate = 13, auraKind = "focus", events = { "PLAYER_FOCUS_CHANGED" } })
