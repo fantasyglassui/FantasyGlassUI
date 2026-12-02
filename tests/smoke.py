@@ -11531,13 +11531,31 @@ try("14.0: an emote's bubble knows the commonest emotes by a word of the line, a
     if type(ns.BubbleEmoteIcon) ~= "function" then error("no ns.BubbleEmoteIcon") end
     local want = { ["Borin waves at you."] = 1, ["Borin laughs."] = 2, ["Borin cheers at you."] = 3, ["Borin dances with you."] = 4,
                    ["Borin cries."] = 5, ["Borin blows you a kiss."] = 6, ["Borin falls asleep. Zzzzzzz."] = 7, ["Borin growls at you."] = 8,
-                   ["Borin winkt Euch zu."] = 1, ["Borin danse avec vous."] = 4, ["Borin llora."] = 5 }
+                   ["Borin winkt Euch zu."] = { 1, "deDE" }, ["Borin danse avec vous."] = { 4, "frFR" }, ["Borin llora."] = { 5, "esMX" } }
+    local realLocale = env.GetLocale
     for line, n in pairs(want) do
-        if ns.BubbleEmoteIcon(line, "TEXT_EMOTE") ~= n then error(line .. " -> " .. tostring(ns.BubbleEmoteIcon(line, "TEXT_EMOTE"))) end
+        local loc = type(n) == "table" and n[2] or "enUS"
+        n = type(n) == "table" and n[1] or n
+        env.GetLocale = function() return loc end
+        local got = ns.BubbleEmoteIcon(line, "TEXT_EMOTE")
+        env.GetLocale = realLocale
+        if got ~= n then error(line .. " (" .. loc .. ") -> " .. tostring(got)) end
     end
     if ns.BubbleEmoteIcon("Borin waves at you.", "SAY") ~= nil or ns.BubbleEmoteIcon("wave", "YELL") ~= nil then error("speech is not an emote") end
     if ns.BubbleEmoteIcon("Borin checks his gloves.", "EMOTE") ~= nil then error("a word inside another word is not it") end
     if ns.BubbleEmoteIcon(nil, "EMOTE") ~= nil or ns.BubbleEmoteIcon("Borin nods.", "EMOTE") ~= nil then error("an emote we have no picture for") end
+    -- (14.0) each language's words only on its own client (plus English); Chinese words are found inside the line
+    env.GetLocale = function() return "enUS" end
+    local enRide = ns.BubbleEmoteIcon("Borin goes for a ride.", "EMOTE")
+    env.GetLocale = function() return "itIT" end
+    local itRide, itWave = ns.BubbleEmoteIcon("Borin ride.", "TEXT_EMOTE"), ns.BubbleEmoteIcon("Borin waves at you.", "TEXT_EMOTE")
+    env.GetLocale = function() return "zhCN" end
+    local zhWave, zhDance = ns.BubbleEmoteIcon("Borin\229\144\145\228\189\160\230\140\165\230\137\139\227\128\130", "TEXT_EMOTE"),
+                            ns.BubbleEmoteIcon("Borin\229\146\140\228\189\160\228\184\128\232\181\183\232\183\179\232\136\158\227\128\130", "TEXT_EMOTE")
+    env.GetLocale = realLocale
+    if enRide ~= nil then error("Italian 'ride' is not a laugh on an English client") end
+    if itRide ~= 2 or itWave ~= 1 then error("an Italian client knows Italian and English: " .. tostring(itRide) .. ", " .. tostring(itWave)) end
+    if zhWave ~= 1 or zhDance ~= 4 then error("a Chinese line is found without spaces: " .. tostring(zhWave) .. ", " .. tostring(zhDance)) end
     if ns.defaults.bubbleEmoteIcons ~= true then error("emote pictures are on by default") end
 end)
 try("14.0: on a bubble's name tab a friend has a small heart and a guildmate a small crest; the target is told by name", function()
