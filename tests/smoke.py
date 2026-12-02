@@ -10631,6 +10631,163 @@ try("14.0: battleground calls in a bubble are known: short calls for help, not l
         if ns.BubbleIsCall(t) then error("a call: " .. t) end
     end
 end)
+try("14.0: speech notes read a /roll, a loot roll won and an achievement through the game's own sentences", function()
+    if type(ns.SpeechNoteParse) ~= "function" then error("no ns.SpeechNoteParse") end
+    local keepR, keepY, keepW = env.RANDOM_ROLL_RESULT, env.LOOT_ROLL_YOU_WON, env.LOOT_ROLL_WON
+    env.RANDOM_ROLL_RESULT = "%1$s w\195\188rfelt. Ergebnis: %2$d (%3$d-%4$d)"      -- (German, numbered: no English pattern)
+    env.LOOT_ROLL_YOU_WON, env.LOOT_ROLL_WON = "Ihr habt gewonnen: %s", "%s gewinnt: %s"
+    ns.SpeechNoteForget()
+    local ok, err = pcall(function()
+        local n = ns.SpeechNoteParse("CHAT_MSG_SYSTEM", "Thrall-Realm w\195\188rfelt. Ergebnis: 57 (1-100)")
+        if not n or n.kind ~= "roll" or n.name ~= "Thrall" or not n.text:find("57", 1, true) or not n.text:find("1-100", 1, true) then error("the German roll") end
+        if ns.SpeechNoteParse("CHAT_MSG_SYSTEM", "Thrall rolls 57 (1-100)") then error("an English line fit the German sentence") end
+        if ns.SpeechNoteParse("CHAT_MSG_SYSTEM", "Thrall has come online.") then error("another system line became a roll") end
+        local mine = ns.SpeechNoteParse("CHAT_MSG_LOOT", "Ihr habt gewonnen: [Sword]")
+        if not mine or mine.kind ~= "loot" or mine.you ~= true or not mine.text:find("[Sword]", 1, true) then error("your own win") end
+        local theirs = ns.SpeechNoteParse("CHAT_MSG_LOOT", "Jaina gewinnt: [Staff]")
+        if not theirs or theirs.name ~= "Jaina" or not theirs.text:find("[Staff]", 1, true) then error("someone's win") end
+        if ns.SpeechNoteParse("CHAT_MSG_LOOT", "You receive loot: [Sword]") then error("plain loot became a win") end
+        local line = "%s has earned the achievement |cffffff00|Hachievement:6:x|h[Level 10]|h|r!"
+        local a = ns.SpeechNoteParse("CHAT_MSG_GUILD_ACHIEVEMENT", line, "Bob-Realm")
+        if not a or a.kind ~= "achievement" or a.name ~= "Bob" or not a.text:find("[Level 10]", 1, true) then error("a guild achievement") end
+        if ns.SpeechNoteParse("CHAT_MSG_ACHIEVEMENT", line, "Bob", false) then error("a stranger's achievement became a note") end
+        if not ns.SpeechNoteParse("CHAT_MSG_ACHIEVEMENT", line, "Bob", true) then error("a group member's achievement") end
+        local pattern, order = ns.SpeechNotePattern("%2$s (50%%) + %1$d.")
+        local args = ns.SpeechNoteMatch("abc (50%) + 7.", pattern, order)
+        if not args or args[1] ~= "7" or args[2] ~= "abc" then error("numbered values in their own order") end
+    end)
+    env.RANDOM_ROLL_RESULT, env.LOOT_ROLL_YOU_WON, env.LOOT_ROLL_WON = keepR, keepY, keepW
+    ns.SpeechNoteForget()
+    if not ok then error(err) end
+end)
+try("14.0: speech notes are off unless switched on, at most three show, and Quiet and screenshot mode put them away", function()
+    if type(ns.SpeechNotePush) ~= "function" or type(ns.SpeechNoteStep) ~= "function" then error("no speech note queue") end
+    if ns.defaults.speechNotes ~= false then error("speechNotes should be off by default") end
+    local keepOn, keepQuiet, keepShow, keepCalm = ns.db.speechNotes, ns.quietOn, ns.showcasing, ns.db.calmMode
+    local ok, err = pcall(function()
+        ns.quietOn, ns.showcasing, ns.db.calmMode = false, nil, false
+        ns.SpeechNoteClear()
+        ns.db.speechNotes = false
+        if ns.SpeechNotePush({ kind = "roll", name = "A", text = "one" }) then error("a note with the switch off") end
+        ns.db.speechNotes = true
+        for i = 1, 6 do
+            if not ns.SpeechNotePush({ kind = "roll", name = "A", text = "note " .. i }) then error("a note was refused") end
+        end
+        local now = ns.SpeechNoteQueue()[1].at
+        if ns.SpeechNoteStep(now, false) ~= 3 or #ns.SpeechNoteQueue() ~= 3 then error("three at once, the rest wait") end
+        if ns.SpeechNoteStep(now + 1, true) ~= 3 or #ns.SpeechNoteQueue() ~= 3 then error("a blocked step changed something") end
+        if ns.SpeechNoteStep(now + 20, false) ~= 3 or #ns.SpeechNoteQueue() ~= 0 then error("the next three did not follow") end
+        ns.SpeechNotePush({ kind = "roll", name = "A", text = "old news" })
+        if ns.SpeechNoteStep(now + 200, false) ~= 0 then error("a note that waited too long still showed") end
+        ns.db.calmMode = true
+        ns.SpeechNotePush({ kind = "roll", name = "A", text = "a" }); ns.SpeechNotePush({ kind = "roll", name = "A", text = "b" })
+        now = ns.SpeechNoteQueue()[1].at
+        if ns.SpeechNoteStep(now, false) ~= 1 then error("Calm mode: one at a time") end
+        ns.db.calmMode = false
+        ns.quietOn = true
+        if ns.SpeechNotePush({ kind = "roll", name = "A", text = "quiet" }) then error("a note in Quiet mode") end
+        if ns.SpeechNoteStep(now, false) ~= 0 or #ns.SpeechNoteQueue() ~= 0 then error("Quiet mode left notes up") end
+        ns.quietOn, ns.showcasing = false, true
+        if ns.SpeechNotePush({ kind = "roll", name = "A", text = "shot" }) then error("a note in screenshot mode") end
+        ns.showcasing = nil
+        local order = ns.SpeechNoteOrder({ { started = 1, text = "p" }, { started = 2, guide = true, text = "g" }, { started = 0, text = "q" } })
+        if order[1].text ~= "g" or order[2].text ~= "q" or order[3].text ~= "p" then error("the guide mark's note sits lowest, then oldest first") end
+    end)
+    ns.SpeechNoteClear()
+    ns.db.speechNotes, ns.quietOn, ns.showcasing, ns.db.calmMode = keepOn, keepQuiet, keepShow, keepCalm
+    if not ok then error(err) end
+end)
+try("14.0: speech notes keep off the middle of the screen in a fight, and Streamer mode takes the names out", function()
+    if not ns.SpeechNoteInMiddle(800, 450, 236, 150, 1920, 1080) then error("the middle of the screen") end
+    if ns.SpeechNoteInMiddle(24, 330, 236, 150, 1920, 1080) then error("the left edge is not the middle") end
+    if ns.SpeechNoteInMiddle(1500, 800, 236, 150, 1920, 1080) then error("the top right is not the middle") end
+    if ns.SpeechNoteInMiddle(nil, 0, 1, 1, 1920, 1080) then error("no place is not the middle") end
+    local keep = ns.db.streamerMode
+    local ok, err = pcall(function()
+        local note = { kind = "roll", name = "Thrall", text = "Thrall and Jaina (1-100)" }
+        local mail = ns.SpeechNoteMailNote(2, { "Jaina" })
+        ns.db.streamerMode = false
+        if ns.SpeechNoteTab(note) ~= "Thrall" then error("the name on the tab") end
+        if not ns.SpeechNoteText(mail):find("Jaina", 1, true) then error("the sender, when names may show") end
+        if ns.SpeechNoteTab({ kind = "planner", guide = true, name = "Thrall", text = "x" }) == "Thrall" then error("a guide note carries a name") end
+        ns.db.streamerMode = true
+        if ns.SpeechNoteTab(note):find("Thrall", 1, true) then error("streaming: the name stayed on the tab") end
+        local text = ns.SpeechNoteText(note, { "Jaina" })
+        if text:find("Thrall", 1, true) or text:find("Jaina", 1, true) then error("streaming: a name stayed in the words: " .. text) end
+        if ns.SpeechNoteText(mail):find("Jaina", 1, true) then error("streaming: the sender stayed") end
+        if ns.SpeechNoteSafe("a.b and axb", { "a.b" }) ~= "... and axb" then error("a name is taken out as written, not as a pattern") end
+    end)
+    ns.db.streamerMode = keep
+    if not ok then error(err) end
+end)
+try("14.0: speech notes for a party member's level, and at the mailbox from the inbox list alone", function()
+    if ns.SpeechNoteLevel("Levelling", 10) then error("the first sight is not a level-up") end
+    if not ns.SpeechNoteLevel("Levelling", 11) then error("11 after 10 is a level-up") end
+    if ns.SpeechNoteLevel("Levelling", 11) then error("the same level again") end
+    if ns.SpeechNoteLevel("Levelling", 0) or ns.SpeechNoteLevel(nil, 5) then error("no level, no name") end
+    local keepN, keepH = env.GetInboxNumItems, env.GetInboxHeaderInfo
+    local asked = {}
+    env.GetInboxNumItems = function() return 3 end
+    env.GetInboxHeaderInfo = function(i)
+        asked[#asked + 1] = i
+        local read = (i == 2) and true or nil
+        return "icon", "paper", (i == 1) and "Jaina" or "Thrall", "Subject", 0, 0, 30, nil, read
+    end
+    local ok, err = pcall(function()
+        local unread, senders, count = ns.SpeechNoteMail()
+        if unread ~= 2 or count ~= 3 or #senders ~= 2 or senders[1] ~= "Jaina" or senders[2] ~= "Thrall" then error("two of three unread") end
+        local note = ns.SpeechNoteMailNote(unread, senders)
+        if not note or note.kind ~= "mail" or not note.text:find("2", 1, true) then error("the mail note") end
+        if ns.SpeechNoteMailNote(0, {}) then error("no new letters is no note") end
+    end)
+    env.GetInboxNumItems, env.GetInboxHeaderInfo = keepN, keepH
+    if not ok then error(err) end
+end)
+try("14.0: the guide's new lines and the planner's reminders become speech notes only when that is on, each once", function()
+    if type(ns.SpeechNoteGuide) ~= "function" or type(ns.SpeechNotePrint) ~= "function" then error("no guide notes") end
+    local keepOn, keepQuiet, keepShow = ns.db.speechNotes, ns.quietOn, ns.showcasing
+    local reminder = "You've been playing %s; this is a good place to stop"
+    local ok, err = pcall(function()
+        ns.quietOn, ns.showcasing = false, nil
+        ns.SpeechNoteClear(); ns.SpeechNoteGuideForget()
+        ns.db.speechNotes = false
+        if ns.SpeechNoteGuide({ advice = "Sell your greys" }, 10) ~= 0 or #ns.SpeechNoteQueue() ~= 0 then error("a guide note with the switch off") end
+        if ns.SpeechNotePrint(reminder, "You've been playing 2 h; this is a good place to stop") then error("a reminder taken with the switch off") end
+        ns.db.speechNotes = true
+        if ns.SpeechNoteGuide({ advice = "Go there, 12 min away\nSell your greys" }, 20) ~= 0 then error("the first look should only remember") end
+        if ns.SpeechNoteGuide({ advice = "Go there, 11 min away\nSell your greys" }, 30) ~= 0 then error("a number that ticked made a note") end
+        if ns.SpeechNoteGuide({ advice = "Go there, 11 min away\nTrain at level 20", riding = "Riding: 5g to go" }, 40) ~= 2 then error("a new planner line and the gold line") end
+        local q = ns.SpeechNoteQueue()
+        if q[1].kind ~= "planner" or q[1].text ~= "Train at level 20" or q[1].guide ~= true or q[2].kind ~= "gold" then error("what the notes say and where from") end
+        if ns.SpeechNoteGuide({ advice = "One more thing" }, 50) ~= 0 then error("two planner notes within a minute") end
+        if ns.SpeechNoteGuide({ skipped = "Skipped 1 quest" }, 60) ~= 1 then error("the guide's own line") end
+        if not ns.SpeechNotePrint(reminder, "You've been playing 2 h; this is a good place to stop") then error("the break reminder as a note") end
+        if ns.SpeechNotePrint("Demo OFF.", "Demo OFF.") then error("an ordinary chat line became a note") end
+        ns.quietOn = true
+        if ns.SpeechNotePrint(reminder, "x") then error("Quiet mode: the reminder should be said the usual way") end
+    end)
+    ns.SpeechNoteClear(); ns.SpeechNoteGuideForget()
+    ns.db.speechNotes, ns.quietOn, ns.showcasing = keepOn, keepQuiet, keepShow
+    if not ok then error(err) end
+end)
+try("14.0: Report a problem lists the bubble settings, and Speech notes has its row under Chat", function()
+    if type(ns.SpeechNoteReportLines) ~= "function" then error("no ns.SpeechNoteReportLines") end
+    local found
+    for _, s in ipairs(ns.reportSections or {}) do if s.key == "bubbles" then found = s end end
+    if not found then error("no bubbles section in Report a problem") end
+    local keepMute, keepOn = ns.db.bubbleMute, ns.db.speechNotes
+    ns.db.bubbleMute, ns.db.speechNotes = { ["secretname"] = true }, false
+    local ok, lines = pcall(found.fn)
+    ns.db.bubbleMute, ns.db.speechNotes = keepMute, keepOn
+    if not ok then error(lines) end
+    local text = table.concat(lines, "\n")
+    if lines[1] ~= "CHAT BUBBLES" then error("the heading") end
+    for _, want in ipairs({ "chatBubbles", "Names", "Font", "HideCity", "speechNotes off" }) do
+        if not text:find(want, 1, true) then error("missing " .. want .. " in: " .. text) end
+    end
+    if text:find("secretname", 1, true) then error("a muted player's name is in the report") end
+    for _, line in ipairs(lines) do if #line > 130 then error("a line too long to read") end end
+end)
 try("14.0: a bubble in another alphabet is known, and uses the game's font family where our lettering lacks it", function()
     if type(ns.BubbleAlphabet) ~= "function" then error("no ns.BubbleAlphabet") end
     if ns.BubbleAlphabet("hello there") ~= nil then error("Latin is not another alphabet") end

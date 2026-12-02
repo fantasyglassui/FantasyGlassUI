@@ -87,6 +87,7 @@ ChatExtras.lua
 ChatBubbles.lua
 RaidTools.lua
 Toasts.lua
+SpeechNotes.lua
 Captions.lua
 Access.lua
 WindowKeys.lua
