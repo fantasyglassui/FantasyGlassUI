@@ -26,7 +26,7 @@ ns.ThemeLooksContrast = Contrast                             -- (ThemeEditor.lua
 ------------------------------------------------------------------------------------------------------------
 ns.moodOrder = { "bold", "warm", "cool", "calm", "dark" }
 ns.moodNames = { bold = "Bold", warm = "Warm", cool = "Cool", calm = "Calm", dark = "Dark" }
-local MOOD_OF = { CALM = "calm", BOLD = "bold", COSY = "warm", C_QUIET = "calm", C_CAMPFIRE = "warm" }
+local MOOD_OF = { CALM = "calm", BOLD = "bold", COSY = "warm", C_CAMPFIRE = "warm" }
 local WARM_HUES = { red = true, orange = true, gold = true, pink = true }
 function ns.ThemeFeel(key)
     local t = key and ns.themes[key]
@@ -65,11 +65,11 @@ end
 -- few that suit the class, in every family.
 ------------------------------------------------------------------------------------------------------------
 ns.CLASS_THEMES = {
-    WARRIOR     = { "BLOOD", "STEEL", "FORGE", "IRONFORGE", "CRIMSON", "C_BLOODMOON", "C_ASHENSKY" },
-    PALADIN     = { "LIGHTFORGED", "HOLYLIGHT", "ROYAL", "SUNWELL", "GILDED", "C_GILDED", "C_ZENITH" },
+    WARRIOR     = { "BLOOD", "STEEL", "FORGE", "IRONFORGE", "CRIMSON", "C_BLOODMOON", "C_COMET" },
+    PALADIN     = { "LIGHTFORGED", "HOLYLIGHT", "ROYAL", "SUNWELL", "GILDED", "C_HARVEST", "C_ZENITH" },
     HUNTER      = { "FOREST", "JUNGLE", "OAK", "STRANGLETHORN", "EMERALD", "C_GROVE", "C_HARVEST" },
     ROGUE       = { "ONYX", "SHADOW", "DEADMINES", "NOIR", "GRAPHITE", "C_ECLIPSE", "C_DUSKWOOD" },
-    PRIEST      = { "BONE", "SUNWELL", "MOON", "PEARL", "HOLYLIGHT", "C_PEARLMOON", "C_SILVERMIST" },
+    PRIEST      = { "BONE", "SUNWELL", "MOON", "PEARL", "HOLYLIGHT", "C_PEARLMOON", "C_MOON" },
     SHAMAN      = { "STORMCALLER", "TIDAL", "TAUREN", "E_EARTH", "E_WATER", "C_STARSTORM", "C_TIDES" },
     MAGE        = { "ARCANE", "COLD", "FROSTFIRE", "LIBRARY", "GLACIER", "C_ARCANE", "C_CRYSTAL" },
     WARLOCK     = { "FEL", "NETHER", "PLAGUE", "SHADOW", "VOID", "C_FELSKY", "C_VOID" },

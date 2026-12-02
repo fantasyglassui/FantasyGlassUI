@@ -2,7 +2,7 @@
 
 Moving night skies: twinkling stars, a slowly breathing horizon, now and then a shooting star, a faint Milky Way and a real constellation on large windows. With Starcut on, Celestial corners are cut and softened, and a constellation circles each portrait.
 
-56 Celestial themes, one of them in your class color. In the game: `/fgui look`, then the **Celestial** row; click a theme to see it larger, then **Use this theme**. Switching to another family finishes after a `/reload`. The holiday themes are marked *seasonal*; they are also in the picker's Seasonal group.
+50 Celestial themes, one of them in your class color. In the game: `/fgui look`, then the **Celestial** row; click a theme to see it larger, then **Use this theme**. Switching to another family finishes after a `/reload`. The holiday themes are marked *seasonal*; they are also in the picker's Seasonal group.
 
 The colors are the theme's **panel** (the ground of every window), its **rim** (the line round each panel) and its **accent** (what is lit). "Open it" shows the theme on the website, where you can wear it on the page, compare it with another, and change its colors in the theme maker.
 
@@ -24,24 +24,17 @@ The colors are the theme's **panel** (the ground of every window), its **rim** (
 | Moonlit Grove | forest night, green stars | `#090c0c` | `#516154` | `#73d973` | [open it](https://fantasyglassui.com/themes/?theme=celestial-moonlit-grove) |
 | Tides | sea night, teal stars | `#050c13` | `#235c8d` | `#40dbd6` | [open it](https://fantasyglassui.com/themes/?theme=celestial-tides) |
 | Harvest Moon | brown dusk, amber stars | `#0d0c0d` | `#665d54` | `#ffbd4c` | [open it](https://fantasyglassui.com/themes/?theme=celestial-harvest-moon) |
-| Clear Night | pale blue, azure stars | `#0c0f17` | `#57677e` | `#5cb8ff` | [open it](https://fantasyglassui.com/themes/?theme=celestial-clear-night) |
 | Dawn | rose sky, coral stars | `#120c10` | `#725c60` | `#ff9173` | [open it](https://fantasyglassui.com/themes/?theme=celestial-dawn) |
 | Dusk | plum sky, orchid stars | `#0d0912` | `#64546e` | `#de87ff` | [open it](https://fantasyglassui.com/themes/?theme=celestial-dusk) |
 | Starlight | night blue, silver stars | `#080912` | `#54586d` | `#d6e0f0` | [open it](https://fantasyglassui.com/themes/?theme=celestial-starlight) |
 | Red Planet | dark sky, red stars | `#0c0c11` | `#62565e` | `#fa3338` | [open it](https://fantasyglassui.com/themes/?theme=celestial-red-planet) |
-| Gilded Sky | dark bronze, gold stars | `#0d0c0b` | `#665f52` | `#ffd166` | [open it](https://fantasyglassui.com/themes/?theme=celestial-gilded-sky) |
-| Silver Mist | gray night, silver stars | `#100e14` | `#685b7d` | `#d6e0f0` | [open it](https://fantasyglassui.com/themes/?theme=celestial-silver-mist) |
-| Evening Star | copper dusk, coral stars | `#0f0a0c` | `#6a5654` | `#ff9173` | [open it](https://fantasyglassui.com/themes/?theme=celestial-evening-star) |
-| Honey Moon | amber dusk, amber stars | `#120d08` | `#845a36` | `#ffbd4c` | [open it](https://fantasyglassui.com/themes/?theme=celestial-honey-moon) |
 | Opaline | milky night, rose stars | `#0d0f14` | `#66626f` | `#ff7a99` | [open it](https://fantasyglassui.com/themes/?theme=celestial-opaline) |
 | Deep Space | black, arcane stars | `#06060a` | `#545265` | `#ad7afa` | [open it](https://fantasyglassui.com/themes/?theme=celestial-deep-space) |
 | Fel Sky | tainted night, fel stars | `#080b0a` | `#505f4d` | `#9ef542` | [open it](https://fantasyglassui.com/themes/?theme=celestial-fel-sky) |
-| Ashen Sky | smoke gray, ember stars | `#0f0d0d` | `#625b5b` | `#f26b38` | [open it](https://fantasyglassui.com/themes/?theme=celestial-ashen-sky) |
 | Pearl Moon | pale night, ivory stars | `#101012` | `#6d6c6a` | `#ede3c2` | [open it](https://fantasyglassui.com/themes/?theme=celestial-pearl-moon) |
 | Spirit Lights | ghostly night, mint stars | `#071115` | `#2f718d` | `#5cebb8` | [open it](https://fantasyglassui.com/themes/?theme=celestial-spirit-lights) |
 | Arcane Sky | violet night, arcane stars | `#110714` | `#803297` | `#ad7afa` | [open it](https://fantasyglassui.com/themes/?theme=celestial-arcane-sky) |
 | Crimson Nebula | wine night, crimson stars | `#0f070d` | `#6a4857` | `#ff5761` | [open it](https://fantasyglassui.com/themes/?theme=celestial-crimson-nebula) |
-| Sapphire Night | deep blue, azure stars | `#060914` | `#475776` | `#5cb8ff` | [open it](https://fantasyglassui.com/themes/?theme=celestial-sapphire-night) |
 | Emerald Night | deep green, green stars | `#050f08` | `#2c8349` | `#73d973` | [open it](https://fantasyglassui.com/themes/?theme=celestial-emerald-night) |
 | Crystal Sky | clear night, frost stars | `#091416` | `#3b8591` | `#80c7ff` | [open it](https://fantasyglassui.com/themes/?theme=celestial-crystal-sky) |
 | Astrolabe | old brass, gold stars | `#070a12` | `#385393` | `#ffd166` | [open it](https://fantasyglassui.com/themes/?theme=celestial-astrolabe) |
@@ -53,7 +46,6 @@ The colors are the theme's **panel** (the ground of every window), its **rim** (
 | Ashenvale | violet forest | `#0b090f` | `#5c5275` | `#ffb2c9` | [open it](https://fantasyglassui.com/themes/?theme=celestial-ashenvale) |
 | Lunar Festival *(seasonal)* | red sky, lantern gold | `#120809` | `#80473d` | `#ffd166` | [open it](https://fantasyglassui.com/themes/?theme=celestial-lunar-festival) |
 | Midsummer *(seasonal)* | warm night, bonfire | `#0f0b08` | `#755c42` | `#ffba8f` | [open it](https://fantasyglassui.com/themes/?theme=celestial-midsummer) |
-| Quiet Night | calm blue, soft stars | `#0d0f16` | `#61708f` | `#d6e0f0` | [open it](https://fantasyglassui.com/themes/?theme=celestial-quiet-night) |
 | Campfire Sky | cosy embers | `#110a09` | `#80523d` | `#f26b38` | [open it](https://fantasyglassui.com/themes/?theme=celestial-campfire-sky) |
 | Night Elf | Teldrassil moonlight | `#0a0916` | `#665c9e` | `#ad8aff` | [open it](https://fantasyglassui.com/themes/?theme=celestial-night-elf) |
 | Undead | Tirisfal gloom | `#0b0e0b` | `#667566` | `#de87ff` | [open it](https://fantasyglassui.com/themes/?theme=celestial-undead) |
@@ -63,6 +55,8 @@ The colors are the theme's **panel** (the ground of every window), its **rim** (
 | Moonglade | druids' rest | `#08110d` | `#4c806b` | `#5cebb8` | [open it](https://fantasyglassui.com/themes/?theme=celestial-moonglade) |
 | Blasted Lands | red waste, fel portal | `#160908` | `#8f4c3d` | `#9ef542` | [open it](https://fantasyglassui.com/themes/?theme=celestial-blasted-lands) |
 | Shadowfang Keep | moonlit keep | `#0a0a0d` | `#666b80` | `#ede3c2` | [open it](https://fantasyglassui.com/themes/?theme=celestial-shadowfang-keep) |
+| Daybreak | pale dawn sky, rose sun | `#f2e3de` | `#99666b` | `#ff9173` | [open it](https://fantasyglassui.com/themes/?theme=celestial-daybreak) |
+| Day Moon | pale blue sky, lilac moon | `#dbe6f5` | `#61759e` | `#ad8aff` | [open it](https://fantasyglassui.com/themes/?theme=celestial-day-moon) |
 | Your class color | your class color | | | | takes the color of the class you play |
 
 ## See also

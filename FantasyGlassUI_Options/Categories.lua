@@ -328,7 +328,7 @@ end
 local PLACE = {
     ["Look and themes › Game windows"] = { "windows", "spellbook", "characterWindow", "moveWindows", "toolWindowsTheme", "rounded", "themeChrome", "modalTint", "barTexture", "combatTextFont", "snapPanels" },
     ["Accessibility › Seeing"] = { "cursorRing", "colorblindAccent" },
-    ["Look and themes › Themes"] = { "glassFrost", "themeMotion", "themeFonts", "themeNumbers", "themeQuality", "nightMode", "themeOfWeek", "themeDetails", "secondAccent", "headerLift", "themeHideLookalikes" },      -- (14.0)
+    ["Look and themes › Themes"] = { "glassFrost", "themeMotion", "themeFonts", "themeNumbers", "themeQuality", "nightMode", "themeOfWeek", "themeDetails", "secondAccent", "headerLift" },      -- (14.0)
     ["Accessibility › Hearing"] = { "captions" },
     ["Accessibility › Focus and calm"] = { "quietErrors" },
     ["Look and themes › Sounds and notifications"] = { "toasts", "versionNotice", "questSounds", "loginSplash", "loginLine" },

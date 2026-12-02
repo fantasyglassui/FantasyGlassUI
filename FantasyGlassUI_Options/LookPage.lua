@@ -949,9 +949,7 @@ local function BuildLook(page)
         end
         picker.LayFamilies()
         local list = (query ~= "") and picker.Matches(query) or lists[picker.family]
-        -- (14.0, ideas 247, 208 and 209) look-alikes left out (with the switch on; never in Favorites or Recent),
-        -- light or dark, then the order
-        if ns.HideLookalikes and (query ~= "" or not (picker.family == "FAVORITE" or picker.family == "RECENT" or picker.family == "HIDDEN" or picker.family == "MOSTUSED")) then list = ns.HideLookalikes(list) end
+        -- (14.0, ideas 208 and 209) light or dark, then the order
         if ns.LeaveOutHidden and (query ~= "" or picker.family ~= "HIDDEN") then list = ns.LeaveOutHidden(list) end    -- (14.0, idea 194)
         if ns.FilterThemeShade then list = ns.FilterThemeShade(list, picker.shade) end
         if ns.SortThemes then list = ns.SortThemes(list, picker.sort) end
