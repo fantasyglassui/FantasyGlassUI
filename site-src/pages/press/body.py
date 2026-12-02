@@ -1,8 +1,44 @@
 # The press kit's body (W3): the logo files (pages/press/files/, from the site's own icons), four screenshots from
 # site/shots/, the facts, and a one-paragraph description in every language (site_tr.py's press block).
 # The build calls body(ctx); see site-src/PAGES.md.
+import json, os
 from lang_meta import LANG_NAMES
 from site_tr import SITE
+
+# (14.0) Starcut and the chat bubbles in the press kit (Starcut ideas 198, 294, 295): the animated banner (an SVG for
+# the web, a GIF for CurseForge; both in files/), and the gallery's pictures from pages/gallery/media.json, each an
+# illustration (and said to be one) until a screenshot from the game takes its place there.
+HERE = os.path.dirname(os.path.abspath(__file__))
+SHOTS_DIR = os.path.normpath(HERE + '/../../site/shots')
+
+
+def media_pictures():
+    md = json.load(open(os.path.normpath(HERE + '/../gallery/media.json'), encoding='utf-8'))
+    out = []
+    for p in md['pictures']:
+        real = bool(p.get('shot')) and os.path.isfile(os.path.join(SHOTS_DIR, p['shot'] + '.webp'))
+        out.append((p['shot'] if real else p['illustration'], real, p['title'], p['text']))
+    return out
+
+
+def starcut(ctx):
+    figs = ''
+    for name, real, title, text in media_pictures():
+        tag = '<span class="pic-tag real">[[Screenshot from the game]]</span>' if real else '<span class="pic-tag">[[Illustration]]</span>'
+        figs += (f'<figure class="shot"><a href="/shots/{name}.webp"><fg-shot name="{name}" class="cut" sizes="(max-width: 700px) 100vw, 560px" alt="{ctx.esc(ctx.T(title))}"></a>'
+                 f'<figcaption>{tag} <b>{ctx.esc(ctx.T(title))}.</b> {ctx.esc(ctx.T(text))} <a href="/shots/{name}.webp" download>[[Full size]]</a></figcaption></figure>')
+    return f'''
+  <section aria-labelledby="h-starcut">
+    <h2 id="h-starcut">[[Starcut and chat bubbles, new in 14.0]]</h2>
+    <p class="pic-note">[[These pictures are illustrations: drawn from the add-on's own art and colors, not taken in the game. Screenshots from the game will take their place.]]</p>
+    <figure class="banner">
+      <img src="/press/fantasy-glass-ui-starcut-banner.svg" width="1200" height="300" alt="[[The Starcut banner: the name Fantasy Glass UI beside three cut diamonds, one for each family, with a light crossing each in turn.]]">
+      <figcaption>[[The Starcut banner, moving.]] <a href="/press/fantasy-glass-ui-starcut-banner.svg" download>[[SVG, for the web]]</a> · <a href="/press/fantasy-glass-ui-starcut-banner.gif" download>[[GIF, for CurseForge]]</a></figcaption>
+    </figure>
+    <div class="shots">{figs}</div>
+    <p class="dim">[[Starcut off and on side by side, and the videos when they are ready: <a href="/gallery/#pictures">in the theme gallery</a>.]]</p>
+  </section>
+'''
 
 CODES = ['en', 'de', 'fr', 'es', 'ru', 'pt', 'it', 'ko', 'zh']
 HREFLANG = {'zh': 'zh-Hans'}
@@ -84,9 +120,10 @@ def body(ctx):
     <div class="shots">{shots}</div>
   </section>
 
+@@STARCUT@@
   <p class="ask">@@ASK@@</p>
 </div>
-'''.replace('@@ASK@@', ASK)
+'''.replace('@@ASK@@', ASK).replace('@@STARCUT@@', starcut(ctx))
 
 
 ASK = '[[Need something else, or a question answered? Write to <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a>.]]'

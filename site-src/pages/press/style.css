@@ -22,3 +22,12 @@ ul.files li::marker { color: var(--gold); }
 .shot img { display: block; width: 100%; background: var(--shot); }
 .shot figcaption { color: var(--dim); font-size: .95rem; margin-top: 10px; }
 .ask { color: var(--dim); margin: 0; }
+/* (14.0) Starcut and the chat bubbles: the banner and the pictures, each marked an illustration or a screenshot */
+.pic-note { color: var(--text); border-left: 3px solid var(--gold); padding: 2px 0 2px 12px; margin: 0 0 18px; max-width: 75ch; }
+.pic-tag { display: inline-block; font: 700 .72rem/1 var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 4px 7px; margin-right: 4px; border: 1px solid var(--eyebrow); color: var(--eyebrow); vertical-align: 1px; }
+.pic-tag.real { border-color: var(--frost); color: var(--frost); }
+.shot figcaption b { color: var(--text); }
+.banner { margin: 0 0 26px; }
+.banner img { display: block; width: 100%; max-width: 900px; height: auto; }
+.banner figcaption { color: var(--dim); font-size: .95rem; margin-top: 10px; }
+.shots + .dim { margin-top: 18px; }

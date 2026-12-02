@@ -7,8 +7,14 @@
 .gal h2 { font-size: 1.35rem; margin: 14px 0 2px; }
 .gal-by { color: var(--dim); margin: 0 0 6px; font-size: .92rem; }
 .gal-note { color: var(--dim); margin: 0 0 12px; }
-.gal-pane { display: grid; gap: 8px; padding: 14px; background: var(--p); border: 2px solid var(--r); min-height: 96px; align-content: start; }
-.gal-title { color: #f1f1f1; font-weight: 600; }
+/* (14.0) the pane wears the family's Starcut cut: the rim is the outer shape, the panel the inner one */
+.gal-pane { --k: 12px; padding: 2px; background: var(--r); min-height: 96px; clip-path: var(--shape); }
+.gal-in { position: relative; display: grid; gap: 8px; padding: 14px; background: var(--p); min-height: 92px; align-content: start; clip-path: var(--shape); height: 100%; box-sizing: border-box; }
+.sc-glass, .sc-celestial { --shape: polygon(var(--k) 0, calc(100% - var(--k)) 0, 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, var(--k) 100%, 0 calc(100% - var(--k)), 0 var(--k)); }
+.sc-celestial { --k: 9px; }
+.sc-fantasy { --s: calc(var(--k) / 2); --shape: polygon(var(--k) 0, calc(100% - var(--k)) 0, calc(100% - var(--k)) var(--s), calc(100% - var(--s)) var(--s), calc(100% - var(--s)) var(--k), 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--s)) calc(100% - var(--k)), calc(100% - var(--s)) calc(100% - var(--s)), calc(100% - var(--k)) calc(100% - var(--s)), calc(100% - var(--k)) 100%, var(--k) 100%, var(--k) calc(100% - var(--s)), var(--s) calc(100% - var(--s)), var(--s) calc(100% - var(--k)), 0 calc(100% - var(--k)), 0 var(--k), var(--s) var(--k), var(--s) var(--s), var(--k) var(--s)); }
+.gal-gem { position: absolute; top: 14px; right: 16px; width: 14px; height: 14px; transform: rotate(45deg); background: var(--a); box-shadow: 0 0 0 2px var(--r), 0 0 10px var(--a); }
+.gal-title { color: var(--x, #f1f1f1); font-weight: 600; padding-right: 28px; }
 .gal-bar { height: 8px; width: 55%; background: var(--a); }
 .gal-line { height: 6px; width: 80%; background: color-mix(in srgb, var(--r) 55%, var(--p)); }
 .gal-line.short { width: 48%; }
@@ -35,3 +41,52 @@
 .gal-share p { color: var(--dim); }
 .gal-fine { font-size: .92rem; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* (14.0) the theme of the month, the image card, the pictures with Starcut off and on, the videos, and voting */
+.gal-jump { margin-top: 10px; }
+.gal-month { margin: 0 0 40px; }
+.gal-month > h2, .gal-card > h2, .gal-pics > h2, .gal-vids > h2 { font-size: 1.7rem; margin-bottom: 12px; }
+.tom { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+.tom[hidden] { display: none; }
+.tom .gal-pane.big { --k: 18px; min-height: 180px; }
+.tom .gal-pane.big .gal-in { min-height: 176px; padding: 22px; gap: 12px; }
+.tom .gal-pane.big .gal-title { font: 1.3rem/1.2 var(--display); color: var(--a); }
+.tom .gal-pane.big .gal-bar { height: 10px; }
+.tom h3 { font-size: 1.6rem; margin: 0 0 4px; }
+.tom-text p { color: var(--dim); margin: 0 0 10px; }
+.tom-text .gal-by { margin-bottom: 8px; }
+@media (max-width: 700px) { .tom { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+.gal-card, .gal-pics, .gal-vids { margin: 44px 0 0; padding-top: 32px; border-top: 1px solid var(--rule); }
+.gal-card .lede, .gal-pics .lede { color: var(--dim); margin: 0 0 18px; max-width: 70ch; }
+.card-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 18px; margin-bottom: 16px; }
+.card-tools .mk-row { display: grid; gap: 6px; min-width: min(100%, 320px); }
+.card-tools .mk-row > span { font-weight: 600; font-size: .9rem; color: var(--dim); }
+.card-tools select { min-height: 44px; padding: 8px 10px; background: var(--raised); color: var(--text); border: 1px solid var(--edge); font: inherit; }
+.card-tools .cta { margin: 0; }
+#card-canvas { display: block; width: 100%; max-width: 900px; height: auto; background: var(--shot); }
+.pic-note { color: var(--text); border-left: 3px solid var(--gold); padding: 2px 0 2px 12px; margin: 0 0 18px; max-width: 75ch; }
+.pics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 26px; }
+.pic { margin: 0; }
+.pic img { display: block; width: 100%; height: auto; background: var(--shot); }
+.pic figcaption, .pic-cap { color: var(--dim); font-size: .95rem; margin-top: 10px; }
+.pic figcaption b { color: var(--text); }
+.pic-tag { display: inline-block; font: 700 .72rem/1 var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 4px 7px; margin-right: 4px; border: 1px solid var(--eyebrow); color: var(--eyebrow); vertical-align: 1px; }
+.pic-tag.real { border-color: var(--frost); color: var(--frost); }
+.gal-pics h3 { font-size: 1.3rem; margin: 34px 0 12px; }
+.ba { position: relative; max-width: 900px; overflow: hidden; background: var(--shot); }
+.ba-pane img { display: block; width: 100%; height: auto; }
+.ba-on { position: absolute; inset: 0; }
+.ba-label { position: absolute; top: 10px; padding: 4px 8px; background: rgba(0, 0, 0, .72); color: #fff; font-size: .85rem; font-weight: 600; }
+.ba-off .ba-label { left: 10px; }
+.ba-on .ba-label { right: 10px; }
+.ba-range { display: flex; align-items: center; gap: 12px; max-width: 900px; margin-top: 10px; color: var(--dim); font-size: .92rem; }
+.ba-range input { flex: 1 1 auto; min-width: 0; accent-color: var(--gold); min-height: 32px; }
+.vids { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 26px; }
+.vid h3 { font-size: 1.25rem; margin: 12px 0 4px; }
+.vid p { color: var(--dim); margin: 0 0 8px; }
+.vid video { display: block; width: 100%; height: auto; background: #000; }
+.vid-soon { position: relative; }
+.vid-soon img { display: block; width: 100%; height: auto; opacity: .35; filter: grayscale(.4); }
+.vid-soon span { position: absolute; inset: 0; display: grid; place-items: center; font: 1.6rem/1 var(--display); color: #fff; text-shadow: 0 2px 8px #000; background: rgba(10, 12, 18, .35); }
+.vid-wait { color: var(--faint); font-size: .92rem; }
+.gal-share h3 { font-size: 1.2rem; margin: 22px 0 6px; }
+@media (max-width: 600px) { .ba-label { font-size: .72rem; top: 4px; padding: 2px 5px; } .ba-off .ba-label { left: 4px; } .ba-on .ba-label { right: 4px; } }
