@@ -1,5 +1,6 @@
 # Draws the corner cuts of Starcut windows, tooltips, menus and cards (14.0, Starcut ideas 1 to 8), white with
-# alpha (tinted in the game), into Media/starcut/cut/. Three shapes, one per theme family:
+# alpha (tinted in the game), into Media/starcut/cut/. (These replace the plain cut_9, cut_15 and cut_18 masks of
+# the "Corner cut on windows" slider: the slider now scales the family's depth, Skin.lua ns.StarcutCutLook.) Three shapes, one per theme family:
 #   chamfer   Glass: a sharp, straight 45-degree cut
 #   notch     Fantasy: a wide cut with a square notch bitten into its middle
 #   soft      Celestial: the straight cut with both of its joins rounded off
@@ -13,7 +14,7 @@
 #                                     window's edge, following the cut and running on along both sides
 # The shapes are polygons in interface pixels (the corner at 0,0); everything is worked out at K times the
 # size and brought down, so the edges are smooth. Only numpy and Pillow.
-#   python3 tools/starcut_cuts.py
+#   python3 tools/starcut_window_cuts.py
 import os, math
 import numpy as np
 from PIL import Image, ImageDraw

@@ -407,7 +407,10 @@ function ns:ExportTheme()
     end
     local name = (t and t.custom and t.customName ~= "*") and t.customName or (t and t.name:gsub("^%a+: ", ""):gsub(" %(.-%)$", "")) or "Theme"
     local out = {}
-    Encode({ name = name, panel = def.panel, rim = def.rim, accent = def.accent, style = def.style }, out, 0)
+    -- (14.0: with its description, author, tags and version when it has them; the website's maker and older
+    -- versions of the add-on read the five keys they know and pass over the rest. The lock stays at home.)
+    Encode({ name = name, panel = def.panel, rim = def.rim, accent = def.accent, style = def.style,
+             desc = def.desc, author = def.author, tags = def.tags, rev = def.rev }, out, 0)
     return THEME_HEADER .. table.concat(out)
 end
 function ns:ImportTheme(text)
@@ -420,6 +423,7 @@ function ns:ImportTheme(text)
     if name == "" or name == "*" then name = "Imported" end
     local base, n = name, 1
     while ns.db.customThemes[name] do n = n + 1; name = (base:sub(1, 21) .. " " .. n) end      -- never overwrite one of yours
+    data.locked = nil                                             -- (14.0: a theme never arrives locked)
     ns.db.theme = ns:SaveCustomTheme(name, data)                  -- (colors and style are cleaned as they are saved)
     ns.db.accent = "CUSTOM"
     return true, name

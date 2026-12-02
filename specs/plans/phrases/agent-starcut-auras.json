@@ -1,0 +1,14 @@
+{
+ "Starcut buffs and debuffs": {},
+ "Signs in diamonds on group frames": {},
+ "Marks on nameplates": {},
+ "Larger nameplate on my target": {},
+ "Fainter nameplates off my target": {},
+ "With the Starcut frame style, buff and debuff icons are cut at the corners with a fine rim: a debuff's in the color of what removes it, your own in your accent color. The time left sits on a small plate, the stack count in a diamond, a boss's debuff is larger and wears a crown, and on an enemy the debuffs that are not yours are a little darker. Long rows wrap under each other.": {},
+ "Party frames and raid frames show role, raid assistant, ready check, summon, resurrection, another phase, dead and offline as small signs in diamonds, and AFK or DND on a small plate. An offline player's bar turns gray, threat and anything you can remove color the bar's rim, and party frames fade when out of range.": {},
+ "Your target's nameplate gets a small diamond on each point of its bar and a glow, your focus's a hollow one. Elites and rares wear a gem, the raid marker sits in a diamond, quest mobs get a diamond sign, and the health text gets a dark plate. Friendly nameplates are a little slimmer, pets' shorter, and bar colors lean toward your theme. With the execute line switched on, a notch shows where execute begins.": {},
+ "Your target's nameplate is drawn larger than the others, so it stands out in a crowd. It never makes it smaller than you had it. A game setting: switching this off puts back what it was. Presets never change this.": {},
+ "Nameplates that are not your target are drawn fainter while you have a target. A game setting: switching this off puts back what it was. Presets never change this.": {},
+ "AFK": {},
+ "DND": {}
+}

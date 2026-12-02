@@ -26,6 +26,7 @@ Contact.lua
 CallbackGuards.lua
 SharedTimers.lua
 Skin.lua
+StarcutControls.lua
 Blocked.lua
 Crashes.lua
 HealthNeeds.lua
@@ -33,6 +34,7 @@ Health.lua
 Lists.lua
 Frames.lua
 ClickCast.lua
+StarcutInfo.lua
 UnitFrames.lua
 RaidFrames.lua
 CastBar.lua
@@ -77,6 +79,9 @@ PlannerRecorders.lua
 PlannerLearn.lua
 PlannerKills.lua
 Polish.lua
+GameWindows.lua
+ThemeNotesData.lua
+ThemeExtras.lua
 Bags.lua
 BagWindow.lua
 Storage.lua
@@ -87,10 +92,12 @@ ChatExtras.lua
 ChatBubbles.lua
 RaidTools.lua
 Toasts.lua
+SpeechNotes.lua
 Captions.lua
 Access.lua
 WindowKeys.lua
 ClassBar.lua
+BarExtras.lua
 LootRoll.lua
 Mail.lua
 MinimapButtons.lua
@@ -106,6 +113,8 @@ Roles.lua
 Session.lua
 Convenience.lua
 Profiles.lua
+ThemeEditor.lua
+StarcutSettings.lua
 Economy.lua
 Prices.lua
 PriceScan.lua
@@ -115,6 +124,7 @@ ChatMore.lua
 CharMore.lua
 System.lua
 Journey.lua
+ThemeRules.lua
 Insight.lua
 Gallery.lua
 Alerts.lua

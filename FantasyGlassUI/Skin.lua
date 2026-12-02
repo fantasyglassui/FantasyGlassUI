@@ -404,7 +404,7 @@ function ns:Role(role, alpha, obj)
     local part = SC_ROLE[role]
     if part then
         local c = ns.StarcutLive()[part]
-        return c[1], c[2], c[3], (alpha or 1) * c[4]
+        return c[1], c[2], c[3], math.min(1, (alpha or 1) * c[4] * (ns.StarcutShare and ns.StarcutShare(part) or 1))   -- (14.0: times the Strength setting)
     end
     local key = DIRECT[role]
     if key then
@@ -1158,6 +1158,15 @@ local function SkinClose(btn)
         hl:SetPoint("TOPLEFT", inset + 1, -inset - 1)
         hl:SetPoint("BOTTOMRIGHT", -inset - 1, inset + 1)
     end
+    if ns.StarcutFollow and btn.CreateTexture then                      -- (14.0, Starcut: the X sits in a diamond)
+        local ring = btn:CreateTexture(nil, "ARTWORK")
+        ring:SetTexture(ns.MEDIA .. "starcut\\gem_ring")
+        ring:SetPoint("TOPLEFT", inset - 2, -inset + 2)
+        ring:SetPoint("BOTTOMRIGHT", -inset + 2, inset - 2)
+        ring.sui = true
+        ns:Paint(ring, "SetVertexColor", "@scRim", 1)
+        ns:StarcutFollow(ring, function(self, on) self:SetShown(on) end)
+    end
 end
 
 -- Scroll bar: slim dark trough, accent-colored thumb, arrows tinted to match. Handles both the
@@ -1199,6 +1208,7 @@ local function SkinScrollBar(sb)
             t:SetWidth(6)
             t:SetTexture(ns.FLAT)
             ns:Paint(t, "SetVertexColor", "@accent", 0.85)
+            if ns.StarcutThumb then ns:StarcutThumb(thumb) end          -- (14.0, Starcut: a gem on the thumb)
         end
         TintArrow(sb.Back); TintArrow(sb.Forward)
     end
@@ -1317,6 +1327,7 @@ function ns:AutoSkin(root, depth, budget)
                     ns:Outline(child, 0, th.border[1], th.border[2], th.border[3], 0.6, "BACKGROUND")
                 end
             end
+            if ns.SkinWidget then ns.SkinWidget(child, kind) end       -- (14.0) tick boxes, sliders, dropdowns, resize grips: GameWindows.lua
             ns:AutoSkin(child, depth + 1, budget)
         end
     end
@@ -1505,6 +1516,7 @@ function ns:CreateButton(parent, text, w, h, onClick, template, name)
     if onClick then b:SetScript("OnClick", onClick) end
     b:SetScript("PostClick", function() ns.UISound("IG_MAINMENU_OPTION") end)    -- (the game's own click, whatever OnClick becomes)
     ns:IndexOption(text, b)
+    if ns.StarcutButton then ns:StarcutButton(b, text, w, h) end       -- (14.0, Starcut: a gem on each side; a small X sits in a diamond)
     return b
 end
 -- (12.3) A button that reloads the interface. This client refuses its reload when the call comes
@@ -1638,6 +1650,19 @@ function ns.SoundPackFile(kit)
     if not kind then return nil end
     return ns.MEDIA .. "sounds\\" .. (PACK_FAMILY[ns.style] or "glass") .. "_" .. kind .. ".ogg"
 end
+-- (14.0) a sound of the pack that stands in for no game sound, by its own kind ("yell": a yell or a boss's line in a
+-- chat bubble). Nothing with the pack off. Returns true when it played.
+local PACK_OWN = { yell = true }
+function ns.SoundPackOwn(kind)
+    if not (ns.db and ns.db.soundPack) or not PACK_OWN[kind] then return nil end
+    return ns.MEDIA .. "sounds\\" .. (PACK_FAMILY[ns.style] or "glass") .. "_" .. kind .. ".ogg"
+end
+function ns.PlayPackSound(kind)
+    local file = ns.SoundPackOwn(kind)
+    if not (file and PlaySoundFile) then return false end
+    local ok, played = pcall(PlaySoundFile, file, "SFX")
+    return ok and played ~= false
+end
 function ns.UISound(kit)
     local file = ns.SoundPackFile(kit)
     if file and PlaySoundFile then
@@ -1743,6 +1768,7 @@ function ns:CreateCheckbox(parent, label, checked, onChange)
         if self.suiTipShown then self.suiTipShown = nil; GameTooltip:Hide() end
     end)
     ns:IndexOption(label, c)
+    if ns.StarcutSwitch then ns:StarcutSwitch(c) end                    -- (14.0, Starcut: the knob is a cut gem)
     return c
 end
 
@@ -1758,6 +1784,7 @@ function ns:CreateScroll(parent, width)
     thumb:SetTexture(ns.FLAT)
     ns:Paint(thumb, "SetVertexColor", "@accent", 0.6)
     thumb:SetWidth(3)
+    if ns.StarcutThumb then ns:StarcutThumb(thumb, sf) end              -- (14.0, Starcut: a gem on the thumb)
 
     local function UpdateThumb()
         local viewH, contentH = sf:GetHeight(), content:GetHeight()
@@ -2121,6 +2148,7 @@ function ns:ScrollArea(parent, width, height)
     thumb:SetTexture(ns.FLAT)
     thumb:SetWidth(3)
     ns:Paint(thumb, "SetVertexColor", "@accent", 0.9)
+    if ns.StarcutThumb then ns:StarcutThumb(thumb, parent) end          -- (14.0, Starcut: a gem on the thumb)
 
     local offset, content = 0, 0
     local band                                                -- { top, height }: only this slice of the sheet is reachable
@@ -3131,6 +3159,7 @@ function ns:CreateSlider(parent, label, minV, maxV, step, value, fmt, onChange, 
         end
     end)
     c.slider = s
+    if ns.StarcutSlider then ns:StarcutSlider(c, thumb) end             -- (14.0, Starcut: the thumb is a cut gem)
     function c:SetValue(v) s:SetValue(Snap(v)) end       -- (the container is a plain frame; the slider is inside it)
     ns:IndexOption(label, c)
     return c
@@ -3360,7 +3389,7 @@ function ns:ShowPatchNotes(entries, more)
     for i, e in ipairs(entries) do
         Line(ns:Tr("Version") .. " " .. e[1], 15, true, 0, i > 1 and 10 or 0)
         notesWin.headings = notesWin.headings + 1
-        for _, text in ipairs(e[2]) do Line("\226\128\162  " .. ns:Tr(text), 12, false, 10) end
+        for _, text in ipairs(e[2]) do Line((ns.GemBullet and ns.GemBullet() or "\226\128\162") .. "  " .. ns:Tr(text), 12, false, 10) end
     end
     if (more or 0) > 0 then Line(format(ns:Tr("And %d earlier updates since yours: the full list is in the changelog on CurseForge and GitHub."), more), 11, false, 0, 8) end
     sheet:SetWidth(width)
@@ -3702,6 +3731,7 @@ function kit.ItemButton(btn, icon)
         icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     end
     ns:AddBorder(btn, 0, 0, 0, 1, 0)
+    if ns.StarcutSlot then ns:StarcutSlot(btn, IsTexture(icon) and icon or nil) end   -- (14.0, Starcut: cut like a bag slot)
 end
 function kit.ItemQuality(btn)
     local rim, mark = btn.suiBorder, btn.IconBorder
@@ -3711,10 +3741,12 @@ function kit.ItemQuality(btn)
         if type(r) == "number" and not ns:IsSecret(r) then
             mark:SetAlpha(0)
             rim:SetBackdropBorderColor(r, g, b, 1)
+            if ns.StarcutSlotRim then ns.StarcutSlotRim(btn, r, g, b) end        -- (14.0: the cut rim takes the quality color too)
             return
         end
     end
     ns:Paint(rim, "SetBackdropBorderColor", "@border", 1)
+    if ns.StarcutSlotRim then ns.StarcutSlotRim(btn) end
 end
 
 -- Bars built from a Fill texture cut to shape by a Mask, inside an ornate Border on a Background
@@ -3883,7 +3915,42 @@ local function ScOnly()
     if scScope == nil and ns.db then scScope = only end
     return only
 end
-function ns.StarcutFrames() ScOnly(); return (ns.db and ns.db.ufStyle or "STARCUT") ~= "CLASSIC" end
+-- (14.0) Starcut's own settings (Frames and bars > Starcut), each read through one small accessor that keeps it
+-- in a safe range whatever a profile code brought. As they come, they give the look as it always was.
+local function ScNum(key, lo, hi, usual)
+    local v = ns.db and tonumber(ns.db[key]) or usual
+    if v ~= v then v = usual end
+    return math.max(lo, math.min(hi, v))
+end
+function ns.StarcutStrength() return ScNum("starcutStrength", 40, 150, 100) / 100 end                 -- rims and glows, a share
+function ns.StarcutGem(size) return math.floor((size or 1) * ScNum("starcutGem", 60, 160, 100) / 100 + 0.5) end   -- a star's size
+function ns.StarcutRimWidth() return math.floor(ScNum("starcutRim", 1, 3, 1) + 0.5) end               -- the line round a bar, pixels
+function ns.StarcutCut() return math.floor(ScNum("starcutCut", 6, 18, 12) / 3 + 0.5) * 3 end          -- a window's corner cut: 6, 9, 12, 15 or 18
+function ns.StarcutQuality()                                -- 3 all of it, 2 no highlights or Starcut animation, 1 lite: no glows or stars either
+    local q = ns.db and ns.db.starcutQuality
+    return (q == "LOW" and 1) or (q == "MEDIUM" and 2) or 3
+end
+function ns.StarcutAnimated() return ns.StarcutQuality() == 3 and ns:Motion() end
+function ns.StarcutPart(key) return not ns.db or ns.db[key] ~= false end      -- starcutBars, starcutButtons, starcutWindows, starcutTips
+-- Worn always, only in a fight or only out of one (starcutWhen); ns.StarcutFight says which it is now.
+local scFight, scGlow = false, 1
+function ns.StarcutActive(when, fighting)
+    if when == "COMBAT" then return fighting and true or false end
+    if when == "NOCOMBAT" then return not fighting end
+    return true
+end
+function ns.StarcutFight(now) if now ~= nil then scFight = now and true or false end return scFight end
+-- What a rim, ring or highlight's own strength is multiplied by; the glows' share (dimmed out of a fight: StarcutSettings.lua).
+function ns.StarcutShare(part)
+    if part == "shade" then return 1 end
+    if part == "shine" and ns.StarcutQuality() < 3 then return 0 end
+    return ns.StarcutStrength()
+end
+function ns.StarcutGlowShare(level)
+    if level ~= nil then scGlow = math.max(0, math.min(1, tonumber(level) or 1)) end
+    return scGlow * ns.StarcutStrength()
+end
+function ns.StarcutFrames() ScOnly(); return (ns.db and ns.db.ufStyle or "STARCUT") ~= "CLASSIC" and ns.StarcutActive(ns.db and ns.db.starcutWhen, scFight) end
 function ns.StarcutOn() return not ScOnly() and ns.StarcutFrames() end
 
 -- (14.0) Starcut tied to the theme. Until now every rim was the theme's near-black outline, the same in
@@ -4234,6 +4301,13 @@ end
 -- color one pixel larger, a dark line one pixel larger again (so the edge holds on bright ground), and a
 -- glow in the bar's own color around it all.
 local ScGlowFit
+local function ScRimFit(bar, sc, w)                       -- (14.0) the line's width is a setting: the line and the dark line under it step out
+    for _, p in ipairs({ { sc.edge, w }, { sc.edgeMask, w }, { sc.dark, w + 1 }, { sc.darkMask, w + 1 } }) do
+        local t, out = p[1], p[2]
+        if t then t:ClearAllPoints(); t:SetPoint("TOPLEFT", bar, "TOPLEFT", -out, out); t:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", out, -out) end
+    end
+    sc.rimW = w
+end
 local function ScBar(bar, on, glow)
     if not bar or not bar.CreateTexture then return end
     if on and not bar.sc then
@@ -4255,6 +4329,7 @@ local function ScBar(bar, on, glow)
         sc.glow = bar:CreateTexture(nil, "BACKGROUND", nil, -8)
         sc.glow:SetTexture(SC .. "bar_glow")
         if sc.glow.SetBlendMode then sc.glow:SetBlendMode("ADD") end
+        sc.rimW = 1
         bar.sc = sc
         -- the glow follows the bar's size, however it is set
         if bar.HookScript then
@@ -4268,6 +4343,8 @@ local function ScBar(bar, on, glow)
     ScMasked(bar.sheen, sc.mask, on)
     for _, t in ipairs(bar.scAlso or {}) do ScMasked(t, sc.mask, on) end   -- (a bar's own extra textures)
     sc.dark:SetShown(on); sc.edge:SetShown(on)
+    if on and sc.rimW ~= ns.StarcutRimWidth() then ScRimFit(bar, sc, ns.StarcutRimWidth()) end
+    if glow ~= false and ns.StarcutQuality() < 2 then glow = false end      -- (14.0: lite, no glows)
     sc.glow:SetShown(on and glow ~= false)
     if on and glow ~= false then
         local w, h = bar:GetWidth(), bar:GetHeight()
@@ -4288,10 +4365,36 @@ local function ScTint(bar, alpha)
     local g = bar and bar.sc and bar.sc.glow
     if not g or not g:IsShown() then return end
     local ok, r, gg, b = pcall(bar.GetStatusBarColor, bar)
-    if ok and type(r) == "number" then g:SetVertexColor(r, gg, b, alpha or 0.5) end
+    if ok and type(r) == "number" then g:SetVertexColor(r, gg, b, math.min(1, (alpha or 0.5) * ns.StarcutGlowShare())) end
 end
 ns.StarcutTint = ScTint
 ns.StarcutMask, ns.StarcutMasked, ns.StarcutBar, ns.StarcutGlowFit = ScMask, ScMasked, ScBar, ScGlowFit
+-- (14.0) A cast that cannot be interrupted is told by the rim: a heavier rim in steel round the bar, cut to its
+-- shape while the bar is. `locked` may be a hidden value: the game itself turns it into the rim's transparency.
+-- Returns the rim, and what it was given ("hidden" for a value that cannot be read).
+function ns:StarcutBarLock(bar, locked)
+    if type(bar) ~= "table" or not bar.CreateTexture then return nil end
+    local t = rawget(bar, "scLock")
+    if not t then
+        t = bar:CreateTexture(nil, "BACKGROUND", nil, -6)
+        t:SetTexture(ns.FLAT)
+        t:SetPoint("TOPLEFT", -2, 2); t:SetPoint("BOTTOMRIGHT", 2, -2)
+        t:SetVertexColor(0.74, 0.76, 0.80, 1)
+        bar.scLock = t
+    end
+    local sc = rawget(bar, "sc")
+    if type(sc) == "table" and sc.darkMask then ScMasked(t, sc.darkMask, ns.Yes(sc.dark:IsShown())) end
+    local told
+    if ns:IsSecret(locked) then
+        told = "hidden"
+        if not (t.SetAlphaFromBoolean and pcall(t.SetAlphaFromBoolean, t, locked, 1, 0)) then t:SetAlpha(0) end
+    else
+        told = locked and true or false
+        t:SetAlpha(told and 1 or 0)
+    end
+    bar.scLocked = told
+    return t, told
+end
 
 -- Other bars follow the frame style too: each registers what to do when it changes.
 local styleHooks = {}
@@ -4324,7 +4427,7 @@ end
 -- that bar changes (its icon, where its text sits).
 local scBars = setmetatable({}, { __mode = "k" })
 local function ScApplyOne(bar, glow)
-    local on = (rawget(bar, "scFrame") == true and ns.StarcutFrames()) or ns.StarcutOn()   -- (a frame's own bar keeps the cut with "frames only")
+    local on = (rawget(bar, "scFrame") == true and ns.StarcutFrames()) or (ns.StarcutOn() and ns.StarcutPart("starcutBars"))   -- (a frame's own bar keeps the cut with "frames only")
     ScBar(bar, on, glow)
     local b = bar.suiBorder
     if b then b:SetShown(not on); if b.outer then b.outer:SetShown(not on) end end
@@ -4341,6 +4444,7 @@ function ns:StarcutStyleBar(bar, glow)
     ScApplyOne(bar, scBars[bar])
 end
 ns:OnFrameStyle(function() for bar, glow in pairs(scBars) do ScApplyOne(bar, glow) end end)
+function ns.StarcutRetint() for bar, glow in pairs(scBars) do if glow and bar.sc then ScTint(bar, 0.5) end end end   -- (14.0: the glows' share changed)
 -- (the text inside a bar steps in from the points: `on` and the usual inset)
 function ns.StarcutInset(on, inset) return on and math.max(inset or 6, 14) or (inset or 6) end
 
@@ -4352,6 +4456,7 @@ local scButtons = setmetatable({}, { __mode = "k" })
 local function FacetApply(btn, on)
     local p = scButtons[btn]
     if not p then return end
+    on = on and ns.StarcutPart("starcutButtons")              -- (14.0: buttons and bag slots have their own switch)
     if on and not btn.scFacet then
         btn.scFacet = ScMask(btn, "facet", btn, 0)
         local rim = btn:CreateTexture(nil, "OVERLAY", nil, 5)
@@ -4392,7 +4497,7 @@ ns:OnFrameStyle(function(on) for btn in pairs(scButtons) do FacetApply(btn, on) 
 -- size (a menu's is a step smaller, a big window's a step larger); a bevel lies inside every cut (light on the
 -- top two, shade on the bottom two); and a second line runs inside the rim, a hairline in the accent or a
 -- double outline in the rim's color (ns.db.starcutOutline). Every piece sits on whole screen pixels at any
--- interface scale. The art: tools/starcut_cuts.py.
+-- interface scale. The art: tools/starcut_window_cuts.py.
 local scWindows = setmetatable({}, { __mode = "k" })
 local CUT_ART = SC .. "cut\\"
 ns.STARCUT_CUTS = { GLASS = { shape = "chamfer", depth = 8 }, FANTASY = { shape = "notch", depth = 16 }, CELESTIAL = { shape = "soft", depth = 12 } }
@@ -4400,13 +4505,21 @@ ns.STARCUT_DEPTHS = { 6, 8, 12, 16, 20 }                 -- (the depths drawn; a
 ns.STARCUT_CUT_SIZES = { small = 160, large = 520 }       -- a window's shorter side: below small its cut is a step smaller, from large a step larger
 ns.STARCUT_OUTLINES = { "SINGLE", "HAIRLINE", "DOUBLE" }
 local CUT_OUT, CUT_INSET = 2, 3                           -- the mask reaches 2 pixels outside the window; the inner line runs 3 in
--- The cut of a window of family `style`, of kind "window" or "tip", w x h: its shape and its depth.
-function ns.StarcutCutLook(style, kind, w, h)
+-- The cut of a window of family `style`, of kind "window" or "tip", w x h: its shape and its depth. The
+-- "Corner cut on windows" slider (ns.StarcutCut, 6 to 18, 12 as it comes; or `base`) scales the family's depth,
+-- the nearest depth drawn is taken, and the window's size moves it a step from there. A tooltip's cut stays the
+-- smallest, a step larger only with the largest setting.
+local function NearestDepth(v)
+    local depths, best = ns.STARCUT_DEPTHS, 1
+    for n, d in ipairs(depths) do if math.abs(d - v) <= math.abs(depths[best] - v) then best = n end end
+    return best
+end
+function ns.StarcutCutLook(style, kind, w, h, base)
     local fam = ns.STARCUT_CUTS[style] or ns.STARCUT_CUTS.FANTASY
     local shape, depths = fam.shape, ns.STARCUT_DEPTHS
-    if kind == "tip" then return (shape == "notch") and "chamfer" or shape, depths[1] end
-    local i = 2
-    for n, d in ipairs(depths) do if d == fam.depth then i = n end end
+    base = tonumber(base) or (ns.StarcutCut and ns.StarcutCut()) or 12
+    if kind == "tip" then return (shape == "notch") and "chamfer" or shape, depths[base >= 18 and 2 or 1] end
+    local i = NearestDepth(fam.depth * base / 12)
     local side = math.min(tonumber(w) or 0, tonumber(h) or 0)
     if side > 0 and side < ns.STARCUT_CUT_SIZES.small then i = i - 1 elseif side >= ns.STARCUT_CUT_SIZES.large then i = i + 1 end
     local d = depths[math.max(2, math.min(#depths, i))]
@@ -4453,6 +4566,23 @@ local CUT_CORNERS = {                                 -- point, tex coords (flip
     { "TOPLEFT", 0, 1, 0, 1, -1, 1 }, { "TOPRIGHT", 1, 0, 0, 1, 1, 1 },
     { "BOTTOMLEFT", 0, 1, 1, 0, -1, -1 }, { "BOTTOMRIGHT", 1, 0, 1, 0, 1, -1 },
 }
+-- (the mask a window of kind `kind` and middling size wears now: the Starcut check and its tests)
+function ns.StarcutCutSpec(kind)
+    local shape, d = ns.StarcutCutLook(ns.style, kind == "tip" and "tip" or "window", 300, 200)
+    return { mask = "cut\\" .. shape .. d .. "_mask", size = d, shape = shape }
+end
+-- every picture of the cuts (tools/starcut_window_cuts.py), as ns.STARCUT_TEXTURES names them
+function ns.StarcutCutFiles()
+    local out = {}
+    for _, shape in ipairs({ "chamfer", "notch", "soft" }) do
+        for _, d in ipairs(ns.STARCUT_DEPTHS) do
+            if shape ~= "notch" or d >= 12 then
+                for _, part in ipairs({ "mask", "edge", "bevel", "inner" }) do out[#out + 1] = "cut\\" .. shape .. d .. "_" .. part end
+            end
+        end
+    end
+    return out
+end
 local sliceOK
 local function CanSlice(frame)
     if sliceOK ~= nil then return sliceOK end
@@ -4490,6 +4620,7 @@ end
 local function WindowApply(frame, on)
     local w = scWindows[frame]
     if not w then return end
+    on = on and ns.StarcutPart(w.kind == "tip" and "starcutTips" or "starcutWindows")   -- (14.0: each has its own switch)
     local cut = on and CanSlice(frame)
     local fw, fh = WindowSize(frame)
     local shape, d = ns.StarcutCutLook(ns.style, w.kind, fw, fh)
@@ -4581,11 +4712,13 @@ local function WindowApply(frame, on)
         end
     end
     if w.stars then
+        local gem = ns.StarcutGem(14)                     -- (the stars' size is a setting)
         for i, pt in ipairs({ "TOPLEFT", "TOPRIGHT" }) do
             local s, x = w.stars[i], d / 2 - 2
+            s:SetSize(gem, gem)
             s:ClearAllPoints()
             s:SetPoint("CENTER", frame, pt, (i == 1) and x or -x, -x)
-            s:SetShown(on and big and true or false)
+            s:SetShown(on and big and ns.StarcutQuality() > 1 and true or false)
         end
     end
     frame.scCut = cut or nil
@@ -4626,3 +4759,11 @@ function ns:ApplyStarcutWindows()
 end
 ns:OnFrameStyle(function(on) for frame in pairs(scWindows) do pcall(WindowApply, frame, on) end end)
 ns:OnTheme(function() ns:ApplyStarcutWindows() end)
+-- (14.0) How many bars, buttons and windows follow the frame style (the Starcut check).
+function ns.StarcutCounts()
+    local bars, buttons, windows = 0, 0, 0
+    for _ in pairs(scBars) do bars = bars + 1 end
+    for _ in pairs(scButtons) do buttons = buttons + 1 end
+    for _ in pairs(scWindows) do windows = windows + 1 end
+    return bars, buttons, windows
+end

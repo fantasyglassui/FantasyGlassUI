@@ -117,6 +117,7 @@ ns:NewModule("questTracker", function()
             b.icon:SetAllPoints()
             b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
             ns:AddBorder(b, 0, 0, 0, 1)
+            if ns.StarcutSlot then ns:StarcutSlot(b, b.icon) end            -- (14.0, Starcut: the quest item's button cut like a gem)
             b:Hide()
             items[i] = b
         end

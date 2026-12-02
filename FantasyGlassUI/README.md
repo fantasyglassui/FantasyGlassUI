@@ -46,6 +46,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui colors` | Open Look and themes › Class colors |
 | `/fgui look` | Open Look and themes (themes, accent, lettering, your own theme, accessibility) |
 | `/fgui theme <name>`, `/fgui theme back` | Switch to a theme by its name (an unclear name lists the closest few); `back` returns to the theme before. `/fgui theme` alone opens the picker |
+| `/fgui themerules` | The theme rules in their order, which one holds now, and why |
 | `/fgui tools` | Open Tools (a button for every window, and things to do once) |
 | `/fgui buttons` | A copyable list of the buttons gathered into the Add-ons panel and how the game is drawing each |
 | `/fgui bars` | Open Frames and bars › Action bars (each action bar's own settings) |
@@ -128,6 +129,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui bubblemute <name>`, `/fgui heard` | Hide one player's chat bubbles (chat stays); the last 20 lines said nearby |
 | `/fgui heard <word>`, `/fgui heard copy` | Only the lines said nearby with that word; all of them in a window to copy |
 | `/fgui bubbles` | Hide every chat bubble until you type it again (`subtle`, `normal` or `loud`: a preset for the bubble switches) |
+| `/fgui starcut` | The Starcut settings (`subtle`, `classic`, `ornate` or `lite`: a preset; `reset`; `copy`; `paste <line>`; `check`: are its pictures there, how long does drawing take) |
 | `/fgui bossnote` | Your target's boss note, to read or write (/fgui bossnote send: to the group; list: all of them) |
 | `/fgui death` | What hit you before you last died |
 | `/fgui kicks <name> <name> ...` | The order your group takes turns interrupting (empty: everyone, A to Z) |

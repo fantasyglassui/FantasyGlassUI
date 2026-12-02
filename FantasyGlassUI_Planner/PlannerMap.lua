@@ -92,6 +92,7 @@ function ns.PlannerMapRecolor()
     for _, l in pairs(lines) do
         if on then ns:Unpaint(l, "SetVertexColor"); l:SetVertexColor(1, 0.92, 0.1, 1); l:SetThickness(5)
         else ns:Paint(l, "SetVertexColor", "@accent", 0.9); l:SetThickness(3) end
+        if l.suiCasing and ns.PaintRouteCasing then ns.PaintRouteCasing(l.suiCasing) end      -- (14.0: its edge follows)
     end
     for _, d in pairs(dots) do
         if d.tex then
@@ -122,6 +123,12 @@ local function Line(i)
         l:SetThickness(3)
         l:SetTexture(ns.FLAT)
         ns:Paint(l, "SetVertexColor", "@accent", 0.9)
+        if ns.PaintRouteCasing then                          -- (14.0, idea 282: an edge under it in the theme's family)
+            local c = holder:CreateLine(nil, "ARTWORK")
+            c:SetTexture(ns.FLAT)
+            ns.PaintRouteCasing(c)
+            l.suiCasing = c
+        end
         lines[i] = l
         if ns.db and ns.db.contrastArrow then ns.PlannerMapRecolor() end
     end
@@ -268,6 +275,8 @@ function ns.PlannerMapDraw(mapID)
                             l:SetStartPoint("TOPLEFT", holder, ax, ay)
                             l:SetEndPoint("TOPLEFT", holder, bx, by)
                             l:Show()
+                            local c = l.suiCasing
+                            if c then c:SetStartPoint("TOPLEFT", holder, ax, ay); c:SetEndPoint("TOPLEFT", holder, bx, by); c:Show() end
                         end
                         prev = s
                     else
@@ -312,7 +321,7 @@ function ns.PlannerMapDraw(mapID)
             end
         end
     end
-    for i = nLines + 1, #lines do lines[i]:Hide() end
+    for i = nLines + 1, #lines do lines[i]:Hide(); if lines[i].suiCasing then lines[i].suiCasing:Hide() end end
     for i = nDots + 1, #dots do dots[i]:Hide() end
     for i = nMarks + 1, #marks do marks[i]:Hide() end
     return nLines, nMarks, nDots

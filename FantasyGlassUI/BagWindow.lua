@@ -105,6 +105,12 @@ local function NewWindow(cfg)
     ns:Paint(freeText, "SetTextColor", "dim")
     local money = ns:NewText(win, 12, "LEFT")
     money:SetPoint("BOTTOMLEFT", PAD, 10)
+    if ns.StarcutPlate then                                  -- (14.0, Starcut: your money on a pointed plate)
+        ns:StarcutPlate(win, "all", function(t, out)
+            t:SetPoint("TOPLEFT", money, "TOPLEFT", -8 - out, 4 + out)
+            t:SetPoint("BOTTOMRIGHT", money, "BOTTOMRIGHT", 10 + out, -4 - out)
+        end)
+    end
     local note = ns:NewText(win, 12, "LEFT")
     note:SetPoint("TOPLEFT", PAD, -TOP - 4)
     note:SetWidth(win:GetWidth() - PAD * 2)
@@ -462,6 +468,7 @@ local function NewWindow(cfg)
         b.newDot:SetTexture(ns.FLAT)
         ns:Paint(b.newDot, "SetVertexColor", "@accent", 1)
         b.newDot:Hide()
+        if ns.StarcutNewMark then ns:StarcutNewMark(b.newDot) end           -- (14.0, Starcut: a star in the accent)
         ns:AddBorder(b, 0, 0, 0, 1, 0)
         ns:StarcutFacet(b, { icon = b.icon, also = { b.bg, b.hl }, cooldown = b.cd, ownRim = true })   -- (Starcut: cut like a gem)
 
@@ -714,7 +721,9 @@ local function NewWindow(cfg)
             b.junk:Hide()
         end
         b.suiBorder:SetBackdropBorderColor(r, g, bl, 1)
-        if b.scFacetRim then b.scFacetRim:SetVertexColor(r, g, bl, 1) end    -- (Starcut: the cut rim takes the quality color)
+        if b.scFacetRim then                                 -- (Starcut: the cut rim takes the quality color; junk and gray items dimmed, 14.0)
+            b.scFacetRim:SetVertexColor(r, g, bl, ns.StarcutRimAlpha and ns.StarcutRimAlpha(junk or (info and info.quality == 0)) or 1)
+        end
         if upgrade then b.upgrade:Show() else b.upgrade:Hide() end
         local hint                                           -- (the tooltip says it in words; never over the coin or the arrow)
         if info and ns.db.sellHints and not junk and not upgrade and ns.SellHintFor and type(info.itemID) == "number" then

@@ -415,6 +415,7 @@ function ns:ApplyPlaceTheme(force)
     if not ns.db or not ns.db.themeByPlace then ns.placeState = "off"; return false end
     if ns.Yes(InCombatLockdown and InCombatLockdown()) then ns.placePending = true; return false end
     ns.placePending = nil
+    if ns.db.themeRules and ns.themeRuleHeld then ns.placeState = "a theme rule holds (/fgui themerules)"; return false end   -- (14.0) ThemeRules.lua
     local ok, kind = pcall(function() return select(2, IsInInstance()) end)
     local place = ns.PlaceNow(ok and not Secret(kind) and kind or nil, ns.Yes(IsResting and IsResting()))
     local places = type(ns.db.placeThemes) == "table" and ns.db.placeThemes or {}

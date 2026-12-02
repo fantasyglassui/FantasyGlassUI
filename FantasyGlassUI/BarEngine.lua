@@ -250,10 +250,11 @@ local function Num(v) return type(v) == "number" and not ns:IsSecret(v) and v or
 local function ApplyState(b, a)
     local okU, usable, noMana = pcall(C_ActionBar.IsUsableAction, a)
     local okR, inRange = pcall(C_ActionBar.IsActionInRange, a)
-    if okR and inRange == false and not ns:IsSecret(inRange) then b.icon:SetVertexColor(0.85, 0.25, 0.25)
+    local Tint = ns.ButtonTint                                -- (14.0: the theme's colors for each state; ActionBars.lua)
+    if okR and inRange == false and not ns:IsSecret(inRange) then b.icon:SetVertexColor(Tint("range"))
     elseif okU and not ns:IsSecret(usable) and usable then b.icon:SetVertexColor(1, 1, 1)
-    elseif okU and not ns:IsSecret(noMana) and noMana then b.icon:SetVertexColor(0.35, 0.45, 1)
-    elseif okU and not ns:IsSecret(usable) then b.icon:SetVertexColor(0.4, 0.4, 0.4)
+    elseif okU and not ns:IsSecret(noMana) and noMana then b.icon:SetVertexColor(Tint("mana"))
+    elseif okU and not ns:IsSecret(usable) then b.icon:SetVertexColor(Tint("no"))
     else b.icon:SetVertexColor(1, 1, 1) end
     local cur = C_ActionBar.IsCurrentAction(a) or C_ActionBar.IsAutoRepeatAction(a)
     if b.suiLit and not ns:IsSecret(cur) then b.suiLit:SetShown(cur and true or false) end

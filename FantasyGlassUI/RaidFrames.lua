@@ -118,6 +118,7 @@ local function UpdateInfo(b)
     else
         b.raidIcon:Hide()
     end
+    if ns.FrameBadgeRefresh then ns.FrameBadgeRefresh(b) end   -- (14.0: role, leader and the rest in diamonds; an offline player's bar gray)
 end
 
 local function UpdateDebuffs(b)
@@ -129,18 +130,22 @@ local function UpdateDebuffs(b)
     if a then
         pcall(b.debuff.icon.SetTexture, b.debuff.icon, a.icon)
         if b.debuff.suiBorder and ns.DebuffColor then b.debuff.suiBorder:SetBackdropBorderColor(ns:DebuffColor(a.dispelName)) end
+        if ns.StarcutAuraLook then ns.StarcutAuraLook(b.debuff, a, true, false, false) end     -- (14.0)
         b.debuff:Show()
     else
         b.debuff:Hide()
     end
     -- something on them that you can remove: light the whole cell up
-    if d.dispel and get(b.unit, 1, "HARMFUL|RAID") then
+    local mine = d.dispel and get(b.unit, 1, "HARMFUL|RAID") or nil
+    if mine then
         b.dispel:Show()
         if ns.db.colorblind then b.dispelMark:Show() else b.dispelMark:Hide() end      -- "!" as well as the outline
     else
         b.dispel:Hide()
         b.dispelMark:Hide()
     end
+    -- (14.0) in the color of what removes it (the accent when the game does not say); Starcut: on the cell's cut edge
+    if ns.RaidDispelLook then ns.RaidDispelLook(b, mine) end
 
     -- your own heal-over-time effects (and any other buff you put on them), up to three
     local n = 0
@@ -163,6 +168,12 @@ local function UpdateDebuffs(b)
     end
     for i = n + 1, #b.hots do b.hots[i]:Hide() end
 end
+-- (14.0) the switch for the diamonds went off: each cell's own role letter, leader and ready marks again
+function ns.RefreshRaidSigns()
+    for _, b in ipairs(cells) do
+        if b.unit and not b.suiSample then pcall(UpdateInfo, b) end
+    end
+end
 
 ns:OnAurasBack(function()
     for _, b in ipairs(cells) do
@@ -183,6 +194,7 @@ local function UpdateReady(b)
     else
         b.ready:Hide()
     end
+    if ns.FrameBadgeRefresh then ns.FrameBadgeRefresh(b) end   -- (14.0: the ready check in a diamond instead)
 end
 
 local function UpdateRange(b)
@@ -336,6 +348,7 @@ function ns.RaidStyle(b)
     b.debuff.icon:SetAllPoints()
     b.debuff.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     ns:AddBorder(b.debuff, 0.85, 0.18, 0.18, 1)
+    if ns.StarcutAura then ns:StarcutAura(b.debuff, { icon = b.debuff.icon, frames = true }) end       -- (14.0: cut corners)
     b.debuff:Hide()
 
     b.hots = {}
@@ -354,6 +367,7 @@ function ns.RaidStyle(b)
             if cd.SetHideCountdownNumbers then cd:SetHideCountdownNumbers(true) end
             h.cd = cd
         end
+        if ns.StarcutAura then ns:StarcutAura(h, { icon = h.tex, cooldown = h.cd, frames = true, noTimer = true, noRim = true }) end   -- (14.0)
         h:Hide()
         b.hots[i] = h
     end
@@ -386,6 +400,7 @@ function ns.RaidStyle(b)
     end))
 
     cells[#cells + 1] = b
+    if ns.FrameBadgeSetup then ns.FrameBadgeSetup(b, "raid", UpdateInfo) end      -- (14.0: signs in diamonds)
     if b.SetAttribute and ns.RegisterClickCast then ns:RegisterClickCast(b) end
     SetUnit(b, b:GetAttribute("unit"))
 end
