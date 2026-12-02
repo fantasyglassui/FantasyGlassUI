@@ -106,6 +106,7 @@ Roles.lua
 Session.lua
 Convenience.lua
 Profiles.lua
+ThemeEditor.lua
 Economy.lua
 Prices.lua
 PriceScan.lua

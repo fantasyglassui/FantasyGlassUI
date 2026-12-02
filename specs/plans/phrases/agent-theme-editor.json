@@ -1,0 +1,352 @@
+{
+ "This theme is locked. Unlock it to change it.": [
+  "Dieses Theme ist gesperrt. Entsperre es, um es zu ändern.",
+  "Ce thème est verrouillé. Déverrouille-le pour le modifier.",
+  "Este tema está bloqueado. Desbloquéalo para cambiarlo.",
+  "Эта тема заблокирована. Разблокируй её, чтобы изменить.",
+  "Este tema está bloqueado. Desbloqueie para alterá-lo.",
+  "Questo tema è bloccato. Sbloccalo per modificarlo.",
+  "이 테마는 잠겨 있습니다. 바꾸려면 잠금을 푸세요.",
+  "此主题已锁定。解锁后才能修改。"
+ ],
+ "Fix it": [
+  "Beheben",
+  "Corriger",
+  "Arreglar",
+  "Исправить",
+  "Corrigir",
+  "Correggi",
+  "고치기",
+  "修复"
+ ],
+ "The colors moved just far enough to be easy to read.": [
+  "Die Farben wurden gerade so weit verschoben, dass alles gut lesbar ist.",
+  "Les couleurs ont été déplacées juste assez pour être faciles à lire.",
+  "Los colores se movieron lo justo para que se lean bien.",
+  "Цвета сдвинуты ровно настолько, чтобы всё легко читалось.",
+  "As cores foram ajustadas só o suficiente para ficarem fáceis de ler.",
+  "I colori sono stati spostati quanto basta per essere facili da leggere.",
+  "읽기 쉬울 만큼만 색을 옮겼습니다.",
+  "颜色只做了刚好够看清的调整。"
+ ],
+ "The game has not said your class color yet.": [
+  "Das Spiel hat deine Klassenfarbe noch nicht mitgeteilt.",
+  "Le jeu n'a pas encore indiqué ta couleur de classe.",
+  "El juego aún no ha indicado tu color de clase.",
+  "Игра ещё не сообщила цвет твоего класса.",
+  "O jogo ainda não informou a cor da sua classe.",
+  "Il gioco non ha ancora indicato il colore della tua classe.",
+  "게임이 아직 직업 색상을 알려 주지 않았습니다.",
+  "游戏尚未给出你的职业颜色。"
+ ],
+ "Back to how it was when you opened it.": [
+  "Wieder so, wie es beim Öffnen war.",
+  "Revenu à l'état où il était à l'ouverture.",
+  "De vuelta a como estaba cuando lo abriste.",
+  "Возвращено к тому, как было при открытии.",
+  "De volta a como estava quando você abriu.",
+  "Tornato a com'era quando l'hai aperto.",
+  "열었을 때 모습으로 되돌렸습니다.",
+  "已恢复到你打开时的样子。"
+ ],
+ "Nothing has changed since you opened it.": [
+  "Seit dem Öffnen hat sich nichts geändert.",
+  "Rien n'a changé depuis l'ouverture.",
+  "No ha cambiado nada desde que lo abriste.",
+  "С момента открытия ничего не изменилось.",
+  "Nada mudou desde que você abriu.",
+  "Non è cambiato nulla da quando l'hai aperto.",
+  "연 뒤로 바뀐 것이 없습니다.",
+  "自打开以来没有任何更改。"
+ ],
+ "Make lighter": [
+  "Heller machen",
+  "Éclaircir",
+  "Aclarar",
+  "Сделать светлее",
+  "Clarear",
+  "Schiarisci",
+  "더 밝게",
+  "调亮"
+ ],
+ "Make darker": [
+  "Dunkler machen",
+  "Assombrir",
+  "Oscurecer",
+  "Сделать темнее",
+  "Escurecer",
+  "Scurisci",
+  "더 어둡게",
+  "调暗"
+ ],
+ "Match these to my accent": [
+  "An meine Akzentfarbe anpassen",
+  "Assortir à mon accent",
+  "Combinar con mi acento",
+  "Подобрать под мой акцент",
+  "Combinar com meu destaque",
+  "Abbina al mio accento",
+  "내 강조색에 맞추기",
+  "按我的强调色搭配"
+ ],
+ "From my class color": [
+  "Aus meiner Klassenfarbe",
+  "D'après ma couleur de classe",
+  "Desde mi color de clase",
+  "Из цвета моего класса",
+  "Da cor da minha classe",
+  "Dal colore della mia classe",
+  "내 직업 색상으로",
+  "用我的职业颜色"
+ ],
+ "The panel and the rim a step lighter. A readable theme stays readable: a dark one, made lighter often enough, turns into a light one.": [
+  "Fläche und Rand eine Stufe heller. Ein lesbares Theme bleibt lesbar: Ein dunkles wird, oft genug aufgehellt, zu einem hellen.",
+  "Le panneau et la bordure un cran plus clairs. Un thème lisible le reste : un thème sombre, éclairci assez souvent, devient clair.",
+  "El panel y el borde un paso más claros. Un tema legible sigue siéndolo: uno oscuro, aclarado lo suficiente, se vuelve claro.",
+  "Панель и кайма на шаг светлее. Читаемая тема остаётся читаемой: тёмная, если осветлять её достаточно долго, становится светлой.",
+  "O painel e a borda um passo mais claros. Um tema legível continua legível: um escuro, clareado vezes suficientes, vira um claro.",
+  "Il pannello e il bordo un passo più chiari. Un tema leggibile resta leggibile: uno scuro, schiarito abbastanza volte, diventa chiaro.",
+  "패널과 테두리를 한 단계 밝게 합니다. 읽기 쉬운 테마는 그대로 읽기 쉽습니다. 어두운 테마를 계속 밝게 하면 밝은 테마가 됩니다.",
+  "面板和边框调亮一级。易读的主题保持易读：深色主题调亮足够多次后会变成浅色主题。"
+ ],
+ "The panel and the rim a step darker. A readable theme stays readable.": [
+  "Fläche und Rand eine Stufe dunkler. Ein lesbares Theme bleibt lesbar.",
+  "Le panneau et la bordure un cran plus sombres. Un thème lisible le reste.",
+  "El panel y el borde un paso más oscuros. Un tema legible sigue siéndolo.",
+  "Панель и кайма на шаг темнее. Читаемая тема остаётся читаемой.",
+  "O painel e a borda um passo mais escuros. Um tema legível continua legível.",
+  "Il pannello e il bordo un passo più scuri. Un tema leggibile resta leggibile.",
+  "패널과 테두리를 한 단계 어둡게 합니다. 읽기 쉬운 테마는 그대로 읽기 쉽습니다.",
+  "面板和边框调暗一级。易读的主题保持易读。"
+ ],
+ "Makes a panel and a rim that go with your accent color: a whole palette from one color.": [
+  "Erstellt Fläche und Rand passend zu deiner Akzentfarbe: eine ganze Palette aus einer Farbe.",
+  "Crée un panneau et une bordure assortis à ta couleur d'accent : toute une palette à partir d'une seule couleur.",
+  "Crea un panel y un borde que combinan con tu color de acento: toda una paleta a partir de un color.",
+  "Создаёт панель и кайму под твой цвет акцента: целая палитра из одного цвета.",
+  "Cria um painel e uma borda que combinam com sua cor de destaque: uma paleta inteira a partir de uma cor.",
+  "Crea un pannello e un bordo che si abbinano al tuo colore d'accento: un'intera tavolozza da un solo colore.",
+  "강조색에 어울리는 패널과 테두리를 만듭니다. 색 하나로 전체 팔레트를 만듭니다.",
+  "生成与你的强调色相配的面板和边框：一种颜色生成整套配色。"
+ ],
+ "Your class color as the accent, with a panel and a rim to match.": [
+  "Deine Klassenfarbe als Akzent, mit passender Fläche und passendem Rand.",
+  "Ta couleur de classe comme accent, avec un panneau et une bordure assortis.",
+  "Tu color de clase como acento, con un panel y un borde a juego.",
+  "Цвет твоего класса как акцент, с подходящими панелью и каймой.",
+  "A cor da sua classe como destaque, com painel e borda combinando.",
+  "Il colore della tua classe come accento, con pannello e bordo abbinati.",
+  "직업 색상을 강조색으로 쓰고, 어울리는 패널과 테두리를 만듭니다.",
+  "以你的职业颜色为强调色，并配上相称的面板和边框。"
+ ],
+ "Back to how this theme was when you opened it this session.": [
+  "Zurück zu dem Stand, den dieses Theme beim Öffnen in dieser Sitzung hatte.",
+  "Revient à l'état de ce thème quand tu l'as ouvert pendant cette session.",
+  "Vuelve a como estaba este tema cuando lo abriste en esta sesión.",
+  "Вернуть тему к тому, какой она была при открытии в этом сеансе.",
+  "Volta a como este tema estava quando você o abriu nesta sessão.",
+  "Torna a com'era questo tema quando l'hai aperto in questa sessione.",
+  "이번 접속에서 이 테마를 열었을 때 모습으로 되돌립니다.",
+  "恢复到本次游戏中你打开此主题时的样子。"
+ ],
+ "%s is locked. Unlock it, or save under another name.": [
+  "%s ist gesperrt. Entsperre es oder speichere unter einem anderen Namen.",
+  "%s est verrouillé. Déverrouille-le ou enregistre sous un autre nom.",
+  "%s está bloqueado. Desbloquéalo o guarda con otro nombre.",
+  "%s заблокирована. Разблокируй её или сохрани под другим именем.",
+  "%s está bloqueado. Desbloqueie ou salve com outro nome.",
+  "%s è bloccato. Sbloccalo o salva con un altro nome.",
+  "%s 테마는 잠겨 있습니다. 잠금을 풀거나 다른 이름으로 저장하세요.",
+  "%s 已锁定。请解锁，或用其他名称保存。"
+ ],
+ "A few words about it": [
+  "Ein paar Worte dazu",
+  "Quelques mots à son sujet",
+  "Unas palabras sobre él",
+  "Пара слов о теме",
+  "Algumas palavras sobre ele",
+  "Qualche parola a riguardo",
+  "짧은 설명",
+  "简短描述"
+ ],
+ "Tags, with commas between": [
+  "Schlagwörter, mit Kommas getrennt",
+  "Étiquettes, séparées par des virgules",
+  "Etiquetas, separadas por comas",
+  "Метки через запятую",
+  "Etiquetas, separadas por vírgulas",
+  "Etichette, separate da virgole",
+  "태그 (쉼표로 구분)",
+  "标签，用逗号分隔"
+ ],
+ "Give it a name and save it first.": [
+  "Gib ihm zuerst einen Namen und speichere es.",
+  "Donne-lui d'abord un nom et enregistre-le.",
+  "Primero ponle un nombre y guárdalo.",
+  "Сначала дай теме имя и сохрани её.",
+  "Primeiro dê um nome e salve.",
+  "Prima dagli un nome e salvalo.",
+  "먼저 이름을 정하고 저장하세요.",
+  "请先命名并保存。"
+ ],
+ "Copied as %s. Change it as you like.": [
+  "Als %s kopiert. Ändere es, wie du magst.",
+  "Copié sous le nom %s. Modifie-le comme tu veux.",
+  "Copiado como %s. Cámbialo como quieras.",
+  "Скопировано как %s. Меняй как хочешь.",
+  "Copiado como %s. Altere como quiser.",
+  "Copiato come %s. Modificalo come vuoi.",
+  "%s(으)로 복사했습니다. 마음대로 바꾸세요.",
+  "已复制为 %s。随意修改吧。"
+ ],
+ "Duplicate this theme": [
+  "Dieses Theme duplizieren",
+  "Dupliquer ce thème",
+  "Duplicar este tema",
+  "Дублировать эту тему",
+  "Duplicar este tema",
+  "Duplica questo tema",
+  "이 테마 복제",
+  "复制此主题"
+ ],
+ "Only a theme you saved can be locked.": [
+  "Nur ein Theme, das du gespeichert hast, lässt sich sperren.",
+  "Seul un thème que tu as enregistré peut être verrouillé.",
+  "Solo se puede bloquear un tema que hayas guardado.",
+  "Заблокировать можно только сохранённую тобой тему.",
+  "Só um tema que você salvou pode ser bloqueado.",
+  "Solo un tema che hai salvato può essere bloccato.",
+  "저장한 테마만 잠글 수 있습니다.",
+  "只有你保存过的主题才能锁定。"
+ ],
+ "Locked: nothing changes it until you unlock it.": [
+  "Gesperrt: Nichts ändert es, bis du es entsperrst.",
+  "Verrouillé : rien ne le modifie tant que tu ne le déverrouilles pas.",
+  "Bloqueado: nada lo cambia hasta que lo desbloquees.",
+  "Заблокировано: ничто не изменит тему, пока не разблокируешь.",
+  "Bloqueado: nada o altera até você desbloquear.",
+  "Bloccato: niente lo modifica finché non lo sblocchi.",
+  "잠금: 잠금을 풀 때까지 아무것도 바뀌지 않습니다.",
+  "已锁定：解锁前不会有任何更改。"
+ ],
+ "Unlocked.": [
+  "Entsperrt.",
+  "Déverrouillé.",
+  "Desbloqueado.",
+  "Разблокировано.",
+  "Desbloqueado.",
+  "Sbloccato.",
+  "잠금을 풀었습니다.",
+  "已解锁。"
+ ],
+ "Lock": [
+  "Sperren",
+  "Verrouiller",
+  "Bloquear",
+  "Заблокировать",
+  "Bloquear",
+  "Blocca",
+  "잠금",
+  "锁定"
+ ],
+ "Unlock": [
+  "Entsperren",
+  "Déverrouiller",
+  "Desbloquear",
+  "Разблокировать",
+  "Desbloquear",
+  "Sblocca",
+  "잠금 해제",
+  "解锁"
+ ],
+ "By %s": [
+  "Von %s",
+  "Par %s",
+  "Por %s",
+  "Автор: %s",
+  "Por %s",
+  "Di %s",
+  "제작: %s",
+  "作者：%s"
+ ],
+ "version %d": [
+  "Version %d",
+  "version %d",
+  "versión %d",
+  "версия %d",
+  "versão %d",
+  "versione %d",
+  "버전 %d",
+  "版本 %d"
+ ],
+ "locked": [
+  "gesperrt",
+  "verrouillé",
+  "bloqueado",
+  "заблокировано",
+  "bloqueado",
+  "bloccato",
+  "잠김",
+  "已锁定"
+ ],
+ "Easy to read: words %s:1, rim %s:1.": [
+  "Gut lesbar: Text %s:1, Rand %s:1.",
+  "Facile à lire : texte %s:1, bordure %s:1.",
+  "Fácil de leer: texto %s:1, borde %s:1.",
+  "Легко читать: текст %s:1, кайма %s:1.",
+  "Fácil de ler: texto %s:1, borda %s:1.",
+  "Facile da leggere: testo %s:1, bordo %s:1.",
+  "읽기 쉬움: 글자 %s:1, 테두리 %s:1.",
+  "易于阅读：文字 %s:1，边框 %s:1。"
+ ],
+ "the words (%s:1, needs %s:1)": [
+  "der Text (%s:1, nötig %s:1)",
+  "le texte (%s:1, il faut %s:1)",
+  "el texto (%s:1, necesita %s:1)",
+  "текст (%s:1, нужно %s:1)",
+  "o texto (%s:1, precisa de %s:1)",
+  "il testo (%s:1, serve %s:1)",
+  "글자 (%s:1, 필요 %s:1)",
+  "文字（%s:1，需要 %s:1）"
+ ],
+ "the quieter words (%s:1, needs %s:1)": [
+  "der leisere Text (%s:1, nötig %s:1)",
+  "le texte discret (%s:1, il faut %s:1)",
+  "el texto tenue (%s:1, necesita %s:1)",
+  "приглушённый текст (%s:1, нужно %s:1)",
+  "o texto discreto (%s:1, precisa de %s:1)",
+  "il testo attenuato (%s:1, serve %s:1)",
+  "흐린 글자 (%s:1, 필요 %s:1)",
+  "次要文字（%s:1，需要 %s:1）"
+ ],
+ "the rim (%s:1, needs %s:1)": [
+  "der Rand (%s:1, nötig %s:1)",
+  "la bordure (%s:1, il faut %s:1)",
+  "el borde (%s:1, necesita %s:1)",
+  "кайма (%s:1, нужно %s:1)",
+  "a borda (%s:1, precisa de %s:1)",
+  "il bordo (%s:1, serve %s:1)",
+  "테두리 (%s:1, 필요 %s:1)",
+  "边框（%s:1，需要 %s:1）"
+ ],
+ "Hard to see on this panel: %s.": [
+  "Auf dieser Fläche schwer zu erkennen: %s.",
+  "Difficile à voir sur ce panneau : %s.",
+  "Difícil de ver en este panel: %s.",
+  "Плохо видно на этой панели: %s.",
+  "Difícil de ver neste painel: %s.",
+  "Difficile da vedere su questo pannello: %s.",
+  "이 패널에서 잘 안 보임: %s.",
+  "在此面板上不易看清：%s。"
+ ],
+ "new": [
+  "neu",
+  "nouveau",
+  "nuevo",
+  "новая",
+  "novo",
+  "nuovo",
+  "신규",
+  "新"
+ ]
+}

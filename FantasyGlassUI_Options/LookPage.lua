@@ -675,25 +675,43 @@ local function BuildLook(page)
         local t = ns.themes[ns.db.theme]
         if t and t.custom then return ns.db.customThemes[t.customName], t.customName end
         local ar, ag, ab = ns:AccentColor(ns.db.accent or "AZURE")
+        ns.themeOpened["*"] = nil                            -- (14.0: a new start, so "Reset" comes back to here)
         ns:SaveCustomTheme("*", { panel = { th.bg[1], th.bg[2], th.bg[3] }, rim = { th.border[1], th.border[2], th.border[3] }, accent = { ar, ag, ab },
                                   style = ns.style })       -- starts in the family you are looking at
         ns.db.theme, ns.db.accent = "U:*", "CUSTOM"
         return ns.db.customThemes["*"], "*"
     end
+    -- (14.0) A locked theme of yours takes no changes: say so where the hints go.
+    local function Locked()
+        local t = ns.themes[ns.db.theme]
+        if t and t.custom and ns:ThemeLocked(t.customName) then
+            msg:SetText("|cffffd100" .. ns:Tr("This theme is locked. Unlock it to change it.") .. "|r")
+            return true
+        end
+        return false
+    end
+    -- (14.0) Every change to the theme being made goes through here: fn(def) changes the definition, or
+    -- returns a new one whose colors are taken. quiet: only words changed, nothing to repaint.
+    local function Edit(fn, quiet)
+        if Locked() then return false end
+        local t = ns.themes[ns.db.theme]
+        local _, name = Work()
+        if not ns:ThemeChange(name, fn) then return false end
+        if quiet and t and t.custom then Refresh() else Changed() end      -- (a built-in theme just became your unsaved one: that shows)
+        return true
+    end
     local function SetPart(part, r, g, b)
-        local def = Work()
-        def[part] = { r, g, b }
-        if part == "accent" then ns.db.accent = "CUSTOM" end
-        Changed()
+        return Edit(function(def)
+            def[part] = { r, g, b }
+            if part == "accent" then ns.db.accent = "CUSTOM" end
+        end)
     end
     page.SetPart = SetPart                                   -- (also lets the editor be driven without the color wheel)
 
     -- glass or fantasy: the two families draw their panels differently (see-through panes with soft
     -- shadows, or solid panels with rims, grain and corner ornaments)
     local function SetStyle(style)
-        local def = Work()
-        def.style = (style == "FANTASY" or style == "CELESTIAL") and style or "GLASS"
-        Changed()
+        return Edit(function(def) def.style = (style == "FANTASY" or style == "CELESTIAL") and style or "GLASS" end)
     end
     page.SetStyle = SetStyle
     local styleButtons = {}
@@ -716,6 +734,7 @@ local function BuildLook(page)
     local partButtons = {}
     for i, def in ipairs({ { "panel", "Panel color" }, { "rim", "Rim color" }, { "accent", "Accent color" } }) do
         local b = ns:CreateButton(page, def[2], 150, 24, function()
+            if Locked() then return end
             local d = Work()
             local c = d[def[1]]
             if not PickColor(c[1], c[2], c[3], function(r, g, bl) SetPart(def[1], r, g, bl) end) then
@@ -732,19 +751,103 @@ local function BuildLook(page)
         partButtons[def[1]] = b
     end
 
+    -- (14.0) Can it be read? One line that follows every change of color, and a button for the smallest
+    -- change that makes it readable (the sums are ns:ThemeDefProblems, the same as the built-in themes' test).
+    local warn = page:CreateFontString(nil, "OVERLAY")
+    ns:Font(warn, 11)
+    warn:SetPoint("TOPLEFT", 0, EY - 64)
+    warn:SetWidth(620)
+    warn:SetJustifyH("LEFT")
+    if warn.SetWordWrap then warn:SetWordWrap(false) end
+    ns:Paint(warn, "SetTextColor", "faint")
+    local function Fix()
+        if not Edit(function(def) return (ns:ThemeDefFix(def)) end) then return false end
+        msg:SetText(ns:SignalHex("good") .. ns:Tr("The colors moved just far enough to be easy to read.") .. "|r")
+        return true
+    end
+    page.Fix = Fix
+    local fix = ns:CreateButton(page, "Fix it", 100, 22, Fix)
+    fix:SetPoint("TOPLEFT", 636, EY - 59)
+    fix:Hide()
+
+    -- (14.0) lighter, darker, a palette from the accent or from your class color, and back to how it was
+    local function Shade(way)
+        return Edit(function(def) return ns:ThemeDefShade(def, way) end)
+    end
+    local function Match(accent)                             -- the panel and the rim from one color: the accent on screen, or the one given
+        if not accent then
+            local r, g, b = ns:AccentColor(ns.db.accent or "AZURE")
+            accent = { r, g, b }
+        end
+        return Edit(function(def)
+            ns.db.accent = "CUSTOM"
+            return ns:ThemeDefFromAccent(accent, def.style, ns.ThemeDefPale(def))
+        end)
+    end
+    local function FromClass()
+        local accent = ns:ClassAccent()
+        if not accent then
+            msg:SetText("|cffffd100" .. ns:Tr("The game has not said your class color yet.") .. "|r")
+            return false
+        end
+        return Match(accent)
+    end
+    local function Reset()
+        if Locked() then return false end
+        local t = ns.themes[ns.db.theme]
+        if t and t.custom and ns:ThemeReset(t.customName) then
+            msg:SetText(ns:SignalHex("good") .. ns:Tr("Back to how it was when you opened it.") .. "|r")
+            Changed()
+            return true
+        end
+        msg:SetText(ns:Tr("Nothing has changed since you opened it."))
+        return false
+    end
+    page.Shade, page.Match, page.FromClass, page.Reset = Shade, Match, FromClass, Reset
+    local toolX = 0
+    local function Tool(label, w, fn, tip)
+        local b = ns:CreateButton(page, label, w, 24, fn)
+        b:SetPoint("TOPLEFT", toolX, EY - 88)
+        toolX = toolX + w + 6
+        b:HookScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            GameTooltip:AddLine(ns:Tr(label))
+            GameTooltip:AddLine(ns:Tr(tip), 1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        b:HookScript("OnLeave", function() GameTooltip:Hide() end)
+        return b
+    end
+    Tool("Make lighter", 112, function() Shade(1) end, "The panel and the rim a step lighter. A readable theme stays readable: a dark one, made lighter often enough, turns into a light one.")
+    Tool("Make darker", 112, function() Shade(-1) end, "The panel and the rim a step darker. A readable theme stays readable.")
+    Tool("Match these to my accent", 196, function() Match() end, "Makes a panel and a rim that go with your accent color: a whole palette from one color.")
+    Tool("From my class color", 164, function() FromClass() end, "Your class color as the accent, with a panel and a rim to match.")
+    local reset = Tool("Reset", 86, function() Reset() end, "Back to how this theme was when you opened it this session.")
+
     local nameBox = ns:CreateEditBox(page, 330, 24, "Name for your theme, or a theme string to import")
-    nameBox:SetPoint("TOPLEFT", 0, EY - 60)
+    nameBox:SetPoint("TOPLEFT", 0, EY - 120)
+    local SaveWords                                          -- (the words typed below are taken with a save)
     local function Save()
         local name = nameBox:GetText()
         name = type(name) == "string" and strtrim(name):sub(1, 24) or ""
+        local now = ns.themes[ns.db.theme]
+        if name == "" and now and now.custom and now.customName ~= "*" then name = now.customName end    -- (14.0) no new name: saved under its own
         if name == "" or name == "*" or name:find("[|:]") then
             msg:SetText(ns:SignalHex("bad") .. ns:Tr("Type a name for the theme first (letters and numbers).") .. "|r")
             return false
         end
+        if ns:ThemeLocked(name) then                         -- (14.0)
+            msg:SetText("|cffffd100" .. format(ns:Tr("%s is locked. Unlock it, or save under another name."), name) .. "|r")
+            return false
+        end
+        if SaveWords then SaveWords() end
         local def, was = Work()
-        ns.db.theme = ns:SaveCustomTheme(name, { panel = def.panel, rim = def.rim, accent = def.accent, style = def.style })
+        local old = ns.db.customThemes[name]
+        ns.db.theme = ns:SaveCustomTheme(name, { panel = def.panel, rim = def.rim, accent = def.accent, style = def.style,
+            desc = def.desc, author = def.author, tags = def.tags,
+            rev = old and ((old.rev or 1) + 1) or 1 })       -- (14.0: its words go along, and saving over a theme counts its version up)
         ns.db.accent = "CUSTOM"
-        if was == "*" then ns:DeleteCustomTheme("*") end
+        if was == "*" then ns:DeleteCustomTheme("*"); ns.themeOpened["*"] = nil end
         nameBox:SetText("")
         msg:SetText(ns:SignalHex("good") .. format(ns:Tr("Saved as %s."), name) .. "|r")
         Changed()
@@ -755,7 +858,9 @@ local function BuildLook(page)
     save:SetPoint("LEFT", nameBox, "RIGHT", 10, 0)
     local DeleteTheme = ns:ConfirmClick(function()
         local t = ns.themes[ns.db.theme]
+        if not (t and t.custom) or Locked() then return end
         ns:DeleteCustomTheme(t.customName)
+        ns.themeOpened[t.customName] = nil
         ns.db.theme, ns.db.accent = "SMOKE", "AZURE"
         msg:SetText(ns:Tr("Theme deleted."))
         Changed()
@@ -766,6 +871,7 @@ local function BuildLook(page)
             msg:SetText("|cffffd100" .. ns:Tr("Only themes you made can be deleted.") .. "|r")
             return
         end
+        if Locked() then return end
         return DeleteTheme(self, ...)
     end)
     delete:SetPoint("LEFT", save, "RIGHT", 10, 0)
@@ -792,6 +898,165 @@ local function BuildLook(page)
     import:SetPoint("LEFT", export, "RIGHT", 6, 0)
     if nameBox.SetMaxLetters then nameBox:SetMaxLetters(0) end
 
+    -- (14.0) A few words about the theme, who made it, and tags: kept in the theme and in its share code.
+    local function NowDef()
+        local t = ns.themes[ns.db.theme]
+        if t and t.custom then return ns.db.customThemes[t.customName], t.customName end
+    end
+    local function SetWords(field, text)
+        if type(text) ~= "string" or not (field == "desc" or field == "author" or field == "tags") then return false end
+        local cur = NowDef()
+        local new
+        if field == "tags" then
+            new = ns.ThemeTagsFromText(text)
+            if ns.ThemeTagsText({ tags = new }) == ns.ThemeTagsText(cur) then return false end
+        else
+            new = ns.CleanThemeWords(text, field == "desc" and 80 or 24)
+            if new == (cur and cur[field]) then return false end
+        end
+        return Edit(function(def) def[field] = new end, true)
+    end
+    page.SetWords = SetWords
+    local wordBoxes = {}
+    for _, def in ipairs({ { "desc", 330, 0, "A few words about it" }, { "author", 150, 340, "Made by" }, { "tags", 236, 500, "Tags, with commas between" } }) do
+        local box = ns:CreateEditBox(page, def[2], 24, def[4])
+        box:SetPoint("TOPLEFT", def[3], EY - 152)
+        if box.SetMaxLetters then box:SetMaxLetters(def[1] == "author" and 24 or 80) end
+        box:HookScript("OnEditFocusLost", function(self) SetWords(def[1], self:GetText()) end)
+        wordBoxes[def[1]] = box
+    end
+    SaveWords = function()
+        for field, box in pairs(wordBoxes) do
+            if rawget(box, "suiTyped") then SetWords(field, box:GetText()) end
+        end
+    end
+    for _, box in pairs(wordBoxes) do
+        box:HookScript("OnTextChanged", function(self, user) if user then self.suiTyped = true end end)
+    end
+    -- (14.0) a copy of the theme in use to change as you like (a built-in one too), and a lock
+    local function Duplicate()
+        local t = ns.themes[ns.db.theme or "SMOKE"]
+        if t and t.custom and t.customName == "*" then
+            msg:SetText("|cffffd100" .. ns:Tr("Give it a name and save it first.") .. "|r")
+            return false
+        end
+        local key, name = ns:DuplicateTheme(ns.db.theme or "SMOKE")
+        if not key then return false end
+        if ns:UseTheme(key, "CUSTOM") == false then O.frame.note:Show() end
+        msg:SetText(ns:SignalHex("good") .. format(ns:Tr("Copied as %s. Change it as you like."), name) .. "|r")
+        Refresh()
+        return key
+    end
+    page.Duplicate = Duplicate
+    local duplicate = ns:CreateButton(page, "Duplicate this theme", 170, 24, function() Duplicate() end)
+    duplicate:SetPoint("TOPLEFT", 0, EY - 184)
+    local function ToggleLock()
+        local def, name = NowDef()
+        if not def or name == "*" then
+            msg:SetText("|cffffd100" .. ns:Tr("Only a theme you saved can be locked.") .. "|r")
+            return false
+        end
+        ns:SetThemeLocked(name, not def.locked)
+        msg:SetText(ns:Tr(ns:ThemeLocked(name) and "Locked: nothing changes it until you unlock it." or "Unlocked."))
+        Refresh()
+        return true
+    end
+    page.ToggleLock = ToggleLock
+    local lock = ns:CreateButton(page, "Lock", 110, 24, function() ToggleLock() end)
+    lock:SetPoint("LEFT", duplicate, "RIGHT", 6, 0)
+    local credit = page:CreateFontString(nil, "OVERLAY")
+    ns:Font(credit, 11)
+    credit:SetPoint("LEFT", lock, "RIGHT", 12, 0)
+    credit:SetWidth(430)
+    credit:SetJustifyH("LEFT")
+    if credit.SetWordWrap then credit:SetWordWrap(false) end
+    ns:Paint(credit, "SetTextColor", "faint")
+    -- what the theme says of itself, in one line: "By Dusty  ·  version 3  ·  dark, warm  ·  locked"
+    function page.Credit(def)
+        local parts = {}
+        if type(def) ~= "table" then return "" end
+        if def.author then parts[#parts + 1] = format(ns:Tr("By %s"), def.author) end
+        if def.rev and def.rev > 1 then parts[#parts + 1] = format(ns:Tr("version %d"), def.rev) end
+        if def.tags then parts[#parts + 1] = ns.ThemeTagsText(def) end
+        if def.locked then parts[#parts + 1] = ns:Tr("locked") end
+        return table.concat(parts, "  ·  ")
+    end
+    -- the line that says whether it can be read; returns the text and whether something is wrong
+    function page.Readable(def)
+        if type(def) ~= "table" then return "", false end
+        local problems = ns:ThemeDefProblems(def)
+        local t = ns.ThemeFromDef("?", ns:CleanThemeDef(def))
+        if #problems == 0 then
+            return format(ns:Tr("Easy to read: words %s:1, rim %s:1."), format("%.1f", ns.ThemeContrast(t.text, t.bg)), format("%.1f", ns.ThemeContrast(t.border, t.bg))), false
+        end
+        local WHAT = { text = "the words (%s:1, needs %s:1)", dim = "the quieter words (%s:1, needs %s:1)", border = "the rim (%s:1, needs %s:1)" }
+        local parts = {}
+        for _, p in ipairs(problems) do parts[#parts + 1] = format(ns:Tr(WHAT[p.kind]), format("%.1f", p.ratio), tostring(p.need)) end
+        return format(ns:Tr("Hard to see on this panel: %s."), table.concat(parts, ", ")), true
+    end
+
+    -- (14.0) The picker, from outside: "new" on the tiles of themes that came with this version, and its
+    -- search also finds your own themes by description, author and tag (and "new" finds the new ones).
+    local draw0, matches0 = picker.Draw, picker.Matches
+    function picker.Draw()
+        draw0()
+        local count = 0
+        for i, key in ipairs(picker.list) do
+            local b = picker.tiles[i]
+            local on = b and ns:IsNewTheme(key) or false
+            local badge = b and rawget(b, "newBadge")
+            if on and not badge then
+                badge = CreateFrame("Frame", nil, b)
+                badge:SetSize(30, 13)
+                badge:SetPoint("TOPLEFT", b.swatch, "TOPLEFT", -3, 3)
+                if badge.SetFrameLevel and b.swatch.GetFrameLevel then badge:SetFrameLevel((tonumber(b.swatch:GetFrameLevel()) or 1) + 2) end
+                badge.plate = badge:CreateTexture(nil, "BACKGROUND")
+                badge.plate:SetTexture(ns.FLAT)
+                badge.plate:SetAllPoints()
+                badge.plate:SetVertexColor(0, 0, 0, 0.78)
+                badge.text = badge:CreateFontString(nil, "OVERLAY")
+                ns:Font(badge.text, 9)
+                badge.text:SetPoint("CENTER", 0, 0)
+                badge.text:SetTextColor(1, 0.82, 0.25)
+                b.newBadge = badge
+            end
+            if badge then
+                if on then
+                    badge.text:SetText(ns:Tr("new"))
+                    if badge.text.GetStringWidth then
+                        local w = badge.text:GetStringWidth()
+                        if type(w) == "number" and not ns:IsSecret(w) and w > 0 then badge:SetWidth(math.max(24, w + 8)) end
+                    end
+                end
+                badge:SetShown(on)
+            end
+            if b then b.isNew = on end
+            if on then count = count + 1 end
+        end
+        picker.newCount = count
+    end
+    function picker.Matches(text)
+        local out = matches0(text)
+        local words = {}
+        for w in tostring(text or ""):lower():gmatch("%S+") do words[#words + 1] = w end
+        if #words == 0 then return out end
+        local have = {}
+        for _, key in ipairs(out) do have[key] = true end
+        local newWord = #words == 1 and (words[1] == "new" or words[1] == ns:Tr("new"):lower())
+        for _, key in ipairs(ns.themeOrder) do
+            local t = ns.themes[key]
+            local d = t and type(t.custom) == "table" and t.custom or nil
+            local hit = newWord and ns:IsNewTheme(key)
+            if d and not hit then
+                local hay = (tostring(t.name) .. "\n" .. (d.desc or "") .. "\n" .. (d.author or "") .. "\n" .. ns.ThemeTagsText(d)):lower()
+                hit = true
+                for _, w in ipairs(words) do if not hay:find(w, 1, true) then hit = false; break end end
+            end
+            if hit and not have[key] then out[#out + 1] = key; have[key] = true end
+        end
+        return out
+    end
+
     Refresh = function()
         ns:RegisterCustomThemes()
         picker.Sync()
@@ -811,11 +1076,26 @@ local function BuildLook(page)
         for part, b in pairs(partButtons) do b.chip:SetVertexColor(now[part][1], now[part][2], now[part][3], 1) end
         local family = def and def.style or ns.style
         for key, b in pairs(styleButtons) do Mark(b, key == family) end
+        -- (14.0) can it be read, its words, its lock
+        local line, bad = page.Readable(def)
+        page.readableText, page.readableBad = line, bad
+        warn:SetText(bad and ("|cffffd100" .. line .. "|r") or line)
+        fix:SetShown(bad)
+        for field, box in pairs(wordBoxes) do
+            if not (box.HasFocus and box:HasFocus()) then
+                box.suiTyped = nil
+                box:SetText(field == "tags" and ns.ThemeTagsText(def) or (def and def[field]) or "")
+            end
+        end
+        local name = t and t.custom and t.customName
+        lock.text:SetText(ns:Tr((name and ns:ThemeLocked(name)) and "Unlock" or "Lock"))
+        reset:SetAlpha((name and ns:ThemeChanged(name)) and 1 or 0.55)       -- (dimmed while there is nothing to go back to)
+        credit:SetText(page.Credit(def))
     end
     -- Portraits and class colors: what the portraits show, and each class's own color (this used to be
     -- the Class Colors tab, and the portrait choice was a section of its own).
     -- Theme by place: a theme for cities, dungeons, raids and everywhere else (see Journey.lua)
-    local TY = EY - 60 - 24 - 16
+    local TY = EY - 184 - 24 - 16                            -- (14.0: under the maker's six rows)
     Header(page, "Theme by place", 0, TY, { sub = true })
     local tbp = ns:CreateCheckbox(page, "Switch by itself as I travel", ns.db.themeByPlace, function(v)
         ns.db.themeByPlace = v
