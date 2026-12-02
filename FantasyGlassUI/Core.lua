@@ -880,15 +880,15 @@ ns.themes = {
     PORCELAIN = { name = "Glass: Porcelain (white glaze, cobalt)", style = "GLASS", accent = "MIDNIGHT",
         bg = { 0.925, 0.935, 0.95 }, border = { 0.36, 0.44, 0.62 }, rim = { 0.55, 0.6, 0.7 },
         grain = { 1, 1, 1, 0 }, light = { 1, 1, 1 }, plate = { 0.84, 0.86, 0.9 },
-        text = { 0.07, 0.09, 0.15 }, dim = { 0.25, 0.29, 0.38 }, faint = { 0.4, 0.44, 0.52 }, btn = { 0.08, 0.1, 0.18 } },
+        text = { 0.07, 0.09, 0.15 }, dim = { 0.25, 0.29, 0.38 }, faint = { 0.38, 0.418, 0.494 }, btn = { 0.08, 0.1, 0.18 } },
     LINEN = { name = "Glass: Linen (warm white, bronze)", style = "GLASS", accent = "BRONZE",
         bg = { 0.95, 0.925, 0.88 }, border = { 0.55, 0.44, 0.3 }, rim = { 0.7, 0.62, 0.5 },
         grain = { 1, 1, 1, 0 }, light = { 1, 1, 0.97 }, plate = { 0.88, 0.85, 0.79 },
-        text = { 0.14, 0.11, 0.07 }, dim = { 0.34, 0.29, 0.22 }, faint = { 0.48, 0.43, 0.35 }, btn = { 0.16, 0.12, 0.08 } },
+        text = { 0.14, 0.11, 0.07 }, dim = { 0.34, 0.29, 0.22 }, faint = { 0.454, 0.406, 0.331 }, btn = { 0.16, 0.12, 0.08 } },
     MORNINGMIST = { name = "Glass: Morning Mist (pale sea gray, teal)", style = "GLASS", accent = "TEAL",
         bg = { 0.88, 0.92, 0.91 }, border = { 0.33, 0.5, 0.49 }, rim = { 0.55, 0.66, 0.65 },
         grain = { 1, 1, 1, 0 }, light = { 1, 1, 1 }, plate = { 0.8, 0.85, 0.84 },
-        text = { 0.06, 0.12, 0.12 }, dim = { 0.22, 0.32, 0.32 }, faint = { 0.37, 0.46, 0.46 }, btn = { 0.07, 0.14, 0.14 } },
+        text = { 0.06, 0.12, 0.12 }, dim = { 0.213, 0.31, 0.31 }, faint = { 0.335, 0.416, 0.416 }, btn = { 0.07, 0.14, 0.14 } },
     GCLASS   = { name = "Glass: your class color", style = "GLASS", accent = "CLASS" },      -- built at login
 
     WARM   = { name = "Fantasy: Warm (tavern leather)", accent = "GOLD",
@@ -1117,15 +1117,15 @@ ns.themes = {
     PARCHMENT = { name = "Fantasy: Parchment (ink on vellum)", accent = "CRIMSON",
         bg = { 0.93, 0.88, 0.76 }, border = { 0.45, 0.33, 0.2 }, rim = { 0.55, 0.45, 0.32 },
         grain = { 0.55, 0.42, 0.25, 0.12 }, light = { 1, 0.97, 0.88 }, plate = { 0.85, 0.79, 0.65 },
-        text = { 0.16, 0.11, 0.06 }, dim = { 0.36, 0.28, 0.18 }, faint = { 0.5, 0.42, 0.3 }, btn = { 0.2, 0.13, 0.06 } },
+        text = { 0.16, 0.11, 0.06 }, dim = { 0.338, 0.263, 0.169 }, faint = { 0.445, 0.374, 0.267 }, btn = { 0.2, 0.13, 0.06 } },
     BIRCHWOOD = { name = "Fantasy: Birchwood (pale wood, leaf green)", accent = "EMERALD",
         bg = { 0.88, 0.87, 0.8 }, border = { 0.38, 0.42, 0.28 }, rim = { 0.5, 0.5, 0.4 },
         grain = { 0.45, 0.42, 0.3, 0.12 }, light = { 1, 1, 0.92 }, plate = { 0.8, 0.79, 0.7 },
-        text = { 0.1, 0.12, 0.07 }, dim = { 0.28, 0.31, 0.22 }, faint = { 0.42, 0.45, 0.35 }, btn = { 0.12, 0.15, 0.08 } },
+        text = { 0.1, 0.12, 0.07 }, dim = { 0.251, 0.277, 0.197 }, faint = { 0.359, 0.385, 0.299 }, btn = { 0.12, 0.15, 0.08 } },
     MARBLEHALL = { name = "Fantasy: Marble Hall (white stone, royal blue)", accent = "INDIGO",
         bg = { 0.89, 0.89, 0.9 }, border = { 0.42, 0.42, 0.48 }, rim = { 0.55, 0.55, 0.6 },
         grain = { 0.5, 0.5, 0.55, 0.12 }, light = { 1, 1, 1 }, plate = { 0.8, 0.8, 0.82 },
-        text = { 0.08, 0.08, 0.12 }, dim = { 0.27, 0.27, 0.33 }, faint = { 0.42, 0.42, 0.48 }, btn = { 0.1, 0.1, 0.16 } },
+        text = { 0.08, 0.08, 0.12 }, dim = { 0.27, 0.27, 0.33 }, faint = { 0.384, 0.384, 0.439 }, btn = { 0.1, 0.1, 0.16 } },
     CLASS  = { name = "Fantasy: Class (your class color)", accent = "CLASS" },      -- built from your class color at login
     -- Celestial (11.11, in place of Runic): a night sky deepening toward the top with a horizon glow
     -- at its foot, sparse stars and a faint Milky Way, one fine line round each panel, and on large
@@ -1405,11 +1405,11 @@ ns.themes = {
     C_DAYBREAK = { name = "Celestial: Daybreak (pale dawn sky, rose sun)", style = "CELESTIAL", accent = "CORAL",
         bg = { 0.95, 0.89, 0.87 }, border = { 0.6, 0.4, 0.42 }, rim = { 0.7, 0.55, 0.56 },
         grain = { 1, 1, 1, 0 }, light = { 1, 0.86, 0.8 }, plate = { 0.88, 0.8, 0.79 },
-        text = { 0.15, 0.08, 0.1 }, dim = { 0.36, 0.25, 0.28 }, faint = { 0.5, 0.38, 0.4 }, btn = { 0.18, 0.09, 0.11 } },
+        text = { 0.15, 0.08, 0.1 }, dim = { 0.36, 0.25, 0.28 }, faint = { 0.482, 0.367, 0.386 }, btn = { 0.18, 0.09, 0.11 } },
     C_DAYMOON = { name = "Celestial: Day Moon (pale blue sky, lilac moon)", style = "CELESTIAL", accent = "VIOLET",
         bg = { 0.86, 0.9, 0.96 }, border = { 0.38, 0.46, 0.62 }, rim = { 0.55, 0.6, 0.72 },
         grain = { 1, 1, 1, 0 }, light = { 0.92, 0.9, 1 }, plate = { 0.77, 0.82, 0.9 },
-        text = { 0.06, 0.09, 0.16 }, dim = { 0.24, 0.29, 0.38 }, faint = { 0.39, 0.44, 0.54 }, btn = { 0.08, 0.1, 0.2 } },
+        text = { 0.06, 0.09, 0.16 }, dim = { 0.24, 0.29, 0.38 }, faint = { 0.349, 0.394, 0.483 }, btn = { 0.08, 0.1, 0.2 } },
     CCLASS = { name = "Celestial: your class color", style = "CELESTIAL", accent = "CLASS" },      -- built from your class color at login
 }
 -- Lettering styles. body / title are files in Media (left out = the game's own face).
