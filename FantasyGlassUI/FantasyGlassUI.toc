@@ -96,6 +96,7 @@ ChatBubbles.lua
 RaidTools.lua
 Toasts.lua
 SpeechNotes.lua
+BubbleNotesExtra.lua
 Captions.lua
 Access.lua
 WindowKeys.lua

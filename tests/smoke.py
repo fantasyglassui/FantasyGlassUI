@@ -12066,6 +12066,175 @@ try("14.0: Report a problem lists the bubble settings, and Speech notes has its 
     if text:find("secretname", 1, true) then error("a muted player's name is in the report") end
     for _, line in ipairs(lines) do if #line > 130 then error("a line too long to read") end end
 end)
+try("14.0: the last bubble switches: noisy ones off at first, each with its row under Chat bubbles", function()
+    local want = { bubbleGroupNotes = false, bubbleWhisperPeek = false, bubbleMyEmotes = false, bubbleChimes = false,
+                   bubbleRoleplay = false, bubbleVendorQuiet = true, bubbleOutline = false, bubbleSpeak = false }
+    for k, v in pairs(want) do
+        if ns.defaults[k] ~= v then error(k .. " should default to " .. tostring(v)) end
+    end
+    if not (ns.SoundPackOwn and ns.MEDIA) then error("no sound pack") end
+    local keep = ns.db.soundPack
+    ns.db.soundPack = true
+    local party, warn, name = ns.SoundPackOwn("party"), ns.SoundPackOwn("warn"), ns.SoundPackOwn("name")
+    ns.db.soundPack = false
+    local off = ns.SoundPackOwn("party")
+    ns.db.soundPack = keep
+    if not (party and party:find("_party.ogg", 1, true) and warn and warn:find("_warn.ogg", 1, true) and name and name:find("_name.ogg", 1, true)) then error("the three chimes are the pack's own sounds") end
+    if off then error("a chime with the sound pack off") end
+end)
+try("14.0: roleplay mode dims ((OOC)) and knows a line that is all out of character; merchants you opened speak quietly", function()
+    local out, all = ns.BubbleRoleplayText("Well met. ((brb, door))")
+    if all or not out:find("|cff8a8a8a((brb, door))|r", 1, true) or not out:find("Well met.", 1, true) then error("a line with an OOC part: " .. tostring(out)) end
+    local _, whole = ns.BubbleRoleplayText("((lag, sorry))  ")
+    if not whole then error("a line that is all OOC") end
+    local same, none = ns.BubbleRoleplayText("Just words (here)")
+    if same ~= "Just words (here)" or none then error("single brackets are not OOC") end
+    local keepOn, keepList, keepQuiet = ns.db.bubbleRoleplay, ns.db.bubbleVendorNames, ns.db.bubbleVendorQuiet
+    local ok, err = pcall(function()
+        ns.db.bubbleRoleplay = false
+        if ns.BubbleRoleplayOn() then error("roleplay mode is one switch") end
+        ns.db.bubbleRoleplay = true
+        if not ns.BubbleRoleplayOn() then error("roleplay mode on") end
+        ns.db.bubbleVendorNames, ns.db.bubbleVendorQuiet = nil, true
+        if ns.BubbleIsVendor("Harlan Sweete") then error("a merchant never opened") end
+        ns.BubbleRememberVendor("Harlan Sweete")
+        if not ns.BubbleIsVendor("Harlan Sweete") then error("a merchant you opened") end
+        for i = 1, 230 do ns.BubbleRememberVendor("Vendor" .. i) end
+        if #ns.db.bubbleVendorNames ~= 200 or ns.BubbleIsVendor("Harlan Sweete") or not ns.BubbleIsVendor("Vendor230") then error("two hundred kept, the newest") end
+        ns.db.bubbleVendorQuiet = false
+        if ns.BubbleIsVendor("Vendor230") then error("the switch off") end
+    end)
+    ns.db.bubbleRoleplay, ns.db.bubbleVendorNames, ns.db.bubbleVendorQuiet = keepOn, keepList, keepQuiet
+    if not ok then error(err) end
+end)
+try("14.0: your group's emotes, far party lines, nearby guildmates, your own emotes and whispers become notes on their own switches", function()
+    local keys = { "speechNotes", "bubbleGroupNotes", "bubbleMyEmotes", "bubbleWhisperPeek", "streamerMode", "calmMode" }
+    local keep = {}
+    for _, k in ipairs(keys) do keep[k] = ns.db[k] end
+    local keepQuiet, keepShow = ns.quietOn, ns.showcasing
+    local ok, err = pcall(function()
+        ns.quietOn, ns.showcasing = false, nil
+        for _, k in ipairs(keys) do ns.db[k] = false end
+        ns.SpeechNoteClear()
+        local ctx = { me = "Me", group = true, guildmate = true, near = true, partyBubbles = true }
+        if ns.BubbleGroupNote("EMOTE", "Lyra-Realm", "dances.", ctx) then error("an emote note with the switch off") end
+        ns.db.bubbleGroupNotes = true
+        local e = ns.BubbleGroupNote("EMOTE", "Lyra-Realm", "dances.", ctx)
+        if not e or e.kind ~= "emote" or e.text ~= "Lyra dances." or e.noTab ~= true or e.over ~= "Lyra" or e.switch ~= "bubbleGroupNotes" then error("a group member's /e") end
+        if ns.BubbleGroupNote("EMOTE", "Stranger", "dances.", { me = "Me", group = false }) then error("a stranger's emote") end
+        local t = ns.BubbleGroupNote("TEXT_EMOTE", "Lyra", "Lyra waves at you.", ctx)
+        if not t or t.text ~= "Lyra waves at you." then error("a /wave keeps its own sentence") end
+        if ns.BubbleGroupNote("PARTY", "Sela", "ready", ctx) then error("a party line the game shows as a bubble") end
+        local far = ns.BubbleGroupNote("PARTY", "Sela", "ready", { me = "Me", near = false, partyBubbles = true })
+        if not far or far.kind ~= "party" or far.name ~= "Sela" then error("a far party line") end
+        if not ns.BubbleGroupNote("PARTY_LEADER", "Sela", "go", { me = "Me", near = true, partyBubbles = false }) then error("party bubbles off: a note") end
+        if ns.BubbleGroupNote("GUILD", "Tarn", "hi", { me = "Me", near = false, guildmate = true }) then error("a guild line from far away") end
+        if not ns.BubbleGroupNote("GUILD", "Tarn", "hi", { me = "Me", near = true, guildmate = true }) then error("a guildmate near you") end
+        if ns.BubbleGroupNote("SAY", "Tarn", "hi", ctx) then error("a say line has its own bubble") end
+        if ns.BubbleGroupNote("PARTY", "Me", "mine", { me = "Me", near = false }) then error("your own party line") end
+        if ns.BubbleGroupNote("EMOTE", "Me", "bows.", ctx) then error("your own emote with bubbleMyEmotes off") end
+        ns.db.bubbleMyEmotes = true
+        local m = ns.BubbleGroupNote("EMOTE", "Me", "bows.", ctx)
+        if not m or m.overMe ~= true or m.text ~= "Me bows." or m.switch ~= "bubbleMyEmotes" then error("your own emote over you") end
+        if ns.BubbleWhisperNote("Jaina", "psst") then error("a whisper note with the switch off") end
+        ns.db.bubbleWhisperPeek = true
+        local w = ns.BubbleWhisperNote("Jaina-Realm", string.rep("long words ", 20))
+        if not w or w.dim ~= true or w.over ~= "Jaina" or #w.text > 100 then error("a short, dimmed whisper over the sender") end
+        ns.db.streamerMode = true
+        if ns.BubbleWhisperNote("Jaina", "psst") then error("a whisper note in Streamer mode") end
+        ns.db.streamerMode = false
+        -- speech notes themselves are off: a note with its own switch on still goes in, one without does not
+        if not ns.SpeechNotesLive() then error("a note switch keeps the notes alive") end
+        if not ns.SpeechNotePush(e) then error("a note on its own switch") end
+        if ns.SpeechNotePush({ kind = "roll", name = "A", text = "x" }) then error("a plain note with speechNotes off") end
+        if ns.SpeechNoteStep(ns.SpeechNoteQueue()[1].at, false) ~= 1 then error("the note shows") end
+        ns.quietOn = true
+        if ns.SpeechNotePush(w) then error("Quiet mode: no notes") end
+    end)
+    ns.SpeechNoteClear()
+    for _, k in ipairs(keys) do ns.db[k] = keep[k] end
+    ns.quietOn, ns.showcasing = keepQuiet, keepShow
+    if not ok then error(err) end
+end)
+try("14.0: a note over someone stands on their nameplate only when it is theirs and not kept from add-ons", function()
+    local keepNP, keepName = env.C_NamePlate, env.UnitName
+    local function Plate(token, forbidden, shown)
+        return { namePlateUnitToken = token, IsForbidden = function() return forbidden end, IsVisible = function() return shown end }
+    end
+    local locked, hidden, good = Plate("nameplate1", true, true), Plate("nameplate2", false, false), Plate("nameplate3", false, true)
+    local names = { nameplate1 = "Lyra", nameplate2 = "Lyra", nameplate3 = "Lyra", player = "Me" }
+    env.UnitName = function(u) return names[u] end
+    env.C_NamePlate = { GetNamePlates = function() return { locked, hidden, good } end, GetNamePlateForUnit = function() return nil end }
+    local ok, err = pcall(function()
+        if ns.SpeechNotePlateFor("Lyra") ~= good then error("the usable, shown plate with that name") end
+        if ns.SpeechNotePlateFor("Sela") then error("nobody of that name") end
+        if ns.SpeechNotePlateFor("Me") then error("your own plate when the game shows none") end
+        names.nameplate3 = "Tarn"
+        if ns.SpeechNotePlateFor("Lyra") then error("a plate reused for someone else") end
+    end)
+    env.C_NamePlate, env.UnitName = keepNP, keepName
+    if not ok then error(err) end
+end)
+try("14.0: chimes for a party line, a raid warning and your name: through the sound pack, one a line, each now and then", function()
+    local keepC, keepS, keepQ, keepCQ, keepHC = ns.db.bubbleChimes, ns.db.soundPack, ns.quietOn, ns.db.bubbleCombatQuiet, ns.db.bubbleHideCombat
+    local ok, err = pcall(function()
+        ns.quietOn, ns.db.bubbleCombatQuiet, ns.db.bubbleHideCombat = false, true, false
+        ns.BubbleChimeForget()
+        ns.db.bubbleChimes, ns.db.soundPack = true, false
+        if ns.BubbleChimeFor("PARTY", "hi", "Sela", "Me", 100) then error("no sound pack, no chime") end
+        ns.db.soundPack = true
+        if ns.BubbleChimeFor("PARTY", "hi", "Sela", "Me", 100) ~= "party" then error("a party line") end
+        if ns.BubbleChimeFor("PARTY", "again", "Sela", "Me", 103) then error("a second party chime too soon") end
+        if ns.BubbleChimeFor("PARTY", "later", "Sela", "Me", 109) ~= "party" then error("the party chime after its gap") end
+        if ns.BubbleChimeFor("RAID_WARNING", "Move!", "Borin", "Me", 110) ~= "warn" then error("a raid warning") end
+        if ns.BubbleChimeFor("SAY", "hey me, look", "Borin", "Me", 111) ~= "name" then error("your name") end
+        if ns.BubbleChimeFor("SAY", "hey meadow", "Borin", "Me", 200) then error("your name inside another word") end
+        if ns.BubbleChimeFor("PARTY", "me too", "Me", "Me", 300) then error("your own line") end
+        if ns.BubbleChimeFor("WHISPER", "Me?", "Borin", "Me", 400) then error("a whisper has the game's own sound") end
+        if ns.BubbleChimeFor("PARTY", "pull", "Sela", "Me", 500, true) then error("in a fight while bubbles step back: no party chime") end
+        if ns.BubbleChimeFor("RAID_WARNING", "Spread", "Borin", "Me", 500, true) ~= "warn" then error("a raid warning in a fight") end
+        ns.quietOn = true
+        if ns.BubbleChimeFor("RAID_WARNING", "x", "Borin", "Me", 900) then error("Quiet mode") end
+        ns.quietOn = false
+        ns.db.bubbleChimes = false
+        if ns.BubbleChimeFor("RAID_WARNING", "x", "Borin", "Me", 1000) then error("the switch off") end
+    end)
+    ns.BubbleChimeForget()
+    ns.db.bubbleChimes, ns.db.soundPack, ns.quietOn, ns.db.bubbleCombatQuiet, ns.db.bubbleHideCombat = keepC, keepS, keepQ, keepCQ, keepHC
+    if not ok then error(err) end
+end)
+try("14.0: bubble lines are read aloud only with that switch and spoken alerts on; names stay out in Streamer mode", function()
+    local keep = { ns.db.bubbleSpeak, ns.db.speakAlerts, ns.db.readDialog, ns.db.streamerMode }
+    local keepQ = ns.quietOn
+    local ok, err = pcall(function()
+        ns.quietOn = false
+        ns.db.bubbleSpeak, ns.db.speakAlerts, ns.db.readDialog, ns.db.streamerMode = true, false, false, false
+        if ns.BubbleSpeakText("Lyra", "Hello there", "SAY", "Me") then error("spoken alerts and reading aloud are off") end
+        ns.db.speakAlerts = true
+        if ns.BubbleSpeakText("Lyra", "Hello there", "SAY", "Me") ~= "Lyra: Hello there" then error("the name and the line") end
+        if ns.BubbleSpeakText("Lyra", "Hi ((afk soon))", "SAY", "Me") ~= "Lyra: Hi " then error("out of character parts are not read") end
+        if ns.BubbleSpeakText("Me", "my own", "SAY", "Me") then error("your own line") end
+        if ns.BubbleSpeakText("Lyra", "Lyra waves.", "TEXT_EMOTE", "Me") ~= "Lyra waves." then error("an emote is read as it is") end
+        if ns.BubbleSpeakText("Lyra", "|cffff0000|Hitem:1|h[Sword]|h|r for sale", "SAY", "Me") ~= "Lyra: [Sword] for sale" then error("links read as their words") end
+        ns.db.streamerMode = true
+        if ns.BubbleSpeakText("Lyra", "Hello there", "SAY", "Me") ~= "Hello there" then error("Streamer mode: the words only") end
+        ns.db.bubbleSpeak = false
+        if ns.BubbleSpeakText("Lyra", "Hello there", "SAY", "Me") then error("the switch off") end
+    end)
+    ns.db.bubbleSpeak, ns.db.speakAlerts, ns.db.readDialog, ns.db.streamerMode = keep[1], keep[2], keep[3], keep[4]
+    ns.quietOn = keepQ
+    if not ok then error(err) end
+end)
+try("14.0: a quest giver's bubble on parchment with dark words, and a shout-out sparkles over the person", function()
+    local r, g, b = ns.BubbleParchmentInk()
+    if not (r < 0.4 and g < 0.4 and b < 0.4) then error("the ink is dark") end
+    local found
+    for _, s in ipairs(ns.BUBBLE_SAMPLES) do if s.kind == "MONSTER_SAY" and s.quest then found = s end end
+    if not found then error("a quest giver among the test bubbles") end
+    local line = "%s has earned the achievement |cffffff00|Hachievement:6:x|h[Level 10]|h|r!"
+    local a = ns.SpeechNoteParse("CHAT_MSG_GUILD_ACHIEVEMENT", line, "Bob-Realm")
+    if not a or a.sparkle ~= true or a.over ~= "Bob" then error("an achievement note sparkles over its earner") end
+end)
 try("14.0: a bubble in another alphabet is known, and uses the game's font family where our lettering lacks it", function()
     if type(ns.BubbleAlphabet) ~= "function" then error("no ns.BubbleAlphabet") end
     if ns.BubbleAlphabet("hello there") ~= nil then error("Latin is not another alphabet") end
