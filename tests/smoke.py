@@ -13802,6 +13802,146 @@ try("14.0: a theme kept for one character, the profile's own back at logout", fu
     ns:Retheme()
     if not ok then error(err) end
 end)
+try("14.0: why this theme is on: one answer for the holiday, the rules, the place, this character and your choice, one order of precedence, and the conflicts between them", function()
+    if type(ns.ThemeReason) ~= "function" or type(ns.ThemeOutranked) ~= "function" then error("no ns:ThemeReason") end
+    local order = table.concat(ns.THEME_SOURCES, ",")
+    if order ~= "season,rule,place,char,own" then error("the order of precedence: " .. order) end
+    local fam = ns.style or "FANTASY"
+    local same = {}
+    for _, key in ipairs(ns.themeOrder) do
+        local t = ns.themes[key]
+        if t and not t.season and not t.custom and (t.style or "FANTASY") == fam then same[#same + 1] = key end
+    end
+    local A, B, C, P = same[1], same[2], same[3], same[4]
+    if not (A and B and C and P) then error("the family needs four themes for this test") end
+    local db = ns.db
+    local KEYS = { "theme", "accent", "themeRules", "themeRuleList", "themeRuleWorn", "themeBeforeRule", "themeBefore", "recentThemes", "seasonalThemes",
+                   "themeBeforeSeason", "themeByPlace", "themeHome", "placeThemes", "windowThemes", "accentFrom" }
+    local keep = {}
+    for _, k in ipairs(KEYS) do keep[k] = db[k] end
+    local keepNs = { ns.themeRuleSeen, ns.themeRuleHeld, ns.themeRuleYield, ns.themeRuleIndex, ns.themeSource, ns.charThemeShared, ns.root.charThemes, ns.themeRulePending, ns.placePending }
+    local realState, realInst, realRest, realRetheme = ns.ThemeRuleState, env.IsInInstance, env.IsResting, ns.Retheme
+    local ok, err = pcall(function()
+        local facts = { family = fam, hour = 12, nightFrom = 20, nightTo = 6, month = 4, monthDay = 10, day = 1 }
+        ns.ThemeRuleState = function() return facts end
+        env.IsInInstance = function() return false, "none" end
+        env.IsResting = function() return false end
+        db.themeRules, db.themeRuleList, db.themeRuleWorn, db.themeBeforeRule, db.seasonalThemes, db.themeByPlace = false, {}, nil, nil, false, false
+        db.themeBeforeSeason, db.placeThemes, db.windowThemes, db.accentFrom = nil, {}, {}, "theme"
+        ns.themeRuleSeen, ns.themeRuleHeld, ns.themeRuleYield, ns.themeRuleIndex, ns.root.charThemes, ns.charThemeShared = nil, nil, nil, nil, {}, nil
+        ns.themeRulePending, ns.placePending = nil, nil
+        -- your choice
+        ns:UseTheme(A)
+        local r = ns:ThemeReason()
+        if r.source ~= "own" or r.theme ~= A or r.next or r.stop or not r.line:find(ns:ThemeName(A, "short"), 1, true) then error("your choice: " .. tostring(r.source) .. " " .. tostring(r.line)) end
+        local wk = ns.ThemeOfWeek and ns.ThemeOfWeek()
+        if wk and wk ~= A and ns.themes[wk] and (ns.themes[wk].style or "FANTASY") == fam then     -- (only within the family: no /reload)
+            ns:ThemeCommand("week")
+            r = ns:ThemeReason()
+            if r.source ~= "own" or r.detail ~= "week" or r.text == ns:Tr("Your choice") then error("the theme of the week is a choice of yours: " .. tostring(r.text)) end
+            ns:UseTheme(A)
+        end
+        ns:NoteThemeSource("own", "week")
+        if ns:ThemeReason().detail ~= "week" then error("a note of the theme of the week") end
+        ns:UseTheme(B); ns:UseTheme(A)
+        if ns:ThemeReason().detail ~= nil then error("a pick after it is a plain choice") end
+        -- a theme rule: its place in the list, its words, what follows it, and "Stop this"
+        db.themeRules = true
+        ns:ThemeRuleAdd("night", B)
+        facts.hour = 23; ns:ApplyThemeRules()
+        r = ns:ThemeReason()
+        if db.theme ~= B or r.source ~= "rule" or r.detail ~= 1 or not r.stop or r.setting ~= "look:Theme rules" then error("a rule: " .. tostring(r.source) .. " " .. tostring(r.text)) end
+        if not (r.next and r.next.source == "own" and r.next.theme == A) or not ns:ThemeReasonNext(r) then error("after the rule, your own") end
+        ns.themeSource = nil                                       -- (no note: the state alone gives the same answer)
+        if ns:ThemeReason().source ~= "rule" then error("a rule, from the state alone") end
+        if not ns:ThemeReasonStop() or db.theme ~= A then error("Stop this: the theme under the rule again, got " .. tostring(db.theme)) end
+        r = ns:ThemeReason()
+        if r.source ~= "own" or #r.notes < 1 then error("stopped: your own, the rule waiting") end
+        ns:ApplyThemeRules()
+        if db.theme ~= A then error("a stopped rule stays aside while it holds") end
+        facts.hour = 12; ns:ApplyThemeRules(); facts.hour = 23; ns:ApplyThemeRules()
+        if db.theme ~= B then error("the stopped rule returns the next time it starts") end
+        facts.hour = 12; ns:ApplyThemeRules()
+        if db.theme ~= A then error("by day: yours") end
+        -- theme by place
+        db.themeByPlace, db.themeHome, db.placeThemes = true, A, { dungeon = C }
+        env.IsInInstance = function() return true, "party" end; facts.instance = "party"
+        ns:ApplyPlaceTheme()
+        r = ns:ThemeReason()
+        if db.theme ~= C or r.source ~= "place" or r.detail ~= "dungeon" or r.stop or r.setting ~= "look:Theme by place" then error("by place: " .. tostring(r.text)) end
+        if not (r.next and r.next.theme == A) then error("after the place, yours") end
+        -- fixed: a rule that starts on the same event as the place's switch: one switch, the rule's (it outranks the place)
+        env.IsInInstance = function() return false, "none" end; facts.instance = nil
+        ns:ApplyPlaceTheme(); ns:ApplyThemeRules()
+        ns:ThemeRuleAdd("dungeon", B)
+        local switches = 0
+        ns.Retheme = function(...) switches = switches + 1; return realRetheme(...) end
+        env.IsInInstance = function() return true, "party" end; facts.instance = "party"
+        ns:ApplyPlaceTheme()
+        ns:ApplyThemeRules()
+        ns.Retheme = realRetheme
+        if db.theme ~= B or switches ~= 1 then error("a rule and the place on one event: " .. tostring(db.theme) .. ", " .. switches .. " switches") end
+        r = ns:ThemeReason()
+        if r.source ~= "rule" or not (r.next and r.next.source == "place" and r.next.theme == C) then error("after the dungeon rule, the place") end
+        db.themeRuleList = {}; ns:ApplyThemeRules()
+        if db.theme ~= C then error("no rule: the place's theme, got " .. tostring(db.theme)) end
+        -- a holiday outranks them all; fixed: the place no longer switches over it
+        db.seasonalThemes = true; facts.month, facts.monthDay = 10, 31
+        ns:CheckSeason(10, 31)
+        r = ns:ThemeReason()
+        if db.theme ~= "S_HALLOW" or r.source ~= "season" or not r.stop or not r.text:find(ns:ThemeName("S_HALLOW", "short"), 1, true) then error("the holiday: " .. tostring(r.text)) end
+        if ns:ThemeOutranked("place") ~= "season" or ns:ThemeOutranked("rule") ~= "season" or ns:ThemeOutranked("season") ~= nil then error("who outranks whom") end
+        ns:ApplyPlaceTheme()
+        if db.theme ~= "S_HALLOW" then error("the place switched over the holiday: " .. tostring(db.theme)) end
+        db.seasonalThemes, db.themeByPlace = false, false
+        facts.month, facts.monthDay = 4, 10
+        ns:CheckSeason(4, 10)
+        env.IsInInstance = function() return false, "none" end; facts.instance = nil
+        -- this character's own theme; fixed: a rule's theme is not written into it at logout
+        db.theme, db.themeRuleWorn, db.themeBeforeRule, ns.themeRuleSeen, ns.themeRuleYield = P, nil, nil, nil, nil
+        ns.root.charThemes[ns:CharKey()] = { C, db.accent }
+        ns.charThemeShared = nil
+        ns.CharThemeLogin()
+        r = ns:ThemeReason()
+        if db.theme ~= C or r.source ~= "char" or not r.stop then error("this character's own: " .. tostring(r.text)) end
+        ns:ThemeRuleAdd("night", B)
+        facts.hour = 23; ns:ApplyThemeRules()
+        if db.theme ~= B or ns:ThemeReason().source ~= "rule" then error("a rule over this character's theme") end
+        ns.CharThemeLogout()
+        if ns:CharTheme()[1] ~= C or db.theme ~= P then error("logout: the character keeps " .. C .. ", got " .. tostring(ns:CharTheme()[1])) end
+        -- fixed: a holiday at login keeps the profile's theme to come back to, not this character's
+        db.themeRules, db.themeRuleList = false, {}
+        db.theme, db.themeBeforeSeason, db.seasonalThemes = "S_HALLOW", P, true
+        ns.CharThemeLogin(); ns:CheckSeason(10, 31)
+        if db.theme ~= "S_HALLOW" or db.themeBeforeSeason ~= C then error("the character's theme under the holiday") end
+        ns.CharThemeLogout()
+        if db.themeBeforeSeason ~= P or ns:CharTheme()[1] ~= C then error("the profile's theme to come back to: " .. tostring(db.themeBeforeSeason)) end
+        db.seasonalThemes, db.themeBeforeSeason = false, nil
+        ns.root.charThemes = {}
+        -- the rest of the picture: a window's own theme and the accent's source
+        db.theme = A
+        db.windowThemes, db.accentFrom = { bags = B }, "gear"
+        r = ns:ThemeReason()
+        if #r.notes < 2 then error("the window's theme and the accent from gear are named") end
+        local lines = {}
+        local tip = { AddLine = function(_, text) lines[#lines + 1] = text end }
+        if not ns:ThemeReasonTip(tip) or lines[1] ~= r.line then error("the tooltip lines") end
+        if ns:ThemeWhyCommand().source ~= "own" then error("/fgui theme why") end
+        -- the Look page: the line under the name, and its button
+        ns:ToggleConfig("look")
+        local pk = ns.lookPage and ns.lookPage.themePicker
+        if not (pk and pk.ReasonRow) then error("no reason row in the picker") end
+        local pr, does = pk.ReasonRow(true)
+        if not pr or pr.line ~= r.line or does ~= nil then error("the picker's line for your choice") end
+        if pk.ReasonRow(false) ~= nil then error("no line for a theme not in use") end
+    end)
+    ns.ThemeRuleState, env.IsInInstance, env.IsResting, ns.Retheme = realState, realInst, realRest, realRetheme
+    for _, k in ipairs(KEYS) do db[k] = keep[k] end
+    ns.themeRuleSeen, ns.themeRuleHeld, ns.themeRuleYield, ns.themeRuleIndex, ns.themeSource, ns.charThemeShared, ns.root.charThemes = keepNs[1], keepNs[2], keepNs[3], keepNs[4], keepNs[5], keepNs[6], keepNs[7]
+    ns.themeRulePending, ns.placePending = keepNs[8], keepNs[9]
+    pcall(ns.Retheme, ns)
+    if not ok then error(err) end
+end)
 try("14.0: the picker groups by mood, lists your class's themes and compares two side by side", function()
     ns:ToggleConfig("look")
     local page = ns.lookPage

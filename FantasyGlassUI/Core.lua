@@ -1824,6 +1824,7 @@ function ns:UseTheme(key, accent)
     ns.NoteRecentTheme(key)
     if ns.NoteHomeTheme then ns:NoteHomeTheme() end
     if ns.NoteCharTheme then ns.NoteCharTheme() end          -- (14.0) a character with a theme of its own keeps this one
+    if ns.NoteThemeSource and not ns.placeSwitching then ns:NoteThemeSource("own") end      -- (14.0) your choice (ThemeReason.lua)
     return ns:Retheme()
 end
 -- The theme "Back" would return to, or nil (none yet, deleted since, or the one in use).
@@ -1951,11 +1952,13 @@ function ns:CheckSeason(month, day)
         if ns.db.theme ~= key then
             if not (cur and cur.season) then ns.db.themeBeforeSeason = ns.db.theme end
             ns.db.theme, ns.db.accent = key, ns.themes[key].accent or ns.db.accent
+            if ns.NoteThemeSource then ns:NoteThemeSource("season", key) end           -- (14.0) ThemeReason.lua
         end
     elseif ns.db.themeBeforeSeason then
         if cur and cur.season and ns.themes[ns.db.themeBeforeSeason] then
             ns.db.theme = ns.db.themeBeforeSeason
             ns.db.accent = ns.themes[ns.db.theme].accent or ns.db.accent
+            if ns.NoteThemeSource then ns:NoteThemeSource(nil) end
         end
         ns.db.themeBeforeSeason = nil
     end
@@ -3291,6 +3294,9 @@ function ns:ThemeCommand(text)
     elseif (text:lower() == "used" or text:lower():match("^used%s")) and ns.ThemeUsedCommand then   -- (14.0) your most worn themes, local only
         ns:ThemeUsedCommand(text:match("^%S+%s+(.-)%s*$"))
         return nil
+    elseif text:lower() == "why" and ns.ThemeWhyCommand then           -- (14.0) why this theme is on (ThemeReason.lua)
+        ns:ThemeWhyCommand()
+        return nil
     elseif text:lower() == "week" and ns.ThemeOfWeek then              -- (14.0) the theme of the week
         key = ns.ThemeOfWeek()
         if not key then return nil end
@@ -3299,6 +3305,7 @@ function ns:ThemeCommand(text)
             return key
         end
         ns:UseTheme(key)
+        if ns.NoteThemeSource then ns:NoteThemeSource("own", "week") end
     else
         local few
         key, few = ns:ThemeByName(text)
@@ -3427,6 +3434,7 @@ ns.helpLines = {
     { "/fgui chattabs", "make a Loot tab and a Whispers tab" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui theme why", "why the theme in use is on (a holiday, a rule, the place, this character or your choice), and what follows it" },
     { "/fgui windowtheme bags <theme>", "the bag window (or quests: the quest log) in another theme of your family; off: your theme again" },
     { "/fgui bubblezone", "no chat bubbles in the place you stand (again to stop; a name: that place; \"list\": the list)" },
     { "/fgui themerules", "the theme rules in their order, which one holds now, and why" },
