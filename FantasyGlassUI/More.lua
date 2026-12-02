@@ -201,6 +201,7 @@ ns:NewModule("classResource", function()
         f:SetSize(d.width, d.height)
         local max = Max()
         local c = res and res[2] or { 1, 1, 1 }
+        if res then c = { ns.ThemeBar(c[1], c[2], c[3]) } end   -- (14.0: softened to the theme, as the bars on your frames)
         lastStyle, lastMax = d.style, max
         f.bar:SetShown(d.style == "bar")
         f.bar:SetStatusBarColor(c[1], c[2], c[3])
@@ -261,6 +262,7 @@ ns:NewModule("classResource", function()
     end
     ns.resourceTest = { frame = f, Update = Update }
     ns.ApplyResourceDesign = function() design = nil; f.Apply(); Update() end
+    ns:OnTheme(function() f.Apply() end)                       -- (14.0) its colors lean to the new theme
     -- Combo points, holy power and the rest change on an event; a slower look catches anything else.
     if res then
         local ev = CreateFrame("Frame")

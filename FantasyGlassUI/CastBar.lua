@@ -1,6 +1,37 @@
 local _, ns = ...
 local Secret = function(v) return ns:IsSecret(v) end
 
+-- (14.0) Channel ticks as small notches. How many equal parts a channelled spell is dealt in, by spell: the
+-- length changes with haste, the number of parts does not. A spell not listed gets no notches (better none
+-- than wrong ones). ns.channelParts can be added to.
+ns.channelParts = {
+    [15407] = 6,                                              -- Mind Flay
+    [234153] = 5, [198590] = 5,                               -- Drain Life, Drain Soul
+    [5143] = 5,                                               -- Arcane Missiles
+    [205021] = 5,                                             -- Ray of Frost
+    [113656] = 4, [117952] = 4, [115175] = 8,                 -- Fists of Fury, Crackling Jade Lightning, Soothing Mist
+    [356995] = 3,                                             -- Disintegrate
+}
+function ns.ChannelParts(spellID)
+    if ns:IsSecret(spellID) or type(spellID) ~= "number" then return nil end
+    local n = ns.channelParts[spellID]
+    if type(n) == "number" and n >= 2 and n <= 20 then return math.floor(n) end
+    return nil
+end
+-- Where the notches sit on a bar `width` wide dealt in `parts`: one between each two parts.
+function ns.ChannelNotches(parts, width)
+    local out = {}
+    if type(parts) ~= "number" or type(width) ~= "number" or parts < 2 or width <= 0 then return out end
+    for i = 1, parts - 1 do out[i] = math.floor(width * i / parts + 0.5) end
+    return out
+end
+-- The spark at the end of the fill: the theme's own highlight (Starcut's shine), bright on any ground.
+function ns.CastSparkColor()
+    local c = ns.StarcutLive and ns.StarcutLive().shine
+    if type(c) ~= "table" then return 1, 1, 1, 0.9 end
+    return c[1], c[2], c[3], 0.95
+end
+
 -- Our own player cast bar. Replaces Blizzard's (which is silenced, not hooked).
 ns:NewModule("playerCast", function()
     local th = ns.theme
@@ -23,7 +54,8 @@ ns:NewModule("playerCast", function()
     -- bright edge that rides the end of the fill (anchored to the fill, so it works with hidden values)
     local spark = bar:CreateTexture(nil, "OVERLAY")
     spark:SetTexture(ns.FLAT)
-    spark:SetVertexColor(1, 1, 1, 0.9)
+    spark:SetVertexColor(ns.CastSparkColor())                 -- (14.0: tinted to the theme and your accent)
+    ns:OnTheme(function() spark:SetVertexColor(ns.CastSparkColor()) end)
     spark:SetSize(2, H)
     spark:SetPoint("CENTER", bar:GetStatusBarTexture(), "RIGHT", 0, 0)
 
@@ -32,6 +64,28 @@ ns:NewModule("playerCast", function()
     local timer = ns:NewText(bar, 12, "RIGHT")
     timer:SetPoint("RIGHT", -6, 0)
     name:SetPoint("RIGHT", timer, "LEFT", -6, 0)
+
+    -- (14.0) notches between a channel's ticks
+    local notches = {}
+    local function Notches(parts)
+        local w = bar:GetWidth()
+        local at = ns.ChannelNotches(parts, (type(w) == "number" and w > 0) and w or 260)
+        for i = 1, math.max(#at, #notches) do
+            local t = notches[i]
+            if at[i] and not t then
+                t = bar:CreateTexture(nil, "OVERLAY", nil, -1)
+                t:SetTexture(ns.FLAT)
+                t:SetVertexColor(0, 0, 0, 0.55)
+                t:SetSize(1, H - 6)
+                notches[i] = t
+            end
+            if t then
+                if at[i] then t:ClearAllPoints(); t:SetPoint("CENTER", bar, "LEFT", at[i], 0); t:Show() else t:Hide() end
+            end
+        end
+        return #at
+    end
+    ns.castNotches = Notches
 
     -- the frame style: Starcut cuts the bar to points, its icon to a small diamond, and steps the text in
     local iconMask
@@ -58,7 +112,8 @@ ns:NewModule("playerCast", function()
 
     local function Begin(isChannel)
         local spell, _, texture, startMS, endMS, isTradeSkill, spellID
-        if isChannel then spell, _, texture, startMS, endMS = UnitChannelInfo("player")
+        local channelID
+        if isChannel then spell, _, texture, startMS, endMS, _, _, channelID = UnitChannelInfo("player")
         else spell, _, texture, startMS, endMS, isTradeSkill, _, _, spellID = UnitCastingInfo("player") end
         if not Secret(spell) and spell == nil then return false end
         -- crafting: the profession's icon (the game gives crafts a placeholder picture)
@@ -80,6 +135,7 @@ ns:NewModule("playerCast", function()
         if isChannel then bar:SetStatusBarColor(0.35, 0.85, 0.45)
         else ns:Paint(bar, "SetStatusBarColor", "@accent") end
         spark:Show()
+        Notches(isChannel and ns.ChannelParts(channelID) or nil)
         active, holdUntil, fadeStart = true, nil, nil
         bar:SetAlpha(1)
         bar:Show()
@@ -89,12 +145,14 @@ ns:NewModule("playerCast", function()
     local function Finish()
         active = false
         spark:Hide()
+        Notches(nil)
         fadeStart = GetTime()
     end
 
     local function Interrupted()
         active = false
         spark:Hide()
+        Notches(nil)
         bar:SetMinMaxValues(0, 1)
         bar:SetValue(1)
         bar:SetStatusBarColor(ns:Signal("bad"))

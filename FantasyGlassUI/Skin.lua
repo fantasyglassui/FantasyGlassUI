@@ -4081,6 +4081,32 @@ local function ScTint(bar, alpha)
 end
 ns.StarcutTint = ScTint
 ns.StarcutMask, ns.StarcutMasked, ns.StarcutBar, ns.StarcutGlowFit = ScMask, ScMasked, ScBar, ScGlowFit
+-- (14.0) A cast that cannot be interrupted is told by the rim: a heavier rim in steel round the bar, cut to its
+-- shape while the bar is. `locked` may be a hidden value: the game itself turns it into the rim's transparency.
+-- Returns the rim, and what it was given ("hidden" for a value that cannot be read).
+function ns:StarcutBarLock(bar, locked)
+    if type(bar) ~= "table" or not bar.CreateTexture then return nil end
+    local t = rawget(bar, "scLock")
+    if not t then
+        t = bar:CreateTexture(nil, "BACKGROUND", nil, -6)
+        t:SetTexture(ns.FLAT)
+        t:SetPoint("TOPLEFT", -2, 2); t:SetPoint("BOTTOMRIGHT", 2, -2)
+        t:SetVertexColor(0.74, 0.76, 0.80, 1)
+        bar.scLock = t
+    end
+    local sc = rawget(bar, "sc")
+    if type(sc) == "table" and sc.darkMask then ScMasked(t, sc.darkMask, ns.Yes(sc.dark:IsShown())) end
+    local told
+    if ns:IsSecret(locked) then
+        told = "hidden"
+        if not (t.SetAlphaFromBoolean and pcall(t.SetAlphaFromBoolean, t, locked, 1, 0)) then t:SetAlpha(0) end
+    else
+        told = locked and true or false
+        t:SetAlpha(told and 1 or 0)
+    end
+    bar.scLocked = told
+    return t, told
+end
 
 -- Other bars follow the frame style too: each registers what to do when it changes.
 local styleHooks = {}

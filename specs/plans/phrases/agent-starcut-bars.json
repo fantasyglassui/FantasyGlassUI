@@ -1,0 +1,82 @@
+{
+ "Action buttons in the theme": [
+  "Aktionstasten im Design",
+  "Boutons d'action aux couleurs du thème",
+  "Botones de acción con el tema",
+  "Кнопки действий в стиле темы",
+  "Botões de ação no tema",
+  "Pulsanti d'azione nel tema",
+  "테마에 맞춘 행동 단축 버튼",
+  "动作按钮跟随主题"
+ ],
+ "Action buttons: ready flash": [
+  "Aktionstasten: Aufblitzen bei Bereitschaft",
+  "Boutons d'action : éclat quand c'est prêt",
+  "Botones de acción: destello al estar listo",
+  "Кнопки действий: вспышка готовности",
+  "Botões de ação: brilho ao ficar pronto",
+  "Pulsanti d'azione: lampo quando è pronto",
+  "행동 단축 버튼: 준비 완료 반짝임",
+  "动作按钮：就绪闪光"
+ ],
+ "Action buttons: text plates": [
+  "Aktionstasten: Plättchen hinter dem Text",
+  "Boutons d'action : plaques sous le texte",
+  "Botones de acción: placas tras el texto",
+  "Кнопки действий: подложки под текстом",
+  "Botões de ação: plaquinhas atrás do texto",
+  "Pulsanti d'azione: targhette dietro il testo",
+  "행동 단축 버튼: 글자 바탕판",
+  "动作按钮：文字底板"
+ ],
+ "Incoming heals and shields on frames": [
+  "Eingehende Heilung und Schilde auf den Rahmen",
+  "Soins à venir et boucliers sur les cadres",
+  "Sanaciones entrantes y escudos en los marcos",
+  "Входящее исцеление и щиты на рамках",
+  "Curas a caminho e escudos nos quadros",
+  "Cure in arrivo e scudi sui riquadri",
+  "프레임에 들어오는 치유와 보호막 표시",
+  "框体上显示即将到来的治疗和护盾"
+ ],
+ "Action buttons follow your theme: the cooldown's shade, out of range in the warning color, short of mana in the color of your resource, a lighter rim under the mouse, a darker one while pressed, a dim rim on empty slots, and the cut rim lit in your accent when an ability lights up. Off gives the plain look back.": [
+  "Aktionstasten folgen deinem Design: der Schatten der Abklingzeit, außer Reichweite in der Warnfarbe, zu wenig Mana in der Farbe deiner Ressource, ein hellerer Rand unter der Maus, ein dunklerer beim Drücken, ein blasser Rand auf leeren Plätzen und der geschliffene Rand in deiner Akzentfarbe, wenn eine Fähigkeit aufleuchtet. Aus bringt das schlichte Aussehen zurück.",
+  "Les boutons d'action suivent ton thème : l'ombre du temps de recharge, hors de portée dans la couleur d'alerte, à court de mana dans la couleur de ta ressource, un liseré plus clair sous la souris, plus sombre quand tu appuies, un liseré pâle sur les emplacements vides, et le liseré taillé allumé à ta couleur d'accent quand une technique s'illumine. Désactivé, l'aspect simple revient.",
+  "Los botones de acción siguen tu tema: la sombra del tiempo de reutilización, fuera de alcance en el color de aviso, sin maná suficiente en el color de tu recurso, un borde más claro bajo el ratón, uno más oscuro al pulsar, un borde tenue en los huecos vacíos y el borde tallado encendido con tu color de acento cuando una habilidad se ilumina. Desactivado vuelve el aspecto sencillo.",
+  "Кнопки действий следуют твоей теме: тень восстановления, «вне досягаемости» цветом предупреждения, нехватка маны цветом твоего ресурса, более светлый ободок под мышью, более тёмный при нажатии, бледный ободок на пустых ячейках и гранёный ободок цвета акцента, когда способность загорается. Если выключить, вернётся простой вид.",
+  "Os botões de ação seguem o seu tema: a sombra da recarga, fora de alcance na cor de aviso, sem mana suficiente na cor do seu recurso, uma borda mais clara sob o mouse, mais escura ao pressionar, uma borda apagada nos espaços vazios e a borda lapidada acesa na sua cor de destaque quando uma habilidade acende. Desligado, volta o visual simples.",
+  "I pulsanti d'azione seguono il tuo tema: l'ombra della ricarica, fuori portata nel colore d'avviso, mana insufficiente nel colore della tua risorsa, un bordo più chiaro sotto il mouse, più scuro mentre premi, un bordo tenue sugli spazi vuoti e il bordo tagliato acceso nel tuo colore d'accento quando un'abilità si illumina. Spento, torna l'aspetto semplice.",
+  "행동 단축 버튼이 테마를 따릅니다: 재사용 대기시간의 음영, 사거리 밖은 경고 색, 마나 부족은 내 자원의 색, 마우스를 올리면 밝은 테두리, 누르면 어두운 테두리, 빈 칸은 흐린 테두리, 기술이 빛날 때는 강조 색으로 빛나는 깎인 테두리. 끄면 단순한 모양으로 돌아갑니다.",
+  "动作按钮跟随你的主题：冷却的阴影、超出距离时用警告色、法力不足时用你的资源颜色、鼠标悬停时边框更亮、按下时更暗、空栏位边框变淡，技能触发时切角边框以强调色亮起。关闭则恢复朴素外观。"
+ ],
+ "An action button flashes once in your accent color when its cooldown ends. Only for cooldowns of two seconds or more. Follows Reduce motion and Safe flashing.": [
+  "Eine Aktionstaste blitzt einmal in deiner Akzentfarbe auf, wenn ihre Abklingzeit endet. Nur bei Abklingzeiten ab zwei Sekunden. Richtet sich nach „Bewegung reduzieren“ und „Sicheres Blinken“.",
+  "Un bouton d'action lance un éclat à ta couleur d'accent quand son temps de recharge se termine. Seulement pour les recharges de deux secondes ou plus. Respecte « Réduire les mouvements » et « Clignotements sûrs ».",
+  "Un botón de acción destella una vez con tu color de acento cuando termina su tiempo de reutilización. Solo con tiempos de dos segundos o más. Respeta «Reducir movimiento» y «Destellos seguros».",
+  "Кнопка действия один раз вспыхивает цветом акцента, когда заканчивается её восстановление. Только для восстановления от двух секунд. Учитывает «Меньше движения» и «Безопасные вспышки».",
+  "Um botão de ação pisca uma vez na sua cor de destaque quando a recarga termina. Só para recargas de dois segundos ou mais. Respeita “Reduzir movimento” e “Piscadas seguras”.",
+  "Un pulsante d'azione lampeggia una volta nel tuo colore d'accento quando finisce la ricarica. Solo per ricariche di due secondi o più. Rispetta «Riduci movimento» e «Lampeggi sicuri».",
+  "재사용 대기시간이 끝나면 행동 단축 버튼이 강조 색으로 한 번 반짝입니다. 2초 이상의 대기시간에만 해당합니다. ‘움직임 줄이기’와 ‘안전한 깜박임’을 따릅니다.",
+  "动作按钮的冷却结束时，以你的强调色闪一下。仅限两秒及以上的冷却。遵循“减少动态效果”和“安全闪烁”。"
+ ],
+ "A small dark plate behind the key text and the macro name on action buttons, and the count in a diamond, so they read on any icon.": [
+  "Ein kleines dunkles Plättchen hinter dem Tastentext und dem Makronamen auf Aktionstasten und die Anzahl in einer Raute, damit sie auf jedem Symbol lesbar sind.",
+  "Une petite plaque sombre sous le texte de touche et le nom de macro des boutons d'action, et le nombre dans un losange, pour qu'ils se lisent sur n'importe quelle icône.",
+  "Una pequeña placa oscura tras el texto de la tecla y el nombre de la macro en los botones de acción, y la cantidad en un rombo, para que se lean sobre cualquier icono.",
+  "Небольшая тёмная подложка под текстом клавиши и названием макроса на кнопках действий и количество в ромбе, чтобы они читались на любой иконке.",
+  "Uma plaquinha escura atrás do texto da tecla e do nome da macro nos botões de ação, e a quantidade num losango, para que dê para ler sobre qualquer ícone.",
+  "Una targhetta scura dietro il testo del tasto e il nome della macro sui pulsanti d'azione, e il conteggio in un rombo, così si leggono su qualsiasi icona.",
+  "행동 단축 버튼의 단축키 글자와 매크로 이름 뒤에 작은 어두운 바탕판을, 개수는 마름모 안에 넣어 어떤 아이콘 위에서도 잘 읽힙니다.",
+  "在动作按钮的按键文字和宏名称后加一块小小的深色底板，数量放在菱形里，在任何图标上都看得清。"
+ ],
+ "Heals on their way show as a paler stretch on the health bars of your frames, and shields after them with a slow shimmer, in your theme's shades.": [
+  "Eingehende Heilung erscheint als hellerer Abschnitt auf den Lebensbalken deiner Rahmen, Schilde dahinter mit einem langsamen Schimmer, in den Tönen deines Designs.",
+  "Les soins à venir apparaissent en plus pâle sur les barres de vie de tes cadres, et les boucliers à la suite avec un lent scintillement, dans les teintes de ton thème.",
+  "Las sanaciones en camino se ven como un tramo más pálido en las barras de salud de tus marcos, y los escudos a continuación con un brillo lento, en los tonos de tu tema.",
+  "Входящее исцеление показано более светлым участком на полосах здоровья твоих рамок, а щиты за ним — с медленным мерцанием, в оттенках твоей темы.",
+  "As curas a caminho aparecem como um trecho mais claro nas barras de vida dos seus quadros, e os escudos logo depois com um brilho lento, nos tons do seu tema.",
+  "Le cure in arrivo appaiono come un tratto più chiaro sulle barre della salute dei tuoi riquadri, e gli scudi subito dopo con un lento luccichio, nelle tonalità del tuo tema.",
+  "들어오는 치유는 프레임 생명력 바에 옅은 구간으로, 보호막은 그 뒤에 은은한 반짝임과 함께 테마의 색조로 표시됩니다.",
+  "即将到来的治疗在框体的生命条上显示为较浅的一段，护盾紧随其后并缓缓闪烁，使用主题的色调。"
+ ]
+}
