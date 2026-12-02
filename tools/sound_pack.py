@@ -2,6 +2,7 @@
 # recorded or borrowed). One set per theme family: a click, a window opening, a window closing, and (14.0, bubble
 # ideas 129 and 130) a soft low call for a yell or a boss's line in a chat bubble.
 #   python3 tools/sound_pack.py      writes FantasyGlassUI/Media/sounds/<family>_<kind>.ogg (needs ffmpeg)
+#   python3 tools/sound_pack.py chime   only the gem chimes for rare loot (14.0, Starcut idea 264); the others stay as they are
 import os, subprocess, tempfile, wave
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -47,6 +48,10 @@ SOUNDS = {
     'glass_yell':     lambda: seq(tone(660, 0.5, 7, GLASS, 0.004), tone(495, 0.6, 6, GLASS, 0.004) * 0.8, gap=0.09),
     'fantasy_yell':   lambda: seq(noise(0.3, 260, 22) * 0.7 + tone(92, 0.3, 14, attack=0.003), (noise(0.4, 220, 24) * 0.5 + tone(78, 0.4, 11, attack=0.003)) * 0.85, gap=0.14),
     'celestial_yell': lambda: tone(330, 1.1, 3.2, BELL, 0.02) + tone(495, 1.1, 3.6, BELL, 0.03) * 0.5,
+    # (14.0, Starcut idea 264) rare loot: a gem's chime, rising, in each family's own voice
+    'glass_chime':     lambda: seq(tone(2093, 0.6, 7, GLASS, 0.001), tone(2637, 0.6, 7, GLASS, 0.001), tone(3136, 0.8, 6, GLASS, 0.001), gap=0.08),
+    'fantasy_chime':   lambda: seq(tone(587.3, 0.8, 5, BELL) * 0.6, tone(880, 0.9, 4.5, BELL) * 0.55, gap=0.11),
+    'celestial_chime': lambda: seq(*(tone(f, 1.1, 3.5, BELL, 0.008) for f in (1318.5, 1760, 2217.5, 2637)), gap=0.07),
 }
 
 def write(name, sig):

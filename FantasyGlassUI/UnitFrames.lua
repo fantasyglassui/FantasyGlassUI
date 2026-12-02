@@ -1806,6 +1806,7 @@ ns:NewModule("unitFrames", function()
           events = { "PLAYER_TARGET_CHANGED" } })
     target:SetPoint("CENTER", UIParent, "CENTER", 250, -180)
     player.sizeKey, target.sizeKey = "main", "main"
+    ns.ufStarcutMain = { player = player, target = target }   -- (14.0: the facet light and gem moments, StarcutLight.lua)
 
     local tot = CreateUnit("TargetTarget", "targettarget", 120, 24, { font = 11 })
     tot:SetPoint("CENTER", UIParent, "CENTER", 440, -168)
@@ -2142,7 +2143,8 @@ ns:NewModule("unitFrames", function()
         local on = (what == "target") and target or player
         if what == "target" and not ns.Yes(UnitExists("target")) then return end
         if what == "target" and GetTime() - (target.scAppearAt or 0) < 0.3 then return end   -- (14.0: it has just spun in)
-        ScPlay(on, what)
+        local played = ScPlay(on, what)
+        if played and what == "target" and ns.StarcutTrail then pcall(ns.StarcutTrail, on) end   -- (14.0, ideas 269 to 272: the trail along its line)
     end))
     -- (14.0, ideas 122, 125 and 127) a frame coming into sight spins its ring in (not your own, which is always
     -- there, and not in the first seconds after a loading screen, when everything appears at once); your halo

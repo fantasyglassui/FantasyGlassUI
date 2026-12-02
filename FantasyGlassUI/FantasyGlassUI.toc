@@ -37,6 +37,7 @@ Frames.lua
 ClickCast.lua
 StarcutInfo.lua
 UnitFrames.lua
+StarcutLight.lua
 RaidFrames.lua
 CastBar.lua
 CraftBar.lua

@@ -139,3 +139,75 @@ function API.Speak(text) if ns.Speak and ns.db and ns.db.speakAlerts then return
 function API.IsFeatureOn(key) return (ns.db and ns.db[key] and ns.loaded and ns.loaded[key]) and true or false end
 -- The player's role as chosen in the setup: "TANK", "HEALER", "DAMAGE" or nil.
 function API.GetRole() return ns.db and ns.db.role or nil end
+
+-- (14.0, Starcut ideas 299 and 300) Starcut for other add-ons' frames: their windows, buttons and bars cut and
+-- rimmed as this add-on's own, following the player's theme, the frame style and "Starcut on frames only".
+-- Classic frames (or "frames only") put them back as they were. A frame that is forbidden is refused; in a
+-- fight the work waits until it ends (so protected frames are safe). API.md describes it.
+local scWaiting, scWaiter = {}, nil
+local function ScUsable(frame)
+    if type(frame) ~= "table" or ns:IsSecret(frame) then return false end
+    local ok, forbidden = pcall(function() return frame.IsForbidden and frame:IsForbidden() end)
+    return ok and not ns.Yes(forbidden)
+end
+local function ScWhenFree(fn)
+    if not InCombatLockdown() then pcall(fn); return true end
+    scWaiting[#scWaiting + 1] = fn
+    if not scWaiter then
+        scWaiter = CreateFrame("Frame")
+        scWaiter:RegisterEvent("PLAYER_REGEN_ENABLED")
+        scWaiter:SetScript("OnEvent", ns:Guard("Starcut API", function()
+            local list = scWaiting
+            scWaiting = {}
+            for _, job in ipairs(list) do pcall(job) end
+        end))
+    end
+    return true
+end
+ns.apiStarcutWaiting = function() return #scWaiting end    -- (for tests)
+function API.StarcutIsOn() return ns.StarcutOn() and true or false end
+function API.StarcutSkinWindow(frame, kind)
+    Check(type(frame) == "table" and frame.CreateTexture and frame.GetRegions, "StarcutSkinWindow: frame must be a frame")
+    Check(kind == nil or kind == "window" or kind == "tip", "StarcutSkinWindow: kind must be \"window\" or \"tip\"")
+    if not ScUsable(frame) then return false end
+    return ScWhenFree(function() ns.StarcutWindow(frame, kind or "window") end)
+end
+-- parts: { icon = texture, also = { more textures }, cooldown = cooldown frame, ownRim = true when you color the rim }
+function API.StarcutSkinButton(button, parts)
+    Check(type(button) == "table" and button.CreateTexture, "StarcutSkinButton: button must be a frame")
+    Check(parts == nil or type(parts) == "table", "StarcutSkinButton: parts must be a table")
+    if not ScUsable(button) then return false end
+    return ScWhenFree(function() ns:StarcutFacet(button, parts or {}) end)
+end
+function API.StarcutSkinBar(bar, glow)
+    Check(type(bar) == "table" and bar.GetStatusBarTexture and bar.CreateTexture, "StarcutSkinBar: bar must be a status bar")
+    if not ScUsable(bar) then return false end
+    return ScWhenFree(function() ns:StarcutStyleBar(bar, glow) end)
+end
+-- The theme's Starcut colors: { rim, ring, shade, shine } as { r, g, b, a } (a copy), and the family.
+function API.StarcutColors()
+    local live, out = ns.StarcutLive(), { style = ns.style }
+    for _, k in ipairs({ "rim", "ring", "shade", "shine" }) do
+        local c = live[k]
+        out[k] = { c[1], c[2], c[3], c[4] }
+    end
+    return out
+end
+-- A texture of yours as the theme's gem (one of FG.StarcutGemShapes for a fixed shape). Returns the shape.
+API.StarcutGemShapes = ns.GEM_SHAPES
+function API.StarcutGem(texture, shape)
+    Check(type(texture) == "table" and texture.SetTexture, "StarcutGem: a texture is needed")
+    if shape == nil then ns.SetGem(texture)
+    else
+        Check(ns.GEM_CELL[shape] ~= nil and shape:sub(1, 5) ~= "shard" and shape ~= "drop", "StarcutGem: no gem shape " .. tostring(shape))
+        ns.GemOnto(texture, shape)
+    end
+    return texture.scGemShape
+end
+-- fn(isOn) runs when Starcut is switched (frame style, "frames only") and after every change of theme.
+function API.OnStarcutChanged(fn)
+    Check(type(fn) == "function", "OnStarcutChanged: fn must be a function")
+    ns:OnFrameStyle(function(on) pcall(fn, on and true or false) end)
+    ns:OnTheme(function() pcall(fn, ns.StarcutOn() and true or false) end)
+    return true
+end

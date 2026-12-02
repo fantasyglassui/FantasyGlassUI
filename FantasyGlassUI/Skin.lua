@@ -4119,16 +4119,38 @@ function ns.GemArt(key)
     end
     return SC .. "gem_" .. shape .. ".tga", shape
 end
+-- (14.0, Starcut idea 298) The gem atlas: every gem in one picture (gems.tga, 4 x 4 cells of 64, drawn by
+-- tools/starcut_lights.py from the same shapes), with the shards and the drop streak of the gem moments in its last
+-- row. One file for every gem of every theme, so a theme switch loads no new picture. ns.GemArt still gives the
+-- single file (gem_<shape>.tga, kept), for anything that asks for one.
+ns.GEM_ATLAS = SC .. "gems.tga"
+ns.GEM_CELL = { diamond = 0, oval = 1, star = 2, hex = 3, tear = 4, heart = 5, faire = 6, pumpkin = 7, snow = 8, stein = 9,
+                lantern = 10, flame = 11, shard1 = 12, shard2 = 13, shard3 = 14, drop = 15 }
+local GEM_INSET = 0.5 / 256                                 -- (half a texel in, so a cell never shows its neighbour's edge)
+function ns.GemAtlas(shape)
+    local cell = ns.GEM_CELL[shape or ""] or 0
+    local u, v = (cell % 4) * 0.25, math.floor(cell / 4) * 0.25
+    return ns.GEM_ATLAS, u + GEM_INSET, u + 0.25 - GEM_INSET, v + GEM_INSET, v + 0.25 - GEM_INSET
+end
+-- (a texture to the theme's gem, or to `shape`, from the atlas)
+function ns.GemOnto(tex, shape)
+    if type(tex) ~= "table" or not tex.SetTexture then return end
+    if not shape then local _; _, shape = ns.GemArt() end
+    local file, l, r, t, b = ns.GemAtlas(shape)
+    tex:SetTexture(file)
+    if tex.SetTexCoord then tex:SetTexCoord(l, r, t, b) end
+    tex.scGemShape = shape
+end
 local gemTex = setmetatable({}, { __mode = "k" })           -- every gem made, so a theme switch can swap its picture
 function ns.SetGem(tex)
     if type(tex) ~= "table" or not tex.SetTexture then return end
     gemTex[tex] = true
-    tex:SetTexture((ns.GemArt()))
+    ns.GemOnto(tex)
 end
 ns:OnTheme(function()
     if not next(gemTex) then return end
-    local file = ns.GemArt()
-    for t in pairs(gemTex) do t:SetTexture(file) end
+    local _, shape = ns.GemArt()
+    for t in pairs(gemTex) do ns.GemOnto(t, shape) end
 end)
 
 -- (14.0, ideas 116 and 118) What a diamond wears round it, by its theme. A Fantasy theme with a rune corner,
