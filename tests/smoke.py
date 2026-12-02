@@ -10231,6 +10231,245 @@ try("14.0: Starcut on frames only: the frames keep the cut, the other bars go ba
     ns:ApplyStarcutScope()
     ns:ApplyFrameStyle()
 end)
+try("14.0: Starcut's gems: each seasonal theme its own, a shape for every theme, swapped on a theme switch", function()
+    if type(ns.GemArt) ~= "function" or type(ns.SetGem) ~= "function" or type(ns.GEM_SHAPES) ~= "table" then error("no ns.GemArt / ns.SetGem") end
+    local known = {}
+    for _, shape in ipairs(ns.GEM_SHAPES) do known[shape] = true end
+    local plain = { diamond = true, oval = true, star = true, hex = true, tear = true }
+    local seasonal, bySeason, families = 0, {}, {}
+    for key, t in pairs(ns.themes) do
+        if type(t) == "table" then
+            local file, shape = ns.GemArt(key)
+            if not known[shape or ""] then error(key .. ": a shape that is not in the list: " .. tostring(shape)) end
+            if not tostring(file):find("starcut\\gem_" .. shape .. ".tga", 1, true) then error(key .. ": " .. tostring(file)) end
+            if t.season then
+                seasonal = seasonal + 1
+                if plain[shape] then error(key .. " wears a plain " .. shape .. ", not a seasonal gem") end
+                if bySeason[shape] then error(key .. " and " .. bySeason[shape] .. " share the " .. shape) end
+                bySeason[shape] = key
+            else
+                local fam = t.style or "FANTASY"
+                families[fam] = families[fam] or {}
+                families[fam][shape] = (families[fam][shape] or 0) + 1
+            end
+        end
+    end
+    if seasonal ~= 7 then error("seven seasonal themes, " .. seasonal .. " found") end
+    for key, want in pairs({ S_LOVE = "heart", S_DARKMOON = "faire", S_HALLOW = "pumpkin", S_WINTERVEIL = "snow", S_BREWFEST = "stein", C_LUNAR = "lantern", C_MIDSUMMER = "flame" }) do
+        local _, shape = ns.GemArt(key)
+        if shape ~= want then error(key .. " should wear the " .. want .. ", not the " .. tostring(shape)) end
+    end
+    for _, fam in ipairs({ "GLASS", "FANTASY", "CELESTIAL" }) do
+        local kinds, most, all = 0, 0, 0
+        for _, n in pairs(families[fam] or {}) do kinds = kinds + 1; all = all + n; if n > most then most = n end end
+        if kinds < 3 then error(fam .. " themes wear only " .. kinds .. " shapes") end
+        if most > all * 0.8 then error(fam .. " themes nearly all wear one shape") end
+    end
+    -- by family and material
+    for key, want in pairs({ FORGE = "hex", FOREST = "tear", COLD = "diamond", ARCANE = "star", OAK = "oval", WARM = "diamond",
+                             PEARL = "oval", OCEAN = "tear", SAPPHIRE = "diamond", C_POLARIS = "star", C_MOON = "oval", C_COMET = "tear" }) do
+        local _, shape = ns.GemArt(key)
+        if shape ~= want then error(key .. " should wear the " .. want .. ", not the " .. tostring(shape)) end
+    end
+    local _, lean = ns.GemArt("C_ZENITH")
+    if lean ~= "star" then error("a Celestial theme with no shape of its own leans to the star") end
+    local _, odd = ns.GemArt("NO_SUCH_THEME")
+    if not plain[odd or ""] then error("a theme not known has no gem: " .. tostring(odd)) end
+    -- a gem made once follows the theme
+    local keepTheme, keepAccent = ns.db.theme, ns.db.accent
+    local seen, sets = nil, 0
+    local tex = { SetTexture = function(_, f) seen = f; sets = sets + 1 end }
+    ns.db.theme, ns.db.accent = "FORGE", ns.themes.FORGE.accent
+    ns:Retheme()
+    ns.SetGem(tex)
+    if not tostring(seen):find("gem_hex", 1, true) then ns.db.theme, ns.db.accent = keepTheme, keepAccent; ns:Retheme(); error("Forge's gem: " .. tostring(seen)) end
+    ns.db.theme, ns.db.accent = "S_HALLOW", ns.themes.S_HALLOW.accent
+    ns:Retheme()
+    if not tostring(seen):find("gem_pumpkin", 1, true) then ns.db.theme, ns.db.accent = keepTheme, keepAccent; ns:Retheme(); error("the gem stayed after the switch: " .. tostring(seen)) end
+    ns.db.theme, ns.db.accent = keepTheme, keepAccent
+    ns:Retheme()
+    if sets < 3 then error("the gem was not set again on the way back") end
+    ns.SetGem(nil); ns.SetGem(5)                                      -- (no error on what is not a texture)
+end)
+try("14.0: Starcut diamonds by theme: an engraved collar on rune, stone and metal, a constellation on Celestial", function()
+    if type(ns.StarcutRunes) ~= "function" or type(ns.StarcutConstellation) ~= "function" or type(ns.ufStarcutDress) ~= "function" then error("no collar or constellation") end
+    for key, want in pairs({ ARCANE = true, FORGE = true, SAND = true, ONYXIA = true, FOREST = false, WARM = false, OAK = false,
+                             MIDNIGHT = false, C_POLARIS = false, S_HALLOW = false }) do
+        if ns.StarcutRunes(key) ~= want then error(key .. ": engraved? " .. tostring(ns.StarcutRunes(key))) end
+    end
+    if ns.StarcutConstellation("ARCANE") ~= nil or ns.StarcutConstellation("MIDNIGHT") ~= nil then error("only Celestial themes have a constellation") end
+    local a, b = ns.StarcutConstellation("C_POLARIS"), ns.StarcutConstellation("C_ECLIPSE")
+    if type(a) ~= "number" or a < 0 or a > 7 or a ~= ns.ThemeConstellation("C_POLARIS") then error("Polaris's constellation: " .. tostring(a)) end
+    if a == b then error("neighbours share a constellation") end
+    local u0, u1, v0, v1 = ns.StarcutConstellationCoords(5, false)
+    if u0 ~= 0.25 or u1 ~= 0.5 or v0 ~= 0.5 or v1 ~= 1 then error("cell 5 is the second of the lower row") end
+    local m0, m1 = ns.StarcutConstellationCoords(5, true)
+    if m0 ~= u1 or m1 ~= u0 then error("on the right the pattern is mirrored") end
+    -- on a diamond (a stand-in frame: every texture made is counted)
+    local made = 0
+    local function fakeTex()
+        local t = {}
+        for _, m in ipairs({ "SetVertexColor", "ClearAllPoints", "SetPoint", "SetAllPoints", "SetBlendMode", "SetAlpha", "Hide", "Show" }) do t[m] = function() end end
+        t.SetTexture = function(self, f) self.file = f end
+        t.SetSize = function(self, w) self.size = w end
+        t.SetShown = function(self, v) self.shown = v and true or false end
+        t.SetTexCoord = function(self, c1, c2, c3, c4) self.coords = { c1, c2, c3, c4 } end
+        return t
+    end
+    local function diamond(size, mirror)
+        local p = { scSize = size, scMirror = mirror, IsShown = function() return true end }
+        p.CreateTexture = function() made = made + 1; return fakeTex() end
+        return { portrait = p, scParts = { ring = fakeTex(), ring2 = fakeTex() } }
+    end
+    local keepTheme, keepStyle = ns.db.theme, ns.db.ufStyle
+    local ok, err = pcall(function()
+        ns.db.ufStyle = "STARCUT"
+        local art = ns.STARCUT_ART
+        local f = diamond(82, false)
+        ns.db.theme = "ARCANE"
+        ns.ufStarcutDress(f, false)
+        if made ~= 0 or f.scCollar then error("nothing is made while fighting") end
+        ns.ufStarcutDress(f, true)
+        local s = f.scParts
+        if not (f.scCollar and s.collar and s.collarLine and s.runes and s.runesCut) or made ~= 4 then error("Arcane's diamond has no engraved collar (" .. made .. " pieces)") end
+        if not s.runes.file:find("collar_runes", 1, true) or s.runes.shown ~= true then error("the marks are not shown") end
+        if math.abs(s.collar.size - 82 * art.collar) > 0.01 or math.abs(s.ring2.size - (82 * art.collar + 2)) > 0.01 then error("the collar's size, or the second ring's round it") end
+        ns.ufStarcutDress(f, true); ns.ufStarcutDress(f, true)
+        if made ~= 4 then error("the collar was made again: " .. made) end
+        ns.db.theme = "FOREST"
+        ns.ufStarcutDress(f, false)
+        if f.scCollar or s.collar.shown ~= false or s.runes.shown ~= false or s.ring2.size ~= 92 then error("Forest kept Arcane's collar") end
+        ns.db.theme = "C_POLARIS"
+        ns.ufStarcutDress(f, true)
+        if f.scConst ~= ns.ThemeConstellation("C_POLARIS") or not s.const or s.const.shown ~= true or made ~= 5 then error("Polaris's diamond has no constellation") end
+        if math.abs(s.const.size - 82 * art.const) > 0.01 or s.const.coords[1] ~= (f.scConst % 4) * 0.25 then error("the constellation's size or cell") end
+        ns.db.theme = "C_ECLIPSE"
+        ns.ufStarcutDress(f, false)
+        if f.scConst ~= ns.ThemeConstellation("C_ECLIPSE") or made ~= 5 then error("the constellation did not follow the theme") end
+        ns.db.theme = "MIDNIGHT"
+        ns.ufStarcutDress(f, true)
+        if f.scConst ~= nil or s.const.shown ~= false or f.scCollar or made ~= 5 then error("a Glass diamond wears neither") end
+        -- a small diamond (a party frame's) wears neither, and Classic frames nothing at all
+        local small = diamond(art.min - 8, false)
+        ns.db.theme = "ARCANE"; ns.ufStarcutDress(small, true)
+        ns.db.theme = "C_POLARIS"; ns.ufStarcutDress(small, true)
+        if made ~= 5 or small.scCollar or small.scConst then error("a small diamond was dressed") end
+        ns.db.ufStyle = "CLASSIC"
+        local classic = diamond(82, true)
+        ns.ufStarcutDress(classic, true)
+        ns.db.theme = "ARCANE"; ns.ufStarcutDress(classic, true)
+        if made ~= 5 then error("Starcut is off, yet pieces were made") end
+    end)
+    ns.db.theme, ns.db.ufStyle = keepTheme, keepStyle
+    if not ok then error(err) end
+end)
+try("14.0: Starcut animations: one light per few seconds on a new target, none with motion reduced or the switch off", function()
+    if type(ns.StarcutAnimFor) ~= "function" or type(ns.StarcutSweepDue) ~= "function" or type(ns.ufStarcutPlay) ~= "function" then error("no Starcut animations") end
+    if ns.defaults.starcutMotion ~= true then error("the animations must start on") end
+    if not ns.featureInstant.starcutMotion or type(ns.featureDesc.starcutMotion) ~= "string" or ns.featureNeeds.starcutMotion ~= "unitFrames" then error("the switch is not set up") end
+    for _, kind in ipairs({ "sweep", "gleam", "twinkle", "levelup", "combat", "ready" }) do
+        if type(ns.STARCUT_ANIM[kind]) ~= "table" then error("no numbers for " .. kind) end
+    end
+    if ns.StarcutSweepKind("GLASS") ~= "sweep" or ns.StarcutSweepKind("FANTASY") ~= "gleam" or ns.StarcutSweepKind("CELESTIAL") ~= "twinkle" then error("each family has its own light") end
+    local keep = { ns.db.ufStyle, ns.db.reduceMotion, ns.db.starcutMotion, ns.db.safeFlash }
+    local realTime = env.GetTime
+    local ok, err = pcall(function()
+        ns.db.ufStyle, ns.db.reduceMotion, ns.db.starcutMotion, ns.db.safeFlash = "STARCUT", false, true, false
+        local gap = ns.STARCUT_SWEEP_GAP
+        if not (type(gap) == "number" and gap >= 2) then error("a light every " .. tostring(gap) .. " seconds is too often") end
+        -- the rate limit
+        ns.StarcutSweepReset()
+        if ns.StarcutSweepDue("soon") or ns.StarcutSweepDue(nil) then error("no time, no light") end
+        if not ns.StarcutSweepDue(500, true) or not ns.StarcutSweepDue(500) then error("the first light is due (and a look does not use it up)") end
+        if ns.StarcutSweepDue(500.5) or ns.StarcutSweepDue(500 + gap - 0.1) then error("a second light came too soon") end
+        if not ns.StarcutSweepDue(500 + gap) then error("the gap has passed, the light is due") end
+        ns.StarcutSweepReset()
+        if ns.StarcutAnimFor("target", 900) ~= ns.StarcutSweepKind() then error("a new target: the family's light") end
+        if ns.StarcutAnimFor("target", 901) ~= nil then error("a second target a second later: no light") end
+        if ns.StarcutAnimFor("levelup", 901) ~= "levelup" or ns.StarcutAnimFor("combat", 901) ~= "combat" or ns.StarcutAnimFor("ready", 901) ~= "ready" then error("a level, a fight, a ready check") end
+        if ns.StarcutAnimFor("something else", 901) ~= nil then error("nothing else has an animation") end
+        ns.db.safeFlash = true
+        if ns.StarcutAnimFor("ready", 902) ~= nil then error("safe flashing: no ready-check flash") end
+        if ns.StarcutAnimFor("combat", 902) ~= "combat" then error("safe flashing leaves the ring's echo") end
+        ns.db.safeFlash = false
+        -- motion off: nothing is asked for, and the rate limit is not used up
+        ns.StarcutSweepReset()
+        for _, off in ipairs({ "reduceMotion", "starcutMotion", "ufStyle" }) do
+            ns.db.reduceMotion, ns.db.starcutMotion, ns.db.ufStyle = (off == "reduceMotion"), (off ~= "starcutMotion"), (off == "ufStyle") and "CLASSIC" or "STARCUT"
+            if ns.StarcutMotion() then error(off .. ": motion should be off") end
+            for _, what in ipairs({ "target", "levelup", "combat", "ready" }) do
+                if ns.StarcutAnimFor(what, 1000) ~= nil then error(off .. ": an animation was asked for on " .. what) end
+            end
+        end
+        ns.db.reduceMotion, ns.db.starcutMotion, ns.db.ufStyle = false, true, "STARCUT"
+        if not ns.StarcutSweepDue(1000, true) then error("with motion off the light was still counted") end
+        -- on a diamond (a stand-in frame: every texture and animation group made, and every play, is counted)
+        local made, groups, plays = 0, 0, 0
+        local function fakeAnim()
+            local a = {}
+            for _, m in ipairs({ "SetFromAlpha", "SetToAlpha", "SetDuration", "SetStartDelay", "SetSmoothing", "SetOrder", "SetOffset", "SetDegrees", "SetScaleFrom", "SetScaleTo" }) do
+                a[m] = function(self, v) self[m .. "Was"] = v end
+            end
+            return a
+        end
+        local function fakeTex()
+            local t = {}
+            for _, m in ipairs({ "SetTexture", "SetVertexColor", "ClearAllPoints", "SetPoint", "SetAllPoints", "SetBlendMode", "SetSize", "SetShown", "AddMaskTexture", "RemoveMaskTexture" }) do t[m] = function() end end
+            t.SetAlpha = function(self, v) self.alpha = v end
+            t.CreateAnimationGroup = function()
+                groups = groups + 1
+                return { CreateAnimation = function() return fakeAnim() end, Stop = function() end, Play = function() plays = plays + 1 end }
+            end
+            return t
+        end
+        local layer = { CreateTexture = function() made = made + 1; return fakeTex() end, CreateMaskTexture = function() return fakeTex() end }
+        local f = { portrait = { scSize = 82, scMirror = false, IsShown = function() return true end }, textLayer = layer, IsShown = function() return true end,
+                    scParts = { ring = fakeTex(), top = fakeTex(), bottom = fakeTex(), outer = fakeTex() } }
+        local clock = 2000
+        env.GetTime = function() return clock end
+        ns.StarcutSweepReset()
+        local kind = ns.ufStarcutPlay(f, "target")
+        if kind ~= ns.StarcutSweepKind() or plays == 0 then error("a new target played nothing: " .. tostring(kind)) end
+        local madeOnce, groupsOnce, playsOnce = made, groups, plays
+        if madeOnce == 0 or groupsOnce == 0 then error("the light has no texture or animation of its own") end
+        clock = 2001
+        if ns.ufStarcutPlay(f, "target") ~= nil or plays ~= playsOnce then error("a second light a second later") end
+        clock = 2000 + gap + 1
+        if ns.ufStarcutPlay(f, "target") ~= kind or plays <= playsOnce then error("after the gap the light plays again") end
+        if made ~= madeOnce or groups ~= groupsOnce then error("the light's pieces were made again: " .. made .. " textures, " .. groups .. " groups") end
+        for _, what in ipairs({ "levelup", "combat", "ready" }) do
+            local before = plays
+            if ns.ufStarcutPlay(f, what) ~= what or plays <= before then error(what .. " played nothing") end
+        end
+        local madeAll, groupsAll = made, groups
+        for _, what in ipairs({ "levelup", "combat", "ready", "levelup" }) do ns.ufStarcutPlay(f, what) end
+        if made ~= madeAll or groups ~= groupsAll then error("pieces were made again on a second play") end
+        -- every piece rests unseen
+        for _, L in pairs(f.scParts.lights or {}) do if L.tex.alpha ~= 0 then error("a light does not rest unseen") end end
+        for _, sp in ipairs(f.scParts.sparks or {}) do if sp.tex.alpha ~= 0 then error("a sparkle does not rest unseen") end end
+        -- motion reduced: nothing plays, nothing is made
+        local hidden = { portrait = f.portrait, textLayer = layer, IsShown = function() return true end, scParts = { ring = fakeTex(), top = fakeTex(), bottom = fakeTex(), outer = fakeTex() } }
+        local before = plays
+        ns.db.reduceMotion = true
+        clock = 9000
+        for _, what in ipairs({ "target", "levelup", "combat", "ready" }) do
+            if ns.ufStarcutPlay(hidden, what) ~= nil or ns.ufStarcutPlay(f, what) ~= nil then error("reduce motion: " .. what .. " still played") end
+        end
+        ns.db.reduceMotion, ns.db.starcutMotion = false, false
+        for _, what in ipairs({ "target", "levelup", "combat", "ready" }) do
+            if ns.ufStarcutPlay(hidden, what) ~= nil then error("the switch is off: " .. what .. " still played") end
+        end
+        ns.db.starcutMotion = true
+        if plays ~= before or made ~= madeAll or hidden.scParts.lights or hidden.scParts.sparks then error("with motion off something was made or played") end
+        -- a frame that is not showing, or has no diamond, plays nothing
+        hidden.IsShown = function() return false end
+        if ns.ufStarcutPlay(hidden, "combat") ~= nil or ns.ufStarcutPlay({}, "combat") ~= nil then error("played on a frame that is not there") end
+    end)
+    ns.db.ufStyle, ns.db.reduceMotion, ns.db.starcutMotion, ns.db.safeFlash = keep[1], keep[2], keep[3], keep[4]
+    env.GetTime = realTime
+    ns.StarcutSweepReset()
+    if not ok then error(err) end
+end)
 try("14.0: each Fantasy theme wears the corner piece of its material, and a theme switch redraws them", function()
     if type(ns.CornerArt) ~= "function" then error("no ns.CornerArt") end
     for key, want in pairs({ FORGE = "rivet", FOREST = "leaf", COLD = "crystal", ARCANE = "rune" }) do

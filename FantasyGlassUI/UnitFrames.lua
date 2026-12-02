@@ -135,7 +135,7 @@ local function ScParts(f)
     local p = f.portrait
     if p then
         s.halo = ScTex(p, "BACKGROUND", -8, SC .. "halo", "@accent", 0.30)
-        s.fill = ScTex(p, "BACKGROUND", -7, SC .. "diamond", "bg", 0.95)
+        s.fill = ScTex(p, "BACKGROUND", -4, SC .. "diamond", "bg", 0.95)     -- (14.0: above the collar and the constellation)
         -- (14.0) the ring in the theme's Starcut color; inside it an inner shadow and the family's highlight
         -- (frost on Glass, a metal bevel on Fantasy, starlight on Celestial); outside it a second ring, for an elite
         s.ring = ScTex(p, "OVERLAY", 5, SC .. "ring", "@scRing", 1)
@@ -152,13 +152,15 @@ local function ScParts(f)
     if f.opt.stars then
         s.line = ScTex(f, "BACKGROUND", -8, ns.FLAT, "@border", 0.55)
         s.line:SetHeight(1)
-        s.endStar = ScTex(f, "ARTWORK", 0, SC .. "star", "@accent", 1)
+        -- (14.0) the gems: the theme's own shape (ns.GemArt), swapped by Skin.lua when the theme changes
+        s.endStar = ScTex(f, "ARTWORK", 0, nil, "@accent", 1)
         s.endStar:SetSize(16, 16)
         local layer = f.textLayer
-        s.top = ScTex(layer, "OVERLAY", 1, SC .. "star", "@scRing", 1)
-        s.bottom = ScTex(layer, "OVERLAY", 1, SC .. "star", "@scRing", 1)
-        s.outer = ScTex(layer, "OVERLAY", 1, SC .. "star", "@scRing", 1)
-        for _, t in ipairs({ s.top, s.bottom, s.outer }) do t:SetSize(11, 11) end
+        s.top = ScTex(layer, "OVERLAY", 1, nil, "@scRing", 1)
+        s.bottom = ScTex(layer, "OVERLAY", 1, nil, "@scRing", 1)
+        s.outer = ScTex(layer, "OVERLAY", 1, nil, "@scRing", 1)
+        for _, t in ipairs({ s.endStar, s.top, s.bottom, s.outer }) do ns.SetGem(t) end
+        for _, t in ipairs({ s.top, s.bottom, s.outer }) do t:SetSize(13, 13) end
         if f.opt.status then                                  -- combat swords or resting, on the outer point
             s.state = layer:CreateTexture(nil, "OVERLAY", nil, 2)
             s.state:SetTexture("Interface\\CharacterFrame\\UI-StateIcon")
@@ -175,7 +177,202 @@ local function ScShow(s, on)
     end
     if s.state and not on then s.state:Hide() end
     if s.ring2 and not on then s.ring2:Hide() end             -- (shown by ScMark, for an elite)
+    if not on then                                            -- (shown by ScDress, by the theme)
+        for _, k in ipairs({ "collar", "collarLine", "runesCut", "runes", "const" }) do
+            if s[k] then s[k]:Hide() end
+        end
+    end
 end
+
+-- (14.0, ideas 116 and 118) What the diamond wears round it by its theme: on a Fantasy theme of runes, stone or
+-- metal a collar with small marks engraved in it (the marks in the ring's color, their shadow up and to the
+-- left, as light from the top left cuts them), and on a Celestial theme its own constellation round its outer
+-- side. Pieces are made the first time they are needed (`make`: not while fighting) and only shown, hidden and
+-- sized after that; all of them are textures of our own. A small diamond (a party frame's) wears neither.
+local function ScDress(f, make)
+    local s, p = f.scParts, f.portrait
+    local S = p and p.scSize
+    if not (s and s.ring and S) then return end
+    local art = ns.STARCUT_ART
+    local shown = ns.StarcutFrames() and p:IsShown() and S >= art.min
+    local runes = shown and ns.StarcutRunes() or false
+    if runes and make and not s.collar then
+        s.collar = ScTex(p, "BACKGROUND", -7, SC .. "collar", "bg", 0.96)
+        s.collarLine = ScTex(p, "BACKGROUND", -6, SC .. "collar_line", "@scRing", 0.8)
+        s.runesCut = ScTex(p, "BACKGROUND", -6, SC .. "collar_runes", nil)
+        s.runesCut:SetVertexColor(0, 0, 0, 0.75)
+        s.runes = ScTex(p, "BACKGROUND", -5, SC .. "collar_runes", "@scRing", 0.85)
+    end
+    if s.collar then
+        local size = S * art.collar
+        for _, k in ipairs({ "collar", "collarLine", "runesCut", "runes" }) do
+            local t = s[k]
+            t:ClearAllPoints()
+            t:SetPoint("CENTER", p, "CENTER", k == "runesCut" and -1 or 0, k == "runesCut" and 1 or 0)
+            t:SetSize(size, size)
+            t:SetShown(runes)
+        end
+    end
+    f.scCollar = (runes and s.collar) and true or false
+    local second = f.scCollar and (S * art.collar + 2) or (S + 10)       -- (an elite's second ring goes round the collar)
+    s.ring2:SetSize(second, second)
+    local cell = shown and ns.StarcutConstellation() or nil
+    if cell and make and not s.const then
+        s.const = ScTex(p, "BACKGROUND", -6, SC .. "const_ring", "@scRing", 1)
+    end
+    if s.const then
+        if cell then
+            s.const:SetTexCoord(ns.StarcutConstellationCoords(cell, p.scMirror))
+            s.const:ClearAllPoints()
+            s.const:SetPoint("CENTER", p, "CENTER", 0, 0)
+            s.const:SetSize(S * art.const, S * art.const)
+        end
+        s.const:SetShown(cell ~= nil)
+    end
+    f.scConst = (cell and s.const) and cell or nil
+end
+ns.ufStarcutDress = ScDress
+
+-- (14.0, ideas 117, 121, 123, 126 and 135) The diamond's short animations (which, and when: ns.StarcutAnimFor
+-- in Skin.lua). Each is the game's own animation on a texture of our own, made the first time it plays and
+-- kept; the textures sit on the frame's text layer, above the 3D portrait, and rest at no strength at all.
+local function ScGroup(tex, build)       -- an animation group on `tex`, or nil where the game has none
+    if not (tex and tex.CreateAnimationGroup) then return nil end
+    local ok, g = pcall(tex.CreateAnimationGroup, tex)
+    if not ok or not g then return nil end
+    if not pcall(build, g) then return nil end
+    return g
+end
+local function ScLightTex(f, file, sub)
+    local t = f.textLayer:CreateTexture(nil, "OVERLAY", nil, sub or 3)
+    t:SetTexture(SC .. file)
+    if t.SetBlendMode then t:SetBlendMode("ADD") end
+    t:SetAlpha(0)
+    return t
+end
+local function ScReplay(g)
+    if not (g and g.Play) then return false end
+    if g.Stop then pcall(g.Stop, g) end
+    return (pcall(g.Play, g))
+end
+-- a light slid across the diamond from the upper left to the lower right, cut by a mask that stays in place:
+-- the whole diamond's (Glass's band) or the rim's (Fantasy's gleam)
+local function ScSweep(f, kind)
+    local s, p = f.scParts, f.portrait
+    local S, A = p.scSize, ns.STARCUT_ANIM[kind]
+    s.lights = s.lights or {}
+    local L = s.lights[kind]
+    if not L then
+        L = { tex = ScLightTex(f, kind) }
+        L.mask = ScMask(f.textLayer, kind == "sweep" and "diamond" or "rim_mask", p, kind == "sweep" and -2 or 0)
+        ScMasked(L.tex, L.mask, true)
+        L.group = ScGroup(L.tex, function(g)
+            local fadeIn = g:CreateAnimation("Alpha"); fadeIn:SetFromAlpha(0); fadeIn:SetToAlpha(1); fadeIn:SetDuration(A.fadeIn)
+            L.move = g:CreateAnimation("Translation"); L.move:SetDuration(A.time)
+            if L.move.SetSmoothing then L.move:SetSmoothing("IN_OUT") end
+            local fadeOut = g:CreateAnimation("Alpha"); fadeOut:SetFromAlpha(1); fadeOut:SetToAlpha(0); fadeOut:SetDuration(A.fadeOut)
+            if fadeOut.SetStartDelay then fadeOut:SetStartDelay(A.time - A.fadeOut) end
+        end)
+        s.lights[kind] = L
+    end
+    if not (L.group and L.move and L.mask) then return false end     -- (no mask: the light would spill out of the diamond)
+    local k = A.reach * S
+    L.tex:ClearAllPoints()
+    L.tex:SetPoint("CENTER", p, "CENTER", -k, k)
+    L.tex:SetSize(S, S)
+    local c = ns.StarcutLive().shine
+    L.tex:SetVertexColor(c[1], c[2], c[3], A.alpha)
+    if not pcall(L.move.SetOffset, L.move, 2 * k, -2 * k) then return false end
+    return ScReplay(L.group)
+end
+-- the gems on the diamond's points sparkle one after another (Celestial's twinkle, and a new level)
+local function ScSparkle(f, kind)
+    local s, p = f.scParts, f.portrait
+    if not s.top then return false end
+    local S, A = p.scSize, ns.STARCUT_ANIM[kind]
+    if not s.sparks then
+        s.sparks = {}
+        for i, gem in ipairs({ s.top, s.bottom, s.outer }) do
+            local sp = { tex = ScLightTex(f, "sparkle", 4) }
+            sp.tex:SetPoint("CENTER", gem, "CENTER", 0, 0)
+            sp.group = ScGroup(sp.tex, function(g)
+                sp.rise = g:CreateAnimation("Alpha"); sp.rise:SetFromAlpha(0); sp.rise:SetToAlpha(1); sp.rise:SetOrder(1)
+                sp.grow = g:CreateAnimation("Scale"); sp.grow:SetOrder(1)
+                if sp.grow.SetScaleFrom then sp.grow:SetScaleFrom(0.35, 0.35); sp.grow:SetScaleTo(1, 1) end
+                sp.fall = g:CreateAnimation("Alpha"); sp.fall:SetFromAlpha(1); sp.fall:SetToAlpha(0); sp.fall:SetOrder(2)
+                sp.turn = g:CreateAnimation("Rotation"); sp.turn:SetOrder(2)
+                sp.shrink = g:CreateAnimation("Scale"); sp.shrink:SetOrder(2)
+                if sp.shrink.SetScaleFrom then sp.shrink:SetScaleFrom(1, 1); sp.shrink:SetScaleTo(0.7, 0.7) end
+            end)
+            s.sparks[i] = sp
+        end
+    end
+    local size = math.max(18, S * A.size)
+    local c = ns.StarcutLive().shine
+    local played = false
+    for i, sp in ipairs(s.sparks) do
+        if sp.group and sp.shrink then
+            sp.tex:SetSize(size, size)
+            sp.tex:SetVertexColor(c[1], c[2], c[3], 1)
+            local ok = pcall(function()
+                local wait = (i - 1) * A.step                -- (each a little after the one before)
+                sp.rise:SetDuration(A.rise); sp.grow:SetDuration(A.rise)
+                if sp.rise.SetStartDelay then sp.rise:SetStartDelay(wait); sp.grow:SetStartDelay(wait) end
+                sp.fall:SetDuration(A.fall); sp.turn:SetDuration(A.fall); sp.shrink:SetDuration(A.fall)
+                sp.turn:SetDegrees(-A.turn)
+            end)
+            if ok and ScReplay(sp.group) then played = true end
+        end
+    end
+    return played
+end
+-- the ring's echo (into a fight) and the flash of the whole diamond (a ready check)
+local function ScPulse(f, kind)
+    local s, p = f.scParts, f.portrait
+    local A = ns.STARCUT_ANIM[kind]
+    s.lights = s.lights or {}
+    local L = s.lights[kind]
+    if not L then
+        L = { tex = ScLightTex(f, kind == "combat" and "ring" or "diamond", 2) }
+        L.tex:SetAllPoints(p)
+        L.group = ScGroup(L.tex, function(g)
+            if kind == "combat" then
+                local fade = g:CreateAnimation("Alpha"); fade:SetFromAlpha(A.alpha); fade:SetToAlpha(0); fade:SetDuration(A.time)
+                local grow = g:CreateAnimation("Scale"); grow:SetDuration(A.time)
+                if grow.SetScaleFrom then grow:SetScaleFrom(1, 1); grow:SetScaleTo(A.scale, A.scale) end
+                if grow.SetSmoothing then grow:SetSmoothing("OUT") end
+            else
+                local rise = g:CreateAnimation("Alpha"); rise:SetFromAlpha(0); rise:SetToAlpha(A.alpha); rise:SetDuration(A.rise); rise:SetOrder(1)
+                local fall = g:CreateAnimation("Alpha"); fall:SetFromAlpha(A.alpha); fall:SetToAlpha(0); fall:SetDuration(A.fall); fall:SetOrder(2)
+            end
+        end)
+        s.lights[kind] = L
+    end
+    if not L.group then return false end
+    if kind == "combat" then
+        local r, g, b = ns.StarcutTone("theme")
+        L.tex:SetVertexColor(r, g, b, 1)
+    else
+        local a = ns.theme.accent
+        L.tex:SetVertexColor(a[1], a[2], a[3], 1)
+    end
+    return ScReplay(L.group)
+end
+local SC_PLAY = { sweep = ScSweep, gleam = ScSweep, twinkle = ScSparkle, levelup = ScSparkle, combat = ScPulse, ready = ScPulse }
+-- Plays what belongs to `what` ("target", "levelup", "combat", "ready") on one frame's diamond; the kind
+-- played, or nil when there is nothing to play it on, motion is off, or it comes too soon.
+local function ScPlay(f, what)
+    local s, p = f.scParts, f.portrait
+    if not (s and s.ring and p and p.scSize and f.textLayer) or f.showcase == true then return nil end
+    if not (f:IsShown() and p:IsShown()) then return nil end
+    local kind = ns.StarcutAnimFor(what, GetTime())
+    local play = kind and SC_PLAY[kind]
+    if not play then return nil end
+    local ok, done = pcall(play, f, kind)
+    f.scPlayed = (ok and done) and kind or nil
+    return f.scPlayed
+end
+ns.ufStarcutPlay = ScPlay
 
 -- (14.0) What the diamond says about its unit. An elite wears a second ring outside the first; a rare's
 -- ring is silver, a rare elite's silver with a gold one outside, a boss's both gold; and the halo of whoever
@@ -230,7 +427,7 @@ local function ScPortrait(f, S, mirror)
     if not p then return end
     p:ClearAllPoints()
     p:SetSize(S, S)
-    p.scSize = S
+    p.scSize, p.scMirror = S, mirror and true or false
     if mirror then p:SetPoint("CENTER", f, "RIGHT", S / 2 + 6, 0) else p:SetPoint("CENTER", f, "LEFT", -(S / 2 + 6), 0) end
     if p.bg then p.bg:Hide() end
     if p.sep then p.sep:Hide() end
@@ -240,7 +437,7 @@ local function ScPortrait(f, S, mirror)
     -- (14.0) the second ring a little outside the first; the highlight is the theme family's
     s.ring2:ClearAllPoints()
     s.ring2:SetPoint("CENTER", p, "CENTER", 0, 0)
-    s.ring2:SetSize(S + 10, S + 10)
+    ScDress(f, true)                                          -- (the collar or the constellation, and the second ring's size)
     local file = ns.StarcutLive().file
     if s.shineFile ~= file then
         s.shineFile = file
@@ -258,6 +455,8 @@ local function ScPortrait(f, S, mirror)
     if (ns.db.ufPortrait or "3D") == "CLASS" then EmblemMake(f) else EmblemFill(f) end   -- the emblem fills the whole diamond
     if s.top then
         local side = mirror and "RIGHT" or "LEFT"
+        local gem = math.max(11, math.min(16, math.floor(S * 0.16 + 0.5)))     -- (14.0: the gems keep step with the diamond)
+        for _, t in ipairs({ s.top, s.bottom, s.outer }) do t:SetSize(gem, gem) end
         s.top:ClearAllPoints(); s.top:SetPoint("CENTER", p, "TOP", 0, 2)
         s.bottom:ClearAllPoints(); s.bottom:SetPoint("CENTER", p, "BOTTOM", 0, -2)
         s.outer:ClearAllPoints(); s.outer:SetPoint("CENTER", p, side, mirror and 2 or -2, 0)
@@ -1708,7 +1907,10 @@ ns:NewModule("unitFrames", function()
         end
     end)
 
-    ns:OnTheme(function() if not InCombatLockdown() then ns:RefreshUnitFrames() end end)
+    ns:OnTheme(function()
+        if not InCombatLockdown() then ns:RefreshUnitFrames() return end
+        for _, f in ipairs(frames) do pcall(ScDress, f, false) end     -- (14.0, in a fight: what is already made follows the theme)
+    end)
     -- (14.0) the diamond of whoever is your target glows: looked at again whenever your target changes
     local mark = CreateFrame("Frame")
     mark:RegisterEvent("PLAYER_TARGET_CHANGED")
@@ -1716,6 +1918,18 @@ ns:NewModule("unitFrames", function()
         for _, f in ipairs(frames) do
             if f.scParts and f.showcase ~= true and f:IsShown() then pcall(ScMark, f) end
         end
+    end))
+    -- (14.0) Starcut's animations: a light across the target's diamond when your target changes, and on your own
+    -- a sparkle on a new level, the ring's echo on entering a fight and a flash on a ready check
+    local SC_WHAT = { PLAYER_TARGET_CHANGED = "target", PLAYER_LEVEL_UP = "levelup", PLAYER_REGEN_DISABLED = "combat", READY_CHECK = "ready" }
+    local lights = CreateFrame("Frame")
+    for e in pairs(SC_WHAT) do pcall(lights.RegisterEvent, lights, e) end
+    lights:SetScript("OnEvent", ns:Guard("Starcut animations", function(_, event)
+        local what = SC_WHAT[event]
+        if not what or not ns.StarcutMotion() then return end
+        local on = (what == "target") and target or player
+        if what == "target" and not ns.Yes(UnitExists("target")) then return end
+        ScPlay(on, what)
     end))
     ns:OnAurasBack(function() ns:RefreshUnitFrames() end)
 

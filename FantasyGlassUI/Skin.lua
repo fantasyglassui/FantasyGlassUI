@@ -4004,6 +4004,137 @@ function ns.StarcutTone(tone)
     return c[1], c[2], c[3]
 end
 
+-- (14.0, ideas 105 and 106) Starcut's gem: the small ornament on a diamond's points and at the end of its line.
+-- Until now it was one four-point star in every theme. Now each theme wears a shape of its own: a seasonal
+-- theme its holiday's (a heart, a fairground star, a pumpkin, a snowflake, a stein, a lantern, a flame), a
+-- Glass theme an oval or a teardrop (a cut diamond for the ones named after a stone), a Celestial theme a star
+-- (an oval for a moon, a teardrop for a comet or a tide, a diamond for a crystal sky), and a Fantasy theme by
+-- what it is made of: a rune corner a star, a crystal corner a diamond, metal and stone a hexagon cut, leaf and
+-- bark a teardrop, wood an oval. ns.GemArt(key) gives the picture and the shape's name.
+local GEM = {
+    heart = { "S_LOVE" }, faire = { "S_DARKMOON" }, pumpkin = { "S_HALLOW" }, snow = { "S_WINTERVEIL" },
+    stein = { "S_BREWFEST" }, lantern = { "C_LUNAR" }, flame = { "C_MIDSUMMER" },
+    tear    = { "AURORA", "OCEAN", "GLACIER", "LAGOON", "STORM", "CORALREEF", "MINTLEAF", "DEEPSEA", "BLOSSOM", "LIME", "MOONWELL", "WINTERSPRING", "RIVERGLADES",
+                "C_COMET", "C_TIDES", "C_AURORA", "C_SPIRIT", "C_GROVE", "C_FELSKY", "C_FELWOOD" },
+    diamond = { "EMERALD", "AMETHYST", "JADE", "SAPPHIRE", "RUBY", "TOPAZ", "OBSIDIAN", "CONTRAST",
+                "C_WINTER", "C_SAPPHIRE", "C_EMERALD", "C_CRYSTAL", "C_CONTRAST", "C_NAXX" },
+    oval    = { "C_MOON", "C_BLOODMOON", "C_HONEYMOON", "C_PEARLMOON", "C_OPALINE", "C_SILVERMIST", "C_ECLIPSE", "C_HYJAL", "C_ASHENVALE" },
+    star    = { "NEBULA", "VOID", "MIDNIGHT", "INDIGO" },
+    hex     = { "GRAPHITE", "STEELBLUE", "COPPER", "C_ASTROLABE", "C_GILDED", "C_REDPLANET" },
+}
+local GEM_FAMILY = { GLASS = "oval", FANTASY = "diamond", CELESTIAL = "star" }
+local GEM_CORNER = { rune = "star", crystal = "diamond" }                       -- (a Fantasy theme: first by these corners,
+local GEM_MATERIAL = { metal = "hex", stone = "hex", bark = "tear", wood = "oval" }   -- then by its material,
+local GEM_CORNER_LAST = { leaf = "tear", rivet = "hex" }                        -- then by the corners left)
+local gemOf = {}
+for shape, keys in pairs(GEM) do for _, k in ipairs(keys) do gemOf[k] = shape end end
+ns.GEM_SHAPES = { "diamond", "oval", "star", "hex", "tear", "heart", "faire", "pumpkin", "snow", "stein", "lantern", "flame" }
+local function ThemeStyle(key)           -- the family of a theme by its key (the one in use, for a key not known)
+    local t = key and ns.themes and ns.themes[key]
+    if type(t) == "table" then return t.style or "FANTASY" end
+    return ns.style or "FANTASY"
+end
+function ns.GemArt(key)
+    key = key or (ns.db and ns.CelestialFor and ns.CelestialFor(ns.db.theme))
+    local shape = key and gemOf[key]
+    if not shape then
+        local style = ThemeStyle(key)
+        if style == "FANTASY" then
+            local _, corner = ns.CornerArt(key)
+            local _, material = ns.MaterialArt(key)
+            shape = GEM_CORNER[corner or ""] or GEM_MATERIAL[material or ""] or GEM_CORNER_LAST[corner or ""]
+        end
+        shape = shape or GEM_FAMILY[style] or "diamond"
+    end
+    return SC .. "gem_" .. shape .. ".tga", shape
+end
+local gemTex = setmetatable({}, { __mode = "k" })           -- every gem made, so a theme switch can swap its picture
+function ns.SetGem(tex)
+    if type(tex) ~= "table" or not tex.SetTexture then return end
+    gemTex[tex] = true
+    tex:SetTexture((ns.GemArt()))
+end
+ns:OnTheme(function()
+    if not next(gemTex) then return end
+    local file = ns.GemArt()
+    for t in pairs(gemTex) do t:SetTexture(file) end
+end)
+
+-- (14.0, ideas 116 and 118) What a diamond wears round it, by its theme. A Fantasy theme with a rune corner,
+-- or made of stone or metal, has a collar round its diamond with small marks engraved in it; a Celestial theme
+-- has its own constellation (ns.ThemeConstellation: one of eight) curling round the diamond's outer side.
+-- ns.STARCUT_ART: how many times the diamond's width each picture is across (as tools/starcut_art.py draws
+-- them), and the smallest diamond that wears them.
+ns.STARCUT_ART = { collar = 1.30, const = 1.70, min = 40 }
+function ns.StarcutRunes(key)
+    key = key or (ns.db and ns.CelestialFor and ns.CelestialFor(ns.db.theme))
+    if ThemeStyle(key) ~= "FANTASY" then return false end
+    local _, corner = ns.CornerArt(key)
+    local _, material = ns.MaterialArt(key)
+    return corner == "rune" or material == "stone" or material == "metal"
+end
+function ns.StarcutConstellation(key)
+    key = key or (ns.db and ns.CelestialFor and ns.CelestialFor(ns.db.theme))
+    if ThemeStyle(key) ~= "CELESTIAL" then return nil end
+    return ns.ThemeConstellation(key)
+end
+-- (the part of const_ring.tga for one constellation; `mirror` for a diamond on the right of its bars)
+function ns.StarcutConstellationCoords(cell, mirror)
+    local u, v = (cell % 4) * 0.25, math.floor(cell / 4) * 0.5
+    if mirror then return u + 0.25, u, v, v + 0.5 end
+    return u, u + 0.25, v, v + 0.5
+end
+
+-- (14.0, ideas 117, 121, 123, 126 and 135) Starcut's short animations, each the game's own (nothing is drawn
+-- again by the add-on while one plays):
+--   a new target   a light crosses the target's diamond, at most once every few seconds: on Glass a soft slanted
+--                  band (a glare on glass), on Fantasy a narrow gleam along the metal rim, on Celestial the gems
+--                  on its points twinkle one after another
+--   a new level    the gems on your diamond's points sparkle
+--   into a fight   your diamond's ring sends out one echo, growing and fading
+--   a ready check  your diamond flashes once in the accent (not with "Safe flashing")
+-- None of it with "Reduce motion", with "Starcut animations" off (ns.db.starcutMotion), or in Classic frames.
+-- The numbers are seconds, shares of the diamond's width, degrees and strengths; tools/starcut_preview_frames.py
+-- draws each animation from the same numbers.
+ns.STARCUT_ANIM = {
+    sweep   = { time = 0.60, reach = 0.45, fadeIn = 0.12, fadeOut = 0.20, alpha = 0.60 },
+    gleam   = { time = 0.70, reach = 0.45, fadeIn = 0.10, fadeOut = 0.20, alpha = 1.00 },
+    twinkle = { rise = 0.14, fall = 0.42, step = 0.10, size = 0.40, turn = 30 },
+    levelup = { rise = 0.18, fall = 0.62, step = 0.15, size = 0.62, turn = 45 },
+    combat  = { time = 0.55, scale = 1.38, alpha = 0.85 },
+    ready   = { rise = 0.15, fall = 0.50, alpha = 0.50 },
+}
+ns.STARCUT_SWEEP_GAP = 3                                    -- seconds between two lights on a new target
+function ns.StarcutMotion()
+    return ns.StarcutFrames() and ns:Motion() and not (ns.db and ns.db.starcutMotion == false)
+end
+-- May the light for a new target play now? True at most once in ns.STARCUT_SWEEP_GAP seconds (and it notes
+-- the time, unless `peek`).
+local sweepAt
+function ns.StarcutSweepDue(now, peek)
+    if type(now) ~= "number" then return false end
+    if sweepAt and now >= sweepAt and now - sweepAt < ns.STARCUT_SWEEP_GAP then return false end
+    if not peek then sweepAt = now end
+    return true
+end
+function ns.StarcutSweepReset() sweepAt = nil end
+local SC_SWEEP = { GLASS = "sweep", FANTASY = "gleam", CELESTIAL = "twinkle" }
+function ns.StarcutSweepKind(style) return SC_SWEEP[style or ns.style] or "gleam" end
+-- Which animation to play for what happened ("target", "levelup", "combat", "ready") at time `now`, or nil
+-- for none.
+function ns.StarcutAnimFor(what, now)
+    if not ns.StarcutMotion() then return nil end
+    if what == "target" then
+        if not ns.StarcutSweepDue(now) then return nil end
+        return ns.StarcutSweepKind()
+    elseif what == "levelup" or what == "combat" then
+        return what
+    elseif what == "ready" then
+        return ns:Flashy() and "ready" or nil
+    end
+    return nil
+end
+
 -- A mask the size of `region` plus `out` pixels all round.
 local function ScMask(host, file, region, out)
     local ok, m = pcall(host.CreateMaskTexture, host)
