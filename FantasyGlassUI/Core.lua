@@ -479,6 +479,9 @@ ns.defaults = {
     themeDetails     = true,        -- (14.0) metal rims, title plates, wax seals, stained and crystal glass, icon edges (ThemeCharacter.lua)
     themeChrome      = true,        -- (14.0) window chrome by family: spacing, titles, tabs, drag handles, empty lists, scroll shadows (WindowChrome.lua)
     modalTint        = false,       -- (14.0) a tint of the theme over the screen behind confirmation boxes (WindowChrome.lua)
+    secondAccent     = false,       -- (14.0) secondary highlights in the accent's partner, "@second" (ThemeAccentRoles.lua)
+    headerLift       = false,       -- (14.0) a band a touch lighter than the panel across our windows' headers (ThemeAccentRoles.lua)
+    windowThemes     = {},          -- (14.0) a theme lent to one window: { bags = key, quests = key } (/fgui windowtheme)
     accentFrom       = "theme",     -- (14.0) the accent: "theme" (its own), "gear" (your best item's quality), "mount" (a color in its name)
     starcutFramesOnly = false,      -- (14.0) Starcut on the frames and nameplates only: buttons, bag slots, windows and other bars keep their box
     starcutOrnaments = false,       -- (14.0, Starcut idea 115) the engraved collar round the diamond on every theme, not only Fantasy's runes, stone and metal
@@ -3386,6 +3389,7 @@ ns.helpLines = {
     { "/fgui chattabs", "make a Loot tab and a Whispers tab" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui windowtheme bags <theme>", "the bag window (or quests: the quest log) in another theme of your family; off: your theme again" },
     { "/fgui bubblezone", "no chat bubbles in the place you stand (again to stop; a name: that place; \"list\": the list)" },
     { "/fgui themerules", "the theme rules in their order, which one holds now, and why" },
     { "/fgui themecheck [name]", "how readable a theme is (yours if no name), its accent, and the theme of its family most like it" },
@@ -3538,6 +3542,7 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    windowtheme = function(t) ns:WindowThemeCommand(t) end,         -- (14.0) ThemeAccentRoles.lua
     bubblezone = function(t) ns:BubbleZoneCommand(t) end,           -- (14.0) ChatBubbles.lua
     themerules = function() ns:ThemeRulesCommand() end,           -- (14.0) ThemeRules.lua
     themecheck = function(t) ns:ThemeCheckCommand(t) end,         -- (14.0) ThemeEditor.lua

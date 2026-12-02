@@ -80,6 +80,7 @@ function ns.ApplyAccent2()
     th.accent2 = th.accent2 or { 0, 0, 0, 1 }
     th.accent2[1], th.accent2[2], th.accent2[3] = c[1], c[2], c[3]
     signalCache = {}
+    if ns.ApplyAccentRolesNow then pcall(ns.ApplyAccentRolesNow) end     -- (14.0) "@second", the header band, windows' lent themes (ThemeAccentRoles.lua)
 end
 
 -- 58: good, caution and bad fitted to the theme. Each keeps its hue (red is still bad); Fantasy deepens
@@ -210,6 +211,7 @@ end
 function ns:TitlePlate(frame, height)
     if type(frame) ~= "table" or not frame.CreateTexture or rawget(frame, "suiPlate") then return end
     height = height or 34
+    if ns.HeaderBand then ns:HeaderBand(frame, height + 1) end         -- (14.0) a lighter header band, every family (headerLift)
     local style = ns.style
     if style ~= "FANTASY" and style ~= "GLASS" then return end
     local plate = frame:CreateTexture(nil, "BACKGROUND", nil, 3)
@@ -222,7 +224,9 @@ function ns:TitlePlate(frame, height)
     edge:SetTexture(ns.FLAT); edge:SetHeight(1)
     edge:SetPoint("TOPLEFT", groove, "BOTTOMLEFT", 0, 0); edge:SetPoint("TOPRIGHT", groove, "BOTTOMRIGHT", 0, 0)
     if style == "FANTASY" then
-        Detail(plate, { paint = function(t) local r = ns.theme.rim; t:SetVertexColor(r[1], r[2], r[3], 0.45) end })
+        Detail(plate, { paint = function(t)                   -- (with the lighter header band the plate is not darkened: the groove still shows)
+            local r = ns.theme.rim; t:SetVertexColor(r[1], r[2], r[3], (ns.HeaderLiftOn and ns.HeaderLiftOn()) and 0 or 0.45)
+        end })
         Detail(groove, { paint = function(t) t:SetVertexColor(0, 0, 0, 0.7) end })
         Detail(edge, { paint = function(t) local _, c = ns.MetalFinish(); t:SetVertexColor(c[1], c[2], c[3], 0.35) end })
     else

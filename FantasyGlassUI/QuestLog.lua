@@ -10,6 +10,7 @@ ns:NewModule("questLog", function()
     local th, FONT = ns.theme, ns.FONT
 
     local frame = CreateFrame("Frame", "FantasyGlassUIQuestLog", UIParent, ns.template)
+    if ns.WindowThemeMark then ns.WindowThemeMark(frame, "quests") end   -- (14.0) a theme lent to this window (/fgui windowtheme)
     frame:SetSize(820, 540)
     frame:SetPoint("CENTER")
     frame:SetFrameStrata("HIGH")
@@ -288,8 +289,14 @@ ns:NewModule("questLog", function()
         b.mark:SetPoint("RIGHT", -8, 0)
         b.mark:SetTexture(ns.FLAT)
         ns:Paint(b.mark, "SetVertexColor", "@accent", 1)
-        b:SetScript("OnEnter", function(self) if not self.selected then self.bg:SetVertexColor(1, 1, 1, 0.06) end end)
-        b:SetScript("OnLeave", function(self) if not self.selected then self.bg:SetVertexColor(1, 1, 1, 0) end end)
+        b.pick = b:CreateTexture(nil, "ARTWORK")                -- (14.0) the selected quest's marker, in the second accent (secondAccent)
+        b.pick:SetTexture(ns.FLAT)
+        b.pick:SetWidth(2)
+        b.pick:SetPoint("TOPLEFT", 0, -2); b.pick:SetPoint("BOTTOMLEFT", 0, 2)
+        ns:Paint(b.pick, "SetVertexColor", "@second", 1)
+        b.pick:Hide()
+        b:SetScript("OnEnter", function(self) if not self.selected and not self.header then ns:Unpaint(self.bg, "SetVertexColor"); self.bg:SetVertexColor(1, 1, 1, 0.06) end end)
+        b:SetScript("OnLeave", function(self) if not self.selected and not self.header then ns:Unpaint(self.bg, "SetVertexColor"); self.bg:SetVertexColor(1, 1, 1, 0) end end)
         b:SetScript("OnClick", OnRowClick)
         rows[i] = b
         return b
@@ -333,10 +340,11 @@ ns:NewModule("questLog", function()
                 if e.header then
                     b.header, b.questID, b.selected = e.header, nil, false
                     b.text:SetText((collapsed[e.header] and "+ " or "- ") .. e.header .. "  |cff9c8c6c(" .. e.n .. ")|r")
-                    ns:Paint(b.text, "SetTextColor", "@accent")
+                    ns:Paint(b.text, "SetTextColor", "@second")         -- (14.0: a zone heading, the second accent with that switch)
                     b.text:SetPoint("LEFT", 6, 0)
-                    b.bg:SetVertexColor(1, 1, 1, 0.03)
+                    if ns.HeaderRowWash then ns.HeaderRowWash(b.bg) else b.bg:SetVertexColor(1, 1, 1, 0.03) end   -- (14.0: the lighter header band)
                     b.mark:Hide()
+                    b.pick:Hide()
                 else
                     local q = e.quest
                     b.header, b.questID = nil, q.questID
@@ -346,7 +354,8 @@ ns:NewModule("questLog", function()
                     b.text:SetText(((lvl and lvl > 0) and ("[" .. lvl .. "] ") or "") .. (q.title or "?") .. (done and ("  " .. ns:SignalHex("good") .. ns:Tr("Done") .. "|r") or ""))
                     b.text:SetTextColor(LevelColor(lvl))
                     b.text:SetPoint("LEFT", 16, 0)
-                    b.bg:SetVertexColor(th.accent[1], th.accent[2], th.accent[3], b.selected and 0.25 or 0)
+                    ns:Paint(b.bg, "SetVertexColor", "@second", b.selected and 0.25 or 0)   -- (14.0: the selected row in the second accent with that switch)
+                    b.pick:SetShown(b.selected and ns.SecondAccentOn ~= nil and ns.SecondAccentOn())
                     if Tracked(q.questID) then b.mark:Show() else b.mark:Hide() end
                 end
                 b:Show()

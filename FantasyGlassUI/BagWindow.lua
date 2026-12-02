@@ -76,6 +76,7 @@ local function NewWindow(cfg)
     local GetInstant = C_Item.GetItemInfoInstant
 
     local win = CreateFrame("Frame", cfg.name, UIParent, ns.template)
+    if ns.WindowThemeMark then ns.WindowThemeMark(win, cfg.key) end     -- (14.0) a theme lent to this window (/fgui windowtheme)
     win:SetSize(PAD * 2 + COLS * SIZE + (COLS - 1) * GAP, 200)
     win:SetPoint(cfg.point[1], UIParent, cfg.point[1], cfg.point[2], cfg.point[3])
     win:SetFrameStrata("HIGH")
@@ -762,7 +763,7 @@ local function NewWindow(cfg)
         local h = headers[i]
         if not h then
             h = ns:NewText(win, 11, "LEFT")
-            ns:Paint(h, "SetTextColor", "@accent")
+            ns:Paint(h, "SetTextColor", "@second")                -- (14.0: a section heading, in the second accent with that switch)
             headers[i] = h
         end
         h:ClearAllPoints()

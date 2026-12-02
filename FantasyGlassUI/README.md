@@ -129,6 +129,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui keys` | Every action bar with its keys (or hold the key you bind for it) |
 | `/fgui quiet` | Quiet mode: no chat, names or info bar, for screenshots and streaming (again to undo) |
 | `/fgui streamer` | Streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo) |
+| `/fgui windowtheme bags <theme>` | The bag window (or `quests`: the quest log) in another theme of your family; `off`: your theme again |
 | `/fgui bubblemute <name>`, `/fgui heard` | Hide one player's chat bubbles (chat stays); the last 20 lines said nearby |
 | `/fgui heard <word>`, `/fgui heard copy` | Only the lines said nearby with that word; all of them in a window to copy |
 | `/fgui themepack` | All your own themes as one string, to share; Import on the Look tab takes it back |
