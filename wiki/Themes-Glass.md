@@ -23,12 +23,10 @@ The colors are the theme's **panel** (the ground of every window), its **rim** (
 | Noir | black and red | `#090808` | `#9e292e` | `#fa3338` | [open it](https://fantasyglassui.com/themes/?theme=glass-noir) |
 | High contrast |  | `#000000` | `#ffffff` | `#ffd166` | [open it](https://fantasyglassui.com/themes/?theme=glass-high-contrast) |
 | Glacier |  | `#131b21` | `#85a8c2` | `#80c7ff` | [open it](https://fantasyglassui.com/themes/?theme=glass-glacier) |
-| Amethyst |  | `#170d21` | `#855cad` | `#de87ff` | [open it](https://fantasyglassui.com/themes/?theme=glass-amethyst) |
 | Lagoon |  | `#081f1a` | `#429e8c` | `#40dbd6` | [open it](https://fantasyglassui.com/themes/?theme=glass-lagoon) |
 | Honey |  | `#1d1609` | `#a88542` | `#ffbd4c` | [open it](https://fantasyglassui.com/themes/?theme=glass-honey) |
 | Storm |  | `#12161c` | `#6b7a94` | `#d6e0f0` | [open it](https://fantasyglassui.com/themes/?theme=glass-storm) |
 | Coral |  | `#20120f` | `#a36b5c` | `#ff9173` | [open it](https://fantasyglassui.com/themes/?theme=glass-coral) |
-| Jade |  | `#0b1a0e` | `#57945c` | `#73d973` | [open it](https://fantasyglassui.com/themes/?theme=glass-jade) |
 | Nebula |  | `#160b1d` | `#8f5794` | `#ff7a99` | [open it](https://fantasyglassui.com/themes/?theme=glass-nebula) |
 | Sapphire |  | `#0b1222` | `#546ca3` | `#5cb8ff` | [open it](https://fantasyglassui.com/themes/?theme=glass-sapphire) |
 | Ruby |  | `#220d10` | `#a35b65` | `#fa3338` | [open it](https://fantasyglassui.com/themes/?theme=glass-ruby) |
@@ -38,7 +36,6 @@ The colors are the theme's **panel** (the ground of every window), its **rim** (
 | Mint |  | `#11221b` | `#69a38c` | `#5cebb8` | [open it](https://fantasyglassui.com/themes/?theme=glass-mint) |
 | Lavender |  | `#191422` | `#8573a3` | `#ad8aff` | [open it](https://fantasyglassui.com/themes/?theme=glass-lavender) |
 | Copper |  | `#221711` | `#a37c69` | `#f26b38` | [open it](https://fantasyglassui.com/themes/?theme=glass-copper) |
-| Deep sea |  | `#081a1d` | `#5195a3` | `#40dbd6` | [open it](https://fantasyglassui.com/themes/?theme=glass-deep-sea) |
 | Cherry blossom |  | `#22161b` | `#a3798a` | `#ff7a99` | [open it](https://fantasyglassui.com/themes/?theme=glass-cherry-blossom) |
 | Lime |  | `#1a2211` | `#88a369` | `#9ef542` | [open it](https://fantasyglassui.com/themes/?theme=glass-lime) |
 | Indigo |  | `#0d0b22` | `#5c54a3` | `#ad7afa` | [open it](https://fantasyglassui.com/themes/?theme=glass-indigo) |
@@ -68,6 +65,9 @@ The colors are the theme's **panel** (the ground of every window), its **rim** (
 | Blackfathom Deeps | sunken temple | `#050a17` | `#425c9e` | `#7a70ff` | [open it](https://fantasyglassui.com/themes/?theme=glass-blackfathom-deeps) |
 | Wailing Caverns | glowing cave | `#0a1212` | `#5c8f66` | `#9ef542` | [open it](https://fantasyglassui.com/themes/?theme=glass-wailing-caverns) |
 | Maraudon | crystal caves | `#170d17` | `#99668f` | `#de87ff` | [open it](https://fantasyglassui.com/themes/?theme=glass-maraudon) |
+| Porcelain | white glaze, cobalt | `#eceef2` | `#5c709e` | `#5c75f5` | [open it](https://fantasyglassui.com/themes/?theme=glass-porcelain) |
+| Linen | warm white, bronze | `#f2ece0` | `#8c704c` | `#d1914f` | [open it](https://fantasyglassui.com/themes/?theme=glass-linen) |
+| Morning Mist | pale sea gray, teal | `#e0ebe8` | `#54807d` | `#40dbd6` | [open it](https://fantasyglassui.com/themes/?theme=glass-morning-mist) |
 | Your class color | your class color | | | | takes the color of the class you play |
 
 ## See also
