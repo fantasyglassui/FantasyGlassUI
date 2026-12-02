@@ -11,6 +11,8 @@ NEEDS = [
         ("[[High-contrast themes]]", "[[Pure black panels, white lettering and the strongest rims, in all three families: glass, fantasy and celestial. One button picks the one for the family you use.]]"),
         ("[[Lettering made to be read]]", "[[Readable (Atkinson Hyperlegible, made for low vision) and Dyslexia-friendly (OpenDyslexic). A thicker outline round every letter, and a dark band behind messages in the middle of the screen.]]"),
         ("[[Bigger text and a bigger interface]]", "[[Text size and interface scale of their own, separate from the game's.]]"),
+        ("[[Larger text, one switch]]", "[[New in 14.0: <b>Larger text</b> puts all of the add-on's lettering at 125% in one go, and switching it off puts back the size you had.]]"),
+        ("[[A high-contrast arrow and route]]", "[[New in 14.0: the waypoint and guide arrow in bright yellow with a black edge, on a darker band, and the route on the map as a thick yellow line.]]"),
         ("[[A ring round your target]]", "[[A thick outline, 1 to 8 pixels, round your target's nameplate, so it stands out in a crowd. A ring round the mouse pointer too.]]"),
     ]),
     ("reading", "[[Reading aloud]]", "[[For blind and low-vision players, and for anyone who would rather listen. In the game's own voice.]]", [
@@ -18,6 +20,7 @@ NEEDS = [
         ("[[What you point at]]", "[[When the mouse rests on something, its tooltip is read aloud. (The game's own screen narrator only works before you log in.)]]"),
         ("[[A key that reads]]", "[[One key reads the tooltip under the mouse, the quest you are reading, or the last whisper.]]"),
         ("[[Spoken alerts]]", "[[Ready checks, whispers, missing buffs, loss of control and your own alerts, said aloud.]]"),
+        ("[[Directions said aloud]]", "[[New in 14.0: with <b>Say directions aloud</b> on, the arrow's way is spoken, such as “Turn left, 120 yards”, when the way changes and every 100 yards, and “You have arrived” at the end. It uses the game's text to speech.]]"),
     ]),
     ("hearing", "[[Hearing]]", "[[For deaf and hard-of-hearing players, and for playing with the sound off.]]", [
         ("[[Captions for sounds]]", "[[A line on screen, with a mark for its kind, for ready checks, whispers, queues, invites, duels, resurrections, summons, boss emotes, raid warnings, loot rolls, the aggro warning and your own alerts.]]"),
