@@ -104,7 +104,8 @@ function ns:BarForecastUpdate(bar, unit)
         fc.heal:SetMinMaxValues(0, max)
         fc.shield:SetMinMaxValues(0, max)
     end)
-    for key, fn in pairs({ heal = UnitGetIncomingHeals, shield = UnitGetTotalAbsorbs }) do
+    for _, key in ipairs({ "heal", "shield" }) do             -- (a missing function must still empty its bar: no pairs over it)
+        local fn = (key == "heal") and UnitGetIncomingHeals or UnitGetTotalAbsorbs
         local ok, v
         if type(fn) == "function" then ok, v = pcall(fn, unit) end
         if not (ok and (ns:IsSecret(v) or type(v) == "number") and pcall(fc[key].SetValue, fc[key], v)) then pcall(fc[key].SetValue, fc[key], 0) end
