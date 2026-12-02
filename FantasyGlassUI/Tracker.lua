@@ -136,7 +136,7 @@ ns:NewModule("questTracker", function()
     -- Layout ------------------------------------------------------------------------------------
     local function Update()
         local n = QL.GetNumQuestWatches() or 0
-        header.text:SetText(ns:Tr("Quests") .. "  |cffffffff" .. n .. "|r")
+        header.text:SetText(ns:Tr("Quests") .. "  " .. ns.WordsHex() .. n .. "|r")
         header.fold:SetText(collapsed and "+" or "-")
 
         local combat = InCombatLockdown()
@@ -186,7 +186,7 @@ ns:NewModule("questTracker", function()
                 t.text:SetWidth(W + 8 - indent)
                 local title = QL.GetTitleForQuestID(id) or format(ns:Tr("Quest %d"), id)
                 local lvl = info and info.questLevel
-                t.text:SetTextColor(QuestColor(lvl, complete))
+                t.text:SetTextColor(ns.ReadableRGB(QuestColor(lvl, complete)))     -- (14.0: deepened on a light theme)
                 local reward = ""
                 if ns.db.questRewards and ns.QuestRewards then
                     local xp, money = ns:QuestRewards(id)

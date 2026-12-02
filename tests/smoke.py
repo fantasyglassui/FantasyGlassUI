@@ -1704,7 +1704,7 @@ try("Talent tree", function()
 end)
 try("Theme palette", function()
     local function lum(c) return c[1] * 0.30 + c[2] * 0.59 + c[3] * 0.11 end
-    if #ns.themeOrder ~= 186 then error("expected 186 built-in themes, found " .. #ns.themeOrder) end
+    if #ns.themeOrder ~= 194 then error("expected 194 built-in themes, found " .. #ns.themeOrder) end
     local seen = {}
     for _, key in ipairs(ns.themeOrder) do
         if seen[key] then error("theme listed twice: " .. key) end
@@ -1721,10 +1721,12 @@ try("Theme palette", function()
                 end
             end
             if type(t.grain) ~= "table" or type(t.grain[4]) ~= "number" then error(key .. " lacks grain") end
-            if lum(t.text) - lum(t.bg) < 0.6 then error(key .. ": text does not stand out enough from the panel") end
-            if lum(t.faint) - lum(t.bg) < 0.3 then error(key .. ": faint text too close to the panel") end
-            if lum(t.plate) <= lum(t.bg) then error(key .. ": buttons should be lighter than the panel") end
-            if lum(t.border) <= lum(t.plate) then error(key .. ": the rim should stand out from buttons") end
+            local pale = ns.IsPalePanel(t.bg)                    -- (14.0) a light theme: the same distances, the other way round
+            local function apart(x, y) if pale then return lum(y) - lum(x) end return lum(x) - lum(y) end
+            if apart(t.text, t.bg) < 0.6 then error(key .. ": text does not stand out enough from the panel") end
+            if apart(t.faint, t.bg) < 0.3 then error(key .. ": faint text too close to the panel") end
+            if apart(t.plate, t.bg) <= 0 then error(key .. ": buttons should be lighter than the panel (darker on a light theme)") end
+            if apart(t.border, t.plate) <= 0 then error(key .. ": the rim should stand out from buttons") end
             if (t.style == "GLASS" or t.style == "CELESTIAL") ~= (t.grain[4] == 0) then error(key .. ": glass and celestial themes have no grain, fantasy themes have one") end
         end
         ns.db.theme = key; ns:BuildPalette()
@@ -1763,7 +1765,7 @@ try("Setup offers every theme", function()
         local th = ns.themes[key]
         if not th.custom then if th.style == "GLASS" then glass = glass + 1 elseif th.style == "CELESTIAL" then celestial = celestial + 1 else fantasy = fantasy + 1 end end
     end
-    if glass ~= 61 or fantasy ~= 69 or celestial ~= 56 then error("expected 61 + 69 + 56 themes, found " .. glass .. " + " .. fantasy .. " + " .. celestial) end
+    if glass ~= 64 or fantasy ~= 72 or celestial ~= 58 then error("expected 64 + 72 + 58 themes, found " .. glass .. " + " .. fantasy .. " + " .. celestial) end
     -- (a family no longer has to fit four rows: the setup's grid scrolls, which is tested further down)
     ns.db.theme, ns.db.accent = "SMOKE", "AZURE"; ns:Retheme()
     ns:ShowSetup()
@@ -2197,7 +2199,7 @@ try("Look tab sections", function()
     local pk = page.themePicker
     local function listOf(fam) pk.family = fam; pk.Draw(); local out = {}; for i, k in ipairs(pk.list) do out[i] = k end return out end
     local glass, fantasy, skyG = listOf("GLASS"), listOf("FANTASY"), listOf("CELESTIAL")
-    if #glass ~= 61 or #fantasy ~= 69 or #skyG ~= 56 then error("expected 61 glass, 69 fantasy and 56 celestial tiles, got " .. #glass .. ", " .. #fantasy .. " and " .. #skyG) end
+    if #glass ~= 64 or #fantasy ~= 72 or #skyG ~= 58 then error("expected 64 glass, 72 fantasy and 58 celestial tiles, got " .. #glass .. ", " .. #fantasy .. " and " .. #skyG) end
     for _, k in ipairs(glass) do if ns.themes[k].style ~= "GLASS" then error("a fantasy theme is under Glass: " .. k) end end
     for _, k in ipairs(fantasy) do if ns.themes[k].style == "GLASS" or ns.themes[k].style == "CELESTIAL" or ns.themes[k].custom then error("wrong theme under Fantasy: " .. k) end end
     for _, k in ipairs(skyG) do if ns.themes[k].style ~= "CELESTIAL" then error("wrong theme under Celestial: " .. k) end end
@@ -2210,7 +2212,7 @@ try("Look tab sections", function()
     page.Refresh()
     local mine = listOf("MINE")
     if #mine ~= 1 or mine[1] ~= key then error("your own theme should be listed under Your themes") end
-    if #listOf("FANTASY") ~= 69 then error("your own fantasy theme must not be listed under Fantasy as well") end
+    if #listOf("FANTASY") ~= 72 then error("your own fantasy theme must not be listed under Fantasy as well") end
     ns:DeleteCustomTheme("Mine Own"); page.Refresh()
     -- the panel behind the action bars starts off, and the switch reaches the bars
     if ns.defaults.barPanel ~= false then error("the action bar panel should start off") end
@@ -10350,6 +10352,71 @@ try("14.0: the elements, moods, races, factions and more zones and dungeons are 
     -- nothing seasonal among them (they never come and go by date)
     for _, keys in pairs(want) do for _, k in ipairs(keys) do if ns.themes[k].season then error(k .. " must not be seasonal") end end end
 end)
+try("14.0: light themes letter their own panes dark, and the game's windows keep a dark panel with pale words", function()
+    local want = { GLASS = { "PORCELAIN", "LINEN", "MORNINGMIST" }, FANTASY = { "PARCHMENT", "BIRCHWOOD", "MARBLEHALL" }, CELESTIAL = { "C_DAYBREAK", "C_DAYMOON" } }
+    for family, keys in pairs(want) do
+        for _, k in ipairs(keys) do
+            local t = ns.themes[k]
+            if type(t) ~= "table" or (t.style or "FANTASY") ~= family then error(k .. " is missing or in the wrong family") end
+            if ns.ThemeShade(k) ~= "light" then error(k .. " should be light") end
+            if not ns:IsNewTheme(k) then error(k .. " should be marked new") end
+            if not (ns.THEME_STORY[k] and t.name:find(" %(.+%)$")) then error(k .. " has no story or words") end
+            if family == "FANTASY" then
+                local _, art = ns.CornerArt(k)
+                local _, material = ns.MaterialArt(k)
+                if not art or material == "leather" then error(k .. " has no corner piece or material of its own") end
+            end
+        end
+    end
+    if ns.SkyFeature("C_DAYBREAK") ~= 3 or ns.SkyFeature("C_DAYMOON") ~= 0 then error("the day skies' features") end
+    if #ns.FilterThemeShade(ns.themeOrder, "light") ~= 8 then error("Light only should show the eight light themes") end
+    -- the pure parts: which frames are the game's (by a mark or a name that is not ours), and the game palette
+    local function node(name, parent) return { GetName = function() return name end, GetParent = function() return parent end } end
+    local top = node("UIParent", nil)
+    local gameWin, ourWin, anon = node("CharacterFrame", top), node("FantasyGlassUILightTest", top), node(nil, top)
+    local gameKid, ourKid, anonKid = node(nil, gameWin), node(nil, ourWin), node(nil, anon)
+    local keepTheme, keepAccent = ns.db.theme, ns.db.accent
+    local ok, err = pcall(function()
+        ns.db.theme, ns.db.accent = "SMOKE", "AZURE"; ns:Retheme()
+        if ns.themeLight or ns.gameLook ~= nil then error("a dark theme must have no game palette") end
+        if ns:GameShadeOf(gameKid) ~= nil then error("on a dark theme nothing changes") end
+        ns.db.theme, ns.db.accent = "PARCHMENT", "CRIMSON"; ns:Retheme()
+        local g = ns.gameLook
+        if not ns.themeLight or type(g) ~= "table" then error("a light theme needs the game palette") end
+        local C = ns.ThemeContrast
+        if C({ 1, 1, 1 }, g.window) < 7 or C({ 1, 0.82, 0 }, g.window) < 7 then error("white and gold must read on the game's panel") end
+        if C(g.text, g.window) < 7 or C(g.dim, g.window) < 4.5 then error("the game palette's own words") end
+        if C(ns.colors.text, ns.colors.window) < 7 then error("our words on our pale panel") end
+        if C(ns.theme.accent, ns.colors.bg) < 3 then error("the accent should be deepened to show on the pale panel") end
+        if ns:GameShadeOf(gameKid) ~= g or ns:GameShadeOf(ourKid) ~= nil or ns:GameShadeOf(anonKid) ~= nil then error("which frames are the game's") end
+        if ns:LookOf(gameKid) ~= nil then error("the game look is not a window look (settings)") end
+        local r = ns:Role("window", nil, gameKid)
+        if math.abs(r - g.window[1]) > 0.001 then error("a game window was painted pale") end
+        r = ns:Role("text", nil, ourKid)
+        if math.abs(r - ns.colors.text[1]) > 0.001 then error("our words should be the theme's dark text") end
+        r = ns:Role("@accent", nil, gameKid)
+        if math.abs(r - ns.theme.accent[1]) > 0.001 then error("the accent stays the theme's") end
+        if ns:Role("someNewRole", nil, gameKid) == nil then error("a role the game palette does not name") end
+        ns:MarkGameFrame(anon)
+        if ns:GameShadeOf(anon) ~= g then error("a frame marked as the game's") end
+        local pr = ns.PlainTextRGB(false, ourKid)
+        if pr > 0.5 then error("plain words over our bars should be dark on a light theme") end
+        if ns.PlainTextRGB(false, gameKid) ~= 1 then error("plain words under a game window stay white") end
+        local dr = ns.ReadableRGB(1, 1, 1, ourKid)
+        if C({ dr, dr, dr }, ns.colors.bg) < 4.5 then error("a white class color should be deepened on a light theme") end
+        if ns.WordsHex() == "|cffffffff" then error("white words in a line on a light theme") end
+        -- every light theme's game palette reads
+        for _, keys in pairs(want) do
+            for _, k in ipairs(keys) do
+                local p = ns.GamePalette(ns.themes[k])
+                if C({ 1, 1, 1 }, p.window) < 7 or C({ 1, 0.82, 0 }, p.window) < 7 or C(p.text, p.window) < 7 then error(k .. ": its game palette does not read") end
+            end
+        end
+    end)
+    ns.db.theme, ns.db.accent = keepTheme, keepAccent; ns:Retheme()
+    if not ok then error(err, 0) end
+    if ns.PlainTextRGB() ~= 1 or ns.WordsHex() ~= "|cffffffff" then error("back on a dark theme, plain words are white again") end
+end)
 try("14.0: each Celestial theme has its own constellation, neighbours differ, and a switch redraws it", function()
     if type(ns.ThemeConstellation) ~= "function" or type(ns.SetConstellation) ~= "function" then error("no constellation helpers") end
     local seen, prev, cel = {}, nil, 0
@@ -10388,7 +10455,9 @@ try("14.0: Starcut takes its colors from the theme: every theme's rim reads, and
             local r, g, b, a = ns.StarcutRimColor(k)
             if not r then error(k .. " has no Starcut rim") end
             for _, c in ipairs({ r, g, b, a }) do if c < 0 or c > 1 then error(k .. ": rim out of range") end end
-            if lum(r, g, b) - lum(t.bg[1], t.bg[2], t.bg[3]) < 0.27 then error(k .. ": the rim is lost against the ground") end
+            local apart = lum(r, g, b) - lum(t.bg[1], t.bg[2], t.bg[3])
+            if ns.IsPalePanel(t.bg) then apart = -apart end           -- (14.0) a light theme: the rim darker than its pale ground
+            if apart < 0.27 then error(k .. ": the rim is lost against the ground") end
             if a < 0.35 then error(k .. ": the rim is too faint, " .. a) end
             local id = string.format("%.2f %.2f %.2f", r, g, b)
             if not seen[id] then seen[id] = true; kinds = kinds + 1 end

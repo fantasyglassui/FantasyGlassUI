@@ -186,7 +186,7 @@ function ns:ShowCharacters()
         row.key, row.c = c.key, c
         row.name:SetText(c.name .. (c.current and "  *" or "") .. (c.mail and "  |TInterface\\Minimap\\Tracking\\Mailbox:14:14|t" or ""))
         local ok, r, g, b = pcall(function() return ns:ClassRGB(c.class) end)
-        if ok and type(r) == "number" then row.name:SetTextColor(r, g, b) else row.name:SetTextColor(1, 1, 1) end
+        if ok and type(r) == "number" then row.name:SetTextColor(ns.ReadableRGB(r, g, b, row.name)) else ns.PlainText(row.name) end
         row.level:SetText(c.level and tostring(c.level) or "")
         row.gold:SetText(ns:Coins(c.gold))
         row:Show()

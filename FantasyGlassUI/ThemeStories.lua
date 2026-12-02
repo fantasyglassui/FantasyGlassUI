@@ -80,6 +80,9 @@ ns.THEME_STORY = {
     BLACKFATHOM = "A sunken temple under the waves of Ashenvale.",
     WAILING = "Glowing plants deep in the Wailing Caverns.",
     MARAUDON = "Crystal caves under the desert of Desolace.",
+    PORCELAIN = "A cobalt-painted bowl on a white tablecloth in Stormwind.",
+    LINEN = "Sunlit sheets drying in a Goldshire yard.",
+    MORNINGMIST = "Sea mist lifting off the Westfall coast at first light.",
     MOONWELL = "Silver water in a night elf moonwell.",
     ELWYNN = "Spring meadows on the road to Goldshire.",
     WINTERSPRING = "Snow and lilac shadows in Winterspring.",
@@ -157,6 +160,9 @@ ns.THEME_STORY = {
     STRATHOLME = "A burning city, and a prince's choice.",
     ULDAMAN = "A titan vault under the Badlands.",
     GNOMEREGAN = "Brass and toxic green in Gnomeregan.",
+    PARCHMENT = "A quest scroll, the ink still drying, sealed in red wax.",
+    BIRCHWOOD = "Pale birch trunks and new leaves in the Hillsbrad Foothills.",
+    MARBLEHALL = "White stone and royal banners in the Cathedral of Light.",
     CLASS = "Your own class color, in metal and wood.",
     -- Celestial
     C_POLARIS = "The north star, silver over the frost.",
@@ -214,6 +220,8 @@ ns.THEME_STORY = {
     C_MOONGLADE = "The druids' quiet rest in Moonglade.",
     C_BLASTED = "The red waste of the Blasted Lands and its portal.",
     C_SHADOWFANG = "Shadowfang Keep under the moon.",
+    C_DAYBREAK = "Sunrise in rose and gold over the hills of Mulgore.",
+    C_DAYMOON = "The moon still up in a pale blue morning sky.",
     CCLASS = "Your own class color, in the night sky.",
 }
 

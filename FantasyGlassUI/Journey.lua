@@ -930,7 +930,7 @@ ns:NewModule("loginSplash", function()
         local _, class = UnitClass("player")
         local r, g, b = ns:ClassRGB(class)
         f.name:SetText(tostring(name))
-        f.name:SetTextColor(r or 1, g or 1, b or 1)
+        f.name:SetTextColor(ns.ReadableRGB(r or 1, g or 1, b or 1, f.name))           -- (14.0: deepened on a light theme)
         local zone = GetZoneText and GetZoneText() or ""
         f.place:SetText(format("%s %s  -  %s", ns:Tr("Level"), tostring(level or ""), tostring(zone)))
         left = 2.6

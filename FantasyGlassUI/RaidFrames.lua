@@ -319,6 +319,7 @@ function ns.RaidStyle(b)
     b.name = ns:NewText(layer, ns.RaidDesign().nameSize, "CENTER")
     b.name:SetPoint("LEFT", 3, 4)
     b.name:SetPoint("RIGHT", -3, 4)
+    ns.PlainText(b.name)                                     -- (14.0) white, or dark on a light theme
     b.status = ns:NewText(layer, ns.RaidDesign().statusSize, "CENTER")
     b.status:SetPoint("TOP", b.name, "BOTTOM", 0, -1)
     ns:Paint(b.status, "SetTextColor", "text")

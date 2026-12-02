@@ -26,8 +26,8 @@ ns:NewModule("xpBar", function()
     -- "XP as numbers" option
     local xpText = ns:NewText(xp, 10, "CENTER")
     xpText:SetPoint("CENTER", xp, "CENTER", 0, 0)
-    xpText:SetTextColor(1, 1, 1)
-    if xpText.SetShadowOffset then xpText:SetShadowOffset(1, -1); xpText:SetShadowColor(0, 0, 0, 1) end
+    ns.PlainText(xpText)                                     -- (14.0) white, or dark with a pale shadow on a light theme
+    if xpText.SetShadowOffset and not ns.themeLight then xpText:SetShadowOffset(1, -1); xpText:SetShadowColor(0, 0, 0, 1) end
 
     local rep = ns:NewStatusBar(holder, true)
     rep:SetSize(W, 8)                                        -- the same height as the XP bar, so it can carry text too
@@ -37,8 +37,8 @@ ns:NewModule("xpBar", function()
     -- how far through the current standing you are with the watched faction, written the same way as XP
     local repText = ns:NewText(rep, 10, "CENTER")
     repText:SetPoint("CENTER", rep, "CENTER", 0, 0)
-    repText:SetTextColor(1, 1, 1)
-    if repText.SetShadowOffset then repText:SetShadowOffset(1, -1); repText:SetShadowColor(0, 0, 0, 1) end
+    ns.PlainText(repText)
+    if repText.SetShadowOffset and not ns.themeLight then repText:SetShadowOffset(1, -1); repText:SetShadowColor(0, 0, 0, 1) end
 
     -- what the tooltip shows; filled in by Update()
     local info = {}

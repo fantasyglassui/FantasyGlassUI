@@ -28,6 +28,7 @@ ns:NewModule("tooltip", function()
     local function Edge(tip, r, g, b)
         if tip.suiPanel and tip.suiRim then
             if r then tip.suiRim:SetColor(r, g, b, 1)
+            elseif ns.gameLook then tip.suiRim:SetColor(ns:Role("@border", 1, tip))       -- (14.0) a light theme: the tooltip's own dark palette
             else local e = ns.theme.border or DEFAULT_EDGE; tip.suiRim:SetColor(e[1], e[2], e[3], 1) end
         else
             local nine = tip.NineSlice

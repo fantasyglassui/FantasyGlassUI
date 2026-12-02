@@ -3,7 +3,6 @@ local _, ns = ...
 -- Chat look. Everything is painted on the chat frame's own background layer, so it always sits
 -- behind the text, and its strength is adjustable (Layout tab: "Chat background").
 ns:NewModule("chatSkin", function()
-    local th = ns.theme
     local tabParts = { "Left", "Middle", "Right", "SelectedLeft", "SelectedMiddle", "SelectedRight",
                        "HighlightLeft", "HighlightMiddle", "HighlightRight",
                        "ActiveLeft", "ActiveMiddle", "ActiveRight" }
@@ -34,9 +33,10 @@ ns:NewModule("chatSkin", function()
             fill:SetPoint("TOPLEFT", -4, 4)
             fill:SetPoint("BOTTOMRIGHT", 4, -4)
             fill:SetTexture(ns.FLAT)
-            fill:SetVertexColor(th.bg[1], th.bg[2], th.bg[3], Strength())
+            fill:SetVertexColor(ns:Role("@bg", Strength(), chat))     -- (14.0: by role, so it stays dark on a light theme)
             fills[#fills + 1] = fill
-            local rim = ns:Outline(chat, -4, th.border[1], th.border[2], th.border[3], 0.55, "BACKGROUND")
+            local er, eg, eb0 = ns:Role("@border", nil, chat)
+            local rim = ns:Outline(chat, -4, er, eg, eb0, 0.55, "BACKGROUND")
             fill.rim = rim
             chat.suiChatFill = fill                          -- (14.0: Starcut cuts its corners, GameWindows.lua)
 
@@ -72,7 +72,8 @@ ns:NewModule("chatSkin", function()
                 ebFill:SetTexture(ns.FLAT)
                 ns:Paint(ebFill, "SetVertexColor", "@bg", 0.85)
                 eb.suiFill = ebFill                          -- (14.0: Starcut cuts its corners, GameWindows.lua)
-                eb.suiRim = ns:Outline(eb, 2, th.border[1], th.border[2], th.border[3], 1, "BACKGROUND")
+                local er, eg, eb0 = ns:Role("@border", nil, eb)
+                eb.suiRim = ns:Outline(eb, 2, er, eg, eb0, 1, "BACKGROUND")
                 if eb.UpdateHeader then hooksecurefunc(eb, "UpdateHeader", RimColor) end   -- (the game calls the box's own method)
             end
         end
@@ -82,8 +83,9 @@ ns:NewModule("chatSkin", function()
     function ns:SetChatBackground(percent)
         ns.db.chatBg = percent
         for _, fill in ipairs(fills) do
-            fill:SetVertexColor(th.bg[1], th.bg[2], th.bg[3], Strength())
-            fill.rim:SetColor(th.border[1], th.border[2], th.border[3], Strength() > 0 and 0.55 or 0)
+            fill:SetVertexColor(ns:Role("@bg", Strength(), fill))    -- (14.0) the game's chat: its dark palette on a light theme
+            local er, eg, eb0 = ns:Role("@border", nil, fill)
+            fill.rim:SetColor(er, eg, eb0, Strength() > 0 and 0.55 or 0)
         end
     end
     ns:SetChatBackground(ns.db.chatBg or 25)

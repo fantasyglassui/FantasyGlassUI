@@ -27,6 +27,7 @@ CallbackGuards.lua
 SharedTimers.lua
 Skin.lua
 ThemeLooks.lua
+LightPanels.lua
 StarcutControls.lua
 Blocked.lua
 Crashes.lua

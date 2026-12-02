@@ -61,7 +61,7 @@ ns:NewModule("threatMeter", function()
                 if e.class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[e.class] then
                     local c = RAID_CLASS_COLORS[e.class]; r, g, b = c.r, c.g, c.b
                 end
-                if r then bar.name:SetTextColor(r, g, b) else bar.name:SetTextColor(1, 1, 1) end
+                if r then bar.name:SetTextColor(ns.ReadableRGB(r, g, b, bar.name)) else ns.PlainText(bar.name) end
                 pcall(bar.SetValue, bar, e.pct)                         -- (a hidden value still fills the bar)
                 if not pcall(bar.pct.SetFormattedText, bar.pct, "%d%%", e.pct) then bar.pct:SetText("") end
                 local role = ns.ThreatRowColor(e.pct, isMe)

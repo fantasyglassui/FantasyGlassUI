@@ -678,7 +678,7 @@ local function ScExtras(f)
     if text then
         s.lvl:SetText(text)
         local dc = (GetCreatureDifficultyColor and ns.Yes(UnitCanAttack("player", u)) and lvl > 0) and GetCreatureDifficultyColor(lvl)
-        if dc then s.lvl:SetTextColor(dc.r, dc.g, dc.b) else s.lvl:SetTextColor(1, 0.82, 0) end
+        if dc then s.lvl:SetTextColor(dc.r, dc.g, dc.b) else ns.PlainText(s.lvl, true) end
     end
     for _, t in ipairs({ s.plate, s.plateRim, s.lvl }) do t:SetShown(text ~= nil) end
     if f.level then f.level:SetAlpha(text and 0 or 1) end   -- (the level moves onto the badge)
@@ -796,6 +796,8 @@ local function ScName(f, mirror, d)
     f.name:ClearAllPoints()
     f.name:SetJustifyH(mirror and "RIGHT" or "LEFT")
     if mirror then f.name:SetPoint("BOTTOMRIGHT", f, "TOPRIGHT", -14, 5) else f.name:SetPoint("BOTTOMLEFT", f, "TOPLEFT", 14, 5) end
+    f.name.suiOverWorld = true; ns.PlainText(f.name)          -- (14.0) over the world, not a panel: white on a light theme too
+    if f.level then f.level.suiOverWorld = true end
     f.scNameMax = math.max(60, (f:GetWidth() or 200) - 70)
     if f.level then
         f.level:ClearAllPoints()
@@ -844,7 +846,7 @@ local function ScLayout(f)
             f.ppct:ClearAllPoints()
             if mirror then f.ppct:SetPoint("LEFT", f.power, "LEFT", 12, 0); f.ppct:SetJustifyH("LEFT")
             else f.ppct:SetPoint("RIGHT", f.power, "RIGHT", -12, 0); f.ppct:SetJustifyH("RIGHT") end
-            f.ppct:SetTextColor(1, 1, 1)
+            ns.PlainText(f.ppct)                                  -- (14.0: white, or the theme's dark words on a light theme)
             f.ppctInline = false
         end
     end
@@ -920,7 +922,7 @@ local function ClassicRestore(f)
             f.ppct:SetPoint("RIGHT", f.pct, "LEFT", -6, 0)
         else
             f.ppct:SetPoint("RIGHT", f.power, "RIGHT", -4, 0)
-            f.ppct:SetTextColor(1, 1, 1)
+            ns.PlainText(f.ppct)                                  -- (14.0: white, or the theme's dark words on a light theme)
         end
         f.ppct:SetJustifyH("RIGHT")
         f.ppctInline = f.ppctInlineBase
@@ -1229,7 +1231,8 @@ UpdatePower = function(f)
         if f.ppctInline then                                 -- the resource's color, lightened so it reads on a dark frame
             local r, g, b = 0.25, 0.5, 1
             if c and c.r then r, g, b = c.r, c.g, c.b end
-            f.ppct:SetTextColor(r + (1 - r) * 0.45, g + (1 - g) * 0.45, b + (1 - b) * 0.45)
+            if ns.themeLight then f.ppct:SetTextColor(r * 0.5, g * 0.5, b * 0.5)          -- (14.0) and darkened on a light one
+            else f.ppct:SetTextColor(r + (1 - r) * 0.45, g + (1 - g) * 0.45, b + (1 - b) * 0.45) end
         end
     end
 end
@@ -1256,7 +1259,7 @@ local function UpdateInfo(f)
             local tag = (ns.Is(class, "elite") or ns.Is(class, "rareelite") or ns.Is(class, "worldboss")) and "+" or ""
             f.level:SetText((lvl and lvl > 0) and (lvl .. tag) or "??")
             local c = (lvl and lvl > 0 and GetCreatureDifficultyColor) and GetCreatureDifficultyColor(lvl)
-            if c and UnitCanAttack("player", u) then f.level:SetTextColor(c.r, c.g, c.b) else f.level:SetTextColor(1, 0.82, 0) end
+            if c and UnitCanAttack("player", u) then f.level:SetTextColor(c.r, c.g, c.b) else ns.PlainText(f.level, true) end
         end
     end
     if f.raidIcon then
@@ -1623,7 +1626,7 @@ function ns.UnitFrameSample(f, d)
         if f.power.sc then ScTint(f.power, 0.6) end
         if f.ppct then f.ppct:SetText(d.pp and (d.pp .. "%") or "") end
     end
-    if f.name then f.name:SetText(d.name or ""); f.name:SetTextColor(1, 1, 1) end
+    if f.name then f.name:SetText(d.name or ""); ns.PlainText(f.name) end
     if f.level then
         f.level:SetText(d.level or "")
         local lc = d.levelColor or { 1, 0.82, 0 }
@@ -1789,6 +1792,8 @@ function ns.ApplyDesign(f)
         ScName(f, f.opt.portrait == "RIGHT", d)
     elseif f.name and layer then
         ns:Font(f.name, size)
+        f.name.suiOverWorld = nil; ns.PlainText(f.name)          -- (14.0) back on the bar: dark on a light theme
+        if f.level then f.level.suiOverWorld = nil end
         f.name:ClearAllPoints()
         local where = d.name or "LEFT"
         f.name:SetAlpha(where == "OFF" and 0 or 1)
@@ -1880,6 +1885,7 @@ local function CreateUnit(key, unit, w, h, opt)
     if opt.ornate then f.corners = ns:Corners(layer, f, opt.ornate, -3) end     -- gold filigree hugging the frame's corners
     local fs = opt.font or 12
     f.pct = Text(layer, fs, "RIGHT")
+    ns.PlainText(f.pct)                                      -- (14.0) the words over the bars: dark on a light theme
     ns:NumberFont(f.pct)                                     -- (14.0: themeNumbers, the theme's number face)
     f.pct:SetPoint("RIGHT", layer, "RIGHT", -6, 0)
     if f.power then
@@ -1887,7 +1893,7 @@ local function CreateUnit(key, unit, w, h, opt)
             f.ppct = Text(layer, 9, "RIGHT")
             ns:NumberFont(f.ppct)
             f.ppct:SetPoint("RIGHT", f.power, "RIGHT", -4, 0)
-            f.ppct:SetTextColor(1, 1, 1)
+            ns.PlainText(f.ppct)                                  -- (14.0: white, or the theme's dark words on a light theme)
         else                                                 -- a thin bar: the text sits left of the health text instead,
             f.ppct = Text(layer, math.max(9, fs - 2), "RIGHT")   -- in the resource's own color so the two can be told apart
             ns:NumberFont(f.ppct)
@@ -1895,16 +1901,17 @@ local function CreateUnit(key, unit, w, h, opt)
             f.ppctInline = true
         end
         f.ppctInlineBase = f.ppctInline
-        if f.ppct.SetShadowOffset then f.ppct:SetShadowOffset(1, -1); f.ppct:SetShadowColor(0, 0, 0, 1) end   -- readable on any color
+        if f.ppct.SetShadowOffset and not ns.themeLight then f.ppct:SetShadowOffset(1, -1); f.ppct:SetShadowColor(0, 0, 0, 1) end   -- readable on any color (14.0: a light theme keeps its pale one)
     end
     local anchor, ax = layer, 6
     if opt.level then
         f.level = Text(layer, fs - 1, "LEFT")
         f.level:SetPoint("LEFT", layer, "LEFT", 6, 0)
-        f.level:SetTextColor(1, 0.82, 0)
+        ns.PlainText(f.level, true)                          -- (14.0) gold, deepened on a light theme
         anchor, ax = f.level, 4
     end
     f.name = Text(layer, fs, "LEFT")
+    ns.PlainText(f.name)
     if anchor == layer then f.name:SetPoint("LEFT", layer, "LEFT", ax, 0) else f.name:SetPoint("LEFT", anchor, "RIGHT", ax, 0) end
     f.name:SetPoint("RIGHT", f.ppctInline and f.ppct or f.pct, "LEFT", -6, 0)      -- the name gives way to whatever is at its right
 
@@ -1947,6 +1954,7 @@ local function CreateUnit(key, unit, w, h, opt)
         bar.icon:SetPoint("RIGHT", bar, "LEFT", -2, 0)
         bar.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
         bar.text = Text(bar, 10, "LEFT")
+        ns.PlainText(bar.text)
         bar.text:SetPoint("LEFT", 4, 0)
         bar.text:SetPoint("RIGHT", -4, 0)
         bar:Hide()
