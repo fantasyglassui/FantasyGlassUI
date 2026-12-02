@@ -85,6 +85,22 @@ local lines, dots, marks = {}, {}, {}
 local test = { lines = lines, dots = dots, marks = marks }
 ns.PlannerMapTest = test
 
+-- 14.0 (accessibility round two): with the high-contrast arrow, the route line and its dots are bright yellow
+-- and the line is thicker; off, back to the accent.
+function ns.PlannerMapRecolor()
+    local on = ns.db and ns.db.contrastArrow
+    for _, l in pairs(lines) do
+        if on then ns:Unpaint(l, "SetVertexColor"); l:SetVertexColor(1, 0.92, 0.1, 1); l:SetThickness(5)
+        else ns:Paint(l, "SetVertexColor", "@accent", 0.9); l:SetThickness(3) end
+    end
+    for _, d in pairs(dots) do
+        if d.tex then
+            if on then ns:Unpaint(d.tex, "SetVertexColor"); d.tex:SetVertexColor(1, 0.92, 0.1, 1)
+            else ns:Paint(d.tex, "SetVertexColor", "@accent", 1) end
+        end
+    end
+end
+
 local function Holder(canvas)
     if holder and holderCanvas == canvas then return holder end
     if holder and holder.Hide then holder:Hide() end
@@ -107,6 +123,7 @@ local function Line(i)
         l:SetTexture(ns.FLAT)
         ns:Paint(l, "SetVertexColor", "@accent", 0.9)
         lines[i] = l
+        if ns.db and ns.db.contrastArrow then ns.PlannerMapRecolor() end
     end
     return l
 end

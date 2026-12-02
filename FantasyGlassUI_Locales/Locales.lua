@@ -21,6 +21,15 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Ahead"] = "Geradeaus",
+    ["Behind you"] = "Hinter dir",
+    ["Turn left"] = "Links abbiegen",
+    ["Turn right"] = "Rechts abbiegen",
+    ["yards"] = "Meter",
+    ["High-contrast arrow and route"] = "Kontrastreicher Pfeil und Route",
+    ["The waypoint and guide arrow in bright yellow with a black edge, on a darker band, and the route on the map as a thick yellow line."] = "Der Wegpunkt- und Guide-Pfeil in hellem Gelb mit schwarzem Rand auf einem dunkleren Band, und die Route auf der Karte als dicke gelbe Linie.",
+    ["Say directions aloud"] = "Richtungen vorlesen",
+    ["The arrow's way is spoken: \"Turn left, 120 yards\", when the way changes and every 100 yards, and \"You have arrived.\" Uses the game's text to speech."] = "Die Richtung des Pfeils wird angesagt: \"Links abbiegen, 120 Meter\", wenn sie sich ändert und alle 100 Meter, und \"Du bist angekommen.\" Nutzt die Sprachausgabe des Spiels.",
     ["Glass: Love is in the Air (rose and plum)"] = "Glas: Liebe liegt in der Luft (Rose und Pflaume)",
     ["Glass: Darkmoon Faire (purple tents, teal lights)"] = "Glas: Dunkelmond-Jahrmarkt (violette Zelte, türkise Lichter)",
     ["Fantasy: Hallow's End (pumpkin and night)"] = "Fantasy: Schlotternächte (Kürbis und Nacht)",
@@ -4082,6 +4091,15 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Ahead"] = "Tout droit",
+    ["Behind you"] = "Derrière toi",
+    ["Turn left"] = "Tourne à gauche",
+    ["Turn right"] = "Tourne à droite",
+    ["yards"] = "mètres",
+    ["High-contrast arrow and route"] = "Flèche et itinéraire à fort contraste",
+    ["The waypoint and guide arrow in bright yellow with a black edge, on a darker band, and the route on the map as a thick yellow line."] = "La flèche du point de passage et du guide en jaune vif bordée de noir, sur un bandeau plus sombre, et l'itinéraire sur la carte en épaisse ligne jaune.",
+    ["Say directions aloud"] = "Annoncer les directions",
+    ["The arrow's way is spoken: \"Turn left, 120 yards\", when the way changes and every 100 yards, and \"You have arrived.\" Uses the game's text to speech."] = "La direction de la flèche est annoncée : \"Tourne à gauche, 120 mètres\", quand elle change et tous les 100 mètres, puis \"Tu es arrivé.\" Utilise la synthèse vocale du jeu.",
     ["Glass: Love is in the Air (rose and plum)"] = "Verre : De l'amour dans l'air (rose et prune)",
     ["Glass: Darkmoon Faire (purple tents, teal lights)"] = "Verre : Foire de Sombrelune (tentes violettes, lumières turquoise)",
     ["Fantasy: Hallow's End (pumpkin and night)"] = "Fantasy : Sanssaint (citrouille et nuit)",
@@ -8143,6 +8161,15 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Ahead"] = "Adelante",
+    ["Behind you"] = "Detrás de ti",
+    ["Turn left"] = "Gira a la izquierda",
+    ["Turn right"] = "Gira a la derecha",
+    ["yards"] = "metros",
+    ["High-contrast arrow and route"] = "Flecha y ruta de alto contraste",
+    ["The waypoint and guide arrow in bright yellow with a black edge, on a darker band, and the route on the map as a thick yellow line."] = "La flecha del punto de ruta y de la guía en amarillo brillante con borde negro, sobre una franja más oscura, y la ruta en el mapa como una línea amarilla gruesa.",
+    ["Say directions aloud"] = "Decir las direcciones en voz alta",
+    ["The arrow's way is spoken: \"Turn left, 120 yards\", when the way changes and every 100 yards, and \"You have arrived.\" Uses the game's text to speech."] = "Se dice el rumbo de la flecha: \"Gira a la izquierda, 120 metros\", cuando cambia y cada 100 metros, y \"Has llegado.\" Usa la voz del juego.",
     ["Glass: Love is in the Air (rose and plum)"] = "Cristal: Amor en el aire (rosa y ciruela)",
     ["Glass: Darkmoon Faire (purple tents, teal lights)"] = "Cristal: Feria de la Luna Negra (carpas moradas, luces turquesa)",
     ["Fantasy: Hallow's End (pumpkin and night)"] = "Fantasía: Halloween (calabaza y noche)",
@@ -12207,6 +12234,15 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Ahead"] = "Прямо",
+    ["Behind you"] = "Позади",
+    ["Turn left"] = "Поверни налево",
+    ["Turn right"] = "Поверни направо",
+    ["yards"] = "метров",
+    ["High-contrast arrow and route"] = "Контрастная стрелка и маршрут",
+    ["The waypoint and guide arrow in bright yellow with a black edge, on a darker band, and the route on the map as a thick yellow line."] = "Стрелка точки маршрута и гида ярко-жёлтая с чёрной каймой на тёмной полосе, а маршрут на карте — толстая жёлтая линия.",
+    ["Say directions aloud"] = "Озвучивать направления",
+    ["The arrow's way is spoken: \"Turn left, 120 yards\", when the way changes and every 100 yards, and \"You have arrived.\" Uses the game's text to speech."] = "Направление стрелки произносится вслух: «Поверни налево, 120 метров» — при смене направления и каждые 100 метров, и «Вы прибыли». Используется озвучка игры.",
     ["Glass: Love is in the Air (rose and plum)"] = "Стекло: Любовная лихорадка (роза и слива)",
     ["Glass: Darkmoon Faire (purple tents, teal lights)"] = "Стекло: Ярмарка Новолуния (фиолетовые шатры, бирюзовые огни)",
     ["Fantasy: Hallow's End (pumpkin and night)"] = "Фэнтези: Тыквовин (тыква и ночь)",
@@ -16268,6 +16304,15 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Ahead"] = "Em frente",
+    ["Behind you"] = "Atrás de você",
+    ["Turn left"] = "Vire à esquerda",
+    ["Turn right"] = "Vire à direita",
+    ["yards"] = "metros",
+    ["High-contrast arrow and route"] = "Seta e rota de alto contraste",
+    ["The waypoint and guide arrow in bright yellow with a black edge, on a darker band, and the route on the map as a thick yellow line."] = "A seta do ponto de rota e do guia em amarelo forte com borda preta, sobre uma faixa mais escura, e a rota no mapa como uma linha amarela grossa.",
+    ["Say directions aloud"] = "Falar as direções",
+    ["The arrow's way is spoken: \"Turn left, 120 yards\", when the way changes and every 100 yards, and \"You have arrived.\" Uses the game's text to speech."] = "A direção da seta é falada: \"Vire à esquerda, 120 metros\", quando muda e a cada 100 metros, e \"Você chegou.\" Usa a voz do jogo.",
     ["Glass: Love is in the Air (rose and plum)"] = "Vidro: O Amor Está no Ar (rosa e ameixa)",
     ["Glass: Darkmoon Faire (purple tents, teal lights)"] = "Vidro: Feira de Negraluna (tendas roxas, luzes turquesa)",
     ["Fantasy: Hallow's End (pumpkin and night)"] = "Fantasia: Noturnália (abóbora e noite)",
@@ -20329,6 +20374,15 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Ahead"] = "Avanti",
+    ["Behind you"] = "Dietro di te",
+    ["Turn left"] = "Gira a sinistra",
+    ["Turn right"] = "Gira a destra",
+    ["yards"] = "metri",
+    ["High-contrast arrow and route"] = "Freccia e percorso ad alto contrasto",
+    ["The waypoint and guide arrow in bright yellow with a black edge, on a darker band, and the route on the map as a thick yellow line."] = "La freccia del punto di riferimento e della guida in giallo acceso con bordo nero, su una fascia più scura, e il percorso sulla mappa come una spessa linea gialla.",
+    ["Say directions aloud"] = "Pronuncia le direzioni",
+    ["The arrow's way is spoken: \"Turn left, 120 yards\", when the way changes and every 100 yards, and \"You have arrived.\" Uses the game's text to speech."] = "La direzione della freccia viene pronunciata: \"Gira a sinistra, 120 metri\", quando cambia e ogni 100 metri, e \"Sei arrivato.\" Usa la sintesi vocale del gioco.",
     ["Glass: Love is in the Air (rose and plum)"] = "Vetro: Amore nell'aria (rosa e prugna)",
     ["Glass: Darkmoon Faire (purple tents, teal lights)"] = "Vetro: Fiera di Lunacupa (tende viola, luci turchesi)",
     ["Fantasy: Hallow's End (pumpkin and night)"] = "Fantasy: Veglia delle Ombre (zucca e notte)",
@@ -24390,6 +24444,15 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Ahead"] = "앞으로",
+    ["Behind you"] = "뒤쪽",
+    ["Turn left"] = "왼쪽으로",
+    ["Turn right"] = "오른쪽으로",
+    ["yards"] = "미터",
+    ["High-contrast arrow and route"] = "고대비 화살표와 경로",
+    ["The waypoint and guide arrow in bright yellow with a black edge, on a darker band, and the route on the map as a thick yellow line."] = "웨이포인트·가이드 화살표를 검은 테두리의 밝은 노랑으로, 더 어두운 띠 위에 표시하고, 지도의 경로는 굵은 노란 선으로 그립니다.",
+    ["Say directions aloud"] = "방향을 소리로 알림",
+    ["The arrow's way is spoken: \"Turn left, 120 yards\", when the way changes and every 100 yards, and \"You have arrived.\" Uses the game's text to speech."] = "화살표 방향을 말해 줍니다: \"왼쪽으로, 120미터\" — 방향이 바뀔 때와 100미터마다, 그리고 \"도착했습니다.\" 게임의 음성 합성을 씁니다.",
     ["Glass: Love is in the Air (rose and plum)"] = "유리: 온누리에 사랑을 (장미와 자두)",
     ["Glass: Darkmoon Faire (purple tents, teal lights)"] = "유리: 다크문 축제 (보라 천막, 청록 불빛)",
     ["Fantasy: Hallow's End (pumpkin and night)"] = "판타지: 할로윈 축제 (호박과 밤)",
@@ -28454,6 +28517,15 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Ahead"] = "前方",
+    ["Behind you"] = "在你身后",
+    ["Turn left"] = "向左转",
+    ["Turn right"] = "向右转",
+    ["yards"] = "码",
+    ["High-contrast arrow and route"] = "高对比度箭头和路线",
+    ["The waypoint and guide arrow in bright yellow with a black edge, on a darker band, and the route on the map as a thick yellow line."] = "路点和指引箭头变成带黑边的亮黄色，衬在更深的底条上；地图上的路线变成粗黄线。",
+    ["Say directions aloud"] = "朗读方向",
+    ["The arrow's way is spoken: \"Turn left, 120 yards\", when the way changes and every 100 yards, and \"You have arrived.\" Uses the game's text to speech."] = "会朗读箭头方向：\"向左转，120码\"——方向改变时以及每100码一次，到达时说\"你已到达。\"使用游戏的文字转语音。",
     ["Glass: Love is in the Air (rose and plum)"] = "玻璃：情人节（玫瑰与梅紫）",
     ["Glass: Darkmoon Faire (purple tents, teal lights)"] = "玻璃：暗月马戏团（紫色帐篷，青色灯光）",
     ["Fantasy: Hallow's End (pumpkin and night)"] = "奇幻：万圣节（南瓜与夜色）",

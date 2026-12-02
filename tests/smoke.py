@@ -10266,6 +10266,30 @@ try("14.0: holiday themes by date: the holiday's theme in its days, and yours ag
     if ns.db.theme ~= "JADE" then error("off still changed the theme") end
     ns.db.theme, ns.db.accent, ns.db.seasonalThemes, ns.db.themeBeforeSeason = keepT, keepA, keepOn, keepB
 end)
+try("14.0: directions in words and spoken, and the high-contrast arrow", function()
+    if type(ns.DirectionWords) ~= "function" or type(ns.SpeakDirections) ~= "function" then error("no spoken directions") end
+    local _, w1 = ns.DirectionWords(0.1, 50); local _, w2 = ns.DirectionWords(1.2, 50)
+    local _, w3 = ns.DirectionWords(-1.2, 50); local _, w4 = ns.DirectionWords(3.0, 50); local _, w5 = ns.DirectionWords(-3.0, 50)
+    if w1 ~= "Ahead" or w2 ~= "Turn left" or w3 ~= "Turn right" or w4 ~= "Behind you" or w5 ~= "Behind you" then error("ways: " .. table.concat({ w1, w2, w3, w4, w5 }, ",")) end
+    local text = ns.DirectionWords(0, 119.6)
+    if not text:find("120") then error("yards rounded: " .. text) end
+    local keep, said = ns.db.speakDirections, {}
+    local realSpeak = ns.Speak
+    ns.Speak = function(_, t) said[#said + 1] = t end
+    ns.db.speakDirections = false
+    if ns.SpeakDirections(0, 300) then error("spoke while off") end
+    ns.db.speakDirections = true
+    ns.SpeakDirections(nil, nil, true)
+    if #said ~= 1 then error("arriving was not said") end
+    ns.Speak, ns.db.speakDirections = realSpeak, keep
+    local keepC = ns.db.contrastArrow
+    ns:SetWaypoint(45, 62, "test", nil, true)
+    ns.db.contrastArrow = true; ns.ContrastArrow()
+    if not (ns.waypointArrow and ns.waypointArrow.edge) then error("no black edge on the high-contrast arrow") end
+    ns.db.contrastArrow = false; ns.ContrastArrow()
+    ns.db.contrastArrow = keepC
+    ns:ClearWaypoint(true)
+end)
 try("14.0: bars take a little of the theme and keep their meaning; off gives the game's own colors", function()
     if type(ns.ThemeBar) ~= "function" then error("no ns.ThemeBar") end
     local was, style = ns.db.ufThemeBars, ns.style

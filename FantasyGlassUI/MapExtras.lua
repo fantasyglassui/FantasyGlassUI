@@ -48,6 +48,58 @@ function ns:ClearWaypoint(quiet)
     if C_Map and C_Map.ClearUserWaypoint then pcall(C_Map.ClearUserWaypoint) end
     if not quiet then ns:Print("Waypoint cleared.") end
 end
+-- 14.0 (roadmap 13, accessibility round two) -------------------------------------------------------------
+-- Directions in words from the arrow's turn (radians, + to the left) and the yards: "Ahead, 120 yards".
+function ns.DirectionWords(turn, yards)
+    turn = tonumber(turn) or 0
+    while turn > math.pi do turn = turn - 2 * math.pi end
+    while turn < -math.pi do turn = turn + 2 * math.pi end
+    local a = math.abs(turn)
+    local way = (a < 0.4 and "Ahead") or (a > 2.5 and "Behind you") or (turn > 0 and "Turn left") or "Turn right"
+    return format("%s, %d %s", ns:Tr(way), math.floor((tonumber(yards) or 0) + 0.5), ns:Tr("yards")), way
+end
+-- Spoken directions (speakDirections): when the way changes, every 100 yards, and on arriving; at most every 6 s.
+local spoken = { way = nil, hundred = nil, at = -100 }
+function ns.SpeakDirections(turn, distance, arrived)
+    if not (ns.db and ns.db.speakDirections) then return false end
+    local now = GetTime and GetTime() or 0
+    if arrived then spoken.way = nil; spoken.hundred = nil; ns:Speak(ns:Tr("You have arrived.")); return true end
+    local text, way = ns.DirectionWords(turn, distance)
+    local hundred = math.floor((tonumber(distance) or 0) / 100)
+    if (way ~= spoken.way or hundred ~= spoken.hundred) and now - spoken.at >= 6 then
+        spoken.way, spoken.hundred, spoken.at = way, hundred, now
+        ns:Speak(text)
+        return true
+    end
+    return false
+end
+-- The high-contrast arrow (contrastArrow): bright yellow with a black outline, on a darker band.
+function ns.ContrastArrow()
+    local a = ns.waypointArrow
+    if not a then return end
+    local on = ns.db and ns.db.contrastArrow
+    if on then
+        if not a.edge then
+            a.edge = a:CreateTexture(nil, "BORDER")
+            a.edge:SetTexture("Interface\\Minimap\\MinimapArrow")
+            a.edge:SetPoint("CENTER", a.tex, "CENTER")
+            a.edge:SetSize(46, 46)
+            if a.edge.SetDesaturated then pcall(a.edge.SetDesaturated, a.edge, true) end
+            a.edge:SetVertexColor(0, 0, 0, 1)
+        end
+        a.edge:Show()
+        ns:Unpaint(a.tex, "SetVertexColor")
+        a.tex:SetVertexColor(1, 0.92, 0.1, 1)
+        a.tex:SetSize(40, 40)
+    else
+        if a.edge then a.edge:Hide() end
+        a.tex:SetSize(36, 36)
+        ns:Paint(a.tex, "SetVertexColor", "@accent", 0.85)
+    end
+    if ns.WaypointFit then pcall(ns.WaypointFit) end
+    if ns.PlannerMapRecolor then pcall(ns.PlannerMapRecolor) end
+end
+
 -- (onMap: a map other than the one you are on. quiet: for the quest guide, which says its own things.)
 function ns:SetWaypoint(x, y, label, onMap, quiet)
     local map = (type(onMap) == "number") and onMap or (C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player"))
@@ -107,7 +159,7 @@ function ns:SetWaypoint(x, y, label, onMap, quiet)
             if type(facing) ~= "number" or Secret(facing) then facing = 0 end
             local turn, distance = ns.WayArrow(px, py, w.x, w.y, w.width, w.height, facing)
             local near = distance <= WAY_NEAR                     -- (the theme's accent, brighter once you are close)
-            if near ~= w.near then w.near = near; ns:Paint(self.tex, "SetVertexColor", "@accent", near and 1 or 0.85) end
+            if near ~= w.near and not (ns.db and ns.db.contrastArrow) then w.near = near; ns:Paint(self.tex, "SetVertexColor", "@accent", near and 1 or 0.85) end
             local now = GetTime and GetTime() or 0
             -- arrived: one pulse (the guide's waypoint where it counts you there; none at a spot you only pass through)
             if distance < (w.quiet and ns.GUIDE_NEAR or WAY_ARRIVED) and not w.arrived and not w.passing then
@@ -115,6 +167,9 @@ function ns:SetWaypoint(x, y, label, onMap, quiet)
                 local motion = ns:Motion()
                 if motion and self.pulse then self.pulse:Stop(); self.pulse:Play() end
                 if not w.quiet then ns:Print("You have arrived."); w.leaveAt = now + (motion and ARRIVED_PULSE or 0) end
+                ns.SpeakDirections(nil, nil, true)
+            elseif not w.arrived then
+                ns.SpeakDirections(turn, distance)               -- (14.0: spoken, when asked for)
             end
             if w.leaveAt and now >= w.leaveAt then ns:ClearWaypoint(true); return end
             self.tex:Show()
@@ -140,6 +195,7 @@ function ns:SetWaypoint(x, y, label, onMap, quiet)
         arrow.tex.suiPlain = true
         if arrow.tex.SetDesaturated then pcall(arrow.tex.SetDesaturated, arrow.tex, true) end
     end
+    if ns.db and ns.db.contrastArrow and not arrow.edge then ns.ContrastArrow() end
     arrow.name:SetText(ns.waypoint.label)
     arrow.text:SetText("")
     ns.WaypointFit()
@@ -164,7 +220,7 @@ function ns.WaypointFit()
     local tw = Measure(arrow.text, "GetStringWidth", 0)     -- (the top line: the yards, or "On another map: …", which is longer)
     if nw == 0 then nh = 0 end
     arrow.band:SetSize(math.max(nw, tw, math.ceil(70 * scale)) + 16, th + 1 + nh + 6)
-    arrow.band:SetVertexColor(0, 0, 0, (ns.db and ns.db.textBands) and 0.72 or 0.55)   -- (stronger with "Dark band behind messages")
+    arrow.band:SetVertexColor(0, 0, 0, (ns.db and (ns.db.contrastArrow and 0.88 or ns.db.textBands and 0.72)) or 0.55)   -- (stronger with "Dark band behind messages", strongest with the high-contrast arrow)
     arrow:SetHeight(36 + 2 + th + 1 + nh + 4)
 end
 -- A map's name, or nil.
