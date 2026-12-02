@@ -130,6 +130,25 @@
 @media (max-width: 520px) { .mk-colors { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) { .chosen { grid-template-columns: minmax(0, 1fr); gap: 16px; } .chosen .mini { height: 140px; } }
 .tcommunity { margin: 18px 0 0; color: var(--dim); }
+/* (14.0, Starcut idea 293) the maker's preview with Starcut: the family's corner cut (as on the gallery's cards), the
+   rim along the cut, and a gem set in the top rim; the switch under the buttons turns it off */
+.sc-demo { --k: 22px; position: relative; padding-top: 22px; }
+.sc-frame { padding: 2px; background: var(--r); clip-path: var(--shape); }
+.sc-frame .mini { clip-path: var(--shape); }
+.sc-glass { --shape: polygon(var(--k) 0, calc(100% - var(--k)) 0, 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, var(--k) 100%, 0 calc(100% - var(--k)), 0 var(--k)); }
+.sc-celestial { --shape: polygon(var(--k) 0, calc(100% - var(--k)) 0, calc(100% - var(--k) * .35) calc(var(--k) * .12), calc(100% - var(--k) * .12) calc(var(--k) * .35), 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--k) * .12) calc(100% - var(--k) * .35), calc(100% - var(--k) * .35) calc(100% - var(--k) * .12), calc(100% - var(--k)) 100%, var(--k) 100%, calc(var(--k) * .35) calc(100% - var(--k) * .12), calc(var(--k) * .12) calc(100% - var(--k) * .35), 0 calc(100% - var(--k)), 0 var(--k), calc(var(--k) * .12) calc(var(--k) * .35), calc(var(--k) * .35) calc(var(--k) * .12)); }
+.sc-fantasy { --s: calc(var(--k) / 2); --shape: polygon(var(--k) 0, calc(100% - var(--k)) 0, calc(100% - var(--k)) var(--s), calc(100% - var(--s)) var(--s), calc(100% - var(--s)) var(--k), 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--s)) calc(100% - var(--k)), calc(100% - var(--s)) calc(100% - var(--s)), calc(100% - var(--k)) calc(100% - var(--s)), calc(100% - var(--k)) 100%, var(--k) 100%, var(--k) calc(100% - var(--s)), var(--s) calc(100% - var(--s)), var(--s) calc(100% - var(--k)), 0 calc(100% - var(--k)), 0 var(--k), var(--s) var(--k), var(--s) var(--s), var(--k) var(--s)); }
+.sc-gem { position: absolute; top: 0; right: 54px; width: 32px; height: 45px; filter: drop-shadow(0 0 6px var(--a)); }
+.mk-sc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
+.mk-sc .count { margin: 0; flex: 1 1 260px; }
+.mk-sc .chip[aria-checked="true"] { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
+/* (14.0, theme idea 186) a theme from a picture */
+.mk-pic { display: grid; gap: 6px; padding-top: 4px; }
+.mk-pic-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+#mkimgview { height: 48px; width: auto; max-width: 96px; border: 1px solid var(--edge); image-rendering: pixelated; }
+#mkimgview[hidden] { display: none; }
+.mk-pic .count { margin: 0; }
+.mk-private { color: var(--dim); }
 </style>
 </head>
 <body>
@@ -155,7 +174,7 @@
     <div class="wrap">
       <header>
         <div class="eyebrow">Темы</div>
-        <h1>183 тем в трёх семействах</h1>
+        <h1>186 тем в трёх семействах</h1>
         <p class="lede">Стекло — прозрачные панели со светлой верхней кромкой. Фэнтези — плотные панели с тёмной каймой, фактурой и золотыми уголками. Небо — живое ночное небо со звёздами, лёгким Млечным Путём и настоящим созвездием на больших окнах. В каждом семействе есть тема в цвете вашего класса, а свою можно собрать из трёх цветов. Нажмите на тему, чтобы увидеть её крупнее. Ищите сразу по всем, расставьте их по цвету или поставьте две рядом.</p>
       </header>
       <div class="chosen card" id="chosen" aria-live="polite"></div>
@@ -170,8 +189,9 @@
       <div class="filters" id="tfilters" role="group" aria-label="Семейство тем"></div>
       <div class="filters" id="tgroup" role="group" aria-label="Как расставить темы"></div>
       <div id="gallery"></div>
-      <button class="btn line more" type="button" id="tmore">Show all 183 themes</button>
+      <button class="btn line more" type="button" id="tmore">Show all 186 themes</button>
       <p class="tcommunity">Ещё от игроков: <a href="/ru/gallery/#month">тема месяца</a>, <a href="/ru/gallery/">их галерея тем</a>, <a href="/ru/gallery/#card">карточка-картинка любой темы</a> и <a href="https://discord.gg/qeSMwQWyPR">#themes в Discord</a>.</p>
+      <p class="tcommunity">Насколько читаема каждая тема? <a href="/ru/contrast/">Контраст каждой темы</a>, измеренный, в таблице с сортировкой.</p>
     </div>
   </section>
 
@@ -189,6 +209,10 @@
             <button class="btn" type="button" id="mkwear">Примерить на этой странице</button>
             <button class="btn line" type="button" id="mkrandom">Удиви меня</button>
           </div>
+          <div class="mk-sc">
+            <button class="chip cut" type="button" id="mksc" role="switch" aria-checked="true">Starcut включён</button>
+            <p class="count">Starcut гранит углы окна, как камень, и вставляет самоцвет в его кайму — так же, как в игре: <code>/fgui</code>, Рамки и панели, Starcut.</p>
+          </div>
         </div>
         <div class="mk-form card">
           <label class="mk-row"><span>Название</span><input class="field" id="mkname" type="text" maxlength="24" value="My theme" autocomplete="off"></label>
@@ -199,6 +223,15 @@
             <label class="mk-color"><input type="color" id="mkaccent" value="#f0c66b"><span><b>Акцент</b><small id="mkaccenthex"></small></span></label>
           </div>
           <p class="count mk-check" id="mkcheck" aria-live="polite"></p>
+          <div class="mk-pic">
+            <div class="mk-pic-row">
+              <button class="btn line" type="button" id="mkimgbtn">Сделать тему из картинки</button>
+              <input type="file" id="mkimg" accept="image/*" hidden>
+              <canvas id="mkimgview" width="64" height="64" role="img" aria-label="Выбранная тобой картинка в уменьшенном виде" hidden></canvas>
+            </div>
+            <p class="count" id="mkimgmsg" aria-live="polite"></p>
+            <p class="count mk-private">Твой браузер читает картинку здесь, на твоём компьютере, чтобы подобрать цвета. Ничего не загружается и никуда не отправляется.</p>
+          </div>
           <label class="mk-row"><span>Код для игры</span><textarea class="code" id="mkcode" rows="3" readonly spellcheck="false"></textarea></label>
           <div class="cta"><button class="btn" type="button" id="mkcopy">Скопировать код</button><button class="btn line" type="button" id="mklink">Скопировать ссылку на неё</button></div>
           <p class="count" id="mkshare">Получилась удачная тема? Поделитесь кодом в <b>#themes</b> на <a href="https://discord.gg/qeSMwQWyPR" target="_blank" rel="noopener">нашем Discord</a>.</p>
@@ -240,7 +273,7 @@
   </div>
 </footer>
 <script src="/assets/site.js?v=2dd8abee61" defer></script>
-<script src="/assets/data.js?v=157909d67e" defer></script>
-<script src="/assets/themes.js?v=d89fbfc7f1" defer></script>
+<script src="/assets/data.js?v=9a99937ecf" defer></script>
+<script src="/assets/themes.js?v=28acf0c5cf" defer></script>
 </body>
 </html>

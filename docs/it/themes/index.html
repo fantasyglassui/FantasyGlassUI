@@ -131,6 +131,25 @@
 @media (max-width: 520px) { .mk-colors { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) { .chosen { grid-template-columns: minmax(0, 1fr); gap: 16px; } .chosen .mini { height: 140px; } }
 .tcommunity { margin: 18px 0 0; color: var(--dim); }
+/* (14.0, Starcut idea 293) the maker's preview with Starcut: the family's corner cut (as on the gallery's cards), the
+   rim along the cut, and a gem set in the top rim; the switch under the buttons turns it off */
+.sc-demo { --k: 22px; position: relative; padding-top: 22px; }
+.sc-frame { padding: 2px; background: var(--r); clip-path: var(--shape); }
+.sc-frame .mini { clip-path: var(--shape); }
+.sc-glass { --shape: polygon(var(--k) 0, calc(100% - var(--k)) 0, 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, var(--k) 100%, 0 calc(100% - var(--k)), 0 var(--k)); }
+.sc-celestial { --shape: polygon(var(--k) 0, calc(100% - var(--k)) 0, calc(100% - var(--k) * .35) calc(var(--k) * .12), calc(100% - var(--k) * .12) calc(var(--k) * .35), 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--k) * .12) calc(100% - var(--k) * .35), calc(100% - var(--k) * .35) calc(100% - var(--k) * .12), calc(100% - var(--k)) 100%, var(--k) 100%, calc(var(--k) * .35) calc(100% - var(--k) * .12), calc(var(--k) * .12) calc(100% - var(--k) * .35), 0 calc(100% - var(--k)), 0 var(--k), calc(var(--k) * .12) calc(var(--k) * .35), calc(var(--k) * .35) calc(var(--k) * .12)); }
+.sc-fantasy { --s: calc(var(--k) / 2); --shape: polygon(var(--k) 0, calc(100% - var(--k)) 0, calc(100% - var(--k)) var(--s), calc(100% - var(--s)) var(--s), calc(100% - var(--s)) var(--k), 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--s)) calc(100% - var(--k)), calc(100% - var(--s)) calc(100% - var(--s)), calc(100% - var(--k)) calc(100% - var(--s)), calc(100% - var(--k)) 100%, var(--k) 100%, var(--k) calc(100% - var(--s)), var(--s) calc(100% - var(--s)), var(--s) calc(100% - var(--k)), 0 calc(100% - var(--k)), 0 var(--k), var(--s) var(--k), var(--s) var(--s), var(--k) var(--s)); }
+.sc-gem { position: absolute; top: 0; right: 54px; width: 32px; height: 45px; filter: drop-shadow(0 0 6px var(--a)); }
+.mk-sc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
+.mk-sc .count { margin: 0; flex: 1 1 260px; }
+.mk-sc .chip[aria-checked="true"] { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
+/* (14.0, theme idea 186) a theme from a picture */
+.mk-pic { display: grid; gap: 6px; padding-top: 4px; }
+.mk-pic-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+#mkimgview { height: 48px; width: auto; max-width: 96px; border: 1px solid var(--edge); image-rendering: pixelated; }
+#mkimgview[hidden] { display: none; }
+.mk-pic .count { margin: 0; }
+.mk-private { color: var(--dim); }
 </style>
 </head>
 <body>
@@ -156,7 +175,7 @@
     <div class="wrap">
       <header>
         <div class="eyebrow">Temi</div>
-        <h1>183 temi in tre famiglie</h1>
+        <h1>186 temi in tre famiglie</h1>
         <p class="lede">Vetro sono pannelli trasparenti con un bordo superiore luminoso. Fantasy sono pannelli pieni con bordo scuro, venatura e angoli dorati. Celeste è un cielo notturno in movimento con stelle, una tenue Via Lattea e una vera costellazione sulle finestre grandi. Ogni famiglia ha un tema nel colore della tua classe, e puoi crearne uno tuo da tre colori. Fai clic su un tema per vederlo più grande. Cerca in tutti insieme, ordinali per colore o mettine due fianco a fianco.</p>
       </header>
       <div class="chosen card" id="chosen" aria-live="polite"></div>
@@ -171,8 +190,9 @@
       <div class="filters" id="tfilters" role="group" aria-label="Famiglia di temi"></div>
       <div class="filters" id="tgroup" role="group" aria-label="Ordina i temi"></div>
       <div id="gallery"></div>
-      <button class="btn line more" type="button" id="tmore">Show all 183 themes</button>
+      <button class="btn line more" type="button" id="tmore">Show all 186 themes</button>
       <p class="tcommunity">Altro dai giocatori: <a href="/it/gallery/#month">il tema del mese</a>, <a href="/it/gallery/">la loro galleria di temi</a>, <a href="/it/gallery/#card">una scheda immagine di qualsiasi tema</a> e <a href="https://discord.gg/qeSMwQWyPR">#themes su Discord</a>.</p>
+      <p class="tcommunity">Quanto è leggibile ogni tema? <a href="/it/contrast/">Il contrasto di ogni tema</a>, misurato e in una tabella da ordinare.</p>
     </div>
   </section>
 
@@ -190,6 +210,10 @@
             <button class="btn" type="button" id="mkwear">Provalo su questa pagina</button>
             <button class="btn line" type="button" id="mkrandom">Sorprendimi</button>
           </div>
+          <div class="mk-sc">
+            <button class="chip cut" type="button" id="mksc" role="switch" aria-checked="true">Starcut acceso</button>
+            <p class="count">Starcut taglia gli angoli della finestra come una gemma e incastona una gemma nel bordo, come nel gioco: <code>/fgui</code>, Riquadri e barre, Starcut.</p>
+          </div>
         </div>
         <div class="mk-form card">
           <label class="mk-row"><span>Nome</span><input class="field" id="mkname" type="text" maxlength="24" value="My theme" autocomplete="off"></label>
@@ -200,6 +224,15 @@
             <label class="mk-color"><input type="color" id="mkaccent" value="#f0c66b"><span><b>Accento</b><small id="mkaccenthex"></small></span></label>
           </div>
           <p class="count mk-check" id="mkcheck" aria-live="polite"></p>
+          <div class="mk-pic">
+            <div class="mk-pic-row">
+              <button class="btn line" type="button" id="mkimgbtn">Crea un tema da un'immagine</button>
+              <input type="file" id="mkimg" accept="image/*" hidden>
+              <canvas id="mkimgview" width="64" height="64" role="img" aria-label="L'immagine che hai scelto, in piccolo" hidden></canvas>
+            </div>
+            <p class="count" id="mkimgmsg" aria-live="polite"></p>
+            <p class="count mk-private">Il tuo browser legge l'immagine qui, sul tuo computer, per scegliere i colori. Non viene caricato né inviato nulla.</p>
+          </div>
           <label class="mk-row"><span>Codice per il gioco</span><textarea class="code" id="mkcode" rows="3" readonly spellcheck="false"></textarea></label>
           <div class="cta"><button class="btn" type="button" id="mkcopy">Copia il codice</button><button class="btn line" type="button" id="mklink">Copia un link al tema</button></div>
           <p class="count" id="mkshare">Ne hai fatto uno che ti piace? Condividi il codice in <b>#themes</b> sul <a href="https://discord.gg/qeSMwQWyPR" target="_blank" rel="noopener">nostro Discord</a>.</p>
@@ -241,7 +274,7 @@
   </div>
 </footer>
 <script src="/assets/site.js?v=2dd8abee61" defer></script>
-<script src="/assets/data.js?v=157909d67e" defer></script>
-<script src="/assets/themes.js?v=d89fbfc7f1" defer></script>
+<script src="/assets/data.js?v=9a99937ecf" defer></script>
+<script src="/assets/themes.js?v=28acf0c5cf" defer></script>
 </body>
 </html>

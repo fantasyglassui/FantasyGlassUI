@@ -1,5 +1,5 @@
 {
- "_about": "The players' theme gallery (14.0). One entry per shared theme: name (24 bytes at most), by, family (Glass, Fantasy or Celestial), panel, rim and accent as #rrggbb, and a short note. The build makes each entry's SUIT1! code, the same one the theme maker and the game make. To add a player's theme: paste their code into the maker on /themes/#maker, read the three colors off it, and add an entry with their name in \"by\".",
+ "_about": "The players' theme gallery (14.0). One entry per shared theme: name (24 bytes at most), by, family (Glass, Fantasy or Celestial), panel, rim and accent as #rrggbb, and a short note. The build makes each entry's SUIT1! code, the same one the theme maker and the game make. To add a player's theme: paste their code into the maker on /themes/#maker, read the three colors off it, and add an entry with their name in \"by\". (14.0) A theme contest winner also gets \"contest\": \"YYYY-MM\", the month it won (its prompt is that month's in media.json), and shows a Contest winner badge.",
  "_translate": ["note"],
  "themes": [
   {"name": "Harbor Fog", "by": "Fantasy Glass UI", "family": "Glass", "panel": "#161c22", "rim": "#7d98a8", "accent": "#9fd6e8", "note": "Grey-blue glass with a pale sea accent."},

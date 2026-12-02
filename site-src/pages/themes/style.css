@@ -82,3 +82,22 @@
 @media (max-width: 520px) { .mk-colors { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) { .chosen { grid-template-columns: minmax(0, 1fr); gap: 16px; } .chosen .mini { height: 140px; } }
 .tcommunity { margin: 18px 0 0; color: var(--dim); }
+/* (14.0, Starcut idea 293) the maker's preview with Starcut: the family's corner cut (as on the gallery's cards), the
+   rim along the cut, and a gem set in the top rim; the switch under the buttons turns it off */
+.sc-demo { --k: 22px; position: relative; padding-top: 22px; }
+.sc-frame { padding: 2px; background: var(--r); clip-path: var(--shape); }
+.sc-frame .mini { clip-path: var(--shape); }
+.sc-glass { --shape: polygon(var(--k) 0, calc(100% - var(--k)) 0, 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, var(--k) 100%, 0 calc(100% - var(--k)), 0 var(--k)); }
+.sc-celestial { --shape: polygon(var(--k) 0, calc(100% - var(--k)) 0, calc(100% - var(--k) * .35) calc(var(--k) * .12), calc(100% - var(--k) * .12) calc(var(--k) * .35), 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--k) * .12) calc(100% - var(--k) * .35), calc(100% - var(--k) * .35) calc(100% - var(--k) * .12), calc(100% - var(--k)) 100%, var(--k) 100%, calc(var(--k) * .35) calc(100% - var(--k) * .12), calc(var(--k) * .12) calc(100% - var(--k) * .35), 0 calc(100% - var(--k)), 0 var(--k), calc(var(--k) * .12) calc(var(--k) * .35), calc(var(--k) * .35) calc(var(--k) * .12)); }
+.sc-fantasy { --s: calc(var(--k) / 2); --shape: polygon(var(--k) 0, calc(100% - var(--k)) 0, calc(100% - var(--k)) var(--s), calc(100% - var(--s)) var(--s), calc(100% - var(--s)) var(--k), 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--s)) calc(100% - var(--k)), calc(100% - var(--s)) calc(100% - var(--s)), calc(100% - var(--k)) calc(100% - var(--s)), calc(100% - var(--k)) 100%, var(--k) 100%, var(--k) calc(100% - var(--s)), var(--s) calc(100% - var(--s)), var(--s) calc(100% - var(--k)), 0 calc(100% - var(--k)), 0 var(--k), var(--s) var(--k), var(--s) var(--s), var(--k) var(--s)); }
+.sc-gem { position: absolute; top: 0; right: 54px; width: 32px; height: 45px; filter: drop-shadow(0 0 6px var(--a)); }
+.mk-sc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
+.mk-sc .count { margin: 0; flex: 1 1 260px; }
+.mk-sc .chip[aria-checked="true"] { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
+/* (14.0, theme idea 186) a theme from a picture */
+.mk-pic { display: grid; gap: 6px; padding-top: 4px; }
+.mk-pic-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+#mkimgview { height: 48px; width: auto; max-width: 96px; border: 1px solid var(--edge); image-rendering: pixelated; }
+#mkimgview[hidden] { display: none; }
+.mk-pic .count { margin: 0; }
+.mk-private { color: var(--dim); }
