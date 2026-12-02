@@ -211,13 +211,17 @@ local function GameNamed(f)
     local ok, n = pcall(get, f)
     return ok and type(n) == "string" and not NOT_GAME[n] and n:sub(1, #OURS) ~= OURS
 end
-local function FindLook(obj, memo)
+local function FindLook(obj, memo, kept)
     local f, key, n, gi = obj, false, 0, nil
     for _ = 0, 30 do
         if type(f) ~= "table" then break end
         lookedThrough[f] = true
         local mark = rawget(f, "suiLook")
         if mark then key = mark break end
+        if kept and f ~= obj then                           -- (14.0) a frame further up whose look is kept: its look is
+            local k = kept[f]                               -- this one's too (a "game" there is the game's either way)
+            if k ~= nil then key = k break end
+        end
         if memo then
             local m = memo[f]
             if m ~= nil then key = m break end
@@ -234,6 +238,12 @@ local function FindLook(obj, memo)
     for i = 1, n do memo[walked[i]] = (gi and i <= gi) and found or key; walked[i] = nil end
     return found
 end
+-- (14.0) The kept look of an object, found once: building a window of many rows walks each row's parents once.
+local function KeptLook(obj)
+    local key = lookKey[obj]
+    if key == nil then key = FindLook(obj, nil, lookKey); lookKey[obj] = key end
+    return key
+end
 -- (14.0) Is this under one of the game's windows (a name not ours, or marked as the game's)?
 function ns.UnderGameFrame(obj)
     if type(obj) ~= "table" then return false end
@@ -248,8 +258,7 @@ function ns:SetLook(frame, name)
 end
 function ns:LookOf(obj)
     if type(obj) ~= "table" then return nil end
-    local key = lookKey[obj]
-    if key == nil then key = FindLook(obj); lookKey[obj] = key end
+    local key = KeptLook(obj)
     if not key or key == "game" then return nil end           -- (the game's windows: ns:GameShadeOf)
     if CONTRAST_LOOK[key] and ns:IsHighContrast() then key = CONTRAST_LOOK[key] end
     return ns.LOOKS[key]
@@ -259,8 +268,7 @@ end
 function ns:GameShadeOf(obj)
     local pal = ns.gameLook
     if not pal or type(obj) ~= "table" then return nil end
-    local key = lookKey[obj]
-    if key == nil then key = FindLook(obj); lookKey[obj] = key end
+    local key = KeptLook(obj)
     return key == "game" and pal or nil
 end
 -- (14.0) Mark a frame of the game's that has no name as the game's (its panel then stays dark on a light theme).

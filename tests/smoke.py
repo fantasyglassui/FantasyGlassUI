@@ -54,8 +54,11 @@ do
     only({ "SetScrollChild", "SetVerticalScroll", "GetVerticalScroll", "GetVerticalScrollRange" }, { "ScrollFrame" })
     only({ "SetUnit", "SetCamDistanceScale", "SetPortraitZoom", "ClearModel", "SetPosition", "SetFacing" }, { "PlayerModel", "DressUpModel", "CinematicModel" })
 end
+local mockRoot                        -- (the screen, UIParent: where a stand-in's parents end, as in the game)
+local function rootParent(self) if self ~= mockRoot then return mockRoot end end
 mockmt.__index = function(t, k)
     if k == nil or type(k) == "number" then return nil end
+    if k == "GetParent" then return rootParent end     -- (not a new frame each time: a chain of parents ends, as in the game)
     if type(k) == "string" and k:sub(1,3) == "sui" then return nil end
     if k == "GetObjectType" then return function() return "Frame" end end
     if k == "SetScript" or k == "HookScript" then
@@ -682,6 +685,7 @@ setmetatable(env, { __index = function(t, k)
     missing[k] = true
     local m = newmock(); rawset(t, k, m); return m
 end })
+mockRoot = env.UIParent
 
 local ns = {}
 ns.keepAllLocales = true                                   -- (the tests switch language back and forth; the trim has a test of its own)
