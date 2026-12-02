@@ -547,7 +547,14 @@ ns:NewModule("actionBars", function()
     local function BigDiamond(b)
         local d = rawget(b, "scBigDiamond")
         if not d then
-            d = { b:CreateTexture(nil, "BACKGROUND", nil, -8), b:CreateTexture(nil, "BACKGROUND", nil, -7) }
+            -- (on a frame of its own just under the button: the ring needs a sublevel over the fill, and anything over
+            -- -8 on the button's own background could cover the icon)
+            if InCombatLockdown() then return end
+            local under = CreateFrame("Frame", nil, b)
+            under:SetAllPoints(b)
+            local lvl = b:GetFrameLevel()
+            under:SetFrameLevel(math.max(0, (type(lvl) == "number" and lvl or 1) - 1))
+            d = { under:CreateTexture(nil, "BACKGROUND", nil, -8), under:CreateTexture(nil, "BACKGROUND", nil, -7) }
             d[1]:SetTexture(SC .. "diamond"); ns:Paint(d[1], "SetVertexColor", "bg", 0.55)
             d[2]:SetTexture(SC .. "ring"); ns:Paint(d[2], "SetVertexColor", "@scRing", 1)
             for _, t in ipairs(d) do
