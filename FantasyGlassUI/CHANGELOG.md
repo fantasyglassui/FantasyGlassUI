@@ -2,7 +2,7 @@
 
 The releases published on CurseForge. Each lists what changed since the release before it.
 
-## 14.0.0 (testing build)
+## 14.0.0
 
 - Redesigned themes, secondary accents, per-window and character themes, theme rules and Starcut visual effects.
 - Added light themes (including light Frost, Midnight and Warm) and themed chat bubbles; retired eleven look-alike themes, moving their wearers to the twin.
