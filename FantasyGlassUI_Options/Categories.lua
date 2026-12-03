@@ -75,6 +75,10 @@ ns.settingRows = {
                     apply = function() if ns.BubbleWake then ns.BubbleWake() end end,
                     names = { theme = "As the theme", GLASS = "Glass", FANTASY = "Fantasy", CELESTIAL = "Celestial" },
                     desc = "The shape chat bubbles are drawn in: Glass, Fantasy or Celestial, apart from the rest of the UI. Their colors stay your theme's." },
+    bagSortBy = { kind = "cycle", label = "Bags: order in each section", choices = { "quality", "worth", "vendor" }, default = "quality",     -- (14.5)
+                  apply = After("RefreshBagWindow"),
+                  names = { quality = "By quality", worth = "Dearest first", vendor = "Dearest at a vendor" },
+                  desc = "The order of the items inside each section of the bag window: by quality, the dearest stack first (the better of the auction house and a vendor), or the dearest at a vendor." },
     bubbleAlpha = { kind = "slider", label = "Chat bubble background %", min = 20, max = 100, step = 5, desc = "How solid the pane behind a chat bubble's words is. The rim and the words stay as they are." },
     starcutMotionSpeed = { kind = "slider", label = "Starcut animation speed %", min = 50, max = 200, step = 25, default = 100, apply = After("StarcutFacetTick"),
                            desc = "How fast the Starcut animations play. 100 is as they came, 200 twice as fast, 50 half as fast." },     -- (14.0)
@@ -317,6 +321,7 @@ ns.settingsNest = {
 ns.settingsDimBy = {
     starcutMotion = "!reduceMotion", themeMotion = "!reduceMotion", bubbleMotion = "!reduceMotion",
     bubbleFont = "chatBubbles", bubbleAlpha = "chatBubbles", bubbleMax = "chatBubbles", bubbleStyle = "chatBubbles", bubbleFight = "chatBubbles",
+    bagSortBy = "bagWindow",     -- (14.5)
 }
 -- Does a row's condition hold? ("key": that setting on, "!key": off; none: yes)
 function ns:SettingsCondition(cond)
@@ -380,7 +385,7 @@ ns.settingsCategories = {
         { title = "Raid tools" }, { title = "Bosses" }, { title = "Loot" }, { title = "Dungeons and runs" }, { title = "Queues and battlegrounds" },
     } },
     { id = "items", title = "Bags and items", desc = "Bags, bank, gear, tooltips, vendors, mail and gold.", sections = {
-        { title = "Bags and bank" },
+        { title = "Bags and bank", rows = { "bagSortBy" } },          -- (14.5)
         { title = "Bag sections", blocks = { { rule = "bagRules" } } },
         { title = "Gear and upgrades", blocks = { { rule = "talents" } } },
         { title = "Item tooltips", rows = { "tooltipCursor" } },
@@ -453,11 +458,11 @@ local PLACE = {
     ["Bags and items › Bag sections"] = { "bagSecMine", "bagSecUpgrades", "bagSecSets", "bagSecBoE", "bagSecMats", "bagSecConsumables", "bagSecRecipes" },
     ["Bags and items › Gear and upgrades"] = { "upgradeArrows", "upgradePrompt", "equipSets", "setOnFrame", "setsFollowSpec", "specButtons", "enchantCheck", "inspectLevels" },
     ["Bags and items › Item tooltips"] = { "tooltip", "tipHeader", "itemCounts", "tooltipExtras", "tooltipIDs", "madeByTip" },
-    ["Bags and items › Vendors"] = { "autoSell", "junkReview", "merchantSearch", "sellProtect", "sellPlan", "autoRepair", "repairGuild", "vendorSummary", "vendorStack", "vendorKnown", "trainAll", "restockOn" },
+    ["Bags and items › Vendors"] = { "autoSell", "junkReview", "merchantSearch", "sellProtect", "sellPlan", "autoRepair", "repairGuild", "repairForecast", "vendorSummary", "vendorStack", "vendorKnown", "trainAll", "restockOn" },
     ["Bags and items › Mail"] = { "mailTools", "mailAlts", "mailButton", "mailRulesOn", "mailCloth", "mailLeather", "mailOre", "mailHerbs", "mailCooking", "mailElemental", "mailEnchanting", "mailGems", "mailPotions" },
     ["Bags and items › Auction and trade"] = { "auctionMemory", "auctionScan", "sellHints", "otherAddonPrices", "goldPriceChart", "goldScanRemind", "auctionHelper", "tradeLog" },
     ["Bags and items › Professions"] = { "craftBar", "profCooldowns", "skillUps" },
-    ["Bags and items › Gold and farming"] = { "farming", "goldAuctionPanel", "goldLedger" },
+    ["Bags and items › Gold and farming"] = { "farming", "goldAuctionPanel", "goldLedger", "goldActivity" },
     ["Quests and map › Quests"] = { "questTracker", "questRewards", "trackerZones", "trackerCompact", "questLog", "quests", "autoQuest", "gossipOne" },
     ["Quests and map › Minimap"] = { "minimap", "minimapRound", "minimapDiamond", "starcutMinimap", "minimapSky", "minimapGemsRow", "buttonBag", "launcher", "minimapPlanner", "minimapGold", "mapTracking", "mapPing", "minimapZoneLevels", "rareAlert", "rareMemory" },
     ["Quests and map › Info bar"] = { "infobar", "infobarExtras", "infobarPlugins", "clock12", "clockServer" },

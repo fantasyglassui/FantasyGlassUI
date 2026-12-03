@@ -273,6 +273,9 @@ local function VendorToAuction(ctx, items, flips)
                         if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
                     end
                     local at = type(v.at) == "table" and v.at or nil
+                    local near, sellers = nil, 0
+                    if ns.MerchantNearest then near, sellers = ns.MerchantNearest(id) end     -- (14.5) the nearest merchant you have seen sell it (EconomyMarket.lua)
+                    if near then at = near end
                     local who = at and type(at.name) == "string" and not Secret(at.name) and at.name ~= "" and at.name or nil
                     local first = { text = who and format(ns:Tr("Buy %d from %s"), count, who) or format(ns:Tr("Buy %d from the vendor that sells it"), count) }
                     if at and Num(at.map) and Num(at.x) and Num(at.y) then first.map, first.x, first.y = at.map, at.x, at.y end
@@ -289,6 +292,10 @@ local function VendorToAuction(ctx, items, flips)
                             { left = ns:Tr("Gain on each, after the auction house's cut"), right = ns:Coins(profit) },
                         },
                     }
+                    if (sellers or 0) > 1 then
+                        local d = flips[#flips].detail
+                        d[#d + 1] = { left = format(ns:Tr("The nearest of %d merchants you have seen sell it"), sellers) }
+                    end
                 end
             end
         end

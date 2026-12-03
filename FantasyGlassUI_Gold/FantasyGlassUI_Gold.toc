@@ -17,3 +17,4 @@ GoldFarm.lua
 GoldGather.lua
 GoldCraft.lua
 GoldMoreWindow.lua
+GoldCraftQueue.lua

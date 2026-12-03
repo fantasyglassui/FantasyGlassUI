@@ -491,6 +491,7 @@ local function GemShow(f, g)
     f.crack:SetShown(g.cracked and true or false)
     f.state = g
 end
+ns.StatusGemFrame, ns.StatusGemShow = GemFrame, GemShow     -- (14.5) for the weekly gold gem (EconomyActivity.lua)
 function ns:StatusGemsTick()
     local host = ns.statusGems
     if not host or not ns.Yes(host:IsShown()) then return end

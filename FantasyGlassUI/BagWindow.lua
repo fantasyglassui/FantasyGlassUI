@@ -879,6 +879,8 @@ local function NewWindow(cfg)
                     local list = groups[k]
                     if #list > 0 then
                         table.sort(list, function(a, b)
+                            local wl = ns.BagWorthLess and ns.BagWorthLess(a.info, b.info)     -- (14.5) dearest first, when bagSortBy says so (EconomyMarket.lua)
+                            if wl ~= nil then return wl end
                             local qa, qb = a.info.quality or 0, b.info.quality or 0
                             if qa ~= qb then return qa > qb end
                             local ia, ib = a.info.itemID or 0, b.info.itemID or 0

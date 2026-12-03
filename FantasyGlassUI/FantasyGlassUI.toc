@@ -136,6 +136,8 @@ SellHints.lua
 GoldRecorders.lua
 EconomyMore.lua
 EconomyLedger.lua
+EconomyMarket.lua
+EconomyActivity.lua
 ChatMore.lua
 CharMore.lua
 System.lua

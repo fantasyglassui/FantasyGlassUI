@@ -220,6 +220,7 @@ end
 function ns:Farm(text)
     local cmd = ns.Trim(text or ""):lower()
     if cmd == "zones" or cmd == "spots" or cmd == "best" then return ns:FarmZones() end
+    if cmd == "activities" or cmd == "activity" then return ns:ShowActivities() end      -- (14.5) EconomyActivity.lua
     local store, key = Store(), ns:CharKey()
     local s = store[key]
     if cmd == "stop" or cmd == "end" then
