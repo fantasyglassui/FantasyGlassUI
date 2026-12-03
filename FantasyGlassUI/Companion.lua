@@ -299,8 +299,11 @@ function ns:ApplyMinimapShape()
             if orbit.SetBlendMode then orbit:SetBlendMode("ADD") end
             ns:Paint(orbit, "SetVertexColor", "@accent", 0.8)
             roundRing.orbit = orbit
-            -- (14.0) no sun or moon riding the ring: its glow, low on the ring at night, sat behind the coordinates and
-            -- made the map look out of place (CelestialRoundTick finds no body and does nothing)
+            local body = roundRing:CreateTexture(nil, "OVERLAY", nil, 1)
+            body:SetSize(22, 22)
+            if body.SetBlendMode then body:SetBlendMode("ADD") end
+            roundRing.body = body
+            if ns.SkyLoop then roundRing.spin = ns:SkyLoop(body, "Rotation", 40, function(r) r:SetDegrees(-360) end, false) end   -- (the sun's rays turning)
             if ns.SkyBreathe then ns.SkyBreathe(t, 0.5, 1, 2.5) end                                           -- (the ring's stars breathing)
             local turned = 0
             roundRing:SetScript("OnUpdate", function(self, elapsed)
