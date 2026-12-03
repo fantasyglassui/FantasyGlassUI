@@ -1309,6 +1309,11 @@ function ns:Dress(frame, plain)
         dressedOwn[frame] = { plain = plain and true or false, made = made, style = ns.style }
     end
 end
+-- (14.0) The pieces ns:Dress made on one of our frames (its frost, corners, constellation...), to show or hide.
+function ns.DressPieces(frame)
+    local rec = dressedOwn[frame]
+    return rec and rec.made or {}
+end
 local function Nop() end
 function ns.RetirePiece(p)
     if type(p) ~= "table" then return end
@@ -1351,6 +1356,7 @@ function ns.RedressWindow(frame)
     redressing = true
     local ok = pcall(ns.Dress, ns, frame, rec.plain)
     redressing = false
+    if rawget(frame, "suiPanelHidden") and ns.MinimapPanelShown then pcall(ns.MinimapPanelShown, false) end   -- (14.0: a round or diamond map's panel stays away)
     return ok
 end
 -- Every one of our windows dressed in another family, dressed again in this one. Out of a fight only (after

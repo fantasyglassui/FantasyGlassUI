@@ -39,6 +39,26 @@ ns:NewModule("minimap", function()
     PlaceMap()
     Minimap:SetMaskTexture("Interface\\ChatFrame\\ChatFrameBackground")
     if ns.style == "CELESTIAL" then ns:CelestialMinimap(W) end      -- (Celestial: the map as a star chart)
+    -- (14.0) Round or diamond: the square panel behind the map goes (its backdrop and dressing), and the zone, the
+    -- coordinates and the clock stand on their own, with a shadow to read by.
+    ns.minimapBox = box
+    local BACKDROP_PARTS = { "Center", "TopEdge", "BottomEdge", "LeftEdge", "RightEdge", "TopLeftCorner", "TopRightCorner",
+                             "BottomLeftCorner", "BottomRightCorner", "suiRoundFill", "suiRoundEdge" }
+    function ns.MinimapPanelShown(show)
+        local a = show and 1 or 0
+        for _, k in ipairs(BACKDROP_PARTS) do
+            local p = rawget(box, k)
+            if type(p) == "table" and p.SetAlpha then pcall(p.SetAlpha, p, a) end
+        end
+        for _, p in ipairs(ns.DressPieces and ns.DressPieces(box) or {}) do
+            if type(p) == "table" and p.SetAlpha and not rawget(p, "suiRetired") then pcall(p.SetAlpha, p, a) end
+        end
+        for _, t in ipairs({ zone, coords, clock }) do
+            if t.SetShadowOffset then pcall(t.SetShadowOffset, t, show and 0 or 1, show and 0 or -1) end
+            if t.SetShadowColor then pcall(t.SetShadowColor, t, 0, 0, 0, show and 0 or 1) end
+        end
+        box.suiPanelHidden = not show or nil
+    end
     function GetMinimapShape() return "SQUARE" end
     if (ns.db.minimapRound or ns.db.minimapDiamond) and ns.ApplyMinimapShape then ns:After(0, function() pcall(ns.ApplyMinimapShape, ns) end) end
 

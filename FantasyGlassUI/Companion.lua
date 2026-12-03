@@ -270,6 +270,7 @@ function ns:ApplyMinimapShape()
         Diamond(true)
         if ns.minimapRunes then ns.minimapRunes:Hide() end
         if ns.StarcutMinimapRim then ns:StarcutMinimapRim(false) end
+        if ns.MinimapPanelShown then ns.MinimapPanelShown(false) end   -- (14.0: no square box behind a diamond)
         ns.minimapShape = "DIAMOND"
         return "DIAMOND"
     end
@@ -318,6 +319,7 @@ function ns:ApplyMinimapShape()
     if roundRing then roundRing:SetShown(round) end
     if round and roundRing and roundRing.body then ns:CelestialRoundTick() end
     if ns.minimapRunes then ns.minimapRunes:SetShown(not round) end        -- (the square's rune band, not round the circle)
+    if ns.MinimapPanelShown then ns.MinimapPanelShown(not round) end       -- (14.0: no square box behind a round map)
     ns.minimapShape = round and "ROUND" or "SQUARE"
     return round
 end

@@ -8187,8 +8187,15 @@ try("11.2.0: tools menu, timers, bag and mail rules, talents, holidays, preview"
     -- minimap shape
     ns.db.minimapRound = true; ns:ApplyMinimapShape()
     if env.GetMinimapShape() ~= "ROUND" then error("round minimap") end
+    -- (14.0) no square box behind a round or diamond map: the panel's backdrop and dressing go, and come back for square
+    local box = ns.minimapBox
+    if not box or not rawget(box, "suiPanelHidden") then error("a round map hides the square panel behind it") end
+    ns.db.minimapRound = false; ns.db.minimapDiamond = true; ns:ApplyMinimapShape()
+    if not rawget(box, "suiPanelHidden") then error("a diamond map hides the square panel behind it") end
+    ns.db.minimapDiamond = nil
     ns.db.minimapRound = false; ns:ApplyMinimapShape()
     if env.GetMinimapShape() ~= "SQUARE" then error("square again") end
+    if rawget(box, "suiPanelHidden") then error("a square map has its panel again") end
     -- shared strings are read, not taken
     local kind, data = ns:DecodeShared(ns:ExportLayout())
     if kind ~= "layout" or type(data.pos) ~= "table" then error("a layout string is read") end
