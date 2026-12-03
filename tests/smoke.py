@@ -58,6 +58,11 @@ do
     only({ "SetUnit", "SetCamDistanceScale", "SetPortraitZoom", "ClearModel", "SetPosition", "SetFacing" }, { "PlayerModel", "DressUpModel", "CinematicModel" })
 end
 local mockRoot                        -- (the screen, UIParent: where a stand-in's parents end, as in the game)
+-- (14.5) Encounter: in a boss fight the game hides more of its answers about its own frames (colors, draw layers, names,
+-- sizes, points). While encounter.on, a game frame's stand-in answers those with hidden values; our own frames (made by
+-- CreateFrame, CreateTexture, CreateFontString) answer as before. Only the SECRET pass turns it on, near the end.
+local encounter = { on = false, errs = {}, getters = {} }
+local function ownMock(t) return rawget(t, "__kind") ~= nil or rawget(t, "__own") == true end
 local function rootParent(self) if self ~= mockRoot then return mockRoot end end
 mockmt.__index = function(t, k)
     if k == nil or type(k) == "number" then return nil end
@@ -74,6 +79,15 @@ mockmt.__index = function(t, k)
         if owners and not owners[kind] then
             return function() error("a " .. kind .. " has no method " .. k .. " (it belongs to: " .. owners.__list .. ")", 2) end
         end
+    end
+    if encounter.getters[k] then                          -- (14.5) hidden in an encounter on a game frame; a stand-in otherwise
+        local hidden = encounter.getters[k]
+        local fn = function() if encounter.on and not ownMock(t) then return hidden() end return newmock() end
+        rawset(t, k, fn); return fn
+    end
+    if k == "CreateTexture" or k == "CreateFontString" or k == "CreateMaskTexture" or k == "CreateLine" then
+        local fn = function() local m = newmock(); rawset(m, "__own", true); return m end
+        rawset(t, k, fn); return fn
     end
     local m = newmock(); rawset(t, k, m); return m
 end
@@ -93,11 +107,27 @@ local secretmt = {}
 local function boom() error("attempt to use a SECRET value", 2) end
 for _, m in ipairs({ "__add", "__sub", "__mul", "__div", "__mod", "__unm", "__lt", "__le", "__concat", "__len", "__call", "__idiv", "__pow" }) do secretmt[m] = boom end
 local function SV(n) if secretMode then return setmetatable({ __secret = true }, secretmt) end return n end
+do  -- (14.5) what a game frame answers in an encounter (see encounter above)
+    local function H(kind) return setmetatable({ __secret = true, __type = kind }, secretmt) end
+    encounter.H = H
+    local function color() return H("number"), H("number"), H("number"), H("number") end
+    local g = encounter.getters
+    g.GetStatusBarColor, g.GetVertexColor, g.GetTextColor = color, color, color
+    g.GetDrawLayer = function() return H("string"), H("number") end
+    g.GetName = function() return H("string") end
+    g.GetWidth = function() return H("number") end
+    g.GetHeight = g.GetWidth
+    g.GetSize = function() return H("number"), H("number") end
+    g.GetPoint = function() return H("string"), newmock(), H("string"), H("number"), H("number") end
+end
 local env = {}
 local reloadCount = 0                -- the game's ReloadUI: counts, so a test can see a reload
 local known = {
   ReloadUI = function() reloadCount = reloadCount + 1 end,
-  ipairs=ipairs, pairs=pairs, pcall=pcall, xpcall=xpcall, select=select, type=type, tostring=tostring, tonumber=tonumber,
+  ipairs=ipairs, pairs=pairs, pcall=pcall, xpcall=xpcall, select=select, tostring=tostring, tonumber=tonumber,
+  -- (14.5) in an encounter, type() of a hidden value is what it hides ("number", "string"), as in the game: a type check
+  -- is no guard, only ns:IsSecret is
+  type = function(v) if encounter.on and rawget(type(v) == "table" and v or {}, "__secret") == true and rawget(v, "__type") then return rawget(v, "__type") end return type(v) end,
   table=table, math=math, string=string, setmetatable=setmetatable, getmetatable=getmetatable, rawset=rawset, rawget=rawget,
   next=next, error=error, assert=assert, coroutine=coroutine,
   unpack = table.unpack, floor = math.floor, max = math.max, min = math.min,
@@ -37490,6 +37520,191 @@ end)
 try("Delayed calls", function() runTimers(); fireEvent("PLAYER_ENTERING_WORLD"); runTimers() end)
 try("Preview off", function() ns:TogglePreview(true); if ns.previewing then error("preview stuck on") end end)
 fire()
+-- (14.5) Safety tests: safe readers, chat filters, decoration and game frame sizes, words on a colored fill.
+try("14.5: safe readers hand back plain values, or nil when the game hides or refuses", function()
+    local hid = function() return setmetatable({ __secret = true, __type = "number" }, secretmt) end
+    local plain, hidden, broken = newmock(), newmock(), newmock()
+    rawset(plain, "GetVertexColor", function() return 0.2, 0.4, 0.6, 0.8 end)
+    rawset(plain, "GetStatusBarColor", function() return 1, 0, 0 end)
+    rawset(plain, "GetWidth", function() return 120 end); rawset(plain, "GetHeight", function() return 30 end)
+    rawset(plain, "GetPoint", function() return "TOPLEFT", nil, "BOTTOMLEFT", 4, -2 end)
+    rawset(plain, "GetName", function() return "PlainFrame" end)
+    rawset(plain, "GetText", function() return "words" end)
+    rawset(plain, "IsShown", function() return 1 end)
+    rawset(hidden, "GetVertexColor", function() return 0.2, hid(), 0.6, 1 end)
+    rawset(hidden, "GetWidth", function() return hid() end); rawset(hidden, "GetHeight", function() return 30 end)
+    rawset(hidden, "GetPoint", function() return "TOPLEFT", nil, "BOTTOMLEFT", hid(), 0 end)
+    rawset(hidden, "GetName", function() return setmetatable({ __secret = true, __type = "string" }, secretmt) end)
+    rawset(hidden, "IsShown", function() return setmetatable({ __secret = true, __type = "boolean" }, secretmt) end)
+    for _, k in ipairs({ "GetVertexColor", "GetWidth", "GetHeight", "GetPoint", "GetName", "GetText", "IsShown" }) do rawset(broken, k, function() error("refused") end) end
+    local r, g, b, a = ns.SafeColor(plain)
+    if r ~= 0.2 or g ~= 0.4 or b ~= 0.6 or a ~= 0.8 then error("a plain color") end
+    if select(4, ns.SafeColor(plain, "GetStatusBarColor")) ~= 1 then error("no alpha counts as 1") end
+    if ns.SafeColor(hidden) ~= nil or ns.SafeColor(broken) ~= nil or ns.SafeColor(nil) ~= nil then error("hidden, refused or missing: nil") end
+    local w, h = ns.SafeSize(plain)
+    if w ~= 120 or h ~= 30 or ns.SafeWidth(plain) ~= 120 or ns.SafeHeight(plain) ~= 30 then error("a plain size") end
+    if ns.SafeSize(hidden) ~= nil or ns.SafeWidth(hidden) ~= nil or ns.SafeHeight(hidden) ~= 30 or ns.SafeSize(broken) ~= nil then error("a hidden size") end
+    local p, rel, rp, x, y = ns.SafePoint(plain)
+    if p ~= "TOPLEFT" or rel ~= nil or rp ~= "BOTTOMLEFT" or x ~= 4 or y ~= -2 then error("a plain point") end
+    if ns.SafePoint(hidden) ~= nil or ns.SafePoint(broken) ~= nil then error("a hidden point") end
+    if ns.SafeName(plain) ~= "PlainFrame" or ns.SafeName(hidden) ~= nil or ns.SafeName(broken) ~= nil then error("names") end
+    if ns.SafeText(plain) ~= "words" or ns.SafeText(broken) ~= nil then error("text") end
+    if ns.SafeBool(plain, "IsShown") ~= true or ns.SafeBool(hidden, "IsShown") ~= nil or ns.SafeBool(broken, "IsShown") ~= nil then error("yes/no") end
+end)
+try("14.5: chat filters step aside on a hidden line and never error into the game's chat handler", function()
+    local calls = 0
+    local F = ns.SafeChatFilter("test", function(_, _, msg, sender) calls = calls + 1; if msg == "boom" then error("x") end return false, msg .. "!", sender end)
+    local hid = setmetatable({ __secret = true, __type = "string" }, secretmt)
+    local block, text, who = F(nil, "CHAT_MSG_SAY", "hi", "Bob")
+    if block ~= false or text ~= "hi!" or who ~= "Bob" or calls ~= 1 then error("a plain line is passed through the filter") end
+    if F(nil, "CHAT_MSG_SAY", "hi", hid) ~= false or F(nil, "CHAT_MSG_YELL", hid, "Boss") ~= false or select("#", F(nil, "CHAT_MSG_SAY", hid, hid)) ~= 1 then error("a hidden line: nothing changed") end
+    if F(nil, "CHAT_MSG_SAY", "hi", "Bob", "", "", "", "", 0, 0, "", 0, 7, hid) ~= false then error("a hidden line number or guid too") end
+    if calls ~= 1 then error("the filter must not run on a hidden line") end
+    local before = ns.chatFilterErrors.test or 0
+    if F(nil, "CHAT_MSG_SAY", "boom", "Bob") ~= false or ns.chatFilterErrors.test ~= before + 1 then error("an error leaves the line alone and is counted") end
+    for _, f in ipairs({ ns.ChatNameFilter, ns.KeywordFilter, ns.SpamFilter, ns.ChatLinkFilter }) do
+        if type(f) == "function" then
+            local ok, res = pcall(f, nil, "CHAT_MSG_SAY", hid, hid)
+            if not ok or res ~= false then error("our filters step aside on a hidden line: " .. tostring(res)) end
+        end
+    end
+    if ns.StreamerFilter then                                -- (reads nothing of the line: hides whispers with any values)
+        local keep = ns.db.streamerMode
+        ns.db.streamerMode = true
+        local ok, res = pcall(ns.StreamerFilter, nil, "CHAT_MSG_WHISPER", hid, hid)
+        ns.db.streamerMode = keep
+        if not ok or res ~= true then error("streamer mode hides a hidden whisper too") end
+    end
+end)
+try("14.5: decoration never changes the size of a game frame (idea 21)", function()
+    local keepTheme, keepAccent, keepCF = ns.db.theme, ns.db.accent, env.CreateFrame
+    local problems = {}
+    local ok, err = pcall(function()
+        local styles = {}
+        for _, key in ipairs(ns.themeOrder) do
+            local t = ns.themes[key]
+            if t and not t.custom and t.style and not styles[t.style] then styles[t.style] = key end
+        end
+        for style, key in pairs(styles) do
+            ns.db.theme = key; ns.db.accent = ns.themes[key].accent or ns.db.accent; ns:Retheme()
+            local box = newmock()                                -- (a game frame: not made by the add-on)
+            local pieces, sized = {}, {}
+            rawset(box, "GetObjectType", function() return "Frame" end)
+            rawset(box, "GetFrameLevel", function() return 3 end)
+            for _, m in ipairs({ "CreateTexture", "CreateFontString", "CreateMaskTexture", "CreateLine" }) do
+                rawset(box, m, function() local p = newmock(); rawset(p, "__own", true); pieces[#pieces + 1] = p; return p end)
+            end
+            for _, m in ipairs({ "SetSize", "SetWidth", "SetHeight", "SetScale" }) do rawset(box, m, function() sized[#sized + 1] = m end) end
+            local kids = {}
+            env.CreateFrame = function(kind, name, parent, ...)
+                local f = keepCF(kind, name, parent, ...)
+                if parent == box then kids[#kids + 1] = f; pieces[#pieces + 1] = f end
+                return f
+            end
+            rawset(box, "GetRegions", function() local list = {}; for _, p in ipairs(pieces) do if not rawget(p, "__kind") then list[#list + 1] = p end end; return (table.unpack or unpack)(list) end)
+            rawset(box, "GetChildren", function() return (table.unpack or unpack)(kids) end)
+            ns:SkinWindow(box)
+            if ns.Dress then ns:Dress(box) end
+            env.CreateFrame = keepCF
+            if #sized > 0 then problems[#problems + 1] = style .. ": the game frame was sized (" .. table.concat(sized, ", ") .. ")" end
+            local loose = 0
+            for _, p in ipairs(pieces) do if rawget(p, "ignoreInLayout") ~= true then loose = loose + 1 end end
+            if loose > 0 then problems[#problems + 1] = style .. ": " .. loose .. " of " .. #pieces .. " pieces put on a game frame are not ignoreInLayout" end
+        end
+    end)
+    env.CreateFrame = keepCF
+    ns.db.theme, ns.db.accent = keepTheme, keepAccent
+    ns:Retheme()
+    if not ok then error(err) end
+    if #problems > 0 then error(table.concat(problems, "; ")) end
+end)
+try("14.5: words on a colored fill read at 4.5:1 on every theme (idea 22)", function()
+    local keepTheme, keepAccent = ns.db.theme, ns.db.accent
+    local C = ns.ThemeLooksContrast
+    local bad = {}
+    local ok, err = pcall(function()
+        for _, key in ipairs(ns.themeOrder) do
+            local t = ns.themes[key]
+            if t and not t.custom then
+                ns.db.theme = key; ns.db.accent = t.accent or ns.db.accent; ns:BuildPalette()
+                local fills = { accent = ns.theme.accent, border = ns.theme.border, interrupted = { ns.CastInterruptColor() } }
+                for _, kind in ipairs({ "good", "bad", "warn" }) do local r, g, b = ns:Signal(kind); if type(r) == "number" then fills[kind] = { r, g, b } end end
+                for what, c in pairs(fills) do
+                    local r, g, b = ns.TextOnFill(c[1], c[2], c[3])
+                    if not r or C({ r, g, b }, c) < 4.5 then bad[#bad + 1] = key .. " " .. what end
+                end
+            end
+        end
+        -- any fill at all: the hardest is a mid-tone gray
+        for i = 0, 20 do
+            local v = i / 20
+            local r, g, b = ns.TextOnFill(v, v, v)
+            if C({ r, g, b }, { v, v, v }) < 4.5 then bad[#bad + 1] = "gray " .. v end
+        end
+        if ns.TextOnFill(setmetatable({ __secret = true }, secretmt), 0, 0) ~= nil then bad[#bad + 1] = "a hidden fill gives nothing" end
+        -- the cast bar asks it, with the color its bar has now
+        local bar = ns.castBarFrame
+        if type(bar) == "table" and ns.CastFitText then
+            local real, seen = ns.TextOnFill, nil
+            ns.TextOnFill = function(r, g, b, fs) seen = { r, g, b }; return real(r, g, b, fs) end
+            rawset(bar, "GetStatusBarColor", function() return 0.9, 0.85, 0.6 end)
+            local okF, e = pcall(ns.CastFitText)
+            rawset(bar, "GetStatusBarColor", nil)
+            ns.TextOnFill = real
+            if not okF then bad[#bad + 1] = "cast bar: " .. tostring(e) elseif not seen or seen[1] ~= 0.9 then bad[#bad + 1] = "the cast bar's words do not follow ns.TextOnFill" end
+        end
+    end)
+    ns.db.theme, ns.db.accent = keepTheme, keepAccent
+    ns:BuildPalette(); ns:Retheme()
+    if not ok then error(err) end
+    if #bad > 0 then error("below 4.5:1: " .. table.concat(bad, ", ", 1, math.min(#bad, 12))) end
+end)
+-- (14.5) An encounter, in the SECRET pass: the game's frames hide their colors, draw layers, names, sizes and points,
+-- and chat hides who spoke and what (a boss's yell). Every script and hook once more, chat events and filters with
+-- hidden senders, and a game window skinned: any error here is a line a player would meet in a boss fight.
+if secretMode then
+    encounter.on = true
+    local H = encounter.H
+    local function note(what, e) local l = "ENCOUNTER ERROR [" .. what .. "] -> " .. tostring(e); encounter.errs[#encounter.errs + 1] = l; out[#out + 1] = l end
+    local CHAT = { "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_WHISPER", "CHAT_MSG_PARTY", "CHAT_MSG_RAID", "CHAT_MSG_GUILD", "CHAT_MSG_CHANNEL",
+                   "CHAT_MSG_EMOTE", "CHAT_MSG_MONSTER_YELL", "CHAT_MSG_MONSTER_SAY", "CHAT_MSG_RAID_BOSS_EMOTE", "CHAT_MSG_INSTANCE_CHAT" }
+    local SKIP = { OnClick = 1, PostClick = 1, PreClick = 1, OnMouseDown = 1, OnMouseUp = 1, OnDragStart = 1, OnDragStop = 1, OnTextChanged = 1,
+                   OnValueChanged = 1, OnEscapePressed = 1, OnEnterPressed = 1, OnKeyDown = 1, OnEditFocusLost = 1, OnEditFocusGained = 1, OnChar = 1 }
+    local keepCombat = env.InCombatLockdown
+    env.InCombatLockdown = function() return true end
+    local printedBefore = #printed                     -- (a guarded handler's error is printed in red, not raised)
+    do local probe = newmock():GetWidth(); if not (type(probe) == "table" and rawget(probe, "__secret")) then note("harness", "a game frame does not hide its size") end end
+    local n = #handlers
+    for i = 1, n do
+        local h = handlers[i]
+        local function call(...) local ok, e = pcall(h.fn, ...); if not ok then note(tostring(h.name), e) end end
+        if SKIP[h.name] then
+        elseif h.name == "OnUpdate" then call(h.self, 0.06); call(h.self, 2)
+        elseif h.name == "OnEvent" then
+            for _, ev in ipairs(events) do call(h.self, ev, "nameplate1") end
+            for _, ev in ipairs(CHAT) do call(h.self, ev, H("string"), H("string"), "", "", H("string"), "", 0, 0, "", 0, 7, H("string")) end
+        elseif h.name == "chatfilter" then
+            for _, ev in ipairs(CHAT) do call(h.self, ev, H("string"), H("string"), "", "", H("string"), "", 0, 0, "", 0, 7, H("string")) end
+        elseif h.name == "OnMouseWheel" then call(h.self, 1)
+        elseif h.name == "OnAttributeChanged" then call(h.self, "unit", "boss1")
+        elseif h.name == "hook" then call(newmock(), "boss1")
+        else call(h.self) end
+    end
+    for _ = 1, 6 do local batch = timers; timers = {}; for _, fn in ipairs(batch) do local ok, e = pcall(fn); if not ok then note("timer", e) end end end
+    -- a game window and a tooltip, skinned while hidden
+    local ok, e = pcall(function()
+        local function region() local r = newmock(); rawset(r, "GetObjectType", function() return "Texture" end); return r end
+        local win = newmock(); rawset(win, "GetObjectType", function() return "Frame" end)
+        rawset(win, "GetRegions", function() return region(), region() end)
+        local bar = newmock(); rawset(bar, "GetObjectType", function() return "StatusBar" end); rawset(bar, "GetRegions", function() return region() end)
+        rawset(win, "GetChildren", function() return bar end); rawset(bar, "GetChildren", function() end)
+        ns:SkinWindow(win)
+        if ns.StripArt then ns:StripArt(win) end
+    end)
+    if not ok then note("SkinWindow", e) end
+    for i = printedBefore + 1, #printed do if printed[i]:find("ff4444", 1, true) then note("printed", printed[i]) end end
+    env.InCombatLockdown = keepCombat
+end
 local seen, uniq = {}, {}
 for _, l in ipairs(out) do if not seen[l] then seen[l] = true; uniq[#uniq+1] = l end end
 local pseen, puniq = {}, {}
