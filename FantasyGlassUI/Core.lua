@@ -2394,16 +2394,9 @@ function ns:BagSectionsNote()
     ns:Print("Your bags now sort items into sections (upgrades, sets, materials and more). Turn them off in /fgui > Bags and items.")
 end
 
--- (14.0) Settings from before profiles are kept in `root.beforeProfiles` for offline recovery for 90 days, then let go.
-ns.BEFORE_PROFILES_DAYS = 90
-function ns.PruneBeforeProfiles(root, now)
-    local b = type(root) == "table" and root.beforeProfiles
-    if type(b) ~= "table" then return false end
-    now = now or (time and time()) or 0
-    local when = tonumber(b.when) or 0
-    if when > 0 and now - when > ns.BEFORE_PROFILES_DAYS * 86400 then root.beforeProfiles = nil; return true end
-    return false
-end
+-- Recovery records must not expire automatically: their contents may include modern history.
+-- Retain the legacy entry point for callers, but require an explicit future recovery workflow to delete.
+function ns.PruneBeforeProfiles() return false end
 function ns:InitDB()
     if ns.db then return ns.db end
     if type(FantasyGlassUIDB) ~= "table" then FantasyGlassUIDB = {} end
@@ -2413,27 +2406,9 @@ function ns:InitDB()
         -- Settings from before profiles (before 9.0) are not read any more since 12.0: they start
         -- afresh, and say so once.
         if next(root) ~= nil then
-            -- A modern database with a damaged profile table is not a pre-profile database.
-            -- Preserve other records and keep the original profile value for offline recovery.
-            if root.profiles ~= nil or root.chars ~= nil or root.nextFishing ~= nil or root.roadmap14 ~= nil or root.integration ~= nil or root.toolPreferences ~= nil or root.commandPreferences ~= nil then
-                if root.profiles ~= nil and root.damagedProfiles == nil then root.damagedProfiles = root.profiles end
-            end
-            -- Unrecognized pre-profile fields remain available for offline recovery.
-            -- They are not interpreted as modern settings, and no unrelated history is erased.
-            -- (14.0) A true pre-profile database (none of the modern records above): its fields are moved, once,
-            -- into one clearly named record, `root.beforeProfiles` (when, the version, and the fields), instead of
-            -- staying loose at the top level for good; ns.PruneBeforeProfiles lets it go after 90 days.
-            if root.profiles == nil and root.chars == nil and root.nextFishing == nil and root.roadmap14 == nil and root.integration == nil
-               and root.toolPreferences == nil and root.commandPreferences == nil and root.beforeProfiles == nil then
-                local kept = {}
-                for k, v in pairs(root) do
-                    if type(k) == "string" and k ~= "backups" and k ~= "seenVersion" then kept[k] = v end
-                end
-                for k in pairs(kept) do root[k] = nil end
-                if next(kept) ~= nil then
-                    root.beforeProfiles = { when = time and time() or 0, version = ns.version, fields = kept }
-                end
-            end
+            -- A missing profile table cannot establish the age of the database. Preserve every
+            -- unrelated root in place (including future/unknown stores), and keep damaged profiles.
+            if root.profiles ~= nil and root.damagedProfiles == nil then root.damagedProfiles = root.profiles end
             ns.settingsReset = true
             ns.freshInstall = true                             -- (so the setup opens, as on a first install)
         end

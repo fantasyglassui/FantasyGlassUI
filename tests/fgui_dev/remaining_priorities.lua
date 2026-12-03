@@ -46,10 +46,10 @@ local count=0;local function test(name,fn)fn();count=count+1;print('PASS remaini
 local function read(p)local f=assert(io.open(p));local s=f:read('*a');f:close();return s end
 local core=read('FantasyGlassUI/Core.lua');local compile=loadstring or _G.load
 local themes=assert(core:match('(ns%.themes = {%s*[%s%S]-ns%.colors = {})'))
-local classes=assert(core:match('(local function ClassTheme%([%s%S]-function ns%.RetiredTheme%([^\n]+end)'))   -- (through the retired-theme map CelestialFor uses)
+local classes=assert(core:match('(local function ClassTheme%([%s%S]-function ns%.CelestialFor%([^\n]+end)'))
 local defs=assert(core:match('(local function Triple%([%s%S]-)\nfunction ns:SaveCustomTheme'))
 local build=assert(core:match('(function ns:BuildPalette%([%s%S]-\nend)\n\n%-%- Font and bar texture'))
-assert(compile('local ns=...\n'..themes..'\n'..classes..'\n'..defs..'\n'..build))(ns)
+assert(compile('local ns=...\n'..themes..'\n'..classes..'\n'..assert(core:match('(ns%.RETIRED_THEMES = {%s*[%s%S]-function ns%.RetiredTheme%([^\n]+end)'))..'\n'..defs..'\n'..build))(ns)
 local function reference(t,f,night)
  local function c(x)return {x[1],x[2],x[3],x[4]}end
  local function scaled(x,k)return {math.min(1,x[1]*k),math.min(1,x[2]*k),math.min(1,x[3]*k)}end

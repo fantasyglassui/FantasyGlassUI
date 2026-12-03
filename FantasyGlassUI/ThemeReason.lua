@@ -76,16 +76,9 @@ end
 SOURCE.rule = function(state, from)
     local db = ns.db
     if not (db.themeRules and ns.ThemeRuleList and ns.ThemeRuleHolds) then return nil end
-    local list = ns:ThemeRuleList()
-    for i = (from or 0) + 1, #list do
-        local rule = list[i]
-        if ns.ThemeRuleHolds(rule, state) then
-            local key = ns.ThemeRuleTheme(rule, state)
-            local id = key and (i .. ":" .. key)
-            -- (a rule you put aside by picking another by hand, or with "Stop this", waits until it starts again)
-            if Wearable(key, state) and not (from == nil and id == ns.themeRuleYield) then return key, i end
-        end
-    end
+    local i, key = ns.ThemeRuleFor(state, ns:ThemeRuleList(), from)
+    -- A yielded first rule blocks the whole rule source, matching Evaluate().
+    if key and not (from == nil and (i .. ":" .. key) == ns.themeRuleYield) then return key, i end
 end
 SOURCE.place = function(state)
     local db = ns.db
@@ -124,7 +117,7 @@ local function Believe(rec, key)
     if type(rec) ~= "table" or rec.key ~= key then return false end
     local t = ns.themes[key or ""]
     if rec.source == "season" then return t and t.season and true or false end
-    if rec.source == "rule" then return db.themeRuleWorn == key end
+    if rec.source == "rule" then return db.themeRuleWorn == key and rec.detail == ns.themeRuleIndex end
     if rec.source == "place" then return db.themeByPlace and true or false end
     if rec.source == "char" then return (ns.CharTheme and ns:CharTheme()) and true or false end
     return rec.source == "own"
@@ -196,10 +189,16 @@ function ns:ThemeReason(state)
     r.stop = (source == "season" or source == "rule" or source == "char") or nil
     -- what takes over when this ends: the first source below it that holds
     local below = false
+    if source == "rule" and tonumber(detail) then
+        local ok, want, d = pcall(SOURCE.rule, state, tonumber(detail))
+        if ok and want and ns.themes[want] then
+            r.next = { source = "rule", theme = want, text = Words("rule", want, d, state), same = (want == key) or nil }
+        end
+    end
     for _, name in ipairs(ns.THEME_SOURCES) do
+        if r.next then break end
         if below then
-            local from = (name == "rule" and source == "rule") and (tonumber(detail) or 0) or nil    -- (the rules after this one)
-            local ok, want, d = pcall(SOURCE[name], state, from)
+            local ok, want, d = pcall(SOURCE[name], state)
             if ok and want and ns.themes[want] then
                 r.next = { source = name, theme = want, text = Words(name, want, d, state), same = (want == key) or nil }
                 break

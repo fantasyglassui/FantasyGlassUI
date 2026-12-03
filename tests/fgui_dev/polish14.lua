@@ -104,10 +104,9 @@ function date(fmt) return ({['%m']='12',['%d']='2',['%Y']='2026'})[fmt] end
 function IsInInstance() return false,'none' end;function IsResting() return false end
 local hour=12;function GetGameTime() return hour,0 end
 local changes, fail=0,false;function ns:Retheme() changes=changes+1;if fail then error('fixture repaint failed') end;return true end
-loadModule('ThemeLooks');loadModule('ThemeRules')
-local core=read('FantasyGlassUI/Core.lua');source(assert(core:match('(function ns:UseTheme%([%s%S]-\nend)\n%-%- The theme "Back"')));source(assert(core:match('(function ns:CheckSeason%([%s%S]-\nend)\nfunction ns:ApplySeasonalThemes')))
+loadModule('ThemeLooks');loadModule('ThemeRules');loadModule('ThemeReason')
+local core=read('FantasyGlassUI/Core.lua');source(assert(core:match('(ns%.RETIRED_THEMES = {%s*[%s%S]-function ns%.RetiredTheme%([^\n]+end)')));source(assert(core:match('(function ns:UseTheme%([%s%S]-\nend)\n%-%- The theme "Back"')));source(assert(core:match('(function ns:CheckSeason%([%s%S]-\nend)\nfunction ns:ApplySeasonalThemes')))
 function ns.NoteRecentTheme() end
-function ns.RetiredTheme(k) return k end -- (release-14.0: UseTheme maps a retired key to its twin first)
 local journey=read('FantasyGlassUI/Journey.lua');source('local Secret=function(v) return ns:IsSecret(v) end\n'..assert(journey:match('(function ns.PlaceNow%([%s%S]-function ns:NoteHomeTheme%([%s%S]-\n?)\n%s*do\n    local ev = CreateFrame')))
 local function reset()
  ns.db={theme='HOME',accent='CUSTOM',themeRules=true,themeRuleList={{when='day',theme='RULE'}},themeNightFrom=20,themeNightTo=6};ns.themeRuleSeen=nil;ns.themeRuleHeld=nil;ns.themeRuleYield=nil;ns.charThemeShared=nil;holiday=false;combat=false;hour=12;changes=0;pending={}

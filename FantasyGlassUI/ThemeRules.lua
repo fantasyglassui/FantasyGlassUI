@@ -95,11 +95,11 @@ function ns.ThemeRuleTheme(rule, state)
 end
 -- The first rule that holds and whose theme can be worn: its place in the list and the theme. A rule
 -- that holds but cannot be worn is passed over; `skipped[i]` says why ("family" or "gone").
-function ns.ThemeRuleFor(state, rules)
+function ns.ThemeRuleFor(state, rules, after)
     local skipped = {}
     if type(state) ~= "table" or type(rules) ~= "table" then return nil, nil, skipped end
     for i, rule in ipairs(rules) do
-        if ns.ThemeRuleHolds(rule, state) then
+        if i > (after or 0) and ns.ThemeRuleHolds(rule, state) then
             local key = ns.ThemeRuleTheme(rule, state)
             local t = key and ns.themes[key]
             if not t then skipped[i] = "gone"

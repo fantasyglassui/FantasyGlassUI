@@ -2150,12 +2150,10 @@ try("Rename", function()
     ns.db, env.FantasyGlassUIDB, ns.settingsReset, ns.freshInstall = nil, flat, nil, nil
     ns:InitDB()
     if not ns.settingsReset or not ns.freshInstall then error("settings from before profiles should start afresh, with the setup") end
-    local bp = env.FantasyGlassUIDB.beforeProfiles                                 -- (14.0: kept for recovery in one named record)
-    if env.FantasyGlassUIDB.barScale ~= nil or ns.db.barScale == 120 then error("the old flat settings left loose at the top, or read as settings") end
-    if type(bp) ~= "table" or type(bp.fields) ~= "table" or bp.fields.barScale ~= 120 then error("the old flat settings were not kept in beforeProfiles") end
-    if ns.PruneBeforeProfiles({ beforeProfiles = { when = 1000 } }, 1000 + 89 * 86400) then error("beforeProfiles let go before 90 days") end
-    local old = { beforeProfiles = { when = 1000 } }
-    if not ns.PruneBeforeProfiles(old, 1000 + 91 * 86400) or old.beforeProfiles ~= nil then error("beforeProfiles kept past 90 days") end
+    -- (14.0, owner's correction) the old fields stay where they are, untouched, for manual recovery; they are not read
+    if env.FantasyGlassUIDB.barScale ~= 120 or ns.db.barScale == 120 then error("the old flat settings must be kept in place, not read as settings") end
+    local keptRecord = { beforeProfiles = { when = 1000 } }
+    if ns.PruneBeforeProfiles(keptRecord, 1000 + 400 * 86400) or keptRecord.beforeProfiles == nil then error("a recovery record must never expire by itself") end
     local current = { profiles = { Default = { barScale = 90 } }, chars = {} }
     ns.db, env.FantasyGlassUIDB, ns.settingsReset = nil, current, nil
     ns:InitDB()

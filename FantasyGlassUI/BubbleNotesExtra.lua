@@ -21,7 +21,7 @@ local _, ns = ...
 local type, ipairs, tonumber, pcall = type, ipairs, tonumber, pcall
 
 local function DB() return type(ns.db) == "table" and ns.db or {} end
-local function Plain(v) return type(v) == "string" and v ~= "" and not ns:IsSecret(v) end
+local function Plain(v) return type(v) == "string" and not ns:IsSecret(v) and v ~= "" end
 local function Short(name) return (name:gsub("%-.*$", "")) end
 local function NameOf(unit)
     if type(UnitName) ~= "function" then return nil end
@@ -30,7 +30,7 @@ local function NameOf(unit)
 end
 local function Now()
     local ok, t = pcall(GetTime)
-    return (ok and type(t) == "number") and t or 0
+    return (ok and type(t) == "number" and not ns:IsSecret(t)) and t or 0
 end
 local function KindRGB(kind)
     local info = type(ChatTypeInfo) == "table" and ChatTypeInfo[kind]
@@ -105,7 +105,7 @@ end
 ------------------------------------------------------------------------------------------
 local EMOTES = { EMOTE = true, TEXT_EMOTE = true }
 function ns.BubbleGroupNote(kind, sender, text, ctx)
-    if type(kind) ~= "string" or not Plain(sender) or not Plain(text) or type(ctx) ~= "table" then return nil end
+    if not Plain(kind) or not Plain(sender) or not Plain(text) or type(ctx) ~= "table" then return nil end
     local db, name = DB(), Short(sender)
     local mine = ctx.me ~= nil and name == ctx.me
     if EMOTES[kind] then
@@ -130,7 +130,7 @@ function ns.BubbleGroupNote(kind, sender, text, ctx)
 end
 -- (30 and 61) A whisper as a short, dimmed note over the sender. Never in Streamer mode.
 function ns.BubbleWhisperNote(sender, text)
-    if DB().bubbleWhisperPeek ~= true or (ns.Streaming and ns.Streaming()) then return nil end
+    if DB().bubbleWhisperPeek ~= true or not ns.Streaming or ns.Streaming() then return nil end
     if not Plain(sender) or not Plain(text) then return nil end
     local name = Short(sender)
     return { kind = "whisper", switch = "bubbleWhisperPeek", name = name, text = Words(text, 80), rgb = KindRGB("WHISPER"),
@@ -160,7 +160,7 @@ function ns.BubbleChimeForget() chimeAt = {} end
 function ns.BubbleChimeFor(kind, text, sender, me, now, fight)
     local db = DB()
     if db.bubbleChimes ~= true or not db.soundPack or ns.quietOn then return nil end
-    if type(kind) ~= "string" or not Plain(text) then return nil end
+    if not Plain(kind) or not Plain(text) then return nil end
     if Plain(sender) and Plain(me) and Short(sender) == me then return nil end
     now = tonumber(now) or Now()
     local want
@@ -183,7 +183,8 @@ local spokeAt
 function ns.BubbleSpeakText(name, text, kind, me)
     local db = DB()
     if db.bubbleSpeak ~= true or not (db.speakAlerts or db.readDialog) or ns.quietOn then return nil end
-    if not Plain(text) then return nil end
+    if not Plain(text) or not Plain(kind) then return nil end
+    if kind:find("WHISPER", 1, true) and (not ns.Streaming or ns.Streaming()) then return nil end
     if Plain(name) and Plain(me) and name == me then return nil end
     local words = ns.BubblePlainText and ns.BubblePlainText(text) or text
     words = words:gsub("%(%(.-%)%)", ""):gsub("%s+", " ")
@@ -204,9 +205,7 @@ end
 -- What sets them off
 ------------------------------------------------------------------------------------------
 local function InGroup(name)
-    for i = 1, 4 do if NameOf("party" .. i) == name then return true end end
-    for i = 1, 40 do if NameOf("raid" .. i) == name then return true end end
-    return false
+    return ns.SpeechRosterContains and ns.SpeechRosterContains(name) or false
 end
 local function Near(name)                                    -- in view: a unit the game names near you, or a nameplate
     local unit = ns.BubbleUnitFor and ns.BubbleUnitFor(name)
@@ -229,7 +228,7 @@ for _, e in ipairs({ "CHAT_MSG_EMOTE", "CHAT_MSG_TEXT_EMOTE", "CHAT_MSG_PARTY", 
                      "MERCHANT_SHOW" }) do
     pcall(ev.RegisterEvent, ev, e)
 end
-ev:SetScript("OnEvent", ns:Guard("Bubble notes", function(_, event, text, sender, _, _, _, _, _, _, _, _, _, guid)
+local function HandleEvent(_, event, text, sender, _, _, _, _, _, _, _, _, _, guid)
     local db = DB()
     if event == "MERCHANT_SHOW" then                         -- (69) the merchant you trade with now
         if db.bubbleVendorQuiet ~= false then ns.BubbleRememberVendor(NameOf("npc")) end
@@ -260,9 +259,16 @@ ev:SetScript("OnEvent", ns:Guard("Bubble notes", function(_, event, text, sender
         elseif kind == "GUILD" then
             guildmate = true                                 -- (guild chat comes from the guild)
         end
-        local ctx = { me = me, group = not mine and InGroup(name), guildmate = guildmate, partyBubbles = PartyBubbles() }
+        local emote = EMOTES[kind] == true
+        local party = kind == "PARTY" or kind == "PARTY_LEADER"
+        local ctx = { me = me, group = emote and not mine and InGroup(name), guildmate = guildmate, partyBubbles = party and PartyBubbles() }
         if kind ~= "EMOTE" and kind ~= "TEXT_EMOTE" and not mine then ctx.near = Near(name) end
         note = ns.BubbleGroupNote(kind, sender, text, ctx)
     end
     if note then ns.SpeechNotePush(note) end
+end
+ev:SetScript("OnEvent", ns:Guard("Bubble notes", function(...)
+    local started = ns.VisualProfileBegin and ns.VisualProfileBegin()
+    HandleEvent(...)
+    if started and ns.VisualProfileEnd then ns.VisualProfileEnd("Bubble notes", started) end
 end))

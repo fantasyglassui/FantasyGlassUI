@@ -37,8 +37,18 @@ local function Live()
 end
 ns.SpeechNotesLive = Live
 local function Allowed(note)
-    if On() then return true end
-    return type(note.switch) == "string" and type(ns.db) == "table" and ns.db[note.switch] == true
+    if type(note) ~= "table" or ns:IsSecret(note) then return false end
+    if ns:IsSecret(note.kind) or ns:IsSecret(note.switch) then return false end
+    if type(note.text) ~= "string" or ns:IsSecret(note.text) then return false end
+    if note.kind == "whisper" or note.switch == "bubbleWhisperPeek" then
+        if not ns.Streaming or ns.Streaming() or type(ns.db) ~= "table" or ns.db.bubbleWhisperPeek ~= true or ns.db.chatBubbles == false then return false end
+    end
+    if note.switch ~= nil then
+        if type(ns.db) ~= "table" or ns.db.chatBubbles == false then return false end
+        for _, k in ipairs(OWN_SWITCHES) do if note.switch == k then return ns.db[k] == true end end
+        return false
+    end
+    return On()
 end
 -- (142) away altogether: Quiet mode and screenshot mode
 local function Away() return ns.quietOn == true or ns.showcasing == true end
@@ -58,7 +68,7 @@ local function Short(name) return (name:gsub("%-.*$", "")) end
 ------------------------------------------------------------------------------------------
 -- A format string as a pattern, and which value each capture is (some languages number them: "%2$s").
 function ns.SpeechNotePattern(template)
-    if type(template) ~= "string" or template == "" then return nil end
+    if type(template) ~= "string" or ns:IsSecret(template) or template == "" then return nil end
     local out, order, i, plain = { "^" }, {}, 1, 0
     while i <= #template do
         local c = template:sub(i, i)
@@ -85,7 +95,7 @@ function ns.SpeechNotePattern(template)
 end
 -- The values of a line that fits: { [1] = first value, ... } in the sentence's own numbering, or nil.
 function ns.SpeechNoteMatch(message, pattern, order)
-    if type(message) ~= "string" or type(pattern) ~= "string" or type(order) ~= "table" then return nil end
+    if type(message) ~= "string" or ns:IsSecret(message) or type(pattern) ~= "string" or ns:IsSecret(pattern) or type(order) ~= "table" then return nil end
     local caps = { message:match(pattern) }
     if #caps == 0 then return nil end
     local args = {}
@@ -131,7 +141,7 @@ end
 -- (134) a party member's level: true when it went up since we last saw it (the first sight only remembers it)
 local levels = {}
 function ns.SpeechNoteLevel(name, level)
-    if type(name) ~= "string" or type(level) ~= "number" or level <= 0 then return false end
+    if type(name) ~= "string" or ns:IsSecret(name) or type(level) ~= "number" or ns:IsSecret(level) or level <= 0 then return false end
     local old = levels[name]
     levels[name] = level
     return type(old) == "number" and level > old
@@ -156,7 +166,7 @@ function ns.SpeechNoteMail()
     return unread, senders, count
 end
 function ns.SpeechNoteMailNote(unread, senders)
-    if type(unread) ~= "number" or unread < 1 then return nil end
+    if type(unread) ~= "number" or ns:IsSecret(unread) or unread < 1 then return nil end
     local note = { kind = "mail", text = unread == 1 and ns:Tr("1 new letter") or format(ns:Tr("%d new letters"), unread) }
     if type(senders) == "table" and #senders > 0 then
         note.more = format(ns:Tr("From %s"), table.concat(senders, ", "))     -- (left out in Streamer mode)
@@ -173,16 +183,16 @@ local KIND_LABEL = { roll = "Roll", loot = "Loot", achievement = "Achievement", 
                      party = "Party", guild = "Guild", emote = "Emote", whisper = "Whisper" }      -- (14.0, bubble ideas 8, 30, 36)
 -- The small tab above a note: who said it; in Streamer mode, and for the guide mark's notes, what it is.
 function ns.SpeechNoteTab(note)
-    if type(note) ~= "table" then return "" end
+    if type(note) ~= "table" or ns:IsSecret(note) then return "" end
     local streaming = ns.Streaming and ns.Streaming() or false
-    if not note.guide and not streaming and type(note.name) == "string" and note.name ~= "" then return note.name end
+    if not note.guide and not streaming and type(note.name) == "string" and not ns:IsSecret(note.name) and note.name ~= "" then return note.name end
     return ns:Tr(KIND_LABEL[note.kind] or "Guide")
 end
 -- Names taken out of a line (Streamer mode): each one becomes "...".
 function ns.SpeechNoteSafe(text, names)
-    if type(text) ~= "string" then return "" end
+    if type(text) ~= "string" or ns:IsSecret(text) then return "" end
     for _, name in ipairs(type(names) == "table" and names or {}) do
-        if type(name) == "string" and #name >= 2 and not ns:IsSecret(name) then
+        if type(name) == "string" and not ns:IsSecret(name) and #name >= 2 then
             text = text:gsub((name:gsub("%p", "%%%0")), "...")
         end
     end
@@ -193,24 +203,45 @@ local function UnitNameOf(unit)
     local ok, name = pcall(UnitName, unit)
     return (ok and type(name) == "string" and not ns:IsSecret(name) and name ~= "") and name or nil
 end
+-- One roster snapshot for both speech-note producers. Invalidate on roster/world/combat changes.
+-- Never reuse a previously readable identity while combat may restrict it.
+local roster, rosterAt
+function ns.SpeechRosterInvalidate() roster, rosterAt = nil, nil end
+local function Roster()
+    local now = Now()
+    local fight = ns.Yes(InCombatLockdown())
+    if not fight and roster and now >= rosterAt and now - rosterAt < 5 then return roster end
+    local result = { names = {}, members = {}, player = UnitNameOf("player") }
+    local seen = {}
+    local function Add(name, member)
+        if not name then return end
+        if not seen[name] then seen[name] = true; result.names[#result.names + 1] = name end
+        if member then result.members[Short(name)] = true end
+    end
+    Add(result.player, false)
+    for i = 1, 4 do Add(UnitNameOf("party" .. i), true) end
+    for i = 1, 40 do Add(UnitNameOf("raid" .. i), true) end
+    if not fight then roster, rosterAt = result, now end
+    return result
+end
+function ns.SpeechRosterContains(name)
+    if type(name) ~= "string" or ns:IsSecret(name) or name == "" then return false end
+    local r = Roster()
+    return r ~= nil and r.members[Short(name)] == true
+end
 local function GroupNames()
-    local names = { UnitNameOf("player") }
-    for i = 1, 4 do names[#names + 1] = UnitNameOf("party" .. i) end
-    for i = 1, 40 do names[#names + 1] = UnitNameOf("raid" .. i) end
-    return names
+    local r = Roster()
+    return r and r.names or {}
 end
-local function InGroup(name)
-    name = Short(name)
-    for i = 1, 4 do if UnitNameOf("party" .. i) == name then return true end end
-    for i = 1, 40 do if UnitNameOf("raid" .. i) == name then return true end end
-    return false
-end
+local InGroup = ns.SpeechRosterContains
 -- The words of a note as drawn now.
 function ns.SpeechNoteText(note, names)
-    if type(note) ~= "table" then return "" end
-    local text = tostring(note.text or "")
+    if type(note) ~= "table" or ns:IsSecret(note) then return "" end
+    if type(note.text) ~= "string" or ns:IsSecret(note.text) then return "" end
+    local text = note.text
+    if (note.kind == "whisper" or note.switch == "bubbleWhisperPeek") and (not ns.Streaming or ns.Streaming()) then return "" end
     if not (ns.Streaming and ns.Streaming()) then
-        if type(note.more) == "string" then text = text .. "\n" .. note.more end
+        if type(note.more) == "string" and not ns:IsSecret(note.more) then text = text .. "\n" .. note.more end
         return text
     end
     local all = {}
@@ -245,32 +276,69 @@ end
 -- The queue and what shows (data only; Draw puts it on screen)
 ------------------------------------------------------------------------------------------
 local queue, shown, seq = {}, {}, 0
+local anchor, mark
+local Wake, cancelTick
+local function Sleep()
+    if cancelTick then cancelTick(); cancelTick = nil end
+    if mark then mark:Hide() end
+end
 function ns.SpeechNoteQueue() return queue end
 function ns.SpeechNoteShown() return shown end
 local function Release(note)
     local row = note.row
     note.row = nil
-    if type(row) == "table" then row.note = nil; pcall(row.Hide, row) end
+    if type(row) == "table" then
+        row.note = nil
+        pcall(row.Hide, row)
+        if row.text then pcall(row.text.SetText, row.text, "") end
+        if row.name then pcall(row.name.SetText, row.name, "") end
+    end
 end
 function ns.SpeechNoteClear()
     for i = #shown, 1, -1 do Release(shown[i]); shown[i] = nil end
     for i = #queue, 1, -1 do queue[i] = nil end
+    Sleep()
+end
+-- Remove ineligible notes even if the stack is blocked or full. Privacy changes also clear
+-- existing rendered non-whisper notes, whose text may have been formatted before the switch.
+local lastStreaming
+function ns.SpeechNoteRevalidate()
+    local streaming = ns.Streaming and ns.Streaming() or false
+    local changed = streaming ~= lastStreaming
+    lastStreaming = streaming
+    if not Live() or Away() then ns.SpeechNoteClear(); return end
+    for i = #queue, 1, -1 do
+        if not Allowed(queue[i]) then table.remove(queue, i) end
+    end
+    for i = #shown, 1, -1 do
+        if not Allowed(shown[i]) or (changed and streaming) then
+            Release(shown[i]); table.remove(shown, i)
+        end
+    end
+    if #queue == 0 and #shown == 0 then Sleep() end
 end
 -- A new note. False when the switch is off or the notes are away (the caller then says it its usual way).
 function ns.SpeechNotePush(note)
-    if type(note) ~= "table" or type(note.text) ~= "string" or note.text == "" or ns:IsSecret(note.text) then return false end
+    if type(note) ~= "table" or ns:IsSecret(note) or type(note.text) ~= "string" or ns:IsSecret(note.text) or note.text == "" then return false end
     if not Allowed(note) or Away() then return false end
+    ns.SpeechNoteRevalidate()
     seq = seq + 1
     note.at, note.seq = Now(), seq
     queue[#queue + 1] = note
     while #queue > QUEUE_MAX do table.remove(queue, 1) end   -- (a flood keeps only the latest)
+    if Wake then Wake() end
     return true
 end
 -- One step: the ones whose time is over go, and waiting ones come while there is room. `blocked`: in a
 -- fight over the middle of the screen, where nothing new comes. Returns how many show.
 function ns.SpeechNoteStep(now, blocked)
-    if not Live() or Away() then ns.SpeechNoteClear(); return 0 end
+    ns.SpeechNoteRevalidate()
+    if not Live() or Away() then return 0 end
     local life = FADE_IN + Hold() + FADE_OUT
+    for i = #queue, 1, -1 do
+        local n = queue[i]
+        if now - (n.at or now) > (n.guide and STALE_GUIDE or STALE_PEOPLE) then table.remove(queue, i) end
+    end
     for i = #shown, 1, -1 do
         if now - (shown[i].started or 0) >= life then Release(shown[i]); table.remove(shown, i) end
     end
@@ -287,7 +355,6 @@ end
 ------------------------------------------------------------------------------------------
 -- Drawing: the theme's bubble, built once per row and family (Glass, Fantasy, Celestial)
 ------------------------------------------------------------------------------------------
-local anchor, mark
 local rows = {}
 local skins = setmetatable({}, { __mode = "k" })
 
@@ -604,21 +671,27 @@ end
 -- (never one the game keeps from add-ons); otherwise it waits in the stack. Your own emote stands over your own
 -- nameplate, or a little above the middle of the screen, where your character is.
 local function PlateUsable(p)
-    if type(p) ~= "table" or not ns:Usable(p) then return false end
+    if type(p) ~= "table" or ns:IsSecret(p) or not ns:Usable(p) then return false end
     local ok, vis = pcall(p.IsVisible, p)
-    return ok and vis == true
+    return ok and ns.Yes(vis)
 end
-function ns.SpeechNotePlateFor(name)
+function ns.SpeechNotePlateFor(name, scan)
     local NP = C_NamePlate
-    if type(name) ~= "string" or name == "" or ns:IsSecret(name) or type(NP) ~= "table" then return nil end
+    if type(name) ~= "string" or ns:IsSecret(name) or name == "" or type(NP) ~= "table" then return nil end
     if name == UnitNameOf("player") then
         if type(NP.GetNamePlateForUnit) ~= "function" then return nil end
         local ok, p = pcall(NP.GetNamePlateForUnit, "player")
         return (ok and PlateUsable(p)) and p or nil
     end
     if type(NP.GetNamePlates) ~= "function" then return nil end
-    local ok, plates = pcall(NP.GetNamePlates)
-    if not ok or type(plates) ~= "table" then return nil end
+    if scan and not scan.done then
+        scan.done = true
+        local ok, plates = pcall(NP.GetNamePlates)
+        if ok and type(plates) == "table" and not ns:IsSecret(plates) then scan.plates = plates end
+    end
+    local ok, plates
+    if scan then ok, plates = true, scan.plates else ok, plates = pcall(NP.GetNamePlates) end
+    if not ok or type(plates) ~= "table" or ns:IsSecret(plates) then return nil end
     for _, p in ipairs(plates) do
         local okU, unit = pcall(function()
             local u = p.namePlateUnitToken
@@ -629,10 +702,27 @@ function ns.SpeechNotePlateFor(name)
     end
     return nil
 end
-local function PlateOf(note, now)                            -- (looked for again four times a second: plates are reused)
-    if type(note.over) ~= "string" then return nil end
+-- Anchor only to UIParent, not to a potentially protected or recycled nameplate.
+-- The readable geometry is converted into UIParent's coordinate scale; no game frame is changed.
+function ns.SpeechNotePlatePosition(p, root)
+    if not PlateUsable(p) or not root then return nil end
+    local ok, x, y, scale, parentScale = pcall(function()
+        local cx = p:GetCenter()
+        return cx, p:GetTop(), p:GetEffectiveScale(), root:GetEffectiveScale()
+    end)
+    if not ok then return nil end
+    local values = {x, y, scale, parentScale}
+    for i = 1, 4 do
+        local v = values[i]
+        if type(v) ~= "number" or ns:IsSecret(v) or v ~= v or math.abs(v) == math.huge then return nil end
+    end
+    if scale <= 0 or parentScale <= 0 then return nil end
+    return x * scale / parentScale, y * scale / parentScale
+end
+local function PlateOf(note, now, scan)                            -- (looked for again four times a second: plates are reused)
+    if type(note.over) ~= "string" or ns:IsSecret(note.over) then return nil end
     if not note.plateAt or now - note.plateAt >= 0.25 or now < note.plateAt then
-        note.plateAt, note.plate = now, ns.SpeechNotePlateFor(note.over)
+        note.plateAt, note.plate = now, ns.SpeechNotePlateFor(note.over, scan)
     end
     if note.plate and not PlateUsable(note.plate) then note.plate = nil end
     return note.plate
@@ -642,7 +732,7 @@ local function Draw(now, blocked)
     local list = ns.SpeechNoteOrder(shown)
     local y, life = FOOT, FADE_IN + Hold()
     local fight = ns.Yes(InCombatLockdown())
-    local first
+    local first, scan = nil, {}
     for _, n in ipairs(list) do
         if not n.row then
             for i = 1, MAX do
@@ -653,8 +743,10 @@ local function Draw(now, blocked)
         local r = n.row
         if r then
             r:ClearAllPoints()
-            local plate = PlateOf(n, now)
-            local placed = plate and pcall(r.SetPoint, r, "BOTTOM", plate, "TOP", 0, 10)
+            local plate = not fight and PlateOf(n, now, scan)
+            local px, py
+            if plate then px, py = ns.SpeechNotePlatePosition(plate, UIParent) end
+            local placed = px ~= nil and pcall(r.SetPoint, r, "BOTTOM", UIParent, "BOTTOMLEFT", px, py + 10)
             if not placed and n.overMe then placed = pcall(r.SetPoint, r, "BOTTOM", UIParent, "CENTER", 0, 150) end
             if not placed then
                 r:ClearAllPoints()
@@ -671,29 +763,42 @@ local function Draw(now, blocked)
             if n.sparkle then                                -- (14.0, bubble idea 31) the sparkle glints (still with Reduce motion)
                 r.sparkle:SetAlpha(ns:Motion() and (0.55 + 0.45 * math.abs(math.sin(now * 2.5))) or 1)
             end
-            local hide = (placed and fight) or (not placed and blocked)   -- (in a fight, nothing over the middle)
+            local hide = (fight and (placed or n.over ~= nil)) or (not placed and blocked)   -- (in a fight, nothing over the middle)
             r:SetAlpha(hide and 0 or math.max(0, math.min(1, a)))
         end
     end
     mark:SetShown(not blocked and first ~= nil and first.guide == true)
     if first and first.guide then MarkArt() end
 end
-ns:Every(0.05, "Speech notes", function()
-    -- (twenty times a second: with nothing showing and nothing waiting it leaves at once)
-    if #queue == 0 and #shown == 0 then return end
+local function Tick()
+    -- Only registered while notes are queued or visible; no idle polling.
+    if #queue == 0 and #shown == 0 then Sleep(); return end
     if not Live() or Away() or type(ns.db) ~= "table" then ns.SpeechNoteClear(); return end
     local now = Now()
+    local started = ns.VisualProfileBegin and ns.VisualProfileBegin()
+    local fight = ns.Yes(InCombatLockdown())
     local blocked = Blocked()
-    ns.SpeechNoteStep(now, blocked)
-    Draw(now, blocked)
-end)
+    ns.SpeechNoteStep(now, blocked or fight)
+    if fight then
+        -- Do not reanchor rows that may still be attached to a protected nameplate.
+        for _, n in ipairs(shown) do
+            if n.row and (blocked or n.over or n.overMe) then n.row:SetAlpha(0) end
+        end
+        if mark then mark:Hide() end
+    elseif #shown > 0 then Draw(now, blocked) elseif mark then mark:Hide() end
+    if #queue == 0 and #shown == 0 then Sleep() end
+    if started and ns.VisualProfileEnd then ns.VisualProfileEnd("Speech notes", started) end
+end
+Wake = function()
+    if not cancelTick then cancelTick = ns:Every(0.05, "Speech notes", Tick) end
+end
 
 -- (14.0, bubble idea 25) your pet or demon: a short line when a new one comes to your side (tamed or summoned;
 -- the one you log in with only remembered), and its new level. Seen only by you, as notes.
 local petGuid
 function ns.SpeechNotePet(guid, name)
     if type(guid) ~= "string" or ns:IsSecret(guid) or type(name) ~= "string" or ns:IsSecret(name) or name == "" then
-        if guid == nil then petGuid = nil end
+        if not ns:IsSecret(guid) and guid == nil then petGuid = nil end
         return nil
     end
     if guid == petGuid then return nil end
@@ -713,19 +818,24 @@ end
 local mailWaiting = false
 local ev = CreateFrame("Frame")
 for _, e in ipairs({ "CHAT_MSG_SYSTEM", "CHAT_MSG_LOOT", "CHAT_MSG_ACHIEVEMENT", "CHAT_MSG_GUILD_ACHIEVEMENT", "UNIT_LEVEL",
-                     "MAIL_SHOW", "MAIL_INBOX_UPDATE", "MAIL_CLOSED", "PLAYER_LOGIN", "UNIT_PET" }) do
+                     "MAIL_SHOW", "MAIL_INBOX_UPDATE", "MAIL_CLOSED", "PLAYER_LOGIN", "UNIT_PET",
+                     "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" }) do
     pcall(ev.RegisterEvent, ev, e)
 end
 ev:SetScript("OnEvent", ns:Guard("Speech notes", function(_, event, a, b)
+    if event == "GROUP_ROSTER_UPDATE" or event == "PLAYER_ENTERING_WORLD" or event == "PLAYER_REGEN_DISABLED" or event == "PLAYER_REGEN_ENABLED" then
+        ns.SpeechRosterInvalidate()
+        return
+    end
     if not On() then return end
     if event == "PLAYER_LOGIN" then                          -- (the stack is there to move from the start)
         if not ns.safeMode then Anchor() end
         ns.SpeechNotePetPrime(PetGuid())                     -- (the pet you log in with says nothing)
     elseif event == "UNIT_PET" then                          -- (14.0, bubble idea 25) a new pet or demon
-        if a ~= "player" then return end
+        if ns:IsSecret(a) or a ~= "player" then return end
         local note = ns.SpeechNotePet(PetGuid(), UnitNameOf("pet"))
         if note then ns.SpeechNotePush(note) end
-    elseif event == "UNIT_LEVEL" and a == "pet" then         -- (14.0, bubble idea 25) your pet's new level
+    elseif event == "UNIT_LEVEL" and not ns:IsSecret(a) and a == "pet" then         -- (14.0, bubble idea 25) your pet's new level
         local name = UnitNameOf("pet")
         local ok, level = pcall(UnitLevel, "pet")
         if not name or not ok or type(level) ~= "number" or ns:IsSecret(level) then return end
@@ -777,7 +887,7 @@ local AGAIN, APART = 600, 60          -- a line counts as new again after ten mi
 local seenLines, seenCount, primed, lastBy = {}, 0, false, {}
 -- Is this line new for that source? Numbers do not count ("12 min away" and "11 min away" are one line).
 function ns.SpeechNoteFresh(source, line, now)
-    if type(source) ~= "string" or type(line) ~= "string" or type(now) ~= "number" then return false end
+    if type(source) ~= "string" or ns:IsSecret(source) or type(line) ~= "string" or ns:IsSecret(line) or type(now) ~= "number" or ns:IsSecret(now) then return false end
     local key = source .. "\1" .. (line:gsub("%d+", "#"))
     local at = seenLines[key]
     if at == nil then seenCount = seenCount + 1 end
@@ -794,7 +904,7 @@ function ns.SpeechNoteGuide(texts, now)
     local pushed = 0
     for _, key in ipairs(LINE_ORDER) do
         local t, source = texts[key], LINE_SOURCE[key]
-        if type(t) == "string" and t ~= "" and not ns:IsSecret(t) then
+        if type(t) == "string" and not ns:IsSecret(t) and t ~= "" then
             for line in t:gmatch("[^\n]+") do
                 local fresh = ns.SpeechNoteFresh(source, line, now)
                 if fresh and not first and not (lastBy[source] and now - lastBy[source] < APART) then

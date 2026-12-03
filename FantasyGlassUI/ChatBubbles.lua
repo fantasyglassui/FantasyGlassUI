@@ -32,6 +32,8 @@ ns.bubbleHistory = ns.bubbleHistory or {}
 local HISTORY = 20
 function ns.BubbleHeardLine(name, text, kind)
     if type(name) ~= "string" or type(text) ~= "string" or ns:IsSecret(text) or ns:IsSecret(name) then return end
+    if ns:IsSecret(kind) then return end
+    if ns.Streaming and ns.Streaming() and type(kind) == "string" and kind:find("WHISPER", 1, true) then return end
     local h = ns.bubbleHistory
     local okT, stamp = pcall(date, "%H:%M")
     h[#h + 1] = { name = name, text = text, kind = kind, time = okT and stamp or "" }
@@ -42,10 +44,11 @@ end
 -- speakers' names are left out.
 function ns.BubbleHeardLines(word, plain)
     local out = {}
-    local want = type(word) == "string" and word ~= "" and word:lower() or nil
+    local want = type(word) == "string" and not ns:IsSecret(word) and word ~= "" and word:lower() or nil
     local stream = ns.Streaming and ns.Streaming()
     for _, e in ipairs(ns.bubbleHistory) do
-        if not want or e.text:lower():find(want, 1, true) or (not stream and e.name:lower():find(want, 1, true)) then
+        local private = type(e.kind) == "string" and e.kind:find("WHISPER", 1, true) ~= nil
+        if not (stream and private) and (not want or e.text:lower():find(want, 1, true) or (not stream and e.name:lower():find(want, 1, true))) then
             local name = stream and ns:Tr("hidden") or e.name
             local yells = (e.kind == "YELL" or e.kind == "MONSTER_YELL") and ns:Tr("yells") or nil
             if plain then
@@ -114,7 +117,7 @@ end
 local function PlaceName(fn)
     if type(fn) ~= "function" then return nil end
     local ok, z = pcall(fn)
-    if ok and type(z) == "string" and z ~= "" and not ns:IsSecret(z) then return z end
+    if ok and type(z) == "string" and not ns:IsSecret(z) and z ~= "" then return z end
     return nil
 end
 function ns.BubbleZoneQuiet()
@@ -217,7 +220,7 @@ ns:NewModule("chatBubbles", function()
     ns.BubbleKnowsLanguage = Knows
     -- (14.0, bubble idea 14) players whose bubbles you muted (/fgui bubblemute Name); their chat lines stay
     function ns.BubbleMuted(name)
-        if type(name) ~= "string" or name == "" then return false end
+        if type(name) ~= "string" or ns:IsSecret(name) or name == "" then return false end
         local short = name:gsub("%-.*$", ""):lower()
         for _, m in ipairs(ns:SavedList("bubbleMute")) do
             if tostring(m):gsub("%-.*$", ""):lower() == short then return true end
@@ -256,7 +259,7 @@ ns:NewModule("chatBubbles", function()
             local okG, g = pcall(function() return IsGuildMember and IsGuildMember(guid) end)
             friend = (okF and ns.Yes(f)) and "friend" or (okG and ns.Yes(g)) and "guild" or nil
         end
-        local foreign = type(lang) == "string" and lang ~= "" and not ns:IsSecret(lang) and not (kind and kind:find("^MONSTER")) and not Knows(lang) and lang or nil
+        local foreign = type(lang) == "string" and not ns:IsSecret(lang) and lang ~= "" and not (kind and kind:find("^MONSTER")) and not Knows(lang) and lang or nil
         if not MayNote(recent[text], kind, now) then return end
         local ignored = not (kind and kind:find("^MONSTER")) and Ignored(guid, sender)
         Remember(text, { name = (sender:gsub("%-.*$", "")), class = class, at = now, kind = kind, again = again, friend = friend, foreign = foreign,
@@ -302,7 +305,7 @@ ns:NewModule("chatBubbles", function()
     local function LightName(text)
         if ns.db.bubbleNameGlow == false or type(text) ~= "string" then return text, false end
         local me = UnitName and UnitName("player")
-        if type(me) ~= "string" or me == "" or ns:IsSecret(me) then return text, false end
+        if type(me) ~= "string" or ns:IsSecret(me) or me == "" then return text, false end
         local a = ns.theme and ns.theme.accent or { 1, 0.82, 0.4 }
         local hex = string.format("ff%02x%02x%02x", math.floor(a[1] * 255 + 0.5), math.floor(a[2] * 255 + 0.5), math.floor(a[3] * 255 + 0.5))
         local lower, lme = text:lower(), me:lower()
@@ -433,8 +436,8 @@ ns:NewModule("chatBubbles", function()
     function ns.BubbleClassWord(token, level)
         if ns.db.bubbleClassName ~= true then return nil end
         local names = type(LOCALIZED_CLASS_NAMES_MALE) == "table" and LOCALIZED_CLASS_NAMES_MALE or nil
-        local word = names and type(token) == "string" and names[token]
-        word = type(word) == "string" and word ~= "" and word or nil
+        local word = names and type(token) == "string" and not ns:IsSecret(token) and names[token]
+        word = type(word) == "string" and not ns:IsSecret(word) and word ~= "" and word or nil
         level = tonumber(level)
         if level and level > 0 then return word and (word .. " " .. math.floor(level)) or tostring(math.floor(level)) end
         return word
@@ -613,7 +616,7 @@ ns:NewModule("chatBubbles", function()
     end
     -- (14.0, bubble idea 106) is the speaker the one you have targeted? By name; never from a hidden value.
     function ns.BubbleIsTarget(name)
-        if type(name) ~= "string" or name == "" or ns:IsSecret(name) or not UnitName then return false end
+        if type(name) ~= "string" or ns:IsSecret(name) or name == "" or not UnitName then return false end
         local ok, target = pcall(UnitName, "target")
         if not ok or type(target) ~= "string" or ns:IsSecret(target) then return false end
         return target == name
@@ -859,7 +862,7 @@ ns:NewModule("chatBubbles", function()
     end
     local NEAR = { "target", "focus", "mouseover", "player", "party1", "party2", "party3", "party4", "boss1", "boss2", "boss3", "boss4", "boss5" }
     function ns.BubbleUnitFor(name)
-        if type(name) ~= "string" or name == "" or ns:IsSecret(name) then return nil end
+        if type(name) ~= "string" or ns:IsSecret(name) or name == "" then return nil end
         for _, u in ipairs(NEAR) do if NameOf(u) == name then return u end end
         if Flag(IsInRaid) then
             for i = 1, 40 do if NameOf("raid" .. i) == name then return "raid" .. i end end
@@ -889,11 +892,11 @@ ns:NewModule("chatBubbles", function()
         end
         if type(GetGuildInfo) == "function" then
             local ok, g = pcall(GetGuildInfo, unit)
-            if ok and type(g) == "string" and g ~= "" and not ns:IsSecret(g) then out.guild = g end
+            if ok and type(g) == "string" and not ns:IsSecret(g) and g ~= "" then out.guild = g end
         end
         if type(UnitFactionGroup) == "function" then
             local ok, f = pcall(UnitFactionGroup, unit)
-            if ok and (f == "Alliance" or f == "Horde") then out.faction = f end
+            if ok and not ns:IsSecret(f) and (f == "Alliance" or f == "Horde") then out.faction = f end
         end
         out.grouped = unit:find("^party") ~= nil or unit:find("^raid") ~= nil or unit == "player"
         return out
@@ -989,7 +992,7 @@ ns:NewModule("chatBubbles", function()
     function ns.BubbleClickAction(button, shift, speaker, npc)
         if button ~= "LeftButton" then return nil end
         if shift then return "copy" end
-        if type(speaker) == "string" and speaker ~= "" and not npc then return "whisper" end
+        if type(speaker) == "string" and not ns:IsSecret(speaker) and speaker ~= "" and not npc then return "whisper" end
         return nil
     end
     local altDown = false
@@ -2053,7 +2056,7 @@ ns:NewModule("chatBubbles", function()
     -- party frames). Off unless bubbleParty is switched on; away whenever bubbles are hidden.
     local partyRows, PARTY_HOLD = {}, 6
     function ns.BubblePartyIndex(name)
-        if type(name) ~= "string" or name == "" then return nil end
+        if type(name) ~= "string" or ns:IsSecret(name) or name == "" then return nil end
         local short = name:gsub("%-.*$", "")
         for i = 1, 4 do if NameOf("party" .. i) == short then return i end end
         return nil
