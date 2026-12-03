@@ -126,6 +126,8 @@ end
 ns.GuideProgress = Progress
 function ns.GuideStepBase(step)
     local k = step.kind
+    local mine = ns.GuideLocalText and ns.GuideLocalText(step)          -- (14.5: the step's words in your language, when its guide has them)
+    if mine then step = setmetatable({ text = mine }, { __index = step }) end
     if k == "do" and Failed(step.quest, step) then
         return (step.text or (step.title or ("#" .. step.quest))) .. "  " .. ns:Tr("(failed: abandon it and take it again)")
     end
@@ -439,7 +441,7 @@ function ns:GuideSave(guide)
     if type(guide) ~= "table" or type(guide.name) ~= "string" or ns.Trim(guide.name) == "" then return false, "The guide needs a name (a first line such as \"guide: My route\")." end
     if HiddenName(guide.name) then return false, "Give the guide a name of its own." end   -- (the plan's or a trip's: GuideGet never reads it from here)
     local guides = Store(true)
-    guides[guide.name] = { name = guide.name, steps = guide.steps or {} }
+    guides[guide.name] = { name = guide.name, steps = guide.steps or {}, author = guide.author, version = guide.version, lang = guide.lang }   -- (14.5: who wrote it, its version, its language)
     return true
 end
 -- Saved before 13.0.1: a guide stored under a hidden name by the route editor's Save. Removed at login.
@@ -1487,6 +1489,9 @@ end
 -- stays put); the footer's buttons are at least 24 x 22, larger with "Bigger controls".
 local PANEL_W, FOOTER_H = 280, 22
 local LINE_KEYS = { "skipped", "talent", "riding", "rep", "moved", "classq", "advice", "extra" }
+-- (14.5) In a fight the panel is one line, its step (guideCompactCombat): the rest comes back when the fight ends.
+local fighting = false
+function ns.GuideCompactNow() return fighting and not (type(ns.db) == "table" and ns.db.guideCompactCombat == false) end
 local UNKNOWN_KIND = { "-", { 0.8, 0.8, 0.8 }, "Note" }     -- (a step kind this version does not know: a saved guide from a newer one)
 local function KindOf(step) return ns.guideKinds[step.kind] or UNKNOWN_KIND end
 local function FontScale() return math.max(0.7, math.min(1.5, tonumber(ns.fontScale) or 1)) end
@@ -1575,12 +1580,13 @@ local function Layout()
     local W, s, big = PanelWidth(), FontScale(), Big()
     if W ~= panel.drawnWidth then panel.drawnWidth = W; panel:SetWidth(W) end
     local inner = W - 22
+    local compact = panel.compact                          -- (14.5) one line in a fight: no title, bar or footer
     panel.title:SetWidth(W - 64)
-    local y = -8 - TextHeight(panel.title, 12) - 3
+    local y = compact and -6 or (-8 - TextHeight(panel.title, 12) - 3)
     panel.bar:ClearAllPoints()
     panel.bar:SetPoint("TOPLEFT", 10, y)
     panel.bar:SetPoint("TOPRIGHT", -10, y)
-    y = y - 3 - 6
+    if not compact then y = y - 3 - 6 end
     local bw = math.ceil(20 * s)
     panel.badge:SetWidth(bw)
     panel.badge:ClearAllPoints()
@@ -1621,7 +1627,8 @@ local function Layout()
         end
     end
     local bh = Footer()
-    local h = math.ceil(-y + 6 + bh + 6)
+    if compact then panel.hover:SetAllPoints(panel) end     -- (no footer to keep clear of)
+    local h = compact and math.ceil(-y + 4) or math.ceil(-y + 6 + bh + 6)
     if h ~= panel.drawnHeight then panel.drawnHeight = h; panel:SetHeight(h) end   -- (only when it changes: a resize redraws the frame)
 end
 -- The whole of what the panel says, in a tooltip: a line cut short on the panel is read here.
@@ -1668,31 +1675,40 @@ Draw = function()
         panel[key]:SetShown(texts[key] ~= nil)
         panel.lineShown[key] = texts[key] ~= nil
     end
-    panel.talentButton:SetShown(texts.talent ~= nil)
+    local compact = ns.GuideCompactNow() and steps[at] ~= nil   -- (14.5) a fight: the step line only
+    panel.compact = compact
+    if compact then
+        panel.lineShown = {}
+        for _, key in ipairs(LINE_KEYS) do panel[key]:Hide() end
+    end
+    panel.title:SetShown(not compact)
+    panel.count:SetShown(not compact)
+    for _, b in ipairs({ panel.back, panel.skip, panel.list }) do b:SetShown(not compact) end
+    panel.talentButton:SetShown(texts.talent ~= nil and not compact)
     panel.count:SetText(math.min(at, #steps) .. "/" .. #steps)
     local step = steps[at]
     if panel.stepButton then                        -- (it takes the mouse only while a planned step with a menu is shown)
         panel.stepButton:SetShown(planned and type(step) == "table" and (type(step.quest) == "number" or HasEntries(stepActions, step)))
     end
-    panel.moreShown = OnTrip(st) or HasEntries(panelActions, step, not planned)   -- (the panel's menu: some entry is there; another guide: those for
+    panel.moreShown = not compact and (OnTrip(st) or HasEntries(panelActions, step, not planned))   -- (the panel's menu: some entry is there; another guide: those for
                                                                                    --  any guide; a trip: Stop this trip)
     panel.more:SetShown(panel.moreShown)
-    panel.plannerShown = true                                       -- (the route planner's own window)
+    panel.plannerShown = not compact                                -- (the route planner's own window)
     panel.planner:SetShown(panel.plannerShown)
-    if panel.ridingButton then panel.ridingButton:SetShown(texts.riding ~= nil) end   -- (the riding line: a click saves for it)
+    if panel.ridingButton then panel.ridingButton:SetShown(texts.riding ~= nil and not compact) end   -- (the riding line: a click saves for it)
     local nowText, progress
     if step then
         local kind = KindOf(step)
         panel.badge:SetText(kind[1])
         panel.badge:SetTextColor(BadgeColor(kind[2]))
         nowText = ns.GuideStepText(step, guide)
-        progress = step.kind == "do" and Progress(step) or nil        -- (the log's count of a quest you are doing, a line of its own)
+        progress = step.kind == "do" and not compact and Progress(step) or nil   -- (the log's count of a quest you are doing, a line of its own)
         if progress then nowText = nowText .. "\n" .. progress end
     else
         panel.badge:SetText("")
         nowText = EndText(st)
     end
-    if panel.now.SetMaxLines then panel.now:SetMaxLines(progress and 4 or 2) end   -- (two for the step, two for its count)
+    if panel.now.SetMaxLines then panel.now:SetMaxLines(compact and 1 or progress and 4 or 2) end   -- (two for the step, two for its count)
     panel.now:SetText(nowText)
     local tip = { tostring(Title(st, guide)), nowText }
     panel.laterShown = {}
@@ -1700,6 +1716,7 @@ Draw = function()
         local nextStep = steps[at + i]
         local text = nextStep and (KindOf(nextStep)[1] .. "  " .. ns.GuideStepText(nextStep, guide)) or ""
         if nextStep and type(st.skipped) == "table" and st.skipped[at + i] then text = ns:ToneHex("faint") .. text .. "  (" .. ns:Tr("skipped") .. ")|r" end   -- (fainter, and said)
+        if compact then text = "" end
         panel.later[i]:SetText(text)
         panel.laterShown[i] = text ~= ""
         if text ~= "" then tip[#tip + 1] = text end
@@ -1708,9 +1725,9 @@ Draw = function()
     panel.tipLines = tip
     panel.bar:SetMinMaxValues(0, math.max(1, #steps))
     panel.bar:SetValue(math.min(at - 1, #steps))
-    panel.bar:SetShown(not planned)                 -- (a plan starts again at 1 with each replan: its bar would never move on)
+    panel.bar:SetShown(not planned and not compact) -- (a plan starts again at 1 with each replan: its bar would never move on)
     -- (placed again only when something that moves a line changed: the width, the lettering, a text, a line shown)
-    local sig = { PanelWidth(), FontScale(), Big(), tostring(panel.moreShown), tostring(panel.plannerShown), tostring(panel.againW), tostring(panel.listW), tostring(panel.againSetW) }
+    local sig = { PanelWidth(), FontScale(), Big(), tostring(compact), tostring(panel.moreShown), tostring(panel.plannerShown), tostring(panel.againW), tostring(panel.listW), tostring(panel.againSetW) }
     for _, t in ipairs(tip) do sig[#sig + 1] = t end
     for _, key in ipairs(LINE_KEYS) do sig[#sig + 1] = texts[key] and key or "-" end
     sig = table.concat(sig, "\1")
@@ -1719,7 +1736,7 @@ Draw = function()
         panel.layoutSig = sig
         Layout()
     end
-    panel.again:SetShown(planned and ns.PlannerReplan ~= nil and panel.againFits ~= false)   -- (Plan again: only while following the plan)
+    panel.again:SetShown(planned and ns.PlannerReplan ~= nil and panel.againFits ~= false and not compact)   -- (Plan again: only while following the plan)
 end
 -- (the lettering or the theme changed: the buttons measured again, the fill's strength, every line placed again)
 local function Restyle()
@@ -1732,6 +1749,16 @@ local function Restyle()
     if panel:IsShown() then Draw() end
 end
 ns:OnTheme(function() pcall(Restyle) end)
+-- (14.5) A fight begins or ends: the panel one line, or whole again (guideCompactCombat). Our own frame, never protected.
+do
+    local ev = CreateFrame("Frame")
+    pcall(ev.RegisterEvent, ev, "PLAYER_REGEN_DISABLED")
+    pcall(ev.RegisterEvent, ev, "PLAYER_REGEN_ENABLED")
+    ev:SetScript("OnEvent", ns:Guard("Guide compact", function(_, event)
+        fighting = event == "PLAYER_REGEN_DISABLED"
+        if panel and panel:IsShown() and (fighting or panel.compact) then Draw() end
+    end))
+end
 -- A saved place from before the panel grew downward (its middle, or the screen's right edge), made a top-left one
 -- where its top edge is now; so is the place a drag in move mode leaves (the middle), so lines added below never
 -- move its top.
@@ -2181,7 +2208,7 @@ function ns:GuideEdit(name)
             if not nh or nh <= 0 then nh = 11 * (tonumber(ns.fontScale) or 1) * 2 end
             self.scroll:ClearAllPoints()
             self.scroll:SetPoint("TOPLEFT", 14, -(34 + math.ceil(nh) + 8))
-            self.scroll:SetPoint("BOTTOMRIGHT", -32, 44)
+            self.scroll:SetPoint("BOTTOMRIGHT", -32, 64)       -- (14.5: room for the message over the buttons)
         end
         w:Place()
         local box = CreateFrame("EditBox", nil, scroll)
@@ -2193,18 +2220,32 @@ function ns:GuideEdit(name)
         scroll:SetScrollChild(box)
         w.box = box
         w.status = ns:NewText(w, 11, "LEFT")
-        w.status:SetPoint("BOTTOMLEFT", 14, 16)
+        w.status:SetPoint("BOTTOMLEFT", 14, 44)                -- (14.5: over the buttons, the window's width)
+        w.status:SetPoint("BOTTOMRIGHT", -14, 44)
         function w:Read()
-            local guide, problems = ns.GuideParse(self.box:GetText(), self.name)
+            local guide, problems = ns.GuideParse(self.box:GetText(), self.name, ns.GUIDE_PASTE_MAX_STEPS)
             return guide, problems
         end
         local function Save(follow)
             local guide, problems = w:Read()
+            -- (14.5, idea 131) the same name as a guide you have: an older version, or someone else's, is saved on a second click
+            local old = type(guide.name) == "string" and ns:GuideGet(guide.name) or nil
+            local check = old and ns.GuideUpdateCheck(old, guide)
+            local ask = (check == "older" or check == "author") and (guide.name .. "\1" .. tostring(guide.version) .. "\1" .. tostring(guide.author)) or nil
+            if ask and w.asked ~= ask then
+                w.asked = ask
+                w.status:SetText(ns:SignalHex("warn") .. (check == "older"
+                    and format(ns:Tr("You have version %d of this guide and this is version %d: Save again to go back to it."), old.version, guide.version)
+                    or format(ns:Tr("Your \"%s\" was written by %s: Save again to put this one in its place."), guide.name, old.author)) .. "|r")
+                return false
+            end
+            w.asked = nil
             local ok, why = ns:GuideSave(guide)
             if not ok then w.status:SetText(ns:SignalHex("bad") .. ns:Tr(why) .. "|r"); return false end
             w.name = guide.name
             local more = #problems - 1
             w.status:SetText((#problems > 0) and (ns:SignalHex("warn") .. problems[1] .. ((more > 0) and (" " .. format(ns:TrN(more, "(and %d more line)", "(and %d more lines)"), more)) or "") .. "|r")
+                or (check == "newer" and format(ns:Tr("Updated to version %d (you had version %d)."), guide.version, old.version))
                 or format(ns:TrN(#guide.steps, "Saved: %d step.", "Saved: %d steps."), #guide.steps))
             if follow then ns:GuideFollow(guide.name) end
             return true
@@ -2218,14 +2259,19 @@ function ns:GuideEdit(name)
             if w.name and ns:GuideDelete(w.name) then w.status:SetText(ns:Tr("Deleted.")); w.box:SetText(""); w.name = nil end
         end)
         delete:SetPoint("RIGHT", save, "LEFT", -6, 0)
-        for _, b in ipairs({ follow, save, delete }) do ns.GuideFitButton(b, b.suiW or 80) end   -- (as wide as their labels)
-        w.status:SetPoint("RIGHT", delete, "LEFT", -8, 0)      -- (the message stops before Delete)
+        -- (14.5, idea 121) the same guide in the route editor: a form for each step, Here for the place
+        local steps = ns:CreateButton(w, "Step by step", 110, 24, function()
+            if Save(false) and w.name and ns.GuideRouteEditor then w:Hide(); ns:GuideRouteEditor(w.name) end
+        end)
+        steps:SetPoint("RIGHT", delete, "LEFT", -6, 0)
+        for _, b in ipairs({ follow, save, delete, steps }) do ns.GuideFitButton(b, b.suiW or 80) end   -- (as wide as their labels)
         editor = w
     end
     local guide = name and ns:GuideGet(name)
     editor.name = guide and guide.name or nil
     editor.box:SetText(guide and ns.GuideText(guide) or ("guide: " .. ((name and name ~= "") and name or ns:Tr("My route")) .. "\n"))
     editor.status:SetText("")
+    editor.asked = nil
     editor:Place()
     editor:Show()
     return editor
@@ -2246,10 +2292,12 @@ function ns:GuideList()
         local mine = st and st.name == name
         if type(guide) == "table" and type(guide.steps) == "table" then lines[#lines + 1] = { left = name .. (mine and ("  " .. ns:SignalHex("good") .. ns:Tr("following") .. "|r") or "") .. ((rec and rec.name == name) and ("  " .. ns:SignalHex("bad") .. ns:Tr("recording") .. "|r") or ""),
             right = format(ns:TrN(#guide.steps, "%d step", "%d steps"), #guide.steps), tone = mine and "@accent" or nil,
+            tip = ns.GuideSummaryLines and ns.GuideSummaryLines(guide) or nil,          -- (14.5: how long it is and what it asks, before you start)
             click = function(button) if button == "RightButton" then ns:GuideEdit(name) else ns:GuideFollow(name); ns:GuideList() end end } end
     end
     lines[#lines + 1] = { left = "" }
     lines[#lines + 1] = { left = "+ " .. ns:Tr("Write or paste a guide"), action = true, click = function() ns:GuideEdit("") end }
+    if ns.GuideBuild then lines[#lines + 1] = { left = "+ " .. ns:Tr("Make a guide step by step"), action = true, click = function() ns:GuideBuild() end } end   -- (14.5)
     if st then lines[#lines + 1] = { left = "x " .. ns:Tr("Stop following"), action = true, click = function() if not ns:GuideEndTrip("stop") then ns:GuideStop() end; ns:GuideList() end } end   -- (a trip: what it paused comes back)
     lines[#lines + 1] = { left = ns:Tr("Record one as you play: /fgui guide record My route"), tone = "dim", wrap = true }   -- (a hint, not a button)
     return ns:ShowList("Guides", "Quest guides", lines, "Click a guide to follow it. Right-click to read, change, copy or delete it.", 460, 340)
@@ -2288,11 +2336,12 @@ function ns:GuideCommand(text)
         if ns.PlannerInnSuggest then ns.PlannerInnSuggest() end
     elseif word == "edit" or word == "new" or word == "paste" then return ns:GuideEdit(rest)
     elseif word == "route" then return ns.GuideRouteEditor and ns:GuideRouteEditor(rest ~= "" and rest or nil)
+    elseif word == "build" then return ns.GuideBuild and ns:GuideBuild(rest)                  -- (14.5: a new guide in the step form)
     elseif word == "next" or word == "skip" then ns:GuideSkip(false)
     elseif word == "back" then ns:GuideSkip(true)
     elseif word == "off" then if not ns:GuideEndTrip("stop") then ns:GuideStop(); ns:Print("No longer following a guide.") end
     elseif word == "follow" then return ns:GuideFollow(rest)
     elseif word == "plan" then return ns.PlannerStart ~= nil and ns:PlannerStart()
     elseif ns:GuideGet(text) then return ns:GuideFollow(text)
-    else ns:Print("Quest guide: /fgui guide (your guides), record <name>, stop, edit <name>, route <name>, follow <name>, plan, next, back, off.") end
+    else ns:Print("Quest guide: /fgui guide (your guides), record <name>, stop, edit <name>, build <name>, route <name>, follow <name>, plan, next, back, off.") end
 end

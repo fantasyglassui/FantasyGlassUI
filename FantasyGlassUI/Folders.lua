@@ -66,6 +66,7 @@ ns.FOLDERS = {
         "PlannerDungeons.lua", "PlannerClass.lua", "PlannerMap.lua", "PlannerPages.lua", "PlannerPace.lua", "PlannerRecords.lua",
         "PlannerSharedTimes.lua", "PlannerShare.lua",
         "PlannerGroup.lua", "PlannerDuo.lua", "PlannerCode.lua", "PlannerIntro.lua", "PlannerWindow.lua", "PlannerGo.lua",
+        "PlannerRoute2.lua",
     },
         broken = "The planner could not start: /fgui check lists why.",
         disabled = "The planner folder is switched off: tick \"Fantasy Glass UI - planner\" in the AddOns list, then try again.",
