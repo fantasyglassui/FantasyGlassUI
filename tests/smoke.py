@@ -20696,8 +20696,15 @@ try("13.3 choices: final review fixes", function()
         local panel = ns:GuideShowPanel()
         local shownAs
         if panel and panel.stepButton then rawset(panel.stepButton, "SetShown", function(_, v) shownAs = v end) end
+        local seenErr, realNote = {}, ns.NoteErrorGroup
+        ns.NoteErrorGroup = function(label, err, owner) seenErr[#seenErr + 1] = tostring(label) .. ": " .. tostring(err); return realNote(label, err, owner) end
         ns:GuideSetPlan({ name = ns.GUIDE_PLANNED, steps = { { kind = "note", text = "x" } } }, {})
-        if shownAs ~= false then error("a note: the button is hidden") end
+        ns.NoteErrorGroup = realNote
+        if shownAs ~= false then
+            error("a note: the button is hidden (panel " .. tostring(panel) .. ", button " .. tostring(panel and rawget(panel, "stepButton"))
+                .. ", shown as " .. tostring(shownAs) .. ", plan " .. tostring(ns:GuideGet(ns.GUIDE_PLANNED) ~= nil)
+                .. ", stopped " .. table.concat(ns.StoppedFeatures and ns.StoppedFeatures() or {}, ",") .. ", errors seen " .. table.concat(seenErr, " | ") .. ")")
+        end
         ns:GuideSetPlan({ name = ns.GUIDE_PLANNED, steps = { { kind = "accept", quest = 201, title = "Q201" } } }, {})
         if shownAs ~= true then error("a quest step: the button is there") end
         ns:GuideSetPlan(nil)
