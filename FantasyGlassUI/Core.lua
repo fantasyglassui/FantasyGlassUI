@@ -3843,7 +3843,7 @@ end
 
 local function LegacySlash(msg, initialized)
     local raw = strtrim(msg or "")
-    msg = strlower(raw)
+    msg = (raw:gsub("[A-Z]", function(c) return string.char(c:byte() + 32) end))   -- (A-Z only, as the game does: a system's own lowercase can mangle é or ç)
     if not initialized then ns:InitDB() end
     if msg == "reset" then
         ns:ResetProfileCommand()
