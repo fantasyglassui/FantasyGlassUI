@@ -1,4 +1,12 @@
 local _, ns = ...
+
+-- (14.0) An interrupted cast's fill: the theme's "bad" color, deepened, so the bar reads as stopped rather than as a
+-- flash of light, and the white "Interrupted" over it stays readable (a pale "bad", as on light themes, glared).
+function ns.CastInterruptColor()
+    local r, g, b = ns:Signal("bad")
+    if type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number" then r, g, b = 1, 0.25, 0.25 end
+    return r * 0.55 + 0.04, g * 0.55 + 0.03, b * 0.55 + 0.03
+end
 local Secret = function(v) return ns:IsSecret(v) end
 local SC = ns.MEDIA .. "starcut\\"
 
@@ -215,7 +223,7 @@ ns:NewModule("playerCast", function()
         end
         local w = bar:GetWidth()
         w = (type(w) == "number" and not ns:IsSecret(w) and w > 0) and w or 260
-        local r, g, b = ns:Signal("bad")
+        local r, g, b = ns.CastInterruptColor()
         local played = false
         for i, one in ipairs(fx.shards) do
             if one.group and one.move and one.turn then
@@ -291,7 +299,7 @@ ns:NewModule("playerCast", function()
         Notches(nil)
         bar:SetMinMaxValues(0, 1)
         bar:SetValue(1)
-        bar:SetStatusBarColor(ns:Signal("bad"))
+        bar:SetStatusBarColor(ns.CastInterruptColor())
         name:SetText(ns:Tr("Interrupted"))
         timer:SetText("")
         bar:SetAlpha(1)
