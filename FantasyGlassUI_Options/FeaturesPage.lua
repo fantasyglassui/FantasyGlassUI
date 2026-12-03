@@ -185,6 +185,34 @@ local function BuildSections(page)
         return h
     end
 
+    -- (14.0) A row's explanation stands beside the settings window, level with the row, on the side with room: over the
+    -- window it covered the rows and buttons near it (a long one, such as Look's, was pushed down over its own).
+    function O.PlaceRowTip(row)
+        GameTooltip:ClearAllPoints()
+        local ok, wr, wl, rr, rl, we, te, ue, sw, tw = pcall(function()
+            local win = O.frame
+            return win:GetRight(), win:GetLeft(), row:GetRight(), row:GetLeft(), win:GetEffectiveScale(),
+                   GameTooltip:GetEffectiveScale(), UIParent:GetEffectiveScale(), UIParent:GetRight(), GameTooltip:GetWidth()
+        end)
+        local plain = ok
+        for _, v in ipairs({ wr or false, wl or false, rr or false, rl or false, we or false, te or false, ue or false, sw or false, tw or false }) do
+            if type(v) ~= "number" or ns:IsSecret(v) then plain = false end
+        end
+        if not plain or te <= 0 then
+            GameTooltip:SetPoint("BOTTOMLEFT", row, "TOPLEFT", 0, 4)
+            return
+        end
+        -- in screen pixels: the window's sides, the tooltip's width and the screen's
+        local winRight, winLeft, tipW, screenW, gap = wr * we, wl * we, tw * te, sw * ue, 8 * te
+        if winRight + gap + tipW <= screenW then
+            GameTooltip:SetPoint("TOPLEFT", row, "TOPRIGHT", ((wr - rr) * we + gap) / te, 0)
+        elseif winLeft - gap - tipW >= 0 then
+            GameTooltip:SetPoint("TOPRIGHT", row, "TOPLEFT", ((wl - rl) * we - gap) / te, 0)
+        else
+            GameTooltip:SetPoint("BOTTOMLEFT", row, "TOPLEFT", 0, 4)    -- (no room at either side: above the row, as before)
+        end
+    end
+
     -- Rows ---------------------------------------------------------------------------------------
     local function Hover(row, on)
         if on then row.wash:Show() else row.wash:Hide() end
@@ -192,7 +220,6 @@ local function BuildSections(page)
     local function Explain(row)
         local name = row.name
         GameTooltip:SetOwner(row, "ANCHOR_NONE")
-        GameTooltip:SetPoint("BOTTOMLEFT", row, "TOPLEFT", 0, 4)
         GameTooltip:AddLine(ns:Tr(O.RowLabel(name) or name))
         local desc = O.RowDesc(name)
         if desc ~= "" then GameTooltip:AddLine(ns:Tr(desc), 1, 1, 1, true) end
@@ -216,6 +243,7 @@ local function BuildSections(page)
             GameTooltip:AddLine(ns:Tr(INSTANT[name] and "Takes effect at once." or "Takes effect after a /reload."), 0.6, 0.6, 0.6)
         end
         GameTooltip:Show()
+        O.PlaceRowTip(row)
     end
     local function Base(name, h)
         local row = CreateFrame("Button", nil, page)
