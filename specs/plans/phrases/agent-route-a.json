@@ -48,5 +48,6 @@
  "which character today: each one's rest, lockouts and next step, and which has the most to gain": {},
  "Quest chain: the last of %d steps": {},
  "Quest chain: step %d of %d, it ends with \"%s\"": {},
- "Quest chain: step %d of %d": {}
+ "Quest chain: step %d of %d": {},
+ "Careful: %s": {}
 }
