@@ -589,14 +589,14 @@ function ns:StarcutMinimapDress(parts)
         if not baseH and okH and type(h) == "number" and not ns:IsSecret(h) then baseH = h end
         if baseH then pcall(box.SetHeight, box, baseH + (want and (GEM + 4) or 0)) end
         more.want = want
-        more:SetShown(want)
+        more:SetShown(want and not rawget(box, "suiPanelHidden"))
         return want
     end
     ns.StatusGemsMoreFit = MoreFit
     ns:StarcutFollow(gems, function(self, on)
         ringsOn = on and true or false
         Rings()
-        self:SetShown(on)
+        self:SetShown(on and not rawget(box, "suiPanelHidden"))     -- (14.0: none under a round or diamond map)
         MoreFit()
         if on then pcall(ns.StatusGemsTick, ns) end
     end, "minimap")

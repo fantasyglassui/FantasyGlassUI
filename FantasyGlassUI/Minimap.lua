@@ -43,8 +43,17 @@ ns:NewModule("minimap", function()
     -- coordinates and the clock stand on their own, with a shadow to read by.
     ns.minimapBox = box
     local KEEP = { [zone] = true, [coords] = true, [clock] = true }
+    -- hidden, not only faded: the family's sky (its sun or moon, its orbit, its star) breathes by an alpha
+    -- animation, which would light a faded piece up again. Only what this hid is shown again.
     local function Fade(p, a)
-        if type(p) == "table" and p.SetAlpha and not KEEP[p] and not rawget(p, "suiRetired") then pcall(p.SetAlpha, p, a) end
+        if type(p) ~= "table" or not p.Hide or KEEP[p] or rawget(p, "suiRetired") then return end
+        if a == 0 then
+            local ok, shown = pcall(p.IsShown, p)
+            if ok and shown == true and not ns:IsSecret(shown) then p.suiPanelHid = true; pcall(p.Hide, p) end
+        elseif rawget(p, "suiPanelHid") then
+            p.suiPanelHid = nil
+            pcall(p.Show, p)
+        end
     end
     -- everything the panel itself draws (its backdrop, Starcut's cut rim and stars, Glass's round fill, the family's
     -- dressing), but never the words, the map or the buttons that sit on the panel
@@ -53,6 +62,7 @@ ns:NewModule("minimap", function()
         local ok, regions = pcall(function() return { box:GetRegions() } end)
         if ok then for _, r in ipairs(regions) do Fade(r, a) end end
         for _, p in ipairs(ns.DressPieces and ns.DressPieces(box) or {}) do Fade(p, a) end
+        Fade(ns.statusGems, a); Fade(ns.statusGemsMore, a)      -- (Starcut's status gems belong to the square panel too)
         for _, t in ipairs({ zone, coords, clock }) do
             if t.SetShadowOffset then pcall(t.SetShadowOffset, t, show and 0 or 1, show and 0 or -1) end
             if t.SetShadowColor then pcall(t.SetShadowColor, t, 0, 0, 0, show and 0 or 1) end
