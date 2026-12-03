@@ -872,7 +872,13 @@ do
     ns.db.theme, ns.db.accent = keep[1], keep[2]
     ns:Retheme()
 end
-local function try(name, f) local ok, e = pcall(f); if not ok then out[#out+1] = "CALL ERROR " .. name .. " -> " .. tostring(e) end end
+local function try(name, f)
+    -- (14.5) each test starts with every feature running: the three-error stop (SafetyNet) must not carry one test's
+    -- deliberate errors into the next
+    if type(ns.featureStopped) == "table" then for k in pairs(ns.featureStopped) do ns.featureStopped[k] = nil end end
+    if type(ns.featureErrors) == "table" then for k in pairs(ns.featureErrors) do ns.featureErrors[k] = nil end end
+    local ok, e = pcall(f); if not ok then out[#out+1] = "CALL ERROR " .. name .. " -> " .. tostring(e) end
+end
 -- FGUI_LOGIN_ONLY=1 (tests/fgui_dev/load_check.py): load and log in, open every window once, and skip the thousands of
 -- feature tests. Seconds instead of minutes; it finds files that fail to load or log in, not features that misbehave.
 if os.getenv("FGUI_LOGIN_ONLY") == "1" then
