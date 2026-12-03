@@ -1,7 +1,7 @@
 # The Changelog page's body (W3): every release in the repository's CHANGELOG.md, newest first, with a search, and
 # the feed of releases (/feed.xml, written by extra() below). The changes themselves are in English in every language.
 # The build calls body(ctx) and extra(out_dir, values); see site-src/PAGES.md.
-import datetime, email.utils, html, os, re, subprocess, time
+import datetime, email.utils, html, json, os, re, subprocess, time
 
 REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
 SITE_URL = 'https://fantasyglassui.com'
@@ -22,33 +22,85 @@ def has_release(versions, v):
     return any(x['v'] == major or x['v'].startswith(major + '.') for x in versions)
 
 
-def inline(t):
+def inline(t, links=None):
     t = html.escape(t, quote=False)
     t = re.sub(r'`([^`]+)`', r'<code>\1</code>', t)
     t = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', t)
     t = re.sub(r'\[([^\]]+)\]\((https?://[^)\s]+)\)', r'<a href="\2">\1</a>', t)
-    return t
+    return links.link(t) if links else t
+
+
+# ---- (14.5) each line linked to the settings and commands it names -------------------------------------------------
+# A switch named by its label ("Chat bubbles pop in") or its key (bubbleMotion) links to its row on the Features page
+# (/features/#k-bubbleMotion); a command (/fgui bubblemute) links to it in the commands on Get started
+# (/get-started/#cmd=bubblemute). Both come from site/features.json, so a removed switch or command stops linking.
+# Labels of one word ("Bags") and keys that are plain words ("chat") are too common to link. Only the page links;
+# the feed keeps plain text.
+FEATURES_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'site', 'features.json')
+
+
+class Links:
+    def __init__(self, lang='en', features=None):
+        if features is None:
+            try: features = json.load(open(FEATURES_JSON, encoding='utf-8'))
+            except (OSError, ValueError): features = {'sections': [], 'commands': []}
+        pre = '' if lang == 'en' else '/' + lang
+        self.feat, self.cmds = pre + '/features/#k-', pre + '/get-started/#cmd='
+        names = {}
+        for sec in features.get('sections', []):
+            for it in sec.get('items', []):
+                k, label = it.get('key', ''), it.get('label', '')
+                if re.search(r'[A-Z]', k): names.setdefault(k, k)
+                if len(label.split()) >= 2: names.setdefault(html.escape(label, quote=False), k)
+        self.names = names
+        self.words = {c['cmd'].split()[1] for c in features.get('commands', []) if len(c.get('cmd', '').split()) > 1
+                      and re.fullmatch(r'[a-z][a-z0-9]*', c['cmd'].split()[1])}
+        alt = '|'.join(re.escape(n) for n in sorted(names, key=len, reverse=True))      # (the longest name first)
+        self.rx = re.compile(r'(/fgui ([a-z][a-z0-9]*))\b' + (r'|(?<![\w-])(' + alt + r')(?![\w-])' if alt else ''))
+
+    def link(self, h):
+        """h (a line's HTML) with its settings and commands linked: in its text only, never inside a tag or a link,
+        each one once."""
+        done, out, inside = set(), [], False
+        for tag, txt in re.findall(r'(<[^>]+>)|([^<]+)', h):
+            if tag:
+                if re.match(r'<a\b', tag): inside = True
+                elif tag == '</a>': inside = False
+                out.append(tag); continue
+            if inside: out.append(txt); continue
+            def one(m):
+                if m.group(1):
+                    w = m.group(2)
+                    if w not in self.words or ('c', w) in done: return m.group(0)
+                    done.add(('c', w))
+                    return f'<a class="to" href="{self.cmds}{w}">{m.group(1)}</a>' + m.group(0)[len(m.group(1)):]
+                k = self.names[m.group(3)]
+                if ('k', k) in done: return m.group(0)
+                done.add(('k', k))
+                return f'<a class="to" href="{self.feat}{k}">{m.group(3)}</a>'
+            out.append(self.rx.sub(one, txt))
+        return ''.join(out)
 
 
 # bullets nest by depth (two spaces a level)
-def ul(items):
+def ul(items, links=None):
     h, stack = [], []
     for d, t in items:
         d = min(d, len(stack))                       # (no jumping two levels at once)
         while len(stack) > d + 1: h.append('</li></ul>'); stack.pop()
         if len(stack) == d + 1: h.append('</li>')
         else: h.append('<ul>'); stack.append(d)
-        h.append('<li>' + inline(t))
+        h.append('<li>' + inline(t, links))
     while stack: h.append('</li></ul>'); stack.pop()
     return ''.join(h)
 
 
-def _body(ls):
+def _body(ls, links=None):
     out, para, items = [], [], []
     def fp():
-        if para: out.append('<p>' + inline(' '.join(para)) + '</p>'); para.clear()
+        if para: out.append('<p>' + inline(' '.join(para), links) + '</p>'); para.clear()
     def fi():
-        if items: out.append(ul(items)); items.clear()
+        if items: out.append(ul(items, links)); items.clear()
     for ln in ls:
         if not ln.strip(): fp(); continue
         m = re.match(r'^( *)- (.*)$', ln)
@@ -105,14 +157,14 @@ def body(ctx):
     if pending: versions = [dict(PENDING, pending=True)] + versions
     en = '' if ctx.lang == 'en' else ' lang="en"'           # (the changes are written in English)
     chips = ''.join(f'<a href="#{anchor(x["v"])}">{x["v"]}</a>' for x in versions)
-    secs = []
+    secs, links = [], Links(ctx.lang)
     for i, x in enumerate(versions):
         badge = ' <span class="now">[[Current]]</span>' if i == (1 if pending else 0) else ''
         if x.get('pending'): badge = ' <span class="soon">[[Coming soon]]</span>'
         first = ' <span class="first">[[First release]]</span>' if i == len(versions) - 1 else ''
         cls = 'ver card pending' if x.get('pending') else 'ver card'
         secs.append(f'<section class="{cls}" id="{anchor(x["v"])}" data-v="{x["v"]}" aria-labelledby="h-{anchor(x["v"])}">\n'
-                    f'<h2 id="h-{anchor(x["v"])}"><a href="#{anchor(x["v"])}">{x["v"]}</a>{badge}{first}</h2>\n<div{en}>{_safe(_body(x["lines"]))}</div>\n</section>')
+                    f'<h2 id="h-{anchor(x["v"])}"><a href="#{anchor(x["v"])}">{x["v"]}</a>{badge}{first}</h2>\n<div{en}>{_safe(_body(x["lines"], links))}</div>\n</section>')
     note = '' if ctx.lang == 'en' else '<p class="faint">[[This page is in English for now.]]</p>'
     return f'''<!-- Changelog (W3). Built from CHANGELOG.md by pages/changelog/body.py; see site-src/PAGES.md. -->
 <div class="wrap narrow page-head">

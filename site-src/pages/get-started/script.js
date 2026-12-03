@@ -54,6 +54,14 @@
     FG.copy(text, function (ok) { b.textContent = ok ? L("Copied") : text; setTimeout(function () { b.innerHTML = esc(L("Copy")) + '<span class="sr-only"> ' + esc(text) + "</span>"; }, 1600); });
   });
   var got = fetch("/features.json").then(function (r) { if (!r.ok) throw 0; return r.json(); });
+  // (14.5) /get-started/#cmd=bubblemute (from the Changelog's links): the commands searched for that one
+  function asked() {
+    var m = /^#cmd=([a-z][a-z0-9]*)$/.exec(location.hash);
+    if (!m) return;
+    $("asearch").value = "/fgui " + m[1]; draw();
+    var at = $("ask"); if (at) at.scrollIntoView({ block: "start", behavior: FG.reduce ? "auto" : "smooth" });
+  }
+  addEventListener("hashchange", asked);
   draw();
-  FG.ready(function () { got.then(function (d) { DATA = d; draw(); }, function () {}); });
+  FG.ready(function () { got.then(function (d) { DATA = d; draw(); asked(); }, function () {}); });
 })();

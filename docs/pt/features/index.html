@@ -72,6 +72,8 @@
 .frows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
 .frows li { padding: 14px 4px; border-bottom: 1px solid var(--rule); }
 .frows b { display: block; font-weight: 600; }
+.frows li.hit { box-shadow: inset 3px 0 0 var(--gold); background: var(--raised); padding-left: 14px; }   /* (14.5) the switch a link asked for */
+.frows li.hit:focus { outline: none; }
 .frows span { display: block; margin-top: 2px; color: var(--dim); font-size: 0.95rem; line-height: 1.5; }
 .fnext { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 36px; padding: 20px 24px; }
 .fnext p { flex: 1 1 260px; margin: 0; color: var(--dim); }
@@ -244,6 +246,7 @@
         <li><a href="/pt/gallery/">Galeria de temas</a></li>
         <li><a href="/pt/marketplace/">Layouts do Estúdio</a></li>
         <li><a href="/pt/translate/">Ajuda com as traduções</a></li>
+        <li><a href="/pt/known-issues/">Known issues</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>
@@ -258,6 +261,6 @@
   </div>
 </footer>
 <script src="/assets/site.js?v=2dd8abee61" defer></script>
-<script src="/assets/features.js?v=636210c6dc" defer></script>
+<script src="/assets/features.js?v=c28ba4aff7" defer></script>
 </body>
 </html>

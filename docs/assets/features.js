@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var FG = window.FG, $ = FG.$, esc = FG.esc, L = FG.L, F = FG.F;
-  var DATA = null, sec = null, opened = {}, FIRST = 12;
+  var DATA = null, sec = null, opened = {}, FIRST = 12, want = null;   // want: a switch asked for (#k-<key>, 14.5)
   // what each section is for (the section's title in features.json -> a line under its heading)
   function about(title) { return {
     "Frames, bars and nameplates": L("Frames of its own for you, your target, your party, raids and bosses, nameplates of its own, and every bar cut to match."),
@@ -27,7 +27,7 @@
   }
   function rows(items, q) {
     return '<ul class="frows">' + items.map(function (it) {
-      return "<li><b>" + mark(L(it.label), q) + "</b>" + (it.desc ? "<span>" + mark(L(it.desc), q) + "</span>" : "") + "</li>";
+      return '<li id="k-' + esc(it.key) + '"' + (it.key === want ? ' class="hit" tabindex="-1"' : "") + "><b>" + mark(L(it.label), q) + "</b>" + (it.desc ? "<span>" + mark(L(it.desc), q) + "</span>" : "") + "</li>";
     }).join("") + "</ul>";
   }
   function shot(title) {
@@ -74,6 +74,16 @@
     var o = ev.target.closest("[data-open]"); if (o) { opened[o.getAttribute("data-open")] = true; draw(); }
   });
   $("fsearch").addEventListener("input", draw);
+  // (14.5) /features/#k-bubbleMotion (from the Changelog's links): that switch's section, opened, with its row lit
+  function show(key) {
+    if (!DATA) return;
+    DATA.sections.forEach(function (s) { s.items.forEach(function (it) { if (it.key === key) { sec = s.title; opened[s.title] = true; want = key; } }); });
+    if (want !== key) return;
+    $("fsearch").value = ""; draw();
+    var r = document.getElementById("k-" + key);
+    if (r) { r.focus({ preventScroll: true }); r.scrollIntoView({ block: "center", behavior: FG.reduce ? "auto" : "smooth" }); }
+  }
+  addEventListener("hashchange", function () { var h = location.hash.slice(1); if (h.indexOf("k-") === 0) show(h.slice(2)); });
   var got = fetch("/features.json").then(function (r) { if (!r.ok) throw 0; return r.json(); });
   FG.ready(function () {
     got.then(function (d) {
@@ -81,6 +91,7 @@
       var h = location.hash.slice(1);
       d.sections.forEach(function (s) { if (slug(s.title) === h) sec = s.title; });
       draw();
+      if (h.indexOf("k-") === 0) show(h.slice(2));
     }, function () { $("fbody").innerHTML = '<p class="count">' + L("The list of switches could not be loaded. Reload the page to try again.") + "</p>"; });
   });
 })();
