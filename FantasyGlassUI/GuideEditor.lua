@@ -180,7 +180,7 @@ function ns:GuideRouteEditor(name)
     win.Compose = Compose
     function win.FillForm(step)
         win.form = ns.GuideStepForm(step)
-        if not step then win.form.kind = (win.lastKind or "accept") end
+        if not step then win.form.kind = (type(rawget(win, "lastKind")) == "string" and win.lastKind) or "accept" end
         win.filling = true
         win.number:SetText(win.form.number); win.name:SetText(win.form.name); win.note:SetText(win.form.note); win.place:SetText(win.form.place)
         win.filling = false
