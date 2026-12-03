@@ -198,7 +198,7 @@ ns:NewModule("characterWindow", function()
             if t then backs[t] = true; Tint(t) end
         end
         for _, r in ipairs({ btn:GetRegions() }) do
-            if IsTexture(r) and r ~= icon and not backs[r] and EDGE_LAYERS[r:GetDrawLayer()] then Tint(r) end
+            if IsTexture(r) and r ~= icon and not backs[r] and EDGE_LAYERS[ns.DrawLayer(r)] then Tint(r) end
         end
     end
 
@@ -257,7 +257,7 @@ ns:NewModule("characterWindow", function()
             if type(page) == "table" and page.GetRegions and not page.suiPage then
                 page.suiPage = true
                 for _, r in ipairs({ page:GetRegions() }) do
-                    if IsTexture(r) and r:GetDrawLayer() ~= "HIGHLIGHT" then Tint(r, "dim") end
+                    if IsTexture(r) and ns.DrawLayer(r) ~= "HIGHLIGHT" then Tint(r, "dim") end
                 end
                 for _, key in ipairs(DETAILS) do
                     local detail = page[key]
@@ -325,7 +325,7 @@ ns:NewModule("characterWindow", function()
         if type(row.Name) == "table" and IsTexture(row.StateIcon) then                     -- a header ("Alliance", "Professions")
             row.suiRep, row.suiChar = true, true
             for _, r in ipairs({ row:GetRegions() }) do
-                if IsTexture(r) and r ~= row.StateIcon and r:GetDrawLayer() ~= "HIGHLIGHT" then r:SetAlpha(0) end
+                if IsTexture(r) and r ~= row.StateIcon and ns.DrawLayer(r) ~= "HIGHLIGHT" then r:SetAlpha(0) end
             end
             ns.kit.Heading(row, row.Name, 13)
             Tint(row.StateIcon)
@@ -488,7 +488,7 @@ ns:NewModule("characterWindow", function()
                     TintButton(child)
                 elseif not MODELS[kind] and child.GetRegions then
                     for _, r in ipairs({ child:GetRegions() }) do      -- dividers and trim, not backdrops (once per frame)
-                        if IsTexture(r) and EDGE_LAYERS[r:GetDrawLayer()] then Tint(r) end
+                        if IsTexture(r) and EDGE_LAYERS[ns.DrawLayer(r)] then Tint(r) end
                     end
                 end
             end

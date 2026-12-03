@@ -148,7 +148,7 @@ local function TickBox(f)
     if IsTexture(checked) then Tint(checked, "@accent", 1) end
     local box = {}
     Regions(f, function(r)
-        if r ~= checked and r ~= dis and r:GetDrawLayer() ~= "HIGHLIGHT" then Tint(r); box[#box + 1] = r end
+        if r ~= checked and r ~= dis and ns.DrawLayer(r) ~= "HIGHLIGHT" then Tint(r); box[#box + 1] = r end
     end)
     -- (14.0, Starcut ideas 243 and 245: under Starcut the box is a diamond, its tick or radio dot a gem)
     if ns.StarcutTickBox then ns:StarcutTickBox(f, IsTexture(checked) and checked or nil, IsTexture(dis) and dis or nil, box) end

@@ -63,7 +63,7 @@ ns:NewModule("windows", function()
         child.suiQuestRow = true
         if type(child.CollapseButton) == "table" and type(child.ButtonText) == "table" then      -- zone header
             for _, r in ipairs({ child:GetRegions() }) do
-                if IsTexture(r) and r:GetDrawLayer() ~= "HIGHLIGHT" then r:SetAlpha(0) end
+                if IsTexture(r) and ns.DrawLayer(r) ~= "HIGHLIGHT" then r:SetAlpha(0) end
             end
             kit.Heading(child, child.ButtonText, 13)
         elseif type(child.Checkbox) == "table" then                                               -- a quest line
@@ -107,7 +107,7 @@ ns:NewModule("windows", function()
             if t then Tint(t) end
         end
         for _, r in ipairs({ tab:GetRegions() }) do
-            local layer = IsTexture(r) and r:GetDrawLayer()
+            local layer = IsTexture(r) and ns.DrawLayer(r)
             if layer and r ~= tab.Icon and r ~= tab.IconOverlay and layer ~= "HIGHLIGHT" and layer ~= "ARTWORK" then Tint(r) end
         end
     end
@@ -260,7 +260,7 @@ ns:NewModule("windows", function()
             if type(row) == "table" then
                 if Once(row, "suiPolish") and row.GetRegions then
                     for _, r in ipairs({ row:GetRegions() }) do
-                        if IsTexture(r) and r:GetDrawLayer() ~= "HIGHLIGHT" then Tint(r, "plate", 0.55) end     -- the row's stripe
+                        if IsTexture(r) and ns.DrawLayer(r) ~= "HIGHLIGHT" then Tint(r, "plate", 0.55) end     -- the row's stripe
                     end
                 end
                 local btn = row.Button or _G["MailItem" .. i .. "Button"]
@@ -885,7 +885,7 @@ ns:NewModule("windows", function()
         if type(row) ~= "table" or not Once(row, "suiPolish") then return end
         local keep = { [row.icon or 0] = true, [row.selectedTex or 0] = true, [row.disabledBG or 0] = true, [row.lock or 0] = true }
         for _, region in ipairs({ row:GetRegions() }) do
-            if IsTexture(region) and not keep[region] and region:GetDrawLayer() ~= "HIGHLIGHT" then Tint(region, "plate", 0.6) end
+            if IsTexture(region) and not keep[region] and ns.DrawLayer(region) ~= "HIGHLIGHT" then Tint(region, "plate", 0.6) end
         end
         Tint(row.selectedTex, "@accent", 0.7)
         if IsTexture(row.icon) then row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92) end

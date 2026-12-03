@@ -1418,7 +1418,7 @@ function ns:StripArt(frame, layers)
     if type(frame) ~= "table" or not frame.GetRegions then return end
     for _, r in ipairs({ frame:GetRegions() }) do
         if type(r) == "table" and not r.sui and r.GetObjectType and r:GetObjectType() == "Texture" then
-            if not layers or layers[r:GetDrawLayer()] then r:SetAlpha(0) end
+            if not layers or layers[ns.DrawLayer(r)] then r:SetAlpha(0) end
         end
     end
 end
@@ -5091,9 +5091,13 @@ local function CutRegions(frame, mask, on, w)
     w.masked = w.masked or {}
     if on then
         for _, r in ipairs({ frame:GetRegions() }) do
-            if not w.masked[r] and r.GetObjectType and r:GetObjectType() == "Texture" and r.scCutLine ~= true and r.scCutPiece ~= true then
-                local layer = r.GetDrawLayer and r:GetDrawLayer()
-                if layer == "BACKGROUND" or layer == "BORDER" then
+            local okT, kind = false, nil
+            if not w.masked[r] and r.GetObjectType then okT, kind = pcall(r.GetObjectType, r) end
+            if okT and not ns:IsSecret(kind) and kind == "Texture" and r.scCutLine ~= true and r.scCutPiece ~= true then
+                local okL, layer = false, nil
+                if r.GetDrawLayer then okL, layer = pcall(r.GetDrawLayer, r) end
+                -- (14.0) the game can hide a region's layer (a world tooltip in an encounter): such a region is left uncut
+                if okL and not ns:IsSecret(layer) and (layer == "BACKGROUND" or layer == "BORDER") then
                     if pcall(r.AddMaskTexture, r, mask) then w.masked[r] = true end
                 end
             end

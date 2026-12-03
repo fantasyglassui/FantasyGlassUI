@@ -41,3 +41,12 @@ function ns.Yes(v)
     if ns:IsSecret(v) then return false end
     return v and true or false
 end
+
+-- (14.0) A region's draw layer as plain words, or nil: the game can hide it (a secret string) on its own windows in an
+-- encounter, and comparing a hidden one stops the code.
+function ns.DrawLayer(r)
+    if type(r) ~= "table" or not r.GetDrawLayer then return nil end
+    local ok, layer = pcall(r.GetDrawLayer, r)
+    if not ok or ns:IsSecret(layer) or type(layer) ~= "string" then return nil end
+    return layer
+end

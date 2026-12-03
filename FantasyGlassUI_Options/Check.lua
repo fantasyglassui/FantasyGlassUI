@@ -493,7 +493,7 @@ function ns:DumpTree(root, maxDepth)
             for _, r in ipairs({ f:GetRegions() }) do
                 local n = type(r) == "table" and nameOf(r)
                 if n then
-                    out[#out + 1] = string.rep("  ", depth + 1) .. "- " .. r:GetObjectType() .. " " .. n .. " [" .. tostring(r.GetDrawLayer and r:GetDrawLayer() or "") .. "]"
+                    out[#out + 1] = string.rep("  ", depth + 1) .. "- " .. r:GetObjectType() .. " " .. n .. " [" .. tostring(r.GetDrawLayer and ns.DrawLayer(r) or "") .. "]"
                 else
                     unnamed = unnamed + 1
                 end
