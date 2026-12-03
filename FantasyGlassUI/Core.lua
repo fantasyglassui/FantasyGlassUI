@@ -277,6 +277,10 @@ ns.defaults = {
     auctionScan      = true,        -- a Scan prices button on the auction house
     sellHints        = true,        -- Sell now / Hold / Vendor it in tooltips and on the bag window
     otherAddonPrices = true,        -- Auctionator's or TSM's price where we have none (shown, never kept)
+    goldPriceChart   = true,        -- (14.5) Shift on an item: its price day by day, with patches and holidays
+    goldScanRemind   = true,        -- (14.5) one line at the auction house when its prices are more than a day old
+    sellProtect      = true,        -- (14.5) selling junk keeps greys a quest asks for or that are worth keeping
+    sellPlan         = true,        -- (14.5) a Sell plan button beside the vendor: what could go, looked over first
     lootLog          = true,        -- /fgui loot
     chatKeywords     = true,        -- words you chose are picked out (nothing until you choose one)
     chatSpam         = false,       -- the same line repeated within seconds is hidden
@@ -3629,6 +3633,11 @@ ns.helpLines = {
     { "/fgui chattabs", "make a Loot tab and a Whispers tab" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui goldname [category = name]", "the gold history's categories in your own words; alone: the list" },
+    { "/fgui goldcsv", "your gold history as CSV text to copy" },
+    { "/fgui goldfav [item]", "an item on or off your auction favorites (shift-click it in); alone: the list with the last scan's prices" },
+    { "/fgui sellplan", "what you could sell, to look over first; at a vendor it sells only what you tick" },
+    { "/fgui pricesource", "whose price shows first in tooltips for each kind of item: your scans, Auctionator or TSM" },
     { "/fgui theme why", "why the theme in use is on (a holiday, a rule, the place, this character or your choice), and what follows it" },
     { "/fgui windowtheme bags <theme>", "the bag window (or quests: the quest log) in another theme of your family; off: your theme again" },
     { "/fgui bubblezone", "no chat bubbles in the place you stand (again to stop; a name: that place; \"list\": the list)" },
@@ -3783,6 +3792,11 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    goldname = function(t) ns:GoldNameCommand(t) end,               -- (14.5) EconomyMore.lua
+    goldcsv = function() ns:ShowGoldCSV() end,                      -- (14.5)
+    goldfav = function(t) ns:GoldFavCommand(t) end,                 -- (14.5)
+    sellplan = function() ns:ShowSellPlan() end,                    -- (14.5)
+    pricesource = function() ns:ShowPriceSources() end,             -- (14.5)
     windowtheme = function(t) ns:WindowThemeCommand(t) end,         -- (14.0) ThemeAccentRoles.lua
     bubblezone = function(t) ns:BubbleZoneCommand(t) end,           -- (14.0) ChatBubbles.lua
     themerules = function() ns:ThemeRulesCommand() end,           -- (14.0) ThemeRules.lua

@@ -42,6 +42,7 @@ function ns:ShouldSell(link, quality, price)
     local state = ns:ItemListState(link)
     if state == "keep" then return false end
     if state == "sell" then return true end
+    if quality == 0 and ns.db.sellProtect and ns.SellProtectFor and ns.SellProtectFor(link) then return false end   -- (14.5) quest junk and greys worth keeping
     return quality == 0
 end
 
