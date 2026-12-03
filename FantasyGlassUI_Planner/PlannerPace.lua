@@ -114,7 +114,7 @@ local function StopPlace(c, from, limit)
         local pc, px, py = ns.PlannerWorldPos(p.map, p.x, p.y)
         if pc and (not fc or pc == fc) then
             local dx, dy = (px or 0) - (fx or 0), (py or 0) - (fy or 0)
-            list[#list + 1] = { place = p, name = name or ns:Tr(kind), d = dx * dx + dy * dy }
+            list[#list + 1] = { place = p, name = name or ns:Tr(kind), d = dx * dx + dy * dy, inn = kind == "Inn" or nil }
         end
     end
     if ns.PlannerPlaces then
@@ -126,10 +126,15 @@ local function StopPlace(c, from, limit)
     end
     table.sort(list, function(a, b) return a.d < b.d end)
     local best, bestT
+    local innFirst = ns.PlannerStopAtInn ~= nil and ns.PlannerStopAtInn()   -- (14.5: an inn within reach wins, for the rest it gives)
     for i = 1, min(8, #list) do
         ns.PlannerYield()
         local t = ns.PlannerTravel(from, list[i].place, c)
-        if type(t) == "number" and t <= limit and (not bestT or t < bestT) then best, bestT = list[i], t end
+        if type(t) == "number" and t <= limit then
+            local e = list[i]
+            local better = not bestT or (innFirst and e.inn and not best.inn) or ((not innFirst or (e.inn == best.inn)) and t < bestT)
+            if better then best, bestT = e, t end
+        end
     end
     return best
 end
@@ -468,8 +473,8 @@ function ns.PlannerStoryScore(hub, chains)
     return sum / #quests
 end
 
--- 0 to 1: elite quests, kill objectives well above your level (half each), escorts (half each) and the deaths
--- you had within a hub's reach at this level or the one before, over two.
+-- 0 to 1: elite quests, kill objectives well above your level (half each), escorts (half each), the deaths
+-- you had within a hub's reach at this level or the one before, and (14.5) a contested or hostile zone (half), over two.
 function ns.PlannerDanger(hub, ctx)
     if type(hub) ~= "table" or type(ctx) ~= "table" then return 0 end
     local level = tonumber(ctx.level) or 1
@@ -482,6 +487,7 @@ function ns.PlannerDanger(hub, ctx)
             if o.kind == "kill" and (tonumber(o.mobLevel) or 0) >= level + ns.PLANNER_DANGER_LEVELS then sum = sum + 0.5 end
         end
     end
+    if ns.PlannerHubZoneDanger then sum = sum + ns.PlannerHubZoneDanger(hub, ctx) end   -- (14.5: a contested or hostile zone)
     if type(ctx.deaths) == "table" and ns.PlannerSpotPos then
         local hc, hx, hy = ns.PlannerSpotPos(hub)
         for _, d in ipairs(ctx.deaths) do

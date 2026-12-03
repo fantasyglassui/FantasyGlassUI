@@ -31,3 +31,7 @@ PlannerCode.lua
 PlannerIntro.lua
 PlannerWindow.lua
 PlannerGo.lua
+Planner14_5Danger.lua
+Planner14_5Rested.lua
+Planner14_5Craft.lua
+Planner14_5Chain.lua

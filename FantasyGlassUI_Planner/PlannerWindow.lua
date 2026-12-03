@@ -28,10 +28,10 @@ ns.PLANNER_WINDOW_GROUPS = GROUPS
 -- What each group holds, top to bottom (the fields of the window's T).
 local ORDER = {
     group = { "groupButton", "soloElitesBox", "classQuestsBox", "dungeonsBox" },
-    stops = { "flightsBox", "trainerBox", "holdBox", "vendorBox", "suppliesBox", "professionBox", "mountBox", "mailBox" },
+    stops = { "flightsBox", "trainerBox", "holdBox", "vendorBox", "suppliesBox", "professionBox", "craftBox", "mountBox", "mailBox" },
     explore = { "exploreBox", "gatherBox" },
-    rewards = { "pickBox", "rewardsBox", "logAdviceBox", "innBox", "restedBox", "dryBox", "reputationButton", "skippedButton" },
-    time = { "keepRouteBox", "planAheadButton", "playTimeButton", "breaksBox", "breakButton", "styleButton", "speedSlider", "safetySlider", "storySlider", "zoneGoalButton", "deathsBox" },
+    rewards = { "pickBox", "rewardsBox", "logAdviceBox", "innBox", "restedPageButton", "todayButton", "restedBox", "dryBox", "reputationButton", "skippedButton" },
+    time = { "keepRouteBox", "planAheadButton", "playTimeButton", "breaksBox", "breakButton", "styleButton", "speedSlider", "safetySlider", "dangerBox", "storySlider", "zoneGoalButton", "deathsBox" },
     map = { "mapLineBox", "mapHubsBox", "tomTomBox" },
     records = { "raceBox", "leftOffBox", "whyBox", "learnBox", "shareTimesButton" },
     speak = { "speakBox" },
@@ -157,6 +157,15 @@ local function SwitchesSection(K, G, Replan, T)
     T.skippedButton = K.ButtonRow(G, "rewards", "Quests you skipped", "The quests you told the planner never to suggest. Click one there to have it suggested again.", function()
         if ns.GuideSkipped then ns:GuideSkipped() end
     end)
+    -- (14.5) crafting for skill on the route, rested experience, which character today, danger on the route
+    T.craftBox = Include("stops", "plannerCraft", "Craft for skill on the way", "When you carry what a recipe that still gives skill takes, a step in town says to craft it. Open a profession's window once so its recipes are known.")
+    T.restedPageButton = K.ButtonRow(G, "rewards", "Rested experience", "How much rest you have, how much you will have when you come back, and the nearest inn to log out in.", function()
+        if ns.PlannerRestedPage then ns:PlannerRestedPage() end
+    end)
+    T.todayButton = K.ButtonRow(G, "rewards", "Which character today?", "Each of your characters with its rest, lockouts and next step on its route, and which has the most to gain.", function()
+        if ns.PlannerTodayPage then ns:PlannerTodayPage() end
+    end)
+    T.dangerBox = Include("time", "plannerDanger", "Warn me about danger on the route", "Elite quests, monsters well above you, places where you died and contested zones are marked on the panel, with a way to plan a safer route.")
     T.deathsBox = Include("time", "plannerDeaths", "Learn from my deaths", "A place where you died twice is left alone until you are two levels higher.")
     T.whyBox = Advice("records", "plannerWhy", "Show why each step is there", "Each step on the panel says what it is worth: the experience, or the time it saves.", Replan)
 end
