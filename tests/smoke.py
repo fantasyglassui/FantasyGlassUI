@@ -29974,7 +29974,7 @@ try("gold seams: the window and the panel", function()
         local entry, others = nil, 0
         for _, e in ipairs(menu or {}) do
             if e[1] == "Ways to make gold" then entry = e
-            elseif e[1] ~= ns:Tr("Report a problem with this step") then others = others + 1 end   -- (14.5: a written guide's step can be reported)
+            elseif e[1] ~= ns:Tr("Report a problem with this step") and e[1] ~= ns:Tr("This session") then others = others + 1 end   -- (14.5: a written guide's step can be reported, and the session line read)
         end
         if not entry then error("the guide panel's menu has Ways to make gold") end
         if others ~= 0 then error("a written guide: only the entries for any guide (" .. others .. " more)") end
