@@ -134,7 +134,7 @@ function ns:TranslateBindings()
             end
         end
     end
-    for k, english in pairs(ns.bindingEnglish) do _G[k] = ns.L[english] end
+    for k, english in pairs(ns.bindingEnglish) do ns.GameGlobal(k, ns.L[english], "bindings") end
 end
 
 -- Looks (12.3) -------------------------------------------------------------------------------------
@@ -1704,8 +1704,19 @@ function ns:SkinWindow(frame, extraKill)
     if extraKill then KillKeys(frame, extraKill) end
     if type(frame.Inset) == "table" then KillKeys(frame.Inset, { "NineSlice", "Bg" }) end
     if type(frame.BorderFrame) == "table" then KillKeys(frame.BorderFrame, { "NineSlice", "Bg", "TitleBg" }) end
-    pcall(ns.PaintPanel, ns, frame)
-    pcall(ns.AutoSkin, ns, frame)
+    -- (14.5) a step that fails is tried once more out of a fight (SafetyNet.lua), so a window is not left half styled
+    local label = (ns.SafeName and ns.SafeName(frame)) or "a window"
+    if ns.SkinStep then
+        ns.SkinStep(label .. " panel", function()
+            local ok, err = pcall(ns.PaintPanel, ns, frame)
+            if not ok and not rawget(frame, "suiFill") then frame.suiPainted = nil end      -- (nothing painted yet: the next try paints it)
+            if not ok then error(err, 0) end
+        end)
+        ns.SkinStep(label .. " controls", ns.AutoSkin, ns, frame)
+    else
+        pcall(ns.PaintPanel, ns, frame)
+        pcall(ns.AutoSkin, ns, frame)
+    end
     local title = frame.TitleText or (type(frame.TitleContainer) == "table" and frame.TitleContainer.TitleText)
     if title and title.SetFont then pcall(ns.Font, ns, title, 14, true) end
 end
@@ -3003,7 +3014,7 @@ function ns:OpenPanelMenu(key)
         ns:Dress(f, true)
         f:EnableMouse(true)
         f:SetClampedToScreen(true)
-        tinsert(UISpecialFrames, "FantasyGlassUIPanelMenu")
+        ns.GameInsert(UISpecialFrames, "UISpecialFrames", "FantasyGlassUIPanelMenu")
         f.title = ns:NewText(f, 13, "LEFT", true)
         f.title:SetPoint("TOPLEFT", 12, -10)
         local close = ns:CreateButton(f, "X", 20, 20, function() f:Hide() end)
@@ -3690,7 +3701,7 @@ function ns:ShowCopyBox(text, caption)
         eb:SetScript("OnEscapePressed", function() copyBox:Hide() end)
         eb:SetScript("OnEnterPressed", function() copyBox:Hide() end)
         copyBox.eb = eb
-        tinsert(UISpecialFrames, "FantasyGlassUICopyBox")
+        ns.GameInsert(UISpecialFrames, "UISpecialFrames", "FantasyGlassUICopyBox")
     end
     copyBox.label:SetText(caption or "Press Ctrl+C to copy, Esc to close")
     -- (the box grows with the font scale: the caption's measured height, else two lines of it, above a field as tall as its text)
@@ -3791,7 +3802,7 @@ function ns:ShowPatchNotes(entries, more)
         notesWin:RegisterForDrag("LeftButton")
         notesWin:SetScript("OnDragStart", notesWin.StartMoving)
         notesWin:SetScript("OnDragStop", notesWin.StopMovingOrSizing)
-        tinsert(UISpecialFrames, "FantasyGlassUIPatchNotes")
+        ns.GameInsert(UISpecialFrames, "UISpecialFrames", "FantasyGlassUIPatchNotes")
         notesWin.title = ns:NewText(notesWin, 17, "LEFT", true)
         notesWin.title:SetPoint("TOPLEFT", 18, -14)
         notesWin.title:SetText(ns:Tr("What's new in Fantasy Glass UI"))
@@ -3908,7 +3919,7 @@ function ns:ShowTextWindow(title, text, toBottom, link, alt)
         textWin:RegisterForDrag("LeftButton")
         textWin:SetScript("OnDragStart", textWin.StartMoving)
         ns:KeepPlace(textWin, "TextWindow")
-        tinsert(UISpecialFrames, "FantasyGlassUIText")
+        ns.GameInsert(UISpecialFrames, "UISpecialFrames", "FantasyGlassUIText")
         textWin.title = ns:NewText(textWin, 15, "LEFT", true)
         textWin.title:SetPoint("TOPLEFT", 16, -12)
         local hint = ns:NewText(textWin, 11, "LEFT")

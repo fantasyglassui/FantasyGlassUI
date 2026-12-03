@@ -197,7 +197,7 @@ function ns:ShowNotepad()
         w:SetScript("OnDragStart", function(self) self:StartMoving() end)
         if ns.SnapWindow then ns:SnapWindow(w) end      -- (14.5, idea 202: snaps to the add-on's other windows)
         ns:KeepPlace(w, "Notepad")
-        if type(UISpecialFrames) == "table" then tinsert(UISpecialFrames, "FantasyGlassUINotepad") end
+        if type(UISpecialFrames) == "table" then ns.GameInsert(UISpecialFrames, "UISpecialFrames", "FantasyGlassUINotepad") end
         w.title = ns:NewText(w, 14, "LEFT")
         w.title:SetPoint("TOPLEFT", 14, -12)
         ns:Paint(w.title, "SetTextColor", "@accent")

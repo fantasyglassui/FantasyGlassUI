@@ -548,7 +548,7 @@ local function Build()
     ns:KeepPlace(f, "Planner")
     local listed = false
     for _, n in ipairs(UISpecialFrames) do if n == NAME then listed = true end end
-    if not listed then tinsert(UISpecialFrames, NAME) end
+    if not listed then ns.GameInsert(UISpecialFrames, "UISpecialFrames", NAME) end
     if ns.After then ns:After(0, function() if ns.StarcutWindow then pcall(ns.StarcutWindow, f) end end) end   -- (the Starcut corner cut, as the settings window)
     W = f
     ns.plannerWindow = f

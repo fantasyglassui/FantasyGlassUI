@@ -75,7 +75,7 @@ function ns:ListWindow(key, title, note, width, height)
         w:RegisterForDrag("LeftButton")
         w:SetScript("OnDragStart", function(self) if not ns.nextRuntime or ns.nextRuntime.frameWritable(self) then self:StartMoving() end end)
         ns:KeepPlace(w, key)
-        if type(UISpecialFrames) == "table" then tinsert(UISpecialFrames, name) end
+        if type(UISpecialFrames) == "table" then ns.GameInsert(UISpecialFrames, "UISpecialFrames", name) end
         local Sound = ns.UISound
         w:Hide()                                                              -- (so the first Show is heard too)
         w:SetScript("OnShow", function() Sound("IG_CHARACTER_INFO_OPEN") end)       -- (the game's own window sounds)

@@ -113,3 +113,29 @@ def test_release_path_unchanged():
     assert "github.event_name != 'push' || startsWith(github.ref, 'refs/tags/')" in job_if
     assert "already released: raise the version before releasing again" in w
     assert 'git tag -a "$version" -m "$version"' in w
+
+
+def test_strict_audit_before_tagging():
+    # (14.5, ideas 10 and 23) the strict audit runs before the tag is made, its table and the checklist go into the
+    # job summary, and the table is attached to the GitHub release
+    w = workflow()
+    audit = w.index("python tests/fgui_dev/strict_audits.py --table")
+    assert audit < w.index("- name: Tag the version")
+    assert "cat .github/RELEASE_CHECKLIST.md >> \"$GITHUB_STEP_SUMMARY\"" in w
+    assert os.path.isfile(os.path.join(ROOT, ".github", "RELEASE_CHECKLIST.md"))
+    assert 'gh release upload "$tag" "$RUNNER_TEMP/strict-audit.md" --clobber' in w
+
+
+def test_beta_from_a_release_branch_is_a_prerelease():
+    # (14.5, idea 24) a [beta] commit on release-14.5 is cut as a beta; a [release] commit only from main
+    w = workflow()
+    assert '"release-*"' in w
+    assert "a full release is cut from main only" in w
+    assert 'gh release edit "$tag" --prerelease' in w
+
+
+def test_windows_audit_workflow():
+    # (14.5, idea 9) the quick strict audit on Windows on every push to a release branch
+    w = open(os.path.join(ROOT, ".github", "workflows", "windows-audit.yml"), encoding="utf-8").read()
+    assert "runs-on: windows-latest" in w and '"release-*"' in w
+    assert "strict_audits.py --quick --no-luacheck --table" in w

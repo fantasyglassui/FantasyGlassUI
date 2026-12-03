@@ -747,7 +747,7 @@ local function Build()
     ns:KeepPlace(f, "Gold")
     local listed = false
     for _, name in ipairs(UISpecialFrames) do if name == "FantasyGlassUIGold" then listed = true end end
-    if not listed then tinsert(UISpecialFrames, "FantasyGlassUIGold") end
+    if not listed then ns.GameInsert(UISpecialFrames, "UISpecialFrames", "FantasyGlassUIGold") end
     if ns.After then ns:After(0, function() if ns.StarcutWindow then pcall(ns.StarcutWindow, f) end end) end   -- (the Starcut corner cut, as the settings window)
     f:SetScript("OnHide", function(self) self.suiGoldOn = false end)
     W = f

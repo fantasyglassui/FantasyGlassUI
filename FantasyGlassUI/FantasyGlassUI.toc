@@ -21,6 +21,7 @@
 ## SavedVariables: FantasyGlassUIDB
 
 ClientValues.lua
+TaintLedger.lua
 Core.lua
 Contact.lua
 CallbackGuards.lua
@@ -32,6 +33,7 @@ LightPanels.lua
 StarcutControls.lua
 Blocked.lua
 Crashes.lua
+SafetyNet.lua
 HealthNeeds.lua
 Health.lua
 Lists.lua

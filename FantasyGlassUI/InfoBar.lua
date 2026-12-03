@@ -220,7 +220,7 @@ ns:NewModule("infobar", function()
             note:SetWordWrap(true)
             note:SetText(ns:Tr("Bags, friends, guild and mail also need their switch on in the settings."))
             ns:Paint(note, "SetTextColor", "faint")
-            tinsert(UISpecialFrames, "FantasyGlassUIInfoBarPieces")
+            ns.GameInsert(UISpecialFrames, "UISpecialFrames", "FantasyGlassUIInfoBarPieces")
         end
         for key, cb in pairs(pieces.boxes) do if cb.SetChecked then cb:SetChecked(On(key)) end end
         pieces:ClearAllPoints()

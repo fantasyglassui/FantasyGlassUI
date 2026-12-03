@@ -6,9 +6,14 @@
 #   - push a version tag (for example 12.0.1)
 #   - push a commit to main with [release] in its message: the version is read from
 #     FantasyGlassUI/FantasyGlassUI.toc, tagged here, and released (only if that tag is new)
-#   - push a commit with [beta] in its message, on main or on a branch named beta/<name>: the same,
-#     but the version must look like 13.5.0-beta.1. CurseForge files it as Beta and GitHub makes a
-#     prerelease. A commit cannot say both [release] and [beta].
+#   - push a commit with [beta] in its message, on main, on a branch named beta/<name> or on a release
+#     branch (release-14.5): the same, but the version must look like 13.5.0-beta.1. CurseForge files it
+#     as Beta (the packager reads "beta" in the tag) and the GitHub release is marked a prerelease.
+#     A commit cannot say both [release] and [beta]; a full release is cut from main only.
+#
+# (14.5) Before anything is tagged, the strict audit runs (tests/fgui_dev/strict_audits.py, all of it) and its
+# table goes into the job summary, under the release checklist (.github/RELEASE_CHECKLIST.md); once the release
+# is up, the table is attached to the GitHub release as strict-audit.md.
 #
 # To cut a beta: set "## Version:" in all five TOCs and ns.version in Core.lua to 13.5.0-beta.1
 # (raise the number for the next one), then commit with [beta] in the message. The version checks
@@ -20,6 +25,7 @@ on:
     branches:
       - main
       - "beta/**"
+      - "release-*"
     tags:
       - "[0-9]+.[0-9]+.[0-9]+"
   workflow_dispatch:
@@ -40,7 +46,7 @@ jobs:
           fetch-depth: 0
 
       - name: Which kind
-        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/beta/')
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/beta/') || startsWith(github.ref, 'refs/heads/release-')
         env:
           MESSAGE: ${{ github.event.head_commit.message }}
         run: |
@@ -53,6 +59,7 @@ jobs:
               kind=beta ;;
           esac
           if [ -z "$kind" ]; then echo "nothing to release from here"; exit 1; fi
+          if [ "$kind" = release ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then echo "a full release is cut from main only"; exit 1; fi
           echo "KIND=$kind" >> "$GITHUB_ENV"
 
       - uses: actions/setup-python@v5
@@ -69,8 +76,29 @@ jobs:
       - name: Validate before tagging or publishing
         run: python tests/fgui_dev/release_gate.py
 
+      # (14.5) The strict audit, all of it, before anything is tagged: a failed step stops the release. Its table is
+      # kept for the job summary and the GitHub release.
+      - name: Install luacheck (the strict audit needs it)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lua-check
+
+      - name: Strict audit before tagging
+        run: python tests/fgui_dev/strict_audits.py --table "$RUNNER_TEMP/strict-audit.md"
+
+      - name: Put the checkout back as committed (the audit builds the website's phrase files)
+        run: git reset -q --hard HEAD
+
+      - name: Release checklist and audit table in the job summary
+        if: always()
+        run: |
+          cat .github/RELEASE_CHECKLIST.md >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f "$RUNNER_TEMP/strict-audit.md" ]; then cat "$RUNNER_TEMP/strict-audit.md" >> "$GITHUB_STEP_SUMMARY"
+          else echo "The strict audit stopped before its table (see its step's log)." >> "$GITHUB_STEP_SUMMARY"; fi
+
       - name: Tag the version ([release] and [beta] commits)
-        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/beta/')
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/beta/') || startsWith(github.ref, 'refs/heads/release-')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -96,7 +124,7 @@ jobs:
       # A tag pushed from here starts no run of its own, so this run packages it. The packager skips a
       # branch build whose commit is tagged, so it is told it is building the tag.
       - name: Build and upload ([release] and [beta] commits)
-        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/beta/')
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/beta/') || startsWith(github.ref, 'refs/heads/release-')
         run: |
           git checkout -q "refs/tags/$RELEASE_TAG"
           curl -fsSL https://raw.githubusercontent.com/BigWigsMods/packager/v2/release.sh -o "$RUNNER_TEMP/release.sh"
@@ -104,7 +132,22 @@ jobs:
             bash "$RUNNER_TEMP/release.sh" -n "Fantasy Glass UI {project-version}:FantasyGlassUI-{project-version}"
 
       - name: Build and upload (tag pushes)
-        if: github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/beta/')
+        if: github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/beta/') && !startsWith(github.ref, 'refs/heads/release-')
         uses: BigWigsMods/packager@v2
         with:
           args: -n "Fantasy Glass UI {project-version}:FantasyGlassUI-{project-version}"
+
+      # (14.5) The audit's table on the GitHub release, and a beta marked as a prerelease (the packager makes the
+      # release; if it made none, one is made here from RELEASE.md, so the table always has a home).
+      - name: Attach the audit table; a beta is a prerelease
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="${RELEASE_TAG:-$GITHUB_REF_NAME}"
+          beta=""
+          case "$tag" in *-beta*) beta=1 ;; esac
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --verify-tag --title "Fantasy Glass UI $tag" --notes-file RELEASE.md ${beta:+--prerelease}
+          fi
+          if [ -n "$beta" ]; then gh release edit "$tag" --prerelease; fi
+          gh release upload "$tag" "$RUNNER_TEMP/strict-audit.md" --clobber

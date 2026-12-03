@@ -702,7 +702,7 @@ ns:NewModule("microMenu", function()
     ns:Paint(list, "SetBackdropBorderColor", "@border", 1)
     ns:Dress(list, true)
     list:Hide()
-    tinsert(UISpecialFrames, "FantasyGlassUIMenu")        -- Escape closes it
+    ns.GameInsert(UISpecialFrames, "UISpecialFrames", "FantasyGlassUIMenu")        -- Escape closes it
 
     -- The game's own name for each micro button (already in the player's language)
     local function Label(child)

@@ -97,7 +97,7 @@ local function NewWindow(cfg)
         if ns.BagPlaceSave then ns:BagPlaceSave(self, cfg.key) end          -- (14.5) and for this character
     end)
     win:Hide()
-    tinsert(UISpecialFrames, cfg.name)
+    ns.GameInsert(UISpecialFrames, "UISpecialFrames", cfg.name)
 
     local title = ns:NewText(win, 18, "LEFT", true)
     title:SetPoint("TOPLEFT", PAD, -12)

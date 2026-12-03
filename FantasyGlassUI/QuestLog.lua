@@ -25,7 +25,7 @@ ns:NewModule("questLog", function()
     frame:SetScript("OnDragStart", frame.StartMoving)
     ns:KeepPlace(frame, "QuestLog")
     frame:Hide()
-    tinsert(UISpecialFrames, "FantasyGlassUIQuestLog")
+    ns.GameInsert(UISpecialFrames, "UISpecialFrames", "FantasyGlassUIQuestLog")
 
     local title = frame:CreateFontString(nil, "OVERLAY")
     ns:Font(title, 20, true)
@@ -413,5 +413,5 @@ ns:NewModule("questLog", function()
 
     SLASH_FANTASYGLASSUIQL1 = "/ql"
     SLASH_FANTASYGLASSUIQL2 = "/quests"
-    SlashCmdList["FANTASYGLASSUIQL"] = function() ns:ToggleQuestLog() end
+    ns.GameSet(SlashCmdList, "SlashCmdList", "FANTASYGLASSUIQL", function() ns:ToggleQuestLog() end)
 end)

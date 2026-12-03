@@ -605,6 +605,7 @@ ns.defaults = {
     partyW = 180, partyH = 36,
     raidW = 78, raidH = 38,
     crashReports     = false,       -- (13.5) Keep crash reports (Accessibility): each distinct error kept, names removed where found, for Report a problem
+    crashFreeCount   = false,       -- (14.5) Count error-free sessions (Help and problems): a local count, shown in /fgui support status
 }
 
 -- Roles -----------------------------------------------------------------------
@@ -3197,8 +3198,8 @@ BINDING_NAME_FANTASYGLASSUI_SKILLUPS = "Skill-ups (profession window open)"
 BINDING_NAME_FANTASYGLASSUI_READ = "Read aloud (tooltip, quest or last whisper)"
 BINDING_NAME_FANTASYGLASSUI_THEMENEXT = "Next favorite theme"
 BINDING_NAME_FANTASYGLASSUI_THEMEPREV = "Previous favorite theme"
-for i = 1, 5 do _G["BINDING_NAME_FANTASYGLASSUI_GEARSET" .. i] = format("Gear set %d (A to Z)", i) end
-for i = 1, 4 do _G["BINDING_NAME_CLICK FantasyGlassUIConsumable" .. i .. ":LeftButton"] = format("Consumables bar: button %d", i) end
+for i = 1, 5 do ns.GameGlobal("BINDING_NAME_FANTASYGLASSUI_GEARSET" .. i, format("Gear set %d (A to Z)", i), "bindings") end
+for i = 1, 4 do ns.GameGlobal("BINDING_NAME_CLICK FantasyGlassUIConsumable" .. i .. ":LeftButton", format("Consumables bar: button %d", i), "bindings") end
 -- Binding labels are translated by Skin.lua, retaining the original English names.
 function FantasyGlassUI_Binding(which, keystate)
     if not ns.db then return end
@@ -3262,6 +3263,7 @@ end
 
 function ns:NewModule(key, fn)
     table.insert(self.modules, { key = key, fn = fn })
+    if ns.NoteModuleFile then pcall(ns.NoteModuleFile, key) end   -- (14.5) which file holds it, so a blocked action names its feature
 end
 
 -- Bag helpers ------------------------------------------------------------------
@@ -3679,6 +3681,9 @@ ns.helpLines = {
     { "/fgui chattabs", "make a Loot tab and a Whispers tab" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui errors", "this session's errors, the same one from several places on one line with its count" },     -- (14.5)
+    { "/fgui revive <feature>", "turn back on a feature that stopped itself after three errors (alone: which have stopped)" },     -- (14.5)
+    { "/fgui taint", "the add-on's writes to the game's own tables since login, and its hooks (also /fgui support taint)" },     -- (14.5)
     { "/fgui wipe", "what went wrong in the last wipe, from what your own frames saw" },     -- (14.5)
     { "/fgui goldname [category = name]", "the gold history's categories in your own words; alone: the list" },
     { "/fgui goldcsv", "your gold history as CSV text to copy" },
@@ -3739,7 +3744,7 @@ ns.helpLines = {
     { "/fgui data", "what each part of the add-on keeps, roughly how big, and a tidy-up that asks before it removes anything" },
     { "/fgui history", "what you changed in this profile, and when; click a change to undo it" },
     { "/fgui reset", "put this profile back to how it came (type it twice; a backup is kept)" },
-    { "/fgui safe", "safe mode: reload with every feature off (again to leave it)" },
+    { "/fgui safe", "safe mode: after your /reload only the core starts, every feature off (again to leave it)" },
     { "/fgui windows reset", "the game's windows open in their usual places again" },
     { "/fgui conflicts on|off", "stand aside for other add-ons that do the same job, or not" },
     { "If something is wrong" },
@@ -3846,6 +3851,9 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    errors = function() ns:ShowErrorGroups() end,                   -- (14.5) SafetyNet.lua
+    revive = function(t) ns:ReviveCommand(t) end,                   -- (14.5)
+    taint = function() ns:ShowGameWrites() end,                     -- (14.5) TaintLedger.lua
     wipe = function() if ns.ShowWipeReview then ns:ShowWipeReview() end end,     -- (14.5)
     goldname = function(t) ns:GoldNameCommand(t) end,               -- (14.5) EconomyMore.lua
     goldcsv = function() ns:ShowGoldCSV() end,                      -- (14.5)
@@ -4034,8 +4042,13 @@ local function LegacySlash(msg, initialized)
         ns:Undo()
     elseif msg == "safe" or msg == "safe on" or msg == "safe off" then
         -- /fgui safe       into safe mode (every feature off), or out of it again
+        -- (14.5) the add-on never reloads itself (the game can refuse it): the choice is kept, and /reload finishes it
         local want = (msg == "safe on") or (msg == "safe" and not ns.safeMode)
-        if ns:SetSafeMode(want) then ReloadUI() end
+        if ns:SetSafeMode(want) then
+            ns:Print(want and "Safe mode is on: type /reload and only the core starts, with every feature off." or "Safe mode is off: type /reload and your features start again.")
+        else
+            ns:Print(want and "Safe mode is already set: type /reload if it has not started yet." or "Safe mode is not on.")
+        end
     elseif msg == "demo" then
         ns:ToggleDemo()
     elseif msg == "report" then
@@ -4087,7 +4100,7 @@ local function LegacySlash(msg, initialized)
 end
 
 -- Keep the original dispatcher intact; canonical routes translate only explicit new paths.
-SlashCmdList["FANTASYGLASSUI"] = function(msg)
+ns.GameSet(SlashCmdList, "SlashCmdList", "FANTASYGLASSUI", function(msg)           -- (14.5: through ns.GameSet, TaintLedger.lua)
     if ns.commandRegistry then
         if not ns.nextRuntime.readable(msg) then return end
         msg=msg or ""
@@ -4097,4 +4110,4 @@ SlashCmdList["FANTASYGLASSUI"] = function(msg)
         return LegacySlash(msg,true)
     end
     return LegacySlash(msg)
-end
+end, "slash")

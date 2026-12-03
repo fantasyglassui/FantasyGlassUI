@@ -192,7 +192,7 @@ function ns:ShowWhispers(name)
         ns:KeepPlace(w, "Whispers")
         ns:KeepSize(w, "Whispers", 360, 220)                  -- (drag the corner to make it bigger; the size is kept)
         ns:AddSizeGrip(w, "Whispers", 360, 220, 1200, 900)
-        if type(UISpecialFrames) == "table" then tinsert(UISpecialFrames, "FantasyGlassUIWhispers") end   -- (Escape closes it, like every window)
+        if type(UISpecialFrames) == "table" then ns.GameInsert(UISpecialFrames, "UISpecialFrames", "FantasyGlassUIWhispers") end   -- (Escape closes it, like every window)
         w.title = ns:NewText(w, 14, "LEFT")
         w.title:SetPoint("TOPLEFT", 14, -12)
         ns:Paint(w.title, "SetTextColor", "@accent")
@@ -288,8 +288,8 @@ ns:NewModule("shortCommands", function()
     local made = {}
     local function Add(slash, key, fn)
         if rawget(taken, slash:upper()) ~= nil or type(SlashCmdList) ~= "table" then return end
-        _G["SLASH_" .. key .. "1"] = slash
-        SlashCmdList[key] = fn
+        ns.GameGlobal("SLASH_" .. key .. "1", slash, "shortCommands")         -- (14.5: noted for /fgui support taint)
+        ns.GameSet(SlashCmdList, "SlashCmdList", key, fn, "shortCommands")
         made[#made + 1] = slash
     end
     -- /rl is the game's own /reload handler itself where the game has one, so it runs the same way;

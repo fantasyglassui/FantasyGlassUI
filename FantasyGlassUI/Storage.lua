@@ -189,7 +189,7 @@ ns:NewModule("storage", function()
             ns.db.pos.storage = { point, relPoint, x, y }
         end)
         win:Hide()
-        tinsert(UISpecialFrames, "FantasyGlassUIStorage")
+        ns.GameInsert(UISpecialFrames, "UISpecialFrames", "FantasyGlassUIStorage")
 
         win.title = ns:NewText(win, 18, "LEFT", true)
         win.title:SetPoint("TOPLEFT", PAD, -12)
@@ -522,5 +522,5 @@ ns:NewModule("storage", function()
     end
 
     SLASH_FANTASYGLASSUISTORAGE1 = "/storage"
-    SlashCmdList["FANTASYGLASSUISTORAGE"] = function() ns:OpenStorage() end
+    ns.GameSet(SlashCmdList, "SlashCmdList", "FANTASYGLASSUISTORAGE", function() ns:OpenStorage() end)
 end)

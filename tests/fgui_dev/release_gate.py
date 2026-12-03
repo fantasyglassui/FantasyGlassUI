@@ -80,6 +80,7 @@ def main():
     run(sys.executable, 'tests/fgui_dev/architecture_audit.py', timeout=120)
     run(sys.executable, 'tests/fgui_dev/command_docs.py', '--check', timeout=120)
     run(sys.executable, 'tests/fgui_dev/hidden_scan.py', timeout=120)    # (14.5) maths on a hidden game value
+    run(sys.executable, 'tests/fgui_dev/game_writes_scan.py', timeout=120)    # (14.5) writes to the game's tables, hooks
     if args.full:
         run(sys.executable, '-m', 'pytest', 'tests', '-v', timeout=3600)
     print('PASS ' + ('full automated release gate (live acceptance is separate)' if args.full else 'portable release subset only; not release certification'))

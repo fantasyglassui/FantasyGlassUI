@@ -272,6 +272,7 @@ function ns:SelfCheck(quiet)
     add("Raid frames: " .. (ns.raidMode == "game" and "the game's own, restyled (they can show debuffs and heals in combat)" or ns.raidMode == "ours" and "Fantasy Glass UI's own" or "off"))
     -- what the game refused to let the add-on do (its add-on list calls these "Interface actions failed")
     for _, line in ipairs(ns.BlockedLines and ns:BlockedLines(12) or {}) do add(line) end
+    if ns.WindowCheckLine then add(ns.WindowCheckLine()) end            -- (14.5) the bank, mail, merchant and auction windows
     pcall(function()
         if UpdateAddOnMemoryUsage and GetAddOnMemoryUsage then
             UpdateAddOnMemoryUsage()
@@ -297,8 +298,12 @@ function ns:SelfCheck(quiet)
 
     add("")
     add("ERRORS THIS SESSION")
-    if #ns.errors == 0 then add("  none") end
-    for _, e in ipairs(ns.errors) do add("  " .. e) end
+    if #ns.errors == 0 and not (ns.errorGroups and ns.errorGroups.total > 0) then add("  none") end
+    if ns.ErrorGroupLines then                                     -- (14.5) the same error from several places is one line, counted
+        for _, e in ipairs(ns.ErrorGroupLines(30)) do add(e) end
+    else
+        for _, e in ipairs(ns.errors) do add("  " .. e) end
+    end
 
     add("")
     add("FEATURES  (switched on in options / actually running)")

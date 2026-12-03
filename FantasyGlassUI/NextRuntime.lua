@@ -428,7 +428,7 @@ function K.window(key, w, h, title)
     if type(UISpecialFrames) == "table" then
         local found = false
         for _, existing in ipairs(UISpecialFrames) do if existing == name then found = true; break end end
-        if not found then table.insert(UISpecialFrames, name) end
+        if not found then ns.GameInsert(UISpecialFrames, "UISpecialFrames", name) end
     end
     local t = K.text(f, 14, true)
     t:SetPoint("TOPLEFT", 14, -12)
