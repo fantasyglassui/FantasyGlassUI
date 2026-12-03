@@ -5220,6 +5220,7 @@ local function WindowApply(frame, on)
         end
     end
     frame.scCut = cut or nil
+    if rawget(frame, "suiPanelHidden") and ns.MinimapPanelShown then pcall(ns.MinimapPanelShown, false) end   -- (14.0: a round or diamond map's panel stays away)
 end
 ns.starcutWindowTest = { State = function(frame) return scWindows[frame] end, Apply = WindowApply }
 function ns.StarcutWindow(frame, kind)

@@ -42,23 +42,28 @@ ns:NewModule("minimap", function()
     -- (14.0) Round or diamond: the square panel behind the map goes (its backdrop and dressing), and the zone, the
     -- coordinates and the clock stand on their own, with a shadow to read by.
     ns.minimapBox = box
-    local BACKDROP_PARTS = { "Center", "TopEdge", "BottomEdge", "LeftEdge", "RightEdge", "TopLeftCorner", "TopRightCorner",
-                             "BottomLeftCorner", "BottomRightCorner", "suiRoundFill", "suiRoundEdge" }
+    local KEEP = { [zone] = true, [coords] = true, [clock] = true }
+    local function Fade(p, a)
+        if type(p) == "table" and p.SetAlpha and not KEEP[p] and not rawget(p, "suiRetired") then pcall(p.SetAlpha, p, a) end
+    end
+    -- everything the panel itself draws (its backdrop, Starcut's cut rim and stars, Glass's round fill, the family's
+    -- dressing), but never the words, the map or the buttons that sit on the panel
     function ns.MinimapPanelShown(show)
         local a = show and 1 or 0
-        for _, k in ipairs(BACKDROP_PARTS) do
-            local p = rawget(box, k)
-            if type(p) == "table" and p.SetAlpha then pcall(p.SetAlpha, p, a) end
-        end
-        for _, p in ipairs(ns.DressPieces and ns.DressPieces(box) or {}) do
-            if type(p) == "table" and p.SetAlpha and not rawget(p, "suiRetired") then pcall(p.SetAlpha, p, a) end
-        end
+        local ok, regions = pcall(function() return { box:GetRegions() } end)
+        if ok then for _, r in ipairs(regions) do Fade(r, a) end end
+        for _, p in ipairs(ns.DressPieces and ns.DressPieces(box) or {}) do Fade(p, a) end
         for _, t in ipairs({ zone, coords, clock }) do
             if t.SetShadowOffset then pcall(t.SetShadowOffset, t, show and 0 or 1, show and 0 or -1) end
             if t.SetShadowColor then pcall(t.SetShadowColor, t, 0, 0, 0, show and 0 or 1) end
         end
         box.suiPanelHidden = not show or nil
     end
+    -- pieces made later (a theme change, Starcut drawing its cut as the panel shows or grows) are faded too
+    local function Again() if box.suiPanelHidden then ns.MinimapPanelShown(false) end end
+    box:HookScript("OnShow", Again)
+    box:HookScript("OnSizeChanged", function() ns:After(0, Again) end)
+    if ns.OnTheme then ns:OnTheme(function() ns:After(0, Again) end) end
     function GetMinimapShape() return "SQUARE" end
     if (ns.db.minimapRound or ns.db.minimapDiamond) and ns.ApplyMinimapShape then ns:After(0, function() pcall(ns.ApplyMinimapShape, ns) end) end
 
