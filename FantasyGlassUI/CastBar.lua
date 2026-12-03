@@ -108,16 +108,17 @@ ns:NewModule("playerCast", function()
     ns.PlainText(name); ns.PlainText(timer)                  -- (14.0) white, or dark on a light theme
     -- (14.0.3) the words follow the fill under them: on a pale accent (a cream or white one) white words vanished, so
     -- there they are dark, with no shadow; on a dark fill the theme's plain text as before
+    -- (14.5) chosen by ns.TextOnFill, which measures them against the fill: 4.5:1 at least, a mid-tone fill too
     local function FitText()
-        local ok, r, g, b = pcall(bar.GetStatusBarColor, bar)
-        if not ok or ns:IsSecret(r) or ns:IsSecret(g) or ns:IsSecret(b) or type(r) ~= "number" then return end
-        local light = 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.6
+        local r, g, b = ns.SafeColor(bar, "GetStatusBarColor")
+        if not r then return end
         for _, fs in ipairs({ name, timer }) do
-            if light then
-                pcall(fs.SetTextColor, fs, 0.08, 0.07, 0.06)
+            local tr, tg, tb, dark = ns.TextOnFill(r, g, b, fs)
+            if dark then
+                pcall(fs.SetTextColor, fs, tr, tg, tb)
                 if fs.SetShadowColor then pcall(fs.SetShadowColor, fs, 1, 1, 1, 0.25) end
-            else
-                ns.PlainText(fs)
+            elseif tr then
+                if ns.PlainTextRGB(false, fs) == tr then ns.PlainText(fs) else pcall(fs.SetTextColor, fs, tr, tg, tb) end
                 if fs.SetShadowColor then pcall(fs.SetShadowColor, fs, 0, 0, 0, 1) end
             end
         end
@@ -129,7 +130,7 @@ ns:NewModule("playerCast", function()
     -- (14.0) notches between a channel's ticks
     local notches = {}
     local function Notches(parts)
-        local w = bar:GetWidth()
+        local w = ns.SafeWidth(bar)                         -- (14.5: nil when hidden)
         local at = ns.ChannelNotches(parts, (type(w) == "number" and w > 0) and w or 260)
         for i = 1, math.max(#at, #notches) do
             local t = notches[i]

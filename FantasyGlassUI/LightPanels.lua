@@ -126,6 +126,22 @@ function ns.ReadableRGB(r, g, b, fs)
     return c[1], c[2], c[3]
 end
 
+-- (14.5, idea 22) Words on a colored fill (the cast bar in your accent, an interrupted cast in the warning red): the
+-- plain words when they read on it (4.5:1), else dark words; on a mid-tone fill where neither does, black or white,
+-- whichever reads better (one of the two always reaches 4.58:1). Returns r, g, b and whether the words are dark; nil
+-- for a fill the game hides.
+local DARK_WORDS = { 0.08, 0.07, 0.06 }
+function ns.TextOnFill(r, g, b, fs)
+    if type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number" then return nil end
+    if ns:IsSecret(r) or ns:IsSecret(g) or ns:IsSecret(b) then return nil end
+    local fill = { r, g, b }
+    local pr, pg, pb = ns.PlainTextRGB(false, fs)
+    if Contrast({ pr, pg, pb }, fill) >= 4.5 then return pr, pg, pb, Lum({ pr, pg, pb }) < Lum(fill) end
+    if Contrast(DARK_WORDS, fill) >= 4.5 then return DARK_WORDS[1], DARK_WORDS[2], DARK_WORDS[3], true end
+    if Contrast({ 1, 1, 1 }, fill) >= Contrast({ 0, 0, 0 }, fill) then return 1, 1, 1, false end
+    return 0, 0, 0, true
+end
+
 -- A font string lettered with ns.PlainTextRGB, kept in step when the theme changes (only while it still
 -- shows the plain color: a class color or a warning set since is left alone).
 local plain = setmetatable({}, { __mode = "k" })
