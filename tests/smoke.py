@@ -37566,6 +37566,115 @@ try("14.5: route B: warnings before an escort, a timed or a PvP quest; bags befo
     if off then error("switched off: whole in a fight too") end
     if ns.GuideCompactNow() then error("after the fight: whole again") end
 end)
+try("14.5: where your gold went: the ledger's kinds, days kept, totals, sales split from mail, and the recorder", function()
+    if type(ns.LedgerKind) ~= "function" then error("no ledger") end
+    local K = ns.LedgerKind
+    if K({ merchant = true, repair = true }, false) ~= "Repairs" or K({ merchant = true }, false) ~= "Vendor purchases" or K({ merchant = true }, true) ~= "Vendor sales" then error("vendor kinds") end
+    if K({ auction = true, post = true }, false) ~= "Auction deposits" or K({ auction = true }, false) ~= "Auction purchases" then error("auction kinds") end
+    if K({ trainer = true }, false) ~= "Training" or K({ taxi = true }, false) ~= "Flights" or K({ quest = true, loot = true }, true) ~= "Quests" or K({}, true) ~= "Other" then error("other kinds") end
+    local days = {}
+    if not ns.LedgerAdd(days, 20261201, "Repairs", -500) or not ns.LedgerAdd(days, 20261201, "Repairs", -250) or not ns.LedgerAdd(days, 20261202, "Quests", 900) then error("adding") end
+    if ns.LedgerAdd(days, 20261202, "Quests", 0) or ns.LedgerAdd(days, 20261202, "Quests", 0/0) or ns.LedgerAdd(days, nil, "Quests", 5) then error("a zero, a NaN or no day is refused") end
+    if days[20261201].Repairs.s ~= 750 or days[20261201].Repairs.e ~= 0 or days[20261202].Quests.e ~= 900 then error("the sums") end
+    local list, e, s = ns.LedgerTotals(days, 20261203, 7)
+    if e ~= 900 or s ~= 750 or list[1].kind ~= "Quests" or list[2].kind ~= "Repairs" then error("the week's totals") end
+    local _, e1 = ns.LedgerTotals(days, 20261203, 1)
+    if e1 ~= 0 then error("today alone has nothing") end
+    local keep = ns.LEDGER_DAYS
+    ns.LEDGER_DAYS = 2
+    ns.LedgerAdd(days, 20261203, "Loot", 10)
+    ns.LEDGER_DAYS = keep
+    if days[20261201] or not days[20261202] or not days[20261203] then error("the oldest day goes first") end
+    local sale, rest = ns.LedgerSaleSplit(1000, 5000, 4200)
+    if sale ~= 800 or rest ~= 200 then error("sales split: " .. sale .. " " .. rest) end
+    sale, rest = ns.LedgerSaleSplit(1000, 0, 0)
+    if sale ~= 0 or rest ~= 1000 then error("no sales waiting: all mail") end
+    local lines = ns.LedgerLines(days, 20261203, 14)
+    if #lines < 6 then error("the ledger's lines: " .. #lines) end
+    if #ns.LedgerLines({}, 20261203, 14) ~= 1 then error("an empty ledger says so in one line") end
+    -- the recorder: a repair at a merchant, then a quest's reward
+    local T = ns.ledgerTest
+    if not T then error("the recorder did not start (goldLedger should be on)") end
+    local keepRoot, keepMoney, keepTime = ns.root.goldLedger, rawget(env, "GetMoney"), rawget(env, "GetTime")
+    local money, now = 10000, 100
+    env.GetMoney = function() return money end
+    env.GetTime = function() return now end
+    ns.root.goldLedger = nil
+    local ok, err = pcall(function()
+        T.Reset(10000)
+        for k in pairs(T.seen) do T.seen[k] = -100 end
+        T.open.merchant = true
+        T.seen.repair = now
+        money = 9000; T.Changed()
+        T.open.merchant = nil
+        now = 200; T.seen.quest = 199
+        money = 9500; T.Changed()
+        local d = ns.LedgerDays(false)
+        local today = d and d[ns.Today()]
+        if not today or not today.Repairs or today.Repairs.s ~= 1000 or not today.Quests or today.Quests.e ~= 500 then error("the repair and the quest were not noted") end
+        local db = ns.db.goldLedger
+        ns.db.goldLedger = false
+        money = 9400; T.Changed()
+        ns.db.goldLedger = db
+        if today.Quests.s ~= 0 or today.Other then error("off, nothing is noted") end
+    end)
+    ns.root.goldLedger, env.GetMoney, env.GetTime = keepRoot, keepMoney, keepTime
+    if not ok then error(err) end
+end)
+try("14.5: posting helper: price, how many and how long from the prices, the deposit warning, and why an auction expired", function()
+    if type(ns.GoldPostPlan) ~= "function" then error("no posting helper") end
+    local today = ns.Today()
+    local e = { price = 1000, day = today, hist = { [20261120] = 1500, [20261121] = 1500, [20261122] = 1500, [today] = 1000 }, listed = 40, listedDay = today }
+    local p = ns.GoldPostPlan({ entry = e, today = today, vendor = 10, have = 20 })
+    if not p or p.price ~= 999 or p.basis ~= "today" or p.quantity ~= 20 or p.keep ~= 0 or p.duration ~= 1 or p.hours ~= 12 then error("a busy market today") end
+    if #p.notes < 2 then error("cheap today and a busy market are both said") end
+    local thin = { price = 5000, day = today, listed = 2, listedDay = today }
+    p = ns.GoldPostPlan({ entry = thin, today = today, vendor = 10, have = 10 })
+    if p.quantity ~= 2 or p.keep ~= 8 or p.duration ~= 3 then error("a thin market: post as many as are listed, for two days") end
+    p = ns.GoldPostPlan({ entry = { price = 100, day = today }, today = today, vendor = 99, have = 1 })
+    if p.price ~= 100 or p.basis ~= "vendor" or #p.warn < 1 then error("a vendor pays as much: never under it, and said") end
+    p = ns.GoldPostPlan({ entry = { price = 1000, day = today, listed = 10, listedDay = today }, today = today, have = 5, deposit = 2000 })
+    if #p.warn < 1 then error("a deposit near the sale is warned of") end
+    local none, why = ns.GoldPostPlan({ today = today, have = 3 })
+    if none ~= nil or why ~= "no price" then error("no price, no plan") end
+    p = ns.GoldPostPlan({ today = today, have = 3, other = { price = 700, source = "TSM" } })
+    if not p or p.basis ~= "other" or p.duration ~= 3 then error("another add-on's price") end
+    local w = ns.GoldExpiredWhy({ price = 1000, day = today - 1, hours = 24 }, { price = 800, day = today }, today, 0)
+    if type(w) ~= "string" or not w:find("20") then error("undercut by 20%: " .. tostring(w)) end
+    w = ns.GoldExpiredWhy({ price = 3000, day = today, hours = 24 }, { price = 3500, day = today - 1, hist = { [1] = 2000, [2] = 2000, [3] = 2000 } }, today, 0)
+    if type(w) ~= "string" or not w:find("50") then error("priced 50% high: " .. tostring(w)) end
+    if type(ns.GoldExpiredWhy(nil, nil, today, 0)) ~= "string" then error("no record still says something") end
+    local posts = {}
+    if not ns.GoldPostNote(posts, 2589, 120, 24, 5, today) or posts[2589].price ~= 120 then error("a post noted") end
+    if ns.GoldPostNote(posts, 2590, 0, 24, 1, today) then error("a post with no price is not noted") end
+    if ns.postHelperTest then
+        local drawn = ns.postHelperTest.Draw(ns.GoldPostPlan({ entry = e, today = today, vendor = 10, have = 20 }), nil, nil)
+        if drawn ~= nil and (type(drawn) ~= "table" or #drawn < 3) then error("the panel's lines") end
+    end
+end)
+try("14.5: mail and expired auctions: letters sorted by kind, the gold waiting, letters leaving soon, and why each expired", function()
+    if type(ns.MailSummary) ~= "function" then error("no mail summary") end
+    local pats = { sold = ns.GamePattern("Auction successful: %s"), expired = ns.GamePattern("Auction expired: %s"), won = ns.GamePattern("Auction won: %s") }
+    local letters = {
+        { subject = "Auction successful: Linen Cloth", money = 500, canReply = false, daysLeft = 29 },
+        { subject = "Auction successful: Wool Cloth", money = 900, canReply = false, daysLeft = 29 },
+        { subject = "Auction expired: Copper Ore", hasItem = true, canReply = false, daysLeft = 2, itemID = 2770, count = 20 },
+        { subject = "Auction won: Silk Cloth", hasItem = true, canReply = false, daysLeft = 28 },
+        { subject = "hi", sender = "Lift", money = 100, canReply = true, daysLeft = 3 },
+        { subject = "buy", sender = "Szeth", hasItem = true, cod = 5000, canReply = true, daysLeft = 3 },
+    }
+    if ns.MailKind(letters[3], pats) ~= "expired" or select(2, ns.MailKind(letters[3], pats)) ~= "Copper Ore" then error("an expired auction and its item") end
+    local s = ns.MailSummary(letters, pats)
+    if #s.groups.sold ~= 2 or s.groups.sold[1].money ~= 900 or #s.groups.expired ~= 1 or #s.groups.player ~= 1 or #s.groups.cod ~= 1 then error("the kinds") end
+    if s.money ~= 1500 or s.cod ~= 5000 or s.soon ~= 1 or s.take ~= 5 then error("the sums: " .. s.money .. " " .. s.cod .. " " .. s.soon .. " " .. s.take) end
+    local asked = 0
+    local lines = ns.MailLines(s, function(l) asked = asked + 1; return "why " .. l.item end, 6)
+    if asked ~= 1 or #lines < 7 then error("the lines: " .. #lines) end
+    local found
+    for _, l in ipairs(lines) do if l.text:find("why Copper Ore", 1, true) then found = true end end
+    if not found then error("the expired auction's reason is shown") end
+    if #ns.MailLines(ns.MailSummary({}, pats), nil) ~= 1 then error("an empty mailbox in one line") end
+end)
 try("Delayed calls", function() runTimers(); fireEvent("PLAYER_ENTERING_WORLD"); runTimers() end)
 try("Preview off", function() ns:TogglePreview(true); if ns.previewing then error("preview stuck on") end end)
 fire()
