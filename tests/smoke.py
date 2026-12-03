@@ -8092,6 +8092,83 @@ try("11.0: route editor and the route on the map", function()
     local ahead = ns.RouteAhead({ { x = 1, y = 1, map = 5 }, { kind = "note" }, { x = 2, y = 2, map = 6 }, { x = 3, y = 3 } }, 1, 5, 6)
     if #ahead ~= 2 or ahead[1].index ~= 1 or ahead[2].index ~= 4 then error("steps ahead on this map") end
 end)
+try("14.5: guides anyone can write: checked words, author and version, pictures, translations, the step form, reports, recording places", function()
+    -- the game's codes never reach the panel; lengths and numbers have limits
+    local C = ns.GuideCleanText
+    if C("|cff112233Red|r words") ~= "Red words" or C("a |TInterface\\Icons\\x:0|t b") ~= "a  b" or C("|Hitem:1|h[Sword]|h") ~= "[Sword]" then error("codes out: " .. tostring(C("|cff112233Red|r words"))) end
+    if C("one|two") ~= "one/two" or C("tab\there") ~= "tab here" or C("   ") ~= nil or #C(string.rep("x", 500)) ~= ns.GUIDE_TEXT_MAX then error("pipes, control characters, empty words and the length") end
+    if C(string.rep("é", 150), 9) ~= "éééé" then error("a cut never splits a letter: " .. tostring(C(string.rep("é", 150), 9))) end
+    local s = ns.GuideParseLine("accept 5 |cffff0000Red quest|r || Marshal |TInterface\\x:0|t @ 12:10,20")
+    if not s or s.title ~= "Red quest" or s.text ~= "Marshal" or s.map ~= 12 then error("a doubled | and codes in a step: " .. tostring(s and s.title) .. " / " .. tostring(s and s.text)) end
+    if ns.GuideParseLine("level 900") or ns.GuideParseLine("accept 99999999999 x") or ns.GuideParseLine("goto @ 9999999:1,1") then error("numbers out of range are refused") end
+    if ns.GuideCleanLink("https://example.com/a.png") ~= "https://example.com/a.png" or ns.GuideCleanLink("javascript:alert(1)") or ns.GuideCleanLink("https://x.com/a b") or ns.GuideCleanLink("https://x.com/|cff") then error("picture addresses") end
+    -- author, version, language, a picture and a translation under a step
+    local text = "guide: Vale 1-6\nauthor: Ann\nversion: 3\nlanguage: enUS\naccept 1 One | Bob @ 5:10,20\n  picture: https://example.com/one.png\n  deDE: Sprich mit Bob\npicture: ftp://bad\nversion: x\nnote Done"
+    local g, problems = ns.GuideParse(text)
+    if g.name ~= "Vale 1-6" or g.author ~= "Ann" or g.version ~= 3 or g.lang ~= "enUS" or #g.steps ~= 2 then error("the guide's own lines: " .. tostring(g.author) .. " " .. tostring(g.version) .. " " .. #g.steps) end
+    if g.steps[1].link ~= "https://example.com/one.png" or g.steps[1].texts.deDE ~= "Sprich mit Bob" then error("a picture and a translation belong to the step above") end
+    if #problems ~= 2 then error("a bad picture and a bad version are named: " .. #problems) end
+    local back = ns.GuideParse(ns.GuideText(g))
+    if back.author ~= "Ann" or back.version ~= 3 or back.lang ~= "enUS" or back.steps[1].link ~= g.steps[1].link or back.steps[1].texts.deDE ~= "Sprich mit Bob" then error("written out and read back") end
+    local few, why = ns.GuideParse("guide: Long\nnote a\nnote b\nnote c", nil, 2)
+    if #few.steps ~= 2 or #why ~= 1 then error("a pasted guide keeps at most its limit of steps") end
+    if select(2, ns.GuideParse("picture: https://example.com/x.png"))[1] == nil then error("a picture with no step above it is named") end
+    -- the step's words in your language
+    local realLocale = env.GetLocale
+    env.GetLocale = function() return "deDE" end
+    local said = ns.GuideStepText(g.steps[1])
+    env.GetLocale = realLocale
+    if not said:find("Sprich mit Bob", 1, true) then error("a German client reads the German words: " .. said) end
+    if ns.GuideStepText(g.steps[1]):find("Sprich", 1, true) then error("another client reads the guide's own") end
+    -- how long, before you start
+    local sum = ns.GuideSummary({ name = "Vale 1-6", steps = { { kind = "accept", quest = 1, map = 5 }, { kind = "turnin", quest = 1, map = 6 }, { kind = "dungeon" }, { kind = "level", level = 7 } } })
+    if sum.steps ~= 4 or sum.quests ~= 1 or sum.places ~= 2 or sum.runs ~= 1 or sum.from ~= 1 or sum.to ~= 7 then error("the summary") end
+    if #ns.GuideSummaryLines(g) < 3 then error("the summary's lines") end
+    -- an older version, or someone else's, asks first
+    local U = ns.GuideUpdateCheck
+    if U({ version = 3 }, { version = 2 }) ~= "older" or U({ version = 2 }, { version = 3 }) ~= "newer" or U({ author = "A" }, { author = "B" }) ~= "author" or U({}, {}) ~= nil then error("update checks") end
+    -- saved with them
+    ns:GuideSave(g)
+    local kept = ns:GuideGet("Vale 1-6")
+    ns:GuideDelete("Vale 1-6")
+    if not kept or kept.author ~= "Ann" or kept.version ~= 3 then error("a saved guide keeps its author and version") end
+    -- the step form, into a line and back
+    local f = { kind = "accept", number = "783", name = "A Threat Within", note = "Deputy | Willem", place = "1429:48.2,42.9", prefix = "[WARRIOR] " }
+    if ns.GuideFormLine(f) ~= "[WARRIOR] accept 783 A Threat Within | Deputy   Willem @ 1429:48.2,42.9" then error("the form's line: " .. ns.GuideFormLine(f)) end
+    local step = ns.GuideFormStep(f)
+    if not step or step.quest ~= 783 or not step.only.WARRIOR or step.x ~= 48.2 then error("the form's step") end
+    local again = ns.GuideStepForm(step)
+    if again.kind ~= "accept" or again.number ~= "783" or again.name ~= "A Threat Within" or again.prefix ~= "[WARRIOR] " or again.place ~= "1429:48.2,42.9" then error("a step into the form") end
+    if ns.GuideFormStep({ kind = "goto", note = "x" }) then error("the form's step is checked like a written line") end
+    local run = ns.GuideStepForm(ns.GuideParseLine("dungeon 36 1581 | Deadmines"))
+    if run.number ~= "36 1581" then error("a dungeon's two numbers stay: " .. run.number) end
+    -- a new guide, step by step: kept only when saved
+    local name = ns.GuideFreeName("Test build")
+    local w = ns:GuideBuild("Test build")
+    local t = ns.routeEditorTest
+    if not w or not t.fresh() or ns:GuideGet(name) or t.work().name ~= name then error("a new guide opens unsaved") end
+    if rawget(w, "form") == nil or w.form.kind ~= "accept" then error("the form starts on accept") end
+    w.CycleKind(); local k2 = w.form.kind; w.CycleKind(true)
+    if k2 ~= "do" or w.form.kind ~= "accept" then error("the kind button goes round both ways") end
+    w:Hide()
+    -- a report to copy
+    local r = ns.GuideReportText(g, 1, g.steps[1], { level = 4, map = 5, x = 10, y = 20 })
+    if not (r:find("guide: Vale 1-6", 1, true) and r:find("version: 3", 1, true) and r:find("step 1: accept 1 One", 1, true) and r:find("5:10.0,20.0", 1, true)) then error("the report: " .. r) end
+    if ns.GuideReportText({ name = ns.GUIDE_PLANNED }, 2, { kind = "note", text = "x" }):find("\1", 1, true) then error("the plan's hidden name is not in a report") end
+    -- recording a flight, a flight point and the hearthstone
+    local realHere = ns.GuideHere
+    ns.GuideHere = function() return 1429, 40, 50 end
+    ns.guideRecording = { name = "Test recording", steps = {}, open = {} }
+    local ok1 = ns.GuideRecordPlace("fly", { node = 12, text = "Goldshire" })
+    local ok2 = ns.GuideRecordPlace("learnflight", { text = "no number" })
+    local ok3 = ns.GuideRecordPlace("bind", { text = "Lion's Pride Inn" })
+    local rec = ns.guideRecording
+    ns.guideRecording = nil
+    ns.GuideHere = realHere
+    ns:GuideDelete("Test recording")
+    if not ok1 or ok2 or not ok3 or #rec.steps ~= 2 or rec.steps[1].kind ~= "fly" or rec.steps[1].node ~= 12 or rec.steps[2].x ~= 40 then error("recorded places") end
+    if ns.GuideRecordPlace("fly", { node = 1 }) then error("nothing is recorded while not recording") end
+end)
 try("11.0: live self-test", function()
     local results
     env.InCombatLockdown = function() return false end
@@ -37567,6 +37644,115 @@ try("14.5: bags, bank, mail and vendors: section order, recent searches, one glo
     -- 149: every character's bags at once
     local secs = ns.StorageEveryone({ ["A - R"] = { bags = { { "x", 1 } } }, ["B - R"] = { bags = {} }, ["C - R"] = { bags = { { "y", 2 } } } }, {}, "bags", "C - R")
     if #secs ~= 2 or secs[1].title ~= "C - R" then error("every character: one section each with something, you first") end
+end)
+try("14.5: where your gold went: the ledger's kinds, days kept, totals, sales split from mail, and the recorder", function()
+    if type(ns.LedgerKind) ~= "function" then error("no ledger") end
+    local K = ns.LedgerKind
+    if K({ merchant = true, repair = true }, false) ~= "Repairs" or K({ merchant = true }, false) ~= "Vendor purchases" or K({ merchant = true }, true) ~= "Vendor sales" then error("vendor kinds") end
+    if K({ auction = true, post = true }, false) ~= "Auction deposits" or K({ auction = true }, false) ~= "Auction purchases" then error("auction kinds") end
+    if K({ trainer = true }, false) ~= "Training" or K({ taxi = true }, false) ~= "Flights" or K({ quest = true, loot = true }, true) ~= "Quests" or K({}, true) ~= "Other" then error("other kinds") end
+    local days = {}
+    if not ns.LedgerAdd(days, 20261201, "Repairs", -500) or not ns.LedgerAdd(days, 20261201, "Repairs", -250) or not ns.LedgerAdd(days, 20261202, "Quests", 900) then error("adding") end
+    if ns.LedgerAdd(days, 20261202, "Quests", 0) or ns.LedgerAdd(days, 20261202, "Quests", 0/0) or ns.LedgerAdd(days, nil, "Quests", 5) then error("a zero, a NaN or no day is refused") end
+    if days[20261201].Repairs.s ~= 750 or days[20261201].Repairs.e ~= 0 or days[20261202].Quests.e ~= 900 then error("the sums") end
+    local list, e, s = ns.LedgerTotals(days, 20261203, 7)
+    if e ~= 900 or s ~= 750 or list[1].kind ~= "Quests" or list[2].kind ~= "Repairs" then error("the week's totals") end
+    local _, e1 = ns.LedgerTotals(days, 20261203, 1)
+    if e1 ~= 0 then error("today alone has nothing") end
+    local keep = ns.LEDGER_DAYS
+    ns.LEDGER_DAYS = 2
+    ns.LedgerAdd(days, 20261203, "Loot", 10)
+    ns.LEDGER_DAYS = keep
+    if days[20261201] or not days[20261202] or not days[20261203] then error("the oldest day goes first") end
+    local sale, rest = ns.LedgerSaleSplit(1000, 5000, 4200)
+    if sale ~= 800 or rest ~= 200 then error("sales split: " .. sale .. " " .. rest) end
+    sale, rest = ns.LedgerSaleSplit(1000, 0, 0)
+    if sale ~= 0 or rest ~= 1000 then error("no sales waiting: all mail") end
+    local lines = ns.LedgerLines(days, 20261203, 14)
+    if #lines < 6 then error("the ledger's lines: " .. #lines) end
+    if #ns.LedgerLines({}, 20261203, 14) ~= 1 then error("an empty ledger says so in one line") end
+    -- the recorder: a repair at a merchant, then a quest's reward
+    local T = ns.ledgerTest
+    if not T then error("the recorder did not start (goldLedger should be on)") end
+    local keepRoot, keepMoney, keepTime = ns.root.goldLedger, rawget(env, "GetMoney"), rawget(env, "GetTime")
+    local money, now = 10000, 100
+    env.GetMoney = function() return money end
+    env.GetTime = function() return now end
+    ns.root.goldLedger = nil
+    local ok, err = pcall(function()
+        T.Reset(10000)
+        for k in pairs(T.seen) do T.seen[k] = -100 end
+        T.open.merchant = true
+        T.seen.repair = now
+        money = 9000; T.Changed()
+        T.open.merchant = nil
+        now = 200; T.seen.quest = 199
+        money = 9500; T.Changed()
+        local d = ns.LedgerDays(false)
+        local today = d and d[ns.Today()]
+        if not today or not today.Repairs or today.Repairs.s ~= 1000 or not today.Quests or today.Quests.e ~= 500 then error("the repair and the quest were not noted") end
+        local db = ns.db.goldLedger
+        ns.db.goldLedger = false
+        money = 9400; T.Changed()
+        ns.db.goldLedger = db
+        if today.Quests.s ~= 0 or today.Other then error("off, nothing is noted") end
+    end)
+    ns.root.goldLedger, env.GetMoney, env.GetTime = keepRoot, keepMoney, keepTime
+    if not ok then error(err) end
+end)
+try("14.5: posting helper: price, how many and how long from the prices, the deposit warning, and why an auction expired", function()
+    if type(ns.GoldPostPlan) ~= "function" then error("no posting helper") end
+    local today = ns.Today()
+    local e = { price = 1000, day = today, hist = { [20261120] = 1500, [20261121] = 1500, [20261122] = 1500, [today] = 1000 }, listed = 40, listedDay = today }
+    local p = ns.GoldPostPlan({ entry = e, today = today, vendor = 10, have = 20 })
+    if not p or p.price ~= 999 or p.basis ~= "today" or p.quantity ~= 20 or p.keep ~= 0 or p.duration ~= 1 or p.hours ~= 12 then error("a busy market today") end
+    if #p.notes < 2 then error("cheap today and a busy market are both said") end
+    local thin = { price = 5000, day = today, listed = 2, listedDay = today }
+    p = ns.GoldPostPlan({ entry = thin, today = today, vendor = 10, have = 10 })
+    if p.quantity ~= 2 or p.keep ~= 8 or p.duration ~= 3 then error("a thin market: post as many as are listed, for two days") end
+    p = ns.GoldPostPlan({ entry = { price = 100, day = today }, today = today, vendor = 99, have = 1 })
+    if p.price ~= 100 or p.basis ~= "vendor" or #p.warn < 1 then error("a vendor pays as much: never under it, and said") end
+    p = ns.GoldPostPlan({ entry = { price = 1000, day = today, listed = 10, listedDay = today }, today = today, have = 5, deposit = 2000 })
+    if #p.warn < 1 then error("a deposit near the sale is warned of") end
+    local none, why = ns.GoldPostPlan({ today = today, have = 3 })
+    if none ~= nil or why ~= "no price" then error("no price, no plan") end
+    p = ns.GoldPostPlan({ today = today, have = 3, other = { price = 700, source = "TSM" } })
+    if not p or p.basis ~= "other" or p.duration ~= 3 then error("another add-on's price") end
+    local w = ns.GoldExpiredWhy({ price = 1000, day = today - 1, hours = 24 }, { price = 800, day = today }, today, 0)
+    if type(w) ~= "string" or not w:find("20") then error("undercut by 20%: " .. tostring(w)) end
+    w = ns.GoldExpiredWhy({ price = 3000, day = today, hours = 24 }, { price = 3500, day = today - 1, hist = { [1] = 2000, [2] = 2000, [3] = 2000 } }, today, 0)
+    if type(w) ~= "string" or not w:find("50") then error("priced 50% high: " .. tostring(w)) end
+    if type(ns.GoldExpiredWhy(nil, nil, today, 0)) ~= "string" then error("no record still says something") end
+    local posts = {}
+    if not ns.GoldPostNote(posts, 2589, 120, 24, 5, today) or posts[2589].price ~= 120 then error("a post noted") end
+    if ns.GoldPostNote(posts, 2590, 0, 24, 1, today) then error("a post with no price is not noted") end
+    if ns.postHelperTest then
+        local drawn = ns.postHelperTest.Draw(ns.GoldPostPlan({ entry = e, today = today, vendor = 10, have = 20 }), nil, nil)
+        if drawn ~= nil and (type(drawn) ~= "table" or #drawn < 3) then error("the panel's lines") end
+    end
+end)
+try("14.5: mail and expired auctions: letters sorted by kind, the gold waiting, letters leaving soon, and why each expired", function()
+    if type(ns.MailSummary) ~= "function" then error("no mail summary") end
+    local pats = { sold = ns.GamePattern("Auction successful: %s"), expired = ns.GamePattern("Auction expired: %s"), won = ns.GamePattern("Auction won: %s") }
+    local letters = {
+        { subject = "Auction successful: Linen Cloth", money = 500, canReply = false, daysLeft = 29 },
+        { subject = "Auction successful: Wool Cloth", money = 900, canReply = false, daysLeft = 29 },
+        { subject = "Auction expired: Copper Ore", hasItem = true, canReply = false, daysLeft = 2, itemID = 2770, count = 20 },
+        { subject = "Auction won: Silk Cloth", hasItem = true, canReply = false, daysLeft = 28 },
+        { subject = "hi", sender = "Lift", money = 100, canReply = true, daysLeft = 3 },
+        { subject = "buy", sender = "Szeth", hasItem = true, cod = 5000, canReply = true, daysLeft = 3 },
+    }
+    if ns.MailKind(letters[3], pats) ~= "expired" or select(2, ns.MailKind(letters[3], pats)) ~= "Copper Ore" then error("an expired auction and its item") end
+    local s = ns.MailSummary(letters, pats)
+    if #s.groups.sold ~= 2 or s.groups.sold[1].money ~= 900 or #s.groups.expired ~= 1 or #s.groups.player ~= 1 or #s.groups.cod ~= 1 then error("the kinds") end
+    if s.money ~= 1500 or s.cod ~= 5000 or s.soon ~= 1 or s.take ~= 5 then error("the sums: " .. s.money .. " " .. s.cod .. " " .. s.soon .. " " .. s.take) end
+    local asked = 0
+    local lines = ns.MailLines(s, function(l) asked = asked + 1; return "why " .. l.item end, 6)
+    if asked ~= 1 or #lines < 7 then error("the lines: " .. #lines) end
+    local found
+    for _, l in ipairs(lines) do if l.text:find("why Copper Ore", 1, true) then found = true end end
+    if not found then error("the expired auction's reason is shown") end
+    if #ns.MailLines(ns.MailSummary({}, pats), nil) ~= 1 then error("an empty mailbox in one line") end
 end)
 try("Delayed calls", function() runTimers(); fireEvent("PLAYER_ENTERING_WORLD"); runTimers() end)
 try("Preview off", function() ns:TogglePreview(true); if ns.previewing then error("preview stuck on") end end)

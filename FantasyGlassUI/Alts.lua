@@ -70,7 +70,7 @@ function ns:ForgetCharacter(key)
         -- recaps, keep their lines: they are about the past, and they trim themselves)
         local root = ns.root
         for _, store in ipairs({ "lifetime", "farming", "goldDays", "profCD", "timers", "runNow", "lastSession", "specSets", "chars",
-                                 "planner", "guideState", "plannerLevels" }) do
+                                 "planner", "guideState", "plannerLevels", "goldLedger" }) do
             if type(root[store]) == "table" then root[store][key] = nil end
         end
         if type(root.checklist) == "table" and type(root.checklist.done) == "table" then root.checklist.done[key] = nil end
