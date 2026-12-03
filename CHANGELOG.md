@@ -2,6 +2,11 @@
 
 The releases published on CurseForge. Each lists what changed since the release before it.
 
+## 14.0.3
+
+- Cast bar: the spell's name and time are dark on a pale accent fill, so they no longer vanish into the bar.
+- Confirmation boxes, such as destroying an item, are their normal size again. The theme's window decoration (the Celestial moon, orbit and stars) no longer counts when the game sizes a box to fit what it holds.
+
 ## 14.0.2
 
 - Bank: the + button for a new bank tab now opens the game's own bank window, where its Purchase button buys the tab. Buying it straight from our bank window was blocked by the game ("blocked from an action only available to the Blizzard UI").
