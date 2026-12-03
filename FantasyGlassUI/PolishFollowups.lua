@@ -159,7 +159,7 @@ ns:NewModule("bubbleTyping", function()
             for i, f in pairs(chips) do until_[i] = 0; f:Hide() end
             return
         end
-        if prefix ~= TYPING_PREFIX then return end
+        if not ns.Is(prefix, TYPING_PREFIX) then return end           -- (14.5: a hidden prefix is not ours)
         local typing = ns.TypingHeard(text)
         if typing == nil then return end
         local unit = ns.TypingUnitFor(sender, TypingRoster())

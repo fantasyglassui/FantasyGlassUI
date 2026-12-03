@@ -206,10 +206,8 @@ end
 -- words are the game's white and gold, so everything under it wears the "game" look (LightPanels.lua).
 local OURS, NOT_GAME = "FantasyGlass", { UIParent = true, WorldFrame = true }
 local function GameNamed(f)
-    local get = f.GetName
-    if not get then return false end
-    local ok, n = pcall(get, f)
-    return ok and type(n) == "string" and not NOT_GAME[n] and n:sub(1, #OURS) ~= OURS
+    local n = ns.SafeName(f)                        -- (14.5: a name the game hides in an encounter is no name here)
+    return n ~= nil and not NOT_GAME[n] and n:sub(1, #OURS) ~= OURS
 end
 local function FindLook(obj, memo, kept)
     local f, key, n, gi = obj, false, 0, nil

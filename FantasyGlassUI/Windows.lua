@@ -146,11 +146,11 @@ ns:NewModule("windows", function()
     -- and by size.
     local FULL = { CinematicFrame = true, MovieFrame = true, WorldMapFrame = false }
     function ns.FullScreenFrame(frame)
-        local okN, name = pcall(frame.GetName, frame)
-        if okN and type(name) == "string" and FULL[name] then return true end
+        local name = ns.SafeName(frame)                      -- (14.5: a hidden name is never used as a key)
+        if name and FULL[name] then return true end
         local okW, w = pcall(frame.GetWidth, frame)
         local okH, h = pcall(frame.GetHeight, frame)
-        local sw, sh = UIParent:GetWidth(), UIParent:GetHeight()
+        local sw, sh = ns.SafeSize(UIParent)                 -- (14.5)
         if okW and okH and type(w) == "number" and type(h) == "number" and not ns:IsSecret(w) and not ns:IsSecret(h)
             and type(sw) == "number" and sw > 0 and w >= sw * 0.9 and h >= sh * 0.9 then
             return true

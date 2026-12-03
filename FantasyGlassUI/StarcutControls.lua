@@ -792,7 +792,8 @@ local function TexName(t)
     return okT and Lower(file) or ""
 end
 function ns.TickIsRadio(f, checked, normal)
-    local okN, name = pcall(function() return f.GetName and f:GetName() end)
+    local name = ns.SafeName(f)                                 -- (14.5: nil when hidden)
+    local okN = name ~= nil
     if okN and Lower(name):find("radio", 1, true) then return true end
     return TexName(checked):find("radio", 1, true) ~= nil or TexName(normal):find("radio", 1, true) ~= nil
 end
