@@ -10016,6 +10016,8 @@ try("Threat meter: rows from the group, your row's colors, hidden when there is 
         error("row colors wrong") end
     if ns.previewing then ns:TogglePreview(true) end            -- (the preview shows its own sample rows)
     ns.db.threatHidden = nil                                     -- (the run of every command hid it)
+    local keepCompact = ns.db.threatCompact
+    ns.db.threatCompact = false                                  -- (14.5: the full meter here; compact is tested on its own)
     local realThreat = ns.ThreatOnTarget
     ns.ThreatOnTarget = function(_, most)
         if most ~= 5 then error("asked for " .. tostring(most) .. " rows, not 5") end
@@ -10029,6 +10031,7 @@ try("Threat meter: rows from the group, your row's colors, hidden when there is 
     t.Update()
     if rawget(t.frame, "inUse") == true then error("still shown with no target") end
     ns.ThreatOnTarget = realThreat
+    ns.db.threatCompact = keepCompact
 end)
 try("Farming: a session's loot, its value an hour, a reload, and the weekly recap", function()
     if type(ns.Farm) ~= "function" then error("no farming") end
