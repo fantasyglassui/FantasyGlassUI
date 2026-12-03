@@ -3558,6 +3558,7 @@ ns.helpLines = {
     { "/fgui guide plan [minutes]", "plan a route of quests for your level and follow it; with a number, a route that fits the time you can play" },
     { "/fgui plan", "the planner window: the route you follow, Keep my route, and every setting for what the planner plans (or its own minimap button)" },
     { "/fgui guide route", "change, move or take out the steps of the guide you are following" },
+    { "/fgui guide build <name>", "write a new guide step by step: a form for each step, and Here for where you stand" },   -- (14.5)
     { "/fgui guide duo [name]", "plan one route with a friend who has the add-on (/fgui guide duo off to stop)" },
     { "/fgui guide share", "your route as a plan code to copy, to read on the website's plan page" },
     { "/fgui guide keys", "the guide panel's menu, to use with the keyboard" },
