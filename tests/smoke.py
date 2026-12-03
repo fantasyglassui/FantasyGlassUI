@@ -34166,7 +34166,7 @@ try("13.5 C speed: slices keep to their budget", function()
         while (ns.plannerBusy or ns.plannerQueued) and n < 5000 do frame(); n = n + 1 end
         if ns.plannerBusy or ns.plannerQueued then error("the planner never finished") end
         if speedTimed then print(string.format("speed (%s): plannerSliceMax %.2f ms in %d frames (budget %s)", speedMode, tonumber(ns.plannerSliceMax) or -1, n, tostring(ns.PLANNER_BUDGET_MS))) end
-        if not (type(ns.plannerSliceMax) == "number" and ns.plannerSliceMax > 0 and (ns.plannerSliceMax <= 3 * ns.PLANNER_BUDGET_MS or not speedTimed)) then   -- (13.5 fix M5: the audits' code is slower)
+        if not (type(ns.plannerSliceMax) == "number" and ns.plannerSliceMax >= 0 and (ns.plannerSliceMax <= 3 * ns.PLANNER_BUDGET_MS or not speedTimed)) then   -- (13.5 fix M5: the audits' code is slower)
             error("the longest planner slice was " .. tostring(ns.plannerSliceMax) .. " ms; the budget is " .. ns.PLANNER_BUDGET_MS)
         end
         -- gold: one collect, a slice at a time
@@ -34180,7 +34180,8 @@ try("13.5 C speed: slices keep to their budget", function()
         end
         if not finished then error("the gold collect never finished") end
         if speedTimed then print(string.format("speed (%s): goldSliceMax %.2f ms in %d slices (budget %s)", speedMode, tonumber(ns.goldSliceMax) or -1, n, tostring(ns.GOLD_BUDGET_MS))) end
-        if not (type(ns.goldSliceMax) == "number" and ns.goldSliceMax > 0 and (ns.goldSliceMax <= 3 * ns.GOLD_BUDGET_MS or not speedTimed)) then
+        -- (>= 0: a quick slice can measure 0 where the clock ticks coarsely, as on Windows; it was still measured)
+        if not (type(ns.goldSliceMax) == "number" and ns.goldSliceMax >= 0 and (ns.goldSliceMax <= 3 * ns.GOLD_BUDGET_MS or not speedTimed)) then
             error("the longest gold slice was " .. tostring(ns.goldSliceMax) .. " ms; the budget is " .. ns.GOLD_BUDGET_MS)
         end
         -- 13.5.1: Plan ahead "Very far" (10 hubs), on a world with many hubs a map: the same slices, in a reasonable number of frames.
@@ -34225,7 +34226,7 @@ try("13.5 C speed: slices keep to their budget", function()
         -- (late in the run, with collection held, a slice's time wanders by a few ms for near as much as for very far:
         -- three budgets, or no more than near's own longest plus two budgets)
         local allowed = math.max(3 * ns.PLANNER_BUDGET_MS, near.rest + 2 * ns.PLANNER_BUDGET_MS)
-        if not (far.rest > 0 and (far.rest <= allowed or not speedTimed)) then
+        if not (far.rest >= 0 and (far.rest <= allowed or not speedTimed)) then
             error("very far: the longest planner slice after the first was " .. tostring(far.rest) .. " ms (near " .. tostring(near.rest) .. "); the budget is " .. ns.PLANNER_BUDGET_MS)
         end
         if farHubs < 8 or farHubs <= nearHubs then error("very far takes more hubs on the spread fixture: " .. farHubs .. " (near " .. nearHubs .. ")") end
