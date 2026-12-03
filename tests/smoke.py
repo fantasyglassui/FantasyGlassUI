@@ -39023,6 +39023,84 @@ try("14.5: words on a colored fill read at 4.5:1 on every theme (idea 22)", func
     if not ok then error(err) end
     if #bad > 0 then error("below 4.5:1: " .. table.concat(bad, ", ", 1, math.min(#bad, 12))) end
 end)
+try("14.5: the planner's pace per zone, and the overall pace while a zone has too few (idea 43)", function()
+    local rec = ns.PlannerCharRecord(true)
+    local keepZ, keepP = rec.zonePace, rec.pace
+    rec.zonePace = nil
+    local ok, err = pcall(function()
+        local q = { id = 1, ends = { { map = 1429, x = 1, y = 1 } }, objectives = { { kind = "other" } } }
+        if ns.PlannerQuestZone(q) ~= 1429 then error("the hand-in's zone") end
+        if ns.PlannerQuestZone({ starts = { { map = 1411 } } }) ~= 1411 then error("else where it starts") end
+        ns.PlannerRecordZonePace(1429, 2); ns.PlannerRecordZonePace(1429, 2)
+        if ns.PlannerZonePaces() ~= nil then error("two samples are too few") end
+        ns.PlannerRecordZonePace(1429, 2)
+        local zp = ns.PlannerZonePaces()
+        if not (zp and zp[1429] == 2) then error("three: the zone's own pace") end
+        if ns.PlannerPaceFor(q, { pace = 1.5, zonePace = zp }) ~= 2 then error("a quest in the zone: its pace") end
+        if ns.PlannerPaceFor({ ends = { { map = 1411 } } }, { pace = 1.5, zonePace = zp }) ~= 1.5 then error("another zone: the overall pace") end
+        if ns.PlannerPaceFor(q, {}) ~= 1 then error("nothing known: 1") end
+        local base = ns.PlannerQuestTime(q, { noAlts = true })
+        local t = ns.PlannerQuestTime(q, { pace = 1, zonePace = zp, noAlts = true })
+        if math.abs(t - base * 2) > 0.01 then error("the quest's time at its zone's pace") end
+        for i = 1, 45 do ns.PlannerRecordZonePace(5000 + i, 1) end
+        local n = 0
+        for _ in pairs(rec.zonePace) do n = n + 1 end
+        if n > 40 or not rec.zonePace[1429] then error("at most 40 zones, the fewest samples go first") end
+    end)
+    rec.zonePace, rec.pace = keepZ, keepP
+    if not ok then error(err) end
+end)
+try("14.5: records: the most gold made in an hour and the longest streak of days played (idea 104)", function()
+    local b = {}
+    if ns.LifetimeHourGold(b, 0, 100) ~= 100 then error("the first coin") end
+    if ns.LifetimeHourGold(b, 30, 50) ~= 150 or #b ~= 1 then error("one minute, one bucket") end
+    if ns.LifetimeHourGold(b, 1800, 10) ~= 160 then error("within the hour") end
+    if ns.LifetimeHourGold(b, 3600, 0) ~= 10 then error("an hour on, the first minute has gone") end
+    local me = {}
+    ns.LifetimeStreakDay(me, 100); ns.LifetimeStreakDay(me, 100); ns.LifetimeStreakDay(me, 101)
+    local s, best = ns.LifetimeStreakDay(me, 102)
+    if s ~= 3 or best ~= 3 then error("three days in a row: " .. tostring(s)) end
+    s, best = ns.LifetimeStreakDay(me, 110)
+    if s ~= 1 or best ~= 3 then error("a gap starts again, the best stays") end
+    local rows = ns.LifetimeRecords({ a = { bestHourGold = 500, bestStreak = 2 }, b = { bestHourGold = 900, bestStreak = 7 } }, "a")
+    if rows[1][1] ~= "bestHourGold" or rows[1][2] ~= 500 or rows[1][3] ~= 900 or rows[2][2] ~= 2 or rows[2][3] ~= 7 then error("this character, and the best of all") end
+end)
+try("14.5: which of your characters is closest to a goal (idea 118)", function()
+    local alts = { ["A-R"] = { name = "Ann", level = 52, xpPct = 87 },
+                   ["B-R"] = { name = "Bo", level = 58, xpPct = 10, professions = { { name = "Mining", skill = 150, max = 225 } } },
+                   ["C-R"] = { name = "Cy" } }
+    local list = ns.GoalAltsClosest({ kind = "level", need = 60 }, alts, "A-R")
+    if #list ~= 2 or list[1].name ~= "Bo" or not list[2].current then error("closest first; one with no level left out") end
+    local done, label = ns.GoalAltsProgress({ kind = "level", need = 60 }, alts["A-R"])
+    if math.abs(done - 52.87 / 60) > 0.001 or label ~= "52 (87%)" then error("the level with its experience: " .. tostring(label)) end
+    if ns.GoalAltsProgress({ kind = "level", need = 50 }, alts["A-R"]) ~= 1 then error("past the level: done") end
+    local p = ns.GoalAltsClosest({ kind = "prof", prof = "mining", need = 300 }, alts, "A-R")
+    if #p ~= 1 or p[1].done ~= 0.5 then error("a profession, on the one who has it") end
+    if ns.GoalAltsProgress({ kind = "gold", need = 10 }, alts["A-R"]) ~= nil then error("gold counts all characters together: nothing per character") end
+end)
+try("14.5: /fgui ask says where the nearest place is, and leaves questions about settings to the search (idea 124)", function()
+    local function kind(s) local q = ns.AskPlaceQuery(s); return q and q.kind, q and q.arg end
+    if kind("where is the nearest innkeeper?") ~= "innkeeper" then error("innkeeper") end
+    if kind("where do I train") ~= "classTrainer" then error("train") end
+    if kind("nearest flight master") ~= "flight" then error("flight master") end
+    if kind("where can I repair") ~= "repair" then error("repairs") end
+    local k, arg = kind("where is the mining trainer")
+    if k ~= "professionTrainer" or arg ~= 186 then error("a profession's trainer") end
+    for _, s in ipairs({ "how do I move the bars", "where is the mail setting", "mail", "where are my bags", "" }) do
+        if ns.AskPlaceQuery(s) ~= nil then error("not about a place: " .. s) end
+    end
+    local keep = ns.PlannerWorldPos
+    ns.PlannerWorldPos = function(map, x, y) if map == 9 then return nil end return map == 1 and 1 or 2, x * 10, y * 10 end
+    local ok, err = pcall(function()
+        local list = { { name = "Far", map = 1, x = 50, y = 50 }, { name = "Near", map = 1, x = 11, y = 10 }, { name = "Other", map = 2, x = 10, y = 10 },
+                       { name = "Mid", map = 1, x = 20, y = 10 }, { name = "Fourth", map = 1, x = 30, y = 10 } }
+        local near = ns.AskPlaceNearest(list, { map = 1, x = 10, y = 10 })
+        if #near ~= 3 or near[1].place.name ~= "Near" or near[2].place.name ~= "Mid" or math.abs(near[1].yards - 10) > 0.01 then error("the nearest three on your continent") end
+        if ns.AskPlaceNearest(list, { map = 9, x = 1, y = 1 }) ~= nil then error("where you are can't be placed: nil") end
+    end)
+    ns.PlannerWorldPos = keep
+    if not ok then error(err) end
+end)
 -- (14.5) An encounter, in the SECRET pass: the game's frames hide their colors, draw layers, names, sizes and points,
 -- and chat hides who spoke and what (a boss's yell). Every script and hook once more, chat events and filters with
 -- hidden senders, and a game window skinned: any error here is a line a player would meet in a boss fight.

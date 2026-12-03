@@ -321,6 +321,11 @@ function ns:PlannerCatchUp(away, since)
     level = okL and Num(level) or 1
     local pace = ns.PlannerPace and ns.PlannerPace() or 1
     lines[#lines + 1] = { left = format(ns:Tr("Level %d, pace %.1f× the estimate"), level, pace) }
+    local zp = ns.PlannerZonePaces and ns.PlannerZonePaces()          -- (14.5) your own pace in the zone you are in, once it is known
+    local hereMap = ns.GuideHere and select(1, ns.GuideHere())
+    if type(zp) == "table" and tonumber(hereMap) and tonumber(zp[tonumber(hereMap)]) then
+        lines[#lines + 1] = { left = format(ns:Tr("In this zone, pace %.1f× the estimate"), zp[tonumber(hereMap)]) }
+    end
     local before, shown = VersionNumber(since), 0
     for i, entry in ipairs(type(ns.whatsNew) == "table" and ns.whatsNew or {}) do
         local newer = since == nil and i == 1 or (since ~= nil and VersionNumber(entry[1]) > before)

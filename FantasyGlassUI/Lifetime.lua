@@ -101,6 +101,65 @@ function ns.LifetimePlayed(total)
     Mine().played = total
 end
 
+------------------------------------------------------------------------------------------
+-- Records (14.5, idea 104): beside the best run times, the most gold made in an hour and the longest
+-- streak of days played in a row. The hour slides: gold made in the last 60 minutes, kept a minute at
+-- a time in memory (a /reload starts the hour afresh); the best is saved. Gold that came by mail or trade
+-- (from another of your characters, say) is not counted for the hour.
+------------------------------------------------------------------------------------------
+-- The gold made in the hour up to `now`, after adding `amount` (copper) to the minute it falls in.
+function ns.LifetimeHourGold(buckets, now, amount)
+    local minute = math.floor((tonumber(now) or 0) / 60)
+    local last = buckets[#buckets]
+    if (tonumber(amount) or 0) > 0 then
+        if last and last.m == minute then last.c = last.c + amount else buckets[#buckets + 1] = { m = minute, c = amount } end
+    end
+    while buckets[1] and buckets[1].m <= minute - 60 do table.remove(buckets, 1) end
+    local sum = 0
+    for _, b in ipairs(buckets) do sum = sum + b.c end
+    return sum
+end
+-- A day played: the streak goes on from yesterday, holds on the same day, and starts again after a gap.
+-- `day` is a day number (days since 1970 in your own time). Returns the streak now and the best.
+function ns.LifetimeStreakDay(me, day)
+    day = tonumber(day)
+    if not day then return tonumber(me.streak) or 0, tonumber(me.bestStreak) or 0 end
+    local last = tonumber(me.streakDay)
+    if last == day then
+        -- (the same day: nothing changes)
+    elseif last == day - 1 then me.streak = (tonumber(me.streak) or 0) + 1
+    else me.streak = 1 end
+    me.streakDay = day
+    if (tonumber(me.bestStreak) or 0) < me.streak then me.bestStreak = me.streak end
+    return me.streak, me.bestStreak
+end
+local function Today()
+    local okT, t = pcall(date, "*t")
+    if not okT or type(t) ~= "table" then return nil end
+    local okD, at = pcall(time, { year = t.year, month = t.month, day = t.day, hour = 12 })
+    return okD and type(at) == "number" and math.floor(at / 86400) or nil
+end
+-- The records: { label, this character, all characters, kind } (the best of any character for all).
+function ns.LifetimeRecords(store, me)
+    local mine = type(store[me]) == "table" and store[me] or {}
+    local out = {}
+    for _, k in ipairs({ "bestHourGold", "bestStreak" }) do
+        local best = 0
+        for _, c in pairs(store) do if type(c) == "table" and (tonumber(c[k]) or 0) > best then best = tonumber(c[k]) end end
+        out[#out + 1] = { k, tonumber(mine[k]) or 0, best }
+    end
+    return out
+end
+local hour = {}                                              -- (the last hour's gold, a minute at a time)
+local handing, handUntil = 0, 0                              -- (open mail and trade windows, and a moment after: their gold is not made)
+local function Uptime() local ok, t = pcall(GetTime); return (ok and type(t) == "number" and not Secret(t)) and t or 0 end
+function ns.LifetimeHourCount(amount, now)
+    if handing > 0 or Uptime() < handUntil then return end
+    local me = Mine()
+    local sum = ns.LifetimeHourGold(hour, now or (time and time()) or 0, amount)
+    if sum > (tonumber(me.bestHourGold) or 0) then me.bestHourGold = sum end
+end
+
 -- The rows: { label, this character, all characters } as numbers (or nil), and the earliest "since".
 function ns.LifetimeRows(store, me, runs, farm)
     local function Sum(k)
@@ -139,6 +198,7 @@ local LABELS = {
     played = "Time played", levels = "Levels gained", quests = "Quests done", kills = "Kills", deaths = "Deaths",
     goldMade = "Gold made", goldSpent = "Gold spent", looted = "Items looted", bosses = "Bosses killed",
     runs = "Dungeon and raid runs", farmed = "Time farming",
+    bestHourGold = "Most gold made in an hour", bestStreak = "Longest streak of days played",   -- (14.5)
 }
 local function Hours(secs)
     secs = math.floor(tonumber(secs) or 0)
@@ -150,7 +210,8 @@ end
 local function Show(k, v)
     if v == nil then return "-" end
     if k == "played" or k == "farmed" then return Hours(v) end
-    if k == "goldMade" or k == "goldSpent" then return ns:Coins(math.floor(v / 10000) * 10000) end
+    if k == "goldMade" or k == "goldSpent" or k == "bestHourGold" then return ns:Coins(math.floor(v / 10000) * 10000) end
+    if k == "bestStreak" then return format(ns:TrN(v, "%d day", "%d days"), v) end
     return BreakUpLargeNumbers and BreakUpLargeNumbers(v) or tostring(v)
 end
 
@@ -171,6 +232,16 @@ function ns:ShowLifetime()
             if i > 8 then break end
             if p.best then lines[#lines + 1] = { left = "    " .. p.instance, right = ns.RunClock(ns.RunLength(p.best)), click = function() ns:ShowRuns() end } end
         end
+    end
+    -- (14.5) records: the most gold in an hour, the longest streak of days played (with this one's streak now)
+    lines[#lines + 1] = { left = " " }
+    lines[#lines + 1] = { left = ns:AccentHex() .. ns:Tr("Records") .. "|r" }
+    for _, r in ipairs(ns.LifetimeRecords(Store(), ns:CharKey())) do
+        lines[#lines + 1] = { left = "    " .. ns:Tr(LABELS[r[1]] or r[1]), right = Show(r[1], r[2]) .. "  |cff9aa4b4/|r  " .. Show(r[1], r[3]) }
+    end
+    local me = Store()[ns:CharKey()]
+    if type(me) == "table" and (tonumber(me.streak) or 0) > 1 and tonumber(me.streakDay) == Today() then
+        lines[#lines + 1] = { left = "    " .. format(ns:Tr("Played %s in a row now"), Show("bestStreak", me.streak)) }
     end
     -- level times (the planner's play clock)
     if ns.PlannerLevelLines then
@@ -199,6 +270,7 @@ end
 
 ns:NewModule("lifetimeStats", function()
     local me = Mine()                                          -- (so "since" starts today for this character)
+    ns.LifetimeStreakDay(me, Today())                          -- (14.5) a day played, for the streak
     -- bosses and runs already in the log when milestones began are counted as seen, not celebrated
     if me.seen_bosses == nil then
         me.seen_bosses, me.seen_runs = LogCounts(type(ns.root) == "table" and ns.root or {}, ns:CharKey())
@@ -207,8 +279,17 @@ ns:NewModule("lifetimeStats", function()
         LOOT_ITEM_PUSHED_SELF_MULTIPLE or "You receive item: %sx%d.", LOOT_ITEM_PUSHED_SELF or "You receive item: %s." })
     local lastMoney
     local ev = CreateFrame("Frame")
-    for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_MONEY", "CHAT_MSG_LOOT", "ENCOUNTER_END", "ZONE_CHANGED_NEW_AREA" }) do pcall(ev.RegisterEvent, ev, e) end
+    for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_MONEY", "CHAT_MSG_LOOT", "ENCOUNTER_END", "ZONE_CHANGED_NEW_AREA",
+                         "MAIL_SHOW", "MAIL_CLOSED", "TRADE_SHOW", "TRADE_CLOSED" }) do pcall(ev.RegisterEvent, ev, e) end
+    local open = {}                                            -- (14.5) mail and trade windows open now
     ev:SetScript("OnEvent", ns:Guard("Lifetime stats", function(_, event, msg)
+        if event == "MAIL_SHOW" or event == "TRADE_SHOW" or event == "MAIL_CLOSED" or event == "TRADE_CLOSED" then
+            open[event:sub(1, 4)] = (event == "MAIL_SHOW" or event == "TRADE_SHOW") or nil
+            handing = (open.MAIL and 1 or 0) + (open.TRAD and 1 or 0)
+            if handing == 0 then handUntil = Uptime() + 3 end   -- (a trade's gold can come just after its window closes)
+            return
+        end
+        if event == "PLAYER_ENTERING_WORLD" then ns.LifetimeStreakDay(Mine(), Today()) end   -- (14.5: past midnight, a new day)
         if event == "ENCOUNTER_END" or event == "ZONE_CHANGED_NEW_AREA" then
             ns:After(2, function() pcall(CheckLog) end)           -- (after the run log has written it down)
             return
@@ -223,7 +304,7 @@ ns:NewModule("lifetimeStats", function()
         if not ok or type(m) ~= "number" or Secret(m) then return end
         if event == "PLAYER_MONEY" and lastMoney then
             local d = m - lastMoney
-            if d > 0 then ns.LifetimeCount("goldMade", d) elseif d < 0 then ns.LifetimeCount("goldSpent", -d) end
+            if d > 0 then ns.LifetimeCount("goldMade", d); ns.LifetimeHourCount(d) elseif d < 0 then ns.LifetimeCount("goldSpent", -d) end
         end
         lastMoney = m
     end))

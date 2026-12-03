@@ -55,6 +55,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui buttons` | A copyable list of the buttons gathered into the Add-ons panel and how the game is drawing each |
 | `/fgui bars` | Open Frames and bars › Action bars (each action bar's own settings) |
 | `/fgui ask <question>` | Ask the guide where something is: `/fgui ask how do I move the bars` |
+| `/fgui ask where is the nearest <place>` | The nearest innkeeper, flight master, class or profession trainer, vendor, repairs or mailbox, and the arrow points to it: `/fgui ask where do I train`, `/fgui ask nearest mining trainer` |
 | `/fgui clickcast` | Open Frames and bars › Raid frames, where click casting is |
 | `/fgui combat` | Open Combat (the cooldown tracker, alerts, timers, meters) |
 | `/fgui memory` | How much memory the add-on is using, and whether the options have been loaded |

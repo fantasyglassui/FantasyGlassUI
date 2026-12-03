@@ -3593,6 +3593,7 @@ ns.helpLines = {
     { "/fgui tour", "the short tour of the interface" },
     { "/fgui whatsthis", "point at any panel to see which feature made it" },
     { "/fgui ask <question>", "ask the guide where something is, in a few words" },
+    { "/fgui ask where is the nearest <place>", "the nearest innkeeper, flight master, trainer, vendor, repairs or mailbox, with the arrow on it" },
     { "/fgui demo", "fill the screen with samples, to see everything at once" },
     { "/fgui clean", "hide the interface for a few seconds (for screenshots)" },
     { "/fgui quiet", "quiet mode: no chat, names or info bar, for screenshots and streaming (again to undo)" },
@@ -3904,7 +3905,10 @@ ns.toolCommands = {
         if not ns.ButtonBagLines then ns:Print("The minimap button collector is switched off."); return end
         ns:ShowTextWindow("Minimap buttons", table.concat(ns:ButtonBagLines(), "\n"))
     end,
-    ask = function(t) if ns:LoadOptions() and ns.GuidePrint then ns:GuidePrint(t) end end,
+    ask = function(t)
+        if ns.AskPlace and ns:AskPlace(t) then return end      -- (14.5) "where is the nearest innkeeper": AskPlaces145.lua
+        if ns:LoadOptions() and ns.GuidePrint then ns:GuidePrint(t) end
+    end,
 }
 -- Runs one of them if `msg` starts with its word. Returns true when it did.
 function ns:ToolCommand(msg, raw)
