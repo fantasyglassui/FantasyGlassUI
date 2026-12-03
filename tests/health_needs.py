@@ -59,9 +59,15 @@ BLOCK = re.compile(r"\b(function|do|if|repeat|end|until)\b")
 MODULE = re.compile(r'ns:NewModule\(\s*"([^"\n]*)"\s*,\s*(?=function\b)')       # (in the blanked code: the key is read from the source)
 
 
+KEYS = {}
+
+
 def module_spans(path):
     """[(first line, last line, key)] of each module's own function in a file (comments and strings blanked)."""
-    code, src = forever_audit.code[ROOT + path], forever_audit.src[ROOT + path]
+    if not KEYS:                                       # (the audit's own keys: their separators are the system's)
+        KEYS.update((forever_audit.rel(k), k) for k in forever_audit.code)
+    full = KEYS[path]
+    code, src = forever_audit.code[full], forever_audit.src[full]
     spans = []
     for m in MODULE.finditer(code):
         key = src[m.start(1):m.end(1)]
