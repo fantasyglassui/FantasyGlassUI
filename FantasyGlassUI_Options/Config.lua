@@ -702,6 +702,31 @@ local function Build()
         end
     end)
 
+    -- (14.5, idea 240: a first look at a controller) With "Move through the settings with the keyboard" on, a
+    -- game pad's buttons do what the keys do while this window is open: the pad's arrows move, A uses, the
+    -- shoulders change section, B closes. Never in a fight (the window lets go of the pad as it does the keys).
+    O.PAD_KEYS = { PADDUP = "UP", PADDDOWN = "DOWN", PADDLEFT = "LEFT", PADDRIGHT = "RIGHT", PAD1 = "ENTER",
+                   PADRSHOULDER = "PAGEDOWN", PADLSHOULDER = "PAGEUP" }
+    function O.PadPress(button)
+        if not (ns.db and ns.db.keyNav) then return false end
+        if button == "PAD2" then O.frame:Hide(); return true end
+        local key = O.PAD_KEYS[button]
+        return key and O.KeyPress(key) or false
+    end
+    if O.frame.EnableGamePadButton then
+        local function Pad(on)
+            on = on and ns.db and ns.db.keyNav and not (InCombatLockdown and InCombatLockdown()) and O.frame:IsShown()
+            pcall(O.frame.EnableGamePadButton, O.frame, on and true or false)
+        end
+        pcall(O.frame.SetScript, O.frame, "OnGamePadButtonDown", function(_, button)
+            if InCombatLockdown and InCombatLockdown() then Pad(false); return end
+            O.PadPress(button)
+        end)
+        O.frame:HookScript("OnShow", function() Pad(true) end)
+        O.frame:HookScript("OnHide", function() Pad(false) end)
+        O.frame:HookScript("OnEvent", function(_, event) Pad(event == "PLAYER_REGEN_ENABLED") end)
+    end
+
     -- Drag the corner to make the window bigger or smaller; the size is kept.
     if O.frame.SetResizable then O.frame:SetResizable(true) end
     O.frame:SetResizeBounds(MIN_W, 600, 1600, 1200)

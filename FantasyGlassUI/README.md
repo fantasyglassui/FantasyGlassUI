@@ -118,7 +118,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui strings` | Every label shown so far, laid out for translating (see Translating) |
 | `/fgui tree` | How the window under your mouse is built, as copyable text (`/fgui tree FrameName` by name, `/fgui tree target` for your target's nameplate) |
 | `/fgui profiles` | Open Layout and profiles › Profiles |
-| `/fgui access` | Open Accessibility (`copy`: all its settings as one line to share; `paste`: take one) |
+| `/fgui access` | Open Accessibility (`copy`: all its settings as one line to share; `paste`: take one; `check`: settings that may help, also `/fgui support access`) |
 | `/fgui read` | Read aloud the tooltip under the mouse, the quest you are reading, or the last whisper |
 | `/fgui keys left \| numpad \| back` | Keys for one hand (round W, A, S and D, or the number pad); `back` puts your keys as they were |
 | `/fgui contrast` | The high-contrast theme of the family you use |

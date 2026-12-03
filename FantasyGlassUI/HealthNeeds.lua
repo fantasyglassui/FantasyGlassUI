@@ -460,7 +460,7 @@ ns.HEALTH_NEEDS = {
         174, 175, 306, 634,
     },
     ["playerCast"] = { label = "Player cast bar",
-        306, 475, 572, 573,
+        306, 475, 572, 573, 635,
     },
     ["playerNotes"] = { label = "Notes on players",
         323, 346, 348, 492, 510, 605, 610,

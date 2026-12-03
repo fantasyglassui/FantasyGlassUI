@@ -1918,6 +1918,10 @@ local function CreateUnit(key, unit, w, h, opt)
     ns.PlainText(f.name)
     if anchor == layer then f.name:SetPoint("LEFT", layer, "LEFT", ax, 0) else f.name:SetPoint("LEFT", anchor, "RIGHT", ax, 0) end
     f.name:SetPoint("RIGHT", f.ppctInline and f.ppct or f.pct, "LEFT", -6, 0)      -- the name gives way to whatever is at its right
+    if ns.FillWords then                                     -- (14.5) the words read on any bar color: a pale class or energy bar too (AccessMore145.lua)
+        ns.FillWords(f.health, { f.pct, { fs = f.name, skip = function() return rawget(f.name, "suiOverWorld") end } })
+        if f.power and f.ppct then ns.FillWords(f.power, { { fs = f.ppct, firm = true, skip = function() return f.ppctInline end } }) end
+    end
 
     f.raidIcon = layer:CreateTexture(nil, "OVERLAY")
     f.raidIcon:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
@@ -1961,6 +1965,7 @@ local function CreateUnit(key, unit, w, h, opt)
         ns.PlainText(bar.text)
         bar.text:SetPoint("LEFT", 4, 0)
         bar.text:SetPoint("RIGHT", -4, 0)
+        if ns.FillWords then ns.FillWords(bar, { bar.text }) end      -- (14.5) readable on an orange or pale accent cast
         bar:Hide()
         bar:SetScript("OnUpdate", ns:Guard("Cast bars", function(self)
             if self.preview then                       -- sample cast that loops while previewing

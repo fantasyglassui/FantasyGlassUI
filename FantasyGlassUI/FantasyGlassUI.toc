@@ -100,6 +100,7 @@ SpeechNotes.lua
 BubbleNotesExtra.lua
 Captions.lua
 Access.lua
+AccessMore145.lua
 WindowKeys.lua
 ClassBar.lua
 BarExtras.lua
@@ -201,5 +202,6 @@ ReleaseDiagnostics.lua
 IntegrationServices.lua
 
 FinalIntegration.lua
+PerfMore145.lua
 
 CommandRegistry.lua

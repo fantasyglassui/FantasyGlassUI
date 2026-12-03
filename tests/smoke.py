@@ -7078,7 +7078,7 @@ try("12.1: accessibility", function()
     if (ns:AccessImport(line) or 0) < 4 or not ns.db.colorblind or ns.db.colorVision ~= "none" or ns.db.fontScale ~= 140 or ns.db.theme ~= "FCONTRAST" then error("taking a shared line") end
     if ns:AccessParse("hello") or ns:AccessParse("FGUI-ACCESS:1;nothing=1") or ns:AccessParse("FGUI-ACCESS:1;theme=SMOKE") then error("a bad line is refused") end
     local only = ns:AccessParse("FGUI-ACCESS:1;fontScale=999;profile=1")
-    if not only or only.fontScale ~= 150 or only.profile ~= nil then error("only accessibility settings travel, within their bounds") end
+    if not only or only.fontScale ~= 175 or only.profile ~= nil then error("only accessibility settings travel, within their bounds") end      -- (14.5: text up to 175%)
     -- the settings: a category of its own, and the keyboard
     ns:ToggleConfig("access")
     local O, page = ns.optUI, ns.featuresPage
@@ -37415,6 +37415,107 @@ try("13.5.1: Show the chat buttons: off silences them, on gives them back, both 
     if not ok then error(err, 0) end
 end)
 -- 13.5.1 chat buttons tests: end
+-- 14.5 accessibility and speed (agent-access) tests: start
+try("14.5: words on a fill: the contrast check, the pick, and painting a font string", function()
+    local function near(a, b) return type(a) == "number" and math.abs(a - b) < 0.05 end
+    if not near(ns.ContrastRatio(0, 0, 0, 1, 1, 1), 21) or not near(ns.ContrastRatio(1, 1, 1, 1, 1, 1), 1) then error("contrast ratios") end
+    if ns.FillWordsPick(1, 1, 1, 1, 1, 1, false) ~= "halo" then error("white words on a white bar that may be empty: an outline") end
+    if ns.FillWordsPick(1, 1, 1, 1, 1, 1, true) ~= "dark" then error("white words always on a white fill: dark") end
+    if ns.FillWordsPick(0.1, 0.1, 0.5, 1, 1, 1, false) ~= "plain" then error("white on dark blue stays") end
+    if ns.FillWordsPick(1, 1, 1, nil, nil, nil) ~= "plain" then error("no words color: left alone") end
+    local fs = { SetTextColor = function(self, r, g, b) rawset(self, "c", { r, g, b }) end, SetShadowColor = function(self, r, g, b, a) rawset(self, "sh", { r, g, b, a }) end }
+    local e = { fs = fs, white = true }
+    if ns.FillWordsPaint(e, 0.95, 0.95, 0.9, false) ~= "halo" or rawget(fs, "suiHalo") ~= true or rawget(fs, "c")[1] ~= 1 or rawget(fs, "sh")[1] ~= 0 then error("a pale fill: white words with an outline") end
+    if ns.FillWordsPaint(e, 0.1, 0.1, 0.1, false) ~= "plain" or rawget(fs, "suiHalo") ~= nil then error("a dark fill: the outline goes") end
+    local away = false
+    local e2 = { fs = fs, white = true, skip = function() return away end }
+    away = true
+    if ns.FillWordsPaint(e2, 1, 1, 1, false) ~= nil or rawget(fs, "suiFillPick") ~= nil then error("words that are elsewhere are left alone") end
+    if ns.FillWords(nil, {}) ~= false then error("no bar") end
+end)
+try("14.5: bigger hit areas, hold to confirm, the larger text steps", function()
+    local x, y = ns.HitPad(14, 14, true)
+    if x ~= 6 or y ~= 6 then error("a 14 x 14 button: 6 more each side, got " .. tostring(x) .. " " .. tostring(y)) end
+    x, y = ns.HitPad(100, 24, true)
+    if x ~= 0 or y ~= 2 then error("a 100 x 24 button: 2 more above and below") end
+    x, y = ns.HitPad(14, 14, false)
+    if x ~= 0 or y ~= 0 then error("switched off: nothing") end
+    if not ns.HoldLongEnough(10, 11.2) or ns.HoldLongEnough(10, 10.3) or ns.HoldLongEnough(nil, 11) then error("hold long enough") end
+    local keep = { ns.db.fontScale, ns.db.largerText, ns.db.largerTextSize, ns.db.fontScaleBefore }
+    local ok, err = pcall(function()
+        ns.db.fontScale, ns.db.largerText, ns.db.largerTextSize, ns.db.fontScaleBefore = 100, true, 175, nil
+        ns:ApplyLargerText()
+        if ns.db.fontScale ~= 175 or math.abs((ns.fontScale or 0) - 1.75) > 1e-6 then error("175%: " .. tostring(ns.db.fontScale) .. " " .. tostring(ns.fontScale)) end
+        ns.db.largerTextSize = 150; ns:ApplyLargerText()
+        if ns.db.fontScale ~= 150 then error("a smaller step: " .. tostring(ns.db.fontScale)) end
+        ns.db.largerText = false; ns:ApplyLargerText()
+        if ns.db.fontScale ~= 100 or ns.db.fontScaleBefore ~= nil then error("off: your own size back") end
+        ns.db.largerTextSize = 999
+        if ns.LargerTextSize() ~= 125 then error("a size not offered: 125") end
+    end)
+    ns.db.fontScale, ns.db.largerText, ns.db.largerTextSize, ns.db.fontScaleBefore = keep[1], keep[2], keep[3], keep[4]
+    ns:Retheme()
+    if not ok then error(err, 0) end
+end)
+try("14.5: the calm screen and the light preset, each with a way back", function()
+    for _, set in ipairs({ ns.CALM_SCREEN, ns.LIGHT_PRESET }) do
+        for k in pairs(set) do if ns.defaults[k] == nil then error("not a setting: " .. k) end end
+    end
+    local db = { reduceMotion = false, stillSky = true, smoothBars = true }
+    local state, changed = ns.PresetToggle(db, "calm")
+    if state ~= "on" or db.reduceMotion ~= true or db.safeFlash ~= true or not ns.PresetOn(db, "calm") or #changed == 0 then error("calm on") end
+    local state2 = ns.PresetToggle(db, "light")
+    if state2 ~= "on" or db.smoothBars ~= false then error("light on") end
+    state2 = ns.PresetToggle(db, "light")
+    if state2 ~= "off" or db.smoothBars ~= true then error("light off: gliding bars back") end
+    state = ns.PresetToggle(db, "calm")
+    if state ~= "off" or db.reduceMotion ~= false or db.stillSky ~= true or ns.PresetOn(db, "calm") then error("calm off: as it was") end
+    if ns.PresetToggle(db, "nothing") ~= nil then error("no such preset") end
+end)
+try("14.5: color vision side by side, the reading voice, the accessibility check, saying a setting", function()
+    local rows = ns.ColorVisionRows()
+    if #rows ~= 4 or rows[1].key ~= "off" or not rows[2].text:find("|T", 1, true) then error("four lines of swatches") end
+    local list = { { id = 3, name = "Anna" }, { id = 7, name = "Ben" } }
+    local v, i = ns.PickVoice(list, "Ben")
+    if v.id ~= 7 or i ~= 2 then error("the voice chosen") end
+    v, i = ns.PickVoice(list, "Gone")
+    if v.id ~= 3 or i ~= 1 then error("a voice no longer there: the first") end
+    if ns.PickVoice({}, "x") ~= nil then error("no voices") end
+    local s = ns.AccessSuggestions({ fontScale = 90, fontStyle = "DYSLEXIC", reduceMotion = true }, { colorblind = true, tts = true, uiScale = 0.6 })
+    local got = {}
+    for _, item in ipairs(s) do got[item.key] = true end
+    for _, k in ipairs({ "colorblind", "readDialog", "fontScale", "largerText", "combatTextFont", "stillSky" }) do
+        if not got[k] then error("suggested: " .. k) end
+    end
+    if #ns.AccessSuggestions({ colorblind = true }, { colorblind = true }) ~= 0 then error("nothing to suggest") end
+    if ns.FocusSpeech("Calm mode", "on") ~= "Calm mode: on" or ns.FocusSpeech("Calm screen") ~= "Calm screen" then error("what is said") end
+    ns:LoadOptions()
+    local seen = {}
+    for _, cat in ipairs(ns.settingsCategories) do
+        for _, sec in ipairs(cat.sections or {}) do
+            for _, name in ipairs(sec.rows or {}) do seen[name] = (seen[name] or 0) + 1 end
+        end
+    end
+    for _, k in ipairs({ "largerTextSize", "colorVisionShow", "speakVoice", "calmScreen", "keyNavSay", "bigHitAreas", "holdConfirm", "accessCheck", "lightPreset", "autoCompact" }) do
+        if not ns.settingRows[k] then error("no row: " .. k) end
+        if seen[k] ~= 1 then error("placed once: " .. k .. " " .. tostring(seen[k])) end
+    end
+end)
+try("14.5: speed: a budget per feature, the startup line, old records summarized", function()
+    local rows = { { label = "A", perSec = 0.9 }, { label = "B", perSec = 0.2 }, { label = "C", perSec = 0.6 } }
+    local over = ns.PerfOverBudget(rows, 0.5)
+    if #over ~= 2 or over[1] ~= "A" or over[2] ~= "C" then error("over the budget: A and C") end
+    local sum = ns.StartupSummary({ a = { ms = 4 }, b = { ms = 10 }, c = { ms = 1 } })
+    if not sum or sum.ms ~= 15 or sum.count ~= 3 or sum.worst ~= "b" then error("the startup summary") end
+    if ns.StartupSummary({}) ~= nil then error("nothing measured") end
+    if ns.AutoCompactKeep(29, 30) ~= nil or ns.AutoCompactKeep(30, 30) ~= 23 or ns.AutoCompactKeep(5, 5) ~= nil then error("when to summarize, and how many to keep") end
+    local keepOn = ns.db.autoCompact
+    ns.db.autoCompact = false
+    local r = ns:AutoCompact(0)
+    ns.db.autoCompact = keepOn
+    if r ~= nil then error("switched off: nothing") end
+end)
+-- 14.5 accessibility and speed (agent-access) tests: end
 try("14.0: Tools › Commands: the directory in the settings window, favorites first, recents only when asked, a click prepares and never runs", function()
     local C = ns.commandRegistry
     if not C or type(ns.FeatureExtras.commandDirectory) ~= "function" then error("no Commands page") end
