@@ -1,4 +1,5 @@
 local _, ns = ...
+local Secret = function(v) return ns:IsSecret(v) end
 
 ------------------------------------------------------------------------------------------
 -- Timers: /fgui timer 5m bread puts a small countdown bar on screen and tells you when it ends.
@@ -138,6 +139,7 @@ end
 function ns:TimerDone(t)
     Layout()
     Store()
+    if t.quiet then return end                                -- (14.5: a pull countdown ends with the game's own sound)
     local label = t.label ~= "" and t.label or ns:Tr("Timer")
     ns:Print("Timer finished: %s", label)
     if PlaySound and SOUNDKIT then pcall(PlaySound, SOUNDKIT.ALARM_CLOCK_WARNING_3 or SOUNDKIT.READY_CHECK or 8960, "Master") end
@@ -145,16 +147,21 @@ function ns:TimerDone(t)
 end
 
 -- Start one. Returns the timer, or nil and why not.
-function ns:StartTimer(seconds, label)
+function ns:StartTimer(seconds, label, quiet)
     if type(seconds) ~= "number" or seconds <= 0 then return nil, "no time given" end      -- (reasons are in the translations: ns:Tr(why))
     if #timers >= MAX then return nil, "six timers are running already" end
     Build()
-    local t = { label = tostring(label or ""), ends = (time and time() or 0) + seconds, length = seconds }
+    local t = { label = tostring(label or ""), ends = (time and time() or 0) + seconds, length = seconds, quiet = quiet and true or nil }
     timers[#timers + 1] = t
     table.sort(timers, function(a, b) return a.ends < b.ends end)
     Layout()
     Store()
     return t
+end
+function ns:StopTimer(t)
+    if type(t) ~= "table" then return false end
+    Remove(t)
+    return true
 end
 function ns:ClearTimers()
     for i = #timers, 1, -1 do timers[i] = nil end
@@ -180,6 +187,13 @@ function ns:TimerCommand(text)
         ns:Print("Timers cleared.")
         return
     end
+    local brk = ns.BreakMinutes(text)
+    if brk then                                               -- (14.5) /fgui timer break [minutes]: a break, 5 minutes unless said
+        local t, why = ns:StartTimer(brk * 60, ns:Tr("Break"))
+        if t then ns:Print("Timer started: %s (%s).", ns:Tr("Break"), ns.TimerText(brk * 60))
+        else ns:Print("No timer started: %s.", ns:Tr(tostring(why))) end
+        return
+    end
     local seconds, label = ns.ParseDuration(text)
     if not seconds then
         ns:Print("That is not a length of time. Try /fgui timer 5m bread (also 90s, 1h30m, 2:30; a bare number is minutes).")
@@ -188,6 +202,42 @@ function ns:TimerCommand(text)
     local t, why = ns:StartTimer(seconds, label)
     if t then ns:Print("Timer started: %s (%s).", (label ~= "" and label) or ns:Tr("Timer"), ns.TimerText(seconds))
     else ns:Print("No timer started: %s.", ns:Tr(tostring(why))) end
+end
+
+-- (14.5) "break" or "break 10" -> minutes of a break (5 unless given); nil for anything else.
+function ns.BreakMinutes(text)
+    if type(text) ~= "string" then return nil end
+    local word, n = text:lower():match("^%s*(%a+)%s*(%d*)%s*$")
+    if word ~= "break" then return nil end
+    n = tonumber(n)
+    if n == nil then return 5 end
+    if n < 1 or n > 120 then return nil end
+    return n
+end
+
+-- (14.5) A pull countdown (the leader's, or yours from the raid tools) as a bar among the timers, in the theme and
+-- placed with them in move mode: the game's own big numbers stay as they are. Off with pullTimerBar.
+function ns.IsPullCountdown(timerType)
+    local E = Enum and Enum.StartTimerType
+    if type(E) ~= "table" or E.PlayerCountdown == nil or Secret(timerType) then return false end
+    return timerType == E.PlayerCountdown
+end
+-- seconds left of a countdown (its START_TIMER numbers), or nil to take the bar away
+function ns.PullSeconds(timeRemaining)
+    if Secret(timeRemaining) or type(timeRemaining) ~= "number" or timeRemaining <= 0 then return nil end
+    return math.min(3600, math.ceil(timeRemaining))
+end
+do
+    local pull
+    local ev = CreateFrame("Frame")
+    pcall(ev.RegisterEvent, ev, "START_TIMER")
+    ev:SetScript("OnEvent", ns:Guard("Timers", function(_, _, timerType, timeRemaining)
+        if not (ns.db and ns.db.pullTimerBar ~= false) or not ns.IsPullCountdown(timerType) then return end
+        if pull then ns:StopTimer(pull); pull = nil end
+        local secs = ns.PullSeconds(timeRemaining)
+        if secs then pull = ns:StartTimer(secs, ns:Tr("Pull"), true) end
+        ns.pullTimer = pull
+    end))
 end
 
 -- timers that were running when you last logged out or reloaded

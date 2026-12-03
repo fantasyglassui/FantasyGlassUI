@@ -251,6 +251,16 @@ end)
 -- the middle of the screen for a moment, swelling and fading. Place it in move mode.
 ------------------------------------------------------------------------------------------
 ns.PULSE_TIME = 0.7
+-- (14.5) With "Reduce motion" the icon does not swell or fade: it is shown still, at full strength, a little longer
+-- (so it can be read without the movement that drew the eye), then put away at once.
+ns.PULSE_STILL = 1.2
+-- How the icon looks with `left` seconds to go: how far it has grown (pixels each side) and its alpha.
+function ns.PulseLook(left, motion)
+    if type(left) ~= "number" or left <= 0 then return 0, 0 end
+    if not motion then return 0, 1 end
+    local p = math.max(0, math.min(1, 1 - left / ns.PULSE_TIME))     -- 0 at the start, 1 at the end
+    return 12 * p, 1 - p * p
+end
 ns:NewModule("cooldownPulse", function()
     local holder = CreateFrame("Frame", "FantasyGlassUICooldownPulse", UIParent)
     holder:SetSize(64, 64)
@@ -265,7 +275,8 @@ ns:NewModule("cooldownPulse", function()
     function ns:CooldownPulse(texture)
         if not ns.db.cooldownPulse then return false end
         pcall(icon.SetTexture, icon, texture)
-        left = ns.PULSE_TIME
+        left = ns:Motion() and ns.PULSE_TIME or ns.PULSE_STILL
+        icon:ClearAllPoints(); icon:SetAllPoints()
         count = count + 1
         ns.pulseCount = count
         holder:SetAlpha(1)
@@ -281,15 +292,14 @@ ns:NewModule("cooldownPulse", function()
         end
         if left <= 0 then return end
         left = left - (tonumber(elapsed) or 0)
-        if left <= 0 then self:SetAlpha(0); icon:SetAllPoints(); return end
-        if ns:Motion() then
-            local p = 1 - left / ns.PULSE_TIME                -- 0 at the start, 1 at the end
-            local grow = 12 * p
+        if left <= 0 then self:SetAlpha(0); icon:ClearAllPoints(); icon:SetAllPoints(); return end
+        local grow, alpha = ns.PulseLook(left, ns:Motion())
+        if grow > 0 then
             icon:ClearAllPoints()
             icon:SetPoint("TOPLEFT", -grow, grow)
             icon:SetPoint("BOTTOMRIGHT", grow, -grow)
-            self:SetAlpha(1 - p * p)
         end
+        self:SetAlpha(alpha)
     end)
     ns:RegisterMovable(holder, "cooldownPulse", "Cooldown pulse")
     ns.pulseTest = { holder = holder, icon = icon }

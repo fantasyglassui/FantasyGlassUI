@@ -96,7 +96,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui goal rep <name>`, `/fgui goal [item] 20`, `/fgui goal remove 2` | Reputation and item goals in a small panel with a bar each |
 | `/fgui ready` | Who in the group is missing food, a flask or elixir, or a class buff (also shown when a ready check starts) |
 | `/fgui alts` | Your characters, with level and gold, and the total (also `/fgui characters`) |
-| `/fgui timer 5m tea` | A countdown bar that tells you when it ends (also `90s`, `1h30m`, `2:30`; a bare number is minutes). `/fgui timer` lists them, `/fgui timer off` cancels them all |
+| `/fgui timer 5m tea` | A countdown bar that tells you when it ends (also `90s`, `1h30m`, `2:30`; a bare number is minutes). `/fgui timer break 10` is a break (5 minutes unless given). `/fgui timer` lists them, `/fgui timer off` cancels them all |
 | `/fgui remind <buff>`, `/fgui hidebuff <buff>` | An icon while that buff is missing; leave a buff out of your buff row (the same again undoes it) |
 | `/fgui note <text>`, `/fgui recent`, `/fgui missing`, `/fgui rolls`, `/fgui lockouts` | A note on your target, recent group mates, who is not here, the /roll list, raid lockouts |
 | `/fgui raidsort group\|role\|name`, `/fgui resetinstances` | Order of the raid frames; reset your instances |
@@ -152,7 +152,8 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui bubblezone` | No chat bubbles in the place you stand (again to stop; a name: that place; `list`: the list) |
 | `/fgui starcut` | The Starcut settings (`subtle`, `classic`, `ornate` or `lite`: a preset; `reset`; `copy`; `paste <line>`; `check`: are its pictures there, how long does drawing take; `window [name]`: Starcut off or on for the window under the mouse, or by its name; `windows`: the ones switched off (`windows clear`: all back); `tip`: a Starcut tip; `help`: the Starcut help page) |
 | `/fgui bossnote` | Your target's boss note, to read or write (/fgui bossnote send: to the group; list: all of them) |
-| `/fgui death` | What hit you before you last died |
+| `/fgui death` | What hit you before you last died: the last five hits with who or what dealt them, where the game keeps a recap |
+| `/fgui wipe` | What went wrong in the last wipe, from what your own frames saw: who fell first and when, many at once, who was still standing, what killed you |
 | `/fgui kicks <name> <name> ...` | The order your group takes turns interrupting (empty: everyone, A to Z) |
 | `/fgui testgroup` | Group practice: made-up group mates, to see group cooldowns, the interrupt rotation and buff coverage alone |
 | `/fgui showcase` | Screenshot mode: every frame with sample data and nothing in the way; again to end |

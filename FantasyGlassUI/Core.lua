@@ -194,6 +194,16 @@ ns.defaults = {
     focusCastAlert   = false,       -- a sound and a line when your focus starts a cast
     executeLine      = false,       -- a tick on the target's health bar
     executePct       = 20,
+    executeClass     = true,        -- (14.5) the execute line at your class's own share, read from its execute ability
+    raidHealerMode   = false,       -- (14.5) while you heal: bigger raid cells, and mana bars on the healers only
+    threatCompact    = false,       -- (14.5) while you tank: the threat meter is three slim rows of who comes next
+    groupCDsByTime   = false,       -- (14.5) group cooldowns in one list by time left, whatever the kind
+    readySummary     = true,        -- (14.5) one chat line (yours only) after a ready check: who was ready, who not
+    pullCheck        = true,        -- (14.5) at a pull countdown, a line if your food, flask or weapon oil is missing
+    pullTimerBar     = true,        -- (14.5) a pull countdown also as a bar among the timers, in the theme
+    plateHealthPlate = true,        -- (14.5) Starcut: the dark plate behind a nameplate's health text (its own switch)
+    plateCastImportant = false,     -- (14.5) nameplate casts: only the spells the game counts as important
+    wipeReview       = true,        -- (14.5) a line after a wipe; /fgui wipe shows what went wrong
     locAlert         = false,       -- a large icon while you are stunned, silenced, feared
     quickKeys        = true,        -- key bindings for your best healing potion and your best food and drink
     openAll          = false,       -- a button that opens the lockboxes and clams in your bags
@@ -3626,7 +3636,7 @@ ns.helpLines = {
     { "/fgui meter", "tuck the damage meter drawer away, or bring it out" },
     { "/fgui meter reset", "clear the damage meter" },
     { "/fgui bgscore", "the battleground's score" },
-    { "/fgui execute 20", "where the execute line sits on the target's health bar" },
+    { "/fgui execute 20", "where the execute line sits on the target's health bar (\"class\": your class's own)" },
     { "/fgui remind <buff>", "an icon while that buff is missing (again to stop)" },
     { "/fgui hidebuff <buff>", "leave that buff out of your buff row (again to show it)" },
     { "/fgui hideonframe <aura>", "never show that buff or debuff on the unit frames, raid frames or nameplates (again to show it)" },
@@ -3669,6 +3679,7 @@ ns.helpLines = {
     { "/fgui chattabs", "make a Loot tab and a Whispers tab" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui wipe", "what went wrong in the last wipe, from what your own frames saw" },     -- (14.5)
     { "/fgui goldname [category = name]", "the gold history's categories in your own words; alone: the list" },
     { "/fgui goldcsv", "your gold history as CSV text to copy" },
     { "/fgui goldfav [item]", "an item on or off your auction favorites (shift-click it in); alone: the list with the last scan's prices" },
@@ -3710,7 +3721,7 @@ ns.helpLines = {
     { "/fgui notepad", "a notepad for this character and one for all" },
     { "/fgui todo <text>", "a to-do list (\"daily ...\" comes back each day)" },
     { "/fgui calc 20*45", "a calculator" },
-    { "/fgui timer 5m tea", "a countdown bar (also 90s, 1h30m, 2:30; \"off\" cancels them all)" },
+    { "/fgui timer 5m tea", "a countdown bar (also 90s, 1h30m, 2:30; \"break 10\" a break; \"off\" cancels them all)" },
     { "/fgui speak [text]", "try the spoken alerts' voice" },
     { "/fgui volume 60", "the master volume" },
     { "/fgui currency <id>", "the currency shown on the info bar" },
@@ -3835,6 +3846,7 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    wipe = function() if ns.ShowWipeReview then ns:ShowWipeReview() end end,     -- (14.5)
     goldname = function(t) ns:GoldNameCommand(t) end,               -- (14.5) EconomyMore.lua
     goldcsv = function() ns:ShowGoldCSV() end,                      -- (14.5)
     goldfav = function(t) ns:GoldFavCommand(t) end,                 -- (14.5)

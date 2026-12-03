@@ -692,6 +692,30 @@ ns:NewModule("bgHelper", function()
     local entry = ns:RegisterMovable(f, "bgQueue", "Battleground queue")
     if type(entry) == "table" then entry.offPage = true end
 end)
+-- (14.5) Each side's totals, from the score rows: { [faction] = { players, kb, hk, deaths, damage, healing } }.
+function ns.BGTeamTotals(rows)
+    local out = {}
+    for _, r in ipairs(type(rows) == "table" and rows or {}) do
+        local f = (type(r.faction) == "number" and not Secret(r.faction)) and r.faction or nil
+        if f then
+            local t = out[f] or { players = 0, kb = 0, hk = 0, deaths = 0, damage = 0, healing = 0 }
+            t.players = t.players + 1
+            for _, k in ipairs({ "kb", "hk", "deaths", "damage", "healing" }) do t[k] = t[k] + (tonumber(r[k]) or 0) end
+            out[f] = t
+        end
+    end
+    return out
+end
+-- Which side you are on in the score (0 or 1), or nil when the game does not say.
+local function MySide()
+    if type(GetBattlefieldArenaFaction) == "function" then
+        local ok, f = pcall(GetBattlefieldArenaFaction)
+        if ok and not Secret(f) and (f == 0 or f == 1) then return f end
+    end
+    local ok, g = pcall(UnitFactionGroup, "player")
+    if ok and not Secret(g) then return (g == "Horde" and 0) or (g == "Alliance" and 1) or nil end
+    return nil
+end
 function ns:ShowBattlegroundScore()
     pcall(RequestBattlefieldScoreData)
     local rows = {}
@@ -706,12 +730,24 @@ function ns:ShowBattlegroundScore()
     end
     table.sort(rows, function(a, b) if a.kb ~= b.kb then return a.kb > b.kb end return a.hk > b.hk end)
     local lines = {}
+    local totals, mine = ns.BGTeamTotals(rows), MySide()            -- (14.5: each side's totals first, yours on top)
+    local sides = {}
+    if mine ~= nil and totals[mine] then sides[#sides + 1] = { f = mine, label = "Your team" } end
+    for f in pairs(totals) do if f ~= mine then sides[#sides + 1] = { f = f, label = (mine ~= nil) and "Their team" or ((f == 0) and "Horde" or "Alliance") } end end
+    for _, s in ipairs(sides) do
+        local t = totals[s.f]
+        local extra = t.damage > 0 and ("   " .. (ns.ShortNumber and ns.ShortNumber(t.damage) or tostring(t.damage))) or ""
+        if t.healing > 0 then extra = extra .. "  |cff9aa4b4" .. format(ns:Tr("%s healing"), ns.ShortNumber and ns.ShortNumber(t.healing) or tostring(t.healing)) .. "|r" end
+        lines[#lines + 1] = { left = ns:AccentHex() .. ns:Tr(s.label) .. "|r  |cff9aa4b4" .. format(ns:TrN(t.players, "%d player", "%d players"), t.players) .. "|r",
+                              right = format("%d / %d / %d", t.kb, t.hk, t.deaths) .. extra }
+    end
+    if #sides > 0 then lines[#lines + 1] = { left = " " } end
     for _, r in ipairs(rows) do
         local cr, cg, cb = ns:ClassRGB(r.class)
         lines[#lines + 1] = { left = r.name:gsub("%-.*$", ""), right = format("%d / %d / %d   %s", r.kb, r.hk, r.deaths,
             r.damage > 0 and (ns.ShortNumber and ns.ShortNumber(r.damage) or tostring(r.damage)) or ""), color = { cr or 1, cg or 1, cb or 1 } }
     end
-    if #lines == 0 then lines[1] = { left = ns:Tr("No scores: you are not in a battleground.") } end
+    if #rows == 0 then lines = { { left = ns:Tr("No scores: you are not in a battleground.") } } end
     return ns:ShowList("BGScore", "Battleground score", lines, "Killing blows / honorable kills / deaths, and damage done.", 440, 420)
 end
 

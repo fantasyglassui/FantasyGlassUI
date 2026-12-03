@@ -10,10 +10,38 @@ function ns.DeadWord() return (type(_G.DEAD) == "string" and _G.DEAD ~= "") and 
 
 local frames = {}
 local Secret = function(v) return ns:IsSecret(v) end
+-- (14.5) A name or word from the game, or `fallback` when there is none. A hidden one is handed back as it is
+-- (SetText takes it): "name or fallback" tests it, and testing a hidden value is an error in an encounter.
+function ns.NameOr(v, fallback)
+    if Secret(v) then return v end
+    if v == nil then return fallback end
+    return v
+end
 
 -- A debuff's frame color: the game's color for what can remove it (magic, curse, poison, disease),
 -- red for the rest and whenever the game keeps the kind to itself.
+-- (14.5) With color-blind safe colors on, the four kinds take colors that kind of color vision tells apart (the
+-- game's green poison and brown disease look alike to many), and with no color at all, four steps of brightness.
+ns.DISPEL_VISION = {
+    redgreen   = { Magic = { 0.34, 0.71, 0.91 }, Curse = { 0.80, 0.47, 0.65 }, Poison = { 0.94, 0.89, 0.26 }, Disease = { 0.84, 0.37, 0.00 } },
+    blueyellow = { Magic = { 0.10, 0.75, 0.75 }, Curse = { 0.90, 0.20, 0.25 }, Poison = { 1.00, 0.70, 0.80 }, Disease = { 0.70, 0.70, 0.70 } },
+    none       = { Magic = { 1.00, 1.00, 1.00 }, Curse = { 0.72, 0.72, 0.72 }, Poison = { 0.48, 0.48, 0.48 }, Disease = { 0.30, 0.30, 0.30 } },
+}
+function ns.DispelVisionColor(kind, vision)
+    local set = type(vision) == "string" and ns.DISPEL_VISION[vision]
+    if not set or Secret(kind) or type(kind) ~= "string" then return nil end
+    local c = set[kind]
+    if c then return c[1], c[2], c[3] end
+    return nil
+end
 function ns:DebuffColor(kind)
+    local vision = ns.ColorVision and ns:ColorVision()
+    if vision then
+        local r, g, b = ns.DispelVisionColor(kind, vision)
+        if r then return r, g, b, 1 end
+        r, g, b = ns:Signal("bad")
+        return r, g, b, 1
+    end
     local okT, info = pcall(AuraUtil.GetDebuffDisplayInfoTable)
     local d = (not Secret(kind)) and type(kind) == "string" and okT and type(info) == "table" and info[kind]
     local c = type(d) == "table" and d.color
@@ -1030,9 +1058,21 @@ ns.ufPortraitTest = UpdatePortrait
 -- left), and none on a dead unit. The game works the color out from the hidden health itself when asked with a
 -- color curve, so this holds in a fight; where it cannot, the readable numbers are used. Off with ufLowHealth = false.
 ns.LOW_HEALTH = { { 0, 0.42 }, { 0.20, 0.30 }, { 0.35, 0 }, { 1, 0 } }    -- (share of health, strength of the wash)
-function ns.LowHealthTint(share)
+-- (14.5) Tuned by role: a tank takes big hits at once, so the wash starts sooner (from a half) and is strong by a
+-- quarter; healers and damage keep the third. The role is the unit's in the group, or yours (the Role HUD's) alone.
+ns.LOW_HEALTH_ROLE = { TANK = { { 0, 0.45 }, { 0.25, 0.32 }, { 0.50, 0 }, { 1, 0 } } }
+function ns.LowHealthPoints(role)
+    return (type(role) == "string" and ns.LOW_HEALTH_ROLE[role]) or ns.LOW_HEALTH
+end
+function ns.LowHealthRole(unit)
+    local ok, role = pcall(UnitGroupRolesAssigned, unit)
+    if ok and not Secret(role) and (role == "TANK" or role == "HEALER" or role == "DAMAGER") then return role end
+    if ns.Is(unit, "player") and ns.db and ns.db.role == "TANK" then return "TANK" end
+    return nil
+end
+function ns.LowHealthTint(share, role)
     if type(share) ~= "number" then return 0 end
-    local pts = ns.LOW_HEALTH
+    local pts = ns.LowHealthPoints(role)
     if share <= pts[1][1] then return pts[1][2] end
     for i = 2, #pts do
         local a, b = pts[i - 1], pts[i]
@@ -1040,18 +1080,19 @@ function ns.LowHealthTint(share)
     end
     return pts[#pts][2]
 end
-local lowCurve
-local function LowCurve()
-    if lowCurve == nil then
-        lowCurve = false
+local lowCurves = {}                                         -- (14.5: one curve for each set of points)
+local function LowCurve(role)
+    local pts = ns.LowHealthPoints(role)
+    if lowCurves[pts] == nil then
+        lowCurves[pts] = false
         pcall(function()
             local c = C_CurveUtil.CreateColorCurve()
             if c.SetType and Enum and Enum.LuaCurveType and Enum.LuaCurveType.Linear then c:SetType(Enum.LuaCurveType.Linear) end
-            for _, p in ipairs(ns.LOW_HEALTH) do c:AddPoint(p[1], CreateColor(1, 0.12, 0.08, p[2])) end
-            lowCurve = c
+            for _, p in ipairs(pts) do c:AddPoint(p[1], CreateColor(1, 0.12, 0.08, p[2])) end
+            lowCurves[pts] = c
         end)
     end
-    return lowCurve or nil
+    return lowCurves[pts] or nil
 end
 -- (14.0, Starcut idea 48) and under Starcut the same red rises in the glow round the bar's cut edge: a second
 -- glow over the bar's own, colored by the same curve (so it holds in a fight as well)
@@ -1075,7 +1116,8 @@ local function UpdateLowHealth(f)
     local u = f.unit
     local function Off() t:Hide(); if rawget(f, "lowGlow") then f.lowGlow:Hide() end end
     if ns.db.ufLowHealth == false or ns.Yes(UnitIsDeadOrGhost(u)) or ns.Is(UnitIsConnected(u), false) then Off(); return end
-    local curve = UnitHealthPercent and LowCurve()
+    local role = ns.LowHealthRole(u)
+    local curve = UnitHealthPercent and LowCurve(role)
     local g = LowGlow(f)
     if curve and pcall(function()
         local c = UnitHealthPercent(u, true, curve)
@@ -1084,7 +1126,7 @@ local function UpdateLowHealth(f)
     end) then t:Show(); if g then g:Show() end; return end
     local hp, max = UnitHealth(u), UnitHealthMax(u)
     if ns:IsSecret(hp) or ns:IsSecret(max) or type(hp) ~= "number" or type(max) ~= "number" or max <= 0 then Off(); return end
-    local a = ns.LowHealthTint(hp / max)
+    local a = ns.LowHealthTint(hp / max, role)
     t:SetVertexColor(1, 0.12, 0.08, a)
     t:Show()
     if g then g:SetVertexColor(1, 0.12, 0.08, a); g:Show() end
@@ -1251,7 +1293,7 @@ local function UpdateInfo(f)
     if f.showcase == true then return end
     local u = f.unit
     f.health:SetStatusBarColor(ns.ThemeBar(UnitColor(u)))
-    local name = ns.SafeUnitName(u, UnitName(u) or "")
+    local name = ns.SafeUnitName(u, ns.NameOr(UnitName(u), ""))     -- (14.5: a hidden name is never tested with "or")
     local shown = f.name:GetText()
     if Secret(name) or Secret(shown) or name ~= shown then f.name:SetText(name) end      -- (14.0: "You" in streamer mode)
     if f.level then
@@ -1572,15 +1614,39 @@ local function UpdateAuras(f, newUnit)
 end
 
 -- Cast bar (target / focus) -----------------------------------------------------------------
+-- (14.5) Whether a cast can be interrupted, marked on the bar: one you cannot is washed gray, one you can has a
+-- bright line under it. The game may hide the answer in a fight; then it sets the two alphas itself.
+function ns.CastLockAlphas(locked)
+    if Secret(locked) then return nil end
+    if locked then return 0.75, 0 end
+    return 0, 1
+end
+local function CastLockMarks(bar, locked)
+    local wash, line = rawget(bar, "lockWash"), rawget(bar, "kickLine")
+    if not wash then
+        wash = bar:CreateTexture(nil, "ARTWORK", nil, 4)
+        wash:SetAllPoints(); wash:SetTexture(ns.FLAT); wash:SetVertexColor(0.42, 0.42, 0.47, 1); wash:SetAlpha(0)
+        line = bar:CreateTexture(nil, "OVERLAY", nil, 5)
+        line:SetTexture(ns.FLAT); line:SetHeight(2); line:SetAlpha(0)
+        line:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 0, -1); line:SetPoint("TOPRIGHT", bar, "BOTTOMRIGHT", 0, -1)
+        bar.lockWash, bar.kickLine = wash, line
+        if type(bar.scAlso) == "table" then table.insert(bar.scAlso, wash) end
+    end
+    line:SetVertexColor(ns:Signal("good"))
+    local a, b = ns.CastLockAlphas(locked)
+    if a then wash:SetAlpha(a); line:SetAlpha(b); return end
+    if not (wash.SetAlphaFromBoolean and pcall(wash.SetAlphaFromBoolean, wash, locked, 0.75, 0)) then wash:SetAlpha(0) end
+    if not (line.SetAlphaFromBoolean and pcall(line.SetAlphaFromBoolean, line, locked, 0, 1)) then line:SetAlpha(0) end
+end
 local function CastCheck(f)
     if f.cast and f.cast.showcase == true then return end
     local bar = f.cast
     if not bar or bar.preview then return end
     local unit = f.unit
-    local name, _, texture, startMS, endMS = UnitCastingInfo(unit)
+    local name, _, texture, startMS, endMS, _, _, locked = UnitCastingInfo(unit)
     local channel = false
     if not Secret(name) and name == nil then
-        name, _, texture, startMS, endMS = UnitChannelInfo(unit)
+        name, _, texture, startMS, endMS, _, locked = UnitChannelInfo(unit)
         channel = true
     end
     if not Secret(name) and name == nil then
@@ -1588,6 +1654,7 @@ local function CastCheck(f)
         bar:Hide()
         return
     end
+    if unit ~= "player" then pcall(CastLockMarks, bar, locked) end
     pcall(function() bar:SetMinMaxValues(startMS, endMS) end)
     bar.text:SetText(name)
     pcall(bar.icon.SetTexture, bar.icon, texture)
@@ -1735,6 +1802,7 @@ local UNIT_EVENTS = {
 local CAST_EVENTS = {
     "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_INTERRUPTED",
     "UNIT_SPELLCAST_DELAYED", "UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST_CHANNEL_STOP", "UNIT_SPELLCAST_CHANNEL_UPDATE",
+    "UNIT_SPELLCAST_INTERRUPTIBLE", "UNIT_SPELLCAST_NOT_INTERRUPTIBLE",     -- (14.5: the cast's interruptible mark)
 }
 
 local function OnEvent(self, event, _, ...)

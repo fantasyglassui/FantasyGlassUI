@@ -35,6 +35,8 @@ end
 -- your target's bar (hollow ones on your focus's), a gem for an elite or a rare, the raid marker in a diamond,
 -- a notch where "execute" begins, friendly plates a little slimmer and pets' plates shorter.
 function ns.PlateMarksOn() return ns.db and ns.db.plateMarks ~= false or false end
+-- (14.5) The dark plate behind the health text (Starcut) has its own switch, plateHealthPlate, no longer the marks'.
+function ns.PlateHealthPlateOn() return ns.db and ns.db.plateHealthPlate ~= false or false end
 -- How far from the bar's end the level (left) and whatever stands at the right begin: clear of the diamonds on its points.
 function ns.PlateSideGap() return ns.PlateMarksOn() and 8 or 3 end
 -- The gem beside an elite's or a rare's bar, as the diamond portraits say it: the tone of the gem and of the
@@ -61,7 +63,25 @@ end
 -- only while that is switched on (0: no notch).
 function ns.PlateExecutePct()
     if not (ns.db and ns.db.executeLine and ns.PlateMarksOn()) then return 0 end
-    return math.max(1, math.min(99, math.floor(tonumber(ns.db.executePct) or 20)))
+    return ns.ExecutePct and ns.ExecutePct() or math.max(1, math.min(99, math.floor(tonumber(ns.db.executePct) or 20)))     -- (14.5: by class)
+end
+
+-- (14.5) "Nameplate casts: important spells only" (plateCastImportant): a cast the game does not count as
+-- important (C_Spell.IsSpellImportant) is kept out of sight. The game may hide the answer in a fight; then the
+-- bar's alpha is set from it by the game itself. Where the game cannot say, every cast shows.
+function ns.PlateCastImportantAlpha(bar, spellID)
+    if not (ns.db and ns.db.plateCastImportant) then bar:SetAlpha(1); return 1 end
+    local fn = C_Spell and C_Spell.IsSpellImportant
+    if type(fn) ~= "function" or (not Secret(spellID) and spellID == nil) then bar:SetAlpha(1); return 1 end
+    local ok, important = pcall(fn, spellID)
+    if not ok then bar:SetAlpha(1); return 1 end
+    if Secret(important) then
+        if not (bar.SetAlphaFromBoolean and pcall(bar.SetAlphaFromBoolean, bar, important, 1, 0)) then bar:SetAlpha(1) end
+        return true
+    end
+    local a = important and 1 or 0
+    bar:SetAlpha(a)
+    return a
 end
 
 ns:NewModule("nameplates", function()
@@ -496,13 +516,14 @@ ns:NewModule("nameplates", function()
     local function PlateCast(x)
         local bar, unit = x.cast, x.unit
         if not unit then bar.active = false; bar:Hide(); return end
-        local name, _, texture, startMS, endMS, _, _, locked = UnitCastingInfo(unit)
+        local name, _, texture, startMS, endMS, _, _, locked, spellID = UnitCastingInfo(unit)
         local channel = false
         if not Secret(name) and name == nil then
-            name, _, texture, startMS, endMS, _, locked = UnitChannelInfo(unit)
+            name, _, texture, startMS, endMS, _, locked, spellID = UnitChannelInfo(unit)
             channel = true
         end
         if not Secret(name) and name == nil then bar.active = false; bar:Hide(); return end
+        pcall(ns.PlateCastImportantAlpha, bar, spellID)             -- (14.5: only the important ones, when chosen)
 
         pcall(function() bar:SetMinMaxValues(startMS, endMS) end)
         bar.text:SetText(name)
@@ -684,7 +705,7 @@ ns:NewModule("nameplates", function()
     -- (14.0) Starcut: the health text on a small dark plate, so it reads on a bar of any color
     local function HealthPlate(h, on)
         local p = rawget(h, "suiPlate")
-        on = on and ns.PlateMarksOn() and ns.StarcutFrames("plates") and ns.PlateDesign().healthPos ~= "OFF" or false
+        on = on and ns.PlateHealthPlateOn() and ns.StarcutFrames("plates") and ns.PlateDesign().healthPos ~= "OFF" or false
         if on and not p then
             p = h:CreateTexture(nil, "BACKGROUND")
             p:SetTexture(ns.MEDIA .. "starcut\\bar_mask")
@@ -1231,7 +1252,7 @@ ns:NewModule("nameplates", function()
 
     local CAST_EVENTS = { "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_INTERRUPTED",
                           "UNIT_SPELLCAST_DELAYED", "UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST_CHANNEL_STOP",
-                          "UNIT_SPELLCAST_CHANNEL_UPDATE" }
+                          "UNIT_SPELLCAST_CHANNEL_UPDATE", "UNIT_SPELLCAST_INTERRUPTIBLE", "UNIT_SPELLCAST_NOT_INTERRUPTIBLE" }   -- (14.5: the gray lock follows)
 
     local function Attach(plate, uf, unit)
         if not Usable(plate) then return end
@@ -1239,7 +1260,7 @@ ns:NewModule("nameplates", function()
         if not x then return end
         Rehome(x, uf, 1)
         x:UnregisterAllEvents()
-        if UnitCanAttack("player", unit) then
+        if ns.Yes(UnitCanAttack("player", unit)) then          -- (14.5: a hidden answer is never tested)
             x.unit = unit
             for _, e in ipairs(CAST_EVENTS) do pcall(x.RegisterUnitEvent, x, e, unit) end
             pcall(x.RegisterUnitEvent, x, "UNIT_AURA", unit)
