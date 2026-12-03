@@ -394,7 +394,8 @@ function ns:SnapWindowNow(win)
     end
     local ax, ay = ns.SnapToPanels(mine, others, 10)
     if ax == 0 and ay == 0 then return 0, 0 end
-    local ok, point, rel, relPoint, x, y = pcall(win.GetPoint, win, 1)
+    local point, rel, relPoint, x, y = ns.SafePoint(win, 1)          -- (14.5: nil when hidden)
+    local ok = point ~= nil
     if not ok or type(point) ~= "string" or type(x) ~= "number" or type(y) ~= "number" then return 0, 0 end
     local dx, dy = ax * us / fs, ay * us / fs
     win:ClearAllPoints()

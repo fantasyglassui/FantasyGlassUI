@@ -783,7 +783,7 @@ local function NewWindow(cfg)
         h:EnableMouse(section ~= nil)                         -- (the Free heading lets a drag move the window)
         h:ClearAllPoints()
         h:SetPoint("TOPLEFT", win, "TOPLEFT", PAD, y)
-        h:SetWidth(win:GetWidth() - PAD * 2)
+        h:SetWidth(win:GetWidth() - PAD * 2)   -- (plain: our own window)
         h.text:SetText(text)
         h:Show()
         return y - 16
