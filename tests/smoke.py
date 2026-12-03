@@ -8092,6 +8092,83 @@ try("11.0: route editor and the route on the map", function()
     local ahead = ns.RouteAhead({ { x = 1, y = 1, map = 5 }, { kind = "note" }, { x = 2, y = 2, map = 6 }, { x = 3, y = 3 } }, 1, 5, 6)
     if #ahead ~= 2 or ahead[1].index ~= 1 or ahead[2].index ~= 4 then error("steps ahead on this map") end
 end)
+try("14.5: guides anyone can write: checked words, author and version, pictures, translations, the step form, reports, recording places", function()
+    -- the game's codes never reach the panel; lengths and numbers have limits
+    local C = ns.GuideCleanText
+    if C("|cff112233Red|r words") ~= "Red words" or C("a |TInterface\\Icons\\x:0|t b") ~= "a  b" or C("|Hitem:1|h[Sword]|h") ~= "[Sword]" then error("codes out: " .. tostring(C("|cff112233Red|r words"))) end
+    if C("one|two") ~= "one/two" or C("tab\there") ~= "tab here" or C("   ") ~= nil or #C(string.rep("x", 500)) ~= ns.GUIDE_TEXT_MAX then error("pipes, control characters, empty words and the length") end
+    if C(string.rep("é", 150), 9) ~= "éééé" then error("a cut never splits a letter: " .. tostring(C(string.rep("é", 150), 9))) end
+    local s = ns.GuideParseLine("accept 5 |cffff0000Red quest|r || Marshal |TInterface\\x:0|t @ 12:10,20")
+    if not s or s.title ~= "Red quest" or s.text ~= "Marshal" or s.map ~= 12 then error("a doubled | and codes in a step: " .. tostring(s and s.title) .. " / " .. tostring(s and s.text)) end
+    if ns.GuideParseLine("level 900") or ns.GuideParseLine("accept 99999999999 x") or ns.GuideParseLine("goto @ 9999999:1,1") then error("numbers out of range are refused") end
+    if ns.GuideCleanLink("https://example.com/a.png") ~= "https://example.com/a.png" or ns.GuideCleanLink("javascript:alert(1)") or ns.GuideCleanLink("https://x.com/a b") or ns.GuideCleanLink("https://x.com/|cff") then error("picture addresses") end
+    -- author, version, language, a picture and a translation under a step
+    local text = "guide: Vale 1-6\nauthor: Ann\nversion: 3\nlanguage: enUS\naccept 1 One | Bob @ 5:10,20\n  picture: https://example.com/one.png\n  deDE: Sprich mit Bob\npicture: ftp://bad\nversion: x\nnote Done"
+    local g, problems = ns.GuideParse(text)
+    if g.name ~= "Vale 1-6" or g.author ~= "Ann" or g.version ~= 3 or g.lang ~= "enUS" or #g.steps ~= 2 then error("the guide's own lines: " .. tostring(g.author) .. " " .. tostring(g.version) .. " " .. #g.steps) end
+    if g.steps[1].link ~= "https://example.com/one.png" or g.steps[1].texts.deDE ~= "Sprich mit Bob" then error("a picture and a translation belong to the step above") end
+    if #problems ~= 2 then error("a bad picture and a bad version are named: " .. #problems) end
+    local back = ns.GuideParse(ns.GuideText(g))
+    if back.author ~= "Ann" or back.version ~= 3 or back.lang ~= "enUS" or back.steps[1].link ~= g.steps[1].link or back.steps[1].texts.deDE ~= "Sprich mit Bob" then error("written out and read back") end
+    local few, why = ns.GuideParse("guide: Long\nnote a\nnote b\nnote c", nil, 2)
+    if #few.steps ~= 2 or #why ~= 1 then error("a pasted guide keeps at most its limit of steps") end
+    if select(2, ns.GuideParse("picture: https://example.com/x.png"))[1] == nil then error("a picture with no step above it is named") end
+    -- the step's words in your language
+    local realLocale = env.GetLocale
+    env.GetLocale = function() return "deDE" end
+    local said = ns.GuideStepText(g.steps[1])
+    env.GetLocale = realLocale
+    if not said:find("Sprich mit Bob", 1, true) then error("a German client reads the German words: " .. said) end
+    if ns.GuideStepText(g.steps[1]):find("Sprich", 1, true) then error("another client reads the guide's own") end
+    -- how long, before you start
+    local sum = ns.GuideSummary({ name = "Vale 1-6", steps = { { kind = "accept", quest = 1, map = 5 }, { kind = "turnin", quest = 1, map = 6 }, { kind = "dungeon" }, { kind = "level", level = 7 } } })
+    if sum.steps ~= 4 or sum.quests ~= 1 or sum.places ~= 2 or sum.runs ~= 1 or sum.from ~= 1 or sum.to ~= 7 then error("the summary") end
+    if #ns.GuideSummaryLines(g) < 3 then error("the summary's lines") end
+    -- an older version, or someone else's, asks first
+    local U = ns.GuideUpdateCheck
+    if U({ version = 3 }, { version = 2 }) ~= "older" or U({ version = 2 }, { version = 3 }) ~= "newer" or U({ author = "A" }, { author = "B" }) ~= "author" or U({}, {}) ~= nil then error("update checks") end
+    -- saved with them
+    ns:GuideSave(g)
+    local kept = ns:GuideGet("Vale 1-6")
+    ns:GuideDelete("Vale 1-6")
+    if not kept or kept.author ~= "Ann" or kept.version ~= 3 then error("a saved guide keeps its author and version") end
+    -- the step form, into a line and back
+    local f = { kind = "accept", number = "783", name = "A Threat Within", note = "Deputy | Willem", place = "1429:48.2,42.9", prefix = "[WARRIOR] " }
+    if ns.GuideFormLine(f) ~= "[WARRIOR] accept 783 A Threat Within | Deputy   Willem @ 1429:48.2,42.9" then error("the form's line: " .. ns.GuideFormLine(f)) end
+    local step = ns.GuideFormStep(f)
+    if not step or step.quest ~= 783 or not step.only.WARRIOR or step.x ~= 48.2 then error("the form's step") end
+    local again = ns.GuideStepForm(step)
+    if again.kind ~= "accept" or again.number ~= "783" or again.name ~= "A Threat Within" or again.prefix ~= "[WARRIOR] " or again.place ~= "1429:48.2,42.9" then error("a step into the form") end
+    if ns.GuideFormStep({ kind = "goto", note = "x" }) then error("the form's step is checked like a written line") end
+    local run = ns.GuideStepForm(ns.GuideParseLine("dungeon 36 1581 | Deadmines"))
+    if run.number ~= "36 1581" then error("a dungeon's two numbers stay: " .. run.number) end
+    -- a new guide, step by step: kept only when saved
+    local name = ns.GuideFreeName("Test build")
+    local w = ns:GuideBuild("Test build")
+    local t = ns.routeEditorTest
+    if not w or not t.fresh() or ns:GuideGet(name) or t.work().name ~= name then error("a new guide opens unsaved") end
+    if rawget(w, "form") == nil or w.form.kind ~= "accept" then error("the form starts on accept") end
+    w.CycleKind(); local k2 = w.form.kind; w.CycleKind(true)
+    if k2 ~= "do" or w.form.kind ~= "accept" then error("the kind button goes round both ways") end
+    w:Hide()
+    -- a report to copy
+    local r = ns.GuideReportText(g, 1, g.steps[1], { level = 4, map = 5, x = 10, y = 20 })
+    if not (r:find("guide: Vale 1-6", 1, true) and r:find("version: 3", 1, true) and r:find("step 1: accept 1 One", 1, true) and r:find("5:10.0,20.0", 1, true)) then error("the report: " .. r) end
+    if ns.GuideReportText({ name = ns.GUIDE_PLANNED }, 2, { kind = "note", text = "x" }):find("\1", 1, true) then error("the plan's hidden name is not in a report") end
+    -- recording a flight, a flight point and the hearthstone
+    local realHere = ns.GuideHere
+    ns.GuideHere = function() return 1429, 40, 50 end
+    ns.guideRecording = { name = "Test recording", steps = {}, open = {} }
+    local ok1 = ns.GuideRecordPlace("fly", { node = 12, text = "Goldshire" })
+    local ok2 = ns.GuideRecordPlace("learnflight", { text = "no number" })
+    local ok3 = ns.GuideRecordPlace("bind", { text = "Lion's Pride Inn" })
+    local rec = ns.guideRecording
+    ns.guideRecording = nil
+    ns.GuideHere = realHere
+    ns:GuideDelete("Test recording")
+    if not ok1 or ok2 or not ok3 or #rec.steps ~= 2 or rec.steps[1].kind ~= "fly" or rec.steps[1].node ~= 12 or rec.steps[2].x ~= 40 then error("recorded places") end
+    if ns.GuideRecordPlace("fly", { node = 1 }) then error("nothing is recorded while not recording") end
+end)
 try("11.0: live self-test", function()
     local results
     env.InCombatLockdown = function() return false end

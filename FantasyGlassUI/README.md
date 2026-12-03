@@ -111,6 +111,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui guide plan [minutes]` | Plan a route of quests for your level and follow it; with a number, a route that fits the time you can play |
 | `/fgui plan` | The planner window: the route you follow, Keep my route, and every setting for what the planner plans |
 | `/fgui guide route` | Change, move or take out the steps of the guide you are following |
+| `/fgui guide build <name>` | Write a new guide step by step: a form for each step, and Here for where you stand |
 | `/fgui guide duo [name]` | Plan one route with a friend who has the add-on (`/fgui guide duo off` to stop) |
 | `/fgui guide share` | Your route as a plan code to copy, to read on the website's plan page |
 | `/fgui guide keys` | The guide panel's menu, to use with the keyboard |

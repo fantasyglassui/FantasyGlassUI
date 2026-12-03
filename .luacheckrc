@@ -169,6 +169,7 @@ read_globals = {
     "EJ_SelectTier",
     "ERR_FRIEND_ONLINE_SS",
     "ERR_INV_FULL",
+    "ERR_NEWTAXIPATH",
     "ERR_TRADE_COMPLETE",
     "Enum",
     "EquipCursorItem",
