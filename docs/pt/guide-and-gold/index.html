@@ -139,6 +139,15 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
 .gg-shot { margin: 0 0 28px; max-width: 960px; }
 .gg-shot img { display: block; width: 100%; height: auto; }
 .gg-shot figcaption { margin-top: 8px; font-size: 0.95rem; }
+
+/* (14.5) Guides anyone can write (#guides): the guides players wrote, each with its text to copy */
+.gd-h { margin: 34px 0 6px; }
+.gd-list { display: grid; gap: 18px; margin-top: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.gd h3 { margin-bottom: 4px; }
+.gd-by { color: var(--dim); margin: 0 0 10px; }
+.gd-starter { display: inline-block; font-size: .8rem; padding: 1px 8px; margin-right: 6px; vertical-align: middle; border: 1px solid var(--gold); color: var(--gold); }
+.gd-text textarea { width: 100%; box-sizing: border-box; font: .85rem/1.4 "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; color: var(--text); background: var(--ground); border: 1px solid var(--edge); padding: 8px; resize: vertical; white-space: pre; overflow: auto; }
+.gd-do { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
 </style>
 </head>
 <body>
@@ -278,6 +287,65 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
   </div>
 </section>
 
+<!-- (14.5, roadmap: Guides anyone can write) writing a guide, and guides players wrote (guides.json, through body.py) -->
+<section class="block" id="guides" aria-labelledby="h-guides">
+  <div class="wrap">
+    <header>
+      <span class="eyebrow">Guias que qualquer um pode escrever</span>
+      <h2 id="h-guides">Write a guide, or follow one a player wrote</h2>
+    </header>
+    <div class="grid two">
+      <div class="card">
+        <h3>Write one in the game</h3>
+        <ul class="ticks">
+          <li><code>/fgui guide build My route</code>, or <b>Make a guide step by step</b> in the list of guides: a form for each step, its kind, the quest's number, a note and a place. <b>Here</b> writes where you stand.</li>
+          <li>Or record one as you play: <code>/fgui guide record My route</code>. Every quest you take, finish and hand in becomes a step, and so do the flights you take, the flight points you learn and where you set your hearthstone.</li>
+          <li>Before you start one, the list of guides says how long it is: its steps, its quests, its levels, and the dungeon runs that need a group.</li>
+          <li>A step that is wrong: <b>Report a problem with this step</b> in the guide panel's menu gives a line to copy, with the guide, the step and where you are, to post on Discord.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Safe to paste</h3>
+        <ul class="ticks">
+          <li>A guide is words and numbers. It is never run, and nothing in it is loaded as code.</li>
+          <li>It is checked as it is pasted: each line must be a step the add-on knows, numbers must be in range, and the game's colour, picture and link codes are taken out of its words.</li>
+          <li>A guide can say who wrote it and its version. Paste an older version, or someone else's guide of the same name, and the add-on asks before it replaces yours.</li>
+          <li>Under a step, <code>picture: https://...</code> gives it a picture to look at, and <code>deDE: ...</code> its words in another language, shown to players of that language.</li>
+        </ul>
+      </div>
+    </div>
+    <h3 class="gd-h">Guides from players</h3>
+    <p class="how">Copy a guide, then in the game open <code>/fgui guide</code>, choose <b>Write or paste a guide</b> and paste it with Ctrl+V. To share yours, copy it from the same window (Ctrl+A, Ctrl+C) and post it on <a href="https://discord.gg/qeSMwQWyPR">Discord</a>.</p>
+    <div class="gd-list">
+    <article class="card gd" id="guide-northshire-start">
+      <h3><span class="gd-starter">Starter pack</span> Northshire, the first quests 1-4</h3>
+      <p class="gd-by">Por Fantasy Glass UI · 15 steps · Levels 1 to 4 · version 1</p>
+      <p>An example to start from: the first steps of Northshire, as a guide you write looks.</p>
+      <label class="gd-text"><span class="sr-only">The guide's text</span><textarea readonly rows="6" id="gd-text-northshire-start">guide: Northshire, the first quests 1-4
+author: Fantasy Glass UI
+version: 1
+language: enUS
+accept 783 A Threat Within | Deputy Willem @ 1429:48.2,42.9
+turnin 783 A Threat Within | Marshal McBride @ 1429:48.9,41.6
+accept 7 Kobold Camp Cleanup | Marshal McBride @ 1429:48.9,41.6
+accept 5261 Eagan Peltskinner | Deputy Willem @ 1429:48.2,42.9
+turnin 5261 Eagan Peltskinner | Eagan Peltskinner @ 1429:48.9,40.2
+accept 33 Wolves Across the Border | Eagan Peltskinner @ 1429:48.9,40.2
+do 33 Wolves Across the Border | Bring 8 pieces of Tough Wolf Meat to Eagan Peltskinner outside... @ 1429:47.5,40.5
+turnin 33 Wolves Across the Border | Eagan Peltskinner @ 1429:48.9,40.2
+accept 18 Brotherhood of Thieves | Deputy Willem @ 1429:48.2,42.9
+accept 3903 Milly Osworth | Deputy Willem @ 1429:48.2,42.9
+turnin 3903 Milly Osworth | Milly Osworth @ 1429:50.7,39.4
+accept 3904 Milly&#x27;s Harvest | Milly Osworth @ 1429:50.7,39.4
+do 7 Kobold Camp Cleanup | Kill 10 Kobold Vermin, then return to Marshal McBride. @ 1429:48.9,36.4
+turnin 7 Kobold Camp Cleanup | Marshal McBride @ 1429:48.9,41.6
+note Well done: the rest of Northshire is in the guide that comes with the add-on, Human 1-14.</textarea></label>
+      <p class="gd-do"><button type="button" class="btn small" data-copy-guide="gd-text-northshire-start" data-done="Copiado" data-fail="Select the text and copy it">Copy the guide</button> <a class="btn line small" href="#guide-northshire-start">Link to this guide</a></p>
+    </article>
+    </div>
+  </div>
+</section>
+
 <section class="block" id="plan-page" aria-labelledby="h-plan">
   <div class="wrap">
     <div class="card filled plan-card">
@@ -385,6 +453,6 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
   </div>
 </footer>
 <script src="/assets/site.js?v=2dd8abee61" defer></script>
-<script src="/assets/guide-and-gold.js?v=6528c8dc8b" defer></script>
+<script src="/assets/guide-and-gold.js?v=a20a207024" defer></script>
 </body>
 </html>

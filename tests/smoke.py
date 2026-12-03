@@ -8177,7 +8177,7 @@ try("14.5: guides anyone can write: checked words, author and version, pictures,
     local w = ns:GuideBuild("Test build")
     local t = ns.routeEditorTest
     if not w or not t.fresh() or ns:GuideGet(name) or t.work().name ~= name then error("a new guide opens unsaved") end
-    if rawget(w, "form") == nil or w.form.kind ~= "accept" then error("the form starts on accept") end
+    if rawget(w, "form") == nil or w.form.kind ~= "accept" then error("the form starts on accept: " .. tostring(rawget(w, "form")) .. " " .. tostring(w == t.win) .. " " .. tostring(rawget(w, "FillForm")) .. " " .. tostring(w.form and w.form.kind) .. " " .. tostring(rawget(w, "lastKind"))) end
     w.CycleKind(); local k2 = w.form.kind; w.CycleKind(true)
     if k2 ~= "do" or w.form.kind ~= "accept" then error("the kind button goes round both ways") end
     w:Hide()
