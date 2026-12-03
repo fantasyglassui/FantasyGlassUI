@@ -1,6 +1,9 @@
 import os as _os
 ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))) + '/'   # the repository
 import glob, sys
+import locale as _locale
+_locale.setlocale(_locale.LC_CTYPE, "C")   # (as in the game: Lua's letters, spaces and controls are plain ASCII; a Windows locale would
+                                              #  count UTF-8 bytes such as \xa0 as spaces or controls)
 from lupa import LuaRuntime
 lua = LuaRuntime(unpack_returned_tuples=True)
 chk = lua.eval('function(s) local f, e = load(s); return f ~= nil, e end')

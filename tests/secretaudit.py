@@ -8,6 +8,9 @@ ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))) + '/'   # 
 # that unit") the way the game does, runs the whole suite in hidden mode, and lists each line that compared
 # a hidden value. Errors and test failures from the suite itself are ignored here: only those lines matter.
 import sys, os, re, hashlib, json
+import locale as _locale
+_locale.setlocale(_locale.LC_CTYPE, "C")   # (as in the game: Lua's letters, spaces and controls are plain ASCII; a Windows locale would
+                                              #  count UTF-8 bytes such as \xa0 as spaces or controls)
 from lupa import LuaRuntime
 
 CACHE = _os.environ.get('FGUI_TEST_CACHE') or (ROOT + 'tests/.cache')

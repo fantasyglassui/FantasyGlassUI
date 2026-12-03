@@ -142,6 +142,9 @@ def main():
         old = open(OUT, encoding="utf-8").read() if os.path.exists(OUT) else ""
         if old != text:
             print("HealthNeeds.lua is out of date: run python3 tests/health_needs.py")
+            import difflib                                 # (the first lines that differ, so a difference on one system shows)
+            for line in list(difflib.unified_diff(old.splitlines(), text.splitlines(), "committed", "made now", lineterm="", n=1))[:40]:
+                print(line)
             sys.exit(1)
         sys.exit(0)
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:

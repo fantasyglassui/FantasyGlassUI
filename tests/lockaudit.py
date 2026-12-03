@@ -4,6 +4,9 @@ ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))) + '/'   # 
 # from a secure template as protected, then replays timers, events and hooks "in combat" and lists every
 # protected call (Show, Hide, SetPoint...) the add-on makes on one of them. Each of those is a blocked action in game.
 import re, sys
+import locale as _locale
+_locale.setlocale(_locale.LC_CTYPE, "C")   # (as in the game: Lua's letters, spaces and controls are plain ASCII; a Windows locale would
+                                              #  count UTF-8 bytes such as \xa0 as spaces or controls)
 from lupa import LuaRuntime
 src = open(ROOT + 'tests/smoke.py', encoding='utf-8').read()
 h = src[src.index("harness = r'''") + len("harness = r'''"): src.rindex("'''\nrun = lua.eval")]
