@@ -57,14 +57,12 @@ function ns:GuidePictureStep(step)
 end
 local function HasPicture(step) return type(step) == "table" and type(step.link) == "string" end
 local function IsStep(step) return type(step) == "table" end
--- (14.5) on the planned route's panel a plain note (the planner's own words) has nothing to report: the panel's
--- right-click stays free there, as before
-local function IsRouteStep(step) return type(step) == "table" and step.kind ~= "note" end
+
 if ns.GuideRegisterAction then
     ns.GuideRegisterAction("panel", "guidePicture", "See the picture for this step", function(step) ns:GuidePictureStep(step) end, HasPicture, true)
     ns.GuideRegisterAction("step", "guidePicture", "See the picture for this step", function(step) ns:GuidePictureStep(step) end, HasPicture)
     ns.GuideRegisterAction("panel", "guideReport", "Report a problem with this step", function(step) ns:GuideReportStep(step) end, IsStep, true)
-    ns.GuideRegisterAction("step", "guideReport", "Report a problem with this step", function(step) ns:GuideReportStep(step) end, IsRouteStep)
+    -- (14.5) no "step" entry for reports: the step menu is the planned route's, whose steps have no author to tell
 end
 
 ------------------------------------------------------------------------------------------
