@@ -123,6 +123,7 @@ local groups = {
         { "rareMemory", "Rare spawn memory on the map" },
         { "mapTracking",    "Minimap: right-click for tracking" },
         { "mapPing",        "Minimap: who pinged" },
+        { "minimapZoneLevels", "Minimap: zone level ranges" },
         { "mapGroup",       "World map: group in class colors" },
         { "smallMap",       "Smaller world map" },
         { "mapWindowed",    "Always open the world map windowed" },
@@ -610,6 +611,7 @@ local DESC = {
     openAll       = "A button that appears while something in your bags can be opened (a clam, a bag of loot, an unlocked lockbox). Each click opens one.",
     mapTracking   = "Right-click the minimap to open the game's tracking menu.",
     mapPing       = "When someone pings the minimap, their name is shown on it for a moment.",
+    minimapZoneLevels = "As you cross into a zone, its level range shows under the minimap's zone name for a few seconds, green when it suits your level. Point at the zone name to see it again.",
     mapGroup      = "Your party or raid on the world map as dots in class colors; point at one for the name. The game gives no positions inside dungeons and raids.",
     mapWindowed   = "The world map always opens as a window, not full screen. The button at the map's top right still switches it for that time. A map add-on's own window setting can override this.",
     smallMap      = "The world map opens at three quarters of its size (/fgui mapsize to change) and fades while you move, so you can walk with it open.",
@@ -828,6 +830,7 @@ local NEEDS = {
     questRewards = "questTracker", bubbleNames = "chatBubbles", bubbleMotion = "chatBubbles", bubbleNameGlow = "chatBubbles", bubbleQuietRepeats = "chatBubbles", bubbleBossBig = "chatBubbles", bubbleKeywords = "chatBubbles", bubbleCalls = "chatBubbles", bubbleLetters = "chatBubbles", bubbleMarkers = "chatBubbles", bubbleFriends = "chatBubbles", bubbleLanguage = "chatBubbles", bubbleOwnBar = "chatBubbles", bubbleShapes = "chatBubbles", bubbleEmoteIcons = "chatBubbles", bubbleTarget = "chatBubbles", bubbleSound = "chatBubbles", bubbleRepeatCount = "chatBubbles", bubbleClassName = "chatBubbles", bubbleEmoteSoft = "chatBubbles", bubbleIgnored = "chatBubbles", bubbleHideRaid = "chatBubbles", bubbleHideCity = "chatBubbles", bubbleMood = "chatBubbles", bubbleFold = "chatBubbles", bubbleQuest = "chatBubbles", bubbleThreads = "chatBubbles", bubblePortraits = "chatBubbles", bubbleShorthand = "chatBubbles", bubbleParty = "chatBubbles", bubbleClicks = "chatBubbles", bubbleGroupNotes = "chatBubbles", bubbleWhisperPeek = "chatBubbles", bubbleMyEmotes = "chatBubbles", bubbleChimes = "chatBubbles", bubbleRoleplay = "chatBubbles", bubbleVendorQuiet = "chatBubbles", bubbleOutline = "chatBubbles", bubbleSpeak = "chatBubbles", ufThemeBars = "unitFrames", chatButtons = "chat", starcutFramesOnly = "unitFrames", starcutOrnaments = "unitFrames", starcutMotion = "unitFrames", starcutGems = "unitFrames", starcutFacetLight = "unitFrames", starcutRaceArt = "unitFrames", starcutBadges = "unitFrames", starcutThreatRing = "unitFrames", starcutGlowAccent = "unitFrames", starcutCalmFights = "unitFrames", starcutControls = "unitFrames", starcutMinimap = "minimap", starcutAuras = "unitFrames", frameBadges = "unitFrames", plateMarks = "nameplates",
     bagSecMine = "bagWindow", bagSecUpgrades = "bagWindow", bagSecSets = "bagWindow", bagSecBoE = "bagWindow",
     starcutGemsMore = "starcutMinimap",
+    minimapZoneLevels = "minimap",   -- (14.5)
     bagSecMats = "bagWindow", bagSecConsumables = "bagWindow", bagSecRecipes = "bagWindow",
 }
 ns.featureNeeds = NEEDS

@@ -473,6 +473,7 @@ read_globals = {
     "UnitIsBossMob",
     "UnitIsDead",
     "UnitIsDeadOrGhost",
+    "UnitIsGhost",
     "UnitIsFriend",
     "UnitIsGroupAssistant",
     "UnitIsGroupLeader",

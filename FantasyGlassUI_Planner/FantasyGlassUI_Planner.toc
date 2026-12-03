@@ -31,3 +31,4 @@ PlannerCode.lua
 PlannerIntro.lua
 PlannerWindow.lua
 PlannerGo.lua
+PlannerRoute2.lua

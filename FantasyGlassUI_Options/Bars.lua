@@ -574,6 +574,8 @@ function ns.BuildGuidePage(page)
     end)
     local sound = SwitchRow(G, "guides", "guideSound", "A sound when a step is done", "A short sound each time a step ticks off.",
         function() return ns.db.guideSound ~= false end, function(v) ns.db.guideSound = v end)
+    SwitchRow(G, "guides", "guideCompactCombat", "One line in a fight", "In a fight the guide panel shrinks to the step you are on; the rest comes back when the fight ends.",   -- (14.5)
+        function() return ns.db.guideCompactCombat ~= false end, function(v) ns.db.guideCompactCombat = v; if ns.GuideRedraw then ns:GuideRedraw() end end)
     ButtonRow(G, "guides", "Your guides", "The guides you have: follow one, or open it to change it.", function() if ns.HideConfig then ns.HideConfig() end; ns:GuideList() end)
     ButtonRow(G, "guides", "Write or paste a guide", "The guide editor: write the steps yourself, or paste a guide someone gave you.", function() if ns.HideConfig then ns.HideConfig() end; ns:GuideEdit("") end)
     local route = ButtonRow(G, "guides", "Edit the route", "The steps of the guide you are following, to change, move or take out.", function()
