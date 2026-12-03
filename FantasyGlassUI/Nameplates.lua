@@ -872,6 +872,7 @@ ns:NewModule("nameplates", function()
             h.suiPlaced = nil
             h.text:SetTextColor(1, 1, 1)
             if h.text.SetShadowOffset then h.text:SetShadowOffset(1, -1); h.text:SetShadowColor(0, 0, 0, 1) end
+            if ns.FillWords then pcall(ns.FillWords, rawget(hb, "suiOwn") or hb, { { fs = h.text, white = true } }) end   -- (14.5) readable on a pale (tapped, friendly) bar
             h.power = ns:NewText(h, 8, "LEFT")               -- just outside the bar's right end
             h.power:SetPoint("LEFT", h, "RIGHT", 3, 0)
             if h.power.SetShadowOffset then h.power:SetShadowOffset(1, -1); h.power:SetShadowColor(0, 0, 0, 1) end

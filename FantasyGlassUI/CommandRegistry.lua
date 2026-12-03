@@ -212,6 +212,7 @@ add("support conflicts", "fgrelease conflicts", "Add-on conflicts")
 add("support storage", "fgrelease storage", "Saved data")
 add("support status", "fg15 report", "Module health")
 add("support compatibility", "fg14 compat", "Compatibility")
+add("support access", "access check", "Accessibility")            -- (14.5) the accessibility check
 add("dev", "fg14 dashboard", "Developer tools")
 add("dev analytics", "nextanalytics", "Advanced analytics")
 add("dev start", "fg14 start", "Start analytics")

@@ -281,6 +281,10 @@ ns.defaults = {
     auctionScan      = true,        -- a Scan prices button on the auction house
     sellHints        = true,        -- Sell now / Hold / Vendor it in tooltips and on the bag window
     otherAddonPrices = true,        -- Auctionator's or TSM's price where we have none (shown, never kept)
+    goldPriceChart   = true,        -- (14.5) Shift on an item: its price day by day, with patches and holidays
+    goldScanRemind   = true,        -- (14.5) one line at the auction house when its prices are more than a day old
+    sellProtect      = true,        -- (14.5) selling junk keeps greys a quest asks for or that are worth keeping
+    sellPlan         = true,        -- (14.5) a Sell plan button beside the vendor: what could go, looked over first
     lootLog          = true,        -- /fgui loot
     chatKeywords     = true,        -- words you chose are picked out (nothing until you choose one)
     chatSpam         = false,       -- the same line repeated within seconds is hidden
@@ -390,6 +394,7 @@ ns.defaults = {
     streamerMode     = false,       -- (14.0) hide your name, gold, whispers and trade chat for streaming (/fgui streamer)
     tipHeader        = true,        -- (14.0) a plate in the accent behind a tooltip's first line
     largerText       = false,       -- (14.0) one switch: all the add-on's lettering at 125% (fontScaleBefore keeps your own size)
+    largerTextSize   = 125,         -- (14.5) ...or at 150% or 175%
     fontScale        = 100,         -- all lettering, percent
     uiScale          = 100,         -- the whole interface, percent of the game's (or pixel-perfect) scale
     smoothBars       = true,
@@ -414,6 +419,11 @@ ns.defaults = {
     windowKeysSay    = true,        -- (12.2) ...and hear each choice said as you reach it
     stillSky         = false,       -- (12.2) the Celestial sky holds still: no twinkling, no shooting stars
     tooltipDelay     = 0,           -- (12.2) milliseconds the mouse rests before a tooltip shows
+    keyNavSay        = false,       -- (14.5) say each setting the keyboard reaches in the settings
+    bigHitAreas      = false,       -- (14.5) the add-on's small buttons take a click from a little way round them
+    holdConfirm      = false,       -- (14.5) hold a "click to confirm" button down a second instead of clicking twice
+    speakVoice       = "",          -- (14.5) the name of the game's reading voice to use ("": its first)
+    autoCompact      = true,        -- (14.5) a full character history has its oldest week summarized by week, not dropped
     combatFocus      = false,       -- dim the quest tracker and info bar during a fight
     tooltipCursor    = false,       -- tooltips follow the mouse instead of sitting in the corner
     xpNumbers        = false,       -- the XP and reputation bars' text as amounts ("4,520 / 10,000") instead of a percentage
@@ -2154,7 +2164,7 @@ end
 
 function ns:ApplyTheme()
     ns:PreloadFonts()
-    ns.fontScale = math.max(0.7, math.min(1.5, (tonumber(ns.db.fontScale) or 100) / 100))
+    ns.fontScale = math.max(0.7, math.min(1.75, (tonumber(ns.db.fontScale) or 100) / 100))      -- (14.5: up to 175%)
     if not ns.localeLoaded then
         ns.localeLoaded = true
         ns:LoadLocale()
@@ -3010,6 +3020,7 @@ local VISION = {
     none       = { good = { 0.62, 0.62, 0.62 }, warn = { 0.82, 0.82, 0.82 }, bad = { 1.00, 1.00, 1.00 } },
 }
 ns.COLOR_VISIONS = { "redgreen", "blueyellow", "none" }
+ns.VISION_COLORS = VISION                                    -- (14.5) for the modes side by side (AccessMore145.lua)
 function ns:ColorVision()
     if not (ns.db and ns.db.colorblind) then return nil end
     return VISION[ns.db.colorVision] and ns.db.colorVision or "redgreen"
@@ -3647,6 +3658,11 @@ ns.helpLines = {
     { "/fgui chattabs", "make a Loot tab and a Whispers tab" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui goldname [category = name]", "the gold history's categories in your own words; alone: the list" },
+    { "/fgui goldcsv", "your gold history as CSV text to copy" },
+    { "/fgui goldfav [item]", "an item on or off your auction favorites (shift-click it in); alone: the list with the last scan's prices" },
+    { "/fgui sellplan", "what you could sell, to look over first; at a vendor it sells only what you tick" },
+    { "/fgui pricesource", "whose price shows first in tooltips for each kind of item: your scans, Auctionator or TSM" },
     { "/fgui ledger", "where your gold went: repairs, training, auction fees, purchases and income, by day" },
     { "/fgui theme why", "why the theme in use is on (a holiday, a rule, the place, this character or your choice), and what follows it" },
     { "/fgui windowtheme bags <theme>", "the bag window (or quests: the quest log) in another theme of your family; off: your theme again" },
@@ -3685,7 +3701,7 @@ ns.helpLines = {
     { "/fgui buttons", "the minimap buttons the collector has gathered, by name" },
     { "/fgui media", "fonts and bar textures other add-ons offer (/fgui font, /fgui bartexture)" },
     { "Settings and backups" },
-    { "/fgui access", "the accessibility settings (/fgui access copy: all of them in one line to share; paste: take one)" },
+    { "/fgui access", "the accessibility settings (/fgui access copy: all of them in one line to share; paste: take one; check: settings that may help)" },
     { "/fgui read", "read aloud what is under the mouse, the quest you are reading, or the last whisper (tooltip, quest, whisper)" },
     { "/fgui keys left | numpad | back", "keys for one hand: round W, A, S and D, or all on the number pad; back puts your keys as they were" },
     { "/fgui contrast", "the high-contrast theme of the family you use" },
@@ -3778,7 +3794,7 @@ ns.toolCommands = {
     briefing = function() ns:ShowBriefing() end,
     recap = function(t) ns:ShowRecap(t) end,
     skillups = function() ns:ShowSkillUps() end,
-    textsize = function(t) ns:SizeCommand("fontScale", t, 70, 150) end,
+    textsize = function(t) ns:SizeCommand("fontScale", t, 70, 175) end,      -- (14.5: up to 175)
     uisize = function(t) ns:SizeCommand("uiScale", t, 50, 150) end,
     read = function(t) ns:ReadAloud(t) end,
     access = function(t) ns:AccessCommand(t) end,
@@ -3802,6 +3818,11 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    goldname = function(t) ns:GoldNameCommand(t) end,               -- (14.5) EconomyMore.lua
+    goldcsv = function() ns:ShowGoldCSV() end,                      -- (14.5)
+    goldfav = function(t) ns:GoldFavCommand(t) end,                 -- (14.5)
+    sellplan = function() ns:ShowSellPlan() end,                    -- (14.5)
+    pricesource = function() ns:ShowPriceSources() end,             -- (14.5)
     ledger = function() ns:ShowLedger() end,                                    -- (14.5)
     windowtheme = function(t) ns:WindowThemeCommand(t) end,         -- (14.0) ThemeAccentRoles.lua
     bubblezone = function(t) ns:BubbleZoneCommand(t) end,           -- (14.0) ChatBubbles.lua

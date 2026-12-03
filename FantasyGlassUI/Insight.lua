@@ -583,9 +583,16 @@ function ns:PerfShow(took, info)
         local total = 0
         for _, r in ipairs(rows) do total = total + r.perSec end
         lines[#lines + 1] = { left = ns:AccentHex() .. ns:Tr("Whole add-on") .. "|r", right = format("%.2f ms/s%s", total, mem and format("  |cff9aa4b4%.1f MB|r", mem / 1024) or "") }
+        local over = {}                                          -- (14.5) a budget for each feature: those above it in the warning color
+        for _, label in ipairs(ns.PerfOverBudget and ns.PerfOverBudget(rows) or {}) do over[label] = true end
+        if next(over) then
+            local n = 0
+            for _ in pairs(over) do n = n + 1 end
+            lines[#lines + 1] = { left = ns:SignalHex("bad") .. format(ns:Tr("%d over the budget of %.1f ms/s each"), n, ns.PERF_BUDGET_MS) .. "|r" }
+        end
         for _, r in ipairs(rows) do
             local key = FeatureFor(r.label)
-            lines[#lines + 1] = { left = ns:Tr(r.label), right = format("%.3f ms/s  |cff9aa4b4%d  (%.1f)|r", r.perSec, r.calls, r.worst),
+            lines[#lines + 1] = { left = over[r.label] and (ns:SignalHex("bad") .. ns:Tr(r.label) .. "|r") or ns:Tr(r.label), right = format("%.3f ms/s  |cff9aa4b4%d  (%.1f)|r", r.perSec, r.calls, r.worst),
                 bar = total > 0 and (r.perSec / total) or 0,
                 click = key and function() ns:ShowSwitch(key) end or nil,
                 tip = { ns:Tr(r.label), format(ns:Tr("%d times; the longest took %.1f ms."), r.calls, r.worst), key and ns:Tr("Click: go to its switch.") or nil } }

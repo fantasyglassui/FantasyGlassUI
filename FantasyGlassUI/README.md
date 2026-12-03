@@ -119,7 +119,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui strings` | Every label shown so far, laid out for translating (see Translating) |
 | `/fgui tree` | How the window under your mouse is built, as copyable text (`/fgui tree FrameName` by name, `/fgui tree target` for your target's nameplate) |
 | `/fgui profiles` | Open Layout and profiles › Profiles |
-| `/fgui access` | Open Accessibility (`copy`: all its settings as one line to share; `paste`: take one) |
+| `/fgui access` | Open Accessibility (`copy`: all its settings as one line to share; `paste`: take one; `check`: settings that may help, also `/fgui support access`) |
 | `/fgui read` | Read aloud the tooltip under the mouse, the quest you are reading, or the last whisper |
 | `/fgui keys left \| numpad \| back` | Keys for one hand (round W, A, S and D, or the number pad); `back` puts your keys as they were |
 | `/fgui contrast` | The high-contrast theme of the family you use |
@@ -133,6 +133,11 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui streamer` | Streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo) |
 | `/fgui windowtheme bags <theme>` | The bag window (or `quests`: the quest log) in another theme of your family; `off`: your theme again |
 | `/fgui bubblemute <name>`, `/fgui heard` | Hide one player's chat bubbles (chat stays); the last 20 lines said nearby |
+| `/fgui goldname [category = name]` | The gold history's categories (Vendors and repairs, Auction house...) in your own words; alone: the list |
+| `/fgui goldcsv` | Your gold history (every character day by day, the ledger by kind, and this session) as CSV text to copy; also the last line of `/fgui gold` |
+| `/fgui goldfav [item]` | An item on or off your auction favorites (shift-click it in); alone: the list with the last scan's prices |
+| `/fgui sellplan` | What you could sell, ticked or not, to look over first; at a vendor it sells only what you tick (also the Sell plan button beside the vendor) |
+| `/fgui pricesource` | Whose price shows first in tooltips for each kind of item: your own scans, Auctionator or TSM (click one to change it) |
 | `/fgui heard <word>`, `/fgui heard copy` | Only the lines said nearby with that word; all of them in a window to copy |
 | `/fgui themepack` | All your own themes as one string, to share; Import on the Look tab takes it back |
 | `/fgui bubbles` | Hide every chat bubble until you type it again (`subtle`, `normal` or `loud`: a preset for the bubble switches) |

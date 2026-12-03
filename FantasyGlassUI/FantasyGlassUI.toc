@@ -102,6 +102,7 @@ SpeechNotes.lua
 BubbleNotesExtra.lua
 Captions.lua
 Access.lua
+AccessMore145.lua
 WindowKeys.lua
 ClassBar.lua
 BarExtras.lua
@@ -132,6 +133,7 @@ Prices.lua
 PriceScan.lua
 SellHints.lua
 GoldRecorders.lua
+EconomyMore.lua
 GoldLedger.lua
 ChatMore.lua
 CharMore.lua
@@ -207,5 +209,6 @@ ReleaseDiagnostics.lua
 IntegrationServices.lua
 
 FinalIntegration.lua
+PerfMore145.lua
 
 CommandRegistry.lua
