@@ -28,6 +28,7 @@ belongs to the team that fills it. **One page is one folder, and nobody edits an
 | Studio layouts (14.0, the community marketplace) | `pages/marketplace/` (`catalog.json` holds the codes; `catalog.py` checks them, as strictly as the add-on) | `/marketplace/` | `/de/marketplace/` | W3 |
 | Help with translations (14.0) | `pages/translate/` (reads `FantasyGlassUI_Locales/Locales.lua`; needs lupa) | `/translate/` | `/de/translate/` | W3 |
 | Theme contrast (14.0, hidden: not in the top row; linked from the Themes page and the gallery's guide) | `pages/contrast/` (the numbers from `FantasyGlassUI/Core.lua` through `tests/theme_quality.py`, at build time) | `/contrast/` | `/de/contrast/` | W2 |
+| A page for each theme (14.5, hidden: linked from the Themes page's chosen theme) | `pages/theme-page/` (one folder for all of them; `lang_meta.py` lists a page per theme in `site/data.js`) | `/themes/glass-frost/` | `/de/themes/glass-frost/` | W2 |
 | Known issues (14.5, in the footer) | `pages/known-issues/` (`issues.json`, from the GitHub issues labelled known-issue by `tools/known_issues.py`: run it before each publish) | `/known-issues/` | `/de/known-issues/` | W3 |
 | Plan page | `plan/` (`plan_page.py`) | `/plan/` (every language inside it) | | W3 |
 
@@ -158,6 +159,15 @@ empty cue list (`"cues": []`), and while it is empty no caption file and no `<tr
   are out (status `ready`), the section and the links go by themselves.
 - Changelog: also writes `/feed.xml` (RSS, linked in every head and footer). Until CHANGELOG.md has a `## 13.0.x`
   heading, a marked 13.0 stand-in ("Coming soon") stands at the top and stays out of the feed.
+- (14.5) Pages made from one folder: an entry in `PAGES` with `"dir": "<folder>"` takes its body, style and script from
+  `pages/<folder>/` instead of `pages/<slug>/`; `ctx.page` is its entry, and when the folder's `body.py` has
+  `head_words(ctx)`, that gives its title and description. Each theme's page (`/themes/<family>-<name>/`, the same
+  slug as the Themes page's `?theme=` links) is made so from `pages/theme-page/`: its look painted from its colors, the
+  command that puts it on in the game, its theme code (the gallery's `code_of`), a link that opens it in the theme
+  maker, its contrast numbers and an image card drawn in the browser. Its words are a few templates (`TITLE`, `DESC`
+  and the page's double-bracketed phrases), the family names, the theme descriptions (`THEMES` in `site_tr.py`) and
+  the theme names the add-on translates (`Locales.lua`); a theme added to `site/data.js` gets its page by itself.
+  `tests/sitebrowser.py` opens only the first of them (`"sample": True`).
 - A page can sit in a sub-folder (`pages/guide-and-gold/duo/` is `/guide-and-gold/duo/`); a data file with
   `"_translate": ["title", "text"]` has those fields listed for translation by `keys_all.py`.
 

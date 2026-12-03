@@ -867,6 +867,7 @@ ns:NewModule("goalsPanel", function()
         r:EnableMouse(true)
         r:SetScript("OnEnter", function(self)                  -- an item: its tooltip, and where it drops
             local g = Goals()[self.index or 0]
+            if g and ns.GoalAltsTip and ns.GoalAltsTip(self, g) then return end   -- (14.5) a level or profession: the closest of your characters
             if not (g and g.kind == "item" and GameTooltip) then return end
             GameTooltip:SetOwner(self, "ANCHOR_LEFT")
             pcall(GameTooltip.SetHyperlink, GameTooltip, "item:" .. tostring(g.id))

@@ -28,6 +28,8 @@ function ns:RecordCharacter()
         local rested = GetXPExhaustion and GetXPExhaustion()
         local max = UnitXPMax and UnitXPMax("player")
         if type(max) == "number" and not ns:IsSecret(max) and max > 0 then
+            local xp = UnitXP and UnitXP("player")                      -- (14.5) how far into the level, for the goals panel's closest character
+            if type(xp) == "number" and not ns:IsSecret(xp) then entry.xpPct = math.floor(math.min(99, math.max(0, xp / max * 100))) end
             entry.rested = (type(rested) == "number" and not ns:IsSecret(rested)) and math.floor(rested / max * 100 + 0.5) or 0
         end
         if HasNewMail then entry.mail = ns.Yes(HasNewMail()) end

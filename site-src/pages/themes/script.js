@@ -69,7 +69,8 @@
     $("chosen").innerHTML = pane(t) + '<div><div class="eyebrow">' + esc(L(t.f)) + '</div><h3>' + esc(t.n) + '</h3><p>' + esc(d ? d.charAt(0).toUpperCase() + d.slice(1) + ". " : "") + esc(L(about)) + '</p><p>' + F("In the game: %s, then the %s row.", "<code>/fgui look</code>", esc(L(t.f))) + '</p>' +
       (t.bg ? '' : '<p>' + L("This one takes your class color, so it looks different for every class.") + '</p>') +
       '<div class="acts">' + (t.bg ? '<button class="btn" type="button" id="wear">' + L("Wear it on this page") + '</button><button class="btn line" type="button" id="tweak">' + L("Change its colors") + '</button><button class="btn line" type="button" id="tlink">' + L("Copy a link") + '</button>' : '') +
-      '<button class="btn line" type="button" id="tvs">' + L("Compare") + '</button></div></div>';
+      '<button class="btn line" type="button" id="tvs">' + L("Compare") + '</button>' +
+      '<a class="btn line" href="' + FG.url("themes/" + slug(t) + "/") + '">' + L("Its own page") + '</a></div></div>';   // (14.5) each theme's page
   }
   function drawGallery() {
     var fams = ["All", "Glass", "Fantasy", "Celestial", "Seasonal"];

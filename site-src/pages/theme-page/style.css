@@ -1,0 +1,32 @@
+/* A theme's own page (14.5): its look painted from its colors, its colors, the command, its code and an image card. */
+.page-head .lede { color: var(--text); font-size: 1.2rem; margin: 0 0 12px; }
+.tp-crumbs { color: var(--dim); margin: 0 0 14px; font-size: .95rem; }
+.tp { padding-block: 8px 32px; }
+.tp-top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: center; margin-bottom: 12px; }
+@media (max-width: 700px) { .tp-top { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+/* the pane wears the family's Starcut cut (as the gallery's cards): the rim is the outer shape, the panel the inner one */
+.gal-pane { --k: 18px; padding: 2px; background: var(--r); min-height: 200px; clip-path: var(--shape); }
+.gal-in { position: relative; display: grid; gap: 12px; padding: 22px; background: var(--p); min-height: 196px; align-content: start; clip-path: var(--shape); height: 100%; box-sizing: border-box; }
+.sc-glass, .sc-celestial { --shape: polygon(var(--k) 0, calc(100% - var(--k)) 0, 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, var(--k) 100%, 0 calc(100% - var(--k)), 0 var(--k)); }
+.sc-celestial { --k: 14px; }
+.sc-fantasy { --s: calc(var(--k) / 2); --shape: polygon(var(--k) 0, calc(100% - var(--k)) 0, calc(100% - var(--k)) var(--s), calc(100% - var(--s)) var(--s), calc(100% - var(--s)) var(--k), 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--s)) calc(100% - var(--k)), calc(100% - var(--s)) calc(100% - var(--s)), calc(100% - var(--k)) calc(100% - var(--s)), calc(100% - var(--k)) 100%, var(--k) 100%, var(--k) calc(100% - var(--s)), var(--s) calc(100% - var(--s)), var(--s) calc(100% - var(--k)), 0 calc(100% - var(--k)), 0 var(--k), var(--s) var(--k), var(--s) var(--s), var(--k) var(--s)); }
+.gal-gem { position: absolute; top: 20px; right: 22px; width: 16px; height: 16px; transform: rotate(45deg); background: var(--a); box-shadow: 0 0 0 2px var(--r), 0 0 12px var(--a); }
+.gal-title { font: 1.3rem/1.2 var(--display); color: var(--a); padding-right: 32px; }
+.gal-bar { height: 10px; width: 55%; background: var(--a); }
+.gal-line { height: 6px; width: 80%; background: color-mix(in srgb, var(--r) 55%, var(--p)); }
+.gal-line.short { width: 48%; }
+.tp-row { display: flex; gap: 8px; margin-top: 6px; }
+.tp-btn { width: 30px; height: 30px; border: 2px solid var(--r); background: color-mix(in srgb, var(--x) 8%, var(--p)); }
+.tp-sw { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+.tp-sw li { display: flex; align-items: center; gap: 10px; }
+.tp-chip { width: 22px; height: 22px; border: 1px solid var(--edge); flex: none; }
+.tp-sw code { color: var(--dim); }
+.tp-check { color: var(--faint); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.tp-sec { margin: 36px 0 0; padding-top: 26px; border-top: 1px solid var(--rule); }
+.tp-sec > h2 { font-size: 1.5rem; margin-bottom: 10px; }
+.tp-sec p { color: var(--dim); }
+.tp-cmd, .tp-code { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tp-cmd code { font-size: 1.05rem; color: var(--text); overflow-wrap: anywhere; }
+.tp-code input { flex: 1 1 260px; min-width: 0; font: .82rem ui-monospace, monospace; padding: 8px; background: var(--raised); color: var(--text); border: 1px solid var(--edge); }
+#tp-card { display: block; width: 100%; height: auto; margin: 6px 0 14px; }
+.tp-near { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 18px; margin: 40px 0 0; padding-top: 20px; border-top: 1px solid var(--rule); }

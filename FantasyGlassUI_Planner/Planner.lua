@@ -515,7 +515,7 @@ function ns.PlannerQuestTime(rec, ctx)
         else t = t + 60 end
         if speed > 0 then t = t + Spread(o) / speed end
     end
-    t = t * (ctx.pace or 1)
+    t = t * ns.PlannerPaceFor(rec, ctx)              -- (14.5: your pace in the quest's zone, where it is known)
     if ctx.noAlts then return t end                  -- (the formula alone: the pace is measured against it)
     -- what your other characters took for this quest (per account): the formula counts once, they up to three times
     local times = type(ns.root) == "table" and type(ns.root.plannerQuestTimes) == "table" and ns.root.plannerQuestTimes[rec.id]
@@ -805,6 +805,69 @@ function ns.PlannerPace()
     return type(p) == "table" and tonumber(p.value) or 1
 end
 
+-- (14.5, idea 43) Pace per zone: the same samples kept for the zone of the quests handed in, used for that zone's
+-- quests once it has ns.PLANNER_ZONE_PACE_MIN of them (fewer: the overall pace). A quest's zone is the map of
+-- where it is handed in (else where it starts). At most PACE_ZONES zones are kept; the one with fewest samples goes.
+ns.PLANNER_ZONE_PACE_MIN = 3
+local PACE_ZONES = 40
+
+function ns.PlannerQuestZone(rec)
+    if type(rec) ~= "table" then return nil end
+    for _, key in ipairs({ "ends", "starts" }) do
+        local list = rec[key]
+        local s = type(list) == "table" and list[1]
+        if type(s) == "table" and tonumber(s.map) then return tonumber(s.map) end
+    end
+end
+
+-- Each zone with enough samples -> its pace; nil when there is none.
+function ns.PlannerZonePaces()
+    local rec = PaceRecord(false)
+    local z = rec and rec.zonePace
+    if type(z) ~= "table" then return nil end
+    local out, any = {}, false
+    for map, p in pairs(z) do
+        if type(p) == "table" and type(p.samples) == "table" and #p.samples >= ns.PLANNER_ZONE_PACE_MIN and tonumber(p.value) then
+            out[map], any = p.value, true
+        end
+    end
+    return any and out or nil
+end
+
+-- The pace a quest is timed at: its zone's (ctx.zonePace), else the overall one (ctx.pace), else 1.
+function ns.PlannerPaceFor(rec, ctx)
+    local zp = type(ctx) == "table" and ctx.zonePace
+    if type(zp) == "table" then
+        local z = ns.PlannerQuestZone(rec)
+        if z and tonumber(zp[z]) then return zp[z] end
+    end
+    return type(ctx) == "table" and tonumber(ctx.pace) or 1
+end
+
+function ns.PlannerRecordZonePace(map, ratio)
+    map, ratio = tonumber(map), tonumber(ratio)
+    if not (map and ratio) or ratio <= 0 then return end
+    local rec = PaceRecord(true)
+    if not rec then return end
+    rec.zonePace = type(rec.zonePace) == "table" and rec.zonePace or {}
+    local z = rec.zonePace
+    local p = type(z[map]) == "table" and z[map] or { samples = {} }
+    z[map] = p
+    p.samples = type(p.samples) == "table" and p.samples or {}
+    p.samples[#p.samples + 1] = max(PACE_MIN, min(PACE_MAX, ratio))
+    while #p.samples > PACE_SAMPLES do table.remove(p.samples, 1) end
+    local sum = 0
+    for _, v in ipairs(p.samples) do sum = sum + v end
+    p.value = max(PACE_MIN, min(PACE_MAX, sum / #p.samples))
+    local n, fewest, fewestN = 0, nil, nil
+    for k, v in pairs(z) do
+        n = n + 1
+        local c = type(v) == "table" and type(v.samples) == "table" and #v.samples or 0
+        if k ~= map and (not fewestN or c < fewestN) then fewest, fewestN = k, c end
+    end
+    if n > PACE_ZONES and fewest then z[fewest] = nil end
+end
+
 function ns.PlannerRecordPace(actualSeconds, estimatedSeconds)
     actualSeconds, estimatedSeconds = tonumber(actualSeconds), tonumber(estimatedSeconds)
     if not (actualSeconds and estimatedSeconds) or actualSeconds <= 0 or estimatedSeconds <= 0 then return end
@@ -849,6 +912,9 @@ local function Flush(now)
     if batch.estimate > 0 and actual > 0 then
         local r = max(PACE_LOW, min(PACE_HIGH, actual / batch.estimate))
         ns.PlannerRecordPace(r * batch.estimate, batch.estimate)
+        local main, most = nil, 0                    -- (14.5) and for the zone most of the run's quests were in
+        for z, e in pairs(batch.zones or {}) do if e > most then main, most = z, e end end
+        if main then ns.PlannerRecordZonePace(main, r) end
     end
     mark, batch = { time = batch.last }, nil
 end
@@ -861,8 +927,10 @@ local function HandedIn(id, plan)
     local est = type(plan.estimates) == "table" and tonumber(plan.estimates[id]) or nil
     if not est or est <= 0 then return end
     est = est * (1 + (tonumber(plan.travelShare) or 0))
-    batch = batch or { estimate = 0 }
+    batch = batch or { estimate = 0, zones = {} }
     batch.estimate, batch.last = batch.estimate + est, now
+    local z = type(plan.questZones) == "table" and tonumber(plan.questZones[id]) or nil   -- (14.5: the quest's zone)
+    if z then batch.zones[z] = (batch.zones[z] or 0) + est end
 end
 
 local function Following()
@@ -898,6 +966,7 @@ ns.PlannerPlaced = Placed
 -- between them as a share of that.
 local function Estimates(guide, summary, ctx)
     local out, src, paced, total = {}, ctx.source, 0, 0
+    local zones = {}                                 -- (14.5) each quest's zone, for the pace per zone
     for _, s in ipairs(guide.steps) do
         ns.PlannerYield()
         local id = s.quest
@@ -905,13 +974,14 @@ local function Estimates(guide, summary, ctx)
             local rec = src.quest(id)
             out[id] = rec and floor(ns.PlannerQuestTime(rec, { speed = ctx.speed, noAlts = true }) + 0.5) or 0
             if rec then paced, total = paced + ns.PlannerQuestTime(rec, ctx), total + out[id] end
+            zones[id] = rec and ns.PlannerQuestZone(rec) or nil
         end
     end
     local share = nil
     if paced > 0 and total > 0 and tonumber(summary.seconds) then
         share = max(0, (summary.seconds - paced) / paced)
     end
-    return out, share
+    return out, share, zones
 end
 
 -- Questie still loading: since when (uptime), and when to look again; nil when it is not. waitAsked: the plan waiting
@@ -947,7 +1017,7 @@ local function Plan()
     local d = ns.PlannerCharRecord(false)                    -- (what this character has yet to show the planner: PlannerTravel.lua's lines)
     summary.noFlights = not (type(d) == "table" and type(d.flights) == "table") or nil
     summary.noBind = not (type(d) == "table" and type(d.bindAt) == "table") or nil
-    guide.estimates, guide.travelShare = Estimates(guide, summary, ctx)
+    guide.estimates, guide.travelShare, guide.questZones = Estimates(guide, summary, ctx)
     return guide, summary, ctx
 end
 

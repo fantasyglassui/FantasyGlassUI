@@ -1515,6 +1515,7 @@ function ns.PlannerContext()
         crossings = ns.PLANNER_CROSSINGS,
         learnFlights = db.plannerLearnFlights ~= false,
         pace = ns.PlannerPace(),
+        zonePace = ns.PlannerZonePaces and ns.PlannerZonePaces() or nil,     -- (14.5: your pace per zone, where known)
         skip = next(ns.PlannerSkipList()) and ns.PlannerSkipList() or nil,
         class = ns.PlannerClassToken(), soloElites = db.plannerSoloElites ~= false,
         classQuests = (db.plannerClassQuests ~= false and type(ns.PLANNER_CLASS_QUESTS) == "table" and ns.PlannerClassToken()
