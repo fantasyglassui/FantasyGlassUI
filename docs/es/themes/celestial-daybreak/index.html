@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es" data-lang="es" data-page="themes/celestial-daybreak">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daybreak, un tema Celeste · Fantasy Glass UI</title>
+<meta name="description" content="Daybreak, un tema Celeste de Fantasy Glass UI. Cielo pálido del alba, sol rosado. Un cielo nocturno en movimiento con estrellas que titilan, un horizonte que respira y de vez en cuando una estrella fugaz. Sus colores, su código para el juego y una tarjeta de imagen.">
+<link rel="canonical" href="https://fantasyglassui.com/es/themes/celestial-daybreak/">
+<link rel="alternate" hreflang="en" href="https://fantasyglassui.com/themes/celestial-daybreak/">
+<link rel="alternate" hreflang="de" href="https://fantasyglassui.com/de/themes/celestial-daybreak/">
+<link rel="alternate" hreflang="fr" href="https://fantasyglassui.com/fr/themes/celestial-daybreak/">
+<link rel="alternate" hreflang="es" href="https://fantasyglassui.com/es/themes/celestial-daybreak/">
+<link rel="alternate" hreflang="ru" href="https://fantasyglassui.com/ru/themes/celestial-daybreak/">
+<link rel="alternate" hreflang="pt" href="https://fantasyglassui.com/pt/themes/celestial-daybreak/">
+<link rel="alternate" hreflang="it" href="https://fantasyglassui.com/it/themes/celestial-daybreak/">
+<link rel="alternate" hreflang="ko" href="https://fantasyglassui.com/ko/themes/celestial-daybreak/">
+<link rel="alternate" hreflang="zh-Hans" href="https://fantasyglassui.com/zh/themes/celestial-daybreak/">
+<link rel="alternate" hreflang="x-default" href="https://fantasyglassui.com/themes/celestial-daybreak/">
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Fantasy Glass UI releases" href="/feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fantasy Glass UI">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:title" content="Daybreak, un tema Celeste · Fantasy Glass UI">
+<meta property="og:description" content="Daybreak, un tema Celeste de Fantasy Glass UI. Cielo pálido del alba, sol rosado. Un cielo nocturno en movimiento con estrellas que titilan, un horizonte que respira y de vez en cuando una estrella fugaz. Sus colores, su código para el juego y una tarjeta de imagen.">
+<meta property="og:url" content="https://fantasyglassui.com/es/themes/celestial-daybreak/">
+<meta property="og:image" content="https://fantasyglassui.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fantasy Glass UI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Daybreak, un tema Celeste · Fantasy Glass UI">
+<meta name="twitter:description" content="Daybreak, un tema Celeste de Fantasy Glass UI. Cielo pálido del alba, sol rosado. Un cielo nocturno en movimiento con estrellas que titilan, un horizonte que respira y de vez en cuando una estrella fugaz. Sus colores, su código para el juego y una tarjeta de imagen.">
+<meta name="twitter:image" content="https://fantasyglassui.com/og.jpg">
+<meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="es",page="themes/celestial-daybreak/",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
+<link rel="preload" href="/fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=9495293704">
+<style>
+/* A theme's own page (14.5): its look painted from its colors, its colors, the command, its code and an image card. */
+.page-head .lede { color: var(--text); font-size: 1.2rem; margin: 0 0 12px; }
+.tp-crumbs { color: var(--dim); margin: 0 0 14px; font-size: .95rem; }
+.tp { padding-block: 8px 32px; }
+.tp-top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: center; margin-bottom: 12px; }
+@media (max-width: 700px) { .tp-top { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+/* the pane wears the family's Starcut cut (as the gallery's cards): the rim is the outer shape, the panel the inner one */
+.gal-pane { --k: 18px; padding: 2px; background: var(--r); min-height: 200px; clip-path: var(--shape); }
+.gal-in { position: relative; display: grid; gap: 12px; padding: 22px; background: var(--p); min-height: 196px; align-content: start; clip-path: var(--shape); height: 100%; box-sizing: border-box; }
+.sc-glass, .sc-celestial { --shape: polygon(var(--k) 0, calc(100% - var(--k)) 0, 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, var(--k) 100%, 0 calc(100% - var(--k)), 0 var(--k)); }
+.sc-celestial { --k: 14px; }
+.sc-fantasy { --s: calc(var(--k) / 2); --shape: polygon(var(--k) 0, calc(100% - var(--k)) 0, calc(100% - var(--k)) var(--s), calc(100% - var(--s)) var(--s), calc(100% - var(--s)) var(--k), 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--s)) calc(100% - var(--k)), calc(100% - var(--s)) calc(100% - var(--s)), calc(100% - var(--k)) calc(100% - var(--s)), calc(100% - var(--k)) 100%, var(--k) 100%, var(--k) calc(100% - var(--s)), var(--s) calc(100% - var(--s)), var(--s) calc(100% - var(--k)), 0 calc(100% - var(--k)), 0 var(--k), var(--s) var(--k), var(--s) var(--s), var(--k) var(--s)); }
+.gal-gem { position: absolute; top: 20px; right: 22px; width: 16px; height: 16px; transform: rotate(45deg); background: var(--a); box-shadow: 0 0 0 2px var(--r), 0 0 12px var(--a); }
+.gal-title { font: 1.3rem/1.2 var(--display); color: var(--a); padding-right: 32px; }
+.gal-bar { height: 10px; width: 55%; background: var(--a); }
+.gal-line { height: 6px; width: 80%; background: color-mix(in srgb, var(--r) 55%, var(--p)); }
+.gal-line.short { width: 48%; }
+.tp-row { display: flex; gap: 8px; margin-top: 6px; }
+.tp-btn { width: 30px; height: 30px; border: 2px solid var(--r); background: color-mix(in srgb, var(--x) 8%, var(--p)); }
+.tp-sw { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+.tp-sw li { display: flex; align-items: center; gap: 10px; }
+.tp-chip { width: 22px; height: 22px; border: 1px solid var(--edge); flex: none; }
+.tp-sw code { color: var(--dim); }
+.tp-check { color: var(--faint); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.tp-sec { margin: 36px 0 0; padding-top: 26px; border-top: 1px solid var(--rule); }
+.tp-sec > h2 { font-size: 1.5rem; margin-bottom: 10px; }
+.tp-sec p { color: var(--dim); }
+.tp-cmd, .tp-code { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tp-cmd code { font-size: 1.05rem; color: var(--text); overflow-wrap: anywhere; }
+.tp-code input { flex: 1 1 260px; min-width: 0; font: .82rem ui-monospace, monospace; padding: 8px; background: var(--raised); color: var(--text); border: 1px solid var(--edge); }
+#tp-card { display: block; width: 100%; height: auto; margin: 6px 0 14px; }
+.tp-near { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 18px; margin: 40px 0 0; padding-top: 20px; border-top: 1px solid var(--rule); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/es/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
+    <nav class="site-nav" id="site-nav" aria-label="Páginas">
+      <ul><li><a href="/es/">Inicio</a></li><li><a href="/es/features/">Funciones</a></li><li><a href="/es/themes/">Temas</a></li><li><a href="/es/guide-and-gold/">Guía y oro</a></li><li><a href="/es/get-started/">Empezar</a></li><li><a href="/es/changelog/">Historial</a></li><li><a href="/es/roadmap/">Hoja de ruta</a></li><li><a href="/es/map/">Mapa del mundo</a></li></ul>
+      <div class="head-tools">
+        <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">Idioma</span><select id="lang"><option value="/themes/celestial-daybreak/" data-code="en" lang="en">English</option><option value="/de/themes/celestial-daybreak/" data-code="de" lang="de">Deutsch</option><option value="/fr/themes/celestial-daybreak/" data-code="fr" lang="fr">Français</option><option value="/es/themes/celestial-daybreak/" data-code="es" lang="es" selected>Español</option><option value="/ru/themes/celestial-daybreak/" data-code="ru" lang="ru">Русский</option><option value="/pt/themes/celestial-daybreak/" data-code="pt" lang="pt">Português</option><option value="/it/themes/celestial-daybreak/" data-code="it" lang="it">Italiano</option><option value="/ko/themes/celestial-daybreak/" data-code="ko" lang="ko">한국어</option><option value="/zh/themes/celestial-daybreak/" data-code="zh" lang="zh-Hans">中文</option></select></label>
+        <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="Modo oscuro"><span class="sr-only">Modo oscuro</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+    </nav>
+    <a class="btn small head-dl" href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">Descargar</a>
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="sr-only">Menú</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="chip wearing" id="unwear" type="button" hidden>Llevas <b id="wearname"></b>: volver a los colores del sitio</button>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<!-- A theme's own page (14.5): pages/theme-page/body.py, one for each theme in site/data.js; see site-src/PAGES.md. -->
+<div class="wrap narrow page-head">
+  <p class="tp-crumbs"><a href="/es/themes/">Temas</a> › Celeste</p>
+  <span class="eyebrow">Celeste</span>
+  <h1>Daybreak</h1>
+  <p class="lede">Cielo pálido del alba, sol rosado.</p>
+</div>
+<div class="wrap narrow tp" style="--p:#f2e3de;--r:#99666b;--a:#ff9173;--x:#26141a">
+  <div class="tp-top">
+    <div class="tp-pane gal-pane sc-celestial" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">Daybreak</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span><span class="tp-row"><span class="tp-btn"></span><span class="tp-btn"></span><span class="tp-btn"></span></span></div></div>
+    <div class="tp-colors">
+      <ul class="tp-sw"><li><span class="tp-chip" style="background:#f2e3de"></span><b>Panel</b> <code>#F2E3DE</code></li><li><span class="tp-chip" style="background:#99666b"></span><b>Borde</b> <code>#99666B</code></li><li><span class="tp-chip" style="background:#ff9173"></span><b>Acento</b> <code>#FF9173</code></li><li><span class="tp-chip" style="background:#26141a"></span><b>Letras</b> <code>#26141A</code></li></ul>
+      <p class="tp-check">Texto sobre el panel: 14.0:1 · Borde contra el panel: 3.8:1 · <a href="/es/contrast/">Cómo se mide cada tema</a></p>
+      <p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Celestial&quot;, &quot;n&quot;: &quot;Daybreak&quot;, &quot;bg&quot;: &quot;#f2e3de&quot;, &quot;bd&quot;: &quot;#99666b&quot;, &quot;ac&quot;: &quot;#ff9173&quot;, &quot;tx&quot;: &quot;#26141a&quot;, &quot;pl&quot;: &quot;#e0ccc9&quot;}">Probarlo en esta página</button></p>
+    </div>
+  </div>
+  <section class="tp-sec" aria-labelledby="h-wear"><h2 id="h-wear">Úsalo en el juego</h2>
+    <p>Escribe esto en el cuadro de chat:</p>
+    <p class="tp-cmd"><code id="tp-cmd">/fgui theme Daybreak</code> <button type="button" class="btn line small" data-copy="tp-cmd">Copiar</button></p>
+    <p>En el juego: <code>/fgui look</code> y luego la fila Celeste.</p>
+  </section>
+  <section class="tp-sec" aria-labelledby="h-code"><h2 id="h-code">Su código</h2>
+    <p>Un código de tema contiene el nombre, los tres colores y la familia, y nada más. Pégalo en el juego (<code>/fgui look</code>, luego Your own theme) para crear un tema propio a partir de este, o envíaselo a un amigo.</p>
+    <p class="tp-code"><input id="tp-code" class="field" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.5686;N3;N0.451;}S4:nameS8:DaybreakS5:panel{N1;N0.949;N2;N0.8902;N3;N0.8706;}S3:rim{N1;N0.6;N2;N0.4;N3;N0.4196;}S5:styleS9:CELESTIAL}" aria-label="Su código"> <button type="button" class="btn small" data-copy="tp-code">Copiar el código</button></p>
+    <p><a class="btn line small" href="/es/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.5686%3BN3%3BN0.451%3B%7DS4%3AnameS8%3ADaybreakS5%3Apanel%7BN1%3BN0.949%3BN2%3BN0.8902%3BN3%3BN0.8706%3B%7DS3%3Arim%7BN1%3BN0.6%3BN2%3BN0.4%3BN3%3BN0.4196%3B%7DS5%3AstyleS9%3ACELESTIAL%7D#maker">Cambia sus colores en el creador de temas</a></p>
+  </section>
+  <section class="tp-sec" aria-labelledby="h-card"><h2 id="h-card">Una tarjeta de imagen de un tema</h2>
+    <p>Una imagen de un tema para publicarla donde quieras: su nombre, sus tres colores y dónde encontrarlo. Tu navegador la dibuja con los colores del tema; no se envía nada a ningún sitio.</p>
+    <canvas id="tp-card" class="cut" width="1200" height="630" role="img" aria-label="Una tarjeta de imagen del tema elegido" data-theme="{&quot;f&quot;: &quot;Celestial&quot;, &quot;n&quot;: &quot;Daybreak&quot;, &quot;d&quot;: &quot;pale dawn sky, rose sun&quot;, &quot;bg&quot;: &quot;#f2e3de&quot;, &quot;bd&quot;: &quot;#99666b&quot;, &quot;ac&quot;: &quot;#ff9173&quot;, &quot;tx&quot;: &quot;#26141a&quot;}"></canvas>
+    <noscript><p>La tarjeta de imagen la dibuja tu navegador, así que necesita JavaScript.</p></noscript>
+    <p class="cta"><button class="btn" type="button" id="tp-save">Guardar la imagen</button></p>
+  </section>
+  <nav class="tp-near" aria-label="Más temas de esta familia"><a href="/es/themes/celestial-shadowfang-keep/" rel="prev">‹ Shadowfang Keep</a><a href="/es/themes/?theme=celestial-daybreak#themes">Todos los temas</a><a href="/es/themes/celestial-day-moon/" rel="next">Day Moon ›</a></nav>
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-row">
+      <span>Fantasy Glass UI de DustyMouse. Gratis, para WoW Forever.</span>
+      <ul>
+        <li><a href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">CurseForge</a></li>
+        <li><a href="https://discord.gg/qeSMwQWyPR">Discord</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI">GitHub</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI/wiki">Wiki</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new/choose">Informar de un error</a></li>
+        <li><a href="/es/accessibility/">Accesibilidad</a></li>
+        <li><a href="/es/press/">Kit de prensa</a></li>
+        <li><a href="/es/gallery/">Galería de temas</a></li>
+        <li><a href="/es/marketplace/">Diseños del Estudio</a></li>
+        <li><a href="/es/translate/">Ayuda con las traducciones</a></li>
+        <li><a href="/es/known-issues/">Problemas conocidos</a></li>
+        <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
+        <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
+        <li><a href="https://warcrest-addon.com">Warcrest</a></li>
+      </ul>
+    </div>
+    <div class="foot-row">
+      <span>Contacto: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
+      <p class="status"><span>Versión <b>14.0.3</b></span><span class="sep" aria-hidden="true">·</span><span>Actualizado el <time datetime="2026-12-03">2026-12-03</time></span><span class="sep" aria-hidden="true">·</span><span>Comprobado con WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Código fuente</a></span></p>
+    </div>
+    <nav class="foot-row foot-langs" aria-label="Idioma"><ul><li><a href="/themes/celestial-daybreak/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/themes/celestial-daybreak/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/themes/celestial-daybreak/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/themes/celestial-daybreak/" hreflang="es" lang="es" data-code="es" aria-current="true">Español</a></li><li><a href="/ru/themes/celestial-daybreak/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/themes/celestial-daybreak/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/themes/celestial-daybreak/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/themes/celestial-daybreak/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/themes/celestial-daybreak/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
+    <p class="trnote">Esta página se tradujo sin revisión de un hablante nativo. Las correcciones son bienvenidas.</p>
+  </div>
+</footer>
+<script src="/assets/site.js?v=2dd8abee61" defer></script>
+<script src="/assets/theme-page.js?v=5935ea653b" defer></script>
+</body>
+</html>

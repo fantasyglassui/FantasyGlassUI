@@ -255,6 +255,31 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
   </div>
 </section>
 
+<!-- (14.5) what 14.5 adds to the route, gold and goals; each card is true of the add-on's code (the files named in
+     its comment) -->
+<section class="block" id="new-14-5" aria-labelledby="h-new145">
+  <div class="wrap">
+    <header>
+      <span class="eyebrow">New in 14.5</span>
+      <h2 id="h-new145">More on the route, in your purse and in your goals</h2>
+    </header>
+    <div class="grid feats">
+      <!-- Planner14_5Craft.lua, Planner14_5Rested.lua, Planner14_5Danger.lua, Planner14_5Chain.lua, PlannerRoute2.lua, Planner.lua (pace per zone), AskPlaces145.lua -->
+      <div class="card"><h3>Professions on the way</h3><p>When you carry what a recipe that still gives skill takes, a Craft step joins the route where you are in town anyway. Advice only: the add-on never crafts.</p></div>
+      <div class="card"><h3>Rested experience</h3><p>A route cut by the time you can play ends at an inn when one is in reach. <code>/fgui guide rested</code> says how much rest you have and will have, and where the nearest inn is; <code>/fgui guide today</code> says which of your characters has the most to gain.</p></div>
+      <div class="card"><h3>Danger on the route</h3><p>A step to an elite, to monsters well above you, to where you died, or into the other faction's land is marked, and Plan a safer way keeps the route away from such places.</p></div>
+      <div class="card"><h3>Warned before you go</h3><p>A line before an escort, a timed quest or one that flags you for PvP, and before a long run with few bag spaces. PvP quests are left out unless you are flagged already, and a far resurrection plans the route again from where you stand.</p></div>
+      <div class="card"><h3>Your pace, zone by zone</h3><p>The planner learns how long you really take, and now in each zone too: once a zone has a few of your hand-ins, its quests are timed at your pace there. Until then, your overall pace.</p></div>
+      <div class="card"><h3>Ask the way</h3><p><code>/fgui ask where is the nearest innkeeper</code>, or flight master, trainer, vendor, repairs or mailbox: the nearest few on your continent, and the arrow on the first.</p></div>
+      <!-- EconomyLedger.lua, AuctionPost.lua, MailboxSorted.lua, the gold-b commit (sell plan, price history), Goals14*.lua, GoalAltsReach145.lua -->
+      <div class="card"><h3>Where your gold went</h3><p><code>/fgui ledger</code>: repairs, training, auction fees, purchases and sales, day by day, for each character. It only watches.</p></div>
+      <div class="card"><h3>Posting and the mail</h3><p>Beside the auction house's sell page, a price, a count and a time to post for, from this house's prices. In the mailbox, sales, and each expired auction with why it did not sell.</p></div>
+      <div class="card"><h3>A sell plan</h3><p><code>/fgui sellplan</code> lists what you could sell, to tick and look over first; at a vendor it sells only what you ticked. Quest items and valuable greys are kept out of the junk sale.</p></div>
+      <div class="card"><h3>Goals with a way there</h3><p>A reputation to a standing with the quickest ways there, ready-made goals such as your first mount, a gear plan, a collector's planner, and dates for your goals. Point at a level or profession goal to see which of your characters is closest.</p></div>
+    </div>
+  </div>
+</section>
+
 <section class="block" id="prices" aria-labelledby="h-prices">
   <div class="wrap">
     <header>

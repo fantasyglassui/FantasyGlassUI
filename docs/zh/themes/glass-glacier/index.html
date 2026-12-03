@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-Hans" data-lang="zh" data-page="themes/glass-glacier">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glacier,一款 玻璃 主题 · Fantasy Glass UI</title>
+<meta name="description" content="Glacier,Fantasy Glass UI 的一款 玻璃 主题。柔和阴影、顶边明亮的透明面板。 包含它的配色、游戏用代码和一张图片卡片。">
+<link rel="canonical" href="https://fantasyglassui.com/zh/themes/glass-glacier/">
+<link rel="alternate" hreflang="en" href="https://fantasyglassui.com/themes/glass-glacier/">
+<link rel="alternate" hreflang="de" href="https://fantasyglassui.com/de/themes/glass-glacier/">
+<link rel="alternate" hreflang="fr" href="https://fantasyglassui.com/fr/themes/glass-glacier/">
+<link rel="alternate" hreflang="es" href="https://fantasyglassui.com/es/themes/glass-glacier/">
+<link rel="alternate" hreflang="ru" href="https://fantasyglassui.com/ru/themes/glass-glacier/">
+<link rel="alternate" hreflang="pt" href="https://fantasyglassui.com/pt/themes/glass-glacier/">
+<link rel="alternate" hreflang="it" href="https://fantasyglassui.com/it/themes/glass-glacier/">
+<link rel="alternate" hreflang="ko" href="https://fantasyglassui.com/ko/themes/glass-glacier/">
+<link rel="alternate" hreflang="zh-Hans" href="https://fantasyglassui.com/zh/themes/glass-glacier/">
+<link rel="alternate" hreflang="x-default" href="https://fantasyglassui.com/themes/glass-glacier/">
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Fantasy Glass UI releases" href="/feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fantasy Glass UI">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:title" content="Glacier,一款 玻璃 主题 · Fantasy Glass UI">
+<meta property="og:description" content="Glacier,Fantasy Glass UI 的一款 玻璃 主题。柔和阴影、顶边明亮的透明面板。 包含它的配色、游戏用代码和一张图片卡片。">
+<meta property="og:url" content="https://fantasyglassui.com/zh/themes/glass-glacier/">
+<meta property="og:image" content="https://fantasyglassui.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fantasy Glass UI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Glacier,一款 玻璃 主题 · Fantasy Glass UI">
+<meta name="twitter:description" content="Glacier,Fantasy Glass UI 的一款 玻璃 主题。柔和阴影、顶边明亮的透明面板。 包含它的配色、游戏用代码和一张图片卡片。">
+<meta name="twitter:image" content="https://fantasyglassui.com/og.jpg">
+<meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="zh",page="themes/glass-glacier/",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=9495293704">
+<style>
+/* A theme's own page (14.5): its look painted from its colors, its colors, the command, its code and an image card. */
+.page-head .lede { color: var(--text); font-size: 1.2rem; margin: 0 0 12px; }
+.tp-crumbs { color: var(--dim); margin: 0 0 14px; font-size: .95rem; }
+.tp { padding-block: 8px 32px; }
+.tp-top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: center; margin-bottom: 12px; }
+@media (max-width: 700px) { .tp-top { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+/* the pane wears the family's Starcut cut (as the gallery's cards): the rim is the outer shape, the panel the inner one */
+.gal-pane { --k: 18px; padding: 2px; background: var(--r); min-height: 200px; clip-path: var(--shape); }
+.gal-in { position: relative; display: grid; gap: 12px; padding: 22px; background: var(--p); min-height: 196px; align-content: start; clip-path: var(--shape); height: 100%; box-sizing: border-box; }
+.sc-glass, .sc-celestial { --shape: polygon(var(--k) 0, calc(100% - var(--k)) 0, 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, var(--k) 100%, 0 calc(100% - var(--k)), 0 var(--k)); }
+.sc-celestial { --k: 14px; }
+.sc-fantasy { --s: calc(var(--k) / 2); --shape: polygon(var(--k) 0, calc(100% - var(--k)) 0, calc(100% - var(--k)) var(--s), calc(100% - var(--s)) var(--s), calc(100% - var(--s)) var(--k), 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--s)) calc(100% - var(--k)), calc(100% - var(--s)) calc(100% - var(--s)), calc(100% - var(--k)) calc(100% - var(--s)), calc(100% - var(--k)) 100%, var(--k) 100%, var(--k) calc(100% - var(--s)), var(--s) calc(100% - var(--s)), var(--s) calc(100% - var(--k)), 0 calc(100% - var(--k)), 0 var(--k), var(--s) var(--k), var(--s) var(--s), var(--k) var(--s)); }
+.gal-gem { position: absolute; top: 20px; right: 22px; width: 16px; height: 16px; transform: rotate(45deg); background: var(--a); box-shadow: 0 0 0 2px var(--r), 0 0 12px var(--a); }
+.gal-title { font: 1.3rem/1.2 var(--display); color: var(--a); padding-right: 32px; }
+.gal-bar { height: 10px; width: 55%; background: var(--a); }
+.gal-line { height: 6px; width: 80%; background: color-mix(in srgb, var(--r) 55%, var(--p)); }
+.gal-line.short { width: 48%; }
+.tp-row { display: flex; gap: 8px; margin-top: 6px; }
+.tp-btn { width: 30px; height: 30px; border: 2px solid var(--r); background: color-mix(in srgb, var(--x) 8%, var(--p)); }
+.tp-sw { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+.tp-sw li { display: flex; align-items: center; gap: 10px; }
+.tp-chip { width: 22px; height: 22px; border: 1px solid var(--edge); flex: none; }
+.tp-sw code { color: var(--dim); }
+.tp-check { color: var(--faint); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.tp-sec { margin: 36px 0 0; padding-top: 26px; border-top: 1px solid var(--rule); }
+.tp-sec > h2 { font-size: 1.5rem; margin-bottom: 10px; }
+.tp-sec p { color: var(--dim); }
+.tp-cmd, .tp-code { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tp-cmd code { font-size: 1.05rem; color: var(--text); overflow-wrap: anywhere; }
+.tp-code input { flex: 1 1 260px; min-width: 0; font: .82rem ui-monospace, monospace; padding: 8px; background: var(--raised); color: var(--text); border: 1px solid var(--edge); }
+#tp-card { display: block; width: 100%; height: auto; margin: 6px 0 14px; }
+.tp-near { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 18px; margin: 40px 0 0; padding-top: 20px; border-top: 1px solid var(--rule); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/zh/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
+    <nav class="site-nav" id="site-nav" aria-label="页面">
+      <ul><li><a href="/zh/">首页</a></li><li><a href="/zh/features/">功能</a></li><li><a href="/zh/themes/">主题</a></li><li><a href="/zh/guide-and-gold/">指南与金币</a></li><li><a href="/zh/get-started/">开始使用</a></li><li><a href="/zh/changelog/">更新日志</a></li><li><a href="/zh/roadmap/">路线图</a></li><li><a href="/zh/map/">世界地图</a></li></ul>
+      <div class="head-tools">
+        <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">语言</span><select id="lang"><option value="/themes/glass-glacier/" data-code="en" lang="en">English</option><option value="/de/themes/glass-glacier/" data-code="de" lang="de">Deutsch</option><option value="/fr/themes/glass-glacier/" data-code="fr" lang="fr">Français</option><option value="/es/themes/glass-glacier/" data-code="es" lang="es">Español</option><option value="/ru/themes/glass-glacier/" data-code="ru" lang="ru">Русский</option><option value="/pt/themes/glass-glacier/" data-code="pt" lang="pt">Português</option><option value="/it/themes/glass-glacier/" data-code="it" lang="it">Italiano</option><option value="/ko/themes/glass-glacier/" data-code="ko" lang="ko">한국어</option><option value="/zh/themes/glass-glacier/" data-code="zh" lang="zh-Hans" selected>中文</option></select></label>
+        <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="深色模式"><span class="sr-only">深色模式</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+    </nav>
+    <a class="btn small head-dl" href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">下载</a>
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="sr-only">菜单</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="chip wearing" id="unwear" type="button" hidden>正在使用 <b id="wearname"></b>：恢复网站配色</button>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<!-- A theme's own page (14.5): pages/theme-page/body.py, one for each theme in site/data.js; see site-src/PAGES.md. -->
+<div class="wrap narrow page-head">
+  <p class="tp-crumbs"><a href="/zh/themes/">主题</a> › 玻璃</p>
+  <span class="eyebrow">玻璃</span>
+  <h1>Glacier</h1>
+  <p class="lede">柔和阴影、顶边明亮的透明面板。</p>
+</div>
+<div class="wrap narrow tp" style="--p:#131b21;--r:#85a8c2;--a:#80c7ff;--x:#f0faff">
+  <div class="tp-top">
+    <div class="tp-pane gal-pane sc-glass" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">Glacier</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span><span class="tp-row"><span class="tp-btn"></span><span class="tp-btn"></span><span class="tp-btn"></span></span></div></div>
+    <div class="tp-colors">
+      <ul class="tp-sw"><li><span class="tp-chip" style="background:#131b21"></span><b>面板</b> <code>#131B21</code></li><li><span class="tp-chip" style="background:#85a8c2"></span><b>边框</b> <code>#85A8C2</code></li><li><span class="tp-chip" style="background:#80c7ff"></span><b>强调色</b> <code>#80C7FF</code></li><li><span class="tp-chip" style="background:#f0faff"></span><b>文字</b> <code>#F0FAFF</code></li></ul>
+      <p class="tp-check">面板上的文字：16.4:1 · 边框与面板：6.9:1 · <a href="/zh/contrast/">每个主题如何衡量</a></p>
+      <p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Glass&quot;, &quot;n&quot;: &quot;Glacier&quot;, &quot;bg&quot;: &quot;#131b21&quot;, &quot;bd&quot;: &quot;#85a8c2&quot;, &quot;ac&quot;: &quot;#80c7ff&quot;, &quot;tx&quot;: &quot;#f0faff&quot;, &quot;pl&quot;: &quot;#334a5c&quot;}">在本页试穿</button></p>
+    </div>
+  </div>
+  <section class="tp-sec" aria-labelledby="h-wear"><h2 id="h-wear">在游戏中使用</h2>
+    <p>在聊天框中输入:</p>
+    <p class="tp-cmd"><code id="tp-cmd">/fgui theme Glacier</code> <button type="button" class="btn line small" data-copy="tp-cmd">复制</button></p>
+    <p>游戏中：<code>/fgui look</code>，然后选 玻璃 一行。</p>
+  </section>
+  <section class="tp-sec" aria-labelledby="h-code"><h2 id="h-code">它的代码</h2>
+    <p>主题代码只包含名称、三种颜色和所属系列,别无其他。在游戏中粘贴它(<code>/fgui look</code>,然后选 Your own theme),即可以此为基础创建你自己的主题,也可以发给朋友。</p>
+    <p class="tp-code"><input id="tp-code" class="field" readonly value="SUIT1!{S6:accent{N1;N0.502;N2;N0.7804;N3;N1;}S4:nameS7:GlacierS5:panel{N1;N0.0745;N2;N0.1059;N3;N0.1294;}S3:rim{N1;N0.5216;N2;N0.6588;N3;N0.7608;}S5:styleS5:GLASS}" aria-label="它的代码"> <button type="button" class="btn small" data-copy="tp-code">复制代码</button></p>
+    <p><a class="btn line small" href="/zh/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.502%3BN2%3BN0.7804%3BN3%3BN1%3B%7DS4%3AnameS7%3AGlacierS5%3Apanel%7BN1%3BN0.0745%3BN2%3BN0.1059%3BN3%3BN0.1294%3B%7DS3%3Arim%7BN1%3BN0.5216%3BN2%3BN0.6588%3BN3%3BN0.7608%3B%7DS5%3AstyleS5%3AGLASS%7D#maker">在主题制作器中修改它的颜色</a></p>
+  </section>
+  <section class="tp-sec" aria-labelledby="h-card"><h2 id="h-card">主题图片卡</h2>
+    <p>一张可以随处分享的主题图片：主题名、三种颜色以及在哪里找到它。由你的浏览器用主题的颜色绘制，不会发送任何内容。</p>
+    <canvas id="tp-card" class="cut" width="1200" height="630" role="img" aria-label="所选主题的图片卡" data-theme="{&quot;f&quot;: &quot;Glass&quot;, &quot;n&quot;: &quot;Glacier&quot;, &quot;d&quot;: &quot;&quot;, &quot;bg&quot;: &quot;#131b21&quot;, &quot;bd&quot;: &quot;#85a8c2&quot;, &quot;ac&quot;: &quot;#80c7ff&quot;, &quot;tx&quot;: &quot;#f0faff&quot;}"></canvas>
+    <noscript><p>图片卡由你的浏览器绘制，因此需要 JavaScript。</p></noscript>
+    <p class="cta"><button class="btn" type="button" id="tp-save">保存图片</button></p>
+  </section>
+  <nav class="tp-near" aria-label="该系列的更多主题"><a href="/zh/themes/glass-high-contrast/" rel="prev">‹ 高对比度</a><a href="/zh/themes/?theme=glass-glacier#themes">全部主题</a><a href="/zh/themes/glass-lagoon/" rel="next">Lagoon ›</a></nav>
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-row">
+      <span>Fantasy Glass UI，作者 DustyMouse。免费，适用于 WoW Forever。</span>
+      <ul>
+        <li><a href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">CurseForge</a></li>
+        <li><a href="https://discord.gg/qeSMwQWyPR">Discord</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI">GitHub</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI/wiki">Wiki</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new/choose">报告问题</a></li>
+        <li><a href="/zh/accessibility/">辅助功能</a></li>
+        <li><a href="/zh/press/">媒体资料包</a></li>
+        <li><a href="/zh/gallery/">主题画廊</a></li>
+        <li><a href="/zh/marketplace/">工作室布局</a></li>
+        <li><a href="/zh/translate/">协助翻译</a></li>
+        <li><a href="/zh/known-issues/">已知问题</a></li>
+        <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
+        <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
+        <li><a href="https://warcrest-addon.com">Warcrest</a></li>
+      </ul>
+    </div>
+    <div class="foot-row">
+      <span>联系: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
+      <p class="status"><span>版本 <b>14.0.3</b></span><span class="sep" aria-hidden="true">·</span><span>更新于 <time datetime="2026-12-03">2026-12-03</time></span><span class="sep" aria-hidden="true">·</span><span>已对照 WoW: Forever <b>1.60.1 (70938)</b> 检查</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">源代码</a></span></p>
+    </div>
+    <nav class="foot-row foot-langs" aria-label="语言"><ul><li><a href="/themes/glass-glacier/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/themes/glass-glacier/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/themes/glass-glacier/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/themes/glass-glacier/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/themes/glass-glacier/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/themes/glass-glacier/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/themes/glass-glacier/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/themes/glass-glacier/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/themes/glass-glacier/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh" aria-current="true">中文</a></li></ul></nav>
+    <p class="trnote">本页翻译未经母语者校对，欢迎指正。</p>
+  </div>
+</footer>
+<script src="/assets/site.js?v=2dd8abee61" defer></script>
+<script src="/assets/theme-page.js?v=5935ea653b" defer></script>
+</body>
+</html>

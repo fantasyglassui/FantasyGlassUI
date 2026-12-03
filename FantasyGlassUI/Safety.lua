@@ -162,7 +162,7 @@ function ns:ResetProfileCommand(now)
     if InCombatLockdown() then ns:Print("Not during a fight."); return false end
     if now - resetAsked > 10 then
         resetAsked = now
-        ns:Print("This puts every setting of the profile \"%s\" back to how it came, and reloads. Type |cffffff00/fgui reset|r again within ten seconds to do it.", tostring(ns.profile))
+        ns:Print("This puts every setting of the profile \"%s\" back to how it came; a |cffffff00/reload|r then finishes it. Type |cffffff00/fgui reset|r again within ten seconds to do it.", tostring(ns.profile))
         return false
     end
     resetAsked = 0
@@ -170,7 +170,7 @@ function ns:ResetProfileCommand(now)
     root.backups.reset = Snapshot(root, nil)
     root.profiles[ns.profile] = {}        -- this profile back to defaults; other profiles untouched
     ns:Print("Reset. If you change your mind: |cffffff00/fgui backup restore reset|r.")
-    ReloadUI()
+    ns:Print("Type |cffffff00/reload|r to finish.")                -- (14.5: the player reloads, never the add-on)
     return true
 end
 
@@ -194,7 +194,7 @@ function ns:BackupCommand(text)
     if kind then
         local ok, msg = ns:RestoreBackup(kind)
         ns:Print(msg)
-        if ok then ReloadUI() end
+        if ok then ns:Print("Type |cffffff00/reload|r to finish.") end   -- (14.5: the player reloads, never the add-on)
         return ok
     end
     local lines = {}

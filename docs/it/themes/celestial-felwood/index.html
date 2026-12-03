@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="it" data-lang="it" data-page="themes/celestial-felwood">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Felwood, un tema Celeste · Fantasy Glass UI</title>
+<meta name="description" content="Felwood, un tema Celeste di Fantasy Glass UI. Boschi corrotti. Un cielo notturno in movimento con stelle che brillano, un orizzonte che respira e ogni tanto una stella cadente. I suoi colori, il suo codice per il gioco e una scheda immagine.">
+<link rel="canonical" href="https://fantasyglassui.com/it/themes/celestial-felwood/">
+<link rel="alternate" hreflang="en" href="https://fantasyglassui.com/themes/celestial-felwood/">
+<link rel="alternate" hreflang="de" href="https://fantasyglassui.com/de/themes/celestial-felwood/">
+<link rel="alternate" hreflang="fr" href="https://fantasyglassui.com/fr/themes/celestial-felwood/">
+<link rel="alternate" hreflang="es" href="https://fantasyglassui.com/es/themes/celestial-felwood/">
+<link rel="alternate" hreflang="ru" href="https://fantasyglassui.com/ru/themes/celestial-felwood/">
+<link rel="alternate" hreflang="pt" href="https://fantasyglassui.com/pt/themes/celestial-felwood/">
+<link rel="alternate" hreflang="it" href="https://fantasyglassui.com/it/themes/celestial-felwood/">
+<link rel="alternate" hreflang="ko" href="https://fantasyglassui.com/ko/themes/celestial-felwood/">
+<link rel="alternate" hreflang="zh-Hans" href="https://fantasyglassui.com/zh/themes/celestial-felwood/">
+<link rel="alternate" hreflang="x-default" href="https://fantasyglassui.com/themes/celestial-felwood/">
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Fantasy Glass UI releases" href="/feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fantasy Glass UI">
+<meta property="og:locale" content="it_IT">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:title" content="Felwood, un tema Celeste · Fantasy Glass UI">
+<meta property="og:description" content="Felwood, un tema Celeste di Fantasy Glass UI. Boschi corrotti. Un cielo notturno in movimento con stelle che brillano, un orizzonte che respira e ogni tanto una stella cadente. I suoi colori, il suo codice per il gioco e una scheda immagine.">
+<meta property="og:url" content="https://fantasyglassui.com/it/themes/celestial-felwood/">
+<meta property="og:image" content="https://fantasyglassui.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fantasy Glass UI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Felwood, un tema Celeste · Fantasy Glass UI">
+<meta name="twitter:description" content="Felwood, un tema Celeste di Fantasy Glass UI. Boschi corrotti. Un cielo notturno in movimento con stelle che brillano, un orizzonte che respira e ogni tanto una stella cadente. I suoi colori, il suo codice per il gioco e una scheda immagine.">
+<meta name="twitter:image" content="https://fantasyglassui.com/og.jpg">
+<meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="it",page="themes/celestial-felwood/",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
+<link rel="preload" href="/fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=9495293704">
+<style>
+/* A theme's own page (14.5): its look painted from its colors, its colors, the command, its code and an image card. */
+.page-head .lede { color: var(--text); font-size: 1.2rem; margin: 0 0 12px; }
+.tp-crumbs { color: var(--dim); margin: 0 0 14px; font-size: .95rem; }
+.tp { padding-block: 8px 32px; }
+.tp-top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: center; margin-bottom: 12px; }
+@media (max-width: 700px) { .tp-top { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+/* the pane wears the family's Starcut cut (as the gallery's cards): the rim is the outer shape, the panel the inner one */
+.gal-pane { --k: 18px; padding: 2px; background: var(--r); min-height: 200px; clip-path: var(--shape); }
+.gal-in { position: relative; display: grid; gap: 12px; padding: 22px; background: var(--p); min-height: 196px; align-content: start; clip-path: var(--shape); height: 100%; box-sizing: border-box; }
+.sc-glass, .sc-celestial { --shape: polygon(var(--k) 0, calc(100% - var(--k)) 0, 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, var(--k) 100%, 0 calc(100% - var(--k)), 0 var(--k)); }
+.sc-celestial { --k: 14px; }
+.sc-fantasy { --s: calc(var(--k) / 2); --shape: polygon(var(--k) 0, calc(100% - var(--k)) 0, calc(100% - var(--k)) var(--s), calc(100% - var(--s)) var(--s), calc(100% - var(--s)) var(--k), 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--s)) calc(100% - var(--k)), calc(100% - var(--s)) calc(100% - var(--s)), calc(100% - var(--k)) calc(100% - var(--s)), calc(100% - var(--k)) 100%, var(--k) 100%, var(--k) calc(100% - var(--s)), var(--s) calc(100% - var(--s)), var(--s) calc(100% - var(--k)), 0 calc(100% - var(--k)), 0 var(--k), var(--s) var(--k), var(--s) var(--s), var(--k) var(--s)); }
+.gal-gem { position: absolute; top: 20px; right: 22px; width: 16px; height: 16px; transform: rotate(45deg); background: var(--a); box-shadow: 0 0 0 2px var(--r), 0 0 12px var(--a); }
+.gal-title { font: 1.3rem/1.2 var(--display); color: var(--a); padding-right: 32px; }
+.gal-bar { height: 10px; width: 55%; background: var(--a); }
+.gal-line { height: 6px; width: 80%; background: color-mix(in srgb, var(--r) 55%, var(--p)); }
+.gal-line.short { width: 48%; }
+.tp-row { display: flex; gap: 8px; margin-top: 6px; }
+.tp-btn { width: 30px; height: 30px; border: 2px solid var(--r); background: color-mix(in srgb, var(--x) 8%, var(--p)); }
+.tp-sw { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+.tp-sw li { display: flex; align-items: center; gap: 10px; }
+.tp-chip { width: 22px; height: 22px; border: 1px solid var(--edge); flex: none; }
+.tp-sw code { color: var(--dim); }
+.tp-check { color: var(--faint); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.tp-sec { margin: 36px 0 0; padding-top: 26px; border-top: 1px solid var(--rule); }
+.tp-sec > h2 { font-size: 1.5rem; margin-bottom: 10px; }
+.tp-sec p { color: var(--dim); }
+.tp-cmd, .tp-code { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tp-cmd code { font-size: 1.05rem; color: var(--text); overflow-wrap: anywhere; }
+.tp-code input { flex: 1 1 260px; min-width: 0; font: .82rem ui-monospace, monospace; padding: 8px; background: var(--raised); color: var(--text); border: 1px solid var(--edge); }
+#tp-card { display: block; width: 100%; height: auto; margin: 6px 0 14px; }
+.tp-near { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 18px; margin: 40px 0 0; padding-top: 20px; border-top: 1px solid var(--rule); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Vai al contenuto</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/it/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
+    <nav class="site-nav" id="site-nav" aria-label="Pagine">
+      <ul><li><a href="/it/">Home</a></li><li><a href="/it/features/">Funzioni</a></li><li><a href="/it/themes/">Temi</a></li><li><a href="/it/guide-and-gold/">Guida e oro</a></li><li><a href="/it/get-started/">Inizia</a></li><li><a href="/it/changelog/">Cronologia</a></li><li><a href="/it/roadmap/">Roadmap</a></li><li><a href="/it/map/">Mappa del mondo</a></li></ul>
+      <div class="head-tools">
+        <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">Lingua</span><select id="lang"><option value="/themes/celestial-felwood/" data-code="en" lang="en">English</option><option value="/de/themes/celestial-felwood/" data-code="de" lang="de">Deutsch</option><option value="/fr/themes/celestial-felwood/" data-code="fr" lang="fr">Français</option><option value="/es/themes/celestial-felwood/" data-code="es" lang="es">Español</option><option value="/ru/themes/celestial-felwood/" data-code="ru" lang="ru">Русский</option><option value="/pt/themes/celestial-felwood/" data-code="pt" lang="pt">Português</option><option value="/it/themes/celestial-felwood/" data-code="it" lang="it" selected>Italiano</option><option value="/ko/themes/celestial-felwood/" data-code="ko" lang="ko">한국어</option><option value="/zh/themes/celestial-felwood/" data-code="zh" lang="zh-Hans">中文</option></select></label>
+        <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="Modalità scura"><span class="sr-only">Modalità scura</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+    </nav>
+    <a class="btn small head-dl" href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">Scarica</a>
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="sr-only">Menu</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="chip wearing" id="unwear" type="button" hidden>Indossi <b id="wearname"></b>: torna ai colori del sito</button>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<!-- A theme's own page (14.5): pages/theme-page/body.py, one for each theme in site/data.js; see site-src/PAGES.md. -->
+<div class="wrap narrow page-head">
+  <p class="tp-crumbs"><a href="/it/themes/">Temi</a> › Celeste</p>
+  <span class="eyebrow">Celeste</span>
+  <h1>Felwood</h1>
+  <p class="lede">Boschi corrotti.</p>
+</div>
+<div class="wrap narrow tp" style="--p:#090b08;--r:#5c6b47;--a:#b2b85c;--x:#f1f3ee">
+  <div class="tp-top">
+    <div class="tp-pane gal-pane sc-celestial" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">Felwood</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span><span class="tp-row"><span class="tp-btn"></span><span class="tp-btn"></span><span class="tp-btn"></span></span></div></div>
+    <div class="tp-colors">
+      <ul class="tp-sw"><li><span class="tp-chip" style="background:#090b08"></span><b>Pannello</b> <code>#090B08</code></li><li><span class="tp-chip" style="background:#5c6b47"></span><b>Bordo</b> <code>#5C6B47</code></li><li><span class="tp-chip" style="background:#b2b85c"></span><b>Accento</b> <code>#B2B85C</code></li><li><span class="tp-chip" style="background:#f1f3ee"></span><b>Scritte</b> <code>#F1F3EE</code></li></ul>
+      <p class="tp-check">Testo sul pannello: 17.7:1 · Bordo contro il pannello: 3.4:1 · <a href="/it/contrast/">Come viene misurato ogni tema</a></p>
+      <p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Celestial&quot;, &quot;n&quot;: &quot;Felwood&quot;, &quot;bg&quot;: &quot;#090b08&quot;, &quot;bd&quot;: &quot;#5c6b47&quot;, &quot;ac&quot;: &quot;#b2b85c&quot;, &quot;tx&quot;: &quot;#f1f3ee&quot;, &quot;pl&quot;: &quot;#171e14&quot;}">Provalo su questa pagina</button></p>
+    </div>
+  </div>
+  <section class="tp-sec" aria-labelledby="h-wear"><h2 id="h-wear">Usalo nel gioco</h2>
+    <p>Scrivi questo nella casella della chat:</p>
+    <p class="tp-cmd"><code id="tp-cmd">/fgui theme Felwood</code> <button type="button" class="btn line small" data-copy="tp-cmd">Copia</button></p>
+    <p>Nel gioco: <code>/fgui look</code>, poi la riga Celeste.</p>
+  </section>
+  <section class="tp-sec" aria-labelledby="h-code"><h2 id="h-code">Il suo codice</h2>
+    <p>Un codice tema contiene il nome, i tre colori e la famiglia, nient'altro. Incollalo nel gioco (<code>/fgui look</code>, poi Your own theme) per creare un tuo tema a partire da questo, oppure invialo a un amico.</p>
+    <p class="tp-code"><input id="tp-code" class="field" readonly value="SUIT1!{S6:accent{N1;N0.698;N2;N0.7216;N3;N0.3608;}S4:nameS7:FelwoodS5:panel{N1;N0.0353;N2;N0.0431;N3;N0.0314;}S3:rim{N1;N0.3608;N2;N0.4196;N3;N0.2784;}S5:styleS9:CELESTIAL}" aria-label="Il suo codice"> <button type="button" class="btn small" data-copy="tp-code">Copia il codice</button></p>
+    <p><a class="btn line small" href="/it/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.698%3BN2%3BN0.7216%3BN3%3BN0.3608%3B%7DS4%3AnameS7%3AFelwoodS5%3Apanel%7BN1%3BN0.0353%3BN2%3BN0.0431%3BN3%3BN0.0314%3B%7DS3%3Arim%7BN1%3BN0.3608%3BN2%3BN0.4196%3BN3%3BN0.2784%3B%7DS5%3AstyleS9%3ACELESTIAL%7D#maker">Cambia i suoi colori nel creatore di temi</a></p>
+  </section>
+  <section class="tp-sec" aria-labelledby="h-card"><h2 id="h-card">Una scheda immagine di un tema</h2>
+    <p>Un'immagine di un tema da pubblicare ovunque: il suo nome, i suoi tre colori e dove trovarlo. Il tuo browser la disegna dai colori del tema; non viene inviato nulla da nessuna parte.</p>
+    <canvas id="tp-card" class="cut" width="1200" height="630" role="img" aria-label="Una scheda immagine del tema scelto" data-theme="{&quot;f&quot;: &quot;Celestial&quot;, &quot;n&quot;: &quot;Felwood&quot;, &quot;d&quot;: &quot;tainted woods&quot;, &quot;bg&quot;: &quot;#090b08&quot;, &quot;bd&quot;: &quot;#5c6b47&quot;, &quot;ac&quot;: &quot;#b2b85c&quot;, &quot;tx&quot;: &quot;#f1f3ee&quot;}"></canvas>
+    <noscript><p>La scheda immagine è disegnata dal tuo browser, quindi serve JavaScript.</p></noscript>
+    <p class="cta"><button class="btn" type="button" id="tp-save">Salva l'immagine</button></p>
+  </section>
+  <nav class="tp-near" aria-label="Altri temi di questa famiglia"><a href="/it/themes/celestial-shen-dralas/" rel="prev">‹ Shen&#x27;dralas</a><a href="/it/themes/?theme=celestial-felwood#themes">Tutti i temi</a><a href="/it/themes/celestial-ashenvale/" rel="next">Ashenvale ›</a></nav>
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-row">
+      <span>Fantasy Glass UI di DustyMouse. Gratis, per WoW Forever.</span>
+      <ul>
+        <li><a href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">CurseForge</a></li>
+        <li><a href="https://discord.gg/qeSMwQWyPR">Discord</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI">GitHub</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI/wiki">Wiki</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new/choose">Segnala un bug</a></li>
+        <li><a href="/it/accessibility/">Accessibilità</a></li>
+        <li><a href="/it/press/">Cartella stampa</a></li>
+        <li><a href="/it/gallery/">Galleria dei temi</a></li>
+        <li><a href="/it/marketplace/">Layout dello Studio</a></li>
+        <li><a href="/it/translate/">Aiuto con le traduzioni</a></li>
+        <li><a href="/it/known-issues/">Problemi noti</a></li>
+        <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
+        <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
+        <li><a href="https://warcrest-addon.com">Warcrest</a></li>
+      </ul>
+    </div>
+    <div class="foot-row">
+      <span>Contatti: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
+      <p class="status"><span>Versione <b>14.0.3</b></span><span class="sep" aria-hidden="true">·</span><span>Aggiornato il <time datetime="2026-12-03">2026-12-03</time></span><span class="sep" aria-hidden="true">·</span><span>Verificato con WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Codice sorgente</a></span></p>
+    </div>
+    <nav class="foot-row foot-langs" aria-label="Lingua"><ul><li><a href="/themes/celestial-felwood/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/themes/celestial-felwood/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/themes/celestial-felwood/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/themes/celestial-felwood/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/themes/celestial-felwood/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/themes/celestial-felwood/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/themes/celestial-felwood/" hreflang="it" lang="it" data-code="it" aria-current="true">Italiano</a></li><li><a href="/ko/themes/celestial-felwood/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/themes/celestial-felwood/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
+    <p class="trnote">Questa pagina è stata tradotta senza la revisione di un madrelingua. Le correzioni sono benvenute.</p>
+  </div>
+</footer>
+<script src="/assets/site.js?v=2dd8abee61" defer></script>
+<script src="/assets/theme-page.js?v=5935ea653b" defer></script>
+</body>
+</html>

@@ -253,6 +253,31 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
   </div>
 </section>
 
+<!-- (14.5) what 14.5 adds to the route, gold and goals; each card is true of the add-on's code (the files named in
+     its comment) -->
+<section class="block" id="new-14-5" aria-labelledby="h-new145">
+  <div class="wrap">
+    <header>
+      <span class="eyebrow">14.5 新增</span>
+      <h2 id="h-new145">更多关于路线、钱包和目标的内容</h2>
+    </header>
+    <div class="grid feats">
+      <!-- Planner14_5Craft.lua, Planner14_5Rested.lua, Planner14_5Danger.lua, Planner14_5Chain.lua, PlannerRoute2.lua, Planner.lua (pace per zone), AskPlaces145.lua -->
+      <div class="card"><h3>顺路练专业技能</h3><p>当你带着仍能提升技能的配方所需的材料时,路线会在你本来就要进城的地方加入一个制作步骤。仅为建议:插件绝不会自行制作。</p></div>
+      <div class="card"><h3>休息经验</h3><p>按你能游玩的时间截短的路线,会在附近有旅店时于旅店结束。<code>/fgui guide rested</code> 会告诉你现有和将有多少休息经验,以及最近的旅店在哪;<code>/fgui guide today</code> 会告诉你哪个角色收益最大。</p></div>
+      <div class="card"><h3>路线上的危险</h3><p>通往精英怪、远高于你等级的怪物、你死亡之处或敌对阵营领地的步骤会被标记,而 Plan a safer way 会让路线避开这些地方。</p></div>
+      <div class="card"><h3>出发前先提醒</h3><p>在护送任务、限时任务或会让你标记为 PvP 的任务之前,以及在背包空位很少的长途之前,会有一行提醒。除非你已被标记,否则 PvP 任务不会被列入;如果在远处复活,会从你当前位置重新规划路线。</p></div>
+      <div class="card"><h3>你的节奏,逐区域计算</h3><p>规划器会学习你实际花费的时间,现在还细分到每个区域:某个区域有了你几次交付记录后,该区域的任务就按你在那里的节奏计时。在此之前使用你的整体节奏。</p></div>
+      <div class="card"><h3>问路</h3><p><code>/fgui ask where is the nearest innkeeper</code>,或 flight master、trainer、vendor、repairs、mailbox:列出你所在大陆上最近的几处,箭头指向第一处。</p></div>
+      <!-- EconomyLedger.lua, AuctionPost.lua, MailboxSorted.lua, the gold-b commit (sell plan, price history), Goals14*.lua, GoalAltsReach145.lua -->
+      <div class="card"><h3>金币都去哪了</h3><p><code>/fgui ledger</code>:按角色逐日列出修理、训练、拍卖行费用、购买和出售。它只负责记录。</p></div>
+      <div class="card"><h3>上架与邮件</h3><p>在拍卖行出售页旁,会根据该拍卖行的价格给出价格、数量和上架时长。在邮箱中会显示售出记录,以及每件过期拍卖品未售出的原因。</p></div>
+      <div class="card"><h3>出售计划</h3><p><code>/fgui sellplan</code> 会列出你可以出售的物品,供你勾选并先过目;在商人处只出售你勾选的物品。任务物品和值钱的灰色物品不会被算进垃圾出售。</p></div>
+      <div class="card"><h3>附带达成途径的目标</h3><p>将声望提升到某个等级的最快途径、首匹坐骑等现成目标、装备计划、收藏家规划器以及目标的日期。指向等级或专业技能目标,即可看到你的哪个角色离它最近。</p></div>
+    </div>
+  </div>
+</section>
+
 <section class="block" id="prices" aria-labelledby="h-prices">
   <div class="wrap">
     <header>

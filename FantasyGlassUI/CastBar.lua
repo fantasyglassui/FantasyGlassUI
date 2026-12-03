@@ -109,15 +109,32 @@ ns:NewModule("playerCast", function()
     -- (14.0.3) the words follow the fill under them: on a pale accent (a cream or white one) white words vanished, so
     -- there they are dark, with no shadow; on a dark fill the theme's plain text as before
     -- (14.5) chosen by ns.TextOnFill, which measures them against the fill: 4.5:1 at least, a mid-tone fill too
+    local before = {}                                        -- (14.5) a font's own flags, kept while we outline it
+    local function Outline(fs, on)                           -- (14.5) a black edge on white words over a pale fill
+        if not (fs.GetFont and fs.SetFont) or (before[fs] ~= nil) == on then return end
+        local ok, path, size, flags = pcall(fs.GetFont, fs)
+        if not ok or type(path) ~= "string" or ns:IsSecret(size) or type(size) ~= "number" then return end
+        flags = type(flags) == "string" and flags or ""
+        if on then
+            local add = flags:find("OUTLINE", 1, true) and flags or ((flags ~= "" and flags .. "," or "") .. "OUTLINE")
+            if pcall(fs.SetFont, fs, path, size, add) then before[fs] = flags end
+        else
+            if pcall(fs.SetFont, fs, path, size, before[fs]) then before[fs] = nil end
+        end
+    end
     local function FitText()
         local r, g, b = ns.SafeColor(bar, "GetStatusBarColor")
         if not r then return end
         for _, fs in ipairs({ name, timer }) do
             local tr, tg, tb, dark = ns.TextOnFill(r, g, b, fs)
             if dark then
-                pcall(fs.SetTextColor, fs, tr, tg, tb)
-                if fs.SetShadowColor then pcall(fs.SetShadowColor, fs, 1, 1, 1, 0.25) end
+                -- (14.5) the owner's choice: white words on a pale fill too, kept readable by a black outline
+                pcall(fs.SetTextColor, fs, 1, 1, 1)
+                if fs.SetShadowColor then pcall(fs.SetShadowColor, fs, 0, 0, 0, 1) end
+                if fs.SetShadowOffset then pcall(fs.SetShadowOffset, fs, 1, -1) end
+                Outline(fs, true)
             elseif tr then
+                Outline(fs, false)
                 if ns.PlainTextRGB(false, fs) == tr then ns.PlainText(fs) else pcall(fs.SetTextColor, fs, tr, tg, tb) end
                 if fs.SetShadowColor then pcall(fs.SetShadowColor, fs, 0, 0, 0, 1) end
             end

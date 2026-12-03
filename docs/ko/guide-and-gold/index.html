@@ -253,6 +253,31 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
   </div>
 </section>
 
+<!-- (14.5) what 14.5 adds to the route, gold and goals; each card is true of the add-on's code (the files named in
+     its comment) -->
+<section class="block" id="new-14-5" aria-labelledby="h-new145">
+  <div class="wrap">
+    <header>
+      <span class="eyebrow">14.5 신규</span>
+      <h2 id="h-new145">경로, 지갑, 목표에 관한 더 많은 기능</h2>
+    </header>
+    <div class="grid feats">
+      <!-- Planner14_5Craft.lua, Planner14_5Rested.lua, Planner14_5Danger.lua, Planner14_5Chain.lua, PlannerRoute2.lua, Planner.lua (pace per zone), AskPlaces145.lua -->
+      <div class="card"><h3>가는 길의 전문 기술</h3><p>아직 숙련도가 오르는 제작법에 필요한 재료를 가지고 있으면, 어차피 마을에 들르는 지점에 제작 단계가 경로에 추가됩니다. 조언일 뿐이며 애드온이 직접 제작하지는 않습니다.</p></div>
+      <div class="card"><h3>휴식 경험치</h3><p>플레이 가능한 시간에 맞춰 줄인 경로는 가까운 여관이 있으면 그곳에서 끝납니다. <code>/fgui guide rested</code>는 현재와 앞으로의 휴식량, 가장 가까운 여관의 위치를 알려 주고, <code>/fgui guide today</code>는 어느 캐릭터가 가장 이득을 볼지 알려 줍니다.</p></div>
+      <div class="card"><h3>경로 위의 위험</h3><p>엘리트, 나보다 훨씬 강한 몬스터, 내가 죽은 곳, 상대 진영 지역으로 향하는 단계에는 표시가 붙고, Plan a safer way는 경로가 그런 곳을 피하게 해 줍니다.</p></div>
+      <div class="card"><h3>출발 전에 경고</h3><p>호위, 시간제한 퀘스트, PvP 상태가 되는 퀘스트 앞이나 가방 빈칸이 적은 긴 이동 앞에 안내 문구가 나옵니다. PvP 퀘스트는 이미 PvP 상태가 아니면 제외되고, 먼 곳에서 부활하면 지금 있는 곳에서 경로를 다시 짭니다.</p></div>
+      <div class="card"><h3>지역별 내 속도</h3><p>플래너는 실제로 얼마나 걸리는지 배우며, 이제 지역별로도 배웁니다. 한 지역에서 퀘스트를 몇 번 완료하면 그 지역의 퀘스트 시간은 해당 지역에서의 내 속도로 계산됩니다. 그 전에는 전체 속도를 사용합니다.</p></div>
+      <div class="card"><h3>길 물어보기</h3><p><code>/fgui ask where is the nearest innkeeper</code> 또는 flight master, trainer, vendor, repairs, mailbox: 같은 대륙에서 가까운 몇 곳을 알려 주고 화살표는 첫 번째 곳을 가리킵니다.</p></div>
+      <!-- EconomyLedger.lua, AuctionPost.lua, MailboxSorted.lua, the gold-b commit (sell plan, price history), Goals14*.lua, GoalAltsReach145.lua -->
+      <div class="card"><h3>골드가 어디로 갔는지</h3><p><code>/fgui ledger</code>: 수리, 훈련, 경매 수수료, 구매와 판매를 캐릭터별로 하루 단위로 보여 줍니다. 지켜보기만 합니다.</p></div>
+      <div class="card"><h3>경매 등록과 우편</h3><p>경매장 판매 페이지 옆에 이 경매장의 가격을 바탕으로 한 가격, 수량, 등록 시간이 표시됩니다. 우편함에서는 판매 내역과, 팔리지 않은 만료 경매의 이유를 보여 줍니다.</p></div>
+      <div class="card"><h3>판매 계획</h3><p><code>/fgui sellplan</code>은 팔 수 있는 물건 목록을 보여 주며, 먼저 체크하고 확인할 수 있습니다. 상인에게서는 체크한 것만 판매합니다. 퀘스트 아이템과 값나가는 회색 아이템은 잡템 판매에서 제외됩니다.</p></div>
+      <div class="card"><h3>달성 방법이 있는 목표</h3><p>평판을 특정 단계까지 올리는 가장 빠른 방법, 첫 탈것 같은 준비된 목표, 장비 계획, 수집가 플래너, 목표별 기한을 제공합니다. 레벨이나 전문 기술 목표에 마우스를 올리면 어느 캐릭터가 가장 가까운지 볼 수 있습니다.</p></div>
+    </div>
+  </div>
+</section>
+
 <section class="block" id="prices" aria-labelledby="h-prices">
   <div class="wrap">
     <header>

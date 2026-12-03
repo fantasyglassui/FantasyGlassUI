@@ -255,6 +255,31 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
   </div>
 </section>
 
+<!-- (14.5) what 14.5 adds to the route, gold and goals; each card is true of the add-on's code (the files named in
+     its comment) -->
+<section class="block" id="new-14-5" aria-labelledby="h-new145">
+  <div class="wrap">
+    <header>
+      <span class="eyebrow">Nouveau dans la 14.5</span>
+      <h2 id="h-new145">Plus sur l'itinéraire, votre bourse et vos objectifs</h2>
+    </header>
+    <div class="grid feats">
+      <!-- Planner14_5Craft.lua, Planner14_5Rested.lua, Planner14_5Danger.lua, Planner14_5Chain.lua, PlannerRoute2.lua, Planner.lua (pace per zone), AskPlaces145.lua -->
+      <div class="card"><h3>Métiers en chemin</h3><p>Quand vous avez de quoi réaliser une recette qui fait encore progresser la compétence, une étape Fabriquer s'ajoute à l'itinéraire là où vous passez de toute façon en ville. Un simple conseil : l'add-on ne fabrique jamais rien.</p></div>
+      <div class="card"><h3>Expérience de repos</h3><p>Un itinéraire limité par le temps dont vous disposez se termine dans une auberge quand il y en a une à portée. <code>/fgui guide rested</code> indique combien de repos vous avez et aurez, et où se trouve l'auberge la plus proche ; <code>/fgui guide today</code> indique lequel de vos personnages a le plus à y gagner.</p></div>
+      <div class="card"><h3>Le danger sur l'itinéraire</h3><p>Une étape vers un élite, vers des monstres bien au-dessus de vous, vers l'endroit où vous êtes mort, ou vers les terres de l'autre faction est signalée, et Plan a safer way éloigne l'itinéraire de ces lieux.</p></div>
+      <div class="card"><h3>Prévenu avant de partir</h3><p>Une ligne avant une escorte, une quête chronométrée ou une quête qui vous marque pour le JcJ, et avant un long trajet avec peu de places dans les sacs. Les quêtes JcJ sont écartées sauf si vous êtes déjà marqué, et une résurrection lointaine recalcule l'itinéraire depuis l'endroit où vous vous trouvez.</p></div>
+      <div class="card"><h3>Votre rythme, zone par zone</h3><p>Le planificateur apprend le temps que vous mettez réellement, et désormais aussi dans chaque zone : dès qu'une zone compte quelques-unes de vos remises, ses quêtes sont chronométrées à votre rythme sur place. D'ici là, c'est votre rythme global.</p></div>
+      <div class="card"><h3>Demander son chemin</h3><p><code>/fgui ask where is the nearest innkeeper</code>, ou flight master, trainer, vendor, repairs ou mailbox : les quelques plus proches sur votre continent, et la flèche sur le premier.</p></div>
+      <!-- EconomyLedger.lua, AuctionPost.lua, MailboxSorted.lua, the gold-b commit (sell plan, price history), Goals14*.lua, GoalAltsReach145.lua -->
+      <div class="card"><h3>Où est passé votre or</h3><p><code>/fgui ledger</code> : réparations, entraînement, frais d'enchères, achats et ventes, jour après jour, pour chaque personnage. Il ne fait qu'observer.</p></div>
+      <div class="card"><h3>Mettre en vente et le courrier</h3><p>À côté de la page de vente de l'hôtel des ventes : un prix, une quantité et une durée de mise en vente, d'après les prix de cet hôtel des ventes. Dans la boîte aux lettres : les ventes, et chaque enchère expirée avec la raison de son échec.</p></div>
+      <div class="card"><h3>Un plan de vente</h3><p><code>/fgui sellplan</code> liste ce que vous pourriez vendre, à cocher et à examiner d'abord ; chez un marchand, il ne vend que ce que vous avez coché. Les objets de quête et les objets gris de valeur sont exclus de la vente des babioles.</p></div>
+      <div class="card"><h3>Des objectifs avec le chemin pour y arriver</h3><p>Une réputation jusqu'à un niveau avec les moyens les plus rapides d'y arriver, des objectifs prêts à l'emploi comme votre première monture, un plan d'équipement, un planificateur de collection et des échéances pour vos objectifs. Pointez un objectif de niveau ou de métier pour voir lequel de vos personnages en est le plus proche.</p></div>
+    </div>
+  </div>
+</section>
+
 <section class="block" id="prices" aria-labelledby="h-prices">
   <div class="wrap">
     <header>
