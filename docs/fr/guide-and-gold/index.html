@@ -292,36 +292,36 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
   <div class="wrap">
     <header>
       <span class="eyebrow">Des guides que tout le monde peut écrire</span>
-      <h2 id="h-guides">Write a guide, or follow one a player wrote</h2>
+      <h2 id="h-guides">Écrire un guide, ou suivre celui d'un joueur</h2>
     </header>
     <div class="grid two">
       <div class="card">
-        <h3>Write one in the game</h3>
+        <h3>En écrire un en jeu</h3>
         <ul class="ticks">
-          <li><code>/fgui guide build My route</code>, or <b>Make a guide step by step</b> in the list of guides: a form for each step, its kind, the quest's number, a note and a place. <b>Here</b> writes where you stand.</li>
-          <li>Or record one as you play: <code>/fgui guide record My route</code>. Every quest you take, finish and hand in becomes a step, and so do the flights you take, the flight points you learn and where you set your hearthstone.</li>
-          <li>Before you start one, the list of guides says how long it is: its steps, its quests, its levels, and the dungeon runs that need a group.</li>
-          <li>A step that is wrong: <b>Report a problem with this step</b> in the guide panel's menu gives a line to copy, with the guide, the step and where you are, to post on Discord.</li>
+          <li><code>/fgui guide build My route</code>, ou <b>Créer un guide pas à pas</b> dans la liste des guides : un formulaire pour chaque étape, avec son type, le numéro de la quête, une note et un lieu. <b>Ici</b> note l'endroit où vous vous trouvez.</li>
+          <li>Ou enregistrez-en un pendant que vous jouez : <code>/fgui guide record My route</code>. Chaque quête que vous acceptez, terminez et rendez devient une étape, tout comme les vols que vous prenez, les points de vol que vous apprenez et l'endroit où vous liez votre pierre de foyer.</li>
+          <li>Avant d'en commencer un, la liste des guides indique sa longueur : ses étapes, ses quêtes, ses niveaux et les donjons qui nécessitent un groupe.</li>
+          <li>Une étape est incorrecte ? <b>Signaler un problème avec cette étape</b>, dans le menu du panneau du guide, vous donne une ligne à copier, avec le guide, l'étape et l'endroit où vous êtes, à publier sur Discord.</li>
         </ul>
       </div>
       <div class="card">
-        <h3>Safe to paste</h3>
+        <h3>Sans risque à coller</h3>
         <ul class="ticks">
-          <li>A guide is words and numbers. It is never run, and nothing in it is loaded as code.</li>
-          <li>It is checked as it is pasted: each line must be a step the add-on knows, numbers must be in range, and the game's colour, picture and link codes are taken out of its words.</li>
-          <li>A guide can say who wrote it and its version. Paste an older version, or someone else's guide of the same name, and the add-on asks before it replaces yours.</li>
-          <li>Under a step, <code>picture: https://...</code> gives it a picture to look at, and <code>deDE: ...</code> its words in another language, shown to players of that language.</li>
+          <li>Un guide n'est fait que de mots et de chiffres. Il n'est jamais exécuté, et rien de ce qu'il contient n'est chargé comme du code.</li>
+          <li>Tout est vérifié au moment du collage : chaque ligne doit être une étape reconnue par l'add-on, les nombres doivent être dans la plage autorisée, et les codes de couleur, d'image et de lien du jeu sont retirés du texte.</li>
+          <li>Un guide peut indiquer son auteur et sa version. Si vous collez une version plus ancienne, ou le guide de quelqu'un d'autre portant le même nom, l'add-on demande confirmation avant de remplacer le vôtre.</li>
+          <li>Sous une étape, <code>picture: https://...</code> lui ajoute une image à regarder, et <code>deDE: ...</code> son texte dans une autre langue, affiché aux joueurs de cette langue.</li>
         </ul>
       </div>
     </div>
-    <h3 class="gd-h">Guides from players</h3>
-    <p class="how">Copy a guide, then in the game open <code>/fgui guide</code>, choose <b>Write or paste a guide</b> and paste it with Ctrl+V. To share yours, copy it from the same window (Ctrl+A, Ctrl+C) and post it on <a href="https://discord.gg/qeSMwQWyPR">Discord</a>.</p>
+    <h3 class="gd-h">Guides de joueurs</h3>
+    <p class="how">Copiez un guide, puis, en jeu, ouvrez <code>/fgui guide</code>, choisissez <b>Écrire ou coller un guide</b> et collez-le avec Ctrl+V. Pour partager le vôtre, copiez-le depuis la même fenêtre (Ctrl+A, Ctrl+C) et publiez-le sur <a href="https://discord.gg/qeSMwQWyPR">Discord</a>.</p>
     <div class="gd-list">
     <article class="card gd" id="guide-northshire-start">
-      <h3><span class="gd-starter">Starter pack</span> Northshire, the first quests 1-4</h3>
-      <p class="gd-by">Par Fantasy Glass UI · 15 steps · Levels 1 to 4 · version 1</p>
-      <p>An example to start from: the first steps of Northshire, as a guide you write looks.</p>
-      <label class="gd-text"><span class="sr-only">The guide's text</span><textarea readonly rows="6" id="gd-text-northshire-start">guide: Northshire, the first quests 1-4
+      <h3><span class="gd-starter">Pack de démarrage</span> Northshire, the first quests 1-4</h3>
+      <p class="gd-by">Par Fantasy Glass UI · 15 étapes · Niveaux 1 à 4 · version 1</p>
+      <p>Un exemple pour commencer : les premières étapes de Comté-du-Nord, tel que se présente un guide que vous écrivez.</p>
+      <label class="gd-text"><span class="sr-only">Texte du guide</span><textarea readonly rows="6" id="gd-text-northshire-start">guide: Northshire, the first quests 1-4
 author: Fantasy Glass UI
 version: 1
 language: enUS
@@ -340,7 +340,7 @@ accept 3904 Milly&#x27;s Harvest | Milly Osworth @ 1429:50.7,39.4
 do 7 Kobold Camp Cleanup | Kill 10 Kobold Vermin, then return to Marshal McBride. @ 1429:48.9,36.4
 turnin 7 Kobold Camp Cleanup | Marshal McBride @ 1429:48.9,41.6
 note Well done: the rest of Northshire is in the guide that comes with the add-on, Human 1-14.</textarea></label>
-      <p class="gd-do"><button type="button" class="btn small" data-copy-guide="gd-text-northshire-start" data-done="Copié" data-fail="Select the text and copy it">Copy the guide</button> <a class="btn line small" href="#guide-northshire-start">Link to this guide</a></p>
+      <p class="gd-do"><button type="button" class="btn small" data-copy-guide="gd-text-northshire-start" data-done="Copié" data-fail="Sélectionnez le texte et copiez-le">Copier le guide</button> <a class="btn line small" href="#guide-northshire-start">Lien vers ce guide</a></p>
     </article>
     </div>
   </div>
@@ -438,7 +438,7 @@ note Well done: the rest of Northshire is in the guide that comes with the add-o
         <li><a href="/fr/gallery/">Galerie de thèmes</a></li>
         <li><a href="/fr/marketplace/">Dispositions du Studio</a></li>
         <li><a href="/fr/translate/">Aide aux traductions</a></li>
-        <li><a href="/fr/known-issues/">Known issues</a></li>
+        <li><a href="/fr/known-issues/">Problèmes connus</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>

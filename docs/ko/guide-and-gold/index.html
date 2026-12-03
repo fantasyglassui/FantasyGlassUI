@@ -290,36 +290,36 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
   <div class="wrap">
     <header>
       <span class="eyebrow">누구나 쓸 수 있는 안내서</span>
-      <h2 id="h-guides">Write a guide, or follow one a player wrote</h2>
+      <h2 id="h-guides">가이드를 직접 쓰거나 다른 플레이어의 가이드를 따라가세요</h2>
     </header>
     <div class="grid two">
       <div class="card">
-        <h3>Write one in the game</h3>
+        <h3>게임에서 직접 작성하기</h3>
         <ul class="ticks">
-          <li><code>/fgui guide build My route</code>, or <b>Make a guide step by step</b> in the list of guides: a form for each step, its kind, the quest's number, a note and a place. <b>Here</b> writes where you stand.</li>
-          <li>Or record one as you play: <code>/fgui guide record My route</code>. Every quest you take, finish and hand in becomes a step, and so do the flights you take, the flight points you learn and where you set your hearthstone.</li>
-          <li>Before you start one, the list of guides says how long it is: its steps, its quests, its levels, and the dungeon runs that need a group.</li>
-          <li>A step that is wrong: <b>Report a problem with this step</b> in the guide panel's menu gives a line to copy, with the guide, the step and where you are, to post on Discord.</li>
+          <li><code>/fgui guide build My route</code> 또는 가이드 목록의 <b>단계별로 가이드 만들기</b>: 단계마다 종류, 퀘스트 번호, 메모, 장소를 입력하는 양식이 나옵니다. <b>여기</b>를 누르면 지금 서 있는 위치가 입력됩니다.</li>
+          <li>또는 플레이하면서 기록할 수도 있습니다: <code>/fgui guide record My route</code>. 수락하고, 완료하고, 보고한 퀘스트마다 한 단계가 만들어지며, 이용한 비행, 알게 된 비행 경로, 귀환석을 설정한 장소도 각각 단계가 됩니다.</li>
+          <li>시작하기 전에 가이드 목록에서 길이를 알 수 있습니다. 단계 수, 퀘스트 수, 레벨 범위, 그리고 파티가 필요한 던전 진행이 표시됩니다.</li>
+          <li>단계가 잘못되었나요? 가이드 창 메뉴의 <b>이 단계의 문제 신고</b>를 누르면 가이드, 단계, 현재 위치가 담긴 한 줄이 나옵니다. 복사해서 Discord에 올려 주세요.</li>
         </ul>
       </div>
       <div class="card">
-        <h3>Safe to paste</h3>
+        <h3>안전하게 붙여넣기 가능</h3>
         <ul class="ticks">
-          <li>A guide is words and numbers. It is never run, and nothing in it is loaded as code.</li>
-          <li>It is checked as it is pasted: each line must be a step the add-on knows, numbers must be in range, and the game's colour, picture and link codes are taken out of its words.</li>
-          <li>A guide can say who wrote it and its version. Paste an older version, or someone else's guide of the same name, and the add-on asks before it replaces yours.</li>
-          <li>Under a step, <code>picture: https://...</code> gives it a picture to look at, and <code>deDE: ...</code> its words in another language, shown to players of that language.</li>
+          <li>가이드는 글과 숫자로만 이루어져 있습니다. 실행되는 일은 없으며, 그 안의 어떤 내용도 코드로 불러오지 않습니다.</li>
+          <li>붙여 넣을 때 검사합니다. 각 줄은 애드온이 아는 단계여야 하고, 숫자는 허용 범위 안에 있어야 하며, 게임의 색상·그림·링크 코드는 글에서 제거됩니다.</li>
+          <li>가이드에는 작성자와 버전을 적을 수 있습니다. 더 오래된 버전이나 같은 이름의 다른 사람 가이드를 붙여 넣으면, 애드온이 내 가이드를 바꾸기 전에 먼저 물어봅니다.</li>
+          <li>단계 아래에 <code>picture: https://...</code>를 적으면 볼 수 있는 그림이 붙고, <code>deDE: ...</code>를 적으면 다른 언어로 된 문구가 붙어 해당 언어를 쓰는 플레이어에게 표시됩니다.</li>
         </ul>
       </div>
     </div>
-    <h3 class="gd-h">Guides from players</h3>
-    <p class="how">Copy a guide, then in the game open <code>/fgui guide</code>, choose <b>Write or paste a guide</b> and paste it with Ctrl+V. To share yours, copy it from the same window (Ctrl+A, Ctrl+C) and post it on <a href="https://discord.gg/qeSMwQWyPR">Discord</a>.</p>
+    <h3 class="gd-h">플레이어가 만든 가이드</h3>
+    <p class="how">가이드를 복사한 뒤, 게임에서 <code>/fgui guide</code>를 열고 <b>가이드 작성 또는 붙여넣기</b>를 선택한 다음 Ctrl+V로 붙여 넣으세요. 내 가이드를 공유하려면 같은 창에서 복사(Ctrl+A, Ctrl+C)해서 <a href="https://discord.gg/qeSMwQWyPR">Discord</a>에 올려 주세요.</p>
     <div class="gd-list">
     <article class="card gd" id="guide-northshire-start">
-      <h3><span class="gd-starter">Starter pack</span> Northshire, the first quests 1-4</h3>
-      <p class="gd-by">제작: Fantasy Glass UI · 15 steps · Levels 1 to 4 · version 1</p>
-      <p>An example to start from: the first steps of Northshire, as a guide you write looks.</p>
-      <label class="gd-text"><span class="sr-only">The guide's text</span><textarea readonly rows="6" id="gd-text-northshire-start">guide: Northshire, the first quests 1-4
+      <h3><span class="gd-starter">스타터 팩</span> Northshire, the first quests 1-4</h3>
+      <p class="gd-by">제작: Fantasy Glass UI · 15단계 · 1~4레벨 · 버전 1</p>
+      <p>시작할 때 참고할 예시: 노스샤이어의 첫 단계들입니다. 직접 쓴 가이드가 이렇게 보입니다.</p>
+      <label class="gd-text"><span class="sr-only">가이드 텍스트</span><textarea readonly rows="6" id="gd-text-northshire-start">guide: Northshire, the first quests 1-4
 author: Fantasy Glass UI
 version: 1
 language: enUS
@@ -338,7 +338,7 @@ accept 3904 Milly&#x27;s Harvest | Milly Osworth @ 1429:50.7,39.4
 do 7 Kobold Camp Cleanup | Kill 10 Kobold Vermin, then return to Marshal McBride. @ 1429:48.9,36.4
 turnin 7 Kobold Camp Cleanup | Marshal McBride @ 1429:48.9,41.6
 note Well done: the rest of Northshire is in the guide that comes with the add-on, Human 1-14.</textarea></label>
-      <p class="gd-do"><button type="button" class="btn small" data-copy-guide="gd-text-northshire-start" data-done="복사됨" data-fail="Select the text and copy it">Copy the guide</button> <a class="btn line small" href="#guide-northshire-start">Link to this guide</a></p>
+      <p class="gd-do"><button type="button" class="btn small" data-copy-guide="gd-text-northshire-start" data-done="복사됨" data-fail="텍스트를 선택해서 복사하세요">가이드 복사</button> <a class="btn line small" href="#guide-northshire-start">이 가이드 링크</a></p>
     </article>
     </div>
   </div>
@@ -436,7 +436,7 @@ note Well done: the rest of Northshire is in the guide that comes with the add-o
         <li><a href="/ko/gallery/">테마 갤러리</a></li>
         <li><a href="/ko/marketplace/">스튜디오 배치</a></li>
         <li><a href="/ko/translate/">번역 돕기</a></li>
-        <li><a href="/ko/known-issues/">Known issues</a></li>
+        <li><a href="/ko/known-issues/">알려진 문제</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>

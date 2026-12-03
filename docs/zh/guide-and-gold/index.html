@@ -290,36 +290,36 @@ ol.ex-steps li.done label { text-decoration: line-through; color: var(--dim); }
   <div class="wrap">
     <header>
       <span class="eyebrow">人人都能写的指南</span>
-      <h2 id="h-guides">Write a guide, or follow one a player wrote</h2>
+      <h2 id="h-guides">编写指南,或跟随玩家制作的指南</h2>
     </header>
     <div class="grid two">
       <div class="card">
-        <h3>Write one in the game</h3>
+        <h3>在游戏中编写</h3>
         <ul class="ticks">
-          <li><code>/fgui guide build My route</code>, or <b>Make a guide step by step</b> in the list of guides: a form for each step, its kind, the quest's number, a note and a place. <b>Here</b> writes where you stand.</li>
-          <li>Or record one as you play: <code>/fgui guide record My route</code>. Every quest you take, finish and hand in becomes a step, and so do the flights you take, the flight points you learn and where you set your hearthstone.</li>
-          <li>Before you start one, the list of guides says how long it is: its steps, its quests, its levels, and the dungeon runs that need a group.</li>
-          <li>A step that is wrong: <b>Report a problem with this step</b> in the guide panel's menu gives a line to copy, with the guide, the step and where you are, to post on Discord.</li>
+          <li><code>/fgui guide build My route</code>,或在指南列表中选择<b>逐步制作指南</b>:每一步都有一个表单,可填写类型、任务编号、备注和地点。点击<b>此处</b>会写入你当前所在的位置。</li>
+          <li>也可以边玩边录制:<code>/fgui guide record My route</code>。你接取、完成和交付的每个任务都会成为一步,你乘坐的飞行、学会的飞行点,以及你设置炉石的地点也一样。</li>
+          <li>开始之前,指南列表会告诉你它有多长:步骤、任务、等级,以及需要组队的地下城。</li>
+          <li>某一步有误?在指南面板菜单中选择<b>报告此步骤的问题</b>,会生成一行可复制的文字,包含指南、步骤和你所在的位置,可发布到 Discord。</li>
         </ul>
       </div>
       <div class="card">
-        <h3>Safe to paste</h3>
+        <h3>可放心粘贴</h3>
         <ul class="ticks">
-          <li>A guide is words and numbers. It is never run, and nothing in it is loaded as code.</li>
-          <li>It is checked as it is pasted: each line must be a step the add-on knows, numbers must be in range, and the game's colour, picture and link codes are taken out of its words.</li>
-          <li>A guide can say who wrote it and its version. Paste an older version, or someone else's guide of the same name, and the add-on asks before it replaces yours.</li>
-          <li>Under a step, <code>picture: https://...</code> gives it a picture to look at, and <code>deDE: ...</code> its words in another language, shown to players of that language.</li>
+          <li>指南只由文字和数字组成。它不会被运行,其中的任何内容也不会被当作代码加载。</li>
+          <li>粘贴时会进行检查:每一行都必须是插件认识的步骤,数字必须在范围内,游戏中的颜色、图片和链接代码会从文字中移除。</li>
+          <li>指南可以注明作者和版本。如果你粘贴了较旧的版本,或别人制作的同名指南,插件会先询问,再决定是否替换你的指南。</li>
+          <li>在某一步下面,<code>picture: https://...</code> 会为它添加一张可查看的图片,<code>deDE: ...</code> 则添加另一种语言的文字,并显示给使用该语言的玩家。</li>
         </ul>
       </div>
     </div>
-    <h3 class="gd-h">Guides from players</h3>
-    <p class="how">Copy a guide, then in the game open <code>/fgui guide</code>, choose <b>Write or paste a guide</b> and paste it with Ctrl+V. To share yours, copy it from the same window (Ctrl+A, Ctrl+C) and post it on <a href="https://discord.gg/qeSMwQWyPR">Discord</a>.</p>
+    <h3 class="gd-h">玩家制作的指南</h3>
+    <p class="how">复制一份指南,然后在游戏中打开 <code>/fgui guide</code>,选择<b>编写或粘贴指南</b>,再按 Ctrl+V 粘贴。要分享你自己的指南,请在同一窗口中复制(Ctrl+A、Ctrl+C),然后发布到 <a href="https://discord.gg/qeSMwQWyPR">Discord</a>。</p>
     <div class="gd-list">
     <article class="card gd" id="guide-northshire-start">
-      <h3><span class="gd-starter">Starter pack</span> Northshire, the first quests 1-4</h3>
-      <p class="gd-by">作者： Fantasy Glass UI · 15 steps · Levels 1 to 4 · version 1</p>
-      <p>An example to start from: the first steps of Northshire, as a guide you write looks.</p>
-      <label class="gd-text"><span class="sr-only">The guide's text</span><textarea readonly rows="6" id="gd-text-northshire-start">guide: Northshire, the first quests 1-4
+      <h3><span class="gd-starter">入门包</span> Northshire, the first quests 1-4</h3>
+      <p class="gd-by">作者： Fantasy Glass UI · 15 步 · 1 到 4 级 · 版本 1</p>
+      <p>一个入门示例:北郡的最初几步,展示你自己编写的指南会是什么样子。</p>
+      <label class="gd-text"><span class="sr-only">指南文本</span><textarea readonly rows="6" id="gd-text-northshire-start">guide: Northshire, the first quests 1-4
 author: Fantasy Glass UI
 version: 1
 language: enUS
@@ -338,7 +338,7 @@ accept 3904 Milly&#x27;s Harvest | Milly Osworth @ 1429:50.7,39.4
 do 7 Kobold Camp Cleanup | Kill 10 Kobold Vermin, then return to Marshal McBride. @ 1429:48.9,36.4
 turnin 7 Kobold Camp Cleanup | Marshal McBride @ 1429:48.9,41.6
 note Well done: the rest of Northshire is in the guide that comes with the add-on, Human 1-14.</textarea></label>
-      <p class="gd-do"><button type="button" class="btn small" data-copy-guide="gd-text-northshire-start" data-done="已复制" data-fail="Select the text and copy it">Copy the guide</button> <a class="btn line small" href="#guide-northshire-start">Link to this guide</a></p>
+      <p class="gd-do"><button type="button" class="btn small" data-copy-guide="gd-text-northshire-start" data-done="已复制" data-fail="选中文本并复制">复制指南</button> <a class="btn line small" href="#guide-northshire-start">此指南的链接</a></p>
     </article>
     </div>
   </div>
@@ -436,7 +436,7 @@ note Well done: the rest of Northshire is in the guide that comes with the add-o
         <li><a href="/zh/gallery/">主题画廊</a></li>
         <li><a href="/zh/marketplace/">工作室布局</a></li>
         <li><a href="/zh/translate/">协助翻译</a></li>
-        <li><a href="/zh/known-issues/">Known issues</a></li>
+        <li><a href="/zh/known-issues/">已知问题</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>
