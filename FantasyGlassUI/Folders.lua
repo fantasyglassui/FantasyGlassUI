@@ -33,6 +33,7 @@ local type, pairs, ipairs, tostring, pcall = type, pairs, ipairs, tostring, pcal
 --   PlannerIntro
 --   PlannerIntroDue
 --   PlannerKnownFactions
+--   PlannerLogSource
 --   PlannerMapRecolor
 --   PlannerNoteFailed
 --   PlannerOpen

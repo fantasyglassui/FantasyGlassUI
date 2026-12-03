@@ -5278,7 +5278,7 @@ try("Help and the Combat tab", function()
         ns:ResetProfileCommand(5020)
         if reloads ~= 0 then error("a second /fgui reset long after is asking again, not doing it") end
         ns:ResetProfileCommand(5025)
-        if reloads ~= 1 or next(ns.root.profiles[ns.profile]) ~= nil then error("twice within ten seconds should reset and reload") end
+        if reloads ~= 0 or next(ns.root.profiles[ns.profile]) ~= nil then error("twice within ten seconds should reset, and leave the /reload to the player") end
         local b = ns.root.backups.reset
         if not b or b.profiles[ns.profile].theme ~= "probe" then error("the reset should keep a backup first") end
         ns.root.profiles[ns.profile] = keep
