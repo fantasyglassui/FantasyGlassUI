@@ -8,6 +8,8 @@ import importlib.util
 import pathlib
 import shutil
 import subprocess
+import os as _os
+ENV = dict(_os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")   # (Windows reads files as cp1252 otherwise; the repository is UTF-8)
 import sys
 import time
 
@@ -51,7 +53,7 @@ for name, cmd, limit in steps:
     print(f"\n=== {name}: {' '.join(cmd)}", flush=True)
     start = time.monotonic()
     try:
-        status = "PASS" if subprocess.run(cmd, cwd=root, timeout=limit).returncode == 0 else "FAIL"
+        status = "PASS" if subprocess.run(cmd, cwd=root, timeout=limit, env=ENV).returncode == 0 else "FAIL"
     except subprocess.TimeoutExpired:
         status = f"TIMEOUT (limit {limit} s)"
     except OSError as e:
