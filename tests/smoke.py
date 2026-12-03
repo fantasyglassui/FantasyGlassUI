@@ -37487,6 +37487,87 @@ try("14.0: Tools › Commands: the directory in the settings window, favorites f
     restore()
     if not ok then error(err) end
 end)
+try("14.5: bags, bank, mail and vendors: section order, recent searches, one glow, bind marks, fill, profession bags, Shift compare, places per character, junk list, vendor search, mail summary, every character", function()
+    local function same(a, b) return table.concat(a, ",") == table.concat(b, ",") end
+    -- 142: dragged order
+    if not same(ns.BagSectionApplyOrder({ "A", "B", "C", "D" }, { "C", "A" }), { "C", "B", "A", "D" }) then error("a kept order: the placed sections swap among their places") end
+    if not same(ns.BagSectionApplyOrder({ "A", "B" }, nil), { "A", "B" }) then error("no kept order: the usual one") end
+    if not same(ns.BagSectionMove({ "A", "B", "C" }, nil, "C", "A"), { "C", "A", "B" }) then error("moved up: above the one dropped on") end
+    if not same(ns.BagSectionMove({ "A", "B", "C" }, { "Old" }, "A", "C"), { "B", "C", "A", "Old" }) then error("moved down: below it, and kept names stay") end
+    -- 145: recent searches
+    local r = ns.BagRememberSearch({}, "cloth")
+    r = ns.BagRememberSearch(r, "Ore"); r = ns.BagRememberSearch(r, "CLOTH"); r = ns.BagRememberSearch(r, "a")
+    if not same(r, { "CLOTH", "Ore" }) then error("recent searches: newest first, once each, two letters at least: " .. table.concat(r, ",")) end
+    for i = 1, 9 do r = ns.BagRememberSearch(r, "word" .. i) end
+    if #r ~= 6 then error("recent searches: six at most") end
+    -- 144: a new item glows once
+    local seen = {}
+    if not ns.BagNewGlowWanted(seen, "0:1", 5, true) then error("a new item glows") end
+    if ns.BagNewGlowWanted(seen, "0:1", 5, true) then error("only once") end
+    if not ns.BagNewGlowWanted(seen, "0:1", 6, true) then error("another new item in that slot glows") end
+    ns.BagNewGlowWanted(seen, "0:1", 6, false)
+    if seen["0:1"] ~= nil then error("no longer new: forgotten") end
+    -- 151: bind marks
+    if ns.BagBindKind(7, true, 15) ~= "account" or ns.BagBindKind(9, false, 4) ~= "warbound" or ns.BagBindKind(9, true, 4) ~= "soul"
+        or ns.BagBindKind(1, true, 2) ~= "soul" or ns.BagBindKind(1, true, 0) ~= nil or ns.BagBindKind(2, false, 2) ~= nil then
+        error("bind kinds") end
+    -- 143: the game's quest flag and crafting reagents
+    if ns.BagAutoSection({ isQuestItem = true }) ~= "Quest" or ns.BagAutoSection({ questID = 12 }) ~= "Quest"
+        or ns.BagAutoSection(nil, true) ~= "Trade Goods" or ns.BagAutoSection({ isQuestItem = false }, false) ~= nil then error("quest and reagent sections") end
+    -- 150, 154: how full, profession bags
+    local f, st = ns.BagFill(16, 0)
+    if f ~= 1 or st ~= "full" then error("a full bag") end
+    if select(2, ns.BagFill(20, 2)) ~= "high" or select(2, ns.BagFill(10, 5)) ~= "ok" or select(2, ns.BagFill(0, 0)) ~= "none" then error("fill states") end
+    if not tostring(ns.BagFamilyIcon(0x20)):find("Herbalism", 1, true) or ns.BagFamilyIcon(0) ~= nil then error("a herb bag's icon") end
+    local sb = env.CreateFrame("Button", nil, env.UIParent)
+    ns:BagSlotFill(sb, 16, 4, 0x400)
+    if rawget(sb, "suiFillState") ~= "ok" or rawget(sb, "suiUsed") ~= 12 or not rawget(sb, "suiFamily") then error("a bag slot's fill and trade icon") end
+    -- 152: Shift compares
+    local keep = { env.IsModifiedClick, env.GetCVarBool, env.GameTooltip_ShowCompareItem, env.GameTooltip_HideShoppingTooltips }
+    local shown, hid, shift = 0, 0, true
+    local owner = {}
+    local tip = { IsShown = function() return true end, IsOwned = function(_, o) return o == owner end }
+    env.IsModifiedClick = function() return shift end
+    env.GetCVarBool = function() return false end
+    env.GameTooltip_ShowCompareItem = function() shown = shown + 1 end
+    env.GameTooltip_HideShoppingTooltips = function() hid = hid + 1 end
+    local a = ns:TipCompare(owner, tip)
+    shift = false
+    local b2 = ns:TipCompareNow(tip)
+    env.IsModifiedClick, env.GetCVarBool, env.GameTooltip_ShowCompareItem, env.GameTooltip_HideShoppingTooltips = keep[1], keep[2], keep[3], keep[4]
+    if a ~= "compare" or shown ~= 1 or b2 ~= "plain" or hid ~= 1 then error("Shift compares, letting go hides: " .. tostring(a) .. " " .. tostring(b2)) end
+    -- 155: places per character
+    local keepPlaces, keepOn, keepLock = ns.root.bagPlaces, ns.db.bagPlacePerChar, env.InCombatLockdown
+    ns.root.bagPlaces, ns.db.bagPlacePerChar = nil, true
+    env.InCombatLockdown = function() return false end
+    local put = {}
+    local from = { GetPoint = function() return "TOPLEFT", nil, "TOPLEFT", 10, -20 end, GetScale = function() return 1.2 end }
+    local to = { ClearAllPoints = function() end, SetPoint = function(_, ...) put.point = { ... } end, SetScale = function(_, s) put.scale = s end }
+    local saved = ns:BagPlaceSave(from, "bags")
+    local back = ns:BagPlaceRestore(to, "bags")
+    local mine = ns.root.bagPlaces and ns.root.bagPlaces[ns:CharKey()]
+    ns.root.bagPlaces, ns.db.bagPlacePerChar, env.InCombatLockdown = keepPlaces, keepOn, keepLock
+    if not (saved and back and mine and put.point and put.point[1] == "TOPLEFT" and put.point[4] == 10 and put.scale == 1.2) then error("the bag window's place for this character") end
+    if ns.BagPlaceValid({ "TOPLEFT", "TOPLEFT", 1, 2, 9 }) then error("a size out of range is not kept") end
+    -- 141: the tab's cost, never bought by us
+    if ns.BankTabCost() ~= 25000 then error("the next bank tab's cost") end
+    -- 153: the junk list's total
+    local total, n = ns.JunkTotal({ { id = 1, price = 10, count = 3 }, { id = 2, price = 5 } }, { [2] = true })
+    if total ~= 30 or n ~= 1 then error("the junk list leaves out what is kept this visit") end
+    -- 148: vendor search
+    if not ns.MerchantMatches("Linen Cloth", "cloth") or ns.MerchantMatches("Copper Ore", "cloth") or not ns.MerchantMatches(nil, "") then error("vendor search") end
+    -- 147: what the mail brought
+    local line = ns.MailCollectSummary(100, 100, { [1] = 5 }, { [1] = 25, [2] = 3 }, { [1] = "Linen Cloth", [2] = "Copper Ore" })
+    if type(line) ~= "string" or not line:find("Linen Cloth x20", 1, true) or not line:find("Copper Ore x3", 1, true) then error("the mail summary: " .. tostring(line)) end
+    if ns.MailCollectSummary(5, 5, { [1] = 2 }, { [1] = 2 }, {}) ~= nil then error("nothing came: no line") end
+    -- 146: what the mail rules would send
+    local p = ns.MailRulesPreview({ { to = "Mytailor", whats = { "cloth" } } }, function() return { { 0, 1 }, { 0, 2 } } end,
+        function(bag, slot) return "Linen Cloth", slot * 10 end)
+    if #p ~= 1 or p[1].to ~= "Mytailor" or p[1].items[1][2] ~= 30 or p[1].letters ~= 1 then error("the mail rules preview") end
+    -- 149: every character's bags at once
+    local secs = ns.StorageEveryone({ ["A - R"] = { bags = { { "x", 1 } } }, ["B - R"] = { bags = {} }, ["C - R"] = { bags = { { "y", 2 } } } }, {}, "bags", "C - R")
+    if #secs ~= 2 or secs[1].title ~= "C - R" then error("every character: one section each with something, you first") end
+end)
 try("Delayed calls", function() runTimers(); fireEvent("PLAYER_ENTERING_WORLD"); runTimers() end)
 try("Preview off", function() ns:TogglePreview(true); if ns.previewing then error("preview stuck on") end end)
 fire()

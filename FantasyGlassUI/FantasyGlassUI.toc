@@ -143,6 +143,7 @@ ToolRegistry.lua
 API.lua
 Checklist.lua
 Companion.lua
+BagShopMail.lua
 Group.lua
 Collections.lua
 More.lua

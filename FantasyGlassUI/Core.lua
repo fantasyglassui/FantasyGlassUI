@@ -422,6 +422,11 @@ ns.defaults = {
     inspectLevels    = true,        -- item levels and their average on the inspect window
     questSounds      = true,        -- a chime for a finished objective, another for a finished quest
     bagJunkIcon      = true,        -- a coin on what "sell junk" would sell
+    bagBindMarks     = true,        -- (14.5) "BoA" / "WuE" on account-bound items in the bag window
+    bagSoulboundMark = false,       -- (14.5) "SB" on gear already bound to you, in the bag window
+    bagPlacePerChar  = true,        -- (14.5) the bag and bank windows open where each character last put them
+    junkReview       = false,       -- (14.5) at a vendor, the junk to sell is listed first, once a visit
+    merchantSearch   = true,        -- (14.5) a search box above the vendor's window
     tooltipIDs       = false,       -- item and spell ID numbers in tooltips
     moveWindows      = true,        -- the game's own windows can be dragged, and open where they were left
     windowPos        = {},          -- where: [window name] = { point, relative point, x, y }
