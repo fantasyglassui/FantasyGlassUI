@@ -379,6 +379,7 @@ local function Glint(frame)
     local s = rawget(frame, "suiGlint")
     if not s then
         s = frame:CreateTexture(nil, "BORDER", nil, 3)
+        s.ignoreInLayout = true                                        -- (14.0.3: never sizes a box the game lays out)
         s:SetTexture(ns.MEDIA .. "line.tga")
         s:SetSize(90, 5)
         if s.SetBlendMode then s:SetBlendMode("ADD") end

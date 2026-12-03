@@ -1035,6 +1035,7 @@ function ns:SkyMotes(frame, n)
         m:SetPoint("BOTTOM", frame, "BOTTOMLEFT", 0, 6)
         m:SetAlpha(0)
         m.sui = true
+        m.ignoreInLayout = true                                      -- (14.0.3: never sizes a box the game lays out)
         m.suiPlace = ((n * 0.37 + i * 0.161) % 1)                     -- (across the window: placed when its width is known)
         local g = m.CreateAnimationGroup and m:CreateAnimationGroup()
         if g then
@@ -1066,6 +1067,7 @@ local function ShootingStar(frame)
     local s = rawget(frame, "suiShooting")
     if not s then
         s = frame:CreateTexture(nil, "BORDER", nil, 2)
+        s.ignoreInLayout = true
         s:SetTexture(ns.MEDIA .. "shooting.tga")
         s:SetSize(140, 14)
         if s.SetBlendMode then s:SetBlendMode("ADD") end
@@ -1299,14 +1301,21 @@ local function Pieces(frame)
     return set
 end
 function ns:Dress(frame, plain)
-    local own = type(frame) == "table" and frame.CreateTexture and frame.GetRegions and not frame.suiDressed
-        and not rawget(frame, "suiNoRound")
-    local before = own and Pieces(frame) or nil
+    local fresh = type(frame) == "table" and frame.CreateTexture and frame.GetRegions and not frame.suiDressed
+    local own = fresh and not rawget(frame, "suiNoRound")
+    local before = fresh and Pieces(frame) or nil
     DressNow(frame, plain)
     if before then
         local made = {}
-        for p in pairs(Pieces(frame)) do if not before[p] then made[#made + 1] = p end end
-        dressedOwn[frame] = { plain = plain and true or false, made = made, style = ns.style }
+        for p in pairs(Pieces(frame)) do
+            if not before[p] then
+                made[#made + 1] = p
+                -- (14.0.3) never counted when the game sizes a box to what it holds (its confirmation boxes are laid out
+                -- that way): the sky's 120-pixel moon and the orbit made a two-line question box twice its height
+                if type(p) == "table" then p.ignoreInLayout = true end
+            end
+        end
+        if own then dressedOwn[frame] = { plain = plain and true or false, made = made, style = ns.style } end
     end
 end
 -- (14.0) The pieces ns:Dress made on one of our frames (its frost, corners, constellation...), to show or hide.
@@ -5111,6 +5120,7 @@ local function CutRegions(frame, mask, on, w)
 end
 local function CutPiece(frame, sub, rim)              -- (one of our own pieces: never cut by the mask, not snapped twice)
     local t = frame:CreateTexture(nil, "BORDER", nil, sub)
+    t.ignoreInLayout = true                          -- (14.0.3: never sizes a box the game lays out)
     if rim then t.scCutLine = true else t.scCutPiece = true end      -- (the rim along the cut; the bevel and the inner line)
     if t.SetSnapToPixelGrid then pcall(t.SetSnapToPixelGrid, t, false) end
     if t.SetTexelSnappingBias then pcall(t.SetTexelSnappingBias, t, 0) end
@@ -5206,6 +5216,7 @@ local function WindowApply(frame, on)
         w.stars = {}
         for i in ipairs({ "TOPLEFT", "TOPRIGHT" }) do
             local s = frame:CreateTexture(nil, "OVERLAY", nil, 6)
+            s.ignoreInLayout = true
             s:SetTexture(SC .. "star")
             s:SetSize(14, 14)
             if s.SetBlendMode then s:SetBlendMode("ADD") end
