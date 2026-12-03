@@ -37652,6 +37652,184 @@ try("14.5: route B: warnings before an escort, a timed or a PvP quest; bags befo
     if off then error("switched off: whole in a fight too") end
     if ns.GuideCompactNow() then error("after the fight: whole again") end
 end)
+-- 14.5 gold-b tests: begin
+try("14.5: price history on Shift: the days as bars, with patches and holidays on their day", function()
+    local keep = { entry = ns.PriceEntry, chart = ns.db.goldPriceChart, mem = ns.db.auctionMemory, events = ns.root.marketEvents, build = ns.root.marketBuild }
+    local ok, err = pcall(function()
+        if type(ns.PriceChartRows) ~= "function" or type(ns.PriceChartTooltip) ~= "function" then error("no price chart") end
+        if ns.PriceChartRows({ hist = { [20261201] = 100 } }) ~= nil then error("one day is no chart") end
+        local root = {}
+        if ns.MarketNotePatch("1.60.1", 20261202, root) then error("the first version seen is no new patch") end
+        if not ns.MarketNotePatch("1.61.0", 20261202, root) or root.marketEvents[20261202][1] ~= "p:1.61.0" then error("a new version is a patch on its day") end
+        if not ns.MarketEventAdd(20261203, "h:Winter Veil", root) or ns.MarketEventAdd(20261203, "h:Winter Veil", root) then error("a holiday is noted once") end
+        ns.MarketEventAdd(20260801, "h:Old", root)
+        ns.MarketEventAdd(20261203, "h:Other", root)
+        if root.marketEvents[20260801] ~= nil then error("events more than 90 days old are let go") end
+        if ns.MarketEventText("p:1.61.0") ~= string.format(ns:Tr("New patch %s"), "1.61.0") or ns.MarketEventText("h:Winter Veil") ~= "Winter Veil" then error("event words") end
+        local e = { price = 150, day = 20261204, hist = { [20261201] = 200, [20261204] = 100, [20261203] = 150 } }
+        local rows = ns.PriceChartRows(e, root.marketEvents)
+        if #rows ~= 4 or rows[1].day ~= 20261201 or rows[1].frac ~= 1 or rows[2].day ~= 20261202 or rows[2].price ~= nil or rows[4].frac ~= 0.5 then error("rows: " .. #rows) end
+        if not rows[2].events or rows[2].events[1] ~= "p:1.61.0" or #rows[3].events ~= 2 then error("events on their days") end
+        ns.PriceEntry = function() return e end
+        ns.root.marketEvents = root.marketEvents
+        ns.db.goldPriceChart, ns.db.auctionMemory = true, true
+        local said = {}
+        local tip = { AddLine = function(_, t) said[#said + 1] = t end, AddDoubleLine = function(_, l, r) said[#said + 1] = l .. "|" .. r end }
+        if ns.PriceChartTooltip(tip, 5, false) ~= 1 or said[1] ~= ns:Tr("Shift: its price day by day") then error("without Shift: one quiet line") end
+        said = {}
+        local n = ns.PriceChartTooltip(tip, 5, true)
+        if n ~= 7 or not said[1]:find("3", 1, true) or not said[2]:find("12-01", 1, true) or not said[2]:find("|T", 1, true) then error("with Shift: the heading, three days and three events: " .. n .. " " .. tostring(said[2])) end
+        ns.db.goldPriceChart = false
+        if ns.PriceChartTooltip(tip, 5, true) ~= 0 then error("off: nothing") end
+    end)
+    ns.PriceEntry, ns.db.goldPriceChart, ns.db.auctionMemory, ns.root.marketEvents, ns.root.marketBuild = keep.entry, keep.chart, keep.mem, keep.events, keep.build
+    if not ok then error(err, 0) end
+end)
+try("14.5: an auction house with old prices says so once a session", function()
+    local keep = { key = ns.PriceHouseKey, house = ns.PriceHouse, on = ns.db.goldScanRemind, scan = ns.db.auctionScan }
+    local ok, err = pcall(function()
+        if ns.PriceScanStale({ scanAt = 1000 }, 1000 + 3600) or not ns.PriceScanStale({ scanAt = 1000 }, 1000 + 90000) or not ns.PriceScanStale(nil, 5) then error("stale: more than a day, or never") end
+        if ns.scanRemindTest then ns.scanRemindTest.Forget() end
+        ns.PriceHouseKey = function() return "Test|Alliance" end
+        ns.PriceHouse = function() return { scanAt = 1000 } end
+        ns.db.goldScanRemind, ns.db.auctionScan = true, true
+        local n = #printed
+        if not ns.PriceScanRemind(1000 + 200000) or #printed ~= n + 1 then error("old prices: one line") end
+        if ns.PriceScanRemind(1000 + 200000) then error("once a session") end
+        if ns.scanRemindTest then ns.scanRemindTest.Forget() end
+        if ns.PriceScanRemind(1000 + 60) then error("fresh prices: nothing") end
+        ns.db.goldScanRemind = false
+        if ns.PriceScanRemind(1000 + 200000) then error("off: nothing") end
+    end)
+    if ns.scanRemindTest then ns.scanRemindTest.Forget() end
+    ns.PriceHouseKey, ns.PriceHouse, ns.db.goldScanRemind, ns.db.auctionScan = keep.key, keep.house, keep.on, keep.scan
+    if not ok then error(err, 0) end
+end)
+try("14.5: selling junk keeps quest greys and greys worth keeping; the sell plan is looked over first", function()
+    local keep = { protect = ns.db.sellProtect, forFn = ns.SellProtectFor, keepList = ns.root.keepList, sellList = ns.root.sellList, setMark = ns.db.bagSetMark }
+    local ok, err = pcall(function()
+        local texts = { "linen scrap: 2/5" }
+        if ns.SellProtectWhy("Linen Scrap", 5, texts) ~= "quest" then error("a quest asks for it") end
+        if ns.SellProtectWhy("Broken Fang", 100, texts, 50000) ~= "auction" then error("worth far more at the auction house") end
+        if ns.SellProtectWhy("Broken Fang", 100, texts, 250) ~= nil then error("a little more is no reason") end
+        if ns.SellProtectWhy("Broken Fang", 100, texts, nil, 500) ~= "bought" then error("a vendor sells it for much more") end
+        if ns.SellProtectWhy("Broken Fang", 100, {}, nil, nil) ~= nil then error("plain junk goes") end
+        ns.root.keepList, ns.root.sellList, ns.db.bagSetMark = {}, {}, false
+        ns.SellProtectFor = function(link) return link == "item:77" and "quest" or nil end
+        ns.db.sellProtect = true
+        if ns:ShouldSell("item:77", 0, 5) or not ns:ShouldSell("item:78", 0, 5) then error("a protected grey stays, the rest go") end
+        ns.root.sellList[77] = true
+        if not ns:ShouldSell("item:77", 0, 5) then error("the sell list still wins") end
+        ns.root.sellList[77] = nil
+        ns.db.sellProtect = false
+        if not ns:ShouldSell("item:77", 0, 5) then error("off: greys go as before") end
+        -- the plan
+        local rows = ns.SellPlanSort({
+            { bag = 0, slot = 1, id = 1, link = "item:1", name = "Fang", count = 2, quality = 0, vendor = 10 },
+            { bag = 0, slot = 2, id = 2, link = "item:2", name = "Scrap", count = 1, quality = 0, vendor = 5, protect = "quest" },
+            { bag = 0, slot = 3, id = 3, link = "item:3", name = "Cloth", count = 5, quality = 1, vendor = 30, hint = "vendor" },
+            { bag = 0, slot = 4, id = 4, link = "item:4", name = "Hat", count = 1, quality = 2, vendor = 500, list = "sell" },
+            { bag = 0, slot = 5, id = 5, link = "item:5", name = "Ring", count = 1, quality = 0, vendor = 50, list = "keep" },
+            { bag = 0, slot = 6, id = 6, link = "item:6", name = "Hearthstone", count = 1, quality = 1, vendor = 0 },
+            { bag = 0, slot = 7, id = 7, link = "item:7", name = "Sword", count = 1, quality = 2, vendor = 90 },
+        })
+        local order = {}
+        for _, r in ipairs(rows) do order[#order + 1] = r.name .. ":" .. r.state end
+        if table.concat(order, ",") ~= "Hat:sell,Fang:sell,Cloth:maybe,Ring:kept,Scrap:kept" then error("the plan: " .. table.concat(order, ",")) end
+        local p = ns.SellPlanMake(rows)
+        local lines = ns.SellPlanLines(p)
+        if p.count ~= 2 or p.total ~= 520 then error("the greys and the sell list ticked: " .. tostring(p.count) .. " " .. tostring(p.total)) end
+        local cloth
+        for _, l in ipairs(lines) do if l.row and l.row.name == "Cloth" then cloth = l end end
+        cloth.click()
+        ns.SellPlanLines(p)
+        if p.count ~= 3 or p.total ~= 670 then error("a click ticks it: " .. tostring(p.total)) end
+    end)
+    ns.db.sellProtect, ns.SellProtectFor, ns.root.keepList, ns.root.sellList, ns.db.bagSetMark = keep.protect, keep.forFn, keep.keepList, keep.sellList, keep.setMark
+    if not ok then error(err, 0) end
+end)
+try("14.5: gold history: categories in your own words, the whole of it as CSV", function()
+    local keep = { names = ns.root.goldCategoryNames, days = ns.root.goldDays }
+    local ok, err = pcall(function()
+        ns.root.goldCategoryNames = nil
+        if ns.GoldCategoryName("Mail") ~= ns:Tr("Mail") then error("its own name at first") end
+        if ns.GoldRenameCategory("vendors AND repairs = Upkeep") ~= "Vendors and repairs" or ns.GoldCategoryName("Vendors and repairs") ~= "Upkeep" then error("renamed") end
+        if select(2, ns.GoldRenameCategory("Nothing = X")) ~= "unknown" then error("an unknown category") end
+        ns.GoldRenameCategory("Upkeep =")
+        if ns.GoldCategoryName("Vendors and repairs") ~= ns:Tr("Vendors and repairs") then error("its own name back") end
+        ns.GoldRenameCategory("Loot = Drops, mostly")
+        local csv = ns.GoldCSV({ goldDays = { ["Bob - Realm"] = { [20261201] = 100, [20261202] = 150 } } }, { Loot = { earned = 50, spent = 0 } })
+        local want = "character,date,gold_copper,change_copper\nBob - Realm,2026-12-01,100,\nBob - Realm,2026-12-02,150,50\n\nsession_category,earned_copper,spent_copper\n\"Drops, mostly\",50,0"
+        if csv ~= want then error("csv: " .. csv) end
+        ns.GoldRenameCategory("repairs = Upkeep")
+        csv = ns.GoldCSV({ goldLedger = { ["Bob - Realm"] = { [20261202] = { Repairs = { e = 0, s = 750 }, Quests = { e = 900, s = 0 } } } } }, {})
+        if csv ~= "character,date,gold_copper,change_copper\n\nledger_character,date,kind,earned_copper,spent_copper\nBob - Realm,2026-12-02,Quests,900,0\nBob - Realm,2026-12-02,Upkeep,0,750" then error("the ledger in the csv: " .. csv) end
+    end)
+    ns.root.goldCategoryNames, ns.root.goldDays = keep.names, keep.days
+    if not ok then error(err, 0) end
+end)
+try("14.5: auction favorites with their last prices; a price source chosen per item type", function()
+    local keep = { favs = ns.root.goldFavorites, entry = ns.PriceEntry, info = ns.GetItemInfo, today = ns.Today, sources = ns.root.priceSources, citem = env.C_Item }
+    local ok, err = pcall(function()
+        ns.root.goldFavorites = nil
+        if ns.GoldFavToggle("|cffffffff|Hitem:2589::|h[Linen Cloth]|h|r") ~= "added" or ns.GoldFavToggle(2589) ~= "removed" or ns.GoldFavToggle(2589) ~= "added" then error("toggle") end
+        if ns.GoldFavToggle(nil) ~= nil then error("no item") end
+        ns.Today = function() return 20261203 end
+        ns.GetItemInfo = function(_, id) return "Linen Cloth", "|Hitem:" .. id .. "|h[Linen Cloth]|h" end
+        ns.PriceEntry = function() return { price = 120, day = 20261202, hist = { [20261201] = 100, [20261202] = 120 }, listed = 7 } end
+        local lines = ns.GoldFavLines()
+        if #lines ~= 1 or lines[1].id ~= 2589 or not lines[1].right:find(ns:Tr("yesterday"), 1, true) then error("the list: " .. tostring(lines[1] and lines[1].right)) end
+        lines[1].click("RightButton")
+        if next(ns.root.goldFavorites) ~= nil then error("right-click takes it off") end
+        ns:ListWindow("GoldFavorites"):Hide()
+        -- price sources
+        ns.root.priceSources = nil
+        env.C_Item = setmetatable({ GetItemInfoInstant = function(id) return id, "Trade", "Cloth", "", 1, (id == 1) and 7 or 9, 0 end }, { __index = keep.citem })
+        if ns.PriceSourceOf(1) ~= "own" then error("own scans by default") end
+        if ns.PriceSourceCycle(7) ~= "Auctionator" or ns.PriceSourceOf(1) ~= "Auctionator" or ns.PriceSourceOf(2) ~= "own" then error("trade goods: Auctionator first") end
+        if ns.PriceSourceCycle(7) ~= "TSM" or ns.PriceSourceCycle(7) ~= "own" or ns.root.priceSources[7] ~= nil then error("round again, own kept as nothing") end
+    end)
+    ns.root.goldFavorites, ns.PriceEntry, ns.GetItemInfo, ns.Today, ns.root.priceSources, env.C_Item = keep.favs, keep.entry, keep.info, keep.today, keep.sources, keep.citem
+    if not ok then error(err, 0) end
+end)
+try("14.5: the gold window: the time you have, how sure in one word, what an idea needs first, all your characters' gold", function()
+    local keep = { prefs = ns.root.goldWindowPrefs, inv = ns.root.inventory }
+    local ok, err = pcall(function()
+        if type(ns.GoldMoreFilter) ~= "function" and ns.LoadFolder then ns:LoadFolder("gold") end
+        if type(ns.GoldMoreFilter) ~= "function" then error("GoldMoreWindow.lua is not loaded") end
+        ns.root.goldWindowPrefs = nil
+        if ns.GoldTimeAvailable() ~= 0 or ns.GoldSetTimeAvailable(17) or not ns.GoldSetTimeAvailable(30) or ns.GoldTimeAvailable() ~= 30 then error("the time kept") end
+        local ideas = { { id = "a", oneOff = true, minutes = 10 }, { id = "b", oneOff = true, minutes = 45 }, { id = "c", perHour = 1000 } }
+        local kept = ns.GoldMoreFilter(ideas)
+        if #kept ~= 2 or kept[2].id ~= "c" or ns.goldMoreHidden ~= 1 then error("a one-off longer than 30 min is left out") end
+        if #ns.GoldMoreFilter(ideas, 0) ~= 3 or ns.GoldMoreFilter(nil) ~= nil then error("any time: all; none yet: none") end
+        ns.GoldSetTimeAvailable(0)
+        if ns.root.goldWindowPrefs.time ~= nil then error("any is not kept") end
+        local today = 20261203
+        if ns.GoldConfidence({ basis = "guess" }, today) ~= "guess" or ns.GoldConfidence({ basis = "prices", priceDay = 20261120, safety = 90 }, today) ~= "guess"
+            or ns.GoldConfidence({ basis = "prices", priceDay = today, safety = 90 }, today) ~= "sure" or ns.GoldConfidence({ basis = "measured", safety = 50 }, today) ~= "likely"
+            or ns.GoldConfidence({ basis = "prices", priceDay = 20261130, safety = 90 }, today) ~= "likely" then error("confidence words") end
+        local later = { id = "n", basis = "guess", needs = { { text = "Herbalism 125" } } }
+        local w = ns.GoldMoreWords(later, "Easy", today)
+        if w:sub(1, #string.format(ns:Tr("Needs %s"), "Herbalism 125")) ~= string.format(ns:Tr("Needs %s"), "Herbalism 125") or not w:find(ns:Tr("Estimate: a guess"), 1, true) or not w:find("Easy", 1, true) then error("words: " .. w) end
+        local list = ns.GoldMoreOrder({ later, { id = "x" }, { id = "y", needs = { { text = "Met", met = true } } } })
+        if list[1].id ~= "x" or list[2].id ~= "y" or list[3].id ~= "n" then error("needs go last") end
+        -- the next gathering band
+        local band = ns.GoldNextBand(60)
+        if not band or band.lo ~= 115 then error("the next band above 60: " .. tostring(band and band.lo)) end
+        if ns.GoldNextBand(300) ~= nil then error("none above the top") end
+        local got = {}
+        ns.GoldNextGatherIdeas({ today = today }, function(i) got[#got + 1] = i end, { [182] = 60 }, { [182] = "Herbalism" }, function() return 500, 20261202 end)
+        if #got ~= 1 or got[1].id ~= "gathernext:182" or got[1].needs[1].text ~= "Herbalism 115" or got[1].perHour ~= 22500 or not ns.GoldIdeaValid(got[1]) then error("next gathering: " .. tostring(got[1] and got[1].perHour)) end
+        -- every character's gold
+        ns.root.inventory = { chars = { ["Me - R"] = { money = 5 }, ["Alt - R"] = { money = 100 }, ["Odd - R"] = {} } }
+        local total, n = ns.GoldAllChars("Me - R", 40)
+        if total ~= 140 or n ~= 2 then error("all characters: " .. total .. " " .. n) end
+    end)
+    ns.root.goldWindowPrefs, ns.root.inventory = keep.prefs, keep.inv
+    if not ok then error(err, 0) end
+end)
+-- 14.5 gold-b tests: end
 try("14.5: where your gold went: the ledger's kinds, days kept, totals, sales split from mail, and the recorder", function()
     if type(ns.LedgerKind) ~= "function" then error("no ledger") end
     local K = ns.LedgerKind

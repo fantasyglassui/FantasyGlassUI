@@ -137,7 +137,7 @@ function ns.LedgerLines(days, today, dayCount)
     local most = 1
     for _, t in ipairs(week) do most = math.max(most, t.e, t.s) end
     for _, t in ipairs(week) do
-        lines[#lines + 1] = { left = "    " .. ns:Tr(t.kind), right = Both(t.e, t.s), bar = math.max(t.e, t.s) / most }
+        lines[#lines + 1] = { left = "    " .. (ns.GoldCategoryName and ns.GoldCategoryName(t.kind) or ns:Tr(t.kind)), right = Both(t.e, t.s), bar = math.max(t.e, t.s) / most }
     end
     local _, e30, s30 = ns.LedgerTotals(days, today, 30)
     local net = e30 - s30
@@ -150,7 +150,7 @@ function ns.LedgerLines(days, today, dayCount)
         if #list > 0 then
             lines[#lines + 1] = { left = "" }
             lines[#lines + 1] = { left = DayText(keys[i]), color = { 1, 0.82, 0.3 }, right = Both(e, s) }
-            for _, t in ipairs(list) do lines[#lines + 1] = { left = "    " .. ns:Tr(t.kind), right = Both(t.e, t.s) } end
+            for _, t in ipairs(list) do lines[#lines + 1] = { left = "    " .. (ns.GoldCategoryName and ns.GoldCategoryName(t.kind) or ns:Tr(t.kind)), right = Both(t.e, t.s) } end
         end
     end
     return lines

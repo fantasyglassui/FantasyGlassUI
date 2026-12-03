@@ -131,6 +131,7 @@ Prices.lua
 PriceScan.lua
 SellHints.lua
 GoldRecorders.lua
+EconomyMore.lua
 GoldLedger.lua
 ChatMore.lua
 CharMore.lua

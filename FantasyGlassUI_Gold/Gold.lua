@@ -502,6 +502,7 @@ local function Amount(idea)
 end
 local function Words(idea, today, withGoal)
     local t = ns.GoldEaseWord(idea.ease) .. " · " .. ns.GoldSafetyWord(idea.safetyNow or idea.safety) .. " · " .. ns.GoldFreshText(idea, today)
+    if ns.GoldMoreWords then t = ns.GoldMoreWords(idea, t, today) end         -- (14.5) needs first, how sure the estimate is (GoldMoreWindow.lua)
     if withGoal and idea.toGoal then t = t .. format(ns:Tr(" · goal in %s"), ns.GoldTimeText(idea.toGoal)) end
     return t
 end
@@ -609,7 +610,8 @@ local function Draw()
     drawn.goalName = ns:Tr(named and named.name or "Your own amount")
     W.goalCycle.text:SetText(drawn.goalName)
     if not ns.Yes(W.goalBox:HasFocus()) then W.goalBox:SetText(GoldText(goal)) end
-    local r = ns.GoldRank(ForWindow(win.ideas), { g, e, s }, (left and left > 0) and left or nil, today)
+    local ideas = ns.GoldMoreFilter and ns.GoldMoreFilter(win.ideas) or win.ideas     -- (14.5) the time you have
+    local r = ns.GoldRank(ForWindow(ideas), { g, e, s }, (left and left > 0) and left or nil, today)
     if goal then
         local frac = (left <= 0 or goal <= 0) and 1 or max(0, min(1, money / goal))
         W.bar:SetValue(frac)
@@ -646,6 +648,7 @@ local function Draw()
     else Shown(W.more, false) end
     -- the list
     local list = r.merged or r.ranked
+    if ns.GoldMoreOrder then list = ns.GoldMoreOrder(list) end              -- (14.5) ideas that need something first go last
     local message
     if win.waiting then message = ns:Tr("Waiting for the fight to end.")
     elseif win.ideas == nil then message = ns:Tr("Looking for ways to make gold...")
@@ -664,6 +667,7 @@ local function Draw()
     for i = n + 1, #W.rows do W.rows[i].suiIdea = nil; Shown(W.rows[i], false) end
     W.area:SetContentHeight(n * ROW_H)
     W.footer:SetText(ns.PriceFreshText(ns.PriceHouse(), Ask(time)))
+    if ns.GoldMoreDraw then ns.GoldMoreDraw(W) end                            -- (14.5) all your characters' gold, the scan reminder
     win.drawn.now, win.drawn.ranked, win.drawn.preset = drawn.now, drawn.ranked, drawn.preset
     win.drawn.goal, win.drawn.bar, win.drawn.goalName, win.drawn.more = drawn.goal, drawn.bar, drawn.goalName, drawn.more
 end
@@ -838,6 +842,7 @@ local function Build()
         local mine = win.gen
         ns:After(2, function() if mine == win.gen and f.suiGoldOn and W == f then CollectLater() end end)
     end)
+    if ns.GoldMoreBuild then ns.GoldMoreBuild(f) end                          -- (14.5) the time you have, Favorites, the height kept
     ns.GoldTickOn()
     return f
 end

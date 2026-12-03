@@ -117,10 +117,13 @@ local OTHER_PRICES = {
 function ns.OtherAddonPrice(id)
     if not (type(ns.db) == "table" and ns.db.otherAddonPrices) then return nil end
     if Secret(id) or type(id) ~= "number" or id <= 0 or id ~= math.floor(id) then return nil end
-    for _, o in ipairs(OTHER_PRICES) do
-        if AddOnLoaded(o.addon) then
-            local ok, price = pcall(o.ask, id)
-            if ok and not Secret(price) and type(price) == "number" then return price, o.source end
+    local pref = ns.PriceSourceOf and ns.PriceSourceOf(id)          -- (14.5) the source chosen for its item type is asked first
+    for pass = 1, 2 do
+        for _, o in ipairs(OTHER_PRICES) do
+            if (pass == 1) == (o.source == pref) and AddOnLoaded(o.addon) then
+                local ok, price = pcall(o.ask, id)
+                if ok and not Secret(price) and type(price) == "number" then return price, o.source end
+            end
         end
     end
     return nil
@@ -298,7 +301,11 @@ function ns.PriceTooltip(tooltip, data)
     if ns.db.auctionMemory then
         local e = ns.PriceEntry(id)
         local when = ns.AuctionSeenText(e, ns.Today())
-        if when then tooltip:AddDoubleLine(ns:Tr("Auction house") .. " (" .. ns:Tr(when) .. ")", ns:Coins(e.price), 0.6, 0.8, 1, 1, 1, 1)
+        local pref = ns.PriceSourceOf and ns.PriceSourceOf(id)          -- (14.5) Auctionator or TSM chosen first for this type of item
+        local first, firstSource
+        if pref and pref ~= "own" then first, firstSource = ns.OtherAddonPrice(id); if firstSource ~= pref then first = nil end end
+        if first then tooltip:AddDoubleLine(ns:Tr("Auction house") .. " (" .. firstSource .. ")", ns:Coins(first), 0.6, 0.8, 1, 1, 1, 1)
+        elseif when then tooltip:AddDoubleLine(ns:Tr("Auction house") .. " (" .. ns:Tr(when) .. ")", ns:Coins(e.price), 0.6, 0.8, 1, 1, 1, 1)
         else
             local other, source = ns.OtherAddonPrice(id)               -- (none here: another add-on's, with its name)
             if other then tooltip:AddDoubleLine(ns:Tr("Auction house") .. " (" .. source .. ")", ns:Coins(other), 0.6, 0.8, 1, 1, 1, 1) end
@@ -311,6 +318,7 @@ function ns.PriceTooltip(tooltip, data)
         local c = text and ns.SELL_HINT_COLOR[kind]
         if c then tooltip:AddDoubleLine(text, fresh or "", c[1], c[2], c[3], 0.7, 0.7, 0.7) end
     end
+    if ns.PriceChartTooltip then ns.PriceChartTooltip(tooltip, id) end   -- (14.5) its price day by day, on Shift (EconomyMore.lua)
 end
 local hooked = false
 function ns.PriceTooltipHook()
