@@ -8,6 +8,10 @@ local Secret = function(v) return ns:IsSecret(v) end
 -- choose one to change its line, move it up or down, delete it, or put a new step after it. "Here"
 -- writes a step for the place you are standing. Nothing is kept until Save.
 --
+-- (14.5, idea 121) A form for the step you are on: its kind (click to change it), number, name, note and place
+-- (Here fills it in), made into the line below as you type. /fgui guide build <name>, or "Make a guide step by
+-- step" in the list of guides, starts a new guide here: it is kept only when you Save it.
+--
 -- On the map: while you follow a guide, its next steps are numbered on the world map.
 ------------------------------------------------------------------------------------------
 
@@ -29,7 +33,7 @@ function ns.RouteInsert(steps, i, step)
     return steps, at
 end
 local function Copy(guide)
-    local out = { name = guide.name, steps = {} }
+    local out = { name = guide.name, steps = {}, author = guide.author, version = guide.version, lang = guide.lang }
     for i, s in ipairs(guide.steps or {}) do
         local c = {}
         for k, v in pairs(s) do c[k] = v end
@@ -39,14 +43,26 @@ local function Copy(guide)
 end
 
 local win
+-- (14.5) A new guide, step by step: named after `name`, else "My route" (with a number when that is taken).
+function ns.GuideFreeName(name)
+    local base = ns.GuideCleanText and ns.GuideCleanText(name, ns.GUIDE_NAME_MAX) or nil
+    base = base or ns:Tr("My route")
+    local out, n = base, 1
+    while ns:GuideGet(out) and n < 99 do n = n + 1; out = format("%s (%d)", base, n) end
+    return out
+end
+function ns:GuideBuild(name)
+    return ns:GuideRouteEditor({ name = ns.GuideFreeName(name), steps = {}, fresh = true })
+end
 function ns:GuideRouteEditor(name)
-    local source = name and ns:GuideGet(name)
+    local source = type(name) == "table" and name or (name and ns:GuideGet(name))     -- (a table: a new guide, not saved yet)
     if not source then
         local st = ns.GuideState and ns.GuideState()
         source = st and ns:GuideGet(st.name)
     end
     if not source then ns:Print("Which guide? /fgui guide route <name> (/fgui guide lists them)."); return false end
     local work = Copy(source)
+    local fresh = type(name) == "table" and source.fresh == true
     local tripTitle = type(source.title) == "string" and not Secret(source.title) and source.title or nil
     -- The plan and a trip are not saved guides (their names are hidden): Save keeps the edit as a new guide of its
     -- own ("Save as guide"), and the route you follow stays as it is.
@@ -59,7 +75,7 @@ function ns:GuideRouteEditor(name)
     local at = 1
     if not win then
         win = CreateFrame("Frame", "FantasyGlassUIRouteEditor", UIParent, ns.template)
-        win:SetSize(620, 470)
+        win:SetSize(620, 500)
         win:SetPoint("CENTER")
         win:SetFrameStrata("DIALOG")
         win:SetBackdrop(ns.BACKDROP)
@@ -78,14 +94,33 @@ function ns:GuideRouteEditor(name)
         ns:Paint(win.title, "SetTextColor", "@accent")
         local close = ns:CreateButton(win, "X", 22, 20, function() win:Hide() end)
         close:SetPoint("TOPRIGHT", -8, -8)
-        win.area, win.sheet = ns:ScrollArea(win, 592, 280)
+        win.area, win.sheet = ns:ScrollArea(win, 592, 240)
         win.area:SetPoint("TOPLEFT", 14, -40)
         win.rows = {}
+        -- (14.5) the step form: kind, number, name, place; the note under them; what each wants under that
+        win.kind = ns:CreateButton(win, "Accept", 150, 24)
+        win.kind:SetPoint("TOPLEFT", 14, -290)
+        if win.kind.RegisterForClicks then win.kind:RegisterForClicks("LeftButtonUp", "RightButtonUp") end
+        win.number = ns:CreateEditBox(win, 60, 24, ns:Tr("number"))
+        win.number:SetPoint("TOPLEFT", 170, -290)
+        win.name = ns:CreateEditBox(win, 220, 24, ns:Tr("name"))
+        win.name:SetPoint("TOPLEFT", 236, -290)
+        win.place = ns:CreateEditBox(win, 130, 24, ns:Tr("place map:x,y"))
+        win.place:SetPoint("TOPLEFT", 462, -290)
+        win.note = ns:CreateEditBox(win, 592, 24, ns:Tr("a note: what the panel says for this step"))
+        win.note:SetPoint("TOPLEFT", 14, -318)
+        win.hint = ns:NewText(win, 11, "LEFT")
+        win.hint:SetPoint("TOPLEFT", 14, -348)
+        win.hint:SetWidth(592)
+        ns:Paint(win.hint, "SetTextColor", "dim")
         win.line = ns:CreateEditBox(win, 592, 24, "accept 123 Title | note @ 45.2,61.8")
-        win.line:SetPoint("TOPLEFT", 14, -330)
+        win.line:SetPoint("TOPLEFT", 14, -366)
         win.msg = ns:NewText(win, 11, "LEFT")
-        win.msg:SetPoint("TOPLEFT", 14, -360)
+        win.msg:SetPoint("TOPLEFT", 14, -396)
         win.msg:SetWidth(592)
+        -- a new guide's name, beside the title (a saved guide keeps its own)
+        win.guideName = ns:CreateEditBox(win, 220, 22, ns:Tr("the guide's name"))
+        win.guideName:SetPoint("TOPRIGHT", -40, -8)
         local function B(label, w, x, y, fn) local b = ns:CreateButton(win, label, w, 22, fn); b:SetPoint("TOPLEFT", x, y); return b end
         win.B = B
     end
@@ -120,6 +155,7 @@ function ns:GuideRouteEditor(name)
         if win.area.SetContentHeight then win.area:SetContentHeight(#work.steps * rowH) end
         local step = work.steps[at]
         win.line:SetText(step and ns.GuideLine(step) or "")
+        if win.FillForm then win.FillForm(step) end
     end
     local function Parse()
         local text = win.line:GetText()
@@ -127,10 +163,48 @@ function ns:GuideRouteEditor(name)
         return ns.GuideParseLine(text)
     end
     local function Say(t, good, arg) win.msg:SetText((good and ns:SignalHex("good") or ns:SignalHex("bad")) .. ns.GuideParseWhy(t, arg) .. "|r") end
+    -- (14.5) the form: what it holds now (win.form), into the boxes, and into the line as you type
+    local function Text(box) local t = box:GetText(); return (type(t) == "string" and not Secret(t)) and t or "" end
+    local function ShowKind()
+        local k = win.form.kind
+        local label = ns.guideKinds[k] and ns.guideKinds[k][3] or k
+        if win.kind.text then win.kind.text:SetText(ns:Tr(label)) end
+        win.hint:SetText(ns:Tr(ns.GUIDE_FORM_HINTS[k] or ns.GUIDE_FORM_HINT))
+    end
+    local function Compose()
+        if win.filling then return end
+        local f = win.form
+        f.number, f.name, f.note, f.place = Text(win.number), Text(win.name), Text(win.note), Text(win.place)
+        win.line:SetText(ns.GuideFormLine(f))
+    end
+    win.Compose = Compose
+    function win.FillForm(step)
+        win.form = ns.GuideStepForm(step)
+        if not step then win.form.kind = (win.lastKind or "accept") end
+        win.filling = true
+        win.number:SetText(win.form.number); win.name:SetText(win.form.name); win.note:SetText(win.form.note); win.place:SetText(win.form.place)
+        win.filling = false
+        ShowKind()
+    end
+    function win.CycleKind(back)
+        local list, k = ns.GUIDE_FORM_KINDS, 1
+        for i, kind in ipairs(list) do if kind == win.form.kind then k = i end end
+        k = (k + (back and -2 or 0)) % #list + 1
+        win.form.kind, win.lastKind = list[k], list[k]
+        ShowKind()
+        Compose()
+    end
+    if not win.formHooked then
+        win.formHooked = true
+        win.kind:SetScript("OnClick", function(_, button) win.CycleKind(button == "RightButton") end)
+        for _, box in ipairs({ win.number, win.name, win.note, win.place }) do
+            box:HookScript("OnTextChanged", function(_, user) if user and win.Compose then win.Compose() end end)
+        end
+    end
     -- the buttons are made once; each time the editor opens, Rebind points them at this guide's list
     if not win.buttons then
         win.buttons = {}
-        local y1, y2 = -386, -416
+        local y1, y2 = -420, -452
         win.buttons.up = win.B("Move up", 70, 14, y1)
         win.buttons.down = win.B("Move down", 70, 90, y1)
         win.buttons.del = win.B("Delete", 80, 166, y1)
@@ -140,7 +214,8 @@ function ns:GuideRouteEditor(name)
             local map, x, y
             if ns.GuideHere then map, x, y = ns.GuideHere() end       -- (all three: "a and f()" would keep only the first)
             if not x then win.msg:SetText(ns:SignalHex("bad") .. ns:Tr("The game does not say where you are here.") .. "|r"); return end
-            win.line:SetText(format("goto | %s @ %d:%.1f,%.1f", ns:Tr("Go here"), map, x, y))
+            win.place:SetText(format("%d:%.1f,%.1f", map, x, y))               -- (14.5: the form's place; the step's kind stays)
+            if win.Compose then win.Compose() end
         end)
         win.buttons.save = win.B("Save", 100, 14, y2)
         win.buttons.follow = win.B("Save and follow", 140, 120, y2)
@@ -193,13 +268,27 @@ function ns:GuideRouteEditor(name)
             if ok and ns.integration then ns.integration.recordGuide(work) end
             return ok,why
         end
+        local function Named()                               -- (14.5) a new guide: the name in its box, one no guide has yet
+            if not fresh then return true end
+            local wanted = ns.GuideCleanText(Text(win.guideName), ns.GUIDE_NAME_MAX) or work.name
+            if ns:GuideGet(wanted) then Say("There is already a guide called \"%s\": choose another name.", false, wanted); return false end
+            work.name, fresh = wanted, false
+            win.guideName:Hide()
+            Draw()
+            return true
+        end
         win.buttons.save:SetScript("OnClick", function()
             if Hidden() then SaveAs(); return end
+            if not Named() then return end
             local ok, why = SaveCopy()
             if ok then Say(format(ns:TrN(#work.steps, "Saved: %d step.", "Saved: %d steps."), #work.steps), true) else Say(why or "Not saved.") end
         end)
-        win.buttons.follow:SetScript("OnClick", function() if not Hidden() and SaveCopy() then win:Hide(); ns:GuideFollow(work.name) end end)
-        win.buttons.text:SetScript("OnClick", function() if not Hidden() then ns:GuideEdit(work.name) end end)
+        win.buttons.follow:SetScript("OnClick", function() if not Hidden() and Named() and SaveCopy() then win:Hide(); ns:GuideFollow(work.name) end end)
+        win.buttons.text:SetScript("OnClick", function()
+            if Hidden() then return end
+            if fresh then if not (Named() and SaveCopy()) then return end; win:Hide() end      -- (14.5: a new guide is saved first)
+            ns:GuideEdit(work.name)
+        end)
     end
     -- The plan or a trip: one button, Save as guide; a saved guide: Save, Save and follow, As text.
     function Sync()
@@ -213,9 +302,12 @@ function ns:GuideRouteEditor(name)
     Rebind()
     Sync()
     win.msg:SetText("")
+    win.lastKind = nil
+    win.guideName:SetText(fresh and work.name or "")
+    if fresh then win.guideName:Show() else win.guideName:Hide() end
     Draw()
     win:Show()
-    ns.routeEditorTest = { win = win, work = function() return work end, pick = Pick, at = function() return at end }
+    ns.routeEditorTest = { win = win, work = function() return work end, pick = Pick, at = function() return at end, fresh = function() return fresh end }
     return win
 end
 

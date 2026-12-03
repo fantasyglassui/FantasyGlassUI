@@ -1,0 +1,15 @@
+{
+ "_about": "(14.5, ideas 126 and 132) Guides players wrote, shown on Guide and Gold (#guides) with their text to copy into the game's Write or paste a guide. A guide here is words and numbers only, as the add-on reads it: body.py checks every line the way the add-on does (a step's kind, its numbers, a place) and stops the build on one it would not take. To add one: paste it in the game first (the add-on checks it as it saves), then add an entry with the player's name in \"by\" and a short note. \"starter\": true puts it in the starter pack for new players.",
+ "_translate": [
+  "note"
+ ],
+ "guides": [
+  {
+   "id": "northshire-start",
+   "by": "Fantasy Glass UI",
+   "starter": true,
+   "note": "An example to start from: the first steps of Northshire, as a guide you write looks.",
+   "text": "guide: Northshire, the first quests 1-4\nauthor: Fantasy Glass UI\nversion: 1\nlanguage: enUS\naccept 783 A Threat Within | Deputy Willem @ 1429:48.2,42.9\nturnin 783 A Threat Within | Marshal McBride @ 1429:48.9,41.6\naccept 7 Kobold Camp Cleanup | Marshal McBride @ 1429:48.9,41.6\naccept 5261 Eagan Peltskinner | Deputy Willem @ 1429:48.2,42.9\nturnin 5261 Eagan Peltskinner | Eagan Peltskinner @ 1429:48.9,40.2\naccept 33 Wolves Across the Border | Eagan Peltskinner @ 1429:48.9,40.2\ndo 33 Wolves Across the Border | Bring 8 pieces of Tough Wolf Meat to Eagan Peltskinner outside... @ 1429:47.5,40.5\nturnin 33 Wolves Across the Border | Eagan Peltskinner @ 1429:48.9,40.2\naccept 18 Brotherhood of Thieves | Deputy Willem @ 1429:48.2,42.9\naccept 3903 Milly Osworth | Deputy Willem @ 1429:48.2,42.9\nturnin 3903 Milly Osworth | Milly Osworth @ 1429:50.7,39.4\naccept 3904 Milly's Harvest | Milly Osworth @ 1429:50.7,39.4\ndo 7 Kobold Camp Cleanup | Kill 10 Kobold Vermin, then return to Marshal McBride. @ 1429:48.9,36.4\nturnin 7 Kobold Camp Cleanup | Marshal McBride @ 1429:48.9,41.6\nnote Well done: the rest of Northshire is in the guide that comes with the add-on, Human 1-14."
+  }
+ ]
+}
