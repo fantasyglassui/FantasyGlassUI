@@ -105,6 +105,7 @@ local function SetSellPrice(sf, price)
     end
     return false
 end
+ns.AuctionSetSellPrice = SetSellPrice                       -- (14.5: the posting helper's Fill in price)
 function ns:UndercutOn(sf)
     local id = SellPageItemID(sf)
     if not id then ns:Print("Put an item on the sell page first."); return nil end
