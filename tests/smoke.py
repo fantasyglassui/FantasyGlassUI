@@ -15079,6 +15079,13 @@ try("14.0: the target's target sits clear of the target's diamond and halo, at a
     end
     ns.db.ufW, ns.db.ufH, ns.db.starcutDiamond = keep.w, keep.h, keep.d
 end)
+try("14.0: the heal forecast's shade is never worked out from a hidden bar color", function()
+    local hidden = setmetatable({ __secret = true }, secretmt)
+    local r, g, b, a = ns.ForecastHealColor(hidden, hidden, hidden)
+    if type(r) ~= "number" or a ~= 0.6 then error("a hidden color gives the plain heal shade") end
+    local fr, fg, fb = ns.ForecastHealColor(0, 0, 0)
+    if math.abs(fr - 0.45) > 1e-9 or math.abs(fg - 0.45) > 1e-9 or math.abs(fb - 0.45) > 1e-9 then error("a plain color is lifted toward white") end
+end)
 try("14.0: retired look-alike themes move to their twins in every saved place, imports too, and say so once", function()
     for _, f in ipairs({ "RetiredTheme", "MigrateRetiredProfile", "MigrateRetiredThemes", "RetiredThemeNote", "RetiredByName" }) do
         if type(ns[f]) ~= "function" then error("no ns." .. f) end

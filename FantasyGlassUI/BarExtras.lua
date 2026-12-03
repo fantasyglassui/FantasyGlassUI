@@ -16,6 +16,7 @@ ns.forecastFrames = FRAMES
 
 -- The shade of a heal on its way: the bar's own color, lifted toward white.
 function ns.ForecastHealColor(r, g, b)
+    if ns:IsSecret(r) or ns:IsSecret(g) or ns:IsSecret(b) then r, g, b = nil, nil, nil end   -- (14.0: a hidden color can't be worked on)
     if type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number" then r, g, b = 0.35, 0.8, 0.45 end
     return r + (1 - r) * 0.45, g + (1 - g) * 0.45, b + (1 - b) * 0.45, 0.6
 end
@@ -33,6 +34,15 @@ local made = {}                                              -- [health bar] = {
 local function Recolor(fc, bar)
     local ok, r, g, b = pcall(bar.GetStatusBarColor, bar)
     if not ok then r = nil end
+    if ok and (ns:IsSecret(r) or ns:IsSecret(g) or ns:IsSecret(b)) then
+        -- (14.0) the game hides the bar's color here (in an encounter): the heal takes that color as it is, paler by
+        -- its transparency, handed straight to the game; its own shade if even that is refused
+        if pcall(fc.heal.SetStatusBarColor, fc.heal, r, g, b, 0.45) then
+            fc.shield:SetStatusBarColor(ns.ForecastShieldColor())
+            return
+        end
+        r = nil
+    end
     fc.heal:SetStatusBarColor(ns.ForecastHealColor(r, g, b))
     fc.shield:SetStatusBarColor(ns.ForecastShieldColor())
 end
