@@ -682,6 +682,8 @@ function ns.SafeUnitName(unit, name)
     return name
 end
 local STREAM_HIDE = { "CHAT_MSG_WHISPER", "CHAT_MSG_WHISPER_INFORM", "CHAT_MSG_BN_WHISPER", "CHAT_MSG_BN_WHISPER_INFORM", "CHAT_MSG_CHANNEL" }
+-- (14.5) It reads nothing of the line (no sender, no text) and changes nothing, so a hidden line cannot trip it; it is not
+-- put through ns.SafeChatFilter, which steps aside in a boss fight: whispers stay hidden there too.
 function ns.StreamerFilter() return ns.Streaming() end
 local streamFiltered = false
 function ns:ApplyStreamer()

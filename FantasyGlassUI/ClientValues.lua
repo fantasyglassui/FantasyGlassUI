@@ -50,3 +50,94 @@ function ns.DrawLayer(r)
     if not ok or ns:IsSecret(layer) or type(layer) ~= "string" then return nil end
     return layer
 end
+
+-- (14.5) One safe reader per kind, like ns.DrawLayer: each asks the game through a pcall and hands back plain values, or
+-- nil when the game refused or hid the answer (in an encounter its own frames' colors, sizes, points and names can be
+-- hidden, and type() of a hidden number is still "number": only ns:IsSecret tells). A caller never does maths on what the
+-- game said without one of these.
+local function Plain(v, kind) return v ~= nil and not ns:IsSecret(v) and type(v) == kind end
+local function Ask(obj, method, ...)
+    if type(obj) ~= "table" then return false end
+    local fn = obj[method]
+    if type(fn) ~= "function" then return false end
+    return pcall(fn, obj, ...)
+end
+-- A color getter's r, g, b, a ("GetVertexColor" by default; "GetStatusBarColor", "GetTextColor"...): nil if any is hidden.
+function ns.SafeColor(obj, method)
+    local ok, r, g, b, a = Ask(obj, method or "GetVertexColor")
+    if not ok or not (Plain(r, "number") and Plain(g, "number") and Plain(b, "number")) then return nil end
+    if not Plain(a, "number") then a = 1 end
+    return r, g, b, a
+end
+-- Width and height as plain numbers, or nil.
+function ns.SafeSize(obj)
+    local okW, w = Ask(obj, "GetWidth")
+    local okH, h = Ask(obj, "GetHeight")
+    if not (okW and okH and Plain(w, "number") and Plain(h, "number")) then return nil end
+    return w, h
+end
+function ns.SafeWidth(obj)
+    local ok, w = Ask(obj, "GetWidth")
+    if ok and Plain(w, "number") then return w end
+end
+function ns.SafeHeight(obj)
+    local ok, h = Ask(obj, "GetHeight")
+    if ok and Plain(h, "number") then return h end
+end
+-- An anchor (GetPoint(i)): point, relativeTo, relativePoint, x, y; nil if the game hid any of it.
+function ns.SafePoint(obj, i)
+    local ok, p, rel, rp, x, y = Ask(obj, "GetPoint", i or 1)
+    if not ok or not Plain(p, "string") or ns:IsSecret(rel) or (rp ~= nil and not Plain(rp, "string")) then return nil end
+    if (x ~= nil and not Plain(x, "number")) or (y ~= nil and not Plain(y, "number")) then return nil end
+    return p, rel, rp, x or 0, y or 0
+end
+-- A frame's name (GetName) as plain text, or nil.
+function ns.SafeName(obj)
+    local ok, n = Ask(obj, "GetName")
+    if ok and Plain(n, "string") then return n end
+end
+-- Any other plain answer: ns.SafeNumber(bar, "GetValue"), ns.SafeText(fs, "GetText"), ns.SafeBool(f, "IsShown").
+function ns.SafeNumber(obj, method, ...)
+    local ok, v = Ask(obj, method, ...)
+    if ok and Plain(v, "number") then return v end
+end
+function ns.SafeText(obj, method, ...)
+    local ok, v = Ask(obj, method or "GetText", ...)
+    if ok and Plain(v, "string") then return v end
+end
+function ns.SafeBool(obj, method, ...)
+    local ok, v = Ask(obj, method, ...)
+    if ok and not ns:IsSecret(v) then return v and true or false end
+    return nil
+end
+
+-- (14.5) Chat filters run inside the game's own chat handler, once for every line and every chat tab. One that errors
+-- breaks that line, and one that hands back changed text while the game is hiding things puts our values where the
+-- game's should be. So every filter of ours (names, keywords, links, spam) goes through this: in a boss fight, or when
+-- any part of the line is hidden (who spoke, the text, its number), it steps aside and changes nothing, before reading
+-- a thing; otherwise it runs in a pcall, and an error leaves the line as the game made it (counted, for support).
+local inEncounter = false
+do
+    local f = CreateFrame("Frame")
+    pcall(f.RegisterEvent, f, "ENCOUNTER_START")
+    pcall(f.RegisterEvent, f, "ENCOUNTER_END")
+    pcall(f.RegisterEvent, f, "PLAYER_ENTERING_WORLD")
+    f:SetScript("OnEvent", function(_, event) inEncounter = (event == "ENCOUNTER_START") end)
+end
+function ns.InEncounter() return inEncounter end
+ns.chatFilterErrors = {}
+local function AnyHidden(...)
+    for i = 1, select("#", ...) do if ns:IsSecret((select(i, ...))) then return true end end
+    return false
+end
+function ns.SafeChatFilter(name, fn)
+    local function Finish(ok, ...)
+        if ok then return ... end
+        ns.chatFilterErrors[name] = (ns.chatFilterErrors[name] or 0) + 1
+        return false
+    end
+    return function(self, event, ...)
+        if inEncounter or AnyHidden(event, ...) then return false end
+        return Finish(pcall(fn, self, event, ...))
+    end
+end

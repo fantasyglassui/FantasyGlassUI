@@ -32,7 +32,7 @@ ns:NewModule("chatHighlight", function()
     local me = UnitName and UnitName("player")
     if type(me) ~= "string" or ns:IsSecret(me) or #me < 3 then return end
     local lastSound = -100
-    local function Filter(_, _, msg, sender, ...)
+    local Filter = ns.SafeChatFilter("chatHighlight", function(_, _, msg, sender, ...)       -- (14.5: steps aside when anything is hidden)
         if type(msg) ~= "string" or ns:IsSecret(msg) then return false end
         if type(sender) == "string" and not ns:IsSecret(sender) and (sender == me or sender:sub(1, #me + 1) == me .. "-") then return false end   -- you said it yourself
         local out, count = ns.HighlightName(msg, me, "|cffffe14d")
@@ -42,7 +42,7 @@ ns:NewModule("chatHighlight", function()
             pcall(PlaySound, (SOUNDKIT and SOUNDKIT.TELL_MESSAGE) or 3081, "Master")
         end
         return false, out, sender, ...
-    end
+    end)
     ns.ChatNameFilter = Filter
     for _, e in ipairs({ "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_GUILD", "CHAT_MSG_OFFICER", "CHAT_MSG_PARTY", "CHAT_MSG_PARTY_LEADER",
                          "CHAT_MSG_RAID", "CHAT_MSG_RAID_LEADER", "CHAT_MSG_INSTANCE_CHAT", "CHAT_MSG_CHANNEL" }) do
@@ -56,7 +56,7 @@ ns:NewModule("chatExtras", function()
     local function ShowURL(url) ns:ShowCopyBox(url) end
 
     -- Web addresses in chat become clickable -------------------------------------------------------------
-    local function Linkify(_, _, msg, ...)
+    local Linkify = ns.SafeChatFilter("chatLinks", function(_, _, msg, ...)                  -- (14.5: steps aside when anything is hidden)
         if type(msg) ~= "string" or ns:IsSecret(msg) then return false end
         if not (msg:find("://", 1, true) or msg:find("www.", 1, true)) then return false end
         local out = msg:gsub("%S+", function(word)
@@ -67,7 +67,8 @@ ns:NewModule("chatExtras", function()
             end
         end)
         return false, out, ...
-    end
+    end)
+    ns.ChatLinkFilter = Linkify
     local addFilter = ChatFrameUtil.AddMessageEventFilter
     if addFilter then
         for _, e in ipairs({ "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_GUILD", "CHAT_MSG_OFFICER", "CHAT_MSG_PARTY",

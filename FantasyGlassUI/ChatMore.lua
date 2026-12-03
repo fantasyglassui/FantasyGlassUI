@@ -33,7 +33,7 @@ end
 ns:NewModule("chatKeywords", function()
     local me = Me()
     local lastSound = -100
-    local function Filter(_, _, msg, sender, ...)
+    local Filter = ns.SafeChatFilter("chatKeywords", function(_, _, msg, sender, ...)         -- (14.5: steps aside when anything is hidden)
         if type(msg) ~= "string" or Secret(msg) or Mine(sender, me) then return false end
         local words = ns:SavedList("keywords")
         if #words == 0 then return false end
@@ -45,7 +45,7 @@ ns:NewModule("chatKeywords", function()
         end
         ns.keywordHits = (ns.keywordHits or 0) + 1
         return false, out, sender, ...
-    end
+    end)
     ns.KeywordFilter = Filter
     AddFilter(TALK, Filter)
 end)
@@ -72,7 +72,7 @@ function ns.SpamCheck(store, sender, message, now, line)
 end
 ns:NewModule("chatSpam", function()
     local store, me = {}, Me()
-    local function Filter(_, _, msg, sender, _, _, _, _, _, _, _, _, line)
+    local Filter = ns.SafeChatFilter("chatSpam", function(_, _, msg, sender, _, _, _, _, _, _, _, _, line)
         if type(msg) ~= "string" or Secret(msg) or type(sender) ~= "string" or Secret(sender) or Mine(sender, me) then return false end
         if Secret(line) then line = nil end
         if ns.SpamCheck(store, sender, msg, GetTime(), line) then
@@ -80,7 +80,7 @@ ns:NewModule("chatSpam", function()
             return true
         end
         return false
-    end
+    end)
     ns.SpamFilter = Filter
     AddFilter(PUBLIC, Filter)
 end)
