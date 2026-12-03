@@ -38177,6 +38177,142 @@ try("14.5: where your gold went: the ledger's kinds, days kept, totals, sales sp
     ns.root.goldLedger, env.GetMoney, env.GetTime = keepRoot, keepMoney, keepTime
     if not ok then error(err) end
 end)
+try("14.5: bags, bank, mail and vendors: section order, recent searches, one glow, bind marks, fill, profession bags, Shift compare, places per character, junk list, vendor search, mail summary, every character", function()
+    local function same(a, b) return table.concat(a, ",") == table.concat(b, ",") end
+    -- 142: dragged order
+    if not same(ns.BagSectionApplyOrder({ "A", "B", "C", "D" }, { "C", "A" }), { "C", "B", "A", "D" }) then error("a kept order: the placed sections swap among their places") end
+    if not same(ns.BagSectionApplyOrder({ "A", "B" }, nil), { "A", "B" }) then error("no kept order: the usual one") end
+    if not same(ns.BagSectionMove({ "A", "B", "C" }, nil, "C", "A"), { "C", "A", "B" }) then error("moved up: above the one dropped on") end
+    if not same(ns.BagSectionMove({ "A", "B", "C" }, { "Old" }, "A", "C"), { "B", "C", "A", "Old" }) then error("moved down: below it, and kept names stay") end
+    -- 145: recent searches
+    local r = ns.BagRememberSearch({}, "cloth")
+    r = ns.BagRememberSearch(r, "Ore"); r = ns.BagRememberSearch(r, "CLOTH"); r = ns.BagRememberSearch(r, "a")
+    if not same(r, { "CLOTH", "Ore" }) then error("recent searches: newest first, once each, two letters at least: " .. table.concat(r, ",")) end
+    for i = 1, 9 do r = ns.BagRememberSearch(r, "word" .. i) end
+    if #r ~= 6 then error("recent searches: six at most") end
+    -- 144: a new item glows once
+    local seen = {}
+    if not ns.BagNewGlowWanted(seen, "0:1", 5, true) then error("a new item glows") end
+    if ns.BagNewGlowWanted(seen, "0:1", 5, true) then error("only once") end
+    if not ns.BagNewGlowWanted(seen, "0:1", 6, true) then error("another new item in that slot glows") end
+    ns.BagNewGlowWanted(seen, "0:1", 6, false)
+    if seen["0:1"] ~= nil then error("no longer new: forgotten") end
+    -- 151: bind marks
+    if ns.BagBindKind(7, true, 15) ~= "account" or ns.BagBindKind(9, false, 4) ~= "warbound" or ns.BagBindKind(9, true, 4) ~= "soul"
+        or ns.BagBindKind(1, true, 2) ~= "soul" or ns.BagBindKind(1, true, 0) ~= nil or ns.BagBindKind(2, false, 2) ~= nil then
+        error("bind kinds") end
+    -- 143: the game's quest flag and crafting reagents
+    if ns.BagAutoSection({ isQuestItem = true }) ~= "Quest" or ns.BagAutoSection({ questID = 12 }) ~= "Quest"
+        or ns.BagAutoSection(nil, true) ~= "Trade Goods" or ns.BagAutoSection({ isQuestItem = false }, false) ~= nil then error("quest and reagent sections") end
+    -- 150, 154: how full, profession bags
+    local f, st = ns.BagFill(16, 0)
+    if f ~= 1 or st ~= "full" then error("a full bag") end
+    if select(2, ns.BagFill(20, 2)) ~= "high" or select(2, ns.BagFill(10, 5)) ~= "ok" or select(2, ns.BagFill(0, 0)) ~= "none" then error("fill states") end
+    if not tostring(ns.BagFamilyIcon(0x20)):find("Herbalism", 1, true) or ns.BagFamilyIcon(0) ~= nil then error("a herb bag's icon") end
+    local sb = env.CreateFrame("Button", nil, env.UIParent)
+    ns:BagSlotFill(sb, 16, 4, 0x400)
+    if rawget(sb, "suiFillState") ~= "ok" or rawget(sb, "suiUsed") ~= 12 or not rawget(sb, "suiFamily") then error("a bag slot's fill and trade icon") end
+    -- 152: Shift compares
+    local keep = { env.IsModifiedClick, env.GetCVarBool, env.GameTooltip_ShowCompareItem, env.GameTooltip_HideShoppingTooltips }
+    local shown, hid, shift = 0, 0, true
+    local owner = {}
+    local tip = { IsShown = function() return true end, IsOwned = function(_, o) return o == owner end }
+    env.IsModifiedClick = function() return shift end
+    env.GetCVarBool = function() return false end
+    env.GameTooltip_ShowCompareItem = function() shown = shown + 1 end
+    env.GameTooltip_HideShoppingTooltips = function() hid = hid + 1 end
+    local a = ns:TipCompare(owner, tip)
+    shift = false
+    local b2 = ns:TipCompareNow(tip)
+    env.IsModifiedClick, env.GetCVarBool, env.GameTooltip_ShowCompareItem, env.GameTooltip_HideShoppingTooltips = keep[1], keep[2], keep[3], keep[4]
+    if a ~= "compare" or shown ~= 1 or b2 ~= "plain" or hid ~= 1 then error("Shift compares, letting go hides: " .. tostring(a) .. " " .. tostring(b2)) end
+    -- 155: places per character
+    local keepPlaces, keepOn, keepLock = ns.root.bagPlaces, ns.db.bagPlacePerChar, env.InCombatLockdown
+    ns.root.bagPlaces, ns.db.bagPlacePerChar = nil, true
+    env.InCombatLockdown = function() return false end
+    local put = {}
+    local from = { GetPoint = function() return "TOPLEFT", nil, "TOPLEFT", 10, -20 end, GetScale = function() return 1.2 end }
+    local to = { ClearAllPoints = function() end, SetPoint = function(_, ...) put.point = { ... } end, SetScale = function(_, s) put.scale = s end }
+    local saved = ns:BagPlaceSave(from, "bags")
+    local back = ns:BagPlaceRestore(to, "bags")
+    local mine = ns.root.bagPlaces and ns.root.bagPlaces[ns:CharKey()]
+    ns.root.bagPlaces, ns.db.bagPlacePerChar, env.InCombatLockdown = keepPlaces, keepOn, keepLock
+    if not (saved and back and mine and put.point and put.point[1] == "TOPLEFT" and put.point[4] == 10 and put.scale == 1.2) then error("the bag window's place for this character") end
+    if ns.BagPlaceValid({ "TOPLEFT", "TOPLEFT", 1, 2, 9 }) then error("a size out of range is not kept") end
+    -- 141: the tab's cost, never bought by us
+    if ns.BankTabCost() ~= 25000 then error("the next bank tab's cost") end
+    -- 153: the junk list's total
+    local total, n = ns.JunkTotal({ { id = 1, price = 10, count = 3 }, { id = 2, price = 5 } }, { [2] = true })
+    if total ~= 30 or n ~= 1 then error("the junk list leaves out what is kept this visit") end
+    -- 148: vendor search
+    if not ns.MerchantMatches("Linen Cloth", "cloth") or ns.MerchantMatches("Copper Ore", "cloth") or not ns.MerchantMatches(nil, "") then error("vendor search") end
+    -- 147: what the mail brought
+    local line = ns.MailCollectSummary(100, 100, { [1] = 5 }, { [1] = 25, [2] = 3 }, { [1] = "Linen Cloth", [2] = "Copper Ore" })
+    if type(line) ~= "string" or not line:find("Linen Cloth x20", 1, true) or not line:find("Copper Ore x3", 1, true) then error("the mail summary: " .. tostring(line)) end
+    if ns.MailCollectSummary(5, 5, { [1] = 2 }, { [1] = 2 }, {}) ~= nil then error("nothing came: no line") end
+    -- 146: what the mail rules would send
+    local p = ns.MailRulesPreview({ { to = "Mytailor", whats = { "cloth" } } }, function() return { { 0, 1 }, { 0, 2 } } end,
+        function(bag, slot) return "Linen Cloth", slot * 10 end)
+    if #p ~= 1 or p[1].to ~= "Mytailor" or p[1].items[1][2] ~= 30 or p[1].letters ~= 1 then error("the mail rules preview") end
+    -- 149: every character's bags at once
+    local secs = ns.StorageEveryone({ ["A - R"] = { bags = { { "x", 1 } } }, ["B - R"] = { bags = {} }, ["C - R"] = { bags = { { "y", 2 } } } }, {}, "bags", "C - R")
+    if #secs ~= 2 or secs[1].title ~= "C - R" then error("every character: one section each with something, you first") end
+end)
+try("14.5: where your gold went: the ledger's kinds, days kept, totals, sales split from mail, and the recorder", function()
+    if type(ns.LedgerKind) ~= "function" then error("no ledger") end
+    local K = ns.LedgerKind
+    if K({ merchant = true, repair = true }, false) ~= "Repairs" or K({ merchant = true }, false) ~= "Vendor purchases" or K({ merchant = true }, true) ~= "Vendor sales" then error("vendor kinds") end
+    if K({ auction = true, post = true }, false) ~= "Auction deposits" or K({ auction = true }, false) ~= "Auction purchases" then error("auction kinds") end
+    if K({ trainer = true }, false) ~= "Training" or K({ taxi = true }, false) ~= "Flights" or K({ quest = true, loot = true }, true) ~= "Quests" or K({}, true) ~= "Other" then error("other kinds") end
+    local days = {}
+    if not ns.LedgerAdd(days, 20261201, "Repairs", -500) or not ns.LedgerAdd(days, 20261201, "Repairs", -250) or not ns.LedgerAdd(days, 20261202, "Quests", 900) then error("adding") end
+    if ns.LedgerAdd(days, 20261202, "Quests", 0) or ns.LedgerAdd(days, 20261202, "Quests", 0/0) or ns.LedgerAdd(days, nil, "Quests", 5) then error("a zero, a NaN or no day is refused") end
+    if days[20261201].Repairs.s ~= 750 or days[20261201].Repairs.e ~= 0 or days[20261202].Quests.e ~= 900 then error("the sums") end
+    local list, e, s = ns.LedgerTotals(days, 20261203, 7)
+    if e ~= 900 or s ~= 750 or list[1].kind ~= "Quests" or list[2].kind ~= "Repairs" then error("the week's totals") end
+    local _, e1 = ns.LedgerTotals(days, 20261203, 1)
+    if e1 ~= 0 then error("today alone has nothing") end
+    local keep = ns.LEDGER_DAYS
+    ns.LEDGER_DAYS = 2
+    ns.LedgerAdd(days, 20261203, "Loot", 10)
+    ns.LEDGER_DAYS = keep
+    if days[20261201] or not days[20261202] or not days[20261203] then error("the oldest day goes first") end
+    local sale, rest = ns.LedgerSaleSplit(1000, 5000, 4200)
+    if sale ~= 800 or rest ~= 200 then error("sales split: " .. sale .. " " .. rest) end
+    sale, rest = ns.LedgerSaleSplit(1000, 0, 0)
+    if sale ~= 0 or rest ~= 1000 then error("no sales waiting: all mail") end
+    local lines = ns.LedgerLines(days, 20261203, 14)
+    if #lines < 6 then error("the ledger's lines: " .. #lines) end
+    if #ns.LedgerLines({}, 20261203, 14) ~= 1 then error("an empty ledger says so in one line") end
+    -- the recorder: a repair at a merchant, then a quest's reward
+    local T = ns.ledgerTest
+    if not T then error("the recorder did not start (goldLedger should be on)") end
+    local keepRoot, keepMoney, keepTime = ns.root.goldLedger, rawget(env, "GetMoney"), rawget(env, "GetTime")
+    local money, now = 10000, 100
+    env.GetMoney = function() return money end
+    env.GetTime = function() return now end
+    ns.root.goldLedger = nil
+    local ok, err = pcall(function()
+        T.Reset(10000)
+        for k in pairs(T.seen) do T.seen[k] = -100 end
+        T.open.merchant = true
+        T.seen.repair = now
+        money = 9000; T.Changed()
+        T.open.merchant = nil
+        now = 200; T.seen.quest = 199
+        money = 9500; T.Changed()
+        local d = ns.LedgerDays(false)
+        local today = d and d[ns.Today()]
+        if not today or not today.Repairs or today.Repairs.s ~= 1000 or not today.Quests or today.Quests.e ~= 500 then error("the repair and the quest were not noted") end
+        local db = ns.db.goldLedger
+        ns.db.goldLedger = false
+        money = 9400; T.Changed()
+        ns.db.goldLedger = db
+        if today.Quests.s ~= 0 or today.Other then error("off, nothing is noted") end
+    end)
+    ns.root.goldLedger, env.GetMoney, env.GetTime = keepRoot, keepMoney, keepTime
+    if not ok then error(err) end
+end)
 try("14.5: posting helper: price, how many and how long from the prices, the deposit warning, and why an auction expired", function()
     if type(ns.GoldPostPlan) ~= "function" then error("no posting helper") end
     local today = ns.Today()
