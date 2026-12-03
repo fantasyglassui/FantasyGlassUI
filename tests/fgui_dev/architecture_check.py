@@ -14,9 +14,9 @@ for folder in components:
                 if not (folder/rel).is_file(): errors.append(f'{toc.name}: missing {rel}')
         for entry,n in collections.Counter(entries).items():
             if n>1: errors.append(f'{toc.name}: repeated {entry}')
-        manifests[str(toc.relative_to(root))]=entries
+        manifests[toc.relative_to(root).as_posix()]=entries
     for p in sorted(folder.rglob('*.lua')):
-        rel=str(p.relative_to(root)); lines=p.read_text(encoding='utf-8-sig').splitlines(); files.append({'file':rel,'lines':len(lines)})
+        rel=p.relative_to(root).as_posix(); lines=p.read_text(encoding='utf-8-sig').splitlines(); files.append({'file':rel,'lines':len(lines)})
         for i,line in enumerate(lines,1):
             match=re.match(r'^function\s+ns[.:]([A-Za-z_]\w*)\s*\(',line)
             if match: definitions[match.group(1)].append(f'{rel}:{i}')

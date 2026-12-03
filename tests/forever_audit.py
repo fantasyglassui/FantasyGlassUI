@@ -21,6 +21,11 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"
+
+
+def rel(f):
+    """A file's path from the repository root, with / on every system (Windows too)."""
+    return os.path.relpath(f, ROOT).replace(os.sep, "/")
 API = json.load(gzip.open(ROOT + "tests/forever_api.json.gz", "rt", encoding="utf-8"))
 GLOBALS, FIELDS = set(API["globals"]), set(API["fields"])
 ENUM = {k: set(v) for k, v in API["enum"].items()}
@@ -83,7 +88,7 @@ code = {f: blank(s) for f, s in src.items()}
 
 
 def where(f, pos):
-    return f.replace(ROOT, "") + ":" + str(src[f].count("\n", 0, pos) + 1)
+    return rel(f) + ":" + str(src[f].count("\n", 0, pos) + 1)
 
 
 def field_ok(full):
@@ -113,8 +118,6 @@ def scan():
     def note(kind, name, loc):
         found.setdefault(kind, collections.OrderedDict()).setdefault(name, []).append(loc)
 
-    def rel(f):
-        return f.replace(ROOT, "")
 
     # 1. globals (luacheck lists every global read; the add-on's own come from .luacheckrc's "globals")
     rc = open(ROOT + ".luacheckrc", encoding="utf-8").read()
@@ -227,7 +230,7 @@ def scan():
                 note("Sounds Forever does not have", "SOUNDKIT." + m.group(1), where(f, m.start()))
         for m in re.finditer(r":\s*([A-Za-z_]\w*)\s*\(", code[f]):
             name = m.group(1)
-            if name in FILE_METHODS.get(f.replace(ROOT, ""), ()):
+            if name in FILE_METHODS.get(rel(f), ()):
                 continue
             if name not in METHODS and name not in own_methods and name not in LIBRARY_METHODS and name not in LUA_STRING:
                 note("Frame methods Forever does not have", name, where(f, m.start()))

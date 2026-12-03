@@ -40,8 +40,6 @@ def lua_placements():
     """Skin.lua's own numbers: for each screen and scale, one screen pixel and the snapped placement of each depth;
     and which cuts the families wear (ns.StarcutCutLook over kinds, sizes and the Corner cut slider)."""
     lua = shutil.which('lua5.1') or shutil.which('lua')
-    if not lua:
-        raise SystemExit('starcut_scales: needs lua5.1 on the PATH')
     src = open(SKIN, encoding='utf-8').read()
     a, b = src.index('ns.STARCUT_CUTS = '), src.index('local function FramePixel(frame)')
     prog = 'local ns = {}\n' + src[a:b] + '''
@@ -64,7 +62,18 @@ for _, st in ipairs({ "GLASS", "FANTASY", "CELESTIAL" }) do
   end
 end
 ''' % (', '.join(map(str, SCREENS)), ', '.join(map(str, SCALES)))
-    out = subprocess.run([lua, '-'], input=prog, capture_output=True, text=True, check=True).stdout
+    if lua:
+        out = subprocess.run([lua, '-'], input=prog, capture_output=True, text=True, check=True).stdout
+    else:                                                  # (no lua on the PATH, as on Windows: the same program in lupa)
+        try:
+            from lupa import LuaRuntime
+        except ImportError:
+            raise SystemExit('starcut_scales: needs lua5.1 on the PATH, or lupa (pip install lupa)')
+        lines = []
+        rt = LuaRuntime()
+        rt.globals().print = lambda *a: lines.append('\t'.join(str(x) for x in a))
+        rt.execute(prog)
+        out = '\n'.join(lines) + '\n'
     place, used, outset = {}, {}, None
     for line in out.splitlines():
         f = line.split()
