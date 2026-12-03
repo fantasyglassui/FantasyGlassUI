@@ -630,9 +630,11 @@ function ns:PaintPanel(frame, alpha, plain)
     fill:SetTexture(ns.FLAT)
     ns:Paint(fill, "SetVertexColor", "window", alpha or 0.97)
     fill.sui = true
+    fill.ignoreInLayout = true                                       -- (14.5: never counted when the game sizes the box)
     frame.suiFill = fill
     local er, eg, eb = ns:Role("@border", nil, frame)                -- (14.0: the game's own rim on a light theme)
     frame.suiRim = ns:Outline(frame, 0, er, eg, eb, 1, "BACKGROUND")
+    for i = 1, 4 do if type(frame.suiRim[i]) == "table" then frame.suiRim[i].ignoreInLayout = true end end
     ns:Dress(frame, plain)
     return fill
 end
