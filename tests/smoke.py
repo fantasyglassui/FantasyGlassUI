@@ -29934,6 +29934,27 @@ try("gold A: bags, junk and vendor flips", function()
         if not v or v.total ~= 3600 or v.minutes ~= 8 or v.kind ~= "vflip" or v.where ~= "both" or v.priceDay ~= today then error("vendor flip: " .. tostring(v and v.total)) end
         if v.title ~= "Buy Coarse Thread from a vendor, sell at the auction house" or not ns.GoldIdeaValid(v) then error("the vendor flip's title: " .. tostring(v.title)) end
         if got["aflip:7"] ~= nil then error("auction flips only at the auction house") end
+        -- (14.0) the merchant who sells it and where: the first step names them and goes there; an item not in the cache
+        -- yet wears the name the merchant gave
+        ns.root.goldVendor.items[2320].at = { name = "Tharynn Bouden", map = 1429, x = 41.8, y = 67.2 }
+        ns.root.goldVendor.items[9999] = { buy = 10, stack = 20, day = today, name = "Fixture Spice", at = { name = "Fixture Vendor" } }
+        prices[9999] = { price = 210, day = today, listed = 6, hist = hist }
+        got = {}
+        ns.GoldVendorFlipIdeas(ctx, Add, prices)
+        local at = got["vflip:2320"]
+        local step = at and at.steps and at.steps[1]
+        if not step or step.text ~= "Buy 20 from Tharynn Bouden" or step.map ~= 1429 or step.x ~= 41.8 or step.y ~= 67.2 or at.map ~= 1429 then
+            error("the vendor flip's first step names the merchant and their place: " .. tostring(step and step.text))
+        end
+        local unseen = got["vflip:9999"]
+        if not unseen or unseen.title ~= "Buy Fixture Spice from a vendor, sell at the auction house" then error("an uncached item takes the merchant's name for it: " .. tostring(unseen and unseen.title)) end
+        if unseen.steps[1].map ~= nil or unseen.steps[1].text ~= "Buy 20 from Fixture Vendor" then error("a merchant with no place known: named, no place") end
+        ns.root.goldVendor.items[2320].at, ns.root.goldVendor.items[9999], prices[9999] = nil, nil, nil
+        local note = {}
+        ns.GoldVendorNote(4473, { price = 30, stackCount = 1, name = "Fixture Salt" }, today, { name = "Fixture Vendor", map = 1, x = 1, y = 2 })
+        note = ns.root.goldVendor.items[4473]
+        if not note or note.name ~= "Fixture Salt" or type(note.at) ~= "table" or note.at.name ~= "Fixture Vendor" then error("the merchant's item name and place are kept") end
+        ns.root.goldVendor.items[4473] = nil
         ns.GoldRank({ v }, { 100, 0, 0 }, nil, today)
         if v.safetyNow ~= 55 then error("fresh prices: " .. tostring(v.safetyNow)) end
         prices[2320].day = 20261115

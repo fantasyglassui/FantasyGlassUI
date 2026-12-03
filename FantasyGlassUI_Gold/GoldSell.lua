@@ -268,12 +268,20 @@ local function VendorToAuction(ctx, items, flips)
                 if profit >= 100 and u >= 1.3 * b then
                     local count = max(1, floor(Num(v.limited) or Num(v.stack) or 1))
                     local name = Info(id)
+                    if name:find("^item:") then                    -- (not in the item cache yet: the name the merchant gave, and ask for it)
+                        name = (type(v.name) == "string" and not Secret(v.name) and v.name ~= "") and v.name or name
+                        if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
+                    end
+                    local at = type(v.at) == "table" and v.at or nil
+                    local who = at and type(at.name) == "string" and not Secret(at.name) and at.name ~= "" and at.name or nil
+                    local first = { text = who and format(ns:Tr("Buy %d from %s"), count, who) or format(ns:Tr("Buy %d from the vendor that sells it"), count) }
+                    if at and Num(at.map) and Num(at.x) and Num(at.y) then first.map, first.x, first.y = at.map, at.x, at.y end
                     flips[#flips + 1] = {
                         id = "vflip:" .. id, kind = "vflip", oneOff = true, total = profit * count, minutes = 8,
                         title = format(ns:Tr("Buy %s from a vendor, sell at the auction house"), name),
                         ease = ns.GOLD_EASE.vflip, safety = ns.GOLD_SAFETY.vflip.prices, basis = "prices",
-                        priceDay = Num(e.day), where = "both",
-                        steps = { { text = format(ns:Tr("Buy %d from the vendor that sells it"), count) }, { text = ns:Tr("Sell them at the auction house") } },
+                        priceDay = Num(e.day), where = "both", map = first.map,
+                        steps = { first, { text = ns:Tr("Sell them at the auction house") } },
                         detail = {
                             { left = ns:Tr("A vendor asks"), right = ns:Coins(b) },
                             { left = ns:Tr("Its usual auction price"), right = ns:Coins(u) },

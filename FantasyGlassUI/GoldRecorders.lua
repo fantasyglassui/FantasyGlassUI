@@ -185,7 +185,8 @@ end
 
 -- Keep what a merchant asks for item `id` (info from C_MerchantFrame.GetItemInfo). True when kept,
 -- and whether the item is new to the store.
-function ns.GoldVendorNote(id, info, today)
+-- `at` (when known): the merchant who sells it and where they stand { name, map, x, y } (x and y 0-100).
+function ns.GoldVendorNote(id, info, today, at)
     if Num(id) == nil or type(info) ~= "table" then return false end
     local price, stack, avail = info.price, info.stackCount, info.numAvailable
     local ext, hasExt = info.extendedCost, info.hasExtendedCost   -- (either spelling: the dump does not name the fields)
@@ -199,7 +200,11 @@ function ns.GoldVendorNote(id, info, today)
     local items = Store(true)
     if not items then return false end
     local fresh = items[id] == nil
-    items[id] = { buy = buy, stack = stack, limited = (avail and avail >= 0) and floor(avail) or nil, day = Num(today) or ns.Today() }
+    local name = info.name
+    if Secret(name) or type(name) ~= "string" or name == "" then name = nil end
+    if type(at) ~= "table" then at = nil end
+    items[id] = { buy = buy, stack = stack, limited = (avail and avail >= 0) and floor(avail) or nil, day = Num(today) or ns.Today(),
+                  name = name, at = at }
     return true, fresh
 end
 
@@ -237,6 +242,19 @@ local function Trim()
     end
 end
 
+-- (14.0) The merchant you are trading with, and where they stand: { name, map, x, y } (x and y 0-100), or nil.
+function ns.GoldMerchantHere()
+    local okN, name = pcall(UnitName, "npc")
+    if not okN or Secret(name) or type(name) ~= "string" or name == "" then return nil end
+    local okM, map = pcall(function() return C_Map.GetBestMapForUnit("player") end)
+    map = okM and Num(map) or nil
+    local x, y
+    if map and ns.MapPosition then x, y = ns.MapPosition(map, "player") end
+    x, y = Num(x), Num(y)
+    if not (map and x and y) then return { name = name } end
+    return { name = name, map = map, x = floor(x * 1000 + 0.5) / 10, y = floor(y * 1000 + 0.5) / 10 }
+end
+
 -- Does this slot cost anything besides copper (tokens, honour, items)?
 local function CostsMore(i)
     if type(GetMerchantItemCostInfo) ~= "function" then return false end
@@ -260,11 +278,12 @@ local function Record()
     local ok, n = pcall(GetMerchantNumItems)
     n = ok and Num(n) or 0
     local today, added = ns.Today(), false
+    local at = ns.GoldMerchantHere and ns.GoldMerchantHere() or nil
     for i = 1, min(n, 500) do
         local okId, id = pcall(GetMerchantItemID, i)
         local okInfo, info = pcall(M.GetItemInfo, i)
         if okId and okInfo and not CostsMore(i) then
-            local kept, fresh = ns.GoldVendorNote(id, info, today)
+            local kept, fresh = ns.GoldVendorNote(id, info, today, at)
             if kept and fresh then added = true end
         end
         ns.GoldYield()
