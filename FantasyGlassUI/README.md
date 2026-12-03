@@ -160,7 +160,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui showcase` | Screenshot mode: every frame with sample data and nothing in the way; again to end |
 | `/fgui drops [raid]` | The loot browser: what each boss dropped, with the upgrades for you first |
 | `/fgui wish` | Your wishlist: the items you starred in the loot browser, and where each drops |
-| `/fgui farm [stop|zones]` | A farming session: time, and gold and item value an hour; again to see it, stop to end it, zones for your best spots |
+| `/fgui farm [stop|zones|activities]` | A farming session: time, and gold and item value an hour; again to see it, stop to end it, zones for your best spots, activities for gold an hour by activity |
 | `/fgui threat` | Show or hide the threat meter |
 | `/fgui stats` | Lifetime stats: time played, quests, kills, deaths, gold, loot, bosses and runs, for this character and all of them; records (best run times, most gold made in an hour, longest streak of days played) and milestones |
 | `/fgui gear` | Everyone in your group with their item level, the lowest first, and the group's average |
@@ -177,6 +177,12 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui sort` | Sort your bags in the order of your bag sections (again to stop) |
 | `/fgui ah` | What in your bags is worth more at the auction house than at a vendor |
 | `/fgui ledger` | Where your gold went: repairs, training, auction fees, purchases and income, by day |
+| `/fgui craftqueue [add [n]|clear]` | The crafting queue, with the materials still to buy for all of it from their cheapest source; add puts the selected recipe in |
+| `/fgui altsell` | What each of your other characters holds that is worth selling at the auction house |
+| `/fgui nodevalues` | Gathering by zone: an hour's worth where measured, and what each kind of node gives you |
+| `/fgui disenchant` | What in your bags is worth more disenchanted than sold, with an enchanter on the account |
+| `/fgui goldweek [gold|off]` | A weekly gold goal, its progress on a gem under the minimap; alone: how far this week |
+| `/fgui repair` | What repairs cost now and after one more dungeon run, from what you have paid and your runs |
 | `/fgui send <name> layout` | Send your layout (or profile, or theme) to another player who has the add-on |
 | `/fgui pack` | Your whole UI (profile, layout, theme, bars, mail rules) in one string to share |
 | `/fgui website` | The add-on's website, to copy: every theme, switch and command, and a theme maker |

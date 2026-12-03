@@ -18,7 +18,9 @@ local type, pairs, ipairs, tostring, pcall = type, pairs, ipairs, tostring, pcal
 
 -- Folder seams (what the main add-on calls in the folders):
 --   GoldAuctionShow
+--   GoldGo
 --   GoldOpen
+--   GoldQueueCommand
 --   PlannerAdviceLines
 --   PlannerCatchUp
 --   PlannerDungeonLeft
@@ -73,7 +75,7 @@ ns.FOLDERS = {
         disabled = "The planner folder is switched off: tick \"Fantasy Glass UI - planner\" in the AddOns list, then try again.",
         missing = "The planner could not be opened (%s). It is in a folder, FantasyGlassUI_Planner, which must sit beside FantasyGlassUI in Interface/AddOns and be enabled." },
     gold = { addon = "FantasyGlassUI_Gold", files = {
-        "Gold.lua", "GoldSell.lua", "GoldFarm.lua", "GoldGather.lua", "GoldCraft.lua", "GoldMoreWindow.lua",
+        "Gold.lua", "GoldSell.lua", "GoldFarm.lua", "GoldGather.lua", "GoldCraft.lua", "GoldMoreWindow.lua", "GoldCraftQueue.lua",
     },
         broken = "Ways to make gold could not start: /fgui check lists why.",
         disabled = "The gold folder is switched off: tick \"Fantasy Glass UI - gold\" in the AddOns list, then try again.",

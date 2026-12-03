@@ -273,6 +273,7 @@ function ns:ShowShopping(text)
             if r.fromAlts > 0 then right = right .. "  |cff9aa4b4" .. format(ns:Tr("%d on other characters"), r.others) .. "|r" end
         end
         lines[#lines + 1] = { left = format("%d x %s  |cff9aa4b4(%d)|r", r.need, Name(r.id), r.mine), right = right }
+        if r.buy > 0 and ns.ShoppingSourceLine then lines[#lines + 1] = ns.ShoppingSourceLine(r.id, r.buy) end    -- (14.5) the cheapest source (EconomyMarket.lua)
     end
     if #lines == 0 then lines[1] = { left = ns:Tr("This recipe needs no materials.") } end
     return ns:ShowList("Shopping", name .. (times > 1 and (" x " .. times) or ""), lines, "Needed, with how many you have in brackets (bags and bank).", 460, 300)

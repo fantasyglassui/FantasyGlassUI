@@ -297,6 +297,9 @@ ns.defaults = {
     goldScanRemind   = true,        -- (14.5) one line at the auction house when its prices are more than a day old
     sellProtect      = true,        -- (14.5) selling junk keeps greys a quest asks for or that are worth keeping
     sellPlan         = true,        -- (14.5) a Sell plan button beside the vendor: what could go, looked over first
+    bagSortBy        = "quality",   -- (14.5) the order inside each bag section: quality, worth (auction or vendor) or vendor (EconomyMarket.lua)
+    goldActivity     = true,        -- (14.5) gold an hour by activity: questing, farming, gathering, crafting, dungeons (EconomyActivity.lua)
+    repairForecast   = true,        -- (14.5) before a dungeon, what repairs will cost if a run would leave your gear low (EconomyActivity.lua)
     lootLog          = true,        -- /fgui loot
     chatKeywords     = true,        -- words you chose are picked out (nothing until you choose one)
     chatSpam         = false,       -- the same line repeated within seconds is hidden
@@ -3626,7 +3629,7 @@ ns.helpLines = {
     { "/fgui showcase", "screenshot mode: every frame with sample data and nothing in the way; again to end" },
     { "/fgui drops [raid]", "the loot browser: what each boss dropped, with the upgrades for you first" },
     { "/fgui wish", "your wishlist: the items you starred in the loot browser, and where each drops" },
-    { "/fgui farm [stop|zones]", "a farming session: time, and gold and item value an hour; again to see it, stop to end it, zones for your best spots" },
+    { "/fgui farm [stop|zones|activities]", "a farming session: time, and gold and item value an hour; again to see it, stop to end it, zones for your best spots, activities for gold an hour by activity" },
     { "/fgui threat", "show or hide the threat meter" },
     { "/fgui stats", "lifetime stats: time played, quests, kills, deaths, gold, loot, bosses and runs, for this character and all of them" },
     { "/fgui gear", "everyone in your group with their item level, the lowest first, and the group's average" },
@@ -3693,6 +3696,12 @@ ns.helpLines = {
     { "/fgui lockouts open", "the raids and dungeons each character can still go into this week" },
     { "/fgui goal template", "ready-made goals (a mount, an epic mount, a raid, your professions, a fresh start); also goal pet, toy, prof, share, import, by, dates, next" },
     { "/fgui ledger", "where your gold went: repairs, training, auction fees, purchases and income, by day" },
+    { "/fgui craftqueue [add [n]|clear]", "the crafting queue, with the materials still to buy for all of it from their cheapest source; add puts the selected recipe in" },
+    { "/fgui altsell", "what each of your other characters holds that is worth selling at the auction house" },
+    { "/fgui nodevalues", "gathering by zone: an hour's worth where measured, and what each kind of node gives you" },
+    { "/fgui disenchant", "what in your bags is worth more disenchanted than sold, with an enchanter on the account" },
+    { "/fgui goldweek [gold|off]", "a weekly gold goal, its progress on a gem under the minimap; alone: how far this week" },
+    { "/fgui repair", "what repairs cost now and after one more dungeon run, from what you have paid and your runs" },
     { "/fgui theme why", "why the theme in use is on (a holiday, a rule, the place, this character or your choice), and what follows it" },
     { "/fgui windowtheme bags <theme>", "the bag window (or quests: the quest log) in another theme of your family; off: your theme again" },
     { "/fgui bubblezone", "no chat bubbles in the place you stand (again to stop; a name: that place; \"list\": the list)" },
@@ -3858,6 +3867,12 @@ ns.toolCommands = {
     gearplan = function() ns:ShowGearPlan() end,                  -- (14.5) Goals14Gear.lua
     petcare = function() ns:ShowPetHelper() end,                  -- (14.5) Goals14Class.lua
     ledger = function() ns:ShowLedger() end,                                    -- (14.5)
+    craftqueue = function(t) if ns:LoadGold() and ns.GoldQueueCommand then ns:GoldQueueCommand(t) end end,     -- (14.5) GoldCraftQueue.lua
+    altsell = function() if ns:LoadGold() and ns.ShowAltSell then ns:ShowAltSell() end end,                   -- (14.5)
+    nodevalues = function() if ns:LoadGold() and ns.ShowNodeValues then ns:ShowNodeValues() end end,          -- (14.5)
+    disenchant = function() ns:ShowDisenchant() end,                -- (14.5) EconomyMarket.lua
+    goldweek = function(t) ns:GoldWeekCommand(t) end,               -- (14.5) EconomyActivity.lua
+    repair = function() ns:ShowRepairForecast() end,                -- (14.5)
     windowtheme = function(t) ns:WindowThemeCommand(t) end,         -- (14.0) ThemeAccentRoles.lua
     bubblezone = function(t) ns:BubbleZoneCommand(t) end,           -- (14.0) ChatBubbles.lua
     themerules = function() ns:ThemeRulesCommand() end,           -- (14.0) ThemeRules.lua

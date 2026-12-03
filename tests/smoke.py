@@ -38392,6 +38392,159 @@ try("14.5: the gold window: the time you have, how sure in one word, what an ide
     if not ok then error(err, 0) end
 end)
 -- 14.5 gold-b tests: end
+-- 14.5 gold-c tests
+try("14.5: bags by worth, the merchants you visit and the nearest, undercut by, the cheapest source, disenchant or sell", function()
+    local keep = { sort = ns.db.bagSortBy, merchants = ns.root.goldMerchants, value = ns.GoldItemValue, buy = ns.GoldVendorBuy, entry = ns.PriceEntry, chars = ns.root.goldChars }
+    local ok, err = pcall(function()
+        -- bags by worth (65)
+        ns.GoldItemValue = function(id) return ({ [1] = 500, [2] = 90 })[id] or 0 end
+        ns.db.bagSortBy = "quality"
+        if ns.BagWorthLess({ itemID = 1, stackCount = 1 }, { itemID = 2, stackCount = 1 }) ~= nil then error("by quality: the window's own order") end
+        ns.db.bagSortBy = "worth"
+        if ns.BagWorthLess({ itemID = 2, stackCount = 10 }, { itemID = 1, stackCount = 1 }) ~= true then error("ten at 90 before one at 500") end
+        if ns.BagWorthLess({ itemID = 1, stackCount = 1 }, { itemID = 2, stackCount = 10 }) ~= false then error("the other way round") end
+        if ns.BagWorthLess({ itemID = 3 }, { itemID = 4 }) ~= nil then error("equal: the window decides") end
+        if ns.BagStackWorth(1, 3, "worth") ~= 1500 then error("a stack's worth") end
+        -- the merchants you visit (70)
+        local store = {}
+        if not ns.MerchantNote(store, { name = "Far", map = 1429, x = 90, y = 90 }, { 159, 2320 }, 20261201) then error("a visit noted") end
+        ns.MerchantNote(store, { name = "Near", map = 1429, x = 41, y = 66 }, { 159 }, 20261202)
+        ns.MerchantNote(store, { name = "Near", map = 1429, x = 41, y = 66 }, { 159 }, 20261203)
+        if store["Near@1429"].visits ~= 2 or store["Near@1429"].last ~= 20261203 then error("visits counted") end
+        if ns.MerchantNote(store, { map = 1 }, { 1 }) then error("no name, no note") end
+        local list = ns.MerchantsSelling(159, store)
+        if #list ~= 2 or #ns.MerchantsSelling(2320, store) ~= 1 or #ns.MerchantsSelling(999, store) ~= 0 then error("who sells what") end
+        local m, d = ns.MerchantPick(list, { map = 1429, x = 40, y = 65 }, nil)
+        if not m or m.name ~= "Near" or type(d) ~= "number" then error("the nearest on the same map") end
+        m, d = ns.MerchantPick(list, { map = 1411, x = 50, y = 50 }, nil)
+        if m.name ~= "Near" or d ~= nil then error("elsewhere: the most visited, no distance") end
+        local world = function(map, x, y) return 0, x * 10, y * 10 end
+        m = ns.MerchantPick(list, { map = 1411, x = 89, y = 89 }, world)
+        if m.name ~= "Far" then error("by world yards on the same continent") end
+        -- undercut by (72)
+        local today = 20261203
+        local rows, unknown = ns.UndercutRows({ { id = 1, unit = 1000, qty = 5 }, { id = 2, unit = 500 }, { id = 3, unit = 700 }, { id = 4, unit = 0 } },
+            { [1] = { price = 900, day = today }, [2] = { price = 500, day = today }, [3] = { price = 100, day = 20261201 } }, today)
+        if #rows ~= 2 or rows[1].id ~= 1 or rows[1].by ~= 100 or rows[2].by ~= 0 or unknown ~= 1 then error("undercut rows") end
+        local lines = ns.UndercutLines(rows, unknown)
+        if #lines ~= 3 or not lines[1]:find(ns:Tr("undercut by %s"):sub(1, 8), 1, true) then error("undercut lines") end
+        -- the cheapest source (75)
+        ns.GoldVendorBuy = function(id) if id == 10 then return 50, today end end
+        ns.PriceEntry = function(id) return ({ [10] = { price = 40, day = today }, [11] = { price = 300, day = today }, [12] = { price = 20, day = today } })[id] end
+        ns.root.goldMerchants = nil
+        local s = ns.MaterialSource(10, today, {})
+        if not s or s.from ~= "auction" or s.price ~= 40 then error("the auction is cheaper") end
+        local chars = { ["Alt - R"] = { recipes = { [7] = { out = 11, nMin = 2, nMax = 2, reagents = { { id = 12, need = 5 } } } } } }
+        s = ns.MaterialSource(11, today, chars)
+        if not s or s.from ~= "craft" or s.price ~= 50 or s.who ~= "Alt - R" then error("made by an alt: " .. tostring(s and s.from)) end
+        if not ns.MaterialSourceText(s):find("Alt", 1, true) then error("the source in words names the alt") end
+        if ns.MaterialSource(99, today, {}) ~= nil then error("no price at all") end
+        local line = ns.ShoppingSourceLine(12, 3, today)
+        if type(line) ~= "table" or type(line.left) ~= "string" then error("the shopping list's source line") end
+        -- disenchant or sell (76)
+        local y, skill = ns.DisenchantYield(2, 22, 4)
+        if not y or #y ~= 3 or y[1].id ~= 10940 or skill ~= 25 then error("an uncommon chest of level 22") end
+        y = ns.DisenchantYield(2, 22, 2)
+        if y[2].n <= y[1].n then error("a weapon gives mostly essence") end
+        if ns.DisenchantYield(1, 22, 4) or ns.DisenchantYield(2, 22, 7) then error("grey items and trade goods cannot be disenchanted") end
+        if ns.DisenchantYield(4, 58, 2)[1].id ~= 20725 then error("an epic of 58: a nexus crystal") end
+        local v = ns.DisenchantValue(3, 30, 4, function() return 1000 end)
+        if v ~= 1000 then error("a rare: one shard") end
+        if ns.DisenchantValue(3, 30, 4, function() return 0 end) ~= nil then error("an unpriced material: no value") end
+        local who, level = ns.EnchanterOnAccount({ ["A - R"] = { profs = { [333] = 120 } }, ["B - R"] = { profs = { [333] = 225, [182] = 300 } }, ["C - R"] = {} })
+        if who ~= "B - R" or level ~= 225 then error("the best enchanter on the account") end
+        if ns.EnchanterOnAccount({ ["C - R"] = { profs = { [182] = 1 } } }) ~= nil then error("no enchanter") end
+    end)
+    ns.db.bagSortBy, ns.root.goldMerchants, ns.GoldItemValue, ns.GoldVendorBuy, ns.PriceEntry, ns.root.goldChars = keep.sort, keep.merchants, keep.value, keep.buy, keep.entry, keep.chars
+    if not ok then error(err, 0) end
+end)
+try("14.5: gold an hour by activity, a weekly gold goal, repairs before a dungeon", function()
+    -- by activity (68)
+    if ns.ActivityNow({ quest = 100, farm = 150 }, 200, false) ~= "farm" then error("the latest sign wins") end
+    if ns.ActivityNow({ quest = 100 }, 400, false) ~= nil then error("an old sign is no activity") end
+    if ns.ActivityNow({ quest = 100 }, 120, true) ~= "dungeon" then error("inside a dungeon") end
+    local store = {}
+    if not ns.ActivityAdd(store, 10, "quest", 3600, 5000, 1000) or ns.ActivityAdd(store, 10, "nap", 1, 1, 1) then error("adding") end
+    ns.ActivityAdd(store, 10, "gather", 1800, 0, 9000)
+    ns.ActivityAdd(store, 9, "quest", 3600, 1000, 0)
+    local list = ns.ActivityTotals(store, 10, 10)
+    if #list ~= 2 or list[1].act ~= "gather" or list[1].perHour ~= 18000 or list[2].perHour ~= 6000 then error("this week, best an hour first") end
+    list = ns.ActivityTotals(store, 7, 10)
+    if list[2].act ~= "quest" or list[2].secs ~= 7200 or list[2].perHour ~= 3500 then error("over the weeks") end
+    for w = 11, 20 do ns.ActivityAdd(store, w, "farm", 1, 1, 1) end
+    if store[9] or store[12] or not store[13] then error("eight weeks kept") end
+    if #ns.ActivityLines({}, 10) < 4 then error("the window's lines say nothing yet") end
+    -- the weekly goal (69)
+    local rec = { goal = 1000000 }
+    if not ns.GoldWeekNote(rec, 5, "Me - R", 200000) or rec.start["Me - R"] ~= 200000 then error("the week's start noted") end
+    if ns.GoldWeekNote(rec, 5, "Me - R", 999999) then error("noted once a week") end
+    rec.start["Alt - R"] = 50000
+    local made, goal, frac = ns.GoldWeekProgress(rec, 5, { ["Alt - R"] = { money = 150000 } }, "Me - R", 600000)
+    if made ~= 500000 or goal ~= 1000000 or frac ~= 0.5 then error("progress: " .. tostring(made)) end
+    made, goal, frac = ns.GoldWeekProgress(rec, 6, {}, "Me - R", 600000)
+    if made ~= 0 or frac ~= 0 then error("a new week starts at nothing") end
+    if ns.GoldWeekProgress({}, 5, {}, "Me - R", 1) ~= nil then error("no goal, no progress") end
+    ns.GoldWeekNote(rec, 6, "Me - R", 600000)
+    if rec.week ~= 6 or rec.start["Alt - R"] ~= nil then error("a new week afresh") end
+    -- repairs (73)
+    local r = { runs = {} }
+    if ns.RepairForecast(r, 100, 1000) ~= nil then error("no rate yet: no forecast") end
+    if not ns.RepairNoteRate(r, 5000, 500) or r.rate ~= 10 then error("the rate") end
+    ns.RepairNoteRate(r, 3000, 100)
+    if r.rate ~= 20 then error("the newer counts half: " .. r.rate) end
+    local f = ns.RepairForecast(r, 100, 1000)
+    if f.now ~= 2000 or f.run ~= nil then error("now, and no run known") end
+    ns.RepairNoteRun(r, "Deadmines", 200)
+    ns.RepairNoteRun(r, "Wailing Caverns", 400)
+    f = ns.RepairForecast(r, 100, 1000, "Deadmines")
+    if f.run ~= 4000 or f.after ~= 6000 or f.pct ~= 70 then error("a Deadmines run: " .. tostring(f.run) .. " " .. tostring(f.pct)) end
+    f = ns.RepairForecast(r, 100, 1000)
+    if f.run ~= 6000 then error("any run: the average") end
+    if ns.RepairNoteRun(r, "X", -5) then error("a repair inside is no wear") end
+    if #ns.RepairLines(nil) ~= 1 or #ns.RepairLines(f) ~= 3 then error("the forecast's lines") end
+end)
+try("14.5: the crafting queue and what to buy, worth selling on your other characters, node values by zone", function()
+    if type(ns.GoldQueuePlan) ~= "function" and ns.LoadFolder then ns:LoadFolder("gold") end
+    if type(ns.GoldQueuePlan) ~= "function" then error("GoldCraftQueue.lua is not loaded") end
+    -- the queue (66, 75)
+    local q = {}
+    if not ns.GoldQueueAdd(q, 101, 2, { name = "Bandage", reagents = { { id = 2589, need = 2 } } }) then error("queued") end
+    ns.GoldQueueAdd(q, 101, 1)
+    ns.GoldQueueAdd(q, 102, 1, { name = "Thread", reagents = { { id = 2589, need = 1 }, { id = 2320, need = 4 } } })
+    if #q ~= 2 or q[1].n ~= 3 then error("the same recipe adds up") end
+    if ns.GoldQueueAdd(q, 103, 0) or ns.GoldQueueAdd(nil, 1, 1) then error("nothing to add") end
+    local have = function(id) if id == 2589 then return 2, 3 end return 0, 0 end
+    local source = function(id) if id == 2589 then return { price = 100, from = "auction" } end end
+    local plan = ns.GoldQueuePlan(q, {}, have, source, 20261203)
+    local m = {}
+    for _, x in ipairs(plan.mats) do m[x.id] = x end
+    if not m[2589] or m[2589].need ~= 7 or m[2589].fromAlts ~= 3 or m[2589].buy ~= 2 then error("cloth: 7 needed, 2 held, 3 on alts, 2 to buy") end
+    if m[2320].buy ~= 4 or plan.unpriced ~= 1 or plan.cost ~= 200 then error("thread unpriced; the cost of the rest") end
+    if #ns.GoldQueueLines(plan, q) < 8 then error("the queue's lines") end
+    if not ns.GoldQueueTake(q, 1, 1) or q[1].n ~= 2 or not ns.GoldQueueTake(q, 2) or #q ~= 1 then error("taking off") end
+    local line = ns.GoldQueueLine(101, 2, {})
+    if type(line.click) ~= "function" then error("a craft idea's queue line") end
+    -- worth selling on other characters (74)
+    local today = 20261203
+    local chars = {
+        ["Me - R"] = { bags = { { "item:2589", 20 } } },
+        ["Bank - R"] = { bags = { { "item:2589", 10 }, { "item:777", 1 } }, bank = { { "item:2589", 10 }, { "item:888", 1 } } },
+        ["Poor - R"] = { bags = { { "item:999", 1 } } },
+    }
+    local items = { [2589] = { price = 500, day = today }, [777] = { price = 90000, day = today }, [888] = { price = 900, day = today } }
+    local info = function(id) if id == 777 then return 10, 1 end return 10, 0 end
+    local alts = ns.GoldAltSell(chars, "Me - R", items, today, info)
+    if #alts ~= 1 or alts[1].key ~= "Bank - R" or alts[1].total ~= 10900 or #alts[1].items ~= 2 or alts[1].items[1].id ~= 2589 then error("the bank alt: " .. tostring(alts[1] and alts[1].total)) end
+    -- node values by zone (77)
+    local stores = { { [1429] = { { name = "Peacebloom", skill = 182, x = 1, y = 1 }, { name = "Peacebloom", skill = 182, x = 2, y = 2 }, { name = "Copper Vein", skill = 186, x = 3, y = 3 } } } }
+    local nodeItems = { Peacebloom = { n = 4, items = { [2447] = 8 } }, ["Copper Vein"] = { n = 1, items = { [2770] = 2 } } }
+    local gather = { [1429] = { secs = 3600, n = 30, items = { [2447] = 60 } }, [1412] = { secs = 10, n = 1, items = {} } }
+    local zones = ns.GoldNodeZones(stores, nodeItems, gather, function(id) return id == 2447 and 100 or 50 end)
+    if #zones ~= 2 or zones[1].map ~= 1429 or zones[1].perHour ~= 6000 or zones[2].perHour ~= nil then error("zones, measured first") end
+    local pb = zones[1].nodes[1]
+    if pb.name ~= "Peacebloom" or pb.spots ~= 2 or pb.each ~= 200 or zones[1].nodes[2].each ~= nil or zones[1].nodes[2].n ~= 1 then error("nodes and what one gives") end
+end)
+-- 14.5 gold-c tests: end
 try("14.5: where your gold went: the ledger's kinds, days kept, totals, sales split from mail, and the recorder", function()
     if type(ns.LedgerKind) ~= "function" then error("no ledger") end
     local K = ns.LedgerKind

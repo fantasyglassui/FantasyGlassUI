@@ -176,6 +176,7 @@ local function CraftIdea(f, today, have)
     if not f.counted then
         detail[#detail + 1] = { left = "|cff9aa4b4" .. ns:Tr("No recent scan says how many are listed, so this is for one.") .. "|r" }
     end
+    if ns.GoldQueueLine then detail[#detail + 1] = ns.GoldQueueLine(f.id, count, rec) end     -- (14.5) into the crafting queue (GoldCraftQueue.lua)
     local steps = buys
     for _, s in ipairs(gets) do steps[#steps + 1] = s end
     steps[#steps + 1] = { text = format(ns:Tr("Make %d × %s"), count, product) }

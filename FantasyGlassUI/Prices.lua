@@ -318,6 +318,7 @@ function ns.PriceTooltip(tooltip, data)
         local c = text and ns.SELL_HINT_COLOR[kind]
         if c then tooltip:AddDoubleLine(text, fresh or "", c[1], c[2], c[3], 0.7, 0.7, 0.7) end
     end
+    if ns.DisenchantTooltip then ns.DisenchantTooltip(tooltip, id) end   -- (14.5) disenchant or sell, with an enchanter on the account (EconomyMarket.lua)
     if ns.PriceChartTooltip then ns.PriceChartTooltip(tooltip, id) end   -- (14.5) its price day by day, on Shift (EconomyMore.lua)
 end
 local hooked = false
