@@ -953,6 +953,9 @@ function ns:StarcutTrackerHeader(header)
         t:SetPoint("TOPLEFT", header, "TOPLEFT", 3 - out, -2 + out)
         t:SetPoint("BOTTOMRIGHT", header, "BOTTOMRIGHT", -3 + out, 5 - out)
     end)
+    -- (14.0) the words clear of the plate's points (they ran into the cut at the left), and level with its middle
+    if header.text and header.text.ClearAllPoints then header.text:ClearAllPoints(); header.text:SetPoint("LEFT", 16, 1) end
+    if header.fold and header.fold.ClearAllPoints then header.fold:ClearAllPoints(); header.fold:SetPoint("RIGHT", -15, 1) end
     return header.scPlate
 end
 
