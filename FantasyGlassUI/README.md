@@ -160,6 +160,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui equipbest` | Put on every upgrade in your bags (higher item level, already bound to you) |
 | `/fgui sort` | Sort your bags in the order of your bag sections (again to stop) |
 | `/fgui ah` | What in your bags is worth more at the auction house than at a vendor |
+| `/fgui ledger` | Where your gold went: repairs, training, auction fees, purchases and income, by day |
 | `/fgui send <name> layout` | Send your layout (or profile, or theme) to another player who has the add-on |
 | `/fgui pack` | Your whole UI (profile, layout, theme, bars, mail rules) in one string to share |
 | `/fgui website` | The add-on's website, to copy: every theme, switch and command, and a theme maker |
