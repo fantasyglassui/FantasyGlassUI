@@ -595,22 +595,13 @@ local function NewWindow(cfg)
             slotBtns[i] = sb
         end
         if sock and C_Bank and C_Bank.PurchaseBankTab and BankType() ~= nil then
-            local armed = 0
-            buyBtn = ns:CreateButton(slotRow, "+", 34, 34, function(self)
-                if GetTime() < armed then
-                    armed = 0
-                    pcall(C_Bank.PurchaseBankTab, BankType())
-                    dirty = true
-                    return
-                end
-                local cost
-                if C_Bank.FetchNextPurchasableBankTabData then
-                    local ok, data = pcall(C_Bank.FetchNextPurchasableBankTabData, BankType())
-                    cost = ok and type(data) == "table" and data.tabCost
-                end
-                armed = GetTime() + 5
-                if cost then ns:Print("Buy the next bank tab for %s? Click + again within 5 seconds to confirm.", ns:Coins(cost))
-                else ns:Print("Buy the next bank tab? Click + again within 5 seconds to confirm.") end
+            -- (14.0.1) Buying a tab is the game's own action (C_Bank.PurchaseBankTab is kept from add-ons: calling it was
+            -- blocked, with the game's "only available to the Blizzard UI" message). + shows the game's own bank window
+            -- beside ours, where its Purchase button buys it.
+            buyBtn = ns:CreateButton(slotRow, "+", 34, 34, function()
+                if InCombatLockdown() then ns:Print("Not during a fight."); return end
+                if ns.ShowGameBank then ns.ShowGameBank() end
+                ns:Print("Buy the tab with the Purchase button in the game's bank window.")
             end)
             buyBtn:HookScript("OnEnter", function(self)
                 GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -1137,6 +1128,12 @@ ns:NewModule("bankWindow", function()
         onHide = function() managing = false end,
     })
     ns:Silence(bank)
+    -- (14.0.1) the game's own bank window beside ours (for buying a tab: only it may)
+    function ns.ShowGameBank()
+        if managing then return end
+        managing = true
+        ns:Unsilence(bank)
+    end
 end)
 
 -- With Baganator showing the bags, this add-on's bag window steps aside (CONFLICTS in Core.lua). The first
