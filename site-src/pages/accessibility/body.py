@@ -6,6 +6,7 @@ NEEDS = [
     ("seeing-color", "[[Color vision]]", "[[For red-green or blue-yellow color blindness, or seeing no color at all.]]", [
         ("[[Colors for your kind of color vision]]", "[[Red-green (blue and orange), blue-yellow (teal, pink and red), or no color at all, where brightness and marks carry the meaning.]]"),
         ("[[Marks as well as colors]]", '[[Debuffs get a letter, item quality gets dots, and threat on nameplates gets a mark ("!" when it is slipping, "!!" when it is lost).]]'),
+        ("[[The modes side by side]]", "[[New in 14.5: <b>Show the color vision modes side by side</b> lists good, caution and bad in the usual colors and in each mode, one line each. Click a line to use that mode.]]"),
     ]),
     ("seeing-low", "[[Low vision]]", "[[For seeing the screen more easily.]]", [
         ("[[High-contrast themes]]", "[[Pure black panels, white lettering and the strongest rims, in all three families: glass, fantasy and celestial. One button picks the one for the family you use.]]"),
@@ -14,6 +15,8 @@ NEEDS = [
         ("[[Larger text, one switch]]", "[[New in 14.0: <b>Larger text</b> puts all of the add-on's lettering at 125% in one go, and switching it off puts back the size you had.]]"),
         ("[[A high-contrast arrow and route]]", "[[New in 14.0: the waypoint and guide arrow in bright yellow with a black edge, on a darker band, and the route on the map as a thick yellow line.]]"),
         ("[[A ring round your target]]", "[[A thick outline, 1 to 8 pixels, round your target's nameplate, so it stands out in a crowd. A ring round the mouse pointer too.]]"),
+        ("[[Larger still]]", "[[New in 14.5: <b>Larger text</b> can be 125%, 150% or 175%, and the text size slider goes up to 175% too.]]"),
+        ("[[Words that read on any bar]]", "[[New in 14.5: the words on a health bar, a timer or the experience bar are measured against the bar's color. Where they would read below 4.5 to 1, they turn dark, or white with a firm outline, so a pale fill never hides them.]]"),
     ]),
     ("reading", "[[Reading aloud]]", "[[For blind and low-vision players, and for anyone who would rather listen. In the game's own voice.]]", [
         ("[[Talk and quests read as they open]]", "[[What an NPC says and the choices it offers, a quest's text, its progress and its reward, and books and letters. The reading stops when you close the window.]]"),
@@ -21,6 +24,8 @@ NEEDS = [
         ("[[A key that reads]]", "[[One key reads the tooltip under the mouse, the quest you are reading, or the last whisper.]]"),
         ("[[Spoken alerts]]", "[[Ready checks, whispers, missing buffs, loss of control and your own alerts, said aloud.]]"),
         ("[[Directions said aloud]]", "[[New in 14.0: with <b>Say directions aloud</b> on, the arrow's way is spoken, such as “Turn left, 120 yards”, when the way changes and every 100 yards, and “You have arrived” at the end. It uses the game's text to speech.]]"),
+        ("[[Settings said as you reach them]]", "[[New in 14.5: with <b>Say each setting as the keys reach it</b> on, moving through the settings with the keyboard reads each line aloud: its name, and on or off, or its value.]]"),
+        ("[[A voice of your choice]]", "[[New in 14.5: where the game has more than one text-to-speech voice, <b>Next reading voice</b> takes the next and says a line in it. Reading aloud, spoken alerts and directions all use it.]]"),
     ]),
     ("hearing", "[[Hearing]]", "[[For deaf and hard-of-hearing players, and for playing with the sound off.]]", [
         ("[[Captions for sounds]]", "[[A line on screen, with a mark for its kind, for ready checks, whispers, queues, invites, duels, resurrections, summons, boss emotes, raid warnings, loot rolls, the aggro warning and your own alerts.]]"),
@@ -29,12 +34,15 @@ NEEDS = [
         ("[[Safe flashing]]", "[[Nothing flashes more than three times a second, flashes are gentle, pulsing warnings hold still, and the game's red low-health flash is off.]]"),
         ("[[Reduce motion]]", "[[No fades, pulses, gliding bars or camera drift: things appear and change at once.]]"),
         ("[[A still sky]]", "[[The celestial themes keep their stars but hold still: no twinkling and no shooting stars, while everything else moves as usual.]]"),
+        ("[[A calm screen in one click]]", "[[New in 14.5: <b>Calm screen</b> turns every animation and glow off at once: reduce motion, safe flashing, a still sky, still emblems, no glints, frost or Starcut motion, and no popping chat bubbles. A second click puts back what you had.]]"),
     ]),
     ("hands", "[[Hands and keys]]", "[[For playing with one hand, or with the keyboard alone.]]", [
         ("[[Keys for one hand]]", "[[One button puts moving, jumping, targeting, interacting and the first action buttons round W, A, S and D for the left hand, or all on the number pad for the right. Another puts every key back as it was.]]"),
         ("[[The game's windows by keyboard]]", "[[With an NPC's talk, a quest, a vendor, the mailbox, loot, a trainer, a flight master or a question box open, Tab moves from button to button and Enter presses it, with a ring to show where you are and each choice said aloud if you like.]]"),
         ("[[The settings by keyboard]]", "[[Tab and the arrow keys go from setting to setting, Space switches one, Left and Right move a slider.]]"),
         ("[[Bigger controls]]", '[[Larger switches in the settings, and "click twice" buttons wait ten seconds for the second click.]]'),
+        ("[[Bigger hit areas]]", "[[New in 14.5: with <b>Bigger hit areas for small buttons</b> on, the X that closes a window, small arrows and icons take a click from a little way round them.]]"),
+        ("[[Hold to confirm]]", "[[New in 14.5: with <b>Hold to confirm</b> on, a button that deletes or resets asks you to hold the mouse button down for a second instead of clicking twice. From the keyboard, Space or Enter twice still works.]]"),
     ]),
     ("guide", "[[The route planner and gold]]", "[[New in 13.0: following a route and making gold in the way that suits you.]]", [
         ("[[The planner by keyboard]]", "[[With <b>Move through the settings with the keyboard</b> on, Tab and the arrow keys go through the planner window, Space or Enter press a button or a switch, and Left and Right change a choice or a slider. In a fight, every key goes back to the game.]]"),
@@ -45,14 +53,19 @@ NEEDS = [
         ("[[A tour you can skip]]", "[[The first time, four short pages explain the planner. Skip closes them at once, Left, Right, Enter and Esc work too, and <b>How the planner works</b> opens them again.]]"),
         ("[[The arrow, your way]]", "[[The planner window's <b>Stop</b> puts the route and its arrow away until you plan again. <code>/fgui move</code> moves the arrow, TomTom's arrow can take its place, and with <b>Reduce motion</b> on it does not pulse when you arrive.]]"),
         ("[[Breaks]]", "[[With <b>Remind me to take a break at a stopping place</b> on, the route tells you when you reach a good place to stop after a long stretch of play, from 1 to 3 hours as you choose.]]"),
+        ("[[Quiet where you want it]]", "[[New in 14.5: the route can stop being read aloud in a zone you choose, and in a fight the guide panel shrinks to the step you are on (<b>One line in a fight</b>).]]"),
+        ("[[Ask where the nearest place is]]", "[[New in 14.5: <code>/fgui ask where is the nearest innkeeper</code> (or flight master, trainer, vendor, repairs or mailbox) answers in chat and puts the arrow on it, so you can find your way without the map.]]"),
     ]),
     ("calm", "[[Focus and calm]]", "[[For a quieter screen.]]", [
         ("[[Calm mode]]", "[[One notification at a time, held for fifteen seconds and put away with a click, and messages that stay up longer.]]"),
         ("[[A wait before tooltips]]", "[[Tooltips show only when the mouse rests a moment, so sweeping across the screen does not throw one up after another.]]"),
+        ("[[A lighter screen]]", "[[New in 14.5: <b>Light preset for older machines</b> takes the heaviest decoration off in one click (Starcut motion, gems and ornaments, frost and glints, the moving sky and emblems), and a second click puts it back.]]"),
     ]),
     ("share", "[[Share it]]", "[[For helping a friend, or setting up a new character.]]", [
         ("[[One line of text]]", "[[All your accessibility settings as one line to copy, keep or give to someone; pasting it back sets them all at once.]]"),
         ("[[A Comfort step in the setup]]", "[[The first-time setup has a step for seeing, hearing and calm, so it is ready before you play.]]"),
+        ("[[The new settings go with it]]", "[[New in 14.5: the line also carries Larger text's size, settings said aloud, bigger hit areas and hold to confirm.]]"),
+        ("[[A check of your settings]]", "[[New in 14.5: <code>/fgui access check</code>, or <b>Check my accessibility settings</b>, lists settings that may help, from how the game and the add-on are set now: the game's colorblind mode or text to speech, small lettering, and more.]]"),
     ]),
 ]
 

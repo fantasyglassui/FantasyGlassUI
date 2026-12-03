@@ -44,6 +44,16 @@ PAGES = [
     # (14.5) in the footer: the problems we know about, from GitHub's issues labelled known-issue
     {"slug": "known-issues", "nav": "Known issues", "top": False, "foot": True, "desc": "The problems with Fantasy Glass UI that we know about and are working on, with a way round each one until it is fixed."},
 ]
+# (14.5) A page for each of the add-on's themes, /themes/<family>-<name>/, all made from one folder (pages/theme-page/,
+# named by "dir"), with their titles and descriptions from that folder's templates. Out of the top row and the footer.
+def _theme_pages():
+    import importlib.util, os
+    spec = importlib.util.spec_from_file_location("lang_meta_theme_page", os.path.join(os.path.dirname(os.path.abspath(__file__)), "pages", "theme-page", "body.py"))
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    return mod.pages()
+
+
+PAGES += _theme_pages()
 LANG_NAMES = {"en": "English", "de": "Deutsch", "fr": "Français", "es": "Español", "ru": "Русский", "pt": "Português", "it": "Italiano", "ko": "한국어", "zh": "中文"}
 # the structured data on Home (search engines read it); the theme count is filled in by the build
 LD = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Fantasy Glass UI", "applicationCategory": "GameApplication",

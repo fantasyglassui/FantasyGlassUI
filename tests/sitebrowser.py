@@ -154,6 +154,8 @@ def main():
                 page.on("pageerror", lambda e: errors.append(str(e)))
                 page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "net::ERR_FAILED" not in m.text and "Failed to load resource" not in m.text else None)
                 for pg in PAGES:
+                    if pg.get("dir") and not pg.get("sample"):
+                        continue                 # (14.5) pages made from one folder (a theme's page): the first stands for all
                     path = ("/" if lang == "en" else f"/{lang}/") + ("" if pg["slug"] == "home" else pg["slug"] + "/")
                     where = f"{path} {w}px {scheme}"
                     page.goto(base + path, wait_until="load")

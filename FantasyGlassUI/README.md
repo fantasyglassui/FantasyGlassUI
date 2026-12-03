@@ -162,7 +162,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui wish` | Your wishlist: the items you starred in the loot browser, and where each drops |
 | `/fgui farm [stop|zones]` | A farming session: time, and gold and item value an hour; again to see it, stop to end it, zones for your best spots |
 | `/fgui threat` | Show or hide the threat meter |
-| `/fgui stats` | Lifetime stats: time played, quests, kills, deaths, gold, loot, bosses and runs, for this character and all of them |
+| `/fgui stats` | Lifetime stats: time played, quests, kills, deaths, gold, loot, bosses and runs, for this character and all of them; records (best run times, most gold made in an hour, longest streak of days played) and milestones |
 | `/fgui gear` | Everyone in your group with their item level, the lowest first, and the group's average |
 | `/fgui runs` | Your dungeon and raid runs: times, bosses, wipes, deaths and loot, with the best time for each place |
 | `/fgui meter` | Tuck the damage meter drawer away, or bring it out |
@@ -496,6 +496,7 @@ Options, below). The list here is grouped a little differently. Point at a switc
 **Added in 11.17**
 - An upgrade notice when you loot something better, with a button to put it on (it waits until a fight is over).
 - Milestones for kills, quests, bosses and runs; `/fgui stats` lists them by character, with the day.
+- Records: the most gold made in an hour (gold from the mail or a trade is not counted) and the longest streak of days played in a row, beside the best run times.
 - A boss's abilities from the game's dungeon journal, one line each, when you target or pull it.
 - `/fgui website` and `/fgui discord` give the website and the Discord invite to copy. The Discord
   button at the foot of the settings window does the same.
@@ -600,6 +601,7 @@ Options, below). The list here is grouped a little differently. Point at a switc
 - **Goals panel:** goals of your own (`/fgui goal add 50 Kill raptors`, click to count up,
   right-click to count down, `/fgui goal + 1 5` to add five) and achievements
   (`/fgui goal ach <name or number>`) where the game client has them.
+  Point at a level or profession goal to see which of your characters is closest to it.
 
 **Added in 11.3**
 - **Group cooldowns** (off): a panel listing who in your group has

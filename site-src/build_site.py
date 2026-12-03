@@ -33,6 +33,9 @@ DISCORD = 'https://discord.gg/qeSMwQWyPR'
 GITHUB = 'https://github.com/fantasyglassui/FantasyGlassUI'
 CONTACT = 'email-forwarding@fantasyglassui.com'
 SLUGS = [p['slug'] for p in PAGES]
+PAGE_OF = {p['slug']: p for p in PAGES}
+# (14.5) a page made from another page's folder ("dir", such as each theme's page from pages/theme-page/)
+def folder_of(slug): return PAGE_OF.get(slug, {}).get('dir', slug)
 e = lambda x: html.escape(str(x), quote=True)
 
 
@@ -193,6 +196,7 @@ class Ctx:
     def __init__(self, code, slug):
         self.lang, self.slug, self.repo, self.values = code, slug, REPO, VALUES
         self.version = VERSION
+        self.page = PAGE_OF.get(slug, {})        # (14.5) its entry in lang_meta.PAGES (a theme page's "theme")
     def T(self, s): return T(s, self.lang)
     def F(self, s, *a): return F(s, self.lang, *a)
     def url(self, slug): return page_url(slug, self.lang)
@@ -202,13 +206,17 @@ class Ctx:
 _mods = {}
 
 
+def page_mod(folder):
+    if folder not in _mods:
+        spec = importlib.util.spec_from_file_location(f'page_{folder.replace("-", "_").replace("/", "_")}', f'{PAGES_DIR}/{folder}/body.py')
+        mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod); _mods[folder] = mod
+    return _mods[folder]
+
+
 def body_of(slug, code):
-    d = f'{PAGES_DIR}/{slug}'
+    d = f'{PAGES_DIR}/{folder_of(slug)}'
     if os.path.exists(d + '/body.py'):
-        if slug not in _mods:
-            spec = importlib.util.spec_from_file_location(f'page_{slug.replace("-", "_")}', d + '/body.py')
-            mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod); _mods[slug] = mod
-        text = _mods[slug].body(Ctx(code, slug))
+        text = page_mod(folder_of(slug)).body(Ctx(code, slug))
     else:
         text = read(d + '/body.html')
     return shots(localize(fill(translate(text, code), code, slug), code), slug)
@@ -335,6 +343,10 @@ def head(slug, code, opts, css_url, page_css):
     p = next(x for x in PAGES if x['slug'] == slug)
     if slug == 'home':
         title, desc, ogt, ogd = (x.replace('{{themes}}', VALUES['themes']) for x in META[code])   # (the count from the theme data)
+    elif p.get('dir') and hasattr(page_mod(p['dir']), 'head_words'):   # (14.5) its folder's templates fill in its words
+        title, desc = page_mod(p['dir']).head_words(Ctx(code, slug))
+        title += ' · Fantasy Glass UI'
+        ogt, ogd = title, desc
     else:
         title = T(p['nav'], code) + ' · Fantasy Glass UI'
         desc = T(p['desc'], code)
@@ -392,14 +404,16 @@ for f in glob.glob(D + '/fonts/*'): shutil.copy(f, R + '/fonts/')
 written = []
 for p in PAGES:
     slug = p['slug']
-    d = f'{PAGES_DIR}/{slug}'
+    d = f'{PAGES_DIR}/{folder_of(slug)}'
     if not os.path.isdir(d) or not (os.path.exists(d + '/body.html') or os.path.exists(d + '/body.py')):
         sys.exit(f'build_site.py: site-src/pages/{slug}/ needs a body.html or a body.py')
     opts = page_opts(slug)
     page_css = read(d + '/style.css') if os.path.exists(d + '/style.css') else ''
     scripts = [site_js]
     if opts.get('data'): scripts.append(data_js)
-    if os.path.exists(d + '/script.js'): scripts.append(asset(f'{slug}.js', read(d + '/script.js')))
+    if os.path.exists(d + '/script.js'):
+        name = f'{folder_of(slug)}.js'
+        scripts.append(assets[name] if p.get('dir') and name in assets else asset(name, read(d + '/script.js')))
     if os.path.isdir(d + '/files'):                 # a page's own files, served beside its English address
         shutil.copytree(d + '/files', R + page_url(slug, 'en') + ('files/' if slug == 'home' else ''), dirs_exist_ok=True)
     for code in CODES:

@@ -8,7 +8,8 @@ fantasyglassui.com is built from here into `../docs/` (served by GitHub Pages). 
 How the pages are made, which file holds each page's body, and the shared look: **[PAGES.md](PAGES.md)**.
 
 - `pages/<slug>/`: each page's own body (Home, Features, Themes, Guide and Gold, Get started, Changelog, Roadmap,
-  Accessibility), with its styles, script and data.
+  Accessibility), with its styles, script and data. (14.5) `pages/theme-page/` makes a page for every theme
+  (`/themes/<family>-<name>/`), listed in `lang_meta.py`; see PAGES.md.
 - `site/`: what the pages share: `base.css` (the look), `site.js` (the shared script), `data.js` (themes and news),
   `features.json` (every switch and command), the logo, the lettering and the screenshots.
 - `build_site.py`: the shell (head, header, footer, the status line, each page's link preview) and the build.
