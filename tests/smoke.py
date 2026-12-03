@@ -19801,6 +19801,197 @@ try("13.3 choices: class, timed, escort and loot quests", function()
     if not ok then error(err, 0) end
 end)
 
+-- 14.5 route-a: begin
+try("14.5: rested experience planner, which character today, danger on the route, crafting for skill", function()
+    if not ns:LoadPlanner(true) then error("the planner's folder loads") end
+    local saved = { exh = env.GetXPExhaustion, max = env.UnitXPMax, level = env.UnitLevel, resting = env.IsResting, time = env.time,
+                    top = env.GetMaxPlayerLevel, topX = rawget(env, "GetMaxLevelForPlayerExpansion"), pvp = rawget(env, "C_PvP"), map = env.C_Map,
+                    ts = rawget(env, "C_TradeSkillUI"), item = env.C_Item, profs = ns.PlannerProfessions, weights = ns.PlannerWeights,
+                    alts = ns.root.alts, planner = ns.root.planner, states = ns.root.guideState, zones = ns.root.plannerZonePvP,
+                    inn = rawget(ns.db, "plannerInn"), danger = rawget(ns.db, "plannerDanger"), craft = rawget(ns.db, "plannerCraft"), innLine = ns.plannerInnLine,
+                    zoneAt = ns.PlannerZoneAt, spotPos = ns.PlannerSpotPos, state = ns.GuideState }
+    local ok, err = pcall(function()
+        local me = ns:CharKey()
+        ns.root.planner, ns.root.alts, ns.root.guideState, ns.root.plannerZonePvP = {}, {}, {}, {}
+        env.time = function() return 1000000 end
+        env.UnitXPMax = function() return 1000 end
+        env.UnitLevel = function() return 20 end
+        env.GetMaxPlayerLevel = function() return 60 end
+        env.GetMaxLevelForPlayerExpansion = function() return 60 end
+        local pool, resting = 100, false
+        env.GetXPExhaustion = function() return pool end
+        env.IsResting = function() return resting end
+        -- 1. the rest: 5% of a level every 8 hours in an inn, a quarter of that outside, never past a level and a half
+        local F = ns.PlannerRestedForecast
+        if math.abs(F(0, 1000, 8 * 3600, true) - 50) > 0.01 or math.abs(F(0, 1000, 8 * 3600, false) - 12.5) > 0.01 then error("the rates") end
+        if F(1400, 1000, 30 * 86400, true) ~= 1500 then error("the cap") end
+        if ns.PlannerRestedFullIn(1500, 1000, true) ~= 0 or math.abs(ns.PlannerRestedFullIn(0, 1000, true) - 30 * 8 * 3600) > 1 then error("full in") end
+        if ns.PlannerRestedFullIn(0, nil, true) ~= nil then error("unknown: nil") end
+        local line = ns.PlannerRestedLine(100, 1000, false)
+        if not (line and line:find("Log out at an inn", 1, true) and line:find("15%", 1, true)) then error("the line: " .. tostring(line)) end
+        if ns.PlannerRestedLine(1500, 1000, true) ~= nil then error("full: no line") end
+        if not ns.PlannerStopAtInn() then error("rest to gain: the stop goes to an inn") end
+        ns.db.plannerInn = false
+        if ns.PlannerStopAtInn() then error("the inn suggestion off: no inn first") end
+        ns.db.plannerInn = saved.inn
+        env.UnitLevel = function() return 60 end
+        if ns.PlannerStopAtInn() then error("the highest level: nothing to gain") end
+        env.UnitLevel = function() return 20 end
+        -- what this character keeps, and the share another one has now
+        local rest = ns.PlannerRestedSave()
+        if not (rest and rest.share == 0.1 and rest.t == 1000000 and rest.level == 20) then error("kept: " .. tostring(rest and rest.share)) end
+        local later = ns.PlannerRestedShareOf({ share = 0.1, t = 1000000 - 86400, resting = true }, 1000000)
+        if math.abs(later - 0.25) > 0.001 then error("a day in an inn: +15%: " .. tostring(later)) end
+        -- the panel's line: at the stop place, a bind step or the end; not mid-route
+        local st = { name = ns.GUIDE_PLANNED }
+        local steps = { { kind = "do", quest = 1 }, { kind = "goto", stopKey = "pace:stop" }, { kind = "bind" } }
+        ns.plannerInnLine = nil
+        if ns.PlannerRestedPanelLine(st, steps, 1) ~= nil then error("mid-route: no line") end
+        if not ns.PlannerRestedPanelLine(st, steps, 2) or not ns.PlannerRestedPanelLine(st, steps, 3) or not ns.PlannerRestedPanelLine(st, steps, 4) then error("the stop, a bind, the end") end
+        resting = true
+        if not ns.PlannerRestedPanelLine(st, steps, 2):find("You are resting here", 1, true) then error("resting here") end
+        -- the page opens with its lines
+        if not ns:PlannerRestedPage() then error("the rested page") end
+        -- 2. which character today: the one still levelling with the most rest first
+        ns.root.alts[me] = { name = "Me", level = 20, at = 1000000 }
+        ns.root.alts["Alt - R"] = { name = "Alt", level = 30, at = 1000000 - 86400, lockouts = { { name = "Deadmines", ends = 1000000 + 60 }, { name = "Old", ends = 5 } } }
+        ns.root.alts["Top - R"] = { name = "Top", level = 60, at = 1000000, rested = 150 }
+        ns.root.alts["Old - R"] = { name = "Old", level = 12, at = 1000000 - 86400, rested = 20 }
+        ns.root.planner["Alt - R"] = { rest = { share = 0.5, t = 1000000 - 86400, resting = true, level = 30 } }
+        ns.root.guideState["Alt - R"] = { name = ns.GUIDE_PLANNED, at = 1, plan = { steps = { { kind = "turnin", quest = 5, title = "The Last" } } } }
+        local list = ns.PlannerTodayList(1000000)
+        if #list ~= 4 or list[1].name ~= "Alt" or math.abs(list[1].rested - 0.65) > 0.001 then error("the most rested first: " .. tostring(list[1] and list[1].name)) end
+        if list[1].lockouts ~= 1 or not (list[1].next and list[1].next:find("The Last", 1, true)) then error("lockouts that run, the next step") end
+        if list[#list].name ~= "Top" or not list[#list].max then error("the highest level last") end
+        local old
+        for _, c in ipairs(list) do if c.name == "Old" then old = c end end
+        if not old or math.abs(old.rested - (0.2 + 0.05 * 0.25 * 3)) > 0.001 then error("only the list of characters: counted as out in the world") end
+        local lines = ns.PlannerTodayLines(list)
+        if not lines[1].left:find("Most to gain today: Alt", 1, true) then error("the pick: " .. tostring(lines[1].left)) end
+        if not ns:PlannerTodayPage() then error("the today page") end
+        -- 3. danger: a zone's kind, the game's word first
+        if ns.PlannerZoneDanger(1434, "Alliance") ~= "contested" or ns.PlannerZoneDanger(1413, "Alliance") ~= "hostile" or ns.PlannerZoneDanger(1413, "Horde") ~= nil then error("the classic zones") end
+        ns.root.plannerZonePvP[1434] = "friendly"
+        if ns.PlannerZoneDanger(1434, "Alliance") ~= nil then error("what the game said wins") end
+        ns.root.plannerZonePvP[9999] = "contested"
+        if ns.PlannerZoneDanger(9999, "Horde") ~= "contested" then error("a zone learned") end
+        -- the zone's kind is learned where you stand (a cave goes up to its zone)
+        env.C_PvP = { GetZonePVPInfo = function() return "hostile" end }
+        env.C_Map = setmetatable({ GetBestMapForUnit = function() return 500 end,
+            GetMapInfo = function(m) if m == 500 then return { mapType = 4, parentMapID = 501 } end return { mapType = 3 } end }, { __index = saved.map })
+        if ns.PlannerZoneKindSave() ~= "hostile" or ns.root.plannerZonePvP[501] ~= "hostile" or ns.root.plannerZonePvP[500] ~= nil then error("learned for the zone") end
+        env.C_PvP = { GetZonePVPInfo = function() return nil end }
+        ns.PlannerZoneKindSave()
+        if ns.root.plannerZonePvP[501] ~= nil then error("no word: no side") end
+        env.C_Map = saved.map
+        -- a step's marks
+        local ctx = { level = 20, deaths = { { level = 20, map = 1, x = 50, y = 50 } }, faction = "Alliance" }
+        ns.PlannerSpotPos = function(s) return 1, (tonumber(s.x) or 0) * 10, (tonumber(s.y) or 0) * 10 end
+        local rec = { id = 7, elite = true, objectives = { { kind = "kill", mobLevel = 24 }, { kind = "kill", mobLevel = 21 } } }
+        local d = ns.PlannerStepDanger({ kind = "do", quest = 7, map = 1, x = 51, y = 50 }, rec, ctx)
+        if not (d and d.elite and d.above == 4 and d.died) then error("elite, 4 above, died here") end
+        if ns.PlannerStepDanger({ kind = "turnin", quest = 7, map = 1, x = 90, y = 90 }, rec, ctx) ~= nil then error("a hand-in far off: nothing") end
+        if ns.PlannerStepDanger({ kind = "accept", quest = 8, map = 1, x = 90, y = 90 }, { id = 8, elite = true, dungeon = true }, ctx) ~= nil then error("a dungeon's quest is the run's, not a danger") end
+        local text = ns.PlannerDangerText(d)
+        if not (text:find("an elite quest", 1, true) and text:find("4 levels above", 1, true) and text:find("died here", 1, true)) then error("the words: " .. text) end
+        -- the route hook marks the steps; the first step in a contested zone says so
+        ns.PlannerZoneAt = function(map) return map end
+        local hook
+        for _, h in ipairs(ns.PlannerHookList("route")) do if h.key == "danger14_5" then hook = h.fn end end
+        if not hook then error("the route hook is there") end
+        local guide = { steps = { { kind = "accept", quest = 7, map = 1429, x = 10, y = 10 }, { kind = "do", quest = 7, map = 1429, x = 51, y = 50 },
+                                  { kind = "goto", map = 1434, x = 20, y = 20 }, { kind = "do", quest = 9, map = 1434, x = 30, y = 30 } } }
+        local summary = {}
+        local c = { level = 20, faction = "Alliance", here = { map = 1429, x = 1, y = 1 }, candidate = function(id) if id == 7 then return rec end end }
+        ns.root.plannerZonePvP = {}
+        hook(guide, summary, c, c)
+        local s = guide.steps
+        if not (s[1].danger and s[1].danger.elite) or s[1].danger.zone then error("the elite's pick-up, no zone mark in your own zone") end
+        if not (s[3].danger and s[3].danger.zone == "contested") or s[4].danger ~= nil then error("the first step in Stranglethorn only") end
+        if summary.danger ~= 3 then error("three marked: " .. tostring(summary.danger)) end
+        local pl = ns.PlannerDangerLine({ name = ns.GUIDE_PLANNED }, s, 1)
+        if not (pl and pl:find("Careful here", 1, true)) then error("the panel: " .. tostring(pl)) end
+        local ahead = ns.PlannerDangerLine({ name = ns.GUIDE_PLANNED }, { { kind = "goto" }, { kind = "goto", danger = { died = true } } }, 1)
+        if not (ahead and ahead:find("Careful ahead (step 2)", 1, true)) then error("ahead: " .. tostring(ahead)) end
+        ns.db.plannerDanger = false
+        if ns.PlannerDangerLine({ name = ns.GUIDE_PLANNED }, s, 1) ~= nil then error("switch off: no line") end
+        guide.steps[1].danger = nil
+        hook(guide, summary, c, c)
+        if guide.steps[1].danger ~= nil then error("switch off: no marks") end
+        ns.db.plannerDanger = saved.danger
+        -- Plan a safer way: on a marked step while Safety is low
+        ns.GuideState = function() return { name = ns.GUIDE_PLANNED } end
+        ns.PlannerWeights = function() return 100, 0, 0 end
+        if not ns.PlannerSaferShown({ danger = { elite = true } }) or ns.PlannerSaferShown({}) then error("shown on a marked step") end
+        ns.PlannerWeights = function() return 100, 80, 0 end
+        if ns.PlannerSaferShown({ danger = { elite = true } }) then error("safe enough already") end
+        ns.GuideState, ns.PlannerWeights = saved.state, saved.weights
+        -- a hub in a contested zone counts as more dangerous
+        local hctx = { level = 20, faction = "Alliance" }
+        if ns.PlannerHubZoneDanger({ map = 1434, x = 1, y = 1 }, hctx) <= 0 or ns.PlannerHubZoneDanger({ map = 1429, x = 1, y = 1 }, hctx) ~= 0 then error("the hub's zone") end
+        -- 4. crafting for skill
+        local count = { [2589] = 7, [2996] = 0 }
+        local function have(id) return count[id] end
+        if ns.PlannerCraftable({ { 2589, 2 } }, have) ~= 3 or ns.PlannerCraftable({ { 2589, 2 }, { 2996, 1 } }, have) ~= 0 then error("what you can make") end
+        local kept = { list = { { id = 1, name = "Bolt", d = 0, r = { { 2996, 1 } } }, { id = 2, name = "Bandage", d = 1, r = { { 2589, 1 } } } } }
+        local pick = ns.PlannerCraftPick(kept, 40, 75, have)
+        if not (pick and pick.name == "Bandage" and pick.count == 7) then error("the first one you can make: " .. tostring(pick and pick.count)) end
+        pick = ns.PlannerCraftPick(kept, 74, 75, have)
+        if not (pick and pick.count == 2) then error("only what one point of room takes (yellow: two)") end
+        if ns.PlannerCraftPick(kept, 75, 75, have) ~= nil then error("capped: nothing") end
+        if ns.PlannerCraftSlot({ { kind = "do" }, { kind = "vendor" }, { kind = "do" } }) ~= 3 then error("after the vendor") end
+        if ns.PlannerCraftSlot({ { kind = "do" }, { kind = "note", stopKey = "pace:stop" } }) ~= 2 then error("before the stop's note") end
+        ns.root.planner[me] = { skillUps = { ["First Aid"] = kept } }
+        ns.PlannerProfessions = function() return { { line = 129, name = "First Aid", rank = 40, maxRank = 75 } } end
+        env.C_Item = setmetatable({ GetItemCount = function(id) return count[id] or 0 end }, { __index = saved.item })
+        local adds = ns.PlannerCraftSteps()
+        if #adds ~= 1 or adds[1].kind ~= "note" or not adds[1].text:find("Craft 7 Bandage for First Aid skill", 1, true) then error("the step: " .. tostring(adds[1] and adds[1].text)) end
+        local craftHook
+        for _, h in ipairs(ns.PlannerHookList("route")) do if h.key == "craft14_5" then craftHook = h.fn end end
+        local g2 = { steps = { { kind = "do" }, { kind = "train" }, { kind = "do" } } }
+        craftHook(g2, {}, {}, {})
+        if #g2.steps ~= 4 or g2.steps[3].kind ~= "note" then error("in town, after the trainer") end
+        ns.db.plannerCraft = false
+        local g3 = { steps = { { kind = "do" } } }
+        craftHook(g3, {}, {}, {})
+        if #g3.steps ~= 1 then error("switch off: no step") end
+        ns.db.plannerCraft = saved.craft
+        -- the recipes are read from your own profession window: orange, yellow and green that you know
+        env.C_TradeSkillUI = { IsTradeSkillReady = function() return true end, IsTradeSkillLinked = function() return false end,
+            GetBaseProfessionInfo = function() return { professionName = "Tailoring", professionID = 197 } end,
+            GetAllRecipeIDs = function() return { 11, 12, 13, 14 } end,
+            GetRecipeInfo = function(id) return ({ [11] = { name = "Gray", learned = true, relativeDifficulty = 3 }, [12] = { name = "Yellow", learned = true, relativeDifficulty = 1 },
+                [13] = { name = "Orange", learned = true, relativeDifficulty = 0 }, [14] = { name = "Unknown", learned = false, relativeDifficulty = 0 } })[id] end,
+            GetRecipeSchematic = function(id) return { reagentSlotSchematics = { { reagentType = 1, quantityRequired = 2, reagents = { { itemID = 2589 } } } } } end }
+        local got = ns.PlannerSkillUpsRead()
+        if not (got and #got.list == 2 and got.list[1].name == "Orange" and got.list[2].name == "Yellow" and got.line == 197) then error("the skill-ups kept") end
+        env.C_TradeSkillUI.IsTradeSkillLinked = function() return true end
+        ns.root.planner[me].skillUps = nil
+        if ns.PlannerSkillUpsRead() ~= nil or ns.root.planner[me].skillUps ~= nil then error("someone else's list is not yours") end
+        -- 5. quest chains: back through what each quest needs, on through the quest it leads to
+        local q = { [1] = { id = 1, name = "One", nextQuest = 2 }, [2] = { id = 2, name = "Two", pre = { -1 }, nextQuest = 3 },
+                    [3] = { id = 3, name = "Three", preAny = { 2 } }, [4] = { id = 4, name = "Alone" } }
+        local function get(id) return q[id] end
+        local ch = ns.PlannerChainOf(q[2], get)
+        if not (ch and ch.at == 2 and ch.of == 3 and ch.last == "Three") then error("step 2 of 3, ends with Three") end
+        if ns.PlannerChainOf(q[4], get) ~= nil then error("a quest of its own: no chain") end
+        local cl = ns.PlannerChainLine({ name = ns.GUIDE_PLANNED }, { { kind = "accept", quest = 2, chain = ch } }, 1)
+        if not (cl and cl:find("step 2 of 3", 1, true) and cl:find("Three", 1, true)) then error("the chain line: " .. tostring(cl)) end
+        local chainHook
+        for _, h in ipairs(ns.PlannerHookList("route")) do if h.key == "chain14_5" then chainHook = h.fn end end
+        local g4 = { steps = { { kind = "accept", quest = 3 }, { kind = "goto" } } }
+        chainHook(g4, {}, { source = { quest = get } })
+        if not (g4.steps[1].chain and g4.steps[1].chain.at == 3 and g4.steps[1].chain.of == 3) then error("the route hook marks the chain") end
+    end)
+    env.GetXPExhaustion, env.UnitXPMax, env.UnitLevel, env.IsResting, env.time = saved.exh, saved.max, saved.level, saved.resting, saved.time
+    env.GetMaxPlayerLevel, env.GetMaxLevelForPlayerExpansion, env.C_PvP, env.C_Map = saved.top, saved.topX, saved.pvp, saved.map
+    env.C_TradeSkillUI, env.C_Item, ns.PlannerProfessions, ns.PlannerWeights = saved.ts, saved.item, saved.profs, saved.weights
+    ns.root.alts, ns.root.planner, ns.root.guideState, ns.root.plannerZonePvP = saved.alts, saved.planner, saved.states, saved.zones
+    ns.db.plannerInn, ns.db.plannerDanger, ns.db.plannerCraft, ns.plannerInnLine = saved.inn, saved.danger, saved.craft, saved.innLine
+    ns.PlannerZoneAt, ns.PlannerSpotPos, ns.GuideState = saved.zoneAt, saved.spotPos, saved.state
+    if not ok then error(err, 0) end
+end)
+-- 14.5 route-a: end
 try("13.3 choices: hand-in, quest log, inn", function()
     local saved = { combat = env.InCombatLockdown, up = ns.UpgradeAmount, choices = env.GetNumQuestChoices, link = env.GetQuestItemLink,
                     info = env.C_Item.GetItemInfo, itemInfo = rawget(env, "GetQuestItemInfo"), button = rawget(env, "QuestInfo_GetRewardButton"),
@@ -37931,6 +38122,142 @@ try("14.5: the gold window: the time you have, how sure in one word, what an ide
     if not ok then error(err, 0) end
 end)
 -- 14.5 gold-b tests: end
+try("14.5: where your gold went: the ledger's kinds, days kept, totals, sales split from mail, and the recorder", function()
+    if type(ns.LedgerKind) ~= "function" then error("no ledger") end
+    local K = ns.LedgerKind
+    if K({ merchant = true, repair = true }, false) ~= "Repairs" or K({ merchant = true }, false) ~= "Vendor purchases" or K({ merchant = true }, true) ~= "Vendor sales" then error("vendor kinds") end
+    if K({ auction = true, post = true }, false) ~= "Auction deposits" or K({ auction = true }, false) ~= "Auction purchases" then error("auction kinds") end
+    if K({ trainer = true }, false) ~= "Training" or K({ taxi = true }, false) ~= "Flights" or K({ quest = true, loot = true }, true) ~= "Quests" or K({}, true) ~= "Other" then error("other kinds") end
+    local days = {}
+    if not ns.LedgerAdd(days, 20261201, "Repairs", -500) or not ns.LedgerAdd(days, 20261201, "Repairs", -250) or not ns.LedgerAdd(days, 20261202, "Quests", 900) then error("adding") end
+    if ns.LedgerAdd(days, 20261202, "Quests", 0) or ns.LedgerAdd(days, 20261202, "Quests", 0/0) or ns.LedgerAdd(days, nil, "Quests", 5) then error("a zero, a NaN or no day is refused") end
+    if days[20261201].Repairs.s ~= 750 or days[20261201].Repairs.e ~= 0 or days[20261202].Quests.e ~= 900 then error("the sums") end
+    local list, e, s = ns.LedgerTotals(days, 20261203, 7)
+    if e ~= 900 or s ~= 750 or list[1].kind ~= "Quests" or list[2].kind ~= "Repairs" then error("the week's totals") end
+    local _, e1 = ns.LedgerTotals(days, 20261203, 1)
+    if e1 ~= 0 then error("today alone has nothing") end
+    local keep = ns.LEDGER_DAYS
+    ns.LEDGER_DAYS = 2
+    ns.LedgerAdd(days, 20261203, "Loot", 10)
+    ns.LEDGER_DAYS = keep
+    if days[20261201] or not days[20261202] or not days[20261203] then error("the oldest day goes first") end
+    local sale, rest = ns.LedgerSaleSplit(1000, 5000, 4200)
+    if sale ~= 800 or rest ~= 200 then error("sales split: " .. sale .. " " .. rest) end
+    sale, rest = ns.LedgerSaleSplit(1000, 0, 0)
+    if sale ~= 0 or rest ~= 1000 then error("no sales waiting: all mail") end
+    local lines = ns.LedgerLines(days, 20261203, 14)
+    if #lines < 6 then error("the ledger's lines: " .. #lines) end
+    if #ns.LedgerLines({}, 20261203, 14) ~= 1 then error("an empty ledger says so in one line") end
+    -- the recorder: a repair at a merchant, then a quest's reward
+    local T = ns.ledgerTest
+    if not T then error("the recorder did not start (goldLedger should be on)") end
+    local keepRoot, keepMoney, keepTime = ns.root.goldLedger, rawget(env, "GetMoney"), rawget(env, "GetTime")
+    local money, now = 10000, 100
+    env.GetMoney = function() return money end
+    env.GetTime = function() return now end
+    ns.root.goldLedger = nil
+    local ok, err = pcall(function()
+        T.Reset(10000)
+        for k in pairs(T.seen) do T.seen[k] = -100 end
+        T.open.merchant = true
+        T.seen.repair = now
+        money = 9000; T.Changed()
+        T.open.merchant = nil
+        now = 200; T.seen.quest = 199
+        money = 9500; T.Changed()
+        local d = ns.LedgerDays(false)
+        local today = d and d[ns.Today()]
+        if not today or not today.Repairs or today.Repairs.s ~= 1000 or not today.Quests or today.Quests.e ~= 500 then error("the repair and the quest were not noted") end
+        local db = ns.db.goldLedger
+        ns.db.goldLedger = false
+        money = 9400; T.Changed()
+        ns.db.goldLedger = db
+        if today.Quests.s ~= 0 or today.Other then error("off, nothing is noted") end
+    end)
+    ns.root.goldLedger, env.GetMoney, env.GetTime = keepRoot, keepMoney, keepTime
+    if not ok then error(err) end
+end)
+try("14.5: bags, bank, mail and vendors: section order, recent searches, one glow, bind marks, fill, profession bags, Shift compare, places per character, junk list, vendor search, mail summary, every character", function()
+    local function same(a, b) return table.concat(a, ",") == table.concat(b, ",") end
+    -- 142: dragged order
+    if not same(ns.BagSectionApplyOrder({ "A", "B", "C", "D" }, { "C", "A" }), { "C", "B", "A", "D" }) then error("a kept order: the placed sections swap among their places") end
+    if not same(ns.BagSectionApplyOrder({ "A", "B" }, nil), { "A", "B" }) then error("no kept order: the usual one") end
+    if not same(ns.BagSectionMove({ "A", "B", "C" }, nil, "C", "A"), { "C", "A", "B" }) then error("moved up: above the one dropped on") end
+    if not same(ns.BagSectionMove({ "A", "B", "C" }, { "Old" }, "A", "C"), { "B", "C", "A", "Old" }) then error("moved down: below it, and kept names stay") end
+    -- 145: recent searches
+    local r = ns.BagRememberSearch({}, "cloth")
+    r = ns.BagRememberSearch(r, "Ore"); r = ns.BagRememberSearch(r, "CLOTH"); r = ns.BagRememberSearch(r, "a")
+    if not same(r, { "CLOTH", "Ore" }) then error("recent searches: newest first, once each, two letters at least: " .. table.concat(r, ",")) end
+    for i = 1, 9 do r = ns.BagRememberSearch(r, "word" .. i) end
+    if #r ~= 6 then error("recent searches: six at most") end
+    -- 144: a new item glows once
+    local seen = {}
+    if not ns.BagNewGlowWanted(seen, "0:1", 5, true) then error("a new item glows") end
+    if ns.BagNewGlowWanted(seen, "0:1", 5, true) then error("only once") end
+    if not ns.BagNewGlowWanted(seen, "0:1", 6, true) then error("another new item in that slot glows") end
+    ns.BagNewGlowWanted(seen, "0:1", 6, false)
+    if seen["0:1"] ~= nil then error("no longer new: forgotten") end
+    -- 151: bind marks
+    if ns.BagBindKind(7, true, 15) ~= "account" or ns.BagBindKind(9, false, 4) ~= "warbound" or ns.BagBindKind(9, true, 4) ~= "soul"
+        or ns.BagBindKind(1, true, 2) ~= "soul" or ns.BagBindKind(1, true, 0) ~= nil or ns.BagBindKind(2, false, 2) ~= nil then
+        error("bind kinds") end
+    -- 143: the game's quest flag and crafting reagents
+    if ns.BagAutoSection({ isQuestItem = true }) ~= "Quest" or ns.BagAutoSection({ questID = 12 }) ~= "Quest"
+        or ns.BagAutoSection(nil, true) ~= "Trade Goods" or ns.BagAutoSection({ isQuestItem = false }, false) ~= nil then error("quest and reagent sections") end
+    -- 150, 154: how full, profession bags
+    local f, st = ns.BagFill(16, 0)
+    if f ~= 1 or st ~= "full" then error("a full bag") end
+    if select(2, ns.BagFill(20, 2)) ~= "high" or select(2, ns.BagFill(10, 5)) ~= "ok" or select(2, ns.BagFill(0, 0)) ~= "none" then error("fill states") end
+    if not tostring(ns.BagFamilyIcon(0x20)):find("Herbalism", 1, true) or ns.BagFamilyIcon(0) ~= nil then error("a herb bag's icon") end
+    local sb = env.CreateFrame("Button", nil, env.UIParent)
+    ns:BagSlotFill(sb, 16, 4, 0x400)
+    if rawget(sb, "suiFillState") ~= "ok" or rawget(sb, "suiUsed") ~= 12 or not rawget(sb, "suiFamily") then error("a bag slot's fill and trade icon") end
+    -- 152: Shift compares
+    local keep = { env.IsModifiedClick, env.GetCVarBool, env.GameTooltip_ShowCompareItem, env.GameTooltip_HideShoppingTooltips }
+    local shown, hid, shift = 0, 0, true
+    local owner = {}
+    local tip = { IsShown = function() return true end, IsOwned = function(_, o) return o == owner end }
+    env.IsModifiedClick = function() return shift end
+    env.GetCVarBool = function() return false end
+    env.GameTooltip_ShowCompareItem = function() shown = shown + 1 end
+    env.GameTooltip_HideShoppingTooltips = function() hid = hid + 1 end
+    local a = ns:TipCompare(owner, tip)
+    shift = false
+    local b2 = ns:TipCompareNow(tip)
+    env.IsModifiedClick, env.GetCVarBool, env.GameTooltip_ShowCompareItem, env.GameTooltip_HideShoppingTooltips = keep[1], keep[2], keep[3], keep[4]
+    if a ~= "compare" or shown ~= 1 or b2 ~= "plain" or hid ~= 1 then error("Shift compares, letting go hides: " .. tostring(a) .. " " .. tostring(b2)) end
+    -- 155: places per character
+    local keepPlaces, keepOn, keepLock = ns.root.bagPlaces, ns.db.bagPlacePerChar, env.InCombatLockdown
+    ns.root.bagPlaces, ns.db.bagPlacePerChar = nil, true
+    env.InCombatLockdown = function() return false end
+    local put = {}
+    local from = { GetPoint = function() return "TOPLEFT", nil, "TOPLEFT", 10, -20 end, GetScale = function() return 1.2 end }
+    local to = { ClearAllPoints = function() end, SetPoint = function(_, ...) put.point = { ... } end, SetScale = function(_, s) put.scale = s end }
+    local saved = ns:BagPlaceSave(from, "bags")
+    local back = ns:BagPlaceRestore(to, "bags")
+    local mine = ns.root.bagPlaces and ns.root.bagPlaces[ns:CharKey()]
+    ns.root.bagPlaces, ns.db.bagPlacePerChar, env.InCombatLockdown = keepPlaces, keepOn, keepLock
+    if not (saved and back and mine and put.point and put.point[1] == "TOPLEFT" and put.point[4] == 10 and put.scale == 1.2) then error("the bag window's place for this character") end
+    if ns.BagPlaceValid({ "TOPLEFT", "TOPLEFT", 1, 2, 9 }) then error("a size out of range is not kept") end
+    -- 141: the tab's cost, never bought by us
+    if ns.BankTabCost() ~= 25000 then error("the next bank tab's cost") end
+    -- 153: the junk list's total
+    local total, n = ns.JunkTotal({ { id = 1, price = 10, count = 3 }, { id = 2, price = 5 } }, { [2] = true })
+    if total ~= 30 or n ~= 1 then error("the junk list leaves out what is kept this visit") end
+    -- 148: vendor search
+    if not ns.MerchantMatches("Linen Cloth", "cloth") or ns.MerchantMatches("Copper Ore", "cloth") or not ns.MerchantMatches(nil, "") then error("vendor search") end
+    -- 147: what the mail brought
+    local line = ns.MailCollectSummary(100, 100, { [1] = 5 }, { [1] = 25, [2] = 3 }, { [1] = "Linen Cloth", [2] = "Copper Ore" })
+    if type(line) ~= "string" or not line:find("Linen Cloth x20", 1, true) or not line:find("Copper Ore x3", 1, true) then error("the mail summary: " .. tostring(line)) end
+    if ns.MailCollectSummary(5, 5, { [1] = 2 }, { [1] = 2 }, {}) ~= nil then error("nothing came: no line") end
+    -- 146: what the mail rules would send
+    local p = ns.MailRulesPreview({ { to = "Mytailor", whats = { "cloth" } } }, function() return { { 0, 1 }, { 0, 2 } } end,
+        function(bag, slot) return "Linen Cloth", slot * 10 end)
+    if #p ~= 1 or p[1].to ~= "Mytailor" or p[1].items[1][2] ~= 30 or p[1].letters ~= 1 then error("the mail rules preview") end
+    -- 149: every character's bags at once
+    local secs = ns.StorageEveryone({ ["A - R"] = { bags = { { "x", 1 } } }, ["B - R"] = { bags = {} }, ["C - R"] = { bags = { { "y", 2 } } } }, {}, "bags", "C - R")
+    if #secs ~= 2 or secs[1].title ~= "C - R" then error("every character: one section each with something, you first") end
+end)
 try("14.5: where your gold went: the ledger's kinds, days kept, totals, sales split from mail, and the recorder", function()
     if type(ns.LedgerKind) ~= "function" then error("no ledger") end
     local K = ns.LedgerKind

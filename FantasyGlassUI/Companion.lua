@@ -977,6 +977,7 @@ function ns.MailJobs(rules, db, targets, me)
     return jobs
 end
 local function Jobs() return ns.MailJobs(MailRules(), ns.db, ns.MailTargets(), UnitName("player")) end
+ns.MailRuleJobs, ns.MailRuleItems = Jobs, ItemsFor             -- (14.5) for the preview in the button's tooltip (BagShopMail.lua)
 local sending
 local function SendNext()
     if not sending or InCombatLockdown() then sending = nil; return end
@@ -1014,7 +1015,9 @@ do
             local want = ns.db.mailButton ~= false and #Jobs() > 0
             if want and not ns.mailRuleButton then
                 local b = ns:CreateButton(MailFrame, "Send by my rules", 140, 22, function() ns:SendByMailRules() end)
-                ns:ButtonTip(b, "Send the items your mail rules name to the characters they name. /fgui mailrules to change them.")
+                ns:ButtonTip(b, function()                -- (14.5) with what would go to whom, now
+                    return ns.MailRulesPreviewTip and ns:MailRulesPreviewTip() or ns:Tr("Send the items your mail rules name to the characters they name. /fgui mailrules to change them.")
+                end)
                 b:SetPoint("BOTTOMRIGHT", MailFrame, "TOPRIGHT", 0, 28)    -- (above the Collect gold / Open all row, not on it)
                 ns.mailRuleButton = b
             end

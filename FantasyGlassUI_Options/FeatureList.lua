@@ -298,6 +298,9 @@ local groups = {
         { "bagJunkIcon",    "Bags: coin on junk" },
         { "bagCombatUse",   "Bags: use items in combat" },
         { "bagSetMark",     "Bags: mark gear set items" },
+        { "bagBindMarks",   "Bags: mark account-bound items" },
+        { "bagSoulboundMark", "Bags: mark soulbound gear" },
+        { "bagPlacePerChar", "Bags: each character's own window places" },
         { "lootLog",        "Loot log" },
         { "profCooldowns", "Profession cooldowns" },
         { "skillUps",      "Profession leveling helper (Skill-ups)" },
@@ -313,6 +316,8 @@ local groups = {
         { "autoSell",       "Auto-sell gray items" },
         { "sellProtect",    "Keep quest and valuable greys" },
         { "sellPlan",       "Vendors: Sell plan button" },
+        { "merchantSearch", "Vendors: search box" },
+        { "junkReview",     "Sell junk: show the list first" },
         { "autoRepair",     "Auto-repair" },
         { "repairGuild",    "Repair from guild funds first" },
         { "vendorSummary",  "Vendors: one-line summary" },
@@ -509,6 +514,9 @@ local DESC = {
     tipCombatHide = "Puts player tooltips away while you are fighting, so they don't cover the fight. Hold Shift to see one anyway.",
     inspectLevels = "On the inspect window, shows the item level of each piece the other player wears and their average, like your own character window.",
     questSounds   = "A chime when one of a quest's objectives is finished, and the quest-complete sound when the whole quest is ready to hand in.",
+    bagBindMarks  = "Items bound to your account say \"BoA\" in the bag window, and those that stay account-wide until you wear them say \"WuE\".",
+    bagSoulboundMark = "Gear already bound to you says \"SB\" in the bag window. Off unless you choose it: most of what you carry is.",
+    bagPlacePerChar = "Each character keeps where its bag and bank windows sit, and their size, even when your characters share one settings profile.",
     bagJunkIcon   = "Puts a small coin on every item in the bag window that \"Sell junk\" would sell: gray items and anything on your always-sell list, less your never-sell list.",
     moveWindows   = "Drag the character window, spellbook, vendor, mailbox and the game's other windows by any empty part of them; each opens where you left it. \"Reset window positions\" in Layout and profiles puts them all back. Protected windows cannot be moved during combat.",
     rareAlert     = "Tells you once, with a sound, when the game marks a rare creature, treasure or event on your minimap.",
@@ -767,6 +775,8 @@ local DESC = {
     quests        = "A banner when a quest is accepted or completed, and a hint at the best-selling reward.",
     autoQuest     = "Accepts and turns in quests for you without asking.",
     autoSell      = "Sells gray items whenever you open a vendor.",
+    junkReview    = "At a vendor, the junk that would be sold is listed first, once a visit, with what it brings in. Click a line to keep that item this time, right-click to never sell it, then Sell. The bag window's Sell junk button shows the list too. With this on, Auto-sell asks instead of selling.",
+    merchantSearch = "A search box above the vendor's window. What does not match is dimmed, for sale or on the buy-back page, and it says how many more matches the other pages hold.",
     autoRepair    = "Repairs your gear whenever you open a vendor that can.",
     vendorSummary = "When you close a vendor, one line in chat says what the visit came to: what you sold, bought and repaired, and the total. It takes the place of the junk seller's and auto-repair's own lines.",
     mailTools     = "Buttons at the mailbox to collect all gold or open everything. Beside the inbox, what is waiting, sorted: sales, each expired auction with why it did not sell, won auctions, letters from players and cash on delivery, with the game's Open All button ringed.",
@@ -796,6 +806,7 @@ local NO_PRESET = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildR
                     barHotkeys = true, barMacroNames = true, barButtonStates = true, barReadyFlash = true, barTextPlates = true, ufForecast = true, quietErrors = true, snapPanels = true, chatNameSound = true,
                     repFollow = true, gossipOne = true, repairGuild = true, clock12 = true, clockServer = true, tooltipIDs = true,
                     autoInvite = true, fastLoot = true, deleteFill = true, skipCinematics = true, bagCombatUse = true,
+                    junkReview = true, bagSoulboundMark = true,          -- (14.5: a list that pops up, a mark on most gear: your choice only)
                     autoStand = true, autoDismount = true, autoRes = true, autoSummon = true, autoGreed = true, chatEditTop = true, chatButtons = true,
                     setsFollowSpec = true, whisperInvite = true, whisperInviteAll = true, declineDuels = true, meterAuto = true,
                     lootBindSolo = true, autoRoleCheck = true, combatAlert = true,
@@ -865,6 +876,7 @@ local NEEDS = {
     plateHealthPlate = "nameplates", plateCastImportant = "plateExtras",
     minimapZoneLevels = "minimap",   -- (14.5)
     bagSecMats = "bagWindow", bagSecConsumables = "bagWindow", bagSecRecipes = "bagWindow",
+    bagBindMarks = "bagWindow", bagSoulboundMark = "bagWindow", bagPlacePerChar = "bagWindow",      -- (14.5)
 }
 ns.featureNeeds = NEEDS
 function ns:FeatureHidden(key) return (ns.aurasLocked and LOCKED_HIDE[key]) and true or false end
@@ -1024,6 +1036,7 @@ local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRan
                   pixelPerfect = true, minimapRound = true, minimapDiamond = true, starcutFramesOnly = true, starcutOrnaments = true, starcutMotion = true, starcutGems = true, starcutFacetLight = true, starcutGemsMore = true, starcutRaceArt = true, starcutBadges = true, starcutThreatRing = true, starcutGlowAccent = true, starcutCalmFights = true, glassFrost = true, themeMotion = true, themeFonts = true, themeNumbers = true, themeQuality = true, nightMode = true, colorblindAccent = true, themeOfWeek = true, barButtonStates = true, barReadyFlash = true, barTextPlates = true, ufForecast = true, starcutAuras = true, frameBadges = true, plateMarks = true, holidayJobs = true, speakAlerts = true, questRewards = true, themeByPlace = true, themeDetails = true, secondAccent = true, headerLift = true, combatLogDungeons = true, bagSetMark = true, auraFilter = true, recentMates = true, groupNotices = true, barHotkeys = true, barMacroNames = true, clock12 = true, clockServer = true, snapPanels = true, bagBoE = true, bagJunkIcon = true, speechNotes = true, starcutControls = true, starcutMinimap = true,
                   tooltipIDs = true, tipHeader = true, tooltipExtras = true, itemCounts = true, repairGuild = true, chatNameSound = true, plateHealth = true,
                   powerText = true, infobarExtras = true, autoSell = true, autoRepair = true,
+                  bagBindMarks = true, bagSoulboundMark = true, bagPlacePerChar = true, junkReview = true,     -- (14.5)
                   tweakCamera = true, tweakErrorVoice = true, tweakBgSound = true, tweakScreenshot = true,
                   tweakAutoLoot = true, tweakLootMouse = true, tweakSelfCast = true, tweakPlateRange = true, tweakPlateStack = true, tweakPlateTarget = true, tweakPlateDim = true, tweakCameraFollow = true, tweakWeather = true, tweakBgFps = true, tweakTutorials = true, tweakProfanity = true, tweakMusic = true, tweakAmbience = true, tweakDeathGrey = true, tweakGlow = true,
                   meterAuto = true, whisperInviteAll = true, minimapPlanner = true, minimapGold = true, goldAuctionPanel = true, chatButtons = true,

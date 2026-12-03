@@ -160,6 +160,12 @@ local function Dot(i)
                 if not (ok and type(text) == "string") then return end
                 GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
                 GameTooltip:AddLine(ns:AccentHex() .. format("%d. %s", tonumber(self.n) or 0, text) .. "|r", 1, 1, 1, true)
+                local warn = ns.PlannerDangerText and ns.PlannerDangerText(self.step.danger)   -- (14.5: danger on the route)
+                if warn then
+                    local okS, r, g, b = pcall(ns.Signal, ns, "warn")
+                    if not (okS and type(r) == "number") then r, g, b = 1, 0.6, 0.2 end
+                    GameTooltip:AddLine(format(ns:Tr("Careful: %s"), warn), r, g, b, true)
+                end
                 GameTooltip:Show()
             end)
             d:SetScript("OnLeave", function() GameTooltip:Hide() end)
