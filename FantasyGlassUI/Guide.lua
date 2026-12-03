@@ -1487,6 +1487,9 @@ end
 -- stays put); the footer's buttons are at least 24 x 22, larger with "Bigger controls".
 local PANEL_W, FOOTER_H = 280, 22
 local LINE_KEYS = { "skipped", "talent", "riding", "rep", "moved", "classq", "advice", "extra" }
+-- (14.5) In a fight the panel is one line, its step (guideCompactCombat): the rest comes back when the fight ends.
+local fighting = false
+function ns.GuideCompactNow() return fighting and not (type(ns.db) == "table" and ns.db.guideCompactCombat == false) end
 local UNKNOWN_KIND = { "-", { 0.8, 0.8, 0.8 }, "Note" }     -- (a step kind this version does not know: a saved guide from a newer one)
 local function KindOf(step) return ns.guideKinds[step.kind] or UNKNOWN_KIND end
 local function FontScale() return math.max(0.7, math.min(1.5, tonumber(ns.fontScale) or 1)) end
@@ -1575,12 +1578,13 @@ local function Layout()
     local W, s, big = PanelWidth(), FontScale(), Big()
     if W ~= panel.drawnWidth then panel.drawnWidth = W; panel:SetWidth(W) end
     local inner = W - 22
+    local compact = panel.compact                          -- (14.5) one line in a fight: no title, bar or footer
     panel.title:SetWidth(W - 64)
-    local y = -8 - TextHeight(panel.title, 12) - 3
+    local y = compact and -6 or (-8 - TextHeight(panel.title, 12) - 3)
     panel.bar:ClearAllPoints()
     panel.bar:SetPoint("TOPLEFT", 10, y)
     panel.bar:SetPoint("TOPRIGHT", -10, y)
-    y = y - 3 - 6
+    if not compact then y = y - 3 - 6 end
     local bw = math.ceil(20 * s)
     panel.badge:SetWidth(bw)
     panel.badge:ClearAllPoints()
@@ -1621,7 +1625,8 @@ local function Layout()
         end
     end
     local bh = Footer()
-    local h = math.ceil(-y + 6 + bh + 6)
+    if compact then panel.hover:SetAllPoints(panel) end     -- (no footer to keep clear of)
+    local h = compact and math.ceil(-y + 4) or math.ceil(-y + 6 + bh + 6)
     if h ~= panel.drawnHeight then panel.drawnHeight = h; panel:SetHeight(h) end   -- (only when it changes: a resize redraws the frame)
 end
 -- The whole of what the panel says, in a tooltip: a line cut short on the panel is read here.
@@ -1668,31 +1673,40 @@ Draw = function()
         panel[key]:SetShown(texts[key] ~= nil)
         panel.lineShown[key] = texts[key] ~= nil
     end
-    panel.talentButton:SetShown(texts.talent ~= nil)
+    local compact = ns.GuideCompactNow() and steps[at] ~= nil   -- (14.5) a fight: the step line only
+    panel.compact = compact
+    if compact then
+        panel.lineShown = {}
+        for _, key in ipairs(LINE_KEYS) do panel[key]:Hide() end
+    end
+    panel.title:SetShown(not compact)
+    panel.count:SetShown(not compact)
+    for _, b in ipairs({ panel.back, panel.skip, panel.list }) do b:SetShown(not compact) end
+    panel.talentButton:SetShown(texts.talent ~= nil and not compact)
     panel.count:SetText(math.min(at, #steps) .. "/" .. #steps)
     local step = steps[at]
     if panel.stepButton then                        -- (it takes the mouse only while a planned step with a menu is shown)
         panel.stepButton:SetShown(planned and type(step) == "table" and (type(step.quest) == "number" or HasEntries(stepActions, step)))
     end
-    panel.moreShown = OnTrip(st) or HasEntries(panelActions, step, not planned)   -- (the panel's menu: some entry is there; another guide: those for
+    panel.moreShown = not compact and (OnTrip(st) or HasEntries(panelActions, step, not planned))   -- (the panel's menu: some entry is there; another guide: those for
                                                                                    --  any guide; a trip: Stop this trip)
     panel.more:SetShown(panel.moreShown)
-    panel.plannerShown = true                                       -- (the route planner's own window)
+    panel.plannerShown = not compact                                -- (the route planner's own window)
     panel.planner:SetShown(panel.plannerShown)
-    if panel.ridingButton then panel.ridingButton:SetShown(texts.riding ~= nil) end   -- (the riding line: a click saves for it)
+    if panel.ridingButton then panel.ridingButton:SetShown(texts.riding ~= nil and not compact) end   -- (the riding line: a click saves for it)
     local nowText, progress
     if step then
         local kind = KindOf(step)
         panel.badge:SetText(kind[1])
         panel.badge:SetTextColor(BadgeColor(kind[2]))
         nowText = ns.GuideStepText(step, guide)
-        progress = step.kind == "do" and Progress(step) or nil        -- (the log's count of a quest you are doing, a line of its own)
+        progress = step.kind == "do" and not compact and Progress(step) or nil   -- (the log's count of a quest you are doing, a line of its own)
         if progress then nowText = nowText .. "\n" .. progress end
     else
         panel.badge:SetText("")
         nowText = EndText(st)
     end
-    if panel.now.SetMaxLines then panel.now:SetMaxLines(progress and 4 or 2) end   -- (two for the step, two for its count)
+    if panel.now.SetMaxLines then panel.now:SetMaxLines(compact and 1 or progress and 4 or 2) end   -- (two for the step, two for its count)
     panel.now:SetText(nowText)
     local tip = { tostring(Title(st, guide)), nowText }
     panel.laterShown = {}
@@ -1700,6 +1714,7 @@ Draw = function()
         local nextStep = steps[at + i]
         local text = nextStep and (KindOf(nextStep)[1] .. "  " .. ns.GuideStepText(nextStep, guide)) or ""
         if nextStep and type(st.skipped) == "table" and st.skipped[at + i] then text = ns:ToneHex("faint") .. text .. "  (" .. ns:Tr("skipped") .. ")|r" end   -- (fainter, and said)
+        if compact then text = "" end
         panel.later[i]:SetText(text)
         panel.laterShown[i] = text ~= ""
         if text ~= "" then tip[#tip + 1] = text end
@@ -1708,9 +1723,9 @@ Draw = function()
     panel.tipLines = tip
     panel.bar:SetMinMaxValues(0, math.max(1, #steps))
     panel.bar:SetValue(math.min(at - 1, #steps))
-    panel.bar:SetShown(not planned)                 -- (a plan starts again at 1 with each replan: its bar would never move on)
+    panel.bar:SetShown(not planned and not compact) -- (a plan starts again at 1 with each replan: its bar would never move on)
     -- (placed again only when something that moves a line changed: the width, the lettering, a text, a line shown)
-    local sig = { PanelWidth(), FontScale(), Big(), tostring(panel.moreShown), tostring(panel.plannerShown), tostring(panel.againW), tostring(panel.listW), tostring(panel.againSetW) }
+    local sig = { PanelWidth(), FontScale(), Big(), tostring(compact), tostring(panel.moreShown), tostring(panel.plannerShown), tostring(panel.againW), tostring(panel.listW), tostring(panel.againSetW) }
     for _, t in ipairs(tip) do sig[#sig + 1] = t end
     for _, key in ipairs(LINE_KEYS) do sig[#sig + 1] = texts[key] and key or "-" end
     sig = table.concat(sig, "\1")
@@ -1719,7 +1734,7 @@ Draw = function()
         panel.layoutSig = sig
         Layout()
     end
-    panel.again:SetShown(planned and ns.PlannerReplan ~= nil and panel.againFits ~= false)   -- (Plan again: only while following the plan)
+    panel.again:SetShown(planned and ns.PlannerReplan ~= nil and panel.againFits ~= false and not compact)   -- (Plan again: only while following the plan)
 end
 -- (the lettering or the theme changed: the buttons measured again, the fill's strength, every line placed again)
 local function Restyle()
@@ -1732,6 +1747,16 @@ local function Restyle()
     if panel:IsShown() then Draw() end
 end
 ns:OnTheme(function() pcall(Restyle) end)
+-- (14.5) A fight begins or ends: the panel one line, or whole again (guideCompactCombat). Our own frame, never protected.
+do
+    local ev = CreateFrame("Frame")
+    pcall(ev.RegisterEvent, ev, "PLAYER_REGEN_DISABLED")
+    pcall(ev.RegisterEvent, ev, "PLAYER_REGEN_ENABLED")
+    ev:SetScript("OnEvent", ns:Guard("Guide compact", function(_, event)
+        fighting = event == "PLAYER_REGEN_DISABLED"
+        if panel and panel:IsShown() and (fighting or panel.compact) then Draw() end
+    end))
+end
 -- A saved place from before the panel grew downward (its middle, or the screen's right edge), made a top-left one
 -- where its top edge is now; so is the place a drag in move mode leaves (the middle), so lines added below never
 -- move its top.

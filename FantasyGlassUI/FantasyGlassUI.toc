@@ -137,6 +137,7 @@ Journey.lua
 ThemeRules.lua
 ThemeReason.lua
 Insight.lua
+PlannerRoute2Main.lua
 Gallery.lua
 Alerts.lua
 ToolRegistry.lua

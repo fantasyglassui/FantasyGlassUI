@@ -37487,6 +37487,85 @@ try("14.0: Tools › Commands: the directory in the settings window, favorites f
     restore()
     if not ok then error(err) end
 end)
+try("14.5: route B: warnings before an escort, a timed or a PvP quest; bags before a long run; PvP quests left out; a far resurrection; the session line; zone ranges; muted zones; one line in a fight", function()
+    LoadFolderFiles("FantasyGlassUI_Planner")
+    -- the warning: the first escort, timed or PvP accept among the step you are on and the next two
+    local steps = { { kind = "do", quest = 1 }, { kind = "accept", quest = 219, title = "Missing In Action" }, { kind = "accept", quest = 7 } }
+    local function No() return false end
+    local w = ns.PlannerRoute2Warning(steps, 1, function() return nil end, function(q) return q == 219 end, No)
+    if type(w) ~= "string" or not w:find("Missing In Action", 1, true) then error("an escort is warned of: " .. tostring(w)) end
+    w = ns.PlannerRoute2Warning(steps, 1, function(q) return q == 7 and 900 or nil end, No, No)
+    if type(w) ~= "string" or not w:find("15", 1, true) then error("a timed quest says its minutes: " .. tostring(w)) end
+    if ns.PlannerRoute2Warning(steps, 1, function() return nil end, No, function(q) return q == 7 end) == nil then error("a PvP quest is warned of") end
+    if ns.PlannerRoute2Warning(steps, 1, function() return nil end, No, No) ~= nil then error("nothing to warn of: no line") end
+    if ns.PlannerRoute2Warning({ {}, {}, {}, { kind = "accept", quest = 219 } }, 1, nil, function() return true end, No) ~= nil then error("only the next two steps") end
+    -- bags: a long run (4 quests before a vendor), 4 to 8 free, the junk worth most named first
+    local run = { { kind = "do" }, { kind = "do" }, { kind = "note" }, { kind = "do" }, { kind = "do" }, { kind = "vendor" }, { kind = "do" } }
+    if ns.PlannerRoute2RunLength(run, 1) ~= 4 then error("the run stops at the vendor: " .. tostring(ns.PlannerRoute2RunLength(run, 1))) end
+    local junk = { { name = "Broken Fang", count = 4, value = 40 }, { name = "Torn Pelt", count = 1, value = 9 } }
+    local line = ns.PlannerRoute2BagLine(6, 4, junk)
+    if type(line) ~= "string" or not line:find("Broken Fang x4, Torn Pelt", 1, true) then error("the bag line: " .. tostring(line)) end
+    if ns.PlannerRoute2BagLine(12, 4, junk) or ns.PlannerRoute2BagLine(3, 4, junk) or ns.PlannerRoute2BagLine(6, 3, junk) then error("room, the vendor's job, or a short run: no line") end
+    if not ns.PlannerRoute2BagLine(5, 6, {}) then error("no junk: still a line") end
+    -- PvP quests: left out unless allowed or flagged already; a kept one is remembered for the warning
+    if ns.PlannerRoute2PvPKeep({ id = 501, pvp = true }, false, true) ~= false then error("a PvP quest is left out") end
+    if ns.PlannerRoute2PvPKeep({ id = 502, pvp = true }, true, true) ~= true or not ns.plannerRoute2PvP[502] then error("flagged already: kept and remembered") end
+    if ns.PlannerRoute2PvPKeep({ id = 503, pvp = true }, false, false) ~= true then error("allowed: kept") end
+    if ns.PlannerRoute2PvPKeep({ id = 504 }, false, true) ~= true then error("not a PvP quest: kept") end
+    local hooked = false
+    for _, h in ipairs(ns.PlannerHookList("candidate")) do if h.key == "route2PvP" then hooked = true end end
+    if not hooked then error("the candidate hook is in") end
+    -- a resurrection far from where you died plans again; near, or a place that can't be placed, does not
+    local realPos = ns.PlannerWorldPos
+    ns.PlannerWorldPos = function(map, x, y) if map == 0 then return nil end return map, x * 10, y * 10 end
+    local okF, errF = pcall(function()
+        if not ns.PlannerRoute2FarFrom({ map = 1, x = 10, y = 10 }, { map = 1, x = 40, y = 10 }) then error("300 yards: far") end
+        if ns.PlannerRoute2FarFrom({ map = 1, x = 10, y = 10 }, { map = 1, x = 12, y = 10 }) then error("20 yards: near") end
+        if not ns.PlannerRoute2FarFrom({ map = 1, x = 10, y = 10 }, { map = 2, x = 10, y = 10 }) then error("another continent: far") end
+        if ns.PlannerRoute2FarFrom({ map = 0, x = 10, y = 10 }, { map = 1, x = 90, y = 90 }) then error("unplaced: not far") end
+    end)
+    ns.PlannerWorldPos = realPos
+    if not okF then error(errF) end
+    -- the session line
+    if ns.PlannerRoute2SummaryText({ start = 0, quests = 0, levels = 0, money = 0 }, 60, 0, 0) ~= nil then error("nothing done: no line") end
+    local s = ns.PlannerRoute2SummaryText({ start = 100, quests = 12, levels = 2, money = 500 }, 100 + 3900, 1500, 30)
+    if type(s) ~= "string" or not (s:find("1h 05m", 1, true) and s:find("+2", 1, true) and s:find("12", 1, true) and s:find("30", 1, true)) then error("the session line: " .. tostring(s)) end
+    local lines = ns.PlannerRoute2SessionLines()
+    if type(lines) ~= "table" or #lines < 1 or lines[#lines].right ~= tostring(ns.route2Session.steps or 0) then error("the session page ends with the steps") end
+    -- zone ranges: the words by how they suit you, and a town climbs to its zone
+    if not ns.PlannerRoute2RangeText(10, 20, 15):find(ns:Tr("(your level)"), 1, true) then error("in range") end
+    if not ns.PlannerRoute2RangeText(30, 40, 15):find(ns:Tr("(above you)"), 1, true) then error("above") end
+    if not ns.PlannerRoute2RangeText(1, 10, 25):find(ns:Tr("(below you)"), 1, true) then error("below") end
+    if ns.PlannerRoute2RangeText(0, 0, 10) ~= nil then error("no range: nil") end
+    local realMap = env.C_Map
+    env.C_Map = { GetMapInfo = function(m)
+        if m == 1453 then return { mapType = 5, parentMapID = 1429, name = "Town" } end
+        if m == 1429 then return { mapType = 3, parentMapID = 1415, name = "Elwynn Forest" } end
+        if m == 1415 then return { mapType = 2, parentMapID = 947, name = "Eastern Kingdoms" } end
+    end }
+    local z, zn = ns.PlannerRoute2Zone(1453)
+    local zc = ns.PlannerRoute2Zone(1415)
+    env.C_Map = realMap
+    if z ~= 1429 or zn ~= "Elwynn Forest" then error("a town climbs to its zone: " .. tostring(z)) end
+    if zc ~= nil then error("a continent is no zone") end
+    if ns.defaults.minimapZoneLevels ~= true or ns.defaults.guideCompactCombat ~= true or ns.defaults.plannerAvoidPvP ~= true then error("the three new defaults") end
+    -- reading aloud muted in one zone (kept for the character)
+    ns.PlannerRoute2SetMuted(1429, true)
+    if not ns.PlannerRoute2Muted(1429) or ns.PlannerRoute2Muted(1411) then error("muted in Elwynn only") end
+    ns.PlannerRoute2SetMuted(1429, false)
+    if ns.PlannerRoute2Muted(1429) then error("and back") end
+    -- one line in a fight
+    local was = ns.db.guideCompactCombat
+    fireEvent("PLAYER_REGEN_DISABLED")
+    local inFight = ns.GuideCompactNow()
+    ns.db.guideCompactCombat = false
+    local off = ns.GuideCompactNow()
+    ns.db.guideCompactCombat = was
+    fireEvent("PLAYER_REGEN_ENABLED")
+    if not inFight then error("in a fight: one line") end
+    if off then error("switched off: whole in a fight too") end
+    if ns.GuideCompactNow() then error("after the fight: whole again") end
+end)
 try("Delayed calls", function() runTimers(); fireEvent("PLAYER_ENTERING_WORLD"); runTimers() end)
 try("Preview off", function() ns:TogglePreview(true); if ns.previewing then error("preview stuck on") end end)
 fire()
