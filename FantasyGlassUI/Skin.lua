@@ -1996,13 +1996,13 @@ end
 function ns.PlayPackSound(kind)
     local file = ns.SoundPackOwn(kind)
     if not (file and PlaySoundFile) then return false end
-    local ok, played = pcall(PlaySoundFile, file, "SFX")
+    local ok, played = pcall(PlaySoundFile, file, ns.SoundPackChannel and ns.SoundPackChannel() or "SFX")     -- (14.5, idea 201: the channel chosen)
     return ok and played ~= false
 end
 function ns.UISound(kit)
     local file = ns.SoundPackFile(kit)
     if file and PlaySoundFile then
-        local ok, played = pcall(PlaySoundFile, file, "SFX")
+        local ok, played = pcall(PlaySoundFile, file, ns.SoundPackChannel and ns.SoundPackChannel() or "SFX")     -- (14.5, idea 201: the channel chosen)
         if ok and played ~= false then return end       -- (not played, a file missing: the game's own sound below)
     end
     if PlaySound and SOUNDKIT and SOUNDKIT[kit] then pcall(PlaySound, SOUNDKIT[kit]) end
@@ -4349,6 +4349,7 @@ function ns.StarcutRimWidth() return math.floor(ScNum("starcutRim", 1, 3, 1) + 0
 function ns.StarcutCut() return math.floor(ScNum("starcutCut", 6, 18, 12) / 3 + 0.5) * 3 end          -- a window's corner cut: 6, 9, 12, 15 or 18
 function ns.StarcutQuality()                                -- 3 all of it, 2 no highlights or Starcut animation, 1 lite: no glows or stars either
     local q = ns.db and ns.db.starcutQuality
+    if q == "AUTO" and ns.StarcutAutoLevel then return ns.StarcutAutoLevel() end     -- (14.5, idea 194: picked from the frame rate)
     return (q == "LOW" and 1) or (q == "MEDIUM" and 2) or 3
 end
 function ns.StarcutAnimated() return ns.StarcutQuality() == 3 and ns:Motion() end

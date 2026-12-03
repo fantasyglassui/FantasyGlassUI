@@ -431,11 +431,13 @@ local function savedOffset(v)
 end
 function ns:KeepPlace(w, key)
     if type(w) ~= "table" or not w.SetScript then return end
+    if ns.snapWindows then ns.snapWindows[w] = true end         -- (14.5, idea 202: the add-on's windows snap to each other)
     w:SetScript("OnDragStop", function(self)
         local R = ns.nextRuntime
         if R and not R.frameWritable(self, true) then return end
         self:StopMovingOrSizing()
         if R and R.inCombat() then return end
+        if ns.SnapWindowNow then pcall(ns.SnapWindowNow, ns, self) end
         local point, _, rel, x, y = self:GetPoint()
         if ns:IsSecret(point) or ns:IsSecret(rel) then return end
         x, y = savedOffset(x), savedOffset(y)

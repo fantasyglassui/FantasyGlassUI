@@ -596,7 +596,8 @@ function ns:StarcutMinimapDress(parts)
     ns:StarcutFollow(gems, function(self, on)
         ringsOn = on and true or false
         Rings()
-        self:SetShown(on and not rawget(box, "suiPanelHidden"))     -- (14.0: none under a round or diamond map)
+        self.suiOn = on and true or false                             -- (14.5, idea 185: a row under a round or diamond map, if chosen)
+        self:SetShown(on and (not rawget(box, "suiPanelHidden") or (ns.StatusGemsRowOn and ns.StatusGemsRowOn())) or false)     -- (14.0: none under a round or diamond map)
         MoreFit()
         if on then pcall(ns.StatusGemsTick, ns) end
     end, "minimap")

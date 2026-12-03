@@ -328,6 +328,12 @@ end
 function ns:CelestialRoundTick()
     local body = roundRing and roundRing.body
     if not body or not roundRing:IsShown() then return false end
+    if ns.MinimapSkyOn and not ns.MinimapSkyOn() then              -- (14.5, idea 184: the sun and moon switched off)
+        body:Hide()
+        if roundRing.spin then roundRing.spin:Stop() end
+        return false
+    end
+    body:Show()
     local day, _, angle = ns.SkyBody(ns.MinimapGameHours and ns.MinimapGameHours() or 12)
     body:SetTexture(ns.MEDIA .. (day and "sun_celestial.tga" or "moon_celestial.tga"))
     if day then body:SetVertexColor(1, 0.85, 0.5, 1) else local lt = ns.theme.light; body:SetVertexColor(lt[1], lt[2], lt[3], 1) end

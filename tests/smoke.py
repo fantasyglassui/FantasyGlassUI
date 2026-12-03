@@ -12855,7 +12855,7 @@ try("14.0: Look presets (Calm, Rich, Showcase): set, shown as active, Back resto
         local def = ns.settingRows.lookPreset
         if not (def and def.kind == "choice" and ns:SectionOfRow("lookPreset") == ns:SettingsSection("look:Themes")) then error("the Look row is on Look and themes > Themes") end
         local row = fp.rows.lookPreset
-        if not (row and #row.chips == 3 and row.back) then error("a button for each look, and Back") end
+        if not (row and #row.chips == #ns.LOOK_PRESET_ORDER and row.back) then error("a button for each look, and Back") end     -- (14.5: four looks)
         -- only the look: never accessibility, privacy or what a feature does; the feature presets leave the look alone
         for _, k in ipairs({ "reduceMotion", "stillSky", "safeFlash", "colorblind", "colorblindAccent", "nightMode", "largerText", "streamerMode",
                              "bubbleHideRaid", "starcutWhen", "starcutQuality", "starcutThreatRing", "chatBubbles", "unitFrames", "soundPack" }) do
@@ -34176,6 +34176,125 @@ try("14.0: Alerts and the Studio: one list of numbers, the sentence's checks, wh
     if not page then error("the Alerts section did not build its page") end
     if not listed then error("the saved alert is not in the page's list") end
 end)
+try("14.5: polish follow-ups (group H): bubble tab fit, typing dots, minimap sky and gems row, automatic Starcut detail, cast flash, tooltip plate", function()
+    -- 181: the name tab gives way on a short bubble: extras first, then the name cut short
+    if ns.BubbleTabFit(300, 120, 40, 28) ~= "full" then error("a wide bubble keeps the whole tab") end
+    if ns.BubbleTabFit(80, 120, 30, 28) ~= "name" then error("a short bubble drops the extras") end
+    local w = ns.BubbleTabFit(60, 120, 50, 28)
+    if type(w) ~= "number" or w < 36 or w > 60 then error("then the name is cut: " .. tostring(w)) end
+    if ns.BubbleTabFit(nil, 120, 50, 28) ~= "full" then error("an unknown width changes nothing") end
+    -- 182: typing dots, only for the party, never a command, never the words
+    if ns.defaults.bubbleTyping ~= false then error("typing dots are off as they come (the owner's choice)") end
+    local m, on = ns.TypingMessage("PARTY", "hello", false)
+    if m ~= "T:1" or on ~= true then error("typing to the party") end
+    if ns.TypingMessage("SAY", "hello", false) ~= nil or ns.TypingMessage("PARTY", "/dance", false) ~= nil then error("say and commands send nothing") end
+    if ns.TypingMessage("PARTY", "", true) ~= "T:0" or ns.TypingMessage("PARTY", "   ", false) ~= nil then error("stopping, once") end
+    if ns.TypingHeard("T:1") ~= true or ns.TypingHeard("T:0") ~= false or ns.TypingHeard("V:1.0.0") ~= nil then error("what is heard") end
+    local roster = { { unit = "party1", name = "Bob", realm = "Elsewhere" }, { unit = "party2", name = "Ann" } }
+    if ns.TypingUnitFor("Bob-Elsewhere", roster) ~= "party1" or ns.TypingUnitFor("Ann-Home", roster) ~= "party2" or ns.TypingUnitFor("Zed", roster) ~= nil then error("the sender's party unit") end
+    -- 184, 185: the minimap's sun and moon switch, the gems' row
+    local keepSky, keepRow = ns.db.minimapSky, ns.db.minimapGemsRow
+    ns.db.minimapSky = false; local skyOff = ns.MinimapSkyOn()
+    ns.db.minimapSky = nil; local skyOn = ns.MinimapSkyOn()
+    ns.db.minimapGemsRow = true; local rowOn = ns.StatusGemsRowOn()
+    ns.db.minimapSky, ns.db.minimapGemsRow = keepSky, keepRow
+    if skyOff ~= false or skyOn ~= true or rowOn ~= true then error("the minimap switches") end
+    pcall(ns.ApplyMinimapSky, ns); pcall(ns.ApplyStatusGemsRow, ns)
+    -- 194: automatic detail steps down after slow readings, up after fast ones, one step at a time
+    if ns.StarcutAutoNext(3, 30) ~= 2 or ns.StarcutAutoNext(3, 50) ~= 3 or ns.StarcutAutoNext(2, 70) ~= 3 or ns.StarcutAutoNext(2, 20) ~= 1 or ns.StarcutAutoNext(1, 50) ~= 2 then error("the marks") end
+    local A = ns.starcutAuto
+    local keepA = { A.level, A.slow, A.fast }
+    A.level, A.slow, A.fast = 3, 0, 0
+    local l1, c1 = ns:StarcutAutoRead(20, 30)
+    local l2, c2 = ns:StarcutAutoRead(20, 30)
+    local bgL, bgC = ns:StarcutAutoRead(30, 30)
+    A.level, A.slow, A.fast = keepA[1], keepA[2], keepA[3]
+    if l1 ~= 3 or c1 or l2 ~= 2 or not c2 or bgC then error("two slow readings for a step, background readings passed over") end
+    local keepQ = ns.db.starcutQuality
+    ns.db.starcutQuality = "AUTO"; local q = ns.StarcutQuality()
+    ns.db.starcutQuality = keepQ
+    if q ~= A.level then error("Automatic gives the level read") end
+    local has = false
+    for _, c in ipairs(ns.STARCUT_CHOICES.starcutQuality) do if c == "AUTO" then has = true end end
+    if not has then error("a pasted line may carry AUTO") end
+    -- 195: the flash softer on a pale accent
+    if ns.CastFlashAlpha(0.75, { 0.1, 0.2, 0.6 }) ~= 0.75 or ns.CastFlashAlpha(0.75, { 0.95, 0.95, 0.9 }) >= 0.5 then error("the flash on a pale accent") end
+    if ns.CastShardAlpha({ 1, 1, 1 }) >= 1 or ns.CastShardAlpha({ 0.2, 0.1, 0.1 }) ~= 1 then error("the shards") end
+    -- 196: the tooltip plate the name's width
+    if ns.TipHeadWidth(60, 250) ~= 82 or ns.TipHeadWidth(230, 250) ~= nil or ns.TipHeadWidth(nil, 250) ~= nil then error("the plate's width") end
+end)
+
+try("14.5: polish follow-ups (group H): tracker by zone, sound channel, places by screen size, window snapping, frost, picker view, retired twins", function()
+    -- 197
+    local g = ns.TrackerGroups({ { id = 1, zone = "Elwynn" }, { id = 2, zone = "Westfall" }, { id = 3, zone = "Elwynn" }, { id = 4 } })
+    if #g ~= 3 or g[1].zone ~= "Elwynn" or #g[1].ids ~= 2 or g[3].zone ~= false then error("zones in the order met, the rest last") end
+    local done, total = ns.TrackerProgress({ { text = "a", finished = true }, { text = "b" }, { text = "" } })
+    if done ~= 1 or total ~= 2 then error("objectives done") end
+    local keepClosed = ns.db.trackerZonesClosed
+    ns.db.trackerZonesClosed = {}
+    local c1 = ns:TrackerToggleZone("Elwynn")
+    local closed = ns.TrackerZoneClosed("Elwynn")
+    local c2 = ns:TrackerToggleZone("Elwynn")
+    ns.db.trackerZonesClosed = keepClosed
+    if c1 ~= true or not closed or c2 ~= false then error("a zone folds and opens") end
+    -- 201
+    local keepCh = ns.db.soundPackChannel
+    ns.db.soundPackChannel = "Ambience"; local a = ns.SoundPackChannel()
+    ns.db.soundPackChannel = "LOUD"; local b = ns.SoundPackChannel()
+    ns.db.soundPackChannel = keepCh
+    if a ~= "Ambience" or b ~= "SFX" then error("the sound channel") end
+    -- 203
+    if ns.ScreenKey(2560, 1440) ~= "2560x1440" or ns.ScreenKey(nil, 5) ~= nil then error("a screen's key") end
+    local db = { pos = { minimap = { "TOP", "TOP", 1, 2 } }, windowPos = {}, posScreen = "" }
+    if ns.SwapScreenPlaces(db, "1920x1080") or db.posScreen ~= "1920x1080" then error("a first size: the places carry over") end
+    db.pos.minimap = { "TOP", "TOP", 5, 6 }
+    if ns.SwapScreenPlaces(db, "2560x1440") then error("a new size: still the same places") end
+    db.pos.minimap = { "TOP", "TOP", 9, 9 }
+    if not ns.SwapScreenPlaces(db, "1920x1080") or db.pos.minimap[3] ~= 5 then error("back on a size: its places return") end
+    if not ns.SwapScreenPlaces(db, "2560x1440") or db.pos.minimap[3] ~= 9 then error("and the other's too") end
+    -- 202
+    if type(ns.SnapWindow) ~= "function" or type(ns.snapWindows) ~= "table" or ns.defaults.snapWindows ~= true then error("window snapping") end
+    -- 200
+    if ns.FrostSoftness(400, 300) ~= 1 or ns.FrostSoftness(100, 300) ~= 0.5 or ns.FrostSoftness(180, 500) ~= 0.75 or ns.FrostSoftness(nil, 3) ~= 1 then error("frost by size") end
+    -- 188
+    local v = ns.PickerViewSave({ family = "CELESTIAL", byColor = true, sort = "name", shade = "light" })
+    local back = ns.PickerViewLoad(v)
+    if back.family ~= "CELESTIAL" or not back.byColor or back.byMood or back.sort ~= "name" or back.shade ~= "light" then error("a view kept and given back") end
+    local quiz = ns.PickerViewLoad(ns.PickerViewSave({ family = "QUIZ", byMood = true }))
+    if quiz.family ~= nil or not quiz.byMood or quiz.sort ~= "usual" or quiz.shade ~= "any" then error("the quiz is not kept") end
+    -- 190
+    local old = next(ns.RETIRED_THEMES)
+    local name = ns.RETIRED_THEME_NAMES[old]
+    local twins = ns.RetiredTwins(name)
+    if not (twins[1] and twins[1].new == ns.RETIRED_THEMES[twins[1].old]) then error("a retired theme's name finds its twin") end
+    if #ns.RetiredTwins("") ~= 0 then error("no search, no twins") end
+end)
+
+try("14.5: polish follow-ups (group H): settings window: Minimal look, search values, what changed, pinned explanation, the rows' places", function()
+    ns:ToggleConfig("look:Themes")
+    local O = ns.optUI
+    -- 187
+    if ns.LOOK_PRESET_ORDER[1] ~= "MINIMAL" or #ns.LOOK_PRESET_ORDER ~= 4 then error("a fourth look, Minimal") end
+    if ns:LookPresetValue("MINIMAL", "headerLift") ~= false or ns:LookPresetValue("MINIMAL", "tipHeader") ~= false or ns:LookPresetValue("CALM", "headerLift") ~= true then error("Minimal is plainer than Calm") end
+    if ns:LookPresetValue("MINIMAL", "starcutQuality") ~= nil then error("Minimal leaves the detail alone") end
+    -- 204, 205
+    if O.ValueWord("chatBubbles", true) ~= ns:Tr("On") or O.ValueWord("starcutQuality", "AUTO") ~= ns:Tr("Automatic, by frame rate") or O.ValueWord("starcutHelp") ~= nil then error("values in words") end
+    if O.HitKey({ frame = { key = "chatBubbles" } }) ~= "chatBubbles" or O.HitKey({ frame = { key = "notASetting" } }) ~= nil then error("a hit's setting") end
+    local keep = ns.db.bubbleOwnBar
+    ns.db.bubbleOwnBar = not ns.defaults.bubbleOwnBar
+    local list = O.ChangedSettings()
+    ns.db.bubbleOwnBar = keep
+    local found = false
+    for _, c in ipairs(list) do if c.key == "bubbleOwnBar" then found = true end end
+    if not found then error("What changed lists a changed switch") end
+    -- 186
+    if type(O.PinExplain) ~= "function" or type(O.SectionIntro) ~= "function" then error("the pinned explanation and the Themes line") end
+    -- the rows' places
+    for _, k in ipairs({ "bubbleTyping", "minimapSky", "minimapGemsRow", "trackerZones", "trackerCompact", "snapWindows", "posPerScreen", "soundPackChannel", "settingsChanged" }) do
+        if not ns:SectionOfRow(k) then error(k .. " has no place in the settings") end
+    end
+end)
+
 try("14.0 speed: a live theme change", function()
     if type(speed.themeSwitch) ~= "number" then error("the theme change was not timed") end
     speedReport("themeSwitch", speed.themeSwitch)

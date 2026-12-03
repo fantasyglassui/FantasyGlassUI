@@ -98,6 +98,26 @@ ns:NewModule("questTracker", function()
         return b
     end
 
+    -- (14.5, idea 197) a zone's heading: click it to fold that zone
+    local zoneHeads = {}
+    local function GetZoneHead(i)
+        if zoneHeads[i] then return zoneHeads[i] end
+        local b = CreateFrame("Button", nil, tracker)
+        b:SetHeight(16)
+        b.text = b:CreateFontString(nil, "OVERLAY")
+        ns:Font(b.text, 11, true)
+        b.text:SetJustifyH("LEFT")
+        b.text:SetPoint("LEFT", b, "LEFT", 0, 0)
+        b.text:SetPoint("RIGHT", b, "RIGHT", 0, 0)
+        ns:Paint(b.text, "SetTextColor", "dim")
+        b:SetScript("OnClick", function(self) ns:TrackerToggleZone(self.zone); dirty = true end)
+        b:SetScript("OnEnter", function(self) self.text:SetAlpha(0.75) end)
+        b:SetScript("OnLeave", function(self) self.text:SetAlpha(1) end)
+        zoneHeads[i] = b
+        return b
+    end
+    ns.trackerZoneHeads = zoneHeads
+
     local function GetLine(i)
         if lines[i] then return lines[i] end
         local fs = tracker:CreateFontString(nil, "OVERLAY")
@@ -143,6 +163,7 @@ ns:NewModule("questTracker", function()
         local combat = InCombatLockdown()
         for _, t in ipairs(titles) do t:Hide() end
         for _, l in ipairs(lines) do l:Hide() end
+        for _, z in ipairs(zoneHeads) do z:Hide() end
         if itemsOK and not combat then for _, b in ipairs(items) do b:Hide() end end
 
         if collapsed or n == 0 then
@@ -150,12 +171,12 @@ ns:NewModule("questTracker", function()
             return
         end
 
-        local y, ti, li, ii = -32, 0, 0, 0
+        local y, ti, li, ii, zi = -32, 0, 0, 0, 0
         local superID = C_SuperTrack and C_SuperTrack.GetSuperTrackedQuestID and C_SuperTrack.GetSuperTrackedQuestID()
+        local byZone, compact = ns.db.trackerZones == true, ns.db.trackerCompact == true     -- (14.5, idea 197)
 
-        for i = 1, n do
-            local id = QL.GetQuestIDForQuestWatchIndex(i)
-            if id then
+        local function DrawQuest(id)
+            do
                 local logIndex = QL.GetLogIndexForQuestID and QL.GetLogIndexForQuestID(id)
                 local info = logIndex and QL.GetInfo(logIndex)
                 local complete = QL.IsComplete and QL.IsComplete(id)
@@ -193,6 +214,13 @@ ns:NewModule("questTracker", function()
                     local xp, money = ns:QuestRewards(id)
                     reward = ns.QuestRewardText(xp, money, complete)
                 end
+                -- (14.5, idea 197) compact: one line, with how many objectives are done; the one you follow keeps its lines
+                local short = compact and superID ~= id
+                local objs = QL.GetQuestObjectives(id)
+                if short and ns.TrackerProgress then
+                    local done, total = ns.TrackerProgress(objs)
+                    if total > 0 and not complete then reward = reward .. ns.WordsHex() .. format("  %d/%d", done, total) .. "|r" end
+                end
                 local gem = ""                                   -- (14.0, Starcut idea 253: a gem in the quest's difficulty color)
                 if ns.GemDifficulty then
                     local me = UnitLevel and UnitLevel("player")
@@ -207,9 +235,8 @@ ns:NewModule("questTracker", function()
                 y = y - h - 2
 
                 -- objectives
-                local objs = QL.GetQuestObjectives(id)
-                local any = false
-                for _, o in ipairs(objs or {}) do
+                local any = short                                -- (compact: none, and no "Ready to turn in" line)
+                for _, o in ipairs(short and {} or objs or {}) do
                     local text = o.text
                     if o.type == "progressbar" and GetQuestProgressBarPercent then
                         text = (text and text ~= "" and text or ns:Tr("Progress")) .. format(" %d%%", GetQuestProgressBarPercent(id) or 0)
@@ -241,6 +268,34 @@ ns:NewModule("questTracker", function()
                 y = y - 6
             end
         end
+        local entries = {}
+        for i = 1, n do
+            local id = QL.GetQuestIDForQuestWatchIndex(i)
+            if id then
+                local zone
+                if byZone and ns.QuestZoneOf then zone = ns.QuestZoneOf(QL.GetLogIndexForQuestID and QL.GetLogIndexForQuestID(id)) end
+                entries[#entries + 1] = { id = id, zone = zone }
+            end
+        end
+        local groups = (byZone and ns.TrackerGroups) and ns.TrackerGroups(entries) or { { ids = {} } }
+        if not (byZone and ns.TrackerGroups) then for _, e in ipairs(entries) do table.insert(groups[1].ids, e.id) end end
+        for _, group in ipairs(groups) do
+            local closed = false
+            if byZone then
+                local key = group.zone or "OTHER"
+                closed = ns.TrackerZoneClosed(key)
+                zi = zi + 1
+                local zh = GetZoneHead(zi)
+                zh.zone = key
+                zh:ClearAllPoints()
+                zh:SetPoint("TOPLEFT", tracker, "TOPLEFT", 8, y)
+                zh:SetWidth(W)
+                zh.text:SetText((closed and "+ " or "- ") .. (group.zone or ns:Tr("Other quests")) .. "  " .. ns.WordsHex() .. #group.ids .. "|r")
+                zh:Show()
+                y = y - 18
+            end
+            if not closed then for _, id in ipairs(group.ids) do DrawQuest(id) end end
+        end
         SetTrackerHeight(-y + 4)
     end
 
@@ -256,6 +311,7 @@ ns:NewModule("questTracker", function()
         collapsed = not collapsed
         dirty = true
     end)
+    function ns:TrackerRefresh() dirty = true end            -- (14.5: a switch on the settings window drew it again)
 
     local f = CreateFrame("Frame", nil, tracker)
     for _, e in ipairs({ "QUEST_WATCH_LIST_CHANGED", "QUEST_LOG_UPDATE", "QUEST_POI_UPDATE", "UNIT_QUEST_LOG_CHANGED",

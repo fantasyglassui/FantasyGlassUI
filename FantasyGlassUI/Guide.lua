@@ -2157,6 +2157,7 @@ function ns:GuideEdit(name)
         ns:Dress(w)
         w:EnableMouse(true); w:SetMovable(true); if w.SetClampedToScreen then w:SetClampedToScreen(true) end; w:RegisterForDrag("LeftButton")
         w:SetScript("OnDragStart", function(self) self:StartMoving() end)
+        if ns.SnapWindow then ns:SnapWindow(w) end      -- (14.5, idea 202: snaps to the add-on's other windows)
         w:SetScript("OnDragStop", function(self) self:StopMovingOrSizing() end)
         if type(UISpecialFrames) == "table" then tinsert(UISpecialFrames, "FantasyGlassUIGuideEditor") end
         w.title = ns:NewText(w, 14, "LEFT", true)

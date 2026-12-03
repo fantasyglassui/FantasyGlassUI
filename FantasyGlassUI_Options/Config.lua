@@ -113,6 +113,65 @@ function O.ChangeValue(key, v)
     if key == "theme" and ns.ThemeName and ns.themes[v] then return ns:ThemeName(v, "plain") end
     return tostring(v)
 end
+-- (14.5, ideas 204 and 205) A setting's value in words: On or Off, a choice by its name, a number, a theme by its
+-- name. `v`: the value to say (nil: the one in use). nil when there is nothing short to say.
+function O.ValueWord(key, v)
+    local def = ns.settingRows and ns.settingRows[key]
+    if type(def) == "table" and def.kind == "button" then return nil end
+    if v == nil then
+        if type(def) == "table" and type(def.get) == "function" then
+            local ok, got = pcall(def.get)
+            if ok then v = got end
+        end
+        if v == nil and ns.db then v = ns.db[key] end
+        if v == nil then v = ns.defaults[key] end
+    end
+    if type(v) == "boolean" then return ns:Tr(v and "On" or "Off") end
+    if type(def) == "table" and type(def.names) == "table" and v ~= nil and def.names[v] then return ns:Tr(def.names[v]) end
+    if type(v) == "number" then return (v == math.floor(v)) and tostring(v) or format("%.2f", v) end
+    if type(v) == "string" and v ~= "" then
+        if key == "theme" and ns.ThemeName and ns.themes[v] then return ns:ThemeName(v, "plain") end
+        return #v <= 30 and v or nil
+    end
+    return nil
+end
+-- The setting a search hit is (its key), or nil: a switch, a slider, a choice, or a row that holds one.
+function O.HitKey(hit)
+    local f = type(hit) == "table" and hit.frame
+    if type(f) ~= "table" then return nil end
+    local key = rawget(f, "key")
+    if type(key) ~= "string" then
+        local row = rawget(f, "row")
+        key = (type(row) == "table" and rawget(row, "name")) or rawget(f, "name")
+    end
+    if type(key) ~= "string" then return nil end
+    if ns.defaults[key] ~= nil or (ns.settingRows[key] and ns.settingRows[key].get) then return key end
+    return nil
+end
+-- Every setting with a row that is not as the add-on comes: { key, label, now, was }, by label. Lists, rules, designs
+-- and places (tables) are not counted.
+function O.ChangedSettings()
+    local out = {}
+    for key, d in pairs(ns.defaults) do
+        local v = ns.db[key]
+        if v ~= nil and type(v) ~= "table" and type(d) ~= "table" and v ~= d then
+            local label = O.RowLabel and O.RowLabel(key)
+            if label then out[#out + 1] = { key = key, label = ns:Tr(label), now = O.ValueWord(key, v), was = O.ValueWord(key, d) } end
+        end
+    end
+    table.sort(out, function(a, b) return a.label < b.label end)
+    return out
+end
+function O.ShowChanged()
+    local list = O.ChangedSettings()
+    local lines = {}
+    if #list == 0 then lines[1] = ns:Tr("Every setting is as Fantasy Glass UI comes.") end
+    for _, c in ipairs(list) do
+        lines[#lines + 1] = format(ns:Tr("%s: %s (as it comes: %s)"), c.label, c.now or "?", c.was or "?")
+    end
+    ns:ShowTextWindow(format(ns:Tr("What changed? %d settings"), #list), table.concat(lines, "\n"))
+    return list
+end
 function O.NoteChange(quiet)
     if watch.profile ~= ns.profile or not watch.snap then           -- (another profile: nothing to compare with)
         watch.snap, watch.profile = Snap(), ns.profile
@@ -193,6 +252,7 @@ local function Build()
     O.frame:SetMovable(true)
     O.frame:SetClampedToScreen(true)
     O.frame:RegisterForDrag("LeftButton")
+    if ns.SnapWindow then ns:SnapWindow(O.frame) end              -- (14.5, idea 202: snaps to the add-on's other windows; before the scripts take its methods)
     O.frame:SetScript("OnDragStart", O.frame.StartMoving)
     O.frame:SetScript("OnDragStop", O.frame.StopMovingOrSizing)
     ns:KeepPlace(O.frame, "Options")
@@ -963,7 +1023,9 @@ local function Build()
         for i, hit in ipairs(hits) do
             local row = Row(i)
             row.hit = hit
-            row.text:SetText(hit.label)
+            local key = O.HitKey(hit)                            -- (14.5, idea 204: the setting's value beside its name)
+            local word = key and O.ValueWord(key)
+            row.text:SetText(word and (hit.label .. "  |cff9aa4b4" .. word .. "|r") or hit.label)
             row.where:SetText(hit.commandPath and ns:Tr("Command directory") or hit.toolID and (ns:Tr("Tools").." › "..ns:Tr(hit.toolCategory)) or O.Breadcrumb(hit.section))
             row:Show()
         end
