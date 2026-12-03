@@ -15,6 +15,10 @@ local Secret = function(v) return ns:IsSecret(v) end
 -- Speaking ------------------------------------------------------------------------------
 local voice
 local function Voice()
+    if ns.TtsVoiceID and ns.db and (ns.db.speakVoice or "") ~= "" then          -- (14.5) the reading voice chosen (speakVoice)
+        local ok, id = pcall(ns.TtsVoiceID)
+        if ok and id then return id end
+    end
     if voice ~= nil then return voice end
     voice = false
     local V = C_VoiceChat

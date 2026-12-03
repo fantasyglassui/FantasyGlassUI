@@ -89,6 +89,7 @@ local function Build()
         bar.time = ns:NewText(bar, 11, "RIGHT")
         bar.time:SetPoint("RIGHT", -6, 0)
         bar.name:SetPoint("RIGHT", bar.time, "LEFT", -6, 0)
+        if ns.FillWords then ns.FillWords(bar, { bar.name, bar.time }) end      -- (14.5) readable on a pale accent
         bar.scOnStyle = function(self, on)                     -- the frame style: text in from the points
             local inset = ns.StarcutInset(on, 6)
             self.name:ClearAllPoints(); self.time:ClearAllPoints()

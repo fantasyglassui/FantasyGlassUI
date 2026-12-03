@@ -300,6 +300,9 @@ function ns:Font(fs, size, title)
     if e then e[1], e[2] = size, title else fonts[fs] = { size, title } end
     if rawget(fs, "suiFamily") then return end              -- (a language name drawn with the game's font family)
     local face, flags = FaceOf(fs, title)
+    if rawget(fs, "suiHalo") and not (type(flags) == "string" and flags:find("OUTLINE")) then      -- (14.5) words on a pale fill: an outline (AccessMore145.lua)
+        flags = (type(flags) == "string" and flags ~= "") and (flags .. ",OUTLINE") or "OUTLINE"
+    end
     fs:SetFont(face, size * (ns.fontScale or 1), flags)
     if title and ns.HeadingCapsHook then ns.HeadingCapsHook(fs) end      -- (14.0) headings in capitals (headingCaps, ThemeLooks.lua)
     if fs.SetShadowOffset then
@@ -328,6 +331,12 @@ function ns:NumberFont(fs)
     if type(fs) ~= "table" or not fs.SetFont then return end
     rawset(fs, "suiNumber", true)
     local e = fonts[fs]
+    if e then ns:Font(fs, e[1], e[2]) end
+end
+
+-- (14.5) A font string drawn again with the size and face ns:Font gave it (after a change to its marks, suiHalo).
+function ns.Refont(fs)
+    local e = type(fs) == "table" and fonts[fs]
     if e then ns:Font(fs, e[1], e[2]) end
 end
 
@@ -1853,6 +1862,7 @@ function ns:CreateButton(parent, text, w, h, onClick, template, name)
     b:HookScript("OnLeave", Faded)
     ns:IndexOption(text, b)
     if ns.StarcutButton then ns:StarcutButton(b, text, w, h) end       -- (14.0, Starcut: a gem on each side; a small X sits in a diamond)
+    if ns.HitAreaNote then ns.HitAreaNote(b, w or 100, h or 24) end     -- (14.5) a small button: a bigger hit area with bigHitAreas
     return b
 end
 -- (12.3) A button that reloads the interface. This client refuses its reload when the call comes
@@ -1952,8 +1962,50 @@ end
 -- Flat checkbox -----------------------------------------------------------------
 -- A click handler that asks first: the first click turns the button red ("Click to confirm") for four
 -- seconds, a second click in that time does it. For anything that deletes or resets.
+-- (14.5) With holdConfirm on, a mouse confirms by holding the button down for ns.HOLD_CONFIRM_SECONDS instead;
+-- the keyboard (Space or Enter in the settings) still clicks twice.
+ns.HOLD_CONFIRM_SECONDS = 1
+function ns.HoldLongEnough(downAt, upAt)
+    return type(downAt) == "number" and type(upAt) == "number" and upAt - downAt >= ns.HOLD_CONFIRM_SECONDS
+end
+local function HoldLabel(self, text)
+    self.suiLabel = self.suiLabel or (self.text and self.text:GetText())
+    if self.text then self.text:SetText(text and (ns:SignalHex("bad") .. ns:Tr(text) .. "|r") or self.suiLabel) end
+end
+local function HoldHooks(b)
+    if rawget(b, "suiHoldHooked") or not b.HookScript then return end
+    rawset(b, "suiHoldHooked", true)
+    b:HookScript("OnMouseDown", function(self)
+        if not (ns.db and ns.db.holdConfirm) then return end
+        local at = GetTime()
+        self.suiDownAt, self.suiUpAt = at, nil
+        HoldLabel(self, "Keep holding...")
+        ns:After(ns.HOLD_CONFIRM_SECONDS, function() if self.suiDownAt == at and not self.suiUpAt then HoldLabel(self, "Let go") end end)
+    end)
+    b:HookScript("OnMouseUp", function(self)
+        local at = self.suiDownAt
+        if not at then return end
+        self.suiUpAt = GetTime()
+        ns:After(0.3, function()                              -- (let go away from the button: no click came, so the label goes back)
+            if self.suiDownAt == at then self.suiDownAt, self.suiUpAt = nil, nil; HoldLabel(self, nil) end
+        end)
+    end)
+end
 function ns:ConfirmClick(fn)
     return function(self, ...)
+        if ns.db and ns.db.holdConfirm and not rawget(self, "suiByKey") then           -- (14.5) hold to confirm
+            HoldHooks(self)
+            local down, up = self.suiDownAt, self.suiUpAt
+            self.suiDownAt, self.suiUpAt, self.suiArmed = nil, nil, false
+            if ns.HoldLongEnough(down, up or GetTime()) then
+                HoldLabel(self, nil)
+                return fn(self, ...)
+            end
+            HoldLabel(self, "Hold to confirm")
+            ns:After(4, function() if not self.suiDownAt then HoldLabel(self, nil) end end)
+            return
+        end
+        rawset(self, "suiByKey", nil)
         if self.suiArmed then
             self.suiArmed = false
             if self.text and self.suiLabel then self.text:SetText(self.suiLabel) end
