@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 _G.FantasyGlassUI = ns
-ns.version = "14.0.0"
+ns.version = "14.0.1"
 ns.author = "DustyMouse"
 
 ns.modules = {}
@@ -2528,6 +2528,7 @@ end
 
 -- What's new: shown once after an update (never on a first install, where the setup opens instead).
 ns.whatsNew = {
+    { "14.0.1", { "Fixed a Lua error when hovering things in the world during an encounter (attempt to compare local 'layer').", "An interrupted cast bar is now a deeper red instead of a pale glare, so its text stays readable." } },
     { "13.5.23", { "Chat bubbles: the words are easy-to-read light text, and the kind of speech (yell, party, raid, an NPC) colors the rim, tail and a soft glow instead.", "The name tab shows the speaker's class mark (an NPC's name in gold); Starcut adds cut gems on the corners and a glint, Fantasy a seal on the tail.", "New bubbles pop in and yells give a small shake (Chat bubbles pop in, in the Chat settings), and emoji the game can't draw no longer show as empty boxes." } },
     { "13.5.22", { "Fixed a Lua error (C_Item.IsEquippableItem) when the Open all button or a right-click in our bags used a slot that had just emptied." } },
     { "13.5.21", { "Starcut: with 3D portraits chosen, the diamond shows the portrait picture cut to its shape, so no square model sits in it. Out of Starcut, 3D stays the live model." } },

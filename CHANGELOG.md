@@ -2,6 +2,11 @@
 
 The releases published on CurseForge. Each lists what changed since the release before it.
 
+## 14.0.1
+
+- Tooltips: no more "attempt to compare local 'layer' (a secret string value)" error when hovering things in the world during an encounter. Every place the add-on reads a texture's draw layer now does it safely.
+- Cast bar: an interrupted cast is the theme's warning red, deepened, instead of a pale glare, so "Interrupted" stays readable.
+
 ## 14.0.0
 
 - Redesigned themes, secondary accents, per-window and character themes, theme rules and Starcut visual effects.
