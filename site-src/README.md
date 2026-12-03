@@ -17,3 +17,6 @@ How the pages are made, which file holds each page's body, and the shared look: 
 - `keys_all.py` / `keys_all.json`: which phrases the site needs translated.
 - `plan/`, `plan_page.py`: the plan page, built only with `--plan` and never linked.
 - `tools/`: `add_tr.py` adds phrases to the add-on's Locales.lua, `missing_tr.py` lists what is untranslated, `regen_rc.py` refreshes `.luacheckrc`.
+  (14.5) `make_curseforge.py` writes the CurseForge description (`FantasyGlassUI/DESCRIPTION.md`) from
+  `curseforge_description.md` and the site's theme and feature data; `make_discord.py` makes a release's Discord posts
+  from CHANGELOG.md, each under 2,000 characters; `known_issues.py` refreshes the Known issues page from GitHub.

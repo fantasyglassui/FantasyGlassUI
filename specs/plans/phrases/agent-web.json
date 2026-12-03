@@ -1,0 +1,21 @@
+{
+ "On the website": {},
+ "Every change on the website's changelog: Ctrl+C to copy, then paste it in your browser.": {},
+ "New since %s": {},
+ "Only those new since %s": {},
+ "New since %s: phrases added to the add-on, or worded differently, since that release. They have had the least checking, so they are a good place to start.": {},
+ "New": {},
+ "Known issues": {},
+ "The problems with Fantasy Glass UI that we know about and are working on, with a way round each one until it is fixed.": {},
+ "Until it is fixed": {},
+ "Fixed": {},
+ "Known since": {},
+ "Nothing is known to be wrong right now.": {},
+ "Fixed lately": {},
+ "Checked on %s.": {},
+ "The live list on GitHub": {},
+ "The problems we know about and are working on, from the issues on GitHub marked known-issue. Where there is a way round one until the fix, it is here too.": {},
+ "Known right now": {},
+ "Something else wrong?": {},
+ "In the game, open <code>/fgui</code>, press <b>Report a Problem</b> and paste the text into <a href=\"{{github}}/issues/new/choose\">a new issue on GitHub</a> or on <a href=\"{{discord}}\">Discord</a>. Fixes are listed in the <a href=\"{{url:changelog}}\">changelog</a>.": {}
+}

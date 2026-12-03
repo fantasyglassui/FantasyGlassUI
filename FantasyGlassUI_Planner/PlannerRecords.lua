@@ -145,7 +145,8 @@ ns.GuideRegisterAction("panel", "saveAsGuide", "Save as guide", function() ns.Pl
 ns.GuideRegisterAdvance("records", function(_, _, step, _, moved, resumed)
     if not ns.db then return end
     ns.PlannerKeyFrames()                                  -- (the folder loaded in this session: the key windows join now)
-    if ns.db.readDialog and ns.db.plannerSpeak ~= false and type(step) == "table" and not resumed then
+    if ns.db.readDialog and ns.db.plannerSpeak ~= false and type(step) == "table" and not resumed
+        and not (ns.PlannerRoute2Muted and ns.PlannerRoute2Muted()) then   -- (14.5: not in a zone you muted, PlannerRoute2.lua)
         ns:Speak(ns.GuideStepBase(step))
     end
     if moved and ns.db.guideSound ~= false then ns:Caption("alert", ns:Tr("Step done")) end

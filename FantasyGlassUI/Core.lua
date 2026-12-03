@@ -87,6 +87,7 @@ ns.defaults = {
     runLog           = true,        -- dungeon and raid runs: times, kills, wipes, deaths, loot; /fgui runs (11.14)
     farming          = true,        -- farming sessions: /fgui farm, gold and item value an hour (11.13)
     goldAuctionPanel = true,        -- gold ideas beside the auction house (the gold folder loads when it opens: Folders.lua)
+    goldLedger       = true,        -- (14.5) where your gold went: a ledger by day and kind; /fgui ledger (GoldLedger.lua)
     threatMeter      = true,        -- who has how much threat on your target, in a group (11.13)
     accent           = "AZURE",
     theme            = "SMOKE",
@@ -205,6 +206,7 @@ ns.defaults = {
     auraFilter       = true,        -- buffs you chose are left out of your buff row; your own debuffs are rimmed
     questGuide       = true,        -- step-by-step quest guides (nothing shows until you follow one)
     guideSound       = true,
+    guideCompactCombat = true,      -- (14.5) in a fight the guide panel is one line, its step
     plannerGroup     = "solo",      -- which quests the route planner may pick: solo, grouped or all
     plannerLearnFlights = true,
     plannerRested    = true,        -- kills count double while you are rested
@@ -213,6 +215,7 @@ ns.defaults = {
     plannerSoloElites = true,       -- elites your class has soloed count as Solo quests
     plannerClassQuests = true,      -- class quests are planned at the right time (and mentioned when they are ready)
     plannerDungeons  = true,        -- a dungeon run goes in the route when it gives more experience than the quests near you
+    plannerAvoidPvP  = true,        -- (14.5) quests that flag you for PvP are left out of the route, unless you are flagged already
     plannerLearnTimes = false,      -- (13.5) Help improve time estimates: keep level, quest and flight times, class only, for Share my times
     plannerPickReward = true,       -- the best reward is picked for you at a hand-in (never handed in)
     plannerLogAdvice = true,        -- the panel says which quests are worth abandoning when the log is nearly full
@@ -270,6 +273,7 @@ ns.defaults = {
     mapGroup         = true,        -- your group as class-colored dots on the world map
     mapTracking      = true,        -- right-click the minimap for the tracking menu
     mapPing          = true,        -- who pinged the minimap
+    minimapZoneLevels = true,       -- (14.5) a zone's level range under the minimap's zone name as you cross into it
     restockOn        = true,        -- buy what is on the restock list (nothing until you add to it)
     bagSetMark       = true,        -- gear set items say "Set" in the bags and are never sold
     tradeLog         = true,        -- what changed hands, with whom
@@ -3570,6 +3574,7 @@ ns.helpLines = {
     { "/fgui guide plan [minutes]", "plan a route of quests for your level and follow it; with a number, a route that fits the time you can play" },
     { "/fgui plan", "the planner window: the route you follow, Keep my route, and every setting for what the planner plans (or its own minimap button)" },
     { "/fgui guide route", "change, move or take out the steps of the guide you are following" },
+    { "/fgui guide build <name>", "write a new guide step by step: a form for each step, and Here for where you stand" },   -- (14.5)
     { "/fgui guide duo [name]", "plan one route with a friend who has the add-on (/fgui guide duo off to stop)" },
     { "/fgui guide share", "your route as a plan code to copy, to read on the website's plan page" },
     { "/fgui guide keys", "the guide panel's menu, to use with the keyboard" },
@@ -3642,6 +3647,7 @@ ns.helpLines = {
     { "/fgui chattabs", "make a Loot tab and a Whispers tab" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui ledger", "where your gold went: repairs, training, auction fees, purchases and income, by day" },
     { "/fgui theme why", "why the theme in use is on (a holiday, a rule, the place, this character or your choice), and what follows it" },
     { "/fgui windowtheme bags <theme>", "the bag window (or quests: the quest log) in another theme of your family; off: your theme again" },
     { "/fgui bubblezone", "no chat bubbles in the place you stand (again to stop; a name: that place; \"list\": the list)" },
@@ -3796,6 +3802,7 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    ledger = function() ns:ShowLedger() end,                                    -- (14.5)
     windowtheme = function(t) ns:WindowThemeCommand(t) end,         -- (14.0) ThemeAccentRoles.lua
     bubblezone = function(t) ns:BubbleZoneCommand(t) end,           -- (14.0) ChatBubbles.lua
     themerules = function() ns:ThemeRulesCommand() end,           -- (14.0) ThemeRules.lua

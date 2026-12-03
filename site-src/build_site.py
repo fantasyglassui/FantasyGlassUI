@@ -84,12 +84,27 @@ VALUES = {
 MISSING = set()
 
 
+def awaiting():
+    """(14.5) Phrases listed for translation in specs/plans/phrases/*.json and not translated yet (an empty {}): while
+    translations are paused they show in English, and the build says how many; once site_tr.py has one, it is used."""
+    out = set()
+    for f in glob.glob(REPO + '/specs/plans/phrases/*.json'):
+        try: d = json.load(open(f, encoding='utf-8'))
+        except (OSError, ValueError): continue
+        if isinstance(d, dict): out.update(re.sub(r'\s+', ' ', k).strip() for k, v in d.items() if v in ({}, [], None))
+    return out
+
+
+AWAITING, WAITED = awaiting(), set()
+
+
 def T(s, code):
     """The site's words in a language: site_tr.py (English as written)."""
     s = re.sub(r'\s+', ' ', s).strip()
     if code == 'en': return s
     v = SITE.get(s)
     if not v:
+        if s in AWAITING: WAITED.add(s); return s
         MISSING.add(s); return s
     return v[CODES.index(code) - 1]
 
@@ -405,6 +420,7 @@ for p in PAGES:
 for slug, mod in _mods.items():
     if hasattr(mod, 'extra'): mod.extra(R, dict(VALUES))
 
+if WAITED: print(f'{len(WAITED)} phrases shown in English until translated (specs/plans/phrases/)')
 if MISSING:
     sys.exit('build_site.py: words with no translation in site_tr.py (add them in all 8 languages):\n  ' + '\n  '.join(sorted(MISSING)))
 

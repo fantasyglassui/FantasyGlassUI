@@ -20,3 +20,6 @@
 .tr-how h2 { font-size: 1.5rem; margin-bottom: 8px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 560px) { .tr-sum th, .tr-sum td { padding: 8px 4px; } }
+/* (14.5) new since the last release: a tag on the phrase, and a note under the search */
+.tr-new { display: inline-block; font: 700 .72rem/1 var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 3px 6px; margin-right: 6px; border: 1px solid var(--gold); color: var(--gold); vertical-align: 1px; }
+.tr-new-note { color: var(--dim); font-size: .95rem; margin: 0 0 8px; }

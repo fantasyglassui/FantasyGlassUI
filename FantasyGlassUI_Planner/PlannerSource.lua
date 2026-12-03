@@ -54,6 +54,13 @@ local function Level(db, id)
     return tonumber(lv)
 end
 
+-- (14.5) The other faction's letter ("A" or "H"), or nil when your faction can't be read: an NPC friendly only to it
+-- is one of its people, and fighting one flags you for PvP (PlannerRoute2.lua leaves such quests out).
+local function OtherFaction()
+    local ok, faction = Try(UnitFactionGroup, "player")
+    if not ok or ns:IsSecret(faction) then return nil end
+    return (faction == "Alliance" and "H") or (faction == "Horde" and "A") or nil
+end
 -- One objective from an NPC list (kill credit) or the NPCs that drop an item.
 local function NpcObjective(db, zones, ids, state)
     local o = { kind = "kill", spots = {} }
@@ -63,6 +70,8 @@ local function NpcObjective(db, zones, ids, state)
         if lv and (not o.mobLevel or lv > o.mobLevel) then o.mobLevel = lv end
         local rank = tonumber(db.QueryNPCSingle(npc, "rank"))
         if rank == 1 or rank == 2 then state.elite = true end
+        local okF, friendly = Try(db.QueryNPCSingle, npc, "friendlyToFaction")      -- (14.5) the other faction's people
+        if okF and friendly ~= nil and friendly == OtherFaction() then state.pvp = true end
     end
     return o
 end
@@ -274,6 +283,7 @@ local function Record(env, id)
         elite = elite, group = group, dungeon = dungeon, repeatable = repeatable,
         reputation = Reputation(quest.reputationReward),
         fromItem = fromItem, escort = ns.PLANNER_ESCORTS[id] == true,
+        pvp = state.pvp and true or nil,                                       -- (14.5)
         doable = db.IsDoable(id) and true or false,
     }
 end
