@@ -29972,7 +29972,10 @@ try("gold seams: the window and the panel", function()
         Click(gp.more)
         ns.GuideMenu = realMenu
         local entry, others = nil, 0
-        for _, e in ipairs(menu or {}) do if e[1] == "Ways to make gold" then entry = e else others = others + 1 end end
+        for _, e in ipairs(menu or {}) do
+            if e[1] == "Ways to make gold" then entry = e
+            elseif e[1] ~= ns:Tr("Report a problem with this step") then others = others + 1 end   -- (14.5: a written guide's step can be reported)
+        end
         if not entry then error("the guide panel's menu has Ways to make gold") end
         if others ~= 0 then error("a written guide: only the entries for any guide (" .. others .. " more)") end
         entry[2]()
