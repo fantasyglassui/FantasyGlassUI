@@ -384,3 +384,9 @@ def test_developer_regressions():
     """Run targeted development regressions alongside the original full audits."""
     p = subprocess.run([sys.executable, os.path.join(TESTS, "fgui_dev", "run.py")], cwd=ROOT, capture_output=True, text=True, timeout=120)
     assert p.returncode == 0, p.stdout + p.stderr
+
+
+def test_guide_routes():
+    """(14.5) Each race's built-in start guide, then its faction's 14-60, read end to end for every class (tests/fgui_dev/guide_routes_check.py)."""
+    p = subprocess.run([sys.executable, os.path.join(TESTS, "fgui_dev", "guide_routes_check.py")], cwd=ROOT, capture_output=True, text=True, timeout=120)
+    assert p.returncode == 0, p.stdout + p.stderr

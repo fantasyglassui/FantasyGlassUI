@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr" data-lang="fr" data-page="known-issues">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Known issues · Fantasy Glass UI</title>
+<meta name="description" content="The problems with Fantasy Glass UI that we know about and are working on, with a way round each one until it is fixed.">
+<link rel="canonical" href="https://fantasyglassui.com/fr/known-issues/">
+<link rel="alternate" hreflang="en" href="https://fantasyglassui.com/known-issues/">
+<link rel="alternate" hreflang="de" href="https://fantasyglassui.com/de/known-issues/">
+<link rel="alternate" hreflang="fr" href="https://fantasyglassui.com/fr/known-issues/">
+<link rel="alternate" hreflang="es" href="https://fantasyglassui.com/es/known-issues/">
+<link rel="alternate" hreflang="ru" href="https://fantasyglassui.com/ru/known-issues/">
+<link rel="alternate" hreflang="pt" href="https://fantasyglassui.com/pt/known-issues/">
+<link rel="alternate" hreflang="it" href="https://fantasyglassui.com/it/known-issues/">
+<link rel="alternate" hreflang="ko" href="https://fantasyglassui.com/ko/known-issues/">
+<link rel="alternate" hreflang="zh-Hans" href="https://fantasyglassui.com/zh/known-issues/">
+<link rel="alternate" hreflang="x-default" href="https://fantasyglassui.com/known-issues/">
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Fantasy Glass UI releases" href="/feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fantasy Glass UI">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:title" content="Known issues · Fantasy Glass UI">
+<meta property="og:description" content="The problems with Fantasy Glass UI that we know about and are working on, with a way round each one until it is fixed.">
+<meta property="og:url" content="https://fantasyglassui.com/fr/known-issues/">
+<meta property="og:image" content="https://fantasyglassui.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fantasy Glass UI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Known issues · Fantasy Glass UI">
+<meta name="twitter:description" content="The problems with Fantasy Glass UI that we know about and are working on, with a way round each one until it is fixed.">
+<meta name="twitter:image" content="https://fantasyglassui.com/og.jpg">
+<meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="fr",page="known-issues/",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
+<link rel="preload" href="/fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=9495293704">
+<style>
+/* (14.5) Known issues: the open ones, those fixed lately, and how to report another. */
+.page-head .lede { color: var(--text); font-size: 1.2rem; margin: 0 0 12px; }
+.ki-wrap { padding-block: 28px 24px; }
+.ki-wrap > section { margin: 0 0 34px; }
+.ki-wrap > section > h2 { font-size: 1.6rem; margin-bottom: 14px; }
+.ki-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.ki { padding: 18px 22px 10px; }
+.ki h2 { font-size: 1.2rem; margin: 0 0 6px; overflow-wrap: anywhere; }
+.ki-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; color: var(--dim); font-size: .92rem; margin: 0 0 10px; }
+.ki-label { border: 1px solid var(--line); padding: 2px 7px; font-size: .82rem; }
+.ki-way { border-left: 3px solid var(--gold); padding: 2px 0 2px 14px; margin: 0 0 10px; }
+.ki-way h3 { font: 700 .8rem/1.3 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--eyebrow); margin: 0 0 4px; }
+.ki-way p, .ki-way ul { margin: 0 0 8px; color: var(--text); }
+.ki-way code, .ki-how code { color: var(--text); background: var(--raised); padding: 1px 5px; overflow-wrap: anywhere; }
+.fixed .ki { opacity: .85; }
+.ki-none { padding: 18px 22px; margin: 0; color: var(--text); }
+.ki-how { padding: 20px 24px 8px; }
+.ki-how p { color: var(--dim); }
+@media (max-width: 560px) { .ki, .ki-how { padding-inline: 16px; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/fr/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
+    <nav class="site-nav" id="site-nav" aria-label="Pages">
+      <ul><li><a href="/fr/">Accueil</a></li><li><a href="/fr/features/">Fonctions</a></li><li><a href="/fr/themes/">Thèmes</a></li><li><a href="/fr/guide-and-gold/">Guide et or</a></li><li><a href="/fr/get-started/">Commencer</a></li><li><a href="/fr/changelog/">Historique</a></li><li><a href="/fr/roadmap/">Feuille de route</a></li><li><a href="/fr/map/">Carte du monde</a></li></ul>
+      <div class="head-tools">
+        <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">Langue</span><select id="lang"><option value="/known-issues/" data-code="en" lang="en">English</option><option value="/de/known-issues/" data-code="de" lang="de">Deutsch</option><option value="/fr/known-issues/" data-code="fr" lang="fr" selected>Français</option><option value="/es/known-issues/" data-code="es" lang="es">Español</option><option value="/ru/known-issues/" data-code="ru" lang="ru">Русский</option><option value="/pt/known-issues/" data-code="pt" lang="pt">Português</option><option value="/it/known-issues/" data-code="it" lang="it">Italiano</option><option value="/ko/known-issues/" data-code="ko" lang="ko">한국어</option><option value="/zh/known-issues/" data-code="zh" lang="zh-Hans">中文</option></select></label>
+        <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="Mode sombre"><span class="sr-only">Mode sombre</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+    </nav>
+    <a class="btn small head-dl" href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">Télécharger</a>
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="sr-only">Menu</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="chip wearing" id="unwear" type="button" hidden>Vous portez <b id="wearname"></b> : revenir aux couleurs du site</button>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<!-- Known issues (14.5). pages/known-issues/body.py, from issues.json (site-src/tools/known_issues.py). -->
+<div class="wrap narrow page-head">
+  <h1>Known issues</h1>
+  <p class="lede">The problems we know about and are working on, from the issues on GitHub marked known-issue. Where there is a way round one until the fix, it is here too.</p>
+  <p class="faint">Checked on 2026-12-03. <a href="https://github.com/fantasyglassui/FantasyGlassUI/issues?q=is%3Aissue+label%3Aknown-issue">The live list on GitHub</a></p>
+</div>
+<div class="wrap narrow ki-wrap">
+  <section aria-labelledby="h-now"><h2 id="h-now">Known right now</h2>
+  <p class="ki-none card filled">Nothing is known to be wrong right now.</p>
+  </section>
+  
+  <aside class="ki-how card" aria-labelledby="h-ki-how"><h2 id="h-ki-how" class="h3">Something else wrong?</h2>
+    <p>In the game, open <code>/fgui</code>, press <b>Report a Problem</b> and paste the text into <a href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new/choose">a new issue on GitHub</a> or on <a href="https://discord.gg/qeSMwQWyPR">Discord</a>. Fixes are listed in the <a href="/fr/changelog/">changelog</a>.</p>
+  </aside>
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-row">
+      <span>Fantasy Glass UI par DustyMouse. Gratuit, pour WoW Forever.</span>
+      <ul>
+        <li><a href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">CurseForge</a></li>
+        <li><a href="https://discord.gg/qeSMwQWyPR">Discord</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI">GitHub</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI/wiki">Wiki</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new/choose">Signaler un bug</a></li>
+        <li><a href="/fr/accessibility/">Accessibilité</a></li>
+        <li><a href="/fr/press/">Kit presse</a></li>
+        <li><a href="/fr/gallery/">Galerie de thèmes</a></li>
+        <li><a href="/fr/marketplace/">Dispositions du Studio</a></li>
+        <li><a href="/fr/translate/">Aide aux traductions</a></li>
+        <li><a href="/fr/known-issues/">Known issues</a></li>
+        <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
+        <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
+        <li><a href="https://warcrest-addon.com">Warcrest</a></li>
+      </ul>
+    </div>
+    <div class="foot-row">
+      <span>Contact: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
+      <p class="status"><span>Version <b>14.0.3</b></span><span class="sep" aria-hidden="true">·</span><span>Mis à jour le <time datetime="2026-12-03">2026-12-03</time></span><span class="sep" aria-hidden="true">·</span><span>Vérifié avec WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Code source</a></span></p>
+    </div>
+    <nav class="foot-row foot-langs" aria-label="Langue"><ul><li><a href="/known-issues/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/known-issues/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/known-issues/" hreflang="fr" lang="fr" data-code="fr" aria-current="true">Français</a></li><li><a href="/es/known-issues/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/known-issues/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/known-issues/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/known-issues/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/known-issues/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/known-issues/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
+    <p class="trnote">Cette page a été traduite sans relecture par un locuteur natif. Les corrections sont les bienvenues.</p>
+  </div>
+</footer>
+<script src="/assets/site.js?v=2dd8abee61" defer></script>
+</body>
+</html>

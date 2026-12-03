@@ -77,6 +77,7 @@ Guide.lua
 GuidesAlliance.lua
 GuidesHorde.lua
 GuideEditor.lua
+GuideAuthoring.lua
 Folders.lua
 PlannerTravel.lua
 PlannerRecorders.lua
@@ -100,6 +101,7 @@ SpeechNotes.lua
 BubbleNotesExtra.lua
 Captions.lua
 Access.lua
+AccessMore145.lua
 WindowKeys.lua
 ClassBar.lua
 BarExtras.lua
@@ -130,6 +132,8 @@ Prices.lua
 PriceScan.lua
 SellHints.lua
 GoldRecorders.lua
+EconomyMore.lua
+GoldLedger.lua
 ChatMore.lua
 CharMore.lua
 System.lua
@@ -137,6 +141,7 @@ Journey.lua
 ThemeRules.lua
 ThemeReason.lua
 Insight.lua
+PlannerRoute2Main.lua
 Gallery.lua
 Alerts.lua
 ToolRegistry.lua
@@ -163,6 +168,8 @@ WipeReview.lua
 Safety.lua
 Data.lua
 Auction.lua
+GoldPost.lua
+GoldMailbox.lua
 VendorSummary.lua
 SkillUps.lua
 Recap.lua
@@ -202,5 +209,6 @@ ReleaseDiagnostics.lua
 IntegrationServices.lua
 
 FinalIntegration.lua
+PerfMore145.lua
 
 CommandRegistry.lua

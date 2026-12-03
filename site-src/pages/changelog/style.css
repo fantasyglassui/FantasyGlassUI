@@ -34,3 +34,7 @@ nav.jump a.gone { opacity: .45; }
 /* The one-line link to the Roadmap's "Coming in <version>" preview (drawn from pages/roadmap/roadmap.json). */
 .coming-link { margin: 10px 0 0; color: var(--frost); }
 .coming-link a { font-weight: 600; }
+/* (14.5) a setting or command a line names, linked to it on Features or Get started */
+.ver a.to { color: inherit; text-decoration: underline dotted var(--gold); text-underline-offset: 3px; }
+.ver a.to:hover { color: var(--gold); }
+.ver a.to code { color: inherit; }

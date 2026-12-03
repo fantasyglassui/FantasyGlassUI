@@ -14,7 +14,7 @@
     var html = "";
     for (var end = Math.min(found.length, shown + STEP); shown < end; shown++) {
       var p = found[shown], same = p[0] === p[1];
-      html += '<li' + (same ? ' class="same"' : "") + '><p class="en" lang="en">' + FG.esc(p[0]) + '</p><p class="to" lang="' + code + '">' + FG.esc(p[1]) +
+      html += '<li' + (same ? ' class="same"' : "") + '><p class="en" lang="en">' + (p[2] === 1 ? '<span class="tr-new">' + FG.esc(FG.L("New")) + "</span> " : "") + FG.esc(p[0]) + '</p><p class="to" lang="' + code + '">' + FG.esc(p[1]) +
         '</p><a href="' + FG.esc(fixLink(code, p[0], p[1])) + '" rel="noopener">' + FG.esc(FG.L("Suggest a fix")) + "</a></li>";
     }
     list.insertAdjacentHTML("beforeend", html);
@@ -23,8 +23,10 @@
   }
   function search() {
     var code = $("tr-lang").value, all = cache[code] || [], q = $("tr-q").value.trim().toLowerCase(), only = $("tr-same").checked;
+    var fresh = !!($("tr-new") && $("tr-new").checked);                 // (14.5) only those new since the last release
     found = all.filter(function (p) {
       if (only && !(p[0] === p[1] && /\s/.test(p[0]) && /[A-Za-z]/.test(p[0]))) return false;
+      if (fresh && p[2] !== 1) return false;
       return !q || p[0].toLowerCase().indexOf(q) >= 0 || p[1].toLowerCase().indexOf(q) >= 0;
     });
     draw(false);
@@ -40,8 +42,9 @@
     $("tr-lang").addEventListener("change", load);
     $("tr-q").addEventListener("input", search);
     $("tr-same").addEventListener("change", search);
+    if ($("tr-new")) $("tr-new").addEventListener("change", search);
     $("tr-more").addEventListener("click", function () { draw(true); });
-    document.querySelectorAll("[data-lang]").forEach(function (b) {
+    document.querySelectorAll(".tr-sum button[data-lang]").forEach(function (b) {      // (14.5: buttons only; <html> has data-lang too, and any click there emptied the language)
       b.addEventListener("click", function () { $("tr-lang").value = b.getAttribute("data-lang"); load(); $("look").scrollIntoView(); $("tr-q").focus(); });
     });
     load();

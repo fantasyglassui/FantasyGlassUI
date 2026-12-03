@@ -1,8 +1,19 @@
-# Fantasy Glass UI: API for other add-ons
+# Fantasy Glass UI: a guide for plugin authors
 
-Fantasy Glass UI offers a small, stable API to other add-ons through the global table
-`FantasyGlassUI_API`. Within one API `version` nothing listed here changes. Anything else in
-Fantasy Glass UI may change between releases, so use only what is described here.
+Fantasy Glass UI offers other add-ons a small, stable API through the global table `FantasyGlassUI_API`. This guide
+covers all of it as it stands in 14.0: what each call does, what it returns, and the rules it keeps for you.
+
+- [Getting started](#getting-started)
+- [The rules every plugin shares](#the-rules-every-plugin-shares)
+- [Info bar](#info-bar) · [Themes](#themes) · [Commands](#commands) · [Tools tab and the guide](#tools-tab-and-the-guide) · [Panels](#panels)
+- [Looking like Fantasy Glass UI](#looking-like-fantasy-glass-ui) · [Starcut for your frames](#starcut-for-your-frames-140)
+- [Messages](#messages) · [Questions](#questions)
+- [Plugins: events, timers and commands of your own](#plugins-events-timers-and-commands-of-your-own-140)
+- [The command list](#the-command-list-140)
+- [Read-only data and the developer tools](#read-only-data-and-the-developer-tools-140)
+- [What changed in 14.0](#what-changed-in-140)
+
+## Getting started
 
 Add `## OptionalDeps: FantasyGlassUI` to your TOC so your add-on loads after this one, then:
 
@@ -13,14 +24,41 @@ if FG and FG.version >= 1 then
 end
 ```
 
+`FG.version` is the API version (still 1 in 14.0). Within one API version nothing in this guide changes or goes
+away. 14.0 only added to it, so for anything marked (14.0) check for the call itself rather than the version:
+
+```lua
+if FG and FG.StarcutSkinWindow then FG.StarcutSkinWindow(MyAddonFrame) end
+if FG and FG.Extensions then --[[ the plugin calls ]] end
+```
+
+`FG.addonVersion` is Fantasy Glass UI's own version ("14.0.3"). Anything in Fantasy Glass UI that this guide does not
+describe may change in any release, so use only what is here.
+
+## The rules every plugin shares
+
+- **Nothing here is a sandbox.** Your add-on runs as ordinary Lua with the same rights as any add-on. The limits
+  below keep one plugin from flooding the others; they are not security.
+- **Fights.** WoW Forever locks protected frames in a fight. Calls that change frames refuse a protected or forbidden
+  frame (they return `false`) and either wait for the fight to end (Starcut) or refuse while it lasts (panels,
+  plugin commands). Your own code must keep the same rule.
+- **Hidden values.** In an encounter the game hides some values from add-ons (bar colors, sizes, names, chat
+  senders). Event arguments handed to a plugin have those removed (they arrive as `nil`), and only strings, numbers
+  and booleans are passed on. Never compare or do sums on a value you read from a game frame without checking it.
+- **The game's own actions.** Nothing in this API buys, learns, trains, sends mail or chat, or takes any action only
+  Blizzard's interface may take, and nothing gives your add-on the right to. Leave those to the player and the
+  game's windows.
+- **Errors.** A call given the wrong kind of argument raises an error that starts with `FantasyGlassUI_API:`. A
+  plugin callback that fails three times in a row is paused (see [Plugins](#plugins-events-timers-and-commands-of-your-own-140)).
+
 ## Info bar
 
 `FG.RegisterInfoPiece(key, label, textFunction, options)`
 
-Adds a piece of text to the info bar at the top of the screen. `textFunction()` is called about
-once a second and returns a string (it may hold color codes), or `nil` to show nothing. The piece
-appears in the bar's right-click list under `label`, where players switch it on and off. Pass
-`{ defaultOff = true }` as `options` to start it switched off. Returns the piece's key.
+Adds a piece of text to the info bar at the top of the screen. `textFunction()` is called about once a second and
+returns a string (it may hold color codes), or `nil` to show nothing. The piece appears in the bar's right-click
+list under `label`, where players switch it on and off. Pass `{ defaultOff = true }` as `options` to start it
+switched off. Registering the same `key` again replaces its function and label. Returns the piece's key.
 
 ```lua
 FG.RegisterInfoPiece("myaddon:honor", "Honor", function()
@@ -32,42 +70,70 @@ end)
 
 `FG.RegisterTheme(key, name, definition)`
 
-Adds a theme to the Look tab, listed with the others of its family. `definition` is
-`{ style = "GLASS" or "FANTASY", panel = { r, g, b }, rim = { r, g, b }, accent = { r, g, b } }`
-with colors from 0 to 1. Returns the theme's id.
+Adds a theme to the theme picker, listed with the others of its family. `definition` is
+`{ style = "GLASS", "FANTASY" or "CELESTIAL", panel = { r, g, b }, rim = { r, g, b }, accent = { r, g, b } }` with
+colors from 0 to 1 (a color left out takes a default). A pale panel gets dark lettering, as the add-on's light themes
+do. Returns the theme's id (`"P:" .. key`). Registering the same key again replaces it.
 
-## Commands, Tools tab and the guide
+## Commands
 
-- `FG.RegisterCommand(word, function(rest) end, helpLine)`: `/fgui <word> ...` runs your function
-  with the rest of the line. `helpLine` is shown by `/fgui help`. A word that is taken raises an error.
-- `FG.RegisterToolWindow(label, function() end)`: a button on the Tools tab that opens your window.
-- `FG.RegisterGuideTopic({ title = ..., text = ..., keys = "words people might type", command = "/myaddon" })`:
-  an answer for "Ask the guide" on the Tools tab.
+`FG.RegisterCommand(word, function(rest) end, helpLine)`
+
+`/fgui <word> ...` runs your function with the rest of the line. `word` is letters and numbers; `helpLine` is shown
+by `/fgui help` and in the command list. A word that is taken, by the add-on or another plugin, raises an error,
+and since 14.0 so does one of the add-on's own command families (`theme`, `starcut`, `tools` and the rest): pick a
+word that is clearly yours. Returns the word.
+
+New plugins should rather use a command under their own name, which can never collide:
+`/fgui plugin <your-id> <command>` (see [Plugins](#plugins-events-timers-and-commands-of-your-own-140)).
+
+## Tools tab and the guide
+
+- `FG.RegisterToolWindow(label, function() end, meta)`: a button on the Tools tab (and in the Tools search and the
+  quick menu's All tools) that opens your window. Returns the command word it was given (`plugin1`, `plugin2` ...),
+  so `/fgui plugin1` opens it too. `meta` (optional, 14.0) gives the tool a lasting id and a category:
+
+  ```lua
+  FG.RegisterToolWindow("My statistics", OpenStatistics, {
+      id = "myaddon:statistics",             -- letters, digits, _ - and : ; never reused for something else
+      category = "Your characters",
+  })
+  ```
+
+  With an id, players can make it a favorite and find it under Recent, and both last between sessions. The
+  categories are `Groups and raids`, `Your characters`, `Bags, gear and trade`, `People and notes`, `The world`,
+  `The add-on itself` and `Extensions`; any other goes under Extensions. An id that is already used is refused.
+  Tools open only when the player asks and never in a fight.
+- `FG.RegisterGuideTopic({ title = ..., text = ..., keys = "words people might type", command = "/myaddon" })`: an
+  answer for "Ask the guide" on the Tools tab. Returns its number.
 
 ## Panels
 
 `FG.RegisterPanel(frame, key, label)`
 
-Lets your frame be dragged with `/fgui move` and saves its place with the player's layout.
+Lets your frame be dragged with `/fgui move` and saves its place with the player's layout. Returns `true`, or `false`
+for a frame that is protected or forbidden, or during a fight (register it again after the fight).
 
 ## Looking like Fantasy Glass UI
 
-- `FG.GetColor(role)` returns r, g, b for `"accent"`, `"border"`, `"bg"`, `"text"`, `"dim"` or `"faint"`.
+- `FG.GetColor(role)` returns r, g, b for `"accent"`, `"border"`, `"bg"`, `"text"`, `"dim"` or `"faint"`, in the
+  player's theme (light themes give dark words, so ask rather than assume).
 - `FG.GetFonts()` returns the body font file and the heading font file.
-- `FG.GetStyle()` returns `"GLASS"` or `"FANTASY"`, and the theme's id.
-- `FG.Style(frame, alpha)` dresses a frame made with `BackdropTemplate` as Fantasy Glass UI dresses
-  its own windows (background, rim, and the theme's corner work). It follows theme changes.
-- `FG.StyleText(fontString, size, isTitle)` sets a font string in the add-on's lettering.
+- `FG.GetStyle()` returns the family (`"GLASS"`, `"FANTASY"` or `"CELESTIAL"`) and the theme's id.
+- `FG.Style(frame, alpha)` dresses a frame made with `BackdropTemplate` as Fantasy Glass UI dresses its own windows
+  (background, rim, and the theme's corner work) and keeps it so through theme changes. Returns `false` for a frame
+  without a backdrop, a protected or forbidden frame, or during a fight.
+- `FG.StyleText(fontString, size, isTitle)` sets a font string in the add-on's lettering (Larger text included).
 - `FG.OnThemeChanged(function() end)` runs your function after every change of theme or accent.
 
 ## Starcut for your frames (14.0)
 
-Starcut is the add-on's frame style: windows with small cut corners and a fine rim along each cut, square
-buttons cut like a gem, bars cut to points at both ends with a glow in their own color. These calls give your
-frames the same cut. Each one follows the player's theme, their accent and color-blind setting, and the frame
-style: under Classic frames, or with "Starcut on frames only", your frames go back to how they were (their own
-textures are only masked, never replaced). A forbidden frame is refused (`false`). In a fight the work waits
-until the fight ends, so protected frames are safe to pass; the call still returns `true`.
+Starcut is the add-on's frame style: windows with small cut corners and a fine rim along each cut, square buttons
+cut like a gem, bars cut to points at both ends with a glow in their own color. These calls give your frames the
+same cut. Each one follows the player's theme, their accent and color-blind setting, and the frame style: under
+Classic frames, or with "Starcut on frames only", your frames go back to how they were (their own textures are only
+masked, never replaced). A forbidden frame is refused (`false`). In a fight the work waits until the fight ends, so
+protected frames are safe to pass; the call still returns `true`.
 
 - `FG.StarcutIsOn()`: is Starcut on for windows, buttons and bars right now?
 - `FG.StarcutSkinWindow(frame, kind)`: cuts a window's corners (`kind` `"window"`, the default) or a tooltip's
@@ -96,55 +162,125 @@ if FG and FG.StarcutSkinWindow then
 end
 ```
 
-Check for the function (as above) rather than the version: these calls came with Fantasy Glass UI 14.0 and
-`FG.version` is still 1.
-
 ## Messages
 
-- `FG.Toast(title, text, icon)`: a notice in the corner of the screen.
+- `FG.Toast(title, text, icon)`: a notice in the corner of the screen, in the player's theme.
 - `FG.Flash(text, r, g, b)`: a line in the middle of the screen for a moment.
-- `FG.Speak(text)`: says the text aloud, only when the player has spoken alerts switched on.
+- `FG.Speak(text)`: says the text aloud, only when the player has spoken alerts switched on (else `false`).
 
 ## Questions
 
 - `FG.IsFeatureOn(key)`: is that feature switched on and running? (The keys are those `/fgui check` lists.)
 - `FG.GetRole()`: `"TANK"`, `"HEALER"`, `"DAMAGE"`, or `nil` before the player has chosen.
-- `FG.version` is the API version (1). `FG.addonVersion` is Fantasy Glass UI's version.
 
-### Shared tool discovery (development integration)
+## Plugins: events, timers and commands of your own (14.0)
 
-The existing `RegisterToolWindow(label, fn)` call and its generated `/fgui pluginN` alias remain supported. Add an optional third argument to give a tool a durable ID and a category:
+`FG.Extensions` (version 1) gives a plugin a handle that owns everything it registers, so the plugin can take it all
+back in one call, and so one plugin's broken callback is paused instead of erroring every frame.
 
-```lua
-local command = FG.RegisterToolWindow("My statistics", OpenStatistics, {
-    id = "myaddon:statistics",
-    category = "Your characters",
-})
-```
+`FG.Extensions.RegisterPlugin(id, version, options)` returns a handle, or `nil` and the reason. `id` is letters,
+digits, `_` and `-` (up to 64; lowercase if you will add commands), `version` your own version string. `options`
+(optional) is `{ minAPI = 1, maxAPI = 1 }`: the extension versions your code works with; outside them the call
+fails with "incompatible extension version". An id can be registered once until its handle is disposed. Up to 64
+plugins.
 
-Use an addon-qualified unique ID (letters, digits, underscores, hyphens, and colons). IDs must not be reused for unrelated tools. Stable IDs allow account-local favorites and recent entries across sessions; older calls without an ID remain discoverable but are not persisted as favorites. Known categories are `Groups and raids`, `Your characters`, `Bags, gear and trade`, `People and notes`, `The world`, `The add-on itself`, and `Extensions`. Unknown categories use Extensions. Registration is bounded, and duplicate stable IDs are rejected. The registry's UI launches are user-initiated and unavailable during combat; plugins still must honor all client restrictions themselves. Registered windows appear in the existing settings Tools page and search. The quick palette keeps its existing built-ins and a link to All tools. This API does not grant new Blizzard permissions or sandbox third-party addons.
+The handle:
 
-### Final integration hardening (development branch)
+- `handle.Subscribe(key, event, function(event, ...) end)`: runs your function on a game event. The arguments are
+  the event's, with hidden values removed and only strings, numbers and booleans kept (up to 32). Events the WoW
+  Forever client restricts (the combat log among them) are refused. Returns a cancel function, or `nil` and why.
+- `handle.Every(key, seconds, function(now) end, { allowCombat = true })`: runs your function every `seconds` (0.05
+  to 86400). Timers wait out fights unless `allowCombat` is true. Returns a cancel function.
+- `handle.RegisterCommand(name, function(rest) end, helpLine)`: adds `/fgui plugin <id> <name>`, listed in
+  `/fgui help` and the command list. `name` is lowercase letters, digits, `_` and `-`; `helpLine` up to 160
+  characters without `|`. Refused during a fight. Returns a cancel function.
+- `handle.Reset(key)`: lifts the pause on a callback (see below). For a command, the key is `"cmd-" .. name`.
+- `handle.Dispose()`: cancels everything the handle owns and frees its id.
 
-`FantasyGlassUI_API.Extensions.RegisterPlugin(id, version, {minAPI=1, maxAPI=1})` optionally negotiates the supported extension API version. Omit the options for existing version-1 callers. `Extensions.Negotiate(min, max)` returns the available version and shared limits, or nil with an error. A plugin may own up to 32 live subscriptions/timers, with a 64-registration burst and 8 credits regenerated per second. The shared dispatcher accepts at most 128 event kinds and 512 subscriptions (64 per event). These are API service limits, not a security sandbox; arbitrary Lua addons are not isolated by this API. Disposing a handle releases owned callbacks. Events restricted in the bundled Forever snapshot are not registered. Game actions remain player-controlled.
+`key` names the registration within your plugin (letters, digits, `_` and `-`, up to 64) and can be used once at a
+time. A plugin may own up to 32 registrations at once, and registers from a budget of 64 that refills by 8 a
+second. Across all plugins: at most 128 kinds of event and 512 subscriptions (64 per event).
 
-Integrated internal tools: `/fgui fgsupport` (aggregate report, manual copy), `/fgui fgcompact preview 7` (explicit preview, followed by token-linked apply; `undo CONFIRM` restores the most recent unchanged operation), `/fgui profilemergegroups new | base | source | group1,group2` (creates an inactive copy, maps merge and arrays replace), `/fgui studiotools` (eligible opened addon-owned list windows; no protected frame editing). `/fgui historydata export weekly` exports archived character summaries. Review all exported data before sharing. Scoped backup integrity tokens detect accidental corruption, not malicious modification. Existing whole-account backup files may retain earlier copies.
-
-## Consolidated commands (additive, Commands API v1)
-
-`FG.Commands.List(query)` returns fresh metadata records (`path`, `description`, `usage`, `owner`, `available`, `legacy`, and `outsideCombat` when known). Availability describes routing/known combat state, not a guarantee that feature data exists. `FG.Commands.Audit()` reports missing canonical targets or root collisions. The original `FG.RegisterCommand` still accepts free, nonreserved single words; new registrations cannot take a canonical family or reserved legacy root.
-
-For new plugins, use a lowercase ASCII identifier and command name (start with a letter; then letters, digits, underscores or hyphens; each at most 64 characters):
+**The pause.** Every callback runs protected. One that errors three times in a row is paused, and the chat says
+`Extension paused: plugin:<id>:<key>`. Fix the cause, then call `handle.Reset(key)`. The developer tools
+(`/fgui fg14`) list every callback with its calls, time and errors.
 
 ```lua
 local FG = FantasyGlassUI_API
-local handle = assert(FG.Extensions.RegisterPlugin("myplugin", "1.0"))
-local cancel = assert(handle.RegisterCommand("summary", function(rest)
-    -- Display only plugin-owned information; rest is the player's raw argument text.
-    print("My plugin summary")
-end, "My plugin summary"))
--- Player types /fgui plugin myplugin summary
--- cancel() removes only the command; handle.Dispose() removes all owned resources.
+if FG and FG.Extensions then
+    local p = assert(FG.Extensions.RegisterPlugin("myplugin", "1.0", { minAPI = 1, maxAPI = 1 }))
+    p.Subscribe("bags", "BAG_UPDATE_DELAYED", function() MyPlugin:CountBags() end)
+    p.Every("clock", 60, function() MyPlugin:Tick() end)
+    local cancel = assert(p.RegisterCommand("summary", function(rest)
+        print("My plugin summary")                 -- the player typed /fgui plugin myplugin summary
+    end, "My plugin summary"))
+    -- cancel() removes only the command; p.Dispose() removes everything the plugin owns
+end
 ```
 
-Command registrations share the existing handle and token-bucket budgets. Namespaced callbacks are circuit-broken on repeated failures, participate in cleanup, and are blocked in combat. `handle.Reset("cmd-summary")` resets that callback's circuit. Third-party Lua is not sandboxed. The registry exposes read-only metadata through copied records; never execute help/search results directly. Built-in legacy aliases remain supported. See [COMMANDS.md](COMMANDS.md) for generated command syntax.
+Also on `FG.Extensions` (each returns a copy, never the add-on's own tables):
+
+- `ListPlugins()`: `{ { id, version }, ... }`, sorted by id.
+- `Capabilities()`: which parts of the game this client offers: `{ fishingLoot, map, profiler, combat, price }`.
+- `Diagnostics()`: per callback key, its calls, milliseconds, worst call, errors and whether it is paused.
+- The add-on's own records, read-only: `GetFishingSession()`, `GetFishingHistory()`, `GetFishingMaps()`,
+  `GetGatherMap()`, `GetGatherRanking()`, `GetPriceAnalysis(itemID)`, `EstimateSale(cost, sale, chance, fee, deposit)`,
+  `EstimateCraft(reagents, outputs, chance, fee, deposit)`, `ValueItems(items)`. They describe what the player recorded; they ask the game for nothing.
+
+## The command list (14.0)
+
+`FG.Commands` (version 1) reads the add-on's command list, the one `/fgui help` and Tools > Commands show.
+
+- `FG.Commands.List(query)`: the commands matching `query` (all of them with `""`), each a fresh table:
+  `path` (`"theme why"`), `description`, `usage`, `owner` (`"FantasyGlassUI"` or a plugin's id), `available`,
+  `legacy` (an older spelling kept working) and `outsideCombat` (true when it is refused in a fight).
+  `available` says whether the command can run now, not whether it has anything to show.
+- `FG.Commands.Audit()`: a list of problems in the command list (a missing target, a word claimed twice); empty
+  when all is well.
+
+Never run what `List` returns: show it, or let the player type it. `FantasyGlassUI/COMMANDS.md` lists every command.
+
+## Read-only data and the developer tools (14.0)
+
+These tables came with 14.0's Studio, Alerts and developer tools. Each has its own `version` (1); they read and
+copy, and take no action in the game.
+
+- `FG.Roadmap`: the developer tools (Tools > Developer tools, or `/fgui fg14`).
+  - `RegisterWidget(id, label, function() return "text" end)`: a row in the developer tools window, its text
+    asked for when the window refreshes. Up to 64 widgets. Returns a cancel function.
+  - `RegisterProvider(key, fn)`, `Read(key, ...)`, `Providers()`: a named source of data others can read
+    (`Read` returns a copy of what `fn` returns). The add-on's own: `performance`, `world`, `fishing`,
+    `encounters`, `recommend`.
+  - `RegisterNotification(key, event, function(...) return "message" end, cooldownSeconds)`: a notice in the corner
+    when a game event fires, no more often than the cooldown (5 seconds to a day). Returns a cancel function.
+  - `RegisterModule(id, { start = function() end, requires = { "other-module" } })`: a module started after the
+    ones it requires; `Modules()` lists each with its state and error.
+  - `CheckCompatibility()`: the API, extension and roadmap versions, `Capabilities()` and `Conflicts()` (features
+    another add-on has taken over) in one table. Also `Diagnostics()` and `Memory()` (outside fights only).
+  - `World`, `Market`, `Gathering`, `Combat`, `Planner`: the records behind the developer tools.
+- `FG.Fantasy15`: the Alerts and the advisors. `Report()`, `Recommend(minutes, goal)`, `Rules.List()`,
+  `Market.Statement(...)`, `Market.BreakEven(...)`, `Inventory.Summary()`, `Coach.Review(...)`,
+  `Studio.Layout(...)`, `Studio.Collisions(...)` and the community codes, `Nexus.List()` and `Nexus.Export(...)`.
+- `FG.Workbench`: the Studio. `GetLayout()`, `GetAnimation()`, `GetOverlayPoints()`, `AvailableSessions()`,
+  `CompareSessions(...)`, `Encode(...)` and `Decode(...)` (the `FGN1;` codes the Studio layouts page lists),
+  `GetBenchmark()`.
+- `FG.ReleaseDiagnostics`: `GetResult()`, `GetStorageStatus()`, `GetLifecycle()`, `GetLoadedAddons()`.
+
+These are for reading and for tools like a companion add-on or a dashboard. Calls that save something there
+(`Rules.Save`, `Rules.Remove`, `Atlas.Observe`, `Nexus.Publish`, `CaptureSession`) change the
+player's own records: call them only when the player asked for it.
+
+## What changed in 14.0
+
+- Starcut for your frames: `StarcutIsOn`, `StarcutSkinWindow`, `StarcutSkinButton`, `StarcutSkinBar`,
+  `StarcutColors`, `StarcutGem`, `StarcutGemShapes` and `OnStarcutChanged`.
+- Plugins: `Extensions.RegisterPlugin` and its handle (events, timers, commands under `/fgui plugin <id>`, the pause
+  and `Reset`), and the read-only data on `Extensions`.
+- Tools: `RegisterToolWindow` takes a third argument, `{ id, category }`, for favorites, recents and categories.
+- Commands: `Commands.List` and `Commands.Audit`; `RegisterCommand` refuses the add-on's own command families.
+- `RegisterTheme` takes `style = "CELESTIAL"`; `GetStyle` can return it.
+- `RegisterPanel` and `Style` return `false` for protected or forbidden frames and during a fight, instead of
+  touching them.
+- The developer tables: `Roadmap`, `Fantasy15`, `Workbench` and `ReleaseDiagnostics`.
+
+Every 13.x call works as before, and `FG.version` is still 1.
