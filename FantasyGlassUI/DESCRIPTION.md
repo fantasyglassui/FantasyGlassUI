@@ -91,7 +91,7 @@ A whole category of its own, and a [page on the website](https://fantasyglassui.
 
 ## Every switch, section by section
 
-380 switches and 157 commands, each one searchable on [the website](https://fantasyglassui.com/features/):
+381 switches and 158 commands, each one searchable on [the website](https://fantasyglassui.com/features/):
 
 - **[Frames, bars and nameplates](https://fantasyglassui.com/features/#s-frames-bars-and-nameplates)**: 40 switches
 - **[Action bars](https://fantasyglassui.com/features/#s-action-bars)**: 8 switches
@@ -101,7 +101,7 @@ A whole category of its own, and a [page on the website](https://fantasyglassui.
 - **[Look, sounds and notifications](https://fantasyglassui.com/features/#s-look-sounds-and-notifications)**: 42 switches
 - **[Chat and people](https://fantasyglassui.com/features/#s-chat-and-people)**: 60 switches
 - **[Bags and bag rules](https://fantasyglassui.com/features/#s-bags-and-bag-rules)**: 19 switches
-- **[Vendors, trainers and mail](https://fantasyglassui.com/features/#s-vendors-trainers-and-mail)**: 28 switches
+- **[Vendors, trainers and mail](https://fantasyglassui.com/features/#s-vendors-trainers-and-mail)**: 29 switches
 - **[Done for you](https://fantasyglassui.com/features/#s-done-for-you)**: 17 switches
 - **[Game settings](https://fantasyglassui.com/features/#s-game-settings)**: 26 switches
 - **[Quest guides](https://fantasyglassui.com/features/#s-quest-guides)**: 35 switches

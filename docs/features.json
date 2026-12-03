@@ -1451,7 +1451,7 @@
     {
      "key": "mailTools",
      "label": "Mailbox helpers",
-     "desc": "Buttons at the mailbox to collect all gold or open everything."
+     "desc": "Buttons at the mailbox to collect all gold or open everything. Beside the inbox, what is waiting, sorted: sales, each expired auction with why it did not sell, won auctions, letters from players and cash on delivery, with the game's Open All button ringed."
     },
     {
      "key": "mailAlts",
@@ -1486,12 +1486,17 @@
     {
      "key": "auctionHelper",
      "label": "Auction house helper",
-     "desc": "At the auction house: a \"Lowest -1c\" button on the sell page, and \"Worth selling\" (or /fgui ah), what in your bags sells for more there than at a vendor. Uses the prices you have seen, so search once first."
+     "desc": "At the auction house: a \"Lowest -1c\" button on the sell page, and \"Worth selling\" (or /fgui ah), what in your bags sells for more there than at a vendor. Uses the prices you have seen, so search once first. The posting helper beside the sell page suggests a price, how many and how long, and warns when the deposit may be lost; posting is always your click on the game's Post button."
     },
     {
      "key": "goldAuctionPanel",
      "label": "Gold ideas at the auction house",
      "desc": "Beside the auction house, a panel of ways to make gold with what this character has. It loads the gold folder the first time you open the auction house; off, the auction house loads and shows nothing of it."
+    },
+    {
+     "key": "goldLedger",
+     "label": "Gold: where it went",
+     "desc": "Where your gold went: every change in your gold is noted by day and kind (repairs, training, auction deposits and purchases, sales, mail, flights, quests, loot) for 60 days. /fgui ledger shows it."
     },
     {
      "key": "tradeLog",
@@ -2349,6 +2354,10 @@
   {
    "cmd": "/fgui bubblemute <name>",
    "desc": "hide that player's chat bubbles; chat stays (again to stop)"
+  },
+  {
+   "cmd": "/fgui ledger",
+   "desc": "where your gold went: repairs, training, auction fees, purchases and income, by day"
   },
   {
    "cmd": "/fgui theme why",
