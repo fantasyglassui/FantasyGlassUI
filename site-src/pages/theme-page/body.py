@@ -12,7 +12,7 @@ SRC = os.path.normpath(HERE + '/../..')
 REPO = os.path.normpath(SRC + '/..')
 
 TITLE = "%s, a %s theme"
-DESC = "%s, a %s theme of Fantasy Glass UI for WoW Forever. %s Its colors, its code for the game and an image card to save."
+DESC = "%s, a %s theme of Fantasy Glass UI. %s Its colors, its code for the game and an image card."
 ABOUT = {"Glass": "See-through panes with soft shadows and a bright top edge.",
          "Fantasy": "Solid panels with a dark rim, a grain and gold corner ornaments.",
          "Celestial": "A moving night sky with twinkling stars, a breathing horizon and now and then a shooting star."}
@@ -84,7 +84,8 @@ def about(t, ctx):
 def head_words(ctx):
     t = theme_of(ctx)
     name, fam = name_in(t["n"], ctx.lang), ctx.T(t["f"])
-    return ctx.F(TITLE, name, fam), ctx.F(DESC, name, fam, about(t, ctx))
+    more = about(t, ctx) + (" " + ctx.T(ABOUT[t["f"]]) if t.get("d") else "")     # (its family's look too: every language words it its own way)
+    return ctx.F(TITLE, name, fam), ctx.F(DESC, name, fam, more)
 
 
 def command(t):
