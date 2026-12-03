@@ -101,7 +101,7 @@ ns:NewModule("bubbleTyping", function()
         end
     end
     local function Stop() if sent then Say("T:0"); sent = false end end
-    for i = 1, (NUM_CHAT_WINDOWS or 10) do
+    for i = 1, 10 do  -- (the game keeps ten chat windows)
         local box = _G["ChatFrame" .. i .. "EditBox"]
         if type(box) == "table" and box.HookScript then
             pcall(box.HookScript, box, "OnTextChanged", ns:Guard("Typing dots", function(self) Look(self) end))

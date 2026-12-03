@@ -600,7 +600,7 @@ function ns:BankPointAtPurchase(count)
             pcall(function()
                 local a = ag:CreateAnimation("Alpha")
                 a:SetFromAlpha(1); a:SetToAlpha(0.35); a:SetDuration(0.7)
-                ag:SetLoopingType("BOUNCE")
+                ag:SetLooping("BOUNCE")
             end)
             pointer.anim = ag
         end

@@ -6,7 +6,7 @@ local Secret = function(v) return ns:IsSecret(v) end
 -- item on it, from this house's prices (what you have seen and what Scan prices read), with a word on the
 -- deposit when the listing may well not sell. "Fill in price" puts the price on the sell page; how many and
 -- how long you set on the game's own page, and posting is always your click on its Post button.
--- What you post is noted (item, price, hours), so an expired auction in the mail can say why (GoldMailbox.lua).
+-- What you post is noted (item, price, hours), so an expired auction in the mail can say why (MailboxSorted.lua).
 ------------------------------------------------------------------------------------------
 local floor, max, min = math.floor, math.max, math.min
 ns.POST_HOURS = { [1] = 12, [2] = 24, [3] = 48 }     -- (the game's durations: 1, 2 and 3)

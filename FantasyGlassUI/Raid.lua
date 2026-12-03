@@ -517,7 +517,7 @@ function ns.DeathRecapHits(events, keep)
         local e = list[i]
         local source = (type(e.sourceName) == "string" and not Secret(e.sourceName) and e.sourceName ~= "") and e.sourceName or nil
         local spell = (type(e.spellName) == "string" and not Secret(e.spellName) and e.spellName ~= "") and e.spellName or nil
-        if not spell and not Secret(e.event) and e.event == "SWING_DAMAGE" then spell = (type(_G.MELEE) == "string" and _G.MELEE) or "Melee" end
+        if not spell and not Secret(e.event) and type(e.event) == "string" and e.event:find("^SWING") then spell = (type(_G.MELEE) == "string" and _G.MELEE) or "Melee" end
         local ago = (newest and not Secret(e.timestamp) and type(e.timestamp) == "number") and math.max(0, newest - e.timestamp) or nil
         out[#out + 1] = { source = source, spell = spell, amount = e.amount, ago = ago, crit = ns.Is(e.critical, true),
                           school = ns.DamageSchool(e.school), spellId = (not Secret(e.spellId) and type(e.spellId) == "number") and e.spellId or nil }

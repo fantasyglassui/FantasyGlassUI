@@ -19,8 +19,8 @@ function ns.CollectSourceParts(text)
     local plain = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", ""):gsub("|H.-|h(.-)|h", "%1")
     local out = { parts = {} }
     local shown = {}
-    for line in (plain:gsub("|n", "\n") .. "\n"):gmatch("(.-)\n") do
-        line = ns.Trim(line)
+    for raw in (plain:gsub("|n", "\n") .. "\n"):gmatch("(.-)\n") do
+        local line = ns.Trim(raw)
         if line ~= "" then
             local key, value = line:match("^([^:]+):%s*(.*)$")
             if key and #key <= 24 then

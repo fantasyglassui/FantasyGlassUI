@@ -11,7 +11,7 @@ if type(ns) ~= "table" then return end
 --   * Which character today (/fgui guide today, the planner window): each of your characters with its rest now
 --     (worked out from what it had when it logged out, and whether it was resting), its lockouts and the next
 --     step of its route, the one with the most to gain first.
--- The rest itself (how it grows, what each character kept): the main add-on's Planner14_5Records.lua.
+-- The rest itself (how it grows, what each character kept): the main add-on's RestedRecords.lua.
 ------------------------------------------------------------------------------------------
 local format, floor, max = string.format, math.floor, math.max
 local ipairs, pairs, type, tonumber, tostring = ipairs, pairs, type, tonumber, tostring

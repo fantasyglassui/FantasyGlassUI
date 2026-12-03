@@ -147,8 +147,8 @@ ns.EXECUTE_SPELLS = {
 function ns.ExecutePctFromText(text)
     if type(text) ~= "string" or Secret(text) then return nil end
     local found
-    for n in text:gmatch("(%d+)%s*%%") do
-        n = tonumber(n)
+    for digits in text:gmatch("(%d+)%s*%%") do
+        local n = tonumber(digits)
         if n and n >= 1 and n <= 99 then
             if found and found ~= n then return nil end         -- (two different numbers: no telling which)
             found = n

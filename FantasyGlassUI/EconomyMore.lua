@@ -444,7 +444,7 @@ end)
 -- ns.MoneySource) can take your own names, and the history copies out as CSV text.
 ------------------------------------------------------------------------------------------
 ns.GOLD_CATEGORIES = { "Vendors and repairs", "Auction house", "Mail", "Trade", "Training", "Flights", "Quests", "Loot", "Other" }
--- Every category there is: the session's and the ledger's kinds (GoldLedger.lua), once each.
+-- Every category there is: the session's and the ledger's kinds (EconomyLedger.lua), once each.
 function ns.GoldCategoryList()
     local out, seen = {}, {}
     for _, list in ipairs({ ns.GOLD_CATEGORIES, type(ns.LEDGER_KINDS) == "table" and ns.LEDGER_KINDS or {} }) do
@@ -496,7 +496,7 @@ local function Field(v)
     return v
 end
 local function DateText(d) local s = tostring(d); return s:sub(1, 4) .. "-" .. s:sub(5, 6) .. "-" .. s:sub(7, 8) end
--- The gold history as CSV text: every character's gold each day, then the ledger (GoldLedger.lua: each day's
+-- The gold history as CSV text: every character's gold each day, then the ledger (EconomyLedger.lua: each day's
 -- gold in and out by kind, every character), then this session by category.
 function ns.GoldCSV(root, session)
     root = root or ns.root

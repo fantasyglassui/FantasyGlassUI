@@ -164,7 +164,7 @@ function ns.MailRead()
     return out
 end
 
--- Why an expired letter's item did not sell (GoldPost.lua's reason), from what was posted and the prices.
+-- Why an expired letter's item did not sell (AuctionPost.lua's reason), from what was posted and the prices.
 local function Why(l)
     local id = l.itemID
     if not id then return nil end
