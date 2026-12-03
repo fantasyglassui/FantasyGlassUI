@@ -479,6 +479,8 @@ ns.defaults = {
     rareMemory       = true,
     questRewards     = true,
     goalsPanel       = true,
+    petCare          = true,        -- (14.5) a hunter's pet below happy: one line with the food in your bags it can eat (Goals14Class.lua)
+    reagentWatch     = true,        -- (14.5) class reagents running low, and a merchant that sells one (Goals14Class.lua)
     combatTextFont   = false,
     loginSplash      = false,
     themeByPlace     = false,
@@ -3629,6 +3631,12 @@ ns.helpLines = {
     { "/fgui chattabs", "make a Loot tab and a Whispers tab" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui repgoal <faction> <standing>", "a reputation goal (honored, revered...) and the quickest ways there; alone: your reputation goals" },
+    { "/fgui collect", "the mounts, pets and toys you can still get, and where; rares you have seen here (here, mounts, pets, toys or a word)" },
+    { "/fgui gearplan", "the next upgrades you know of for each slot, and where they drop" },
+    { "/fgui petcare", "your hunter pet (happiness, food, training points) or your warlock demons" },
+    { "/fgui lockouts open", "the raids and dungeons each character can still go into this week" },
+    { "/fgui goal template", "ready-made goals (a mount, an epic mount, a raid, your professions, a fresh start); also goal pet, toy, prof, share, import, by, dates, next" },
     { "/fgui theme why", "why the theme in use is on (a holiday, a rule, the place, this character or your choice), and what follows it" },
     { "/fgui windowtheme bags <theme>", "the bag window (or quests: the quest log) in another theme of your family; off: your theme again" },
     { "/fgui bubblezone", "no chat bubbles in the place you stand (again to stop; a name: that place; \"list\": the list)" },
@@ -3783,6 +3791,10 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    repgoal = function(t) ns:Goals14RepCommand(t) end,            -- (14.5) Goals14Rep.lua
+    collect = function(t) ns:ShowCollector(t) end,                -- (14.5) CollectPlanner.lua
+    gearplan = function() ns:ShowGearPlan() end,                  -- (14.5) Goals14Gear.lua
+    petcare = function() ns:ShowPetHelper() end,                  -- (14.5) Goals14Class.lua
     windowtheme = function(t) ns:WindowThemeCommand(t) end,         -- (14.0) ThemeAccentRoles.lua
     bubblezone = function(t) ns:BubbleZoneCommand(t) end,           -- (14.0) ChatBubbles.lua
     themerules = function() ns:ThemeRulesCommand() end,           -- (14.0) ThemeRules.lua
@@ -3797,7 +3809,7 @@ ns.toolCommands = {
     recent = function() ns:ShowRecent() end,
     missing = function() ns:ShowMissing() end,
     rolls = function(t) ns:ShowRolls(t) end,
-    lockouts = function() ns:ShowLockouts() end,
+    lockouts = function(t) if ns.Goals14Lockouts and ns:Goals14Lockouts(t) then return end ns:ShowLockouts() end,   -- (14.5: "open")
     raidsort = function(t) ns:RaidSortCommand(t) end,
     resetinstances = function() ns:ResetInstancesNow() end,
     way = function(t) ns:WayCommand(t) end,

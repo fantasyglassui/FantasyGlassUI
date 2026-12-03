@@ -170,6 +170,7 @@ function ns:ShowRecap(text)
         if type(c) == "table" then names[key] = { name = c.name, class = c.class } end
     end
     local lines = ns.RecapLines(weeks[which], names)
+    if ns.Goals14RecapLines then pcall(ns.Goals14RecapLines, weeks[which], lines, names, which == current) end   -- (14.5) goals reached that week, and what is next
     if #lines == 0 then lines[1] = { left = ns:Tr("Nothing yet: each character's week is noted as you play it.") } end
     ns:ShowList("Recap", title, lines, "From one weekly reset to the next. /fgui recap this shows this week so far.", 520, math.min(440, 80 + #lines * 18))
     return #lines

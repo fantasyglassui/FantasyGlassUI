@@ -132,6 +132,12 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui streamer` | Streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo) |
 | `/fgui windowtheme bags <theme>` | The bag window (or `quests`: the quest log) in another theme of your family; `off`: your theme again |
 | `/fgui bubblemute <name>`, `/fgui heard` | Hide one player's chat bubbles (chat stays); the last 20 lines said nearby |
+| `/fgui repgoal <faction> <standing>` | A reputation goal (Friendly to Exalted) and the quickest ways there: quests you have not done, repeatable turn-ins, and your own pace |
+| `/fgui collect [here, mounts, pets, toys or a word]` | Collector's planner: the mounts, pets and toys you can still get and where, and the rares you have seen here in the order to visit them |
+| `/fgui gearplan` | Gear plan: the next upgrades you know of for each slot, and the boss that drops each |
+| `/fgui petcare` | Your hunter pet (happiness, food it can eat, training points, abilities) or your warlock demons and soul shards |
+| `/fgui lockouts open` | The raids and dungeons each of your characters can still go into this week |
+| `/fgui goal template`, `/fgui goal share`, `/fgui goal by 2 30d` | Ready-made goals; goals as a code to share (`import <code>`); a date for a goal (`/fgui goal dates` lists them); also `goal pet`, `goal toy`, `goal prof`, `goal next` |
 | `/fgui heard <word>`, `/fgui heard copy` | Only the lines said nearby with that word; all of them in a window to copy |
 | `/fgui themepack` | All your own themes as one string, to share; Import on the Look tab takes it back |
 | `/fgui bubbles` | Hide every chat bubble until you type it again (`subtle`, `normal` or `loud`: a preset for the bubble switches) |
