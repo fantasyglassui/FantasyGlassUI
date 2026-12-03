@@ -3,7 +3,7 @@
 # read the same as the English (likely not translated), a search across them, and a way to send a fix.
 # body(ctx) writes the page; extra() writes /translate/data/<code>.json (pairs of English and translation), which
 # script.js loads when a language is picked.
-import json, os
+import json, os, re, subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
@@ -12,26 +12,68 @@ NAMES = {"de": "Deutsch", "fr": "Français", "es": "Español", "ru": "Русск
 _tables = None
 
 
+def read_tables(src):
+    """{code: [(english, translation), ...]} from a Locales.lua's text, sorted by the English."""
+    try:
+        import lupa
+    except ImportError:
+        raise SystemExit("build_site.py: pages/translate needs lupa (pip install -r tests/requirements.txt)")
+    lua = lupa.LuaRuntime(unpack_returned_tuples=True)
+    lua.execute('FantasyGlassUI = { locales = {}, FolderFileDone = function() end }')
+    r = lua.eval('function(src) local fn, e = load(src, "Locales", "t"); if not fn then return false, e end; return pcall(fn) end')(src)
+    ok, err = (r[0], r[1]) if isinstance(r, tuple) else (r, None)
+    if not ok: raise SystemExit(f"build_site.py: pages/translate could not read Locales.lua: {err}")
+    loc = lua.eval("FantasyGlassUI.locales")
+    out = {}
+    for code, name in LOCALE.items():
+        t = loc[name]
+        out[code] = sorted((str(k), str(v)) for k, v in t.items()) if t is not None else []
+    return out
+
+
 def tables():
     """{code: [(english, translation), ...]} in the file's order of English phrases (sorted, so the pages are stable)."""
     global _tables
     if _tables is None:
-        try:
-            import lupa
-        except ImportError:
-            raise SystemExit("build_site.py: pages/translate needs lupa (pip install -r tests/requirements.txt)")
-        lua = lupa.LuaRuntime(unpack_returned_tuples=True)
-        lua.execute('FantasyGlassUI = { locales = {}, FolderFileDone = function() end }')
-        src = open(os.path.join(ROOT, "FantasyGlassUI_Locales", "Locales.lua"), encoding="utf-8").read()
-        r = lua.eval('function(src) local fn, e = load(src, "Locales", "t"); if not fn then return false, e end; return pcall(fn) end')(src)
-        ok, err = (r[0], r[1]) if isinstance(r, tuple) else (r, None)
-        if not ok: raise SystemExit(f"build_site.py: pages/translate could not read Locales.lua: {err}")
-        loc = lua.eval("FantasyGlassUI.locales")
-        _tables = {}
-        for code, name in LOCALE.items():
-            t = loc[name]
-            _tables[code] = sorted((str(k), str(v)) for k, v in t.items()) if t is not None else []
+        _tables = read_tables(open(os.path.join(ROOT, "FantasyGlassUI_Locales", "Locales.lua"), encoding="utf-8").read())
     return _tables
+
+
+# ---- (14.5) new since the last release: phrases added, or worded differently, since the newest release tag ----------
+_since = None
+
+
+def git(*args):
+    try:
+        r = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, timeout=60)
+        return r.stdout if r.returncode == 0 else None
+    except Exception:
+        return None
+
+
+def last_release():
+    """The newest release tag this tree comes from (14.0.0), or None without git or tags."""
+    tag = (git("describe", "--tags", "--abbrev=0", "--match", "[0-9]*") or "").strip()
+    return tag if re.fullmatch(r"\d+(?:\.\d+)+", tag) else None
+
+
+def new_since(old, now):
+    """{code: set of English phrases} that are in now but not in old, or whose translation changed."""
+    out = {}
+    for code, pairs in now.items():
+        was = dict(old.get(code, []))
+        out[code] = {en for en, tr in pairs if was.get(en) != tr}
+    return out
+
+
+def since():
+    """(tag, {code: set of new English phrases}); (None, {}) when there is no release to compare with."""
+    global _since
+    if _since is None:
+        tag = last_release()
+        src = git("show", f"{tag}:FantasyGlassUI_Locales/Locales.lua") if tag else None
+        _since = (tag, new_since(read_tables(src), tables())) if src else (None, {})
+    return _since
 
 
 HOW = ('<p>[[Each phrase has a "Suggest a fix" link that opens a note on GitHub with the English and the current translation filled in: write the better one under it. No account there? Post it on <a href="{{discord}}">Discord</a> instead.]]</p>\n'
@@ -45,11 +87,16 @@ def same(pairs):
 
 def body(ctx):
     t = tables()
+    tag, fresh = since()
     rows = []
     for code in LOCALE:
         pairs = t[code]
-        rows.append(f'<tr><th scope="row"><span lang="{code}">{NAMES[code]}</span></th><td>{len(pairs)}</td><td>{same(pairs)}</td>'
+        new = f'<td>{len(fresh.get(code, ()))}</td>' if tag else ''
+        rows.append(f'<tr><th scope="row"><span lang="{code}">{NAMES[code]}</span></th><td>{len(pairs)}</td><td>{same(pairs)}</td>{new}'
                     f'<td><button type="button" class="btn line small" data-lang="{code}">[[Look through it]]</button></td></tr>')
+    new_head = f'<th scope="col">{ctx.F("New since %s", tag)}</th>' if tag else ''
+    new_tick = (f'<label class="tick"><input type="checkbox" id="tr-new"> {ctx.F("Only those new since %s", tag)}</label>' if tag else '')
+    new_note = (f'<p class="tr-new-note">{ctx.F("New since %s: phrases added to the add-on, or worded differently, since that release. They have had the least checking, so they are a good place to start.", tag)}</p>' if tag else '')
     opts = "".join(f'<option value="{c}"{" selected" if c == (ctx.lang if ctx.lang in LOCALE else "de") else ""}>{NAMES[c]}</option>' for c in LOCALE)
     return f'''<!-- Help with translations (14.0). pages/translate/body.py; see site-src/PAGES.md. -->
 <div class="wrap narrow page-head">
@@ -58,7 +105,7 @@ def body(ctx):
 </div>
 <div class="wrap narrow tr">
   <table class="tr-sum">
-    <thead><tr><th scope="col">[[Language]]</th><th scope="col">[[Phrases]]</th><th scope="col">[[Still in English]]</th><th scope="col"><span class="sr">[[Look through it]]</span></th></tr></thead>
+    <thead><tr><th scope="col">[[Language]]</th><th scope="col">[[Phrases]]</th><th scope="col">[[Still in English]]</th>{new_head}<th scope="col"><span class="sr">[[Look through it]]</span></th></tr></thead>
     <tbody>{"".join(rows)}</tbody>
   </table>
   <section id="look" aria-labelledby="h-look">
@@ -67,7 +114,9 @@ def body(ctx):
       <label>[[Language]] <select id="tr-lang">{opts}</select></label>
       <label class="grow">[[Search]] <input type="search" id="tr-q" autocomplete="off"></label>
       <label class="tick"><input type="checkbox" id="tr-same"> [[Only those still in English]]</label>
+      {new_tick}
     </div>
+    {new_note}
     <p id="tr-count" class="tr-count" role="status"></p>
     <ol id="tr-list" class="tr-list"></ol>
     <p><button type="button" class="btn line small" id="tr-more" hidden>[[Show more]]</button></p>
@@ -83,6 +132,8 @@ def body(ctx):
 def extra(out_dir, values):
     d = os.path.join(out_dir, "translate", "data")
     os.makedirs(d, exist_ok=True)
+    fresh = since()[1]
     for code, pairs in tables().items():
+        new = fresh.get(code, set())                # (14.5: a third item, 1, marks a phrase new since the last release)
         with open(os.path.join(d, code + ".json"), "w", encoding="utf-8") as f:
-            json.dump(pairs, f, ensure_ascii=False, separators=(",", ":"))
+            json.dump([[en, tr, 1] if en in new else [en, tr] for en, tr in pairs], f, ensure_ascii=False, separators=(",", ":"))

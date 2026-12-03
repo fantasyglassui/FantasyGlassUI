@@ -13481,6 +13481,15 @@ try("14.0: the 14.0 notes wait for 14.0, join in order once it is the version, a
     if rawget(w, "hasTour") ~= false then error("Take the tour on a release without one") end
     w:Hide()
 end)
+try("14.5: the patch notes window links the website's changelog at the newest release it shows", function()
+    if type(ns.PatchNotesLink) ~= "function" then error("no ns.PatchNotesLink") end
+    local base = "https://fantasyglassui.com/changelog/"
+    if ns.PatchNotesLink({ { "14.0.3", { "a" } }, { "14.0.2", { "b" } } }) ~= base .. "#v14-0-3" then error("not the newest release's place: " .. tostring(ns.PatchNotesLink({ { "14.0.3", {} } }))) end
+    if ns.PatchNotesLink({}) ~= base or ns.PatchNotesLink(nil) ~= base or ns.PatchNotesLink({ { "beta", {} } }) ~= base then error("no release: the changelog's top") end
+    local w = ns:ShowPatchNotes(ns:PatchNoteEntries(true), 0)
+    if not rawget(w, "web") then error("no On the website button") end
+    w:Hide()
+end)
 try("14.0: Starcut on the controls: its two switches are set up, and the controls follow them", function()
     for _, key in ipairs({ "starcutControls", "starcutMinimap" }) do
         if ns.defaults[key] ~= true then error(key .. " must start on") end

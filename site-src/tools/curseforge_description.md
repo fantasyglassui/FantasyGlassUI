@@ -1,0 +1,118 @@
+<!-- The CurseForge description. site-src/tools/make_curseforge.py fills this into FantasyGlassUI/DESCRIPTION.md:
+     {{themes}} and {{light}} from the website's themes (site/data.js), {{switches}}, {{commands}} and
+     {{feature_sections}} from its feature list (site/features.json). Everything else is written by hand: rewrite
+     "New in" for each big release (the tool says when it is behind the add-on's version). This comment is left out. -->
+# Fantasy Glass UI
+
+**Your whole interface, cut like a gem.**
+
+One add-on restyles everything you look at in WoW Forever: unit frames, action bars, raid frames, nameplates, bags, quests, the minimap, chat, chat bubbles, tooltips and every one of the game's own windows. Pick a look from {{themes}} themes, answer a two-minute setup, and play. Every part has its own switch, so you keep only what you want.
+
+**[Website](https://fantasyglassui.com)**: try every theme, make your own, and search every switch and command · **[Discord](https://discord.gg/qeSMwQWyPR)**: help, screenshots and theme codes · **[Wiki](https://github.com/fantasyglassui/FantasyGlassUI/wiki)**: the full guide · **[Roadmap](https://fantasyglassui.com/roadmap/)**: what's coming next
+
+## New in 14.0
+
+- **{{themes}} redesigned themes**, including **{{light}} light themes** and **holiday themes** that change with the calendar and give you your own theme back afterwards.
+- **Theme rules:** wear one theme at night and another by day, in raids, in cities, for a spec or a zone. `/fgui theme why` tells you which theme you're seeing and why.
+- **A new theme picker** with search, favourites, hover previews, Compare, More like this, Surprise me and a find-my-theme quiz. **Look presets** set Calm, Rich or Showcase in one click.
+- **Starcut everywhere.** The cut-gem look now reaches your frames, bars, action and bag buttons, buffs, nameplates, windows, tooltips and the minimap, with its own settings page.
+- **Themed chat bubbles** with class marks, channel colours, big boss yells and raid marker icons, plus **speech notes** for rolls, loot, achievements and more.
+- **Alerts:** build your own alerts as a sentence, such as "when free bag slots are below 3, tell me". **Studio** arranges your dashboard panels, and **Commands** lists and searches every command.
+- **Larger text, spoken directions, a high-contrast arrow** and **Streamer mode**, which hides your name, gold, whispers and trade chat.
+
+## What makes it different
+
+- **Starcut frames.** Portraits are diamonds with a star on each point, and every bar is cut to glowing points: health, power, cast bars, nameplates, raid frames, even totems. Prefer squares? One switch puts the classic box back.
+- **A sky that moves.** The Celestial themes are a living night sky: twinkling stars, a real constellation on big windows, the odd shooting star, and a minimap drawn as a star chart with the sun or moon riding its ring.
+- **Make your own theme.** Pick three colours on [the website](https://fantasyglassui.com), see it on a full screen, and paste the code into the game. The theme maker warns you when a theme is hard to read and fixes it.
+- **Built for WoW Forever, and only for it.** Every function, event and frame it uses is checked against the Forever client itself, on every update. Where the game hides information in combat, it works around it instead of breaking.
+- **Made for everyone.** Colours for each kind of colour vision, high contrast, lettering for low vision and dyslexia, larger text, captions for sounds, talk and quests read aloud, the game's windows by keyboard, and keys for one hand. See "Accessibility" below.
+- **A settings window that finds any setting**, tells you where it lives, and has an undo for every change.
+
+## Guide and Gold
+
+- **A quest route planner.** Press **Plan my route** and it works out which quests to take, in what order, and when to fly, take the boat, use your hearthstone, train or hand in. An arrow points the way, and it plans again as you play.
+- **It fits how you play:** how long you can play, **Speed**, **Safety** and **Story** sliders, reputation and zone goals, and plans with a friend.
+- **Ways to make gold** for this character from selling, farming, gathering, crafting and the auction house, with **Sell now**, **Hold** and **Vendor it** hints. A vendor flip names the item and the merchant, and **Go** takes you there.
+- **Works with Questie**, and prices can come from Auctionator or TSM too.
+
+## The look
+
+- **Three families, {{themes}} themes.** **Glass** is clear panes with a frosted edge. **Fantasy** is solid panels with grain, metal rims and ornate corners. **Celestial** is the night sky. Each family has a theme in your class colour, and {{light}} light themes for daytime play.
+- **A second accent colour**, brightness and night mode per theme, colour-blind-safe accents, and lettering styles to match.
+- **A diamond or round minimap**, panels that snap together, and your lettering on the combat text too.
+- **Themed chat bubbles** in each family's shape, with the speaker's class mark and the channel's colour.
+- **Screenshot mode, a login splash, and an AFK screen** where the camera drifts round your character.
+
+## Fights, groups and raids
+
+- **Threat meter**, and an **aggro warning** when a monster turns on you and you are not the tank
+- **Interrupt rotation** that tells you when it's your kick, and a **group cooldowns** panel
+- Your own **boss notes**, shown when you target or pull the boss, and a **death recap**
+- **Raid frames** with your heals over time, dispel highlights, and marks on anyone missing a buff you can give
+- **Am I ready?** Food, flask, weapon, repairs, reagents and bag space, in one look before the pull
+- **Cooldown tracker, timeline and pulse**, **your own alerts** read aloud or shown on screen, an execute line, and a loss-of-control alert
+- **Enemy trinkets, interrupts and dispels** on arena and battleground enemies
+
+## Loot and gear
+
+- **Green arrows on upgrades** in your bags, loot and quest rewards, and one button to put an upgrade on
+- **A loot wishlist,** loot rolls that **light the button to press**, a loot browser of what bosses drop, and **whose upgrade** it is in your group
+- **Gear sets** with buttons on the character window, and sets that follow your talent set
+- **Missing enchants, item levels when inspecting**, and item level and price in tooltips
+
+## Your progress
+
+- **Farming sessions:** what you make an hour, in gold and in the items you loot
+- **Run log:** every dungeon and raid run, with its time, bosses, wipes and loot
+- **Lifetime stats, milestones and a weekly recap**, a **goals panel**, and a **daily and weekly checklist**
+
+## Bags, vendors and mail
+
+- **One-window bags and bank** with search, smart sections and your own rules
+- **A one-line vendor summary**; auto-sell greys and auto-repair from guild funds first
+- **Mail rules** like "all cloth to my tailor", sent with one button at the mailbox
+- **Every character in one list:** gold, professions, reputations and lockouts
+
+## Accessibility
+
+A whole category of its own, and a [page on the website](https://fantasyglassui.com/accessibility/) that lists it need by need:
+- **Colour vision:** red-green, blue-yellow, or no colour at all, where brightness and marks carry the meaning.
+- **Low vision:** larger text in one switch, high-contrast themes, Atkinson Hyperlegible and OpenDyslexic lettering, and a high-contrast guide arrow. Every theme's text meets 4.5:1 contrast, light themes included.
+- **Reading aloud:** NPC talk, quests and books read as they open, tooltips read when you rest the mouse on something, and the guide's directions said aloud.
+- **Hearing:** captions on screen for ready checks, whispers, queues, invites, boss emotes, raid warnings and loot rolls.
+- **Hands and keys:** keys for one hand, the game's windows and our tool windows by keyboard, and bigger controls.
+- **Flashing and motion:** safe flashing, reduce motion, and a still sky.
+
+## Peace of mind
+
+- **Streamer mode** (`/fgui streamer`) hides your name, gold, whispers and trade chat while you stream
+- **Backups made by themselves**, an undo for every change, and `/fgui safe` to find out whether a problem is ours
+- **Share your whole interface** as one line of text, or send it straight to another player
+- **Plays nicely with your other add-ons:** if one already handles bars, bags, nameplates or raid frames, Fantasy Glass UI steps aside for that part
+- **Light:** parts you switch off don't run at all, and `/fgui perf` shows what each part costs
+- **Nine languages:** English, Deutsch, Français, Español, Italiano, Português, Русский, 한국어 and 简体中文
+
+## Every switch, section by section
+
+{{switches}} switches and {{commands}} commands, each one searchable on [the website](https://fantasyglassui.com/features/):
+
+{{feature_sections}}
+
+## Getting started
+
+1. **Install** with the CurseForge app, or put the zip's **five folders** side by side in `Interface/AddOns`.
+2. **Log in:** the setup opens by itself. Choose your role, your look and your layout.
+3. **Make it yours:** `/fgui` opens the settings, `/fgui move` arranges your panels, and **Tools > Commands** lists every command. `/fgui new` shows what changed.
+
+Coming from ElvUI, Tukui, RealUI or GW2 UI? One click in the setup puts your frames where you're used to them.
+
+## Help and feedback
+
+- **Something wrong?** Open `/fgui`, press **Report a Problem**, and paste the text in **#bug-reports** on [Discord](https://discord.gg/qeSMwQWyPR) or in [an issue on GitHub](https://github.com/fantasyglassui/FantasyGlassUI/issues).
+- **An idea?** Tell us on Discord.
+- **The full guide** is on the [wiki](https://github.com/fantasyglassui/FantasyGlassUI/wiki), and the source is on [GitHub](https://github.com/fantasyglassui/FantasyGlassUI).
+
+---
+
+Fantasy Glass UI is by **DustyMouse**. Free, with no ads and nothing to buy. All rights reserved. The bundled fonts are under the SIL Open Font License.

@@ -28,6 +28,7 @@ belongs to the team that fills it. **One page is one folder, and nobody edits an
 | Studio layouts (14.0, the community marketplace) | `pages/marketplace/` (`catalog.json` holds the codes; `catalog.py` checks them, as strictly as the add-on) | `/marketplace/` | `/de/marketplace/` | W3 |
 | Help with translations (14.0) | `pages/translate/` (reads `FantasyGlassUI_Locales/Locales.lua`; needs lupa) | `/translate/` | `/de/translate/` | W3 |
 | Theme contrast (14.0, hidden: not in the top row; linked from the Themes page and the gallery's guide) | `pages/contrast/` (the numbers from `FantasyGlassUI/Core.lua` through `tests/theme_quality.py`, at build time) | `/contrast/` | `/de/contrast/` | W2 |
+| Known issues (14.5, in the footer) | `pages/known-issues/` (`issues.json`, from the GitHub issues labelled known-issue by `tools/known_issues.py`: run it before each publish) | `/known-issues/` | `/de/known-issues/` | W3 |
 | Plan page | `plan/` (`plan_page.py`) | `/plan/` (every language inside it) | | W3 |
 
 The languages are en, de, fr, es, ru, pt, it, ko and zh (`/de/`, `/fr/` ... `/zh/`). The list of pages, their
@@ -114,6 +115,15 @@ empty cue list (`"cues": []`), and while it is empty no caption file and no `<tr
   `/marketplace/catalog.json`. An entry's title and description are shown translated when `site_tr.py` has them
   (Studio layouts block), otherwise in the author's English, marked `lang="en"`. No uploads: entries are added by hand.
 - Changelog: built from the repository's `CHANGELOG.md` by `pages/changelog/body.py` (anchors `#v12-4-1` as before).
+  (14.5) Each line links the switches and commands it names, from `site/features.json`: a switch's label or key to
+  its row on Features (`/features/#k-bubbleMotion` opens its section with the row lit), a command to the commands on
+  Get started (`/get-started/#cmd=bubblemute` searches for it). The feed keeps plain text. The game's patch notes
+  window has an On the website button with the address of the newest release it shows.
+- Help with translations (14.5): a column and a filter for the phrases new or reworded since the last release tag
+  (`git describe`), with a New tag on each.
+- Words waiting for translation (14.5): a phrase listed in `specs/plans/phrases/*.json` with an empty `{}` shows in
+  English in every language until `site_tr.py` has it; the build says how many. Any other untranslated word still
+  stops the build.
 - Accessibility: `pages/accessibility/body.py`, the text of the old page (anchors `#seeing-color` and so on as before).
 - Guide and Gold: the planner, Questie, gold, the hints, links to the five how-to pages and to the plan page (/plan/).
   Also a short tour (six steps, each outlining a part of the page; `#tour` and its steps in `#tour-steps` in

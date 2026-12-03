@@ -3750,7 +3750,7 @@ function ns:ShowPatchNotes(entries, more)
             if ns.StartWhatsNewTour then ns:StartWhatsNewTour() end
         end)
         notesWin.tour:SetPoint("RIGHT", close, "LEFT", -6, 0)
-        local area, sheet = ns:ScrollArea(notesWin, W - 46, H - 104)
+        local area, sheet = ns:ScrollArea(notesWin, W - 46, H - 118)    -- (14.5: room for the line above the buttons)
         area:SetPoint("TOPLEFT", 18, -46)
         notesWin.area, notesWin.sheet, notesWin.lines, notesWin.contentW = area, sheet, {}, W - 46
         local all = ns:CreateButton(notesWin, "See all changes", 150, 26, function() ns:ShowPatchNotes(ns:PatchNoteEntries(nil, true), 0) end)
@@ -3767,8 +3767,14 @@ function ns:ShowPatchNotes(entries, more)
             ns:ShowTextWindow("What's new in Fantasy Glass UI", table.concat(out, "\n"))
         end)
         copy:SetPoint("LEFT", all, "RIGHT", 8, 0)
+        -- (14.5) the same releases on the website's changelog, where each line links to its setting or command
+        local web = ns:CreateButton(notesWin, "On the website", 140, 26, function()
+            ns:ShowCopyBox(ns.PatchNotesLink(notesWin.shown), ns:Tr("Every change on the website's changelog: Ctrl+C to copy, then paste it in your browser."))
+        end)
+        web:SetPoint("LEFT", copy, "RIGHT", 8, 0)
+        notesWin.web = web
         local foot = ns:NewText(notesWin, 11, "RIGHT")
-        foot:SetPoint("BOTTOMRIGHT", -18, 20)
+        foot:SetPoint("BOTTOMRIGHT", -18, 46)
         foot:SetText(ns:Tr("/fgui new shows this again"))
         ns:Paint(foot, "SetTextColor", "faint")
     end
@@ -3809,6 +3815,15 @@ function ns:ShowPatchNotes(entries, more)
     return notesWin
 end
 ns.PatchNotesWindow = function() return notesWin end
+-- (14.5) The website's changelog at the newest of these releases (https://fantasyglassui.com/changelog/#v14-0-3).
+function ns.PatchNotesLink(entries)
+    local e = type(entries) == "table" and entries[1]
+    local v = type(e) == "table" and e[1]
+    if type(v) == "string" and v:match("^%d+%.%d+[%.%d]*$") then
+        return "https://fantasyglassui.com/changelog/#v" .. (v:gsub("%.", "-"))
+    end
+    return "https://fantasyglassui.com/changelog/"
+end
 -- (14.0) Does one of these releases come with a tour (and is the tour there to take)?
 function ns.PatchNotesHaveTour(entries)
     if not ns.StartWhatsNewTour then return false end

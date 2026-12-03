@@ -29,6 +29,96 @@
      "desc": "A small frame for whatever your focus is targeting, like the target's target frame. It appears only while your focus has a target."
     },
     {
+     "key": "ufThemeBars",
+     "label": "Bars in the theme's colors",
+     "desc": "Health and power bars take a little of your theme's color. Red still means an enemy and blue still means mana."
+    },
+    {
+     "key": "ufLowHealth",
+     "label": "Low health tint",
+     "desc": "A health bar takes a red wash as it runs low, stronger the lower it gets. It works in a fight too."
+    },
+    {
+     "key": "starcutFramesOnly",
+     "label": "Starcut on frames only",
+     "desc": "Only your unit, party and raid frames and the nameplates wear the Starcut look. Buttons, bag slots, windows, tooltips and the other bars go back to their plain boxes."
+    },
+    {
+     "key": "starcutMotion",
+     "label": "Starcut animations",
+     "desc": "Short animations on the Starcut diamonds: a shine across your target's diamond when you pick a new target, a sparkle on a new level, a pulse when a fight starts and a flash on a ready check. \"Reduce motion\" turns them off as well."
+    },
+    {
+     "key": "starcutCalmFights",
+     "label": "No Starcut animations in fights",
+     "desc": "While you fight, the Starcut diamonds stay still: no shine, pulse, flash or heartbeat. They come back once the fight is over."
+    },
+    {
+     "key": "starcutAuras",
+     "label": "Starcut buffs and debuffs",
+     "desc": "With the Starcut frame style, buff and debuff icons are cut at the corners with a fine rim: a debuff's in the color of what removes it, your own in your accent color. The time left sits on a small plate, the stack count in a diamond, a boss's debuff is larger and wears a crown, and on an enemy the debuffs that are not yours are a little darker. Long rows wrap under each other."
+    },
+    {
+     "key": "starcutControls",
+     "label": "Starcut on buttons and switches",
+     "desc": "Under Starcut the add-on's own controls are cut like gems: a small gem on each side of a button, a gem for a switch's knob, a slider's thumb and on scroll bars, a diamond round a close button, gems for bullets. Nothing moves and every click area stays as it is. Off: the plain boxes, with Starcut kept on everything else."
+    },
+    {
+     "key": "ufForecast",
+     "label": "Incoming heals and shields on frames",
+     "desc": "Heals on their way show as a paler stretch on the health bars of your frames, and shields after them with a slow shimmer, in your theme's shades."
+    },
+    {
+     "key": "frameBadges",
+     "label": "Signs in diamonds on group frames",
+     "desc": "Party frames and raid frames show role, raid assistant, ready check, summon, resurrection, another phase, dead and offline as small signs in diamonds, and AFK or DND on a small plate. An offline player's bar turns gray, threat and anything you can remove color the bar's rim, and party frames fade when out of range."
+    },
+    {
+     "key": "plateMarks",
+     "label": "Marks on nameplates",
+     "desc": "Your target's nameplate gets a small diamond on each point of its bar and a glow, your focus's a hollow one. Elites and rares wear a gem, the raid marker sits in a diamond, quest mobs get a diamond sign, and the health text gets a dark plate. Friendly nameplates are a little slimmer, pets' shorter, and bar colors lean toward your theme. With the execute line switched on, a notch shows where execute begins."
+    },
+    {
+     "key": "starcutGems",
+     "label": "Starcut gem moments",
+     "desc": "Small moments on your own Starcut diamond: its gems shine when a rare is near and on rare loot (with a chime when the sound pack is on), a gem drops onto it for a new quest and breaks on a finished one, three small gems circle it while you fight, and money you get counts up beside it (not in Streamer mode). Only what moves stops with \"Reduce motion\" or \"Starcut animations\" off."
+    },
+    {
+     "key": "starcutFacetLight",
+     "label": "Starcut facet light",
+     "desc": "A soft light on the Starcut diamonds where the sun stands by the game's clock: from the left in the morning, overhead at noon, a dimmer moon at night. With animations on it leans toward the mouse pointer when the pointer is near."
+    },
+    {
+     "key": "starcutGemsMore",
+     "label": "More status gems under the minimap",
+     "desc": "Under Starcut a second row of gems sits under the minimap, and the minimap's panel grows by that row: your best profession (filled as far as its ranks go, its color rising from white to orange), your honor level (filled toward the next, colored by how high it is) and your guild (lit green while others of it are online; the count is in its tooltip)."
+    },
+    {
+     "key": "starcutOrnaments",
+     "label": "Starcut collar on every theme",
+     "desc": "The engraved collar round your Starcut diamond on every theme. Off, only Fantasy themes of runes, stone or metal wear it (Celestial themes keep their constellation either way)."
+    },
+    {
+     "key": "starcutGlowAccent",
+     "label": "Starcut bar glow in your accent",
+     "desc": "The soft glow round Starcut health and power bars takes your accent color instead of the bar's own color."
+    },
+    {
+     "key": "starcutRaceArt",
+     "label": "Race art in Starcut diamonds",
+     "desc": "A player's Starcut diamond shows the picture of their race instead of their face. Others keep their picture. Not with class emblems chosen as the portrait."
+    },
+    {
+     "key": "starcutBadges",
+     "label": "Level and PvP badges on the diamonds",
+     "desc": "The level moves onto a small plate on the lower edge of each Starcut diamond, and crossed swords on its upper edge show a unit flagged for PvP: blue for the Alliance, red for the Horde, gold for a free-for-all."
+    },
+    {
+     "key": "starcutThreatRing",
+     "label": "Threat light round the diamonds",
+     "desc": "A light round the edge of a Starcut diamond while its unit has aggro: amber when it is about to, red when it holds it. On an enemy it is your own threat on it. Nothing shows when the game hides threat in a fight."
+    },
+    {
      "key": "raidFrames",
      "label": "Raid frames",
      "desc": "Raid frames in our style."
@@ -142,6 +232,21 @@
      "key": "barMacroNames",
      "label": "Action bars: macro names",
      "desc": "The name of a macro, along the bottom of its button. Takes effect at once."
+    },
+    {
+     "key": "barButtonStates",
+     "label": "Action buttons in the theme",
+     "desc": "Action buttons follow your theme: the cooldown's shade, out of range in the warning color, short of mana in the color of your resource, a lighter rim under the mouse, a darker one while pressed, a dim rim on empty slots, and the cut rim lit in your accent when an ability lights up. Off gives the plain look back."
+    },
+    {
+     "key": "barReadyFlash",
+     "label": "Action buttons: ready flash",
+     "desc": "An action button flashes once in your accent color when its cooldown ends. Only for cooldowns of two seconds or more. Follows Reduce motion and Safe flashing."
+    },
+    {
+     "key": "barTextPlates",
+     "label": "Action buttons: text plates",
+     "desc": "A small dark plate behind the key text and the macro name on action buttons, and the count in a diamond, so they read on any icon."
     }
    ]
   },
@@ -399,6 +504,11 @@
      "desc": "A diamond minimap, cut like the Starcut portrait, with a fine rim and a star on each point. It takes the place of round or square while it is on. The zone, coordinates and clock stay on it."
     },
     {
+     "key": "starcutMinimap",
+     "label": "Minimap: Starcut plates and gems",
+     "desc": "Under Starcut the square minimap has its corners cut, the zone's name and the clock sit on pointed plates, the small buttons under the map get a diamond behind them, and three gems under the map show how far through the level you are (blue while rested), whether mail is waiting and how worn your gear is (cracked at 20% or less). Point at a gem for the number."
+    },
+    {
      "key": "pixelPerfect",
      "label": "Pixel-perfect scale",
      "desc": "Sets the whole interface to the scale where one of its pixels is one of your screen's, so thin rims and lettering stay sharp. Switching it off puts back the scale the game had. Interface size, in Look and themes › Accessibility, still works on top of it."
@@ -544,9 +654,19 @@
      "desc": "Drag the character window, spellbook, vendor, mailbox and the game's other windows by any empty part of them; each opens where you left it. \"Reset window positions\" in Layout and profiles puts them all back. Protected windows cannot be moved during combat."
     },
     {
+     "key": "toolWindowsTheme",
+     "label": "Planner and gold windows in your theme",
+     "desc": "The route planner and the gold window wear your theme (its panel, material and corners) instead of the calm dark look of the settings window."
+    },
+    {
      "key": "tooltip",
      "label": "Tooltips",
      "desc": "Restyled tooltips with class colors."
+    },
+    {
+     "key": "tipHeader",
+     "label": "Tooltips: heading plate",
+     "desc": "A soft plate in your accent color behind a tooltip's first line, with a fine line under it."
     },
     {
      "key": "itemCounts",
@@ -676,12 +796,92 @@
     {
      "key": "barTexture",
      "label": "Glossy bar texture",
-     "desc": "A glossy texture on health and power bars instead of a flat one."
+     "desc": "A texture on health and power bars in your family's material instead of a flat one: frosted on Glass, metal on Fantasy, starlight on Celestial."
     },
     {
      "key": "themeByPlace",
      "label": "Theme by place",
      "desc": "Switches to the theme you chose for cities and inns, dungeons, raids or everywhere else, as you travel. Choose them below. Only between themes of the same family."
+    },
+    {
+     "key": "glassFrost",
+     "label": "Frosted edge on glass panes",
+     "desc": "Glass panes catch a frost along their two sides, bright at the top and fading away going down, so it never boxes the pane in."
+    },
+    {
+     "key": "themeMotion",
+     "label": "Gentle motion in the theme",
+     "desc": "A little life in the theme: now and then a glint runs along the top of a glass window, and Fantasy corner pieces flicker softly like candlelight. Still in a fight and with Reduce motion. (Celestial's stars have Still sky.)"
+    },
+    {
+     "key": "themeFonts",
+     "label": "Lettering follows the theme",
+     "desc": "Each theme brings a lettering that suits it: modern faces for Glass, book and carved letters for Fantasy, scholarly ones for Celestial. Readable and Dyslexia-friendly lettering are never replaced. Off: the lettering you chose."
+    },
+    {
+     "key": "themeNumbers",
+     "label": "Numbers follow the theme",
+     "desc": "Health, power, aura and cooldown numbers on Fantasy Glass UI's frames take a face that suits the theme, chosen from the lettering the add-on already carries: squared figures for Glass, book and carved figures for Fantasy, future ones for Celestial. Not with Readable or Dyslexia-friendly lettering, nor in languages the faces do not cover."
+    },
+    {
+     "key": "themeQuality",
+     "label": "Item quality colors fitted to the theme",
+     "desc": "Item quality colors on bag slots and gear lean a little toward your theme: purple is still epic and blue still rare."
+    },
+    {
+     "key": "nightMode",
+     "label": "Night mode: the brightest parts dimmed",
+     "desc": "For playing in a dark room: the words, the light along the panes, the rims and the accent are dimmed a little."
+    },
+    {
+     "key": "colorblindAccent",
+     "label": "Color-blind-safe accent",
+     "desc": "With color-blind safe colors on, an accent in a hue your kind of color vision mixes up moves to one you tell apart, and every accent is kept bright enough to stand out."
+    },
+    {
+     "key": "themeOfWeek",
+     "label": "Theme of the week at login",
+     "desc": "Once a week at login, one line in chat names the theme of the week. /fgui theme week puts it on; /fgui theme back takes it off."
+    },
+    {
+     "key": "themeDetails",
+     "label": "Theme details",
+     "desc": "Small touches drawn in your theme: a metal bevel inside Fantasy rims, an engraved plate or a frosted strip under window titles, a wax seal with ribbons on quest windows and letters, stained or crystal glass on a few Glass themes, and the edges of action buttons."
+    },
+    {
+     "key": "themeChrome",
+     "label": "Window chrome by family",
+     "desc": "Our windows follow the family of your theme: tighter with the title on the left on Glass, wider with the title in the middle on Fantasy and the sky themes. A drag handle in your accent on windows you can move, the game's tabs in the family's style, a picture of the family in an empty list, and a soft shadow at the top or foot of a list when there is more to scroll to."
+    },
+    {
+     "key": "modalTint",
+     "label": "Dim the screen behind questions",
+     "desc": "When the game asks a question in a box (destroy an item, leave the group), the rest of the screen dims a little in your theme's color. Never in a fight."
+    },
+    {
+     "key": "secondAccent",
+     "label": "Second accent",
+     "desc": "Your accent's partner color on the quieter highlights: the bars in our list windows, the bag window's section headings, the quest log's zone headings and the quest you picked, the line under the gear set you wear, and dividers. Titles, buttons and focus keep your accent. Always readable on the panel; a high-contrast theme keeps its one accent."
+    },
+    {
+     "key": "headerLift",
+     "label": "Lighter window headers",
+     "desc": "A band a touch lighter than the panel across the top of our list and text windows and behind the quest log's zone headings, so the title stands apart from what is under it. The words stay as readable as on the panel."
+    },
+    {
+     "key": "glassWorldTint",
+     "label": "Glass tints the world behind it",
+     "desc": "Glass panes carry a faint wash of the theme's light and accent, deeper at the foot, so the world you see through them takes the theme's hue. The more see-through your panes, the more it shows. Glass themes only."
+    },
+    {
+     "key": "headingCaps",
+     "label": "Headings in capitals",
+     "desc": "The headings of the add-on's own windows in capitals, in the theme's heading face. The game has no small caps or letter spacing, so capitals are what it can do. Korean and Chinese stay as they are; the game's windows keep their headings."
+    },
+    {
+     "key": "themeRaidLock",
+     "label": "Theme lock in raids",
+     "desc": "Inside a raid, nothing changes the theme by itself: no holiday theme, theme rule, theme by place or accent from your gear or mount. The theme you went in with stays until you leave; one you pick by hand still goes on."
     },
     {
      "key": "loginSplash",
@@ -716,12 +916,12 @@
     {
      "key": "combatTextFont",
      "label": "Combat text in your lettering",
-     "desc": "The numbers that float up in combat use the add-on's lettering. The game reads that font as the world loads, so a change shows after a relog."
+     "desc": "The numbers that float up in combat use the add-on's lettering, or the theme's with Lettering follows the theme on. The game reads that font as the world loads, so a change shows after a relog."
     },
     {
      "key": "rounded",
-     "label": "Rounded corners (glass)",
-     "desc": "Rounded corners on panels and buttons, on glass themes."
+     "label": "Rounded corners (glass and sky)",
+     "desc": "Rounded corners on panels and buttons on glass themes, and on the windows of sky themes when Starcut does not cut them. Each theme has its own radius: sharper on bold themes, softer on calm ones."
     },
     {
      "key": "cursorRing",
@@ -811,7 +1011,7 @@
     {
      "key": "chat",
      "label": "Chat improvements",
-     "desc": "Short channel names, class-colored names, timestamps and wheel scrolling in chat."
+     "desc": "Class-colored names, timestamps and wheel scrolling in chat."
     },
     {
      "key": "chatSkin",
@@ -866,7 +1066,192 @@
     {
      "key": "bubbleMotion",
      "label": "Chat bubbles pop in",
-     "desc": "A new chat bubble pops in, and a yell gives it a small shake."
+     "desc": "A new chat bubble pops in, and a yell gives it a small shake. \"Reduce motion\" turns this off as well."
+    },
+    {
+     "key": "bubbleNameGlow",
+     "label": "Chat bubbles: light up my name",
+     "desc": "When someone nearby says your name, it shows in your accent color and the bubble glows."
+    },
+    {
+     "key": "bubbleQuietRepeats",
+     "label": "Chat bubbles: quiet repeated lines",
+     "desc": "A line someone says again within a minute shows as its first few words, a little see-through."
+    },
+    {
+     "key": "bubbleBossBig",
+     "label": "Chat bubbles: big boss yells",
+     "desc": "A boss's yell gets a bigger bubble in the heading lettering, and a raid warning a barbed frame. A player's yell is a size larger too. If a boss says your name, it flashes red and the raid warning sounds."
+    },
+    {
+     "key": "bubbleKeywords",
+     "label": "Chat bubbles: light my keywords",
+     "desc": "The words you chose for chat keyword alerts are lit in a bubble too, and it glows green."
+    },
+    {
+     "key": "bubbleCalls",
+     "label": "Chat bubbles: battleground calls",
+     "desc": "In a battleground, a quick call like \"inc\", \"help\", \"flag\" or \"efc\" glows orange and shakes."
+    },
+    {
+     "key": "bubbleLetters",
+     "label": "Chat bubbles: every alphabet",
+     "desc": "A line in Korean, Chinese or Russian is drawn in the game's own font when your lettering doesn't have those letters."
+    },
+    {
+     "key": "bubbleMarkers",
+     "label": "Chat bubbles: raid marker icons",
+     "desc": "Raid markers written in a line, like {skull} or {rt1}, are drawn as their icons."
+    },
+    {
+     "key": "bubbleFriends",
+     "label": "Chat bubbles: mark friends",
+     "desc": "A small heart before a friend's name and a small crest before a guildmate's on their bubble."
+    },
+    {
+     "key": "bubbleLanguage",
+     "label": "Chat bubbles: name the language",
+     "desc": "When someone speaks a language you don't know, like the other faction's, their bubble's name says which one. Someone of the other faction in view gets an edge in its color under their name."
+    },
+    {
+     "key": "bubbleOwnBar",
+     "label": "Chat bubbles: mark my own",
+     "desc": "Your own bubbles carry a bar in your accent color on the right, so you can find them."
+    },
+    {
+     "key": "bubbleShapes",
+     "label": "Chat bubbles: a shape for each theme",
+     "desc": "Fantasy bubbles are scrolls with rolled ends, Celestial ones have small stars along their edges, and Glass ones are frosted inside the rim. Each has a soft shadow in the theme's color, and a holiday theme or a holiday's NPC adds its own small mark. Celestial stars are brighter at night by the game's clock."
+    },
+    {
+     "key": "bubbleEmoteIcons",
+     "label": "Chat bubbles: emote pictures",
+     "desc": "An emote's bubble has three small dots in place of its tail, and a small picture for a wave, a laugh, a cheer, a dance, tears, love, sleep or anger."
+    },
+    {
+     "key": "bubbleTarget",
+     "label": "Chat bubbles: mark my target",
+     "desc": "The bubble of the one you have targeted carries a small glint on its corner."
+    },
+    {
+     "key": "bubbleSound",
+     "label": "Chat bubbles: sound on yells",
+     "desc": "With the sound pack on, a yell or a boss's line in a bubble plays a soft sound in your theme's style, at most once every 3 seconds."
+    },
+    {
+     "key": "bubbleRepeatCount",
+     "label": "Chat bubbles: count repeats",
+     "desc": "A line someone says again within a minute carries a small count, like x3."
+    },
+    {
+     "key": "bubbleClassName",
+     "label": "Chat bubbles: class in words",
+     "desc": "After the speaker's name on a bubble, their class in words, like Mage, with their level and guild when they are in view."
+    },
+    {
+     "key": "bubbleEmoteSoft",
+     "label": "Chat bubbles: softer emotes",
+     "desc": "An emote's bubble is a little see-through, and its words lean to the emote color."
+    },
+    {
+     "key": "bubbleIgnored",
+     "label": "Chat bubbles: hide ignored players",
+     "desc": "Bubbles of players on your ignore list are hidden."
+    },
+    {
+     "key": "bubbleHideRaid",
+     "label": "Chat bubbles: hide in a raid group",
+     "desc": "No chat bubbles while you are in a raid group. Inside dungeons and raids the game keeps bubbles from add-ons, so there they stay."
+    },
+    {
+     "key": "bubbleHideCity",
+     "label": "Chat bubbles: hide in cities",
+     "desc": "No chat bubbles in cities and inns, where you rest. To keep them away from places of your own choosing, like an auction house or a bank, type /fgui bubblezone where you stand."
+    },
+    {
+     "key": "bubbleMood",
+     "label": "Chat bubbles: moods and treasures",
+     "desc": "A line ending in \"!\" gets a bolder rim, a question a small glint, and a laugh (lol, haha) a small bounce. An epic or legendary item linked in it sparkles in its color."
+    },
+    {
+     "key": "bubbleFold",
+     "label": "Chat bubbles: fold long lines",
+     "desc": "A web address shows as [link], and a very long line stops after about 140 letters with \"... (more in chat)\". In Streamer mode web addresses are always hidden."
+    },
+    {
+     "key": "bubbleQuest",
+     "label": "Chat bubbles: quest NPCs",
+     "desc": "When an NPC named in one of your quests speaks, the bubble takes that quest's color from the quest tracker."
+    },
+    {
+     "key": "bubbleThreads",
+     "label": "Chat bubbles: conversation threads",
+     "desc": "When someone answers a person by name, a faint thread joins their two bubbles."
+    },
+    {
+     "key": "bubblePortraits",
+     "label": "Chat bubbles: portraits",
+     "desc": "A small portrait of the speaker on the bubble's name tab, when they are in view: your target, your group, a boss or a nameplate."
+    },
+    {
+     "key": "bubbleShorthand",
+     "label": "Chat bubbles: explain shorthand",
+     "desc": "For newer players: shorthand in a line is explained after it, like (WTS: want to sell) or (LFM: looking for more)."
+    },
+    {
+     "key": "bubbleParty",
+     "label": "Chat bubbles: party lines by party frames",
+     "desc": "A party member's line shows beside their party frame for a few seconds. Needs the add-on's own party frames."
+    },
+    {
+     "key": "bubbleClicks",
+     "label": "Chat bubbles: Alt-click",
+     "desc": "Hold Alt over a bubble: click it to whisper the speaker, Shift-click to copy the line, and point at a link in it to see its tooltip. Only while Alt is held do bubbles take the mouse."
+    },
+    {
+     "key": "bubbleGroupNotes",
+     "label": "Chat bubbles: notes for my group's lines",
+     "desc": "The game makes no bubble for these, so they come as small notes: your group's emotes, party lines from too far away for a bubble, and guild lines from guildmates near you. A note stands over the speaker's nameplate when it shows, otherwise with the other notes."
+    },
+    {
+     "key": "bubbleWhisperPeek",
+     "label": "Chat bubbles: whisper peek",
+     "desc": "A whisper shows as a short, dimmed note over the sender's nameplate when it shows, otherwise with the other notes. Never in Streamer mode."
+    },
+    {
+     "key": "bubbleMyEmotes",
+     "label": "Chat bubbles: my emotes over me",
+     "desc": "Your own emotes show as a small note over your character, seen only by you."
+    },
+    {
+     "key": "bubbleChimes",
+     "label": "Chat bubbles: chimes",
+     "desc": "With the sound pack on, a soft chime for a party line, a raid warning and your name, each at most once every few seconds. Add-ons can't tell when the game is in the background, so whether you hear them then is up to the game's own Sound in background setting."
+    },
+    {
+     "key": "bubbleRoleplay",
+     "label": "Chat bubbles: roleplay mode",
+     "desc": "Roleplay mode: an emote is told as narration, without a name tab, parts written ((like this)) are dimmed as out of character, and names show without realm, class or guild."
+    },
+    {
+     "key": "bubbleVendorQuiet",
+     "label": "Chat bubbles: quiet merchants",
+     "desc": "A merchant you have traded with speaks in a muted bubble. Merchants are known by the ones whose window you have opened."
+    },
+    {
+     "key": "bubbleOutline",
+     "label": "Chat bubbles: outlined letters",
+     "desc": "An outline round the letters in chat bubbles, easier to read over a busy scene."
+    },
+    {
+     "key": "bubbleSpeak",
+     "label": "Chat bubbles: read aloud",
+     "desc": "While spoken alerts or reading aloud are on, each new bubble's line is read aloud with the speaker's name (the words only in Streamer mode). Your own lines are not read."
+    },
+    {
+     "key": "speechNotes",
+     "label": "Speech notes",
+     "desc": "Small bubbles from the add-on itself: a /roll nearby, a loot roll won, an achievement in your group or guild, a party member's new level, your pet's arrival and new level, new letters at the mailbox, and new lines from the quest guide and the planner. At most three at once, away in Quiet mode, no names in Streamer mode."
     },
     {
      "key": "chatKeywords",
@@ -1309,6 +1694,16 @@
      "desc": "Nameplates stack above each other instead of overlapping, so in a crowd each one can be read and clicked. A game setting: switching this off puts back what it was. Presets never change this."
     },
     {
+     "key": "tweakPlateTarget",
+     "label": "Larger nameplate on my target",
+     "desc": "Your target's nameplate is drawn larger than the others, so it stands out in a crowd. It never makes it smaller than you had it. A game setting: switching this off puts back what it was. Presets never change this."
+    },
+    {
+     "key": "tweakPlateDim",
+     "label": "Fainter nameplates off my target",
+     "desc": "Nameplates that are not your target are drawn fainter while you have a target. A game setting: switching this off puts back what it was. Presets never change this."
+    },
+    {
      "key": "tweakCameraFollow",
      "label": "Camera stays where you turn it",
      "desc": "The camera no longer swings back behind your character on its own while you move. A game setting: switching this off puts back what it was. Presets never change this."
@@ -1600,6 +1995,26 @@
    "desc": "Frames and bars: each action bar's size, opacity, when it shows, rows and spacing"
   },
   {
+   "cmd": "/fgui theme <name>",
+   "desc": "switch to that theme by its name; \"back\" returns to the one before, and alone it opens the picker"
+  },
+  {
+   "cmd": "/fgui theme week",
+   "desc": "put on the theme of the week"
+  },
+  {
+   "cmd": "/fgui theme back",
+   "desc": "go back to the theme you wore before"
+  },
+  {
+   "cmd": "/fgui theme used",
+   "desc": "your most worn themes, counted on this computer only and never sent (\"used clear\" forgets them)"
+  },
+  {
+   "cmd": "/fgui theme char",
+   "desc": "keep the theme in use for this character only (again: the profile's theme back)"
+  },
+  {
    "cmd": "/fgui bind",
    "desc": "keybind mode: hover an action button and press a key"
   },
@@ -1634,6 +2049,10 @@
   {
    "cmd": "/fgui quiet",
    "desc": "quiet mode: no chat, names or info bar, for screenshots and streaming (again to undo)"
+  },
+  {
+   "cmd": "/fgui streamer",
+   "desc": "streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo)"
   },
   {
    "cmd": "/fgui language",
@@ -1926,6 +2345,50 @@
   {
    "cmd": "/fgui keyword <word>",
    "desc": "pick that word out in chat, with a sound (again to stop)"
+  },
+  {
+   "cmd": "/fgui bubblemute <name>",
+   "desc": "hide that player's chat bubbles; chat stays (again to stop)"
+  },
+  {
+   "cmd": "/fgui theme why",
+   "desc": "why the theme in use is on (a holiday, a rule, the place, this character or your choice), and what follows it"
+  },
+  {
+   "cmd": "/fgui windowtheme bags <theme>",
+   "desc": "the bag window (or quests: the quest log) in another theme of your family; off: your theme again"
+  },
+  {
+   "cmd": "/fgui bubblezone",
+   "desc": "no chat bubbles in the place you stand (again to stop; a name: that place; \"list\": the list)"
+  },
+  {
+   "cmd": "/fgui themerules",
+   "desc": "the theme rules in their order, which one holds now, and why"
+  },
+  {
+   "cmd": "/fgui themecheck [name]",
+   "desc": "how readable a theme is (yours if no name), its accent, and the theme of its family most like it"
+  },
+  {
+   "cmd": "/fgui starcut",
+   "desc": "the Starcut settings (subtle, classic, ornate or lite: a preset; reset; copy; paste <line>; check; window: off or on for the window under the mouse; windows; tip; help)"
+  },
+  {
+   "cmd": "/fgui themepack",
+   "desc": "all your own themes as one string to share"
+  },
+  {
+   "cmd": "/fgui heard",
+   "desc": "the last 20 lines said nearby, with the time"
+  },
+  {
+   "cmd": "/fgui heard <word>",
+   "desc": "only the lines said nearby with that word (\"copy\": all of them in a window to copy)"
+  },
+  {
+   "cmd": "/fgui bubbles",
+   "desc": "hide every chat bubble until you type it again (subtle, normal or loud: a preset)"
   },
   {
    "cmd": "/fgui invword <word>",
