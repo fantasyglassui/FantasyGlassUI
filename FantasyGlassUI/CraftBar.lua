@@ -262,7 +262,8 @@ local function Shaped(f)
     local ok, kind = pcall(f.GetObjectType, f)
     if not ok or kind ~= "StatusBar" then return false end
     if type(f.Icon) ~= "table" or type(f.Text) ~= "table" then return false end
-    local okN, name = pcall(f.GetName, f)
+    local name = ns.SafeName(f)                                 -- (14.5)
+    local okN = name ~= nil
     if okN and type(name) == "string" and name:find("^FantasyGlassUI") then return false end
     return f ~= _G.PlayerCastingBarFrame and f ~= _G.PetCastingBarFrame
 end
@@ -297,7 +298,8 @@ function ns:FindCraftBar()
     if type(UIParent) == "table" and UIParent.GetChildren then
         for _, child in ipairs({ UIParent:GetChildren() }) do
             if Shaped(child) and Visible(child) then
-                local okN, name = pcall(child.GetName, child)
+                local name = ns.SafeName(child)                 -- (14.5)
+                local okN = name ~= nil
                 return child, "on the screen" .. ((okN and type(name) == "string") and (" (" .. name .. ")") or "")
             end
         end

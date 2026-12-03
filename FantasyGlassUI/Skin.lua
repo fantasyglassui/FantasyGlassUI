@@ -206,10 +206,8 @@ end
 -- words are the game's white and gold, so everything under it wears the "game" look (LightPanels.lua).
 local OURS, NOT_GAME = "FantasyGlass", { UIParent = true, WorldFrame = true }
 local function GameNamed(f)
-    local get = f.GetName
-    if not get then return false end
-    local ok, n = pcall(get, f)
-    return ok and type(n) == "string" and not NOT_GAME[n] and n:sub(1, #OURS) ~= OURS
+    local n = ns.SafeName(f)                        -- (14.5: a name the game hides in an encounter is no name here)
+    return n ~= nil and not NOT_GAME[n] and n:sub(1, #OURS) ~= OURS
 end
 local function FindLook(obj, memo, kept)
     local f, key, n, gi = obj, false, 0, nil
@@ -639,9 +637,11 @@ function ns:PaintPanel(frame, alpha, plain)
     fill:SetTexture(ns.FLAT)
     ns:Paint(fill, "SetVertexColor", "window", alpha or 0.97)
     fill.sui = true
+    fill.ignoreInLayout = true                                       -- (14.5: never counted when the game sizes the box)
     frame.suiFill = fill
     local er, eg, eb = ns:Role("@border", nil, frame)                -- (14.0: the game's own rim on a light theme)
     frame.suiRim = ns:Outline(frame, 0, er, eg, eb, 1, "BACKGROUND")
+    for i = 1, 4 do if type(frame.suiRim[i]) == "table" then frame.suiRim[i].ignoreInLayout = true end end
     ns:Dress(frame, plain)
     return fill
 end
@@ -1448,7 +1448,7 @@ local function SkinClose(btn)
         local t = btn[getter] and btn[getter](btn)
         if t then t:SetAlpha(0) end
     end
-    local w = btn.GetWidth and btn:GetWidth() or 32
+    local w = ns.SafeWidth(btn) or 32                           -- (14.5)
     local inset = (type(w) == "number" and w >= 28) and 7 or 3
     PaintControl(btn, "plate", inset)
     local x = btn:CreateFontString(nil, "OVERLAY")
@@ -1527,7 +1527,7 @@ local function SkinScrollBar(sb)
     for _, k in ipairs({ "trackBG", "Top", "Bottom", "Middle", "ScrollBarTop", "ScrollBarBottom", "ScrollBarMiddle", "ThumbTexture" }) do
         if k ~= "ThumbTexture" and IsTexture(sb[k]) then sb[k]:SetAlpha(0) end
     end
-    local name = sb.GetName and sb:GetName()
+    local name = ns.SafeName(sb)                                -- (14.5)
     if type(name) == "string" then
         for _, suffix in ipairs({ "Top", "Bottom", "Middle", "BG", "Track" }) do
             local t = _G[name .. suffix]
@@ -1766,7 +1766,8 @@ function ns:CreateButton(parent, text, w, h, onClick, template, name)
         local t = b.text
         if fitting or not (t and t.GetStringWidth and t.SetWidth) or rawget(t, "suiFamily") then return end
         fitting = true
-        local okW, bw = pcall(b.GetWidth, b)
+        local bw = ns.SafeWidth(b)                          -- (14.5)
+        local okW = bw ~= nil
         local room = ((okW and type(bw) == "number" and bw > 0) and bw or b.suiW or 100) - 8
         if room > 0 then
             pcall(t.SetWidth, t, 0)
@@ -1830,7 +1831,8 @@ function ns:CreateButton(parent, text, w, h, onClick, template, name)
     end
     local function Nudge(self, d)
         local t = self.text
-        local ok, p, rel, rp, x, y = pcall(t.GetPoint, t, 1)
+        local p, rel, rp, x, y = ns.SafePoint(t, 1)         -- (14.5: nil when hidden)
+        local ok = p ~= nil
         if ok and p and type(x) == "number" and type(y) == "number" then pcall(t.SetPoint, t, p, rel, rp, x + d, y - d) end
     end
     b:HookScript("OnMouseDown", function(self)
@@ -2590,7 +2592,7 @@ function ns:ScrollArea(parent, width, height)
     local offset, content = 0, 0
     local band                                                -- { top, height }: only this slice of the sheet is reachable
     local function View()
-        local h = area:GetHeight()
+        local h = ns.SafeHeight(area)                       -- (14.5)
         return (type(h) == "number" and h > 0) and h or (height or 100)
     end
     local function Apply()
@@ -2870,7 +2872,7 @@ function ns:FindMovable(key) return FindMovable(key) end
 function ns:NudgePanel(key, dx, dy)
     local m = FindMovable(key)
     if not m or InCombatLockdown() then return false end
-    local point, _, relPoint, x, y = m.frame:GetPoint(1)
+    local point, _, relPoint, x, y = ns.SafePoint(m.frame, 1)   -- (14.5)
     if type(point) ~= "string" or type(x) ~= "number" then return false end
     ns:PushUndo(key, "nudge", format(ns:Tr("nudged %s"), ns:Tr(tostring(m.label))))
     m.frame:ClearAllPoints()
@@ -4225,8 +4227,8 @@ function kit.ItemQuality(btn)
     local rim, mark = btn.suiBorder, btn.IconBorder
     if not rim or not IsTexture(mark) then return end
     if mark:IsShown() then
-        local r, g, b = mark:GetVertexColor()
-        if type(r) == "number" and not ns:IsSecret(r) then
+        local r, g, b = ns.SafeColor(mark)                  -- (14.5: all three plain, or nil)
+        if r then
             mark:SetAlpha(0)
             rim:SetBackdropBorderColor(r, g, b, 1)
             if ns.StarcutSlotRim then ns.StarcutSlotRim(btn, r, g, b) end        -- (14.0: the cut rim takes the quality color too)
@@ -4924,7 +4926,7 @@ end
 local function ScTint(bar, alpha)
     local g = bar and bar.sc and bar.sc.glow
     if not g or not g:IsShown() then return end
-    local ok, r, gg, b = pcall(bar.GetStatusBarColor, bar)
+    local ok, r, gg, b = pcall(bar.GetStatusBarColor, bar)      -- (a hidden color is handed on as it is: no maths on it)
     if ns.db and ns.db.starcutGlowAccent and ns.theme and ns.theme.accent then      -- (14.0, idea 42: the glow in your accent)
         local a = ns.theme.accent
         ok, r, gg, b = true, a[1], a[2], a[3]

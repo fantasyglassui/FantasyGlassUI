@@ -32,7 +32,7 @@ do
         end
         for _ = 1, 4 do                                        -- the button itself, or a piece sitting on it
             if not ns:Usable(f) then return nil end
-            local name = f.GetName and f:GetName()
+            local name = ns.SafeName(f)                     -- (14.5)
             if type(f.suiCommand) == "string" then return f.suiCommand, Label(f.suiCommand, name) end      -- one of the add-on's own bar buttons
             if type(name) == "string" then
                 local prefix, n = name:match("^(.-)(%d+)$")

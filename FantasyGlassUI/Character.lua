@@ -68,7 +68,7 @@ ns:NewModule("characterWindow", function()
     local function StyleSlot(slot)
         if slot.suiSlot then return end
         slot.suiSlot, slot.suiChar = true, true
-        local name = slot.GetName and slot:GetName() or ""
+        local name = ns.SafeName(slot) or ""                -- (14.5)
         local icon = slot.icon or slot.Icon or _G[name .. "IconTexture"]
         local keep = {}
         if icon then keep[icon] = true end

@@ -304,8 +304,8 @@ ns:NewModule("windows", function()
         for i = 1, select("#", ...) do
             local r = select(i, ...)
             if type(r) == "table" and r.GetObjectType and r:GetObjectType() == "FontString" then
-                local cr, cg, cb = r:GetTextColor()
-                if type(cr) == "number" and not ns:IsSecret(cr) and (cr * 0.30 + cg * 0.59 + cb * 0.11) < 0.42 then
+                local cr, cg, cb = ns.SafeColor(r, "GetTextColor")      -- (14.5: nil when any is hidden)
+                if cr and (cr * 0.30 + cg * 0.59 + cb * 0.11) < 0.42 then
                     ns:Paint(r, "SetTextColor", "text")
                 end
             end

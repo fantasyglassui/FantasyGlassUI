@@ -179,6 +179,9 @@ end
 local lines = {}
 table.sort(secretOrder)
 for _, where in ipairs(secretOrder) do lines[#lines + 1] = string.format("%5d  %s", secretHits[where], where) end
+-- (14.5) and the errors the encounter (the game's frames and chat hiding their answers) raised, each once
+local eseen = {}
+for _, l in ipairs(encounter.errs) do if not eseen[l] then eseen[l] = true; lines[#lines + 1] = "      " .. l end end
 return table.concat(lines, "\\n"), #secretOrder, #handlers, #ns.modules''')
 
 os.chdir(ROOT + 'FantasyGlassUI')

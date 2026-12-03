@@ -159,7 +159,7 @@ ns:NewModule("bubbleTyping", function()
             for i, f in pairs(chips) do until_[i] = 0; f:Hide() end
             return
         end
-        if prefix ~= TYPING_PREFIX then return end
+        if not ns.Is(prefix, TYPING_PREFIX) then return end           -- (14.5: a hidden prefix is not ours)
         local typing = ns.TypingHeard(text)
         if typing == nil then return end
         local unit = ns.TypingUnitFor(sender, TypingRoster())
@@ -394,7 +394,8 @@ function ns:SnapWindowNow(win)
     end
     local ax, ay = ns.SnapToPanels(mine, others, 10)
     if ax == 0 and ay == 0 then return 0, 0 end
-    local ok, point, rel, relPoint, x, y = pcall(win.GetPoint, win, 1)
+    local point, rel, relPoint, x, y = ns.SafePoint(win, 1)          -- (14.5: nil when hidden)
+    local ok = point ~= nil
     if not ok or type(point) ~= "string" or type(x) ~= "number" or type(y) ~= "number" then return 0, 0 end
     local dx, dy = ax * us / fs, ay * us / fs
     win:ClearAllPoints()

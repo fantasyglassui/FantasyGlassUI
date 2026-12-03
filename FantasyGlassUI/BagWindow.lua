@@ -116,7 +116,7 @@ local function NewWindow(cfg)
     end
     local note = ns:NewText(win, 12, "LEFT")
     note:SetPoint("TOPLEFT", PAD, -TOP - 4)
-    note:SetWidth(win:GetWidth() - PAD * 2)
+    note:SetWidth(win:GetWidth() - PAD * 2)   -- (plain: our own window)
     note:SetWordWrap(true)
     ns:Paint(note, "SetTextColor", "text")
     note:Hide()
@@ -167,7 +167,7 @@ local function NewWindow(cfg)
         used = used + d[2] + (prev and 4 or 8)
         prev = b
     end
-    if prev then search:SetWidth(math.max(80, math.min(180, win:GetWidth() - PAD * 2 - used))) end
+    if prev then search:SetWidth(math.max(80, math.min(180, win:GetWidth() - PAD * 2 - used))) end   -- (plain: our own window)
     win.suiRow = { search = search, used = used }        -- (for the self-test: the row fits the window)
 
     -- Slots ---------------------------------------------------------------------------------
@@ -783,7 +783,7 @@ local function NewWindow(cfg)
         h:EnableMouse(section ~= nil)                         -- (the Free heading lets a drag move the window)
         h:ClearAllPoints()
         h:SetPoint("TOPLEFT", win, "TOPLEFT", PAD, y)
-        h:SetWidth(win:GetWidth() - PAD * 2)
+        h:SetWidth(win:GetWidth() - PAD * 2)   -- (plain: our own window)
         h.text:SetText(text)
         h:Show()
         return y - 16

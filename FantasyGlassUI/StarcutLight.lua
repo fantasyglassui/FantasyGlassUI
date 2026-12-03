@@ -465,7 +465,7 @@ function ns.StarcutTrail(f)
     end
     if not (tr.group and tr.move) then return nil end
     local mirror = p.scMirror and true or false              -- (the diamond on the right: the trail runs left)
-    local lineW = s.line:GetWidth()
+    local lineW = ns.SafeWidth(s.line)                          -- (14.5)
     if type(lineW) ~= "number" or lineW <= 0 then lineW = (f:GetWidth() or 0) + 22 end
     local len = lineW * A.length
     local row = ns.STARCUT_TRAIL_ROW[kind] or 0

@@ -927,7 +927,7 @@ local function ScLayout(f)
     end
     -- clicks reach the diamond and the name too
     if not InCombatLockdown() and f.SetHitRectInsets then
-        local reach = (f.portrait and f.portrait:IsShown()) and -(f.portrait:GetWidth() + 8) or 0
+        local reach = (f.portrait and f.portrait:IsShown()) and -(f.portrait:GetWidth() + 8) or 0   -- (plain: our own frame)
         local top = o.stars and -20 or 0
         if mirror then pcall(f.SetHitRectInsets, f, 0, reach, top, 0) else pcall(f.SetHitRectInsets, f, reach, 0, top, 0) end
     end
@@ -1471,7 +1471,7 @@ local function GameAurasLayout(row, d, side)
         c:SetPoint(corner, row, corner, 0, 0)
         c:SetFlowLayoutAnchorPoint(corner)
         if dirs then c:SetFlowLayoutGrowthDirection(left and dirs.Left or dirs.Right, down and dirs.Down or dirs.Up) end
-        local w = row:GetWidth()
+        local w = ns.SafeWidth(row)                         -- (14.5)
         if type(w) == "number" and w > d.size then c:SetFlowLayoutMaximumLineSize(w) end      -- (a long row wraps, away from the frame)
         local max = (d.show == "none") and 0 or d.max
         c:SetAuraGroupFilterString("debuffs", d.mine and "HARMFUL|PLAYER" or "HARMFUL")
@@ -1759,7 +1759,7 @@ local function Layout(f)
     if switched then pcall(ns.ApplyDesign, f) end
     local o = f.opt
     local style = ns.db.ufPortrait or "3D"
-    local h = f:GetHeight()
+    local h = f:GetHeight()   -- (plain: our own unit frame)
     local left, right = 1, -1
     if f.portrait then
         f.portrait:SetSize(h, h)

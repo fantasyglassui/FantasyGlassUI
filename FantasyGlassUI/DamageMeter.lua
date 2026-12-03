@@ -485,7 +485,8 @@ ns:NewModule("damageMeter", function()
     -- It comes out of the side of the chat box that faces the middle of the screen.
     local function Side()
         local okX, x = pcall(chat.GetCenter, chat)
-        local okW, w = pcall(UIParent.GetWidth, UIParent)
+        local w = ns.SafeWidth(UIParent)                    -- (14.5)
+        local okW = w ~= nil
         if okX and okW and type(x) == "number" and type(w) == "number" and x > w / 2 then return "LEFT" end
         return "RIGHT"
     end

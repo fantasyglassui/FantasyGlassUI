@@ -99,10 +99,10 @@ end
 local function RecolorAura(btn)
     local border = btn.Border or btn.DebuffBorder
     if border and btn.suiBorder and border.GetVertexColor then
-        local r, g, b = border:GetVertexColor()
-        if ns:IsSecret(r) then return end
+        local r, g, b = ns.SafeColor(border)                -- (14.5: nil when the game hides it)
+        if not r then return end
         border:SetAlpha(0)
-        btn.suiBorder:SetBackdropBorderColor(r or 0.8, g or 0, b or 0, 1)
+        btn.suiBorder:SetBackdropBorderColor(r, g, b, 1)
     end
 end
 

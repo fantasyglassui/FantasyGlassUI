@@ -72,7 +72,7 @@ ns:NewModule("tooltip", function()
 
     -- Is there already a line on this tooltip containing `needle`? (So nothing is added twice.)
     local function TipHasLine(tip, needle)
-        local base = tip.GetName and tip:GetName()
+        local base = ns.SafeName(tip)                       -- (14.5)
         if type(needle) ~= "string" or needle == "" or type(base) ~= "string" then return false end
         for i = 1, (tip.NumLines and tonumber(tip:NumLines()) or 0) do
             local fs = _G[base .. "TextLeft" .. i]
@@ -149,7 +149,7 @@ ns:NewModule("tooltip", function()
             if link and ns.db.tooltipExtras and type(link) == "string" then
                 local function HasLine(needle)
                     if type(needle) ~= "string" or needle == "" then return false end
-                    local base = tip:GetName()
+                    local base = ns.SafeName(tip)           -- (14.5)
                     if type(base) ~= "string" then return false end
                     for i = 1, (tip.NumLines and tip:NumLines() or 0) do
                         local fs = _G[base .. "TextLeft" .. i]

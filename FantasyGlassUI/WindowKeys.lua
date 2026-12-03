@@ -153,7 +153,7 @@ function ns.WindowKeysLabel(b)
     local parent = b.GetParent and b:GetParent()
     t = parent and TextOf(parent)
     if t then return t end
-    local name = b.GetName and b:GetName()
+    local name = ns.SafeName(b)                                 -- (14.5)
     if type(name) == "string" and name:find("Close") then return ns:Tr("Close") end
     return ns:Tr("Button")
 end

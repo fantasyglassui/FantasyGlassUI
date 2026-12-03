@@ -58,7 +58,7 @@ local function SizeOf(key)
     if m and m.frame then
         local ok, w, h = pcall(m.frame.GetSize, m.frame)
         local okS, s = pcall(m.frame.GetScale, m.frame)
-        if ok and type(w) == "number" and type(h) == "number" and not ns:IsSecret(w) and w > 0 then
+        if ok and type(w) == "number" and type(h) == "number" and not ns:IsSecret(w) and not ns:IsSecret(h) and w > 0 then
             s = (okS and type(s) == "number") and s or 1
             return w * s, h * s
         end
