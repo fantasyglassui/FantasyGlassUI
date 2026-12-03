@@ -12932,7 +12932,7 @@ try("14.0: Look presets (Calm, Rich, Showcase): set, shown as active, Back resto
         local def = ns.settingRows.lookPreset
         if not (def and def.kind == "choice" and ns:SectionOfRow("lookPreset") == ns:SettingsSection("look:Themes")) then error("the Look row is on Look and themes > Themes") end
         local row = fp.rows.lookPreset
-        if not (row and #row.chips == 3 and row.back) then error("a button for each look, and Back") end
+        if not (row and #row.chips == #ns.LOOK_PRESET_ORDER and row.back) then error("a button for each look, and Back") end     -- (14.5: four looks)
         -- only the look: never accessibility, privacy or what a feature does; the feature presets leave the look alone
         for _, k in ipairs({ "reduceMotion", "stillSky", "safeFlash", "colorblind", "colorblindAccent", "nightMode", "largerText", "streamerMode",
                              "bubbleHideRaid", "starcutWhen", "starcutQuality", "starcutThreatRing", "chatBubbles", "unitFrames", "soundPack" }) do
@@ -34453,6 +34453,125 @@ try("14.0: Alerts and the Studio: one list of numbers, the sentence's checks, wh
     if not page then error("the Alerts section did not build its page") end
     if not listed then error("the saved alert is not in the page's list") end
 end)
+try("14.5: polish follow-ups (group H): bubble tab fit, typing dots, minimap sky and gems row, automatic Starcut detail, cast flash, tooltip plate", function()
+    -- 181: the name tab gives way on a short bubble: extras first, then the name cut short
+    if ns.BubbleTabFit(300, 120, 40, 28) ~= "full" then error("a wide bubble keeps the whole tab") end
+    if ns.BubbleTabFit(80, 120, 30, 28) ~= "name" then error("a short bubble drops the extras") end
+    local w = ns.BubbleTabFit(60, 120, 50, 28)
+    if type(w) ~= "number" or w < 36 or w > 60 then error("then the name is cut: " .. tostring(w)) end
+    if ns.BubbleTabFit(nil, 120, 50, 28) ~= "full" then error("an unknown width changes nothing") end
+    -- 182: typing dots, only for the party, never a command, never the words
+    if ns.defaults.bubbleTyping ~= false then error("typing dots are off as they come (the owner's choice)") end
+    local m, on = ns.TypingMessage("PARTY", "hello", false)
+    if m ~= "T:1" or on ~= true then error("typing to the party") end
+    if ns.TypingMessage("SAY", "hello", false) ~= nil or ns.TypingMessage("PARTY", "/dance", false) ~= nil then error("say and commands send nothing") end
+    if ns.TypingMessage("PARTY", "", true) ~= "T:0" or ns.TypingMessage("PARTY", "   ", false) ~= nil then error("stopping, once") end
+    if ns.TypingHeard("T:1") ~= true or ns.TypingHeard("T:0") ~= false or ns.TypingHeard("V:1.0.0") ~= nil then error("what is heard") end
+    local roster = { { unit = "party1", name = "Bob", realm = "Elsewhere" }, { unit = "party2", name = "Ann" } }
+    if ns.TypingUnitFor("Bob-Elsewhere", roster) ~= "party1" or ns.TypingUnitFor("Ann-Home", roster) ~= "party2" or ns.TypingUnitFor("Zed", roster) ~= nil then error("the sender's party unit") end
+    -- 184, 185: the minimap's sun and moon switch, the gems' row
+    local keepSky, keepRow = ns.db.minimapSky, ns.db.minimapGemsRow
+    ns.db.minimapSky = false; local skyOff = ns.MinimapSkyOn()
+    ns.db.minimapSky = nil; local skyOn = ns.MinimapSkyOn()
+    ns.db.minimapGemsRow = true; local rowOn = ns.StatusGemsRowOn()
+    ns.db.minimapSky, ns.db.minimapGemsRow = keepSky, keepRow
+    if skyOff ~= false or skyOn ~= true or rowOn ~= true then error("the minimap switches") end
+    pcall(ns.ApplyMinimapSky, ns); pcall(ns.ApplyStatusGemsRow, ns)
+    -- 194: automatic detail steps down after slow readings, up after fast ones, one step at a time
+    if ns.StarcutAutoNext(3, 30) ~= 2 or ns.StarcutAutoNext(3, 50) ~= 3 or ns.StarcutAutoNext(2, 70) ~= 3 or ns.StarcutAutoNext(2, 20) ~= 1 or ns.StarcutAutoNext(1, 50) ~= 2 then error("the marks") end
+    local A = ns.starcutAuto
+    local keepA = { A.level, A.slow, A.fast }
+    A.level, A.slow, A.fast = 3, 0, 0
+    local l1, c1 = ns:StarcutAutoRead(20, 30)
+    local l2, c2 = ns:StarcutAutoRead(20, 30)
+    local bgL, bgC = ns:StarcutAutoRead(30, 30)
+    A.level, A.slow, A.fast = keepA[1], keepA[2], keepA[3]
+    if l1 ~= 3 or c1 or l2 ~= 2 or not c2 or bgC then error("two slow readings for a step, background readings passed over") end
+    local keepQ = ns.db.starcutQuality
+    ns.db.starcutQuality = "AUTO"; local q = ns.StarcutQuality()
+    ns.db.starcutQuality = keepQ
+    if q ~= A.level then error("Automatic gives the level read") end
+    local has = false
+    for _, c in ipairs(ns.STARCUT_CHOICES.starcutQuality) do if c == "AUTO" then has = true end end
+    if not has then error("a pasted line may carry AUTO") end
+    -- 195: the flash softer on a pale accent
+    if ns.CastFlashAlpha(0.75, { 0.1, 0.2, 0.6 }) ~= 0.75 or ns.CastFlashAlpha(0.75, { 0.95, 0.95, 0.9 }) >= 0.5 then error("the flash on a pale accent") end
+    if ns.CastShardAlpha({ 1, 1, 1 }) >= 1 or ns.CastShardAlpha({ 0.2, 0.1, 0.1 }) ~= 1 then error("the shards") end
+    -- 196: the tooltip plate the name's width
+    if ns.TipHeadWidth(60, 250) ~= 82 or ns.TipHeadWidth(230, 250) ~= nil or ns.TipHeadWidth(nil, 250) ~= nil then error("the plate's width") end
+end)
+
+try("14.5: polish follow-ups (group H): tracker by zone, sound channel, places by screen size, window snapping, frost, picker view, retired twins", function()
+    -- 197
+    local g = ns.TrackerGroups({ { id = 1, zone = "Elwynn" }, { id = 2, zone = "Westfall" }, { id = 3, zone = "Elwynn" }, { id = 4 } })
+    if #g ~= 3 or g[1].zone ~= "Elwynn" or #g[1].ids ~= 2 or g[3].zone ~= false then error("zones in the order met, the rest last") end
+    local done, total = ns.TrackerProgress({ { text = "a", finished = true }, { text = "b" }, { text = "" } })
+    if done ~= 1 or total ~= 2 then error("objectives done") end
+    local keepClosed = ns.db.trackerZonesClosed
+    ns.db.trackerZonesClosed = {}
+    local c1 = ns:TrackerToggleZone("Elwynn")
+    local closed = ns.TrackerZoneClosed("Elwynn")
+    local c2 = ns:TrackerToggleZone("Elwynn")
+    ns.db.trackerZonesClosed = keepClosed
+    if c1 ~= true or not closed or c2 ~= false then error("a zone folds and opens") end
+    -- 201
+    local keepCh = ns.db.soundPackChannel
+    ns.db.soundPackChannel = "Ambience"; local a = ns.SoundPackChannel()
+    ns.db.soundPackChannel = "LOUD"; local b = ns.SoundPackChannel()
+    ns.db.soundPackChannel = keepCh
+    if a ~= "Ambience" or b ~= "SFX" then error("the sound channel") end
+    -- 203
+    if ns.ScreenKey(2560, 1440) ~= "2560x1440" or ns.ScreenKey(nil, 5) ~= nil then error("a screen's key") end
+    local db = { pos = { minimap = { "TOP", "TOP", 1, 2 } }, windowPos = {}, posScreen = "" }
+    if ns.SwapScreenPlaces(db, "1920x1080") or db.posScreen ~= "1920x1080" then error("a first size: the places carry over") end
+    db.pos.minimap = { "TOP", "TOP", 5, 6 }
+    if ns.SwapScreenPlaces(db, "2560x1440") then error("a new size: still the same places") end
+    db.pos.minimap = { "TOP", "TOP", 9, 9 }
+    if not ns.SwapScreenPlaces(db, "1920x1080") or db.pos.minimap[3] ~= 5 then error("back on a size: its places return") end
+    if not ns.SwapScreenPlaces(db, "2560x1440") or db.pos.minimap[3] ~= 9 then error("and the other's too") end
+    -- 202
+    if type(ns.SnapWindow) ~= "function" or type(ns.snapWindows) ~= "table" or ns.defaults.snapWindows ~= true then error("window snapping") end
+    -- 200
+    if ns.FrostSoftness(400, 300) ~= 1 or ns.FrostSoftness(100, 300) ~= 0.5 or ns.FrostSoftness(180, 500) ~= 0.75 or ns.FrostSoftness(nil, 3) ~= 1 then error("frost by size") end
+    -- 188
+    local v = ns.PickerViewSave({ family = "CELESTIAL", byColor = true, sort = "name", shade = "light" })
+    local back = ns.PickerViewLoad(v)
+    if back.family ~= "CELESTIAL" or not back.byColor or back.byMood or back.sort ~= "name" or back.shade ~= "light" then error("a view kept and given back") end
+    local quiz = ns.PickerViewLoad(ns.PickerViewSave({ family = "QUIZ", byMood = true }))
+    if quiz.family ~= nil or not quiz.byMood or quiz.sort ~= "usual" or quiz.shade ~= "any" then error("the quiz is not kept") end
+    -- 190
+    local old = next(ns.RETIRED_THEMES)
+    local name = ns.RETIRED_THEME_NAMES[old]
+    local twins = ns.RetiredTwins(name)
+    if not (twins[1] and twins[1].new == ns.RETIRED_THEMES[twins[1].old]) then error("a retired theme's name finds its twin") end
+    if #ns.RetiredTwins("") ~= 0 then error("no search, no twins") end
+end)
+
+try("14.5: polish follow-ups (group H): settings window: Minimal look, search values, what changed, pinned explanation, the rows' places", function()
+    ns:ToggleConfig("look:Themes")
+    local O = ns.optUI
+    -- 187
+    if ns.LOOK_PRESET_ORDER[1] ~= "MINIMAL" or #ns.LOOK_PRESET_ORDER ~= 4 then error("a fourth look, Minimal") end
+    if ns:LookPresetValue("MINIMAL", "headerLift") ~= false or ns:LookPresetValue("MINIMAL", "tipHeader") ~= false or ns:LookPresetValue("CALM", "headerLift") ~= true then error("Minimal is plainer than Calm") end
+    if ns:LookPresetValue("MINIMAL", "starcutQuality") ~= nil then error("Minimal leaves the detail alone") end
+    -- 204, 205
+    if O.ValueWord("chatBubbles", true) ~= ns:Tr("On") or O.ValueWord("starcutQuality", "AUTO") ~= ns:Tr("Automatic, by frame rate") or O.ValueWord("starcutHelp") ~= nil then error("values in words") end
+    if O.HitKey({ frame = { key = "chatBubbles" } }) ~= "chatBubbles" or O.HitKey({ frame = { key = "notASetting" } }) ~= nil then error("a hit's setting") end
+    local keep = ns.db.bubbleOwnBar
+    ns.db.bubbleOwnBar = not ns.defaults.bubbleOwnBar
+    local list = O.ChangedSettings()
+    ns.db.bubbleOwnBar = keep
+    local found = false
+    for _, c in ipairs(list) do if c.key == "bubbleOwnBar" then found = true end end
+    if not found then error("What changed lists a changed switch") end
+    -- 186
+    if type(O.PinExplain) ~= "function" or type(O.SectionIntro) ~= "function" then error("the pinned explanation and the Themes line") end
+    -- the rows' places
+    for _, k in ipairs({ "bubbleTyping", "minimapSky", "minimapGemsRow", "trackerZones", "trackerCompact", "snapWindows", "posPerScreen", "soundPackChannel", "settingsChanged" }) do
+        if not ns:SectionOfRow(k) then error(k .. " has no place in the settings") end
+    end
+end)
+
 try("14.0 speed: a live theme change", function()
     if type(speed.themeSwitch) ~= "number" then error("the theme change was not timed") end
     speedReport("themeSwitch", speed.themeSwitch)
@@ -37861,6 +37980,127 @@ try("14.0: Tools › Commands: the directory in the settings window, favorites f
         f.Press(2, "RightButton")
         env.InCombatLockdown = keepCombat
         if #opened ~= before or not ns.root.commandPreferences.favorites["fishing start"] then error("a click in a fight did something") end
+    end)
+    restore()
+    if not ok then error(err) end
+end)
+try("14.5: goals and collections: reputation to a standing and its ways, the collector's planner, a gear plan, open lockouts, pet and demon helper, reagents, templates, codes, dates", function()
+    local keepGoals, keepRep, keepMJ, keepPJ, keepTB, keepHas = ns.db.goals, rawget(env, "C_Reputation"), rawget(env, "C_MountJournal"), rawget(env, "C_PetJournal"), rawget(env, "C_ToyBox"), rawget(env, "PlayerHasToy")
+    local keepClass, keepExists, keepPetInfo, keepAlts, keepWeeks = env.UnitClass, env.UnitExists, rawget(env, "C_PetInfo"), ns.root.alts, ns.root.weeks
+    local keepKnown, keepPace, keepWish = ns.root.goals14Instances, ns.root.goals14Pace, ns.root.lootWish
+    local keepDate, keepTime = env.date, env.time
+    local prec = ns.PlannerCharRecord and ns.PlannerCharRecord(true)
+    local keepRepGoals = type(prec) == "table" and prec.repGoals or nil
+    env.date, env.time = function(f, t) return os.date(f, t) end, function(t) return os.time(t) end
+    local function restore()
+        env.date, env.time = keepDate, keepTime
+        if type(prec) == "table" then prec.repGoals = keepRepGoals end
+        ns.db.goals, env.C_Reputation, env.C_MountJournal, env.C_PetJournal, env.C_ToyBox, env.PlayerHasToy = keepGoals, keepRep, keepMJ, keepPJ, keepTB, keepHas
+        env.UnitClass, env.UnitExists, env.C_PetInfo, ns.root.alts, ns.root.weeks = keepClass, keepExists, keepPetInfo, keepAlts, keepWeeks
+        ns.root.goals14Instances, ns.root.goals14Pace, ns.root.lootWish = keepKnown, keepPace, keepWish
+    end
+    local ok, err = pcall(function()
+        -- reputation: what is left to a standing (the game's own threshold one step away), and the bar
+        local stormwind = { factionID = 72, name = "Stormwind", reaction = 5, currentStanding = 4000, currentReactionThreshold = 3000, nextReactionThreshold = 9000 }
+        env.C_Reputation = { GetFactionDataByID = function(id) return id == 72 and stormwind or nil end, GetNumFactions = function() return 1 end,
+            GetFactionDataByIndex = function() return stormwind end }
+        if ns.Goals14RepLeft(stormwind, 6) ~= 5000 or ns.Goals14RepLeft(stormwind, 8) ~= 38000 or ns.Goals14RepLeft(stormwind, 5) ~= 0 then error("reputation left") end
+        if ns.Goals14StandingFromWord("revered") ~= 7 or ns.Goals14StandingFromWord("soon") ~= nil then error("standing words") end
+        ns.db.goals = {}
+        ns:GoalCommand("rep Stormwind honored")
+        local g = ns.db.goals[1]
+        if not (g and g.kind == "rep" and g.id == 72 and g.standing == 6 and g.from == 4000) then error("a reputation goal with a standing") end
+        local done, label = ns.GoalProgress(g, {})
+        if done ~= 0 or not tostring(label):find("5", 1, true) then error("its bar: " .. tostring(label)) end
+        stormwind.currentStanding = 6500
+        done = ns.GoalProgress(g, {})
+        if math.abs(done - 0.5) > 1e-9 then error("half way: " .. tostring(done)) end
+        -- the ways (pure): quests you can take first, then the most reputation; turn-ins with a count
+        local plan = ns.Goals14RepPlan(1000, { { id = 1, value = 250, minLevel = 30 }, { id = 2, value = 50, rep = true }, { id = 4, value = 500, minLevel = 10 }, { id = 5, value = 900, done = true } }, 300, 20)
+        if plan.once[1].id ~= 4 or plan.once[2].id ~= 1 or plan.rep[1].times ~= 20 or plan.onceSum ~= 750 or math.abs(plan.hours - 1000 / 300) > 1e-9 then error("the ways") end
+        local idx = { byFaction = {}, turnIn = {} }
+        local db = { QueryQuestSingle = function(id, k)
+            local q = ({ [1] = { reputationReward = { { 72, 250 } }, specialFlags = 0 }, [2] = { reputationReward = { { 72, 50 } }, specialFlags = 1, objectives = { nil, nil, { { 14047, "Runecloth" } } } } })[id]
+            return q and q[k] end }
+        ns.Goals14IndexQuest(idx, db, 1); ns.Goals14IndexQuest(idx, db, 2); ns.Goals14IndexQuest(idx, db, 3)
+        if #idx.byFaction[72] ~= 2 or idx.turnIn[14047][1].fid ~= 72 then error("the quest index") end
+        local rec = {}
+        ns.Goals14PaceAdd(rec, 1000, 50); ns.Goals14PaceAdd(rec, 1300, 50); ns.Goals14PaceAdd(rec, 2000, 100)
+        if rec.secs ~= 300 or rec.gained ~= 200 or ns.Goals14PacePerHour(rec) ~= nil then error("pace") end
+        local w = ns:Goals14RepWays(72, 6)
+        if type(w) ~= "table" or #(rawget(w, "lines") or {}) < 1 then error("the ways window") end
+        ns:Goals14RepCommand("")
+        -- more kinds, templates, codes, dates, the closest
+        local code = ns.Goals14Encode({ { kind = "rep", id = 72, standing = 7 }, { kind = "gold", need = 1000 }, { kind = "own", need = 5, name = "Kill; raptors|r" }, { kind = "prof", prof = "Mining", need = 300 } })
+        local back = ns.Goals14Decode(code)
+        if not back or #back ~= 4 or back[1].standing ~= 7 or back[3].name:find("[;|]") or back[4].prof ~= "Mining" then error("goals code: " .. code) end
+        if ns.Goals14Decode("FGGOALS1:level,999;gold,0") ~= nil then error("a code out of range was taken") end
+        ns.db.goals = {}
+        ns:GoalCommand("import " .. code)
+        if #ns.db.goals ~= 4 or ns.db.goals[1].name ~= "Stormwind: " .. ns.Goals14StandingName(7) then error("import: " .. #ns.db.goals) end
+        ns:GoalCommand("share")
+        ns:GoalCommand("template fresh")
+        if #ns.db.goals < 8 then error("the fresh-start template") end
+        ns:GoalCommand("template")
+        ns:GoalCommand("by 2 30d")
+        if not ns.db.goals[2].by or not select(2, ns.GoalProgress(ns.db.goals[2], { gold = function() return 0 end })):find("30", 1, true) then error("a date") end
+        ns:GoalCommand("dates")
+        ns:GoalCommand("next")
+        local t0 = time()
+        if ns.Goals14ParseDate("2026-13-40") ~= nil or not ns.Goals14ParseDate("2027-01-31", t0) then error("dates parse") end
+        local near = ns.Goals14Closest({ { kind = "own", need = 10, have = 9 }, { kind = "own", need = 10, have = 2 } }, nil, ns:CharKey())
+        if not near or near.have ~= 9 then error("the closest goal") end
+        if ns.goalsTest then ns.goalsTest.Update() end
+        -- a goal reached goes into the week's recap
+        ns.root.weeks = {}
+        ns:Goals14OnReached({ name = "Test goal" })
+        local lines = {}
+        for _, wk in pairs(ns.root.weeks) do ns.Goals14RecapLines(wk, lines, {}, false) end
+        if #lines ~= 2 or not tostring(lines[2].left):find("Test goal", 1, true) then error("the recap's goals") end
+        -- the collector: sources read, a route, the window
+        local src = ns.CollectSourceParts("|cFFFFD200Drop:|r Baron Rivendare|n|cFFFFD200Zone:|r Stratholme")
+        if not src or src.kind ~= "Drop" or src.text ~= "Drop: Baron Rivendare, Zone: Stratholme" then error("source: " .. tostring(src and src.text)) end
+        local route = ns.CollectRoute({ { x = 0.9, y = 0.9, n = 1 }, { x = 0.1, y = 0.1, n = 2 }, { x = 0.5, y = 0.5, n = 3 } }, { x = 0, y = 0 })
+        if route[1].n ~= 2 or route[3].n ~= 1 then error("the route") end
+        env.C_MountJournal = { GetMountIDs = function() return { 1, 2 } end,
+            GetMountInfoByID = function(id) return id == 1 and "Deathcharger" or "Horse", 0, 0, false, true, 0, false, false, nil, false, id == 2 end,
+            GetMountInfoExtraByID = function() return 0, "", "|cFFFFD200Drop:|r Baron Rivendare|n|cFFFFD200Zone:|r Stratholme" end }
+        env.C_PetJournal = { GetNumPets = function() return 1, 0 end, GetPetInfoByIndex = function() return nil, 55, false, nil, 1, false, false, "Cat", 0, 1, 0, "|cFFFFD200Vendor:|r Donni" end }
+        env.C_ToyBox = nil
+        local cw = ns:ShowCollector("")
+        local found = false
+        for _, l in ipairs(rawget(cw, "lines") or {}) do if tostring(l.left):find("Deathcharger", 1, true) then found = true end end
+        if not found then error("the collector lists the mount you lack") end
+        ns:ShowCollector("strath")
+        ns.db.goals = {}
+        ns:GoalCommand("pet cat")
+        if not (ns.db.goals[1] and ns.db.goals[1].kind == "pet" and ns.db.goals[1].id == 55) then error("a pet goal") end
+        -- gear plan: a ring goes to the weaker ring only
+        local gp = ns.Goals14GearPlan({ { id = 1, ilvl = 60, loc = "INVTYPE_FINGER" }, { id = 3, ilvl = 70, loc = "INVTYPE_HEAD" } }, { [1] = 50, [11] = 55, [12] = 45 })
+        for _, r in ipairs(gp) do
+            if (r.slot == 12 and #r.picks ~= 1) or (r.slot == 11 and #r.picks ~= 0) or (r.slot == 1 and r.picks[1].by ~= 20) then error("gear plan slot " .. r.slot) end
+        end
+        ns:ShowGearPlan()
+        -- open lockouts
+        local known = ns.Goals14NoteInstances({}, { A = { level = 60, lockouts = { { name = "Molten Core", raid = true, ends = 100 } } } })
+        local open = ns.Goals14OpenLockouts(known, { A = { name = "A", level = 60, lockouts = { { name = "Molten Core", ends = 100 } } }, B = { name = "B", level = 58 }, C = { name = "C", level = 60 } }, 50)
+        if #open ~= 1 or open[1].name ~= "C" then error("open lockouts") end
+        if not ns:Goals14Lockouts("open") or ns:Goals14Lockouts("") then error("/fgui lockouts open") end
+        -- demons, pet care, reagents
+        local list, nx = ns.Goals14Demons(function(sp) return sp == 688 end, 22)
+        if list[1].state ~= "have" or list[2].state ~= "ready" or list[4].state ~= "later" or nx.name ~= "Voidwalker" then error("demons") end
+        local st = {}
+        if ns.Goals14PetRemind(st, 3, 0) or not ns.Goals14PetRemind(st, 2, 10) or ns.Goals14PetRemind(st, 1, 100) or ns.Goals14PetRemind(st, 3, 700) or not ns.Goals14PetRemind(st, 2, 800) then error("pet reminders") end
+        local seen, told = {}, {}
+        if #ns.Goals14ReagentsLow({ [17020] = 20 }, seen, told) ~= 0 or ns.Goals14ReagentsLow({ [17020] = 4 }, seen, told)[1] ~= 17020
+            or #ns.Goals14ReagentsLow({ [17020] = 3 }, seen, told) ~= 0 or #ns.Goals14ReagentsLow({ [17031] = 0 }, seen, told) ~= 0 then error("reagent watch") end
+        env.UnitClass = function() return "Hunter", "HUNTER", 3 end
+        env.UnitExists = function() return true end
+        env.C_PetInfo = { GetPetHappiness = function() return 2, 100 end, GetPetFoodTypes = function() return "Meat", "Fish" end, CanPetEatItem = function() return false end,
+            GetPetTrainingPoints = function() return 50, 20 end }
+        ns:ShowPetHelper()
+        env.UnitClass = function() return "Warlock", "WARLOCK", 9 end
+        ns:ShowPetHelper()
     end)
     restore()
     if not ok then error(err) end

@@ -208,8 +208,10 @@ ns:NewModule("playerCast", function()
         end
         local r, g, b = ns.CastSparkColor()
         local played = false
+        local peak = ns.CastFlashAlpha and ns.CastFlashAlpha(A.alpha) or A.alpha      -- (14.5, idea 195: softer on a pale accent)
         for _, t in ipairs({ fx.flash.fill, fx.flash.glow }) do t:SetVertexColor(r, g, b, 1) end
         for _, e in ipairs(fx.flash.groups) do
+            e[2][1]:SetToAlpha(peak); e[2][2]:SetFromAlpha(peak)
             e[2][1]:SetDuration(T(A.rise)); e[2][2]:SetDuration(T(A.fall))
             pcall(e[1].Stop, e[1])
             if pcall(e[1].Play, e[1]) then played = true end
@@ -244,8 +246,10 @@ ns:NewModule("playerCast", function()
         w = (type(w) == "number" and not ns:IsSecret(w) and w > 0) and w or 260
         local r, g, b = ns.CastInterruptColor()
         local played = false
+        local from = ns.CastShardAlpha and ns.CastShardAlpha() or 1       -- (14.5, idea 195)
         for i, one in ipairs(fx.shards) do
             if one.group and one.move and one.turn then
+                one.fade:SetFromAlpha(from)
                 local dx, dy, deg, ox = ns.CastShardMove(i, w)
                 one.tex:SetVertexColor(r, g, b, 1)
                 for _, a in ipairs({ one.fade, one.move, one.turn }) do a:SetDuration(T(A.time)) end

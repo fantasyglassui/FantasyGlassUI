@@ -68,6 +68,7 @@ ns:NewModule("minimap", function()
             if t.SetShadowColor then pcall(t.SetShadowColor, t, 0, 0, 0, show and 0 or 1) end
         end
         box.suiPanelHidden = not show or nil
+        if ns.ApplyStatusGemsRow then pcall(ns.ApplyStatusGemsRow, ns) end   -- (14.5, idea 185: the gems as a row under the map, if chosen)
     end
     -- pieces made later (a theme change, Starcut drawing its cut as the panel shows or grows) are faded too
     local function Again() if box.suiPanelHidden then ns.MinimapPanelShown(false) end end
@@ -262,6 +263,12 @@ function ns:CelestialMinimap(W)
         edge.spin = ns:SkyLoop(body, "Rotation", 40, function(r) r:SetDegrees(-360) end, false)
     end
     local function Place()
+        if ns.MinimapSkyOn and not ns.MinimapSkyOn() then        -- (14.5, idea 184: the sun and moon switched off)
+            body:Hide()
+            if edge.spin then edge.spin:Stop() end
+            return
+        end
+        body:Show()
         local day, along = ns.SkyBody(GameHours())
         body:SetTexture(ns.MEDIA .. (day and "sun_celestial.tga" or "moon_celestial.tga"))
         if day then body:SetVertexColor(1, 0.85, 0.5, 1) else local lt = ns.theme.light; body:SetVertexColor(lt[1], lt[2], lt[3], 1) end

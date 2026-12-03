@@ -60,6 +60,7 @@ Tracker.lua
 QuestLog.lua
 Quests.lua
 Windows.lua
+PolishFollowups.lua
 Spellbook.lua
 Character.lua
 Sets.lua
@@ -175,6 +176,12 @@ GoldMailbox.lua
 VendorSummary.lua
 SkillUps.lua
 Recap.lua
+Goals14Rep.lua
+Goals14More.lua
+Goals14Gear.lua
+Goals14Lockouts.lua
+Goals14Class.lua
+CollectPlanner.lua
 Briefing.lua
 SelfTest.lua
 

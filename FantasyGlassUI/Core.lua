@@ -510,6 +510,8 @@ ns.defaults = {
     rareMemory       = true,
     questRewards     = true,
     goalsPanel       = true,
+    petCare          = true,        -- (14.5) a hunter's pet below happy: one line with the food in your bags it can eat (Goals14Class.lua)
+    reagentWatch     = true,        -- (14.5) class reagents running low, and a merchant that sells one (Goals14Class.lua)
     combatTextFont   = false,
     loginSplash      = false,
     themeByPlace     = false,
@@ -542,6 +544,18 @@ ns.defaults = {
     starcutThreatRing = false,      -- (14.0) a light round a Starcut diamond's edge while its unit has aggro
     starcutGlowAccent = false,      -- (14.0) the glow round Starcut bars in your accent, not the bar's own color
     lookBefore = {},                -- (14.0) the look before a Look preset was chosen: { values = { [key] = value }, applied = "CALM" } ("Back")
+    bubbleTyping     = false,       -- (14.5) three dots by a party member's frame while they type to the party (both need it on)
+    minimapSky       = true,        -- (14.5) the Celestial minimap's sun and moon by the game's clock
+    minimapGemsRow   = false,       -- (14.5) Starcut's status gems stay as a row under a round or diamond map
+    pickerView       = {},          -- (14.5) the theme picker's last view: { family, byColor, byMood, sort, shade }
+    trackerZones     = false,       -- (14.5) the quest tracker by zone, each zone folding on its own
+    trackerZonesClosed = {},        -- (14.5) the tracker's folded zones: [zone name] = true
+    trackerCompact   = false,       -- (14.5) the quest tracker one line a quest; objectives only for the one you follow
+    soundPackChannel = "SFX",       -- (14.5) the sound channel the theme's sounds play on: "SFX", "Ambience", "Dialog" or "Master"
+    snapWindows      = true,        -- (14.5) the add-on's own windows snap to each other's edges as one is let go
+    posPerScreen     = true,        -- (14.5) panel and window places kept for each screen size
+    posSets          = {},          -- (14.5) the places for each screen size: ["2560x1440"] = { pos = {...}, windowPos = {...} }
+    posScreen        = "",          -- (14.5) the screen size the places in use were made on ("" before 14.5)
     chatHighlight    = true,        -- pick out your name when someone else says it in chat
     chatNameSound    = false,       -- and play a sound
     infobarParts     = {},          -- info bar pieces switched off: [piece] = false (absent = shown)
@@ -1670,6 +1684,7 @@ function ns:RetiredThemeNote()
     local m = moves["c:" .. ns:CharKey()] or moves["p:" .. tostring(ns.profile)]
     if type(m) ~= "table" then return nil end
     root.retiredThemesTold, root.retiredMoves = true, nil
+    ns.retiredShowTwin = m[1]                                -- (14.5, idea 190: the theme picker opens on its twin, once)
     ns:Print("%s was retired in 14.0; you now wear %s, its near twin.", ns:Tr(ns.RETIRED_THEME_NAMES[m[1]] or tostring(m[1])), ns:ThemeName(m[2], "plain"))
     return m[1], m[2]
 end
@@ -3670,6 +3685,12 @@ ns.helpLines = {
     { "/fgui goldfav [item]", "an item on or off your auction favorites (shift-click it in); alone: the list with the last scan's prices" },
     { "/fgui sellplan", "what you could sell, to look over first; at a vendor it sells only what you tick" },
     { "/fgui pricesource", "whose price shows first in tooltips for each kind of item: your scans, Auctionator or TSM" },
+    { "/fgui repgoal <faction> <standing>", "a reputation goal (honored, revered...) and the quickest ways there; alone: your reputation goals" },
+    { "/fgui collect", "the mounts, pets and toys you can still get, and where; rares you have seen here (here, mounts, pets, toys or a word)" },
+    { "/fgui gearplan", "the next upgrades you know of for each slot, and where they drop" },
+    { "/fgui petcare", "your hunter pet (happiness, food, training points) or your warlock demons" },
+    { "/fgui lockouts open", "the raids and dungeons each character can still go into this week" },
+    { "/fgui goal template", "ready-made goals (a mount, an epic mount, a raid, your professions, a fresh start); also goal pet, toy, prof, share, import, by, dates, next" },
     { "/fgui ledger", "where your gold went: repairs, training, auction fees, purchases and income, by day" },
     { "/fgui theme why", "why the theme in use is on (a holiday, a rule, the place, this character or your choice), and what follows it" },
     { "/fgui windowtheme bags <theme>", "the bag window (or quests: the quest log) in another theme of your family; off: your theme again" },
@@ -3831,6 +3852,10 @@ ns.toolCommands = {
     goldfav = function(t) ns:GoldFavCommand(t) end,                 -- (14.5)
     sellplan = function() ns:ShowSellPlan() end,                    -- (14.5)
     pricesource = function() ns:ShowPriceSources() end,             -- (14.5)
+    repgoal = function(t) ns:Goals14RepCommand(t) end,            -- (14.5) Goals14Rep.lua
+    collect = function(t) ns:ShowCollector(t) end,                -- (14.5) CollectPlanner.lua
+    gearplan = function() ns:ShowGearPlan() end,                  -- (14.5) Goals14Gear.lua
+    petcare = function() ns:ShowPetHelper() end,                  -- (14.5) Goals14Class.lua
     ledger = function() ns:ShowLedger() end,                                    -- (14.5)
     windowtheme = function(t) ns:WindowThemeCommand(t) end,         -- (14.0) ThemeAccentRoles.lua
     bubblezone = function(t) ns:BubbleZoneCommand(t) end,           -- (14.0) ChatBubbles.lua
@@ -3846,7 +3871,7 @@ ns.toolCommands = {
     recent = function() ns:ShowRecent() end,
     missing = function() ns:ShowMissing() end,
     rolls = function(t) ns:ShowRolls(t) end,
-    lockouts = function() ns:ShowLockouts() end,
+    lockouts = function(t) if ns.Goals14Lockouts and ns:Goals14Lockouts(t) then return end ns:ShowLockouts() end,   -- (14.5: "open")
     raidsort = function(t) ns:RaidSortCommand(t) end,
     resetinstances = function() ns:ResetInstancesNow() end,
     way = function(t) ns:WayCommand(t) end,

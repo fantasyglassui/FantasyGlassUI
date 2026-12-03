@@ -18,7 +18,7 @@ ns.STARCUT_RANGE = {                                         -- least, most, ste
     starcutDiamond = { 70, 140, 10 }, starcutZoom = { 100, 150, 10 },
 }
 ns.STARCUT_CHOICES = {
-    starcutQuality = { "HIGH", "MEDIUM", "LOW" },
+    starcutQuality = { "HIGH", "MEDIUM", "LOW", "AUTO" },          -- (14.5: AUTO, idea 194)
     starcutWhen = { "ALWAYS", "COMBAT", "NOCOMBAT" },
 }
 -- The three presets set the four sliders and nothing else. NORMAL ("Classic" on screen) is Starcut as it comes.

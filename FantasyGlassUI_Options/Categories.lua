@@ -147,6 +147,14 @@ ns.settingRows = {
                       desc = "Which themes of your family take turns as the theme of the day. Calm: blues, greens and greys. Cosy: golds and oranges. Bold: reds, violets and pinks." },
     soundPack     = { kind = "check", label = "Theme sounds", apply = function() if ns.db.soundPack then ns.UISound("IG_MAINMENU_OPEN") end end,
                       desc = "Clicks, and windows opening and closing, in sounds made for your theme's family: glass chimes, a soft thud and bell for Fantasy, starlit bells for Celestial. They follow the game's effects volume." },
+    -- (14.5, idea 201) the game gives an add-on's sound no volume of its own: the channel's slider is the pack's volume
+    soundPackChannel = { kind = "cycle", label = "Theme sounds' volume", choices = { "SFX", "Ambience", "Dialog", "Master" }, default = "SFX",
+                      names = { SFX = "With sound effects", Ambience = "With ambience", Dialog = "With dialog", Master = "With the master volume" },
+                      apply = function() if ns.db.soundPack then ns.UISound("IG_MAINMENU_OPEN") end end,
+                      desc = "Which of the game's volume sliders the theme sounds follow. The game gives an add-on's sounds no volume of their own, so choose Ambience or Dialog and that slider in the game's sound settings sets how loud they are, apart from your sound effects." },
+    -- (14.5, idea 205) every setting that is not as the add-on comes, in one list
+    settingsChanged = { kind = "button", label = "What changed?", run = function() if ns.optUI and ns.optUI.ShowChanged then ns.optUI.ShowChanged() end end,
+                      desc = "Lists every setting in this profile that is not as Fantasy Glass UI comes, with how it is now and how it came. Your lists, rules, designs and places are not counted." },
     streamerMode  = { kind = "check", label = "Streamer mode", apply = After("ApplyStreamer"),
                       desc = "For streaming: your name on your frame and over your head, your gold, whispers and the trade and general channels are hidden. Party, raid, guild and say stay. Also /fgui streamer." },
     contrastArrow = { kind = "check", label = "High-contrast arrow and route", apply = function() if ns.ContrastArrow then ns.ContrastArrow() end; if ns.PlannerMapRecolor then pcall(ns.PlannerMapRecolor) end end,
@@ -225,9 +233,9 @@ ns.settingRows = {
     starcutZoom   = StarcutSlider("starcutZoom", "Diamond picture zoom %", "How far the picture in a diamond is zoomed in on the face, which stays in the middle. 100 is as it comes."),
     starcutRim    = StarcutSlider("starcutRim", "Starcut rim width (pixels)", "How wide the line round a cut bar is. 1 is as it comes."),
     starcutCut    = StarcutSlider("starcutCut", "Corner cut on windows (pixels)", "How much is cut off the corners of windows. 12 is as it comes. Tooltips keep a small cut."),
-    starcutQuality = { kind = "cycle", label = "Starcut detail", choices = { "HIGH", "MEDIUM", "LOW" }, default = "HIGH", apply = Starcut,
-                      names = { HIGH = "High", MEDIUM = "Medium", LOW = "Lite, for slow computers" },
-                      desc = "High: everything. Medium: no highlights inside the diamonds and no Starcut animation. Lite: no glows round bars and no stars on windows either, the least to draw. Also /fgui starcut lite." },
+    starcutQuality = { kind = "cycle", label = "Starcut detail", choices = { "HIGH", "MEDIUM", "LOW", "AUTO" }, default = "HIGH", apply = Starcut,     -- (14.5: AUTO)
+                      names = { HIGH = "High", MEDIUM = "Medium", LOW = "Lite, for slow computers", AUTO = "Automatic, by frame rate" },
+                      desc = "High: everything. Medium: no highlights inside the diamonds and no Starcut animation. Lite: no glows round bars and no stars on windows either, the least to draw. Automatic: High, Medium or Lite by your frame rate, looked at every few seconds out of a fight. Also /fgui starcut lite." },
     starcutWhen   = { kind = "cycle", label = "Wear Starcut", choices = { "ALWAYS", "COMBAT", "NOCOMBAT" }, default = "ALWAYS", apply = Starcut,
                       names = { ALWAYS = "Always", COMBAT = "Only in a fight", NOCOMBAT = "Only out of a fight" },
                       desc = "Always, or only while you fight, or only while you don't. The rest of the time everything wears its plain box. The frames are drawn again as a fight starts and ends." },
@@ -259,7 +267,7 @@ ns.settingRows = {
                       desc = "Every setting on this page back to how it comes: the rims, stars and cuts as your theme has them, worn everywhere and always." },
     -- (14.0) the Look presets (FeatureList.lua): one click for the look of themes, Starcut and chat bubbles, and Back
     lookPreset    = { kind = "choice", label = "Look", choices = ns.LOOK_PRESET_ORDER,
-                      names = { CALM = "Calm", RICH = "Rich", SHOWCASE = "Showcase", CUSTOM = "Your own" },
+                      names = { MINIMAL = "Minimal", CALM = "Calm", RICH = "Rich", SHOWCASE = "Showcase", CUSTOM = "Your own" },     -- (14.5: Minimal)
                       get = function() return ns:CurrentLookPreset() or "CUSTOM" end,
                       set = function(v) ns:ApplyLookPreset(v) end,
                       back = function() return ns:LookPresetBack() end, canBack = function() return ns:LookCanGoBack() end, backLabel = "Back",
@@ -272,7 +280,7 @@ ns.settingRows = {
                           end
                           return ns:Tr("A look sets these and nothing else:") .. " " .. table.concat(names, ", ") .. "."
                       end,
-                      desc = "One click for the look of the themes, Starcut and chat bubbles. Calm: fewer ornaments and no decorative motion. Rich: as the add-on comes. Showcase: every visual extra on. Back puts back the look you had before. Never changes what a feature does, accessibility or streamer mode." },
+                      desc = "One click for the look of the themes, Starcut and chat bubbles. Minimal: the plainest, with no header band, tooltip plate or bubble extras. Calm: fewer ornaments and no decorative motion. Rich: as the add-on comes. Showcase: every visual extra on. Back puts back the look you had before. Never changes what a feature does, accessibility or streamer mode." },
     -- (14.0) one choice for chat bubbles in a fight, in place of two switches that overlapped ("hide in a fight" and
     -- "step back in a fight"). It reads and writes the same saved settings, so nothing needs to move.
     bubbleFight   = { kind = "cycle", label = "Chat bubbles in a fight", choices = { "USUAL", "QUIET", "HIDE" }, default = "QUIET",
@@ -332,7 +340,7 @@ ns.settingsCategories = {
           first = { "themeRules", "seasonalThemes", "themeOfWeek" } },     -- (14.0: everything that changes the theme by itself, together)
         { title = "Class colors", rows = { "emblemAnim" }, blocks = { { host = "look", from = "Class colors" } } },
         { title = "Game windows" , rows = { "fades", "panelAlpha", "windowAlpha" } },
-        { title = "Sounds and notifications", rows = { "soundPack" } },
+        { title = "Sounds and notifications", rows = { "soundPack", "soundPackChannel" } },
         { title = "Alerts", blocks = { { extra = "alerts" } } },                                 -- (14.0) your own alerts (AlertsPage.lua)
         { title = "Away and screenshots", rows = { "streamerMode" }, blocks = { { host = "combat", from = "AFK screen" } } },
     } },
@@ -397,7 +405,7 @@ ns.settingsCategories = {
     } },
     { id = "layout", title = "Layout and profiles", desc = "Move and size panels, profiles, sharing and backups.", sections = {
         { title = "Moving and scale", simple = true, blocks = { { host = "layout" } } },
-        { title = "Profiles", simple = true, rows = { "autoCompact" }, blocks = { { host = "profiles" } } },
+        { title = "Profiles", simple = true, rows = { "settingsChanged", "autoCompact" }, blocks = { { host = "profiles" } } },
     } },
     { id = "tools", title = "Tools", desc = "Windows to open and things to do once.", allOnly = true, sections = {
         { title = "Tools", blocks = { { host = "tools" } } },
@@ -450,14 +458,14 @@ local PLACE = {
     ["Bags and items › Auction and trade"] = { "auctionMemory", "auctionScan", "sellHints", "otherAddonPrices", "goldPriceChart", "goldScanRemind", "auctionHelper", "tradeLog" },
     ["Bags and items › Professions"] = { "craftBar", "profCooldowns", "skillUps" },
     ["Bags and items › Gold and farming"] = { "farming", "goldAuctionPanel", "goldLedger" },
-    ["Quests and map › Quests"] = { "questTracker", "questRewards", "questLog", "quests", "autoQuest", "gossipOne" },
-    ["Quests and map › Minimap"] = { "minimap", "minimapRound", "minimapDiamond", "starcutMinimap", "buttonBag", "launcher", "minimapPlanner", "minimapGold", "mapTracking", "mapPing", "minimapZoneLevels", "rareAlert", "rareMemory" },
+    ["Quests and map › Quests"] = { "questTracker", "questRewards", "trackerZones", "trackerCompact", "questLog", "quests", "autoQuest", "gossipOne" },
+    ["Quests and map › Minimap"] = { "minimap", "minimapRound", "minimapDiamond", "starcutMinimap", "minimapSky", "minimapGemsRow", "buttonBag", "launcher", "minimapPlanner", "minimapGold", "mapTracking", "mapPing", "minimapZoneLevels", "rareAlert", "rareMemory" },
     ["Quests and map › Info bar"] = { "infobar", "infobarExtras", "infobarPlugins", "clock12", "clockServer" },
     ["Quests and map › World map and travel"] = { "mapCoords", "mapGroup", "smallMap", "mapWindowed", "flightTimer" },
-    ["Quests and map › Progress"] = { "goalsPanel", "loginBriefing", "weeklyRecap", "milestones", "lifetimeStats", "holidayJobs", "repFollow" },
+    ["Quests and map › Progress"] = { "goalsPanel", "loginBriefing", "weeklyRecap", "milestones", "lifetimeStats", "holidayJobs", "repFollow", "petCare", "reagentWatch" },
     ["Chat and people › Chat"] = { "chat", "chatSkin", "chatExtras", "chatClassColors", "chatHighlight", "chatNameSound", "chatHistory", "chatEditTop", "chatButtons", "chatKeywords", "chatSpam", "shortCommands" },
     -- (14.0) the bubbles on a section of their own: the look first, then what they mark, then what quiets them
-    ["Chat and people › Chat bubbles"] = { "chatBubbles", "bubbleNames", "bubbleClassName", "bubbleShapes", "bubbleMotion", "bubbleMood", "bubbleEmoteIcons", "bubbleEmoteSoft", "bubbleOwnBar", "bubbleThreads", "bubblePortraits",
+    ["Chat and people › Chat bubbles"] = { "chatBubbles", "bubbleNames", "bubbleClassName", "bubbleShapes", "bubbleMotion", "bubbleMood", "bubbleEmoteIcons", "bubbleEmoteSoft", "bubbleOwnBar", "bubbleTyping", "bubbleThreads", "bubblePortraits",
                                           "bubbleNameGlow", "bubbleKeywords", "bubbleCalls", "bubbleFriends", "bubbleTarget", "bubbleMarkers", "bubbleQuest", "bubbleLanguage", "bubbleLetters", "bubbleShorthand",
                                           "bubbleQuietRepeats", "bubbleRepeatCount", "bubbleBossBig", "bubbleFold", "bubbleIgnored", "bubbleHideRaid", "bubbleHideCity",
                                           "bubbleSound", "bubbleParty", "bubbleClicks", "speechNotes",
@@ -468,7 +476,7 @@ local PLACE = {
     ["Chat and people › People"] = { "friendColors", "playerNotes", "recentMates", "groupNotices", "guildNotices" },
     ["Done for you › Around the game"] = { "fastLoot", "deleteFill", "skipCinematics", "autoStand", "autoDismount", "autoRes", "autoSummon", "fishingMode" },
     ["Done for you › Game settings"] = { "tweakCamera", "tweakErrorVoice", "tweakBgSound", "tweakScreenshot", "tweakAutoLoot", "tweakLootMouse", "tweakSelfCast", "tweakPlateRange", "tweakPlateStack", "tweakPlateTarget", "tweakPlateDim", "tweakCameraFollow", "tweakWeather", "tweakBgFps", "tweakTutorials", "tweakProfanity", "tweakMusic", "tweakAmbience", "tweakDeathGrey", "tweakGlow", "talkingHeadHide", "talkingHeadMove" },
-    ["Layout and profiles › Moving and scale"] = { "pixelPerfect" },
+    ["Layout and profiles › Moving and scale"] = { "pixelPerfect", "snapWindows", "posPerScreen" },     -- (14.5: the two places switches)
 }
 -- (Theme by place's switch is on its own section, with the places: it is the same setting.)
 ns.featurePlace = PLACE

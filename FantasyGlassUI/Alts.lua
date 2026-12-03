@@ -114,6 +114,7 @@ function ns:ShowCharacters()
         window:SetClampedToScreen(true)
         window:RegisterForDrag("LeftButton")
         window:SetScript("OnDragStart", function(self) self:StartMoving() end)
+        if ns.SnapWindow then ns:SnapWindow(window) end      -- (14.5, idea 202: snaps to the add-on's other windows)
         ns:KeepPlace(window, "Alts")
         if type(UISpecialFrames) == "table" then tinsert(UISpecialFrames, "FantasyGlassUIAlts") end
         window.title = ns:NewText(window, 14, "LEFT")

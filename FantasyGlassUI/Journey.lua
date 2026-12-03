@@ -877,6 +877,7 @@ ns:NewModule("goalsPanel", function()
         r:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
         r:SetScript("OnMouseUp", function(self, button)        -- your own goals: count up (or down) with a click
             local g = Goals()[self.index or 0]
+            if g and g.kind == "rep" and ns.Goals14RepWays then ns:Goals14RepWays(g.id, g.standing); return end   -- (14.5) a reputation: its ways there
             if not (g and g.kind == "own") then return end
             g.have = math.max(0, math.min(g.need or 1, (g.have or 0) + (button == "RightButton" and -1 or 1)))
             if ns.goalsTest then ns.goalsTest.Update() end
@@ -908,6 +909,7 @@ ns:NewModule("goalsPanel", function()
                     g.reached = true
                     ns:Print("Goal reached: %s.", tostring(g.name))
                     if ns.Flash then pcall(ns.Flash, ns, format(ns:Tr("Goal reached: %s"), tostring(g.name))) end
+                    if ns.Goals14OnReached then pcall(ns.Goals14OnReached, ns, g, r) end              -- (14.5) the week's recap, and a small celebration
                 elseif done < 1 then
                     g.reached = nil
                 end
