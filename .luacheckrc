@@ -239,6 +239,7 @@ read_globals = {
     "GetLootSlotType",
     "GetLootSourceInfo",
     "GetMaxBattlefieldID",
+    "GetMaxLevelForPlayerExpansion",
     "GetMaxPlayerLevel",
     "GetMerchantItemCostInfo",
     "GetMerchantItemID",

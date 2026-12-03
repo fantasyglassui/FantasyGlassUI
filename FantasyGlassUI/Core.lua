@@ -227,6 +227,8 @@ ns.defaults = {
     plannerVendor    = true,        -- a stop to sell and repair when bags are nearly full or gear is worn
     plannerSupplies  = true,        -- ... and to buy ammunition, drink and food there
     plannerProfession = true,       -- a stop at the trainer of a profession that has reached its cap
+    plannerCraft     = true,        -- (14.5) a step in town to craft a recipe that still gives skill, when you carry what it takes
+    plannerDanger    = true,        -- (14.5) elites, strong monsters, deaths and contested zones on the route are marked on the panel
     plannerMail      = true,        -- a stop at a mailbox when mail is waiting and it is close
     plannerExplore   = true,        -- unexplored spots close to the route
     plannerGather    = true,        -- herbs and ore you have gathered before, close to the route (and a note to skin kills)
@@ -3576,6 +3578,8 @@ ns.helpLines = {
     { "/fgui guide duo [name]", "plan one route with a friend who has the add-on (/fgui guide duo off to stop)" },
     { "/fgui guide share", "your route as a plan code to copy, to read on the website's plan page" },
     { "/fgui guide keys", "the guide panel's menu, to use with the keyboard" },
+    { "/fgui guide rested", "your rested experience: how much you have, how much you will have when you come back, and the nearest inn" },
+    { "/fgui guide today", "which character today: each one's rest, lockouts and next step, and which has the most to gain" },
     { "/fgui guide gold", "ways to make gold: ideas for this character, each with Go, which plans the trip (or its own minimap button, or Ctrl-click the options button)" },
     { "Groups and raids" },
     { "/fgui ready", "who in your group is missing food, a flask or a class buff" },

@@ -83,6 +83,7 @@ PlannerTravel.lua
 PlannerRecorders.lua
 PlannerLearn.lua
 PlannerKills.lua
+Planner14_5Records.lua
 Polish.lua
 GameWindows.lua
 ThemeNotesData.lua
