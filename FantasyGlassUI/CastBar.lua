@@ -106,6 +106,25 @@ ns:NewModule("playerCast", function()
     timer:SetPoint("RIGHT", -6, 0)
     name:SetPoint("RIGHT", timer, "LEFT", -6, 0)
     ns.PlainText(name); ns.PlainText(timer)                  -- (14.0) white, or dark on a light theme
+    -- (14.0.3) the words follow the fill under them: on a pale accent (a cream or white one) white words vanished, so
+    -- there they are dark, with no shadow; on a dark fill the theme's plain text as before
+    local function FitText()
+        local ok, r, g, b = pcall(bar.GetStatusBarColor, bar)
+        if not ok or ns:IsSecret(r) or ns:IsSecret(g) or ns:IsSecret(b) or type(r) ~= "number" then return end
+        local light = 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.6
+        for _, fs in ipairs({ name, timer }) do
+            if light then
+                pcall(fs.SetTextColor, fs, 0.08, 0.07, 0.06)
+                if fs.SetShadowColor then pcall(fs.SetShadowColor, fs, 1, 1, 1, 0.25) end
+            else
+                ns.PlainText(fs)
+                if fs.SetShadowColor then pcall(fs.SetShadowColor, fs, 0, 0, 0, 1) end
+            end
+        end
+    end
+    ns.CastFitText = FitText
+    if hooksecurefunc then hooksecurefunc(bar, "SetStatusBarColor", FitText) end
+    if ns.OnTheme then ns:OnTheme(function() ns:After(0, FitText) end) end
 
     -- (14.0) notches between a channel's ticks
     local notches = {}
