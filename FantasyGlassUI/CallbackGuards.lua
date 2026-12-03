@@ -38,8 +38,8 @@ function ns:Safe(label, fn)
                 pcall(ns.CrashKeep, label, err, ns.crashStack)
                 ns.crashStack = nil
                 if #ns.errors < 60 then rawset(ns.errors, #ns.errors + 1, label .. " (switched off): " .. tostring(err)) end
-                Count(owner, label, err, true)
                 ns:PrintRaw(Told(label, err, true))
+                Count(owner, label, err, true)
             end
             return
         end
@@ -47,8 +47,8 @@ function ns:Safe(label, fn)
         if not ok then
             failed = true
             if #ns.errors < 60 then ns.errors[#ns.errors + 1] = label .. " (switched off): " .. tostring(err) end
-            Count(owner, label, err, true)
             ns:PrintRaw(Told(label, err, true))
+            Count(owner, label, err, true)
         end
     end
 end
