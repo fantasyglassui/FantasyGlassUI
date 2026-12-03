@@ -1120,6 +1120,7 @@ ns:NewModule("chatBubbles", function()
 
         -- the pane hugs the words, whatever size the game made the bubble
         local fill = tex("fill", -6)
+        holder.suiFillTex = fill                                  -- (14.5, idea 181: the name tab is kept within it)
         fill:SetPoint("TOPLEFT", str, "TOPLEFT", glass and -15 or -13, 9)
         fill:SetPoint("BOTTOMRIGHT", str, "BOTTOMRIGHT", glass and 12 or 13, -9)
         if round then ns:SliceTexture(fill, "round.tga") else fill:SetTexture(ns.FLAT) end
@@ -1465,6 +1466,8 @@ ns:NewModule("chatBubbles", function()
         local name = holder:CreateFontString(nil, "OVERLAY")
         ns:Font(name, 11, true)
         name:SetPoint("BOTTOMLEFT", fill, "TOPLEFT", (glass and 13 or 11) + 15, glass and 7 or 4)
+        if name.SetWordWrap then name:SetWordWrap(false) end     -- (14.5, idea 181: cut short with "...", never a second line)
+        holder.suiNameInset, holder.suiTabKey = (glass and 13 or 11) + 15, nil
         local mark = holder:CreateTexture(nil, "OVERLAY")       -- (13.5.23) the speaker's class
         mark.sui, mark.part = true, "mark"
         parts[#parts + 1] = mark
@@ -1850,6 +1853,28 @@ ns:NewModule("chatBubbles", function()
             local class = word and ("  |cff9a9a9a" .. word .. "|r") or ""
             local guild = (not npc and not rp and ns.db.bubbleClassName == true and type(who.guild) == "string") and ("  |cff9a9a9a<" .. who.guild .. ">|r") or ""   -- (110)
             label:SetText(star .. who.name .. class .. guild .. tongue)       -- (14.0) "speaks Orcish" for the other faction
+            -- (14.5, idea 181) a short bubble: the tab keeps within it, its grey extras going first, then the name cut short
+            local fillTex = rawget(holder, "suiFillTex")
+            if fillTex and ns.BubbleTabFit then
+                local fullText, nameText = star .. who.name .. class .. guild .. tongue, star .. who.name
+                local okB, bw = pcall(fillTex.GetWidth, fillTex)
+                bw = (okB and type(bw) == "number" and not ns:IsSecret(bw)) and math.floor(bw + 0.5) or nil
+                local key = fullText .. "|" .. tostring(bw)
+                if holder.suiTabKey ~= key then
+                    holder.suiTabKey = key
+                    pcall(label.SetWidth, label, 0)
+                    local function Wide(t) label:SetText(t); local ok, w = pcall(label.GetStringWidth, label); return ok and w or nil end
+                    local fw = Wide(fullText)
+                    local nw = (fullText ~= nameText) and Wide(nameText) or fw
+                    local how = ns.BubbleTabFit(bw, fw, nw, holder.suiNameInset)
+                    label:SetText(how == "full" and fullText or nameText)
+                    if type(how) == "number" then pcall(label.SetWidth, label, how) end
+                    holder.suiTabFit = how
+                elseif holder.suiTabFit ~= "full" then
+                    label:SetText(nameText)
+                    if type(holder.suiTabFit) == "number" then pcall(label.SetWidth, label, holder.suiTabFit) end
+                end
+            end
             local fe = holder.suiFaction                                  -- (14.0, bubble ideas 39 and 113) the other faction's edge
             if fe then
                 local fr, fg, fb = ns.BubbleFactionEdge(who)

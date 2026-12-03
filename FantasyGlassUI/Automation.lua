@@ -42,6 +42,7 @@ function ns:ShouldSell(link, quality, price)
     local state = ns:ItemListState(link)
     if state == "keep" then return false end
     if state == "sell" then return true end
+    if quality == 0 and ns.db.sellProtect and ns.SellProtectFor and ns.SellProtectFor(link) then return false end   -- (14.5) quest junk and greys worth keeping
     return quality == 0
 end
 
@@ -84,7 +85,7 @@ f:RegisterEvent("MERCHANT_SHOW")
 f:SetScript("OnEvent", ns:Safe("Vendor automation", function()
     if not ns.db then return end
     if ns.VendorVisitBegin then pcall(ns.VendorVisitBegin) end      -- (the vendor summary counts from here)
-    if ns.db.autoSell then ns:SellJunk() end
+    if ns.db.autoSell and not ns.db.junkReview then ns:SellJunk() end      -- (14.5) with junkReview the list asks first (BagShopMail.lua)
 
     if ns.db.autoRepair and CanMerchantRepair and CanMerchantRepair() then
         local cost, canRepair = GetRepairAllCost()

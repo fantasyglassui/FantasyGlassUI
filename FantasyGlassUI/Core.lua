@@ -87,6 +87,7 @@ ns.defaults = {
     runLog           = true,        -- dungeon and raid runs: times, kills, wipes, deaths, loot; /fgui runs (11.14)
     farming          = true,        -- farming sessions: /fgui farm, gold and item value an hour (11.13)
     goldAuctionPanel = true,        -- gold ideas beside the auction house (the gold folder loads when it opens: Folders.lua)
+    goldLedger       = true,        -- (14.5) where your gold went: a ledger by day and kind; /fgui ledger (EconomyLedger.lua)
     threatMeter      = true,        -- who has how much threat on your target, in a group (11.13)
     accent           = "AZURE",
     theme            = "SMOKE",
@@ -193,6 +194,16 @@ ns.defaults = {
     focusCastAlert   = false,       -- a sound and a line when your focus starts a cast
     executeLine      = false,       -- a tick on the target's health bar
     executePct       = 20,
+    executeClass     = true,        -- (14.5) the execute line at your class's own share, read from its execute ability
+    raidHealerMode   = false,       -- (14.5) while you heal: bigger raid cells, and mana bars on the healers only
+    threatCompact    = false,       -- (14.5) while you tank: the threat meter is three slim rows of who comes next
+    groupCDsByTime   = false,       -- (14.5) group cooldowns in one list by time left, whatever the kind
+    readySummary     = true,        -- (14.5) one chat line (yours only) after a ready check: who was ready, who not
+    pullCheck        = true,        -- (14.5) at a pull countdown, a line if your food, flask or weapon oil is missing
+    pullTimerBar     = true,        -- (14.5) a pull countdown also as a bar among the timers, in the theme
+    plateHealthPlate = true,        -- (14.5) Starcut: the dark plate behind a nameplate's health text (its own switch)
+    plateCastImportant = false,     -- (14.5) nameplate casts: only the spells the game counts as important
+    wipeReview       = true,        -- (14.5) a line after a wipe; /fgui wipe shows what went wrong
     locAlert         = false,       -- a large icon while you are stunned, silenced, feared
     quickKeys        = true,        -- key bindings for your best healing potion and your best food and drink
     openAll          = false,       -- a button that opens the lockboxes and clams in your bags
@@ -205,6 +216,7 @@ ns.defaults = {
     auraFilter       = true,        -- buffs you chose are left out of your buff row; your own debuffs are rimmed
     questGuide       = true,        -- step-by-step quest guides (nothing shows until you follow one)
     guideSound       = true,
+    guideCompactCombat = true,      -- (14.5) in a fight the guide panel is one line, its step
     plannerGroup     = "solo",      -- which quests the route planner may pick: solo, grouped or all
     plannerLearnFlights = true,
     plannerRested    = true,        -- kills count double while you are rested
@@ -213,6 +225,7 @@ ns.defaults = {
     plannerSoloElites = true,       -- elites your class has soloed count as Solo quests
     plannerClassQuests = true,      -- class quests are planned at the right time (and mentioned when they are ready)
     plannerDungeons  = true,        -- a dungeon run goes in the route when it gives more experience than the quests near you
+    plannerAvoidPvP  = true,        -- (14.5) quests that flag you for PvP are left out of the route, unless you are flagged already
     plannerLearnTimes = false,      -- (13.5) Help improve time estimates: keep level, quest and flight times, class only, for Share my times
     plannerPickReward = true,       -- the best reward is picked for you at a hand-in (never handed in)
     plannerLogAdvice = true,        -- the panel says which quests are worth abandoning when the log is nearly full
@@ -224,6 +237,8 @@ ns.defaults = {
     plannerVendor    = true,        -- a stop to sell and repair when bags are nearly full or gear is worn
     plannerSupplies  = true,        -- ... and to buy ammunition, drink and food there
     plannerProfession = true,       -- a stop at the trainer of a profession that has reached its cap
+    plannerCraft     = true,        -- (14.5) a step in town to craft a recipe that still gives skill, when you carry what it takes
+    plannerDanger    = true,        -- (14.5) elites, strong monsters, deaths and contested zones on the route are marked on the panel
     plannerMail      = true,        -- a stop at a mailbox when mail is waiting and it is close
     plannerExplore   = true,        -- unexplored spots close to the route
     plannerGather    = true,        -- herbs and ore you have gathered before, close to the route (and a note to skin kills)
@@ -270,6 +285,7 @@ ns.defaults = {
     mapGroup         = true,        -- your group as class-colored dots on the world map
     mapTracking      = true,        -- right-click the minimap for the tracking menu
     mapPing          = true,        -- who pinged the minimap
+    minimapZoneLevels = true,       -- (14.5) a zone's level range under the minimap's zone name as you cross into it
     restockOn        = true,        -- buy what is on the restock list (nothing until you add to it)
     bagSetMark       = true,        -- gear set items say "Set" in the bags and are never sold
     tradeLog         = true,        -- what changed hands, with whom
@@ -277,6 +293,10 @@ ns.defaults = {
     auctionScan      = true,        -- a Scan prices button on the auction house
     sellHints        = true,        -- Sell now / Hold / Vendor it in tooltips and on the bag window
     otherAddonPrices = true,        -- Auctionator's or TSM's price where we have none (shown, never kept)
+    goldPriceChart   = true,        -- (14.5) Shift on an item: its price day by day, with patches and holidays
+    goldScanRemind   = true,        -- (14.5) one line at the auction house when its prices are more than a day old
+    sellProtect      = true,        -- (14.5) selling junk keeps greys a quest asks for or that are worth keeping
+    sellPlan         = true,        -- (14.5) a Sell plan button beside the vendor: what could go, looked over first
     lootLog          = true,        -- /fgui loot
     chatKeywords     = true,        -- words you chose are picked out (nothing until you choose one)
     chatSpam         = false,       -- the same line repeated within seconds is hidden
@@ -386,6 +406,7 @@ ns.defaults = {
     streamerMode     = false,       -- (14.0) hide your name, gold, whispers and trade chat for streaming (/fgui streamer)
     tipHeader        = true,        -- (14.0) a plate in the accent behind a tooltip's first line
     largerText       = false,       -- (14.0) one switch: all the add-on's lettering at 125% (fontScaleBefore keeps your own size)
+    largerTextSize   = 125,         -- (14.5) ...or at 150% or 175%
     fontScale        = 100,         -- all lettering, percent
     uiScale          = 100,         -- the whole interface, percent of the game's (or pixel-perfect) scale
     smoothBars       = true,
@@ -410,6 +431,11 @@ ns.defaults = {
     windowKeysSay    = true,        -- (12.2) ...and hear each choice said as you reach it
     stillSky         = false,       -- (12.2) the Celestial sky holds still: no twinkling, no shooting stars
     tooltipDelay     = 0,           -- (12.2) milliseconds the mouse rests before a tooltip shows
+    keyNavSay        = false,       -- (14.5) say each setting the keyboard reaches in the settings
+    bigHitAreas      = false,       -- (14.5) the add-on's small buttons take a click from a little way round them
+    holdConfirm      = false,       -- (14.5) hold a "click to confirm" button down a second instead of clicking twice
+    speakVoice       = "",          -- (14.5) the name of the game's reading voice to use ("": its first)
+    autoCompact      = true,        -- (14.5) a full character history has its oldest week summarized by week, not dropped
     combatFocus      = false,       -- dim the quest tracker and info bar during a fight
     tooltipCursor    = false,       -- tooltips follow the mouse instead of sitting in the corner
     xpNumbers        = false,       -- the XP and reputation bars' text as amounts ("4,520 / 10,000") instead of a percentage
@@ -422,6 +448,11 @@ ns.defaults = {
     inspectLevels    = true,        -- item levels and their average on the inspect window
     questSounds      = true,        -- a chime for a finished objective, another for a finished quest
     bagJunkIcon      = true,        -- a coin on what "sell junk" would sell
+    bagBindMarks     = true,        -- (14.5) "BoA" / "WuE" on account-bound items in the bag window
+    bagSoulboundMark = false,       -- (14.5) "SB" on gear already bound to you, in the bag window
+    bagPlacePerChar  = true,        -- (14.5) the bag and bank windows open where each character last put them
+    junkReview       = false,       -- (14.5) at a vendor, the junk to sell is listed first, once a visit
+    merchantSearch   = true,        -- (14.5) a search box above the vendor's window
     tooltipIDs       = false,       -- item and spell ID numbers in tooltips
     moveWindows      = true,        -- the game's own windows can be dragged, and open where they were left
     windowPos        = {},          -- where: [window name] = { point, relative point, x, y }
@@ -479,6 +510,8 @@ ns.defaults = {
     rareMemory       = true,
     questRewards     = true,
     goalsPanel       = true,
+    petCare          = true,        -- (14.5) a hunter's pet below happy: one line with the food in your bags it can eat (Goals14Class.lua)
+    reagentWatch     = true,        -- (14.5) class reagents running low, and a merchant that sells one (Goals14Class.lua)
     combatTextFont   = false,
     loginSplash      = false,
     themeByPlace     = false,
@@ -511,6 +544,18 @@ ns.defaults = {
     starcutThreatRing = false,      -- (14.0) a light round a Starcut diamond's edge while its unit has aggro
     starcutGlowAccent = false,      -- (14.0) the glow round Starcut bars in your accent, not the bar's own color
     lookBefore = {},                -- (14.0) the look before a Look preset was chosen: { values = { [key] = value }, applied = "CALM" } ("Back")
+    bubbleTyping     = false,       -- (14.5) three dots by a party member's frame while they type to the party (both need it on)
+    minimapSky       = true,        -- (14.5) the Celestial minimap's sun and moon by the game's clock
+    minimapGemsRow   = false,       -- (14.5) Starcut's status gems stay as a row under a round or diamond map
+    pickerView       = {},          -- (14.5) the theme picker's last view: { family, byColor, byMood, sort, shade }
+    trackerZones     = false,       -- (14.5) the quest tracker by zone, each zone folding on its own
+    trackerZonesClosed = {},        -- (14.5) the tracker's folded zones: [zone name] = true
+    trackerCompact   = false,       -- (14.5) the quest tracker one line a quest; objectives only for the one you follow
+    soundPackChannel = "SFX",       -- (14.5) the sound channel the theme's sounds play on: "SFX", "Ambience", "Dialog" or "Master"
+    snapWindows      = true,        -- (14.5) the add-on's own windows snap to each other's edges as one is let go
+    posPerScreen     = true,        -- (14.5) panel and window places kept for each screen size
+    posSets          = {},          -- (14.5) the places for each screen size: ["2560x1440"] = { pos = {...}, windowPos = {...} }
+    posScreen        = "",          -- (14.5) the screen size the places in use were made on ("" before 14.5)
     chatHighlight    = true,        -- pick out your name when someone else says it in chat
     chatNameSound    = false,       -- and play a sound
     infobarParts     = {},          -- info bar pieces switched off: [piece] = false (absent = shown)
@@ -1639,6 +1684,7 @@ function ns:RetiredThemeNote()
     local m = moves["c:" .. ns:CharKey()] or moves["p:" .. tostring(ns.profile)]
     if type(m) ~= "table" then return nil end
     root.retiredThemesTold, root.retiredMoves = true, nil
+    ns.retiredShowTwin = m[1]                                -- (14.5, idea 190: the theme picker opens on its twin, once)
     ns:Print("%s was retired in 14.0; you now wear %s, its near twin.", ns:Tr(ns.RETIRED_THEME_NAMES[m[1]] or tostring(m[1])), ns:ThemeName(m[2], "plain"))
     return m[1], m[2]
 end
@@ -2137,7 +2183,7 @@ end
 
 function ns:ApplyTheme()
     ns:PreloadFonts()
-    ns.fontScale = math.max(0.7, math.min(1.5, (tonumber(ns.db.fontScale) or 100) / 100))
+    ns.fontScale = math.max(0.7, math.min(1.75, (tonumber(ns.db.fontScale) or 100) / 100))      -- (14.5: up to 175%)
     if not ns.localeLoaded then
         ns.localeLoaded = true
         ns:LoadLocale()
@@ -2993,6 +3039,7 @@ local VISION = {
     none       = { good = { 0.62, 0.62, 0.62 }, warn = { 0.82, 0.82, 0.82 }, bad = { 1.00, 1.00, 1.00 } },
 }
 ns.COLOR_VISIONS = { "redgreen", "blueyellow", "none" }
+ns.VISION_COLORS = VISION                                    -- (14.5) for the modes side by side (AccessMore145.lua)
 function ns:ColorVision()
     if not (ns.db and ns.db.colorblind) then return nil end
     return VISION[ns.db.colorVision] and ns.db.colorVision or "redgreen"
@@ -3557,9 +3604,12 @@ ns.helpLines = {
     { "/fgui guide plan [minutes]", "plan a route of quests for your level and follow it; with a number, a route that fits the time you can play" },
     { "/fgui plan", "the planner window: the route you follow, Keep my route, and every setting for what the planner plans (or its own minimap button)" },
     { "/fgui guide route", "change, move or take out the steps of the guide you are following" },
+    { "/fgui guide build <name>", "write a new guide step by step: a form for each step, and Here for where you stand" },   -- (14.5)
     { "/fgui guide duo [name]", "plan one route with a friend who has the add-on (/fgui guide duo off to stop)" },
     { "/fgui guide share", "your route as a plan code to copy, to read on the website's plan page" },
     { "/fgui guide keys", "the guide panel's menu, to use with the keyboard" },
+    { "/fgui guide rested", "your rested experience: how much you have, how much you will have when you come back, and the nearest inn" },
+    { "/fgui guide today", "which character today: each one's rest, lockouts and next step, and which has the most to gain" },
     { "/fgui guide gold", "ways to make gold: ideas for this character, each with Go, which plans the trip (or its own minimap button, or Ctrl-click the options button)" },
     { "Groups and raids" },
     { "/fgui ready", "who in your group is missing food, a flask or a class buff" },
@@ -3586,7 +3636,7 @@ ns.helpLines = {
     { "/fgui meter", "tuck the damage meter drawer away, or bring it out" },
     { "/fgui meter reset", "clear the damage meter" },
     { "/fgui bgscore", "the battleground's score" },
-    { "/fgui execute 20", "where the execute line sits on the target's health bar" },
+    { "/fgui execute 20", "where the execute line sits on the target's health bar (\"class\": your class's own)" },
     { "/fgui remind <buff>", "an icon while that buff is missing (again to stop)" },
     { "/fgui hidebuff <buff>", "leave that buff out of your buff row (again to show it)" },
     { "/fgui hideonframe <aura>", "never show that buff or debuff on the unit frames, raid frames or nameplates (again to show it)" },
@@ -3629,6 +3679,19 @@ ns.helpLines = {
     { "/fgui chattabs", "make a Loot tab and a Whispers tab" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui wipe", "what went wrong in the last wipe, from what your own frames saw" },     -- (14.5)
+    { "/fgui goldname [category = name]", "the gold history's categories in your own words; alone: the list" },
+    { "/fgui goldcsv", "your gold history as CSV text to copy" },
+    { "/fgui goldfav [item]", "an item on or off your auction favorites (shift-click it in); alone: the list with the last scan's prices" },
+    { "/fgui sellplan", "what you could sell, to look over first; at a vendor it sells only what you tick" },
+    { "/fgui pricesource", "whose price shows first in tooltips for each kind of item: your scans, Auctionator or TSM" },
+    { "/fgui repgoal <faction> <standing>", "a reputation goal (honored, revered...) and the quickest ways there; alone: your reputation goals" },
+    { "/fgui collect", "the mounts, pets and toys you can still get, and where; rares you have seen here (here, mounts, pets, toys or a word)" },
+    { "/fgui gearplan", "the next upgrades you know of for each slot, and where they drop" },
+    { "/fgui petcare", "your hunter pet (happiness, food, training points) or your warlock demons" },
+    { "/fgui lockouts open", "the raids and dungeons each character can still go into this week" },
+    { "/fgui goal template", "ready-made goals (a mount, an epic mount, a raid, your professions, a fresh start); also goal pet, toy, prof, share, import, by, dates, next" },
+    { "/fgui ledger", "where your gold went: repairs, training, auction fees, purchases and income, by day" },
     { "/fgui theme why", "why the theme in use is on (a holiday, a rule, the place, this character or your choice), and what follows it" },
     { "/fgui windowtheme bags <theme>", "the bag window (or quests: the quest log) in another theme of your family; off: your theme again" },
     { "/fgui bubblezone", "no chat bubbles in the place you stand (again to stop; a name: that place; \"list\": the list)" },
@@ -3658,7 +3721,7 @@ ns.helpLines = {
     { "/fgui notepad", "a notepad for this character and one for all" },
     { "/fgui todo <text>", "a to-do list (\"daily ...\" comes back each day)" },
     { "/fgui calc 20*45", "a calculator" },
-    { "/fgui timer 5m tea", "a countdown bar (also 90s, 1h30m, 2:30; \"off\" cancels them all)" },
+    { "/fgui timer 5m tea", "a countdown bar (also 90s, 1h30m, 2:30; \"break 10\" a break; \"off\" cancels them all)" },
     { "/fgui speak [text]", "try the spoken alerts' voice" },
     { "/fgui volume 60", "the master volume" },
     { "/fgui currency <id>", "the currency shown on the info bar" },
@@ -3666,7 +3729,7 @@ ns.helpLines = {
     { "/fgui buttons", "the minimap buttons the collector has gathered, by name" },
     { "/fgui media", "fonts and bar textures other add-ons offer (/fgui font, /fgui bartexture)" },
     { "Settings and backups" },
-    { "/fgui access", "the accessibility settings (/fgui access copy: all of them in one line to share; paste: take one)" },
+    { "/fgui access", "the accessibility settings (/fgui access copy: all of them in one line to share; paste: take one; check: settings that may help)" },
     { "/fgui read", "read aloud what is under the mouse, the quest you are reading, or the last whisper (tooltip, quest, whisper)" },
     { "/fgui keys left | numpad | back", "keys for one hand: round W, A, S and D, or all on the number pad; back puts your keys as they were" },
     { "/fgui contrast", "the high-contrast theme of the family you use" },
@@ -3759,7 +3822,7 @@ ns.toolCommands = {
     briefing = function() ns:ShowBriefing() end,
     recap = function(t) ns:ShowRecap(t) end,
     skillups = function() ns:ShowSkillUps() end,
-    textsize = function(t) ns:SizeCommand("fontScale", t, 70, 150) end,
+    textsize = function(t) ns:SizeCommand("fontScale", t, 70, 175) end,      -- (14.5: up to 175)
     uisize = function(t) ns:SizeCommand("uiScale", t, 50, 150) end,
     read = function(t) ns:ReadAloud(t) end,
     access = function(t) ns:AccessCommand(t) end,
@@ -3783,6 +3846,17 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    wipe = function() if ns.ShowWipeReview then ns:ShowWipeReview() end end,     -- (14.5)
+    goldname = function(t) ns:GoldNameCommand(t) end,               -- (14.5) EconomyMore.lua
+    goldcsv = function() ns:ShowGoldCSV() end,                      -- (14.5)
+    goldfav = function(t) ns:GoldFavCommand(t) end,                 -- (14.5)
+    sellplan = function() ns:ShowSellPlan() end,                    -- (14.5)
+    pricesource = function() ns:ShowPriceSources() end,             -- (14.5)
+    repgoal = function(t) ns:Goals14RepCommand(t) end,            -- (14.5) Goals14Rep.lua
+    collect = function(t) ns:ShowCollector(t) end,                -- (14.5) CollectPlanner.lua
+    gearplan = function() ns:ShowGearPlan() end,                  -- (14.5) Goals14Gear.lua
+    petcare = function() ns:ShowPetHelper() end,                  -- (14.5) Goals14Class.lua
+    ledger = function() ns:ShowLedger() end,                                    -- (14.5)
     windowtheme = function(t) ns:WindowThemeCommand(t) end,         -- (14.0) ThemeAccentRoles.lua
     bubblezone = function(t) ns:BubbleZoneCommand(t) end,           -- (14.0) ChatBubbles.lua
     themerules = function() ns:ThemeRulesCommand() end,           -- (14.0) ThemeRules.lua
@@ -3797,7 +3871,7 @@ ns.toolCommands = {
     recent = function() ns:ShowRecent() end,
     missing = function() ns:ShowMissing() end,
     rolls = function(t) ns:ShowRolls(t) end,
-    lockouts = function() ns:ShowLockouts() end,
+    lockouts = function(t) if ns.Goals14Lockouts and ns:Goals14Lockouts(t) then return end ns:ShowLockouts() end,   -- (14.5: "open")
     raidsort = function(t) ns:RaidSortCommand(t) end,
     resetinstances = function() ns:ResetInstancesNow() end,
     way = function(t) ns:WayCommand(t) end,

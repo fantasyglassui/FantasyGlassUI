@@ -1,4 +1,5 @@
 local _, ns = ...
+local Secret = function(v) return ns:IsSecret(v) end
 
 ------------------------------------------------------------------------------------------
 -- Boss and dungeon timer: how long this boss has taken, and how long you have been in the dungeon
@@ -34,9 +35,12 @@ ns:NewModule("bossTimer", function()
     local function Instance()
         local inside, kind = false, nil
         if IsInInstance then local ok, a, b = pcall(IsInInstance); if ok then inside, kind = ns.Is(a, true), b end end
+        if Secret(kind) then kind = nil end                            -- (14.5: hidden values are never compared)
         if not inside or (kind ~= "party" and kind ~= "raid" and kind ~= "scenario") then return nil end
         local name, _, difficulty, _, _, _, _, id = GetInstanceInfo()
-        if type(name) ~= "string" then return nil end
+        if type(name) ~= "string" or Secret(name) then return nil end
+        if Secret(difficulty) then difficulty = nil end
+        if Secret(id) then id = nil end
         return { name = name, key = tostring(id or name) .. ":" .. tostring(difficulty or 0) }
     end
     local function Start(id, name, difficulty)
@@ -88,6 +92,9 @@ ns:NewModule("bossTimer", function()
         pcall(ev.RegisterEvent, ev, e)
     end
     ev:SetScript("OnEvent", ns:Guard("Boss timer", function(_, event, id, name, difficulty, _, success)
+        if Secret(id) then id = 0 end                                  -- (14.5: hidden values are never tested or written out)
+        if Secret(name) then name = nil end
+        if Secret(difficulty) then difficulty = nil end
         if event == "ENCOUNTER_START" then Start(id, name, difficulty)
         elseif event == "ENCOUNTER_END" then Finish(success)
         elseif event == "PLAYER_ENTERING_WORLD" or event == "ZONE_CHANGED_NEW_AREA" then ns:After(1, function() pcall(Zone) end)

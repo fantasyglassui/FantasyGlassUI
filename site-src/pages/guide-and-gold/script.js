@@ -162,3 +162,22 @@
   example();
   tour();
 })();
+
+// (14.5) Guides from players (#guides): Copy the guide puts its text on the clipboard (or selects it, where the browser won't).
+(function () {
+  "use strict";
+  var FG = window.FG;
+  if (!FG) return;
+  [].forEach.call(document.querySelectorAll("[data-copy-guide]"), function (b) {
+    var label = b.textContent;
+    b.addEventListener("click", function () {
+      var field = document.getElementById(b.getAttribute("data-copy-guide"));
+      if (!field) return;
+      FG.copy(field.value, function (ok) {
+        if (!ok) { field.focus(); field.select(); }
+        b.textContent = b.getAttribute(ok ? "data-done" : "data-fail");
+        setTimeout(function () { b.textContent = label; }, 2000);
+      });
+    });
+  });
+})();

@@ -6,7 +6,7 @@ A complete interface replacement for **WoW Forever** (interface 16001): unit fra
 bars, action bars, bags and bank, quest tracker and quest log, minimap, buffs, nameplates, chat and
 the game's own windows, in one look that you choose from 186 glass, fantasy and celestial themes.
 
-Version 14.0.0
+Version 14.0.3
 
 ## Install
 
@@ -96,7 +96,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui goal rep <name>`, `/fgui goal [item] 20`, `/fgui goal remove 2` | Reputation and item goals in a small panel with a bar each |
 | `/fgui ready` | Who in the group is missing food, a flask or elixir, or a class buff (also shown when a ready check starts) |
 | `/fgui alts` | Your characters, with level and gold, and the total (also `/fgui characters`) |
-| `/fgui timer 5m tea` | A countdown bar that tells you when it ends (also `90s`, `1h30m`, `2:30`; a bare number is minutes). `/fgui timer` lists them, `/fgui timer off` cancels them all |
+| `/fgui timer 5m tea` | A countdown bar that tells you when it ends (also `90s`, `1h30m`, `2:30`; a bare number is minutes). `/fgui timer break 10` is a break (5 minutes unless given). `/fgui timer` lists them, `/fgui timer off` cancels them all |
 | `/fgui remind <buff>`, `/fgui hidebuff <buff>` | An icon while that buff is missing; leave a buff out of your buff row (the same again undoes it) |
 | `/fgui note <text>`, `/fgui recent`, `/fgui missing`, `/fgui rolls`, `/fgui lockouts` | A note on your target, recent group mates, who is not here, the /roll list, raid lockouts |
 | `/fgui raidsort group\|role\|name`, `/fgui resetinstances` | Order of the raid frames; reset your instances |
@@ -111,14 +111,17 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui guide plan [minutes]` | Plan a route of quests for your level and follow it; with a number, a route that fits the time you can play |
 | `/fgui plan` | The planner window: the route you follow, Keep my route, and every setting for what the planner plans |
 | `/fgui guide route` | Change, move or take out the steps of the guide you are following |
+| `/fgui guide build <name>` | Write a new guide step by step: a form for each step, and Here for where you stand |
 | `/fgui guide duo [name]` | Plan one route with a friend who has the add-on (`/fgui guide duo off` to stop) |
 | `/fgui guide share` | Your route as a plan code to copy, to read on the website's plan page |
 | `/fgui guide keys` | The guide panel's menu, to use with the keyboard |
+| `/fgui guide rested` | Your rested experience: how much you have, how much you will have when you come back, and the nearest inn |
+| `/fgui guide today` | Which character today: each one's rest, lockouts and next step, and which has the most to gain |
 | `/fgui guide gold` | Ways to make gold: ideas for this character, each with Go, which plans the trip (or Ctrl-click the minimap button) |
 | `/fgui strings` | Every label shown so far, laid out for translating (see Translating) |
 | `/fgui tree` | How the window under your mouse is built, as copyable text (`/fgui tree FrameName` by name, `/fgui tree target` for your target's nameplate) |
 | `/fgui profiles` | Open Layout and profiles › Profiles |
-| `/fgui access` | Open Accessibility (`copy`: all its settings as one line to share; `paste`: take one) |
+| `/fgui access` | Open Accessibility (`copy`: all its settings as one line to share; `paste`: take one; `check`: settings that may help, also `/fgui support access`) |
 | `/fgui read` | Read aloud the tooltip under the mouse, the quest you are reading, or the last whisper |
 | `/fgui keys left \| numpad \| back` | Keys for one hand (round W, A, S and D, or the number pad); `back` puts your keys as they were |
 | `/fgui contrast` | The high-contrast theme of the family you use |
@@ -132,13 +135,25 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui streamer` | Streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo) |
 | `/fgui windowtheme bags <theme>` | The bag window (or `quests`: the quest log) in another theme of your family; `off`: your theme again |
 | `/fgui bubblemute <name>`, `/fgui heard` | Hide one player's chat bubbles (chat stays); the last 20 lines said nearby |
+| `/fgui goldname [category = name]` | The gold history's categories (Vendors and repairs, Auction house...) in your own words; alone: the list |
+| `/fgui goldcsv` | Your gold history (every character day by day, the ledger by kind, and this session) as CSV text to copy; also the last line of `/fgui gold` |
+| `/fgui goldfav [item]` | An item on or off your auction favorites (shift-click it in); alone: the list with the last scan's prices |
+| `/fgui sellplan` | What you could sell, ticked or not, to look over first; at a vendor it sells only what you tick (also the Sell plan button beside the vendor) |
+| `/fgui pricesource` | Whose price shows first in tooltips for each kind of item: your own scans, Auctionator or TSM (click one to change it) |
+| `/fgui repgoal <faction> <standing>` | A reputation goal (Friendly to Exalted) and the quickest ways there: quests you have not done, repeatable turn-ins, and your own pace |
+| `/fgui collect [here, mounts, pets, toys or a word]` | Collector's planner: the mounts, pets and toys you can still get and where, and the rares you have seen here in the order to visit them |
+| `/fgui gearplan` | Gear plan: the next upgrades you know of for each slot, and the boss that drops each |
+| `/fgui petcare` | Your hunter pet (happiness, food it can eat, training points, abilities) or your warlock demons and soul shards |
+| `/fgui lockouts open` | The raids and dungeons each of your characters can still go into this week |
+| `/fgui goal template`, `/fgui goal share`, `/fgui goal by 2 30d` | Ready-made goals; goals as a code to share (`import <code>`); a date for a goal (`/fgui goal dates` lists them); also `goal pet`, `goal toy`, `goal prof`, `goal next` |
 | `/fgui heard <word>`, `/fgui heard copy` | Only the lines said nearby with that word; all of them in a window to copy |
 | `/fgui themepack` | All your own themes as one string, to share; Import on the Look tab takes it back |
 | `/fgui bubbles` | Hide every chat bubble until you type it again (`subtle`, `normal` or `loud`: a preset for the bubble switches) |
 | `/fgui bubblezone` | No chat bubbles in the place you stand (again to stop; a name: that place; `list`: the list) |
 | `/fgui starcut` | The Starcut settings (`subtle`, `classic`, `ornate` or `lite`: a preset; `reset`; `copy`; `paste <line>`; `check`: are its pictures there, how long does drawing take; `window [name]`: Starcut off or on for the window under the mouse, or by its name; `windows`: the ones switched off (`windows clear`: all back); `tip`: a Starcut tip; `help`: the Starcut help page) |
 | `/fgui bossnote` | Your target's boss note, to read or write (/fgui bossnote send: to the group; list: all of them) |
-| `/fgui death` | What hit you before you last died |
+| `/fgui death` | What hit you before you last died: the last five hits with who or what dealt them, where the game keeps a recap |
+| `/fgui wipe` | What went wrong in the last wipe, from what your own frames saw: who fell first and when, many at once, who was still standing, what killed you |
 | `/fgui kicks <name> <name> ...` | The order your group takes turns interrupting (empty: everyone, A to Z) |
 | `/fgui testgroup` | Group practice: made-up group mates, to see group cooldowns, the interrupt rotation and buff coverage alone |
 | `/fgui showcase` | Screenshot mode: every frame with sample data and nothing in the way; again to end |
@@ -160,6 +175,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui equipbest` | Put on every upgrade in your bags (higher item level, already bound to you) |
 | `/fgui sort` | Sort your bags in the order of your bag sections (again to stop) |
 | `/fgui ah` | What in your bags is worth more at the auction house than at a vendor |
+| `/fgui ledger` | Where your gold went: repairs, training, auction fees, purchases and income, by day |
 | `/fgui send <name> layout` | Send your layout (or profile, or theme) to another player who has the add-on |
 | `/fgui pack` | Your whole UI (profile, layout, theme, bars, mail rules) in one string to share |
 | `/fgui website` | The add-on's website, to copy: every theme, switch and command, and a theme maker |

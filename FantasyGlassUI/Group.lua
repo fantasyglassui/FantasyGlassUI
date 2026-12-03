@@ -137,7 +137,8 @@ function ns.ParseGroupCD(text)
     return nil
 end
 -- The lines the panel shows: { kind, id, name, class, left } sorted by kind, then ready first.
-function ns.GroupCDLines(now, inGroup)
+-- (14.5) byTime (groupCDsByTime): one list by time left, whatever the kind: ready ones first, then the soonest.
+function ns.GroupCDLines(now, inGroup, byTime)
     local lines = {}
     for name, r in pairs(roster) do
         if not inGroup or inGroup[name] then
@@ -148,6 +149,7 @@ function ns.GroupCDLines(now, inGroup)
         end
     end
     table.sort(lines, function(a, b)
+        if byTime and a.left ~= b.left then return a.left < b.left end
         if a.kind ~= b.kind then return (KIND_ORDER[a.kind] or 9) < (KIND_ORDER[b.kind] or 9) end
         if (a.left > 0) ~= (b.left > 0) then return a.left == 0 end
         if a.left ~= b.left then return a.left < b.left end
@@ -263,7 +265,7 @@ ns:NewModule("groupCDs", function()
         local inGroup = {}
         inGroup[UnitName("player")] = true
         for _, m in ipairs(ns:GroupMembers()) do local s = ShortName(m.name); if s then inGroup[s] = true end end
-        local lines = ns.GroupCDLines(GetTime(), ch and inGroup or nil)
+        local lines = ns.GroupCDLines(GetTime(), ch and inGroup or nil, ns.db.groupCDsByTime == true)
         local n = math.min(#lines, MAX)
         for i = 1, n do
             local l = lines[i]

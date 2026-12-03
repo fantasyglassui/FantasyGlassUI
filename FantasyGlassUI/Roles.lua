@@ -217,7 +217,7 @@ ns:NewModule("roleHUD", function()
                 FillHealth(row, unit)
                 local r, g, b = ns:ClassColor(unit)
                 row:SetStatusBarColor(r or 0.2, g or 0.8, b or 0.3)
-                row.left:SetText(UnitName(unit) or "")
+                row.left:SetText(ns.NameOr(UnitName(unit), ""))      -- (14.5: a hidden name is never tested)
                 if ns.db.healthNumbers and ns.SetHealthText then ns.SetHealthText(row.right, unit) else SetPct(row.right, unit) end
                 row:Show()
             else

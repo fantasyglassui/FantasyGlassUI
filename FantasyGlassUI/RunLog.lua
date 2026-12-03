@@ -45,14 +45,26 @@ ns.RunKills = Kills
 function ns.RunNew(instance, difficulty, now, char, id, level)
     return { instance = instance, difficulty = difficulty, start = now, char = char, id = id, level = level, kills = {}, wipes = {}, deaths = 0, loot = {}, fights = {} }
 end
+-- (14.5) The run's timeline: each pull, kill, wipe and death in order, with its time into the run (and a fight's
+-- length), shown under the run in /fgui runs. At most 80 steps a run.
+ns.RUN_STEPS = 80
+function ns.RunStep(r, kind, now, boss, fight)
+    if type(r) ~= "table" or type(kind) ~= "string" then return end
+    r.steps = type(r.steps) == "table" and r.steps or {}
+    if #r.steps >= ns.RUN_STEPS then return end
+    r.steps[#r.steps + 1] = { kind = kind, at = math.max(0, (tonumber(now) or 0) - (tonumber(r.start) or 0)), boss = boss, fight = fight }
+end
 -- A pull: when the fight began, so a kill can say how long it took.
 function ns.RunPull(r, boss, now)
     if type(r) ~= "table" or type(boss) ~= "string" then return end
     r.pulls = type(r.pulls) == "table" and r.pulls or {}
     r.pulls[boss] = now
+    ns.RunStep(r, "pull", now, boss)
 end
 function ns.RunEncounter(r, boss, success, now)
     if type(r) ~= "table" or type(boss) ~= "string" then return end
+    local pulledAt = type(r.pulls) == "table" and tonumber(r.pulls[boss])
+    ns.RunStep(r, success and "kill" or "wipe", now, boss, pulledAt and math.max(0, now - pulledAt) or nil)
     if success then
         if not r.kills[boss] then r.kills[boss] = now - (tonumber(r.start) or now) end
         r.lastKill = now
@@ -183,7 +195,24 @@ function ns.RunLines(state)
     end
     if (tonumber(r.deaths) or 0) > 0 then lines[#lines + 1] = { left = "    " .. format(ns:TrN(r.deaths, "You died %d time", "You died %d times"), r.deaths) } end
     for _, link in ipairs(r.loot) do lines[#lines + 1] = { left = "    " .. link, link = link } end
+    for _, l in ipairs(ns.RunTimelineLines(r)) do lines[#lines + 1] = l end
     return lines
+end
+
+-- (14.5) The timeline's lines for one run (none for a run from before 14.5).
+local STEP_WORDS = { pull = "pulled", kill = "killed", wipe = "wipe", death = "you died" }
+function ns.RunTimelineLines(r)
+    local out = {}
+    local steps = type(r) == "table" and type(r.steps) == "table" and r.steps or {}
+    if #steps == 0 then return out end
+    out[#out + 1] = { left = ns:AccentHex() .. ns:Tr("Timeline") .. "|r" }
+    for _, s in ipairs(steps) do
+        local word = ns:Tr(STEP_WORDS[s.kind] or tostring(s.kind))
+        local color = (s.kind == "kill" and ns:SignalHex("good")) or ((s.kind == "wipe" or s.kind == "death") and ns:SignalHex("bad")) or "|cff9aa4b4"
+        local right = color .. word .. "|r" .. (s.fight and ("   |cff9aa4b4" .. format(ns:Tr("fight %s"), Clock(s.fight)) .. "|r") or "")
+        out[#out + 1] = { left = "    " .. Clock(s.at) .. "   " .. (type(s.boss) == "string" and s.boss or ""), right = right }
+    end
+    return out
 end
 
 function ns:ShowRuns()
@@ -239,9 +268,10 @@ ns:NewModule("runLog", function()
         if event == "ENCOUNTER_START" then
             if type(b) == "string" and not Secret(b) then ns.RunPull(r, b, Now()) end
         elseif event == "ENCOUNTER_END" then
-            if type(b) == "string" and not Secret(b) then ns.RunEncounter(r, b, e == 1 or e == true, Now()) end
+            if type(b) == "string" and not Secret(b) then ns.RunEncounter(r, b, ns.Is(e, 1) or ns.Is(e, true), Now()) end     -- (14.5: never compared hidden)
         elseif event == "PLAYER_DEAD" then
             r.deaths = (tonumber(r.deaths) or 0) + 1
+            ns.RunStep(r, "death", Now())
         elseif event == "CHAT_MSG_LOOT" then
             if type(a) ~= "string" or Secret(a) then return end
             local link = ns.ParseLoot(a, patterns)

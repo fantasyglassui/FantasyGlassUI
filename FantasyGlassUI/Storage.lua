@@ -144,6 +144,7 @@ ns:NewModule("storage", function()
 
     -- Viewer ------------------------------------------------------------------------------------------
     local win, sel, view = nil, myKey, "bags"
+    local EVERYONE = "*every*"                               -- (14.5) the picker's last row: every character at once
     local buttons, headers = {}, {}
     local query = ""
 
@@ -216,6 +217,7 @@ ns:NewModule("storage", function()
                 if b == myKey then return false end
                 return a < b
             end)
+            if #names > 1 then names[#names + 1] = EVERYONE end
             for i, key in ipairs(names) do
                 local r = rows[i]
                 if not r then
@@ -234,7 +236,11 @@ ns:NewModule("storage", function()
                     rows[i] = r
                 end
                 r.key = key
-                r.text:SetText(ClassHex(key) .. Label(key) .. "|r" .. (key == myKey and ("  |cff9c8c6c(" .. ns:Tr("you") .. ")|r") or ""))
+                if key == EVERYONE then
+                    r.text:SetText(ns:AccentHex() .. ns:Tr("Every character") .. "|r")
+                else
+                    r.text:SetText(ClassHex(key) .. Label(key) .. "|r" .. (key == myKey and ("  |cff9c8c6c(" .. ns:Tr("you") .. ")|r") or ""))
+                end
                 r:Show()
             end
             for i = #names + 1, #rows do rows[i]:Hide() end
@@ -253,7 +259,7 @@ ns:NewModule("storage", function()
         if win.who.text.SetNonSpaceWrap then win.who.text:SetNonSpaceWrap(false) end
         win.who:HookScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
-            GameTooltip:AddLine(tostring(sel or myKey))
+            GameTooltip:AddLine(sel == EVERYONE and ns:Tr("Every character") or tostring(sel or myKey))
             GameTooltip:AddLine(ns:Tr("Click to look at another of your characters."), 1, 1, 1, true)
             GameTooltip:Show()
         end)
@@ -334,6 +340,7 @@ ns:NewModule("storage", function()
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             if not pcall(GameTooltip.SetHyperlink, GameTooltip, self.link) then GameTooltip:Hide() return end
             GameTooltip:Show()
+            if ns.TipCompare then ns:TipCompare(self) end        -- (14.5) Shift compares it with what you wear
         end)
         b:SetScript("OnLeave", function() GameTooltip:Hide() end)
         b:SetScript("OnClick", function(self)            -- shift-click links it to chat, like any item
@@ -345,10 +352,11 @@ ns:NewModule("storage", function()
 
     function Refresh()
         if not win or not win:IsShown() then return end
-        local who = inv.chars[sel]
+        local everyone = sel == EVERYONE
+        local who = everyone and me or inv.chars[sel]
         if not who then sel = myKey; who = me end
         win.who.text:SetWidth(0)                             -- (let it measure the whole name before fitting)
-        win.who.text:SetText(ClassHex(sel) .. Label(sel) .. "|r")
+        win.who.text:SetText(everyone and (ns:AccentHex() .. ns:Tr("Every character") .. "|r") or (ClassHex(sel) .. Label(sel) .. "|r"))
         win.FitWho()
         for key, b in pairs(win.tabs) do
             if key == view then b:SetBackdropColor(th.accent[1] * 0.35, th.accent[2] * 0.35, th.accent[3] * 0.35, 1)
@@ -357,7 +365,10 @@ ns:NewModule("storage", function()
 
         -- what to show
         local sections, stamp, empty = {}, nil, nil   -- luacheck: ignore
-        if view == "bags" then
+        if everyone then                                     -- (14.5) every character's (or guild's) at once, a section each
+            sections = ns.StorageEveryone(inv.chars, inv.guilds, view, myKey, function(key) return ClassHex(key) .. Label(key) .. "|r" end)
+            empty = "Nothing recorded yet."
+        elseif view == "bags" then
             sections[1] = { items = who.bags }
             stamp, empty = who.time, "Nothing recorded for this character yet. Log in on it once."
         elseif view == "bank" then
@@ -438,8 +449,13 @@ ns:NewModule("storage", function()
             win.note:Hide()
         end
         win:SetHeight(70 + shownH + 30)
-        win.foot:SetText(total .. (total == 1 and (" " .. ns:Tr("stack")) or (" " .. ns:Tr("stacks"))) .. "   |cff9c8c6c" .. Ago(stamp) .. "|r")
-        win.money:SetText(view == "guild" and "" or ns:Coins(who.money))
+        win.foot:SetText(total .. (total == 1 and (" " .. ns:Tr("stack")) or (" " .. ns:Tr("stacks"))) .. (everyone and "" or ("   |cff9c8c6c" .. Ago(stamp) .. "|r")))
+        local money = who.money
+        if everyone then
+            money = 0
+            for _, c in pairs(inv.chars) do money = money + (type(c) == "table" and tonumber(c.money) or 0) end
+        end
+        win.money:SetText(view == "guild" and "" or ns:Coins(money))
     end
 
     -- Who has this item: { [owner] = { bags, bank, guild } }, and the key of the character being played.
@@ -500,7 +516,7 @@ ns:NewModule("storage", function()
     function ns:OpenStorage(openView, who)
         if not win then Build() end
         if openView == "bags" or openView == "bank" or openView == "guild" then view = openView end
-        sel = (who and inv.chars[who]) and who or sel
+        sel = (who and (inv.chars[who] or who == EVERYONE)) and who or sel
         win:Show()
         Refresh()
     end

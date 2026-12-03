@@ -108,8 +108,19 @@ with tempfile.TemporaryDirectory() as tmp:
             for bad in ("goatcounter", "zgo.at", "google-analytics", "googletagmanager", "[[", "{{"):
                 if bad in t:
                     fail(where + "contains " + bad)
+    # (14.5) a new page whose description waits for translation (listed with an empty {} in specs/plans/phrases/)
+    # is in English in every language until the translations come; any other shared description fails
+    waiting = set()
+    for f in sorted(os.listdir(os.path.join(ROOT, "specs", "plans", "phrases"))) if os.path.isdir(os.path.join(ROOT, "specs", "plans", "phrases")) else []:
+        if f.endswith(".json"):
+            try:
+                d = json.load(open(os.path.join(ROOT, "specs", "plans", "phrases", f), encoding="utf-8"))
+            except ValueError:
+                continue
+            if isinstance(d, dict):
+                waiting.update(k for k, v in d.items() if v in ({}, [], None))
     for slug, ts in titles.items():
-        if len(ts) != len(LANGS):
+        if len(ts) != len(LANGS) and not (len(ts) == 1 and next(iter(ts)) in waiting):
             fail(slug + ": the languages share one description (" + str(sorted(ts)) + ")")
     sm = text(fa["sitemap.xml"])
     locs = re.findall(r"<loc>([^<]+)</loc>", sm)

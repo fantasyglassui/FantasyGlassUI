@@ -88,11 +88,13 @@ local function NewWindow(cfg)
     win:SetMovable(true)
     win:SetClampedToScreen(true)
     win:RegisterForDrag("LeftButton")
+    if ns.SnapWindow then ns:SnapWindow(win) end           -- (14.5, idea 202: snaps to the add-on's other windows; before the scripts take its methods)
     win:SetScript("OnDragStart", win.StartMoving)
     win:SetScript("OnDragStop", function(self)
         self:StopMovingOrSizing()
         local point, _, relPoint, x, y = self:GetPoint()
         ns.db.pos[cfg.key] = { point, relPoint, x, y }
+        if ns.BagPlaceSave then ns:BagPlaceSave(self, cfg.key) end          -- (14.5) and for this character
     end)
     win:Hide()
     tinsert(UISpecialFrames, cfg.name)
@@ -151,6 +153,7 @@ local function NewWindow(cfg)
     local search = ns:CreateEditBox(win, 180, 22, "Search")
     search:SetPoint("TOPLEFT", PAD, -36)
     search:SetScript("OnEscapePressed", function(self) self:SetText(""); self:ClearFocus() end)
+    if ns.BagSearchMemory then ns:BagSearchMemory(search) end            -- (14.5) your recent searches under the box
 
     -- extra buttons beside the search box (Slots / Bank / Guild / Chars on the bag window)
     -- The search box takes what the buttons leave of the row, so the row always ends inside the window.
@@ -174,6 +177,7 @@ local function NewWindow(cfg)
         GameTooltip:SetOwner(b, "ANCHOR_RIGHT")
         GameTooltip:SetBagItem(b.bag, b.slot)
         GameTooltip:Show()
+        if ns.TipCompare then ns:TipCompare(b) end            -- (14.5) Shift compares it with what you wear, as the game's bags do
     end
 
     local OpenPicker                 -- defined further down: the "put this item in a category" list
@@ -581,6 +585,7 @@ local function NewWindow(cfg)
                         GameTooltip:SetText(ns:Tr(self.bag == cfg.reagent and "Reagent bag slot (empty)" or "Bag slot (empty)"))
                     end
                 end
+                if ns.BagSlotTipLine then ns:BagSlotTipLine(GameTooltip, self) end      -- (14.5) how full it is
                 GameTooltip:Show()
                 for _, bagSlots in pairs(slots) do
                     for _, b in pairs(bagSlots) do b:SetAlpha(b.bag == self.bag and 1 or 0.2) end
@@ -602,11 +607,15 @@ local function NewWindow(cfg)
                 if InCombatLockdown() then ns:Print("Not during a fight."); return end
                 if ns.ShowGameBank then ns.ShowGameBank() end
                 ns:Print("Buy the tab with the Purchase button in the game's bank window.")
+                -- (14.5) a ring of ours round that button, once the game's window has drawn it
+                if ns.BankPointAtPurchase then ns:After(0.2, function() ns:BankPointAtPurchase(Purchased()) end) end
             end)
             buyBtn:HookScript("OnEnter", function(self)
                 GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
                 GameTooltip:SetText(ns:Tr("Buy another bank tab"))
                 GameTooltip:AddLine(ns:Tr("Each tab holds one bag."), 1, 1, 1)
+                local cost = ns.BankTabCost and ns.BankTabCost()            -- (14.5) what it costs
+                if cost and cost > 0 then GameTooltip:AddLine(format(ns:Tr("Costs %s."), ns:Coins(cost)), 1, 1, 1) end
                 GameTooltip:Show()
             end)
             buyBtn:HookScript("OnLeave", function() GameTooltip:Hide() end)
@@ -633,6 +642,10 @@ local function NewWindow(cfg)
                 sb.filled = (tex or n > 0) and true or false
                 if tex then sb.icon:SetTexture(tex); sb.icon:Show() else sb.icon:Hide() end
                 sb.count:SetText(n > 0 and n or "")
+                if ns.BagSlotFill then                                   -- (14.5) a bar as full as the bag; a profession bag's trade icon
+                    local free, family = ns.BagFreeAndFamily(sb.bag)
+                    ns:BagSlotFill(sb, n, free, family)
+                end
                 sb:Show()
             end
         end
@@ -665,7 +678,9 @@ local function NewWindow(cfg)
         local info = C.GetContainerItemInfo(b.bag, b.slot)
         b.info = info
         b.ilvl:SetText("")
-        b.bind:SetText(ns:BindTag(info))
+        local tag = ns:BindTag(info)
+        if tag == "" and info and ns.BagBindMark then tag = ns:BagBindMark(info) end      -- (14.5) account-bound, soulbound
+        b.bind:SetText(tag)
         if info and ns.db.bagSetMark and ns.InGearSet and ns:InGearSet(info.itemID or info.hyperlink) then b.bind:SetText("|cff66ccff" .. ns:Tr("Set") .. "|r") end
         local listed = info and ns:ItemListState(info.itemID or info.hyperlink)
         if listed == "sell" then b.listLine:SetVertexColor(1, 0.82, 0.2, 1); b.listLine:Show()
@@ -731,9 +746,11 @@ local function NewWindow(cfg)
         end
         b.isNew = isNew
         if isNew then b.newDot:Show() else b.newDot:Hide() end
+        if ns.BagNewGlow then ns:BagNewGlow(b, isNew, info) end       -- (14.5) a new item glows once, then keeps its dot
+        if rawget(b, "suiFamMark") then b.suiFamMark:Hide() end         -- (a free slot's profession mark: set again by the layout)
     end
 
-    local function Category(info)
+    local function Category(info, bag, slot)
         local custom = info.itemID and ns.db.bagAssign[info.itemID]
         if type(custom) == "string" and custom ~= "" then return custom, true end      -- your own category wins
         if ns.BagRuleFor then
@@ -747,22 +764,31 @@ local function NewWindow(cfg)
         if classID == 0 then return "Consumables" end
         if classID == 12 then return "Quest" end
         if classID == 7 or classID == 5 or classID == 3 or classID == 9 or classID == 8 then return "Trade Goods" end
+        if bag and ns.BagAutoSectionFor then                          -- (14.5) the game's quest flag, a crafting reagent
+            local auto = ns:BagAutoSectionFor(bag, slot, info)
+            if auto then return auto end
+        end
         return "Other"
     end
 
-    local function Header(i, text, y)
+    -- (14.5) A heading is a button: drag it onto another to move its section there (BagShopMail.lua).
+    local headOrder = { headers = headers, redraw = function() dirty = true end }
+    local function Header(i, text, y, section)
         local h = headers[i]
         if not h then
-            h = ns:NewText(win, 11, "LEFT")
-            ns:Paint(h, "SetTextColor", "@second")                -- (14.0: a section heading, in the second accent with that switch)
+            h = ns:BagSectionHeader(win, headOrder)
             headers[i] = h
         end
+        h.section = section
+        h:EnableMouse(section ~= nil)                         -- (the Free heading lets a drag move the window)
         h:ClearAllPoints()
         h:SetPoint("TOPLEFT", win, "TOPLEFT", PAD, y)
-        h:SetText(text)
+        h:SetWidth(win:GetWidth() - PAD * 2)
+        h.text:SetText(text)
         h:Show()
         return y - 16
     end
+    ns.bagTest[cfg.name].order = headOrder
 
     local function Place(list, y)
         for i, b in ipairs(list) do
@@ -787,9 +813,15 @@ local function NewWindow(cfg)
         for _, k in ipairs(ORDER) do groups[k] = {} end
         local total, used = 0, 0
         local freeN, freeR, firstN, firstR = 0, 0, nil, nil
+        local famFree, famOrder = {}, {}                     -- (14.5) a profession bag's free slots apart: { family = { n, first } }
 
         for _, bag in ipairs(BAGS) do
             local n = tonumber(C.GetContainerNumSlots(bag)) or 0
+            local family = 0
+            if bag ~= 0 and bag ~= cfg.reagent and ns.BagFreeAndFamily then
+                local _, fam = ns.BagFreeAndFamily(bag)
+                if fam and fam > 0 and ns.BagFamilyIcon(fam) then family = fam end
+            end
             for slot = 1, n do
                 local b = GetSlot(bag, slot)
                 if not b.suiUse then MakeUse(b) end             -- (a slot made during a fight, or the option just switched on)
@@ -799,12 +831,16 @@ local function NewWindow(cfg)
                 all[#all + 1] = b
                 if b.info then
                     used = used + 1
-                    local name, isCustom = Category(b.info)
+                    local name, isCustom = Category(b.info, b.bag, b.slot)
                     if not groups[name] then groups[name] = {} end
                     if isCustom and not customSeen[name] then customSeen[name] = true; customNames[#customNames + 1] = name end
                     table.insert(groups[name], b)
                 elseif bag == cfg.reagent then
                     freeR = freeR + 1; firstR = firstR or b
+                elseif family > 0 then
+                    local f = famFree[family]
+                    if not f then f = { 0, b }; famFree[family] = f; famOrder[#famOrder + 1] = family end
+                    f[1] = f[1] + 1
                 else
                     freeN = freeN + 1; firstN = firstN or b
                 end
@@ -837,6 +873,8 @@ local function NewWindow(cfg)
                 for _, k in ipairs(ORDER) do
                     if not customSeen[k] then order[#order + 1] = k end
                 end
+                order = ns.BagSectionApplyOrder(order, ns.db.bagSectionOrder)       -- (14.5) the order you dragged them into
+                local shown = {}
                 for _, k in ipairs(order) do
                     local list = groups[k]
                     if #list > 0 then
@@ -849,17 +887,27 @@ local function NewWindow(cfg)
                             return a.slot < b.slot
                         end)
                         hi = hi + 1
-                        y = Header(hi, ns:Tr(k) .. "  |cff9c8c6c" .. #list .. "|r", y)
+                        shown[#shown + 1] = k
+                        y = Header(hi, ns:Tr(k) .. "  |cff9c8c6c" .. #list .. "|r", y, k)
                         y = Place(list, y)
                     end
                 end
+                headOrder.shown = shown
                 -- free space: one drop slot per bag type, showing how many are left
                 local freeList = {}
                 if firstN then firstN.count:SetText(freeN); freeList[#freeList + 1] = firstN end
                 if firstR then firstR.count:SetText(freeR); freeList[#freeList + 1] = firstR end
+                local freeF = 0
+                for _, fam in ipairs(famOrder) do                    -- (14.5) one per profession bag kind, with its trade's icon
+                    local f = famFree[fam]
+                    f[2].count:SetText(f[1])
+                    ns:BagFreeFamilyMark(f[2], fam)
+                    freeList[#freeList + 1] = f[2]
+                    freeF = freeF + f[1]
+                end
                 if #freeList > 0 then
                     hi = hi + 1
-                    y = Header(hi, ns:Tr("Free") .. "  |cff9c8c6c" .. (freeN + freeR) .. "|r", y)
+                    y = Header(hi, ns:Tr("Free") .. "  |cff9c8c6c" .. (freeN + freeR + freeF) .. "|r", y)
                     y = Place(freeList, y)
                 end
             end
@@ -1034,6 +1082,10 @@ local function NewWindow(cfg)
     end))
 
     ns:RegisterMovable(win, cfg.key, cfg.title)
+    if ns.BagPlaceRestore then                               -- (14.5) where this character last had it, and its size
+        ns:BagPlaceRestore(win, cfg.key)
+        ns:BagPlaceWatch(win, cfg.key)
+    end
     return win
 end
 
@@ -1086,7 +1138,9 @@ ns:NewModule("bagWindow", function()
         sort = function() C_Container.SortBags() end,
         events = { "MERCHANT_SHOW", "MERCHANT_CLOSED" },
         extraTip = "Sell every gray item and everything on your always-sell list, less your never-sell list.",
-        extra = { "Sell junk", function() ns:SellJunk(true) end,
+        extra = { "Sell junk", function()
+                      if ns.JunkReviewOn and ns.JunkReviewOn() then ns:ReviewJunk(true) else ns:SellJunk(true) end    -- (14.5) a look first, with junkReview
+                  end,
                   visible = function()
                       local m = _G.MerchantFrame
                       return type(m) == "table" and m.IsShown and m:IsShown() and true or false
@@ -1133,6 +1187,12 @@ ns:NewModule("bankWindow", function()
         if managing then return end
         managing = true
         ns:Unsilence(bank)
+    end
+    -- (14.5) and out of the way again, once the tab is bought (BagShopMail.lua)
+    function ns.HideGameBank()
+        if not managing then return end
+        managing = false
+        ns:Silence(bank)
     end
 end)
 

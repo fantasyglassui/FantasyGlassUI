@@ -171,9 +171,16 @@ function ns:ShowGold()
         lines[#lines + 1] = { left = ns:Tr("This session"), color = { 1, 0.82, 0.3 } }
         for _, source in ipairs(names) do
             local s = ns.sessionMoney[source]
-            lines[#lines + 1] = { left = "    " .. ns:Tr(source),
+            lines[#lines + 1] = { left = "    " .. (ns.GoldCategoryName and ns.GoldCategoryName(source) or ns:Tr(source)),   -- (14.5) your own names
                 right = (s.earned > 0 and (ns:SignalHex("good") .. "+" .. ns:Coins(s.earned) .. "|r  ") or "") .. (s.spent > 0 and (ns:SignalHex("bad") .. "-" .. ns:Coins(s.spent) .. "|r") or "") }
         end
+    end
+    if ns.ShowGoldCSV then                                    -- (14.5) the whole history to copy
+        lines[#lines + 1] = { left = "" }
+        lines[#lines + 1] = { left = ns:Tr("Copy as CSV text"), action = true, click = function() ns:ShowGoldCSV() end }
+    end
+    if ns.ShowLedger then                                     -- (14.5) the ledger, by kind and day
+        table.insert(lines, 1, { left = ns:AccentHex() .. ns:Tr("Where your gold went") .. "|r", right = "/fgui ledger", click = function() ns:ShowLedger() end })
     end
     return ns:ShowList("Gold", "Gold history", lines, "Your gold at the end of each day you played this character.", 420, 380)
 end

@@ -137,7 +137,8 @@ end
 -- sets them all. Only these settings travel: nothing else of the profile.
 ns.ACCESS_KEYS = { "colorblind", "colorVision", "reduceMotion", "safeFlash", "calmMode", "captions", "textOutline", "textBands",
                    "targetOutline", "bigControls", "fontScale", "uiScale", "cursorRing", "tooltipCursor", "speakAlerts", "fontStyle", "theme",
-                   "readDialog", "readHover", "windowKeys", "windowKeysSay", "stillSky", "tooltipDelay" }
+                   "readDialog", "readHover", "windowKeys", "windowKeysSay", "stillSky", "tooltipDelay",
+                   "largerText", "largerTextSize", "keyNavSay", "bigHitAreas", "holdConfirm" }      -- (14.5)
 local KEEP_STYLE = { READABLE = true, DYSLEXIC = true }
 local KEEP_THEME = { CONTRAST = true, FCONTRAST = true, C_CONTRAST = true }
 local HEAD = "FGUI-ACCESS:1;"
@@ -174,10 +175,11 @@ function ns:AccessParse(text)
         end
     end
     if n == 0 then return nil, "That line holds no settings." end
-    if out.fontScale then out.fontScale = math.max(70, math.min(150, out.fontScale)) end
+    if out.fontScale then out.fontScale = math.max(70, math.min(175, out.fontScale)) end      -- (14.5: up to 175)
     if out.uiScale then out.uiScale = math.max(50, math.min(150, out.uiScale)) end
     if out.targetOutline then out.targetOutline = math.max(0, math.min(8, out.targetOutline)) end
     if out.tooltipDelay then out.tooltipDelay = math.max(0, math.min(2000, out.tooltipDelay)) end
+    if out.largerTextSize and not (ns.LargerTextSize and (out.largerTextSize == 125 or out.largerTextSize == 150 or out.largerTextSize == 175)) then out.largerTextSize = nil end   -- (14.5)
     return out, n
 end
 function ns:AccessImport(text)
@@ -236,6 +238,8 @@ function ns:AccessCommand(text)
         ns:ShowCopyBox(ns:AccessExport(), ns:Tr("Your accessibility settings in one line: Ctrl+C to copy. /fgui access paste takes one back."))
     elseif word == "paste" or word == "import" then
         if rest ~= "" then ns:AccessImport(rest) else ns:ShowAccessPaste() end
+    elseif word == "check" then                                -- (14.5) settings that may help (AccessMore145.lua)
+        if ns.AccessCheck then ns:AccessCheck() end
     else
         ns:ToggleConfig("access")
     end
@@ -452,13 +456,24 @@ end
 
 -- Larger text (14.0, roadmap 40): one switch. On, every piece of the add-on's lettering goes to 125% (or
 -- stays, if your text size is larger already); off puts back the size you had. The slider stays for fine steps.
+-- (14.5, idea 207) The size is a choice: 125%, 150% or 175% (largerTextSize).
 ns.LARGER_TEXT = 125
+ns.LARGER_TEXT_STEPS = { 125, 150, 175 }
+local STEP = { [125] = true, [150] = true, [175] = true }
+function ns.LargerTextSize()
+    local v = tonumber(ns.db and ns.db.largerTextSize)
+    return (v and STEP[v]) and v or ns.LARGER_TEXT
+end
 function ns:ApplyLargerText()
     local now = tonumber(ns.db.fontScale) or 100
+    local size = ns.LargerTextSize()
     if ns.db.largerText then
-        if now < ns.LARGER_TEXT then ns.db.fontScaleBefore = now; ns.db.fontScale = ns.LARGER_TEXT end
+        if now < size or (STEP[now] and ns.db.fontScaleBefore ~= nil) then      -- (a step of ours: another step may be smaller)
+            if ns.db.fontScaleBefore == nil then ns.db.fontScaleBefore = now end
+            ns.db.fontScale = size
+        end
     elseif ns.db.fontScaleBefore then
-        if now == ns.LARGER_TEXT then ns.db.fontScale = ns.db.fontScaleBefore end
+        if STEP[now] then ns.db.fontScale = ns.db.fontScaleBefore end
         ns.db.fontScaleBefore = nil
     end
     if ns.Retheme then pcall(ns.Retheme, ns) end

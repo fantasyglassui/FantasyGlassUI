@@ -91,6 +91,7 @@ Canonical routes are deliberately blocked in combat, including when the client c
 | `/fgui studio layout [code]` | Layout panels | — |
 | `/fgui studio windows` | Existing tool windows | `/fgui studiotools` |
 | `/fgui support` | Support report | `/fgui fgsupport` |
+| `/fgui support access` | Accessibility | `/fgui access check` |
 | `/fgui support compatibility` | Compatibility | — |
 | `/fgui support conflicts` | Add-on conflicts | `/fgui fgrelease conflicts` |
 | `/fgui support report` | Support report | `/fgui fgsupport` |

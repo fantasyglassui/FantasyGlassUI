@@ -41,6 +41,8 @@ PAGES = [
     {"slug": "map", "nav": "World map", "desc": "Kalimdor and the Eastern Kingdoms of WoW Forever in one map to drag and zoom, from the game's own zone maps."},
     # (14.0) hidden: linked from the Themes page and the gallery's theme maker's guide
     {"slug": "contrast", "nav": "Theme contrast", "top": False, "desc": "How readable every theme of Fantasy Glass UI is: its words, its quieter words and its rim against the panel, measured, in a table to sort."},
+    # (14.5) in the footer: the problems we know about, from GitHub's issues labelled known-issue
+    {"slug": "known-issues", "nav": "Known issues", "top": False, "foot": True, "desc": "The problems with Fantasy Glass UI that we know about and are working on, with a way round each one until it is fixed."},
 ]
 LANG_NAMES = {"en": "English", "de": "Deutsch", "fr": "Français", "es": "Español", "ru": "Русский", "pt": "Português", "it": "Italiano", "ko": "한국어", "zh": "中文"}
 # the structured data on Home (search engines read it); the theme count is filled in by the build

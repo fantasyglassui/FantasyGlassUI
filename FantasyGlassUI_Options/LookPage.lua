@@ -430,6 +430,18 @@ local function BuildLook(page)
         picker.Draw()
         return picker.list
     end
+    -- (14.5, idea 188) the last view comes back the first time the picker is shown (PolishFollowups.lua checks it);
+    -- from then on each change of view is kept
+    function picker.LoadView()
+        local v = ns.PickerViewLoad and ns.PickerViewLoad(ns.db.pickerView)
+        picker.viewLoaded = true
+        if not v then return nil end
+        if v.family then picker.family = v.family end
+        picker.byColor, picker.byMood, picker.sort, picker.shade = v.byColor, v.byMood, v.sort, v.shade
+        sortBtn.text:SetText(ns:Tr(Label(SORTS, picker.sort)))
+        shadeBtn.text:SetText(ns:Tr(Label(SHADES, picker.shade)))
+        return v
+    end
     -- the list in hue groups (ns.hueOrder), each group in the order it came; and each tile's group
     local function ByHue(list)
         local buckets = {}
@@ -1059,7 +1071,31 @@ local function BuildLook(page)
             for i = 1, #list do picker.hues[i] = "Your best three" end
         elseif picker.byColor then list, picker.hues = ByHue(list)          -- (14.0)
         elseif picker.byMood and ns.ByMood then list, picker.hues = ns.ByMood(list) end
+        -- (14.5, idea 190) a retired theme's name finds its twin first, under a heading that says so
+        if query ~= "" and ns.RetiredTwins then
+            local twins = ns.RetiredTwins(query)
+            if #twins > 0 then
+                local out, groups, seen = {}, {}, {}
+                for _, tw in ipairs(twins) do
+                    if not seen[tw.new] then
+                        seen[tw.new] = true
+                        out[#out + 1] = tw.new
+                        groups[#out] = format(ns:Tr("%s was retired in 14.0. Its near twin:"), ns:Tr(tw.name))
+                    end
+                end
+                for i, key in ipairs(list) do
+                    if not seen[key] then out[#out + 1] = key; groups[#out] = (picker.hues and picker.hues[i]) or ns:Tr("Also found") end
+                end
+                list, picker.hues = out, groups
+                picker.retiredFound = twins
+            else
+                picker.retiredFound = nil
+            end
+        else
+            picker.retiredFound = nil
+        end
         picker.list = list
+        if picker.viewLoaded and ns.PickerViewSave then ns.db.pickerView = ns.PickerViewSave(picker) end     -- (14.5, idea 188)
         if picker.QuizShow then picker.QuizShow(quizzing and not (picker.quiz and picker.quiz.result)) end
         Mark(byColor, picker.byColor)
         Mark(byMood, picker.byMood)
@@ -1087,11 +1123,19 @@ local function BuildLook(page)
             picker.Draw()
             return
         end
+        local first = not picker.viewLoaded
         picker.synced = now
         local t = ns.themes[now]
         picker.picked = now
         if t then picker.family = GroupOf(t) end
+        if first and picker.LoadView then picker.LoadView() end      -- (14.5, idea 188: the view from last time)
         picker.scrollTo = nil
+        local retired = ns.retiredShowTwin and ns.RETIRED_THEME_NAMES and ns.RETIRED_THEME_NAMES[ns.retiredShowTwin]
+        if retired then                                      -- (14.5, idea 190) after the chat line: the twin, under the old name
+            ns.retiredShowTwin = nil
+            picker.Search(ns:Tr(retired))
+            return
+        end
         picker.Draw()
     end
     picker.Layout(type(page.GetWidth) == "function" and page:GetWidth() or 736)

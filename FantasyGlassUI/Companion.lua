@@ -328,6 +328,12 @@ end
 function ns:CelestialRoundTick()
     local body = roundRing and roundRing.body
     if not body or not roundRing:IsShown() then return false end
+    if ns.MinimapSkyOn and not ns.MinimapSkyOn() then              -- (14.5, idea 184: the sun and moon switched off)
+        body:Hide()
+        if roundRing.spin then roundRing.spin:Stop() end
+        return false
+    end
+    body:Show()
     local day, _, angle = ns.SkyBody(ns.MinimapGameHours and ns.MinimapGameHours() or 12)
     body:SetTexture(ns.MEDIA .. (day and "sun_celestial.tga" or "moon_celestial.tga"))
     if day then body:SetVertexColor(1, 0.85, 0.5, 1) else local lt = ns.theme.light; body:SetVertexColor(lt[1], lt[2], lt[3], 1) end
@@ -686,6 +692,30 @@ ns:NewModule("bgHelper", function()
     local entry = ns:RegisterMovable(f, "bgQueue", "Battleground queue")
     if type(entry) == "table" then entry.offPage = true end
 end)
+-- (14.5) Each side's totals, from the score rows: { [faction] = { players, kb, hk, deaths, damage, healing } }.
+function ns.BGTeamTotals(rows)
+    local out = {}
+    for _, r in ipairs(type(rows) == "table" and rows or {}) do
+        local f = (type(r.faction) == "number" and not Secret(r.faction)) and r.faction or nil
+        if f then
+            local t = out[f] or { players = 0, kb = 0, hk = 0, deaths = 0, damage = 0, healing = 0 }
+            t.players = t.players + 1
+            for _, k in ipairs({ "kb", "hk", "deaths", "damage", "healing" }) do t[k] = t[k] + (tonumber(r[k]) or 0) end
+            out[f] = t
+        end
+    end
+    return out
+end
+-- Which side you are on in the score (0 or 1), or nil when the game does not say.
+local function MySide()
+    if type(GetBattlefieldArenaFaction) == "function" then
+        local ok, f = pcall(GetBattlefieldArenaFaction)
+        if ok and not Secret(f) and (f == 0 or f == 1) then return f end
+    end
+    local ok, g = pcall(UnitFactionGroup, "player")
+    if ok and not Secret(g) then return (g == "Horde" and 0) or (g == "Alliance" and 1) or nil end
+    return nil
+end
 function ns:ShowBattlegroundScore()
     pcall(RequestBattlefieldScoreData)
     local rows = {}
@@ -700,12 +730,24 @@ function ns:ShowBattlegroundScore()
     end
     table.sort(rows, function(a, b) if a.kb ~= b.kb then return a.kb > b.kb end return a.hk > b.hk end)
     local lines = {}
+    local totals, mine = ns.BGTeamTotals(rows), MySide()            -- (14.5: each side's totals first, yours on top)
+    local sides = {}
+    if mine ~= nil and totals[mine] then sides[#sides + 1] = { f = mine, label = "Your team" } end
+    for f in pairs(totals) do if f ~= mine then sides[#sides + 1] = { f = f, label = (mine ~= nil) and "Their team" or ((f == 0) and "Horde" or "Alliance") } end end
+    for _, s in ipairs(sides) do
+        local t = totals[s.f]
+        local extra = t.damage > 0 and ("   " .. (ns.ShortNumber and ns.ShortNumber(t.damage) or tostring(t.damage))) or ""
+        if t.healing > 0 then extra = extra .. "  |cff9aa4b4" .. format(ns:Tr("%s healing"), ns.ShortNumber and ns.ShortNumber(t.healing) or tostring(t.healing)) .. "|r" end
+        lines[#lines + 1] = { left = ns:AccentHex() .. ns:Tr(s.label) .. "|r  |cff9aa4b4" .. format(ns:TrN(t.players, "%d player", "%d players"), t.players) .. "|r",
+                              right = format("%d / %d / %d", t.kb, t.hk, t.deaths) .. extra }
+    end
+    if #sides > 0 then lines[#lines + 1] = { left = " " } end
     for _, r in ipairs(rows) do
         local cr, cg, cb = ns:ClassRGB(r.class)
         lines[#lines + 1] = { left = r.name:gsub("%-.*$", ""), right = format("%d / %d / %d   %s", r.kb, r.hk, r.deaths,
             r.damage > 0 and (ns.ShortNumber and ns.ShortNumber(r.damage) or tostring(r.damage)) or ""), color = { cr or 1, cg or 1, cb or 1 } }
     end
-    if #lines == 0 then lines[1] = { left = ns:Tr("No scores: you are not in a battleground.") } end
+    if #rows == 0 then lines = { { left = ns:Tr("No scores: you are not in a battleground.") } } end
     return ns:ShowList("BGScore", "Battleground score", lines, "Killing blows / honorable kills / deaths, and damage done.", 440, 420)
 end
 
@@ -941,6 +983,7 @@ function ns.MailJobs(rules, db, targets, me)
     return jobs
 end
 local function Jobs() return ns.MailJobs(MailRules(), ns.db, ns.MailTargets(), UnitName("player")) end
+ns.MailRuleJobs, ns.MailRuleItems = Jobs, ItemsFor             -- (14.5) for the preview in the button's tooltip (BagShopMail.lua)
 local sending
 local function SendNext()
     if not sending or InCombatLockdown() then sending = nil; return end
@@ -978,7 +1021,9 @@ do
             local want = ns.db.mailButton ~= false and #Jobs() > 0
             if want and not ns.mailRuleButton then
                 local b = ns:CreateButton(MailFrame, "Send by my rules", 140, 22, function() ns:SendByMailRules() end)
-                ns:ButtonTip(b, "Send the items your mail rules name to the characters they name. /fgui mailrules to change them.")
+                ns:ButtonTip(b, function()                -- (14.5) with what would go to whom, now
+                    return ns.MailRulesPreviewTip and ns:MailRulesPreviewTip() or ns:Tr("Send the items your mail rules name to the characters they name. /fgui mailrules to change them.")
+                end)
                 b:SetPoint("BOTTOMRIGHT", MailFrame, "TOPRIGHT", 0, 28)    -- (above the Collect gold / Open all row, not on it)
                 ns.mailRuleButton = b
             end

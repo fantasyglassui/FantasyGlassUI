@@ -28,6 +28,7 @@ ns:NewModule("xpBar", function()
     xpText:SetPoint("CENTER", xp, "CENTER", 0, 0)
     ns.PlainText(xpText)                                     -- (14.0) white, or dark with a pale shadow on a light theme
     ns.PlainShadow(xpText)                                    -- (14.0) black on a dark theme, pale on a light one, and follows a switch
+    if ns.FillWords then ns.FillWords(xp, { { fs = xpText, firm = true } }) end      -- (14.5) readable on a pale accent
 
     local rep = ns:NewStatusBar(holder, true)
     rep:SetSize(W, 8)                                        -- the same height as the XP bar, so it can carry text too
@@ -39,6 +40,7 @@ ns:NewModule("xpBar", function()
     repText:SetPoint("CENTER", rep, "CENTER", 0, 0)
     ns.PlainText(repText)
     ns.PlainShadow(repText)                                    -- (14.0) black on a dark theme, pale on a light one, and follows a switch
+    if ns.FillWords then ns.FillWords(rep, { { fs = repText, firm = true } }) end      -- (14.5) readable on a pale standing color
 
     -- what the tooltip shows; filled in by Update()
     local info = {}

@@ -217,33 +217,76 @@ local function BuildSections(page)
     local function Hover(row, on)
         if on then row.wash:Show() else row.wash:Hide() end
     end
-    local function Explain(row)
+    local function Explain(row, tip)
+        tip = tip or GameTooltip                             -- (14.5, idea 186: or the explanation kept open)
         local name = row.name
-        GameTooltip:SetOwner(row, "ANCHOR_NONE")
-        GameTooltip:AddLine(ns:Tr(O.RowLabel(name) or name))
+        tip:SetOwner(row, "ANCHOR_NONE")
+        tip:AddLine(ns:Tr(O.RowLabel(name) or name))
         local desc = O.RowDesc(name)
-        if desc ~= "" then GameTooltip:AddLine(ns:Tr(desc), 1, 1, 1, true) end
+        if desc ~= "" then tip:AddLine(ns:Tr(desc), 1, 1, 1, true) end
         local def = ns.settingRows[name]
         if def and def.detail then
             local ok, more = pcall(def.detail)
-            if ok and type(more) == "string" then GameTooltip:AddLine(more, 0.8, 0.8, 0.8, true) end
+            if ok and type(more) == "string" then tip:AddLine(more, 0.8, 0.8, 0.8, true) end
         end
         for _, cond in pairs({ ns.settingsNest and ns.settingsNest[name] or false, ns.settingsDimBy and ns.settingsDimBy[name] or false }) do     -- (14.0)
             if cond and cond ~= (ns.featureNeeds and ns.featureNeeds[name]) and not ns:SettingsCondition(cond) then
                 local key = cond:gsub("^!", "")
                 local fmt = (cond:sub(1, 1) == "!") and "Has no effect while \"%s\" is on." or "Needs \"%s\" switched on."
-                GameTooltip:AddLine(format(ns:Tr(fmt), ns:Tr(O.RowLabel(key) or key)), 1, 0.82, 0, true)
+                tip:AddLine(format(ns:Tr(fmt), ns:Tr(O.RowLabel(key) or key)), 1, 0.82, 0, true)
             end
         end
         if row.feature then
             local needs = ns.featureNeeds and ns.featureNeeds[name]
             if needs and not ns.db[needs] then
-                GameTooltip:AddLine(format(ns:Tr("Needs \"%s\" switched on."), ns:Tr(O.RowLabel(needs) or needs)), 1, 0.82, 0, true)
+                tip:AddLine(format(ns:Tr("Needs \"%s\" switched on."), ns:Tr(O.RowLabel(needs) or needs)), 1, 0.82, 0, true)
             end
-            GameTooltip:AddLine(ns:Tr(INSTANT[name] and "Takes effect at once." or "Takes effect after a /reload."), 0.6, 0.6, 0.6)
+            tip:AddLine(ns:Tr(INSTANT[name] and "Takes effect at once." or "Takes effect after a /reload."), 0.6, 0.6, 0.6)
         end
-        GameTooltip:Show()
-        O.PlaceRowTip(row)
+        if tip == GameTooltip then tip:AddLine(ns:Tr("Right-click: keep this open."), 0.5, 0.5, 0.5) end     -- (14.5, idea 186)
+        tip:Show()
+        if tip == GameTooltip then O.PlaceRowTip(row) end
+    end
+    -- (14.5, idea 186) A right-click on a setting's row keeps its explanation open beside the window, at its foot,
+    -- while the setting is changed (it follows the setting's value). A right-click on the row again lets it go; on
+    -- another row, that one's is kept instead. It goes with the row or the window.
+    local pinTip
+    function O.PinExplain(row, again)
+        if type(row) ~= "table" or not row.name then return nil end
+        if not pinTip then
+            pinTip = CreateFrame("GameTooltip", "FantasyGlassUIPinnedTip", O.frame, "GameTooltipTemplate")
+            if ns.TooltipPanel then pcall(ns.TooltipPanel, pinTip) end
+            local acc = 0
+            pinTip:HookScript("OnUpdate", function(self, dt)
+                acc = acc + (tonumber(dt) or 0)
+                if acc < 0.5 or not self.row then return end
+                acc = 0
+                local now = ns.db[self.row.name]
+                if now ~= self.value then self.value = now; O.PinExplain(self.row, true) end
+            end)
+        end
+        if again ~= true and pinTip.row == row and ns.Yes(pinTip:IsShown()) then
+            pinTip.row = nil
+            pinTip:Hide()
+            return false
+        end
+        pinTip.row, pinTip.value = row, ns.db[row.name]
+        GameTooltip:Hide()
+        Explain(row, pinTip)
+        pinTip:AddLine(ns:Tr("Kept open. Right-click the setting again to let it go."), 0.5, 0.5, 0.5, true)
+        pinTip:Show()
+        pinTip:ClearAllPoints()
+        local ok, wr, sw, tw, we, te, ue = pcall(function()
+            return O.frame:GetRight(), UIParent:GetRight(), pinTip:GetWidth(), O.frame:GetEffectiveScale(), pinTip:GetEffectiveScale(), UIParent:GetEffectiveScale()
+        end)
+        local plain = ok
+        for _, v in ipairs({ wr or false, sw or false, tw or false, we or false, te or false, ue or false }) do
+            if type(v) ~= "number" or ns:IsSecret(v) then plain = false end
+        end
+        if not plain or wr * we + 8 * te + tw * te <= sw * ue then pinTip:SetPoint("BOTTOMLEFT", O.frame, "BOTTOMRIGHT", 8, 0)
+        else pinTip:SetPoint("BOTTOMRIGHT", O.frame, "BOTTOMLEFT", -8, 0) end
+        O.pinnedRow = row
+        return true
     end
     local function Base(name, h)
         local row = CreateFrame("Button", nil, page)
@@ -264,6 +307,7 @@ local function BuildSections(page)
         row.Layout = function() row:SetHeight(h); return h end
         row:SetScript("OnEnter", function(self) Hover(self, true); Explain(self) end)
         row:SetScript("OnLeave", function(self) Hover(self, false); GameTooltip:Hide() end)
+        row:HookScript("OnMouseUp", function(self, button) if button == "RightButton" then O.PinExplain(self) end end)     -- (14.5, idea 186)
         row:Hide()
         page.rows[name] = row
         return row
@@ -334,6 +378,7 @@ local function BuildSections(page)
         sw:SetPoint("RIGHT", row, "RIGHT", -PAD, 0)
         sw.key, sw.row = name, row
         sw:HookScript("OnEnter", function() Hover(row, true); Explain(row) end)
+        sw:HookScript("OnMouseUp", function(_, button) if button == "RightButton" then O.PinExplain(row) end end)     -- (14.5, idea 186)
         sw:HookScript("OnLeave", function() Hover(row, false); GameTooltip:Hide() end)
         row.switch = sw
         row:SetScript("OnClick", function() sw:Click() end)
@@ -503,10 +548,19 @@ local function BuildSections(page)
             local all = {}
             for _, b in ipairs(row.chips) do all[#all + 1] = b end
             if row.back then all[#all + 1] = row.back end
+            -- (14.5) each as wide as its label (four looks and Back share the 290), narrowing together when they must
+            local wants = {}
+            for i, b in ipairs(all) do wants[i] = math.max(36, (O.LabelWidth and O.LabelWidth(b) or w) + 14) end
+            local widths = O.RowWidths and O.RowWidths(wants, 290, gap, 30) or {}
+            local x = 0
             for i, b in ipairs(all) do
+                local bw = widths[i] or w
+                b:SetWidth(bw)
                 b:ClearAllPoints()
-                b:SetPoint("TOPLEFT", Ind(row) + (i - 1) * (w + gap), -17)
+                b:SetPoint("TOPLEFT", Ind(row) + x, -17)
+                x = x + bw + gap
             end
+            row.chipWidths = widths
             return GrowTo(row, row.desc, 332, BUTTON_H, 19)
         end
         -- the settings window's keys: Enter and Space step to the next look, Left and Right step either way
@@ -785,6 +839,16 @@ local function BuildSections(page)
         if ns.settingRows[name] then return true end
         return not ns:SettingsSimple() or ns.simpleFeatures[name] == true
     end
+    -- (14.5, idea 189) the line under a section's title: the category's, and on Themes the theme in use's why
+    -- ("Wearing Frost because: ..."), as the picker's preview says it
+    function O.SectionIntro(sec)
+        local text = ns:Tr(sec and sec.category and sec.category.desc or "")
+        if sec and ns.SettingsSection and sec == ns:SettingsSection("look:Themes") and ns.ThemeReason then
+            local ok, r = pcall(ns.ThemeReason, ns)
+            if ok and type(r) == "table" and type(r.line) == "string" and r.line ~= "" then text = (text ~= "" and (text .. "\n") or "") .. r.line end
+        end
+        return text
+    end
     function page.Show(sec, keepScroll)                       -- (keepScroll: laid out again where it is, for a new width)
         local was = keepScroll and area.offset or 0
         GiveBack()
@@ -804,7 +868,7 @@ local function BuildSections(page)
         heading:SetText(ns:Tr(sec.title))
         newTag:SetShown(ns:SectionIsNew(sec))
         ns:SeeSection(sec)
-        intro:SetText(ns:Tr(sec.category.desc or ""))
+        intro:SetText(O.SectionIntro and O.SectionIntro(sec) or ns:Tr(sec.category.desc or ""))     -- (14.5, idea 189: Themes says why)
         local resetBtn = O.resetButton
         if resetBtn then
             resetBtn.suiFull = format(ns:Tr("Reset %s to how it came"), ns:Tr(sec.category.title))
@@ -927,6 +991,7 @@ local function BuildSections(page)
         page.contentHeight = -y + 20
         area:SetContentHeight(page.contentHeight)
         area:ScrollTo(was)
+        if ns.db and ns.db.keyNav and not keepScroll and #shown > 0 then page.Focus(1) end      -- (14.5) the ring shows at once: you always see where the keys are
         return #shown
     end
     page.GiveBack = GiveBack
@@ -952,7 +1017,24 @@ local function BuildSections(page)
         focusRing:Show()
         local top, mine = page:GetTop(), row:GetTop()
         if type(top) == "number" and type(mine) == "number" then area:ScrollToShow(top - mine - 12, (row:GetHeight() or 40) + 24) end
+        if ns.db and ns.db.keyNavSay and ns.Speak then page.SayRow(list[i]) end      -- (14.5) each setting said as the keys reach it
         return list[i]
+    end
+    -- (14.5) What is said for a line: its name, and on or off, or its value.
+    function page.SayRow(name)
+        local label = name == "__more" and ns:Tr("More...") or ns:Tr(O.RowLabel(name) or name)
+        local def, state = ns.settingRows[name], nil
+        local row = page.rows[name]
+        if row and row.switch then state = ns:Tr(ns.db[name] and "on" or "off")
+        elseif def and (def.kind == "slider" or def.kind == "cycle") then
+            local v = def.get and def.get() or ns.db[name]
+            if v == nil then v = def.default end
+            if v ~= nil then state = ns:Tr((def.names and def.names[v]) or tostring(v)) end
+        end
+        local text = ns.FocusSpeech and ns.FocusSpeech(label, state) or label
+        if ns.StopReading then pcall(ns.StopReading, ns) end
+        ns:Speak(text)
+        return text
     end
     function page.Use(step)
         local list = page.shownKeys or {}
@@ -968,7 +1050,9 @@ local function BuildSections(page)
                 return true
             elseif row.button and not row.suiNoStep then      -- (an action row, row.suiNoStep: the arrows never press it)
                 local click = row.button:GetScript("OnClick")
+                rawset(row.button, "suiByKey", true)              -- (14.5: a key, so "hold to confirm" asks for two presses instead)
                 if click then click(row.button, step < 0 and "RightButton" or "LeftButton") end
+                rawset(row.button, "suiByKey", nil)
                 return true
             end
             return false
@@ -976,7 +1060,9 @@ local function BuildSections(page)
         if row.switch then row.switch:Click(); return true end
         if row.button then
             local click = row.button:GetScript("OnClick")
+            rawset(row.button, "suiByKey", true)                  -- (14.5: a key, so "hold to confirm" asks for two presses instead)
             if click then click(row.button, "LeftButton") end
+            rawset(row.button, "suiByKey", nil)
             return true
         end
         return false

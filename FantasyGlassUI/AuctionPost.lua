@@ -1,0 +1,328 @@
+local _, ns = ...
+local Secret = function(v) return ns:IsSecret(v) end
+
+------------------------------------------------------------------------------------------
+-- (14.5) Posting helper: beside the auction house's sell page, the price, how many and how long to post the
+-- item on it, from this house's prices (what you have seen and what Scan prices read), with a word on the
+-- deposit when the listing may well not sell. "Fill in price" puts the price on the sell page; how many and
+-- how long you set on the game's own page, and posting is always your click on its Post button.
+-- What you post is noted (item, price, hours), so an expired auction in the mail can say why (MailboxSorted.lua).
+------------------------------------------------------------------------------------------
+local floor, max, min = math.floor, math.max, math.min
+ns.POST_HOURS = { [1] = 12, [2] = 24, [3] = 48 }     -- (the game's durations: 1, 2 and 3)
+local POSTS_CAP = 400                                -- (posts noted per auction house; the oldest go first)
+
+local function Num(v)
+    if Secret(v) or type(v) ~= "number" or v ~= v or v == math.huge or v == -math.huge then return nil end
+    return v
+end
+
+-- The plan for an item: o = { entry (Prices.lua), today, vendor (what a vendor pays for one), have (how many you
+-- carry), other = { price, source } (Auctionator or TSM, when this house has none), deposit (for the plan's
+-- quantity and hours, when the game said) }.
+-- Returns { price, basis = "today"|"usual"|"other"|"vendor", usual, usualDays, listed, quantity, keep, duration,
+-- hours, notes = { text }, warn = { text } }, or nil and why ("no price").
+function ns.GoldPostPlan(o)
+    o = type(o) == "table" and o or {}
+    local e, today = type(o.entry) == "table" and o.entry or nil, o.today or ns.Today()
+    local vendor = Num(o.vendor) or 0
+    local have = max(0, floor(Num(o.have) or 0))
+    local plan = { notes = {}, warn = {} }
+    local usual, usualDays = nil, 0
+    if e then usual, usualDays = ns.AuctionUsual(e) end
+    plan.usual, plan.usualDays = usual, usualDays or 0
+    local low = e and Num(e.price) or nil
+    local fresh = low and e.day == today
+    local base
+    if fresh then base, plan.basis = low, "today"
+    elseif usual then base, plan.basis = usual, "usual"
+    elseif low then base, plan.basis = low, "usual"
+    elseif type(o.other) == "table" and Num(o.other.price) then base, plan.basis, plan.source = o.other.price, "other", o.other.source
+    end
+    if not base then return nil, "no price" end
+    plan.price = max(1, base - 1)
+    if vendor > 0 and plan.price <= vendor then plan.price, plan.basis = vendor + 1, "vendor" end
+    -- a vendor pays about as much (after the house's 5% cut): sell it there and keep the deposit
+    if vendor > 0 and plan.price * 0.95 <= vendor * 1.15 then
+        plan.warn[#plan.warn + 1] = format(ns:Tr("A vendor pays %s each, about as much: selling it there costs no deposit."), ns:Coins(vendor))
+    end
+    -- cheap today against the usual price
+    if fresh and usual and plan.usualDays >= 3 and low <= usual * 0.7 then
+        plan.notes[#plan.notes + 1] = format(ns:Tr("Today's lowest is %d%% under the usual %s: holding back may pay."),
+            floor((1 - low / usual) * 100 + 0.5), ns:Coins(usual))
+    end
+    -- how many: never more than twice what the others list, so the price holds
+    local listed = e and (e.listedDay and ns.DaysBetween(e.listedDay, today) <= 3) and Num(e.listed) or nil
+    plan.listed = listed
+    plan.quantity, plan.keep = have, 0
+    if listed and listed > 0 and have > 2 * listed then
+        plan.quantity = max(1, floor(listed))
+        plan.keep = have - plan.quantity
+        plan.notes[#plan.notes + 1] = format(ns:Tr("Only %d listed by others: posting all %d would flood the market. Post the rest later."), listed, have)
+    end
+    -- how long: a busy market moves within hours, a thin or old one needs time
+    local old = not fresh and (not (e and type(e.day) == "number") or ns.DaysBetween(e.day, today) > 3)
+    if listed and listed >= 20 and fresh then
+        plan.duration = 1
+        plan.notes[#plan.notes + 1] = ns:Tr("A busy market: post short, and post again if you are undercut.")
+    elseif (listed ~= nil and listed <= 3) or old or plan.basis == "other" then
+        plan.duration = 3
+        plan.notes[#plan.notes + 1] = ns:Tr("Few sellers or an old price: give buyers two days.")
+    else
+        plan.duration = 2
+    end
+    plan.hours = ns.POST_HOURS[plan.duration]
+    if plan.basis == "other" then
+        plan.warn[#plan.warn + 1] = format(ns:Tr("The price is %s's: search for it here once to be sure."), tostring(plan.source or "?"))
+    elseif old then
+        plan.warn[#plan.warn + 1] = ns:Tr("The price is more than three days old: search for it once before posting.")
+    end
+    -- the deposit, against what the listing brings
+    local deposit = Num(o.deposit)
+    plan.deposit = deposit
+    if deposit and deposit > 0 and plan.quantity > 0 then
+        local sale = plan.price * plan.quantity * 0.95
+        if deposit >= sale * 0.15 then
+            plan.warn[#plan.warn + 1] = format(ns:Tr("The deposit, %s, is %d%% of the sale: if it does not sell, that is lost."),
+                ns:Coins(deposit), floor(deposit / sale * 100 + 0.5))
+        end
+    end
+    return plan
+end
+
+-- Why an auction came back unsold: post = { price, day, hours } (what you posted, when noted), entry and usual
+-- from this house's prices, vendor what a vendor pays. One sentence.
+function ns.GoldExpiredWhy(post, entry, today, vendor)
+    local p = type(post) == "table" and Num(post.price) or nil
+    local low = type(entry) == "table" and Num(entry.price) or nil
+    local usual = type(entry) == "table" and (ns.AuctionUsual(entry)) or nil
+    vendor = Num(vendor) or 0
+    if p then
+        if low and type(entry.day) == "number" and type(post.day) == "number" and entry.day >= post.day and low < p then
+            return format(ns:Tr("Undercut: you asked %s, the lowest is now %s (%d%% less)."), ns:Coins(p), ns:Coins(low), floor((1 - low / p) * 100 + 0.5))
+        end
+        if usual and p > usual * 1.2 then
+            return format(ns:Tr("Priced high: you asked %s, %d%% over the usual %s."), ns:Coins(p), floor((p / usual - 1) * 100 + 0.5), ns:Coins(usual))
+        end
+        if type(entry) == "table" and entry.listed == 0 then
+            return format(ns:Tr("No buyer at %s: nobody else lists it either, so buyers are few. A vendor pays %s."), ns:Coins(p), ns:Coins(vendor))
+        end
+        return format(ns:Tr("No buyer at %s in %d hours: the lowest seen is %s."), ns:Coins(p), tonumber(post.hours) or 24, low and ns:Coins(low) or ns:Tr("unknown"))
+    end
+    if low then return format(ns:Tr("Not posted through the posting helper; the lowest seen is %s."), ns:Coins(low)) end
+    return ns:Tr("No price seen for it here: search for it once to know why.")
+end
+
+-- What you posted, by item, at this auction house: { [id] = { price, day, hours, qty } }.
+function ns.GoldPosts(create)
+    local root = ns.root
+    local key = ns.PriceHouseKey and ns.PriceHouseKey()
+    if type(root) ~= "table" or type(key) ~= "string" then return nil end
+    if type(root.goldPosts) ~= "table" then
+        if not create then return nil end
+        root.goldPosts = {}
+    end
+    local h = root.goldPosts[key]
+    if type(h) ~= "table" then
+        if not create then return nil end
+        h = {}
+        root.goldPosts[key] = h
+    end
+    return h
+end
+-- Note a post (the newest for an item wins). Keeps POSTS_CAP items, the oldest go first. True when kept.
+function ns.GoldPostNote(posts, id, price, hours, qty, today)
+    if type(posts) ~= "table" or not Num(id) or not Num(price) or price <= 0 then return false end
+    posts[id] = { price = floor(price), day = today or ns.Today(), hours = Num(hours) or 24, qty = Num(qty) or 1 }
+    local n, oldest, oldDay = 0, nil, nil
+    for k, p in pairs(posts) do
+        n = n + 1
+        local d = type(p) == "table" and tonumber(p.day) or 0
+        if not oldDay or d < oldDay then oldest, oldDay = k, d end
+    end
+    if n > POSTS_CAP and oldest then posts[oldest] = nil end
+    return true
+end
+
+------------------------------------------------------------------------------------------
+-- The panel beside the auction house (with "Auction house helper")
+------------------------------------------------------------------------------------------
+local function Ask(obj, method, ...)
+    if type(obj) ~= "table" or type(obj[method]) ~= "function" then return nil end
+    local ok, v = pcall(obj[method], obj, ...)
+    if not ok or Secret(v) then return nil end
+    return v
+end
+local function ItemID(sf)
+    local loc = Ask(sf, "GetItem")
+    if type(loc) ~= "table" or not (C_Item and C_Item.GetItemID) then return nil, nil end
+    local ok, id = pcall(C_Item.GetItemID, loc)
+    if not ok or Secret(id) or type(id) ~= "number" then return nil, nil end
+    return id, loc
+end
+local function Have(id)
+    local ok, n = pcall(C_Item.GetItemCount, id, false)
+    return (ok and Num(n)) or 0
+end
+local function Deposit(commodity, id, loc, duration, quantity)
+    local A = C_AuctionHouse
+    if type(A) ~= "table" or quantity <= 0 then return nil end
+    local ok, v
+    if commodity and type(A.CalculateCommodityDeposit) == "function" then ok, v = pcall(A.CalculateCommodityDeposit, id, duration, quantity)
+    elseif not commodity and type(A.CalculateItemDeposit) == "function" then ok, v = pcall(A.CalculateItemDeposit, loc, duration, quantity) end
+    return ok and Num(v) or nil
+end
+-- The plan for what is on a sell page now: plan, id (or nil, why).
+function ns.GoldPostPlanFor(sf, commodity)
+    local id, loc = ItemID(sf)
+    if not id then return nil, "no item" end
+    local vendor = tonumber((select(11, ns:GetItemInfo(id)))) or 0
+    local price, source = nil, nil
+    if ns.OtherAddonPrice then price, source = ns.OtherAddonPrice(id) end
+    local o = { entry = ns.PriceEntry(id), today = ns.Today(), vendor = vendor, have = Have(id), other = price and { price = price, source = source } or nil }
+    local plan, why = ns.GoldPostPlan(o)
+    if not plan then return nil, why, id end
+    o.deposit = Deposit(commodity, id, loc, plan.duration, plan.quantity)
+    if o.deposit then plan = ns.GoldPostPlan(o) end
+    return plan, nil, id
+end
+
+ns:NewModule("auctionHelper", function()
+    local panel, rows, fill
+    local current = { key = nil }                 -- (the sell page and item shown)
+    local lastState                               -- (what the sell page held at the last look: noted when the game says a listing was made)
+    local function SellPage()
+        local ahf = _G.AuctionHouseFrame
+        if type(ahf) ~= "table" then return nil end
+        for _, key in ipairs({ "CommoditiesSellFrame", "ItemSellFrame" }) do
+            local sf = ahf[key]
+            if type(sf) == "table" and sf.IsVisible and ns.Yes(Ask(sf, "IsVisible")) then return sf, key == "CommoditiesSellFrame" end
+        end
+        return nil
+    end
+    local function Line(i)
+        local fs = rows[i]
+        if not fs then
+            fs = ns:NewText(panel, 11, "LEFT")
+            fs:SetWidth(256)
+            fs:SetWordWrap(true)
+            ns:Paint(fs, "SetTextColor", "text")
+            rows[i] = fs
+        end
+        return fs
+    end
+    local function Build()
+        if panel then return panel end
+        local ahf = _G.AuctionHouseFrame
+        if type(ahf) ~= "table" then return nil end
+        panel = CreateFrame("Frame", "FantasyGlassUIPostHelper", ahf, ns.template)
+        panel:SetSize(280, 120)
+        panel:SetBackdrop(ns.BACKDROP)
+        ns:Paint(panel, "SetBackdropColor", "window", 0.95)
+        ns:Paint(panel, "SetBackdropBorderColor", "@border", 1)
+        panel:EnableMouse(true)
+        panel.title = ns:NewText(panel, 13, "LEFT", true)
+        panel.title:SetPoint("TOPLEFT", 12, -10)
+        panel.title:SetText(ns:Tr("Posting helper"))
+        ns:Paint(panel.title, "SetTextColor", "@accent")
+        rows = {}
+        fill = ns:CreateButton(panel, "Fill in price", 110, 20, function()
+            local sf = SellPage()
+            if sf and current.plan and ns.AuctionSetSellPrice then
+                if not ns.AuctionSetSellPrice(sf, current.plan.price) then ns:Print("This auction house's sell page could not be filled in.") end
+            end
+        end)
+        fill:SetPoint("BOTTOMLEFT", 12, 10)
+        ns:ButtonTip(fill, "Put the suggested price on the sell page. How many and how long you choose on the game's page, and posting is your click on its Post button.")
+        panel:Hide()
+        return panel
+    end
+    local function Place()
+        panel:ClearAllPoints()
+        local gp = ns.goldPanel
+        if type(gp) == "table" and ns.Yes(Ask(gp, "IsShown")) then panel:SetPoint("TOPLEFT", gp, "BOTTOMLEFT", 0, -6)
+        else panel:SetPoint("TOPLEFT", _G.AuctionHouseFrame, "TOPRIGHT", 6, 0) end
+    end
+    local function Draw(plan, why, id)
+        local texts = {}
+        local name = id and ns:GetItemInfo(id)
+        if type(name) == "string" and not Secret(name) then texts[#texts + 1] = name end
+        if not plan then
+            texts[#texts + 1] = ns:Tr("No price seen for it here: search for it once, or press Scan prices.")
+        else
+            local basis = plan.basis == "today" and ns:Tr("1c under today's lowest")
+                or plan.basis == "vendor" and ns:Tr("just over what a vendor pays")
+                or plan.basis == "other" and format(ns:Tr("from %s"), tostring(plan.source))
+                or format(ns:Tr("1c under the usual price (%d days)"), plan.usualDays or 0)
+            texts[#texts + 1] = format(ns:Tr("Price: %s each, %s"), ns:Coins(plan.price), basis)
+            if plan.keep > 0 then texts[#texts + 1] = format(ns:Tr("Post: %d now, keep %d"), plan.quantity, plan.keep)
+            else texts[#texts + 1] = format(ns:Tr("Post: all %d"), plan.quantity) end
+            texts[#texts + 1] = format(ns:Tr("Duration: %d hours"), plan.hours)
+            if plan.deposit then texts[#texts + 1] = format(ns:Tr("Deposit: %s"), ns:Coins(plan.deposit)) end
+            for _, t in ipairs(plan.notes) do texts[#texts + 1] = "|cff9aa4b4" .. t .. "|r" end
+            for _, t in ipairs(plan.warn) do texts[#texts + 1] = ns:SignalHex("bad") .. t .. "|r" end
+        end
+        local y = -34
+        for i, t in ipairs(texts) do
+            local fs = Line(i)
+            fs:ClearAllPoints()
+            fs:SetPoint("TOPLEFT", 12, y)
+            fs:SetText(t)
+            fs:Show()
+            local h = Num(Ask(fs, "GetStringHeight")) or 14
+            y = y - max(14, h) - 3
+        end
+        for i = #texts + 1, #rows do rows[i]:Hide() end
+        fill:SetShown(plan ~= nil)
+        panel:SetHeight(-y + (plan and 38 or 10))
+        current.drawn = texts
+    end
+    ns.postHelperTest = { Draw = function(plan, why, id) if not Build() then return nil end; current.plan = plan; Draw(plan, why, id); return current.drawn end }
+    local acc, since = 0, 0
+    local function Look(_, elapsed)
+        acc = acc + (tonumber(elapsed) or 0)
+        if acc < 0.25 then return end
+        since = since + acc
+        acc = 0
+        if since >= 5 then since, current.key = 0, nil end          -- (a scan or a search may have brought new prices)
+        local sf, commodity = SellPage()
+        local id = sf and ItemID(sf)
+        if not id then
+            if panel:IsShown() then panel:Hide() end
+            current.key, lastState = nil, nil
+            return
+        end
+        -- what the page holds now, for the note when the listing is made
+        local input = sf.PriceInput or sf.UnitPriceInput
+        lastState = { id = id, price = Num(Ask(input, "GetAmount")), duration = Num(Ask(sf, "GetDuration")),
+            qty = Num(Ask(sf, "GetQuantity")), at = GetTime() }
+        local key = tostring(id) .. (commodity and "c" or "i")
+        if key == current.key then return end
+        current.key = key
+        local plan, why = ns.GoldPostPlanFor(sf, commodity)
+        current.plan = plan
+        Place()
+        panel:Show()
+        Draw(plan, why, id)
+    end
+    local driver = CreateFrame("Frame")
+    driver:Hide()
+    driver:SetScript("OnUpdate", ns:Guard("Posting helper", Look))
+    local ev = CreateFrame("Frame")
+    for _, e in ipairs({ "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED", "AUCTION_HOUSE_AUCTION_CREATED" }) do pcall(ev.RegisterEvent, ev, e) end
+    ev:SetScript("OnEvent", ns:Guard("Posting helper", function(_, event)
+        if event == "AUCTION_HOUSE_SHOW" then
+            if Build() then current.key = nil; driver:Show() end
+        elseif event == "AUCTION_HOUSE_CLOSED" then
+            driver:Hide()
+            if panel then panel:Hide() end
+            current.key, lastState = nil, nil
+        elseif event == "AUCTION_HOUSE_AUCTION_CREATED" then
+            local s = lastState
+            if s and s.price and GetTime() - (s.at or 0) < 5 then
+                ns.GoldPostNote(ns.GoldPosts(true), s.id, s.price, ns.POST_HOURS[s.duration or 0] or 24, s.qty, ns.Today())
+            end
+            current.key = nil                                       -- (the page is cleared: look again)
+        end
+    end))
+end)
