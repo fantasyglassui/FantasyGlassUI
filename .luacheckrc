@@ -222,6 +222,7 @@ read_globals = {
     "GetGuildInfo",
     "GetGuildRosterInfo",
     "GetInboxHeaderInfo",
+    "GetInboxItem",
     "GetInboxNumItems",
     "GetInstanceInfo",
     "GetInventoryItemDurability",
