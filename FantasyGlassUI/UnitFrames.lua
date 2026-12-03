@@ -632,6 +632,9 @@ local function ScMorePlace(f, S, mirror)
         s.pvpRing = ScTex(f.textLayer, "OVERLAY", 3, SC .. "ring", "@scRing", 1)
         s.pvp = ScMoreTex(f.textLayer, "OVERLAY", 4, "swords")
         s.pvpBack:Hide(); s.pvpRing:Hide()
+        -- (14.5) the crown, the level plate and the swords start hidden: before the first look at the unit (or with
+        -- the badges off) an empty plate showed behind the frame's own level, like a shield
+        for _, t in ipairs({ s.crown, s.plate, s.plateRim, s.pvp }) do t:Hide() end
     end
     local out = mirror and 1 or -1
     local big = f.scCollar and (S * ns.STARCUT_ART.collar) or S
@@ -690,7 +693,12 @@ end
 -- the crown, the level and the PvP badge: looked at again with the rest of what the frame says
 local function ScExtras(f)
     local s, p = f.scParts, f.portrait
-    if not (s and s.crown and p and p.scSize) then return end
+    if not (s and s.crown and p and p.scSize) then
+        if s and s.crown then                                    -- (14.5) nothing to show: nothing left showing
+            for _, t in ipairs({ s.crown, s.plate, s.plateRim, s.lvl, s.pvpBack, s.pvpRing, s.pvp }) do t:Hide() end
+        end
+        return
+    end
     local u = f.unit
     local on = ns.StarcutFrames(f) and p:IsShown() and f.showcase ~= true and ns.Yes(UnitExists(u))
     local class = on and UnitClassification and UnitClassification(u)
