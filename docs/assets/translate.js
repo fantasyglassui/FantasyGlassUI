@@ -44,7 +44,7 @@
     $("tr-same").addEventListener("change", search);
     if ($("tr-new")) $("tr-new").addEventListener("change", search);
     $("tr-more").addEventListener("click", function () { draw(true); });
-    document.querySelectorAll("[data-lang]").forEach(function (b) {
+    document.querySelectorAll(".tr-sum button[data-lang]").forEach(function (b) {      // (14.5: buttons only; <html> has data-lang too, and any click there emptied the language)
       b.addEventListener("click", function () { $("tr-lang").value = b.getAttribute("data-lang"); load(); $("look").scrollIntoView(); $("tr-q").focus(); });
     });
     load();
