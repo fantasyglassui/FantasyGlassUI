@@ -87,6 +87,7 @@ ns.defaults = {
     runLog           = true,        -- dungeon and raid runs: times, kills, wipes, deaths, loot; /fgui runs (11.14)
     farming          = true,        -- farming sessions: /fgui farm, gold and item value an hour (11.13)
     goldAuctionPanel = true,        -- gold ideas beside the auction house (the gold folder loads when it opens: Folders.lua)
+    goldLedger       = true,        -- (14.5) where your gold went: a ledger by day and kind; /fgui ledger (GoldLedger.lua)
     threatMeter      = true,        -- who has how much threat on your target, in a group (11.13)
     accent           = "AZURE",
     theme            = "SMOKE",
@@ -3638,6 +3639,7 @@ ns.helpLines = {
     { "/fgui goldfav [item]", "an item on or off your auction favorites (shift-click it in); alone: the list with the last scan's prices" },
     { "/fgui sellplan", "what you could sell, to look over first; at a vendor it sells only what you tick" },
     { "/fgui pricesource", "whose price shows first in tooltips for each kind of item: your scans, Auctionator or TSM" },
+    { "/fgui ledger", "where your gold went: repairs, training, auction fees, purchases and income, by day" },
     { "/fgui theme why", "why the theme in use is on (a holiday, a rule, the place, this character or your choice), and what follows it" },
     { "/fgui windowtheme bags <theme>", "the bag window (or quests: the quest log) in another theme of your family; off: your theme again" },
     { "/fgui bubblezone", "no chat bubbles in the place you stand (again to stop; a name: that place; \"list\": the list)" },
@@ -3797,6 +3799,7 @@ ns.toolCommands = {
     goldfav = function(t) ns:GoldFavCommand(t) end,                 -- (14.5)
     sellplan = function() ns:ShowSellPlan() end,                    -- (14.5)
     pricesource = function() ns:ShowPriceSources() end,             -- (14.5)
+    ledger = function() ns:ShowLedger() end,                                    -- (14.5)
     windowtheme = function(t) ns:WindowThemeCommand(t) end,         -- (14.0) ThemeAccentRoles.lua
     bubblezone = function(t) ns:BubbleZoneCommand(t) end,           -- (14.0) ChatBubbles.lua
     themerules = function() ns:ThemeRulesCommand() end,           -- (14.0) ThemeRules.lua

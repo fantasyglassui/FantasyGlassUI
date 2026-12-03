@@ -179,6 +179,9 @@ function ns:ShowGold()
         lines[#lines + 1] = { left = "" }
         lines[#lines + 1] = { left = ns:Tr("Copy as CSV text"), action = true, click = function() ns:ShowGoldCSV() end }
     end
+    if ns.ShowLedger then                                     -- (14.5) the ledger, by kind and day
+        table.insert(lines, 1, { left = ns:AccentHex() .. ns:Tr("Where your gold went") .. "|r", right = "/fgui ledger", click = function() ns:ShowLedger() end })
+    end
     return ns:ShowList("Gold", "Gold history", lines, "Your gold at the end of each day you played this character.", 420, 380)
 end
 

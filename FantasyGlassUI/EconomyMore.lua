@@ -444,6 +444,14 @@ end)
 -- ns.MoneySource) can take your own names, and the history copies out as CSV text.
 ------------------------------------------------------------------------------------------
 ns.GOLD_CATEGORIES = { "Vendors and repairs", "Auction house", "Mail", "Trade", "Training", "Flights", "Quests", "Loot", "Other" }
+-- Every category there is: the session's and the ledger's kinds (GoldLedger.lua), once each.
+function ns.GoldCategoryList()
+    local out, seen = {}, {}
+    for _, list in ipairs({ ns.GOLD_CATEGORIES, type(ns.LEDGER_KINDS) == "table" and ns.LEDGER_KINDS or {} }) do
+        for _, c in ipairs(list) do if type(c) == "string" and not seen[c] then seen[c] = true; out[#out + 1] = c end end
+    end
+    return out
+end
 function ns.GoldCategoryName(source)
     local t = type(ns.root) == "table" and ns.root.goldCategoryNames
     local own = type(t) == "table" and Str(t[source])
@@ -456,7 +464,7 @@ function ns.GoldRenameCategory(text)
     local from, to = text:match("^%s*(.-)%s*=%s*(.-)%s*$")
     if not from or from == "" then return nil, "usage" end
     local low, found = from:lower(), nil
-    for _, c in ipairs(ns.GOLD_CATEGORIES) do
+    for _, c in ipairs(ns.GoldCategoryList()) do
         if c:lower() == low or ns:Tr(c):lower() == low or ns.GoldCategoryName(c):lower() == low then found = c end
     end
     if not found then return nil, "unknown" end
@@ -469,7 +477,7 @@ function ns:GoldNameCommand(text)
     text = ns.Trim(text or "")
     if text == "" then
         local names = {}
-        for _, c in ipairs(ns.GOLD_CATEGORIES) do names[#names + 1] = ns.GoldCategoryName(c) end
+        for _, c in ipairs(ns.GoldCategoryList()) do names[#names + 1] = ns.GoldCategoryName(c) end
         ns:Print("Gold categories: %s. Rename one: /fgui goldname <category> = <new name>.", table.concat(names, ", "))
         return
     end
@@ -487,8 +495,9 @@ local function Field(v)
     if v:find('[",\r\n]') then v = '"' .. v:gsub('"', '""') .. '"' end
     return v
 end
-ns.goldCSVParts = ns.goldCSVParts or {}                      -- (more blocks for the CSV: functions returning lines; another part's ledger can add one)
--- The gold history as CSV text: every character's gold each day, then this session by category.
+local function DateText(d) local s = tostring(d); return s:sub(1, 4) .. "-" .. s:sub(5, 6) .. "-" .. s:sub(7, 8) end
+-- The gold history as CSV text: every character's gold each day, then the ledger (GoldLedger.lua: each day's
+-- gold in and out by kind, every character), then this session by category.
 function ns.GoldCSV(root, session)
     root = root or ns.root
     session = session or ns.sessionMoney
@@ -506,8 +515,35 @@ function ns.GoldCSV(root, session)
         for _, d in ipairs(list) do
             local s = tostring(d)
             local g = days[d]
-            lines[#lines + 1] = table.concat({ Field(key), s:sub(1, 4) .. "-" .. s:sub(5, 6) .. "-" .. s:sub(7, 8), tostring(g), prev and tostring(g - prev) or "" }, ",")
+            lines[#lines + 1] = table.concat({ Field(key), DateText(s), tostring(g), prev and tostring(g - prev) or "" }, ",")
             prev = g
+        end
+    end
+    local ledger = type(root) == "table" and type(root.goldLedger) == "table" and root.goldLedger or {}
+    local rows = {}
+    for key, days in pairs(ledger) do
+        if type(key) == "string" and type(days) == "table" then
+            for d, kinds in pairs(days) do
+                if Num(d) and type(kinds) == "table" then
+                    for kind, t in pairs(kinds) do
+                        if type(kind) == "string" and type(t) == "table" then
+                            rows[#rows + 1] = { key, d, kind, Num(t.e) or 0, Num(t.s) or 0 }
+                        end
+                    end
+                end
+            end
+        end
+    end
+    if #rows > 0 then
+        table.sort(rows, function(a, b)
+            if a[1] ~= b[1] then return a[1] < b[1] end
+            if a[2] ~= b[2] then return a[2] < b[2] end
+            return a[3] < b[3]
+        end)
+        lines[#lines + 1] = ""
+        lines[#lines + 1] = "ledger_character,date,kind,earned_copper,spent_copper"
+        for _, r in ipairs(rows) do
+            lines[#lines + 1] = table.concat({ Field(r[1]), DateText(r[2]), Field(ns.GoldCategoryName(r[3])), tostring(r[4]), tostring(r[5]) }, ",")
         end
     end
     local cats = {}
@@ -521,13 +557,6 @@ function ns.GoldCSV(root, session)
             if type(s) == "table" then
                 lines[#lines + 1] = table.concat({ Field(ns.GoldCategoryName(c)), tostring(Num(s.earned) or 0), tostring(Num(s.spent) or 0) }, ",")
             end
-        end
-    end
-    for _, part in ipairs(ns.goldCSVParts) do
-        local ok, more = pcall(part)
-        if ok and type(more) == "table" and #more > 0 then
-            lines[#lines + 1] = ""
-            for _, l in ipairs(more) do if type(l) == "string" then lines[#lines + 1] = l end end
         end
     end
     return table.concat(lines, "\n")

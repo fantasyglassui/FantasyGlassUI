@@ -133,7 +133,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui windowtheme bags <theme>` | The bag window (or `quests`: the quest log) in another theme of your family; `off`: your theme again |
 | `/fgui bubblemute <name>`, `/fgui heard` | Hide one player's chat bubbles (chat stays); the last 20 lines said nearby |
 | `/fgui goldname [category = name]` | The gold history's categories (Vendors and repairs, Auction house...) in your own words; alone: the list |
-| `/fgui goldcsv` | Your gold history (every character, day by day, and this session by category) as CSV text to copy; also the last line of `/fgui gold` |
+| `/fgui goldcsv` | Your gold history (every character day by day, the ledger by kind, and this session) as CSV text to copy; also the last line of `/fgui gold` |
 | `/fgui goldfav [item]` | An item on or off your auction favorites (shift-click it in); alone: the list with the last scan's prices |
 | `/fgui sellplan` | What you could sell, ticked or not, to look over first; at a vendor it sells only what you tick (also the Sell plan button beside the vendor) |
 | `/fgui pricesource` | Whose price shows first in tooltips for each kind of item: your own scans, Auctionator or TSM (click one to change it) |
@@ -165,6 +165,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui equipbest` | Put on every upgrade in your bags (higher item level, already bound to you) |
 | `/fgui sort` | Sort your bags in the order of your bag sections (again to stop) |
 | `/fgui ah` | What in your bags is worth more at the auction house than at a vendor |
+| `/fgui ledger` | Where your gold went: repairs, training, auction fees, purchases and income, by day |
 | `/fgui send <name> layout` | Send your layout (or profile, or theme) to another player who has the add-on |
 | `/fgui pack` | Your whole UI (profile, layout, theme, bars, mail rules) in one string to share |
 | `/fgui website` | The add-on's website, to copy: every theme, switch and command, and a theme maker |
