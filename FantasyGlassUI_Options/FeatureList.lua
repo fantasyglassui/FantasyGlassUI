@@ -33,6 +33,7 @@ local groups = {
         { "starcutBadges",  "Level and PvP badges on the diamonds" },
         { "starcutThreatRing", "Threat light round the diamonds" },
         { "raidFrames",     "Raid frames" },
+        { "raidHealerMode", "Raid frames: healer mode" },     -- (14.5)
         { "powerText",      "Resource % on frames & nameplates" },
         { "healthNumbers",  "Health as numbers, not %" },
         { "powerNumbers",   "Mana & resources as numbers, not %" },
@@ -49,6 +50,8 @@ local groups = {
         { "plateQuest",     "Nameplates: quest marks" },
         { "plateExtras",    "Nameplate casts & debuffs" },
         { "plateHealth",    "Nameplate health text" },
+        { "plateHealthPlate", "Nameplate health text on a dark plate" },     -- (14.5)
+        { "plateCastImportant", "Nameplate casts: important spells only" },     -- (14.5)
     } },
     { "Action bars", {
         { "actionBars",     "Action bars" },
@@ -76,6 +79,7 @@ local groups = {
         { "lootBook",       "Loot browser: what bosses drop" },
         { "lootBossTip",    "Boss tooltips: what it drops for me" },
         { "threatMeter",    "Threat meter (in groups)" },
+        { "threatCompact",  "Threat meter: compact while I tank" },     -- (14.5)
         { "farming",        "Farming sessions (/fgui farm)" },
         { "runLog",         "Run log: dungeon and raid times (/fgui runs)" },
         { "groupLoot",      "Whose upgrade: boss drops in a group" },
@@ -88,9 +92,11 @@ local groups = {
         { "raidTools",      "Raid tools panel" },
         { "hideRaidManager", "Hide the game's raid manager" },
         { "groupCDs",       "Group cooldowns panel" },
+        { "groupCDsByTime", "Group cooldowns: by time left" },     -- (14.5)
         { "kickRotation",   "Interrupt rotation" },
         { "bossNotes",      "Boss notes" },
         { "deathRecap",     "Death recap" },
+        { "wipeReview",     "Wipe review (/fgui wipe)" },     -- (14.5)
         { "buffCoverage",   "Raid frames: mark missing buffs I can give" },
         { "enemyCDs",       "Enemy trinket, interrupt and dispel cooldowns" },
         { "mountButtons",   "Mount and pet buttons" },
@@ -101,8 +107,11 @@ local groups = {
         { "auraFilter",     "Buff filter & my debuffs rimmed" },
         { "focusCastAlert", "Focus cast alert" },
         { "executeLine",    "Execute line on the target" },
+        { "executeClass",   "Execute line: my class's own share" },     -- (14.5)
         { "locAlert",       "Loss-of-control alert" },
         { "bossTimer",      "Boss and dungeon timer" },
+        { "pullTimerBar",   "Pull countdown as a timer bar" },     -- (14.5)
+        { "pullCheck",      "Before the pull: missing food, flask or oil" },     -- (14.5)
         { "quickKeys",      "Keys for my best potion and food" },
         { "travelBar",      "Travel bar" },
         { "homeKey",        "Home key (best way home)" },
@@ -273,6 +282,7 @@ local groups = {
         { "friendColors",   "Friends list in class colors" },
         { "playerNotes",    "Notes on players" },
         { "readyReport", "Ready-check report" },
+        { "readySummary",   "Ready check in one line" },     -- (14.5)
         { "recentMates",    "Remember recent group mates" },
         { "groupNotices",   "Group join and leave notices" },
         { "rollTracker",    "Roll tracker" },
@@ -583,6 +593,17 @@ local DESC = {
     auraFilter    = "Leaves buffs you choose out of your own buff row (/fgui hidebuff and the buff's name), and gives your own debuffs on other units a rim in the accent color.",
     focusCastAlert = "A sound and a line in the middle of the screen when an enemy you have as your focus starts a cast.",
     executeLine   = "A thin line on the target's health bar at a percentage you choose, 20 unless you change it with /fgui execute.",
+    -- (14.5) combat and groups
+    executeClass  = "The execute line sits where your class's execute ability starts to work, read from the ability's own description in the game (Execute, Hammer of Wrath, Kill Shot...). A class without one keeps the percentage you chose. /fgui execute 30 picks your own number and switches this off; /fgui execute class switches it back on.",
+    raidHealerMode = "While you heal (your role in the group, or Healer in the Role HUD when the group gives none), the raid cells are a quarter wider and a third taller, and only the healers' cells keep a mana bar, a little thicker, so each healer's mana is easy to find. The size changes between fights.",
+    threatCompact = "While you tank, the threat meter drops your own row (you hold the target) and shows three slim rows of who comes next, under a small Next heading.",
+    groupCDsByTime = "The group cooldowns panel is one list by time left: ready ones first, then the soonest, whatever the kind. Off, they are grouped by kind.",
+    readySummary  = "When a ready check ends, one line in your chat says how it went: all ready, or who was not ready and who gave no answer. Only you see it.",
+    pullCheck     = "When a pull countdown starts in a group, outside a fight, a line in the middle of the screen if you have no food buff, no flask or elixir, or nothing on your weapon. Nothing shows when all is well.",
+    pullTimerBar  = "A pull countdown, the leader's or your own, also shows as a bar among your timers, in the theme, where you placed the timers in move mode. The game's own big numbers stay.",
+    plateHealthPlate = "Under Starcut, the health text on each nameplate sits on a small dark plate, so it reads on a bar of any color. It used to come with Marks on nameplates; now it has its own switch.",
+    plateCastImportant = "Enemy cast bars on nameplates show only for the spells the game counts as important (the big ones to interrupt or avoid). Where the game cannot say, every cast shows.",
+    wipeReview    = "When a boss fight ends without the kill, one line in chat says so, and /fgui wipe shows what went wrong, from what your own frames saw: who fell first and when (a tank or a healer), many falling at once, who was still standing, and what killed you.",
     locAlert      = "A large icon with a countdown while you are stunned, silenced, feared or otherwise not in control. Place it in move mode.",
     bossTimer     = "A small panel with the time on the current boss and the time since you entered the dungeon or raid. When a boss dies you are told the time and your best, from the run log (/fgui runs), so the two always agree.",
     loginLine     = "The one line in chat when you log in, with the version. Off: Fantasy Glass UI only speaks up in chat when something needs you (a new version, a problem).",
@@ -757,6 +778,7 @@ local NO_PRESET = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildR
                     chatSpam = true, bossShot = true, barTexture = true, rounded = true, autoQuest = true,       -- look options and anything that acts for you
                     themeDetails = true, secondAccent = true, headerLift = true, modalTint = true, tipHeader = true,     -- (14.0) the Look presets' switches (Calm, Rich, Showcase)
                     glassWorldTint = true, headingCaps = true, themeRaidLock = true,     -- (14.0)
+                    plateCastImportant = true,     -- (14.5: a choice to show less, never a preset's)
                     bubbleHideRaid = true, bubbleHideCity = true, bubbleHideCombat = true,     -- (14.0 polish: hide switches; Everything never hides bubbles)
                     bubbleMotion = true, bubbleShapes = true, bubbleMood = true, bubbleThreads = true, bubbleEmoteIcons = true, bubbleOwnBar = true, bubblePortraits = true,
                     barHotkeys = true, barMacroNames = true, barButtonStates = true, barReadyFlash = true, barTextPlates = true, ufForecast = true, quietErrors = true, snapPanels = true, chatNameSound = true,
@@ -826,6 +848,8 @@ local NEEDS = {
     questRewards = "questTracker", bubbleNames = "chatBubbles", bubbleMotion = "chatBubbles", bubbleNameGlow = "chatBubbles", bubbleQuietRepeats = "chatBubbles", bubbleBossBig = "chatBubbles", bubbleKeywords = "chatBubbles", bubbleCalls = "chatBubbles", bubbleLetters = "chatBubbles", bubbleMarkers = "chatBubbles", bubbleFriends = "chatBubbles", bubbleLanguage = "chatBubbles", bubbleOwnBar = "chatBubbles", bubbleShapes = "chatBubbles", bubbleEmoteIcons = "chatBubbles", bubbleTarget = "chatBubbles", bubbleSound = "chatBubbles", bubbleRepeatCount = "chatBubbles", bubbleClassName = "chatBubbles", bubbleEmoteSoft = "chatBubbles", bubbleIgnored = "chatBubbles", bubbleHideRaid = "chatBubbles", bubbleHideCity = "chatBubbles", bubbleMood = "chatBubbles", bubbleFold = "chatBubbles", bubbleQuest = "chatBubbles", bubbleThreads = "chatBubbles", bubblePortraits = "chatBubbles", bubbleShorthand = "chatBubbles", bubbleParty = "chatBubbles", bubbleClicks = "chatBubbles", bubbleGroupNotes = "chatBubbles", bubbleWhisperPeek = "chatBubbles", bubbleMyEmotes = "chatBubbles", bubbleChimes = "chatBubbles", bubbleRoleplay = "chatBubbles", bubbleVendorQuiet = "chatBubbles", bubbleOutline = "chatBubbles", bubbleSpeak = "chatBubbles", ufThemeBars = "unitFrames", chatButtons = "chat", starcutFramesOnly = "unitFrames", starcutOrnaments = "unitFrames", starcutMotion = "unitFrames", starcutGems = "unitFrames", starcutFacetLight = "unitFrames", starcutRaceArt = "unitFrames", starcutBadges = "unitFrames", starcutThreatRing = "unitFrames", starcutGlowAccent = "unitFrames", starcutCalmFights = "unitFrames", starcutControls = "unitFrames", starcutMinimap = "minimap", starcutAuras = "unitFrames", frameBadges = "unitFrames", plateMarks = "nameplates",
     bagSecMine = "bagWindow", bagSecUpgrades = "bagWindow", bagSecSets = "bagWindow", bagSecBoE = "bagWindow",
     starcutGemsMore = "starcutMinimap",
+    executeClass = "executeLine", raidHealerMode = "raidFrames", threatCompact = "threatMeter", groupCDsByTime = "groupCDs",     -- (14.5)
+    plateHealthPlate = "nameplates", plateCastImportant = "plateExtras",
     bagSecMats = "bagWindow", bagSecConsumables = "bagWindow", bagSecRecipes = "bagWindow",
 }
 ns.featureNeeds = NEEDS
@@ -989,6 +1013,7 @@ local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRan
                   tweakCamera = true, tweakErrorVoice = true, tweakBgSound = true, tweakScreenshot = true,
                   tweakAutoLoot = true, tweakLootMouse = true, tweakSelfCast = true, tweakPlateRange = true, tweakPlateStack = true, tweakPlateTarget = true, tweakPlateDim = true, tweakCameraFollow = true, tweakWeather = true, tweakBgFps = true, tweakTutorials = true, tweakProfanity = true, tweakMusic = true, tweakAmbience = true, tweakDeathGrey = true, tweakGlow = true,
                   meterAuto = true, whisperInviteAll = true, minimapPlanner = true, minimapGold = true, goldAuctionPanel = true, chatButtons = true,
+                  plateHealthPlate = true, plateCastImportant = true, groupCDsByTime = true, threatCompact = true, executeClass = true, pullTimerBar = true,     -- (14.5)
                   glassWorldTint = true, headingCaps = true, themeRaidLock = true }     -- (14.0)
 ns.featureInstant = INSTANT
 function ns:ApplyInstant()                                   -- redraw whatever those switches show

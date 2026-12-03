@@ -50,6 +50,13 @@ function ns:RaidGameSetting(name, value)
     return ok
 end
 
+-- (14.5) The letter for what removes a debuff (M, C, P, D), for color-blind players; "!" when the game keeps it to itself.
+ns.DISPEL_LETTER = { Magic = "M", Curse = "C", Poison = "P", Disease = "D" }
+function ns.DispelLetter(kind)
+    if Secret(kind) or type(kind) ~= "string" then return "!" end
+    return ns.DISPEL_LETTER[kind] or "!"
+end
+
 local READY = {
     ready    = "Interface\\RaidFrame\\ReadyCheck-Ready",
     notready = "Interface\\RaidFrame\\ReadyCheck-NotReady",
@@ -90,10 +97,43 @@ local function UpdateIncoming(b)
 end
 
 
+-- (14.5) Healer mode (raidHealerMode): while you heal, the cells are a quarter wider and a third taller, and only
+-- the healers' cells keep a mana bar (a little thicker), so each healer's mana is easy to find. You heal when the
+-- group says so, or, with no role from the group, when your Role HUD role is Healer.
+function ns.RaidRoleOf(unit)
+    local ok, role = pcall(UnitGroupRolesAssigned, unit)
+    if not ok or Secret(role) or type(role) ~= "string" then return nil end
+    return role
+end
+function ns.RaidHealerModeOn()
+    if not (ns.db and ns.db.raidHealerMode) then return false end
+    local mine = ns.RaidRoleOf("player")
+    if mine == "HEALER" then return true end
+    if mine == nil or mine == "NONE" then return ns.db.role == "HEALER" end
+    return false
+end
+function ns.RaidCellSize(w, h, healer)
+    w, h = tonumber(w) or CELL_W, tonumber(h) or CELL_H
+    if healer then return math.floor(w * 1.25 + 0.5), math.floor(h * 1.3 + 0.5) end
+    return w, h
+end
+-- Does this cell show a power bar, and how thick? (healer mode: healers only)
+function ns.RaidPowerShown(healerMode, role)
+    if not healerMode then return true, 3 end
+    if role == "HEALER" then return true, 4 end
+    return false, 3
+end
+
 local function UpdatePower(b)
     local u = b.unit
+    local show, thick = ns.RaidPowerShown(ns.RaidHealerModeOn(), ns.RaidRoleOf(u))
+    b.power:SetShown(show)
+    b.power:SetHeight(thick)
+    if not show then return end
     local ptype, token = UnitPowerType(u)
-    local c = PowerBarColor and (PowerBarColor[token] or PowerBarColor[ptype])
+    if Secret(ptype) then ptype = nil end                    -- (14.5: hidden kinds are no keys to look up)
+    if Secret(token) then token = nil end
+    local c = PowerBarColor and ((token and PowerBarColor[token]) or (ptype and PowerBarColor[ptype]))
     if c and c.r then b.power:SetStatusBarColor(c.r, c.g, c.b) else b.power:SetStatusBarColor(0.25, 0.5, 1) end
     pcall(function()
         b.power:SetMinMaxValues(0, UnitPowerMax(u))
@@ -105,8 +145,9 @@ local function UpdateInfo(b)
     local u = b.unit
     local r, g, bl = ns:ClassColor(u)
     b.health:SetStatusBarColor(r or 0.3, g or 0.75, bl or 0.35)
-    b.name:SetText(UnitName(u) or "")
+    b.name:SetText(ns.NameOr(UnitName(u), ""))             -- (14.5: a hidden name is never tested)
     local role = UnitGroupRolesAssigned and UnitGroupRolesAssigned(u)
+    if Secret(role) then role = nil end
     if role == "TANK" then b.role:SetText("|cff4d99ff" .. ns.RoleLetter("TANK") .. "|r")
     elseif role == "HEALER" then b.role:SetText("|cff4dff80" .. ns.RoleLetter("HEALER") .. "|r")
     else b.role:SetText("") end
@@ -139,7 +180,11 @@ local function UpdateDebuffs(b)
     local mine = d.dispel and get(b.unit, 1, "HARMFUL|RAID") or nil
     if mine then
         b.dispel:Show()
-        if ns.db.colorblind then b.dispelMark:Show() else b.dispelMark:Hide() end      -- "!" as well as the outline
+        if ns.db.colorblind then                             -- "!" as well as the outline; (14.5) the kind's letter where known
+            b.dispelMark:SetText(ns.DispelLetter(mine.dispelName))
+            b.dispelMark:SetTextColor(ns:DebuffColor(mine.dispelName))
+            b.dispelMark:Show()
+        else b.dispelMark:Hide() end
     else
         b.dispel:Hide()
         b.dispelMark:Hide()
@@ -188,6 +233,7 @@ end
 
 local function UpdateReady(b)
     local s = GetReadyCheckStatus and GetReadyCheckStatus(b.unit)
+    if Secret(s) then s = nil end                            -- (14.5: a hidden answer is no key to look up)
     if s and READY[s] then
         b.ready:SetTexture(READY[s])
         b.ready:Show()
@@ -195,6 +241,30 @@ local function UpdateReady(b)
         b.ready:Hide()
     end
     if ns.FrameBadgeRefresh then ns.FrameBadgeRefresh(b) end   -- (14.0: the ready check in a diamond instead)
+end
+
+-- (14.5) Out of range, more clearly: as well as fading, the health bar is washed gray, so a far player's bar no
+-- longer reads as a full, healthy one. The game sets the wash itself when it hides the answer in a fight.
+ns.RANGE_WASH = 0.6
+function ns.RangeWashAlpha(inRange, checked)
+    if Secret(inRange) or Secret(checked) then return nil end
+    return (checked and not inRange) and ns.RANGE_WASH or 0
+end
+-- owner: the frame (it keeps the wash); bar: its health bar. off = true takes the wash away.
+function ns.RangeWash(owner, bar, inRange, checked, off)
+    if type(owner) ~= "table" or type(bar) ~= "table" or not bar.CreateTexture then return nil end
+    local w = rawget(owner, "rangeWash")
+    if off then if w then w:SetAlpha(0) end; return 0 end
+    if not w then
+        w = bar:CreateTexture(nil, "ARTWORK", nil, 6)
+        w:SetAllPoints(bar); w:SetTexture(ns.FLAT); w:SetVertexColor(0.30, 0.30, 0.33, 1); w:SetAlpha(0)
+        owner.rangeWash = w
+        if type(bar.scAlso) == "table" then table.insert(bar.scAlso, w) end     -- (cut with the bar under Starcut)
+    end
+    local a = ns.RangeWashAlpha(inRange, checked)
+    if a then w:SetAlpha(a); return a end
+    if not (w.SetAlphaFromBoolean and pcall(w.SetAlphaFromBoolean, w, inRange, 0, ns.RANGE_WASH)) then w:SetAlpha(0) end
+    return true
 end
 
 local function UpdateRange(b)
@@ -208,6 +278,7 @@ local function UpdateRange(b)
     else
         b:SetAlpha(1)
     end
+    pcall(ns.RangeWash, b, b.health, inRange, checked)
 end
 
 local function UpdateAll(b)
@@ -486,7 +557,7 @@ ns:NewModule("raidFrames", function()
         return
     end
     ns.raidMode = "ours"
-    CELL_W, CELL_H = ns.db.raidW, ns.db.raidH
+    CELL_W, CELL_H = ns.RaidCellSize(ns.db.raidW, ns.db.raidH, ns.RaidHealerModeOn())      -- (14.5: healer mode)
     -- plain anchor we can drag and scale; the secure header hangs off it
     local anchor = CreateFrame("Frame", "FantasyGlassUIRaidAnchor", UIParent)
     anchor:SetSize((CELL_W + GAP) * 8, (CELL_H + GAP) * 5)
@@ -629,7 +700,7 @@ ns:NewModule("raidFrames", function()
             ns:Print("Raid frame size will apply after combat or a /reload.")
             return
         end
-        CELL_W, CELL_H = ns.db.raidW, ns.db.raidH
+        CELL_W, CELL_H = ns.RaidCellSize(ns.db.raidW, ns.db.raidH, ns.RaidHealerModeOn())   -- (14.5: healer mode)
         anchor:SetSize((CELL_W + GAP) * 8, (CELL_H + GAP) * 5)
         header:SetAttribute("cellWidth", CELL_W)
         header:SetAttribute("cellHeight", CELL_H)
@@ -640,4 +711,21 @@ ns:NewModule("raidFrames", function()
         for i, b in ipairs(samples) do PlaceSample(i, b) end
     end
     ns.PlaceRaidSamples = function() for i, b in ipairs(samples) do PlaceSample(i, b) end end
+
+    -- (14.5) healer mode: the cells take their size again when your role changes (between fights), and the mana
+    -- bars follow each player's role
+    local healerWas = ns.RaidHealerModeOn()
+    function ns.RaidHealerModeCheck()
+        for _, b in ipairs(cells) do if b.unit and not b.suiSample then pcall(UpdatePower, b) end end
+        local now = ns.RaidHealerModeOn()
+        if now == healerWas then return false end
+        if InCombatLockdown() then ns.raidHealerPending = true; return false end
+        ns.raidHealerPending = nil
+        healerWas = now
+        ns:ResizeRaid()
+        return true
+    end
+    local hw = CreateFrame("Frame")
+    for _, e in ipairs({ "PLAYER_ROLES_ASSIGNED", "GROUP_ROSTER_UPDATE", "PLAYER_REGEN_ENABLED" }) do pcall(hw.RegisterEvent, hw, e) end
+    hw:SetScript("OnEvent", ns:Guard("Raid frames", function() ns.RaidHealerModeCheck() end))
 end)

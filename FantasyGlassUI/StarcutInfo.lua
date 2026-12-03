@@ -786,10 +786,12 @@ local function Range(f)
     local unit = f.unit
     if not ns.FrameBadgesOn() or type(unit) ~= "string" or rawget(f, "showcase") == true or ns.previewing then
         if st.faded then st.faded = nil; f:SetAlpha(1) end
+        if ns.RangeWash then pcall(ns.RangeWash, f, f.health, nil, nil, true) end     -- (14.5)
         return
     end
     local ok, inRange, checked = pcall(UnitInRange, unit)
     if not ok then return end
+    if ns.RangeWash then pcall(ns.RangeWash, f, f.health, inRange, checked) end     -- (14.5: and the bar washed gray)
     local a = ns.RangeAlpha(inRange, checked)
     if a then
         if a ~= 1 or st.faded then f:SetAlpha(a); st.faded = a ~= 1 or nil end

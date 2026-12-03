@@ -159,6 +159,7 @@ Arena.lua
 Upgrades.lua
 AltSetup.lua
 Raid.lua
+WipeReview.lua
 Safety.lua
 Data.lua
 Auction.lua

@@ -361,11 +361,21 @@ function ns:SendBossNote(name)
     ns:Print("Sending your note for %s to the group.", mine.name)
     return #parts
 end
+-- (14.5) A note from someone else is words only: every "|" is written out as itself, so it cannot carry a link,
+-- a picture, a color or anything else the game would draw from an escape code; control characters other than the
+-- line break go, and it is cut to the length a note of your own can have (1000 letters; 60 for a name).
+function ns.BossNoteSafe(text, max)
+    if type(text) ~= "string" or Secret(text) then return nil end
+    text = text:gsub("[%z\1-\9\11-\31\127]", ""):sub(1, max or 1000)
+    return (text:gsub("|", "||"))
+end
 -- A note from the group's leader, put back together: kept beside yours.
 function ns:ReceiveBossNote(from, whole)
-    if type(whole) ~= "string" then return false end
+    if type(whole) ~= "string" or Secret(whole) then return false end
     whole = whole:gsub("~n~", "\n")
     local name, text = whole:match("^([^\n]+)\n(.*)$")
+    name, text = ns.BossNoteSafe(name, 60), ns.BossNoteSafe(text)
+    from = ns.BossNoteSafe(type(from) == "string" and from or "?", 60) or "?"
     local key = ns.BossKey(name)
     if not key or not text or text == "" then return false end
     local _, sent = NoteStore()
@@ -427,7 +437,7 @@ ns:NewModule("bossNotes", function()
             shownFor = nil
             if panel and panel.Hide then panel:Hide() end
         elseif event == "CHAT_MSG_ADDON" then
-            if Secret(a) or Secret(b) or a ~= "FGUI" or type(b) ~= "string" then return end
+            if Secret(a) or Secret(b) or Secret(d) or a ~= "FGUI" or type(b) ~= "string" then return end
             local id, i, n, piece = b:match("^BN:(%w+):(%d+):(%d+):(.*)$")
             if not id then return end
             local from = ns.GroupShortName and ns.GroupShortName(d) or d
@@ -485,10 +495,71 @@ function ns.DeathRecapLines(list, deathAt, within)
     end
     return out
 end
+-- (14.5) The last five hits with who or what dealt them, from the game's own death recap (C_DeathRecap), where the
+-- client keeps one. Newest first. A name, spell or amount the game hides is shown as it is or left out, never tested.
+-- events: the game's list; each { timestamp, sourceName, spellName, spellId, amount, school, critical, event }.
+ns.RECAP_HITS = 5
+function ns.DeathRecapHits(events, keep)
+    keep = keep or ns.RECAP_HITS
+    local list = {}
+    local ordered = true
+    for _, e in ipairs(type(events) == "table" and events or {}) do
+        if type(e) == "table" and (Secret(e.amount) or type(e.amount) == "number") then
+            if Secret(e.timestamp) or type(e.timestamp) ~= "number" then ordered = false end
+            list[#list + 1] = e
+        end
+    end
+    if ordered then table.sort(list, function(a, b) return a.timestamp > b.timestamp end) end      -- (newest first)
+    local newest = list[1] and (not Secret(list[1].timestamp)) and tonumber(list[1].timestamp) or nil
+    local out = {}
+    for i = 1, math.min(keep, #list) do
+        local e = list[i]
+        local source = (type(e.sourceName) == "string" and not Secret(e.sourceName) and e.sourceName ~= "") and e.sourceName or nil
+        local spell = (type(e.spellName) == "string" and not Secret(e.spellName) and e.spellName ~= "") and e.spellName or nil
+        if not spell and not Secret(e.event) and e.event == "SWING_DAMAGE" then spell = (type(_G.MELEE) == "string" and _G.MELEE) or "Melee" end
+        local ago = (newest and not Secret(e.timestamp) and type(e.timestamp) == "number") and math.max(0, newest - e.timestamp) or nil
+        out[#out + 1] = { source = source, spell = spell, amount = e.amount, ago = ago, crit = ns.Is(e.critical, true),
+                          school = ns.DamageSchool(e.school), spellId = (not Secret(e.spellId) and type(e.spellId) == "number") and e.spellId or nil }
+    end
+    return out
+end
+-- The game's recap of your last death, or nil where the client keeps none.
+function ns.DeathRecapFromGame()
+    local R = C_DeathRecap
+    if type(R) ~= "table" or type(R.GetRecapEvents) ~= "function" then return nil end
+    if type(R.HasRecapEvents) == "function" then
+        local ok, has = pcall(R.HasRecapEvents)
+        if ok and not Secret(has) and has == false then return nil end
+    end
+    local ok, events = pcall(R.GetRecapEvents)
+    if not ok or type(events) ~= "table" then return nil end
+    local hits = ns.DeathRecapHits(events)
+    return #hits > 0 and hits or nil
+end
+local function HitLines(hits)
+    local lines = { { left = ns:AccentHex() .. format(ns:Tr("The last %d hits, with what dealt them"), #hits) .. "|r" } }
+    for i, h in ipairs(hits) do
+        local what = h.spell or ns:Tr("Hit")
+        if h.source then what = format(ns:Tr("%s from %s"), what, h.source) end
+        local when = h.ago and (DIM .. format("-%.1fs", h.ago) .. "|r  ") or ""
+        local tag = (i == 1) and ("  |cffffd100" .. ns:Tr("killing blow") .. "|r") or ""
+        local line = { left = when .. what .. (h.school and (" (" .. h.school .. ")") or "") .. (h.crit and (" |cffffd100" .. ns:Tr("critical") .. "|r") or "") .. tag,
+                       color = { 1, 0.8, 0.75 } }
+        if Secret(h.amount) then line.secretRight, line.hasSecret = h.amount, true
+        elseif type(h.amount) == "number" and h.amount > 0 then
+            line.right = (type(BreakUpLargeNumbers) == "function" and BreakUpLargeNumbers(h.amount)) or tostring(h.amount)
+        end
+        lines[#lines + 1] = line
+    end
+    lines[#lines + 1] = { left = " " }
+    return lines
+end
 function ns:ShowDeathRecap()
     local d = recap.last
     if not d then ns:Print("Nothing to show yet: you have not died this session."); return false end
     local lines = {}
+    if type(d.hits) == "table" and #d.hits > 0 then for _, l in ipairs(HitLines(d.hits)) do lines[#lines + 1] = l end end
+    local top = #lines + 1                                            -- (where your own frame's list begins)
     for _, e in ipairs(d.events) do
         local when = format("-%.1fs", math.max(0, d.at - e.t))
         local label = DIM .. when .. "|r  " .. ns:Tr(e.kind) .. (e.school and (" (" .. e.school .. ")") or "") .. (e.crit and (" |cffffd100" .. ns:Tr("critical") .. "|r") or "")
@@ -499,7 +570,8 @@ function ns:ShowDeathRecap()
         end
         lines[#lines + 1] = line
     end
-    if #lines == 0 then lines[1] = { left = ns:Tr("Nothing hit you in the last few seconds.") }
+    if #d.events == 0 then
+        if top == 1 then lines[#lines + 1] = { left = ns:Tr("Nothing hit you in the last few seconds.") } end
     else
         local taken, first = 0, nil                                  -- (on top: what it all came to; hidden amounts are left out)
         for _, e in ipairs(d.events) do
@@ -507,10 +579,10 @@ function ns:ShowDeathRecap()
         end
         if taken > 0 then
             local n = (type(BreakUpLargeNumbers) == "function" and BreakUpLargeNumbers(taken)) or tostring(taken)
-            table.insert(lines, 1, { left = ns:AccentHex() .. format(ns:Tr("Damage taken in the last %.1f seconds"), math.max(0, d.at - first)) .. "|r", right = n })
+            table.insert(lines, top, { left = ns:AccentHex() .. format(ns:Tr("Damage taken in the last %.1f seconds"), math.max(0, d.at - first)) .. "|r", right = n })
         end
     end
-    ns:ShowList("DeathRecap", "What happened", lines, "Your last moments, oldest first.", 340, math.min(420, 80 + #lines * 18))
+    ns:ShowList("DeathRecap", "What happened", lines, "Your last moments, oldest first.", (d.hits and 420) or 340, math.min(460, 80 + #lines * 18))
     return #d.events
 end
 ns:NewModule("deathRecap", function()
@@ -524,7 +596,109 @@ ns:NewModule("deathRecap", function()
             local now = GetTime()
             recap.last = { at = now, events = ns.DeathRecapLines(recap.list, now) }
             recap.list = {}
+            local d = recap.last
+            ns:After(0.5, function()                                  -- (14.5: the game's recap, with who hit you, once it is written)
+                local ok, hits = pcall(ns.DeathRecapFromGame)
+                if ok and hits and recap.last == d then d.hits = hits end
+            end)
             ns:Print("You died. |cffffff00/fgui death|r shows what hit you.")
         end
+    end))
+end)
+
+------------------------------------------------------------------------------------------
+-- (14.5) Ready check in one line: when a ready check ends, one line in chat (yours only) says how it went:
+-- "Ready check: all 5 ready." or "Ready check: 3 of 5 ready. Not ready: Bram. No answer: Ilsa." The answers are
+-- the game's own (READY_CHECK_CONFIRM); whoever started it counts as ready. Nothing is sent to anyone.
+------------------------------------------------------------------------------------------
+-- entries: { { name, status = "ready" | "notready" | nil (no answer) } } -> the line
+function ns.ReadySummaryLine(entries)
+    local ready, notReady, none = 0, {}, {}
+    for _, e in ipairs(type(entries) == "table" and entries or {}) do
+        if e.status == "ready" then ready = ready + 1
+        elseif e.status == "notready" then notReady[#notReady + 1] = tostring(e.name)
+        else none[#none + 1] = tostring(e.name) end
+    end
+    local total = ready + #notReady + #none
+    if total == 0 then return nil end
+    if ready == total then return format(ns:Tr("Ready check: all %d ready."), total) end
+    local line = format(ns:Tr("Ready check: %d of %d ready."), ready, total)
+    table.sort(notReady); table.sort(none)
+    if #notReady > 0 then line = line .. " " .. format(ns:Tr("Not ready: %s."), table.concat(notReady, ", ")) end
+    if #none > 0 then line = line .. " " .. format(ns:Tr("No answer: %s."), table.concat(none, ", ")) end
+    return line
+end
+local function PlainName(unit)
+    local ok, name = pcall(UnitName, unit)
+    if ok and type(name) == "string" and not Secret(name) and name ~= "" then return name end
+    return nil
+end
+ns:NewModule("readySummary", function()
+    local answers, running = {}, false
+    local ev = CreateFrame("Frame")
+    for _, e in ipairs({ "READY_CHECK", "READY_CHECK_CONFIRM", "READY_CHECK_FINISHED" }) do pcall(ev.RegisterEvent, ev, e) end
+    ev:SetScript("OnEvent", ns:Guard("Ready check summary", function(_, event, a, b)
+        if event == "READY_CHECK" then
+            answers, running = {}, true
+            if type(a) == "string" and not Secret(a) then answers[(a:gsub("%-.*$", ""))] = "ready" end     -- (who started it)
+        elseif event == "READY_CHECK_CONFIRM" then
+            if not running or type(a) ~= "string" or Secret(a) or Secret(b) then return end
+            local name = PlainName(a)
+            if name then answers[name] = b and "ready" or "notready" end
+        elseif running then
+            running = false
+            if not ns.Yes(IsInGroup and IsInGroup()) then return end
+            local entries = {}
+            local me = PlainName("player")
+            if me then entries[1] = { name = me, status = answers[me] or "ready" } end      -- (your own answer, or you asked)
+            for _, m in ipairs(ns:GroupMembers()) do
+                local short = m.name:gsub("%-.*$", "")
+                local status = answers[short]
+                if not status and m.unit and GetReadyCheckStatus then             -- (the game may still hold it)
+                    local ok, s = pcall(GetReadyCheckStatus, m.unit)
+                    if ok and not Secret(s) and (s == "ready" or s == "notready") then status = s end
+                end
+                entries[#entries + 1] = { name = short, status = (m.online and status) or (not m.online and "notready") or nil }
+            end
+            local line = ns.ReadySummaryLine(entries)
+            if line then ns:PrintRaw(line) end
+            ns.readySummaryLast = line
+        end
+    end))
+end)
+
+------------------------------------------------------------------------------------------
+-- (14.5) Before the pull: when a pull countdown starts (yours or the leader's), outside a fight, a line in the
+-- middle of the screen if you have no food buff, no flask or elixir, or nothing on your weapon. Only in a group,
+-- and quiet when all is well. The same checks as /fgui ready me.
+------------------------------------------------------------------------------------------
+ns.PULL_CHECKS = { "Food", "Flask or elixir", "Weapon oil, stone or imbue" }
+-- From /fgui ready me's checks: the labels of those missing (ok == false; one that could not be read is no news).
+function ns.PullMissing(lines)
+    local want, out = {}, {}
+    for _, k in ipairs(ns.PULL_CHECKS) do want[k] = true end
+    for _, l in ipairs(type(lines) == "table" and lines or {}) do
+        if want[l.label] and l.ok == false then out[#out + 1] = l.label end
+    end
+    return out
+end
+function ns:PullCheck()
+    if ns.Yes(InCombatLockdown and InCombatLockdown()) then return nil end
+    local ok, facts = pcall(ns.ReadyMeFacts, ns)
+    if not ok or type(facts) ~= "table" then return nil end
+    local missing = ns.PullMissing(ns.ReadyMeLines(facts))
+    if #missing == 0 then return missing end
+    for i, w in ipairs(missing) do missing[i] = ns:Tr(w) end
+    local r, g, b = ns:Signal("warn")
+    ns:Flash(format(ns:Tr("Before the pull, missing: %s"), table.concat(missing, ", ")), r, g, b)
+    return missing
+end
+ns:NewModule("pullCheck", function()
+    local ev = CreateFrame("Frame")
+    pcall(ev.RegisterEvent, ev, "START_TIMER")
+    ev:SetScript("OnEvent", ns:Guard("Before the pull", function(_, _, timerType)
+        if not (ns.IsPullCountdown and ns.IsPullCountdown(timerType)) then return end
+        if not ns.Yes(IsInGroup and IsInGroup()) then return end
+        ns:PullCheck()
     end))
 end)

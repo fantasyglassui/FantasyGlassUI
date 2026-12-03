@@ -120,7 +120,8 @@ ns:NewModule("focusCastAlert", function()
         if event == "UNIT_SPELLCAST_START" and UnitCastingInfo then name = UnitCastingInfo("focus")
         elseif UnitChannelInfo then name = UnitChannelInfo("focus") end
         if PlaySound and SOUNDKIT then pcall(PlaySound, SOUNDKIT.RAID_WARNING or 8959, "Master") end
-        ns:Flash(ns:Tr("Focus") .. ": %s", 1, 0.45, 0.2, name ~= nil and name or "?")
+        if not Secret(name) and name == nil then name = "?" end          -- (14.5: a hidden name is handed on, never compared)
+        ns:Flash(ns:Tr("Focus") .. ": %s", 1, 0.45, 0.2, name)
         ns.focusCastCount = (ns.focusCastCount or 0) + 1
     end))
 end)
@@ -132,6 +133,62 @@ end)
 function ns.ExecuteWanted()
     return ns.Yes(UnitExists("target")) and ns.Yes(UnitCanAttack("player", "target")) and true or false
 end
+-- (14.5) At your class's own percentage (executeClass, on unless you choose a number with /fgui execute 30): the
+-- share is read from your execute ability's own description in the game ("... less than 20% health"), so it is right
+-- for this client, rank and language. A class with none, or a description without a number, keeps executePct.
+ns.EXECUTE_SPELLS = {
+    WARRIOR = { 5308 },          -- Execute
+    PALADIN = { 24275 },         -- Hammer of Wrath
+    HUNTER = { 53351 },          -- Kill Shot
+    WARLOCK = { 1120 },          -- Drain Soul (more damage below a share, where the game says so)
+    DEATHKNIGHT = { 130736 },    -- Soul Reaper
+}
+-- "... enemies that have less than 20% health" -> 20 (the number before "%" nearest the word for health, or the only one)
+function ns.ExecutePctFromText(text)
+    if type(text) ~= "string" or Secret(text) then return nil end
+    local found
+    for n in text:gmatch("(%d+)%s*%%") do
+        n = tonumber(n)
+        if n and n >= 1 and n <= 99 then
+            if found and found ~= n then return nil end         -- (two different numbers: no telling which)
+            found = n
+        end
+    end
+    return found
+end
+-- The share for a class from its known spells: known(id) says whether you have it, describe(id) gives its words.
+function ns.ExecuteClassPct(class, known, describe)
+    for _, id in ipairs(type(class) == "string" and ns.EXECUTE_SPELLS[class] or {}) do
+        if known(id) then
+            local pct = ns.ExecutePctFromText(describe(id))
+            if pct then return pct, id end
+        end
+    end
+    return nil
+end
+local classPct                                                -- (worked out once, again when your spells change)
+local function Knows(id)
+    for _, fn in ipairs({ C_SpellBook and C_SpellBook.IsSpellKnown, C_SpellBook and C_SpellBook.IsSpellInSpellBook }) do
+        if type(fn) == "function" then local ok, v = pcall(fn, id); if ok and v == true then return true end end
+    end
+    return false
+end
+local function Describe(id)
+    if not (C_Spell and C_Spell.GetSpellDescription) then return nil end
+    local ok, d = pcall(C_Spell.GetSpellDescription, id)
+    return ok and d or nil
+end
+function ns.ExecutePct()
+    local own = math.max(1, math.min(99, math.floor(tonumber(ns.db and ns.db.executePct) or 20)))
+    if not (ns.db and ns.db.executeClass ~= false) then return own end
+    if classPct == nil then
+        local ok, _, class = pcall(UnitClass, "player")
+        local pct = ok and not Secret(class) and ns.ExecuteClassPct(class, Knows, Describe) or nil
+        classPct = pct or false
+    end
+    return classPct or own
+end
+function ns.ExecutePctForget() classPct = nil end
 -- How far along a bar this wide the tick sits.
 function ns.ExecuteOffset(width, percent)
     percent = math.max(1, math.min(99, tonumber(percent) or 20))
@@ -152,7 +209,7 @@ ns:NewModule("executeLine", function()
         if not ns.ExecuteWanted() then tick:Hide(); ns.executeState = "on, hidden (the target is not an enemy)"; return false end
         local w = bar:GetWidth()
         if type(w) ~= "number" or Secret(w) or w <= 0 then return false end
-        local x, pct = ns.ExecuteOffset(w, ns.db.executePct)
+        local x, pct = ns.ExecuteOffset(w, ns.ExecutePct())
         tick:ClearAllPoints()
         tick:SetPoint("TOP", bar, "TOPLEFT", x, 0)
         tick:SetPoint("BOTTOM", bar, "BOTTOMLEFT", x, 0)
@@ -164,21 +221,47 @@ ns:NewModule("executeLine", function()
     ns:Every(2, "Execute line", function() pcall(Place) end)
     local ev = CreateFrame("Frame")
     ev:RegisterEvent("PLAYER_TARGET_CHANGED")
-    ev:SetScript("OnEvent", ns:Guard("Reminders events", function() pcall(Place) end))
+    pcall(ev.RegisterEvent, ev, "SPELLS_CHANGED")
+    ev:SetScript("OnEvent", ns:Guard("Reminders events", function(_, event)
+        if event == "SPELLS_CHANGED" then ns.ExecutePctForget() end
+        pcall(Place)
+    end))
 end)
 function ns:ExecuteCommand(text)
-    local n = tonumber((tostring(text or ""):gsub("%%", "")))
+    local word = ns.Trim(tostring(text or "")):lower()
+    local n = tonumber((word:gsub("%%", "")))
     if n and n >= 1 and n <= 99 then
         ns.db.executePct = math.floor(n)
+        ns.db.executeClass = false                           -- (14.5: a number of your own is kept, whatever the class)
+        if ns.executeTest then pcall(ns.executeTest.Place) end
+    elseif word == "class" then
+        ns.db.executeClass = true
+        ns.ExecutePctForget()
         if ns.executeTest then pcall(ns.executeTest.Place) end
     end
-    ns:Print("The execute line is at %d%% of the target's health.", tonumber(ns.db.executePct) or 20)
+    if ns.db.executeClass ~= false then
+        ns:Print("The execute line is at %d%% of the target's health, from your class's execute ability where it has one.", ns.ExecutePct())
+    else
+        ns:Print("The execute line is at %d%% of the target's health.", ns.ExecutePct())
+    end
     if not ns.db.executeLine then ns:Print("It is switched off: see \"Execute line on the target\" in Combat › Alerts and warnings.") end
 end
 
 ------------------------------------------------------------------------------------------
 -- Loss-of-control alert: a large icon and a countdown while you are stunned, silenced, feared...
+-- (14.5) The time left is in the theme's lettering (its number face) under the icon, in the theme's "bad" color
+-- with the rim, both following a theme change. Where the game hides the times, its own countdown numbers stay.
 ------------------------------------------------------------------------------------------
+function ns.LocTimeLeft(start, duration, now)
+    if Secret(start) or Secret(duration) or type(start) ~= "number" or type(duration) ~= "number" or type(now) ~= "number" then return nil end
+    if duration <= 0 then return nil end
+    return math.max(0, start + duration - now)
+end
+function ns.LocTimeText(left)
+    if type(left) ~= "number" then return "" end
+    if left < 10 then return format("%.1f", left) end
+    return format("%d", math.floor(left + 0.5))
+end
 ns:NewModule("locAlert", function()
     local L = C_LossOfControl
     local Read = type(L) == "table" and L.GetActiveLossOfControlData
@@ -197,14 +280,26 @@ ns:NewModule("locAlert", function()
     if okC and cd then cd:SetAllPoints(); if cd.SetHideCountdownNumbers then cd:SetHideCountdownNumbers(false) end; f.cd = cd end
     f.text = ns:NewText(f, 14, "CENTER")
     f.text:SetPoint("TOP", f, "BOTTOM", 0, -4)
-    f.text:SetTextColor(ns:Signal("bad"))
-    ns:AddBorder(f, 0.85, 0.18, 0.18, 1)
+    f.time = ns:NewText(f, 16, "CENTER", true)                 -- (14.5) the time left, in the theme's lettering
+    f.time:SetPoint("TOP", f.text, "BOTTOM", 0, -2)
+    ns:NumberFont(f.time)
+    local border = ns:AddBorder(f, 0.85, 0.18, 0.18, 1)
+    local function Colors()
+        f.text:SetTextColor(ns:Signal("bad"))
+        f.time:SetTextColor(ns:Signal("bad"))
+        if type(border) == "table" and border.SetBackdropBorderColor then local r, g, b = ns:Signal("bad"); border:SetBackdropBorderColor(r, g, b, 1) end
+    end
+    Colors()
+    ns:OnTheme(Colors)
     f:Hide()
 
     local function Update()
-        if ns.moving then f.tex:SetTexture("Interface\\Icons\\Spell_Frost_Stun"); f.text:SetText(ns:Tr("Stunned")); f:Show(); return true end
+        if ns.moving then f.tex:SetTexture("Interface\\Icons\\Spell_Frost_Stun"); f.text:SetText(ns:Tr("Stunned")); f.time:SetText("3.0"); f:Show(); return true end
         local ok, data = pcall(Read, 1)
         if not (ok and type(data) == "table") then f:Hide(); return false end
+        local left = ns.LocTimeLeft(data.startTime, data.duration, GetTime())
+        f.time:SetText(ns.LocTimeText(left))
+        if f.cd and f.cd.SetHideCountdownNumbers then pcall(f.cd.SetHideCountdownNumbers, f.cd, left ~= nil) end   -- (ours, or the game's)
         if not ns.Yes(f:IsShown()) and ns.SpeakEvent then
             local said = (type(data.displayText) == "string" and not Secret(data.displayText)) and data.displayText or ns:Tr("Lost control")
             ns:SpeakEvent("loc", said)
@@ -223,7 +318,7 @@ ns:NewModule("locAlert", function()
     for _, e in ipairs({ "LOSS_OF_CONTROL_ADDED", "LOSS_OF_CONTROL_UPDATE", "PLAYER_ENTERING_WORLD" }) do pcall(ev.RegisterEvent, ev, e) end
     ev:SetScript("OnEvent", ns:Guard("Loss of control", function() Update() end))
     -- while it shows: gone as soon as control is back, and the sample put away after move mode
-    ns:Every(0.5, "Loss of control", function() if f:IsShown() then pcall(Update) end end)
+    ns:Every(0.1, "Loss of control", function() if f:IsShown() then pcall(Update) end end)    -- (14.5: the time ticks in tenths)
     local entry = ns:RegisterMovable(f, "lossOfControl", "Loss of control")
     if type(entry) == "table" then entry.offPage = true end        -- (scaled from its own right-click menu in move mode)
 end)

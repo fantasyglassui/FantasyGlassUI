@@ -92,6 +92,12 @@ local function Icons(parent, point, rel, x, y)
         ns:AddBorder(b, 0, 0, 0, 1)
         local okC, cd = pcall(CreateFrame, "Cooldown", nil, b, "CooldownFrameTemplate")
         if okC and cd then cd:SetAllPoints(); b.cd = cd end
+        -- (14.5) under Starcut: cut corners and a rim in the accent, the sweep faceted and the time on a small plate
+        -- under the icon (the game's own countdown numbers, moved there); plain squares otherwise
+        if ns.StarcutAura then
+            ns:StarcutAura(b, { icon = b.tex, cooldown = b.cd, frames = true, numbers = true, timeSize = 9 })
+            if ns.StarcutAuraRim then ns.StarcutAuraRim(b, "@accent") end
+        end
         b:SetAlpha(0)
         row.icons[i] = b
     end
@@ -104,6 +110,7 @@ local function Draw(row, line, now)
         if l then
             b.tex:SetTexture(l.icon)
             if b.tex.SetDesaturated then b.tex:SetDesaturated(l.left > 0) end
+            if ns.StarcutAuraSet then ns.StarcutAuraSet(b, l.left > 0, false, false, false) end     -- (14.5: the time plate while it counts)
             if b.cd then
                 if l.left > 0 and rawget(b, "suiEnds") ~= l.ends then
                     local def = l.id and ns.EnemyCDFor(l.id)

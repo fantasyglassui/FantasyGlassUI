@@ -37488,6 +37488,250 @@ try("14.0: Tools › Commands: the directory in the settings window, favorites f
     if not ok then error(err) end
 end)
 try("Delayed calls", function() runTimers(); fireEvent("PLAYER_ENTERING_WORLD"); runTimers() end)
+try("14.5: combat helpers: dispel colors by color vision, low health by role, cast lock marks, hidden names, range wash, healer mode", function()
+    local hidden = setmetatable({ __secret = true }, secretmt)
+    local keep = { cb = ns.db.colorblind, cv = ns.db.colorVision, healer = ns.db.raidHealerMode, role = ns.db.role }
+    local realRole = env.UnitGroupRolesAssigned
+    local ok, err = pcall(function()
+        -- 157: dispel colors and letters
+        for _, v in ipairs(ns.COLOR_VISIONS) do
+            local seen = {}
+            for _, kind in ipairs({ "Magic", "Curse", "Poison", "Disease" }) do
+                local r, g, b = ns.DispelVisionColor(kind, v)
+                if type(r) ~= "number" then error("no " .. kind .. " color for " .. v) end
+                local key = ("%.2f/%.2f/%.2f"):format(r, g, b)
+                if seen[key] then error(v .. ": two kinds share a color") end
+                seen[key] = true
+            end
+        end
+        if ns.DispelVisionColor(hidden, "redgreen") or ns.DispelVisionColor("Magic", nil) then error("hidden kinds and no vision give nothing") end
+        ns.db.colorblind, ns.db.colorVision = true, "redgreen"
+        local r, g, b = ns:DebuffColor("Poison")
+        if math.abs(r - 0.94) > 1e-6 or math.abs(g - 0.89) > 1e-6 then error("color-blind poison should be the safe yellow") end
+        local hr = ns:DebuffColor(hidden)
+        if type(hr) ~= "number" then error("a hidden kind still gets a color") end
+        ns.db.colorblind = false
+        if ns.DispelLetter("Magic") ~= "M" or ns.DispelLetter("Disease") ~= "D" or ns.DispelLetter(hidden) ~= "!" or ns.DispelLetter(nil) ~= "!" then error("dispel letters") end
+        -- 174: low health tuned by role
+        if ns.LowHealthTint(0.45) ~= 0 or ns.LowHealthTint(0.45, "TANK") <= 0 then error("a tank's wash starts sooner") end
+        if ns.LowHealthTint(0.45, "HEALER") ~= 0 or ns.LowHealthTint(0.6, "TANK") ~= 0 then error("healers keep the third; above a half no wash") end
+        env.UnitGroupRolesAssigned = function() return hidden end
+        ns.db.role = "TANK"
+        if ns.LowHealthRole("player") ~= "TANK" or ns.LowHealthRole("party1") ~= nil then error("a hidden role: yours from the Role HUD, others none") end
+        -- 171: cast lock marks
+        local a1, b1 = ns.CastLockAlphas(true)
+        local a2, b2 = ns.CastLockAlphas(false)
+        if a1 ~= 0.75 or b1 ~= 0 or a2 ~= 0 or b2 ~= 1 or ns.CastLockAlphas(hidden) ~= nil then error("cast lock alphas") end
+        -- 156: a hidden name is handed on, never tested
+        if ns.NameOr(hidden, "") ~= hidden or ns.NameOr(nil, "x") ~= "x" or ns.NameOr("Bo", "x") ~= "Bo" then error("NameOr") end
+        -- 175: the range wash
+        if ns.RangeWashAlpha(false, true) ~= ns.RANGE_WASH or ns.RangeWashAlpha(true, true) ~= 0 or ns.RangeWashAlpha(false, false) ~= 0 or ns.RangeWashAlpha(hidden, true) ~= nil then error("range wash alphas") end
+        local tex = { SetAllPoints = function() end, SetTexture = function() end, SetVertexColor = function() end,
+                      SetAlpha = function(self, a) self.a = a end, SetAlphaFromBoolean = function(self, v, t, f) self.fromBool = { t, f } end }
+        local bar = { CreateTexture = function() return tex end }
+        local owner = {}
+        if ns.RangeWash(owner, bar, false, true) ~= ns.RANGE_WASH or tex.a ~= ns.RANGE_WASH then error("out of range: washed") end
+        if ns.RangeWash(owner, bar, hidden, hidden) ~= true or not tex.fromBool or tex.fromBool[2] ~= ns.RANGE_WASH then error("hidden: the game sets the wash") end
+        ns.RangeWash(owner, bar, nil, nil, true)
+        if tex.a ~= 0 then error("off takes the wash away") end
+        -- 163: healer mode
+        local w, h = ns.RaidCellSize(80, 40, true)
+        if w ~= 100 or h ~= 52 or select(1, ns.RaidCellSize(80, 40, false)) ~= 80 then error("healer mode cell size") end
+        local s1, t1 = ns.RaidPowerShown(true, "HEALER")
+        local s2 = ns.RaidPowerShown(true, "DAMAGER")
+        local s3, t3 = ns.RaidPowerShown(false, "DAMAGER")
+        if not s1 or t1 ~= 4 or s2 or not s3 or t3 ~= 3 then error("mana bars in healer mode") end
+        ns.db.raidHealerMode = true
+        env.UnitGroupRolesAssigned = function() return "HEALER" end
+        if not ns.RaidHealerModeOn() then error("a healer in healer mode") end
+        env.UnitGroupRolesAssigned = function() return "NONE" end
+        ns.db.role = "HEALER"
+        if not ns.RaidHealerModeOn() then error("no group role: the Role HUD's") end
+        env.UnitGroupRolesAssigned = function() return "TANK" end
+        if ns.RaidHealerModeOn() then error("a tank is not in healer mode") end
+        ns.db.raidHealerMode = false
+        if ns.RaidHealerModeOn() then error("off is off") end
+    end)
+    env.UnitGroupRolesAssigned = realRole
+    ns.db.colorblind, ns.db.colorVision, ns.db.raidHealerMode, ns.db.role = keep.cb, keep.cv, keep.healer, keep.role
+    if not ok then error(err, 0) end
+end)
+try("14.5: nameplates: the health plate's own switch, important casts only (hidden answers set by the game)", function()
+    local hidden = setmetatable({ __secret = true }, secretmt)
+    local keep = { plate = ns.db.plateHealthPlate, imp = ns.db.plateCastImportant }
+    local realSpell = env.C_Spell
+    local ok, err = pcall(function()
+        if ns.defaults.plateHealthPlate ~= true or ns.defaults.plateCastImportant ~= false then error("defaults") end
+        ns.db.plateHealthPlate = false
+        if ns.PlateHealthPlateOn() then error("its own switch") end
+        ns.db.plateHealthPlate = true
+        if not ns.PlateHealthPlateOn() then error("on") end
+        local bar = { SetAlpha = function(self, a) self.a = a end, SetAlphaFromBoolean = function(self, v, t, f) self.fromBool = { t, f } end }
+        ns.db.plateCastImportant = false
+        if ns.PlateCastImportantAlpha(bar, 5) ~= 1 then error("off: every cast shows") end
+        ns.db.plateCastImportant = true
+        env.C_Spell = setmetatable({ IsSpellImportant = function(id) if id == 9 then return hidden end return id == 1 end }, { __index = realSpell })
+        if ns.PlateCastImportantAlpha(bar, 1) ~= 1 or ns.PlateCastImportantAlpha(bar, 2) ~= 0 or bar.a ~= 0 then error("important shows, the rest hides") end
+        if ns.PlateCastImportantAlpha(bar, 9) ~= true or not bar.fromBool or bar.fromBool[1] ~= 1 then error("a hidden answer: the game sets the alpha") end
+        ns.PlateCastImportantAlpha(bar, hidden)                -- (a hidden spell is never compared: no error)
+        env.C_Spell = setmetatable({ IsSpellImportant = false }, { __index = realSpell })
+        if ns.PlateCastImportantAlpha(bar, 2) ~= 1 then error("no answer from the game: shown") end
+    end)
+    env.C_Spell = realSpell
+    ns.db.plateHealthPlate, ns.db.plateCastImportant = keep.plate, keep.imp
+    if not ok then error(err, 0) end
+end)
+try("14.5: execute line by class, loss of control time, the still cooldown pulse, a tank's compact threat, cooldowns by time", function()
+    local hidden = setmetatable({ __secret = true }, secretmt)
+    local keep = { cls = ns.db.executeClass, pct = ns.db.executePct, compact = ns.db.threatCompact, role = ns.db.role }
+    local ok, err = pcall(function()
+        if ns.ExecutePctFromText("Attempt to finish off a wounded foe. Only usable on enemies that have less than 20% health.") ~= 20 then error("20 from Execute's words") end
+        if ns.ExecutePctFromText("Below 35 % health it deals more.") ~= 35 or ns.ExecutePctFromText("no number") ~= nil then error("percent words") end
+        if ns.ExecutePctFromText("10% or 25% health") ~= nil or ns.ExecutePctFromText(hidden) ~= nil then error("two numbers, or hidden words: no answer") end
+        local pct = ns.ExecuteClassPct("HUNTER", function(id) return id == 53351 end, function() return "Only usable on enemies with less than 25% health." end)
+        if pct ~= 25 or ns.ExecuteClassPct("MAGE", function() return true end, function() return "20%" end) ~= nil then error("a class's share") end
+        ns.db.executeClass, ns.db.executePct = false, 33
+        if ns.ExecutePct() ~= 33 then error("your own number when the class switch is off") end
+        ns:ExecuteCommand("class")
+        if ns.db.executeClass ~= true then error("/fgui execute class") end
+        ns:ExecuteCommand("30")
+        if ns.db.executeClass ~= false or ns.db.executePct ~= 30 then error("/fgui execute 30 keeps your own") end
+        -- 180
+        if ns.LocTimeLeft(100, 4, 101.5) ~= 2.5 or ns.LocTimeLeft(hidden, 4, 101) ~= nil or ns.LocTimeLeft(100, hidden, 101) ~= nil or ns.LocTimeLeft(100, 4, 200) ~= 0 then error("time left") end
+        if ns.LocTimeText(2.46) ~= "2.5" or ns.LocTimeText(12.4) ~= "12" or ns.LocTimeText(nil) ~= "" then error("time words") end
+        if ns.locTest then ns.locTest.Update() end
+        -- 178
+        local g, a = ns.PulseLook(ns.PULSE_STILL, false)
+        if g ~= 0 or a ~= 1 then error("reduce motion: a still icon at full strength") end
+        local g2, a2 = ns.PulseLook(ns.PULSE_TIME / 2, true)
+        if g2 <= 0 or a2 >= 1 or select(2, ns.PulseLook(0, true)) ~= 0 then error("motion: it swells and fades") end
+        if ns.PULSE_STILL <= ns.PULSE_TIME then error("the still icon stays a little longer") end
+        -- 162
+        local list = ns.ThreatCompactList({ { unit = "player", pct = 100 }, { unit = "party1", pct = 90 }, { unit = "party2", pct = 80 }, { unit = "party3", pct = 70 }, { unit = "party4", pct = 60 } })
+        if #list ~= 3 or list[1].unit ~= "party1" then error("compact: the next three, not you") end
+        ns.db.threatCompact = true
+        local wasRole = env.UnitGroupRolesAssigned
+        env.UnitGroupRolesAssigned = function() return "DAMAGER" end
+        local off = ns.ThreatCompactOn()
+        env.UnitGroupRolesAssigned = function() return "TANK" end
+        local on = ns.ThreatCompactOn()
+        env.UnitGroupRolesAssigned = wasRole
+        if off or not on then error("compact only while you tank") end
+        if ns.threatMeterTest then ns.threatMeterTest.Draw(list, true); ns.threatMeterTest.Draw(list, false) end
+        ns.db.threatCompact = false
+        -- 164
+        for key in pairs(ns.groupCDRoster) do ns.groupCDRoster[key] = nil end
+        ns.GroupCDHave("Ally", "DRUID", { 20484, 29166 }, 100)
+        ns.GroupCDHave("Rogue", "ROGUE", { 1766 }, 100)
+        ns.GroupCDUsed("Ally", "DRUID", 20484, 1800, 100)
+        ns.GroupCDUsed("Ally", "DRUID", 29166, 100, 100)
+        local byKind = ns.GroupCDLines(160, nil)
+        local byTime = ns.GroupCDLines(160, nil, true)
+        for key in pairs(ns.groupCDRoster) do ns.groupCDRoster[key] = nil end
+        if byKind[1].kind ~= "res" then error("by kind: the battle resurrection first") end
+        if byTime[1].left ~= 0 or byTime[2].left ~= 40 or byTime[3].left ~= 1740 then error("by time: ready, then the soonest") end
+    end)
+    ns.db.executeClass, ns.db.executePct, ns.db.threatCompact, ns.db.role = keep.cls, keep.pct, keep.compact, keep.role
+    if not ok then error(err, 0) end
+end)
+try("14.5: boss notes from others are words only; the death recap's last five hits with sources; ready check line; before the pull", function()
+    local hidden = setmetatable({ __secret = true }, secretmt)
+    local keepNotes, keepSent = ns.root.bossNotes, ns.root.bossNotesSent
+    local ok, err = pcall(function()
+        ns.root.bossNotes, ns.root.bossNotesSent = nil, nil
+        if ns.BossNoteSafe("|cffff0000Red|r |Hitem:1|h[x]|h") ~= "||cffff0000Red||r ||Hitem:1||h[x]||h" then error("escape codes are written out") end
+        if ns.BossNoteSafe(("a"):rep(2000)):len() ~= 1000 or ns.BossNoteSafe("a\1b\nc") ~= "ab\nc" or ns.BossNoteSafe(hidden) ~= nil then error("length, control letters, hidden") end
+        if not ns:ReceiveBossNote("Lead|r", "Onyxia~n~|TInterface\\Icons\\x:64|t move") then error("a sent note") end
+        local _, sent = ns:BossNote("Onyxia")
+        if not sent or sent.text ~= "||TInterface\\Icons\\x:64||t move" or sent.from ~= "Lead||r" then error("kept as words") end
+        if ns:ReceiveBossNote(hidden, hidden) then error("a hidden note is not taken") end
+        -- 161
+        local events = {
+            { timestamp = 10, sourceName = "Hogger", spellName = "Rend", amount = 100, school = 1 },
+            { timestamp = 14, sourceName = hidden, spellName = "Fireball", amount = hidden, school = 4, critical = true },
+            { timestamp = 12, sourceName = "Hogger", event = "SWING_DAMAGE", amount = 50 },
+            { timestamp = 11, sourceName = "Hogger", spellName = "Rend", amount = 30 },
+            { timestamp = 13, sourceName = "Imp", spellName = "Firebolt", amount = 70 },
+            { timestamp = 9, sourceName = "Hogger", spellName = "Rend", amount = 20 },
+            { timestamp = 8, sourceName = "Hogger", spellName = "Heal?" },
+        }
+        local hits = ns.DeathRecapHits(events)
+        if #hits ~= 5 then error("five hits, got " .. #hits) end
+        if hits[1].spell ~= "Fireball" or hits[1].source ~= nil or hits[1].amount ~= hidden or not hits[1].crit or hits[1].ago ~= 0 then error("newest first; a hidden name left out, a hidden amount kept as it is") end
+        if hits[2].source ~= "Imp" or hits[2].ago ~= 1 or hits[3].spell == nil then error("sources and swings") end
+        local mixed = ns.DeathRecapHits({ { timestamp = hidden, amount = 5 }, { timestamp = 3, amount = 6 } })
+        if #mixed ~= 2 or mixed[1].amount ~= 5 then error("hidden times: kept in the game's order") end
+        ns.deathRecap.last = { at = 12, events = {}, hits = hits }
+        if ns:ShowDeathRecap() ~= 0 then error("the recap window with the game's hits") end
+        ns.deathRecap.last = nil
+        -- 165
+        if ns.ReadySummaryLine({ { name = "A", status = "ready" }, { name = "B", status = "ready" } }) ~= "Ready check: all 2 ready." then error("all ready") end
+        local line = ns.ReadySummaryLine({ { name = "A", status = "ready" }, { name = "Cid", status = "notready" }, { name = "Bea" }, { name = "Al" } })
+        if line ~= "Ready check: 1 of 4 ready. Not ready: Cid. No answer: Al, Bea." then error("the line: " .. tostring(line)) end
+        if ns.ReadySummaryLine({}) ~= nil then error("nobody, no line") end
+        -- 166
+        local miss = ns.PullMissing({ { label = "Food", ok = false }, { label = "Flask or elixir", ok = nil }, { label = "Weapon oil, stone or imbue", ok = false }, { label = "Repair", ok = false } })
+        if #miss ~= 2 or miss[1] ~= "Food" or miss[2] ~= "Weapon oil, stone or imbue" then error("before the pull: only food, flask and weapon, and only what is surely missing") end
+        if type(ns.PullCheck) ~= "function" then error("no pull check") end
+        ns:PullCheck()
+    end)
+    ns.root.bossNotes, ns.root.bossNotesSent = keepNotes, keepSent
+    ns.deathRecap.last = nil
+    if not ok then error(err, 0) end
+end)
+try("14.5: pull and break timers, the run's timeline, the wipe review, battleground totals", function()
+    local hidden = setmetatable({ __secret = true }, secretmt)
+    local realEnum = env.Enum
+    local ok, err = pcall(function()
+        if ns.BreakMinutes("break") ~= 5 or ns.BreakMinutes("Break 10") ~= 10 or ns.BreakMinutes("break 500") ~= nil or ns.BreakMinutes("5m tea") ~= nil then error("break minutes") end
+        env.Enum = setmetatable({ StartTimerType = { PvPBeginTimer = 0, ChallengeModeCountdown = 1, PlayerCountdown = 2 } }, { __index = realEnum })
+        if not ns.IsPullCountdown(2) or ns.IsPullCountdown(0) or ns.IsPullCountdown(hidden) then error("a pull countdown") end
+        env.Enum = realEnum
+        if ns.PullSeconds(9.2) ~= 10 or ns.PullSeconds(0) ~= nil or ns.PullSeconds(hidden) ~= nil then error("pull seconds") end
+        local t = ns:StartTimer(10, "Pull", true)
+        if not t or t.quiet ~= true or not ns:StopTimer(t) then error("a quiet pull timer, and stopped") end
+        -- 176
+        local r = ns.RunNew("Deadmines", "Normal", 1000, "Me - Realm")
+        ns.RunPull(r, "Sneed", 1100)
+        ns.RunEncounter(r, "Sneed", false, 1160)
+        ns.RunStep(r, "death", 1150)
+        ns.RunPull(r, "Sneed", 1300)
+        ns.RunEncounter(r, "Sneed", true, 1390)
+        if #r.steps ~= 5 or r.steps[2].kind ~= "wipe" or r.steps[2].fight ~= 60 or r.steps[5].fight ~= 90 or r.steps[5].at ~= 390 then error("the timeline's steps") end
+        local tl = ns.RunTimelineLines(r)
+        if #tl ~= 6 or #ns.RunTimelineLines(ns.RunNew("X", nil, 1)) ~= 0 then error("timeline lines") end
+        for i = 1, 100 do ns.RunStep(r, "pull", 2000 + i, "B") end
+        if #r.steps ~= ns.RUN_STEPS then error("the timeline is capped") end
+        -- 177
+        local st = { start = 100 }
+        local dead = { party1 = true }
+        ns.WipeNoteDeaths(st, 110, { "player", "party1", "party2" }, function(u) return dead[u] == true end)
+        dead.party2, dead.player = true, true
+        ns.WipeNoteDeaths(st, 115, { "player", "party1", "party2" }, function(u) return dead[u] == true end)
+        if #st.deaths ~= 3 or st.deaths[1].unit ~= "party1" or st.deaths[1].at ~= 10 or st.deaths[3].at ~= 15 then error("who fell, when") end
+        local n, from = ns.WipeCluster(st.deaths)
+        if n ~= 3 or from ~= 10 then error("three at once") end
+        local lines = ns.WipeReviewLines({ boss = "Sneed", length = 80, attempt = 2, size = 5,
+            deaths = { { name = "Tanky", role = "TANK", at = 30 }, { name = "B", at = 33 }, { name = "C", at = 35 } },
+            mine = { at = 35, what = "Fireball", source = "Imp", amount = 900 } })
+        local text = {}
+        for _, l in ipairs(lines) do text[#text + 1] = l.left end
+        text = table.concat(text, "\n")
+        if not text:find("tank", 1, true) or not text:find("within", 1, true) or not text:find("still standing", 1, true) or not text:find("Fireball from Imp", 1, true) then error("the review's reasons:\n" .. text) end
+        local none = ns.WipeReviewLines({ boss = "X", length = 600, deaths = {} })
+        if #none ~= 2 then error("nobody fell: one reason") end
+        ns.lastWipe = { boss = "Sneed", length = 80, deaths = {} }
+        if ns:ShowWipeReview() < 1 then error("/fgui wipe") end
+        ns.lastWipe = nil
+        -- 168
+        local tot = ns.BGTeamTotals({ { faction = 0, kb = 3, hk = 10, deaths = 1, damage = 1000, healing = 0 }, { faction = 0, kb = 1, hk = 5, deaths = 2, damage = 50, healing = 300 },
+                                      { faction = 1, kb = 2, hk = 8, deaths = 4, damage = 900, healing = 10 }, { faction = hidden, kb = 9 } })
+        if tot[0].players ~= 2 or tot[0].kb ~= 4 or tot[0].healing ~= 300 or tot[1].deaths ~= 4 then error("each side's totals") end
+    end)
+    env.Enum = realEnum
+    ns.lastWipe = nil
+    if not ok then error(err, 0) end
+end)
 try("Preview off", function() ns:TogglePreview(true); if ns.previewing then error("preview stuck on") end end)
 fire()
 local seen, uniq = {}, {}

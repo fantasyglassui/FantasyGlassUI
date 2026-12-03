@@ -12,6 +12,24 @@ local Secret = function(v) return ns:IsSecret(v) end
 -- only the sorting and the colors need a plain value, and wait for one.
 ------------------------------------------------------------------------------------------
 local ROWS, ROW_H, GAP, W = 5, 16, 3, 200
+-- (14.5) Compact for tanks (threatCompact): while you tank, you hold the target, so your own row goes; the meter is
+-- three slim rows of who comes next, under a small "Next" heading. Others' meters are as before.
+local C_ROWS, C_ROW_H, C_GAP = 3, 10, 2
+function ns.ThreatIsTank()
+    local ok, role = pcall(UnitGroupRolesAssigned, "player")
+    if ok and not Secret(role) and role == "TANK" then return true end
+    if ok and not Secret(role) and (role == "HEALER" or role == "DAMAGER") then return false end
+    return ns.db and ns.db.role == "TANK" or false
+end
+function ns.ThreatCompactOn() return ns.db and ns.db.threatCompact == true and ns.ThreatIsTank() or false end
+-- The rows a tank's compact meter shows: everyone but you, most first, at most three.
+function ns.ThreatCompactList(list)
+    local out = {}
+    for _, e in ipairs(type(list) == "table" and list or {}) do
+        if not (e.unit == "player" or e.me) and #out < C_ROWS then out[#out + 1] = e end
+    end
+    return out
+end
 
 -- The color a row's bar takes: by its share of the top threat and whether it is you.
 function ns.ThreatRowColor(pct, isMe)
@@ -50,7 +68,24 @@ ns:NewModule("threatMeter", function()
     f:Hide()
 
     local sample = false
-    local function Draw(list)
+    local compactWas
+    local function Shape(compact)                             -- (14.5) the rows' size and places for either shape
+        if compactWas == compact then return end
+        compactWas = compact
+        local h, gap, top = compact and C_ROW_H or ROW_H, compact and C_GAP or GAP, compact and 14 or 20
+        for i, bar in ipairs(f.rows) do
+            bar:SetHeight(h)
+            bar:ClearAllPoints()
+            bar:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -(top + (i - 1) * (h + gap)))
+            ns:Font(bar.name, compact and 9 or 11); ns:Font(bar.pct, compact and 9 or 11)
+        end
+        ns:Font(f.title, compact and 10 or 12, true)
+        f.title:SetText(compact and ns:Tr("Next") or ns:Tr("Threat"))
+        f:SetHeight(top + 2 + (compact and C_ROWS or ROWS) * (h + gap))
+    end
+    local function Draw(list, compact)
+        pcall(Shape, compact and true or false)
+        if compact then list = ns.ThreatCompactList(list) end
         for i, bar in ipairs(f.rows) do
             local e = list and list[i]
             if e then
@@ -78,7 +113,9 @@ ns:NewModule("threatMeter", function()
         if sample then return end
         if ns.db.threatHidden then f:Hide(); f.inUse = false return end
         local ok, list = pcall(ns.ThreatOnTarget, ns, ROWS)
-        if ok and type(list) == "table" and #list > 0 then Draw(list); f:Show(); f.inUse = true else f:Hide(); f.inUse = false end
+        local compact = ns.ThreatCompactOn()
+        if compact and ok and type(list) == "table" then list = ns.ThreatCompactList(list) end
+        if ok and type(list) == "table" and #list > 0 then Draw(list, compact); f:Show(); f.inUse = true else f:Hide(); f.inUse = false end
     end
     ns.threatMeterTest = { frame = f, Update = Update, Draw = Draw }
     function ns:ToggleThreatMeter()                               -- /fgui threat: hide it for now, or show it again
