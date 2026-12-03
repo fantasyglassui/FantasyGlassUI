@@ -284,12 +284,23 @@ end
 -- frost fades out going down, so it never draws a box round the pane: no line along the foot.
 ------------------------------------------------------------------------------------------------------------
 local frosts = setmetatable({}, { __mode = "k" })
+-- (14.5, idea 200) softer on a small window: the frost's strength, as a share, for a pane w by h (its shorter
+-- side under 120: half; from 240 up: all of it; between, in step). nil sizes (or ones the game hides): all of it.
+function ns.FrostSoftness(w, h)
+    w, h = tonumber(w), tonumber(h)
+    if not w or not h or ns:IsSecret(w) or ns:IsSecret(h) or w <= 0 or h <= 0 then return 1 end
+    local m = math.min(w, h)
+    if m >= 240 then return 1 end
+    if m <= 120 then return 0.5 end
+    return 0.5 + 0.5 * (m - 120) / 120
+end
 local function FrostColor(t)
     local lt = ns.theme and ns.theme.light or { 1, 1, 1 }
+    local a = (t.suiFrostA or 0.3) * (t.suiFrostK or 1)
     if t.SetGradient and CreateColor then
-        t:SetGradient("VERTICAL", CreateColor(lt[1], lt[2], lt[3], 0), CreateColor(lt[1], lt[2], lt[3], t.suiFrostA or 0.3))
+        t:SetGradient("VERTICAL", CreateColor(lt[1], lt[2], lt[3], 0), CreateColor(lt[1], lt[2], lt[3], a))
     else
-        t:SetVertexColor(lt[1], lt[2], lt[3], (t.suiFrostA or 0.3) * 0.4)
+        t:SetVertexColor(lt[1], lt[2], lt[3], a * 0.4)
     end
 end
 function ns.GlassFrost(frame, side)
@@ -313,6 +324,23 @@ function ns.GlassFrost(frame, side)
     end
     frame.suiFrost = made
     frosts[frame] = true
+    local function Soften(_, w, h)                            -- (14.5, idea 200) softer on a small window, the haze narrower
+        if w == nil then
+            local okW, fw = pcall(frame.GetWidth, frame)
+            local okH, fh = pcall(frame.GetHeight, frame)
+            w, h = okW and fw, okH and fh
+        end
+        local k = ns.FrostSoftness(w, h)
+        for i, t in ipairs(made) do
+            if t.suiFrostK ~= k then
+                t.suiFrostK = k
+                if i % 2 == 0 then t:SetWidth(k < 1 and 2 or 4) end
+                FrostColor(t)
+            end
+        end
+    end
+    Soften()
+    if frame.HookScript then pcall(frame.HookScript, frame, "OnSizeChanged", Soften) end
     local on = not (ns.db and ns.db.glassFrost == false)
     for _, t in ipairs(made) do t:SetShown(on) end
     return made

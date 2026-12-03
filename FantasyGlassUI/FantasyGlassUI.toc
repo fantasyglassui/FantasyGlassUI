@@ -60,6 +60,7 @@ Tracker.lua
 QuestLog.lua
 Quests.lua
 Windows.lua
+PolishFollowups.lua
 Spellbook.lua
 Character.lua
 Sets.lua

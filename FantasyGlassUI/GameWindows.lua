@@ -207,14 +207,24 @@ local function TipHeader(tip, name)
     local line = type(name) == "string" and _G[name .. "TextLeft1"]
     if type(line) ~= "table" or not tip.CreateTexture or tip.suiHeadPlate then return end
     local band = tip:CreateTexture(nil, "BACKGROUND", nil, -6)
-    band.sui = true
+    band.sui, band.ignoreInLayout = true, true
     band:SetTexture(ns.FLAT)
-    band:SetPoint("TOPLEFT", tip, "TOPLEFT", 2, -2)
-    band:SetPoint("TOPRIGHT", tip, "TOPRIGHT", -2, -2)
-    band:SetPoint("BOTTOM", line, "BOTTOM", 0, -4)
+    -- (14.5, idea 196) as wide as the name on the first line, not the whole tooltip (a long name, or a size the
+    -- game keeps hidden in a fight: the whole width, as before)
+    local function Fit(self)
+        local okW, tw = pcall(function() return line:GetStringWidth() end)
+        local okT, w = pcall(function() return self:GetWidth() end)
+        local want = ns.TipHeadWidth and ns.TipHeadWidth(okW and tw, okT and w) or nil
+        band:ClearAllPoints()
+        band:SetPoint("TOPLEFT", tip, "TOPLEFT", 2, -2)
+        if want then band:SetWidth(want) else band:SetPoint("TOPRIGHT", tip, "TOPRIGHT", -2, -2) end
+        band:SetPoint("BOTTOM", line, "BOTTOM", 0, -4)
+        band.suiFit = want or false
+    end
+    Fit(tip)
     ns:Paint(band, "SetVertexColor", "@accent", 0.11)
     local under = tip:CreateTexture(nil, "BACKGROUND", nil, -5)
-    under.sui = true
+    under.sui, under.ignoreInLayout = true, true
     under:SetTexture(ns.FLAT)
     under:SetHeight(1)
     under:SetPoint("TOPLEFT", band, "BOTTOMLEFT", 0, 0)
@@ -225,6 +235,7 @@ local function TipHeader(tip, name)
     local function Look(self)
         local ok, n = pcall(function() return self.NumLines and self:NumLines() end)
         local show = ok and ns.TipHeaderShown(n) and self.suiPanel == true or false   -- (only on a tooltip wearing our panel)
+        if show then Fit(self) end
         band:SetShown(show); under:SetShown(show)
     end
     if tip.HookScript then

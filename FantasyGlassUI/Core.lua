@@ -534,6 +534,18 @@ ns.defaults = {
     starcutThreatRing = false,      -- (14.0) a light round a Starcut diamond's edge while its unit has aggro
     starcutGlowAccent = false,      -- (14.0) the glow round Starcut bars in your accent, not the bar's own color
     lookBefore = {},                -- (14.0) the look before a Look preset was chosen: { values = { [key] = value }, applied = "CALM" } ("Back")
+    bubbleTyping     = false,       -- (14.5) three dots by a party member's frame while they type to the party (both need it on)
+    minimapSky       = true,        -- (14.5) the Celestial minimap's sun and moon by the game's clock
+    minimapGemsRow   = false,       -- (14.5) Starcut's status gems stay as a row under a round or diamond map
+    pickerView       = {},          -- (14.5) the theme picker's last view: { family, byColor, byMood, sort, shade }
+    trackerZones     = false,       -- (14.5) the quest tracker by zone, each zone folding on its own
+    trackerZonesClosed = {},        -- (14.5) the tracker's folded zones: [zone name] = true
+    trackerCompact   = false,       -- (14.5) the quest tracker one line a quest; objectives only for the one you follow
+    soundPackChannel = "SFX",       -- (14.5) the sound channel the theme's sounds play on: "SFX", "Ambience", "Dialog" or "Master"
+    snapWindows      = true,        -- (14.5) the add-on's own windows snap to each other's edges as one is let go
+    posPerScreen     = true,        -- (14.5) panel and window places kept for each screen size
+    posSets          = {},          -- (14.5) the places for each screen size: ["2560x1440"] = { pos = {...}, windowPos = {...} }
+    posScreen        = "",          -- (14.5) the screen size the places in use were made on ("" before 14.5)
     chatHighlight    = true,        -- pick out your name when someone else says it in chat
     chatNameSound    = false,       -- and play a sound
     infobarParts     = {},          -- info bar pieces switched off: [piece] = false (absent = shown)
@@ -1662,6 +1674,7 @@ function ns:RetiredThemeNote()
     local m = moves["c:" .. ns:CharKey()] or moves["p:" .. tostring(ns.profile)]
     if type(m) ~= "table" then return nil end
     root.retiredThemesTold, root.retiredMoves = true, nil
+    ns.retiredShowTwin = m[1]                                -- (14.5, idea 190: the theme picker opens on its twin, once)
     ns:Print("%s was retired in 14.0; you now wear %s, its near twin.", ns:Tr(ns.RETIRED_THEME_NAMES[m[1]] or tostring(m[1])), ns:ThemeName(m[2], "plain"))
     return m[1], m[2]
 end

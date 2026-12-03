@@ -113,6 +113,8 @@ local groups = {
         { "minimapRound",   "Minimap: round" },
         { "minimapDiamond", "Minimap: diamond" },
         { "starcutMinimap", "Minimap: Starcut plates and gems" },
+        { "minimapSky",     "Minimap: Celestial sun and moon" },          -- (14.5)
+        { "minimapGemsRow", "Minimap: status gems under a round map" },   -- (14.5)
         { "pixelPerfect",   "Pixel-perfect scale" },
         { "buttonBag",      "Minimap button collector" },
         { "launcher",       "Minimap button for these options" },
@@ -169,6 +171,8 @@ local groups = {
         { "petCare", "Pet care reminder" },
         { "reagentWatch", "Reagent watch" },
         { "questRewards", "Quest tracker: rewards" },
+        { "trackerZones",   "Quest tracker: by zone" },                   -- (14.5)
+        { "trackerCompact", "Quest tracker: compact" },                   -- (14.5)
         { "questLog",       "Quest log (L / /ql)" },
         { "quests",         "Quest banners & reward hint" },
         { "questSounds",    "Quest sounds" },
@@ -204,6 +208,8 @@ local groups = {
         { "cursorRing",     "Ring round the mouse pointer" },
         { "quietErrors",    "Quieter red error line" },
         { "snapPanels",     "Panels snap to each other" },
+        { "snapWindows",    "Windows snap to each other" },               -- (14.5)
+        { "posPerScreen",   "Places kept for each screen size" },         -- (14.5)
         { "toasts",         "Notifications (loot, mail, warnings)" },
         { "captions",       "Captions for sounds" },
         { "readyAlert",     "Ready check alert" },
@@ -241,6 +247,7 @@ local groups = {
         { "bubbleFriends",  "Chat bubbles: mark friends" },
         { "bubbleLanguage", "Chat bubbles: name the language" },
         { "bubbleOwnBar",   "Chat bubbles: mark my own" },
+        { "bubbleTyping",   "Typing dots for your party" },               -- (14.5)
         { "bubbleShapes",   "Chat bubbles: a shape for each theme" },
         { "bubbleEmoteIcons", "Chat bubbles: emote pictures" },
         { "bubbleTarget",   "Chat bubbles: mark my target" },
@@ -724,6 +731,13 @@ local DESC = {
     bubbleKeywords = "The words you chose for chat keyword alerts are lit in a bubble too, and it glows green.",
     bubbleMarkers = "Raid markers written in a line, like {skull} or {rt1}, are drawn as their icons.",
     bubbleOwnBar = "Your own bubbles carry a bar in your accent color on the right, so you can find them.",
+    bubbleTyping = "While you type a line to your party, party members who use Fantasy Glass UI with this on see three dots by your party frame, and you see theirs on yours. Only that you are typing is sent, never the words. Not in a raid. Off as it comes.",     -- (14.5)
+    minimapSky = "On a Celestial theme the sun by day and the moon by night ride the minimap's edge or its round ring, by the game's clock. Off: neither shows.",     -- (14.5)
+    minimapGemsRow = "Under Starcut, a round or diamond minimap keeps the three status gems (experience, mail, durability) as a small row under the map, where the square panel had them.",     -- (14.5)
+    trackerZones = "The quest tracker puts your quests under the zone each is in. Click a zone's name to fold it, and again to open it.",     -- (14.5)
+    trackerCompact = "One line a quest on the tracker, with how many of its objectives are done. The quest you follow keeps its objectives.",     -- (14.5)
+    snapWindows = "A Fantasy Glass UI window you drag, such as the bags or these settings, snaps to the edges of the add-on's other open windows when it is let go near one. Hold Shift to place freely.",     -- (14.5)
+    posPerScreen = "Where your panels and windows are is kept for each screen size. Back on a size you played on before, its places come back; on a new size, the places carry over as before.",     -- (14.5)
     bubbleShapes = "Fantasy bubbles are scrolls with rolled ends, Celestial ones have small stars along their edges, and Glass ones are frosted inside the rim. Each has a soft shadow in the theme's color, and a holiday theme or a holiday's NPC adds its own small mark. Celestial stars are brighter at night by the game's clock.",
     bubbleEmoteIcons = "An emote's bubble has three small dots in place of its tail, and a small picture for a wave, a laugh, a cheer, a dance, tears, love, sleep or anger.",
     bubbleTarget = "The bubble of the one you have targeted carries a small glint on its corner.",
@@ -783,6 +797,7 @@ local NO_PRESET = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildR
                     chatSpam = true, bossShot = true, barTexture = true, rounded = true, autoQuest = true,       -- look options and anything that acts for you
                     themeDetails = true, secondAccent = true, headerLift = true, modalTint = true, tipHeader = true,     -- (14.0) the Look presets' switches (Calm, Rich, Showcase)
                     glassWorldTint = true, headingCaps = true, themeRaidLock = true,     -- (14.0)
+                    bubbleTyping = true, minimapSky = true, minimapGemsRow = true, trackerZones = true, trackerCompact = true, snapWindows = true, posPerScreen = true,     -- (14.5)
                     bubbleHideRaid = true, bubbleHideCity = true, bubbleHideCombat = true,     -- (14.0 polish: hide switches; Everything never hides bubbles)
                     bubbleMotion = true, bubbleShapes = true, bubbleMood = true, bubbleThreads = true, bubbleEmoteIcons = true, bubbleOwnBar = true, bubblePortraits = true,
                     barHotkeys = true, barMacroNames = true, barButtonStates = true, barReadyFlash = true, barTextPlates = true, ufForecast = true, quietErrors = true, snapPanels = true, chatNameSound = true,
@@ -854,6 +869,7 @@ local NEEDS = {
     questRewards = "questTracker", bubbleNames = "chatBubbles", bubbleMotion = "chatBubbles", bubbleNameGlow = "chatBubbles", bubbleQuietRepeats = "chatBubbles", bubbleBossBig = "chatBubbles", bubbleKeywords = "chatBubbles", bubbleCalls = "chatBubbles", bubbleLetters = "chatBubbles", bubbleMarkers = "chatBubbles", bubbleFriends = "chatBubbles", bubbleLanguage = "chatBubbles", bubbleOwnBar = "chatBubbles", bubbleShapes = "chatBubbles", bubbleEmoteIcons = "chatBubbles", bubbleTarget = "chatBubbles", bubbleSound = "chatBubbles", bubbleRepeatCount = "chatBubbles", bubbleClassName = "chatBubbles", bubbleEmoteSoft = "chatBubbles", bubbleIgnored = "chatBubbles", bubbleHideRaid = "chatBubbles", bubbleHideCity = "chatBubbles", bubbleMood = "chatBubbles", bubbleFold = "chatBubbles", bubbleQuest = "chatBubbles", bubbleThreads = "chatBubbles", bubblePortraits = "chatBubbles", bubbleShorthand = "chatBubbles", bubbleParty = "chatBubbles", bubbleClicks = "chatBubbles", bubbleGroupNotes = "chatBubbles", bubbleWhisperPeek = "chatBubbles", bubbleMyEmotes = "chatBubbles", bubbleChimes = "chatBubbles", bubbleRoleplay = "chatBubbles", bubbleVendorQuiet = "chatBubbles", bubbleOutline = "chatBubbles", bubbleSpeak = "chatBubbles", ufThemeBars = "unitFrames", chatButtons = "chat", starcutFramesOnly = "unitFrames", starcutOrnaments = "unitFrames", starcutMotion = "unitFrames", starcutGems = "unitFrames", starcutFacetLight = "unitFrames", starcutRaceArt = "unitFrames", starcutBadges = "unitFrames", starcutThreatRing = "unitFrames", starcutGlowAccent = "unitFrames", starcutCalmFights = "unitFrames", starcutControls = "unitFrames", starcutMinimap = "minimap", starcutAuras = "unitFrames", frameBadges = "unitFrames", plateMarks = "nameplates",
     bagSecMine = "bagWindow", bagSecUpgrades = "bagWindow", bagSecSets = "bagWindow", bagSecBoE = "bagWindow",
     starcutGemsMore = "starcutMinimap",
+    minimapGemsRow = "starcutMinimap", trackerZones = "questTracker", trackerCompact = "questTracker", bubbleTyping = "ufParty",     -- (14.5)
     minimapZoneLevels = "minimap",   -- (14.5)
     bagSecMats = "bagWindow", bagSecConsumables = "bagWindow", bagSecRecipes = "bagWindow",
     bagBindMarks = "bagWindow", bagSoulboundMark = "bagWindow", bagPlacePerChar = "bagWindow",      -- (14.5)
@@ -896,6 +912,7 @@ end
 -- nothing else: never what a feature does, accessibility (Reduce motion, Still sky, color-blind colors, night
 -- mode, text size) or privacy (streamer mode). Starcut's sliders come from its own presets (Subtle, Classic,
 -- Ornate) and the bubbles' from theirs (subtle, loud), so the three systems agree.
+--   MINIMAL   (14.5, idea 187) Calm and less: no header band, no tooltip plate, the bubbles plain and still
 --   CALM      fewer ornaments and no decorative motion
 --   RICH      as the add-on comes (the defaults)
 --   SHOWCASE  every visual extra on
@@ -907,13 +924,19 @@ ns.LOOK_KEYS = {
     "starcutGems", "starcutFacetLight", "starcutOrnaments", "starcutGlowAccent", "starcutRaceArt", "starcutBadges",
     "bubbleShapes", "bubbleMotion", "bubbleMood", "bubbleThreads", "bubbleEmoteIcons", "bubbleOwnBar", "bubblePortraits",
 }
-ns.LOOK_PRESET_ORDER = { "CALM", "RICH", "SHOWCASE" }
+ns.LOOK_PRESET_ORDER = { "MINIMAL", "CALM", "RICH", "SHOWCASE" }      -- (14.5: Minimal)
 local LOOK_OWN = {                                           -- (what is not from Starcut's or the bubbles' presets; RICH is the defaults)
     CALM = { starcut = "SUBTLE", bubbles = "subtle", glassFrost = false, themeMotion = false, themeDetails = false, secondAccent = false,
              themeFonts = false, themeNumbers = false, modalTint = false, barTextPlates = false, starcutOutline = "SINGLE",
              starcutMotion = false, starcutCalmFights = true, starcutIdleFade = true, starcutGems = false, starcutFacetLight = false,
              starcutOrnaments = false, starcutGlowAccent = false, starcutRaceArt = false, starcutBadges = false,
              bubbleShapes = false, bubbleEmoteIcons = false, bubblePortraits = false },
+    MINIMAL = { starcut = "SUBTLE", bubbles = "subtle", glassFrost = false, themeMotion = false, themeDetails = false, secondAccent = false,     -- (14.5)
+                headerLift = false, themeFonts = false, themeNumbers = false, modalTint = false, tipHeader = false, barTextPlates = false,
+                starcutOutline = "SINGLE", starcutMotion = false, starcutCalmFights = true, starcutIdleFade = true, starcutGems = false,
+                starcutFacetLight = false, starcutOrnaments = false, starcutGlowAccent = false, starcutRaceArt = false, starcutBadges = false,
+                bubbleShapes = false, bubbleMotion = false, bubbleMood = false, bubbleThreads = false, bubbleEmoteIcons = false,
+                bubbleOwnBar = false, bubblePortraits = false },
     RICH = { starcut = "NORMAL" },
     SHOWCASE = { starcut = "ORNATE", bubbles = "loud", glassFrost = true, themeMotion = true, themeDetails = true, secondAccent = true, headerLift = true,
                  themeFonts = true, themeNumbers = true, modalTint = true, tipHeader = true, barTextPlates = true, starcutOutline = "DOUBLE",
@@ -1020,10 +1043,11 @@ local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRan
                   tweakCamera = true, tweakErrorVoice = true, tweakBgSound = true, tweakScreenshot = true,
                   tweakAutoLoot = true, tweakLootMouse = true, tweakSelfCast = true, tweakPlateRange = true, tweakPlateStack = true, tweakPlateTarget = true, tweakPlateDim = true, tweakCameraFollow = true, tweakWeather = true, tweakBgFps = true, tweakTutorials = true, tweakProfanity = true, tweakMusic = true, tweakAmbience = true, tweakDeathGrey = true, tweakGlow = true,
                   meterAuto = true, whisperInviteAll = true, minimapPlanner = true, minimapGold = true, goldAuctionPanel = true, chatButtons = true,
-                  glassWorldTint = true, headingCaps = true, themeRaidLock = true }     -- (14.0)
+                  glassWorldTint = true, headingCaps = true, themeRaidLock = true,     -- (14.0)
+                  minimapSky = true, minimapGemsRow = true, trackerZones = true, trackerCompact = true, snapWindows = true, posPerScreen = true }     -- (14.5)
 ns.featureInstant = INSTANT
 function ns:ApplyInstant()                                   -- redraw whatever those switches show
-    for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "GoldAuctionApplySwitch", "ApplyChatButtons", "ApplyStarcutScope", "ApplyThemeDetails", "ApplyButtonLook", "RefreshBarExtras", "ApplyStarcutControls", "ApplyStarcutAuras", "ApplyStarcutOrnaments", "ApplyFrameBadges", "ApplyPlateMarks", "ApplyThemeLooks", "ApplyStarcutDiamonds", "ApplyAccentRoles" }) do
+    for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapSky", "TrackerRefresh", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "GoldAuctionApplySwitch", "ApplyChatButtons", "ApplyStarcutScope", "ApplyThemeDetails", "ApplyButtonLook", "RefreshBarExtras", "ApplyStarcutControls", "ApplyStarcutAuras", "ApplyStarcutOrnaments", "ApplyFrameBadges", "ApplyPlateMarks", "ApplyThemeLooks", "ApplyStarcutDiamonds", "ApplyAccentRoles" }) do
         if ns[fn] then pcall(ns[fn], ns) end
     end
 end
