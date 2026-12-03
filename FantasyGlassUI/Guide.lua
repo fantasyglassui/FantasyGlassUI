@@ -1390,7 +1390,7 @@ function ns:GuideMenu(entries)
         stepMenu.buttons = {}
         stepMenu:SetScript("OnLeave", function(self) if not MenuOver() then self:Hide() end end)
         stepMenu:Hide()
-        if type(UISpecialFrames) == "table" then tinsert(UISpecialFrames, "FantasyGlassUIGuideMenu") end   -- (Escape closes it)
+        if type(UISpecialFrames) == "table" then ns.GameInsert(UISpecialFrames, "UISpecialFrames", "FantasyGlassUIGuideMenu") end   -- (Escape closes it)
         ns.guideStepMenu = stepMenu
         local away = CreateFrame("Frame")                    -- (a click anywhere else closes it: heard only while it is open)
         away:SetScript("OnEvent", ns:Guard("Guide menu", function()
@@ -1976,7 +1976,7 @@ end
 local EXTRA_KEYS = { { "NEXT", "Guide: next step" }, { "SKIP", "Guide: skip step" }, { "AGAIN", "Guide: plan again" } }
 function ns.GuideBindingNames()
     for i, e in ipairs(EXTRA_KEYS) do
-        _G["BINDING_NAME_FANTASYGLASSUI_EXTRA" .. i] = ns:Tr(e[2])
+        ns.GameGlobal("BINDING_NAME_FANTASYGLASSUI_EXTRA" .. i, ns:Tr(e[2]), "bindings")
     end
 end
 ns.GuideBindingNames()
@@ -2186,7 +2186,7 @@ function ns:GuideEdit(name)
         w:SetScript("OnDragStart", function(self) self:StartMoving() end)
         if ns.SnapWindow then ns:SnapWindow(w) end      -- (14.5, idea 202: snaps to the add-on's other windows)
         w:SetScript("OnDragStop", function(self) self:StopMovingOrSizing() end)
-        if type(UISpecialFrames) == "table" then tinsert(UISpecialFrames, "FantasyGlassUIGuideEditor") end
+        if type(UISpecialFrames) == "table" then ns.GameInsert(UISpecialFrames, "UISpecialFrames", "FantasyGlassUIGuideEditor") end
         w.title = ns:NewText(w, 14, "LEFT", true)
         w.title:SetPoint("TOPLEFT", 14, -12)
         ns:Paint(w.title, "SetTextColor", "@accent")

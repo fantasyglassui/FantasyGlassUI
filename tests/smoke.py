@@ -743,6 +743,35 @@ LoadLocalesFolder()                                        -- (the tests use eve
 -- The planner's and the gold advisor's folders: loaded once each, on request, in their TOC order, each file with
 -- a private table as in the game (they reach the add-on through _G.FantasyGlassUI).
 local speed = {}                                              -- (13.5 C: times in ms, read by the speed tests at the end)
+-- (14.5, idea 11) The run's own baseline: a fixed piece of plain Lua work (tables, strings, a sort), timed as CPU time with
+-- garbage collection held, best of three. It is timed at the start of the run and again at each check; every speed limit
+-- is scaled by the slower of the two against SPEED_BASELINE_REF_MS (what it took on the machine the limits were set on,
+-- 3 Dec 2026: 9.1 to 9.6 ms), never below 1. So a busy machine raises the limits with it, and a quiet one never lowers them.
+local SPEED_BASELINE_REF_MS = 9.0
+local function speedBaseline()
+    local running = collectgarbage("isrunning")
+    collectgarbage("stop")
+    local best
+    for _ = 1, 3 do
+        local at = os.clock()
+        local t, n = {}, 0
+        for i = 1, 8000 do
+            local row = { i, i * 2, name = "row" .. (i % 97) }
+            t[#t + 1] = row
+            n = n + #string.format("%d:%s", row[1], row.name)
+        end
+        table.sort(t, function(a, b) return a.name < b.name or (a.name == b.name and a[1] < b[1]) end)
+        local ms = (os.clock() - at) * 1000
+        if not best or ms < best then best = ms end
+    end
+    if running then collectgarbage("restart") end
+    return best
+end
+speed.baseline = speedBaseline()
+local function speedScale()
+    local now = speedBaseline()
+    return math.max(1, math.max(speed.baseline or 0, now) / SPEED_BASELINE_REF_MS), now
+end
 local folderLoads, folderLoaded = {}, {}
 local function LoadFolderFiles(name)
     if folderLoaded[name] then return true end
@@ -4070,7 +4099,8 @@ try("Safe mode", function()
     -- the command goes in, and comes back out
     ns.safeMode = nil
     env.SlashCmdList.FANTASYGLASSUI("safe")
-    if ns.root.safeMode ~= true or reloadCount - base ~= 1 then error("/fgui safe should switch safe mode on and reload") end
+    -- (14.5) the add-on never reloads itself: the choice is kept and the player is told to /reload
+    if ns.root.safeMode ~= true or reloadCount - base ~= 0 then error("/fgui safe should switch safe mode on, and not reload by itself") end
     -- logging in while it is on: nothing is started, and the banner is put up
     local before = {}
     for k, v in pairs(ns.loaded) do before[k] = v end
@@ -4080,7 +4110,7 @@ try("Safe mode", function()
     if next(ns.loaded) then error("in safe mode no feature may be started") end
     if not ns.safeBanner then error("safe mode should say so on screen") end
     env.SlashCmdList.FANTASYGLASSUI("safe")
-    if ns.root.safeMode ~= nil or reloadCount - base ~= 2 then error("/fgui safe again should leave safe mode and reload") end
+    if ns.root.safeMode ~= nil or reloadCount - base ~= 0 then error("/fgui safe again should leave safe mode, and not reload by itself") end
     ns.safeMode = nil
     for k, v in pairs(before) do ns.loaded[k] = v end
 end)
@@ -11612,6 +11642,7 @@ try("14.0: Starcut speed and memory per window: windows, tooltips, buttons and b
         ns.db.ufStyle, ns.db.starcutFramesOnly = "STARCUT", false
         -- budget, in milliseconds a piece (the stand-in game is slower than the real one, so these are generous)
         local BUDGET = { window = 4, again = 1, button = 2, bar = 2, gem = 0.2, facet = 0.5 }
+        do local k = speedScale(); for key, v in pairs(BUDGET) do BUDGET[key] = v * k end end       -- (14.5) this run's own baseline
         local N = 120
         local wins, buttons, bars = {}, {}, {}
         local at = os.clock()
@@ -12246,7 +12277,7 @@ try("14.0: bubble speed: styling a bubble stays cheap", function()
     end
     local ms = (os.clock() - start) * 1000
     for _, f in ipairs(list) do ns:BubbleHeard(rawget(f, "suiWhoText"), nil) end
-    if ms > 1500 then error(string.format("200 bubbles took %.0f ms", ms)) end
+    if ms > 1500 * speedScale() then error(string.format("200 bubbles took %.0f ms (limit 1500 x this run's baseline)", ms)) end
 end)
 try("14.0: a line said again soon shows quietly in its bubble: its first words and an ellipsis, cut on a whole letter", function()
     if type(ns.BubbleQuiet) ~= "function" then error("no ns.BubbleQuiet") end
@@ -34281,9 +34312,12 @@ local speedMode = secretMode and "secret" or "readable"
 local speedTimed = true   -- (the audits, tests/secretaudit.py and lockaudit.py, set this false: their code is instrumented, so slower, and their first line is their own)
 local function speedReport(name, ms)
     if not speedTimed then return end
-    print(string.format("speed (%s): %s %.1f ms (limit %s)", speedMode, name, ms, tostring(SPEED_LIMITS_MS[name])))
-    if not (ms <= SPEED_LIMITS_MS[name]) then
-        error(string.format("%s took %.1f ms, over its limit of %s ms", name, ms, tostring(SPEED_LIMITS_MS[name])), 0)
+    local scale, now = speedScale()                              -- (14.5) the run's own baseline, see speedBaseline
+    local limit = SPEED_LIMITS_MS[name] * scale
+    print(string.format("speed (%s): %s %.1f ms (limit %.0f: %s x %.2f; baseline %.1f ms at the start, %.1f now)", speedMode, name, ms, limit,
+        tostring(SPEED_LIMITS_MS[name]), scale, speed.baseline or 0, now))
+    if not (ms <= limit) then
+        error(string.format("%s took %.1f ms, over its limit of %.0f ms (%s x %.2f for this machine's baseline)", name, ms, limit, tostring(SPEED_LIMITS_MS[name]), scale), 0)
     end
 end
 -- A fake Questie of n quests: levels 1 to 60, six maps on two continents (1 to 3 and 4 to 6), a giver and an ender NPC each, one kill objective. No random.
@@ -39254,6 +39288,217 @@ try("14.5: /fgui ask says where the nearest place is, and leaves questions about
     ns.PlannerWorldPos = keep
     if not ok then error(err) end
 end)
+-- (14.5) Safety, part two (group A: 6, 7, 12-20, 25): writes to the game's tables, hooks, blocked actions by feature,
+-- grouped errors and their chat line, a feature that stops itself, error-free sessions, windows checked when opened,
+-- a skin pass tried again, and slash commands with accented and non-Latin words.
+do
+local function quietly(fn)                                   -- (our own deliberate errors must not reach the run's list of red lines)
+    local keep, got = ns.PrintRaw, {}
+    ns.PrintRaw = function(_, msg) got[#got + 1] = tostring(msg) end
+    local ok, err = pcall(fn, got)
+    ns.PrintRaw = keep
+    if not ok then error(err, 0) end
+    return got
+end
+try("14.5 safety: writes to the game's tables go through one helper and are listed (ideas 6 and 14)", function()
+    local keepList, keepBy = ns.gameWrites.list, ns.gameWrites.byKey
+    local ok, err = pcall(function()
+        local slash
+        for _, e in ipairs(keepList) do if e.where == "SlashCmdList" and e.key == "FANTASYGLASSUI" then slash = e end end
+        if not slash or not slash.own then error("the /fgui command was not written through ns.GameSet") end
+        ns.gameWrites.list, ns.gameWrites.byKey = {}, {}
+        local t = {}
+        if ns.GameSet(t, "TestTable", "FANTASYGLASSUI_X", 5) ~= 5 or t.FANTASYGLASSUI_X ~= 5 then error("GameSet writes") end
+        ns.GameGlobal("FGUI_SAFETY_PROBE", 7, "testFeature")
+        if env.FGUI_SAFETY_PROBE ~= 7 then error("GameGlobal writes the global") end
+        local list = {}
+        if not ns.GameInsert(list, "TestList", "FantasyGlassUIProbe") or ns.GameInsert(list, "TestList", "FantasyGlassUIProbe") or #list ~= 1 then error("GameInsert: once only") end
+        if #ns.gameWrites.list ~= 3 then error("three places noted: " .. #ns.gameWrites.list) end
+        local text = table.concat(ns.GameWriteLines(), "\n")
+        if not text:find("GAME KEY  _G[FGUI_SAFETY_PROBE]  by testFeature", 1, true) or not text:find("own name  TestTable[FANTASYGLASSUI_X]", 1, true) then error("the list:\n" .. text) end
+        if not text:find("GAME KEY", 1, true) or text:find("GAME KEY", 1, true) > text:find("own name", 1, true) then error("the game's own keys come first") end
+        if type(ns.toolCommands.taint) ~= "function" or not (ns.commandRegistry and ns.commandRegistry.resolve("support taint")) then error("/fgui taint and /fgui support taint") end
+        quietly(function() if #ns:ShowGameWrites() < 3 then error("the window's lines") end end)
+    end)
+    env.FGUI_SAFETY_PROBE = nil
+    ns.gameWrites.list, ns.gameWrites.byKey = keepList, keepBy
+    if not ok then error(err, 0) end
+end)
+try("14.5 safety: hooks through one helper keep their owner (idea 18)", function()
+    local keepH, keepHook, keepG, n0 = ns.gameHooks, env.hooksecurefunc, ns.errorGroups, #ns.errors
+    local ok, err = pcall(function()
+        ns.gameHooks = { list = {}, byKey = {}, total = 0 }
+        local hooked
+        env.hooksecurefunc = function(a, b, c) hooked = c or b end
+        local target = { Thing = function() end }
+        if not ns:SecureHook("testFeature", target, "Thing", function() error("inside a hook") end) then error("SecureHook") end
+        if ns:SecureHook("testFeature", target, "Missing", function() end) then error("no hook on a missing function") end
+        quietly(function() if not pcall(hooked) then error("a hook's error must not reach the game's function") end end)
+        local frame, script = newmock(), nil
+        rawset(frame, "HookScript", function(_, s, fn) script = s end)
+        if not ns:HookScriptOn("testFeature", frame, "OnShow", function() end) or script ~= "OnShow" then error("HookScriptOn") end
+        if ns.gameHooks.total ~= 2 then error("two hooks counted: " .. ns.gameHooks.total) end
+        local text = table.concat(ns.GameHookLines(), "\n")
+        if not text:find("testFeature", 1, true) then error("the owner is listed:\n" .. text) end
+    end)
+    ns.gameHooks, env.hooksecurefunc, ns.errorGroups = keepH, keepHook, keepG
+    for i = #ns.errors, n0 + 1, -1 do rawset(ns.errors, i, nil) end
+    if not ok then error(err, 0) end
+end)
+try("14.5 safety: a blocked action names its feature (idea 7)", function()
+    local keep, keepSaved, keepFiles = ns.blocked, ns.root.blockedNow, ns.moduleFiles["ZZProbe.lua"]
+    local ok, err = pcall(function()
+        if ns.ModuleFileOf("[Interface/AddOns/FantasyGlassUI/Core.lua]:3264: in function 'NewModule'\n[Interface/AddOns/FantasyGlassUI/Tracker.lua]:12: in main chunk") ~= "Tracker.lua" then error("the file a feature is made in") end
+        ns.moduleFiles["ZZProbe.lua"] = { "probeFeature" }
+        ns.blocked = { total = 0, list = {}, byKey = {} }
+        ns:NoteBlocked("ADDON_ACTION_BLOCKED", "FantasyGlassUI", "Frame:Show()", "[C]: in function 'Show'\n[Interface/AddOns/FantasyGlassUI/ZZProbe.lua]:40: in function <Interface/AddOns/FantasyGlassUI/ZZProbe.lua:30>")
+        local text = table.concat(ns:BlockedLines(8), "\n")
+        if not text:find("from ZZProbe.lua:40 (feature: probeFeature)", 1, true) then error("the line:\n" .. text) end
+    end)
+    ns.blocked, ns.root.blockedNow, ns.moduleFiles["ZZProbe.lua"] = keep, keepSaved, keepFiles
+    if not ok then error(err, 0) end
+end)
+try("14.5 safety: one error from several places is one group; the chat line says it plainly; three errors stop a feature (ideas 16, 19, 25)", function()
+    local keepG, keepErr, n0 = ns.errorGroups, ns.featureErrors.zzProbe, #ns.errors
+    local ok, err = pcall(function()
+        ns.errorGroups = { list = {}, byKey = {}, total = 0 }
+        local calls = 0
+        ns.startingModule = "zzProbe"
+        local a = ns:Guard("Probe A", function(n) calls = calls + 1; error("Interface/AddOns/FantasyGlassUI/Probe.lua:5: bad value " .. n, 0) end)
+        local b = ns:Guard("Probe B", function(n) calls = calls + 1; error("Interface/AddOns/FantasyGlassUI/Probe.lua:5: bad value " .. n, 0) end)
+        ns.startingModule = nil
+        local said = quietly(function() a(12); b(13) end)
+        if #ns.errorGroups.list ~= 1 or ns.errorGroups.list[1].count ~= 2 or #ns.errorGroups.list[1].placeList ~= 2 then error("one group, counted twice, from two places") end
+        if #said ~= 2 or not said[1]:find("ff4444", 1, true) or not said[1]:find("Probe A ran into a problem", 1, true) or not said[1]:find("Probe.lua:5: bad value 12", 1, true) then
+            error("the plain words first, the technical text after: " .. tostring(said[1])) end
+        if said[1]:find("Interface/AddOns", 1, true) then error("the path is cut to the add-on's file") end
+        local lines = table.concat(ns.ErrorGroupLines(), "\n")
+        if not lines:find("2 x  Probe.lua:5: bad value 12", 1, true) or not lines:find("from 2 places: Probe A, Probe B", 1, true) then error("the grouped line:\n" .. lines) end
+        said = quietly(function() a(14) end)
+        if not ns.featureStopped.zzProbe or #said ~= 1 or not said[1]:find("stopped itself after 3 errors", 1, true) or not said[1]:find("/fgui revive zzProbe", 1, true) then
+            error("the third error stops the feature, with one line: " .. tostring(said[1])) end
+        local before = calls
+        quietly(function() a(1); b(2) end)
+        if calls ~= before then error("a stopped feature's handlers do not run") end
+        quietly(function() ns:ReviveCommand("zzProbe") end)
+        if ns.featureStopped.zzProbe then error("/fgui revive turns it back on") end
+        quietly(function() b(3) end)
+        if calls ~= before + 1 then error("and its handlers run again") end
+        quietly(function() if not ns:ShowErrorGroups() then error("/fgui errors opens") end end)
+    end)
+    ns.startingModule = nil
+    ns.errorGroups, ns.featureErrors.zzProbe, ns.featureStopped.zzProbe = keepG, keepErr, nil
+    for i = #ns.errors, n0 + 1, -1 do rawset(ns.errors, i, nil) end
+    if not ok then error(err, 0) end
+end)
+try("14.5 safety: error-free sessions, counted only when asked, on this computer (idea 12)", function()
+    local keepOn, keepS, keepErrors = ns.db.crashFreeCount, ns.root.safetySessions, ns.errors
+    local ok, err = pcall(function()
+        ns.errors = {}                                       -- (the run's own errors so far are not this session's)
+        if ns.defaults.crashFreeCount ~= false then error("off by default") end
+        ns.db.crashFreeCount = true; ns.root.safetySessions = nil
+        ns.SessionsLogin(); ns.SessionsLogout(); ns.SessionsLogin()
+        local s = ns.root.safetySessions
+        if s.total ~= 1 or s.clean ~= 1 then error("a session with no error") end
+        ns.SessionNoteError(); ns.SessionsLogout(); ns.SessionsLogin()
+        if s.total ~= 2 or s.clean ~= 1 then error("a session with an error") end
+        ns.SessionsLogin()
+        if s.total ~= 2 or s.unended ~= 1 then error("a session that never ended is counted apart") end
+        if not ns.SessionLine():find("1 of 2 (50%)", 1, true) then error("the line: " .. ns.SessionLine()) end
+        if #ns.SafetyStatusLines() ~= 4 then error("/fgui support status lines") end
+        ns.db.crashFreeCount = false; ns.SessionsLogin()
+        if ns.root.safetySessions ~= nil or not ns.SessionLine():find("not counted", 1, true) then error("off forgets the count") end
+    end)
+    ns.db.crashFreeCount, ns.root.safetySessions, ns.errors = keepOn, keepS, keepErrors
+    if not ok then error(err, 0) end
+end)
+try("14.5 safety: the bank, mail, merchant and auction windows are checked once when first opened (idea 13)", function()
+    local keepChecks, keepCombat, keepG = ns.windowChecks, env.InCombatLockdown, ns.errorGroups
+    local ok, err = pcall(function()
+        ns.windowChecks = {}
+        env.InCombatLockdown = function() return false end
+        ns.errorGroups = { list = {}, byKey = {}, total = 0 }
+        local def = { kind = "probe", frame = "FGUIProbeWindow", label = "Probe" }
+        local win = newmock(); rawset(win, "suiWindow", true); env.FGUIProbeWindow = win
+        local before = { errors = ns.errorGroups.total + #ns.errors, blocked = ns.blocked.total }
+        local good = ns.WindowCheckResult(def, before)
+        if not good then error("nothing happened: fine") end
+        ns.NoteErrorGroup("Probe", "Probe.lua:1: broke")
+        local bad, why = ns.WindowCheckResult(def, before)
+        if bad or not tostring(why):find("1 errors while it opened: Probe.lua:1: broke", 1, true) then error("an error while it opened: " .. tostring(why)) end
+        ns.windowChecks.bank = { ok = false, why = "x" }
+        local steps, named = ns.WindowCheckSteps(), {}
+        for _, st in ipairs(steps) do named[st.name] = st end
+        if #steps ~= 4 or pcall(steps[1].fn) then error("a window that failed fails its self-test step") end
+        if not named["Window when opened: Mailbox (not opened yet this session)"] or not pcall(named["Window when opened: Mailbox (not opened yet this session)"].fn) then error("one not opened passes, and says so") end
+        ns.errorGroups = { list = {}, byKey = {}, total = 0 }
+        if not ns.WindowCheckOpened("mail") or ns.WindowCheckOpened("mail") then error("checked once a session") end
+        runTimers()
+        if not (ns.windowChecks.mail and ns.windowChecks.mail.at) then error("the mailbox was checked after it opened") end
+        if not ns.WindowCheckLine():find("bank PROBLEM: x", 1, true) then error("the self-check line: " .. ns.WindowCheckLine()) end
+    end)
+    ns.windowChecks, env.InCombatLockdown, ns.errorGroups, env.FGUIProbeWindow = keepChecks, keepCombat, keepG, nil
+    if not ok then error(err, 0) end
+end)
+try("14.5 safety: a skin pass that failed is tried once more out of a fight (idea 17)", function()
+    local keepR, keepCombat = ns.skinRetries, env.InCombatLockdown
+    local ok, err = pcall(function()
+        ns.skinRetries = {}
+        local n = 0
+        local function step() n = n + 1; if n == 1 then error("half styled") end end
+        env.InCombatLockdown = function() return false end
+        if ns.SkinStep("Probe window", step) ~= false or ns.skinRetries[1].state ~= "waiting" then error("a failed step is queued") end
+        runTimers()
+        if n ~= 2 or ns.skinRetries[1].state ~= "styled on the second try" then error("tried again in a moment: " .. tostring(ns.skinRetries[1].state)) end
+        n = 0
+        env.InCombatLockdown = function() return true end
+        ns.SkinStep("Probe window 2", step)
+        runTimers()
+        if n ~= 1 then error("not again during the fight") end
+        env.InCombatLockdown = function() return false end
+        fireEvent("PLAYER_REGEN_ENABLED")
+        if n ~= 2 or ns.skinRetries[2].state ~= "styled on the second try" then error("again when the fight is over: " .. tostring(ns.skinRetries[2].state)) end
+        if #ns.SkinRetryLines() ~= 2 then error("listed for Report a problem") end
+    end)
+    ns.skinRetries, env.InCombatLockdown = keepR, keepCombat
+    if not ok then error(err, 0) end
+end)
+try("14.5 safety: slash commands take accented and non-Latin words (idea 20)", function()
+    local snap = ns.DeepCopy(ns.db)
+    local refs = {}
+    for k, v in pairs(ns.db) do refs[k] = v end
+    local words = { "help", "errors", "revive", "taint", "blocked", "themecheck", "collect", "repgoal", "goldname", "goldfav",
+                    "starcut", "note", "windowtheme", "keyword", "bubblemute", "bubblezone", "tools commands", "support errors" }
+    local args = { "caf\195\169 cr\195\168me", "\195\156n\195\175c\195\182d\195\169", "\230\151\165\230\156\172\232\170\158", "\208\159\209\128\208\184\208\178\208\181\209\130", "\195\177and\195\186-\195\159" }
+    local n0, bad = #ns.errors, {}
+    local said = quietly(function()
+        for _, w in ipairs(words) do
+            for _, a in ipairs(args) do
+                local okC, e = pcall(env.SlashCmdList.FANTASYGLASSUI, w .. " " .. a)
+                if not okC then bad[#bad + 1] = w .. " " .. a .. ": " .. tostring(e) end
+                if w == "keyword" or w == "bubblemute" or w == "bubblezone" then pcall(env.SlashCmdList.FANTASYGLASSUI, w .. " " .. a) end   -- (again: back off)
+            end
+        end
+        local okR, r = pcall(ns.commandRegistry.resolve, "caf\195\169 \230\151\165")
+        if not okR or r ~= nil then bad[#bad + 1] = "the registry with an accented word: " .. tostring(r) end
+    end)
+    if ns.HideLists then pcall(ns.HideLists, ns) end
+    local function same(x, y) local o1, a = pcall(ns.ShareEncode, x); local o2, b = pcall(ns.ShareEncode, y); return o1 and o2 and a == b end
+    for k, v in pairs(snap) do
+        if same(v, ns.db[k]) then
+        elseif type(v) == "table" and type(refs[k]) == "table" then
+            local t = refs[k]
+            for kk in pairs(t) do t[kk] = nil end
+            for kk, vv in pairs(v) do t[kk] = vv end
+            ns.db[k] = t
+        else ns.db[k] = v end
+    end
+    for k in pairs(ns.db) do if snap[k] == nil then ns.db[k] = nil end end
+    for _, l in ipairs(said) do if l:find("ff4444", 1, true) then bad[#bad + 1] = l end end
+    for i = n0 + 1, #ns.errors do bad[#bad + 1] = ns.errors[i] end
+    if #bad > 0 then error(table.concat(bad, "\n", 1, math.min(#bad, 8))) end
+end)
+end
 -- (14.5) An encounter, in the SECRET pass: the game's frames hide their colors, draw layers, names, sizes and points,
 -- and chat hides who spoke and what (a boss's yell). Every script and hook once more, chat events and filters with
 -- hidden senders, and a game window skinned: any error here is a line a player would meet in a boss fight.

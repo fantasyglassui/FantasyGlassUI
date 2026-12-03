@@ -94,10 +94,12 @@ Canonical routes are deliberately blocked in combat, including when the client c
 | `/fgui support access` | Accessibility | `/fgui access check` |
 | `/fgui support compatibility` | Compatibility | — |
 | `/fgui support conflicts` | Add-on conflicts | `/fgui fgrelease conflicts` |
+| `/fgui support errors` | Callback error groups | `/fgui errors` |
 | `/fgui support report` | Support report | `/fgui fgsupport` |
 | `/fgui support safety` | Safety diagnostics | `/fgui fgsafety` |
 | `/fgui support status` | Module health | — |
 | `/fgui support storage` | Saved data | `/fgui fgrelease storage` |
+| `/fgui support taint` | Read-only safety diagnostics | `/fgui taint` |
 | `/fgui tools advisor [minutes] [goal]` | Activity recommendations | — |
 | `/fgui tools commands [query]` | Command directory | Command registry |
 | `/fgui tools commands favorites` | Favorites | Command registry |

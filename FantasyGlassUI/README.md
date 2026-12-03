@@ -66,7 +66,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui windows reset` | The game's windows open in their usual places again |
 | `/fgui sell [item]`, `/fgui keep [item]` | Always or never sell an item with your junk (shift-click the item in). `/fgui sell list` shows both lists |
 | `/fgui undo` | Put back the last panel move, nudge, resize or reset |
-| `/fgui safe` | Safe mode: reload with every feature off. Type it again to leave |
+| `/fgui safe` | Safe mode: after you type `/reload`, only the core starts, with every feature off. Type it again (and `/reload`) to leave |
 | `/fgui language` | List the languages; `/fgui language deutsch` (or english, français, español, auto) picks one |
 | `/fgui demo` | Fill the screen with sample frames, a sample raid and notifications; again to end |
 | `/fgui clean` | Hide the whole interface for 5 seconds, for a screenshot (`/fgui clean 10` for ten) |
@@ -193,7 +193,10 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui data` | What each part of the add-on keeps, roughly how big, and a tidy-up that asks before it removes anything |
 | `/fgui history` | What you changed in this profile, and when; click a change to undo it |
 | `/fgui fgrelease start 3600 15` | Start a local release benchmark (seconds, sample interval); stop/report/storage/conflicts subcommands |
-| `/fgui blocked` | Anything the game refused to let the add-on do, and where |
+| `/fgui blocked` | Anything the game refused to let the add-on do, and where (and which feature) |
+| `/fgui errors` | This session's errors: the same one from several places is one line, with its count; point at one for the technical text |
+| `/fgui revive <feature>` | Turn back on a feature that stopped itself after three errors this session; alone, which ones have stopped |
+| `/fgui taint` | The add-on's writes to the game's own tables since login, and its hooks (also `/fgui support taint`) |
 | `/fgui recap` | Your last week on every character: gold, time played, levels, raids and dungeons, best loot ("this": this week so far) |
 | `/fgui invword <word>` | The word a whisper must be for an invite (see "Invite by whisper") |
 | `/fgui textsize 120` | All the add-on's lettering at that size, in percent (70 to 150; "reset" is as it came) |
@@ -823,9 +826,9 @@ Glass panels have rounded corners on clients that support it.
 
 ## If something goes wrong
 
-Type `/fgui safe`. The interface reloads with every feature left unstarted, and a banner at the top
+Type `/fgui safe`, then `/reload`. The interface comes back with every feature left unstarted, and a banner at the top
 says so. The options, the setup and every `/fgui` command still work, so you can switch off whatever
-was causing trouble. Then press **Leave safe mode** on the banner, or type `/fgui safe` again. Safe
+was causing trouble. Then press **Leave safe mode** on the banner, or type `/fgui safe` again and `/reload`. Safe
 mode stays on through reloads and relogging until you leave it.
 
 ## Good to know

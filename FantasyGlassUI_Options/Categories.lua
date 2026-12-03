@@ -220,6 +220,9 @@ ns.settingRows = {
                       end },
     crashShow     = { kind = "button", label = "Show crash reports", run = function() ns:CrashCommand("") end,
                       desc = "The crash reports kept, a code to copy them all, and a way to clear them. Also /fgui crashes." },
+    -- (14.5, SafetyNet.lua) a count kept on this computer only
+    crashFreeCount = { kind = "check", label = "Count error-free sessions",
+                      desc = "Counts, on this computer only, how many of your sessions (from login to logout or reload) had no error in Fantasy Glass UI. /fgui support status shows it. Nothing is sent. Turning it off forgets the count." },
     -- buttons that step through choices, or do something
     raidSort  = { kind = "cycle", label = "Raid frames ordered by", choices = { "group", "role", "name" }, default = "group", apply = After("ApplyRaidSort"),
                   desc = "Click for the next order: by group, by role, or by name." },
@@ -358,7 +361,7 @@ ns.settingsCategories = {
         { title = "Reading aloud", simple = true, new = true, rows = { "readDialog", "readHover", "readNow" } },
         { title = "Hands and keys", new = true, rows = { "bigControls", "bigHitAreas", "holdConfirm", "keyNav", "keyNavSay", "windowKeys", "windowKeysSay", "keysLeft", "keysNumpad", "keysBack" } },
         { title = "Share", new = true, rows = { "accessCopy", "accessPaste" } },
-        { title = "Help and problems", rows = { "accessCheck", "crashReports", "crashShow" } },
+        { title = "Help and problems", rows = { "accessCheck", "crashReports", "crashShow", "crashFreeCount" } },
     } },
     { id = "frames", title = "Frames and bars", desc = "Unit frames, raid frames, action bars and nameplates.", samples = true, sections = {
         { title = "Your frames", simple = true, rows = { "ufW", "ufH", "smoothBars", "hitFlash", "idleFade" },

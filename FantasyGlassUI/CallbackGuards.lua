@@ -10,9 +10,26 @@ do
     local ok, v = xpcall(function(a) return a end, function(e) return e end, true)
     ns.CRASH_XPCALL_ARGS = ok and v == true
 end
+-- (14.5) Each wrapper remembers the feature that was starting when it was made (ns.startingModule): three errors from
+-- one feature in a session stop it until /fgui revive (SafetyNet.lua: ns.NoteFeatureError), and every error is counted
+-- in its group, so the same error from three places is one line with its count. The chat line says what happened in
+-- plain words first, the technical text after it, dimmed (ns.FriendlyError).
+local stopped = {}
+ns.featureStopped = stopped
+local function Told(label, err, off)
+    if ns.FriendlyError then
+        local ok, line = pcall(ns.FriendlyError, label, err, off)
+        if ok and type(line) == "string" then return line end
+    end
+    return "|cffff4444" .. label .. (off and " disabled after an error:|r " or ":|r ") .. tostring(err)
+end
+local function Count(owner, label, err, off)
+    if ns.NoteFeatureError then pcall(ns.NoteFeatureError, owner, label, err, off) end
+end
 function ns:Safe(label, fn)
     local failed = false
-    return function(...) if failed then return end local on, call = ns.CrashOn and ns.CrashOn(), nil; if on and not ns.CRASH_XPCALL_ARGS then local args, n = { ... }, select("#", ...); call = function() return fn(unpack(args, 1, n)) end end
+    local owner = ns.startingModule
+    return function(...) if failed or (owner and stopped[owner]) then return end local on, call = ns.CrashOn and ns.CrashOn(), nil; if on and not ns.CRASH_XPCALL_ARGS then local args, n = { ... }, select("#", ...); call = function() return fn(unpack(args, 1, n)) end end
         if on then
             local ok, err
             if call then ok, err = xpcall(call, ns.CrashHandler) else ok, err = xpcall(fn, ns.CrashHandler, ...) end
@@ -21,7 +38,8 @@ function ns:Safe(label, fn)
                 pcall(ns.CrashKeep, label, err, ns.crashStack)
                 ns.crashStack = nil
                 if #ns.errors < 60 then rawset(ns.errors, #ns.errors + 1, label .. " (switched off): " .. tostring(err)) end
-                ns:PrintRaw("|cffff4444" .. label .. " disabled after an error:|r " .. tostring(err))
+                ns:PrintRaw(Told(label, err, true))
+                Count(owner, label, err, true)
             end
             return
         end
@@ -29,7 +47,8 @@ function ns:Safe(label, fn)
         if not ok then
             failed = true
             if #ns.errors < 60 then ns.errors[#ns.errors + 1] = label .. " (switched off): " .. tostring(err) end
-            ns:PrintRaw("|cffff4444" .. label .. " disabled after an error:|r " .. tostring(err))
+            ns:PrintRaw(Told(label, err, true))
+            Count(owner, label, err, true)
         end
     end
 end
@@ -63,7 +82,8 @@ function ns:Throttle(label, every, fn)
 end
 function ns:Guard(label, fn)
     local told = false
-    return function(...) local on, call = ns.CrashOn and ns.CrashOn(), nil; if on and not ns.CRASH_XPCALL_ARGS then local args, n = { ... }, select("#", ...); call = function() return fn(unpack(args, 1, n)) end end
+    local owner = ns.startingModule
+    return function(...) if owner and stopped[owner] then return end local on, call = ns.CrashOn and ns.CrashOn(), nil; if on and not ns.CRASH_XPCALL_ARGS then local args, n = { ... }, select("#", ...); call = function() return fn(unpack(args, 1, n)) end end
         local ok, err
         if on then                                           -- (13.5: Keep crash reports is on; see ns:Safe)
             local t0 = ns.perfOn and debugprofilestop()
@@ -75,8 +95,9 @@ function ns:Guard(label, fn)
                 if not told then
                     told = true
                     if #ns.errors < 60 then rawset(ns.errors, #ns.errors + 1, label .. ": " .. tostring(err)) end
-                    ns:PrintRaw("|cffff4444" .. label .. ":|r " .. tostring(err))
+                    ns:PrintRaw(Told(label, err))
                 end
+                Count(owner, label, err)
             end
             return
         end
@@ -87,10 +108,13 @@ function ns:Guard(label, fn)
         else
             ok, err = pcall(fn, ...)
         end
-        if not ok and not told then
-            told = true
-            if #ns.errors < 60 then ns.errors[#ns.errors + 1] = label .. ": " .. tostring(err) end
-            ns:PrintRaw("|cffff4444" .. label .. ":|r " .. tostring(err))
+        if not ok then
+            if not told then
+                told = true
+                if #ns.errors < 60 then ns.errors[#ns.errors + 1] = label .. ": " .. tostring(err) end
+                ns:PrintRaw(Told(label, err))
+            end
+            Count(owner, label, err)
         end
     end
 end

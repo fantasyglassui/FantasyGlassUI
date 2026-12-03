@@ -63,6 +63,7 @@ function ns:NoteBlocked(event, addon, func, stack)
         if #b.list >= MAX_KINDS then key = "other|?"; entry = b.byKey[key] end
         if not entry then
             entry = { what = (key == "other|?") and "other" or what, where = (key ~= "other|?") and ns.BlockedWhere(stack) or nil, count = 0, combat = 0 }
+            entry.feature = ns.FeatureOfWhere and ns.FeatureOfWhere(entry.where) or nil     -- (14.5) the feature made in that file
             b.byKey[key] = entry
             b.list[#b.list + 1] = entry
         end
@@ -73,7 +74,7 @@ function ns:NoteBlocked(event, addon, func, stack)
     -- kept with your settings too, so the count survives the reload you do before reporting it
     if ns.root then
         local saved = {}
-        for i, e in ipairs(b.list) do saved[i] = { what = e.what, where = e.where, count = e.count, combat = e.combat } end
+        for i, e in ipairs(b.list) do saved[i] = { what = e.what, where = e.where, feature = e.feature, count = e.count, combat = e.combat } end
         ns.root.blockedNow = { version = ns.version, total = b.total, list = saved }
     end
     return true
@@ -87,7 +88,8 @@ local function Lines(total, list, limit)
     local out = {}
     for i, e in ipairs(sorted) do
         if limit and i > limit then out[#out + 1] = format("  ... and %d more places", #sorted - limit); break end
-        out[#out + 1] = format("  %5d x  %s   from %s%s", e.count or 0, tostring(e.what), tostring(e.where or "an unknown line"),
+        out[#out + 1] = format("  %5d x  %s   from %s%s%s", e.count or 0, tostring(e.what), tostring(e.where or "an unknown line"),
+            type(e.feature) == "string" and (" (feature: " .. e.feature .. ")") or "",
             (e.combat or 0) < (e.count or 0) and format("   (%d of them outside combat)", (e.count or 0) - (e.combat or 0)) or "")
     end
     return out

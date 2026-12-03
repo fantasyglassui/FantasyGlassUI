@@ -58,6 +58,7 @@ local function command(arg)
     elseif cmd == "enable" or cmd == "disable" then
         printResult(S.switch(a[1], cmd == "enable"))               -- (rules or atlas; out of a fight only)
     elseif cmd == "report" then
+        if ns.PrintSafetyStatus then pcall(ns.PrintSafetyStatus, ns) end      -- (14.5) error-free sessions, errors, writes, windows
         printResult(S.report())
     elseif cmd == "list" then
         printResult(S.rules.list())

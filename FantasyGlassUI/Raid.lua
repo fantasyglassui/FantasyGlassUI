@@ -246,7 +246,7 @@ local function Panel()
     ns:ButtonTip(edit, "Change this boss's note. It shows again each time you fight the boss.")
     edit:SetPoint("RIGHT", close, "LEFT", -4, 0)
     panel:Hide()
-    if type(UISpecialFrames) == "table" then tinsert(UISpecialFrames, "FantasyGlassUIBossNote") end      -- (Escape puts it away)
+    if type(UISpecialFrames) == "table" then ns.GameInsert(UISpecialFrames, "UISpecialFrames", "FantasyGlassUIBossNote") end      -- (Escape puts it away)
     local entry = ns:RegisterMovable(panel, "bossNote", "Boss note")
     if type(entry) == "table" then entry.offPage = true end
     return panel
@@ -292,7 +292,7 @@ function ns:EditBossNote(name)
         w:SetScript("OnDragStart", function(self) self:StartMoving() end)
         if ns.SnapWindow then ns:SnapWindow(w) end      -- (14.5, idea 202: snaps to the add-on's other windows)
         ns:KeepPlace(w, "BossNoteEdit")
-        if type(UISpecialFrames) == "table" then tinsert(UISpecialFrames, "FantasyGlassUIBossNoteEditor") end
+        if type(UISpecialFrames) == "table" then ns.GameInsert(UISpecialFrames, "UISpecialFrames", "FantasyGlassUIBossNoteEditor") end
         w.title = ns:NewText(w, 14, "LEFT", true)
         w.title:SetPoint("TOPLEFT", 14, -12)
         ns:Paint(w.title, "SetTextColor", "@accent")

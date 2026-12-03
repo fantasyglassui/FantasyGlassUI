@@ -256,7 +256,7 @@ local function Build()
     O.frame:SetScript("OnDragStart", O.frame.StartMoving)
     O.frame:SetScript("OnDragStop", O.frame.StopMovingOrSizing)
     ns:KeepPlace(O.frame, "Options")
-    tinsert(UISpecialFrames, "FantasyGlassUIConfig")
+    ns.GameInsert(UISpecialFrames, "UISpecialFrames", "FantasyGlassUIConfig")
 
     -- the header (60 px): the logo and name, the search filling the middle, language, the profile
     -- being edited, close

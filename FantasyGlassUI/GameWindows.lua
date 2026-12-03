@@ -474,7 +474,9 @@ function ns.GameWindowSkin(key, frame, name)
     if not done then done = {}; frame.suiGame = done end
     if done[key] then return nil end
     done[key] = true
-    return pcall(e.skin, frame, name)
+    local ok, err = pcall(e.skin, frame, name)
+    if not ok and ns.SkinRetry then ns.SkinRetry(key .. " (" .. tostring(name or "a window") .. ")", function() e.skin(frame, name) end, err) end   -- (14.5) once more, out of a fight
+    return ok, err
 end
 -- From ns:AutoSkin: a piece inside a window being dressed.
 function ns.SkinWidget(f, kind)

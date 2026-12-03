@@ -461,7 +461,7 @@ function ns:ShowKeySheet(show)
         sheet.title:SetText(ns:Tr("Key bindings"))
         ns:Paint(sheet.title, "SetTextColor", "@accent")
         sheet.rows = {}
-        tinsert(UISpecialFrames, "FantasyGlassUIKeySheet")
+        ns.GameInsert(UISpecialFrames, "UISpecialFrames", "FantasyGlassUIKeySheet")
     end
     if show == nil then show = not sheet:IsShown() end
     if not show then sheet:Hide(); return false end

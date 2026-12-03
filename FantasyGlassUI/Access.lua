@@ -224,7 +224,7 @@ function ns:ShowAccessPaste()
         local close = ns:CreateButton(pasteBox, "Close", 80, 22, function() pasteBox:Hide() end)
         close:SetPoint("RIGHT", use, "LEFT", -8, 0)
         pasteBox.eb = eb
-        tinsert(UISpecialFrames, "FantasyGlassUIAccessPaste")
+        ns.GameInsert(UISpecialFrames, "UISpecialFrames", "FantasyGlassUIAccessPaste")
     end
     pasteBox.eb:SetText("")
     pasteBox:Show()

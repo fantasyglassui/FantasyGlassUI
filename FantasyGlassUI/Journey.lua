@@ -489,7 +489,7 @@ do
         if event == "ADDON_LOADED" then
             if name ~= ADDON then return end
             local file = type(FantasyGlassUIDB) == "table" and FantasyGlassUIDB.combatTextFile
-            if type(file) == "string" and file ~= "" then _G.DAMAGE_TEXT_FONT = file end
+            if type(file) == "string" and file ~= "" then ns.GameGlobal("DAMAGE_TEXT_FONT", file, "combatTextFont") end
             return
         end
         self:UnregisterAllEvents()
@@ -498,7 +498,7 @@ do
         local before = ns.root.combatTextFile
         ns.root.combatTextFile = file
         if not file then ns.combatTextState = before and "off; the game's own font comes back after a relog" or "off"; return end
-        _G.DAMAGE_TEXT_FONT = file                           -- the numbers over heads
+        ns.GameGlobal("DAMAGE_TEXT_FONT", file, "combatTextFont")      -- the numbers over heads
         if _G.CombatTextFont and CombatTextFont.GetFont then  -- the game's scrolling combat text
             local _, size, flags = CombatTextFont:GetFont()
             pcall(CombatTextFont.SetFont, CombatTextFont, file, size or 25, flags or "")

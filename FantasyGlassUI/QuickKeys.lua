@@ -122,8 +122,8 @@ local function HiddenButton(name)
     return b
 end
 
-_G["BINDING_NAME_CLICK FantasyGlassUIHealKey:LeftButton"] = "Use my best healing potion"
-_G["BINDING_NAME_CLICK FantasyGlassUIFoodKey:LeftButton"] = "Eat and drink my best food"
+ns.GameGlobal("BINDING_NAME_CLICK FantasyGlassUIHealKey:LeftButton", "Use my best healing potion", "bindings")
+ns.GameGlobal("BINDING_NAME_CLICK FantasyGlassUIFoodKey:LeftButton", "Eat and drink my best food", "bindings")
 ns:NewModule("quickKeys", function()
     local heal, food = HiddenButton("FantasyGlassUIHealKey"), HiddenButton("FantasyGlassUIFoodKey")
     if not (heal and food) then ns.quickKeysState = "this game client has no secure buttons for add-ons"; return end
@@ -371,7 +371,7 @@ end)
 -- hearthstone anyway, so the game says how long is left. Bind it in Key Bindings, AddOns, or
 -- /fgui home says what it would use.
 ------------------------------------------------------------------------------------------
-_G["BINDING_NAME_CLICK FantasyGlassUIHomeKey:LeftButton"] = "Best way home (hearthstone, Astral Recall, teleport)"
+ns.GameGlobal("BINDING_NAME_CLICK FantasyGlassUIHomeKey:LeftButton", "Best way home (hearthstone, Astral Recall, teleport)", "bindings")
 local HEARTHS = { [6948] = true, [64488] = true, [54452] = true, [93672] = true, [142542] = true, [162973] = true, [163045] = true,
     [165669] = true, [165670] = true, [165802] = true, [166746] = true, [166747] = true, [168907] = true, [172179] = true }
 local function Ready(e)

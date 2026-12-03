@@ -105,7 +105,7 @@ function ns:ToggleToolsMenu(anchor)
     palette:EnableMouse(true)
     palette:SetScript("OnShow", function(self) self.open = true end)
     palette:SetScript("OnHide", function(self) self.open = false end)
-    tinsert(UISpecialFrames, "FantasyGlassUIToolMenu")
+    ns.GameInsert(UISpecialFrames, "UISpecialFrames", "FantasyGlassUIToolMenu")
     local title = ns:NewText(palette, 13, "LEFT", true)
     title:SetPoint("TOPLEFT", 10, -8)
     title:SetText(ns:Tr("Tools"))
@@ -265,7 +265,7 @@ function ns:ApplyMinimapShape()
     if type(Minimap) ~= "table" or not Minimap.SetMaskTexture then return false end
     if ns.db.minimapDiamond then
         Minimap:SetMaskTexture(ns.MEDIA .. "starcut\\diamond")
-        _G.GetMinimapShape = function() return "ROUND" end      -- (buttons that sit round the map: a circle is nearest)
+        ns.GameGlobal("GetMinimapShape", function() return "ROUND" end, "minimap")      -- (buttons that sit round the map: a circle is nearest)
         if roundRing then roundRing:Hide() end
         Diamond(true)
         if ns.minimapRunes then ns.minimapRunes:Hide() end
@@ -279,7 +279,7 @@ function ns:ApplyMinimapShape()
     local cut = ns.StarcutMinimapCut and ns.StarcutMinimapCut() or false     -- (14.0, Starcut: the square with its corners cut)
     Minimap:SetMaskTexture(round and "Interface\\CharacterFrame\\TempPortraitAlphaMask" or (cut and ns.StarcutMinimapMask()) or "Interface\\ChatFrame\\ChatFrameBackground")
     if ns.StarcutMinimapRim then ns:StarcutMinimapRim(cut) end
-    _G.GetMinimapShape = function() return round and "ROUND" or "SQUARE" end
+    ns.GameGlobal("GetMinimapShape", function() return round and "ROUND" or "SQUARE" end, "minimap")
     if round and not roundRing then
         roundRing = CreateFrame("Frame", nil, Minimap)
         roundRing:SetAllPoints()
@@ -364,7 +364,7 @@ function ns:ShowSharePreview()
         ns:Dress(preview)
         preview:EnableMouse(true); preview:SetMovable(true); if preview.SetClampedToScreen then preview:SetClampedToScreen(true) end; preview:RegisterForDrag("LeftButton")
         preview:SetScript("OnDragStart", preview.StartMoving); ns:KeepPlace(preview, "SharePreview")
-        tinsert(UISpecialFrames, "FantasyGlassUISharePreview")
+        ns.GameInsert(UISpecialFrames, "UISpecialFrames", "FantasyGlassUISharePreview")
         local title = preview:CreateFontString(nil, "OVERLAY")
         ns:Font(title, 15, true)
         title:SetPoint("TOPLEFT", 14, -12)

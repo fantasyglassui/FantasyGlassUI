@@ -679,7 +679,7 @@ local function Build()
     frame:RegisterForDrag("LeftButton")
     frame:SetScript("OnDragStart", frame.StartMoving)
     frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
-    tinsert(UISpecialFrames, "FantasyGlassUISetup")
+    ns.GameInsert(UISpecialFrames, "UISpecialFrames", "FantasyGlassUISetup")
 
     local logo = frame:CreateTexture(nil, "OVERLAY")           -- the add-on's icon, beside its name
     logo:SetSize(20, 20)

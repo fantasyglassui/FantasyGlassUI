@@ -26,7 +26,7 @@ ns:NewModule("buttonBag", function()
     ns:Dress(panel, true)
     panel:SetPoint("TOPRIGHT", toggle, "BOTTOMRIGHT", 0, -4)
     panel:Hide()
-    tinsert(UISpecialFrames, "FantasyGlassUIButtonBag")
+    ns.GameInsert(UISpecialFrames, "UISpecialFrames", "FantasyGlassUIButtonBag")
 
     local function IsAddonButton(f)
         if type(f) ~= "table" or found[f] or not f.GetName then return false end

@@ -79,6 +79,7 @@ local function Steps()
     add("Spoken alerts", function()
         if ns.db.speakAlerts and not (C_VoiceChat and C_VoiceChat.SpeakText) then error("this game client cannot speak") end
     end)
+    for _, st in ipairs(ns.WindowCheckSteps and ns.WindowCheckSteps() or {}) do add(st.name, st.fn) end      -- (14.5) windows checked when opened
     add("Self-check report", function() if ns.SelfCheck then ns:SelfCheck(true) end end)
     return s
 end
