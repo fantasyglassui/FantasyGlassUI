@@ -454,7 +454,7 @@ local PLACE = {
     ["Quests and map › Minimap"] = { "minimap", "minimapRound", "minimapDiamond", "starcutMinimap", "buttonBag", "launcher", "minimapPlanner", "minimapGold", "mapTracking", "mapPing", "minimapZoneLevels", "rareAlert", "rareMemory" },
     ["Quests and map › Info bar"] = { "infobar", "infobarExtras", "infobarPlugins", "clock12", "clockServer" },
     ["Quests and map › World map and travel"] = { "mapCoords", "mapGroup", "smallMap", "mapWindowed", "flightTimer" },
-    ["Quests and map › Progress"] = { "goalsPanel", "loginBriefing", "weeklyRecap", "milestones", "lifetimeStats", "holidayJobs", "repFollow" },
+    ["Quests and map › Progress"] = { "goalsPanel", "loginBriefing", "weeklyRecap", "milestones", "lifetimeStats", "holidayJobs", "repFollow", "petCare", "reagentWatch" },
     ["Chat and people › Chat"] = { "chat", "chatSkin", "chatExtras", "chatClassColors", "chatHighlight", "chatNameSound", "chatHistory", "chatEditTop", "chatButtons", "chatKeywords", "chatSpam", "shortCommands" },
     -- (14.0) the bubbles on a section of their own: the look first, then what they mark, then what quiets them
     ["Chat and people › Chat bubbles"] = { "chatBubbles", "bubbleNames", "bubbleClassName", "bubbleShapes", "bubbleMotion", "bubbleMood", "bubbleEmoteIcons", "bubbleEmoteSoft", "bubbleOwnBar", "bubbleThreads", "bubblePortraits",

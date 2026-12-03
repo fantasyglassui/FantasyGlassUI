@@ -500,6 +500,8 @@ ns.defaults = {
     rareMemory       = true,
     questRewards     = true,
     goalsPanel       = true,
+    petCare          = true,        -- (14.5) a hunter's pet below happy: one line with the food in your bags it can eat (Goals14Class.lua)
+    reagentWatch     = true,        -- (14.5) class reagents running low, and a merchant that sells one (Goals14Class.lua)
     combatTextFont   = false,
     loginSplash      = false,
     themeByPlace     = false,
@@ -3659,6 +3661,12 @@ ns.helpLines = {
     { "/fgui goldfav [item]", "an item on or off your auction favorites (shift-click it in); alone: the list with the last scan's prices" },
     { "/fgui sellplan", "what you could sell, to look over first; at a vendor it sells only what you tick" },
     { "/fgui pricesource", "whose price shows first in tooltips for each kind of item: your scans, Auctionator or TSM" },
+    { "/fgui repgoal <faction> <standing>", "a reputation goal (honored, revered...) and the quickest ways there; alone: your reputation goals" },
+    { "/fgui collect", "the mounts, pets and toys you can still get, and where; rares you have seen here (here, mounts, pets, toys or a word)" },
+    { "/fgui gearplan", "the next upgrades you know of for each slot, and where they drop" },
+    { "/fgui petcare", "your hunter pet (happiness, food, training points) or your warlock demons" },
+    { "/fgui lockouts open", "the raids and dungeons each character can still go into this week" },
+    { "/fgui goal template", "ready-made goals (a mount, an epic mount, a raid, your professions, a fresh start); also goal pet, toy, prof, share, import, by, dates, next" },
     { "/fgui ledger", "where your gold went: repairs, training, auction fees, purchases and income, by day" },
     { "/fgui theme why", "why the theme in use is on (a holiday, a rule, the place, this character or your choice), and what follows it" },
     { "/fgui windowtheme bags <theme>", "the bag window (or quests: the quest log) in another theme of your family; off: your theme again" },
@@ -3819,6 +3827,10 @@ ns.toolCommands = {
     goldfav = function(t) ns:GoldFavCommand(t) end,                 -- (14.5)
     sellplan = function() ns:ShowSellPlan() end,                    -- (14.5)
     pricesource = function() ns:ShowPriceSources() end,             -- (14.5)
+    repgoal = function(t) ns:Goals14RepCommand(t) end,            -- (14.5) Goals14Rep.lua
+    collect = function(t) ns:ShowCollector(t) end,                -- (14.5) CollectPlanner.lua
+    gearplan = function() ns:ShowGearPlan() end,                  -- (14.5) Goals14Gear.lua
+    petcare = function() ns:ShowPetHelper() end,                  -- (14.5) Goals14Class.lua
     ledger = function() ns:ShowLedger() end,                                    -- (14.5)
     windowtheme = function(t) ns:WindowThemeCommand(t) end,         -- (14.0) ThemeAccentRoles.lua
     bubblezone = function(t) ns:BubbleZoneCommand(t) end,           -- (14.0) ChatBubbles.lua
@@ -3834,7 +3846,7 @@ ns.toolCommands = {
     recent = function() ns:ShowRecent() end,
     missing = function() ns:ShowMissing() end,
     rolls = function(t) ns:ShowRolls(t) end,
-    lockouts = function() ns:ShowLockouts() end,
+    lockouts = function(t) if ns.Goals14Lockouts and ns:Goals14Lockouts(t) then return end ns:ShowLockouts() end,   -- (14.5: "open")
     raidsort = function(t) ns:RaidSortCommand(t) end,
     resetinstances = function() ns:ResetInstancesNow() end,
     way = function(t) ns:WayCommand(t) end,

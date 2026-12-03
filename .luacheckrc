@@ -527,6 +527,8 @@ read_globals = {
     "time",
     "tinsert",
     "wipe",
+    "C_ToyBox", "PlayerHasToy", "GetNumTitles", "GetTitleName", "IsTitleKnown",        -- (14.5) CollectPlanner.lua, Goals14More.lua
+    "GetPetExperience", "GetPetActionInfo", "UnitCreatureFamily",                       -- (14.5) Goals14Class.lua
 }
 
 -- (14.0) The developer tests in tests/fgui_dev are fixtures: they load the add-on outside the game, so they set
