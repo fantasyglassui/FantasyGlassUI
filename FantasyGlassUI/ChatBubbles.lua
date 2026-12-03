@@ -1408,8 +1408,8 @@ ns:NewModule("chatBubbles", function()
         local gems = {}
         for _, point in ipairs({ "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
             local g = tex("gem", 5, "BORDER")
-            g:SetTexture(ns.MEDIA .. "starcut\\diamond.tga")
-            g:SetSize(9, 9)
+            g:SetTexture(ns.MEDIA .. "starcut\\gem.tga")       -- (14.0: a cut gem with its facets, smaller; a flat diamond read as a blob)
+            g:SetSize(7, 7)
             g:SetPoint("CENTER", fill, point, 0, 0)
             ns:Paint(g, "SetVertexColor", "@accent", 1)
             Chan(g, "@accent", 1)
@@ -1453,8 +1453,8 @@ ns:NewModule("chatBubbles", function()
         holder.suiThink = { think, thinkEdge }
         if not glass and fam ~= "CELESTIAL" then                  -- (13.5.23) Fantasy: a seal where the tail joins
             local seal = tex("seal", 6, "BORDER")
-            seal:SetTexture(ns.MEDIA .. "dot.tga")
-            seal:SetSize(9, 9)
+            seal:SetTexture(ns.MEDIA .. "wax_seal.tga")          -- (14.0: a wax seal, not a flat dot)
+            seal:SetSize(12, 12)
             seal:SetPoint("CENTER", fill, "BOTTOM", 0, drop - 1)
             ns:Paint(seal, "SetVertexColor", "@accent", 1)
             Chan(seal, "@accent", 1)
