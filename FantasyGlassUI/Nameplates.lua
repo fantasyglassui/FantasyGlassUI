@@ -170,8 +170,8 @@ ns:NewModule("nameplates", function()
             return
         end
         r, g, b = Fit(own, r, g, b)
-        local okO, r0, g0, b0 = pcall(own.GetStatusBarColor, own)
-        if okO and type(r0) == "number" and not Secret(r0) and math.abs(r0 - r) < 0.01 and math.abs(g0 - g) < 0.01
+        local r0, g0, b0 = ns.SafeColor(own, "GetStatusBarColor")      -- (14.5: all three plain, or nil)
+        if r0 and math.abs(r0 - r) < 0.01 and math.abs(g0 - g) < 0.01
             and math.abs(b0 - b) < 0.01 then return end
         pcall(own.SetStatusBarColor, own, r, g, b)
     end
@@ -294,8 +294,8 @@ ns:NewModule("nameplates", function()
         local okN, count = pcall(name.GetNumPoints, name)
         if not okN or type(count) ~= "number" or Secret(count) or count < 1 then return false end
         for i = 1, count do
-            local okP, point, _, relPoint = pcall(name.GetPoint, name, i)
-            if not okP or type(point) ~= "string" or type(relPoint) ~= "string" then return false end
+            local point, _, relPoint = ns.SafePoint(name, i)     -- (14.5: nil when hidden)
+            if type(point) ~= "string" or type(relPoint) ~= "string" then return false end
             if point:find("BOTTOM") and relPoint:find("TOP") then return false end      -- (over the bar)
         end
         return true

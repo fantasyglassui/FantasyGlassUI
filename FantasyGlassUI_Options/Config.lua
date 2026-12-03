@@ -730,7 +730,7 @@ local function Build()
         return type(got) == "number" and got or least
     end
     local function FrameWidth()
-        local got = O.frame:GetWidth()
+        local got = O.frame:GetWidth()   -- (plain: our own window)
         return (type(got) == "number" and got > 0) and got or W
     end
     -- The footer in a window `w` wide. Its two ends must not meet: in a narrow window the version
@@ -1029,7 +1029,7 @@ function O.BuildHome(page)
     local GAP = 12
     -- (12.3) Home follows the window's width: the page's own width, read at every layout
     local function Width()
-        local w = page.GetWidth and page:GetWidth()
+        local w = page.GetWidth and page:GetWidth()   -- (plain: our own page)
         return (type(w) == "number" and w > 300) and w or O.PageWidth()
     end
     local WIDTH = Width()

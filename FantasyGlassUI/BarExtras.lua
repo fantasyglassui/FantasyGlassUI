@@ -63,7 +63,7 @@ function ns:BarForecast(bar, owner)
         b:SetValue(0)
         b:SetPoint("TOPLEFT", after, "TOPRIGHT", 0, 0)
         b:SetPoint("BOTTOMLEFT", after, "BOTTOMRIGHT", 0, 0)
-        local w = bar:GetWidth()
+        local w = ns.SafeWidth(bar)                         -- (14.5: nil when hidden)
         b:SetWidth((type(w) == "number" and w > 0) and w or 200)
         fc[key] = b
         after = b:GetStatusBarTexture()                        -- the shield begins where the heal ends

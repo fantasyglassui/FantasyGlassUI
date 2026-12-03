@@ -31,7 +31,7 @@ ns:NewModule("buttonBag", function()
     local function IsAddonButton(f)
         if type(f) ~= "table" or found[f] or not f.GetName then return false end
         if f.IsForbidden and f:IsForbidden() then return false end
-        local name = f:GetName()
+        local name = ns.SafeName(f)                         -- (14.5)
         if type(name) ~= "string" then return false end
         -- the standard library names its buttons this way; a few add-ons use "...MinimapButton"
         return name:find("^LibDBIcon10_") ~= nil or (name:find("MinimapButton$") ~= nil and not name:find("^MiniMap") and not name:find("LandingPage"))

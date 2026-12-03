@@ -114,7 +114,7 @@ local function NewWindow(cfg)
     end
     local note = ns:NewText(win, 12, "LEFT")
     note:SetPoint("TOPLEFT", PAD, -TOP - 4)
-    note:SetWidth(win:GetWidth() - PAD * 2)
+    note:SetWidth(win:GetWidth() - PAD * 2)   -- (plain: our own window)
     note:SetWordWrap(true)
     ns:Paint(note, "SetTextColor", "text")
     note:Hide()
@@ -164,7 +164,7 @@ local function NewWindow(cfg)
         used = used + d[2] + (prev and 4 or 8)
         prev = b
     end
-    if prev then search:SetWidth(math.max(80, math.min(180, win:GetWidth() - PAD * 2 - used))) end
+    if prev then search:SetWidth(math.max(80, math.min(180, win:GetWidth() - PAD * 2 - used))) end   -- (plain: our own window)
     win.suiRow = { search = search, used = used }        -- (for the self-test: the row fits the window)
 
     -- Slots ---------------------------------------------------------------------------------

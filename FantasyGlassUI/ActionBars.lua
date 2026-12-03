@@ -94,6 +94,7 @@ local function LooksOn() return not (ns.db and ns.db.barButtonStates == false) e
 -- What the game's own color on an icon says: "ok", "mana" (its blue) or "no" (its gray).
 function ns.ButtonUseState(r, g, b)
     if type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number" then return "ok" end
+    if ns:IsSecret(r) or ns:IsSecret(g) or ns:IsSecret(b) then return "ok" end       -- (14.5: hidden in an encounter)
     if r >= 0.95 and g >= 0.95 and b >= 0.95 then return "ok" end
     if b - r > 0.25 then return "mana" end
     return "no"
@@ -253,7 +254,7 @@ local function Lit(rec, on)
     end
     if rec.glow then
         if on then
-            local w = btn:GetWidth()
+            local w = ns.SafeWidth(btn)                         -- (14.5: nil when hidden)
             local out = (type(w) == "number" and w > 0 and w or 36) / 6          -- (the picture holds the button in its middle 96 of 128)
             rec.glow:ClearAllPoints()
             rec.glow:SetPoint("TOPLEFT", btn, "TOPLEFT", -out, out)
@@ -320,7 +321,7 @@ local function ReadyFlash(rec)
         end
     end
     if not rec.flashAnim or not ns:FlashAllowed(btn) then return false end
-    local w = btn:GetWidth()
+    local w = ns.SafeWidth(btn)                                 -- (14.5: nil when hidden)
     local out = (type(w) == "number" and w > 0 and w or 36) / 6
     rec.flash:ClearAllPoints()
     rec.flash:SetPoint("TOPLEFT", btn, "TOPLEFT", -out, out)
@@ -435,7 +436,7 @@ ns.buttonLooks = looks
 local function SkinButton(btn)
     if not btn or btn.suiSkinned then return end
     btn.suiSkinned = true
-    local name = btn:GetName() or ""
+    local name = ns.SafeName(btn) or ""                         -- (14.5)
 
     local icon = btn.icon or btn.Icon or _G[name .. "Icon"]
     if icon then
@@ -770,7 +771,7 @@ ns:NewModule("microMenu", function()
     end
     local function IsGameMenuButton(child)
         if child == _G.MainMenuMicroButton then return true end
-        local name = child.GetName and child:GetName()
+        local name = ns.SafeName(child)                         -- (14.5)
         return type(name) == "string" and name:find("MainMenu", 1, true) ~= nil
     end
 

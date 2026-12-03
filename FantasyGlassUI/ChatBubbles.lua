@@ -936,7 +936,7 @@ ns:NewModule("chatBubbles", function()
         local okE, ws = pcall(W.GetEffectiveScale, W)
         if not (ok and okS and okW and okH and okE) then return false end
         if not Nums(cx, cy, s, ww, wh, ws) then return false end
-        return ns.BubbleInMiddle(cx * s, cy * s, ww * ws, wh * ws)
+        return ns.BubbleInMiddle(cx * s, cy * s, ww * ws, wh * ws)      -- (plain: Nums checked each with IsSecret)
     end
 
     -- (14.0, bubble idea 76) at most this many bubbles at once (0: no limit): the newest stay. Takes the holders

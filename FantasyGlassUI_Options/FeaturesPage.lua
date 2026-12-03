@@ -162,7 +162,7 @@ local function BuildSections(page)
     page.blockCards = {}                                      -- a card behind each block of another page's settings
     page.lentFrames = {}
     local function RowWidth()
-        local w = page.GetWidth and page:GetWidth()
+        local w = page.GetWidth and page:GetWidth()   -- (plain: our own page)
         return (type(w) == "number" and w > 300) and (w - O.CARD_GAP) or (O.LEGACY_W + 2 * O.BLOCK_PAD)
     end
     -- the height of a text: what the game says, or an estimate where it cannot (before it is drawn)
@@ -736,7 +736,7 @@ local function BuildSections(page)
         if not frame then return 0 end
         Lend(frame, y)
         if frame.Refresh then pcall(frame.Refresh) end
-        local h = frame.GetHeight and frame:GetHeight()
+        local h = frame.GetHeight and frame:GetHeight()   -- (plain: our own window)
         return (type(h) == "number" and h > 0) and h or 200
     end
     local function BlockRaw(block, y, sec)
@@ -826,7 +826,7 @@ local function BuildSections(page)
         end
         local tagW = 0
         if newTag:IsShown() then
-            local w = newTag:GetWidth()
+            local w = newTag:GetWidth()   -- (plain: our own tag)
             tagW = ((type(w) == "number" and w > 0) and w or 34) + 10
         end
         local right = math.max(hasFilter and FILTER_W or 0, sampleBtn:IsShown() and (sampleBtn:GetWidth() or 170) or 0)   -- (the filter, and the sample frames button under it)

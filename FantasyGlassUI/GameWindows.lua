@@ -87,8 +87,8 @@ local function PadApply(frame, on)
         local r, g, b, a = th[1], th[2], th[3], 1
         local first = type(c.rim) == "table" and c.rim[1]
         if type(first) == "table" and first.GetVertexColor then
-            local r2, g2, b2, a2 = first:GetVertexColor()
-            if type(r2) == "number" and type(g2) == "number" and type(b2) == "number" then r, g, b, a = r2, g2, b2, type(a2) == "number" and a2 or 1 end
+            local r2, g2, b2, a2 = ns.SafeColor(first)         -- (14.5: a type check is no guard against a hidden value)
+            if r2 then r, g, b, a = r2, g2, b2, a2 end
         end
         for i, k in ipairs(CORNERS) do
             local l = frame:CreateTexture(nil, "BORDER", nil, 7)

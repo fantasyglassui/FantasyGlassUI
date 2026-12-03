@@ -68,7 +68,7 @@ ns:NewModule("classBar", function()
         if not pips then return false end
         local max = Number(UnitPowerMax, "player", res[1])
         if not max or max < 1 or max > 10 then pips:Hide(); return false end     -- this game has no such resource
-        local w = host:GetWidth()
+        local w = ns.SafeWidth(host)                        -- (14.5: nil when hidden)
         if type(w) ~= "number" or w <= 0 then w = 220 end
         if max ~= lastMax or w ~= lastW then                 -- (re)draw the dividers: a new maximum, or the frame was resized
             lastMax, lastW = max, w
@@ -111,7 +111,7 @@ ns:NewModule("classBar", function()
     end
     local function UpdateRunes()
         if not runes then return false end
-        local w = host:GetWidth()
+        local w = ns.SafeWidth(host)                        -- (14.5: nil when hidden)
         if type(w) ~= "number" or w <= 0 then w = 220 end
         local each = (w - 5 * 3) / 6
         local now = GetTime()

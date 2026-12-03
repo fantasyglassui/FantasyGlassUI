@@ -78,7 +78,7 @@ ns:NewModule("playerTips", function()
 
     -- the tooltip's lines as they are now: { left, right, colors }
     local function ReadLines(tip)
-        local base = tip.GetName and tip:GetName()
+        local base = ns.SafeName(tip)                       -- (14.5)
         if type(base) ~= "string" then return nil end
         local out = {}
         for i = 1, (tonumber(tip:NumLines()) or 0) do
@@ -139,7 +139,7 @@ ns:NewModule("playerTips", function()
             if next(drop) then
                 Rewrite(tip, rows, drop, first)
             elseif first then
-                local L = _G[tip:GetName() .. "TextLeft1"]
+                local L = _G[(ns.SafeName(tip) or "") .. "TextLeft1"]      -- (14.5)
                 if L and L.SetText then L:SetText(first) end
             end
         end
