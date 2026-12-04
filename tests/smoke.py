@@ -31949,7 +31949,7 @@ try("folders B: recorders moved, not copied", function()
     local names = { "GoldJob", "GoldYield", "GoldRunSlice", "GoldBusy", "GoldInFight", "GoldTickOn", "GoldItemValue", "GoldVendorNote",
                     "GoldVendorBuy", "GoldMobNote", "GoldGatherSent", "GoldFoldNodes", "GoldRecipesRead" }
     local files = folderFiles.FantasyGlassUI_Gold
-    if type(files) ~= "table" or #files ~= 5 then error("the gold folder's files") end
+    if type(files) ~= "table" or #files ~= 7 then error("the gold folder's files") end   -- (14.5: GoldMoreWindow and GoldCraftQueue joined)
     local function Escape(s) return (s:gsub("%p", "%%%0")) end
     for _, n in ipairs(names) do
         local fn = ns[n]
