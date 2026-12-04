@@ -260,6 +260,11 @@ ns:NewModule("mailTools", function()
         local open = ns.Yes(mail:IsShown()) and (type(inbox) ~= "table" or not inbox.IsShown or ns.Yes(inbox:IsShown()))
         if not open then panel:Hide(); if glow then glow:Hide() end; return end
         local s = ns.MailSummary(ns.MailRead(), ns.MailPatterns())
+        local letters = 0
+        for _, g in pairs(type(s) == "table" and type(s.groups) == "table" and s.groups or {}) do letters = letters + #g end
+        if letters == 0 then                                        -- (14.5: an empty mailbox needs no panel)
+            panel:Hide(); if glow then glow:Hide() end; drawn = {}; return
+        end
         local lines = ns.MailLines(s, Why, 6)
         local texts = {}
         -- (14.5 polish) rows and the title sized for the text scale (Larger text up to 175%)
