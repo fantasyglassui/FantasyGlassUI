@@ -82,7 +82,7 @@ function ns.WipeReviewLines(r)
         end
         local size = tonumber(r.size) or 0
         if size > 0 and #deaths < size and (r.length or 0) - deaths[#deaths].at > 20 then
-            reasons[#reasons + 1] = format(ns:Tr("%d of %d were still standing at the end: the fight was lost with people up (a timer, or the boss too strong for those left)."), size - #deaths, size)
+            reasons[#reasons + 1] = format(ns:TrN(size - #deaths, "%d of %d was still standing at the end: the fight was lost with people up (a timer, or the boss too strong for those left).", "%d of %d were still standing at the end: the fight was lost with people up (a timer, or the boss too strong for those left)."), size - #deaths, size)
         end
     end
     local m = r.mine

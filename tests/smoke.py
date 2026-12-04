@@ -39403,7 +39403,7 @@ try("14.5 safety: the bank, mail, merchant and auction windows are checked once 
         if not good then error("nothing happened: fine") end
         ns.NoteErrorGroup("Probe", "Probe.lua:1: broke")
         local bad, why = ns.WindowCheckResult(def, before)
-        if bad or not tostring(why):find("1 errors while it opened: Probe.lua:1: broke", 1, true) then error("an error while it opened: " .. tostring(why)) end
+        if bad or not tostring(why):find("1 error while it opened: Probe.lua:1: broke", 1, true) then error("an error while it opened: " .. tostring(why)) end
         ns.windowChecks.bank = { ok = false, why = "x" }
         local steps, named = ns.WindowCheckSteps(), {}
         for _, st in ipairs(steps) do named[st.name] = st end

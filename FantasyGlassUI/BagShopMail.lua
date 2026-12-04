@@ -841,7 +841,7 @@ ns:NewModule("merchantSearch", function()
     ev:RegisterEvent("MERCHANT_SHOW")
     ev:RegisterEvent("MERCHANT_CLOSED")
     ev:RegisterEvent("MERCHANT_UPDATE")
-    ev:SetScript("OnEvent", ns:Guard("Vendor search lifecycle", function(_, event)
+    ev:SetScript("OnEvent", ns:Guard("Vendor search", function(_, event)
         if event == "MERCHANT_CLOSED" then Stop()
         else lastKey = nil; Start() end
     end))

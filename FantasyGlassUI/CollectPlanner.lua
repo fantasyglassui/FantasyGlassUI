@@ -216,7 +216,7 @@ function ns:ShowCollector(text)
             if i > 15 then break end
             lines[#lines + 1] = { left = "    " .. i .. ". " .. tostring(s.name) .. dim .. "  " .. ns:Tr("rare you have seen") .. "|r",
                 right = format("%.1f, %.1f", s.x * 100, s.y * 100), action = true,
-                tip = { tostring(s.name), format(ns:Tr("Seen %d times. Click: the arrow points to it."), tonumber(s.seen) or 1) },
+                tip = { tostring(s.name), format(ns:TrN(tonumber(s.seen) or 1, "Seen once. Click: the arrow points to it.", "Seen %d times. Click: the arrow points to it."), tonumber(s.seen) or 1) },
                 click = function() if ns.SetWaypoint then ns:SetWaypoint(s.x * 100, s.y * 100, s.name) end end }
         end
     end

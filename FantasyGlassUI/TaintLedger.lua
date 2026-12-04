@@ -77,7 +77,7 @@ function ns.GameWriteLines()
         if a.where ~= b.where then return a.where < b.where end
         return a.key < b.key
     end)
-    local out = { format("Writes to the game's globals and tables since login: %d places.", #list) }
+    local out = { format(#list == 1 and "Writes to the game's globals and tables since login: %d place." or "Writes to the game's globals and tables since login: %d places.", #list) }
     local mine = 0
     for _, e in ipairs(list) do
         if e.own then mine = mine + 1 end
@@ -139,9 +139,9 @@ function ns.GameHookLines()
         byOwner[e.owner] = byOwner[e.owner] + e.count
     end
     table.sort(owners, function(a, b) if byOwner[a] ~= byOwner[b] then return byOwner[a] > byOwner[b] end return a < b end)
-    local out = { format("Hooks on the game's functions and frames made through ns:SecureHook / ns:HookScriptOn: %d.", h.total) }
+    local out = { format("Hooks the add-on placed on the game's functions and windows: %d.", h.total) }
     for i, o in ipairs(owners) do
-        if i > 12 then out[#out + 1] = format("  ... and %d more owners", #owners - 12); break end
+        if i > 12 then out[#out + 1] = format(#owners - 12 == 1 and "  ... and %d more owner" or "  ... and %d more owners", #owners - 12); break end
         out[#out + 1] = format("  %-24s %d", o, byOwner[o])
     end
     return out

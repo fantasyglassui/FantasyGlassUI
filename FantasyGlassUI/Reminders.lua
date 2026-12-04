@@ -222,7 +222,7 @@ ns:NewModule("executeLine", function()
     local ev = CreateFrame("Frame")
     ev:RegisterEvent("PLAYER_TARGET_CHANGED")
     pcall(ev.RegisterEvent, ev, "SPELLS_CHANGED")
-    ev:SetScript("OnEvent", ns:Guard("Reminders events", function(_, event)
+    ev:SetScript("OnEvent", ns:Guard("Reminders", function(_, event)
         if event == "SPELLS_CHANGED" then ns.ExecutePctForget() end
         pcall(Place)
     end))

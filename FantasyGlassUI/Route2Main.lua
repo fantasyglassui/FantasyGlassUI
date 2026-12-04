@@ -39,7 +39,7 @@ function ns.PlannerRoute2SummaryText(s, now, money, steps)
     local elapsed = (tonumber(now) and start) and (now - start) or 0
     local change = (tonumber(money) and tonumber(s.money)) and (money - s.money) or 0
     local gold = (change >= 0 and "+" or "-") .. (ns.Coins and ns:Coins(math.abs(change)) or tostring(math.abs(change)))
-    return format(ns:Tr("This session: %s, levels +%d, %d quests, gold %s, %d guide steps"), Duration(elapsed), levels, quests, gold, steps)
+    return format(ns:Tr("This session: %s, levels +%d, quests %d, gold %s, guide steps %d"), Duration(elapsed), levels, quests, gold, steps)
 end
 
 -- The page: the session's rows (Session.lua) and the guide steps done.

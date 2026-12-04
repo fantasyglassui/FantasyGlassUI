@@ -121,7 +121,7 @@ end
 -- "5 days left", "today", "2 days late".
 function ns.Goals14DaysText(by, now)
     local days = math.floor(((tonumber(by) or 0) - (now or Now())) / 86400)
-    if days < 0 then return format(ns:Tr("%d days late"), -days) end
+    if days < 0 then return format(ns:TrN(-days, "%d day late", "%d days late"), -days) end
     if days == 0 then return ns:Tr("today") end
     return format(days == 1 and ns:Tr("%d day left") or ns:Tr("%d days left"), days)
 end

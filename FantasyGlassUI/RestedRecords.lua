@@ -185,7 +185,7 @@ do
     for _, e in ipairs({ "PLAYER_LOGOUT", "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "PLAYER_UPDATE_RESTING",
                          "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE" }) do pcall(ev.RegisterEvent, ev, e) end
     local waiting = false
-    ev:SetScript("OnEvent", ns:Guard("Planner 14.5 records", function(_, event)
+    ev:SetScript("OnEvent", ns:Guard("Route planner records", function(_, event)
         if type(ns.root) ~= "table" then return end
         if event == "TRADE_SKILL_SHOW" or event == "TRADE_SKILL_LIST_UPDATE" then
             if waiting then return end

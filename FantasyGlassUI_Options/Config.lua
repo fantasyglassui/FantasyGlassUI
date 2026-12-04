@@ -169,7 +169,7 @@ function O.ShowChanged()
     for _, c in ipairs(list) do
         lines[#lines + 1] = format(ns:Tr("%s: %s (as it comes: %s)"), c.label, c.now or "?", c.was or "?")
     end
-    ns:ShowTextWindow(format(ns:Tr("What changed? %d settings"), #list), table.concat(lines, "\n"))
+    ns:ShowTextWindow(format(ns:TrN(#list, "What changed? %d setting", "What changed? %d settings"), #list), table.concat(lines, "\n"))
     return list
 end
 function O.NoteChange(quiet)

@@ -538,7 +538,7 @@ function ns.DeathRecapFromGame()
     return #hits > 0 and hits or nil
 end
 local function HitLines(hits)
-    local lines = { { left = ns:AccentHex() .. format(ns:Tr("The last %d hits, with what dealt them"), #hits) .. "|r" } }
+    local lines = { { left = ns:AccentHex() .. format(ns:TrN(#hits, "The last hit, with what dealt it", "The last %d hits, with what dealt them"), #hits) .. "|r" } }
     for i, h in ipairs(hits) do
         local what = h.spell or ns:Tr("Hit")
         if h.source then what = format(ns:Tr("%s from %s"), what, h.source) end
