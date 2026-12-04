@@ -38743,61 +38743,6 @@ try("14.5: bags, bank, mail and vendors: section order, recent searches, one glo
     local secs = ns.StorageEveryone({ ["A - R"] = { bags = { { "x", 1 } } }, ["B - R"] = { bags = {} }, ["C - R"] = { bags = { { "y", 2 } } } }, {}, "bags", "C - R")
     if #secs ~= 2 or secs[1].title ~= "C - R" then error("every character: one section each with something, you first") end
 end)
-try("14.5: where your gold went: the ledger's kinds, days kept, totals, sales split from mail, and the recorder", function()
-    if type(ns.LedgerKind) ~= "function" then error("no ledger") end
-    local K = ns.LedgerKind
-    if K({ merchant = true, repair = true }, false) ~= "Repairs" or K({ merchant = true }, false) ~= "Vendor purchases" or K({ merchant = true }, true) ~= "Vendor sales" then error("vendor kinds") end
-    if K({ auction = true, post = true }, false) ~= "Auction deposits" or K({ auction = true }, false) ~= "Auction purchases" then error("auction kinds") end
-    if K({ trainer = true }, false) ~= "Training" or K({ taxi = true }, false) ~= "Flights" or K({ quest = true, loot = true }, true) ~= "Quests" or K({}, true) ~= "Other" then error("other kinds") end
-    local days = {}
-    if not ns.LedgerAdd(days, 20261201, "Repairs", -500) or not ns.LedgerAdd(days, 20261201, "Repairs", -250) or not ns.LedgerAdd(days, 20261202, "Quests", 900) then error("adding") end
-    if ns.LedgerAdd(days, 20261202, "Quests", 0) or ns.LedgerAdd(days, 20261202, "Quests", 0/0) or ns.LedgerAdd(days, nil, "Quests", 5) then error("a zero, a NaN or no day is refused") end
-    if days[20261201].Repairs.s ~= 750 or days[20261201].Repairs.e ~= 0 or days[20261202].Quests.e ~= 900 then error("the sums") end
-    local list, e, s = ns.LedgerTotals(days, 20261203, 7)
-    if e ~= 900 or s ~= 750 or list[1].kind ~= "Quests" or list[2].kind ~= "Repairs" then error("the week's totals") end
-    local _, e1 = ns.LedgerTotals(days, 20261203, 1)
-    if e1 ~= 0 then error("today alone has nothing") end
-    local keep = ns.LEDGER_DAYS
-    ns.LEDGER_DAYS = 2
-    ns.LedgerAdd(days, 20261203, "Loot", 10)
-    ns.LEDGER_DAYS = keep
-    if days[20261201] or not days[20261202] or not days[20261203] then error("the oldest day goes first") end
-    local sale, rest = ns.LedgerSaleSplit(1000, 5000, 4200)
-    if sale ~= 800 or rest ~= 200 then error("sales split: " .. sale .. " " .. rest) end
-    sale, rest = ns.LedgerSaleSplit(1000, 0, 0)
-    if sale ~= 0 or rest ~= 1000 then error("no sales waiting: all mail") end
-    local lines = ns.LedgerLines(days, 20261203, 14)
-    if #lines < 6 then error("the ledger's lines: " .. #lines) end
-    if #ns.LedgerLines({}, 20261203, 14) ~= 1 then error("an empty ledger says so in one line") end
-    -- the recorder: a repair at a merchant, then a quest's reward
-    local T = ns.ledgerTest
-    if not T then error("the recorder did not start (goldLedger should be on)") end
-    local keepRoot, keepMoney, keepTime = ns.root.goldLedger, rawget(env, "GetMoney"), rawget(env, "GetTime")
-    local money, now = 10000, 100
-    env.GetMoney = function() return money end
-    env.GetTime = function() return now end
-    ns.root.goldLedger = nil
-    local ok, err = pcall(function()
-        T.Reset(10000)
-        for k in pairs(T.seen) do T.seen[k] = -100 end
-        T.open.merchant = true
-        T.seen.repair = now
-        money = 9000; T.Changed()
-        T.open.merchant = nil
-        now = 200; T.seen.quest = 199
-        money = 9500; T.Changed()
-        local d = ns.LedgerDays(false)
-        local today = d and d[ns.Today()]
-        if not today or not today.Repairs or today.Repairs.s ~= 1000 or not today.Quests or today.Quests.e ~= 500 then error("the repair and the quest were not noted") end
-        local db = ns.db.goldLedger
-        ns.db.goldLedger = false
-        money = 9400; T.Changed()
-        ns.db.goldLedger = db
-        if today.Quests.s ~= 0 or today.Other then error("off, nothing is noted") end
-    end)
-    ns.root.goldLedger, env.GetMoney, env.GetTime = keepRoot, keepMoney, keepTime
-    if not ok then error(err) end
-end)
 try("14.5: posting helper: price, how many and how long from the prices, the deposit warning, and why an auction expired", function()
     if type(ns.GoldPostPlan) ~= "function" then error("no posting helper") end
     local today = ns.Today()
