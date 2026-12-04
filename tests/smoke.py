@@ -877,6 +877,8 @@ local function try(name, f)
     -- deliberate errors into the next
     if type(ns.featureStopped) == "table" then for k in pairs(ns.featureStopped) do ns.featureStopped[k] = nil end end
     if type(ns.featureErrors) == "table" then for k in pairs(ns.featureErrors) do ns.featureErrors[k] = nil end end
+    -- (14.5) and in English: a test that wants another language chooses it itself
+    if type(ns.root) == "table" and ns.root.language ~= nil and ns.root.language ~= "enUS" and ns.SetLanguage then ns:SetLanguage("enUS") end
     local ok, e = pcall(f); if not ok then out[#out+1] = "CALL ERROR " .. name .. " -> " .. tostring(e) end
 end
 -- FGUI_LOGIN_ONLY=1 (tests/fgui_dev/load_check.py): load and log in, open every window once, and skip the thousands of
@@ -39406,7 +39408,7 @@ try("14.5 safety: the bank, mail, merchant and auction windows are checked once 
         local steps, named = ns.WindowCheckSteps(), {}
         for _, st in ipairs(steps) do named[st.name] = st end
         if #steps ~= 4 or pcall(steps[1].fn) then error("a window that failed fails its self-test step") end
-        if not named["Window when opened: Mailbox (not opened yet this session)"] or not pcall(named["Window when opened: Mailbox (not opened yet this session)"].fn) then error("one not opened passes, and says so") end
+        if not named["Window when opened: Mailbox (not opened yet this session)"] or not pcall(named["Window when opened: Mailbox (not opened yet this session)"].fn) then local names = {}; for k in pairs(named) do names[#names + 1] = k end; error("one not opened passes, and says so: " .. table.concat(names, " | ")) end
         ns.errorGroups = { list = {}, byKey = {}, total = 0 }
         if not ns.WindowCheckOpened("mail") or ns.WindowCheckOpened("mail") then error("checked once a session") end
         runTimers()
