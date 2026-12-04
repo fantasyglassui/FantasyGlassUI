@@ -38821,7 +38821,7 @@ try("14.5: combat helpers: dispel colors by color vision, low health by role, ca
         local hr = ns:DebuffColor(hidden)
         if type(hr) ~= "number" then error("a hidden kind still gets a color") end
         ns.db.colorblind = false
-        if ns.DispelLetter("Magic") ~= "M" or ns.DispelLetter("Disease") ~= "D" or ns.DispelLetter(hidden) ~= "!" or ns.DispelLetter(nil) ~= "!" then error("dispel letters") end
+        if ns:DispelLetter("Magic") ~= "M" or ns:DispelLetter("Disease") ~= "D" or ns:DispelLetter(hidden) ~= "" or ns:DispelLetter(nil) ~= "" then error("dispel letters") end   -- (14.5: the owner's one DispelLetter; raid cells add their own "!")
         -- 174: low health tuned by role
         if ns.LowHealthTint(0.45) ~= 0 or ns.LowHealthTint(0.45, "TANK") <= 0 then error("a tank's wash starts sooner") end
         if ns.LowHealthTint(0.45, "HEALER") ~= 0 or ns.LowHealthTint(0.6, "TANK") ~= 0 then error("healers keep the third; above a half no wash") end
