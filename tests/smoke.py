@@ -31285,6 +31285,7 @@ try("gold together: one window from every source", function()
         for _, key in ipairs({ "sell", "vflip", "farm", "dungeon", "gather", "craft", "auction" }) do
             if type(keep.sources[key]) ~= "function" then error("the " .. key .. " source is registered") end
         end
+        ns.GoldRegister("altsell", nil)      -- (14.5: other characters' sales are tested on their own; this window is this character's)
         local function Handler(obj, name) for i = #handlers, 1, -1 do local h = handlers[i]; if h.self == obj and h.name == name then return h.fn end end end
         local function Settle() local n = 0; while ns.GoldBusy() and n < 2000 do ns.GoldRunSlice(); n = n + 1 end; runTimers() end
         fireEvent("PLAYER_REGEN_ENABLED"); Settle()
@@ -31471,6 +31472,7 @@ try("gold together: one window from every source", function()
     local n = 0
     while ns.GoldBusy and ns.GoldBusy() and n < 2000 do ns.GoldRunSlice(); n = n + 1 end
     if not ok then error(err, 0) end
+    if keep.sources and keep.sources.altsell then ns.GoldRegister("altsell", keep.sources.altsell) end
 end)
 -- gold tests together: end
 try("folders 0: one branch, one node memory", function()
