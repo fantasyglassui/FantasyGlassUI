@@ -8435,7 +8435,7 @@ try("11.2.0: tools menu, timers, bag and mail rules, talents, holidays, preview"
     if ns.coverTest then ns.coverTest.Update() end
     if ns:ToggleQuiet(true) ~= true or ns:ToggleQuiet(false) ~= false then error("quiet mode on and off") end
     -- 11.5: layouts per screen size
-    if ns.ScreenKey(2560, 1440) ~= "2560x1440" or ns.ScreenKey(0, 0) ~= "screen" then error("screen key") end
+    if ns.ScreenKey(2560, 1440) ~= "2560x1440" or ns.ScreenKey(0, 0) ~= nil or type(ns.ScreenKey()) ~= "string" then error("screen key") end   -- (14.5: a size given but unusable is refused; none asked reads the screen)
     if not ns.DescribeLayoutContext("2/raid/1920x1080"):find("1920x1080") then error("describing a screen layout") end
     -- 11.4.5: cutscenes are never given a window's look
     local cine = newmock()
