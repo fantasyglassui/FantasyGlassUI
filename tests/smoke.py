@@ -37992,7 +37992,8 @@ try("14.5: speed: a budget per feature, the startup line, old records summarized
     local sum = ns.StartupSummary({ a = { ms = 4 }, b = { ms = 10 }, c = { ms = 1 } })
     if not sum or sum.ms ~= 15 or sum.count ~= 3 or sum.worst ~= "b" then error("the startup summary") end
     if ns.StartupSummary({}) ~= nil then error("nothing measured") end
-    if ns.AutoCompactKeep(29, 30) ~= nil or ns.AutoCompactKeep(30, 30) ~= 23 or ns.AutoCompactKeep(5, 5) ~= nil then error("when to summarize, and how many to keep") end
+    -- (14.5, the owner's rule: any history of two or more can be summarized when full, keeping at least one)
+    if ns.AutoCompactKeep(29, 30) ~= nil or ns.AutoCompactKeep(30, 30) ~= 23 or ns.AutoCompactKeep(5, 5) ~= 1 or ns.AutoCompactKeep(1, 1) ~= nil then error("when to summarize, and how many to keep") end
     local keepOn = ns.db.autoCompact
     ns.db.autoCompact = false
     local r = ns:AutoCompact(0)
