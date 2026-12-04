@@ -270,7 +270,7 @@ function ns.GoldMoreBuild(f)
     -- a height you drag, kept (the width stays: the rows are laid out for it)
     if f.area and f.area.SetPoint then f.area:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -26, 40) end
     if ns.KeepSize then
-        local _, h = ns:KeepSize(f, "GoldWindow", 600, 640)
+        local _, h = ns:KeepSize(f, "GoldWindow", 600, 640, 600, 1100)
         if h then f:SetSize(600, min(1100, h)) end
     end
     if ns.AddSizeGrip then ns:AddSizeGrip(f, "GoldWindow", 600, 640, 600, 1100) end

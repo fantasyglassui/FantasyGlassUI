@@ -15,8 +15,13 @@ local _, ns = ...
 ------------------------------------------------------------------------------------------
 ns.BUBBLE_TAB_RIGHT = 11                                     -- (the tab's own room past the name, and a little of the bubble's corner)
 function ns.BubbleTabFit(bubbleW, fullW, nameW, inset)
-    bubbleW, fullW, nameW, inset = tonumber(bubbleW), tonumber(fullW), tonumber(nameW), tonumber(inset) or 28
-    if not bubbleW or not fullW or ns:IsSecret(bubbleW) or ns:IsSecret(fullW) or bubbleW <= 0 then return "full" end
+    local function width(v)
+        if ns:IsSecret(v) then return nil end
+        local n = tonumber(v)
+        if n and n == n and n >= 0 and n < math.huge then return n end
+    end
+    bubbleW, fullW, nameW, inset = width(bubbleW), width(fullW), width(nameW), width(inset) or 28
+    if not bubbleW or not fullW or bubbleW <= 0 then return "full" end
     local room = bubbleW - inset - ns.BUBBLE_TAB_RIGHT
     if fullW <= room then return "full" end
     if nameW and not ns:IsSecret(nameW) and nameW <= room then return "name" end
@@ -36,7 +41,7 @@ ns.TYPING_EVERY, ns.TYPING_HOLD = 4, 6                       -- seconds between 
 -- What an edit box's state sends: "T:1" (typing to the party), "T:0" (stopped, after "T:1"), or nil.
 -- A command ("/...") is not a line to the party.
 function ns.TypingMessage(chatType, text, sent)
-    local typing = TYPING_CHATS[chatType] == true and type(text) == "string" and not ns:IsSecret(text)
+    local typing = type(chatType) == "string" and not ns:IsSecret(chatType) and TYPING_CHATS[chatType] == true and type(text) == "string" and not ns:IsSecret(text)
         and text:find("%S") ~= nil and text:sub(1, 1) ~= "/"
     if typing then return "T:1", true end
     if sent then return "T:0", false end
@@ -53,7 +58,7 @@ function ns.TypingUnitFor(sender, roster)
     if type(sender) ~= "string" or ns:IsSecret(sender) or type(roster) ~= "table" then return nil end
     local bare = sender:match("^([^%-]+)") or sender
     for _, e in ipairs(roster) do
-        if type(e.name) == "string" then
+        if type(e) == "table" and type(e.name) == "string" and not ns:IsSecret(e.name) and not ns:IsSecret(e.realm) then
             local full = (type(e.realm) == "string" and e.realm ~= "") and (e.name .. "-" .. e.realm) or e.name
             if sender == full or ((e.realm == nil or e.realm == "") and bare == e.name) then return e.unit end
         end
@@ -84,7 +89,7 @@ ns:NewModule("bubbleTyping", function()
     local sent, lastAt = false, 0
     local function Say(msg)
         local channel = Channel()
-        if not channel or ns:MessagingLocked() then return false end
+        if InCombatLockdown() or not channel or ns:MessagingLocked() then return false end
         return pcall(chat.SendAddonMessage, TYPING_PREFIX, msg, channel)
     end
     local function Look(box)
@@ -112,9 +117,20 @@ ns:NewModule("bubbleTyping", function()
     -- the dots: a small rounded chip by a party frame, its three dots rising in turn (still with Reduce motion)
     local chips, until_ = {}, {}
     local function Chip(i)
-        if chips[i] then return chips[i] end
+        if InCombatLockdown() then return nil end
         local pf = _G["FantasyGlassUI_Party" .. i]
-        if type(pf) ~= "table" then return nil end
+        if not ns:Usable(pf) or not pf.IsVisible then return nil end
+        local ok, visible = pcall(pf.IsVisible, pf)
+        if not ok or not ns.Yes(visible) then return nil end
+        if chips[i] then
+            local existing = chips[i]
+            if existing.pf ~= pf then
+                existing:ClearAllPoints()
+                existing:SetPoint("BOTTOMLEFT", pf, "TOPRIGHT", -14, -6)
+                existing.pf = pf
+            end
+            return existing
+        end
         local f = CreateFrame("Frame", nil, UIParent)
         f:SetSize(34, 16)
         f:SetPoint("BOTTOMLEFT", pf, "TOPRIGHT", -14, -6)
@@ -140,8 +156,9 @@ ns:NewModule("bubbleTyping", function()
         local t = 0
         f:SetScript("OnUpdate", function(self, elapsed)
             t = t + (tonumber(elapsed) or 0)
-            local shown = ns.Yes(self.pf:IsVisible())
-            if not shown or GetTime() > (until_[i] or 0) then self:Hide(); return end
+            if InCombatLockdown() or not ns:Usable(self.pf) or GetTime() > (until_[i] or 0) then self:Hide(); return end
+            local ok, visible = pcall(self.pf.IsVisible, self.pf)
+            if not ok or not ns.Yes(visible) then self:Hide(); return end
             for k, d in ipairs(self.dots) do
                 d:SetAlpha(ns:Motion() and (0.35 + 0.65 * math.max(0, math.sin(t * 4 - k * 0.9))) or 0.9)
             end
@@ -163,13 +180,22 @@ ns:NewModule("bubbleTyping", function()
         if not ns.Is(prefix, TYPING_PREFIX) then return end           -- (14.5: a hidden prefix is not ours)
         local typing = ns.TypingHeard(text)
         if typing == nil then return end
-        if typing and InCombatLockdown() then return end              -- (14.5 polish: not made, shown or moving in a fight; it sits on the secure party frames)
+        -- Both protocol messages are ignored during lockdown. The combat-start event already hides existing chips.
+        if InCombatLockdown() then return end
+        if not Channel() then return end
         local unit = ns.TypingUnitFor(sender, TypingRoster())
         local i = unit and tonumber(unit:match("(%d+)$"))
-        local f = i and Chip(i)
+        if not i then return end
+        -- Stopping never creates or reanchors anything, even outside combat.
+        if not typing then
+            until_[i] = 0
+            if chips[i] then chips[i]:Hide() end
+            return
+        end
+        local f = Chip(i)
         if not f then return end
-        until_[i] = typing and (GetTime() + ns.TYPING_HOLD) or 0
-        if typing then f:Show() else f:Hide() end
+        until_[i] = GetTime() + ns.TYPING_HOLD
+        f:Show()
     end))
 end)
 

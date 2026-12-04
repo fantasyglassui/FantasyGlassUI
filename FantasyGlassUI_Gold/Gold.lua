@@ -760,6 +760,8 @@ local function Build()
     close:SetPoint("TOPRIGHT", -16, -16)
     f.refresh = ns:CreateButton(f, "Refresh", 80, 24, function() ns:GoldRefresh() end)
     f.refresh:SetPoint("RIGHT", close, "LEFT", -8, 0)
+    title:SetPoint("RIGHT", f.refresh, "LEFT", -10, 0)
+    title:SetWordWrap(false)
     local function Heading(text, y)
         local h = Painted(ns:NewText(f, 13, "LEFT", true))
         h:SetPoint("TOPLEFT", 18, y)
@@ -871,7 +873,7 @@ end
 -- The auction house panel: the ideas that live there
 ------------------------------------------------------------------------------------------
 local P
-local panel = { ideas = nil, scanAt = nil, acc = 0, again = false, drawn = {} }
+local panel = { ideas = nil, scanAt = nil, acc = 0, again = false, gen = 0, drawn = {} }
 local PANEL_ROWS, PANEL_ROW_H = 10, 34
 
 local function ScanAt()
@@ -881,7 +883,9 @@ local function ScanAt()
     return at
 end
 local function DrawPanel()
-    if not P then return end
+    if not P or not P.suiGoldOn then return end
+    if InCombatLockdown() then panel.redraw = true; return end
+    panel.redraw = false
     local list = {}
     for _, idea in ipairs(panel.ideas or {}) do if idea.where == "auction" or idea.where == "both" then list[#list + 1] = idea end end
     local r = ns.GoldRank(list, { ns.GoldWeights() }, nil, ns.Today())
@@ -891,6 +895,7 @@ local function DrawPanel()
     list = r.now
     for _, idea in ipairs(perHour) do list[#list + 1] = idea end
     local drawn = {}
+    local y = 14 + math.max(18, ns.SafeNumber(P.title, "GetStringHeight") or 18) + 10
     for i = 1, PANEL_ROWS do
         local row, idea = P.rows[i], list[i]
         row.suiIdea = idea
@@ -911,8 +916,22 @@ local function DrawPanel()
             drawn[1] = text
             Shown(row, true)
         else Shown(row, false) end
+        if row.suiGoldOn then
+            local titleH = math.max(13, ns.SafeNumber(row.title, "GetStringHeight") or 13)
+            local amountH = math.max(13, ns.SafeNumber(row.amount, "GetStringHeight") or 13)
+            local topH = math.max(titleH, amountH)
+            row.sub:ClearAllPoints()
+            row.sub:SetPoint("TOPLEFT", 2, -(4 + topH + 2))
+            local subH = math.max(11, ns.SafeNumber(row.sub, "GetStringHeight") or 11)
+            local h = math.max(PANEL_ROW_H, 4 + topH + 2 + subH + 4)
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", 14, -y)
+            row:SetHeight(h)
+            y = y + h
+        end
     end
     P.footer:SetText(ns.PriceFreshText(ns.PriceHouse(), Ask(time)))
+    P:SetHeight(math.max(80, y + math.max(12, ns.SafeNumber(P.footer, "GetStringHeight") or 12) + 18))
     panel.drawn = drawn
 end
 local GuardedDrawPanel = ns:Guard("Gold", function() DrawPanel() end)
@@ -921,10 +940,17 @@ local CollectPanel
 local GuardedCollectPanel = ns:Guard("Gold", function() CollectPanel() end)
 local function CollectPanelLater() GuardedCollectPanel() end
 function CollectPanel()
+    if not P or not P.suiGoldOn then return end
+    if InCombatLockdown() then panel.again = true; return end
+    panel.again = false
+    local generation = panel.gen
     local queued = ns.GoldCollect(ns.GoldContext("auction"), function(ideas)
-        panel.ideas = ideas                                    -- (drawn on the next frame, outside the job's slice)
-        ns:After(0, DrawPanelLater)
-        if panel.again then panel.again = false; ns:After(0, CollectPanelLater) end
+        if not P or not P.suiGoldOn then panel.again = false; return end
+        if generation == panel.gen then
+            panel.ideas = ideas                                -- (drawn on the next frame, outside the job's slice)
+            ns:After(0, DrawPanelLater)
+        end
+        if panel.again or generation ~= panel.gen then panel.again = false; ns:After(0, CollectPanelLater) end
     end)
     if not queued then panel.again = true; return end
     DrawPanel()
@@ -947,7 +973,10 @@ local function BuildPanel()
     ns.goldPanel = f
     local title = Painted(ns:NewText(f, 14, "LEFT", true))
     title:SetPoint("TOPLEFT", 14, -14)
+    title:SetWidth(252)
+    title:SetWordWrap(true)
     title:SetText(ns:Tr("Gold ideas here"))
+    f.title = title
     f.rows = {}
     for i = 1, PANEL_ROWS do
         local r = CreateFrame("Button", nil, f)
@@ -962,19 +991,25 @@ local function BuildPanel()
         r.sub = Painted(ns:NewText(r, 9, "LEFT"), "faint")         -- (ease · how sure · how fresh, as the window's rows)
         r.sub:SetPoint("TOPLEFT", 2, -19)
         r.sub:SetWidth(248)
+        r.sub:SetWordWrap(true)
+        r.title:SetWordWrap(true)
         Wire(r)
         f.rows[i] = r
     end
     f.footer = Painted(ns:NewText(f, 10, "LEFT"), "faint")
     f.footer:SetPoint("BOTTOMLEFT", 14, 12)
+    f.footer:SetWidth(252)
+    f.footer:SetWordWrap(true)
+    f:SetScript("OnHide", function(self) self.suiGoldOn = false end)
     -- a new scan: collect again (looked at every 5 s while it is open)
     local guardedTick = ns:Guard("Gold", function(self, elapsed)
-        if self ~= P then return end                           -- (a panel let go of)
+        if self ~= P or not self.suiGoldOn or InCombatLockdown() then return end -- (a panel let go of)
+        if panel.redraw then DrawPanel() end
         panel.acc = panel.acc + (tonumber(elapsed) or 0)
         if panel.acc < 5 then return end
         panel.acc = 0
         local at = ScanAt()
-        if at ~= panel.scanAt then panel.scanAt = at; CollectPanel() end
+        if at ~= panel.scanAt or panel.again then panel.scanAt = at; CollectPanel() end
     end)
     f:SetScript("OnUpdate", guardedTick)
     ns.GoldTickOn()
@@ -982,7 +1017,10 @@ local function BuildPanel()
 end
 -- Show the panel on the open auction house and collect (nil with no auction house).
 function ns:GoldAuctionShow()
-    if not BuildPanel() then return nil end
+    if InCombatLockdown() or not BuildPanel() then return nil end
+    if not P.suiGoldOn then
+        panel.gen, panel.ideas, panel.again, panel.redraw = panel.gen + 1, nil, false, false
+    end
     Shown(P, true)
     panel.acc, panel.scanAt = 0, ScanAt()
     CollectPanel()
@@ -997,6 +1035,7 @@ ns.goldTest = {
         W, P, ns.goldWindow, ns.goldPanel, ns.goldOpens = nil, nil, nil, nil, nil
         win.ideas, win.waiting, win.again, win.drawn = nil, false, false, { now = {}, ranked = {} }
         panel.ideas, panel.scanAt, panel.acc, panel.again, panel.drawn = nil, nil, 0, false, {}
+        panel.gen, panel.redraw = panel.gen + 1, false
         forgotten = false
     end,
 }

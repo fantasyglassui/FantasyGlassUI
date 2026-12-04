@@ -241,7 +241,7 @@ local function Build()
     ns:SetLook(O.frame, "settings")                                   -- (O.frame.suiLook = "settings")
     ns.configFrame = O.frame
     local size = type(ns.root) == "table" and type(ns.root.optionsSize) == "table" and ns.root.optionsSize or nil
-    O.frame:SetSize(math.max(MIN_W, size and tonumber(size[1]) or W), size and tonumber(size[2]) or H)
+    O.frame:SetSize(ns.WindowDimension(size and size[1], MIN_W, 1600, W), ns.WindowDimension(size and size[2], 600, 1200, H))
     O.frame:SetPoint("CENTER")
     O.frame:SetFrameStrata("DIALOG")
     O.frame:SetBackdrop(ns.BACKDROP)
@@ -796,11 +796,17 @@ local function Build()
     grip.tex = grip:CreateTexture(nil, "OVERLAY")
     grip.tex:SetAllPoints()
     grip.tex:SetTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
-    grip:SetScript("OnMouseDown", function() if O.frame.StartSizing then O.frame:StartSizing("BOTTOMRIGHT") end end)
+    grip:SetScript("OnMouseDown", function()
+        if O.frame.StartSizing and (not ns.nextRuntime or ns.nextRuntime.frameWritable(O.frame)) then O.frame:StartSizing("BOTTOMRIGHT") end
+    end)
     grip:SetScript("OnMouseUp", function()
+        local R = ns.nextRuntime
+        if R and not R.frameWritable(O.frame, true) then return end
         O.frame:StopMovingOrSizing()
-        local w, h = O.frame:GetWidth(), O.frame:GetHeight()
-        if type(ns.root) == "table" and type(w) == "number" and type(h) == "number" then ns.root.optionsSize = { math.floor(w), math.floor(h) } end
+        if R and R.inCombat() then return end
+        local w, h = ns.SafeSize(O.frame)
+        w, h = ns.WindowDimension(w, MIN_W, 1600), ns.WindowDimension(h, 600, 1200)
+        if type(ns.root) == "table" and w and h then ns.root.optionsSize = { math.floor(w), math.floor(h) } end
     end)
     O.Tip(grip, "Drag to resize", "Drag the corner to make the window bigger or smaller. The size is kept.")
     O.frame.grip = grip
@@ -1323,8 +1329,8 @@ function O.BuildHome(page)
     -- Placing the cards: a title of one or two lines, the hint under it, a row as tall as its tallest
     -- card; then the New card, the Ask card and the page's height under them.
     local function Lines(fs)
-        local h = fs.GetStringHeight and fs:GetStringHeight()
-        return (type(h) == "number" and h > 0) and h or 16
+        local h = ns.SafeNumber(fs, "GetStringHeight")
+        return (h and h > 0 and h < math.huge) and h or 16
     end
     function page.Layout()
         local w = Width()

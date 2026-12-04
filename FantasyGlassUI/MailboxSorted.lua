@@ -139,7 +139,7 @@ end
 -- The panel (with "Mailbox helpers")
 ------------------------------------------------------------------------------------------
 local function Num(v)
-    if Secret(v) or type(v) ~= "number" or v ~= v then return nil end
+    if Secret(v) or type(v) ~= "number" or v ~= v or math.abs(v) == math.huge then return nil end
     return v
 end
 local function Str(v) if type(v) == "string" and not Secret(v) then return v end end
@@ -171,7 +171,7 @@ local function Why(l)
     local id = l.itemID
     if not id then return nil end
     local posts = ns.GoldPosts and ns.GoldPosts(false)
-    local vendor = tonumber((select(11, ns:GetItemInfo(id)))) or 0
+    local vendor = Num((select(11, ns:GetItemInfo(id)))) or 0
     return ns.GoldExpiredWhy(posts and posts[id], ns.PriceEntry(id), ns.Today(), vendor)
 end
 ns.MailExpiredWhy = Why
@@ -235,6 +235,7 @@ ns:NewModule("mailTools", function()
             r.text = ns:NewText(r, 11, "LEFT")
             r.text:SetPoint("LEFT", 0, 0)
             r.text:SetWidth(250)
+            r.text:SetWordWrap(true)
             r.hl = r:CreateTexture(nil, "BACKGROUND")                 -- (14.5 polish: a row with more to say lights up, as list rows do)
             r.hl:SetAllPoints()
             r.hl:SetTexture(ns.FLAT)
@@ -255,14 +256,19 @@ ns:NewModule("mailTools", function()
     end
     local drawn
     local function Draw()
-        Build()
+        if InCombatLockdown() then return end
         local inbox = _G.InboxFrame
-        local open = ns.Yes(mail:IsShown()) and (type(inbox) ~= "table" or not inbox.IsShown or ns.Yes(inbox:IsShown()))
-        if not open then panel:Hide(); if glow then glow:Hide() end; return end
+        local open = ns:Usable(mail) and ns.Yes(mail:IsShown()) and (type(inbox) ~= "table" or not inbox.IsShown or (ns:Usable(inbox) and ns.Yes(inbox:IsShown())))
+        if not open then
+            if panel then panel:Hide() end
+            if glow then glow.ag:Stop(); glow:Hide() end
+            return
+        end
+        Build()
         local s = ns.MailSummary(ns.MailRead(), ns.MailPatterns())
         local letters = 0
         for _, g in pairs(type(s) == "table" and type(s.groups) == "table" and s.groups or {}) do letters = letters + #g end
-        if letters == 0 then                                        -- (14.5: an empty mailbox needs no panel)
+        if letters == 0 and type(s) == "table" and type(s.groups) == "table" then   -- (14.5: an empty mailbox needs no panel)
             panel:Hide(); if glow then glow:Hide() end; drawn = {}; return
         end
         local lines = ns.MailLines(s, Why, 6)
@@ -271,14 +277,18 @@ ns:NewModule("mailTools", function()
         local rh = math.max(16, math.ceil(11 * (tonumber(ns.fontScale) or 1)) + 5)
         local th = Num(panel.title:GetStringHeight()) or 14
         local top = 8 + math.max(14, th) + 6
+        local y = top
         for i, l in ipairs(lines) do
             if i > 22 then break end
             local r = Row(i)
-            r:SetHeight(rh)
-            r:SetPoint("TOPLEFT", 10, -top - (i - 1) * rh)
+            r:ClearAllPoints()
+            r:SetPoint("TOPLEFT", 10, -y)
             r.text:SetText(l.tone == "bad" and (ns:SignalHex("bad") .. l.text .. "|r") or l.text)
             ns:Paint(r.text, "SetTextColor", l.tone == "dim" and "dim" or "text")
             r.suiTip = l.tip
+            local h = math.max(rh, (Num(r.text:GetStringHeight()) or rh) + 4)
+            r:SetHeight(h)
+            y = y + h
             r:Show()
             texts[i] = l.text
         end
@@ -287,9 +297,9 @@ ns:NewModule("mailTools", function()
         panel.foot:SetText(take and ns:Tr("Take it all with the game's Open All button (ringed). Cash on delivery is left for you to pay.")
             or ns:Tr("Nothing to take."))
         panel.foot:ClearAllPoints()
-        panel.foot:SetPoint("TOPLEFT", 10, -top - 4 - #texts * rh)
+        panel.foot:SetPoint("TOPLEFT", 10, -y - 4)
         local fh = Num(panel.foot:GetStringHeight()) or 14
-        panel:SetHeight(top + 16 + #texts * rh + fh)
+        panel:SetHeight(y + 16 + fh)
         panel:Show()
         if glow then
             glow:SetShown(take)
@@ -306,17 +316,17 @@ ns:NewModule("mailTools", function()
         ns:After(0.2, function() due = false; GuardedDraw() end)
     end
     local ev = CreateFrame("Frame")
-    for _, e in ipairs({ "MAIL_SHOW", "MAIL_INBOX_UPDATE", "MAIL_CLOSED" }) do pcall(ev.RegisterEvent, ev, e) end
+    for _, e in ipairs({ "MAIL_SHOW", "MAIL_INBOX_UPDATE", "MAIL_CLOSED", "PLAYER_REGEN_ENABLED" }) do pcall(ev.RegisterEvent, ev, e) end
     ev:SetScript("OnEvent", ns:Guard("Mail summary", function(_, event)
         if event == "MAIL_CLOSED" then
             if panel then panel:Hide() end
             if glow then glow.ag:Stop(); glow:Hide() end
-        else Soon() end
+        elseif event ~= "PLAYER_REGEN_ENABLED" or (ns:Usable(mail) and ns.Yes(mail:IsShown())) then Soon() end
     end))
     -- the inbox and the letter-writing page take turns: look again when that changes
     local wasInbox
     ns:Every(0.3, "Mail summary", function()
-        if not ns.Yes(mail:IsShown()) then wasInbox = nil; return end
+        if InCombatLockdown() or not ns:Usable(mail) or not ns.Yes(mail:IsShown()) then wasInbox = nil; return end
         local inbox = _G.InboxFrame
         local now = type(inbox) ~= "table" or not inbox.IsShown or ns.Yes(inbox:IsShown())
         if now ~= wasInbox then wasInbox = now; Soon() end

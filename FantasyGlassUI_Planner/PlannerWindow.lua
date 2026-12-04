@@ -566,6 +566,8 @@ local function Build()
         if ns.PlannerIntro then ns:PlannerIntro(1) end
     end)
     f.introButton:SetPoint("RIGHT", close, "LEFT", -8, 0)
+    title:SetPoint("RIGHT", f.introButton, "LEFT", -10, 0)
+    title:SetWordWrap(false)
     f.introButton.navKey = "planner:intro"
     -- the summary
     f.lines = {}

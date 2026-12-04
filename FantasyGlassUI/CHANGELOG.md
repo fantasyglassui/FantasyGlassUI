@@ -6,6 +6,13 @@ The releases published on CurseForge. Each lists what changed since the release 
 
 - Corrected old ledger insertions outside the retention window, future activity timestamps, malformed lockout records, nonfinite reputation samples and negative rested experience estimates.
 - Expanded the offline mocked developer regression suite to 500 named cases.
+- Polished theme-aware auction text, mailbox row anchors, title wrapping, and light-theme chat-bubble decorations.
+- Party typing dots no longer allocate or anchor on stop messages or during combat; stale party-frame references are rechecked outside combat.
+- Starcut window decoration requests during combat are coalesced and reapplied after lockdown ends.
+- Guarded delayed mailbox and auction summary rendering and stopped auction polling on close even after a settings change.
+- Gold advice ignores stale results from a closed auction session, and its rows and footer reflow for larger text.
+- Settings, whisper and gold window sizes are checked against their resize bounds; planner and gold titles stay clear of action buttons.
+- Validated all bubble decoration color channels before arithmetic; reused the most recent unchanged decoration calculation.
 
 - Streamer mode also clears the accessibility whisper cache and stops tracked private read-aloud audio.
 - Posting helper rechecks the visible sell page, item and price before filling; changed recommendations require review. Panel creation is deferred until a sell item is selected.

@@ -50,7 +50,7 @@ end
 ns.seenStrings = {}
 ns.L = setmetatable({}, { __index = function(_, key) return key end })
 -- The translated text for a count: the first form for exactly one, the second for any other number.
-function ns:TrN(n, one, many) return ns:Tr(n == 1 and one or many) end
+function ns:TrN(n, one, many) return ns:Tr(not ns:IsSecret(n) and n == 1 and one or many) end
 function ns:Tr(text)
     if type(text) ~= "string" or text == "" then return text end
     ns.seenStrings[text] = true
@@ -5088,6 +5088,16 @@ ns:OnFrameStyle(function(on) for btn in pairs(scButtons) do FacetApply(btn, on) 
 -- double outline in the rim's color (ns.db.starcutOutline). Every piece sits on whole screen pixels at any
 -- interface scale. The art: tools/starcut_window_cuts.py.
 local scWindows = setmetatable({}, { __mode = "k" })
+-- Window masks/anchors can be attached to secure game frames. Defer decorative work until unlock.
+local scPendingWindows = setmetatable({}, { __mode = "k" })
+local function WindowCombat()
+    if type(InCombatLockdown) ~= "function" then return true end
+    local ok, locked = pcall(InCombatLockdown)
+    return not ok or ns:IsSecret(locked) or (locked ~= nil and locked ~= false)
+end
+local function DeferCut(frame, kind)
+    scPendingWindows[frame] = kind or scPendingWindows[frame] or (scWindows[frame] and scWindows[frame].kind) or "window"
+end
 local CUT_ART = SC .. "cut\\"
 ns.STARCUT_CUTS = { GLASS = { shape = "chamfer", depth = 8 }, FANTASY = { shape = "notch", depth = 16 }, CELESTIAL = { shape = "soft", depth = 12 } }
 ns.STARCUT_DEPTHS = { 6, 8, 12, 16, 20 }                 -- (the depths drawn; a tooltip's is the first, the notch's from 12)
@@ -5220,7 +5230,8 @@ local function CutPiece(frame, sub, rim)              -- (one of our own pieces:
 end
 local function WindowApply(frame, on)
     local w = scWindows[frame]
-    if not w then return end
+    if not w or not ns:Usable(frame) then return end
+    if WindowCombat() then DeferCut(frame, w.kind); return end
     on = on and ns.StarcutPart(w.kind == "tip" and "starcutTips" or "starcutWindows")   -- (14.0: each has its own switch)
     on = on and not ns.StarcutWindowOff(frame)                                         -- (14.0: and each window its own)
     local cut = on and CanSlice(frame)
@@ -5331,7 +5342,8 @@ local function WindowApply(frame, on)
 end
 ns.starcutWindowTest = { State = function(frame) return scWindows[frame] end, Apply = WindowApply }
 function ns.StarcutWindow(frame, kind)
-    if type(frame) ~= "table" or not frame.CreateTexture or not frame.GetRegions then return end
+    if not ns:Usable(frame) or not frame.CreateTexture or not frame.GetRegions then return end
+    if WindowCombat() then DeferCut(frame, kind); return end
     local w = scWindows[frame]
     if not w then
         w = {}
@@ -5339,6 +5351,8 @@ function ns.StarcutWindow(frame, kind)
         if frame.HookScript then                         -- (new pieces, a new size: looked at as it shows)
             pcall(frame.HookScript, frame, "OnShow", function(self)
                 local ww = scWindows[self]
+                if not ns:Usable(self) then return end
+                if WindowCombat() then DeferCut(self, ww and ww.kind); return end
                 local n = self.GetNumRegions and self:GetNumRegions() or 0
                 if ww and ns.StarcutOn() and (ww.regions ~= n or not ww.sized) then ww.sized = true; WindowApply(self, true) end
             end)
@@ -5346,6 +5360,8 @@ function ns.StarcutWindow(frame, kind)
                 local ww = scWindows[self]
                 if not ww then return end
                 ww.sized = nil
+                if not ns:Usable(self) then return end
+                if WindowCombat() then DeferCut(self, ww.kind); return end
                 -- (14.0) a cut that grows or shrinks with the window: looked at again at once, only if it changes
                 if not (ns.StarcutOn() and self.IsShown and self:IsShown()) then return end
                 local fw, fh = WindowSize(self)
@@ -5358,12 +5374,27 @@ function ns.StarcutWindow(frame, kind)
     if w.kind ~= "tip" then w.kind = kind or w.kind or "window" end   -- (a tooltip stays a tooltip)
     WindowApply(frame, ns.StarcutOn())
 end
+-- A weak queue coalesces repeated theme, size and delayed setup requests during combat.
+do
+    local ev = CreateFrame("Frame")
+    pcall(ev.RegisterEvent, ev, "PLAYER_REGEN_ENABLED")
+    local apply = ns:Guard("Starcut deferred window", function(frame, kind)
+        if ns:Usable(frame) then ns.StarcutWindow(frame, kind) end
+    end)
+    ev:SetScript("OnEvent", ns:Guard("Starcut window unlock", function()
+        if WindowCombat() then return end
+        for frame, kind in pairs(scPendingWindows) do
+            scPendingWindows[frame] = nil
+            apply(frame, kind)
+        end
+    end))
+end
 -- (14.0) Starcut off for one window (ns.db.starcutWindowsOff[its name] = true): it keeps square corners.
 -- Only a window with a name can be remembered.
 function ns.StarcutWindowName(frame)
     if type(frame) ~= "table" or not frame.GetName then return nil end
     local ok, name = pcall(frame.GetName, frame)
-    if ok and type(name) == "string" and name ~= "" and not ns:IsSecret(name) then return name end
+    if ok and type(name) == "string" and not ns:IsSecret(name) and name ~= "" then return name end
     return nil
 end
 function ns.StarcutWindowOff(frame)

@@ -641,13 +641,22 @@ ns:NewModule("chatBubbles", function()
     -- on a pale pane (a light theme, a quest-giver's parchment) a darker tone of the mark, 3:1 against the pane; and a
     -- dark edge round it on a pale pane or when the mark itself is near white (C_MOON), since it sits half over the
     -- world. Returns r, g, b and the edge's alpha (0: none).
+    local markCache = {} -- most recent exact input; constant space, no string keys or rounded colors
+    local function MarkChannel(v)
+        return type(v) == "number" and not ns:IsSecret(v) and v >= 0 and v <= 1
+    end
     function ns.BubbleMarkLook(r, g, b, gr, gg, gb)
-        local Lum, Contrast = ns.ThemeLuminance, ns.ThemeLooksContrast
-        local nums = type(r) == "number" and type(g) == "number" and type(b) == "number"
-            and type(gr) == "number" and type(gg) == "number" and type(gb) == "number"
-        if not (nums and Lum and Contrast) or ns:IsSecret(r) or ns:IsSecret(gr) then return r, g, b, 0 end
+        local Lum, Contrast, Pale = ns.ThemeLuminance, ns.ThemeLooksContrast, ns.IsPalePanel
+        if not (MarkChannel(r) and MarkChannel(g) and MarkChannel(b)
+            and MarkChannel(gr) and MarkChannel(gg) and MarkChannel(gb)) then return nil, nil, nil, 0 end
+        if not (Lum and Contrast) then return r, g, b, 0 end
+        local m = markCache
+        if m.r == r and m.g == g and m.b == b and m.gr == gr and m.gg == gg and m.gb == gb
+            and m.lum == Lum and m.contrast == Contrast and m.pale == Pale then
+            return m[1], m[2], m[3], m[4]
+        end
         local c, ground = { r, g, b }, { gr, gg, gb }
-        local pale = ns.IsPalePanel and ns.IsPalePanel(ground) or Lum(ground) > 0.18
+        local pale = Pale and Pale(ground) or Lum(ground) > 0.18
         if pale then
             for _ = 1, 30 do
                 if Contrast(c, ground) >= 3 then break end
@@ -655,6 +664,9 @@ ns:NewModule("chatBubbles", function()
             end
         end
         local edge = (pale or Lum(c) > 0.55) and 0.7 or 0
+        m.r, m.g, m.b, m.gr, m.gg, m.gb = r, g, b, gr, gg, gb
+        m.lum, m.contrast, m.pale = Lum, Contrast, Pale
+        m[1], m[2], m[3], m[4] = c[1], c[2], c[3], edge
         return c[1], c[2], c[3], edge
     end
     -- (14.0, bubble ideas 129 and 130) with the sound pack on, a yell or a boss's line in a bubble plays the theme
@@ -1850,7 +1862,7 @@ ns:NewModule("chatBubbles", function()
                     r, g, b, ea = ns.BubbleMarkLook(r, g, b, gr, gg, gb)
                     pcall(c.edge.SetVertexColor, c.edge, 0.06, 0.05, 0.05, ea or 0)
                 end
-                pcall(c.t.SetVertexColor, c.t, r, g, b, c.a)
+                if not c.edge or r ~= nil then pcall(c.t.SetVertexColor, c.t, r, g, b, c.a) end
             end
             local halo = holder.suiHalo
             if halo then

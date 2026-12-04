@@ -274,7 +274,7 @@ do
             local panelNow = ns.goldPanel
             if e == "AUCTION_HOUSE_SHOW" then
                 if not AuctionPanelOn() then return end
-                if ns.Yes(InCombatLockdown()) and not ns.folderReady.gold then   -- (an automatic load: after the fight, quietly)
+                if ns.Yes(InCombatLockdown()) then   -- (an automatic load: after the fight, quietly)
                     ahWaiting = true
                     pcall(ev.RegisterEvent, ev, "PLAYER_REGEN_ENABLED")
                     return

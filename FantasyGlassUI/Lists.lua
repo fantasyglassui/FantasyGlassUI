@@ -26,10 +26,16 @@ local shownSeq = 0                                      -- (the order list windo
 local function RowH() return math.max(22, math.ceil(12 * (tonumber(ns.fontScale) or 1)) + 8) end
 ns.ListRowHeight = RowH
 -- A colour of the theme as a text colour code ("|cff..."), for a word inside a line: "text", "dim", "faint", "@accent".
-function ns:ToneHex(role)
-    local ok, r, g, b = pcall(ns.Role, ns, role)
-    if not (ok and type(r) == "number" and type(g) == "number" and type(b) == "number") then return "|cffffffff" end
-    return format("|cff%02x%02x%02x", math.floor(r * 255 + 0.5), math.floor(g * 255 + 0.5), math.floor(b * 255 + 0.5))
+function ns:ToneHex(role, obj)
+    local ok, r, g, b = pcall(ns.Role, ns, role, nil, obj)
+    local function byte(v)
+        if type(v) ~= "number" or ns:IsSecret(v) or v ~= v then return nil end
+        return math.floor(math.max(0, math.min(1, v)) * 255 + 0.5)
+    end
+    if not ok then return "|cffffffff" end
+    r, g, b = byte(r), byte(g), byte(b)
+    if not (r and g and b) then return "|cffffffff" end
+    return format("|cff%02x%02x%02x", r, g, b)
 end
 local SIGNALS = { good = true, bad = true, warn = true }
 -- A line's own colour: its color, else an action's accent, else its tone (a theme colour, or good/bad/warn in the
@@ -460,13 +466,19 @@ end
 
 -- A window's size, kept like its place: the size saved under `key` is put back (never below the
 -- smallest that still fits, `minW` x `minH`). Returns the size it set, or nil when none was kept.
-function ns:KeepSize(w, key, minW, minH)
+function ns.WindowDimension(value, low, high, fallback)
+    if ns:IsSecret(value) then return fallback end
+    local n = tonumber(value)
+    if not n or n ~= n or n == math.huge or n == -math.huge then return fallback end
+    return math.max(low, math.min(high, n))
+end
+function ns:KeepSize(w, key, minW, minH, maxW, maxH)
     if type(w) ~= "table" or not w.SetSize then return end
     local saved = type(ns.root) == "table" and type(ns.root.listSize) == "table" and ns.root.listSize[key]
     if type(saved) ~= "table" then return end
-    local sw, sh = tonumber(saved[1]), tonumber(saved[2])
+    local sw = ns.WindowDimension(saved[1], minW or 1, maxW or 1600)
+    local sh = ns.WindowDimension(saved[2], minH or 1, maxH or 1200)
     if not sw or not sh then return end
-    sw, sh = math.max(minW or 0, sw), math.max(minH or 0, sh)
     w:SetSize(sw, sh)
     return sw, sh
 end
@@ -483,11 +495,18 @@ function ns:AddSizeGrip(w, key, minW, minH, maxW, maxH)
     grip.tex:SetAllPoints()
     grip.tex:SetTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
     if ns.StarcutGrip then ns:StarcutGrip(grip.tex) end       -- (14.0, Starcut: three small gems in the corner)
-    grip:SetScript("OnMouseDown", function() if w.StartSizing then w:StartSizing("BOTTOMRIGHT") end end)
+    grip:SetScript("OnMouseDown", function()
+        if w.StartSizing and (not ns.nextRuntime or ns.nextRuntime.frameWritable(w)) then w:StartSizing("BOTTOMRIGHT") end
+    end)
     grip:SetScript("OnMouseUp", function()
+        local R = ns.nextRuntime
+        if R and not R.frameWritable(w, true) then return end
         if w.StopMovingOrSizing then w:StopMovingOrSizing() end
-        local gw, gh = w:GetWidth(), w:GetHeight()
-        if type(ns.root) == "table" and type(gw) == "number" and type(gh) == "number" then
+        if R and R.inCombat() then return end
+        local gw, gh = ns.SafeSize(w)
+        gw = ns.WindowDimension(gw, minW, maxW or 1600)
+        gh = ns.WindowDimension(gh, minH, maxH or 1200)
+        if type(ns.root) == "table" and gw and gh then
             ns.root.listSize = type(ns.root.listSize) == "table" and ns.root.listSize or {}
             ns.root.listSize[key] = { math.floor(gw + 0.5), math.floor(gh + 0.5) }
         end

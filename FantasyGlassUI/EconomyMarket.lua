@@ -494,15 +494,15 @@ local function OwnedAuctions()
     end
     return out
 end
-function ns.UndercutLines(rows, unknown)
+function ns.UndercutLines(rows, unknown, panel)
     local lines = {}
     for _, r in ipairs(rows) do
         local text
         if r.by > 0 then text = ItemName(r.id) .. ": " .. ns:SignalHex("bad") .. format(ns:Tr("undercut by %s"), ns:Coins(r.by)) .. "|r"
         else text = ItemName(r.id) .. ": " .. ns:SignalHex("good") .. ns:Tr("still the lowest") .. "|r" end
-        lines[#lines + 1] = text .. "  " .. ns:ToneHex("dim") .. format(ns:Tr("yours %s, lowest %s"), ns:Coins(r.mine), ns:Coins(r.lowest)) .. "|r"
+        lines[#lines + 1] = text .. "  " .. ns:ToneHex("dim", panel) .. format(ns:Tr("yours %s, lowest %s"), ns:Coins(r.mine), ns:Coins(r.lowest)) .. "|r"
     end
-    if (unknown or 0) > 0 then lines[#lines + 1] = ns:ToneHex("dim") .. format(ns:Tr("%d with no price today: Scan prices first."), unknown) .. "|r" end
+    if (unknown or 0) > 0 then lines[#lines + 1] = ns:ToneHex("dim", panel) .. format(ns:Tr("%d with no price today: Scan prices first."), unknown) .. "|r" end
     return lines
 end
 do
@@ -537,10 +537,10 @@ do
         return panel
     end
     local function Draw()
-        if not Build() then return nil end
+        if InCombatLockdown() or not AuctionsShown() or not Build() then return nil end
         local found, unknown = ns.UndercutRows(OwnedAuctions(), ns.PriceItems(), ns.Today())
-        local texts = ns.UndercutLines(found, unknown)
-        if #texts == 0 then texts[1] = ns:ToneHex("dim") .. ns:Tr("No auctions of yours on sale.") .. "|r" end
+        local texts = ns.UndercutLines(found, unknown, panel)
+        if #texts == 0 then texts[1] = ns:ToneHex("dim", panel) .. ns:Tr("No auctions of yours on sale.") .. "|r" end
         local y = -(10 + max(14, Num((Ask(panel.title.GetStringHeight, panel.title))) or 14) + 7)   -- (14.5 polish: under the title at any text size)
         for i, t in ipairs(texts) do
             if i > 14 then break end
@@ -574,21 +574,33 @@ do
     local driver = CreateFrame("Frame")
     driver:Hide()
     driver:SetScript("OnUpdate", ns:Guard("Undercut", function(_, elapsed)
+        if InCombatLockdown() then return end
         acc = acc + (tonumber(elapsed) or 0)
         if acc < 0.5 then return end
         acc = 0
+        if not (ns.db and ns.db.auctionHelper) then
+            if panel and shown then panel:Hide() end
+            shown = false
+            return
+        end
         local now = AuctionsShown()
-        if now and not shown then Draw()
-        elseif not now and shown and panel then panel:Hide() end
-        shown = now
+        if now and not shown then shown = Draw() ~= nil
+        elseif not now then
+            if panel and shown then panel:Hide() end
+            shown = false
+        end
     end))
     local ev = CreateFrame("Frame")
     for _, e in ipairs({ "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED", "OWNED_AUCTIONS_UPDATED" }) do pcall(ev.RegisterEvent, ev, e) end
     ev:SetScript("OnEvent", ns:Guard("Undercut", function(_, event)
+        -- Close always stops the driver, even after the setting was changed.
+        if event == "AUCTION_HOUSE_CLOSED" then driver:Hide(); shown = false; if panel then panel:Hide() end; return end
+        if event == "AUCTION_HOUSE_SHOW" then shown = false; driver:Show(); return end
         if not (type(ns.db) == "table" and ns.db.auctionHelper) then return end
-        if event == "AUCTION_HOUSE_SHOW" then shown = false; driver:Show()
-        elseif event == "AUCTION_HOUSE_CLOSED" then driver:Hide(); shown = false; if panel then panel:Hide() end
-        elseif event == "OWNED_AUCTIONS_UPDATED" and shown then Draw() end
+        if event == "OWNED_AUCTIONS_UPDATED" and shown then
+            -- Redraw on the next unlocked polling pass if the event landed during combat.
+            if InCombatLockdown() then shown = false else Draw() end
+        end
     end))
 end
 
