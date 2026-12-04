@@ -38135,7 +38135,7 @@ try("14.5: goals and collections: reputation to a standing and its ways, the col
         if not ns.db.goals[2].by or not select(2, ns.GoalProgress(ns.db.goals[2], { gold = function() return 0 end })):find("30", 1, true) then error("a date") end
         ns:GoalCommand("dates")
         ns:GoalCommand("next")
-        local t0 = time()
+        local t0 = env.time()
         if ns.Goals14ParseDate("2026-13-40") ~= nil or not ns.Goals14ParseDate("2027-01-31", t0) then error("dates parse") end
         local near = ns.Goals14Closest({ { kind = "own", need = 10, have = 9 }, { kind = "own", need = 10, have = 2 } }, nil, ns:CharKey())
         if not near or near.have ~= 9 then error("the closest goal") end
