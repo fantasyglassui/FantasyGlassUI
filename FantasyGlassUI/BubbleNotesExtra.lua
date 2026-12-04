@@ -197,7 +197,7 @@ function ns.BubbleSpeakLine(name, text, kind)
     if not said or not ns.Speak then return false end
     local now = Now()
     if spokeAt and now >= spokeAt and now - spokeAt < 1.5 then return false end
-    if ns:Speak(said) then spokeAt = now; return true end
+    if ns:Speak(said, kind:find("WHISPER", 1, true) and "whisper" or nil) then spokeAt = now; return true end
     return false
 end
 

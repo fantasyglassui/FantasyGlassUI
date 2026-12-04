@@ -323,7 +323,7 @@ ns.BAG_FAMILY_ICONS = {
 }
 function ns.BagFamilyIcon(family)
     family = Num(family)
-    if not family or family <= 0 then return nil end
+    if not family or family <= 0 or family ~= math.floor(family) or family > 0xFFFFFFFF then return nil end
     for _, e in ipairs(ns.BAG_FAMILY_ICONS) do
         if family % (e[1] * 2) >= e[1] then return e[2] end     -- (the flag's bit, by plain arithmetic: no library needed)
     end

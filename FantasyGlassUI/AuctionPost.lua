@@ -43,6 +43,7 @@ function ns.GoldPostPlan(o)
     if not Num(base) or base <= 0 then return nil, "no price" end
     plan.price = max(1, base - 1)
     if vendor > 0 and plan.price <= vendor then plan.price, plan.basis = vendor + 1, "vendor" end
+    if not Num(plan.price) or plan.price ~= floor(plan.price) then return nil, "no price" end
     -- a vendor pays about as much (after the house's 5% cut): sell it there and keep the deposit
     if vendor > 0 and plan.price * 0.95 <= vendor * 1.15 then
         plan.warn[#plan.warn + 1] = format(ns:Tr("A vendor pays %s each, about as much: selling it there costs no deposit."), ns:Coins(vendor))
@@ -160,7 +161,7 @@ local function ItemID(sf)
     local loc = Ask(sf, "GetItem")
     if type(loc) ~= "table" or not (C_Item and C_Item.GetItemID) then return nil, nil end
     local ok, id = pcall(C_Item.GetItemID, loc)
-    if not ok or Secret(id) or type(id) ~= "number" then return nil, nil end
+    if not ok or not Num(id) or id <= 0 or id ~= floor(id) then return nil, nil end
     return id, loc
 end
 local function Have(id)
@@ -179,9 +180,9 @@ end
 function ns.GoldPostPlanFor(sf, commodity)
     local id, loc = ItemID(sf)
     if not id then return nil, "no item" end
-    local vendor = tonumber((select(11, ns:GetItemInfo(id)))) or 0
+    local vendor = Num((select(11, ns:GetItemInfo(id)))) or 0
     local price, source = nil, nil
-    if ns.OtherAddonPrice then price, source = ns.OtherAddonPrice(id) end
+    if ns.OtherAddonPrice then price, source = ns.OtherAddonPrice(id); price = Num(price) end
     local o = { entry = ns.PriceEntry(id), today = ns.Today(), vendor = vendor, have = Have(id), other = price and { price = price, source = source } or nil }
     local plan, why = ns.GoldPostPlan(o)
     if not plan then return nil, why, id end
@@ -192,6 +193,7 @@ end
 
 ns:NewModule("auctionHelper", function()
     local panel, rows, fill
+    local Draw, Place
     local current = { key = nil }                 -- (the sell page and item shown)
     local lastState                               -- (what the sell page held at the last look: noted when the game says a listing was made)
     local function SellPage()
@@ -219,7 +221,7 @@ ns:NewModule("auctionHelper", function()
         local ahf = _G.AuctionHouseFrame
         if type(ahf) ~= "table" then return nil end
         panel = CreateFrame("Frame", "FantasyGlassUIPostHelper", ahf, ns.template)
-        ns:SetLook(panel, "settings")                               -- (14.5 polish: dressed as the gold panel it hangs under)
+        if ns.SetLook then ns:SetLook(panel, "settings") end                               -- (14.5 polish: dressed as the gold panel it hangs under)
         panel:SetSize(280, 120)
         panel:SetBackdrop(ns.BACKDROP)
         ns:Paint(panel, "SetBackdropColor", "window", 0.95)
@@ -235,23 +237,39 @@ ns:NewModule("auctionHelper", function()
         ns:Paint(panel.title, "SetTextColor", "@accent")
         rows = {}
         fill = ns:CreateButton(panel, "Fill in price", 110, 20, function()
-            local sf = SellPage()
-            if sf and current.plan and ns.AuctionSetSellPrice then
-                if not ns.AuctionSetSellPrice(sf, current.plan.price) then ns:Print("This auction house's sell page could not be filled in.") end
+            if InCombatLockdown and InCombatLockdown() then return end
+            local sf, commodity = SellPage()
+            local plan, why, id
+            if sf then plan, why, id = ns.GoldPostPlanFor(sf, commodity) end
+            local live, liveCommodity = SellPage()
+            if not sf or not id or sf ~= live or commodity ~= liveCommodity or ItemID(sf) ~= id then
+                current.key, current.plan, current.page, current.id, current.commodity = nil, nil, nil, nil, nil
+                panel:Hide()
+                return
             end
+            local price = plan and Num(plan.price)
+            if not price or price <= 0 or price ~= floor(price) or current.page ~= sf or current.id ~= id
+                or current.commodity ~= commodity or not current.plan or current.plan.price ~= price then
+                -- Never silently fill a new price. Show the refreshed recommendation first.
+                current.key, current.plan, current.page, current.id, current.commodity = tostring(id) .. (commodity and "c" or "i"), plan, sf, id, commodity
+                Place(); Draw(plan, why, id)
+                ns:Print("The posting recommendation changed. Review it before filling the price.")
+                return
+            end
+            if ns.AuctionSetSellPrice and not ns.AuctionSetSellPrice(sf, price) then ns:Print("This auction house's sell page could not be filled in.") end
         end)
         fill:SetPoint("BOTTOMLEFT", 12, 10)
         ns:ButtonTip(fill, "Put the suggested price on the sell page. How many and how long you choose on the game's page, and posting is your click on its Post button.")
         panel:Hide()
         return panel
     end
-    local function Place()
+    Place = function()
         panel:ClearAllPoints()
         local gp = ns.goldPanel
         if type(gp) == "table" and ns.Yes(Ask(gp, "IsShown")) then panel:SetPoint("TOPLEFT", gp, "BOTTOMLEFT", 0, -6)
         else panel:SetPoint("TOPLEFT", _G.AuctionHouseFrame, "TOPRIGHT", 6, 0) end
     end
-    local function Draw(plan, why, id)
+    Draw = function(plan, why, id)
         local texts = {}
         local name = id and ns:GetItemInfo(id)
         if type(name) == "string" and not Secret(name) then texts[#texts + 1] = name end
@@ -288,6 +306,7 @@ ns:NewModule("auctionHelper", function()
     ns.postHelperTest = { Draw = function(plan, why, id) if not Build() then return nil end; current.plan = plan; Draw(plan, why, id); return current.drawn end }
     local acc, since = 0, 0
     local function Look(_, elapsed)
+        if InCombatLockdown and InCombatLockdown() then return end
         acc = acc + (tonumber(elapsed) or 0)
         if acc < 0.25 then return end
         since = since + acc
@@ -297,7 +316,7 @@ ns:NewModule("auctionHelper", function()
         local id = sf and ItemID(sf)
         if not id then
             if panel and panel:IsShown() then panel:Hide() end   -- (the panel is made the first time it is needed)
-            current.key, lastState = nil, nil
+            current.key, current.plan, current.page, current.id, current.commodity, lastState = nil, nil, nil, nil, nil, nil
             return
         end
         -- what the page holds now, for the note when the listing is made
@@ -306,10 +325,10 @@ ns:NewModule("auctionHelper", function()
             qty = Num(Ask(sf, "GetQuantity")), at = GetTime() }
         if not panel and not Build() then return end
         local key = tostring(id) .. (commodity and "c" or "i")
-        if key == current.key then return end
+        if key == current.key and current.page == sf then return end
         current.key = key
         local plan, why = ns.GoldPostPlanFor(sf, commodity)
-        current.plan = plan
+        current.plan, current.page, current.id, current.commodity = plan, sf, id, commodity
         Place()
         panel:Show()
         Draw(plan, why, id)
@@ -321,11 +340,13 @@ ns:NewModule("auctionHelper", function()
     for _, e in ipairs({ "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED", "AUCTION_HOUSE_AUCTION_CREATED" }) do pcall(ev.RegisterEvent, ev, e) end
     ev:SetScript("OnEvent", ns:Guard("Posting helper", function(_, event)
         if event == "AUCTION_HOUSE_SHOW" then
-            if Build() then current.key = nil; driver:Show() end
+            current.key, current.plan, current.page, current.id, current.commodity, lastState = nil, nil, nil, nil, nil, nil
+            acc, since = 0, 0
+            driver:Show()
         elseif event == "AUCTION_HOUSE_CLOSED" then
             driver:Hide()
             if panel then panel:Hide() end
-            current.key, lastState = nil, nil
+            current.key, current.plan, current.page, current.id, current.commodity, lastState = nil, nil, nil, nil, nil, nil
         elseif event == "AUCTION_HOUSE_AUCTION_CREATED" then
             local s = lastState
             if s and s.price and GetTime() - (s.at or 0) < 5 then

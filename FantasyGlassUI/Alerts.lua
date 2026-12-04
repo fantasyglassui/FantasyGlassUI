@@ -39,7 +39,8 @@ function ns:ClearPrivateSpeech()
     if V and type(V.StopSpeakingText) == "function" then pcall(V.StopSpeakingText) end
 end
 -- Say a line aloud. The same line is not repeated within three seconds.
-function ns:Speak(text)
+function ns:Speak(text, kind)
+    if kind == "whisper" and Streaming() then return false end
     if Secret(text) or type(text) ~= "string" or text == "" then return false end
     local V = C_VoiceChat
     if type(V) ~= "table" or type(V.SpeakText) ~= "function" then ns.speakState = "this game client cannot speak"; return false end
@@ -49,6 +50,8 @@ function ns:Speak(text)
     local id = Voice() or 0
     local rate = tonumber(ns.db and ns.db.speakRate) or 0
     local volume = tonumber(ns.db and ns.db.speakVolume) or 100
+    -- Mark before submission: an error after enqueue must not leave private audio untracked.
+    if kind == "whisper" then privateSpeech = true end
     local ok = pcall(V.SpeakText, id, text, rate, volume, true)          -- (voice, text, rate, volume, overlap)
     ns.speakCount = (ns.speakCount or 0) + (ok and 1 or 0)
     ns.speakState = ok and "on" or "the game refused to speak"
@@ -69,9 +72,7 @@ end
 -- Something worth saying happened: say it if spoken alerts are on for this kind.
 function ns:SpeakEvent(kind, text)
     if not ns:SpeakWanted(kind) then return false end
-    local ok = ns:Speak(ns:Tr(text))
-    if ok and kind == "whisper" then privateSpeech = true end
-    return ok
+    return ns:Speak(ns:Tr(text), kind)
 end
 do
     local ev = CreateFrame("Frame")

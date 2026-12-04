@@ -97,11 +97,15 @@ local function SellPageItemID(sf)
     return okI and type(id) == "number" and id or nil
 end
 local function SetSellPrice(sf, price)
-    local input = sf and (sf.PriceInput or sf.UnitPriceInput)
-    if type(input) == "table" and input.SetAmount then
-        local ok = pcall(input.SetAmount, input, price)
+    if InCombatLockdown and InCombatLockdown() then return false end
+    if Secret(price) or type(price) ~= "number" or price <= 0 or price >= math.huge or price ~= math.floor(price) then return false end
+    if Secret(sf) or type(sf) ~= "table" or (ns.Usable and not ns:Usable(sf)) then return false end
+    local input = sf.PriceInput or sf.UnitPriceInput
+    if not Secret(input) and type(input) == "table" and type(input.SetAmount) == "function" and (not ns.Usable or ns:Usable(input)) then
+        local ok, result = pcall(input.SetAmount, input, price)
+        if not ok or Secret(result) or result == false then return false end
         if sf.OnPriceChanged then pcall(sf.OnPriceChanged, sf) end
-        return ok
+        return true
     end
     return false
 end

@@ -226,10 +226,10 @@ function F.showData()
                 { left = T("Daily records retained"), right = tostring(p.retained) },
                 { left = T("Archived week"), right = tostring(p.weeks) },
                 confirm,
-            }, "Only the selected character; one undo record is kept.", 520, 280)
+            }, "Only the selected character; one undo record per character is kept.", 520, 280)
         end,
     }
-    rows[#rows + 1] = { left = T("Undo last compaction"), click = function() say("Use /fgui data compact undo CONFIRM") end }
+    rows[#rows + 1] = { left = T("Undo last compaction"), right = T(D.hasCompactionUndo(id) and "Available" or "Unavailable"), click = function() say("Use /fgui data compact undo CONFIRM") end }
     return ns:ShowList("FGProgressionSummary", "Character progression", rows, "Observed daily snapshots only.", 520, 380)
 end
 A.RegisterCommand("fgsupport", F.showSupport, "Sanitized aggregate support report")
@@ -238,7 +238,7 @@ A.RegisterCommand("fgcompact", function(arg)
     local op, n, token = (arg or ""):match("^%s*(%S*)%s*(%S*)%s*(%S*)")
     local id = ns:CharKey()
     if op == "undo" then
-        say(D.undoCompaction(n) and "Saved" or "Unavailable")
+        say(D.undoCompaction(n, id) and "Saved" or "Unavailable")
     elseif op == "preview" then
         local p = D.compactPreview(id, tonumber(n))
         if p then

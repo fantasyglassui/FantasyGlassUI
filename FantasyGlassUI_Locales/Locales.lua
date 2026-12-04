@@ -21,6 +21,8 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Saved data: %d old daily record summarized by week before saving a new snapshot."] = "Gespeicherte Daten: %d alte Tagesaufzeichnung vor dem Speichern eines neuen Eintrags wochenweise zusammengefasst.",
+    ["Saved data: %d old daily record summarized by week. Undo before history changes: /fgui data compact undo CONFIRM"] = "Gespeicherte Daten: %d alte Tagesaufzeichnung wochenweise zusammengefasst. Vor Änderungen am Verlauf rückgängig machen: /fgui data compact undo CONFIRM",
     ["Seen once. Click: the arrow points to it."] = "Einmal gesehen. Klick: Der Pfeil zeigt darauf.",
     ["Lowest price each day (%d day)"] = "Niedrigster Preis pro Tag (%d Tag)",
     ["Requested sale of %d stack (estimated %s)."] = "Verkauf von %d Stapel angefragt (geschätzt %s).",
@@ -5951,6 +5953,8 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Saved data: %d old daily record summarized by week before saving a new snapshot."] = "Données enregistrées : %d ancien relevé quotidien résumé par semaine avant l’enregistrement d’un nouveau relevé.",
+    ["Saved data: %d old daily record summarized by week. Undo before history changes: /fgui data compact undo CONFIRM"] = "Données enregistrées : %d ancien relevé quotidien résumé par semaine. Annulez avant toute modification de l’historique : /fgui data compact undo CONFIRM",
     ["Seen once. Click: the arrow points to it."] = "Vu une fois. Clic : la flèche le montre.",
     ["Lowest price each day (%d day)"] = "Prix le plus bas par jour (%d jour)",
     ["Requested sale of %d stack (estimated %s)."] = "Vente demandée de %d pile (estimé : %s).",
@@ -11881,6 +11885,8 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Saved data: %d old daily record summarized by week before saving a new snapshot."] = "Datos guardados: %d registro diario antiguo resumido por semana antes de guardar un nuevo registro.",
+    ["Saved data: %d old daily record summarized by week. Undo before history changes: /fgui data compact undo CONFIRM"] = "Datos guardados: %d registro diario antiguo resumido por semana. Deshaz antes de que cambie el historial: /fgui data compact undo CONFIRM",
     ["Seen once. Click: the arrow points to it."] = "Visto una vez. Clic: la flecha lo señala.",
     ["Lowest price each day (%d day)"] = "Precio más bajo por día (%d día)",
     ["Requested sale of %d stack (estimated %s)."] = "Venta solicitada de %d montón (estimado %s).",
@@ -17814,6 +17820,8 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Saved data: %d old daily record summarized by week before saving a new snapshot."] = "Сохранённые данные: %d старая дневная запись сведена по неделям перед сохранением новой записи.",
+    ["Saved data: %d old daily record summarized by week. Undo before history changes: /fgui data compact undo CONFIRM"] = "Сохранённые данные: %d старая дневная запись сведена по неделям. Отмените до изменения истории: /fgui data compact undo CONFIRM",
     ["Seen once. Click: the arrow points to it."] = "Замечено один раз. Щелчок: стрелка указывает на него.",
     ["Lowest price each day (%d day)"] = "Минимальная цена за день (%d дн.)",
     ["Requested sale of %d stack (estimated %s)."] = "Запрошена продажа %d стопки (примерно %s).",
@@ -23744,6 +23752,8 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Saved data: %d old daily record summarized by week before saving a new snapshot."] = "Dados salvos: %d registro diário antigo resumido por semana antes de salvar um novo registro.",
+    ["Saved data: %d old daily record summarized by week. Undo before history changes: /fgui data compact undo CONFIRM"] = "Dados salvos: %d registro diário antigo resumido por semana. Desfaça antes de alterar o histórico: /fgui data compact undo CONFIRM",
     ["Seen once. Click: the arrow points to it."] = "Visto uma vez. Clique: a seta aponta para ele.",
     ["Lowest price each day (%d day)"] = "Menor preço por dia (%d dia)",
     ["Requested sale of %d stack (estimated %s)."] = "Venda solicitada de %d pilha (estimado %s).",
@@ -29674,6 +29684,8 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Saved data: %d old daily record summarized by week before saving a new snapshot."] = "Dati salvati: %d vecchio registro giornaliero riassunto per settimana prima di salvare un nuovo registro.",
+    ["Saved data: %d old daily record summarized by week. Undo before history changes: /fgui data compact undo CONFIRM"] = "Dati salvati: %d vecchio registro giornaliero riassunto per settimana. Annulla prima che la cronologia cambi: /fgui data compact undo CONFIRM",
     ["Seen once. Click: the arrow points to it."] = "Visto una volta. Clic: la freccia lo indica.",
     ["Lowest price each day (%d day)"] = "Prezzo più basso al giorno (%d giorno)",
     ["Requested sale of %d stack (estimated %s)."] = "Vendita richiesta di %d pila (stimato %s).",
@@ -35604,6 +35616,8 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Saved data: %d old daily record summarized by week before saving a new snapshot."] = "저장된 데이터: 새 기록을 저장하기 전에 오래된 일일 기록 %d개를 주 단위로 요약했습니다.",
+    ["Saved data: %d old daily record summarized by week. Undo before history changes: /fgui data compact undo CONFIRM"] = "저장된 데이터: 오래된 일일 기록 %d개를 주 단위로 요약했습니다. 기록이 변경되기 전에 취소: /fgui data compact undo CONFIRM",
     ["Seen once. Click: the arrow points to it."] = "한 번 확인됨. 클릭: 화살표가 가리킵니다.",
     ["Lowest price each day (%d day)"] = "일별 최저가 (%d일)",
     ["Requested sale of %d stack (estimated %s)."] = "%d묶음 판매 요청됨 (예상 %s).",
@@ -41537,6 +41551,8 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Saved data: %d old daily record summarized by week before saving a new snapshot."] = "已保存数据：保存新记录前，已将 %d 条旧的每日记录按周汇总。",
+    ["Saved data: %d old daily record summarized by week. Undo before history changes: /fgui data compact undo CONFIRM"] = "已保存数据：%d 条旧的每日记录已按周汇总。请在历史记录更改前撤销：/fgui data compact undo CONFIRM",
     ["Seen once. Click: the arrow points to it."] = "见过一次。点击：箭头会指向它。",
     ["Lowest price each day (%d day)"] = "每日最低价（%d天）",
     ["Requested sale of %d stack (estimated %s)."] = "已请求出售%d组（预计%s）。",
@@ -49305,3 +49321,45 @@ ns.locales.itIT["Requested sale of %d stacks (estimated %s)."] = "Richiesta la v
 ns.locales.koKR["Requested sale of %d stacks (estimated %s)."] = "%d개 묶음 판매 요청 (예상 금액: %s)."
 
 ns.locales.zhCN["Requested sale of %d stacks (estimated %s)."] = "已请求出售 %d 组物品（估计金额：%s）。"
+
+-- 14.5.0 final hardening messages
+ns.locales.deDE["The posting recommendation changed. Review it before filling the price."] = "Die Einstellempfehlung hat sich geändert. Prüfe sie, bevor du den Preis einträgst."
+ns.locales.deDE["History is full or cannot be summarized. Old records were kept; this snapshot was not saved. Review /fgui data history outside combat."] = "Der Verlauf ist voll oder kann nicht zusammengefasst werden. Alte Einträge bleiben erhalten; dieser Eintrag wurde nicht gespeichert. Prüfe /fgui data history außerhalb des Kampfes."
+ns.locales.deDE["Only the selected character; one undo record per character is kept."] = "Nur der ausgewählte Charakter; pro Charakter bleibt ein Rückgängig-Datensatz erhalten."
+ns.locales.deDE["Saved data: %d old daily records summarized by week. Undo before history changes: /fgui data compact undo CONFIRM"] = "Gespeicherte Daten: %d alte Tagesaufzeichnungen wochenweise zusammengefasst. Vor Änderungen am Verlauf rückgängig machen: /fgui data compact undo CONFIRM"
+ns.locales.deDE["Saved data: %d old daily records summarized by week before saving a new snapshot."] = "Gespeicherte Daten: %d alte Tagesaufzeichnungen vor dem Speichern eines neuen Eintrags wochenweise zusammengefasst."
+ns.locales.frFR["The posting recommendation changed. Review it before filling the price."] = "La recommandation de mise en vente a changé. Vérifiez-la avant de renseigner le prix."
+ns.locales.frFR["History is full or cannot be summarized. Old records were kept; this snapshot was not saved. Review /fgui data history outside combat."] = "L’historique est plein ou ne peut pas être résumé. Les anciennes données sont conservées ; ce relevé n’a pas été enregistré. Consultez /fgui data history hors combat."
+ns.locales.frFR["Only the selected character; one undo record per character is kept."] = "Personnage sélectionné uniquement ; une sauvegarde d’annulation est conservée par personnage."
+ns.locales.frFR["Saved data: %d old daily records summarized by week. Undo before history changes: /fgui data compact undo CONFIRM"] = "Données enregistrées : %d anciens relevés quotidiens résumés par semaine. Annulez avant toute modification de l’historique : /fgui data compact undo CONFIRM"
+ns.locales.frFR["Saved data: %d old daily records summarized by week before saving a new snapshot."] = "Données enregistrées : %d anciens relevés quotidiens résumés par semaine avant l’enregistrement d’un nouveau relevé."
+ns.locales.esES["The posting recommendation changed. Review it before filling the price."] = "La recomendación de publicación ha cambiado. Revísala antes de introducir el precio."
+ns.locales.esES["History is full or cannot be summarized. Old records were kept; this snapshot was not saved. Review /fgui data history outside combat."] = "El historial está lleno o no se puede resumir. Se conservaron los registros antiguos; no se guardó este registro. Revisa /fgui data history fuera de combate."
+ns.locales.esES["Only the selected character; one undo record per character is kept."] = "Solo el personaje seleccionado; se conserva un registro de deshacer por personaje."
+ns.locales.esES["Saved data: %d old daily records summarized by week. Undo before history changes: /fgui data compact undo CONFIRM"] = "Datos guardados: %d registros diarios antiguos resumidos por semana. Deshaz antes de que cambie el historial: /fgui data compact undo CONFIRM"
+ns.locales.esES["Saved data: %d old daily records summarized by week before saving a new snapshot."] = "Datos guardados: %d registros diarios antiguos resumidos por semana antes de guardar un nuevo registro."
+ns.locales.ruRU["The posting recommendation changed. Review it before filling the price."] = "Рекомендация по выставлению лота изменилась. Проверьте её перед заполнением цены."
+ns.locales.ruRU["History is full or cannot be summarized. Old records were kept; this snapshot was not saved. Review /fgui data history outside combat."] = "История заполнена или не может быть обобщена. Старые записи сохранены; новая запись не сохранена. Проверьте /fgui data history вне боя."
+ns.locales.ruRU["Only the selected character; one undo record per character is kept."] = "Только выбранный персонаж; для каждого персонажа хранится одна запись отмены."
+ns.locales.ruRU["Saved data: %d old daily records summarized by week. Undo before history changes: /fgui data compact undo CONFIRM"] = "Сохранённые данные: %d старых дневных записей сведены по неделям. Отмените до изменения истории: /fgui data compact undo CONFIRM"
+ns.locales.ruRU["Saved data: %d old daily records summarized by week before saving a new snapshot."] = "Сохранённые данные: %d старых дневных записей сведены по неделям перед сохранением новой записи."
+ns.locales.ptBR["The posting recommendation changed. Review it before filling the price."] = "A recomendação de anúncio mudou. Revise-a antes de preencher o preço."
+ns.locales.ptBR["History is full or cannot be summarized. Old records were kept; this snapshot was not saved. Review /fgui data history outside combat."] = "O histórico está cheio ou não pode ser resumido. Os registros antigos foram mantidos; este registro não foi salvo. Confira /fgui data history fora de combate."
+ns.locales.ptBR["Only the selected character; one undo record per character is kept."] = "Apenas o personagem selecionado; um registro de desfazer por personagem é mantido."
+ns.locales.ptBR["Saved data: %d old daily records summarized by week. Undo before history changes: /fgui data compact undo CONFIRM"] = "Dados salvos: %d registros diários antigos resumidos por semana. Desfaça antes de alterar o histórico: /fgui data compact undo CONFIRM"
+ns.locales.ptBR["Saved data: %d old daily records summarized by week before saving a new snapshot."] = "Dados salvos: %d registros diários antigos resumidos por semana antes de salvar um novo registro."
+ns.locales.itIT["The posting recommendation changed. Review it before filling the price."] = "Il suggerimento di vendita è cambiato. Controllalo prima di inserire il prezzo."
+ns.locales.itIT["History is full or cannot be summarized. Old records were kept; this snapshot was not saved. Review /fgui data history outside combat."] = "La cronologia è piena o non può essere riepilogata. I vecchi dati sono stati conservati; questo dato non è stato salvato. Controlla /fgui data history fuori dal combattimento."
+ns.locales.itIT["Only the selected character; one undo record per character is kept."] = "Solo il personaggio selezionato; viene mantenuta una copia di annullamento per personaggio."
+ns.locales.itIT["Saved data: %d old daily records summarized by week. Undo before history changes: /fgui data compact undo CONFIRM"] = "Dati salvati: %d vecchi registri giornalieri riassunti per settimana. Annulla prima che la cronologia cambi: /fgui data compact undo CONFIRM"
+ns.locales.itIT["Saved data: %d old daily records summarized by week before saving a new snapshot."] = "Dati salvati: %d vecchi registri giornalieri riassunti per settimana prima di salvare un nuovo registro."
+ns.locales.koKR["The posting recommendation changed. Review it before filling the price."] = "경매 등록 추천이 변경되었습니다. 가격을 입력하기 전에 확인하세요."
+ns.locales.koKR["History is full or cannot be summarized. Old records were kept; this snapshot was not saved. Review /fgui data history outside combat."] = "기록이 가득 찼거나 요약할 수 없습니다. 기존 기록은 유지되었으며 이번 기록은 저장되지 않았습니다. 전투 외 상태에서 /fgui data history를 확인하세요."
+ns.locales.koKR["Only the selected character; one undo record per character is kept."] = "선택한 캐릭터에만 적용되며 캐릭터마다 실행 취소 기록 하나를 보관합니다."
+ns.locales.koKR["Saved data: %d old daily records summarized by week. Undo before history changes: /fgui data compact undo CONFIRM"] = "저장된 데이터: 오래된 일일 기록 %d개를 주 단위로 요약했습니다. 기록이 변경되기 전에 취소: /fgui data compact undo CONFIRM"
+ns.locales.koKR["Saved data: %d old daily records summarized by week before saving a new snapshot."] = "저장된 데이터: 새 기록을 저장하기 전에 오래된 일일 기록 %d개를 주 단위로 요약했습니다."
+ns.locales.zhCN["The posting recommendation changed. Review it before filling the price."] = "拍卖上架建议已更改。填写价格前请先检查。"
+ns.locales.zhCN["History is full or cannot be summarized. Old records were kept; this snapshot was not saved. Review /fgui data history outside combat."] = "历史记录已满或无法汇总。旧记录已保留，本次记录未保存。请在非战斗状态下查看 /fgui data history。"
+ns.locales.zhCN["Only the selected character; one undo record per character is kept."] = "仅限所选角色；每个角色保留一条撤销记录。"
+ns.locales.zhCN["Saved data: %d old daily records summarized by week. Undo before history changes: /fgui data compact undo CONFIRM"] = "已保存数据：%d 条旧的每日记录已按周汇总。请在历史记录更改前撤销：/fgui data compact undo CONFIRM"
+ns.locales.zhCN["Saved data: %d old daily records summarized by week before saving a new snapshot."] = "已保存数据：保存新记录前，已将 %d 条旧的每日记录按周汇总。"

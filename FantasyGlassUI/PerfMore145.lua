@@ -53,7 +53,7 @@ end
 -- A character's daily records are kept for the retention you chose (30 days unless set); past it the
 -- oldest went. With autoCompact on, once a day, when the history is full, its oldest week is summarized
 -- into the weekly archive first (as /fgui data compact does), and the last one can be undone with
--- /fgui data compact undo CONFIRM until the next.
+-- /fgui data compact undo CONFIRM on that character until its next compaction or history change.
 ns.AUTO_COMPACT_DAYS = 7
 -- How many daily records to keep, or nil: not yet (history `n` records, retention `cap`).
 function ns.AutoCompactKeep(n, cap)
@@ -86,8 +86,14 @@ function ns:AutoCompact(now, id, atCapacity)
     stamps = stamps or {}
     ns.root.autoCompactByCharacter = stamps
     stamps[id] = now
-    ns:Print((tonumber(p.removed) or 0) == 1 and "Saved data: %d old daily record summarized by week. To undo: /fgui data compact undo CONFIRM"
-        or "Saved data: %d old daily records summarized by week. To undo: /fgui data compact undo CONFIRM", tonumber(p.removed) or 0)
+    local n = tonumber(p.removed) or 0
+    if atCapacity then
+        ns:Print(n == 1 and "Saved data: %d old daily record summarized by week before saving a new snapshot."
+            or "Saved data: %d old daily records summarized by week before saving a new snapshot.", n)
+    else
+        ns:Print(n == 1 and "Saved data: %d old daily record summarized by week. Undo before history changes: /fgui data compact undo CONFIRM"
+            or "Saved data: %d old daily records summarized by week. Undo before history changes: /fgui data compact undo CONFIRM", n)
+    end
     return p
 end
 

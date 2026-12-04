@@ -4,6 +4,11 @@ The releases published on CurseForge. Each lists what changed since the release 
 
 ## 14.5.0 (unreleased developer candidate)
 
+- Streamer mode also clears the accessibility whisper cache and stops tracked private read-aloud audio.
+- Posting helper rechecks the visible sell page, item and price before filling; changed recommendations require review. Panel creation is deferred until a sell item is selected.
+- Character history reports blocked snapshots and keeps one bounded compaction undo per character (undo refuses changed history).
+- Added regression coverage for privacy transitions, stale prices, recovery and bag-family flags.
+
 - Expanded safety diagnostics, grouped errors, feature recovery and startup/performance reporting.
 - Expanded economy, auction recommendations, mailbox views, inventory and crafting plans.
 - Expanded route danger, quest chains, rested planning, progression and collection tools.

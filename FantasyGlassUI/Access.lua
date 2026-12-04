@@ -23,16 +23,23 @@ local function Plain(text)
     return text ~= "" and text or nil
 end
 local lastWhisper, whisperNew                -- (whisperNew: a whisper not yet read aloud)
+local function Streaming() return (ns.Streaming and ns.Streaming()) or (ns.db and ns.db.streamerMode == true) end
+function ns.ClearReadWhisper() lastWhisper, whisperNew = nil, nil end
 local Join                                  -- (parts joined into sentences: below)
 do
     local ev = CreateFrame("Frame")
     for _, e in ipairs({ "CHAT_MSG_WHISPER", "CHAT_MSG_BN_WHISPER" }) do pcall(ev.RegisterEvent, ev, e) end
     ev:SetScript("OnEvent", function(_, _, msg, sender)
+        if Streaming() then ns.ClearReadWhisper(); return end
         local text, who = Plain(msg), (type(sender) == "string" and not Secret(sender)) and sender:gsub("%-.*$", "") or nil
         if text then lastWhisper, whisperNew = (who and (who .. ": ") or "") .. text, true end
     end)
 end
-function ns.ReadSetLastWhisper(text) lastWhisper, whisperNew = text, text ~= nil end      -- (for the tests)
+function ns.ReadSetLastWhisper(text)  -- (for the tests)
+    if Streaming() then ns.ClearReadWhisper(); return end
+    text = Plain(text)
+    lastWhisper, whisperNew = text, text ~= nil
+end
 -- Has the list window in front the keyboard (the game-window keys are on and it is the window they work)?
 local function ListFocused(w)
     if not (w and ns.db and ns.db.windowKeys and ns.WindowKeysFront) then return false end
@@ -41,7 +48,8 @@ local function ListFocused(w)
 end
 -- What would be read: the text and which kind it was.
 function ns:ReadText(what)
-    what = (type(what) == "string" and what ~= "") and what:lower() or nil
+    if Streaming() then ns.ClearReadWhisper() end
+    what = (not Secret(what) and type(what) == "string" and what ~= "") and what:lower() or nil
     if (not what or what == "tooltip") and GameTooltip and GameTooltip.IsShown and GameTooltip:IsShown() then
         local parts = {}
         local n = tonumber(GameTooltip.NumLines and GameTooltip:NumLines()) or 0
@@ -97,7 +105,7 @@ function ns:ReadAloud(what)
         ns:Print("Nothing to read: point at something with a tooltip, open a quest, or wait for a whisper.")
         return false
     end
-    if not ns:Speak(text) then
+    if not ns:Speak(text, kind) then
         ns:Print("This game client cannot read aloud (%s).", ns:Tr(ns.speakState or "no text-to-speech"))
         return false
     end
@@ -323,7 +331,7 @@ function ns:DialogText(event)
     return nil
 end
 function ns:StopReading()
-    pcall(C_VoiceChat.StopSpeakingText)
+    if C_VoiceChat and type(C_VoiceChat.StopSpeakingText) == "function" then pcall(C_VoiceChat.StopSpeakingText) end
 end
 do
     local opens = { "GOSSIP_SHOW", "QUEST_DETAIL", "QUEST_PROGRESS", "QUEST_COMPLETE", "QUEST_GREETING", "ITEM_TEXT_READY" }

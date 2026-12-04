@@ -519,7 +519,7 @@ do
         local ahf = _G.AuctionHouseFrame
         if type(ahf) ~= "table" then return nil end
         panel = CreateFrame("Frame", "FantasyGlassUIUndercut", ahf, ns.template)
-        ns:SetLook(panel, "settings")                               -- (14.5 polish: dressed as the gold panel it hangs under)
+        if ns.SetLook then ns:SetLook(panel, "settings") end                               -- (14.5 polish: dressed as the gold panel it hangs under)
         panel:SetSize(300, 60)
         panel:SetBackdrop(ns.BACKDROP)
         ns:Paint(panel, "SetBackdropColor", "window", 0.95)

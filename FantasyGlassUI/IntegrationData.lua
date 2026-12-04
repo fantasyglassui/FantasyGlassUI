@@ -75,6 +75,15 @@ function D.store(name, create)
     return root
 end
 local caps = { characters = 40, guideVersions = 20 }
+local historyWarning = false
+local function blockedHistory()
+    -- One warning per login until a character snapshot can be saved again. No character names.
+    if not historyWarning and ns.Print then
+        historyWarning = true
+        ns:Print("History is full or cannot be summarized. Old records were kept; this snapshot was not saved. Review /fgui data history outside combat.")
+    end
+    return false
+end
 local function count(t)
     local n = 0
     for _ in pairs(t) do
@@ -127,9 +136,9 @@ function D.append(name, id, value, replaceDay)
     -- archiving is blocked (combat, damaged data, archive full), preserve history
     -- and reject this append rather than silently trimming it.
     if name == "characters" and ns.db and ns.db.autoCompact and (#a > cap or (not sameDay and #a >= cap)) then
-        if not ns.AutoCompact or not ns:AutoCompact(nil, id, true) then return false end
+        if not ns.AutoCompact or not ns:AutoCompact(nil, id, true) then return blockedHistory() end
         a = D.get(name, id, false)
-        if not a or #a >= cap then return false end
+        if not a or #a >= cap then return blockedHistory() end
     end
     if sameDay then
         a[#a] = copy
@@ -137,6 +146,7 @@ function D.append(name, id, value, replaceDay)
         a[#a + 1] = copy
     end
     while #a > cap do table.remove(a, 1) end
+    if name == "characters" then historyWarning = false end
     return true
 end
 function D.history(name, id)
@@ -158,6 +168,7 @@ function D.forgetCharacter(id)
     end
     local u = D.store("compactionUndo", false)
     if u and type(u.latest) == "table" and u.latest.id == id then u.latest = nil end
+    if u and plain(u.byCharacter) then u.byCharacter[id] = nil end
     local b = D.store("backups", false)
     if b then
         for _, name in ipairs({ "characters", "weekly" }) do
@@ -407,24 +418,54 @@ function D.compactCharacter(id, keep, token)
     if not prev then return nil, "backup failed" end
     local saved = { id = id, history = old, archive = prev, after = D.digest({ history = recent, archive = weeks }) }
     if not saved.after or not D.copy(saved) then return nil, "backup limit" end
-    -- One bounded undo record, and atomic replacement of the selected character's tables.
+    -- Retain one bounded undo record per character. The latest record stays in its
+    -- legacy slot; older records live in a separate map, without duplicate copies.
+    local others = rawget(undo, "byCharacter")
+    if others ~= nil and not plain(others) then return nil, "invalid recovery history" end
+    others = others or {}
+    local previous = rawget(undo, "latest")
+    if previous ~= nil and (not plain(previous) or not key(previous.id) or not D.copy(previous)) then
+        return nil, "invalid recovery history"
+    end
+    local n = count(others) - (others[id] ~= nil and 1 or 0)
+    if previous and previous.id ~= id and others[previous.id] == nil then n = n + 1 end
+    if n >= caps.characters then return nil, "recovery budget reached" end
+    if previous and previous.id ~= id then others[previous.id] = previous end
+    others[id] = nil
+    undo.byCharacter = others
     undo.latest = saved
     hist[id] = recent
     archive[id] = weeks
     return p
 end
-function D.undoCompaction(confirm)
-    if R.inCombat() or confirm ~= "CONFIRM" then return false end
+function D.hasCompactionUndo(id)
+    if not key(id) then return false end
     local undo = D.store("compactionUndo", false)
-    local v = undo and D.copy(undo.latest)
-    if not plain(v) or not key(v.id) then return false end
+    if not undo then return false end
+    local latest, others = rawget(undo, "latest"), rawget(undo, "byCharacter")
+    local v = (plain(latest) and latest.id == id) and latest or (plain(others) and rawget(others, id))
+    if not plain(v) or v.id ~= id or not plain(v.history) or not plain(v.archive) then return false end
     local hist, archive = D.store("characters", false), D.store("weekly", false)
-    if not hist or not archive or not plain(v.history) or not plain(v.archive) or D.digest({ history = hist[v.id], archive = archive[v.id] }) ~= v.after then
+    return hist ~= nil and archive ~= nil and type(v.after) == "string"
+        and D.digest({ history = hist[id], archive = archive[id] }) == v.after
+end
+function D.undoCompaction(confirm, id)
+    if R.inCombat() or confirm ~= "CONFIRM" or (id ~= nil and not key(id)) then return false end
+    local undo = D.store("compactionUndo", false)
+    if not undo then return false end
+    local latest = rawget(undo, "latest")
+    local useLatest = id == nil or (plain(latest) and latest.id == id)
+    local others = rawget(undo, "byCharacter")
+    local source = useLatest and latest or (not useLatest and plain(others) and rawget(others, id))
+    local v = D.copy(source)
+    if not plain(v) or not key(v.id) or (id and id ~= v.id) then return false end
+    local hist, archive = D.store("characters", false), D.store("weekly", false)
+    if not hist or not archive or not plain(v.history) or not plain(v.archive) or type(v.after) ~= "string" or D.digest({ history = hist[v.id], archive = archive[v.id] }) ~= v.after then
         return false
     end
     hist[v.id] = v.history
     archive[v.id] = v.archive
-    undo.latest = nil
+    if useLatest then undo.latest = nil else others[id] = nil end
     return true
 end
 function D.weekly(id)

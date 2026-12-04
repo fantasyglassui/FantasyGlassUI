@@ -183,7 +183,7 @@ ns:NewModule("mailTools", function()
     local function Build()
         if panel then return end
         panel = CreateFrame("Frame", "FantasyGlassUIMailSummary", UIParent, ns.template)
-        ns:SetLook(panel, "settings")                               -- (14.5 polish: dressed as the gold panels beside the game's windows)
+        if ns.SetLook then ns:SetLook(panel, "settings") end                               -- (14.5 polish: dressed as the gold panels beside the game's windows)
         panel:SetFrameStrata("HIGH")
         panel:SetBackdrop(ns.BACKDROP)
         ns:Paint(panel, "SetBackdropColor", "window", 0.95)
