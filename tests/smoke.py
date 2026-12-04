@@ -30311,7 +30311,10 @@ try("gold A: bags, junk and vendor flips", function()
         ns.root.goldVendor.items[9999] = { buy = 10, stack = 20, day = today, name = "Fixture Spice", at = { name = "Fixture Vendor" } }
         prices[9999] = { price = 210, day = today, listed = 6, hist = hist }
         got = {}
+        local realNearest = ns.MerchantNearest
+        ns.MerchantNearest = nil                                     -- (14.5: no merchants visited here; the item's own merchant)
         ns.GoldVendorFlipIdeas(ctx, Add, prices)
+        ns.MerchantNearest = realNearest
         local at = got["vflip:2320"]
         local step = at and at.steps and at.steps[1]
         if not step or step.text ~= "Buy 20 from Tharynn Bouden" or step.map ~= 1429 or step.x ~= 41.8 or step.y ~= 67.2 or at.map ~= 1429 then
