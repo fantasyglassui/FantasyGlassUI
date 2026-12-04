@@ -149,7 +149,7 @@ function ns.GoldQueueLines(plan, queue, redraw)
     local dim = "|cff9aa4b4"
     lines[#lines + 1] = { left = ns:AccentHex() .. ns:Tr("To make") .. "|r" }
     if #plan.crafts == 0 then
-        lines[#lines + 1] = { left = dim .. ns:Tr("Nothing queued. In a craft idea of the gold window, or with a recipe selected and /fgui craftqueue add 5.") .. "|r" }
+        lines[#lines + 1] = { left = dim .. ns:Tr("Nothing queued. Add one from a craft idea in the gold window, or select a recipe and type /fgui craftqueue add 5.") .. "|r" }
     end
     for i, c in ipairs(plan.crafts) do
         local profit = c.margin and (c.margin >= 0 and (ns:SignalHex("good") .. "+" .. ns:Coins(c.margin)) or (ns:SignalHex("bad") .. "-" .. ns:Coins(-c.margin))) .. "|r " .. ns:Tr("each") or dim .. ns:Tr("no price") .. "|r"
@@ -180,7 +180,7 @@ function ns.GoldQueueLines(plan, queue, redraw)
         lines[#lines + 1] = { left = ns:AccentHex() .. ns:Tr("From your other characters") .. "|r" }
         for _, m in ipairs(alts) do lines[#lines + 1] = { left = format("%d × %s", m.fromAlts, ItemName(m.id)), right = dim .. format(ns:Tr("%d on other characters"), m.others) .. "|r" } end
     end
-    if plan.unpriced > 0 then lines[#lines + 1] = { left = dim .. format(ns:Tr("%d with no price seen: search for them at the auction house, or visit a vendor."), plan.unpriced) .. "|r" } end
+    if plan.unpriced > 0 then lines[#lines + 1] = { left = dim .. format(ns:TrN(plan.unpriced, "%d with no price seen: search for it at the auction house, or visit a vendor.", "%d with no price seen: search for them at the auction house, or visit a vendor."), plan.unpriced) .. "|r" } end
     if plan.profit ~= 0 then
         lines[#lines + 1] = { left = " " }
         lines[#lines + 1] = { left = ns:Tr("Profit, after the auction house's cut"), right = (plan.profit >= 0 and ns:SignalHex("good") or ns:SignalHex("bad")) .. ns:Coins(math.abs(plan.profit)) .. "|r" }
@@ -317,7 +317,7 @@ ns.GoldRegister("altsell", function(ctx, add)
             add({
                 id = "altsell:" .. alt.key, kind = "sell", oneOff = true, total = floor(alt.total * 0.95), minutes = 5 + min(25, #alt.items),
                 title = (#alt.items == 1) and format(ns:Tr("On %s: sell %s at the auction house"), Short(alt.key), ItemName(alt.items[1].id))
-                    or format(ns:Tr("On %s: sell %d items at the auction house"), Short(alt.key), #alt.items),
+                    or format(ns:TrN(#alt.items, "On %s: sell %d item at the auction house", "On %s: sell %d items at the auction house"), Short(alt.key), #alt.items),
                 ease = max(0, (ns.GOLD_EASE.sell or 95) - 25), safety = ns.GOLD_SAFETY.sell and ns.GOLD_SAFETY.sell.prices or 70,
                 basis = "prices", where = "window", detail = detail,   -- (another character's: the window, not the panel at this auction house)
                 steps = { { text = format(ns:Tr("Log in to %s"), Short(alt.key)) }, { text = ns:Tr("Sell them at the auction house") } },
@@ -416,7 +416,7 @@ function ns:ShowNodeValues()
         for j, k in ipairs(z.nodes) do
             if j > 8 then break end
             local right = k.each and format(ns:Tr("%s a node"), ns:Coins(k.each)) or (dim .. format(ns:Tr("learning (%d of 3)"), k.n or 0) .. "|r")
-            lines[#lines + 1] = { left = "    " .. k.name .. "  " .. dim .. format(ns:Tr("%d spots"), k.spots) .. "|r", right = right }
+            lines[#lines + 1] = { left = "    " .. k.name .. "  " .. dim .. format(ns:TrN(k.spots, "%d spot", "%d spots"), k.spots) .. "|r", right = right }
         end
     end
     if #lines == 0 then lines[1] = { left = ns:Tr("No gathering recorded yet: gather herbs or ore, and each node's worth is learned."), tone = "dim" } end

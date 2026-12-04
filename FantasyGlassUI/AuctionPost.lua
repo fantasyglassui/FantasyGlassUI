@@ -256,7 +256,7 @@ ns:NewModule("auctionHelper", function()
             local basis = plan.basis == "today" and ns:Tr("1c under today's lowest")
                 or plan.basis == "vendor" and ns:Tr("just over what a vendor pays")
                 or plan.basis == "other" and format(ns:Tr("from %s"), tostring(plan.source))
-                or format(ns:Tr("1c under the usual price (%d days)"), plan.usualDays or 0)
+                or format(ns:TrN(plan.usualDays or 0, "1c under the usual price (%d day)", "1c under the usual price (%d days)"), plan.usualDays or 0)
             texts[#texts + 1] = format(ns:Tr("Price: %s each, %s"), ns:Coins(plan.price), basis)
             if plan.keep > 0 then texts[#texts + 1] = format(ns:Tr("Post: %d now, keep %d"), plan.quantity, plan.keep)
             else texts[#texts + 1] = format(ns:Tr("Post: all %d"), plan.quantity) end

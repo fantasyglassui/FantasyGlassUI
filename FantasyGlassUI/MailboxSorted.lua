@@ -92,9 +92,9 @@ function ns.MailLines(s, why, maxExpired)
     local total = 0
     for _, g in pairs(s.groups) do total = total + #g end
     if total == 0 then lines[1] = { text = ns:Tr("Your mailbox is empty."), tone = "dim" }; return lines end
-    lines[#lines + 1] = { text = format(ns:Tr("%d letters, %s waiting"), total, ns:Coins(s.money)) }
+    lines[#lines + 1] = { text = format(ns:TrN(total, "%d letter, %s waiting", "%d letters, %s waiting"), total, ns:Coins(s.money)) }
     if s.soon > 0 then
-        lines[#lines + 1] = { text = format(ns:Tr("%d leave in under %d days: take them first."), s.soon, SOON_DAYS), tone = "bad" }
+        lines[#lines + 1] = { text = format(ns:TrN(s.soon, "%d leaves in under %d days: take it first.", "%d leave in under %d days: take them first."), s.soon, SOON_DAYS), tone = "bad" }
     end
     for _, kind in ipairs(ns.MAIL_SORT) do
         local g = s.groups[kind]

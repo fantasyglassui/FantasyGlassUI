@@ -86,7 +86,8 @@ function ns:AutoCompact(now, id, atCapacity)
     stamps = stamps or {}
     ns.root.autoCompactByCharacter = stamps
     stamps[id] = now
-    ns:Print("Saved data: %d old daily records summarized by week. To undo: /fgui data compact undo CONFIRM", tonumber(p.removed) or 0)
+    ns:Print((tonumber(p.removed) or 0) == 1 and "Saved data: %d old daily record summarized by week. To undo: /fgui data compact undo CONFIRM"
+        or "Saved data: %d old daily records summarized by week. To undo: /fgui data compact undo CONFIRM", tonumber(p.removed) or 0)
     return p
 end
 

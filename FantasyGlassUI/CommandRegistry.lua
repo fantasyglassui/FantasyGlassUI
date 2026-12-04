@@ -212,7 +212,7 @@ add("support conflicts", "fgrelease conflicts", "Add-on conflicts")
 add("support storage", "fgrelease storage", "Saved data")
 add("support status", "fg15 report", "Module health")
 add("support taint", "taint", "Read-only safety diagnostics")          -- (14.5) TaintLedger.lua: our writes to the game's tables
-add("support errors", "errors", "Callback error groups")              -- (14.5) SafetyNet.lua: this session's errors, grouped
+add("support errors", "errors", "Errors this session")              -- (14.5) SafetyNet.lua: this session's errors, grouped
 add("support compatibility", "fg14 compat", "Compatibility")
 add("support access", "access check", "Accessibility")            -- (14.5) the accessibility check
 add("dev", "fg14 dashboard", "Developer tools")
