@@ -64,29 +64,39 @@ end
 function ns.NoteThemeMinute(key, minutes)
     local u = Use()
     if not (u and type(key) == "string" and ns.themes[key]) then return nil end
-    u[key] = (tonumber(u[key]) or 0) + (tonumber(minutes) or 1)
+    local R = ns.nextRuntime
+    if not R.readable(minutes) or not R.readable(u[key]) then return nil end
+    local old = u[key] == nil and 0 or R.number(tonumber(u[key]))
+    local add = minutes == nil and 1 or R.number(tonumber(minutes))
+    if not old or old < 0 or not add or add < 0 or not R.number(old + add) then return nil end
+    u[key] = old + add
     return u[key]
 end
 function ns.ThemeMinutes(key)
     local u = Use()
-    return u and tonumber(u[key]) or 0
+    local v = u and u[key]
+    return ns.nextRuntime.readable(v) and ns.nextRuntime.number(tonumber(v)) or 0
 end
 -- The themes worn longest, longest first (`n` at most, 8 by default), each worn ten minutes or more.
 function ns.MostUsedThemes(n)
     local u = Use()
     local out = {}
     if not u then return out end
+    if not ns.nextRuntime.readable(n) then return out end
+    n = n == nil and 8 or ns.nextRuntime.number(n)
+    if not n or n < 1 then return out end
+    n = math.min(200, math.floor(n))
     local order = {}
     for i, key in ipairs(ns.themeOrder or {}) do order[key] = i end
     for key, m in pairs(u) do
-        if ns.themes[key] and (tonumber(m) or 0) >= 10 then out[#out + 1] = key end
+        if ns.themes[key] and ns.nextRuntime.readable(m) and (ns.nextRuntime.number(tonumber(m)) or 0) >= 10 then out[#out + 1] = key end
     end
     table.sort(out, function(a, b)
         local ma, mb = tonumber(u[a]) or 0, tonumber(u[b]) or 0
         if ma ~= mb then return ma > mb end
         return (order[a] or 9999) < (order[b] or 9999)
     end)
-    for i = #out, (n or 8) + 1, -1 do out[i] = nil end
+    for i = #out, n + 1, -1 do out[i] = nil end
     return out
 end
 function ns.ClearThemeUse()
@@ -148,10 +158,7 @@ ns.THEME_QUIZ = {
 }
 local WARM = { red = true, orange = true, gold = true, pink = true }
 local COOL = { green = true, teal = true, blue = true, violet = true }
-local function Lum(c)
-    local function f(x) if x <= 0.03928 then return x / 12.92 end return ((x + 0.055) / 1.055) ^ 2.4 end
-    return 0.2126 * f(c[1]) + 0.7152 * f(c[2]) + 0.0722 * f(c[3])
-end
+local function Lum(c) return ns.ThemeLuminance(c) end
 -- the themes the quiz chooses from: the built-in ones, not holiday, class-color, high-contrast or hidden
 function ns.ThemeQuizPool()
     local pool = {}

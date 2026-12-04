@@ -229,10 +229,7 @@ function ns.ThemeAbout(key)
 end
 
 -- (208) Light or dark: by the panel's own lightness, as the search's words say it (ThemeCharacter.lua).
-local function Lum(c)
-    local function f(x) if x <= 0.03928 then return x / 12.92 end return ((x + 0.055) / 1.055) ^ 2.4 end
-    return 0.2126 * f(c[1]) + 0.7152 * f(c[2]) + 0.0722 * f(c[3])
-end
+local function Lum(c) return ns.ThemeLuminance(c) end
 function ns.ThemeShade(key)
     local c = ns:ThemeColors(key)
     if not (c and c.bg) then return nil end

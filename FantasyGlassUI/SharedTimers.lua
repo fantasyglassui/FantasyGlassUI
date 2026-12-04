@@ -27,7 +27,11 @@ local function tick(_, elapsed)
         local j = jobs[i]
         if j.active and clock >= j.due then
             j.due = clock + j.every
-            j.fn(j.every)
+            local ok = pcall(j.fn, j.every)
+            if not ok then
+                j.active, needsCompact = false, true
+                if ns.PrintRaw then pcall(ns.PrintRaw, ns, "Periodic callback disabled after a wrapper failure.") end
+            end
         end
         if j.active and j.due < nextDue then nextDue = j.due end
     end
@@ -41,13 +45,15 @@ function ns:Every(seconds, label, fn)
     jobs[#jobs + 1] = j
     if j.due < nextDue then nextDue = j.due end
     if #jobs == 1 then driver:SetScript("OnUpdate", tick) end
-    return function()
+    local function cancel()
         if not j.active then return false end
         j.active = false
         needsCompact = true
         if not ticking then compact() end
         return true
     end
+    if ns.TrackStartupResource then ns:TrackStartupResource(function() if j.active then cancel() end; return true end) end
+    return cancel
 end
 function ns.LegacyTimerCount()
     local n = 0

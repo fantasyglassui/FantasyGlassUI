@@ -10,6 +10,7 @@ local eventKinds, subscriptions = 0, 0
 local eventHits = {}
 local totals = { calls = 0, ms = 0, errors = 0 }
 local refs = {}
+local refreshDue
 local function retain(key) refs[key] = (refs[key] or 0) + 1 end
 local function release(key)
     refs[key] = (refs[key] or 1) - 1
@@ -158,6 +159,10 @@ function R.copy(v, depth, seen)
         n = n + 1
         if type(k) == "string" or R.number(k) then out[k] = R.copy(x, (depth or 0) + 1, seen) end
     end
+    if n == 10000 then
+        local ok, k = pcall(next, v, key)
+        if not ok or secret(k) or k ~= nil then seen[v] = nil; return nil end
+    end
     seen[v] = nil
     return out
 end
@@ -212,6 +217,7 @@ function R.reset(key)
     if R.string(key) and states[key] then
         states[key].disabled = nil
         states[key].streak = 0
+        if refreshDue then refreshDue() end
         return true
     end
 end
@@ -234,7 +240,13 @@ function R.lifecycle()
     }
 end
 
-local cursor = 0
+local cursor, nextDue = 0, math.huge
+refreshDue = function()
+    nextDue = math.huge
+    for _, j in ipairs(jobs) do
+        if not (states[j.key] and states[j.key].disabled) and j.due < nextDue then nextDue = j.due end
+    end
+end
 local function refresh()
     if #jobs == 0 then
         frame:SetScript("OnUpdate", nil)
@@ -243,9 +255,10 @@ local function refresh()
     frame:SetScript("OnUpdate", R.tick)
 end
 function R.tick()
-    local start = millis()
     local now = R.now()
-    local visited = 0
+    if now < nextDue then return end
+    local start = millis()
+    local visited, ran = 0, 0
     local cap = #jobs
     while #jobs > 0 and visited < cap and visited < 32 and (visited == 0 or millis() - start < 2) do
         cursor = cursor % #jobs + 1
@@ -253,28 +266,39 @@ function R.tick()
         visited = visited + 1
         if now >= j.due and not (states[j.key] and states[j.key].disabled) and (not j.outOfCombat or not R.inCombat()) then
             j.due = now + j.interval
+            ran = ran + 1
             R.invoke(j.key, j.fn, now)
         end
     end
+    -- A saturated pass is likely to have more work immediately. Avoid a second scan
+    -- on the hot path; the next unsaturated pass establishes the idle deadline.
+    if visited > 0 and ran == visited and #jobs > 0 then nextDue = now else refreshDue() end
 end
 function R.every(key, seconds, fn, outOfCombat)
     assert(R.string(key) and #key <= 256 and type(fn) == "function" and R.number(seconds) and seconds >= 0.05, "invalid job")
     assert(#jobs < 128, "job limit")
+    local owner = ns.startingModule
     local j = { key = key, interval = seconds, fn = fn, due = R.now() + seconds, outOfCombat = outOfCombat }
+    if owner then j.fn = function(...) if not (ns.featureStopped and ns.featureStopped[owner]) then return fn(...) end end end
     jobs[#jobs + 1] = j
+    if j.due < nextDue then nextDue = j.due end
     retain(key)
     refresh()
-    return function()
+    local function cancel()
         for i, v in ipairs(jobs) do
             if v == j then
                 table.remove(jobs, i)
                 release(key)
                 if i <= cursor then cursor = math.max(0, cursor - 1) end
+                refreshDue()
                 refresh()
                 return true
             end
         end
+        return false
     end
+    if ns.TrackStartupResource and key:sub(1, 7) ~= "plugin:" then ns:TrackStartupResource(function() cancel(); return true end) end
+    return cancel
 end
 -- Restricted events in the repository's Forever 1.60.1 API snapshot.
 local restrictedEvents = {
@@ -292,20 +316,27 @@ function R.subscribe(key, event, fn)
     if subscriptions >= 512 then return nil, "total subscription limit" end
     if not list then
         if eventKinds >= 128 then return nil, "event kind limit" end
-        local ok = pcall(frame.RegisterEvent, frame, event)
-        if not ok then return nil, "unsupported event" end
+        local ok, accepted = pcall(frame.RegisterEvent, frame, event)
+        if not ok or secret(accepted) or accepted == false then return nil, "unsupported event" end
         list = {}
         events[event] = list
         eventKinds = eventKinds + 1
         eventHits[event] = 0
     end
     if #list >= 64 then return nil, "subscriber limit" end
+    local owner = ns.startingModule
     local e = { key = key, fn = fn, active = true }
+    if owner then e.fn = function(...) if not (ns.featureStopped and ns.featureStopped[owner]) then return fn(...) end end end
     list[#list + 1] = e
     subscriptions = subscriptions + 1
     retain(key)
-    return function()
+    local function cancel()
         if not e.active then return false end
+        -- If the last registration cannot be removed, keep its bookkeeping intact for retry.
+        if #list == 1 and events[event] == list then
+            local ok, removed = pcall(frame.UnregisterEvent, frame, event)
+            if not ok or secret(removed) or removed == false then return false end
+        end
         e.active = false
         subscriptions = subscriptions - 1
         release(key)
@@ -319,10 +350,11 @@ function R.subscribe(key, event, fn)
             events[event] = nil
             eventKinds = eventKinds - 1
             eventHits[event] = nil
-            frame:UnregisterEvent(event)
         end
         return true
     end
+    if ns.TrackStartupResource and key:sub(1, 7) ~= "plugin:" then ns:TrackStartupResource(function() if not e.active then return true end; return cancel() end) end
+    return cancel
 end
 frame:SetScript("OnEvent", function(_, event, ...)
     local list = events[event]

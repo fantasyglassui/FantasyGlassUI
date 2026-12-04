@@ -11,13 +11,14 @@ local MAX = 6
 
 -- "5m bread" -> 300, "bread". Nil when there is no time at the front.
 function ns.ParseDuration(text)
-    if type(text) ~= "string" then return nil end
+    if type(text) ~= "string" or Secret(text) or #text > 4096 then return nil end
     text = text:gsub("^%s+", ""):gsub("%s+$", "")
     local first, rest = text:match("^(%S+)%s*(.*)$")
     if not first then return nil end
     local seconds
     local m, s = first:match("^(%d+):(%d%d?)$")
     if m then
+        if tonumber(s) >= 60 then return nil end
         seconds = tonumber(m) * 60 + tonumber(s)
     elseif first:match("^%d+%.?%d*$") then
         seconds = tonumber(first) * 60
@@ -30,7 +31,9 @@ function ns.ParseDuration(text)
         if used == #first and used > 0 then seconds = total end
     end
     if not seconds or seconds <= 0 or seconds > 24 * 3600 then return nil end
-    return math.floor(seconds + 0.5), rest
+    local rounded = math.floor(seconds + 0.5)
+    if rounded < 1 then return nil end
+    return rounded, rest
 end
 -- 754 -> "12:34", 4000 -> "1:06:40"
 function ns.TimerText(seconds)

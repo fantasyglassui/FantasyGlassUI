@@ -133,7 +133,7 @@ cut like a gem, bars cut to points at both ends with a glow in their own color. 
 same cut. Each one follows the player's theme, their accent and color-blind setting, and the frame style: under
 Classic frames, or with "Starcut on frames only", your frames go back to how they were (their own textures are only
 masked, never replaced). A forbidden frame is refused (`false`). In a fight the work waits until the fight ends, so
-protected frames are safe to pass; the call still returns `true`.
+a queued request returns `true` (acceptance, not completion). The queue is limited to 128 requests; a full queue returns `false`. Frames are rechecked before deferred work, and an immediate Lua error returns `false`. Actual protected-frame behavior still depends on the client.
 
 - `FG.StarcutIsOn()`: is Starcut on for windows, buttons and bars right now?
 - `FG.StarcutSkinWindow(frame, kind)`: cuts a window's corners (`kind` `"window"`, the default) or a tooltip's
@@ -195,7 +195,7 @@ The handle:
   `/fgui help` and the command list. `name` is lowercase letters, digits, `_` and `-`; `helpLine` up to 160
   characters without `|`. Refused during a fight. Returns a cancel function.
 - `handle.Reset(key)`: lifts the pause on a callback (see below). For a command, the key is `"cmd-" .. name`.
-- `handle.Dispose()`: cancels everything the handle owns and frees its id.
+- `handle.Dispose()`: cancels everything the handle owns and frees its id. Returns `false` if cleanup could not complete; remaining callbacks are inert, the id stays reserved, and disposal can be retried. Individual cancel functions also retain their registration if cleanup fails.
 
 `key` names the registration within your plugin (letters, digits, `_` and `-`, up to 64) and can be used once at a
 time. A plugin may own up to 32 registrations at once, and registers from a budget of 64 that refills by 8 a
@@ -264,7 +264,7 @@ copy, and take no action in the game.
 - `FG.Workbench`: the Studio. `GetLayout()`, `GetAnimation()`, `GetOverlayPoints()`, `AvailableSessions()`,
   `CompareSessions(...)`, `Encode(...)` and `Decode(...)` (the `FGN1;` codes the Studio layouts page lists),
   `GetBenchmark()`.
-- `FG.ReleaseDiagnostics`: `GetResult()`, `GetStorageStatus()`, `GetLifecycle()`, `GetLoadedAddons()`.
+- `FG.ReleaseDiagnostics`: `GetResult()`, `GetReportLines()` (independent report lines, or nil before a completed benchmark), `GetStorageStatus()`, `GetLifecycle()`, `GetLoadedAddons()`.
 
 These are for reading and for tools like a companion add-on or a dashboard. Calls that save something there
 (`Rules.Save`, `Rules.Remove`, `Atlas.Observe`, `Nexus.Publish`, `CaptureSession`) change the
@@ -284,3 +284,9 @@ player's own records: call them only when the player asked for it.
 - The developer tables: `Roadmap`, `Fantasy15`, `Workbench` and `ReleaseDiagnostics`.
 
 Every 13.x call works as before, and `FG.version` is still 1.
+
+### Platinum lifecycle and preflight additions (development)
+
+`Extensions.RegisterPlugin(id, version, { minAPI = 1, maxAPI = 1, requires = { "provider" } })` optionally requires up to 16 already-active plugin IDs. Registration does not load other addons. Providers cannot be disposed while another registered plugin requires them; dispose consumers first. `Extensions.DescribePlugin(id)` returns a copied snapshot with `active`, `handles`, and `requires`. Version 1 registrations without `requires` remain compatible.
+
+`Commands.Validate(text)` checks registered route syntax without executing the handler or writing command history. It returns `{ path, canonical, valid, available }`, or nil for an unrecognized route. `valid` means argument validation only, not successful execution; `available` is context-sensitive. Legacy commands not represented by a registry route still use their original dispatcher.

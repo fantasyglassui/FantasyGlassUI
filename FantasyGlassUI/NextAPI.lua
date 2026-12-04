@@ -19,6 +19,24 @@ function X.RegisterPlugin(id, version, options)
             return nil, "incompatible extension version"
         end
     end
+    local dependencies = {}
+    if options then
+        local requires = R.field(options, "requires")
+        if not R.readable(rawget(options, "requires")) then return nil, "invalid dependencies" end
+        if requires ~= nil then
+            if type(requires) ~= "table" or getmetatable(requires) then return nil, "invalid dependencies" end
+            local n, seen = 0, {}
+            for k, dep in pairs(requires) do
+                if not R.number(k) or k < 1 or k > 16 or k ~= math.floor(k) or not valid(dep) or dep == id or seen[dep] then return nil, "invalid dependencies" end
+                if not plugins[dep] or not plugins[dep].active then return nil, "dependency unavailable: " .. dep end
+                seen[dep], n = true, n + 1
+            end
+            for i = 1, n do
+                if not valid(rawget(requires, i)) then return nil, "sparse dependencies" end
+                dependencies[i] = requires[i]
+            end
+        end
+    end
     if plugins[id] then return nil, "already registered" end
     local n = 0
     for _ in pairs(plugins) do n = n + 1 end
@@ -27,6 +45,7 @@ function X.RegisterPlugin(id, version, options)
         id = id,
         version = version,
         active = true,
+        dependencies = dependencies,
         handles = {},
         keys = {},
         credits = 64,
@@ -49,11 +68,13 @@ function X.RegisterPlugin(id, version, options)
             p.keys[key] = nil
             return nil, "registration failed"
         end
-        local entry = { cancel = cancel }
+        local entry = { cancel = cancel, key = key }
         p.handles[#p.handles + 1] = entry
         return function()
             if not entry.cancel then return false end
             local f = entry.cancel
+            local ok, removed = pcall(f)
+            if not ok or removed == false then return false end
             entry.cancel = nil
             p.keys[key] = nil
             for i, v in ipairs(p.handles) do
@@ -62,14 +83,14 @@ function X.RegisterPlugin(id, version, options)
                     break
                 end
             end
-            return f()
+            return true
         end
     end
     function h.Subscribe(key, event, fn)
         if type(fn) ~= "function" then return nil, "invalid callback" end
         local full = reserve(key)
         if not full then return nil, "invalid or duplicate key" end
-        local ok, cancel = pcall(R.subscribe, full, event, function(ev, ...) return fn(ev, R.pluginArgs(...)) end)
+        local ok, cancel = pcall(R.subscribe, full, event, function(ev, ...) if p.active then return fn(ev, R.pluginArgs(...)) end end)
         return own(key, ok and cancel or nil)
     end
     function h.Every(key, seconds, fn, opts)
@@ -78,7 +99,7 @@ function X.RegisterPlugin(id, version, options)
         end
         local full = reserve(key)
         if not full then return nil, "invalid key or quota" end
-        local ok, cancel = pcall(R.every, full, seconds, fn, R.boolean(R.field(opts, "allowCombat")) ~= true)
+        local ok, cancel = pcall(R.every, full, seconds, function(...) if p.active then return fn(...) end end, R.boolean(R.field(opts, "allowCombat")) ~= true)
         return own(key, ok and cancel or nil)
     end
     -- Namespaced slash commands share the plugin's existing handle and rate budgets.
@@ -89,7 +110,7 @@ function X.RegisterPlugin(id, version, options)
         local k = "cmd-" .. name
         local full = reserve(k)
         if not full then return nil, "invalid key or quota" end
-        local ok, cancel, why = pcall(ns.commandRegistry.registerPlugin, id, name, fn, help)
+        local ok, cancel, why = pcall(ns.commandRegistry.registerPlugin, id, name, function(...) if p.active then return fn(...) end; return false end, help)
         if not ok or not cancel then
             p.keys[k] = nil
             return nil, R.string(why) or "registration failed"
@@ -97,23 +118,43 @@ function X.RegisterPlugin(id, version, options)
         return own(k, cancel)
     end
     function h.Reset(key)
-        if p.active and p.keys[key] then return R.reset("plugin:" .. id .. ":" .. key) end
+        if p.active and valid(key) and p.keys[key] then return R.reset("plugin:" .. id .. ":" .. key) end
     end
     function h.Dispose()
-        if not p.active then return false end
-        p.active = false
-        for _, entry in ipairs(p.handles) do
-            if entry.cancel then
-                entry.cancel()
-                entry.cancel = nil
+        if plugins[id] ~= p then return false end
+        for _, other in pairs(plugins) do
+            if other ~= p then
+                for _, dep in ipairs(other.dependencies) do
+                    if dep == id then return false, "required by " .. other.id end
+                end
             end
         end
-        p.handles = {}
+        p.active = false
+        local failed = {}
+        for _, entry in ipairs(p.handles) do
+            if entry.cancel then
+                local ok, removed = pcall(entry.cancel)
+                if ok and removed ~= false then
+                    entry.cancel = nil
+                    p.keys[entry.key] = nil
+                else
+                    failed[#failed + 1] = entry
+                end
+            end
+        end
+        p.handles = failed
+        if #failed > 0 then return false end
         p.keys = {}
         plugins[id] = nil
         return true
     end
+    if ns.TrackStartupResource then ns:TrackStartupResource(function() if plugins[id] ~= p then return true end; return h.Dispose() end) end
     return h
+end
+function X.DescribePlugin(id)
+    if not valid(id) or not plugins[id] then return nil end
+    local p = plugins[id]
+    return { id = p.id, version = p.version, active = p.active, handles = #p.handles, requires = R.copy(p.dependencies) }
 end
 function X.ListPlugins()
     local a = {}

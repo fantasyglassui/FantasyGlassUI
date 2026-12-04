@@ -16,6 +16,39 @@ end
 -- plain words first, the technical text after it, dimmed (ns.FriendlyError).
 local stopped = {}
 ns.featureStopped = stopped
+local startup
+ns.startupStatus = {}
+-- Only explicitly registered resources are rolled back. Arbitrary game hooks, frames and
+-- secure mutations are not reversible; a failed initializer still requires reload.
+function ns:TrackStartupResource(cancel)
+    if startup and type(cancel) == "function" then startup[#startup + 1] = cancel end
+    return cancel
+end
+function ns:StartFeature(m)
+    if startup then return false, "nested startup" end
+    local key = m.key
+    for _, dependency in ipairs(m.requires or {}) do
+        if not self.loaded[dependency] then
+            self.startupStatus[key] = { state = "dependency", dependency = dependency }
+            stopped[key] = true
+            return false, "dependency unavailable: " .. dependency
+        end
+    end
+    local previous = self.startingModule
+    self.startingModule, startup = key, {}
+    local ok, err = pcall(m.fn)
+    local resources = startup
+    startup, self.startingModule = nil, previous
+    if ok then self.startupStatus[key] = { state = "loaded" }; return true end
+    stopped[key] = true
+    local failed = 0
+    for i = #resources, 1, -1 do
+        local success, result = pcall(resources[i])
+        if not success or result == false then failed = failed + 1 end
+    end
+    self.startupStatus[key] = { state = "failed", cleanupFailures = failed }
+    return false, err
+end
 -- Generation counters reset wrappers lazily, without retaining callback closures.
 local generations = {}
 function ns.ResetFeatureCallbacks(owner)
@@ -27,6 +60,18 @@ local function Told(label, err, off)
         if ok and type(line) == "string" then return line end
     end
     return "|cffff4444" .. label .. (off and " disabled after an error:|r " or ":|r ") .. tostring(err)
+end
+local function ErrorMessage(err)
+    if ns.IsSecret and ns:IsSecret(err) then return "<hidden>" end
+    local ok, text = pcall(tostring, err)
+    return ok and text:sub(1, 2048) or "<unreadable error>"
+end
+local function Report(label, err, off)
+    local suffix = off and " (switched off): " or ": "
+    if type(ns.errors) == "table" and #ns.errors < 60 then
+        rawset(ns.errors, #ns.errors + 1, label .. suffix .. ErrorMessage(err))
+    end
+    if ns.PrintRaw then pcall(ns.PrintRaw, ns, Told(label, ErrorMessage(err), off)) end
 end
 local function Count(owner, label, err, off)
     if ns.NoteFeatureError then pcall(ns.NoteFeatureError, owner, label, err, off) end
@@ -45,18 +90,16 @@ function ns:Safe(label, fn)
                 failed = true
                 pcall(ns.CrashKeep, label, err, ns.crashStack)
                 ns.crashStack = nil
-                if #ns.errors < 60 then rawset(ns.errors, #ns.errors + 1, label .. " (switched off): " .. tostring(err)) end
-                ns:PrintRaw(Told(label, err, true))
-                Count(owner, label, err, true)
+                Report(label, err, true)
+                Count(owner, label, ErrorMessage(err), true)
             end
             return
         end
         local ok, err = pcall(fn, ...)
         if not ok then
             failed = true
-            if #ns.errors < 60 then ns.errors[#ns.errors + 1] = label .. " (switched off): " .. tostring(err) end
-            ns:PrintRaw(Told(label, err, true))
-            Count(owner, label, err, true)
+            Report(label, err, true)
+            Count(owner, label, ErrorMessage(err), true)
         end
     end
 end
@@ -105,10 +148,9 @@ function ns:Guard(label, fn)
                 ns.crashStack = nil
                 if not told then
                     told = true
-                    if #ns.errors < 60 then rawset(ns.errors, #ns.errors + 1, label .. ": " .. tostring(err)) end
-                    ns:PrintRaw(Told(label, err))
+                    Report(label, err)
                 end
-                Count(owner, label, err)
+                Count(owner, label, ErrorMessage(err))
             end
             return
         end
@@ -122,10 +164,9 @@ function ns:Guard(label, fn)
         if not ok then
             if not told then
                 told = true
-                if #ns.errors < 60 then ns.errors[#ns.errors + 1] = label .. ": " .. tostring(err) end
-                ns:PrintRaw(Told(label, err))
+                Report(label, err)
             end
-            Count(owner, label, err)
+            Count(owner, label, ErrorMessage(err))
         end
     end
 end

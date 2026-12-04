@@ -329,6 +329,7 @@ function D.compactPreview(id, keep)
             return nil, "invalid history"
         end
     end
+    for i = 1, #a do if not plain(rawget(a, i)) then return nil, "sparse history" end end
     local remove = #a - keep
     if remove <= 0 then return nil, "nothing to compact" end
     local root = D.store(nil, false)
@@ -339,8 +340,11 @@ function D.compactPreview(id, keep)
     local weeks = old and D.copy(old) or {}
     if old and not weeks then return nil, "invalid archive" end
     local before = 0
-    for _, v in pairs(weeks) do
-        if not plain(v) or not R.number(v.samples) or v.samples < 1 then return nil, "invalid archive" end
+    for week, v in pairs(weeks) do
+        if not R.number(week) or week < 0 or week ~= math.floor(week) or not plain(v) or not R.number(v.samples)
+            or v.samples < 1 or v.samples ~= math.floor(v.samples) or not plain(v.metrics)
+            or not R.number(v.firstDay) or not R.number(v.lastDay) or v.firstDay > v.lastDay
+            or math.floor(v.firstDay / 7) ~= week or math.floor(v.lastDay / 7) ~= week then return nil, "invalid archive" end
         before = before + 1
     end
     local fields = { "level", "ilvl", "rested", "gold" }
@@ -401,6 +405,20 @@ function D.compactPreview(id, keep)
         addedWeeks = count(weeks) - before,
     }, recent, weeks
 end
+-- Aggregate recovery limits supplement the per-record copy limit. Never delete old backups
+-- to make room. Check only at compaction, not in the per-frame or append hot path.
+function D.recoveryBudget(records)
+    if not plain(records) then return nil, "invalid recovery history" end
+    local nodes, bytes, n = 0, 0, 0
+    for id, record in pairs(records) do
+        if not key(id) or not plain(record) or record.id ~= id then return nil, "invalid recovery history" end
+        local copy, rn, rb = D.copy(record)
+        if not copy then return nil, "invalid recovery record" end
+        nodes, bytes, n = nodes + rn, bytes + rb, n + 1
+        if nodes > 450000 or bytes > 8388608 or n > caps.characters then return nil, "recovery budget reached" end
+    end
+    return { records = n, nodes = nodes, textBytes = bytes }
+end
 function D.compactCharacter(id, keep, token)
     if R.inCombat() then return nil, "outside combat only" end
     local p, recent, weeks = D.compactPreview(id, keep)
@@ -417,7 +435,8 @@ function D.compactCharacter(id, keep, token)
     local prev = archive[id] and D.copy(archive[id]) or {}
     if not prev then return nil, "backup failed" end
     local saved = { id = id, history = old, archive = prev, after = D.digest({ history = recent, archive = weeks }) }
-    if not saved.after or not D.copy(saved) then return nil, "backup limit" end
+    saved.afterHistory, saved.afterArchive = D.copy(recent), D.copy(weeks)
+    if not saved.after or not saved.afterHistory or not saved.afterArchive or not D.copy(saved) then return nil, "backup limit" end
     -- Retain one bounded undo record per character. The latest record stays in its
     -- legacy slot; older records live in a separate map, without duplicate copies.
     local others = rawget(undo, "byCharacter")
@@ -430,6 +449,12 @@ function D.compactCharacter(id, keep, token)
     local n = count(others) - (others[id] ~= nil and 1 or 0)
     if previous and previous.id ~= id and others[previous.id] == nil then n = n + 1 end
     if n >= caps.characters then return nil, "recovery budget reached" end
+    local proposed = {}
+    for k, v in pairs(others) do proposed[k] = v end
+    if previous then proposed[previous.id] = previous end
+    proposed[id] = saved
+    local budget, why = D.recoveryBudget(proposed)
+    if not budget then return nil, why end
     if previous and previous.id ~= id then others[previous.id] = previous end
     others[id] = nil
     undo.byCharacter = others
@@ -437,6 +462,14 @@ function D.compactCharacter(id, keep, token)
     hist[id] = recent
     archive[id] = weeks
     return p
+end
+local function undoMatches(v, hist, archive)
+    if not hist or not archive or type(v.after) ~= "string"
+        or D.digest({ history = hist[v.id], archive = archive[v.id] }) ~= v.after then return false end
+    -- Old records had only a digest. New ones include exact independent snapshots.
+    if v.afterHistory == nil and v.afterArchive == nil then return true end
+    return plain(v.afterHistory) and plain(v.afterArchive)
+        and D.equal(hist[v.id], v.afterHistory) and D.equal(archive[v.id], v.afterArchive)
 end
 function D.hasCompactionUndo(id)
     if not key(id) then return false end
@@ -446,8 +479,7 @@ function D.hasCompactionUndo(id)
     local v = (plain(latest) and latest.id == id) and latest or (plain(others) and rawget(others, id))
     if not plain(v) or v.id ~= id or not plain(v.history) or not plain(v.archive) then return false end
     local hist, archive = D.store("characters", false), D.store("weekly", false)
-    return hist ~= nil and archive ~= nil and type(v.after) == "string"
-        and D.digest({ history = hist[id], archive = archive[id] }) == v.after
+    return undoMatches(v, hist, archive)
 end
 function D.undoCompaction(confirm, id)
     if R.inCombat() or confirm ~= "CONFIRM" or (id ~= nil and not key(id)) then return false end
@@ -460,7 +492,7 @@ function D.undoCompaction(confirm, id)
     local v = D.copy(source)
     if not plain(v) or not key(v.id) or (id and id ~= v.id) then return false end
     local hist, archive = D.store("characters", false), D.store("weekly", false)
-    if not hist or not archive or not plain(v.history) or not plain(v.archive) or type(v.after) ~= "string" or D.digest({ history = hist[v.id], archive = archive[v.id] }) ~= v.after then
+    if not hist or not archive or not plain(v.history) or not plain(v.archive) or not undoMatches(v, hist, archive) then
         return false
     end
     hist[v.id] = v.history

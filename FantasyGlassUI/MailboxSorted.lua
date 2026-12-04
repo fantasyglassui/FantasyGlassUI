@@ -269,7 +269,7 @@ ns:NewModule("mailTools", function()
         local letters = 0
         for _, g in pairs(type(s) == "table" and type(s.groups) == "table" and s.groups or {}) do letters = letters + #g end
         if letters == 0 and type(s) == "table" and type(s.groups) == "table" then   -- (14.5: an empty mailbox needs no panel)
-            panel:Hide(); if glow then glow:Hide() end; drawn = {}; return
+            panel:Hide(); if glow then glow.ag:Stop(); glow:Hide() end; drawn = {}; return
         end
         local lines = ns.MailLines(s, Why, 6)
         local texts = {}

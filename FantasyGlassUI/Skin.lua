@@ -50,9 +50,18 @@ end
 ns.seenStrings = {}
 ns.L = setmetatable({}, { __index = function(_, key) return key end })
 -- The translated text for a count: the first form for exactly one, the second for any other number.
-function ns:TrN(n, one, many) return ns:Tr(not ns:IsSecret(n) and n == 1 and one or many) end
+function ns:TrN(n, one, many)
+    if ns:IsSecret(n) or type(n) ~= "number" or n ~= n or math.abs(n) == math.huge then return ns:Tr(many) end
+    if ns.activeLocale == "ruRU" and n >= 0 and n == math.floor(n) and ns.pluralRussian and ns.pluralRussian[one] then
+        local forms = ns.pluralRussian[one]
+        local last, tens = n % 10, n % 100
+        local key = last == 1 and tens ~= 11 and 1 or (last >= 2 and last <= 4 and (tens < 12 or tens > 14) and 2 or 3)
+        return forms[key]
+    end
+    return ns:Tr(n == 1 and one or many)
+end
 function ns:Tr(text)
-    if type(text) ~= "string" or text == "" then return text end
+    if type(text) ~= "string" or ns:IsSecret(text) or text == "" then return text end
     ns.seenStrings[text] = true
     return ns.L[text]
 end
@@ -113,6 +122,7 @@ end
 function ns:LoadLocale()
     local code = ns:Language()
     if code == "auto" then code = GetLocale and GetLocale() or "enUS" end
+    ns.activeLocale = code
     for k in pairs(ns.L) do rawset(ns.L, k, nil) end        -- start again from English
     ns:NeedLocale(code)
     local t = ns.locales[code]
@@ -3815,6 +3825,9 @@ function ns:ShowPatchNotes(entries, more)
             if ns.StartWhatsNewTour then ns:StartWhatsNewTour() end
         end)
         notesWin.tour:SetPoint("RIGHT", close, "LEFT", -6, 0)
+        notesWin.title:SetPoint("RIGHT", notesWin.tour, "LEFT", -8, 0)
+        if notesWin.title.SetWordWrap then notesWin.title:SetWordWrap(false) end
+        close.suiNavLabel = ns:Tr("Close")
         local area, sheet = ns:ScrollArea(notesWin, W - 46, H - 118)    -- (14.5: room for the line above the buttons)
         area:SetPoint("TOPLEFT", 18, -46)
         notesWin.area, notesWin.sheet, notesWin.lines, notesWin.contentW = area, sheet, {}, W - 46
@@ -3843,6 +3856,7 @@ function ns:ShowPatchNotes(entries, more)
         foot:SetText(ns:Tr("/fgui new shows this again"))
         ns:Paint(foot, "SetTextColor", "faint")
     end
+    if ns.RegisterOwnedKeyWindow then ns.RegisterOwnedKeyWindow(notesWin) end
     notesWin.shown = entries
     local sheet, pool, width = notesWin.sheet, notesWin.lines, notesWin.contentW - 8
     for _, fs in ipairs(pool) do fs:Hide() end
@@ -3946,7 +3960,9 @@ function ns:ShowTextWindow(title, text, toBottom, link, alt)
         box:SetScript("OnEscapePressed", function() textWin:Hide() end)
         sf:SetScrollChild(box)
         textWin.sf, textWin.box = sf, box
+        close.suiNavLabel = ns:Tr("Close")
     end
+    if ns.RegisterOwnedKeyWindow then ns.RegisterOwnedKeyWindow(textWin) end
     if link and not textWin.linkBox then
         local label = ns:NewText(textWin, 12, "LEFT", true)
         label:SetPoint("TOPLEFT", 16, -44)

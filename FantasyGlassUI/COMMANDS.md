@@ -77,6 +77,7 @@ Canonical routes are deliberately blocked in combat, including when the client c
 | `/fgui perf mode <normal\|adaptive\|light>` | Performance mode | — |
 | `/fgui perf runtime` | Performance | — |
 | `/fgui perf session` | Performance test | `/fgui fgrelease report` |
+| `/fgui perf session export` | Performance test | `/fgui fgrelease export` |
 | `/fgui perf session report` | Performance test | `/fgui fgrelease report` |
 | `/fgui perf session start <seconds> <interval>` | Start test | `/fgui fgrelease start` |
 | `/fgui perf session stop` | Stop test | `/fgui fgrelease stop` |

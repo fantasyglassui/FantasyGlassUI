@@ -20,7 +20,9 @@ local function Plain(v) return not ns:IsSecret(v) and v ~= nil end
 -- every other number made "#", so "got 12" and "got 13" from one line are one error.
 function ns.ErrorText(err)
     if not Plain(err) then return "<hidden>" end
-    local s = tostring(err)
+    local ok, s = pcall(tostring, err)
+    if not ok or type(s) ~= "string" then return "<unreadable error>" end
+    s = s:sub(1, 2048)
     s = s:gsub("^[^\n]-([%w_]+%.lua:%d+:)", "%1")
     return s
 end
@@ -46,7 +48,7 @@ function ns.NoteErrorGroup(label, err, owner)
     end
     e.count = e.count + 1
     label = tostring(label or "?")
-    if not e.places[label] then e.places[label] = true; e.placeList[#e.placeList + 1] = label end
+    if not e.places[label] and #e.placeList < 64 then e.places[label] = true; e.placeList[#e.placeList + 1] = label end
     return e
 end
 
@@ -70,7 +72,7 @@ end
 -- /fgui revive [feature]: one stopped feature back on (its count starts again), or the list of stopped ones.
 function ns:ReviveFeature(key)
     local stopped = ns.featureStopped or {}
-    if type(key) ~= "string" or not stopped[key] then return false end
+    if type(key) ~= "string" or not stopped[key] or (ns.initializationFailures and ns.initializationFailures[key]) then return false end
     stopped[key] = nil
     ns.featureErrors[key] = 0
     if ns.ResetFeatureCallbacks then ns.ResetFeatureCallbacks(key) end
@@ -85,6 +87,10 @@ end
 function ns:ReviveCommand(text)
     local key = ns.Trim and ns.Trim(text or "") or tostring(text or "")
     local list = ns.StoppedFeatures()
+    if key ~= "" and ns.initializationFailures and ns.initializationFailures[key] then
+        ns:PrintRaw(Tr("Unavailable") .. " — " .. Tr("Reload UI"))
+        return false
+    end
     if key ~= "" and ns:ReviveFeature(key) then
         ns:Print("%s is back on. If it goes wrong again, /fgui report gives a report to send.", key)
         return true
@@ -92,8 +98,10 @@ function ns:ReviveCommand(text)
     if #list == 0 then ns:Print("No feature has stopped itself this session."); return false end
     if key ~= "" and key:lower() ~= "all" then ns:Print("%s has not stopped. Stopped this session: %s.", key, table.concat(list, ", ")); return false end
     if key:lower() == "all" then
-        for _, k in ipairs(list) do ns:ReviveFeature(k) end
-        ns:Print("Back on: %s.", table.concat(list, ", "))
+        local revived = {}
+        for _, k in ipairs(list) do if ns:ReviveFeature(k) then revived[#revived + 1] = k end end
+        if #revived == 0 then ns:Print("Unavailable"); return false end
+        ns:Print("Back on: %s.", table.concat(revived, ", "))
         return true
     end
     ns:Print("Stopped this session after errors: %s. /fgui revive <name> turns one back on; /fgui revive all, every one.", table.concat(list, ", "))
@@ -149,7 +157,15 @@ function ns:ShowErrorGroups()
             right = "x" .. e.count, tip = { Tr("What happened"), e.msg, Tr("From") .. ": " .. table.concat(e.placeList, ", ") } }
     end
     for _, k in ipairs(ns.StoppedFeatures()) do
-        lines[#lines + 1] = { left = format(Tr("%s stopped itself: click to turn it back on"), k), action = true, click = function() ns:ReviveCommand(k) end }
+        if ns.initializationFailures and ns.initializationFailures[k] then
+            local status = ns.startupStatus and ns.startupStatus[k]
+            local tip = { Tr("Reload UI") }
+            if status and status.dependency then tip[#tip + 1] = "Dependency: " .. status.dependency end
+            if status and status.cleanupFailures then tip[#tip + 1] = "Cleanup failures: " .. status.cleanupFailures end
+            lines[#lines + 1] = { left = k, right = Tr("Reload UI"), tone = "warn", tip = tip }
+        else
+            lines[#lines + 1] = { left = format(Tr("%s stopped itself: click to turn it back on"), k), action = true, click = function() ns:ReviveCommand(k) end }
+        end
     end
     if #lines == 0 then lines[1] = { left = Tr("No errors this session."), tone = "dim" } end
     return ns:ShowList("ErrorGroups", "Errors this session", lines, "Point at a line for the technical text. /fgui report gives everything to send.", 560, 380)

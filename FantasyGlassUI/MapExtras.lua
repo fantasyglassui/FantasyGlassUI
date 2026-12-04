@@ -7,6 +7,7 @@ local Secret = function(v) return ns:IsSecret(v) end
 ------------------------------------------------------------------------------------------
 -- "45 62 name", "45.5, 62.1 name" -> 45, 62, "name" (percent of the map). Nil when there are no two numbers.
 function ns.ParseWay(text)
+    if type(text) ~= "string" or Secret(text) or #text > 4096 then return nil end
     text = ns.Trim(text)
     local x, y, label = text:match("^(%d+%.?%d*)[%s,]+(%d+%.?%d*)%s*(.*)$")
     x, y = tonumber(x), tonumber(y)
@@ -51,9 +52,11 @@ end
 -- 14.0 (roadmap 13, accessibility round two) -------------------------------------------------------------
 -- Directions in words from the arrow's turn (radians, + to the left) and the yards: "Ahead, 120 yards".
 function ns.DirectionWords(turn, yards)
-    turn = tonumber(turn) or 0
-    while turn > math.pi do turn = turn - 2 * math.pi end
-    while turn < -math.pi do turn = turn + 2 * math.pi end
+    local R = ns.nextRuntime
+    turn = R and R.number(turn) or nil
+    yards = R and R.number(yards) or nil
+    if not turn or not yards or yards < 0 or yards > 1000000000 then return nil end
+    if turn > math.pi or turn < -math.pi then turn = (turn + math.pi) % (2 * math.pi) - math.pi end
     local a = math.abs(turn)
     local way = (a < 0.4 and "Ahead") or (a > 2.5 and "Behind you") or (turn > 0 and "Turn left") or "Turn right"
     return format("%s, %d %s", ns:Tr(way), math.floor((tonumber(yards) or 0) + 0.5), ns:Tr("yards")), way
@@ -65,7 +68,8 @@ function ns.SpeakDirections(turn, distance, arrived)
     local now = GetTime and GetTime() or 0
     if arrived then spoken.way = nil; spoken.hundred = nil; ns:Speak(ns:Tr("You have arrived.")); return true end
     local text, way = ns.DirectionWords(turn, distance)
-    local hundred = math.floor((tonumber(distance) or 0) / 100)
+    if not text then return false end
+    local hundred = math.floor(distance / 100)
     if (way ~= spoken.way or hundred ~= spoken.hundred) and now - spoken.at >= 6 then
         spoken.way, spoken.hundred, spoken.at = way, hundred, now
         ns:Speak(text)

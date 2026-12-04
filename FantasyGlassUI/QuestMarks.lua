@@ -11,23 +11,27 @@ local Secret = function(v) return ns:IsSecret(v) end
 ------------------------------------------------------------------------------------------
 -- true / false, or nil when it cannot be told right now. Second result: how it was found out.
 function ns:UnitOnQuest(unit)
-    if type(unit) ~= "string" then return nil end
+    if type(unit) ~= "string" or Secret(unit) then return nil end
     if type(C_QuestLog) == "table" and type(C_QuestLog.UnitIsRelatedToActiveQuest) == "function" then
         local ok, v = pcall(C_QuestLog.UnitIsRelatedToActiveQuest, unit)
         if ok then
             if Secret(v) then return nil, "hidden" end
-            return v and true or false, "the game's own answer"
+            if type(v) == "boolean" then return v, "the game's own answer" end
         end
     end
     local T = type(Enum) == "table" and Enum.TooltipDataLineType or nil
     if type(C_TooltipInfo) == "table" and type(C_TooltipInfo.GetUnit) == "function" and type(T) == "table" and T.QuestObjective ~= nil then
         local ok, data = pcall(C_TooltipInfo.GetUnit, unit)
-        if not ok or type(data) ~= "table" or type(data.lines) ~= "table" then return nil, "no tooltip" end
+        if not ok or Secret(data) or type(data) ~= "table" or Secret(data.lines) or type(data.lines) ~= "table" then return nil, "no tooltip" end
+        local unknown = false
         for _, line in ipairs(data.lines) do
-            if type(line) == "table" and ns.Is(line.type, T.QuestObjective) and not ns.Yes(line.completed) then
-                return true, "the unit's tooltip"
+            if Secret(line) or (type(line) == "table" and Secret(line.type)) then unknown = true
+            elseif type(line) == "table" and ns.Is(line.type, T.QuestObjective) then
+                if Secret(line.completed) or type(line.completed) ~= "boolean" then unknown = true
+                elseif line.completed == false then return true, "the unit's tooltip" end
             end
         end
+        if unknown then return nil, "hidden" end
         return false, "the unit's tooltip"
     end
     return nil, "this game client does not say"

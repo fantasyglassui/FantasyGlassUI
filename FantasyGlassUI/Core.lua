@@ -2497,6 +2497,15 @@ function ns:InitDB()
 end
 
 function ns:After(sec, fn)
+    if self.startingModule and self.TrackStartupResource then
+        local pending = self:Guard("Delayed module work", fn)
+        fn = function(...)
+            local call = pending
+            pending = nil
+            if call then call(...) end
+        end
+        self:TrackStartupResource(function() pending = nil; return true end)
+    end
     if C_Timer and C_Timer.After then C_Timer.After(sec, fn) return end
     local f, t = CreateFrame("Frame"), 0
     f:SetScript("OnUpdate", function(self, e)
@@ -3266,8 +3275,18 @@ function ns:GetItemInfo(link)
     return C_Item.GetItemInfo(link)
 end
 
-function ns:NewModule(key, fn)
-    table.insert(self.modules, { key = key, fn = fn })
+function ns:NewModule(key, fn, requires)
+    local deps, seen = {}, {}
+    if requires ~= nil then
+        assert(type(requires) == "table", "invalid module dependencies")
+        for k, v in pairs(requires) do
+            assert(type(k) == "number" and k >= 1 and k <= #requires and k == math.floor(k)
+                and type(v) == "string" and v ~= key and not seen[v], "invalid module dependency")
+            seen[v] = true
+        end
+        for i = 1, #requires do assert(type(requires[i]) == "string", "sparse module dependencies"); deps[i] = requires[i] end
+    end
+    table.insert(self.modules, { key = key, fn = fn, requires = deps })
     if ns.NoteModuleFile then pcall(ns.NoteModuleFile, key) end   -- (14.5) which file holds it, so a blocked action names its feature
 end
 
@@ -3327,7 +3346,7 @@ f:SetScript("OnEvent", function(_, event, name)
                 ns.startingModule = m.key                    -- (panels made now belong to this feature: see "What's this?")
                 local t0 = debugprofilestop and debugprofilestop()
                 local kb0 = collectgarbage and collectgarbage("count")
-                local ok, err = pcall(m.fn)
+                local ok, err = ns:StartFeature(m)
                 if ns.moduleCost and t0 and kb0 then                         -- what it cost to start (Safety.lua)
                     ns.moduleCost[m.key] = { ms = debugprofilestop() - t0, kb = collectgarbage("count") - kb0 }
                 end
@@ -3336,8 +3355,13 @@ f:SetScript("OnEvent", function(_, event, name)
                     ns.loaded[m.key] = true
                     count = count + 1
                 else
-                    ns.errors[#ns.errors + 1] = "module " .. m.key .. ": " .. tostring(err)
-                    ns:PrintRaw("|cffff4444module '" .. m.key .. "' failed:|r " .. tostring(err))
+                    ns.initializationFailures = ns.initializationFailures or {}
+                    ns.initializationFailures[m.key] = true
+                    if ns.featureStopped then ns.featureStopped[m.key] = true end
+                    if ns.NoteFeatureError then pcall(ns.NoteFeatureError, m.key, "module " .. m.key, err, true) end
+                    local text = ns.ErrorText and ns.ErrorText(err) or (ns:IsSecret(err) and "<hidden>" or tostring(err))
+                    if #ns.errors < 60 then ns.errors[#ns.errors + 1] = "module " .. m.key .. ": " .. text end
+                    pcall(ns.PrintRaw, ns, "|cffff4444module '" .. m.key .. "' failed:|r " .. text)
                 end
             end
         end

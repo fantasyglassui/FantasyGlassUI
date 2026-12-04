@@ -49363,3 +49363,11 @@ ns.locales.zhCN["History is full or cannot be summarized. Old records were kept;
 ns.locales.zhCN["Only the selected character; one undo record per character is kept."] = "仅限所选角色；每个角色保留一条撤销记录。"
 ns.locales.zhCN["Saved data: %d old daily records summarized by week. Undo before history changes: /fgui data compact undo CONFIRM"] = "已保存数据：%d 条旧的每日记录已按周汇总。请在历史记录更改前撤销：/fgui data compact undo CONFIRM"
 ns.locales.zhCN["Saved data: %d old daily records summarized by week before saving a new snapshot."] = "已保存数据：保存新记录前，已将 %d 条旧的每日记录按周汇总。"
+
+-- Audited three-form Russian count labels. Other sentences keep their established translations.
+ns.pluralRussian = {
+    ["%d letter"] = { "%d письмо", "%d письма", "%d писем" },
+    ["%d day"] = { "%d день", "%d дня", "%d дней" },
+    ["%d step"] = { "%d шаг", "%d шага", "%d шагов" },
+    ["%d boss"] = { "%d босс", "%d босса", "%d боссов" },
+}

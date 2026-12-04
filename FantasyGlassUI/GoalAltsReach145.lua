@@ -14,20 +14,30 @@ ns.GOAL_ALTS_SHOWN = 3
 
 -- One character's progress to a goal: done (0..1) and its words, or nil when it cannot be told.
 function ns.GoalAltsProgress(goal, e)
-    if type(goal) ~= "table" or type(e) ~= "table" then return nil end
-    local need = max(1, tonumber(goal.need) or 1)
-    if goal.kind == "level" then
-        local level = tonumber(e.level)
-        if not level then return nil end
-        local into = min(99, max(0, tonumber(e.xpPct) or 0)) / 100
+    local R = ns.nextRuntime
+    if not R.readable(goal) or not R.readable(e) or type(goal) ~= "table" or type(e) ~= "table" then return nil end
+    local function number(v)
+        if not R.readable(v) then return nil end
+        return R.number(tonumber(v))
+    end
+    local need = number(R.field(goal, "need"))
+    if not need or need < 1 or need ~= floor(need) then return nil end
+    local kind = R.field(goal, "kind")
+    if kind == "level" then
+        local level = number(R.field(e, "level"))
+        if not level or level < 0 or level ~= floor(level) then return nil end
+        local xp = number(R.field(e, "xpPct"))
+        local into = min(99, max(0, xp or 0)) / 100
         local have = level >= need and need or level + into
-        local label = (e.xpPct and level < need) and format("%d (%d%%)", level, floor(into * 100)) or tostring(min(level, need))
+        local label = (xp and level < need) and format("%d (%d%%)", level, floor(into * 100)) or tostring(min(level, need))
         return min(1, have / need), label
-    elseif goal.kind == "prof" and type(goal.prof) == "string" then
+    elseif kind == "prof" and R.string(R.field(goal, "prof")) then
         local want = goal.prof:lower()
-        for _, p in ipairs(type(e.professions) == "table" and e.professions or {}) do
-            if type(p) == "table" and type(p.name) == "string" and p.name:lower() == want and tonumber(p.skill) then
-                return min(1, p.skill / need), format("%d / %d", min(p.skill, need), need)
+        local professions = R.field(e, "professions")
+        for _, p in ipairs(type(professions) == "table" and professions or {}) do
+            local name, skill = R.string(R.field(p, "name")), number(R.field(p, "skill"))
+            if name and name:lower() == want and skill and skill >= 0 and skill == floor(skill) then
+                return min(1, skill / need), format("%d / %d", min(skill, need), need)
             end
         end
         return nil
@@ -38,8 +48,9 @@ end
 -- `alts` is the characters' records (ns.root.alts), `me` the character you play.
 function ns.GoalAltsClosest(goal, alts, me)
     local out = {}
-    for key, e in pairs(type(alts) == "table" and alts or {}) do
-        if type(e) == "table" and type(e.name) == "string" then
+    local R = ns.nextRuntime
+    for key, e in pairs(R.readable(alts) and type(alts) == "table" and alts or {}) do
+        if R.string(key) and R.string(R.field(e, "name")) then
             local done, label = ns.GoalAltsProgress(goal, e)
             if done then out[#out + 1] = { key = key, name = e.name, done = done, label = label, current = key == me } end
         end

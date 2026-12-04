@@ -200,6 +200,7 @@ add("perf session", "fgrelease report", "Performance test")
 add("perf session start", "fgrelease start", "Start test", "<seconds> <interval>", ints({ { 30, 14400 }, { 5, 60 } }))
 add("perf session stop", "fgrelease stop", "Stop test")
 add("perf session report", "fgrelease report", "Performance test")
+add("perf session export", "fgrelease export", "Performance test")
 add("perf mode", "fg14 mode", "Performance mode", "<normal|adaptive|light>", mode)
 add("perf runtime", "fg14 perf", "Performance")
 add("perf memory", "fg14 memory", "Add-on memory")
@@ -560,6 +561,17 @@ function C.helpAbout(word, arg)
     local r = C.resolve(p)
     return r and r.label or nil
 end
+local function validateTail(r, tail)
+    local args = words(tail, 256)
+    if not args then return false end
+    local ok, valid = pcall(r.validate, args, tail)
+    return ok and valid == true
+end
+function C.validate(raw)
+    local r, tail = C.resolve(raw)
+    if not r then return nil, "unknown command" end
+    return { path = r.path, canonical = r.canonical or r.path, valid = validateTail(r, tail), available = C.available(r) }
+end
 function C.dispatch(raw, legacy)
     if not text(raw, 2097152) then
         ns:Print("Invalid input")
@@ -588,9 +600,7 @@ function C.dispatch(raw, legacy)
         return true
     end
     -- Validate before invoking anything. Argument text is preserved; only path words are normalized.
-    local args = words(tail, 256)
-    local validated, valid = pcall(r.validate, args or {}, tail)
-    if not args or not validated or valid ~= true then
+    if not validateTail(r, tail) then
         ns:Print("Invalid input")
         ns:PrintRaw("/fgui " .. r.path .. (r.usage ~= "" and " " .. r.usage or ""))
         return true
@@ -644,6 +654,12 @@ function C.audit()
     local errors = {}
     for p, r in pairs(routes) do
         if r.target and not legacyExists(r.target) then errors[#errors + 1] = p .. ": missing target" end
+        if r.canonical then
+            local canonical = routes[r.canonical]
+            if not canonical or canonical.canonical or canonical.target ~= r.target or canonical.handler ~= r.handler then
+                errors[#errors + 1] = p .. ": invalid alias"
+            end
+        end
         if newRoots[r.family] and type((ns.toolCommands or {})[r.family]) == "function" then
             errors[#errors + 1] = p .. ": root collision"
         end
@@ -670,5 +686,6 @@ ns.api.Commands = {
         return out
     end,
     Audit = C.audit,
+    Validate = C.validate,
 }
 ns.api.RegisterToolWindow("Command directory", function() C.show("") end, { id = "fgui:commands", category = "The add-on itself" })

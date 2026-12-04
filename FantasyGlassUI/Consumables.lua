@@ -22,9 +22,16 @@ ns.consumableKinds = ORDER
 -- Which of these items go on the bar, and in what order: by kind, then the better item first.
 -- items: { { id, sub (the game's number for its kind), level, icon } ... }
 function ns.ConsumablePick(items, max)
+    local R = ns.nextRuntime
     local out, seen = {}, {}
-    for _, item in ipairs(items or {}) do
-        if type(item) == "table" and item.id and not seen[item.id] and ORDER[item.sub] then
+    if not R.readable(max) then return out end
+    max = max == nil and 10 or R.number(max)
+    if not max or max < 0 then return out end
+    max = math.min(100, math.floor(max))
+    if not R.readable(items) or type(items) ~= "table" then return out end
+    for _, item in ipairs(items) do
+        local id, sub, level = R.number(R.field(item, "id")), R.number(R.field(item, "sub")), R.field(item, "level")
+        if id and id > 0 and id == math.floor(id) and not seen[id] and sub and ORDER[sub] and (level == nil or R.number(level)) and getmetatable(item) == nil and not Secret(rawget(item, "level")) then
             seen[item.id] = true
             out[#out + 1] = item
         end
@@ -34,7 +41,7 @@ function ns.ConsumablePick(items, max)
         if (a.level or 0) ~= (b.level or 0) then return (a.level or 0) > (b.level or 0) end
         return a.id < b.id
     end)
-    while #out > (max or 10) do table.remove(out) end
+    while #out > max do table.remove(out) end
     return out
 end
 

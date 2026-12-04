@@ -108,7 +108,7 @@ function ns.SafeText(obj, method, ...)
 end
 function ns.SafeBool(obj, method, ...)
     local ok, v = Ask(obj, method, ...)
-    if ok and not ns:IsSecret(v) then return v and true or false end
+    if ok and not ns:IsSecret(v) and type(v) == "boolean" then return v end
     return nil
 end
 

@@ -21,13 +21,18 @@ local order = 0
 function ns.RegisterOwnedKeyWindow(f)
     local R = ns.nextRuntime
     if not R or not R.frameWritable(f) or not f.HookScript or owned[f] then return false end
+    local ok, accepted = pcall(f.HookScript, f, "OnShow", function(self) order = order + 1; owned[self] = order end)
+    if not ok or Secret(accepted) or accepted == false then return false end
     order = order + 1; owned[f] = order
-    f:HookScript("OnShow", function(self) order = order + 1; owned[self] = order end)
     return true
 end
 
 local function Shown(f)
     if Secret(f) or type(f) ~= "table" or not f.IsVisible then return false end
+    if f.IsForbidden then
+        local ok, forbidden = pcall(f.IsForbidden, f)
+        if not ok or Secret(forbidden) or forbidden ~= false then return false end
+    end
     local ok, v = pcall(f.IsVisible, f)
     return ok and not Secret(v) and v == true
 end

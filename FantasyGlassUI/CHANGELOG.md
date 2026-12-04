@@ -2,6 +2,22 @@
 
 The releases published on CurseForge. Each lists what changed since the release before it.
 
+## Platinum development branch (unreleased; based on 14.5.0)
+
+- Reduced shared extension scheduler work on frames where no job is due. Preserved existing due-job ordering and combat deferral.
+- Isolated guarded callbacks belonging to failed startup modules; a reload is required instead of reporting an incomplete revival.
+- Made plugin cleanup retryable and stopped disposed plugin callbacks; bounded and revalidated queued Starcut API requests.
+- Strengthened archive validation and exact undo checks for new compaction recovery records.
+- Added copyable performance session reports and legacy timer counts; corrected mailbox glow cleanup and protected saved-size restoration.
+- Added regression coverage for these changes. Strict repository and live-client acceptance remain required.
+
+### Platinum development pass 2 (unreleased)
+- Scoped startup rollback for registered timers, delayed callbacks, extension subscriptions and plugin registrations; dependency-aware startup and plugin disposal checks. Legacy irreversible game effects still require reload after failure.
+- Aggregate compaction recovery budget with no automatic deletion; command preflight and startup diagnostics.
+- Hardened timer, map, quest membership, checklist, consumable, inspect and progression inputs; skipped unchanged map and inspect text writes.
+- Shared theme luminance, bounded theme usage, safer saved sizes, keyboard access for read-only notes/report windows, and selected Russian count forms.
+- Expanded direct-module regression tests and static architecture review tooling.
+
 ## 14.5.0 (unreleased developer candidate)
 
 - Corrected old ledger insertions outside the retention window, future activity timestamps, malformed lockout records, nonfinite reputation samples and negative rested experience estimates.

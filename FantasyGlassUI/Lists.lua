@@ -63,8 +63,11 @@ function ns:ListWindow(key, title, note, width, height)
     local w = windows[key]
     if not w then
         width, height = width or 380, height or 320
-        local R=ns.nextRuntime; local size=ns.root and type(ns.root.listSize)=='table' and ns.root.listSize[key]
-        if R and type(size)=='table' and R.number(size[1]) and R.number(size[2]) and size[1]>=300 and size[1]<=1600 and size[2]>=220 and size[2]<=1200 then width,height=size[1],size[2] end
+        local R = ns.nextRuntime
+        local sizes = R and R.field(ns.root, "listSize")
+        local size = R and R.field(sizes, key)
+        local sw, sh = R and R.number(R.field(size, 1)), R and R.number(R.field(size, 2))
+        if sw and sh and sw >= 300 and sw <= 1600 and sh >= 220 and sh <= 1200 then width, height = sw, sh end
         local name = "FantasyGlassUIList" .. key
         w = CreateFrame("Frame", name, UIParent, ns.template)
         w:SetSize(width, height)
@@ -474,10 +477,17 @@ function ns.WindowDimension(value, low, high, fallback)
 end
 function ns:KeepSize(w, key, minW, minH, maxW, maxH)
     if type(w) ~= "table" or not w.SetSize then return end
-    local saved = type(ns.root) == "table" and type(ns.root.listSize) == "table" and ns.root.listSize[key]
-    if type(saved) ~= "table" then return end
-    local sw = ns.WindowDimension(saved[1], minW or 1, maxW or 1600)
-    local sh = ns.WindowDimension(saved[2], minH or 1, maxH or 1200)
+    local R = ns.nextRuntime
+    local saved
+    if R then
+        if not R.frameWritable(w) then return end
+        saved = R.field(R.field(ns.root, "listSize"), key)
+    elseif type(ns.root) == "table" and type(ns.root.listSize) == "table" then saved = ns.root.listSize[key] end
+    if ns:IsSecret(saved) or type(saved) ~= "table" then return end
+    local width, height
+    if R then width, height = R.field(saved, 1), R.field(saved, 2) else width, height = saved[1], saved[2] end
+    local sw = ns.WindowDimension(width, minW or 1, maxW or 1600)
+    local sh = ns.WindowDimension(height, minH or 1, maxH or 1200)
     if not sw or not sh then return end
     w:SetSize(sw, sh)
     return sw, sh

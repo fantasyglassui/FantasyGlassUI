@@ -31,8 +31,10 @@ end
 -- A name for the reset period we are in: the minute the next reset falls on. The same all period long,
 -- different after the reset.
 function ns.ChecklistStamp(now, untilReset)
-    if type(untilReset) ~= "number" then return nil end
-    return math.floor(((tonumber(now) or 0) + untilReset + 30) / 60)
+    local R = ns.nextRuntime
+    now, untilReset = R.number(now), R.number(untilReset)
+    if not now or not untilReset or untilReset < 0 or untilReset > 8 * 86400 then return nil end
+    return math.floor((now + untilReset + 30) / 60)
 end
 function ns.ChecklistDone(store, char, item, stamps)
     local mine = store.done[char]
@@ -41,6 +43,8 @@ function ns.ChecklistDone(store, char, item, stamps)
     return at ~= nil and now ~= nil and at == now
 end
 function ns.ChecklistToggle(store, char, item, stamps)
+    if not ns.nextRuntime.number(stamps[item.period]) then return nil, "reset unavailable" end
+    if store.done[char] ~= nil and type(store.done[char]) ~= "table" then return nil, "invalid checklist history" end
     store.done[char] = store.done[char] or {}
     if ns.ChecklistDone(store, char, item, stamps) then store.done[char][item.id] = nil; return false end
     store.done[char][item.id] = stamps[item.period]

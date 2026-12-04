@@ -150,16 +150,26 @@ local function ScUsable(frame)
     local ok, forbidden = pcall(function() return frame.IsForbidden and frame:IsForbidden() end)
     return ok and not ns.Yes(forbidden)
 end
-local function ScWhenFree(fn)
-    if not InCombatLockdown() then pcall(fn); return true end
-    scWaiting[#scWaiting + 1] = fn
+local function ScWhenFree(frame, fn)
+    local function apply()
+        if not ScUsable(frame) or InCombatLockdown() then return false end
+        local ok = pcall(fn)
+        return ok
+    end
+    if not InCombatLockdown() then return apply() end
+    if #scWaiting >= 128 then return false end
+    scWaiting[#scWaiting + 1] = apply
     if not scWaiter then
         scWaiter = CreateFrame("Frame")
         scWaiter:RegisterEvent("PLAYER_REGEN_ENABLED")
         scWaiter:SetScript("OnEvent", ns:Guard("Starcut API", function()
             local list = scWaiting
             scWaiting = {}
-            for _, job in ipairs(list) do pcall(job) end
+            for _, job in ipairs(list) do
+                if InCombatLockdown() then
+                    if #scWaiting < 128 then scWaiting[#scWaiting + 1] = job end
+                else pcall(job) end
+            end
         end))
     end
     return true
@@ -170,19 +180,19 @@ function API.StarcutSkinWindow(frame, kind)
     Check(type(frame) == "table" and frame.CreateTexture and frame.GetRegions, "StarcutSkinWindow: frame must be a frame")
     Check(kind == nil or kind == "window" or kind == "tip", "StarcutSkinWindow: kind must be \"window\" or \"tip\"")
     if not ScUsable(frame) then return false end
-    return ScWhenFree(function() ns.StarcutWindow(frame, kind or "window") end)
+    return ScWhenFree(frame, function() ns.StarcutWindow(frame, kind or "window") end)
 end
 -- parts: { icon = texture, also = { more textures }, cooldown = cooldown frame, ownRim = true when you color the rim }
 function API.StarcutSkinButton(button, parts)
     Check(type(button) == "table" and button.CreateTexture, "StarcutSkinButton: button must be a frame")
     Check(parts == nil or type(parts) == "table", "StarcutSkinButton: parts must be a table")
     if not ScUsable(button) then return false end
-    return ScWhenFree(function() ns:StarcutFacet(button, parts or {}) end)
+    return ScWhenFree(button, function() ns:StarcutFacet(button, parts or {}) end)
 end
 function API.StarcutSkinBar(bar, glow)
     Check(type(bar) == "table" and bar.GetStatusBarTexture and bar.CreateTexture, "StarcutSkinBar: bar must be a status bar")
     if not ScUsable(bar) then return false end
-    return ScWhenFree(function() ns:StarcutStyleBar(bar, glow) end)
+    return ScWhenFree(bar, function() ns:StarcutStyleBar(bar, glow) end)
 end
 -- The theme's Starcut colors: { rim, ring, shade, shine } as { r, g, b, a } (a copy), and the family.
 function API.StarcutColors()

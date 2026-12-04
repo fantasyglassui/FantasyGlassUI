@@ -5,10 +5,11 @@ local _, ns = ...
 -- there is no "you" to show.
 function ns.MapCoordsText(px, py, cx, cy)
     local parts = {}
-    if type(px) == "number" and type(py) == "number" then
+    local function coordinate(v) return type(v) == "number" and not ns:IsSecret(v) and v >= 0 and v <= 1 end
+    if coordinate(px) and coordinate(py) then
         parts[#parts + 1] = ns:Tr("You") .. "  " .. format("%.1f, %.1f", px * 100, py * 100)
     end
-    if type(cx) == "number" and type(cy) == "number" and cx >= 0 and cx <= 1 and cy >= 0 and cy <= 1 then
+    if coordinate(cx) and coordinate(cy) then
         parts[#parts + 1] = ns:Tr("Cursor") .. "  " .. format("%.1f, %.1f", cx * 100, cy * 100)
     end
     return table.concat(parts, "      ")
@@ -44,13 +45,14 @@ ns:NewModule("mapCoords", function()
         local ok, x, y = pcall(canvas.GetNormalizedCursorPosition, canvas)
         if ok and not ns:IsSecret(x) and not ns:IsSecret(y) then return x, y end
     end
-    local acc = 0
+    local acc, last = 0, nil
     f:SetScript("OnUpdate", ns:Guard("Map coordinates", function(_, elapsed)
         acc = acc + (tonumber(elapsed) or 0)
         if acc < 0.1 then return end
         acc = 0
         local px, py = Player()
         local cx, cy = Cursor()
-        f.text:SetText(ns.MapCoordsText(px, py, cx, cy))
+        local text = ns.MapCoordsText(px, py, cx, cy)
+        if text ~= last then f.text:SetText(text); last = text end
     end))
 end)

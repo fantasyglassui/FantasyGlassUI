@@ -154,6 +154,7 @@ local function sample(now)
     for _, k in ipairs({ "jobs", "events", "subscriptions", "callbackRecords", "capacityDenials" }) do
         metric(m, k, lc[k])
     end
+    if ns.LegacyTimerCount then metric(m, "legacyTimers", R.number(R.ask(ns.LegacyTimerCount))) end
     if ns.blocked then metric(m, "blocked", R.number(ns.blocked.total)) end
     if now - run.started >= run.duration then D.stop() end
 end
@@ -165,6 +166,7 @@ function D.start(seconds, interval)
     local version, build, _, interface = R.ask(GetBuildInfo)
     local x = {
         started = R.now(),
+        addonVersion = R.string(ns.version),
         duration = seconds,
         interval = interval,
         samples = 0,
@@ -210,12 +212,12 @@ function D.stop()
     return R.copy(latest)
 end
 function D.result() return R.copy(latest) end
-function D.report()
+function D.reportLines()
     local x = D.result()
-    if not x then
-        say(run and "Release benchmark running." or "No completed release benchmark.")
-        return
-    end
+    if not x then return nil end
+    local lines = {}
+    local function say(s) lines[#lines + 1] = s end
+    say("Fantasy Glass UI " .. (x.addonVersion or "?") .. "; sampling interval " .. x.interval .. "s")
     say(("Release sample: %.1fs, %d samples, %d memory samples skipped; build %s"):format(x.elapsed, x.samples, x.memorySkipped, x.build or "?"))
     say(("Shared-runtime callbacks: %d; %.2f ms; %d errors (not total addon CPU)"):format(x.callbackCalls, x.callbackMS, x.callbackErrors))
     local keys = {}
@@ -225,15 +227,36 @@ function D.report()
         local v = x.metrics[k]
         say(("%s n=%d first=%.2f last=%.2f min=%.2f max=%.2f mean=%.2f delta=%.2f"):format(k, v.count, v.first, v.last, v.min, v.max, v.mean, v.change))
     end
-    for k, v in pairs(x.storageEnd) do
+    local storageKeys = {}
+    for k in pairs(x.storageEnd) do storageKeys[#storageKeys + 1] = k end
+    table.sort(storageKeys)
+    for _, k in ipairs(storageKeys) do
+        local v = x.storageEnd[k]
         if x.storageStart[k] ~= nil then
             say(("Saved entries %s: %d -> %d (count capped at 10000)"):format(k, x.storageStart[k], v))
         end
     end
-    for key, v in pairs(x.visual or {}) do
+    local visualKeys = {}
+    for key in pairs(x.visual or {}) do visualKeys[#visualKeys + 1] = key end
+    table.sort(visualKeys)
+    for _, key in ipairs(visualKeys) do
+        local v = x.visual[key]
         say(("Visual %s: %d calls, %.2f ms total, %.3f ms max (inclusive Lua time)"):format(key, v.calls, v.ms, v.maxMS))
     end
     say("Memory growth is not proof of a leak. Compare matching load states and repeated cycles.")
+    return lines
+end
+function D.report()
+    local lines = D.reportLines()
+    if not lines then say(run and "Release benchmark running." or "No completed release benchmark."); return end
+    for _, line in ipairs(lines) do say(line) end
+end
+function D.export()
+    if R.inCombat() or not ns.ShowCopyBox then return false end
+    local lines = D.reportLines()
+    if not lines then return false end
+    ns:ShowCopyBox(table.concat(lines, "\n"), ns:Tr("Performance test"))
+    return true
 end
 A.RegisterCommand("fgrelease", function(arg)
     local cmd, rest = (arg or ""):match("^%s*(%S*)%s*(.-)%s*$")
@@ -250,6 +273,8 @@ A.RegisterCommand("fgrelease", function(arg)
         end
     elseif cmd == "report" then
         D.report()
+    elseif cmd == "export" then
+        if not D.export() then say("Unavailable") end
     elseif cmd == "storage" then
         for k, v in pairs(D.storage()) do say(k .. ": " .. v) end
     elseif cmd == "conflicts" then
@@ -269,6 +294,7 @@ end, "Local release diagnostics and long-session benchmark")
 A.ReleaseDiagnostics = {
     version = 1,
     GetResult = D.result,
+    GetReportLines = D.reportLines,
     GetStorageStatus = D.storage,
     GetLifecycle = R.lifecycle,
     GetLoadedAddons = D.addons,

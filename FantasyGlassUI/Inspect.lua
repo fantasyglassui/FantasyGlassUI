@@ -10,17 +10,17 @@ local NO_LEVEL = { [4] = true, [19] = true }               -- shirt and tabard
 
 -- The item level of what `unit` wears in slot `id`, or nil (nothing there, not sent yet, or hidden).
 function ns.InspectSlotLevel(unit, id)
-    if type(unit) ~= "string" or type(id) ~= "number" or NO_LEVEL[id] then return nil end
+    if type(unit) ~= "string" or ns:IsSecret(unit) or not ns.nextRuntime.number(id) or NO_LEVEL[id] then return nil end
     if type(GetInventoryItemLink) ~= "function" or not (C_Item and C_Item.GetDetailedItemLevelInfo) then return nil end
     local ok, link = pcall(GetInventoryItemLink, unit, id)
     if not ok or type(link) ~= "string" or ns:IsSecret(link) then return nil end
     local okL, level = pcall(C_Item.GetDetailedItemLevelInfo, link)
-    if okL and type(level) == "number" and not ns:IsSecret(level) and level > 1 then return level end
+    if okL and ns.nextRuntime.number(level) and level > 1 then return level end
     return nil
 end
 
 ns:NewModule("inspectLevels", function()
-    local avgText
+    local avgText, last = nil, setmetatable({}, { __mode = "k" })
     ns:Every(0.5, "Inspect window", function()
         local win = _G.InspectFrame
         if type(win) ~= "table" or not win.IsShown or not ns:Usable(win) or not win:IsShown() then return end
@@ -41,7 +41,7 @@ ns:NewModule("inspectLevels", function()
                     if slot.suiLevel.SetShadowOffset then slot.suiLevel:SetShadowOffset(1, -1); slot.suiLevel:SetShadowColor(0, 0, 0, 1) end
                 end
                 local level = ns.InspectSlotLevel(unit, slot:GetID())
-                slot.suiLevel:SetText(level or "")
+                if last[slot.suiLevel] ~= (level or "") then slot.suiLevel:SetText(level or ""); last[slot.suiLevel] = level or "" end
                 if level then levels[#levels + 1] = level end
             end
         end
