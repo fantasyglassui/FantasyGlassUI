@@ -39333,6 +39333,8 @@ try("14.5 safety: a blocked action names its feature (idea 7)", function()
 end)
 try("14.5 safety: one error from several places is one group; the chat line says it plainly; three errors stop a feature (ideas 16, 19, 25)", function()
     local keepG, keepErr, n0 = ns.errorGroups, ns.featureErrors.zzProbe, #ns.errors
+    local keepLang = ns.root.language
+    ns:SetLanguage("enUS")                               -- (the English words are checked; an earlier test may leave another language)
     local ok, err = pcall(function()
         ns.errorGroups = { list = {}, byKey = {}, total = 0 }
         local calls = 0
@@ -39362,6 +39364,7 @@ try("14.5 safety: one error from several places is one group; the chat line says
     ns.startingModule = nil
     ns.errorGroups, ns.featureErrors.zzProbe, ns.featureStopped.zzProbe = keepG, keepErr, nil
     for i = #ns.errors, n0 + 1, -1 do rawset(ns.errors, i, nil) end
+    ns:SetLanguage(keepLang or "auto")
     if not ok then error(err, 0) end
 end)
 try("14.5 safety: error-free sessions, counted only when asked, on this computer (idea 12)", function()
