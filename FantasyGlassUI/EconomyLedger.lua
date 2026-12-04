@@ -53,6 +53,8 @@ function ns.LedgerAdd(days, day, kind, delta)
             for i = 1, #keys - ns.LEDGER_DAYS do days[keys[i]] = nil end
         end
     end
+    -- An out-of-order observation can be older than the retention window.
+    if days[day] ~= d then return false end
     local c = d[kind]
     if c ~= nil and type(c) ~= "table" then return false end
     if not c then c = { e = 0, s = 0 }; d[kind] = c end

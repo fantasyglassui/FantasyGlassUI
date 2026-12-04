@@ -17,8 +17,8 @@ end
 function ns.Goals14NoteInstances(known, alts)
     for _, c in pairs(type(alts) == "table" and alts or {}) do
         for _, l in ipairs(type(c) == "table" and type(c.lockouts) == "table" and c.lockouts or {}) do
-            if type(l.name) == "string" and l.name ~= "" then
-                local k = known[l.name] or { raid = l.raid and true or false }
+            if type(l) == "table" and type(l.name) == "string" and l.name ~= "" then
+                local k = type(known[l.name]) == "table" and known[l.name] or { raid = l.raid and true or false }
                 known[l.name] = k
                 local lvl = tonumber(c.level)
                 if lvl and (not k.level or lvl < k.level) then k.level = lvl end
@@ -37,12 +37,12 @@ function ns.Goals14OpenLockouts(known, alts, now)
         if type(c) == "table" then
             local saved = {}
             for _, l in ipairs(type(c.lockouts) == "table" and c.lockouts or {}) do
-                if type(l.name) == "string" and (tonumber(l.ends) or 0) > now then saved[l.name] = true end
+                if type(l) == "table" and type(l.name) == "string" and (tonumber(l.ends) or 0) > now then saved[l.name] = true end
             end
             local open = {}
             local lvl = tonumber(c.level) or 0
             for name, k in pairs(known) do
-                if not saved[name] and lvl >= (tonumber(k.level) or 0) then open[#open + 1] = { name = name, raid = k.raid } end
+                if type(name) == "string" and type(k) == "table" and not saved[name] and lvl >= (tonumber(k.level) or 0) then open[#open + 1] = { name = name, raid = k.raid == true } end
             end
             table.sort(open, function(a, b) if a.raid ~= b.raid then return a.raid end return a.name < b.name end)
             if #open > 0 then out[#out + 1] = { key = key, name = c.name or key, class = c.class, level = lvl, open = open } end

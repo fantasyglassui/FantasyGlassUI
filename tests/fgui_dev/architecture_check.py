@@ -22,6 +22,7 @@ for folder in components:
             if match: definitions[match.group(1)].append(f'{rel}:{i}')
 core=manifests.get('FantasyGlassUI/FantasyGlassUI.toc',[])
 contracts=[('ThemeLooks.lua','ThemePalette.lua'),('ThemePalette.lua','LightPanels.lua'),('ThemeLooks.lua','LightPanels.lua'),('WindowKeys.lua','NextRuntime.lua'),('ThemeLooks.lua','ThemeCharacter.lua'),('ThemeLooks.lua','ThemeEditor.lua'),('ThemeCharacter.lua','ThemeAccentRoles.lua'),('CallbackGuards.lua','SharedTimers.lua'),('NextRuntime.lua','IntegrationData.lua'),('IntegrationData.lua','IntegrationServices.lua'),('IntegrationData.lua','FinalIntegration.lua'),('ToolRegistry.lua','CommandRegistry.lua'),('SpeechNotes.lua','BubbleNotesExtra.lua'),('ThemeRules.lua','ThemeReason.lua'),('SharedTimers.lua','SpeechNotes.lua'),('ClientValues.lua','Core.lua'),('Core.lua','RaidFrames.lua'),('ThemeLooks.lua','AccessMore145.lua'),('CallbackGuards.lua','SafetyNet.lua'),('IntegrationData.lua','PerfMore145.lua')]
+contracts += [('ClientValues.lua','Skin.lua'),('CallbackGuards.lua','Skin.lua'),('Lists.lua','AuctionPost.lua'),('Lists.lua','EconomyMarket.lua'),('Lists.lua','ChatMore.lua')]
 for first,second in contracts:
     if first not in core or second not in core or core.index(first)>=core.index(second): errors.append(f'load order: {first} must precede {second}')
 for name in ('DispelLetter','ScreenKey'):

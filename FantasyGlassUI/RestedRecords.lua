@@ -35,7 +35,7 @@ local EIGHT_HOURS = 8 * 3600
 
 -- The rested pool after `seconds` logged out (resting: in an inn or a city), never above the cap.
 function ns.PlannerRestedForecast(pool, xpMax, seconds, resting)
-    pool, xpMax, seconds = tonumber(pool) or 0, tonumber(xpMax), max(0, tonumber(seconds) or 0)
+    pool, xpMax, seconds = max(0, tonumber(pool) or 0), tonumber(xpMax), max(0, tonumber(seconds) or 0)
     if not xpMax or xpMax <= 0 then return pool end
     local rate = ns.PLANNER_RESTED_RATE * (resting and 1 or ns.PLANNER_RESTED_AWAY)
     return min(xpMax * ns.PLANNER_RESTED_CAP, pool + xpMax * rate * seconds / EIGHT_HOURS)
@@ -43,7 +43,7 @@ end
 
 -- Seconds logged out until the pool is full (0: full already); nil when it can't be told.
 function ns.PlannerRestedFullIn(pool, xpMax, resting)
-    pool, xpMax = tonumber(pool) or 0, tonumber(xpMax)
+    pool, xpMax = max(0, tonumber(pool) or 0), tonumber(xpMax)
     if not xpMax or xpMax <= 0 then return nil end
     local missing = xpMax * ns.PLANNER_RESTED_CAP - pool
     if missing <= 0 then return 0 end

@@ -83,7 +83,8 @@ end
 ------------------------------------------------------------------------------------------
 local GAP = 600
 function ns.Goals14PaceAdd(rec, now, amount)
-    if type(rec) ~= "table" or type(amount) ~= "number" or amount <= 0 then return rec end
+    if type(rec) ~= "table" or Secret(amount) or type(amount) ~= "number" or amount ~= amount or amount <= 0 or amount == math.huge
+        or Secret(now) or type(now) ~= "number" or now ~= now or now < 0 or now == math.huge then return rec end
     local last = tonumber(rec.last)
     if last and now - last > 0 and now - last <= GAP then rec.secs = (tonumber(rec.secs) or 0) + (now - last) end
     rec.gained, rec.last = (tonumber(rec.gained) or 0) + amount, now

@@ -43,7 +43,7 @@ function ns.ActivityNow(signs, now, inside)
     local best, at
     for _, act in ipairs(ns.ACTIVITIES) do
         local t = type(signs) == "table" and Num(signs[act])
-        if t and now - t <= ACT_SECONDS and (not at or t > at) then best, at = act, t end
+        if t and now >= t and now - t <= ACT_SECONDS and (not at or t > at) then best, at = act, t end
     end
     return best
 end

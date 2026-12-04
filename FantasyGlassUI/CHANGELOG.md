@@ -4,6 +4,9 @@ The releases published on CurseForge. Each lists what changed since the release 
 
 ## 14.5.0 (unreleased developer candidate)
 
+- Corrected old ledger insertions outside the retention window, future activity timestamps, malformed lockout records, nonfinite reputation samples and negative rested experience estimates.
+- Expanded the offline mocked developer regression suite to 500 named cases.
+
 - Streamer mode also clears the accessibility whisper cache and stops tracked private read-aloud audio.
 - Posting helper rechecks the visible sell page, item and price before filling; changed recommendations require review. Panel creation is deferred until a sell item is selected.
 - Character history reports blocked snapshots and keeps one bounded compaction undo per character (undo refuses changed history).
