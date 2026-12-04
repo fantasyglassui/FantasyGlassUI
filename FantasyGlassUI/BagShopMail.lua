@@ -325,11 +325,7 @@ function ns.BagFamilyIcon(family)
     family = Num(family)
     if not family or family <= 0 then return nil end
     for _, e in ipairs(ns.BAG_FAMILY_ICONS) do
-        if bit and bit.band then
-            if bit.band(family, e[1]) ~= 0 then return e[2] end
-        elseif family % (e[1] * 2) >= e[1] then
-            return e[2]
-        end
+        if family % (e[1] * 2) >= e[1] then return e[2] end     -- (the flag's bit, by plain arithmetic: no library needed)
     end
     return nil
 end
