@@ -349,7 +349,7 @@ function ns:Goals14RepWays(fid, standing)
             for i, q in ipairs(plan.rep) do
                 if i > 8 then break end
                 lines[#lines + 1] = { left = "    " .. q.name .. (q.zone and (dim .. "  " .. q.zone .. "|r") or ""),
-                    right = format(ns:Tr("%s each, about %d times"), ns.Goals14Number(q.value), q.times) }
+                    right = format(ns:TrN(q.times, "%s each, about once", "%s each, about %d times"), ns.Goals14Number(q.value), q.times) }
             end
         end
         if #plan.once > 0 then

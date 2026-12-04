@@ -60,7 +60,7 @@ function ns.NoteFeatureError(owner, label, err, off)
     local stopped = ns.featureStopped
     if n >= ns.FEATURE_STOP_AFTER and type(stopped) == "table" and not stopped[owner] then
         stopped[owner] = true
-        ns:PrintRaw("|cffff4444" .. format(Tr("Fantasy Glass UI: %s stopped itself after %d errors this session."), owner, n) .. "|r "
+        ns:PrintRaw("|cffff4444" .. format(Tr("%s stopped itself after %d errors this session."), owner, n) .. "|r "
             .. format(Tr("/fgui revive %s turns it back on."), owner))
         return true
     end
@@ -105,8 +105,8 @@ end
 function ns.FriendlyError(label, err, off)
     local text = ns.ErrorText(err)
     if #text > 160 then text = text:sub(1, 157) .. "..." end
-    local first = off and Tr("Fantasy Glass UI: %s ran into a problem and is off until you reload.")
-                  or Tr("Fantasy Glass UI: %s ran into a problem; the rest carries on.")
+    local first = off and Tr("%s ran into a problem and is off until you reload.")
+                  or Tr("%s ran into a problem; the rest carries on.")
     return "|cffff4444" .. format(first, tostring(label)) .. "|r |cff9d9d9d(" .. text .. "; " .. Tr("/fgui errors for more") .. ")|r"
 end
 
@@ -145,7 +145,7 @@ function ns:ShowErrorGroups()
     local lines = {}
     for _, e in ipairs(ns.ErrorGroups()) do
         local where = e.placeList[1] or "?"
-        lines[#lines + 1] = { left = format(Tr("%s ran into a problem"), where) .. (#e.placeList > 1 and format(Tr(" (and %d more places)"), #e.placeList - 1) or ""),
+        lines[#lines + 1] = { left = format(Tr("%s ran into a problem"), where) .. (#e.placeList > 1 and format(ns:TrN(#e.placeList - 1, " (and %d more place)", " (and %d more places)"), #e.placeList - 1) or ""),
             right = "x" .. e.count, tip = { Tr("What happened"), e.msg, Tr("From") .. ": " .. table.concat(e.placeList, ", ") } }
     end
     for _, k in ipairs(ns.StoppedFeatures()) do
@@ -200,7 +200,7 @@ function ns.SessionLine()
     local line = total == 0 and "Error-free sessions: none finished yet since counting began."
         or format("Error-free sessions: %d of %d (%d%%).", clean, total, math.floor(clean * 100 / total + 0.5))
     if (tonumber(s.unended) or 0) > 0 then line = line .. format(" %d ended without a logout or reload (not counted).", s.unended) end
-    return line .. (now == 0 and " This session: no errors so far." or format(" This session: %d errors so far.", now))
+    return line .. (now == 0 and " This session: no errors so far." or format(now == 1 and " This session: %d error so far." or " This session: %d errors so far.", now))
 end
 
 ------------------------------------------------------------------------------------------
@@ -223,10 +223,10 @@ function ns.WindowCheckResult(def, before)
     local errs = ErrorTotal() - (before.errors or 0)
     if errs > 0 then
         local first = ns.ErrorGroups()[1]
-        problems[#problems + 1] = format("%d errors while it opened%s", errs, first and (": " .. first.msg) or "")
+        problems[#problems + 1] = format(errs == 1 and "%d error while it opened%s" or "%d errors while it opened%s", errs, first and (": " .. first.msg) or "")
     end
     local refused = BlockedTotal() - (before.blocked or 0)
-    if refused > 0 then problems[#problems + 1] = format("the game refused %d actions (/fgui blocked)", refused) end
+    if refused > 0 then problems[#problems + 1] = format(refused == 1 and "the game refused %d action (/fgui blocked)" or "the game refused %d actions (/fgui blocked)", refused) end
     local f = _G[def.frame]
     if type(f) == "table" and ns:Usable(f) and ns.loaded and ns.loaded.windows and ns.db and ns.db.windows ~= false then
         local shown = ns.SafeBool and ns.SafeBool(f, "IsShown")
@@ -321,8 +321,8 @@ end
 function ns.SafetyStatusLines()
     local stopped = ns.StoppedFeatures()
     local out = { ns.SessionLine(),
-        format("Errors this session: %d in %d groups.", ns.errorGroups.total + 0, #ns.ErrorGroups()) .. (#stopped > 0 and (" Stopped: " .. table.concat(stopped, ", ") .. " (/fgui revive).") or ""),
-        format("Writes to the game's tables: %d places (/fgui support taint).", #ns.gameWrites.list),
+        format(#ns.ErrorGroups() == 1 and "Errors this session: %d in %d group." or "Errors this session: %d in %d groups.", ns.errorGroups.total + 0, #ns.ErrorGroups()) .. (#stopped > 0 and (" Stopped: " .. table.concat(stopped, ", ") .. " (/fgui revive).") or ""),
+        format(#ns.gameWrites.list == 1 and "Writes to the game's tables: %d place (/fgui support taint)." or "Writes to the game's tables: %d places (/fgui support taint).", #ns.gameWrites.list),
         ns.WindowCheckLine() }
     return out
 end

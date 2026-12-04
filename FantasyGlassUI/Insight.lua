@@ -588,7 +588,7 @@ function ns:PerfShow(took, info)
         if next(over) then
             local n = 0
             for _ in pairs(over) do n = n + 1 end
-            lines[#lines + 1] = { left = ns:SignalHex("bad") .. format(ns:Tr("%d over the budget of %.1f ms/s each"), n, ns.PERF_BUDGET_MS) .. "|r" }
+            lines[#lines + 1] = { left = ns:SignalHex("bad") .. format(ns:TrN(n, "%d over the budget of %.1f ms/s", "%d over the budget of %.1f ms/s each"), n, ns.PERF_BUDGET_MS) .. "|r" }
         end
         for _, r in ipairs(rows) do
             local key = FeatureFor(r.label)

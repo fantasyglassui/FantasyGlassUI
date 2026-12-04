@@ -143,7 +143,7 @@ function ns.PriceChartTooltip(tooltip, id, shift)
     end
     local n = 0
     for _, r in ipairs(rows) do if r.price then n = n + 1 end end
-    tooltip:AddLine(format(ns:Tr("Lowest price each day (%d days)"), n), 0.6, 0.8, 1)
+    tooltip:AddLine(format(ns:TrN(n, "Lowest price each day (%d day)", "Lowest price each day (%d days)"), n), 0.6, 0.8, 1)
     local added = 1
     for _, r in ipairs(rows) do
         if r.price then
@@ -379,7 +379,7 @@ function ns.SellPlanSell(p)
             end
         end
     end
-    if n > 0 then ns:Print("Requested sale of %d stacks (estimated %s).", n, ns:Coins(total)) end
+    if n > 0 then ns:Print(n == 1 and "Requested sale of %d stack (estimated %s)." or "Requested sale of %d stacks (estimated %s).", n, ns:Coins(total)) end
     return n, total
 end
 -- The plan's list lines (for the window and the tests).
