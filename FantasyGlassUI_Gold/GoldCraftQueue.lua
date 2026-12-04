@@ -316,9 +316,10 @@ ns.GoldRegister("altsell", function(ctx, add)
             end
             add({
                 id = "altsell:" .. alt.key, kind = "sell", oneOff = true, total = floor(alt.total * 0.95), minutes = 5 + min(25, #alt.items),
-                title = format(ns:Tr("On %s: sell %d items at the auction house"), Short(alt.key), #alt.items),
+                title = (#alt.items == 1) and format(ns:Tr("On %s: sell %s at the auction house"), Short(alt.key), ItemName(alt.items[1].id))
+                    or format(ns:Tr("On %s: sell %d items at the auction house"), Short(alt.key), #alt.items),
                 ease = max(0, (ns.GOLD_EASE.sell or 95) - 25), safety = ns.GOLD_SAFETY.sell and ns.GOLD_SAFETY.sell.prices or 70,
-                basis = "prices", where = "auction", detail = detail,
+                basis = "prices", where = "window", detail = detail,   -- (another character's: the window, not the panel at this auction house)
                 steps = { { text = format(ns:Tr("Log in to %s"), Short(alt.key)) }, { text = ns:Tr("Sell them at the auction house") } },
             })
         end

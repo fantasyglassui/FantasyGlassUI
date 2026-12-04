@@ -21,6 +21,7 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["On %s: sell %s at the auction house"] = "Auf %s: %s im Auktionshaus verkaufen",
     ["In this zone, pace %.1f× the estimate"] = "In diesem Gebiet: Tempo %.1f× der Schätzung",
     ["Most gold made in an hour"] = "Meistes Gold in einer Stunde",
     ["Longest streak of days played"] = "Längste Serie gespielter Tage",
@@ -5921,6 +5922,7 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["On %s: sell %s at the auction house"] = "Sur %s : vendre %s à l'hôtel des ventes",
     ["In this zone, pace %.1f× the estimate"] = "Dans cette zone, rythme %.1f× l'estimation",
     ["Most gold made in an hour"] = "Plus d'or gagné en une heure",
     ["Longest streak of days played"] = "Plus longue série de jours joués",
@@ -11821,6 +11823,7 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["On %s: sell %s at the auction house"] = "En %s: vender %s en la casa de subastas",
     ["In this zone, pace %.1f× the estimate"] = "En esta zona, ritmo %.1f× la estimación",
     ["Most gold made in an hour"] = "Más oro ganado en una hora",
     ["Longest streak of days played"] = "Racha más larga de días jugados",
@@ -17724,6 +17727,7 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["On %s: sell %s at the auction house"] = "На %s: продать %s на аукционе",
     ["In this zone, pace %.1f× the estimate"] = "В этой зоне темп %.1f× от оценки",
     ["Most gold made in an hour"] = "Больше всего золота за час",
     ["Longest streak of days played"] = "Самая длинная серия игровых дней",
@@ -23624,6 +23628,7 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["On %s: sell %s at the auction house"] = "Em %s: vender %s na casa de leilões",
     ["In this zone, pace %.1f× the estimate"] = "Nesta zona, ritmo %.1f× a estimativa",
     ["Most gold made in an hour"] = "Mais ouro ganho em uma hora",
     ["Longest streak of days played"] = "Maior sequência de dias jogados",
@@ -29524,6 +29529,7 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["On %s: sell %s at the auction house"] = "Su %s: vendi %s alla casa d'aste",
     ["In this zone, pace %.1f× the estimate"] = "In questa zona, ritmo %.1f× la stima",
     ["Most gold made in an hour"] = "Più oro guadagnato in un'ora",
     ["Longest streak of days played"] = "Serie più lunga di giorni giocati",
@@ -35424,6 +35430,7 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["On %s: sell %s at the auction house"] = "%s: 경매장에서 %s 판매",
     ["In this zone, pace %.1f× the estimate"] = "이 지역에서는 예상 대비 %.1f×",
     ["Most gold made in an hour"] = "한 시간 동안 번 최고 골드",
     ["Longest streak of days played"] = "가장 긴 연속 접속 일수",
@@ -41327,6 +41334,7 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["On %s: sell %s at the auction house"] = "在 %s：在拍卖行出售 %s",
     ["In this zone, pace %.1f× the estimate"] = "在此区域,速度为预估的 %.1f×",
     ["Most gold made in an hour"] = "一小时内赚得最多的金币",
     ["Longest streak of days played"] = "连续游玩天数最长纪录",
