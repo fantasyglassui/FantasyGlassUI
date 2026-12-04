@@ -111,11 +111,11 @@ function ns.ActivityLines(store, week)
     local lines = {}
     local function Block(title, list)
         lines[#lines + 1] = { left = ns:AccentHex() .. ns:Tr(title) .. "|r" }
-        if #list == 0 then lines[#lines + 1] = { left = "|cff9aa4b4" .. ns:Tr("Nothing yet.") .. "|r" } end
+        if #list == 0 then lines[#lines + 1] = { left = ns:ToneHex("dim") .. ns:Tr("Nothing yet.") .. "|r" } end
         for _, t in ipairs(list) do
             local hour = t.perHour and format(ns:Tr("%s an hour"), Gold(t.perHour)) or "—"
-            lines[#lines + 1] = { left = ns:Tr(ns.ACTIVITY_NAMES[t.act]) .. "  |cff9aa4b4" .. ns.Clock(t.secs) .. "|r",
-                right = hour .. "  |cff9aa4b4" .. format(ns:Tr("%s gold, %s in items"), Gold(t.gold), Gold(t.items)) .. "|r" }
+            lines[#lines + 1] = { left = ns:Tr(ns.ACTIVITY_NAMES[t.act]) .. "  " .. ns:ToneHex("dim") .. ns.Clock(t.secs) .. "|r",
+                right = hour .. "  " .. ns:ToneHex("dim") .. format(ns:Tr("%s gold, %s in items"), Gold(t.gold), Gold(t.items)) .. "|r" }
         end
     end
     Block("This week", ns.ActivityTotals(store, week, week))
@@ -391,15 +391,15 @@ end
 function ns.RepairLines(f, place)
     local lines = {}
     if not f then
-        lines[1] = { left = ns:Tr("Not known yet: visit a merchant who repairs once while your gear is worn."), tone = "dim" }
+        lines[1] = { left = ns:Tr("Not known yet: visit a merchant who repairs once while your gear is worn."), tone = "dim", wrap = true }   -- (14.5 polish: two lines at Larger text)
         return lines
     end
     lines[#lines + 1] = { left = ns:Tr("Your gear needs now"), right = ns:Coins(f.now) }
     if f.run then
         lines[#lines + 1] = { left = place and format(ns:Tr("A run of %s wears"), place) or ns:Tr("A run usually wears"), right = ns:Coins(f.run) }
-        lines[#lines + 1] = { left = ns:Tr("After one more run"), right = ns:Coins(f.after) .. "  |cff9aa4b4" .. format(ns:Tr("(gear at about %d%%)"), f.pct) .. "|r" }
+        lines[#lines + 1] = { left = ns:Tr("After one more run"), right = ns:Coins(f.after) .. "  " .. ns:ToneHex("dim") .. format(ns:Tr("(gear at about %d%%)"), f.pct) .. "|r" }
     else
-        lines[#lines + 1] = { left = "|cff9aa4b4" .. ns:Tr("What a run wears is learned after your first dungeon.") .. "|r" }
+        lines[#lines + 1] = { left = ns:ToneHex("dim") .. ns:Tr("What a run wears is learned after your first dungeon.") .. "|r", wrap = true }
     end
     return lines
 end

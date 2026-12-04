@@ -61,7 +61,7 @@ function ns.WipeReviewLines(r)
     if type(r) ~= "table" then return lines end
     local clock = ns.RunClock or ns.Clock or tostring
     local head = format(ns:Tr("Wipe on %s after %s"), tostring(r.boss or ns:Tr("Boss")), clock(r.length or 0))
-    if (tonumber(r.attempt) or 0) > 1 then head = head .. "  |cff9aa4b4" .. format(ns:Tr("attempt %d"), r.attempt) .. "|r" end
+    if (tonumber(r.attempt) or 0) > 1 then head = head .. "  " .. ns:ToneHex("dim") .. format(ns:Tr("attempt %d"), r.attempt) .. "|r" end
     lines[#lines + 1] = { left = ns:AccentHex() .. head .. "|r" }
     local deaths = type(r.deaths) == "table" and r.deaths or {}
     local reasons = {}
@@ -98,7 +98,7 @@ function ns.WipeReviewLines(r)
         lines[#lines + 1] = { left = ns:AccentHex() .. ns:Tr("Who fell, in order") .. "|r" }
         local ROLE = { TANK = "tank", HEALER = "healer" }
         for _, d in ipairs(deaths) do
-            local role = ROLE[d.role] and ("  |cff9aa4b4" .. ns:Tr(ROLE[d.role]) .. "|r") or ""
+            local role = ROLE[d.role] and ("  " .. ns:ToneHex("dim") .. ns:Tr(ROLE[d.role]) .. "|r") or ""
             lines[#lines + 1] = { left = "    " .. tostring(d.name) .. role, right = clock(d.at), color = d.color }
         end
     end
@@ -109,7 +109,9 @@ function ns:ShowWipeReview()
     local r = ns.lastWipe
     if not r then ns:Print("No wipe to look at yet this session."); return false end
     local lines = ns.WipeReviewLines(r)
-    ns:ShowList("WipeReview", "Wipe review", lines, "From what your own frames saw. Nothing is asked of other players.", 520, math.min(460, 80 + #lines * 18))
+    -- (14.5 polish) one height: a list window keeps the size it was first made with, and rows grow with Larger text,
+    -- so a short first review must not leave a window too small for the next (the list scrolls when longer)
+    ns:ShowList("WipeReview", "Wipe review", lines, "From what your own frames saw. Nothing is asked of other players.", 520, 400)
     return #lines
 end
 

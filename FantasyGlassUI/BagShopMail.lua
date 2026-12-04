@@ -577,6 +577,7 @@ end
 local pointer, pointerUntil, tabsBefore
 local function PointerHide() if pointer then pointer:Hide(); pointer:ClearAllPoints() end end
 function ns:BankPointAtPurchase(count)
+    if InCombatLockdown() then return false end                 -- (14.5 polish: never anchored to the game's button in a fight)
     tabsBefore = count
     local target = ns.GameBankBuyButton()
     if not target then return false end
@@ -708,7 +709,7 @@ function ns:ReviewJunk(fromButton)
         lines[2] = { left = ns:Tr("Not now"), tone = "dim", click = ReviewHide }
         for _, it in ipairs(items) do
             local kept = it.id and skipThisVisit[it.id]
-            lines[#lines + 1] = { left = (kept and "|cff808080" or "") .. (LinkName(it.link) or it.link) .. ((it.count or 1) > 1 and (" x" .. it.count) or "") .. (kept and "|r" or ""),
+            lines[#lines + 1] = { left = (kept and ns:ToneHex("dim") or "") .. (LinkName(it.link) or it.link) .. ((it.count or 1) > 1 and (" x" .. it.count) or "") .. (kept and "|r" or ""),
                 right = kept and ns:Tr("kept") or ns:Coins((it.price or 0) * (it.count or 1)), link = it.link,
                 tip = { ns:Tr("Click: keep it this time."), ns:Tr("Right-click: never sell it (your never-sell list).") },
                 click = function(button)
@@ -761,10 +762,10 @@ ns:NewModule("merchantSearch", function()
     holder:SetFrameStrata("HIGH")
     holder:Hide()
     local box = ns:CreateEditBox(holder, 140, 22, "Search")
-    box:SetPoint("LEFT", 0, 0)
+    box:SetPoint("RIGHT", 0, 0)                                 -- (14.5 polish: the box on the right, its note growing left over
     box:SetScript("OnEscapePressed", function(self) self:SetText(""); self:ClearFocus() end)
-    local more = ns:NewText(holder, 11, "LEFT")
-    more:SetPoint("LEFT", box, "RIGHT", 6, 0)
+    local more = ns:NewText(holder, 11, "RIGHT")                --  the merchant window, never past its edge at Larger text)
+    more:SetPoint("RIGHT", box, "LEFT", -6, 0)
     ns:Paint(more, "SetTextColor", "dim")
     local query, lastKey, dimmed = "", nil, false
     local function NameAt(i, buyback)

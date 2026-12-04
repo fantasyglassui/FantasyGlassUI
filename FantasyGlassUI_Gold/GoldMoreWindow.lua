@@ -263,6 +263,10 @@ function ns.GoldMoreBuild(f)
     f.moreTotal:SetPoint("TOPLEFT", 18, -264)
     f.moreTotal:SetWidth(310)
     if f.footer and f.footer.SetWidth then f.footer:SetWidth(340) end     -- (clear of the two buttons)
+    if f.footer and f.footer.SetWordWrap then                                -- (14.5 polish: two lines at Larger text, not cut short)
+        f.footer:SetWordWrap(true)
+        if f.footer.SetMaxLines then f.footer:SetMaxLines(2) end
+    end
     -- a height you drag, kept (the width stays: the rows are laid out for it)
     if f.area and f.area.SetPoint then f.area:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -26, 40) end
     if ns.KeepSize then
@@ -287,6 +291,12 @@ function ns.GoldMoreDraw(f)
     if (ns.goldMoreHidden or 0) > 0 then footer = footer .. " · " .. format(ns:Tr("%d left out for time"), ns.goldMoreHidden) end
     if f.footer then f.footer:SetText(footer) end
     drawn.footer = footer
+    -- (14.5 polish) the list stops above the footer however many lines (up to two) it takes
+    if f.footer and f.area and f.area.SetPoint and f.footer.GetStringHeight then
+        local ok, fh = pcall(f.footer.GetStringHeight, f.footer)
+        fh = (ok and type(fh) == "number" and not ns:IsSecret(fh)) and fh or 0
+        pcall(f.area.SetPoint, f.area, "BOTTOMRIGHT", f, "BOTTOMRIGHT", -26, math.max(40, math.ceil(14 + fh + 8)))
+    end
     if f.moreTime then f.moreTime.text:SetText(ns.GoldTimeLabel(ns.GoldTimeAvailable())) end
     ns.goldMoreDrawn = drawn
     return drawn

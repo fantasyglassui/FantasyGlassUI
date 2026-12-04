@@ -132,10 +132,10 @@ function ns.LedgerLines(days, today, dayCount)
     local lines = {}
     local week, e7, s7 = ns.LedgerTotals(days, today, 7)
     if #week == 0 then
-        lines[1] = { left = ns:Tr("Nothing noted yet: each change in your gold is noted with what was open when it happened."), tone = "dim" }
+        lines[1] = { left = ns:Tr("Nothing noted yet: each change in your gold is noted with what was open when it happened."), tone = "dim", wrap = true }   -- (14.5 polish: two lines at Larger text)
         return lines
     end
-    lines[#lines + 1] = { left = ns:Tr("The last 7 days"), color = { 1, 0.82, 0.3 }, right = Both(e7, s7) }
+    lines[#lines + 1] = { left = ns:Tr("The last 7 days"), tone = "@accent", right = Both(e7, s7) }
     local most = 1
     for _, t in ipairs(week) do most = math.max(most, t.e, t.s) end
     for _, t in ipairs(week) do
@@ -151,7 +151,7 @@ function ns.LedgerLines(days, today, dayCount)
         local list, e, s = ns.LedgerTotals({ [keys[i]] = days[keys[i]] }, keys[i], 1)
         if #list > 0 then
             lines[#lines + 1] = { left = "" }
-            lines[#lines + 1] = { left = DayText(keys[i]), color = { 1, 0.82, 0.3 }, right = Both(e, s) }
+            lines[#lines + 1] = { left = DayText(keys[i]), tone = "@accent", right = Both(e, s) }
             for _, t in ipairs(list) do lines[#lines + 1] = { left = "    " .. (ns.GoldCategoryName and ns.GoldCategoryName(t.kind) or ns:Tr(t.kind)), right = Both(t.e, t.s) } end
         end
     end
@@ -162,7 +162,7 @@ function ns:ShowLedger()
     local days = ns.LedgerDays(false) or {}
     local lines = ns.LedgerLines(days, ns.Today(), 14)
     if not (type(ns.db) == "table" and ns.db.goldLedger) then
-        table.insert(lines, 1, { left = ns:Tr("The ledger is switched off: see \"Gold: where it went\" in Bags and items › Gold and farming."), tone = "dim" })
+        table.insert(lines, 1, { left = ns:Tr("The ledger is switched off: see \"Gold: where it went\" in Bags and items › Gold and farming."), tone = "dim", wrap = true })
     end
     return ns:ShowList("GoldLedger", "Where your gold went", lines,
         "Each change in your gold, by what was open when it happened. Kept for 60 days.", 460, 460)

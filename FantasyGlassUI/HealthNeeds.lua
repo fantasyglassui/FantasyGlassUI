@@ -194,7 +194,7 @@ ns.HEALTH_NEEDS = {
         333, 432, 518, 545,
     },
     ["bubbleTyping"] = { label = "Typing dots for your party",
-        67, 70, 71, 333, 518, 543, 546, 560,
+        67, 70, 71, 333, 518, 536, 543, 546, 560,
     },
     ["buffAlerts"] = { label = "Buff alerts",
         306, 308, 333,

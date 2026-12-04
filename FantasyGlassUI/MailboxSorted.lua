@@ -183,15 +183,20 @@ ns:NewModule("mailTools", function()
     local function Build()
         if panel then return end
         panel = CreateFrame("Frame", "FantasyGlassUIMailSummary", UIParent, ns.template)
+        ns:SetLook(panel, "settings")                               -- (14.5 polish: dressed as the gold panels beside the game's windows)
         panel:SetFrameStrata("HIGH")
         panel:SetBackdrop(ns.BACKDROP)
         ns:Paint(panel, "SetBackdropColor", "window", 0.95)
-        ns:Paint(panel, "SetBackdropBorderColor", "@border", 1)
+        ns:Paint(panel, "SetBackdropBorderColor", "@rim", 1)
+        if ns.ToolWindowDress then ns.ToolWindowDress(panel) end
+        if ns.After then ns:After(0, function() if ns.StarcutWindow then pcall(ns.StarcutWindow, panel) end end) end
         panel:SetPoint("TOPLEFT", mail, "TOPRIGHT", 4, -24)
         panel:SetWidth(270)
         panel:EnableMouse(true)
         panel.title = ns:NewText(panel, 12, "LEFT", true)
         panel.title:SetPoint("TOPLEFT", 10, -8)
+        panel.title:SetPoint("RIGHT", panel, "RIGHT", -10, 0)        -- (14.5 polish: wraps at larger text, never past the edge)
+        panel.title:SetWordWrap(true)
         panel.title:SetText(ns:Tr("In your mailbox"))
         ns:Paint(panel.title, "SetTextColor", "@accent")
         panel.foot = ns:NewText(panel, 10, "LEFT")
@@ -230,14 +235,20 @@ ns:NewModule("mailTools", function()
             r.text = ns:NewText(r, 11, "LEFT")
             r.text:SetPoint("LEFT", 0, 0)
             r.text:SetWidth(250)
+            r.hl = r:CreateTexture(nil, "BACKGROUND")                 -- (14.5 polish: a row with more to say lights up, as list rows do)
+            r.hl:SetAllPoints()
+            r.hl:SetTexture(ns.FLAT)
+            r.hl:SetVertexColor(1, 1, 1, 0.08)
+            r.hl:Hide()
             r:EnableMouse(true)
             r:SetScript("OnEnter", function(self)
                 if type(self.suiTip) ~= "table" or #self.suiTip == 0 or not GameTooltip then return end
+                self.hl:Show()
                 GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
                 for _, t in ipairs(self.suiTip) do GameTooltip:AddLine(t, 1, 1, 1, true) end
                 GameTooltip:Show()
             end)
-            r:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+            r:SetScript("OnLeave", function(self) self.hl:Hide(); if GameTooltip then GameTooltip:Hide() end end)
             rows[i] = r
         end
         return r
@@ -251,10 +262,15 @@ ns:NewModule("mailTools", function()
         local s = ns.MailSummary(ns.MailRead(), ns.MailPatterns())
         local lines = ns.MailLines(s, Why, 6)
         local texts = {}
+        -- (14.5 polish) rows and the title sized for the text scale (Larger text up to 175%)
+        local rh = math.max(16, math.ceil(11 * (tonumber(ns.fontScale) or 1)) + 5)
+        local th = Num(panel.title:GetStringHeight()) or 14
+        local top = 8 + math.max(14, th) + 6
         for i, l in ipairs(lines) do
             if i > 22 then break end
             local r = Row(i)
-            r:SetPoint("TOPLEFT", 10, -28 - (i - 1) * 16)
+            r:SetHeight(rh)
+            r:SetPoint("TOPLEFT", 10, -top - (i - 1) * rh)
             r.text:SetText(l.tone == "bad" and (ns:SignalHex("bad") .. l.text .. "|r") or l.text)
             ns:Paint(r.text, "SetTextColor", l.tone == "dim" and "dim" or "text")
             r.suiTip = l.tip
@@ -266,9 +282,9 @@ ns:NewModule("mailTools", function()
         panel.foot:SetText(take and ns:Tr("Take it all with the game's Open All button (ringed). Cash on delivery is left for you to pay.")
             or ns:Tr("Nothing to take."))
         panel.foot:ClearAllPoints()
-        panel.foot:SetPoint("TOPLEFT", 10, -32 - #texts * 16)
+        panel.foot:SetPoint("TOPLEFT", 10, -top - 4 - #texts * rh)
         local fh = Num(panel.foot:GetStringHeight()) or 14
-        panel:SetHeight(44 + #texts * 16 + fh)
+        panel:SetHeight(top + 16 + #texts * rh + fh)
         panel:Show()
         if glow then
             glow:SetShown(take)

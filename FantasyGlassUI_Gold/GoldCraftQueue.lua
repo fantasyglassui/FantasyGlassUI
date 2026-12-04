@@ -146,10 +146,10 @@ end
 -- The list window's lines for a plan; redraw() after a click that changes the queue.
 function ns.GoldQueueLines(plan, queue, redraw)
     local lines = {}
-    local dim = "|cff9aa4b4"
+    local dim = ns:ToneHex("dim")
     lines[#lines + 1] = { left = ns:AccentHex() .. ns:Tr("To make") .. "|r" }
     if #plan.crafts == 0 then
-        lines[#lines + 1] = { left = dim .. ns:Tr("Nothing queued. Add one from a craft idea in the gold window, or select a recipe and type /fgui craftqueue add 5.") .. "|r" }
+        lines[#lines + 1] = { left = dim .. ns:Tr("Nothing queued. Add one from a craft idea in the gold window, or select a recipe and type /fgui craftqueue add 5.") .. "|r", wrap = true }   -- (14.5 polish: two lines at Larger text)
     end
     for i, c in ipairs(plan.crafts) do
         local profit = c.margin and (c.margin >= 0 and (ns:SignalHex("good") .. "+" .. ns:Coins(c.margin)) or (ns:SignalHex("bad") .. "-" .. ns:Coins(-c.margin))) .. "|r " .. ns:Tr("each") or dim .. ns:Tr("no price") .. "|r"
@@ -295,11 +295,11 @@ function ns:ShowAltSell()
     for _, alt in ipairs(alts) do
         lines[#lines + 1] = { left = ns:AccentHex() .. Short(alt.key) .. "|r", right = ns:Coins(alt.total) }
         for i, it in ipairs(alt.items) do
-            if i > 12 then lines[#lines + 1] = { left = "|cff9aa4b4" .. format(ns:Tr("and %d more"), #alt.items - 12) .. "|r" }; break end
-            lines[#lines + 1] = { left = "    " .. ItemName(it.id) .. (it.count > 1 and (" x" .. it.count) or ""), right = "|cff9aa4b4" .. ns:Coins(it.total) .. "|r" }
+            if i > 12 then lines[#lines + 1] = { left = ns:ToneHex("dim") .. format(ns:Tr("and %d more"), #alt.items - 12) .. "|r" }; break end
+            lines[#lines + 1] = { left = "    " .. ItemName(it.id) .. (it.count > 1 and (" x" .. it.count) or ""), right = ns:ToneHex("dim") .. ns:Coins(it.total) .. "|r" }
         end
     end
-    if #lines == 0 then lines[1] = { left = ns:Tr("Nothing your other characters hold is worth more at the auction house than at a vendor, from the prices you have seen."), tone = "dim" } end
+    if #lines == 0 then lines[1] = { left = ns:Tr("Nothing your other characters hold is worth more at the auction house than at a vendor, from the prices you have seen."), tone = "dim", wrap = true } end   -- (14.5 polish: two lines at Larger text)
     return ns:ShowList("GoldAltSell", "Worth selling on your other characters", lines,
         "Their bags and bank as you last saw them, at this auction house's prices. Bound items are left out.", 520, 420)
 end
@@ -406,7 +406,7 @@ function ns:ShowNodeValues()
     if type(root.plannerNodesSeen) == "table" then stores[#stores + 1] = root.plannerNodesSeen end
     local today = ns.Today()
     local zones = ns.GoldNodeZones(stores, root.goldNodeItems, root.goldGather, function(id) return ns.GoldItemValue(id, today) end)
-    local lines, dim = {}, "|cff9aa4b4"
+    local lines, dim = {}, ns:ToneHex("dim")
     for i, z in ipairs(zones) do
         if i > 25 then break end
         local info = Ask(C_Map and C_Map.GetMapInfo, z.map)
@@ -419,7 +419,7 @@ function ns:ShowNodeValues()
             lines[#lines + 1] = { left = "    " .. k.name .. "  " .. dim .. format(ns:TrN(k.spots, "%d spot", "%d spots"), k.spots) .. "|r", right = right }
         end
     end
-    if #lines == 0 then lines[1] = { left = ns:Tr("No gathering recorded yet: gather herbs or ore, and each node's worth is learned."), tone = "dim" } end
+    if #lines == 0 then lines[1] = { left = ns:Tr("No gathering recorded yet: gather herbs or ore, and each node's worth is learned."), tone = "dim", wrap = true } end   -- (14.5 polish: two lines at Larger text)
     return ns:ShowList("GoldNodeValues", "Gathering node values by zone", lines,
         "From your own gathering: an hour's worth where measured, and what one node of each kind gave you, at your prices.", 520, 420)
 end

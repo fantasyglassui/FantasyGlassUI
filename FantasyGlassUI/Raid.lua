@@ -583,7 +583,9 @@ function ns:ShowDeathRecap()
             table.insert(lines, top, { left = ns:AccentHex() .. format(ns:Tr("Damage taken in the last %.1f seconds"), math.max(0, d.at - first)) .. "|r", right = n })
         end
     end
-    ns:ShowList("DeathRecap", "What happened", lines, "Your last moments, oldest first.", (d.hits and 420) or 340, math.min(460, 80 + #lines * 18))
+    -- (14.5 polish) one size: a list window keeps the size it was first made with, so a width for sources (or a height
+    -- from a short first recap) set later never took; wide enough for the sources, and the list scrolls when longer
+    ns:ShowList("DeathRecap", "What happened", lines, "Your last moments, oldest first.", 420, 380)
     return #d.events
 end
 ns:NewModule("deathRecap", function()
