@@ -219,13 +219,18 @@ ns:NewModule("auctionHelper", function()
         local ahf = _G.AuctionHouseFrame
         if type(ahf) ~= "table" then return nil end
         panel = CreateFrame("Frame", "FantasyGlassUIPostHelper", ahf, ns.template)
+        ns:SetLook(panel, "settings")                               -- (14.5 polish: dressed as the gold panel it hangs under)
         panel:SetSize(280, 120)
         panel:SetBackdrop(ns.BACKDROP)
         ns:Paint(panel, "SetBackdropColor", "window", 0.95)
-        ns:Paint(panel, "SetBackdropBorderColor", "@border", 1)
+        ns:Paint(panel, "SetBackdropBorderColor", "@rim", 1)
+        if ns.ToolWindowDress then ns.ToolWindowDress(panel) end
+        if ns.After then ns:After(0, function() if ns.StarcutWindow then pcall(ns.StarcutWindow, panel) end end) end
         panel:EnableMouse(true)
         panel.title = ns:NewText(panel, 13, "LEFT", true)
         panel.title:SetPoint("TOPLEFT", 12, -10)
+        panel.title:SetPoint("RIGHT", panel, "RIGHT", -12, 0)        -- (14.5 polish: wraps at larger text, never past the edge)
+        panel.title:SetWordWrap(true)
         panel.title:SetText(ns:Tr("Posting helper"))
         ns:Paint(panel.title, "SetTextColor", "@accent")
         rows = {}
@@ -262,10 +267,10 @@ ns:NewModule("auctionHelper", function()
             else texts[#texts + 1] = format(ns:Tr("Post: all %d"), plan.quantity) end
             texts[#texts + 1] = format(ns:Tr("Duration: %d hours"), plan.hours)
             if plan.deposit then texts[#texts + 1] = format(ns:Tr("Deposit: %s"), ns:Coins(plan.deposit)) end
-            for _, t in ipairs(plan.notes) do texts[#texts + 1] = "|cff9aa4b4" .. t .. "|r" end
+            for _, t in ipairs(plan.notes) do texts[#texts + 1] = ns:ToneHex("dim") .. t .. "|r" end     -- (14.5 polish: the theme's dim, readable on light themes)
             for _, t in ipairs(plan.warn) do texts[#texts + 1] = ns:SignalHex("bad") .. t .. "|r" end
         end
-        local y = -34
+        local y = -(10 + max(14, Num(Ask(panel.title, "GetStringHeight")) or 14) + 9)   -- (14.5 polish: under the title at any text size)
         for i, t in ipairs(texts) do
             local fs = Line(i)
             fs:ClearAllPoints()

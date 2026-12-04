@@ -637,6 +637,26 @@ ns:NewModule("chatBubbles", function()
         local a, bg = ns.theme.accent, ns.theme.bg
         return a[1] * 0.24 + bg[1] * 0.2, a[2] * 0.24 + bg[2] * 0.2, a[3] * 0.24 + bg[3] * 0.2, 0.5
     end
+    -- (14.5) The corner gems and the wax seal on the bubble's ground (r, g, b the mark's color, gr, gg, gb the pane's):
+    -- on a pale pane (a light theme, a quest-giver's parchment) a darker tone of the mark, 3:1 against the pane; and a
+    -- dark edge round it on a pale pane or when the mark itself is near white (C_MOON), since it sits half over the
+    -- world. Returns r, g, b and the edge's alpha (0: none).
+    function ns.BubbleMarkLook(r, g, b, gr, gg, gb)
+        local Lum, Contrast = ns.ThemeLuminance, ns.ThemeLooksContrast
+        local nums = type(r) == "number" and type(g) == "number" and type(b) == "number"
+            and type(gr) == "number" and type(gg) == "number" and type(gb) == "number"
+        if not (nums and Lum and Contrast) or ns:IsSecret(r) or ns:IsSecret(gr) then return r, g, b, 0 end
+        local c, ground = { r, g, b }, { gr, gg, gb }
+        local pale = ns.IsPalePanel and ns.IsPalePanel(ground) or Lum(ground) > 0.18
+        if pale then
+            for _ = 1, 30 do
+                if Contrast(c, ground) >= 3 then break end
+                c[1], c[2], c[3] = c[1] * 0.88, c[2] * 0.88, c[3] * 0.88
+            end
+        end
+        local edge = (pale or Lum(c) > 0.55) and 0.7 or 0
+        return c[1], c[2], c[3], edge
+    end
     -- (14.0, bubble ideas 129 and 130) with the sound pack on, a yell or a boss's line in a bubble plays the theme
     -- family's soft "yell" sound: one in 3 seconds at most. Off with bubbleSound = false.
     local SOUND_GAP, soundAt = 3, nil
@@ -1078,7 +1098,7 @@ ns:NewModule("chatBubbles", function()
         holder.suiParts, holder.suiShadow = parts, nil
         holder.suiBubble = true
         local chan = {}                                      -- (13.5.23) the parts that take the channel's color
-        local function Chan(t, role, a) chan[#chan + 1] = { t = t, role = role, a = a }; return t end
+        local function Chan(t, role, a, edge) chan[#chan + 1] = { t = t, role = role, a = a, edge = edge }; return t end   -- (14.5: edge = a mark's dark edge, BubbleMarkLook)
         local fam = ns.BubbleStyle()                         -- (14.0, bubble idea 50) the bubbles' own family, or the theme's
         local glass = (fam == "GLASS")
         local round = ns:CanRound()
@@ -1408,13 +1428,19 @@ ns:NewModule("chatBubbles", function()
         -- (13.5.23) under Starcut, a small cut gem on each corner
         local gems = {}
         for _, point in ipairs({ "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
+            local ge = tex("gemEdge", 4, "BORDER")             -- (14.5) a dark edge under it, on a pale pane or a near-white gem
+            ge:SetTexture(ns.MEDIA .. "starcut\\gem.tga")
+            ge:SetSize(10, 10)
+            ge:SetPoint("CENTER", fill, point, 0, 0)
+            ge:SetVertexColor(0.06, 0.05, 0.05, 0)
             local g = tex("gem", 5, "BORDER")
             g:SetTexture(ns.MEDIA .. "starcut\\gem.tga")       -- (14.0: a cut gem with its facets, smaller; a flat diamond read as a blob)
             g:SetSize(7, 7)
             g:SetPoint("CENTER", fill, point, 0, 0)
             ns:Paint(g, "SetVertexColor", "@accent", 1)
-            Chan(g, "@accent", 1)
+            Chan(g, "@accent", 1, ge)
             gems[#gems + 1] = g
+            gems[#gems + 1] = ge
         end
         holder.suiGems = gems
 
@@ -1453,12 +1479,18 @@ ns:NewModule("chatBubbles", function()
         think:Hide(); thinkEdge:Hide()
         holder.suiThink = { think, thinkEdge }
         if not glass and fam ~= "CELESTIAL" then                  -- (13.5.23) Fantasy: a seal where the tail joins
+            local sealEdge = tex("sealEdge", 5, "BORDER")      -- (14.5) a dark edge under it, as the gems have
+            sealEdge:SetTexture(ns.MEDIA .. "wax_seal.tga")
+            sealEdge:SetSize(15, 15)
+            sealEdge:SetPoint("CENTER", fill, "BOTTOM", 0, drop - 1)
+            sealEdge:SetVertexColor(0.06, 0.05, 0.05, 0)
             local seal = tex("seal", 6, "BORDER")
             seal:SetTexture(ns.MEDIA .. "wax_seal.tga")          -- (14.0: a wax seal, not a flat dot)
             seal:SetSize(12, 12)
             seal:SetPoint("CENTER", fill, "BOTTOM", 0, drop - 1)
             ns:Paint(seal, "SetVertexColor", "@accent", 1)
-            Chan(seal, "@accent", 1)
+            Chan(seal, "@accent", 1, sealEdge)
+            tailParts[#tailParts + 1] = sealEdge
             tailParts[#tailParts + 1] = seal
         end
 
@@ -1805,9 +1837,19 @@ ns:NewModule("chatBubbles", function()
                 end
             end
             pcall(str.SetTextColor, str, tr, tg, tb)
+            local gr, gg, gb = RoleRGB("window")                -- (14.5) the pane the gems and the seal sit on
+            if parch and questOn then
+                local l = ns.theme.light or { 1, 1, 1 }
+                gr, gg, gb = 0.93 * 0.8 + l[1] * 0.2, 0.86 * 0.8 + l[2] * 0.2, 0.68 * 0.8 + l[3] * 0.2
+            end
             for _, c in ipairs(holder.suiChan or {}) do
                 local r, g, b = cr, cg, cb
                 if not r then r, g, b = RoleRGB(c.role) end
+                if c.edge then
+                    local ea
+                    r, g, b, ea = ns.BubbleMarkLook(r, g, b, gr, gg, gb)
+                    pcall(c.edge.SetVertexColor, c.edge, 0.06, 0.05, 0.05, ea or 0)
+                end
                 pcall(c.t.SetVertexColor, c.t, r, g, b, c.a)
             end
             local halo = holder.suiHalo

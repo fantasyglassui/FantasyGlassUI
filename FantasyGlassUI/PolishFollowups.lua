@@ -154,14 +154,16 @@ ns:NewModule("bubbleTyping", function()
     local ev = CreateFrame("Frame")
     pcall(ev.RegisterEvent, ev, "CHAT_MSG_ADDON")
     pcall(ev.RegisterEvent, ev, "GROUP_ROSTER_UPDATE")
+    pcall(ev.RegisterEvent, ev, "PLAYER_REGEN_DISABLED")
     ev:SetScript("OnEvent", ns:Guard("Typing dots", function(_, event, prefix, text, _, sender)
-        if event == "GROUP_ROSTER_UPDATE" then
+        if event == "GROUP_ROSTER_UPDATE" or event == "PLAYER_REGEN_DISABLED" then   -- (14.5 polish: and gone as a fight starts)
             for i, f in pairs(chips) do until_[i] = 0; f:Hide() end
             return
         end
         if not ns.Is(prefix, TYPING_PREFIX) then return end           -- (14.5: a hidden prefix is not ours)
         local typing = ns.TypingHeard(text)
         if typing == nil then return end
+        if typing and InCombatLockdown() then return end              -- (14.5 polish: not made, shown or moving in a fight; it sits on the secure party frames)
         local unit = ns.TypingUnitFor(sender, TypingRoster())
         local i = unit and tonumber(unit:match("(%d+)$"))
         local f = i and Chip(i)

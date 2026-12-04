@@ -288,7 +288,7 @@ end
 -- A vendor's line takes you to the merchant.
 function ns.ShoppingSourceLine(id, n, today)
     local s = ns.MaterialSource(id, today)
-    local line = { left = "    |cff9aa4b4" .. ns:Tr("cheapest:") .. " " .. ns.MaterialSourceText(s) .. "|r", right = s and ("|cff9aa4b4" .. ns:Coins(s.price * (Num(n) or 1)) .. "|r") or nil }
+    local line = { left = "    " .. ns:ToneHex("dim") .. ns:Tr("cheapest:") .. " " .. ns.MaterialSourceText(s) .. "|r", right = s and (ns:ToneHex("dim") .. ns:Coins(s.price * (Num(n) or 1)) .. "|r") or nil }
     if s and s.from == "vendor" and type(s.at) == "table" and Num(s.at.map) then
         line.click = function() ns.MerchantGo(s.at, ItemName(id)) end
     end
@@ -408,7 +408,7 @@ function ns.DisenchantTooltip(tooltip, id)
     local r = ns.DisenchantOrSell(id)
     if not r then return 0 end
     local left = ns:AccentHex() .. ns:Tr("Disenchant, about") .. "|r"
-    if level < r.skill then left = left .. " |cff9aa4b4" .. format(ns:Tr("(needs %d)"), r.skill) .. "|r" end
+    if level < r.skill then left = left .. " " .. ns:ToneHex("dim") .. format(ns:Tr("(needs %d)"), r.skill) .. "|r" end
     local right = ns:Coins(r.de)
     if r.better == "disenchant" then right = ns:SignalHex("good") .. "+|r " .. right end
     tooltip:AddDoubleLine(left, right, 1, 1, 1, 1, 1, 1)
@@ -442,7 +442,7 @@ function ns:ShowDisenchant()
     local lines = {}
     for _, r in ipairs(rows) do
         local word = r.better == "disenchant" and (ns:SignalHex("good") .. ns:Tr("Disenchant") .. "|r") or ns:Tr("Sell")
-        local need = (level < r.skill) and ("  |cff9aa4b4" .. format(ns:Tr("(needs %d)"), r.skill) .. "|r") or ""
+        local need = (level < r.skill) and ("  " .. ns:ToneHex("dim") .. format(ns:Tr("(needs %d)"), r.skill) .. "|r") or ""
         lines[#lines + 1] = { left = ItemName(r.id) .. need, right = format(ns:Tr("%s: disenchant %s, sell %s"), word, ns:Coins(r.de), ns:Coins(r.sell)) }
     end
     local enchanter = who:match("^(.-) %- ") or who
@@ -500,9 +500,9 @@ function ns.UndercutLines(rows, unknown)
         local text
         if r.by > 0 then text = ItemName(r.id) .. ": " .. ns:SignalHex("bad") .. format(ns:Tr("undercut by %s"), ns:Coins(r.by)) .. "|r"
         else text = ItemName(r.id) .. ": " .. ns:SignalHex("good") .. ns:Tr("still the lowest") .. "|r" end
-        lines[#lines + 1] = text .. "  |cff9aa4b4" .. format(ns:Tr("yours %s, lowest %s"), ns:Coins(r.mine), ns:Coins(r.lowest)) .. "|r"
+        lines[#lines + 1] = text .. "  " .. ns:ToneHex("dim") .. format(ns:Tr("yours %s, lowest %s"), ns:Coins(r.mine), ns:Coins(r.lowest)) .. "|r"
     end
-    if (unknown or 0) > 0 then lines[#lines + 1] = "|cff9aa4b4" .. format(ns:Tr("%d with no price today: Scan prices first."), unknown) .. "|r" end
+    if (unknown or 0) > 0 then lines[#lines + 1] = ns:ToneHex("dim") .. format(ns:Tr("%d with no price today: Scan prices first."), unknown) .. "|r" end
     return lines
 end
 do
@@ -519,13 +519,18 @@ do
         local ahf = _G.AuctionHouseFrame
         if type(ahf) ~= "table" then return nil end
         panel = CreateFrame("Frame", "FantasyGlassUIUndercut", ahf, ns.template)
+        ns:SetLook(panel, "settings")                               -- (14.5 polish: dressed as the gold panel it hangs under)
         panel:SetSize(300, 60)
         panel:SetBackdrop(ns.BACKDROP)
         ns:Paint(panel, "SetBackdropColor", "window", 0.95)
-        ns:Paint(panel, "SetBackdropBorderColor", "@border", 1)
+        ns:Paint(panel, "SetBackdropBorderColor", "@rim", 1)
+        if ns.ToolWindowDress then ns.ToolWindowDress(panel) end
+        if ns.After then ns:After(0, function() if ns.StarcutWindow then pcall(ns.StarcutWindow, panel) end end) end
         panel:EnableMouse(true)
         panel.title = ns:NewText(panel, 13, "LEFT", true)
         panel.title:SetPoint("TOPLEFT", 12, -10)
+        panel.title:SetPoint("RIGHT", panel, "RIGHT", -12, 0)        -- (14.5 polish: wraps at larger text, never past the edge)
+        panel.title:SetWordWrap(true)
         panel.title:SetText(ns:Tr("Your auctions, today's prices"))
         ns:Paint(panel.title, "SetTextColor", "@accent")
         panel:Hide()
@@ -535,8 +540,8 @@ do
         if not Build() then return nil end
         local found, unknown = ns.UndercutRows(OwnedAuctions(), ns.PriceItems(), ns.Today())
         local texts = ns.UndercutLines(found, unknown)
-        if #texts == 0 then texts[1] = "|cff9aa4b4" .. ns:Tr("No auctions of yours on sale.") .. "|r" end
-        local y = -32
+        if #texts == 0 then texts[1] = ns:ToneHex("dim") .. ns:Tr("No auctions of yours on sale.") .. "|r" end
+        local y = -(10 + max(14, Num((Ask(panel.title.GetStringHeight, panel.title))) or 14) + 7)   -- (14.5 polish: under the title at any text size)
         for i, t in ipairs(texts) do
             if i > 14 then break end
             local fs = rows[i]

@@ -398,7 +398,7 @@ function ns.SellPlanLines(p)
         if on then n, total = n + 1, total + row.value end
         local mark = (row.state == "kept" and not on) and "     " or ((on and CHECK_ON or CHECK_OFF) .. " ")
         lines[#lines + 1] = {
-            left = mark .. format("%s ×%d", row.name, row.count) .. "  |cff9aa4b4(" .. ns:Tr(ns.SELL_PLAN_WHY[row.why] or row.why) .. ")|r",
+            left = mark .. format("%s ×%d", row.name, row.count) .. "  " .. ns:ToneHex("dim") .. "(" .. ns:Tr(ns.SELL_PLAN_WHY[row.why] or row.why) .. ")|r",
             right = ns:Coins(row.value), link = row.link, row = row,
             click = row.state ~= "kept" and function() p.picked[row] = (not on) or nil; if p.redraw then p.redraw() end end or nil,
         }
@@ -614,7 +614,7 @@ function ns.GoldFavLines()
         local name, link = Name(id)
         local e = ns.PriceEntry(id)
         local when = ns.AuctionSeenText(e, today)
-        local right = when and (ns:Coins(e.price) .. "  |cff9aa4b4" .. when .. "|r") or ("|cff9aa4b4" .. ns:Tr("no price yet") .. "|r")
+        local right = when and (ns:Coins(e.price) .. "  " .. ns:ToneHex("dim") .. when .. "|r") or (ns:ToneHex("dim") .. ns:Tr("no price yet") .. "|r")
         local usual, days = ns.AuctionUsual(e)
         local tip = { name }
         if usual and days >= 2 then tip[#tip + 1] = format(ns:Tr("Usual price (%d days)"), days) .. ": " .. ns:Coins(usual) end
@@ -628,7 +628,7 @@ function ns.GoldFavLines()
 end
 function ns:GoldFavShow()
     local lines = ns.GoldFavLines()
-    if #lines == 0 then lines = { { left = ns:Tr("No favorites yet: /fgui goldfav and shift-click an item."), tone = "dim" } } end
+    if #lines == 0 then lines = { { left = ns:Tr("No favorites yet: /fgui goldfav and shift-click an item."), tone = "dim", wrap = true } } end
     return ns:ShowList("GoldFavorites", "Auction favorites", lines, ns.PriceFreshText(ns.PriceHouse(), time()), 460, 360, { rawNote = true })
 end
 function ns:GoldFavCommand(text)
