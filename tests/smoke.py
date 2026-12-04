@@ -38634,8 +38634,9 @@ try("14.5: where your gold went: the ledger's kinds, days kept, totals, sales sp
     local T = ns.ledgerTest
     if not T then error("the recorder did not start (goldLedger should be on)") end
     local keepRoot, keepMoney, keepTime = ns.root.goldLedger, rawget(env, "GetMoney"), rawget(env, "GetTime")
-    local keepDate = rawget(env, "date")
+    local keepDate, keepToday = rawget(env, "date"), ns.Today
     env.date = function(f, t) return os.date(f, t) end   -- (14.5: the ledger refuses day 0, which is what a missing calendar gives)
+    ns.Today = function() return 20261204 end            -- (a whole day number, whatever an earlier test left)
     local money, now = 10000, 100
     env.GetMoney = function() return money end
     env.GetTime = function() return now end
@@ -38658,7 +38659,7 @@ try("14.5: where your gold went: the ledger's kinds, days kept, totals, sales sp
         ns.db.goldLedger = db
         if today.Quests.s ~= 0 or today.Other then error("off, nothing is noted") end
     end)
-    ns.root.goldLedger, env.GetMoney, env.GetTime = keepRoot, keepMoney, keepTime; env.date = keepDate
+    ns.root.goldLedger, env.GetMoney, env.GetTime = keepRoot, keepMoney, keepTime; env.date = keepDate; ns.Today = keepToday
     if not ok then error(err) end
 end)
 try("14.5: bags, bank, mail and vendors: section order, recent searches, one glow, bind marks, fill, profession bags, Shift compare, places per character, junk list, vendor search, mail summary, every character", function()
