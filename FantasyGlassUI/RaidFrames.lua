@@ -51,11 +51,7 @@ function ns:RaidGameSetting(name, value)
 end
 
 -- (14.5) The letter for what removes a debuff (M, C, P, D), for color-blind players; "!" when the game keeps it to itself.
-ns.DISPEL_LETTER = { Magic = "M", Curse = "C", Poison = "P", Disease = "D" }
-function ns.DispelLetter(kind)
-    if Secret(kind) or type(kind) ~= "string" then return "!" end
-    return ns.DISPEL_LETTER[kind] or "!"
-end
+-- Use the shared Core.lua helper; unknown raid dispels keep the generic marker.
 
 local READY = {
     ready    = "Interface\\RaidFrame\\ReadyCheck-Ready",
@@ -181,7 +177,8 @@ local function UpdateDebuffs(b)
     if mine then
         b.dispel:Show()
         if ns.db.colorblind then                             -- "!" as well as the outline; (14.5) the kind's letter where known
-            b.dispelMark:SetText(ns.DispelLetter(mine.dispelName))
+            local letter = ns:DispelLetter(mine.dispelName)
+            b.dispelMark:SetText(letter ~= "" and letter or "!")
             b.dispelMark:SetTextColor(ns:DebuffColor(mine.dispelName))
             b.dispelMark:Show()
         else b.dispelMark:Hide() end

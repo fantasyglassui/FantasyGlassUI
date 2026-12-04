@@ -39,10 +39,11 @@ end
 
 -- Add one change to a character's days: days[day][kind] = { e = earned, s = spent }. Keeps ns.LEDGER_DAYS days.
 function ns.LedgerAdd(days, day, kind, delta)
-    if type(days) ~= "table" or type(day) ~= "number" or type(kind) ~= "string" then return false end
+    if type(days) ~= "table" or Secret(day) or type(day) ~= "number" or day ~= day or day < 1 or day >= math.huge or day ~= floor(day) or type(kind) ~= "string" then return false end
     if Secret(delta) or type(delta) ~= "number" or delta ~= delta or delta == 0 or delta == math.huge or delta == -math.huge then return false end
     local d = days[day]
-    if type(d) ~= "table" then
+    if d ~= nil and type(d) ~= "table" then return false end
+    if not d then
         d = {}
         days[day] = d
         local keys = {}
@@ -53,7 +54,8 @@ function ns.LedgerAdd(days, day, kind, delta)
         end
     end
     local c = d[kind]
-    if type(c) ~= "table" then c = { e = 0, s = 0 }; d[kind] = c end
+    if c ~= nil and type(c) ~= "table" then return false end
+    if not c then c = { e = 0, s = 0 }; d[kind] = c end
     if delta > 0 then c.e = (tonumber(c.e) or 0) + delta else c.s = (tonumber(c.s) or 0) - delta end
     return true
 end

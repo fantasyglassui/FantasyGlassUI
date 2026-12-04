@@ -820,18 +820,35 @@ ns:NewModule("merchantSearch", function()
         query = (ok and type(t) == "string") and t or ""
         lastKey = nil
     end)
-    ns:Every(0.25, "Vendor search", function()
-        local open = m.IsShown and m:IsShown()
-        if not open then
-            if holder:IsShown() then holder:Hide(); box:SetText(""); query = ""; Undim(); more:SetText("") end
-            return
-        end
+    local cancel
+    local function Stop()
+        if cancel then cancel(); cancel = nil end
+        if holder:IsShown() then holder:Hide(); box:SetText(""); query = ""; Undim(); more:SetText("") end
+        lastKey = nil
+    end
+    local function Refresh()
+        if not ns.Yes(m:IsShown()) then Stop(); return end
         if not holder:IsShown() then holder:Show() end
-        local key = tostring(m.page) .. ":" .. tostring(m.selectedTab) .. ":" .. query
+        local page, tab = Num(m.page), Num(m.selectedTab)
+        local key = tostring(page) .. ":" .. tostring(tab) .. ":" .. query
         if key == lastKey then return end
         lastKey = key
         if query == "" then Undim(); more:SetText("") else Apply() end
-    end)
+    end
+    local guarded = ns:Guard("Vendor search refresh", Refresh)
+    local function Start()
+        if not cancel then cancel = ns:Every(0.25, "Vendor search", guarded) end
+        guarded()
+    end
+    local ev = CreateFrame("Frame")
+    ev:RegisterEvent("MERCHANT_SHOW")
+    ev:RegisterEvent("MERCHANT_CLOSED")
+    ev:RegisterEvent("MERCHANT_UPDATE")
+    ev:SetScript("OnEvent", ns:Guard("Vendor search lifecycle", function(_, event)
+        if event == "MERCHANT_CLOSED" then Stop()
+        else lastKey = nil; Start() end
+    end))
+    if ns.Yes(m:IsShown()) then Start() end
 end)
 
 -- One line for what the game's Open All took from the mail (147) ------------------------------------------

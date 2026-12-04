@@ -7,6 +7,7 @@ langs=('deDE','frFR','esES','ruRU','ptBR','itIT','koKR','zhCN')
 required=['Preview retention cleanup','Apply retention cleanup','Undo retention cleanup','Records removed from active history; one local undo is retained.','Restore only if the history has not changed.','Discard retention undo','This permanently removes the retention undo copy, not the active history.']
 required += ['%d d %d h', 'Callback reset.', 'Click again to confirm', 'Extension callbacks (session totals)', 'Fishing (observed loot windows, not confirmed inventory gains)', 'Fishing recorder disabled.', 'Fishing session started.', 'Gathering: estimated value/hour at currently recorded prices', 'No active session.', 'Online', 'Open the analytics window outside combat.', 'Read-only safety diagnostics', 'Revision', 'Unknown callback.']
 required += ['Gathering', 'Monster loot', 'Quest history', 'Vendor prices']
+required += ["Requested sale of %d stacks (estimated %s)."]
 keys=set(required) | {"Profiles", "Your characters", "Vendor prices", "Monster loot", "Professions", "Gathering", "Quest history", "Character progression", "Fishing statistics", "Gameplay history"}
 pattern=re.compile(r'(?<![\w.:])(?:ns:Tr|tr|T)\(\s*"([^"\\\n]+)"\s*\)')
 for folder in root.glob('FantasyGlassUI*'):

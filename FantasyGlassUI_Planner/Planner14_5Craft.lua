@@ -28,11 +28,15 @@ local function Num(v) if type(v) == "number" and not ns:IsSecret(v) then return 
 -- count(item) -> how many you carry (nil: unreadable, so 0).
 function ns.PlannerCraftable(reagents, count)
     if type(reagents) ~= "table" or #reagents == 0 then return 0 end
-    local n
+    local required, n = {}, nil
     for _, r in ipairs(reagents) do
         local item, need = type(r) == "table" and tonumber(r[1]), type(r) == "table" and tonumber(r[2])
-        if not (item and need and need > 0) then return 0 end
-        local have = tonumber(count(item)) or 0
+        if not (item and need and item >= 1 and item < math.huge and need > 0 and need < math.huge) then return 0 end
+        required[item] = (required[item] or 0) + need
+    end
+    for item, need in pairs(required) do
+        local have = Num(count(item)) or 0
+        if have ~= have or have < 0 or have == math.huge then return 0 end
         local can = floor(have / need)
         n = n and min(n, can) or can
     end

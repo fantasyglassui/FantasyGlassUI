@@ -21,6 +21,13 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Guide and route: professions, rested experience, danger and warnings on the route, pace per zone, reputation goals, guides anyone can write, and /fgui ask where is the nearest trainer."] = "Guide und Route: Berufe, Ausgeruht-Erfahrung, Gefahren und Warnungen auf der Route, Tempo pro Zone, Rufziele, Guides, die jeder schreiben kann, und /fgui ask wo ist der nächste Lehrer.",
+    ["Gold: a ledger of where your gold went, a posting helper, the crafting queue with the cheapest place for each material, undercut warnings, repair forecasts and what your other characters could sell."] = "Gold: ein Verzeichnis, wohin dein Gold geflossen ist, eine Einstellhilfe, die Herstellungswarteschlange mit dem günstigsten Ort für jedes Material, Unterbietungswarnungen, Reparaturprognosen und was deine anderen Charaktere verkaufen könnten.",
+    ["Bags, mail and vendors: bags by worth, new-item glow, bag fill bars, bind marks, junk review, mail preview and vendor search."] = "Taschen, Post und Händler: Taschen nach Wert, Leuchten für neue Gegenstände, Füllbalken für Taschen, Seelengebunden-Markierungen, Ramsch-Prüfung, Post-Vorschau und Händlersuche.",
+    ["Goals and collections: the collector's planner, the gear plan, pet care, reagent watch, goal templates and dates, plus gold and streak records."] = "Ziele und Sammlungen: der Sammlerplaner, der Ausrüstungsplan, Haustierpflege, Reagenzien-Überwachung, Zielvorlagen und Termine sowie Gold- und Serienrekorde.",
+    ["Fights and groups: a ready check summary, pull check and pull bar, wipe review, colour-blind debuff letters, a compact threat meter for tanks and a healer raid layout."] = "Kämpfe und Gruppen: eine Zusammenfassung des Bereitschaftschecks, Pull-Check und Pull-Leiste, Wipe-Auswertung, Debuff-Buchstaben für Farbenblinde, eine kompakte Bedrohungsanzeige für Tanks und ein Heiler-Schlachtzugslayout.",
+    ["Safety: errors in plain words (/fgui errors), a feature stops itself after three errors (/fgui revive), and boss fights no longer trip chat and tooltip errors."] = "Sicherheit: Fehler in einfachen Worten (/fgui errors), eine Funktion stoppt sich nach drei Fehlern selbst (/fgui revive), und Bosskämpfe lösen keine Chat- und Tooltip-Fehler mehr aus.",
+    ["Look and access: larger text to 175%, settings read aloud, a Minimal look, windows that snap together, white cast bar words on a pale fill, and a level plate that no longer shows when its badge is off."] = "Aussehen und Zugang: größere Schrift bis 175 %, Einstellungen werden vorgelesen, ein Minimal-Look, Fenster, die aneinander einrasten, weiße Zauberleisten-Texte auf hellem Hintergrund und eine Stufenplakette, die nicht mehr erscheint, wenn ihr Abzeichen aus ist.",
     ["On %s: sell %s at the auction house"] = "Auf %s: %s im Auktionshaus verkaufen",
     ["In this zone, pace %.1f× the estimate"] = "In diesem Gebiet: Tempo %.1f× der Schätzung",
     ["Most gold made in an hour"] = "Meistes Gold in einer Stunde",
@@ -5922,6 +5929,13 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Guide and route: professions, rested experience, danger and warnings on the route, pace per zone, reputation goals, guides anyone can write, and /fgui ask where is the nearest trainer."] = "Guide et itinéraire : métiers, expérience de repos, dangers et avertissements sur l'itinéraire, rythme par zone, objectifs de réputation, guides que chacun peut écrire, et /fgui ask où est le maître le plus proche.",
+    ["Gold: a ledger of where your gold went, a posting helper, the crafting queue with the cheapest place for each material, undercut warnings, repair forecasts and what your other characters could sell."] = "Or : un registre de l'endroit où est passé votre or, une aide à la mise en vente, la file de fabrication avec l'endroit le moins cher pour chaque matériau, des alertes de sous-cotation, des prévisions de réparation et ce que vos autres personnages pourraient vendre.",
+    ["Bags, mail and vendors: bags by worth, new-item glow, bag fill bars, bind marks, junk review, mail preview and vendor search."] = "Sacs, courrier et marchands : sacs triés par valeur, lueur des nouveaux objets, barres de remplissage des sacs, marques de lien, revue des objets inutiles, aperçu du courrier et recherche chez les marchands.",
+    ["Goals and collections: the collector's planner, the gear plan, pet care, reagent watch, goal templates and dates, plus gold and streak records."] = "Objectifs et collections : le planificateur de collectionneur, le plan d'équipement, les soins des mascottes, la surveillance des composants, des modèles d'objectifs et des dates, ainsi que des records d'or et de séries.",
+    ["Fights and groups: a ready check summary, pull check and pull bar, wipe review, colour-blind debuff letters, a compact threat meter for tanks and a healer raid layout."] = "Combats et groupes : un résumé de l'appel de préparation, vérification de pull et barre de pull, bilan de wipe, lettres d'affaiblissement pour daltoniens, un compteur de menace compact pour les tanks et une disposition de raid pour soigneurs.",
+    ["Safety: errors in plain words (/fgui errors), a feature stops itself after three errors (/fgui revive), and boss fights no longer trip chat and tooltip errors."] = "Sécurité : des erreurs en langage simple (/fgui errors), une fonction s'arrête d'elle-même après trois erreurs (/fgui revive), et les combats de boss ne provoquent plus d'erreurs de discussion ni d'infobulle.",
+    ["Look and access: larger text to 175%, settings read aloud, a Minimal look, windows that snap together, white cast bar words on a pale fill, and a level plate that no longer shows when its badge is off."] = "Apparence et accessibilité : texte agrandi jusqu'à 175 %, options lues à voix haute, un style Minimal, des fenêtres qui s'aimantent entre elles, du texte blanc de barre de lancement sur fond clair, et une plaque de niveau qui ne s'affiche plus quand son badge est désactivé.",
     ["On %s: sell %s at the auction house"] = "Sur %s : vendre %s à l'hôtel des ventes",
     ["In this zone, pace %.1f× the estimate"] = "Dans cette zone, rythme %.1f× l'estimation",
     ["Most gold made in an hour"] = "Plus d'or gagné en une heure",
@@ -11823,6 +11837,13 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Guide and route: professions, rested experience, danger and warnings on the route, pace per zone, reputation goals, guides anyone can write, and /fgui ask where is the nearest trainer."] = "Guía y ruta: profesiones, experiencia de descanso, peligros y avisos en la ruta, ritmo por zona, objetivos de reputación, guías que cualquiera puede escribir, y /fgui ask dónde está el instructor más cercano.",
+    ["Gold: a ledger of where your gold went, a posting helper, the crafting queue with the cheapest place for each material, undercut warnings, repair forecasts and what your other characters could sell."] = "Oro: un registro de adónde fue tu oro, una ayuda para publicar, la cola de fabricación con el lugar más barato para cada material, avisos de subcotización, previsiones de reparación y lo que podrían vender tus otros personajes.",
+    ["Bags, mail and vendors: bags by worth, new-item glow, bag fill bars, bind marks, junk review, mail preview and vendor search."] = "Bolsas, correo y vendedores: bolsas por valor, brillo de objetos nuevos, barras de llenado de bolsas, marcas de ligado, revisión de basura, vista previa del correo y búsqueda de vendedores.",
+    ["Goals and collections: the collector's planner, the gear plan, pet care, reagent watch, goal templates and dates, plus gold and streak records."] = "Objetivos y colecciones: el planificador de coleccionista, el plan de equipo, el cuidado de mascotas, la vigilancia de componentes, plantillas de objetivos y fechas, además de récords de oro y de rachas.",
+    ["Fights and groups: a ready check summary, pull check and pull bar, wipe review, colour-blind debuff letters, a compact threat meter for tanks and a healer raid layout."] = "Combates y grupos: un resumen de la comprobación de presencia, comprobación de pull y barra de pull, revisión de wipe, letras de perjuicio para daltónicos, un medidor de amenaza compacto para tanques y una disposición de banda para sanadores.",
+    ["Safety: errors in plain words (/fgui errors), a feature stops itself after three errors (/fgui revive), and boss fights no longer trip chat and tooltip errors."] = "Seguridad: errores en palabras sencillas (/fgui errors), una función se detiene sola tras tres errores (/fgui revive), y los combates contra jefes ya no provocan errores de chat ni de descripciones emergentes.",
+    ["Look and access: larger text to 175%, settings read aloud, a Minimal look, windows that snap together, white cast bar words on a pale fill, and a level plate that no longer shows when its badge is off."] = "Aspecto y accesibilidad: texto más grande hasta el 175 %, ajustes leídos en voz alta, un aspecto Mínimo, ventanas que se acoplan entre sí, texto blanco de la barra de lanzamiento sobre fondo claro, y una placa de nivel que ya no aparece cuando su insignia está desactivada.",
     ["On %s: sell %s at the auction house"] = "En %s: vender %s en la casa de subastas",
     ["In this zone, pace %.1f× the estimate"] = "En esta zona, ritmo %.1f× la estimación",
     ["Most gold made in an hour"] = "Más oro ganado en una hora",
@@ -17727,6 +17748,13 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Guide and route: professions, rested experience, danger and warnings on the route, pace per zone, reputation goals, guides anyone can write, and /fgui ask where is the nearest trainer."] = "Гид и маршрут: профессии, бонус отдыха, опасности и предупреждения на маршруте, темп по зонам, цели репутации, гиды, которые может написать любой, и /fgui ask где ближайший учитель.",
+    ["Gold: a ledger of where your gold went, a posting helper, the crafting queue with the cheapest place for each material, undercut warnings, repair forecasts and what your other characters could sell."] = "Золото: журнал того, куда ушло ваше золото, помощник по выставлению лотов, очередь создания с самым дешёвым местом для каждого материала, предупреждения о демпинге, прогноз расходов на ремонт и то, что могли бы продать ваши другие персонажи.",
+    ["Bags, mail and vendors: bags by worth, new-item glow, bag fill bars, bind marks, junk review, mail preview and vendor search."] = "Сумки, почта и торговцы: сумки по ценности, свечение новых предметов, полосы заполнения сумок, отметки привязки, проверка хлама, предпросмотр почты и поиск у торговцев.",
+    ["Goals and collections: the collector's planner, the gear plan, pet care, reagent watch, goal templates and dates, plus gold and streak records."] = "Цели и коллекции: планировщик коллекционера, план экипировки, уход за питомцами, слежение за реагентами, шаблоны целей и сроки, а также рекорды по золоту и сериям.",
+    ["Fights and groups: a ready check summary, pull check and pull bar, wipe review, colour-blind debuff letters, a compact threat meter for tanks and a healer raid layout."] = "Бои и группы: сводка проверки готовности, проверка пулла и полоса пулла, разбор вайпа, буквы дебаффов для людей с нарушением цветового зрения, компактный счётчик угрозы для танков и расположение рейда для целителей.",
+    ["Safety: errors in plain words (/fgui errors), a feature stops itself after three errors (/fgui revive), and boss fights no longer trip chat and tooltip errors."] = "Безопасность: ошибки простыми словами (/fgui errors), функция сама отключается после трёх ошибок (/fgui revive), а бои с боссами больше не вызывают ошибок чата и подсказок.",
+    ["Look and access: larger text to 175%, settings read aloud, a Minimal look, windows that snap together, white cast bar words on a pale fill, and a level plate that no longer shows when its badge is off."] = "Внешний вид и доступность: увеличенный текст до 175 %, озвучивание настроек, минималистичный вид, окна, которые прилипают друг к другу, белый текст полосы заклинаний на светлой заливке и табличка уровня, которая больше не показывается при отключённом значке.",
     ["On %s: sell %s at the auction house"] = "На %s: продать %s на аукционе",
     ["In this zone, pace %.1f× the estimate"] = "В этой зоне темп %.1f× от оценки",
     ["Most gold made in an hour"] = "Больше всего золота за час",
@@ -23628,6 +23656,13 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Guide and route: professions, rested experience, danger and warnings on the route, pace per zone, reputation goals, guides anyone can write, and /fgui ask where is the nearest trainer."] = "Guia e rota: profissões, experiência de descanso, perigos e avisos na rota, ritmo por zona, metas de reputação, guias que qualquer pessoa pode escrever, e /fgui ask onde fica o treinador mais próximo.",
+    ["Gold: a ledger of where your gold went, a posting helper, the crafting queue with the cheapest place for each material, undercut warnings, repair forecasts and what your other characters could sell."] = "Ouro: um registro de para onde foi o seu ouro, um auxiliar de anúncios, a fila de criação com o lugar mais barato para cada material, avisos de preço menor, previsões de reparo e o que seus outros personagens poderiam vender.",
+    ["Bags, mail and vendors: bags by worth, new-item glow, bag fill bars, bind marks, junk review, mail preview and vendor search."] = "Bolsas, correio e vendedores: bolsas por valor, brilho de itens novos, barras de preenchimento das bolsas, marcas de vínculo, revisão de itens inúteis, prévia do correio e busca de vendedores.",
+    ["Goals and collections: the collector's planner, the gear plan, pet care, reagent watch, goal templates and dates, plus gold and streak records."] = "Metas e coleções: o planejador de colecionador, o plano de equipamento, cuidados com mascotes, vigilância de reagentes, modelos de metas e datas, além de recordes de ouro e de sequências.",
+    ["Fights and groups: a ready check summary, pull check and pull bar, wipe review, colour-blind debuff letters, a compact threat meter for tanks and a healer raid layout."] = "Lutas e grupos: um resumo da verificação de prontidão, verificação de pull e barra de pull, revisão de wipe, letras de penalidades para daltônicos, um medidor de ameaça compacto para tanques e um layout de raide para curandeiros.",
+    ["Safety: errors in plain words (/fgui errors), a feature stops itself after three errors (/fgui revive), and boss fights no longer trip chat and tooltip errors."] = "Segurança: erros em palavras simples (/fgui errors), um recurso se desativa sozinho após três erros (/fgui revive), e lutas contra chefes não causam mais erros de bate-papo e de dicas de ferramenta.",
+    ["Look and access: larger text to 175%, settings read aloud, a Minimal look, windows that snap together, white cast bar words on a pale fill, and a level plate that no longer shows when its badge is off."] = "Visual e acessibilidade: texto maior, até 175%, configurações lidas em voz alta, um visual Mínimo, janelas que se encaixam umas nas outras, texto branco da barra de lançamento sobre fundo claro e uma placa de nível que não aparece mais quando o emblema está desativado.",
     ["On %s: sell %s at the auction house"] = "Em %s: vender %s na casa de leilões",
     ["In this zone, pace %.1f× the estimate"] = "Nesta zona, ritmo %.1f× a estimativa",
     ["Most gold made in an hour"] = "Mais ouro ganho em uma hora",
@@ -29529,6 +29564,13 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Guide and route: professions, rested experience, danger and warnings on the route, pace per zone, reputation goals, guides anyone can write, and /fgui ask where is the nearest trainer."] = "Guida e percorso: professioni, esperienza da riposo, pericoli e avvisi sul percorso, ritmo per zona, obiettivi di reputazione, guide che chiunque può scrivere, e /fgui ask dov'è l'addestratore più vicino.",
+    ["Gold: a ledger of where your gold went, a posting helper, the crafting queue with the cheapest place for each material, undercut warnings, repair forecasts and what your other characters could sell."] = "Oro: un registro di dove è andato il tuo oro, un aiuto per le inserzioni, la coda di creazione con il posto più economico per ogni materiale, avvisi di sottoquotazione, previsioni di riparazione e ciò che potrebbero vendere i tuoi altri personaggi.",
+    ["Bags, mail and vendors: bags by worth, new-item glow, bag fill bars, bind marks, junk review, mail preview and vendor search."] = "Borse, posta e mercanti: borse per valore, bagliore degli oggetti nuovi, barre di riempimento delle borse, segni di vincolo, revisione della spazzatura, anteprima della posta e ricerca dei mercanti.",
+    ["Goals and collections: the collector's planner, the gear plan, pet care, reagent watch, goal templates and dates, plus gold and streak records."] = "Obiettivi e collezioni: il pianificatore del collezionista, il piano dell'equipaggiamento, la cura delle mascotte, il controllo dei reagenti, modelli di obiettivi e date, più record di oro e di serie.",
+    ["Fights and groups: a ready check summary, pull check and pull bar, wipe review, colour-blind debuff letters, a compact threat meter for tanks and a healer raid layout."] = "Combattimenti e gruppi: un riepilogo dell'appello di preparazione, controllo del pull e barra del pull, revisione del wipe, lettere dei debuff per daltonici, un indicatore di minaccia compatto per i tank e un layout di incursione per i guaritori.",
+    ["Safety: errors in plain words (/fgui errors), a feature stops itself after three errors (/fgui revive), and boss fights no longer trip chat and tooltip errors."] = "Sicurezza: errori in parole semplici (/fgui errors), una funzione si ferma da sola dopo tre errori (/fgui revive), e i combattimenti contro i boss non causano più errori di chat e di descrizioni.",
+    ["Look and access: larger text to 175%, settings read aloud, a Minimal look, windows that snap together, white cast bar words on a pale fill, and a level plate that no longer shows when its badge is off."] = "Aspetto e accessibilità: testo più grande fino al 175%, impostazioni lette ad alta voce, un aspetto Minimale, finestre che si agganciano tra loro, testo bianco della barra di lancio su sfondo chiaro e una targa del livello che non compare più quando il suo badge è disattivato.",
     ["On %s: sell %s at the auction house"] = "Su %s: vendi %s alla casa d'aste",
     ["In this zone, pace %.1f× the estimate"] = "In questa zona, ritmo %.1f× la stima",
     ["Most gold made in an hour"] = "Più oro guadagnato in un'ora",
@@ -35430,6 +35472,13 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Guide and route: professions, rested experience, danger and warnings on the route, pace per zone, reputation goals, guides anyone can write, and /fgui ask where is the nearest trainer."] = "가이드와 경로: 전문 기술, 휴식 경험치, 경로의 위험과 경고, 지역별 진행 속도, 평판 목표, 누구나 쓸 수 있는 가이드, 그리고 /fgui ask 가장 가까운 교관은 어디인가.",
+    ["Gold: a ledger of where your gold went, a posting helper, the crafting queue with the cheapest place for each material, undercut warnings, repair forecasts and what your other characters could sell."] = "골드: 골드가 어디에 쓰였는지 보여 주는 장부, 경매 등록 도우미, 재료별 가장 저렴한 구매처가 있는 제작 대기열, 가격 하향 경고, 수리비 예측, 그리고 다른 캐릭터가 팔 수 있는 물건.",
+    ["Bags, mail and vendors: bags by worth, new-item glow, bag fill bars, bind marks, junk review, mail preview and vendor search."] = "가방, 우편, 상인: 가치별 가방 정렬, 새 아이템 빛남 효과, 가방 사용량 막대, 귀속 표시, 잡동사니 검토, 우편 미리 보기, 상인 검색.",
+    ["Goals and collections: the collector's planner, the gear plan, pet care, reagent watch, goal templates and dates, plus gold and streak records."] = "목표와 수집품: 수집가 플래너, 장비 계획, 애완동물 관리, 재료 확인, 목표 템플릿과 날짜, 그리고 골드 및 연속 기록.",
+    ["Fights and groups: a ready check summary, pull check and pull bar, wipe review, colour-blind debuff letters, a compact threat meter for tanks and a healer raid layout."] = "전투와 파티: 전투 준비 확인 요약, 풀 확인과 풀 막대, 전멸 검토, 색약 사용자를 위한 약화 효과 문자, 탱커용 간결한 위협 수준 미터, 힐러용 공격대 배치.",
+    ["Safety: errors in plain words (/fgui errors), a feature stops itself after three errors (/fgui revive), and boss fights no longer trip chat and tooltip errors."] = "안전: 쉬운 말로 풀어 쓴 오류 안내(/fgui errors), 오류가 세 번 나면 기능이 스스로 멈춤(/fgui revive), 그리고 우두머리 전투 중 대화창과 툴팁 오류가 더 이상 발생하지 않음.",
+    ["Look and access: larger text to 175%, settings read aloud, a Minimal look, windows that snap together, white cast bar words on a pale fill, and a level plate that no longer shows when its badge is off."] = "외형과 접근성: 최대 175%까지 글자 확대, 설정 음성 읽기, 미니멀 스타일, 서로 달라붙는 창, 밝은 배경 위의 흰색 시전 막대 글자, 배지를 끄면 더 이상 나타나지 않는 레벨 표시판.",
     ["On %s: sell %s at the auction house"] = "%s: 경매장에서 %s 판매",
     ["In this zone, pace %.1f× the estimate"] = "이 지역에서는 예상 대비 %.1f×",
     ["Most gold made in an hour"] = "한 시간 동안 번 최고 골드",
@@ -41334,6 +41383,13 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Guide and route: professions, rested experience, danger and warnings on the route, pace per zone, reputation goals, guides anyone can write, and /fgui ask where is the nearest trainer."] = "指南与路线:专业技能、休息经验、路线上的危险与警告、每个区域的进度节奏、声望目标、任何人都能编写的指南,以及 /fgui ask 最近的训练师在哪里。",
+    ["Gold: a ledger of where your gold went, a posting helper, the crafting queue with the cheapest place for each material, undercut warnings, repair forecasts and what your other characters could sell."] = "金币:记录金币去向的账本、拍卖上架助手、列出每种材料最低价地点的制造队列、被压价警告、修理费预测,以及你的其他角色可以出售的物品。",
+    ["Bags, mail and vendors: bags by worth, new-item glow, bag fill bars, bind marks, junk review, mail preview and vendor search."] = "背包、邮件与商人:按价值整理背包、新物品发光提示、背包容量条、绑定标记、垃圾物品检查、邮件预览和商人搜索。",
+    ["Goals and collections: the collector's planner, the gear plan, pet care, reagent watch, goal templates and dates, plus gold and streak records."] = "目标与收藏:收藏家规划器、装备计划、宠物照料、材料监控、目标模板与日期,以及金币和连续记录。",
+    ["Fights and groups: a ready check summary, pull check and pull bar, wipe review, colour-blind debuff letters, a compact threat meter for tanks and a healer raid layout."] = "战斗与队伍:就位确认摘要、拉怪检查与拉怪条、团灭回顾、供色盲玩家使用的减益字母、坦克专用的精简威胁值计量器,以及治疗者团队布局。",
+    ["Safety: errors in plain words (/fgui errors), a feature stops itself after three errors (/fgui revive), and boss fights no longer trip chat and tooltip errors."] = "安全:用通俗的话说明错误(/fgui errors),某项功能在出现三次错误后会自动停止(/fgui revive),并且首领战不再触发聊天和提示信息错误。",
+    ["Look and access: larger text to 175%, settings read aloud, a Minimal look, windows that snap together, white cast bar words on a pale fill, and a level plate that no longer shows when its badge is off."] = "外观与无障碍:文字最大可放大到 175%、设置内容可朗读、极简外观、窗口可互相吸附、浅色底上的白色施法条文字,以及关闭徽章后不再显示的等级牌。",
     ["On %s: sell %s at the auction house"] = "在 %s：在拍卖行出售 %s",
     ["In this zone, pace %.1f× the estimate"] = "在此区域,速度为预估的 %.1f×",
     ["Most gold made in an hour"] = "一小时内赚得最多的金币",
@@ -49057,3 +49113,19 @@ do
     L["Quest history"] = "任务历史"
     L["Vendor prices"] = "商人价格"
 end
+
+ns.locales.deDE["Requested sale of %d stacks (estimated %s)."] = "Verkauf von %d Stapeln angefordert (geschätzt %s)."
+
+ns.locales.frFR["Requested sale of %d stacks (estimated %s)."] = "Vente de %d piles demandée (estimation : %s)."
+
+ns.locales.esES["Requested sale of %d stacks (estimated %s)."] = "Venta de %d pilas solicitada (estimación: %s)."
+
+ns.locales.ruRU["Requested sale of %d stacks (estimated %s)."] = "Запрошена продажа %d стопок (оценка: %s)."
+
+ns.locales.ptBR["Requested sale of %d stacks (estimated %s)."] = "Venda de %d pilhas solicitada (estimativa: %s)."
+
+ns.locales.itIT["Requested sale of %d stacks (estimated %s)."] = "Richiesta la vendita di %d pile (stima: %s)."
+
+ns.locales.koKR["Requested sale of %d stacks (estimated %s)."] = "%d개 묶음 판매 요청 (예상 금액: %s)."
+
+ns.locales.zhCN["Requested sale of %d stacks (estimated %s)."] = "已请求出售 %d 组物品（估计金额：%s）。"

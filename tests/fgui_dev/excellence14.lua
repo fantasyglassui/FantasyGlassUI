@@ -38,7 +38,7 @@ ns.NewText=function()return CreateFrame()end; ns.CreateButton=ns.NewText
 ns.ScrollArea=function(_,_,w,h) local a,b=CreateFrame(),CreateFrame(); a:SetSize(w,h); a.offset=0; function a:SetContentHeight(n) self.content=n end; return a,b end
 local function load(n) assert(loadfile('FantasyGlassUI/'..n..'.lua'))('FantasyGlassUI',ns) end
 for _,n in ipairs({'ToolRegistry','API','Profiles','NextRuntime','NextGathering','NextEconomy','NextAPI','RoadmapCore','IntegrationData','Lists','Safety','IntegrationServices','FinalIntegration'}) do load(n) end
-local R,H,D=ns.nextRuntime,ns.roadmap,ns.integrationData
+local R,H,D,I,F,X=ns.nextRuntime,ns.roadmap,ns.integrationData,ns.integration,ns.finalIntegration,ns.api.Extensions
 local n=0; local function test(name,fn) fn(); n=n+1; print('PASS excellence: '..name) end
 local function reg(k,deps,start) assert(H.register(k,{requires=deps,start=start or function()end})) end
 local function read(path) local f=assert(io.open(path));local s=f:read('*a');f:close();return s end
@@ -117,7 +117,7 @@ local function frame()local f=CreateFrame();f.clears=0;f.points=0;f.ClearAllPoin
 test('position restore rejects malformed anchors and nonfinite offsets',function()for _,s in ipairs({{'INVALID','CENTER',1,2},{'CENTER','CENTER',math.huge,0},{'CENTER','CENTER',secret,0}}) do ns.root.listPos.Pos=s;local f=frame();ns:KeepPlace(f,'Pos');assert(f.clears==0 and f.points==0)end end)
 test('position restore is skipped in combat or on protected frames',function()ns.root.listPos.Pos={'CENTER','CENTER',1,2};local f=frame();combat=true;ns:KeepPlace(f,'Pos');assert(f.points==0);combat=false;f.IsProtected=function()return true end;ns:KeepPlace(f,'Pos');assert(f.points==0);f.IsProtected=function()return false end;ns:KeepPlace(f,'Pos');assert(f.points==1)end)
 test('prepared restore rejects stale source and stale target',function()
- ns.root.integration=nil;assert(D.append('characters','Fixture',{day=1},true));assert(D.backup('characters'));local p,commit=D.prepareRestore('characters');assert(p.verified and p.before==1 and p.after==1);assert(D.append('characters','Fixture',{day=2},true));assert(not commit('CONFIRM'));assert(#D.get('characters','Fixture')==2);_,commit=D.prepareRestore('characters');D.store('backups').characters.Fixture[1].day=99;assert(not commit('CONFIRM'))
+ ns.root.integration=nil;assert(D.append('characters','Fixture',{day=1},true));assert(D.backup('characters'));local p,commit=D.prepareRestore('characters');assert(p.verified and p.before==1 and p.after==1);assert(D.append('characters','Fixture',{day=2},true));assert(not commit('CONFIRM'));assert(#D.get('characters','Fixture')==2);p,commit=D.prepareRestore('characters');D.store('backups').characters.Fixture[1].day=99;assert(not commit('CONFIRM'))
 end)
 test('prepared restore confirmation, combat and one-shot transaction',function()
  ns.root.integration=nil;assert(D.append('characters','Fixture',{day=1},true));assert(D.backup('characters'));assert(D.append('characters','Fixture',{day=2},true));local _,commit=D.prepareRestore('characters');assert(not commit('yes'));combat=true;assert(not commit('CONFIRM'));combat=false;assert(commit('CONFIRM'));assert(not commit('CONFIRM'));assert(#D.get('characters','Fixture')==1);assert(D.restore('characters','CONFIRM'));assert(#D.get('characters','Fixture')==2)

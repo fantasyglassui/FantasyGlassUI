@@ -65,7 +65,7 @@ function ns:ShowHeard(arg)
     local word = type(arg) == "string" and arg:gsub("^%s+", ""):gsub("%s+$", "") or ""
     if #ns.bubbleHistory == 0 then ns:Print("Nothing said nearby yet.") return end
     if word:lower() == "copy" and ns.ShowTextWindow then
-        return ns:ShowTextWindow(ns:Tr("Said nearby"), table.concat(ns.BubbleHeardLines(nil, true), "\n"))
+        return ns:ShowTextWindow("Said nearby", table.concat(ns.BubbleHeardLines(nil, true), "\n"))
     end
     local lines = ns.BubbleHeardLines(word)
     if #lines == 0 then ns:Print("Nothing said nearby has \"%s\" in it.", word) return end

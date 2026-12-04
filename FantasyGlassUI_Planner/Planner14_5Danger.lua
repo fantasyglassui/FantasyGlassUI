@@ -74,8 +74,8 @@ function ns.PlannerStepDanger(step, rec, ctx)
         if step.kind == "do" then
             local top
             for _, o in ipairs(type(rec.objectives) == "table" and rec.objectives or {}) do
-                local ml = tonumber(o.mobLevel)
-                if o.kind == "kill" and ml and ml >= level + (ns.PLANNER_DANGER_LEVELS or 3) then top = max(top or 0, ml - level) end
+                local ml = type(o) == "table" and tonumber(o.mobLevel)
+                if ml and o.kind == "kill" and ml and ml >= level + (ns.PLANNER_DANGER_LEVELS or 3) then top = max(top or 0, ml - level) end
             end
             if top then d.above, any = top, true end
         end

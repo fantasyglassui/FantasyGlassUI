@@ -58,19 +58,22 @@ ns.AUTO_COMPACT_DAYS = 7
 -- How many daily records to keep, or nil: not yet (history `n` records, retention `cap`).
 function ns.AutoCompactKeep(n, cap)
     n, cap = tonumber(n), tonumber(cap)
-    if not (n and cap) or cap < ns.AUTO_COMPACT_DAYS + 1 or n < cap then return nil end
+    if not (n and cap) or cap < 2 or n < cap then return nil end
     return math.max(1, math.min(60, cap - ns.AUTO_COMPACT_DAYS))
 end
-function ns:AutoCompact(now)
+function ns:AutoCompact(now, id, atCapacity)
     if not (ns.db and ns.db.autoCompact) or type(ns.root) ~= "table" then return nil end
     if InCombatLockdown and InCombatLockdown() then return nil end
     local D = ns.integrationData
     if type(D) ~= "table" or type(D.compactPreview) ~= "function" or type(D.compactCharacter) ~= "function" then return nil end
     now = now or (time and time()) or 0
-    local last = tonumber(ns.root.autoCompactAt) or 0
-    if now - last < 86400 then return nil end
-    ns.root.autoCompactAt = now
-    local id = ns:CharKey()
+    if type(now) ~= "number" or now ~= now or now <= 0 or now == math.huge then return nil end
+    id = id or ns:CharKey()
+    if type(id) ~= "string" or id == "" then return nil end
+    local stamps = ns.root.autoCompactByCharacter
+    if stamps ~= nil and type(stamps) ~= "table" then return nil end
+    local last = stamps and tonumber(stamps[id])
+    if not atCapacity and last and now >= last and now - last < 86400 then return nil end
     local okH, history = pcall(D.history, "characters", id)
     local okC, cap = pcall(D.retention, "characters")
     if not (okH and okC and type(history) == "table") then return nil end
@@ -80,6 +83,9 @@ function ns:AutoCompact(now)
     if not (okP and type(p) == "table" and p.token) then return nil end
     local okA, done = pcall(D.compactCharacter, id, keep, p.token)
     if not (okA and done) then return nil end
+    stamps = stamps or {}
+    ns.root.autoCompactByCharacter = stamps
+    stamps[id] = now
     ns:Print("Saved data: %d old daily records summarized by week. To undo: /fgui data compact undo CONFIRM", tonumber(p.removed) or 0)
     return p
 end
@@ -91,5 +97,6 @@ do
         self:UnregisterAllEvents()
         ns:After(6, function() pcall(ns.StartupNote, ns) end)
         ns:After(30, function() pcall(ns.AutoCompact, ns) end)
+        ns:Every(300, "Automatic history compaction", function() ns:AutoCompact() end)
     end))
 end

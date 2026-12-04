@@ -4049,6 +4049,7 @@ function ns:ShowTextWindow(title, text, toBottom, link, alt)
         textWin.sf:SetPoint("BOTTOMRIGHT", -16, 14)
     end
     textWin.link = link
+    textWin.sourceTitle = title
     textWin.title:SetText(ns:Tr(title or ""))
     textWin.box:SetText(text or "")
     textWin:Show()
@@ -4061,6 +4062,16 @@ function ns:ShowTextWindow(title, text, toBottom, link, alt)
     end
 end
 
+
+-- Clear only the nearby-chat copy window, not an unrelated report sharing the frame.
+function ns.ClearHeardCopy()
+    if textWin and textWin.sourceTitle == "Said nearby" then
+        textWin.box:SetText("")
+        textWin.box:ClearFocus()
+        textWin:Hide()
+        textWin.sourceTitle = nil
+    end
+end
 
 -- Smooth bars ---------------------------------------------------------------------------------------
 -- ns:SetBar(bar, value) glides to the new value. Newer clients can do that themselves (and can do it

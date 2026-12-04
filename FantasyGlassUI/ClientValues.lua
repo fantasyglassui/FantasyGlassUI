@@ -55,9 +55,10 @@ end
 -- nil when the game refused or hid the answer (in an encounter its own frames' colors, sizes, points and names can be
 -- hidden, and type() of a hidden number is still "number": only ns:IsSecret tells). A caller never does maths on what the
 -- game said without one of these.
-local function Plain(v, kind) return v ~= nil and not ns:IsSecret(v) and type(v) == kind end
+local function Plain(v, kind) return not ns:IsSecret(v) and type(v) == kind end
 local function Ask(obj, method, ...)
-    if type(obj) ~= "table" then return false end
+    if ns:IsSecret(obj) or type(obj) ~= "table" then return false end
+    if ns.Usable and not ns:Usable(obj) then return false end
     local fn = obj[method]
     if type(fn) ~= "function" then return false end
     return pcall(fn, obj, ...)
@@ -87,8 +88,8 @@ end
 -- An anchor (GetPoint(i)): point, relativeTo, relativePoint, x, y; nil if the game hid any of it.
 function ns.SafePoint(obj, i)
     local ok, p, rel, rp, x, y = Ask(obj, "GetPoint", i or 1)
-    if not ok or not Plain(p, "string") or ns:IsSecret(rel) or (rp ~= nil and not Plain(rp, "string")) then return nil end
-    if (x ~= nil and not Plain(x, "number")) or (y ~= nil and not Plain(y, "number")) then return nil end
+    if not ok or not Plain(p, "string") or ns:IsSecret(rel) or ns:IsSecret(rp) or (rp ~= nil and not Plain(rp, "string")) then return nil end
+    if ns:IsSecret(x) or ns:IsSecret(y) or (x ~= nil and not Plain(x, "number")) or (y ~= nil and not Plain(y, "number")) then return nil end
     return p, rel, rp, x or 0, y or 0
 end
 -- A frame's name (GetName) as plain text, or nil.

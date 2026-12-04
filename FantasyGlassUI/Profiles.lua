@@ -354,13 +354,18 @@ end
 
 -- (11.5) the screen's size, as part of a layout's context: "2560x1440"
 function ns.ScreenKey(w, h)
-    if not w and type(GetPhysicalScreenSize) == "function" then
+    local implicit = not ns:IsSecret(w) and not ns:IsSecret(h) and w == nil and h == nil
+    if implicit and type(GetPhysicalScreenSize) == "function" then
         local ok, pw, ph = pcall(GetPhysicalScreenSize)
         if ok then w, h = pw, ph end
     end
-    w, h = tonumber(w), tonumber(h)
-    if not w or not h or w <= 0 then return "screen" end
-    return format("%dx%d", w, h)
+    if not ns:IsSecret(w) and not ns:IsSecret(h) then
+        w, h = tonumber(w), tonumber(h)
+        if w and h and w == w and h == h and w >= 1 and h >= 1 and w < math.huge and h < math.huge then
+            return format("%dx%d", math.floor(w + 0.5), math.floor(h + 0.5))
+        end
+    end
+    return implicit and "screen" or nil
 end
 local function Describe(ctx)
     local words = {}

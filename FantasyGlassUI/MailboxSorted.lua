@@ -51,6 +51,7 @@ end
 function ns.MailSummary(letters, patterns)
     local s = { groups = {}, money = 0, cod = 0, soon = 0, take = 0 }
     for _, l in ipairs(type(letters) == "table" and letters or {}) do
+        if type(l) == "table" then
         local kind, item = ns.MailKind(l, patterns)
         l.kind, l.item = kind, item
         local g = s.groups[kind]
@@ -60,7 +61,8 @@ function ns.MailSummary(letters, patterns)
         s.money = s.money + money
         s.cod = s.cod + cod
         if cod == 0 and (money > 0 or l.hasItem) then s.take = s.take + 1 end
-        if type(l.daysLeft) == "number" and l.daysLeft < SOON_DAYS then s.soon = s.soon + 1 end
+        if type(l.daysLeft) == "number" and not Secret(l.daysLeft) and l.daysLeft < SOON_DAYS then s.soon = s.soon + 1 end
+        end
     end
     for _, g in pairs(s.groups) do
         table.sort(g, function(a, b)

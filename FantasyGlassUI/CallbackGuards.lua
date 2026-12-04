@@ -16,6 +16,11 @@ end
 -- plain words first, the technical text after it, dimmed (ns.FriendlyError).
 local stopped = {}
 ns.featureStopped = stopped
+-- Generation counters reset wrappers lazily, without retaining callback closures.
+local generations = {}
+function ns.ResetFeatureCallbacks(owner)
+    if type(owner) == "string" then generations[owner] = (generations[owner] or 0) + 1 end
+end
 local function Told(label, err, off)
     if ns.FriendlyError then
         local ok, line = pcall(ns.FriendlyError, label, err, off)
@@ -29,7 +34,10 @@ end
 function ns:Safe(label, fn)
     local failed = false
     local owner = ns.startingModule
-    return function(...) if failed or (owner and stopped[owner]) then return end local on, call = ns.CrashOn and ns.CrashOn(), nil; if on and not ns.CRASH_XPCALL_ARGS then local args, n = { ... }, select("#", ...); call = function() return fn(unpack(args, 1, n)) end end
+    local generation = owner and generations[owner]
+    return function(...)
+        if owner and generation ~= generations[owner] then generation, failed = generations[owner], false end
+        if failed or (owner and stopped[owner]) then return end local on, call = ns.CrashOn and ns.CrashOn(), nil; if on and not ns.CRASH_XPCALL_ARGS then local args, n = { ... }, select("#", ...); call = function() return fn(unpack(args, 1, n)) end end
         if on then
             local ok, err
             if call then ok, err = xpcall(call, ns.CrashHandler) else ok, err = xpcall(fn, ns.CrashHandler, ...) end
@@ -83,7 +91,10 @@ end
 function ns:Guard(label, fn)
     local told = false
     local owner = ns.startingModule
-    return function(...) if owner and stopped[owner] then return end local on, call = ns.CrashOn and ns.CrashOn(), nil; if on and not ns.CRASH_XPCALL_ARGS then local args, n = { ... }, select("#", ...); call = function() return fn(unpack(args, 1, n)) end end
+    local generation = owner and generations[owner]
+    return function(...)
+        if owner and generation ~= generations[owner] then generation, told = generations[owner], false end
+        if owner and stopped[owner] then return end local on, call = ns.CrashOn and ns.CrashOn(), nil; if on and not ns.CRASH_XPCALL_ARGS then local args, n = { ... }, select("#", ...); call = function() return fn(unpack(args, 1, n)) end end
         local ok, err
         if on then                                           -- (13.5: Keep crash reports is on; see ns:Safe)
             local t0 = ns.perfOn and debugprofilestop()

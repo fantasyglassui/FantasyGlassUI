@@ -15,17 +15,15 @@ local Secret = function(v) return ns:IsSecret(v) end
 -- outline, which reads on the pale fill and on the dark track alike.
 ns.FILL_CONTRAST = 4.5
 local DARK = { 0.08, 0.07, 0.06 }
-local function Lin(c)
-    if c <= 0.03928 then return c / 12.92 end
-    return ((c + 0.055) / 1.055) ^ 2.4
+-- Validate external RGB values before delegating to the existing theme math.
+local function ValidColor(v)
+    return not Secret(v) and type(v) == "number" and v == v and math.abs(v) ~= math.huge
 end
--- The relative luminance of a color, 0 (black) to 1 (white), as the contrast guidelines reckon it.
 function ns.WcagLuminance(r, g, b)
-    if type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number" then return nil end
+    if not (ValidColor(r) and ValidColor(g) and ValidColor(b)) then return nil end
     r, g, b = math.max(0, math.min(1, r)), math.max(0, math.min(1, g)), math.max(0, math.min(1, b))
-    return 0.2126 * Lin(r) + 0.7152 * Lin(g) + 0.0722 * Lin(b)
+    return ns.ThemeLuminance({r, g, b})
 end
--- How far apart two colors are, 1 (the same) to 21 (black on white).
 function ns.ContrastRatio(r1, g1, b1, r2, g2, b2)
     local a, b = ns.WcagLuminance(r1, g1, b1), ns.WcagLuminance(r2, g2, b2)
     if not (a and b) then return nil end
@@ -46,6 +44,14 @@ function ns.FillWordsPick(fr, fg, fb, wr, wg, wb, onFill)
     return "halo"
 end
 
+local function SetFillColor(fs, method, r, g, b, a)
+    local getter = method == "SetTextColor" and "GetTextColor" or "GetShadowColor"
+    if ns.SafeColor then
+        local x, y, z, alpha = ns.SafeColor(fs, getter)
+        if x == r and y == g and z == b and (a == nil or alpha == a) then return end
+    end
+    if type(fs[method]) == "function" then pcall(fs[method], fs, r, g, b, a or 1) end
+end
 local function SetHalo(fs, on)
     on = on and true or nil
     if rawget(fs, "suiHalo") == on then return end
@@ -70,19 +76,19 @@ function ns.FillWordsPaint(e, r, g, b, onFill)
     if pick == "plain" then
         SetHalo(fs, false)
         if was and was ~= "plain" then
-            if e.white then pcall(fs.SetTextColor, fs, 1, 1, 1) else ns.PlainText(fs) end
-            if e.white and fs.SetShadowColor then pcall(fs.SetShadowColor, fs, 0, 0, 0, 1)
+            if e.white then SetFillColor(fs, "SetTextColor", 1, 1, 1) else ns.PlainText(fs) end
+            if e.white and fs.SetShadowColor then SetFillColor(fs, "SetShadowColor", 0, 0, 0, 1)
             elseif e.firm and ns.PlainShadow then ns.PlainShadow(fs)
-            elseif fs.SetShadowColor and ns.ShadowFor then pcall(fs.SetShadowColor, fs, ns.ShadowFor(fs)) end
+            elseif fs.SetShadowColor and ns.ShadowFor then SetFillColor(fs, "SetShadowColor", ns.ShadowFor(fs)) end
         end
     elseif pick == "dark" then
         SetHalo(fs, false)
-        pcall(fs.SetTextColor, fs, DARK[1], DARK[2], DARK[3])
-        if fs.SetShadowColor then pcall(fs.SetShadowColor, fs, 1, 1, 1, 0.25) end
+        SetFillColor(fs, "SetTextColor", DARK[1], DARK[2], DARK[3])
+        if fs.SetShadowColor then SetFillColor(fs, "SetShadowColor", 1, 1, 1, 0.25) end
     else                                                       -- white, or white with the outline
         SetHalo(fs, pick == "halo")
-        pcall(fs.SetTextColor, fs, 1, 1, 1)
-        if fs.SetShadowColor then pcall(fs.SetShadowColor, fs, 0, 0, 0, 1) end
+        SetFillColor(fs, "SetTextColor", 1, 1, 1)
+        if fs.SetShadowColor then SetFillColor(fs, "SetShadowColor", 0, 0, 0, 1) end
     end
     return pick
 end
@@ -92,7 +98,7 @@ local fitted = setmetatable({}, { __mode = "k" })
 local function Refit(bar, r, g, b)
     local list = fitted[bar]
     if not list then return end
-    if r == nil then
+    if not Secret(r) and r == nil then
         local ok
         ok, r, g, b = pcall(bar.GetStatusBarColor, bar)
         if not ok then return end

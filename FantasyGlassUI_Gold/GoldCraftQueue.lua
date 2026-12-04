@@ -67,8 +67,8 @@ end
 -- Add `n` of a recipe (more of one already queued adds to it). r = { name, out, reagents } when known. True when kept.
 function ns.GoldQueueAdd(queue, recipe, n, r)
     recipe, n = Num(recipe), Num(n) or 1
-    if type(queue) ~= "table" or not recipe or n < 1 then return false end
-    n = floor(n)
+    if type(queue) ~= "table" or not recipe or recipe < 1 or recipe ~= floor(recipe) or n < 1 then return false end
+    n = min(999, floor(n))
     for _, q in ipairs(queue) do
         if type(q) == "table" and q.recipe == recipe then q.n = min(999, (Num(q.n) or 0) + n); return true end
     end
@@ -76,7 +76,7 @@ function ns.GoldQueueAdd(queue, recipe, n, r)
     r = type(r) == "table" and r or {}
     local copy = {}
     for _, g in ipairs(type(r.reagents) == "table" and r.reagents or {}) do
-        if type(g) == "table" and Num(g.id) and Num(g.need) then copy[#copy + 1] = { id = g.id, need = g.need } end
+        if type(g) == "table" and Num(g.id) and g.id > 0 and Num(g.need) and g.need > 0 then copy[#copy + 1] = { id = g.id, need = g.need } end
     end
     queue[#queue + 1] = { recipe = recipe, n = n, name = Str(r.name), out = Num(r.out), reagents = copy }
     return true
@@ -84,7 +84,7 @@ end
 -- Take `n` (all, when nil) of the i-th craft off. True when something went.
 function ns.GoldQueueTake(queue, i, n)
     local q = type(queue) == "table" and queue[i]
-    if type(q) ~= "table" then return false end
+    if type(q) ~= "table" or (n ~= nil and (not Num(n) or n < 1 or n ~= floor(n))) then return false end
     q.n = (Num(q.n) or 1) - (Num(n) or huge)
     if q.n <= 0 then table.remove(queue, i) end
     return true
@@ -97,13 +97,13 @@ function ns.GoldQueuePlan(queue, recipes, have, source, today)
     local plan = { crafts = {}, mats = {}, cost = 0, unpriced = 0, profit = 0 }
     local need, order = {}, {}
     for _, q in ipairs(type(queue) == "table" and queue or {}) do
-        if type(q) == "table" and Num(q.recipe) and Num(q.n) then
+        if type(q) == "table" and Num(q.recipe) and q.recipe > 0 and Num(q.n) and q.n > 0 and q.n <= 999 then
             local rec = type(recipes) == "table" and type(recipes[q.recipe]) == "table" and recipes[q.recipe] or q
             local margin = ns.GoldCraftMargin and type(rec.reagents) == "table" and (ns.GoldCraftMargin(rec, today)) or nil
             plan.crafts[#plan.crafts + 1] = { q = q, rec = rec, n = q.n, name = Str(rec.name) or Str(q.name), margin = Num(margin) }
             if Num(margin) then plan.profit = plan.profit + margin * q.n end
             for _, g in ipairs(type(rec.reagents) == "table" and rec.reagents or {}) do
-                if type(g) == "table" and Num(g.id) and Num(g.need) then
+                if type(g) == "table" and Num(g.id) and g.id > 0 and Num(g.need) and g.need > 0 then
                     if not need[g.id] then need[g.id] = 0; order[#order + 1] = g.id end
                     need[g.id] = need[g.id] + g.need * q.n
                 end
@@ -113,19 +113,19 @@ function ns.GoldQueuePlan(queue, recipes, have, source, today)
     for _, id in ipairs(order) do
         local mine, others = 0, 0
         if type(have) == "function" then mine, others = have(id) end
-        mine, others = Num(mine) or 0, Num(others) or 0
+        mine, others = max(0, Num(mine) or 0), max(0, Num(others) or 0)
         local short = max(0, need[id] - mine)
         local m = { id = id, need = need[id], mine = mine, others = others, fromAlts = min(short, others), buy = max(0, short - others) }
         if m.buy > 0 then
             m.src = type(source) == "function" and source(id) or nil
-            if type(m.src) == "table" and Num(m.src.price) then plan.cost = plan.cost + m.src.price * m.buy
+            if type(m.src) == "table" and Num(m.src.price) and m.src.price > 0 then plan.cost = plan.cost + m.src.price * m.buy
             else plan.unpriced = plan.unpriced + 1 end
         end
         plan.mats[#plan.mats + 1] = m
     end
     table.sort(plan.mats, function(a, b)
-        local x = a.buy * (type(a.src) == "table" and Num(a.src.price) or 0)
-        local y = b.buy * (type(b.src) == "table" and Num(b.src.price) or 0)
+        local x = a.buy * max(0, (type(a.src) == "table" and Num(a.src.price) or 0))
+        local y = b.buy * max(0, (type(b.src) == "table" and Num(b.src.price) or 0))
         if x ~= y then return x > y end
         if a.buy ~= b.buy then return a.buy > b.buy end
         return a.id < b.id

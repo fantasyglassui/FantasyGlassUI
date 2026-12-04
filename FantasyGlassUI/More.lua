@@ -689,6 +689,8 @@ local streamFiltered = false
 function ns:ApplyStreamer()
     local on = ns.Streaming()
     if ns.SpeechNoteRevalidate then ns.SpeechNoteRevalidate() end
+    if on and ns.ClearPrivateSpeech then ns:ClearPrivateSpeech() end
+    if on and ns.ClearHeardCopy then ns.ClearHeardCopy() end
     if not streamFiltered and ChatFrameUtil and type(ChatFrameUtil.AddMessageEventFilter) == "function" then
         streamFiltered = true
         for _, e in ipairs(STREAM_HIDE) do pcall(ChatFrameUtil.AddMessageEventFilter, e, ns.StreamerFilter) end

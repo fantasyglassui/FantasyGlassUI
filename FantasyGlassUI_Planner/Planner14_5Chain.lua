@@ -39,11 +39,11 @@ end
 
 -- { at, of, last } for a quest record, or nil when it is no chain. Get(id) -> record or nil.
 function ns.PlannerChainOf(rec, Get)
-    if type(rec) ~= "table" or type(Get) ~= "function" then return nil end
+    if type(rec) ~= "table" or type(rec.id) ~= "number" or type(Get) ~= "function" then return nil end
     local back, seen, r = 0, { [rec.id] = true }, rec
     for _ = 1, ns.PLANNER_CHAIN_MAX do
         local b = Before(r, Get)
-        if type(b) ~= "table" or seen[b.id] then break end
+        if type(b) ~= "table" or type(b.id) ~= "number" or seen[b.id] then break end
         seen[b.id], back, r = true, back + 1, b
     end
     local ahead, last = 0, rec
@@ -51,7 +51,7 @@ function ns.PlannerChainOf(rec, Get)
     for _ = 1, ns.PLANNER_CHAIN_MAX do
         local id = tonumber(r.nextQuest)
         local n = id and not seen[id] and Get(id) or nil
-        if type(n) ~= "table" then break end
+        if type(n) ~= "table" or type(n.id) ~= "number" or seen[n.id] then break end
         seen[n.id], ahead, r, last = true, ahead + 1, n, n
     end
     if back + ahead == 0 then return nil end

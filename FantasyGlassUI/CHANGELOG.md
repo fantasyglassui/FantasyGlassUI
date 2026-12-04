@@ -2,6 +2,15 @@
 
 The releases published on CurseForge. Each lists what changed since the release before it.
 
+## 14.5.0 (unreleased developer candidate)
+
+- Expanded safety diagnostics, grouped errors, feature recovery and startup/performance reporting.
+- Expanded economy, auction recommendations, mailbox views, inventory and crafting plans.
+- Expanded route danger, quest chains, rested planning, progression and collection tools.
+- Added accessibility refinements, screen layouts and automatic Starcut detail selection.
+- Corrected dispel letters, whisper speech privacy, callback revival, screen-key resolution and automatic history compaction.
+- Hardened auction estimates, vendor plan validation, ledger writes and crafting material accounting.
+
 ## 14.0.3
 
 - Cast bar: the spell's name and time are dark on a pale accent fill, so they no longer vanish into the bar.

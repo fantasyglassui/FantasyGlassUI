@@ -427,11 +427,6 @@ local function Copy(t)
     end
     return out
 end
-function ns.ScreenKey(w, h)
-    w, h = tonumber(w), tonumber(h)
-    if not w or not h or ns:IsSecret(w) or ns:IsSecret(h) or w <= 0 or h <= 0 then return nil end
-    return format("%dx%d", math.floor(w + 0.5), math.floor(h + 0.5))
-end
 -- For db going to screen `key`: keep the places in use for the size before, then take the new size's
 -- own when there are any. Returns true when the places changed.
 function ns.SwapScreenPlaces(db, key)
@@ -448,7 +443,7 @@ function ns.SwapScreenPlaces(db, key)
 end
 local function NowScreen()
     local ok, w, h = pcall(GetPhysicalScreenSize)
-    return ok and ns.ScreenKey(w, h) or nil
+    return ok and not ns:IsSecret(w) and not ns:IsSecret(h) and w ~= nil and h ~= nil and ns.ScreenKey(w, h) or nil
 end
 -- every panel put where the places in use say (or where it began), out of a fight
 local function Replace()

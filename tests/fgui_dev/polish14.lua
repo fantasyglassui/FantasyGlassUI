@@ -61,7 +61,9 @@ local function read(path) local f=assert(io.open(path));local s=f:read('*a');f:c
 local compile=loadstring or load
 local function source(code) assert(compile('local ns=...\n'..code))(ns) end
 local n=0;local function test(name,fn) fn(); n=n+1; print('PASS '..name) end
+local oldSecret,oldYes,oldIs=ns.IsSecret,ns.Yes,ns.Is
 loadModule('ClientValues')   -- (14.5: the safe readers StarcutLight asks)
+ns.IsSecret,ns.Yes,ns.Is=oldSecret,oldYes,oldIs   -- (the fixture's own readers stay)
 loadModule('StarcutLight')
 local f=make('Unit'); f.textLayer=make('Layer',f);f.portrait=make('Portrait',f);f.portrait.scSize=40;f.scParts={ring={},top={},bottom={},outer={},line=make('Line'),endStar={}}
 ns.ufStarcutMain={player=f}

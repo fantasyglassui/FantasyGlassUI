@@ -122,7 +122,16 @@ function D.append(name, id, value, replaceDay)
     local old = a[length]
     if old ~= nil and not plain(old) then return false end
     if replaceDay and plain(old) and not R.number(old.day) then return false end
-    if replaceDay and plain(old) and old.day == copy.day then
+    local sameDay = replaceDay and plain(old) and old.day == copy.day
+    -- With automatic archiving enabled, never discard unsummarized records. If
+    -- archiving is blocked (combat, damaged data, archive full), preserve history
+    -- and reject this append rather than silently trimming it.
+    if name == "characters" and ns.db and ns.db.autoCompact and (#a > cap or (not sameDay and #a >= cap)) then
+        if not ns.AutoCompact or not ns:AutoCompact(nil, id, true) then return false end
+        a = D.get(name, id, false)
+        if not a or #a >= cap then return false end
+    end
+    if sameDay then
         a[#a] = copy
     else
         a[#a + 1] = copy
@@ -136,6 +145,7 @@ function D.history(name, id)
 end
 function D.forgetCharacter(id)
     if not key(id) then return false end
+    if type(ns.root) == "table" and type(ns.root.autoCompactByCharacter) == "table" then ns.root.autoCompactByCharacter[id] = nil end
     for _, name in ipairs({ "characters", "weekly" }) do
         local t = D.store(name, false)
         if t then t[id] = nil end

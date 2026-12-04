@@ -14,7 +14,7 @@ ns.FEATURE_STOP_AFTER = 3              -- errors from one feature in one session
 local GROUPS_MAX = 100
 
 local function Tr(s) return ns.Tr and ns:Tr(s) or s end
-local function Plain(v) return v ~= nil and not ns:IsSecret(v) end
+local function Plain(v) return not ns:IsSecret(v) and v ~= nil end
 
 -- An error's message cut to the add-on's own file ("Tooltip.lua:12: attempt to ..."), and its group key: the same with
 -- every other number made "#", so "got 12" and "got 13" from one line are one error.
@@ -73,6 +73,7 @@ function ns:ReviveFeature(key)
     if type(key) ~= "string" or not stopped[key] then return false end
     stopped[key] = nil
     ns.featureErrors[key] = 0
+    if ns.ResetFeatureCallbacks then ns.ResetFeatureCallbacks(key) end
     return true
 end
 function ns.StoppedFeatures()

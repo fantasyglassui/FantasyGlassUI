@@ -404,7 +404,7 @@ end
 function ns.AuctionUsual(e)
     if type(e) ~= "table" or type(e.hist) ~= "table" then return nil, 0 end
     local list = {}
-    for _, p in pairs(e.hist) do if type(p) == "number" then list[#list + 1] = p end end
+    for _, p in pairs(e.hist) do if not ns:IsSecret(p) and type(p) == "number" and p > 0 and p < math.huge then list[#list + 1] = p end end
     if #list == 0 then return nil, 0 end
     table.sort(list)
     local mid = math.floor((#list + 1) / 2)

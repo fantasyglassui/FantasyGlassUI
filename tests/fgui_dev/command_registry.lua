@@ -22,8 +22,8 @@ function ns:HiddenCommand(p) if p=='plan' then sent[#sent+1]='plan';return true 
 -- Existing hidden command is invoked as a plain function, not a method.
 ns.HiddenCommand=function(p) if p=='plan' then sent[#sent+1]='plan';return true end end
 ChatFrameUtil={OpenChat=function(s) opened=s end}
+assert(loadfile('FantasyGlassUI/TaintLedger.lua'))('FantasyGlassUI',ns)
 local file=assert(io.open('FantasyGlassUI/Core.lua')); local src=file:read('*a'); file:close()
-assert(loadfile('FantasyGlassUI/TaintLedger.lua'))('FantasyGlassUI',ns)      -- (14.5: ns.GameSet, which registers the command)
 local commandSection=assert(src:find('function ns.HelpMatches',1,true)); assert((loadstring or load)('local ns=...\n'..src:sub(commandSection)))(ns)
 local function module(n) assert(loadfile('FantasyGlassUI/'..n..'.lua'))('FantasyGlassUI',ns) end
 module('ToolRegistry'); module('API'); module('NextRuntime'); ns.nextGathering={}; ns.nextEconomy={}; module('NextAPI')

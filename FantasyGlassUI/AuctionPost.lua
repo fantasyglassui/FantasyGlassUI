@@ -32,14 +32,15 @@ function ns.GoldPostPlan(o)
     if e then usual, usualDays = ns.AuctionUsual(e) end
     plan.usual, plan.usualDays = usual, usualDays or 0
     local low = e and Num(e.price) or nil
-    local fresh = low and e.day == today
+    if low and low <= 0 then low = nil end
+    local fresh = low and Num(e.day) == today
     local base
     if fresh then base, plan.basis = low, "today"
     elseif usual then base, plan.basis = usual, "usual"
     elseif low then base, plan.basis = low, "usual"
-    elseif type(o.other) == "table" and Num(o.other.price) then base, plan.basis, plan.source = o.other.price, "other", o.other.source
+    elseif type(o.other) == "table" and Num(o.other.price) and o.other.price > 0 then base, plan.basis, plan.source = o.other.price, "other", o.other.source
     end
-    if not base then return nil, "no price" end
+    if not Num(base) or base <= 0 then return nil, "no price" end
     plan.price = max(1, base - 1)
     if vendor > 0 and plan.price <= vendor then plan.price, plan.basis = vendor + 1, "vendor" end
     -- a vendor pays about as much (after the house's 5% cut): sell it there and keep the deposit
@@ -52,7 +53,9 @@ function ns.GoldPostPlan(o)
             floor((1 - low / usual) * 100 + 0.5), ns:Coins(usual))
     end
     -- how many: never more than twice what the others list, so the price holds
-    local listed = e and (e.listedDay and ns.DaysBetween(e.listedDay, today) <= 3) and Num(e.listed) or nil
+    local age = e and Num(e.listedDay) and ns.DaysBetween(e.listedDay, today)
+    local listed = age and age >= 0 and age <= 3 and Num(e.listed) or nil
+    if listed and listed < 0 then listed = nil end
     plan.listed = listed
     plan.quantity, plan.keep = have, 0
     if listed and listed > 0 and have > 2 * listed then
@@ -61,7 +64,7 @@ function ns.GoldPostPlan(o)
         plan.notes[#plan.notes + 1] = format(ns:Tr("Only %d listed by others: posting all %d would flood the market. Post the rest later."), listed, have)
     end
     -- how long: a busy market moves within hours, a thin or old one needs time
-    local old = not fresh and (not (e and type(e.day) == "number") or ns.DaysBetween(e.day, today) > 3)
+    local old = not fresh and (not (e and Num(e.day)) or ns.DaysBetween(e.day, today) > 3 or ns.DaysBetween(e.day, today) < 0)
     if listed and listed >= 20 and fresh then
         plan.duration = 1
         plan.notes[#plan.notes + 1] = ns:Tr("A busy market: post short, and post again if you are undercut.")

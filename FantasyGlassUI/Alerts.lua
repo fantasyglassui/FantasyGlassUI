@@ -29,9 +29,18 @@ local function Voice()
     return voice
 end
 local lastSaid, lastAt = nil, 0
+local privateSpeech = false
+local function Streaming() return ns.Streaming and ns.Streaming() or (ns.db and ns.db.streamerMode == true) end
+function ns:ClearPrivateSpeech()
+    if not privateSpeech then return end
+    privateSpeech = false
+    lastSaid, lastAt, ns.speakLast = nil, 0, nil
+    local V = C_VoiceChat
+    if V and type(V.StopSpeakingText) == "function" then pcall(V.StopSpeakingText) end
+end
 -- Say a line aloud. The same line is not repeated within three seconds.
 function ns:Speak(text)
-    if type(text) ~= "string" or text == "" or Secret(text) then return false end
+    if Secret(text) or type(text) ~= "string" or text == "" then return false end
     local V = C_VoiceChat
     if type(V) ~= "table" or type(V.SpeakText) ~= "function" then ns.speakState = "this game client cannot speak"; return false end
     local now = GetTime()
@@ -51,6 +60,7 @@ ns.SPEAK_KINDS = {
     { "loc", "Loss of control" }, { "custom", "My custom alerts" },
 }
 function ns:SpeakWanted(kind)
+    if kind == "whisper" and Streaming() then return false end
     if not (ns.db and ns.db.speakAlerts) then return false end
     local s = ns.db.speakKinds
     if type(s) ~= "table" then return true end
@@ -59,7 +69,9 @@ end
 -- Something worth saying happened: say it if spoken alerts are on for this kind.
 function ns:SpeakEvent(kind, text)
     if not ns:SpeakWanted(kind) then return false end
-    return ns:Speak(ns:Tr(text))
+    local ok = ns:Speak(ns:Tr(text))
+    if ok and kind == "whisper" then privateSpeech = true end
+    return ok
 end
 do
     local ev = CreateFrame("Frame")
@@ -68,6 +80,7 @@ do
         if not (ns.db and ns.db.speakAlerts) then return end
         if event == "READY_CHECK" then ns:SpeakEvent("ready", "Ready check")
         else
+            if Streaming() then return end
             local who = (type(sender) == "string" and not Secret(sender)) and sender:gsub("%-.*$", "") or nil
             ns:SpeakEvent("whisper", who and (ns:Tr("Whisper from") .. " " .. who) or ns:Tr("Whisper"))
         end

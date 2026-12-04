@@ -302,7 +302,7 @@ ns.SELL_PLAN_WHY = { junk = "grey", list = "on your sell list", hint = "a vendor
 function ns.SellPlanSort(items)
     local out = {}
     for _, it in ipairs(type(items) == "table" and items or {}) do
-        local vendor = type(it) == "table" and Num(it.vendor) or 0
+        local vendor = (type(it) == "table" and Num(it.vendor)) or 0
         if vendor > 0 then
             local state, why
             if it.list == "keep" then state, why = "kept", "keep"
@@ -367,14 +367,19 @@ function ns.SellPlanSell(p)
     local n, total = 0, 0
     for _, row in ipairs(p.rows) do
         if p.picked[row] then
-            local ok, link = pcall(ns.BagItem, ns, row.bag, row.slot)
-            if ok and not Secret(link) and link == row.link then
-                pcall(ns.UseBagItem, ns, row.bag, row.slot)
-                n, total = n + 1, total + row.value
+            local ok, link, count = pcall(ns.BagItem, ns, row.bag, row.slot)
+            if row.state ~= "kept" and ok and not Secret(link) and link == row.link and Num(count) and count > 0 and count == row.count then
+                local okList, list = pcall(ns.ItemListState, ns, link)
+                local okSet, inSet = pcall(ns.InGearSet, ns, link)
+                local protected = ns.db.sellProtect and ns.SellProtectFor(link)
+                if okList and list ~= "keep" and okSet and inSet == false and not protected then
+                    local sent = pcall(ns.UseBagItem, ns, row.bag, row.slot)
+                    if sent then n, total = n + 1, total + row.value end
+                end
             end
         end
     end
-    if n > 0 then ns:Print("Sold %d items for %s.", n, ns:Coins(total)) end
+    if n > 0 then ns:Print("Requested sale of %d stacks (estimated %s).", n, ns:Coins(total)) end
     return n, total
 end
 -- The plan's list lines (for the window and the tests).
@@ -395,7 +400,7 @@ function ns.SellPlanLines(p)
         lines[#lines + 1] = {
             left = mark .. format("%s ×%d", row.name, row.count) .. "  |cff9aa4b4(" .. ns:Tr(ns.SELL_PLAN_WHY[row.why] or row.why) .. ")|r",
             right = ns:Coins(row.value), link = row.link, row = row,
-            click = function() p.picked[row] = (not on) or nil; if p.redraw then p.redraw() end end,
+            click = row.state ~= "kept" and function() p.picked[row] = (not on) or nil; if p.redraw then p.redraw() end end or nil,
         }
     end
     lines[#lines + 1] = { left = "" }
