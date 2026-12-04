@@ -291,7 +291,7 @@ ns:NewModule("auctionHelper", function()
         local sf, commodity = SellPage()
         local id = sf and ItemID(sf)
         if not id then
-            if panel:IsShown() then panel:Hide() end
+            if panel and panel:IsShown() then panel:Hide() end   -- (the panel is made the first time it is needed)
             current.key, lastState = nil, nil
             return
         end
@@ -299,6 +299,7 @@ ns:NewModule("auctionHelper", function()
         local input = sf.PriceInput or sf.UnitPriceInput
         lastState = { id = id, price = Num(Ask(input, "GetAmount")), duration = Num(Ask(sf, "GetDuration")),
             qty = Num(Ask(sf, "GetQuantity")), at = GetTime() }
+        if not panel and not Build() then return end
         local key = tostring(id) .. (commodity and "c" or "i")
         if key == current.key then return end
         current.key = key
