@@ -8995,18 +8995,20 @@ try("11.7: ready me, boss notes, death recap, backups, history, templates, packs
                 if not ns.root.auctionSeen or (ns.root.prices and ns.root.prices.migrated) then error("a neutral character moves nothing") end
                 HouseAs("Stormreach", "Alliance")
                 fireEvent("AUCTION_HOUSE_SHOW")
-                if ns.root.auctionSeen or not ns.PriceEntry(30) or ns.PriceEntry(30).price ~= 70 then error("moved when the auction house opens") end
+                -- (14.6: the malformed row stays behind for recovery; the good one moves)
+                local left = ns.root.auctionSeen
+                if type(left) ~= "table" or left[30] ~= nil or left[31] ~= "odd" or not ns.PriceEntry(30) or ns.PriceEntry(30).price ~= 70 then error("moved when the auction house opens") end
             end)
             ns.root.auctionSeen, ns.root.prices = keepSeen, keepPrices
             if not okM then error(errM, 0) end
             HouseAs("Stormreach", "Alliance")
-            -- old characters' odd entries: skipped or forgotten, every reader still works
+            -- old characters' odd entries: kept aside for recovery (14.6), every reader still works
             ns.root.auctionSeen = { [20] = { price = 300, day = ns.Today(), hist = { [ns.Today()] = 300, [1] = "odd" } }, [21] = 5, [22] = { price = "x", day = "y" },
                 [23] = { day = 1 }, x = { price = 1, day = 1 } }
             ns.root.prices = nil
             local okR, errR = pcall(function()
                 ns.PricesStart(ns.root, ns.PriceHouseKey(), ns.Today())
-                if ns.root.auctionSeen ~= nil or not ns.PriceEntry(20) or ns.PriceEntry(20).price ~= 300 or ns.PriceEntry(21) or ns.PriceEntry(22) or ns.PriceEntry(23) then error("odd entries") end
+                if type(ns.root.auctionSeen) ~= "table" or ns.root.auctionSeen[21] ~= 5 or not ns.PriceEntry(20) or ns.PriceEntry(20).price ~= 300 or ns.PriceEntry(21) or ns.PriceEntry(22) or ns.PriceEntry(23) then error("odd entries") end
                 if not ns.PriceNote(20, 250) or ns.PriceEntry(20).price ~= 250 or ns.PriceEntry(20).listed ~= nil or ns.PriceEntry(20).seenDay ~= ns.Today() then error("browsing tops the store up, never the listed count") end
                 if ns.PriceNote(20, setmetatable({ __secret = true }, secretmt)) or ns.PriceNote(20, 0) then error("hidden or no price is ignored") end
                 local t = ns.FarmTotals({ elapsed = 60, gold = 0, items = { [20] = { n = 2, vendor = 1 } } }, 0, nil)
