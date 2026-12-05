@@ -8995,9 +8995,10 @@ try("11.7: ready me, boss notes, death recap, backups, history, templates, packs
                 if not ns.root.auctionSeen or (ns.root.prices and ns.root.prices.migrated) then error("a neutral character moves nothing") end
                 HouseAs("Stormreach", "Alliance")
                 fireEvent("AUCTION_HOUSE_SHOW")
-                -- (14.6: the malformed row stays behind for recovery; the good one moves)
+                -- (14.6: the price moves; originals with anything malformed (31, and 30's undated history) stay behind for recovery)
                 local left = ns.root.auctionSeen
-                if type(left) ~= "table" or left[30] ~= nil or left[31] ~= "odd" or not ns.PriceEntry(30) or ns.PriceEntry(30).price ~= 70 then error("moved when the auction house opens") end
+                if type(left) ~= "table" or left[31] ~= "odd" or not ns.root.prices or not ns.root.prices.migrated
+                    or not ns.PriceEntry(30) or ns.PriceEntry(30).price ~= 70 then error("moved when the auction house opens") end
             end)
             ns.root.auctionSeen, ns.root.prices = keepSeen, keepPrices
             if not okM then error(errM, 0) end
