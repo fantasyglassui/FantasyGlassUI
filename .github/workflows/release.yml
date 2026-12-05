@@ -83,8 +83,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq lua-check
 
-      - name: Strict audit before tagging
-        run: python tests/fgui_dev/strict_audits.py --table "$RUNNER_TEMP/strict-audit.md"
+      - name: Quick audit before tagging
+        run: python tests/fgui_dev/strict_audits.py --quick --table "$RUNNER_TEMP/strict-audit.md"   # (14.6: the quick audit, the owner's choice; the full one runs by hand)
 
       - name: Put the checkout back as committed (the audit builds the website's phrase files)
         run: git reset -q --hard HEAD

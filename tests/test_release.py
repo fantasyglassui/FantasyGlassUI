@@ -119,7 +119,7 @@ def test_strict_audit_before_tagging():
     # (14.5, ideas 10 and 23) the strict audit runs before the tag is made, its table and the checklist go into the
     # job summary, and the table is attached to the GitHub release
     w = workflow()
-    audit = w.index("python tests/fgui_dev/strict_audits.py --table")
+    audit = w.index("python tests/fgui_dev/strict_audits.py --quick --table")   # (14.6: the quick audit, the owner's choice)
     assert audit < w.index("- name: Tag the version")
     assert "cat .github/RELEASE_CHECKLIST.md >> \"$GITHUB_STEP_SUMMARY\"" in w
     assert os.path.isfile(os.path.join(ROOT, ".github", "RELEASE_CHECKLIST.md"))

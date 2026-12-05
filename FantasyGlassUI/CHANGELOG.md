@@ -2,68 +2,83 @@
 
 The releases published on CurseForge. Each lists what changed since the release before it.
 
-## 14.6.0 (unreleased candidate)
+## 14.6.0
 
-- SavedVariables upgrades now record the active retired theme before default filling, preserve its custom accent, and acknowledge the one-time notice only after delivery. Legacy auction migration retains malformed originals as recovery-only data; valid prices and history still move into the first auction house, and recovery rows are excluded from character data tidy-up.
+The biggest update since 14.0: everything since 14.0.3, in one release.
 
-- Scope character, inspect, cooldown timeline and combat timer updates to visible windows. Discover load-on-demand stock windows before attaching their hooks; retain the previous polling path when hooks cannot be installed. Stop expired combat-timer state. Validate talent switching, external price-provider access, waypoint coordinates and public command registration before publication. Share planner rounding and planned-state helpers.
+### Highlights
 
-- Reliability follow-up: retry failed visible-window timer registrations with bounded backoff; invalidate stale retries on close and startup rollback. Arm extension timers before publishing jobs, and isolate failed driver cleanup. Validate dependency declarations, finite frame geometry, saved layout entries and command preflight guide precedence. Expand mock dispatch and failure-injection tests.
+- **Plan your route around your character:** professions, rested experience, danger, reputation goals and your pace in each zone.
+- **Know where your gold goes:** a ledger, a crafting queue that finds the cheapest materials, undercut warnings and a posting helper at the auction house.
+- **Goals and collections:** a collector's planner, a gear plan, pet care for hunters and warlocks, and records like most gold in an hour.
+- **Better fights:** a ready check summary, a pull check, wipe review, and colour-blind debuff letters.
+- **Easier to read and use:** larger text up to 175%, settings read aloud, a Minimal look, and windows that snap together.
+- **Safer in boss fights:** errors explained in plain words, and a feature that misbehaves switches itself off instead of spamming you.
+- **Your settings come with you:** old themes, accents and auction prices carry over when you update.
 
-- Engineering closeout (unreleased): scoped bag/bank hover and Open All mail polling; retryable shared timer registration, lighter diagnostic reads, shared texture classification, finite window geometry, legacy command inventory and additional Russian count forms.
+### Guide and route planner
 
-- Make deferred Starcut listener initialization retryable without retaining rejected requests. Suspend closed-mailbox polling when lifecycle events are available. Consolidate saved layout number checks and guard malformed action-button text dimensions and aura settings. Add targeted Russian and French noun-count handling.
+- **Professions on the route:** trainers, recipes and gathering fit into your plan where they're on the way.
+- **Rested experience planner:** how much rested experience you have, when it will be full, and which character to play today.
+- **Danger on the route:** dangerous areas and elites are marked, with a choice to plan a safer way.
+- **Pace per zone:** after a few runs, the planner times quests at your own speed in each zone.
+- **Reputation goals:** `/fgui repgoal <faction> honored` adds a goal, shows how much is left, and lists the quests and turn-ins that get you there.
+- **Quest chains:** the next steps of a chain are shown as one line.
+- **Guides anyone can write:** make a guide step by step, share it, and report a problem with any step.
+- **Ask the way:** `/fgui ask where is the nearest innkeeper` (or flight master, trainer, repairs, mailbox) lists the three nearest and points the arrow at the first.
+- **Quieter in fights:** the guide panel shrinks to the step you're on, and spoken directions can be muted per zone.
 
-- Roll back declared dependents when a provider fails during a later startup initializer. Register theme and preview hooks as reversible startup resources.
-- Start bar-extras listeners only with the unit-frame feature. Guard map reads and invalid throttle timings.
-- Preserve secondary professions when primary slots are absent, reject invalid calendar dates, bound loot message and cast-notch inputs, and reject malformed gear observations.
-- Recheck historical-data tidy eligibility at confirmation, preserving newly active characters, refreshed prices and recreated guides. Detect cyclic historical data during size estimation without editing saved records. Expanded direct-module regression fixtures and fresh execution reports.
+### Gold, auction house, bags and mail
 
-- Isolated diagnostic clock and reporting failures from guarded callbacks and startup telemetry.
-- Plugin disposal now runs in reverse registration order, with reentrancy protection and retryable failure records.
-- Later startup failures roll back reversible resources from earlier initializers of the same feature; unavailable or stopped dependencies cannot satisfy startup requirements.
-- Gear averages tolerate an unavailable item lookup API and reject restricted two-handed item-location values.
-- Added extension contract discovery and legacy command inventory; retained version 1 API compatibility.
-- Removed redundant guarded map-coordinate calls and made window-key hook registration retryable.
-- Added targeted regression tests and release validation tooling. Live-client acceptance remains required.
+Nothing is ever bought, sold or posted for you: the add-on shows the way and you click.
 
-### Platinum development branch (based on 14.5.0)
+- **Where your gold went:** a ledger of what you earned and spent each day, by kind.
+- **Crafting queue** (`/fgui craftqueue`): the crafts you want, the materials still to buy after counting bags, bank and alts, and the cheapest source for each.
+- **Gold an hour by activity** (`/fgui farm activities`), a **weekly gold goal** gem under the minimap (`/fgui goldweek`), **worth selling on alts** (`/fgui altsell`), **disenchant or sell** (`/fgui disenchant`) and **node values by zone** (`/fgui nodevalues`).
+- **Repair forecast** (`/fgui repair`): one line when you join a group, if a run would leave your gear under 50%.
+- **Nearest merchant:** vendor flips and shopping lists point to the nearest merchant you've seen selling the item.
+- **Posting helper:** a usual price for what you're selling, with Fill in price, which checks the live price first. **Undercut by:** a panel beside the Auctions tab shows which of your auctions have been undercut.
+- **Bags and bank:** sort by worth, quest and reagent sections, a new-item glow, bag fill bars, bind marks, junk review, profession bags, a bank tab ring, recent searches, every character's storage in one list, and Shift to compare.
+- **Mail and vendors:** mail preview, a mailbox summary (shown only when there's mail), and vendor search.
 
-- Reduced shared extension scheduler work on frames where no job is due. Preserved existing due-job ordering and combat deferral.
-- Isolated guarded callbacks belonging to failed startup modules; a reload is required instead of reporting an incomplete revival.
-- Made plugin cleanup retryable and stopped disposed plugin callbacks; bounded and revalidated queued Starcut API requests.
-- Strengthened archive validation and exact undo checks for new compaction recovery records.
-- Added copyable performance session reports and legacy timer counts; corrected mailbox glow cleanup and protected saved-size restoration.
-- Added regression coverage for these changes. Strict repository and live-client acceptance remain required.
+### Goals, collections and records
 
-### Platinum development pass 2 (unreleased)
-- Scoped startup rollback for registered timers, delayed callbacks, extension subscriptions and plugin registrations; dependency-aware startup and plugin disposal checks. Legacy irreversible game effects still require reload after failure.
-- Aggregate compaction recovery budget with no automatic deletion; command preflight and startup diagnostics.
-- Hardened timer, map, quest membership, checklist, consumable, inspect and progression inputs; skipped unchanged map and inspect text writes.
-- Shared theme luminance, bounded theme usage, safer saved sizes, keyboard access for read-only notes/report windows, and selected Russian count forms.
-- Expanded direct-module regression tests and static architecture review tooling.
+- **Collector's planner** (`/fgui collect`), **gear plan** (`/fgui gearplan`) and **pet care** (`/fgui petcare`).
+- **More goal kinds** (pets, toys, profession skill), **goal templates**, **target dates** with "days left", and **sharing goals** as a code.
+- **Reagent watch:** says once when class reagents run low, and when a merchant sells one.
+- **Open lockouts** (`/fgui lockouts open`) and the **closest character** to a level or profession goal.
+- **Records:** most gold made in an hour and your longest streak of days played, in `/fgui stats`.
 
-- Corrected old ledger insertions outside the retention window, future activity timestamps, malformed lockout records, nonfinite reputation samples and negative rested experience estimates.
-- Expanded the offline mocked developer regression suite to 500 named cases.
-- Polished theme-aware auction text, mailbox row anchors, title wrapping, and light-theme chat-bubble decorations.
-- Party typing dots no longer allocate or anchor on stop messages or during combat; stale party-frame references are rechecked outside combat.
-- Starcut window decoration requests during combat are coalesced and reapplied after lockdown ends.
-- Guarded delayed mailbox and auction summary rendering and stopped auction polling on close even after a settings change.
-- Gold advice ignores stale results from a closed auction session, and its rows and footer reflow for larger text.
-- Settings, whisper and gold window sizes are checked against their resize bounds; planner and gold titles stay clear of action buttons.
-- Validated all bubble decoration color channels before arithmetic; reused the most recent unchanged decoration calculation.
+### Fights, groups and raids
 
-- Streamer mode also clears the accessibility whisper cache and stops tracked private read-aloud audio.
-- Posting helper rechecks the visible sell page, item and price before filling; changed recommendations require review. Panel creation is deferred until a sell item is selected.
-- Character history reports blocked snapshots and keeps one bounded compaction undo per character (undo refuses changed history).
-- Added regression coverage for privacy transitions, stale prices, recovery and bag-family flags.
+- **Ready check summary**, **pull check**, **pull and break bars** (`/fgui timer break 5`) and **wipe review** (`/fgui wipe`).
+- **Death recap:** `/fgui death` leads with the last five hits and who dealt them.
+- **Colour-blind debuff letters** (M, C, P, D) on raid cells.
+- **Compact threat for tanks**, a **healer raid layout**, and group cooldowns **ordered by time left** (each off as it comes).
+- **Cast bars:** casts you can't interrupt are washed grey, and the words stay white and readable on a pale bar.
+- **Execute line by class** (`/fgui execute 30` sets your own), greyed out-of-range frames, and run timelines in `/fgui runs`.
 
-- Expanded safety diagnostics, grouped errors, feature recovery and startup/performance reporting.
-- Expanded economy, auction recommendations, mailbox views, inventory and crafting plans.
-- Expanded route danger, quest chains, rested planning, progression and collection tools.
-- Added accessibility refinements, screen layouts and automatic Starcut detail selection.
-- Corrected dispel letters, whisper speech privacy, callback revival, screen-key resolution and automatic history compaction.
-- Hardened auction estimates, vendor plan validation, ledger writes and crafting material accounting.
+### Look, accessibility and windows
+
+- **Larger text** at 125%, 150% or 175%, **settings said aloud**, a choice of **reading voice**, **Calm screen**, a **light preset** for older computers, **bigger hit areas** and **Hold to confirm**. `/fgui access check` suggests settings that may help.
+- A fourth look, **Minimal**; **automatic Starcut detail**; a minimap sun and moon switch; readable chat bubble gems on light themes; a compact quest tracker and quests grouped by zone.
+- Windows **snap to each other** (hold Shift to place freely) and remember their places **per screen size**.
+- **Right-click a setting** to keep its explanation open, search shows each setting's value, and **What changed?** lists every setting you've changed.
+
+### Safety, privacy and reliability
+
+- **Errors in plain words**, and `/fgui errors` lists this session's errors.
+- A feature that keeps failing **stops itself** after three errors; `/fgui revive <feature>` turns it back on.
+- **Boss fights:** the game's hidden values are read safely in about 30 more places, and chat highlights pause during a boss fight.
+- **Safe mode** (`/fgui safe`) starts only the core next time. The add-on never reloads the game on its own; you type `/reload`.
+- `/fgui taint`, named blocked actions and `/fgui support status` for problem reports.
+- **Streamer mode** also stops whispers being read aloud, even mid-sentence.
+- **Typing dots in chat bubbles** (off as it comes): only a hidden add-on message is sent, never your words.
+
+### Fixes and saved-data upgrades
+
+- A retired theme and its custom accent carry over; old auction prices move to your current auction house, with damaged rows kept aside rather than deleted; the data tidy-up rechecks before it deletes.
+- Fixed: the green shield behind the level when the level badge is off; a Lua error when opening the auction house; old gold ledger entries reported as saved but dropped; wrong numbers from future activity times, malformed lockouts, bad reputation numbers and a negative rested pool; a herb bag's icon; "1 items" and similar; two translations with an arrow the game's font can't draw; secondary professions lost when a primary slot is empty.
 
 ## 14.0.3
 
