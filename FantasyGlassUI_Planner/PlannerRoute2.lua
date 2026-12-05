@@ -30,7 +30,7 @@ local function Flag(fn, ...)
     local ok, v = pcall(fn, ...)
     return ok and ns.Is(v, true)
 end
-local function Planned(st) return type(st) == "table" and st.name ~= nil and st.name == ns.GUIDE_PLANNED end
+local Planned = ns.PlannerIsPlanned
 local function QuestName(step)
     return Clean(step.title) or (tonumber(step.quest) and ("#" .. step.quest)) or "?"
 end

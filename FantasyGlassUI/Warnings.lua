@@ -99,6 +99,7 @@ ns:NewModule("combatTimer", function()
             box:Show()
             return "final"
         end
+        endedAt = nil
         box:Hide()
         return "hidden"
     end
@@ -118,7 +119,7 @@ ns:NewModule("combatTimer", function()
         end
         Draw()
     end))
-    ns:Every(0.2, "Combat timer", function() if startedAt or endedAt or preview then Draw() end end)
+    ns:VisibleEvery(box, 0.2, "Combat timer", function() if startedAt or endedAt or preview then Draw() end end)
     ns:RegisterPreview(function(on, mode) preview = (on and mode ~= "showcase") and true or false; Draw() end)
     ns:RegisterMovable(holder, "combatTimer", "Combat timer")
 end)

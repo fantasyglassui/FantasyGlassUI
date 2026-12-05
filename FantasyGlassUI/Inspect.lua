@@ -21,7 +21,7 @@ end
 
 ns:NewModule("inspectLevels", function()
     local avgText, last = nil, setmetatable({}, { __mode = "k" })
-    ns:Every(0.5, "Inspect window", function()
+    ns:VisibleEvery("InspectFrame", 0.5, "Inspect window", function()
         local win = _G.InspectFrame
         if type(win) ~= "table" or not win.IsShown or not ns:Usable(win) or not win:IsShown() then return end
         local unit = win.unit

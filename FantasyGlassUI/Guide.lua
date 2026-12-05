@@ -716,6 +716,11 @@ local function TomTomClear()
 end
 local function TomTomSet(tt, map, x, y, title)
     if tomUid ~= nil then return false end        -- failed cleanup: native arrow remains available
+    if ns:IsSecret(map) or ns:IsSecret(x) or ns:IsSecret(y) or ns:IsSecret(title) then return false end
+    if type(map) ~= "number" or map <= 0 or map >= math.huge or map ~= math.floor(map)
+        or type(x) ~= "number" or x ~= x or x < 0 or x > 100
+        or type(y) ~= "number" or y ~= y or y < 0 or y > 100 then return false end
+    if title ~= nil and type(title) ~= "string" then return false end
     local add, remove = TomTomMethod(tt, "AddWaypoint"), TomTomMethod(tt, "RemoveWaypoint")
     if not add or not remove then return false end
     local ok, uid = pcall(add, tt, map, x / 100, y / 100, { title = title, persistent = false, crazy = true, from = "Fantasy Glass UI" })

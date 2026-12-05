@@ -755,6 +755,8 @@ end
 ns.plannerSessionStart = GetTime and GetTime() or 0     -- (a /reload keeps the login's time: see PLAYER_ENTERING_WORLD below)
 
 function ns.PlannerReadNumber(v) if type(v) == "number" and not ns:IsSecret(v) then return v end end
+function ns.PlannerRound1(v) return math.floor(v * 10 + 0.5) / 10 end
+function ns.PlannerIsPlanned(st) return type(st) == "table" and st.name ~= nil and st.name == ns.GUIDE_PLANNED end
 function ns.PlannerCleanText(s)
     if type(s) ~= "string" or ns:IsSecret(s) then return nil end
     s = ns.Trim((s:gsub("[|@\r\n]", " ")))
@@ -872,7 +874,7 @@ end
 ns.PLANNER_NODE_YARDS = 10              -- two gatherings this close are one node
 local NODE_CAP = 300                    -- nodes kept per map
 ns.PLANNER_NODE_CAP = NODE_CAP         -- (the gold advisor's node fold reads it: one number)
-local function R1(v) return floor(v * 10 + 0.5) / 10 end
+local R1 = ns.PlannerRound1
 
 local HERBALISM, MINING, SKINNING = 182, 186, 393
 local GATHER_SPELLS = {

@@ -63,7 +63,7 @@ end
 
 -- The panel's line: at the plan's stop place, on a step that sets the hearthstone, at the end of the plan, or while
 -- the inn suggestion is up.
-local function Planned(st) return type(st) == "table" and st.name ~= nil and st.name == ns.GUIDE_PLANNED end
+local Planned = ns.PlannerIsPlanned
 function ns.PlannerRestedPanelLine(st, steps, at)
     if not InnOn() or not Planned(st) or type(steps) ~= "table" then return nil end
     at = tonumber(at) or 1

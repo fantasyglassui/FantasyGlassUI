@@ -139,19 +139,51 @@ function ns:VisibleEvery(frame, seconds, label, fn, onHide)
         if not enabled or not alive or visible then return end
         visible = true; invalidate(); retry()
     end
-    local function hook(event, callback)
-        local ok, result = pcall(frame.HookScript, frame, event, self:Guard(label .. " " .. event, callback))
-        return ok and not (self.IsSecret and self:IsSecret(result)) and result ~= false
-    end
-    if type(frame) == "table" and type(frame.HookScript) == "function" and self.SafeBool
-        and hook("OnHide", hidden) and hook("OnShow", shown) then
-        enabled = true
-        local initial = self.SafeBool(frame, "IsShown")
-        if initial == nil then enabled = false elseif initial == true then shown() end
-        if enabled then
-            if self.TrackStartupResource then self:TrackStartupResource(function() alive = false; visible = false; invalidate(); stop(); return true end) end
-            return true
+    -- Create guards while the module owner is still known, even if the stock
+    -- frame is not constructed until later (e.g. Blizzard_InspectUI).
+    local hideGuard = self:Guard(label .. " OnHide", hidden)
+    local showGuard = self:Guard(label .. " OnShow", shown)
+    local function attach(target)
+        if self.IsSecret and self:IsSecret(target) then return false end
+        if type(target) ~= "table" or not self.SafeBool then return false end
+        local ok, hookMethod = pcall(function() return target.HookScript end)
+        if not ok or (self.IsSecret and self:IsSecret(hookMethod)) or type(hookMethod) ~= "function" then return false end
+        local function hook(event, callback)
+            local success, result = pcall(hookMethod, target, event, callback)
+            return success and not (self.IsSecret and self:IsSecret(result)) and result ~= false
         end
+        if not (hook("OnHide", hideGuard) and hook("OnShow", showGuard)) then return false end
+        local initial = self.SafeBool(target, "IsShown")
+        if initial == true then
+            local read, visibility = pcall(function() return target.IsVisible end)
+            if not read or (self.IsSecret and self:IsSecret(visibility)) then return false end
+            if type(visibility) == "function" then initial = self.SafeBool(target, "IsVisible") end
+        end
+        if initial == nil then return false end
+        enabled = true
+        if initial then shown() end
+        return true
+    end
+    if self.TrackStartupResource then self:TrackStartupResource(function()
+        alive = false; visible = false; invalidate(); stop(); return true
+    end) end
+    local globalName = type(frame) == "string" and frame or nil
+    local target = globalName and _G[globalName] or frame
+    if attach(target) then return true end
+    if globalName and _G[globalName] == nil then
+        -- Discovery uses the original polling cadence until the stock window
+        -- exists. After one successful attachment it never polls closed windows.
+        local discovery, attempted
+        discovery = self:Every(seconds, label, function(...)
+            if not alive then return end
+            local candidate = _G[globalName]
+            if not attempted and candidate ~= nil then
+                attempted = true
+                if attach(candidate) then discovery(); return end
+            end
+            fn(...)
+        end)
+        return false -- discovery/fallback, not attached yet
     end
     alive = false
     self:Every(seconds, label, fn)

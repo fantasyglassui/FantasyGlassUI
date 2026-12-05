@@ -141,7 +141,7 @@ function ns.PlannerDangerText(d)
     return #parts > 0 and table.concat(parts, "; ") or nil
 end
 
-local function Planned(st) return type(st) == "table" and st.name ~= nil and st.name == ns.GUIDE_PLANNED end
+local Planned = ns.PlannerIsPlanned
 
 -- The panel's line: the step you are on, or the next marked one within ns.PLANNER_DANGER_AHEAD steps.
 function ns.PlannerDangerLine(st, steps, at)

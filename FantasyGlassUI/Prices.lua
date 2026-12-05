@@ -85,9 +85,8 @@ end
 -- is loaded, inside pcall, and a hidden value is never used.
 local function AddOnLoaded(name)
     local AddOns = C_AddOns
-    local f = type(AddOns) == "table" and AddOns.IsAddOnLoaded
-    if type(f) ~= "function" then return false end
-    local ok, yes = pcall(f, name)
+    if Secret(AddOns) or type(AddOns) ~= "table" then return false end
+    local ok, yes = pcall(function() return AddOns.IsAddOnLoaded(name) end)
     if not ok or Secret(yes) then return false end
     return yes == true
 end
@@ -118,7 +117,8 @@ local OTHER_PRICES = {
 function ns.OtherAddonPrice(id)
     if not (type(ns.db) == "table" and ns.db.otherAddonPrices) then return nil end
     if Secret(id) or type(id) ~= "number" or id <= 0 or id >= math.huge or id ~= math.floor(id) then return nil end
-    local pref = ns.PriceSourceOf and ns.PriceSourceOf(id)          -- (14.5) the source chosen for its item type is asked first
+    local okPref, pref = pcall(function() return ns.PriceSourceOf and ns.PriceSourceOf(id) end)
+    if not okPref or Secret(pref) or type(pref) ~= "string" then pref = nil end -- invalid preferences cannot suppress fallback
     for pass = 1, 2 do
         for _, o in ipairs(OTHER_PRICES) do
             if (pass == 1) == (o.source == pref) and AddOnLoaded(o.addon) then

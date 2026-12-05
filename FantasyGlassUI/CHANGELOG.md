@@ -4,6 +4,8 @@ The releases published on CurseForge. Each lists what changed since the release 
 
 ## 14.6.0 (unreleased candidate)
 
+- Scope character, inspect, cooldown timeline and combat timer updates to visible windows. Discover load-on-demand stock windows before attaching their hooks; retain the previous polling path when hooks cannot be installed. Stop expired combat-timer state. Validate talent switching, external price-provider access, waypoint coordinates and public command registration before publication. Share planner rounding and planned-state helpers.
+
 - Reliability follow-up: retry failed visible-window timer registrations with bounded backoff; invalidate stale retries on close and startup rollback. Arm extension timers before publishing jobs, and isolate failed driver cleanup. Validate dependency declarations, finite frame geometry, saved layout entries and command preflight guide precedence. Expand mock dispatch and failure-injection tests.
 
 - Engineering closeout (unreleased): scoped bag/bank hover and Open All mail polling; retryable shared timer registration, lighter diagnostic reads, shared texture classification, finite window geometry, legacy command inventory and additional Russian count forms.

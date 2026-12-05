@@ -434,7 +434,7 @@ end)
 ------------------------------------------------------------------------------------------
 -- The guide: the run step done, Skip this dungeon, and the wait line
 ------------------------------------------------------------------------------------------
-local function Planned(st) return type(st) == "table" and st.name ~= nil and st.name == ns.GUIDE_PLANNED end
+local Planned = ns.PlannerIsPlanned
 local function Now() return type(GetTime) == "function" and Num(GetTime()) or 0 end
 local function Current()
     local st = ns.GuideState and ns.GuideState()

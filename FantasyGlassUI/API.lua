@@ -15,6 +15,8 @@ ns.api = API
 API.addonVersion = ns.version
 
 local function Check(cond, msg, level) if not cond then error("FantasyGlassUI_API: " .. msg, (level or 2) + 1) end end
+-- (14.6) the hidden-value check, also where ClientValues isn't loaded (test fixtures and early callers)
+local function Hidden(v) return ns.IsSecret ~= nil and ns:IsSecret(v) end
 local function Clean(key) return tostring(key):gsub("[^%w_:%-]", "") end
 
 -- A piece of text on the info bar. text() is called about once a second and returns a string (or nil
@@ -61,12 +63,21 @@ end
 
 -- A chat command: /fgui <word> ... runs fn(rest of the line). help: a line for /fgui help.
 function API.RegisterCommand(word, fn, help)
-    Check(type(word) == "string" and word:match("^%w+$"), "RegisterCommand: word must be letters and numbers")
-    Check(type(fn) == "function", "RegisterCommand: fn must be a function")
+    Check(not Hidden(word) and type(word) == "string" and word:match("^%w+$"), "RegisterCommand: word must be letters and numbers")
+    Check(not Hidden(fn) and type(fn) == "function", "RegisterCommand: fn must be a function")
     word = word:lower()
+    -- Validate and render metadata before publishing the command. A failed
+    -- help conversion must not reserve the name or leave an invisible handler.
+    local description
+    Check(not Hidden(help), "RegisterCommand: help is unreadable")
+    if help and ns.helpLines then
+        local ok, value = pcall(tostring, help)
+        Check(ok and not Hidden(value) and type(value) == "string", "RegisterCommand: invalid help")
+        description = value
+    end
     Check(not ns.toolCommands[word] and not (ns.commandRegistry and ns.commandRegistry.reservedWord(word)), "RegisterCommand: /fgui " .. word .. " is taken")
     ns.toolCommands[word] = fn
-    if help and ns.helpLines then ns.helpLines[#ns.helpLines + 1] = { "/fgui " .. word, tostring(help) } end
+    if description then ns.helpLines[#ns.helpLines + 1] = { "/fgui " .. word, description } end
     if ns.commandRegistry then ns.commandRegistry.changed() end
     return word
 end
@@ -155,14 +166,14 @@ function API.GetRole() return ns.db and ns.db.role or nil end
 -- fight the work waits until it ends (so protected frames are safe). API.md describes it.
 local scWaiting, scWaiter, scCandidate = {}, nil, nil
 local function ScUsable(frame)
-    if type(frame) ~= "table" or ns:IsSecret(frame) then return false end
+    if type(frame) ~= "table" or Hidden(frame) then return false end
     if not frame.IsForbidden then return true end
     local ok, forbidden = pcall(frame.IsForbidden, frame)
-    return ok and not ns:IsSecret(forbidden) and forbidden == false
+    return ok and not Hidden(forbidden) and forbidden == false
 end
 local function ScLocked()
     local ok, locked = pcall(InCombatLockdown)
-    return not ok or ns:IsSecret(locked) or locked ~= false
+    return not ok or Hidden(locked) or locked ~= false
 end
 local function ScDrain()
     if ScLocked() then return end

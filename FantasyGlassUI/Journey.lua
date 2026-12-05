@@ -177,7 +177,7 @@ ns:NewModule("cdTimeline", function()
     -- Twenty times a second while something is cooling down; with nothing on it, five times a second
     -- is enough to notice the next one.
     local idleTicks, lastCount = 0, 1
-    ns:Every(0.05, "Cooldown timeline", function()
+    ns:VisibleEvery(f, 0.05, "Cooldown timeline", function()
         if (lastCount or 0) == 0 and not ns.moving then
             idleTicks = idleTicks + 1
             if idleTicks < 4 then return end

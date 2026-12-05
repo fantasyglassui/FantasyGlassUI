@@ -7,7 +7,7 @@ local Secret = function(v) return ns:IsSecret(v) end
 ------------------------------------------------------------------------------------------
 local function TalentSetCount()
     local ok, n = pcall(GetNumSpecGroups)
-    if ok and type(n) == "number" and not Secret(n) and n >= 1 and n < 10 then return n end
+    if ok and type(n) == "number" and not Secret(n) and n >= 1 and n < 10 and n == math.floor(n) then return n end
     return 1
 end
 ns.TalentSetCount = TalentSetCount
@@ -15,11 +15,13 @@ function ns:SwitchTalentSet(n)
     local count = TalentSetCount()
     local now = ns:TalentSet()
     if count < 2 then ns:Print("This character has only one talent set."); return false end
-    n = tonumber(n) or (now % count + 1)
-    if n < 1 or n > count then ns:Print("Give a talent set from 1 to %d.", count); return false end
+    if Secret(n) or Secret(now) or type(now) ~= "number" or now ~= math.floor(now) or now < 1 or now > count then return false end
+    if n == nil or n == "" then n = now % count + 1 else n = tonumber(n) end
+    if not n or n ~= n or n ~= math.floor(n) or n < 1 or n > count then ns:Print("Give a talent set from 1 to %d.", count); return false end
     if n == now then ns:Print("You are already in talent set %d.", n); return false end
     if InCombatLockdown() then ns:Print("Not during a fight."); return false end
-    return pcall(C_SpecializationInfo.SetActiveSpecGroup, n) and n or false
+    local ok, accepted = pcall(function() return C_SpecializationInfo.SetActiveSpecGroup(n) end)
+    return ok and not Secret(accepted) and accepted ~= false and n or false
 end
 ns:NewModule("specButtons", function()
     local holder
@@ -48,7 +50,7 @@ ns:NewModule("specButtons", function()
         return count
     end
     ns.specButtonsTest = { Refresh = Refresh, buttons = buttons }
-    ns:Every(0.5, "Talent set buttons", function()
+    ns:VisibleEvery("CharacterFrame", 0.5, "Talent set buttons", function()
         local win = _G.CharacterFrame
         if type(win) == "table" and ns:Usable(win) and win.IsShown and ns.Yes(win:IsShown()) and not ns:Locked(win) then pcall(Refresh, win) end
     end)
@@ -111,12 +113,12 @@ ns:NewModule("enchantCheck", function()
     local ev = CreateFrame("Frame")
     pcall(ev.RegisterEvent, ev, "PLAYER_EQUIPMENT_CHANGED")
     ev:SetScript("OnEvent", ns:Guard("CharMore events", function() dirty = true end))
-    ns:Every(0.5, "Missing enchants", function()
+    ns:VisibleEvery("CharacterFrame", 0.5, "Missing enchants", function()
         local win = _G.CharacterFrame
         if not (type(win) == "table" and win.IsShown and ns.Yes(win:IsShown())) then wasShown = false; return end
         if dirty or not wasShown then dirty = false; pcall(Refresh) end
         wasShown = true
-    end)
+    end, function() wasShown = false end)
 end)
 
 ------------------------------------------------------------------------------------------

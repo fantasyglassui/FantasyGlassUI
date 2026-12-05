@@ -31,7 +31,7 @@ local function Pos(map, x, y)
     if ns.PlannerMemoPos then return ns.PlannerMemoPos(map, x, y) end
     return ns.PlannerWorldPos(map, x, y)
 end
-local function R1(v) return floor(v * 10 + 0.5) / 10 end
+local R1 = ns.PlannerRound1
 
 local Clean = ns.PlannerCleanText
 

@@ -23,7 +23,7 @@ local function Uptime()
 end
 local function Fighting() return InCombatLockdown ~= nil and InCombatLockdown() == true end
 local function Replan(why) if ns.PlannerReplan then ns:PlannerReplan(why) end end
-local function R1(v) return floor(v * 10 + 0.5) / 10 end
+local R1 = ns.PlannerRound1
 local function Plain(s)
     if type(s) ~= "string" or ns:IsSecret(s) then return nil end
     s = s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("^%s+", ""):gsub("%s+$", "")

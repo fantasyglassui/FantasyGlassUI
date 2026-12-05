@@ -523,7 +523,7 @@ ns:NewModule("characterWindow", function()
     end
 
     local wasShown = false
-    ns:Every(0.5, "Character window", function()
+    ns:VisibleEvery("CharacterFrame", 0.5, "Character window", function()
         local win = Open()
         if not win then wasShown = false; return end
         for _, name in ipairs(SLOTS) do
@@ -550,9 +550,9 @@ ns:NewModule("characterWindow", function()
             pcall(ShowAverage, win, levels)
         end
         wasShown = true
-    end)
+    end, function() wasShown = false end)
 
-    ns:Every(0.2, "Character tabs", function()
+    ns:VisibleEvery("CharacterFrame", 0.2, "Character tabs", function()
         if Open() then SidebarTabs() end
     end)
 

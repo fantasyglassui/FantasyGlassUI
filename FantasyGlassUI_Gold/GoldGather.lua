@@ -54,7 +54,7 @@ end
 local WHOLE = { 1, 300 }               -- a map not in the list: everything your skill can gather
 
 local function Num(v) if type(v) == "number" and v == v and v ~= huge and v ~= -huge and not ns:IsSecret(v) then return v end end
-local function R1(v) return floor(v * 10 + 0.5) / 10 end
+local R1 = ns.PlannerRound1
 local function Clean(s)
     if type(s) ~= "string" or ns:IsSecret(s) then return nil end
     s = ns.Trim((s:gsub("[|@\r\n]", " ")))

@@ -36,7 +36,7 @@ function ns.PlannerRegisterStop(def)
     return true
 end
 
-local function R1(v) return floor(v * 10 + 0.5) / 10 end
+local R1 = ns.PlannerRound1
 
 -- Text that survives a guide line: no "|" (it starts the text) and no "@" (it starts the place).
 local function Clean(s)
