@@ -289,7 +289,7 @@ Every 13.x call works as before, and `FG.version` is still 1.
 
 `Extensions.RegisterPlugin(id, version, { minAPI = 1, maxAPI = 1, requires = { "provider" } })` optionally requires up to 16 already-active plugin IDs. Registration does not load other addons. Providers cannot be disposed while another registered plugin requires them; dispose consumers first. `Extensions.DescribePlugin(id)` returns a copied snapshot with `active`, `handles`, and `requires`. Version 1 registrations without `requires` remain compatible.
 
-`Commands.Validate(text)` checks registered route syntax without executing the handler or writing command history. It returns `{ path, canonical, valid, available }`, or nil for an unrecognized route. `valid` means argument validation only, not successful execution; `available` is context-sensitive. Legacy commands not represented by a registry route still use their original dispatcher.
+`Commands.Validate(text)` checks registered route syntax without executing the handler or writing command history. It returns `{ path, canonical, valid, available }`, or nil for an unrecognized route or a command that resolves to a legacy guide name. `valid` means argument validation only, not successful execution; `available` is context-sensitive. Legacy commands not represented by a registry route still use their original dispatcher.
 
 ### Platinum 14.6 contracts
 
@@ -304,3 +304,5 @@ A deferred Starcut request returns `true` only after the bounded listener is rea
 `Commands.LegacyAudit()` also returns an `invalid` list for registered string handler names that do not match canonical registry word syntax. These are reported rather than removed; legacy dispatch keeps its previous grammar. `Extensions.RegisterPlugin` registration methods require a callable cancellation handle from the underlying runtime; a rejected registration does not reserve the key. The public API and extension version remain 1.
 
 Engineering continuation: `Extensions` rejects disposal while a registration is in progress; pending registrations count toward the existing 32-handle quota. Unreadable cancellation results retain the owned handle for retry. `Commands.LegacyAudit()` adds `invalidHandlers` (non-callable string-keyed entries) and `reservedOverlaps` (legacy keys overlapping reserved/canonical roots; intentional aliases can appear). Existing fields and version 1 remain unchanged.
+
+Engineering reliability follow-up: extension timer registration is transactional with respect to the shared driver. A driver-arm failure does not publish a job or consume a resource handle; callers may retry. The API version stays at 1.

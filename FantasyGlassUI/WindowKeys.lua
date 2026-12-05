@@ -82,7 +82,10 @@ local function Pressable(b, own)
     if b.IsMouseClickEnabled then local ok, on = pcall(b.IsMouseClickEnabled, b); if not ok or Secret(on) or on == false or (own and on ~= true) then return false end end
     local okW, w = pcall(b.GetWidth, b)
     local okH, h = pcall(b.GetHeight, b)
-    if okW and okH and type(w) == "number" and type(h) == "number" and not Secret(w) and not Secret(h) and (w < 8 or h < 8) then return false end
+    local validSize = okW and okH and not Secret(w) and not Secret(h) and type(w) == "number" and type(h) == "number"
+        and w == w and h == h and math.abs(w) < math.huge and math.abs(h) < math.huge
+    if own and not validSize then return false end
+    if validSize and (w < 8 or h < 8) then return false end
     return true
 end
 function ns.WindowKeysButtons(frame)

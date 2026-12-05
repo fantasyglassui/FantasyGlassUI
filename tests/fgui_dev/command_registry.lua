@@ -68,4 +68,40 @@ test('legacy audit reports unlisted handlers without executing them',function()l
 test('legacy audit lists routed and documented commands separately',function()local a=A.Commands.LegacyAudit();local r,d={},{};for _,v in ipairs(a.routed)do r[v]=true end;for _,v in ipairs(a.documented)do d[v]=true;assert(not r[v])end;assert(r.fg14 and d.fixturecmd)end)
 test('legacy audit reports invalid keys without dispatch',function() local before=#sent; ns.toolCommands['123']=function()error('must not execute')end; local a=A.Commands.LegacyAudit();local found=false;for _,v in ipairs(a.invalid)do if v=='123' then found=true end end;assert(found and #sent==before);ns.toolCommands['123']=nil end)
 test('legacy audit reports non-callable and reserved-overlap records without dispatch',function()local before=#sent;ns.toolCommands.fixturebad=7;local a=A.Commands.LegacyAudit();local found=false;for _,v in ipairs(a.invalidHandlers)do if v=='fixturebad' then found=true end end;assert(found and #sent==before);ns.toolCommands.fixturebad=nil;assert(type(a.reservedOverlaps)=='table')end)
+test('preflight agrees with legacy guide-name precedence',function()
+ local before=#sent;local result,why=A.Commands.Validate('  guide versions  ');assert(result==nil and why=='legacy guide command');assert(#sent==before);eq('guide versions','guide:versions');assert(A.Commands.Validate('guide versions Fixture Guide').valid)
+end)
+-- Test all literal canonical route dispatch paths with recorder targets. This does not
+-- execute the game actions behind those legacy handlers (including destructive ones).
+test('all 110 canonical routes have a valid mock-dispatch example and combat gate',function()
+ local samples={
+ ['<new | base | source | keys>']='New | Base | Source | fontScale',['<new | base | source | groups>']='New | Base | Source | fonts',
+ ['<name>']='Fixture Guide',['<index>']='1',['<probability 0–1> <attempts>']='0.5 10',
+ ['<income|expense|buy|sell> <copper> [itemID quantity]']='income 100',['<itemID>']='42',['<itemID> [days]']='42 7',
+ ['<itemID> <below> <above>']='42 10 50',['<skill> [mapID]']='100 12',['<mapID> <itemID> <skill> <season> <lure>']='12 42 100 summer worm',
+ ['<kind> <id> <label>']='hazard 42 North Road',['<kind> <label>']='hazard North Road',['<code>']='fixture-code',['<id>']='sample',
+ ['<query>']='North Road',['<on|off>']='off',['<on|off|clear>']='off',['<section> <days>']='characters 7',['<section>']='characters',
+ ['<section> CONFIRM']='characters CONFIRM',['<days>']='7',['<days> <token>']='7 token',['CONFIRM']='CONFIRM',
+ ['<seconds> <interval>']='30 5',['<normal|adaptive|light>']='adaptive',['<key>']='fixture',
+ ['[arguments]']='',['[mapID] [kind]']='',['[code]']='',['[kind]']='',['[minutes] [goal]']='',['[query]']='',
+ }
+ local f=assert(io.open('FantasyGlassUI/CommandRegistry.lua'));local count=0
+ for line in f:lines() do
+  local path,target,label,usage=line:match('^add%("([^"]+)", "([^"]+)", "([^"]+)", "([^"]*)"')
+  if not path then path,target,label=line:match('^add%("([^"]+)", "([^"]+)", "([^"]+)"') end
+  if not path then path,label,usage=line:match('^route%("([^"]+)", nil, "([^"]+)", "([^"]*)"') end
+  if not path then path,label=line:match('^route%("([^"]+)", nil, "([^"]+)"') end
+  if path then
+   local tail=usage and assert(samples[usage],path..': no sample for '..usage) or ''
+   local raw=path..(tail~='' and ' '..tail or '')
+   local v=assert(A.Commands.Validate(raw),path);assert(v.valid and v.available,path..': invalid fixture or unavailable')
+   local dispatched={};assert(C.dispatch(raw,function(t)dispatched[#dispatched+1]=t end),path)
+   if target then assert(#dispatched==1 and dispatched[1]==target..(tail~='' and ' '..tail or ''),path..': wrong target') else assert(#dispatched==0,path) end
+   combat=true;local cv=assert(A.Commands.Validate(raw),path);assert(cv.valid and not cv.available,path..': combat gate');local prev=#dispatched;assert(C.dispatch(raw,function(t)dispatched[#dispatched+1]=t end));assert(#dispatched==prev,path);combat=false
+   count=count+1
+  end
+ end
+ f:close();assert(count==110,tostring(count));print('Canonical dispatch matrix: '..count..' routes, valid arguments and combat gate')
+end)
+
 print(n..' command registry tests passed')

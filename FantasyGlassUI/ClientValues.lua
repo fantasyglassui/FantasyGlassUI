@@ -55,13 +55,19 @@ end
 -- nil when the game refused or hid the answer (in an encounter its own frames' colors, sizes, points and names can be
 -- hidden, and type() of a hidden number is still "number": only ns:IsSecret tells). A caller never does maths on what the
 -- game said without one of these.
-local function Plain(v, kind) return not ns:IsSecret(v) and type(v) == kind end
+local function Plain(v, kind)
+    if ns:IsSecret(v) or type(v) ~= kind then return false end
+    return kind ~= "number" or (v == v and math.abs(v) < math.huge)
+end
+local function Read(obj, method, ...)
+    if ns.Usable and not ns:Usable(obj) then return nil end
+    local fn = obj[method]
+    if not Plain(fn, "function") then return nil end
+    return fn(obj, ...)
+end
 local function Ask(obj, method, ...)
     if ns:IsSecret(obj) or type(obj) ~= "table" then return false end
-    if ns.Usable and not ns:Usable(obj) then return false end
-    local fn = obj[method]
-    if type(fn) ~= "function" then return false end
-    return pcall(fn, obj, ...)
+    return pcall(Read, obj, method, ...)
 end
 -- A color getter's r, g, b, a ("GetVertexColor" by default; "GetStatusBarColor", "GetTextColor"...): nil if any is hidden.
 function ns.SafeColor(obj, method)

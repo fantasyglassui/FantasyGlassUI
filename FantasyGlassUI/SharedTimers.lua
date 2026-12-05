@@ -103,15 +103,41 @@ end
 -- Only use on already-created, usable windows. If a hook cannot be installed,
 -- preserve the previous polling path rather than silently losing the feature.
 function ns:VisibleEvery(frame, seconds, label, fn, onHide)
-    local enabled, alive = false, true
+    local enabled, alive, visible = false, true, false
+    local owner = self.startingModule
     local start, stop = self:ScopedEvery(seconds, label, fn)
+    local generation, attempts = 0, 0
+    local pending
+    local function invalidate()
+        generation, attempts, pending = generation + 1, 0, nil
+    end
+    local function retry()
+        if not enabled or not alive or not visible or pending then return end
+        if owner and self.featureStopped and self.featureStopped[owner] then return end
+        if start() then attempts = 0; return end
+        -- The shared driver itself may be unavailable; use independent delayed work.
+        -- One outstanding attempt per visibility generation; no endless idle polling.
+        if attempts >= 5 or type(self.After) ~= "function" then return end
+        attempts = attempts + 1
+        local token, epoch = {}, generation
+        pending = token
+        local ok, accepted = pcall(self.After, self, 0.25 * 2 ^ (attempts - 1), function()
+            if pending ~= token or generation ~= epoch then return end
+            pending = nil
+            retry()
+        end)
+        if not ok or (self.IsSecret and self:IsSecret(accepted)) or accepted == false then
+            if pending == token then pending = nil end
+        end
+    end
     local function hidden()
         if not enabled or not alive then return end
-        stop()
+        visible = false; invalidate(); stop()
         if onHide then onHide() end
     end
     local function shown()
-        if enabled and alive then start() end
+        if not enabled or not alive or visible then return end
+        visible = true; invalidate(); retry()
     end
     local function hook(event, callback)
         local ok, result = pcall(frame.HookScript, frame, event, self:Guard(label .. " " .. event, callback))
@@ -121,9 +147,9 @@ function ns:VisibleEvery(frame, seconds, label, fn, onHide)
         and hook("OnHide", hidden) and hook("OnShow", shown) then
         enabled = true
         local initial = self.SafeBool(frame, "IsShown")
-        if initial == nil or (initial == true and not start()) then enabled = false end
+        if initial == nil then enabled = false elseif initial == true then shown() end
         if enabled then
-            if self.TrackStartupResource then self:TrackStartupResource(function() alive = false; stop(); return true end) end
+            if self.TrackStartupResource then self:TrackStartupResource(function() alive = false; visible = false; invalidate(); stop(); return true end) end
             return true
         end
     end

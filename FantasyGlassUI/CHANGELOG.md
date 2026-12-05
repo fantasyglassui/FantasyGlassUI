@@ -4,6 +4,8 @@ The releases published on CurseForge. Each lists what changed since the release 
 
 ## 14.6.0 (unreleased candidate)
 
+- Reliability follow-up: retry failed visible-window timer registrations with bounded backoff; invalidate stale retries on close and startup rollback. Arm extension timers before publishing jobs, and isolate failed driver cleanup. Validate dependency declarations, finite frame geometry, saved layout entries and command preflight guide precedence. Expand mock dispatch and failure-injection tests.
+
 - Engineering closeout (unreleased): scoped bag/bank hover and Open All mail polling; retryable shared timer registration, lighter diagnostic reads, shared texture classification, finite window geometry, legacy command inventory and additional Russian count forms.
 
 - Make deferred Starcut listener initialization retryable without retaining rejected requests. Suspend closed-mailbox polling when lifecycle events are available. Consolidate saved layout number checks and guard malformed action-button text dimensions and aura settings. Add targeted Russian and French noun-count handling.

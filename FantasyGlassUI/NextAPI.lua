@@ -10,8 +10,9 @@ local MAX = 64
 local function valid(s) return R.string(s) ~= nil and #s <= 64 and s:match("^[%w_%-]+$") end
 function X.RegisterPlugin(id, version, options)
     if not valid(id) or not R.string(version) or #version > 64 then return nil, "invalid plugin" end
+    if not R.readable(options) then return nil, "invalid options" end
     if options ~= nil then
-        if not R.readable(options) or type(options) ~= "table" or getmetatable(options) then
+        if type(options) ~= "table" or getmetatable(options) then
             return nil, "invalid options"
         end
         local min, max = R.number(R.field(options, "minAPI")), R.number(R.field(options, "maxAPI"))
@@ -67,7 +68,7 @@ function X.RegisterPlugin(id, version, options)
     end
     local function own(key, cancel)
         p.pending = p.pending - 1
-        if type(cancel) ~= "function" then
+        if not R.readable(cancel) or type(cancel) ~= "function" then
             p.keys[key] = nil
             return nil, "registration failed"
         end
@@ -92,24 +93,26 @@ function X.RegisterPlugin(id, version, options)
         end
     end
     function h.Subscribe(key, event, fn)
-        if type(fn) ~= "function" then return nil, "invalid callback" end
+        if not R.readable(fn) or type(fn) ~= "function" then return nil, "invalid callback" end
         local full = reserve(key)
         if not full then return nil, "invalid or duplicate key" end
         local ok, cancel = pcall(R.subscribe, full, event, function(ev, ...) if p.active then return fn(ev, R.pluginArgs(...)) end end)
-        return own(key, ok and cancel or nil)
+        if not ok then cancel = nil end
+        return own(key, cancel)
     end
     function h.Every(key, seconds, fn, opts)
-        if type(fn) ~= "function" or not R.number(seconds) or seconds < 0.05 or seconds > 86400 then
+        if not R.readable(fn) or type(fn) ~= "function" or not R.number(seconds) or seconds < 0.05 or seconds > 86400 then
             return nil, "invalid callback or interval"
         end
         local full = reserve(key)
         if not full then return nil, "invalid key or quota" end
         local ok, cancel = pcall(R.every, full, seconds, function(...) if p.active then return fn(...) end end, R.boolean(R.field(opts, "allowCombat")) ~= true)
-        return own(key, ok and cancel or nil)
+        if not ok then cancel = nil end
+        return own(key, cancel)
     end
     -- Namespaced slash commands share the plugin's existing handle and rate budgets.
     function h.RegisterCommand(name, fn, help)
-        if not ns.commandRegistry or R.inCombat() or type(fn) ~= "function" or not valid(name) then
+        if not ns.commandRegistry or R.inCombat() or not R.readable(fn) or type(fn) ~= "function" or not valid(name) then
             return nil, "command unavailable"
         end
         local k = "cmd-" .. name

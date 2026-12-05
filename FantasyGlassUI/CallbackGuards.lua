@@ -34,7 +34,7 @@ local function rollbackGroup(key, resources)
     local failed = 0
     for i = #resources, 1, -1 do
         local success, result = pcall(resources[i])
-        if not success or result == false then failed = failed + 1 end
+        if not success or (ns.IsSecret and ns:IsSecret(result)) or result == false then failed = failed + 1 end
     end
     startupGroups[key] = nil
     return failed
@@ -73,18 +73,35 @@ end
 function ns:ModuleDependencyAudit()
     local first, groups, edges, issues, optionalEdges = {}, {}, {}, {}, {}
     for i, m in ipairs(self.modules or {}) do
-        if type(m.key) == "string" and type(m.fn) == "function" then
+        if type(m) == "table" and type(m.key) == "string" and m.key ~= "" and type(m.fn) == "function" then
             first[m.key] = first[m.key] or i
             groups[m.key] = (groups[m.key] or 0) + 1
         else
             issues[#issues + 1] = "invalid initializer at " .. i
         end
     end
+    local function deps(values, key, kind)
+        if values == nil then return {} end
+        if type(values) ~= "table" or getmetatable(values) then
+            issues[#issues + 1] = key .. ": malformed " .. kind
+            return {}
+        end
+        local count = 0
+        for k in pairs(values) do
+            if type(k) ~= "number" or k < 1 or k > #values or k ~= math.floor(k) then
+                issues[#issues + 1] = key .. ": malformed " .. kind
+                return {}
+            end
+            count = count + 1
+        end
+        if count ~= #values then issues[#issues + 1] = key .. ": sparse " .. kind; return {} end
+        return values
+    end
     for i, m in ipairs(self.modules or {}) do
-        if type(m.key) == "string" then
+        if type(m) == "table" and type(m.key) == "string" then
             local seen = {}
-            for _, dep in ipairs(m.requires or {}) do
-                if type(dep) ~= "string" or dep == m.key or seen[dep] then
+            for _, dep in ipairs(deps(m.requires, m.key, "dependencies")) do
+                if type(dep) ~= "string" or dep == "" or dep == m.key or seen[dep] then
                     issues[#issues + 1] = m.key .. ": invalid dependency"
                 else
                     seen[dep] = true
@@ -93,8 +110,8 @@ function ns:ModuleDependencyAudit()
                     elseif first[dep] >= i then issues[#issues + 1] = m.key .. ": provider not initialized before consumer: " .. dep end
                 end
             end
-            for _, dep in ipairs(m.optional or {}) do
-                if type(dep) ~= "string" or dep == m.key or seen[dep] then
+            for _, dep in ipairs(deps(m.optional, m.key, "optional dependencies")) do
+                if type(dep) ~= "string" or dep == "" or dep == m.key or seen[dep] then
                     issues[#issues + 1] = m.key .. ": invalid optional dependency"
                 else
                     seen[dep] = true

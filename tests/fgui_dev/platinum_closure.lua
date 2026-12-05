@@ -79,4 +79,72 @@ test('dependency declaration rejects duplicates across optional and hard lists',
 test('dependency declaration audit reports absent optional provider',function()local n=fresh();excerpt(n,'Core','function ns:NewModule','-- Bag helpers');n:NewModule('consumer',noop,nil,{'absent'});local a=n:ModuleDependencyAudit();eq(#a.issues,1);eq(#a.optional,1);assert(n:StartFeature(n.modules[1]))end)
 test('shared planner helpers retain number, text and setting semantics',function()local n=fresh();n.Trim=function(s)return s:match('^%s*(.-)%s*$')end;excerpt(n,'PlannerRecorders','function ns.PlannerReadNumber','-- Which of the choices');eq(n.PlannerReadNumber(42),42);eq(n.PlannerReadNumber('42'),nil);eq(n.PlannerCleanText(' A|B@C '),'A B C');eq(n.PlannerCleanText(hidden),nil);eq(n.PlannerSettingOn('flag'),true);n.db.flag=false;eq(n.PlannerSettingOn('flag'),false)end)
 test('Russian mail and talent counts preserve a numeric placeholder',function()local n=fresh();n.locales={};FantasyGlassUI=n;assert(loadfile('FantasyGlassUI_Locales/Locales.lua'))();excerpt(n,'Skin','function ns:TrN','-- Which language');n.seenStrings={};n.activeLocale='ruRU';n.L=n.locales.ruRU;for _,key in ipairs({'%d letter emptied','%d talent point to spend','%d piece missing'})do for _,entry in ipairs({{0,3},{1,1},{2,2},{11,3},{21,1},{24,2}})do local got=n:TrN(entry[1],key,key..'s');eq(got,n.pluralRussian[key][entry[2]]);assert(string.format(got,entry[1]):find(tostring(entry[1]),1,true))end end end)
+-- Registration failure recovery uses independent delayed work, not the failed driver.
+local function retryFixture()
+ local n,d=fresh();local f=frame();local queued,delays={},{};local original=d.SetScript
+ local reject=true;local attempts=0
+ d.SetScript=function(self,k,v)if k=='OnUpdate' and v then attempts=attempts+1;if reject then return false end end;return original(self,k,v)end
+ n.After=function(_,sec,fn)queued[#queued+1]=fn;delays[#delays+1]=sec end
+ return n,d,f,queued,delays,function(v)reject=v end,function()return attempts end
+end
+test('visible retry recovers without closing the window',function()
+ local n,d,f,q,delays,fail,attempts=retryFixture();local calls=0;assert(n:VisibleEvery(f,.5,'retry',function()calls=calls+1 end));f:Show();eq(n.LegacyTimerCount(),0);eq(#q,1);eq(delays[1],.25);fail(false);q[1]();eq(n.LegacyTimerCount(),1);tick(d,.5);eq(calls,1);f:Hide();eq(n.LegacyTimerCount(),0);eq(attempts(),2)
+end)
+test('visibility retry is bounded and uses exponential delay',function()
+ local n,d,f,q,delays,fail,attempts=retryFixture();assert(n:VisibleEvery(f,1,'bounded',noop));f:Show();for i=1,5 do eq(delays[i],.25*2^(i-1));q[i]() end;eq(#q,5);eq(attempts(),6);eq(n.LegacyTimerCount(),0);f:Hide();fail(false);f:Show();eq(n.LegacyTimerCount(),1)
+end)
+test('closing and reopening invalidates stale pending attempts',function()
+ local n,d,f,q,delays,fail,attempts=retryFixture();assert(n:VisibleEvery(f,1,'stale',noop));f:Show();f:Hide();f:Show();eq(#q,2);fail(false);q[1]();eq(n.LegacyTimerCount(),0);q[2]();eq(n.LegacyTimerCount(),1);q[2]();eq(n.LegacyTimerCount(),1)
+end)
+test('duplicated old retry cannot consume a newer attempt',function()
+ local n,d,f,q=retryFixture();assert(n:VisibleEvery(f,1,'duplicate',noop));f:Show();q[1]();eq(#q,2);q[1]();eq(#q,2);f:Hide();q[2]();eq(n.LegacyTimerCount(),0)
+end)
+test('initially visible driver failure can retry without fallback job',function()
+ local n,d,f,q,_,fail=retryFixture();f:Show();assert(n:VisibleEvery(f,1,'initial retry',noop));eq(#q,1);fail(false);q[1]();eq(n.LegacyTimerCount(),1)
+end)
+test('startup rollback invalidates delayed visibility work',function()
+ local n,d,f,q,_,fail=retryFixture();assert(not n:StartFeature({key='badRetry',fn=function()assert(n:VisibleEvery(f,1,'rollback',noop));f:Show();error('startup')end}));eq(#q,1);fail(false);q[1]();eq(n.LegacyTimerCount(),0);f:Hide();f:Show();eq(n.LegacyTimerCount(),0)
+end)
+test('failed independent scheduling does not accumulate pending callbacks',function()
+ local n,d,f,q,_,fail=retryFixture();n.After=function()return false end;assert(n:VisibleEvery(f,1,'delay refused',noop));f:Show();eq(n.LegacyTimerCount(),0);f:Hide();fail(false);f:Show();eq(n.LegacyTimerCount(),1)
+end)
+test('extension scheduler failed registration leaves no orphan job and can retry',function()
+ local n,x,r=plugin();local d=frames[#frames];local original=d.SetScript;local fail=true;local calls=0
+ d.SetScript=function(self,k,v)if fail and k=='OnUpdate' and v then error('arm')end;return original(self,k,v)end
+ local p=assert(x.RegisterPlugin('armretry','1'));assert(not p.Every('task',1,function()calls=calls+1 end));eq(r.lifecycle().jobs,0);eq(x.DescribePlugin('armretry').handles,0);fail=false;assert(p.Every('task',1,function()calls=calls+1 end));eq(r.lifecycle().jobs,1);tick(d,1);eq(calls,1);assert(p.Dispose());eq(r.lifecycle().jobs,0);eq(r.lifecycle().callbackRecords,0)
+end)
+test('extension driver arms once and failed disarm leaves no logical work',function()
+ local n,x,r=plugin();local d=frames[#frames];local original=d.SetScript;local arms,disarms,calls=0,0,0
+ d.SetScript=function(self,k,v)if k=='OnUpdate' then if v then arms=arms+1 else disarms=disarms+1;return false end end;return original(self,k,v)end
+ local a=r.every('a',1,function()calls=calls+1 end);local b=r.every('b',1,function()calls=calls+1 end);eq(arms,1);assert(a());eq(disarms,0);assert(b());eq(disarms,1);tick(d,1);eq(calls,0);eq(r.lifecycle().jobs,0);local c=r.every('c',1,noop);eq(arms,2);assert(c())
+end)
+test('extension scheduler rejects explicit driver refusal',function()
+ local n,x,r=plugin();local d=frames[#frames];d.SetScript=function()return false end;assert(not pcall(r.every,'refused',1,noop));eq(r.lifecycle().jobs,0)
+end)
+test('module audit handles malformed dependency lists and initializer records',function()
+ local n=fresh();n.modules={false,{key='a',fn=noop,requires=42},{key='b',fn=noop,optional={[2]='a'}},{key='c',fn=noop,requires={''}}};local a=n:ModuleDependencyAudit();eq(#a.issues,4)
+end)
+test('module declarations reject empty and metatable-backed dependencies',function()
+ local n=fresh();excerpt(n,'Core','function ns:NewModule','-- Bag helpers');assert(not pcall(n.NewModule,n,'a',noop,{''}));assert(not pcall(n.NewModule,n,'a',noop,setmetatable({},{})));eq(#n.modules,0)
+end)
+test('shared client readers reject nonfinite numeric results and throwing lookups',function()
+ local n=fresh();loadmod(n,'ClientValues');eq(n.SafeNumber({GetValue=function()return math.huge end},'GetValue'),nil);eq(n.SafeWidth({GetWidth=function()return 0/0 end}),nil);eq(n.SafeNumber(setmetatable({},{__index=function()error('lookup')end}),'GetValue'),nil);eq(n.SafeNumber({GetValue=function()return 42 end},'GetValue'),42)
+end)
+test('fallback delayed work executes at most once even if disarm fails',function()
+ local n=fresh();excerpt(n,'Core','function ns:After','-- Class colors');local calls=0;C_Timer=nil;n:After(.1,function()calls=calls+1 end);local d=frames[#frames];local old=d.scripts.OnUpdate;d.SetScript=function()error('disarm')end;old(d,.1);old(d,.1);eq(calls,1)
+end)
+test('native delayed registration refusal is observable',function()
+ local n=fresh();excerpt(n,'Core','function ns:After','-- Class colors');C_Timer={After=function()return false end};eq(n:After(1,noop),false);C_Timer=nil
+end)
+
+test('plugin rejects unreadable cancellation handle without keeping a reservation',function()
+ local n,x,r=plugin();local p=assert(x.RegisterPlugin('opaquehandle','1'));local saved=hidden;hidden=function()end;r.every=function()return hidden end;assert(not p.Every('job',1,noop));eq(x.DescribePlugin('opaquehandle').handles,0);hidden=saved;r.every=function()return function()return true end end;assert(p.Every('job',1,noop));assert(p.Dispose())
+end)
+test('extension event subscription rejects a secret event name',function()
+ local n,x,r=plugin();local saved=hidden;hidden='PLAYER_LOGIN';local ok=pcall(r.subscribe,'event',hidden,noop);hidden=saved;eq(ok,false);eq(r.lifecycle().subscriptions,0)
+end)
+
+test('French zero-count selection ignores a hidden singular label',function()
+ local n=fresh();excerpt(n,'Skin','function ns:TrN','-- Which language');n.activeLocale='frFR';n.seenStrings={};n.L=setmetatable({},{__index=function(_,k)return k end});local old=hidden;hidden='%d item';eq(n:TrN(0,hidden,'%d items'),'%d items');hidden=old
+end)
 print(total..' closure tests passed')

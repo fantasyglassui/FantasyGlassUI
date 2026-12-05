@@ -2506,11 +2506,16 @@ function ns:After(sec, fn)
         end
         self:TrackStartupResource(function() pending = nil; return true end)
     end
-    if C_Timer and C_Timer.After then C_Timer.After(sec, fn) return end
+    if C_Timer and C_Timer.After then return C_Timer.After(sec, fn) end
     local f, t = CreateFrame("Frame"), 0
-    f:SetScript("OnUpdate", function(self, e)
+    return f:SetScript("OnUpdate", function(self, e)
+        if not fn then return end
         t = t + e
-        if t >= sec then self:SetScript("OnUpdate", nil); fn() end
+        if t >= sec then
+            local call = fn; fn = nil
+            pcall(self.SetScript, self, "OnUpdate", nil)
+            call()
+        end
     end)
 end
 
@@ -3281,10 +3286,10 @@ function ns:NewModule(key, fn, requires, optional)
     local function dependencies(values)
         local deps = {}
         if values ~= nil then
-            assert(type(values) == "table", "invalid module dependencies")
+            assert(type(values) == "table" and not getmetatable(values), "invalid module dependencies")
             for k, v in pairs(values) do
                 assert(type(k) == "number" and k >= 1 and k <= #values and k == math.floor(k)
-                    and type(v) == "string" and v ~= key and not seen[v], "invalid module dependency")
+                    and type(v) == "string" and v ~= "" and v ~= key and not seen[v], "invalid module dependency")
                 seen[v] = true
             end
             for i = 1, #values do assert(type(values[i]) == "string", "sparse module dependencies"); deps[i] = values[i] end

@@ -60,8 +60,8 @@ function ns:TrN(n, one, many)
     end
     -- French noun-only counts use singular for zero. Leave wording-specific
     -- sentences (e.g. "once") on the existing rule.
-    if ns.activeLocale == "frFR" and n == 0 and type(one) == "string" and one:match("^%%d [%a ]+$")
-        and type(many) == "string" and many:match("^%%d [%a ]+$") then return ns:Tr(one) end
+    if ns.activeLocale == "frFR" and n == 0 and type(one) == "string" and not ns:IsSecret(one) and one:match("^%%d [%a ]+$")
+        and type(many) == "string" and not ns:IsSecret(many) and many:match("^%%d [%a ]+$") then return ns:Tr(one) end
     return ns:Tr(n == 1 and one or many)
 end
 function ns:Tr(text)

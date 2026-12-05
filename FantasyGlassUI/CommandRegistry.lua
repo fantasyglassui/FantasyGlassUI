@@ -567,9 +567,15 @@ local function validateTail(r, tail)
     local ok, valid = pcall(r.validate, args, tail)
     return ok and valid == true
 end
+local function legacyGuide(r, raw)
+    if r.path ~= "guide versions" or type(ns.GuideGet) ~= "function" then return false end
+    local name = trim(raw):match("^%S+%s+(.+)$")
+    return type(R.ask(ns.GuideGet, ns, name)) == "table"
+end
 function C.validate(raw)
     local r, tail = C.resolve(raw)
     if not r then return nil, "unknown command" end
+    if legacyGuide(r, raw) then return nil, "legacy guide command" end
     return { path = r.path, canonical = r.canonical or r.path, valid = validateTail(r, tail), available = C.available(r) }
 end
 function C.dispatch(raw, legacy)
@@ -590,11 +596,7 @@ function C.dispatch(raw, legacy)
         return false
     end
     -- The old guide grammar accepts arbitrary guide names. Preserve exact saved/built-in names.
-    if r.path == "guide versions" and type(ns.GuideGet) == "function" then
-        local name = raw:match("^%S+%s+(.+)$")
-        local guide = R.ask(ns.GuideGet, ns, name)
-        if type(guide) == "table" then return false end
-    end
+    if legacyGuide(r, raw) then return false end
     if not C.available(r) then
         ns:Print(R.inCombat() and "Outside combat only" or "Unavailable")
         return true

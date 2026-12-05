@@ -460,11 +460,13 @@ function ns:KeepPlace(w, key)
     if R then saved = R.field(R.field(ns.root, "listPos"), key)
     elseif type(ns.root) == "table" and type(ns.root.listPos) == "table" then saved = ns.root.listPos[key] end
     if R and not R.frameWritable(w) then return end
-    if not ns:IsSecret(saved) and type(saved) == "table" and not ns:IsSecret(saved[1]) and not ns:IsSecret(saved[2]) and validAnchor[saved[1]] and (saved[2] == nil or validAnchor[saved[2]]) then
-        local x, y = savedOffset(saved[3]), savedOffset(saved[4])
+    if ns:IsSecret(saved) or type(saved) ~= "table" or getmetatable(saved) then return end
+    local point, relative = rawget(saved, 1), rawget(saved, 2)
+    if not ns:IsSecret(point) and not ns:IsSecret(relative) and validAnchor[point] and (relative == nil or validAnchor[relative]) then
+        local x, y = savedOffset(rawget(saved, 3)), savedOffset(rawget(saved, 4))
         if x and y then
             w:ClearAllPoints()
-            w:SetPoint(saved[1], UIParent, saved[2] or saved[1], x, y)
+            w:SetPoint(point, UIParent, relative or point, x, y)
         end
     end
 end
@@ -482,9 +484,8 @@ function ns:KeepSize(w, key, minW, minH, maxW, maxH)
         if not R.frameWritable(w) then return end
         saved = R.field(R.field(ns.root, "listSize"), key)
     elseif type(ns.root) == "table" and type(ns.root.listSize) == "table" then saved = ns.root.listSize[key] end
-    if ns:IsSecret(saved) or type(saved) ~= "table" then return end
-    local width, height
-    if R then width, height = R.field(saved, 1), R.field(saved, 2) else width, height = saved[1], saved[2] end
+    if ns:IsSecret(saved) or type(saved) ~= "table" or getmetatable(saved) then return end
+    local width, height = rawget(saved, 1), rawget(saved, 2)
     local sw = ns.WindowDimension(width, minW or 1, maxW or 1600)
     local sh = ns.WindowDimension(height, minH or 1, maxH or 1200)
     if not sw or not sh then return end

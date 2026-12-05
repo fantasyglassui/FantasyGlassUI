@@ -1,20 +1,26 @@
-# Engineering checklist — actual evidence
+# Engineering checklist — verified follow-up against dfd53ab5
 
-This continuation does not redefine the original checklist to mark unverified work complete. A source-level milestone is distinct from complete runtime acceptance.
-
-| Item | Status | Evidence and remaining requirements |
+| Original item | Status | Evidence and remaining limitations |
 |---|---|---|
-| 1 Starcut recovery | Complete (bounded) | Prior fix retained, regression suite passes. |
-| 2 Callback diagnostic overhead | Complete (bounded) | Previous comparative microbenchmark, unchanged hot-path implementation. Not live FPS. |
-| 3 Timer/hidden-window audit | Partial | Visibility-aware helper, six additional window timer call sites (two Mail, ThreatMeter, GroupLoot, Reminders, Journey), operation-scoped bank pointer, retry after wrapper removal and stale mail callback isolation. All 206 literal timer/script matches inventoried (includes declarations and clearing OnUpdate); comprehensive dynamic lifetime review and client hook acceptance not complete. InspectFrame is load-on-demand; retained legacy discovery polling rather than risking loss of updates. |
-| 4 Observed-file coverage | Complete (bounded) | Fresh 175/249 non-data files, 70.28%; 176/253 all files. Not branch coverage. |
-| 5 Legacy dependency declarations | Partial | All 186 literal initializers in 172 groups parsed; four identified direct cross-group namespace-call candidates reviewed, all optional and explicitly declared. Runtime graph audit added to selftest; 43 load-order checks. No speculative hard requirements added. Indirect/dynamic dependency analysis and real startup validation remain. |
-| 6 Duplicate functionality | Partial | Shared window dimensions, short name, planner number/text/setting functions; redundant protected-call wrappers removed. Remaining exact one-line candidates are local secret-check aliases, intentionally retained to keep lexical context. Scanner does not prove exhaustive semantic equivalence of large modules. |
-| 7 Plugin API | Partial | Pending registration reservations counted toward handle quota; reentrant disposal refused; unreadable cancellation retained for retry. New and prior v1 mock tests pass. External third-party plugin and actual-client compatibility not verified. |
-| 8 Commands/documentation | Partial; static milestone complete | 164 literal legacy handler declarations, reserved words and 110 canonical routes inventoried. All canonical targets found; canonical docs match. Legacy metadata audit reports noncallable entries and reserved overlaps; public command reference preserved. Real behavior of every legacy handler and dynamically registered plugin command not tested. |
-| 9 UI/window lifecycle | Partial | Safer shared position reads, keyboard label traversal, visibility-scoped timers. Actual screen-size/font-scaling matrix, real keyboard behavior and protected-frame/taint validation outstanding. |
-| 10 Plurals/accessibility | Partial; literal translation milestone complete | 58 detected single-line TrN pairs, 115 distinct keys, ten locale tables including regional variants, no missing detected keys. New Russian forms for three count labels; French zero multiword labels; mail translations and keyboard-read fault isolation. Native grammar and actual rendered accessibility across all languages unverified; scan excludes dynamic/multiline pairs. |
-| 11 Strict CI | Blocked | Current strict repository files and dependencies unavailable; attempted strict audit returned nonzero (see validation/strict.log). |
-| 12 Live performance/combat | Blocked | No actual Forever client available. Follow live acceptance guide. |
+| 1 Starcut API recovery | Complete for original reproduced fault | Prior correction retained and cumulative tests pass. |
+| 2 Callback diagnostic overhead | Complete for prior synthetic target | Prior optimization retained; no fresh timing benchmark in this pass. |
+| 3 Timer and hidden-window lifecycle | Partial; identified recovery fault corrected | Bounded visible-window retries; stale callbacks invalidated; extension driver arms before publication and disarm failure cannot resurrect logical jobs; fallback delayed work is one-shot. Full dynamic timer review/live profiling remain. |
+| 4 70% observed non-data file coverage | Complete for defined target | Fresh 175/249 (70.28%); 176/253 all files. Not full branch or line coverage. |
+| 5 Legacy module dependencies | Partial | Malformed initializer entries and dependency lists reported, empty/metatable-backed declarations rejected, unreadable rollback result counted. No speculative gating dependencies added. Exhaustive runtime dependency mapping remains. |
+| 6 Semantic duplicate refactoring | Partial | Common client reader now protects access and rejects nonfinite values; shared layout restore rejects malformed metatable-backed entries. Whole-codebase semantic analysis remains. |
+| 7 Plugin compatibility | Partial | Driver failure is transactional; opaque callback/cancellation handles and event names rejected; resource and retry cases verified using actual runtime with mocked client. Real third-party compatibility still unverified. |
+| 8 Legacy commands and documentation | Partial; canonical dispatch milestone complete | 110/110 canonical route examples mock-dispatched with valid arguments and checked for combat denial. Preflight respects legacy guide-name precedence. No destructive legacy actions executed; exhaustive actual legacy handler behavior remains. |
+| 9 Responsive UI and window lifecycle | Partial | Shared frame reads reject nonfinite values and throwing accessors; saved-position and size guards reject metatables; owned keyboard buttons require readable finite geometry. Rendered layouts still need client tests. |
+| 10 Plurals and accessibility | Partial | French zero-count branch avoids unreadable labels; all 58 detected plural pairs / 115 keys across ten locales pass. Native language grammar and rendered accessibility remain. |
+| 11 Strict CI | Blocked | Current scripts lockaudit.py, secretaudit.py, smoke.py, test_addon.py; Lupa, Luaparser and Luacheck absent. Fallback audit clean, not strict CI. |
+| 12 Live performance/combat testing | Blocked | Game client not available. |
 
-Original checklist status remains 3 bounded complete, 7 partial, 2 blocked. The seven partial workstreams have concrete additional implementation and static checks, not a claim that their exhaustive requirements are finished. No new ratings assigned.
+## Fresh checks
+
+- 858/858 named regression tests; 23 added; 110 canonical route cases within one named matrix test.
+- Five separately selected new tests failed on the untouched baseline and pass in the new build (see baseline-reproductions.log and tests.log).
+- 253/253 Lua files compile; fallback API 23,512 reads, 505 unique global names, zero findings.
+- 43 architecture contracts; 110 canonical command docs; eight primary non-English localization tables; ten plural tables.
+- 583/583 files compared against an independently patched extraction; 12 changed files, including two documentation files.
+
+No ratings have been increased without live measurements. The source archive is installable as a candidate, not certified stable.

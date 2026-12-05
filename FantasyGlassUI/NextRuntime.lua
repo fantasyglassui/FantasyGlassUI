@@ -247,12 +247,11 @@ refreshDue = function()
         if not (states[j.key] and states[j.key].disabled) and j.due < nextDue then nextDue = j.due end
     end
 end
-local function refresh()
-    if #jobs == 0 then
-        frame:SetScript("OnUpdate", nil)
-        return
-    end
-    frame:SetScript("OnUpdate", R.tick)
+-- Arm before publishing the first job. If registration fails there is no
+-- orphan job or retained diagnostic key for the caller to clean up.
+local function arm()
+    local ok, accepted = pcall(frame.SetScript, frame, "OnUpdate", R.tick)
+    if not ok or secret(accepted) or accepted == false then error("extension timer driver unavailable") end
 end
 function R.tick()
     local now = R.now()
@@ -280,10 +279,10 @@ function R.every(key, seconds, fn, outOfCombat)
     local owner = ns.startingModule
     local j = { key = key, interval = seconds, fn = fn, due = R.now() + seconds, outOfCombat = outOfCombat }
     if owner then j.fn = function(...) if not (ns.featureStopped and ns.featureStopped[owner]) then return fn(...) end end end
+    if #jobs == 0 then arm() end
     jobs[#jobs + 1] = j
     if j.due < nextDue then nextDue = j.due end
     retain(key)
-    refresh()
     local function cancel()
         for i, v in ipairs(jobs) do
             if v == j then
@@ -291,7 +290,7 @@ function R.every(key, seconds, fn, outOfCombat)
                 release(key)
                 if i <= cursor then cursor = math.max(0, cursor - 1) end
                 refreshDue()
-                refresh()
+                if #jobs == 0 then pcall(frame.SetScript, frame, "OnUpdate", nil) end
                 return true
             end
         end
@@ -310,7 +309,7 @@ local restrictedEvents = {
     UNIT_PING_PIN_REMOVED = true,
 }
 function R.subscribe(key, event, fn)
-    assert(R.string(key) and #key <= 256 and type(event) == "string" and event:match("^[A-Z0-9_]+$") and type(fn) == "function", "invalid event")
+    assert(R.string(key) and #key <= 256 and R.string(event) and event:match("^[A-Z0-9_]+$") and type(fn) == "function", "invalid event")
     if restrictedEvents[event] then return nil, "event restricted by Forever" end
     local list = events[event]
     if subscriptions >= 512 then return nil, "total subscription limit" end
