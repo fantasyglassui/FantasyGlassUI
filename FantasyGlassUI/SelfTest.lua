@@ -27,6 +27,10 @@ local function Steps()
         local why = ns.SelfTestNotRunning()
         if why then error(why) end
     end)
+    add("Module dependency declarations", function()
+        local audit = ns:ModuleDependencyAudit()
+        if #audit.issues > 0 then error(table.concat(audit.issues, "; ")) end
+    end)
     add("No errors so far this session", function()
         if #(ns.errors or {}) > 0 then error(tostring(ns.errors[1]) .. ((#ns.errors > 1) and (" (+" .. (#ns.errors - 1) .. " more)") or "")) end
     end)

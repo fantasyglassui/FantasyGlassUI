@@ -223,7 +223,7 @@ ns:NewModule("groupLoot", function()
             Draw()
         end
     end))
-    ns:Every(5, "Whose upgrade", function() if f:IsShown() then Draw() end end)
+    ns:VisibleEvery(f, 5, "Whose upgrade", function() if f:IsShown() then Draw() end end)
     ns:RegisterPreview(function(on)
         if on then
             ns.GroupLootHear(18205, LinkFor(18205), "Kaelith", 12, GetTime())

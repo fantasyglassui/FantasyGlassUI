@@ -129,7 +129,7 @@ ns:NewModule("threatMeter", function()
         pcall(ev.RegisterEvent, ev, e)
     end
     ev:SetScript("OnEvent", ns:Guard("Threat meter", Update))
-    ns:Every(1, "Threat meter", function() if f:IsShown() then Update() end end)    -- (and once a second while it shows)
+    ns:VisibleEvery(f, 1, "Threat meter", function() if f:IsShown() then Update() end end)    -- (and once a second while it shows)
 
     local entry = ns:RegisterMovable(f, "threatMeter", "Threat meter")
     if type(entry) == "table" then entry.offPage = true end        -- (scaled from its own right-click menu in move mode)

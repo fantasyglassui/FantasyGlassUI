@@ -204,7 +204,7 @@ ns:NewModule("tooltip", function()
         GameTooltip:HookScript("OnTooltipSetUnit", safe)
         GameTooltip:HookScript("OnTooltipSetItem", safe)
     end
-end)
+end, nil, { "storage" })
 
 
 -- Tooltips at the mouse. The game places most tooltips in the bottom-right corner; with this on they

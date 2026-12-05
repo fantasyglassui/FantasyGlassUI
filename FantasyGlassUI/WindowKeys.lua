@@ -115,10 +115,12 @@ function ns.WindowKeysButtons(frame)
     end
     walk(frame, 0)
     local function place(b)
-        local okT, top = pcall(b.GetTop, b)
-        local okL, left = pcall(b.GetLeft, b)
-        top = (okT and type(top) == "number" and not Secret(top)) and top or 0
-        left = (okL and type(left) == "number" and not Secret(left)) and left or 0
+        local function coordinate(method)
+            local ok, v = pcall(method, b)
+            if ok and not Secret(v) and type(v) == "number" and v == v and math.abs(v) < math.huge then return v end
+            return 0
+        end
+        local top, left = coordinate(b.GetTop), coordinate(b.GetLeft)
         return math.floor(top / 6 + 0.5), left                      -- (buttons a few pixels apart count as one row)
     end
     local positions = {}
@@ -139,25 +141,34 @@ local function Clean(t)
     return t ~= "" and t or nil
 end
 local function TextOf(f)
-    if type(f) ~= "table" then return nil end
+    if Secret(f) or type(f) ~= "table" then return nil end
+    if f.IsForbidden then local ok, blocked = pcall(f.IsForbidden, f); if not ok or Secret(blocked) or blocked ~= false then return nil end end
     if f.GetText then local ok, t = pcall(f.GetText, f); t = ok and Clean(t); if t then return t end end
     for _, key in ipairs({ "Text", "Name", "name", "Label", "label", "Title" }) do
         local fs = rawget(f, key)
-        if type(fs) == "table" and fs.GetText then local ok, t = pcall(fs.GetText, fs); t = ok and Clean(t); if t then return t end end
+        if not Secret(fs) and type(fs) == "table" and fs.GetText then local ok, t = pcall(fs.GetText, fs); t = ok and Clean(t); if t then return t end end
     end
     if f.GetRegions then
-        for _, r in ipairs({ f:GetRegions() }) do
-            local okO, isText = pcall(r.IsObjectType, r, "FontString")
-            if okO and isText and Shown(r) then local ok, t = pcall(r.GetText, r); t = ok and Clean(t); if t then return t end end
+        local okRegions, regions = pcall(function() return { f:GetRegions() } end)
+        if okRegions then
+            for _, r in ipairs(regions) do
+                if not Secret(r) and type(r) == "table" and Shown(r) then
+                    local okO, isText = pcall(r.IsObjectType, r, "FontString")
+                    if okO and not Secret(isText) and isText == true then
+                        local ok, t = pcall(r.GetText, r); t = ok and Clean(t); if t then return t end
+                    end
+                end
+            end
         end
     end
     return nil
 end
 function ns.WindowKeysLabel(b)
+    if Secret(b) or type(b) ~= "table" then return nil end
     local t = Clean(rawget(b, "suiNavLabel")) or TextOf(b)
     if t then return t end
-    local parent = b.GetParent and b:GetParent()
-    t = parent and TextOf(parent)
+    local ok, parent = pcall(b.GetParent, b)
+    t = ok and not Secret(parent) and type(parent) == "table" and TextOf(parent)
     if t then return t end
     local name = ns.SafeName(b)                                 -- (14.5)
     if type(name) == "string" and name:find("Close") then return ns:Tr("Close") end
@@ -256,7 +267,7 @@ start:SetScript("OnEvent", function()
     ev:RegisterEvent("PLAYER_REGEN_DISABLED")
     ev:SetScript("OnEvent", function() keys:Hide(); if ring then ring:Hide() end end)
     ns:Every(0.25, "Window keys", function()
-        for _, name in ipairs(ns.WINDOW_KEYS_FRAMES) do Watch(_G[name]) end           -- (windows that load later)
+        for _, name in ipairs(ns.WINDOW_KEYS_FRAMES) do Watch(_G[name]) end
         local want = ns.db.windowKeys and not Locked() and ns.WindowKeysFront() ~= nil
         if want and not keys:IsShown() then
             keys:Show()

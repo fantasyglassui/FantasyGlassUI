@@ -315,20 +315,45 @@ ns:NewModule("mailTools", function()
         due = true
         ns:After(0.2, function() due = false; GuardedDraw() end)
     end
-    local ev = CreateFrame("Frame")
-    for _, e in ipairs({ "MAIL_SHOW", "MAIL_INBOX_UPDATE", "MAIL_CLOSED", "PLAYER_REGEN_ENABLED" }) do pcall(ev.RegisterEvent, ev, e) end
-    ev:SetScript("OnEvent", ns:Guard("Mail summary", function(_, event)
-        if event == "MAIL_CLOSED" then
-            if panel then panel:Hide() end
-            if glow then glow.ag:Stop(); glow:Hide() end
-        elseif event ~= "PLAYER_REGEN_ENABLED" or (ns:Usable(mail) and ns.Yes(mail:IsShown())) then Soon() end
-    end))
-    -- the inbox and the letter-writing page take turns: look again when that changes
-    local wasInbox
-    ns:Every(0.3, "Mail summary", function()
+    -- Poll inbox/write-page transitions only while mail is open. Retain a
+    -- polling fallback on clients that reject lifecycle events.
+    local wasInbox, cancelPoll, polling
+    local function Poll()
         if InCombatLockdown() or not ns:Usable(mail) or not ns.Yes(mail:IsShown()) then wasInbox = nil; return end
         local inbox = _G.InboxFrame
-        local now = type(inbox) ~= "table" or not inbox.IsShown or ns.Yes(inbox:IsShown())
+        local now = type(inbox) ~= "table" or not inbox.IsShown or (ns:Usable(inbox) and ns.Yes(inbox:IsShown()))
         if now ~= wasInbox then wasInbox = now; Soon() end
-    end)
+    end
+    local function StartPoll()
+        if polling then return end
+        cancelPoll = ns:Every(0.3, "Mail summary", Poll)
+        polling = true
+    end
+    local function StopPoll()
+        wasInbox = nil
+        if type(cancelPoll) == "function" then cancelPoll(); cancelPoll, polling = nil, nil end
+    end
+    local ev = CreateFrame("Frame")
+    local lifecycle = true
+    for _, e in ipairs({ "MAIL_SHOW", "MAIL_INBOX_UPDATE", "MAIL_CLOSED", "PLAYER_REGEN_ENABLED" }) do
+        local ok, accepted = pcall(ev.RegisterEvent, ev, e)
+        if (e == "MAIL_SHOW" or e == "MAIL_CLOSED") and (not ok or accepted == false) then lifecycle = false end
+    end
+    ev:SetScript("OnEvent", ns:Guard("Mail summary", function(_, event)
+        if event == "MAIL_CLOSED" then
+            if lifecycle then StopPoll() end
+            if panel then panel:Hide() end
+            if glow then glow.ag:Stop(); glow:Hide() end
+        elseif event == "MAIL_SHOW" or (ns:Usable(mail) and ns.Yes(mail:IsShown())) then
+            StartPoll(); Soon()
+        end
+    end))
+    if not lifecycle or (ns:Usable(mail) and ns.Yes(mail:IsShown())) then StartPoll() end
+    if ns.TrackStartupResource then ns:TrackStartupResource(function()
+        StopPoll()
+        local ok1, result1 = pcall(ev.UnregisterAllEvents, ev)
+        local ok2, result2 = pcall(ev.SetScript, ev, "OnEvent", nil)
+        return ok1 and result1 ~= false and ok2 and result2 ~= false
+    end) end
+
 end)

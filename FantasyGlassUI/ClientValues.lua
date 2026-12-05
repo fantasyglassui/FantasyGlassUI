@@ -142,3 +142,21 @@ function ns.SafeChatFilter(name, fn)
         return Finish(pcall(fn, self, event, ...))
     end
 end
+
+-- Saved layout settings: accept legacy numeric strings, reject hidden and nonfinite
+-- values, and normalize integer-only dimensions before clamping.
+function ns.LayoutNumber(value, low, high, fallback, integer)
+    if not ns:IsSecret(value) then
+        local n = tonumber(value)
+        if n and n == n and math.abs(n) < math.huge then
+            if integer then n = math.floor(n + (integer == "floor" and 0 or 0.5)) end
+            return math.max(low, math.min(high, n))
+        end
+    end
+    return fallback
+end
+
+-- Common object-kind check used by three skinning modules. Unknown/hidden kinds are not textures.
+function ns.IsTextureObject(obj)
+    return ns.SafeText(obj, "GetObjectType") == "Texture"
+end

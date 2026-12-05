@@ -3275,18 +3275,24 @@ function ns:GetItemInfo(link)
     return C_Item.GetItemInfo(link)
 end
 
-function ns:NewModule(key, fn, requires)
-    local deps, seen = {}, {}
-    if requires ~= nil then
-        assert(type(requires) == "table", "invalid module dependencies")
-        for k, v in pairs(requires) do
-            assert(type(k) == "number" and k >= 1 and k <= #requires and k == math.floor(k)
-                and type(v) == "string" and v ~= key and not seen[v], "invalid module dependency")
-            seen[v] = true
+function ns:NewModule(key, fn, requires, optional)
+    assert(type(key) == "string" and key ~= "" and type(fn) == "function", "invalid module initializer")
+    local seen = {}
+    local function dependencies(values)
+        local deps = {}
+        if values ~= nil then
+            assert(type(values) == "table", "invalid module dependencies")
+            for k, v in pairs(values) do
+                assert(type(k) == "number" and k >= 1 and k <= #values and k == math.floor(k)
+                    and type(v) == "string" and v ~= key and not seen[v], "invalid module dependency")
+                seen[v] = true
+            end
+            for i = 1, #values do assert(type(values[i]) == "string", "sparse module dependencies"); deps[i] = values[i] end
         end
-        for i = 1, #requires do assert(type(requires[i]) == "string", "sparse module dependencies"); deps[i] = requires[i] end
+        return deps
     end
-    table.insert(self.modules, { key = key, fn = fn, requires = deps })
+    local deps, hints = dependencies(requires), dependencies(optional)
+    table.insert(self.modules, { key = key, fn = fn, requires = deps, optional = hints })
     if ns.NoteModuleFile then pcall(ns.NoteModuleFile, key) end   -- (14.5) which file holds it, so a blocked action names its feature
 end
 

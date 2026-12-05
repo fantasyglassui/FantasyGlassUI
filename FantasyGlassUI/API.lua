@@ -144,34 +144,58 @@ function API.GetRole() return ns.db and ns.db.role or nil end
 -- rimmed as this add-on's own, following the player's theme, the frame style and "Starcut on frames only".
 -- Classic frames (or "frames only") put them back as they were. A frame that is forbidden is refused; in a
 -- fight the work waits until it ends (so protected frames are safe). API.md describes it.
-local scWaiting, scWaiter = {}, nil
+local scWaiting, scWaiter, scCandidate = {}, nil, nil
 local function ScUsable(frame)
     if type(frame) ~= "table" or ns:IsSecret(frame) then return false end
-    local ok, forbidden = pcall(function() return frame.IsForbidden and frame:IsForbidden() end)
-    return ok and not ns.Yes(forbidden)
+    if not frame.IsForbidden then return true end
+    local ok, forbidden = pcall(frame.IsForbidden, frame)
+    return ok and not ns:IsSecret(forbidden) and forbidden == false
+end
+local function ScLocked()
+    local ok, locked = pcall(InCombatLockdown)
+    return not ok or ns:IsSecret(locked) or locked ~= false
+end
+local function ScDrain()
+    if ScLocked() then return end
+    local list = scWaiting
+    scWaiting = {}
+    for _, job in ipairs(list) do
+        if ScLocked() then
+            if #scWaiting < 128 then scWaiting[#scWaiting + 1] = job end
+        else pcall(job) end
+    end
+end
+local function ScEnsureWaiter()
+    if scWaiter then return true end
+    -- Retain an inert candidate for retries; game frames cannot be destroyed.
+    local ok, ready = pcall(function()
+        if not scCandidate then scCandidate = CreateFrame("Frame") end
+        if not scCandidate then return false end
+        if scCandidate:SetScript("OnEvent", ns:Guard("Starcut API", function(self)
+            if self == scWaiter then ScDrain() end
+        end)) == false then return false end
+        if scCandidate:RegisterEvent("PLAYER_REGEN_ENABLED") == false then return false end
+        return true
+    end)
+    if not ok or not ready then
+        if scCandidate then
+            pcall(scCandidate.UnregisterEvent, scCandidate, "PLAYER_REGEN_ENABLED")
+            pcall(scCandidate.SetScript, scCandidate, "OnEvent", nil)
+        end
+        return false
+    end
+    scWaiter = scCandidate
+    return true
 end
 local function ScWhenFree(frame, fn)
     local function apply()
-        if not ScUsable(frame) or InCombatLockdown() then return false end
+        if not ScUsable(frame) or ScLocked() then return false end
         local ok = pcall(fn)
         return ok
     end
-    if not InCombatLockdown() then return apply() end
-    if #scWaiting >= 128 then return false end
+    if not ScLocked() then return apply() end
+    if #scWaiting >= 128 or not ScEnsureWaiter() then return false end
     scWaiting[#scWaiting + 1] = apply
-    if not scWaiter then
-        scWaiter = CreateFrame("Frame")
-        scWaiter:RegisterEvent("PLAYER_REGEN_ENABLED")
-        scWaiter:SetScript("OnEvent", ns:Guard("Starcut API", function()
-            local list = scWaiting
-            scWaiting = {}
-            for _, job in ipairs(list) do
-                if InCombatLockdown() then
-                    if #scWaiting < 128 then scWaiting[#scWaiting + 1] = job end
-                else pcall(job) end
-            end
-        end))
-    end
     return true
 end
 ns.apiStarcutWaiting = function() return #scWaiting end    -- (for tests)

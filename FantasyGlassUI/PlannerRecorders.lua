@@ -754,15 +754,16 @@ end
 ------------------------------------------------------------------------------------------
 ns.plannerSessionStart = GetTime and GetTime() or 0     -- (a /reload keeps the login's time: see PLAYER_ENTERING_WORLD below)
 
-local function Num(v) if type(v) == "number" and not ns:IsSecret(v) then return v end end
-local function Clean(s)
+function ns.PlannerReadNumber(v) if type(v) == "number" and not ns:IsSecret(v) then return v end end
+function ns.PlannerCleanText(s)
     if type(s) ~= "string" or ns:IsSecret(s) then return nil end
     s = ns.Trim((s:gsub("[|@\r\n]", " ")))
     return s ~= "" and s or nil
 end
-local function On(setting)
+function ns.PlannerSettingOn(setting)
     return ns.db and ns.db[setting] ~= false
 end
+local Num, Clean, On = ns.PlannerReadNumber, ns.PlannerCleanText, ns.PlannerSettingOn
 
 -- Which of the choices to take: the biggest upgrade, else the best sell price; nil when none can be judged.
 function ns.PlannerBestChoice()
@@ -1005,7 +1006,7 @@ local SEEN_NEAR = 30
 ns.PLANNER_SEEN_CAP = 300
 local SEEN_EVENT = { MAIL_SHOW = "mailbox", MERCHANT_SHOW = "vendor" }
 
-local function Try(f, ...) return pcall(f, ...) end
+local Try = pcall
 local function MyFaction()
     local ok, faction = Try(UnitFactionGroup, "player")
     if ok and type(faction) == "string" and not ns:IsSecret(faction) and faction ~= "" then return faction end

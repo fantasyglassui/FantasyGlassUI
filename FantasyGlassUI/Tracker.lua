@@ -340,4 +340,4 @@ ns:NewModule("questTracker", function()
     ns:Silence(blizz)
 
     ns:RegisterMovable(tracker, "tracker", "Quest tracker")
-end)
+end, nil, { "questLog" })

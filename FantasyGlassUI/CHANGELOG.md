@@ -4,6 +4,10 @@ The releases published on CurseForge. Each lists what changed since the release 
 
 ## 14.6.0 (unreleased candidate)
 
+- Engineering closeout (unreleased): scoped bag/bank hover and Open All mail polling; retryable shared timer registration, lighter diagnostic reads, shared texture classification, finite window geometry, legacy command inventory and additional Russian count forms.
+
+- Make deferred Starcut listener initialization retryable without retaining rejected requests. Suspend closed-mailbox polling when lifecycle events are available. Consolidate saved layout number checks and guard malformed action-button text dimensions and aura settings. Add targeted Russian and French noun-count handling.
+
 - Roll back declared dependents when a provider fails during a later startup initializer. Register theme and preview hooks as reversible startup resources.
 - Start bar-extras listeners only with the unit-frame feature. Guard map reads and invalid throttle timings.
 - Preserve secondary professions when primary slots are absent, reject invalid calendar dates, bound loot message and cast-notch inputs, and reject malformed gear observations.
@@ -2025,3 +2029,8 @@ consistency.
 ## 8.2.1
 
 The first release on CurseForge.
+
+### Engineering continuation (14.6.0 candidate)
+- Scope additional window and bank-pointer polling to visibility or active operations; prevent stale delayed mail collection steps after reopen.
+- Protect plugin registration and cancellation during reentrant lifecycle operations.
+- Add module declaration audit and optional dependency metadata, consolidate shared sizing and planner helpers, harden keyboard label reads, and translate mail collection count labels.

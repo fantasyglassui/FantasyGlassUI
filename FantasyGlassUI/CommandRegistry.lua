@@ -669,13 +669,18 @@ function C.audit()
 end
 -- Inventory only: legacy handlers retain their original grammar, even when not documented.
 function C.legacyAudit()
-    local documented, routed, report = {}, {}, { undocumented = {}, documented = {}, routed = {} }
+    local documented, routed, report = {}, {}, { undocumented = {}, documented = {}, routed = {}, invalid = {}, reservedOverlaps = {}, invalidHandlers = {} }
     for _, entry in ipairs(legacyEntries()) do documented[entry.family] = true end
     for _, entry in pairs(routes) do if entry.target then routed[legacyWord(entry.target)] = true end end
     for word, fn in pairs(ns.toolCommands or {}) do
         if key(word) and type(fn) == "function" then
+            if C.reservedWord(word) then report.reservedOverlaps[#report.reservedOverlaps + 1] = word end
             local list = routed[word] and report.routed or documented[word] and report.documented or report.undocumented
             list[#list + 1] = word
+        elseif type(word) == "string" and type(fn) == "function" then
+            report.invalid[#report.invalid + 1] = word
+        elseif type(word) == "string" then
+            report.invalidHandlers[#report.invalidHandlers + 1] = word
         end
     end
     for _, list in pairs(report) do table.sort(list) end

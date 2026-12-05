@@ -1364,13 +1364,15 @@ ns.AURA_DEFAULT = {
 }
 function ns.AuraDesign(kind)
     local base = ns.AURA_DEFAULT[kind] or ns.AURA_DEFAULT.target
-    local saved = type(ns.db and ns.db.auraDesign) == "table" and type(ns.db.auraDesign[kind]) == "table" and ns.db.auraDesign[kind] or {}
+    local all = ns.db and ns.db.auraDesign
+    local saved = type(all) == "table" and not Secret(all) and all[kind] or nil
+    saved = type(saved) == "table" and not Secret(saved) and saved or {}
     local out = {}
     for k, v in pairs(base) do if saved[k] == nil then out[k] = v else out[k] = saved[k] end end
-    if out.max then out.max = math.max(0, math.min(16, math.floor(tonumber(out.max) or base.max))) end
-    if out.size then out.size = math.max(14, math.min(36, math.floor(tonumber(out.size) or base.size))) end
-    if out.hots then out.hots = math.max(0, math.min(3, math.floor(tonumber(out.hots) or 3))) end
-    if out.show and not ({ both = true, debuffs = true, buffs = true, none = true })[out.show] then out.show = base.show end
+    if base.max then out.max = ns.LayoutNumber(out.max, 0, 16, base.max, "floor") end
+    if base.size then out.size = ns.LayoutNumber(out.size, 14, 36, base.size, "floor") end
+    if base.hots then out.hots = ns.LayoutNumber(out.hots, 0, 3, base.hots, "floor") end
+    if base.show and (Secret(out.show) or not ({ both = true, debuffs = true, buffs = true, none = true })[out.show]) then out.show = base.show end
     if kind == "target" and saved.mine == nil and ns.db and ns.db.myDebuffsOnly then out.mine = true end      -- (the old Combat tab switch)
     return out
 end

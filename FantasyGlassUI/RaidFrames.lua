@@ -10,14 +10,14 @@ ns.raidCellList = cells                                      -- (for buff covera
 -- fight), what can be changed is their lettering and the game's own raid frame settings.
 ns.RAID_DEFAULT = { nameSize = 11, statusSize = 10, gap = 4, perColumn = 5, horizontal = false }
 function ns.RaidDesign()
-    local d = type(ns.db and ns.db.raidDesign) == "table" and ns.db.raidDesign or {}
+    local d = type(ns.db and ns.db.raidDesign) == "table" and not Secret(ns.db.raidDesign) and ns.db.raidDesign or {}
     local out = {}
     for k, v in pairs(ns.RAID_DEFAULT) do if d[k] == nil then out[k] = v else out[k] = d[k] end end
-    out.nameSize = math.max(7, math.min(16, tonumber(out.nameSize) or 11))
-    out.statusSize = math.max(7, math.min(14, tonumber(out.statusSize) or 10))
-    out.gap = math.max(0, math.min(12, tonumber(out.gap) or 4))
-    out.perColumn = math.max(1, math.min(10, tonumber(out.perColumn) or 5))
-    out.horizontal = out.horizontal and true or false
+    out.nameSize = ns.LayoutNumber(out.nameSize, 7, 16, 11)
+    out.statusSize = ns.LayoutNumber(out.statusSize, 7, 14, 10)
+    out.gap = ns.LayoutNumber(out.gap, 0, 12, 4)
+    out.perColumn = ns.LayoutNumber(out.perColumn, 1, 10, 5, true)
+    out.horizontal = not Secret(out.horizontal) and out.horizontal and true or false
     return out
 end
 -- How the group header lays the cells out: { point, xOffset, yOffset, columnAnchorPoint, maxColumns }.

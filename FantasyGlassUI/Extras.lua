@@ -15,8 +15,13 @@ ns.windowMoveSkip = {
     StaticPopup1 = true, StaticPopup2 = true, StaticPopup3 = true, StaticPopup4 = true, WorldMapFrame = true, LootFrame = true,
     GameMenuFrame = true, SettingsPanel = true, ReadyCheckFrame = true, RolePollPopup = true, BonusRollFrame = true, MasterLooterFrame = true,
 }
+local anchors = { TOPLEFT=true, TOP=true, TOPRIGHT=true, LEFT=true, CENTER=true, RIGHT=true, BOTTOMLEFT=true, BOTTOM=true, BOTTOMRIGHT=true }
 function ns.WindowPosValid(p)
-    return type(p) == "table" and type(p[1]) == "string" and type(p[2]) == "string" and type(p[3]) == "number" and type(p[4]) == "number"
+    if ns:IsSecret(p) or type(p) ~= "table" then return false end
+    local a, b, x, y = p[1], p[2], p[3], p[4]
+    if ns:IsSecret(a) or ns:IsSecret(b) or ns:IsSecret(x) or ns:IsSecret(y) then return false end
+    return type(a) == "string" and type(b) == "string" and anchors[a] == true and anchors[b] == true
+        and type(x) == "number" and type(y) == "number" and math.abs(x) < math.huge and math.abs(y) < math.huge
 end
 local function Positions()
     if type(ns.db.windowPos) ~= "table" then ns.db.windowPos = {} end

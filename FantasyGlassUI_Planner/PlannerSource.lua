@@ -17,7 +17,7 @@ local format = string.format
 local waiting = false
 
 -- Run f; true plus its results, or false.
-local function Try(f, ...) return pcall(f, ...) end
+local Try = pcall
 
 local function Import(name)
     local L = _G.QuestieLoader

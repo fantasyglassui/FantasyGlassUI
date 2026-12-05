@@ -142,7 +142,7 @@ test('safe boolean preserves false but rejects numeric and string substitutes',f
     local f={GetValue=function()return false end};eq(ns.SafeBool(f,'GetValue'),false);f.GetValue=function()return 0 end;eq(ns.SafeBool(f,'GetValue'),nil);f.GetValue=function()return 'true'end;eq(ns.SafeBool(f,'GetValue'),nil)
 end)
 -- Shared UI and public Starcut API, no actual protected mutation.
-ns=nsnew();loadmod(ns,'NextRuntime');R=ns.nextRuntime;excerpt(ns,'Lists','function ns.WindowDimension','-- A corner to drag')
+ns=nsnew();loadmod(ns,'NextRuntime');R=ns.nextRuntime;excerpt(ns,'ClientValues','function ns.LayoutNumber','-- Common object-kind check');excerpt(ns,'Lists','function ns.WindowDimension','-- A corner to drag')
 local function widget()return {IsForbidden=function()return false end,IsProtected=function()return false end,SetSize=function(self,w,h)self.w=w;self.h=h end,CreateTexture=noop,GetRegions=noop}end
 test('saved size is not applied during combat',function()ns.root.listSize={test={800,600}};local w=widget();combat=true;assert(not ns:KeepSize(w,'test',100,100));eq(w.w,nil);combat=false;assert(ns:KeepSize(w,'test',100,100));eq(w.w,800)end)
 test('saved size is not applied to protected frame',function()local w=widget();w.IsProtected=function()return true end;assert(not ns:KeepSize(w,'test',100,100));eq(w.w,nil)end)

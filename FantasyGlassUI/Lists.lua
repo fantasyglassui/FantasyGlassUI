@@ -447,7 +447,7 @@ function ns:KeepPlace(w, key)
         self:StopMovingOrSizing()
         if R and R.inCombat() then return end
         if ns.SnapWindowNow then pcall(ns.SnapWindowNow, ns, self) end
-        local point, _, rel, x, y = self:GetPoint()
+        local point, _, rel, x, y = ns.SafePoint(self)
         if ns:IsSecret(point) or ns:IsSecret(rel) then return end
         x, y = savedOffset(x), savedOffset(y)
         if type(ns.root) == "table" and validAnchor[point] and (rel == nil or validAnchor[rel]) and x and y then
@@ -455,10 +455,12 @@ function ns:KeepPlace(w, key)
             ns.root.listPos[key] = { point, rel or point, math.floor((x or 0) + 0.5), math.floor((y or 0) + 0.5) }
         end
     end)
-    local saved = type(ns.root) == "table" and type(ns.root.listPos) == "table" and ns.root.listPos[key]
     local R = ns.nextRuntime
+    local saved
+    if R then saved = R.field(R.field(ns.root, "listPos"), key)
+    elseif type(ns.root) == "table" and type(ns.root.listPos) == "table" then saved = ns.root.listPos[key] end
     if R and not R.frameWritable(w) then return end
-    if type(saved) == "table" and not ns:IsSecret(saved[1]) and not ns:IsSecret(saved[2]) and validAnchor[saved[1]] and (saved[2] == nil or validAnchor[saved[2]]) then
+    if not ns:IsSecret(saved) and type(saved) == "table" and not ns:IsSecret(saved[1]) and not ns:IsSecret(saved[2]) and validAnchor[saved[1]] and (saved[2] == nil or validAnchor[saved[2]]) then
         local x, y = savedOffset(saved[3]), savedOffset(saved[4])
         if x and y then
             w:ClearAllPoints()
@@ -470,10 +472,7 @@ end
 -- A window's size, kept like its place: the size saved under `key` is put back (never below the
 -- smallest that still fits, `minW` x `minH`). Returns the size it set, or nil when none was kept.
 function ns.WindowDimension(value, low, high, fallback)
-    if ns:IsSecret(value) then return fallback end
-    local n = tonumber(value)
-    if not n or n ~= n or n == math.huge or n == -math.huge then return fallback end
-    return math.max(low, math.min(high, n))
+    return ns.LayoutNumber(value, low, high, fallback)
 end
 function ns:KeepSize(w, key, minW, minH, maxW, maxH)
     if type(w) ~= "table" or not w.SetSize then return end

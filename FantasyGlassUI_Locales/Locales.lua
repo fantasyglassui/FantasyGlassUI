@@ -49374,10 +49374,22 @@ ns.locales.zhCN["Saved data: %d old daily records summarized by week before savi
 
 -- Audited three-form Russian count labels. Other sentences keep their established translations.
 ns.pluralRussian = {
+    ["%d player"] = { "%d игрок", "%d игрока", "%d игроков" },
+    ["%d quest"] = { "%d задание", "%d задания", "%d заданий" },
+    ["%d run"] = { "%d забег", "%d забега", "%d забегов" },
+    ["%d time"] = { "%d раз", "%d раза", "%d раз" },
     ["%d letter"] = { "%d письмо", "%d письма", "%d писем" },
     ["%d day"] = { "%d день", "%d дня", "%d дней" },
     ["%d step"] = { "%d шаг", "%d шага", "%d шагов" },
     ["%d boss"] = { "%d босс", "%d босса", "%d боссов" },
+    ["%d kill"] = { "%d убийство", "%d убийства", "%d убийств" },
+    ["%d death"] = { "%d смерть", "%d смерти", "%d смертей" },
+    ["%d wipe"] = { "%d вайп", "%d вайпа", "%d вайпов" },
+    ["%d spot"] = { "%d место", "%d места", "%d мест" },
+    ["%d piece of loot"] = { "%d предмет добычи", "%d предмета добычи", "%d предметов добычи" },
+    ["%d piece missing"] = { "Не хватает %d предмета", "Не хватает %d предметов", "Не хватает %d предметов" },
+    ["%d talent point to spend"] = { "%d очко таланта для распределения", "%d очка таланта для распределения", "%d очков таланта для распределения" },
+    ["%d letter emptied"] = { "Обработано %d письмо", "Обработано %d письма", "Обработано %d писем" },
 }
 
 -- 14.6 candidate release note
@@ -49389,3 +49401,25 @@ ns.locales.ptBR["Improved timer reliability, plugin cleanup, and interface safet
 ns.locales.itIT["Improved timer reliability, plugin cleanup, and interface safety. Your existing settings and themes are preserved."] = "Migliorata l’affidabilità dei timer, la pulizia delle estensioni e la sicurezza dell’interfaccia. Le impostazioni e i temi esistenti sono conservati."
 ns.locales.koKR["Improved timer reliability, plugin cleanup, and interface safety. Your existing settings and themes are preserved."] = "타이머 안정성, 플러그인 정리 및 인터페이스 안전성이 향상되었습니다. 기존 설정과 테마는 유지됩니다."
 ns.locales.zhCN["Improved timer reliability, plugin cleanup, and interface safety. Your existing settings and themes are preserved."] = "改进了计时器可靠性、插件资源清理和界面安全性。现有设置和主题将保留。"
+
+-- Mail collection count labels. Regional aliases retain their existing locale tables.
+ns.locales.deDE["%d letter emptied"] = "%d Brief geleert"
+ns.locales.deDE["%d letters emptied"] = "%d Briefe geleert"
+ns.locales.frFR["%d letter emptied"] = "%d lettre vidée"
+ns.locales.frFR["%d letters emptied"] = "%d lettres vidées"
+ns.locales.esES["%d letter emptied"] = "%d carta vaciada"
+ns.locales.esES["%d letters emptied"] = "%d cartas vaciadas"
+ns.locales.esMX["%d letter emptied"] = "%d carta vaciada"
+ns.locales.esMX["%d letters emptied"] = "%d cartas vaciadas"
+ns.locales.ruRU["%d letter emptied"] = "Обработано %d письмо"
+ns.locales.ruRU["%d letters emptied"] = "Обработано %d писем"
+ns.locales.ptBR["%d letter emptied"] = "%d carta esvaziada"
+ns.locales.ptBR["%d letters emptied"] = "%d cartas esvaziadas"
+ns.locales.ptPT["%d letter emptied"] = "%d carta esvaziada"
+ns.locales.ptPT["%d letters emptied"] = "%d cartas esvaziadas"
+ns.locales.itIT["%d letter emptied"] = "%d lettera svuotata"
+ns.locales.itIT["%d letters emptied"] = "%d lettere svuotate"
+ns.locales.koKR["%d letter emptied"] = "편지 %d통 비움"
+ns.locales.koKR["%d letters emptied"] = "편지 %d통 비움"
+ns.locales.zhCN["%d letter emptied"] = "已清空 %d 封邮件"
+ns.locales.zhCN["%d letters emptied"] = "已清空 %d 封邮件"

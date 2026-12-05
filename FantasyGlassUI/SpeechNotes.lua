@@ -61,7 +61,8 @@ local function Now()
     local ok, t = pcall(GetTime)
     return (ok and type(t) == "number" and not ns:IsSecret(t)) and t or 0
 end
-local function Short(name) return (name:gsub("%-.*$", "")) end
+function ns.SpeechShortName(name) return (name:gsub("%-.*$", "")) end
+local Short = ns.SpeechShortName
 
 ------------------------------------------------------------------------------------------
 -- The game's sentences ("%s rolls %d (%d-%d)", "%1$s won: %2$s") as patterns, in any language.

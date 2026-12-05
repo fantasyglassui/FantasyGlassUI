@@ -575,12 +575,25 @@ function ns.GameBankBuyButton()
     return nil
 end
 local pointer, pointerUntil, tabsBefore
-local function PointerHide() if pointer then pointer:Hide(); pointer:ClearAllPoints() end end
+local startPointerPoll, stopPointerPoll
+local function PointerHide()
+    if stopPointerPoll then stopPointerPoll() end
+    pointerUntil, tabsBefore = nil, nil
+    if pointer then
+        if pointer.anim then pcall(pointer.anim.Stop, pointer.anim) end
+        pointer:Hide(); pointer:ClearAllPoints()
+    end
+end
+local function PointerPoll()
+    if not (pointer and pointer:IsShown()) or not ns.GameBankBuyButton() or GetTime() > (pointerUntil or 0) then PointerHide() end
+end
 function ns:BankPointAtPurchase(count)
     if InCombatLockdown() then return false end                 -- (14.5 polish: never anchored to the game's button in a fight)
-    tabsBefore = count
     local target = ns.GameBankBuyButton()
-    if not target then return false end
+    if not target then PointerHide(); return false end
+    if not startPointerPoll then startPointerPoll, stopPointerPoll = ns:ScopedEvery(0.5, "Bank tab pointer", PointerPoll) end
+    if not startPointerPoll() then PointerHide(); return false end
+    tabsBefore = count
     if not pointer then
         pointer = CreateFrame("Frame", nil, UIParent, ns.template)
         pointer:SetFrameStrata("FULLSCREEN_DIALOG")
@@ -630,11 +643,6 @@ do
             ns:Print("Bank tab %d bought. Drop a bag onto it in the bank window's row of tabs.", now)
         end
     end))
-    ns:Every(0.5, "Bank tab pointer", function()
-        if not (pointer and pointer:IsShown()) then return end
-        local target = ns.GameBankBuyButton()
-        if not target or GetTime() > (pointerUntil or 0) then PointerHide() end
-    end)
 end
 
 -- "Sell junk" after a look at the list, once a vendor visit (153) -----------------------------------------
@@ -890,18 +898,15 @@ ns:NewModule("mailTools", function()
     local button = _G.OpenAllMail
     if type(button) ~= "table" or not ns:Usable(button) or not button.HookScript then return end
     local watching, moneyBefore, before, quietFor = false, 0, nil, 0
+    local startPoll, stopPoll
     local function Finish()
         watching = false
+        stopPoll()
         local after, names = ns.BagCounts()
         local line = ns.MailCollectSummary(moneyBefore, GetMoney(), before, after, names)
         if line then ns:PrintRaw(ns:Tr("Collected from the mail:") .. " " .. line) end
     end
-    button:HookScript("OnClick", function()
-        if watching then return end
-        watching, moneyBefore, quietFor = true, GetMoney(), 0
-        before = ns.BagCounts()
-    end)
-    ns:Every(0.5, "Mail collect summary", function()
+    startPoll, stopPoll = ns:ScopedEvery(0.5, "Mail collect summary", function()
         if not watching then return end
         local mail = _G.MailFrame
         local open = type(mail) == "table" and mail.IsShown and mail:IsShown()
@@ -915,6 +920,13 @@ ns:NewModule("mailTools", function()
             quietFor = 0
         end
     end)
+    button:HookScript("OnClick", ns:Guard("Mail collect start", function()
+        if watching then return end
+        local money, counts = GetMoney(), ns.BagCounts()
+        if not Num(money) then return end
+        if not startPoll() then return end
+        watching, moneyBefore, before, quietFor = true, money, counts, 0
+    end))
 end)
 
 -- What your mail rules would send, in the "Send by my rules" button's tooltip (146) -----------------------

@@ -6,12 +6,12 @@ local Secret = function(v) return ns:IsSecret(v) end
 ns.PLATE_DEFAULT = { nameSize = 10, nameShow = true, healthPos = "CENTER", healthSize = 9, castHeight = 8, castTextSize = 8,
                      auraSize = 18, auraMax = 5, auraMine = true, threat = true, threatEdge = true, highlight = true, questMarks = true }
 function ns.PlateDesign()
-    local d = type(ns.db and ns.db.plateDesign) == "table" and ns.db.plateDesign or {}
+    local d = type(ns.db and ns.db.plateDesign) == "table" and not Secret(ns.db.plateDesign) and ns.db.plateDesign or {}
     local out = {}
     for k, v in pairs(ns.PLATE_DEFAULT) do
         if d[k] == nil then out[k] = v else out[k] = d[k] end
     end
-    local function clamp(k, lo, hi) out[k] = math.max(lo, math.min(hi, tonumber(out[k]) or ns.PLATE_DEFAULT[k])) end
+    local function clamp(k, lo, hi) out[k] = ns.LayoutNumber(out[k], lo, hi, ns.PLATE_DEFAULT[k], k == "auraMax") end
     clamp("nameSize", 6, 18); clamp("healthSize", 6, 18); clamp("castHeight", 4, 20); clamp("castTextSize", 6, 14)
     clamp("auraSize", 10, 32); clamp("auraMax", 0, 8)
     return out
@@ -21,7 +21,7 @@ end
 --   the debuffs over the name;
 --   at the bar's left, the level first, then the quest marks further out.
 function ns.PlateNameGap()
-    return 3 + math.max(0, math.min(8, tonumber(ns.db and ns.db.targetOutline) or 0))
+    return 3 + ns.LayoutNumber(ns.db and ns.db.targetOutline, 0, 8, 0)
 end
 function ns.PlateAuraLift()
     local pd = ns.PlateDesign()
@@ -97,9 +97,7 @@ ns:NewModule("nameplates", function()
     local function Usable(frame)
         return type(frame) == "table" and not (frame.IsForbidden and frame:IsForbidden())
     end
-    local function IsTexture(o)
-        return type(o) == "table" and o.GetObjectType and o:GetObjectType() == "Texture"
-    end
+    local IsTexture = ns.IsTextureObject
 
     -- "This is your target": the game marks it with a thick yellow box around the health bar and
     -- another around the level badge (both called selectedBorder). Those are hidden; the game still

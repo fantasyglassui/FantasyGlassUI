@@ -38,9 +38,7 @@ ns:NewModule("characterWindow", function()
     local EDGE_LAYERS = { BORDER = true, OVERLAY = true }
     local slots = {}
 
-    local function IsTexture(o)
-        return type(o) == "table" and o.GetObjectType and o:GetObjectType() == "Texture"
-    end
+    local IsTexture = ns.IsTextureObject
     local function Alpha0(o)
         if type(o) == "table" and o.SetAlpha then o:SetAlpha(0) end
     end

@@ -47,6 +47,7 @@ function X.RegisterPlugin(id, version, options)
         active = true,
         dependencies = dependencies,
         handles = {},
+        pending = 0,
         keys = {},
         credits = 64,
         refill = R.now(),
@@ -54,17 +55,19 @@ function X.RegisterPlugin(id, version, options)
     plugins[id] = p
     local h = {}
     local function reserve(key)
-        if not p.active or not valid(key) or p.keys[key] or #p.handles >= 32 then return nil end
+        if not p.active or not valid(key) or p.keys[key] or #p.handles + p.pending >= 32 then return nil end
         local now = R.now()
         p.credits = math.min(64, p.credits + math.max(0, now - p.refill) * 8)
         p.refill = now
         if p.credits < 1 then return nil end
         p.credits = p.credits - 1
         p.keys[key] = true
+        p.pending = p.pending + 1
         return "plugin:" .. id .. ":" .. key
     end
     local function own(key, cancel)
-        if not cancel then
+        p.pending = p.pending - 1
+        if type(cancel) ~= "function" then
             p.keys[key] = nil
             return nil, "registration failed"
         end
@@ -76,7 +79,7 @@ function X.RegisterPlugin(id, version, options)
             entry.canceling = true
             local ok, removed = pcall(f)
             entry.canceling = nil
-            if not ok or removed == false then return false end
+            if not ok or not R.readable(removed) or removed == false then return false end
             entry.cancel = nil
             p.keys[key] = nil
             for i, v in ipairs(p.handles) do
@@ -113,7 +116,8 @@ function X.RegisterPlugin(id, version, options)
         local full = reserve(k)
         if not full then return nil, "invalid key or quota" end
         local ok, cancel, why = pcall(ns.commandRegistry.registerPlugin, id, name, function(...) if p.active then return fn(...) end; return false end, help)
-        if not ok or not cancel then
+        if not ok or not R.readable(cancel) or type(cancel) ~= "function" then
+            p.pending = p.pending - 1
             p.keys[k] = nil
             return nil, R.string(why) or "registration failed"
         end
@@ -123,7 +127,7 @@ function X.RegisterPlugin(id, version, options)
         if p.active and valid(key) and p.keys[key] then return R.reset("plugin:" .. id .. ":" .. key) end
     end
     function h.Dispose()
-        if plugins[id] ~= p or p.disposing then return false end
+        if plugins[id] ~= p or p.disposing or p.pending > 0 then return false end
         for _, entry in ipairs(p.handles) do if entry.canceling then return false end end
         for _, other in pairs(plugins) do
             if other ~= p then
@@ -138,7 +142,7 @@ function X.RegisterPlugin(id, version, options)
             local entry = p.handles[i]
             if entry.cancel then
                 local ok, removed = pcall(entry.cancel)
-                if ok and removed ~= false then
+                if ok and R.readable(removed) and removed ~= false then
                     entry.cancel = nil
                     p.keys[entry.key] = nil
                 else

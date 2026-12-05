@@ -1023,7 +1023,7 @@ local function NewWindow(cfg)
 
     -- The slot under the mouse can change without the mouse moving (the bags re-sort after an item is
     -- used up, a fight ends), so look a few times a second rather than only when the mouse enters.
-    ns:Every(0.15, cfg.name .. " use button", function()
+    local startUsePoll, stopUsePoll = ns:ScopedEvery(0.15, cfg.name .. " use button", function()
         if not overlay or InCombatLockdown() or not win:IsShown() then return end
         local ok, list = pcall(GetMouseFoci)
         local focus = ok and type(list) == "table" and list[1] or nil
@@ -1036,8 +1036,12 @@ local function NewWindow(cfg)
         end
     end)
 
-    win:SetScript("OnShow", function() if cfg.onShow then cfg.onShow() end end)
+    win:SetScript("OnShow", function()
+        startUsePoll()
+        if cfg.onShow then cfg.onShow() end
+    end)
     win:SetScript("OnHide", function()
+        stopUsePoll()
         if picker then picker:Hide() end
         LetGo()
         if cfg.onHide then cfg.onHide() end
@@ -1152,7 +1156,7 @@ ns:NewModule("bagWindow", function()
     local blizz = { _G.ContainerFrameCombinedBags }
     for i = 1, 6 do blizz[#blizz + 1] = _G["ContainerFrame" .. i] end
     for _, f in pairs(blizz) do ns:Silence(f) end
-end)
+end, nil, { "storage" })
 
 ns:NewModule("bankWindow", function()
     if not HaveAPI() then return end

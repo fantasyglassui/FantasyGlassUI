@@ -17,15 +17,7 @@ ns.PLANNER_INN_PLAY = 3600              -- seconds of play before an inn is sugg
 ns.PLANNER_INN_SECONDS = 120            -- an inn this close (seconds of travel)
 ns.PLANNER_INN_SHOWN = 600              -- the inn line stays on the panel this long
 
-local function Num(v) if type(v) == "number" and not ns:IsSecret(v) then return v end end
-local function Clean(s)
-    if type(s) ~= "string" or ns:IsSecret(s) then return nil end
-    s = ns.Trim((s:gsub("[|@\r\n]", " ")))
-    return s ~= "" and s or nil
-end
-local function On(setting)
-    return ns.db and ns.db[setting] ~= false
-end
+local Num, Clean, On = ns.PlannerReadNumber, ns.PlannerCleanText, ns.PlannerSettingOn
 
 -- (The best reward, ns.PlannerBestChoice and its mark at a hand-in, and the session start, ns.plannerSessionStart:
 -- in the main add-on, PlannerRecorders.lua.)

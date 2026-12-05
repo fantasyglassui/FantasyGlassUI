@@ -294,3 +294,13 @@ Every 13.x call works as before, and `FG.version` is still 1.
 ### Platinum 14.6 contracts
 
 `Extensions.Contract()` returns independent version and lifecycle metadata. API version 1 remains supported; no legacy API removals or new deprecations are introduced. Dispose dependents before providers; owned resources are canceled in reverse registration order and failed cleanup can be retried. Reentrant disposal is refused. `Commands.LegacyAudit()` returns sorted independent lists of routed, documented and undocumented literal legacy table handlers. An undocumented handler is a review candidate, not evidence that it is unused.
+
+### Starcut deferred request recovery (14.6.0)
+
+A deferred Starcut request returns `true` only after the bounded listener is ready and the request is queued. A registration or script-installation failure returns `false` without retaining the rejected request; the next request may retry. No new public API version is required. A successful enqueue is not a guarantee that a later styling mutation will succeed (the frame may become forbidden or unavailable).
+
+### Developer validation notes (14.6)
+
+`Commands.LegacyAudit()` also returns an `invalid` list for registered string handler names that do not match canonical registry word syntax. These are reported rather than removed; legacy dispatch keeps its previous grammar. `Extensions.RegisterPlugin` registration methods require a callable cancellation handle from the underlying runtime; a rejected registration does not reserve the key. The public API and extension version remain 1.
+
+Engineering continuation: `Extensions` rejects disposal while a registration is in progress; pending registrations count toward the existing 32-handle quota. Unreadable cancellation results retain the owned handle for retry. `Commands.LegacyAudit()` adds `invalidHandlers` (non-callable string-keyed entries) and `reservedOverlaps` (legacy keys overlapping reserved/canonical roots; intentional aliases can appear). Existing fields and version 1 remain unchanged.

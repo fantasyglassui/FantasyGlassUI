@@ -16,7 +16,7 @@ local function compact()
         end
     end
     for i = #jobs, n + 1, -1 do jobs[i] = nil end
-    if n == 0 then driver:SetScript("OnUpdate", nil) end
+    if n == 0 then pcall(driver.SetScript, driver, "OnUpdate", nil) end
 end
 local function tick(_, elapsed)
     if ticking or type(elapsed) ~= "number" or elapsed < 0 or elapsed ~= elapsed or elapsed == math.huge then return end
@@ -39,13 +39,18 @@ local function tick(_, elapsed)
     ticking = false
     if needsCompact then compact() end
 end
-function ns:Every(seconds, label, fn)
+local function register(self, seconds, label, fn, guarded)
     -- 0 means every frame; callers that ignore the new cancel handle are unchanged.
     assert(type(seconds) == "number" and seconds >= 0 and seconds < math.huge and type(fn) == "function", "invalid periodic callback")
-    local j = { every = seconds, due = clock + seconds, fn = ns:Guard(label, fn), active = true }
+    local j = { every = seconds, due = clock + seconds, fn = guarded and fn or self:Guard(label, fn), active = true }
+    -- Arm the driver before publishing the first job. A registration failure is
+    -- retryable and does not leave an invisible job occupying the scheduler.
+    if #jobs == 0 then
+        local ok, accepted = pcall(driver.SetScript, driver, "OnUpdate", tick)
+        if not ok or (ns.IsSecret and ns:IsSecret(accepted)) or accepted == false then error("periodic driver unavailable") end
+    end
     jobs[#jobs + 1] = j
     if j.due < nextDue then nextDue = j.due end
-    if #jobs == 1 then driver:SetScript("OnUpdate", tick) end
     local function cancel()
         if not j.active then return false end
         j.active = false
@@ -53,11 +58,76 @@ function ns:Every(seconds, label, fn)
         if not ticking then compact() end
         return true
     end
-    if ns.TrackStartupResource then ns:TrackStartupResource(function() if j.active then cancel() end; return true end) end
+    if not guarded and ns.TrackStartupResource then ns:TrackStartupResource(function() if j.active then cancel() end; return true end) end
+    return cancel, function() return j.active end
+end
+function ns:Every(seconds, label, fn)
+    local cancel = register(self, seconds, label, fn, false)
     return cancel
 end
 function ns.LegacyTimerCount()
     local n = 0
     for _, j in ipairs(jobs) do if j.active then n = n + 1 end end
     return n
+end
+
+-- Explicit lifetime for addon-owned windows and temporary operations.
+-- Capture the feature owner while constructing the controller, not on a later UI event.
+function ns:ScopedEvery(seconds, label, fn)
+    local guarded = self:Guard(label, fn)
+    local owner, cancel, active = self.startingModule, nil, nil
+    local function stop()
+        if not cancel then return false end
+        local release = cancel
+        local ok, removed = pcall(release)
+        if not ok then return false end
+        cancel, active = nil, nil
+        return removed ~= false
+    end
+    local function start()
+        if cancel and active and active() then return true end
+        cancel, active = nil, nil
+        if owner and self.featureStopped and self.featureStopped[owner] then return false end
+        local ok, release, isActive = pcall(register, self, seconds, label, guarded, true)
+        if not ok or type(release) ~= "function" then return false end
+        cancel, active = release, isActive
+        return true
+    end
+    if self.TrackStartupResource then self:TrackStartupResource(function()
+        if not cancel or (active and not active()) then return true end
+        return stop()
+    end) end
+    return start, stop
+end
+
+-- Only use on already-created, usable windows. If a hook cannot be installed,
+-- preserve the previous polling path rather than silently losing the feature.
+function ns:VisibleEvery(frame, seconds, label, fn, onHide)
+    local enabled, alive = false, true
+    local start, stop = self:ScopedEvery(seconds, label, fn)
+    local function hidden()
+        if not enabled or not alive then return end
+        stop()
+        if onHide then onHide() end
+    end
+    local function shown()
+        if enabled and alive then start() end
+    end
+    local function hook(event, callback)
+        local ok, result = pcall(frame.HookScript, frame, event, self:Guard(label .. " " .. event, callback))
+        return ok and not (self.IsSecret and self:IsSecret(result)) and result ~= false
+    end
+    if type(frame) == "table" and type(frame.HookScript) == "function" and self.SafeBool
+        and hook("OnHide", hidden) and hook("OnShow", shown) then
+        enabled = true
+        local initial = self.SafeBool(frame, "IsShown")
+        if initial == nil or (initial == true and not start()) then enabled = false end
+        if enabled then
+            if self.TrackStartupResource then self:TrackStartupResource(function() alive = false; stop(); return true end) end
+            return true
+        end
+    end
+    alive = false
+    self:Every(seconds, label, fn)
+    return false
 end

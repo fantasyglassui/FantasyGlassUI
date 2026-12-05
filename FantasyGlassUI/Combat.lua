@@ -165,7 +165,7 @@ ns:NewModule("cooldowns", function()
         end
     end)
     ns:RegisterMovable(holder, "cooldowns", "Cooldown tracker")
-end)
+end, nil, { "cooldownPulse" })
 
 ------------------------------------------------------------------------------------------
 -- Buff alerts: when one of the buffs you listed is on you, its icon pops up near the middle of the screen.

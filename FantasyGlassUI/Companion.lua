@@ -157,8 +157,9 @@ end
 -- screen's, so thin rims stay sharp. Switching it off puts back the scale the game had.
 ------------------------------------------------------------------------------------------
 function ns.PixelScale(screenHeight)
+    if ns:IsSecret(screenHeight) then return nil end
     screenHeight = tonumber(screenHeight)
-    if not screenHeight or screenHeight <= 0 then return nil end
+    if not screenHeight or not (screenHeight > 0 and screenHeight < math.huge) then return nil end
     return 768 / screenHeight
 end
 -- /fgui textsize 120, /fgui uisize 90: a size in percent, kept in range. Alone: says the size now.

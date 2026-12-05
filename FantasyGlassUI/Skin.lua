@@ -52,12 +52,16 @@ ns.L = setmetatable({}, { __index = function(_, key) return key end })
 -- The translated text for a count: the first form for exactly one, the second for any other number.
 function ns:TrN(n, one, many)
     if ns:IsSecret(n) or type(n) ~= "number" or n ~= n or math.abs(n) == math.huge then return ns:Tr(many) end
-    if ns.activeLocale == "ruRU" and n >= 0 and n == math.floor(n) and ns.pluralRussian and ns.pluralRussian[one] then
+    if type(one) == "string" and not ns:IsSecret(one) and ns.activeLocale == "ruRU" and n >= 0 and n == math.floor(n) and ns.pluralRussian and ns.pluralRussian[one] then
         local forms = ns.pluralRussian[one]
         local last, tens = n % 10, n % 100
         local key = last == 1 and tens ~= 11 and 1 or (last >= 2 and last <= 4 and (tens < 12 or tens > 14) and 2 or 3)
-        return forms[key]
+        if type(forms[key]) == "string" then return forms[key] end
     end
+    -- French noun-only counts use singular for zero. Leave wording-specific
+    -- sentences (e.g. "once") on the existing rule.
+    if ns.activeLocale == "frFR" and n == 0 and type(one) == "string" and one:match("^%%d [%a ]+$")
+        and type(many) == "string" and many:match("^%%d [%a ]+$") then return ns:Tr(one) end
     return ns:Tr(n == 1 and one or many)
 end
 function ns:Tr(text)
@@ -1409,9 +1413,7 @@ local TAB_PARTS = { "Left", "Middle", "Right", "LeftActive", "MiddleActive", "Ri
                     "LeftHighlight", "MiddleHighlight", "RightHighlight", "LeftDisabled", "MiddleDisabled", "RightDisabled",
                     "SquareBackground", "SquareBackgroundActive", "SquareBackgroundActiveGlow" }
 local tabs = setmetatable({}, { __mode = "k" })     -- restyled panel tabs, so the selected one can be marked
-local function IsTexture(o)
-    return type(o) == "table" and o.GetObjectType and o:GetObjectType() == "Texture"
-end
+local IsTexture = ns.IsTextureObject
 local function PaintControl(f, role, inset)
     if f.suiControl then return end
     f.suiControl = true

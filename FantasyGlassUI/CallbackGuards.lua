@@ -1,4 +1,5 @@
 local _, ns = ...
+local pcall, xpcall, type, math = pcall, xpcall, type, math
 
 -- One error disables the wrapped function (prints once) instead of spamming.
 -- (13.5) While Keep crash reports is on (Crashes.lua), Safe and Guard call through xpcall instead, so
@@ -66,6 +67,58 @@ function ns:FinishFeatureStartup()
     end
     startupGroups, startupDeps, startupOrder = {}, {}, {}
     return removed
+end
+-- Inspect the actual registered graph without starting a module or changing settings.
+-- The startup loop intentionally uses TOC order; a dependency must already have a provider.
+function ns:ModuleDependencyAudit()
+    local first, groups, edges, issues, optionalEdges = {}, {}, {}, {}, {}
+    for i, m in ipairs(self.modules or {}) do
+        if type(m.key) == "string" and type(m.fn) == "function" then
+            first[m.key] = first[m.key] or i
+            groups[m.key] = (groups[m.key] or 0) + 1
+        else
+            issues[#issues + 1] = "invalid initializer at " .. i
+        end
+    end
+    for i, m in ipairs(self.modules or {}) do
+        if type(m.key) == "string" then
+            local seen = {}
+            for _, dep in ipairs(m.requires or {}) do
+                if type(dep) ~= "string" or dep == m.key or seen[dep] then
+                    issues[#issues + 1] = m.key .. ": invalid dependency"
+                else
+                    seen[dep] = true
+                    edges[#edges + 1] = { consumer = m.key, provider = dep, initializer = i }
+                    if not first[dep] then issues[#issues + 1] = m.key .. ": missing " .. dep
+                    elseif first[dep] >= i then issues[#issues + 1] = m.key .. ": provider not initialized before consumer: " .. dep end
+                end
+            end
+            for _, dep in ipairs(m.optional or {}) do
+                if type(dep) ~= "string" or dep == m.key or seen[dep] then
+                    issues[#issues + 1] = m.key .. ": invalid optional dependency"
+                else
+                    seen[dep] = true
+                    optionalEdges[#optionalEdges + 1] = { consumer = m.key, provider = dep, initializer = i }
+                    if not first[dep] then issues[#issues + 1] = m.key .. ": unknown optional provider " .. dep end
+                end
+            end
+        end
+    end
+    -- Detect cycles between groups even when a provider has multiple initializers.
+    local graph, visiting, done = {}, {}, {}
+    for _, edge in ipairs(edges) do
+        local g = graph[edge.consumer] or {}; graph[edge.consumer] = g; g[edge.provider] = true
+    end
+    local function visit(key)
+        if visiting[key] then issues[#issues + 1] = "dependency cycle: " .. key; return end
+        if done[key] then return end
+        visiting[key] = true
+        for dep in pairs(graph[key] or {}) do visit(dep) end
+        visiting[key], done[key] = nil, true
+    end
+    for key in pairs(groups) do visit(key) end
+    table.sort(issues)
+    return { groups = groups, edges = edges, optional = optionalEdges, issues = issues }
 end
 function ns:StartFeature(m)
     if startup then return false, "nested startup" end
@@ -135,23 +188,27 @@ local function CrashHandler(err)
     ns.crashStack = nil
     return err
 end
-function ns.DiagnosticClock(fn, ...)
-    if type(fn) ~= "function" then return nil end
-    local ok, value = pcall(fn, ...)
-    if not ok or type(value) ~= "number" then return nil end
-    if ns.IsSecret then
-        local readable, hidden = pcall(ns.IsSecret, ns, value)
-        if not readable or hidden ~= false then return nil end
-    end
+-- One protected boundary covers the read, secret check and arithmetic.
+local function ReadDiagnosticClock(fn, ...)
+    local value = fn(...)
+    if type(value) ~= "number" or (ns.IsSecret and ns:IsSecret(value) ~= false) then return nil end
     if value == value and value >= 0 and value < math.huge then return value end
 end
+function ns.DiagnosticClock(fn, ...)
+    if type(fn) ~= "function" then return nil end
+    local ok, value = pcall(ReadDiagnosticClock, fn, ...)
+    if ok then return value end
+end
 local function PerfStart()
-    if ns.perfOn and type(ns.PerfAdd) == "function" then return ns.DiagnosticClock(debugprofilestop) end
+    if type(ns.PerfAdd) == "function" and type(debugprofilestop) == "function" then
+        local ok, value = pcall(ReadDiagnosticClock, debugprofilestop)
+        if ok then return value end
+    end
 end
 local function PerfEnd(label, start)
     if not start then return end
-    local finish = ns.DiagnosticClock(debugprofilestop)
-    if finish and finish >= start then pcall(ns.PerfAdd, ns, label, finish - start) end
+    local ok, finish = pcall(ReadDiagnosticClock, debugprofilestop)
+    if ok and finish and finish >= start then pcall(ns.PerfAdd, ns, label, finish - start) end
 end
 local function Told(label, err, off)
     if ns.FriendlyError then

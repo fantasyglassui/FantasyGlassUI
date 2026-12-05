@@ -34,14 +34,14 @@ local HOME = {
 -- A bar's own layout: what it has saved, filled in from the defaults and kept in bounds.
 function ns.EngineSettings(saved)
     local d = ns.ENGINE_DEFAULT
-    saved = type(saved) == "table" and saved or {}
-    local function n(v, lo, hi, def) v = tonumber(v) or def; return math.max(lo, math.min(hi, math.floor(v + 0.5))) end
+    saved = type(saved) == "table" and not ns:IsSecret(saved) and saved or {}
+    local function n(v, lo, hi, def) return ns.LayoutNumber(v, lo, hi, def, true) end
     local out = {
         buttons = n(saved.buttons, 1, 12, d.buttons),
         rows = n(saved.rows, 1, 12, d.rows),
         size = n(saved.size, 20, 72, d.size),
         padding = n(saved.padding, 0, 20, d.padding),
-        vertical = (tonumber(saved.vertical) == 1) and 1 or 0,
+        vertical = (not ns:IsSecret(saved.vertical) and tonumber(saved.vertical) == 1) and 1 or 0,
     }
     out.rows = math.min(out.rows, out.buttons)
     return out

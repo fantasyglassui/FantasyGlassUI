@@ -22,7 +22,7 @@ local type, ipairs, tonumber, pcall = type, ipairs, tonumber, pcall
 
 local function DB() return type(ns.db) == "table" and ns.db or {} end
 local function Plain(v) return type(v) == "string" and not ns:IsSecret(v) and v ~= "" end
-local function Short(name) return (name:gsub("%-.*$", "")) end
+local Short = ns.SpeechShortName
 local function NameOf(unit)
     if type(UnitName) ~= "function" then return nil end
     local ok, n = pcall(UnitName, unit)

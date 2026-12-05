@@ -250,8 +250,9 @@ end
 -- own bottom layer, under its lettering; the game's colors and lines stay as they are.
 ------------------------------------------------------------------------------------------
 function ns.RaidPlateSize(w, h)
+    if ns:IsSecret(w) or ns:IsSecret(h) then return nil end
     w, h = tonumber(w), tonumber(h)
-    if not w or not h or w <= 0 or h <= 0 then return nil end
+    if not w or not h or not (w > 0 and w < math.huge and h > 0 and h < math.huge) then return nil end
     return math.floor(w + 40 + 0.5), math.floor(h + 12 + 0.5)
 end
 -- How strong the plate is: none for a hidden line, an empty one or one the game keeps hidden from add-ons.

@@ -142,14 +142,18 @@ function ns.ReadyFlashFor(ms)
     if ns:IsSecret(ms) or type(ms) ~= "number" then return false end
     return ms >= 2000
 end
+local function TextDimensions(w, h)
+    return not ns:IsSecret(w) and not ns:IsSecret(h) and type(w) == "number" and type(h) == "number"
+        and w == w and h == h and w >= 1 and h >= 1 and w < math.huge and h < math.huge
+end
 -- The plate behind a piece of text `w` wide and `h` high: its width and height, or nil for no text.
 function ns.TextPlateSize(w, h)
-    if type(w) ~= "number" or type(h) ~= "number" or w < 1 or h < 1 then return nil end
+    if not TextDimensions(w, h) then return nil end
     return math.ceil(w) + 6, math.ceil(h) + 2
 end
 -- The diamond behind a count: its side (a diamond holds a square of half its width).
 function ns.CountDiamondSize(w, h)
-    if type(w) ~= "number" or type(h) ~= "number" or w < 1 or h < 1 then return nil end
+    if not TextDimensions(w, h) then return nil end
     return math.max(14, math.min(26, math.ceil(math.max(w, h) * 1.5) + 4))
 end
 

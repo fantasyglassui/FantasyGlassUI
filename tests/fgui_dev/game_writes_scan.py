@@ -29,7 +29,8 @@ ROOT = Path(__file__).resolve().parents[2]
 FOLDERS = ('FantasyGlassUI', 'FantasyGlassUI_Options', 'FantasyGlassUI_Planner', 'FantasyGlassUI_Gold')
 HELPER = 'FantasyGlassUI/TaintLedger.lua'
 OWN_GLOBALS = {'FantasyGlassUI', 'FantasyGlassUI_API'}
-HOOK_BASELINE = 231          # direct hooksecurefunc / :HookScript calls before ns:SecureHook (14.5); never raise it lightly
+HOOK_BASELINE = 232          # direct hooksecurefunc / :HookScript calls before ns:SecureHook (14.5); never raise it lightly
+                             # (14.6: +1, the shared VisibleEvery helper in SharedTimers.lua, which hooks OnShow/OnHide once for every window that uses it)
 
 GAME = set(json.load(gzip.open(ROOT / 'tests' / 'forever_api.json.gz'))['globals'])
 TARGET = re.compile(r'^\s*([A-Za-z_]\w*)((?:\s*\.\s*\w+|\s*\[[^\]]*\])*)\s*=(?!=)')

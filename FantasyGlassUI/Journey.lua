@@ -391,7 +391,7 @@ ns:NewModule("rareMemory", function()
         return n
     end
     ns.rareMemoryTest = { Update = Update, pins = pins }
-    ns:Every(0.5, "Rares on the map", function() if map.IsShown and ns.Yes(map:IsShown()) then Update() end end)
+    ns:VisibleEvery(map, 0.5, "Rares on the map", function() if map.IsShown and ns.Yes(map:IsShown()) then Update() end end)
 end)
 
 ------------------------------------------------------------------------------------------

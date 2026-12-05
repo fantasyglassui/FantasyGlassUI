@@ -318,7 +318,7 @@ ns:NewModule("locAlert", function()
     for _, e in ipairs({ "LOSS_OF_CONTROL_ADDED", "LOSS_OF_CONTROL_UPDATE", "PLAYER_ENTERING_WORLD" }) do pcall(ev.RegisterEvent, ev, e) end
     ev:SetScript("OnEvent", ns:Guard("Loss of control", function() Update() end))
     -- while it shows: gone as soon as control is back, and the sample put away after move mode
-    ns:Every(0.1, "Loss of control", function() if f:IsShown() then pcall(Update) end end)    -- (14.5: the time ticks in tenths)
+    ns:VisibleEvery(f, 0.1, "Loss of control", function() if f:IsShown() then pcall(Update) end end)    -- (14.5: the time ticks in tenths)
     local entry = ns:RegisterMovable(f, "lossOfControl", "Loss of control")
     if type(entry) == "table" then entry.offPage = true end        -- (scaled from its own right-click menu in move mode)
 end)

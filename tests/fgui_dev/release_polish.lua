@@ -83,6 +83,7 @@ end end end
 print(string.format('Bubble contrast matrix: %d pale combinations, minimum %.6f',matrix,lowest))
 -- Exact shared sizing and color helpers.
 run(ns,excerpt(core('Lists'),'function ns:ToneHex','local SIGNALS'))
+run(ns,excerpt(core('ClientValues'),'function ns.LayoutNumber','-- Common object-kind check'))
 run(ns,excerpt(core('Lists'),'function ns.WindowDimension','-- A corner to drag'))
 local context={}
 ns.Role=function(_,_,_,obj)if obj==context then return .1,.2,.3 end;return .8,.9,1 end

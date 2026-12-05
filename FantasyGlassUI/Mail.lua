@@ -14,18 +14,19 @@ ns:NewModule("mailTools", function()
     bar:SetFrameStrata("HIGH")
     bar:Hide()
 
-    local running, mode, index, gold, taken = false, nil, 0, 0, 0
+    local running, mode, index, gold, taken, generation = false, nil, 0, 0, 0, 0
 
     local function Finish(reason)
         running = false
+        generation = generation + 1
         local parts = {}
         if gold > 0 then parts[#parts + 1] = ns:Coins(gold) end
-        if taken > 0 then parts[#parts + 1] = format(ns:Tr(taken == 1 and "%d letter emptied" or "%d letters emptied"), taken) end
+        if taken > 0 then parts[#parts + 1] = format(ns:TrN(taken, "%d letter emptied", "%d letters emptied"), taken) end
         ns:PrintRaw(ns:Tr(reason or "Mail done.") .. " " .. (#parts > 0 and table.concat(parts, ", ") .. "." or ns:Tr("Nothing to collect.")))
     end
 
-    local function Step()
-        if not running then return end
+    local function Step(token)
+        if not running or token ~= generation then return end
         if not (mail.IsShown and mail:IsShown()) then return Finish("Mailbox closed.") end
         while index >= 1 do
             local _, _, _, _, money, cod, _, hasItem = GetInboxHeaderInfo(index)
@@ -36,12 +37,12 @@ ns:NewModule("mailTools", function()
                 if money > 0 then
                     gold = gold + money
                     TakeInboxMoney(i)
-                    return ns:After(0.5, Step)
+                    return ns:After(0.5, function() Step(token) end)
                 end
             elseif cod == 0 and (money > 0 or hasItem) then
                 gold, taken = gold + money, taken + 1
                 AutoLootMailItem(i)
-                return ns:After(0.6, Step)
+                return ns:After(0.6, function() Step(token) end)
             end
         end
         Finish()
@@ -50,8 +51,9 @@ ns:NewModule("mailTools", function()
     local function Start(which)
         if running then return end
         running, mode, gold, taken = true, which, 0, 0
+        generation = generation + 1
         index = tonumber(GetInboxNumItems()) or 0        -- last to first, so earlier letters keep their place
-        Step()
+        Step(generation)
     end
 
     local goldBtn = ns:CreateButton(bar, "Collect gold", 110, 22, function() Start("gold") end)
@@ -73,11 +75,11 @@ ns:NewModule("mailTools", function()
         end
     end))
 
-    ns:Every(0.2, "Mail tools", function()
+    ns:VisibleEvery(mail, 0.2, "Mail tools", function()
         local inbox = _G.InboxFrame
         local show = mail.IsShown and mail:IsShown() and (type(inbox) ~= "table" or not inbox.IsShown or inbox:IsShown())
         if show then bar:Show() else bar:Hide() end
-    end)
+    end, function() bar:Hide(); if running then Finish("Mailbox closed.") end end)
 end)
 
 -- Your other characters, beside the mail window while you are writing a letter. Click one and the
@@ -160,7 +162,7 @@ ns:NewModule("mailAlts", function()
     end
     ns.FillMailAlts = Fill
     local wasWriting = false
-    ns:Every(0.2, "Mail: your characters", function()
+    ns:VisibleEvery(mail, 0.2, "Mail: your characters", function()
         local send = _G.SendMailFrame
         local writing = mail.IsShown and mail:IsShown() and type(send) == "table" and send.IsShown and send:IsShown() and true or false
         if writing and not wasWriting then
@@ -169,5 +171,5 @@ ns:NewModule("mailAlts", function()
             panel:Hide()
         end
         wasWriting = writing
-    end)
+    end, function() wasWriting = false; panel:Hide() end)
 end)
