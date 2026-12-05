@@ -221,7 +221,7 @@ def test_readme_current():
 
 
 def test_harness():
-    out = run("smoke.py", os.path.join(ROOT, "FantasyGlassUI"), 2700)   # (14.0: a full run is ~25 min now)
+    out = run("smoke.py", os.path.join(ROOT, "FantasyGlassUI"), 4200)   # (14.6: a full run is ~45 min now; 70 leaves room on slower machines)
     lines = out.splitlines()
     assert any(l.startswith("syntax: all") for l in lines), "a file does not load:\n" + out[-3000:]
     errors = [l for l in lines if l.startswith("errors:")]
@@ -236,7 +236,7 @@ def test_hidden_values():
 
 
 def test_combat_locks():
-    out = run("lockaudit.py", ROOT, 2700)   # (14.0: the larger test set)
+    out = run("lockaudit.py", ROOT, 4200)   # (14.6: the larger test set)
     blocked = [l for l in out.splitlines() if re.match(r"^ +[0-9]+  [A-Za-z_/]+\.lua:[0-9]+", l)]
     assert re.search(r"events the add-on listens for: \d+; handlers replayed in combat: [1-9]\d*", out), "combat audit did not complete:\n" + out[-3000:]
     assert not blocked, "the add-on would be blocked here:\n" + "\n".join(blocked)
