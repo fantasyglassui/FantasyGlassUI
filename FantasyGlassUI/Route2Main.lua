@@ -9,7 +9,7 @@ local _, ns = ...
 ------------------------------------------------------------------------------------------
 local type, tonumber, format, floor, pcall = type, tonumber, string.format, math.floor, pcall
 
-local function Num(v) if type(v) == "number" and not ns:IsSecret(v) then return v end end
+local Num = ns.PlannerReadNumber
 local function Read(f, ...)
     if type(f) ~= "function" then return nil end
     local ok, v = pcall(f, ...)

@@ -21,7 +21,7 @@ function issecretvalue(v) return v==secret end
 local function nsnew()
  return {db={},root={},errors={},NewModule=noop,Every=noop,After=noop,Guard=function(_,_,f)return f end,OnTheme=noop,PlannerHook=noop,GuideRegisterLine=noop,GuideRegisterAction=noop,GuideRegisterCommand=noop,FolderFileDone=noop,PrintRaw=noop,Print=noop,IsSecret=function(_,v)return v==secret end,Tr=function(_,s)return s end,TrN=function(_,n,a,b)return n==1 and a or b end,Trim=function(s)return s:match('^%s*(.-)%s*$')end,Today=function()return 20261204 end,DaysBetween=function(a,b)return b-a end,CharKey=function()return 'A' end}
 end
-local function loadmod(ns,name,folder) _G.FantasyGlassUI=ns; assert(loadfile((folder or 'FantasyGlassUI')..'/'..name..'.lua'))('FantasyGlassUI',ns) end
+local function loadmod(ns,name,folder) if not ns.PlannerReadNumber then local f=assert(io.open('FantasyGlassUI/PlannerRecorders.lua'));local src=f:read('*a');f:close();local a=assert(src:find('function ns.PlannerReadNumber',1,true));local b=assert(src:find('-- Which of the choices',a,true));assert((loadstring or load)('local ns=...\n'..src:sub(a,b-1)))(ns) end; _G.FantasyGlassUI=ns; assert(loadfile((folder or 'FantasyGlassUI')..'/'..name..'.lua'))('FantasyGlassUI',ns) end
 local ns=nsnew(); loadmod(ns,'EconomyLedger')
 -- Ledger: accounting invariants and retention behavior (10).
 test('ledger merchant repairs are separated from purchases',function()eq(ns.LedgerKind({merchant=true,repair=true},false),'Repairs');eq(ns.LedgerKind({merchant=true},false),'Vendor purchases')end)

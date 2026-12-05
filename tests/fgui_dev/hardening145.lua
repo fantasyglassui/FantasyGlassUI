@@ -91,6 +91,7 @@ test('ledger rejects non-finite dates',function()assert(not ns.LedgerAdd({},0/0,
 module('MailboxSorted',ns)
 test('mail summary tolerates malformed rows and excludes COD from take count',function()local s=ns.MailSummary({false,{money=25,hasItem=true,cod=0,daysLeft=1},{cod=10,hasItem=true,daysLeft=4}},{});assert(s.money==25 and s.cod==10 and s.take==1 and s.soon==1)end)
 -- Load actual load-on-demand planner and gold modules with their hook registries stubbed.
+extract('PlannerRecorders','function ns.PlannerReadNumber','-- Which of the choices',ns)
 FantasyGlassUI=ns;ns.PlannerHook=function()end;ns.GuideRegisterLine=function()end;ns.GuideRegisterAction=function()end;ns.GoldRegister=function()end;ns.FolderFileDone=function()end
 for _,name in ipairs({'Planner14_5Craft','Planner14_5Chain','Planner14_5Danger'}) do assert(loadfile('FantasyGlassUI_Planner/'..name..'.lua'))() end
 test('repeated ingredient rows are aggregated',function()assert(ns.PlannerCraftable({{7,2},{7,3}},function()return 10 end)==2)end)

@@ -19,15 +19,25 @@ local waiting = false
 -- Run f; true plus its results, or false.
 local Try = pcall
 
+-- Read optional addon exports without allowing a throwing accessor or hidden value
+-- to break the planner's quest-log fallback.
+local function Field(obj, key)
+    if ns:IsSecret(obj) or type(obj) ~= "table" then return nil end
+    local ok, value = Try(function() return obj[key] end)
+    if ok and not ns:IsSecret(value) then return value end
+end
 local function Import(name)
     local L = _G.QuestieLoader
-    if not (L and L.ImportModule) then return nil end
-    local ok, mod = Try(L.ImportModule, L, name)
-    if ok and type(mod) == "table" then return mod end
+    local import = Field(L, "ImportModule")
+    if type(import) ~= "function" then return nil end
+    local ok, mod = Try(import, L, name)
+    if ok and not ns:IsSecret(mod) and type(mod) == "table" then return mod end
 end
-
 local function IsLoaded()
-    return C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("Questie") and true or false
+    local loaded = Field(C_AddOns, "IsAddOnLoaded")
+    if type(loaded) ~= "function" then return false end
+    local ok, yes = Try(loaded, "Questie")
+    return ok and not ns:IsSecret(yes) and yes == true
 end
 
 local function Spots(db, zones, npcId, object)
@@ -718,28 +728,35 @@ end
 
 -- Questie as a source, or nil and why: "missing", "waiting" (not ready yet), "changed".
 function ns.PlannerSource()
-    if not IsLoaded() then return nil, "missing" end
-    local Q = _G.Questie
-    local api = type(Q) == "table" and Q.API
-    if type(api) ~= "table" or type(api.RegisterOnReady) ~= "function" then return nil, "changed" end
-    if api.isReady then waiting = false else
-        if not waiting then
-            waiting = true
-            local ok = Try(api.RegisterOnReady, function()
+    if not IsLoaded() then waiting = false; return nil, "missing" end
+    local api = Field(_G.Questie, "API")
+    local register = Field(api, "RegisterOnReady")
+    if type(register) ~= "function" then waiting = false; return nil, "changed" end
+    if Field(api, "isReady") == true then waiting = false else
+        if not waiting or not rawequal(waiting.api, api) then
+            local token = { api = api }
+            waiting = token
+            local ok, accepted = Try(register, function()
+                -- A reload/reset or a replaced API invalidates old ready notifications.
+                if waiting ~= token then return end
                 waiting = false
                 if ns.PlannerReplan then ns.PlannerReplan(ns, "questie") end
             end)
-            if not ok then waiting = false; return nil, "changed" end
+            if not ok or ns:IsSecret(accepted) or accepted == false then
+                if waiting == token then waiting = false end
+                return nil, "changed"
+            end
         end
         return nil, "waiting"
     end
-    local meta = C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata("Questie", "X-QuestieDB-Contract")
-    if not (type(meta) == "string" and ns.PLANNER_CONTRACTS[meta]) then return nil, "changed" end
+    local metadata = Field(C_AddOns, "GetAddOnMetadata")
+    local ok, meta = Try(metadata, "Questie", "X-QuestieDB-Contract")
+    if not ok or ns:IsSecret(meta) or not (type(meta) == "string" and ns.PLANNER_CONTRACTS[meta]) then return nil, "changed" end
     local env = { db = Import("QuestieDB"), xp = Import("QuestXP"), zones = Import("ZoneDB") }
     if not (env.db and env.xp and env.zones) then return nil, "changed" end
-    if type(env.db.QuestPointers) ~= "table" or type(env.db.GetQuest) ~= "function"
-        or type(env.db.IsDoable) ~= "function" or type(env.db.QueryNPCSingle) ~= "function"
-        or type(env.xp.GetQuestLogRewardXP) ~= "function" or type(env.zones.GetUiMapIdByAreaId) ~= "function" then
+    if type(Field(env.db, "QuestPointers")) ~= "table" or type(Field(env.db, "GetQuest")) ~= "function"
+        or type(Field(env.db, "IsDoable")) ~= "function" or type(Field(env.db, "QueryNPCSingle")) ~= "function"
+        or type(Field(env.xp, "GetQuestLogRewardXP")) ~= "function" or type(Field(env.zones, "GetUiMapIdByAreaId")) ~= "function" then
         return nil, "changed"
     end
     -- (the same Questie modules: the source already built is handed out again, not a new one each call)
@@ -1054,7 +1071,7 @@ end
 
 -- The quest log alone: only quests being worked on, with where each ends. (Every value the game gives is read
 -- through pcall and checked before it is looked at: a hidden one counts as missing.)
-local function LogNum(v) if type(v) == "number" and not ns:IsSecret(v) then return v end end
+local LogNum = ns.PlannerReadNumber
 local function LogStr(v) if type(v) == "string" and not ns:IsSecret(v) and v ~= "" then return v end end
 local function LogYes(f, id)
     if type(f) ~= "function" then return false end

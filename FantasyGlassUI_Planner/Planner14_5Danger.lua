@@ -35,7 +35,7 @@ ns.PLANNER_FACTION_MAPS = {
 }
 
 local function On() return not (ns.db and ns.db.plannerDanger == false) end
-local function Num(v) if type(v) == "number" and not ns:IsSecret(v) then return v end end
+local Num = ns.PlannerReadNumber
 
 -- "contested", "hostile" or nil for a zone map, to someone of `faction` ("Alliance" or "Horde").
 function ns.PlannerZoneDanger(zone, faction)

@@ -246,13 +246,12 @@ function ns:ThemeCheck(key)
         out.rows[#out.rows + 1] = { kind = kind, ratio = ratio, need = need, ok = ratio >= need }
         if ratio < need then out.ok = false end
     end
-    local function d(x, y) return math.sqrt((x[1] - y[1]) ^ 2 + (x[2] - y[2]) ^ 2 + (x[3] - y[3]) ^ 2) end
     for _, k in ipairs(ns.themeOrder) do
         local o = ns.themes[k]
         if k ~= key and o and not o.custom and o.accent ~= "CLASS" then
             local b = ns:ThemeColors(k)
             if b and b.style == c.style then
-                local dist = d(c.bg, b.bg) * 4 + d(c.accent, b.accent) + d(c.border, b.border)
+                local dist = ns.ThemePaletteDistance(c, b)
                 if not out.twinDist or dist < out.twinDist then out.twin, out.twinDist = k, dist end
             end
         end

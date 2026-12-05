@@ -12,7 +12,7 @@ local ipairs, type, tonumber, tostring = ipairs, type, tonumber, tostring
 
 local function On() return ns.GuideOn ~= nil and ns:GuideOn() == true end
 local function Rec(create) return ns.PlannerCharRecord and ns.PlannerCharRecord(create) or nil end
-local function Num(v) if type(v) == "number" and not ns:IsSecret(v) then return v end end
+local Num = ns.PlannerReadNumber
 local function Now()
     local ok, t = pcall(time)
     return ok and Num(t) or 0

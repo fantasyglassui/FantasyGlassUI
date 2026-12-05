@@ -1,0 +1,73 @@
+-- Integration contracts exercised through the actual public API with independent mock clients.
+local total,failed=0,0
+local function test(name,fn)local ok,e=pcall(fn);if ok then total=total+1;print('PASS architecture compatibility: '..name)else failed=failed+1;print('FAIL architecture compatibility: '..name..': '..tostring(e))end end
+local function eq(a,b)assert(a==b,tostring(a)..' ~= '..tostring(b))end
+local function noop()end
+local hidden={}
+local clock,combat=0,false
+local frames={}
+function issecretvalue(v)return v==hidden end
+function GetTime()return clock end
+function InCombatLockdown()return combat end
+function CreateFrame()
+ local f={events={},scripts={},Hide=noop,Show=noop}
+ function f:SetScript(k,v)self.scripts[k]=v end
+ function f:RegisterEvent(k)self.events[k]=true end
+ function f:UnregisterEvent(k)self.events[k]=nil end
+ frames[#frames+1]=f;return f
+end
+local function mod(n,name,folder)assert(loadfile((folder or 'FantasyGlassUI')..'/'..name..'.lua'))('FantasyGlassUI',n)end
+local function fresh()
+ frames={};clock=0;combat=false
+ local n={version='14.6.0',db={},root={},api={},toolCommands={},helpLines={},loaded={},themes={},themeOrder={},errors={},Tr=function(_,s)return s end,Print=noop,PrintRaw=noop,Trim=function(s)return s:match('^%s*(.-)%s*$')end,NewModule=noop,OnTheme=noop,OnFrameStyle=noop,FolderFileDone=noop,IsSecret=function(_,v)return v==hidden end,Guard=function(_,_,fn)return fn end}
+ local f=assert(io.open('FantasyGlassUI/PlannerRecorders.lua'));local src=f:read('*a');f:close();local a=assert(src:find('function ns.PlannerReadNumber',1,true));local b=assert(src:find('-- Which of the choices',a,true));assert((loadstring or load)('local ns=...\n'..src:sub(a,b-1)))(n)
+ return n
+end
+local function plugin()
+ local n=fresh();mod(n,'API');mod(n,'NextRuntime');local driver=frames[#frames];n.nextGathering={session=function()return {total=2}end};n.nextEconomy={};mod(n,'NextAPI');mod(n,'CommandRegistry');return n,FantasyGlassUI_API,driver
+end
+local function fire(d,event,...)if d.events[event] then d.scripts.OnEvent(d,event,...)end end
+local function tick(d,dt)clock=clock+dt;if d.scripts.OnUpdate then d.scripts.OnUpdate(d,dt)end end
+local function price()
+ local n=fresh();n.db.otherAddonPrices=true;mod(n,'Prices');C_AddOns={IsAddOnLoaded=function()return true end};Auctionator={API={v1={GetAuctionPriceByItemID=function(caller,id)eq(caller,'FantasyGlassUI');eq(id,7);return 123.9 end}}};TSM_API={GetCustomPriceValue=function(source,item)eq(source,'DBMarket');eq(item,'i:7');return 250 end};return n
+end
+local function quest()
+ local n=fresh();_G.FantasyGlassUI=n;mod(n,'PlannerSource','FantasyGlassUI_Planner');local ready={};local api={isReady=true,RegisterOnReady=function(fn)ready[#ready+1]=fn end};Questie={API=api};local db={QuestPointers={},GetQuest=noop,IsDoable=noop,QueryNPCSingle=noop};local modules={QuestieDB=db,QuestXP={GetQuestLogRewardXP=noop},ZoneDB={GetUiMapIdByAreaId=noop}};QuestieLoader={ImportModule=function(_,name)return modules[name]end};C_AddOns={IsAddOnLoaded=function()return true end,GetAddOnMetadata=function()return '5' end};return n,api,ready,modules
+end
+test('legacy v1 client registers command and preserves the argument',function()local n,a=plugin();eq(a.version,1);eq(a.Extensions.version,1);local result;eq(a.RegisterCommand('MyTest',function(s)result=s end,'sample'),'mytest');n.toolCommands.mytest('Mixed Case');eq(result,'Mixed Case');assert(not pcall(a.RegisterCommand,'mytest',noop));assert(not pcall(a.RegisterCommand,'theme',noop))end)
+test('legacy info bar replacement updates the live directory without duplication',function()local n,a=plugin();n.infobarPieces={};local count=0;n.RefreshInfoBar=function()count=count+1 end;local id=a.RegisterInfoPiece('myaddon:test','Before',function()return 'one'end);eq(a.RegisterInfoPiece('myaddon:test','After',function()return 'two'end),id);eq(#n.apiInfoPieces,1);eq(#n.infobarPieces,1);eq(n.infobarPieces[1][2],'After');eq(n.apiInfoPieces[1].text(),'two');eq(count,2)end)
+test('legacy pre-start info piece remains replaceable',function()local n,a=plugin();a.RegisterInfoPiece('early','first',noop);a.RegisterInfoPiece('early',nil,noop);eq(n.apiInfoPieces[1].label,'first');eq(#n.apiInfoPieces,1)end)
+test('two independent public plugins share event and timer driver without collisions',function()local n,a,d=plugin();local x=a.Extensions;local p=assert(x.RegisterPlugin('alpha','1'));local q=assert(x.RegisterPlugin('beta','1'));local m,k=0,0;assert(p.Subscribe('event','BAG_UPDATE_DELAYED',function()m=m+1 end));assert(q.Subscribe('event','BAG_UPDATE_DELAYED',function()k=k+1 end));assert(p.Every('tick',1,function()m=m+10 end));assert(q.Every('tick',1,function()k=k+10 end));fire(d,'BAG_UPDATE_DELAYED');tick(d,1);eq(m,11);eq(k,11);assert(p.Dispose());fire(d,'BAG_UPDATE_DELAYED');tick(d,1);eq(m,11);eq(k,22);assert(q.Dispose());eq(n.nextRuntime.lifecycle().jobs,0);eq(n.nextRuntime.lifecycle().subscriptions,0)end)
+test('external plugin event scalar filtering preserves nil holes',function()local n,a,d=plugin();local p=assert(a.Extensions.RegisterPlugin('scalar','1'));local observed;assert(p.Subscribe('event','BAG_UPDATE_DELAYED',function(ev,...)observed={n=select('#',...),...};eq(ev,'BAG_UPDATE_DELAYED')end));fire(d,'BAG_UPDATE_DELAYED','hello',hidden,{},false,42,math.huge);eq(observed.n,6);eq(observed[1],'hello');eq(observed[2],nil);eq(observed[3],nil);eq(observed[4],false);eq(observed[5],42);eq(observed[6],nil);assert(p.Dispose())end)
+test('plugin dependency prevents premature provider disposal',function()local _,a=plugin();local x=a.Extensions;local p=assert(x.RegisterPlugin('base','1'));local q=assert(x.RegisterPlugin('dependent','1',{minAPI=1,maxAPI=1,requires={'base'}}));assert(not p.Dispose());local snap=x.DescribePlugin('dependent');snap.requires[1]='changed';eq(x.DescribePlugin('dependent').requires[1],'base');assert(q.Dispose());assert(p.Dispose())end)
+test('actual command registry dispatches and disposes external command',function()local n,a=plugin();local p=assert(a.Extensions.RegisterPlugin('external','1'));local value;local off=assert(p.RegisterCommand('summary',function(s)value=s end,'summary'));assert(n.commandRegistry.dispatch('plugin external summary Mixed Case',noop));eq(value,'Mixed Case');combat=true;value=nil;assert(n.commandRegistry.dispatch('plugin external summary no',noop));eq(value,nil);combat=false;assert(off());assert(not n.commandRegistry.resolve('plugin external summary'));assert(p.Dispose())end)
+test('faulting plugin pauses independently and can reset',function()local _,a,d=plugin();local x=a.Extensions;local p=assert(x.RegisterPlugin('broken','1'));local q=assert(x.RegisterPlugin('healthy','1'));local bad,good=0,0;local broken=true;assert(p.Subscribe('event','BAG_UPDATE_DELAYED',function()bad=bad+1;if broken then error('broken')end end));assert(q.Subscribe('event','BAG_UPDATE_DELAYED',function()good=good+1 end));for i=1,4 do fire(d,'BAG_UPDATE_DELAYED')end;eq(bad,3);eq(good,4);assert(p.Reset('event'));broken=false;fire(d,'BAG_UPDATE_DELAYED');eq(bad,4);eq(good,5);assert(p.Dispose());assert(q.Dispose())end)
+test('timer combat policy applies independently to two plugins',function()local _,a,d=plugin();local p=assert(a.Extensions.RegisterPlugin('combatpolicy','1'));local c,b=0,0;assert(p.Every('safe',1,function()c=c+1 end));assert(p.Every('allowed',1,function()b=b+1 end,{allowCombat=true}));combat=true;tick(d,1);eq(c,0);eq(b,1);combat=false;tick(d,1);eq(c,1);eq(b,2);assert(p.Dispose())end)
+test('external event rejection is recoverable and key is reusable',function()local _,a,d=plugin();local p=assert(a.Extensions.RegisterPlugin('retry','1'));local old=d.RegisterEvent;d.RegisterEvent=function()return false end;assert(not p.Subscribe('event','BAG_UPDATE_DELAYED',noop));d.RegisterEvent=old;assert(p.Subscribe('event','BAG_UPDATE_DELAYED',noop));assert(p.Dispose())end)
+test('auction provider preference and signatures',function()local n=price();local v,s=n.OtherAddonPrice(7);eq(v,123);eq(s,'Auctionator');n.PriceSourceOf=function()return 'TSM'end;v,s=n.OtherAddonPrice(7);eq(v,250);eq(s,'TSM');eq(next(n.root),nil)end)
+test('auction provider rejects fractional zero and falls back',function()local n=price();Auctionator.API.v1.GetAuctionPriceByItemID=function()return .5 end;local v,s=n.OtherAddonPrice(7);eq(v,250);eq(s,'TSM')end)
+test('auction provider never receives infinite or hidden item ID',function()local n=price();local calls=0;Auctionator.API.v1.GetAuctionPriceByItemID=function()calls=calls+1;return 1 end;eq(n.OtherAddonPrice(math.huge),nil);eq(n.OtherAddonPrice(hidden),nil);eq(calls,0)end)
+test('auction provider errors and missing addons fall back without writes',function()local n=price();Auctionator.API.v1.GetAuctionPriceByItemID=function()error('old API')end;eq(n.OtherAddonPrice(7),250);C_AddOns.IsAddOnLoaded=function()return false end;eq(n.OtherAddonPrice(7),nil);eq(next(n.root),nil)end)
+test('questie supported contracts 4 and 5 build and reuse source',function()local n=quest();for _,v in ipairs({'4','5'})do C_AddOns.GetAddOnMetadata=function()return v end;local src=assert(n.PlannerSource());eq(src.kind,'questie');eq(n.PlannerSource(),src)end end)
+test('questie unavailable client lookup falls back',function()local n=quest();C_AddOns.IsAddOnLoaded=function()error('unavailable')end;local src,why=n.PlannerSource();eq(src,nil);eq(why,'missing');eq(n.PlannerLogSource().kind,'log')end)
+test('questie throwing metadata is treated as changed',function()local n=quest();C_AddOns.GetAddOnMetadata=function()error('unavailable')end;local src,why=n.PlannerSource();eq(src,nil);eq(why,'changed')end)
+test('questie contract mismatch and missing database export are declined',function()local n,_,_,modules=quest();C_AddOns.GetAddOnMetadata=function()return '6'end;local _,why=n.PlannerSource();eq(why,'changed');C_AddOns.GetAddOnMetadata=function()return '5'end;modules.QuestieDB.GetQuest=nil;_,why=n.PlannerSource();eq(why,'changed')end)
+test('questie rejected ready registration is retryable',function()local n,api,ready=quest();api.isReady=false;local old=api.RegisterOnReady;api.RegisterOnReady=function()return false end;local _,why=n.PlannerSource();eq(why,'changed');api.RegisterOnReady=old;_,why=n.PlannerSource();eq(why,'waiting');eq(#ready,1);n.PlannerSource();eq(#ready,1)end)
+test('questie stale callbacks after reset cannot trigger a replan',function()local n,api,ready=quest();api.isReady=false;local count=0;n.PlannerReplan=function()count=count+1 end;n.PlannerSource();n.PlannerSourceReset();n.PlannerSource();eq(#ready,2);ready[1]();eq(count,0);ready[2]();eq(count,1);ready[2]();eq(count,1)end)
+test('questie unreadable export fails closed',function()local n=quest();Questie=setmetatable({},{__index=function()error('API mismatch')end});local _,why=n.PlannerSource();eq(why,'changed')end)
+local function excerpt(n,file,start,finish,suffix)
+ local f=assert(io.open('FantasyGlassUI/'..file..'.lua'));local src=f:read('*a');f:close();local a=assert(src:find(start,1,true));local b=assert(src:find(finish,a,true));assert((loadstring or load)('local ns=...\n'..src:sub(a,b-1)..'\n'..(suffix or '')))(n)
+end
+test('shared planner numeric reader keeps coercion and range semantics',function()local n=fresh();eq(n.PlannerReadNumber('3'),nil);eq(n.PlannerReadNumber(hidden),nil);eq(n.PlannerReadNumber(0),0);eq(n.PlannerReadNumber(math.huge),math.huge);assert(n.PlannerReadNumber(0/0)~=n.PlannerReadNumber(0/0))end)
+test('shared name reader rejects hidden empty or throwing returns',function()local n=fresh();mod(n,'ClientValues');UnitName=function()return 'Alice'end;eq(n.ReadUnitName('party1'),'Alice');UnitName=function()return ''end;eq(n.ReadUnitName('party1'),nil);UnitName=function()return hidden end;eq(n.ReadUnitName('party1'),nil);UnitName=function()error('bad')end;eq(n.ReadUnitName('party1'),nil)end)
+test('shared gold position retains rounding and map-only fallback',function()local n=fresh();mod(n,'ClientValues');C_Map={GetBestMapForUnit=function()return 123 end,GetPlayerMapPosition=function()return {GetXY=function()return .12345,.78965 end}end};local p=n.GoldFarmPosition();eq(p.map,123);eq(p.x,12.3);eq(p.y,79);C_Map.GetPlayerMapPosition=function()error('missing')end;p=n.GoldFarmPosition();eq(p.map,123);eq(p.x,nil);C_Map.GetBestMapForUnit=function()return hidden end;eq(n.GoldFarmPosition(),nil)end)
+test('theme distance retains weighted Euclidean metric',function()local n=fresh();excerpt(n,'Core','function ns.ThemePaletteDistance','-- 14.0 (the picker');local a={bg={0,0,0},accent={1,0,0},border={0,0,0}};local b={bg={1,0,0},accent={0,0,0},border={0,1,0}};eq(n.ThemePaletteDistance(a,a),0);eq(n.ThemePaletteDistance(a,b),6);eq(n.ThemePaletteDistance(b,a),6)end)
+-- The full Guide UI requires Blizzard frames. These tests execute the actual isolated adapter.
+local function tom()
+ local n=fresh();excerpt(n,'Guide','local tomUid','local pointed, legMap','ns.tom={addon=TomTomAddon,clear=TomTomClear,set=TomTomSet}');return n,n.tom
+end
+test('TomTom waypoint ownership and normalized coordinates',function()local n,t=tom();local uid={};local removed;TomTom={AddWaypoint=function(self,map,x,y,opts)eq(map,123);eq(x,.25);eq(y,.75);eq(opts.persistent,false);eq(opts.crazy,true);return uid end,RemoveWaypoint=function(self,u)removed=u end};local old=TomTom;eq(t.addon(),old);assert(t.set(old,123,25,75,'test'));TomTom={AddWaypoint=noop,RemoveWaypoint=function()error('wrong owner')end};assert(t.clear());eq(removed,uid)end)
+test('TomTom failure returns native fallback instead of false success',function()local n,t=tom();TomTom={RemoveWaypoint=noop,AddWaypoint=function()return false end};eq(t.set(t.addon(),1,20,30,'test'),false);TomTom.AddWaypoint=function()return hidden end;eq(t.set(t.addon(),1,20,30,'test'),false);TomTom.AddWaypoint=function()error('bad')end;eq(t.set(t.addon(),1,20,30,'test'),false);n.db.plannerTomTom=false;eq(t.addon(),nil)end)
+test('TomTom failed cleanup retains owned handle for retry',function()local _,t=tom();local accept=false;local calls=0;TomTom={AddWaypoint=function()calls=calls+1;return {} end,RemoveWaypoint=function()return accept end};assert(t.set(t.addon(),1,20,30,'first'));eq(t.clear(),false);eq(t.set(t.addon(),1,20,30,'second'),false);eq(calls,1);accept=true;assert(t.clear());assert(t.set(t.addon(),1,20,30,'second'));eq(calls,2);assert(t.clear())end)
+test('TomTom missing or throwing method is unavailable',function()local _,t=tom();TomTom={AddWaypoint=noop};eq(t.addon(),nil);TomTom=setmetatable({},{__index=function()error('bad')end});eq(t.addon(),nil)end)
+print(total..' architecture compatibility tests passed');assert(failed==0,failed..' compatibility failures')

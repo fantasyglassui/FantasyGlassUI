@@ -166,3 +166,31 @@ end
 function ns.IsTextureObject(obj)
     return ns.SafeText(obj, "GetObjectType") == "Texture"
 end
+
+-- Shared plain name reader for speech notes and nearby speaker matching.
+function ns.ReadUnitName(unit)
+    if type(UnitName) ~= "function" then return nil end
+    local ok, name = pcall(UnitName, unit)
+    if ok and type(name) == "string" and not ns:IsSecret(name) and name ~= "" then return name end
+end
+
+-- Shared gold farming position. The recorder and the optional Gold folder use
+-- the same one-decimal percent coordinates and map-only fallback.
+function ns.GoldFarmPosition()
+    local function Number(v)
+        if Plain(v, "number") then return v end
+    end
+    local ok, map = pcall(function() return C_Map and C_Map.GetBestMapForUnit("player") end)
+    map = ok and Number(map)
+    if not map then return nil end
+    local here = { map = map }
+    local got, x, y = pcall(function()
+        local pos = C_Map.GetPlayerMapPosition(map, "player")
+        if type(pos) == "table" and not ns:IsSecret(pos) and type(pos.GetXY) == "function" then return pos:GetXY() end
+    end)
+    x, y = got and Number(x), got and Number(y)
+    if x and y and x > 0 and y > 0 then
+        here.x, here.y = math.floor(x * 1000 + 0.5) / 10, math.floor(y * 1000 + 0.5) / 10
+    end
+    return here
+end

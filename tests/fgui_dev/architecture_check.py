@@ -28,6 +28,11 @@ contracts += [('SharedTimers.lua', n) for n in ('BagWindow.lua','BagShopMail.lua
 contracts += [('ClientValues.lua', n) for n in ('Character.lua','Extras.lua','GameWindows.lua','Companion.lua')]
 contracts += [('SharedTimers.lua', n) for n in ('Mail.lua','ThreatMeter.lua','GroupLoot.lua','Reminders.lua','Journey.lua')]
 contracts += [('ClientValues.lua','Lists.lua'),('CallbackGuards.lua','SelfTest.lua')]
+contracts += [('ClientValues.lua', n) for n in ('SpeechNotes.lua','ChatBubbles.lua','BubbleNotesExtra.lua','GoldRecorders.lua')]
+contracts += [('Core.lua','ThemeEditor.lua'),('PlannerRecorders.lua','Route2Main.lua')]
+for name in ('FantasyGlassUI_Gold','FantasyGlassUI_Planner'):
+    toc=root/name/(name+'.toc')
+    if not re.search(r'^## RequiredDeps:\s*FantasyGlassUI\s*$',toc.read_text(),re.M): errors.append(f'{name}: shared providers require the core addon')
 for first,second in contracts:
     if first not in core or second not in core or core.index(first)>=core.index(second): errors.append(f'load order: {first} must precede {second}')
 for name in ('DispelLetter','ScreenKey'):

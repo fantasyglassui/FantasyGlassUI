@@ -19,7 +19,7 @@ ns.PLANNER_ROUTE2_BAG_FREE = 8          -- bag slots free at most for the bag li
 ns.PLANNER_ROUTE2_JUNK = 3              -- junk items named, at most
 ns.PLANNER_ROUTE2_RES_YARDS = 150       -- back on your feet this far from where you died: the route is planned again
 
-local function Num(v) if type(v) == "number" and not ns:IsSecret(v) then return v end end
+local Num = ns.PlannerReadNumber
 local function Clean(s)
     if type(s) ~= "string" or ns:IsSecret(s) then return nil end
     s = ns.Trim((s:gsub("[|\r\n]", " ")))

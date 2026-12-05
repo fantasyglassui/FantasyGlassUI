@@ -93,7 +93,8 @@ local function AddOnLoaded(name)
 end
 local function Copper(ok, v)
     if not ok or Secret(v) or type(v) ~= "number" or v ~= v or v <= 0 or v >= 1e15 then return nil end
-    return math.floor(v)
+    v = math.floor(v)
+    if v > 0 then return v end
 end
 local OTHER_PRICES = {
     { source = "Auctionator", addon = "Auctionator", ask = function(id)
@@ -116,7 +117,7 @@ local OTHER_PRICES = {
 -- Another add-on's price for an item, and its source ("Auctionator" or "TSM"), or nil.
 function ns.OtherAddonPrice(id)
     if not (type(ns.db) == "table" and ns.db.otherAddonPrices) then return nil end
-    if Secret(id) or type(id) ~= "number" or id <= 0 or id ~= math.floor(id) then return nil end
+    if Secret(id) or type(id) ~= "number" or id <= 0 or id >= math.huge or id ~= math.floor(id) then return nil end
     local pref = ns.PriceSourceOf and ns.PriceSourceOf(id)          -- (14.5) the source chosen for its item type is asked first
     for pass = 1, 2 do
         for _, o in ipairs(OTHER_PRICES) do

@@ -199,11 +199,7 @@ function ns.SpeechNoteSafe(text, names)
     end
     return text
 end
-local function UnitNameOf(unit)
-    if type(UnitName) ~= "function" then return nil end
-    local ok, name = pcall(UnitName, unit)
-    return (ok and type(name) == "string" and not ns:IsSecret(name) and name ~= "") and name or nil
-end
+local UnitNameOf = ns.ReadUnitName
 -- One roster snapshot for both speech-note producers. Invalidate on roster/world/combat changes.
 -- Never reuse a previously readable identity while combat may restrict it.
 local roster, rosterAt

@@ -696,15 +696,32 @@ local function LegPlace(map, x, y)
 end
 -- TomTom (the optional waypoint add-on, when it is loaded and its switch is on): the guide's waypoint goes there, and
 -- our own arrow stays hidden (TomTom shows its own: crazy = true).
-local tomUid
+local tomUid, tomOwner, tomRemove
+local function TomTomMethod(owner, key)
+    if ns:IsSecret(owner) or type(owner) ~= "table" then return nil end
+    local ok, fn = pcall(function() return owner[key] end)
+    if ok and not ns:IsSecret(fn) and type(fn) == "function" then return fn end
+end
 local function TomTomAddon()
     if not (ns.db and ns.db.plannerTomTom ~= false) then return nil end
-    if type(TomTom) == "table" and type(TomTom.AddWaypoint) == "function" then return TomTom end
+    if TomTomMethod(TomTom, "AddWaypoint") and TomTomMethod(TomTom, "RemoveWaypoint") then return TomTom end
 end
 local function TomTomClear()
-    if tomUid == nil then return end
-    if type(TomTom) == "table" and type(TomTom.RemoveWaypoint) == "function" then pcall(TomTom.RemoveWaypoint, TomTom, tomUid) end
-    tomUid = nil
+    if tomUid == nil then return true end
+    -- Keep the original owner, not the current global, if another addon replaced it.
+    local ok, removed = pcall(tomRemove, tomOwner, tomUid)
+    if not ok or ns:IsSecret(removed) or removed == false then return false end
+    tomUid, tomOwner, tomRemove = nil, nil, nil
+    return true
+end
+local function TomTomSet(tt, map, x, y, title)
+    if tomUid ~= nil then return false end        -- failed cleanup: native arrow remains available
+    local add, remove = TomTomMethod(tt, "AddWaypoint"), TomTomMethod(tt, "RemoveWaypoint")
+    if not add or not remove then return false end
+    local ok, uid = pcall(add, tt, map, x / 100, y / 100, { title = title, persistent = false, crazy = true, from = "Fantasy Glass UI" })
+    if not ok or ns:IsSecret(uid) or uid == nil or uid == false then return false end
+    tomUid, tomOwner, tomRemove = uid, tt, remove
+    return true
 end
 local pointed, legMap, legSpot, pointedTomTom      -- (legSpot: a leg that switches to another kind of travel when reached)
 local legReached                                    -- (the last leg spot reached, and the map you were on: never pointed at again there)
@@ -841,7 +858,7 @@ local function Point(step, index)
     end
     local tt = TomTomAddon()                                  -- (pointed again: a new step, a leg on another map, TomTom on or off, another mob)
     local mob = MobSpot(step)
-    if pointed == index and mob == pointedMob and not (legMap and Here() ~= legMap) and (tt ~= nil) == pointedTomTom then return end
+    if pointed == index and mob == pointedMob and not (legMap and Here() ~= legMap) and rawequal(tt, pointedTomTom) then return end
     local map, x, y = PlaceOf(step)
     if mob then map, x, y = mob.map, mob.x, mob.y end         -- (on a map you are on: no leg to work out)
     local lm, lx, ly, words, switches, atEdge
@@ -851,7 +868,7 @@ local function Point(step, index)
     end
     pointPending = nil
     if legReached and legReached.here ~= Here() then legReached = nil end   -- (on another map: a spot may be pointed at again)
-    pointed, legMap, legSpot, pointedTomTom, pointedMob = index, nil, nil, tt ~= nil, mob
+    pointed, legMap, legSpot, pointedTomTom, pointedMob = index, nil, nil, tt, mob
     local label = ns.GuideStepText(step)
     local edge = false
     if lm then
@@ -862,9 +879,7 @@ local function Point(step, index)
     TomTomClear()
     if tt and x then
         local title = (mob and mob.name) and (mob.name .. " · " .. tostring(label)) or label
-        local ok, uid = pcall(tt.AddWaypoint, tt, map or Here(), x / 100, y / 100, { title = title, persistent = false, crazy = true, from = "Fantasy Glass UI" })
-        if ok and uid ~= nil then
-            tomUid = uid
+        if TomTomSet(tt, map or Here(), x, y, title) then
             if ns.waypoint and ns.waypoint.quiet then ns:ClearWaypoint(true) end
             return
         end

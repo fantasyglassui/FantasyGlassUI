@@ -2036,3 +2036,7 @@ The first release on CurseForge.
 - Scope additional window and bank-pointer polling to visibility or active operations; prevent stale delayed mail collection steps after reopen.
 - Protect plugin registration and cancellation during reentrant lifecycle operations.
 - Add module declaration audit and optional dependency metadata, consolidate shared sizing and planner helpers, harden keyboard label reads, and translate mail collection count labels.
+
+### Architecture and compatibility hardening (14.6.0 candidate)
+- Consolidate equivalent planner numeric/text readers, unit-name readers, theme distance calculations and farming position snapshots.
+- Protect optional Questie, TomTom and price-provider contracts; preserve native fallback and owned waypoint cleanup. Refresh existing public info-bar labels on replacement.

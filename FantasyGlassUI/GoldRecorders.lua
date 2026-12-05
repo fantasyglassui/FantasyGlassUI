@@ -354,18 +354,7 @@ local function NpcOf(guid)
     return tonumber(guid:match("^Creature%-[^%-]*%-[^%-]*%-[^%-]*%-[^%-]*%-(%d+)"))
 end
 -- Where you stand: { map, x, y } with x and y 0..100 to one decimal, or nil.
-local function Here()
-    local map = Num(Ask(C_Map and C_Map.GetBestMapForUnit, "player"))
-    if not map then return nil end
-    local here = { map = map }
-    local pos = Ask(C_Map.GetPlayerMapPosition, map, "player")
-    if type(pos) == "table" and type(pos.GetXY) == "function" then
-        local ok, x, y = pcall(pos.GetXY, pos)
-        x, y = ok and Num(x), ok and Num(y)
-        if x and y and x > 0 and y > 0 then here.x, here.y = floor(x * 1000 + 0.5) / 10, floor(y * 1000 + 0.5) / 10 end
-    end
-    return here
-end
+local Here = ns.GoldFarmPosition
 local function CharRecord()
     if type(ns.root) ~= "table" then return nil end
     ns.root.goldChars = type(ns.root.goldChars) == "table" and ns.root.goldChars or {}

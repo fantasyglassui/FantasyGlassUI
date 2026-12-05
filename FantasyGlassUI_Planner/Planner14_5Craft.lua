@@ -22,7 +22,7 @@ local GAIN = { [0] = 1, [1] = 0.5, [2] = 0.25 }            -- skill a craft give
 local TOWN = { train = true, vendor = true, mail = true, bind = true }
 
 local function On() return not (ns.db and ns.db.plannerCraft == false) end
-local function Num(v) if type(v) == "number" and not ns:IsSecret(v) then return v end end
+local Num = ns.PlannerReadNumber
 
 -- How many times you can make a recipe with what you carry: { { item, need }, ... } -> n (0 when any is short).
 -- count(item) -> how many you carry (nil: unreadable, so 0).

@@ -1911,18 +1911,23 @@ function ns:ThemeColors(key)
              plate = t.plate or t.bg, btn = t.btn or t.text or { 1, 1, 1 }, accent = accent }
 end
 
+-- One distance metric for theme suggestions and duplicate-palette checks.
+function ns.ThemePaletteDistance(a, b)
+    local function d(x, y) return math.sqrt((x[1] - y[1]) ^ 2 + (x[2] - y[2]) ^ 2 + (x[3] - y[3]) ^ 2) end
+    return d(a.bg, b.bg) * 4 + d(a.accent, b.accent) + d(a.border, b.border)
+end
+
 -- 14.0 (the picker's "More like this"): the built-in theme that looks most like `key`, in any family but
 -- never itself; the same measure as tests/theme_quality.py (background four times, then accent and border).
 function ns:ThemeLike(key)
     local a = ns:ThemeColors(key)
     if not a then return nil end
-    local function d(x, y) return math.sqrt((x[1] - y[1]) ^ 2 + (x[2] - y[2]) ^ 2 + (x[3] - y[3]) ^ 2) end
     local best, bestD
     for _, k in ipairs(ns.themeOrder) do
         local t = ns.themes[k]
         if k ~= key and t and not t.custom and t.accent ~= "CLASS" then
             local b = ns:ThemeColors(k)
-            local dist = b and (d(a.bg, b.bg) * 4 + d(a.accent, b.accent) + d(a.border, b.border))
+            local dist = b and ns.ThemePaletteDistance(a, b)
             if dist and (not bestD or dist < bestD) then best, bestD = k, dist end
         end
     end

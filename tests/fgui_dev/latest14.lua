@@ -39,7 +39,8 @@ local function fire(event,...)
 end
 local n=0
 local function test(name,fn)fn();n=n+1;print('PASS latest14: '..name)end
-load('SpeechNotes');load('BubbleNotesExtra')
+function issecretvalue(v)return v==hidden end
+load('ClientValues');load('SpeechNotes');load('BubbleNotesExtra')
 local function reset()
  ns.SpeechNoteClear(); ns.SpeechRosterInvalidate(); stream=false;combat=false;clock=100; ns.db={speechNotes=true,bubbleWhisperPeek=true,bubbleGroupNotes=true,bubbleMyEmotes=true,chatBubbles=true};ns.quietOn=false
 end

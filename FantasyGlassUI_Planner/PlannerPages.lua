@@ -10,7 +10,7 @@ if type(ns) ~= "table" then return end
 local format, floor, max = string.format, math.floor, math.max
 
 -- A number read from the game, or nil (hidden values and non-numbers are nothing).
-local function Num(v) if type(v) == "number" and not ns:IsSecret(v) then return v end end
+local Num = ns.PlannerReadNumber
 local function Read(f, ...)
     if type(f) ~= "function" then return nil end
     local ok, v = pcall(f, ...)

@@ -22,7 +22,7 @@ ns.PLANNER_GROUP_SKIP_AFTER = 900       -- seconds on the group step before Skip
 local HANDLE = 5                        -- seconds to talk to a giver (as PlannerRoute's)
 
 local function On() return not (type(ns.db) == "table" and ns.db.plannerDungeons == false) end
-local function Num(v) if type(v) == "number" and not ns:IsSecret(v) then return v end end
+local Num = ns.PlannerReadNumber
 local function Clean(s) if type(s) == "string" and not ns:IsSecret(s) and s ~= "" then return s end end
 
 -- How many are in your group (0 when it can't be read).

@@ -25,7 +25,16 @@ function API.RegisterInfoPiece(key, label, text, opts)
     Check(type(key) == "string" and key ~= "", "RegisterInfoPiece: key must be a string")
     Check(type(text) == "function", "RegisterInfoPiece: text must be a function")
     key = "api_" .. Clean(key)
-    for _, p in ipairs(ns.apiInfoPieces) do if p.key == key then p.text, p.label = text, label or p.label; return key end end
+    for _, p in ipairs(ns.apiInfoPieces) do
+        if p.key == key then
+            p.text, p.label = text, label ~= nil and tostring(label) or p.label
+            for _, entry in ipairs(ns.infobarPieces or {}) do
+                if entry[1] == key then entry[2] = p.label; break end
+            end
+            if ns.RefreshInfoBar then ns:RefreshInfoBar() end
+            return key
+        end
+    end
     local piece = { key = key, label = tostring(label or key), text = text, defaultOff = opts and opts.defaultOff and true or false }
     ns.apiInfoPieces[#ns.apiInfoPieces + 1] = piece
     if ns.infobarPieces then                                 -- the bar is up already

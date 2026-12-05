@@ -306,3 +306,7 @@ A deferred Starcut request returns `true` only after the bounded listener is rea
 Engineering continuation: `Extensions` rejects disposal while a registration is in progress; pending registrations count toward the existing 32-handle quota. Unreadable cancellation results retain the owned handle for retry. `Commands.LegacyAudit()` adds `invalidHandlers` (non-callable string-keyed entries) and `reservedOverlaps` (legacy keys overlapping reserved/canonical roots; intentional aliases can appear). Existing fields and version 1 remain unchanged.
 
 Engineering reliability follow-up: extension timer registration is transactional with respect to the shared driver. A driver-arm failure does not publish a job or consume a resource handle; callers may retry. The API version stays at 1.
+
+### 14.6.0 compatibility notes
+
+The existing version 1 interface remains in place. Re-registering a legacy info-bar piece with a readable label updates the existing piece rather than leaving the old label visible. Plugin resource ownership and disposal remain independent for each plugin. Optional integrations are tested using simulated public contracts; these checks do not certify any particular third-party addon build or live client.

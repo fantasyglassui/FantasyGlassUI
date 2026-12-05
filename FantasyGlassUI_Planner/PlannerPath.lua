@@ -25,7 +25,7 @@ local APART = 2                         -- explore spots are this many sample sp
 local REACHED_CAP = 200                 -- reached explore spots kept per map
 local GRID = 5                          -- a map with no texture answer: GRID x GRID samples say if it reports exploration
 
-local function Num(v) if type(v) == "number" and not ns:IsSecret(v) then return v end end
+local Num = ns.PlannerReadNumber
 -- A world position, remembered for the plan when PlannerStops.lua is there.
 local function Pos(map, x, y)
     if ns.PlannerMemoPos then return ns.PlannerMemoPos(map, x, y) end
@@ -33,11 +33,7 @@ local function Pos(map, x, y)
 end
 local function R1(v) return floor(v * 10 + 0.5) / 10 end
 
-local function Clean(s)
-    if type(s) ~= "string" or ns:IsSecret(s) then return nil end
-    s = ns.Trim((s:gsub("[|@\r\n]", " ")))
-    return s ~= "" and s or nil
-end
+local Clean = ns.PlannerCleanText
 
 ------------------------------------------------------------------------------------------
 -- The mailbox: wanted while mail waits; a hub the route passes, or a detour under 20 seconds

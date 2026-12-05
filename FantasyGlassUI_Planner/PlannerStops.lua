@@ -458,7 +458,7 @@ end
 ------------------------------------------------------------------------------------------
 -- Talent points waiting (Forever's modern talent API); nil when the game can't say
 ------------------------------------------------------------------------------------------
-local function Num(v) if type(v) == "number" and not ns:IsSecret(v) then return v end end
+local Num = ns.PlannerReadNumber
 
 function ns.PlannerUnspentTalents()
     if type(C_ClassTalents) ~= "table" or type(C_ClassTalents.GetActiveConfigID) ~= "function"

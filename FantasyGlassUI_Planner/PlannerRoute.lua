@@ -1409,7 +1409,7 @@ do                                                  -- (a new session starts wit
 end
 local HEARTHSTONE = 6948
 
-local function Num(v) if type(v) == "number" and not ns:IsSecret(v) then return v end end
+local Num = ns.PlannerReadNumber
 local function Call(f, ...)
     if type(f) ~= "function" then return nil end
     local ok, a, b, c = pcall(f, ...)

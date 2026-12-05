@@ -886,12 +886,7 @@ ns:NewModule("chatBubbles", function()
 
     -- (14.0, bubble ideas 26, 39, 109 to 113) A speaker in view: the unit they are (target, focus, the mouse, your
     -- group, a boss, a nameplate), found by name, never from a hidden value. Then their level, guild and faction.
-    local function NameOf(unit)
-        if type(UnitName) ~= "function" then return nil end
-        local ok, n = pcall(UnitName, unit)
-        if ok and type(n) == "string" and not ns:IsSecret(n) and n ~= "" then return n end
-        return nil
-    end
+    local NameOf = ns.ReadUnitName
     local NEAR = { "target", "focus", "mouseover", "player", "party1", "party2", "party3", "party4", "boss1", "boss2", "boss3", "boss4", "boss5" }
     function ns.BubbleUnitFor(name)
         if type(name) ~= "string" or ns:IsSecret(name) or name == "" then return nil end
