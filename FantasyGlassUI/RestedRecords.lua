@@ -12,7 +12,7 @@ local _, ns = ...
 --     (ns.root.planner[charKey].skillUps), read when you open a profession window.
 -- Nothing here sends, buys, crafts or moves anything. Every read is pcall'd and a hidden value is nothing.
 ------------------------------------------------------------------------------------------
-local type, tonumber, pairs, ipairs, pcall = type, tonumber, pairs, ipairs, pcall
+local type, tonumber, ipairs, pcall = type, tonumber, ipairs, pcall
 local floor, min, max = math.floor, math.min, math.max
 
 local function Num(v) if type(v) == "number" and not ns:IsSecret(v) and v == v then return v end end

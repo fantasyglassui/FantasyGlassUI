@@ -14,7 +14,7 @@ if type(ns) ~= "table" then return end
 -- The rest itself (how it grows, what each character kept): the main add-on's RestedRecords.lua.
 ------------------------------------------------------------------------------------------
 local format, floor, max = string.format, math.floor, math.max
-local ipairs, pairs, type, tonumber, tostring = ipairs, pairs, type, tonumber, tostring
+local ipairs, pairs, type, tonumber = ipairs, pairs, type, tonumber
 
 local STOP_KEY = "pace:stop"            -- (PlannerPace.lua's stop place and its note)
 ns.PLANNER_REST_SHOWN = { 8 * 3600, 86400, 3 * 86400 }   -- the times the page says what you will have after

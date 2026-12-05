@@ -8,7 +8,7 @@ local Secret = function(v) return ns:IsSecret(v) end
 -- how long you set on the game's own page, and posting is always your click on its Post button.
 -- What you post is noted (item, price, hours), so an expired auction in the mail can say why (MailboxSorted.lua).
 ------------------------------------------------------------------------------------------
-local floor, max, min = math.floor, math.max, math.min
+local floor, max = math.floor, math.max
 ns.POST_HOURS = { [1] = 12, [2] = 24, [3] = 48 }     -- (the game's durations: 1, 2 and 3)
 local POSTS_CAP = 400                                -- (posts noted per auction house; the oldest go first)
 

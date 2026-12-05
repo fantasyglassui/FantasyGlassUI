@@ -540,5 +540,6 @@ files["tests/fgui_dev"] = {
     std = "lua51+lua53",
     allow_defined = true,
     allow_defined_top = true,
-    ignore = { "111", "112", "113", "121", "122", "131", "142", "143" },
+    -- (14.6) fixtures also keep unused locals for readability (spare stubs, unread results)
+    ignore = { "111", "112", "113", "121", "122", "131", "142", "143", "211", "231", "311", "331", "512" },
 }

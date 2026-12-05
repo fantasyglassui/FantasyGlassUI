@@ -10,7 +10,7 @@ if type(ns) ~= "table" then return end
 --   * reading the route aloud muted in a zone of your choice (the panel's "..." menu).
 -- Advice only: nothing here sells, abandons or travels for you.
 ------------------------------------------------------------------------------------------
-local type, ipairs, pairs, tonumber, pcall, format, floor = type, ipairs, pairs, tonumber, pcall, string.format, math.floor
+local type, ipairs, tonumber, pcall, format, floor = type, ipairs, tonumber, pcall, string.format, math.floor
 
 ns.PLANNER_ROUTE2_AHEAD = 2             -- steps after the one you are on that the warning looks at
 ns.PLANNER_ROUTE2_LOOP = 4              -- quests to do before the next vendor that make a long run
