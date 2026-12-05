@@ -2,7 +2,7 @@
 
 The releases published on CurseForge. Each lists what changed since the release before it.
 
-## 14.6.0 (unreleased Platinum candidate)
+## 14.6.0 (unreleased candidate)
 
 - Roll back declared dependents when a provider fails during a later startup initializer. Register theme and preview hooks as reversible startup resources.
 - Start bar-extras listeners only with the unit-frame feature. Guard map reads and invalid throttle timings.
@@ -32,8 +32,6 @@ The releases published on CurseForge. Each lists what changed since the release 
 - Hardened timer, map, quest membership, checklist, consumable, inspect and progression inputs; skipped unchanged map and inspect text writes.
 - Shared theme luminance, bounded theme usage, safer saved sizes, keyboard access for read-only notes/report windows, and selected Russian count forms.
 - Expanded direct-module regression tests and static architecture review tooling.
-
-## 14.5.0 (unreleased developer candidate)
 
 - Corrected old ledger insertions outside the retention window, future activity timestamps, malformed lockout records, nonfinite reputation samples and negative rested experience estimates.
 - Expanded the offline mocked developer regression suite to 500 named cases.
