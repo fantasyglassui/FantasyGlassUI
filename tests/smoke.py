@@ -872,7 +872,9 @@ do
     ns.db.theme, ns.db.accent = keep[1], keep[2]
     ns:Retheme()
 end
+local onlyTry = os.getenv and os.getenv("FGUI_ONLY") or nil   -- (a developer aid: FGUI_ONLY="11.7" runs only the tests whose name holds it)
 local function try(name, f)
+    if onlyTry and onlyTry ~= "" and not tostring(name):find(onlyTry, 1, true) then return end
     -- (14.5) each test starts with every feature running: the three-error stop (SafetyNet) must not carry one test's
     -- deliberate errors into the next
     if type(ns.featureStopped) == "table" then for k in pairs(ns.featureStopped) do ns.featureStopped[k] = nil end end
@@ -8966,6 +8968,8 @@ try("11.7: ready me, boss notes, death recap, backups, history, templates, packs
             env.GetRealmName = function() return setmetatable({ __secret = true }, secretmt) end
             ns.PriceHouseKeyReset()
             if ns.PriceHouseKey() ~= nil then error("a hidden realm is no key") end
+            local keepDateA = rawget(env, "date")
+            env.date = function(f, t) return os.date(f, t) end   -- (14.6: a migrated price needs a real day; the test world has no calendar, and day 0 is refused)
             -- the move happens where you first open the auction house, never for a neutral character
             local keepSeen, keepPrices = ns.root.auctionSeen, ns.root.prices
             local okM, errM = pcall(function()
@@ -8998,7 +9002,12 @@ try("11.7: ready me, boss notes, death recap, backups, history, templates, packs
                 -- (14.6: the price moves; originals with anything malformed (31, and 30's undated history) stay behind for recovery)
                 local left = ns.root.auctionSeen
                 if type(left) ~= "table" or left[31] ~= "odd" or not ns.root.prices or not ns.root.prices.migrated
-                    or not ns.PriceEntry(30) or ns.PriceEntry(30).price ~= 70 then error("moved when the auction house opens") end
+                    or not ns.PriceEntry(30) or ns.PriceEntry(30).price ~= 70 then
+                    error("moved when the auction house opens (left " .. tostring(left) .. ", 31 " .. tostring(left and left[31])
+                        .. ", migrated " .. tostring(ns.root.prices and ns.root.prices.migrated) .. ", key " .. tostring(ns.PriceHouseKey())
+                        .. ", entry " .. tostring(ns.PriceEntry(30) and ns.PriceEntry(30).price) .. ", stopped " .. table.concat(ns.StoppedFeatures and ns.StoppedFeatures() or {}, ",")
+                        .. ", safe " .. tostring(ns.safeMode) .. ")")
+                end
             end)
             ns.root.auctionSeen, ns.root.prices = keepSeen, keepPrices
             if not okM then error(errM, 0) end
@@ -9031,6 +9040,7 @@ try("11.7: ready me, boss notes, death recap, backups, history, templates, packs
                 if calls < 3 or left ~= 250 then error("the cleaning is sliced: " .. calls .. " calls, " .. left .. " left") end
             end)
             ns.root.auctionSeen, ns.root.prices = keepSeen, keepPrices
+            env.date = keepDateA
             if not okR then error(errR, 0) end
             HouseAs("Stormreach", "Horde")
             if ns.PriceEntry(10) ~= nil then error("prices never cross factions") end
