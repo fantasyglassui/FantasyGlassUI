@@ -19,25 +19,38 @@ local MIN_QUALITY, KEEP_FOR, ROWS = 3, 120, 4
 local heard = {}
 ns.groupLootHeard = heard
 
+local function ValidInt(v, lo, hi)
+    return type(v) == "number" and not Secret(v) and v >= lo and v <= hi and v == math.floor(v)
+end
 function ns.GroupLootParse(msg)
-    if type(msg) ~= "string" then return nil end
+    if type(msg) ~= "string" or Secret(msg) or #msg > 255 then return nil end
     local list = msg:match("^GLQ:([%d,]+)$")
     if list then
         local ids = {}
-        for id in list:gmatch("%d+") do ids[#ids + 1] = tonumber(id) end
+        local seen = {}
+        if list:sub(1, 1) == "," or list:sub(-1) == "," or list:find(",,", 1, true) then return nil end
+        for raw in list:gmatch("%d+") do
+            local id = tonumber(raw)
+            if not ValidInt(id, 1, 2147483647) then return nil end
+            if not seen[id] then ids[#ids + 1], seen[id] = id, true end
+        end
         return "ask", ids
     end
     local id, lv = msg:match("^GLU:(%d+):(%d+)$")
-    if id then return "answer", tonumber(id), tonumber(lv) end
+    id, lv = tonumber(id), tonumber(lv)
+    if ValidInt(id, 1, 2147483647) and ValidInt(lv, 0, 100000) then return "answer", id, lv end
     return nil
 end
 -- One answer in: `levels` 0 is "not for me".
 function ns.GroupLootHear(id, link, who, levels, now)
-    if type(id) ~= "number" or type(who) ~= "string" then return nil end
+    if not ValidInt(id, 1, 2147483647) or type(who) ~= "string" or Secret(who) or who == "" or #who > 128 or who:find("[%c|]") then return nil end
+    if Secret(levels) then return nil end
+    levels = tonumber(levels)
+    if not ValidInt(levels, 0, 100000) then return nil end
     local e = heard[id] or { who = {} }
     e.link = e.link or link
     e.at = now or GetTime()
-    e.who[who] = tonumber(levels) or 0
+    e.who[who] = levels
     heard[id] = e
     return e
 end

@@ -158,7 +158,6 @@ ns.THEME_QUIZ = {
 }
 local WARM = { red = true, orange = true, gold = true, pink = true }
 local COOL = { green = true, teal = true, blue = true, violet = true }
-local function Lum(c) return ns.ThemeLuminance(c) end
 -- the themes the quiz chooses from: the built-in ones, not holiday, class-color, high-contrast or hidden
 function ns.ThemeQuizPool()
     local pool = {}
@@ -180,7 +179,7 @@ function ns.ThemeQuizScore(key, a, maxL)
     local s = 0
     local fam = (t.style == "GLASS" and "GLASS") or (t.style == "CELESTIAL" and "CELESTIAL") or "FANTASY"
     if a.shade == "light" or a.shade == "dark" then
-        local l = Lum(c.bg) / math.max(0.0001, maxL or 0.2)
+        local l = ns.ThemeLuminance(c.bg) / math.max(0.0001, maxL or 0.2)
         s = s + 2 * ((a.shade == "light") and l or (1 - l))
     end
     local feel = ns.ThemeFeel and ns.ThemeFeel(key) or "calm"
@@ -210,7 +209,7 @@ function ns.ThemeQuizRank(answers, n)
     local maxL = 0.0001
     for _, key in ipairs(pool) do
         local c = ns:ThemeColors(key)
-        if c and c.bg then maxL = math.max(maxL, Lum(c.bg)) end
+        if c and c.bg then maxL = math.max(maxL, ns.ThemeLuminance(c.bg)) end
     end
     local score, order = {}, {}
     for i, key in ipairs(pool) do score[key] = ns.ThemeQuizScore(key, answers, maxL); order[key] = i end

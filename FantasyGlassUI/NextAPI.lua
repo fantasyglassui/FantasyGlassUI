@@ -71,9 +71,11 @@ function X.RegisterPlugin(id, version, options)
         local entry = { cancel = cancel, key = key }
         p.handles[#p.handles + 1] = entry
         return function()
-            if not entry.cancel then return false end
+            if p.disposing or entry.canceling or not entry.cancel then return false end
             local f = entry.cancel
+            entry.canceling = true
             local ok, removed = pcall(f)
+            entry.canceling = nil
             if not ok or removed == false then return false end
             entry.cancel = nil
             p.keys[key] = nil
@@ -121,7 +123,8 @@ function X.RegisterPlugin(id, version, options)
         if p.active and valid(key) and p.keys[key] then return R.reset("plugin:" .. id .. ":" .. key) end
     end
     function h.Dispose()
-        if plugins[id] ~= p then return false end
+        if plugins[id] ~= p or p.disposing then return false end
+        for _, entry in ipairs(p.handles) do if entry.canceling then return false end end
         for _, other in pairs(plugins) do
             if other ~= p then
                 for _, dep in ipairs(other.dependencies) do
@@ -129,9 +132,10 @@ function X.RegisterPlugin(id, version, options)
                 end
             end
         end
-        p.active = false
+        p.active, p.disposing = false, true
         local failed = {}
-        for _, entry in ipairs(p.handles) do
+        for i = #p.handles, 1, -1 do
+            local entry = p.handles[i]
             if entry.cancel then
                 local ok, removed = pcall(entry.cancel)
                 if ok and removed ~= false then
@@ -142,7 +146,12 @@ function X.RegisterPlugin(id, version, options)
                 end
             end
         end
-        p.handles = failed
+        -- Keep original registration order for a subsequent reverse-order retry.
+        for i = 1, math.floor(#failed / 2) do
+            local j = #failed - i + 1
+            failed[i], failed[j] = failed[j], failed[i]
+        end
+        p.handles, p.disposing = failed, nil
         if #failed > 0 then return false end
         p.keys = {}
         plugins[id] = nil
@@ -150,6 +159,10 @@ function X.RegisterPlugin(id, version, options)
     end
     if ns.TrackStartupResource then ns:TrackStartupResource(function() if plugins[id] ~= p then return true end; return h.Dispose() end) end
     return h
+end
+function X.Contract()
+    return { version = X.version, minAPI = 1, maxAPI = 1, disposal = "reverse-retryable",
+        dependencyPolicy = "active-before-registration", legacyAPI = "supported", deprecated = {} }
 end
 function X.DescribePlugin(id)
     if not valid(id) or not plugins[id] then return nil end

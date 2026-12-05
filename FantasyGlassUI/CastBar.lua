@@ -30,7 +30,8 @@ end
 -- Where the notches sit on a bar `width` wide dealt in `parts`: one between each two parts.
 function ns.ChannelNotches(parts, width)
     local out = {}
-    if type(parts) ~= "number" or type(width) ~= "number" or parts < 2 or width <= 0 then return out end
+    if type(parts) ~= "number" or type(width) ~= "number" or Secret(parts) or Secret(width)
+        or not (parts >= 2 and parts <= 20 and parts == math.floor(parts) and width > 0 and width < math.huge) then return out end
     for i = 1, parts - 1 do out[i] = math.floor(width * i / parts + 0.5) end
     return out
 end
@@ -52,7 +53,8 @@ ns.STARCUT_SHARDS = { 22, 66, 108, 149, 191, 234 }
 -- Did the cast end whole? A cast: the game said it succeeded. A channel: its time ran out (not when that time is
 -- hidden from add-ons: then it is not known, and nothing flashes).
 function ns.CastEndedWhole(channel, raw, left, succeeded)
-    if channel then return not raw and type(left) == "number" and not ns:IsSecret(left) and left <= 0.25 end
+    if Secret(channel) or Secret(raw) or Secret(succeeded) then return false end
+    if channel then return not raw and type(left) == "number" and not Secret(left) and left > -math.huge and left <= 0.25 end
     return succeeded == true
 end
 -- May an effect play on the cast bar now (and it is counted)?

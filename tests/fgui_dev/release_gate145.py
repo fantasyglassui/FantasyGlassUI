@@ -1,7 +1,7 @@
 """Local release gate for 14.5.0 candidate. Does not publish or imply live acceptance."""
 import pathlib, re, subprocess, sys
 root=pathlib.Path(__file__).resolve().parents[2]
-version='14.5.0'
+version='14.6.0' if '--14.6' in sys.argv else '14.5.0'
 manifest=list(root.glob('FantasyGlassUI*/*.toc'))
 if len(manifest)!=5: raise SystemExit('Expected five addon manifests')
 for p in manifest:

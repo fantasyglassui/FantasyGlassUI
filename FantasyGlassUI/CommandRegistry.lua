@@ -656,7 +656,7 @@ function C.audit()
         if r.target and not legacyExists(r.target) then errors[#errors + 1] = p .. ": missing target" end
         if r.canonical then
             local canonical = routes[r.canonical]
-            if not canonical or canonical.canonical or canonical.target ~= r.target or canonical.handler ~= r.handler then
+            if not canonical or canonical.canonical or canonical.target ~= r.target or canonical.handler ~= r.handler or canonical.validate ~= r.validate or (canonical.combat == true) ~= (r.combat == true) then
                 errors[#errors + 1] = p .. ": invalid alias"
             end
         end
@@ -666,6 +666,20 @@ function C.audit()
     end
     table.sort(errors)
     return errors
+end
+-- Inventory only: legacy handlers retain their original grammar, even when not documented.
+function C.legacyAudit()
+    local documented, routed, report = {}, {}, { undocumented = {}, documented = {}, routed = {} }
+    for _, entry in ipairs(legacyEntries()) do documented[entry.family] = true end
+    for _, entry in pairs(routes) do if entry.target then routed[legacyWord(entry.target)] = true end end
+    for word, fn in pairs(ns.toolCommands or {}) do
+        if key(word) and type(fn) == "function" then
+            local list = routed[word] and report.routed or documented[word] and report.documented or report.undocumented
+            list[#list + 1] = word
+        end
+    end
+    for _, list in pairs(report) do table.sort(list) end
+    return report
 end
 -- API metadata is copied; no mutable registry entries or handler functions are exposed.
 ns.api.Commands = {
@@ -687,5 +701,6 @@ ns.api.Commands = {
     end,
     Audit = C.audit,
     Validate = C.validate,
+    LegacyAudit = C.legacyAudit,
 }
 ns.api.RegisterToolWindow("Command directory", function() C.show("") end, { id = "fgui:commands", category = "The add-on itself" })

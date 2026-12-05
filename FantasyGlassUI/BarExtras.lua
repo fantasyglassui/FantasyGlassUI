@@ -162,22 +162,28 @@ function ns:RefreshBarExtras(unit)
     end)
 end
 
-local ev = CreateFrame("Frame")
-for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED", "GROUP_ROSTER_UPDATE", "PLAYER_REGEN_ENABLED",
-                     "UNIT_HEAL_PREDICTION", "UNIT_ABSORB_AMOUNT_CHANGED", "UNIT_PET",
-                     "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST_INTERRUPTIBLE", "UNIT_SPELLCAST_NOT_INTERRUPTIBLE",
-                     "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_CHANNEL_STOP" }) do
-    pcall(ev.RegisterEvent, ev, e)
-end
-ev:SetScript("OnEvent", ns:Guard("Bar extras", function(_, event, unit)
-    if type(event) ~= "string" or not (ns.loaded and ns.loaded.unitFrames) then return end
-    if event:sub(1, 5) == "UNIT_" and event ~= "UNIT_PET" then
-        if ns:IsSecret(unit) or type(unit) ~= "string" then return end
-        ns:RefreshBarExtras(unit)
-        if unit == "target" then ns:RefreshBarExtras("targettarget") end
-    else
-        ns:RefreshBarExtras()
+-- These listeners only serve the addon-owned unit frames. Do not allocate or poll when that feature is off.
+ns:NewModule("unitFrames", function()
+    local ev = CreateFrame("Frame")
+    for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED", "GROUP_ROSTER_UPDATE", "PLAYER_REGEN_ENABLED",
+                         "UNIT_HEAL_PREDICTION", "UNIT_ABSORB_AMOUNT_CHANGED", "UNIT_PET",
+                         "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST_INTERRUPTIBLE", "UNIT_SPELLCAST_NOT_INTERRUPTIBLE",
+                         "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_CHANNEL_STOP" }) do
+        pcall(ev.RegisterEvent, ev, e)
     end
-end))
--- (targets of targets send no events of their own, and a switch changed in the options shows within a moment)
-ns:Every(0.5, "Bar extras", function() if ns.loaded and ns.loaded.unitFrames then ns:RefreshBarExtras() end end)
+    if ns.TrackStartupResource then ns:TrackStartupResource(function()
+        ev:UnregisterAllEvents(); ev:SetScript("OnEvent", nil); return true
+    end) end
+    ev:SetScript("OnEvent", ns:Guard("Bar extras", function(_, event, unit)
+        if type(event) ~= "string" or not (ns.loaded and ns.loaded.unitFrames) then return end
+        if event:sub(1, 5) == "UNIT_" and event ~= "UNIT_PET" then
+            if ns:IsSecret(unit) or type(unit) ~= "string" then return end
+            ns:RefreshBarExtras(unit)
+            if unit == "target" then ns:RefreshBarExtras("targettarget") end
+        else
+            ns:RefreshBarExtras()
+        end
+    end))
+    -- (targets of targets send no events of their own, and a switch changed in the options shows within a moment)
+    ns:Every(0.5, "Bar extras", function() if ns.loaded and ns.loaded.unitFrames then ns:RefreshBarExtras() end end)
+end)

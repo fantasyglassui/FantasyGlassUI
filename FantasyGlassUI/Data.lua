@@ -52,17 +52,22 @@ ns.DataKeys = Keys
 
 -- How many bytes a value takes, roughly: a string its length and its quotes, a number 8, a boolean 4,
 -- a table 16 and its keys and values. Yields in a job.
-local function Size(v, depth)
+local function Size(v, depth, ancestors)
+    if ns:IsSecret(v) then return 0 end
     local t = type(v)
     if t == "string" then return #v + 2 end
     if t == "number" then return 8 end
     if t == "boolean" then return 4 end
     if t ~= "table" or depth > 40 then return 0 end
+    ancestors = ancestors or {}
+    if ancestors[v] then return 0 end -- corrupt cyclic records cannot be serialized
+    ancestors[v] = true
     local n = 16
     for _, k in ipairs(Keys(v)) do
-        n = n + Size(k, depth + 1) + Size(v[k], depth + 1)
+        n = n + Size(k, depth + 1, ancestors) + Size(rawget(v, k), depth + 1, ancestors)
         Yield()
     end
+    ancestors[v] = nil
     return n
 end
 function ns.DataSize(v) return Size(v, 0) end
@@ -120,7 +125,7 @@ local function GroupOf(store)
     if store == "inventory" then return "inventory" end
     return "other"
 end
-local function Num(v) return (type(v) == "number" and v == v) and v or nil end
+local function Num(v) return (type(v) == "number" and not ns:IsSecret(v) and v == v and math.abs(v) < math.huge) and v or nil end
 -- When a character was last played (seconds), or nil when nothing says.
 local function LastPlayed(root, key)
     local best
@@ -185,12 +190,22 @@ local function HouseName(key)
     return realm .. " (" .. faction .. ")"
 end
 
+local function NewestPrice(e)
+    local newest
+    if type(e) == "table" then
+        for _, f in ipairs({ "day", "listedDay", "seenDay" }) do
+            local d = Num(e[f]); if d and (not newest or d > newest) then newest = d end
+        end
+    end
+    return newest
+end
 -- `opts.clockWrong`: the computer's clock and the server's are more than a day apart; nothing is offered then.
 function ns.DataTidyFind(root, now, today, me, opts)
     local finds = {}
     if type(root) ~= "table" then return finds end
     if type(opts) == "table" and opts.clockWrong then finds.clockWrong = true; return finds end
     now, today = Num(now) or 0, Num(today) or 0
+    finds.previewRoot, finds.previewNow, finds.previewToday = root, now, today
     local list, isChar = Characters(root)
     local old = {}
     -- characters not played for a long while
@@ -227,12 +242,7 @@ function ns.DataTidyFind(root, now, today, me, opts)
             local ids, bytes, left = {}, 0, 0
             for _, id in ipairs(Keys(items)) do
                 local e = items[id]
-                local newest
-                if type(e) == "table" then
-                    for _, f in ipairs({ "day", "listedDay", "seenDay" }) do
-                        local d = Num(e[f]); if d and (not newest or d > newest) then newest = d end
-                    end
-                end
+                local newest = NewestPrice(e)
                 if newest and ns.DaysBetween(newest, today) > ns.DATA_PRICE_DAYS then
                     ids[#ids + 1] = id
                     bytes = bytes + Size(id, 0) + Size(e, 0)
@@ -284,18 +294,26 @@ function ns.DataTidyFind(root, now, today, me, opts)
 end
 
 -- Remove what the finds name, and nothing else. Returns how many records went.
-function ns.DataTidyRemove(root, finds)
+function ns.DataTidyRemove(root, finds, now, today, clockWrong)
     local removed = 0
-    if type(root) ~= "table" or type(finds) ~= "table" then return 0 end
+    if type(root) ~= "table" or type(finds) ~= "table" or finds.clockWrong or clockWrong then return 0 end
+    -- A confirmation is not a license to delete newly active characters or refreshed prices.
+    -- Only remove entries from the original preview, still eligible at the moment of deletion.
+    if finds.previewRoot ~= root then return 0 end
+    now, today = Num(now) or Num(finds.previewNow), Num(today) or Num(finds.previewToday)
+    if not now or now <= 0 or not today or today <= 0 then return 0 end
     local mine = ns:CharKey()
     for _, f in ipairs(finds) do
         local key = type(f) == "table" and f.key
         if key == nil or (f.kind ~= "prices" and key == mine) then
             -- (never the character you are on)
         elseif f.kind == "char" then
-            for _, r in ipairs(type(f.records) == "table" and f.records or {}) do
-                local t = RecordValue(root, r)
-                if t and t[key] ~= nil then t[key] = nil; removed = removed + 1 end
+            local last = LastPlayed(root, key)
+            if key ~= root.mainChar and last and floor((now - last) / 86400) > ns.DATA_CHAR_DAYS then
+                for _, r in ipairs(type(f.records) == "table" and f.records or {}) do
+                    local t = not NOT_CHAR_STORES[r.store] and RecordValue(root, r)
+                    if t and t[key] ~= nil then t[key] = nil; removed = removed + 1 end
+                end
             end
         elseif f.kind == "prices" then
             local houses = type(root.prices) == "table" and type(root.prices.houses) == "table" and root.prices.houses or {}
@@ -303,10 +321,15 @@ function ns.DataTidyRemove(root, finds)
             local items = type(h) == "table" and type(h.items) == "table" and h.items or nil
             if items then
                 for _, id in ipairs(type(f.ids) == "table" and f.ids or {}) do
-                    if items[id] ~= nil then items[id] = nil; removed = removed + 1 end
+                    if houses[key] ~= h or h.items ~= items then break end
+                    local newest = NewestPrice(items[id])
+                    if newest and ns.DaysBetween(newest, today) > ns.DATA_PRICE_DAYS then items[id] = nil; removed = removed + 1 end
                     Yield()
                 end
-                if f.house and next(items) == nil then houses[key] = nil; removed = removed + 1 end
+                local scanAt = Num(h.scanAt)
+                if f.house and houses[key] == h and h.items == items and next(items) == nil and scanAt and (now - scanAt) > ns.DATA_PRICE_DAYS * 86400 then
+                    houses[key] = nil; removed = removed + 1
+                end
             end
         else
             local state = type(root.guideState) == "table" and root.guideState or {}
@@ -315,12 +338,12 @@ function ns.DataTidyRemove(root, finds)
                 if f.kind == "trip" and FinishedTrip(st) then
                     state[key] = type(st.resume) == "table" and st.resume or nil
                     removed = removed + 1
-                elseif f.kind == "guide" and st.name == f.guide then
+                elseif f.kind == "guide" and st.name == f.guide and not GuideExists(root, st.name) then
                     state[key] = nil
                     removed = removed + 1
                 elseif f.kind == "written" and type(st.written) == "table" then
                     for _, name in ipairs(type(f.names) == "table" and f.names or {}) do
-                        if st.written[name] ~= nil then st.written[name] = nil; removed = removed + 1 end
+                        if st.written[name] ~= nil and not GuideExists(root, name) then st.written[name] = nil; removed = removed + 1 end
                     end
                 end
             end
@@ -366,10 +389,10 @@ function ns:DataTidyShow(finds, now)
         if asked and at >= asked and at - asked <= ns.DATA_CONFIRM_SECONDS then
             asked = nil
             ns.GoldJob(function()
-                local n = ns.DataTidyRemove(ns.root, finds)
-                local size = ns.DataSizeText(total)
-                ns:Print("Removed %d old records (about %s).", n, size)
-                if w then w:SetLines({ { left = format(ns:Tr("Removed %d old records (about %s)."), n, size) } }) end
+                local current, wrong = ns.DataClock()
+                local n = ns.DataTidyRemove(ns.root, finds, current, ns.Today(), wrong)
+                ns:Print("Removed %d old records.", n)
+                if w then w:SetLines({ { left = format(ns:Tr("Removed %d old records."), n) } }) end
             end, "data tidy remove")
             return
         end

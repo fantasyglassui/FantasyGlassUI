@@ -24,35 +24,134 @@ function ns:TrackStartupResource(cancel)
     if startup and type(cancel) == "function" then startup[#startup + 1] = cancel end
     return cancel
 end
-function ns:StartFeature(m)
-    if startup then return false, "nested startup" end
-    local key = m.key
-    for _, dependency in ipairs(m.requires or {}) do
-        if not self.loaded[dependency] then
-            self.startupStatus[key] = { state = "dependency", dependency = dependency }
-            stopped[key] = true
-            return false, "dependency unavailable: " .. dependency
-        end
-    end
-    local previous = self.startingModule
-    self.startingModule, startup = key, {}
-    local ok, err = pcall(m.fn)
-    local resources = startup
-    startup, self.startingModule = nil, previous
-    if ok then self.startupStatus[key] = { state = "loaded" }; return true end
+-- A feature key may intentionally have several initializers. Keep their reversible
+-- resources until startup finishes so a later sibling failure isolates the whole group.
+local startupGroups, startupDeps, startupOrder = {}, {}, {}
+local function rollbackGroup(key, resources)
     stopped[key] = true
+    ns.loaded[key] = nil
     local failed = 0
     for i = #resources, 1, -1 do
         local success, result = pcall(resources[i])
         if not success or result == false then failed = failed + 1 end
     end
+    startupGroups[key] = nil
+    return failed
+end
+function ns:FinishFeatureStartup()
+    -- A provider may fail in a later sibling initializer, after its dependents ran.
+    -- Mark the transitive closure first, then unwind in reverse startup order.
+    local invalid, removed = {}, {}
+    local changed = true
+    while changed do
+        changed = false
+        for key, deps in pairs(startupDeps) do
+            if not invalid[key] and startupGroups[key] then
+                for dependency in pairs(deps) do
+                    if invalid[dependency] or stopped[dependency] or not self.loaded[dependency] then
+                        invalid[key], changed = dependency, true
+                        break
+                    end
+                end
+            end
+        end
+    end
+    for i = #startupOrder, 1, -1 do
+        local key = startupOrder[i]
+        if invalid[key] and startupGroups[key] then
+            local failed = rollbackGroup(key, startupGroups[key])
+            self.startupStatus[key] = { state = "dependency", dependency = invalid[key], cleanupFailures = failed }
+            removed[#removed + 1] = key
+        end
+    end
+    startupGroups, startupDeps, startupOrder = {}, {}, {}
+    return removed
+end
+function ns:StartFeature(m)
+    if startup then return false, "nested startup" end
+    local key = m.key
+    local previousStatus = self.startupStatus[key]
+    if previousStatus and previousStatus.state ~= "loaded" then return false, "feature startup already failed" end
+    local resources = startupGroups[key] or {}
+    for _, dependency in ipairs(m.requires or {}) do
+        if not self.loaded[dependency] or stopped[dependency] then
+            local failed = rollbackGroup(key, resources)
+            self.startupStatus[key] = { state = "dependency", dependency = dependency, cleanupFailures = failed }
+            return false, "dependency unavailable: " .. dependency
+        end
+    end
+    local previous = self.startingModule
+    self.startingModule, startup = key, resources
+    local ok, err = pcall(m.fn)
+    startup, self.startingModule = nil, previous
+    if ok then
+        if not startupGroups[key] then startupOrder[#startupOrder + 1] = key end
+        startupGroups[key] = resources
+        local deps = startupDeps[key] or {}
+        for _, dependency in ipairs(m.requires or {}) do deps[dependency] = true end
+        startupDeps[key] = deps
+        self.startupStatus[key] = { state = "loaded" }
+        return true
+    end
+    local failed = rollbackGroup(key, resources)
     self.startupStatus[key] = { state = "failed", cleanupFailures = failed }
     return false, err
+end
+-- Reversible theme and preview hooks are owned by the initializer that registered them.
+local function IgnoreHook() end
+function ns:TrackFeatureHook(list, fn)
+    assert(type(fn) == "function", "invalid feature hook")
+    local index = #list + 1
+    local owner = self.startingModule
+    local entry = fn
+    if owner then entry = function(...) if not stopped[owner] then return fn(...) end end end
+    list[index] = entry
+    local function cancel()
+        if list[index] ~= entry then return false end
+        list[index] = IgnoreHook
+        return true
+    end
+    self:TrackStartupResource(function()
+        if list[index] == entry then cancel() end
+        return true
+    end)
+    return cancel
 end
 -- Generation counters reset wrappers lazily, without retaining callback closures.
 local generations = {}
 function ns.ResetFeatureCallbacks(owner)
     if type(owner) == "string" then generations[owner] = (generations[owner] or 0) + 1 end
+end
+-- Diagnostic failures must never change whether a feature callback executes.
+local function CrashSetting() return ns.CrashOn() == true end
+local function CrashEnabled()
+    if not ns.CrashOn then return false end
+    local ok, value = pcall(CrashSetting)
+    return ok and value == true and type(ns.CrashHandler) == "function"
+end
+local function CrashHandler(err)
+    local ok, result = pcall(ns.CrashHandler, err)
+    if ok then return result end
+    ns.crashStack = nil
+    return err
+end
+function ns.DiagnosticClock(fn, ...)
+    if type(fn) ~= "function" then return nil end
+    local ok, value = pcall(fn, ...)
+    if not ok or type(value) ~= "number" then return nil end
+    if ns.IsSecret then
+        local readable, hidden = pcall(ns.IsSecret, ns, value)
+        if not readable or hidden ~= false then return nil end
+    end
+    if value == value and value >= 0 and value < math.huge then return value end
+end
+local function PerfStart()
+    if ns.perfOn and type(ns.PerfAdd) == "function" then return ns.DiagnosticClock(debugprofilestop) end
+end
+local function PerfEnd(label, start)
+    if not start then return end
+    local finish = ns.DiagnosticClock(debugprofilestop)
+    if finish and finish >= start then pcall(ns.PerfAdd, ns, label, finish - start) end
 end
 local function Told(label, err, off)
     if ns.FriendlyError then
@@ -62,10 +161,14 @@ local function Told(label, err, off)
     return "|cffff4444" .. label .. (off and " disabled after an error:|r " or ":|r ") .. tostring(err)
 end
 local function ErrorMessage(err)
-    if ns.IsSecret and ns:IsSecret(err) then return "<hidden>" end
+    if ns.IsSecret then
+        local ok, hidden = pcall(ns.IsSecret, ns, err)
+        if not ok or hidden ~= false then return "<hidden>" end
+    end
     local ok, text = pcall(tostring, err)
     return ok and text:sub(1, 2048) or "<unreadable error>"
 end
+ns.DiagnosticErrorText = ErrorMessage
 local function Report(label, err, off)
     local suffix = off and " (switched off): " or ": "
     if type(ns.errors) == "table" and #ns.errors < 60 then
@@ -82,15 +185,15 @@ function ns:Safe(label, fn)
     local generation = owner and generations[owner]
     return function(...)
         if owner and generation ~= generations[owner] then generation, failed = generations[owner], false end
-        if failed or (owner and stopped[owner]) then return end local on, call = ns.CrashOn and ns.CrashOn(), nil; if on and not ns.CRASH_XPCALL_ARGS then local args, n = { ... }, select("#", ...); call = function() return fn(unpack(args, 1, n)) end end
+        if failed or (owner and stopped[owner]) then return end local on, call = CrashEnabled(), nil; if on and not ns.CRASH_XPCALL_ARGS then local args, n = { ... }, select("#", ...); call = function() return fn(unpack(args, 1, n)) end end
         if on then
             local ok, err
-            if call then ok, err = xpcall(call, ns.CrashHandler) else ok, err = xpcall(fn, ns.CrashHandler, ...) end
+            if call then ok, err = xpcall(call, CrashHandler) else ok, err = xpcall(fn, CrashHandler, ...) end
             if not ok then
                 failed = true
                 pcall(ns.CrashKeep, label, err, ns.crashStack)
                 ns.crashStack = nil
-                Report(label, err, true)
+                pcall(Report, label, err, true)
                 Count(owner, label, ErrorMessage(err), true)
             end
             return
@@ -98,7 +201,7 @@ function ns:Safe(label, fn)
         local ok, err = pcall(fn, ...)
         if not ok then
             failed = true
-            Report(label, err, true)
+            pcall(Report, label, err, true)
             Count(owner, label, ErrorMessage(err), true)
         end
     end
@@ -108,11 +211,11 @@ end
 -- so raises an error), except to ask whether they are forbidden. So anything that walks through
 -- frames it did not create - the screen's children, whatever is under the mouse - asks this first.
 function ns:Usable(f)
-    if type(f) ~= "table" then return false end
+    if type(f) ~= "table" or (ns.IsSecret and ns:IsSecret(f)) then return false end
     local check = f.IsForbidden
     if check then
         local ok, forbidden = pcall(check, f)
-        if not ok or forbidden then return false end
+        if not ok or (ns.IsSecret and ns:IsSecret(forbidden)) or forbidden ~= false then return false end
     end
     return true
 end
@@ -124,7 +227,8 @@ end
 function ns:Throttle(label, every, fn)
     local guarded, acc = ns:Guard(label, fn), 0
     return function(self, e)
-        acc = acc + (e or 0)
+        if type(e) ~= "number" or e < 0 or e ~= e or e == math.huge then return end
+        acc = acc + e
         if acc < every then return end
         local spent = acc
         acc = 0
@@ -137,34 +241,30 @@ function ns:Guard(label, fn)
     local generation = owner and generations[owner]
     return function(...)
         if owner and generation ~= generations[owner] then generation, told = generations[owner], false end
-        if owner and stopped[owner] then return end local on, call = ns.CrashOn and ns.CrashOn(), nil; if on and not ns.CRASH_XPCALL_ARGS then local args, n = { ... }, select("#", ...); call = function() return fn(unpack(args, 1, n)) end end
+        if owner and stopped[owner] then return end local on, call = CrashEnabled(), nil; if on and not ns.CRASH_XPCALL_ARGS then local args, n = { ... }, select("#", ...); call = function() return fn(unpack(args, 1, n)) end end
         local ok, err
         if on then                                           -- (13.5: Keep crash reports is on; see ns:Safe)
-            local t0 = ns.perfOn and debugprofilestop()
-            if call then ok, err = xpcall(call, ns.CrashHandler) else ok, err = xpcall(fn, ns.CrashHandler, ...) end
-            if t0 then ns:PerfAdd(label, debugprofilestop() - t0) end
+            local t0 = ns.perfOn and PerfStart()
+            if call then ok, err = xpcall(call, CrashHandler) else ok, err = xpcall(fn, CrashHandler, ...) end
+            if t0 then PerfEnd(label, t0) end
             if not ok then
                 pcall(ns.CrashKeep, label, err, ns.crashStack)
                 ns.crashStack = nil
                 if not told then
                     told = true
-                    Report(label, err)
+                    pcall(Report, label, err)
                 end
                 Count(owner, label, ErrorMessage(err))
             end
             return
         end
-        if ns.perfOn then                                    -- /fgui perf is measuring: time this call
-            local t0 = debugprofilestop()
-            ok, err = pcall(fn, ...)
-            ns:PerfAdd(label, debugprofilestop() - t0)
-        else
-            ok, err = pcall(fn, ...)
-        end
+        local t0 = ns.perfOn and PerfStart()
+        ok, err = pcall(fn, ...)
+        if t0 then PerfEnd(label, t0) end
         if not ok then
             if not told then
                 told = true
-                Report(label, err)
+                pcall(Report, label, err)
             end
             Count(owner, label, ErrorMessage(err))
         end

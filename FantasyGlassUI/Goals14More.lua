@@ -78,11 +78,14 @@ function ns.Goals14Professions()
     local ok, a, b, c, d, e = pcall(GetProfessions)
     if not ok then return nil end
     local out = {}
-    for _, index in ipairs({ a, b, c, d, e }) do
-        if type(index) == "number" then
+    local indices = { a, b, c, d, e }
+    for i = 1, 5 do
+        local index = indices[i]
+        if type(index) == "number" and not Secret(index) and index > 0 and index < math.huge and index == math.floor(index) then
             local okI, name, _, rank, max = pcall(GetProfessionInfo, index)
-            if okI and type(name) == "string" and not Secret(name) and type(rank) == "number" and not Secret(rank) then
-                out[#out + 1] = { name = name, rank = rank, max = tonumber(max) or rank }
+            if okI and type(name) == "string" and not Secret(name) and type(rank) == "number" and not Secret(rank) and rank >= 0 and rank < math.huge then
+                if type(max) ~= "number" or Secret(max) or not (max >= rank and max < math.huge) then max = rank end
+                out[#out + 1] = { name = name, rank = rank, max = max }
             end
         end
     end
@@ -107,7 +110,10 @@ function ns.Goals14ParseDate(text, now)
         y, m, d = tonumber(y), tonumber(m), tonumber(d)
         if m < 1 or m > 12 or d < 1 or d > 31 or y < 2000 or y > 2100 then return nil end
         local ok, t = pcall(time, { year = y, month = m, day = d, hour = 23, min = 59, sec = 0 })
-        return ok and t or nil
+        if not ok or type(t) ~= "number" then return nil end
+        local valid, actual = pcall(date, "*t", t)
+        if valid and type(actual) == "table" and actual.year == y and actual.month == m and actual.day == d then return t end
+        return nil
     end
     local n = tonumber(text:match("^(%d+)d?$"))
     if n and n >= 0 and n <= 3650 then

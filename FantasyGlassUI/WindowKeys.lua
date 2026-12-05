@@ -15,6 +15,7 @@ ns.WINDOW_KEYS_FRAMES = { "GossipFrame", "QuestFrame", "QuestLogPopupDetailFrame
 -- (not the game menu: logging out and quitting are the game's own to press)
 local POPUPS = { "StaticPopup1", "StaticPopup2", "StaticPopup3", "StaticPopup4" }
 local shownAt = setmetatable({}, { __mode = "k" })
+local watched = setmetatable({}, { __mode = "k" })
 local owned = setmetatable({}, { __mode = "k" })
 local order = 0
 -- Only the original shared list and window constructors opt in. No arbitrary Blizzard frame registration.
@@ -246,10 +247,9 @@ start:SetScript("OnEvent", function()
         pcall(self.SetPropagateKeyboardInput, self, not used)
     end)
     local function Watch(f)
-        if type(f) == "table" and f.HookScript and not f.suiWindowKeys then
-            f.suiWindowKeys = true
-            f:HookScript("OnShow", function(self) shownAt[self] = GetTime() end)
-        end
+        if Locked() or Secret(f) or type(f) ~= "table" or watched[f] or not ns:Usable(f) or not f.HookScript then return end
+        local ok, accepted = pcall(f.HookScript, f, "OnShow", function(self) shownAt[self] = GetTime() end)
+        if ok and not Secret(accepted) and accepted ~= false then watched[f] = true end
     end
     for _, name in ipairs(ns.WINDOW_KEYS_FRAMES) do Watch(_G[name]) end
     local ev = CreateFrame("Frame")

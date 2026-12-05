@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 _G.FantasyGlassUI = ns
-ns.version = "14.5.0"
+ns.version = "14.6.0"
 ns.author = "DustyMouse"
 
 ns.modules = {}
@@ -2588,6 +2588,7 @@ end
 
 -- What's new: shown once after an update (never on a first install, where the setup opens instead).
 ns.whatsNew = {
+    { "14.6.0", { "Improved timer reliability, plugin cleanup, and interface safety. Your existing settings and themes are preserved." } },
     { "14.5.0", { "Guide and route: professions, rested experience, danger and warnings on the route, pace per zone, reputation goals, guides anyone can write, and /fgui ask where is the nearest trainer.", "Gold: a ledger of where your gold went, a posting helper, the crafting queue with the cheapest place for each material, undercut warnings, repair forecasts and what your other characters could sell.", "Bags, mail and vendors: bags by worth, new-item glow, bag fill bars, bind marks, junk review, mail preview and vendor search.", "Goals and collections: the collector's planner, the gear plan, pet care, reagent watch, goal templates and dates, plus gold and streak records.", "Fights and groups: a ready check summary, pull check and pull bar, wipe review, colour-blind debuff letters, a compact threat meter for tanks and a healer raid layout.", "Safety: errors in plain words (/fgui errors), a feature stops itself after three errors (/fgui revive), and boss fights no longer trip chat and tooltip errors.", "Look and access: larger text to 175%, settings read aloud, a Minimal look, windows that snap together, white cast bar words on a pale fill, and a level plate that no longer shows when its badge is off." } },
     { "14.0.3", { "Cast bar: the spell's name and time are dark on a pale accent, so they no longer vanish into the bar.", "Confirmation boxes (such as destroying an item) are their normal size again; the theme's decoration no longer stretched them." } },
     { "14.0.2", { "Bank: the + button for a new bank tab opens the game's own bank window, where its Purchase button buys the tab (buying it from our window was blocked by the game)." } },
@@ -3333,7 +3334,7 @@ f:SetScript("OnEvent", function(_, event, name)
             return
         end
         if ns.HealthLogin then pcall(ns.HealthLogin, ns) end     -- (the check after a game update: may leave parts off, Health.lua)
-        local count = 0
+        local count, startedCount = 0, {}
         local stepped = {}
         for _, m in ipairs(ns.modules) do
             local other = ns.db[m.key] and ns:ConflictFor(m.key)
@@ -3344,26 +3345,36 @@ f:SetScript("OnEvent", function(_, event, name)
                 -- left off: the game's update broke what this part needs (Health.lua). It neither starts nor counts.
             elseif ns.db[m.key] then
                 ns.startingModule = m.key                    -- (panels made now belong to this feature: see "What's this?")
-                local t0 = debugprofilestop and debugprofilestop()
-                local kb0 = collectgarbage and collectgarbage("count")
+                local t0 = ns.DiagnosticClock(debugprofilestop)
+                local kb0 = ns.DiagnosticClock(collectgarbage, "count")
                 local ok, err = ns:StartFeature(m)
                 if ns.moduleCost and t0 and kb0 then                         -- what it cost to start (Safety.lua)
-                    ns.moduleCost[m.key] = { ms = debugprofilestop() - t0, kb = collectgarbage("count") - kb0 }
+                    local t1, kb1 = ns.DiagnosticClock(debugprofilestop), ns.DiagnosticClock(collectgarbage, "count")
+                    if t1 and kb1 and t1 >= t0 then ns.moduleCost[m.key] = { ms = t1 - t0, kb = kb1 - kb0 } end
                 end
                 ns.startingModule = nil
                 if ok then
                     ns.loaded[m.key] = true
                     count = count + 1
+                    startedCount[m.key] = (startedCount[m.key] or 0) + 1
                 else
+                    count = count - (startedCount[m.key] or 0)
+                    startedCount[m.key] = nil
                     ns.initializationFailures = ns.initializationFailures or {}
                     ns.initializationFailures[m.key] = true
                     if ns.featureStopped then ns.featureStopped[m.key] = true end
                     if ns.NoteFeatureError then pcall(ns.NoteFeatureError, m.key, "module " .. m.key, err, true) end
-                    local text = ns.ErrorText and ns.ErrorText(err) or (ns:IsSecret(err) and "<hidden>" or tostring(err))
+                    local text = ns.DiagnosticErrorText(err)
                     if #ns.errors < 60 then ns.errors[#ns.errors + 1] = "module " .. m.key .. ": " .. text end
                     pcall(ns.PrintRaw, ns, "|cffff4444module '" .. m.key .. "' failed:|r " .. text)
                 end
             end
+        end
+        for _, key in ipairs(ns:FinishFeatureStartup()) do
+            count = count - (startedCount[key] or 0)
+            ns.initializationFailures = ns.initializationFailures or {}
+            ns.initializationFailures[key] = true
+            if ns.NoteFeatureError then pcall(ns.NoteFeatureError, key, "module " .. key, "dependency failed during startup", true) end
         end
         if ns.db.loginLine ~= false then ns:Print("v%s loaded (%d modules). Type |cffffff00/fgui|r for options.", ns.version, count) end
         if #stepped > 0 then

@@ -3,15 +3,20 @@ local _, ns = ...
 -- How worn a piece of gear is: "62%" and how bad that is, or nothing for a piece that is whole (or
 -- has no durability at all).
 function ns.DurabilityText(cur, max)
-    if type(cur) ~= "number" or type(max) ~= "number" or ns:IsSecret(cur) or ns:IsSecret(max) or max <= 0 or cur >= max then return nil end
+    if type(cur) ~= "number" or type(max) ~= "number" or ns:IsSecret(cur) or ns:IsSecret(max) or not (max > 0 and max < math.huge and cur >= 0 and cur < max) then return nil end
     local pct = math.floor(cur / max * 100)
     return pct .. "%", (pct <= 25) and "bad" or (pct <= 60) and "warn" or "good"
 end
 function ns.AverageItemLevel(levels)
     if type(levels) ~= "table" or #levels == 0 then return nil end
     local sum = 0
-    for _, level in ipairs(levels) do sum = sum + level end
-    return sum / #levels
+    local n = 0
+    for _, level in ipairs(levels) do
+        if type(level) ~= "number" or ns:IsSecret(level) or not (level >= 0 and level < math.huge) then return nil end
+        sum, n = sum + level, n + 1
+    end
+    if n ~= #levels or sum == math.huge then return nil end
+    return sum / n
 end
 
 -- The character window in our style, written against how this client actually builds it

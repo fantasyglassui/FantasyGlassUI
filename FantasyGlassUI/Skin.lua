@@ -564,7 +564,7 @@ function ns:Unpaint(obj, method)
 end
 
 local themeHooks = {}
-function ns:OnTheme(fn) themeHooks[#themeHooks + 1] = fn end
+function ns:OnTheme(fn) return ns:TrackFeatureHook(themeHooks, fn) end
 
 -- Re-apply every remembered color and font, then let modules refresh what they draw themselves.
 function ns:Repaint()
@@ -3540,7 +3540,7 @@ function ns:DemoTick()                                      -- one sample notifi
 end
 
 function ns:RegisterPreview(fn)
-    table.insert(ns.previews, fn)
+    return ns:TrackFeatureHook(ns.previews, fn)
 end
 
 -- mode "showcase": screenshot mode, where the busier samples (notifications, warnings, loot rolls)

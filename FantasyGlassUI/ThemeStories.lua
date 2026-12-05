@@ -229,11 +229,10 @@ function ns.ThemeAbout(key)
 end
 
 -- (208) Light or dark: by the panel's own lightness, as the search's words say it (ThemeCharacter.lua).
-local function Lum(c) return ns.ThemeLuminance(c) end
 function ns.ThemeShade(key)
     local c = ns:ThemeColors(key)
     if not (c and c.bg) then return nil end
-    return Lum(c.bg) > 0.18 and "light" or "dark"
+    return ns.ThemeLuminance(c.bg) > 0.18 and "light" or "dark"
 end
 -- the list with only the "light" or the "dark" themes in it (any other `shade`: the list as it is)
 function ns.FilterThemeShade(list, shade)

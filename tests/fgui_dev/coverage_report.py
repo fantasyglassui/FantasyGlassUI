@@ -24,4 +24,11 @@ local f=assert(io.open(%s,'w'));for path,lines in pairs(hits) do for line in pai
         for line in outfile.read_text().splitlines():
             path,num=line.split('\t');hits.setdefault(path,set()).add(int(num))
 result={'scope':'Observed source line hits from mocked tests; palette matrix sampled under the hook; excludes extracted code chunks and is not executable-line or branch coverage.','files_hit':len(hits),'distinct_line_hits':sum(map(len,hits.values())),'by_file':{k:sorted(v) for k,v in sorted(hits.items())}}
+# Distinguish generated translation/guide tables from the executable-file inventory.
+# This conservative classification only covers the named data files; other mixed data/code
+# modules remain included. Observed execution is not behavioral, line, or branch coverage.
+all_files={p.relative_to(root).as_posix() for p in root.glob('FantasyGlassUI*/**/*.lua')}
+data_files={p for p in all_files if p.startswith('FantasyGlassUI_Locales/') or pathlib.Path(p).name in ('GuidesAlliance.lua','GuidesHorde.lua','ThemeNotesData.lua')}
+code_files=all_files-data_files
+result['inventory']={'lua_files':len(all_files),'generated_or_translation_files_excluded':sorted(data_files),'other_files':len(code_files),'other_files_hit':len(code_files & hits.keys()),'other_distinct_line_hits':sum(len(hits[f]) for f in code_files & hits.keys()),'unobserved_other_files':sorted(code_files-hits.keys())}
 out=pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else root/'coverage-line-hits.json';out.write_text(json.dumps(result,indent=2)+'\n');print(f'{result["files_hit"]} source files; {result["distinct_line_hits"]} distinct source line hits. See {out}')

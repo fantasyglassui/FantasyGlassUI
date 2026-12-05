@@ -30,26 +30,23 @@ ns:NewModule("mapCoords", function()
     if f.text.SetShadowOffset then f.text:SetShadowOffset(1, -1); f.text:SetShadowColor(0, 0, 0, 1) end
 
     local function Player()
-        local id = map.GetMapID and map:GetMapID()
-        if type(id) ~= "number" or ns:IsSecret(id) then return end
+        local id = ns.SafeNumber(map, "GetMapID")
+        if not id or not (id > 0 and id < math.huge and id == math.floor(id)) then return end
         local ok, pos = pcall(C_Map.GetPlayerMapPosition, id, "player")
-        if not ok or type(pos) ~= "table" or not pos.GetXY then return end       -- (not on this map, or hidden in an instance)
-        local x, y = pos:GetXY()
-        if ns:IsSecret(x) or ns:IsSecret(y) then return end
+        if not ok or type(pos) ~= "table" or ns:IsSecret(pos) or type(pos.GetXY) ~= "function" then return end
+        local read, x, y = pcall(pos.GetXY, pos)
+        if not read or ns:IsSecret(x) or ns:IsSecret(y) then return end
         return x, y
     end
     local function Cursor()
         if canvas == map or not canvas.GetNormalizedCursorPosition then return end
         local okO, over = pcall(canvas.IsMouseOver, canvas)
-        if not okO or not over then return end
+        if not okO or ns:IsSecret(over) or over ~= true then return end
         local ok, x, y = pcall(canvas.GetNormalizedCursorPosition, canvas)
         if ok and not ns:IsSecret(x) and not ns:IsSecret(y) then return x, y end
     end
-    local acc, last = 0, nil
-    f:SetScript("OnUpdate", ns:Guard("Map coordinates", function(_, elapsed)
-        acc = acc + (tonumber(elapsed) or 0)
-        if acc < 0.1 then return end
-        acc = 0
+    local last
+    f:SetScript("OnUpdate", ns:Throttle("Map coordinates", 0.1, function()
         local px, py = Player()
         local cx, cy = Cursor()
         local text = ns.MapCoordsText(px, py, cx, cy)

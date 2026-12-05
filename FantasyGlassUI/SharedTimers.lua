@@ -19,6 +19,7 @@ local function compact()
     if n == 0 then driver:SetScript("OnUpdate", nil) end
 end
 local function tick(_, elapsed)
+    if ticking or type(elapsed) ~= "number" or elapsed < 0 or elapsed ~= elapsed or elapsed == math.huge then return end
     clock = clock + elapsed
     if clock < nextDue then return end
     nextDue, ticking = math.huge, true

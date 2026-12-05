@@ -2,7 +2,22 @@
 
 The releases published on CurseForge. Each lists what changed since the release before it.
 
-## Platinum development branch (unreleased; based on 14.5.0)
+## 14.6.0 (unreleased Platinum candidate)
+
+- Roll back declared dependents when a provider fails during a later startup initializer. Register theme and preview hooks as reversible startup resources.
+- Start bar-extras listeners only with the unit-frame feature. Guard map reads and invalid throttle timings.
+- Preserve secondary professions when primary slots are absent, reject invalid calendar dates, bound loot message and cast-notch inputs, and reject malformed gear observations.
+- Recheck historical-data tidy eligibility at confirmation, preserving newly active characters, refreshed prices and recreated guides. Detect cyclic historical data during size estimation without editing saved records. Expanded direct-module regression fixtures and fresh execution reports.
+
+- Isolated diagnostic clock and reporting failures from guarded callbacks and startup telemetry.
+- Plugin disposal now runs in reverse registration order, with reentrancy protection and retryable failure records.
+- Later startup failures roll back reversible resources from earlier initializers of the same feature; unavailable or stopped dependencies cannot satisfy startup requirements.
+- Gear averages tolerate an unavailable item lookup API and reject restricted two-handed item-location values.
+- Added extension contract discovery and legacy command inventory; retained version 1 API compatibility.
+- Removed redundant guarded map-coordinate calls and made window-key hook registration retryable.
+- Added targeted regression tests and release validation tooling. Live-client acceptance remains required.
+
+### Platinum development branch (based on 14.5.0)
 
 - Reduced shared extension scheduler work on frames where no job is due. Preserved existing due-job ordering and combat deferral.
 - Isolated guarded callbacks belonging to failed startup modules; a reload is required instead of reporting an incomplete revival.
