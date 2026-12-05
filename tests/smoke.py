@@ -8941,7 +8941,10 @@ try("11.7: ready me, boss notes, death recap, backups, history, templates, packs
             if ns.PriceHouseKey() ~= nil then error("still no auction house for a neutral character") end
             local root = { auctionSeen = { [10] = { price = 500, day = 20261120, hist = { [20261120] = 500 } }, [11] = "junk", [12] = { price = "x" } } }
             local moved = ns.PricesMigrate(root, "Stormreach|Alliance")
-            if moved ~= 1 or root.auctionSeen ~= nil or not root.prices.migrated or root.prices.houses["Stormreach|Alliance"].items[10].price ~= 500 then error("migrated once") end
+            -- (14.6, the owner's rule: malformed rows stay in auctionSeen for recovery; the good one moves)
+            local kept = root.auctionSeen
+            if moved ~= 1 or type(kept) ~= "table" or kept[10] ~= nil or kept[11] ~= "junk" or type(kept[12]) ~= "table"
+                or not root.prices.migrated or root.prices.houses["Stormreach|Alliance"].items[10].price ~= 500 then error("migrated once") end
             if ns.PricesMigrate(root, "Stormreach|Alliance") ~= 0 then error("only once") end
             local root2 = { auctionSeen = { [10] = { price = 1, day = 1 } } }
             if ns.PricesMigrate(root2, nil) ~= 0 or not root2.auctionSeen then error("no key: wait, keep the old prices") end
