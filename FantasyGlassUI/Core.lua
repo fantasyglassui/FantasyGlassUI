@@ -1687,9 +1687,14 @@ function ns:RetiredThemeNote()
     if type(moves) ~= "table" then return nil end
     local m = moves["c:" .. ns:CharKey()] or moves["p:" .. tostring(ns.profile)]
     if type(m) ~= "table" then return nil end
+    -- Commit the once-per-account marker only after the notice is delivered.
+    -- If chat is not available yet, keep the pending move for a later login.
+    local ok, accepted = pcall(function()
+        return ns:Print("%s was retired in 14.0; you now wear %s, its near twin.", ns:Tr(ns.RETIRED_THEME_NAMES[m[1]] or tostring(m[1])), ns:ThemeName(m[2], "plain"))
+    end)
+    if not ok or ns:IsSecret(accepted) or accepted == false then return nil end
     root.retiredThemesTold, root.retiredMoves = true, nil
     ns.retiredShowTwin = m[1]                                -- (14.5, idea 190: the theme picker opens on its twin, once)
-    ns:Print("%s was retired in 14.0; you now wear %s, its near twin.", ns:Tr(ns.RETIRED_THEME_NAMES[m[1]] or tostring(m[1])), ns:ThemeName(m[2], "plain"))
     return m[1], m[2]
 end
 -- /fgui theme <a retired theme's name or key>: its twin's key, and the old key.
@@ -2489,9 +2494,15 @@ function ns:InitDB()
     if ns.NoteCharacter then ns:NoteCharacter(root, key) end
     if ns.TakeBackups then pcall(ns.TakeBackups, ns, root) end       -- (Safety.lua: before anything of this session changes them)
     ns.root, ns.profile = root, name
-    ns.db = ns:FillDefaults(root.profiles[name])
+    local profile = root.profiles[name]
+    -- FillDefaults resolves retired theme keys via CelestialFor. Record the original
+    -- theme/accent pair first, or the active profile loses its one-time migration notice.
+    -- Keep the intentional design reset for pre-Glass profiles before retirement migration.
+    local retireFirst = profile.design == 4
+    if retireFirst and ns.MigrateRetiredThemes then ns.MigrateRetiredThemes(root) end
+    ns.db = ns:FillDefaults(profile)
     if ns.MigrateBagSections(ns.db) then ns.bagSectionsMoved = true end      -- (told after login: ns:BagSectionsNote)
-    if ns.MigrateRetiredThemes then ns.MigrateRetiredThemes(root) end       -- (14.0) retired themes to their twins (told after login)
+    if not retireFirst and ns.MigrateRetiredThemes then ns.MigrateRetiredThemes(root) end
     -- Does this client refuse add-ons any buff/debuff data during combat? Remembered once found out.
     if root.aurasLocked == nil then
         local ok, _, _, _, toc = pcall(GetBuildInfo)

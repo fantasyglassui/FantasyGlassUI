@@ -144,44 +144,69 @@ function ns.PriceNote(id, price)
     return true
 end
 
--- An old entry, cleaned: only what is a number is kept.
+-- Legacy records are plain SavedVariables. Reject nonfinite or invalid keys
+-- and dates before they enter the live per-house store.
+local function LegacyPositive(v)
+    return not Secret(v) and type(v) == "number" and v > 0 and v < math.huge
+end
+local function LegacyDay(v)
+    if not LegacyPositive(v) or v ~= math.floor(v) or v > 99991231 then return false end
+    local year, month, day = math.floor(v / 10000), math.floor(v / 100) % 100, v % 100
+    if year < 1 or month < 1 or month > 12 or day < 1 then return false end
+    local leap = year % 4 == 0 and (year % 100 ~= 0 or year % 400 == 0)
+    local max = month == 2 and (leap and 29 or 28) or ((month == 4 or month == 6 or month == 9 or month == 11) and 30 or 31)
+    return day <= max
+end
+-- Keep the original row for recovery if even one historical field is malformed
+-- or not part of the old price schema. The usable part can still be migrated.
 local function Clean(e)
-    local hist
+    local hist, recovery
+    if e.hist ~= nil and type(e.hist) ~= "table" then recovery = true end
     for d, p in pairs(type(e.hist) == "table" and e.hist or {}) do
-        if type(d) == "number" and type(p) == "number" then hist = hist or {}; hist[d] = p end
+        if LegacyDay(d) and LegacyPositive(p) then hist = hist or {}; hist[d] = p else recovery = true end
     end
-    return { price = e.price, day = e.day, hist = hist }
+    for k in pairs(e) do
+        if k ~= "price" and k ~= "day" and k ~= "hist" then recovery = true end
+    end
+    return { price = e.price, day = e.day, hist = hist }, recovery
 end
 -- The old prices (ns.root.auctionSeen, one list for every realm) go into the current house, once.
 -- With no key it does nothing and keeps them for the next start. Returns how many went in.
+-- Rejected originals stay in auctionSeen, but migrated=true makes that store recovery-only.
 function ns.PricesMigrate(root, key)
-    if type(root) ~= "table" or type(key) ~= "string" then return 0 end
+    if type(root) ~= "table" or type(key) ~= "string" or key == "" then return 0 end
     if type(root.prices) == "table" and root.prices.migrated then return 0 end
     local moved = 0
     local old = root.auctionSeen
+    local recovery = {}
     for id, e in pairs(type(old) == "table" and old or {}) do
-        if type(id) == "number" and type(e) == "table" and type(e.price) == "number" and type(e.day) == "number" then
+        if LegacyPositive(id) and id == math.floor(id) and type(e) == "table" and LegacyPositive(e.price) and LegacyDay(e.day) then
             local h = House(root, key, true)
             local have = h.items[id]
-            local clean = Clean(e)
-            if type(have) == "table" and type(have.day) == "number" then
+            local clean, keep = Clean(e)
+            if type(have) == "table" and LegacyDay(have.day) then
                 -- both kept a history: one history, the lower price each day, the last 14 days
                 local later = (e.day > have.day) and clean or have
                 local merged = { price = later.price, day = later.day, listed = have.listed, listedDay = have.listedDay, seenDay = have.seenDay }
                 for _, src in ipairs({ have, clean }) do
                     for d, pr in pairs(type(src.hist) == "table" and src.hist or {}) do
-                        if type(d) == "number" and type(pr) == "number" then ns.AuctionHistoryAdd(merged, d, pr) end
+                        if LegacyDay(d) and LegacyPositive(pr) then ns.AuctionHistoryAdd(merged, d, pr) end
                     end
                 end
                 h.items[id] = merged
             else
                 h.items[id] = clean
             end
+            if keep then recovery[id] = e end
             moved = moved + 1
+        else
+            recovery[id] = e
         end
     end
     if type(root.prices) ~= "table" then root.prices = { v = 1 } end
-    root.auctionSeen = nil
+    -- Non-table corruption is also retained verbatim. Do not retry recovery
+    -- rows automatically on another character or overwrite them on a reload.
+    if type(old) == "table" then root.auctionSeen = next(recovery) and recovery or nil end
     root.prices.migrated = true
     return moved
 end

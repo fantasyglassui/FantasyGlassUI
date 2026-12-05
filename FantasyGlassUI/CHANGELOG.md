@@ -4,6 +4,8 @@ The releases published on CurseForge. Each lists what changed since the release 
 
 ## 14.6.0 (unreleased candidate)
 
+- SavedVariables upgrades now record the active retired theme before default filling, preserve its custom accent, and acknowledge the one-time notice only after delivery. Legacy auction migration retains malformed originals as recovery-only data; valid prices and history still move into the first auction house, and recovery rows are excluded from character data tidy-up.
+
 - Scope character, inspect, cooldown timeline and combat timer updates to visible windows. Discover load-on-demand stock windows before attaching their hooks; retain the previous polling path when hooks cannot be installed. Stop expired combat-timer state. Validate talent switching, external price-provider access, waypoint coordinates and public command registration before publication. Share planner rounding and planned-state helpers.
 
 - Reliability follow-up: retry failed visible-window timer registrations with bounded backoff; invalidate stale retries on close and startup rollback. Arm extension timers before publishing jobs, and isolate failed driver cleanup. Validate dependency declarations, finite frame geometry, saved layout entries and command preflight guide precedence. Expand mock dispatch and failure-injection tests.

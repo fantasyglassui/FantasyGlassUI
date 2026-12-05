@@ -14,7 +14,7 @@ ns.DATA_PARTS = {
     { id = "guides", label = "Guides", keys = { "guides", "guideState" } },
     { id = "planner", label = "Route planner", prefix = "planner" },
     { id = "gold", label = "Ways to make gold", prefix = "gold" },
-    { id = "prices", label = "Auction prices", keys = { "prices" } },
+    { id = "prices", label = "Auction prices", keys = { "prices", "auctionSeen" } },
     { id = "backups", label = "Backups", keys = { "backups" } },
     { id = "integration", label = "Gameplay history", keys = { "integration", "toolPreferences", "commandPreferences", "roadmap14", "nextFishing" } },
     { id = "other", label = "Everything else", rest = true },
@@ -111,7 +111,7 @@ end
 --   written: another character's places kept in written guides that no longer exist.
 ------------------------------------------------------------------------------------------
 -- (stores never searched for a character's records: settings, their own backups, and the prices)
-local NOT_CHAR_STORES = { profiles = true, backups = true, history = true, prices = true }
+local NOT_CHAR_STORES = { profiles = true, backups = true, history = true, prices = true, auctionSeen = true }
 local CHAR_GROUPS = {
     { id = "profile", label = "Its profile choice" }, { id = "planner", label = "Route planner" }, { id = "gold", label = "Ways to make gold" }, { id = "guides", label = "Guides" },
     { id = "alts", label = "Character list" }, { id = "inventory", label = "Bags and bank" }, { id = "other", label = "Everything else" },
