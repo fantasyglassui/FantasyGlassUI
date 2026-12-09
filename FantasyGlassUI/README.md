@@ -118,6 +118,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui guide keys` | The guide panel's menu, to use with the keyboard |
 | `/fgui guide rested` | Your rested experience: how much you have, how much you will have when you come back, and the nearest inn |
 | `/fgui guide today` | Which character today: each one's rest, lockouts and next step, and which has the most to gain |
+| `/fgui guide dungeons` | Dungeons for your level: their quests and where they start, your gear, and putting one in your route |
 | `/fgui guide gold` | Ways to make gold: ideas for this character, each with Go, which plans the trip (or Ctrl-click the minimap button) |
 | `/fgui strings` | Every label shown so far, laid out for translating (see Translating) |
 | `/fgui tree` | How the window under your mouse is built, as copyable text (`/fgui tree FrameName` by name, `/fgui tree target` for your target's nameplate) |

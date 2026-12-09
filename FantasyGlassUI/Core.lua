@@ -226,6 +226,7 @@ ns.defaults = {
     plannerClassQuests = true,      -- class quests are planned at the right time (and mentioned when they are ready)
     plannerDungeons  = true,        -- a dungeon run goes in the route when it gives more experience than the quests near you
     plannerAvoidPvP  = true,        -- (14.5) quests that flag you for PvP are left out of the route, unless you are flagged already
+    plannerFromLog   = false,       -- (15.0) Start from: My quest log first (the quests already in your log come first in the route)
     plannerLearnTimes = false,      -- (13.5) Help improve time estimates: keep level, quest and flight times, class only, for Share my times
     plannerPickReward = true,       -- the best reward is picked for you at a hand-in (never handed in)
     plannerLogAdvice = true,        -- the panel says which quests are worth abandoning when the log is nearly full
@@ -3679,6 +3680,7 @@ ns.helpLines = {
     { "/fgui guide keys", "the guide panel's menu, to use with the keyboard" },
     { "/fgui guide rested", "your rested experience: how much you have, how much you will have when you come back, and the nearest inn" },
     { "/fgui guide today", "which character today: each one's rest, lockouts and next step, and which has the most to gain" },
+    { "/fgui guide dungeons", "dungeons for your level: their quests and where they start, your gear, and putting one in your route" },
     { "/fgui guide gold", "ways to make gold: ideas for this character, each with Go, which plans the trip (or its own minimap button, or Ctrl-click the options button)" },
     { "Groups and raids" },
     { "/fgui ready", "who in your group is missing food, a flask or a class buff" },
