@@ -31,6 +31,7 @@ belongs to the team that fills it. **One page is one folder, and nobody edits an
 | A page for each theme (14.5, hidden: linked from the Themes page's chosen theme) | `pages/theme-page/` (one folder for all of them; `lang_meta.py` lists a page per theme in `site/data.js`) | `/themes/glass-frost/` | `/de/themes/glass-frost/` | W2 |
 | Known issues (14.5, in the footer) | `pages/known-issues/` (`issues.json`, from the GitHub issues labelled known-issue by `tools/known_issues.py`: run it before each publish; (15.0) `crash_free.json`, error-free sessions by version, from `tools/crash_free.py`) | `/known-issues/` | `/de/known-issues/` | W3 |
 | Plugin API (15.0, in the footer) | `pages/plugin-api/` (from `FantasyGlassUI/API.md` at build time, in English in every language) | `/plugin-api/` | `/de/plugin-api/` | W3 |
+| Guide gallery (15.0, in the footer; linked from Guide and Gold `#guides`) | `pages/guides-gallery/` (`guides.json` holds the guides and their share codes, each checked line by line by `body.py` with Guide and Gold's `check_guide`; the examples are made by `tools/guides_gallery_examples.py` from the add-on's own guides, needs lupa) | `/guides-gallery/` | `/de/guides-gallery/` | W3 |
 | Plan page | `plan/` (`plan_page.py`) | `/plan/` (every language inside it) | | W3 |
 
 The languages are en, de, fr, es, ru, pt, it, ko and zh (`/de/`, `/fr/` ... `/zh/`). The list of pages, their

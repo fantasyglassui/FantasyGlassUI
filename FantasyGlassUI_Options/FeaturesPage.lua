@@ -991,7 +991,7 @@ local function BuildSections(page)
         page.contentHeight = -y + 20
         area:SetContentHeight(page.contentHeight)
         area:ScrollTo(was)
-        if ns.db and ns.db.keyNav and not keepScroll and #shown > 0 then page.Focus(1) end      -- (14.5) the ring shows at once: you always see where the keys are
+        if ns.db and ns.KeysOn("keyNav") and not keepScroll and #shown > 0 then page.Focus(1) end      -- (14.5) the ring shows at once: you always see where the keys are
         return #shown
     end
     page.GiveBack = GiveBack
@@ -1017,11 +1017,11 @@ local function BuildSections(page)
         focusRing:Show()
         local top, mine = page:GetTop(), row:GetTop()
         if type(top) == "number" and type(mine) == "number" then area:ScrollToShow(top - mine - 12, (row:GetHeight() or 40) + 24) end
-        if ns.db and ns.db.keyNavSay and ns.Speak then page.SayRow(list[i]) end      -- (14.5) each setting said as the keys reach it
+        if ns.db and ns.KeysOn("keyNavSay") and ns.Speak then page.SayRow(list[i], i, #list) end      -- (14.5) each setting said as the keys reach it (15.0: and where, in screen reader mode)
         return list[i]
     end
     -- (14.5) What is said for a line: its name, and on or off, or its value.
-    function page.SayRow(name)
+    function page.SayRow(name, at, of)
         local label = name == "__more" and ns:Tr("More...") or ns:Tr(O.RowLabel(name) or name)
         local def, state = ns.settingRows[name], nil
         local row = page.rows[name]
@@ -1032,6 +1032,7 @@ local function BuildSections(page)
             if v ~= nil then state = ns:Tr((def.names and def.names[v]) or tostring(v)) end
         end
         local text = ns.FocusSpeech and ns.FocusSpeech(label, state) or label
+        if ns.db.screenReader and at and of then text = format(ns:Tr("%s, %d of %d"), text, at, of) end      -- (15.0)
         if ns.StopReading then pcall(ns.StopReading, ns) end
         ns:Speak(text)
         return text

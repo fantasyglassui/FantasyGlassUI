@@ -156,6 +156,7 @@ end
 function D.forgetCharacter(id)
     if not key(id) then return false end
     if type(ns.root) == "table" and type(ns.root.autoCompactByCharacter) == "table" then ns.root.autoCompactByCharacter[id] = nil end
+    if type(ns.root) == "table" and type(ns.root.liveAcceptance) == "table" then ns.root.liveAcceptance[id] = nil end   -- (15.0) its acceptance ticks
     for _, name in ipairs({ "characters", "weekly" }) do
         local t = D.store(name, false)
         if t then t[id] = nil end

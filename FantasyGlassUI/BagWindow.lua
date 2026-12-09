@@ -433,6 +433,11 @@ local function NewWindow(cfg)
         b.hl:SetTexture(ns.FLAT)
         b.hl:SetVertexColor(1, 1, 1, 0.2)
         b.hl:Hide()
+        b.qualityTint = b:CreateTexture(nil, "ARTWORK", nil, 2)  -- (15.0) bagQualityTint: the quality colour washing up from the foot
+        b.qualityTint:SetPoint("TOPLEFT", b.icon, "TOPLEFT")
+        b.qualityTint:SetPoint("BOTTOMRIGHT", b.icon, "BOTTOMRIGHT")
+        b.qualityTint:SetTexture(ns.FLAT)
+        b.qualityTint:Hide()
         local ok, cd = pcall(CreateFrame, "Cooldown", nil, b, "CooldownFrameTemplate")
         if ok and cd then cd:SetAllPoints(b.icon); b.cd = cd end
         local layer = CreateFrame("Frame", nil, b)
@@ -475,7 +480,7 @@ local function NewWindow(cfg)
         b.newDot:Hide()
         if ns.StarcutNewMark then ns:StarcutNewMark(b.newDot) end           -- (14.0, Starcut: a star in the accent)
         ns:AddBorder(b, 0, 0, 0, 1, 0)
-        ns:StarcutFacet(b, { icon = b.icon, also = { b.bg, b.hl }, cooldown = b.cd, ownRim = true })   -- (Starcut: cut like a gem)
+        ns:StarcutFacet(b, { icon = b.icon, also = { b.bg, b.hl, b.qualityTint }, cooldown = b.cd, ownRim = true })   -- (Starcut: cut like a gem)
 
         b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
         b:RegisterForDrag("LeftButton")
@@ -728,6 +733,7 @@ local function NewWindow(cfg)
             b.junk:Hide()
         end
         b.suiBorder:SetBackdropBorderColor(r, g, bl, 1)
+        if b.qualityTint and ns.BagQualityTint15 then ns.BagQualityTint15(b.qualityTint, info and info.quality, r, g, bl) end   -- (15.0)
         if b.scFacetRim then                                 -- (Starcut: the cut rim takes the quality color; junk and gray items dimmed, 14.0)
             b.scFacetRim:SetVertexColor(r, g, bl, ns.StarcutRimAlpha and ns.StarcutRimAlpha(junk or (info and info.quality == 0)) or 1)
         end
@@ -1152,6 +1158,11 @@ ns:NewModule("bagWindow", function()
                       return type(m) == "table" and m.IsShown and m:IsShown() and true or false
                   end },
     })
+
+    -- (15.0) Free space: what to sell, bank or destroy to free bag slots (the gold folder's GoldBagSpace.lua)
+    local spaceBtn = ns:CreateButton(win, "Free space", 84, 22, function() if ns:LoadGold() and ns.GoldBagSpaceCommand then ns:GoldBagSpaceCommand("") end end)
+    spaceBtn:SetPoint("BOTTOMRIGHT", win, "BOTTOMRIGHT", -114, 6)
+    ns:ButtonTip(spaceBtn, "What to sell, bank or destroy to free bag slots, what you give up least first. Nothing is sold for you.")
 
     local blizz = { _G.ContainerFrameCombinedBags }
     for i = 1, 6 do blizz[#blizz + 1] = _G["ContainerFrame" .. i] end

@@ -57,6 +57,7 @@ globals = {
 }
 -- the game's own names the add-on reads
 read_globals = {
+    "ATTACHMENTS_MAX_RECEIVE",
     "AbbreviateNumbers",
     "AcceptGroup",
     "AcceptQuest",
@@ -209,6 +210,7 @@ read_globals = {
     "GetChannelList",
     "GetChannelName",
     "GetChatWindowInfo",
+    "GetComboPoints",
     "GetCorpseRecoveryDelay",
     "GetCreatureDifficultyColor",
     "GetCurrentBindingSet",
@@ -228,6 +230,7 @@ read_globals = {
     "GetGuildRosterInfo",
     "GetInboxHeaderInfo",
     "GetInboxItem",
+    "GetInboxItemLink",
     "GetInboxNumItems",
     "GetInstanceInfo",
     "GetInventoryItemDurability",
@@ -303,6 +306,7 @@ read_globals = {
     "GetSavedInstanceInfo",
     "GetServerTime",
     "GetShapeshiftFormCooldown",
+    "GetShapeshiftFormID",
     "GetShapeshiftFormInfo",
     "GetSpellBaseCooldown",
     "GetSubZoneText",
@@ -316,6 +320,9 @@ read_globals = {
     "GetTradeTargetItemInfo",
     "GetTradeTargetItemLink",
     "GetTrainerServiceCost",
+    "GetTrainerServiceItemLink",
+    "GetTrainerServiceSkillLine",
+    "GetTrainerServiceSkillReq",
     "GetTrainerServiceInfo",
     "GetUnitSpeed",
     "GetXPExhaustion",

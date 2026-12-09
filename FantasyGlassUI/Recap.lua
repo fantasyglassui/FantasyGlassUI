@@ -160,6 +160,7 @@ function ns:ShowRecap(text)
     local keys = ns.RecapPrune(weeks)
     local which, title
     local wantThis = ns.Trim(text or ""):lower() == "this"
+    if ns.Trim(text or ""):lower() == "played" and ns.ShowPlayedWeeks15 then return ns:ShowPlayedWeeks15() end   -- (15.0) time per character, week by week
     for _, k in ipairs(keys) do
         if k ~= current and not wantThis then which, title = k, "Your last week"; break end
     end

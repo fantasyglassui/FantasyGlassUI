@@ -45,6 +45,8 @@ PAGES = [
     {"slug": "known-issues", "nav": "Known issues", "top": False, "foot": True, "desc": "The problems with Fantasy Glass UI that we know about and are working on, with a way round each one until it is fixed."},
     # (15.0) in the footer: the guide for other add-ons (FantasyGlassUI/API.md)
     {"slug": "plugin-api", "nav": "Plugin API", "top": False, "foot": True, "desc": "For authors of other add-ons: the calls Fantasy Glass UI offers your add-on, from the info bar and themes to plugins with their own events, timers and commands."},
+    # (15.0, idea 189) in the footer, and linked from Guide and Gold: guides players shared, to copy into the game
+    {"slug": "guides-gallery", "nav": "Guide gallery", "top": False, "foot": True, "desc": "Levelling guides players wrote for the quest guide of Fantasy Glass UI, by faction and level, each a share code to copy into the game, and how to share your own."},
 ]
 # (14.5) A page for each of the add-on's themes, /themes/<family>-<name>/, all made from one folder (pages/theme-page/,
 # named by "dir"), with their titles and descriptions from that folder's templates. Out of the top row and the footer.
