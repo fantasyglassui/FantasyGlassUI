@@ -20,5 +20,10 @@
  "Version": {},
  "Error-free": {},
  "Sessions": {},
- "Players": {}
+ "Players": {},
+ "Plugin API": {},
+ "Contents": {},
+ "The same guide on GitHub": {},
+ "For authors of other add-ons: what Fantasy Glass UI offers your add-on, and the rules it keeps. The guide is in English, as the code is.": {},
+ "For authors of other add-ons: the calls Fantasy Glass UI offers your add-on, from the info bar and themes to plugins with their own events, timers and commands.": {}
 }
