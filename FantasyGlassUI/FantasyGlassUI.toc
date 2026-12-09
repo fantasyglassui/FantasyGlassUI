@@ -206,6 +206,7 @@ CollectPlanner.lua
 ProfTrade15.lua
 Briefing.lua
 SelfTest.lua
+SettingsHelp15.lua
 
 NextRuntime.lua
 IntegrationData.lua

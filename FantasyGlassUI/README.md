@@ -154,6 +154,16 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui streamer` | Streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo) |
 | `/fgui windowtheme bags <theme>` | The bag window (or `quests`: the quest log) in another theme of your family; `off`: your theme again |
 | `/fgui bubblemute <name>`, `/fgui heard` | Hide one player's chat bubbles (chat stays); the last 20 lines said nearby |
+| `/fgui want [less \| more \| calm \| light \| back]` | Settings by goal: less clutter, more information, a calmer screen or lighter on a slow computer, one click each; `back` puts them as they were |
+| `/fgui chartype [main \| alt \| bank \| off]` | This character's kind: every alt shares one profile, every bank character another (fight panels off, bag, mail and auction helpers on) |
+| `/fgui importbars [bartender \| dominos \| elvui \| shadowed]` | Place your bars and frames where that add-on had them, while it is still loaded; then switch it off and `/reload` |
+| `/fgui dailytip [on \| off]` | A tip now; `on` or `off`: the tip at login, once a day |
+| `/fgui settingcheck` | Settings that fight each other; click one to open it |
+| `/fgui resetpart [bars \| frames \| bags \| back]` | Put only the action bars, unit frames or bags back as they came (typed twice); `back` undoes it |
+| `/fgui shortcuts` | Every key binding and shortcut the add-on has, and which you have set |
+| `/fgui switches` | Every switch on and off at a glance, section by section, and those waiting for a `/reload` |
+| `/fgui quicksetup` | The setup in three questions, with Show me more for the whole setup |
+| `/fgui tour windows` | A walk through the main windows: settings, Tools, commands, characters, gold, what's new |
 | `/fgui find <word>` | One search over every character's bags, bank, mail and guild bank, as last recorded |
 | `/fgui banktabs` | A suggested bank tab for each kind of item (reagents, gear sets, quest items...); you move them |
 | `/fgui itemage` | What has sat unchanged longest in your bags and bank |

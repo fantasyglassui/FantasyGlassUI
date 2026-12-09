@@ -132,6 +132,7 @@ function ns:GuideEntries()
     local topics = {}
     for _, t in ipairs(ns.guideTopics) do topics[#topics + 1] = t end
     for _, t in ipairs(ns.apiGuideTopics or {}) do topics[#topics + 1] = t end      -- (topics other add-ons added: API.lua)
+    for _, t in ipairs(ns.wikiAnswers or {}) do topics[#topics + 1] = t end         -- (15.0, idea 164: the wiki's answers, WikiAnswers15.lua)
     for _, topic in ipairs(topics) do
         -- (a topic's first two key words are what it is about: they count for more)
         local first, n = {}, 0

@@ -3875,13 +3875,13 @@ function ns:ShowPatchNotes(entries, more)
     local sheet, pool, width = notesWin.sheet, notesWin.lines, notesWin.contentW - 8
     for _, fs in ipairs(pool) do fs:Hide() end
     local n, y = 0, 0
-    local function Line(text, size, heading, indent, gap)
+    local function Line(text, size, heading, indent, gap, pad)
         n = n + 1
         local fs = pool[n]
         if not fs then fs = sheet:CreateFontString(nil, "OVERLAY"); fs:SetJustifyH("LEFT"); pool[n] = fs end
         ns:Font(fs, size, heading)
         if fs.SetWordWrap then fs:SetWordWrap(true) end
-        fs:SetWidth(width - indent)
+        fs:SetWidth(width - indent - (pad or 0))
         fs:ClearAllPoints()
         y = y - (gap or 0)
         fs:SetPoint("TOPLEFT", sheet, "TOPLEFT", indent, y)
@@ -3891,14 +3891,44 @@ function ns:ShowPatchNotes(entries, more)
         local h = tonumber(fs.GetStringHeight and fs:GetStringHeight()) or size
         if ns:IsSecret(h) or h < size then h = size + 2 end
         y = y - h - 4
+        return fs
+    end
+    -- (15.0, idea 170) a line that names a command has a "Try it" button: the command, in the chat box
+    notesWin.tries = rawget(notesWin, "tries") or {}
+    local nTry = 0
+    local function Try(fs, cmd)
+        nTry = nTry + 1
+        local b = notesWin.tries[nTry]
+        if not b then
+            b = ns:CreateButton(sheet, "Try it", 58, 18, function(self) if ns.PatchNoteTry then ns.PatchNoteTry(self.suiTryCmd) end end)
+            ns:HookScriptOn("Patch notes", b, "OnEnter", function(self)
+                GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+                GameTooltip:AddLine(tostring(self.suiTryCmd or ""), 1, 0.82, 0)
+                GameTooltip:AddLine(ns:Tr("Puts it in the chat box: press Enter to try it."), 1, 1, 1, true)
+                GameTooltip:Show()
+            end)
+            ns:HookScriptOn("Patch notes", b, "OnLeave", function() GameTooltip:Hide() end)
+            notesWin.tries[nTry] = b
+        end
+        b.suiTryCmd = cmd
+        b:ClearAllPoints()
+        b:SetPoint("TOPLEFT", fs, "TOPRIGHT", 6, 2)
+        b:Show()
     end
     notesWin.headings = 0
+    local have = ns.KnownCommands and ns.KnownCommands()           -- (15.0: the commands /fgui help knows, once)
     for i, e in ipairs(entries) do
         Line(ns:Tr("Version") .. " " .. e[1], 15, true, 0, i > 1 and 10 or 0)
         notesWin.headings = notesWin.headings + 1
-        for _, text in ipairs(e[2]) do Line((ns.GemBullet and ns.GemBullet() or "\226\128\162") .. "  " .. ns:Tr(text), 12, false, 10) end
+        for _, text in ipairs(e[2]) do
+            local cmd = have and ns.PatchNoteCommand(text, have)
+            local fs = Line((ns.GemBullet and ns.GemBullet() or "\226\128\162") .. "  " .. ns:Tr(text), 12, false, 10, nil, cmd and 66 or nil)
+            if cmd then Try(fs, cmd) end
+        end
     end
     if (more or 0) > 0 then Line(format(ns:Tr("And %d earlier updates since yours: the full list is in the changelog on CurseForge and GitHub."), more), 11, false, 0, 8) end
+    for i = nTry + 1, #notesWin.tries do notesWin.tries[i]:Hide() end
+    notesWin.tryCount = nTry
     sheet:SetWidth(width)
     if notesWin.area.SetContentHeight then notesWin.area:SetContentHeight(math.max(1, -y)) end
     notesWin.all:SetShown(#entries < #ns.whatsNew)
