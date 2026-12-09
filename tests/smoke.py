@@ -9688,6 +9688,17 @@ try("11.7: ready me, boss notes, death recap, backups, history, templates, packs
     -- what each feature costs, and the fight report
     local rows = ns.CostRows({ a = { ms = 1, kb = 5 }, b = { ms = 3, kb = -2 } })
     if rows[1].key ~= "b" or #rows ~= 2 then error("heaviest first") end
+    -- (15.0) the harness starts its features itself, untimed, and has no game clock or memory count (14.6 rightly
+    -- times only with real numbers), so log in once with a stand-in clock: Core.lua's start loop times each feature
+    local realClock, tick = env.debugprofilestop, 0
+    env.debugprofilestop = function() tick = tick + 0.5; return tick end
+    local loggedIn, loginErr = pcall(fireEvent, "PLAYER_LOGIN")
+    env.debugprofilestop = realClock
+    runTimers()
+    if not loggedIn then error("the measured login: " .. tostring(loginErr)) end
+    local timed = 0
+    for key in pairs(ns.loaded) do local c = ns.moduleCost[key]; if type(c) == "table" and type(c.ms) == "number" and c.ms > 0 then timed = timed + 1 end end
+    if timed < 1 then error("the login measured the features it started") end
     if ns:ShowLoadCost() < 1 then error("the costs window: modules were measured") end
     local text = ns.PerfReportText({ { label = "Raid frames", perSec = 0.5, calls = 10, worst = 1.2 } }, 61, { what = "a fight", group = 20, fps = 60, fpsLow = 40, fpsHigh = 80, mem = 10240 })
     if not text:find("group of 20") or not text:find("Raid frames") or not text:find("10.0 MB") then error("the report text") end
@@ -39647,7 +39658,12 @@ try("15.0 selftest: startup budget: slow features start after the loading screen
         local mine
         for _, r in ipairs(rows) do if r.key == "zzLater15" then mine = r end end
         if not (mine and mine.later) then error("/fgui perf startup lists it as after login") end
-        if not ns.StartupReportLine():find("budget 8 ms", 1, true) then error("the report line") end
+        -- (15.0) the budget as it is set (0 as it comes since the default changed from 8): the line names that budget
+        if not ns.StartupReportLine():find(string.format("budget %d ms", ns.StartupBudget()), 1, true) then error("the report line") end
+        ns.db.startupBudget = 8
+        local eight = ns.StartupReportLine():find("budget 8 ms", 1, true)
+        ns.db.startupBudget = keepDb
+        if not eight then error("the report line names a budget that is set") end
     end)
     env.InCombatLockdown, env.debugprofilestop = keepCombat, keepClock
     ns.db.startupBudget, ns.db.zzLater15 = keepDb, nil
@@ -39655,6 +39671,41 @@ try("15.0 selftest: startup budget: slow features start after the loading screen
     if ns.root.startupCosts then ns.root.startupCosts.zzLater15 = nil end
     ns.startupLater, ns.startupPending, ns.startupLaterKeys = keepLater, keepPending, keepKeys
     if ns.HideLists then pcall(ns.HideLists, ns) end
+    if not ok then error(err, 0) end
+end)
+try("15.0 selftest: startup budget: a feature that needs unit frames starts with them and is quiet without them", function()
+    -- (15.0) powerTicks and comboPlanner require unitFrames: switched off or left to another add-on, they are not
+    -- started and print no "failed" line; on, they start after it
+    local keys = { "unitFrames", "powerTicks", "comboPlanner" }
+    local keepDb, keepStatus, keepLoaded, keepConflict = {}, {}, {}, ns.ConflictFor
+    for _, k in ipairs(keys) do keepDb[k], keepStatus[k], keepLoaded[k] = ns.db[k], ns.startupStatus[k], ns.loaded[k] end
+    local function Failed(from)
+        for i = from + 1, #printed do if tostring(printed[i]):find("module 'powerTicks' failed", 1, true) or tostring(printed[i]):find("module 'comboPlanner' failed", 1, true) then return printed[i] end end
+    end
+    local function Login(ufOn, rival)
+        for _, k in ipairs(keys) do ns.startupStatus[k], ns.loaded[k] = nil, nil end
+        ns.db.unitFrames, ns.db.powerTicks, ns.db.comboPlanner = ufOn, true, true
+        ns.ConflictFor = function(self, key) if key == "unitFrames" and rival then return "ElvUI" end return nil end
+        local from = #printed
+        fireEvent("PLAYER_LOGIN"); runTimers()
+        return Failed(from)
+    end
+    local ok, err = pcall(function()
+        if not ns.FeatureNeedOff({ requires = { "unitFrames" } }, { unitFrames = false }) then error("the need is off") end
+        if ns.FeatureNeedOff({ requires = { "unitFrames" } }, { unitFrames = true }, {}, function() return nil end) then error("the need is on") end
+        local said = Login(true, false)
+        if said then error("unit frames on: no error line: " .. said) end
+        if not (ns.loaded.unitFrames and ns.loaded.powerTicks and ns.loaded.comboPlanner) then error("unit frames on: both start") end
+        said = Login(false, false)
+        if said then error("unit frames off: quiet: " .. said) end
+        if ns.loaded.powerTicks or ns.loaded.comboPlanner then error("unit frames off: not started") end
+        said = Login(true, true)
+        if said then error("unit frames left to another add-on: quiet: " .. said) end
+        if ns.loaded.powerTicks or ns.loaded.comboPlanner then error("unit frames left to another add-on: not started") end
+    end)
+    ns.ConflictFor = keepConflict
+    for _, k in ipairs(keys) do ns.db[k], ns.startupStatus[k], ns.loaded[k] = keepDb[k], keepStatus[k], keepLoaded[k] end
+    runTimers()
     if not ok then error(err, 0) end
 end)
 end
