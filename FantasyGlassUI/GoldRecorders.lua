@@ -624,6 +624,8 @@ local lastAt = {}                      -- map -> GetTime of the last gathering t
 -- A gathering spell is being cast (the planner's UNIT_SPELLCAST_SENT recorder calls this, for herbs, ore and
 -- skinning): what UNIT_SPELLCAST_SUCCEEDED and the loot window then count it as.
 function ns.GoldGatherSent(name, skill, spellID)
+    local hook = ns.goldGatherSentHook                      -- (15.0) ProfTrade15.lua's node timers hear each cast too
+    if type(hook) == "function" then pcall(hook, name, skill, spellID) end
     if skill ~= HERBALISM and skill ~= MINING and skill ~= SKINNING then return end
     pending = { name = Clean(name), skill = skill }
 end

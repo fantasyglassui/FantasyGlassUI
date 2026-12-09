@@ -3465,6 +3465,8 @@ f:SetScript("OnEvent", function(_, event, name)
                 ns.steppedAside[m.key] = other
             elseif ns.db[m.key] and ns.healthOff[m.key] then
                 -- left off: the game's update broke what this part needs (Health.lua). It neither starts nor counts.
+            elseif ns.db[m.key] and ns.FeatureNeedOff and ns.FeatureNeedOff(m, ns.db, ns.healthOff, function(k) return ns:ConflictFor(k) end) then
+                -- (15.0) a feature it needs is off (powerTicks without our unit frames): not started, no error line
             elseif ns.db[m.key] and ns.startupPending and ns.startupPending[m.key] and ns.StartupQueue then
                 ns.StartupQueue(m)                           -- (15.0) started after the loading screen
             elseif ns.db[m.key] then
@@ -3472,9 +3474,10 @@ f:SetScript("OnEvent", function(_, event, name)
                 local t0 = ns.DiagnosticClock(debugprofilestop)
                 local kb0 = ns.DiagnosticClock(collectgarbage, "count")
                 local ok, err = ns:StartFeature(m)
-                if ns.moduleCost and t0 and kb0 then                         -- what it cost to start (Safety.lua)
+                if ns.moduleCost and t0 then                                 -- what it cost to start (Safety.lua)
                     local t1, kb1 = ns.DiagnosticClock(debugprofilestop), ns.DiagnosticClock(collectgarbage, "count")
-                    if t1 and kb1 and t1 >= t0 then ns.moduleCost[m.key] = { ms = t1 - t0, kb = kb1 - kb0 } end
+                    -- (15.0) the time is kept even when the memory can't be read (as StartupBudget15.lua does)
+                    if t1 and t1 >= t0 then ns.moduleCost[m.key] = { ms = t1 - t0, kb = (kb0 and kb1) and (kb1 - kb0) or 0 } end
                 end
                 ns.startingModule = nil
                 if ok then

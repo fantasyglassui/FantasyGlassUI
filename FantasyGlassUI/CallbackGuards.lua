@@ -167,6 +167,13 @@ function ns:StartFeature(m)
     self.startupStatus[key] = { state = "failed", cleanupFailures = failed }
     return false, err
 end
+-- (15.0) A required feature that is switched off, left off after a game update, or left to another add-on: the
+-- dependent one is not started and says nothing (a choice, not a failure). Returns that feature's key, or nil.
+function ns.FeatureNeedOff(m, db, healthOff, conflict)
+    for _, dependency in ipairs(type(m) == "table" and m.requires or {}) do
+        if not (db and db[dependency]) or (healthOff and healthOff[dependency]) or (conflict and conflict(dependency)) then return dependency end
+    end
+end
 -- Reversible theme and preview hooks are owned by the initializer that registered them.
 local function IgnoreHook() end
 function ns:TrackFeatureHook(list, fn)

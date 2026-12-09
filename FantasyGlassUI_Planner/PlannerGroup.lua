@@ -162,6 +162,7 @@ end
 local function GroupLine(st, steps, at)
     local step = ns.PlannerFindGroupStep(st, steps, at)
     if not step or GroupStep(step) then return nil end    -- (a dungeon's group step says "Find a group for ..." itself)
+    if tonumber(step.groupSize) and ns.PlannerGroupSizeLine and ns.PlannerGroupSizeLine(st, steps, at) then return nil end   -- (15.0: the "best with about N players" line says it, once)
     return format(ns:Tr("Group quest: %s"), Title(step))
 end
 ns.PlannerGroupLine = GroupLine

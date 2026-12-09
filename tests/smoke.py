@@ -130,6 +130,7 @@ local known = {
   type = function(v) if encounter.on and rawget(type(v) == "table" and v or {}, "__secret") == true and rawget(v, "__type") then return rawget(v, "__type") end return type(v) end,
   table=table, math=math, string=string, setmetatable=setmetatable, getmetatable=getmetatable, rawset=rawset, rawget=rawget,
   next=next, error=error, assert=assert, coroutine=coroutine,
+  rawequal=rawequal,   -- (the game's Lua has it: without it a missing global's stand-in made every rawequal() true)
   unpack = table.unpack, floor = math.floor, max = math.max, min = math.min,
   format = string.format, strlower = string.lower,
   strtrim = function(s) return (s:gsub("^%s+",""):gsub("%s+$","")) end,
@@ -6988,16 +6989,18 @@ try("10.0: chat, characters and the rest", function()
     -- (/fgui streamer and /fgui contrast are among them: they switch Streamer mode and the high-contrast theme on)
     local keepStream, keepTheme, keepAccent = ns.db.streamerMode, ns.db.theme, ns.db.accent
     local keepHome, keepHomeAccent = ns.db.themeHome, ns.db.themeHomeAccent     -- (/fgui contrast notes it as your home theme too)
+    local toolFailed      -- (15.0: noted, and raised after Streamer mode and the theme are put back, so one failing command does not leave Streamer mode on for the tests after)
     for word in pairs(ns.toolCommands) do
-        if word ~= "resetinstances" and word ~= "deposit" and word ~= "spec" and word ~= "mount" then
+        if word ~= "resetinstances" and word ~= "deposit" and word ~= "spec" and word ~= "mount" and not toolFailed then
             local before = #printed
-            if not ns:ToolCommand(word, word) then error("/fgui " .. word .. " was not taken") end
-            for i = before + 1, #printed do if printed[i]:find("|cffff4444/fgui", 1, true) then error("/fgui " .. word .. " failed: " .. printed[i]) end end
+            if not ns:ToolCommand(word, word) then toolFailed = "/fgui " .. word .. " was not taken" end
+            for i = before + 1, #printed do if not toolFailed and printed[i]:find("|cffff4444/fgui", 1, true) then toolFailed = "/fgui " .. word .. " failed: " .. printed[i] end end
         end
     end
     ns.db.streamerMode = keepStream
     ns.db.themeHome, ns.db.themeHomeAccent = keepHome, keepHomeAccent
     if ns.db.theme ~= keepTheme or ns.db.accent ~= keepAccent then ns.db.theme, ns.db.accent = keepTheme, keepAccent; ns:Retheme() end
+    if toolFailed then error(toolFailed) end
     if ns:ToolCommand("nonsense", "nonsense") then error("an unknown word is not a tool command") end
     ns:ClearWaypoint(true)
     for _, key in ipairs({ "Notes", "Recent", "Rolls", "Lockouts", "Gold", "Trades", "Loot", "Todo", "Addons", "TestList" }) do
@@ -9691,6 +9694,17 @@ try("11.7: ready me, boss notes, death recap, backups, history, templates, packs
     -- what each feature costs, and the fight report
     local rows = ns.CostRows({ a = { ms = 1, kb = 5 }, b = { ms = 3, kb = -2 } })
     if rows[1].key ~= "b" or #rows ~= 2 then error("heaviest first") end
+    -- (15.0) the harness starts its features itself, untimed, and has no game clock or memory count (14.6 rightly
+    -- times only with real numbers), so log in once with a stand-in clock: Core.lua's start loop times each feature
+    local realClock, tick = env.debugprofilestop, 0
+    env.debugprofilestop = function() tick = tick + 0.5; return tick end
+    local loggedIn, loginErr = pcall(fireEvent, "PLAYER_LOGIN")
+    env.debugprofilestop = realClock
+    runTimers()
+    if not loggedIn then error("the measured login: " .. tostring(loginErr)) end
+    local timed = 0
+    for key in pairs(ns.loaded) do local c = ns.moduleCost[key]; if type(c) == "table" and type(c.ms) == "number" and c.ms > 0 then timed = timed + 1 end end
+    if timed < 1 then error("the login measured the features it started") end
     if ns:ShowLoadCost() < 1 then error("the costs window: modules were measured") end
     local text = ns.PerfReportText({ { label = "Raid frames", perSec = 0.5, calls = 10, worst = 1.2 } }, 61, { what = "a fight", group = 20, fps = 60, fpsLow = 40, fpsHigh = 80, mem = 10240 })
     if not text:find("group of 20") or not text:find("Raid frames") or not text:find("10.0 MB") then error("the report text") end
@@ -23160,7 +23174,8 @@ try("13.5 together: seams", function()
             last = p
         end
         if not ((src:find("function ns.BuildPlannerSwitches", 1, true) or 0) > last) then error("the sections are above the window's settings") end
-        if not src:find("{ " .. table.concat(names, ", ") .. " }", 1, true) then error("the window calls the sections in that order") end
+        -- (15.0: the levelling pages' section, LevellingSection, comes last, after the six)
+        if not src:find("{ " .. table.concat(names, ", ") .. ", LevellingSection }", 1, true) then error("the window calls the sections in that order") end
         local page = env.CreateFrame("Frame")
         ns.BuildGuidePage(page)
         if not (tonumber(page.contentHeight) and page.contentHeight >= 896) then error("the page's height: " .. tostring(page.contentHeight)) end
@@ -31984,7 +31999,7 @@ try("folders B: recorders moved, not copied", function()
     local names = { "GoldJob", "GoldYield", "GoldRunSlice", "GoldBusy", "GoldInFight", "GoldTickOn", "GoldItemValue", "GoldVendorNote",
                     "GoldVendorBuy", "GoldMobNote", "GoldGatherSent", "GoldFoldNodes", "GoldRecipesRead" }
     local files = folderFiles.FantasyGlassUI_Gold
-    if type(files) ~= "table" or #files ~= 9 then error("the gold folder's files") end   -- (14.5: GoldMoreWindow and GoldCraftQueue joined; 15.0: GoldProfPlan and GoldBagSpace)
+    if type(files) ~= "table" or #files ~= 10 then error("the gold folder's files") end   -- (14.5: GoldMoreWindow and GoldCraftQueue joined; 15.0: GoldProfPlan, GoldBagSpace and GoldTrade15)
     local function Escape(s) return (s:gsub("%p", "%%%0")) end
     for _, n in ipairs(names) do
         local fn = ns[n]
@@ -32042,7 +32057,11 @@ try("folders C: the planner window", function()
         local T = f.T
         if not (T and T.rows and T.Layout) then error("the window's switches, f.T") end
         -- not following
-        if not Same(ns.PlannerWindowSummary(), { ns:Tr("You are not following a plan.") }) then error("not following: " .. table.concat(ns.PlannerWindowSummary(), "|")) end
+        -- (15.0: under it, where Plan my route would start from: ns.PlannerStartLine)
+        local notFollowing = { ns:Tr("You are not following a plan.") }
+        local startLine = ns.PlannerStartLine and ns.PlannerStartLine()
+        if startLine then notFollowing[2] = startLine end
+        if not Same(ns.PlannerWindowSummary(), notFollowing) then error("not following: " .. table.concat(ns.PlannerWindowSummary(), "|")) end
         if not Same(f.drawn.summary, ns.PlannerWindowSummary()) then error("the window shows the summary") end
         if f.drawn.plan ~= ns:Tr("Plan my route") or f.drawn.stop ~= false or f.drawn.riding ~= false then error("not following: Plan my route, no Stop, no riding") end
         local starts = 0
@@ -35306,7 +35325,12 @@ end)
 try("13.5 D: tidy only after confirming", function()
     drain()
     local realRoot = ns.root
+    local keepClock = { time = env.time, server = rawget(env, "GetServerTime"), date = env.date }
     local fine, err = pcall(function()
+        -- (14.6: the removal checks each record again by the clock and the date at that moment: the fixture's NOW)
+        env.time = function() return NOW end
+        rawset(env, "GetServerTime", function() return NOW end)
+        env.date = function(f, t) return os.date(f, t or NOW) end
         local root = Fixture()
         root.guideState["Trip - R"] = { name = ns.GUIDE_TRIP, at = 3, resume = { name = "G", at = 2 }, trip = { name = ns.GUIDE_TRIP, steps = { { kind = "note" } } } }
         root.guideState["Lost - R"] = { name = "Gone", at = 1 }
@@ -35341,11 +35365,12 @@ try("13.5 D: tidy only after confirming", function()
         ok(root.guideState["Lost - R"] == nil, "the lost guide's state")
         ok(root.guideState["Writ - R"].written.Gone == nil and root.guideState["Writ - R"].written.G, "the deleted guide's place")
         local said = table.concat(printed, "\n", printedBefore + 1)
-        ok(said:find("Removed %d+ old records %(about"), "said: " .. said)
+        ok(said:find("Removed %d+ old records%."), "said: " .. said)   -- (14.6: no size; what goes is checked again at the click)
         ns:DataTidyShow({}, 2000)
         w = ns:ListWindow("DataTidy")
         ok(#w.lines == 1 and w.lines[1].left == ns:Tr("Nothing to tidy up.") and not w.lines[1].click, "nothing found")
     end)
+    env.time, env.date = keepClock.time, keepClock.date; rawset(env, "GetServerTime", keepClock.server)
     ns.root = realRoot
     if not fine then error(err, 0) end
     -- logging in: nothing removed by itself
@@ -39092,7 +39117,7 @@ try("14.5: safe readers hand back plain values, or nil when the game hides or re
     rawset(plain, "GetPoint", function() return "TOPLEFT", nil, "BOTTOMLEFT", 4, -2 end)
     rawset(plain, "GetName", function() return "PlainFrame" end)
     rawset(plain, "GetText", function() return "words" end)
-    rawset(plain, "IsShown", function() return 1 end)
+    rawset(plain, "IsShown", function() return true end)     -- (a yes/no is a boolean: since 14.6 SafeBool refuses a 1 or 0, below)
     rawset(hidden, "GetVertexColor", function() return 0.2, hid(), 0.6, 1 end)
     rawset(hidden, "GetWidth", function() return hid() end); rawset(hidden, "GetHeight", function() return 30 end)
     rawset(hidden, "GetPoint", function() return "TOPLEFT", nil, "BOTTOMLEFT", hid(), 0 end)
@@ -39112,6 +39137,8 @@ try("14.5: safe readers hand back plain values, or nil when the game hides or re
     if ns.SafeName(plain) ~= "PlainFrame" or ns.SafeName(hidden) ~= nil or ns.SafeName(broken) ~= nil then error("names") end
     if ns.SafeText(plain) ~= "words" or ns.SafeText(broken) ~= nil then error("text") end
     if ns.SafeBool(plain, "IsShown") ~= true or ns.SafeBool(hidden, "IsShown") ~= nil or ns.SafeBool(broken, "IsShown") ~= nil then error("yes/no") end
+    rawset(plain, "IsShown", function() return 1 end)
+    if ns.SafeBool(plain, "IsShown") ~= nil then error("a 1 is not a yes") end
 end)
 try("14.5: chat filters step aside on a hidden line and never error into the game's chat handler", function()
     local calls = 0
@@ -39656,7 +39683,12 @@ try("15.0 selftest: startup budget: slow features start after the loading screen
         local mine
         for _, r in ipairs(rows) do if r.key == "zzLater15" then mine = r end end
         if not (mine and mine.later) then error("/fgui perf startup lists it as after login") end
-        if not ns.StartupReportLine():find("budget 8 ms", 1, true) then error("the report line") end
+        -- (15.0) the budget as it is set (0 as it comes since the default changed from 8): the line names that budget
+        if not ns.StartupReportLine():find(string.format("budget %d ms", ns.StartupBudget()), 1, true) then error("the report line") end
+        ns.db.startupBudget = 8
+        local eight = ns.StartupReportLine():find("budget 8 ms", 1, true)
+        ns.db.startupBudget = keepDb
+        if not eight then error("the report line names a budget that is set") end
     end)
     env.InCombatLockdown, env.debugprofilestop = keepCombat, keepClock
     ns.db.startupBudget, ns.db.zzLater15 = keepDb, nil
@@ -39664,6 +39696,41 @@ try("15.0 selftest: startup budget: slow features start after the loading screen
     if ns.root.startupCosts then ns.root.startupCosts.zzLater15 = nil end
     ns.startupLater, ns.startupPending, ns.startupLaterKeys = keepLater, keepPending, keepKeys
     if ns.HideLists then pcall(ns.HideLists, ns) end
+    if not ok then error(err, 0) end
+end)
+try("15.0 selftest: startup budget: a feature that needs unit frames starts with them and is quiet without them", function()
+    -- (15.0) powerTicks and comboPlanner require unitFrames: switched off or left to another add-on, they are not
+    -- started and print no "failed" line; on, they start after it
+    local keys = { "unitFrames", "powerTicks", "comboPlanner" }
+    local keepDb, keepStatus, keepLoaded, keepConflict = {}, {}, {}, ns.ConflictFor
+    for _, k in ipairs(keys) do keepDb[k], keepStatus[k], keepLoaded[k] = ns.db[k], ns.startupStatus[k], ns.loaded[k] end
+    local function Failed(from)
+        for i = from + 1, #printed do if tostring(printed[i]):find("module 'powerTicks' failed", 1, true) or tostring(printed[i]):find("module 'comboPlanner' failed", 1, true) then return printed[i] end end
+    end
+    local function Login(ufOn, rival)
+        for _, k in ipairs(keys) do ns.startupStatus[k], ns.loaded[k] = nil, nil end
+        ns.db.unitFrames, ns.db.powerTicks, ns.db.comboPlanner = ufOn, true, true
+        ns.ConflictFor = function(self, key) if key == "unitFrames" and rival then return "ElvUI" end return nil end
+        local from = #printed
+        fireEvent("PLAYER_LOGIN"); runTimers()
+        return Failed(from)
+    end
+    local ok, err = pcall(function()
+        if not ns.FeatureNeedOff({ requires = { "unitFrames" } }, { unitFrames = false }) then error("the need is off") end
+        if ns.FeatureNeedOff({ requires = { "unitFrames" } }, { unitFrames = true }, {}, function() return nil end) then error("the need is on") end
+        local said = Login(true, false)
+        if said then error("unit frames on: no error line: " .. said) end
+        if not (ns.loaded.unitFrames and ns.loaded.powerTicks and ns.loaded.comboPlanner) then error("unit frames on: both start") end
+        said = Login(false, false)
+        if said then error("unit frames off: quiet: " .. said) end
+        if ns.loaded.powerTicks or ns.loaded.comboPlanner then error("unit frames off: not started") end
+        said = Login(true, true)
+        if said then error("unit frames left to another add-on: quiet: " .. said) end
+        if ns.loaded.powerTicks or ns.loaded.comboPlanner then error("unit frames left to another add-on: not started") end
+    end)
+    ns.ConflictFor = keepConflict
+    for _, k in ipairs(keys) do ns.db[k], ns.startupStatus[k], ns.loaded[k] = keepDb[k], keepStatus[k], keepLoaded[k] end
+    runTimers()
     if not ok then error(err, 0) end
 end)
 end
@@ -40607,7 +40674,12 @@ try("15.0 (52, 55): saving towards an item as a goal; a shopping list from the g
         if math.abs(done - 0.5) > 0.001 or not label:find(ns:Coins(500000), 1, true) then error("half way: " .. tostring(label)) end
         g = ns:GoalCommand("save |cff0070dd|Hitem:5770::|h[Robe of Power]|h|r 20g")
         if not g or g.need ~= 200000 or g.from ~= "yours" then error("your own price") end
-        ns:GoalCommand("clear")
+        -- (the game's wipe, which "clear" uses: the harness has none of its own, a mock that does nothing)
+        local keepWipe = rawget(env, "wipe")
+        rawset(env, "wipe", function(t) for k in pairs(t) do t[k] = nil end; return t end)
+        local okClear, errClear = pcall(ns.GoalCommand, ns, "clear")
+        rawset(env, "wipe", keepWipe)
+        if not okClear then error(errClear, 0) end
         if #ns.db.goals ~= 0 then error("the other goal words still work") end
         -- the guide's quest items
         local name, left = ns.ObjectiveItem({ type = "item", text = "Linen Cloth: 2/10", numFulfilled = 2, numRequired = 10 })
@@ -40667,7 +40739,7 @@ try("15.0 (42, 44, 49, 53, 54, 56, 57, 59, 60): the gold folder's lists: recipes
         local csv, n = ns.AuctionHistoryCSV({ { k = "s", day = 20261205, char = "A - R", item = "Bag, Linen", count = 1, money = 9000 } })
         if n ~= 1 or csv ~= "kind,date,character,item,count,copper\nsale,2026-12-05,A - R,\"Bag, Linen\",1,9000" then error("csv: " .. csv) end
         -- the windows open with nothing noted and with something noted
-        ns.root.profTrainers, ns.root.nodeTaps, ns.root.auctionHistory = trainers, { [1429] = { { x = 40, y = 50, n = "Peacebloom", at = time() - 60 } } }, nil
+        ns.root.profTrainers, ns.root.nodeTaps, ns.root.auctionHistory = trainers, { [1429] = { { x = 40, y = 50, n = "Peacebloom", at = env.time() - 60 } } }, nil   -- (the game's clock: env.time)
         ns.root.alts = { [ns:CharKey()] = { name = "Me", level = 20, professions = { { name = "Tailoring", skill = 50, max = 75 } } } }
         ns.root.goldChars = { [ns:CharKey()] = { profLevel = { Enchanting = { recipes = { [1] = { name = "Enchant X", known = true, reagents = { { id = 10940, need = 1 } } },
             [2] = { name = "Not known", reagents = { { id = 10940, need = 1 } } }, [3] = { name = "Makes a wand", known = true, out = 11287, reagents = { { id = 10940, need = 1 } } } } } }, recipes = {} } }
@@ -41418,7 +41490,7 @@ try("15.0 seci: one part reset on its own, typed twice, and back (idea 167)", fu
 end)
 try("15.0 seci: every key and shortcut in one window (idea 168)", function()
     local B = { { "FANTASYGLASSUI_MOVE", "ADDONS", "CTRL-M" }, { "JUMP", "MOVE", "SPACE" }, { "CLICK FantasyGlassUIHomeKey:LeftButton", "ADDONS" } }
-    local got = ns.ShortcutBindings(function() return 3 end, function(i) return unpack(B[i]) end)
+    local got = ns.ShortcutBindings(function() return 3 end, function(i) return table.unpack(B[i]) end)     -- (table.unpack: the harness runs Lua 5.5, where a bare unpack is nil)
     if #got ~= 2 or got[1].keys[1] ~= "CTRL-M" or #got[2].keys ~= 0 then error("only the add-on's bindings, with their keys") end
     if got[1].name == got[1].command then error("the binding's name") end
     if #ns.ShortcutBindings(function() error("no") end, function() end) ~= 0 or #ns.ShortcutBindings(nil, 5) ~= 0 then error("a game that says nothing") end
