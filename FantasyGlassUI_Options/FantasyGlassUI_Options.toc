@@ -11,8 +11,10 @@
 ## IconTexture: Interface\AddOns\FantasyGlassUI\Media\icon.tga
 
 Setup.lua
+SetupQuick15.lua
 Check.lua
 Tools.lua
+WikiAnswers15.lua
 Designer.lua
 Bars.lua
 Shared.lua
