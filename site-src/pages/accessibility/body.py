@@ -78,6 +78,33 @@ HONEST = ('<section class="honest" aria-labelledby="h-honest">\n    <h2 id="h-ho
           '[[Ideas and problems are welcome on <a href="{{discord}}">Discord</a>.]]</p>\n  </section>')
 
 
+# ---- (15.0, idea 200) accessibility stories (stories.json): how players set it up, each by a need ------------------
+def stories_html(ctx):
+    import html, json, os
+    d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stories.json'), encoding='utf-8'))
+    needs = {a: t for a, t, _, _ in NEEDS}
+    try: feats = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'site', 'features.json'), encoding='utf-8'))
+    except (OSError, ValueError): feats = {'sections': []}
+    label = {i['key']: i['label'] for s in feats['sections'] for i in s['items']}
+    w = lambda t: '[' '[' + html.escape(t, quote=False) + ']' ']'
+    cards = []
+    for s in d.get('stories', []):
+        if s.get('need') not in needs: raise SystemExit(f'pages/accessibility/stories.json: {s.get("id")}: need {s.get("need")!r} is not a section of the page')
+        bad = [k for k in s.get('switches', []) if k not in label]
+        if bad: raise SystemExit(f'pages/accessibility/stories.json: {s["id"]}: no switch {bad} in site/features.json')
+        who = (f'<p class="story-by">[[From a player]]: {html.escape(s["by"])}</p>' if s.get('by')
+               else '<p class="story-by">[[An example setup, written by us]]</p>')
+        sw = ''.join(f'<li><a href="/features/#k-{html.escape(k)}">{html.escape(label[k])}</a></li>' for k in s.get('switches', []))
+        cards.append(f'<article class="story card" id="story-{html.escape(s["id"])}"><p class="story-need"><a href="#{s["need"]}">{needs[s["need"]]}</a></p>'
+                     f'<h3>{w(s["title"])}</h3><p>{w(s["text"])}</p>{who}' + (f'<p class="story-sw">[[The switches]]</p><ul lang="en">{sw}</ul>' if sw else '') + '</article>')
+    if not cards: return ''
+    return ('<section class="stories" id="stories" aria-labelledby="h-stories">\n    <h2 id="h-stories">[[How players set it up]]</h2>\n'
+            '    <p>[[Short write-ups of the accessibility features in use, need by need. Until players send their own, the ones here are examples we wrote, and each says so.]]</p>\n'
+            f'    <div class="story-grid">{"".join(cards)}</div>\n'
+            '    <p>[[How do you use them? Tell us in a few lines on <a href="{{discord}}">Discord</a> or at <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a>, with the name you want shown, and say we may put it here. Your story helps the next player find what they need.]]</p>\n'
+            '  </section>')
+
+
 def body(ctx):
     cards = []
     for anchor, title, who, items in NEEDS:
@@ -96,6 +123,7 @@ def body(ctx):
   <div id="needs">
 {chr(10).join(cards)}
   </div>
+  {stories_html(ctx)}
   {HONEST}
 </div>
 '''

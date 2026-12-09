@@ -176,5 +176,19 @@
  "What we know about is on <a href=\"/known-issues/\">Known issues</a>, and what each beta changed is in the <a href=\"/changelog/\">changelog</a> once it is out.": {},
  "When something is wrong": {},
  "A beta is out now: %s.": {},
- "Switch to Beta in the CurseForge app to get it.": {}
+ "Switch to Beta in the CurseForge app to get it.": {},
+ "A screen that keeps still": {},
+ "An example setup, written by us": {},
+ "Dungeons with the sound off": {},
+ "For a player who cannot hear the game: captions put the sounds that matter on screen, a boss's yells come in big bubbles, and when their focus starts a cast, a line says so in the middle of the screen.": {},
+ "For a player who gets headaches from moving light: no Starcut animations in fights, the theme's gentle motion off, and no flash when a button is ready.": {},
+ "For a player who would rather listen than read small text: the route is read aloud step by step, what is said nearby is read from the bubbles, and alerts are spoken.": {},
+ "For a player with red-green color blindness: the color vision mode for their kind, and with it an accent moved to a hue they tell apart, so good and bad never rest on red against green alone.": {},
+ "How do you use them? Tell us in a few lines on <a href=\"{{discord}}\">Discord</a> or at <a href=\"mailto:email-forwarding@fantasyglassui.com\">email-forwarding@fantasyglassui.com</a>, with the name you want shown, and say we may put it here. Your story helps the next player find what they need.": {},
+ "How players set it up": {},
+ "Levelling by ear": {},
+ "Red and green that look the same": {},
+ "Short write-ups of the accessibility features in use, need by need. Until players send their own, the ones here are examples we wrote, and each says so.": {},
+ "The switches": {},
+ "From a player": {}
 }
