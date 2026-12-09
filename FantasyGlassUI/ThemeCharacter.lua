@@ -473,7 +473,7 @@ function ns:ThemeWords(key)
         add(sky and ({ [0] = "moon", "aurora", "nebula", "sun" })[sky] or nil)
     end
     if ns.ThemeMood then local okM, mood = pcall(ns.ThemeMood, ns, key); if okM then add(mood) end end     -- (ThemeRules.lua's calm, cosy, bold)
-    if t.season then add("seasonal"); add("holiday"); add(tostring(t.season):lower()) end
+    if t.season then add("seasonal"); add(t.yearSeason and "season" or "holiday"); add(tostring(t.season):lower()) end     -- (15.0: a season of the year is no holiday)
     add(ns.EMBLEMS[ns.ThemeEmblem(key) + 1])
     add(ns.ThemeUserNote(key))
     return table.concat(words, " "):lower()
