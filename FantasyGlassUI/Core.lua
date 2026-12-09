@@ -518,6 +518,20 @@ ns.defaults = {
     combatTextFont   = false,
     loginSplash      = false,
     themeByPlace     = false,
+    zoneThemes       = false,       -- (15.0, idea 121) with Theme by place, "Everywhere else" wears the zone's own theme (LookIdeas15.lua)
+    themeClassColor  = "MINE",      -- (15.0, idea 122) the class whose color the class themes wear: "MINE" or a class token
+    plateThreatClear = true,        -- (15.0, idea 123) Starcut nameplates: the threat edge drawn twice as thick, with a soft glow
+    borderShimmer    = true,        -- (15.0, idea 124) a slow shimmer on our windows' borders (a Look preset setting: off with Calm)
+    fontFrames       = "",          -- (15.0, idea 126) a lettering for the unit frames ("" = as everywhere)
+    fontChat         = "",          -- (15.0, idea 126) a lettering for chat
+    fontTips         = "",          -- (15.0, idea 126) a lettering for tooltips
+    minimapCut       = "NONE",      -- (15.0, idea 128) "HEX" or "SHIELD": the minimap cut to that shape
+    weatherSky       = false,       -- (15.0, idea 129) Celestial skies clouded by the zone's weather
+    dayLight         = false,       -- (15.0, idea 130) panels warmer at dawn and dusk, cooler at night, by the game's clock
+    themeHoverLive   = false,       -- (15.0, idea 131) resting on a theme in the picker puts it on your real interface
+    barSkin          = "AUTO",      -- (15.0, idea 134) action buttons: "AUTO", "GEM", "GLASS" or "FANTASY"
+    castStyle        = "AUTO",      -- (15.0, idea 135) the cast bar: "AUTO", "THIN", "BOLD" or "STARCUT"
+    showcaseFrame    = false,       -- (15.0, idea 137) a themed border round the screen in screenshot mode
     ufFocusTarget    = true,        -- a small frame for what your focus is targeting
     ufThemeBars      = true,        -- (14.0) health and power bars lean a little toward the theme, their meaning kept
     ufLowHealth      = true,        -- (14.0) a red wash on a health bar that runs low
@@ -688,7 +702,7 @@ function ns:AccentColor(key)
         end
     end
     if key == "CLASS" then
-        local _, class = UnitClass("player")
+        local class = ns.ThemeClassToken and ns.ThemeClassToken() or select(2, UnitClass("player"))     -- (15.0, idea 122)
         local r, g, b = ns:ClassRGB(class)
         if r then return r, g, b end
     end
@@ -1557,7 +1571,7 @@ ns.colors = {}
 -- A theme derived from the player's class color: dark panels tinted with it, rims in a muted version of it.
 local function ClassTheme()
     local r, g, b = 0.78, 0.61, 0.43
-    local _, class = UnitClass("player")
+    local class = ns.ThemeClassToken and ns.ThemeClassToken() or select(2, UnitClass("player"))     -- (15.0, idea 122: any class's color)
     local cr, cg, cb = ns:ClassRGB(class)
     if cr then r, g, b = cr, cg, cb end
     return {
@@ -1575,7 +1589,7 @@ end
 -- The Celestial family's class theme: a night sky, its stars and lines in your class color.
 local function CelestialClassTheme()
     local r, g, b = 0.6, 0.7, 1
-    local _, class = UnitClass("player")
+    local class = ns.ThemeClassToken and ns.ThemeClassToken() or select(2, UnitClass("player"))     -- (15.0, idea 122)
     local cr, cg, cb = ns:ClassRGB(class)
     if cr then r, g, b = cr, cg, cb end
     return { style = "CELESTIAL",
@@ -1908,7 +1922,7 @@ function ns:ThemeColors(key)
     local accent
     if t.custom then accent = t.custom.accent
     elseif t.accent == "CLASS" then
-        local _, class = UnitClass("player")
+        local class = ns.ThemeClassToken and ns.ThemeClassToken() or select(2, UnitClass("player"))     -- (15.0, idea 122)
         local cc = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
         accent = cc and { cc.r, cc.g, cc.b } or { 1, 0.82, 0.4 }
     else accent = ns.accents[t.accent or "AZURE"] or ns.accents.AZURE end
@@ -2091,6 +2105,7 @@ function ns:BuildPalette()
     ns.windowAlpha = (ns.style == "GLASS") and math.max(0.5, math.min(1, (tonumber(ns.db.windowAlpha) or 95) / 100)) or 1
     local th = ns.theme
     local parts, colors, edge = ns.BuildBasePalette(t, ns.ThemeBrightness(key) / 100, ns.db.nightMode and true or false)
+    if ns.DayLightAdjust then parts, colors = ns.DayLightAdjust(parts, colors) end      -- (15.0, idea 130) warmer at dawn and dusk, cooler at night
     -- Keep the live RGB arrays for consumers that retain references to these three roles.
     for _, k in ipairs({ "bg", "border", "rim" }) do
         th[k][1], th[k][2], th[k][3] = parts[k][1], parts[k][2], parts[k][3]
@@ -3748,6 +3763,7 @@ ns.helpLines = {
     { "/fgui chattabs", "make a Loot tab and a Whispers tab" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui rolelayout tank|healer|damage", "place the frames the way that suits that role" },      -- (15.0)
     { "/fgui errors", "this session's errors, the same one from several places on one line with its count" },     -- (14.5)
     { "/fgui revive <feature>", "turn back on a feature that stopped itself after three errors (alone: which have stopped)" },     -- (14.5)
     { "/fgui taint", "the add-on's writes to the game's own tables since login, and its hooks (also /fgui support taint)" },     -- (14.5)
@@ -3924,6 +3940,7 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    rolelayout = function(t) return ns:RoleLayoutCommand(t) end,      -- (15.0, idea 133)
     errors = function() ns:ShowErrorGroups() end,                   -- (14.5) SafetyNet.lua
     revive = function(t) ns:ReviveCommand(t) end,                   -- (14.5)
     taint = function() ns:ShowGameWrites() end,                     -- (14.5) TaintLedger.lua

@@ -300,6 +300,8 @@ local function FaceOf(fs, title)
     local fixed = rawget(fs, "suiFixedFont")
     if fixed then return fixed, ns.FONTFLAGS end
     if ns.NUMFONT and rawget(fs, "suiNumber") then return ns.NUMFONT, ns.FONTFLAGS end      -- (14.0, theme idea 72)
+    local part = ns.FontPartFace and ns.FontPartFace(fs, title)                            -- (15.0, idea 126) the frames' own lettering
+    if part then return part, ns.FONTFLAGS end
     if ns.LOOKFONT and ns:InLook(fs) then return (title and ns.LOOKTITLEFONT or ns.LOOKFONT), ns.LOOKFLAGS or ns.FONTFLAGS end
     return (title and ns.TITLEFONT or ns.FONT), ns.FONTFLAGS
 end
@@ -1226,6 +1228,7 @@ local function DressCelestial(frame, plain)
         Breathe(c, 0.35, 1, 2.4)                                     -- the constellation's stars glowing and fading
         Breathe(o, 0.4, 1, 3.6)                                      -- and the orbit with them
         ns:SkyMotes(frame, n)                                        -- motes of starlight drifting up
+        if ns.WeatherVeil then pcall(ns.WeatherVeil, frame) end      -- (15.0, idea 129) clouds over the stars when the zone's weather turns
         big.c, big.o = c, o
         skyWindows[frame] = true                                     -- (a window a shooting star can cross)
         if not ns.shootingWatch and ns.Every then ns.shootingWatch = true; ns:Every(1, "Shooting stars", ShootingTick) end
@@ -1257,6 +1260,7 @@ local function DressNow(frame, plain)
         if ns.ChromeDress then pcall(ns.ChromeDress, frame, plain) end -- (14.0) soft Celestial corners, a drag handle (WindowChrome.lua)
     end) end
     if not plain and not frame.suiNoRound and not redressing then pcall(ns.FadeIn, ns, frame) end       -- our windows only, never the game's
+    if not plain and not frame.suiNoRound and ns.BorderShimmer then pcall(ns.BorderShimmer, frame) end   -- (15.0, idea 124) a slow shimmer on the border
     if ns.style == "GLASS" then return DressGlass(frame, plain) end
     if ns.style == "CELESTIAL" then return DressCelestial(frame, plain) end
     local a = ns.theme.accent
@@ -5035,6 +5039,8 @@ local scBars = setmetatable({}, { __mode = "k" })
 local function ScApplyOne(bar, glow)
     local own = rawget(bar, "scFrame") == true
     local on = (own and ns.StarcutFrames(bar)) or (not own and ns.StarcutOn() and ns.StarcutPart("starcutBars"))   -- (a frame's own bar keeps the cut with "frames only"; 14.0: and follows its frame's switch)
+    local force = rawget(bar, "scForce")                             -- (15.0, idea 135) a bar that keeps the cut whatever the frame style
+    if force ~= nil then on = force and true or false end
     ScBar(bar, on, glow)
     local b = bar.suiBorder
     if b then b:SetShown(not on); if b.outer then b.outer:SetShown(not on) end end
@@ -5064,6 +5070,10 @@ local function FacetApply(btn, on)
     local p = scButtons[btn]
     if not p then return end
     on = on and ns.StarcutPart("starcutButtons")              -- (14.0: buttons and bag slots have their own switch)
+    if p.bar and ns.ButtonFacetForce then                      -- (15.0, idea 134) the action bar skin: a gem, or a square of one family
+        local force = ns.ButtonFacetForce()
+        if force ~= nil then on = force end
+    end
     if on and not btn.scFacet then
         btn.scFacet = ScMask(btn, "facet", btn, 0)
         local rim = btn:CreateTexture(nil, "OVERLAY", nil, 5)

@@ -51,6 +51,7 @@ local groups = {
         { "plateExtras",    "Nameplate casts & debuffs" },
         { "plateHealth",    "Nameplate health text" },
         { "plateHealthPlate", "Nameplate health text on a dark plate" },     -- (14.5)
+        { "plateThreatClear", "Nameplates: clearer threat edges" },          -- (15.0)
         { "plateCastImportant", "Nameplate casts: important spells only" },     -- (14.5)
     } },
     { "Action bars", {
@@ -190,6 +191,12 @@ local groups = {
     { "Look, sounds and notifications", {
         { "barTexture",     "Glossy bar texture" },
         { "themeByPlace", "Theme by place" },
+        { "zoneThemes",     "Zone themes" },                              -- (15.0)
+        { "weatherSky",     "Celestial sky follows the weather" },        -- (15.0)
+        { "dayLight",       "Day and night light" },                      -- (15.0)
+        { "themeHoverLive", "Try themes on as you point at them" },       -- (15.0)
+        { "borderShimmer",  "Slow shimmer on window borders" },           -- (15.0)
+        { "showcaseFrame",  "Screenshot mode: a themed frame" },          -- (15.0)
         { "glassFrost",     "Frosted edge on glass panes" },
         { "themeMotion",    "Gentle motion in the theme" },
         { "themeFonts",     "Lettering follows the theme" },
@@ -554,6 +561,13 @@ local DESC = {
     headerLift = "A band a touch lighter than the panel across the top of our list and text windows and behind the quest log's zone headings, so the title stands apart from what is under it. The words stay as readable as on the panel.",
     themeDetails = "Small touches drawn in your theme: a metal bevel inside Fantasy rims, an engraved plate or a frosted strip under window titles, a wax seal with ribbons on quest windows and letters, stained or crystal glass on a few Glass themes, and the edges of action buttons.",
     themeByPlace = "Switches to the theme you chose for cities and inns, dungeons, raids or everywhere else, as you travel. Choose them below. Only between themes of the same family.",
+    zoneThemes = "With Theme by place on, \"Everywhere else\" wears a theme made for the zone you are in, of your theme's family: Elwynn's green, Tanaris's sand, Winterspring's snow. Zones without one keep your choice.",     -- (15.0)
+    weatherSky = "On Celestial themes, while it rains, snows or a sandstorm blows in your zone, a veil of cloud in that weather's color lies over the stars of the large windows.",
+    dayLight = "Panels warm a little at dawn and dusk and cool at night, by the game's clock. A small shift: words keep their contrast.",
+    themeHoverLive = "Rest the mouse on a theme in the picker for a moment and it is put on your whole interface; move away and yours comes back. Themes of the family you wear only, never in a fight.",
+    borderShimmer = "A fine line of your accent along our windows' borders slowly brightens and fades. On with the Rich and Showcase looks, off with Calm and Minimal. Still with Reduce motion and in a fight.",
+    showcaseFrame = "In screenshot mode (/fgui showcase), a fine border in your accent round the screen, with your theme family's corners.",
+    plateThreatClear = "Under Starcut, when a nameplate's edge takes the threat color, the edge is drawn twice as thick and the cut glows softly in that color. Your target keeps the accent.",
     clock12       = "Clocks read 3:05pm instead of 15:05. Takes effect at once. Presets never change this.",
     clockServer   = "Clocks show the game server's time instead of your computer's. Takes effect at once. Presets never change this.",
     repairGuild   = "Auto-repair pays from your guild allowance when it covers the whole bill, and from your own gold otherwise. Needs \"Auto-repair\". Presets never change this.",
@@ -897,6 +911,7 @@ local NEEDS = {
     starcutGemsMore = "starcutMinimap",
     raidHealerMode = "raidFrames", threatCompact = "threatMeter",     -- (14.5)
     plateHealthPlate = "nameplates", plateCastImportant = "plateExtras",
+    plateThreatClear = "nameplates", zoneThemes = "themeByPlace",     -- (15.0)
     minimapGemsRow = "starcutMinimap", trackerZones = "questTracker", trackerCompact = "questTracker", bubbleTyping = "ufParty",     -- (14.5)
     minimapZoneLevels = "minimap",   -- (14.5)
     bagSecMats = "bagWindow", bagSecConsumables = "bagWindow", bagSecRecipes = "bagWindow",
@@ -972,6 +987,8 @@ local LOOK_OWN = {                                           -- (what is not fro
                  starcutOrnaments = true, starcutGlowAccent = true, starcutRaceArt = true, starcutBadges = true,
                  bubbleShapes = true, bubbleEmoteIcons = true, bubblePortraits = true },
 }
+ns.LOOK_KEYS[#ns.LOOK_KEYS + 1] = "borderShimmer"            -- (15.0, idea 124) the border shimmer: Rich and Showcase on, Calm and Minimal off
+LOOK_OWN.CALM.borderShimmer, LOOK_OWN.MINIMAL.borderShimmer, LOOK_OWN.SHOWCASE.borderShimmer = false, false, true
 local LOOK_KEY = {}
 for _, k in ipairs(ns.LOOK_KEYS) do LOOK_KEY[k] = true end
 -- What a look sets a setting to (nil: not one of the look's settings, or no such look).
@@ -1081,4 +1098,12 @@ function ns:ApplyInstant()                                   -- redraw whatever 
     end
 end
 O.LOCKED_HIDE, O.LOCKED_LABEL, O.NO_PRESET = LOCKED_HIDE, LOCKED_LABEL, NO_PRESET
+-- (15.0, group G) the new look switches: shown at once, and never turned on by a feature preset
+for _, k in ipairs({ "zoneThemes", "weatherSky", "dayLight", "themeHoverLive", "borderShimmer", "showcaseFrame", "plateThreatClear" }) do
+    INSTANT[k], NO_PRESET[k] = true, true
+end
+do
+    local instant = ns.ApplyInstant
+    function ns:ApplyInstant() instant(self); if ns.ApplyLooks15 then pcall(ns.ApplyLooks15, ns) end end
+end
 
