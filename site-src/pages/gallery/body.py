@@ -272,8 +272,7 @@ def pictures_html(ctx):
 
 
 def videos_html(ctx):
-    vids = []
-    for v in media()["videos"]:
+    def one(v):
         e = ctx.esc
         f = v.get("file", "")
         if f and not os.path.isfile(os.path.join(SITE_DIR, "video", f)): raise SystemExit(f"pages/gallery/media.json: no video site-src/site/video/{f}")
@@ -284,10 +283,19 @@ def videos_html(ctx):
         else:
             view = f'<div class="vid-soon"><fg-shot name="{v["poster"]}" sizes="(max-width: 760px) 100vw, 560px" alt=""><span>[[Coming soon]]</span></div>'
         link = f'<a class="btn small" href="{e(v["url"])}" target="_blank" rel="noopener">[[Watch the video]]</a>' if v.get("url") else '<span class="vid-wait">[[Not filmed yet: the video will be linked here when it is ready.]]</span>'
-        vids.append(f'<article class="vid" id="video-{e(v["id"])}">{view}<h3>{title}</h3><p>{text}</p><p>{link}</p></article>')
+        steps = ""
+        if v.get("steps"):                          # (15.0) a video guide: what it shows, in order (ours: <code> kept)
+            items = "".join("<li>" + ("[" "[" + x["text"] + "]" "]") + "</li>" for x in v["steps"])
+            steps = f'<p class="vid-what">[[What it shows]]</p><ol class="vid-steps">{items}</ol>'
+        return f'<article class="vid" id="video-{e(v["id"])}">{view}<h3>{title}</h3><p>{text}</p>{steps}<p>{link}</p></article>'
+    vids = media()["videos"]
+    guides = "".join(one(v) for v in vids if v.get("guide"))
+    rest = "".join(one(v) for v in vids if not v.get("guide"))
+    g = (f'<h3 class="vid-h" id="video-guides">[[Video guides]]</h3><p class="lede">[[Short clips for the first steps: setting up, the route planner and the gold tools.]]</p><div class="vids">{guides}</div>'
+         f'<h3 class="vid-h">[[Short looks]]</h3>') if guides else ""
     return f'''  <section class="gal-vids" id="video" aria-labelledby="h-vids">
     <h2 id="h-vids">[[Videos]]</h2>
-    <div class="vids">{"".join(vids)}</div>
+    {g}<div class="vids">{rest}</div>
   </section>'''
 
 

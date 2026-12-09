@@ -104,3 +104,7 @@
 .gal-win { margin: 0 0 8px; color: var(--dim); font-size: .9rem; }
 .gal-badge { display: inline-block; font: 700 .72rem/1 var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 4px 7px; margin-right: 4px; background: var(--gold); color: var(--on-gold); vertical-align: 1px; }
 .gal.won { border-color: var(--gold); }
+/* (15.0) video guides: what each clip shows */
+.vid-h { margin: 22px 0 6px; }
+.vid-what { margin: 6px 0 2px; color: var(--eyebrow); font-size: .85rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.vid-steps { margin: 0 0 10px; padding-left: 1.2em; color: var(--dim); }
