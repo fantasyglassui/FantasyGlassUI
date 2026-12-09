@@ -182,6 +182,16 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui altsell` | What each of your other characters holds that is worth selling at the auction house |
 | `/fgui nodevalues` | Gathering by zone: an hour's worth where measured, and what each kind of node gives you |
 | `/fgui postpresets` | Your posting presets: how many and how long you post each item, saved with Save as preset on the posting helper |
+| `/fgui recipes` | The recipes you know, the ones you can learn now and from which trainer, and recipes the merchants you have seen sell |
+| `/fgui nodetimers` | The herb and ore nodes you tapped lately, and when each is likely back, from your own taps |
+| `/fgui profprofit` | This month's auction sales by character and profession (or what was gathered), with what the materials cost |
+| `/fgui reagentplan` | Which materials to keep on which character: the one whose recipes use them, and who holds them now |
+| `/fgui sellwell` | Your crafts that sell well at this auction house: margin, your own sales and the market from your scans |
+| `/fgui enchantlist` | Your enchants with what their materials cost, as text to copy for an offer you type yourself |
+| `/fgui fishspots` | Where to fish for your skill, and which of your catches there are worth selling |
+| `/fgui ahhistory` | Your auction sales and purchases at this auction house as CSV text to copy |
+| `/fgui goal save <item> [price]` | Save towards an item: its price (yours, the auction house's or a vendor's) as a goal on the goals panel |
+| `/fgui shop guide` | A shopping list from your guide: the items its quests in your log ask for that a vendor sells or the auction house lists |
 | `/fgui disenchant` | What in your bags is worth more disenchanted than sold, with an enchanter on the account |
 | `/fgui goldweek [gold|off]` | A weekly gold goal, its progress on a gem under the minimap; alone: how far this week |
 | `/fgui repair` | What repairs cost now and after one more dungeon run, from what you have paid and your runs |

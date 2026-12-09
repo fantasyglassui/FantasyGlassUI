@@ -188,6 +188,7 @@ Goals14Gear.lua
 Goals14Lockouts.lua
 Goals14Class.lua
 CollectPlanner.lua
+ProfTrade15.lua
 Briefing.lua
 SelfTest.lua
 

@@ -39571,6 +39571,170 @@ try("15.0 (48): posting presets: how many and how long, saved per item and used 
     ns.root.goldPostPresets = keep
     if not ok then error(err, 0) end
 end)
+try("15.0 (42, 44, 49, 50, 51, 57, 60): the recorders: trainers, nodes tapped, auction letters, fishing, buyback, the logout line", function()
+    local keep = { trainers = ns.root.profTrainers, money = env.GetMoney, info = ns.GetItemInfo, value = ns.GoldItemValue }
+    local ok, err = pcall(function()
+        -- trainers (42)
+        local store = {}
+        local services = { { n = "Linen Bag", r = 45, c = 100, state = "available" }, { n = "Bolt of Linen Cloth", r = 1, c = 10, state = "used" }, { n = "Red Linen Robe", r = 70, c = 200, state = "unavailable" } }
+        if not ns.ProfTrainerNote(store, { name = "Trainer", map = 1429, x = 40, y = 50 }, "Tailoring", services, "Me - Realm", 20261209) then error("noted") end
+        local t = store["Trainer@1429"]
+        if not t or #t.services ~= 3 or t.seen["Me - Realm"]["Bolt of Linen Cloth"] ~= "u" or t.prof ~= "Tailoring" then error("the trainer's list") end
+        if ns.ProfTrainerNote(store, { map = 1 }, "Tailoring", services) or ns.ProfTrainerNote(store, { name = "X" }, nil, services) then error("no name or skill: not kept") end
+        -- nodes (44): the same spot again after 10 minutes, then again: two gaps, an estimate
+        local taps, back = {}, {}
+        ns.NodeTapNote(taps, back, 1429, 40, 50, "Peacebloom", 182, 1000)
+        ns.NodeTapNote(taps, back, 1429, 40.4, 50.2, "Peacebloom", 182, 1600)
+        ns.NodeTapNote(taps, back, 1429, 40.1, 50, "Peacebloom", 182, 2500)
+        if #taps[1429] ~= 1 or #back[1429].Peacebloom ~= 2 then error("the same node again: a gap, one tap kept") end
+        local est, n = ns.NodeBackEstimate(back[1429].Peacebloom)
+        if est ~= 750 or n ~= 2 then error("estimate: " .. tostring(est)) end
+        ns.NodeTapNote(taps, back, 1429, 70, 20, "Peacebloom", 182, 2510)
+        if #taps[1429] ~= 2 or #back[1429].Peacebloom ~= 2 then error("another spot is another node") end
+        ns.NodeTapNote(taps, back, 1429, 70, 20, "Peacebloom", 182, 2520)
+        if #back[1429].Peacebloom ~= 2 then error("a gap under a minute is not one") end
+        if ns.NodeBackEstimate({ 300 }) ~= nil then error("one gap is not enough") end
+        -- auction letters (49, 60)
+        local list = {}
+        local rec = { k = "s", item = "Linen Bag", count = 1, money = 9500, at = 100000, day = 20261209, char = "Me - Realm" }
+        if not ns.AuctionHistoryNote(list, rec) then error("a sale noted") end
+        if ns.AuctionHistoryNote(list, { k = "s", item = "Linen Bag", count = 1, money = 9500, at = 101000, day = 20261209, char = "Me - Realm" }) then error("the same letter read again") end
+        if not ns.AuctionHistoryNote(list, { k = "b", item = "Linen Cloth", count = 20, money = 2000, at = 90000, day = 20261208, char = "Me - Realm" }) or list[1].k ~= "b" then error("a purchase, in order") end
+        if ns.AuctionHistoryNote(list, { k = "x", item = "A", money = 1, at = 1 }) then error("a bad row") end
+        -- fishing (57)
+        local book = {}
+        ns.FishBookNote(book, 1429, 40, { [6291] = 1 })
+        ns.FishBookNote(book, 1429, 45, { [6291] = 2, [6303] = 1 })
+        if book[1429].n ~= 2 or book[1429].lo ~= 40 or book[1429].hi ~= 45 or book[1429].items[6291] ~= 3 then error("the fishing book") end
+        -- buyback (50)
+        if ns.BuybackWorthMore({ price = 100, count = 1, worth = 20000, quality = 2 }) ~= 19900 then error("worth more") end
+        if ns.BuybackWorthMore({ price = 100, count = 1, worth = 120, quality = 2 }) then error("about what it was sold for") end
+        if ns.BuybackWorthMore({ price = 100, count = 1, worth = 20000, quality = 0 }) then error("grey: junk sold on purpose") end
+        if ns.BuybackWorthMore({ price = 5000, count = 1, worth = 4000, quality = 4 }) ~= 0 then error("an epic: always said") end
+        -- the logout line (51)
+        local line = ns.LogoutGoldLine({ [20261209] = { ["Auction sales"] = { e = 30000, s = 0 }, Repairs = { e = 0, s = 5000 } } }, 20261209)
+        if not line or not line:find(ns:Coins(30000), 1, true) or not line:find(ns:Coins(25000), 1, true) then error("the line: " .. tostring(line)) end
+        if ns.LogoutGoldLine({}, 20261209) ~= nil then error("nothing today: no line") end
+        -- the module's buyback reading, with the game stubbed
+        if ns.profTrade15Test then
+            local keepG = { n = env.GetNumBuybackItems, i = env.GetBuybackItemInfo, l = env.GetBuybackItemLink }
+            env.GetNumBuybackItems = function() return 1 end
+            env.GetBuybackItemInfo = function() return "Big Sword", 1, 500, 1 end
+            env.GetBuybackItemLink = function() return "|cffa335ee|Hitem:1234::|h[Big Sword]|h|r" end
+            ns.GetItemInfo = function() return "Big Sword", nil, 4 end
+            ns.GoldItemValue = function() return 90000 end
+            local okB, slots = pcall(ns.profTrade15Test.ReadBuyback)
+            env.GetNumBuybackItems, env.GetBuybackItemInfo, env.GetBuybackItemLink = keepG.n, keepG.i, keepG.l
+            if not okB or #slots ~= 1 or slots[1].more ~= 89500 then error("the buyback read: " .. tostring(slots)) end
+        end
+    end)
+    ns.root.profTrainers, env.GetMoney, ns.GetItemInfo, ns.GoldItemValue = keep.trainers, keep.money, keep.info, keep.value
+    if not ok then error(err, 0) end
+end)
+try("15.0 (52, 55): saving towards an item as a goal; a shopping list from the guide's quest items", function()
+    local keep = { goals = ns.db.goals, entry = ns.PriceEntry, info = ns.GetItemInfo }
+    local ok, err = pcall(function()
+        ns.db.goals = {}
+        ns.GetItemInfo = function(_, id) return "Robe of Power", "|Hitem:" .. tostring(id) .. "|h[Robe of Power]|h" end
+        ns.PriceEntry = function() return { price = 500000, day = ns.Today() } end
+        local g = ns:GoalCommand("save |cff0070dd|Hitem:5770::|h[Robe of Power]|h|r")
+        if type(g) ~= "table" or g.kind ~= "save" or g.need ~= 500000 or #ns.db.goals ~= 1 then error("a goal at the auction house's price") end
+        local done, label = ns.GoalProgress(g, { money = function() return 250000 end })
+        if math.abs(done - 0.5) > 0.001 or not label:find(ns:Coins(500000), 1, true) then error("half way: " .. tostring(label)) end
+        g = ns:GoalCommand("save |cff0070dd|Hitem:5770::|h[Robe of Power]|h|r 20g")
+        if not g or g.need ~= 200000 or g.from ~= "yours" then error("your own price") end
+        ns:GoalCommand("clear")
+        if #ns.db.goals ~= 0 then error("the other goal words still work") end
+        -- the guide's quest items
+        local name, left = ns.ObjectiveItem({ type = "item", text = "Linen Cloth: 2/10", numFulfilled = 2, numRequired = 10 })
+        if name ~= "Linen Cloth" or left ~= 8 then error("an item objective: " .. tostring(name) .. " " .. tostring(left)) end
+        if ns.ObjectiveItem({ type = "monster", text = "Kobold slain: 1/10" }) or ns.ObjectiveItem({ type = "item", text = "Linen Cloth: 10/10", finished = true }) then error("not an item still needed") end
+        local qs = ns.GuideQuestsAhead({ { quest = 1 }, { quest = 2 }, { kind = "goto" }, { quest = 2 }, { quest = 3 } }, 2)
+        if #qs ~= 2 or qs[1] ~= 2 or qs[2] ~= 3 then error("the quests ahead, each once") end
+        ns:ShowShopping("guide")
+    end)
+    ns.db.goals, ns.PriceEntry, ns.GetItemInfo = keep.goals, keep.entry, keep.info
+    if not ok then error(err, 0) end
+end)
+try("15.0 (42, 44, 49, 53, 54, 56, 57, 59, 60): the gold folder's lists: recipes to learn, node timers, profit, materials, crafts, enchants, fishing, history", function()
+    if type(ns.RecipeLearnable) ~= "function" and ns.LoadFolder then ns:LoadFolder("gold") end
+    if type(ns.RecipeLearnable) ~= "function" then error("GoldTrade15.lua is not loaded") end
+    local keep = { info = ns.GetItemInfo, root = { crafts = ns.root.crafts, alts = ns.root.alts, goldChars = ns.root.goldChars, inventory = ns.root.inventory,
+        profTrainers = ns.root.profTrainers, nodeTaps = ns.root.nodeTaps, nodeBack = ns.root.nodeBack, fishBook = ns.root.fishBook, auctionHistory = ns.root.auctionHistory } }
+    local ok, err = pcall(function()
+        ns.GetItemInfo = function(_, id) return "Item " .. tostring(id) end
+        -- 42: what to learn now, and later
+        local trainers = { ["T@1429"] = { name = "T", map = 1429, x = 40, y = 50, prof = "Tailoring", services = {
+            { n = "Linen Bag", r = 45, c = 100 }, { n = "Bolt of Linen Cloth", r = 1, c = 10 }, { n = "Red Linen Robe", r = 70, c = 200 }, { n = "Brown Linen Pants", r = 30, c = 50 } },
+            seen = { ["Me - Realm"] = { ["Brown Linen Pants"] = "u" } } } }
+        local now, later = ns.RecipeLearnable(trainers, "Tailoring", 50, 20, { ["bolt of linen cloth"] = true }, "Me - Realm")
+        if #now ~= 1 or now[1].n ~= "Linen Bag" or #later ~= 1 or later[1].r ~= 70 then error("learn now: " .. #now .. ", later: " .. #later) end
+        if #ns.RecipeLearnable(trainers, "Cooking", 300, 60, {}, "Me - Realm") ~= 0 then error("another profession's trainer") end
+        -- 44: node timers
+        local rows = ns.NodeTimerRows({ [1429] = { { x = 40, y = 50, n = "Peacebloom", at = 1000 }, { x = 1, y = 1, n = "Copper Vein", at = 1500 } } },
+            { [1429] = { Peacebloom = { 600, 700 } } }, 1300)
+        if #rows ~= 1 or rows[1].name ~= "Peacebloom" or rows[1].back ~= 350 then error("node rows: " .. tostring(rows[1] and rows[1].back)) end
+        -- 49: sales by profession
+        local list = { { k = "s", item = "Linen Bag", money = 9000, day = 20261205, char = "A - R", count = 1 }, { k = "s", item = "Peacebloom", money = 500, day = 20261206, char = "A - R", count = 5 },
+            { k = "s", item = "Old", money = 99, day = 20261105, char = "A - R" }, { k = "b", item = "Linen Cloth", money = 100, day = 20261206, char = "A - R" } }
+        local by = ns.ProfitByProfession(list, 20261201, function() return { ["linen bag"] = "Tailoring" } end,
+            function(name) if name == "Peacebloom" then return 7, 9 end end)
+        if #by ~= 1 or by[1].total ~= 9500 or by[1].by[1].source ~= "Tailoring" or by[1].by[2].source ~= "Herbs" then error("profit by profession") end
+        -- 53: materials where they are used
+        local plan = ns.ReagentPlan({ [2589] = { ["A - R"] = 4 }, [2592] = { ["A - R"] = 1, ["B - R"] = 2 } }, { ["B - R"] = { [2589] = 40 }, ["C - R"] = { [2592] = 5 }, ["A - R"] = { [2589] = 3 } })
+        if #plan ~= 2 or plan[1].keep ~= "A - R" or plan[1].moves[1].from ~= "B - R" or plan[2].keep ~= "B - R" or plan[2].moves[1].from ~= "C - R" then error("the plan") end
+        -- 54: what sells well
+        if ns.SellWellScore({ margin = 1000, sold = 2, days = 10, listed = 5 }) <= ns.SellWellScore({ margin = 1000, sold = 0, days = 10, listed = 5 }) then error("your own sales count") end
+        if ns.SellWellScore({ margin = -5 }) ~= 0 then error("a loss is not an idea") end
+        -- 56: the enchant list
+        local text, priced = ns.EnchantListText({ [1] = { name = "Enchant Bracer - Minor Health", reagents = { { id = 10940, need = 1 } } }, [2] = { name = "Enchant Boots - Agility", reagents = { { id = 1, need = 2 } } } },
+            function(id) if id == 10940 then return { price = 1520 } end end, "Header")
+        if priced ~= 1 or not text:find("Minor Health %- 15s 20c") or not text:find("^Header\n") then error("the enchant list: " .. text) end
+        if ns:CoinsPlain(10203) ~= "1g 2s 3c" or ns:CoinsPlain(0) ~= "0c" then error("plain coins") end
+        -- 57: fishing spots
+        local fish = ns.FishSpotRows(150, { [1436] = { n = 4, lo = 100, items = { [6291] = 4 } } }, function(id) return 50 end)
+        if fish[1].map ~= 1436 or not fish[1].clean or fish[1].value ~= 50 then error("fishing: the clean, valued zone first") end
+        for _, r in ipairs(fish) do if r.need and r.need > 180 then error("zones far over your skill are left out") end end
+        -- 59: prices too old to trust
+        if not ns.GoldTooOld({ priceDay = 20261120 }, 20261209) or ns.GoldTooOld({ priceDay = 20261208 }, 20261209) or ns.GoldTooOld({}, 20261209) then error("too old") end
+        local w = ns.GoldMoreWords({ basis = "prices", priceDay = 20261101, safety = 90 }, "Easy", 20261209)
+        if not w:find(ns:Tr("prices too old to trust: scan first"), 1, true) then error("the words say so: " .. w) end
+        -- 60: the history as CSV
+        local csv, n = ns.AuctionHistoryCSV({ { k = "s", day = 20261205, char = "A - R", item = "Bag, Linen", count = 1, money = 9000 } })
+        if n ~= 1 or csv ~= "kind,date,character,item,count,copper\nsale,2026-12-05,A - R,\"Bag, Linen\",1,9000" then error("csv: " .. csv) end
+        -- the windows open with nothing noted and with something noted
+        ns.root.profTrainers, ns.root.nodeTaps, ns.root.auctionHistory = trainers, { [1429] = { { x = 40, y = 50, n = "Peacebloom", at = time() - 60 } } }, nil
+        ns.root.alts = { [ns:CharKey()] = { name = "Me", level = 20, professions = { { name = "Tailoring", skill = 50, max = 75 } } } }
+        ns.root.goldChars = { [ns:CharKey()] = { enchants = { [1] = { name = "Enchant X", reagents = { { id = 10940, need = 1 } } } }, recipes = {} } }
+        ns.root.fishBook = { [1436] = { n = 2, items = { [6291] = 2 } } }
+        for _, f in ipairs({ "ShowRecipeTracker", "ShowNodeTimers", "ShowProfessionProfit", "ShowReagentPlan", "ShowSellWell", "ShowEnchantList", "ShowFishSpots", "ShowAuctionHistory" }) do
+            local okW, e = pcall(ns[f], ns)
+            if not okW then error(f .. ": " .. tostring(e)) end
+        end
+        for _, key in ipairs({ "RecipeTracker", "NodeTimers", "ProfessionProfit", "ReagentPlan", "SellWell", "FishSpots" }) do ns:ListWindow(key):Hide() end
+    end)
+    ns.GetItemInfo = keep.info
+    for _, k in ipairs({ "crafts", "alts", "goldChars", "inventory", "profTrainers", "nodeTaps", "nodeBack", "fishBook", "auctionHistory" }) do ns.root[k] = keep.root[k] end
+    if not ok then error(err, 0) end
+end)
+try("15.0 (58): cooking and first aid get a craft step on the route beside the two professions", function()
+    if type(ns.PlannerCraftSteps) ~= "function" and ns.LoadFolder then ns:LoadFolder("planner") end
+    if type(ns.PlannerCraftSteps) ~= "function" then error("Planner14_5Craft.lua is not loaded") end
+    local me = ns:CharKey()
+    local keep = { rec = ns.root.planner and ns.root.planner[me], profs = ns.PlannerProfessions, item = env.C_Item }
+    local ok, err = pcall(function()
+        local kept = { list = { { id = 1, name = "Thing", d = 0, r = { { 2589, 1 } } } } }
+        ns.root.planner = ns.root.planner or {}
+        ns.root.planner[me] = { skillUps = { Tailoring = kept, Leatherworking = kept, Cooking = kept, Blacksmithing = kept } }
+        ns.PlannerProfessions = function() return { { line = 197, name = "Tailoring", rank = 40, maxRank = 75 }, { line = 165, name = "Leatherworking", rank = 40, maxRank = 75 },
+            { line = 164, name = "Blacksmithing", rank = 40, maxRank = 75 }, { line = 185, name = "Cooking", rank = 10, maxRank = 75 } } end
+        env.C_Item = setmetatable({ GetItemCount = function() return 5 end }, { __index = keep.item })
+        local adds = ns.PlannerCraftSteps()
+        if #adds ~= 3 or not adds[3].text:find("Cooking", 1, true) then error("two professions and cooking: " .. #adds) end
+    end)
+    ns.root.planner[me], ns.PlannerProfessions, env.C_Item = keep.rec, keep.profs, keep.item
+    if not ok then error(err, 0) end
+end)
 -- (15.0) secc tests go above this line
 -- (15.0) secd tests go above this line
 -- (15.0) sece tests go above this line

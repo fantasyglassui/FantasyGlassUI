@@ -346,6 +346,8 @@ local groups = {
         { "goldAuctionPanel", "Gold ideas at the auction house" },
         { "goldLedger",     "Gold: where it went" },
         { "goldActivity",   "Gold: an hour by activity" },
+        { "goldBuybackWarn", "Vendors: warn about valuables in buyback" },     -- (15.0)
+        { "goldLogoutLine", "Gold: today's line as I log out" },     -- (15.0)
         { "repairForecast", "Repairs before a dungeon" },
         { "tradeLog",       "Trade log" },
         { "mailButton",     "Mail: Send by my rules button" },
@@ -689,6 +691,8 @@ local DESC = {
     sellHints     = "In item tooltips: Sell now when an item is well above its usual price, Hold when it is cheap today, Vendor it when a vendor pays about as much or nobody lists it. Every Vendor it hint is for common and uncommon items only. On the bag window, a small square says the same: green for Sell now, amber for Hold, grey for Vendor it. From the prices you have seen and scanned.",
     otherAddonPrices = "When this add-on has no price for an item, the tooltip shows Auctionator's price, or else TSM's, with its name beside it, if that add-on is loaded. Such a price is never kept, and gives only Vendor it (when a vendor pays about as much), never Sell now or Hold. Shown in tooltips while Auction prices in tooltips is on.",
     goldPriceChart = "Hold Shift over an item for its lowest auction price each day of the last two weeks you saw or scanned it, as small bars, with new patches and holidays marked on their day. Without Shift, one quiet line says it is there.",
+    goldBuybackWarn = "Selling something worth more than the vendor paid (at the auction house, or an epic) says so in one line, and again as you close the merchant if it is still in the Buyback tab. Any merchant sells it back for what you were paid, until you log out.",     -- (15.0)
+    goldLogoutLine = "As you log out or quit, one line: the gold you earned and spent today, and where most of it came from. It reads Gold: where it went.",     -- (15.0)
     goldScanRemind = "Opening the auction house when its prices are more than a day old (or never scanned) says so in one chat line, once a session, so you can press Scan prices.",
     sellProtect = "Selling junk (by hand or automatically) keeps a grey item when an open quest still asks for it, when it fetches at least three times what a vendor pays at the auction house, or when a vendor sells it for four times what it pays. An item on your sell list still goes.",
     sellPlan = "A Sell plan button beside the vendor: everything you could sell, in a list to look over first. Greys and your sell list are ticked, what a vendor pays about as much for is not, and what is kept says why. Only the ticked items are sold. /fgui sellplan opens it anywhere.",
@@ -892,6 +896,7 @@ local NEEDS = {
     tipCombatHide = "playerTips", tipGuildRank = "tooltip", tipTarget = "tooltip", tipHeader = "tooltip",
     barButtonStates = "actionBars", barReadyFlash = "actionBars", barTextPlates = "actionBars", ufForecast = "unitFrames", ufLowHealth = "unitFrames",
     goldPriceChart = "auctionMemory", goldScanRemind = "auctionScan",     -- (14.5)
+    goldLogoutLine = "goldLedger",     -- (15.0)
     questRewards = "questTracker", bubbleNames = "chatBubbles", bubbleMotion = "chatBubbles", bubbleNameGlow = "chatBubbles", bubbleQuietRepeats = "chatBubbles", bubbleBossBig = "chatBubbles", bubbleKeywords = "chatBubbles", bubbleCalls = "chatBubbles", bubbleLetters = "chatBubbles", bubbleMarkers = "chatBubbles", bubbleFriends = "chatBubbles", bubbleLanguage = "chatBubbles", bubbleOwnBar = "chatBubbles", bubbleShapes = "chatBubbles", bubbleEmoteIcons = "chatBubbles", bubbleTarget = "chatBubbles", bubbleSound = "chatBubbles", bubbleRepeatCount = "chatBubbles", bubbleClassName = "chatBubbles", bubbleEmoteSoft = "chatBubbles", bubbleIgnored = "chatBubbles", bubbleHideRaid = "chatBubbles", bubbleHideCity = "chatBubbles", bubbleMood = "chatBubbles", bubbleFold = "chatBubbles", bubbleQuest = "chatBubbles", bubbleThreads = "chatBubbles", bubblePortraits = "chatBubbles", bubbleShorthand = "chatBubbles", bubbleParty = "chatBubbles", bubbleClicks = "chatBubbles", bubbleGroupNotes = "chatBubbles", bubbleWhisperPeek = "chatBubbles", bubbleMyEmotes = "chatBubbles", bubbleChimes = "chatBubbles", bubbleRoleplay = "chatBubbles", bubbleVendorQuiet = "chatBubbles", bubbleOutline = "chatBubbles", bubbleSpeak = "chatBubbles", ufThemeBars = "unitFrames", chatButtons = "chat", starcutFramesOnly = "unitFrames", starcutOrnaments = "unitFrames", starcutMotion = "unitFrames", starcutGems = "unitFrames", starcutFacetLight = "unitFrames", starcutRaceArt = "unitFrames", starcutBadges = "unitFrames", starcutThreatRing = "unitFrames", starcutGlowAccent = "unitFrames", starcutCalmFights = "unitFrames", starcutControls = "unitFrames", starcutMinimap = "minimap", starcutAuras = "unitFrames", frameBadges = "unitFrames", plateMarks = "nameplates",
     bagSecMine = "bagWindow", bagSecUpgrades = "bagWindow", bagSecSets = "bagWindow", bagSecBoE = "bagWindow",
     starcutGemsMore = "starcutMinimap",

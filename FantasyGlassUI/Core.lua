@@ -295,6 +295,8 @@ ns.defaults = {
     otherAddonPrices = true,        -- Auctionator's or TSM's price where we have none (shown, never kept)
     goldPriceChart   = true,        -- (14.5) Shift on an item: its price day by day, with patches and holidays
     goldScanRemind   = true,        -- (14.5) one line at the auction house when its prices are more than a day old
+    goldBuybackWarn  = true,        -- (15.0) a line when something worth more than a vendor paid goes to the buyback (ProfTrade15.lua)
+    goldLogoutLine   = true,        -- (15.0) one line as you log out: today's gold earned and spent, from the ledger
     sellProtect      = true,        -- (14.5) selling junk keeps greys a quest asks for or that are worth keeping
     sellPlan         = true,        -- (14.5) a Sell plan button beside the vendor: what could go, looked over first
     bagSortBy        = "quality",   -- (14.5) the order inside each bag section: quality, worth (auction or vendor) or vendor (EconomyMarket.lua)
@@ -3749,6 +3751,16 @@ ns.helpLines = {
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
     { "/fgui postpresets", "your posting presets: how many and how long you post each item, saved from the posting helper" },     -- (15.0) secc
+    { "/fgui recipes", "the recipes you know, the ones you can learn now and from which trainer, and recipes the merchants you have seen sell" },     -- (15.0) secc
+    { "/fgui nodetimers", "the herb and ore nodes you tapped lately, and when each is likely back, from your own taps" },     -- (15.0) secc
+    { "/fgui profprofit", "this month's auction sales by character and profession (or what was gathered), with what the materials cost" },     -- (15.0) secc
+    { "/fgui reagentplan", "which materials to keep on which character: the one whose recipes use them, and who holds them now" },     -- (15.0) secc
+    { "/fgui sellwell", "your crafts that sell well at this auction house: margin, your own sales and the market from your scans" },     -- (15.0) secc
+    { "/fgui enchantlist", "your enchants with what their materials cost, as text to copy for an offer you type yourself" },     -- (15.0) secc
+    { "/fgui fishspots", "where to fish for your skill, and which of your catches there are worth selling" },     -- (15.0) secc
+    { "/fgui ahhistory", "your auction sales and purchases at this auction house as CSV text to copy" },     -- (15.0) secc
+    { "/fgui goal save <item> [price]", "save towards an item: its price (yours, the auction house's or a vendor's) as a goal on the goals panel" },     -- (15.0) secc
+    { "/fgui shop guide", "a shopping list from your guide: the items its quests in your log ask for that a vendor sells or the auction house lists" },     -- (15.0) secc
     { "/fgui errors", "this session's errors, the same one from several places on one line with its count" },     -- (14.5)
     { "/fgui revive <feature>", "turn back on a feature that stopped itself after three errors (alone: which have stopped)" },     -- (14.5)
     { "/fgui taint", "the add-on's writes to the game's own tables since login, and its hooks (also /fgui support taint)" },     -- (14.5)
@@ -3927,6 +3939,14 @@ ns.toolCommands = {
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
     postpresets = function() ns:ShowPostPresets() end,     -- (15.0) secc
+    recipes = function() if ns:LoadGold() and ns.ShowRecipeTracker then ns:ShowRecipeTracker() end end,     -- (15.0) secc
+    nodetimers = function() if ns:LoadGold() and ns.ShowNodeTimers then ns:ShowNodeTimers() end end,     -- (15.0) secc
+    profprofit = function() if ns:LoadGold() and ns.ShowProfessionProfit then ns:ShowProfessionProfit() end end,     -- (15.0) secc
+    reagentplan = function() if ns:LoadGold() and ns.ShowReagentPlan then ns:ShowReagentPlan() end end,     -- (15.0) secc
+    sellwell = function() if ns:LoadGold() and ns.ShowSellWell then ns:ShowSellWell() end end,     -- (15.0) secc
+    enchantlist = function() if ns:LoadGold() and ns.ShowEnchantList then ns:ShowEnchantList() end end,     -- (15.0) secc
+    fishspots = function() if ns:LoadGold() and ns.ShowFishSpots then ns:ShowFishSpots() end end,     -- (15.0) secc
+    ahhistory = function() if ns:LoadGold() and ns.ShowAuctionHistory then ns:ShowAuctionHistory() end end,     -- (15.0) secc
     errors = function() ns:ShowErrorGroups() end,                   -- (14.5) SafetyNet.lua
     revive = function(t) ns:ReviveCommand(t) end,                   -- (14.5)
     taint = function() ns:ShowGameWrites() end,                     -- (14.5) TaintLedger.lua
