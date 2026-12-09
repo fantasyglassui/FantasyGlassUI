@@ -108,5 +108,10 @@
  "Your quests": {},
  "Your route's step and its choices stay open while you look at the map.": {},
  "Your target": {},
- "Your whole screen": {}
+ "Your whole screen": {},
+ "Pick two different versions.": {},
+ "From %s to %s: %d releases, %d changes.": {},
+ "Compare two versions": {},
+ "Show every version": {},
+ "To": {}
 }

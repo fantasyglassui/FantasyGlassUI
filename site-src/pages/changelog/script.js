@@ -40,3 +40,43 @@
     if (e.key === "/" && document.activeElement !== q && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); }
   });
 })();
+
+// (15.0) Compare two versions: every release after "From", up to and including "To" (either order), kept in the
+// address (#compare=14.0.0..14.5.0), with how many releases and changes that is. The search works inside it.
+(function () {
+  "use strict";
+  var FG = window.FG, form = document.getElementById("cmp");
+  if (!form) return;
+  form.hidden = false;
+  var from = document.getElementById("cmp-from"), to = document.getElementById("cmp-to"), all = document.getElementById("cmp-all"), sum = document.getElementById("cmp-sum");
+  var secs = [].slice.call(document.querySelectorAll(".ver:not(.pending)")), order = secs.map(function (s) { return s.getAttribute("data-v"); });
+  var chips = {};
+  [].forEach.call(document.querySelectorAll("nav.jump a"), function (a) { chips[a.getAttribute("href").slice(1)] = a; });
+  function clear() {
+    secs.forEach(function (s) { s.classList.remove("cmp-out"); var c = chips[s.id]; if (c) c.classList.remove("cmp-out"); });
+    document.querySelectorAll(".ver.pending").forEach(function (s) { s.classList.remove("cmp-out"); });
+    sum.textContent = ""; all.hidden = true;
+  }
+  function run(a, b, keep) {
+    var i = order.indexOf(a), j = order.indexOf(b);
+    if (i < 0 || j < 0) { clear(); return; }
+    if (j > i) { var t = i; i = j; j = t; var v = a; a = b; b = v; }       // (i: the older one, further down the page)
+    from.value = a; to.value = b;
+    if (i === j) { clear(); sum.textContent = FG.L("Pick two different versions."); return; }
+    var n = 0, changes = 0;
+    secs.forEach(function (s, k) {
+      var inside = k >= j && k < i;
+      s.classList.toggle("cmp-out", !inside);
+      var c = chips[s.id]; if (c) c.classList.toggle("cmp-out", !inside);
+      if (inside) { n++; changes += s.querySelectorAll("div > ul > li").length; }
+    });
+    document.querySelectorAll(".ver.pending").forEach(function (s) { s.classList.add("cmp-out"); });
+    sum.textContent = FG.F("From %s to %s: %d releases, %d changes.", a, b, n, changes);
+    all.hidden = false;
+    if (!keep) try { history.replaceState(null, "", "#compare=" + a + ".." + b); } catch (e) {}
+  }
+  form.addEventListener("submit", function (e) { e.preventDefault(); run(from.value, to.value); });
+  all.addEventListener("click", function () { clear(); try { history.replaceState(null, "", location.pathname); } catch (e) {} });
+  var m = /^#compare=([\w.-]+)\.\.([\w.-]+)$/.exec(location.hash);
+  if (m) FG.ready(function () { run(m[1], m[2], true); form.scrollIntoView(); });
+})();
