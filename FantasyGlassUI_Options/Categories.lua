@@ -132,6 +132,8 @@ ns.settingRows = {
                       desc = "The theme: its own accent. My best item: the quality color of your best equipped item (green, blue, purple, orange). My mount: a color its name says (Swift Blue Raptor, Black Stallion) while you ride; on foot the theme's own." },
     seasonalThemes = { kind = "check", label = "Holiday themes by date", apply = After("ApplySeasonalThemes"),
                       desc = "During Winter Veil, Love is in the Air, the Lunar Festival, Midsummer, Brewfest and Hallow's End the add-on wears that holiday's theme, and afterwards the one you had. Darkmoon Faire's is in the Seasonal list to pick yourself." },
+    yearSeasonThemes = { kind = "check", label = "Season themes by date", apply = After("ApplySeasonalThemes"),      -- (15.0, idea 120)
+                      desc = "Between the holidays the add-on wears the theme of the season: First Snow in winter (December to February), Budding Grove in spring, Short Night in summer and Leaf Fall in autumn, and afterwards the one you had. A holiday's theme comes first, and theme rules wait while it is on. In another family than yours, the game's own windows finish changing after a /reload." },
     -- (14.0, ideas 29 and 45) the theme in use: its own brightness, and kept for this character only
     themeBright   = { kind = "slider", label = "This theme's brightness %", min = 70, max = 130, step = 5, default = 100,
                       get = function() return ns.ThemeBrightness and ns.ThemeBrightness() or 100 end,
@@ -344,8 +346,8 @@ ns.settingsCategories = {
         { title = "Accent and lettering", simple = true, rows = { "accentFrom", "sharedFont", "sharedBar" }, blocks = { { host = "look", from = "Accent", to = "Lettering" } } },
         { title = "Your own theme", blocks = { { host = "look", from = "Make your own theme" } } },
         { title = "Theme by place", blocks = { { host = "look", from = "Theme by place" } } },
-        { title = "Theme rules", rows = { "themeRules", "themeNightFrom", "themeNightTo", "themeDayMood", "seasonalThemes" }, blocks = { { host = "look", from = "Theme rules" } },
-          first = { "themeRules", "seasonalThemes", "themeOfWeek" } },     -- (14.0: everything that changes the theme by itself, together)
+        { title = "Theme rules", rows = { "themeRules", "themeNightFrom", "themeNightTo", "themeDayMood", "seasonalThemes", "yearSeasonThemes" }, blocks = { { host = "look", from = "Theme rules" } },
+          first = { "themeRules", "seasonalThemes", "yearSeasonThemes", "themeOfWeek" } },     -- (14.0: everything that changes the theme by itself, together)
         { title = "Class colors", rows = { "emblemAnim" }, blocks = { { host = "look", from = "Class colors" } } },
         { title = "Game windows" , rows = { "fades", "panelAlpha", "windowAlpha" } },
         { title = "Sounds and notifications", rows = { "soundPack", "soundPackChannel" } },
@@ -466,7 +468,7 @@ local PLACE = {
     ["Bags and items › Auction and trade"] = { "auctionMemory", "auctionScan", "sellHints", "otherAddonPrices", "goldPriceChart", "goldScanRemind", "auctionHelper", "tradeLog" },
     ["Bags and items › Professions"] = { "craftBar", "profCooldowns", "skillUps" },
     ["Bags and items › Gold and farming"] = { "farming", "goldAuctionPanel", "goldLedger", "goldActivity" },
-    ["Quests and map › Quests"] = { "questTracker", "questRewards", "trackerZones", "trackerCompact", "questLog", "quests", "autoQuest", "gossipOne" },
+    ["Quests and map › Quests"] = { "questTracker", "questRewards", "trackerZones", "trackerCompact", "questLog", "quests", "autoQuest", "gossipOne", "shareRoute", "followLeaderRoute" },
     ["Quests and map › Minimap"] = { "minimap", "minimapRound", "minimapDiamond", "starcutMinimap", "minimapSky", "minimapGemsRow", "buttonBag", "launcher", "minimapPlanner", "minimapGold", "mapTracking", "mapPing", "minimapZoneLevels", "rareAlert", "rareMemory" },
     ["Quests and map › Info bar"] = { "infobar", "infobarExtras", "infobarPlugins", "clock12", "clockServer" },
     ["Quests and map › World map and travel"] = { "mapCoords", "mapGroup", "smallMap", "mapWindowed", "flightTimer" },

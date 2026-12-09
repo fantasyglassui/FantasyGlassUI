@@ -170,6 +170,10 @@ ns.THEME_NOTES = {
     WESTFALL = "a14.0",
     WINE = "c14.0",
     WINTERSPRING = "a14.0",
+    Y_AUTUMN = "a15.0",
+    Y_SPRING = "a15.0",
+    Y_SUMMER = "a15.0",
+    Y_WINTER = "a15.0",
     ZEPHRAS = "a14.0",
     ZULGURUB = "a14.0",
 }

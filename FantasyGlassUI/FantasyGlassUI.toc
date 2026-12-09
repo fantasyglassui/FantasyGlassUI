@@ -156,6 +156,7 @@ Checklist.lua
 Companion.lua
 BagShopMail.lua
 Group.lua
+GroupRouteShare15.lua
 Collections.lua
 More.lua
 GroupTest.lua
