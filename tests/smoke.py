@@ -39511,6 +39511,20 @@ end
 -- (15.0) sech tests go above this line
 -- (15.0) seci tests go above this line
 -- (15.0) secj tests go above this line
+try("15.0: a code from the website's settings builder is read as a profile, the rest as it comes", function()
+    -- made by site-src/pages/settings-builder (body.py code() and script.js, the same encoding): Frost, arena frames on, boss frames off
+    local code = "SUI1!{S6:accentS5:AZURES5:themeS7:FROSTEDS7:ufArenaTS6:ufBossF}"
+    local name = "Builder smoke " .. tostring(math.random(100000))
+    local kind = ns:DecodeShared(code)
+    if kind ~= "profile" then error("the builder's code is not read as a profile: " .. tostring(kind)) end
+    local ok, msg = ns:ImportProfile(name, code)
+    local p = ns.root.profiles[name]
+    ns.root.profiles[name] = nil
+    if not ok or type(p) ~= "table" then error("not imported: " .. tostring(msg)) end
+    if p.theme ~= "FROSTED" or p.accent ~= "AZURE" then error("the theme did not come through") end
+    if p.ufArena ~= true or p.ufBoss ~= false then error("the switches did not come through") end
+    if p.unitFrames ~= nil then error("a switch the code does not name must be left to its default") end
+end)
 -- (15.0) seck tests go above this line
 
 -- (14.5) An encounter, in the SECRET pass: the game's frames hide their colors, draw layers, names, sizes and points,
