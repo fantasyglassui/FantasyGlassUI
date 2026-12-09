@@ -225,5 +225,6 @@ IntegrationServices.lua
 
 FinalIntegration.lua
 PerfMore145.lua
+Reliability15.lua
 
 CommandRegistry.lua

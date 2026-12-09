@@ -1,0 +1,18 @@
+{
+ "Core": {},
+ "Settings window": {},
+ "Route planner": {},
+ "Gold advisor": {},
+ "Translations": {},
+ "%s has grown to %s, past its memory budget of %s. /fgui perf memory lists each part.": {},
+ "Memory can be read outside a fight only, on a client that tells it.": {},
+ "Settled at %s; the budget is three times that, at least %s.": {},
+ "Not settled yet: the budget is %s until two minutes after it loaded.": {},
+ "not loaded": {},
+ "Memory by part": {},
+ "Each part's memory now and its budget. Past it, a line in chat says so once a session.": {},
+ "Only these counts, no names or errors. Send the code if you want them added to the website's figures:": {},
+ "Warn when a part uses too much memory": {},
+ "Once a session, a line in chat when a part of the add-on (the core, the settings window, the route planner, the gold advisor or the translations) grows to three times the memory it held once loaded, which points to a leak. Read every five minutes, never in a fight. /fgui perf memory lists each part against its budget.": {},
+ "each part's memory against its budget": {}
+}

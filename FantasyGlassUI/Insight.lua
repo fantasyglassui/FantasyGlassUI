@@ -557,6 +557,7 @@ function ns:PerfFight()
     return true
 end
 function ns:PerfCommand(text)
+    if ns.Trim(text or ""):lower() == "memory" then return ns.ShowMemoryBudget and ns:ShowMemoryBudget() end   -- (15.0) each part against its budget
     if type(debugprofilestop) ~= "function" then ns:Print("This game client cannot time add-ons."); return false end
     local word = ns.Trim(text or ""):lower()
     if word == "fight" then return ns:PerfFight() end

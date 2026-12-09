@@ -609,6 +609,7 @@ ns.defaults = {
     raidW = 78, raidH = 38,
     crashReports     = false,       -- (13.5) Keep crash reports (Accessibility): each distinct error kept, names removed where found, for Report a problem
     crashFreeCount   = false,       -- (14.5) Count error-free sessions (Help and problems): a local count, shown in /fgui support status
+    memoryBudgetWarn = true,        -- (15.0) a line in chat, once a session, when a part of the add-on grows past its memory budget
 }
 
 -- Roles -----------------------------------------------------------------------
@@ -3832,6 +3833,7 @@ ns.helpLines = {
     { "/fgui addons", "every add-on by the memory it uses" },
     { "/fgui perf [seconds]", "how much time each part of the add-on takes" },
     { "/fgui perf fight", "measure the add-on through your next fight, then a report to send" },
+    { "/fgui perf memory", "each part's memory against its budget" },
     { "/fgui tree", "how the window under your mouse is built (for restyling requests)" },
     { "/fgui strings", "every label shown so far, laid out for translators" },
 }

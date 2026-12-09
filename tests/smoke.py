@@ -39521,6 +39521,70 @@ end
 -- (15.0) secg tests go above this line
 -- (15.0) sech tests go above this line
 -- (15.0) seci tests go above this line
+try("15.0 secj: a memory budget for each part, warned once a session (idea 175)", function()
+    local keepWarn, keepState, keepU, keepG, keepC, keepCombat = ns.db.memoryBudgetWarn, ns.memoryBudget, env.UpdateAddOnMemoryUsage, env.GetAddOnMemoryUsage, env.C_AddOns, env.InCombatLockdown
+    local ok, err = pcall(function()
+        if ns.defaults.memoryBudgetWarn ~= true then error("on by default") end
+        local core = ns.MEMORY_PARTS[1]
+        if ns.MemoryBudgetKB(core, nil) ~= core.floorKB then error("unsettled: the floor") end
+        if ns.MemoryBudgetKB(core, 20000) ~= 60000 then error("three times the settled size") end
+        if ns.MemoryBudgetKB(core, 1000) ~= core.floorKB then error("never under the floor") end
+        if ns.MemoryBudgetKB(core, 0 / 0) ~= core.floorKB or ns.MemoryBudgetKB(core, -5) ~= core.floorKB then error("a bad size is not settled") end
+        local st = {}
+        if #ns.MemoryBudgetStep(st, { core = 20000 }, 0) ~= 0 or st.core.settled then error("not settled at once") end
+        ns.MemoryBudgetStep(st, { core = 20000 }, 200)
+        if st.core.settled ~= 20000 then error("settled after two minutes") end
+        if #ns.MemoryBudgetStep(st, { core = 59000 }, 500) ~= 0 then error("under the budget") end
+        local over = ns.MemoryBudgetStep(st, { core = 61000, gold = "x" }, 800)
+        if #over ~= 1 or over[1].key ~= "core" or over[1].budget ~= 60000 then error("past the budget") end
+        if #ns.MemoryBudgetStep(st, { core = 90000 }, 1100) ~= 0 then error("named once a session") end
+        if st.gold ~= nil then error("a bad reading is ignored") end
+        -- a reading through the game's functions: only loaded parts, never in a fight
+        env.InCombatLockdown = function() return false end
+        env.UpdateAddOnMemoryUsage = function() end
+        env.GetAddOnMemoryUsage = function(name) return name == "FantasyGlassUI" and 12345 or 777 end
+        env.C_AddOns = setmetatable({ IsAddOnLoaded = function(name) return name == "FantasyGlassUI" or name == "FantasyGlassUI_Gold" end }, { __index = keepC })
+        local s = ns.MemorySample()
+        if not s or s.core ~= 12345 or s.gold ~= 777 or s.planner ~= nil then error("the sample") end
+        ns.memoryBudget = {}
+        if not ns:ShowMemoryBudget() then error("/fgui perf memory") end
+        ns.db.memoryBudgetWarn = false
+        if ns.MemoryBudgetTick(1e6) ~= nil then error("off: nothing read") end
+        env.InCombatLockdown = function() return true end
+        if ns.MemorySample() ~= nil then error("never in a fight") end
+    end)
+    ns.db.memoryBudgetWarn, ns.memoryBudget, env.UpdateAddOnMemoryUsage, env.GetAddOnMemoryUsage, env.C_AddOns, env.InCombatLockdown = keepWarn, keepState, keepU, keepG, keepC, keepCombat
+    if not ok then error(err, 0) end
+end)
+try("15.0 secj: error-free sessions per version, as a code to share (idea 181)", function()
+    local keepOn, keepS, keepErrors, keepV = ns.db.crashFreeCount, ns.root.safetySessions, ns.errors, ns.version
+    local ok, err = pcall(function()
+        ns.errors = {}
+        if not (ns.VersionNewer("15.0.0", "15.0.0-beta.2") and ns.VersionNewer("15.0.0-beta.2", "15.0.0-beta.1") and ns.VersionNewer("15.0.1", "15.0.0")
+            and not ns.VersionNewer("14.6.0", "15.0.0")) then error("version order") end
+        ns.db.crashFreeCount = true; ns.root.safetySessions = nil
+        ns.version = "15.0.0-beta.1"
+        ns.SessionsLogin(); ns.SessionsLogout()
+        ns.version = "15.0.0"
+        ns.SessionsLogin(); ns.SessionNoteError(); ns.SessionsLogout(); ns.SessionsLogin()
+        local by = ns.root.safetySessions.byVersion
+        if not (by and by["15.0.0-beta.1"].t == 1 and by["15.0.0-beta.1"].c == 1 and by["15.0.0"].t == 1 and by["15.0.0"].c == 0) then error("counted by version") end
+        local lines = ns.SessionsByVersionLines()
+        if #lines ~= 2 or not lines[1]:find("15.0.0: 0 of 1", 1, true) then error("the lines, newest first: " .. tostring(lines[1])) end
+        local code = ns.SessionsCode()
+        if type(code) ~= "string" or code:sub(1, 5) ~= "FGS1!" then error("the code") end
+        local back = ns.ShareDecode(code, 6)
+        if type(back) ~= "table" or back["15.0.0"].t ~= 1 or back["15.0.0-beta.1"].c ~= 1 then error("the code reads back") end
+        for i = 1, 8 do ns.SessionsCountVersion(ns.root.safetySessions, { ended = true, errors = 0, v = "9." .. i .. ".0" }) end
+        local n = 0
+        for _ in pairs(by) do n = n + 1 end
+        if n ~= ns.SESSIONS_VERSIONS_KEPT or not by["15.0.0"] then error("only the newest versions kept") end
+        ns.db.crashFreeCount = false
+        if ns.SessionsCode() ~= nil or #ns.SessionsByVersionLines() ~= 0 then error("off: no code") end
+    end)
+    ns.db.crashFreeCount, ns.root.safetySessions, ns.errors, ns.version = keepOn, keepS, keepErrors, keepV
+    if not ok then error(err, 0) end
+end)
 -- (15.0) secj tests go above this line
 -- (15.0) seck tests go above this line
 
