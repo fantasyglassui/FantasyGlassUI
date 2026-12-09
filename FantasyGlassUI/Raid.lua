@@ -72,6 +72,7 @@ function ns.ReadyMeLines(f)
     if type(f.free) == "number" then add("Bag space", f.free >= 5, format(ns:Tr("%d free"), f.free)) end
     if f.talentSet then add("Talent set", true, tostring(f.talentSet) .. (f.talentName and ("  " .. f.talentName) or "")) end
     if f.gearSet ~= nil then add("Gear set", f.gearSet and true or nil, f.gearSet or ns:Tr("none fully on")) end
+    if type(f.consumables) == "table" then add("Raid consumables", f.consumables.short == 0, f.consumables.text) end     -- (15.0) /fgui raidcons
     return out
 end
 function ns:ReadyMeFacts()
@@ -95,6 +96,7 @@ function ns:ReadyMeFacts()
         local ok, sets = pcall(ns.EquipmentSets, ns)
         for _, s in ipairs(ok and sets or {}) do if s.worn then f.gearSet = s.name end end
     end
+    if ns.RaidCons15Short then local okC, c = pcall(ns.RaidCons15Short); if okC then f.consumables = c end end     -- (15.0)
     return f
 end
 function ns:ReadyMe()
@@ -108,7 +110,7 @@ function ns:ReadyMe()
         lines[#lines + 1] = { left = ns:Tr(l.label), right = right }
     end
     ns:ShowList("ReadyMe", short == 0 and "Ready for the raid" or "Not quite ready", lines,
-        "Food, flask, weapon, repairs, reagents, bag space, talents and gear. Again before the pull to check.", 380, math.min(420, 80 + #lines * 18))
+        "Food, flask, weapon, repairs, reagents, bag space, talents, gear and your raid consumables (/fgui raidcons). Again before the pull to check.", 380, math.min(420, 80 + #lines * 18))
     return short
 end
 

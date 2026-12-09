@@ -169,6 +169,19 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui lfgtags [add <words>]` | Tags for the group finder: click them on, then copy the line |
 | `/fgui honor`, `/fgui bg` | Honor this session, an hour and per battleground; the battleground panel with each base or flag and its timer |
 | `/fgui rolelayout tank`, `healer` or `damage` | Place the frames the way that suits that role, one click each |
+| `/fgui dungeonquests [dungeon]` | Every quest for a dungeon to pick up before you go, with where each starts; alone: the dungeons for your level (needs Questie) |
+| `/fgui bosses [place]` | The bosses of the dungeon or raid you are in, in your usual order: killed, next, your note and what it drops from your wishlist |
+| `/fgui phase` | Mark a new phase in a boss fight (put it in a macro); kills teach when each phase usually comes. `list`, `clear <boss>` |
+| `/fgui tries [place]` | Tries per boss, the try it first died on, and how close you got |
+| `/fgui council` | For the master looter or leader: the rare and better loot each group member got in your logged runs |
+| `/fgui mobnote <text>` | A note on the monster you target (a pack to watch, what to interrupt), said when you target it inside; `list`, `clear` |
+| `/fgui repruns` | The reputation each dungeon and raid gave you a run, and how many runs your reputation goals still need |
+| `/fgui preraid` | The best dungeon gear for your role, slot by slot, and where it drops |
+| `/fgui raidcons` | A raid night's flasks, food and potions: what you have, what is left to get, the cheapest source and the cost (`add <item> <n>`, `remove <item>`, `reset`) |
+| `/fgui resist [<raid> <school> <n>]` | Fire, nature, frost, shadow and arcane resistance against each raid's aim, and the resistance gear in your bags |
+| `/fgui cdsheet` | The group's battle resurrections, interrupts, defensives and raid cooldowns, by player |
+| `/fgui lockouts calendar` | Every character's lockouts on one calendar, by the day each resets |
+| `/fgui raidkeys` | The keys and quest items each of your characters holds |
 | `/fgui profplan [profession] [skill]` | The cheapest way to that profession skill, step by step, from the recipes you know and those your trainer showed you, with a shopping list; nothing is bought for you |
 | `/fgui bagspace [n]` | What to sell, bank or destroy to free n bag slots (5 if left out), what you give up least first; click a line to see the item. Also "Free space" in the bag window |
 | `/fgui rotation [from to \| reset]` | The rotation helper's order: a window to reorder it; `3 1` moves the third to the top; `reset` the default order |
