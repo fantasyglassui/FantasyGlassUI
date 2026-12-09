@@ -118,7 +118,7 @@ local function Build()
         local used = true
         if key == "RIGHT" then ShowPage(self.at + 1)
         elseif key == "LEFT" then ShowPage(self.at - 1)
-        elseif (key == "ENTER" or key == "SPACE") and not (ns.db and ns.db.windowKeys) then self.next:Click()
+        elseif (key == "ENTER" or key == "SPACE") and not (ns.db and ns.KeysOn("windowKeys")) then self.next:Click()
         elseif key == "ESCAPE" then self:Hide()
         else used = false end
         pcall(self.SetPropagateKeyboardInput, self, not used)

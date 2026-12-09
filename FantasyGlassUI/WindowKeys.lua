@@ -18,11 +18,15 @@ local shownAt = setmetatable({}, { __mode = "k" })
 local watched = setmetatable({}, { __mode = "k" })
 local owned = setmetatable({}, { __mode = "k" })
 local order = 0
+local function KeysOn(key) if ns.KeysOn then return ns.KeysOn(key) end return ns.db and ns.db[key] end   -- (15.0) screen reader mode turns the keys on
 -- Only the original shared list and window constructors opt in. No arbitrary Blizzard frame registration.
 function ns.RegisterOwnedKeyWindow(f)
     local R = ns.nextRuntime
     if not R or not R.frameWritable(f) or not f.HookScript or owned[f] then return false end
-    local ok, accepted = pcall(f.HookScript, f, "OnShow", function(self) order = order + 1; owned[self] = order end)
+    local ok, accepted = pcall(f.HookScript, f, "OnShow", function(self)
+        order = order + 1; owned[self] = order
+        if ns.db and ns.db.screenReader and ns.ScreenReaderOpened then ns:After(0.2, function() pcall(ns.ScreenReaderOpened, self) end) end   -- (15.0) its title and size said
+    end)
     if not ok or Secret(accepted) or accepted == false then return false end
     order = order + 1; owned[f] = order
     return true
@@ -53,7 +57,7 @@ function ns.WindowKeysFront()
     end
     if best then return best end
     -- The settings window has its own keyboard handler. Avoid two consumers of one key.
-    if ns.db and ns.db.keyNav and Shown(_G.FantasyGlassUIConfig) then return nil end
+    if ns.db and KeysOn("keyNav") and Shown(_G.FantasyGlassUIConfig) then return nil end
     local R = ns.nextRuntime
     if R and not R.inCombat() then
         for f, seq in pairs(owned) do
@@ -211,12 +215,13 @@ local function Focus(b, index, total)
     focusedLine = owned[front] and LineOf(b) or nil
     local label = ns.WindowKeysLabel(b)
     ns.windowKeysSaid = format(ns:Tr("%s, %d of %d"), label, index, total)
-    if ns.db.windowKeysSay then ns:StopReading(); ns:Speak(ns.windowKeysSaid) end
+    if ns.db.screenReader and ns.ScreenReaderLine then ns.windowKeysSaid = ns.ScreenReaderLine(label, ns.ScreenReaderState(b), index, total) end   -- (15.0) with how it is set
+    if KeysOn("windowKeysSay") then ns:StopReading(); ns:Speak(ns.windowKeysSaid) end
     return label
 end
 -- Act on one key. Returns true when the key was used (and the game should not have it).
 function ns.WindowKeysPress(key)
-    if not (ns.db and ns.db.windowKeys) or Locked() then return false end
+    if not (ns.db and KeysOn("windowKeys")) or Locked() then return false end
     if GetCurrentKeyBoardFocus then
         local ok, focus = pcall(GetCurrentKeyBoardFocus)
         if not ok or Secret(focus) or focus then return false end
@@ -271,7 +276,7 @@ start:SetScript("OnEvent", function()
     ev:SetScript("OnEvent", function() keys:Hide(); if ring then ring:Hide() end end)
     ns:Every(0.25, "Window keys", function()
         for _, name in ipairs(ns.WINDOW_KEYS_FRAMES) do Watch(_G[name]) end
-        local want = ns.db.windowKeys and not Locked() and ns.WindowKeysFront() ~= nil
+        local want = KeysOn("windowKeys") and not Locked() and ns.WindowKeysFront() ~= nil
         if want and not keys:IsShown() then
             keys:Show()
             keys:EnableKeyboard(true)
