@@ -195,6 +195,7 @@ ns.defaults = {
     executeLine      = false,       -- a tick on the target's health bar
     executePct       = 20,
     executeClass     = true,        -- (14.5) the execute line at your class's own share, read from its execute ability
+    rotationHelper   = false,       -- (15.0) a small strip showing the next ability by your class's priority list (it never presses anything)
     raidHealerMode   = false,       -- (14.5) while you heal: bigger raid cells, and mana bars on the healers only
     threatCompact    = false,       -- (14.5) while you tank: the threat meter is three slim rows of who comes next
     groupCDsByTime   = false,       -- (14.5) group cooldowns in one list by time left, whatever the kind
@@ -3785,6 +3786,7 @@ ns.helpLines = {
     { "/fgui chattabs", "make a Loot tab and a Whispers tab" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui rotation [from to | reset]", "the rotation helper's order: a window to reorder it, or move one place to another" },     -- (15.0)
     { "/fgui thememaker [glass|fantasy|celestial]", "the theme maker: a family, your colors, live on your UI, checked for readability; saved, it gives its code" },     -- (15.0)
     { "/fgui errors", "this session's errors, the same one from several places on one line with its count" },     -- (14.5)
     { "/fgui revive <feature>", "turn back on a feature that stopped itself after three errors (alone: which have stopped)" },     -- (14.5)
@@ -3962,6 +3964,7 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    rotation = function(t) ns:RotationCommand(t) end,            -- (15.0) RotationHelper15.lua
     thememaker = function(t) ns:ThemeMakerCommand(t) end,       -- (15.0, idea 119) ThemeEditor.lua
     errors = function() ns:ShowErrorGroups() end,                   -- (14.5) SafetyNet.lua
     revive = function(t) ns:ReviveCommand(t) end,                   -- (14.5)

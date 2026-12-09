@@ -39496,6 +39496,136 @@ end
 -- (15.0) selftest tests go above this line
 -- (15.0) route15 tests go above this line
 -- (15.0) econ15 tests go above this line
+try("15.0 combat15: rotation helper lists, order and picks (idea 79)", function()
+    local H = ns.ROTATION_HIDDEN
+    local classes = {}
+    for _, c in ipairs(ns.classOrder) do classes[c] = true end
+    for class, list in pairs(ns.ROTATION_DEFAULTS) do
+        if not classes[class] then error("not a class: " .. tostring(class)) end
+        local keys = {}
+        for i, e in ipairs(list) do
+            if type(e.id) ~= "number" then error(class .. " " .. i .. ": no spell ID") end
+            local k = ns.RotationEntryKey(list, i)
+            if keys[k] then error(class .. ": two entries share " .. k) end
+            keys[k] = true
+            if e.form and e.form ~= "cat" and e.form ~= "bear" and e.form ~= "caster" then error(class .. ": a form " .. tostring(e.form)) end
+        end
+    end
+    if ns.RotationEntryKey(ns.ROTATION_DEFAULTS.ROGUE, 4) ~= "2098#2" then error("the same spell twice keeps two keys") end
+    -- the order: saved keys first, then the rest of the defaults; unknown keys dropped; skipped ones marked
+    local l = ns.RotationList("ROGUE", { "1752", "nope", "2098#2" }, { ["1752"] = true })
+    if #l ~= 5 or l[1].key ~= "1752" or not l[1].off or l[2].key ~= "2098#2" or l[3].key ~= "14251" or l[3].off then error("saved order: " .. tostring(l[1].key) .. " " .. tostring(l[2].key)) end
+    if #ns.RotationList("DEMONHUNTER") ~= 0 or #ns.RotationList(nil) ~= 0 then error("a class with no list") end
+    -- picks from a made-up game
+    local function Reader(o)
+        return {
+            known = function(id) if o.known[id] then return o.known[id] == true and id or o.known[id] end return nil end,
+            cooldown = function(id) return (o.cd or {})[id] or 0 end,
+            usable = function(id) local u = (o.usable or {})[id]; if u == nil then return true end return u end,
+            health = function() return o.health end,
+            combo = function() return o.combo or 0 end,
+            power = function() return o.power or 0 end,
+            form = function() return o.form or "caster" end,
+            buff = function(ids) return o.buff == nil and false or o.buff end,
+            debuff = function(ids) return o.debuff == nil and false or o.debuff end,
+        }
+    end
+    local war = ns.RotationList("WARRIOR")
+    local known = { [78] = true, [772] = true, [6673] = true, [5308] = true }
+    local p = ns.RotationPick(war, Reader({ known = known, buff = true, health = 50, power = 50 }), 3)
+    if not p or p[1] ~= 772 or p[2] ~= 78 or p[3] ~= nil then error("Rend then Heroic Strike at half health") end
+    p = ns.RotationPick(war, Reader({ known = known, buff = true, health = 10, power = 50 }), 3)
+    if not p or p[1] ~= 5308 or p[2] ~= 78 then error("Execute under 20%") end
+    p = ns.RotationPick(war, Reader({ known = known, buff = true, health = 10, power = 20 }), 3)
+    if not p or p[2] ~= nil then error("no Heroic Strike without spare rage") end
+    local none, why = ns.RotationPick(war, Reader({ known = known, buff = true, health = H, power = 50 }), 3)
+    if none ~= nil or why ~= "hidden" then error("the target's health hidden before anything: nothing shown") end
+    p, why = ns.RotationPick(war, Reader({ known = known, buff = false, health = H, power = 50 }), 3)
+    if not p or p[1] ~= 6673 or p[2] ~= nil or why ~= "hidden" then error("what came before a hidden value stays") end
+    p = ns.RotationPick(war, Reader({ known = known, buff = true, health = 50, power = 50, cd = { [772] = 3 }, usable = { [78] = false } }), 3)
+    if p ~= nil then error("on cooldown or not usable: not shown") end
+    p = ns.RotationPick(war, Reader({ known = { [78] = 11567 }, health = 50, power = 50 }), 3)
+    if not p or p[1] ~= 11567 then error("the rank you know is the one shown") end
+    local off = ns.RotationList("WARRIOR", nil, { ["772"] = true })
+    p = ns.RotationPick(off, Reader({ known = known, buff = true, health = 50, power = 50 }), 3)
+    if not p or p[1] ~= 78 then error("a skipped entry is passed over") end
+    local druid = ns.RotationList("DRUID")
+    local dk = { [1082] = true, [5176] = true, [22568] = true }
+    p = ns.RotationPick(druid, Reader({ known = dk, form = "cat", combo = 2, health = 80 }), 3)
+    if not p or p[1] ~= 1082 or p[2] ~= nil then error("in cat form: Claw only") end
+    p = ns.RotationPick(druid, Reader({ known = dk, form = "cat", combo = 5, health = 80 }), 3)
+    if not p or p[1] ~= 22568 then error("five combo points: Ferocious Bite") end
+    p = ns.RotationPick(druid, Reader({ known = dk, form = "caster", health = 80 }), 3)
+    if not p or p[1] ~= 5176 then error("out of forms: Wrath") end
+    if ns.RotationPick(war, Reader({ known = { [78] = H } }), 3) ~= nil then error("a hidden spellbook: nothing") end
+    -- the editor's lines
+    local lines = ns.RotationEditorLines(ns.RotationList("WARRIOR", nil, { ["78"] = true }), function(id) return id == 772 or id == 78 end)
+    if #lines ~= #war or lines[1].tone ~= "faint" or lines[9].tone ~= nil or lines[10].tone ~= "faint" then error("not learned or skipped: faint") end
+end)
+try("15.0 combat15: rotation helper reads the game safely and keeps your order (idea 79)", function()
+    local hidden = setmetatable({ __secret = true }, secretmt)
+    local R = ns.ROTATION_READ
+    local keep = { spell = env.C_Spell, book = env.C_SpellBook, auras = env.C_UnitAuras, uh = env.UnitHealth, um = env.UnitHealthMax,
+                   cls = env.UnitClass, form = env.GetShapeshiftFormID, combo = env.GetComboPoints, pr = ns.PrintRaw,
+                   order = ns.db.rotationOrder, off = ns.db.rotationOff }
+    local said = {}
+    local ok, err = pcall(function()
+        local cd, usable = { startTime = 10, duration = 1.5 }, true
+        env.C_Spell = setmetatable({ GetSpellCooldown = function() return cd end, IsSpellUsable = function() return usable end,
+            GetSpellName = function(id) return "Spell" .. id end,
+            GetSpellInfo = function(name) if name == "Spell5" then return { spellID = 55 } end end }, { __index = keep.spell })
+        env.C_SpellBook = { IsSpellKnown = function(id) return id == 1 or id == 55 end, IsSpellInSpellBook = function() return hidden end }
+        ns.RotationForgetSpells()
+        if R.known(1) ~= 1 or R.known(5) ~= 55 or R.known(7) ~= nil then error("known by ID, or a rank by name") end
+        if R.cooldown(1) ~= 0 then error("the global cooldown is no wait") end
+        cd = { startTime = env.GetTime(), duration = 8 }
+        if not (R.cooldown(1) > 5) then error("a real cooldown") end
+        cd = { startTime = hidden, duration = 8 }
+        if R.cooldown(1) ~= ns.ROTATION_HIDDEN then error("a hidden cooldown") end
+        cd = hidden
+        if R.cooldown(1) ~= ns.ROTATION_HIDDEN then error("a hidden cooldown table") end
+        usable = hidden
+        if R.usable(1) ~= ns.ROTATION_HIDDEN then error("hidden usable") end
+        env.UnitHealth, env.UnitHealthMax = function() return 25 end, function() return 100 end
+        if R.health() ~= 25 then error("health share") end
+        env.UnitHealth = function() return hidden end
+        if R.health() ~= ns.ROTATION_HIDDEN then error("hidden health") end
+        env.UnitHealthMax = function() return 0 end
+        env.UnitHealth = function() return 0 end
+        if R.health() ~= ns.ROTATION_HIDDEN then error("no health to share") end
+        env.C_UnitAuras = { GetAuraDataBySpellName = function(unit, name, filter)
+            if name == "Spell2" then return hidden end
+            if name == "Spell3" and unit == "target" and filter == "HARMFUL|PLAYER" then return { name = name } end
+        end }
+        if R.debuff({ 3 }) ~= true or R.debuff({ 4 }) ~= false or R.buff({ 3 }) ~= false or R.debuff({ 2 }) ~= ns.ROTATION_HIDDEN then error("auras") end
+        env.GetShapeshiftFormID = function() return 1 end
+        if R.form() ~= "cat" then error("cat form") end
+        env.GetShapeshiftFormID = function() return nil end
+        if R.form() ~= "caster" then error("no form") end
+        env.GetShapeshiftFormID = function() return hidden end
+        if R.form() ~= ns.ROTATION_HIDDEN then error("hidden form") end
+        env.GetComboPoints = function() return hidden end
+        if R.combo() ~= ns.ROTATION_HIDDEN then error("hidden combo points") end
+        -- your order, kept per class
+        ns.db.rotationOrder, ns.db.rotationOff = nil, nil
+        env.UnitClass = function() return "Rogue", "ROGUE" end
+        ns.PrintRaw = function(_, msg) said[#said + 1] = tostring(msg) end
+        if not ns:RotationCommand("5 1") or ns.db.rotationOrder.ROGUE[1] ~= "1752" then error("/fgui rotation 5 1") end
+        if ns:RotationCommand("9 1") ~= false then error("no ninth place") end
+        if ns.RotationMove("ROGUE", 1, 99) ~= true or ns.db.rotationOrder.ROGUE[5] ~= "1752" then error("to the bottom") end
+        if ns.RotationToggle("ROGUE", 1) ~= true or ns.db.rotationOff.ROGUE["14251"] ~= true then error("skip one") end
+        if ns.RotationToggle("ROGUE", 1) ~= false or ns.db.rotationOff.ROGUE["14251"] ~= nil then error("use it again") end
+        ns:RotationCommand("reset")
+        if ns.db.rotationOrder.ROGUE ~= nil then error("/fgui rotation reset") end
+        if ns.RotationMove(nil, 1, 2) ~= false then error("no class, no change") end
+        if #said < 3 then error("each command says what it did") end
+    end)
+    env.C_Spell, env.C_SpellBook, env.C_UnitAuras, env.UnitHealth, env.UnitHealthMax = keep.spell, keep.book, keep.auras, keep.uh, keep.um
+    env.UnitClass, env.GetShapeshiftFormID, env.GetComboPoints, ns.PrintRaw = keep.cls, keep.form, keep.combo, keep.pr
+    ns.db.rotationOrder, ns.db.rotationOff = keep.order, keep.off
+    ns.RotationForgetSpells()
+    if not ok then error(err, 0) end
+end)
 -- (15.0) combat15 tests go above this line
 try("15.0 (101): group route sharing: the message, its checks, the throttle, the leader only", function()
     if ns.defaults.shareRoute ~= false or ns.defaults.followLeaderRoute ~= true then error("sharing is off as it comes, showing on") end
