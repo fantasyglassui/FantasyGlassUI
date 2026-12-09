@@ -1798,7 +1798,8 @@ try("Theme palette", function()
     local function lum(c) return c[1] * 0.30 + c[2] * 0.59 + c[3] * 0.11 end
     local builtIn = 0                                       -- (14.0: themes of your own share the list; the editor's Duplicate makes them)
     for _, key in ipairs(ns.themeOrder) do if not (ns.themes[key] and ns.themes[key].custom) then builtIn = builtIn + 1 end end
-    if builtIn ~= 186 then error("expected 186 built-in themes, found " .. builtIn) end
+    -- (15.0, idea 120) four season-of-the-year themes added: 186 + 4
+    if builtIn ~= 190 then error("expected 190 built-in themes, found " .. builtIn) end
     local seen = {}
     for _, key in ipairs(ns.themeOrder) do
         if seen[key] then error("theme listed twice: " .. key) end
@@ -1860,7 +1861,8 @@ try("Setup offers every theme", function()
         local th = ns.themes[key]
         if not th.custom then if th.style == "GLASS" then glass = glass + 1 elseif th.style == "CELESTIAL" then celestial = celestial + 1 else fantasy = fantasy + 1 end end
     end
-    if glass ~= 63 or fantasy ~= 73 or celestial ~= 50 then error("expected 63 + 73 + 50 themes, found " .. glass .. " + " .. fantasy .. " + " .. celestial) end
+    -- (15.0, idea 120) the season themes: First Snow and Leaf Fall glass, Budding Grove fantasy, Short Night celestial
+    if glass ~= 65 or fantasy ~= 74 or celestial ~= 51 then error("expected 65 + 74 + 51 themes, found " .. glass .. " + " .. fantasy .. " + " .. celestial) end
     -- (a family no longer has to fit four rows: the setup's grid scrolls, which is tested further down)
     ns.db.theme, ns.db.accent = "SMOKE", "AZURE"; ns:Retheme()
     ns:ShowSetup()
@@ -2297,7 +2299,8 @@ try("Look tab sections", function()
     local pk = page.themePicker
     local function listOf(fam) pk.family = fam; pk.Draw(); local out = {}; for i, k in ipairs(pk.list) do out[i] = k end return out end
     local glass, fantasy, skyG = listOf("GLASS"), listOf("FANTASY"), listOf("CELESTIAL")
-    if #glass ~= 63 or #fantasy ~= 73 or #skyG ~= 50 then error("expected 63 glass, 73 fantasy and 50 celestial tiles, got " .. #glass .. ", " .. #fantasy .. " and " .. #skyG) end
+    -- (15.0, idea 120) two glass, one fantasy and one celestial season theme more
+    if #glass ~= 65 or #fantasy ~= 74 or #skyG ~= 51 then error("expected 65 glass, 74 fantasy and 51 celestial tiles, got " .. #glass .. ", " .. #fantasy .. " and " .. #skyG) end
     for _, k in ipairs(glass) do if ns.themes[k].style ~= "GLASS" then error("a fantasy theme is under Glass: " .. k) end end
     for _, k in ipairs(fantasy) do if ns.themes[k].style == "GLASS" or ns.themes[k].style == "CELESTIAL" or ns.themes[k].custom then error("wrong theme under Fantasy: " .. k) end end
     for _, k in ipairs(skyG) do if ns.themes[k].style ~= "CELESTIAL" then error("wrong theme under Celestial: " .. k) end end
@@ -2310,7 +2313,7 @@ try("Look tab sections", function()
     page.Refresh()
     local mine = listOf("MINE")
     if #mine ~= 1 or mine[1] ~= key then error("your own theme should be listed under Your themes") end
-    if #listOf("FANTASY") ~= 73 then error("your own fantasy theme must not be listed under Fantasy as well") end
+    if #listOf("FANTASY") ~= #fantasy then error("your own fantasy theme must not be listed under Fantasy as well") end   -- (15.0: the count checked above)
     ns:DeleteCustomTheme("Mine Own"); page.Refresh()
     -- the panel behind the action bars starts off, and the switch reaches the bars
     if ns.defaults.barPanel ~= false then error("the action bar panel should start off") end
@@ -11550,6 +11553,9 @@ try("14.0: Starcut gem moments, trails and facet light on a diamond: each piece 
     local function fakeAnim() return stub({ SetOffset = function(self, x, y) rawset(self, "offset", { x, y }) end }) end
     local function fakeTex()
         local t = stub()
+        -- (15.0) a real texture answers IsForbidden with false; since 14.6 ns:Usable (and so ns.SafeWidth) takes
+        -- anything else as forbidden, and the stub's nil made the trail fall back to the frame's width
+        rawset(t, "IsForbidden", function() return false end)
         rawset(t, "SetAlpha", function(self, v) rawset(self, "alpha", v) end)
         rawset(t, "SetPoint", function(self, _, _, _, x, y) rawset(self, "at", { x or 0, y or 0 }) end)
         rawset(t, "CreateAnimationGroup", function()
@@ -37863,9 +37869,12 @@ try("13.5.1 the world map opens windowed", function()
         env.C_CVar = { GetCVar = function(name) return store[name] end, SetCVar = function(name, value) sets = sets + 1; store[name] = tostring(value) end }
         rawset(map, "Minimize", function() sized = sized + 1 end)
         rawset(map, "Maximize", function() sized = sized + 1 end)
-        local onHide
-        for i = #handlers, 1, -1 do local h = handlers[i]; if h.self == map and h.name == "OnHide" then onHide = h.fn; break end end
-        if not onHide then error("the map's close is hooked") end
+        -- (15.0) closing the map runs every OnHide on it, as the game does: since 14.6 the last one is the rares timer's
+        -- (ns:VisibleEvery in Journey.lua), not this feature's, so taking only the last one never reached it
+        local hides = {}
+        for i = 1, #handlers do local h = handlers[i]; if h.self == map and h.name == "OnHide" then hides[#hides + 1] = h.fn end end
+        if #hides == 0 then error("the map's close is hooked") end
+        local function onHide(m) for _, fn in ipairs(hides) do fn(m) end end
         local fight = false
         env.InCombatLockdown = function() return fight end
         -- off: nothing touches the setting, whatever happens
@@ -40258,7 +40267,7 @@ try("15.0: theme seasons (idea 120): four themes, one per season, worn by date b
         ns:CheckSeason(11, 5)
         if ns.db.theme ~= "Y_AUTUMN" or ns.db.themeBeforeSeason ~= "OCEAN" then error("autumn after the holiday: " .. tostring(ns.db.theme)) end
         local why = ns:ThemeReason({ month = 11, monthDay = 5, family = ns.style })
-        if not (why and why.source == "season" and why.text == format(ns:Tr("Season: %s"), ns:ThemeName("Y_AUTUMN", "short"))) then error("why: " .. tostring(why and why.text)) end
+        if not (why and why.source == "season" and why.text == string.format(ns:Tr("Season: %s"), ns:ThemeName("Y_AUTUMN", "short"))) then error("why: " .. tostring(why and why.text)) end
         ns.db.yearSeasonThemes = false
         ns:CheckSeason(11, 5)
         if ns.db.theme ~= "OCEAN" or ns.db.themeBeforeSeason ~= nil then error("off: yours again, " .. tostring(ns.db.theme)) end
@@ -41130,8 +41139,12 @@ try("15.0 group G: zone themes, class color, tooltip layouts, weather, day light
         db.zoneThemes = false
         if ns.ZoneThemeNow() ~= nil then error("zone themes off: nothing") end
         -- 122: a class chosen, or your own
+        -- (15.0) the harness's RAID_CLASS_COLORS knows only ROGUE (your own class): the game's knows a mage too
+        env.RAID_CLASS_COLORS.MAGE = { r = 0.25, g = 0.78, b = 0.92 }
         db.themeClassColor = "MAGE"
-        if ns.ThemeClassToken() ~= "MAGE" then error("the chosen class") end
+        local chosen = ns.ThemeClassToken()
+        env.RAID_CLASS_COLORS.MAGE = nil
+        if chosen ~= "MAGE" then error("the chosen class") end
         db.themeClassColor = "NOTACLASS"
         if ns.ThemeClassToken() == "NOTACLASS" then error("an unknown class falls back to yours") end
         if ns.ThemeClassChoices()[1] ~= "MINE" then error("my own class first") end

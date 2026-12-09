@@ -1040,7 +1040,8 @@ ns:NewModule("reagentBars", function()
         f:SetShown(#rows > 0)
     end
     ns.reagentBarsTest = { Update = Update, frame = f }
-    ns:RegisterMovable(f, "reagentBars", "Ammo and reagents")
+    local entry = ns:RegisterMovable(f, "reagentBars", "Ammo and reagents")
+    if type(entry) == "table" then entry.offPage = true end        -- (15.0) a small tool: scaled from its own right-click menu in move mode
     local pending = false
     local ev = CreateFrame("Frame")
     for _, e in ipairs({ "BAG_UPDATE_DELAYED", "PLAYER_ENTERING_WORLD" }) do pcall(ev.RegisterEvent, ev, e) end
