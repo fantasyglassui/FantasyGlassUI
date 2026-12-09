@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 _G.FantasyGlassUI = ns
-ns.version = "14.6.0"
+ns.version = "15.0.0"
 ns.author = "DustyMouse"
 
 ns.modules = {}
@@ -2701,6 +2701,7 @@ end
 
 -- What's new: shown once after an update (never on a first install, where the setup opens instead).
 ns.whatsNew = {
+    { "15.0.0", { "Route and dungeons: plan from your own level and quest log, dungeons fitted into your route, grind spots, zone progress, hearthstone tips and route checkpoints.", "Gold and professions: /fgui profplan finds the cheapest way to a skill level with a shopping list, plus recipes, node timers, market alerts and posting presets.", "Bags and characters: /fgui bagspace frees the slots you need, /fgui find searches every character, and each alt gets a task list.", "Fights and groups: a rotation helper (off as it comes), proc alerts, a swing timer, boss frames, battleground timers, and following your party leader's route.", "Look: a theme maker inside the game (/fgui thememaker), four seasonal themes, layouts by role, cast bar and action bar styles, and new minimap shapes.", "Access and help: screen reader mode, text up to 200%, dyslexia spacing, a first-week coach for new players, /fgui quicksetup and a tour of the main windows.", "Reliability: /fgui selftest live and /fgui acceptance check the add-on in the real game, and Report a Problem includes them." } },
     { "14.6.0", { "Guide and route: professions, rested experience, danger and warnings on the route, pace per zone, reputation goals, guides anyone can write, and /fgui ask where is the nearest trainer.", "Gold: a ledger of where your gold went, a posting helper, the crafting queue with the cheapest place for each material, undercut warnings, repair forecasts and what your other characters could sell.", "Bags, mail and vendors: bags by worth, new-item glow, bag fill bars, bind marks, junk review, mail preview and vendor search.", "Goals and collections: the collector's planner, the gear plan, pet care, reagent watch, goal templates and dates, plus gold and streak records.", "Fights and groups: a ready check summary, pull check and pull bar, wipe review, colour-blind debuff letters, a compact threat meter for tanks and a healer raid layout.", "Safety: errors in plain words (/fgui errors), a feature stops itself after three errors (/fgui revive), and boss fights no longer trip chat and tooltip errors.", "Look and access: larger text to 175%, settings read aloud, a Minimal look, windows that snap together, white cast bar words on a pale fill, and a level plate that no longer shows when its badge is off.", "Improved timer reliability, plugin cleanup, and interface safety. Your existing settings and themes are preserved." } },
     { "14.0.3", { "Cast bar: the spell's name and time are dark on a pale accent, so they no longer vanish into the bar.", "Confirmation boxes (such as destroying an item) are their normal size again; the theme's decoration no longer stretched them." } },
     { "14.0.2", { "Bank: the + button for a new bank tab opens the game's own bank window, where its Purchase button buys the tab (buying it from our window was blocked by the game)." } },

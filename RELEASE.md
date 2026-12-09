@@ -1,78 +1,66 @@
-## 14.6.0
+## 15.0.0
 
-The biggest update since 14.0: everything since 14.0.3, in one release.
+The biggest update yet: about 190 new tools across levelling, dungeons, gold, bags, fights, groups, looks and accessibility. New extras start switched off; turn on what you want.
 
 ### Highlights
 
-- **Plan your route around your character:** professions, rested experience, danger, reputation goals and your pace in each zone.
-- **Know where your gold goes:** a ledger, a crafting queue that finds the cheapest materials, undercut warnings and a posting helper at the auction house.
-- **Goals and collections:** a collector's planner, a gear plan, pet care for hunters and warlocks, and records like most gold in an hour.
-- **Better fights:** a ready check summary, a pull check, wipe review, and colour-blind debuff letters.
-- **Easier to read and use:** larger text up to 175%, settings read aloud, a Minimal look, and windows that snap together.
-- **Safer in boss fights:** errors explained in plain words, and a feature that misbehaves switches itself off instead of spamming you.
-- **Your settings come with you:** old themes, accents and auction prices carry over when you update.
+- **Route from where you stand:** the planner starts from your level and quest log, and `/fgui guide dungeons` fits dungeons into your route.
+- **Profession levelling planner:** `/fgui profplan` finds the cheapest way to a skill level, with a shopping list. Nothing is bought for you.
+- **Bag space planner:** `/fgui bagspace` shows what to sell, bank or destroy to free the slots you need.
+- **Theme maker in the game:** `/fgui thememaker` lets you pick your colours and see them live, plus four seasonal themes.
+- **Screen reader mode and larger text up to 200%**, and a first-week coach for new players.
+- **Follow the leader:** party members with the add-on can point their arrow at the leader's route step (off until you switch it on).
+- **Check it in the real game:** `/fgui selftest live` and `/fgui acceptance`, and Report a Problem now includes them.
 
-### Guide and route planner
+### Levelling and the route
 
-- **Professions on the route:** trainers, recipes and gathering fit into your plan where they're on the way.
-- **Rested experience planner:** how much rested experience you have, when it will be full, and which character to play today.
-- **Danger on the route:** dangerous areas and elites are marked, with a choice to plan a safer way.
-- **Pace per zone:** after a few runs, the planner times quests at your own speed in each zone.
-- **Reputation goals:** `/fgui repgoal <faction> honored` adds a goal, shows how much is left, and lists the quests and turn-ins that get you there.
-- **Quest chains:** the next steps of a chain are shown as one line.
-- **Guides anyone can write:** make a guide step by step, share it, and report a problem with any step.
-- **Ask the way:** `/fgui ask where is the nearest innkeeper` (or flight master, trainer, repairs, mailbox) lists the three nearest and points the arrow at the first.
-- **Quieter in fights:** the guide panel shrinks to the step you're on, and spoken directions can be muted per zone.
+- Quest log clean-up, an experience forecast ("level 40 in about 6 hours"), and a weekly levelling summary.
+- Grind spots for your level, elite and group quests, zone completion, flight points you have not learned, and quests that lead into your next zone.
+- Where to set your hearthstone for tomorrow, yesterday's path replayed on the map, and route checkpoints to return to after a detour.
 
-### Gold, auction house, bags and mail
+### Dungeons and raids
 
-Nothing is ever bought, sold or posted for you: the add-on shows the way and you click.
+- Every quest for a dungeon before you go (`/fgui dungeonquests`), a boss list with your notes and wishlist loot, and tries per boss.
+- Pre-raid gear by role, a raid-night consumables planner, resistance against each raid's aim, and a group cooldown sheet.
+- Every character's lockouts on one calendar, the raid keys each character holds, reputation per dungeon run, and notes on dangerous packs.
+- A loot overview for the master looter, from your own run logs.
 
-- **Where your gold went:** a ledger of what you earned and spent each day, by kind.
-- **Crafting queue** (`/fgui craftqueue`): the crafts you want, the materials still to buy after counting bags, bank and alts, and the cheapest source for each.
-- **Gold an hour by activity** (`/fgui farm activities`), a **weekly gold goal** gem under the minimap (`/fgui goldweek`), **worth selling on alts** (`/fgui altsell`), **disenchant or sell** (`/fgui disenchant`) and **node values by zone** (`/fgui nodevalues`).
-- **Repair forecast** (`/fgui repair`): one line when you join a group, if a run would leave your gear under 50%.
-- **Nearest merchant:** vendor flips and shopping lists point to the nearest merchant you've seen selling the item.
-- **Posting helper:** a usual price for what you're selling, with Fill in price, which checks the live price first. **Undercut by:** a panel beside the Auctions tab shows which of your auctions have been undercut.
-- **Bags and bank:** sort by worth, quest and reagent sections, a new-item glow, bag fill bars, bind marks, junk review, profession bags, a bank tab ring, recent searches, every character's storage in one list, and Shift to compare.
-- **Mail and vendors:** mail preview, a mailbox summary (shown only when there's mail), and vendor search.
+### Gold, professions and the auction house
 
-### Goals, collections and records
+- Recipes you know and can learn, node timers from your own taps, fishing spots, and which reagents to keep on which character.
+- Market alerts after a scan, posting presets, profit by profession, crafts that sell well, and your auction history as text to copy.
+- Save towards an item as a goal, a shopping list from your guide, and an enchant price list for offers you type yourself.
 
-- **Collector's planner** (`/fgui collect`), **gear plan** (`/fgui gearplan`) and **pet care** (`/fgui petcare`).
-- **More goal kinds** (pets, toys, profession skill), **goal templates**, **target dates** with "days left", and **sharing goals** as a code.
-- **Reagent watch:** says once when class reagents run low, and when a merchant sells one.
-- **Open lockouts** (`/fgui lockouts open`) and the **closest character** to a level or profession goal.
-- **Records:** most gold made in an hour and your longest streak of days played, in `/fgui stats`.
+### Bags, mail and characters
 
-### Fights, groups and raids
+- `/fgui find` searches every character's bags, bank, mail and guild bank.
+- Suggested bank tabs, item age, soulbound clutter, items your gear sets share, and quest items no quest needs.
+- A mail expiry calendar, your own notes on items, a task list for each alt, item level over time, and a weekly recap of every character.
+- The gold ideas panel at the auction house can be moved, and the mailbox panel hides when there is no mail.
 
-- **Ready check summary**, **pull check**, **pull and break bars** (`/fgui timer break 5`) and **wipe review** (`/fgui wipe`).
-- **Death recap:** `/fgui death` leads with the last five hits and who dealt them.
-- **Colour-blind debuff letters** (M, C, P, D) on raid cells.
-- **Compact threat for tanks**, a **healer raid layout**, and group cooldowns **ordered by time left** (each off as it comes).
-- **Cast bars:** casts you can't interrupt are washed grey, and the words stay white and readable on a pale bar.
-- **Execute line by class** (`/fgui execute 30` sets your own), greyed out-of-range frames, and run timelines in `/fgui runs`.
+### Fights and classes
 
-### Look, accessibility and windows
+- A rotation helper that shows your next ability (it never presses anything; off as it comes), proc alerts, a swing timer and mana tick bar.
+- A combo finisher planner, a range dot, cooldown groups, boss frames, tanks you heal marked on raid frames, and threat warnings by role.
+- Your last ten fights by ability, interrupts landed and missed, a step-by-step replay of the minute before a death, and class tips written for this game.
 
-- **Larger text** at 125%, 150% or 175%, **settings said aloud**, a choice of **reading voice**, **Calm screen**, a **light preset** for older computers, **bigger hit areas** and **Hold to confirm**. `/fgui access check` suggests settings that may help.
-- A fourth look, **Minimal**; **automatic Starcut detail**; a minimap sun and moon switch; readable chat bubble gems on light themes; a compact quest tracker and quests grouped by zone.
-- Windows **snap to each other** (hold Shift to place freely) and remember their places **per screen size**.
-- **Right-click a setting** to keep its explanation open, search shows each setting's value, and **What changed?** lists every setting you've changed.
+### Groups, social and PvP
 
-### Safety, privacy and reliability
+- Who in your party still needs which objective, a recent players list, your own notes on friends, and spam suggestions you confirm yourself.
+- A themed guild roster, guild calendar events, a whisper window, chat tab presets, and group finder tags to copy.
+- Honour per hour and per battleground, and a battleground panel with each base or flag and its timer.
 
-- **Errors in plain words**, and `/fgui errors` lists this session's errors.
-- A feature that keeps failing **stops itself** after three errors; `/fgui revive <feature>` turns it back on.
-- **Boss fights:** the game's hidden values are read safely in about 30 more places, and chat highlights pause during a boss fight.
-- **Safe mode** (`/fgui safe`) starts only the core next time. The add-on never reloads the game on its own; you type `/reload`.
-- `/fgui taint`, named blocked actions and `/fgui support status` for problem reports.
-- **Streamer mode** also stops whispers being read aloud, even mid-sentence.
-- **Typing dots in chat bubbles** (off as it comes): only a hidden add-on message is sent, never your words.
+### Look and themes
 
-### Fixes and saved-data upgrades
+- Layouts by role, cast bar and action bar styles, and new minimap shapes.
+- Settings by goal (`/fgui want less`), a profile per character type, and importing bar positions from Bartender, Dominos, ElvUI or Shadowed Unit Frames.
 
-- A retired theme and its custom accent carry over; old auction prices move to your current auction house, with damaged rows kept aside rather than deleted; the data tidy-up rechecks before it deletes.
-- Fixed: the green shield behind the level when the level badge is off; a Lua error when opening the auction house; old gold ledger entries reported as saved but dropped; wrong numbers from future activity times, malformed lockouts, bad reputation numbers and a negative rested pool; a herb bag's icon; "1 items" and similar; two translations with an arrow the game's font can't draw; secondary professions lost when a primary slot is empty.
+### Accessibility and help
 
+- Screen reader mode, dyslexia spacing, a reading guide line, slower tooltips, audio cues in combat and more sound captions.
+- Setup in three questions (`/fgui quicksetup`), a tour of the main windows, a daily tip, a settings conflict check, resetting one part, and every shortcut and switch in one list.
+
+### Reliability
+
+- `/fgui perf startup` and `/fgui perf memory` show each part's start time and memory. Starting slow parts after the loading screen is ready to try in settings, off for now.
+- Several crashes found in testing are fixed, including the guild events window and the dungeon quests page.

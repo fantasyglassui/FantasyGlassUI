@@ -184,6 +184,8 @@ def scan():
         used += [(m.group(1), m.start()) for m in re.finditer(r'\bevent\s*==\s*"([A-Z0-9_]+)"', s)]
         for m in re.finditer(r'\{((?:\s*"[A-Z][A-Z0-9_]+"\s*,?)+)\s*\}', s):
             names = re.findall(r'"([A-Z][A-Z0-9_]+)"', m.group(1))
+            if re.search(r'\bgroups\s*=\s*$', s[max(0, m.start() - 20):m.start()]):
+                continue   # (15.0) chat message groups (MONSTER_YELL, RAID_BOSS_EMOTE...) for a chat tab, not events
             after = s[m.end():m.end() + 200]
             if "RegisterEvent" in after or "RegisterUnitEvent" in after or (len(names) > 1 and sum(n in EVENTS for n in names) > len(names) // 2):
                 used += [(n, m.start()) for n in names]

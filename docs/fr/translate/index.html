@@ -68,7 +68,7 @@
 .tr-how { border-left: 3px solid var(--gold); padding: 4px 0 4px 18px; margin: 34px 0 0; color: var(--dim); }
 .tr-how h2 { font-size: 1.5rem; margin-bottom: 8px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-@media (max-width: 560px) { .tr-sum th, .tr-sum td { padding: 8px 4px; } }
+@media (max-width: 560px) { .tr-sum th, .tr-sum td { padding: 8px 4px; overflow-wrap: anywhere; hyphens: auto; } .tr-sum { font-size: .92em; } }   /* (15.0) long German, French and Russian headings wrap on a phone */
 /* (14.5) new since the last release: a tag on the phrase, and a note under the search */
 .tr-new { display: inline-block; font: 700 .72rem/1 var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 3px 6px; margin-right: 6px; border: 1px solid var(--gold); color: var(--gold); vertical-align: 1px; }
 .tr-new-note { color: var(--dim); font-size: .95rem; margin: 0 0 8px; }
@@ -104,8 +104,8 @@
 </div>
 <div class="wrap narrow tr">
   <table class="tr-sum">
-    <thead><tr><th scope="col">Langue</th><th scope="col">Phrases</th><th scope="col">Encore en anglais</th><th scope="col">Nouveau depuis 14.0.3</th><th scope="col"><span class="sr">Parcourir</span></th></tr></thead>
-    <tbody><tr><th scope="row"><span lang="de">Deutsch</span></th><td>7358</td><td>16</td><td>2030</td><td><button type="button" class="btn line small" data-lang="de">Parcourir</button></td></tr><tr><th scope="row"><span lang="fr">Français</span></th><td>7358</td><td>20</td><td>2030</td><td><button type="button" class="btn line small" data-lang="fr">Parcourir</button></td></tr><tr><th scope="row"><span lang="es">Español</span></th><td>7358</td><td>20</td><td>2030</td><td><button type="button" class="btn line small" data-lang="es">Parcourir</button></td></tr><tr><th scope="row"><span lang="ru">Русский</span></th><td>7358</td><td>7</td><td>2030</td><td><button type="button" class="btn line small" data-lang="ru">Parcourir</button></td></tr><tr><th scope="row"><span lang="pt">Português</span></th><td>7358</td><td>23</td><td>2030</td><td><button type="button" class="btn line small" data-lang="pt">Parcourir</button></td></tr><tr><th scope="row"><span lang="it">Italiano</span></th><td>7358</td><td>23</td><td>2030</td><td><button type="button" class="btn line small" data-lang="it">Parcourir</button></td></tr><tr><th scope="row"><span lang="ko">한국어</span></th><td>7358</td><td>7</td><td>2030</td><td><button type="button" class="btn line small" data-lang="ko">Parcourir</button></td></tr><tr><th scope="row"><span lang="zh">中文</span></th><td>7358</td><td>4</td><td>2030</td><td><button type="button" class="btn line small" data-lang="zh">Parcourir</button></td></tr></tbody>
+    <thead><tr><th scope="col">Langue</th><th scope="col">Phrases</th><th scope="col">Encore en anglais</th><th scope="col">Nouveau depuis 14.6.0</th><th scope="col"><span class="sr">Parcourir</span></th></tr></thead>
+    <tbody><tr><th scope="row"><span lang="de">Deutsch</span></th><td>7365</td><td>16</td><td>1221</td><td><button type="button" class="btn line small" data-lang="de">Parcourir</button></td></tr><tr><th scope="row"><span lang="fr">Français</span></th><td>7365</td><td>20</td><td>1221</td><td><button type="button" class="btn line small" data-lang="fr">Parcourir</button></td></tr><tr><th scope="row"><span lang="es">Español</span></th><td>7365</td><td>20</td><td>1221</td><td><button type="button" class="btn line small" data-lang="es">Parcourir</button></td></tr><tr><th scope="row"><span lang="ru">Русский</span></th><td>7365</td><td>7</td><td>1221</td><td><button type="button" class="btn line small" data-lang="ru">Parcourir</button></td></tr><tr><th scope="row"><span lang="pt">Português</span></th><td>7365</td><td>23</td><td>1221</td><td><button type="button" class="btn line small" data-lang="pt">Parcourir</button></td></tr><tr><th scope="row"><span lang="it">Italiano</span></th><td>7365</td><td>23</td><td>1221</td><td><button type="button" class="btn line small" data-lang="it">Parcourir</button></td></tr><tr><th scope="row"><span lang="ko">한국어</span></th><td>7365</td><td>7</td><td>1221</td><td><button type="button" class="btn line small" data-lang="ko">Parcourir</button></td></tr><tr><th scope="row"><span lang="zh">中文</span></th><td>7365</td><td>4</td><td>1221</td><td><button type="button" class="btn line small" data-lang="zh">Parcourir</button></td></tr></tbody>
   </table>
   <section id="look" aria-labelledby="h-look">
     <h2 id="h-look">Trouver une phrase</h2>
@@ -114,9 +114,9 @@
       <label>Langue <select id="tr-lang"><option value="de">Deutsch</option><option value="fr" selected>Français</option><option value="es">Español</option><option value="ru">Русский</option><option value="pt">Português</option><option value="it">Italiano</option><option value="ko">한국어</option><option value="zh">中文</option></select></label>
       <label class="grow">Recherche <input type="search" id="tr-q" autocomplete="off"></label>
       <label class="tick"><input type="checkbox" id="tr-same"> Seulement celles encore en anglais</label>
-      <label class="tick"><input type="checkbox" id="tr-new"> Seulement les nouveautés depuis 14.0.3</label>
+      <label class="tick"><input type="checkbox" id="tr-new"> Seulement les nouveautés depuis 14.6.0</label>
     </div>
-    <p class="tr-new-note">Nouveau depuis 14.0.3 : les phrases ajoutées à l'add-on, ou reformulées, depuis cette version. Ce sont elles qui ont été le moins vérifiées, c'est donc un bon point de départ.</p>
+    <p class="tr-new-note">Nouveau depuis 14.6.0 : les phrases ajoutées à l'add-on, ou reformulées, depuis cette version. Ce sont elles qui ont été le moins vérifiées, c'est donc un bon point de départ.</p>
     <p id="tr-count" class="tr-count" role="status"></p>
     <div id="tr-marks" class="tr-marks card" hidden><span id="tr-marks-count" role="status"></span>
       <a id="tr-marks-send" class="btn small" href="#" rel="noopener">Envoyer les lignes marquées</a>
@@ -161,7 +161,7 @@
     </div>
     <div class="foot-row">
       <span>Contact: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>Version <b>14.6.0</b></span><span class="sep" aria-hidden="true">·</span><span>Mis à jour le <time datetime="2026-12-04">2026-12-04</time></span><span class="sep" aria-hidden="true">·</span><span>Vérifié avec WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Code source</a></span></p>
+      <p class="status"><span>Version <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span>Mis à jour le <time datetime="2026-12-04">2026-12-04</time></span><span class="sep" aria-hidden="true">·</span><span>Vérifié avec WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Code source</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="Langue"><ul><li><a href="/translate/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/translate/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/translate/" hreflang="fr" lang="fr" data-code="fr" aria-current="true">Français</a></li><li><a href="/es/translate/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/translate/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/translate/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/translate/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/translate/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/translate/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
     <p class="trnote">Cette page a été traduite sans relecture par un locuteur natif. Les corrections sont les bienvenues.</p>

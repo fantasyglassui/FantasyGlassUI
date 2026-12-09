@@ -21,6 +21,13 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 
 -- German ---------------------------------------------------------------------------------------------
 ns.locales.deDE = {
+    ["Route and dungeons: plan from your own level and quest log, dungeons fitted into your route, grind spots, zone progress, hearthstone tips and route checkpoints."] = "Route und Dungeons: Plane ab deiner Stufe und deinem Questlog, Dungeons passend in deiner Route, Grindplätze, Zonenfortschritt, Ruhestein-Tipps und Routen-Checkpoints.",
+    ["Gold and professions: /fgui profplan finds the cheapest way to a skill level with a shopping list, plus recipes, node timers, market alerts and posting presets."] = "Gold und Berufe: /fgui profplan findet den günstigsten Weg zu einer Fertigkeitsstufe mit Einkaufsliste, dazu Rezepte, Vorkommen-Timer, Marktwarnungen und Einstellvorlagen.",
+    ["Bags and characters: /fgui bagspace frees the slots you need, /fgui find searches every character, and each alt gets a task list."] = "Taschen und Charaktere: /fgui bagspace schafft die Plätze, die du brauchst, /fgui find durchsucht alle Charaktere, und jeder Twink bekommt eine Aufgabenliste.",
+    ["Fights and groups: a rotation helper (off as it comes), proc alerts, a swing timer, boss frames, battleground timers, and following your party leader's route."] = "Kämpfe und Gruppen: eine Rotationshilfe (anfangs aus), Proc-Hinweise, ein Schlagtimer, Bossrahmen, Schlachtfeld-Timer und das Folgen der Route deines Gruppenleiters.",
+    ["Look: a theme maker inside the game (/fgui thememaker), four seasonal themes, layouts by role, cast bar and action bar styles, and new minimap shapes."] = "Aussehen: ein Theme-Baukasten im Spiel (/fgui thememaker), vier saisonale Themes, Layouts nach Rolle, Zauberleisten- und Aktionsleisten-Stile und neue Minikartenformen.",
+    ["Access and help: screen reader mode, text up to 200%, dyslexia spacing, a first-week coach for new players, /fgui quicksetup and a tour of the main windows."] = "Zugänglichkeit und Hilfe: Bildschirmleser-Modus, Text bis 200 %, Legasthenie-Abstände, ein Coach für die erste Woche neuer Spieler, /fgui quicksetup und ein Rundgang durch die Hauptfenster.",
+    ["Reliability: /fgui selftest live and /fgui acceptance check the add-on in the real game, and Report a Problem includes them."] = "Zuverlässigkeit: /fgui selftest live und /fgui acceptance prüfen das Add-on im echten Spiel, und Problem melden schließt sie ein.",
     ["Working it out..."] = "Ich rechne ...",
     ["The quest log can't be read just now."] = "Das Questlog kann gerade nicht gelesen werden.",
     ["%d xp a minute"] = "%d EP pro Minute",
@@ -7168,6 +7175,13 @@ ns.locales.deDE = {
 
 -- French ---------------------------------------------------------------------------------------------
 ns.locales.frFR = {
+    ["Route and dungeons: plan from your own level and quest log, dungeons fitted into your route, grind spots, zone progress, hearthstone tips and route checkpoints."] = "Itinéraire et donjons : planifie depuis ton niveau et ton journal de quêtes, donjons intégrés à ton itinéraire, zones de farm, progression par zone, conseils de pierre de foyer et points de reprise.",
+    ["Gold and professions: /fgui profplan finds the cheapest way to a skill level with a shopping list, plus recipes, node timers, market alerts and posting presets."] = "Or et métiers : /fgui profplan trouve le moyen le moins cher d'atteindre un niveau de compétence avec une liste de courses, plus recettes, minuteurs de ressources, alertes de marché et préréglages de mise en vente.",
+    ["Bags and characters: /fgui bagspace frees the slots you need, /fgui find searches every character, and each alt gets a task list."] = "Sacs et personnages : /fgui bagspace libère les emplacements dont tu as besoin, /fgui find cherche sur tous tes personnages, et chaque reroll a sa liste de tâches.",
+    ["Fights and groups: a rotation helper (off as it comes), proc alerts, a swing timer, boss frames, battleground timers, and following your party leader's route."] = "Combats et groupes : une aide de rotation (désactivée au départ), alertes de procs, un minuteur d'attaque, cadres de boss, minuteurs de champ de bataille, et suivre l'itinéraire de ton chef de groupe.",
+    ["Look: a theme maker inside the game (/fgui thememaker), four seasonal themes, layouts by role, cast bar and action bar styles, and new minimap shapes."] = "Apparence : un créateur de thèmes dans le jeu (/fgui thememaker), quatre thèmes de saison, dispositions par rôle, styles de barre d'incantation et de barre d'action, et nouvelles formes de minicarte.",
+    ["Access and help: screen reader mode, text up to 200%, dyslexia spacing, a first-week coach for new players, /fgui quicksetup and a tour of the main windows."] = "Accessibilité et aide : mode lecteur d'écran, texte jusqu'à 200 %, espacement pour la dyslexie, un coach pour la première semaine des nouveaux joueurs, /fgui quicksetup et une visite des fenêtres principales.",
+    ["Reliability: /fgui selftest live and /fgui acceptance check the add-on in the real game, and Report a Problem includes them."] = "Fiabilité : /fgui selftest live et /fgui acceptance vérifient l'add-on dans le vrai jeu, et Signaler un problème les inclut.",
     ["Working it out..."] = "Calcul en cours...",
     ["The quest log can't be read just now."] = "Le journal de quêtes est illisible pour le moment.",
     ["%d xp a minute"] = "%d xp par minute",
@@ -14315,6 +14329,13 @@ ns.locales.frFR = {
 
 -- Spanish ---------------------------------------------------------------------------------------------
 ns.locales.esES = {
+    ["Route and dungeons: plan from your own level and quest log, dungeons fitted into your route, grind spots, zone progress, hearthstone tips and route checkpoints."] = "Ruta y mazmorras: planifica desde tu nivel y tu registro de misiones, mazmorras dentro de tu ruta, zonas de farmeo, progreso por zona, consejos de piedra de hogar y puntos de control.",
+    ["Gold and professions: /fgui profplan finds the cheapest way to a skill level with a shopping list, plus recipes, node timers, market alerts and posting presets."] = "Oro y profesiones: /fgui profplan encuentra la forma más barata de llegar a un nivel de habilidad con una lista de compras, además de recetas, temporizadores de nodos, alertas de mercado y ajustes de publicación.",
+    ["Bags and characters: /fgui bagspace frees the slots you need, /fgui find searches every character, and each alt gets a task list."] = "Bolsas y personajes: /fgui bagspace libera los huecos que necesitas, /fgui find busca en todos tus personajes y cada alter recibe una lista de tareas.",
+    ["Fights and groups: a rotation helper (off as it comes), proc alerts, a swing timer, boss frames, battleground timers, and following your party leader's route."] = "Combates y grupos: un asistente de rotación (apagado al principio), avisos de procs, un temporizador de golpes, marcos de jefe, temporizadores de campo de batalla y seguir la ruta de tu líder de grupo.",
+    ["Look: a theme maker inside the game (/fgui thememaker), four seasonal themes, layouts by role, cast bar and action bar styles, and new minimap shapes."] = "Aspecto: un creador de temas dentro del juego (/fgui thememaker), cuatro temas de temporada, diseños por rol, estilos de barra de lanzamiento y de acción, y nuevas formas de minimapa.",
+    ["Access and help: screen reader mode, text up to 200%, dyslexia spacing, a first-week coach for new players, /fgui quicksetup and a tour of the main windows."] = "Accesibilidad y ayuda: modo lector de pantalla, texto hasta el 200 %, espaciado para dislexia, un guía para la primera semana de los nuevos jugadores, /fgui quicksetup y un recorrido por las ventanas principales.",
+    ["Reliability: /fgui selftest live and /fgui acceptance check the add-on in the real game, and Report a Problem includes them."] = "Fiabilidad: /fgui selftest live y /fgui acceptance comprueban el addon en el juego real, y Informar de un problema los incluye.",
     ["Working it out..."] = "Calculando...",
     ["The quest log can't be read just now."] = "No se puede leer el registro de misiones ahora mismo.",
     ["%d xp a minute"] = "%d xp por minuto",
@@ -21465,6 +21486,13 @@ ns.locales.esMX = ns.locales.esES                         -- Latin American Span
 
 -- Russian ---------------------------------------------------------------------------------------------
 ns.locales.ruRU = {
+    ["Route and dungeons: plan from your own level and quest log, dungeons fitted into your route, grind spots, zone progress, hearthstone tips and route checkpoints."] = "Маршрут и подземелья: план от вашего уровня и журнала заданий, подземелья в маршруте, места для фарма, прогресс по зонам, советы по камню возвращения и контрольные точки.",
+    ["Gold and professions: /fgui profplan finds the cheapest way to a skill level with a shopping list, plus recipes, node timers, market alerts and posting presets."] = "Золото и профессии: /fgui profplan находит самый дешёвый путь к уровню навыка со списком покупок, а также рецепты, таймеры залежей, оповещения рынка и шаблоны выставления.",
+    ["Bags and characters: /fgui bagspace frees the slots you need, /fgui find searches every character, and each alt gets a task list."] = "Сумки и персонажи: /fgui bagspace освобождает нужные ячейки, /fgui find ищет по всем персонажам, а у каждого твинка есть список дел.",
+    ["Fights and groups: a rotation helper (off as it comes), proc alerts, a swing timer, boss frames, battleground timers, and following your party leader's route."] = "Бои и группы: помощник ротации (сначала выключен), оповещения о проках, таймер ударов, рамки боссов, таймеры полей боя и следование маршруту лидера группы.",
+    ["Look: a theme maker inside the game (/fgui thememaker), four seasonal themes, layouts by role, cast bar and action bar styles, and new minimap shapes."] = "Внешний вид: конструктор тем прямо в игре (/fgui thememaker), четыре сезонные темы, раскладки по ролям, стили полосы заклинаний и панелей команд и новые формы миникарты.",
+    ["Access and help: screen reader mode, text up to 200%, dyslexia spacing, a first-week coach for new players, /fgui quicksetup and a tour of the main windows."] = "Доступность и помощь: режим экранного диктора, текст до 200%, интервалы для дислексии, наставник на первую неделю для новичков, /fgui quicksetup и обзор основных окон.",
+    ["Reliability: /fgui selftest live and /fgui acceptance check the add-on in the real game, and Report a Problem includes them."] = "Надёжность: /fgui selftest live и /fgui acceptance проверяют аддон в настоящей игре, а «Сообщить о проблеме» включает их результаты.",
     ["Working it out..."] = "Считаю...",
     ["The quest log can't be read just now."] = "Журнал заданий сейчас недоступен.",
     ["%d xp a minute"] = "%d опыта в минуту",
@@ -28612,6 +28640,13 @@ ns.locales.ruRU = {
 
 -- Portuguese ---------------------------------------------------------------------------------------------
 ns.locales.ptBR = {
+    ["Route and dungeons: plan from your own level and quest log, dungeons fitted into your route, grind spots, zone progress, hearthstone tips and route checkpoints."] = "Rota e masmorras: planeje a partir do seu nível e registro de missões, masmorras encaixadas na rota, locais de farm, progresso por zona, dicas de pedra de regresso e pontos de controle.",
+    ["Gold and professions: /fgui profplan finds the cheapest way to a skill level with a shopping list, plus recipes, node timers, market alerts and posting presets."] = "Ouro e profissões: /fgui profplan encontra o caminho mais barato até um nível de perícia com lista de compras, além de receitas, temporizadores de nós, alertas de mercado e predefinições de anúncio.",
+    ["Bags and characters: /fgui bagspace frees the slots you need, /fgui find searches every character, and each alt gets a task list."] = "Bolsas e personagens: /fgui bagspace libera os espaços de que você precisa, /fgui find busca em todos os personagens e cada alt ganha uma lista de tarefas.",
+    ["Fights and groups: a rotation helper (off as it comes), proc alerts, a swing timer, boss frames, battleground timers, and following your party leader's route."] = "Lutas e grupos: um assistente de rotação (desligado de início), alertas de procs, um temporizador de golpes, quadros de chefe, temporizadores de campo de batalha e seguir a rota do líder do grupo.",
+    ["Look: a theme maker inside the game (/fgui thememaker), four seasonal themes, layouts by role, cast bar and action bar styles, and new minimap shapes."] = "Visual: um criador de temas dentro do jogo (/fgui thememaker), quatro temas sazonais, layouts por função, estilos de barra de lançamento e de ação e novos formatos de minimapa.",
+    ["Access and help: screen reader mode, text up to 200%, dyslexia spacing, a first-week coach for new players, /fgui quicksetup and a tour of the main windows."] = "Acessibilidade e ajuda: modo leitor de tela, texto até 200%, espaçamento para dislexia, um guia para a primeira semana de novos jogadores, /fgui quicksetup e um tour pelas janelas principais.",
+    ["Reliability: /fgui selftest live and /fgui acceptance check the add-on in the real game, and Report a Problem includes them."] = "Confiabilidade: /fgui selftest live e /fgui acceptance verificam o addon no jogo real, e Relatar um problema os inclui.",
     ["Working it out..."] = "Calculando...",
     ["The quest log can't be read just now."] = "Não foi possível ler o registro de missões agora.",
     ["%d xp a minute"] = "%d xp por minuto",
@@ -35759,6 +35794,13 @@ ns.locales.ptBR = {
 
 -- Italian ---------------------------------------------------------------------------------------------
 ns.locales.itIT = {
+    ["Route and dungeons: plan from your own level and quest log, dungeons fitted into your route, grind spots, zone progress, hearthstone tips and route checkpoints."] = "Percorso e spedizioni: pianifica dal tuo livello e dal registro missioni, spedizioni inserite nel percorso, zone di farm, progressi per zona, consigli sulla pietra del ritorno e punti di controllo.",
+    ["Gold and professions: /fgui profplan finds the cheapest way to a skill level with a shopping list, plus recipes, node timers, market alerts and posting presets."] = "Oro e professioni: /fgui profplan trova il modo più economico per raggiungere un livello di abilità con una lista della spesa, più ricette, timer dei nodi, avvisi di mercato e preimpostazioni di vendita.",
+    ["Bags and characters: /fgui bagspace frees the slots you need, /fgui find searches every character, and each alt gets a task list."] = "Borse e personaggi: /fgui bagspace libera gli spazi che ti servono, /fgui find cerca su tutti i personaggi e ogni alt ha una lista di compiti.",
+    ["Fights and groups: a rotation helper (off as it comes), proc alerts, a swing timer, boss frames, battleground timers, and following your party leader's route."] = "Combattimenti e gruppi: un aiuto per la rotazione (spento all'inizio), avvisi dei proc, un timer dei colpi, riquadri dei boss, timer dei campi di battaglia e seguire il percorso del capogruppo.",
+    ["Look: a theme maker inside the game (/fgui thememaker), four seasonal themes, layouts by role, cast bar and action bar styles, and new minimap shapes."] = "Aspetto: un creatore di temi nel gioco (/fgui thememaker), quattro temi stagionali, disposizioni per ruolo, stili della barra di lancio e delle barre azioni e nuove forme della minimappa.",
+    ["Access and help: screen reader mode, text up to 200%, dyslexia spacing, a first-week coach for new players, /fgui quicksetup and a tour of the main windows."] = "Accessibilità e aiuto: modalità lettore di schermo, testo fino al 200%, spaziatura per la dislessia, una guida per la prima settimana dei nuovi giocatori, /fgui quicksetup e un giro delle finestre principali.",
+    ["Reliability: /fgui selftest live and /fgui acceptance check the add-on in the real game, and Report a Problem includes them."] = "Affidabilità: /fgui selftest live e /fgui acceptance controllano l'add-on nel gioco vero, e Segnala un problema li include.",
     ["Working it out..."] = "Sto calcolando...",
     ["The quest log can't be read just now."] = "Il registro missioni non è leggibile al momento.",
     ["%d xp a minute"] = "%d xp al minuto",
@@ -42906,6 +42948,13 @@ ns.locales.itIT = {
 
 -- Korean ---------------------------------------------------------------------------------------------
 ns.locales.koKR = {
+    ["Route and dungeons: plan from your own level and quest log, dungeons fitted into your route, grind spots, zone progress, hearthstone tips and route checkpoints."] = "경로와 던전: 현재 레벨과 퀘스트 목록에서 계획, 경로에 맞춘 던전, 사냥터, 지역 진행도, 귀환석 팁과 경로 체크포인트.",
+    ["Gold and professions: /fgui profplan finds the cheapest way to a skill level with a shopping list, plus recipes, node timers, market alerts and posting presets."] = "골드와 전문 기술: /fgui profplan이 구매 목록과 함께 기술 레벨까지 가장 싼 길을 찾고, 제조법, 채집물 타이머, 시세 알림, 등록 프리셋도 있습니다.",
+    ["Bags and characters: /fgui bagspace frees the slots you need, /fgui find searches every character, and each alt gets a task list."] = "가방과 캐릭터: /fgui bagspace가 필요한 칸을 비우고, /fgui find가 모든 캐릭터를 검색하며, 부캐마다 할 일 목록이 생깁니다.",
+    ["Fights and groups: a rotation helper (off as it comes), proc alerts, a swing timer, boss frames, battleground timers, and following your party leader's route."] = "전투와 파티: 로테이션 도우미(처음엔 꺼짐), 발동 알림, 평타 타이머, 우두머리 프레임, 전장 타이머, 파티장의 경로 따라가기.",
+    ["Look: a theme maker inside the game (/fgui thememaker), four seasonal themes, layouts by role, cast bar and action bar styles, and new minimap shapes."] = "외형: 게임 안 테마 제작기(/fgui thememaker), 계절 테마 네 가지, 역할별 배치, 시전바와 행동 단축바 스타일, 새로운 미니맵 모양.",
+    ["Access and help: screen reader mode, text up to 200%, dyslexia spacing, a first-week coach for new players, /fgui quicksetup and a tour of the main windows."] = "접근성과 도움말: 화면 낭독 모드, 최대 200% 글자, 난독증 간격, 새 플레이어를 위한 첫 주 코치, /fgui quicksetup과 주요 창 둘러보기.",
+    ["Reliability: /fgui selftest live and /fgui acceptance check the add-on in the real game, and Report a Problem includes them."] = "안정성: /fgui selftest live와 /fgui acceptance가 실제 게임에서 애드온을 점검하고, 문제 신고에 그 결과가 포함됩니다.",
     ["Working it out..."] = "계산하는 중...",
     ["The quest log can't be read just now."] = "지금은 퀘스트 목록을 읽을 수 없습니다.",
     ["%d xp a minute"] = "분당 경험치 %d",
@@ -50056,6 +50105,13 @@ ns.locales.ptPT = ns.locales.ptBR                         -- European Portuguese
 
 -- Simplified Chinese ---------------------------------------------------------------------------------
 ns.locales.zhCN = {
+    ["Route and dungeons: plan from your own level and quest log, dungeons fitted into your route, grind spots, zone progress, hearthstone tips and route checkpoints."] = "路线与地下城：从你的等级和任务日志开始规划，地下城融入路线，刷怪点，区域进度，炉石建议和路线检查点。",
+    ["Gold and professions: /fgui profplan finds the cheapest way to a skill level with a shopping list, plus recipes, node timers, market alerts and posting presets."] = "金币与专业：/fgui profplan 找出升到某技能等级最便宜的方法并附购物清单，另有配方、资源点计时、市场提醒和上架预设。",
+    ["Bags and characters: /fgui bagspace frees the slots you need, /fgui find searches every character, and each alt gets a task list."] = "背包与角色：/fgui bagspace 腾出你需要的格子，/fgui find 搜索所有角色，每个小号都有任务清单。",
+    ["Fights and groups: a rotation helper (off as it comes), proc alerts, a swing timer, boss frames, battleground timers, and following your party leader's route."] = "战斗与队伍：输出循环助手（默认关闭）、触发提醒、攻击计时条、首领框体、战场计时，以及跟随队长的路线。",
+    ["Look: a theme maker inside the game (/fgui thememaker), four seasonal themes, layouts by role, cast bar and action bar styles, and new minimap shapes."] = "外观：游戏内主题制作器（/fgui thememaker）、四款季节主题、按职责的布局、施法条和动作条样式，以及新的小地图形状。",
+    ["Access and help: screen reader mode, text up to 200%, dyslexia spacing, a first-week coach for new players, /fgui quicksetup and a tour of the main windows."] = "辅助功能与帮助：屏幕阅读模式、文字最高 200%、阅读障碍间距、新玩家第一周指导、/fgui quicksetup 以及主要窗口导览。",
+    ["Reliability: /fgui selftest live and /fgui acceptance check the add-on in the real game, and Report a Problem includes them."] = "可靠性：/fgui selftest live 和 /fgui acceptance 在真实游戏中检查插件，报告问题时会附上结果。",
     ["Working it out..."] = "计算中...",
     ["The quest log can't be read just now."] = "暂时无法读取任务日志。",
     ["%d xp a minute"] = "每分钟 %d 经验",

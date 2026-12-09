@@ -66,7 +66,7 @@
 .tr-how { border-left: 3px solid var(--gold); padding: 4px 0 4px 18px; margin: 34px 0 0; color: var(--dim); }
 .tr-how h2 { font-size: 1.5rem; margin-bottom: 8px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-@media (max-width: 560px) { .tr-sum th, .tr-sum td { padding: 8px 4px; } }
+@media (max-width: 560px) { .tr-sum th, .tr-sum td { padding: 8px 4px; overflow-wrap: anywhere; hyphens: auto; } .tr-sum { font-size: .92em; } }   /* (15.0) long German, French and Russian headings wrap on a phone */
 /* (14.5) new since the last release: a tag on the phrase, and a note under the search */
 .tr-new { display: inline-block; font: 700 .72rem/1 var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 3px 6px; margin-right: 6px; border: 1px solid var(--gold); color: var(--gold); vertical-align: 1px; }
 .tr-new-note { color: var(--dim); font-size: .95rem; margin: 0 0 8px; }
@@ -102,8 +102,8 @@
 </div>
 <div class="wrap narrow tr">
   <table class="tr-sum">
-    <thead><tr><th scope="col">语言</th><th scope="col">词句</th><th scope="col">仍是英文</th><th scope="col">自 14.0.3 起的新内容</th><th scope="col"><span class="sr">查看</span></th></tr></thead>
-    <tbody><tr><th scope="row"><span lang="de">Deutsch</span></th><td>7358</td><td>16</td><td>2030</td><td><button type="button" class="btn line small" data-lang="de">查看</button></td></tr><tr><th scope="row"><span lang="fr">Français</span></th><td>7358</td><td>20</td><td>2030</td><td><button type="button" class="btn line small" data-lang="fr">查看</button></td></tr><tr><th scope="row"><span lang="es">Español</span></th><td>7358</td><td>20</td><td>2030</td><td><button type="button" class="btn line small" data-lang="es">查看</button></td></tr><tr><th scope="row"><span lang="ru">Русский</span></th><td>7358</td><td>7</td><td>2030</td><td><button type="button" class="btn line small" data-lang="ru">查看</button></td></tr><tr><th scope="row"><span lang="pt">Português</span></th><td>7358</td><td>23</td><td>2030</td><td><button type="button" class="btn line small" data-lang="pt">查看</button></td></tr><tr><th scope="row"><span lang="it">Italiano</span></th><td>7358</td><td>23</td><td>2030</td><td><button type="button" class="btn line small" data-lang="it">查看</button></td></tr><tr><th scope="row"><span lang="ko">한국어</span></th><td>7358</td><td>7</td><td>2030</td><td><button type="button" class="btn line small" data-lang="ko">查看</button></td></tr><tr><th scope="row"><span lang="zh">中文</span></th><td>7358</td><td>4</td><td>2030</td><td><button type="button" class="btn line small" data-lang="zh">查看</button></td></tr></tbody>
+    <thead><tr><th scope="col">语言</th><th scope="col">词句</th><th scope="col">仍是英文</th><th scope="col">自 14.6.0 起的新内容</th><th scope="col"><span class="sr">查看</span></th></tr></thead>
+    <tbody><tr><th scope="row"><span lang="de">Deutsch</span></th><td>7365</td><td>16</td><td>1221</td><td><button type="button" class="btn line small" data-lang="de">查看</button></td></tr><tr><th scope="row"><span lang="fr">Français</span></th><td>7365</td><td>20</td><td>1221</td><td><button type="button" class="btn line small" data-lang="fr">查看</button></td></tr><tr><th scope="row"><span lang="es">Español</span></th><td>7365</td><td>20</td><td>1221</td><td><button type="button" class="btn line small" data-lang="es">查看</button></td></tr><tr><th scope="row"><span lang="ru">Русский</span></th><td>7365</td><td>7</td><td>1221</td><td><button type="button" class="btn line small" data-lang="ru">查看</button></td></tr><tr><th scope="row"><span lang="pt">Português</span></th><td>7365</td><td>23</td><td>1221</td><td><button type="button" class="btn line small" data-lang="pt">查看</button></td></tr><tr><th scope="row"><span lang="it">Italiano</span></th><td>7365</td><td>23</td><td>1221</td><td><button type="button" class="btn line small" data-lang="it">查看</button></td></tr><tr><th scope="row"><span lang="ko">한국어</span></th><td>7365</td><td>7</td><td>1221</td><td><button type="button" class="btn line small" data-lang="ko">查看</button></td></tr><tr><th scope="row"><span lang="zh">中文</span></th><td>7365</td><td>4</td><td>1221</td><td><button type="button" class="btn line small" data-lang="zh">查看</button></td></tr></tbody>
   </table>
   <section id="look" aria-labelledby="h-look">
     <h2 id="h-look">查找词句</h2>
@@ -112,9 +112,9 @@
       <label>语言 <select id="tr-lang"><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="ru">Русский</option><option value="pt">Português</option><option value="it">Italiano</option><option value="ko">한국어</option><option value="zh" selected>中文</option></select></label>
       <label class="grow">搜索 <input type="search" id="tr-q" autocomplete="off"></label>
       <label class="tick"><input type="checkbox" id="tr-same"> 只看仍是英文的</label>
-      <label class="tick"><input type="checkbox" id="tr-new"> 仅显示自 14.0.3 起的新内容</label>
+      <label class="tick"><input type="checkbox" id="tr-new"> 仅显示自 14.6.0 起的新内容</label>
     </div>
-    <p class="tr-new-note">自 14.0.3 起的新内容:自该版本以来添加到插件中或措辞有变的短语。它们经过的检查最少,所以是一个很好的起点。</p>
+    <p class="tr-new-note">自 14.6.0 起的新内容:自该版本以来添加到插件中或措辞有变的短语。它们经过的检查最少,所以是一个很好的起点。</p>
     <p id="tr-count" class="tr-count" role="status"></p>
     <div id="tr-marks" class="tr-marks card" hidden><span id="tr-marks-count" role="status"></span>
       <a id="tr-marks-send" class="btn small" href="#" rel="noopener">发送已标记的行</a>
@@ -159,7 +159,7 @@
     </div>
     <div class="foot-row">
       <span>联系: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>版本 <b>14.6.0</b></span><span class="sep" aria-hidden="true">·</span><span>更新于 <time datetime="2026-12-04">2026-12-04</time></span><span class="sep" aria-hidden="true">·</span><span>已对照 WoW: Forever <b>1.60.1 (70938)</b> 检查</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">源代码</a></span></p>
+      <p class="status"><span>版本 <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span>更新于 <time datetime="2026-12-04">2026-12-04</time></span><span class="sep" aria-hidden="true">·</span><span>已对照 WoW: Forever <b>1.60.1 (70938)</b> 检查</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">源代码</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="语言"><ul><li><a href="/translate/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/translate/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/translate/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/translate/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/translate/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/translate/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/translate/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/translate/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/translate/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh" aria-current="true">中文</a></li></ul></nav>
     <p class="trnote">本页翻译未经母语者校对，欢迎指正。</p>
