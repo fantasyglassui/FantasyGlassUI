@@ -587,7 +587,9 @@ do
     ev:SetScript("OnEvent", ns:Guard("Daily tip", function(self)
         self:UnregisterAllEvents()
         ns:After(7, function()
-            if ns.db and ns.db.role ~= nil and not ns.Yes(InCombatLockdown()) then ns:DailyTip() end   -- (not before the first setup)
+            if not ns.db or ns.db.role == nil or ns.Yes(InCombatLockdown()) then return end      -- (not before the first setup)
+            if ns.CoachActive and ns.CoachActive(ns.root and ns.root.firstWeekCoach, ns.db.coach, time and time() or 0) then return end   -- (the first-week coach has the first days)
+            ns:DailyTip()
         end)
     end))
 end
