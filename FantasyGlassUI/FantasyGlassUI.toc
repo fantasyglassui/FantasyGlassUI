@@ -136,6 +136,7 @@ Prices.lua
 PriceScan.lua
 SellHints.lua
 GoldRecorders.lua
+ProfLevelRecords.lua
 EconomyMore.lua
 EconomyLedger.lua
 EconomyMarket.lua
