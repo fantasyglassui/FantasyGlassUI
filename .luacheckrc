@@ -200,6 +200,7 @@ read_globals = {
     "GetAchievementInfo",
     "GetAchievementNumCriteria",
     "GetActionInfo",
+    "GetPartyAssignment",                -- (15.0)
     "GetActiveTitle",
     "GetAddOnMemoryUsage",
     "GetAverageItemLevel",

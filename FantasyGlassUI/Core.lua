@@ -208,6 +208,18 @@ ns.defaults = {
     plateHealthPlate = true,        -- (14.5) Starcut: the dark plate behind a nameplate's health text (its own switch)
     plateCastImportant = false,     -- (14.5) nameplate casts: only the spells the game counts as important
     wipeReview       = true,        -- (14.5) a line after a wipe; /fgui wipe shows what went wrong
+    procAlerts       = false,       -- (15.0) a proc the game lights also flashes its icon mid-screen
+    procAlertSound   = true,        -- (15.0)   ...with a short sound
+    powerTicks       = false,       -- (15.0) a spark to the next energy or mana tick, and the five-second rule
+    comboPlanner     = false,       -- (15.0) rogues and druids: the combo bar lights when the finisher is worth it
+    rangeDot         = false,       -- (15.0) green, yellow or red by your target for your main spell's range
+    healAssign       = false,       -- (15.0) the tanks you heal marked on the raid frames (/fgui assign)
+    cdGrouped        = false,       -- (15.0) the cooldown tracker in groups: defensive, offensive, utility
+    ufBossCompact    = false,       -- (15.0) slim boss frames, closer together, for fights with several bosses
+    castLatency      = true,        -- (15.0) the end of your cast shaded by your latency: start the next one there
+    fightLog         = true,        -- (15.0) your damage, healing and interrupts in each of your last ten fights (/fgui fights)
+    interruptLine    = false,       -- (15.0)   ...and one line after a fight: interrupts landed and missed
+    aggroByRole      = true,        -- (15.0) the aggro warning by role: healers and damage before a pull, tanks when one is lost
     locAlert         = false,       -- a large icon while you are stunned, silenced, feared
     quickKeys        = true,        -- key bindings for your best healing potion and your best food and drink
     openAll          = false,       -- a button that opens the lockboxes and clams in your bags
@@ -3845,6 +3857,13 @@ ns.helpLines = {
     { "/fgui chattabs [questing|raiding|trading]", "make a Loot tab and a Whispers tab, or a preset's tabs" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui assign <name>", "a tank you heal, marked on the raid frames (again to take off; alone: the list)" },     -- (15.0)
+    { "/fgui finisher <spell> <points>", "the finisher the combo bar lights for, and at how many points" },     -- (15.0)
+    { "/fgui rangespell <spell>", "the spell the range dot measures (alone: the first on bar 1)" },     -- (15.0)
+    { "/fgui cdgroup <ability> defensive", "put a tracked cooldown in a group: defensive, offensive or utility (alone: guessed)" },     -- (15.0)
+    { "/fgui fights", "your last fights: your damage and healing by ability, and your interrupts" },     -- (15.0)
+    { "/fgui classtips", "short tips for your class at your level (a class name: that class)" },     -- (15.0)
+    { "/fgui death replay", "the last minute before your death, step by step" },     -- (15.0)
     { "/fgui find <word>", "one search over every character's bags, bank, mail and guild bank" },     -- (15.0) Belongings15.lua
     { "/fgui banktabs", "a suggested bank tab for each kind of item: reagents, gear sets, quest items..." },
     { "/fgui itemage", "what has sat unchanged longest in your bags and bank" },
@@ -3999,7 +4018,10 @@ ns.toolCommands = {
     screenshot = function() ns:ToggleShowcase() end,
     checknew = function() ns:CheckNew() end,
     bossnote = function(t) ns:BossNoteCommand(t) end,
-    death = function() ns:ShowDeathRecap() end,
+    death = function(t)
+        if ns.Trim(t or ""):lower() == "replay" and ns.ShowDeathReplay then return ns:ShowDeathReplay() end     -- (15.0)
+        ns:ShowDeathRecap()
+    end,
     ah = function() ns:ShowWorthSelling() end,
     home = function() ns:HomeCommand() end,
     backup = function(t) ns:BackupCommand(t) end,
@@ -4061,6 +4083,12 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    assign = function(t) if ns.AssignCommand then ns:AssignCommand(t) end end,                -- (15.0) CombatCues15.lua
+    finisher = function(t) if ns.FinisherCommand then ns:FinisherCommand(t) end end,          -- (15.0)
+    rangespell = function(t) if ns.RangeSpellCommand then ns:RangeSpellCommand(t) end end,    -- (15.0)
+    cdgroup = function(t) if ns.CooldownGroupCommand then ns:CooldownGroupCommand(t) end end, -- (15.0) Combat.lua
+    fights = function(t) if ns.ShowFightLog then ns:ShowFightLog(t) end end,                  -- (15.0) CombatReview15.lua
+    classtips = function(t) if ns.ShowClassTips then ns:ShowClassTips(t) end end,             -- (15.0)
     find = function(t) ns:ShowFind15(t) end,                        -- (15.0) Belongings15.lua
     banktabs = function() ns:ShowBankTabs15() end,                  -- (15.0)
     itemage = function() ns:ShowItemAge15() end,                    -- (15.0)

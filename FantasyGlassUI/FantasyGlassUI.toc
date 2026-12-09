@@ -180,6 +180,8 @@ Upgrades.lua
 AltSetup.lua
 Raid.lua
 WipeReview.lua
+CombatCues15.lua
+CombatReview15.lua
 RotationData15.lua
 RotationHelper15.lua
 Safety.lua

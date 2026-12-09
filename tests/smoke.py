@@ -40598,6 +40598,125 @@ try("15.0 secd: ammo and reagent bars, and the bag quality tint (ideas 75, 77)",
     if not on or white or off or tex.shown then error("a tint for green and better, only with the switch on") end
 end)
 -- (15.0) secd tests go above this line
+try("15.0 E: proc alerts, power ticks and the five-second rule, the combo planner, the range dot, healing assignments, threat by role", function()
+    -- a proc shows once, not again within a few seconds; a hidden spell never
+    local seen = {}
+    if not ns.ProcAlertWanted(seen, 100, 10) or ns.ProcAlertWanted(seen, 100, 11) or not ns.ProcAlertWanted(seen, 100, 14) then error("proc alert spacing") end
+    if ns.ProcAlertWanted(seen, nil, 20) or ns.ProcAlertWanted(seen, "x", 20) then error("no spell, no alert") end
+    -- the tick clock: two gains a tick apart set it, a gain off the clock is let be, smooth gains end it
+    local st = {}
+    ns.PowerTickNote(st, 100, 20)
+    if ns.PowerTickNote(st, 102.05, 20) ~= 2 then error("a tick two seconds on sets the clock") end
+    ns.PowerTickNote(st, 103.1, 15)                      -- (a potion: off the clock)
+    if st.last ~= 102.05 then error("a gain off the clock does not move it: " .. tostring(st.last)) end
+    local w = ns.PowerTickWhere(st, 103.05)
+    if not w or math.abs(w - 0.5) > 0.001 then error("half way to the next tick: " .. tostring(w)) end
+    if ns.PowerTickNote(st, 106.1, 20) ~= 2 or st.last ~= 106.1 then error("two ticks on: still the clock") end
+    local smooth = {}
+    for i = 0, 6 do ns.PowerTickNote(smooth, 50 + i * 0.1, 1) end
+    if smooth.period ~= nil or ns.PowerTickWhere(smooth, 51) ~= nil then error("a bar that fills smoothly has no ticks") end
+    if ns.PowerTickWhere({}, 5) ~= nil then error("no clock yet: no spark") end
+    if ns.FiveSecondLeft(10, 12) ~= 3 or ns.FiveSecondLeft(10, 15.5) ~= nil or ns.FiveSecondLeft(nil, 3) ~= nil then error("five-second rule") end
+    if ns.SpellCostOf({ { type = 0, cost = 120 } }, 0) ~= 120 or ns.SpellCostOf({ { type = 3, cost = 35 } }, 0) ~= nil or ns.SpellCostOf(nil, 0) ~= nil then error("spell cost") end
+    if ns.SpellCostOf({ { type = 3, cost = 0, minCost = 25 } }, 3) ~= 25 then error("a cost from its smallest") end
+    -- the finisher
+    if ns.FinisherState(5, 5, 60, 35) ~= "ready" or ns.FinisherState(5, 5, 20, 35) ~= "points" or ns.FinisherState(3, 5, 90, 35) ~= "build" then error("finisher states") end
+    if ns.FinisherState(nil, 5, 60, 35) ~= nil or ns.FinisherState(5, 5, nil, 35) ~= "ready" then error("finisher with something unknown") end
+    local n, at = ns.FinisherParse(" Rupture 4 ")
+    if n ~= "Rupture" or at ~= 4 then error("finisher parse") end
+    n, at = ns.FinisherParse("3")
+    if n ~= nil or at ~= 3 then error("finisher points alone") end
+    n, at = ns.FinisherParse("Kidney Shot")
+    if n ~= "Kidney Shot" or at ~= nil then error("finisher name alone") end
+    if ns.FinisherParse("") ~= nil then error("finisher: empty is back to the class's own") end
+    -- the range dot
+    if ns.RangeColor(true, true) ~= "good" or ns.RangeColor(true, false) ~= "warn" or ns.RangeColor(false, true) ~= "bad" or ns.RangeColor(nil) ~= nil then error("range colors") end
+    -- healing assignments
+    if not ns.AssignedName({ "Bram" }, "bram-Stormrage") or ns.AssignedName({ "Bram" }, "Ilsa") or ns.AssignedName({}, "Bram") or ns.AssignedName({ "Bram" }, nil) then error("assigned names") end
+    -- threat by role
+    local K = ns.ThreatWarnKind
+    if K("HEALER", 0, 85) ~= "near" or K("HEALER", 0, 50) ~= nil or K("DAMAGER", 0, 85) ~= nil or K("DAMAGER", 0, 95) ~= "near" then error("near by role") end
+    if K("DAMAGER", 3, 100) ~= "aggro" or K("HEALER", 1, nil) ~= "near" then error("aggro and the game's own state") end
+    if K("TANK", 0, 40, true) ~= "lost" or K("TANK", 0, 40, false) ~= nil or K("TANK", 3, 100, true) ~= nil then error("a tank loses a held target") end
+    for _, key in ipairs({ "procAlerts", "procAlertSound", "powerTicks", "comboPlanner", "rangeDot", "healAssign", "aggroByRole" }) do
+        if ns.defaults[key] == nil then error("no default for " .. key) end
+    end
+end)
+try("15.0 E: totem range, cooldown groups, the cast bar's latency marker", function()
+    -- yards from where a totem went down; another map or a hidden place says nothing
+    local y = ns.TotemYards({ map = 5, x = 0.5, y = 0.5 }, 5, 0.53, 0.54, 1000, 1000)
+    if not y or math.abs(y - 50) > 0.01 then error("yards from the totem: " .. tostring(y)) end
+    if ns.TotemYards({ map = 5, x = 0.5, y = 0.5 }, 6, 0.5, 0.5, 1000, 1000) ~= nil or ns.TotemYards(nil, 5, 0, 0, 1, 1) ~= nil
+       or ns.TotemYards({ map = 5, x = 0.5, y = 0.5 }, 5, 0.5, 0.5, 0, 1000) ~= nil then error("no place, no yards") end
+    -- the groups
+    local G = ns.CooldownGroupGuess
+    if G("Reduces all damage taken by 60% for 10 sec.") ~= "defensive" or G("Increases your attack speed by 30%.") ~= "offensive"
+       or G("Teleports you 20 yards forward.") ~= "utility" or G(nil) ~= "utility" then error("groups from the description") end
+    if G("Deals 100 damage.", "def") ~= "defensive" or G("Deals 100 damage.", "kick") ~= "utility" then error("the group cooldowns' own kinds come first") end
+    local order, starts = ns.CooldownGroupOrder({ { group = "utility", n = 1 }, { group = "defensive", n = 2 }, { group = "offensive", n = 3 }, { group = "defensive", n = 4 } })
+    if order[1].n ~= 2 or order[2].n ~= 4 or order[3].n ~= 3 or order[4].n ~= 1 then error("grouped order") end
+    if starts.defensive ~= 1 or starts.offensive ~= 3 or starts.utility ~= 4 then error("where each group begins") end
+    -- latency: the larger of latency and the queue window, at most the whole cast
+    local S = ns.CastLatencyShare
+    if math.abs(S(2, 100, 400) - 0.2) > 0.0001 or math.abs(S(2, 600, nil) - 0.3) > 0.0001 or S(0.2, 900, 400) ~= 1 then error("latency share") end
+    if S(nil, 100, 400) ~= nil or S(2, nil, nil) ~= nil then error("no cast length or no latency: no marker") end
+    for _, key in ipairs({ "cdGrouped", "ufBossCompact", "castLatency" }) do
+        if ns.defaults[key] == nil then error("no default for " .. key) end
+    end
+end)
+try("15.0 E: your fights by ability, interrupts landed and missed, the death replay, class tips", function()
+    -- your own row of the meter
+    local srcs = { { name = "A", sourceGUID = "g1" }, { name = "Me", sourceGUID = "g2" } }
+    if ns.FightOwnSource(srcs, "g2") ~= srcs[2] or ns.FightOwnSource(srcs, nil) ~= nil then error("own row by GUID") end
+    if ns.FightOwnSource({ { isLocalPlayer = true } }, nil) == nil then error("own row the game marks") end
+    if ns.FightOwnSource({ { sourceGUID = setmetatable({ __secret = true }, secretmt) } }, "g2") ~= nil then error("a hidden GUID is not yours") end
+    local l, m = ns.FightKicks(3, 2)
+    if l ~= 2 or m ~= 1 then error("two landed of three") end
+    l, m = ns.FightKicks(1, 2)
+    if m ~= 0 then error("never fewer than none missed") end
+    if ns.FightKicks(2, nil) ~= nil then error("no count from the game: nothing said") end
+    local list, sum = ns.FightAbilities({ { name = "Bolt", amount = 300 }, { name = "Hidden", amount = setmetatable({ __secret = true }, secretmt) }, { name = "Burn", amount = 100 } })
+    if #list ~= 2 or sum ~= 400 then error("abilities with plain amounts only") end
+    local log = {}
+    for i = 1, 12 do ns.FightLogAdd(log, { n = i }) end
+    if #log ~= ns.FIGHT_LOG.keep or log[1].n ~= 12 then error("the last ten, newest first") end
+    local lines = ns.FightLogLines({ { at = 0, length = 20, label = "Boar", damage = list, damageTotal = 400, kicksTried = 2, kicksLanded = 1, kicksMissed = 1 } })
+    if #lines < 5 then error("fight lines: " .. #lines) end
+    local snap = ns.db.fightLog15
+    ns.db.fightLog15 = { { at = 0, length = 20, damage = list, damageTotal = 400 } }
+    local shown = ns:ShowFightLog("")
+    ns.db.fightLog15 = snap
+    if (shown or 0) < 3 then error("the fights window") end
+    -- the death replay: your frame's steps, a hit matched to the game's own list
+    local d = { at = 100, maxHealth = 1000,
+                replay = { { kind = "Hit", amount = 200, t = 70 }, { kind = "Heal", amount = 50, t = 80 }, { kind = "Hit", amount = 900, t = 99.5 } },
+                allHits = { { amount = 900, source = "Ogre", spell = "Smash", hp = 0 }, { amount = 200, source = "Wolf", hp = 800 } } }
+    local steps = ns.DeathReplaySteps(d)
+    if #steps ~= 3 or steps[1].ago ~= 30 or steps[1].source ~= "Wolf" or steps[3].source ~= "Ogre" or steps[2].source ~= nil then error("steps and their sources") end
+    local only = ns.DeathReplaySteps({ at = 5, replay = {}, allHits = d.allHits })
+    if #only ~= 2 or only[1].source ~= "Wolf" then error("the game's list alone, oldest first") end
+    local rl = ns.DeathReplayLines(steps, 1, 1000, function() end)
+    local hp
+    for _, line in ipairs(rl) do if type(line.bar) == "number" and line.bar > 0.79 and line.bar < 0.81 then hp = true end end
+    if not hp then error("health after the step") end
+    local saved = ns.deathRecap.last
+    ns.deathRecap.last = d
+    local n = ns:ShowDeathReplay()
+    ns.deathRecap.last = saved
+    if n ~= 3 then error("the replay window") end
+    -- class tips: every class has some for every level, your level's first
+    for class in pairs(ns.CLASS_TIPS) do
+        for _, lv in ipairs({ 1, 25, 60 }) do
+            local tips = ns.ClassTipsFor(class, lv)
+            if #tips < 6 or not tips[1].here then error("tips for " .. class .. " at " .. lv) end
+        end
+    end
+    if #ns.ClassTipsFor("NOBODY", 10) ~= 0 then error("no tips for no class") end
+    if (ns:ShowClassTips("mage") or 0) < 6 then error("the class tips window") end
+    for _, key in ipairs({ "fightLog", "interruptLine" }) do
+        if ns.defaults[key] == nil then error("no default for " .. key) end
+    end
+end)
 -- (15.0) sece tests go above this line
 try("15.0: shared quest progress: messages checked both ways, and who still needs what", function()
     if type(ns.PQParse) ~= "function" then error("no quest progress helper") end
