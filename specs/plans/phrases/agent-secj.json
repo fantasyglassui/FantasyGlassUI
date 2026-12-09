@@ -25,5 +25,11 @@
  "Contents": {},
  "The same guide on GitHub": {},
  "For authors of other add-ons: what Fantasy Glass UI offers your add-on, and the rules it keeps. The guide is in English, as the code is.": {},
- "For authors of other add-ons: the calls Fantasy Glass UI offers your add-on, from the info bar and themes to plugins with their own events, timers and commands.": {}
+ "For authors of other add-ons: the calls Fantasy Glass UI offers your add-on, from the info bar and themes to plugins with their own events, timers and commands.": {},
+ "Reads badly": {},
+ "%s lines marked as reading badly": {},
+ "At most %s lines in one note: send these first.": {},
+ "Send the marked lines": {},
+ "Clear the marks": {},
+ "Reading through? Press \"Reads badly\" on each line that reads oddly as you go, then send them all in one note. The marks stay in this browser until you send or clear them.": {}
 }

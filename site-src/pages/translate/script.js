@@ -8,6 +8,41 @@
     var body = "Language: " + NAMES[code] + "\n\nEnglish:\n" + en + "\n\nNow:\n" + tr + "\n\nBetter:\n";
     return ISSUES + "?title=" + encodeURIComponent("Translation fix (" + NAMES[code] + ")") + "&body=" + encodeURIComponent(body);
   }
+  // (15.0, idea 187) Reads badly: mark lines as you read, then send them all in one note. The marks stay in this
+  // browser (per language) until sent or cleared; nothing is sent by itself.
+  var MARK_MAX = 25, marks = {};
+  function markKey(code) { return "fg-tr-marks-" + code; }
+  function loadMarks(code) {
+    if (marks[code]) return marks[code];
+    var m = [];
+    try { m = JSON.parse(localStorage.getItem(markKey(code)) || "[]"); } catch (e) { m = []; }
+    marks[code] = Array.isArray(m) ? m.filter(function (x) { return Array.isArray(x) && typeof x[0] === "string"; }) : [];
+    return marks[code];
+  }
+  function saveMarks(code) { try { localStorage.setItem(markKey(code), JSON.stringify(marks[code] || [])); } catch (e) { /* kept for this visit only */ } }
+  function isMarked(code, en) { return loadMarks(code).some(function (x) { return x[0] === en; }); }
+  function markLink(code) {
+    var body = "Language: " + NAMES[code] + "\n\nThese lines read badly:\n";
+    loadMarks(code).forEach(function (x, i) { body += "\n" + (i + 1) + ". English: " + x[0] + "\n   Now: " + x[1] + "\n   Better: \n"; });
+    return ISSUES + "?title=" + encodeURIComponent("Translation review (" + NAMES[code] + "): " + loadMarks(code).length + " lines") + "&body=" + encodeURIComponent(body);
+  }
+  function drawMarks() {
+    var code = $("tr-lang").value, n = loadMarks(code).length, bar = $("tr-marks");
+    if (!bar) return;
+    bar.hidden = n === 0;
+    $("tr-marks-count").textContent = FG.F("%s lines marked as reading badly", String(n));
+    $("tr-marks-send").href = markLink(code);
+  }
+  function toggleMark(btn) {
+    var code = $("tr-lang").value, en = btn.getAttribute("data-en"), m = loadMarks(code), at = -1;
+    m.forEach(function (x, i) { if (x[0] === en) at = i; });
+    if (at >= 0) m.splice(at, 1);
+    else if (m.length < MARK_MAX) m.push([en, btn.getAttribute("data-tr")]);
+    else { $("tr-marks-count").textContent = FG.F("At most %s lines in one note: send these first.", String(MARK_MAX)); return; }
+    saveMarks(code);
+    btn.setAttribute("aria-pressed", at >= 0 ? "false" : "true");
+    drawMarks();
+  }
   function draw(more) {
     var code = $("tr-lang").value, list = $("tr-list");
     if (!more) { list.innerHTML = ""; shown = 0; }
@@ -15,10 +50,12 @@
     for (var end = Math.min(found.length, shown + STEP); shown < end; shown++) {
       var p = found[shown], same = p[0] === p[1];
       html += '<li' + (same ? ' class="same"' : "") + '><p class="en" lang="en">' + (p[2] === 1 ? '<span class="tr-new">' + FG.esc(FG.L("New")) + "</span> " : "") + FG.esc(p[0]) + '</p><p class="to" lang="' + code + '">' + FG.esc(p[1]) +
-        '</p><a href="' + FG.esc(fixLink(code, p[0], p[1])) + '" rel="noopener">' + FG.esc(FG.L("Suggest a fix")) + "</a></li>";
+        '</p><a href="' + FG.esc(fixLink(code, p[0], p[1])) + '" rel="noopener">' + FG.esc(FG.L("Suggest a fix")) + "</a>" +
+        ' <button type="button" class="tr-mark" aria-pressed="' + (isMarked(code, p[0]) ? "true" : "false") + '" data-en="' + FG.esc(p[0]) + '" data-tr="' + FG.esc(p[1]) + '">' + FG.esc(FG.L("Reads badly")) + "</button></li>";
     }
     list.insertAdjacentHTML("beforeend", html);
     $("tr-count").textContent = FG.F("%s phrases", String(found.length));
+    drawMarks();
     $("tr-more").hidden = shown >= found.length;
   }
   function search() {
@@ -44,6 +81,8 @@
     $("tr-same").addEventListener("change", search);
     if ($("tr-new")) $("tr-new").addEventListener("change", search);
     $("tr-more").addEventListener("click", function () { draw(true); });
+    $("tr-list").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".tr-mark"); if (b) toggleMark(b); });
+    if ($("tr-marks-clear")) $("tr-marks-clear").addEventListener("click", function () { var code = $("tr-lang").value; marks[code] = []; saveMarks(code); draw(false); });
     document.querySelectorAll(".tr-sum button[data-lang]").forEach(function (b) {      // (14.5: buttons only; <html> has data-lang too, and any click there emptied the language)
       b.addEventListener("click", function () { $("tr-lang").value = b.getAttribute("data-lang"); load(); $("look").scrollIntoView(); $("tr-q").focus(); });
     });
