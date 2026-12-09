@@ -39497,6 +39497,74 @@ end
 -- (15.0) route15 tests go above this line
 -- (15.0) econ15 tests go above this line
 -- (15.0) combat15 tests go above this line
+try("15.0 (101): group route sharing: the message, its checks, the throttle, the leader only", function()
+    if ns.defaults.shareRoute ~= false or ns.defaults.followLeaderRoute ~= true then error("sharing is off as it comes, showing on") end
+    if ns:PresetValue("EVERYTHING", "shareRoute") ~= nil then error("no preset switches sending on") end
+    for _, k in ipairs({ "shareRoute", "followLeaderRoute" }) do
+        if not ns:SectionOfRow(k) or type(ns.featureDesc[k]) ~= "string" or not ns.featureInstant[k] then error(k .. " is not set up") end
+    end
+    -- the message: small, plain, no escape codes
+    local step = { kind = "turnin", quest = 33, title = "The |cff00ff00Fargodeep|r Mine", map = 1429, x = 39.5, y = 82.1 }
+    local msg = ns.RouteShareMessage(step)
+    if msg ~= "GRS1:turnin:1429:395:821:33:The Fargodeep Mine" then error("the message: " .. tostring(msg)) end
+    if ns.RouteShareMessage(nil) ~= "GRS1:-" or ns.RouteShareMessage({ kind = "nonsense" }) ~= nil then error("no step, an unknown kind") end
+    if ns.RouteShareMessage({ kind = "do", quest = 7, title = "Kobold Candles" }) ~= "GRS1:do::::7:Kobold Candles" then error("a step with no place") end
+    local long = ns.RouteShareMessage({ kind = "do", title = string.rep("a", 300), map = 1, x = 1, y = 1 })
+    if not long or #long > 100 then error("the title is cut short") end
+    -- what is heard: read by one pattern and checked
+    local info = ns.RouteShareParse(msg)
+    if type(info) ~= "table" or info.kind ~= "turnin" or info.map ~= 1429 or math.abs(info.x - 39.5) > 0.01 or info.quest ~= 33 or info.title ~= "The Fargodeep Mine" then error("read back") end
+    if ns.RouteShareParse("GRS1:-") ~= false then error("no step") end
+    for _, bad in ipairs({ "GRS1:turnin:1:2:3:4:a|cffff0000b", "GRS1:turnin:1:2:3:4:a\nb", "GRS1:turnin:1:2000:3:4:x", "GRS1:turnin::2:3:4:x",
+                           "GRS1:turnin:1:2::4:x", "GRS1:evil:1:2:3:4:x", "GRS1:turnin:1:2:3:4:" .. string.rep("a", 80), "V:1.0.0", "GRS1:turnin:1234567:2:3:4:x" }) do
+        if ns.RouteShareParse(bad) ~= nil then error("passed: " .. bad) end
+    end
+    -- the throttle: once per step, at most every 5 s
+    if ns.RouteShareDue({}, "a", 100) ~= true or ns.RouteShareDue({ sent = "a", at = 90 }, "a", 100) ~= nil then error("a new step goes, the same one does not") end
+    local wait = ns.RouteShareDue({ sent = "a", at = 98 }, "b", 100)
+    if type(wait) ~= "number" or math.abs(wait - 3) > 0.01 then error("then it waits: " .. tostring(wait)) end
+    -- hearing: the party leader only, PARTY only, and the receiving switch
+    local keepLeader, keepFollow, keepShare = env.UnitIsGroupLeader, ns.db.followLeaderRoute, ns.db.shareRoute
+    local keepChat, keepInGroup, keepInRaid = env.C_ChatInfo, env.IsInGroup, env.IsInRaid
+    local keepHeard, keepOut = ns.routeShareLeader, { ns.routeShareOut.sent, ns.routeShareOut.at, ns.routeShareOut.want, ns.routeShareOut.waiting }
+    local roster = { { unit = "party1", name = "Lead" }, { unit = "party2", name = "Other" } }
+    local sent = {}
+    local ok, err = pcall(function()
+        env.UnitIsGroupLeader = function(u) return u == "party1" end
+        ns.db.followLeaderRoute = true
+        ns.routeShareLeader = nil
+        if ns.RouteShareHeard(msg, "RAID", "Lead", roster) or ns.RouteShareHeard(msg, "PARTY", "Other", roster) then error("a raid message, or not the leader") end
+        if not ns.RouteShareHeard(msg, "PARTY", "Lead", roster) or not ns.routeShareLeader then error("the leader's step is kept") end
+        local line = ns.RouteShareLine(ns.routeShareLeader, 120)
+        if type(line) ~= "string" or not line:find("Lead", 1, true) or not line:find("The Fargodeep Mine", 1, true) or not line:find("120", 1, true) then error("the panel's line: " .. tostring(line)) end
+        if not ns.RouteShareHeard("GRS1:-", "PARTY", "Lead", roster) or ns.routeShareLeader ~= nil then error("no step forgets it") end
+        ns.db.followLeaderRoute = false
+        if ns.RouteShareHeard(msg, "PARTY", "Lead", roster) then error("switched off: nothing is kept") end
+        -- sending: off as it comes; on, the leader of a party sends once on PARTY
+        env.C_ChatInfo = { SendAddonMessage = function(p, m, c) sent[#sent + 1] = { p, m, c }; return true end, InChatMessagingLockdown = function() return false end }
+        env.IsInGroup, env.IsInRaid = function() return true end, function() return false end
+        env.UnitIsGroupLeader = function(u) return u == "player" end
+        local out = ns.routeShareOut
+        out.sent, out.at, out.want, out.waiting = nil, nil, nil, false
+        ns.db.shareRoute = false
+        ns.RouteShareStep(step)
+        if #sent ~= 0 then error("off: nothing is sent") end
+        ns.db.shareRoute = true
+        out.want = nil
+        ns.RouteShareStep(step)
+        ns.RouteShareStep(step)
+        if #sent ~= 1 or sent[1][1] ~= "FGUI" or sent[1][2] ~= msg or sent[1][3] ~= "PARTY" then error("one message on PARTY: " .. #sent) end
+        env.IsInRaid = function() return true end
+        out.sent, out.at, out.want, out.waiting = nil, nil, nil, false
+        ns.RouteShareStep(step)
+        if #sent ~= 1 then error("never in a raid") end
+    end)
+    env.UnitIsGroupLeader, ns.db.followLeaderRoute, ns.db.shareRoute = keepLeader, keepFollow, keepShare
+    env.C_ChatInfo, env.IsInGroup, env.IsInRaid = keepChat, keepInGroup, keepInRaid
+    ns.routeShareLeader = keepHeard
+    ns.routeShareOut.sent, ns.routeShareOut.at, ns.routeShareOut.want, ns.routeShareOut.waiting = keepOut[1], keepOut[2], keepOut[3], keepOut[4]
+    if not ok then error(err) end
+end)
 -- (15.0) social15 tests go above this line
 -- (15.0) look15 tests go above this line
 -- (15.0) access15 tests go above this line
