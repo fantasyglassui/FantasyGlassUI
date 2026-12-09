@@ -190,3 +190,15 @@
 .ag:hover .more-link, .ag:focus-visible .more-link { text-decoration: underline; }
 @media (max-width: 900px) { .sisters { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 520px) { .card.ag { flex-direction: column; gap: 14px; padding: 20px; } .ag-logo { width: 68px; height: 68px; } }
+/* (15.0) The theme of the month: the gallery's pick, painted from its own colors */
+#month .tm-pick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 28px; align-items: center; margin-top: 18px; }
+#month .tm-pick[hidden] { display: none; }
+#month .tm-pane { position: relative; display: grid; gap: 12px; align-content: start; min-height: 170px; padding: 22px; background: var(--p); box-shadow: inset 0 0 0 2px var(--r); }
+#month .tm-pane b { font: 1.35rem/1.2 var(--display); color: var(--a); padding-right: 30px; }
+#month .tm-gem { position: absolute; top: 20px; right: 22px; width: 14px; height: 14px; transform: rotate(45deg); background: var(--a); box-shadow: 0 0 0 2px var(--r), 0 0 10px var(--a); }
+#month .tm-bar { height: 10px; width: 58%; background: var(--a); }
+#month .tm-line { height: 6px; width: 80%; background: color-mix(in srgb, var(--r) 55%, var(--p)); }
+#month .tm-text h3 { font-size: 1.5rem; margin: 0 0 4px; }
+#month .tm-text p { color: var(--dim); margin: 0 0 10px; }
+#month .tm-sub { font-size: .95rem; }
+@media (max-width: 700px) { #month .tm-pick { grid-template-columns: minmax(0, 1fr); gap: 16px; } }

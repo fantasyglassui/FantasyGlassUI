@@ -156,10 +156,38 @@ def _roadmap():
     return mod
 
 
+def _gallery():
+    # (15.0) the theme gallery's body.py, for the theme of the month (pages/gallery/media.json)
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('gallery_body_for_home', os.path.normpath(HERE + '/../gallery/body.py'))
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    return mod
+
+
+def month(ctx):
+    """(15.0) The theme of the month on Home: the gallery's pick for each month (the build shows its own month's,
+    script.js the reader's), painted from its colors, to wear on the site or see in the gallery."""
+    import datetime, html
+    e, now, out = (lambda x: html.escape(str(x), quote=True)), datetime.date.today().strftime('%m'), []
+    for p in _gallery().month_picks():
+        t = p['t']
+        by = (f'<span class="tm-by">[[Made by]] {e(p["by"])}</span>' if p['by'] else '<span class="tm-by">[[A theme of the add-on]]</span>')
+        out.append(f'<article class="tm-pick" data-m="{p["m"]}"{"" if p["m"] == now else " hidden"} style="--p:{e(t["bg"])};--r:{e(t["bd"])};--a:{e(t["ac"])};--x:{e(t["tx"])}">'
+                   f'<div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>{e(t["n"])}</b><span class="tm-bar"></span><span class="tm-line"></span></div>'
+                   f'<div class="tm-text"><h3>{e(t["n"])}</h3><p class="tm-sub">{ctx.T(t["f"])} · {by}</p><p>{e(ctx.T(p["why"]))}</p>'
+                   f'<p class="cta"><button type="button" class="btn small" data-wear="{e(p["wear"])}">[[Wear it on this site]]</button> '
+                   f'<a class="btn line small" href="{ctx.url("gallery")}#month">[[More in the theme gallery]]</a></p></div></article>')
+    return ('<section class="section" id="month" aria-labelledby="tm-h"><div class="wrap">'
+            '<div class="eyebrow">[[Theme of the month]]</div><h2 id="tm-h">[[This month\'s theme]]</h2>'
+            '<p class="lede">[[One theme picked each month, now and then one made by a player. Share yours in the theme gallery and it may be next.]]</p>'
+            + ''.join(out) + '</div></section>')
+
+
 def body(ctx):
     # (the build translates the marked words in what this returns, the slot's among them)
     return (open(HERE + '/body.html', encoding='utf-8').read().replace('<!--TRAILER-->', trailer(ctx.lang))
-            .replace('<!--COMING-->', _roadmap().coming_link(ctx)))
+            .replace('<!--COMING-->', _roadmap().coming_link(ctx))
+            .replace('<!--MONTH-->', month(ctx)))
 
 
 def extra(out_dir, values):

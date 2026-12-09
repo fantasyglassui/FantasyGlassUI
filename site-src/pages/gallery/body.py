@@ -196,23 +196,51 @@ def picture(ctx, p, sizes, cls=""):
     return real, f'<fg-shot name="{name}" class="{cls}" sizes="{sizes}" alt="{alt}">', tag
 
 
-def month_cards(ctx, all_builtin):
+def month_picks(all_builtin=None, all_gallery=None):
+    """(15.0) The theme of each month, [{m, t, by, wear, link, why}] by month number: a theme of the add-on ("theme": its
+    English name in site/data.js) or, for a featured community theme, one from the players' gallery ("gallery": its
+    name in gallery.json, shown with its maker's name). Home shows the same pick (pages/home/body.py)."""
+    all_builtin = builtin() if all_builtin is None else all_builtin
+    all_gallery = themes() if all_gallery is None else all_gallery
     by_name = {t["n"]: t for t in all_builtin if t.get("bg")}
-    now = datetime.date.today().strftime("%m")
+    shared = {t["name"]: (i, t) for i, t in enumerate(all_gallery)}
     out = []
     for m, v in sorted(media()["month"].items()):
-        t = by_name.get(v["theme"])
-        if not t: raise SystemExit(f"pages/gallery/media.json: month {m}: no theme named {v['theme']!r} in site/data.js")
-        e = ctx.esc
-        d = describe(t, ctx.lang)
-        wear = e(json.dumps({k: t[k] for k in ("f", "n", "bg", "bd", "ac", "tx", "pl") if k in t}))
+        if v.get("gallery"):
+            if v["gallery"] not in shared: raise SystemExit(f"pages/gallery/media.json: month {m}: no theme named {v['gallery']!r} in gallery.json")
+            i, g = shared[v["gallery"]]
+            t = {"f": g["family"], "n": g["name"], "bg": g["panel"], "bd": g["rim"], "ac": g["accent"], "d": g.get("note", ""),
+                 "tx": "#%02x%02x%02x" % tuple(round(x * 255) for x in words_on(g))}
+            out.append({"m": m, "t": t, "by": g["by"], "note": g.get("note", ""), "why": v["why"], "card": f"g:{i}", "anchor": f"gal-{i}",
+                        "link": None})
+        else:
+            t = by_name.get(v.get("theme"))
+            if not t: raise SystemExit(f"pages/gallery/media.json: month {m}: no theme named {v.get('theme')!r} in site/data.js")
+            out.append({"m": m, "t": t, "by": None, "note": "", "why": v["why"], "card": "b:" + t["n"], "anchor": None, "link": slug(t)})
+        out[-1]["wear"] = json.dumps({k: out[-1]["t"][k] for k in ("f", "n", "bg", "bd", "ac", "tx", "pl") if k in out[-1]["t"]})
+    return out
+
+
+def month_cards(ctx, all_builtin, all_gallery=None):
+    now = datetime.date.today().strftime("%m")
+    out = []
+    for p in month_picks(all_builtin, all_gallery):
+        t, m, e = p["t"], p["m"], ctx.esc
+        if p["by"]:                                 # (15.0) a featured community theme: its maker, its note, its card here
+            sub = f'[[By]] {e(p["by"])} · {ctx.T(t["f"])}'
+            if p["note"]: sub += " · " + e(ctx.T(p["note"]))
+            see = f'<a class="btn line small" href="#{p["anchor"]}">[[See it in the gallery]]</a>'
+        else:
+            d = describe(t, ctx.lang)
+            sub = ctx.T(t["f"]) + ((" · " + e(d)) if d else "")
+            see = f'<a class="btn line small" href="{ctx.url("themes")}?theme={p["link"]}#themes">[[See it on the Themes page]]</a>'
         out.append(f'''    <article class="tom" data-m="{m}"{'' if m == now else ' hidden'} style="--p:{t["bg"]};--r:{t["bd"]};--a:{t["ac"]};--x:{t["tx"]}">
       <div class="gal-pane sc-{t["f"].lower()} big" aria-hidden="true"><div class="gal-in"><i class="gal-gem"></i><span class="gal-title">{e(t["n"])}</span><span class="gal-bar"></span><span class="gal-line"></span><span class="gal-line short"></span></div></div>
       <div class="tom-text">
-        <h3>{e(t["n"])}</h3>
-        <p class="gal-by">{ctx.T(t["f"])}{(" · " + e(d)) if d else ""}</p>
-        <p>{e(ctx.T(v["why"]))}</p>
-        <p class="gal-do"><button type="button" class="btn small" data-wear="{wear}">[[Wear it on this page]]</button> <a class="btn line small" href="{ctx.url("themes")}?theme={slug(t)}#themes">[[See it on the Themes page]]</a> <a class="btn line small" href="#card" data-card="b:{e(t["n"])}">[[Make an image card]]</a></p>
+        {'<p class="eyebrow">[[Featured community theme]]</p>' if p["by"] else ''}<h3>{e(t["n"])}</h3>
+        <p class="gal-by">{sub}</p>
+        <p>{e(ctx.T(p["why"]))}</p>
+        <p class="gal-do"><button type="button" class="btn small" data-wear="{e(p["wear"])}">[[Wear it on this page]]</button> {see} <a class="btn line small" href="#card" data-card="{e(p["card"])}">[[Make an image card]]</a></p>
       </div>
     </article>''')
     return "\n".join(out)
@@ -315,7 +343,7 @@ def body(ctx):
 <div class="wrap gal-wrap">
   <section class="gal-month" id="month" aria-labelledby="h-month">
     <h2 id="h-month">[[Theme of the month]]</h2>
-{month_cards(ctx, all_builtin)}
+{month_cards(ctx, all_builtin, all_themes)}
   </section>
 {contest_html(ctx, all_themes)}
   <div class="gal-tools">
