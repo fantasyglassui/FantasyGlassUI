@@ -248,7 +248,8 @@ ns.PlannerHook("route", "groups15", function(guide, _, ctx, c)
 end)
 
 -- The panel's line: a group quest on the step you are on or the next two.
-function ns.PlannerGroupLine(st, steps, at)
+-- (Its own name: ns.PlannerGroupLine is the find-a-group line's, PlannerGroup.lua, and must stay it.)
+function ns.PlannerGroupSizeLine(st, steps, at)
     if not Planned(st) or type(steps) ~= "table" then return nil end
     at = tonumber(at) or 1
     for i = at, min(#steps, at + 2) do
@@ -261,7 +262,7 @@ function ns.PlannerGroupLine(st, steps, at)
     end
     return nil
 end
-ns.GuideRegisterLine("groups15", function(st, steps, at) return ns.PlannerGroupLine(st, steps, at) end)
+ns.GuideRegisterLine("groups15", function(st, steps, at) return ns.PlannerGroupSizeLine(st, steps, at) end)
 
 local function GroupsWork()
     local ctx = ns.PlannerContext and ns.PlannerContext()
