@@ -106,6 +106,9 @@ def _body(ls, links=None):
         m = re.match(r'^( *)- (.*)$', ln)
         if m: fp(); items.append([len(m.group(1)) // 2, m.group(2)]); continue
         if items and ln.startswith(' '): items[-1][1] += ' ' + ln.strip(); continue
+        h3 = re.match(r'^###\s+(.+?)\s*$', ln)     # (15.0) "### Highlights" in a version's notes is a heading too
+        if h3:
+            fp(); fi(); out.append('<h3>' + inline(h3.group(1)) + '</h3>'); continue
         sub = re.match(r'^\*\*(.+)\*\*\s*$', ln)
         if sub and '**' not in sub.group(1):
             fp(); fi(); out.append('<h3>' + inline(sub.group(1)) + '</h3>'); continue
