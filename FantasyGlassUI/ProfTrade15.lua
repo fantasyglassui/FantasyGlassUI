@@ -348,9 +348,8 @@ ns:NewModule("profTrade15", function()
     end
     -- the node a gathering spell is cast on: the planner's one UNIT_SPELLCAST_SENT recorder hands it on here
     local pendingNode
-    local prevSent = ns.GoldGatherSent
-    ns.GoldGatherSent = function(name, skill, spellID)
-        if prevSent then prevSent(name, skill, spellID) end
+    -- (through GoldRecorders.lua's hook: ns.GoldGatherSent stays the recorder's own)
+    ns.goldGatherSentHook = function(name, skill)
         pendingNode = (skill == 182 or skill == 186) and { name = Str(name), skill = skill } or nil
     end
     local mailGen, merchantOpen, warned, toldLogout = 0, false, {}, false

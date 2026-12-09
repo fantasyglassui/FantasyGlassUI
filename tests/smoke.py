@@ -130,6 +130,7 @@ local known = {
   type = function(v) if encounter.on and rawget(type(v) == "table" and v or {}, "__secret") == true and rawget(v, "__type") then return rawget(v, "__type") end return type(v) end,
   table=table, math=math, string=string, setmetatable=setmetatable, getmetatable=getmetatable, rawset=rawset, rawget=rawget,
   next=next, error=error, assert=assert, coroutine=coroutine,
+  rawequal=rawequal,   -- (the game's Lua has it: without it a missing global's stand-in made every rawequal() true)
   unpack = table.unpack, floor = math.floor, max = math.max, min = math.min,
   format = string.format, strlower = string.lower,
   strtrim = function(s) return (s:gsub("^%s+",""):gsub("%s+$","")) end,
@@ -23167,7 +23168,8 @@ try("13.5 together: seams", function()
             last = p
         end
         if not ((src:find("function ns.BuildPlannerSwitches", 1, true) or 0) > last) then error("the sections are above the window's settings") end
-        if not src:find("{ " .. table.concat(names, ", ") .. " }", 1, true) then error("the window calls the sections in that order") end
+        -- (15.0: the levelling pages' section, LevellingSection, comes last, after the six)
+        if not src:find("{ " .. table.concat(names, ", ") .. ", LevellingSection }", 1, true) then error("the window calls the sections in that order") end
         local page = env.CreateFrame("Frame")
         ns.BuildGuidePage(page)
         if not (tonumber(page.contentHeight) and page.contentHeight >= 896) then error("the page's height: " .. tostring(page.contentHeight)) end
@@ -31991,7 +31993,7 @@ try("folders B: recorders moved, not copied", function()
     local names = { "GoldJob", "GoldYield", "GoldRunSlice", "GoldBusy", "GoldInFight", "GoldTickOn", "GoldItemValue", "GoldVendorNote",
                     "GoldVendorBuy", "GoldMobNote", "GoldGatherSent", "GoldFoldNodes", "GoldRecipesRead" }
     local files = folderFiles.FantasyGlassUI_Gold
-    if type(files) ~= "table" or #files ~= 9 then error("the gold folder's files") end   -- (14.5: GoldMoreWindow and GoldCraftQueue joined; 15.0: GoldProfPlan and GoldBagSpace)
+    if type(files) ~= "table" or #files ~= 10 then error("the gold folder's files") end   -- (14.5: GoldMoreWindow and GoldCraftQueue joined; 15.0: GoldProfPlan, GoldBagSpace and GoldTrade15)
     local function Escape(s) return (s:gsub("%p", "%%%0")) end
     for _, n in ipairs(names) do
         local fn = ns[n]
@@ -32049,7 +32051,11 @@ try("folders C: the planner window", function()
         local T = f.T
         if not (T and T.rows and T.Layout) then error("the window's switches, f.T") end
         -- not following
-        if not Same(ns.PlannerWindowSummary(), { ns:Tr("You are not following a plan.") }) then error("not following: " .. table.concat(ns.PlannerWindowSummary(), "|")) end
+        -- (15.0: under it, where Plan my route would start from: ns.PlannerStartLine)
+        local notFollowing = { ns:Tr("You are not following a plan.") }
+        local startLine = ns.PlannerStartLine and ns.PlannerStartLine()
+        if startLine then notFollowing[2] = startLine end
+        if not Same(ns.PlannerWindowSummary(), notFollowing) then error("not following: " .. table.concat(ns.PlannerWindowSummary(), "|")) end
         if not Same(f.drawn.summary, ns.PlannerWindowSummary()) then error("the window shows the summary") end
         if f.drawn.plan ~= ns:Tr("Plan my route") or f.drawn.stop ~= false or f.drawn.riding ~= false then error("not following: Plan my route, no Stop, no riding") end
         local starts = 0
@@ -35313,7 +35319,12 @@ end)
 try("13.5 D: tidy only after confirming", function()
     drain()
     local realRoot = ns.root
+    local keepClock = { time = env.time, server = rawget(env, "GetServerTime"), date = env.date }
     local fine, err = pcall(function()
+        -- (14.6: the removal checks each record again by the clock and the date at that moment: the fixture's NOW)
+        env.time = function() return NOW end
+        rawset(env, "GetServerTime", function() return NOW end)
+        env.date = function(f, t) return os.date(f, t or NOW) end
         local root = Fixture()
         root.guideState["Trip - R"] = { name = ns.GUIDE_TRIP, at = 3, resume = { name = "G", at = 2 }, trip = { name = ns.GUIDE_TRIP, steps = { { kind = "note" } } } }
         root.guideState["Lost - R"] = { name = "Gone", at = 1 }
@@ -35348,11 +35359,12 @@ try("13.5 D: tidy only after confirming", function()
         ok(root.guideState["Lost - R"] == nil, "the lost guide's state")
         ok(root.guideState["Writ - R"].written.Gone == nil and root.guideState["Writ - R"].written.G, "the deleted guide's place")
         local said = table.concat(printed, "\n", printedBefore + 1)
-        ok(said:find("Removed %d+ old records %(about"), "said: " .. said)
+        ok(said:find("Removed %d+ old records%."), "said: " .. said)   -- (14.6: no size; what goes is checked again at the click)
         ns:DataTidyShow({}, 2000)
         w = ns:ListWindow("DataTidy")
         ok(#w.lines == 1 and w.lines[1].left == ns:Tr("Nothing to tidy up.") and not w.lines[1].click, "nothing found")
     end)
+    env.time, env.date = keepClock.time, keepClock.date; rawset(env, "GetServerTime", keepClock.server)
     ns.root = realRoot
     if not fine then error(err, 0) end
     -- logging in: nothing removed by itself
@@ -40653,7 +40665,12 @@ try("15.0 (52, 55): saving towards an item as a goal; a shopping list from the g
         if math.abs(done - 0.5) > 0.001 or not label:find(ns:Coins(500000), 1, true) then error("half way: " .. tostring(label)) end
         g = ns:GoalCommand("save |cff0070dd|Hitem:5770::|h[Robe of Power]|h|r 20g")
         if not g or g.need ~= 200000 or g.from ~= "yours" then error("your own price") end
-        ns:GoalCommand("clear")
+        -- (the game's wipe, which "clear" uses: the harness has none of its own, a mock that does nothing)
+        local keepWipe = rawget(env, "wipe")
+        rawset(env, "wipe", function(t) for k in pairs(t) do t[k] = nil end; return t end)
+        local okClear, errClear = pcall(ns.GoalCommand, ns, "clear")
+        rawset(env, "wipe", keepWipe)
+        if not okClear then error(errClear, 0) end
         if #ns.db.goals ~= 0 then error("the other goal words still work") end
         -- the guide's quest items
         local name, left = ns.ObjectiveItem({ type = "item", text = "Linen Cloth: 2/10", numFulfilled = 2, numRequired = 10 })
@@ -40713,7 +40730,7 @@ try("15.0 (42, 44, 49, 53, 54, 56, 57, 59, 60): the gold folder's lists: recipes
         local csv, n = ns.AuctionHistoryCSV({ { k = "s", day = 20261205, char = "A - R", item = "Bag, Linen", count = 1, money = 9000 } })
         if n ~= 1 or csv ~= "kind,date,character,item,count,copper\nsale,2026-12-05,A - R,\"Bag, Linen\",1,9000" then error("csv: " .. csv) end
         -- the windows open with nothing noted and with something noted
-        ns.root.profTrainers, ns.root.nodeTaps, ns.root.auctionHistory = trainers, { [1429] = { { x = 40, y = 50, n = "Peacebloom", at = time() - 60 } } }, nil
+        ns.root.profTrainers, ns.root.nodeTaps, ns.root.auctionHistory = trainers, { [1429] = { { x = 40, y = 50, n = "Peacebloom", at = env.time() - 60 } } }, nil   -- (the game's clock: env.time)
         ns.root.alts = { [ns:CharKey()] = { name = "Me", level = 20, professions = { { name = "Tailoring", skill = 50, max = 75 } } } }
         ns.root.goldChars = { [ns:CharKey()] = { profLevel = { Enchanting = { recipes = { [1] = { name = "Enchant X", known = true, reagents = { { id = 10940, need = 1 } } },
             [2] = { name = "Not known", reagents = { { id = 10940, need = 1 } } }, [3] = { name = "Makes a wand", known = true, out = 11287, reagents = { { id = 10940, need = 1 } } } } } }, recipes = {} } }
