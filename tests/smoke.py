@@ -31967,7 +31967,7 @@ try("folders B: recorders moved, not copied", function()
     local names = { "GoldJob", "GoldYield", "GoldRunSlice", "GoldBusy", "GoldInFight", "GoldTickOn", "GoldItemValue", "GoldVendorNote",
                     "GoldVendorBuy", "GoldMobNote", "GoldGatherSent", "GoldFoldNodes", "GoldRecipesRead" }
     local files = folderFiles.FantasyGlassUI_Gold
-    if type(files) ~= "table" or #files ~= 7 then error("the gold folder's files") end   -- (14.5: GoldMoreWindow and GoldCraftQueue joined)
+    if type(files) ~= "table" or #files ~= 9 then error("the gold folder's files") end   -- (14.5: GoldMoreWindow and GoldCraftQueue joined; 15.0: GoldProfPlan and GoldBagSpace)
     local function Escape(s) return (s:gsub("%p", "%%%0")) end
     for _, n in ipairs(names) do
         local fn = ns[n]
@@ -39702,6 +39702,99 @@ try("15.0 route15: dungeons for my level, and one put in the route", function()
 end)
 -- (15.0) route15: end
 -- (15.0) route15 tests go above this line
+try("15.0 econ15: the profession levelling planner, its records and /fgui profplan (idea 41)", function()
+    if type(ns.GoldProfPlan) ~= "function" and ns.LoadFolder then ns:LoadFolder("gold") end
+    if type(ns.GoldProfPlan) ~= "function" then error("GoldProfPlan.lua is not loaded") end
+    local keepChars, keepSource = ns.root.goldChars, ns.MaterialSource
+    local ok, err = pcall(function()
+        -- the colours seen narrow where a recipe turns yellow, green and grey
+        local r = {}
+        ns.ProfLevelObserve(r, 10, 0); ns.ProfLevelObserve(r, 30, 1); ns.ProfLevelObserve(r, 25, 0)
+        if r.lo[1] ~= 25 or r.hi[1] ~= 30 or r.first[1] ~= 10 or ns.ProfLevelObserve(r, 5, 7) then error("observed bounds") end
+        local t, sure = ns.GoldProfThresholds(r)
+        if t[1] ~= 30 or t[2] <= t[1] or t[3] <= t[2] or sure then error("estimated inside the bounds: " .. t[1] .. " " .. t[2] .. " " .. t[3]) end
+        local t2, sure2 = ns.GoldProfThresholds({ lo = { 24, 36, 49 }, hi = { 25, 37, 50 } })
+        if t2[1] ~= 25 or t2[2] ~= 37 or t2[3] ~= 50 or not sure2 then error("all three seen") end
+        if ns.GoldProfChance(t2, 10) ~= 1 or ns.GoldProfChance(t2, 50) ~= 0 or math.abs(ns.GoldProfChance(t2, 30) - 0.8) > 1e-9 then error("the chance of a point") end
+        -- a trainer: recipes and ranks
+        local store = {}
+        ns.ProfLevelTrainerKeep(store, "Gloves", "Tailoring", 40, 500, 902)
+        ns.ProfLevelTrainerKeep(store, "Journeyman Tailoring", "Tailoring", 50, 1000, nil)
+        if store.Tailoring.trainer.Gloves.learn ~= 40 or #store.Tailoring.ranks ~= 1 or store.Tailoring.trainer["Journeyman Tailoring"] then error("recipe and rank kept apart") end
+        if ns.ProfLevelTrainerKeep(store, "X", "Tailoring", nil) then error("no skill: not kept") end
+        -- the plan
+        local prof = { skill = 1, max = 75, ranks = store.Tailoring.ranks, trainer = store.Tailoring.trainer, recipes = {
+            [1] = { name = "Bolt", out = 900, reagents = { { id = 10, need = 2 } }, known = true, lo = { 24, 36, 49 }, hi = { 25, 37, 50 } },
+            [2] = { name = "Shirt", out = 901, reagents = { { id = 10, need = 3 }, { id = 11, need = 1 } }, known = true, first = { 1, 0 } },
+            [3] = { name = "Gloves", out = 902, reagents = { { id = 12, need = 4 } } },
+            [4] = { name = "Unseen", out = 903, reagents = { { id = 12, need = 1 } } },
+        } }
+        local prices = { [10] = { price = 10 }, [11] = { price = 5 }, [12] = { price = 20 } }
+        local plan = ns.GoldProfPlan({ from = 1, to = 100, cap = 75, prof = prof, have = function(id) if id == 10 then return 20, 10 end return 0, 0 end,
+            price = function(id) return prices[id] end, value = function() return 0 end })
+        local s1, train
+        for _, st in ipairs(plan.steps) do
+            if st.train then train = st end
+            if st.id == 4 then error("a recipe no trainer showed is not planned") end
+        end
+        s1 = plan.steps[1]
+        if s1.id ~= 1 or s1.from ~= 1 or s1.crafts < 44 then error("the cheapest first: " .. tostring(s1.name)) end
+        if not train or train.at ~= 75 or train.name ~= "Journeyman Tailoring" or plan.trainCost ~= 1000 then error("the next rank at 75") end
+        if plan.learnCost ~= 500 or plan.stuck ~= 90 or plan.reached ~= 90 then error("learn Gloves; stuck when all is grey: " .. tostring(plan.stuck)) end
+        if #ns.GoldProfPlanLines(plan, { mats = {}, cost = 0 }, prof) < 8 then error("the plan's lines") end
+        local q, n = ns.GoldProfPlanArgs("first aid 150")
+        if q ~= "first aid" or n ~= 150 or select(2, ns.GoldProfPlanArgs("150")) ~= 150 or ns.GoldProfPlanArgs("150") ~= nil then error("the command's words") end
+        local recs = { Tailoring = { skill = 1, day = 1 }, ["First Aid"] = { skill = 5, day = 3 } }
+        if ns.GoldProfPick(recs, "aid") ~= "First Aid" or ns.GoldProfPick(recs) ~= "First Aid" or ns.GoldProfPick(recs, nil, "Tailoring") ~= "Tailoring" or ns.GoldProfPick(recs, "mining") then error("which profession") end
+        -- the command, from this character's record
+        ns.root.goldChars = { [ns:CharKey()] = { profLevel = { Tailoring = prof } } }
+        ns.MaterialSource = function(id) return prices[id] end
+        if not ns:GoldProfPlanCommand("tailoring 60") then error("/fgui profplan opens its window") end
+        if not ns.goldProfPlan or ns.goldProfPlan.reached ~= 60 then error("planned to 60") end
+        ns.root.goldChars = nil
+        if ns:GoldProfPlanCommand("") then error("nothing on record: a line, no window") end
+    end)
+    ns.root.goldChars, ns.MaterialSource = keepChars, keepSource
+    if ns.HideLists then pcall(ns.HideLists, ns) end
+    if not ok then error(err, 0) end
+end)
+try("15.0 econ15: the bag space planner and /fgui bagspace (idea 61)", function()
+    if type(ns.GoldBagSpacePlan) ~= "function" and ns.LoadFolder then ns:LoadFolder("gold") end
+    if type(ns.GoldBagSpacePlan) ~= "function" then error("GoldBagSpace.lua is not loaded") end
+    local items = {
+        { bag = 0, slot = 1, id = 1, name = "Grey", count = 1, quality = 0, vendor = 50 },
+        { bag = 0, slot = 2, id = 2, name = "Cloth", count = 5, quality = 1, vendor = 10, maxStack = 20, classID = 7 },
+        { bag = 0, slot = 3, id = 2, name = "Cloth", count = 5, quality = 1, vendor = 10, maxStack = 20, classID = 7 },
+        { bag = 0, slot = 4, id = 3, name = "Tusk", count = 1, quality = 1, vendor = 0, questItem = true },
+        { bag = 0, slot = 5, id = 4, name = "Needed", count = 1, quality = 1, vendor = 0, questItem = true, questNeeded = true },
+        { bag = 0, slot = 6, id = 5, name = "Sword", count = 1, quality = 2, vendor = 300, bound = true, gear = true, classID = 2 },
+        { bag = 0, slot = 7, id = 2901, name = "Mining Pick", count = 1, quality = 1, vendor = 10 },
+        { bag = 0, slot = 8, id = 7, name = "Ring", count = 1, quality = 2, vendor = 100, worth = 5000, classID = 4, gear = true },
+        { bag = 0, slot = 9, id = 8, name = "Kept", count = 1, quality = 1, vendor = 100, list = "keep" },
+        { bag = 0, slot = 10, id = 9, name = "Set piece", count = 1, quality = 2, vendor = 100, bound = true, gear = true, inSet = true },
+        { bag = 0, slot = 11, id = 10, name = "Starter", count = 1, quality = 1, vendor = 0, questItem = true, startsQuest = true },
+    }
+    local plan = ns.GoldBagSpacePlan(items, 4)
+    local kinds = {}
+    for i, r in ipairs(plan.rows) do
+        kinds[#kinds + 1] = r.kind
+        if ({ ["Needed"] = 1, ["Mining Pick"] = 1, ["Kept"] = 1, ["Set piece"] = 1, ["Starter"] = 1 })[r.it.name] then error("never offered: " .. r.it.name) end
+    end
+    if table.concat(kinds, " ", 1, 4) ~= "stack junk quest gear" then error("nothing lost first: " .. table.concat(kinds, " ")) end
+    if plan.upTo ~= 4 or plan.freed ~= 4 then error("four rows free four slots") end
+    local ring = ns.GoldBagSpaceRow(items[8])
+    if ring.action ~= "auction" or ring.value ~= 5000 then error("worth more at the auction house") end
+    if ns.GoldBagSpaceRow(items[4]).action ~= "destroy" or ns.GoldBagSpaceRow(items[2]).action ~= "bank" then error("destroy what is worth nothing; bank materials") end
+    local lines = ns.GoldBagSpaceLines(plan, 2)
+    local clicks = 0
+    for _, l in ipairs(lines) do if l.click then clicks = clicks + 1 end end
+    if clicks ~= #plan.rows then error("each line shows its item") end
+    local big = ns.GoldBagSpacePlan(items, 50)
+    if big.freed >= 50 or big.upTo ~= #big.rows then error("as much as there is") end
+    if not ns:GoldBagSpaceCommand("3") then error("/fgui bagspace opens its window") end
+    if not ns.goldBagSpacePlan or ns.goldBagSpacePlan.n ~= 3 then error("three slots asked for") end
+    if ns.HideLists then pcall(ns.HideLists, ns) end
+end)
 -- (15.0) econ15 tests go above this line
 try("15.0 combat15: rotation helper lists, order and picks (idea 79)", function()
     local H = ns.ROTATION_HIDDEN

@@ -3788,6 +3788,8 @@ ns.helpLines = {
     { "/fgui chattabs", "make a Loot tab and a Whispers tab" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui profplan [profession] [skill]", "the cheapest way to that skill, step by step, with a shopping list; nothing is bought for you" },     -- (15.0)
+    { "/fgui bagspace [n]", "what to sell, bank or destroy to free n bag slots, what you give up least first; you do the selling" },     -- (15.0)
     { "/fgui rotation [from to | reset]", "the rotation helper's order: a window to reorder it, or move one place to another" },     -- (15.0)
     { "/fgui thememaker [glass|fantasy|celestial]", "the theme maker: a family, your colors, live on your UI, checked for readability; saved, it gives its code" },     -- (15.0)
     { "/fgui errors", "this session's errors, the same one from several places on one line with its count" },     -- (14.5)
@@ -3966,6 +3968,8 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    profplan = function(t) if ns:LoadGold() and ns.GoldProfPlanCommand then ns:GoldProfPlanCommand(t) end end,     -- (15.0) GoldProfPlan.lua
+    bagspace = function(t) if ns:LoadGold() and ns.GoldBagSpaceCommand then ns:GoldBagSpaceCommand(t) end end,     -- (15.0) GoldBagSpace.lua
     rotation = function(t) ns:RotationCommand(t) end,            -- (15.0) RotationHelper15.lua
     thememaker = function(t) ns:ThemeMakerCommand(t) end,       -- (15.0, idea 119) ThemeEditor.lua
     errors = function() ns:ShowErrorGroups() end,                   -- (14.5) SafetyNet.lua
