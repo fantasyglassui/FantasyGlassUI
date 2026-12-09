@@ -107,6 +107,7 @@ Captions.lua
 Access.lua
 AccessMore145.lua
 WindowKeys.lua
+AccessSech15.lua
 ScreenReader15.lua
 FirstWeekCoach15.lua
 ClassBar.lua

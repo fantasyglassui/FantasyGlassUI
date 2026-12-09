@@ -99,6 +99,12 @@
     <Binding name="FANTASYGLASSUI_THEMEPREV" category="ADDONS">
         FantasyGlassUI_Binding("THEMEPREV")
     </Binding>
+    <Binding name="FANTASYGLASSUI_NAVNEXT" category="ADDONS">
+        FantasyGlassUI_Binding("NAVNEXT")
+    </Binding>
+    <Binding name="FANTASYGLASSUI_NAVPRESS" category="ADDONS">
+        FantasyGlassUI_Binding("NAVPRESS")
+    </Binding>
     <Binding name="FANTASYGLASSUI_EXTRA1" category="ADDONS">
         FantasyGlassUI_ExtraBinding(1)
     </Binding>

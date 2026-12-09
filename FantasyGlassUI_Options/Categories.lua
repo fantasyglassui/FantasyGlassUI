@@ -86,7 +86,7 @@ ns.settingRows = {
     panelAlpha = { kind = "slider", label = "HUD panel opacity %", min = 40, max = 100, step = 2, apply = After("Retheme"), desc = "How solid the panels on your screen are: unit frames, bars, minimap." },
     windowAlpha = { kind = "slider", label = "Window opacity %", min = 60, max = 100, step = 1, apply = After("Retheme"), desc = "How solid windows are: bags, these settings, lists." },
     uiScale   = { kind = "slider", label = "Interface size %", min = 50, max = 150, step = 5, apply = Settle("ApplyPixelScale"), desc = "The size of the whole interface, as a share of the game's own scale. 100 is as it came. Takes effect when you let go." },
-    fontScale = { kind = "slider", label = "Text size %", min = 70, max = 175, step = 5, apply = Settle("Retheme"), desc = "The size of all the add-on's lettering. 100 is as it came. Takes effect when you let go." },
+    fontScale = { kind = "slider", label = "Text size %", min = 70, max = 200, step = 5, apply = Settle("Retheme"), desc = "The size of all the add-on's lettering. 100 is as it came. Takes effect when you let go." },
     executePct = { kind = "slider", label = "Execute line at %", min = 5, max = 50, step = 5, default = 20,
                    apply = function() if ns.executeTest then pcall(ns.executeTest.Place) end end, desc = "Where the execute line sits on the target's health bar." },
     mapSize   = { kind = "slider", label = "Smaller world map %", min = 40, max = 100, step = 5, default = 75,
@@ -172,10 +172,18 @@ ns.settingRows = {
     stillSky      = { kind = "check", label = "Still sky", desc = "The celestial sky keeps its stars but holds still: no twinkling, no breathing light, no shooting stars. Everything else moves as usual." },
     tooltipDelay  = { kind = "slider", label = "Wait before a tooltip shows (ms)", min = 0, max = 2000, step = 250, default = 0,
                       desc = "How long the mouse must rest on something before its tooltip shows, so sweeping across the screen does not throw one up after another. 0 shows them at once." },
+    -- accessibility (15.0, ideas 142-155: AccessSech15.lua)
+    tooltipLinger = { kind = "slider", label = "Keep a tooltip's words after it goes (ms)", min = 0, max = 3000, step = 250, default = 0,
+                      desc = "When a tooltip goes, its words stay where it was for this long, so there is time to finish reading them. The next tooltip puts them away. 0 lets a tooltip go at once, as the game does." },
+    motionPreset  = { kind = "cycle", label = "Motion", choices = { "FULL", "GENTLE", "NONE" }, default = "FULL", apply = After("ApplyMotionPreset"),
+                      names = { FULL = "Full", GENTLE = "Gentle", NONE = "None" },
+                      desc = "Every animation at once. Full: everything moves as it came. Gentle: fades and slides stay, flashes are soft and few, Starcut's animations play at half speed, and the glints, the moving sky and the popping chat bubbles are still. None: nothing moves at all. The switches below still change one thing at a time." },
+    combatCuesHear = { kind = "button", label = "Hear the combat sounds", run = function() if ns.HearCombatCues then ns:HearCombatCues() end end,
+                      desc = "Plays the three combat sounds one after another: low health, aggro, then a cast you can interrupt." },
     -- accessibility (14.5)
-    largerTextSize = { kind = "cycle", label = "Larger text size", choices = { 125, 150, 175 }, default = 125, apply = After("ApplyLargerText"),
-                      names = { [125] = "125%", [150] = "150%", [175] = "175%" },
-                      desc = "How large Larger text makes the add-on's lettering. At 150% and 175% some windows have less room, and the guide window stops at 150%." },
+    largerTextSize = { kind = "cycle", label = "Larger text size", choices = { 125, 150, 175, 200 }, default = 125, apply = After("ApplyLargerText"),
+                      names = { [125] = "125%", [150] = "150%", [175] = "175%", [200] = "200%" },
+                      desc = "How large Larger text makes the add-on's lettering, up to twice its size. Past 150% the lists reflow: a line too long for its row takes a second line instead of being cut, and the guide window grows wider." },     -- (15.0, idea 144)
     colorVisionShow = { kind = "button", label = "Show the color vision modes side by side", run = function() ns:ShowColorVisions() end,
                       desc = "Good, caution and bad in the usual colors and in each color vision mode, one line each. Click a line to use that mode." },
     speakVoice    = { kind = "button", label = "Next reading voice", run = function() ns:NextVoice() end,
@@ -363,9 +371,9 @@ ns.settingsCategories = {
     { id = "access", title = "Accessibility", desc = "Seeing, hearing, flashing, calm, reading aloud and the keyboard.", new = true, sections = {
         { title = "Seeing", simple = true, new = true, rows = { "highContrast", "largerText", "largerTextSize", "contrastArrow", "colorblind", "colorVision", "colorVisionShow", "readableFont", "textOutline", "textBands", "targetOutline", "uiScale" },
           blocks = { { host = "look", from = "Contrast and text size" } } },
-        { title = "Hearing", simple = true, new = true, rows = { "spokenAlerts", "speakDirections", "speakVoice" } },
-        { title = "Flashing and motion", simple = true, new = true, rows = { "calmScreen", "reduceMotion", "stillSky", "safeFlash" } },
-        { title = "Focus and calm", new = true, rows = { "calmMode", "tooltipDelay" } },
+        { title = "Hearing", simple = true, new = true, rows = { "spokenAlerts", "speakDirections", "speakVoice", "combatCuesHear" } },
+        { title = "Flashing and motion", simple = true, new = true, rows = { "motionPreset", "calmScreen", "reduceMotion", "stillSky", "safeFlash" } },
+        { title = "Focus and calm", new = true, rows = { "calmMode", "tooltipDelay", "tooltipLinger" } },
         { title = "Reading aloud", simple = true, new = true, rows = { "screenReader", "readDialog", "readHover", "readNow" } },      -- (15.0: screenReader)
         { title = "Hands and keys", new = true, rows = { "bigControls", "bigHitAreas", "holdConfirm", "keyNav", "keyNavSay", "windowKeys", "windowKeysSay", "keysLeft", "keysNumpad", "keysBack" } },
         { title = "Share", new = true, rows = { "accessCopy", "accessPaste" } },
@@ -441,15 +449,15 @@ end
 -- Every feature's switch, by section (the same order as the list in the setup).
 local PLACE = {
     ["Look and themes › Game windows"] = { "windows", "spellbook", "characterWindow", "moveWindows", "toolWindowsTheme", "rounded", "themeChrome", "modalTint", "barTexture", "combatTextFont", "snapPanels" },
-    ["Accessibility › Seeing"] = { "cursorRing", "colorblindAccent" },
+    ["Accessibility › Seeing"] = { "cursorRing", "colorblindAccent", "readingRuler", "dyslexiaSpacing", "questSteps" },     -- (15.0)
     ["Look and themes › Themes"] = { "nightMode", "themeFonts", "themeNumbers", "glassFrost", "themeMotion", "themeDetails", "headerLift", "secondAccent", "themeQuality", "glassWorldTint", "headingCaps" },      -- (14.0)
     ["Look and themes › Theme rules"] = { "themeOfWeek", "themeRaidLock" },                                                                                           -- (14.0)
-    ["Accessibility › Hearing"] = { "captions" },
+    ["Accessibility › Hearing"] = { "captions", "captionsMore", "combatCues", "bossNoteSpeak" },     -- (15.0: and more captions, combat sounds, boss notes aloud)
     ["Accessibility › Focus and calm"] = { "quietErrors" },
     ["Look and themes › Sounds and notifications"] = { "toasts", "versionNotice", "questSounds", "loginSplash", "loginLine" },
     ["Look and themes › Away and screenshots"] = { "afkScreen", "levelShot", "bossShot" },
     ["Frames and bars › Your frames"] = { "unitFrames", "ufFocusTarget", "ufThemeBars", "ufForecast", "ufLowHealth", "playerCast", "xpBar", "mirrorBars", "auraBars", "auraFilter", "classBar", "classResource", "consumeBar" },
-    ["Frames and bars › Starcut"] = { "starcutFramesOnly", "starcutMotion", "starcutCalmFights", "starcutControls", "starcutAuras", "starcutGems", "starcutFacetLight", "starcutOrnaments", "starcutGlowAccent", "starcutRaceArt", "starcutBadges", "starcutThreatRing", "starcutGemsMore", "plateHealthPlate" },
+    ["Frames and bars › Starcut"] = { "starcutFramesOnly", "starcutMotion", "starcutCalmFights", "starcutControls", "starcutAuras", "starcutGems", "starcutFacetLight", "starcutOrnaments", "starcutGlowAccent", "starcutRaceArt", "starcutBadges", "starcutThreatRing", "starcutGemsMore", "plateHealthPlate", "starcutContrast" },
     ["Frames and bars › Party, boss and arena"] = { "ufParty", "ufBoss", "ufArena", "frameBadges" },
     ["Frames and bars › Raid frames"] = { "raidFrames", "buffCoverage", "raidHealerMode" },
     ["Frames and bars › Numbers on frames"] = { "powerText", "healthNumbers", "powerNumbers", "xpNumbers", "plateHealth" },

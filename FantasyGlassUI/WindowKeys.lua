@@ -213,6 +213,7 @@ local function Focus(b, index, total)
     r:Show()
     ns.windowKeysFocus = b
     focusedLine = owned[front] and LineOf(b) or nil
+    if owned[front] and ns.ReadingRuler and rawget(b, "line") ~= nil then pcall(ns.ReadingRuler, front, b) end     -- (15.0, idea 149: the ruler follows the keys)
     local label = ns.WindowKeysLabel(b)
     ns.windowKeysSaid = format(ns:Tr("%s, %d of %d"), label, index, total)
     if ns.db.screenReader and ns.ScreenReaderLine then ns.windowKeysSaid = ns.ScreenReaderLine(label, ns.ScreenReaderState(b), index, total) end   -- (15.0) with how it is set
@@ -220,8 +221,10 @@ local function Focus(b, index, total)
     return label
 end
 -- Act on one key. Returns true when the key was used (and the game should not have it).
-function ns.WindowKeysPress(key)
-    if not (ns.db and KeysOn("windowKeys")) or Locked() then return false end
+-- (15.0, idea 147) `bound`: from a key binding of its own (one key to move, another to press), which works with
+-- the switch off too.
+function ns.WindowKeysPress(key, bound)
+    if not (ns.db and (KeysOn("windowKeys") or bound)) or Locked() then return false end
     if GetCurrentKeyBoardFocus then
         local ok, focus = pcall(GetCurrentKeyBoardFocus)
         if not ok or Secret(focus) or focus then return false end

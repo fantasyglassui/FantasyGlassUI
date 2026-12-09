@@ -64,6 +64,12 @@ SOUNDS = {
     'celestial_party': lambda: tone(1046.5, 0.8, 5, BELL, 0.008) * 0.8,
     'celestial_warn':  lambda: seq(tone(987.8, 0.7, 5, BELL, 0.006), tone(740, 0.9, 4.5, BELL, 0.006), gap=0.11),
     'celestial_name':  lambda: seq(*(tone(f, 0.8, 4.5, BELL, 0.008) for f in (880, 1108.7, 1318.5)), gap=0.06),
+    # (15.0, idea 142) combat cues, one set for every family, each its own shape so they are told apart by ear:
+    # low health (a slow low double beat), aggro (three notes rising fast) and a cast to interrupt (two short high ticks)
+    #   python3 tools/sound_pack.py lowhealth aggro kick
+    'cue_lowhealth': lambda: seq(tone(196, 0.32, 9, BELL, 0.003), tone(196, 0.32, 9, BELL, 0.003) * 0.8, tone(147, 0.5, 6, BELL, 0.003) * 0.7, gap=0.26),
+    'cue_aggro':     lambda: seq(tone(880, 0.2, 16, GLASS, 0.001), tone(1175, 0.2, 16, GLASS, 0.001), tone(1568, 0.35, 10, GLASS, 0.001), gap=0.07),
+    'cue_kick':      lambda: seq(tone(2637, 0.07, 45, attack=0.001) + noise(0.07, 4000, 90) * 0.3, tone(3136, 0.09, 40, attack=0.001) + noise(0.09, 4000, 90) * 0.3, gap=0.09),
 }
 
 def write(name, sig):

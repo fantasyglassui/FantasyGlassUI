@@ -218,7 +218,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui taint` | The add-on's writes to the game's own tables since login, and its hooks (also `/fgui support taint`) |
 | `/fgui recap` | Your last week on every character: gold, time played, levels, raids and dungeons, best loot ("this": this week so far; "played": time played on each character, week by week) |
 | `/fgui invword <word>` | The word a whisper must be for an invite (see "Invite by whisper") |
-| `/fgui textsize 120` | All the add-on's lettering at that size, in percent (70 to 150; "reset" is as it came) |
+| `/fgui textsize 120` | All the add-on's lettering at that size, in percent (70 to 200; "reset" is as it came) |
 | `/fgui uisize 90` | The whole interface at that size, in percent of the game's (50 to 150; "reset" is as it came) |
 
 ## Features

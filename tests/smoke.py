@@ -7148,7 +7148,7 @@ try("12.1: accessibility", function()
     if (ns:AccessImport(line) or 0) < 4 or not ns.db.colorblind or ns.db.colorVision ~= "none" or ns.db.fontScale ~= 140 or ns.db.theme ~= "FCONTRAST" then error("taking a shared line") end
     if ns:AccessParse("hello") or ns:AccessParse("FGUI-ACCESS:1;nothing=1") or ns:AccessParse("FGUI-ACCESS:1;theme=SMOKE") then error("a bad line is refused") end
     local only = ns:AccessParse("FGUI-ACCESS:1;fontScale=999;profile=1")
-    if not only or only.fontScale ~= 175 or only.profile ~= nil then error("only accessibility settings travel, within their bounds") end      -- (14.5: text up to 175%)
+    if not only or only.fontScale ~= 200 or only.profile ~= nil then error("only accessibility settings travel, within their bounds") end      -- (14.5: text up to 175%; 15.0: 200%)
     -- the settings: a category of its own, and the keyboard
     ns:ToggleConfig("access")
     local O, page = ns.optUI, ns.featuresPage
@@ -40437,6 +40437,58 @@ end)
 -- (15.0) sece tests go above this line
 -- (15.0) secf tests go above this line
 -- (15.0) secg tests go above this line
+try("15.0: accessibility (sech): combat cues, boss notes aloud, color vision on plates, motion presets", function()
+    local f, a = ns.CueLowHealthStep(0.3, nil)
+    if not f or a ~= false then error("below a third: the sound, then disarmed") end
+    f, a = ns.CueLowHealthStep(0.2, false)
+    if f then error("not again while still low") end
+    f, a = ns.CueLowHealthStep(0.6, false)
+    if f or a ~= true then error("armed again over a half") end
+    if not ns.CueAggroStep(0, 3, false) or ns.CueAggroStep(3, 3, false) or not ns.CueAggroStep(3, 1, true) or ns.CueAggroStep(0, 3, true) then error("aggro steps") end
+    if not ns.CueInterruptible(true, false) or ns.CueInterruptible(true, true) or ns.CueInterruptible(false, false) then error("interruptible casts") end
+    if ns.BossNoteSpeech({ text = "|cffff0000Soak|r the  beam" }, { text = "Tank swap", from = "Ann" }) ~= "Soak the beam. From Ann: Tank swap" then error("boss note speech") end
+    if ns.BossNoteSpeech(nil, nil) ~= nil then error("no note: nothing said") end
+    if ns.VisionReactionKind(2) ~= "bad" or ns.VisionReactionKind(4) ~= "warn" or ns.VisionReactionKind(6) ~= "good" or ns.VisionReactionKind(nil) then error("reaction kinds") end
+    local keep = ns.db.colorblind
+    ns.db.colorblind = false
+    local none = ns.PlateVisionColor("nameplate1")
+    ns.db.colorblind = keep
+    if none ~= nil then error("without color vision, the plate keeps the game's color") end
+    local db = {}
+    local changed = ns.MotionPresetSet(db, "NONE")
+    if db.reduceMotion ~= true or #changed == 0 or ns.MotionPresetNow(db) ~= "NONE" then error("motion: none") end
+    ns.MotionPresetSet(db, "GENTLE")
+    if db.reduceMotion ~= false or db.safeFlash ~= true or db.starcutMotionSpeed ~= 50 or ns.MotionPresetNow(db) ~= "GENTLE" then error("motion: gentle") end
+    if ns.MotionPresetSet(db, "WILD") ~= nil then error("no such preset") end
+end)
+try("15.0: accessibility (sech): tooltip linger, line gap, quest steps, larger text 200, sharing the new settings", function()
+    if not ns.TooltipLingerKeep({ { text = "Sword" }, { text = "" }, { text = "Sell", right = "5g" } }) or ns.TooltipLingerKeep({}) ~= nil then error("linger lines") end
+    local keep = { ns.db.dyslexiaSpacing, ns.db.fontScale, ns.db.largerText, ns.db.largerTextSize, ns.db.fontScaleBefore }
+    local ok, err = pcall(function()
+        ns.db.dyslexiaSpacing = true
+        if not ns.LineGap(10) or ns.LineGapShare() <= 0 then error("a gap with the switch on") end
+        ns.db.dyslexiaSpacing = false
+        if ns.LineGap(10) ~= nil or ns.LineGapShare() ~= 0 then error("none with it off") end
+        local steps = ns.QuestSteps("Kill 10 Kobold Vermin in the Northshire Mine, and then return to Marshal McBride at the abbey with the candles you find there. Be careful!")
+        if #steps ~= 3 or not steps[2]:find("^Then return") then error("steps: " .. table.concat(steps, " | ")) end
+        local k = ns.QuestKeyWords(steps[1], true, "<", ">")
+        if k ~= "<Kill 10 Kobold Vermin> in the <Northshire Mine>," then error("key words: " .. k) end
+        if ns.QuestKeyWords("Tötet 10 Wölfe", false, "<", ">") ~= "Tötet <10> Wölfe" then error("other languages: numbers only") end
+        local lines, n = ns.QuestStepLines("A Quest", "Bring 5 Pelts.", "Go now.", true, "<")
+        if n ~= 2 or lines[1].left ~= "A Quest" then error("the window's lines") end
+        ns.db.fontScale, ns.db.largerText, ns.db.largerTextSize, ns.db.fontScaleBefore = 100, true, 200, nil
+        ns:ApplyLargerText()
+        if ns.db.fontScale ~= 200 or math.abs((ns.fontScale or 0) - 2) > 1e-6 then error("200%: " .. tostring(ns.fontScale)) end
+        if not ns.ListLineWraps({ left = string.rep("word ", 30) }, 340) or ns.ListLineWraps({ left = "short" }, 340) then error("at 200% a long line reflows") end
+        local got = ns:AccessParse("FGUI-ACCESS:1;combatCues=1;motionPreset=GENTLE;tooltipLinger=99999;largerTextSize=200;motionPreset2=x")
+        if not got or got.combatCues ~= true or got.motionPreset ~= "GENTLE" or got.tooltipLinger ~= 3000 or got.largerTextSize ~= 200 then error("the new settings travel") end
+        if ns:AccessParse("FGUI-ACCESS:1;motionPreset=WILD") then error("a preset not offered is refused") end
+        if not ns.StarcutStrong or ns.StarcutRimWidth() < 1 then error("starcut rim") end
+    end)
+    ns.db.dyslexiaSpacing, ns.db.fontScale, ns.db.largerText, ns.db.largerTextSize, ns.db.fontScaleBefore = keep[1], keep[2], keep[3], keep[4], keep[5]
+    ns:Retheme()
+    if not ok then error(err, 0) end
+end)
 -- (15.0) sech tests go above this line
 -- (15.0) seci tests go above this line
 -- (15.0) secj tests go above this line

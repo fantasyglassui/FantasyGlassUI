@@ -357,6 +357,7 @@ read_globals = {
     "IsRaidMarkerActive",
     "IsResting",
     "IsShiftKeyDown",
+    "IsStealthed",
     "IsTradeskillTrainer",
     "ItemLocation",
     "ItemTextGetItem",
