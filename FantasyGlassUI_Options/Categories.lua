@@ -183,6 +183,10 @@ ns.settingRows = {
                       desc = "Where the game has more than one text-to-speech voice, each click takes the next and says a line in it. Reading aloud, spoken alerts and directions use it." },
     calmScreen    = { kind = "button", label = "Calm screen", run = function() ns:CalmScreen() end,
                       desc = "Every animation and glow off in one click: reduce motion, safe flashing, a still sky, still emblems, no glints, frost or Starcut motion, no popping chat bubbles. Click again to put back what you had." },
+    screenReader  = { kind = "check", label = "Screen reader mode",      -- (15.0)
+                      desc = "Every Fantasy Glass UI window is read aloud as the keys move through it: its title and how many rows it has as it opens, then each line or button with how it is set and where it is. Turns on the keyboard in the settings and in windows, and their speech. Uses the game's text to speech with your reading voice and speed; in a fight only short lines are said." },
+    coach         = { kind = "check", label = "First-week tips",      -- (15.0)
+                      desc = "Over your first five sessions, a small card now and then with one tip about something you have not tried yet: the route planner, the gold window, the bags, Starcut, /fgui ask, Report a problem. Never in a fight, at most three a session, each tip once. \"No more tips\" on the card turns it off." },
     keyNavSay     = { kind = "check", label = "Say each setting as the keys reach it",
                       desc = "With the keyboard moving through the settings, each line is read aloud as you reach it: its name, and on or off, or its value. Uses the game's text to speech." },
     bigHitAreas   = { kind = "check", label = "Bigger hit areas for small buttons", apply = After("ApplyHitAreas"),
@@ -350,7 +354,7 @@ ns.settingsCategories = {
           first = { "themeRules", "seasonalThemes", "yearSeasonThemes", "themeOfWeek" } },     -- (14.0: everything that changes the theme by itself, together)
         { title = "Class colors", rows = { "emblemAnim" }, blocks = { { host = "look", from = "Class colors" } } },
         { title = "Game windows" , rows = { "fades", "panelAlpha", "windowAlpha" } },
-        { title = "Sounds and notifications", rows = { "soundPack", "soundPackChannel" } },
+        { title = "Sounds and notifications", rows = { "soundPack", "soundPackChannel", "coach" } },      -- (15.0: coach)
         { title = "Alerts", blocks = { { extra = "alerts" } } },                                 -- (14.0) your own alerts (AlertsPage.lua)
         { title = "Away and screenshots", rows = { "streamerMode" }, blocks = { { host = "combat", from = "AFK screen" } } },
     } },
@@ -360,7 +364,7 @@ ns.settingsCategories = {
         { title = "Hearing", simple = true, new = true, rows = { "spokenAlerts", "speakDirections", "speakVoice" } },
         { title = "Flashing and motion", simple = true, new = true, rows = { "calmScreen", "reduceMotion", "stillSky", "safeFlash" } },
         { title = "Focus and calm", new = true, rows = { "calmMode", "tooltipDelay" } },
-        { title = "Reading aloud", simple = true, new = true, rows = { "readDialog", "readHover", "readNow" } },
+        { title = "Reading aloud", simple = true, new = true, rows = { "screenReader", "readDialog", "readHover", "readNow" } },      -- (15.0: screenReader)
         { title = "Hands and keys", new = true, rows = { "bigControls", "bigHitAreas", "holdConfirm", "keyNav", "keyNavSay", "windowKeys", "windowKeysSay", "keysLeft", "keysNumpad", "keysBack" } },
         { title = "Share", new = true, rows = { "accessCopy", "accessPaste" } },
         { title = "Help and problems", rows = { "accessCheck", "crashReports", "crashShow", "crashFreeCount" } },

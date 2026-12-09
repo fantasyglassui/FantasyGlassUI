@@ -489,6 +489,7 @@ local function Focus(f, i)
         local top, mine = f.sheet:GetTop(), item.frame:GetTop()
         if Num(top) and Num(mine) then f.area:ScrollToShow(top - mine - 12, (Num(item.frame:GetHeight()) or 40) + 24) end
     end
+    if ns.ScreenReaderSay then ns.ScreenReaderSay(item.switch or item.button or item.frame, i, #list) end     -- (15.0) said in screen reader mode
     return item.key
 end
 local function Use(f, step)
@@ -512,7 +513,7 @@ local function Use(f, step)
     return false
 end
 local function KeyPress(f, key)
-    if not (ns.db and ns.db.keyNav) then f.focusRing:Hide(); f.nav.at, f.focusedKey = nil, nil; return false end
+    if not (ns.db and ns.KeysOn("keyNav")) then f.focusRing:Hide(); f.nav.at, f.focusedKey = nil, nil; return false end
     if key == "TAB" or key == "DOWN" or key == "UP" then
         local back = (key == "UP") or (key == "TAB" and IsShiftKeyDown and IsShiftKeyDown())
         Focus(f, (f.nav.at or (back and 1 or 0)) + (back and -1 or 1))
