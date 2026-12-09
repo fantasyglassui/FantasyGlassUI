@@ -75,6 +75,7 @@ local groups = {
         { "speakAlerts", "Spoken alerts" },
         { "cdTimeline", "Cooldown timeline" },
         { "cooldownPulse",  "Cooldown pulse" },
+        { "rotationHelper", "Rotation helper: the next ability" },     -- (15.0)
         { "buffAlerts",     "Buff alerts" },
         { "lootBook",       "Loot browser: what bosses drop" },
         { "lootBossTip",    "Boss tooltips: what it drops for me" },
@@ -615,6 +616,7 @@ local DESC = {
     autoRoleCheck = "When the group finder asks everyone to confirm their role, yours is confirmed as you last set it. Hold Shift as the check arrives to answer it yourself. Presets never change this.",
     plateQuest    = "A yellow ! beside the nameplate of anything you still need for a quest, so it can be picked out of a pack at a glance.",
     cooldownPulse = "When an ability on the cooldown tracker comes off cooldown, its icon appears in the middle of the screen for a moment. Choose the abilities below; place the pulse in move mode.",
+    rotationHelper = "A small strip of icons showing the ability to use next, by your class's priority list: only spells you know, off cooldown and usable, with your combo points, the target's health and your buffs and debuffs in mind. It only shows; it never presses anything. In boss fights, where the game hides what it needs, it shows nothing rather than guess. Shift-drag to move it; right-click it or type /fgui rotation to change the order.",     -- (15.0)
     readyAlert    = "When someone starts a ready check: a sound that plays even with the game in another window, the game's icon flashing in the taskbar, and a notice saying who asked.",
     buffMissing   = "Buffs that should always be on you (Lightning Shield, a seal, an aura): an icon with a ! shows while one is missing. Choose them with /fgui remind and the buff's name. Not shown while dead, on a flight, or resting in a city.",
     auraFilter    = "Leaves buffs you choose out of your own buff row (/fgui hidebuff and the buff's name), and gives your own debuffs on other units a rim in the accent color.",

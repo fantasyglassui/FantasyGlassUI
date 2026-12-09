@@ -172,6 +172,8 @@ Upgrades.lua
 AltSetup.lua
 Raid.lua
 WipeReview.lua
+RotationData15.lua
+RotationHelper15.lua
 Safety.lua
 Data.lua
 Auction.lua
