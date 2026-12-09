@@ -42,7 +42,7 @@ function ns.ReadSetLastWhisper(text)  -- (for the tests)
 end
 -- Has the list window in front the keyboard (the game-window keys are on and it is the window they work)?
 local function ListFocused(w)
-    if not (w and ns.db and ns.db.windowKeys and ns.WindowKeysFront) then return false end
+    if not (w and ns.db and (ns.db.windowKeys or ns.db.screenReader) and ns.WindowKeysFront) then return false end      -- (15.0: or screen reader mode)
     local ok, f = pcall(ns.WindowKeysFront)
     return ok and f == w
 end

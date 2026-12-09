@@ -245,10 +245,10 @@ end
 -- Is a holiday's theme due now? The precedence list answers when ThemeReason.lua is loaded (season is its first).
 function ns.HolidayThemeActive()
     local db = ns.db
-    if not (db and db.seasonalThemes) then return false end
+    if not (db and (db.seasonalThemes or db.yearSeasonThemes)) then return false end      -- (15.0: or the season of the year)
     if ns.ThemeOutranked then return ns:ThemeOutranked("rule") == "season" end
     local ok, m, d = pcall(function() return tonumber(date("%m")), tonumber(date("%d")) end)
-    return ok and m and d and ns.SeasonTheme(ns.SeasonOn(m, d)) ~= nil or false
+    return ok and m and d and ns.CalendarTheme(m, d) ~= nil or false
 end
 local function Evaluate()
     local db = ns.db
@@ -266,7 +266,7 @@ local function Evaluate()
         ns.themeRuleWhy = { "Theme lock in raids: the rules wait until you leave the raid." }
         return false
     end
-    if above == "season" or (not ns.ThemeOutranked and db.seasonalThemes and state.month and ns.SeasonTheme(ns.SeasonOn(state.month, state.monthDay))) then
+    if above == "season" or (not ns.ThemeOutranked and state.month and ns.CalendarTheme(state.month, state.monthDay)) then
         local worn, before = db.themeRuleWorn, db.themeBeforeRule
         if worn and db.theme ~= worn then
             if db.themeBeforeSeason == worn and type(before) == "table" and ns.themes[before[1] or ""] then db.themeBeforeSeason, db.accentBeforeSeason = before[1], before[2] end
