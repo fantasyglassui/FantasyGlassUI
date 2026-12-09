@@ -1514,8 +1514,12 @@ local fighting = false
 function ns.GuideCompactNow() return fighting and not (type(ns.db) == "table" and ns.db.guideCompactCombat == false) end
 local UNKNOWN_KIND = { "-", { 0.8, 0.8, 0.8 }, "Note" }     -- (a step kind this version does not know: a saved guide from a newer one)
 local function KindOf(step) return ns.guideKinds[step.kind] or UNKNOWN_KIND end
-local function FontScale() return math.max(0.7, math.min(1.5, tonumber(ns.fontScale) or 1)) end
-local function PanelWidth() return math.floor(PANEL_W * math.min(1.25, math.max(1, FontScale())) + 0.5) end
+local function FontScale() return math.max(0.7, math.min(2, tonumber(ns.fontScale) or 1)) end       -- (15.0, idea 144: up to 200%)
+local function PanelWidth()                                  -- (15.0, idea 144: past 150% the panel grows again, to half as wide again at 200%)
+    local s = FontScale()
+    local k = (s <= 1.5) and math.min(1.25, math.max(1, s)) or (1.25 + (s - 1.5) * 0.5)
+    return math.floor(PANEL_W * k + 0.5)
+end
 local function Big() return (ns.db and ns.db.bigControls) and 1.3 or 1 end
 -- A text's height on screen in whole pixels (what `size` points take on one line when the game can't say).
 local function TextHeight(fs, size)

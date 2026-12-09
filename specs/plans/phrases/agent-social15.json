@@ -1,0 +1,15 @@
+{
+  "Leader (%s): %s": {},
+  "Follow the leader's route": {},
+  "Stop following the leader": {},
+  "Your party leader has not shared a route step.": {},
+  "The leader's step has no place on the map.": {},
+  "Following the leader's route. /fgui guide leader off stops it.": {},
+  "No longer following the leader's route.": {},
+  "\"Show the leader's route step\" is switched off.": {},
+  "point your arrow at your party leader's shared route step (/fgui guide leader off to stop)": {},
+  "Share my route step with my party": {},
+  "Show the leader's route step": {},
+  "When you lead a party, party members who use Fantasy Glass UI see the guide step you are on: its quest, the zone and how far it is. Only the step is sent, as a hidden add-on message to your party, when it changes and never in a fight. Off as it comes.": {},
+  "When your party leader shares their route step, it shows as a line on your guide panel, and Follow the leader's route in the panel's menu (or /fgui guide leader) points your arrow there.": {}
+}

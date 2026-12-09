@@ -356,8 +356,8 @@ end
 local function Users()
     local users = {}
     for char, rec in pairs(Root() and type(Root().goldChars) == "table" and Root().goldChars or {}) do
-        for _, field in ipairs({ "recipes", "enchants" }) do
-            for _, r in pairs(type(rec) == "table" and type(rec[field]) == "table" and rec[field] or {}) do
+        for _, list in ipairs({ type(rec) == "table" and rec.recipes, ns.KnownEnchants and (ns.KnownEnchants(char)) }) do
+            for _, r in pairs(type(list) == "table" and list or {}) do
                 for _, g in ipairs(type(r) == "table" and type(r.reagents) == "table" and r.reagents or {}) do
                     local id = type(g) == "table" and Num(g.id)
                     if id then users[id] = users[id] or {}; users[id][char] = (users[id][char] or 0) + 1 end
@@ -496,10 +496,20 @@ end
 function ns:ShowEnchantList()
     local all = Root() and type(Root().goldChars) == "table" and Root().goldChars or {}
     local me = ns:CharKey()
-    local who = (type(all[me]) == "table" and type(all[me].enchants) == "table") and me or nil
-    if not who then for char, rec in pairs(all) do if type(rec) == "table" and type(rec.enchants) == "table" then who = char; break end end end
+    local who, list = nil, nil
+    local mine, n = ns.KnownEnchants(me)
+    if n > 0 then who, list = me, mine end
+    if not who then
+        local keys = {}
+        for char in pairs(all) do keys[#keys + 1] = char end
+        table.sort(keys)
+        for _, char in ipairs(keys) do
+            local l, c = ns.KnownEnchants(char)
+            if c > 0 then who, list = char, l; break end
+        end
+    end
     if not who then ns:Print("No enchants noted yet: open Enchanting's window once on your enchanter."); return nil end
-    local text = ns.EnchantListText(all[who].enchants, function(id) return ns.MaterialSource and ns.MaterialSource(id) end,
+    local text = ns.EnchantListText(list, function(id) return ns.MaterialSource and ns.MaterialSource(id) end,
         format(ns:Tr("%s's enchants, with what their materials cost at your prices. Copy what you like and type your own offer: nothing is sent for you."), Short(who)))
     return ns:ShowTextWindow(ns:Tr("Enchant price list"), text)
 end

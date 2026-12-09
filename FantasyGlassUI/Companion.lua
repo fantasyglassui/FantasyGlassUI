@@ -578,6 +578,7 @@ function ns:StartCountdown(kind, seconds, from)
     if kind == "pull" and ns.db.bossNotes and ns.TargetBoss then         -- a pull on a boss: its note (Raid.lua)
         local boss = ns.TargetBoss()
         if boss then pcall(ns.ShowBossNote, ns, boss, true) end
+        if boss and ns.SpeakBossNote then pcall(ns.SpeakBossNote, ns, boss) end     -- (15.0, idea 143: read aloud with bossNoteSpeak)
     end
     local f = BigBar()
     f.kind = kind

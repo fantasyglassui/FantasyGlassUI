@@ -84,6 +84,7 @@ GuideAuthoring.lua
 Folders.lua
 PlannerTravel.lua
 PlannerRecorders.lua
+PlannerDays15.lua
 PlannerLearn.lua
 PlannerKills.lua
 RestedRecords.lua
@@ -107,6 +108,9 @@ Captions.lua
 Access.lua
 AccessMore145.lua
 WindowKeys.lua
+AccessSech15.lua
+ScreenReader15.lua
+FirstWeekCoach15.lua
 ClassBar.lua
 BarExtras.lua
 LootRoll.lua
@@ -136,6 +140,7 @@ Prices.lua
 PriceScan.lua
 SellHints.lua
 GoldRecorders.lua
+ProfLevelRecords.lua
 EconomyMore.lua
 EconomyLedger.lua
 EconomyMarket.lua
@@ -156,6 +161,7 @@ Checklist.lua
 Companion.lua
 BagShopMail.lua
 Group.lua
+GroupRouteShare15.lua
 Collections.lua
 More.lua
 GroupTest.lua
@@ -172,6 +178,8 @@ Upgrades.lua
 AltSetup.lua
 Raid.lua
 WipeReview.lua
+RotationData15.lua
+RotationHelper15.lua
 Safety.lua
 Data.lua
 Auction.lua
@@ -187,6 +195,7 @@ AskPlaces145.lua
 Goals14Gear.lua
 Goals14Lockouts.lua
 Goals14Class.lua
+Belongings15.lua
 CollectPlanner.lua
 ProfTrade15.lua
 Briefing.lua
@@ -226,5 +235,8 @@ IntegrationServices.lua
 
 FinalIntegration.lua
 PerfMore145.lua
+StartupBudget15.lua
+LiveAcceptance15.lua
+SelfTestLive15.lua
 
 CommandRegistry.lua

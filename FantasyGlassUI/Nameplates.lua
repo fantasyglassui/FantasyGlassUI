@@ -466,6 +466,7 @@ ns:NewModule("nameplates", function()
             end
         end
         if tr and pd.threat then r, g, b = tr, tg, tb end
+        if not r and ns.PlateVisionColor then r, g, b = ns.PlateVisionColor(unit) end     -- (15.0, idea 146: hostile, neutral, friendly in the color vision mode)
         if r then
             bar:SetStatusBarColor(r, g, b)
             bar.suiOurColor = true

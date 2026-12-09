@@ -86,7 +86,7 @@ ns.settingRows = {
     panelAlpha = { kind = "slider", label = "HUD panel opacity %", min = 40, max = 100, step = 2, apply = After("Retheme"), desc = "How solid the panels on your screen are: unit frames, bars, minimap." },
     windowAlpha = { kind = "slider", label = "Window opacity %", min = 60, max = 100, step = 1, apply = After("Retheme"), desc = "How solid windows are: bags, these settings, lists." },
     uiScale   = { kind = "slider", label = "Interface size %", min = 50, max = 150, step = 5, apply = Settle("ApplyPixelScale"), desc = "The size of the whole interface, as a share of the game's own scale. 100 is as it came. Takes effect when you let go." },
-    fontScale = { kind = "slider", label = "Text size %", min = 70, max = 175, step = 5, apply = Settle("Retheme"), desc = "The size of all the add-on's lettering. 100 is as it came. Takes effect when you let go." },
+    fontScale = { kind = "slider", label = "Text size %", min = 70, max = 200, step = 5, apply = Settle("Retheme"), desc = "The size of all the add-on's lettering. 100 is as it came. Takes effect when you let go." },
     executePct = { kind = "slider", label = "Execute line at %", min = 5, max = 50, step = 5, default = 20,
                    apply = function() if ns.executeTest then pcall(ns.executeTest.Place) end end, desc = "Where the execute line sits on the target's health bar." },
     mapSize   = { kind = "slider", label = "Smaller world map %", min = 40, max = 100, step = 5, default = 75,
@@ -132,6 +132,8 @@ ns.settingRows = {
                       desc = "The theme: its own accent. My best item: the quality color of your best equipped item (green, blue, purple, orange). My mount: a color its name says (Swift Blue Raptor, Black Stallion) while you ride; on foot the theme's own." },
     seasonalThemes = { kind = "check", label = "Holiday themes by date", apply = After("ApplySeasonalThemes"),
                       desc = "During Winter Veil, Love is in the Air, the Lunar Festival, Midsummer, Brewfest and Hallow's End the add-on wears that holiday's theme, and afterwards the one you had. Darkmoon Faire's is in the Seasonal list to pick yourself." },
+    yearSeasonThemes = { kind = "check", label = "Season themes by date", apply = After("ApplySeasonalThemes"),      -- (15.0, idea 120)
+                      desc = "Between the holidays the add-on wears the theme of the season: First Snow in winter (December to February), Budding Grove in spring, Short Night in summer and Leaf Fall in autumn, and afterwards the one you had. A holiday's theme comes first, and theme rules wait while it is on. In another family than yours, the game's own windows finish changing after a /reload." },
     -- (14.0, ideas 29 and 45) the theme in use: its own brightness, and kept for this character only
     themeBright   = { kind = "slider", label = "This theme's brightness %", min = 70, max = 130, step = 5, default = 100,
                       get = function() return ns.ThemeBrightness and ns.ThemeBrightness() or 100 end,
@@ -170,10 +172,18 @@ ns.settingRows = {
     stillSky      = { kind = "check", label = "Still sky", desc = "The celestial sky keeps its stars but holds still: no twinkling, no breathing light, no shooting stars. Everything else moves as usual." },
     tooltipDelay  = { kind = "slider", label = "Wait before a tooltip shows (ms)", min = 0, max = 2000, step = 250, default = 0,
                       desc = "How long the mouse must rest on something before its tooltip shows, so sweeping across the screen does not throw one up after another. 0 shows them at once." },
+    -- accessibility (15.0, ideas 142-155: AccessSech15.lua)
+    tooltipLinger = { kind = "slider", label = "Keep a tooltip's words after it goes (ms)", min = 0, max = 3000, step = 250, default = 0,
+                      desc = "When a tooltip goes, its words stay where it was for this long, so there is time to finish reading them. The next tooltip puts them away. 0 lets a tooltip go at once, as the game does." },
+    motionPreset  = { kind = "cycle", label = "Motion", choices = { "FULL", "GENTLE", "NONE" }, default = "FULL", apply = After("ApplyMotionPreset"),
+                      names = { FULL = "Full", GENTLE = "Gentle", NONE = "None" },
+                      desc = "Every animation at once. Full: everything moves as it came. Gentle: fades and slides stay, flashes are soft and few, Starcut's animations play at half speed, and the glints, the moving sky and the popping chat bubbles are still. None: nothing moves at all. The switches below still change one thing at a time." },
+    combatCuesHear = { kind = "button", label = "Hear the combat sounds", run = function() if ns.HearCombatCues then ns:HearCombatCues() end end,
+                      desc = "Plays the three combat sounds one after another: low health, aggro, then a cast you can interrupt." },
     -- accessibility (14.5)
-    largerTextSize = { kind = "cycle", label = "Larger text size", choices = { 125, 150, 175 }, default = 125, apply = After("ApplyLargerText"),
-                      names = { [125] = "125%", [150] = "150%", [175] = "175%" },
-                      desc = "How large Larger text makes the add-on's lettering. At 150% and 175% some windows have less room, and the guide window stops at 150%." },
+    largerTextSize = { kind = "cycle", label = "Larger text size", choices = { 125, 150, 175, 200 }, default = 125, apply = After("ApplyLargerText"),
+                      names = { [125] = "125%", [150] = "150%", [175] = "175%", [200] = "200%" },
+                      desc = "How large Larger text makes the add-on's lettering, up to twice its size. Past 150% the lists reflow: a line too long for its row takes a second line instead of being cut, and the guide window grows wider." },     -- (15.0, idea 144)
     colorVisionShow = { kind = "button", label = "Show the color vision modes side by side", run = function() ns:ShowColorVisions() end,
                       desc = "Good, caution and bad in the usual colors and in each color vision mode, one line each. Click a line to use that mode." },
     speakVoice    = { kind = "button", label = "Next reading voice", run = function() ns:NextVoice() end,
@@ -181,6 +191,10 @@ ns.settingRows = {
                       desc = "Where the game has more than one text-to-speech voice, each click takes the next and says a line in it. Reading aloud, spoken alerts and directions use it." },
     calmScreen    = { kind = "button", label = "Calm screen", run = function() ns:CalmScreen() end,
                       desc = "Every animation and glow off in one click: reduce motion, safe flashing, a still sky, still emblems, no glints, frost or Starcut motion, no popping chat bubbles. Click again to put back what you had." },
+    screenReader  = { kind = "check", label = "Screen reader mode",      -- (15.0)
+                      desc = "Every Fantasy Glass UI window is read aloud as the keys move through it: its title and how many rows it has as it opens, then each line or button with how it is set and where it is. Turns on the keyboard in the settings and in windows, and their speech. Uses the game's text to speech with your reading voice and speed; in a fight only short lines are said." },
+    coach         = { kind = "check", label = "First-week tips",      -- (15.0)
+                      desc = "Over your first five sessions, a small card now and then with one tip about something you have not tried yet: the route planner, the gold window, the bags, Starcut, /fgui ask, Report a problem. Never in a fight, at most three a session, each tip once. \"No more tips\" on the card turns it off." },
     keyNavSay     = { kind = "check", label = "Say each setting as the keys reach it",
                       desc = "With the keyboard moving through the settings, each line is read aloud as you reach it: its name, and on or off, or its value. Uses the game's text to speech." },
     bigHitAreas   = { kind = "check", label = "Bigger hit areas for small buttons", apply = After("ApplyHitAreas"),
@@ -191,6 +205,8 @@ ns.settingRows = {
                       desc = "Lists settings that may help, from how the game and the add-on are set now: the game's colorblind mode or text to speech, small lettering, and more. Also /fgui support access." },
     lightPreset   = { kind = "button", label = "Light preset for older machines", run = function() ns:LightPreset() end,
                       desc = "The heaviest decoration off in one click: Starcut motion, gems and ornaments, frost and glints, the moving sky and emblems, bubble portraits and gliding bars. Click again to put it back." },
+    startupBudget = { kind = "slider", label = "Startup budget per feature (ms)", min = 0, max = 30, step = 1,      -- (15.0)
+                      desc = "A feature that took longer than this to start at your last login starts a few seconds after the loading screen instead, so you are in the game sooner. Frames, action bars, key bindings and what must be ready at once always start at login. 0 starts everything at login. /fgui perf startup lists the times." },
     autoCompact   = { kind = "check", label = "Summarize old daily records",
                       desc = "When a character's daily history is full, its oldest week is summarized into the weekly archive instead of being dropped, once a day. /fgui data compact undo CONFIRM undoes the last one." },
     readDialog    = { kind = "check", label = "Read talk and quests aloud",
@@ -344,21 +360,21 @@ ns.settingsCategories = {
         { title = "Accent and lettering", simple = true, rows = { "accentFrom", "sharedFont", "sharedBar" }, blocks = { { host = "look", from = "Accent", to = "Lettering" } } },
         { title = "Your own theme", blocks = { { host = "look", from = "Make your own theme" } } },
         { title = "Theme by place", blocks = { { host = "look", from = "Theme by place" } } },
-        { title = "Theme rules", rows = { "themeRules", "themeNightFrom", "themeNightTo", "themeDayMood", "seasonalThemes" }, blocks = { { host = "look", from = "Theme rules" } },
-          first = { "themeRules", "seasonalThemes", "themeOfWeek" } },     -- (14.0: everything that changes the theme by itself, together)
+        { title = "Theme rules", rows = { "themeRules", "themeNightFrom", "themeNightTo", "themeDayMood", "seasonalThemes", "yearSeasonThemes" }, blocks = { { host = "look", from = "Theme rules" } },
+          first = { "themeRules", "seasonalThemes", "yearSeasonThemes", "themeOfWeek" } },     -- (14.0: everything that changes the theme by itself, together)
         { title = "Class colors", rows = { "emblemAnim" }, blocks = { { host = "look", from = "Class colors" } } },
         { title = "Game windows" , rows = { "fades", "panelAlpha", "windowAlpha" } },
-        { title = "Sounds and notifications", rows = { "soundPack", "soundPackChannel" } },
+        { title = "Sounds and notifications", rows = { "soundPack", "soundPackChannel", "coach" } },      -- (15.0: coach)
         { title = "Alerts", blocks = { { extra = "alerts" } } },                                 -- (14.0) your own alerts (AlertsPage.lua)
         { title = "Away and screenshots", rows = { "streamerMode" }, blocks = { { host = "combat", from = "AFK screen" } } },
     } },
     { id = "access", title = "Accessibility", desc = "Seeing, hearing, flashing, calm, reading aloud and the keyboard.", new = true, sections = {
         { title = "Seeing", simple = true, new = true, rows = { "highContrast", "largerText", "largerTextSize", "contrastArrow", "colorblind", "colorVision", "colorVisionShow", "readableFont", "textOutline", "textBands", "targetOutline", "uiScale" },
           blocks = { { host = "look", from = "Contrast and text size" } } },
-        { title = "Hearing", simple = true, new = true, rows = { "spokenAlerts", "speakDirections", "speakVoice" } },
-        { title = "Flashing and motion", simple = true, new = true, rows = { "calmScreen", "reduceMotion", "stillSky", "safeFlash" } },
-        { title = "Focus and calm", new = true, rows = { "calmMode", "tooltipDelay" } },
-        { title = "Reading aloud", simple = true, new = true, rows = { "readDialog", "readHover", "readNow" } },
+        { title = "Hearing", simple = true, new = true, rows = { "spokenAlerts", "speakDirections", "speakVoice", "combatCuesHear" } },
+        { title = "Flashing and motion", simple = true, new = true, rows = { "motionPreset", "calmScreen", "reduceMotion", "stillSky", "safeFlash" } },
+        { title = "Focus and calm", new = true, rows = { "calmMode", "tooltipDelay", "tooltipLinger" } },
+        { title = "Reading aloud", simple = true, new = true, rows = { "screenReader", "readDialog", "readHover", "readNow" } },      -- (15.0: screenReader)
         { title = "Hands and keys", new = true, rows = { "bigControls", "bigHitAreas", "holdConfirm", "keyNav", "keyNavSay", "windowKeys", "windowKeysSay", "keysLeft", "keysNumpad", "keysBack" } },
         { title = "Share", new = true, rows = { "accessCopy", "accessPaste" } },
         { title = "Help and problems", rows = { "accessCheck", "crashReports", "crashShow", "crashFreeCount" } },
@@ -413,7 +429,7 @@ ns.settingsCategories = {
     } },
     { id = "layout", title = "Layout and profiles", desc = "Move and size panels, profiles, sharing and backups.", sections = {
         { title = "Moving and scale", simple = true, blocks = { { host = "layout" } } },
-        { title = "Profiles", simple = true, rows = { "settingsChanged", "autoCompact" }, blocks = { { host = "profiles" } } },
+        { title = "Profiles", simple = true, rows = { "settingsChanged", "autoCompact", "startupBudget" }, blocks = { { host = "profiles" } } },
     } },
     { id = "tools", title = "Tools", desc = "Windows to open and things to do once.", allOnly = true, sections = {
         { title = "Tools", blocks = { { host = "tools" } } },
@@ -433,21 +449,21 @@ end
 -- Every feature's switch, by section (the same order as the list in the setup).
 local PLACE = {
     ["Look and themes › Game windows"] = { "windows", "spellbook", "characterWindow", "moveWindows", "toolWindowsTheme", "rounded", "themeChrome", "modalTint", "barTexture", "combatTextFont", "snapPanels" },
-    ["Accessibility › Seeing"] = { "cursorRing", "colorblindAccent" },
+    ["Accessibility › Seeing"] = { "cursorRing", "colorblindAccent", "readingRuler", "dyslexiaSpacing", "questSteps" },     -- (15.0)
     ["Look and themes › Themes"] = { "nightMode", "themeFonts", "themeNumbers", "glassFrost", "themeMotion", "themeDetails", "headerLift", "secondAccent", "themeQuality", "glassWorldTint", "headingCaps" },      -- (14.0)
     ["Look and themes › Theme rules"] = { "themeOfWeek", "themeRaidLock" },                                                                                           -- (14.0)
-    ["Accessibility › Hearing"] = { "captions" },
+    ["Accessibility › Hearing"] = { "captions", "captionsMore", "combatCues", "bossNoteSpeak" },     -- (15.0: and more captions, combat sounds, boss notes aloud)
     ["Accessibility › Focus and calm"] = { "quietErrors" },
     ["Look and themes › Sounds and notifications"] = { "toasts", "versionNotice", "questSounds", "loginSplash", "loginLine" },
     ["Look and themes › Away and screenshots"] = { "afkScreen", "levelShot", "bossShot" },
     ["Frames and bars › Your frames"] = { "unitFrames", "ufFocusTarget", "ufThemeBars", "ufForecast", "ufLowHealth", "playerCast", "xpBar", "mirrorBars", "auraBars", "auraFilter", "classBar", "classResource", "consumeBar" },
-    ["Frames and bars › Starcut"] = { "starcutFramesOnly", "starcutMotion", "starcutCalmFights", "starcutControls", "starcutAuras", "starcutGems", "starcutFacetLight", "starcutOrnaments", "starcutGlowAccent", "starcutRaceArt", "starcutBadges", "starcutThreatRing", "starcutGemsMore", "plateHealthPlate" },
+    ["Frames and bars › Starcut"] = { "starcutFramesOnly", "starcutMotion", "starcutCalmFights", "starcutControls", "starcutAuras", "starcutGems", "starcutFacetLight", "starcutOrnaments", "starcutGlowAccent", "starcutRaceArt", "starcutBadges", "starcutThreatRing", "starcutGemsMore", "plateHealthPlate", "starcutContrast" },
     ["Frames and bars › Party, boss and arena"] = { "ufParty", "ufBoss", "ufArena", "frameBadges" },
     ["Frames and bars › Raid frames"] = { "raidFrames", "buffCoverage", "raidHealerMode" },
     ["Frames and bars › Numbers on frames"] = { "powerText", "healthNumbers", "powerNumbers", "xpNumbers", "plateHealth" },
     ["Frames and bars › Action bars"] = { "actionBars", "barEngine", "cooldownText", "barHotkeys", "barMacroNames", "barButtonStates", "barReadyFlash", "barTextPlates", "mountButtons", "totemBar", "travelBar", "quickKeys", "homeKey" },
     ["Frames and bars › Nameplates"] = { "nameplates", "plateMarks", "plateQuest", "plateExtras", "plateCastImportant" },
-    ["Combat › Cooldowns"] = { "cooldowns", "cdTimeline", "cooldownPulse", "roleHUD" },
+    ["Combat › Cooldowns"] = { "cooldowns", "cdTimeline", "cooldownPulse", "roleHUD", "rotationHelper" },     -- (15.0: rotationHelper)
     ["Combat › Alerts and warnings"] = { "buffAlerts", "buffMissing", "customAlerts", "speakAlerts", "combatAlert", "aggroWarn", "focusCastAlert", "executeLine", "executeClass", "locAlert", "imbueReminder", "totems", "pullCheck" },
     ["Combat › Timers"] = { "swingTimer", "combatTimer", "bossTimer", "pullTimerBar" },
     ["Combat › Damage and threat"] = { "damageMeter", "meterDock", "meterAuto", "threatMeter", "threatCompact", "deathRecap" },
@@ -457,7 +473,7 @@ local PLACE = {
     ["Groups and raids › Loot"] = { "lootRoll", "rollAdvice", "groupLoot", "lootBook", "rollTracker", "autoGreed", "lootBindSolo" },
     ["Groups and raids › Dungeons and runs"] = { "runLog", "wipeReview", "gearCheck", "autoCombatLog", "combatLogDungeons", "raidGraphics" },
     ["Groups and raids › Queues and battlegrounds"] = { "readyAlert", "queueAlert", "bgHelper", "autoRoleCheck" },
-    ["Bags and items › Bags and bank"] = { "bagWindow", "bankWindow", "storage", "bagBoE", "bagJunkIcon", "bagCombatUse", "bagSetMark", "bagBindMarks", "bagSoulboundMark", "bagPlacePerChar", "openAll", "lootLog" },
+    ["Bags and items › Bags and bank"] = { "bagWindow", "bankWindow", "storage", "bagBoE", "bagJunkIcon", "bagCombatUse", "bagSetMark", "bagBindMarks", "bagSoulboundMark", "bagPlacePerChar", "openAll", "lootLog", "bagQualityTint", "reagentBars" },
     ["Bags and items › Bag sections"] = { "bagSecMine", "bagSecUpgrades", "bagSecSets", "bagSecBoE", "bagSecMats", "bagSecConsumables", "bagSecRecipes" },
     ["Bags and items › Gear and upgrades"] = { "upgradeArrows", "upgradePrompt", "equipSets", "setOnFrame", "setsFollowSpec", "specButtons", "enchantCheck", "inspectLevels" },
     ["Bags and items › Item tooltips"] = { "tooltip", "tipHeader", "itemCounts", "tooltipExtras", "tooltipIDs", "madeByTip" },
@@ -466,7 +482,7 @@ local PLACE = {
     ["Bags and items › Auction and trade"] = { "auctionMemory", "auctionScan", "sellHints", "otherAddonPrices", "goldPriceChart", "goldScanRemind", "auctionHelper", "tradeLog" },
     ["Bags and items › Professions"] = { "craftBar", "profCooldowns", "skillUps" },
     ["Bags and items › Gold and farming"] = { "farming", "goldAuctionPanel", "goldLedger", "goldActivity", "goldBuybackWarn", "goldLogoutLine" },
-    ["Quests and map › Quests"] = { "questTracker", "questRewards", "trackerZones", "trackerCompact", "questLog", "quests", "autoQuest", "gossipOne" },
+    ["Quests and map › Quests"] = { "questTracker", "questRewards", "trackerZones", "trackerCompact", "questLog", "quests", "autoQuest", "gossipOne", "shareRoute", "followLeaderRoute" },
     ["Quests and map › Minimap"] = { "minimap", "minimapRound", "minimapDiamond", "starcutMinimap", "minimapSky", "minimapGemsRow", "buttonBag", "launcher", "minimapPlanner", "minimapGold", "mapTracking", "mapPing", "minimapZoneLevels", "rareAlert", "rareMemory" },
     ["Quests and map › Info bar"] = { "infobar", "infobarExtras", "infobarPlugins", "clock12", "clockServer" },
     ["Quests and map › World map and travel"] = { "mapCoords", "mapGroup", "smallMap", "mapWindowed", "flightTimer" },

@@ -5,7 +5,7 @@ local Secret = function(v) return ns:IsSecret(v) end
 -- (15.0) Professions, gold and the auction house (ideas 42-60): the parts that must work while the gold folder
 -- is not loaded. The lists that read them are in FantasyGlassUI_Gold/GoldTrade15.lua.
 --   Profession trainers you visit, what each teaches and for what skill: "learn now, and where" (42)
---   The enchants you know, with their materials, for the enchant price list (56)
+--   The enchants you know, from the profession levelling records, for the enchant price list (56)
 --   The herb and ore nodes you tap, and how long one at the same spot took to be back (44)
 --   Your auction sales and purchases, from the auction house's letters (49, 60)
 --   What fishing catches where, at your skill (57)
@@ -109,61 +109,23 @@ local function ReadTrainer()
 end
 
 ------------------------------------------------------------------------------------------
--- Enchants you know (56): an enchant makes no item, so the advisor's recipe record leaves it out. Read when the
--- profession window opens: ns.root.goldChars[charKey].enchants = { [recipeID] = { name, reagents = { { id, need } } } }.
+-- Enchants you know (56): an enchant makes no item. The profession levelling records (ProfLevelRecords.lua) keep
+-- every recipe your profession window lists, with its materials: the known ones that make nothing are the enchants.
+-- Returns { [recipeID] = { name, reagents = { { id, need } } } } for a character (this one by default).
 ------------------------------------------------------------------------------------------
-local ENCHANT_CAP = 300
-local function GoldChar(create, key)
-    local all = Store("goldChars", create)
-    if not all then return nil end
-    key = key or ns:CharKey()
-    if type(all[key]) ~= "table" then
-        if not create then return nil end
-        all[key] = {}
-    end
-    return all[key]
-end
-local function TradeReady()
-    local T = C_TradeSkillUI
-    if type(T) ~= "table" or not ns.Yes((Ask(T.IsTradeSkillReady))) then return false end
-    for _, f in ipairs({ "IsTradeSkillLinked", "IsTradeSkillGuild", "IsNPCCrafting" }) do
-        if ns.Yes((Ask(T[f]))) then return false end
-    end
-    return true
-end
-local function ReadEnchants()
-    if not TradeReady() then return end
-    local T = C_TradeSkillUI
-    local base = Ask(T.GetBaseProfessionInfo)
-    local profID = type(base) == "table" and Num(base.professionID)
-    if profID and profID ~= 333 then return end                    -- (only Enchanting's enchants make no item)
-    local ids = Ask(T.GetAllRecipeIDs)
-    if type(ids) ~= "table" then return end
-    local found, n = {}, 0
-    for _, id in ipairs(ids) do
-        id = Num(id)
-        local info = id and Ask(T.GetRecipeInfo, id)
-        if type(info) == "table" and ns.Is(info.learned, true) and n < ENCHANT_CAP then
-            local s = Ask(T.GetRecipeSchematic, id, false)
-            local out = type(s) == "table" and Num(s.outputItemID)
-            if type(s) == "table" and (not out or out <= 0) then
-                local reagents = {}
-                for _, slot in ipairs(type(s.reagentSlotSchematics) == "table" and s.reagentSlotSchematics or {}) do
-                    local first = type(slot) == "table" and type(slot.reagents) == "table" and slot.reagents[1]
-                    local item, need = type(first) == "table" and Num(first.itemID), type(slot) == "table" and Num(slot.quantityRequired)
-                    if item and need and need > 0 then reagents[#reagents + 1] = { id = item, need = need } end
-                end
-                if #reagents > 0 then
-                    found[id] = { name = Str(info.name) or Str(s.name) or ("#" .. id), reagents = reagents }
-                    n = n + 1
-                end
+function ns.KnownEnchants(key)
+    local all = Store("goldChars", false)
+    local rec = all and all[key or ns:CharKey()]
+    local out, n = {}, 0
+    for _, p in pairs(type(rec) == "table" and type(rec.profLevel) == "table" and rec.profLevel or {}) do
+        for id, r in pairs(type(p) == "table" and type(p.recipes) == "table" and p.recipes or {}) do
+            if type(r) == "table" and r.known and not Num(r.out) and Str(r.name) and type(r.reagents) == "table" and #r.reagents > 0 then
+                out[id] = { name = r.name, reagents = r.reagents }
+                n = n + 1
             end
         end
-        if ns.GoldYield then ns.GoldYield() end
     end
-    if n == 0 or not TradeReady() then return end
-    local rec = GoldChar(true)
-    if rec then rec.enchants, rec.enchantsDay = found, ns.Today() end
+    return out, n
 end
 
 ------------------------------------------------------------------------------------------
@@ -376,7 +338,7 @@ end
 ------------------------------------------------------------------------------------------
 ns:NewModule("profTrade15", function()
     local ev = CreateFrame("Frame")
-    for _, e in ipairs({ "TRAINER_SHOW", "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE", "MAIL_SHOW", "MAIL_INBOX_UPDATE", "LOOT_OPENED",
+    for _, e in ipairs({ "TRAINER_SHOW", "MAIL_SHOW", "MAIL_INBOX_UPDATE", "LOOT_OPENED",
         "MERCHANT_SHOW", "MERCHANT_UPDATE", "MERCHANT_CLOSED", "PLAYER_CAMPING", "PLAYER_QUITING", "LOGOUT_CANCEL" }) do
         pcall(ev.RegisterEvent, ev, e)
     end
@@ -391,7 +353,7 @@ ns:NewModule("profTrade15", function()
         if prevSent then prevSent(name, skill, spellID) end
         pendingNode = (skill == 182 or skill == 186) and { name = Str(name), skill = skill } or nil
     end
-    local tradeGen, mailGen, merchantOpen, warned, toldLogout = 0, 0, false, {}, false
+    local mailGen, merchantOpen, warned, toldLogout = 0, false, {}, false
     local function Buyback(closing)
         if not (ns.db and ns.db.goldBuybackWarn) then return end
         local slots = ReadBuyback()
@@ -418,13 +380,6 @@ ns:NewModule("profTrade15", function()
                 local prof, services = ReadTrainer()
                 local at = ns.GoldMerchantHere and ns.GoldMerchantHere()
                 if prof and #services > 0 and at then ns.ProfTrainerNote(Store("profTrainers", true), at, prof, services, ns:CharKey(), ns.Today()) end
-            end)
-        elseif event == "TRADE_SKILL_SHOW" or event == "TRADE_SKILL_LIST_UPDATE" then
-            tradeGen = tradeGen + 1
-            local mine = tradeGen
-            ns:After(1.2, function()
-                if mine ~= tradeGen or InFight() or not TradeReady() then return end
-                if ns.GoldJob then ns.GoldJob(ReadEnchants, "enchants15") else pcall(ReadEnchants) end
             end)
         elseif event == "MAIL_SHOW" or event == "MAIL_INBOX_UPDATE" then
             mailGen = mailGen + 1
