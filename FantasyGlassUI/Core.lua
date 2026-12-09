@@ -217,6 +217,8 @@ ns.defaults = {
     questGuide       = true,        -- step-by-step quest guides (nothing shows until you follow one)
     guideSound       = true,
     guideCompactCombat = true,      -- (14.5) in a fight the guide panel is one line, its step
+    shareRoute       = false,       -- (15.0) as party leader, tell the party which guide step you are on (the owner's choice: off)
+    followLeaderRoute = true,       -- (15.0) show the party leader's shared step on the guide panel
     plannerGroup     = "solo",      -- which quests the route planner may pick: solo, grouped or all
     plannerLearnFlights = true,
     plannerRested    = true,        -- kills count double while you are rested
@@ -3675,6 +3677,7 @@ ns.helpLines = {
     { "/fgui guide route", "change, move or take out the steps of the guide you are following" },
     { "/fgui guide build <name>", "write a new guide step by step: a form for each step, and Here for where you stand" },   -- (14.5)
     { "/fgui guide duo [name]", "plan one route with a friend who has the add-on (/fgui guide duo off to stop)" },
+    { "/fgui guide leader", "point your arrow at your party leader's shared route step (/fgui guide leader off to stop)" },   -- (15.0)
     { "/fgui guide share", "your route as a plan code to copy, to read on the website's plan page" },
     { "/fgui guide keys", "the guide panel's menu, to use with the keyboard" },
     { "/fgui guide rested", "your rested experience: how much you have, how much you will have when you come back, and the nearest inn" },
