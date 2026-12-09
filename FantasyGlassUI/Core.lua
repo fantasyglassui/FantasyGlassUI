@@ -464,6 +464,8 @@ ns.defaults = {
     bagPlacePerChar  = true,        -- (14.5) the bag and bank windows open where each character last put them
     junkReview       = false,       -- (14.5) at a vendor, the junk to sell is listed first, once a visit
     merchantSearch   = true,        -- (14.5) a search box above the vendor's window
+    bagQualityTint   = false,       -- (15.0) the bag window washes each item's slot in its quality color (Belongings15.lua)
+    reagentBars      = false,       -- (15.0) small bars for your arrows or bullets, soul shards and class reagents
     tooltipIDs       = false,       -- item and spell ID numbers in tooltips
     moveWindows      = true,        -- the game's own windows can be dragged, and open where they were left
     windowPos        = {},          -- where: [window name] = { point, relative point, x, y }
@@ -3793,6 +3795,17 @@ ns.helpLines = {
     { "/fgui chattabs", "make a Loot tab and a Whispers tab" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui find <word>", "one search over every character's bags, bank, mail and guild bank" },     -- (15.0) Belongings15.lua
+    { "/fgui banktabs", "a suggested bank tab for each kind of item: reagents, gear sets, quest items..." },
+    { "/fgui itemage", "what has sat unchanged longest in your bags and bank" },
+    { "/fgui clutter", "soulbound gear no gear set uses, well below what you wear or unused for a month" },
+    { "/fgui setshared", "the items two or more of your gear sets share" },
+    { "/fgui mailcal", "when the mail on each of your characters leaves, soonest first" },
+    { "/fgui itemnote [item] <note>", "your own note on an item, in its tooltip and at a vendor who sells it; alone: every note" },
+    { "/fgui alttasks", "what each of your characters should do next: train, mail, sell, bank" },
+    { "/fgui ilvl", "each character's item level over time" },
+    { "/fgui questclean", "quest items in your bags that no quest in your log needs now" },
+    { "/fgui recap played", "time played on each character, week by week" },
     { "/fgui profplan [profession] [skill]", "the cheapest way to that skill, step by step, with a shopping list; nothing is bought for you" },     -- (15.0)
     { "/fgui bagspace [n]", "what to sell, bank or destroy to free n bag slots, what you give up least first; you do the selling" },     -- (15.0)
     { "/fgui acceptance", "the release checks to do in the real game, to tick off on this character" },
@@ -3976,6 +3989,16 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    find = function(t) ns:ShowFind15(t) end,                        -- (15.0) Belongings15.lua
+    banktabs = function() ns:ShowBankTabs15() end,                  -- (15.0)
+    itemage = function() ns:ShowItemAge15() end,                    -- (15.0)
+    clutter = function() ns:ShowClutter15() end,                    -- (15.0)
+    setshared = function() ns:ShowSetShared15() end,                -- (15.0)
+    mailcal = function() ns:ShowMailCalendar15() end,               -- (15.0)
+    itemnote = function(t) ns:ItemNoteCommand15(t) end,             -- (15.0)
+    alttasks = function() ns:ShowAltTasks15() end,                  -- (15.0)
+    ilvl = function() ns:ShowIlvl15() end,                          -- (15.0)
+    questclean = function() ns:ShowQuestClean15() end,              -- (15.0)
     profplan = function(t) if ns:LoadGold() and ns.GoldProfPlanCommand then ns:GoldProfPlanCommand(t) end end,     -- (15.0) GoldProfPlan.lua
     bagspace = function(t) if ns:LoadGold() and ns.GoldBagSpaceCommand then ns:GoldBagSpaceCommand(t) end end,     -- (15.0) GoldBagSpace.lua
     acceptance = function() ns:ShowLiveAcceptance() end,           -- (15.0) SelfTestLive15.lua

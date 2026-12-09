@@ -57,6 +57,7 @@ globals = {
 }
 -- the game's own names the add-on reads
 read_globals = {
+    "ATTACHMENTS_MAX_RECEIVE",
     "AbbreviateNumbers",
     "AcceptGroup",
     "AcceptQuest",
@@ -229,6 +230,7 @@ read_globals = {
     "GetGuildRosterInfo",
     "GetInboxHeaderInfo",
     "GetInboxItem",
+    "GetInboxItemLink",
     "GetInboxNumItems",
     "GetInstanceInfo",
     "GetInventoryItemDurability",

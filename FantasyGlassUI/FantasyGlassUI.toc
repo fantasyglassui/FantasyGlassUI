@@ -193,6 +193,7 @@ AskPlaces145.lua
 Goals14Gear.lua
 Goals14Lockouts.lua
 Goals14Class.lua
+Belongings15.lua
 CollectPlanner.lua
 Briefing.lua
 SelfTest.lua
