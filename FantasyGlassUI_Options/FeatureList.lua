@@ -182,6 +182,8 @@ local groups = {
         { "questRewards", "Quest tracker: rewards" },
         { "trackerZones",   "Quest tracker: by zone" },                   -- (14.5)
         { "trackerCompact", "Quest tracker: compact" },                   -- (14.5)
+        { "shareRoute",     "Share my route step with my party" },        -- (15.0)
+        { "followLeaderRoute", "Show the leader's route step" },          -- (15.0)
         { "questLog",       "Quest log (L / /ql)" },
         { "quests",         "Quest banners & reward hint" },
         { "questSounds",    "Quest sounds" },
@@ -540,6 +542,8 @@ local DESC = {
     readyReport = "When a ready check starts, lists anyone missing food, a flask or elixir, or a class buff someone in the group can give. Only outside a fight. /fgui ready shows it any time.",
     rareMemory = "Remembers where the rare alert spotted each rare or treasure, and marks them on the world map. Only what you have found yourself. /fgui rares lists them.",
     questRewards = "The experience and money each quest gives, beside its name on the tracker; in gold once the quest is ready to turn in.",
+    shareRoute = "When you lead a party, party members who use Fantasy Glass UI see the guide step you are on: its quest, the zone and how far it is. Only the step is sent, as a hidden add-on message to your party, when it changes and never in a fight. Off as it comes.",     -- (15.0)
+    followLeaderRoute = "When your party leader shares their route step, it shows as a line on your guide panel, and Follow the leader's route in the panel's menu (or /fgui guide leader) points your arrow there.",     -- (15.0)
     goalsPanel = "A small panel of what you are working towards, with a bar each: reputations (/fgui goal rep <name>), gold on all your characters (/fgui goal gold 10000), a level (/fgui goal level 60), a mount (/fgui goal mount <name>), achievements, your own goals, and items (/fgui goal and a shift-clicked item with a number), counted on all your characters, with where a boss drop drops in its tooltip. A goal reached says so once.",
     petCare = "Hunters: when your pet drops below happy, one line in chat says what in your bags it can eat (at most every ten minutes, never in a fight). /fgui petcare shows your pet, or a warlock's demons.",
     reagentWatch = "Your class reagents (candles, powders, ankhs, symbols, shards) say once when they run low, and a merchant that sells one you are low on says so when you open it. Nothing is bought.",
@@ -824,6 +828,7 @@ local NO_PRESET = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildR
                     glassWorldTint = true, headingCaps = true, themeRaidLock = true,     -- (14.0)
                     plateCastImportant = true,     -- (14.5: a choice to show less, never a preset's)
                     bubbleTyping = true, minimapSky = true, minimapGemsRow = true, trackerZones = true, trackerCompact = true, snapWindows = true, posPerScreen = true,     -- (14.5)
+                    shareRoute = true,     -- (15.0: it sends to your party, the owner's choice only)
                     bubbleHideRaid = true, bubbleHideCity = true, bubbleHideCombat = true,     -- (14.0 polish: hide switches; Everything never hides bubbles)
                     bubbleMotion = true, bubbleShapes = true, bubbleMood = true, bubbleThreads = true, bubbleEmoteIcons = true, bubbleOwnBar = true, bubblePortraits = true,
                     barHotkeys = true, barMacroNames = true, barButtonStates = true, barReadyFlash = true, barTextPlates = true, ufForecast = true, quietErrors = true, snapPanels = true, chatNameSound = true,
@@ -898,6 +903,7 @@ local NEEDS = {
     raidHealerMode = "raidFrames", threatCompact = "threatMeter",     -- (14.5)
     plateHealthPlate = "nameplates", plateCastImportant = "plateExtras",
     minimapGemsRow = "starcutMinimap", trackerZones = "questTracker", trackerCompact = "questTracker", bubbleTyping = "ufParty",     -- (14.5)
+    shareRoute = "questGuide", followLeaderRoute = "questGuide",     -- (15.0)
     minimapZoneLevels = "minimap",   -- (14.5)
     bagSecMats = "bagWindow", bagSecConsumables = "bagWindow", bagSecRecipes = "bagWindow",
     bagBindMarks = "bagWindow", bagSoulboundMark = "bagWindow", bagPlacePerChar = "bagWindow",      -- (14.5)
@@ -1073,7 +1079,8 @@ local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRan
                   meterAuto = true, whisperInviteAll = true, minimapPlanner = true, minimapGold = true, goldAuctionPanel = true, chatButtons = true,
                   plateHealthPlate = true, plateCastImportant = true, groupCDsByTime = true, threatCompact = true, executeClass = true, pullTimerBar = true,     -- (14.5)
                   glassWorldTint = true, headingCaps = true, themeRaidLock = true,     -- (14.0)
-                  minimapSky = true, minimapGemsRow = true, trackerZones = true, trackerCompact = true, snapWindows = true, posPerScreen = true }     -- (14.5)
+                  minimapSky = true, minimapGemsRow = true, trackerZones = true, trackerCompact = true, snapWindows = true, posPerScreen = true,     -- (14.5)
+                  shareRoute = true, followLeaderRoute = true }     -- (15.0)
 ns.featureInstant = INSTANT
 function ns:ApplyInstant()                                   -- redraw whatever those switches show
     for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapSky", "TrackerRefresh", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "GoldAuctionApplySwitch", "ApplyChatButtons", "ApplyStarcutScope", "ApplyThemeDetails", "ApplyButtonLook", "RefreshBarExtras", "ApplyStarcutControls", "ApplyStarcutAuras", "ApplyStarcutOrnaments", "ApplyFrameBadges", "ApplyPlateMarks", "ApplyThemeLooks", "ApplyStarcutDiamonds", "ApplyAccentRoles" }) do
