@@ -14,5 +14,11 @@
  "Only these counts, no names or errors. Send the code if you want them added to the website's figures:": {},
  "Warn when a part uses too much memory": {},
  "Once a session, a line in chat when a part of the add-on (the core, the settings window, the route planner, the gold advisor or the translations) grows to three times the memory it held once loaded, which points to a leak. Read every five minutes, never in a fight. /fgui perf memory lists each part against its budget.": {},
- "each part's memory against its budget": {}
+ "each part's memory against its budget": {},
+ "Error-free sessions by version": {},
+ "From players who chose to count them (Count error-free sessions, in the add-on) and sent us the code in their problem report. A session runs from login to logout or reload.": {},
+ "Version": {},
+ "Error-free": {},
+ "Sessions": {},
+ "Players": {}
 }
