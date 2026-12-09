@@ -107,7 +107,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui raidsort group\|role\|name`, `/fgui resetinstances` | Order of the raid frames; reset your instances |
 | `/fgui way 45 62`, `/fgui mount`, `/fgui mapsize 70` | A waypoint (alone, it clears), a random favorite mount, the size of the smaller world map |
 | `/fgui restock [item] 5`, `/fgui gold`, `/fgui shop`, `/fgui trades`, `/fgui loot`, `/fgui deposit` | Restock list, gold history, shopping list for the selected recipe, trade log, loot log, deposit crafting materials |
-| `/fgui keyword <word>`, `/fgui whispers`, `/fgui chattabs` | Keyword alerts, the whisper window, a Loot and a Whispers tab |
+| `/fgui keyword <word>`, `/fgui whispers [clear]`, `/fgui chattabs [preset]` | Keyword alerts, the whisper window (clear forgets kept whispers), a Loot and a Whispers tab, or a preset's tabs: questing, raiding or trading |
 | `/fgui notepad`, `/fgui todo <text>`, `/fgui calc 20*45` | Notepad, to-do list ("daily ..." comes back each day), calculator |
 | `/fgui execute 20`, `/fgui spec`, `/fgui volume 60`, `/fgui currency <id>` | Execute line, talent set, master volume, the info bar's currency |
 | `/fgui media`, `/fgui font <name>`, `/fgui bartexture <name>`, `/fgui mute <number>`, `/fgui addons` | Fonts and textures from other add-ons, mute a sound file, add-on memory |
@@ -163,6 +163,11 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui alttasks` | What each of your characters should do next: train, collect mail, sell greys, make bag room |
 | `/fgui ilvl` | Each character's item level over time |
 | `/fgui questclean` | Quest items in your bags that no quest in your log needs now (you sell or destroy them) |
+| `/fgui partyquests` | Who in your party still needs which quest objective (party members with the add-on who share their progress) |
+| `/fgui spam [clear]` | The players whose messages looked like spam this session; click twice to ignore one (Suggest spammers to ignore) |
+| `/fgui guild [word]`, `/fgui guildevents` | Your guild with level, class, professions, where they are or when last seen, and your notes; the guild's and your own calendar events |
+| `/fgui lfgtags [add <words>]` | Tags for the group finder: click them on, then copy the line |
+| `/fgui honor`, `/fgui bg` | Honor this session, an hour and per battleground; the battleground panel with each base or flag and its timer |
 | `/fgui profplan [profession] [skill]` | The cheapest way to that profession skill, step by step, from the recipes you know and those your trainer showed you, with a shopping list; nothing is bought for you |
 | `/fgui bagspace [n]` | What to sell, bank or destroy to free n bag slots (5 if left out), what you give up least first; click a line to see the item. Also "Free space" in the bag window |
 | `/fgui rotation [from to \| reset]` | The rotation helper's order: a window to reorder it; `3 1` moves the third to the top; `reset` the default order |

@@ -251,7 +251,11 @@ ns.chatTabPlans = {
     { name = "Loot", groups = { "LOOT", "MONEY", "CURRENCY", "COMBAT_XP_GAIN", "COMBAT_FACTION_CHANGE", "SKILL", "TRADESKILLS" } },
     { name = "Whispers", groups = { "WHISPER", "BN_WHISPER" } },
 }
-function ns:SetupChatTabs()
+-- (15.0) `plans`: another set of tabs (a preset: /fgui chattabs raiding); a plan's `channels` are words a joined
+-- channel's name holds (the Trade channel), added to that tab.
+function ns:SetupChatTabs(plans)
+    local preset = plans ~= nil
+    plans = type(plans) == "table" and plans or ns.chatTabPlans
     if type(FCF_OpenNewWindow) ~= "function" then
         ns:Print("This game client does not let add-ons make chat tabs.")
         return 0
@@ -262,7 +266,7 @@ function ns:SetupChatTabs()
         if type(name) == "string" and not Secret(name) then have[name] = true end
     end
     local made = 0
-    for _, plan in ipairs(ns.chatTabPlans) do
+    for _, plan in ipairs(plans) do
         local title = ns:Tr(plan.name)
         if not have[title] and not have[plan.name] then
             local ok, frame = pcall(FCF_OpenNewWindow, title)
@@ -270,11 +274,15 @@ function ns:SetupChatTabs()
                 if frame.RemoveAllMessageGroups then pcall(frame.RemoveAllMessageGroups, frame) end
                 if frame.RemoveAllChannels then pcall(frame.RemoveAllChannels, frame) end
                 for _, group in ipairs(plan.groups) do if frame.AddMessageGroup then pcall(frame.AddMessageGroup, frame, group) end end
+                if plan.channels and frame.AddChannel and ns.JoinedChannelsLike then          -- (15.0)
+                    for _, channel in ipairs(ns.JoinedChannelsLike(plan.channels)) do pcall(frame.AddChannel, frame, channel) end
+                end
                 made = made + 1
             end
         end
     end
     if made > 0 then ns:Print("Made %d chat tabs. Right-click a tab to change what it shows.", made)
+    elseif preset then ns:Print("Those chat tabs are there already.")
     else ns:Print("The Loot and Whispers tabs are there already.") end
     return made
 end

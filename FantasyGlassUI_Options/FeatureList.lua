@@ -102,6 +102,8 @@ local groups = {
         { "wipeReview",     "Wipe review (/fgui wipe)" },     -- (14.5)
         { "buffCoverage",   "Raid frames: mark missing buffs I can give" },
         { "enemyCDs",       "Enemy trinket, interrupt and dispel cooldowns" },
+        { "bgPanel",        "Battleground objectives and timers" },     -- (15.0)
+        { "pvpNearWarn",    "Warn me when an enemy player is near" },     -- (15.0)
         { "mountButtons",   "Mount and pet buttons" },
         { "madeByTip",      "Tooltips: who of your characters can make it" },
         { "totemBar",       "Totem bar (Shamans)" },
@@ -306,6 +308,10 @@ local groups = {
         { "recentMates",    "Remember recent group mates" },
         { "groupNotices",   "Group join and leave notices" },
         { "rollTracker",    "Roll tracker" },
+        { "partyQuestShare", "Share quest progress with my party" },     -- (15.0)
+        { "lootRulesNote",  "Loot rules when I join a group" },     -- (15.0)
+        { "spamSuggest",    "Suggest spammers to ignore" },     -- (15.0)
+        { "whisperKeep",    "Keep whispers between sessions" },     -- (15.0)
     } },
     { "Bags and bag rules", {
         { "bagWindow",      "One-window bags" },
@@ -707,6 +713,12 @@ local DESC = {
     playerNotes   = "Your own note on any player, shown in their tooltip and when they join your group. /fgui note and the text, with the player targeted.",
     recentMates   = "Remembers the last forty people you grouped with. /fgui recent lists them: click to whisper, right-click to invite.",
     groupNotices  = "A line in chat and a sound when someone joins or leaves your group, and when a party is full.",
+    partyQuestShare = "Party members who also use Fantasy Glass UI see how far you are with each quest, on the add-on's hidden messages (never in chat). /fgui partyquests shows who still needs which objective; theirs show whether or not you share.",     -- (15.0)
+    lootRulesNote = "One line in your chat window when you join a group, and when the leader changes it: the loot method and from which quality it is rolled for.",     -- (15.0)
+    spamSuggest   = "Whispers and channel lines that look like gold selling or adverts are noted, with one line in chat. /fgui spam lists who sent them: click twice to ignore one. Nobody is ignored unless you click; friends, guildmates and your group never count.",     -- (15.0)
+    whisperKeep   = "The whisper window's conversations are kept when you log out, per person, until you clear them with /fgui whispers clear (or clear <name>). Off again forgets them.",     -- (15.0)
+    bgPanel       = "In battlegrounds: a small panel with each base or flag, what the game says it is doing, a bar for its timer while it is being taken, and the score lines from the top of the screen. /fgui bg shows it at any time. Flag carriers' respawn times are not told to add-ons.",     -- (15.0)
+    pvpNearWarn   = "In the open world: a line on screen and a sound when an enemy player flagged for PvP comes into view (their name plate shows), once in two minutes for the same player. Not in instances or while resting. Needs enemy name plates on.",     -- (15.0)
     rollTracker   = "Gathers everyone's /roll. /fgui rolls shows them highest first and names the winner; only 1-100 and a player's first roll count.",
     restockOn     = "Things you always want with you: /fgui restock, the item and a number. Whenever a vendor sells one, the difference is bought.",
     auctionScan   = "A Scan prices button on the auction house reads every auction at once (the auction house allows it about every 15 minutes) for the prices in tooltips and the Sell now, Hold and Vendor it hints. It also reads full scans made by other add-ons.",
@@ -931,6 +943,7 @@ local NEEDS = {
     bagSecMats = "bagWindow", bagSecConsumables = "bagWindow", bagSecRecipes = "bagWindow",
     bagBindMarks = "bagWindow", bagSoulboundMark = "bagWindow", bagPlacePerChar = "bagWindow",      -- (14.5)
     bagQualityTint = "bagWindow",      -- (15.0)
+    whisperKeep = "whisperWindow",     -- (15.0)
 }
 ns.featureNeeds = NEEDS
 function ns:FeatureHidden(key) return (ns.aurasLocked and LOCKED_HIDE[key]) and true or false end
@@ -1106,6 +1119,7 @@ local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRan
                   glassWorldTint = true, headingCaps = true, themeRaidLock = true,     -- (14.0)
                   minimapSky = true, minimapGemsRow = true, trackerZones = true, trackerCompact = true, snapWindows = true, posPerScreen = true,     -- (14.5)
                   starcutContrast = true, captionsMore = true, combatCues = true, readingRuler = true, dyslexiaSpacing = true, questSteps = true, bossNoteSpeak = true,     -- (15.0)
+                  partyQuestShare = true, lootRulesNote = true, spamSuggest = true, whisperKeep = true, bgPanel = true, pvpNearWarn = true,     -- (15.0)
                   shareRoute = true, followLeaderRoute = true }     -- (15.0)
 ns.featureInstant = INSTANT
 function ns:ApplyInstant()                                   -- redraw whatever those switches show

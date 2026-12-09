@@ -40505,6 +40505,92 @@ try("15.0 secd: ammo and reagent bars, and the bag quality tint (ideas 75, 77)",
 end)
 -- (15.0) secd tests go above this line
 -- (15.0) sece tests go above this line
+try("15.0: shared quest progress: messages checked both ways, and who still needs what", function()
+    if type(ns.PQParse) ~= "function" then error("no quest progress helper") end
+    local msg = ns.PQEncode(123, { { done = 3, need = 8 }, { done = 1, need = 1 } })
+    if msg ~= "PQ:123:3/8,1/1" then error("encoded as " .. tostring(msg)) end
+    local k, q, objs = ns.PQParse(msg)
+    if k ~= "quest" or q ~= 123 or #objs ~= 2 or objs[1].done ~= 3 then error("not read back") end
+    if ns.PQParse("PQQ") ~= "ask" then error("the ask was not read") end
+    for _, bad in ipairs({ "PQ:0:1/1", "PQ:5:9/8", "PQ:5:1/2,,1/1", "PQ:x:1/1", "GLQ:1", "PQ:5:" .. string.rep("1/1,", 12) .. "1/1" }) do
+        if ns.PQParse(bad) ~= nil then error("accepted " .. bad) end
+    end
+    local k2, _, none = ns.PQParse("PQ:77:")
+    if k2 ~= "quest" or #none ~= 0 then error("a handed-in quest not read") end
+    local store = {}
+    if not ns.PQHear(store, "Kaelith", 123, objs) then error("not heard") end
+    if ns.PQHear(store, "bad|name", 123, objs) then error("a bad name was kept") end
+    local lines = ns.PQLines(store, { [123] = { { done = 8, need = 8 }, { done = 1, need = 1 } } }, "Me", function() return "Boars" end, function() return "Boar Meat" end)
+    local text = ""
+    for _, l in ipairs(lines) do text = text .. tostring(l.left) .. "=" .. tostring(l.right) .. ";" end
+    if not text:find("Boars", 1, true) or not text:find("3/8 Boar Meat", 1, true) then error("lines: " .. text) end
+    ns.PQPrune(store, {})
+    if next(store) then error("someone who left was kept") end
+    local keep = ns.db.partyQuestShare
+    ns.db.partyQuestShare = false
+    local okS, n = pcall(ns.partyQuestTest.Share, true)
+    ns.db.partyQuestShare = keep
+    if not okS or n ~= 0 then error("sent with sharing off: " .. tostring(n)) end
+end)
+try("15.0: the loot rules line, and spam suggestions that only you act on", function()
+    local line = ns.LootRulesLine(3, 2)
+    if type(line) ~= "string" or not line:find("Loot", 1, true) then error("group loot: " .. tostring(line)) end
+    if ns.LootRulesLine("personalloot", 2) and ns.LootRulesLine("personalloot", 2):find("better", 1, true) then error("personal loot has no threshold") end
+    if ns.LootRulesLine(99, 2) ~= nil then error("an unknown method was named") end
+    if ns.SpamScore("WTS cheap gold www.goldnow.com instant delivery $5") < ns.SPAM_SCORE then error("spam not seen") end
+    if ns.SpamScore("LFM Stockades need a healer") >= ns.SPAM_SCORE then error("a group call counted as spam") end
+    ns.SpamForget()
+    if not ns.SpamNote("Spammer", "cheap gold", 0) or ns.SpamNote("Spammer", "again", 1) then error("noted twice") end
+    if ns.spamSuspects.Spammer.count ~= 2 then error("not counted") end
+    local okC = pcall(ns.SpamCommand, ns, "")
+    ns.SpamForget()
+    if not okC or next(ns.spamSuspects) then error("list or clear failed") end
+end)
+try("15.0: guild roster, guild events, kept whispers, chat presets and group finder tags", function()
+    local lines, n = ns.GuildRosterLines({
+        { name = "Ann", level = 30, online = false, hours = 50, className = "Mage" },
+        { name = "Bob", level = 20, online = true, zone = "Duskwood", profs = { "Alchemy 150" } },
+        { name = "Cid", level = 60, online = true, note = "great healer" } }, "")
+    if n ~= 3 or lines[1].name ~= "Cid" or lines[3].name ~= "Ann" then error("order wrong") end
+    local _, m = ns.GuildRosterLines({ { name = "Bob", profs = { "Alchemy" } }, { name = "Cid" } }, "alch")
+    if m ~= 1 then error("filter by profession failed") end
+    local ev = ns.GuildEventLines({ { title = "Raid night", kind = "guild", inDays = 3, hour = 20, minute = 0 }, { title = "Meeting", kind = "yours", inDays = 0, hour = 18 } })
+    if #ev ~= 2 or not tostring(ev[1].left):find("Meeting", 1, true) then error("events not soonest first") end
+    local clean = ns.WhisperStoreClean({ order = { "Ann", "bad|x", 5 }, by = { Ann = { lines = { { text = "hi" }, "junk" } }, ["bad|x"] = { lines = {} } } })
+    if not clean or #clean.order ~= 1 or #clean.by.Ann.lines ~= 1 then error("saved whispers not checked") end
+    if ns.WhisperStoreClean("nope") ~= nil then error("junk accepted") end
+    local keepW, keepRoot, keepStore = ns.db.whisperKeep, ns.root.whisperHistory, ns.whispers
+    ns.db.whisperKeep = false; ns.root.whisperHistory = { order = {}, by = {} }
+    ns.WhisperKeepSync()
+    local forgot = ns.root.whisperHistory == nil
+    ns.db.whisperKeep = true
+    ns.WhisperKeepSync()
+    local kept = ns.root.whisperHistory == ns.whispers
+    ns.db.whisperKeep, ns.root.whisperHistory, ns.whispers = keepW, keepRoot, keepStore
+    if not forgot or not kept then error("keep whispers: forgot " .. tostring(forgot) .. " kept " .. tostring(kept)) end
+    for _, p in ipairs({ "questing", "raiding", "trading" }) do if type(ns.CHAT_TAB_PRESETS[p]) ~= "table" then error("no preset " .. p) end end
+    if type(ns.JoinedChannelsLike({ "trade" })) ~= "table" then error("channel lookup") end
+    local line = ns.LfgTagLine({ "LFM", "Need tank" }, { LFM = true, ["@level"] = true }, 24, "Duskwood")
+    if line ~= "LFM, level 24" then error("tag line: " .. tostring(line)) end
+end)
+try("15.0: battleground objectives, arena trinkets, honor and enemy players near", function()
+    if ns.BGOwner("ab-node-horde", nil) ~= "Horde" or ns.BGOwner("x", "nothing") ~= nil then error("owner") end
+    local rows = ns.BGObjectiveRows({ { id = 1, name = "Stables" }, { id = 2, name = "Mill", left = 30 }, { id = 3, name = "Farm", left = 10 }, { id = 4 } })
+    if #rows ~= 3 or rows[1].name ~= "Farm" or rows[3].name ~= "Stables" then error("rows order") end
+    if ns.BGWidgetText("|T123:0|t Reinforcements: 300 ") ~= "Reinforcements: 300" then error("widget text") end
+    local t = ns.ArenaTrinketFrom(42292, 100000, 120000)
+    if not t or t.ends ~= 220 or ns.ArenaTrinketFrom(42292, 0, 0) ~= nil then error("trinket") end
+    if ns.HonorDelta(100, 150, 1000) ~= 50 or ns.HonorDelta(900, 50, 1000) ~= 150 then error("honor delta") end
+    if ns.HonorPerHour(500, 1800) ~= 1000 or ns.HonorPerHour(5, 10) ~= 0 then error("per hour") end
+    local list = {}
+    for i = 1, 25 do ns.HonorKeep(list, { honor = i, seconds = 600 }) end
+    if #list ~= 20 or list[1].honor ~= 25 then error("kept records") end
+    if not ns.PvPNearWarn(true, true, true, true, "none", false) then error("no warning") end
+    if ns.PvPNearWarn(true, true, true, true, "pvp", false) or ns.PvPNearWarn(true, true, true, true, "none", true) or ns.PvPNearWarn(true, true, nil, true, "none", false) then error("warned when it should not") end
+    local okH = pcall(ns.ShowHonor, ns)
+    if ns.bgPanelTest then ns.bgPanelTest.Force(true); local okB = pcall(ns.bgPanelTest.Update); ns.bgPanelTest.Force(false); pcall(ns.bgPanelTest.Update); if not okB then error("bg panel") end end
+    if not okH then error("honor window") end
+end)
 -- (15.0) secf tests go above this line
 -- (15.0) secg tests go above this line
 try("15.0: accessibility (sech): combat cues, boss notes aloud, color vision on plates, motion presets", function()
