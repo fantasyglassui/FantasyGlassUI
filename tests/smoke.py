@@ -39565,6 +39565,17 @@ end)
 -- (15.0) look15 tests go above this line
 -- (15.0) access15 tests go above this line
 -- (15.0) web15 tests go above this line
+-- (15.0) seca tests go above this line
+-- (15.0) secb tests go above this line
+-- (15.0) secc tests go above this line
+-- (15.0) secd tests go above this line
+-- (15.0) sece tests go above this line
+-- (15.0) secf tests go above this line
+-- (15.0) secg tests go above this line
+-- (15.0) sech tests go above this line
+-- (15.0) seci tests go above this line
+-- (15.0) secj tests go above this line
+-- (15.0) seck tests go above this line
 
 -- (14.5) An encounter, in the SECRET pass: the game's frames hide their colors, draw layers, names, sizes and points,
 -- and chat hides who spoke and what (a boss's yell). Every script and hook once more, chat events and filters with
