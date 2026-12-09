@@ -203,6 +203,7 @@ Endgame15Runs.lua
 Goals14Class.lua
 Belongings15.lua
 CollectPlanner.lua
+ProfTrade15.lua
 Briefing.lua
 SelfTest.lua
 

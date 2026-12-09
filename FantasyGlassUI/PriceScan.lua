@@ -67,6 +67,10 @@ local function Stage(cur, a, today)
             e.hist = {}
             for d, p in pairs(cur.hist) do e.hist[d] = p end
         end
+        if type(cur.old) == "table" then                    -- (15.0) the older lows too: the store's own is not touched yet
+            e.old = {}
+            for d, p in pairs(cur.old) do e.old[d] = p end
+        end
     end
     if a.low then
         e.price, e.day = a.low, today
@@ -179,6 +183,7 @@ local function Finish()
         if type(ns.root) == "table" and type(ns.root.prices) == "table" then ns.root.prices.lastScan = s.at end
         ns:Print("Prices read from another add-on's scan: %d items.", s.count)
     else ns:Print("Prices scanned: %d items.", s.count) end
+    if ns.GoldFavAlertCheck then pcall(ns.GoldFavAlertCheck) end   -- (15.0) favorites under your price (EconomyMore.lua)
     if ns.RefreshBagWindow then pcall(ns.RefreshBagWindow, ns) end
     Show()
     return s.count

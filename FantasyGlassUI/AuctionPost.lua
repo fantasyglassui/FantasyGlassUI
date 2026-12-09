@@ -75,6 +75,13 @@ function ns.GoldPostPlan(o)
     else
         plan.duration = 2
     end
+    -- (15.0) your preset for this item: how many and how long, as you saved them
+    local preset = type(o.preset) == "table" and o.preset or nil
+    if preset and Num(preset.duration) and ns.POST_HOURS[preset.duration] and Num(preset.qty) and preset.qty >= 1 then
+        plan.duration, plan.preset = preset.duration, true
+        if have > 0 then plan.quantity = math.min(have, floor(preset.qty)); plan.keep = have - plan.quantity end
+        plan.notes[#plan.notes + 1] = format(ns:Tr("Your preset: %d at a time, %d hours."), floor(preset.qty), ns.POST_HOURS[preset.duration])
+    end
     plan.hours = ns.POST_HOURS[plan.duration]
     if plan.basis == "other" then
         plan.warn[#plan.warn + 1] = format(ns:Tr("The price is %s's: search for it here once to be sure."), tostring(plan.source or "?"))
@@ -115,6 +122,52 @@ function ns.GoldExpiredWhy(post, entry, today, vendor)
     end
     if low then return format(ns:Tr("Not posted through the posting helper; the lowest seen is %s."), ns:Coins(low)) end
     return ns:Tr("No price seen for it here: search for it once to know why.")
+end
+
+-- (15.0) Posting presets (idea 48): how many and how long you post an item, saved from the sell page ("Save as
+-- preset" on the posting helper) and used by its plan. Account-wide: ns.root.goldPostPresets = { [itemID] = { qty,
+-- duration (the game's 1-3) } }, at most PRESET_CAP. They are shown; the game's page is still set by you.
+local PRESET_CAP = 200
+function ns.GoldPostPreset(id)
+    local t = type(ns.root) == "table" and ns.root.goldPostPresets
+    local p = type(t) == "table" and Num(id) and t[id]
+    if type(p) ~= "table" or not Num(p.qty) or not Num(p.duration) then return nil end
+    return p
+end
+-- Save (or with qty nil, take off) an item's preset. True when kept.
+function ns.GoldPostPresetSave(id, qty, duration)
+    if type(ns.root) ~= "table" or not Num(id) then return false end
+    local t = ns.root.goldPostPresets
+    if qty == nil then
+        if type(t) == "table" then t[id] = nil; if next(t) == nil then ns.root.goldPostPresets = nil end end
+        return true
+    end
+    qty, duration = Num(qty), Num(duration)
+    if not qty or qty < 1 or qty > 10000 or not duration or not ns.POST_HOURS[duration] then return false end
+    if type(t) ~= "table" then t = {}; ns.root.goldPostPresets = t end
+    if not t[id] then
+        local n = 0
+        for _ in pairs(t) do n = n + 1 end
+        if n >= PRESET_CAP then return false end
+    end
+    t[id] = { qty = floor(qty), duration = duration }
+    return true
+end
+function ns:ShowPostPresets()
+    local lines = {}
+    local t = type(ns.root) == "table" and type(ns.root.goldPostPresets) == "table" and ns.root.goldPostPresets or {}
+    for id, p in pairs(t) do
+        if Num(id) and type(p) == "table" and Num(p.qty) and ns.POST_HOURS[p.duration] then
+            local ok, name, link = pcall(ns.GetItemInfo, ns, id)
+            local label = (ok and not Secret(link) and type(link) == "string" and link) or (ok and not Secret(name) and type(name) == "string" and name) or ("item:" .. id)
+            lines[#lines + 1] = { left = label, sort = (ok and type(name) == "string" and not Secret(name)) and name:lower() or tostring(id),
+                right = format(ns:Tr("%d at a time, %d hours"), p.qty, ns.POST_HOURS[p.duration]), tip = { ns:Tr("Right-click to take it off.") },
+                click = function(button) if button == "RightButton" then ns.GoldPostPresetSave(id, nil); ns:ShowPostPresets() end end }
+        end
+    end
+    table.sort(lines, function(a, b) return a.sort < b.sort end)
+    if #lines == 0 then lines = { { left = ns:Tr("No presets yet: put an item on the auction house's sell page, set how many and how long, and press Save as preset on the posting helper."), tone = "dim", wrap = true } } end
+    return ns:ShowList("PostPresets", "Posting presets", lines, "Used by the posting helper beside the sell page. You still set them on the game's page.", 440, 320)
 end
 
 -- What you posted, by item, at this auction house: { [id] = { price, day, hours, qty } }.
@@ -183,7 +236,8 @@ function ns.GoldPostPlanFor(sf, commodity)
     local vendor = Num((select(11, ns:GetItemInfo(id)))) or 0
     local price, source = nil, nil
     if ns.OtherAddonPrice then price, source = ns.OtherAddonPrice(id); price = Num(price) end
-    local o = { entry = ns.PriceEntry(id), today = ns.Today(), vendor = vendor, have = Have(id), other = price and { price = price, source = source } or nil }
+    local o = { entry = ns.PriceEntry(id), today = ns.Today(), vendor = vendor, have = Have(id), other = price and { price = price, source = source } or nil,
+        preset = ns.GoldPostPreset(id) }                                                  -- (15.0)
     local plan, why = ns.GoldPostPlan(o)
     if not plan then return nil, why, id end
     o.deposit = Deposit(commodity, id, loc, plan.duration, plan.quantity)
@@ -260,6 +314,21 @@ ns:NewModule("auctionHelper", function()
         end)
         fill:SetPoint("BOTTOMLEFT", 12, 10)
         ns:ButtonTip(fill, "Put the suggested price on the sell page. How many and how long you choose on the game's page, and posting is your click on its Post button.")
+        -- (15.0) Save as preset: how many and how long the game's page holds now, for this item from now on
+        local save = ns:CreateButton(panel, "Save as preset", 120, 20, function()
+            if InCombatLockdown and InCombatLockdown() then return end
+            local sf = SellPage()
+            local id = sf and ItemID(sf)
+            if not id then return end
+            local qty, duration = Num(Ask(sf, "GetQuantity")), Num(Ask(sf, "GetDuration"))
+            if ns.GoldPostPresetSave(id, qty, duration) then
+                ns:Print("Preset saved: %d at a time, %d hours. /fgui postpresets lists them.", floor(qty), ns.POST_HOURS[duration])
+                current.key = nil                                   -- (drawn again with it)
+            else ns:Print("The sell page's quantity and duration could not be read.") end
+        end)
+        save:SetPoint("LEFT", fill, "RIGHT", 6, 0)
+        ns:ButtonTip(save, "Keep how many and how long the sell page holds now as this item's preset. The posting helper suggests them next time.")
+        panel.presetButton = save
         panel:Hide()
         return panel
     end
@@ -300,6 +369,7 @@ ns:NewModule("auctionHelper", function()
         end
         for i = #texts + 1, #rows do rows[i]:Hide() end
         fill:SetShown(plan ~= nil)
+        if panel.presetButton then panel.presetButton:SetShown(plan ~= nil) end   -- (15.0)
         panel:SetHeight(-y + (plan and 38 or 10))
         current.drawn = texts
     end

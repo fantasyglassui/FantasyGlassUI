@@ -321,6 +321,8 @@ ns.defaults = {
     otherAddonPrices = true,        -- Auctionator's or TSM's price where we have none (shown, never kept)
     goldPriceChart   = true,        -- (14.5) Shift on an item: its price day by day, with patches and holidays
     goldScanRemind   = true,        -- (14.5) one line at the auction house when its prices are more than a day old
+    goldBuybackWarn  = true,        -- (15.0) a line when something worth more than a vendor paid goes to the buyback (ProfTrade15.lua)
+    goldLogoutLine   = true,        -- (15.0) one line as you log out: today's gold earned and spent, from the ledger
     sellProtect      = true,        -- (14.5) selling junk keeps greys a quest asks for or that are worth keeping
     sellPlan         = true,        -- (14.5) a Sell plan button beside the vendor: what could go, looked over first
     bagSortBy        = "quality",   -- (14.5) the order inside each bag section: quality, worth (auction or vendor) or vendor (EconomyMarket.lua)
@@ -3864,6 +3866,17 @@ ns.helpLines = {
     { "/fgui fights", "your last fights: your damage and healing by ability, and your interrupts" },     -- (15.0)
     { "/fgui classtips", "short tips for your class at your level (a class name: that class)" },     -- (15.0)
     { "/fgui death replay", "the last minute before your death, step by step" },     -- (15.0)
+    { "/fgui postpresets", "your posting presets: how many and how long you post each item, saved from the posting helper" },     -- (15.0) secc
+    { "/fgui recipes", "the recipes you know, the ones you can learn now and from which trainer, and recipes the merchants you have seen sell" },     -- (15.0) secc
+    { "/fgui nodetimers", "the herb and ore nodes you tapped lately, and when each is likely back, from your own taps" },     -- (15.0) secc
+    { "/fgui profprofit", "this month's auction sales by character and profession (or what was gathered), with what the materials cost" },     -- (15.0) secc
+    { "/fgui reagentplan", "which materials to keep on which character: the one whose recipes use them, and who holds them now" },     -- (15.0) secc
+    { "/fgui sellwell", "your crafts that sell well at this auction house: margin, your own sales and the market from your scans" },     -- (15.0) secc
+    { "/fgui enchantlist", "your enchants with what their materials cost, as text to copy for an offer you type yourself" },     -- (15.0) secc
+    { "/fgui fishspots", "where to fish for your skill, and which of your catches there are worth selling" },     -- (15.0) secc
+    { "/fgui ahhistory", "your auction sales and purchases at this auction house as CSV text to copy" },     -- (15.0) secc
+    { "/fgui goal save <item> [price]", "save towards an item: its price (yours, the auction house's or a vendor's) as a goal on the goals panel" },     -- (15.0) secc
+    { "/fgui shop guide", "a shopping list from your guide: the items its quests in your log ask for that a vendor sells or the auction house lists" },     -- (15.0) secc
     { "/fgui find <word>", "one search over every character's bags, bank, mail and guild bank" },     -- (15.0) Belongings15.lua
     { "/fgui banktabs", "a suggested bank tab for each kind of item: reagents, gear sets, quest items..." },
     { "/fgui itemage", "what has sat unchanged longest in your bags and bank" },
@@ -3908,6 +3921,7 @@ ns.helpLines = {
     { "/fgui goldname [category = name]", "the gold history's categories in your own words; alone: the list" },
     { "/fgui goldcsv", "your gold history as CSV text to copy" },
     { "/fgui goldfav [item]", "an item on or off your auction favorites (shift-click it in); alone: the list with the last scan's prices" },
+    { "/fgui goldfav <item> <price>", "a market alert: after each Scan prices, a line when that favorite is listed at your price (5g 20s) or less; off ends it" },     -- (15.0)
     { "/fgui sellplan", "what you could sell, to look over first; at a vendor it sells only what you tick" },
     { "/fgui pricesource", "whose price shows first in tooltips for each kind of item: your scans, Auctionator or TSM" },
     { "/fgui repgoal <faction> <standing>", "a reputation goal (honored, revered...) and the quickest ways there; alone: your reputation goals" },
@@ -4089,6 +4103,15 @@ ns.toolCommands = {
     cdgroup = function(t) if ns.CooldownGroupCommand then ns:CooldownGroupCommand(t) end end, -- (15.0) Combat.lua
     fights = function(t) if ns.ShowFightLog then ns:ShowFightLog(t) end end,                  -- (15.0) CombatReview15.lua
     classtips = function(t) if ns.ShowClassTips then ns:ShowClassTips(t) end end,             -- (15.0)
+    postpresets = function() ns:ShowPostPresets() end,     -- (15.0) secc
+    recipes = function() if ns:LoadGold() and ns.ShowRecipeTracker then ns:ShowRecipeTracker() end end,     -- (15.0) secc
+    nodetimers = function() if ns:LoadGold() and ns.ShowNodeTimers then ns:ShowNodeTimers() end end,     -- (15.0) secc
+    profprofit = function() if ns:LoadGold() and ns.ShowProfessionProfit then ns:ShowProfessionProfit() end end,     -- (15.0) secc
+    reagentplan = function() if ns:LoadGold() and ns.ShowReagentPlan then ns:ShowReagentPlan() end end,     -- (15.0) secc
+    sellwell = function() if ns:LoadGold() and ns.ShowSellWell then ns:ShowSellWell() end end,     -- (15.0) secc
+    enchantlist = function() if ns:LoadGold() and ns.ShowEnchantList then ns:ShowEnchantList() end end,     -- (15.0) secc
+    fishspots = function() if ns:LoadGold() and ns.ShowFishSpots then ns:ShowFishSpots() end end,     -- (15.0) secc
+    ahhistory = function() if ns:LoadGold() and ns.ShowAuctionHistory then ns:ShowAuctionHistory() end end,     -- (15.0) secc
     find = function(t) ns:ShowFind15(t) end,                        -- (15.0) Belongings15.lua
     banktabs = function() ns:ShowBankTabs15() end,                  -- (15.0)
     itemage = function() ns:ShowItemAge15() end,                    -- (15.0)

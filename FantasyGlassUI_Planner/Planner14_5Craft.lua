@@ -18,6 +18,8 @@ local format = string.format
 
 ns.PLANNER_CRAFT_MAX = 20               -- crafts one step asks for, at most
 ns.PLANNER_CRAFT_PROFESSIONS = 2        -- professions with a craft step in one plan, at most
+-- (15.0) Cooking and first aid: quick skill-ups on the way, each with a step of its own beside the two above
+ns.PLANNER_CRAFT_SECONDARY = { [185] = true, [129] = true }
 local GAIN = { [0] = 1, [1] = 0.5, [2] = 0.25 }            -- skill a craft gives, on average, by its colour
 local TOWN = { train = true, vendor = true, mail = true, bind = true }
 
@@ -72,19 +74,22 @@ function ns.PlannerCraftSteps()
     local rec = ns.PlannerCharRecord and ns.PlannerCharRecord(false)
     local kept = type(rec) == "table" and type(rec.skillUps) == "table" and rec.skillUps or nil
     if not kept or not ns.PlannerProfessions then return {} end
-    local out = {}
+    local out, primary = {}, 0
     for _, p in ipairs(ns.PlannerProfessions() or {}) do
-        if #out >= ns.PLANNER_CRAFT_PROFESSIONS then break end
-        local mine = kept[p.name]
-        if type(mine) ~= "table" then                         -- (kept under another name: matched by its skill line)
-            for _, k in pairs(kept) do
-                if type(k) == "table" and tonumber(k.line) and k.line == p.line then mine = k; break end
+        local secondary = ns.PLANNER_CRAFT_SECONDARY[p.line] == true
+        if secondary or primary < ns.PLANNER_CRAFT_PROFESSIONS then   -- (15.0: cooking and first aid beside the two)
+            local mine = kept[p.name]
+            if type(mine) ~= "table" then                         -- (kept under another name: matched by its skill line)
+                for _, k in pairs(kept) do
+                    if type(k) == "table" and tonumber(k.line) and k.line == p.line then mine = k; break end
+                end
             end
-        end
-        local pick = ns.PlannerCraftPick(mine, p.rank, p.maxRank, ItemCount)
-        if pick then
-            out[#out + 1] = { kind = "note", text = format(ns:Tr("Craft %d %s for %s skill (you carry what it takes)"), pick.count, pick.name, p.name),
-                              stopKey = "craft:" .. tostring(p.line) .. ":" .. tostring(p.rank), why = { craft = true } }
+            local pick = ns.PlannerCraftPick(mine, p.rank, p.maxRank, ItemCount)
+            if pick then
+                out[#out + 1] = { kind = "note", text = format(ns:Tr("Craft %d %s for %s skill (you carry what it takes)"), pick.count, pick.name, p.name),
+                                  stopKey = "craft:" .. tostring(p.line) .. ":" .. tostring(p.rank), why = { craft = true } }
+                if not secondary then primary = primary + 1 end
+            end
         end
     end
     return out
