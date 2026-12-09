@@ -39499,6 +39499,81 @@ end
 -- (15.0) combat15 tests go above this line
 -- (15.0) social15 tests go above this line
 -- (15.0) look15 tests go above this line
+try("15.0 access15: screen reader mode says titles, sizes and each control with its state (idea 141)", function()
+    local keepSR, keepKN, keepWK, keepCombat = ns.db.screenReader, ns.db.keyNav, ns.db.windowKeys, env.InCombatLockdown
+    local ok, err = pcall(function()
+        local db = { screenReader = false, keyNav = false }
+        if ns.KeysOn("keyNav", db) then error("the keys stay as set without screen reader mode") end
+        db.screenReader = true
+        if not ns.KeysOn("keyNav", db) or not ns.KeysOn("windowKeysSay", db) or ns.KeysOn("bigHitAreas", db) then error("screen reader mode turns on the keys and their speech only") end
+        if ns.ScreenReaderOpenLine("Lockouts", 4, "rows") ~= "Lockouts, 4 rows" then error("title and rows: " .. ns.ScreenReaderOpenLine("Lockouts", 4, "rows")) end
+        if ns.ScreenReaderOpenLine("Lockouts", 1, "rows") ~= "Lockouts, one row" then error("one row") end
+        if ns.ScreenReaderOpenLine("Lockouts", 0, "rows") ~= "Lockouts, empty" then error("empty") end
+        if ns.ScreenReaderOpenLine("Gold", 7, "buttons") ~= "Gold, 7 buttons" then error("buttons") end
+        if ns.ScreenReaderOpenLine("|cffff0000Gold|r", 7, "buttons", true) ~= "Gold" then error("in a fight only the title, without color codes") end
+        if ns.ScreenReaderLine("Calm screen", "on", 2, 9) ~= "Calm screen: on, 2 of 9" then error("line: " .. ns.ScreenReaderLine("Calm screen", "on", 2, 9)) end
+        local check = { IsObjectType = function(_, t) return t == "CheckButton" end, GetChecked = function() return true end }
+        if ns.ScreenReaderState(check) ~= "on" then error("a check box says on") end
+        if ns.ScreenReaderState({ line = { left = "Gold", right = "12g" } }) ~= "12g" then error("a list row says its right side") end
+        if ns.ScreenReaderState({ line = { left = "Boss", right = "x", hasSecret = true } }) ~= nil then error("a hidden value is never said") end
+        if ns.ScreenReaderState({ suiNavState = "3 of 5" }) ~= "3 of 5" then error("a control's own word") end
+        ns.db.screenReader = true
+        env.InCombatLockdown = function() return true end
+        ns.screenReaderSaid = nil
+        if ns.ScreenReaderSpeak(string.rep("long line ", 10)) or ns.screenReaderSaid then error("no long reads in a fight") end
+        env.InCombatLockdown = function() return false end
+        ns.ScreenReaderSpeak("Gold, 7 buttons")
+        if ns.screenReaderSaid ~= "Gold, 7 buttons" then error("said out of a fight") end
+        local w = { titleText = "Lockouts", lines = { { left = "a" }, { left = "b" } }, SetLines = function() end }
+        if ns.ScreenReaderOpened(w) ~= "Lockouts, 2 rows" then error("a list window opening: " .. tostring(ns.ScreenReaderOpened(w))) end
+        ns.db.screenReader = false
+        if ns.ScreenReaderOpened(w) ~= nil then error("silent with the mode off") end
+    end)
+    ns.db.screenReader, ns.db.keyNav, ns.db.windowKeys, env.InCombatLockdown = keepSR, keepKN, keepWK, keepCombat
+    if not ok then error(err, 0) end
+end)
+try("15.0 access15: first-week coach for new installs, one tip at a time (idea 156)", function()
+    local root = {}
+    local st, new = ns.CoachStart(root, true, nil, 1000)
+    if not new or root.firstWeekCoach ~= st or st.born ~= 1000 or st.done then error("a new install starts the coach") end
+    local st2, new2 = ns.CoachStart(root, true, nil, 5000)
+    if new2 or st2 ~= st then error("started once only") end
+    local old, oldNew = ns.CoachStart({}, false, nil, 1000)
+    if oldNew or not old.done or ns.CoachActive(old, true, 1000) then error("an existing player's coach stays off") end
+    local _, resetNew = ns.CoachStart({}, true, true, 1000)
+    if resetNew then error("old saved data that was reset is an existing player") end
+    st.sessions = 1
+    if not ns.CoachActive(st, true, 2000) or ns.CoachActive(st, false, 2000) then error("active while switched on") end
+    st.sessions = ns.COACH_SESSIONS + 1
+    if ns.CoachActive(st, true, 2000) then error("done after five sessions") end
+    st.sessions = 2
+    if ns.CoachActive(st, true, 1000 + (ns.COACH_DAYS + 1) * 86400) then error("done after two weeks") end
+    local tips = { { key = "a" }, { key = "b", available = function(db) return db.bagWindow ~= false end }, { key = "c" } }
+    if ns.CoachPick(st, tips, {}).key ~= "a" then error("the first tip first") end
+    st.used.a = true
+    if ns.CoachPick(st, tips, { bagWindow = false }).key ~= "c" then error("skips what was used and what is off") end
+    local sess = { started = 0, count = 0 }
+    if ns.CoachReady(sess, ns.COACH_FIRST - 1, false) then error("not straight after logging in") end
+    if ns.CoachReady(sess, ns.COACH_FIRST, true) then error("never in a fight") end
+    if not ns.CoachReady(sess, ns.COACH_FIRST, false) then error("ready after a while") end
+    ns.CoachNoteShown(st, sess, tips[3], ns.COACH_FIRST)
+    if not st.shown.c or sess.count ~= 1 or ns.CoachPick(st, tips, {}).key ~= "b" then error("each tip once") end
+    if ns.CoachReady(sess, ns.COACH_FIRST + 10, false) then error("a gap between tips") end
+    sess.count, sess.last = ns.COACH_PER_SESSION, nil
+    if ns.CoachReady(sess, ns.COACH_FIRST * 100, false) then error("at most three a session") end
+    local db = { coach = true }
+    ns.CoachStop(db, st)
+    if db.coach ~= false or not st.done or ns.CoachActive(st, true, 2000) then error("No more tips turns it off") end
+    ns.CoachSwitch(st, false, 2000)
+    ns.CoachSwitch(st, true, 3000)
+    if st.done or not ns.CoachActive(st, true, 3000) then error("switched on again by hand, it works again") end
+    ns.CoachSwitch(old, true, 9000)
+    if old.born ~= 9000 or old.sessions ~= 1 or not ns.CoachActive(old, true, 9000) then error("an existing player who turns it on gets the five sessions") end
+    for _, tip in ipairs(ns.COACH_TIPS) do
+        if type(tip.key) ~= "string" or type(tip.title) ~= "string" or type(tip.text) ~= "string" then error("a tip without words") end
+    end
+    if ns.defaults.coach ~= false or ns.defaults.screenReader ~= false then error("both off by default (the coach is switched on for a new install)") end
+end)
 -- (15.0) access15 tests go above this line
 -- (15.0) web15 tests go above this line
 
