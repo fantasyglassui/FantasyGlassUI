@@ -545,6 +545,20 @@ ns.defaults = {
     combatTextFont   = false,
     loginSplash      = false,
     themeByPlace     = false,
+    zoneThemes       = false,       -- (15.0, idea 121) with Theme by place, "Everywhere else" wears the zone's own theme (LookIdeas15.lua)
+    themeClassColor  = "MINE",      -- (15.0, idea 122) the class whose color the class themes wear: "MINE" or a class token
+    plateThreatClear = true,        -- (15.0, idea 123) Starcut nameplates: the threat edge drawn twice as thick, with a soft glow
+    borderShimmer    = true,        -- (15.0, idea 124) a slow shimmer on our windows' borders (a Look preset setting: off with Calm)
+    fontFrames       = "",          -- (15.0, idea 126) a lettering for the unit frames ("" = as everywhere)
+    fontChat         = "",          -- (15.0, idea 126) a lettering for chat
+    fontTips         = "",          -- (15.0, idea 126) a lettering for tooltips
+    minimapCut       = "NONE",      -- (15.0, idea 128) "HEX" or "SHIELD": the minimap cut to that shape
+    weatherSky       = false,       -- (15.0, idea 129) Celestial skies clouded by the zone's weather
+    dayLight         = false,       -- (15.0, idea 130) panels warmer at dawn and dusk, cooler at night, by the game's clock
+    themeHoverLive   = false,       -- (15.0, idea 131) resting on a theme in the picker puts it on your real interface
+    barSkin          = "AUTO",      -- (15.0, idea 134) action buttons: "AUTO", "GEM", "GLASS" or "FANTASY"
+    castStyle        = "AUTO",      -- (15.0, idea 135) the cast bar: "AUTO", "THIN", "BOLD" or "STARCUT"
+    showcaseFrame    = false,       -- (15.0, idea 137) a themed border round the screen in screenshot mode
     ufFocusTarget    = true,        -- a small frame for what your focus is targeting
     ufThemeBars      = true,        -- (14.0) health and power bars lean a little toward the theme, their meaning kept
     ufLowHealth      = true,        -- (14.0) a red wash on a health bar that runs low
@@ -715,7 +729,7 @@ function ns:AccentColor(key)
         end
     end
     if key == "CLASS" then
-        local _, class = UnitClass("player")
+        local class = ns.ThemeClassToken and ns.ThemeClassToken() or select(2, UnitClass("player"))     -- (15.0, idea 122)
         local r, g, b = ns:ClassRGB(class)
         if r then return r, g, b end
     end
@@ -1601,7 +1615,7 @@ ns.colors = {}
 -- A theme derived from the player's class color: dark panels tinted with it, rims in a muted version of it.
 local function ClassTheme()
     local r, g, b = 0.78, 0.61, 0.43
-    local _, class = UnitClass("player")
+    local class = ns.ThemeClassToken and ns.ThemeClassToken() or select(2, UnitClass("player"))     -- (15.0, idea 122: any class's color)
     local cr, cg, cb = ns:ClassRGB(class)
     if cr then r, g, b = cr, cg, cb end
     return {
@@ -1619,7 +1633,7 @@ end
 -- The Celestial family's class theme: a night sky, its stars and lines in your class color.
 local function CelestialClassTheme()
     local r, g, b = 0.6, 0.7, 1
-    local _, class = UnitClass("player")
+    local class = ns.ThemeClassToken and ns.ThemeClassToken() or select(2, UnitClass("player"))     -- (15.0, idea 122)
     local cr, cg, cb = ns:ClassRGB(class)
     if cr then r, g, b = cr, cg, cb end
     return { style = "CELESTIAL",
@@ -1952,7 +1966,7 @@ function ns:ThemeColors(key)
     local accent
     if t.custom then accent = t.custom.accent
     elseif t.accent == "CLASS" then
-        local _, class = UnitClass("player")
+        local class = ns.ThemeClassToken and ns.ThemeClassToken() or select(2, UnitClass("player"))     -- (15.0, idea 122)
         local cc = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
         accent = cc and { cc.r, cc.g, cc.b } or { 1, 0.82, 0.4 }
     else accent = ns.accents[t.accent or "AZURE"] or ns.accents.AZURE end
@@ -2135,6 +2149,7 @@ function ns:BuildPalette()
     ns.windowAlpha = (ns.style == "GLASS") and math.max(0.5, math.min(1, (tonumber(ns.db.windowAlpha) or 95) / 100)) or 1
     local th = ns.theme
     local parts, colors, edge = ns.BuildBasePalette(t, ns.ThemeBrightness(key) / 100, ns.db.nightMode and true or false)
+    if ns.DayLightAdjust then parts, colors = ns.DayLightAdjust(parts, colors) end      -- (15.0, idea 130) warmer at dawn and dusk, cooler at night
     -- Keep the live RGB arrays for consumers that retain references to these three roles.
     for _, k in ipairs({ "bg", "border", "rim" }) do
         th[k][1], th[k][2], th[k][3] = parts[k][1], parts[k][2], parts[k][3]
@@ -3844,6 +3859,7 @@ ns.helpLines = {
     { "/fgui lfgtags [add <words>]", "tags for the group finder: click them on, then copy the line" },     -- (15.0)
     { "/fgui honor", "honor this session and an hour, and per battleground" },     -- (15.0)
     { "/fgui bg", "show or hide the battleground panel: each base or flag and its timer" },     -- (15.0)
+    { "/fgui rolelayout tank|healer|damage", "place the frames the way that suits that role" },      -- (15.0)
     { "/fgui profplan [profession] [skill]", "the cheapest way to that skill, step by step, with a shopping list; nothing is bought for you" },     -- (15.0)
     { "/fgui bagspace [n]", "what to sell, bank or destroy to free n bag slots, what you give up least first; you do the selling" },     -- (15.0)
     { "/fgui acceptance", "the release checks to do in the real game, to tick off on this character" },
@@ -4044,6 +4060,7 @@ ns.toolCommands = {
     lfgtags = function(t) ns:LfgTagsCommand(t) end,                 -- (15.0)
     honor = function() ns:ShowHonor() end,                          -- (15.0) PvPSecF15.lua
     bg = function() ns:ToggleBattlegroundPanel() end,               -- (15.0)
+    rolelayout = function(t) return ns:RoleLayoutCommand(t) end,      -- (15.0, idea 133)
     profplan = function(t) if ns:LoadGold() and ns.GoldProfPlanCommand then ns:GoldProfPlanCommand(t) end end,     -- (15.0) GoldProfPlan.lua
     bagspace = function(t) if ns:LoadGold() and ns.GoldBagSpaceCommand then ns:GoldBagSpaceCommand(t) end end,     -- (15.0) GoldBagSpace.lua
     acceptance = function() ns:ShowLiveAcceptance() end,           -- (15.0) SelfTestLive15.lua

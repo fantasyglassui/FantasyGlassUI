@@ -40592,6 +40592,75 @@ try("15.0: battleground objectives, arena trinkets, honor and enemy players near
     if not okH then error("honor window") end
 end)
 -- (15.0) secf tests go above this line
+try("15.0 group G: zone themes, class color, tooltip layouts, weather, day light, cuts, skins, cast styles, role words, lettering", function()
+    local db = ns.db
+    local keep = {}
+    for _, k in ipairs({ "zoneThemes", "themeClassColor", "dayLight", "barSkin", "castStyle", "minimapCut", "fontFrames", "borderShimmer", "lookBefore",
+                         "tipTitle", "tipRealm", "tipGuild", "tipGuildRank", "tipLevel", "tipFaction", "tipPvP", "tipHealthBar", "tipTarget", "tipRole",
+                         "tipFriend", "tipHealth", "tooltipIDs", "tooltipExtras", "itemCounts" }) do keep[k] = db[k] end
+    local ok, err = pcall(function()
+        -- 121: every zone's three themes exist, each in its own family
+        local fam = { "GLASS", "FANTASY", "CELESTIAL" }
+        for id, row in pairs(ns.ZONE_LOOKS) do
+            for i, f in ipairs(fam) do
+                if ns.ZoneTheme(id, f) ~= row[i] then error("zone " .. id .. " in " .. f .. ": " .. tostring(row[i])) end
+            end
+        end
+        if ns.ZoneTheme(999999, "GLASS") ~= nil then error("a zone not listed keeps your choice") end
+        db.zoneThemes = false
+        if ns.ZoneThemeNow() ~= nil then error("zone themes off: nothing") end
+        -- 122: a class chosen, or your own
+        db.themeClassColor = "MAGE"
+        if ns.ThemeClassToken() ~= "MAGE" then error("the chosen class") end
+        db.themeClassColor = "NOTACLASS"
+        if ns.ThemeClassToken() == "NOTACLASS" then error("an unknown class falls back to yours") end
+        if ns.ThemeClassChoices()[1] ~= "MINE" then error("my own class first") end
+        -- 127: tooltip layouts round-trip
+        for _, l in ipairs(ns.TIP_LAYOUT_ORDER) do
+            ns.SetTipLayout(l)
+            if ns.TipLayoutNow() ~= l then error("tooltip layout " .. l .. " reads back as " .. tostring(ns.TipLayoutNow())) end
+        end
+        db.tipTitle, db.tipLevel = true, false
+        if ns.TipLayoutNow() ~= "CUSTOM" then error("a mix is your own") end
+        -- 129: what the weather says, in any shape
+        local k, st = ns.WeatherKind({ weatherType = "Rain", intensity = 0.4 })
+        if k ~= "rain" or math.abs(st - 0.4) > 1e-6 then error("rain from a table") end
+        if ns.WeatherKind("Sandstorm") ~= "sand" or ns.WeatherKind(nil) ~= "clear" or ns.WeatherKind("Fog?") ~= "clear" then error("weather words") end
+        if select(2, ns.WeatherKind("Snow", 250)) ~= 1 then error("a strength beyond 1 is held to 1") end
+        -- 130: the phases, and the palette's own tables never changed
+        if ns.DayPhase(6) ~= "dawn" or ns.DayPhase(12) ~= "day" or ns.DayPhase(18) ~= "dusk" or ns.DayPhase(23) ~= "night" or ns.DayPhase(2) ~= "night" then error("day phases") end
+        db.dayLight = true
+        local bg = { 0.1, 0.1, 0.1 }
+        local parts, colors = ns.DayLightAdjust({ bg = bg }, { bg = bg, window = bg }, "night")
+        if bg[3] ~= 0.1 or parts.bg == bg or colors.window == bg or not (colors.bg[3] > 0.1) then error("night cools new tables only") end
+        db.dayLight = false
+        local p2 = { bg = bg }
+        if ns.DayLightAdjust(p2, {}, "dusk").bg ~= bg then error("off: nothing") end
+        -- 128, 134, 135, 133: choices
+        db.minimapCut = "HEX"
+        if not tostring(ns.MinimapCutFile()):find("minimap_hex", 1, true) then error("the hexagon's mask") end
+        db.minimapCut = "NONE"
+        if ns.MinimapCutFile() ~= nil then error("no cut") end
+        db.barSkin = "GEM"; if ns.ButtonFacetForce() ~= true then error("gem") end
+        db.barSkin = "GLASS"; if ns.ButtonFacetForce() ~= false or ns.ButtonEdgeStyle() ~= "GLASS" then error("glass") end
+        db.barSkin = "AUTO"; if ns.ButtonFacetForce() ~= nil then error("auto follows the frame style") end
+        if ns.CastStyleSize("THIN") >= ns.CastStyleSize("AUTO") or ns.CastStyleSize("BOLD") <= ns.CastStyleSize("AUTO") then error("cast bar sizes") end
+        if ns.RoleLayoutWord("Healer") ~= "HEALER" or ns.RoleLayoutWord(" tank ") ~= "TANK" or ns.RoleLayoutWord("bard") ~= nil then error("role words") end
+        -- 126: lettering for a part, only in a language it has
+        if not tostring(ns.PartFontFile("GLASS", true, "enUS")):find("Exo2", 1, true) then error("a part's face") end
+        if ns.PartFontFile("TITILLIUM", false, "ruRU") ~= nil or ns.PartFontFile("", false, "enUS") ~= nil then error("letters it lacks, or none chosen") end
+        db.fontFrames = ""
+        if ns.FontPartFace({}, false) ~= nil then error("none chosen: as everywhere") end
+        -- 124: a Calm look chosen before keeps no shimmer
+        local old = { lookBefore = { applied = "CALM", values = {} } }
+        ns.BorderShimmerMigrate(old)
+        if old.borderShimmer ~= false then error("Calm keeps still") end
+        -- 131: try-on only within the family worn
+        if ns.CanTryOn("NOSUCHTHEME") then error("no such theme") end
+    end)
+    for k, v in pairs(keep) do db[k] = v end
+    if not ok then error(err, 0) end
+end)
 -- (15.0) secg tests go above this line
 try("15.0: accessibility (sech): combat cues, boss notes aloud, color vision on plates, motion presets", function()
     local f, a = ns.CueLowHealthStep(0.3, nil)

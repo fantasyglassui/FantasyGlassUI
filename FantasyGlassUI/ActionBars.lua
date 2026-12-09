@@ -479,7 +479,7 @@ local function SkinButton(btn)
     ApplyButtonText(btn)
     -- Starcut: the button cut like a gem, its cooldown sweep to match (Classic: the square box)
     local cd = btn.cooldown or btn.Cooldown or _G[name .. "Cooldown"]
-    ns:StarcutFacet(btn, { icon = icon, also = { bg }, cooldown = (type(cd) == "table") and cd or nil })
+    ns:StarcutFacet(btn, { icon = icon, also = { bg }, cooldown = (type(cd) == "table") and cd or nil, bar = true })   -- (15.0: bar, for the bar skin)
     Decorate(btn, icon, (type(cd) == "table") and cd or nil)  -- (14.0) the theme's states, flash and plates
     ApplyButtonText(btn)
 end

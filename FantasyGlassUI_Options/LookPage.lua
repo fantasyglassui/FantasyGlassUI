@@ -185,8 +185,9 @@ local function BuildLook(page)
             else GameTooltip:AddLine(ns:Tr("Shift-right-click: hide it from the picker."), 0.6, 0.6, 0.6) end
             GameTooltip:Show()
             picker.Hover(self.key)                           -- (14.0) the preview follows the mouse; leaving puts the picked one back
+            if ns.TryOnTheme then ns:TryOnTheme(self.key) end   -- (15.0, idea 131) and, when chosen, your real interface too
         end)
-        b:SetScript("OnLeave", function() GameTooltip:Hide(); picker.Hover(nil) end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide(); picker.Hover(nil); if ns.TryOnTheme then ns:TryOnTheme(nil) end end)
         picker.tiles[i] = b
         return b
     end

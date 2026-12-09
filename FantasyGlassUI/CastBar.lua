@@ -178,12 +178,16 @@ ns:NewModule("playerCast", function()
         if b then b:SetShown(not on); if b.outer then b.outer:SetShown(not on) end end
         iconBox:ClearAllPoints()
         iconBox:SetPoint("RIGHT", bar, "LEFT", on and -6 or -3, 0)
-        iconBox:SetSize(on and H + 4 or H, on and H + 4 or H)
+        local h = tonumber(rawget(bar, "suiCastH")) or H                -- (15.0, idea 135: the cast bar style's height)
+        iconBox:SetSize(on and h + 4 or h, on and h + 4 or h)
         local inset = ns.StarcutInset(on, 6)
         name:ClearAllPoints(); timer:ClearAllPoints()
         timer:SetPoint("RIGHT", -inset, 0)
         name:SetPoint("LEFT", inset, 0); name:SetPoint("RIGHT", timer, "LEFT", -6, 0)
     end
+    bar.suiCastParts = { name = name, timer = timer, spark = spark }      -- (15.0, idea 135) for the cast bar styles
+    ns.playerCastBar = bar
+    if ns.db and (ns.db.castStyle or "AUTO") ~= "AUTO" and ns.ApplyCastStyle then pcall(ns.ApplyCastStyle, ns) end
     ns:StarcutStyleBar(bar, true)
 
     -- (14.0, Starcut ideas 131 and 132) the flash and the shatter: made when first played, resting unseen

@@ -168,6 +168,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui guild [word]`, `/fgui guildevents` | Your guild with level, class, professions, where they are or when last seen, and your notes; the guild's and your own calendar events |
 | `/fgui lfgtags [add <words>]` | Tags for the group finder: click them on, then copy the line |
 | `/fgui honor`, `/fgui bg` | Honor this session, an hour and per battleground; the battleground panel with each base or flag and its timer |
+| `/fgui rolelayout tank`, `healer` or `damage` | Place the frames the way that suits that role, one click each |
 | `/fgui profplan [profession] [skill]` | The cheapest way to that profession skill, step by step, from the recipes you know and those your trainer showed you, with a shopping list; nothing is bought for you |
 | `/fgui bagspace [n]` | What to sell, bank or destroy to free n bag slots (5 if left out), what you give up least first; click a line to see the item. Also "Free space" in the bag window |
 | `/fgui rotation [from to \| reset]` | The rotation helper's order: a window to reorder it; `3 1` moves the third to the top; `reset` the default order |

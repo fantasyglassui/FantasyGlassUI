@@ -313,6 +313,41 @@ ns.settingRows = {
                       apply = function() if ns.BubbleWake then ns.BubbleWake() end end,
                       desc = "As usual: nothing changes in a fight. Others step back: bubbles fade back, except boss yells and your party's and raid's lines. Hidden: no chat bubbles while you fight. Inside dungeons and raids the game keeps bubbles from add-ons, so there they stay." },
 }
+-- (15.0, group G) choices for the look: class color, lettering per part, tooltip layout, minimap cut, bar skin, cast bar
+do
+    local R = ns.settingRows
+    local function Retheme() if ns.Retheme then pcall(ns.Retheme, ns) end end
+    R.themeClassColor = { kind = "cycle", label = "Class themes wear", choices = ns.ThemeClassChoices and ns.ThemeClassChoices() or { "MINE" }, default = "MINE",
+                          names = ns.ThemeClassNames and ns.ThemeClassNames() or { MINE = "My own class" }, apply = Retheme,
+                          desc = "The three class color themes (Glass, Fantasy and Celestial) and the class color accent wear your own class's color, or the class chosen here. Click to step through, right-click to step back." }
+    local fontChoices, fontNames = ns.PartFontChoices and ns.PartFontChoices() or { "" }, ns.PartFontNames and ns.PartFontNames() or { [""] = "As everywhere" }
+    local function Fonts() if ns.ApplyPartFonts then pcall(ns.ApplyPartFonts, ns) end end
+    R.fontFrames = { kind = "cycle", label = "Lettering on unit frames", choices = fontChoices, default = "", names = fontNames, apply = Fonts,
+                     desc = "Your unit frames (player, target, party and the rest) can wear a lettering of their own. As everywhere: the lettering chosen above." }
+    R.fontChat = { kind = "cycle", label = "Lettering in chat", choices = fontChoices, default = "", names = fontNames, apply = Fonts,
+                   desc = "The chat windows' lettering, their size kept. As everywhere: the game's own chat face." }
+    R.fontTips = { kind = "cycle", label = "Lettering in tooltips", choices = fontChoices, default = "", names = fontNames, apply = Fonts,
+                   desc = "The tooltips' lettering, the heading face for their first line, their sizes kept. As everywhere: the game's own." }
+    R.tipLayout = { kind = "cycle", label = "Tooltip layout", choices = ns.TIP_LAYOUT_ORDER or { "DETAILED" }, default = "DETAILED",
+                    names = { DETAILED = "Detailed", COMPACT = "Compact", MINIMAL = "Minimal", CUSTOM = "Your own" },
+                    get = function() return ns.TipLayoutNow and ns.TipLayoutNow() or "DETAILED" end,
+                    set = function(v) if ns.SetTipLayout then ns.SetTipLayout(v) end end,
+                    apply = function() if ns.optUI and ns.optUI.RefreshAll then pcall(ns.optUI.RefreshAll) end end,
+                    desc = "One click for what player and item tooltips say. Detailed: as the add-on comes. Compact: name, level, guild, health and who they target. Minimal: level and health bar only. The switches below stay yours to change." }
+    R.minimapCut = { kind = "cycle", label = "Minimap cut", choices = ns.MINIMAP_CUTS or { "NONE" }, default = "NONE",
+                     names = { NONE = "None (round, diamond or square)", HEX = "Hexagon", SHIELD = "Shield" },
+                     apply = function() if ns.ApplyMinimapShape then pcall(ns.ApplyMinimapShape, ns) end end,
+                     desc = "The minimap cut to a hexagon or a shield, with a fine rim. It takes the place of round or diamond while it is chosen." }
+    R.barSkin = { kind = "cycle", label = "Action button skin", choices = ns.BAR_SKINS or { "AUTO" }, default = "AUTO",
+                  names = { AUTO = "As the frame style", GEM = "Gem", GLASS = "Glass", FANTASY = "Fantasy" },
+                  apply = function() if ns.ApplyBarSkin then pcall(ns.ApplyBarSkin, ns) end end,
+                  desc = "As the frame style: Starcut's gems, or your theme family's square. Gem: cut like a gem even with Classic frames. Glass: a square with a line of light. Fantasy: a square with four studs. Changes after a fight if you are in one." }
+    R.castStyle = { kind = "cycle", label = "Cast bar style", choices = ns.CAST_STYLES or { "AUTO" }, default = "AUTO",
+                    names = { AUTO = "As the frame style", THIN = "Thin", BOLD = "Bold", STARCUT = "Starcut" },
+                    apply = function() if ns.ApplyCastStyle then pcall(ns.ApplyCastStyle, ns) end end,
+                    desc = "Your cast bar: as the frame style has it, thin with small words, bold and tall with large words, or cut to Starcut's points even with Classic frames." }
+end
+
 -- (14.0) bubbleFight's two saved settings: bubbleHideCombat (hidden) and bubbleCombatQuiet (others step back).
 function ns.BubbleFightNow(db)
     db = db or ns.db
@@ -341,6 +376,7 @@ ns.settingsDimBy = {
     starcutMotion = "!reduceMotion", themeMotion = "!reduceMotion", bubbleMotion = "!reduceMotion",
     bubbleFont = "chatBubbles", bubbleAlpha = "chatBubbles", bubbleMax = "chatBubbles", bubbleStyle = "chatBubbles", bubbleFight = "chatBubbles",
     bagSortBy = "bagWindow",     -- (14.5)
+    zoneThemes = "themeByPlace", borderShimmer = "!reduceMotion",     -- (15.0)
 }
 -- Does a row's condition hold? ("key": that setting on, "!key": off; none: yes)
 function ns:SettingsCondition(cond)
@@ -357,12 +393,12 @@ ns.settingsCategories = {
     { id = "look", title = "Look and themes", desc = "Themes, accent, lettering, the game's windows and sounds.", sections = {
         { title = "Themes", simple = true, rows = { "lookPreset", "lightPreset", "themeBright", "themeForChar" }, blocks = { { host = "look", from = "Glass", to = "Your themes" } },
           first = { "lookPreset", "themeBright", "nightMode", "themeFonts", "themeForChar" }, fold = true },     -- (14.0: the rest under More...)
-        { title = "Accent and lettering", simple = true, rows = { "accentFrom", "sharedFont", "sharedBar" }, blocks = { { host = "look", from = "Accent", to = "Lettering" } } },
+        { title = "Accent and lettering", simple = true, rows = { "accentFrom", "sharedFont", "sharedBar", "fontFrames", "fontChat", "fontTips" }, blocks = { { host = "look", from = "Accent", to = "Lettering" } } },
         { title = "Your own theme", blocks = { { host = "look", from = "Make your own theme" } } },
         { title = "Theme by place", blocks = { { host = "look", from = "Theme by place" } } },
         { title = "Theme rules", rows = { "themeRules", "themeNightFrom", "themeNightTo", "themeDayMood", "seasonalThemes", "yearSeasonThemes" }, blocks = { { host = "look", from = "Theme rules" } },
           first = { "themeRules", "seasonalThemes", "yearSeasonThemes", "themeOfWeek" } },     -- (14.0: everything that changes the theme by itself, together)
-        { title = "Class colors", rows = { "emblemAnim" }, blocks = { { host = "look", from = "Class colors" } } },
+        { title = "Class colors", rows = { "emblemAnim", "themeClassColor" }, blocks = { { host = "look", from = "Class colors" } } },
         { title = "Game windows" , rows = { "fades", "panelAlpha", "windowAlpha" } },
         { title = "Sounds and notifications", rows = { "soundPack", "soundPackChannel", "coach" } },      -- (15.0: coach)
         { title = "Alerts", blocks = { { extra = "alerts" } } },                                 -- (14.0) your own alerts (AlertsPage.lua)
@@ -380,7 +416,7 @@ ns.settingsCategories = {
         { title = "Help and problems", rows = { "accessCheck", "crashReports", "crashShow", "crashFreeCount" } },
     } },
     { id = "frames", title = "Frames and bars", desc = "Unit frames, raid frames, action bars and nameplates.", samples = true, sections = {
-        { title = "Your frames", simple = true, rows = { "ufW", "ufH", "smoothBars", "hitFlash", "idleFade" },
+        { title = "Your frames", simple = true, rows = { "ufW", "ufH", "smoothBars", "hitFlash", "idleFade", "castStyle" },
           blocks = { { host = "look", from = "Frame style" }, { bars = "frames" }, { list = "auraHide" }, { list = "auraBlock" } } },
         { title = "Starcut", rows = STARCUT_ROWS, blocks = { { extra = "starcutPreview" } },
           first = { "starcutFramesOnly", "starcutPreset", "starcutMotion", "starcutQuality", "starcutWhen" }, fold = true,
@@ -389,7 +425,7 @@ ns.settingsCategories = {
         { title = "Party, boss and arena", rows = { "partyW", "partyH" } },
         { title = "Raid frames", rows = { "raidSort" }, blocks = { { bars = "Raid frames" }, { host = "combat", from = "Click casting" } } },
         { title = "Numbers on frames" },
-        { title = "Action bars", simple = true, rows = { "barScale" }, blocks = { { host = "look", from = "Menu and bars" }, { bars = "bars" } } },
+        { title = "Action bars", simple = true, rows = { "barScale", "barSkin" }, blocks = { { host = "look", from = "Menu and bars" }, { bars = "bars" } } },
         { title = "Nameplates", blocks = { { bars = "Nameplates" } } },
     } },
     { id = "combat", title = "Combat", desc = "Cooldowns, alerts, timers, meters and threat.", sections = {
@@ -413,7 +449,7 @@ ns.settingsCategories = {
         { title = "Auction and trade" }, { title = "Professions" }, { title = "Gold and farming" },
     } },
     { id = "quests", title = "Quests and map", desc = "Quests, the minimap, the info bar, the world map and your progress.", sections = {
-        { title = "Quests" }, { title = "Minimap" },
+        { title = "Quests" }, { title = "Minimap", rows = { "minimapCut" } },
         { title = "Info bar", rows = { "infobarBg", "infoPieces" } },
         { title = "World map and travel", rows = { "mapSize" } },
         { title = "Progress", blocks = { { rule = "checklist" } } },
@@ -422,7 +458,7 @@ ns.settingsCategories = {
         { title = "Chat", rows = { "chatBg" }, blocks = { { list = "keywords" } } },
         { title = "Chat bubbles", simple = true, rows = { "bubbleStyle", "bubbleFont", "bubbleAlpha", "bubbleFight", "bubbleMax" }, blocks = { { extra = "bubblePreview" } },     -- (14.0)
           first = { "chatBubbles", "bubbleStyle", "bubbleFont", "bubbleAlpha", "bubbleNames", "bubbleFight" }, fold = true },
-        { title = "Whispers and invites" }, { title = "Player tooltips" }, { title = "People" },
+        { title = "Whispers and invites" }, { title = "Player tooltips", rows = { "tipLayout" } }, { title = "People" },
     } },
     { id = "auto", title = "Done for you", desc = "Small jobs done by themselves, and the game's own settings set for you.", sections = {
         { title = "Around the game" }, { title = "Game settings", rows = { "volume" } },
@@ -450,14 +486,14 @@ end
 local PLACE = {
     ["Look and themes › Game windows"] = { "windows", "spellbook", "characterWindow", "moveWindows", "toolWindowsTheme", "rounded", "themeChrome", "modalTint", "barTexture", "combatTextFont", "snapPanels" },
     ["Accessibility › Seeing"] = { "cursorRing", "colorblindAccent", "readingRuler", "dyslexiaSpacing", "questSteps" },     -- (15.0)
-    ["Look and themes › Themes"] = { "nightMode", "themeFonts", "themeNumbers", "glassFrost", "themeMotion", "themeDetails", "headerLift", "secondAccent", "themeQuality", "glassWorldTint", "headingCaps" },      -- (14.0)
-    ["Look and themes › Theme rules"] = { "themeOfWeek", "themeRaidLock" },                                                                                           -- (14.0)
+    ["Look and themes › Themes"] = { "nightMode", "themeFonts", "themeNumbers", "glassFrost", "themeMotion", "themeDetails", "headerLift", "secondAccent", "themeQuality", "glassWorldTint", "headingCaps", "weatherSky", "dayLight", "themeHoverLive", "borderShimmer" },      -- (14.0)
+    ["Look and themes › Theme rules"] = { "themeOfWeek", "themeRaidLock", "zoneThemes" },                                                                                           -- (14.0)
     ["Accessibility › Hearing"] = { "captions", "captionsMore", "combatCues", "bossNoteSpeak" },     -- (15.0: and more captions, combat sounds, boss notes aloud)
     ["Accessibility › Focus and calm"] = { "quietErrors" },
     ["Look and themes › Sounds and notifications"] = { "toasts", "versionNotice", "questSounds", "loginSplash", "loginLine" },
-    ["Look and themes › Away and screenshots"] = { "afkScreen", "levelShot", "bossShot" },
+    ["Look and themes › Away and screenshots"] = { "afkScreen", "levelShot", "bossShot", "showcaseFrame" },
     ["Frames and bars › Your frames"] = { "unitFrames", "ufFocusTarget", "ufThemeBars", "ufForecast", "ufLowHealth", "playerCast", "xpBar", "mirrorBars", "auraBars", "auraFilter", "classBar", "classResource", "consumeBar" },
-    ["Frames and bars › Starcut"] = { "starcutFramesOnly", "starcutMotion", "starcutCalmFights", "starcutControls", "starcutAuras", "starcutGems", "starcutFacetLight", "starcutOrnaments", "starcutGlowAccent", "starcutRaceArt", "starcutBadges", "starcutThreatRing", "starcutGemsMore", "plateHealthPlate", "starcutContrast" },
+    ["Frames and bars › Starcut"] = { "starcutFramesOnly", "starcutMotion", "starcutCalmFights", "starcutControls", "starcutAuras", "starcutGems", "starcutFacetLight", "starcutOrnaments", "starcutGlowAccent", "starcutRaceArt", "starcutBadges", "starcutThreatRing", "starcutGemsMore", "plateHealthPlate", "starcutContrast", "plateThreatClear" },
     ["Frames and bars › Party, boss and arena"] = { "ufParty", "ufBoss", "ufArena", "frameBadges" },
     ["Frames and bars › Raid frames"] = { "raidFrames", "buffCoverage", "raidHealerMode" },
     ["Frames and bars › Numbers on frames"] = { "powerText", "healthNumbers", "powerNumbers", "xpNumbers", "plateHealth" },

@@ -76,7 +76,7 @@ ns:NewModule("minimap", function()
     box:HookScript("OnSizeChanged", function() ns:After(0, Again) end)
     if ns.OnTheme then ns:OnTheme(function() ns:After(0, Again) end) end
     function GetMinimapShape() return "SQUARE" end
-    if (ns.db.minimapRound or ns.db.minimapDiamond) and ns.ApplyMinimapShape then ns:After(0, function() pcall(ns.ApplyMinimapShape, ns) end) end
+    if (ns.db.minimapRound or ns.db.minimapDiamond or (ns.db.minimapCut or "NONE") ~= "NONE") and ns.ApplyMinimapShape then ns:After(0, function() pcall(ns.ApplyMinimapShape, ns) end) end
 
     -- Remove Blizzard's minimap art
     local kill = {

@@ -236,6 +236,7 @@ IntegrationServices.lua
 
 FinalIntegration.lua
 PerfMore145.lua
+LookIdeas15.lua
 StartupBudget15.lua
 LiveAcceptance15.lua
 SelfTestLive15.lua
