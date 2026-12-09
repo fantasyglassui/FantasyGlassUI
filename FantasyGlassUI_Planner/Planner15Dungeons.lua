@@ -10,7 +10,7 @@ if type(ns) ~= "table" then return end
 -- your gear only, and a wanted run goes in without quests.
 -- The list is worked out as a planner job (a slice a frame, never in a fight); the page shows when it is ready.
 ------------------------------------------------------------------------------------------
-local format, floor, max, min, huge = string.format, math.floor, math.max, math.min, math.huge
+local format, floor, max, huge = string.format, math.floor, math.max, math.huge
 local ipairs, pairs, type, tonumber, pcall, sort = ipairs, pairs, type, tonumber, pcall, table.sort
 
 ns.PLANNER_FINDER_SOON = 3              -- a dungeon this many levels above you is listed as "soon"

@@ -223,7 +223,7 @@ local function PaceSection(K, G, Replan, T)
         b.text:SetText(string.format(ns:Tr("Start from: %s"), ns:Tr(ns.db.plannerFromLog == true and "My quest log first" or "Best experience near you")))
     end
     local fromButton = K.ButtonRow(G, "time", "Start from: %s", "Plan my route always starts from your level, where you stand and your quest log, never from a guide's first step. Best experience near you weighs the quests in your log like any other; My quest log first plans them before anything new.", function(b)
-        ns.db.plannerFromLog = not (ns.db.plannerFromLog == true)
+        ns.db.plannerFromLog = ns.db.plannerFromLog ~= true
         DrawFrom(b)
         Replan()
         if ns.PlannerWindowRefresh then ns.PlannerWindowRefresh() end

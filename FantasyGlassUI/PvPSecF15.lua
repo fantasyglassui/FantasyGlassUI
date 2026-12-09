@@ -66,7 +66,8 @@ local function MapPOIs()
     if not ok or type(ids) ~= "table" then return out end
     for i = 1, math.min(#ids, 30) do
         local id = Num(ids[i])
-        local okI, info = id and pcall(C_AreaPoiInfo.GetAreaPOIInfo, map, id)
+        local okI, info
+        if id then okI, info = pcall(C_AreaPoiInfo.GetAreaPOIInfo, map, id) end
         if okI and type(info) == "table" then
             local left
             if C_AreaPoiInfo.GetAreaPOISecondsLeft then local okL, s = pcall(C_AreaPoiInfo.GetAreaPOISecondsLeft, id); if okL then left = Num(s) end end

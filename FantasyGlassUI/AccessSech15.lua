@@ -573,7 +573,8 @@ do
         return lines, n
     end
     local function ShowSteps(event)
-        local title, objective, body = Read("GetTitleText"), nil, nil
+        local title = Read("GetTitleText")
+        local objective, body
         if event == "QUEST_DETAIL" then objective, body = Read("GetObjectiveText"), Read("GetQuestText")
         elseif event == "QUEST_PROGRESS" then body = Read("GetProgressText")
         else body = Read("GetRewardText") end

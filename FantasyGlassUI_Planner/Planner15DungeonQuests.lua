@@ -118,7 +118,8 @@ end
 
 -- /fgui dungeonquests [dungeon]
 function ns:DungeonQuests15(text)
-    local src, why = ns.PlannerSource and ns.PlannerSource()
+    local src, why
+    if ns.PlannerSource then src, why = ns.PlannerSource() end
     if type(src) ~= "table" or type(src.dungeons) ~= "function" or type(src.zoneQuests) ~= "function" or type(src.quest) ~= "function" then
         if why == "waiting" then ns:Print("Questie is still loading: try again in a moment.")
         else ns:Print("Dungeon quests need Questie, which is not installed or can't be read.") end

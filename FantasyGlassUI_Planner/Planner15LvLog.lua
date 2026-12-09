@@ -13,7 +13,7 @@ if type(ns) ~= "table" then return end
 --   * Leave out small quests (plannerMinXP): side quests below a share of a level are not planned (off by default).
 -- Advice only: nothing here abandons, invites or travels for you.
 ------------------------------------------------------------------------------------------
-local format, floor, max, min, abs = string.format, math.floor, math.max, math.min, math.abs
+local format, floor, max, min = string.format, math.floor, math.max, math.min
 local ipairs, pairs, type, tonumber, pcall = ipairs, pairs, type, tonumber, pcall
 
 local Num = ns.PlannerReadNumber
