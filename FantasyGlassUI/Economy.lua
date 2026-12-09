@@ -398,7 +398,34 @@ function ns.AuctionHistoryAdd(e, day, price)
     local days = {}
     for d in pairs(e.hist) do days[#days + 1] = d end
     table.sort(days)
-    for i = 1, #days - 14 do e.hist[days[i]] = nil end
+    for i = 1, #days - 14 do
+        if ns.AuctionOldAdd then ns.AuctionOldAdd(e, days[i], e.hist[days[i]], days[#days]) end   -- (15.0) kept thinner, to 30 days
+        e.hist[days[i]] = nil
+    end
+end
+-- (15.0) Older than the two weeks: e.old = { [day] = low }, one low for each AUCTION_OLD_STEP days (the lowest, under
+-- the first day of its span), and nothing more than AUCTION_OLD_DAYS before the newest day. The tooltip's price
+-- history shows them after the daily lows; the usual price is still the two weeks' own.
+ns.AUCTION_OLD_DAYS, ns.AUCTION_OLD_STEP = 30, 4
+function ns.AuctionOldAdd(e, day, price, newest)
+    if type(e) ~= "table" or ns:IsSecret(day) or ns:IsSecret(price) or type(day) ~= "number" or type(price) ~= "number"
+        or price <= 0 or price >= math.huge or price ~= price then return false end
+    local old = type(e.old) == "table" and e.old or {}
+    local at = day
+    for d, p in pairs(old) do
+        if type(d) == "number" and math.abs(ns.DaysBetween(d, day)) < ns.AUCTION_OLD_STEP then
+            at = math.min(d, day)
+            if type(p) == "number" and p < price then price = p end
+            old[d] = nil
+        end
+    end
+    old[at] = price
+    newest = tonumber(newest) or day
+    for d in pairs(old) do
+        if type(d) ~= "number" or ns.DaysBetween(d, newest) > ns.AUCTION_OLD_DAYS then old[d] = nil end
+    end
+    e.old = next(old) and old or nil
+    return true
 end
 -- The usual price: the middle of the daily lows. Returns price, how many days.
 function ns.AuctionUsual(e)

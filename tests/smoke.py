@@ -39503,6 +39503,51 @@ end
 -- (15.0) web15 tests go above this line
 -- (15.0) seca tests go above this line
 -- (15.0) secb tests go above this line
+try("15.0 (46, 47): price history back to 30 days in the tooltip; market alerts on favorites after a scan", function()
+    local keep = { favs = ns.root.goldFavorites, alerts = ns.root.goldFavAlerts, entry = ns.PriceEntry, info = ns.GetItemInfo, today = ns.Today }
+    local ok, err = pcall(function()
+        -- 40 days of lows: 14 kept daily, the older ones one for every 4 days, none more than 30 days back
+        local e = {}
+        for d = 1, 30 do ns.AuctionHistoryAdd(e, 20261100 + d, 100 + d) end
+        for d = 1, 10 do ns.AuctionHistoryAdd(e, 20261200 + d, 200 + d) end
+        local n, o = 0, 0
+        for _ in pairs(e.hist) do n = n + 1 end
+        for d in pairs(e.old or {}) do o = o + 1; if ns.DaysBetween(d, 20261210) > ns.AUCTION_OLD_DAYS then error("older than 30 days kept: " .. d) end end
+        if n ~= 14 then error("two weeks of daily lows still: " .. n) end
+        if o < 3 or o > 5 then error("the older lows, thinned: " .. o) end
+        local usual = ns.AuctionUsual(e)
+        if usual < 190 then error("the usual price is the two weeks' own: " .. tostring(usual)) end
+        local rows = ns.PriceChartRows(e, {})
+        local olds = 0
+        for _, r in ipairs(rows) do if r.old then olds = olds + 1 end end
+        if olds ~= o or #rows ~= 14 + o then error("the chart shows the older lows too") end
+        if not ns.AuctionOldAdd(e, 20261111, 5, 20261210) or e.old[20261111] ~= 5 or e.old[20261113] ~= nil then error("a lower one joins its span") end
+        if ns.AuctionOldAdd(e, 20261111, -1) or ns.AuctionOldAdd(e, "x", 5) then error("bad values are not kept") end
+        -- coins in words
+        if ns.CoinsFromText("5g 20s") ~= 52000 or ns.CoinsFromText("45s") ~= 4500 or ns.CoinsFromText("2.5") ~= 25000 or ns.CoinsFromText("12c") ~= 12 then error("coins") end
+        if ns.CoinsFromText("5g5g") or ns.CoinsFromText("abc") or ns.CoinsFromText("") or ns.CoinsFromText("0") then error("not coins") end
+        -- alerts
+        ns.root.goldFavorites, ns.root.goldFavAlerts = nil, nil
+        ns.Today = function() return 20261209 end
+        ns.GetItemInfo = function(_, id) return "Linen Cloth", "|Hitem:" .. id .. "|h[Linen Cloth]|h" end
+        if ns:GoldFavCommand("2589 1g") ~= "alert" or not ns.root.goldFavorites[2589] or ns.GoldFavAlertOf(2589) ~= 10000 then error("an alert adds the favorite") end
+        local hits = ns.GoldFavAlertHits(ns.root.goldFavAlerts, function() return { price = 9000, day = 20261209 } end, 20261209)
+        if #hits ~= 1 or hits[1].price ~= 9000 then error("a price under yours is a hit") end
+        if #ns.GoldFavAlertHits(ns.root.goldFavAlerts, function() return { price = 9000, day = 20261208 } end, 20261209) ~= 0 then error("only today's price counts") end
+        if #ns.GoldFavAlertHits(ns.root.goldFavAlerts, function() return { price = 12000, day = 20261209 } end, 20261209) ~= 0 then error("over your price: none") end
+        ns.PriceEntry = function() return { price = 9000, day = 20261209 } end
+        ns.goldFavAlertTest.Forget()
+        if ns.GoldFavAlertCheck() ~= 1 or ns.GoldFavAlertCheck() ~= 0 then error("told once a session for a price") end
+        local lines = ns.GoldFavLines()
+        if not lines[1] or not lines[1].right:find(ns:Coins(10000), 1, true) then error("the list shows the alert") end
+        if ns:GoldFavCommand("2589 off") ~= "alert off" or ns.GoldFavAlertOf(2589) then error("off") end
+        ns:GoldFavCommand("2589 1g")
+        ns.GoldFavToggle(2589)
+        if ns.GoldFavAlertOf(2589) then error("taking a favorite off takes its alert") end
+    end)
+    ns.root.goldFavorites, ns.root.goldFavAlerts, ns.PriceEntry, ns.GetItemInfo, ns.Today = keep.favs, keep.alerts, keep.entry, keep.info, keep.today
+    if not ok then error(err, 0) end
+end)
 -- (15.0) secc tests go above this line
 -- (15.0) secd tests go above this line
 -- (15.0) sece tests go above this line

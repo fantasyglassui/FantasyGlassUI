@@ -139,6 +139,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui goldname [category = name]` | The gold history's categories (Vendors and repairs, Auction house...) in your own words; alone: the list |
 | `/fgui goldcsv` | Your gold history (every character day by day, the ledger by kind, and this session) as CSV text to copy; also the last line of `/fgui gold` |
 | `/fgui goldfav [item]` | An item on or off your auction favorites (shift-click it in); alone: the list with the last scan's prices |
+| `/fgui goldfav <item> <price>` | A market alert: after each Scan prices, a line when that favorite is listed at your price (5g 20s) or less; off ends it |
 | `/fgui sellplan` | What you could sell, ticked or not, to look over first; at a vendor it sells only what you tick (also the Sell plan button beside the vendor) |
 | `/fgui pricesource` | Whose price shows first in tooltips for each kind of item: your own scans, Auctionator or TSM (click one to change it) |
 | `/fgui repgoal <faction> <standing>` | A reputation goal (Friendly to Exalted) and the quickest ways there: quests you have not done, repeatable turn-ins, and your own pace |

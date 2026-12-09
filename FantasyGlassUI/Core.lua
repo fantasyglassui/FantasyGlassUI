@@ -3755,6 +3755,7 @@ ns.helpLines = {
     { "/fgui goldname [category = name]", "the gold history's categories in your own words; alone: the list" },
     { "/fgui goldcsv", "your gold history as CSV text to copy" },
     { "/fgui goldfav [item]", "an item on or off your auction favorites (shift-click it in); alone: the list with the last scan's prices" },
+    { "/fgui goldfav <item> <price>", "a market alert: after each Scan prices, a line when that favorite is listed at your price (5g 20s) or less; off ends it" },     -- (15.0)
     { "/fgui sellplan", "what you could sell, to look over first; at a vendor it sells only what you tick" },
     { "/fgui pricesource", "whose price shows first in tooltips for each kind of item: your scans, Auctionator or TSM" },
     { "/fgui repgoal <faction> <standing>", "a reputation goal (honored, revered...) and the quickest ways there; alone: your reputation goals" },

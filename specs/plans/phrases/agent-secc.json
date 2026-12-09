@@ -1,0 +1,11 @@
+{
+  "Older than two weeks: the lowest of every %d days": {},
+  "Alert: after a scan, a line when it is listed at %s or less.": {},
+  "alert %s": {},
+  "Market alert off: %s": {},
+  "A price in gold, silver and copper, like 5g 20s, after the item.": {},
+  "Market alert: after each Scan prices, a line when %s is listed at %s or less.": {},
+  "Under your price: %s at %s (yours: %s).": {},
+  "And %d more under your price: /fgui goldfav lists them.": {},
+  "a market alert: after each Scan prices, a line when that favorite is listed at your price (5g 20s) or less; off ends it": {}
+}

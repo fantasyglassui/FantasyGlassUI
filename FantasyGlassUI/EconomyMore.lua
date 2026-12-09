@@ -91,7 +91,8 @@ end
 
 ------------------------------------------------------------------------------------------
 -- Price history in the tooltip (idea 79): hold Shift over an item for its lowest price each day
--- (the last 14 days on record, Economy.lua), as bars in your accent, with the market's events.
+-- (the last 14 days on record, Economy.lua; (15.0) then one low for every 4 days, back to 30 days), as bars in
+-- your accent, with the market's events.
 ------------------------------------------------------------------------------------------
 -- The chart's rows, oldest first: { day, price, frac (0-1 of the dearest day), events = { codes } }; a day
 -- with an event and no price is a row too (price nil). Nil with fewer than two days of prices.
@@ -100,6 +101,10 @@ function ns.PriceChartRows(entry, events)
     local days, most = {}, 0
     for d, p in pairs(entry.hist) do
         if Num(d) and Num(p) and p > 0 then days[#days + 1] = d; most = max(most, p) end
+    end
+    local older = {}                                          -- (15.0) the lows from before the two weeks, a span each
+    for d, p in pairs(type(entry.old) == "table" and entry.old or {}) do
+        if Num(d) and Num(p) and p > 0 and not entry.hist[d] then days[#days + 1] = d; older[d] = p; most = max(most, p) end
     end
     if #days < 2 then return nil end
     table.sort(days)
@@ -113,9 +118,10 @@ function ns.PriceChartRows(entry, events)
     table.sort(days)
     local rows = {}
     for _, d in ipairs(days) do
-        local p = Num(entry.hist[d])
+        local p = Num(entry.hist[d]) or older[d]
         local ev = events[d]
-        rows[#rows + 1] = { day = d, price = p, frac = p and (p / most) or nil, events = (type(ev) == "table" and #ev > 0) and ev or nil }
+        rows[#rows + 1] = { day = d, price = p, frac = p and (p / most) or nil, events = (type(ev) == "table" and #ev > 0) and ev or nil,
+            old = older[d] ~= nil or nil }
     end
     return rows
 end
@@ -141,13 +147,18 @@ function ns.PriceChartTooltip(tooltip, id, shift)
         tooltip:AddLine(ns:Tr("Shift: its price day by day"), 0.55, 0.6, 0.7)
         return 1
     end
-    local n = 0
-    for _, r in ipairs(rows) do if r.price then n = n + 1 end end
+    local n, olds = 0, 0
+    for _, r in ipairs(rows) do if r.price then n = n + 1; if r.old then olds = olds + 1 end end end
     tooltip:AddLine(format(ns:TrN(n, "Lowest price each day (%d day)", "Lowest price each day (%d days)"), n), 0.6, 0.8, 1)
     local added = 1
+    if olds > 0 then                                          -- (15.0) up to 30 days: the older lows, one for every few days
+        tooltip:AddLine(format(ns:Tr("Older than two weeks: the lowest of every %d days"), ns.AUCTION_OLD_STEP or 4), 0.55, 0.6, 0.7)
+        added = added + 1
+    end
     for _, r in ipairs(rows) do
         if r.price then
-            tooltip:AddDoubleLine(DayLabel(r.day) .. "  " .. Bar(r.frac), ns:Coins(r.price), 0.8, 0.8, 0.8, 1, 1, 1)
+            local shade = r.old and 0.6 or 0.8
+            tooltip:AddDoubleLine(DayLabel(r.day) .. "  " .. Bar(r.frac), ns:Coins(r.price), shade, shade, shade, shade + 0.2, shade + 0.2, shade + 0.2)
             added = added + 1
         end
         for _, code in ipairs(r.events or {}) do
@@ -592,7 +603,11 @@ function ns.GoldFavToggle(item)
     if not Num(id) then return nil end
     local t = Favorites(true)
     if not t then return nil end
-    if t[id] then t[id] = nil; return "removed" end
+    if t[id] then
+        t[id] = nil
+        if ns.GoldFavSetAlert then ns.GoldFavSetAlert(id, nil) end   -- (15.0) its alert goes with it
+        return "removed"
+    end
     local n = 0
     for _ in pairs(t) do n = n + 1 end
     if n >= FAV_CAP then return "full" end
@@ -620,6 +635,11 @@ function ns.GoldFavLines()
         if usual and days >= 2 then tip[#tip + 1] = format(ns:Tr("Usual price (%d days)"), days) .. ": " .. ns:Coins(usual) end
         local listed = e and Num(e.listed)
         if listed then tip[#tip + 1] = ns:Tr("Listed in the last scan") .. ": " .. listed end
+        local alert = ns.GoldFavAlertOf and ns.GoldFavAlertOf(id)            -- (15.0) your price for a market alert
+        if alert then
+            tip[#tip + 1] = format(ns:Tr("Alert: after a scan, a line when it is listed at %s or less."), ns:Coins(alert))
+            right = right .. "  " .. ns:ToneHex("dim") .. format(ns:Tr("alert %s"), ns:Coins(alert)) .. "|r"
+        end
         tip[#tip + 1] = ns:Tr("Right-click to take it off.")
         lines[#lines + 1] = { left = link or name, right = right, tip = tip, id = id,
             click = function(button) if button == "RightButton" then ns.GoldFavToggle(id); ns:GoldFavShow() end end }
@@ -634,6 +654,25 @@ end
 function ns:GoldFavCommand(text)
     text = ns.Trim(text or "")
     if text == "" then return ns:GoldFavShow() end
+    do                                                        -- (15.0) an item and a price: a market alert (off: none)
+        local id, price
+        if text:find("|Hitem:", 1, true) then id, price = ns:ItemIDOf(text), text:match("|h|r%s*(.-)%s*$")
+        else id, price = text:match("^(%d+)%s+(.+)$"); id = tonumber(id) end
+        if Num(id) and Str(price) then
+            if price:lower() == "off" then
+                ns.GoldFavSetAlert(id, nil)
+                ns:Print("Market alert off: %s", text:match("^(.-|h|r)") or tostring(id))
+                return "alert off"
+            end
+            local copper = ns.CoinsFromText(price)
+            if not copper then ns:Print("A price in gold, silver and copper, like 5g 20s, after the item."); return nil end
+            local t = Favorites(true)
+            if t and not t[id] and ns.GoldFavToggle(id) == "full" then ns:Print("Your auction favorites are full (100): take one off first."); return "full" end
+            ns.GoldFavSetAlert(id, copper)
+            ns:Print("Market alert: after each Scan prices, a line when %s is listed at %s or less.", text:match("^(.-|h|r)") or tostring(id), ns:Coins(copper))
+            return "alert"
+        end
+    end
     local id = ns:ItemIDOf(text) or tonumber(text)
     local r = ns.GoldFavToggle(id)
     if r == "added" then ns:Print("Added to your auction favorites: %s", text)
@@ -642,6 +681,86 @@ function ns:GoldFavCommand(text)
     else ns:Print("Shift-click an item into the chat line after /fgui goldfav.") end
     return r
 end
+
+------------------------------------------------------------------------------------------
+-- (15.0) Market alerts (idea 47): your own price for a favorite (/fgui goldfav <item> 5g 20s). After each Scan
+-- prices, one line for each favorite listed today at that price or less; once a session for each price seen.
+--   ns.root.goldFavAlerts = { [itemID] = copper }
+------------------------------------------------------------------------------------------
+-- Copper from words: "5g 20s", "5g20s3c", "45s", "12c", or a plain number of gold ("2.5"). Nil when not one.
+function ns.CoinsFromText(text)
+    text = (tostring(text or ""):lower():gsub("%s+", ""))
+    if text == "" then return nil end
+    if text:match("^%d+%.?%d*$") then
+        local g = tonumber(text)
+        local c = g and floor(g * 10000 + 0.5)
+        return (c and c > 0 and c < 1e13) and c or nil
+    end
+    if (text:gsub("%d+[gsc]", "")) ~= "" then return nil end
+    local total, seen = 0, {}
+    for n, unit in text:gmatch("(%d+)([gsc])") do
+        if seen[unit] then return nil end
+        seen[unit] = true
+        total = total + (tonumber(n) or 0) * ((unit == "g" and 10000) or (unit == "s" and 100) or 1)
+    end
+    return (total > 0 and total < 1e13) and total or nil
+end
+local function Alerts(create)
+    if type(ns.root) ~= "table" then return nil end
+    local t = ns.root.goldFavAlerts
+    if type(t) ~= "table" then
+        if not create then return nil end
+        t = {}
+        ns.root.goldFavAlerts = t
+    end
+    return t
+end
+function ns.GoldFavAlertOf(id)
+    local t = Alerts(false)
+    return t and Num(id) and Num(t[id]) or nil
+end
+function ns.GoldFavSetAlert(id, copper)
+    if not Num(id) then return false end
+    local t = Alerts(copper ~= nil)
+    if not t then return false end
+    t[id] = (Num(copper) and copper > 0) and floor(copper) or nil
+    if next(t) == nil then ns.root.goldFavAlerts = nil end
+    return true
+end
+-- The alerts met: { { id, price, want } }, cheapest under its price first. entryOf(id) -> the price entry; only a
+-- price from `today` counts (a scan's or what you saw browsing today).
+function ns.GoldFavAlertHits(alerts, entryOf, today)
+    local out = {}
+    for id, want in pairs(type(alerts) == "table" and alerts or {}) do
+        local e = Num(id) and Num(want) and entryOf(id)
+        local p = type(e) == "table" and Num(e.price)
+        if p and p > 0 and e.day == today and p <= want then out[#out + 1] = { id = id, price = p, want = want } end
+    end
+    table.sort(out, function(a, b)
+        local x, y = a.price / a.want, b.price / b.want
+        if x ~= y then return x < y end
+        return a.id < b.id
+    end)
+    return out
+end
+local alertTold = {}                                          -- [id] = the price already told this session
+function ns.GoldFavAlertCheck()
+    local hits = ns.GoldFavAlertHits(Alerts(false), ns.PriceEntry, ns.Today())
+    local said = 0
+    for _, h in ipairs(hits) do
+        if alertTold[h.id] ~= h.price then
+            alertTold[h.id] = h.price
+            said = said + 1
+            if said <= 5 then
+                local ok, name, link = pcall(ns.GetItemInfo, ns, h.id)
+                ns:Print("Under your price: %s at %s (yours: %s).", (ok and (Str(link) or Str(name))) or ("item:" .. h.id), ns:Coins(h.price), ns:Coins(h.want))
+            end
+        end
+    end
+    if said > 5 then ns:Print("And %d more under your price: /fgui goldfav lists them.", said - 5) end
+    return said
+end
+ns.goldFavAlertTest = { Forget = function() alertTold = {} end }
 
 ------------------------------------------------------------------------------------------
 -- Price source per item type (idea 95): for each kind of item (the game's item classes), whose price
