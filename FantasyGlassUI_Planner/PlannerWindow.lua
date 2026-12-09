@@ -27,11 +27,11 @@ local GROUPS = {
 ns.PLANNER_WINDOW_GROUPS = GROUPS
 -- What each group holds, top to bottom (the fields of the window's T).
 local ORDER = {
-    group = { "groupButton", "soloElitesBox", "classQuestsBox", "dungeonsBox", "avoidPvPBox", "groupsButton" },
+    group = { "groupButton", "soloElitesBox", "classQuestsBox", "dungeonsBox", "dungeonFinderButton", "avoidPvPBox", "groupsButton" },
     stops = { "flightsBox", "flightListButton", "trainerBox", "holdBox", "vendorBox", "suppliesBox", "professionBox", "craftBox", "mountBox", "mailBox", "hearthButton" },
     explore = { "exploreBox", "gatherBox", "grindButton", "zonesButton", "leadsButton" },
     rewards = { "pickBox", "rewardsBox", "logAdviceBox", "cleanupButton", "minXPButton", "innBox", "restedPageButton", "todayButton", "restedBox", "dryBox", "reputationButton", "skippedButton" },
-    time = { "keepRouteBox", "planAheadButton", "playTimeButton", "breaksBox", "breakButton", "styleButton", "speedSlider", "safetySlider", "classSafetyButton", "dangerBox", "storySlider", "zoneGoalButton", "deathsBox", "forecastButton", "weekButton", "replayButton" },
+    time = { "fromLogButton", "keepRouteBox", "planAheadButton", "playTimeButton", "breaksBox", "breakButton", "styleButton", "speedSlider", "safetySlider", "classSafetyButton", "dangerBox", "storySlider", "zoneGoalButton", "deathsBox", "forecastButton", "weekButton", "replayButton" },
     map = { "mapLineBox", "mapHubsBox", "tomTomBox" },
     records = { "raceBox", "leftOffBox", "whyBox", "learnBox", "shareTimesButton" },
     speak = { "speakBox" },
@@ -66,6 +66,11 @@ function ns.PlannerWindowSummary()
                 if not line.action and type(line.left) == "string" and line.left ~= "" then out[#out + 1] = line.left end
             end
         end
+        local fromLog = ns.PlannerFromLogLine and ns.PlannerFromLogLine(st.summary)   -- (15.0) how much of your log the plan takes
+        if fromLog then
+            while #out >= SUMMARY_LINES - 2 do table.remove(out, #out) end
+            out[#out + 1] = fromLog
+        end
         local at, total, step = StepCount(st, plan)
         if type(step) == "table" then
             local ok, text = pcall(ns.GuideStepBase, step)
@@ -85,6 +90,8 @@ function ns.PlannerWindowSummary()
         elseif type(back) == "string" and not ns:IsSecret(back) and back ~= "" then out[#out + 1] = format(ns:Tr("\"%s\" waits."), back) end
     else
         out[#out + 1] = ns:Tr("You are not following a plan.")
+        local start = ns.PlannerStartLine and ns.PlannerStartLine()       -- (15.0) where Plan my route starts from
+        if start then out[#out + 1] = start end
     end
     local riding = RidingLine()
     if riding then
@@ -135,6 +142,9 @@ local function SwitchesSection(K, G, Replan, T)
     T.classQuestsBox = Include("group", "plannerClassQuests", "Plan class quests", "Your class quests go on the route at the right level, and the panel says when one is ready.")
     T.avoidPvPBox = Include("group", "plannerAvoidPvP", "Keep away from PvP quests", "Quests that have you fight the other faction's people flag you for PvP, so the route leaves them out. When you are flagged already, they stay in.")   -- (14.5)
     T.dungeonsBox = Include("group", "plannerDungeons", "Dungeon runs in my route", "When a dungeon gives more experience an hour than the quests near you, the route picks up its quests, finds a group and runs it, solo players too. The built-in guides' dungeon quests go with this switch.")
+    T.dungeonFinderButton = K.ButtonRow(G, "group", "Dungeons for my level", "The dungeons that fit your level, the quests to collect for each and where they start, whether your gear is ready, and a button to put one in your route.", function()   -- (15.0)
+        if ns.PlannerDungeonsPage then ns:PlannerDungeonsPage() end
+    end)
     T.flightsBox = Include("stops", "plannerLearnFlights", "Learn new flight points on the way", "A short way round to a flight master you do not know yet, when the route passes close.")
     T.trainerBox = Include("stops", "plannerTrainer", "Visit your trainer on the way", "A stop at your class trainer every two levels, for your new spells.")
     T.holdBox = Include("stops", "plannerHold", "Save hand-ins to level in town", "A hand-in that would take you up a level waits until the route reaches your trainer's town.")
@@ -208,6 +218,20 @@ local function PaceSection(K, G, Replan, T)
         DrawBreak(b)
     end, true)
     T.playTimeButton, T.breaksBox, T.breakButton = timeButton, breaks, breakButton
+    -- (15.0) Start from: the best experience near you, or the quests already in your log first (a change plans again)
+    local function DrawFrom(b)
+        b.text:SetText(string.format(ns:Tr("Start from: %s"), ns:Tr(ns.db.plannerFromLog == true and "My quest log first" or "Best experience near you")))
+    end
+    local fromButton = K.ButtonRow(G, "time", "Start from: %s", "Plan my route always starts from your level, where you stand and your quest log, never from a guide's first step. Best experience near you weighs the quests in your log like any other; My quest log first plans them before anything new.", function(b)
+        ns.db.plannerFromLog = not (ns.db.plannerFromLog == true)
+        DrawFrom(b)
+        Replan()
+        if ns.PlannerWindowRefresh then ns.PlannerWindowRefresh() end
+    end, true)
+    fromButton.row.tipTitle = "Start from"
+    DrawFrom(fromButton)
+    T.fromLogButton = fromButton
+    refreshes[#refreshes + 1] = function() DrawFrom(fromButton) end
     -- Keep my route: no new plan by itself (no replan when it is switched, either)
     T.keepRouteBox = K.SwitchRow(G, "time", "plannerKeepRoute", "Keep my route",
         "Levelling up, hand-ins and loading screens leave the route as it is. Only Plan my route and Plan again make a new one.",
@@ -532,6 +556,7 @@ local function Focus(f, i)
         local top, mine = f.sheet:GetTop(), item.frame:GetTop()
         if Num(top) and Num(mine) then f.area:ScrollToShow(top - mine - 12, (Num(item.frame:GetHeight()) or 40) + 24) end
     end
+    if ns.ScreenReaderSay then ns.ScreenReaderSay(item.switch or item.button or item.frame, i, #list) end     -- (15.0) said in screen reader mode
     return item.key
 end
 local function Use(f, step)
@@ -555,7 +580,7 @@ local function Use(f, step)
     return false
 end
 local function KeyPress(f, key)
-    if not (ns.db and ns.db.keyNav) then f.focusRing:Hide(); f.nav.at, f.focusedKey = nil, nil; return false end
+    if not (ns.db and ns.KeysOn("keyNav")) then f.focusRing:Hide(); f.nav.at, f.focusedKey = nil, nil; return false end
     if key == "TAB" or key == "DOWN" or key == "UP" then
         local back = (key == "UP") or (key == "TAB" and IsShiftKeyDown and IsShiftKeyDown())
         Focus(f, (f.nav.at or (back and 1 or 0)) + (back and -1 or 1))
