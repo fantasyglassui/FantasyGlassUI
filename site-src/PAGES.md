@@ -30,6 +30,9 @@ belongs to the team that fills it. **One page is one folder, and nobody edits an
 | Theme contrast (14.0, hidden: not in the top row; linked from the Themes page and the gallery's guide) | `pages/contrast/` (the numbers from `FantasyGlassUI/Core.lua` through `tests/theme_quality.py`, at build time) | `/contrast/` | `/de/contrast/` | W2 |
 | A page for each theme (14.5, hidden: linked from the Themes page's chosen theme) | `pages/theme-page/` (one folder for all of them; `lang_meta.py` lists a page per theme in `site/data.js`) | `/themes/glass-frost/` | `/de/themes/glass-frost/` | W2 |
 | Known issues (14.5, in the footer) | `pages/known-issues/` (`issues.json`, from the GitHub issues labelled known-issue by `tools/known_issues.py`: run it before each publish) | `/known-issues/` | `/de/known-issues/` | W3 |
+| Feature tour (15.0, in the footer; linked from Get started) | `pages/tour/` (`tour.json`: the steps, their screenshots from `site/shots/` and the numbered spots, x and y in percent) | `/tour/` | `/de/tour/` | W3 |
+| Beta testers (15.0, in the footer; linked from Get started's beta box) | `pages/beta/` (whether a beta is out comes from the git tags at build time) | `/beta/` | `/de/beta/` | W3 |
+| Settings builder (15.0, in the footer) | `pages/settings-builder/` (the switches from `site/features.json`, their defaults and the theme keys from `FantasyGlassUI/Core.lua`, read at build time; the code is a profile string, `SUI1!`) | `/settings-builder/` | `/de/settings-builder/` | W3 |
 | Plan page | `plan/` (`plan_page.py`) | `/plan/` (every language inside it) | | W3 |
 
 The languages are en, de, fr, es, ru, pt, it, ko and zh (`/de/`, `/fr/` ... `/zh/`). The list of pages, their
@@ -126,6 +129,9 @@ empty cue list (`"cues": []`), and while it is empty no caption file and no `<tr
   English in every language until `site_tr.py` has it; the build says how many. Any other untranslated word still
   stops the build.
 - Accessibility: `pages/accessibility/body.py`, the text of the old page (anchors `#seeing-color` and so on as before).
+  (15.0) `#stories`: How players set it up, from `stories.json`: each a need, a title, a text and the switches it
+  uses (linked to Features). An entry without `"by"` is an example we wrote and says so; a player's own story (sent on
+  Discord or by email, with their leave) gets their name in `"by"`.
 - Guide and Gold: the planner, Questie, gold, the hints, links to the five how-to pages and to the plan page (/plan/).
   Also a short tour (six steps, each outlining a part of the page; `#tour` and its steps in `#tour-steps` in
   `body.html`, run by `script.js`), and an example route (`#example`): the first `ok` plan code in
@@ -345,3 +351,30 @@ light and dark (remembered; the system's choice until pressed) and a worn theme 
    block in `site_tr.py`.
 3. Run `make_i18n.py` and `build_site.py`. The page is built in all 9 languages, with its card, its alternates and
    its place in the sitemap. Then the two checks above.
+
+## (15.0) The website and community ideas
+
+- **Theme of the month on Home** (`#month`): the gallery's pick for each month (`pages/gallery/media.json` `"month"`),
+  painted from its colors, with Wear it and a link to the gallery. A month may feature a players' theme instead:
+  `"gallery": "<its name in gallery.json>"` in place of `"theme"`; the gallery and Home then show its maker.
+- **Feature tour** (`/tour/`): one step per main window, a screenshot with numbered spots; one step at a time with Back,
+  Next and the arrow keys (`/tour/#bags`). Without JavaScript every step shows.
+- **Settings builder** (`/settings-builder/`): a theme and every true/false switch; the code holds only the theme and
+  what was changed, in the add-on's profile format, and is taken in the game through `/fgui sharepreview` (saved as a
+  new profile, never over the player's). The choices are kept in the address (`#t=FROSTED&on=a,b&off=c`).
+  `tests/smoke.py` imports a sample code; `tests/test_site_community15.py` checks the site makes the same one.
+- **Video guides** (gallery, `#video-guides`): videos in `media.json` with `"guide": true` and `"steps"` (what the clip
+  shows). Coming soon until a `"url"` or `"file"` is given, like the other videos.
+- **Help with translations**: the website's own words (site_tr.py) as well as the add-on's, under Words of; a fix
+  opens a GitHub issue marked Website.
+- **Known issues** from Discord: `pages/known-issues/discord.json`, kept by hand (the site cannot read #bug-reports),
+  shown beside the GitHub ones with a Reported on Discord mark.
+- **Compare versions** (Changelog, `#compare=14.0.0..14.6.0`): every release after one version up to another.
+- **Beta testers** (`/beta/`): the Beta tester role on Discord (given by hand, or picked in Discord's own Channels and
+  Roles: no bot), betas through the CurseForge app's Beta setting, and whether a beta is out (newest tag
+  `x.y.z-beta.n` newer than every release).
+- **Players' screenshots** (gallery, `#screenshots`): `pages/gallery/screens.json`, each a picture in `site/shots/`, a
+  name, and the theme it wears (a `SUIT1!` code or a theme's name). Empty until players send some.
+- **Roadmap voting** (`/roadmap/#vote`): a thumbs-up on a GitHub issue titled `Vote: #<idea number> ...`; run
+  `python3 site-src/tools/roadmap_votes.py` before a publish to count them into `pages/roadmap/votes.json`. An idea
+  without such an issue gets an Ask for a vote link that opens one with its title filled in.

@@ -21,3 +21,5 @@ How the pages are made, which file holds each page's body, and the shared look: 
   (14.5) `make_curseforge.py` writes the CurseForge description (`FantasyGlassUI/DESCRIPTION.md`) from
   `curseforge_description.md` and the site's theme and feature data; `make_discord.py` makes a release's Discord posts
   from CHANGELOG.md, each under 2,000 characters; `known_issues.py` refreshes the Known issues page from GitHub.
+  (15.0) `roadmap_votes.py` counts the votes on the Roadmap's ideas (thumbs-up on GitHub issues titled "Vote: #n"): run
+  it before each publish, like `known_issues.py`.
