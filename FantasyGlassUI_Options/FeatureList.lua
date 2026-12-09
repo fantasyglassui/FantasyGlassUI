@@ -14,6 +14,7 @@ local groups = {
         { "unitFrames",     "Unit frames" },
         { "ufParty",        "Party frames" },
         { "ufBoss",         "Boss frames" },
+        { "ufBossCompact",  "Boss frames: compact" },     -- (15.0)
         { "ufArena",        "Arena enemy frames" },
         { "ufFocusTarget",  "Focus's target frame" },
         { "ufThemeBars",    "Bars in the theme's colors" },
@@ -104,6 +105,8 @@ local groups = {
         { "rangeDot",       "Range dot by the target" },     -- (15.0)
         { "healAssign",     "Raid frames: mark the tanks I heal" },     -- (15.0)
         { "aggroByRole",    "Aggro warning: by my role" },     -- (15.0)
+        { "cdGrouped",      "Cooldown tracker: in groups" },     -- (15.0)
+        { "castLatency",    "Cast bar: latency marker" },     -- (15.0)
         { "buffCoverage",   "Raid frames: mark missing buffs I can give" },
         { "enemyCDs",       "Enemy trinket, interrupt and dispel cooldowns" },
         { "mountButtons",   "Mount and pet buttons" },
@@ -643,6 +646,9 @@ local DESC = {
     powerTicks    = "Energy and mana come back in ticks two seconds apart: a spark rides your power bar to the next one, learned from your own bar. After you spend mana, a line along the top of the bar runs down the five seconds in which your spirit brings little back. In a fight where the game hides your power, the spark stops.",     -- (15.0)
     comboPlanner  = "Rogues and druids in cat form: the combo bar lights in your accent once you have the points to finish (5, or /fgui finisher Rupture 4), dimmer while the energy is still to come, and a thin mark on the energy bar shows what the finisher costs. It never presses anything.",     -- (15.0)
     rangeDot      = "A small diamond by your target: green when your main spell reaches and can be cast, yellow when it reaches but can't be cast now, red when out of range. The main spell is the first on bar 1 with a range, or the one you name with /fgui rangespell. Place it in move mode.",     -- (15.0)
+    cdGrouped     = "The cooldown tracker's abilities in three groups, defensive, offensive and utility, each with its small heading. An ability's group is guessed from its description in the game; /fgui cdgroup <ability> defensive sets it yourself.",     -- (15.0)
+    ufBossCompact = "Slim boss frames, without the power bar and closer together, for fights with several bosses. Takes effect after a reload.",     -- (15.0)
+    castLatency   = "The end of your cast bar is shaded for as long as your latency (at least the game's spell queue window): once the fill reaches it, you can start your next cast.",     -- (15.0)
     aggroByRole   = "The aggro warning fits your role. Healers are warned at 80% of the tank's threat on your target and damage at 90%, before the monster turns (THREAT HIGH); a tank is warned when a target it held turns to someone else (AGGRO LOST). Off: only AGGRO, for anyone but a tank.",     -- (15.0)
     healAssign    = "The tanks you are to heal (/fgui assign <name>) wear a bar in your accent on the left of their raid frame. With nobody named, the raid's main tanks are marked. Marked between fights.",     -- (15.0)
     locAlert      = "A large icon with a countdown while you are stunned, silenced, feared or otherwise not in control. Place it in move mode.",
@@ -910,7 +916,7 @@ local NEEDS = {
     bagSecMine = "bagWindow", bagSecUpgrades = "bagWindow", bagSecSets = "bagWindow", bagSecBoE = "bagWindow",
     starcutGemsMore = "starcutMinimap",
     raidHealerMode = "raidFrames", threatCompact = "threatMeter",     -- (14.5)
-    procAlertSound = "procAlerts", aggroByRole = "aggroWarn",     -- (15.0)
+    procAlertSound = "procAlerts", aggroByRole = "aggroWarn", cdGrouped = "cooldowns", ufBossCompact = "ufBoss", castLatency = "playerCast",     -- (15.0)
     plateHealthPlate = "nameplates", plateCastImportant = "plateExtras",
     minimapGemsRow = "starcutMinimap", trackerZones = "questTracker", trackerCompact = "questTracker", bubbleTyping = "ufParty",     -- (14.5)
     minimapZoneLevels = "minimap",   -- (14.5)

@@ -33,5 +33,17 @@
   "THREAT HIGH": {},
   "AGGRO LOST": {},
   "Your threat is close to pulling the monster": {},
-  "Your target has turned away from you": {}
+  "Your target has turned away from you": {},
+  "Defensive": {},
+  "Offensive": {},
+  "Utility": {},
+  "Cooldown groups: /fgui cdgroup <ability> defensive, offensive or utility.": {},
+  "Cooldown groups: %s is %s.": {},
+  "Cooldown groups: %s is guessed again.": {},
+  "Boss frames: compact": {},
+  "Cooldown tracker: in groups": {},
+  "Cast bar: latency marker": {},
+  "The cooldown tracker's abilities in three groups, defensive, offensive and utility, each with its small heading. An ability's group is guessed from its description in the game; /fgui cdgroup <ability> defensive sets it yourself.": {},
+  "Slim boss frames, without the power bar and closer together, for fights with several bosses. Takes effect after a reload.": {},
+  "The end of your cast bar is shaded for as long as your latency (at least the game's spell queue window): once the fill reaches it, you can start your next cast.": {}
 }

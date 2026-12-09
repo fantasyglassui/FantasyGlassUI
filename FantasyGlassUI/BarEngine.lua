@@ -116,6 +116,20 @@ function engine.BuildStance()
         ns:AddBorder(b, 0, 0, 0, 1)
         b.hl = b:CreateTexture(nil, "HIGHLIGHT")
         b.hl:SetAllPoints(); b.hl:SetTexture(ns.FLAT); b.hl:SetVertexColor(1, 1, 1, 0.2)
+        -- (15.0, idea 87) the key the game's stance binding answers to, shortened like the bars' own; the Starcut cut
+        -- like every action button; and the form you are in marked by a line in your accent under it (any look)
+        b.HotKey = ns:NewText(b, 11, "RIGHT")
+        b.HotKey:SetPoint("TOPRIGHT", b, "TOPRIGHT", -2, -3)
+        b.suiCommand = "SHAPESHIFTBUTTON" .. i
+        b.active = b:CreateTexture(nil, "OVERLAY", nil, 7)
+        b.active:SetTexture(ns.FLAT)
+        b.active:SetHeight(2)
+        b.active:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 3, -4)
+        b.active:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -3, -4)
+        ns:Paint(b.active, "SetVertexColor", "@accent", 1)
+        b.active:Hide()
+        if ns.StarcutFacet then pcall(ns.StarcutFacet, ns, b, { icon = b.icon, cooldown = b.cd }) end
+        pcall(engine.UpdateHotkey, b)
         b:SetScript("OnEnter", function(self)
             if not self.spellID then return end
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
@@ -134,6 +148,7 @@ function engine.BuildStance()
             if f then
                 pcall(b.icon.SetTexture, b.icon, f.icon)
                 local active = f.active and not ns:IsSecret(f.active)
+                b.active:SetShown(active and true or false)              -- (15.0)
                 if b.suiBorder then
                     if active then ns:Paint(b.suiBorder, "SetBackdropBorderColor", "@accent", 1) else ns:Paint(b.suiBorder, "SetBackdropBorderColor", "@border", 1) end
                 end
@@ -169,8 +184,9 @@ function engine.BuildStance()
     st.Draw = Draw
     engine.stance = st
     local ev = CreateFrame("Frame")
-    for _, e in ipairs({ "UPDATE_SHAPESHIFT_FORMS", "UPDATE_SHAPESHIFT_FORM", "UPDATE_SHAPESHIFT_COOLDOWN", "UPDATE_SHAPESHIFT_USABLE", "SPELLS_CHANGED" }) do pcall(ev.RegisterEvent, ev, e) end
+    for _, e in ipairs({ "UPDATE_SHAPESHIFT_FORMS", "UPDATE_SHAPESHIFT_FORM", "UPDATE_SHAPESHIFT_COOLDOWN", "UPDATE_SHAPESHIFT_USABLE", "SPELLS_CHANGED", "UPDATE_BINDINGS" }) do pcall(ev.RegisterEvent, ev, e) end
     ev:SetScript("OnEvent", ns:Guard("Stance bar", function(_, event)
+        if event == "UPDATE_BINDINGS" then for _, b in ipairs(st.buttons) do pcall(engine.UpdateHotkey, b) end; return end     -- (15.0)
         if event == "UPDATE_SHAPESHIFT_FORMS" or event == "SPELLS_CHANGED" then st.Refresh() else Draw() end
     end))
     RegisterStateDriver(st, "visibility", "[petbattle][vehicleui][overridebar] hide; show")

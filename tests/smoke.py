@@ -39549,6 +39549,28 @@ try("15.0 E: proc alerts, power ticks and the five-second rule, the combo planne
         if ns.defaults[key] == nil then error("no default for " .. key) end
     end
 end)
+try("15.0 E: totem range, cooldown groups, the cast bar's latency marker", function()
+    -- yards from where a totem went down; another map or a hidden place says nothing
+    local y = ns.TotemYards({ map = 5, x = 0.5, y = 0.5 }, 5, 0.53, 0.54, 1000, 1000)
+    if not y or math.abs(y - 50) > 0.01 then error("yards from the totem: " .. tostring(y)) end
+    if ns.TotemYards({ map = 5, x = 0.5, y = 0.5 }, 6, 0.5, 0.5, 1000, 1000) ~= nil or ns.TotemYards(nil, 5, 0, 0, 1, 1) ~= nil
+       or ns.TotemYards({ map = 5, x = 0.5, y = 0.5 }, 5, 0.5, 0.5, 0, 1000) ~= nil then error("no place, no yards") end
+    -- the groups
+    local G = ns.CooldownGroupGuess
+    if G("Reduces all damage taken by 60% for 10 sec.") ~= "defensive" or G("Increases your attack speed by 30%.") ~= "offensive"
+       or G("Teleports you 20 yards forward.") ~= "utility" or G(nil) ~= "utility" then error("groups from the description") end
+    if G("Deals 100 damage.", "def") ~= "defensive" or G("Deals 100 damage.", "kick") ~= "utility" then error("the group cooldowns' own kinds come first") end
+    local order, starts = ns.CooldownGroupOrder({ { group = "utility", n = 1 }, { group = "defensive", n = 2 }, { group = "offensive", n = 3 }, { group = "defensive", n = 4 } })
+    if order[1].n ~= 2 or order[2].n ~= 4 or order[3].n ~= 3 or order[4].n ~= 1 then error("grouped order") end
+    if starts.defensive ~= 1 or starts.offensive ~= 3 or starts.utility ~= 4 then error("where each group begins") end
+    -- latency: the larger of latency and the queue window, at most the whole cast
+    local S = ns.CastLatencyShare
+    if math.abs(S(2, 100, 400) - 0.2) > 0.0001 or math.abs(S(2, 600, nil) - 0.3) > 0.0001 or S(0.2, 900, 400) ~= 1 then error("latency share") end
+    if S(nil, 100, 400) ~= nil or S(2, nil, nil) ~= nil then error("no cast length or no latency: no marker") end
+    for _, key in ipairs({ "cdGrouped", "ufBossCompact", "castLatency" }) do
+        if ns.defaults[key] == nil then error("no default for " .. key) end
+    end
+end)
 -- (15.0) sece tests go above this line
 -- (15.0) secf tests go above this line
 -- (15.0) secg tests go above this line
