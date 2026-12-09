@@ -8,7 +8,7 @@ local _, ns = ...
 --   lock    (14.0, theme idea 190) Theme lock in raids (themeRaidLock): in a raid instance nothing below
 --           changes the theme by itself; the theme worn as you went in stays until you leave. It puts no
 --           theme on of its own, and a theme you pick by hand still goes on.
---   season  a holiday's theme (seasonalThemes, Core.lua CheckSeason)
+--   season  a holiday's theme (seasonalThemes, Core.lua CheckSeason), or (15.0) the season of the year's (yearSeasonThemes)
 --   rule    the first theme rule that holds (ThemeRules.lua; the theme of the day is a rule too)
 --   place   theme by place (Journey.lua ApplyPlaceTheme)
 --   char    this character's own theme (ThemeLooks.lua, charThemes)
@@ -68,8 +68,8 @@ function ns:ThemeRaidLocked(state)   -- (not ns:ThemeLocked: that one is a saved
 end
 SOURCE.season = function(state)
     local db = ns.db
-    if not (db.seasonalThemes and state.month and ns.SeasonOn and ns.SeasonTheme) then return nil end
-    local key = ns.SeasonTheme(ns.SeasonOn(state.month, state.monthDay or 1))
+    if not ((db.seasonalThemes or db.yearSeasonThemes) and state.month and ns.CalendarTheme) then return nil end
+    local key = ns.CalendarTheme(state.month, state.monthDay or 1)          -- (15.0: or the season of the year)
     if key then return key, key end
 end
 -- `from`: look only at the rules after this place in the list (what follows when this one ends).
@@ -126,6 +126,8 @@ end
 -- The words for a source.
 local function Words(source, key, detail, state)
     if source == "season" then
+        local t = ns.themes[key or ""]
+        if t and t.yearSeason then return format(ns:Tr("Season: %s"), ns:ThemeName(key, "short")) end     -- (15.0)
         return format(ns:Tr("Holiday: %s"), ns:ThemeName(key, "short"))
     elseif source == "rule" then
         local list = ns.ThemeRuleList and ns:ThemeRuleList() or {}
@@ -258,7 +260,8 @@ function ns:ThemeReasonStop()
     if not (r and r.stop) then return false end
     if ns.Yes(InCombatLockdown and InCombatLockdown()) then ns:Print("Not during a fight."); return false end
     if r.source == "season" then
-        ns.db.seasonalThemes = false
+        local t = ns.themes[r.theme or ""]
+        if t and t.yearSeason then ns.db.yearSeasonThemes = false else ns.db.seasonalThemes = false end    -- (15.0: the one that put it on)
         ns:NoteThemeSource(nil)
         ns:ApplySeasonalThemes()
         if ns.ApplyThemeRules then ns:ApplyThemeRules() end              -- (the rules and the place may choose again)

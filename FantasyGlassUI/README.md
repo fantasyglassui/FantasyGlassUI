@@ -51,6 +51,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui theme used` | your most worn themes, counted on this computer only and never sent; `used clear` forgets them |
 | `/fgui themerules` | The theme rules in their order, which one holds now, and why |
 | `/fgui themecheck [name]` | How readable a theme is (yours if no name: words, quieter words and rim against the panel), its accent, and the theme of its family most like it |
+| `/fgui thememaker [glass\|fantasy\|celestial]` | Open the theme maker (Look and themes › Your own theme), in that family if you name one: pick your colors and see them on your UI at once, with the readability check and Fix it; saved, its code is ready to copy and share |
 | `/fgui tools` | Open Tools (a button for every window, and things to do once) |
 | `/fgui buttons` | A copyable list of the buttons gathered into the Add-ons panel and how the game is drawing each |
 | `/fgui bars` | Open Frames and bars › Action bars (each action bar's own settings) |

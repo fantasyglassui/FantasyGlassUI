@@ -393,6 +393,7 @@ ns.defaults = {
     tweakPlateDim    = false,       -- (14.0) the game's own setting: nameplates that are not your target fainter
     toolWindowsTheme = false,       -- (14.0) the planner and gold windows wear the theme, not the settings window's calm look
     seasonalThemes   = false,       -- (14.0) during a holiday, its theme; afterwards yours again (themeBeforeSeason)
+    yearSeasonThemes = false,       -- (15.0, idea 120) between holidays, the theme of the season of the year (ns.YEAR_SEASONS)
     themeRaidLock    = false,       -- (14.0) in a raid, nothing changes the theme by itself (ThemeReason.lua, the "lock" source)
     glassFrost       = true,        -- (14.0) a frost along a glass pane's sides, lit at the top and fading down (ThemeLooks.lua)
     themeMotion      = true,        -- (14.0) a glint along glass windows now and then, a candle flicker in Fantasy corners
@@ -1438,6 +1439,23 @@ ns.themes = {
         bg = { 0.06, 0.045, 0.03 }, border = { 0.46, 0.36, 0.26 }, rim = { 0.015, 0.011, 0.007 },
         grain = { 1, 1, 1, 0 }, light = { 1, 0.865, 0.78 }, plate = { 0.156, 0.117, 0.078 },
         text = { 0.953, 0.94, 0.927 }, dim = { 0.791, 0.749, 0.72 }, faint = { 0.62, 0.573, 0.541 }, btn = { 1, 0.879, 0.802 } },
+    -- (15.0, idea 120) the seasons of the year (season = the season; on by date with yearSeasonThemes, ns.YEAR_SEASONS)
+    Y_WINTER = { name = "Glass: First Snow (snowfield white, pine green)", season = "WINTER", yearSeason = true, style = "GLASS", accent = "EMERALD",
+        bg = { 0.94, 0.955, 0.96 }, border = { 0.3, 0.46, 0.42 }, rim = { 0.55, 0.65, 0.62 },
+        grain = { 1, 1, 1, 0 }, light = { 1, 1, 1 }, plate = { 0.85, 0.885, 0.89 },
+        text = { 0.05, 0.11, 0.1 }, dim = { 0.21, 0.3, 0.28 }, faint = { 0.35, 0.44, 0.42 }, btn = { 0.06, 0.13, 0.11 } },
+    Y_SPRING = { name = "Fantasy: Budding Grove (spring moss and blossom)", season = "SPRING", yearSeason = true, accent = "BLUSH",
+        bg = { 0.05, 0.075, 0.045 }, border = { 0.44, 0.56, 0.34 }, rim = { 0.013, 0.019, 0.011 },
+        grain = { 0.616, 0.784, 0.476, 0.12 }, light = { 1, 0.85, 0.895 }, plate = { 0.13, 0.195, 0.117 },
+        text = { 0.94, 0.953, 0.93 }, dim = { 0.78, 0.8, 0.74 }, faint = { 0.6, 0.63, 0.56 }, btn = { 1, 0.865, 0.905 } },
+    Y_SUMMER = { name = "Celestial: Short Night (summer, deep teal sky)", season = "SUMMER", yearSeason = true, style = "CELESTIAL", accent = "AMBER",
+        bg = { 0.02, 0.06, 0.07 }, border = { 0.28, 0.46, 0.5 }, rim = { 0.005, 0.015, 0.018 },
+        grain = { 1, 1, 1, 0 }, light = { 1, 0.91, 0.7 }, plate = { 0.052, 0.156, 0.182 },
+        text = { 0.93, 0.95, 0.953 }, dim = { 0.76, 0.78, 0.72 }, faint = { 0.58, 0.6, 0.53 }, btn = { 1, 0.919, 0.73 } },
+    Y_AUTUMN = { name = "Glass: Leaf Fall (russet and gold)", season = "AUTUMN", yearSeason = true, style = "GLASS", accent = "AMBER",
+        bg = { 0.1, 0.055, 0.035 }, border = { 0.62, 0.38, 0.22 }, rim = { 0.025, 0.014, 0.009 },
+        grain = { 1, 1, 1, 0 }, light = { 1, 0.87, 0.65 }, plate = { 0.26, 0.143, 0.091 },
+        text = { 0.953, 0.93, 0.91 }, dim = { 0.79, 0.74, 0.68 }, faint = { 0.62, 0.57, 0.5 }, btn = { 1, 0.883, 0.685 } },
     -- 14.0 (ideas 126-130, 222, 224-227): elements, moods, races, factions, more zones and dungeons
     C_CAMPFIRE = { name = "Celestial: Campfire Sky (cosy embers)", style = "CELESTIAL", accent = "EMBER",
         bg = { 0.065, 0.04, 0.035 }, border = { 0.5, 0.32, 0.24 }, rim = { 0.016, 0.01, 0.009 },
@@ -1538,19 +1556,19 @@ ns.themeOrder = { "SMOKE", "FROSTED", "MIDNIGHT", "AURORA", "BLUSH", "EMERALD", 
                   "GLACIER", "LAGOON", "HONEY", "STORM", "CORALREEF", "NEBULA",
                   "SAPPHIRE", "RUBY", "TOPAZ", "PEARL", "OBSIDIAN", "MINTLEAF", "LAVENDER", "COPPER",
                   "BLOSSOM", "LIME", "INDIGO", "STEELBLUE", "MOCHA", "VOID",
-                  "GRAPHITE", "NOIR", "CONTRAST", "MOONWELL", "ELWYNN", "WINTERSPRING", "RIVERGLADES", "ZEPHRAS", "S_LOVE", "S_DARKMOON", "HOLYLIGHT", "NATURE", "E_FIRE", "E_WATER", "E_EARTH", "E_AIR", "CALM", "BOLD", "GNOME", "FERALAS", "AZSHARA", "DUNMOROGH", "DUSTWALLOW", "BLACKFATHOM", "WAILING", "MARAUDON", "PORCELAIN", "LINEN", "MORNINGMIST", "FROSTLIGHT", "MIDNIGHTLIGHT",
+                  "GRAPHITE", "NOIR", "CONTRAST", "MOONWELL", "ELWYNN", "WINTERSPRING", "RIVERGLADES", "ZEPHRAS", "S_LOVE", "S_DARKMOON", "HOLYLIGHT", "NATURE", "E_FIRE", "E_WATER", "E_EARTH", "E_AIR", "CALM", "BOLD", "GNOME", "FERALAS", "AZSHARA", "DUNMOROGH", "DUSTWALLOW", "BLACKFATHOM", "WAILING", "MARAUDON", "PORCELAIN", "LINEN", "MORNINGMIST", "FROSTLIGHT", "MIDNIGHTLIGHT", "Y_WINTER", "Y_AUTUMN",
                   "GCLASS",
                   "WARM", "DARK", "COLD", "FOREST", "BLOOD", "ARCANE", "SAND", "FORGE", "ROYAL", "ABYSS", "FEL", "BONE", "ONYX", "FCONTRAST",
                   "DRAGON", "MOON", "VERDIGRIS", "AUTUMN", "TWILIGHT", "PLAGUE", "STEEL", "SUNWELL", "ROSEWOOD",
                   "FROSTFIRE", "DREAM", "SHADOW", "TITAN", "LIGHTFORGED", "NETHER", "TUNDRA", "JUNGLE",
-                  "MOLTEN", "TIDAL", "WINE", "ASHEN", "OAK", "STORMCALLER", "STARLIGHT", "DRAGONSCALE", "IRONFORGE", "TANARIS", "UNGORO", "STRANGLETHORN", "BLACKROCK", "ZULGURUB", "AHNQIRAJ", "MOLTENCORE", "ONYXIA", "S_HALLOW", "S_WINTERVEIL", "S_BREWFEST", "LIBRARY", "COSY", "ALLIANCE", "HORDE", "HUMAN", "DWARF", "ORC", "TROLL", "TAUREN", "WESTFALL", "HINTERLANDS", "DEADMINES", "SCARLETMON", "SCHOLOMANCE", "STRATHOLME", "ULDAMAN", "GNOMEREGAN", "PARCHMENT", "BIRCHWOOD", "MARBLEHALL", "WARMLIGHT",
+                  "MOLTEN", "TIDAL", "WINE", "ASHEN", "OAK", "STORMCALLER", "STARLIGHT", "DRAGONSCALE", "IRONFORGE", "TANARIS", "UNGORO", "STRANGLETHORN", "BLACKROCK", "ZULGURUB", "AHNQIRAJ", "MOLTENCORE", "ONYXIA", "S_HALLOW", "S_WINTERVEIL", "S_BREWFEST", "LIBRARY", "COSY", "ALLIANCE", "HORDE", "HUMAN", "DWARF", "ORC", "TROLL", "TAUREN", "WESTFALL", "HINTERLANDS", "DEADMINES", "SCARLETMON", "SCHOLOMANCE", "STRATHOLME", "ULDAMAN", "GNOMEREGAN", "PARCHMENT", "BIRCHWOOD", "MARBLEHALL", "WARMLIGHT", "Y_SPRING",
                   "CLASS",
                   "C_POLARIS", "C_ECLIPSE", "C_BLUEHOUR", "C_ZENITH", "C_DESERT", "C_MOON", "C_BLOODMOON",
                   "C_AURORA", "C_WINTER", "C_COMET", "C_STARSTORM", "C_SOLSTICE", "C_VOID", "C_GROVE",
                   "C_TIDES", "C_HARVEST", "C_DAWN", "C_DUSK", "C_STARLIGHT", "C_REDPLANET",
                   "C_OPALINE", "C_DEEPSPACE", "C_FELSKY",
                   "C_PEARLMOON", "C_SPIRIT", "C_ARCANE", "C_NEBULA", "C_EMERALD",
-                  "C_CRYSTAL", "C_ASTROLABE", "C_CONTRAST", "C_NAXX", "C_HYJAL", "C_SHENDRALAS", "C_FELWOOD", "C_ASHENVALE", "C_LUNAR", "C_MIDSUMMER", "C_CAMPFIRE", "C_NIGHTELF", "C_UNDEAD", "C_SKYBORNE", "C_DUSKWOOD", "C_DARKSHORE", "C_MOONGLADE", "C_BLASTED", "C_SHADOWFANG", "C_DAYBREAK", "C_DAYMOON",
+                  "C_CRYSTAL", "C_ASTROLABE", "C_CONTRAST", "C_NAXX", "C_HYJAL", "C_SHENDRALAS", "C_FELWOOD", "C_ASHENVALE", "C_LUNAR", "C_MIDSUMMER", "C_CAMPFIRE", "C_NIGHTELF", "C_UNDEAD", "C_SKYBORNE", "C_DUSKWOOD", "C_DARKSHORE", "C_MOONGLADE", "C_BLASTED", "C_SHADOWFANG", "C_DAYBREAK", "C_DAYMOON", "Y_SUMMER",
                   "CCLASS" }
 ns.colors = {}
 
@@ -2154,6 +2172,18 @@ function ns.SeasonTheme(season)
     end
     return nil
 end
+-- (15.0, idea 120) The seasons of the year, by month as the northern half of the world counts them. With
+-- yearSeasonThemes on, the season's theme is worn on the days no holiday's theme is (a holiday comes first).
+ns.YEAR_SEASONS = { "WINTER", "WINTER", "SPRING", "SPRING", "SPRING", "SUMMER", "SUMMER", "SUMMER", "AUTUMN", "AUTUMN", "AUTUMN", "WINTER" }
+function ns.YearSeasonOn(month) return ns.YEAR_SEASONS[tonumber(month) or 0] end
+-- The theme the calendar asks for on a day: the holiday's (seasonalThemes), else the season's (yearSeasonThemes), else nil.
+function ns.CalendarTheme(month, day, db)
+    db = db or ns.db
+    if type(db) ~= "table" or type(month) ~= "number" then return nil end
+    local key = db.seasonalThemes and ns.SeasonTheme(ns.SeasonOn(month, day or 1)) or nil
+    if not key and db.yearSeasonThemes then key = ns.SeasonTheme(ns.YearSeasonOn(month)) end
+    return key
+end
 -- Sets the theme for today (no redraw: at login this runs before anything is drawn; the switch redraws).
 function ns:CheckSeason(month, day)
     if type(ns.db) ~= "table" then return nil end
@@ -2164,7 +2194,9 @@ function ns:CheckSeason(month, day)
         month, day = m, dd
     end
     local cur = ns.themes[ns.db.theme or ""]
-    local key = ns.db.seasonalThemes and ns.SeasonTheme(ns.SeasonOn(month, day)) or nil
+    local key                                                -- (15.0: a holiday, or the season of the year)
+    if ns.CalendarTheme then key = ns.CalendarTheme(month, day)
+    else key = ns.db.seasonalThemes and ns.SeasonTheme(ns.SeasonOn(month, day)) or nil end
     if key then
         if ns.db.theme ~= key then
             if not (cur and cur.season) then
@@ -3748,6 +3780,7 @@ ns.helpLines = {
     { "/fgui chattabs", "make a Loot tab and a Whispers tab" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui thememaker [glass|fantasy|celestial]", "the theme maker: a family, your colors, live on your UI, checked for readability; saved, it gives its code" },     -- (15.0)
     { "/fgui errors", "this session's errors, the same one from several places on one line with its count" },     -- (14.5)
     { "/fgui revive <feature>", "turn back on a feature that stopped itself after three errors (alone: which have stopped)" },     -- (14.5)
     { "/fgui taint", "the add-on's writes to the game's own tables since login, and its hooks (also /fgui support taint)" },     -- (14.5)
@@ -3924,6 +3957,7 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    thememaker = function(t) ns:ThemeMakerCommand(t) end,       -- (15.0, idea 119) ThemeEditor.lua
     errors = function() ns:ShowErrorGroups() end,                   -- (14.5) SafetyNet.lua
     revive = function(t) ns:ReviveCommand(t) end,                   -- (14.5)
     taint = function() ns:ShowGameWrites() end,                     -- (14.5) TaintLedger.lua
