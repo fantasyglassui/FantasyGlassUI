@@ -121,5 +121,9 @@
  "Vote on what comes next": {},
  "Your say": {},
  "Reported on Discord": {},
- "Reported something in <b>#bug-reports</b> on <a href=\"{{discord}}\">Discord</a>? Once we can make it happen too, it is listed here with a way round it, marked Reported on Discord, until it has an issue on GitHub.": {}
+ "Reported something in <b>#bug-reports</b> on <a href=\"{{discord}}\">Discord</a>? Once we can make it happen too, it is listed here with a way round it, marked Reported on Discord, until it has an issue on GitHub.": {},
+ "The add-on": {},
+ "The website's own words are here too: pick This website under Words of. A fix for them goes the same way.": {},
+ "This website": {},
+ "Words of": {}
 }

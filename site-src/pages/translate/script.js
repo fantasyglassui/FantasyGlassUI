@@ -4,9 +4,10 @@
   var FG = window.FG, $ = FG.$, cache = {}, shown = 0, found = [], STEP = 50;
   var NAMES = { de: "Deutsch", fr: "Français", es: "Español", ru: "Русский", pt: "Português", it: "Italiano", ko: "한국어", zh: "中文" };
   var ISSUES = "https://github.com/fantasyglassui/FantasyGlassUI/issues/new";
+  function src() { return $("tr-src") ? $("tr-src").value : "addon"; }      // (15.0) the add-on's words or this website's
   function fixLink(code, en, tr) {
-    var body = "Language: " + NAMES[code] + "\n\nEnglish:\n" + en + "\n\nNow:\n" + tr + "\n\nBetter:\n";
-    return ISSUES + "?title=" + encodeURIComponent("Translation fix (" + NAMES[code] + ")") + "&body=" + encodeURIComponent(body);
+    var body = "Language: " + NAMES[code] + (src() === "site" ? "\nWhere: the website" : "") + "\n\nEnglish:\n" + en + "\n\nNow:\n" + tr + "\n\nBetter:\n";
+    return ISSUES + "?title=" + encodeURIComponent((src() === "site" ? "Website translation fix (" : "Translation fix (") + NAMES[code] + ")") + "&body=" + encodeURIComponent(body);
   }
   function draw(more) {
     var code = $("tr-lang").value, list = $("tr-list");
@@ -22,7 +23,7 @@
     $("tr-more").hidden = shown >= found.length;
   }
   function search() {
-    var code = $("tr-lang").value, all = cache[code] || [], q = $("tr-q").value.trim().toLowerCase(), only = $("tr-same").checked;
+    var code = $("tr-lang").value, all = cache[key()] || [], q = $("tr-q").value.trim().toLowerCase(), only = $("tr-same").checked;
     var fresh = !!($("tr-new") && $("tr-new").checked);                 // (14.5) only those new since the last release
     found = all.filter(function (p) {
       if (only && !(p[0] === p[1] && /\s/.test(p[0]) && /[A-Za-z]/.test(p[0]))) return false;
@@ -31,8 +32,10 @@
     });
     draw(false);
   }
+  function key() { return (src() === "site" ? "site-" : "") + $("tr-lang").value; }
   function load() {
-    var code = $("tr-lang").value;
+    var code = key();
+    if ($("tr-new")) { $("tr-new").disabled = src() === "site"; if (src() === "site") $("tr-new").checked = false; }
     if (cache[code]) { search(); return; }
     $("tr-count").textContent = FG.L("Loading…");
     fetch("/translate/data/" + code + ".json").then(function (r) { if (!r.ok) throw 0; return r.json(); })
@@ -40,12 +43,13 @@
   }
   FG.ready(function () {
     $("tr-lang").addEventListener("change", load);
+    if ($("tr-src")) $("tr-src").addEventListener("change", load);
     $("tr-q").addEventListener("input", search);
     $("tr-same").addEventListener("change", search);
     if ($("tr-new")) $("tr-new").addEventListener("change", search);
     $("tr-more").addEventListener("click", function () { draw(true); });
     document.querySelectorAll(".tr-sum button[data-lang]").forEach(function (b) {      // (14.5: buttons only; <html> has data-lang too, and any click there emptied the language)
-      b.addEventListener("click", function () { $("tr-lang").value = b.getAttribute("data-lang"); load(); $("look").scrollIntoView(); $("tr-q").focus(); });
+      b.addEventListener("click", function () { $("tr-lang").value = b.getAttribute("data-lang"); if ($("tr-src")) $("tr-src").value = "addon"; load(); $("look").scrollIntoView(); $("tr-q").focus(); });
     });
     load();
   });
