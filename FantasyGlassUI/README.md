@@ -51,6 +51,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui theme used` | your most worn themes, counted on this computer only and never sent; `used clear` forgets them |
 | `/fgui themerules` | The theme rules in their order, which one holds now, and why |
 | `/fgui themecheck [name]` | How readable a theme is (yours if no name: words, quieter words and rim against the panel), its accent, and the theme of its family most like it |
+| `/fgui thememaker [glass\|fantasy\|celestial]` | Open the theme maker (Look and themes › Your own theme), in that family if you name one: pick your colors and see them on your UI at once, with the readability check and Fix it; saved, its code is ready to copy and share |
 | `/fgui tools` | Open Tools (a button for every window, and things to do once) |
 | `/fgui buttons` | A copyable list of the buttons gathered into the Add-ons panel and how the game is drawing each |
 | `/fgui bars` | Open Frames and bars › Action bars (each action bar's own settings) |
@@ -114,6 +115,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui guide route` | Change, move or take out the steps of the guide you are following |
 | `/fgui guide build <name>` | Write a new guide step by step: a form for each step, and Here for where you stand |
 | `/fgui guide duo [name]` | Plan one route with a friend who has the add-on (`/fgui guide duo off` to stop) |
+| `/fgui guide leader` | Point your arrow at your party leader's shared route step (`/fgui guide leader off` to stop) |
 | `/fgui guide share` | Your route as a plan code to copy, to read on the website's plan page |
 | `/fgui guide keys` | The guide panel's menu, to use with the keyboard |
 | `/fgui guide rested` | Your rested experience: how much you have, how much you will have when you come back, and the nearest inn |
