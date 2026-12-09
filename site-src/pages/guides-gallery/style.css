@@ -1,0 +1,35 @@
+/* The guide gallery (15.0, idea 189): a card per shared guide, its share code to copy, how to load one and share one. */
+.page-head .lede { color: var(--text); font-size: 1.2rem; margin: 0 0 12px; }
+.page-head .start { color: var(--dim); margin: 0 0 6px; }
+.gg-jump { margin-top: 10px; }
+.gg-wrap { padding-block: 28px 24px; }
+.gg-wrap > section > h2 { font-size: 1.7rem; margin-bottom: 12px; }
+.gg-wrap > section + section { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--rule); }
+.gg-steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 75ch; color: var(--dim); }
+.gg-steps code { overflow-wrap: anywhere; }
+.gg-list .tools .filters, .gg-list .tools .count { margin: 0; }
+.gg-list .search { flex: 1 1 220px; min-width: 0; }
+.gg-level { display: inline-flex; align-items: center; gap: 8px; color: var(--dim); }
+.gg-level input { width: 5.5em; box-sizing: border-box; padding: 8px; background: var(--raised); color: var(--text); border: 1px solid var(--edge); font: inherit; }
+.gg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+@media (max-width: 420px) { .gg-grid { grid-template-columns: minmax(0, 1fr); } }
+.gg { padding: 18px 18px 14px; display: flex; flex-direction: column; min-width: 0; }
+.gg[hidden] { display: none; }
+.gg .eyebrow { margin-bottom: 6px; }
+.gg-ex { margin-left: 8px; padding: 1px 8px; border: 1px solid var(--gold); color: var(--text); font-size: .8rem; }
+.gg h3 { font-size: 1.3rem; margin: 0 0 4px; overflow-wrap: anywhere; }
+.gg-by { color: var(--faint); font-size: .9rem; margin: 0 0 10px; }
+.gg-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 0 0 10px; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.gg-facts div { display: contents; }
+.gg-facts dt { color: var(--faint); }
+.gg-facts dd { margin: 0; color: var(--text); }
+.gg-note { color: var(--dim); font-size: .9rem; margin: 0 0 10px; }
+.gg-code { margin-top: auto; }
+.gg-code summary { cursor: pointer; color: var(--dim); padding: 4px 0; }
+.gg-code textarea { width: 100%; box-sizing: border-box; font: .8rem var(--mono); padding: 8px; background: var(--raised); color: var(--text); border: 1px solid var(--edge); resize: vertical; }
+.gg-do { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.gg-share { border-left: 3px solid var(--gold); padding: 4px 0 4px 18px; }
+.gg-wrap > .gg-share { border-top: 0; padding-top: 4px; }
+.gg-share p { color: var(--dim); }
+.gg-fine { font-size: .92rem; }
+.gg-share .btn { margin-top: 6px; }

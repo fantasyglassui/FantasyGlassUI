@@ -15,7 +15,8 @@ for key in ("AHNQIRAJ BLACKROCK C_ASHENVALE C_FELWOOD C_HYJAL C_LUNAR C_MIDSUMME
     .. "C_SHADOWFANG C_SKYBORNE C_UNDEAD DEADMINES DUNMOROGH DUSTWALLOW DWARF E_AIR E_EARTH E_FIRE E_WATER "
     .. "FERALAS GNOME GNOMEREGAN HINTERLANDS HOLYLIGHT HORDE HUMAN LIBRARY MARAUDON NATURE ORC SCARLETMON "
     .. "SCHOLOMANCE STRATHOLME TAUREN TROLL ULDAMAN WAILING WESTFALL "
-    .. "PORCELAIN LINEN MORNINGMIST PARCHMENT BIRCHWOOD MARBLEHALL C_DAYBREAK C_DAYMOON FROSTLIGHT MIDNIGHTLIGHT WARMLIGHT"):gmatch("%S+") do ns.NEW_THEMES[key] = true end
+    .. "PORCELAIN LINEN MORNINGMIST PARCHMENT BIRCHWOOD MARBLEHALL C_DAYBREAK C_DAYMOON FROSTLIGHT MIDNIGHTLIGHT WARMLIGHT "
+    .. "Y_WINTER Y_SPRING Y_SUMMER Y_AUTUMN"):gmatch("%S+") do ns.NEW_THEMES[key] = true end
 function ns:IsNewTheme(key)
     return type(key) == "string" and ns.NEW_THEMES[key] == true and ns.themes[key] ~= nil
 end
@@ -293,4 +294,28 @@ function ns:ThemeCheckCommand(text)
     elseif ns.themes[key].custom then ns:Print("Your own theme: Fix it, in Look and themes › Your own theme, makes it readable.")
     else ns:Print("This theme misses a check. Please tell us (/fgui report).") end
     return r
+end
+
+-- (15.0, idea 119) /fgui thememaker [glass|fantasy|celestial]: the theme maker (Look and themes › Your own theme),
+-- the same as the Make my own button under the theme picker; a family word starts it in that family.
+-- ns.ThemeMakerFamily gives the family asked for ("GLASS", "FANTASY", "CELESTIAL"), false for a word that is none, nil for none.
+local MAKER_FAMILY = { glass = "GLASS", fantasy = "FANTASY", celestial = "CELESTIAL" }
+function ns.ThemeMakerFamily(text)
+    local w = strtrim(tostring(text or "")):lower()
+    if w == "" then return nil end
+    for word, fam in pairs(MAKER_FAMILY) do
+        if w == word or (ns.Tr and w == ns:Tr(word:sub(1, 1):upper() .. word:sub(2)):lower()) then return fam end
+    end
+    return false
+end
+function ns:ThemeMakerCommand(text)
+    local fam = ns.ThemeMakerFamily(text)
+    if fam == false then
+        ns:Print("/fgui thememaker opens the theme maker; add glass, fantasy or celestial to start in that family.")
+        return false
+    end
+    ns:ToggleConfig("look:Your own theme")
+    local page = ns.lookPage
+    if fam and page and type(page.SetStyle) == "function" then pcall(page.SetStyle, fam) end
+    return fam or true
 end

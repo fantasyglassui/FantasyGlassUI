@@ -1153,6 +1153,11 @@ ns:NewModule("bagWindow", function()
                   end },
     })
 
+    -- (15.0) Free space: what to sell, bank or destroy to free bag slots (the gold folder's GoldBagSpace.lua)
+    local spaceBtn = ns:CreateButton(win, "Free space", 84, 22, function() if ns:LoadGold() and ns.GoldBagSpaceCommand then ns:GoldBagSpaceCommand("") end end)
+    spaceBtn:SetPoint("BOTTOMRIGHT", win, "BOTTOMRIGHT", -114, 6)
+    ns:ButtonTip(spaceBtn, "What to sell, bank or destroy to free bag slots, what you give up least first. Nothing is sold for you.")
+
     local blizz = { _G.ContainerFrameCombinedBags }
     for i = 1, 6 do blizz[#blizz + 1] = _G["ContainerFrame" .. i] end
     for _, f in pairs(blizz) do ns:Silence(f) end

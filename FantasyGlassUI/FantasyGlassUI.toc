@@ -107,6 +107,8 @@ Captions.lua
 Access.lua
 AccessMore145.lua
 WindowKeys.lua
+ScreenReader15.lua
+FirstWeekCoach15.lua
 ClassBar.lua
 BarExtras.lua
 LootRoll.lua
@@ -136,6 +138,7 @@ Prices.lua
 PriceScan.lua
 SellHints.lua
 GoldRecorders.lua
+ProfLevelRecords.lua
 EconomyMore.lua
 EconomyLedger.lua
 EconomyMarket.lua
@@ -156,6 +159,7 @@ Checklist.lua
 Companion.lua
 BagShopMail.lua
 Group.lua
+GroupRouteShare15.lua
 Collections.lua
 More.lua
 GroupTest.lua
@@ -172,6 +176,8 @@ Upgrades.lua
 AltSetup.lua
 Raid.lua
 WipeReview.lua
+RotationData15.lua
+RotationHelper15.lua
 Safety.lua
 Data.lua
 Auction.lua
@@ -227,5 +233,8 @@ IntegrationServices.lua
 
 FinalIntegration.lua
 PerfMore145.lua
+StartupBudget15.lua
+LiveAcceptance15.lua
+SelfTestLive15.lua
 
 CommandRegistry.lua
