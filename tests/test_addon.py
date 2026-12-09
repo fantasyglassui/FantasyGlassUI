@@ -221,7 +221,10 @@ def test_readme_current():
 
 
 def test_harness():
-    out = run("smoke.py", os.path.join(ROOT, "FantasyGlassUI"), 4200)   # (14.6: a full run is ~45 min now; 70 leaves room on slower machines)
+    if os.environ.get("FGUI_SHARDS"):   # (15.0, idea 176) FGUI_SHARDS=3: each pass in three parts, side by side (tests/smoke_shards.py)
+        out = run("smoke_shards.py", ROOT, 4200)
+    else:
+        out = run("smoke.py", os.path.join(ROOT, "FantasyGlassUI"), 4200)   # (14.6: a full run is ~45 min now; 70 leaves room on slower machines)
     lines = out.splitlines()
     assert any(l.startswith("syntax: all") for l in lines), "a file does not load:\n" + out[-3000:]
     errors = [l for l in lines if l.startswith("errors:")]

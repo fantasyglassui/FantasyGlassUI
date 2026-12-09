@@ -95,6 +95,10 @@ function ns.AltTip(c, now)
         local days = math.floor(math.max(0, now - c.at) / 86400)
         lines[#lines + 1] = (days == 0) and ns:Tr("Played today") or format(ns:TrN(days, "Last played %d day ago", "Last played %d days ago"), days)
     end
+    if ns.AltCardLines15 then                                -- (15.0) the card: gold, time played and lockouts too
+        local life = type(ns.root) == "table" and type(ns.root.lifetime) == "table" and c.key and ns.root.lifetime[c.key]
+        for _, text in ipairs(ns.AltCardLines15(c, now, type(life) == "table" and life.played or nil)) do lines[#lines + 1] = text end
+    end
     return lines
 end
 

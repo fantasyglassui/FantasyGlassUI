@@ -91,6 +91,25 @@ def discord_card(i, en):
             f'<p class="ki-meta"><span class="ki-label ki-discord">[[Reported on Discord]]</span>{when}</p>{way}</li>')
 
 
+def crash_free(ctx, path=None):
+    """(15.0, idea 181) Error-free sessions by version, from crash_free.json (site-src/tools/crash_free.py): the
+    counts players chose to send. Nothing when none were sent yet."""
+    try:
+        d = json.load(open(path or os.path.join(HERE, 'crash_free.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        return ''
+    rows = [r for r in d.get('versions', []) if isinstance(r, dict) and isinstance(r.get('sessions'), int) and r['sessions'] > 0
+            and isinstance(r.get('clean'), int) and isinstance(r.get('players'), int)][:6]
+    if not rows:
+        return ''
+    trs = ''.join(f'<tr><th scope="row">{esc(r.get("v"))}</th><td>{round(r["clean"] * 100 / r["sessions"])}%</td>'
+                  f'<td>{r["sessions"]}</td><td>{r["players"]}</td></tr>' for r in rows)
+    return ('<section aria-labelledby="h-crash-free"><h2 id="h-crash-free">[[Error-free sessions by version]]</h2>'
+            '<p>[[From players who chose to count them (Count error-free sessions, in the add-on) and sent us the code in their problem report. A session runs from login to logout or reload.]]</p>'
+            '<table class="ki-sessions"><thead><tr><th scope="col">[[Version]]</th><th scope="col">[[Error-free]]</th>'
+            f'<th scope="col">[[Sessions]]</th><th scope="col">[[Players]]</th></tr></thead><tbody>{trs}</tbody></table></section>')
+
+
 def body(ctx):
     fetched, issues = load()
     from_discord = discord()
@@ -119,9 +138,10 @@ def body(ctx):
   {open_html}
   </section>
   {fixed_html}
+  {crash_free(ctx)}
   <aside class="ki-how card" aria-labelledby="h-ki-how"><h2 id="h-ki-how" class="h3">[[Something else wrong?]]</h2>
     <p>[[Reported something in <b>#bug-reports</b> on <a href="{{{{discord}}}}">Discord</a>? Once we can make it happen too, it is listed here with a way round it, marked Reported on Discord, until it has an issue on GitHub.]]</p>
-        <p>[[In the game, open <code>/fgui</code>, press <b>Report a Problem</b> and paste the text into <a href="{{{{github}}}}/issues/new/choose">a new issue on GitHub</a> or on <a href="{{{{discord}}}}">Discord</a>. Fixes are listed in the <a href="{{{{url:changelog}}}}">changelog</a>.]]</p>
+    <p>[[In the game, open <code>/fgui</code>, press <b>Report a Problem</b> and paste the text into <a href="{{{{github}}}}/issues/new/choose">a new issue on GitHub</a> or on <a href="{{{{discord}}}}">Discord</a>. Fixes are listed in the <a href="{{{{url:changelog}}}}">changelog</a>.]]</p>
   </aside>
 </div>
 '''

@@ -75,6 +75,31 @@ function ns.CastShardMove(i, width)
     return dx, dy, -side * S.turn, (at / 256 - 0.5) * width
 end
 
+-- (15.0, idea 98) Latency marker (castLatency): the end of a cast the length of your latency is shaded, from where
+-- the game would already take your next spell; you can start the next cast there. The width is your world latency,
+-- at least the game's spell queue window, at most the whole cast. A cast whose times are hidden gets none.
+function ns.CastLatencyShare(castSeconds, latencyMS, queueMS)
+    if type(castSeconds) ~= "number" or Secret(castSeconds) or castSeconds <= 0 then return nil end
+    local ms = (type(latencyMS) == "number" and not Secret(latencyMS) and latencyMS >= 0) and latencyMS or nil
+    local q = (type(queueMS) == "number" and not Secret(queueMS) and queueMS > 0) and queueMS or nil
+    if not ms and not q then return nil end
+    ms = math.max(ms or 0, q or 0)
+    return math.min(1, ms / 1000 / castSeconds)
+end
+local function LatencyMS()
+    if type(GetNetStats) ~= "function" then return nil end
+    local ok, _, _, home, world = pcall(GetNetStats)
+    if not ok then return nil end
+    if type(world) == "number" and not Secret(world) and world > 0 then return world end
+    if type(home) == "number" and not Secret(home) then return home end
+end
+local function QueueMS()
+    local get = (C_CVar and C_CVar.GetCVar) or GetCVar
+    if type(get) ~= "function" then return nil end
+    local ok, v = pcall(get, "SpellQueueWindow")
+    return ok and not Secret(v) and tonumber(v) or nil
+end
+
 -- Our own player cast bar. Replaces Blizzard's (which is silenced, not hooked).
 ns:NewModule("playerCast", function()
     local th = ns.theme
@@ -102,6 +127,12 @@ ns:NewModule("playerCast", function()
     spark:SetSize(2, H)
     spark:SetPoint("CENTER", bar:GetStatusBarTexture(), "RIGHT", 0, 0)
 
+    local lag = bar:CreateTexture(nil, "ARTWORK", nil, 3)      -- (15.0) the latency marker
+    lag:SetTexture(ns.FLAT)
+    lag:SetPoint("TOPRIGHT", bar, "TOPRIGHT", 0, 0)
+    lag:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", 0, 0)
+    lag:SetVertexColor(0, 0, 0, 0.45)
+    lag:Hide()
     local name = ns:NewText(bar, 12, "LEFT")
     name:SetPoint("LEFT", 6, 0)
     local timer = ns:NewText(bar, 12, "RIGHT")
@@ -178,12 +209,16 @@ ns:NewModule("playerCast", function()
         if b then b:SetShown(not on); if b.outer then b.outer:SetShown(not on) end end
         iconBox:ClearAllPoints()
         iconBox:SetPoint("RIGHT", bar, "LEFT", on and -6 or -3, 0)
-        iconBox:SetSize(on and H + 4 or H, on and H + 4 or H)
+        local h = tonumber(rawget(bar, "suiCastH")) or H                -- (15.0, idea 135: the cast bar style's height)
+        iconBox:SetSize(on and h + 4 or h, on and h + 4 or h)
         local inset = ns.StarcutInset(on, 6)
         name:ClearAllPoints(); timer:ClearAllPoints()
         timer:SetPoint("RIGHT", -inset, 0)
         name:SetPoint("LEFT", inset, 0); name:SetPoint("RIGHT", timer, "LEFT", -6, 0)
     end
+    bar.suiCastParts = { name = name, timer = timer, spark = spark }      -- (15.0, idea 135) for the cast bar styles
+    ns.playerCastBar = bar
+    if ns.db and (ns.db.castStyle or "AUTO") ~= "AUTO" and ns.ApplyCastStyle then pcall(ns.ApplyCastStyle, ns) end
     ns:StarcutStyleBar(bar, true)
 
     -- (14.0, Starcut ideas 131 and 132) the flash and the shatter: made when first played, resting unseen
@@ -312,6 +347,10 @@ ns:NewModule("playerCast", function()
             startS, endS = startMS / 1000, endMS / 1000
             bar:SetMinMaxValues(0, math.max(endS - startS, 0.01))
         end
+        lag:Hide()                                           -- (15.0) casts only, with times the game shows
+        local share = (not raw and not isChannel and ns.db.castLatency ~= false) and ns.CastLatencyShare(endS - startS, LatencyMS(), QueueMS()) or nil
+        local w = share and ns.SafeWidth(bar)
+        if w and w > 0 then lag:SetWidth(math.max(1, w * share)); lag:Show() end
         name:SetText(spell)
         pcall(icon.SetTexture, icon, texture)
         if isChannel then ns:Paint(bar, "SetStatusBarColor", "@accent2")      -- (14.0) a channel in the accent's partner
@@ -327,6 +366,7 @@ ns:NewModule("playerCast", function()
     end
 
     local function Finish()
+        lag:Hide()
         local left = (not raw and endS) and (endS - GetTime()) or nil
         local whole = active and ns.CastEndedWhole(channel, raw, left, castDone)
         active = false
@@ -337,6 +377,7 @@ ns:NewModule("playerCast", function()
     end
 
     local function Interrupted()
+        lag:Hide()
         active = false
         spark:Hide()
         Notches(nil)

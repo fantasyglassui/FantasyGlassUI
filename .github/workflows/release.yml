@@ -101,9 +101,17 @@ jobs:
         if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/beta/') || startsWith(github.ref, 'refs/heads/release-')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           version=$(bash .github/release-version.sh "$KIND") || { echo "$version"; exit 1; }
           echo "Version in the TOC: $version"
+          # (15.0, idea 183) opt-in: [beta-first] in the message refuses a new minor version until its beta is three days old.
+          # Off unless asked, so a release goes out when the owner says release.
+          if [ "$KIND" = release ]; then
+            case "$MESSAGE" in
+              *"[beta-first]"*) bash .github/beta-first.sh "$version" || exit 1 ;;
+            esac
+          fi
           if git rev-parse -q --verify "refs/tags/$version" >/dev/null; then
             if [ "$(git rev-list -n 1 "refs/tags/$version")" != "$(git rev-parse HEAD)" ]; then
               echo "existing tag is not the validated commit"; exit 1

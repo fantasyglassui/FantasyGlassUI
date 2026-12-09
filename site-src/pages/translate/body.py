@@ -78,6 +78,7 @@ def since():
 
 HOW = ("<p>[[The website's own words are here too: pick This website under Words of. A fix for them goes the same way.]]</p>\n    "
        '<p>[[Each phrase has a "Suggest a fix" link that opens a note on GitHub with the English and the current translation filled in: write the better one under it. No account there? Post it on <a href="{{discord}}">Discord</a> instead.]]</p>\n'
+       '    <p>[[Reading through? Press "Reads badly" on each line that reads oddly as you go, then send them all in one note. The marks stay in this browser until you send or clear them.]]</p>\n'
        '    <p>[[Keep any %s or %d in a phrase: that is where a number or a name goes. Fixes go into the next release, with thanks in the changelog.]]</p>')
 
 
@@ -120,6 +121,9 @@ def body(ctx):
     </div>
     {new_note}
     <p id="tr-count" class="tr-count" role="status"></p>
+    <div id="tr-marks" class="tr-marks card" hidden><span id="tr-marks-count" role="status"></span>
+      <a id="tr-marks-send" class="btn small" href="#" rel="noopener">[[Send the marked lines]]</a>
+      <button type="button" class="btn line small" id="tr-marks-clear">[[Clear the marks]]</button></div>
     <ol id="tr-list" class="tr-list"></ol>
     <p><button type="button" class="btn line small" id="tr-more" hidden>[[Show more]]</button></p>
   </section>

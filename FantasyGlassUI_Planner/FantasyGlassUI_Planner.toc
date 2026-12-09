@@ -36,3 +36,9 @@ Planner14_5Danger.lua
 Planner14_5Rested.lua
 Planner14_5Craft.lua
 Planner14_5Chain.lua
+Planner15DungeonQuests.lua
+Planner15Log.lua
+Planner15Dungeons.lua
+Planner15LvLog.lua
+Planner15LvPace.lua
+Planner15LvWorld.lua

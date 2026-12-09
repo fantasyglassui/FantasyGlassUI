@@ -188,11 +188,12 @@ function ns.SessionsLogin()
         if last.ended then
             s.total = (tonumber(s.total) or 0) + 1
             if (tonumber(last.errors) or 0) == 0 then s.clean = (tonumber(s.clean) or 0) + 1 end
+            if ns.SessionsCountVersion then pcall(ns.SessionsCountVersion, s, last) end   -- (15.0) and per version (Reliability15.lua)
         else
             s.unended = (tonumber(s.unended) or 0) + 1
         end
     end
-    s.now = { errors = 0, at = Now() }
+    s.now = { errors = 0, at = Now(), v = type(ns.version) == "string" and ns.version or nil }
     return s
 end
 function ns.SessionNoteError()

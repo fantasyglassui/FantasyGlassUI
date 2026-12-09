@@ -557,10 +557,12 @@ function ns:PerfFight()
     return true
 end
 function ns:PerfCommand(text)
+    if ns.Trim(text or ""):lower() == "memory" then return ns.ShowMemoryBudget and ns:ShowMemoryBudget() end   -- (15.0) each part against its budget
     if type(debugprofilestop) ~= "function" then ns:Print("This game client cannot time add-ons."); return false end
     local word = ns.Trim(text or ""):lower()
     if word == "fight" then return ns:PerfFight() end
     if word == "load" then return ns.ShowLoadCost and ns:ShowLoadCost() end
+    if word == "startup" then return ns.ShowStartupTimes and ns:ShowStartupTimes() end      -- (15.0) StartupBudget15.lua
     local seconds = math.max(5, math.min(120, tonumber(word) or 20))
     if ns.perfOn then ns:Print("Already measuring."); return false end
     wipe(ns.perfData)

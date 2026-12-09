@@ -14,11 +14,13 @@ local groups = {
         { "unitFrames",     "Unit frames" },
         { "ufParty",        "Party frames" },
         { "ufBoss",         "Boss frames" },
+        { "ufBossCompact",  "Boss frames: compact" },     -- (15.0)
         { "ufArena",        "Arena enemy frames" },
         { "ufFocusTarget",  "Focus's target frame" },
         { "ufThemeBars",    "Bars in the theme's colors" },
         { "ufLowHealth",    "Low health tint" },
         { "starcutFramesOnly", "Starcut on frames only" },
+        { "starcutContrast", "High-contrast Starcut" },     -- (15.0, idea 145)
         { "starcutMotion",  "Starcut animations" },
         { "starcutCalmFights", "No Starcut animations in fights" },        { "starcutAuras",   "Starcut buffs and debuffs" },
         { "starcutControls", "Starcut on buttons and switches" },
@@ -34,6 +36,7 @@ local groups = {
         { "starcutThreatRing", "Threat light round the diamonds" },
         { "raidFrames",     "Raid frames" },
         { "raidHealerMode", "Raid frames: healer mode" },     -- (14.5)
+        { "raidSizeLayouts15", "Layouts: one each for raids of 10, 20 and 40" },     -- (15.0)
         { "powerText",      "Resource % on frames & nameplates" },
         { "healthNumbers",  "Health as numbers, not %" },
         { "powerNumbers",   "Mana & resources as numbers, not %" },
@@ -51,6 +54,7 @@ local groups = {
         { "plateExtras",    "Nameplate casts & debuffs" },
         { "plateHealth",    "Nameplate health text" },
         { "plateHealthPlate", "Nameplate health text on a dark plate" },     -- (14.5)
+        { "plateThreatClear", "Nameplates: clearer threat edges" },          -- (15.0)
         { "plateCastImportant", "Nameplate casts: important spells only" },     -- (14.5)
     } },
     { "Action bars", {
@@ -75,6 +79,7 @@ local groups = {
         { "speakAlerts", "Spoken alerts" },
         { "cdTimeline", "Cooldown timeline" },
         { "cooldownPulse",  "Cooldown pulse" },
+        { "rotationHelper", "Rotation helper: the next ability" },     -- (15.0)
         { "buffAlerts",     "Buff alerts" },
         { "lootBook",       "Loot browser: what bosses drop" },
         { "lootBossTip",    "Boss tooltips: what it drops for me" },
@@ -82,6 +87,8 @@ local groups = {
         { "threatCompact",  "Threat meter: compact while I tank" },     -- (14.5)
         { "farming",        "Farming sessions (/fgui farm)" },
         { "runLog",         "Run log: dungeon and raid times (/fgui runs)" },
+        { "runSummary15",   "Run log: one line after each run" },     -- (15.0)
+        { "roleWarn15",     "Dungeon groups: say when there is no tank or healer" },     -- (15.0)
         { "groupLoot",      "Whose upgrade: boss drops in a group" },
         { "gearCheck",      "Group gear check (/fgui gear)" },
         { "lifetimeStats",  "Lifetime stats (/fgui stats)" },
@@ -95,10 +102,24 @@ local groups = {
         { "groupCDsByTime", "Group cooldowns: by time left" },     -- (14.5)
         { "kickRotation",   "Interrupt rotation" },
         { "bossNotes",      "Boss notes" },
+        { "bossNoteSpeak",  "Boss notes: read aloud on the pull" },     -- (15.0, idea 143)
         { "deathRecap",     "Death recap" },
         { "wipeReview",     "Wipe review (/fgui wipe)" },     -- (14.5)
+        { "procAlerts",     "Proc alerts" },     -- (15.0)
+        { "procAlertSound", "Proc alerts: a sound" },     -- (15.0)
+        { "powerTicks",     "Power ticks and the five-second rule" },     -- (15.0)
+        { "comboPlanner",   "Combo point planner" },     -- (15.0)
+        { "rangeDot",       "Range dot by the target" },     -- (15.0)
+        { "healAssign",     "Raid frames: mark the tanks I heal" },     -- (15.0)
+        { "aggroByRole",    "Aggro warning: by my role" },     -- (15.0)
+        { "cdGrouped",      "Cooldown tracker: in groups" },     -- (15.0)
+        { "castLatency",    "Cast bar: latency marker" },     -- (15.0)
+        { "fightLog",       "Fight log: my damage by ability (/fgui fights)" },     -- (15.0)
+        { "interruptLine",  "Fight log: my interrupts in chat" },     -- (15.0)
         { "buffCoverage",   "Raid frames: mark missing buffs I can give" },
         { "enemyCDs",       "Enemy trinket, interrupt and dispel cooldowns" },
+        { "bgPanel",        "Battleground objectives and timers" },     -- (15.0)
+        { "pvpNearWarn",    "Warn me when an enemy player is near" },     -- (15.0)
         { "mountButtons",   "Mount and pet buttons" },
         { "madeByTip",      "Tooltips: who of your characters can make it" },
         { "totemBar",       "Totem bar (Shamans)" },
@@ -182,6 +203,8 @@ local groups = {
         { "questRewards", "Quest tracker: rewards" },
         { "trackerZones",   "Quest tracker: by zone" },                   -- (14.5)
         { "trackerCompact", "Quest tracker: compact" },                   -- (14.5)
+        { "shareRoute",     "Share my route step with my party" },        -- (15.0)
+        { "followLeaderRoute", "Show the leader's route step" },          -- (15.0)
         { "questLog",       "Quest log (L / /ql)" },
         { "quests",         "Quest banners & reward hint" },
         { "questSounds",    "Quest sounds" },
@@ -190,6 +213,12 @@ local groups = {
     { "Look, sounds and notifications", {
         { "barTexture",     "Glossy bar texture" },
         { "themeByPlace", "Theme by place" },
+        { "zoneThemes",     "Zone themes" },                              -- (15.0)
+        { "weatherSky",     "Celestial sky follows the weather" },        -- (15.0)
+        { "dayLight",       "Day and night light" },                      -- (15.0)
+        { "themeHoverLive", "Try themes on as you point at them" },       -- (15.0)
+        { "borderShimmer",  "Slow shimmer on window borders" },           -- (15.0)
+        { "showcaseFrame",  "Screenshot mode: a themed frame" },          -- (15.0)
         { "glassFrost",     "Frosted edge on glass panes" },
         { "themeMotion",    "Gentle motion in the theme" },
         { "themeFonts",     "Lettering follows the theme" },
@@ -221,6 +250,11 @@ local groups = {
         { "posPerScreen",   "Places kept for each screen size" },         -- (14.5)
         { "toasts",         "Notifications (loot, mail, warnings)" },
         { "captions",       "Captions for sounds" },
+        { "captionsMore",   "Captions: stealth, boss spells and quests" },     -- (15.0, idea 151)
+        { "combatCues",     "Sounds for low health, aggro and interrupts" },   -- (15.0, idea 142)
+        { "readingRuler",   "Reading ruler in long windows" },                 -- (15.0, idea 149)
+        { "dyslexiaSpacing", "More space between lines" },                     -- (15.0, idea 150)
+        { "questSteps",     "Quest text in short steps" },                     -- (15.0, idea 153)
         { "readyAlert",     "Ready check alert" },
         { "queueAlert",     "Queue alert" },
         { "bgHelper",       "Battleground helper" },
@@ -296,6 +330,10 @@ local groups = {
         { "recentMates",    "Remember recent group mates" },
         { "groupNotices",   "Group join and leave notices" },
         { "rollTracker",    "Roll tracker" },
+        { "partyQuestShare", "Share quest progress with my party" },     -- (15.0)
+        { "lootRulesNote",  "Loot rules when I join a group" },     -- (15.0)
+        { "spamSuggest",    "Suggest spammers to ignore" },     -- (15.0)
+        { "whisperKeep",    "Keep whispers between sessions" },     -- (15.0)
     } },
     { "Bags and bag rules", {
         { "bagWindow",      "One-window bags" },
@@ -309,6 +347,8 @@ local groups = {
         { "bagSetMark",     "Bags: mark gear set items" },
         { "bagBindMarks",   "Bags: mark account-bound items" },
         { "bagSoulboundMark", "Bags: mark soulbound gear" },
+        { "bagQualityTint", "Bags: tint slots by quality" },             -- (15.0)
+        { "reagentBars",    "Ammo and reagent bars" },                   -- (15.0)
         { "bagPlacePerChar", "Bags: each character's own window places" },
         { "lootLog",        "Loot log" },
         { "profCooldowns", "Profession cooldowns" },
@@ -346,6 +386,8 @@ local groups = {
         { "goldAuctionPanel", "Gold ideas at the auction house" },
         { "goldLedger",     "Gold: where it went" },
         { "goldActivity",   "Gold: an hour by activity" },
+        { "goldBuybackWarn", "Vendors: warn about valuables in buyback" },     -- (15.0)
+        { "goldLogoutLine", "Gold: today's line as I log out" },     -- (15.0)
         { "repairForecast", "Repairs before a dungeon" },
         { "tradeLog",       "Trade log" },
         { "mailButton",     "Mail: Send by my rules button" },
@@ -479,6 +521,13 @@ local DESC = {
     ufThemeBars   = "Health and power bars take a little of your theme's color. Red still means an enemy and blue still means mana.",
     ufLowHealth   = "A health bar takes a red wash as it runs low, stronger the lower it gets. It works in a fight too.",
     starcutOrnaments = "The engraved collar round your Starcut diamond on every theme. Off, only Fantasy themes of runes, stone or metal wear it (Celestial themes keep their constellation either way).",
+    starcutContrast = "High contrast for Starcut: the line round every cut bar at its thickest and at full strength, set well apart from the panel behind it, with a solid dark edge under it. For low vision; it goes with any theme.",     -- (15.0, idea 145)
+    captionsMore  = "With captions on, a line too for going into and out of stealth, a boss beginning a cast (and its name, where the game tells it), a quest taken, an objective done, a quest ready to hand in and a quest handed in.",     -- (15.0, idea 151)
+    combatCues    = "A sound of its own for each: a slow low double beat when your health falls below a third, three rising notes when a monster turns on you in a group (for a tank: when one slips away), and two short high ticks when your target or focus begins a cast you can interrupt. Made to be told apart by ear. Where the game hides your health in a boss fight, the low health sound stays quiet.",     -- (15.0, idea 142)
+    readingRuler  = "In the add-on's list windows, a line in your accent under the line you are reading and a soft band behind it, so your place is easy to keep. It follows the mouse and the keyboard and stays where you left it.",     -- (15.0, idea 149)
+    dyslexiaSpacing = "More space between the lines of all the add-on's lettering, which many readers with dyslexia find easier. The game cannot space out the letters themselves: for that, the Dyslexia-friendly lettering (Readable lettering, above) has wider letters.",     -- (15.0, idea 150)
+    questSteps    = "When a quest giver shows you a quest, a window beside it gives the quest in short numbered steps, with the numbers, names and places and what to do picked out in your accent. The same when you hand it in.",     -- (15.0, idea 153)
+    bossNoteSpeak = "Your boss note (and one the group's leader sent you) read aloud with the game's text-to-speech voice when the fight starts or a pull timer begins, once a minute at most.",     -- (15.0, idea 143)
     starcutFramesOnly = "Only your unit, party and raid frames and the nameplates wear the Starcut look. Buttons, bag slots, windows, tooltips and the other bars go back to their plain boxes.",
     starcutCalmFights = "While you fight, the Starcut diamonds stay still: no shine, pulse, flash or heartbeat. They come back once the fight is over.",
     starcutMotion = "Short animations on the Starcut diamonds: a shine across your target's diamond when you pick a new target, a sparkle on a new level, a pulse when a fight starts and a flash on a ready check. \"Reduce motion\" turns them off as well.",
@@ -526,6 +575,8 @@ local DESC = {
     inspectLevels = "On the inspect window, shows the item level of each piece the other player wears and their average, like your own character window.",
     questSounds   = "A chime when one of a quest's objectives is finished, and the quest-complete sound when the whole quest is ready to hand in.",
     bagBindMarks  = "Items bound to your account say \"BoA\" in the bag window, and those that stay account-wide until you wear them say \"WuE\".",
+    bagQualityTint = "In the bag window, each item's slot is washed from the foot in its quality color (green, blue, purple...), on top of the colored edge. Off unless you choose it.",     -- (15.0)
+    reagentBars = "Small bars for each kind of arrow or bullet you carry, your soul shards and your class reagents: full at a good supply, in the warning color when low. Move them with the other frames.",     -- (15.0)
     bagSoulboundMark = "Gear already bound to you says \"SB\" in the bag window. Off unless you choose it: most of what you carry is.",
     bagPlacePerChar = "Each character keeps where its bag and bank windows sit, and their size, even when your characters share one settings profile.",
     bagJunkIcon   = "Puts a small coin on every item in the bag window that \"Sell junk\" would sell: gray items and anything on your always-sell list, less your never-sell list.",
@@ -540,6 +591,8 @@ local DESC = {
     readyReport = "When a ready check starts, lists anyone missing food, a flask or elixir, or a class buff someone in the group can give. Only outside a fight. /fgui ready shows it any time.",
     rareMemory = "Remembers where the rare alert spotted each rare or treasure, and marks them on the world map. Only what you have found yourself. /fgui rares lists them.",
     questRewards = "The experience and money each quest gives, beside its name on the tracker; in gold once the quest is ready to turn in.",
+    shareRoute = "When you lead a party, party members who use Fantasy Glass UI see the guide step you are on: its quest, the zone and how far it is. Only the step is sent, as a hidden add-on message to your party, when it changes and never in a fight. Off as it comes.",     -- (15.0)
+    followLeaderRoute = "When your party leader shares their route step, it shows as a line on your guide panel, and Follow the leader's route in the panel's menu (or /fgui guide leader) points your arrow there.",     -- (15.0)
     goalsPanel = "A small panel of what you are working towards, with a bar each: reputations (/fgui goal rep <name>), gold on all your characters (/fgui goal gold 10000), a level (/fgui goal level 60), a mount (/fgui goal mount <name>), achievements, your own goals, and items (/fgui goal and a shift-clicked item with a number), counted on all your characters, with where a boss drop drops in its tooltip. A goal reached says so once.",
     petCare = "Hunters: when your pet drops below happy, one line in chat says what in your bags it can eat (at most every ten minutes, never in a fight). /fgui petcare shows your pet, or a warlock's demons.",
     reagentWatch = "Your class reagents (candles, powders, ankhs, symbols, shards) say once when they run low, and a merchant that sells one you are low on says so when you open it. Nothing is bought.",
@@ -554,6 +607,13 @@ local DESC = {
     headerLift = "A band a touch lighter than the panel across the top of our list and text windows and behind the quest log's zone headings, so the title stands apart from what is under it. The words stay as readable as on the panel.",
     themeDetails = "Small touches drawn in your theme: a metal bevel inside Fantasy rims, an engraved plate or a frosted strip under window titles, a wax seal with ribbons on quest windows and letters, stained or crystal glass on a few Glass themes, and the edges of action buttons.",
     themeByPlace = "Switches to the theme you chose for cities and inns, dungeons, raids or everywhere else, as you travel. Choose them below. Only between themes of the same family.",
+    zoneThemes = "With Theme by place on, \"Everywhere else\" wears a theme made for the zone you are in, of your theme's family: Elwynn's green, Tanaris's sand, Winterspring's snow. Zones without one keep your choice.",     -- (15.0)
+    weatherSky = "On Celestial themes, while it rains, snows or a sandstorm blows in your zone, a veil of cloud in that weather's color lies over the stars of the large windows.",
+    dayLight = "Panels warm a little at dawn and dusk and cool at night, by the game's clock. A small shift: words keep their contrast.",
+    themeHoverLive = "Rest the mouse on a theme in the picker for a moment and it is put on your whole interface; move away and yours comes back. Themes of the family you wear only, never in a fight.",
+    borderShimmer = "A fine line of your accent along our windows' borders slowly brightens and fades. On with the Rich and Showcase looks, off with Calm and Minimal. Still with Reduce motion and in a fight.",
+    showcaseFrame = "In screenshot mode (/fgui showcase), a fine border in your accent round the screen, with your theme family's corners.",
+    plateThreatClear = "Under Starcut, when a nameplate's edge takes the threat color, the edge is drawn twice as thick and the cut glows softly in that color. Your target keeps the accent.",
     clock12       = "Clocks read 3:05pm instead of 15:05. Takes effect at once. Presets never change this.",
     clockServer   = "Clocks show the game server's time instead of your computer's. Takes effect at once. Presets never change this.",
     repairGuild   = "Auto-repair pays from your guild allowance when it covers the whole bill, and from your own gold otherwise. Needs \"Auto-repair\". Presets never change this.",
@@ -615,6 +675,7 @@ local DESC = {
     autoRoleCheck = "When the group finder asks everyone to confirm their role, yours is confirmed as you last set it. Hold Shift as the check arrives to answer it yourself. Presets never change this.",
     plateQuest    = "A yellow ! beside the nameplate of anything you still need for a quest, so it can be picked out of a pack at a glance.",
     cooldownPulse = "When an ability on the cooldown tracker comes off cooldown, its icon appears in the middle of the screen for a moment. Choose the abilities below; place the pulse in move mode.",
+    rotationHelper = "A small strip of icons showing the ability to use next, by your class's priority list: only spells you know, off cooldown and usable, with your combo points, the target's health and your buffs and debuffs in mind. It only shows; it never presses anything. In boss fights, where the game hides what it needs, it shows nothing rather than guess. Shift-drag to move it; right-click it or type /fgui rotation to change the order.",     -- (15.0)
     readyAlert    = "When someone starts a ready check: a sound that plays even with the game in another window, the game's icon flashing in the taskbar, and a notice saying who asked.",
     buffMissing   = "Buffs that should always be on you (Lightning Shield, a seal, an aura): an icon with a ! shows while one is missing. Choose them with /fgui remind and the buff's name. Not shown while dead, on a flight, or resting in a city.",
     auraFilter    = "Leaves buffs you choose out of your own buff row (/fgui hidebuff and the buff's name), and gives your own debuffs on other units a rim in the accent color.",
@@ -631,6 +692,18 @@ local DESC = {
     plateHealthPlate = "Under Starcut, the health text on each nameplate sits on a small dark plate, so it reads on a bar of any color. It used to come with Marks on nameplates; now it has its own switch.",
     plateCastImportant = "Enemy cast bars on nameplates show only for the spells the game counts as important (the big ones to interrupt or avoid). Where the game cannot say, every cast shows.",
     wipeReview    = "When a boss fight ends without the kill, one line in chat says so, and /fgui wipe shows what went wrong, from what your own frames saw: who fell first and when (a tank or a healer), many falling at once, who was still standing, and what killed you.",
+    procAlerts    = "When the game lights an ability on your bars because it has just become worth using (a proc), its icon also grows and fades in the middle of the screen. Place it in move mode.",     -- (15.0)
+    procAlertSound = "A short sound with each proc alert (the sound pack's own when it is on).",     -- (15.0)
+    powerTicks    = "Energy and mana come back in ticks two seconds apart: a spark rides your power bar to the next one, learned from your own bar. After you spend mana, a line along the top of the bar runs down the five seconds in which your spirit brings little back. In a fight where the game hides your power, the spark stops.",     -- (15.0)
+    comboPlanner  = "Rogues and druids in cat form: the combo bar lights in your accent once you have the points to finish (5, or /fgui finisher Rupture 4), dimmer while the energy is still to come, and a thin mark on the energy bar shows what the finisher costs. It never presses anything.",     -- (15.0)
+    rangeDot      = "A small diamond by your target: green when your main spell reaches and can be cast, yellow when it reaches but can't be cast now, red when out of range. The main spell is the first on bar 1 with a range, or the one you name with /fgui rangespell. Place it in move mode.",     -- (15.0)
+    cdGrouped     = "The cooldown tracker's abilities in three groups, defensive, offensive and utility, each with its small heading. An ability's group is guessed from its description in the game; /fgui cdgroup <ability> defensive sets it yourself.",     -- (15.0)
+    ufBossCompact = "Slim boss frames, without the power bar and closer together, for fights with several bosses. Takes effect after a reload.",     -- (15.0)
+    castLatency   = "The end of your cast bar is shaded for as long as your latency (at least the game's spell queue window): once the fill reaches it, you can start your next cast.",     -- (15.0)
+    fightLog      = "After each fight, your own damage and healing by ability and your interrupts are kept, from the game's own damage meter, for your last ten fights: /fgui fights shows them. Needs a game client that shares its meter.",     -- (15.0)
+    interruptLine = "After a fight in which you used an interrupt, one line in chat says how many landed and how many missed.",     -- (15.0)
+    aggroByRole   = "The aggro warning fits your role. Healers are warned at 80% of the tank's threat on your target and damage at 90%, before the monster turns (THREAT HIGH); a tank is warned when a target it held turns to someone else (AGGRO LOST). Off: only AGGRO, for anyone but a tank.",     -- (15.0)
+    healAssign    = "The tanks you are to heal (/fgui assign <name>) wear a bar in your accent on the left of their raid frame. With nobody named, the raid's main tanks are marked. Marked between fights.",     -- (15.0)
     locAlert      = "A large icon with a countdown while you are stunned, silenced, feared or otherwise not in control. Place it in move mode.",
     bossTimer     = "A small panel with the time on the current boss and the time since you entered the dungeon or raid. When a boss dies you are told the time and your best, from the run log (/fgui runs), so the two always agree.",
     loginLine     = "The one line in chat when you log in, with the version. Off: Fantasy Glass UI only speaks up in chat when something needs you (a new version, a problem).",
@@ -639,6 +712,9 @@ local DESC = {
     lifetimeStats = "/fgui stats: one page of totals for this character and for all of them together - time played, levels, quests, kills, deaths, gold made and spent, items looted, bosses killed, dungeon and raid runs with their best times, and time spent farming. The counts start the day this version first runs.",
     gearCheck     = "/fgui gear lists everyone in your party or raid with their item level, the lowest first, and the group's average. The game sends another player's gear one player at a time and only within reach, so the list fills in while it is open; it never asks during a fight or while your own inspect window is open.",
     groupLoot     = "When a boss drops something rare or better, the players in your group who use Fantasy Glass UI each work out whether it is an upgrade for them and quietly tell the others. A small panel says whose upgrade it is and by how many item levels, before anyone rolls. Nothing is said in chat. Move it with /fgui move.",
+    runSummary15  = "When you leave a dungeon or raid, one line in chat sums up the run: how long it took, the bosses killed, wipes and deaths, the gold it brought in and the rare and better loot you got.",     -- (15.0)
+    roleWarn15    = "When a five-player group has everyone's role chosen (in the group finder or a role check) and nobody is a tank or a healer, one line in chat says so. Nothing is said when people have not chosen roles.",     -- (15.0)
+    raidSizeLayouts15 = "With \"A separate layout for solo, party and raid\" on (Layout tab), a raid of up to 10, up to 20 and up to 40 players each keeps its own layout of panels and frame sizes, which comes into place as the raid grows.",     -- (15.0)
     runLog        = "Each dungeon and raid you go into is a run: how long it took, the bosses killed and when, the wipes on each, your deaths and your rare and better loot. /fgui runs lists them place by place, each with its best time (the quickest of the runs that killed the most bosses). Stepping out to repair is still the same run.",
     goldAuctionPanel = "Beside the auction house, a panel of ways to make gold with what this character has. It loads the gold folder the first time you open the auction house; off, the auction house loads and shows nothing of it.",
     farming       = "/fgui farm starts a session: a small panel shows the time and what you make an hour, in gold and in the items you loot (the auction price you have seen, or the vendor's). /fgui farm again lists every item; /fgui farm stop ends it, and the session counts in your weekly recap.",
@@ -683,12 +759,20 @@ local DESC = {
     playerNotes   = "Your own note on any player, shown in their tooltip and when they join your group. /fgui note and the text, with the player targeted.",
     recentMates   = "Remembers the last forty people you grouped with. /fgui recent lists them: click to whisper, right-click to invite.",
     groupNotices  = "A line in chat and a sound when someone joins or leaves your group, and when a party is full.",
+    partyQuestShare = "Party members who also use Fantasy Glass UI see how far you are with each quest, on the add-on's hidden messages (never in chat). /fgui partyquests shows who still needs which objective; theirs show whether or not you share.",     -- (15.0)
+    lootRulesNote = "One line in your chat window when you join a group, and when the leader changes it: the loot method and from which quality it is rolled for.",     -- (15.0)
+    spamSuggest   = "Whispers and channel lines that look like gold selling or adverts are noted, with one line in chat. /fgui spam lists who sent them: click twice to ignore one. Nobody is ignored unless you click; friends, guildmates and your group never count.",     -- (15.0)
+    whisperKeep   = "The whisper window's conversations are kept when you log out, per person, until you clear them with /fgui whispers clear (or clear <name>). Off again forgets them.",     -- (15.0)
+    bgPanel       = "In battlegrounds: a small panel with each base or flag, what the game says it is doing, a bar for its timer while it is being taken, and the score lines from the top of the screen. /fgui bg shows it at any time. Flag carriers' respawn times are not told to add-ons.",     -- (15.0)
+    pvpNearWarn   = "In the open world: a line on screen and a sound when an enemy player flagged for PvP comes into view (their name plate shows), once in two minutes for the same player. Not in instances or while resting. Needs enemy name plates on.",     -- (15.0)
     rollTracker   = "Gathers everyone's /roll. /fgui rolls shows them highest first and names the winner; only 1-100 and a player's first roll count.",
     restockOn     = "Things you always want with you: /fgui restock, the item and a number. Whenever a vendor sells one, the difference is bought.",
     auctionScan   = "A Scan prices button on the auction house reads every auction at once (the auction house allows it about every 15 minutes) for the prices in tooltips and the Sell now, Hold and Vendor it hints. It also reads full scans made by other add-ons.",
     sellHints     = "In item tooltips: Sell now when an item is well above its usual price, Hold when it is cheap today, Vendor it when a vendor pays about as much or nobody lists it. Every Vendor it hint is for common and uncommon items only. On the bag window, a small square says the same: green for Sell now, amber for Hold, grey for Vendor it. From the prices you have seen and scanned.",
     otherAddonPrices = "When this add-on has no price for an item, the tooltip shows Auctionator's price, or else TSM's, with its name beside it, if that add-on is loaded. Such a price is never kept, and gives only Vendor it (when a vendor pays about as much), never Sell now or Hold. Shown in tooltips while Auction prices in tooltips is on.",
     goldPriceChart = "Hold Shift over an item for its lowest auction price each day of the last two weeks you saw or scanned it, as small bars, with new patches and holidays marked on their day. Without Shift, one quiet line says it is there.",
+    goldBuybackWarn = "Selling something worth more than the vendor paid (at the auction house, or an epic) says so in one line, and again as you close the merchant if it is still in the Buyback tab. Any merchant sells it back for what you were paid, until you log out.",     -- (15.0)
+    goldLogoutLine = "As you log out or quit, one line: the gold you earned and spent today, and where most of it came from. It reads Gold: where it went.",     -- (15.0)
     goldScanRemind = "Opening the auction house when its prices are more than a day old (or never scanned) says so in one chat line, once a session, so you can press Scan prices.",
     sellProtect = "Selling junk (by hand or automatically) keeps a grey item when an open quest still asks for it, when it fetches at least three times what a vendor pays at the auction house, or when a vendor sells it for four times what it pays. An item on your sell list still goes.",
     sellPlan = "A Sell plan button beside the vendor: everything you could sell, in a list to look over first. Greys and your sell list are ticked, what a vendor pays about as much for is not, and what is kept says why. Only the ticked items are sold. /fgui sellplan opens it anywhere.",
@@ -823,13 +907,16 @@ local NO_PRESET = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildR
                     themeDetails = true, secondAccent = true, headerLift = true, modalTint = true, tipHeader = true,     -- (14.0) the Look presets' switches (Calm, Rich, Showcase)
                     glassWorldTint = true, headingCaps = true, themeRaidLock = true,     -- (14.0)
                     plateCastImportant = true,     -- (14.5: a choice to show less, never a preset's)
+                    starcutContrast = true, dyslexiaSpacing = true, combatCues = true, bossNoteSpeak = true,     -- (15.0: accessibility, your own choice)
                     bubbleTyping = true, minimapSky = true, minimapGemsRow = true, trackerZones = true, trackerCompact = true, snapWindows = true, posPerScreen = true,     -- (14.5)
+                    shareRoute = true,     -- (15.0: it sends to your party, the owner's choice only)
                     bubbleHideRaid = true, bubbleHideCity = true, bubbleHideCombat = true,     -- (14.0 polish: hide switches; Everything never hides bubbles)
                     bubbleMotion = true, bubbleShapes = true, bubbleMood = true, bubbleThreads = true, bubbleEmoteIcons = true, bubbleOwnBar = true, bubblePortraits = true,
                     barHotkeys = true, barMacroNames = true, barButtonStates = true, barReadyFlash = true, barTextPlates = true, ufForecast = true, quietErrors = true, snapPanels = true, chatNameSound = true,
                     repFollow = true, gossipOne = true, repairGuild = true, clock12 = true, clockServer = true, tooltipIDs = true,
                     autoInvite = true, fastLoot = true, deleteFill = true, skipCinematics = true, bagCombatUse = true,
                     junkReview = true, bagSoulboundMark = true,          -- (14.5: a list that pops up, a mark on most gear: your choice only)
+                    bagQualityTint = true, reagentBars = true,          -- (15.0: a look and a small frame: your choice only)
                     autoStand = true, autoDismount = true, autoRes = true, autoSummon = true, autoGreed = true, chatEditTop = true, chatButtons = true,
                     setsFollowSpec = true, whisperInvite = true, whisperInviteAll = true, declineDuels = true, meterAuto = true,
                     lootBindSolo = true, autoRoleCheck = true, combatAlert = true,
@@ -892,15 +979,23 @@ local NEEDS = {
     tipCombatHide = "playerTips", tipGuildRank = "tooltip", tipTarget = "tooltip", tipHeader = "tooltip",
     barButtonStates = "actionBars", barReadyFlash = "actionBars", barTextPlates = "actionBars", ufForecast = "unitFrames", ufLowHealth = "unitFrames",
     goldPriceChart = "auctionMemory", goldScanRemind = "auctionScan",     -- (14.5)
+    goldLogoutLine = "goldLedger",     -- (15.0)
     questRewards = "questTracker", bubbleNames = "chatBubbles", bubbleMotion = "chatBubbles", bubbleNameGlow = "chatBubbles", bubbleQuietRepeats = "chatBubbles", bubbleBossBig = "chatBubbles", bubbleKeywords = "chatBubbles", bubbleCalls = "chatBubbles", bubbleLetters = "chatBubbles", bubbleMarkers = "chatBubbles", bubbleFriends = "chatBubbles", bubbleLanguage = "chatBubbles", bubbleOwnBar = "chatBubbles", bubbleShapes = "chatBubbles", bubbleEmoteIcons = "chatBubbles", bubbleTarget = "chatBubbles", bubbleSound = "chatBubbles", bubbleRepeatCount = "chatBubbles", bubbleClassName = "chatBubbles", bubbleEmoteSoft = "chatBubbles", bubbleIgnored = "chatBubbles", bubbleHideRaid = "chatBubbles", bubbleHideCity = "chatBubbles", bubbleMood = "chatBubbles", bubbleFold = "chatBubbles", bubbleQuest = "chatBubbles", bubbleThreads = "chatBubbles", bubblePortraits = "chatBubbles", bubbleShorthand = "chatBubbles", bubbleParty = "chatBubbles", bubbleClicks = "chatBubbles", bubbleGroupNotes = "chatBubbles", bubbleWhisperPeek = "chatBubbles", bubbleMyEmotes = "chatBubbles", bubbleChimes = "chatBubbles", bubbleRoleplay = "chatBubbles", bubbleVendorQuiet = "chatBubbles", bubbleOutline = "chatBubbles", bubbleSpeak = "chatBubbles", ufThemeBars = "unitFrames", chatButtons = "chat", starcutFramesOnly = "unitFrames", starcutOrnaments = "unitFrames", starcutMotion = "unitFrames", starcutGems = "unitFrames", starcutFacetLight = "unitFrames", starcutRaceArt = "unitFrames", starcutBadges = "unitFrames", starcutThreatRing = "unitFrames", starcutGlowAccent = "unitFrames", starcutCalmFights = "unitFrames", starcutControls = "unitFrames", starcutMinimap = "minimap", starcutAuras = "unitFrames", frameBadges = "unitFrames", plateMarks = "nameplates",
     bagSecMine = "bagWindow", bagSecUpgrades = "bagWindow", bagSecSets = "bagWindow", bagSecBoE = "bagWindow",
     starcutGemsMore = "starcutMinimap",
     raidHealerMode = "raidFrames", threatCompact = "threatMeter",     -- (14.5)
+    procAlertSound = "procAlerts", aggroByRole = "aggroWarn", cdGrouped = "cooldowns", ufBossCompact = "ufBoss", castLatency = "playerCast", interruptLine = "fightLog",     -- (15.0)
+    captionsMore = "captions", bossNoteSpeak = "bossNotes", starcutContrast = "unitFrames",     -- (15.0)
+    runSummary15 = "runLog",     -- (15.0)
     plateHealthPlate = "nameplates", plateCastImportant = "plateExtras",
+    plateThreatClear = "nameplates", zoneThemes = "themeByPlace",     -- (15.0)
     minimapGemsRow = "starcutMinimap", trackerZones = "questTracker", trackerCompact = "questTracker", bubbleTyping = "ufParty",     -- (14.5)
+    shareRoute = "questGuide", followLeaderRoute = "questGuide",     -- (15.0)
     minimapZoneLevels = "minimap",   -- (14.5)
     bagSecMats = "bagWindow", bagSecConsumables = "bagWindow", bagSecRecipes = "bagWindow",
     bagBindMarks = "bagWindow", bagSoulboundMark = "bagWindow", bagPlacePerChar = "bagWindow",      -- (14.5)
+    bagQualityTint = "bagWindow",      -- (15.0)
+    whisperKeep = "whisperWindow",     -- (15.0)
 }
 ns.featureNeeds = NEEDS
 function ns:FeatureHidden(key) return (ns.aurasLocked and LOCKED_HIDE[key]) and true or false end
@@ -972,6 +1067,8 @@ local LOOK_OWN = {                                           -- (what is not fro
                  starcutOrnaments = true, starcutGlowAccent = true, starcutRaceArt = true, starcutBadges = true,
                  bubbleShapes = true, bubbleEmoteIcons = true, bubblePortraits = true },
 }
+ns.LOOK_KEYS[#ns.LOOK_KEYS + 1] = "borderShimmer"            -- (15.0, idea 124) the border shimmer: Rich and Showcase on, Calm and Minimal off
+LOOK_OWN.CALM.borderShimmer, LOOK_OWN.MINIMAL.borderShimmer, LOOK_OWN.SHOWCASE.borderShimmer = false, false, true
 local LOOK_KEY = {}
 for _, k in ipairs(ns.LOOK_KEYS) do LOOK_KEY[k] = true end
 -- What a look sets a setting to (nil: not one of the look's settings, or no such look).
@@ -1068,17 +1165,30 @@ local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRan
                   tooltipIDs = true, tipHeader = true, tooltipExtras = true, itemCounts = true, repairGuild = true, chatNameSound = true, plateHealth = true,
                   powerText = true, infobarExtras = true, autoSell = true, autoRepair = true,
                   bagBindMarks = true, bagSoulboundMark = true, bagPlacePerChar = true, junkReview = true,     -- (14.5)
+                  bagQualityTint = true,     -- (15.0)
                   tweakCamera = true, tweakErrorVoice = true, tweakBgSound = true, tweakScreenshot = true,
                   tweakAutoLoot = true, tweakLootMouse = true, tweakSelfCast = true, tweakPlateRange = true, tweakPlateStack = true, tweakPlateTarget = true, tweakPlateDim = true, tweakCameraFollow = true, tweakWeather = true, tweakBgFps = true, tweakTutorials = true, tweakProfanity = true, tweakMusic = true, tweakAmbience = true, tweakDeathGrey = true, tweakGlow = true,
                   meterAuto = true, whisperInviteAll = true, minimapPlanner = true, minimapGold = true, goldAuctionPanel = true, chatButtons = true,
+                  runSummary15 = true, raidSizeLayouts15 = true,     -- (15.0)
                   plateHealthPlate = true, plateCastImportant = true, groupCDsByTime = true, threatCompact = true, executeClass = true, pullTimerBar = true,     -- (14.5)
                   glassWorldTint = true, headingCaps = true, themeRaidLock = true,     -- (14.0)
-                  minimapSky = true, minimapGemsRow = true, trackerZones = true, trackerCompact = true, snapWindows = true, posPerScreen = true }     -- (14.5)
+                  minimapSky = true, minimapGemsRow = true, trackerZones = true, trackerCompact = true, snapWindows = true, posPerScreen = true,     -- (14.5)
+                  starcutContrast = true, captionsMore = true, combatCues = true, readingRuler = true, dyslexiaSpacing = true, questSteps = true, bossNoteSpeak = true,     -- (15.0)
+                  partyQuestShare = true, lootRulesNote = true, spamSuggest = true, whisperKeep = true, bgPanel = true, pvpNearWarn = true,     -- (15.0)
+                  shareRoute = true, followLeaderRoute = true }     -- (15.0)
 ns.featureInstant = INSTANT
 function ns:ApplyInstant()                                   -- redraw whatever those switches show
-    for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapSky", "TrackerRefresh", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "GoldAuctionApplySwitch", "ApplyChatButtons", "ApplyStarcutScope", "ApplyThemeDetails", "ApplyButtonLook", "RefreshBarExtras", "ApplyStarcutControls", "ApplyStarcutAuras", "ApplyStarcutOrnaments", "ApplyFrameBadges", "ApplyPlateMarks", "ApplyThemeLooks", "ApplyStarcutDiamonds", "ApplyAccentRoles" }) do
+    for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapSky", "TrackerRefresh", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "GoldAuctionApplySwitch", "ApplyChatButtons", "ApplyStarcutScope", "ApplyThemeDetails", "ApplyButtonLook", "RefreshBarExtras", "ApplyStarcutControls", "ApplyStarcutAuras", "ApplyStarcutOrnaments", "ApplyFrameBadges", "ApplyPlateMarks", "ApplyThemeLooks", "ApplyStarcutDiamonds", "ApplyAccentRoles", "ApplyAccessSech15" }) do
         if ns[fn] then pcall(ns[fn], ns) end
     end
 end
 O.LOCKED_HIDE, O.LOCKED_LABEL, O.NO_PRESET = LOCKED_HIDE, LOCKED_LABEL, NO_PRESET
+-- (15.0, group G) the new look switches: shown at once, and never turned on by a feature preset
+for _, k in ipairs({ "zoneThemes", "weatherSky", "dayLight", "themeHoverLive", "borderShimmer", "showcaseFrame", "plateThreatClear" }) do
+    INSTANT[k], NO_PRESET[k] = true, true
+end
+do
+    local instant = ns.ApplyInstant
+    function ns:ApplyInstant() instant(self); if ns.ApplyLooks15 then pcall(ns.ApplyLooks15, ns) end end
+end
 

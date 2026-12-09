@@ -18,3 +18,6 @@ GoldGather.lua
 GoldCraft.lua
 GoldMoreWindow.lua
 GoldCraftQueue.lua
+GoldProfPlan.lua
+GoldBagSpace.lua
+GoldTrade15.lua

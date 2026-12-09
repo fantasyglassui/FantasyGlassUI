@@ -47,6 +47,10 @@ PAGES = [
     {"slug": "tour", "nav": "Feature tour", "top": False, "foot": True, "desc": "The main windows of Fantasy Glass UI as they are in the game, with numbered spots to click and read what each part does."},
     {"slug": "beta", "nav": "Beta testers", "top": False, "foot": True, "desc": "Get new versions of Fantasy Glass UI before everyone else: the Beta tester role on Discord, betas in the CurseForge app, and how to report."},
     {"slug": "settings-builder", "nav": "Settings builder", "top": False, "foot": True, "desc": "Choose a theme and the switches of Fantasy Glass UI on the website, and paste one code into the game."},
+    # (15.0) in the footer: the guide for other add-ons (FantasyGlassUI/API.md)
+    {"slug": "plugin-api", "nav": "Plugin API", "top": False, "foot": True, "desc": "For authors of other add-ons: the calls Fantasy Glass UI offers your add-on, from the info bar and themes to plugins with their own events, timers and commands."},
+    # (15.0, idea 189) in the footer, and linked from Guide and Gold: guides players shared, to copy into the game
+    {"slug": "guides-gallery", "nav": "Guide gallery", "top": False, "foot": True, "desc": "Levelling guides players wrote for the quest guide of Fantasy Glass UI, by faction and level, each a share code to copy into the game, and how to share your own."},
 ]
 # (14.5) A page for each of the add-on's themes, /themes/<family>-<name>/, all made from one folder (pages/theme-page/,
 # named by "dir"), with their titles and descriptions from that folder's templates. Out of the top row and the footer.
