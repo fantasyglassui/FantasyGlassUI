@@ -9,7 +9,6 @@ local format, type, pairs, ipairs, pcall, tonumber = format, type, pairs, ipairs
 -- bindings, the login events: found by tools/startup_at_login.py, plus the list below), a feature with several
 -- starts, and any feature another one depends on. /fgui perf startup lists the times. Never reloads the game.
 ------------------------------------------------------------------------------------------
-ns.STARTUP_BUDGET_MS = 8
 ns.STARTUP_LATER_DELAY = 3            -- seconds after PLAYER_ENTERING_WORLD
 ns.STARTUP_KEEP_RATIO = 0.75          -- once started later, it stays later until it takes under 3/4 of the budget
 -- Must start at login, whatever the scan finds (what you see first, or meets in the first seconds).
@@ -50,7 +49,7 @@ end
 -- The budget in milliseconds (0: off).
 function ns.StartupBudget()
     local v = ns.db and tonumber(ns.db.startupBudget)
-    if not v or v ~= v or v < 0 then return ns.STARTUP_BUDGET_MS end
+    if not v or v ~= v or v < 0 then return tonumber(ns.defaults and ns.defaults.startupBudget) or 0 end   -- (15.0) a damaged setting: as it comes (off)
     return math.min(100, v)
 end
 
