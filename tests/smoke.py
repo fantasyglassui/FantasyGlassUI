@@ -39509,6 +39509,343 @@ end
 -- (15.0) secf tests go above this line
 -- (15.0) secg tests go above this line
 -- (15.0) sech tests go above this line
+-- (15.0) Section I, settings, onboarding and help (ideas 157-170; agent seci): SettingsHelp15.lua, SetupQuick15.lua,
+-- WikiAnswers15.lua and the patch notes' Try it.
+do
+local function quiet(fn)
+    local keep, got = ns.PrintRaw, {}
+    ns.PrintRaw = function(_, msg) got[#got + 1] = tostring(msg) end
+    local ok, err = pcall(fn, got)
+    ns.PrintRaw = keep
+    if not ok then error(err, 0) end
+    return got
+end
+-- every setting of ns.db as it was, put back (tables refilled in place: modules hold them)
+local function SnapDB()
+    local snap, refs = ns.DeepCopy(ns.db), {}
+    for k, v in pairs(ns.db) do refs[k] = v end
+    return function()
+        for k, v in pairs(snap) do
+            if type(v) == "table" and type(refs[k]) == "table" then
+                local t = refs[k]
+                for kk in pairs(t) do t[kk] = nil end
+                for kk, vv in pairs(v) do t[kk] = vv end
+                ns.db[k] = t
+            else ns.db[k] = v end
+        end
+        for k in pairs(ns.db) do if snap[k] == nil then ns.db[k] = nil end end
+    end
+end
+try("15.0 seci: settings by goal, one click each, and Back (idea 158)", function()
+    local restore = SnapDB()
+    local ok, err = pcall(function()
+        for _, g in ipairs(ns.SETTING_GOALS) do
+            for _, list in ipairs({ g.on or {}, g.off or {} }) do
+                for _, k in ipairs(list) do if type(ns.defaults[k]) ~= "boolean" then error(g.id .. ": " .. k .. " is no switch") end end
+            end
+            for k in pairs(g.set or {}) do if ns.defaults[k] == nil then error(g.id .. ": " .. k .. " is no setting") end end
+        end
+        ns.db.goalBefore = nil
+        ns.db.toasts, ns.db.trackerCompact = true, false
+        local n = ns:ApplySettingGoal("less")
+        if type(n) ~= "number" or n < 2 or ns.db.toasts ~= false or ns.db.trackerCompact ~= true then error("less clutter: " .. tostring(n)) end
+        if ns.db.goalBefore.values.toasts ~= true or ns.db.goalBefore.values.trackerCompact ~= false then error("what it was is kept") end
+        if ns:ApplySettingGoal("less") ~= 0 then error("a second click changes nothing") end
+        ns.db.starcutQuality = "HIGH"
+        ns:ApplySettingGoal("light")
+        if ns.db.starcutQuality ~= "LOW" then error("lighter: Starcut's detail") end
+        if ns:SettingGoalBack() < 3 or ns.db.toasts ~= true or ns.db.starcutQuality ~= "HIGH" or ns.db.goalBefore ~= nil then error("Back puts all of it back") end
+        if ns:ApplySettingGoal("nothing") ~= false then error("no such goal") end
+        if #ns.SettingGoalChanges("more", { tooltipIDs = true }) >= #ns.SettingGoalChanges("more", { tooltipIDs = false }) then error("what is already so is left out") end
+        quiet(function() ns:WantCommand("calm"); ns:WantCommand("back") end)
+        local w = ns:ShowSettingGoals()
+        if not w then error("the window") end
+        w:Hide()
+    end)
+    restore()
+    if not ok then error(err, 0) end
+end)
+try("15.0 seci: the tour of the main windows, a card beside each (idea 159)", function()
+    local keepCombat = env.InCombatLockdown
+    local ok, err = pcall(function()
+        env.InCombatLockdown = function() return false end
+        if type(ns.TourCallout) ~= "function" then error("the tour's card is not shared") end
+        local last = ns.TOUR[#ns.TOUR]
+        if not tostring(last.text):find("/fgui tour windows", 1, true) then error("the first tour leads to the windows") end
+        for i, s in ipairs(ns.TOUR_WINDOWS) do
+            if type(s.title) ~= "string" or type(s.text) ~= "string" or type(s.open) ~= "function" then error("step " .. i) end
+        end
+        quiet(function()
+            if ns:TourCommand("windows") ~= 1 or ns.windowTourAt ~= 1 then error("it starts at the settings") end
+            for i = 2, #ns.TOUR_WINDOWS do if ns:WindowTourStep(i) ~= i then error("step " .. i .. " did not open") end end
+            if ns:WindowTourStep(#ns.TOUR_WINDOWS + 1) ~= false or ns.windowTourAt ~= nil then error("Done ends it") end
+            env.InCombatLockdown = function() return true end
+            if ns:StartWindowTour() ~= false then error("not in a fight") end
+        end)
+    end)
+    env.InCombatLockdown = keepCombat
+    pcall(ns.WindowTourStep, ns, nil)
+    if env.FantasyGlassUIConfig then pcall(env.FantasyGlassUIConfig.Hide, env.FantasyGlassUIConfig) end
+    if not ok then error(err, 0) end
+end)
+try("15.0 seci: main, alt and bank characters share a profile each (idea 162)", function()
+    local root, me = ns.root, ns:CharKey()
+    local had = {}
+    for name in pairs(root.profiles) do had[name] = true end
+    local keep = { chars = root.chars[me], types = ns.DeepCopy(root.charTypes), tp = ns.DeepCopy(root.typeProfiles), main = root.mainChar }
+    local ok, err = pcall(function()
+        root.charTypes, root.typeProfiles = nil, nil
+        local name, changed = ns:SetCharType("BANK")
+        if type(name) ~= "string" or not changed or root.chars[me] ~= name or root.typeProfiles.BANK ~= name then error("a bank profile: " .. tostring(name)) end
+        local p = root.profiles[name]
+        if p.damageMeter ~= false or p.questTracker ~= false or p.storage ~= true or p.mailTools ~= true then error("the bank profile's switches") end
+        if ns:SetCharType("BANK") ~= name then error("made once, then shared") end
+        if ns:CharTypeOf() ~= "BANK" then error("this character's kind") end
+        local alt = ns:SetCharType("ALT")
+        if alt == name or type(root.profiles[alt]) ~= "table" or root.profiles[alt].damageMeter ~= ns.db.damageMeter then error("an alt profile of its own, the fights kept") end
+        local main, mainChanged = ns:SetCharType("MAIN")
+        if main ~= ns.profile or mainChanged or root.mainChar ~= me then error("the main keeps its profile and is your main") end
+        if ns:SetCharType("WRONG") ~= nil then error("no such kind") end
+        ns:SetCharType(nil)
+        if ns:CharTypeOf() ~= nil then error("no kind") end
+        quiet(function() ns:CharTypeCommand("bank"); ns:CharTypeCommand("off") end)
+        local w = ns:ShowCharTypes()
+        if not w then error("the window") end
+        w:Hide()
+    end)
+    for name in pairs(root.profiles) do if not had[name] then root.profiles[name] = nil end end
+    root.chars[me], root.charTypes, root.typeProfiles, root.mainChar = keep.chars, keep.types, keep.tp, keep.main
+    if not ok then error(err, 0) end
+end)
+try("15.0 seci: bars and frames placed as Bartender4, Dominos, ElvUI or Shadowed Unit Frames had them (idea 163)", function()
+    local keepLoaded, keepCombat, keepDB = env.C_AddOns.IsAddOnLoaded, env.InCombatLockdown, env.DominosDB
+    local keepPos, keepUndo = ns.DeepCopy(ns.db.pos), {}
+    for i, step in ipairs(ns.undoStack) do keepUndo[i] = step end
+    local ok, err = pcall(function()
+        local me = ns:CharKey()
+        local bt = { profileKeys = { [me] = "P" }, namespaces = { ActionBars = { profiles = { P = { actionbars = {
+            [1] = { position = { x = 10, y = 20, point = "BOTTOM", scale = 1 } }, [6] = { position = { x = -5, y = 60, point = "BOTTOMLEFT" } },
+            [7] = { enabled = false, position = { x = 1, y = 1 } }, [9] = { position = { x = "a" } } } } } } } }
+        local items = ns.ImportReadBartender(bt, me)
+        if #items ~= 2 or items[1].page ~= 1 or items[2].page ~= 6 then error("Bartender4's bars: " .. #items) end
+        local plan = ns.ImportPlan(items, true, function() return 2 end)
+        if plan[1].key ~= "fgbar1" or plan[2].key ~= "fgbar2" or plan[1].pos[1] ~= "BOTTOM" or plan[1].pos[3] ~= 5 or plan[1].pos[4] ~= 10 then error("our own bars, in their scale") end
+        plan = ns.ImportPlan(items, false, function() return 1 end)
+        if plan[1].key ~= "bar_MainActionBar" or plan[2].key ~= "bar_MultiBarBottomLeft" then error("the game's bars") end
+        local dom = ns.ImportReadDominos({ profiles = { Default = { frames = { [1] = { point = "TOP", x = 10, y = -20, scale = 2 }, pet = { x = 1, y = 1 } } } } }, me)
+        if #dom ~= 1 or dom[1].x ~= 20 or dom[1].y ~= -40 then error("Dominos keeps its places in the bar's scale") end
+        local suf = ns.ImportReadShadowed({ profiles = { Default = { positions = { player = { point = "TOPLEFT", relativePoint = "TOPLEFT", anchorTo = "UIParent", x = 100, y = -200 },
+            target = { anchorTo = "SUFUnitplayer", point = "LEFT", x = 1, y = 1 } } } } }, me)
+        if #suf ~= 1 or suf[1].key ~= "ufPlayer" then error("Shadowed Unit Frames: only what the screen holds") end
+        local elv = ns.ImportReadElv({ profiles = { Default = { movers = { ElvUF_PlayerMover = "BOTTOM,ElvUIParent,BOTTOM,-278,110", ElvAB_1 = "BOTTOM,ElvUIParent,BOTTOM,0,4",
+            ElvUF_TargetMover = "BOTTOM,SomeFrame,TOP,0,0", Unknown = "TOP,ElvUIParent,TOP,0,0" } } } }, me)
+        if #elv ~= 2 then error("ElvUI's movers: " .. #elv) end
+        for _, read in ipairs({ ns.ImportReadBartender, ns.ImportReadDominos, ns.ImportReadShadowed, ns.ImportReadElv }) do
+            if #read(nil, me) ~= 0 or #read("x", me) ~= 0 or #read({ profiles = "x" }, me) ~= 0 then error("nothing to read is nothing placed") end
+        end
+        env.InCombatLockdown = function() return false end
+        env.C_AddOns.IsAddOnLoaded = function(name) return name == "Dominos" end
+        env.DominosDB = { profiles = { Default = { frames = { [1] = { point = "TOP", x = 10, y = -20, scale = 1 } } } } }
+        local key = ns.ImportBarKey(1, ns.db.barEngine)
+        local said = quiet(function() if ns:ImportBarsCommand("") ~= 1 then error("Dominos is the one loaded") end end)
+        if not tostring(said[1]):find("importbars dominos", 1, true) then error("it says what to type") end
+        local n = ns:ImportLayoutFrom("dominos")
+        if n ~= 1 or type(ns.db.pos[key]) ~= "table" or ns.db.pos[key][1] ~= "TOP" then error("placed: " .. tostring(n)) end
+        local top = ns.undoStack[#ns.undoStack]
+        if not (top and top.panels and #top.panels == 1 and tostring(top.label):find("Dominos", 1, true)) then error("one undo for the whole layout") end
+        if ns:ImportLayoutFrom("bartender") ~= false then error("Bartender4 is not loaded") end
+        env.InCombatLockdown = function() return true end
+        if select(2, ns:ImportLayoutFrom("dominos")) ~= "fight" then error("not in a fight") end
+    end)
+    env.C_AddOns.IsAddOnLoaded, env.InCombatLockdown, env.DominosDB = keepLoaded, keepCombat, keepDB
+    for k in pairs(ns.db.pos) do ns.db.pos[k] = nil end
+    for k, v in pairs(keepPos) do ns.db.pos[k] = v end
+    for i = #ns.undoStack, 1, -1 do ns.undoStack[i] = nil end
+    for i, step in ipairs(keepUndo) do ns.undoStack[i] = step end
+    if not ok then error(err, 0) end
+end)
+try("15.0 seci: a tip a day, with a link to switch them off (idea 165)", function()
+    local keepOn, keepDay, keepNext, keepLine = ns.db.dailyTip, ns.root.dailyTipDay, ns.root.dailyTipNext, ns.db.loginLine
+    local ok, err = pcall(function()
+        if ns.defaults.dailyTip ~= true or type(ns.featureDesc.dailyTip) ~= "string" or not ns.featureInstant.dailyTip then error("the switch is not set up") end
+        if not ns.DailyTipDue({ dailyTip = true }, { dailyTipDay = 5 }, 6) or ns.DailyTipDue({ dailyTip = true }, { dailyTipDay = 6 }, 6) then error("once a day") end
+        if ns.DailyTipDue({ dailyTip = false }, {}, 6) or ns.DailyTipDue({ loginLine = false }, {}, 6) then error("off, or with the login line off") end
+        local first, nextN = ns.DailyTipPick(#ns.DAILY_TIPS)
+        if first ~= ns.DAILY_TIPS[#ns.DAILY_TIPS] or nextN ~= 1 then error("round again after the last") end
+        if not ns.DailyTipText("x"):find("|H" .. ns.DAILY_TIP_LINK .. "|h", 1, true) then error("no link to switch them off") end
+        local known = ns.KnownCommands()
+        for _, tip in ipairs(ns.DAILY_TIPS) do
+            if tip:find("/fgui ", 1, true) and not ns.PatchNoteCommand(tip, known) then error("a tip names no command: " .. tip) end
+        end
+        ns.db.dailyTip, ns.db.loginLine, ns.root.dailyTipDay = true, true, nil
+        local said = quiet(function() if type(ns:DailyTip()) ~= "string" then error("today's tip") end end)
+        if #said ~= 1 or ns.root.dailyTipDay ~= ns.Today() then error("one line, noted for today") end
+        if ns:DailyTip() ~= false then error("once a day") end
+        quiet(function()
+            if ns.DailyTipLink("addon:FantasyGlassUI:http://x") or not ns.DailyTipLink(ns.DAILY_TIP_LINK) or ns.db.dailyTip ~= false then error("the link switches them off") end
+            ns:DailyTipCommand("on")
+        end)
+        if ns.db.dailyTip ~= true then error("/fgui dailytip on") end
+    end)
+    ns.db.dailyTip, ns.root.dailyTipDay, ns.root.dailyTipNext, ns.db.loginLine = keepOn, keepDay, keepNext, keepLine
+    if not ok then error(err, 0) end
+end)
+try("15.0 seci: settings that fight each other are found (idea 166)", function()
+    ns:LoadOptions()
+    local function ids(t) local o = {} for _, c in ipairs(t) do o[c.id] = c end return o end
+    if #ns.SettingClashes({}) ~= 0 then error("nothing on, nothing fights") end
+    local found = ids(ns.SettingClashes({ minimapRound = true, minimapDiamond = true, fastLoot = true, whisperInviteAll = true, chatEditTop = true, chat = false,
+        meterAuto = true, meterDock = false, reduceMotion = true, themeMotion = true, starcutFramesOnly = true, starcutWindows = true, ufStyle = "CLASSIC",
+        starcutAuras = true, themeRules = true, themeByPlace = true, actionBars = true }, { autoLoot = false, conflict = function(k) return k == "actionBars" and "Bartender4" or nil end }))
+    for _, id in ipairs({ "minimapShape", "fastLoot", "inviteAll", "editTop", "meterAuto", "motion", "framesOnly", "classic", "themes", "addon:actionBars" }) do
+        if not found[id] then error("not found: " .. id) end
+    end
+    if not found.motion.text:find(ns.SettingRowName("themeMotion"), 1, true) then error("it names what stays still: " .. found.motion.text) end
+    if not (found.themes.note and found["addon:actionBars"].note) or found.minimapShape.note then error("notes and fights apart") end
+    if ids(ns.SettingClashes({ fastLoot = true }, {})).fastLoot then error("auto-loot not known: no claim") end
+    for _, c in ipairs(ns.SETTING_CLASHES) do
+        if not ns:SectionOfRow(c.open) then error(c.id .. " opens no setting: " .. tostring(c.open)) end
+    end
+    local fights, _, w = ns:ShowSettingsCheck()
+    if type(fights) ~= "number" or not w then error("the window") end
+    w:Hide()
+end)
+try("15.0 seci: one part reset on its own, typed twice, and back (idea 167)", function()
+    ns:LoadOptions()
+    local restore = SnapDB()
+    local keepCombat, keepUndo = env.InCombatLockdown, {}
+    for i, step in ipairs(ns.undoStack) do keepUndo[i] = step end
+    local ok, err = pcall(function()
+        local function has(list, k) for _, v in ipairs(list) do if v == k then return true end end end
+        local bars, frames, bags = ns:ResetPartKeys("bars"), ns:ResetPartKeys("frames"), ns:ResetPartKeys("bags")
+        if not (has(bars, "actionBars") and has(bars, "bars") and has(bars, "barScale")) or has(bars, "unitFrames") then error("the bars' settings") end
+        if not (has(frames, "unitFrames") and has(frames, "raidFrames")) or not (has(bags, "bagWindow") and has(bags, "bagSortBy")) then error("frames and bags") end
+        for _, list in ipairs({ bars, frames, bags }) do for _, k in ipairs(list) do if ns.defaults[k] == nil then error(k .. " has no default") end end end
+        local p = ns.ResetPartPanels("bars", { pos = { fgbar1 = {}, ufPlayer = {}, bar_MultiBarLeft = {} }, scale = { menu = 1 } }, { { key = "fgbar2" } })
+        if table.concat(p, ",") ~= "bar_MultiBarLeft,fgbar1,fgbar2,menu" then error("the bars' panels: " .. table.concat(p, ",")) end
+        if table.concat(ns.ResetPartPanels("frames", { pos = { fgbar1 = {}, ufPlayer = {}, raid = {} } }, {}), ",") ~= "raid,ufPlayer" then error("the frames' panels") end
+        env.InCombatLockdown = function() return false end
+        ns.db.barScale, ns.db.bagSortBy = 130, "name"
+        quiet(function()
+            if ns:ResetPart("bars", 100) ~= false or ns.db.barScale ~= 130 then error("asked first") end
+            if ns:ResetPart("frames", 101) ~= false then error("another part asks again") end
+            if ns:ResetPart("bars", 102) ~= false then error("the first word was frames") end
+            if not ns:ResetPart("bars", 105) or ns.db.barScale ~= 100 then error("typed twice: reset") end
+        end)
+        if ns.db.bagSortBy ~= "name" then error("only the bars") end
+        if ns.db.partResetBefore.values.barScale ~= 130 then error("kept for back") end
+        quiet(function() ns:ResetPartBack() end)
+        if ns.db.barScale ~= 130 or ns.db.partResetBefore ~= nil then error("back") end
+        env.InCombatLockdown = function() return true end
+        quiet(function() if ns:ResetPart("bags", 200) ~= false or ns:ResetPartNow("bags") ~= false then error("not in a fight") end end)
+        env.InCombatLockdown = function() return false end
+        local w = ns:ShowResetParts()
+        if not w then error("the window") end
+        w:Hide()
+    end)
+    env.InCombatLockdown = keepCombat
+    for i = #ns.undoStack, 1, -1 do ns.undoStack[i] = nil end
+    for i, step in ipairs(keepUndo) do ns.undoStack[i] = step end
+    restore()
+    if not ok then error(err, 0) end
+end)
+try("15.0 seci: every key and shortcut in one window (idea 168)", function()
+    local B = { { "FANTASYGLASSUI_MOVE", "ADDONS", "CTRL-M" }, { "JUMP", "MOVE", "SPACE" }, { "CLICK FantasyGlassUIHomeKey:LeftButton", "ADDONS" } }
+    local got = ns.ShortcutBindings(function() return 3 end, function(i) return unpack(B[i]) end)
+    if #got ~= 2 or got[1].keys[1] ~= "CTRL-M" or #got[2].keys ~= 0 then error("only the add-on's bindings, with their keys") end
+    if got[1].name == got[1].command then error("the binding's name") end
+    if #ns.ShortcutBindings(function() error("no") end, function() end) ~= 0 or #ns.ShortcutBindings(nil, 5) ~= 0 then error("a game that says nothing") end
+    local lines = ns.ShortcutLines()
+    if #lines < #ns.FIXED_SHORTCUTS + 2 then error("the lines") end
+    local w = ns:ShowShortcuts()
+    if not w then error("the window") end
+    w:Hide()
+end)
+try("15.0 seci: the switches at a glance, and those waiting for a reload (idea 169)", function()
+    ns:LoadOptions()
+    local sum = ns.SwitchSummary()
+    local on, total = ns:CountFeatures()
+    if sum.total ~= total or sum.on ~= on then error(string.format("counted %d of %d, the settings say %d of %d", sum.on, sum.total, on, total)) end
+    local key
+    for _, m in ipairs(ns.modules) do
+        if ns.featureLabels[m.key] and not ns.featureInstant[m.key] and not ns:ConflictFor(m.key) then key = m.key; break end
+    end
+    local keep = ns.db[key]
+    ns.db[key] = not (ns.loaded[key] and true or false)
+    local waiting
+    for _, w in ipairs(ns.SwitchSummary().waiting) do if w.key == key then waiting = w end end
+    ns.db[key] = keep
+    if not waiting or (waiting.why ~= "reload" and waiting.why ~= "stopped") then error("a switch changed since the reload: " .. tostring(key)) end
+    local w = ns:ShowSwitchSummary()
+    if not w then error("the window") end
+    w:Hide()
+end)
+try("15.0 seci: the setup in three questions, and Show me more (idea 157)", function()
+    ns:LoadOptions()
+    local restore = SnapDB()
+    local keepJust = ns.root.setupJustFinished
+    local ok, err = pcall(function()
+        if #ns.QUICK_SETUP ~= 3 then error("three questions") end
+        quiet(function()
+            ns:QuickSetupPick("much", "RESTYLE")
+            if ns:QuickSetupCurrent("much") ~= "RESTYLE" then error("how much") end
+            ns.db.role = nil
+            ns:QuickSetupPick("role", "HEALER")
+            if ns.db.role ~= "HEALER" or not ns:PlayStyleOn("HEALER") then error("the role, with its features") end
+            ns:QuickSetupPick("role", "NONE")
+            if ns.db.role ~= "NONE" or ns:PlayStyleOn("HEALER") then error("the role taken back") end
+            for _, fam in ipairs({ "FANTASY", "CELESTIAL", "GLASS" }) do
+                if not ns.QuickSetupTheme(fam) then error("no theme of " .. fam) end
+                ns:QuickSetupPick("look", fam)
+                if ns:QuickSetupCurrent("look") ~= fam then error("the look: " .. fam) end
+            end
+            ns.db.setupDone, ns.db.tourDone = nil, true              -- (no tour after it here)
+            ns:QuickSetupDone()
+        end)
+        if ns.db.setupDone ~= true then error("done") end
+        local w = ns:ShowQuickSetup()
+        if not w then error("the window") end
+        rawset(w, "toFull", true); w:Hide()
+    end)
+    restore()
+    ns.root.setupJustFinished = keepJust
+    ns:Retheme()
+    if not ok then error(err, 0) end
+end)
+try("15.0 seci: the wiki's answers are found by Ask the guide (idea 164)", function()
+    ns:LoadOptions()
+    if type(ns.wikiAnswers) ~= "table" or #ns.wikiAnswers < 20 then error("the wiki's answers") end
+    local known = ns.KnownCommands()
+    for _, a in ipairs(ns.wikiAnswers) do
+        if type(a.title) ~= "string" or type(a.text) ~= "string" or type(a.keys) ~= "string" then error("an answer") end
+        if a.command and not known[a.command] then error("no such command: " .. a.command) end
+    end
+    local wiki = 0
+    for _, e in ipairs(ns:GuideEntries()) do
+        for _, a in ipairs(ns.wikiAnswers) do if e.title == a.title and e.text == a.text then wiki = wiki + 1 end end
+    end
+    if wiki ~= #ns.wikiAnswers then error("not all are asked: " .. wiki) end
+    local best, others = ns:GuideAnswer("interface action failed blocked")
+    local hit = best and best.title == "\"Interface action failed\""
+    for _, e in ipairs(others or {}) do if e.title == "\"Interface action failed\"" then hit = true end end
+    if not hit then error("asked in plain words: " .. tostring(best and best.title)) end
+end)
+try("15.0 seci: a patch note that names a command can be tried (idea 170)", function()
+    local have = { ["/fgui tour"] = true, ["/fgui farm"] = true, ["/fgui farm zones"] = true }
+    if ns.PatchNoteCommand("A short tour (/fgui tour), and more", have) ~= "/fgui tour" then error("in brackets") end
+    if ns.PatchNoteCommand("/fgui farm zones lists your best spots", have) ~= "/fgui farm zones" then error("the longest command") end
+    if ns.PatchNoteCommand("/fgui nothing here, then /fgui farm shows", have) ~= "/fgui farm" then error("the first real one") end
+    if ns.PatchNoteCommand("No command.", have) ~= nil or ns.PatchNoteCommand(nil) ~= nil then error("none") end
+    local known = ns.KnownCommands()
+    if not (known["/fgui tour"] and known["/fgui bubblemute"] and known["/fgui settingcheck"]) then error("the commands /fgui help lists") end
+    local w = ns:ShowPatchNotes({ { "9.9.9", { "Try /fgui tour now.", "Nothing to try here." } } }, 0)
+    local tries = rawget(w, "tries")
+    if rawget(w, "tryCount") ~= 1 or type(tries) ~= "table" or rawget(tries[1], "suiTryCmd") ~= "/fgui tour" then error("one Try it, for the line with a command") end
+    ns:ShowPatchNotes({ { "9.9.8", { "Nothing." } } }, 0)
+    if rawget(w, "tryCount") ~= 0 then error("none left over") end
+    w:Hide()
+end)
+end
 -- (15.0) seci tests go above this line
 -- (15.0) secj tests go above this line
 -- (15.0) seck tests go above this line
