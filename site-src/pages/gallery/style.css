@@ -104,3 +104,13 @@
 .gal-win { margin: 0 0 8px; color: var(--dim); font-size: .9rem; }
 .gal-badge { display: inline-block; font: 700 .72rem/1 var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 4px 7px; margin-right: 4px; background: var(--gold); color: var(--on-gold); vertical-align: 1px; }
 .gal.won { border-color: var(--gold); }
+/* (15.0) video guides: what each clip shows */
+.vid-h { margin: 22px 0 6px; }
+.vid-what { margin: 6px 0 2px; color: var(--eyebrow); font-size: .85rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.vid-steps { margin: 0 0 10px; padding-left: 1.2em; color: var(--dim); }
+/* (15.0) players' screenshots */
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin: 12px 0 20px; }
+.shot-card { margin: 0; padding: 12px; }
+.shot-card img { width: 100%; height: auto; max-height: 360px; object-fit: contain; background: var(--shot); display: block; margin-bottom: 10px; }
+.shot-card figcaption b { display: block; }
+.gal-shots ol { color: var(--dim); padding-left: 1.2em; }

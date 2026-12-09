@@ -1,0 +1,4 @@
+{
+ "_about": "(15.0) Known issues reported in #bug-reports on Discord and not (yet) on GitHub, kept here by hand: the site cannot read Discord. One entry per problem: id (a short word, its address: /known-issues/#d-<id>), title, reported (the day, YYYY-MM-DD), state (open or fixed), fixed (the day, when fixed), version (the release with the fix, when fixed; links the changelog), and workaround (the way round it until the fix; plain text, `code` and - bullets as on GitHub). Never a player's name or their message. Once a problem has a GitHub issue labelled known-issue, take it out of here. The words are shown in English.",
+ "issues": []
+}

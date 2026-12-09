@@ -1,0 +1,31 @@
+/* (15.0) The feature tour: the picture with its numbered spots, and the words beside it (under it on a phone). */
+.tour { padding-block: 4px 48px; }
+.tour-tabs { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; padding: 0; }
+.tour-tabs a { text-decoration: none; }
+.tour-tabs a[aria-current="step"] { background: var(--gold); color: var(--on-gold); }
+.tour-n { display: inline-grid; place-items: center; min-width: 1.5em; height: 1.5em; font-weight: 700; font-size: .85em; border-radius: 50%; border: 1px solid currentColor; }
+.tour-step { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 28px; align-items: start; padding-block: 12px 36px; border-bottom: 1px solid var(--rule); }
+.tour-one .tour-step { border-bottom: 0; }
+.tour-step[hidden] { display: none; }
+.tour-fig { position: relative; margin: 0; background: var(--shot); }
+.tour-fig img { display: block; width: 100%; height: auto; }
+.tour-pin { position: absolute; transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%; border: 2px solid #14110a; background: #f0c66b; color: #14110a; font: 700 .9rem/1 var(--body); cursor: pointer; box-shadow: 0 0 0 3px rgba(240, 198, 107, .35), 0 2px 8px rgba(0, 0, 0, .6); padding: 0; }
+.tour-pin.lit { background: #ffffff; box-shadow: 0 0 0 4px #f0c66b, 0 2px 10px rgba(0, 0, 0, .7); }
+.tour-pin:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+.tour-text h2 { margin: 4px 0 8px; }
+.tour-text .lede { color: var(--dim); }
+.tour-open { color: var(--dim); }
+.tour-open .eyebrow { display: block; margin-bottom: 2px; }
+.tour-spots { list-style: none; margin: 16px 0; padding: 0; display: grid; gap: 6px; }
+.tour-spots li { border: 1px solid var(--line); padding: 8px 12px; }
+.tour-spots li.lit { border-color: var(--gold); }
+.tour-spots p { margin: 4px 0 0; color: var(--dim); }
+.tour-one .tour-spots li:not(.lit) p { display: none; }
+.tour-item { all: unset; cursor: pointer; display: flex; gap: 8px; align-items: center; width: 100%; }
+.tour-item:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.tour-nav { display: flex; gap: 10px; }
+.tour-end { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; color: var(--dim); }
+@media (max-width: 900px) { .tour-step { grid-template-columns: minmax(0, 1fr); gap: 16px; } .tour-pin { width: 24px; height: 24px; font-size: .78rem; } }
+.tour-fig.tall { max-width: 460px; margin-inline: auto; }
+.tour-tabs { scroll-margin-top: 80px; }
+.tour-nav [hidden] { display: none; }

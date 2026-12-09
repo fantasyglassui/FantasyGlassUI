@@ -60,3 +60,11 @@ ul.ideas { list-style: none; margin: 0; padding: 0; display: grid; grid-template
 .idea:has(.tag.done) { --c: color-mix(in srgb, var(--gold) 60%, var(--line)); }
 .tag.almost { color: var(--frost); border-color: var(--frost); background: linear-gradient(90deg, color-mix(in srgb, var(--frost) 35%, transparent) 50%, transparent 50%); }
 .idea:has(.tag.almost) { --c: color-mix(in srgb, var(--frost) 45%, var(--line)); }
+/* (15.0) votes on the ideas being thought about */
+.rm-vote { margin-block: 32px; }
+.votes { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 10px; }
+.vote-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 14px 18px; }
+.vote-row h3 { margin: 0 0 4px; font-size: 1.1rem; }
+.vote-row p { margin: 0; color: var(--dim); }
+.vote-n { display: grid; place-items: center; min-width: 52px; height: 52px; font: 700 1.3rem/1 var(--body); color: var(--gold); border: 1px solid var(--line); }
+@media (max-width: 640px) { .vote-row { grid-template-columns: auto minmax(0, 1fr); } .vote-row .btn { grid-column: 1 / -1; justify-self: start; } }

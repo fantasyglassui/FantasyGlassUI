@@ -76,7 +76,8 @@ def since():
     return _since
 
 
-HOW = ('<p>[[Each phrase has a "Suggest a fix" link that opens a note on GitHub with the English and the current translation filled in: write the better one under it. No account there? Post it on <a href="{{discord}}">Discord</a> instead.]]</p>\n'
+HOW = ("<p>[[The website's own words are here too: pick This website under Words of. A fix for them goes the same way.]]</p>\n    "
+       '<p>[[Each phrase has a "Suggest a fix" link that opens a note on GitHub with the English and the current translation filled in: write the better one under it. No account there? Post it on <a href="{{discord}}">Discord</a> instead.]]</p>\n'
        '    <p>[[Reading through? Press "Reads badly" on each line that reads oddly as you go, then send them all in one note. The marks stay in this browser until you send or clear them.]]</p>\n'
        '    <p>[[Keep any %s or %d in a phrase: that is where a number or a name goes. Fixes go into the next release, with thanks in the changelog.]]</p>')
 
@@ -112,6 +113,7 @@ def body(ctx):
   <section id="look" aria-labelledby="h-look">
     <h2 id="h-look">[[Find a phrase]]</h2>
     <div class="tr-tools">
+      <label>[[Words of]] <select id="tr-src"><option value="addon" selected>[[The add-on]]</option><option value="site">[[This website]]</option></select></label>
       <label>[[Language]] <select id="tr-lang">{opts}</select></label>
       <label class="grow">[[Search]] <input type="search" id="tr-q" autocomplete="off"></label>
       <label class="tick"><input type="checkbox" id="tr-same"> [[Only those still in English]]</label>
@@ -133,6 +135,15 @@ def body(ctx):
 '''
 
 
+def site_tables():
+    """(15.0, idea 194) {code: [(english, translation), ...]}: this website's own words (site_tr.py), sorted."""
+    import sys
+    sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..")))
+    from site_tr import SITE
+    codes = list(LOCALE)
+    return {c: sorted((en, tr[i]) for en, tr in SITE.items() if isinstance(tr, (list, tuple)) and len(tr) == len(codes)) for i, c in enumerate(codes)}
+
+
 def extra(out_dir, values):
     d = os.path.join(out_dir, "translate", "data")
     os.makedirs(d, exist_ok=True)
@@ -141,3 +152,6 @@ def extra(out_dir, values):
         new = fresh.get(code, set())                # (14.5: a third item, 1, marks a phrase new since the last release)
         with open(os.path.join(d, code + ".json"), "w", encoding="utf-8") as f:
             json.dump([[en, tr, 1] if en in new else [en, tr] for en, tr in pairs], f, ensure_ascii=False, separators=(",", ":"))
+    for code, pairs in site_tables().items():        # (15.0) the website's own words: /translate/data/site-<code>.json
+        with open(os.path.join(d, "site-" + code + ".json"), "w", encoding="utf-8") as f:
+            json.dump([[en, tr] for en, tr in pairs], f, ensure_ascii=False, separators=(",", ":"))

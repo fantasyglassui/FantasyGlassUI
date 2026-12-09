@@ -88,6 +88,52 @@ def coming(ctx, d, progress_name):
     return '\n'.join(secs)
 
 
+# ---- (15.0, idea 199) votes on the "Thinking about it" ideas ------------------------------------------------------
+# A vote is a thumbs-up on a GitHub issue titled "Vote: #<n> ..."; site-src/tools/roadmap_votes.py counts them into
+# votes.json before a publish (the site has no server). An idea with no such issue yet gets a link that opens one,
+# its title filled in.
+ISSUES = 'https://github.com/fantasyglassui/FantasyGlassUI/issues'
+VOTES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'votes.json')
+
+
+def votes(path=None):
+    try: v = json.load(open(path or VOTES, encoding='utf-8'))
+    except (OSError, ValueError): return '', {}
+    out = {}
+    for n, x in (v.get('votes') or {}).items():
+        if isinstance(x, dict) and isinstance(x.get('issue'), int) and isinstance(x.get('up'), int) and str(n).isdigit():
+            out[int(n)] = x
+    return v.get('fetched') or '', out
+
+
+def vote_link(i, got):
+    import urllib.parse
+    if got: return f'{ISSUES}/{got["issue"]}'
+    title = f'Vote: #{i["n"]} {i["title"]}'
+    text = f'A vote for the roadmap idea #{i["n"]}, "{i["title"]}": {i["text"]}\n\nGive this issue a thumbs-up to vote; say below how you would use it.'
+    return ISSUES + '/new?' + urllib.parse.urlencode({'title': title, 'body': text})
+
+
+def vote_html(ctx, d):
+    fetched, got = votes()
+    think = [i for i in d['ideas'] if i['status'] == 'thinking']
+    if not think: return ''
+    think.sort(key=lambda i: (-(got.get(i['n'], {}).get('up', 0)), i['n']))
+    rows = []
+    for i in think:
+        g = got.get(i['n'])
+        n = g['up'] if g else 0
+        btn = '[[Vote on GitHub]]' if g else '[[Ask for a vote]]'
+        rows.append(f'<li class="vote-row card" data-votes="{n}"><span class="vote-n" aria-label="{ctx.esc(ctx.F("%d votes", n))}">{n}</span>'
+                    f'<div><h3>{w(i["title"])}</h3><p>{w(i["text"])}</p></div>'
+                    f'<a class="btn line small" href="{html.escape(vote_link(i, g))}" rel="noopener">{btn}</a></li>')
+    when = f'<p class="faint">{ctx.F("Counted on %s.", html.escape(fetched))}</p>' if fetched else ''
+    return (f'<section class="rm-vote" id="vote" aria-labelledby="h-vote"><header><span class="eyebrow">[[Your say]]</span><h2 id="h-vote">[[Vote on what comes next]]</h2>'
+            '<p class="dim">[[The ideas we are thinking about, most wanted first. A vote is a thumbs-up on the idea\'s issue on GitHub: open it and press the thumbs-up. No issue yet? Ask for a vote opens one with its title filled in. No GitHub account? Say which one you want on <a href="{{discord}}">Discord</a>.]]</p>'
+            f'{when}</header><ol class="votes">{"".join(rows)}</ol>'
+            '<p class="faint">[[The counts are taken when the site is built, so a new vote shows after the next update. Votes help us choose; they do not decide on their own.]]</p></section>')
+
+
 def body(ctx):
     d = load()
     order = [s['id'] for s in d['statuses']]
@@ -107,6 +153,7 @@ def body(ctx):
     secs = [f'<section class="rm-group rm-ready" id="ready" data-keep="ready" aria-labelledby="h-ready"><header><h2 id="h-ready">{w(ready_name)}</h2>'
             f'<p class="dim">{w(next(s["text"] for s in d["statuses"] if s["id"] == "ready"))}</p></header><ul class="ideas">{ritems}</ul></section>']
     secs.append(coming(ctx, d, next(s['name'] for s in d['statuses'] if s['id'] == 'progress')))
+    secs.append(vote_html(ctx, d))                      # (15.0) votes on the ideas being thought about
     for g in d['groups']:
         ideas = sorted((i for i in d['ideas'] if i['group'] == g['id'] and i['status'] != 'ready'), key=lambda i: (order.index(i['status']), i['n']))
         items = ''.join(f'<li class="idea card" data-status="{i["status"]}"><span class="tag {i["status"]}">{w(next(s["name"] for s in d["statuses"] if s["id"] == i["status"]))}</span>'

@@ -151,6 +151,20 @@ def coming_link(ctx):
     return mod.coming_link(ctx)
 
 
+# ---- (15.0, idea 196) compare two versions: every release after the older one, up to the newer one -------------------
+# Drawn by script.js (the choice is kept in the address: /changelog/#compare=14.0.0..14.5.0); without JavaScript the
+# whole changelog shows as before.
+def compare_html(versions):
+    real = [x['v'] for x in versions if not x.get('pending')]
+    if len(real) < 2: return ''
+    opt = lambda pick: ''.join(f'<option value="{html.escape(v)}"{" selected" if v == pick else ""}>{html.escape(v)}</option>' for v in real)
+    return (f'<form class="cmp" id="cmp" hidden><fieldset><legend>[[Compare two versions]]</legend>'
+            f'<label>[[From]] <select id="cmp-from">{opt(real[min(len(real) - 1, 5)])}</select></label>'
+            f'<label>[[To]] <select id="cmp-to">{opt(real[0])}</select></label>'
+            '<button class="btn small" type="submit">[[Compare]]</button> <button class="btn line small" type="button" id="cmp-all" hidden>[[Show every version]]</button>'
+            '</fieldset><p class="cmp-sum" id="cmp-sum" role="status"></p></form>')
+
+
 def body(ctx):
     intro, versions = read_changelog(ctx.repo)
     pending = not has_release(versions, PENDING['v'])
@@ -177,6 +191,7 @@ def body(ctx):
 <div class="wrap narrow cl">
   <div class="tools"><input class="search" id="q" type="search" placeholder="[[Search the changes]]" aria-label="[[Search the changes]]" autocomplete="off"></div>
   <nav class="jump" aria-label="[[Versions]]">{chips}</nav>
+  {compare_html(versions)}
   <div id="log">
 {chr(10).join(secs)}
   </div>

@@ -61,6 +61,36 @@ def card(i, en):
             f'<p class="ki-meta"><a href="{ISSUES}/{i["number"]}">#{i["number"]}</a>{when}{labels}</p>{way}</li>')
 
 
+# ---- (15.0, idea 195) problems reported in #bug-reports on Discord, kept by hand in discord.json ------------------------
+def discord(path=None):
+    try: d = json.load(open(path or os.path.join(HERE, 'discord.json'), encoding='utf-8'))
+    except (OSError, ValueError): return []
+    out, seen = [], set()
+    for i in d.get('issues', []):
+        if not isinstance(i, dict): continue
+        iid, title = str(i.get('id', '')), str(i.get('title', '')).strip()
+        if not re.fullmatch(r'[a-z0-9-]{1,40}', iid) or not title or iid in seen:
+            raise SystemExit(f'pages/known-issues/discord.json: each entry needs a short id (a-z, 0-9, -) and a title: {i!r}')
+        if i.get('state') not in ('open', 'fixed'): raise SystemExit(f'pages/known-issues/discord.json: {iid}: state is open or fixed')
+        for k in ('reported', 'fixed'):
+            if i.get(k) and not re.fullmatch(r'\d{4}-\d\d-\d\d', str(i[k])): raise SystemExit(f'pages/known-issues/discord.json: {iid}: {k} as YYYY-MM-DD')
+        seen.add(iid)
+        out.append({'id': iid, 'title': title[:200], 'state': 'closed' if i['state'] == 'fixed' else 'open', 'opened': i.get('reported'),
+                    'closed': i.get('fixed'), 'version': str(i.get('version') or ''), 'workaround': str(i.get('workaround') or '')[:600], 'labels': []})
+    return out
+
+
+def discord_card(i, en):
+    way = (f'<div class="ki-way"><h3>[[Until it is fixed]]</h3><div{en}>{_safe(text(i["workaround"]))}</div></div>' if i.get('workaround') else '')
+    if i['state'] == 'closed':
+        ver = f' · <a href="/changelog/#v{esc(i["version"].replace(".", "-"))}">{esc(i["version"])}</a>' if i.get('version') else ''
+        when = f'<span class="ki-when">[[Fixed]] {esc(i.get("closed") or "")}{ver}</span>'
+    else:
+        when = f'<span class="ki-when">[[Known since]] {esc(i.get("opened") or "")}</span>'
+    return (f'<li class="ki card" id="d-{esc(i["id"])}"><h2 class="h3"><span{en}>{_safe(esc(i["title"]))}</span></h2>'
+            f'<p class="ki-meta"><span class="ki-label ki-discord">[[Reported on Discord]]</span>{when}</p>{way}</li>')
+
+
 def crash_free(ctx, path=None):
     """(15.0, idea 181) Error-free sessions by version, from crash_free.json (site-src/tools/crash_free.py): the
     counts players chose to send. Nothing when none were sent yet."""
@@ -82,17 +112,20 @@ def crash_free(ctx, path=None):
 
 def body(ctx):
     fetched, issues = load()
+    from_discord = discord()
     en = '' if ctx.lang == 'en' else ' lang="en"'
     now = [i for i in issues if i.get('state') == 'open']
     fixed = recent(fetched, issues)
-    if now:
-        open_html = '<ol class="ki-list">' + ''.join(card(i, en) for i in now) + '</ol>'
+    d_now = [i for i in from_discord if i['state'] == 'open']
+    d_fixed = recent(fetched or datetime.date.today().isoformat(), from_discord)
+    if now or d_now:
+        open_html = '<ol class="ki-list">' + ''.join(card(i, en) for i in now) + ''.join(discord_card(i, en) for i in d_now) + '</ol>'
     else:
         open_html = '<p class="ki-none card filled">[[Nothing is known to be wrong right now.]]</p>'
     fixed_html = ''
-    if fixed:
+    if fixed or d_fixed:
         fixed_html = ('<section aria-labelledby="h-fixed"><h2 id="h-fixed">[[Fixed lately]]</h2>'
-                      '<ol class="ki-list fixed">' + ''.join(card(i, en) for i in fixed) + '</ol></section>')
+                      '<ol class="ki-list fixed">' + ''.join(card(i, en) for i in fixed) + ''.join(discord_card(i, en) for i in d_fixed) + '</ol></section>')
     checked = f'<p class="faint">{ctx.F("Checked on %s.", esc(fetched))} <a href="{LIVE}">[[The live list on GitHub]]</a></p>' if fetched else ''
     return f'''<!-- Known issues (14.5). pages/known-issues/body.py, from issues.json (site-src/tools/known_issues.py). -->
 <div class="wrap narrow page-head">
@@ -107,6 +140,7 @@ def body(ctx):
   {fixed_html}
   {crash_free(ctx)}
   <aside class="ki-how card" aria-labelledby="h-ki-how"><h2 id="h-ki-how" class="h3">[[Something else wrong?]]</h2>
+    <p>[[Reported something in <b>#bug-reports</b> on <a href="{{{{discord}}}}">Discord</a>? Once we can make it happen too, it is listed here with a way round it, marked Reported on Discord, until it has an issue on GitHub.]]</p>
     <p>[[In the game, open <code>/fgui</code>, press <b>Report a Problem</b> and paste the text into <a href="{{{{github}}}}/issues/new/choose">a new issue on GitHub</a> or on <a href="{{{{discord}}}}">Discord</a>. Fixes are listed in the <a href="{{{{url:changelog}}}}">changelog</a>.]]</p>
   </aside>
 </div>

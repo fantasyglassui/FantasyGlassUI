@@ -1,0 +1,14 @@
+{
+ "_about": "(15.0) Accessibility stories: short write-ups of how players use the accessibility features (pages/accessibility/body.py). Each: id (its address, /accessibility/#story-<id>), need (the section of this page it belongs with: seeing-color, seeing-low, reading, hearing, motion, hands, guide, calm or share), title, text, switches (keys from site/features.json, linked to their rows on Features), and by: the name a player wants shown. An entry with no \"by\" is an example setup written by us, and the page says so; a player's story replaces it once one comes in (Discord, or email-forwarding@fantasyglassui.com, with their leave to show it). Never present an example as a player's own words.",
+ "_translate": ["title", "text"],
+ "stories": [
+  {"id": "deaf-dungeons", "need": "hearing", "by": "", "switches": ["captions", "bubbleBossBig", "focusCastAlert"],
+   "title": "Dungeons with the sound off", "text": "For a player who cannot hear the game: captions put the sounds that matter on screen, a boss's yells come in big bubbles, and when their focus starts a cast, a line says so in the middle of the screen."},
+  {"id": "listen-levelling", "need": "reading", "by": "", "switches": ["plannerSpeak", "bubbleSpeak", "speakAlerts"],
+   "title": "Levelling by ear", "text": "For a player who would rather listen than read small text: the route is read aloud step by step, what is said nearby is read from the bubbles, and alerts are spoken."},
+  {"id": "red-green", "need": "seeing-color", "by": "", "switches": ["colorblindAccent"],
+   "title": "Red and green that look the same", "text": "For a player with red-green color blindness: the color vision mode for their kind, and with it an accent moved to a hue they tell apart, so good and bad never rest on red against green alone."},
+  {"id": "calm-screen", "need": "motion", "by": "", "switches": ["starcutCalmFights", "themeMotion", "barReadyFlash"],
+   "title": "A screen that keeps still", "text": "For a player who gets headaches from moving light: no Starcut animations in fights, the theme's gentle motion off, and no flash when a button is ready."}
+ ]
+}

@@ -16,6 +16,7 @@
       g.hidden = !any && !(g.dataset.keep && (which === "all" || which === g.dataset.keep));   // (the Ready section stays, with its empty line, under All and Ready)
     });
     [].forEach.call(document.querySelectorAll(".rm-coming"), function (c) { c.hidden = !(which === "all" || which === "progress" || which === "almost" || which === "done"); });   // (the 13.5 preview: under All and In progress)
+    [].forEach.call(document.querySelectorAll(".rm-vote"), function (v) { v.hidden = !(which === "all" || which === "thinking"); });   // (15.0) the votes: under All and Thinking about it
     if (say) say.textContent = String(n);
   }
   chips.forEach(function (c) { c.addEventListener("click", function () { show(c.dataset.show); }); });

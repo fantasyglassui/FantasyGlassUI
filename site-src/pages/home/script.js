@@ -180,3 +180,14 @@
     FG.ready(function () { draw(); paint(); });
   })();
 })();
+
+// (15.0) The theme of the month: the build shows its own month's; the reader's month is shown when it differs.
+(function () {
+  var FG = window.FG, all = document.querySelectorAll(".tm-pick");
+  if (!all.length) return;
+  var m = ("0" + (new Date().getMonth() + 1)).slice(-2), mine = document.querySelector('.tm-pick[data-m="' + m + '"]');
+  if (mine) all.forEach(function (a) { a.hidden = a !== mine; });
+  document.querySelectorAll("#month [data-wear]").forEach(function (b) {
+    b.addEventListener("click", function () { try { FG.wear(JSON.parse(b.getAttribute("data-wear"))); } catch (e) {} });
+  });
+})();
