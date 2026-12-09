@@ -299,6 +299,54 @@ def videos_html(ctx):
   </section>'''
 
 
+# ---- (15.0, idea 198) players' screenshots: themed interfaces with the theme they wear (screens.json) --------------
+CODE_OK = re.compile(r"SUIT1!\{[\x20-\x7e\u00a0-\uffff]{10,600}\}")
+
+
+def screens(all_builtin=None):
+    d = json.load(open(os.path.join(HERE, "screens.json"), encoding="utf-8"))
+    names = {t["n"]: t for t in (builtin() if all_builtin is None else all_builtin)}
+    out = []
+    for n, x in enumerate(d.get("screens", [])):
+        where = f"pages/gallery/screens.json: entry {n + 1}"
+        if not (isinstance(x, dict) and x.get("shot") and x.get("by") and x.get("title")): raise SystemExit(f"{where}: needs shot, by and title")
+        if not has_shot(x["shot"]): raise SystemExit(f"{where}: no picture site/shots/{x['shot']}.webp")
+        if bool(x.get("code")) == bool(x.get("theme")): raise SystemExit(f"{where}: give either code (a SUIT1! code) or theme (a theme of the add-on)")
+        if x.get("code") and not CODE_OK.fullmatch(x["code"]): raise SystemExit(f"{where}: code is not a theme code (SUIT1!...)")
+        if x.get("theme") and x["theme"] not in names: raise SystemExit(f"{where}: no theme named {x['theme']!r} in site/data.js")
+        out.append(x)
+    return out
+
+
+def screens_html(ctx, all_builtin):
+    e, cards = ctx.esc, []
+    en = "" if ctx.lang == "en" else ' lang="en"'
+    for i, x in enumerate(screens(all_builtin)):
+        if x.get("code"):
+            link = ctx.url("themes") + "?code=" + urllib.parse.quote(x["code"], safe="") + "#maker"
+            theme = (f'<label class="gal-code"><span class="sr">[[Theme code]]</span><input type="text" readonly value="{e(x["code"])}" id="shot-code-{i}"></label>'
+                     f'<p class="gal-do"><button type="button" class="btn small" data-copy="shot-code-{i}">[[Copy the code]]</button> <a class="btn line small" href="{e(link)}">[[Try it in the maker]]</a></p>')
+        else:
+            t = next(t for t in all_builtin if t["n"] == x["theme"])
+            theme = (f'<p class="gal-by">[[Theme]]: {e(t["n"])} · {ctx.T(t["f"])}</p>'
+                     f'<p class="gal-do"><a class="btn line small" href="{ctx.url("themes")}?theme={slug(t)}#themes">[[See it on the Themes page]]</a></p>')
+        cards.append(f'<figure class="shot-card card" id="shot-{i}"><fg-shot name="{e(x["shot"])}" class="cut" sizes="(max-width: 760px) 100vw, 560px" alt="{e(x["title"])}">'
+                     f'<figcaption><b{en}>{e(x["title"])}</b> <span class="gal-by">[[By]] {e(x["by"])}</span>{theme}</figcaption></figure>')
+    grid = f'<div class="shots">{"".join(cards)}</div>' if cards else '<p class="pic-note">[[No screenshots yet: yours could be the first.]]</p>'
+    return f'''  <section class="gal-shots" id="screenshots" aria-labelledby="h-shots">
+    <h2 id="h-shots">[[Players' screenshots]]</h2>
+    <p class="lede">[[Interfaces players have made their own, each with the theme it wears, to copy into your game.]]</p>
+    {grid}
+    <h3>[[Share yours]]</h3>
+    <ol>
+      <li>[[Take a screenshot in the game (Print Screen). Leave out other players' names and chat.]]</li>
+      <li>[[Copy your theme's code: <code>/fgui look</code>, then Your own theme. Wearing one of the add-on's themes? Its name is enough.]]</li>
+      <li>[[Post both in <b>#screenshots</b> on Discord, with the name you want shown, and say we may put it here.]]</li>
+    </ol>
+    <p><a class="btn line" href="{{{{discord}}}}">[[Share it on Discord]]</a></p>
+  </section>'''
+
+
 def card_html(ctx, all_builtin, all_gallery):
     opts = []
     for fam in ("Glass", "Fantasy", "Celestial"):
@@ -346,7 +394,7 @@ def body(ctx):
   <p class="lede">[[Themes made by players and by us, to copy into your game. Each one is a short code: nothing is downloaded.]]</p>
   <p class="start">[[In the game: <code>/fgui look</code>, then Your own theme, and paste the code.]]</p>
   <p class="start">[[Dashboard layouts and animations for the Studio have a page of their own: <a href="/marketplace/">Studio layouts</a>.]]</p>
-  <p class="start gal-jump"><a href="#month">[[Theme of the month]]</a> · <a href="#contest">[[Theme contest]]</a> · <a href="#card">[[An image card of a theme]]</a> · <a href="#pictures">[[Pictures]]</a> · <a href="#video">[[Videos]]</a> · <a href="#join">[[Join in]]</a></p>
+  <p class="start gal-jump"><a href="#month">[[Theme of the month]]</a> · <a href="#contest">[[Theme contest]]</a> · <a href="#card">[[An image card of a theme]]</a> · <a href="#screenshots">[[Players' screenshots]]</a> · <a href="#pictures">[[Pictures]]</a> · <a href="#video">[[Videos]]</a> · <a href="#join">[[Join in]]</a></p>
 </div>
 <div class="wrap gal-wrap">
   <section class="gal-month" id="month" aria-labelledby="h-month">
@@ -362,6 +410,7 @@ def body(ctx):
 {chr(10).join(cards)}
   </div>
 {card_html(ctx, all_builtin, all_themes)}
+{screens_html(ctx, all_builtin)}
 {pictures_html(ctx)}
 {videos_html(ctx)}
 {GUIDE}

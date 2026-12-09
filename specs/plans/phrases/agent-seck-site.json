@@ -148,5 +148,12 @@
  "The route planner, in two minutes": {},
  "Undo last change, and Run setup again when you want a fresh start.": {},
  "Video guides": {},
- "What it shows": {}
+ "What it shows": {},
+ "Copy your theme's code: <code>/fgui look</code>, then Your own theme. Wearing one of the add-on's themes? Its name is enough.": {},
+ "Interfaces players have made their own, each with the theme it wears, to copy into your game.": {},
+ "Players' screenshots": {},
+ "Post both in <b>#screenshots</b> on Discord, with the name you want shown, and say we may put it here.": {},
+ "Share it on Discord": {},
+ "Take a screenshot in the game (Print Screen). Leave out other players' names and chat.": {},
+ "No screenshots yet: yours could be the first.": {}
 }

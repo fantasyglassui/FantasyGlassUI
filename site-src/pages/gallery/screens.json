@@ -1,0 +1,4 @@
+{
+ "_about": "(15.0) Players' screenshots: themed interfaces players share, each with the theme it wears. One entry per picture: shot (the picture's name in site/shots/, added as <name>.webp with -480 and -800 copies, like any screenshot), by (the name the player wants shown), title (a few words), and the theme: either code (its SUIT1! code, for a theme of their own) or theme (the English name of one of the add-on's themes, as in site/data.js). Pictures come in on Discord (#screenshots) or GitHub with the player's leave to show them here; never a picture with other players' names or chat in it. The build stops on a picture that is not there or a code that is not a theme code. Titles are shown as written (lang=en).",
+ "screens": []
+}
