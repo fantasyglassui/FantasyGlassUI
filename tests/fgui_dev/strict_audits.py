@@ -65,7 +65,7 @@ steps = [
 if args.quick:
     steps = [s for s in steps if s[0] not in LONG]
 if args.no_luacheck:
-    steps = [s for s in steps if s[1][0] != "luacheck"]
+    steps = [s for s in steps if s[1][0] != "luacheck" and s[0] not in ("health needs", "Forever API")]   # (15.0: those two ask luacheck too)
 
 results = []
 for name, cmd, limit in steps:

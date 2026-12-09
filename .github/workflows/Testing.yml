@@ -25,7 +25,9 @@ jobs:
 
   tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 240   # (15.0) the harness and both long audits take about 2.5 hours together
+    env:
+      PYTHONUTF8: "1"      # (15.0) the tests read the add-on's files as UTF-8, whatever the runner's language
     steps:
       - uses: actions/checkout@v4
 
