@@ -102,7 +102,8 @@ ns:NewModule("procAlerts", function()
         local tex = SpellTexture(id)
         if tex then Show(id, tex) end
     end))
-    ns:RegisterMovable(holder, "procAlert", "Proc alert")
+    local entry = ns:RegisterMovable(holder, "procAlert", "Proc alert")
+    if type(entry) == "table" then entry.offPage = true end        -- (15.0) a small tool: scaled from its own right-click menu in move mode
     ns:RegisterPreview(function(on, mode)
         if on and mode ~= "showcase" then Show(0, 135812, true); left = 3 end
     end)
@@ -449,7 +450,8 @@ ns:NewModule("rangeDot", function()
     end
     ns.RangeDotUpdate = Update
     ns:Every(0.2, "Range dot", Update)
-    ns:RegisterMovable(holder, "rangeDot", "Range dot")
+    local entry = ns:RegisterMovable(holder, "rangeDot", "Range dot")
+    if type(entry) == "table" then entry.offPage = true end        -- (15.0) a small tool: scaled from its own right-click menu in move mode
     ns:RegisterPreview(function(on) preview = on and true or false; Update() end)
 end)
 
