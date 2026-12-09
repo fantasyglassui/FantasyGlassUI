@@ -123,6 +123,7 @@ ns:NewModule("questSounds", function()
         if what and PlaySound and GetTime() - lastSound > 1 then
             lastSound = GetTime()
             pcall(PlaySound, what == "complete" and 619 or 618, "SFX")         -- the game's "quest completed" and "quest update" sounds (as loud as your sound effects)
+            if ns.CaptionMore then ns.CaptionMore("quest", what == "complete" and "Quest ready to hand in" or "Quest objective done") end   -- (15.0, idea 151)
         end
     end)
 end)

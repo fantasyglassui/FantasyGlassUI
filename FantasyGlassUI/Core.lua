@@ -410,6 +410,16 @@ ns.defaults = {
     tipHeader        = true,        -- (14.0) a plate in the accent behind a tooltip's first line
     largerText       = false,       -- (14.0) one switch: all the add-on's lettering at 125% (fontScaleBefore keeps your own size)
     largerTextSize   = 125,         -- (14.5) ...or at 150% or 175%
+    -- accessibility (15.0, ideas 142-155: AccessSech15.lua)
+    combatCues       = false,       -- (15.0) a sound of its own for low health, aggro and a cast to interrupt
+    bossNoteSpeak    = false,       -- (15.0) your boss note read aloud on the pull
+    starcutContrast  = false,       -- (15.0) high-contrast Starcut: the thickest rims at full strength, a firmer dark edge
+    tooltipLinger    = 0,           -- (15.0) milliseconds a tooltip's words stay after it goes (0: none)
+    readingRuler     = false,       -- (15.0) a ruler under the line you are reading in the add-on's list windows
+    dyslexiaSpacing  = false,       -- (15.0) more space between the lines of the add-on's lettering
+    captionsMore     = true,        -- (15.0) captions also for stealth, a boss's casts and quest events (with captions on)
+    motionPreset     = "FULL",      -- (15.0) every animation: FULL, GENTLE or NONE
+    questSteps       = false,       -- (15.0) a quest's text in short steps with its key words picked out
     fontScale        = 100,         -- all lettering, percent
     uiScale          = 100,         -- the whole interface, percent of the game's (or pixel-perfect) scale
     smoothBars       = true,
@@ -2197,7 +2207,7 @@ end
 
 function ns:ApplyTheme()
     ns:PreloadFonts()
-    ns.fontScale = math.max(0.7, math.min(1.75, (tonumber(ns.db.fontScale) or 100) / 100))      -- (14.5: up to 175%)
+    ns.fontScale = math.max(0.7, math.min(2, (tonumber(ns.db.fontScale) or 100) / 100))      -- (14.5: up to 175%; 15.0, idea 144: up to 200%)
     if not ns.localeLoaded then
         ns.localeLoaded = true
         ns:LoadLocale()
@@ -3233,6 +3243,8 @@ BINDING_NAME_FANTASYGLASSUI_SKILLUPS = "Skill-ups (profession window open)"
 BINDING_NAME_FANTASYGLASSUI_READ = "Read aloud (tooltip, quest or last whisper)"
 BINDING_NAME_FANTASYGLASSUI_THEMENEXT = "Next favorite theme"
 BINDING_NAME_FANTASYGLASSUI_THEMEPREV = "Previous favorite theme"
+BINDING_NAME_FANTASYGLASSUI_NAVNEXT = "Window keys: next choice"      -- (15.0, idea 147)
+BINDING_NAME_FANTASYGLASSUI_NAVPRESS = "Window keys: press the choice"
 for i = 1, 5 do ns.GameGlobal("BINDING_NAME_FANTASYGLASSUI_GEARSET" .. i, format("Gear set %d (A to Z)", i), "bindings") end
 for i = 1, 4 do ns.GameGlobal("BINDING_NAME_CLICK FantasyGlassUIConsumable" .. i .. ":LeftButton", format("Consumables bar: button %d", i), "bindings") end
 -- Binding labels are translated by Skin.lua, retaining the original English names.
@@ -3242,6 +3254,7 @@ function FantasyGlassUI_Binding(which, keystate)
     local setNumber = tonumber(tostring(which):match("^GEARSET(%d)$"))
     if setNumber then if ns.WearSetNumber then ns:WearSetNumber(setNumber) end; return end
     if which == "READ" then if ns.ReadAloud then ns:ReadAloud() end; return end
+    if which == "NAVNEXT" or which == "NAVPRESS" then if ns.OneKeyNav then ns.OneKeyNav(which == "NAVPRESS") end; return end   -- (15.0, idea 147)
     if which == "THEMENEXT" or which == "THEMEPREV" then ns:CycleFavoriteTheme(which == "THEMEPREV" and -1 or 1); return end   -- (14.0)
     if which == "OPTIONS" then ns:ToggleConfig()
     elseif which == "MOVE" then ns:ToggleMove()
@@ -3811,7 +3824,7 @@ ns.helpLines = {
     { "/fgui read", "read aloud what is under the mouse, the quest you are reading, or the last whisper (tooltip, quest, whisper)" },
     { "/fgui keys left | numpad | back", "keys for one hand: round W, A, S and D, or all on the number pad; back puts your keys as they were" },
     { "/fgui contrast", "the high-contrast theme of the family you use" },
-    { "/fgui textsize 120", "all the add-on's lettering at that size, in percent (70 to 150; \"reset\" is as it came)" },
+    { "/fgui textsize 120", "all the add-on's lettering at that size, in percent (70 to 200; \"reset\" is as it came)" },
     { "/fgui uisize 90", "the whole interface at that size, in percent of the game's (50 to 150; \"reset\" is as it came)" },
     { "/fgui backup", "the backups of your settings, made before each update, once a day and before a reset; click one to see how to put it back" },
     { "/fgui data", "what each part of the add-on keeps, roughly how big, and a tidy-up that asks before it removes anything" },
@@ -3900,7 +3913,7 @@ ns.toolCommands = {
     briefing = function() ns:ShowBriefing() end,
     recap = function(t) ns:ShowRecap(t) end,
     skillups = function() ns:ShowSkillUps() end,
-    textsize = function(t) ns:SizeCommand("fontScale", t, 70, 175) end,      -- (14.5: up to 175)
+    textsize = function(t) ns:SizeCommand("fontScale", t, 70, 200) end,      -- (14.5: up to 175; 15.0: 200)
     uisize = function(t) ns:SizeCommand("uiScale", t, 50, 150) end,
     read = function(t) ns:ReadAloud(t) end,
     access = function(t) ns:AccessCommand(t) end,

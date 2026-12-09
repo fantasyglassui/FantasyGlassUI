@@ -19,6 +19,7 @@ local groups = {
         { "ufThemeBars",    "Bars in the theme's colors" },
         { "ufLowHealth",    "Low health tint" },
         { "starcutFramesOnly", "Starcut on frames only" },
+        { "starcutContrast", "High-contrast Starcut" },     -- (15.0, idea 145)
         { "starcutMotion",  "Starcut animations" },
         { "starcutCalmFights", "No Starcut animations in fights" },        { "starcutAuras",   "Starcut buffs and debuffs" },
         { "starcutControls", "Starcut on buttons and switches" },
@@ -95,6 +96,7 @@ local groups = {
         { "groupCDsByTime", "Group cooldowns: by time left" },     -- (14.5)
         { "kickRotation",   "Interrupt rotation" },
         { "bossNotes",      "Boss notes" },
+        { "bossNoteSpeak",  "Boss notes: read aloud on the pull" },     -- (15.0, idea 143)
         { "deathRecap",     "Death recap" },
         { "wipeReview",     "Wipe review (/fgui wipe)" },     -- (14.5)
         { "buffCoverage",   "Raid frames: mark missing buffs I can give" },
@@ -221,6 +223,11 @@ local groups = {
         { "posPerScreen",   "Places kept for each screen size" },         -- (14.5)
         { "toasts",         "Notifications (loot, mail, warnings)" },
         { "captions",       "Captions for sounds" },
+        { "captionsMore",   "Captions: stealth, boss spells and quests" },     -- (15.0, idea 151)
+        { "combatCues",     "Sounds for low health, aggro and interrupts" },   -- (15.0, idea 142)
+        { "readingRuler",   "Reading ruler in long windows" },                 -- (15.0, idea 149)
+        { "dyslexiaSpacing", "More space between lines" },                     -- (15.0, idea 150)
+        { "questSteps",     "Quest text in short steps" },                     -- (15.0, idea 153)
         { "readyAlert",     "Ready check alert" },
         { "queueAlert",     "Queue alert" },
         { "bgHelper",       "Battleground helper" },
@@ -479,6 +486,13 @@ local DESC = {
     ufThemeBars   = "Health and power bars take a little of your theme's color. Red still means an enemy and blue still means mana.",
     ufLowHealth   = "A health bar takes a red wash as it runs low, stronger the lower it gets. It works in a fight too.",
     starcutOrnaments = "The engraved collar round your Starcut diamond on every theme. Off, only Fantasy themes of runes, stone or metal wear it (Celestial themes keep their constellation either way).",
+    starcutContrast = "High contrast for Starcut: the line round every cut bar at its thickest and at full strength, set well apart from the panel behind it, with a solid dark edge under it. For low vision; it goes with any theme.",     -- (15.0, idea 145)
+    captionsMore  = "With captions on, a line too for going into and out of stealth, a boss beginning a cast (and its name, where the game tells it), a quest taken, an objective done, a quest ready to hand in and a quest handed in.",     -- (15.0, idea 151)
+    combatCues    = "A sound of its own for each: a slow low double beat when your health falls below a third, three rising notes when a monster turns on you in a group (for a tank: when one slips away), and two short high ticks when your target or focus begins a cast you can interrupt. Made to be told apart by ear. Where the game hides your health in a boss fight, the low health sound stays quiet.",     -- (15.0, idea 142)
+    readingRuler  = "In the add-on's list windows, a line in your accent under the line you are reading and a soft band behind it, so your place is easy to keep. It follows the mouse and the keyboard and stays where you left it.",     -- (15.0, idea 149)
+    dyslexiaSpacing = "More space between the lines of all the add-on's lettering, which many readers with dyslexia find easier. The game cannot space out the letters themselves: for that, the Dyslexia-friendly lettering (Readable lettering, above) has wider letters.",     -- (15.0, idea 150)
+    questSteps    = "When a quest giver shows you a quest, a window beside it gives the quest in short numbered steps, with the numbers, names and places and what to do picked out in your accent. The same when you hand it in.",     -- (15.0, idea 153)
+    bossNoteSpeak = "Your boss note (and one the group's leader sent you) read aloud with the game's text-to-speech voice when the fight starts or a pull timer begins, once a minute at most.",     -- (15.0, idea 143)
     starcutFramesOnly = "Only your unit, party and raid frames and the nameplates wear the Starcut look. Buttons, bag slots, windows, tooltips and the other bars go back to their plain boxes.",
     starcutCalmFights = "While you fight, the Starcut diamonds stay still: no shine, pulse, flash or heartbeat. They come back once the fight is over.",
     starcutMotion = "Short animations on the Starcut diamonds: a shine across your target's diamond when you pick a new target, a sparkle on a new level, a pulse when a fight starts and a flash on a ready check. \"Reduce motion\" turns them off as well.",
@@ -823,6 +837,7 @@ local NO_PRESET = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildR
                     themeDetails = true, secondAccent = true, headerLift = true, modalTint = true, tipHeader = true,     -- (14.0) the Look presets' switches (Calm, Rich, Showcase)
                     glassWorldTint = true, headingCaps = true, themeRaidLock = true,     -- (14.0)
                     plateCastImportant = true,     -- (14.5: a choice to show less, never a preset's)
+                    starcutContrast = true, dyslexiaSpacing = true, combatCues = true, bossNoteSpeak = true,     -- (15.0: accessibility, your own choice)
                     bubbleTyping = true, minimapSky = true, minimapGemsRow = true, trackerZones = true, trackerCompact = true, snapWindows = true, posPerScreen = true,     -- (14.5)
                     bubbleHideRaid = true, bubbleHideCity = true, bubbleHideCombat = true,     -- (14.0 polish: hide switches; Everything never hides bubbles)
                     bubbleMotion = true, bubbleShapes = true, bubbleMood = true, bubbleThreads = true, bubbleEmoteIcons = true, bubbleOwnBar = true, bubblePortraits = true,
@@ -896,6 +911,7 @@ local NEEDS = {
     bagSecMine = "bagWindow", bagSecUpgrades = "bagWindow", bagSecSets = "bagWindow", bagSecBoE = "bagWindow",
     starcutGemsMore = "starcutMinimap",
     raidHealerMode = "raidFrames", threatCompact = "threatMeter",     -- (14.5)
+    captionsMore = "captions", bossNoteSpeak = "bossNotes", starcutContrast = "unitFrames",     -- (15.0)
     plateHealthPlate = "nameplates", plateCastImportant = "plateExtras",
     minimapGemsRow = "starcutMinimap", trackerZones = "questTracker", trackerCompact = "questTracker", bubbleTyping = "ufParty",     -- (14.5)
     minimapZoneLevels = "minimap",   -- (14.5)
@@ -1073,10 +1089,11 @@ local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRan
                   meterAuto = true, whisperInviteAll = true, minimapPlanner = true, minimapGold = true, goldAuctionPanel = true, chatButtons = true,
                   plateHealthPlate = true, plateCastImportant = true, groupCDsByTime = true, threatCompact = true, executeClass = true, pullTimerBar = true,     -- (14.5)
                   glassWorldTint = true, headingCaps = true, themeRaidLock = true,     -- (14.0)
-                  minimapSky = true, minimapGemsRow = true, trackerZones = true, trackerCompact = true, snapWindows = true, posPerScreen = true }     -- (14.5)
+                  minimapSky = true, minimapGemsRow = true, trackerZones = true, trackerCompact = true, snapWindows = true, posPerScreen = true,     -- (14.5)
+                  starcutContrast = true, captionsMore = true, combatCues = true, readingRuler = true, dyslexiaSpacing = true, questSteps = true, bossNoteSpeak = true }     -- (15.0)
 ns.featureInstant = INSTANT
 function ns:ApplyInstant()                                   -- redraw whatever those switches show
-    for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapSky", "TrackerRefresh", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "GoldAuctionApplySwitch", "ApplyChatButtons", "ApplyStarcutScope", "ApplyThemeDetails", "ApplyButtonLook", "RefreshBarExtras", "ApplyStarcutControls", "ApplyStarcutAuras", "ApplyStarcutOrnaments", "ApplyFrameBadges", "ApplyPlateMarks", "ApplyThemeLooks", "ApplyStarcutDiamonds", "ApplyAccentRoles" }) do
+    for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapSky", "TrackerRefresh", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "GoldAuctionApplySwitch", "ApplyChatButtons", "ApplyStarcutScope", "ApplyThemeDetails", "ApplyButtonLook", "RefreshBarExtras", "ApplyStarcutControls", "ApplyStarcutAuras", "ApplyStarcutOrnaments", "ApplyFrameBadges", "ApplyPlateMarks", "ApplyThemeLooks", "ApplyStarcutDiamonds", "ApplyAccentRoles", "ApplyAccessSech15" }) do
         if ns[fn] then pcall(ns[fn], ns) end
     end
 end
