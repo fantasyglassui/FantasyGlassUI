@@ -39571,6 +39571,59 @@ try("15.0 E: totem range, cooldown groups, the cast bar's latency marker", funct
         if ns.defaults[key] == nil then error("no default for " .. key) end
     end
 end)
+try("15.0 E: your fights by ability, interrupts landed and missed, the death replay, class tips", function()
+    -- your own row of the meter
+    local srcs = { { name = "A", sourceGUID = "g1" }, { name = "Me", sourceGUID = "g2" } }
+    if ns.FightOwnSource(srcs, "g2") ~= srcs[2] or ns.FightOwnSource(srcs, nil) ~= nil then error("own row by GUID") end
+    if ns.FightOwnSource({ { isLocalPlayer = true } }, nil) == nil then error("own row the game marks") end
+    if ns.FightOwnSource({ { sourceGUID = setmetatable({ __secret = true }, secretmt) } }, "g2") ~= nil then error("a hidden GUID is not yours") end
+    local l, m = ns.FightKicks(3, 2)
+    if l ~= 2 or m ~= 1 then error("two landed of three") end
+    l, m = ns.FightKicks(1, 2)
+    if m ~= 0 then error("never fewer than none missed") end
+    if ns.FightKicks(2, nil) ~= nil then error("no count from the game: nothing said") end
+    local list, sum = ns.FightAbilities({ { name = "Bolt", amount = 300 }, { name = "Hidden", amount = setmetatable({ __secret = true }, secretmt) }, { name = "Burn", amount = 100 } })
+    if #list ~= 2 or sum ~= 400 then error("abilities with plain amounts only") end
+    local log = {}
+    for i = 1, 12 do ns.FightLogAdd(log, { n = i }) end
+    if #log ~= ns.FIGHT_LOG.keep or log[1].n ~= 12 then error("the last ten, newest first") end
+    local lines = ns.FightLogLines({ { at = 0, length = 20, label = "Boar", damage = list, damageTotal = 400, kicksTried = 2, kicksLanded = 1, kicksMissed = 1 } })
+    if #lines < 5 then error("fight lines: " .. #lines) end
+    local snap = ns.db.fightLog15
+    ns.db.fightLog15 = { { at = 0, length = 20, damage = list, damageTotal = 400 } }
+    local shown = ns:ShowFightLog("")
+    ns.db.fightLog15 = snap
+    if (shown or 0) < 3 then error("the fights window") end
+    -- the death replay: your frame's steps, a hit matched to the game's own list
+    local d = { at = 100, maxHealth = 1000,
+                replay = { { kind = "Hit", amount = 200, t = 70 }, { kind = "Heal", amount = 50, t = 80 }, { kind = "Hit", amount = 900, t = 99.5 } },
+                allHits = { { amount = 900, source = "Ogre", spell = "Smash", hp = 0 }, { amount = 200, source = "Wolf", hp = 800 } } }
+    local steps = ns.DeathReplaySteps(d)
+    if #steps ~= 3 or steps[1].ago ~= 30 or steps[1].source ~= "Wolf" or steps[3].source ~= "Ogre" or steps[2].source ~= nil then error("steps and their sources") end
+    local only = ns.DeathReplaySteps({ at = 5, replay = {}, allHits = d.allHits })
+    if #only ~= 2 or only[1].source ~= "Wolf" then error("the game's list alone, oldest first") end
+    local rl = ns.DeathReplayLines(steps, 1, 1000, function() end)
+    local hp
+    for _, line in ipairs(rl) do if type(line.bar) == "number" and line.bar > 0.79 and line.bar < 0.81 then hp = true end end
+    if not hp then error("health after the step") end
+    local saved = ns.deathRecap.last
+    ns.deathRecap.last = d
+    local n = ns:ShowDeathReplay()
+    ns.deathRecap.last = saved
+    if n ~= 3 then error("the replay window") end
+    -- class tips: every class has some for every level, your level's first
+    for class in pairs(ns.CLASS_TIPS) do
+        for _, lv in ipairs({ 1, 25, 60 }) do
+            local tips = ns.ClassTipsFor(class, lv)
+            if #tips < 6 or not tips[1].here then error("tips for " .. class .. " at " .. lv) end
+        end
+    end
+    if #ns.ClassTipsFor("NOBODY", 10) ~= 0 then error("no tips for no class") end
+    if (ns:ShowClassTips("mage") or 0) < 6 then error("the class tips window") end
+    for _, key in ipairs({ "fightLog", "interruptLine" }) do
+        if ns.defaults[key] == nil then error("no default for " .. key) end
+    end
+end)
 -- (15.0) sece tests go above this line
 -- (15.0) secf tests go above this line
 -- (15.0) secg tests go above this line

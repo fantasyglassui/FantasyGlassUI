@@ -107,6 +107,8 @@ local groups = {
         { "aggroByRole",    "Aggro warning: by my role" },     -- (15.0)
         { "cdGrouped",      "Cooldown tracker: in groups" },     -- (15.0)
         { "castLatency",    "Cast bar: latency marker" },     -- (15.0)
+        { "fightLog",       "Fight log: my damage by ability (/fgui fights)" },     -- (15.0)
+        { "interruptLine",  "Fight log: my interrupts in chat" },     -- (15.0)
         { "buffCoverage",   "Raid frames: mark missing buffs I can give" },
         { "enemyCDs",       "Enemy trinket, interrupt and dispel cooldowns" },
         { "mountButtons",   "Mount and pet buttons" },
@@ -649,6 +651,8 @@ local DESC = {
     cdGrouped     = "The cooldown tracker's abilities in three groups, defensive, offensive and utility, each with its small heading. An ability's group is guessed from its description in the game; /fgui cdgroup <ability> defensive sets it yourself.",     -- (15.0)
     ufBossCompact = "Slim boss frames, without the power bar and closer together, for fights with several bosses. Takes effect after a reload.",     -- (15.0)
     castLatency   = "The end of your cast bar is shaded for as long as your latency (at least the game's spell queue window): once the fill reaches it, you can start your next cast.",     -- (15.0)
+    fightLog      = "After each fight, your own damage and healing by ability and your interrupts are kept, from the game's own damage meter, for your last ten fights: /fgui fights shows them. Needs a game client that shares its meter.",     -- (15.0)
+    interruptLine = "After a fight in which you used an interrupt, one line in chat says how many landed and how many missed.",     -- (15.0)
     aggroByRole   = "The aggro warning fits your role. Healers are warned at 80% of the tank's threat on your target and damage at 90%, before the monster turns (THREAT HIGH); a tank is warned when a target it held turns to someone else (AGGRO LOST). Off: only AGGRO, for anyone but a tank.",     -- (15.0)
     healAssign    = "The tanks you are to heal (/fgui assign <name>) wear a bar in your accent on the left of their raid frame. With nobody named, the raid's main tanks are marked. Marked between fights.",     -- (15.0)
     locAlert      = "A large icon with a countdown while you are stunned, silenced, feared or otherwise not in control. Place it in move mode.",
@@ -916,7 +920,7 @@ local NEEDS = {
     bagSecMine = "bagWindow", bagSecUpgrades = "bagWindow", bagSecSets = "bagWindow", bagSecBoE = "bagWindow",
     starcutGemsMore = "starcutMinimap",
     raidHealerMode = "raidFrames", threatCompact = "threatMeter",     -- (14.5)
-    procAlertSound = "procAlerts", aggroByRole = "aggroWarn", cdGrouped = "cooldowns", ufBossCompact = "ufBoss", castLatency = "playerCast",     -- (15.0)
+    procAlertSound = "procAlerts", aggroByRole = "aggroWarn", cdGrouped = "cooldowns", ufBossCompact = "ufBoss", castLatency = "playerCast", interruptLine = "fightLog",     -- (15.0)
     plateHealthPlate = "nameplates", plateCastImportant = "plateExtras",
     minimapGemsRow = "starcutMinimap", trackerZones = "questTracker", trackerCompact = "questTracker", bubbleTyping = "ufParty",     -- (14.5)
     minimapZoneLevels = "minimap",   -- (14.5)
