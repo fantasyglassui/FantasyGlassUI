@@ -64,6 +64,16 @@ nav.jump a:hover { border-color: var(--frost); }
 @media (max-width: 560px) { .need { padding: 18px 16px 6px; } }
 .need.new { --c: color-mix(in srgb, var(--gold) 55%, var(--line)); }
 .need li code { font-size: .88em; }
+/* (15.0) accessibility stories */
+.stories { margin-block: 36px; }
+.story-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin: 14px 0; }
+.story { padding: 16px 18px; }
+.story h3 { margin: 4px 0 6px; }
+.story p { color: var(--dim); margin: 0 0 8px; }
+.story-need { font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; }
+.story-by { font-style: italic; font-size: .92rem; }
+.story-sw { color: var(--eyebrow) !important; font-size: .85rem; font-weight: 600; margin-bottom: 2px !important; }
+.story ul { margin: 0; padding-left: 1.1em; }
 </style>
 </head>
 <body>
@@ -103,6 +113,12 @@ nav.jump a:hover { border-color: var(--frost); }
 <section class="need card" id="calm" aria-labelledby="h-calm"><h2 id="h-calm">专注与平静</h2><p class="who">让屏幕更安静。</p><ul><li><b>平静模式.</b> 一次只显示一条通知，停留十五秒，点击即可收起，消息也会停留更久。</li><li><b>提示前稍等.</b> 鼠标停留片刻才显示提示，扫过屏幕时不会一个接一个地弹出。</li><li><b>更轻量的画面.</b> 14.6 新增:<b>适合旧电脑的轻量预设</b> 一键去掉最耗资源的装饰(Starcut 动态、宝石与饰物、霜冻与闪光、流动的天空和徽记),再点一次即可恢复。</li></ul></section>
 <section class="need card" id="share" aria-labelledby="h-share"><h2 id="h-share">分享</h2><p class="who">帮朋友设置，或设置新角色时用。</p><ul><li><b>一行文字.</b> 把所有辅助功能设置变成一行文字，可以复制、保存或给别人；粘贴回来即可一次全部应用。</li><li><b>设置中的“舒适”步骤.</b> 首次设置中有视觉、听觉和平静这一步，开始游戏前就准备好。</li><li><b>新设置也包含在内.</b> 14.6 新增:该代码还包含 Larger text 的大小、设置朗读、更大的点击区域以及按住确认。</li><li><b>检查你的设置.</b> 14.6 新增:<code>/fgui access check</code> 或 <b>检查我的辅助功能设置</b> 会根据游戏和插件当前的设置(游戏的色盲模式或文字转语音、小字号等),列出可能有帮助的设置。</li></ul></section>
   </div>
+  <section class="stories" id="stories" aria-labelledby="h-stories">
+    <h2 id="h-stories">玩家是如何设置的</h2>
+    <p>按需求逐一介绍无障碍功能的实际用法。在玩家投稿之前，这里的都是我们自己写的示例，每篇都会注明。</p>
+    <div class="story-grid"><article class="story card" id="story-deaf-dungeons"><p class="story-need"><a href="#hearing">听觉</a></p><h3>静音刷副本</h3><p>为听不到游戏声音的玩家：字幕把重要的声音显示在屏幕上，首领的喊话以大气泡出现，当焦点目标开始施法时，屏幕中央会有一行文字提示。</p><p class="story-by">我们编写的示例设置</p><p class="story-sw">开关</p><ul lang="en"><li><a href="/zh/features/#k-captions">Captions for sounds</a></li><li><a href="/zh/features/#k-bubbleBossBig">Chat bubbles: big boss yells</a></li><li><a href="/zh/features/#k-focusCastAlert">Focus cast alert</a></li></ul></article><article class="story card" id="story-listen-levelling"><p class="story-need"><a href="#reading">朗读</a></p><h3>靠听觉升级</h3><p>为更愿意听而不是读小字的玩家：路线会一步一步朗读出来，附近的对话会从气泡中朗读，提醒也会用语音播报。</p><p class="story-by">我们编写的示例设置</p><p class="story-sw">开关</p><ul lang="en"><li><a href="/zh/features/#k-plannerSpeak">Read the route aloud</a></li><li><a href="/zh/features/#k-bubbleSpeak">Chat bubbles: read aloud</a></li><li><a href="/zh/features/#k-speakAlerts">Spoken alerts</a></li></ul></article><article class="story card" id="story-red-green"><p class="story-need"><a href="#seeing-color">色觉</a></p><h3>看起来一样的红与绿</h3><p>为红绿色盲玩家：选择适合其类型的色觉模式，并把强调色移到他们能分辨的色相上，让“好”与“坏”不再只靠红色对绿色来区分。</p><p class="story-by">我们编写的示例设置</p><p class="story-sw">开关</p><ul lang="en"><li><a href="/zh/features/#k-colorblindAccent">Color-blind-safe accent</a></li></ul></article><article class="story card" id="story-calm-screen"><p class="story-need"><a href="#motion">闪烁与动态</a></p><h3>保持安静的屏幕</h3><p>为被晃动的光线弄得头疼的玩家：战斗中不播放 Starcut 动画，关闭主题的轻微动态，按钮就绪时也不闪烁。</p><p class="story-by">我们编写的示例设置</p><p class="story-sw">开关</p><ul lang="en"><li><a href="/zh/features/#k-starcutCalmFights">No Starcut animations in fights</a></li><li><a href="/zh/features/#k-themeMotion">Gentle motion in the theme</a></li><li><a href="/zh/features/#k-barReadyFlash">Action buttons: ready flash</a></li></ul></article></div>
+    <p>你是怎么使用它们的？请用几句话告诉我们，发到 <a href="https://discord.gg/qeSMwQWyPR">Discord</a> 或 <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a>，附上你想显示的名字，并说明我们可以放在这里。你的经历能帮下一位玩家找到他需要的功能。</p>
+  </section>
   <section class="honest" aria-labelledby="h-honest">
     <h2 id="h-honest">（暂时）做不到的事</h2>
     <p>它不是屏幕阅读器：朗读涵盖对话、任务、书籍、提示、密语和游戏主要窗口的按钮，但不是每个窗口的每个部分。 金币窗口还没有自己的快捷键，也不会朗读。 两种易读字体只含西欧字母。朗读使用你的电脑提供给游戏的语音。 欢迎到 <a href="https://discord.gg/qeSMwQWyPR">Discord</a> 提出想法和问题。</p>
@@ -125,6 +141,11 @@ nav.jump a:hover { border-color: var(--frost); }
         <li><a href="/zh/marketplace/">工作室布局</a></li>
         <li><a href="/zh/translate/">协助翻译</a></li>
         <li><a href="/zh/known-issues/">已知问题</a></li>
+        <li><a href="/zh/tour/">功能导览</a></li>
+        <li><a href="/zh/beta/">测试员</a></li>
+        <li><a href="/zh/settings-builder/">设置生成器</a></li>
+        <li><a href="/zh/plugin-api/">插件 API</a></li>
+        <li><a href="/zh/guides-gallery/">指南画廊</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>

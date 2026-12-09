@@ -72,6 +72,11 @@
 /* (14.5) new since the last release: a tag on the phrase, and a note under the search */
 .tr-new { display: inline-block; font: 700 .72rem/1 var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 3px 6px; margin-right: 6px; border: 1px solid var(--gold); color: var(--gold); vertical-align: 1px; }
 .tr-new-note { color: var(--dim); font-size: .95rem; margin: 0 0 8px; }
+/* (15.0) Reads badly: lines marked as you read, sent in one note */
+.tr-mark { font: inherit; font-size: .92rem; margin-left: 10px; padding: 2px 8px; background: none; color: var(--dim); border: 1px solid var(--edge); cursor: pointer; }
+.tr-mark[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
+.tr-marks { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 10px 14px; margin: 8px 0; }
+.tr-marks[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -100,11 +105,12 @@
 <div class="wrap narrow tr">
   <table class="tr-sum">
     <thead><tr><th scope="col">Idioma</th><th scope="col">Frases</th><th scope="col">Aún en inglés</th><th scope="col">Novedades desde 14.0.3</th><th scope="col"><span class="sr">Revisar</span></th></tr></thead>
-    <tbody><tr><th scope="row"><span lang="de">Deutsch</span></th><td>6144</td><td>14</td><td>816</td><td><button type="button" class="btn line small" data-lang="de">Revisar</button></td></tr><tr><th scope="row"><span lang="fr">Français</span></th><td>6144</td><td>16</td><td>816</td><td><button type="button" class="btn line small" data-lang="fr">Revisar</button></td></tr><tr><th scope="row"><span lang="es">Español</span></th><td>6144</td><td>16</td><td>816</td><td><button type="button" class="btn line small" data-lang="es">Revisar</button></td></tr><tr><th scope="row"><span lang="ru">Русский</span></th><td>6144</td><td>5</td><td>816</td><td><button type="button" class="btn line small" data-lang="ru">Revisar</button></td></tr><tr><th scope="row"><span lang="pt">Português</span></th><td>6144</td><td>18</td><td>816</td><td><button type="button" class="btn line small" data-lang="pt">Revisar</button></td></tr><tr><th scope="row"><span lang="it">Italiano</span></th><td>6144</td><td>18</td><td>816</td><td><button type="button" class="btn line small" data-lang="it">Revisar</button></td></tr><tr><th scope="row"><span lang="ko">한국어</span></th><td>6144</td><td>5</td><td>816</td><td><button type="button" class="btn line small" data-lang="ko">Revisar</button></td></tr><tr><th scope="row"><span lang="zh">中文</span></th><td>6144</td><td>2</td><td>816</td><td><button type="button" class="btn line small" data-lang="zh">Revisar</button></td></tr></tbody>
+    <tbody><tr><th scope="row"><span lang="de">Deutsch</span></th><td>7358</td><td>16</td><td>2030</td><td><button type="button" class="btn line small" data-lang="de">Revisar</button></td></tr><tr><th scope="row"><span lang="fr">Français</span></th><td>7358</td><td>20</td><td>2030</td><td><button type="button" class="btn line small" data-lang="fr">Revisar</button></td></tr><tr><th scope="row"><span lang="es">Español</span></th><td>7358</td><td>20</td><td>2030</td><td><button type="button" class="btn line small" data-lang="es">Revisar</button></td></tr><tr><th scope="row"><span lang="ru">Русский</span></th><td>7358</td><td>7</td><td>2030</td><td><button type="button" class="btn line small" data-lang="ru">Revisar</button></td></tr><tr><th scope="row"><span lang="pt">Português</span></th><td>7358</td><td>23</td><td>2030</td><td><button type="button" class="btn line small" data-lang="pt">Revisar</button></td></tr><tr><th scope="row"><span lang="it">Italiano</span></th><td>7358</td><td>23</td><td>2030</td><td><button type="button" class="btn line small" data-lang="it">Revisar</button></td></tr><tr><th scope="row"><span lang="ko">한국어</span></th><td>7358</td><td>7</td><td>2030</td><td><button type="button" class="btn line small" data-lang="ko">Revisar</button></td></tr><tr><th scope="row"><span lang="zh">中文</span></th><td>7358</td><td>4</td><td>2030</td><td><button type="button" class="btn line small" data-lang="zh">Revisar</button></td></tr></tbody>
   </table>
   <section id="look" aria-labelledby="h-look">
     <h2 id="h-look">Buscar una frase</h2>
     <div class="tr-tools">
+      <label>Textos de <select id="tr-src"><option value="addon" selected>El addon</option><option value="site">Este sitio web</option></select></label>
       <label>Idioma <select id="tr-lang"><option value="de">Deutsch</option><option value="fr">Français</option><option value="es" selected>Español</option><option value="ru">Русский</option><option value="pt">Português</option><option value="it">Italiano</option><option value="ko">한국어</option><option value="zh">中文</option></select></label>
       <label class="grow">Buscar <input type="search" id="tr-q" autocomplete="off"></label>
       <label class="tick"><input type="checkbox" id="tr-same"> Solo las que siguen en inglés</label>
@@ -112,12 +118,17 @@
     </div>
     <p class="tr-new-note">Novedades desde 14.0.3: frases añadidas al addon, o redactadas de otra forma, desde esa versión. Son las que menos se han revisado, así que son un buen punto de partida.</p>
     <p id="tr-count" class="tr-count" role="status"></p>
+    <div id="tr-marks" class="tr-marks card" hidden><span id="tr-marks-count" role="status"></span>
+      <a id="tr-marks-send" class="btn small" href="#" rel="noopener">Enviar las líneas marcadas</a>
+      <button type="button" class="btn line small" id="tr-marks-clear">Borrar las marcas</button></div>
     <ol id="tr-list" class="tr-list"></ol>
     <p><button type="button" class="btn line small" id="tr-more" hidden>Mostrar más</button></p>
   </section>
   <section class="tr-how" aria-labelledby="h-how">
     <h2 id="h-how">Enviar una corrección</h2>
+    <p>Las palabras del sitio web también están aquí: elige Este sitio web en Textos de. Una corrección para ellas sigue el mismo camino.</p>
     <p>Cada frase tiene un enlace «Sugerir una corrección» que abre una nota en GitHub con el inglés y la traducción actual ya rellenados: escribe la mejor debajo. ¿No tienes cuenta? Publícala en <a href="https://discord.gg/qeSMwQWyPR">Discord</a>.</p>
+    <p>¿Lo estás repasando? Pulsa «Se lee mal» en cada línea que suene rara y luego envíalas todas en una nota. Las marcas se quedan en este navegador hasta que las envíes o las borres.</p>
     <p>Conserva cualquier %s o %d en una frase: ahí va un número o un nombre. Las correcciones entran en la próxima versión, con agradecimiento en el registro de cambios.</p>
   </section>
 </div>
@@ -138,6 +149,11 @@
         <li><a href="/es/marketplace/">Diseños del Estudio</a></li>
         <li><a href="/es/translate/">Ayuda con las traducciones</a></li>
         <li><a href="/es/known-issues/">Problemas conocidos</a></li>
+        <li><a href="/es/tour/">Recorrido por las funciones</a></li>
+        <li><a href="/es/beta/">Probadores de la beta</a></li>
+        <li><a href="/es/settings-builder/">Generador de ajustes</a></li>
+        <li><a href="/es/plugin-api/">API de plugins</a></li>
+        <li><a href="/es/guides-gallery/">Galería de guías</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>
@@ -152,6 +168,6 @@
   </div>
 </footer>
 <script src="/assets/site.js?v=2dd8abee61" defer></script>
-<script src="/assets/translate.js?v=5cb38cc31a" defer></script>
+<script src="/assets/translate.js?v=db1776a371" defer></script>
 </body>
 </html>

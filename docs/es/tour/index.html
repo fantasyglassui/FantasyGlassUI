@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="es" data-lang="es" data-page="tour">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recorrido por las funciones · Fantasy Glass UI</title>
+<meta name="description" content="Las ventanas principales de Fantasy Glass UI, tal como son en el juego, con puntos numerados para hacer clic y leer qué hace cada parte.">
+<link rel="canonical" href="https://fantasyglassui.com/es/tour/">
+<link rel="alternate" hreflang="en" href="https://fantasyglassui.com/tour/">
+<link rel="alternate" hreflang="de" href="https://fantasyglassui.com/de/tour/">
+<link rel="alternate" hreflang="fr" href="https://fantasyglassui.com/fr/tour/">
+<link rel="alternate" hreflang="es" href="https://fantasyglassui.com/es/tour/">
+<link rel="alternate" hreflang="ru" href="https://fantasyglassui.com/ru/tour/">
+<link rel="alternate" hreflang="pt" href="https://fantasyglassui.com/pt/tour/">
+<link rel="alternate" hreflang="it" href="https://fantasyglassui.com/it/tour/">
+<link rel="alternate" hreflang="ko" href="https://fantasyglassui.com/ko/tour/">
+<link rel="alternate" hreflang="zh-Hans" href="https://fantasyglassui.com/zh/tour/">
+<link rel="alternate" hreflang="x-default" href="https://fantasyglassui.com/tour/">
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Fantasy Glass UI releases" href="/feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fantasy Glass UI">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:title" content="Recorrido por las funciones · Fantasy Glass UI">
+<meta property="og:description" content="Las ventanas principales de Fantasy Glass UI, tal como son en el juego, con puntos numerados para hacer clic y leer qué hace cada parte.">
+<meta property="og:url" content="https://fantasyglassui.com/es/tour/">
+<meta property="og:image" content="https://fantasyglassui.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fantasy Glass UI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Recorrido por las funciones · Fantasy Glass UI">
+<meta name="twitter:description" content="Las ventanas principales de Fantasy Glass UI, tal como son en el juego, con puntos numerados para hacer clic y leer qué hace cada parte.">
+<meta name="twitter:image" content="https://fantasyglassui.com/og.jpg">
+<meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="es",page="tour/",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
+<link rel="preload" href="/fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=9495293704">
+<style>
+/* (15.0) The feature tour: the picture with its numbered spots, and the words beside it (under it on a phone). */
+.tour { padding-block: 4px 48px; }
+.tour-tabs { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; padding: 0; }
+.tour-tabs a { text-decoration: none; }
+.tour-tabs a[aria-current="step"] { background: var(--gold); color: var(--on-gold); }
+.tour-n { display: inline-grid; place-items: center; min-width: 1.5em; height: 1.5em; font-weight: 700; font-size: .85em; border-radius: 50%; border: 1px solid currentColor; }
+.tour-step { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 28px; align-items: start; padding-block: 12px 36px; border-bottom: 1px solid var(--rule); }
+.tour-one .tour-step { border-bottom: 0; }
+.tour-step[hidden] { display: none; }
+.tour-fig { position: relative; margin: 0; background: var(--shot); }
+.tour-fig img { display: block; width: 100%; height: auto; }
+.tour-pin { position: absolute; transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%; border: 2px solid #14110a; background: #f0c66b; color: #14110a; font: 700 .9rem/1 var(--body); cursor: pointer; box-shadow: 0 0 0 3px rgba(240, 198, 107, .35), 0 2px 8px rgba(0, 0, 0, .6); padding: 0; }
+.tour-pin.lit { background: #ffffff; box-shadow: 0 0 0 4px #f0c66b, 0 2px 10px rgba(0, 0, 0, .7); }
+.tour-pin:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+.tour-text h2 { margin: 4px 0 8px; }
+.tour-text .lede { color: var(--dim); }
+.tour-open { color: var(--dim); }
+.tour-open .eyebrow { display: block; margin-bottom: 2px; }
+.tour-spots { list-style: none; margin: 16px 0; padding: 0; display: grid; gap: 6px; }
+.tour-spots li { border: 1px solid var(--line); padding: 8px 12px; }
+.tour-spots li.lit { border-color: var(--gold); }
+.tour-spots p { margin: 4px 0 0; color: var(--dim); }
+.tour-one .tour-spots li:not(.lit) p { display: none; }
+.tour-item { all: unset; cursor: pointer; display: flex; gap: 8px; align-items: center; width: 100%; }
+.tour-item:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.tour-nav { display: flex; gap: 10px; }
+.tour-end { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; color: var(--dim); }
+@media (max-width: 900px) { .tour-step { grid-template-columns: minmax(0, 1fr); gap: 16px; } .tour-pin { width: 24px; height: 24px; font-size: .78rem; } }
+.tour-fig.tall { max-width: 460px; margin-inline: auto; }
+.tour-tabs { scroll-margin-top: 80px; }
+.tour-nav [hidden] { display: none; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/es/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
+    <nav class="site-nav" id="site-nav" aria-label="Páginas">
+      <ul><li><a href="/es/">Inicio</a></li><li><a href="/es/features/">Funciones</a></li><li><a href="/es/themes/">Temas</a></li><li><a href="/es/guide-and-gold/">Guía y oro</a></li><li><a href="/es/get-started/">Empezar</a></li><li><a href="/es/changelog/">Historial</a></li><li><a href="/es/roadmap/">Hoja de ruta</a></li><li><a href="/es/map/">Mapa del mundo</a></li></ul>
+      <div class="head-tools">
+        <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">Idioma</span><select id="lang"><option value="/tour/" data-code="en" lang="en">English</option><option value="/de/tour/" data-code="de" lang="de">Deutsch</option><option value="/fr/tour/" data-code="fr" lang="fr">Français</option><option value="/es/tour/" data-code="es" lang="es" selected>Español</option><option value="/ru/tour/" data-code="ru" lang="ru">Русский</option><option value="/pt/tour/" data-code="pt" lang="pt">Português</option><option value="/it/tour/" data-code="it" lang="it">Italiano</option><option value="/ko/tour/" data-code="ko" lang="ko">한국어</option><option value="/zh/tour/" data-code="zh" lang="zh-Hans">中文</option></select></label>
+        <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="Modo oscuro"><span class="sr-only">Modo oscuro</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+    </nav>
+    <a class="btn small head-dl" href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">Descargar</a>
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="sr-only">Menú</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="chip wearing" id="unwear" type="button" hidden>Llevas <b id="wearname"></b>: volver a los colores del sitio</button>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<!-- The feature tour (15.0). pages/tour/body.py, tour.json and script.js; see site-src/PAGES.md. -->
+<div class="wrap page-head">
+  <span class="eyebrow">Un vistazo</span>
+  <h1>Recorrido por las funciones</h1>
+  <p class="lede">Las ventanas principales del addon, tal como son en el juego. Haz clic en un número de una imagen para leer qué hace esa parte.</p>
+</div>
+<div class="wrap tour">
+  <nav aria-label="Pasos del recorrido"><ol class="tour-tabs"><li><a class="chip" href="#screen" data-step="screen"><span class="tour-n">1</span> Toda tu pantalla</a></li><li><a class="chip" href="#options" data-step="options"><span class="tour-n">2</span> La ventana de opciones</a></li><li><a class="chip" href="#bags" data-step="bags"><span class="tour-n">3</span> Bolsas</a></li><li><a class="chip" href="#planner" data-step="planner"><span class="tour-n">4</span> Planificador de rutas</a></li><li><a class="chip" href="#gold" data-step="gold"><span class="tour-n">5</span> Formas de ganar oro</a></li><li><a class="chip" href="#map" data-step="map"><span class="tour-n">6</span> Mapa y ruta</a></li></ol></nav>
+  <section class="tour-step" id="screen" aria-labelledby="h-screen" data-step="screen">
+    <div class="tour-pic">
+      <figure class="tour-fig cut"><img src="/shots/celestial-screen.webp" srcset="/shots/celestial-screen-480.webp 480w, /shots/celestial-screen-800.webp 800w, /shots/celestial-screen-1600.webp 1600w, /shots/celestial-screen.webp 2400w" sizes="(max-width: 900px) 100vw, 740px" width="2400" height="955" alt="Una pantalla entera con un tema Celeste: grupo, jugador y objetivo, barra de lanzamiento, barras de acción y el minimapa." loading="lazy" decoding="async"><button type="button" class="tour-pin" style="left:12%;top:33%" data-spot="1" aria-label="1. Marcos de grupo">1</button><button type="button" class="tour-pin" style="left:40%;top:63%" data-spot="2" aria-label="2. Tu marco">2</button><button type="button" class="tour-pin" style="left:61%;top:63%" data-spot="3" aria-label="3. Tu objetivo">3</button><button type="button" class="tour-pin" style="left:48%;top:93%" data-spot="4" aria-label="4. Barras de acción">4</button><button type="button" class="tour-pin" style="left:96%;top:12%" data-spot="5" aria-label="5. Minimapa">5</button></figure>
+    </div>
+    <div class="tour-text">
+      <p class="eyebrow">Paso 1 de 6</p>
+      <h2 id="h-screen">Toda tu pantalla</h2>
+      <p class="lede">Cada marco, barra y ventana con un mismo aspecto. Aquí, un tema Celeste.</p>
+      <p class="tour-open"><span class="eyebrow">En el juego</span> Elige un tema en <code>/fgui</code>, Aspecto y temas, o escribe <code>/fgui theme</code>.</p>
+      <ol class="tour-spots"><li data-spot="1"><button type="button" class="tour-item" data-spot="1"><span class="tour-n">1</span> <b>Marcos de grupo</b></button><p>Tu grupo, con salud, energía y los perjuicios que importan. Apágalos para usar los del juego.</p></li><li data-spot="2"><button type="button" class="tour-item" data-spot="2"><span class="tour-n">2</span> <b>Tu marco</b></button><p>Salud y energía, talladas como una gema cuando Starcut está encendido.</p></li><li data-spot="3"><button type="button" class="tour-item" data-spot="3"><span class="tour-n">3</span> <b>Tu objetivo</b></button><p>Su salud, su lanzamiento y sus auras al lado.</p></li><li data-spot="4"><button type="button" class="tour-item" data-spot="4"><span class="tour-n">4</span> <b>Barras de acción</b></button><p>Las barras del juego con tu tema, con números de enfriamiento y texto de teclas.</p></li><li data-spot="5"><button type="button" class="tour-item" data-spot="5"><span class="tour-n">5</span> <b>Minimapa</b></button><p>Cuadrado, redondo o tallado, con sus botones agrupados.</p></li></ol>
+      <p class="tour-nav"><a class="btn line small tour-back" href="#" hidden>Atrás</a> <a class="btn small tour-next" href="#options">Lo siguiente</a></p>
+    </div>
+  </section>
+  <section class="tour-step" id="options" aria-labelledby="h-options" data-step="options">
+    <div class="tour-pic">
+      <figure class="tour-fig cut"><img src="/shots/glass-settings.webp" srcset="/shots/glass-settings-480.webp 480w, /shots/glass-settings-800.webp 800w, /shots/glass-settings.webp 1070w" sizes="(max-width: 900px) 100vw, 740px" width="1070" height="730" alt="La ventana de opciones en un tema Cristal: las secciones a la izquierda y cada tema como un mosaico." loading="lazy" decoding="async"><button type="button" class="tour-pin" style="left:14%;top:13%" data-spot="1" aria-label="1. Buscar en todas las opciones">1</button><button type="button" class="tour-pin" style="left:15%;top:50%" data-spot="2" aria-label="2. Secciones">2</button><button type="button" class="tour-pin" style="left:55%;top:30%" data-spot="3" aria-label="3. Los temas como mosaicos">3</button><button type="button" class="tour-pin" style="left:73%;top:6%" data-spot="4" aria-label="4. Simple o todas las opciones">4</button><button type="button" class="tour-pin" style="left:14%;top:93%" data-spot="5" aria-label="5. Repetir la configuración">5</button><button type="button" class="tour-pin" style="left:76%;top:93%" data-spot="6" aria-label="6. Deshacer el último cambio">6</button></figure>
+    </div>
+    <div class="tour-text">
+      <p class="eyebrow">Paso 2 de 6</p>
+      <h2 id="h-options">La ventana de opciones</h2>
+      <p class="lede">Todos los interruptores en una sola ventana, en secciones, con una búsqueda en todos.</p>
+      <p class="tour-open"><span class="eyebrow">En el juego</span> Escribe <code>/fgui</code> o haz clic en el botón del minimapa.</p>
+      <ol class="tour-spots"><li data-spot="1"><button type="button" class="tour-item" data-spot="1"><span class="tour-n">1</span> <b>Buscar en todas las opciones</b></button><p>Escribe una palabra y se muestran todos los interruptores que la tengan, en cualquier sección.</p></li><li data-spot="2"><button type="button" class="tour-item" data-spot="2"><span class="tour-n">2</span> <b>Secciones</b></button><p>Aspecto y temas, marcos, combate, bolsas, misiones, chat y más. Los números dicen cuántos de cada uno están activados.</p></li><li data-spot="3"><button type="button" class="tour-item" data-spot="3"><span class="tour-n">3</span> <b>Los temas como mosaicos</b></button><p>Haz clic en un mosaico y toda la pantalla lo sigue al instante.</p></li><li data-spot="4"><button type="button" class="tour-item" data-spot="4"><span class="tour-n">4</span> <b>Simple o todas las opciones</b></button><p>Simple muestra las opciones que busca la mayoría de los jugadores. La búsqueda sigue encontrándolas todas.</p></li><li data-spot="5"><button type="button" class="tour-item" data-spot="5"><span class="tour-n">5</span> <b>Repetir la configuración</b></button><p>La configuración del primer inicio de sesión otra vez: rol, tema, disposición e idioma.</p></li><li data-spot="6"><button type="button" class="tour-item" data-spot="6"><span class="tour-n">6</span> <b>Deshacer el último cambio</b></button><p>¿Tocaste un interruptor sin querer? Un clic lo devuelve.</p></li></ol>
+      <p class="tour-nav"><a class="btn line small tour-back" href="#screen">Atrás</a> <a class="btn small tour-next" href="#bags">Lo siguiente</a></p>
+    </div>
+  </section>
+  <section class="tour-step" id="bags" aria-labelledby="h-bags" data-step="bags">
+    <div class="tour-pic">
+      <figure class="tour-fig cut tall"><img src="/shots/glass-bags.webp" srcset="/shots/glass-bags-480.webp 480w, /shots/glass-bags.webp 540w" sizes="(max-width: 900px) 100vw, 740px" width="540" height="700" alt="La ventana de bolsas en un tema Cristal, con su búsqueda, sus botones y los objetos." loading="lazy" decoding="async"><button type="button" class="tour-pin" style="left:22%;top:10%" data-spot="1" aria-label="1. Buscar">1</button><button type="button" class="tour-pin" style="left:62%;top:6%" data-spot="2" aria-label="2. Cuadrícula o secciones">2</button><button type="button" class="tour-pin" style="left:78%;top:6%" data-spot="3" aria-label="3. Ordenar">3</button><button type="button" class="tour-pin" style="left:66%;top:10%" data-spot="4" aria-label="4. Banco, hermandad y otros personajes">4</button><button type="button" class="tour-pin" style="left:83%;top:10%" data-spot="5" aria-label="5. Equipar lo mejor">5</button><button type="button" class="tour-pin" style="left:22%;top:67%" data-spot="6" aria-label="6. Tu oro">6</button></figure>
+    </div>
+    <div class="tour-text">
+      <p class="eyebrow">Paso 3 de 6</p>
+      <h2 id="h-bags">Bolsas</h2>
+      <p class="lede">Todas tus bolsas en una sola ventana, con búsqueda, orden y las bolsas de tus otros personajes.</p>
+      <p class="tour-open"><span class="eyebrow">En el juego</span> Pulsa <b>B</b> o abre cualquier bolsa.</p>
+      <ol class="tour-spots"><li data-spot="1"><button type="button" class="tour-item" data-spot="1"><span class="tour-n">1</span> <b>Buscar</b></button><p>Escribe parte de un nombre y solo lo que coincide queda iluminado.</p></li><li data-spot="2"><button type="button" class="tour-item" data-spot="2"><span class="tour-n">2</span> <b>Cuadrícula o secciones</b></button><p>Una sola cuadrícula, o secciones ordenadas según reglas de bolsas que puedes cambiar.</p></li><li data-spot="3"><button type="button" class="tour-item" data-spot="3"><span class="tour-n">3</span> <b>Ordenar</b></button><p>Lo pone todo en orden con un clic.</p></li><li data-spot="4"><button type="button" class="tour-item" data-spot="4"><span class="tour-n">4</span> <b>Banco, hermandad y otros personajes</b></button><p>Lo que hay en tu banco, en el banco de hermandad y en las bolsas de tus otros personajes, sin ir hasta allí.</p></li><li data-spot="5"><button type="button" class="tour-item" data-spot="5"><span class="tour-n">5</span> <b>Equipar lo mejor</b></button><p>Equipa cada mejora de tus bolsas, por nivel de objeto, y solo el equipo que ya está ligado a ti.</p></li><li data-spot="6"><button type="button" class="tour-item" data-spot="6"><span class="tour-n">6</span> <b>Tu oro</b></button><p>Tu oro, plata y cobre en la parte de abajo de la ventana.</p></li></ol>
+      <p class="tour-nav"><a class="btn line small tour-back" href="#options">Atrás</a> <a class="btn small tour-next" href="#planner">Lo siguiente</a></p>
+    </div>
+  </section>
+  <section class="tour-step" id="planner" aria-labelledby="h-planner" data-step="planner">
+    <div class="tour-pic">
+      <figure class="tour-fig cut"><img src="/shots/route-planner.webp" srcset="/shots/route-planner-480.webp 480w, /shots/route-planner-800.webp 800w, /shots/route-planner-1600.webp 1600w, /shots/route-planner.webp 1920w" sizes="(max-width: 900px) 100vw, 740px" width="1920" height="1080" alt="La ventana del planificador de rutas, con sus botones y las opciones para la ruta." loading="lazy" decoding="async"><button type="button" class="tour-pin" style="left:22%;top:38%" data-spot="1" aria-label="1. Planificar mi ruta">1</button><button type="button" class="tour-pin" style="left:36%;top:38%" data-spot="2" aria-label="2. Formas de ganar oro">2</button><button type="button" class="tour-pin" style="left:46%;top:19%" data-spot="3" aria-label="3. Cómo funciona el planificador">3</button><button type="button" class="tour-pin" style="left:28%;top:46%" data-spot="4" aria-label="4. Misiones de grupo">4</button><button type="button" class="tour-pin" style="left:51%;top:66%" data-spot="5" aria-label="5. Lo que incluye la ruta">5</button></figure>
+    </div>
+    <div class="tour-text">
+      <p class="eyebrow">Paso 4 de 6</p>
+      <h2 id="h-planner">Planificador de rutas</h2>
+      <p class="lede">Planifica una ruta desde donde estás, misión a misión, con vuelos, barcos y tu piedra de hogar.</p>
+      <p class="tour-open"><span class="eyebrow">En el juego</span> Escribe <code>/fgui plan</code>.</p>
+      <ol class="tour-spots"><li data-spot="1"><button type="button" class="tour-item" data-spot="1"><span class="tour-n">1</span> <b>Planificar mi ruta</b></button><p>Calcula la ruta desde donde estás ahora y muestra el primer paso.</p></li><li data-spot="2"><button type="button" class="tour-item" data-spot="2"><span class="tour-n">2</span> <b>Formas de ganar oro</b></button><p>Abre el asesor de oro junto al planificador.</p></li><li data-spot="3"><button type="button" class="tour-item" data-spot="3"><span class="tour-n">3</span> <b>Cómo funciona el planificador</b></button><p>Una guía corta del planificador, en el juego.</p></li><li data-spot="4"><button type="button" class="tour-item" data-spot="4"><span class="tour-n">4</span> <b>Misiones de grupo</b></button><p>En solitario solo planifica misiones que puedes hacer solo; Todo incluye también las de grupo.</p></li><li data-spot="5"><button type="button" class="tour-item" data-spot="5"><span class="tour-n">5</span> <b>Lo que incluye la ruta</b></button><p>Misiones de clase a tiempo, mazmorras cuando pagan mejor, élites que tu clase ha hecho en solitario: cada cosa, un interruptor.</p></li></ol>
+      <p class="tour-nav"><a class="btn line small tour-back" href="#bags">Atrás</a> <a class="btn small tour-next" href="#gold">Lo siguiente</a></p>
+    </div>
+  </section>
+  <section class="tour-step" id="gold" aria-labelledby="h-gold" data-step="gold">
+    <div class="tour-pic">
+      <figure class="tour-fig cut"><img src="/shots/glass-gold.webp" srcset="/shots/glass-gold-480.webp 480w, /shots/glass-gold-800.webp 800w, /shots/glass-gold-1600.webp 1600w, /shots/glass-gold.webp 1920w" sizes="(max-width: 900px) 100vw, 740px" width="1920" height="1080" alt="La ventana Formas de ganar oro: la ponderación, una meta y la lista de formas, con las bolsas al lado." loading="lazy" decoding="async"><button type="button" class="tour-pin" style="left:26%;top:25%" data-spot="1" aria-label="1. Dinero fácil">1</button><button type="button" class="tour-pin" style="left:45%;top:25%" data-spot="2" aria-label="2. Oro, facilidad y seguridad">2</button><button type="button" class="tour-pin" style="left:30%;top:30%" data-spot="3" aria-label="3. Ahorrar para">3</button><button type="button" class="tour-pin" style="left:40%;top:48%" data-spot="4" aria-label="4. Las formas, ordenadas">4</button><button type="button" class="tour-pin" style="left:55%;top:41%" data-spot="5" aria-label="5. Ir">5</button></figure>
+    </div>
+    <div class="tour-text">
+      <p class="eyebrow">Paso 5 de 6</p>
+      <h2 id="h-gold">Formas de ganar oro</h2>
+      <p class="lede">Formas de ganar oro farmeando, recolectando, fabricando y vendiendo, ordenadas para ti.</p>
+      <p class="tour-open"><span class="eyebrow">En el juego</span> Escribe <code>/fgui gold</code>.</p>
+      <ol class="tour-spots"><li data-spot="1"><button type="button" class="tour-item" data-spot="1"><span class="tour-n">1</span> <b>Dinero fácil</b></button><p>Ponderaciones ya hechas: más oro, dinero fácil o seguro.</p></li><li data-spot="2"><button type="button" class="tour-item" data-spot="2"><span class="tour-n">2</span> <b>Oro, facilidad y seguridad</b></button><p>Desliza cada control para ordenar las formas como quieras.</p></li><li data-spot="3"><button type="button" class="tour-item" data-spot="3"><span class="tour-n">3</span> <b>Ahorrar para</b></button><p>Escribe una meta, como equitación, y cada forma dice cuánto tarda en llegar a ella.</p></li><li data-spot="4"><button type="button" class="tour-item" data-spot="4"><span class="tour-n">4</span> <b>Las formas, ordenadas</b></button><p>Cada línea dice si su cifra es una estimación a partir de precios o algo que mediste.</p></li><li data-spot="5"><button type="button" class="tour-item" data-spot="5"><span class="tour-n">5</span> <b>Ir</b></button><p>Te lleva allí con el planificador de rutas, o lista los pasos de esa forma.</p></li></ol>
+      <p class="tour-nav"><a class="btn line small tour-back" href="#planner">Atrás</a> <a class="btn small tour-next" href="#map">Lo siguiente</a></p>
+    </div>
+  </section>
+  <section class="tour-step" id="map" aria-labelledby="h-map" data-step="map">
+    <div class="tour-pic">
+      <figure class="tour-fig cut"><img src="/shots/celestial-map.webp" srcset="/shots/celestial-map-480.webp 480w, /shots/celestial-map-800.webp 800w, /shots/celestial-map-1600.webp 1600w, /shots/celestial-map.webp 1920w" sizes="(max-width: 900px) 100vw, 740px" width="1920" height="1080" alt="El mapa del mundo junto al planificador de rutas, con un tema Celeste." loading="lazy" decoding="async"><button type="button" class="tour-pin" style="left:58%;top:30%" data-spot="1" aria-label="1. El mapa con tu tema">1</button><button type="button" class="tour-pin" style="left:20%;top:25%" data-spot="2" aria-label="2. El planificador al lado">2</button><button type="button" class="tour-pin" style="left:82%;top:20%" data-spot="3" aria-label="3. Tus misiones">3</button></figure>
+    </div>
+    <div class="tour-text">
+      <p class="eyebrow">Paso 6 de 6</p>
+      <h2 id="h-map">Mapa y ruta</h2>
+      <p class="lede">El planificador y el mapa uno al lado del otro, para ver dónde está el siguiente paso.</p>
+      <p class="tour-open"><span class="eyebrow">En el juego</span> Pulsa <b>M</b> para el mapa y escribe <code>/fgui plan</code> para el planificador.</p>
+      <ol class="tour-spots"><li data-spot="1"><button type="button" class="tour-item" data-spot="1"><span class="tour-n">1</span> <b>El mapa con tu tema</b></button><p>El mapa del mundo del juego, enmarcado con el mismo aspecto que todo lo demás.</p></li><li data-spot="2"><button type="button" class="tour-item" data-spot="2"><span class="tour-n">2</span> <b>El planificador al lado</b></button><p>El paso de tu ruta y sus opciones siguen abiertos mientras miras el mapa.</p></li><li data-spot="3"><button type="button" class="tour-item" data-spot="3"><span class="tour-n">3</span> <b>Tus misiones</b></button><p>Las misiones que tienes, listadas junto al mapa.</p></li></ol>
+      <p class="tour-nav"><a class="btn line small tour-back" href="#gold">Atrás</a> <a class="btn small tour-next" href="#" hidden>Lo siguiente</a></p>
+    </div>
+  </section>
+  <p class="tour-end">¿Ya has visto bastante? <a class="btn" href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">Descargar en CurseForge</a> <a class="btn line" href="/es/get-started/">Empezar</a> <a class="btn line" href="/es/settings-builder/">Generador de ajustes</a></p>
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-row">
+      <span>Fantasy Glass UI de DustyMouse. Gratis, para WoW Forever.</span>
+      <ul>
+        <li><a href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">CurseForge</a></li>
+        <li><a href="https://discord.gg/qeSMwQWyPR">Discord</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI">GitHub</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI/wiki">Wiki</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new/choose">Informar de un error</a></li>
+        <li><a href="/es/accessibility/">Accesibilidad</a></li>
+        <li><a href="/es/press/">Kit de prensa</a></li>
+        <li><a href="/es/gallery/">Galería de temas</a></li>
+        <li><a href="/es/marketplace/">Diseños del Estudio</a></li>
+        <li><a href="/es/translate/">Ayuda con las traducciones</a></li>
+        <li><a href="/es/known-issues/">Problemas conocidos</a></li>
+        <li><a href="/es/tour/">Recorrido por las funciones</a></li>
+        <li><a href="/es/beta/">Probadores de la beta</a></li>
+        <li><a href="/es/settings-builder/">Generador de ajustes</a></li>
+        <li><a href="/es/plugin-api/">API de plugins</a></li>
+        <li><a href="/es/guides-gallery/">Galería de guías</a></li>
+        <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
+        <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
+        <li><a href="https://warcrest-addon.com">Warcrest</a></li>
+      </ul>
+    </div>
+    <div class="foot-row">
+      <span>Contacto: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
+      <p class="status"><span>Versión <b>14.6.0</b></span><span class="sep" aria-hidden="true">·</span><span>Actualizado el <time datetime="2026-12-04">2026-12-04</time></span><span class="sep" aria-hidden="true">·</span><span>Comprobado con WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Código fuente</a></span></p>
+    </div>
+    <nav class="foot-row foot-langs" aria-label="Idioma"><ul><li><a href="/tour/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/tour/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/tour/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/tour/" hreflang="es" lang="es" data-code="es" aria-current="true">Español</a></li><li><a href="/ru/tour/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/tour/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/tour/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/tour/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/tour/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
+    <p class="trnote">Esta página se tradujo sin revisión de un hablante nativo. Las correcciones son bienvenidas.</p>
+  </div>
+</footer>
+<script src="/assets/site.js?v=2dd8abee61" defer></script>
+<script src="/assets/tour.js?v=b87402ff13" defer></script>
+</body>
+</html>

@@ -66,6 +66,10 @@
 .ki-how { padding: 20px 24px 8px; }
 .ki-how p { color: var(--dim); }
 @media (max-width: 560px) { .ki, .ki-how { padding-inline: 16px; } }
+/* (15.0) error-free sessions by version */
+.ki-sessions { width: 100%; border-collapse: collapse; margin: 8px 0 28px; }
+.ki-sessions th, .ki-sessions td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.ki-sessions td { color: var(--dim); }
 </style>
 </head>
 <body>
@@ -97,7 +101,9 @@
   <p class="ki-none card filled">Aucun problème n'est connu pour le moment.</p>
   </section>
   
+  
   <aside class="ki-how card" aria-labelledby="h-ki-how"><h2 id="h-ki-how" class="h3">Autre chose ne va pas ?</h2>
+    <p>Vous avez signalé quelque chose dans <b>#bug-reports</b> sur <a href="https://discord.gg/qeSMwQWyPR">Discord</a> ? Dès que nous arrivons aussi à le reproduire, c'est listé ici avec une solution de contournement, marqué Signalé sur Discord, jusqu'à ce qu'il ait une issue sur GitHub.</p>
     <p>En jeu, ouvrez <code>/fgui</code>, cliquez sur <b>Signaler un problème</b> et collez le texte dans <a href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new/choose">un nouveau ticket sur GitHub</a> ou sur <a href="https://discord.gg/qeSMwQWyPR">Discord</a>. Les corrections sont indiquées dans le <a href="/fr/changelog/">journal des modifications</a>.</p>
   </aside>
 </div>
@@ -118,6 +124,11 @@
         <li><a href="/fr/marketplace/">Dispositions du Studio</a></li>
         <li><a href="/fr/translate/">Aide aux traductions</a></li>
         <li><a href="/fr/known-issues/">Problèmes connus</a></li>
+        <li><a href="/fr/tour/">Visite des fonctionnalités</a></li>
+        <li><a href="/fr/beta/">Bêta-testeurs</a></li>
+        <li><a href="/fr/settings-builder/">Générateur de réglages</a></li>
+        <li><a href="/fr/plugin-api/">API des plugins</a></li>
+        <li><a href="/fr/guides-gallery/">Galerie de guides</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>

@@ -70,6 +70,11 @@
 /* (14.5) new since the last release: a tag on the phrase, and a note under the search */
 .tr-new { display: inline-block; font: 700 .72rem/1 var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 3px 6px; margin-right: 6px; border: 1px solid var(--gold); color: var(--gold); vertical-align: 1px; }
 .tr-new-note { color: var(--dim); font-size: .95rem; margin: 0 0 8px; }
+/* (15.0) Reads badly: lines marked as you read, sent in one note */
+.tr-mark { font: inherit; font-size: .92rem; margin-left: 10px; padding: 2px 8px; background: none; color: var(--dim); border: 1px solid var(--edge); cursor: pointer; }
+.tr-mark[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
+.tr-marks { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 10px 14px; margin: 8px 0; }
+.tr-marks[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -98,11 +103,12 @@
 <div class="wrap narrow tr">
   <table class="tr-sum">
     <thead><tr><th scope="col">语言</th><th scope="col">词句</th><th scope="col">仍是英文</th><th scope="col">自 14.0.3 起的新内容</th><th scope="col"><span class="sr">查看</span></th></tr></thead>
-    <tbody><tr><th scope="row"><span lang="de">Deutsch</span></th><td>6144</td><td>14</td><td>816</td><td><button type="button" class="btn line small" data-lang="de">查看</button></td></tr><tr><th scope="row"><span lang="fr">Français</span></th><td>6144</td><td>16</td><td>816</td><td><button type="button" class="btn line small" data-lang="fr">查看</button></td></tr><tr><th scope="row"><span lang="es">Español</span></th><td>6144</td><td>16</td><td>816</td><td><button type="button" class="btn line small" data-lang="es">查看</button></td></tr><tr><th scope="row"><span lang="ru">Русский</span></th><td>6144</td><td>5</td><td>816</td><td><button type="button" class="btn line small" data-lang="ru">查看</button></td></tr><tr><th scope="row"><span lang="pt">Português</span></th><td>6144</td><td>18</td><td>816</td><td><button type="button" class="btn line small" data-lang="pt">查看</button></td></tr><tr><th scope="row"><span lang="it">Italiano</span></th><td>6144</td><td>18</td><td>816</td><td><button type="button" class="btn line small" data-lang="it">查看</button></td></tr><tr><th scope="row"><span lang="ko">한국어</span></th><td>6144</td><td>5</td><td>816</td><td><button type="button" class="btn line small" data-lang="ko">查看</button></td></tr><tr><th scope="row"><span lang="zh">中文</span></th><td>6144</td><td>2</td><td>816</td><td><button type="button" class="btn line small" data-lang="zh">查看</button></td></tr></tbody>
+    <tbody><tr><th scope="row"><span lang="de">Deutsch</span></th><td>7358</td><td>16</td><td>2030</td><td><button type="button" class="btn line small" data-lang="de">查看</button></td></tr><tr><th scope="row"><span lang="fr">Français</span></th><td>7358</td><td>20</td><td>2030</td><td><button type="button" class="btn line small" data-lang="fr">查看</button></td></tr><tr><th scope="row"><span lang="es">Español</span></th><td>7358</td><td>20</td><td>2030</td><td><button type="button" class="btn line small" data-lang="es">查看</button></td></tr><tr><th scope="row"><span lang="ru">Русский</span></th><td>7358</td><td>7</td><td>2030</td><td><button type="button" class="btn line small" data-lang="ru">查看</button></td></tr><tr><th scope="row"><span lang="pt">Português</span></th><td>7358</td><td>23</td><td>2030</td><td><button type="button" class="btn line small" data-lang="pt">查看</button></td></tr><tr><th scope="row"><span lang="it">Italiano</span></th><td>7358</td><td>23</td><td>2030</td><td><button type="button" class="btn line small" data-lang="it">查看</button></td></tr><tr><th scope="row"><span lang="ko">한국어</span></th><td>7358</td><td>7</td><td>2030</td><td><button type="button" class="btn line small" data-lang="ko">查看</button></td></tr><tr><th scope="row"><span lang="zh">中文</span></th><td>7358</td><td>4</td><td>2030</td><td><button type="button" class="btn line small" data-lang="zh">查看</button></td></tr></tbody>
   </table>
   <section id="look" aria-labelledby="h-look">
     <h2 id="h-look">查找词句</h2>
     <div class="tr-tools">
+      <label>文字范围 <select id="tr-src"><option value="addon" selected>插件</option><option value="site">本网站</option></select></label>
       <label>语言 <select id="tr-lang"><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="ru">Русский</option><option value="pt">Português</option><option value="it">Italiano</option><option value="ko">한국어</option><option value="zh" selected>中文</option></select></label>
       <label class="grow">搜索 <input type="search" id="tr-q" autocomplete="off"></label>
       <label class="tick"><input type="checkbox" id="tr-same"> 只看仍是英文的</label>
@@ -110,12 +116,17 @@
     </div>
     <p class="tr-new-note">自 14.0.3 起的新内容:自该版本以来添加到插件中或措辞有变的短语。它们经过的检查最少,所以是一个很好的起点。</p>
     <p id="tr-count" class="tr-count" role="status"></p>
+    <div id="tr-marks" class="tr-marks card" hidden><span id="tr-marks-count" role="status"></span>
+      <a id="tr-marks-send" class="btn small" href="#" rel="noopener">发送已标记的行</a>
+      <button type="button" class="btn line small" id="tr-marks-clear">清除标记</button></div>
     <ol id="tr-list" class="tr-list"></ol>
     <p><button type="button" class="btn line small" id="tr-more" hidden>显示更多</button></p>
   </section>
   <section class="tr-how" aria-labelledby="h-how">
     <h2 id="h-how">提交修正</h2>
+    <p>网站自身的文字也在这里：在“文字范围”下选择“本网站”。修正它们的方式也是一样的。</p>
     <p>每条词句都有“建议修正”链接，会在 GitHub 上打开一条已填好英文和当前译文的备注：在下面写上更好的译法即可。没有账号？也可以发到 <a href="https://discord.gg/qeSMwQWyPR">Discord</a>。</p>
+    <p>正在通读?在每一行读起来别扭的地方按“读着别扭”,然后一次性全部发送。标记会保存在此浏览器中,直到你发送或清除。</p>
     <p>请保留词句中的 %s 或 %d：那是数字或名字的位置。修正会进入下一个版本，并在更新日志中致谢。</p>
   </section>
 </div>
@@ -136,6 +147,11 @@
         <li><a href="/zh/marketplace/">工作室布局</a></li>
         <li><a href="/zh/translate/">协助翻译</a></li>
         <li><a href="/zh/known-issues/">已知问题</a></li>
+        <li><a href="/zh/tour/">功能导览</a></li>
+        <li><a href="/zh/beta/">测试员</a></li>
+        <li><a href="/zh/settings-builder/">设置生成器</a></li>
+        <li><a href="/zh/plugin-api/">插件 API</a></li>
+        <li><a href="/zh/guides-gallery/">指南画廊</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>
@@ -150,6 +166,6 @@
   </div>
 </footer>
 <script src="/assets/site.js?v=2dd8abee61" defer></script>
-<script src="/assets/translate.js?v=5cb38cc31a" defer></script>
+<script src="/assets/translate.js?v=db1776a371" defer></script>
 </body>
 </html>

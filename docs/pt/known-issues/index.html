@@ -66,6 +66,10 @@
 .ki-how { padding: 20px 24px 8px; }
 .ki-how p { color: var(--dim); }
 @media (max-width: 560px) { .ki, .ki-how { padding-inline: 16px; } }
+/* (15.0) error-free sessions by version */
+.ki-sessions { width: 100%; border-collapse: collapse; margin: 8px 0 28px; }
+.ki-sessions th, .ki-sessions td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.ki-sessions td { color: var(--dim); }
 </style>
 </head>
 <body>
@@ -97,7 +101,9 @@
   <p class="ki-none card filled">No momento, não há problemas conhecidos.</p>
   </section>
   
+  
   <aside class="ki-how card" aria-labelledby="h-ki-how"><h2 id="h-ki-how" class="h3">Mais algum problema?</h2>
+    <p>Relatou algo em <b>#bug-reports</b> no <a href="https://discord.gg/qeSMwQWyPR">Discord</a>? Assim que também conseguirmos reproduzir, ele aparece aqui com um jeito de contornar, marcado como Relatado no Discord, até ter uma issue no GitHub.</p>
     <p>No jogo, abra <code>/fgui</code>, clique em <b>Informar um problema</b> e cole o texto em <a href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new/choose">uma nova issue no GitHub</a> ou no <a href="https://discord.gg/qeSMwQWyPR">Discord</a>. As correções estão listadas no <a href="/pt/changelog/">registro de alterações</a>.</p>
   </aside>
 </div>
@@ -118,6 +124,11 @@
         <li><a href="/pt/marketplace/">Layouts do Estúdio</a></li>
         <li><a href="/pt/translate/">Ajuda com as traduções</a></li>
         <li><a href="/pt/known-issues/">Problemas conhecidos</a></li>
+        <li><a href="/pt/tour/">Tour pelos recursos</a></li>
+        <li><a href="/pt/beta/">Testadores beta</a></li>
+        <li><a href="/pt/settings-builder/">Construtor de configurações</a></li>
+        <li><a href="/pt/plugin-api/">API de plugins</a></li>
+        <li><a href="/pt/guides-gallery/">Galeria de guias</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>

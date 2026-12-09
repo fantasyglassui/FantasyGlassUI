@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ko" data-lang="ko" data-page="tour">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>기능 둘러보기 · Fantasy Glass UI</title>
+<meta name="description" content="게임에서 보이는 그대로의 Fantasy Glass UI 주요 창입니다. 번호가 붙은 곳을 클릭하면 각 부분이 하는 일을 읽을 수 있어요.">
+<link rel="canonical" href="https://fantasyglassui.com/ko/tour/">
+<link rel="alternate" hreflang="en" href="https://fantasyglassui.com/tour/">
+<link rel="alternate" hreflang="de" href="https://fantasyglassui.com/de/tour/">
+<link rel="alternate" hreflang="fr" href="https://fantasyglassui.com/fr/tour/">
+<link rel="alternate" hreflang="es" href="https://fantasyglassui.com/es/tour/">
+<link rel="alternate" hreflang="ru" href="https://fantasyglassui.com/ru/tour/">
+<link rel="alternate" hreflang="pt" href="https://fantasyglassui.com/pt/tour/">
+<link rel="alternate" hreflang="it" href="https://fantasyglassui.com/it/tour/">
+<link rel="alternate" hreflang="ko" href="https://fantasyglassui.com/ko/tour/">
+<link rel="alternate" hreflang="zh-Hans" href="https://fantasyglassui.com/zh/tour/">
+<link rel="alternate" hreflang="x-default" href="https://fantasyglassui.com/tour/">
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Fantasy Glass UI releases" href="/feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fantasy Glass UI">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:title" content="기능 둘러보기 · Fantasy Glass UI">
+<meta property="og:description" content="게임에서 보이는 그대로의 Fantasy Glass UI 주요 창입니다. 번호가 붙은 곳을 클릭하면 각 부분이 하는 일을 읽을 수 있어요.">
+<meta property="og:url" content="https://fantasyglassui.com/ko/tour/">
+<meta property="og:image" content="https://fantasyglassui.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fantasy Glass UI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="기능 둘러보기 · Fantasy Glass UI">
+<meta name="twitter:description" content="게임에서 보이는 그대로의 Fantasy Glass UI 주요 창입니다. 번호가 붙은 곳을 클릭하면 각 부분이 하는 일을 읽을 수 있어요.">
+<meta name="twitter:image" content="https://fantasyglassui.com/og.jpg">
+<meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="ko",page="tour/",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=9495293704">
+<style>
+/* (15.0) The feature tour: the picture with its numbered spots, and the words beside it (under it on a phone). */
+.tour { padding-block: 4px 48px; }
+.tour-tabs { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; padding: 0; }
+.tour-tabs a { text-decoration: none; }
+.tour-tabs a[aria-current="step"] { background: var(--gold); color: var(--on-gold); }
+.tour-n { display: inline-grid; place-items: center; min-width: 1.5em; height: 1.5em; font-weight: 700; font-size: .85em; border-radius: 50%; border: 1px solid currentColor; }
+.tour-step { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 28px; align-items: start; padding-block: 12px 36px; border-bottom: 1px solid var(--rule); }
+.tour-one .tour-step { border-bottom: 0; }
+.tour-step[hidden] { display: none; }
+.tour-fig { position: relative; margin: 0; background: var(--shot); }
+.tour-fig img { display: block; width: 100%; height: auto; }
+.tour-pin { position: absolute; transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%; border: 2px solid #14110a; background: #f0c66b; color: #14110a; font: 700 .9rem/1 var(--body); cursor: pointer; box-shadow: 0 0 0 3px rgba(240, 198, 107, .35), 0 2px 8px rgba(0, 0, 0, .6); padding: 0; }
+.tour-pin.lit { background: #ffffff; box-shadow: 0 0 0 4px #f0c66b, 0 2px 10px rgba(0, 0, 0, .7); }
+.tour-pin:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+.tour-text h2 { margin: 4px 0 8px; }
+.tour-text .lede { color: var(--dim); }
+.tour-open { color: var(--dim); }
+.tour-open .eyebrow { display: block; margin-bottom: 2px; }
+.tour-spots { list-style: none; margin: 16px 0; padding: 0; display: grid; gap: 6px; }
+.tour-spots li { border: 1px solid var(--line); padding: 8px 12px; }
+.tour-spots li.lit { border-color: var(--gold); }
+.tour-spots p { margin: 4px 0 0; color: var(--dim); }
+.tour-one .tour-spots li:not(.lit) p { display: none; }
+.tour-item { all: unset; cursor: pointer; display: flex; gap: 8px; align-items: center; width: 100%; }
+.tour-item:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.tour-nav { display: flex; gap: 10px; }
+.tour-end { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; color: var(--dim); }
+@media (max-width: 900px) { .tour-step { grid-template-columns: minmax(0, 1fr); gap: 16px; } .tour-pin { width: 24px; height: 24px; font-size: .78rem; } }
+.tour-fig.tall { max-width: 460px; margin-inline: auto; }
+.tour-tabs { scroll-margin-top: 80px; }
+.tour-nav [hidden] { display: none; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/ko/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
+    <nav class="site-nav" id="site-nav" aria-label="페이지">
+      <ul><li><a href="/ko/">홈</a></li><li><a href="/ko/features/">기능</a></li><li><a href="/ko/themes/">테마</a></li><li><a href="/ko/guide-and-gold/">안내서와 골드</a></li><li><a href="/ko/get-started/">시작하기</a></li><li><a href="/ko/changelog/">변경 내역</a></li><li><a href="/ko/roadmap/">로드맵</a></li><li><a href="/ko/map/">세계 지도</a></li></ul>
+      <div class="head-tools">
+        <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">언어</span><select id="lang"><option value="/tour/" data-code="en" lang="en">English</option><option value="/de/tour/" data-code="de" lang="de">Deutsch</option><option value="/fr/tour/" data-code="fr" lang="fr">Français</option><option value="/es/tour/" data-code="es" lang="es">Español</option><option value="/ru/tour/" data-code="ru" lang="ru">Русский</option><option value="/pt/tour/" data-code="pt" lang="pt">Português</option><option value="/it/tour/" data-code="it" lang="it">Italiano</option><option value="/ko/tour/" data-code="ko" lang="ko" selected>한국어</option><option value="/zh/tour/" data-code="zh" lang="zh-Hans">中文</option></select></label>
+        <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="어두운 모드"><span class="sr-only">어두운 모드</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+    </nav>
+    <a class="btn small head-dl" href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">다운로드</a>
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="sr-only">메뉴</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="chip wearing" id="unwear" type="button" hidden><b id="wearname"></b> 적용 중: 사이트 색으로 돌아가기</button>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<!-- The feature tour (15.0). pages/tour/body.py, tour.json and script.js; see site-src/PAGES.md. -->
+<div class="wrap page-head">
+  <span class="eyebrow">한눈에 보기</span>
+  <h1>기능 둘러보기</h1>
+  <p class="lede">게임에서 보이는 그대로의 애드온 주요 창들입니다. 그림 위의 번호를 클릭하면 그 부분이 하는 일을 읽을 수 있어요.</p>
+</div>
+<div class="wrap tour">
+  <nav aria-label="둘러보기 단계"><ol class="tour-tabs"><li><a class="chip" href="#screen" data-step="screen"><span class="tour-n">1</span> 내 화면 전체</a></li><li><a class="chip" href="#options" data-step="options"><span class="tour-n">2</span> 옵션 창</a></li><li><a class="chip" href="#bags" data-step="bags"><span class="tour-n">3</span> 가방</a></li><li><a class="chip" href="#planner" data-step="planner"><span class="tour-n">4</span> 경로 계획기</a></li><li><a class="chip" href="#gold" data-step="gold"><span class="tour-n">5</span> 골드 버는 방법</a></li><li><a class="chip" href="#map" data-step="map"><span class="tour-n">6</span> 지도와 경로</a></li></ol></nav>
+  <section class="tour-step" id="screen" aria-labelledby="h-screen" data-step="screen">
+    <div class="tour-pic">
+      <figure class="tour-fig cut"><img src="/shots/celestial-screen.webp" srcset="/shots/celestial-screen-480.webp 480w, /shots/celestial-screen-800.webp 800w, /shots/celestial-screen-1600.webp 1600w, /shots/celestial-screen.webp 2400w" sizes="(max-width: 900px) 100vw, 740px" width="2400" height="955" alt="천상 테마의 전체 화면: 파티, 플레이어와 대상, 시전 바, 행동 단축바, 미니맵." loading="lazy" decoding="async"><button type="button" class="tour-pin" style="left:12%;top:33%" data-spot="1" aria-label="1. 파티 프레임">1</button><button type="button" class="tour-pin" style="left:40%;top:63%" data-spot="2" aria-label="2. 내 프레임">2</button><button type="button" class="tour-pin" style="left:61%;top:63%" data-spot="3" aria-label="3. 내 대상">3</button><button type="button" class="tour-pin" style="left:48%;top:93%" data-spot="4" aria-label="4. 행동 단축바">4</button><button type="button" class="tour-pin" style="left:96%;top:12%" data-spot="5" aria-label="5. 미니맵">5</button></figure>
+    </div>
+    <div class="tour-text">
+      <p class="eyebrow">1 / 6단계</p>
+      <h2 id="h-screen">내 화면 전체</h2>
+      <p class="lede">모든 프레임, 단축바, 창을 하나의 모양으로. 여기서는 천상 테마입니다.</p>
+      <p class="tour-open"><span class="eyebrow">게임 속 모습</span> <code>/fgui</code>의 모양 및 테마에서 테마를 고르거나 <code>/fgui theme</code>를 입력하세요.</p>
+      <ol class="tour-spots"><li data-spot="1"><button type="button" class="tour-item" data-spot="1"><span class="tour-n">1</span> <b>파티 프레임</b></button><p>파티의 생명력, 자원, 중요한 디버프가 보입니다. 끄면 게임 기본 프레임을 사용합니다.</p></li><li data-spot="2"><button type="button" class="tour-item" data-spot="2"><span class="tour-n">2</span> <b>내 프레임</b></button><p>Starcut를 켜면 생명력과 자원이 보석처럼 깎인 모양으로 나옵니다.</p></li><li data-spot="3"><button type="button" class="tour-item" data-spot="3"><span class="tour-n">3</span> <b>내 대상</b></button><p>대상의 생명력, 시전, 오라가 옆에 함께 나옵니다.</p></li><li data-spot="4"><button type="button" class="tour-item" data-spot="4"><span class="tour-n">4</span> <b>행동 단축바</b></button><p>내 테마가 적용된 게임 단축바, 재사용 대기시간 숫자와 키 글자도 함께.</p></li><li data-spot="5"><button type="button" class="tour-item" data-spot="5"><span class="tour-n">5</span> <b>미니맵</b></button><p>사각형, 원형, 또는 깎은 모양에 버튼을 한데 모았습니다.</p></li></ol>
+      <p class="tour-nav"><a class="btn line small tour-back" href="#" hidden>이전</a> <a class="btn small tour-next" href="#options">다음 차례</a></p>
+    </div>
+  </section>
+  <section class="tour-step" id="options" aria-labelledby="h-options" data-step="options">
+    <div class="tour-pic">
+      <figure class="tour-fig cut"><img src="/shots/glass-settings.webp" srcset="/shots/glass-settings-480.webp 480w, /shots/glass-settings-800.webp 800w, /shots/glass-settings.webp 1070w" sizes="(max-width: 900px) 100vw, 740px" width="1070" height="730" alt="유리 테마의 옵션 창: 왼쪽에 구역이, 모든 테마가 타일로 나옵니다." loading="lazy" decoding="async"><button type="button" class="tour-pin" style="left:14%;top:13%" data-spot="1" aria-label="1. 모든 옵션 검색">1</button><button type="button" class="tour-pin" style="left:15%;top:50%" data-spot="2" aria-label="2. 구역">2</button><button type="button" class="tour-pin" style="left:55%;top:30%" data-spot="3" aria-label="3. 타일로 보는 테마">3</button><button type="button" class="tour-pin" style="left:73%;top:6%" data-spot="4" aria-label="4. 간단히 또는 모든 옵션">4</button><button type="button" class="tour-pin" style="left:14%;top:93%" data-spot="5" aria-label="5. 설정 다시 실행">5</button><button type="button" class="tour-pin" style="left:76%;top:93%" data-spot="6" aria-label="6. 마지막 변경 되돌리기">6</button></figure>
+    </div>
+    <div class="tour-text">
+      <p class="eyebrow">2 / 6단계</p>
+      <h2 id="h-options">옵션 창</h2>
+      <p class="lede">모든 스위치를 한 창에 구역별로 모았고, 전체를 한 번에 검색할 수 있습니다.</p>
+      <p class="tour-open"><span class="eyebrow">게임 속 모습</span> <code>/fgui</code>를 입력하거나 미니맵 버튼을 클릭하세요.</p>
+      <ol class="tour-spots"><li data-spot="1"><button type="button" class="tour-item" data-spot="1"><span class="tour-n">1</span> <b>모든 옵션 검색</b></button><p>단어를 입력하면 그 단어가 들어간 스위치가 어느 구역에 있든 모두 나타납니다.</p></li><li data-spot="2"><button type="button" class="tour-item" data-spot="2"><span class="tour-n">2</span> <b>구역</b></button><p>모양 및 테마, 프레임, 전투, 가방, 퀘스트, 대화 등. 숫자는 각각 몇 개가 켜져 있는지 알려 줍니다.</p></li><li data-spot="3"><button type="button" class="tour-item" data-spot="3"><span class="tour-n">3</span> <b>타일로 보는 테마</b></button><p>타일을 클릭하면 화면 전체가 한 번에 바뀝니다.</p></li><li data-spot="4"><button type="button" class="tour-item" data-spot="4"><span class="tour-n">4</span> <b>간단히 또는 모든 옵션</b></button><p>간단 모드에는 대부분의 플레이어가 찾는 옵션이 나옵니다. 검색하면 모든 옵션을 찾을 수 있습니다.</p></li><li data-spot="5"><button type="button" class="tour-item" data-spot="5"><span class="tour-n">5</span> <b>설정 다시 실행</b></button><p>첫 로그인 때의 설정을 다시: 역할, 테마, 배치, 언어.</p></li><li data-spot="6"><button type="button" class="tour-item" data-spot="6"><span class="tour-n">6</span> <b>마지막 변경 되돌리기</b></button><p>원하지 않은 스위치를 건드렸나요? 한 번 클릭하면 되돌아갑니다.</p></li></ol>
+      <p class="tour-nav"><a class="btn line small tour-back" href="#screen">이전</a> <a class="btn small tour-next" href="#bags">다음 차례</a></p>
+    </div>
+  </section>
+  <section class="tour-step" id="bags" aria-labelledby="h-bags" data-step="bags">
+    <div class="tour-pic">
+      <figure class="tour-fig cut tall"><img src="/shots/glass-bags.webp" srcset="/shots/glass-bags-480.webp 480w, /shots/glass-bags.webp 540w" sizes="(max-width: 900px) 100vw, 740px" width="540" height="700" alt="유리 테마의 가방 창: 검색, 버튼, 아이템이 보입니다." loading="lazy" decoding="async"><button type="button" class="tour-pin" style="left:22%;top:10%" data-spot="1" aria-label="1. 검색">1</button><button type="button" class="tour-pin" style="left:62%;top:6%" data-spot="2" aria-label="2. 격자 또는 구역">2</button><button type="button" class="tour-pin" style="left:78%;top:6%" data-spot="3" aria-label="3. 정렬">3</button><button type="button" class="tour-pin" style="left:66%;top:10%" data-spot="4" aria-label="4. 은행, 길드, 다른 캐릭터">4</button><button type="button" class="tour-pin" style="left:83%;top:10%" data-spot="5" aria-label="5. 최고 장비 착용">5</button><button type="button" class="tour-pin" style="left:22%;top:67%" data-spot="6" aria-label="6. 내 골드">6</button></figure>
+    </div>
+    <div class="tour-text">
+      <p class="eyebrow">3 / 6단계</p>
+      <h2 id="h-bags">가방</h2>
+      <p class="lede">모든 가방을 한 창에서, 검색과 정렬, 다른 캐릭터의 가방까지.</p>
+      <p class="tour-open"><span class="eyebrow">게임 속 모습</span> <b>B</b>를 누르거나 아무 가방이나 여세요.</p>
+      <ol class="tour-spots"><li data-spot="1"><button type="button" class="tour-item" data-spot="1"><span class="tour-n">1</span> <b>검색</b></button><p>이름의 일부를 입력하면 일치하는 것만 밝게 남습니다.</p></li><li data-spot="2"><button type="button" class="tour-item" data-spot="2"><span class="tour-n">2</span> <b>격자 또는 구역</b></button><p>격자 하나, 또는 직접 바꿀 수 있는 가방 규칙으로 정렬한 구역.</p></li><li data-spot="3"><button type="button" class="tour-item" data-spot="3"><span class="tour-n">3</span> <b>정렬</b></button><p>한 번 클릭으로 전부 정리합니다.</p></li><li data-spot="4"><button type="button" class="tour-item" data-spot="4"><span class="tour-n">4</span> <b>은행, 길드, 다른 캐릭터</b></button><p>은행, 길드 은행, 다른 캐릭터의 가방에 뭐가 있는지 직접 가지 않고도 볼 수 있습니다.</p></li><li data-spot="5"><button type="button" class="tour-item" data-spot="5"><span class="tour-n">5</span> <b>최고 장비 착용</b></button><p>가방에 있는 모든 상위 장비를 아이템 레벨 기준으로 착용하며, 이미 내 소유로 귀속된 장비만 입습니다.</p></li><li data-spot="6"><button type="button" class="tour-item" data-spot="6"><span class="tour-n">6</span> <b>내 골드</b></button><p>창 아래쪽에 골드, 은화, 동화가 나옵니다.</p></li></ol>
+      <p class="tour-nav"><a class="btn line small tour-back" href="#options">이전</a> <a class="btn small tour-next" href="#planner">다음 차례</a></p>
+    </div>
+  </section>
+  <section class="tour-step" id="planner" aria-labelledby="h-planner" data-step="planner">
+    <div class="tour-pic">
+      <figure class="tour-fig cut"><img src="/shots/route-planner.webp" srcset="/shots/route-planner-480.webp 480w, /shots/route-planner-800.webp 800w, /shots/route-planner-1600.webp 1600w, /shots/route-planner.webp 1920w" sizes="(max-width: 900px) 100vw, 740px" width="1920" height="1080" alt="경로 계획기 창: 버튼과 경로 선택 항목이 보입니다." loading="lazy" decoding="async"><button type="button" class="tour-pin" style="left:22%;top:38%" data-spot="1" aria-label="1. 내 경로 계획">1</button><button type="button" class="tour-pin" style="left:36%;top:38%" data-spot="2" aria-label="2. 골드 버는 방법">2</button><button type="button" class="tour-pin" style="left:46%;top:19%" data-spot="3" aria-label="3. 플래너가 작동하는 방식">3</button><button type="button" class="tour-pin" style="left:28%;top:46%" data-spot="4" aria-label="4. 파티 퀘스트">4</button><button type="button" class="tour-pin" style="left:51%;top:66%" data-spot="5" aria-label="5. 경로에 넣을 것">5</button></figure>
+    </div>
+    <div class="tour-text">
+      <p class="eyebrow">4 / 6단계</p>
+      <h2 id="h-planner">경로 계획기</h2>
+      <p class="lede">현재 위치에서 퀘스트별로 경로를 짜 주며, 비행, 배, 귀환석까지 함께 넣어 줍니다.</p>
+      <p class="tour-open"><span class="eyebrow">게임 속 모습</span> <code>/fgui plan</code>을 입력하세요.</p>
+      <ol class="tour-spots"><li data-spot="1"><button type="button" class="tour-item" data-spot="1"><span class="tour-n">1</span> <b>내 경로 계획</b></button><p>지금 있는 위치에서 경로를 계산해 첫 단계를 보여 줍니다.</p></li><li data-spot="2"><button type="button" class="tour-item" data-spot="2"><span class="tour-n">2</span> <b>골드 버는 방법</b></button><p>플래너 옆에 골드 도우미를 엽니다.</p></li><li data-spot="3"><button type="button" class="tour-item" data-spot="3"><span class="tour-n">3</span> <b>플래너가 작동하는 방식</b></button><p>게임 안에서 보는 플래너 간단 안내서.</p></li><li data-spot="4"><button type="button" class="tour-item" data-spot="4"><span class="tour-n">4</span> <b>파티 퀘스트</b></button><p>솔로는 혼자 할 수 있는 퀘스트만 계획하고, 전체는 파티 퀘스트도 포함합니다.</p></li><li data-spot="5"><button type="button" class="tour-item" data-spot="5"><span class="tour-n">5</span> <b>경로에 넣을 것</b></button><p>제때 하는 직업 퀘스트, 보상이 더 좋을 때의 던전, 내 직업이 혼자 잡아 본 정예: 각각 스위치로 켜고 끌 수 있습니다.</p></li></ol>
+      <p class="tour-nav"><a class="btn line small tour-back" href="#bags">이전</a> <a class="btn small tour-next" href="#gold">다음 차례</a></p>
+    </div>
+  </section>
+  <section class="tour-step" id="gold" aria-labelledby="h-gold" data-step="gold">
+    <div class="tour-pic">
+      <figure class="tour-fig cut"><img src="/shots/glass-gold.webp" srcset="/shots/glass-gold-480.webp 480w, /shots/glass-gold-800.webp 800w, /shots/glass-gold-1600.webp 1600w, /shots/glass-gold.webp 1920w" sizes="(max-width: 900px) 100vw, 740px" width="1920" height="1080" alt="골드 버는 방법 창: 가중치, 목표, 방법 목록이 있고 옆에 가방이 열려 있습니다." loading="lazy" decoding="async"><button type="button" class="tour-pin" style="left:26%;top:25%" data-spot="1" aria-label="1. 쉬운 돈">1</button><button type="button" class="tour-pin" style="left:45%;top:25%" data-spot="2" aria-label="2. 골드, 편안함, 안전">2</button><button type="button" class="tour-pin" style="left:30%;top:30%" data-spot="3" aria-label="3. 모으는 목표">3</button><button type="button" class="tour-pin" style="left:40%;top:48%" data-spot="4" aria-label="4. 순위로 보는 방법">4</button><button type="button" class="tour-pin" style="left:55%;top:41%" data-spot="5" aria-label="5. 가기">5</button></figure>
+    </div>
+    <div class="tour-text">
+      <p class="eyebrow">5 / 6단계</p>
+      <h2 id="h-gold">골드 버는 방법</h2>
+      <p class="lede">파밍, 채집, 제작, 판매로 골드를 버는 방법을 나에게 맞게 순위로 보여 줍니다.</p>
+      <p class="tour-open"><span class="eyebrow">게임 속 모습</span> <code>/fgui gold</code>를 입력하세요.</p>
+      <ol class="tour-spots"><li data-spot="1"><button type="button" class="tour-item" data-spot="1"><span class="tour-n">1</span> <b>쉬운 돈</b></button><p>미리 만든 가중치: 최대 골드, 쉬운 돈, 안전.</p></li><li data-spot="2"><button type="button" class="tour-item" data-spot="2"><span class="tour-n">2</span> <b>골드, 편안함, 안전</b></button><p>슬라이더를 움직여 방법들의 순위를 원하는 대로 정하세요.</p></li><li data-spot="3"><button type="button" class="tour-item" data-spot="3"><span class="tour-n">3</span> <b>모으는 목표</b></button><p>승마 같은 목표를 입력하면, 각 방법으로 달성하는 데 걸리는 시간이 나옵니다.</p></li><li data-spot="4"><button type="button" class="tour-item" data-spot="4"><span class="tour-n">4</span> <b>순위로 보는 방법</b></button><p>각 줄에는 숫자가 가격으로 짐작한 값인지, 직접 측정한 값인지 나옵니다.</p></li><li data-spot="5"><button type="button" class="tour-item" data-spot="5"><span class="tour-n">5</span> <b>가기</b></button><p>경로 계획기로 그곳까지 안내하거나, 그 방법의 단계를 나열해 줍니다.</p></li></ol>
+      <p class="tour-nav"><a class="btn line small tour-back" href="#planner">이전</a> <a class="btn small tour-next" href="#map">다음 차례</a></p>
+    </div>
+  </section>
+  <section class="tour-step" id="map" aria-labelledby="h-map" data-step="map">
+    <div class="tour-pic">
+      <figure class="tour-fig cut"><img src="/shots/celestial-map.webp" srcset="/shots/celestial-map-480.webp 480w, /shots/celestial-map-800.webp 800w, /shots/celestial-map-1600.webp 1600w, /shots/celestial-map.webp 1920w" sizes="(max-width: 900px) 100vw, 740px" width="1920" height="1080" alt="천상 테마에서 경로 계획기 옆의 세계 지도." loading="lazy" decoding="async"><button type="button" class="tour-pin" style="left:58%;top:30%" data-spot="1" aria-label="1. 내 테마의 지도">1</button><button type="button" class="tour-pin" style="left:20%;top:25%" data-spot="2" aria-label="2. 옆에 있는 플래너">2</button><button type="button" class="tour-pin" style="left:82%;top:20%" data-spot="3" aria-label="3. 내 퀘스트">3</button></figure>
+    </div>
+    <div class="tour-text">
+      <p class="eyebrow">6 / 6단계</p>
+      <h2 id="h-map">지도와 경로</h2>
+      <p class="lede">플래너와 지도를 나란히 놓아 다음 단계가 어디인지 바로 보입니다.</p>
+      <p class="tour-open"><span class="eyebrow">게임 속 모습</span> <b>M</b>을 누르면 지도가 열리고, <code>/fgui plan</code>을 입력하면 플래너가 열립니다.</p>
+      <ol class="tour-spots"><li data-spot="1"><button type="button" class="tour-item" data-spot="1"><span class="tour-n">1</span> <b>내 테마의 지도</b></button><p>게임의 세계 지도도 나머지와 같은 모양의 틀로 감쌌습니다.</p></li><li data-spot="2"><button type="button" class="tour-item" data-spot="2"><span class="tour-n">2</span> <b>옆에 있는 플래너</b></button><p>지도를 보는 동안에도 경로의 현재 단계와 선택 항목이 열려 있습니다.</p></li><li data-spot="3"><button type="button" class="tour-item" data-spot="3"><span class="tour-n">3</span> <b>내 퀘스트</b></button><p>가진 퀘스트가 지도 옆에 목록으로 나옵니다.</p></li></ol>
+      <p class="tour-nav"><a class="btn line small tour-back" href="#gold">이전</a> <a class="btn small tour-next" href="#" hidden>다음 차례</a></p>
+    </div>
+  </section>
+  <p class="tour-end">충분히 보셨나요? <a class="btn" href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">CurseForge에서 받기</a> <a class="btn line" href="/ko/get-started/">시작하기</a> <a class="btn line" href="/ko/settings-builder/">설정 빌더</a></p>
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-row">
+      <span>DustyMouse의 Fantasy Glass UI. WoW Forever용 무료 애드온.</span>
+      <ul>
+        <li><a href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">CurseForge</a></li>
+        <li><a href="https://discord.gg/qeSMwQWyPR">Discord</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI">GitHub</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI/wiki">Wiki</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new/choose">버그 신고</a></li>
+        <li><a href="/ko/accessibility/">접근성</a></li>
+        <li><a href="/ko/press/">보도 자료</a></li>
+        <li><a href="/ko/gallery/">테마 갤러리</a></li>
+        <li><a href="/ko/marketplace/">스튜디오 배치</a></li>
+        <li><a href="/ko/translate/">번역 돕기</a></li>
+        <li><a href="/ko/known-issues/">알려진 문제</a></li>
+        <li><a href="/ko/tour/">기능 둘러보기</a></li>
+        <li><a href="/ko/beta/">베타 테스터</a></li>
+        <li><a href="/ko/settings-builder/">설정 빌더</a></li>
+        <li><a href="/ko/plugin-api/">플러그인 API</a></li>
+        <li><a href="/ko/guides-gallery/">안내서 갤러리</a></li>
+        <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
+        <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
+        <li><a href="https://warcrest-addon.com">Warcrest</a></li>
+      </ul>
+    </div>
+    <div class="foot-row">
+      <span>연락처: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
+      <p class="status"><span>버전 <b>14.6.0</b></span><span class="sep" aria-hidden="true">·</span><span><time datetime="2026-12-04">2026-12-04</time> 업데이트</span><span class="sep" aria-hidden="true">·</span><span>WoW: Forever <b>1.60.1 (70938)</b> 기준으로 확인</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">소스 코드</a></span></p>
+    </div>
+    <nav class="foot-row foot-langs" aria-label="언어"><ul><li><a href="/tour/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/tour/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/tour/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/tour/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/tour/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/tour/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/tour/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/tour/" hreflang="ko" lang="ko" data-code="ko" aria-current="true">한국어</a></li><li><a href="/zh/tour/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
+    <p class="trnote">이 페이지는 원어민 검토 없이 번역되었습니다. 수정 제안을 환영합니다.</p>
+  </div>
+</footer>
+<script src="/assets/site.js?v=2dd8abee61" defer></script>
+<script src="/assets/tour.js?v=b87402ff13" defer></script>
+</body>
+</html>

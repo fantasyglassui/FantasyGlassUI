@@ -64,6 +64,16 @@ nav.jump a:hover { border-color: var(--frost); }
 @media (max-width: 560px) { .need { padding: 18px 16px 6px; } }
 .need.new { --c: color-mix(in srgb, var(--gold) 55%, var(--line)); }
 .need li code { font-size: .88em; }
+/* (15.0) accessibility stories */
+.stories { margin-block: 36px; }
+.story-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin: 14px 0; }
+.story { padding: 16px 18px; }
+.story h3 { margin: 4px 0 6px; }
+.story p { color: var(--dim); margin: 0 0 8px; }
+.story-need { font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; }
+.story-by { font-style: italic; font-size: .92rem; }
+.story-sw { color: var(--eyebrow) !important; font-size: .85rem; font-weight: 600; margin-bottom: 2px !important; }
+.story ul { margin: 0; padding-left: 1.1em; }
 </style>
 </head>
 <body>
@@ -103,6 +113,12 @@ nav.jump a:hover { border-color: var(--frost); }
 <section class="need card" id="calm" aria-labelledby="h-calm"><h2 id="h-calm">집중과 차분함</h2><p class="who">더 차분한 화면을 위해.</p><ul><li><b>차분한 모드.</b> 알림은 한 번에 하나씩, 15초 동안 머물고 클릭하면 사라지며, 메시지는 더 오래 남습니다.</li><li><b>툴팁 전 잠깐 기다리기.</b> 마우스가 잠시 멈춰야 툴팁이 나오므로, 화면을 훑어도 툴팁이 줄줄이 뜨지 않습니다.</li><li><b>더 가벼운 화면.</b> 14.6 신규: <b>구형 PC용 경량 프리셋</b>는 가장 무거운 장식(Starcut 움직임, 보석과 장식, 서리와 반짝임, 움직이는 하늘과 문장)을 한 번에 없애 주고, 한 번 더 클릭하면 되돌립니다.</li></ul></section>
 <section class="need card" id="share" aria-labelledby="h-share"><h2 id="h-share">공유하기</h2><p class="who">친구를 돕거나 새 캐릭터를 설정할 때.</p><ul><li><b>한 줄의 텍스트.</b> 모든 접근성 설정을 복사하고 보관하고 남에게 줄 수 있는 한 줄로. 다시 붙여 넣으면 한 번에 모두 적용됩니다.</li><li><b>설정의 ‘편안함’ 단계.</b> 첫 설정에 보기, 듣기, 차분함 단계가 있어 플레이 전에 준비를 마칠 수 있습니다.</li><li><b>새 설정도 함께 담깁니다.</b> 14.6 신규: 이 코드에는 Larger text의 크기, 설정 음성 읽기, 더 큰 클릭 영역, 길게 눌러 확인도 함께 담깁니다.</li><li><b>설정 점검.</b> 14.6 신규: <code>/fgui access check</code> 또는 <b>내 접근성 설정 점검</b>는 게임과 애드온의 현재 설정(게임의 색맹 모드나 음성 읽기, 작은 글자 등)을 바탕으로 도움이 될 만한 설정을 알려 줍니다.</li></ul></section>
   </div>
+  <section class="stories" id="stories" aria-labelledby="h-stories">
+    <h2 id="h-stories">플레이어들의 설정 방법</h2>
+    <p>접근성 기능이 실제로 쓰이는 모습을 필요별로 짧게 정리했습니다. 플레이어들이 직접 보내 주기 전까지는 저희가 쓴 예시이며, 각각 그렇게 표시되어 있습니다.</p>
+    <div class="story-grid"><article class="story card" id="story-deaf-dungeons"><p class="story-need"><a href="#hearing">청각</a></p><h3>소리 없이 던전 돌기</h3><p>게임 소리를 들을 수 없는 플레이어를 위해: 중요한 소리는 자막으로 화면에 표시하고, 우두머리의 외침은 큰 말풍선으로 나오며, 주시 대상이 시전을 시작하면 화면 가운데 한 줄로 알려 줍니다.</p><p class="story-by">저희가 쓴 설정 예시</p><p class="story-sw">스위치</p><ul lang="en"><li><a href="/ko/features/#k-captions">Captions for sounds</a></li><li><a href="/ko/features/#k-bubbleBossBig">Chat bubbles: big boss yells</a></li><li><a href="/ko/features/#k-focusCastAlert">Focus cast alert</a></li></ul></article><article class="story card" id="story-listen-levelling"><p class="story-need"><a href="#reading">소리 내어 읽기</a></p><h3>귀로 듣는 레벨링</h3><p>작은 글씨를 읽기보다 듣는 쪽이 편한 플레이어를 위해: 경로를 단계별로 소리 내어 읽어 주고, 근처에서 하는 말은 말풍선에서 읽어 주며, 알림도 음성으로 들려줍니다.</p><p class="story-by">저희가 쓴 설정 예시</p><p class="story-sw">스위치</p><ul lang="en"><li><a href="/ko/features/#k-plannerSpeak">Read the route aloud</a></li><li><a href="/ko/features/#k-bubbleSpeak">Chat bubbles: read aloud</a></li><li><a href="/ko/features/#k-speakAlerts">Spoken alerts</a></li></ul></article><article class="story card" id="story-red-green"><p class="story-need"><a href="#seeing-color">색각</a></p><h3>똑같아 보이는 빨강과 초록</h3><p>적록색약 플레이어를 위해: 자신의 유형에 맞는 색 시각 모드와, 구분할 수 있는 색조로 옮긴 강조색을 함께 적용해 좋음과 나쁨이 빨강과 초록의 차이에만 의존하지 않게 합니다.</p><p class="story-by">저희가 쓴 설정 예시</p><p class="story-sw">스위치</p><ul lang="en"><li><a href="/ko/features/#k-colorblindAccent">Color-blind-safe accent</a></li></ul></article><article class="story card" id="story-calm-screen"><p class="story-need"><a href="#motion">깜빡임과 움직임</a></p><h3>움직이지 않는 화면</h3><p>움직이는 빛 때문에 두통이 생기는 플레이어를 위해: 전투 중 Starcut 애니메이션 없음, 테마의 부드러운 움직임 끄기, 버튼이 준비될 때 번쩍이지 않음.</p><p class="story-by">저희가 쓴 설정 예시</p><p class="story-sw">스위치</p><ul lang="en"><li><a href="/ko/features/#k-starcutCalmFights">No Starcut animations in fights</a></li><li><a href="/ko/features/#k-themeMotion">Gentle motion in the theme</a></li><li><a href="/ko/features/#k-barReadyFlash">Action buttons: ready flash</a></li></ul></article></div>
+    <p>어떻게 쓰고 계신가요? <a href="https://discord.gg/qeSMwQWyPR">Discord</a>나 <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a>으로 몇 줄 적어 보내 주세요. 표시할 이름과 여기에 실어도 된다는 말도 함께요. 여러분의 이야기가 다음 플레이어가 필요한 것을 찾는 데 도움이 됩니다.</p>
+  </section>
   <section class="honest" aria-labelledby="h-honest">
     <h2 id="h-honest">(아직) 하지 못하는 것</h2>
     <p>화면 낭독기는 아닙니다: 소리 내어 읽기는 대화, 퀘스트, 책, 툴팁, 귓속말, 게임 주요 창의 버튼을 다루지만 모든 창의 모든 부분은 아닙니다. 골드 창에는 아직 전용 키가 없고, 소리 내어 읽어 주지 않습니다. 읽기 쉬운 두 글꼴은 서유럽 문자만 지원합니다. 소리 내어 읽기는 컴퓨터가 게임에 제공하는 음성을 씁니다. 아이디어와 문제는 <a href="https://discord.gg/qeSMwQWyPR">Discord</a>에 알려 주세요.</p>
@@ -125,6 +141,11 @@ nav.jump a:hover { border-color: var(--frost); }
         <li><a href="/ko/marketplace/">스튜디오 배치</a></li>
         <li><a href="/ko/translate/">번역 돕기</a></li>
         <li><a href="/ko/known-issues/">알려진 문제</a></li>
+        <li><a href="/ko/tour/">기능 둘러보기</a></li>
+        <li><a href="/ko/beta/">베타 테스터</a></li>
+        <li><a href="/ko/settings-builder/">설정 빌더</a></li>
+        <li><a href="/ko/plugin-api/">플러그인 API</a></li>
+        <li><a href="/ko/guides-gallery/">안내서 갤러리</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>

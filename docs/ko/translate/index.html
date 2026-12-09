@@ -70,6 +70,11 @@
 /* (14.5) new since the last release: a tag on the phrase, and a note under the search */
 .tr-new { display: inline-block; font: 700 .72rem/1 var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 3px 6px; margin-right: 6px; border: 1px solid var(--gold); color: var(--gold); vertical-align: 1px; }
 .tr-new-note { color: var(--dim); font-size: .95rem; margin: 0 0 8px; }
+/* (15.0) Reads badly: lines marked as you read, sent in one note */
+.tr-mark { font: inherit; font-size: .92rem; margin-left: 10px; padding: 2px 8px; background: none; color: var(--dim); border: 1px solid var(--edge); cursor: pointer; }
+.tr-mark[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
+.tr-marks { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 10px 14px; margin: 8px 0; }
+.tr-marks[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -98,11 +103,12 @@
 <div class="wrap narrow tr">
   <table class="tr-sum">
     <thead><tr><th scope="col">언어</th><th scope="col">문구</th><th scope="col">아직 영어</th><th scope="col">14.0.3 이후 새로 추가</th><th scope="col"><span class="sr">살펴보기</span></th></tr></thead>
-    <tbody><tr><th scope="row"><span lang="de">Deutsch</span></th><td>6144</td><td>14</td><td>816</td><td><button type="button" class="btn line small" data-lang="de">살펴보기</button></td></tr><tr><th scope="row"><span lang="fr">Français</span></th><td>6144</td><td>16</td><td>816</td><td><button type="button" class="btn line small" data-lang="fr">살펴보기</button></td></tr><tr><th scope="row"><span lang="es">Español</span></th><td>6144</td><td>16</td><td>816</td><td><button type="button" class="btn line small" data-lang="es">살펴보기</button></td></tr><tr><th scope="row"><span lang="ru">Русский</span></th><td>6144</td><td>5</td><td>816</td><td><button type="button" class="btn line small" data-lang="ru">살펴보기</button></td></tr><tr><th scope="row"><span lang="pt">Português</span></th><td>6144</td><td>18</td><td>816</td><td><button type="button" class="btn line small" data-lang="pt">살펴보기</button></td></tr><tr><th scope="row"><span lang="it">Italiano</span></th><td>6144</td><td>18</td><td>816</td><td><button type="button" class="btn line small" data-lang="it">살펴보기</button></td></tr><tr><th scope="row"><span lang="ko">한국어</span></th><td>6144</td><td>5</td><td>816</td><td><button type="button" class="btn line small" data-lang="ko">살펴보기</button></td></tr><tr><th scope="row"><span lang="zh">中文</span></th><td>6144</td><td>2</td><td>816</td><td><button type="button" class="btn line small" data-lang="zh">살펴보기</button></td></tr></tbody>
+    <tbody><tr><th scope="row"><span lang="de">Deutsch</span></th><td>7358</td><td>16</td><td>2030</td><td><button type="button" class="btn line small" data-lang="de">살펴보기</button></td></tr><tr><th scope="row"><span lang="fr">Français</span></th><td>7358</td><td>20</td><td>2030</td><td><button type="button" class="btn line small" data-lang="fr">살펴보기</button></td></tr><tr><th scope="row"><span lang="es">Español</span></th><td>7358</td><td>20</td><td>2030</td><td><button type="button" class="btn line small" data-lang="es">살펴보기</button></td></tr><tr><th scope="row"><span lang="ru">Русский</span></th><td>7358</td><td>7</td><td>2030</td><td><button type="button" class="btn line small" data-lang="ru">살펴보기</button></td></tr><tr><th scope="row"><span lang="pt">Português</span></th><td>7358</td><td>23</td><td>2030</td><td><button type="button" class="btn line small" data-lang="pt">살펴보기</button></td></tr><tr><th scope="row"><span lang="it">Italiano</span></th><td>7358</td><td>23</td><td>2030</td><td><button type="button" class="btn line small" data-lang="it">살펴보기</button></td></tr><tr><th scope="row"><span lang="ko">한국어</span></th><td>7358</td><td>7</td><td>2030</td><td><button type="button" class="btn line small" data-lang="ko">살펴보기</button></td></tr><tr><th scope="row"><span lang="zh">中文</span></th><td>7358</td><td>4</td><td>2030</td><td><button type="button" class="btn line small" data-lang="zh">살펴보기</button></td></tr></tbody>
   </table>
   <section id="look" aria-labelledby="h-look">
     <h2 id="h-look">문구 찾기</h2>
     <div class="tr-tools">
+      <label>문구 대상 <select id="tr-src"><option value="addon" selected>애드온</option><option value="site">이 웹사이트</option></select></label>
       <label>언어 <select id="tr-lang"><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="ru">Русский</option><option value="pt">Português</option><option value="it">Italiano</option><option value="ko" selected>한국어</option><option value="zh">中文</option></select></label>
       <label class="grow">검색 <input type="search" id="tr-q" autocomplete="off"></label>
       <label class="tick"><input type="checkbox" id="tr-same"> 아직 영어인 것만</label>
@@ -110,12 +116,17 @@
     </div>
     <p class="tr-new-note">14.0.3 이후 새로 추가: 해당 릴리스 이후 애드온에 추가되었거나 표현이 바뀐 문구입니다. 검토가 가장 덜 된 부분이라 여기서부터 보는 것이 좋습니다.</p>
     <p id="tr-count" class="tr-count" role="status"></p>
+    <div id="tr-marks" class="tr-marks card" hidden><span id="tr-marks-count" role="status"></span>
+      <a id="tr-marks-send" class="btn small" href="#" rel="noopener">표시한 줄 보내기</a>
+      <button type="button" class="btn line small" id="tr-marks-clear">표시 지우기</button></div>
     <ol id="tr-list" class="tr-list"></ol>
     <p><button type="button" class="btn line small" id="tr-more" hidden>더 보기</button></p>
   </section>
   <section class="tr-how" aria-labelledby="h-how">
     <h2 id="h-how">수정 보내기</h2>
+    <p>웹사이트 자체의 문구도 여기에 있습니다. 문구 대상에서 이 웹사이트를 고르세요. 그 문구의 수정도 같은 방법으로 보내면 됩니다.</p>
     <p>각 문구에는 &quot;수정 제안&quot; 링크가 있어, 영어와 현재 번역이 채워진 GitHub 메모가 열립니다. 그 아래에 더 나은 번역을 적어 주세요. 계정이 없다면 <a href="https://discord.gg/qeSMwQWyPR">Discord</a>에 올려 주세요.</p>
+    <p>전체를 읽고 있나요? 어색한 줄마다 &quot;어색해요&quot;를 누른 뒤 한 번에 모두 보내세요. 표시는 보내거나 지울 때까지 이 브라우저에 남습니다.</p>
     <p>문구의 %s나 %d는 그대로 두세요: 숫자나 이름이 들어가는 자리입니다. 수정은 다음 버전에 반영되며 변경 기록에 감사 인사를 남깁니다.</p>
   </section>
 </div>
@@ -136,6 +147,11 @@
         <li><a href="/ko/marketplace/">스튜디오 배치</a></li>
         <li><a href="/ko/translate/">번역 돕기</a></li>
         <li><a href="/ko/known-issues/">알려진 문제</a></li>
+        <li><a href="/ko/tour/">기능 둘러보기</a></li>
+        <li><a href="/ko/beta/">베타 테스터</a></li>
+        <li><a href="/ko/settings-builder/">설정 빌더</a></li>
+        <li><a href="/ko/plugin-api/">플러그인 API</a></li>
+        <li><a href="/ko/guides-gallery/">안내서 갤러리</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>
@@ -150,6 +166,6 @@
   </div>
 </footer>
 <script src="/assets/site.js?v=2dd8abee61" defer></script>
-<script src="/assets/translate.js?v=5cb38cc31a" defer></script>
+<script src="/assets/translate.js?v=db1776a371" defer></script>
 </body>
 </html>

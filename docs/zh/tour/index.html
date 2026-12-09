@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-Hans" data-lang="zh" data-page="tour">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>功能导览 · Fantasy Glass UI</title>
+<meta name="description" content="Fantasy Glass UI 的主要窗口，和游戏里一模一样，带编号的位置可以点击，查看每一部分的作用。">
+<link rel="canonical" href="https://fantasyglassui.com/zh/tour/">
+<link rel="alternate" hreflang="en" href="https://fantasyglassui.com/tour/">
+<link rel="alternate" hreflang="de" href="https://fantasyglassui.com/de/tour/">
+<link rel="alternate" hreflang="fr" href="https://fantasyglassui.com/fr/tour/">
+<link rel="alternate" hreflang="es" href="https://fantasyglassui.com/es/tour/">
+<link rel="alternate" hreflang="ru" href="https://fantasyglassui.com/ru/tour/">
+<link rel="alternate" hreflang="pt" href="https://fantasyglassui.com/pt/tour/">
+<link rel="alternate" hreflang="it" href="https://fantasyglassui.com/it/tour/">
+<link rel="alternate" hreflang="ko" href="https://fantasyglassui.com/ko/tour/">
+<link rel="alternate" hreflang="zh-Hans" href="https://fantasyglassui.com/zh/tour/">
+<link rel="alternate" hreflang="x-default" href="https://fantasyglassui.com/tour/">
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Fantasy Glass UI releases" href="/feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fantasy Glass UI">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:title" content="功能导览 · Fantasy Glass UI">
+<meta property="og:description" content="Fantasy Glass UI 的主要窗口，和游戏里一模一样，带编号的位置可以点击，查看每一部分的作用。">
+<meta property="og:url" content="https://fantasyglassui.com/zh/tour/">
+<meta property="og:image" content="https://fantasyglassui.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fantasy Glass UI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="功能导览 · Fantasy Glass UI">
+<meta name="twitter:description" content="Fantasy Glass UI 的主要窗口，和游戏里一模一样，带编号的位置可以点击，查看每一部分的作用。">
+<meta name="twitter:image" content="https://fantasyglassui.com/og.jpg">
+<meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="zh",page="tour/",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=9495293704">
+<style>
+/* (15.0) The feature tour: the picture with its numbered spots, and the words beside it (under it on a phone). */
+.tour { padding-block: 4px 48px; }
+.tour-tabs { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; padding: 0; }
+.tour-tabs a { text-decoration: none; }
+.tour-tabs a[aria-current="step"] { background: var(--gold); color: var(--on-gold); }
+.tour-n { display: inline-grid; place-items: center; min-width: 1.5em; height: 1.5em; font-weight: 700; font-size: .85em; border-radius: 50%; border: 1px solid currentColor; }
+.tour-step { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 28px; align-items: start; padding-block: 12px 36px; border-bottom: 1px solid var(--rule); }
+.tour-one .tour-step { border-bottom: 0; }
+.tour-step[hidden] { display: none; }
+.tour-fig { position: relative; margin: 0; background: var(--shot); }
+.tour-fig img { display: block; width: 100%; height: auto; }
+.tour-pin { position: absolute; transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%; border: 2px solid #14110a; background: #f0c66b; color: #14110a; font: 700 .9rem/1 var(--body); cursor: pointer; box-shadow: 0 0 0 3px rgba(240, 198, 107, .35), 0 2px 8px rgba(0, 0, 0, .6); padding: 0; }
+.tour-pin.lit { background: #ffffff; box-shadow: 0 0 0 4px #f0c66b, 0 2px 10px rgba(0, 0, 0, .7); }
+.tour-pin:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+.tour-text h2 { margin: 4px 0 8px; }
+.tour-text .lede { color: var(--dim); }
+.tour-open { color: var(--dim); }
+.tour-open .eyebrow { display: block; margin-bottom: 2px; }
+.tour-spots { list-style: none; margin: 16px 0; padding: 0; display: grid; gap: 6px; }
+.tour-spots li { border: 1px solid var(--line); padding: 8px 12px; }
+.tour-spots li.lit { border-color: var(--gold); }
+.tour-spots p { margin: 4px 0 0; color: var(--dim); }
+.tour-one .tour-spots li:not(.lit) p { display: none; }
+.tour-item { all: unset; cursor: pointer; display: flex; gap: 8px; align-items: center; width: 100%; }
+.tour-item:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.tour-nav { display: flex; gap: 10px; }
+.tour-end { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; color: var(--dim); }
+@media (max-width: 900px) { .tour-step { grid-template-columns: minmax(0, 1fr); gap: 16px; } .tour-pin { width: 24px; height: 24px; font-size: .78rem; } }
+.tour-fig.tall { max-width: 460px; margin-inline: auto; }
+.tour-tabs { scroll-margin-top: 80px; }
+.tour-nav [hidden] { display: none; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/zh/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
+    <nav class="site-nav" id="site-nav" aria-label="页面">
+      <ul><li><a href="/zh/">首页</a></li><li><a href="/zh/features/">功能</a></li><li><a href="/zh/themes/">主题</a></li><li><a href="/zh/guide-and-gold/">指南与金币</a></li><li><a href="/zh/get-started/">开始使用</a></li><li><a href="/zh/changelog/">更新日志</a></li><li><a href="/zh/roadmap/">路线图</a></li><li><a href="/zh/map/">世界地图</a></li></ul>
+      <div class="head-tools">
+        <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">语言</span><select id="lang"><option value="/tour/" data-code="en" lang="en">English</option><option value="/de/tour/" data-code="de" lang="de">Deutsch</option><option value="/fr/tour/" data-code="fr" lang="fr">Français</option><option value="/es/tour/" data-code="es" lang="es">Español</option><option value="/ru/tour/" data-code="ru" lang="ru">Русский</option><option value="/pt/tour/" data-code="pt" lang="pt">Português</option><option value="/it/tour/" data-code="it" lang="it">Italiano</option><option value="/ko/tour/" data-code="ko" lang="ko">한국어</option><option value="/zh/tour/" data-code="zh" lang="zh-Hans" selected>中文</option></select></label>
+        <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="深色模式"><span class="sr-only">深色模式</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+    </nav>
+    <a class="btn small head-dl" href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">下载</a>
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="sr-only">菜单</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="chip wearing" id="unwear" type="button" hidden>正在使用 <b id="wearname"></b>：恢复网站配色</button>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<!-- The feature tour (15.0). pages/tour/body.py, tour.json and script.js; see site-src/PAGES.md. -->
+<div class="wrap page-head">
+  <span class="eyebrow">一览</span>
+  <h1>功能导览</h1>
+  <p class="lede">插件的主要窗口，和游戏里一模一样。点击图片上的数字，就能看到那一部分的作用。</p>
+</div>
+<div class="wrap tour">
+  <nav aria-label="导览步骤"><ol class="tour-tabs"><li><a class="chip" href="#screen" data-step="screen"><span class="tour-n">1</span> 你的整个屏幕</a></li><li><a class="chip" href="#options" data-step="options"><span class="tour-n">2</span> 选项窗口</a></li><li><a class="chip" href="#bags" data-step="bags"><span class="tour-n">3</span> 背包</a></li><li><a class="chip" href="#planner" data-step="planner"><span class="tour-n">4</span> 路线规划器</a></li><li><a class="chip" href="#gold" data-step="gold"><span class="tour-n">5</span> 赚金方法</a></li><li><a class="chip" href="#map" data-step="map"><span class="tour-n">6</span> 地图与路线</a></li></ol></nav>
+  <section class="tour-step" id="screen" aria-labelledby="h-screen" data-step="screen">
+    <div class="tour-pic">
+      <figure class="tour-fig cut"><img src="/shots/celestial-screen.webp" srcset="/shots/celestial-screen-480.webp 480w, /shots/celestial-screen-800.webp 800w, /shots/celestial-screen-1600.webp 1600w, /shots/celestial-screen.webp 2400w" sizes="(max-width: 900px) 100vw, 740px" width="2400" height="955" alt="星空主题的完整画面：队伍、玩家与目标、施法条、动作条和小地图。" loading="lazy" decoding="async"><button type="button" class="tour-pin" style="left:12%;top:33%" data-spot="1" aria-label="1. 小队框体">1</button><button type="button" class="tour-pin" style="left:40%;top:63%" data-spot="2" aria-label="2. 你的框体">2</button><button type="button" class="tour-pin" style="left:61%;top:63%" data-spot="3" aria-label="3. 你的目标">3</button><button type="button" class="tour-pin" style="left:48%;top:93%" data-spot="4" aria-label="4. 动作条">4</button><button type="button" class="tour-pin" style="left:96%;top:12%" data-spot="5" aria-label="5. 小地图">5</button></figure>
+    </div>
+    <div class="tour-text">
+      <p class="eyebrow">第 1 步，共 6 步</p>
+      <h2 id="h-screen">你的整个屏幕</h2>
+      <p class="lede">每个框体、动作条和窗口都是同一种外观。这里是星空主题。</p>
+      <p class="tour-open"><span class="eyebrow">游戏内</span> 在 <code>/fgui</code> 的外观与主题中选一个主题，或输入 <code>/fgui theme</code>。</p>
+      <ol class="tour-spots"><li data-spot="1"><button type="button" class="tour-item" data-spot="1"><span class="tour-n">1</span> <b>小队框体</b></button><p>你的队伍，显示生命值、能量和重要的减益效果。关掉它们就会改用游戏自带的。</p></li><li data-spot="2"><button type="button" class="tour-item" data-spot="2"><span class="tour-n">2</span> <b>你的框体</b></button><p>开启 Starcut 时，生命值和能量条会像宝石一样切割成形。</p></li><li data-spot="3"><button type="button" class="tour-item" data-spot="3"><span class="tour-n">3</span> <b>你的目标</b></button><p>它的生命值、施法和光环就显示在旁边。</p></li><li data-spot="4"><button type="button" class="tour-item" data-spot="4"><span class="tour-n">4</span> <b>动作条</b></button><p>你主题下的游戏动作条，带冷却数字和按键文字。</p></li><li data-spot="5"><button type="button" class="tour-item" data-spot="5"><span class="tour-n">5</span> <b>小地图</b></button><p>方形、圆形或切割造型，按钮也收拢在一起。</p></li></ol>
+      <p class="tour-nav"><a class="btn line small tour-back" href="#" hidden>上一步</a> <a class="btn small tour-next" href="#options">下一步</a></p>
+    </div>
+  </section>
+  <section class="tour-step" id="options" aria-labelledby="h-options" data-step="options">
+    <div class="tour-pic">
+      <figure class="tour-fig cut"><img src="/shots/glass-settings.webp" srcset="/shots/glass-settings-480.webp 480w, /shots/glass-settings-800.webp 800w, /shots/glass-settings.webp 1070w" sizes="(max-width: 900px) 100vw, 740px" width="1070" height="730" alt="玻璃主题下的选项窗口：左边是各个分区，每个主题都是一个图块。" loading="lazy" decoding="async"><button type="button" class="tour-pin" style="left:14%;top:13%" data-spot="1" aria-label="1. 搜索所有选项">1</button><button type="button" class="tour-pin" style="left:15%;top:50%" data-spot="2" aria-label="2. 分区">2</button><button type="button" class="tour-pin" style="left:55%;top:30%" data-spot="3" aria-label="3. 主题图块">3</button><button type="button" class="tour-pin" style="left:73%;top:6%" data-spot="4" aria-label="4. 简单模式或全部选项">4</button><button type="button" class="tour-pin" style="left:14%;top:93%" data-spot="5" aria-label="5. 重新运行设置向导">5</button><button type="button" class="tour-pin" style="left:76%;top:93%" data-spot="6" aria-label="6. 撤销上次更改">6</button></figure>
+    </div>
+    <div class="tour-text">
+      <p class="eyebrow">第 2 步，共 6 步</p>
+      <h2 id="h-options">选项窗口</h2>
+      <p class="lede">所有开关集中在一个窗口，按分区排列，还能一次搜索全部。</p>
+      <p class="tour-open"><span class="eyebrow">游戏内</span> 输入 <code>/fgui</code>，或点击小地图按钮。</p>
+      <ol class="tour-spots"><li data-spot="1"><button type="button" class="tour-item" data-spot="1"><span class="tour-n">1</span> <b>搜索所有选项</b></button><p>输入一个词，包含它的所有开关都会显示出来，不管在哪个分区。</p></li><li data-spot="2"><button type="button" class="tour-item" data-spot="2"><span class="tour-n">2</span> <b>分区</b></button><p>外观与主题、框体、战斗、背包、任务、聊天等等。数字表示每一类开启了多少项。</p></li><li data-spot="3"><button type="button" class="tour-item" data-spot="3"><span class="tour-n">3</span> <b>主题图块</b></button><p>点一下图块，整个屏幕立刻跟着变。</p></li><li data-spot="4"><button type="button" class="tour-item" data-spot="4"><span class="tour-n">4</span> <b>简单模式或全部选项</b></button><p>简单模式只显示大多数玩家会找的选项，搜索仍能找到每一项。</p></li><li data-spot="5"><button type="button" class="tour-item" data-spot="5"><span class="tour-n">5</span> <b>重新运行设置向导</b></button><p>再走一遍首次登录时的设置：职责、主题、布局和语言。</p></li><li data-spot="6"><button type="button" class="tour-item" data-spot="6"><span class="tour-n">6</span> <b>撤销上次更改</b></button><p>误动了某个开关？点一下就能恢复。</p></li></ol>
+      <p class="tour-nav"><a class="btn line small tour-back" href="#screen">上一步</a> <a class="btn small tour-next" href="#bags">下一步</a></p>
+    </div>
+  </section>
+  <section class="tour-step" id="bags" aria-labelledby="h-bags" data-step="bags">
+    <div class="tour-pic">
+      <figure class="tour-fig cut tall"><img src="/shots/glass-bags.webp" srcset="/shots/glass-bags-480.webp 480w, /shots/glass-bags.webp 540w" sizes="(max-width: 900px) 100vw, 740px" width="540" height="700" alt="玻璃主题下的背包窗口，带搜索、按钮和物品。" loading="lazy" decoding="async"><button type="button" class="tour-pin" style="left:22%;top:10%" data-spot="1" aria-label="1. 搜索">1</button><button type="button" class="tour-pin" style="left:62%;top:6%" data-spot="2" aria-label="2. 网格或分区">2</button><button type="button" class="tour-pin" style="left:78%;top:6%" data-spot="3" aria-label="3. 排序">3</button><button type="button" class="tour-pin" style="left:66%;top:10%" data-spot="4" aria-label="4. 银行、公会和其他角色">4</button><button type="button" class="tour-pin" style="left:83%;top:10%" data-spot="5" aria-label="5. 装备最佳">5</button><button type="button" class="tour-pin" style="left:22%;top:67%" data-spot="6" aria-label="6. 你的金币">6</button></figure>
+    </div>
+    <div class="tour-text">
+      <p class="eyebrow">第 3 步，共 6 步</p>
+      <h2 id="h-bags">背包</h2>
+      <p class="lede">所有背包集中在一个窗口，带搜索、整理，还能看到你其他角色的背包。</p>
+      <p class="tour-open"><span class="eyebrow">游戏内</span> 按 <b>B</b>，或打开任意一个背包。</p>
+      <ol class="tour-spots"><li data-spot="1"><button type="button" class="tour-item" data-spot="1"><span class="tour-n">1</span> <b>搜索</b></button><p>输入名称的一部分，只有匹配的项会保持高亮。</p></li><li data-spot="2"><button type="button" class="tour-item" data-spot="2"><span class="tour-n">2</span> <b>网格或分区</b></button><p>一个网格，或按你可修改的背包规则排序的分区。</p></li><li data-spot="3"><button type="button" class="tour-item" data-spot="3"><span class="tour-n">3</span> <b>排序</b></button><p>一键整理好所有东西。</p></li><li data-spot="4"><button type="button" class="tour-item" data-spot="4"><span class="tour-n">4</span> <b>银行、公会和其他角色</b></button><p>不用跑过去，就能看到你的银行、公会银行和其他角色背包里有什么。</p></li><li data-spot="5"><button type="button" class="tour-item" data-spot="5"><span class="tour-n">5</span> <b>装备最佳</b></button><p>按物品等级穿上背包里的所有升级装备，而且只用已经与你绑定的装备。</p></li><li data-spot="6"><button type="button" class="tour-item" data-spot="6"><span class="tour-n">6</span> <b>你的金币</b></button><p>窗口底部显示你的金币、银币和铜币。</p></li></ol>
+      <p class="tour-nav"><a class="btn line small tour-back" href="#options">上一步</a> <a class="btn small tour-next" href="#planner">下一步</a></p>
+    </div>
+  </section>
+  <section class="tour-step" id="planner" aria-labelledby="h-planner" data-step="planner">
+    <div class="tour-pic">
+      <figure class="tour-fig cut"><img src="/shots/route-planner.webp" srcset="/shots/route-planner-480.webp 480w, /shots/route-planner-800.webp 800w, /shots/route-planner-1600.webp 1600w, /shots/route-planner.webp 1920w" sizes="(max-width: 900px) 100vw, 740px" width="1920" height="1080" alt="路线规划器窗口，带按钮和路线选项。" loading="lazy" decoding="async"><button type="button" class="tour-pin" style="left:22%;top:38%" data-spot="1" aria-label="1. 规划我的路线">1</button><button type="button" class="tour-pin" style="left:36%;top:38%" data-spot="2" aria-label="2. 赚金方法">2</button><button type="button" class="tour-pin" style="left:46%;top:19%" data-spot="3" aria-label="3. 规划器如何工作">3</button><button type="button" class="tour-pin" style="left:28%;top:46%" data-spot="4" aria-label="4. 组队任务">4</button><button type="button" class="tour-pin" style="left:51%;top:66%" data-spot="5" aria-label="5. 路线包含什么">5</button></figure>
+    </div>
+    <div class="tour-text">
+      <p class="eyebrow">第 4 步，共 6 步</p>
+      <h2 id="h-planner">路线规划器</h2>
+      <p class="lede">从你当前所在的位置出发，逐个任务规划路线，包括飞行、船只和你的炉石。</p>
+      <p class="tour-open"><span class="eyebrow">游戏内</span> 输入 <code>/fgui plan</code>。</p>
+      <ol class="tour-spots"><li data-spot="1"><button type="button" class="tour-item" data-spot="1"><span class="tour-n">1</span> <b>规划我的路线</b></button><p>从你当前所在位置算出路线，并显示第一步。</p></li><li data-spot="2"><button type="button" class="tour-item" data-spot="2"><span class="tour-n">2</span> <b>赚金方法</b></button><p>在规划器旁边打开金币顾问。</p></li><li data-spot="3"><button type="button" class="tour-item" data-spot="3"><span class="tour-n">3</span> <b>规划器如何工作</b></button><p>游戏内的规划器简短指南。</p></li><li data-spot="4"><button type="button" class="tour-item" data-spot="4"><span class="tour-n">4</span> <b>组队任务</b></button><p>“单人”只规划你能独自完成的任务；“全部”还包括组队任务。</p></li><li data-spot="5"><button type="button" class="tour-item" data-spot="5"><span class="tour-n">5</span> <b>路线包含什么</b></button><p>职业任务按时完成、副本收益更高时才跑、你的职业能单刷的精英怪：每一项都是一个开关。</p></li></ol>
+      <p class="tour-nav"><a class="btn line small tour-back" href="#bags">上一步</a> <a class="btn small tour-next" href="#gold">下一步</a></p>
+    </div>
+  </section>
+  <section class="tour-step" id="gold" aria-labelledby="h-gold" data-step="gold">
+    <div class="tour-pic">
+      <figure class="tour-fig cut"><img src="/shots/glass-gold.webp" srcset="/shots/glass-gold-480.webp 480w, /shots/glass-gold-800.webp 800w, /shots/glass-gold-1600.webp 1600w, /shots/glass-gold.webp 1920w" sizes="(max-width: 900px) 100vw, 740px" width="1920" height="1080" alt="“赚金方法”窗口：权重、目标和方法列表，旁边是背包。" loading="lazy" decoding="async"><button type="button" class="tour-pin" style="left:26%;top:25%" data-spot="1" aria-label="1. 轻松赚钱">1</button><button type="button" class="tour-pin" style="left:45%;top:25%" data-spot="2" aria-label="2. 金币、轻松与稳妥">2</button><button type="button" class="tour-pin" style="left:30%;top:30%" data-spot="3" aria-label="3. 存钱目标">3</button><button type="button" class="tour-pin" style="left:40%;top:48%" data-spot="4" aria-label="4. 排好序的方法">4</button><button type="button" class="tour-pin" style="left:55%;top:41%" data-spot="5" aria-label="5. 前往">5</button></figure>
+    </div>
+    <div class="tour-text">
+      <p class="eyebrow">第 5 步，共 6 步</p>
+      <h2 id="h-gold">赚金方法</h2>
+      <p class="lede">通过刷怪、采集、制作和出售赚金币的方法，按适合你的程度排好序。</p>
+      <p class="tour-open"><span class="eyebrow">游戏内</span> 输入 <code>/fgui gold</code>。</p>
+      <ol class="tour-spots"><li data-spot="1"><button type="button" class="tour-item" data-spot="1"><span class="tour-n">1</span> <b>轻松赚钱</b></button><p>现成的权重方案：最多金币、轻松赚钱或稳妥。</p></li><li data-spot="2"><button type="button" class="tour-item" data-spot="2"><span class="tour-n">2</span> <b>金币、轻松与稳妥</b></button><p>拖动每个滑块，按你喜欢的方式给各种赚钱方法排序。</p></li><li data-spot="3"><button type="button" class="tour-item" data-spot="3"><span class="tour-n">3</span> <b>存钱目标</b></button><p>输入一个目标，比如骑术，每种方法都会告诉你要多久才能达成。</p></li><li data-spot="4"><button type="button" class="tour-item" data-spot="4"><span class="tour-n">4</span> <b>排好序的方法</b></button><p>每一行都会标明数字是根据价格估算的，还是你实际测得的。</p></li><li data-spot="5"><button type="button" class="tour-item" data-spot="5"><span class="tour-n">5</span> <b>前往</b></button><p>用路线规划器带你过去，或列出该方法的各个步骤。</p></li></ol>
+      <p class="tour-nav"><a class="btn line small tour-back" href="#planner">上一步</a> <a class="btn small tour-next" href="#map">下一步</a></p>
+    </div>
+  </section>
+  <section class="tour-step" id="map" aria-labelledby="h-map" data-step="map">
+    <div class="tour-pic">
+      <figure class="tour-fig cut"><img src="/shots/celestial-map.webp" srcset="/shots/celestial-map-480.webp 480w, /shots/celestial-map-800.webp 800w, /shots/celestial-map-1600.webp 1600w, /shots/celestial-map.webp 1920w" sizes="(max-width: 900px) 100vw, 740px" width="1920" height="1080" alt="星空主题下，世界地图与路线规划器并排。" loading="lazy" decoding="async"><button type="button" class="tour-pin" style="left:58%;top:30%" data-spot="1" aria-label="1. 你主题下的地图">1</button><button type="button" class="tour-pin" style="left:20%;top:25%" data-spot="2" aria-label="2. 旁边的规划器">2</button><button type="button" class="tour-pin" style="left:82%;top:20%" data-spot="3" aria-label="3. 你的任务">3</button></figure>
+    </div>
+    <div class="tour-text">
+      <p class="eyebrow">第 6 步，共 6 步</p>
+      <h2 id="h-map">地图与路线</h2>
+      <p class="lede">规划器和地图并排显示，下一步在哪里一目了然。</p>
+      <p class="tour-open"><span class="eyebrow">游戏内</span> 按 <b>M</b> 打开地图，输入 <code>/fgui plan</code> 打开规划器。</p>
+      <ol class="tour-spots"><li data-spot="1"><button type="button" class="tour-item" data-spot="1"><span class="tour-n">1</span> <b>你主题下的地图</b></button><p>游戏的世界地图，和其他界面一样加上了同款边框。</p></li><li data-spot="2"><button type="button" class="tour-item" data-spot="2"><span class="tour-n">2</span> <b>旁边的规划器</b></button><p>你查看地图时，路线的当前步骤和选项仍然保持打开。</p></li><li data-spot="3"><button type="button" class="tour-item" data-spot="3"><span class="tour-n">3</span> <b>你的任务</b></button><p>你手头的任务，列在地图旁边。</p></li></ol>
+      <p class="tour-nav"><a class="btn line small tour-back" href="#gold">上一步</a> <a class="btn small tour-next" href="#" hidden>下一步</a></p>
+    </div>
+  </section>
+  <p class="tour-end">看够了吗？ <a class="btn" href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">在 CurseForge 下载</a> <a class="btn line" href="/zh/get-started/">开始使用</a> <a class="btn line" href="/zh/settings-builder/">设置生成器</a></p>
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-row">
+      <span>Fantasy Glass UI，作者 DustyMouse。免费，适用于 WoW Forever。</span>
+      <ul>
+        <li><a href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">CurseForge</a></li>
+        <li><a href="https://discord.gg/qeSMwQWyPR">Discord</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI">GitHub</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI/wiki">Wiki</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new/choose">报告问题</a></li>
+        <li><a href="/zh/accessibility/">辅助功能</a></li>
+        <li><a href="/zh/press/">媒体资料包</a></li>
+        <li><a href="/zh/gallery/">主题画廊</a></li>
+        <li><a href="/zh/marketplace/">工作室布局</a></li>
+        <li><a href="/zh/translate/">协助翻译</a></li>
+        <li><a href="/zh/known-issues/">已知问题</a></li>
+        <li><a href="/zh/tour/">功能导览</a></li>
+        <li><a href="/zh/beta/">测试员</a></li>
+        <li><a href="/zh/settings-builder/">设置生成器</a></li>
+        <li><a href="/zh/plugin-api/">插件 API</a></li>
+        <li><a href="/zh/guides-gallery/">指南画廊</a></li>
+        <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
+        <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
+        <li><a href="https://warcrest-addon.com">Warcrest</a></li>
+      </ul>
+    </div>
+    <div class="foot-row">
+      <span>联系: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
+      <p class="status"><span>版本 <b>14.6.0</b></span><span class="sep" aria-hidden="true">·</span><span>更新于 <time datetime="2026-12-04">2026-12-04</time></span><span class="sep" aria-hidden="true">·</span><span>已对照 WoW: Forever <b>1.60.1 (70938)</b> 检查</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">源代码</a></span></p>
+    </div>
+    <nav class="foot-row foot-langs" aria-label="语言"><ul><li><a href="/tour/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/tour/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/tour/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/tour/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/tour/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/tour/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/tour/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/tour/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/tour/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh" aria-current="true">中文</a></li></ul></nav>
+    <p class="trnote">本页翻译未经母语者校对，欢迎指正。</p>
+  </div>
+</footer>
+<script src="/assets/site.js?v=2dd8abee61" defer></script>
+<script src="/assets/tour.js?v=b87402ff13" defer></script>
+</body>
+</html>

@@ -64,6 +64,10 @@
 .ki-how { padding: 20px 24px 8px; }
 .ki-how p { color: var(--dim); }
 @media (max-width: 560px) { .ki, .ki-how { padding-inline: 16px; } }
+/* (15.0) error-free sessions by version */
+.ki-sessions { width: 100%; border-collapse: collapse; margin: 8px 0 28px; }
+.ki-sessions th, .ki-sessions td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.ki-sessions td { color: var(--dim); }
 </style>
 </head>
 <body>
@@ -95,7 +99,9 @@
   <p class="ki-none card filled">目前没有已知的问题。</p>
   </section>
   
+  
   <aside class="ki-how card" aria-labelledby="h-ki-how"><h2 id="h-ki-how" class="h3">还有其他问题吗?</h2>
+    <p>在 <a href="https://discord.gg/qeSMwQWyPR">Discord</a> 的 <b>#bug-reports</b> 里反馈过问题？只要我们也能复现，它就会连同绕过办法一起列在这里，标记为“Discord 上已反馈”，直到它在 GitHub 上有了 issue。</p>
     <p>在游戏中打开 <code>/fgui</code>,点击<b>报告问题</b>,然后把文本粘贴到 <a href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new/choose">GitHub 上的新 issue</a> 或 <a href="https://discord.gg/qeSMwQWyPR">Discord</a> 中。修复内容会列在<a href="/zh/changelog/">更新日志</a>中。</p>
   </aside>
 </div>
@@ -116,6 +122,11 @@
         <li><a href="/zh/marketplace/">工作室布局</a></li>
         <li><a href="/zh/translate/">协助翻译</a></li>
         <li><a href="/zh/known-issues/">已知问题</a></li>
+        <li><a href="/zh/tour/">功能导览</a></li>
+        <li><a href="/zh/beta/">测试员</a></li>
+        <li><a href="/zh/settings-builder/">设置生成器</a></li>
+        <li><a href="/zh/plugin-api/">插件 API</a></li>
+        <li><a href="/zh/guides-gallery/">指南画廊</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>

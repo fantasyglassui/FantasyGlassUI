@@ -66,6 +66,16 @@ nav.jump a:hover { border-color: var(--frost); }
 @media (max-width: 560px) { .need { padding: 18px 16px 6px; } }
 .need.new { --c: color-mix(in srgb, var(--gold) 55%, var(--line)); }
 .need li code { font-size: .88em; }
+/* (15.0) accessibility stories */
+.stories { margin-block: 36px; }
+.story-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin: 14px 0; }
+.story { padding: 16px 18px; }
+.story h3 { margin: 4px 0 6px; }
+.story p { color: var(--dim); margin: 0 0 8px; }
+.story-need { font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; }
+.story-by { font-style: italic; font-size: .92rem; }
+.story-sw { color: var(--eyebrow) !important; font-size: .85rem; font-weight: 600; margin-bottom: 2px !important; }
+.story ul { margin: 0; padding-left: 1.1em; }
 </style>
 </head>
 <body>
@@ -105,6 +115,12 @@ nav.jump a:hover { border-color: var(--frost); }
 <section class="need card" id="calm" aria-labelledby="h-calm"><h2 id="h-calm">Focus and calm</h2><p class="who">For a quieter screen.</p><ul><li><b>Calm mode.</b> One notification at a time, held for fifteen seconds and put away with a click, and messages that stay up longer.</li><li><b>A wait before tooltips.</b> Tooltips show only when the mouse rests a moment, so sweeping across the screen does not throw one up after another.</li><li><b>A lighter screen.</b> New in 14.6: <b>Light preset for older machines</b> takes the heaviest decoration off in one click (Starcut motion, gems and ornaments, frost and glints, the moving sky and emblems), and a second click puts it back.</li></ul></section>
 <section class="need card" id="share" aria-labelledby="h-share"><h2 id="h-share">Share it</h2><p class="who">For helping a friend, or setting up a new character.</p><ul><li><b>One line of text.</b> All your accessibility settings as one line to copy, keep or give to someone; pasting it back sets them all at once.</li><li><b>A Comfort step in the setup.</b> The first-time setup has a step for seeing, hearing and calm, so it is ready before you play.</li><li><b>The new settings go with it.</b> New in 14.6: the line also carries Larger text's size, settings said aloud, bigger hit areas and hold to confirm.</li><li><b>A check of your settings.</b> New in 14.6: <code>/fgui access check</code>, or <b>Check my accessibility settings</b>, lists settings that may help, from how the game and the add-on are set now: the game's colorblind mode or text to speech, small lettering, and more.</li></ul></section>
   </div>
+  <section class="stories" id="stories" aria-labelledby="h-stories">
+    <h2 id="h-stories">How players set it up</h2>
+    <p>Short write-ups of the accessibility features in use, need by need. Until players send their own, the ones here are examples we wrote, and each says so.</p>
+    <div class="story-grid"><article class="story card" id="story-deaf-dungeons"><p class="story-need"><a href="#hearing">Hearing</a></p><h3>Dungeons with the sound off</h3><p>For a player who cannot hear the game: captions put the sounds that matter on screen, a boss's yells come in big bubbles, and when their focus starts a cast, a line says so in the middle of the screen.</p><p class="story-by">An example setup, written by us</p><p class="story-sw">The switches</p><ul lang="en"><li><a href="/features/#k-captions">Captions for sounds</a></li><li><a href="/features/#k-bubbleBossBig">Chat bubbles: big boss yells</a></li><li><a href="/features/#k-focusCastAlert">Focus cast alert</a></li></ul></article><article class="story card" id="story-listen-levelling"><p class="story-need"><a href="#reading">Reading aloud</a></p><h3>Levelling by ear</h3><p>For a player who would rather listen than read small text: the route is read aloud step by step, what is said nearby is read from the bubbles, and alerts are spoken.</p><p class="story-by">An example setup, written by us</p><p class="story-sw">The switches</p><ul lang="en"><li><a href="/features/#k-plannerSpeak">Read the route aloud</a></li><li><a href="/features/#k-bubbleSpeak">Chat bubbles: read aloud</a></li><li><a href="/features/#k-speakAlerts">Spoken alerts</a></li></ul></article><article class="story card" id="story-red-green"><p class="story-need"><a href="#seeing-color">Color vision</a></p><h3>Red and green that look the same</h3><p>For a player with red-green color blindness: the color vision mode for their kind, and with it an accent moved to a hue they tell apart, so good and bad never rest on red against green alone.</p><p class="story-by">An example setup, written by us</p><p class="story-sw">The switches</p><ul lang="en"><li><a href="/features/#k-colorblindAccent">Color-blind-safe accent</a></li></ul></article><article class="story card" id="story-calm-screen"><p class="story-need"><a href="#motion">Flashing and motion</a></p><h3>A screen that keeps still</h3><p>For a player who gets headaches from moving light: no Starcut animations in fights, the theme's gentle motion off, and no flash when a button is ready.</p><p class="story-by">An example setup, written by us</p><p class="story-sw">The switches</p><ul lang="en"><li><a href="/features/#k-starcutCalmFights">No Starcut animations in fights</a></li><li><a href="/features/#k-themeMotion">Gentle motion in the theme</a></li><li><a href="/features/#k-barReadyFlash">Action buttons: ready flash</a></li></ul></article></div>
+    <p>How do you use them? Tell us in a few lines on <a href="https://discord.gg/qeSMwQWyPR">Discord</a> or at <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a>, with the name you want shown, and say we may put it here. Your story helps the next player find what they need.</p>
+  </section>
   <section class="honest" aria-labelledby="h-honest">
     <h2 id="h-honest">What it does not do (yet)</h2>
     <p>It is not a screen reader: reading aloud covers talk, quests, books, tooltips, whispers and the buttons of the game's main windows, but not every part of every window. The gold window has no keys of its own yet, and is not read aloud. The two readable lettering styles have Western European letters only. Reading aloud uses the voices your computer gives the game. Ideas and problems are welcome on <a href="https://discord.gg/qeSMwQWyPR">Discord</a>.</p>
@@ -127,6 +143,11 @@ nav.jump a:hover { border-color: var(--frost); }
         <li><a href="/marketplace/">Studio layouts</a></li>
         <li><a href="/translate/">Help with translations</a></li>
         <li><a href="/known-issues/">Known issues</a></li>
+        <li><a href="/tour/">Feature tour</a></li>
+        <li><a href="/beta/">Beta testers</a></li>
+        <li><a href="/settings-builder/">Settings builder</a></li>
+        <li><a href="/plugin-api/">Plugin API</a></li>
+        <li><a href="/guides-gallery/">Guide gallery</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>

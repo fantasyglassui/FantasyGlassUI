@@ -66,6 +66,10 @@
 .ki-how { padding: 20px 24px 8px; }
 .ki-how p { color: var(--dim); }
 @media (max-width: 560px) { .ki, .ki-how { padding-inline: 16px; } }
+/* (15.0) error-free sessions by version */
+.ki-sessions { width: 100%; border-collapse: collapse; margin: 8px 0 28px; }
+.ki-sessions th, .ki-sessions td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.ki-sessions td { color: var(--dim); }
 </style>
 </head>
 <body>
@@ -97,7 +101,9 @@
   <p class="ki-none card filled">Nothing is known to be wrong right now.</p>
   </section>
   
+  
   <aside class="ki-how card" aria-labelledby="h-ki-how"><h2 id="h-ki-how" class="h3">Something else wrong?</h2>
+    <p>Reported something in <b>#bug-reports</b> on <a href="https://discord.gg/qeSMwQWyPR">Discord</a>? Once we can make it happen too, it is listed here with a way round it, marked Reported on Discord, until it has an issue on GitHub.</p>
     <p>In the game, open <code>/fgui</code>, press <b>Report a Problem</b> and paste the text into <a href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new/choose">a new issue on GitHub</a> or on <a href="https://discord.gg/qeSMwQWyPR">Discord</a>. Fixes are listed in the <a href="/changelog/">changelog</a>.</p>
   </aside>
 </div>
@@ -118,6 +124,11 @@
         <li><a href="/marketplace/">Studio layouts</a></li>
         <li><a href="/translate/">Help with translations</a></li>
         <li><a href="/known-issues/">Known issues</a></li>
+        <li><a href="/tour/">Feature tour</a></li>
+        <li><a href="/beta/">Beta testers</a></li>
+        <li><a href="/settings-builder/">Settings builder</a></li>
+        <li><a href="/plugin-api/">Plugin API</a></li>
+        <li><a href="/guides-gallery/">Guide gallery</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>

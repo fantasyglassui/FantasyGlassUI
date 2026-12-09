@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="pt" data-lang="pt" data-page="plugin-api">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>API de plugins · Fantasy Glass UI</title>
+<meta name="description" content="Para autores de outros add-ons: as chamadas que o Fantasy Glass UI oferece ao seu add-on, da barra de informações e dos temas a plugins com seus próprios eventos, temporizadores e comandos.">
+<link rel="canonical" href="https://fantasyglassui.com/pt/plugin-api/">
+<link rel="alternate" hreflang="en" href="https://fantasyglassui.com/plugin-api/">
+<link rel="alternate" hreflang="de" href="https://fantasyglassui.com/de/plugin-api/">
+<link rel="alternate" hreflang="fr" href="https://fantasyglassui.com/fr/plugin-api/">
+<link rel="alternate" hreflang="es" href="https://fantasyglassui.com/es/plugin-api/">
+<link rel="alternate" hreflang="ru" href="https://fantasyglassui.com/ru/plugin-api/">
+<link rel="alternate" hreflang="pt" href="https://fantasyglassui.com/pt/plugin-api/">
+<link rel="alternate" hreflang="it" href="https://fantasyglassui.com/it/plugin-api/">
+<link rel="alternate" hreflang="ko" href="https://fantasyglassui.com/ko/plugin-api/">
+<link rel="alternate" hreflang="zh-Hans" href="https://fantasyglassui.com/zh/plugin-api/">
+<link rel="alternate" hreflang="x-default" href="https://fantasyglassui.com/plugin-api/">
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Fantasy Glass UI releases" href="/feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fantasy Glass UI">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:title" content="API de plugins · Fantasy Glass UI">
+<meta property="og:description" content="Para autores de outros add-ons: as chamadas que o Fantasy Glass UI oferece ao seu add-on, da barra de informações e dos temas a plugins com seus próprios eventos, temporizadores e comandos.">
+<meta property="og:url" content="https://fantasyglassui.com/pt/plugin-api/">
+<meta property="og:image" content="https://fantasyglassui.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fantasy Glass UI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="API de plugins · Fantasy Glass UI">
+<meta name="twitter:description" content="Para autores de outros add-ons: as chamadas que o Fantasy Glass UI oferece ao seu add-on, da barra de informações e dos temas a plugins com seus próprios eventos, temporizadores e comandos.">
+<meta name="twitter:image" content="https://fantasyglassui.com/og.jpg">
+<meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="pt",page="plugin-api/",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
+<link rel="preload" href="/fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=9495293704">
+<style>
+/* Plugin API (15.0): the guide for other add-ons, from FantasyGlassUI/API.md. */
+.page-head .lede { color: var(--text); font-size: 1.2rem; margin: 0 0 12px; }
+.api { padding-block: 24px 32px; }
+.api-lede { color: var(--text); }
+.api-toc { padding: 14px 18px; margin: 18px 0 28px; }
+.api-toc ol { margin: 0; padding-left: 20px; columns: 2 220px; }
+.api-toc li { margin: 2px 0; }
+.api-doc h2 { margin-top: 34px; }
+.api-doc h3 { margin-top: 22px; }
+.api-doc pre { overflow-x: auto; padding: 12px 14px; background: var(--raised); border: 1px solid var(--edge); font-size: .9rem; }
+.api-doc code { overflow-wrap: anywhere; }
+.api-doc pre code { overflow-wrap: normal; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/pt/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
+    <nav class="site-nav" id="site-nav" aria-label="Páginas">
+      <ul><li><a href="/pt/">Início</a></li><li><a href="/pt/features/">Recursos</a></li><li><a href="/pt/themes/">Temas</a></li><li><a href="/pt/guide-and-gold/">Guia e ouro</a></li><li><a href="/pt/get-started/">Começar</a></li><li><a href="/pt/changelog/">Histórico</a></li><li><a href="/pt/roadmap/">Roteiro</a></li><li><a href="/pt/map/">Mapa-múndi</a></li></ul>
+      <div class="head-tools">
+        <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">Idioma</span><select id="lang"><option value="/plugin-api/" data-code="en" lang="en">English</option><option value="/de/plugin-api/" data-code="de" lang="de">Deutsch</option><option value="/fr/plugin-api/" data-code="fr" lang="fr">Français</option><option value="/es/plugin-api/" data-code="es" lang="es">Español</option><option value="/ru/plugin-api/" data-code="ru" lang="ru">Русский</option><option value="/pt/plugin-api/" data-code="pt" lang="pt" selected>Português</option><option value="/it/plugin-api/" data-code="it" lang="it">Italiano</option><option value="/ko/plugin-api/" data-code="ko" lang="ko">한국어</option><option value="/zh/plugin-api/" data-code="zh" lang="zh-Hans">中文</option></select></label>
+        <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="Modo escuro"><span class="sr-only">Modo escuro</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+    </nav>
+    <a class="btn small head-dl" href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">Baixar</a>
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="sr-only">Menu</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="chip wearing" id="unwear" type="button" hidden>Usando <b id="wearname"></b>: voltar às cores do site</button>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<!-- Plugin API (15.0). pages/plugin-api/body.py, from FantasyGlassUI/API.md. -->
+<div class="wrap narrow page-head">
+  <h1>API de plugins</h1>
+  <p class="lede">Para autores de outros add-ons: o que o Fantasy Glass UI oferece ao seu add-on e as regras que segue. O guia está em inglês, como o código.</p>
+  <p class="faint"><a href="https://github.com/fantasyglassui/FantasyGlassUI/blob/main/FantasyGlassUI/API.md">O mesmo guia no GitHub</a></p>
+</div>
+<div class="wrap narrow api" lang="en">
+  <p class="api-lede">Fantasy Glass UI offers other add-ons a small, stable API through the global table <code>FantasyGlassUI_API</code>. This guide covers all of it as it stands in 14.0: what each call does, what it returns, and the rules it keeps for you.</p>
+  <nav class="api-toc card" aria-label="Conteúdo"><ol><li><a href="#getting-started">Getting started</a></li><li><a href="#the-rules-every-plugin-shares">The rules every plugin shares</a></li><li><a href="#info-bar">Info bar</a></li><li><a href="#themes">Themes</a></li><li><a href="#commands">Commands</a></li><li><a href="#tools-tab-and-the-guide">Tools tab and the guide</a></li><li><a href="#panels">Panels</a></li><li><a href="#looking-like-fantasy-glass-ui">Looking like Fantasy Glass UI</a></li><li><a href="#starcut-for-your-frames-140">Starcut for your frames (14.0)</a></li><li><a href="#messages">Messages</a></li><li><a href="#questions">Questions</a></li><li><a href="#plugins-events-timers-and-commands-of-your-own-140">Plugins: events, timers and commands of your own (14.0)</a></li><li><a href="#the-command-list-140">The command list (14.0)</a></li><li><a href="#read-only-data-and-the-developer-tools-140">Read-only data and the developer tools (14.0)</a></li><li><a href="#what-changed-in-140">What changed in 14.0</a></li></ol></nav>
+  <article class="api-doc">
+<h2 id="getting-started">Getting started</h2>
+<p>Add <code>## OptionalDeps: FantasyGlassUI</code> to your TOC so your add-on loads after this one, then:</p>
+<pre><code class="lang-lua">local FG = FantasyGlassUI_API
+if FG and FG.version &gt;= 1 then
+    -- your code
+end</code></pre>
+<p><code>FG.version</code> is the API version (still 1 in 14.0). Within one API version nothing in this guide changes or goes away. 14.0 only added to it, so for anything marked (14.0) check for the call itself rather than the version:</p>
+<pre><code class="lang-lua">if FG and FG.StarcutSkinWindow then FG.StarcutSkinWindow(MyAddonFrame) end
+if FG and FG.Extensions then --&#91;&#91; the plugin calls &#93;&#93; end</code></pre>
+<p><code>FG.addonVersion</code> is Fantasy Glass UI&#x27;s own version (&quot;14.0.3&quot;). Anything in Fantasy Glass UI that this guide does not describe may change in any release, so use only what is here.</p>
+<h2 id="the-rules-every-plugin-shares">The rules every plugin shares</h2>
+<ul><li><b>Nothing here is a sandbox.</b> Your add-on runs as ordinary Lua with the same rights as any add-on. The limits below keep one plugin from flooding the others; they are not security.</li><li><b>Fights.</b> WoW Forever locks protected frames in a fight. Calls that change frames refuse a protected or forbidden frame (they return <code>false</code>) and either wait for the fight to end (Starcut) or refuse while it lasts (panels, plugin commands). Your own code must keep the same rule.</li><li><b>Hidden values.</b> In an encounter the game hides some values from add-ons (bar colors, sizes, names, chat senders). Event arguments handed to a plugin have those removed (they arrive as <code>nil</code>), and only strings, numbers and booleans are passed on. Never compare or do sums on a value you read from a game frame without checking it.</li><li><b>The game&#x27;s own actions.</b> Nothing in this API buys, learns, trains, sends mail or chat, or takes any action only Blizzard&#x27;s interface may take, and nothing gives your add-on the right to. Leave those to the player and the game&#x27;s windows.</li><li><b>Errors.</b> A call given the wrong kind of argument raises an error that starts with <code>FantasyGlassUI_API:</code>. A plugin callback that fails three times in a row is paused (see <a href="#plugins-events-timers-and-commands-of-your-own-140">Plugins</a>).</li></ul>
+<h2 id="info-bar">Info bar</h2>
+<p><code>FG.RegisterInfoPiece(key, label, textFunction, options)</code></p>
+<p>Adds a piece of text to the info bar at the top of the screen. <code>textFunction()</code> is called about once a second and returns a string (it may hold color codes), or <code>nil</code> to show nothing. The piece appears in the bar&#x27;s right-click list under <code>label</code>, where players switch it on and off. Pass <code>&#123; defaultOff = true &#125;</code> as <code>options</code> to start it switched off. Registering the same <code>key</code> again replaces its function and label. Returns the piece&#x27;s key.</p>
+<pre><code class="lang-lua">FG.RegisterInfoPiece(&quot;myaddon:honor&quot;, &quot;Honor&quot;, function()
+    return &quot;|cffffffff&quot; .. (MyAddon.honor or 0) .. &quot;|r honor&quot;
+end)</code></pre>
+<h2 id="themes">Themes</h2>
+<p><code>FG.RegisterTheme(key, name, definition)</code></p>
+<p>Adds a theme to the theme picker, listed with the others of its family. <code>definition</code> is <code>&#123; style = &quot;GLASS&quot;, &quot;FANTASY&quot; or &quot;CELESTIAL&quot;, panel = &#123; r, g, b &#125;, rim = &#123; r, g, b &#125;, accent = &#123; r, g, b &#125; &#125;</code> with colors from 0 to 1 (a color left out takes a default). A pale panel gets dark lettering, as the add-on&#x27;s light themes do. Returns the theme&#x27;s id (<code>&quot;P:&quot; .. key</code>). Registering the same key again replaces it.</p>
+<h2 id="commands">Commands</h2>
+<p><code>FG.RegisterCommand(word, function(rest) end, helpLine)</code></p>
+<p><code>/fgui &lt;word&gt; ...</code> runs your function with the rest of the line. <code>word</code> is letters and numbers; <code>helpLine</code> is shown by <code>/fgui help</code> and in the command list. A word that is taken, by the add-on or another plugin, raises an error, and since 14.0 so does one of the add-on&#x27;s own command families (<code>theme</code>, <code>starcut</code>, <code>tools</code> and the rest): pick a word that is clearly yours. Returns the word.</p>
+<p>New plugins should rather use a command under their own name, which can never collide: <code>/fgui plugin &lt;your-id&gt; &lt;command&gt;</code> (see <a href="#plugins-events-timers-and-commands-of-your-own-140">Plugins</a>).</p>
+<h2 id="tools-tab-and-the-guide">Tools tab and the guide</h2>
+<ul><li><code>FG.RegisterToolWindow(label, function() end, meta)</code>: a button on the Tools tab (and in the Tools search and the quick menu&#x27;s All tools) that opens your window. Returns the command word it was given (<code>plugin1</code>, <code>plugin2</code> ...), so <code>/fgui plugin1</code> opens it too. <code>meta</code> (optional, 14.0) gives the tool a lasting id and a category:</li></ul>
+<p><code></code><code>lua FG.RegisterToolWindow(&quot;My statistics&quot;, OpenStatistics, &#123; id = &quot;myaddon:statistics&quot;,             -- letters, digits, _ - and : ; never reused for something else category = &quot;Your characters&quot;, &#125;) </code><code></code></p>
+<p>With an id, players can make it a favorite and find it under Recent, and both last between sessions. The categories are <code>Groups and raids</code>, <code>Your characters</code>, <code>Bags, gear and trade</code>, <code>People and notes</code>, <code>The world</code>, <code>The add-on itself</code> and <code>Extensions</code>; any other goes under Extensions. An id that is already used is refused. Tools open only when the player asks and never in a fight.</p>
+<ul><li><code>FG.RegisterGuideTopic(&#123; title = ..., text = ..., keys = &quot;words people might type&quot;, command = &quot;/myaddon&quot; &#125;)</code>: an answer for &quot;Ask the guide&quot; on the Tools tab. Returns its number.</li></ul>
+<h2 id="panels">Panels</h2>
+<p><code>FG.RegisterPanel(frame, key, label)</code></p>
+<p>Lets your frame be dragged with <code>/fgui move</code> and saves its place with the player&#x27;s layout. Returns <code>true</code>, or <code>false</code> for a frame that is protected or forbidden, or during a fight (register it again after the fight).</p>
+<h2 id="looking-like-fantasy-glass-ui">Looking like Fantasy Glass UI</h2>
+<ul><li><code>FG.GetColor(role)</code> returns r, g, b for <code>&quot;accent&quot;</code>, <code>&quot;border&quot;</code>, <code>&quot;bg&quot;</code>, <code>&quot;text&quot;</code>, <code>&quot;dim&quot;</code> or <code>&quot;faint&quot;</code>, in the player&#x27;s theme (light themes give dark words, so ask rather than assume).</li><li><code>FG.GetFonts()</code> returns the body font file and the heading font file.</li><li><code>FG.GetStyle()</code> returns the family (<code>&quot;GLASS&quot;</code>, <code>&quot;FANTASY&quot;</code> or <code>&quot;CELESTIAL&quot;</code>) and the theme&#x27;s id.</li><li><code>FG.Style(frame, alpha)</code> dresses a frame made with <code>BackdropTemplate</code> as Fantasy Glass UI dresses its own windows (background, rim, and the theme&#x27;s corner work) and keeps it so through theme changes. Returns <code>false</code> for a frame without a backdrop, a protected or forbidden frame, or during a fight.</li><li><code>FG.StyleText(fontString, size, isTitle)</code> sets a font string in the add-on&#x27;s lettering (Larger text included).</li><li><code>FG.OnThemeChanged(function() end)</code> runs your function after every change of theme or accent.</li></ul>
+<h2 id="starcut-for-your-frames-140">Starcut for your frames (14.0)</h2>
+<p>Starcut is the add-on&#x27;s frame style: windows with small cut corners and a fine rim along each cut, square buttons cut like a gem, bars cut to points at both ends with a glow in their own color. These calls give your frames the same cut. Each one follows the player&#x27;s theme, their accent and color-blind setting, and the frame style: under Classic frames, or with &quot;Starcut on frames only&quot;, your frames go back to how they were (their own textures are only masked, never replaced). A forbidden frame is refused (<code>false</code>). In a fight the work waits until the fight ends, so a queued request returns <code>true</code> (acceptance, not completion). The queue is limited to 128 requests; a full queue returns <code>false</code>. Frames are rechecked before deferred work, and an immediate Lua error returns <code>false</code>. Actual protected-frame behavior still depends on the client.</p>
+<ul><li><code>FG.StarcutIsOn()</code>: is Starcut on for windows, buttons and bars right now?</li><li><code>FG.StarcutSkinWindow(frame, kind)</code>: cuts a window&#x27;s corners (<code>kind</code> <code>&quot;window&quot;</code>, the default) or a tooltip&#x27;s smaller ones (<code>&quot;tip&quot;</code>). The textures in its BACKGROUND and BORDER layers are cut; new ones are picked up each time it shows. Big windows on Fantasy and Celestial themes get a small star on their two top corners.</li><li><code>FG.StarcutSkinButton(button, parts)</code>: a square button cut like a gem, with a rim in the theme&#x27;s Starcut color. <code>parts</code> is <code>&#123; icon = texture, also = &#123; more textures to cut &#125;, cooldown = cooldown frame, ownRim = true &#125;</code>; with <code>ownRim</code> you color the rim yourself (<code>button.scFacetRim</code>), as the bags do by item quality.</li><li><code>FG.StarcutSkinBar(statusBar, glow)</code>: a status bar cut to points, with a fine rim and a dark line under it. Pass <code>glow = false</code> for bars that come by the dozen. Its glow takes the bar&#x27;s color whenever you set it.</li><li><code>FG.StarcutColors()</code> returns <code>&#123; rim = &#123; r, g, b, a &#125;, ring = ..., shade = ..., shine = ..., style = &quot;GLASS&quot; &#125;</code>: the theme&#x27;s Starcut rim, the diamond ring, the inner shadow and the highlight (a copy; ask again after a change).</li><li><code>FG.StarcutGem(texture, shape)</code> sets a texture of yours to the theme&#x27;s gem, and keeps it the theme&#x27;s gem through every theme change; with <code>shape</code> (one of <code>FG.StarcutGemShapes</code>) it is that gem, fixed. Returns the shape. The gems are white, so tint them with <code>SetVertexColor</code>.</li><li><code>FG.OnStarcutChanged(function(isOn) end)</code> runs your function when Starcut is switched on or off and after every change of theme, for anything of yours that should follow it.</li></ul>
+<pre><code class="lang-lua">local FG = FantasyGlassUI_API
+if FG and FG.StarcutSkinWindow then
+    FG.StarcutSkinWindow(MyAddonFrame)
+    FG.StarcutSkinBar(MyAddonFrame.progress)
+    FG.StarcutSkinButton(MyAddonFrame.button, &#123; icon = MyAddonFrame.button.icon &#125;)
+    FG.OnStarcutChanged(function(on) MyAddonFrame.title:SetShown(not on) end)
+end</code></pre>
+<h2 id="messages">Messages</h2>
+<ul><li><code>FG.Toast(title, text, icon)</code>: a notice in the corner of the screen, in the player&#x27;s theme.</li><li><code>FG.Flash(text, r, g, b)</code>: a line in the middle of the screen for a moment.</li><li><code>FG.Speak(text)</code>: says the text aloud, only when the player has spoken alerts switched on (else <code>false</code>).</li></ul>
+<h2 id="questions">Questions</h2>
+<ul><li><code>FG.IsFeatureOn(key)</code>: is that feature switched on and running? (The keys are those <code>/fgui check</code> lists.)</li><li><code>FG.GetRole()</code>: <code>&quot;TANK&quot;</code>, <code>&quot;HEALER&quot;</code>, <code>&quot;DAMAGE&quot;</code>, or <code>nil</code> before the player has chosen.</li></ul>
+<h2 id="plugins-events-timers-and-commands-of-your-own-140">Plugins: events, timers and commands of your own (14.0)</h2>
+<p><code>FG.Extensions</code> (version 1) gives a plugin a handle that owns everything it registers, so the plugin can take it all back in one call, and so one plugin&#x27;s broken callback is paused instead of erroring every frame.</p>
+<p><code>FG.Extensions.RegisterPlugin(id, version, options)</code> returns a handle, or <code>nil</code> and the reason. <code>id</code> is letters, digits, <code>_</code> and <code>-</code> (up to 64; lowercase if you will add commands), <code>version</code> your own version string. <code>options</code> (optional) is <code>&#123; minAPI = 1, maxAPI = 1 &#125;</code>: the extension versions your code works with; outside them the call fails with &quot;incompatible extension version&quot;. An id can be registered once until its handle is disposed. Up to 64 plugins.</p>
+<p>The handle:</p>
+<ul><li><code>handle.Subscribe(key, event, function(event, ...) end)</code>: runs your function on a game event. The arguments are the event&#x27;s, with hidden values removed and only strings, numbers and booleans kept (up to 32). Events the WoW Forever client restricts (the combat log among them) are refused. Returns a cancel function, or <code>nil</code> and why.</li><li><code>handle.Every(key, seconds, function(now) end, &#123; allowCombat = true &#125;)</code>: runs your function every <code>seconds</code> (0.05 to 86400). Timers wait out fights unless <code>allowCombat</code> is true. Returns a cancel function.</li><li><code>handle.RegisterCommand(name, function(rest) end, helpLine)</code>: adds <code>/fgui plugin &lt;id&gt; &lt;name&gt;</code>, listed in <code>/fgui help</code> and the command list. <code>name</code> is lowercase letters, digits, <code>_</code> and <code>-</code>; <code>helpLine</code> up to 160 characters without <code>|</code>. Refused during a fight. Returns a cancel function.</li><li><code>handle.Reset(key)</code>: lifts the pause on a callback (see below). For a command, the key is <code>&quot;cmd-&quot; .. name</code>.</li><li><code>handle.Dispose()</code>: cancels everything the handle owns and frees its id. Returns <code>false</code> if cleanup could not complete; remaining callbacks are inert, the id stays reserved, and disposal can be retried. Individual cancel functions also retain their registration if cleanup fails.</li></ul>
+<p><code>key</code> names the registration within your plugin (letters, digits, <code>_</code> and <code>-</code>, up to 64) and can be used once at a time. A plugin may own up to 32 registrations at once, and registers from a budget of 64 that refills by 8 a second. Across all plugins: at most 128 kinds of event and 512 subscriptions (64 per event).</p>
+<p><b>The pause.</b> Every callback runs protected. One that errors three times in a row is paused, and the chat says <code>Extension paused: plugin:&lt;id&gt;:&lt;key&gt;</code>. Fix the cause, then call <code>handle.Reset(key)</code>. The developer tools (<code>/fgui fg14</code>) list every callback with its calls, time and errors.</p>
+<pre><code class="lang-lua">local FG = FantasyGlassUI_API
+if FG and FG.Extensions then
+    local p = assert(FG.Extensions.RegisterPlugin(&quot;myplugin&quot;, &quot;1.0&quot;, &#123; minAPI = 1, maxAPI = 1 &#125;))
+    p.Subscribe(&quot;bags&quot;, &quot;BAG_UPDATE_DELAYED&quot;, function() MyPlugin:CountBags() end)
+    p.Every(&quot;clock&quot;, 60, function() MyPlugin:Tick() end)
+    local cancel = assert(p.RegisterCommand(&quot;summary&quot;, function(rest)
+        print(&quot;My plugin summary&quot;)                 -- the player typed /fgui plugin myplugin summary
+    end, &quot;My plugin summary&quot;))
+    -- cancel() removes only the command; p.Dispose() removes everything the plugin owns
+end</code></pre>
+<p>Also on <code>FG.Extensions</code> (each returns a copy, never the add-on&#x27;s own tables):</p>
+<ul><li><code>ListPlugins()</code>: <code>&#123; &#123; id, version &#125;, ... &#125;</code>, sorted by id.</li><li><code>Capabilities()</code>: which parts of the game this client offers: <code>&#123; fishingLoot, map, profiler, combat, price &#125;</code>.</li><li><code>Diagnostics()</code>: per callback key, its calls, milliseconds, worst call, errors and whether it is paused.</li><li>The add-on&#x27;s own records, read-only: <code>GetFishingSession()</code>, <code>GetFishingHistory()</code>, <code>GetFishingMaps()</code>, <code>GetGatherMap()</code>, <code>GetGatherRanking()</code>, <code>GetPriceAnalysis(itemID)</code>, <code>EstimateSale(cost, sale, chance, fee, deposit)</code>, <code>EstimateCraft(reagents, outputs, chance, fee, deposit)</code>, <code>ValueItems(items)</code>. They describe what the player recorded; they ask the game for nothing.</li></ul>
+<h2 id="the-command-list-140">The command list (14.0)</h2>
+<p><code>FG.Commands</code> (version 1) reads the add-on&#x27;s command list, the one <code>/fgui help</code> and Tools &gt; Commands show.</p>
+<ul><li><code>FG.Commands.List(query)</code>: the commands matching <code>query</code> (all of them with <code>&quot;&quot;</code>), each a fresh table: <code>path</code> (<code>&quot;theme why&quot;</code>), <code>description</code>, <code>usage</code>, <code>owner</code> (<code>&quot;FantasyGlassUI&quot;</code> or a plugin&#x27;s id), <code>available</code>, <code>legacy</code> (an older spelling kept working) and <code>outsideCombat</code> (true when it is refused in a fight). <code>available</code> says whether the command can run now, not whether it has anything to show.</li><li><code>FG.Commands.Audit()</code>: a list of problems in the command list (a missing target, a word claimed twice); empty when all is well.</li></ul>
+<p>Never run what <code>List</code> returns: show it, or let the player type it. <code>FantasyGlassUI/COMMANDS.md</code> lists every command.</p>
+<h2 id="read-only-data-and-the-developer-tools-140">Read-only data and the developer tools (14.0)</h2>
+<p>These tables came with 14.0&#x27;s Studio, Alerts and developer tools. Each has its own <code>version</code> (1); they read and copy, and take no action in the game.</p>
+<ul><li><code>FG.Roadmap</code>: the developer tools (Tools &gt; Developer tools, or <code>/fgui fg14</code>).</li><li><code>RegisterWidget(id, label, function() return &quot;text&quot; end)</code>: a row in the developer tools window, its text asked for when the window refreshes. Up to 64 widgets. Returns a cancel function.</li><li><code>RegisterProvider(key, fn)</code>, <code>Read(key, ...)</code>, <code>Providers()</code>: a named source of data others can read (<code>Read</code> returns a copy of what <code>fn</code> returns). The add-on&#x27;s own: <code>performance</code>, <code>world</code>, <code>fishing</code>, <code>encounters</code>, <code>recommend</code>.</li><li><code>RegisterNotification(key, event, function(...) return &quot;message&quot; end, cooldownSeconds)</code>: a notice in the corner when a game event fires, no more often than the cooldown (5 seconds to a day). Returns a cancel function.</li><li><code>RegisterModule(id, &#123; start = function() end, requires = &#123; &quot;other-module&quot; &#125; &#125;)</code>: a module started after the ones it requires; <code>Modules()</code> lists each with its state and error.</li><li><code>CheckCompatibility()</code>: the API, extension and roadmap versions, <code>Capabilities()</code> and <code>Conflicts()</code> (features another add-on has taken over) in one table. Also <code>Diagnostics()</code> and <code>Memory()</code> (outside fights only).</li><li><code>World</code>, <code>Market</code>, <code>Gathering</code>, <code>Combat</code>, <code>Planner</code>: the records behind the developer tools.</li><li><code>FG.Fantasy15</code>: the Alerts and the advisors. <code>Report()</code>, <code>Recommend(minutes, goal)</code>, <code>Rules.List()</code>, <code>Market.Statement(...)</code>, <code>Market.BreakEven(...)</code>, <code>Inventory.Summary()</code>, <code>Coach.Review(...)</code>, <code>Studio.Layout(...)</code>, <code>Studio.Collisions(...)</code> and the community codes, <code>Nexus.List()</code> and <code>Nexus.Export(...)</code>.</li><li><code>FG.Workbench</code>: the Studio. <code>GetLayout()</code>, <code>GetAnimation()</code>, <code>GetOverlayPoints()</code>, <code>AvailableSessions()</code>, <code>CompareSessions(...)</code>, <code>Encode(...)</code> and <code>Decode(...)</code> (the <code>FGN1;</code> codes the Studio layouts page lists), <code>GetBenchmark()</code>.</li><li><code>FG.ReleaseDiagnostics</code>: <code>GetResult()</code>, <code>GetReportLines()</code> (independent report lines, or nil before a completed benchmark), <code>GetStorageStatus()</code>, <code>GetLifecycle()</code>, <code>GetLoadedAddons()</code>.</li></ul>
+<p>These are for reading and for tools like a companion add-on or a dashboard. Calls that save something there (<code>Rules.Save</code>, <code>Rules.Remove</code>, <code>Atlas.Observe</code>, <code>Nexus.Publish</code>, <code>CaptureSession</code>) change the player&#x27;s own records: call them only when the player asked for it.</p>
+<h2 id="what-changed-in-140">What changed in 14.0</h2>
+<ul><li>Starcut for your frames: <code>StarcutIsOn</code>, <code>StarcutSkinWindow</code>, <code>StarcutSkinButton</code>, <code>StarcutSkinBar</code>, <code>StarcutColors</code>, <code>StarcutGem</code>, <code>StarcutGemShapes</code> and <code>OnStarcutChanged</code>.</li><li>Plugins: <code>Extensions.RegisterPlugin</code> and its handle (events, timers, commands under <code>/fgui plugin &lt;id&gt;</code>, the pause and <code>Reset</code>), and the read-only data on <code>Extensions</code>.</li><li>Tools: <code>RegisterToolWindow</code> takes a third argument, <code>&#123; id, category &#125;</code>, for favorites, recents and categories.</li><li>Commands: <code>Commands.List</code> and <code>Commands.Audit</code>; <code>RegisterCommand</code> refuses the add-on&#x27;s own command families.</li><li><code>RegisterTheme</code> takes <code>style = &quot;CELESTIAL&quot;</code>; <code>GetStyle</code> can return it.</li><li><code>RegisterPanel</code> and <code>Style</code> return <code>false</code> for protected or forbidden frames and during a fight, instead of touching them.</li><li>The developer tables: <code>Roadmap</code>, <code>Fantasy15</code>, <code>Workbench</code> and <code>ReleaseDiagnostics</code>.</li></ul>
+<p>Every 13.x call works as before, and <code>FG.version</code> is still 1.</p>
+<h3 id="platinum-lifecycle-and-preflight-additions-development">Platinum lifecycle and preflight additions (development)</h3>
+<p><code>Extensions.RegisterPlugin(id, version, &#123; minAPI = 1, maxAPI = 1, requires = &#123; &quot;provider&quot; &#125; &#125;)</code> optionally requires up to 16 already-active plugin IDs. Registration does not load other addons. Providers cannot be disposed while another registered plugin requires them; dispose consumers first. <code>Extensions.DescribePlugin(id)</code> returns a copied snapshot with <code>active</code>, <code>handles</code>, and <code>requires</code>. Version 1 registrations without <code>requires</code> remain compatible.</p>
+<p><code>Commands.Validate(text)</code> checks registered route syntax without executing the handler or writing command history. It returns <code>&#123; path, canonical, valid, available &#125;</code>, or nil for an unrecognized route or a command that resolves to a legacy guide name. <code>valid</code> means argument validation only, not successful execution; <code>available</code> is context-sensitive. Legacy commands not represented by a registry route still use their original dispatcher.</p>
+<h3 id="platinum-146-contracts">Platinum 14.6 contracts</h3>
+<p><code>Extensions.Contract()</code> returns independent version and lifecycle metadata. API version 1 remains supported; no legacy API removals or new deprecations are introduced. Dispose dependents before providers; owned resources are canceled in reverse registration order and failed cleanup can be retried. Reentrant disposal is refused. <code>Commands.LegacyAudit()</code> returns sorted independent lists of routed, documented and undocumented literal legacy table handlers. An undocumented handler is a review candidate, not evidence that it is unused.</p>
+<h3 id="starcut-deferred-request-recovery-1460">Starcut deferred request recovery (14.6.0)</h3>
+<p>A deferred Starcut request returns <code>true</code> only after the bounded listener is ready and the request is queued. A registration or script-installation failure returns <code>false</code> without retaining the rejected request; the next request may retry. No new public API version is required. A successful enqueue is not a guarantee that a later styling mutation will succeed (the frame may become forbidden or unavailable).</p>
+<h3 id="developer-validation-notes-146">Developer validation notes (14.6)</h3>
+<p><code>Commands.LegacyAudit()</code> also returns an <code>invalid</code> list for registered string handler names that do not match canonical registry word syntax. These are reported rather than removed; legacy dispatch keeps its previous grammar. <code>Extensions.RegisterPlugin</code> registration methods require a callable cancellation handle from the underlying runtime; a rejected registration does not reserve the key. The public API and extension version remain 1.</p>
+<p>Engineering continuation: <code>Extensions</code> rejects disposal while a registration is in progress; pending registrations count toward the existing 32-handle quota. Unreadable cancellation results retain the owned handle for retry. <code>Commands.LegacyAudit()</code> adds <code>invalidHandlers</code> (non-callable string-keyed entries) and <code>reservedOverlaps</code> (legacy keys overlapping reserved/canonical roots; intentional aliases can appear). Existing fields and version 1 remain unchanged.</p>
+<p>Engineering reliability follow-up: extension timer registration is transactional with respect to the shared driver. A driver-arm failure does not publish a job or consume a resource handle; callers may retry. The API version stays at 1.</p>
+<h3 id="1460-compatibility-notes">14.6.0 compatibility notes</h3>
+<p>The existing version 1 interface remains in place. Re-registering a legacy info-bar piece with a readable label updates the existing piece rather than leaving the old label visible. Plugin resource ownership and disposal remain independent for each plugin. Optional integrations are tested using simulated public contracts; these checks do not certify any particular third-party addon build or live client.</p>
+  </article>
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-row">
+      <span>Fantasy Glass UI por DustyMouse. Grátis, para WoW Forever.</span>
+      <ul>
+        <li><a href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">CurseForge</a></li>
+        <li><a href="https://discord.gg/qeSMwQWyPR">Discord</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI">GitHub</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI/wiki">Wiki</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new/choose">Relatar um bug</a></li>
+        <li><a href="/pt/accessibility/">Acessibilidade</a></li>
+        <li><a href="/pt/press/">Kit de imprensa</a></li>
+        <li><a href="/pt/gallery/">Galeria de temas</a></li>
+        <li><a href="/pt/marketplace/">Layouts do Estúdio</a></li>
+        <li><a href="/pt/translate/">Ajuda com as traduções</a></li>
+        <li><a href="/pt/known-issues/">Problemas conhecidos</a></li>
+        <li><a href="/pt/tour/">Tour pelos recursos</a></li>
+        <li><a href="/pt/beta/">Testadores beta</a></li>
+        <li><a href="/pt/settings-builder/">Construtor de configurações</a></li>
+        <li><a href="/pt/plugin-api/">API de plugins</a></li>
+        <li><a href="/pt/guides-gallery/">Galeria de guias</a></li>
+        <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
+        <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
+        <li><a href="https://warcrest-addon.com">Warcrest</a></li>
+      </ul>
+    </div>
+    <div class="foot-row">
+      <span>Contato: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
+      <p class="status"><span>Versão <b>14.6.0</b></span><span class="sep" aria-hidden="true">·</span><span>Atualizado em <time datetime="2026-12-04">2026-12-04</time></span><span class="sep" aria-hidden="true">·</span><span>Verificado com WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Código-fonte</a></span></p>
+    </div>
+    <nav class="foot-row foot-langs" aria-label="Idioma"><ul><li><a href="/plugin-api/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/plugin-api/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/plugin-api/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/plugin-api/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/plugin-api/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/plugin-api/" hreflang="pt" lang="pt" data-code="pt" aria-current="true">Português</a></li><li><a href="/it/plugin-api/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/plugin-api/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/plugin-api/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
+    <p class="trnote">Esta página foi traduzida sem revisão de um falante nativo. Correções são bem-vindas.</p>
+  </div>
+</footer>
+<script src="/assets/site.js?v=2dd8abee61" defer></script>
+</body>
+</html>

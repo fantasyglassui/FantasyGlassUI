@@ -65,6 +65,16 @@ nav.jump a:hover { border-color: var(--frost); }
 @media (max-width: 560px) { .need { padding: 18px 16px 6px; } }
 .need.new { --c: color-mix(in srgb, var(--gold) 55%, var(--line)); }
 .need li code { font-size: .88em; }
+/* (15.0) accessibility stories */
+.stories { margin-block: 36px; }
+.story-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin: 14px 0; }
+.story { padding: 16px 18px; }
+.story h3 { margin: 4px 0 6px; }
+.story p { color: var(--dim); margin: 0 0 8px; }
+.story-need { font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; }
+.story-by { font-style: italic; font-size: .92rem; }
+.story-sw { color: var(--eyebrow) !important; font-size: .85rem; font-weight: 600; margin-bottom: 2px !important; }
+.story ul { margin: 0; padding-left: 1.1em; }
 </style>
 </head>
 <body>
@@ -104,6 +114,12 @@ nav.jump a:hover { border-color: var(--frost); }
 <section class="need card" id="calm" aria-labelledby="h-calm"><h2 id="h-calm">Фокус и спокойствие</h2><p class="who">Для более спокойного экрана.</p><ul><li><b>Спокойный режим.</b> Одно уведомление за раз, держится пятнадцать секунд и убирается щелчком, а сообщения остаются дольше.</li><li><b>Задержка перед подсказками.</b> Подсказки появляются, только когда мышь задержится на миг, чтобы при движении по экрану они не всплывали одна за другой.</li><li><b>Облегчённый экран.</b> Новое в 14.6: <b>Облегчённый набор для старых компьютеров</b> одним щелчком убирает самые тяжёлые украшения (движение Starcut, самоцветы и орнаменты, иней и блики, движущееся небо и эмблемы), а повторный щелчок возвращает их.</li></ul></section>
 <section class="need card" id="share" aria-labelledby="h-share"><h2 id="h-share">Поделитесь</h2><p class="who">Чтобы помочь другу или настроить нового персонажа.</p><ul><li><b>Одна строка текста.</b> Все ваши настройки доступности одной строкой — скопировать, сохранить или отдать другому; вставьте её обратно, и все они применятся разом.</li><li><b>Шаг «Комфорт» в настройке.</b> В первоначальной настройке есть шаг для зрения, слуха и спокойствия, чтобы всё было готово до игры.</li><li><b>Новые настройки входят сюда же.</b> Новое в 14.6: строка также содержит размер Larger text, озвучивание настроек, увеличенные области нажатия и удержание для подтверждения.</li><li><b>Проверка ваших настроек.</b> Новое в 14.6: <code>/fgui access check</code> или <b>Проверить мои настройки доступности</b> перечисляет настройки, которые могут помочь, исходя из текущих параметров игры и аддона: режим для дальтоников или озвучивание текста в игре, мелкий шрифт и другое.</li></ul></section>
   </div>
+  <section class="stories" id="stories" aria-labelledby="h-stories">
+    <h2 id="h-stories">Как игроки это настраивают</h2>
+    <p>Короткие описания функций доступности в деле, под каждую потребность. Пока игроки не прислали свои, здесь примеры, которые написали мы, и в каждом это отмечено.</p>
+    <div class="story-grid"><article class="story card" id="story-deaf-dungeons"><p class="story-need"><a href="#hearing">Слух</a></p><h3>Подземелья без звука</h3><p>Для игрока, который не слышит игру: субтитры выводят важные звуки на экран, крики босса появляются в больших облачках, а когда цель в фокусе начинает заклинание, строка в центре экрана сообщает об этом.</p><p class="story-by">Пример настройки, написанный нами</p><p class="story-sw">Переключатели</p><ul lang="en"><li><a href="/ru/features/#k-captions">Captions for sounds</a></li><li><a href="/ru/features/#k-bubbleBossBig">Chat bubbles: big boss yells</a></li><li><a href="/ru/features/#k-focusCastAlert">Focus cast alert</a></li></ul></article><article class="story card" id="story-listen-levelling"><p class="story-need"><a href="#reading">Чтение вслух</a></p><h3>Прокачка на слух</h3><p>Для игрока, который предпочитает слушать, а не читать мелкий текст: маршрут зачитывается вслух шаг за шагом, то, что говорят рядом, зачитывается из облачков, а оповещения произносятся голосом.</p><p class="story-by">Пример настройки, написанный нами</p><p class="story-sw">Переключатели</p><ul lang="en"><li><a href="/ru/features/#k-plannerSpeak">Read the route aloud</a></li><li><a href="/ru/features/#k-bubbleSpeak">Chat bubbles: read aloud</a></li><li><a href="/ru/features/#k-speakAlerts">Spoken alerts</a></li></ul></article><article class="story card" id="story-red-green"><p class="story-need"><a href="#seeing-color">Цветовое зрение</a></p><h3>Красный и зелёный, которые выглядят одинаково</h3><p>Для игрока с красно-зелёным дальтонизмом: режим цветового зрения для его типа и вместе с ним акцент, сдвинутый к оттенку, который он различает, чтобы «хорошо» и «плохо» никогда не зависели только от красного и зелёного.</p><p class="story-by">Пример настройки, написанный нами</p><p class="story-sw">Переключатели</p><ul lang="en"><li><a href="/ru/features/#k-colorblindAccent">Color-blind-safe accent</a></li></ul></article><article class="story card" id="story-calm-screen"><p class="story-need"><a href="#motion">Вспышки и движение</a></p><h3>Экран, который не дёргается</h3><p>Для игрока, у которого от движущегося света болит голова: никаких анимаций Starcut в бою, плавное движение темы выключено и нет вспышки, когда кнопка готова.</p><p class="story-by">Пример настройки, написанный нами</p><p class="story-sw">Переключатели</p><ul lang="en"><li><a href="/ru/features/#k-starcutCalmFights">No Starcut animations in fights</a></li><li><a href="/ru/features/#k-themeMotion">Gentle motion in the theme</a></li><li><a href="/ru/features/#k-barReadyFlash">Action buttons: ready flash</a></li></ul></article></div>
+    <p>Как вы ими пользуетесь? Расскажите в нескольких строках в <a href="https://discord.gg/qeSMwQWyPR">Discord</a> или по адресу <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a>, укажите имя, которое нужно показать, и напишите, что мы можем разместить это здесь. Ваша история поможет следующему игроку найти то, что ему нужно.</p>
+  </section>
   <section class="honest" aria-labelledby="h-honest">
     <h2 id="h-honest">Чего он (пока) не умеет</h2>
     <p>Это не экранный диктор: чтение вслух охватывает разговоры, задания, книги, подсказки, шёпот и кнопки основных окон игры, но не каждую часть каждого окна. У окна золота пока нет своих клавиш, и оно не читается вслух. Два удобочитаемых шрифта поддерживают только западноевропейские буквы. Чтение вслух использует голоса, которые ваш компьютер даёт игре. Идеи и проблемы ждём в <a href="https://discord.gg/qeSMwQWyPR">Discord</a>.</p>
@@ -126,6 +142,11 @@ nav.jump a:hover { border-color: var(--frost); }
         <li><a href="/ru/marketplace/">Раскладки Студии</a></li>
         <li><a href="/ru/translate/">Помощь с переводами</a></li>
         <li><a href="/ru/known-issues/">Известные проблемы</a></li>
+        <li><a href="/ru/tour/">Обзор возможностей</a></li>
+        <li><a href="/ru/beta/">Бета-тестеры</a></li>
+        <li><a href="/ru/settings-builder/">Конструктор настроек</a></li>
+        <li><a href="/ru/plugin-api/">API плагинов</a></li>
+        <li><a href="/ru/guides-gallery/">Галерея гайдов</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>

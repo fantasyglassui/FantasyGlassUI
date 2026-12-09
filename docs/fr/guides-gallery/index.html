@@ -1,0 +1,1492 @@
+<!doctype html>
+<html lang="fr" data-lang="fr" data-page="guides-gallery">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Galerie de guides · Fantasy Glass UI</title>
+<meta name="description" content="Des guides de montée en niveau écrits par des joueurs pour le guide de quêtes de Fantasy Glass UI, par faction et niveau, chacun un code de partage à copier dans le jeu, et comment partager le vôtre.">
+<link rel="canonical" href="https://fantasyglassui.com/fr/guides-gallery/">
+<link rel="alternate" hreflang="en" href="https://fantasyglassui.com/guides-gallery/">
+<link rel="alternate" hreflang="de" href="https://fantasyglassui.com/de/guides-gallery/">
+<link rel="alternate" hreflang="fr" href="https://fantasyglassui.com/fr/guides-gallery/">
+<link rel="alternate" hreflang="es" href="https://fantasyglassui.com/es/guides-gallery/">
+<link rel="alternate" hreflang="ru" href="https://fantasyglassui.com/ru/guides-gallery/">
+<link rel="alternate" hreflang="pt" href="https://fantasyglassui.com/pt/guides-gallery/">
+<link rel="alternate" hreflang="it" href="https://fantasyglassui.com/it/guides-gallery/">
+<link rel="alternate" hreflang="ko" href="https://fantasyglassui.com/ko/guides-gallery/">
+<link rel="alternate" hreflang="zh-Hans" href="https://fantasyglassui.com/zh/guides-gallery/">
+<link rel="alternate" hreflang="x-default" href="https://fantasyglassui.com/guides-gallery/">
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="alternate" type="application/rss+xml" title="Fantasy Glass UI releases" href="/feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fantasy Glass UI">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:title" content="Galerie de guides · Fantasy Glass UI">
+<meta property="og:description" content="Des guides de montée en niveau écrits par des joueurs pour le guide de quêtes de Fantasy Glass UI, par faction et niveau, chacun un code de partage à copier dans le jeu, et comment partager le vôtre.">
+<meta property="og:url" content="https://fantasyglassui.com/fr/guides-gallery/">
+<meta property="og:image" content="https://fantasyglassui.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fantasy Glass UI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Galerie de guides · Fantasy Glass UI">
+<meta name="twitter:description" content="Des guides de montée en niveau écrits par des joueurs pour le guide de quêtes de Fantasy Glass UI, par faction et niveau, chacun un code de partage à copier dans le jeu, et comment partager le vôtre.">
+<meta name="twitter:image" content="https://fantasyglassui.com/og.jpg">
+<meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
+<script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="fr",page="guides-gallery/",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
+<link rel="preload" href="/fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=9495293704">
+<style>
+/* The guide gallery (15.0, idea 189): a card per shared guide, its share code to copy, how to load one and share one. */
+.page-head .lede { color: var(--text); font-size: 1.2rem; margin: 0 0 12px; }
+.page-head .start { color: var(--dim); margin: 0 0 6px; }
+.gg-jump { margin-top: 10px; }
+.gg-wrap { padding-block: 28px 24px; }
+.gg-wrap > section > h2 { font-size: 1.7rem; margin-bottom: 12px; }
+.gg-wrap > section + section { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--rule); }
+.gg-steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 75ch; color: var(--dim); }
+.gg-steps code { overflow-wrap: anywhere; }
+.gg-list .tools .filters, .gg-list .tools .count { margin: 0; }
+.gg-list .search { flex: 1 1 220px; min-width: 0; }
+.gg-level { display: inline-flex; align-items: center; gap: 8px; color: var(--dim); }
+.gg-level input { width: 5.5em; box-sizing: border-box; padding: 8px; background: var(--raised); color: var(--text); border: 1px solid var(--edge); font: inherit; }
+.gg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+@media (max-width: 420px) { .gg-grid { grid-template-columns: minmax(0, 1fr); } }
+.gg { padding: 18px 18px 14px; display: flex; flex-direction: column; min-width: 0; }
+.gg[hidden] { display: none; }
+.gg .eyebrow { margin-bottom: 6px; }
+.gg-ex { margin-left: 8px; padding: 1px 8px; border: 1px solid var(--gold); color: var(--text); font-size: .8rem; }
+.gg h3 { font-size: 1.3rem; margin: 0 0 4px; overflow-wrap: anywhere; }
+.gg-by { color: var(--faint); font-size: .9rem; margin: 0 0 10px; }
+.gg-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 0 0 10px; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.gg-facts div { display: contents; }
+.gg-facts dt { color: var(--faint); }
+.gg-facts dd { margin: 0; color: var(--text); }
+.gg-note { color: var(--dim); font-size: .9rem; margin: 0 0 10px; }
+.gg-code { margin-top: auto; }
+.gg-code summary { cursor: pointer; color: var(--dim); padding: 4px 0; }
+.gg-code textarea { width: 100%; box-sizing: border-box; font: .8rem var(--mono); padding: 8px; background: var(--raised); color: var(--text); border: 1px solid var(--edge); resize: vertical; }
+.gg-do { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.gg-share { border-left: 3px solid var(--gold); padding: 4px 0 4px 18px; }
+.gg-wrap > .gg-share { border-top: 0; padding-top: 4px; }
+.gg-share p { color: var(--dim); }
+.gg-fine { font-size: .92rem; }
+.gg-share .btn { margin-top: 6px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/fr/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
+    <nav class="site-nav" id="site-nav" aria-label="Pages">
+      <ul><li><a href="/fr/">Accueil</a></li><li><a href="/fr/features/">Fonctions</a></li><li><a href="/fr/themes/">Thèmes</a></li><li><a href="/fr/guide-and-gold/">Guide et or</a></li><li><a href="/fr/get-started/">Commencer</a></li><li><a href="/fr/changelog/">Historique</a></li><li><a href="/fr/roadmap/">Feuille de route</a></li><li><a href="/fr/map/">Carte du monde</a></li></ul>
+      <div class="head-tools">
+        <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">Langue</span><select id="lang"><option value="/guides-gallery/" data-code="en" lang="en">English</option><option value="/de/guides-gallery/" data-code="de" lang="de">Deutsch</option><option value="/fr/guides-gallery/" data-code="fr" lang="fr" selected>Français</option><option value="/es/guides-gallery/" data-code="es" lang="es">Español</option><option value="/ru/guides-gallery/" data-code="ru" lang="ru">Русский</option><option value="/pt/guides-gallery/" data-code="pt" lang="pt">Português</option><option value="/it/guides-gallery/" data-code="it" lang="it">Italiano</option><option value="/ko/guides-gallery/" data-code="ko" lang="ko">한국어</option><option value="/zh/guides-gallery/" data-code="zh" lang="zh-Hans">中文</option></select></label>
+        <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="Mode sombre"><span class="sr-only">Mode sombre</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+    </nav>
+    <a class="btn small head-dl" href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">Télécharger</a>
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="sr-only">Menu</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="chip wearing" id="unwear" type="button" hidden>Vous portez <b id="wearname"></b> : revenir aux couleurs du site</button>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<!-- The guide gallery (15.0, idea 189). pages/guides-gallery/body.py and guides.json; see site-src/PAGES.md. -->
+<div class="wrap narrow page-head">
+  <span class="eyebrow">Guides de quêtes</span>
+  <h1>Galerie de guides</h1>
+  <p class="lede">Des guides de montée en niveau écrits et partagés par des joueurs, à copier dans le guide de quêtes de l'add-on. Un guide, ce sont des mots et des chiffres : rien n'est téléchargé et rien ne s'exécute.</p>
+  <p class="start">Dans le jeu : <code>/fgui guide paste</code>, collez le code de partage avec Ctrl+V, puis appuyez sur Enregistrer et suivez.</p>
+  <p class="start gg-jump"><a href="#how">Comment charger un guide</a> · <a href="#guides">Les guides</a> · <a href="#share">Partagez votre propre guide</a></p>
+  <p class="start">Nouveau avec le guide de quêtes ? Commencez par la page <a href="/fr/guide-and-gold/#guides">Guide et or</a>.</p>
+</div>
+<div class="wrap gg-wrap">
+  <section class="gg-how" id="how" aria-labelledby="h-how">
+    <h2 id="h-how">Comment charger un guide</h2>
+    <ol class="gg-steps">
+      <li>Appuyez sur Copier le code de partage sur le guide que vous voulez.</li>
+      <li>Dans le jeu, tapez <code>/fgui guide paste</code>. La fenêtre du guide de quêtes s'ouvre avec un guide vide. (Ou ouvrez <code>/fgui guide</code> et choisissez <b>Écrire ou coller un guide</b>.)</li>
+      <li>Cliquez dans la zone, sélectionnez ce qui s'y trouve avec Ctrl+A et collez le code avec Ctrl+V.</li>
+      <li>Appuyez sur <b>Enregistrer et suivre</b>. L'add-on vérifie chaque ligne à l'enregistrement et indique celles qu'il n'a pas pu lire ; un guide du même nom que vous avez déjà n'est remplacé qu'après un second Enregistrer.</li>
+      <li>Le guide est maintenant dans votre liste de guides (<code>/fgui guide</code>), à suivre sur n'importe quel personnage.</li>
+    </ol>
+  </section>
+  <section class="gg-list" id="guides" aria-labelledby="h-guides">
+    <h2 id="h-guides">Les guides</h2>
+    <div class="tools">
+      <input class="search" id="gg-q" type="search" placeholder="Chercher par nom ou par zone" aria-label="Chercher par nom ou par zone" autocomplete="off">
+      <div class="filters" id="gg-faction" role="group" aria-label="Faction"><button class="chip cut" type="button" data-f="all" aria-pressed="true">Tous<span>3</span></button><button class="chip cut" type="button" data-f="Alliance" aria-pressed="false">Alliance<span>2</span></button><button class="chip cut" type="button" data-f="Horde" aria-pressed="false">Horde<span>1</span></button></div>
+      <label class="gg-level">Votre niveau <input id="gg-level" type="number" min="1" max="60" inputmode="numeric" placeholder="Toutes"></label>
+      <p class="count" id="gg-count" aria-live="polite" data-fmt="%d sur %d affichés">3 sur 3 affichés</p>
+    </div>
+    <div class="gg-grid" id="gg-grid">
+    <article class="gg card" id="g-example-human-northshire" data-f="Alliance" data-lo="1" data-hi="14" data-q="human 1-14 (northshire) - example fantasy glass ui elwynn forest westfall loch modan">
+      <span class="eyebrow">Alliance <span class="gg-ex">Exemple</span></span>
+      <h3 lang="en">Human 1-14 (Northshire) - example</h3>
+      <p class="gg-by">Par Fantasy Glass UI</p>
+      <dl class="gg-facts">
+        <div><dt>Niveaux</dt><dd>1–14</dd></div>
+        <div><dt>Étapes</dt><dd>368</dd></div>
+        <div><dt>Zones</dt><dd><span lang="en">Elwynn Forest</span>, <span lang="en">Westfall</span>, <span lang="en">Loch Modan</span></dd></div>
+        <div><dt>Ajouté</dt><dd><time datetime="2026-12-09">2026-12-09</time></dd></div>
+      </dl>
+      <p class="gg-note">Un exemple tiré d'un guide fourni avec l'add-on, pour montrer à quoi ressemble un guide partagé. Son nom se termine par « example », afin de ne pas remplacer la copie de l'add-on.</p>
+      <details class="gg-code"><summary>Afficher le code de partage</summary>
+        <label><span class="sr-only">Code de partage</span><textarea readonly rows="8" spellcheck="false" id="gg-code-example-human-northshire">guide: Human 1-14 (Northshire) - example
+author: Fantasy Glass UI
+version: 1
+language: enUS
+accept 783 A Threat Within | Deputy Willem @ 1429:48.2,42.9
+turnin 783 A Threat Within | Marshal McBride @ 1429:48.9,41.6
+accept 7 Kobold Camp Cleanup | Marshal McBride @ 1429:48.9,41.6
+&#91;WARLOCK&#93; accept 1598 The Stolen Tome | Drusilla La Salle @ 1429:49.9,42.6
+accept 5261 Eagan Peltskinner | Deputy Willem @ 1429:48.2,42.9
+turnin 5261 Eagan Peltskinner | Eagan Peltskinner @ 1429:48.9,40.2
+accept 33 Wolves Across the Border | Eagan Peltskinner @ 1429:48.9,40.2
+do 33 Wolves Across the Border | Bring 8 pieces of Tough Wolf Meat to Eagan Peltskinner outside… @ 1429:47.5,40.5
+turnin 33 Wolves Across the Border | Eagan Peltskinner @ 1429:48.9,40.2
+accept 18 Brotherhood of Thieves | Deputy Willem @ 1429:48.2,42.9
+accept 3903 Milly Osworth | Deputy Willem @ 1429:48.2,42.9
+turnin 3903 Milly Osworth | Milly Osworth @ 1429:50.7,39.4
+accept 3904 Milly&#x27;s Harvest | Milly Osworth @ 1429:50.7,39.4
+do 7 Kobold Camp Cleanup | Kill 10 Kobold Vermin, then return to Marshal McBride. @ 1429:48.9,36.4
+turnin 7 Kobold Camp Cleanup | Marshal McBride @ 1429:48.9,41.6
+accept 15 Investigate Echo Ridge | Marshal McBride @ 1429:48.9,41.6
+&#91;WARRIOR&#93; accept 3100 Simple Letter | Marshal McBride @ 1429:48.9,41.6
+&#91;PALADIN&#93; accept 3101 Consecrated Letter | Marshal McBride @ 1429:48.9,41.6
+&#91;ROGUE&#93; accept 3102 Encrypted Letter | Marshal McBride @ 1429:48.9,41.6
+&#91;PRIEST&#93; accept 3103 Hallowed Letter | Marshal McBride @ 1429:48.9,41.6
+&#91;MAGE&#93; accept 3104 Glyphic Letter | Marshal McBride @ 1429:48.9,41.6
+&#91;WARLOCK&#93; accept 3105 Tainted Letter | Marshal McBride @ 1429:48.9,41.6
+&#91;HUNTER&#93; accept 92479 A Scribbled Letter | Marshal McBride @ 1429:48.9,41.6
+&#91;WARRIOR&#93; turnin 3100 Simple Letter | Llane Beshere @ 1429:50.2,42.3
+&#91;PALADIN&#93; turnin 3101 Consecrated Letter | Brother Sammuel @ 1429:50.4,42.1
+&#91;WARLOCK&#93; turnin 3105 Tainted Letter | Drusilla La Salle @ 1429:49.9,42.6
+&#91;HUNTER&#93; turnin 92479 A Scribbled Letter | Tordrin Sternblade @ 1429:51.2,40.8
+&#91;ROGUE&#93; turnin 3102 Encrypted Letter | Jorik Kerridan @ 1429:50.3,39.9
+&#91;PRIEST&#93; turnin 3103 Hallowed Letter | Priestess Anetta @ 1429:49.8,39.5
+&#91;MAGE&#93; turnin 3104 Glyphic Letter | Khelden Bremen @ 1429:49.7,39.4
+accept 2158 Rest and Relaxation | Falkhaan Isenstrider @ 1429:45.6,47.7
+do 3904 Milly&#x27;s Harvest | Bring 8 crates of Milly&#x27;s Harvest to Milly Osworth at Northshire… @ 1429:53.9,48.8
+do 18 Brotherhood of Thieves | Bring 12 Red Burlap Bandanas to Deputy Willem outside the Northshire… @ 1429:54.1,47.8
+turnin 18 Brotherhood of Thieves | Deputy Willem @ 1429:48.2,42.9
+accept 6 Bounty on Garrick Padfoot | Deputy Willem @ 1429:48.2,42.9
+turnin 3904 Milly&#x27;s Harvest | Milly Osworth @ 1429:50.7,39.4
+accept 3905 Grape Manifest | Milly Osworth @ 1429:50.7,39.4
+turnin 3905 Grape Manifest | Brother Neals @ 1429:49.5,41.6
+do 15 Investigate Echo Ridge | Kill 10 Kobold Workers, then report back to Marshal McBride. @ 1429:49.3,34.7
+turnin 15 Investigate Echo Ridge | Marshal McBride @ 1429:48.9,41.6
+accept 21 Skirmish at Echo Ridge | Marshal McBride @ 1429:48.9,41.6
+&#91;WARLOCK&#93; do 1598 The Stolen Tome | Retrieve the Powers of the Void for Drusilla La Salle. @ 1429:56.7,44.0
+&#91;WARLOCK&#93; turnin 1598 The Stolen Tome | Drusilla La Salle @ 1429:49.9,42.6
+do 6 Bounty on Garrick Padfoot | Kill Garrick Padfoot and bring his head to Deputy Willem at… @ 1429:57.5,48.2
+turnin 6 Bounty on Garrick Padfoot | Deputy Willem @ 1429:48.2,42.9
+&#91;PRIEST&#93; accept 5623 In Favor of the Light | Priestess Anetta @ 1429:49.8,39.5
+do 21 Skirmish at Echo Ridge | Kill 12 Kobold Laborers, then return to Marshal McBride at Northshire… @ 1429:49.0,28.4
+turnin 21 Skirmish at Echo Ridge | Marshal McBride @ 1429:48.9,41.6
+accept 54 Report to Goldshire | Marshal McBride @ 1429:48.9,41.6
+accept 96627 The Adventurer | Marshal McBride @ 1429:48.9,41.6
+accept 99127 A Net Disaster | Jason Mathers @ 1429:47.5,62.2
+accept 99143 Bottles and Baubles | Lee Brown @ 1429:47.6,62.3
+turnin 96627 The Adventurer | Sam Sarsaparilla @ 1429:44.9,63.4
+accept 95998 The Great Outdoors | Sam Sarsaparilla @ 1429:44.9,63.4
+do 95998 The Great Outdoors | Sit near Sam&#x27;s Basic Campfire and wait until you receive the Boosted… @ 1429:44.9,63.2
+turnin 95998 The Great Outdoors | Sam Sarsaparilla @ 1429:44.9,63.4
+accept 96626 Camping 101: Cooking | Sam Sarsaparilla @ 1429:44.9,63.4
+turnin 2158 Rest and Relaxation | Innkeeper Farley @ 1429:43.8,65.8
+&#91;PRIEST&#93; turnin 5623 In Favor of the Light | Priestess Josetta @ 1429:43.3,65.7
+&#91;PRIEST&#93; accept 5624 Garments of the Light | Priestess Josetta @ 1429:43.3,65.7
+turnin 54 Report to Goldshire | Marshal Dughan @ 1429:42.1,65.9
+do 96626 Camping 101: Cooking | Speak with Tomas in Goldshire to learn to become a cook. @ 1429:44.4,66.0
+turnin 96626 Camping 101: Cooking | Tomas @ 1429:44.4,66.0
+&#91;PRIEST&#93; do 5624 Garments of the Light | Find Guard Roberts and heal his wounds using Lesser Heal (Rank 2)… @ 1429:48.1,68.0
+&#91;PRIEST&#93; turnin 5624 Garments of the Light | Priestess Josetta @ 1429:43.3,65.7
+do 99127 A Net Disaster | Check the fishing nets in Crystal Lake. @ 1429:48.8,64.7
+turnin 99127 A Net Disaster | Jason Mathers @ 1429:47.5,62.2
+accept 99128 Slimy Menace | Jason Mathers @ 1429:47.5,62.2
+do 99128 Slimy Menace | Kill the murlocs at Crystal Lake. @ 1429:54.5,66.7
+do 99143 Bottles and Baubles | Collect 6 pieces of shiny junk from the nearby Murloc camp. @ 1429:56.6,67.3
+accept 91725 Stolen Enchanting Supplies | Blixie Fitzwink @ 1429:63.2,72.6
+accept 91723 Delicate Instruments | Hamish Bergwort @ 1429:65.1,69.8
+accept 52 Protect the Frontier | Guard Thomas @ 1429:74.0,72.2
+accept 91733 Downstream | Ormin Pelford @ 1429:76.5,71.9
+accept 83 Red Linen Goods | Sara Timberlain @ 1429:79.5,68.8
+accept 5545 A Bundle of Trouble | Supervisor Raelen @ 1429:81.4,66.1
+accept 91732 Good Steel | Hagar Lowe @ 1429:82.5,63.8
+do 5545 A Bundle of Trouble | Bring 8 Bundles of Wood to Raelen at the Eastvale Logging Camp. @ 1429:80.2,60.0
+turnin 5545 A Bundle of Trouble | Supervisor Raelen @ 1429:81.4,66.1
+do 52 Protect the Frontier | Kill 8 Prowlers and 5 Young Forest Bears, and then return to Guard… @ 1429:77.5,74.5
+turnin 52 Protect the Frontier | Guard Thomas @ 1429:74.0,72.2
+do 91733 Downstream | Collect the Waterlogged Axe, Waterlogged Saw, and Waterlogged Toolbox… @ 1429:76.7,82.4
+turnin 91733 Downstream | Ormin Pelford @ 1429:76.5,71.9
+turnin 99143 Bottles and Baubles | Lee Brown @ 1429:47.6,62.3
+turnin 99128 Slimy Menace | Jason Mathers @ 1429:47.5,62.2
+accept 99129 A Man About a Murloc | Jason Mathers @ 1429:47.5,62.2
+turnin 99129 A Man About a Murloc | Remy &quot;Two Times&quot; @ 1429:42.1,67.3
+accept 40 A Fishy Peril | Remy &quot;Two Times&quot; @ 1429:42.1,67.3
+accept 99130 An Enticing Offer | Remy &quot;Two Times&quot; @ 1429:42.1,67.3
+turnin 40 A Fishy Peril | Marshal Dughan @ 1429:42.1,65.9
+accept 35 Further Concerns | Marshal Dughan @ 1429:42.1,65.9
+do 83 Red Linen Goods | Bring 6 Red Linen Bandanas to Sara Timberlain at the Eastvale Logging… @ 1429:47.5,74.1
+accept 106 Young Lovers | Maybell Maclure @ 1429:43.1,89.6
+accept 88 Princess Must Die! | Ma Stonefield @ 1429:34.7,84.5
+accept 85 Lost Necklace | &quot;Auntie&quot; Bernice Stonefield @ 1429:34.5,84.2
+turnin 106 Young Lovers | Tommy Joe Stonefield @ 1429:29.8,86.0
+accept 111 Speak with Gramma | Tommy Joe Stonefield @ 1429:29.8,86.0
+turnin 111 Speak with Gramma | Gramma Stonefield @ 1429:34.9,83.9
+accept 107 Note to William | Gramma Stonefield @ 1429:34.9,83.9
+turnin 85 Lost Necklace | Billy Maclure @ 1429:43.1,85.7
+accept 86 Pie for Billy | Billy Maclure @ 1429:43.1,85.7
+do 99130 An Enticing Offer | Collect 6 Vials of Animal Blood and 18 Duskweed Petals for murloc… @ 1429:41.4,84.4
+turnin 99130 An Enticing Offer | Remy &quot;Two Times&quot; @ 1429:42.1,67.3
+accept 99131 Baited for Success | Remy &quot;Two Times&quot; @ 1429:42.1,67.3
+turnin 107 Note to William | William Pestle @ 1429:43.3,65.7
+accept 112 Collecting Kelp | William Pestle @ 1429:43.3,65.7
+turnin 99131 Baited for Success | Jason Mathers @ 1429:47.5,62.2
+do 112 Collecting Kelp | Bring 4 Crystal Kelp Fronds to William Pestle in Goldshire. @ 1429:54.5,66.7
+turnin 112 Collecting Kelp | William Pestle @ 1429:43.3,65.7
+accept 114 The Escape | William Pestle @ 1429:43.3,65.7
+accept 109 Report to Gryan Stoutmantle | Farmer Saldean @ 1429:42.1,65.9
+turnin 114 The Escape | Maybell Maclure @ 1429:43.1,89.6
+do 86 Pie for Billy | Bring 4 Chunks of Boar Meat to Auntie Bernice Stonefield at the… @ 1429:50.1,79.7
+turnin 86 Pie for Billy | &quot;Auntie&quot; Bernice Stonefield @ 1429:34.5,84.2
+accept 84 Back to Billy | &quot;Auntie&quot; Bernice Stonefield @ 1429:34.5,84.2
+turnin 84 Back to Billy | Billy Maclure @ 1429:43.1,85.7
+accept 87 Goldtooth | Billy Maclure @ 1429:43.1,85.7
+do 87 Goldtooth | Bring Bernice&#x27;s Necklace to &quot;Auntie&quot; Bernice Stonefield at the… @ 1429:41.7,78.0
+turnin 87 Goldtooth | &quot;Auntie&quot; Bernice Stonefield @ 1429:34.5,84.2
+turnin 35 Further Concerns | Guard Thomas @ 1429:74.0,72.2
+accept 37 Find the Lost Guards | Guard Thomas @ 1429:74.0,72.2
+turnin 83 Red Linen Goods | Sara Timberlain @ 1429:79.5,68.8
+turnin 37 Find the Lost Guards | A half-eaten body @ 1429:72.7,60.3
+accept 45 Discover Rolf&#x27;s Fate | A half-eaten body @ 1429:72.7,60.3
+turnin 45 Discover Rolf&#x27;s Fate | Rolf&#x27;s corpse @ 1429:79.8,55.5
+accept 71 Report to Thomas | Rolf&#x27;s corpse @ 1429:79.8,55.5
+turnin 71 Report to Thomas | Guard Thomas @ 1429:74.0,72.2
+accept 39 Deliver Thomas&#x27; Report | Guard Thomas @ 1429:74.0,72.2
+do 88 Princess Must Die! | Kill Princess, grab her collar, then bring it back to Ma Stonefield… @ 1429:69.7,79.2
+turnin 39 Deliver Thomas&#x27; Report | Marshal Dughan @ 1429:42.1,65.9
+accept 59 Cloth and Leather Armor | Marshal Dughan @ 1429:42.1,65.9
+&#91;HUNTER&#93; accept 94792 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+turnin 88 Princess Must Die! | Ma Stonefield @ 1429:34.7,84.5
+turnin 59 Cloth and Leather Armor | Sara Timberlain @ 1429:79.5,68.8
+do 91723 Delicate Instruments | Kill 8 Kobold Geomancers in Jasperlode Mine, then return to Hamish… @ 1429:64.5,56.5
+do 91732 Good Steel | Collect 4 Mining Tools from Jasperlode Mine, then return to Hagar… @ 1429:61.5,51.5
+turnin 91723 Delicate Instruments | Hamish Bergwort @ 1429:65.1,69.8
+accept 91724 Delicate Instruments | Hamish Bergwort @ 1429:65.1,69.8
+turnin 91732 Good Steel | Hagar Lowe @ 1429:82.5,63.8
+do 91724 Delicate Instruments | Kill 6 Defias Rogue Wizards at Stone Cairn Lake, then return to… @ 1429:73.4,52.5
+turnin 91724 Delicate Instruments | Hamish Bergwort @ 1429:65.1,69.8
+&#91;HUNTER&#93; do 94792 Taming the Beast | Use the Taming Rod to tame a Rockhide Boar. Practice your skills… @ 1429:57.2,76.4
+&#91;HUNTER&#93; turnin 94792 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+&#91;HUNTER&#93; accept 94863 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+&#91;HUNTER&#93; do 94863 Taming the Beast | Use the Taming Rod to tame a Gray Forest Wolf. Practice your skills… @ 1429:65.1,64.4
+&#91;HUNTER&#93; turnin 94863 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+do 91725 Stolen Enchanting Supplies | Collect 5 Stolen Enchanting Supplies from gnoll camps around Stone… @ 1429:66.6,41.8
+turnin 91725 Stolen Enchanting Supplies | Blixie Fitzwink @ 1429:63.2,72.6
+&#91;ROGUE&#93; note | Class quests: Snatch and Grab (level 10)
+&#91;ROGUE&#93; accept 2206 Snatch and Grab | Master Mathias Shaw @ 1453:78.3,70.7
+&#91;ROGUE&#93; do 2206 Snatch and Grab | Find the Defias Dockmaster and recover the Shipping Schedule for… @ 1429:48.1,87.0
+&#91;ROGUE&#93; turnin 2206 Snatch and Grab | Master Mathias Shaw @ 1453:78.3,70.7
+&#91;ROGUE&#93; accept 2300 SI:7 | Keryn Sylvius @ 1429:43.9,65.9
+&#91;ROGUE&#93; turnin 2300 SI:7 | Renzik &quot;The Shiv&quot; @ 1453:78.3,71.1
+&#91;ROGUE&#93; note | Class quests: Road to Salvation (level 10)
+&#91;ROGUE&#93; accept 2218 Road to Salvation | Hogral Bakkan @ 1426:47.6,52.6
+&#91;ROGUE&#93; turnin 2218 Road to Salvation | Hulfdan Blackbeard @ 1455:52.0,14.8
+&#91;ROGUE&#93; accept 2238 Simple Subterfugin&#x27; | Hulfdan Blackbeard @ 1455:52.0,14.8
+&#91;ROGUE&#93; turnin 2238 Simple Subterfugin&#x27; | Onin MacHammar @ 1426:25.2,44.5
+&#91;ROGUE&#93; accept 2239 Onin&#x27;s Report | Onin MacHammar @ 1426:25.2,44.5
+&#91;ROGUE&#93; turnin 2239 Onin&#x27;s Report | Hulfdan Blackbeard @ 1455:52.0,14.8
+&#91;ROGUE&#93; accept 2299 To Hulfdan! | Hogral Bakkan @ 1426:47.6,52.6
+&#91;ROGUE&#93; turnin 2299 To Hulfdan! | Hulfdan Blackbeard @ 1455:52.0,14.8
+&#91;ROGUE&#93; accept 2298 Kingly Shakedown | Hulfdan Blackbeard @ 1455:52.0,14.8
+&#91;ROGUE&#93; turnin 2298 Kingly Shakedown | Renzik &quot;The Shiv&quot; @ 1453:78.3,71.1
+&#91;ROGUE&#93; note | Class quests: The Apple Falls (level 10)
+&#91;ROGUE&#93; accept 2241 The Apple Falls | Jannok Breezesong @ 1438:56.4,60.1
+&#91;ROGUE&#93; turnin 2241 The Apple Falls | Syurna @ 1457:37.0,21.9
+&#91;ROGUE&#93; accept 2242 Destiny Calls | Syurna @ 1457:37.0,21.9
+&#91;ROGUE&#93; turnin 2242 Destiny Calls | Syurna @ 1457:37.0,21.9
+&#91;ROGUE&#93; accept 2259 Erion Shadewhisper | Jannok Breezesong @ 1438:56.4,60.1
+&#91;ROGUE&#93; turnin 2259 Erion Shadewhisper | Erion Shadewhisper @ 1457:34.5,25.9
+&#91;ROGUE&#93; accept 2260 Erion&#x27;s Behest | Erion Shadewhisper @ 1457:34.5,25.9
+&#91;ROGUE&#93; turnin 2260 Erion&#x27;s Behest | Renzik &quot;The Shiv&quot; @ 1453:78.3,71.1
+&#91;SHAMAN&#93; note | Class quests: Call of Fire (level 10)
+&#91;SHAMAN&#93; accept 94465 Call of Fire | Bruegs Kindleborn @ 1426:87.9,44.8
+&#91;SHAMAN&#93; turnin 94465 Call of Fire | Braldir Ashmantle @ 1432:32.2,66.0
+&#91;ROGUE&#93; note | Class quests: The Horn of Xelthos (level 1)
+&#91;ROGUE&#93; accept 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+&#91;ROGUE&#93; turnin 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+&#91;ROGUE&#93; accept 78307 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+&#91;ROGUE&#93; turnin 78307 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+&#91;ROGUE&#93; accept 78676 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+&#91;ROGUE&#93; turnin 78676 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+&#91;ROGUE&#93; accept 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+&#91;ROGUE&#93; turnin 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+&#91;PRIEST&#93; note | Class quests: Divine Grace (level 10)
+&#91;PRIEST&#93; accept 94773 Divine Grace | High Priestess Laurena @ 1453:49.5,44.6
+&#91;PRIEST&#93; turnin 94773 Divine Grace | High Priestess Laurena @ 1453:49.5,44.6
+&#91;HUNTER,ROGUE,WARRIOR&#93; note | Class quests: A Gently Shaken Gift (level 1)
+&#91;HUNTER,ROGUE,WARRIOR&#93; accept 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
+&#91;HUNTER,ROGUE,WARRIOR&#93; turnin 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
+&#91;WARLOCK&#93; note | Class quests: Beginnings (level 1)
+&#91;WARLOCK&#93; accept 1599 Beginnings | Alamar Grimm @ 1426:28.6,66.1
+&#91;WARLOCK&#93; do 1599 Beginnings | Bring 3 Feather Charms to Alamar Grimm in Anvilmar. @ 1426:30.4,80.9
+&#91;WARLOCK&#93; turnin 1599 Beginnings | Alamar Grimm @ 1426:28.6,66.1
+&#91;MAGE&#93; note | Class quests: Speak with Belann (level 10)
+&#91;MAGE&#93; accept 93791 Speak with Belann | Anathamaas Aetherwind @ 2521:65.9,80.6
+&#91;MAGE&#93; turnin 93791 Speak with Belann | Belann Windwood @ 2521:62.9,77.4
+&#91;MAGE&#93; accept 93797 Boughs in the Wind | Belann Windwood @ 2521:62.9,77.4
+&#91;MAGE&#93; turnin 93797 Boughs in the Wind | Belann Windwood @ 2521:62.9,77.4
+&#91;WARRIOR&#93; note | Class quests: Bartleby the Drunk (level 10)
+&#91;WARRIOR&#93; accept 1639 Bartleby the Drunk | Harry Burlguard @ 1453:77.1,53.3
+&#91;WARRIOR&#93; turnin 1639 Bartleby the Drunk | Bartleby @ 1453:76.8,52.5
+&#91;WARRIOR&#93; accept 1640 Beat Bartleby | Bartleby @ 1453:76.8,52.5
+&#91;WARRIOR&#93; turnin 1640 Beat Bartleby | Bartleby @ 1453:76.8,52.5
+&#91;WARRIOR&#93; accept 1665 Bartleby&#x27;s Mug | Bartleby @ 1453:76.8,52.5
+&#91;WARRIOR&#93; turnin 1665 Bartleby&#x27;s Mug | Harry Burlguard @ 1453:77.1,53.3
+&#91;WARRIOR&#93; accept 1666 Marshal Haggard | Harry Burlguard @ 1453:77.1,53.3
+&#91;WARRIOR&#93; turnin 1666 Marshal Haggard | Marshal Haggard @ 1429:84.6,69.4
+&#91;WARRIOR&#93; accept 1667 Dead-tooth Jack | Marshal Haggard @ 1429:84.6,69.4
+&#91;WARRIOR&#93; do 1667 Dead-tooth Jack | Retrieve Haggard&#x27;s Badge from Dead-tooth Jack&#x27;s camp, and return to… @ 1429:89.3,78.9
+&#91;WARRIOR&#93; turnin 1667 Dead-tooth Jack | Marshal Haggard @ 1429:84.6,69.4
+&#91;WARRIOR&#93; note | Class quests: Muren Stormpike (level 10)
+&#91;WARRIOR&#93; accept 1679 Muren Stormpike | Granis Swiftaxe @ 1426:47.4,52.6
+&#91;WARRIOR&#93; turnin 1679 Muren Stormpike | Muren Stormpike @ 1455:70.8,90.3
+&#91;WARRIOR&#93; accept 1678 Vejrek | Muren Stormpike @ 1455:70.8,90.3
+&#91;WARRIOR&#93; do 1678 Vejrek | Bring Vejrek&#x27;s Head to Muren Stormpike in Ironforge. @ 1426:27.8,58.0
+&#91;WARRIOR&#93; turnin 1678 Vejrek | Muren Stormpike @ 1455:70.8,90.3
+&#91;WARRIOR&#93; accept 1680 Tormus Deepforge | Muren Stormpike @ 1455:70.8,90.3
+&#91;WARRIOR&#93; turnin 1680 Tormus Deepforge | Tormus Deepforge @ 1455:48.6,42.5
+&#91;WARRIOR&#93; accept 1681 Ironband&#x27;s Compound | Tormus Deepforge @ 1455:48.6,42.5
+&#91;WARRIOR&#93; do 1681 Ironband&#x27;s Compound | Bring a load of Umbral Ore to Tormus Deepforge in Ironforge. @ 1426:78.0,62.2
+&#91;WARRIOR&#93; turnin 1681 Ironband&#x27;s Compound | Tormus Deepforge @ 1455:48.6,42.5
+&#91;WARRIOR&#93; accept 1682 Grey Iron Weapons | Tormus Deepforge @ 1455:48.6,42.5
+&#91;WARRIOR&#93; turnin 1682 Grey Iron Weapons | Tormus Deepforge @ 1455:48.6,42.5
+&#91;WARRIOR&#93; note | Class quests: Elanaria (level 10)
+&#91;WARRIOR&#93; accept 1684 Elanaria | Kyra Windblade @ 1438:56.2,59.2
+&#91;WARRIOR&#93; turnin 1684 Elanaria | Elanaria @ 1457:57.3,34.6
+&#91;WARRIOR&#93; accept 1683 Vorlus Vilehoof | Elanaria @ 1457:57.3,34.6
+&#91;WARRIOR&#93; do 1683 Vorlus Vilehoof | Bring the Horn of Vorlus to Elanaria in Darnassus. @ 1438:47.2,63.6
+&#91;WARRIOR&#93; turnin 1683 Vorlus Vilehoof | Elanaria @ 1457:57.3,34.6
+&#91;WARRIOR&#93; accept 1686 The Shade of Elura | Elanaria @ 1457:57.3,34.6
+&#91;WARRIOR&#93; do 1686 The Shade of Elura | Bring 8 loads of Elunite Ore and the Medallion of Elura to Elanaria… @ 1439:32.2,44.4
+&#91;WARRIOR&#93; turnin 1686 The Shade of Elura | Elanaria @ 1457:57.3,34.6
+&#91;WARRIOR&#93; accept 1692 Smith Mathiel | Elanaria @ 1457:57.3,34.6
+&#91;WARRIOR&#93; turnin 1692 Smith Mathiel | Mathiel @ 1457:59.5,45.4
+&#91;WARRIOR&#93; accept 1693 Weapons of Elunite | Mathiel @ 1457:59.5,45.4
+&#91;WARRIOR&#93; turnin 1693 Weapons of Elunite | Mathiel @ 1457:59.5,45.4
+&#91;WARLOCK&#93; note | Class quests: Surena Caledon (level 10)
+&#91;WARLOCK&#93; accept 1688 Surena Caledon | Gakin the Darkbinder @ 1453:39.2,85.2
+&#91;WARLOCK&#93; do 1688 Surena Caledon | Retrieve Surena&#x27;s Choker for Gakin the Darkbinder in Stormwind. @ 1429:71.0,80.8
+&#91;WARLOCK&#93; turnin 1688 Surena Caledon | Gakin the Darkbinder @ 1453:39.2,85.2
+&#91;WARLOCK&#93; accept 1689 The Binding | Gakin the Darkbinder @ 1453:39.2,85.2
+&#91;WARLOCK&#93; turnin 1689 The Binding | Gakin the Darkbinder @ 1453:39.2,85.2
+&#91;WARLOCK&#93; note | Class quests: The Slaughtered Lamb (level 10)
+&#91;WARLOCK&#93; accept 1715 The Slaughtered Lamb | Lago Blackwrench @ 1455:47.6,9.3
+&#91;WARLOCK&#93; turnin 1715 The Slaughtered Lamb | Gakin the Darkbinder @ 1453:39.2,85.2
+&#91;MAGE&#93; note | Class quests: Mirror Lake (level 10)
+&#91;MAGE&#93; accept 1861 Mirror Lake | Jennea Cannon @ 1453:49.6,85.8
+&#91;MAGE&#93; turnin 1861 Mirror Lake | Jennea Cannon @ 1453:49.6,85.8
+&#91;MAGE&#93; note | Class quests: Speak with Bink (level 10)
+&#91;MAGE&#93; accept 1879 Speak with Bink | Magis Sparkmantle @ 1426:47.5,52.1
+&#91;MAGE&#93; turnin 1879 Speak with Bink | Bink @ 1455:27.2,8.3
+&#91;MAGE&#93; accept 1880 Mage-tastic Gizmonitor | Bink @ 1455:27.2,8.3
+&#91;MAGE&#93; do 1880 Mage-tastic Gizmonitor | Bring Bink her Mage-tastic Gizmonitor. @ 1426:27.7,36.4
+&#91;MAGE&#93; turnin 1880 Mage-tastic Gizmonitor | Bink @ 1455:27.2,8.3
+&#91;MAGE&#93; note | Class quests: Speak with Un&#x27;thuwa (level 10)
+&#91;MAGE&#93; accept 1883 Speak with Un&#x27;thuwa | Uthel&#x27;nay @ 1454:39.2,86.3
+&#91;MAGE&#93; turnin 1883 Speak with Un&#x27;thuwa | Un&#x27;Thuwa @ 1411:56.3,75.1
+note | Travel to Westfall
+learnflight 4 | Learn the flight point: Sentinel Hill, Westfall @ 1436:56.6,52.7
+turnin 109 Report to Gryan Stoutmantle | Gryan Stoutmantle @ 1436:56.3,47.5
+accept 12 The People&#x27;s Militia | Gryan Stoutmantle @ 1436:56.3,47.5
+accept 102 Patrolling Westfall | Captain Danuvin @ 1436:56.4,47.6
+accept 6181 A Swift Message | Quartermaster Lewis @ 1436:57.0,47.2
+turnin 6181 A Swift Message | Thor @ 1436:56.5,52.6
+accept 153 Red Leather Bandanas | Scout Galiaan @ 1436:54.0,53.0
+accept 92744 Murloc Gills | Alba Fairmoon @ 1436:52.5,53.0
+do 102 Patrolling Westfall | Bring 8 Gnoll Paws to Captain Danuvin on Sentinel Hill. @ 1436:48.2,61.2
+turnin 102 Patrolling Westfall | Captain Danuvin @ 1436:56.4,47.6
+accept 9 The Killing Fields | Farmer Saldean @ 1436:56.0,31.2
+accept 22 Goretusk Liver Pie | Salma Saldean @ 1436:56.4,30.5
+accept 36 Westfall Stew | Verna Furlbrow @ 1436:59.9,19.4
+accept 64 The Forgotten Heirloom | Farmer Furlbrow @ 1436:60.0,19.4
+accept 151 Poor Old Blanchy | Verna Furlbrow @ 1436:59.9,19.4
+turnin 36 Westfall Stew | Salma Saldean @ 1436:56.4,30.5
+do 151 Poor Old Blanchy | Verna Furlbrow in Westfall wants you to bring her 8 Handfuls of Oats. @ 1436:49.0,34.2
+do 9 The Killing Fields | Farmer Saldean wants you to kill 20 Harvest Watchers. @ 1436:45.9,36.1
+do 12 The People&#x27;s Militia | Gryan Stoutmantle wants you to kill 15 Defias Trappers and 15 Defias… @ 1436:46.4,36.9
+turnin 9 The Killing Fields | Farmer Saldean @ 1436:56.0,31.2
+turnin 151 Poor Old Blanchy | Verna Furlbrow @ 1436:59.9,19.4
+do 64 The Forgotten Heirloom | Farmer Furlbrow wants you to retrieve his pocket watch from the… @ 1436:49.3,19.3
+turnin 64 The Forgotten Heirloom | Farmer Furlbrow @ 1436:60.0,19.4
+turnin 12 The People&#x27;s Militia | Gryan Stoutmantle @ 1436:56.3,47.5
+accept 13 The People&#x27;s Militia | Gryan Stoutmantle @ 1436:56.3,47.5
+do 22 Goretusk Liver Pie | Salma Saldean needs 8 Goretusk livers to make a Goretusk Liver Pie. @ 1436:52.3,44.9
+turnin 22 Goretusk Liver Pie | Salma Saldean @ 1436:56.4,30.5
+do 92744 Murloc Gills | Alba Fairmoon wants you to collect 7 Longshore Murloc Gills along the… @ 1436:32.4,26.6
+turnin 92744 Murloc Gills | Alba Fairmoon @ 1436:52.5,53.0
+do 153 Red Leather Bandanas | Bring 15 Red Leather Bandanas to Scout Galiaan at Sentinel Hill. @ 1436:38.8,56.9
+do 13 The People&#x27;s Militia | Gryan Stoutmantle wants you to kill 15 Defias Pillagers and 15 Defias… @ 1436:38.6,58.1
+turnin 153 Red Leather Bandanas | Scout Galiaan @ 1436:54.0,53.0
+turnin 13 The People&#x27;s Militia | Gryan Stoutmantle @ 1436:56.3,47.5
+accept 14 The People&#x27;s Militia | Gryan Stoutmantle @ 1436:56.3,47.5
+do 14 The People&#x27;s Militia | Gryan Stoutmantle wants you to kill 15 Defias Highwaymen, 5 Defias… @ 1436:46.4,78.3
+turnin 14 The People&#x27;s Militia | Gryan Stoutmantle @ 1436:56.3,47.5
+&#91;PALADIN&#93; note | Class quests: Tome of Divinity (level 12)
+&#91;PALADIN&#93; accept 3681 Tome of Divinity | Brandur Ironhammer @ 1455:23.1,6.1
+&#91;PALADIN&#93; turnin 3681 Tome of Divinity | Duthorian Rall @ 1453:50.5,47.5
+&#91;PALADIN&#93; note | Class quests: The Tome of Divinity (level 12)
+&#91;PALADIN&#93; accept 1641 The Tome of Divinity | Duthorian Rall @ 1453:50.5,47.5
+&#91;PALADIN&#93; turnin 1641 The Tome of Divinity | Duthorian Rall @ 1453:50.5,47.5
+&#91;PALADIN&#93; note | Class quests: The Symbol of Life (level 12)
+&#91;PALADIN&#93; accept 1790 The Symbol of Life | Duthorian Rall @ 1453:50.5,47.5
+&#91;PALADIN&#93; turnin 1790 The Symbol of Life | Duthorian Rall @ 1453:50.5,47.5
+&#91;PALADIN&#93; note | Class quests: Tome of Divinity (level 12)
+&#91;PALADIN&#93; accept 2998 Tome of Divinity | Brother Wilhelm @ 1429:41.1,66.0
+&#91;PALADIN&#93; turnin 2998 Tome of Divinity | Duthorian Rall @ 1453:50.5,47.5
+note | Travel to Loch Modan
+learnflight 8 | Learn the flight point: Thelsamar, Loch Modan @ 1432:33.9,50.8
+accept 224 In Defense of the King&#x27;s Lands | Mountaineer Cobbleflint @ 1432:22.1,73.1
+accept 267 The Trogg Threat | Captain Rugelfuss @ 1432:23.2,73.7
+accept 86585 Banner of the Fallen | Mountaineer Ylva @ 1432:31.8,86.4
+do 86585 Banner of the Fallen | Raise the standard of Ironforge, call out the trogg Headsplitter and… @ 1432:31.8,86.2
+turnin 86585 Banner of the Fallen | Captain Rugelfuss @ 1432:23.2,73.7
+do 224 In Defense of the King&#x27;s Lands | Mountaineer Cobbleflint of the southern guard tower wants you to kill… @ 1432:32.4,72.4
+do 267 The Trogg Threat | Bring 8 Trogg Stone Teeth to Captain Rugelfuss in the southern guard… @ 1432:35.0,76.3
+turnin 267 The Trogg Threat | Captain Rugelfuss @ 1432:23.2,73.7
+turnin 224 In Defense of the King&#x27;s Lands | Mountaineer Cobbleflint @ 1432:22.1,73.1
+accept 237 In Defense of the King&#x27;s Lands | Mountaineer Gravelgaw @ 1432:23.5,76.4
+do 237 In Defense of the King&#x27;s Lands | Mountaineer Gravelgaw in the southern guard tower wants you to kill… @ 1432:34.8,82.4
+turnin 237 In Defense of the King&#x27;s Lands | Mountaineer Gravelgaw @ 1432:23.5,76.4
+accept 263 In Defense of the King&#x27;s Lands | Mountaineer Wallbang @ 1432:23.5,74.5
+accept 416 Rat Catching | Mountaineer Kadrell @ 1432:34.2,47.8
+accept 1339 Mountaineer Stormpike&#x27;s Task | Mountaineer Kadrell @ 1432:34.2,47.8
+accept 436 Ironband&#x27;s Excavation | Jern Hornhelm @ 1432:37.2,47.4
+accept 2038 Bingles&#x27; Missing Supplies | Bingles Blastenheimer @ 1432:63.6,47.9
+accept 298 Excavation Progress Report | Prospector Ironband @ 1432:65.9,65.6
+turnin 436 Ironband&#x27;s Excavation | Magmar Fellhew @ 1432:64.9,66.7
+accept 297 Gathering Idols | Magmar Fellhew @ 1432:64.9,66.7
+do 297 Gathering Idols | Bring Magmar Fellhew 8 Carved Stone Idols. @ 1432:70.6,64.8
+turnin 297 Gathering Idols | Magmar Fellhew @ 1432:64.9,66.7
+accept 86758 Twisting the Knife | Marek Ironheart @ 1432:81.8,61.7
+accept 257 A Hunter&#x27;s Boast | Daryl the Youngling @ 1432:83.5,65.5
+do 257 A Hunter&#x27;s Boast | Kill 6 Mountain Buzzards and return to Daryl the Youngling in the… @ 1432:75.8,70.5
+turnin 257 A Hunter&#x27;s Boast | Daryl the Youngling @ 1432:83.5,65.5
+accept 258 A Hunter&#x27;s Challenge | Daryl the Youngling @ 1432:83.5,65.5
+turnin 298 Excavation Progress Report | Jern Hornhelm @ 1432:37.2,47.4
+turnin 1339 Mountaineer Stormpike&#x27;s Task | Mountaineer Stormpike @ 1432:24.8,18.4
+accept 307 Filthy Paws | Mountaineer Stormpike @ 1432:24.8,18.4
+do 416 Rat Catching | Bring 12 Tunnel Rat Ears to Mountaineer Kadrell in Thelsamar. @ 1432:35.5,23.9
+do 307 Filthy Paws | Go to the Silver Stream Mine and collect 4 loads of Miners&#x27; Gear. @ 1432:35.3,24.4
+turnin 307 Filthy Paws | Mountaineer Stormpike @ 1432:24.8,18.4
+turnin 416 Rat Catching | Mountaineer Kadrell @ 1432:34.2,47.8
+do 86758 Twisting the Knife | Find and defeat the crocolisk Daggerfang and bring back Marek&#x27;s knife. @ 1432:62.9,46.9
+do 258 A Hunter&#x27;s Challenge | Kill 5 Elder Mountain Boars and return to Daryl the Youngling in the… @ 1432:64.9,38.8
+turnin 86758 Twisting the Knife | Marek Ironheart @ 1432:81.8,61.7
+turnin 258 A Hunter&#x27;s Challenge | Daryl the Youngling @ 1432:83.5,65.5
+do 263 In Defense of the King&#x27;s Lands | Mountaineer Wallbang in the southern guard tower wants you to kill 10… @ 1432:38.1,87.7
+turnin 263 In Defense of the King&#x27;s Lands | Mountaineer Wallbang @ 1432:23.5,74.5
+accept 217 In Defense of the King&#x27;s Lands | Captain Rugelfuss @ 1432:23.2,73.7
+do 217 In Defense of the King&#x27;s Lands | Kill the Trogg leader, Grawmug, and his two guards, Gnasher and… @ 1432:34.6,90.5
+turnin 217 In Defense of the King&#x27;s Lands | Captain Rugelfuss @ 1432:23.2,73.7
+do 2038 Bingles&#x27; Missing Supplies | Find and return Bingles&#x27; supplies: @ 1432:51.8,24.1
+turnin 2038 Bingles&#x27; Missing Supplies | Bingles Blastenheimer @ 1432:63.6,47.9
+&#91;MAGE&#93; note | Class quests: Report to Jennea (level 15)
+&#91;MAGE&#93; accept 1919 Report to Jennea | Dink @ 1455:27.2,8.6
+&#91;MAGE&#93; turnin 1919 Report to Jennea | Jennea Cannon @ 1453:49.6,85.8
+&#91;MAGE&#93; accept 1920 Investigate the Blue Recluse | Jennea Cannon @ 1453:49.6,85.8
+&#91;MAGE&#93; do 1920 Investigate the Blue Recluse | Obtain a Cantation of Manifestation and a Chest of Containment… @ 1453:49.5,85.5
+&#91;MAGE&#93; turnin 1920 Investigate the Blue Recluse | Jennea Cannon @ 1453:49.6,85.8
+&#91;MAGE&#93; accept 1921 Gathering Materials | Jennea Cannon @ 1453:49.6,85.8
+&#91;MAGE&#93; do 1921 Gathering Materials | Bring 10 Linen Cloth and the 6 Charged Rift Gems to Wynne Larson in… @ 1453:49.8,85.8
+&#91;MAGE&#93; turnin 1921 Gathering Materials | Wynne Larson @ 1453:51.8,83.5
+&#91;MAGE&#93; accept 1941 Manaweave Robe | Wynne Larson @ 1453:51.8,83.5
+&#91;MAGE&#93; turnin 1941 Manaweave Robe | Wynne Larson @ 1453:51.8,83.5
+note | Next: the Alliance 14-60 guide</textarea></label>
+      </details>
+      <p class="gg-do"><button type="button" class="btn small" data-copy-guide="gg-code-example-human-northshire" data-done="Copié" data-fail="Sélectionnez le texte et copiez-le">Copier le code de partage</button> <a class="btn line small" href="#g-example-human-northshire">Lien vers ce guide</a></p>
+    </article>
+    <article class="gg card" id="g-example-orc-troll-valley" data-f="Horde" data-lo="1" data-hi="14" data-q="orc and troll 1-14 (valley of trials) - example fantasy glass ui durotar orgrimmar the barrens">
+      <span class="eyebrow">Horde <span class="gg-ex">Exemple</span></span>
+      <h3 lang="en">Orc and Troll 1-14 (Valley of Trials) - example</h3>
+      <p class="gg-by">Par Fantasy Glass UI</p>
+      <dl class="gg-facts">
+        <div><dt>Niveaux</dt><dd>1–14</dd></div>
+        <div><dt>Étapes</dt><dd>450</dd></div>
+        <div><dt>Zones</dt><dd><span lang="en">Durotar</span>, <span lang="en">Orgrimmar</span>, <span lang="en">The Barrens</span></dd></div>
+        <div><dt>Ajouté</dt><dd><time datetime="2026-12-09">2026-12-09</time></dd></div>
+      </dl>
+      <p class="gg-note">Un exemple tiré d'un guide fourni avec l'add-on, pour montrer à quoi ressemble un guide partagé. Son nom se termine par « example », afin de ne pas remplacer la copie de l'add-on.</p>
+      <details class="gg-code"><summary>Afficher le code de partage</summary>
+        <label><span class="sr-only">Code de partage</span><textarea readonly rows="8" spellcheck="false" id="gg-code-example-orc-troll-valley">guide: Orc and Troll 1-14 (Valley of Trials) - example
+author: Fantasy Glass UI
+version: 1
+language: enUS
+accept 788 Cutting Teeth | Gornek @ 1411:42.1,68.3
+accept 97279 Wayward Weapons | Gornek @ 1411:42.1,68.3
+&#91;WARLOCK&#93; accept 1485 Vile Familiars | Ruzan @ 1411:42.6,69.0
+accept 4641 Your Place In The World | Kaltunk @ 1411:43.3,68.5
+turnin 4641 Your Place In The World | Gornek @ 1411:42.1,68.3
+accept 790 Sarkoth | Hana&#x27;zua @ 1411:40.6,62.6
+do 97279 Wayward Weapons | Collect 6 Abandoned Training Weapons, then return to Kzan Thornslash… @ 1411:44.4,64.6
+do 788 Cutting Teeth | Kill 10 Mottled Boars then return to Gornek at the Den. @ 1411:44.5,65.1
+turnin 788 Cutting Teeth | Gornek @ 1411:42.1,68.3
+accept 789 Sting of the Scorpid | Gornek @ 1411:42.1,68.3
+&#91;ORC,WARRIOR&#93; accept 2383 Simple Parchment | Gornek @ 1411:42.1,68.3
+&#91;TROLL,WARRIOR&#93; accept 3065 Simple Tablet | Gornek @ 1411:42.1,68.3
+&#91;HUNTER,TROLL&#93; accept 3082 Etched Tablet | Gornek @ 1411:42.1,68.3
+&#91;ROGUE,TROLL&#93; accept 3083 Encrypted Tablet | Gornek @ 1411:42.1,68.3
+&#91;SHAMAN,TROLL&#93; accept 3084 Rune-Inscribed Tablet | Gornek @ 1411:42.1,68.3
+&#91;PRIEST,TROLL&#93; accept 3085 Hallowed Tablet | Gornek @ 1411:42.1,68.3
+&#91;MAGE,TROLL&#93; accept 3086 Glyphic Tablet | Gornek @ 1411:42.1,68.3
+&#91;HUNTER,ORC&#93; accept 3087 Etched Parchment | Gornek @ 1411:42.1,68.3
+&#91;ORC,ROGUE&#93; accept 3088 Encrypted Parchment | Gornek @ 1411:42.1,68.3
+&#91;ORC,SHAMAN&#93; accept 3089 Rune-Inscribed Parchment | Gornek @ 1411:42.1,68.3
+&#91;WARLOCK&#93; accept 3090 Tainted Parchment | Gornek @ 1411:42.1,68.3
+&#91;TROLL,WARLOCK&#93; accept 98575 Tainted Tablet | Gornek @ 1411:42.1,68.3
+&#91;MAGE,ORC&#93; accept 98576 Glyphic Parchment | Gornek @ 1411:42.1,68.3
+&#91;PRIEST,TROLL&#93; turnin 3085 Hallowed Tablet | Ken&#x27;jai @ 1411:42.4,68.8
+&#91;SHAMAN,TROLL&#93; turnin 3084 Rune-Inscribed Tablet | Shikrik @ 1411:42.4,69.0
+&#91;ORC,SHAMAN&#93; turnin 3089 Rune-Inscribed Parchment | Shikrik @ 1411:42.4,69.0
+&#91;MAGE,TROLL&#93; turnin 3086 Glyphic Tablet | Mai&#x27;ah @ 1411:42.5,69.0
+&#91;MAGE,ORC&#93; turnin 98576 Glyphic Parchment | Mai&#x27;ah @ 1411:42.5,69.0
+&#91;HUNTER,TROLL&#93; turnin 3082 Etched Tablet | Jen&#x27;shan @ 1411:42.8,69.3
+&#91;HUNTER,ORC&#93; turnin 3087 Etched Parchment | Jen&#x27;shan @ 1411:42.8,69.3
+&#91;ORC,WARRIOR&#93; turnin 2383 Simple Parchment | Frang @ 1411:42.9,69.4
+&#91;TROLL,WARRIOR&#93; turnin 3065 Simple Tablet | Frang @ 1411:42.9,69.4
+&#91;DRUID,HUNTER,MAGE,PALADIN,PRIEST,ROGUE,SHAMAN,WARRIOR&#93; accept 792 Vile Familiars | Zureetha Fargaze @ 1411:42.9,69.2
+&#91;ROGUE,TROLL&#93; turnin 3083 Encrypted Tablet | Rwag @ 1411:41.3,68.0
+&#91;ORC,ROGUE&#93; turnin 3088 Encrypted Parchment | Rwag @ 1411:41.3,68.0
+turnin 97279 Wayward Weapons | Kzan Thornslash @ 1411:40.5,68.0
+&#91;WARLOCK&#93; turnin 3090 Tainted Parchment | Nartok @ 1411:40.6,68.5
+&#91;TROLL,WARLOCK&#93; turnin 98575 Tainted Tablet | Nartok @ 1411:40.6,68.5
+accept 4402 Galgar&#x27;s Cactus Apple Surprise | Galgar @ 1411:42.7,67.2
+accept 5441 Lazy Peons | Foreman Thazz&#x27;ril @ 1411:44.6,68.7
+do 5441 Lazy Peons | Use the Foreman&#x27;s Blackjack on Lazy Peons when they&#x27;re sleeping. Wake… @ 1411:45.6,65.7
+turnin 5441 Lazy Peons | Foreman Thazz&#x27;ril @ 1411:44.6,68.7
+accept 6394 Thazz&#x27;ril&#x27;s Pick | Foreman Thazz&#x27;ril @ 1411:44.6,68.7
+accept 2161 A Peon&#x27;s Burden | Ukor @ 1411:52.1,68.3
+accept 96821 Legging It | Vel&#x27;rin Fang @ 1411:56.0,73.9
+accept 784 Vanquish the Betrayers | Gar&#x27;Thok @ 1411:52.0,43.5
+accept 96825 This Fruit Could Bite Back | Cook Torka @ 1411:51.1,42.5
+turnin 2161 A Peon&#x27;s Burden | Innkeeper Grosk @ 1411:51.5,41.6
+accept 96822 For Honor | Turroc @ 1411:54.0,42.6
+do 96825 This Fruit Could Bite Back | Cook Torka in Razor Hill wants you to collect 8 Prickly Pear Fruit… @ 1411:46.8,49.0
+accept 96604 The Great Outdoors | Brakk @ 1411:52.0,47.6
+do 96604 The Great Outdoors | Sit near Brakk&#x27;s Basic Campfire and wait until you receive the… @ 1411:52.1,47.4
+turnin 96604 The Great Outdoors | Brakk @ 1411:52.0,47.4
+accept 96655 Camping 101: Cooking | Brakk @ 1411:52.0,47.4
+turnin 96825 This Fruit Could Bite Back | Cook Torka @ 1411:51.1,42.5
+do 96655 Camping 101: Cooking | Speak with Cook Torka in Razor Hill to learn to become a cook. @ 1411:51.1,42.5
+turnin 96655 Camping 101: Cooking | Cook Torka @ 1411:51.1,42.5
+accept 791 Carry Your Weight | Furl Scornbrow @ 1411:49.9,40.4
+accept 8828 Winter&#x27;s Presents | Wonderform Operator @ 1411:50.0,13.6
+&#91;PRIEST,TROLL&#93; accept 5649 In Favor of Spirituality | Ken&#x27;jai @ 1411:42.4,68.8
+&#91;SHAMAN&#93; accept 1516 Call of Earth | Canaga Earthcaller @ 1411:42.4,69.2
+do 790 Sarkoth | Kill Sarkoth and bring his claw back to Hana&#x27;zua. @ 1411:40.5,66.8
+turnin 790 Sarkoth | Hana&#x27;zua @ 1411:40.6,62.6
+accept 804 Sarkoth | Hana&#x27;zua @ 1411:40.6,62.6
+do 789 Sting of the Scorpid | Get 10 Scorpid Worker Tails for Gornek in the Den. @ 1411:41.4,63.4
+turnin 789 Sting of the Scorpid | Gornek @ 1411:42.1,68.3
+turnin 804 Sarkoth | Gornek @ 1411:42.1,68.3
+accept 99123 Lost in the Shadows | Pal&#x27;juh @ 1411:46.3,78.6
+accept 786 Thwarting Kolkar Aggression | Lar Prowltusk @ 1411:54.2,73.3
+accept 817 Practical Prey | Vel&#x27;rin Fang @ 1411:56.0,73.9
+accept 818 A Solvent Spirit | Master Vornal @ 1411:55.9,74.4
+accept 97225 Forgotten Loa Idols | Master Vornal @ 1411:55.9,74.4
+accept 808 Minshina&#x27;s Skull | Master Gadrin @ 1411:56.0,74.7
+accept 823 Report to Orgnil | Master Gadrin @ 1411:56.0,74.7
+accept 97223 Bloodtalon Matriarch | Xar&#x27;Ti @ 1411:55.3,75.5
+do 99123 Lost in the Shadows | Help Pal&#x27;juh escape Kolkar Crag and bring news of your success to… @ 1411:51.4,79.3
+accept 826 Zalazane | Master Gadrin @ 1411:56.0,74.7
+turnin 99123 Lost in the Shadows | Master Vornal @ 1411:55.9,74.4
+do 818 A Solvent Spirit | Bring 4 Intact Makrura Eyes and 8 vials of Crawler Mucus to Master… @ 1411:62.1,68.9
+turnin 818 A Solvent Spirit | Master Vornal @ 1411:55.9,74.4
+do 786 Thwarting Kolkar Aggression | Lar Prowltusk outside of Sen&#x27;jin Village wants you to destroy the 3… @ 1411:46.2,78.9
+turnin 786 Thwarting Kolkar Aggression | Lar Prowltusk @ 1411:54.2,73.3
+do 97223 Bloodtalon Matriarch | Bring Eggs of the Bloodtalon Matriarch to Xar&#x27;Ti in Sen&#x27;jin Village. @ 1411:68.8,71.8
+turnin 97223 Bloodtalon Matriarch | Xar&#x27;Ti @ 1411:55.3,75.5
+do 817 Practical Prey | Bring 4 Durotar Tiger Furs to Vel&#x27;rin Fang in Sen&#x27;jin Village. @ 1411:64.6,85.0
+do 97225 Forgotten Loa Idols | Collect 8 Forgotten Loa Idols from the Echo Isles. Bring them to… @ 1411:65.5,84.7
+do 826 Zalazane | Defeat Zalazane. @ 1411:67.1,85.0
+do 808 Minshina&#x27;s Skull | Retrieve Minshina&#x27;s skull from the circle of power on the Echo Isles. @ 1411:67.4,87.8
+turnin 97225 Forgotten Loa Idols | Master Gadrin @ 1411:56.0,74.7
+turnin 808 Minshina&#x27;s Skull | Master Gadrin @ 1411:56.0,74.7
+turnin 826 Zalazane | Master Gadrin @ 1411:56.0,74.7
+turnin 817 Practical Prey | Vel&#x27;rin Fang @ 1411:56.0,73.9
+accept 837 Encroachment | Gar&#x27;Thok @ 1411:52.0,43.5
+turnin 823 Report to Orgnil | Orgnil Soulscar @ 1411:52.2,43.1
+accept 806 Dark Storms | Orgnil Soulscar @ 1411:52.2,43.1
+accept 99048 A Missing Hand | Orgnil Soulscar @ 1411:52.2,43.1
+accept 815 Break a Few Eggs | Cook Torka @ 1411:51.1,42.5
+&#91;PRIEST,TROLL&#93; turnin 5649 In Favor of Spirituality | Tai&#x27;jin @ 1411:54.3,42.9
+&#91;PRIEST,TROLL&#93; accept 5648 Garments of Spirituality | Tai&#x27;jin @ 1411:54.3,42.9
+turnin 99048 A Missing Hand | Heglan Shadeeye @ 1411:58.6,45.6
+accept 99049 Threat from Below | Heglan Shadeeye @ 1411:58.6,45.6
+do 99049 Threat from Below | Find signs of what attacked Heglan Shadeeye. @ 1411:58.9,44.4
+turnin 99049 Threat from Below | Orgnil Soulscar @ 1411:52.2,43.1
+accept 99051 Threat from Below | Orgnil Soulscar @ 1411:52.2,43.1
+&#91;PRIEST,TROLL&#93; do 5648 Garments of Spirituality | Find Grunt Kor&#x27;ja and heal her wounds using Lesser Heal (Rank 2)… @ 1411:53.1,46.5
+&#91;PRIEST,TROLL&#93; turnin 5648 Garments of Spirituality | Tai&#x27;jin @ 1411:54.3,42.9
+accept 816 Lost But Not Forgotten | Misha Tor&#x27;kren @ 1411:43.1,30.2
+do 806 Dark Storms | Bring Fizzle&#x27;s Claw to Orgnil Soulscar in Razor Hill. @ 1411:42.1,26.7
+accept 834 Winds in the Desert | Rezlak @ 1411:46.4,22.9
+do 834 Winds in the Desert | Retrieve 5 Sacks of Supplies and return them to Rezlak near Orgrimmar. @ 1411:49.9,26.9
+turnin 834 Winds in the Desert | Rezlak @ 1411:46.4,22.9
+accept 835 Securing the Lines | Rezlak @ 1411:46.4,22.9
+do 835 Securing the Lines | Kill 12 Dustwind Savages and 8 Dustwind Storm Witches for Rezlak near… @ 1411:51.9,23.5
+turnin 835 Securing the Lines | Rezlak @ 1411:46.4,22.9
+turnin 806 Dark Storms | Orgnil Soulscar @ 1411:52.2,43.1
+accept 828 Margoz | Orgnil Soulscar @ 1411:52.2,43.1
+do 837 Encroachment | Kill 4 Razormane Quilboars, 4 Razormane Scouts, 4 Razormane… @ 1411:47.0,48.1
+turnin 837 Encroachment | Gar&#x27;Thok @ 1411:52.0,43.5
+&#91;ORC,ROGUE&#93; accept 1859 Therzok | Kaplak @ 1411:52.0,43.7
+accept 840 Conscript of the Horde | Takrin Pathseeker @ 1411:50.8,43.6
+&#91;PRIEST,TROLL&#93; accept 5655 Hex of Weakness | Tai&#x27;jin @ 1411:54.3,42.9
+&#91;WARRIOR&#93; accept 1505 Veteran Uzzek | Krang Stonehoof @ 1411:54.2,42.5
+&#91;SHAMAN&#93; accept 2983 Call of Fire | Swart @ 1411:54.4,42.6
+&#91;WARLOCK&#93; accept 1506 Gan&#x27;rul&#x27;s Summons | Ophek @ 1411:54.4,41.3
+turnin 828 Margoz | Margoz @ 1411:56.4,20.0
+accept 827 Skull Rock | Margoz @ 1411:56.4,20.0
+do 99051 Threat from Below | Collect 9 Naga Spinefins. @ 1411:58.4,26.0
+turnin 99051 Threat from Below | Orgnil Soulscar @ 1411:52.2,43.1
+do 96821 Legging It | Kill 6 Ridgeshade Creepers and 6 Ridgeshade Lurkers in southern… @ 1411:51.2,56.6
+do 96822 For Honor | Collect the Raider&#x27;s Battleaxe, Raider&#x27;s Bow, and Raider&#x27;s Shield… @ 1411:57.4,56.4
+do 784 Vanquish the Betrayers | Kill 10 Kul Tiras Sailors, 8 Kul Tiras Marines and Lieutenant… @ 1411:58.2,56.8
+do 791 Carry Your Weight | Furl Scornbrow in the Razor Hill watchtower wants 8 Canvas Scraps. @ 1411:57.8,58.7
+turnin 96821 Legging It | Gar&#x27;Thok @ 1411:52.0,43.5
+turnin 784 Vanquish the Betrayers | Gar&#x27;Thok @ 1411:52.0,43.5
+accept 825 From The Wreckage.... | Gar&#x27;Thok @ 1411:52.0,43.5
+turnin 96822 For Honor | Turroc @ 1411:54.0,42.6
+turnin 791 Carry Your Weight | Furl Scornbrow @ 1411:49.9,40.4
+&#91;PRIEST,TROLL&#93; accept 5657 Hex of Weakness | Ken&#x27;jai @ 1411:42.4,68.8
+&#91;HUNTER&#93; accept 6068 The Hunter&#x27;s Path | Jen&#x27;shan @ 1411:42.8,69.3
+do 4402 Galgar&#x27;s Cactus Apple Surprise | Bring Galgar 10 Cactus Apples. You remember him saying that they… @ 1411:43.8,62.8
+turnin 4402 Galgar&#x27;s Cactus Apple Surprise | Galgar @ 1411:42.7,67.2
+&#91;WARLOCK&#93; do 1485 Vile Familiars | Bring 6 Vile Familiar Heads to Ruzan. @ 1411:44.2,55.3
+&#91;DRUID,HUNTER,MAGE,PALADIN,PRIEST,ROGUE,SHAMAN,WARRIOR&#93; do 792 Vile Familiars | Kill 12 Vile Familiars. @ 1411:44.2,55.3
+&#91;SHAMAN&#93; do 1516 Call of Earth | Bring 2 Felstalker Hooves to Canaga Earthcaller in the Valley of… @ 1411:44.3,54.2
+do 6394 Thazz&#x27;ril&#x27;s Pick | Bring Thazz&#x27;ril&#x27;s Pick to Foreman Thazz&#x27;ril. @ 1411:43.7,53.8
+&#91;HUNTER&#93; turnin 6068 The Hunter&#x27;s Path | Thotar @ 1411:51.9,43.5
+turnin 6394 Thazz&#x27;ril&#x27;s Pick | Foreman Thazz&#x27;ril @ 1411:44.6,68.7
+&#91;DRUID,HUNTER,MAGE,PALADIN,PRIEST,ROGUE,SHAMAN,WARRIOR&#93; turnin 792 Vile Familiars | Zureetha Fargaze @ 1411:42.9,69.2
+accept 794 Burning Blade Medallion | Zureetha Fargaze @ 1411:42.9,69.2
+&#91;WARLOCK&#93; turnin 1485 Vile Familiars | Ruzan @ 1411:42.6,69.0
+&#91;WARLOCK&#93; accept 1499 Vile Familiars | Ruzan @ 1411:42.6,69.0
+&#91;SHAMAN&#93; turnin 1516 Call of Earth | Canaga Earthcaller @ 1411:42.4,69.2
+&#91;WARLOCK&#93; turnin 1499 Vile Familiars | Zureetha Fargaze @ 1411:42.9,69.2
+do 794 Burning Blade Medallion | Bring the Burning Blade Medallion to Zureetha Fargaze, outside The… @ 1411:42.7,53.0
+turnin 794 Burning Blade Medallion | Zureetha Fargaze @ 1411:42.9,69.2
+accept 805 Report to Sen&#x27;jin Village | Zureetha Fargaze @ 1411:42.9,69.2
+accept 96652 The Adventurer | Lost Journal @ 1411:42.8,69.1
+turnin 805 Report to Sen&#x27;jin Village | Master Gadrin @ 1411:56.0,74.7
+do 815 Break a Few Eggs | Bring 3 Taillasher Eggs to Cook Torka in Razor Hill. @ 1411:64.9,82.4
+turnin 96652 The Adventurer | Brakk @ 1411:52.0,47.6
+turnin 815 Break a Few Eggs | Cook Torka @ 1411:51.1,42.5
+do 825 From The Wreckage.... | Gar&#x27;Thok of Razor Hill wants you to retrieve 3 Gnomish Tools from the… @ 1411:63.8,53.0
+turnin 825 From The Wreckage.... | Gar&#x27;Thok @ 1411:52.0,43.5
+do 816 Lost But Not Forgotten | Bring a sign of Kron&#x27;s fate to Misha Tor&#x27;kren at the farmstead… @ 1411:34.3,48.1
+turnin 816 Lost But Not Forgotten | Misha Tor&#x27;kren @ 1411:43.1,30.2
+do 827 Skull Rock | Gather Searing Collars from the cultists in Skull Rock. @ 1411:52.7,11.0
+turnin 827 Skull Rock | Margoz @ 1411:56.4,20.0
+accept 829 Neeru Fireblade | Margoz @ 1411:56.4,20.0
+&#91;SHAMAN&#93; note | Class quests: Call of Fire (level 10)
+&#91;SHAMAN&#93; accept 1523 Call of Fire | Beram Skychaser @ 1456:22.0,18.8
+&#91;SHAMAN&#93; turnin 1523 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
+&#91;SHAMAN&#93; accept 1524 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
+&#91;SHAMAN&#93; turnin 1524 Call of Fire | Telf Joolam @ 1411:38.5,59.0
+&#91;SHAMAN&#93; accept 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
+&#91;SHAMAN&#93; do 1525 Call of Fire | Bring 1 Fire Tar and 1 Reagent Pouch to Telf Joolam in Durotar. @ 1411:52.7,25.4
+&#91;SHAMAN&#93; turnin 1525 Call of Fire | Telf Joolam @ 1411:38.5,59.0
+&#91;SHAMAN&#93; accept 1526 Call of Fire | Telf Joolam @ 1411:38.5,59.0
+&#91;SHAMAN&#93; do 1526 Call of Fire | Defeat the Minor Manifestation of Fire, and place the Glowing Ember… @ 1432:32.0,64.4
+&#91;SHAMAN&#93; turnin 1526 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
+&#91;SHAMAN&#93; accept 1527 Call of Fire | Brazier of the Dormant Flame @ 1432:31.8,64.5
+&#91;SHAMAN&#93; turnin 1527 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
+&#91;ROGUE&#93; note | Class quests: The Horn of Xelthos (level 1)
+&#91;ROGUE&#93; accept 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+&#91;ROGUE&#93; turnin 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+&#91;ROGUE&#93; accept 78307 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+&#91;ROGUE&#93; turnin 78307 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+&#91;ROGUE&#93; accept 78676 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+&#91;ROGUE&#93; turnin 78676 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+&#91;ROGUE&#93; accept 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+&#91;ROGUE&#93; turnin 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+&#91;SHAMAN&#93; note | Class quests: Earth Sapta (level 4)
+&#91;SHAMAN&#93; accept 1462 Earth Sapta | Seer Ravenfeather @ 1412:44.4,76.8
+&#91;SHAMAN&#93; turnin 1462 Earth Sapta | Seer Ravenfeather @ 1412:44.4,76.8
+&#91;SHAMAN&#93; note | Class quests: Earth Sapta (level 4)
+&#91;SHAMAN&#93; accept 1463 Earth Sapta | Canaga Earthcaller @ 1411:42.4,69.2
+&#91;SHAMAN&#93; turnin 1463 Earth Sapta | Canaga Earthcaller @ 1411:42.4,69.2
+&#91;SHAMAN&#93; note | Class quests: Fire Sapta (level 10)
+&#91;SHAMAN&#93; accept 1464 Fire Sapta | Telf Joolam @ 1411:38.5,59.0
+&#91;SHAMAN&#93; turnin 1464 Fire Sapta | Telf Joolam @ 1411:38.5,59.0
+&#91;WARLOCK&#93; note | Class quests: Piercing the Veil (level 1)
+&#91;WARLOCK&#93; accept 1470 Piercing the Veil | Venya Marthand @ 1420:31.0,66.4
+&#91;WARLOCK&#93; do 1470 Piercing the Veil | Bring Venya Marthand 3 Rattlecage Skulls. @ 1420:32.9,61.6
+&#91;WARLOCK&#93; turnin 1470 Piercing the Veil | Venya Marthand @ 1420:31.0,66.4
+&#91;WARLOCK&#93; note | Class quests: Halgar&#x27;s Summons (level 10)
+&#91;WARLOCK&#93; accept 1478 Halgar&#x27;s Summons | Ageron Kargal @ 1420:61.6,52.7
+&#91;WARLOCK&#93; turnin 1478 Halgar&#x27;s Summons | Carendin Halgar @ 1458:85.1,26.0
+&#91;WARRIOR&#93; note | Class quests: Path of Defense (level 10)
+&#91;WARRIOR&#93; accept 1498 Path of Defense | Uzzek @ 1413:61.4,21.1
+&#91;WARRIOR&#93; do 1498 Path of Defense | Bring 5 Singed Scales to Uzzek at Far Watch Post in the Barrens. @ 1411:40.2,28.1
+&#91;WARRIOR&#93; turnin 1498 Path of Defense | Uzzek @ 1413:61.4,21.1
+&#91;WARRIOR&#93; accept 1502 Thun&#x27;grim Firegaze | Uzzek @ 1413:61.4,21.1
+&#91;WARRIOR&#93; turnin 1502 Thun&#x27;grim Firegaze | Thun&#x27;grim Firegaze @ 1413:57.2,30.3
+&#91;WARRIOR&#93; accept 1503 Forged Steel | Thun&#x27;grim Firegaze @ 1413:57.2,30.3
+&#91;WARRIOR&#93; do 1503 Forged Steel | Bring the Forged Steel Bars to Thun&#x27;grim Firegaze in the Barrens. @ 1413:55.0,26.6
+&#91;WARRIOR&#93; turnin 1503 Forged Steel | Thun&#x27;grim Firegaze @ 1413:57.2,30.3
+&#91;WARLOCK&#93; note | Class quests: Creature of the Void (level 10)
+&#91;WARLOCK&#93; accept 1501 Creature of the Void | Gan&#x27;rul Bloodeye @ 1454:48.2,45.3
+&#91;WARLOCK&#93; do 1501 Creature of the Void | Retrieve the Tablet of Verga for Gan&#x27;rul Bloodeye in Orgrimmar. @ 1411:51.6,9.8
+&#91;WARLOCK&#93; turnin 1501 Creature of the Void | Gan&#x27;rul Bloodeye @ 1454:48.2,45.3
+&#91;WARLOCK&#93; accept 1504 The Binding | Gan&#x27;rul Bloodeye @ 1454:48.2,45.3
+&#91;WARLOCK&#93; turnin 1504 The Binding | Gan&#x27;rul Bloodeye @ 1454:48.2,45.3
+&#91;SHAMAN&#93; note | Class quests: Call of Earth (level 3)
+&#91;SHAMAN&#93; accept 92467 Call of Earth | Windshaper Boro @ 2521:42.8,23.4
+&#91;SHAMAN&#93; turnin 92467 Call of Earth | Minor Manifestation of Earth @ 2521:49.7,23.8
+&#91;SHAMAN&#93; accept 92468 Call of Earth | Minor Manifestation of Earth @ 2521:49.7,23.8
+&#91;SHAMAN&#93; turnin 92468 Call of Earth | Windshaper Boro @ 2521:42.8,23.6
+&#91;SHAMAN&#93; accept 1517 Call of Earth | Canaga Earthcaller @ 1411:42.4,69.2
+&#91;SHAMAN&#93; turnin 1517 Call of Earth | Minor Manifestation of Earth @ 1426:24.8,61.9
+&#91;SHAMAN&#93; accept 1520 Call of Earth | Seer Ravenfeather @ 1412:44.4,76.8
+&#91;SHAMAN&#93; turnin 1520 Call of Earth | Minor Manifestation of Earth @ 1426:24.8,61.9
+&#91;SHAMAN&#93; accept 1518 Call of Earth | Minor Manifestation of Earth @ 1426:24.8,61.9
+&#91;SHAMAN&#93; turnin 1518 Call of Earth | Canaga Earthcaller @ 1411:42.4,69.2
+&#91;SHAMAN&#93; accept 1521 Call of Earth | Minor Manifestation of Earth @ 1426:24.8,61.9
+&#91;SHAMAN&#93; turnin 1521 Call of Earth | Seer Ravenfeather @ 1412:44.4,76.8
+&#91;SHAMAN&#93; note | Class quests: Call of Fire (level 10)
+&#91;SHAMAN&#93; accept 1522 Call of Fire | Searn Firewarder @ 1454:38.0,37.7
+&#91;SHAMAN&#93; turnin 1522 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
+&#91;PRIEST,TROLL&#93; note | Class quests: Hex of Weakness (level 10)
+&#91;PRIEST,TROLL&#93; accept 5652 Hex of Weakness | Ur&#x27;kyo @ 1454:35.6,87.8
+&#91;PRIEST,TROLL&#93; turnin 5652 Hex of Weakness | Ur&#x27;kyo @ 1454:35.6,87.8
+&#91;PRIEST,TROLL&#93; note | Class quests: Hex of Weakness (level 10)
+&#91;PRIEST,TROLL&#93; accept 5654 Hex of Weakness | Var&#x27;jun @ 1412:46.2,62.3
+&#91;PRIEST,TROLL&#93; turnin 5654 Hex of Weakness | Ur&#x27;kyo @ 1454:35.6,87.8
+&#91;PRIEST,TROLL&#93; note | Class quests: Hex of Weakness (level 10)
+&#91;PRIEST,TROLL&#93; accept 5656 Hex of Weakness | Father Lankester @ 1458:49.1,14.6
+&#91;PRIEST,TROLL&#93; turnin 5656 Hex of Weakness | Ur&#x27;kyo @ 1454:35.6,87.8
+&#91;HUNTER,ROGUE,WARRIOR&#93; note | Class quests: A Gently Shaken Gift (level 1)
+&#91;HUNTER,ROGUE,WARRIOR&#93; accept 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
+&#91;HUNTER,ROGUE,WARRIOR&#93; turnin 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
+&#91;WARRIOR&#93; note | Class quests: Speak with Dillinger (level 10)
+&#91;WARRIOR&#93; accept 1818 Speak with Dillinger | Austil de Mon @ 1420:61.9,52.5
+&#91;WARRIOR&#93; turnin 1818 Speak with Dillinger | Deathguard Dillinger @ 1420:58.2,51.5
+&#91;WARRIOR&#93; accept 1819 Ulag the Cleaver | Deathguard Dillinger @ 1420:58.2,51.5
+&#91;WARRIOR&#93; turnin 1819 Ulag the Cleaver | Deathguard Dillinger @ 1420:58.2,51.5
+&#91;WARRIOR&#93; accept 1820 Speak with Coleman | Deathguard Dillinger @ 1420:58.2,51.5
+&#91;WARRIOR&#93; turnin 1820 Speak with Coleman | Coleman Farthing @ 1420:61.7,52.3
+&#91;WARRIOR&#93; accept 1821 Agamand Heirlooms | Coleman Farthing @ 1420:61.7,52.3
+&#91;WARRIOR&#93; do 1821 Agamand Heirlooms | Bring Coleman Farthing the Agamand Family Axe, the Agamand Family… @ 1420:52.7,27.0
+&#91;WARRIOR&#93; turnin 1821 Agamand Heirlooms | Coleman Farthing @ 1420:61.7,52.3
+&#91;WARRIOR&#93; accept 1822 Heirloom Weapon | Coleman Farthing @ 1420:61.7,52.3
+&#91;WARRIOR&#93; turnin 1822 Heirloom Weapon | Coleman Farthing @ 1420:61.7,52.3
+&#91;ROGUE&#93; note | Class quests: The Shattered Hand (level 10)
+&#91;ROGUE&#93; accept 1963 The Shattered Hand | Therzok @ 1454:42.7,53.5
+&#91;ROGUE&#93; do 1963 The Shattered Hand | Kill Tazan and bring his Satchel to Therzok in the Cleft of Shadow in… @ 1413:63.1,44.3
+&#91;ROGUE&#93; turnin 1963 The Shattered Hand | Therzok @ 1454:42.7,53.5
+&#91;ROGUE&#93; accept 1858 The Shattered Hand | Therzok @ 1454:42.7,53.5
+&#91;ROGUE&#93; turnin 1858 The Shattered Hand | Therzok @ 1454:42.7,53.5
+&#91;MAGE,TROLL&#93; note | Class quests: Speak with Anastasia (level 10)
+&#91;MAGE,TROLL&#93; accept 1881 Speak with Anastasia | Cain Firesong @ 1420:62.0,52.5
+&#91;MAGE,TROLL&#93; turnin 1881 Speak with Anastasia | Anastasia Hartwell @ 1458:85.1,10.0
+&#91;MAGE,TROLL&#93; accept 1882 The Balnir Farmstead | Anastasia Hartwell @ 1458:85.1,10.0
+&#91;MAGE,TROLL&#93; do 1882 The Balnir Farmstead | Bring Balnir Snapdragons to Anastasia Hartwell in the Mage Quarter of… @ 1420:77.6,62.0
+&#91;MAGE,TROLL&#93; turnin 1882 The Balnir Farmstead | Anastasia Hartwell @ 1458:85.1,10.0
+&#91;MAGE&#93; note | Class quests: Speak with Un&#x27;thuwa (level 10)
+&#91;MAGE&#93; accept 1883 Speak with Un&#x27;thuwa | Uthel&#x27;nay @ 1454:39.2,86.3
+&#91;MAGE&#93; turnin 1883 Speak with Un&#x27;thuwa | Un&#x27;Thuwa @ 1411:56.3,75.1
+&#91;MAGE&#93; accept 1884 Ju-Ju Heaps | Un&#x27;Thuwa @ 1411:56.3,75.1
+&#91;MAGE&#93; do 1884 Ju-Ju Heaps | Destroy 4 Ju-Ju Heaps, then return to Un&#x27;thuwa in Sen&#x27;jin Village. @ 1411:67.8,83.4
+&#91;MAGE&#93; turnin 1884 Ju-Ju Heaps | Un&#x27;Thuwa @ 1411:56.3,75.1
+&#91;SHAMAN&#93; note | Class quests: Call of Fire (level 10)
+&#91;SHAMAN&#93; accept 2984 Call of Fire | Narm Skychaser @ 1412:47.4,62.5
+&#91;SHAMAN&#93; turnin 2984 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
+&#91;HUNTER&#93; note | Class quests: Taming the Beast (level 10)
+&#91;HUNTER&#93; accept 6062 Taming the Beast | Thotar @ 1411:51.9,43.5
+&#91;HUNTER&#93; turnin 6062 Taming the Beast | Thotar @ 1411:51.9,43.5
+&#91;HUNTER&#93; accept 6083 Taming the Beast | Thotar @ 1411:51.9,43.5
+&#91;HUNTER&#93; turnin 6083 Taming the Beast | Thotar @ 1411:51.9,43.5
+&#91;HUNTER&#93; accept 6082 Taming the Beast | Thotar @ 1411:51.9,43.5
+&#91;HUNTER&#93; turnin 6082 Taming the Beast | Thotar @ 1411:51.9,43.5
+&#91;HUNTER&#93; accept 6081 Training the Beast | Thotar @ 1411:51.9,43.5
+&#91;HUNTER&#93; turnin 6081 Training the Beast | Ormak Grimshot @ 1454:66.0,18.5
+note | Travel to Orgrimmar
+learnflight 23 | Learn the flight point: Orgrimmar, Durotar @ 1454:45.3,63.7
+turnin 8828 Winter&#x27;s Presents | Great-father Winter @ 1454:52.5,69.2
+accept 8803 A Festive Gift | Festive Gift @ 1454:52.4,69.3
+turnin 8803 A Festive Gift | Festive Gift @ 1454:52.4,69.3
+accept 97246 Meal Appeal | Thatog @ 1454:55.4,72.0
+turnin 97246 Meal Appeal | Borstan @ 1454:57.2,53.3
+accept 97249 Favorite Food | Borstan @ 1454:57.2,53.3
+turnin 829 Neeru Fireblade | Neeru Fireblade @ 1454:49.5,50.6
+accept 809 Ak&#x27;Zeloth | Neeru Fireblade @ 1454:49.5,50.6
+&#91;WARLOCK&#93; turnin 1506 Gan&#x27;rul&#x27;s Summons | Gan&#x27;rul Bloodeye @ 1454:48.2,45.3
+&#91;ORC,ROGUE&#93; turnin 1859 Therzok | Therzok @ 1454:42.7,53.5
+accept 97242 Yelmak&#x27;s Medley | Kor&#x27;geld @ 1454:56.0,34.1
+turnin 97249 Favorite Food | Migi @ 1454:36.5,29.1
+accept 97326 Rocks to Rests | Thra @ 1454:36.5,28.5
+do 97326 Rocks to Rests | Return 8 Smooth Boulders to Thra behind Grommash Hold. @ 1454:43.5,34.4
+turnin 97326 Rocks to Rests | Thra @ 1454:36.5,28.5
+&#91;PRIEST,TROLL&#93; turnin 5655 Hex of Weakness | Ur&#x27;kyo @ 1454:35.6,87.8
+&#91;PRIEST,TROLL&#93; turnin 5657 Hex of Weakness | Ur&#x27;kyo @ 1454:35.6,87.8
+do 97242 Yelmak&#x27;s Medley | Take some cuttings from the Cattails and Speargrass growing around… @ 1454:69.4,30.9
+turnin 97242 Yelmak&#x27;s Medley | Kor&#x27;geld @ 1454:56.0,34.1
+accept 97275 Whuut&#x27;s the Rush | Yelmak @ 1454:56.8,33.0
+turnin 97275 Whuut&#x27;s the Rush | Whuut @ 1454:55.8,32.9
+note | Travel to The Barrens
+learnflight 25 | Learn the flight point: Crossroads, The Barrens @ 1413:51.5,30.4
+learnflight 77 | Learn the flight point: Camp Taurajo, The Barrens @ 1413:44.5,59.1
+learnflight 80 | Learn the flight point: Ratchet, The Barrens @ 1413:63.1,37.1
+turnin 840 Conscript of the Horde | Kargal Battlescar @ 1413:62.3,19.4
+accept 842 Crossroads Conscription | Kargal Battlescar @ 1413:62.3,19.4
+turnin 809 Ak&#x27;Zeloth | Ak&#x27;Zeloth @ 1413:62.3,20.1
+&#91;WARRIOR&#93; turnin 1505 Veteran Uzzek | Uzzek @ 1413:61.4,21.1
+&#91;SHAMAN&#93; turnin 2983 Call of Fire | Kranal Fiss @ 1413:56.0,19.9
+accept 6365 Meats to Orgrimmar | Zargh @ 1413:52.6,29.8
+turnin 842 Crossroads Conscription | Sergra Darkthorn @ 1413:52.2,31.0
+accept 844 Plainstrider Menace | Sergra Darkthorn @ 1413:52.2,31.0
+accept 867 Harpy Raiders | Darsok Swiftdagger @ 1413:51.6,30.9
+accept 871 Disrupt the Attacks | Thork @ 1413:51.5,30.9
+turnin 6365 Meats to Orgrimmar | Devrak @ 1413:51.5,30.3
+accept 848 Fungal Spores | Apothecary Helbrim @ 1413:51.4,30.1
+accept 1492 Wharfmaster Dizzywig | Apothecary Helbrim @ 1413:51.4,30.1
+accept 850 Kolkar Leaders | Regthar Deathgate @ 1413:45.3,28.4
+do 850 Kolkar Leaders | Bring Barak&#x27;s Head to Regthar Deathgate, west of the Crossroads. @ 1413:42.8,23.5
+turnin 850 Kolkar Leaders | Regthar Deathgate @ 1413:45.3,28.4
+do 844 Plainstrider Menace | Collect 7 Plainstrider Beaks and return them to Sergra Darkthorn in… @ 1413:52.6,27.0
+turnin 844 Plainstrider Menace | Sergra Darkthorn @ 1413:52.2,31.0
+accept 887 Southsea Freebooters | Gazlowe @ 1413:62.7,36.2
+accept 97253 Parts and Pieces | Wrenix the Wretched @ 1413:63.1,36.3
+accept 894 Samophlange | Sputtervalve @ 1413:63.0,37.2
+accept 895 WANTED: Baron Longshore | WANTED @ 1413:62.6,37.5
+turnin 1492 Wharfmaster Dizzywig | Wharfmaster Dizzywig @ 1413:63.4,38.5
+do 97253 Parts and Pieces | Collect 5 Handfuls of Complicated Parts from the upper pirate camp… @ 1413:62.0,45.9
+do 887 Southsea Freebooters | Kill 12 Southsea Brigands and 6 Southsea Cannoneers for Gazlowe in… @ 1413:63.8,46.9
+do 895 WANTED: Baron Longshore | Bring the head of Baron Longshore to Gazlowe in Ratchet. @ 1413:63.6,49.1
+turnin 97253 Parts and Pieces | Wrenix the Wretched @ 1413:63.1,36.3
+turnin 887 Southsea Freebooters | Gazlowe @ 1413:62.7,36.2
+turnin 895 WANTED: Baron Longshore | Gazlowe @ 1413:62.7,36.2
+accept 890 The Missing Shipment | Gazlowe @ 1413:62.7,36.2
+turnin 890 The Missing Shipment | Wharfmaster Dizzywig @ 1413:63.4,38.5
+accept 892 The Missing Shipment | Wharfmaster Dizzywig @ 1413:63.4,38.5
+accept 896 Miner&#x27;s Fortune | Wharfmaster Dizzywig @ 1413:63.4,38.5
+turnin 892 The Missing Shipment | Gazlowe @ 1413:62.7,36.2
+accept 888 Stolen Booty | Gazlowe @ 1413:62.7,36.2
+do 871 Disrupt the Attacks | Of the Razormane tribe, kill 8 Water Seekers, 8 Thornweavers and 3… @ 1413:55.1,25.6
+turnin 871 Disrupt the Attacks | Thork @ 1413:51.5,30.9
+accept 872 The Disruption Ends | Thork @ 1413:51.5,30.9
+accept 5041 Supplies for the Crossroads | Thork @ 1413:51.5,30.9
+do 848 Fungal Spores | Bring 4 Fungal Spores to Apothecary Helbrim at the Crossroads. @ 1413:47.4,37.5
+turnin 848 Fungal Spores | Apothecary Helbrim @ 1413:51.4,30.1
+do 872 The Disruption Ends | Kill 8 Razormane Geomancers, 8 Razormane Defenders, and Kreenig… @ 1413:58.9,25.0
+do 5041 Supplies for the Crossroads | Find and return Crossroads&#x27; Supply Crates to Thork in the Barrens. @ 1413:59.4,24.9
+turnin 872 The Disruption Ends | Thork @ 1413:51.5,30.9
+turnin 5041 Supplies for the Crossroads | Thork @ 1413:51.5,30.9
+turnin 894 Samophlange | Control Console @ 1413:52.4,11.7
+accept 900 Samophlange | Control Console @ 1413:52.4,11.7
+do 900 Samophlange | Close off the Fuel Control Valve, the Regulator Valve and the Main… @ 1413:52.3,11.4
+turnin 900 Samophlange | Control Console @ 1413:52.4,11.7
+accept 901 Samophlange | Control Console @ 1413:52.4,11.7
+do 901 Samophlange | Get the Console Key from Tinkerer Sniggles to use on the control… @ 1413:52.8,10.4
+turnin 901 Samophlange | Control Console @ 1413:52.4,11.7
+accept 902 Samophlange | Control Console @ 1413:52.4,11.7
+accept 858 Ignition | Wizzlecrank&#x27;s Shredder @ 1413:56.5,7.5
+do 858 Ignition | Get the Ignition Key and bring it to Wizzlecrank. @ 1413:56.3,8.6
+turnin 858 Ignition | Wizzlecrank&#x27;s Shredder @ 1413:56.5,7.5
+do 896 Miner&#x27;s Fortune | Retrieve the Cats Eye Emerald from one of the Venture Co. Overseers… @ 1413:60.5,3.8
+accept 95494 Bruised Pride and Lion Hides | Vrang Wildgore @ 1413:43.8,12.2
+accept 95507 Vrang&#x27;s Game | Vrang Wildgore @ 1413:43.8,12.2
+do 95507 Vrang&#x27;s Game | Collect 8 Trapped Game from traps found in Sprung Traps in the… @ 1413:45.3,14.0
+turnin 95507 Vrang&#x27;s Game | Vrang Wildgore @ 1413:43.8,12.2
+do 867 Harpy Raiders | Collect 8 Witchwing talons. @ 1413:39.8,15.6
+turnin 867 Harpy Raiders | Darsok Swiftdagger @ 1413:51.6,30.9
+accept 875 Harpy Lieutenants | Darsok Swiftdagger @ 1413:51.6,30.9
+turnin 902 Samophlange | Sputtervalve @ 1413:63.0,37.2
+accept 3921 Wenikee Boltbucket | Sputtervalve @ 1413:63.0,37.2
+turnin 896 Miner&#x27;s Fortune | Wharfmaster Dizzywig @ 1413:63.4,38.5
+do 95494 Bruised Pride and Lion Hides | Collect 6 Savannah Lion Hides from the Savannah Matriarchs and… @ 1413:61.7,32.4
+turnin 3921 Wenikee Boltbucket | Wenikee Boltbucket @ 1413:49.0,11.2
+accept 3922 Nugget Slugs | Wenikee Boltbucket @ 1413:49.0,11.2
+turnin 95494 Bruised Pride and Lion Hides | Vrang Wildgore @ 1413:43.8,12.2
+accept 95495 The Hermit Tanner | Vrang Wildgore @ 1413:43.8,12.2
+turnin 95495 The Hermit Tanner | Walton @ 1413:42.0,11.4
+accept 95621 Trouble in the Valley | Walton @ 1413:42.0,11.4
+do 875 Harpy Lieutenants | Collect 6 Harpy Lieutenant Rings from Witchwing Slayers and return… @ 1413:38.9,14.3
+do 95621 Trouble in the Valley | Travel to the wrecked caravan and learn more about why the Kul Tirans… @ 1413:41.8,15.8
+turnin 95621 Trouble in the Valley | Walton @ 1413:42.0,11.4
+accept 95508 Unwelcome Guests | Walton @ 1413:42.0,11.4
+do 95508 Unwelcome Guests | Help Walton survive the encounter with Terry Longdrink and the Kul… @ 1413:41.9,11.4
+turnin 95508 Unwelcome Guests | Walton @ 1413:42.0,11.4
+turnin 875 Harpy Lieutenants | Darsok Swiftdagger @ 1413:51.6,30.9
+accept 876 Serena Bloodfeather | Darsok Swiftdagger @ 1413:51.6,30.9
+accept 899 Consumed by Hatred | Mankrik @ 1413:52.0,31.6
+accept 4921 Lost in Battle | Mankrik @ 1413:52.0,31.6
+accept 891 The Guns of Northwatch | Captain Thalo&#x27;thas Brightsun @ 1413:62.3,39.0
+do 888 Stolen Booty | Retrieve the Shipment of Boots and Telescopic Lens for Gazlowe in… @ 1413:62.6,49.6
+do 891 The Guns of Northwatch | Captain Thalo&#x27;thas Brightsun of Ratchet wants you to collect 10… @ 1413:61.7,54.8
+turnin 891 The Guns of Northwatch | Captain Thalo&#x27;thas Brightsun @ 1413:62.3,39.0
+turnin 888 Stolen Booty | Gazlowe @ 1413:62.7,36.2
+do 4921 Lost in Battle | Find Mankrik&#x27;s wife and then return to him in the Crossroads. @ 1413:49.3,50.3
+do 899 Consumed by Hatred | Bring 60 Bristleback Quilboar Tusks to Mankrik at the Crossroads. @ 1413:47.4,52.6
+turnin 899 Consumed by Hatred | Mankrik @ 1413:52.0,31.6
+turnin 4921 Lost in Battle | Mankrik @ 1413:52.0,31.6
+accept 95774 Her Name Is Olgra | Mankrik @ 1413:52.0,31.6
+accept 6541 Report to Kadrak | Thork @ 1413:51.5,30.9
+accept 878 Tribes at War | Mangletooth @ 1413:44.5,59.3
+do 878 Tribes at War | Kill 6 Bristleback Water Seekers, 12 Bristleback Thornweavers and 12… @ 1413:47.3,53.2
+turnin 878 Tribes at War | Mangletooth @ 1413:44.5,59.3
+accept 5052 Blood Shards of Agamaggan | Mangletooth @ 1413:44.5,59.3
+do 5052 Blood Shards of Agamaggan | Bring a Blood Shard to Mangletooth in Camp Taurajo in the Barrens. @ 1413:47.4,52.6
+do 95774 Her Name Is Olgra | Slay quilboars and collect 4 of Olgra&#x27;s Adornments for Mankrik&#x27;s… @ 1413:49.6,50.6
+turnin 5052 Blood Shards of Agamaggan | Mangletooth @ 1413:44.5,59.3
+turnin 95774 Her Name Is Olgra | Mankrik @ 1413:52.0,31.6
+turnin 6541 Report to Kadrak | Kadrak @ 1413:48.1,5.4
+do 3922 Nugget Slugs | Bring 15 Nugget Slugs to Wenikee Boltbucket in the Barrens. @ 1413:56.3,8.6
+turnin 3922 Nugget Slugs | Wenikee Boltbucket @ 1413:49.0,11.2
+do 876 Serena Bloodfeather | Slay Serena Bloodfeather and return her head to Darsok Swiftdagger at… @ 1413:39.2,12.2
+turnin 876 Serena Bloodfeather | Darsok Swiftdagger @ 1413:51.6,30.9
+&#91;ROGUE&#93; note | Class quests: Find the Shattered Hand (level 16)
+&#91;ROGUE&#93; accept 2378 Find the Shattered Hand | Mennet Carkad @ 1458:83.5,69.1
+&#91;ROGUE&#93; turnin 2378 Find the Shattered Hand | Shenthul @ 1454:43.0,53.7
+&#91;ROGUE&#93; accept 2379 Zando&#x27;zan | Shenthul @ 1454:43.0,53.7
+&#91;ROGUE&#93; turnin 2379 Zando&#x27;zan | Zando&#x27;zan @ 1454:42.7,53.0
+&#91;ROGUE&#93; accept 2382 Wrenix of Ratchet | Zando&#x27;zan @ 1454:42.7,53.0
+&#91;ROGUE&#93; turnin 2382 Wrenix of Ratchet | Wrenix the Wretched @ 1413:63.1,36.3
+&#91;ROGUE&#93; accept 2381 Plundering the Plunderers | Wrenix the Wretched @ 1413:63.1,36.3
+&#91;ROGUE&#93; turnin 2381 Plundering the Plunderers | Wrenix the Wretched @ 1413:63.1,36.3
+&#91;ROGUE&#93; note | Class quests: To Orgrimmar! (level 16)
+&#91;ROGUE&#93; accept 2380 To Orgrimmar! | Kaplak @ 1411:52.0,43.7
+&#91;ROGUE&#93; turnin 2380 To Orgrimmar! | Shenthul @ 1454:43.0,53.7
+&#91;MAGE,TROLL&#93; note | Class quests: Report to Anastasia (level 15)
+&#91;MAGE,TROLL&#93; accept 1959 Report to Anastasia | Uthel&#x27;nay @ 1454:39.2,86.3
+&#91;MAGE,TROLL&#93; turnin 1959 Report to Anastasia | Anastasia Hartwell @ 1458:85.1,10.0
+&#91;MAGE,TROLL&#93; accept 1960 Investigate the Alchemist Shop | Anastasia Hartwell @ 1458:85.1,10.0
+&#91;MAGE,TROLL&#93; do 1960 Investigate the Alchemist Shop | Obtain a Cantation of Manifestation and a Chest of Containment… @ 1458:85.7,10.1
+&#91;MAGE,TROLL&#93; turnin 1960 Investigate the Alchemist Shop | Anastasia Hartwell @ 1458:85.1,10.0
+&#91;MAGE,TROLL&#93; accept 1961 Gathering Materials | Anastasia Hartwell @ 1458:85.1,10.0
+&#91;MAGE,TROLL&#93; do 1961 Gathering Materials | Bring 10 Linen Cloth and 6 Dalaran Mana Gems to Josef Gregorian. @ 1458:64.9,9.0
+&#91;MAGE,TROLL&#93; turnin 1961 Gathering Materials | Josef Gregorian @ 1458:70.8,30.7
+&#91;MAGE,TROLL&#93; accept 1962 Spellfire Robes | Josef Gregorian @ 1458:70.8,30.7
+&#91;MAGE,TROLL&#93; turnin 1962 Spellfire Robes | Josef Gregorian @ 1458:70.8,30.7
+note | Next: the Horde 14-60 guide</textarea></label>
+      </details>
+      <p class="gg-do"><button type="button" class="btn small" data-copy-guide="gg-code-example-orc-troll-valley" data-done="Copié" data-fail="Sélectionnez le texte et copiez-le">Copier le code de partage</button> <a class="btn line small" href="#g-example-orc-troll-valley">Lien vers ce guide</a></p>
+    </article>
+    <article class="gg card" id="g-example-night-elf-shadowglen" data-f="Alliance" data-lo="1" data-hi="14" data-q="night elf 1-14 (shadowglen) - example fantasy glass ui teldrassil darnassus darkshore loch modan">
+      <span class="eyebrow">Alliance <span class="gg-ex">Exemple</span></span>
+      <h3 lang="en">Night Elf 1-14 (Shadowglen) - example</h3>
+      <p class="gg-by">Par Fantasy Glass UI</p>
+      <dl class="gg-facts">
+        <div><dt>Niveaux</dt><dd>1–14</dd></div>
+        <div><dt>Étapes</dt><dd>430</dd></div>
+        <div><dt>Zones</dt><dd><span lang="en">Teldrassil</span>, <span lang="en">Darnassus</span>, <span lang="en">Darkshore</span>, <span lang="en">Loch Modan</span></dd></div>
+        <div><dt>Ajouté</dt><dd><time datetime="2026-12-09">2026-12-09</time></dd></div>
+      </dl>
+      <p class="gg-note">Un exemple tiré d'un guide fourni avec l'add-on, pour montrer à quoi ressemble un guide partagé. Son nom se termine par « example », afin de ne pas remplacer la copie de l'add-on.</p>
+      <details class="gg-code"><summary>Afficher le code de partage</summary>
+        <label><span class="sr-only">Code de partage</span><textarea readonly rows="8" spellcheck="false" id="gg-code-example-night-elf-shadowglen">guide: Night Elf 1-14 (Shadowglen) - example
+author: Fantasy Glass UI
+version: 1
+language: enUS
+learnflight 27 | Learn the flight point: Rut&#x27;theran Village, Teldrassil @ 1438:58.4,93.9
+accept 456 The Balance of Nature | Conservator Ilthalaine @ 1438:58.7,44.3
+accept 458 The Woodland Protector | Melithar Staghelm @ 1438:59.9,42.5
+turnin 458 The Woodland Protector | Tarindrella @ 1438:57.8,45.2
+accept 459 The Woodland Protector | Tarindrella @ 1438:57.8,45.2
+accept 97977 Nature&#x27;s Call | Tarindrella @ 1438:57.8,45.2
+accept 2159 Dolanaar Delivery | Porthannius @ 1438:61.2,47.6
+do 456 The Balance of Nature | Kill 7 Young Nightsabers and 4 Young Thistle Boars and return to… @ 1438:61.3,43.7
+accept 4495 A Good Friend | Dirania Silvershine @ 1438:60.9,42.0
+turnin 456 The Balance of Nature | Conservator Ilthalaine @ 1438:58.7,44.3
+accept 457 The Balance of Nature | Conservator Ilthalaine @ 1438:58.7,44.3
+&#91;WARRIOR&#93; accept 3116 Simple Sigil | Conservator Ilthalaine @ 1438:58.7,44.3
+&#91;HUNTER&#93; accept 3117 Etched Sigil | Conservator Ilthalaine @ 1438:58.7,44.3
+&#91;ROGUE&#93; accept 3118 Encrypted Sigil | Conservator Ilthalaine @ 1438:58.7,44.3
+&#91;PRIEST&#93; accept 3119 Hallowed Sigil | Conservator Ilthalaine @ 1438:58.7,44.3
+&#91;DRUID&#93; accept 3120 Verdant Sigil | Conservator Ilthalaine @ 1438:58.7,44.3
+&#91;HUNTER&#93; turnin 3117 Etched Sigil | Ayanna Everstride @ 1438:58.7,40.5
+&#91;DRUID&#93; turnin 3120 Verdant Sigil | Mardant Strongoak @ 1438:58.6,40.3
+&#91;PRIEST&#93; turnin 3119 Hallowed Sigil | Shanda @ 1438:59.2,40.4
+&#91;ROGUE&#93; turnin 3118 Encrypted Sigil | Frahun Shadewhisper @ 1438:59.6,38.7
+&#91;WARRIOR&#93; turnin 3116 Simple Sigil | Alyissia @ 1438:59.6,38.4
+do 457 The Balance of Nature | Conservator Ilthalaine needs you to kill 7 Mangy Nightsabers and 7… @ 1438:60.8,35.7
+turnin 4495 A Good Friend | Iverron @ 1438:54.6,33.0
+accept 3519 A Friend in Need | Iverron @ 1438:54.6,33.0
+accept 916 Webwood Venom | Gilshalan Windwalker @ 1438:57.8,41.6
+turnin 457 The Balance of Nature | Conservator Ilthalaine @ 1438:58.7,44.3
+turnin 3519 A Friend in Need | Dirania Silvershine @ 1438:60.9,42.0
+accept 3521 Iverron&#x27;s Antidote | Dirania Silvershine @ 1438:60.9,42.0
+do 459 The Woodland Protector | Collect 8 Fel Moss and bring them to Tarindrella. @ 1438:54.9,43.5
+turnin 459 The Woodland Protector | Tarindrella @ 1438:57.8,45.2
+accept 488 Zenn&#x27;s Bidding | Zenn Foulhoof @ 1438:60.4,56.2
+accept 96606 The Great Outdoors | Lyreena Duskblade @ 1438:57.6,56.6
+do 96606 The Great Outdoors | Sit near Lyreena&#x27;s Basic Campfire and wait until you receive the… @ 1438:57.7,56.7
+turnin 96606 The Great Outdoors | Lyreena Duskblade @ 1438:57.6,56.6
+accept 96634 Camping 101: Cooking | Lyreena Duskblade @ 1438:57.6,56.6
+accept 475 A Troubling Breeze | Athridas Bearmantle @ 1438:56.0,57.3
+accept 997 Denalan&#x27;s Earth | Syral Bladeleaf @ 1438:56.1,57.7
+accept 87288 Soft Saber Pelts | Aldia @ 1438:55.5,57.1
+accept 932 Twisted Hatred | Tallonkai Swiftroot @ 1438:55.6,57.0
+accept 2438 The Emerald Dreamcatcher | Tallonkai Swiftroot @ 1438:55.6,57.0
+turnin 2159 Dolanaar Delivery | Innkeeper Keldamyr @ 1438:55.6,59.8
+do 96634 Camping 101: Cooking | Speak with Zarrin in Dolanaar to learn to become a cook. @ 1438:57.1,61.3
+turnin 96634 Camping 101: Cooking | Zarrin @ 1438:57.1,61.3
+turnin 997 Denalan&#x27;s Earth | Denalan @ 1438:60.9,68.5
+accept 919 Timberling Sprouts | Denalan @ 1438:60.9,68.5
+accept 99046 The Lost Runner | Sentinel Kyra Starsong @ 1438:56.0,59.5
+accept 487 The Road to Darnassus | Moon Priestess Amara @ 1438:54.6,58.5
+do 87288 Soft Saber Pelts | Bring 6 Soft Nightsaber Pelts to Aldria. @ 1438:52.9,58.5
+do 488 Zenn&#x27;s Bidding | Bring Zenn Foulhoof outside of Dolanaar 3 Nightsaber Fangs, 3 Strigid… @ 1438:51.8,58.5
+turnin 87288 Soft Saber Pelts | Aldia @ 1438:55.5,57.1
+turnin 488 Zenn&#x27;s Bidding | Zenn Foulhoof @ 1438:60.4,56.2
+accept 489 Seek Redemption! | Syral Bladeleaf @ 1438:56.1,57.7
+turnin 475 A Troubling Breeze | Gaerolas Talvethren @ 1438:66.3,58.5
+accept 476 Gnarlpine Corruption | Gaerolas Talvethren @ 1438:66.3,58.5
+do 2438 The Emerald Dreamcatcher | Bring the Emerald Dreamcatcher to Tallonkai Swiftroot in Dolanaar. @ 1438:68.0,59.6
+turnin 476 Gnarlpine Corruption | Athridas Bearmantle @ 1438:56.0,57.3
+accept 483 The Relics of Wakening | Athridas Bearmantle @ 1438:56.0,57.3
+turnin 2438 The Emerald Dreamcatcher | Tallonkai Swiftroot @ 1438:55.6,57.0
+accept 2459 Ferocitas the Dream Eater | Tallonkai Swiftroot @ 1438:55.6,57.0
+accept 98391 The Sisterhood of Elune | Laurna Morninglight @ 1438:55.6,56.8
+accept 99053 Escaping Ban&#x27;ethil | Sentinel Lynessa Duskblossom @ 1438:45.5,59.2
+accept 2541 The Sleeping Druid | Oben Rageclaw @ 1438:44.9,61.6
+do 483 The Relics of Wakening | Retrieve the Relics of Wakening and bring them to Athridas Bearmantle… @ 1438:44.4,60.7
+do 2541 The Sleeping Druid | Bring a Shaman Voodoo Charm to Oben Rageclaw in the Ban&#x27;ethil Barrow… @ 1438:44.5,60.5
+turnin 2541 The Sleeping Druid | Oben Rageclaw @ 1438:44.9,61.6
+turnin 483 The Relics of Wakening | Athridas Bearmantle @ 1438:56.0,57.3
+do 489 Seek Redemption! | Collect 3 Fel Cones and give them to Zenn Foulhoof outside of… @ 1438:54.0,65.3
+do 919 Timberling Sprouts | Bring 12 Timberling Sprouts to Denalan at Lake Al&#x27;Ameth. @ 1438:55.1,69.9
+turnin 919 Timberling Sprouts | Denalan @ 1438:60.9,68.5
+turnin 489 Seek Redemption! | Zenn Foulhoof @ 1438:60.4,56.2
+&#91;PRIEST&#93; accept 5622 In Favor of Elune | Shanda @ 1438:59.2,40.4
+do 97977 Nature&#x27;s Call | Collect 4 Gnarlpine Totems and bring them to Tarindrella. @ 1438:55.1,39.7
+turnin 97977 Nature&#x27;s Call | Tarindrella @ 1438:57.8,45.2
+&#91;PRIEST&#93; turnin 5622 In Favor of Elune | Laurna Morninglight @ 1438:55.6,56.8
+&#91;PRIEST&#93; accept 5621 Garments of the Moon | Laurna Morninglight @ 1438:55.6,56.8
+accept 486 Ursal the Mauler | Athridas Bearmantle @ 1438:56.0,57.3
+&#91;PRIEST&#93; do 5621 Garments of the Moon | Find Sentinel Shaya and heal her wounds using Lesser Heal (Rank 2)… @ 1438:57.2,63.5
+&#91;PRIEST&#93; turnin 5621 Garments of the Moon | Laurna Morninglight @ 1438:55.6,56.8
+do 932 Twisted Hatred | Kill Lord Melenas and bring his head to Tallonkai Swiftroot in… @ 1438:51.3,50.2
+turnin 932 Twisted Hatred | Tallonkai Swiftroot @ 1438:55.6,57.0
+accept 98403 Twisted Hatred | Tallonkai Swiftroot @ 1438:55.6,57.0
+turnin 98403 Twisted Hatred | Tallonkai Swiftroot @ 1438:55.6,57.0
+do 487 The Road to Darnassus | Slay 6 Gnarlpine Ambushers and return to Sentinel Amara Nightwalker… @ 1438:46.5,53.4
+do 99053 Escaping Ban&#x27;ethil | Help Sentinel Lynessa Duskblossom escape Ban&#x27;ethil Barrow Den, and… @ 1438:43.1,51.6
+turnin 487 The Road to Darnassus | Moon Priestess Amara @ 1438:54.6,58.5
+turnin 99053 Escaping Ban&#x27;ethil | Sentinel Kyra Starsong @ 1438:56.0,59.5
+accept 930 The Glowing Fruit | Strange Fruited Plant @ 1438:42.6,76.2
+do 486 Ursal the Mauler | Kill Ursal the Mauler and return to Athridas Bearmantle in Dolanaar. @ 1438:38.8,79.8
+turnin 930 The Glowing Fruit | Denalan @ 1438:60.9,68.5
+turnin 486 Ursal the Mauler | Athridas Bearmantle @ 1438:56.0,57.3
+do 2459 Ferocitas the Dream Eater | Tallonkai Swiftroot in Dolanaar wants you to kill 7 Gnarlpine Mystics… @ 1438:68.6,52.3
+turnin 2459 Ferocitas the Dream Eater | Tallonkai Swiftroot @ 1438:55.6,57.0
+turnin 99046 The Lost Runner | Sentinel Eralya Leafshadow @ 1438:37.5,36.8
+accept 99047 Not Dead Yet | Sentinel Eralya Leafshadow @ 1438:37.5,36.8
+accept 937 The Enchanted Glade | Sentinel Arynia Cloudsbreak @ 1438:38.3,34.4
+accept 931 The Shimmering Frond | Strange Fronded Plant @ 1438:34.6,28.8
+do 937 The Enchanted Glade | Acquire 6 Bloodfeather Belts and bring them to Sentinel Arynia… @ 1438:34.8,35.0
+turnin 937 The Enchanted Glade | Sentinel Arynia Cloudsbreak @ 1438:38.3,34.4
+accept 98392 Darkness in the Glade | Sentinel Arynia Cloudsbreak @ 1438:38.3,34.4
+do 98392 Darkness in the Glade | Collect Hatescreech&#x27;s Amulet, Windmistress Gaedress&#x27; Amulet, and… @ 1438:33.2,36.1
+turnin 98392 Darkness in the Glade | Sentinel Arynia Cloudsbreak @ 1438:38.3,34.4
+&#91;HUNTER&#93; accept 6072 The Hunter&#x27;s Path | Ayanna Everstride @ 1438:58.7,40.5
+do 3521 Iverron&#x27;s Antidote | Collect 7 Hyacinth Mushrooms, 4 Moonpetal Lilies, and 1 Webwood Ichor… @ 1438:57.2,35.1
+turnin 3521 Iverron&#x27;s Antidote | Dirania Silvershine @ 1438:60.9,42.0
+accept 3522 Iverron&#x27;s Antidote | Dirania Silvershine @ 1438:60.9,42.0
+turnin 3522 Iverron&#x27;s Antidote | Iverron @ 1438:54.6,33.0
+do 916 Webwood Venom | Bring 10 Webwood Venom Sacs to Gilshalan Windwalker at Aldrassil. @ 1438:56.9,28.2
+turnin 916 Webwood Venom | Gilshalan Windwalker @ 1438:57.8,41.6
+accept 917 Webwood Egg | Gilshalan Windwalker @ 1438:57.8,41.6
+&#91;PRIEST&#93; accept 5629 Returning Home | Laurna Morninglight @ 1438:55.6,56.8
+turnin 99047 Not Dead Yet | Byancie @ 1438:55.3,56.8
+&#91;WARRIOR&#93; accept 1684 Elanaria | Kyra Windblade @ 1438:56.2,59.2
+&#91;HUNTER&#93; turnin 6072 The Hunter&#x27;s Path | Dazalar @ 1438:56.7,59.5
+&#91;ROGUE&#93; accept 2241 The Apple Falls | Jannok Breezesong @ 1438:56.4,60.1
+&#91;DRUID&#93; accept 5923 Heeding the Call | Kal @ 1438:56.0,61.6
+turnin 931 The Shimmering Frond | Denalan @ 1438:60.9,68.5
+accept 2399 The Sprouted Fronds | Sprouted Frond @ 1438:60.8,68.6
+turnin 2399 The Sprouted Fronds | Sprouted Frond @ 1438:60.8,68.6
+do 917 Webwood Egg | Bring a Webwood Egg to Gilshalan in Aldrassil. @ 1438:56.8,26.5
+turnin 917 Webwood Egg | Gilshalan Windwalker @ 1438:57.8,41.6
+accept 920 Tenaron&#x27;s Summons | Gilshalan Windwalker @ 1438:57.8,41.6
+turnin 920 Tenaron&#x27;s Summons | Tenaron Stormgrip @ 1438:59.1,39.5
+&#91;ROGUE&#93; note | Class quests: Seek out SI: 7 (level 10)
+&#91;ROGUE&#93; accept 2205 Seek out SI: 7 | Keryn Sylvius @ 1429:43.9,65.9
+&#91;ROGUE&#93; turnin 2205 Seek out SI: 7 | Master Mathias Shaw @ 1453:78.3,70.7
+&#91;ROGUE&#93; accept 2206 Snatch and Grab | Master Mathias Shaw @ 1453:78.3,70.7
+&#91;ROGUE&#93; do 2206 Snatch and Grab | Find the Defias Dockmaster and recover the Shipping Schedule for… @ 1429:48.1,87.0
+&#91;ROGUE&#93; turnin 2206 Snatch and Grab | Master Mathias Shaw @ 1453:78.3,70.7
+&#91;ROGUE&#93; accept 2300 SI:7 | Keryn Sylvius @ 1429:43.9,65.9
+&#91;ROGUE&#93; turnin 2300 SI:7 | Renzik &quot;The Shiv&quot; @ 1453:78.3,71.1
+&#91;ROGUE&#93; note | Class quests: Road to Salvation (level 10)
+&#91;ROGUE&#93; accept 2218 Road to Salvation | Hogral Bakkan @ 1426:47.6,52.6
+&#91;ROGUE&#93; turnin 2218 Road to Salvation | Hulfdan Blackbeard @ 1455:52.0,14.8
+&#91;ROGUE&#93; accept 2238 Simple Subterfugin&#x27; | Hulfdan Blackbeard @ 1455:52.0,14.8
+&#91;ROGUE&#93; turnin 2238 Simple Subterfugin&#x27; | Onin MacHammar @ 1426:25.2,44.5
+&#91;ROGUE&#93; accept 2239 Onin&#x27;s Report | Onin MacHammar @ 1426:25.2,44.5
+&#91;ROGUE&#93; turnin 2239 Onin&#x27;s Report | Hulfdan Blackbeard @ 1455:52.0,14.8
+&#91;ROGUE&#93; accept 2299 To Hulfdan! | Hogral Bakkan @ 1426:47.6,52.6
+&#91;ROGUE&#93; turnin 2299 To Hulfdan! | Hulfdan Blackbeard @ 1455:52.0,14.8
+&#91;ROGUE&#93; accept 2298 Kingly Shakedown | Hulfdan Blackbeard @ 1455:52.0,14.8
+&#91;ROGUE&#93; turnin 2298 Kingly Shakedown | Renzik &quot;The Shiv&quot; @ 1453:78.3,71.1
+&#91;ROGUE&#93; note | Class quests: Destiny Calls (level 10)
+&#91;ROGUE&#93; accept 2242 Destiny Calls | Syurna @ 1457:37.0,21.9
+&#91;ROGUE&#93; turnin 2242 Destiny Calls | Syurna @ 1457:37.0,21.9
+&#91;ROGUE&#93; accept 2259 Erion Shadewhisper | Jannok Breezesong @ 1438:56.4,60.1
+&#91;ROGUE&#93; turnin 2259 Erion Shadewhisper | Erion Shadewhisper @ 1457:34.5,25.9
+&#91;ROGUE&#93; accept 2260 Erion&#x27;s Behest | Erion Shadewhisper @ 1457:34.5,25.9
+&#91;ROGUE&#93; turnin 2260 Erion&#x27;s Behest | Renzik &quot;The Shiv&quot; @ 1453:78.3,71.1
+&#91;SHAMAN&#93; note | Class quests: Call of Fire (level 10)
+&#91;SHAMAN&#93; accept 94465 Call of Fire | Bruegs Kindleborn @ 1426:87.9,44.8
+&#91;SHAMAN&#93; turnin 94465 Call of Fire | Braldir Ashmantle @ 1432:32.2,66.0
+&#91;ROGUE&#93; note | Class quests: The Horn of Xelthos (level 1)
+&#91;ROGUE&#93; accept 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+&#91;ROGUE&#93; turnin 78261 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+&#91;ROGUE&#93; accept 78307 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+&#91;ROGUE&#93; turnin 78307 The Horn of Xelthos | Dead Drop @ 1421:47.1,71.1
+&#91;ROGUE&#93; accept 78676 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+&#91;ROGUE&#93; turnin 78676 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+&#91;ROGUE&#93; accept 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+&#91;ROGUE&#93; turnin 78699 The Eye of Bhossca | Dead Drop @ 1421:47.1,71.1
+&#91;PRIEST&#93; note | Class quests: Returning Home (level 10)
+&#91;PRIEST&#93; accept 5632 Returning Home | Nara Meideros @ 1453:35.7,63.2
+&#91;PRIEST&#93; turnin 5632 Returning Home | Priestess Alathea @ 1457:39.5,81.2
+&#91;PRIEST&#93; accept 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+&#91;PRIEST&#93; turnin 5627 Stars of Elune | Priestess Alathea @ 1457:39.5,81.2
+&#91;PRIEST&#93; note | Class quests: Returning Home (level 10)
+&#91;PRIEST&#93; accept 5633 Returning Home | Braenna Flintcrag @ 1455:24.4,9.2
+&#91;PRIEST&#93; turnin 5633 Returning Home | Priestess Alathea @ 1457:39.5,81.2
+&#91;WARLOCK&#93; note | Class quests: The Stolen Tome (level 1)
+&#91;WARLOCK&#93; accept 1598 The Stolen Tome | Drusilla La Salle @ 1429:49.9,42.6
+&#91;WARLOCK&#93; do 1598 The Stolen Tome | Retrieve the Powers of the Void for Drusilla La Salle. @ 1429:56.7,44.0
+&#91;WARLOCK&#93; turnin 1598 The Stolen Tome | Drusilla La Salle @ 1429:49.9,42.6
+&#91;HUNTER,ROGUE,WARRIOR&#93; note | Class quests: A Gently Shaken Gift (level 1)
+&#91;HUNTER,ROGUE,WARRIOR&#93; accept 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
+&#91;HUNTER,ROGUE,WARRIOR&#93; turnin 8767 A Gently Shaken Gift | Gently Shaken Gift @ 1455:33.5,65.6
+&#91;WARLOCK&#93; note | Class quests: Beginnings (level 1)
+&#91;WARLOCK&#93; accept 1599 Beginnings | Alamar Grimm @ 1426:28.6,66.1
+&#91;WARLOCK&#93; do 1599 Beginnings | Bring 3 Feather Charms to Alamar Grimm in Anvilmar. @ 1426:30.4,80.9
+&#91;WARLOCK&#93; turnin 1599 Beginnings | Alamar Grimm @ 1426:28.6,66.1
+&#91;HUNTER&#93; note | Class quests: Taming the Beast (level 10)
+&#91;HUNTER&#93; accept 94792 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+&#91;HUNTER&#93; do 94792 Taming the Beast | Use the Taming Rod to tame a Rockhide Boar. Practice your skills… @ 1429:57.2,76.4
+&#91;HUNTER&#93; turnin 94792 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+&#91;HUNTER&#93; accept 94863 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+&#91;HUNTER&#93; do 94863 Taming the Beast | Use the Taming Rod to tame a Gray Forest Wolf. Practice your skills… @ 1429:65.1,64.4
+&#91;HUNTER&#93; turnin 94863 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+&#91;HUNTER&#93; accept 94864 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+&#91;HUNTER&#93; do 94864 Taming the Beast | Use the Taming Rod to tame a Young Forest Bear. Practice your skills… @ 1429:63.3,77.0
+&#91;HUNTER&#93; turnin 94864 Taming the Beast | Josephine Carson @ 1429:41.1,66.2
+&#91;HUNTER&#93; accept 94793 Training the Beast | Josephine Carson @ 1429:41.1,66.2
+&#91;HUNTER&#93; turnin 94793 Training the Beast | Isaac Chan @ 1429:41.8,66.4
+&#91;MAGE&#93; note | Class quests: Speak with Belann (level 10)
+&#91;MAGE&#93; accept 93791 Speak with Belann | Anathamaas Aetherwind @ 2521:65.9,80.6
+&#91;MAGE&#93; turnin 93791 Speak with Belann | Belann Windwood @ 2521:62.9,77.4
+&#91;MAGE&#93; accept 93797 Boughs in the Wind | Belann Windwood @ 2521:62.9,77.4
+&#91;MAGE&#93; turnin 93797 Boughs in the Wind | Belann Windwood @ 2521:62.9,77.4
+&#91;WARRIOR&#93; note | Class quests: A Warrior&#x27;s Training (level 10)
+&#91;WARRIOR&#93; accept 1638 A Warrior&#x27;s Training | Lyria Du Lac @ 1429:41.1,65.8
+&#91;WARRIOR&#93; turnin 1638 A Warrior&#x27;s Training | Harry Burlguard @ 1453:77.1,53.3
+&#91;WARRIOR&#93; accept 1639 Bartleby the Drunk | Harry Burlguard @ 1453:77.1,53.3
+&#91;WARRIOR&#93; turnin 1639 Bartleby the Drunk | Bartleby @ 1453:76.8,52.5
+&#91;WARRIOR&#93; accept 1640 Beat Bartleby | Bartleby @ 1453:76.8,52.5
+&#91;WARRIOR&#93; turnin 1640 Beat Bartleby | Bartleby @ 1453:76.8,52.5
+&#91;WARRIOR&#93; accept 1665 Bartleby&#x27;s Mug | Bartleby @ 1453:76.8,52.5
+&#91;WARRIOR&#93; turnin 1665 Bartleby&#x27;s Mug | Harry Burlguard @ 1453:77.1,53.3
+&#91;WARRIOR&#93; accept 1666 Marshal Haggard | Harry Burlguard @ 1453:77.1,53.3
+&#91;WARRIOR&#93; turnin 1666 Marshal Haggard | Marshal Haggard @ 1429:84.6,69.4
+&#91;WARRIOR&#93; accept 1667 Dead-tooth Jack | Marshal Haggard @ 1429:84.6,69.4
+&#91;WARRIOR&#93; do 1667 Dead-tooth Jack | Retrieve Haggard&#x27;s Badge from Dead-tooth Jack&#x27;s camp, and return to… @ 1429:89.3,78.9
+&#91;WARRIOR&#93; turnin 1667 Dead-tooth Jack | Marshal Haggard @ 1429:84.6,69.4
+&#91;WARRIOR&#93; note | Class quests: Muren Stormpike (level 10)
+&#91;WARRIOR&#93; accept 1679 Muren Stormpike | Granis Swiftaxe @ 1426:47.4,52.6
+&#91;WARRIOR&#93; turnin 1679 Muren Stormpike | Muren Stormpike @ 1455:70.8,90.3
+&#91;WARRIOR&#93; accept 1678 Vejrek | Muren Stormpike @ 1455:70.8,90.3
+&#91;WARRIOR&#93; do 1678 Vejrek | Bring Vejrek&#x27;s Head to Muren Stormpike in Ironforge. @ 1426:27.8,58.0
+&#91;WARRIOR&#93; turnin 1678 Vejrek | Muren Stormpike @ 1455:70.8,90.3
+&#91;WARRIOR&#93; accept 1680 Tormus Deepforge | Muren Stormpike @ 1455:70.8,90.3
+&#91;WARRIOR&#93; turnin 1680 Tormus Deepforge | Tormus Deepforge @ 1455:48.6,42.5
+&#91;WARRIOR&#93; accept 1681 Ironband&#x27;s Compound | Tormus Deepforge @ 1455:48.6,42.5
+&#91;WARRIOR&#93; do 1681 Ironband&#x27;s Compound | Bring a load of Umbral Ore to Tormus Deepforge in Ironforge. @ 1426:78.0,62.2
+&#91;WARRIOR&#93; turnin 1681 Ironband&#x27;s Compound | Tormus Deepforge @ 1455:48.6,42.5
+&#91;WARRIOR&#93; accept 1682 Grey Iron Weapons | Tormus Deepforge @ 1455:48.6,42.5
+&#91;WARRIOR&#93; turnin 1682 Grey Iron Weapons | Tormus Deepforge @ 1455:48.6,42.5
+&#91;WARRIOR&#93; note | Class quests: Vorlus Vilehoof (level 10)
+&#91;WARRIOR&#93; accept 1683 Vorlus Vilehoof | Elanaria @ 1457:57.3,34.6
+&#91;WARRIOR&#93; do 1683 Vorlus Vilehoof | Bring the Horn of Vorlus to Elanaria in Darnassus. @ 1438:47.2,63.6
+&#91;WARRIOR&#93; turnin 1683 Vorlus Vilehoof | Elanaria @ 1457:57.3,34.6
+&#91;WARRIOR&#93; accept 1686 The Shade of Elura | Elanaria @ 1457:57.3,34.6
+&#91;WARRIOR&#93; do 1686 The Shade of Elura | Bring 8 loads of Elunite Ore and the Medallion of Elura to Elanaria… @ 1439:32.2,44.4
+&#91;WARRIOR&#93; turnin 1686 The Shade of Elura | Elanaria @ 1457:57.3,34.6
+&#91;WARRIOR&#93; accept 1692 Smith Mathiel | Elanaria @ 1457:57.3,34.6
+&#91;WARRIOR&#93; turnin 1692 Smith Mathiel | Mathiel @ 1457:59.5,45.4
+&#91;WARRIOR&#93; accept 1693 Weapons of Elunite | Mathiel @ 1457:59.5,45.4
+&#91;WARRIOR&#93; turnin 1693 Weapons of Elunite | Mathiel @ 1457:59.5,45.4
+&#91;WARLOCK&#93; note | Class quests: Gakin&#x27;s Summons (level 10)
+&#91;WARLOCK&#93; accept 1685 Gakin&#x27;s Summons | Remen Marcot @ 1429:44.5,66.3
+&#91;WARLOCK&#93; turnin 1685 Gakin&#x27;s Summons | Gakin the Darkbinder @ 1453:39.2,85.2
+&#91;WARLOCK&#93; note | Class quests: Surena Caledon (level 10)
+&#91;WARLOCK&#93; accept 1688 Surena Caledon | Gakin the Darkbinder @ 1453:39.2,85.2
+&#91;WARLOCK&#93; do 1688 Surena Caledon | Retrieve Surena&#x27;s Choker for Gakin the Darkbinder in Stormwind. @ 1429:71.0,80.8
+&#91;WARLOCK&#93; turnin 1688 Surena Caledon | Gakin the Darkbinder @ 1453:39.2,85.2
+&#91;WARLOCK&#93; accept 1689 The Binding | Gakin the Darkbinder @ 1453:39.2,85.2
+&#91;WARLOCK&#93; turnin 1689 The Binding | Gakin the Darkbinder @ 1453:39.2,85.2
+&#91;PRIEST&#93; note | Class quests: Returning Home (level 10)
+&#91;PRIEST&#93; accept 5628 Returning Home | Priestess Josetta @ 1429:43.3,65.7
+&#91;PRIEST&#93; turnin 5628 Returning Home | Priestess Alathea @ 1457:39.5,81.2
+&#91;PRIEST&#93; note | Class quests: Returning Home (level 10)
+&#91;PRIEST&#93; accept 5630 Returning Home | Maxan Anvol @ 1426:47.3,52.2
+&#91;PRIEST&#93; turnin 5630 Returning Home | Priestess Alathea @ 1457:39.5,81.2
+&#91;PRIEST&#93; note | Class quests: Returning Home (level 10)
+&#91;PRIEST&#93; accept 5631 Returning Home | Brother Joshua @ 1453:49.5,45.2
+&#91;PRIEST&#93; turnin 5631 Returning Home | Priestess Alathea @ 1457:39.5,81.2
+&#91;WARLOCK&#93; note | Class quests: The Slaughtered Lamb (level 10)
+&#91;WARLOCK&#93; accept 1715 The Slaughtered Lamb | Lago Blackwrench @ 1455:47.6,9.3
+&#91;WARLOCK&#93; turnin 1715 The Slaughtered Lamb | Gakin the Darkbinder @ 1453:39.2,85.2
+&#91;DRUID&#93; note | Class quests: Moonglade (level 10)
+&#91;DRUID&#93; accept 5921 Moonglade | Mathrengyl Bearwalker @ 1457:35.4,8.4
+&#91;DRUID&#93; turnin 5921 Moonglade | Dendrite Starblaze @ 1450:56.2,30.6
+&#91;DRUID&#93; accept 5929 Great Bear Spirit | Dendrite Starblaze @ 1450:56.2,30.6
+&#91;DRUID&#93; turnin 5929 Great Bear Spirit | Dendrite Starblaze @ 1450:56.2,30.6
+&#91;DRUID&#93; accept 5931 Back to Darnassus | Dendrite Starblaze @ 1450:56.2,30.6
+&#91;DRUID&#93; turnin 5931 Back to Darnassus | Mathrengyl Bearwalker @ 1457:35.4,8.4
+&#91;DRUID&#93; accept 6001 Body and Heart | Mathrengyl Bearwalker @ 1457:35.4,8.4
+&#91;DRUID&#93; turnin 6001 Body and Heart | Mathrengyl Bearwalker @ 1457:35.4,8.4
+&#91;DRUID&#93; note | Class quests: Heeding the Call (level 10)
+&#91;DRUID&#93; accept 5924 Heeding the Call | Fylerian Nightwing @ 1457:33.5,8.3
+&#91;DRUID&#93; turnin 5924 Heeding the Call | Mathrengyl Bearwalker @ 1457:35.4,8.4
+&#91;DRUID&#93; note | Class quests: Heeding the Call (level 10)
+&#91;DRUID&#93; accept 5925 Heeding the Call | Denatharion @ 1457:34.8,7.4
+&#91;DRUID&#93; turnin 5925 Heeding the Call | Mathrengyl Bearwalker @ 1457:35.4,8.4
+&#91;MAGE&#93; note | Class quests: Speak with Un&#x27;thuwa (level 10)
+&#91;MAGE&#93; accept 1883 Speak with Un&#x27;thuwa | Uthel&#x27;nay @ 1454:39.2,86.3
+&#91;MAGE&#93; turnin 1883 Speak with Un&#x27;thuwa | Un&#x27;Thuwa @ 1411:56.3,75.1
+&#91;HUNTER&#93; note | Class quests: Taming the Beast (level 10)
+&#91;HUNTER&#93; accept 6063 Taming the Beast | Dazalar @ 1438:56.7,59.5
+&#91;HUNTER&#93; turnin 6063 Taming the Beast | Dazalar @ 1438:56.7,59.5
+&#91;HUNTER&#93; accept 6101 Taming the Beast | Dazalar @ 1438:56.7,59.5
+&#91;HUNTER&#93; turnin 6101 Taming the Beast | Dazalar @ 1438:56.7,59.5
+&#91;HUNTER&#93; accept 6102 Taming the Beast | Dazalar @ 1438:56.7,59.5
+&#91;HUNTER&#93; turnin 6102 Taming the Beast | Dazalar @ 1438:56.7,59.5
+&#91;HUNTER&#93; accept 6103 Training the Beast | Dazalar @ 1438:56.7,59.5
+&#91;HUNTER&#93; turnin 6103 Training the Beast | Jocaste @ 1457:40.4,8.6
+note | Travel to Darnassus
+turnin 98391 The Sisterhood of Elune | Sister Aquinne @ 1457:28.9,45.8
+accept 2519 The Temple of the Moon | Sister Aquinne @ 1457:28.9,45.8
+&#91;ROGUE&#93; turnin 2241 The Apple Falls | Syurna @ 1457:37.0,21.9
+&#91;DRUID&#93; turnin 5923 Heeding the Call | Mathrengyl Bearwalker @ 1457:35.4,8.4
+&#91;WARRIOR&#93; turnin 1684 Elanaria | Elanaria @ 1457:57.3,34.6
+&#91;PRIEST&#93; turnin 5629 Returning Home | Priestess Alathea @ 1457:39.5,81.2
+turnin 2519 The Temple of the Moon | Priestess A&#x27;moora @ 1457:36.6,85.9
+accept 98067 Eyes of the Sentinels | Sentinel Dalia Sunblade @ 1457:39.6,89.5
+do 98067 Eyes of the Sentinels | Place Sentinel Owls at the entrance to the Cenarion Hold depths, the… @ 1457:66.5,15.3
+turnin 98067 Eyes of the Sentinels | Sentinel Dalia Sunblade @ 1457:39.6,89.5
+note | Travel to Darkshore
+learnflight 26 | Learn the flight point: Auberdine, Darkshore @ 1439:36.4,45.6
+accept 953 The Fall of Ameth&#x27;Aran | Sentinel Tysha Moonblade @ 1439:40.3,59.7
+do 953 The Fall of Ameth&#x27;Aran | Study the tablets which tell of Ameth&#x27;Aran and of its fall, then… @ 1439:43.3,58.7
+turnin 953 The Fall of Ameth&#x27;Aran | Sentinel Tysha Moonblade @ 1439:40.3,59.7
+accept 3524 Washed Ashore | Gwennyth Bly&#x27;Leggonde @ 1439:36.6,45.6
+accept 98025 WANTED: Jai&#x27;vhanel | WANTED: Murkdeep! @ 1439:37.2,44.2
+accept 983 Buzzbox 827 | Wizbang Cranktoggle @ 1439:37.0,44.1
+accept 958 Tools of the Highborne | Thundris Windweaver @ 1439:37.4,40.1
+do 983 Buzzbox 827 | Collect 6 Crawler Legs and place them in Buzzbox 827. @ 1439:36.9,41.8
+turnin 983 Buzzbox 827 | Buzzbox 827 @ 1439:36.6,46.3
+accept 1001 Buzzbox 411 | Buzzbox 827 @ 1439:36.6,46.3
+do 3524 Washed Ashore | Recover Sea Creature Bones from the beached sea creature just south… @ 1439:36.4,50.9
+turnin 3524 Washed Ashore | Gwennyth Bly&#x27;Leggonde @ 1439:36.6,45.6
+accept 4681 Washed Ashore | Gwennyth Bly&#x27;Leggonde @ 1439:36.6,45.6
+do 4681 Washed Ashore | Recover the Sea Turtle Remains from the Skeletal Sea Turtle in the… @ 1439:31.8,46.3
+turnin 4681 Washed Ashore | Gwennyth Bly&#x27;Leggonde @ 1439:36.6,45.6
+accept 963 For Love Eternal | Cerellean Whiteclaw @ 1439:35.7,43.7
+do 1001 Buzzbox 411 | Collect 3 Thresher Eyes from Darkshore Threshers in the deep sea near… @ 1439:33.8,38.4
+accept 4723 Beached Sea Creature | Beached Sea Creature @ 1439:41.9,31.5
+turnin 1001 Buzzbox 411 | Buzzbox 411 @ 1439:42.0,28.6
+accept 1002 Buzzbox 323 | Buzzbox 411 @ 1439:42.0,28.6
+accept 4725 Beached Sea Turtle | Beached Sea Turtle @ 1439:44.2,20.6
+accept 4727 Beached Sea Turtle | Beached Sea Turtle @ 1439:53.1,18.1
+turnin 4723 Beached Sea Creature | Gwennyth Bly&#x27;Leggonde @ 1439:36.6,45.6
+turnin 4725 Beached Sea Turtle | Gwennyth Bly&#x27;Leggonde @ 1439:36.6,45.6
+turnin 4727 Beached Sea Turtle | Gwennyth Bly&#x27;Leggonde @ 1439:36.6,45.6
+accept 4722 Beached Sea Turtle | Beached Sea Turtle @ 1439:37.1,62.2
+accept 4728 Beached Sea Creature | Beached Sea Creature @ 1439:36.0,70.9
+accept 4730 Beached Sea Creature | Beached Sea Creature @ 1439:32.7,80.8
+turnin 4722 Beached Sea Turtle | Gwennyth Bly&#x27;Leggonde @ 1439:36.6,45.6
+turnin 4728 Beached Sea Creature | Gwennyth Bly&#x27;Leggonde @ 1439:36.6,45.6
+turnin 4730 Beached Sea Creature | Gwennyth Bly&#x27;Leggonde @ 1439:36.6,45.6
+do 1002 Buzzbox 323 | Collect 6 Moonstalker Fangs and place them in Buzzbox 323. @ 1439:43.1,54.6
+do 98025 WANTED: Jai&#x27;vhanel | Find and slay the owl known as Jai&#x27;vhanel and take one of her… @ 1439:44.1,58.3
+do 958 Tools of the Highborne | Retrieve 7 Highborne Relics for Thundris Windweaver in Auberdine. @ 1439:42.8,60.2
+do 963 For Love Eternal | Free the spirit of Anaya Dawnrunner and bring her pendant back to… @ 1439:41.8,60.7
+turnin 98025 WANTED: Jai&#x27;vhanel | Sentinel Glynda Nal&#x27;Shea @ 1439:37.7,43.4
+accept 947 Cave Mushrooms | Barithras Moonshade @ 1439:37.3,43.6
+turnin 963 For Love Eternal | Cerellean Whiteclaw @ 1439:35.7,43.7
+accept 982 Deep Ocean, Vast Sea | Gorbold Steelhand @ 1439:38.1,41.2
+turnin 958 Tools of the Highborne | Thundris Windweaver @ 1439:37.4,40.1
+turnin 1002 Buzzbox 323 | Buzzbox 323 @ 1439:51.3,24.6
+accept 1003 Buzzbox 525 | Buzzbox 323 @ 1439:51.3,24.6
+do 947 Cave Mushrooms | Bring 5 Scaber Stalks and 1 Death Cap to Barithras Moonshade in… @ 1439:55.5,35.3
+turnin 947 Cave Mushrooms | Barithras Moonshade @ 1439:37.3,43.6
+accept 948 Onu | Barithras Moonshade @ 1439:37.3,43.6
+do 982 Deep Ocean, Vast Sea | Recover the Silver Dawning&#x27;s Lockbox and the Mist Veil&#x27;s Lockbox for… @ 1439:38.2,28.8
+turnin 982 Deep Ocean, Vast Sea | Gorbold Steelhand @ 1439:38.1,41.2
+turnin 948 Onu | Onu @ 1439:43.5,76.3
+do 1003 Buzzbox 525 | Collect 4 Grizzled Scalps from Grizzled Thistle Bears to the south of… @ 1439:39.8,80.8
+turnin 1003 Buzzbox 525 | Buzzbox 525 @ 1439:41.4,80.6
+note | Take the boat from Theramore to Menethil Harbor, or from Auberdine to Stormwind Harbor, then head for Loch Modan
+learnflight 8 | Learn the flight point: Thelsamar, Loch Modan @ 1432:33.9,50.8
+accept 224 In Defense of the King&#x27;s Lands | Mountaineer Cobbleflint @ 1432:22.1,73.1
+accept 267 The Trogg Threat | Captain Rugelfuss @ 1432:23.2,73.7
+accept 86585 Banner of the Fallen | Mountaineer Ylva @ 1432:31.8,86.4
+do 86585 Banner of the Fallen | Raise the standard of Ironforge, call out the trogg Headsplitter and… @ 1432:31.8,86.2
+turnin 86585 Banner of the Fallen | Captain Rugelfuss @ 1432:23.2,73.7
+do 224 In Defense of the King&#x27;s Lands | Mountaineer Cobbleflint of the southern guard tower wants you to kill… @ 1432:32.4,72.4
+do 267 The Trogg Threat | Bring 8 Trogg Stone Teeth to Captain Rugelfuss in the southern guard… @ 1432:35.0,76.3
+turnin 267 The Trogg Threat | Captain Rugelfuss @ 1432:23.2,73.7
+turnin 224 In Defense of the King&#x27;s Lands | Mountaineer Cobbleflint @ 1432:22.1,73.1
+accept 237 In Defense of the King&#x27;s Lands | Mountaineer Gravelgaw @ 1432:23.5,76.4
+do 237 In Defense of the King&#x27;s Lands | Mountaineer Gravelgaw in the southern guard tower wants you to kill… @ 1432:34.8,82.4
+turnin 237 In Defense of the King&#x27;s Lands | Mountaineer Gravelgaw @ 1432:23.5,76.4
+accept 263 In Defense of the King&#x27;s Lands | Mountaineer Wallbang @ 1432:23.5,74.5
+accept 416 Rat Catching | Mountaineer Kadrell @ 1432:34.2,47.8
+accept 1339 Mountaineer Stormpike&#x27;s Task | Mountaineer Kadrell @ 1432:34.2,47.8
+accept 436 Ironband&#x27;s Excavation | Jern Hornhelm @ 1432:37.2,47.4
+accept 2038 Bingles&#x27; Missing Supplies | Bingles Blastenheimer @ 1432:63.6,47.9
+accept 298 Excavation Progress Report | Prospector Ironband @ 1432:65.9,65.6
+turnin 436 Ironband&#x27;s Excavation | Magmar Fellhew @ 1432:64.9,66.7
+accept 297 Gathering Idols | Magmar Fellhew @ 1432:64.9,66.7
+do 297 Gathering Idols | Bring Magmar Fellhew 8 Carved Stone Idols. @ 1432:70.6,64.8
+turnin 297 Gathering Idols | Magmar Fellhew @ 1432:64.9,66.7
+accept 86758 Twisting the Knife | Marek Ironheart @ 1432:81.8,61.7
+accept 257 A Hunter&#x27;s Boast | Daryl the Youngling @ 1432:83.5,65.5
+do 257 A Hunter&#x27;s Boast | Kill 6 Mountain Buzzards and return to Daryl the Youngling in the… @ 1432:75.8,70.5
+turnin 257 A Hunter&#x27;s Boast | Daryl the Youngling @ 1432:83.5,65.5
+accept 258 A Hunter&#x27;s Challenge | Daryl the Youngling @ 1432:83.5,65.5
+turnin 298 Excavation Progress Report | Jern Hornhelm @ 1432:37.2,47.4
+turnin 1339 Mountaineer Stormpike&#x27;s Task | Mountaineer Stormpike @ 1432:24.8,18.4
+accept 307 Filthy Paws | Mountaineer Stormpike @ 1432:24.8,18.4
+do 416 Rat Catching | Bring 12 Tunnel Rat Ears to Mountaineer Kadrell in Thelsamar. @ 1432:35.5,23.9
+do 307 Filthy Paws | Go to the Silver Stream Mine and collect 4 loads of Miners&#x27; Gear. @ 1432:35.3,24.4
+turnin 307 Filthy Paws | Mountaineer Stormpike @ 1432:24.8,18.4
+turnin 416 Rat Catching | Mountaineer Kadrell @ 1432:34.2,47.8
+do 86758 Twisting the Knife | Find and defeat the crocolisk Daggerfang and bring back Marek&#x27;s knife. @ 1432:62.9,46.9
+do 258 A Hunter&#x27;s Challenge | Kill 5 Elder Mountain Boars and return to Daryl the Youngling in the… @ 1432:64.9,38.8
+turnin 86758 Twisting the Knife | Marek Ironheart @ 1432:81.8,61.7
+turnin 258 A Hunter&#x27;s Challenge | Daryl the Youngling @ 1432:83.5,65.5
+do 263 In Defense of the King&#x27;s Lands | Mountaineer Wallbang in the southern guard tower wants you to kill 10… @ 1432:38.1,87.7
+turnin 263 In Defense of the King&#x27;s Lands | Mountaineer Wallbang @ 1432:23.5,74.5
+accept 217 In Defense of the King&#x27;s Lands | Captain Rugelfuss @ 1432:23.2,73.7
+do 217 In Defense of the King&#x27;s Lands | Kill the Trogg leader, Grawmug, and his two guards, Gnasher and… @ 1432:34.6,90.5
+turnin 217 In Defense of the King&#x27;s Lands | Captain Rugelfuss @ 1432:23.2,73.7
+do 2038 Bingles&#x27; Missing Supplies | Find and return Bingles&#x27; supplies: @ 1432:51.8,24.1
+accept 250 A Dark Threat Looms | Chief Engineer Hinderweir VII @ 1432:46.0,13.6
+turnin 250 A Dark Threat Looms | Suspicious Barrel @ 1432:56.0,13.2
+accept 199 A Dark Threat Looms | Suspicious Barrel @ 1432:56.0,13.2
+turnin 199 A Dark Threat Looms | Chief Engineer Hinderweir VII @ 1432:46.0,13.6
+accept 86614 Silver of the Waves | Discarded Fishing Toolbox @ 1432:48.1,39.4
+turnin 86614 Silver of the Waves | Khara Deepwater @ 1432:40.3,39.3
+turnin 2038 Bingles&#x27; Missing Supplies | Bingles Blastenheimer @ 1432:63.6,47.9
+&#91;DRUID&#93; note | Class quests: A Lesson to Learn (level 16)
+&#91;DRUID&#93; accept 27 A Lesson to Learn | Mathrengyl Bearwalker @ 1457:35.4,8.4
+&#91;DRUID&#93; turnin 27 A Lesson to Learn | Dendrite Starblaze @ 1450:56.2,30.6
+&#91;DRUID&#93; accept 29 Trial of the Lake | Dendrite Starblaze @ 1450:56.2,30.6
+&#91;DRUID&#93; turnin 29 Trial of the Lake | Tajarri @ 1450:36.5,40.1
+&#91;DRUID&#93; accept 272 Trial of the Sea Lion | Tajarri @ 1450:36.5,40.1
+&#91;DRUID&#93; turnin 272 Trial of the Sea Lion | Dendrite Starblaze @ 1450:56.2,30.6
+&#91;DRUID&#93; accept 5061 Aquatic Form | Dendrite Starblaze @ 1450:56.2,30.6
+&#91;DRUID&#93; turnin 5061 Aquatic Form | Mathrengyl Bearwalker @ 1457:35.4,8.4
+&#91;ROGUE&#93; note | Class quests: Redridge Rendezvous (level 16)
+&#91;ROGUE&#93; accept 2281 Redridge Rendezvous | Renzik &quot;The Shiv&quot; @ 1453:78.3,71.1
+&#91;ROGUE&#93; turnin 2281 Redridge Rendezvous | Lucius @ 1433:23.0,52.0
+&#91;ROGUE&#93; accept 2282 Alther&#x27;s Mill | Lucius @ 1433:23.0,52.0
+&#91;ROGUE&#93; do 2282 Alther&#x27;s Mill | Open Lucius&#x27;s Lockbox, recover the Token of Thievery and return it to… @ 1433:47.0,44.7
+&#91;ROGUE&#93; turnin 2282 Alther&#x27;s Mill | Lucius @ 1433:23.0,52.0
+&#91;ROGUE&#93; note | Class quests: Horns of Nez&#x27;ra (level 16)
+&#91;ROGUE&#93; accept 2358 Horns of Nez&#x27;ra | Arantir @ 1433:23.0,52.3
+&#91;ROGUE&#93; do 2358 Horns of Nez&#x27;ra | Return the Horns of Nez&#x27;ra to Arantir&#x27;s Shadow in Lakeshire. @ 1433:61.3,53.3
+&#91;ROGUE&#93; turnin 2358 Horns of Nez&#x27;ra | Arantir @ 1433:23.0,52.3
+&#91;DRUID&#93; note | Class quests: Lessons Anew (level 14)
+&#91;DRUID&#93; accept 6121 Lessons Anew | Mathrengyl Bearwalker @ 1457:35.4,8.4
+&#91;DRUID&#93; turnin 6121 Lessons Anew | Dendrite Starblaze @ 1450:56.2,30.6
+&#91;DRUID&#93; accept 6122 The Principal Source | Dendrite Starblaze @ 1450:56.2,30.6
+&#91;DRUID&#93; turnin 6122 The Principal Source | Alanndarian Nightsong @ 1439:37.7,40.7
+&#91;DRUID&#93; accept 6123 Gathering the Cure | Alanndarian Nightsong @ 1439:37.7,40.7
+&#91;DRUID&#93; do 6123 Gathering the Cure | Bring 5 Earthroot and 12 Lunar Funguses to Alanndarian Nightsong in… @ 1439:44.0,50.5
+&#91;DRUID&#93; turnin 6123 Gathering the Cure | Alanndarian Nightsong @ 1439:37.7,40.7
+&#91;DRUID&#93; accept 6124 Curing the Sick | Alanndarian Nightsong @ 1439:37.7,40.7
+&#91;DRUID&#93; turnin 6124 Curing the Sick | Dendrite Starblaze @ 1450:56.2,30.6
+&#91;DRUID&#93; accept 6125 Power over Poison | Dendrite Starblaze @ 1450:56.2,30.6
+&#91;DRUID&#93; turnin 6125 Power over Poison | Mathrengyl Bearwalker @ 1457:35.4,8.4
+note | Next: take the boat from Auberdine (Darkshore) to Stormwind Harbor and follow the Alliance 14-60 guide</textarea></label>
+      </details>
+      <p class="gg-do"><button type="button" class="btn small" data-copy-guide="gg-code-example-night-elf-shadowglen" data-done="Copié" data-fail="Sélectionnez le texte et copiez-le">Copier le code de partage</button> <a class="btn line small" href="#g-example-night-elf-shadowglen">Lien vers ce guide</a></p>
+    </article>
+    </div>
+    <p class="placeholder" id="gg-none" hidden>Aucun guide ne correspond.</p>
+  </section>
+  <section class="gg-share" id="share" aria-labelledby="h-share">
+    <h2 id="h-share">Partagez votre propre guide</h2>
+    <ol class="gg-steps">
+      <li>Écrivez ou enregistrez votre guide dans le jeu : <code>/fgui guide build My route</code> ou <code>/fgui guide record My route</code>. Ajoutez-y des lignes <code>author:</code> et <code>version:</code> pour que les joueurs sachent qui l'a écrit et quelle version ils ont.</li>
+      <li>Ouvrez-le avec <code>/fgui guide edit My route</code>, puis Ctrl+A et Ctrl+C copient son code de partage.</li>
+      <li>Collez le code dans le salon <b>#guides</b> sur Discord, avec la faction, les niveaux couverts et le nom à afficher.</li>
+      <li>Le propriétaire la vérifie et l'ajoute à cette galerie.</li>
+    </ol>
+    <p><a class="btn" href="https://discord.gg/qeSMwQWyPR">Le publier sur Discord</a></p>
+    <p class="gg-fine">Il n'y a pas de téléversements ici : les guides sont conservés dans le dépôt du projet, et chaque ligne de chacun est vérifiée comme l'add-on la lit avant la mise en ligne. La liste complète est aussi disponible sous forme de <a href="/guides-gallery/guides.json">fichier JSON</a>.</p>
+  </section>
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-row">
+      <span>Fantasy Glass UI par DustyMouse. Gratuit, pour WoW Forever.</span>
+      <ul>
+        <li><a href="https://www.curseforge.com/wow/addons/fantasy-glass-ui">CurseForge</a></li>
+        <li><a href="https://discord.gg/qeSMwQWyPR">Discord</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI">GitHub</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI/wiki">Wiki</a></li>
+        <li><a href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new/choose">Signaler un bug</a></li>
+        <li><a href="/fr/accessibility/">Accessibilité</a></li>
+        <li><a href="/fr/press/">Kit presse</a></li>
+        <li><a href="/fr/gallery/">Galerie de thèmes</a></li>
+        <li><a href="/fr/marketplace/">Dispositions du Studio</a></li>
+        <li><a href="/fr/translate/">Aide aux traductions</a></li>
+        <li><a href="/fr/known-issues/">Problèmes connus</a></li>
+        <li><a href="/fr/tour/">Visite des fonctionnalités</a></li>
+        <li><a href="/fr/beta/">Bêta-testeurs</a></li>
+        <li><a href="/fr/settings-builder/">Générateur de réglages</a></li>
+        <li><a href="/fr/plugin-api/">API des plugins</a></li>
+        <li><a href="/fr/guides-gallery/">Galerie de guides</a></li>
+        <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
+        <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
+        <li><a href="https://warcrest-addon.com">Warcrest</a></li>
+      </ul>
+    </div>
+    <div class="foot-row">
+      <span>Contact: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
+      <p class="status"><span>Version <b>14.6.0</b></span><span class="sep" aria-hidden="true">·</span><span>Mis à jour le <time datetime="2026-12-04">2026-12-04</time></span><span class="sep" aria-hidden="true">·</span><span>Vérifié avec WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Code source</a></span></p>
+    </div>
+    <nav class="foot-row foot-langs" aria-label="Langue"><ul><li><a href="/guides-gallery/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/guides-gallery/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/guides-gallery/" hreflang="fr" lang="fr" data-code="fr" aria-current="true">Français</a></li><li><a href="/es/guides-gallery/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/guides-gallery/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/guides-gallery/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/guides-gallery/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/guides-gallery/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/guides-gallery/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
+    <p class="trnote">Cette page a été traduite sans relecture par un locuteur natif. Les corrections sont les bienvenues.</p>
+  </div>
+</footer>
+<script src="/assets/site.js?v=2dd8abee61" defer></script>
+<script src="/assets/guides-gallery.js?v=d6990a404b" defer></script>
+</body>
+</html>

@@ -66,6 +66,16 @@ nav.jump a:hover { border-color: var(--frost); }
 @media (max-width: 560px) { .need { padding: 18px 16px 6px; } }
 .need.new { --c: color-mix(in srgb, var(--gold) 55%, var(--line)); }
 .need li code { font-size: .88em; }
+/* (15.0) accessibility stories */
+.stories { margin-block: 36px; }
+.story-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin: 14px 0; }
+.story { padding: 16px 18px; }
+.story h3 { margin: 4px 0 6px; }
+.story p { color: var(--dim); margin: 0 0 8px; }
+.story-need { font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; }
+.story-by { font-style: italic; font-size: .92rem; }
+.story-sw { color: var(--eyebrow) !important; font-size: .85rem; font-weight: 600; margin-bottom: 2px !important; }
+.story ul { margin: 0; padding-left: 1.1em; }
 </style>
 </head>
 <body>
@@ -105,6 +115,12 @@ nav.jump a:hover { border-color: var(--frost); }
 <section class="need card" id="calm" aria-labelledby="h-calm"><h2 id="h-calm">Foco e calma</h2><p class="who">Para uma tela mais tranquila.</p><ul><li><b>Modo calmo.</b> Uma notificação por vez, mantida por quinze segundos e guardada com um clique, e mensagens que ficam mais tempo.</li><li><b>Uma espera antes das dicas.</b> As dicas só aparecem quando o mouse para um instante, assim passar pela tela não faz surgir uma atrás da outra.</li><li><b>Uma tela mais leve.</b> Novo na 14.6: <b>Predefinição leve para máquinas antigas</b> tira com um clique a decoração mais pesada (movimento do Starcut, gemas e enfeites, gelo e reflexos, o céu e os emblemas em movimento), e um segundo clique a devolve.</li></ul></section>
 <section class="need card" id="share" aria-labelledby="h-share"><h2 id="h-share">Compartilhe</h2><p class="who">Para ajudar um amigo ou configurar um personagem novo.</p><ul><li><b>Uma linha de texto.</b> Todas as suas configurações de acessibilidade numa linha para copiar, guardar ou dar a alguém; colar de volta aplica tudo de uma vez.</li><li><b>Uma etapa de Conforto na configuração.</b> A configuração inicial tem uma etapa para visão, audição e calma, para estar tudo pronto antes de jogar.</li><li><b>As novas configurações vão junto.</b> Novo na 14.6: a linha também leva o tamanho de Larger text, as configurações faladas, as áreas de clique maiores e segurar para confirmar.</li><li><b>Uma verificação das suas configurações.</b> Novo na 14.6: <code>/fgui access check</code>, ou <b>Verificar minhas configurações de acessibilidade</b>, lista configurações que podem ajudar, conforme o jogo e o add-on estão configurados agora: o modo para daltonismo ou o texto para fala do jogo, letras pequenas e mais.</li></ul></section>
   </div>
+  <section class="stories" id="stories" aria-labelledby="h-stories">
+    <h2 id="h-stories">Como os jogadores configuram</h2>
+    <p>Textos curtos sobre os recursos de acessibilidade em uso, necessidade por necessidade. Até os jogadores enviarem os seus, os daqui são exemplos que nós escrevemos, e cada um diz isso.</p>
+    <div class="story-grid"><article class="story card" id="story-deaf-dungeons"><p class="story-need"><a href="#hearing">Audição</a></p><h3>Masmorras sem som</h3><p>Para um jogador que não consegue ouvir o jogo: legendas mostram na tela os sons importantes, os gritos de um chefe aparecem em balões grandes e, quando o alvo em foco começa um lançamento, uma linha avisa no meio da tela.</p><p class="story-by">Um exemplo de configuração, escrito por nós</p><p class="story-sw">As opções</p><ul lang="en"><li><a href="/pt/features/#k-captions">Captions for sounds</a></li><li><a href="/pt/features/#k-bubbleBossBig">Chat bubbles: big boss yells</a></li><li><a href="/pt/features/#k-focusCastAlert">Focus cast alert</a></li></ul></article><article class="story card" id="story-listen-levelling"><p class="story-need"><a href="#reading">Leitura em voz alta</a></p><h3>Upando de ouvido</h3><p>Para um jogador que prefere ouvir a ler texto pequeno: a rota é lida em voz alta passo a passo, o que é dito por perto é lido a partir dos balões e os alertas são falados.</p><p class="story-by">Um exemplo de configuração, escrito por nós</p><p class="story-sw">As opções</p><ul lang="en"><li><a href="/pt/features/#k-plannerSpeak">Read the route aloud</a></li><li><a href="/pt/features/#k-bubbleSpeak">Chat bubbles: read aloud</a></li><li><a href="/pt/features/#k-speakAlerts">Spoken alerts</a></li></ul></article><article class="story card" id="story-red-green"><p class="story-need"><a href="#seeing-color">Visão de cores</a></p><h3>Vermelho e verde que parecem iguais</h3><p>Para um jogador com daltonismo vermelho-verde: o modo de visão de cores para o seu tipo e, junto com ele, um destaque movido para um tom que ele distingue, para que bom e ruim nunca dependam só de vermelho contra verde.</p><p class="story-by">Um exemplo de configuração, escrito por nós</p><p class="story-sw">As opções</p><ul lang="en"><li><a href="/pt/features/#k-colorblindAccent">Color-blind-safe accent</a></li></ul></article><article class="story card" id="story-calm-screen"><p class="story-need"><a href="#motion">Piscadas e movimento</a></p><h3>Uma tela que fica parada</h3><p>Para um jogador que tem dor de cabeça com luz em movimento: sem animações do Starcut em combate, o movimento suave do tema desligado e sem lampejo quando um botão está pronto.</p><p class="story-by">Um exemplo de configuração, escrito por nós</p><p class="story-sw">As opções</p><ul lang="en"><li><a href="/pt/features/#k-starcutCalmFights">No Starcut animations in fights</a></li><li><a href="/pt/features/#k-themeMotion">Gentle motion in the theme</a></li><li><a href="/pt/features/#k-barReadyFlash">Action buttons: ready flash</a></li></ul></article></div>
+    <p>Como você as usa? Conte para nós em algumas linhas no <a href="https://discord.gg/qeSMwQWyPR">Discord</a> ou em <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a>, com o nome que você quer que apareça, e diga que podemos colocar aqui. Sua história ajuda o próximo jogador a encontrar o que precisa.</p>
+  </section>
   <section class="honest" aria-labelledby="h-honest">
     <h2 id="h-honest">O que ele (ainda) não faz</h2>
     <p>Não é um leitor de tela: a leitura em voz alta cobre conversas, missões, livros, dicas, sussurros e os botões das principais janelas do jogo, mas não cada parte de cada janela. A janela de ouro ainda não tem teclas próprias e não é lida em voz alta. As duas letras legíveis têm só caracteres da Europa Ocidental. A leitura em voz alta usa as vozes que o seu computador dá ao jogo. Ideias e problemas são bem-vindos no <a href="https://discord.gg/qeSMwQWyPR">Discord</a>.</p>
@@ -127,6 +143,11 @@ nav.jump a:hover { border-color: var(--frost); }
         <li><a href="/pt/marketplace/">Layouts do Estúdio</a></li>
         <li><a href="/pt/translate/">Ajuda com as traduções</a></li>
         <li><a href="/pt/known-issues/">Problemas conhecidos</a></li>
+        <li><a href="/pt/tour/">Tour pelos recursos</a></li>
+        <li><a href="/pt/beta/">Testadores beta</a></li>
+        <li><a href="/pt/settings-builder/">Construtor de configurações</a></li>
+        <li><a href="/pt/plugin-api/">API de plugins</a></li>
+        <li><a href="/pt/guides-gallery/">Galeria de guias</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>

@@ -151,6 +151,16 @@
 .gal-win { margin: 0 0 8px; color: var(--dim); font-size: .9rem; }
 .gal-badge { display: inline-block; font: 700 .72rem/1 var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 4px 7px; margin-right: 4px; background: var(--gold); color: var(--on-gold); vertical-align: 1px; }
 .gal.won { border-color: var(--gold); }
+/* (15.0) video guides: what each clip shows */
+.vid-h { margin: 22px 0 6px; }
+.vid-what { margin: 6px 0 2px; color: var(--eyebrow); font-size: .85rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.vid-steps { margin: 0 0 10px; padding-left: 1.2em; color: var(--dim); }
+/* (15.0) players' screenshots */
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin: 12px 0 20px; }
+.shot-card { margin: 0; padding: 12px; }
+.shot-card img { width: 100%; height: auto; max-height: 360px; object-fit: contain; background: var(--shot); display: block; margin-bottom: 10px; }
+.shot-card figcaption b { display: block; }
+.gal-shots ol { color: var(--dim); padding-left: 1.2em; }
 </style>
 </head>
 <body>
@@ -177,7 +187,7 @@
   <p class="lede">玩家和我们制作的主题，可复制到你的游戏中。每个主题都是一段短代码：无需下载任何东西。</p>
   <p class="start">在游戏中：输入 <code>/fgui look</code>，进入“你自己的主题”，粘贴代码。</p>
   <p class="start">工作室的仪表板布局和动画有单独的页面：<a href="/zh/marketplace/">工作室布局</a>。</p>
-  <p class="start gal-jump"><a href="#month">本月主题</a> · <a href="#contest">主题比赛</a> · <a href="#card">主题图片卡</a> · <a href="#pictures">图片</a> · <a href="#video">视频</a> · <a href="#join">一起参与</a></p>
+  <p class="start gal-jump"><a href="#month">本月主题</a> · <a href="#contest">主题比赛</a> · <a href="#card">主题图片卡</a> · <a href="#screenshots">玩家截图</a> · <a href="#pictures">图片</a> · <a href="#video">视频</a> · <a href="#join">一起参与</a></p>
 </div>
 <div class="wrap gal-wrap">
   <section class="gal-month" id="month" aria-labelledby="h-month">
@@ -385,6 +395,18 @@
     <canvas id="card-canvas" class="cut" width="1200" height="630" role="img" aria-label="所选主题的图片卡"></canvas>
     <noscript><p class="pic-note">图片卡由你的浏览器绘制，因此需要 JavaScript。</p></noscript>
   </section>
+  <section class="gal-shots" id="screenshots" aria-labelledby="h-shots">
+    <h2 id="h-shots">玩家截图</h2>
+    <p class="lede">玩家们打造出自己风格的界面，每个都标明所用主题，可以复制到你的游戏里。</p>
+    <p class="pic-note">还没有截图：第一张也许就是你的。</p>
+    <h3>分享你的主题</h3>
+    <ol>
+      <li>在游戏里截一张图（Print Screen）。请避开其他玩家的名字和聊天内容。</li>
+      <li>复制你主题的代码：<code>/fgui look</code>，然后选“你自己的主题”。用的是插件自带的主题？写上它的名称就够了。</li>
+      <li>把两者都发到 Discord 的 <b>#screenshots</b>，附上你想显示的名字，并说明我们可以放在这里。</li>
+    </ol>
+    <p><a class="btn line" href="https://discord.gg/qeSMwQWyPR">分享到 Discord</a></p>
+  </section>
   <section class="gal-pics" id="pictures" aria-labelledby="h-pics">
     <h2 id="h-pics">图说 Starcut 与聊天气泡</h2>
     <p class="lede">Starcut 把每个框体、动作条和窗口都切成宝石的样子，聊天气泡也会跟随你主题的系列。两者都是 14.0 新增的。</p>
@@ -400,7 +422,7 @@
   </section>
   <section class="gal-vids" id="video" aria-labelledby="h-vids">
     <h2 id="h-vids">视频</h2>
-    <div class="vids"><article class="vid" id="video-starcut"><div class="vid-soon"><img src="/shots/illus-starcut-celestial.webp" srcset="/shots/illus-starcut-celestial-480.webp 480w, /shots/illus-starcut-celestial-800.webp 800w, /shots/illus-starcut-celestial.webp 1200w" sizes="(max-width: 760px) 100vw, 560px" width="1200" height="676" alt="" loading="lazy" decoding="async"><span>即将推出</span></div><h3>半分钟看懂 Starcut</h3><p>游戏中切割的菱形、上面的宝石，以及扫过它们的光。</p><p><span class="vid-wait">尚未录制：视频完成后会在这里放上链接。</span></p></article><article class="vid" id="video-bubbles"><div class="vid-soon"><img src="/shots/illus-bubbles.webp" srcset="/shots/illus-bubbles-480.webp 480w, /shots/illus-bubbles-800.webp 800w, /shots/illus-bubbles.webp 1200w" sizes="(max-width: 760px) 100vw, 560px" width="1200" height="536" alt="" loading="lazy" decoding="async"><span>即将推出</span></div><h3>半分钟看懂聊天气泡</h3><p>聊天气泡在城市里、队伍中和首领战中的表现。</p><p><span class="vid-wait">尚未录制：视频完成后会在这里放上链接。</span></p></article></div>
+    <h3 class="vid-h" id="video-guides">视频指南</h3><p class="lede">面向入门的短视频：设置向导、路线规划器和金币工具。</p><div class="vids"><article class="vid" id="video-setup"><div class="vid-soon"><img src="/shots/glass-settings.webp" srcset="/shots/glass-settings-480.webp 480w, /shots/glass-settings-800.webp 800w, /shots/glass-settings.webp 1070w" sizes="(max-width: 760px) 100vw, 560px" width="1070" height="730" alt="" loading="lazy" decoding="async"><span>即将推出</span></div><h3>两分钟完成设置</h3><p>从第一次登录到打造你自己的外观：设置向导、主题，以及大多数玩家最先调整的开关。</p><p class="vid-what">显示的内容</p><ol class="vid-steps"><li>首次登录的设置：你的职责、主题、布局和语言。</li><li><code>/fgui</code>：选项窗口、它的搜索，以及“简单模式或全部选项”。</li><li>选择主题，并只给这个角色使用。</li><li>“撤销上次更改”，以及想重新开始时用的“重新运行设置向导”。</li></ol><p><span class="vid-wait">尚未录制：视频完成后会在这里放上链接。</span></p></article><article class="vid" id="video-planner"><div class="vid-soon"><img src="/shots/route-planner.webp" srcset="/shots/route-planner-480.webp 480w, /shots/route-planner-800.webp 800w, /shots/route-planner-1600.webp 1600w, /shots/route-planner.webp 1920w" sizes="(max-width: 760px) 100vw, 560px" width="1920" height="1080" alt="" loading="lazy" decoding="async"><span>即将推出</span></div><h3>两分钟看懂路线规划器</h3><p>从你所在的位置规划路线，一步一步跟着走，还能和好友一起规划。</p><p class="vid-what">显示的内容</p><ol class="vid-steps"><li><code>/fgui plan</code> 和“规划我的路线”：第一步和箭头。</li><li>组队任务、职业任务和副本：路线包含什么。</li><li>沿途会用到飞行、船只和你的炉石。</li><li>一个计划代码，可以在手机上或和好友一起跟着走。</li></ol><p><span class="vid-wait">尚未录制：视频完成后会在这里放上链接。</span></p></article><article class="vid" id="video-gold"><div class="vid-soon"><img src="/shots/glass-gold.webp" srcset="/shots/glass-gold-480.webp 480w, /shots/glass-gold-800.webp 800w, /shots/glass-gold-1600.webp 1600w, /shots/glass-gold.webp 1920w" sizes="(max-width: 760px) 100vw, 560px" width="1920" height="1080" alt="" loading="lazy" decoding="async"><span>即将推出</span></div><h3>两分钟看懂金币工具</h3><p>扫描价格，查看出售提示，选一种适合你的赚金方法。</p><p class="vid-what">显示的内容</p><ol class="vid-steps"><li>在拍卖行扫描价格，让每个数字都有价格作依据。</li><li>提示信息和背包里的“现在出售”“暂留”和“卖给商人”。</li><li><code>/fgui gold</code>：金币、轻松与稳妥，以及一个存钱目标。</li><li>选一种方法：用规划器规划前往那里的路线，或查看它的步骤。</li></ol><p><span class="vid-wait">尚未录制：视频完成后会在这里放上链接。</span></p></article></div><h3 class="vid-h">简短一瞥</h3><div class="vids"><article class="vid" id="video-starcut"><div class="vid-soon"><img src="/shots/illus-starcut-celestial.webp" srcset="/shots/illus-starcut-celestial-480.webp 480w, /shots/illus-starcut-celestial-800.webp 800w, /shots/illus-starcut-celestial.webp 1200w" sizes="(max-width: 760px) 100vw, 560px" width="1200" height="676" alt="" loading="lazy" decoding="async"><span>即将推出</span></div><h3>半分钟看懂 Starcut</h3><p>游戏中切割的菱形、上面的宝石，以及扫过它们的光。</p><p><span class="vid-wait">尚未录制：视频完成后会在这里放上链接。</span></p></article><article class="vid" id="video-bubbles"><div class="vid-soon"><img src="/shots/illus-bubbles.webp" srcset="/shots/illus-bubbles-480.webp 480w, /shots/illus-bubbles-800.webp 800w, /shots/illus-bubbles.webp 1200w" sizes="(max-width: 760px) 100vw, 560px" width="1200" height="536" alt="" loading="lazy" decoding="async"><span>即将推出</span></div><h3>半分钟看懂聊天气泡</h3><p>聊天气泡在城市里、队伍中和首领战中的表现。</p><p><span class="vid-wait">尚未录制：视频完成后会在这里放上链接。</span></p></article></div>
   </section>
   <section class="gal-guide" id="guide" aria-labelledby="h-guide">
     <h2 id="h-guide">主题制作指南</h2>
@@ -463,6 +485,11 @@
         <li><a href="/zh/marketplace/">工作室布局</a></li>
         <li><a href="/zh/translate/">协助翻译</a></li>
         <li><a href="/zh/known-issues/">已知问题</a></li>
+        <li><a href="/zh/tour/">功能导览</a></li>
+        <li><a href="/zh/beta/">测试员</a></li>
+        <li><a href="/zh/settings-builder/">设置生成器</a></li>
+        <li><a href="/zh/plugin-api/">插件 API</a></li>
+        <li><a href="/zh/guides-gallery/">指南画廊</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>

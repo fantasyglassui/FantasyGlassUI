@@ -65,6 +65,10 @@
 .ki-how { padding: 20px 24px 8px; }
 .ki-how p { color: var(--dim); }
 @media (max-width: 560px) { .ki, .ki-how { padding-inline: 16px; } }
+/* (15.0) error-free sessions by version */
+.ki-sessions { width: 100%; border-collapse: collapse; margin: 8px 0 28px; }
+.ki-sessions th, .ki-sessions td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.ki-sessions td { color: var(--dim); }
 </style>
 </head>
 <body>
@@ -96,7 +100,9 @@
   <p class="ki-none card filled">Сейчас неизвестно ни о каких проблемах.</p>
   </section>
   
+  
   <aside class="ki-how card" aria-labelledby="h-ki-how"><h2 id="h-ki-how" class="h3">Что-то ещё не так?</h2>
+    <p>Сообщили о чём-то в <b>#bug-reports</b> в <a href="https://discord.gg/qeSMwQWyPR">Discord</a>? Как только мы тоже сможем это воспроизвести, оно появится здесь вместе с обходным путём и пометкой «Сообщено в Discord», пока для него не будет issue на GitHub.</p>
     <p>В игре откройте <code>/fgui</code>, нажмите <b>Сообщить о проблеме</b> и вставьте текст в <a href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new/choose">новый issue на GitHub</a> или в <a href="https://discord.gg/qeSMwQWyPR">Discord</a>. Исправления перечислены в <a href="/ru/changelog/">списке изменений</a>.</p>
   </aside>
 </div>
@@ -117,6 +123,11 @@
         <li><a href="/ru/marketplace/">Раскладки Студии</a></li>
         <li><a href="/ru/translate/">Помощь с переводами</a></li>
         <li><a href="/ru/known-issues/">Известные проблемы</a></li>
+        <li><a href="/ru/tour/">Обзор возможностей</a></li>
+        <li><a href="/ru/beta/">Бета-тестеры</a></li>
+        <li><a href="/ru/settings-builder/">Конструктор настроек</a></li>
+        <li><a href="/ru/plugin-api/">API плагинов</a></li>
+        <li><a href="/ru/guides-gallery/">Галерея гайдов</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>
