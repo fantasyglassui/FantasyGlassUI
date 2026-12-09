@@ -873,8 +873,19 @@ do
     ns:Retheme()
 end
 local onlyTry = os.getenv and os.getenv("FGUI_ONLY") or nil   -- (a developer aid: FGUI_ONLY="11.7" runs only the tests whose name holds it)
+-- (15.0, idea 176) FGUI_SHARD="2/4" (tests/smoke_shards.py): this run takes the second of four runs of tests in a row,
+-- out of FGUI_SHARD_TOTAL (counted by smoke.py); the opening tests that set the stage run in every part.
+local shardAt, shardOf = string.match(os.getenv and os.getenv("FGUI_SHARD") or "", "^(%d+)/(%d+)$")
+shardAt, shardOf = tonumber(shardAt), tonumber(shardOf)
+local shardTotal, shardSeen = tonumber(os.getenv and os.getenv("FGUI_SHARD_TOTAL") or "") or 0, 0
+local SHARD_EVERY = { ["ToggleConfig"] = true, ["ShowSetup"] = true, ["ToggleMove"] = true, ["Config pages"] = true, ["Themes"] = true }
 local function try(name, f)
     if onlyTry and onlyTry ~= "" and not tostring(name):find(onlyTry, 1, true) then return end
+    if shardOf and shardOf > 1 and shardTotal > 0 and not SHARD_EVERY[name] then
+        shardSeen = shardSeen + 1
+        local part = math.min(shardOf, math.floor((shardSeen - 1) * shardOf / shardTotal) + 1)
+        if part ~= shardAt then return end
+    end
     -- (14.5) each test starts with every feature running: the three-error stop (SafetyNet) must not carry one test's
     -- deliberate errors into the next
     if type(ns.featureStopped) == "table" then for k in pairs(ns.featureStopped) do ns.featureStopped[k] = nil end end
@@ -39594,7 +39605,11 @@ def glyph_errors(texts):
     return bad
 _glyph_files = glob.glob('*.lua') + glob.glob(OPT + '*.lua') + folder_lua + ['../FantasyGlassUI_Locales/Locales.lua']
 GLYPHS = glyph_errors({f: open(f, encoding='utf-8').read() for f in _glyph_files})
-for secret in (False, True):
+# (15.0, idea 176) for FGUI_SHARD: how many tests there are (each try( at the start of a line), and FGUI_MODE=readable
+# or secret runs one of the two passes (tests/smoke_shards.py runs the parts side by side)
+_os.environ['FGUI_SHARD_TOTAL'] = str(sum(1 for _l in harness.split('\n') if _l.lstrip().startswith('try("')))
+_modes = {'readable': (False,), 'secret': (True,)}.get(_os.environ.get('FGUI_MODE', ''), (False, True))
+for secret in _modes:
     sources = lua.table_from({**{f: open(f).read() for f in toc}, **{'options/' + f: open(OPT + f).read() for f in opt_toc},
                               **{pre + f: open(d + f).read() for pre, d, name in FOLDERS for f in folder_toc[name]},
                               'locales/Locales.lua': open('../FantasyGlassUI_Locales/Locales.lua').read()})
