@@ -105,11 +105,11 @@ jobs:
         run: |
           version=$(bash .github/release-version.sh "$KIND") || { echo "$version"; exit 1; }
           echo "Version in the TOC: $version"
-          # (15.0, idea 183) a new minor version is a beta for three days first; [no-beta] for an urgent fix
+          # (15.0, idea 183) opt-in: [beta-first] in the message refuses a new minor version until its beta is three days old.
+          # Off unless asked, so a release goes out when the owner says release.
           if [ "$KIND" = release ]; then
             case "$MESSAGE" in
-              *"[no-beta]"*) echo "[no-beta]: the three-day beta is skipped" ;;
-              *) bash .github/beta-first.sh "$version" || exit 1 ;;
+              *"[beta-first]"*) bash .github/beta-first.sh "$version" || exit 1 ;;
             esac
           fi
           if git rev-parse -q --verify "refs/tags/$version" >/dev/null; then

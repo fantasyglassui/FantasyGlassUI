@@ -8,9 +8,9 @@ The release workflow prints this list into its job summary, under the strict aud
 - [ ] `## Version:` is the same in all five TOCs and `ns.version` in `FantasyGlassUI/Core.lua` says it too
       (a release: `14.5.0`; a beta: `14.5.0-beta.1`, raised for each new beta). (15.0) Set it on release day only,
       with `python3 tools/set_version.py <version>`, never by hand.
-- [ ] (15.0) A new minor version (`15.1.0`) was a beta for three days first: the workflow refuses the release until
-      a `15.1.0-beta.N` tag is three days old (`.github/beta-first.sh`). `[no-beta]` in the message skips it for an
-      urgent fix only; patch releases (`15.1.1`) need no beta.
+- [ ] (15.0, optional) To make a new minor version wait for its beta, put `[beta-first]` in the release message: the
+      workflow then refuses it until a `X.Y.0-beta.N` tag is three days old (`.github/beta-first.sh`). Without it the
+      release goes out as usual.
 - [ ] `RELEASE.md` holds this version's notes only (CurseForge shows it as the changelog), and
       `FantasyGlassUI/CHANGELOG.md` has the same entry at the top.
 - [ ] Every new phrase is translated in `FantasyGlassUI_Locales/Locales.lua`, and the website was rebuilt after it.
