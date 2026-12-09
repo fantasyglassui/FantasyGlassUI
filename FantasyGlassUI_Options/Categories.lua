@@ -239,6 +239,9 @@ ns.settingRows = {
     -- (14.5, SafetyNet.lua) a count kept on this computer only
     crashFreeCount = { kind = "check", label = "Count error-free sessions",
                       desc = "Counts, on this computer only, how many of your sessions (from login to logout or reload) had no error in Fantasy Glass UI. /fgui support status shows it. Nothing is sent. Turning it off forgets the count." },
+    -- (15.0, Reliability15.lua) a memory budget for each part
+    memoryBudgetWarn = { kind = "check", label = "Warn when a part uses too much memory",
+                      desc = "Once a session, a line in chat when a part of the add-on (the core, the settings window, the route planner, the gold advisor or the translations) grows to three times the memory it held once loaded, which points to a leak. Read every five minutes, never in a fight. /fgui perf memory lists each part against its budget." },
     -- buttons that step through choices, or do something
     raidSort  = { kind = "cycle", label = "Raid frames ordered by", choices = { "group", "role", "name" }, default = "group", apply = After("ApplyRaidSort"),
                   desc = "Click for the next order: by group, by role, or by name." },
@@ -413,7 +416,7 @@ ns.settingsCategories = {
         { title = "Reading aloud", simple = true, new = true, rows = { "screenReader", "readDialog", "readHover", "readNow" } },      -- (15.0: screenReader)
         { title = "Hands and keys", new = true, rows = { "bigControls", "bigHitAreas", "holdConfirm", "keyNav", "keyNavSay", "windowKeys", "windowKeysSay", "keysLeft", "keysNumpad", "keysBack" } },
         { title = "Share", new = true, rows = { "accessCopy", "accessPaste" } },
-        { title = "Help and problems", rows = { "accessCheck", "crashReports", "crashShow", "crashFreeCount" } },
+        { title = "Help and problems", rows = { "accessCheck", "crashReports", "crashShow", "crashFreeCount", "memoryBudgetWarn" } },
     } },
     { id = "frames", title = "Frames and bars", desc = "Unit frames, raid frames, action bars and nameplates.", samples = true, sections = {
         { title = "Your frames", simple = true, rows = { "ufW", "ufH", "smoothBars", "hitFlash", "idleFade", "castStyle" },

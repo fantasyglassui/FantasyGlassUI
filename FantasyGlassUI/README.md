@@ -96,6 +96,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui level` | The zones that suit your level; click one to open it on the map |
 | `/fgui profcd` | Once-a-day crafts on all your characters, and when each is ready |
 | `/fgui perf [seconds]` | How much time each part of the add-on takes, heaviest first |
+| `/fgui perf memory` | Each part's memory against its budget (15.0) |
 | `/fgui perf startup` | How long each feature took to start, and which started after the loading screen |
 | `/fgui queue [n]`, `/fgui queue list` | Add the selected recipe to the crafting queue; show the queue and its shopping list |
 | `/fgui goal rep <name>`, `/fgui goal [item] 20`, `/fgui goal remove 2` | Reputation and item goals in a small panel with a bar each |

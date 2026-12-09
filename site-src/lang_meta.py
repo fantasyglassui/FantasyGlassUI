@@ -43,6 +43,8 @@ PAGES = [
     {"slug": "contrast", "nav": "Theme contrast", "top": False, "desc": "How readable every theme of Fantasy Glass UI is: its words, its quieter words and its rim against the panel, measured, in a table to sort."},
     # (14.5) in the footer: the problems we know about, from GitHub's issues labelled known-issue
     {"slug": "known-issues", "nav": "Known issues", "top": False, "foot": True, "desc": "The problems with Fantasy Glass UI that we know about and are working on, with a way round each one until it is fixed."},
+    # (15.0) in the footer: the guide for other add-ons (FantasyGlassUI/API.md)
+    {"slug": "plugin-api", "nav": "Plugin API", "top": False, "foot": True, "desc": "For authors of other add-ons: the calls Fantasy Glass UI offers your add-on, from the info bar and themes to plugins with their own events, timers and commands."},
     # (15.0, idea 189) in the footer, and linked from Guide and Gold: guides players shared, to copy into the game
     {"slug": "guides-gallery", "nav": "Guide gallery", "top": False, "foot": True, "desc": "Levelling guides players wrote for the quest guide of Fantasy Glass UI, by faction and level, each a share code to copy into the game, and how to share your own."},
 ]
