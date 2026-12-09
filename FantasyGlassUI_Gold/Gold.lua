@@ -962,12 +962,19 @@ local function BuildPanel()
     local f = CreateFrame("Frame", "FantasyGlassUIGoldAH", ahf, ns.template)
     ns:SetLook(f, "settings")
     f:SetSize(280, 440)
-    f:SetPoint("TOPLEFT", ahf, "TOPRIGHT", 6, 0)
+    f:SetPoint("TOPLEFT", ahf, "TOPRIGHT", 6, 0)            -- (first time: beside the auction house)
     f:SetBackdrop(ns.BACKDROP)
     ns:Paint(f, "SetBackdropColor", "window", 1)
     ns:Paint(f, "SetBackdropBorderColor", "@rim", 1)
     if ns.ToolWindowDress then ns.ToolWindowDress(f) end                    -- (14.0: "Planner and gold windows in your theme")
     f:EnableMouse(true)
+    -- (14.6.1) the owner's ask: the panel moves on its own, apart from the auction house window. It still opens and
+    -- closes with the auction house, and remembers where you put it.
+    f:SetMovable(true)
+    f:SetClampedToScreen(true)
+    f:RegisterForDrag("LeftButton")
+    f:SetScript("OnDragStart", function(self) if not InCombatLockdown() then self:StartMoving() end end)
+    ns:KeepPlace(f, "GoldAH")
     if ns.After then ns:After(0, function() if ns.StarcutWindow then pcall(ns.StarcutWindow, f) end end) end   -- (the Starcut corner cut, as the settings window)
     P = f
     ns.goldPanel = f
