@@ -986,11 +986,11 @@ local NEEDS = {
     bagSecMine = "bagWindow", bagSecUpgrades = "bagWindow", bagSecSets = "bagWindow", bagSecBoE = "bagWindow",
     starcutGemsMore = "starcutMinimap",
     raidHealerMode = "raidFrames", threatCompact = "threatMeter",     -- (14.5)
-    procAlertSound = "procAlerts", aggroByRole = "aggroWarn", cdGrouped = "cooldowns", ufBossCompact = "ufBoss", castLatency = "playerCast", interruptLine = "fightLog",     -- (15.0)
-    captionsMore = "captions", bossNoteSpeak = "bossNotes", starcutContrast = "unitFrames",     -- (15.0)
+    cdGrouped = "cooldowns", ufBossCompact = "ufBoss", castLatency = "playerCast", interruptLine = "fightLog",     -- (15.0)
+    bossNoteSpeak = "bossNotes", starcutContrast = "unitFrames",     -- (15.0)
     runSummary15 = "runLog",     -- (15.0)
     plateHealthPlate = "nameplates", plateCastImportant = "plateExtras",
-    plateThreatClear = "nameplates", zoneThemes = "themeByPlace",     -- (15.0)
+    plateThreatClear = "nameplates",     -- (15.0)
     minimapGemsRow = "starcutMinimap", trackerZones = "questTracker", trackerCompact = "questTracker", bubbleTyping = "ufParty",     -- (14.5)
     shareRoute = "questGuide", followLeaderRoute = "questGuide",     -- (15.0)
     minimapZoneLevels = "minimap",   -- (14.5)

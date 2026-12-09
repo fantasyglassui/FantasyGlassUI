@@ -375,6 +375,8 @@ ns.settingsNest = {
     themeNightFrom = "themeRules", themeNightTo = "themeRules", themeDayMood = "themeRules",
     bubbleClassName = "bubbleNames", windowKeysSay = "windowKeys",
     whisperKeep = "whisperWindow",     -- (15.0: here, not in the feature needs, since the whisper window starts off)
+    captionsMore = "captions",         -- (15.0: here too, since captions start off)
+    procAlertSound = "procAlerts", aggroByRole = "aggroWarn", zoneThemes = "themeByPlace",     -- (15.0: their parents start off)
 }
 ns.settingsDimBy = {
     starcutMotion = "!reduceMotion", themeMotion = "!reduceMotion", bubbleMotion = "!reduceMotion",
