@@ -27,11 +27,11 @@ local GROUPS = {
 ns.PLANNER_WINDOW_GROUPS = GROUPS
 -- What each group holds, top to bottom (the fields of the window's T).
 local ORDER = {
-    group = { "groupButton", "soloElitesBox", "classQuestsBox", "dungeonsBox", "dungeonFinderButton", "avoidPvPBox" },
-    stops = { "flightsBox", "trainerBox", "holdBox", "vendorBox", "suppliesBox", "professionBox", "craftBox", "mountBox", "mailBox" },
-    explore = { "exploreBox", "gatherBox" },
-    rewards = { "pickBox", "rewardsBox", "logAdviceBox", "innBox", "restedPageButton", "todayButton", "restedBox", "dryBox", "reputationButton", "skippedButton" },
-    time = { "fromLogButton", "keepRouteBox", "planAheadButton", "playTimeButton", "breaksBox", "breakButton", "styleButton", "speedSlider", "safetySlider", "dangerBox", "storySlider", "zoneGoalButton", "deathsBox" },
+    group = { "groupButton", "soloElitesBox", "classQuestsBox", "dungeonsBox", "dungeonFinderButton", "avoidPvPBox", "groupsButton" },
+    stops = { "flightsBox", "flightListButton", "trainerBox", "holdBox", "vendorBox", "suppliesBox", "professionBox", "craftBox", "mountBox", "mailBox", "hearthButton" },
+    explore = { "exploreBox", "gatherBox", "grindButton", "zonesButton", "leadsButton" },
+    rewards = { "pickBox", "rewardsBox", "logAdviceBox", "cleanupButton", "minXPButton", "innBox", "restedPageButton", "todayButton", "restedBox", "dryBox", "reputationButton", "skippedButton" },
+    time = { "fromLogButton", "keepRouteBox", "planAheadButton", "playTimeButton", "breaksBox", "breakButton", "styleButton", "speedSlider", "safetySlider", "classSafetyButton", "dangerBox", "storySlider", "zoneGoalButton", "deathsBox", "forecastButton", "weekButton", "replayButton" },
     map = { "mapLineBox", "mapHubsBox", "tomTomBox" },
     records = { "raceBox", "leftOffBox", "whyBox", "learnBox", "shareTimesButton" },
     speak = { "speakBox" },
@@ -52,7 +52,8 @@ local function RidingLine()
     level = Num(level)
     local r = level and ns.PlannerRiding(level)
     if not (type(r) == "table" and Num(r.short) and r.short > 0) then return nil end
-    return format(ns:Tr("Riding: %s to go"), ns.PlannerGoldText(r.short))
+    local eta = ns.PlannerRidingETA and ns.PlannerRidingETA(r.short)      -- (15.0: when you will have it, at this week's rate)
+    return format(ns:Tr("Riding: %s to go"), ns.PlannerGoldText(r.short)) .. (eta and ("; " .. eta) or "")
 end
 function ns.PlannerWindowSummary()
     local out = {}
@@ -332,6 +333,48 @@ local function PaceSection(K, G, Replan, T)
     return function() for _, r in ipairs(refreshes) do r() end end
 end
 
+-- (15.0) Levelling pages and two choices (Planner15Lv*.lua): each page opens from its row.
+local function LevellingSection(K, G, Replan, T)
+    local function Page(field, sec, label, desc, fn)
+        T[field] = K.ButtonRow(G, sec, label, desc, function() if ns[fn] then ns[fn](ns) end end)
+    end
+    Page("cleanupButton", "rewards", "Quest log clean-up", "Every quest in your log worth abandoning, and why: gray, far away, or little experience a minute. Quests on your route are never named.", "PlannerCleanupPage")
+    Page("groupsButton", "group", "Group quests near you", "Elite and group quests at your level, with how many players each needs, the most experience a player first.", "PlannerGroupsPage")
+    Page("flightListButton", "stops", "Flight points to learn", "Flight masters you have not met that your route passes close to.", "PlannerFlightsPage")
+    Page("hearthButton", "stops", "Hearthstone for tomorrow", "The inn nearest where your route goes on, and whether your hearthstone is set there. Said once when you open the game menu, with Suggest an inn on.", "PlannerHearthPage")
+    Page("grindButton", "explore", "Grind spots", "The best places to grind at your level, the experience an hour each gives, and whether there are enough monsters.", "PlannerGrindPage")
+    Page("zonesButton", "explore", "Zone completion", "Quests done, left and worth doing in each zone you are in, have been in or go to.", "PlannerZonesPage")
+    Page("leadsButton", "explore", "Quests that lead on", "Quests you can take here that are handed in in the zone your route goes to next.", "PlannerLeadsPage")
+    Page("forecastButton", "time", "Experience forecast", "When you reach the next levels at your pace. /fgui guide forecast 40 puts level 40 on the panel.", "PlannerForecastPage")
+    Page("weekButton", "time", "This week's levelling", "Levels, hours and experience this week, the best zones, and against last week.", "PlannerWeekPage")
+    Page("replayButton", "time", "Route replay", "Yesterday's path, zone by zone, and where time was lost; it can be drawn on the world map.", "PlannerReplayPage")
+    T.classSafetyButton = K.ButtonRow(G, "time", "Safety for my class", "Sets the Safety slider for how well your class does alone: higher for classes that struggle alone, none for those that solo well.", function()
+        if ns.PlannerApplyClassSafety then ns.PlannerApplyClassSafety() end
+        if T.Refresh then T.Refresh() end
+    end)
+    -- Leave out small quests: side quests under a share of a level are not planned (Off, 2%, 4%, 6%, 10%)
+    local choices = ns.PLANNER_MIN_XP_CHOICES or { 0 }
+    local function At()
+        local now = tonumber(ns.db.plannerMinXP) or 0
+        for i, v in ipairs(choices) do if v == now then return i end end
+        return 1
+    end
+    local function Draw(b)
+        local v = choices[At()]
+        b.text:SetText(v > 0 and format(ns:Tr("Leave out small quests: under %d%% of a level"), v) or ns:Tr("Leave out small quests: off"))
+    end
+    local minXP = K.ButtonRow(G, "rewards", "Leave out small quests: %s", "Side quests that give less than this share of a level, outside any chain, are not planned. Quests in your log stay.", function(b, button)
+        local at = At()
+        at = (button == "RightButton") and ((at - 2) % #choices + 1) or (at % #choices + 1)
+        ns.db.plannerMinXP = choices[at]
+        Draw(b)
+        Replan()
+    end, true)
+    minXP.row.tipTitle = "Leave out small quests"
+    T.minXPButton = minXP
+    return function() Draw(minXP) end
+end
+
 -- Batch 4: the route and the quest areas on the map.
 local function MapSection(K, G, Replan, T)
     local function Redraw() if ns.PlannerMapRedraw then ns.PlannerMapRedraw() end end
@@ -454,7 +497,7 @@ function ns.BuildPlannerSwitches(page)
     -- Changing a setting plans again, while you follow the plan (PlannerReplan says no otherwise).
     local function Replan() if ns.PlannerReplan then ns:PlannerReplan("settings") end end
     local refreshes = {}
-    for _, section in ipairs({ GroupSection, SwitchesSection, PaceSection, MapSection, RecordsSection, TogetherSection }) do
+    for _, section in ipairs({ GroupSection, SwitchesSection, PaceSection, MapSection, RecordsSection, TogetherSection, LevellingSection }) do
         local refresh = section(K, G, Replan, T)
         if type(refresh) == "function" then refreshes[#refreshes + 1] = refresh end
     end

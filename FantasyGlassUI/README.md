@@ -124,6 +124,17 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui guide rested` | Your rested experience: how much you have, how much you will have when you come back, and the nearest inn |
 | `/fgui guide today` | Which character today: each one's rest, lockouts and next step, and which has the most to gain |
 | `/fgui guide dungeons` | Dungeons for your level: their quests and where they start, your gear, and putting one in your route |
+| `/fgui guide cleanup` | Quest log clean-up: the quests worth abandoning, and why |
+| `/fgui guide forecast [level]` | When you reach the next levels at your pace; with a level, the panel says it as you play (off to stop) |
+| `/fgui guide week` | This week's levelling: levels, hours, experience and the best zones |
+| `/fgui guide replay [today]` | Yesterday's path and where time was lost, and on the world map |
+| `/fgui guide grind` | The best grind spots for your level, with experience an hour |
+| `/fgui guide groups` | Elite and group quests near your level, with how many players each needs |
+| `/fgui guide zones` | Zone completion: quests done, left and worth doing in each zone |
+| `/fgui guide flights` | Flight points you have not learned that your route passes |
+| `/fgui guide leads` | Quests here that lead into the zone your route goes to next |
+| `/fgui guide hearth` | Where to set your hearthstone for tomorrow's route |
+| `/fgui guide checkpoint [back\|clear]` | Save the point you are at on the route, and go back to it after a detour |
 | `/fgui guide gold` | Ways to make gold: ideas for this character, each with Go, which plans the trip (or Ctrl-click the minimap button) |
 | `/fgui strings` | Every label shown so far, laid out for translating (see Translating) |
 | `/fgui tree` | How the window under your mouse is built, as copyable text (`/fgui tree FrameName` by name, `/fgui tree target` for your target's nameplate) |
