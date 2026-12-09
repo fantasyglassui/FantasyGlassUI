@@ -97,6 +97,13 @@ local groups = {
         { "bossNotes",      "Boss notes" },
         { "deathRecap",     "Death recap" },
         { "wipeReview",     "Wipe review (/fgui wipe)" },     -- (14.5)
+        { "procAlerts",     "Proc alerts" },     -- (15.0)
+        { "procAlertSound", "Proc alerts: a sound" },     -- (15.0)
+        { "powerTicks",     "Power ticks and the five-second rule" },     -- (15.0)
+        { "comboPlanner",   "Combo point planner" },     -- (15.0)
+        { "rangeDot",       "Range dot by the target" },     -- (15.0)
+        { "healAssign",     "Raid frames: mark the tanks I heal" },     -- (15.0)
+        { "aggroByRole",    "Aggro warning: by my role" },     -- (15.0)
         { "buffCoverage",   "Raid frames: mark missing buffs I can give" },
         { "enemyCDs",       "Enemy trinket, interrupt and dispel cooldowns" },
         { "mountButtons",   "Mount and pet buttons" },
@@ -631,6 +638,13 @@ local DESC = {
     plateHealthPlate = "Under Starcut, the health text on each nameplate sits on a small dark plate, so it reads on a bar of any color. It used to come with Marks on nameplates; now it has its own switch.",
     plateCastImportant = "Enemy cast bars on nameplates show only for the spells the game counts as important (the big ones to interrupt or avoid). Where the game cannot say, every cast shows.",
     wipeReview    = "When a boss fight ends without the kill, one line in chat says so, and /fgui wipe shows what went wrong, from what your own frames saw: who fell first and when (a tank or a healer), many falling at once, who was still standing, and what killed you.",
+    procAlerts    = "When the game lights an ability on your bars because it has just become worth using (a proc), its icon also grows and fades in the middle of the screen. Place it in move mode.",     -- (15.0)
+    procAlertSound = "A short sound with each proc alert (the sound pack's own when it is on).",     -- (15.0)
+    powerTicks    = "Energy and mana come back in ticks two seconds apart: a spark rides your power bar to the next one, learned from your own bar. After you spend mana, a line along the top of the bar runs down the five seconds in which your spirit brings little back. In a fight where the game hides your power, the spark stops.",     -- (15.0)
+    comboPlanner  = "Rogues and druids in cat form: the combo bar lights in your accent once you have the points to finish (5, or /fgui finisher Rupture 4), dimmer while the energy is still to come, and a thin mark on the energy bar shows what the finisher costs. It never presses anything.",     -- (15.0)
+    rangeDot      = "A small diamond by your target: green when your main spell reaches and can be cast, yellow when it reaches but can't be cast now, red when out of range. The main spell is the first on bar 1 with a range, or the one you name with /fgui rangespell. Place it in move mode.",     -- (15.0)
+    aggroByRole   = "The aggro warning fits your role. Healers are warned at 80% of the tank's threat on your target and damage at 90%, before the monster turns (THREAT HIGH); a tank is warned when a target it held turns to someone else (AGGRO LOST). Off: only AGGRO, for anyone but a tank.",     -- (15.0)
+    healAssign    = "The tanks you are to heal (/fgui assign <name>) wear a bar in your accent on the left of their raid frame. With nobody named, the raid's main tanks are marked. Marked between fights.",     -- (15.0)
     locAlert      = "A large icon with a countdown while you are stunned, silenced, feared or otherwise not in control. Place it in move mode.",
     bossTimer     = "A small panel with the time on the current boss and the time since you entered the dungeon or raid. When a boss dies you are told the time and your best, from the run log (/fgui runs), so the two always agree.",
     loginLine     = "The one line in chat when you log in, with the version. Off: Fantasy Glass UI only speaks up in chat when something needs you (a new version, a problem).",
@@ -896,6 +910,7 @@ local NEEDS = {
     bagSecMine = "bagWindow", bagSecUpgrades = "bagWindow", bagSecSets = "bagWindow", bagSecBoE = "bagWindow",
     starcutGemsMore = "starcutMinimap",
     raidHealerMode = "raidFrames", threatCompact = "threatMeter",     -- (14.5)
+    procAlertSound = "procAlerts", aggroByRole = "aggroWarn",     -- (15.0)
     plateHealthPlate = "nameplates", plateCastImportant = "plateExtras",
     minimapGemsRow = "starcutMinimap", trackerZones = "questTracker", trackerCompact = "questTracker", bubbleTyping = "ufParty",     -- (14.5)
     minimapZoneLevels = "minimap",   -- (14.5)

@@ -172,6 +172,7 @@ Upgrades.lua
 AltSetup.lua
 Raid.lua
 WipeReview.lua
+CombatCues15.lua
 Safety.lua
 Data.lua
 Auction.lua

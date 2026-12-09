@@ -39505,6 +39505,50 @@ end
 -- (15.0) secb tests go above this line
 -- (15.0) secc tests go above this line
 -- (15.0) secd tests go above this line
+try("15.0 E: proc alerts, power ticks and the five-second rule, the combo planner, the range dot, healing assignments, threat by role", function()
+    -- a proc shows once, not again within a few seconds; a hidden spell never
+    local seen = {}
+    if not ns.ProcAlertWanted(seen, 100, 10) or ns.ProcAlertWanted(seen, 100, 11) or not ns.ProcAlertWanted(seen, 100, 14) then error("proc alert spacing") end
+    if ns.ProcAlertWanted(seen, nil, 20) or ns.ProcAlertWanted(seen, "x", 20) then error("no spell, no alert") end
+    -- the tick clock: two gains a tick apart set it, a gain off the clock is let be, smooth gains end it
+    local st = {}
+    ns.PowerTickNote(st, 100, 20)
+    if ns.PowerTickNote(st, 102.05, 20) ~= 2 then error("a tick two seconds on sets the clock") end
+    ns.PowerTickNote(st, 103.1, 15)                      -- (a potion: off the clock)
+    if st.last ~= 102.05 then error("a gain off the clock does not move it: " .. tostring(st.last)) end
+    local w = ns.PowerTickWhere(st, 103.05)
+    if not w or math.abs(w - 0.5) > 0.001 then error("half way to the next tick: " .. tostring(w)) end
+    if ns.PowerTickNote(st, 106.1, 20) ~= 2 or st.last ~= 106.1 then error("two ticks on: still the clock") end
+    local smooth = {}
+    for i = 0, 6 do ns.PowerTickNote(smooth, 50 + i * 0.1, 1) end
+    if smooth.period ~= nil or ns.PowerTickWhere(smooth, 51) ~= nil then error("a bar that fills smoothly has no ticks") end
+    if ns.PowerTickWhere({}, 5) ~= nil then error("no clock yet: no spark") end
+    if ns.FiveSecondLeft(10, 12) ~= 3 or ns.FiveSecondLeft(10, 15.5) ~= nil or ns.FiveSecondLeft(nil, 3) ~= nil then error("five-second rule") end
+    if ns.SpellCostOf({ { type = 0, cost = 120 } }, 0) ~= 120 or ns.SpellCostOf({ { type = 3, cost = 35 } }, 0) ~= nil or ns.SpellCostOf(nil, 0) ~= nil then error("spell cost") end
+    if ns.SpellCostOf({ { type = 3, cost = 0, minCost = 25 } }, 3) ~= 25 then error("a cost from its smallest") end
+    -- the finisher
+    if ns.FinisherState(5, 5, 60, 35) ~= "ready" or ns.FinisherState(5, 5, 20, 35) ~= "points" or ns.FinisherState(3, 5, 90, 35) ~= "build" then error("finisher states") end
+    if ns.FinisherState(nil, 5, 60, 35) ~= nil or ns.FinisherState(5, 5, nil, 35) ~= "ready" then error("finisher with something unknown") end
+    local n, at = ns.FinisherParse(" Rupture 4 ")
+    if n ~= "Rupture" or at ~= 4 then error("finisher parse") end
+    n, at = ns.FinisherParse("3")
+    if n ~= nil or at ~= 3 then error("finisher points alone") end
+    n, at = ns.FinisherParse("Kidney Shot")
+    if n ~= "Kidney Shot" or at ~= nil then error("finisher name alone") end
+    if ns.FinisherParse("") ~= nil then error("finisher: empty is back to the class's own") end
+    -- the range dot
+    if ns.RangeColor(true, true) ~= "good" or ns.RangeColor(true, false) ~= "warn" or ns.RangeColor(false, true) ~= "bad" or ns.RangeColor(nil) ~= nil then error("range colors") end
+    -- healing assignments
+    if not ns.AssignedName({ "Bram" }, "bram-Stormrage") or ns.AssignedName({ "Bram" }, "Ilsa") or ns.AssignedName({}, "Bram") or ns.AssignedName({ "Bram" }, nil) then error("assigned names") end
+    -- threat by role
+    local K = ns.ThreatWarnKind
+    if K("HEALER", 0, 85) ~= "near" or K("HEALER", 0, 50) ~= nil or K("DAMAGER", 0, 85) ~= nil or K("DAMAGER", 0, 95) ~= "near" then error("near by role") end
+    if K("DAMAGER", 3, 100) ~= "aggro" or K("HEALER", 1, nil) ~= "near" then error("aggro and the game's own state") end
+    if K("TANK", 0, 40, true) ~= "lost" or K("TANK", 0, 40, false) ~= nil or K("TANK", 3, 100, true) ~= nil then error("a tank loses a held target") end
+    for _, key in ipairs({ "procAlerts", "procAlertSound", "powerTicks", "comboPlanner", "rangeDot", "healAssign", "aggroByRole" }) do
+        if ns.defaults[key] == nil then error("no default for " .. key) end
+    end
+end)
 -- (15.0) sece tests go above this line
 -- (15.0) secf tests go above this line
 -- (15.0) secg tests go above this line

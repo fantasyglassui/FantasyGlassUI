@@ -154,6 +154,13 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui starcut` | The Starcut settings (`subtle`, `classic`, `ornate` or `lite`: a preset; `reset`; `copy`; `paste <line>`; `check`: are its pictures there, how long does drawing take; `window [name]`: Starcut off or on for the window under the mouse, or by its name; `windows`: the ones switched off (`windows clear`: all back); `tip`: a Starcut tip; `help`: the Starcut help page) |
 | `/fgui bossnote` | Your target's boss note, to read or write (/fgui bossnote send: to the group; list: all of them) |
 | `/fgui death` | What hit you before you last died: the last five hits with who or what dealt them, where the game keeps a recap |
+| `/fgui death replay` | The last minute before your death, step by step: each hit and heal, who or what dealt it, your health after it |
+| `/fgui assign <name>` | A tank you heal, marked on the raid frames (again to take them off; alone: the list; nobody: the raid's main tanks) |
+| `/fgui finisher <spell> <points>` | The finisher the combo planner lights the combo bar for, and at how many points (alone: your class's own at 5) |
+| `/fgui rangespell <spell>` | The spell the range dot measures (alone: the first spell with a range on bar 1) |
+| `/fgui cdgroup <ability> <group>` | Put a tracked cooldown in a group: defensive, offensive or utility (no group: guessed from its description) |
+| `/fgui fights` | Your last ten fights: your damage and healing by ability, and your interrupts landed and missed |
+| `/fgui classtips [class]` | Short tips for your class at your level, written for this game (a class name: that class) |
 | `/fgui wipe` | What went wrong in the last wipe, from what your own frames saw: who fell first and when, many at once, who was still standing, what killed you |
 | `/fgui kicks <name> <name> ...` | The order your group takes turns interrupting (empty: everyone, A to Z) |
 | `/fgui testgroup` | Group practice: made-up group mates, to see group cooldowns, the interrupt rotation and buff coverage alone |
