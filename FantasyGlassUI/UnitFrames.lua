@@ -1909,6 +1909,7 @@ local function CreateUnit(key, unit, w, h, opt)
     local f = CreateFrame("Button", "FantasyGlassUI_" .. key, UIParent, "SecureUnitButtonTemplate")
     f:SetSize(w, h)
     f.unit, f.realUnit, f.opt = unit, unit, opt
+    f.suiFontPart = "frames"                                  -- (15.0, idea 126) the unit frames' own lettering (ns.FontPartFace)
     f:SetAttribute("unit", unit)
     f:SetAttribute("*type1", "target")
     f:SetAttribute("*type2", "togglemenu")
