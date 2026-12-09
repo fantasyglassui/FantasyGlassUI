@@ -39504,6 +39504,144 @@ end
 -- (15.0) seca tests go above this line
 -- (15.0) secb tests go above this line
 -- (15.0) secc tests go above this line
+try("15.0 secd: one search over every character's bags, bank, mail and guild bank (idea 62)", function()
+    local inv = { chars = {
+        ["Ann - R"] = { bags = { { "|cffffffff|Hitem:2589::|h[Linen Cloth]|h|r", 20, 1 } }, bank = { { "|cffffffff|Hitem:2589::|h[Linen Cloth]|h|r", 5, 1 } },
+                        mailItems = { { "|cffffffff|Hitem:2592::|h[Wool Cloth]|h|r", 3, 1 } } },
+        ["Bo - R"] = { bags = { { "|cffffffff|Hitem:2589::|h[Linen Cloth]|h|r", 7, 1 }, { "|cffffffff|Hitem:118::|h[Minor Healing Potion]|h|r", 2, 1 } } } },
+        guilds = { ["G - R"] = { tabs = { [1] = { name = "Mats", items = { { "|cffffffff|Hitem:2592::|h[Wool Cloth]|h|r", 10, 1 } } } } } } }
+    local found, total = ns.Find15(inv, "  CLOTH ", "Bo - R")
+    if #found ~= 2 or total ~= 45 then error("two cloths, 45 in all: " .. #found .. " " .. tostring(total)) end
+    if found[1].name ~= "Linen Cloth" or found[1].total ~= 32 or #found[1].places ~= 3 or found[1].places[1].owner ~= "Bo - R" then error("linen: yours first, bags and bank apart") end
+    if found[2].total ~= 13 or found[2].places[1].where ~= "mail" or found[2].places[2].where ~= "guild bank" then error("wool: in the mail and the guild bank") end
+    if #ns.Find15(inv, "", "Bo - R") ~= 0 or #ns.Find15(nil, "cloth") ~= 0 then error("nothing to look for: nothing found") end
+    local lines = ns.Find15Lines(found, 1)
+    if lines[1].right ~= "32" or lines[2].indent ~= 16 or not lines[#lines].left:find("1", 1, true) then error("lines: the item, its places, then how many more") end
+end)
+try("15.0 secd: the mailbox recorded for the calendar, and when each character's mail leaves (ideas 62, 68)", function()
+    local letters = { { index = 1, sender = "Auction House", subject = "Sold: x", money = 500, cod = 0, daysLeft = 29.5, hasItem = false },
+                      { index = 2, sender = "Kara", subject = "hi", money = 0, cod = 0, daysLeft = 0.5, hasItem = true, canReply = true } }
+    local items, kept = ns.MailRecord15(letters, function(i) return i == 2 and { { "|Hitem:1|h[A]|h", 2, 1 } } or {} end, 1000, {})
+    if #items ~= 1 or #kept ~= 2 or kept[2].exp ~= 1000 + math.floor(0.5 * 86400) or kept[2].what ~= "Kara" or kept[2].items ~= 1 then error("letters and their items") end
+    local chars = { ["Ann - R"] = { letters = kept }, ["Bo - R"] = { letters = { { exp = 1000 + 86400 * 3 + 10, kind = "sold", money = 7 }, { exp = 500 } } } }
+    local cal = ns.MailCalendar15(chars, 1000)
+    if #cal ~= 3 or cal[1].key ~= "Ann - R" or cal[1].day ~= 0 or cal[2].key ~= "Bo - R" or cal[2].day ~= 3 or cal[3].day ~= 29 then error("soonest first, a gone letter left out: " .. #cal) end
+end)
+try("15.0 secd: item age restarts when the count changes, and the oldest come first (idea 64)", function()
+    local ages = {}
+    ns.ItemAgeUpdate15(ages, { [1] = { n = 5, link = "a" }, [2] = { n = 1, link = "b" } }, 100)
+    ns.ItemAgeUpdate15(ages, { [1] = { n = 5 }, [2] = { n = 2 } }, 200)
+    if ages[1].at ~= 100 or ages[2].at ~= 200 or ages[2].n ~= 2 then error("an unchanged stack keeps its day; a changed one starts again") end
+    ns.ItemAgeUpdate15(ages, { [1] = { n = 5 } }, 300)
+    if ages[2] ~= nil then error("gone from the bags: forgotten") end
+    local list = ns.ItemAgeList15({ ageBags = { [1] = { at = 100, link = "a" } }, ageBank = { [3] = { at = 50, link = "c" } } }, 50 + 86400 * 40)
+    if #list ~= 2 or list[1].id ~= 3 or list[1].where ~= "bank" or list[1].days ~= 40 then error("oldest first, with where") end
+end)
+try("15.0 secd: soulbound clutter, and items two gear sets share (ideas 65, 66)", function()
+    local base = { classID = 4, bound = true, equipLoc = "INVTYPE_CHEST", ilvl = 20 }
+    if not ns.ClutterWhy15(base, 40) then error("bound gear far below what you wear") end
+    for k, v in pairs({ inSet = true, keep = true, upgrade = true, bound = false, equipLoc = "INVTYPE_TABARD", classID = 7 }) do
+        local c = {}; for a, b in pairs(base) do c[a] = b end; c[k] = v
+        if ns.ClutterWhy15(c, 40) then error("not clutter: " .. k) end
+    end
+    if ns.ClutterWhy15({ classID = 2, subID = 20, bound = true, equipLoc = "INVTYPE_2HWEAPON", ilvl = 5 }, 40) then error("a fishing pole stays") end
+    if ns.ClutterWhy15({ classID = 4, bound = true, equipLoc = "INVTYPE_HEAD", ilvl = 38 }, 40) then error("close to what you wear: kept") end
+    if not ns.ClutterWhy15({ classID = 4, bound = true, equipLoc = "INVTYPE_HEAD", ilvl = 38, ageDays = 45 }, 40) then error("unused a month") end
+    local shared = ns.SetShared15({ { name = "Tank", ids = { 10, 11, [13] = 30, [14] = 30 } }, { name = "Dps", ids = { 10, 12 } }, { name = "Fish", ids = { 10, 11 } } })
+    if not shared[10] or #shared[10] ~= 3 or shared[10][1] ~= "Dps" or #shared[11] ~= 2 or shared[12] or shared[30] then error("only items in two or more sets, a set counted once") end
+end)
+try("15.0 secd: a home in the bank for each kind of item (idea 63)", function()
+    if ns.BankPurpose15(4, true) ~= "Gear sets" or ns.BankPurpose15(2, false) ~= "Other gear" or ns.BankPurpose15(7) ~= "Reagents"
+        or ns.BankPurpose15(0) ~= "Consumables" or ns.BankPurpose15(12) ~= "Quest items" or ns.BankPurpose15(15) ~= "Other" then error("purposes") end
+    local items = { { purpose = "Reagents", tab = 1 }, { purpose = "Reagents", tab = 3 }, { purpose = "Reagents", tab = 3 }, { purpose = "Quest items", tab = 2 }, { purpose = "Consumables" } }
+    local plan = ns.BankTabPlan15(items, { { name = "Stuff" }, { name = "Old" }, { name = "My Mats" } })
+    local by = {}
+    for _, p in ipairs(plan) do by[p.purpose] = p end
+    if by.Reagents.home ~= 3 or by.Reagents.why ~= "name" or by.Reagents.away ~= 1 or by.Reagents.count ~= 3 then error("reagents: the tab named for them") end
+    if by["Quest items"].home ~= 2 or by["Quest items"].why ~= "most" then error("quest items: where they are") end
+    if by.Consumables.home ~= nil then error("consumables: a tab of their own") end
+end)
+try("15.0 secd: item notes, said at a vendor who sells the item (idea 69)", function()
+    local id, note = ns.ItemNoteParse15("|cff1eff00|Hitem:2589::::::::|h[Linen Cloth]|h|r  buy for the mage")
+    if id ~= 2589 or note ~= "buy for the mage" then error("a link and a note: " .. tostring(id) .. " " .. tostring(note)) end
+    id, note = ns.ItemNoteParse15("118")
+    if id ~= 118 or note ~= "" then error("an id alone: no note") end
+    if ns.ItemNoteParse15("hello") ~= nil then error("no item") end
+    if select(2, ns.ItemNoteParse15("item:5 a|cffff0000b")) ~= "acffff0000b" then error("no codes kept in a note") end
+    local m = ns.MerchantNotes15({ 1, 2, 3 }, { [2] = "yes", [3] = "" })
+    if #m ~= 1 or m[1].id ~= 2 then error("the merchant's items with a note") end
+    local keep = ns.root.itemNotes
+    ns.root.itemNotes = nil
+    local ok, err = pcall(function()
+        ns:ItemNoteCommand15("4242 for the mage")
+        if ns:ItemNote15(4242) ~= "for the mage" then error("kept") end
+        local tip = { lines = {} }
+        function tip:AddLine(t) self.lines[#self.lines + 1] = t end
+        ns:ItemTip15(tip, "|Hitem:4242|h[x]|h")
+        if not (tip.lines[1] or ""):find("for the mage", 1, true) then error("in the tooltip") end
+        ns:ItemNoteCommand15("4242")
+        if ns:ItemNote15(4242) then error("taken off") end
+    end)
+    ns.root.itemNotes = keep
+    if not ok then error(err) end
+end)
+try("15.0 secd: quest items left over (idea 76)", function()
+    if ns.QuestLeftover15({ classID = 12 }) == nil then error("a quest item no quest needs") end
+    if ns.QuestLeftover15({ classID = 12, needed = true }) then error("an objective of a quest in the log") end
+    if ns.QuestLeftover15({ classID = 12, questID = 5 }) then error("starts a quest not done yet") end
+    if ns.QuestLeftover15({ classID = 12, questID = 5, questDone = true }) == nil then error("starts a quest already done") end
+    if ns.QuestLeftover15({ classID = 7 }) then error("not a quest item") end
+end)
+try("15.0 secd: what each character should do next (idea 72)", function()
+    local c = { level = 13, trainedAt = 10, professions = { { name = "Mining", skill = 75, max = 75 }, { name = "Skinning", skill = 300, max = 300 } }, rested = 150 }
+    local s = { letters = { { exp = 1000 + 3600 } }, bags = { { "x", 1, 0 }, { "y", 1, 2 } }, freeSlots = 2 }
+    local t = table.concat(ns.AltTasks15(c, s, 1000), "|")
+    for _, want in ipairs({ "12", "Mining", "1 letter", "1 grey", "2 bag slots", "rested" }) do
+        if not t:find(want, 1, true) then error("missing " .. want .. ": " .. t) end
+    end
+    if t:find("Skinning", 1, true) then error("the top rank needs no trainer") end
+    if #ns.AltTasks15({ level = 12, trainedAt = 12 }, {}, 0) ~= 0 then error("nothing to do") end
+    if #ns.AltTasks15({ level = 12 }, {}, 0) ~= 0 then error("never at a trainer on record: no guess") end
+end)
+try("15.0 secd: item level over time, played time and repairs by week, the character card (ideas 70, 71, 73, 74)", function()
+    local log = {}
+    ns.IlvlLogAdd15(log, 20261201, 50); ns.IlvlLogAdd15(log, 20261201, 52); ns.IlvlLogAdd15(log, 20261202, 52); ns.IlvlLogAdd15(log, 20261203, 55)
+    if #log ~= 2 or log[1].ilvl ~= 52 or log[2].day ~= 20261203 then error("a point a day, only on a change") end
+    for d = 1, 70 do ns.IlvlLogAdd15(log, 20270000 + d, d) end
+    if #log ~= 60 then error("the last 60") end
+    local weeks = { a = { at = 100, chars = { X = { played = 3600 } } }, b = { at = 200, chars = { X = { played = 7200 }, Y = { played = 60 } } } }
+    local keys, by = ns.PlayedWeeks15(weeks, 8)
+    if keys[1] ~= "b" or by.X[1] ~= 7200 or by.X[2] ~= 3600 or by.Y[2] ~= 0 then error("newest week first, a week not played is 0") end
+    local days = { [20261208] = { Repairs = { s = 100 } }, [20261201] = { Repairs = { s = 50 } }, [20261120] = { Repairs = { s = 1000 } }, [20261209] = { Other = { s = 5 } } }
+    local w = ns.RepairWeeks15(days, 20261209, 8)
+    if w[1] ~= 100 or w[2] ~= 50 or w[3] ~= 1000 or w[4] ~= 0 then error("by week: " .. table.concat(w, ",")) end
+    if not ns.RepairHardWeek15(w, 3) or ns.RepairHardWeek15(w, 1) then error("a hard week stands out") end
+    if #ns.RepairWeekLines15(w) ~= 9 or #ns.RepairWeekLines15({ 0, 0 }) ~= 0 then error("repair lines") end
+    local card = ns.AltCardLines15({ gold = 12345, lockouts = { { name = "Molten Core", ends = 5000 }, { name = "Old", ends = 10 } } }, 100, 7200)
+    if #card ~= 3 or not card[3]:find("Molten Core", 1, true) or card[3]:find("Old", 1, true) then error("card: gold, played, open lockouts") end
+    local tip = ns.AltTip({ name = "Lift", realm = "Roshar", level = 12, gold = 100, at = 0 }, 86400)
+    if not tip[#tip]:find(ns:Tr("Gold"), 1, true) then error("the alts list says the gold too") end
+end)
+try("15.0 secd: ammo and reagent bars, and the bag quality tint (ideas 75, 77)", function()
+    local rows = ns.ReagentBarRows15("WARLOCK", { [6265] = 3 }, { [2512] = 400, [2515] = 1200 })
+    if #rows ~= 3 or rows[1].id ~= 2515 or rows[3].id ~= 6265 or rows[3].n ~= 3 then error("ammo first, then the shards") end
+    rows = ns.ReagentBarRows15("MAGE", {}, {})
+    if #rows ~= 1 or rows[1].n ~= 0 then error("the first class reagent shows even at none") end
+    if #ns.ReagentBarRows15("WARRIOR", {}, {}) ~= 0 then error("nothing to show") end
+    local tex = { shown = false }
+    function tex:SetVertexColor() end
+    function tex:SetGradient() self.grad = true end
+    function tex:Show() self.shown = true end
+    function tex:Hide() self.shown = false end
+    local keep = ns.db.bagQualityTint
+    ns.db.bagQualityTint = true
+    local on = ns.BagQualityTint15(tex, 3, 0, 0.4, 1)
+    local white = ns.BagQualityTint15({ SetVertexColor = tex.SetVertexColor, Hide = tex.Hide, Show = tex.Show }, 1, 1, 1, 1)
+    ns.db.bagQualityTint = false
+    local off = ns.BagQualityTint15(tex, 3, 0, 0.4, 1)
+    ns.db.bagQualityTint = keep
+    if not on or white or off or tex.shown then error("a tint for green and better, only with the switch on") end
+end)
 -- (15.0) secd tests go above this line
 -- (15.0) sece tests go above this line
 -- (15.0) secf tests go above this line

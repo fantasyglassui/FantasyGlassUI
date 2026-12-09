@@ -406,7 +406,12 @@ end
 function ns:ShowRepairForecast()
     local missing, total = Points()
     local f = ns.RepairForecast(Repairs(false), missing, total)
-    return ns:ShowList("RepairForecast", "Repairs before a dungeon", ns.RepairLines(f), "From what merchants charged you and what your runs wore off.", 420, 200)
+    local lines = ns.RepairLines(f)
+    if ns.RepairWeekLinesNow15 then                                 -- (15.0) and what repairs cost week by week
+        local ok, weeks = pcall(ns.RepairWeekLinesNow15, ns)
+        for _, l in ipairs(ok and weeks or {}) do lines[#lines + 1] = l end
+    end
+    return ns:ShowList("RepairForecast", "Repairs before a dungeon", lines, "From what merchants charged you and what your runs wore off.", 420, math.min(400, math.max(200, 80 + #lines * 20)))
 end
 
 ns:NewModule("repairForecast", function()

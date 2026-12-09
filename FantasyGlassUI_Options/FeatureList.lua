@@ -309,6 +309,8 @@ local groups = {
         { "bagSetMark",     "Bags: mark gear set items" },
         { "bagBindMarks",   "Bags: mark account-bound items" },
         { "bagSoulboundMark", "Bags: mark soulbound gear" },
+        { "bagQualityTint", "Bags: tint slots by quality" },             -- (15.0)
+        { "reagentBars",    "Ammo and reagent bars" },                   -- (15.0)
         { "bagPlacePerChar", "Bags: each character's own window places" },
         { "lootLog",        "Loot log" },
         { "profCooldowns", "Profession cooldowns" },
@@ -526,6 +528,8 @@ local DESC = {
     inspectLevels = "On the inspect window, shows the item level of each piece the other player wears and their average, like your own character window.",
     questSounds   = "A chime when one of a quest's objectives is finished, and the quest-complete sound when the whole quest is ready to hand in.",
     bagBindMarks  = "Items bound to your account say \"BoA\" in the bag window, and those that stay account-wide until you wear them say \"WuE\".",
+    bagQualityTint = "In the bag window, each item's slot is washed from the foot in its quality color (green, blue, purple...), on top of the colored edge. Off unless you choose it.",     -- (15.0)
+    reagentBars = "Small bars for each kind of arrow or bullet you carry, your soul shards and your class reagents: full at a good supply, in the warning color when low. Move them with the other frames.",     -- (15.0)
     bagSoulboundMark = "Gear already bound to you says \"SB\" in the bag window. Off unless you choose it: most of what you carry is.",
     bagPlacePerChar = "Each character keeps where its bag and bank windows sit, and their size, even when your characters share one settings profile.",
     bagJunkIcon   = "Puts a small coin on every item in the bag window that \"Sell junk\" would sell: gray items and anything on your always-sell list, less your never-sell list.",
@@ -830,6 +834,7 @@ local NO_PRESET = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildR
                     repFollow = true, gossipOne = true, repairGuild = true, clock12 = true, clockServer = true, tooltipIDs = true,
                     autoInvite = true, fastLoot = true, deleteFill = true, skipCinematics = true, bagCombatUse = true,
                     junkReview = true, bagSoulboundMark = true,          -- (14.5: a list that pops up, a mark on most gear: your choice only)
+                    bagQualityTint = true, reagentBars = true,          -- (15.0: a look and a small frame: your choice only)
                     autoStand = true, autoDismount = true, autoRes = true, autoSummon = true, autoGreed = true, chatEditTop = true, chatButtons = true,
                     setsFollowSpec = true, whisperInvite = true, whisperInviteAll = true, declineDuels = true, meterAuto = true,
                     lootBindSolo = true, autoRoleCheck = true, combatAlert = true,
@@ -901,6 +906,7 @@ local NEEDS = {
     minimapZoneLevels = "minimap",   -- (14.5)
     bagSecMats = "bagWindow", bagSecConsumables = "bagWindow", bagSecRecipes = "bagWindow",
     bagBindMarks = "bagWindow", bagSoulboundMark = "bagWindow", bagPlacePerChar = "bagWindow",      -- (14.5)
+    bagQualityTint = "bagWindow",      -- (15.0)
 }
 ns.featureNeeds = NEEDS
 function ns:FeatureHidden(key) return (ns.aurasLocked and LOCKED_HIDE[key]) and true or false end
@@ -1068,6 +1074,7 @@ local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRan
                   tooltipIDs = true, tipHeader = true, tooltipExtras = true, itemCounts = true, repairGuild = true, chatNameSound = true, plateHealth = true,
                   powerText = true, infobarExtras = true, autoSell = true, autoRepair = true,
                   bagBindMarks = true, bagSoulboundMark = true, bagPlacePerChar = true, junkReview = true,     -- (14.5)
+                  bagQualityTint = true,     -- (15.0)
                   tweakCamera = true, tweakErrorVoice = true, tweakBgSound = true, tweakScreenshot = true,
                   tweakAutoLoot = true, tweakLootMouse = true, tweakSelfCast = true, tweakPlateRange = true, tweakPlateStack = true, tweakPlateTarget = true, tweakPlateDim = true, tweakCameraFollow = true, tweakWeather = true, tweakBgFps = true, tweakTutorials = true, tweakProfanity = true, tweakMusic = true, tweakAmbience = true, tweakDeathGrey = true, tweakGlow = true,
                   meterAuto = true, whisperInviteAll = true, minimapPlanner = true, minimapGold = true, goldAuctionPanel = true, chatButtons = true,

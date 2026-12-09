@@ -174,6 +174,7 @@ ns:NewModule("tooltip", function()
             if link and ns.db.itemCounts and ns.AddItemCounts and type(link) == "string" then
                 ns:AddItemCounts(tip, link)          -- "who has how many", from the storage records
             end
+            if link and type(link) == "string" and ns.ItemTip15 then pcall(ns.ItemTip15, ns, tip, link) end   -- (15.0) your note, shared gear sets, how long unused
             if link then
                 local quality = select(3, ns:GetItemInfo(link))
                 local c = quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]

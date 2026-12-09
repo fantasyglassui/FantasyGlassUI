@@ -136,6 +136,16 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui streamer` | Streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo) |
 | `/fgui windowtheme bags <theme>` | The bag window (or `quests`: the quest log) in another theme of your family; `off`: your theme again |
 | `/fgui bubblemute <name>`, `/fgui heard` | Hide one player's chat bubbles (chat stays); the last 20 lines said nearby |
+| `/fgui find <word>` | One search over every character's bags, bank, mail and guild bank, as last recorded |
+| `/fgui banktabs` | A suggested bank tab for each kind of item (reagents, gear sets, quest items...); you move them |
+| `/fgui itemage` | What has sat unchanged longest in your bags and bank |
+| `/fgui clutter` | Soulbound gear no gear set uses, well below what you wear or unused for a month: sell, disenchant or keep |
+| `/fgui setshared` | The items two or more of your gear sets share (their tooltips say so too) |
+| `/fgui mailcal` | When the mail on each of your characters leaves, soonest first |
+| `/fgui itemnote [item] <note>` | Your own note on an item, in its tooltip and said at a vendor who sells it; alone: every note |
+| `/fgui alttasks` | What each of your characters should do next: train, collect mail, sell greys, make bag room |
+| `/fgui ilvl` | Each character's item level over time |
+| `/fgui questclean` | Quest items in your bags that no quest in your log needs now (you sell or destroy them) |
 | `/fgui goldname [category = name]` | The gold history's categories (Vendors and repairs, Auction house...) in your own words; alone: the list |
 | `/fgui goldcsv` | Your gold history (every character day by day, the ledger by kind, and this session) as CSV text to copy; also the last line of `/fgui gold` |
 | `/fgui goldfav [item]` | An item on or off your auction favorites (shift-click it in); alone: the list with the last scan's prices |
@@ -197,7 +207,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui errors` | This session's errors: the same one from several places is one line, with its count; point at one for the technical text |
 | `/fgui revive <feature>` | Turn back on a feature that stopped itself after three errors this session; alone, which ones have stopped |
 | `/fgui taint` | The add-on's writes to the game's own tables since login, and its hooks (also `/fgui support taint`) |
-| `/fgui recap` | Your last week on every character: gold, time played, levels, raids and dungeons, best loot ("this": this week so far) |
+| `/fgui recap` | Your last week on every character: gold, time played, levels, raids and dungeons, best loot ("this": this week so far; "played": time played on each character, week by week) |
 | `/fgui invword <word>` | The word a whisper must be for an invite (see "Invite by whisper") |
 | `/fgui textsize 120` | All the add-on's lettering at that size, in percent (70 to 150; "reset" is as it came) |
 | `/fgui uisize 90` | The whole interface at that size, in percent of the game's (50 to 150; "reset" is as it came) |
