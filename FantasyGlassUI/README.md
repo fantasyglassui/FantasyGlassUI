@@ -87,12 +87,15 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui talents`, `/fgui talents save <name>` | Your saved talent builds; click one to import it |
 | `/fgui sharepreview` | Look at a shared profile, layout or theme string before taking it |
 | `/fgui selftest` | Work through the add-on and list what passed and what did not |
+| `/fgui selftest live` | What this game client offers the newest features (functions, the fields they give back, events seen), as a list and a code to send |
+| `/fgui acceptance` | The release checks to do in the real game, ticked off per character ("N of M checked") |
 | `/fgui speak [text]` | Try the spoken alerts' voice |
 | `/fgui guide route <name>` | The route editor for a quest guide |
 | `/fgui whatsthis` | Point at any panel to see which feature made it (also a key binding) |
 | `/fgui level` | The zones that suit your level; click one to open it on the map |
 | `/fgui profcd` | Once-a-day crafts on all your characters, and when each is ready |
 | `/fgui perf [seconds]` | How much time each part of the add-on takes, heaviest first |
+| `/fgui perf startup` | How long each feature took to start, and which started after the loading screen |
 | `/fgui queue [n]`, `/fgui queue list` | Add the selected recipe to the crafting queue; show the queue and its shopping list |
 | `/fgui goal rep <name>`, `/fgui goal [item] 20`, `/fgui goal remove 2` | Reputation and item goals in a small panel with a bar each |
 | `/fgui ready` | Who in the group is missing food, a flask or elixir, or a class buff (also shown when a ready check starts) |

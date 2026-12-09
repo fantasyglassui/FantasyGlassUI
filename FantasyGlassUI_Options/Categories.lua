@@ -191,6 +191,8 @@ ns.settingRows = {
                       desc = "Lists settings that may help, from how the game and the add-on are set now: the game's colorblind mode or text to speech, small lettering, and more. Also /fgui support access." },
     lightPreset   = { kind = "button", label = "Light preset for older machines", run = function() ns:LightPreset() end,
                       desc = "The heaviest decoration off in one click: Starcut motion, gems and ornaments, frost and glints, the moving sky and emblems, bubble portraits and gliding bars. Click again to put it back." },
+    startupBudget = { kind = "slider", label = "Startup budget per feature (ms)", min = 0, max = 30, step = 1,      -- (15.0)
+                      desc = "A feature that took longer than this to start at your last login starts a few seconds after the loading screen instead, so you are in the game sooner. Frames, action bars, key bindings and what must be ready at once always start at login. 0 starts everything at login. /fgui perf startup lists the times." },
     autoCompact   = { kind = "check", label = "Summarize old daily records",
                       desc = "When a character's daily history is full, its oldest week is summarized into the weekly archive instead of being dropped, once a day. /fgui data compact undo CONFIRM undoes the last one." },
     readDialog    = { kind = "check", label = "Read talk and quests aloud",
@@ -413,7 +415,7 @@ ns.settingsCategories = {
     } },
     { id = "layout", title = "Layout and profiles", desc = "Move and size panels, profiles, sharing and backups.", sections = {
         { title = "Moving and scale", simple = true, blocks = { { host = "layout" } } },
-        { title = "Profiles", simple = true, rows = { "settingsChanged", "autoCompact" }, blocks = { { host = "profiles" } } },
+        { title = "Profiles", simple = true, rows = { "settingsChanged", "autoCompact", "startupBudget" }, blocks = { { host = "profiles" } } },
     } },
     { id = "tools", title = "Tools", desc = "Windows to open and things to do once.", allOnly = true, sections = {
         { title = "Tools", blocks = { { host = "tools" } } },

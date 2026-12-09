@@ -39493,6 +39493,160 @@ try("14.5 safety: slash commands take accented and non-Latin words (idea 20)", f
     if #bad > 0 then error(table.concat(bad, "\n", 1, math.min(#bad, 8))) end
 end)
 end
+-- (15.0) Self-test for 14.6, live acceptance, problem snapshot and startup budget (ideas 171-174, agent-selftest)
+do
+local function stubs(list)                                       -- env globals set for one test; returns the undo
+    local keep = {}
+    for k, v in pairs(list) do keep[k] = { rawget(env, k) }; env[k] = v end
+    return function() for k, v in pairs(keep) do env[k] = v[1] end end
+end
+try("15.0 selftest: /fgui selftest live reports what the client offers, names and types only (idea 171)", function()
+    local undo = stubs({
+        C_DeathRecap = { HasRecapEvents = function() return true end,
+                         GetRecapEvents = function() return { { sourceName = "Hogger", amount = 1234, spellName = "Smash" } } end },
+        C_PetInfo = { CanPetEatItem = function() return true end, GetPetLoyalty = function() return 3 end },
+        C_AuctionHouse = { GetOwnedAuctions = function() return { { buyoutAmount = 98765, itemKey = { itemID = 2589 }, quantity = 4, status = 0 } } end,
+                           GetItemCommodityStatus = function() return 1 end },
+    })
+    local keepCounts, keepArgs = ns.liveEvents.counts, ns.liveEvents.args
+    local ok, err = pcall(function()
+        local shape = ns.LiveShape({ buyoutAmount = 5, itemKey = { itemID = 3 }, owner = "Bob" })
+        if not (shape:find("buyoutAmount: number", 1, true) and shape:find("itemKey: { itemID: number }", 1, true) and shape:find("owner: string", 1, true)) then error("field names and types: " .. shape) end
+        if shape:find("Bob", 1, true) or shape:find("5", 1, true) then error("a value was shown: " .. shape) end
+        if ns.LiveShape({ __secret = true }) ~= "hidden" then error("a hidden table is only 'hidden'") end
+        if not ns.LiveShape({ { a = 1 }, { a = 2 } }):find("^list of 2") then error("a list: its length and first entry") end
+        if not ns.liveEvents.registered.START_TIMER or not ns.liveEvents.registered.GROUP_JOINED then error("the watched events are registered") end
+        ns.liveEvents.counts, ns.liveEvents.args = {}, {}
+        ns.NoteLiveEvent("START_TIMER", 2, 10, 10)
+        local results = ns.SelfTestLiveRun()
+        if type(results) ~= "table" or #results < 15 then error("the probes ran") end
+        local by = {}
+        for _, r in ipairs(results) do by[r.name] = r end
+        local d = by["C_DeathRecap.GetRecapEvents"]
+        if not (d and d.state == "ok" and d.detail:find("sourceName: string", 1, true)) then error("death recap fields: " .. tostring(d and d.detail)) end
+        local a = by["C_AuctionHouse.GetOwnedAuctions"]
+        if not (a and a.state == "ok" and a.detail:find("buyoutAmount: number", 1, true)) then error("owned auctions fields: " .. tostring(a and a.detail)) end
+        if not (by.START_TIMER and by.START_TIMER.state == "ok" and by.START_TIMER.detail:find("number", 1, true)) then error("START_TIMER seen, with its value types") end
+        if not (by.GROUP_JOINED and by.GROUP_JOINED.state == "wait") then error("an event not seen yet waits") end
+        local all = table.concat(ns.SelfTestLiveLines(results), "\n")
+        local code = ns.SelfTestLiveCode(results)
+        for _, private in ipairs({ "Hogger", "1234", "98765", "Smash" }) do
+            if all:find(private, 1, true) or (code and code:find(private, 1, true)) then error("a value reached the results: " .. private) end
+        end
+        if type(code) ~= "string" or code:sub(1, 5) ~= "FGL1!" then error("a code to copy") end
+        local c = ns.SelfTestLiveCounts(results)
+        if c.ok + c.wait + c.missing ~= #results then error("every probe is counted once") end
+        if type(ns:SelfTestLive()) ~= "table" then error("the list window") end
+        local keepCombat = env.InCombatLockdown
+        env.InCombatLockdown = function() return true end
+        local inFight = ns.SelfTestLiveRun()
+        env.InCombatLockdown = keepCombat
+        if inFight ~= nil then error("never in a fight") end
+    end)
+    ns.liveEvents.counts, ns.liveEvents.args = keepCounts, keepArgs
+    undo()
+    if ns.HideLists then pcall(ns.HideLists, ns) end
+    if not ok then error(err, 0) end
+end)
+try("15.0 selftest: the live acceptance window ticks steps per character, N of M (idea 172)", function()
+    local keep = ns.root.liveAcceptance
+    ns.root.liveAcceptance = nil
+    local undo
+    local ok, err = pcall(function()
+        local items = ns.LIVE_ACCEPTANCE
+        if type(items) ~= "table" or #items < 10 then error("the steps from LIVE_ACCEPTANCE.md") end
+        local seen = {}
+        for _, it in ipairs(items) do
+            if type(it.id) ~= "string" or seen[it.id] or type(it.text) ~= "string" or it.text == "" or type(it.section) ~= "string" then error("each step: a unique id, a section, a text") end
+            seen[it.id] = true
+        end
+        local n, m = ns.LiveAcceptanceProgress(items, ns.LiveAcceptanceTicks(false))
+        if n ~= 0 or m ~= #items then error("none ticked yet") end
+        if ns.LiveAcceptanceToggle(items[1].id) ~= true then error("a click ticks") end
+        if select(2, ns.LiveAcceptanceTitle()) ~= 1 or not ns.LiveAcceptanceTitle():find("1 of " .. #items, 1, true) then error("N of M checked: " .. ns.LiveAcceptanceTitle()) end
+        undo = stubs({ UnitName = function() return "Another" end })
+        if select(2, ns.LiveAcceptanceTitle()) ~= 0 then error("another character has its own ticks") end
+        undo(); undo = nil
+        if ns.LiveAcceptanceToggle(items[1].id) ~= false then error("a second click unticks") end
+        if not ns:ShowLiveAcceptance() then error("the window") end
+    end)
+    if undo then undo() end
+    ns.root.liveAcceptance = keep
+    if ns.HideLists then pcall(ns.HideLists, ns) end
+    if not ok then error(err, 0) end
+end)
+try("15.0 selftest: Report a problem carries the self-test, the probes and the acceptance progress (idea 173)", function()
+    local undo = stubs({ C_DeathRecap = { HasRecapEvents = function() return true end,
+                                          GetRecapEvents = function() return { { sourceName = "Hogger", amount = 4321 } } end } })
+    local ok, err = pcall(function()
+        local found
+        for _, s in ipairs(ns.reportSections) do if s.key == "selftest15" then found = s end end
+        if not found then error("the report section is registered") end
+        local text = table.concat(ns.SelfTestReportLines(), "\n")
+        for _, want in ipairs({ "SELF-TEST (15.0)", "/fgui selftest live:", "FGL1!", "Live acceptance on this character", "Startup:" }) do
+            if not text:find(want, 1, true) then error("the report lacks " .. want) end
+        end
+        if text:find("Hogger", 1, true) or text:find("4321", 1, true) or text:find("Someone", 1, true) then error("no names or values in the report") end
+        ns:LoadOptions()
+        local report = table.concat(ns:ProblemReport(), "\n")
+        if not report:find("SELF-TEST (15.0)", 1, true) then error("Report a problem shows the section") end
+        if report:find("Hogger", 1, true) then error("no other player's name in the report") end
+    end)
+    undo()
+    if ns.HideTextWindow then pcall(ns.HideTextWindow, ns) end
+    if not ok then error(err, 0) end
+end)
+try("15.0 selftest: startup budget: slow features start after the loading screen, never in a fight (idea 174)", function()
+    if ns.defaults.startupBudget ~= 8 then error("the budget is 8 ms as it comes") end
+    local all = function() return true end
+    local mods = { { key = "a" }, { key = "b" }, { key = "c", requires = { "d" } }, { key = "d" }, { key = "e" }, { key = "e" }, { key = "barEngine" }, { key = "f", optional = { "g" } }, { key = "g" } }
+    local costs = { a = { ms = 20 }, b = { ms = 3 }, c = { ms = 20 }, d = { ms = 20 }, e = { ms = 20 }, barEngine = { ms = 50 }, f = { ms = 1 }, g = { ms = 30 } }
+    local plan = ns.StartupPlan(mods, all, costs, 8)
+    local keys = {}
+    for k in pairs(plan) do keys[#keys + 1] = k end
+    table.sort(keys)
+    if table.concat(keys, ",") ~= "a,c" then error("only slow features nobody depends on, with one start, not on the must list: " .. table.concat(keys, ",")) end
+    if next(ns.StartupPlan(mods, all, costs, 0)) then error("0: everything at login") end
+    if ns.StartupPlan(mods, function(k) return k ~= "a" end, costs, 8).a then error("a feature switched off is not planned") end
+    if not ns.StartupPlan({ { key = "b" } }, all, { b = { ms = 7, later = true } }, 8).b then error("once later, it stays later until well under the budget") end
+    if ns.StartupPlan({ { key = "b" } }, all, { b = { ms = 5, later = true } }, 8).b then error("well under the budget, it starts at login again") end
+    if not (ns.StartupMustLogin("barEngine") and ns.StartupMustLogin("unitFrames")) or ns.StartupMustLogin("zzNobody") then error("the must-start-at-login list") end
+    local keepDb, keepLater, keepPending, keepKeys = ns.db.startupBudget, ns.startupLater, ns.startupPending, ns.startupLaterKeys
+    local keepCombat, keepClock = env.InCombatLockdown, rawget(env, "debugprofilestop")
+    local clock = 0
+    env.debugprofilestop = function() clock = clock + 2.5; return clock end
+    local started = 0
+    local ok, err = pcall(function()
+        ns.db.startupBudget = 0
+        if ns.StartupBudget() ~= 0 then error("the setting is read") end
+        ns.db.startupBudget = keepDb
+        ns.db.zzLater15 = true
+        ns.startupLater = { { key = "zzLater15", fn = function() started = started + 1 end, requires = {}, optional = {} } }
+        ns.startupPending, ns.startupLaterKeys = { zzLater15 = true }, {}
+        env.InCombatLockdown = function() return true end
+        if ns:StartupRunLater() ~= false or started ~= 0 then error("not during a fight") end
+        env.InCombatLockdown = function() return false end
+        fireEvent("PLAYER_REGEN_ENABLED")
+        runTimers()
+        if started ~= 1 or not ns.loaded.zzLater15 then error("started once the fight is over") end
+        if ns.startupPending.zzLater15 or not ns.startupLaterKeys.zzLater15 then error("marked as started after login") end
+        local c = ns.root.startupCosts and ns.root.startupCosts.zzLater15
+        if not (type(c) == "table" and type(c.ms) == "number" and c.later == true) then error("its time is kept for the next login") end
+        local rows = ns:ShowStartupTimes()
+        local mine
+        for _, r in ipairs(rows) do if r.key == "zzLater15" then mine = r end end
+        if not (mine and mine.later) then error("/fgui perf startup lists it as after login") end
+        if not ns.StartupReportLine():find("budget 8 ms", 1, true) then error("the report line") end
+    end)
+    env.InCombatLockdown, env.debugprofilestop = keepCombat, keepClock
+    ns.db.startupBudget, ns.db.zzLater15 = keepDb, nil
+    ns.loaded.zzLater15, ns.moduleCost.zzLater15, ns.startupStatus.zzLater15 = nil, nil, nil
+    if ns.root.startupCosts then ns.root.startupCosts.zzLater15 = nil end
+    ns.startupLater, ns.startupPending, ns.startupLaterKeys = keepLater, keepPending, keepKeys
+    if ns.HideLists then pcall(ns.HideLists, ns) end
+    if not ok then error(err, 0) end
+end)
+end
 -- (15.0) selftest tests go above this line
 -- (15.0) route15 tests go above this line
 -- (15.0) econ15 tests go above this line

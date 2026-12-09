@@ -780,6 +780,7 @@ local function Build()
         end
         pcall(O.frame.SetScript, O.frame, "OnGamePadButtonDown", function(_, button)
             if InCombatLockdown and InCombatLockdown() then Pad(false); return end
+            if ns.NotePadButton then pcall(ns.NotePadButton, button) end       -- (15.0) the names this client sends, for /fgui selftest live
             O.PadPress(button)
         end)
         O.frame:HookScript("OnShow", function() Pad(true) end)
