@@ -4642,10 +4642,11 @@ end
 -- what it is made of: a rune corner a star, a crystal corner a diamond, metal and stone a hexagon cut, leaf and
 -- bark a teardrop, wood an oval. ns.GemArt(key) gives the picture and the shape's name.
 local GEM = {
-    heart = { "S_LOVE" }, faire = { "S_DARKMOON" }, pumpkin = { "S_HALLOW" }, snow = { "S_WINTERVEIL" },
+    heart = { "S_LOVE" }, faire = { "S_DARKMOON" }, pumpkin = { "S_HALLOW" }, snow = { "S_WINTERVEIL", "Y_WINTER" },
     stein = { "S_BREWFEST" }, lantern = { "C_LUNAR" }, flame = { "C_MIDSUMMER" },
     tear    = { "AURORA", "OCEAN", "GLACIER", "LAGOON", "STORM", "CORALREEF", "MINTLEAF", "BLOSSOM", "LIME", "MOONWELL", "WINTERSPRING", "RIVERGLADES",
-                "C_COMET", "C_TIDES", "C_AURORA", "C_SPIRIT", "C_GROVE", "C_FELSKY", "C_FELWOOD" },
+                "C_COMET", "C_TIDES", "C_AURORA", "C_SPIRIT", "C_GROVE", "C_FELSKY", "C_FELWOOD",
+                "Y_SPRING", "Y_AUTUMN" },     -- (15.0, idea 120: a leaf for spring and autumn, a snowflake for winter)
     diamond = { "EMERALD", "SAPPHIRE", "RUBY", "TOPAZ", "OBSIDIAN", "CONTRAST",
                 "C_WINTER", "C_EMERALD", "C_CRYSTAL", "C_CONTRAST", "C_NAXX" },
     oval    = { "C_MOON", "C_BLOODMOON", "C_PEARLMOON", "C_OPALINE", "C_ECLIPSE", "C_HYJAL", "C_ASHENVALE" },
