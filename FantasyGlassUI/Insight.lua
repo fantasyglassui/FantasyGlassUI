@@ -77,6 +77,7 @@ local function Callout()
     callout = c
     return c
 end
+ns.TourCallout = Callout                                       -- (15.0: the tour of the main windows, SettingsHelp15.lua)
 -- Point the card at `target` (a frame), or put it in the middle when there is nothing to point at.
 local function PointAt(c, target)
     c:ClearAllPoints()

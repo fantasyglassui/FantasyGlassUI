@@ -102,6 +102,7 @@ ns.defaults = {
     upgradeArrows    = true,        -- upgrade arrows on loot rolls, quest rewards and the game's bags (Upgrades.lua)
     upgradePrompt    = true,        -- loot an upgrade: a notice with a button to put it on (11.17)
     loginLine        = true,        -- the "loaded" line in chat at login
+    dailyTip         = true,        -- (15.0) one tip a day in chat after the login line, with a link to switch it off (SettingsHelp15.lua)
     bossNotes        = true,        -- a note for each boss, opened on target or pull (Raid.lua)
     bossGuide        = true,        -- under the note: the boss's abilities from the dungeon journal (11.17)
     deathRecap       = true,        -- what hit you before you died (Raid.lua)
@@ -3427,7 +3428,10 @@ f:SetScript("OnEvent", function(_, event, name)
                 if ns.StartTour and not ns.db.tourDone and not InCombatLockdown() then ns:StartTour() end
             end)
         elseif not ns.db.role then
-            ns:After(2, function() if ns.ShowSetup then ns:ShowSetup() end end)
+            ns:After(2, function()                              -- (15.0: the three questions first; "Show me more" opens the whole setup)
+                if ns.ShowQuickSetup and ns:ShowQuickSetup() then return end
+                if ns.ShowSetup then ns:ShowSetup() end
+            end)
             if FantasyGlassUIDB then FantasyGlassUIDB.seenVersion = ns.version end          -- a first run gets the setup, not release notes
         else
             ns:After(4, function()
@@ -3748,6 +3752,16 @@ ns.helpLines = {
     { "/fgui chattabs", "make a Loot tab and a Whispers tab" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui want [less, more, calm, light or back]", "settings by goal: less clutter, more information, a calmer screen, lighter on a slow computer" },
+    { "/fgui chartype [main, alt, bank or off]", "this character's kind: each kind shares one profile" },
+    { "/fgui importbars [bartender, dominos, elvui or shadowed]", "place your bars and frames where that add-on had them (while it is still loaded)" },
+    { "/fgui dailytip [on or off]", "a tip now; on or off: the tip at login" },
+    { "/fgui settingcheck", "settings that fight each other" },
+    { "/fgui resetpart [bars, frames, bags or back]", "put only the action bars, unit frames or bags back as they came" },
+    { "/fgui shortcuts", "every key and shortcut the add-on has, and which you have set" },
+    { "/fgui switches", "every switch on and off at a glance, and those waiting for a /reload" },
+    { "/fgui quicksetup", "the setup in three questions" },
+    { "/fgui tour windows", "a walk through the main windows" },
     { "/fgui errors", "this session's errors, the same one from several places on one line with its count" },     -- (14.5)
     { "/fgui revive <feature>", "turn back on a feature that stopped itself after three errors (alone: which have stopped)" },     -- (14.5)
     { "/fgui taint", "the add-on's writes to the game's own tables since login, and its hooks (also /fgui support taint)" },     -- (14.5)
@@ -3893,7 +3907,7 @@ ns.toolCommands = {
     selftest = function() ns:SelfTest() end,
     speak = function(t) if ns:Speak(ns.Trim(t) ~= "" and ns.Trim(t) or ns:Tr("Fantasy Glass UI is speaking.")) then return end
         ns:Print("Nothing was said: %s", tostring(ns.speakState or "spoken alerts are not available")) end,
-    tour = function() ns:StartTour() end,
+    tour = function(t) ns:TourCommand(t) end,                       -- (15.0: /fgui tour windows)
     whatsthis = function() ns:WhatsThis() end,
     level = function() ns:ShowLevelZones() end,
     profcd = function() ns:ShowProfCooldowns() end,
@@ -3924,6 +3938,15 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    want = function(t) ns:WantCommand(t) end,                       -- (15.0) SettingsHelp15.lua: settings by goal
+    chartype = function(t) ns:CharTypeCommand(t) end,               -- (15.0) a profile for main, alt or bank characters
+    importbars = function(t) ns:ImportBarsCommand(t) end,           -- (15.0) layouts from Bartender4, Dominos, ElvUI, Shadowed Unit Frames
+    dailytip = function(t) ns:DailyTipCommand(t) end,               -- (15.0)
+    settingcheck = function() ns:ShowSettingsCheck() end,           -- (15.0) settings that fight each other
+    resetpart = function(t) ns:ResetPartCommand(t) end,             -- (15.0) only bars, frames or bags
+    shortcuts = function() ns:ShowShortcuts() end,                  -- (15.0) every key in one window
+    switches = function() ns:ShowSwitchSummary() end,               -- (15.0) what is on and off at a glance
+    quicksetup = function() ns:ShowQuickSetup() end,                -- (15.0) the setup in three questions
     errors = function() ns:ShowErrorGroups() end,                   -- (14.5) SafetyNet.lua
     revive = function(t) ns:ReviveCommand(t) end,                   -- (14.5)
     taint = function() ns:ShowGameWrites() end,                     -- (14.5) TaintLedger.lua

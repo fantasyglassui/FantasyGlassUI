@@ -190,6 +190,7 @@ Goals14Class.lua
 CollectPlanner.lua
 Briefing.lua
 SelfTest.lua
+SettingsHelp15.lua
 
 NextRuntime.lua
 IntegrationData.lua
