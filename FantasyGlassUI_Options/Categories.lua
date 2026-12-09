@@ -374,6 +374,7 @@ ns.settingsNest = {
     starcutCalmFights = "starcutMotion", starcutMotionSpeed = "starcutMotion",
     themeNightFrom = "themeRules", themeNightTo = "themeRules", themeDayMood = "themeRules",
     bubbleClassName = "bubbleNames", windowKeysSay = "windowKeys",
+    whisperKeep = "whisperWindow",     -- (15.0: here, not in the feature needs, since the whisper window starts off)
 }
 ns.settingsDimBy = {
     starcutMotion = "!reduceMotion", themeMotion = "!reduceMotion", bubbleMotion = "!reduceMotion",

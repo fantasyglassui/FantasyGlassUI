@@ -505,7 +505,8 @@ local function CalendarGuildEvents(days)
     if type(C) ~= "table" or not (C.GetNumDayEvents and C.GetDayEvent) then return nil end
     local out = {}
     local today = C_DateAndTime and C_DateAndTime.GetCurrentCalendarTime and C_DateAndTime.GetCurrentCalendarTime()
-    local d0 = type(today) == "table" and Num(today.monthDay) or tonumber(date("%d"))
+    local d0 = (type(today) == "table" and Num(today.monthDay)) or (type(date) == "function" and tonumber(date("%d"))) or nil
+    if not Num(d0) then return nil end          -- (15.0: no day of the month to count from: no calendar to read)
     local lengths = {}
     for m = 0, 2 do
         lengths[m] = 31
