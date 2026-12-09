@@ -39501,6 +39501,76 @@ end
 -- (15.0) look15 tests go above this line
 -- (15.0) access15 tests go above this line
 -- (15.0) web15 tests go above this line
+try("15.0 seca: levelling ideas A2-A20 (clean-up, forecast, week, replay, group quests, bags, small quests, grind, zones, flights, leads, hearth, checkpoints)", function()
+    if not ns:LoadPlanner(true) then error("the planner's folder loads") end
+    local saved = { minXP = rawget(ns.db, "plannerMinXP"), rec = ns.PlannerCharRecord, zoneAt = ns.PlannerZoneAt, mapName = ns.PlannerMapName, pos = ns.PlannerWorldPos }
+    local ok, err = pcall(function()
+        -- the day book (main add-on)
+        local days = {}
+        ns.PlannerDaysAdd(days, 20261209, 12, 3600, 30000, 1)
+        ns.PlannerDaysAdd(days, 20261208, 40, 1800, 6000, 0)
+        ns.PlannerDaysAdd(days, 20261201, 40, 3600, 10000, 0)
+        if days[20261209].z[12][2] ~= 30000 then error("by zone") end
+        local a, l = ns.PlannerDaysXPDelta({ level = 5, xp = 2500, max = 2800 }, { level = 6, xp = 100 })
+        if a ~= 400 or l ~= 1 then error("over a level-up: " .. tostring(a)) end
+        if not ns.PlannerTrailWants(nil, 1, 1, 1, 0) or ns.PlannerTrailWants({ 1, 1, 1, 0 }, 1, 1.1, 1, 30) or not ns.PlannerTrailWants({ 1, 1, 1, 0 }, 1, 1.1, 1, 400) then error("trail points") end
+        -- A3 forecast, A19 week, A11 savings
+        local xph, from = ns.PlannerPaceXPH(days, nil, 20261209)
+        if from ~= "week" or math.abs(xph - 36000 * 3600 / 5400) > 1 then error("this week's pace: " .. tostring(xph)) end
+        if ns.PlannerPaceXPH({}, { [10] = { xph = 1000 }, [11] = { xph = 3000 }, [12] = { xph = 9, partial = true } }, 20261209) ~= 2000 then error("recent whole levels") end
+        if ns.PlannerXPToLevel(1, 100, 400, 3) ~= 1200 then error("experience to a level") end
+        local wk = ns.PlannerWeekSummary(days, 20261209)
+        if wk.lv ~= 1 or wk.zones[1].map ~= 12 or wk.last.s ~= 3600 then error("the week") end
+        if #ns.PlannerWeekLines(wk) < 4 then error("the week's lines") end
+        if ns.PlannerSavingsETA(10000, 5000, 3600) ~= 7200 or ns.PlannerSavingsETA(10000, -5, 3600) ~= nil then error("savings") end
+        -- A6 replay: fifteen minutes standing with no experience is time lost; a long gap is time away
+        local r = ns.PlannerReplay({ { 1, 10, 10, 0, 0 }, { 1, 11, 10, 300, 0 }, { 1, 11, 10, 600, 0 }, { 1, 11, 10, 900, 0 }, { 1, 20, 20, 1000, 500 }, { 2, 5, 5, 5000, 500 } })
+        if #r.stalls ~= 1 or r.stalls[1].s ~= 900 or r.s ~= 1000 then error("the replay") end
+        -- A2 clean-up
+        local out = ns.PlannerCleanupRank({ { id = 1, name = "a", level = 10, xp = 100, seconds = 60 }, { id = 2, name = "b", level = 20, xp = 1000, seconds = 60 },
+            { id = 3, name = "c", level = 20, xp = 1000, seconds = 60, far = true }, { id = 4, name = "d", level = 20, xp = 900, seconds = 60 },
+            { id = 5, name = "e", level = 20, xp = 20, seconds = 60 }, { id = 6, name = "f", level = 5, xp = 1, planned = true } }, 20)
+        if #out ~= 3 or out[1].reason ~= "gray" or out[2].reason ~= "far away" or out[3].reason ~= "poor experience a minute" then error("the clean-up") end
+        -- A8 group size, A10 bags before the next hub, A16 small quests
+        if ns.PlannerGroupSize({ elite = true, level = 22 }, 20) ~= 3 or ns.PlannerGroupSize({ elite = true }, 20, 4) ~= 4 or ns.PlannerGroupSize({ level = 20 }, 20) ~= nil then error("group size") end
+        ns.PlannerMapName = function(m) return "Map" .. tostring(m) end
+        local steps = { { kind = "do", hub = 1 }, { kind = "accept", hub = 2, items = 3, map = 7 }, { kind = "accept", hub = 2, items = 2 }, { kind = "do", hub = 3, items = 9 } }
+        local line = ns.PlannerHubBagLine(steps, 1, 2)
+        if not (line and line:find("Free 3 bag slots before Map7", 1, true)) or ns.PlannerHubBagLine(steps, 1, 5) ~= nil then error("the bag line: " .. tostring(line)) end
+        if not ns.PlannerMinXPDrops({ id = 1, xp = 50, pre = {}, preAny = {} }, 1000, 6) or ns.PlannerMinXPDrops({ id = 1, xp = 50, nextQuest = 2 }, 1000, 6)
+            or ns.PlannerMinXPDrops({ id = 1, xp = 50 }, 1000, 0) then error("small quests") end
+        -- A9 escort tip with where you failed
+        local rec = {}
+        ns.PlannerCharRecord = function() return rec end
+        ns.PlannerEscortFailed(219, 5, 40.5, 50)
+        local tip = ns.PlannerEscortTip(219, rec.escortFails)
+        if not (tip and tip:find("near Map5 (40, 50)", 1, true)) then error("the escort tip: " .. tostring(tip)) end
+        -- A4, A7, A13, A15, A5
+        if not ns.PlannerGrindNote(20, 60):find("Plenty", 1, true) or not ns.PlannerGrindNote(3, 60):find("Only 3", 1, true) then error("respawn note") end
+        local c = ns.PlannerZoneCount({ { done = true }, { open = true, level = 20 }, { open = true, level = 30 }, { repeatable = true, done = true } }, 20)
+        if c.done ~= 1 or c.left ~= 2 or c.worth ~= 1 or c.total ~= 3 then error("zone count") end
+        ns.PlannerWorldPos = function(_, x, y) return 1, (tonumber(x) or 0) * 10, (tonumber(y) or 0) * 10 end
+        local fl = ns.PlannerFlightsOnRoute({ { node = 1, map = 1, x = 50, y = 50 }, { node = 2, map = 1, x = 99, y = 99 }, { node = 3, map = 1, x = 50, y = 51, known = true } }, { { map = 1, x = 51, y = 50 } }, 1)
+        if #fl ~= 1 or fl[1].node ~= 1 then error("flights on the route") end
+        ns.PlannerZoneAt = function(m) return m end
+        if ns.PlannerNextZone({ { map = 1, x = 1, y = 1 }, { map = 2, x = 1, y = 1 } }, 1, 1) ~= 2 then error("the next zone") end
+        if not ns.PlannerLeadsInto({ starts = { { map = 1 } }, ends = { { map = 2 } } }, 1, 2, function(s) return s.map end) then error("a lead") end
+        local cen = ns.PlannerRouteCentre({ { quest = 1, map = 1, x = 10, y = 10 }, { quest = 2, map = 2, x = 10, y = 10 }, { quest = 3, map = 2, x = 20, y = 20 } }, 1)
+        if not cen or cen.zone ~= 2 then error("where the route goes") end
+        local adv = ns.PlannerHearthAdvice(cen, { { map = 2, x = 15, y = 15, name = "Inn" }, { map = 2, x = 90, y = 90 } }, { map = 2, x = 15, y = 15 })
+        if not (adv and adv.inn.name == "Inn" and adv.already) then error("the hearthstone advice") end
+        -- A17
+        if ns.PlannerClassSafety("WARRIOR") <= ns.PlannerClassSafety("WARLOCK") then error("class safety") end
+        -- the pages open
+        for _, w in ipairs({ "forecast", "week", "replay", "flights", "cleanup", "groups", "grind", "hearth", "zones", "leads" }) do
+            if not ns:GuideCommand(w) then error("/fgui guide " .. w) end
+        end
+    end)
+    ns.db.plannerMinXP = saved.minXP
+    ns.PlannerCharRecord, ns.PlannerZoneAt, ns.PlannerMapName, ns.PlannerWorldPos = saved.rec, saved.zoneAt, saved.mapName, saved.pos
+    if ns.HideLists then pcall(ns.HideLists, ns) end
+    if not ok then error(err, 0) end
+end)
 -- (15.0) seca tests go above this line
 -- (15.0) secb tests go above this line
 -- (15.0) secc tests go above this line
