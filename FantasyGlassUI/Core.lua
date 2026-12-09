@@ -239,6 +239,7 @@ ns.defaults = {
     plannerProfession = true,       -- a stop at the trainer of a profession that has reached its cap
     plannerCraft     = true,        -- (14.5) a step in town to craft a recipe that still gives skill, when you carry what it takes
     plannerDanger    = true,        -- (14.5) elites, strong monsters, deaths and contested zones on the route are marked on the panel
+    plannerMinXP     = 0,           -- (15.0) side quests under this share of a level (percent) are left out of the route; 0 is off
     plannerMail      = true,        -- a stop at a mailbox when mail is waiting and it is close
     plannerExplore   = true,        -- unexplored spots close to the route
     plannerGather    = true,        -- herbs and ore you have gathered before, close to the route (and a note to skin kills)
@@ -3679,6 +3680,17 @@ ns.helpLines = {
     { "/fgui guide keys", "the guide panel's menu, to use with the keyboard" },
     { "/fgui guide rested", "your rested experience: how much you have, how much you will have when you come back, and the nearest inn" },
     { "/fgui guide today", "which character today: each one's rest, lockouts and next step, and which has the most to gain" },
+    { "/fgui guide cleanup", "quest log clean-up: the quests worth abandoning, and why" },   -- (15.0)
+    { "/fgui guide forecast [level]", "when you reach the next levels at your pace; with a level, the panel says it as you play (off to stop)" },
+    { "/fgui guide week", "this week's levelling: levels, hours, experience and the best zones" },
+    { "/fgui guide replay [today]", "yesterday's path and where time was lost, and on the world map" },
+    { "/fgui guide grind", "the best grind spots for your level, with experience an hour" },
+    { "/fgui guide groups", "elite and group quests near your level, with how many players each needs" },
+    { "/fgui guide zones", "zone completion: quests done, left and worth doing in each zone" },
+    { "/fgui guide flights", "flight points you have not learned that your route passes" },
+    { "/fgui guide leads", "quests here that lead into the zone your route goes to next" },
+    { "/fgui guide hearth", "where to set your hearthstone for tomorrow's route" },
+    { "/fgui guide checkpoint [back|clear]", "save the point you are at on the route, and go back to it after a detour" },
     { "/fgui guide gold", "ways to make gold: ideas for this character, each with Go, which plans the trip (or its own minimap button, or Ctrl-click the options button)" },
     { "Groups and raids" },
     { "/fgui ready", "who in your group is missing food, a flask or a class buff" },

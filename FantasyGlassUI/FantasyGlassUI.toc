@@ -84,6 +84,7 @@ GuideAuthoring.lua
 Folders.lua
 PlannerTravel.lua
 PlannerRecorders.lua
+PlannerDays15.lua
 PlannerLearn.lua
 PlannerKills.lua
 RestedRecords.lua
