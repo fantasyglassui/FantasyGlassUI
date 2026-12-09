@@ -47,7 +47,7 @@ ns:NewModule("launcher", function()
         -- Where it sits: a spot measured from the minimap's bottom-left corner, kept on or just
         -- outside the minimap so it can't be dragged away and lost.
         local function Place(x, y)
-            local w, h = host:GetWidth(), host:GetHeight()
+            local w, h = ns.SafeWidth(host), ns.SafeHeight(host)     -- (15.0) safe readers: the size can be hidden in a fight
             if type(w) ~= "number" or w <= 0 then w = 180 end
             if type(h) ~= "number" or h <= 0 then h = w end
             x = math.max(-8, math.min(w + 8, tonumber(x) or 0))
