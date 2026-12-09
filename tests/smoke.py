@@ -39597,7 +39597,7 @@ try("15.0 selftest: Report a problem carries the self-test, the probes and the a
     if not ok then error(err, 0) end
 end)
 try("15.0 selftest: startup budget: slow features start after the loading screen, never in a fight (idea 174)", function()
-    if ns.defaults.startupBudget ~= 8 then error("the budget is 8 ms as it comes") end
+    if ns.defaults.startupBudget ~= 0 then error("the budget is off (0) as it comes, until it has been checked in the game") end
     local all = function() return true end
     local mods = { { key = "a" }, { key = "b" }, { key = "c", requires = { "d" } }, { key = "d" }, { key = "e" }, { key = "e" }, { key = "barEngine" }, { key = "f", optional = { "g" } }, { key = "g" } }
     local costs = { a = { ms = 20 }, b = { ms = 3 }, c = { ms = 20 }, d = { ms = 20 }, e = { ms = 20 }, barEngine = { ms = 50 }, f = { ms = 1 }, g = { ms = 30 } }
