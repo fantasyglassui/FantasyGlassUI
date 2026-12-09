@@ -223,9 +223,9 @@ def test_readme_current():
 
 def test_harness():
     if os.environ.get("FGUI_SHARDS"):   # (15.0, idea 176) FGUI_SHARDS=3: each pass in three parts, side by side (tests/smoke_shards.py)
-        out = run("smoke_shards.py", ROOT, 4200)
+        out = run("smoke_shards.py", ROOT, 6000)
     else:
-        out = run("smoke.py", os.path.join(ROOT, "FantasyGlassUI"), 4200)   # (14.6: a full run is ~45 min now; 70 leaves room on slower machines)
+        out = run("smoke.py", os.path.join(ROOT, "FantasyGlassUI"), 6000)   # (15.0: a full run is ~50 min now; 100 leaves room on slower machines)
     lines = out.splitlines()
     assert any(l.startswith("syntax: all") for l in lines), "a file does not load:\n" + out[-3000:]
     errors = [l for l in lines if l.startswith("errors:")]
@@ -234,13 +234,13 @@ def test_harness():
 
 
 def test_hidden_values():
-    out = run("secretaudit.py", ROOT, 3600)   # (14.0: the larger test set)
+    out = run("secretaudit.py", ROOT, 6000)   # (15.0: over 50 min with the 15.0 features)
     first = out.splitlines()[0] if out else ""
     assert "; 0 lines compared a hidden value" in first, out[-4000:]
 
 
 def test_combat_locks():
-    out = run("lockaudit.py", ROOT, 4200)   # (14.6: the larger test set)
+    out = run("lockaudit.py", ROOT, 6000)   # (15.0: the larger test set)
     blocked = [l for l in out.splitlines() if re.match(r"^ +[0-9]+  [A-Za-z_/]+\.lua:[0-9]+", l)]
     assert re.search(r"events the add-on listens for: \d+; handlers replayed in combat: [1-9]\d*", out), "combat audit did not complete:\n" + out[-3000:]
     assert not blocked, "the add-on would be blocked here:\n" + "\n".join(blocked)

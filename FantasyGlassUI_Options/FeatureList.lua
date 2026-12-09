@@ -997,7 +997,6 @@ local NEEDS = {
     bagSecMats = "bagWindow", bagSecConsumables = "bagWindow", bagSecRecipes = "bagWindow",
     bagBindMarks = "bagWindow", bagSoulboundMark = "bagWindow", bagPlacePerChar = "bagWindow",      -- (14.5)
     bagQualityTint = "bagWindow",      -- (15.0)
-    whisperKeep = "whisperWindow",     -- (15.0)
     powerTicks = "unitFrames", comboPlanner = "unitFrames",     -- (15.0) they draw on our own unit frames
 }
 ns.featureNeeds = NEEDS
