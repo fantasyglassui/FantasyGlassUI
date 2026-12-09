@@ -73,7 +73,7 @@ ns.FOLDERS = {
         "PlannerGroup.lua", "PlannerDuo.lua", "PlannerCode.lua", "PlannerIntro.lua", "PlannerWindow.lua", "PlannerGo.lua",
         "PlannerRoute2.lua",
         "Planner14_5Danger.lua", "Planner14_5Rested.lua", "Planner14_5Craft.lua", "Planner14_5Chain.lua",
-        "Planner15Log.lua", "Planner15Dungeons.lua",   -- (15.0)
+        "Planner15DungeonQuests.lua", "Planner15Log.lua", "Planner15Dungeons.lua",   -- (15.0)
         "Planner15LvLog.lua", "Planner15LvPace.lua", "Planner15LvWorld.lua",                       -- (15.0: levelling)
     },
         broken = "The planner could not start: /fgui check lists why.",

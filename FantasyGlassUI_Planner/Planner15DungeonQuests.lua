@@ -149,3 +149,5 @@ function ns:DungeonQuests15(text)
     if queued then ns:Print("Gathering the quests for %s...", d.name) end
     return true
 end
+
+ns.FolderFileDone("planner", "Planner15DungeonQuests.lua")
