@@ -39548,6 +39548,29 @@ try("15.0 (46, 47): price history back to 30 days in the tooltip; market alerts 
     ns.root.goldFavorites, ns.root.goldFavAlerts, ns.PriceEntry, ns.GetItemInfo, ns.Today = keep.favs, keep.alerts, keep.entry, keep.info, keep.today
     if not ok then error(err, 0) end
 end)
+try("15.0 (48): posting presets: how many and how long, saved per item and used by the posting helper's plan", function()
+    local keep = ns.root.goldPostPresets
+    local ok, err = pcall(function()
+        ns.root.goldPostPresets = nil
+        if ns.GoldPostPresetSave(2589, 0, 2) or ns.GoldPostPresetSave(2589, 5, 9) or ns.GoldPostPresetSave(nil, 5, 2) then error("bad presets are not kept") end
+        if not ns.GoldPostPresetSave(2589, 5, 1) or ns.GoldPostPreset(2589).qty ~= 5 then error("saved") end
+        local o = { entry = { price = 120, day = 20261209, listed = 40, listedDay = 20261209 }, today = 20261209, vendor = 1, have = 12 }
+        local plain = ns.GoldPostPlan(o)
+        o.preset = ns.GoldPostPreset(2589)
+        local plan = ns.GoldPostPlan(o)
+        if not plan.preset or plan.quantity ~= 5 or plan.keep ~= 7 or plan.duration ~= 1 or plan.hours ~= 12 then error("the preset is used: " .. tostring(plan.quantity) .. " " .. tostring(plan.duration)) end
+        if plain.preset or plain.quantity ~= 12 then error("no preset: as before") end
+        o.have = 3
+        if ns.GoldPostPlan(o).quantity ~= 3 then error("never more than you carry") end
+        ns:ShowPostPresets()
+        ns.GoldPostPresetSave(2589, nil)
+        if ns.root.goldPostPresets ~= nil then error("taken off") end
+        ns:ShowPostPresets()
+        ns:ListWindow("PostPresets"):Hide()
+    end)
+    ns.root.goldPostPresets = keep
+    if not ok then error(err, 0) end
+end)
 -- (15.0) secc tests go above this line
 -- (15.0) secd tests go above this line
 -- (15.0) sece tests go above this line

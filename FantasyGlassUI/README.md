@@ -181,6 +181,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui craftqueue [add [n]|clear]` | The crafting queue, with the materials still to buy for all of it from their cheapest source; add puts the selected recipe in |
 | `/fgui altsell` | What each of your other characters holds that is worth selling at the auction house |
 | `/fgui nodevalues` | Gathering by zone: an hour's worth where measured, and what each kind of node gives you |
+| `/fgui postpresets` | Your posting presets: how many and how long you post each item, saved with Save as preset on the posting helper |
 | `/fgui disenchant` | What in your bags is worth more disenchanted than sold, with an enchanter on the account |
 | `/fgui goldweek [gold|off]` | A weekly gold goal, its progress on a gem under the minimap; alone: how far this week |
 | `/fgui repair` | What repairs cost now and after one more dungeon run, from what you have paid and your runs |

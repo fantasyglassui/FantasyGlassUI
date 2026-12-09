@@ -7,5 +7,16 @@
   "Market alert: after each Scan prices, a line when %s is listed at %s or less.": {},
   "Under your price: %s at %s (yours: %s).": {},
   "And %d more under your price: /fgui goldfav lists them.": {},
-  "a market alert: after each Scan prices, a line when that favorite is listed at your price (5g 20s) or less; off ends it": {}
+  "a market alert: after each Scan prices, a line when that favorite is listed at your price (5g 20s) or less; off ends it": {},
+  "Your preset: %d at a time, %d hours.": {},
+  "%d at a time, %d hours": {},
+  "Right-click to take it off.": {},
+  "No presets yet: put an item on the auction house's sell page, set how many and how long, and press Save as preset on the posting helper.": {},
+  "Posting presets": {},
+  "Used by the posting helper beside the sell page. You still set them on the game's page.": {},
+  "Save as preset": {},
+  "Preset saved: %d at a time, %d hours. /fgui postpresets lists them.": {},
+  "The sell page's quantity and duration could not be read.": {},
+  "Keep how many and how long the sell page holds now as this item's preset. The posting helper suggests them next time.": {},
+  "your posting presets: how many and how long you post each item, saved from the posting helper": {}
 }
