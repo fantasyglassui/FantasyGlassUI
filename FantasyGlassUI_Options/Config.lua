@@ -715,7 +715,7 @@ local function Build()
         return list
     end
     function O.KeyPress(key)
-        if not (ns.db and ns.db.keyNav) then return false end
+        if not (ns.db and ns.KeysOn("keyNav")) then return false end      -- (15.0: or screen reader mode)
         local page = O.sections
         local onPage = O.current and not O.current.home
         local shift = IsShiftKeyDown and IsShiftKeyDown()
@@ -768,14 +768,14 @@ local function Build()
     O.PAD_KEYS = { PADDUP = "UP", PADDDOWN = "DOWN", PADDLEFT = "LEFT", PADDRIGHT = "RIGHT", PAD1 = "ENTER",
                    PADRSHOULDER = "PAGEDOWN", PADLSHOULDER = "PAGEUP" }
     function O.PadPress(button)
-        if not (ns.db and ns.db.keyNav) then return false end
+        if not (ns.db and ns.KeysOn("keyNav")) then return false end
         if button == "PAD2" then O.frame:Hide(); return true end
         local key = O.PAD_KEYS[button]
         return key and O.KeyPress(key) or false
     end
     if O.frame.EnableGamePadButton then
         local function Pad(on)
-            on = on and ns.db and ns.db.keyNav and not (InCombatLockdown and InCombatLockdown()) and O.frame:IsShown()
+            on = on and ns.db and ns.KeysOn("keyNav") and not (InCombatLockdown and InCombatLockdown()) and O.frame:IsShown()
             pcall(O.frame.EnableGamePadButton, O.frame, on and true or false)
         end
         pcall(O.frame.SetScript, O.frame, "OnGamePadButtonDown", function(_, button)

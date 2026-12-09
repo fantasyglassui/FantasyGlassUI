@@ -35,12 +35,12 @@ ns.STARTUP_AT_LOGIN_FOUND = {
     mirrorBars = true, mountButtons = true, moveWindows = true, nameplates = true, openAll = true, playerCast = true,
     pullCheck = true, questLog = true, questSounds = true, questTracker = true, quickKeys = true, raidFrames = true,
     raidGraphics = true, raidTools = true, rareMemory = true, readyReport = true, reagentWatch = true,
-    repairForecast = true, roleHUD = true, rollTracker = true, runLog = true, sellPlan = true, setOnFrame = true,
-    skillUps = true, skipCinematics = true, smallMap = true, specButtons = true, storage = true, swingTimer = true,
-    talkingHeadHide = true, talkingHeadMove = true, threatMeter = true, toasts = true, totemBar = true, totems = true,
-    trainAll = true, travelBar = true, unitFrames = true, upgradeArrows = true, upgradePrompt = true,
-    vendorStack = true, vendorSummary = true, versionNotice = true, weeklyRecap = true, whisperWindow = true,
-    windows = true, xpBar = true,
+    repairForecast = true, roleHUD = true, rollTracker = true, rotationHelper = true, runLog = true, sellPlan = true,
+    setOnFrame = true, skillUps = true, skipCinematics = true, smallMap = true, specButtons = true, storage = true,
+    swingTimer = true, talkingHeadHide = true, talkingHeadMove = true, threatMeter = true, toasts = true,
+    totemBar = true, totems = true, trainAll = true, travelBar = true, unitFrames = true, upgradeArrows = true,
+    upgradePrompt = true, vendorStack = true, vendorSummary = true, versionNotice = true, weeklyRecap = true,
+    whisperWindow = true, windows = true, xpBar = true,
 }
 -- END generated
 
