@@ -39494,6 +39494,213 @@ try("14.5 safety: slash commands take accented and non-Latin words (idea 20)", f
 end)
 end
 -- (15.0) selftest tests go above this line
+-- (15.0) route15: begin
+try("15.0 route15: route from any level, your quest log first", function()
+    if not ns:LoadPlanner(true) then error("the planner's folder loads") end
+    local saved = { map = env.C_Map, vec = rawget(env, "CreateVector2D"), travel = ns.PlannerTravel, questDone = ns.PlannerQuestDone,
+                    fromLog = rawget(ns.db, "plannerFromLog"), dungeons = rawget(ns.db, "plannerDungeons"), group = rawget(ns.db, "plannerGroup") }
+    local ok, err = pcall(function()
+        if ns.defaults.plannerFromLog ~= false then error("off by default: the plan as before") end
+        local cm = {}
+        for k, v in pairs(saved.map) do cm[k] = v end
+        cm.GetWorldPosFromMapPos = function(map, v) if map == 1 then return 0, { x = v.x * 1000, y = v.y * 1000 } end end
+        cm.GetMapInfo = function(map) return { name = map == 1 and "Elwynn" or "Somewhere", mapID = map } end
+        env.C_Map = cm
+        env.CreateVector2D = function(x, y) return { x = x, y = y } end
+        if ns.PlannerPosReset then ns.PlannerPosReset() end
+        ns.PlannerTravel = function(from, to)
+            if type(from) ~= "table" or type(to) ~= "table" then return 0, {} end
+            local secs = from.map == to.map and math.sqrt((from.x - to.x) ^ 2 + (from.y - to.y) ^ 2) * 10 or 300
+            return secs, { { kind = "run", to = to, seconds = secs } }
+        end
+        ns.PlannerQuestDone = function() return false end
+        ns.db.plannerGroup, ns.db.plannerDungeons = "solo", false
+        local function rec(id, x, y, xp)
+            return { id = id, name = "Quest " .. id, level = 10, minLevel = 1, xp = xp or 300,
+                starts = { { map = 1, x = x, y = y } }, ends = { { map = 1, x = x, y = y } },
+                objectives = { { kind = "kill", count = 4, countKnown = true, mobLevel = 10, spots = { { map = 1, x = x + 1, y = y + 1 } } } },
+                pre = {}, preAny = {}, exclusive = {}, elite = false, group = false, dungeon = false, repeatable = false, doable = true }
+        end
+        local recs = { [1501] = rec(1501, 30, 40), [1502] = rec(1502, 31, 40), [1503] = rec(1503, 30, 41),
+                       [1511] = rec(1511, 70, 40, 100), [1512] = rec(1512, 71, 40, 100) }
+        local logged = { [1511] = true }
+        local source = { kind = "questie", ids = function() return { 1501, 1502, 1503, 1511, 1512 } end, quest = function(id) return recs[id] end,
+            inns = function() return {} end, places = function() return {} end }
+        local function context()
+            return { source = source, level = 11, group = "solo", inGroup = false, speed = 7, faction = "Alliance",
+                done = function() return false end, onQuest = function(id) return logged[id] == true end, logCount = 1,
+                here = { map = 1, x = 30, y = 40 }, crossings = {}, learnFlights = false, flights = {}, pace = 1, flightTime = function() return nil end }
+        end
+        local function firstQuest(g)
+            for _, s in ipairs(g.steps) do if type(s.quest) == "number" then return s.quest end end
+        end
+        local hook
+        for _, h in ipairs(ns.PlannerHookList("context")) do if h.key == "fromLog15" then hook = h.fn end end
+        if not hook then error("the context hook is there") end
+        -- off: the best experience near you first (the hub you stand at)
+        ns.db.plannerFromLog = false
+        local ctx = context(); hook(ctx)
+        if ctx.fromLog then error("off: no log choice in the plan") end
+        local g, summary = ns.PlannerRoute(ctx)
+        local q = firstQuest(g)
+        if not (q and q >= 1501 and q <= 1503) then error("off: the near hub first, got " .. tostring(q)) end
+        if summary.fromLog ~= nil then error("off: no log count") end
+        -- on: the hub holding the quest in your log first, then the rest
+        ns.db.plannerFromLog = true
+        ctx = context(); hook(ctx)
+        if not (ctx.fromLog and ctx.fromLogBase == 2 and ctx.horizon == 3) then error("on: one more round for the log: " .. tostring(ctx.horizon)) end
+        g, summary = ns.PlannerRoute(ctx)
+        q = firstQuest(g)
+        if not (q == 1511 or q == 1512) then error("on: the log's hub first, got " .. tostring(q)) end
+        local sawNear = false
+        for _, s in ipairs(g.steps) do if s.quest == 1501 then sawNear = true end end
+        if not sawNear then error("on: the near hub still follows") end
+        if not (type(summary.fromLog) == "table" and summary.fromLog.taken == 1 and summary.fromLog.total == 1) then error("the log count") end
+        if ns.PlannerFromLogLine(summary) ~= "From your quest log: 1 of 1 quests in this route" then error("the line: " .. tostring(ns.PlannerFromLogLine(summary))) end
+        -- an empty log: the plan as before
+        logged = {}
+        ctx = context(); ctx.logCount = 0; hook(ctx)
+        if ctx.fromLogBase ~= nil or ctx.horizon ~= nil then error("an empty log changes no rounds") end
+        -- the start line
+        local t = ns.PlannerStartText(23, "Westfall", 12, false)
+        if t ~= "Plans from where you are: level 23 in Westfall, with 12 quests in your log" then error("the start line: " .. tostring(t)) end
+        t = ns.PlannerStartText(23, nil, 1, true)
+        if t ~= "Plans from where you are: level 23, your 1 quest in the log first" then error("the start line, log first: " .. tostring(t)) end
+        if ns.PlannerStartText(nil, "Westfall", 3) ~= nil then error("no level: no line") end
+        -- the window: the choice and the dungeons button
+        local P = ns:PlannerOpen() and ns.plannerWindow.T
+        if not (P and P.fromLogButton and P.dungeonFinderButton) then error("the window's rows") end
+        local f = P.fromLogButton:GetScript("OnClick")
+        if type(f) ~= "function" then for _, h in ipairs(handlers) do if h.self == P.fromLogButton and h.name == "OnClick" then f = h.fn end end end
+        ns.db.plannerFromLog = false
+        f(P.fromLogButton)
+        if ns.db.plannerFromLog ~= true then error("the choice turns it on") end
+        f(P.fromLogButton)
+        if ns.db.plannerFromLog ~= false then error("and off") end
+        ns.plannerWindow:Hide()
+    end)
+    if ns.PlannerStop then ns:PlannerStop() end
+    env.C_Map = saved.map; rawset(env, "CreateVector2D", saved.vec)
+    ns.PlannerTravel, ns.PlannerQuestDone = saved.travel, saved.questDone
+    ns.db.plannerFromLog, ns.db.plannerDungeons, ns.db.plannerGroup = saved.fromLog, saved.dungeons, saved.group
+    if ns.PlannerPosReset then ns.PlannerPosReset() end
+    if not ok then error(err, 0) end
+end)
+try("15.0 route15: dungeons for my level, and one put in the route", function()
+    if not ns:LoadPlanner(true) then error("the planner's folder loads") end
+    local saved = { map = env.C_Map, vec = rawget(env, "CreateVector2D"), travel = ns.PlannerTravel, questDone = ns.PlannerQuestDone,
+                    dungeons = rawget(ns.db, "plannerDungeons"), group = rawget(ns.db, "plannerGroup"), fromLog = rawget(ns.db, "plannerFromLog"),
+                    planner = ns.root.planner, members = rawget(env, "GetNumGroupMembers") }
+    local ok, err = pcall(function()
+        ns.root.planner = {}
+        local cm = {}
+        for k, v in pairs(saved.map) do cm[k] = v end
+        cm.GetWorldPosFromMapPos = function(map, v) if map == 1436 then return 0, { x = v.x * 1000, y = v.y * 1000 } end end
+        cm.GetMapInfo = function(map) return { name = ({ [1436] = "Westfall" })[map] or "Somewhere", mapID = map } end
+        env.C_Map = cm
+        env.CreateVector2D = function(x, y) return { x = x, y = y } end
+        env.GetNumGroupMembers = function() return 0 end
+        if ns.PlannerPosReset then ns.PlannerPosReset() end
+        ns.PlannerTravel = function(from, to)
+            if type(from) ~= "table" or type(to) ~= "table" then return 0, {} end
+            local secs = from.map == to.map and math.sqrt((from.x - to.x) ^ 2 + (from.y - to.y) ^ 2) * 10 or 300
+            return secs, { { kind = "run", to = to, seconds = secs } }
+        end
+        ns.PlannerQuestDone = function() return false end
+        ns.db.plannerDungeons, ns.db.plannerGroup, ns.db.plannerFromLog = nil, "solo", false
+        if ns.PlannerDungeonSessionReset then ns.PlannerDungeonSessionReset() end
+        -- the pure helpers
+        local dm = { name = "The Deadmines", minLevel = 17, maxLevel = 24, map = 1436, x = 43, y = 72, zone = 1581, instance = 36, bosses = 6 }
+        if ns.PlannerDungeonFit(dm, 20) ~= "now" or ns.PlannerDungeonFit(dm, 15) ~= "soon" or ns.PlannerDungeonFit(dm, 12) ~= "far" or ns.PlannerDungeonFit(dm, 30) ~= "past" then error("the fit by level") end
+        local fit, repair = ns.PlannerDungeonGearFit(18, 0.9, dm)
+        if fit ~= "ready" or repair then error("gear at its level: ready") end
+        fit, repair = ns.PlannerDungeonGearFit(13, 0.3, dm)
+        if fit ~= "low" or not repair then error("a little low, and worn: repair first") end
+        if ns.PlannerDungeonGearFit(5, nil, dm) ~= "under" or ns.PlannerDungeonGearFit(nil, nil, dm) ~= nil then error("low, and unknown") end
+        -- the source: the Deadmines' quests, one in your log, one waiting on an earlier quest; one strong quest hub
+        local function dq(id, extra)
+            local r = { id = id, name = "DQ" .. id, level = 20, minLevel = 15, xp = 3000, sort = 1581, starts = { { map = 1436, x = 50, y = 50 + id - 900 } },
+                ends = { { map = 1436, x = 52, y = 50 } }, objectives = {}, pre = {}, preAny = {}, exclusive = {},
+                elite = false, group = true, dungeon = true, repeatable = false, doable = true }
+            for k, v in pairs(extra or {}) do r[k] = v end
+            return r
+        end
+        local recs = { [901] = dq(901), [902] = dq(902), [903] = dq(903, { pre = { 999 } }), [904] = dq(904),
+            [9851] = { id = 9851, name = "Quest 9851", level = 18, minLevel = 1, xp = 1000000, starts = { { map = 1436, x = 40, y = 40 } },
+                ends = { { map = 1436, x = 40, y = 41 } }, objectives = {}, pre = {}, preAny = {}, exclusive = {},
+                elite = false, group = false, dungeon = false, repeatable = false, doable = true } }
+        local logged = { [904] = true }
+        local source = { kind = "fake", ids = function() return { 9851, 901, 902, 903, 904 } end, quest = function(id) return recs[id] end,
+            zoneQuests = function(zone) return zone == 1581 and { 901, 902, 903, 904 } or {} end, grindSpots = function() return {} end,
+            dungeons = function() return { dm } end }
+        local function context(level)
+            return { source = source, level = level or 18, group = "solo", inGroup = false, speed = 7, faction = "Alliance",
+                done = function() return false end, onQuest = function(id) return logged[id] == true end, ready = function() return false end,
+                here = { map = 1436, x = 40, y = 40 }, crossings = {}, flights = {}, learnFlights = false, pace = 1, flightTime = function() return nil end }
+        end
+        local q = ns.PlannerDungeonQuests(dm, context())
+        if not (q and #q.logged == 1 and q.logged[1].id == 904 and #q.open == 2 and q.later == 1) then error("the quests: in the log, to collect, later") end
+        if q.open[1].zone ~= "Westfall" then error("where a quest starts: " .. tostring(q.open[1].zone)) end
+        if ns.PlannerDungeonQuests(dm, { source = { kind = "log" }, level = 18 }) ~= nil then error("no dungeon quests in the source: nil") end
+        local list = ns.PlannerDungeonFinder(context())
+        if #list ~= 1 or list[1].name ~= "The Deadmines" or list[1].fit ~= "now" or list[1].wanted then error("the finder's list") end
+        if not (list[1].seconds and list[1].seconds > 0) then error("how far its entrance is") end
+        if #ns.PlannerDungeonFinder(context(10)) ~= 0 then error("level 10: nothing fits") end
+        local picked
+        local lines = ns.PlannerDungeonFinderLines(list, { level = 18, questie = true, on = true, pick = function(e) picked = e.zone end })
+        local pickLine, collect
+        for _, l in ipairs(lines) do
+            if l.left == "Put in my route" then pickLine = l end
+            if type(l.left) == "string" and l.left:find("Collect: DQ901 (starts in Westfall)", 1, true) then collect = true end
+        end
+        if not (pickLine and collect) then error("the lines: a quest to collect and Put in my route") end
+        pickLine.click()
+        if picked ~= 1581 then error("the click picks the dungeon") end
+        lines = ns.PlannerDungeonFinderLines({}, { level = 5, questie = false, on = false })
+        local offLine, noQuestie
+        for _, l in ipairs(lines) do
+            if l.click == nil and l.left == "With Questie, each dungeon's quests and where they start are shown too." then noQuestie = true end
+            if l.action and l.left == "Dungeon runs in my route are off: turn them on" then offLine = true end
+        end
+        if not (offLine and noQuestie) then error("no Questie, runs off: said") end
+        -- the route: a strong hub beats the dungeon; wanted, the dungeon goes in once, its quests picked up first
+        local function runs(g)
+            local n, groupAt, firstAccept = 0, nil, nil
+            for i, s in ipairs(g.steps) do
+                if s.kind == "dungeon" then n = n + 1 end
+                if s.kind == "group" then groupAt = groupAt or i end
+                if s.kind == "accept" and s.dungeonZone == 1581 then firstAccept = firstAccept or i end
+            end
+            return n, groupAt, firstAccept
+        end
+        local g = ns.PlannerRoute(context())
+        if runs(g) ~= 0 then error("not wanted: the strong hub, no run") end
+        ns.PlannerDungeonWant(1581)
+        if ns.PlannerDungeonWanted() ~= 1581 then error("kept as wanted") end
+        g = ns.PlannerRoute(context())
+        local n, groupAt, firstAccept = runs(g)
+        if n ~= 1 then error("wanted: one run: " .. n) end
+        if not (firstAccept and groupAt and firstAccept < groupAt) then error("its quests picked up before the group step") end
+        ns.db.plannerDungeons = false
+        g = ns.PlannerRoute(context())
+        if runs(g) ~= 0 then error("runs switched off: none, wanted or not") end
+        ns.db.plannerDungeons = nil
+        ns.PlannerDungeonSkip(1581)
+        g = ns.PlannerRoute(context())
+        if runs(g) ~= 0 or ns.PlannerDungeonWanted() ~= nil then error("skipped: no longer wanted") end
+        -- the page opens (its list comes from a planner job)
+        if not ns:PlannerDungeonsPage() then error("the page") end
+    end)
+    if ns.PlannerStop then ns:PlannerStop() end
+    env.C_Map = saved.map; rawset(env, "CreateVector2D", saved.vec); rawset(env, "GetNumGroupMembers", saved.members)
+    ns.PlannerTravel, ns.PlannerQuestDone = saved.travel, saved.questDone
+    ns.db.plannerDungeons, ns.db.plannerGroup, ns.db.plannerFromLog = saved.dungeons, saved.group, saved.fromLog
+    ns.root.planner = saved.planner
+    if ns.PlannerPosReset then ns.PlannerPosReset() end
+    if ns.PlannerDungeonSessionReset then ns.PlannerDungeonSessionReset() end
+    if not ok then error(err, 0) end
+end)
+-- (15.0) route15: end
 -- (15.0) route15 tests go above this line
 -- (15.0) econ15 tests go above this line
 try("15.0 combat15: rotation helper lists, order and picks (idea 79)", function()
