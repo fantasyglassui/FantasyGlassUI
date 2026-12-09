@@ -39502,6 +39502,89 @@ end
 -- (15.0) access15 tests go above this line
 -- (15.0) web15 tests go above this line
 -- (15.0) seca tests go above this line
+try("15.0 secb: dungeons and raids: run line, tries, phases, boss order, council, roles, reputation from runs, consumables, resist aims, pre-raid fit, cooldown sheet, lockout calendar, keys, raid sizes", function()
+    -- (38) the run's line
+    local r = { instance = "The Deadmines", start = 100, lastKill = 100 + 2480, kills = { A = 300, B = 900 }, wipes = { B = 1 }, deaths = 1, loot = { "|Hitem:1|h[x]|h" }, gold0 = 1000, goldEnd = 33000 }
+    local line = ns.RunSummary15Line(r)
+    if not (line and line:find("The Deadmines", 1, true) and line:find("41:20", 1, true) and line:find("2", 1, true) and line:find("+", 1, true) and line:find("[x]", 1, true)) then error("run line: " .. tostring(line)) end
+    -- (34) tries
+    local t = ns.Tries15Add(nil, false, 40, 1); t = ns.Tries15Add(t, false, 12.4, 2); t = ns.Tries15Add(t, true, nil, 3); t = ns.Tries15Add(t, true, nil, 4)
+    if t.tries ~= 4 or t.kills ~= 2 or t.killTry ~= 3 or t.best ~= 12.4 then error("tries") end
+    if not ns.Tries15Text(t):find("3", 1, true) then error("tries text") end
+    local w = ns.Tries15Add(nil, false, 33, 1)
+    if not ns.Tries15Text(w):find("33", 1, true) then error("closest") end
+    -- (29) phases, from kills only
+    local store = {}
+    ns.Phases15Learn(store, "Ragnaros", { 100, 200 }, 300)
+    ns.Phases15Learn(store, "Ragnaros", { 120 }, 320)
+    local rec = store[ns.BossKey("Ragnaros")]
+    if rec.kills ~= 2 or rec.phases[1].n ~= 2 or rec.phases[2].n ~= 1 or rec.fight.sum ~= 620 then error("phases learned") end
+    local pl = ns.Phases15Line(rec)
+    if not (pl and pl:find("1:50", 1, true) and pl:find("3:20", 1, true) and pl:find("5:10", 1, true)) then error("phase line: " .. tostring(pl)) end
+    if ns.Phases15Line({ phases = {} }) ~= nil then error("nothing marked: no line") end
+    -- (23, 37) boss order and the next one
+    local runs = { { instance = "X", kills = { A = 100, B = 500 }, wipes = { C = 2 } }, { instance = "X", kills = { A = 120, B = 400, D = 900 }, wipes = {} }, { instance = "Y", kills = { Z = 1 }, wipes = {} } }
+    local order = ns.Bosses15Order(runs, "X", { X = { E = {} } })
+    if table.concat(order, ",") ~= "A,B,D,C,E" then error("order: " .. table.concat(order, ",")) end
+    if ns.Bosses15Next(order, { A = 1, B = 1 }) ~= "D" or ns.Bosses15Next({ "A" }, { A = 1 }) ~= nil then error("next boss") end
+    -- (30) council
+    local had = ns.Council15Had({ { instance = "MC", given15 = { { who = "Bram-Realm", link = "L1", at = 5 }, { who = "Ilsa", link = "L2", at = 6 } } }, { instance = "BWL", given15 = { { who = "Bram", link = "L3", at = 9 } } } }, { Bram = true })
+    if not had.Bram or #had.Bram ~= 2 or had.Bram[1].link ~= "L3" or had.Ilsa then error("council") end
+    -- (33) roles: only when everyone chose
+    if #ns.RoleWarn15Missing({ "TANK", "DAMAGER", "DAMAGER" }) ~= 1 or ns.RoleWarn15Missing({ "TANK", "DAMAGER" })[1] ~= "HEALER" then error("no healer") end
+    if #ns.RoleWarn15Missing({ "DAMAGER", "NONE", "NONE" }) ~= 0 or #ns.RoleWarn15Missing({}) ~= 0 then error("roles not chosen: quiet") end
+    if #ns.RoleWarn15Missing({ "TANK", "HEALER", "DAMAGER" }) ~= 0 then error("all there") end
+    -- (40) reputation from runs
+    local rr = { rep0 = { [529] = 100, [59] = 0 }, repBase15 = { [529] = 50 } }
+    ns.RepRuns15Gain(rr, { [529] = 400, [59] = 0 })
+    if rr.rep15[529] ~= 350 or rr.rep15[59] ~= nil then error("rep gain") end
+    local by = ns.RepRuns15ByInstance({ { instance = "Strat", rep15 = { [529] = 300 } }, { instance = "Strat", rep15 = { [529] = 500 } }, { instance = "Scholo", rep15 = { [529] = 100 } }, { instance = "RFC", rep15 = {} } }, 529)
+    if #by ~= 2 or by[1].instance ~= "Strat" or by[1].perRun ~= 400 then error("rep by place") end
+    -- (26) consumables
+    local plan = ns.RaidCons15Default("healer")
+    if #plan < 5 then error("a healer kit") end
+    plan = { { id = 1, n = 5 }, { id = 2, n = 2 } }
+    ns.RaidCons15Change(plan, "add", 3, 4); ns.RaidCons15Change(plan, "add", 1, 8); ns.RaidCons15Change(plan, "remove", 2)
+    if #plan ~= 2 or plan[1].n ~= 8 or plan[2].id ~= 3 then error("plan changes") end
+    local rows, total, unknown = ns.RaidCons15Rows(plan, { [1] = { mine = 3, alts = 1 }, [3] = { mine = 4, alts = 0 } }, function(id) return id == 1 and { price = 100 } or nil end)
+    if rows[1].short ~= 5 or rows[1].cost ~= 400 or rows[2].short ~= 0 or total ~= 400 or unknown ~= 0 then error("consumable rows") end
+    if ns.Endgame15Kit("TANK", "MAGE") ~= "tank" or ns.Endgame15Kit("DAMAGE", "MAGE") ~= "caster" or ns.Endgame15Kit(nil, "ROGUE") ~= "physical" then error("kits") end
+    -- (27) resist aims: yours over the defaults, 0 takes one away
+    local aims = ns.Resist15Aims({ ["Molten Core"] = { [2] = 200 }, ["Naxxramas"] = { [4] = 0 }, ["Onyxia's Lair"] = { [2] = 60 } })
+    local seen = {}
+    for _, a in ipairs(aims) do seen[a.raid .. a.school] = a.aim end
+    if seen["Molten Core2"] ~= 200 or seen["Naxxramas4"] ~= nil or seen["Onyxia's Lair2"] ~= 60 or seen["Ahn'Qiraj Temple3"] ~= 200 then error("aims") end
+    if ns.Resist15School("Fire") ~= 2 or ns.Resist15School("wood") ~= nil then error("school words") end
+    -- (25) pre-raid fit
+    if not ns.PreRaid15Suits({ ITEM_MOD_INTELLECT_SHORT = 10 }, "healer") or ns.PreRaid15Suits({ ITEM_MOD_STRENGTH_SHORT = 10 }, "healer") then error("healer fit") end
+    if not ns.PreRaid15Suits({ ITEM_MOD_STAMINA_SHORT = 5 }, "caster") or not ns.PreRaid15Suits({ ITEM_MOD_STRENGTH_SHORT = 5, ITEM_MOD_INTELLECT_SHORT = 5 }, "physical") then error("neutral and mixed") end
+    -- (28) cooldown sheet
+    local sheet = ns.CDSheet15Rows({ Bram = { class = "DRUID", spells = { [20484] = 0, [29166] = 160 } }, Ilsa = { spells = { [1766] = 0 } }, Gone = { spells = {} } }, { Bram = true, Ilsa = true }, 100)
+    if #sheet ~= 2 or sheet[1].name ~= "Bram" or sheet[1].spells[1].id ~= 20484 or sheet[1].spells[2].left ~= 60 then error("cooldown sheet") end
+    -- (32) lockout calendar
+    local cal = ns.LockoutCalendar15({ a = { name = "Ann", lockouts = { { name = "MC", ends = 500 }, { name = "Ony", ends = 300 }, { name = "Old", ends = 50 } } }, b = { name = "Bo", lockouts = { { name = "MC", ends = 510 } } } },
+        100, function(t) return t >= 500 and "Tue" or "Sun" end)
+    if #cal ~= 2 or cal[1].day ~= "Sun" or #cal[2].entries ~= 2 or cal[2].at ~= 500 then error("calendar") end
+    -- (36) keys
+    local keys = ns.RaidKeys15List({ a = { class = "MAGE", bags = { { "|Hitem:5|h[k]|h", 1 }, { "|Hitem:6|h[q]|h", 2 }, { "|Hitem:7|h[n]|h", 1 } }, bank = { { "|Hitem:6|h[q]|h", 1 } } }, b = { bags = {} } },
+        function(l) return (l:find("item:5", 1, true) and "key") or (l:find("item:6", 1, true) and "quest") or nil end)
+    if #keys ~= 1 or #keys[1].items ~= 2 or keys[1].items[1].kind ~= "key" or keys[1].items[2].n ~= 3 then error("keys") end
+    -- (39) raid sizes
+    if ns.RaidSizeKind15(8) ~= "raid10" or ns.RaidSizeKind15(20) ~= "raid20" or ns.RaidSizeKind15(25) ~= "raid40" then error("raid sizes") end
+    if not ns.DescribeLayoutContext("raid20"):find("20", 1, true) then error("raid size worded") end
+end)
+try("15.0 secb: dungeon quest bundles sort and find (planner)", function()
+    if ns.LoadPlanner then pcall(ns.LoadPlanner, ns, true) end
+    if not ns.DungeonQuests15Sort then return end
+    local done = { [1] = true }
+    local s = ns.DungeonQuests15Sort({ { id = 1, level = 20 }, { id = 2, level = 22, minLevel = 18 }, { id = 3, level = 25, minLevel = 24 }, { id = 4, level = 21, pre = { 9 } }, { id = 5, level = 19, repeatable = true }, { id = 6, level = 18 } },
+        20, function(id) return done[id] end, function(id) return id == 6 end)
+    if #s.take ~= 1 or s.take[1].id ~= 2 or #s.later ~= 1 or s.later[1].id ~= 3 or #s.logged ~= 1 or s.logged[1].id ~= 6 then error("bundle sort") end
+    local list = { { name = "The Deadmines", minLevel = 17, maxLevel = 26 }, { name = "Wailing Caverns", minLevel = 17, maxLevel = 24 }, { name = "Gnomeregan", minLevel = 29, maxLevel = 38 }, { name = "Scarlet Monastery", minLevel = 30, maxLevel = 40 }, { name = "Zul'Farrak", minLevel = 44, maxLevel = 54 } }
+    local here = ns.DungeonQuests15ForLevel(list, 20)
+    if #here ~= 4 or here[3].name ~= "Gnomeregan" then error("for my level") end
+    if ns.DungeonQuests15Find(list, "dead").name ~= "The Deadmines" or ns.DungeonQuests15Find(list, "nowhere") ~= nil then error("find") end
+end)
 -- (15.0) secb tests go above this line
 -- (15.0) secc tests go above this line
 -- (15.0) secd tests go above this line

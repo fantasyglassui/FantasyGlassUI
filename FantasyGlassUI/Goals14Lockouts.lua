@@ -54,6 +54,7 @@ end
 
 -- /fgui lockouts open (anything else: false, and the usual list shows).
 function ns:Goals14Lockouts(text)
+    if ns.Trim(text or ""):lower() == "calendar" and ns.ShowLockoutCalendar15 then ns:ShowLockoutCalendar15(); return true end     -- (15.0)
     if ns.Trim(text or ""):lower() ~= "open" then return false end
     if RequestRaidInfo then pcall(RequestRaidInfo) end
     if ns.RecordLockouts then pcall(ns.RecordLockouts, ns) end

@@ -186,6 +186,8 @@ GoalAltsReach145.lua
 AskPlaces145.lua
 Goals14Gear.lua
 Goals14Lockouts.lua
+Endgame15Prep.lua
+Endgame15Runs.lua
 Goals14Class.lua
 CollectPlanner.lua
 Briefing.lua

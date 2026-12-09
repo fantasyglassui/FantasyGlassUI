@@ -366,6 +366,7 @@ function ns:Goals14RepWays(fid, standing)
                     tip = { q.name, q.inLog and ns:Tr("In your quest log.") or format(ns:Tr("Level %d quest."), q.level) } }
             end
         end
+        if ns.RepRuns15Lines then for _, l in ipairs(ns.RepRuns15Lines(fid, left)) do lines[#lines + 1] = l end end     -- (15.0) runs that help
         if standing >= 6 then
             lines[#lines + 1] = { left = ns:Tr("Plan the route towards it"), action = true,
                 right = dim .. ns:Tr("quests that give it count for more") .. "|r",

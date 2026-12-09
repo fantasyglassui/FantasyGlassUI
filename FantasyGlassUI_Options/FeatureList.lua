@@ -34,6 +34,7 @@ local groups = {
         { "starcutThreatRing", "Threat light round the diamonds" },
         { "raidFrames",     "Raid frames" },
         { "raidHealerMode", "Raid frames: healer mode" },     -- (14.5)
+        { "raidSizeLayouts15", "Layouts: one each for raids of 10, 20 and 40" },     -- (15.0)
         { "powerText",      "Resource % on frames & nameplates" },
         { "healthNumbers",  "Health as numbers, not %" },
         { "powerNumbers",   "Mana & resources as numbers, not %" },
@@ -82,6 +83,8 @@ local groups = {
         { "threatCompact",  "Threat meter: compact while I tank" },     -- (14.5)
         { "farming",        "Farming sessions (/fgui farm)" },
         { "runLog",         "Run log: dungeon and raid times (/fgui runs)" },
+        { "runSummary15",   "Run log: one line after each run" },     -- (15.0)
+        { "roleWarn15",     "Dungeon groups: say when there is no tank or healer" },     -- (15.0)
         { "groupLoot",      "Whose upgrade: boss drops in a group" },
         { "gearCheck",      "Group gear check (/fgui gear)" },
         { "lifetimeStats",  "Lifetime stats (/fgui stats)" },
@@ -639,6 +642,9 @@ local DESC = {
     lifetimeStats = "/fgui stats: one page of totals for this character and for all of them together - time played, levels, quests, kills, deaths, gold made and spent, items looted, bosses killed, dungeon and raid runs with their best times, and time spent farming. The counts start the day this version first runs.",
     gearCheck     = "/fgui gear lists everyone in your party or raid with their item level, the lowest first, and the group's average. The game sends another player's gear one player at a time and only within reach, so the list fills in while it is open; it never asks during a fight or while your own inspect window is open.",
     groupLoot     = "When a boss drops something rare or better, the players in your group who use Fantasy Glass UI each work out whether it is an upgrade for them and quietly tell the others. A small panel says whose upgrade it is and by how many item levels, before anyone rolls. Nothing is said in chat. Move it with /fgui move.",
+    runSummary15  = "When you leave a dungeon or raid, one line in chat sums up the run: how long it took, the bosses killed, wipes and deaths, the gold it brought in and the rare and better loot you got.",     -- (15.0)
+    roleWarn15    = "When a five-player group has everyone's role chosen (in the group finder or a role check) and nobody is a tank or a healer, one line in chat says so. Nothing is said when people have not chosen roles.",     -- (15.0)
+    raidSizeLayouts15 = "With \"A separate layout for solo, party and raid\" on (Layout tab), a raid of up to 10, up to 20 and up to 40 players each keeps its own layout of panels and frame sizes, which comes into place as the raid grows.",     -- (15.0)
     runLog        = "Each dungeon and raid you go into is a run: how long it took, the bosses killed and when, the wipes on each, your deaths and your rare and better loot. /fgui runs lists them place by place, each with its best time (the quickest of the runs that killed the most bosses). Stepping out to repair is still the same run.",
     goldAuctionPanel = "Beside the auction house, a panel of ways to make gold with what this character has. It loads the gold folder the first time you open the auction house; off, the auction house loads and shows nothing of it.",
     farming       = "/fgui farm starts a session: a small panel shows the time and what you make an hour, in gold and in the items you loot (the auction price you have seen, or the vendor's). /fgui farm again lists every item; /fgui farm stop ends it, and the session counts in your weekly recap.",
@@ -896,6 +902,7 @@ local NEEDS = {
     bagSecMine = "bagWindow", bagSecUpgrades = "bagWindow", bagSecSets = "bagWindow", bagSecBoE = "bagWindow",
     starcutGemsMore = "starcutMinimap",
     raidHealerMode = "raidFrames", threatCompact = "threatMeter",     -- (14.5)
+    runSummary15 = "runLog",     -- (15.0)
     plateHealthPlate = "nameplates", plateCastImportant = "plateExtras",
     minimapGemsRow = "starcutMinimap", trackerZones = "questTracker", trackerCompact = "questTracker", bubbleTyping = "ufParty",     -- (14.5)
     minimapZoneLevels = "minimap",   -- (14.5)
@@ -1071,6 +1078,7 @@ local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRan
                   tweakCamera = true, tweakErrorVoice = true, tweakBgSound = true, tweakScreenshot = true,
                   tweakAutoLoot = true, tweakLootMouse = true, tweakSelfCast = true, tweakPlateRange = true, tweakPlateStack = true, tweakPlateTarget = true, tweakPlateDim = true, tweakCameraFollow = true, tweakWeather = true, tweakBgFps = true, tweakTutorials = true, tweakProfanity = true, tweakMusic = true, tweakAmbience = true, tweakDeathGrey = true, tweakGlow = true,
                   meterAuto = true, whisperInviteAll = true, minimapPlanner = true, minimapGold = true, goldAuctionPanel = true, chatButtons = true,
+                  runSummary15 = true, raidSizeLayouts15 = true,     -- (15.0)
                   plateHealthPlate = true, plateCastImportant = true, groupCDsByTime = true, threatCompact = true, executeClass = true, pullTimerBar = true,     -- (14.5)
                   glassWorldTint = true, headingCaps = true, themeRaidLock = true,     -- (14.0)
                   minimapSky = true, minimapGemsRow = true, trackerZones = true, trackerCompact = true, snapWindows = true, posPerScreen = true }     -- (14.5)

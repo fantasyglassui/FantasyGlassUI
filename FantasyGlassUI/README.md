@@ -136,6 +136,19 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui streamer` | Streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo) |
 | `/fgui windowtheme bags <theme>` | The bag window (or `quests`: the quest log) in another theme of your family; `off`: your theme again |
 | `/fgui bubblemute <name>`, `/fgui heard` | Hide one player's chat bubbles (chat stays); the last 20 lines said nearby |
+| `/fgui dungeonquests [dungeon]` | Every quest for a dungeon to pick up before you go, with where each starts; alone: the dungeons for your level (needs Questie) |
+| `/fgui bosses [place]` | The bosses of the dungeon or raid you are in, in your usual order: killed, next, your note and what it drops from your wishlist |
+| `/fgui phase` | Mark a new phase in a boss fight (put it in a macro); kills teach when each phase usually comes. `list`, `clear <boss>` |
+| `/fgui tries [place]` | Tries per boss, the try it first died on, and how close you got |
+| `/fgui council` | For the master looter or leader: the rare and better loot each group member got in your logged runs |
+| `/fgui mobnote <text>` | A note on the monster you target (a pack to watch, what to interrupt), said when you target it inside; `list`, `clear` |
+| `/fgui repruns` | The reputation each dungeon and raid gave you a run, and how many runs your reputation goals still need |
+| `/fgui preraid` | The best dungeon gear for your role, slot by slot, and where it drops |
+| `/fgui raidcons` | A raid night's flasks, food and potions: what you have, what is left to get, the cheapest source and the cost (`add <item> <n>`, `remove <item>`, `reset`) |
+| `/fgui resist [<raid> <school> <n>]` | Fire, nature, frost, shadow and arcane resistance against each raid's aim, and the resistance gear in your bags |
+| `/fgui cdsheet` | The group's battle resurrections, interrupts, defensives and raid cooldowns, by player |
+| `/fgui lockouts calendar` | Every character's lockouts on one calendar, by the day each resets |
+| `/fgui raidkeys` | The keys and quest items each of your characters holds |
 | `/fgui goldname [category = name]` | The gold history's categories (Vendors and repairs, Auction house...) in your own words; alone: the list |
 | `/fgui goldcsv` | Your gold history (every character day by day, the ledger by kind, and this session) as CSV text to copy; also the last line of `/fgui gold` |
 | `/fgui goldfav [item]` | An item on or off your auction favorites (shift-click it in); alone: the list with the last scan's prices |

@@ -85,6 +85,9 @@ ns.defaults = {
     gearCheck        = true,        -- /fgui gear: everyone in your group with their item level (11.16)
     groupLoot        = true,        -- in a group: whose upgrade a boss drop is, among players with the add-on (11.14)
     runLog           = true,        -- dungeon and raid runs: times, kills, wipes, deaths, loot; /fgui runs (11.14)
+    runSummary15     = true,        -- (15.0) one line after each run: time, bosses, deaths, gold and loot
+    roleWarn15       = true,        -- (15.0) a heads-up when a five-player group has no tank or no healer
+    raidSizeLayouts15 = false,      -- (15.0) with a layout per group size: raids of 10, 20 and 40 each keep their own
     farming          = true,        -- farming sessions: /fgui farm, gold and item value an hour (11.13)
     goldAuctionPanel = true,        -- gold ideas beside the auction house (the gold folder loads when it opens: Folders.lua)
     goldLedger       = true,        -- (14.5) where your gold went: a ledger by day and kind; /fgui ledger (EconomyLedger.lua)
@@ -3748,6 +3751,19 @@ ns.helpLines = {
     { "/fgui chattabs", "make a Loot tab and a Whispers tab" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui dungeonquests [dungeon]", "every quest for a dungeon to pick up before you go, with where each starts (alone: the dungeons for your level)" },     -- (15.0)
+    { "/fgui bosses [place]", "the bosses of where you are in your usual order: done, next, your note and wished loot" },     -- (15.0)
+    { "/fgui phase", "mark a new phase in a boss fight (list: what you learned; clear <boss>)" },     -- (15.0)
+    { "/fgui tries [place]", "tries per boss, the try it first died on, and how close you got" },     -- (15.0)
+    { "/fgui council", "for the master looter or leader: the loot each group member got in your logged runs" },     -- (15.0)
+    { "/fgui mobnote <text>", "a note on the monster you target, said when you target it inside (list, clear)" },     -- (15.0)
+    { "/fgui repruns", "the reputation each dungeon and raid gave you a run, against your reputation goals" },     -- (15.0)
+    { "/fgui preraid", "the best dungeon gear for your role, slot by slot, and where it drops" },     -- (15.0)
+    { "/fgui raidcons [add <item> <n>|remove <item>|reset]", "a raid night's flasks, food and potions: what you have, what is left to get and its cost" },     -- (15.0)
+    { "/fgui resist [<raid> <school> <n>]", "your resistances against each raid's aim, and the resistance gear in your bags" },     -- (15.0)
+    { "/fgui cdsheet", "the group's key cooldowns by player" },     -- (15.0)
+    { "/fgui lockouts calendar", "every character's lockouts by the day they reset" },     -- (15.0)
+    { "/fgui raidkeys", "the keys and quest items each of your characters holds" },     -- (15.0)
     { "/fgui errors", "this session's errors, the same one from several places on one line with its count" },     -- (14.5)
     { "/fgui revive <feature>", "turn back on a feature that stopped itself after three errors (alone: which have stopped)" },     -- (14.5)
     { "/fgui taint", "the add-on's writes to the game's own tables since login, and its hooks (also /fgui support taint)" },     -- (14.5)
@@ -3924,6 +3940,18 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    dungeonquests = function(t) if ns:LoadPlanner() and ns.DungeonQuests15 then ns:DungeonQuests15(t) end end,     -- (15.0) Planner15DungeonQuests.lua
+    bosses = function(t) ns:Bosses15(t) end,                        -- (15.0) Endgame15Runs.lua
+    phase = function(t) ns:Phase15Command(t) end,                   -- (15.0)
+    tries = function(t) ns:Tries15(t) end,                          -- (15.0)
+    council = function() ns:Council15() end,                        -- (15.0)
+    mobnote = function(t) ns:MobNote15Command(t) end,               -- (15.0)
+    repruns = function() ns:RepRuns15() end,                        -- (15.0)
+    preraid = function() ns:PreRaid15() end,                        -- (15.0) Endgame15Prep.lua
+    raidcons = function(t) ns:RaidCons15(t) end,                    -- (15.0)
+    resist = function(t) ns:Resist15(t) end,                        -- (15.0)
+    cdsheet = function() ns:CDSheet15() end,                        -- (15.0)
+    raidkeys = function() ns:RaidKeys15() end,                      -- (15.0)
     errors = function() ns:ShowErrorGroups() end,                   -- (14.5) SafetyNet.lua
     revive = function(t) ns:ReviveCommand(t) end,                   -- (14.5)
     taint = function() ns:ShowGameWrites() end,                     -- (14.5) TaintLedger.lua

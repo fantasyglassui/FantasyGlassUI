@@ -335,8 +335,20 @@ function ns:TalentSet()
     return 1, "none"
 end
 
+-- (15.0) With raidSizeLayouts15, a raid is "raid10", "raid20" or "raid40" by how many are in it, each with its own layout.
+function ns.RaidSizeKind15(n)
+    n = tonumber(n) or 0
+    if n <= 10 then return "raid10" elseif n <= 20 then return "raid20" end
+    return "raid40"
+end
 function ns:GroupKind()
-    if IsInRaid and IsInRaid() then return "raid" end
+    if IsInRaid and IsInRaid() then
+        if ns.db and ns.db.raidSizeLayouts15 then
+            local ok, n = pcall(GetNumGroupMembers)
+            if ok and type(n) == "number" and not ns:IsSecret(n) then return ns.RaidSizeKind15(n) end
+        end
+        return "raid"
+    end
     if IsInGroup and IsInGroup() then return "party" end
     return "solo"
 end
@@ -375,6 +387,7 @@ local function Describe(ctx)
         elseif part == "screen" then words[#words + 1] = ns:Tr("this screen")          -- (the game would not say its size)
         elseif part == "raid" or part == "party" or part == "solo" then
             words[#words + 1] = ns:Tr(part == "raid" and "in a raid" or part == "party" and "in a party" or "on your own")
+        elseif part:match("^raid%d+$") then words[#words + 1] = format(ns:Tr("in a raid of up to %s"), part:sub(5))     -- (15.0)
         end
     end
     return table.concat(words, ", ")
