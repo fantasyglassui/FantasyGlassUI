@@ -119,5 +119,7 @@
  "The counts are taken when the site is built, so a new vote shows after the next update. Votes help us choose; they do not decide on their own.": {},
  "The ideas we are thinking about, most wanted first. A vote is a thumbs-up on the idea's issue on GitHub: open it and press the thumbs-up. No issue yet? Ask for a vote opens one with its title filled in. No GitHub account? Say which one you want on <a href=\"{{discord}}\">Discord</a>.": {},
  "Vote on what comes next": {},
- "Your say": {}
+ "Your say": {},
+ "Reported on Discord": {},
+ "Reported something in <b>#bug-reports</b> on <a href=\"{{discord}}\">Discord</a>? Once we can make it happen too, it is listed here with a way round it, marked Reported on Discord, until it has an issue on GitHub.": {}
 }
