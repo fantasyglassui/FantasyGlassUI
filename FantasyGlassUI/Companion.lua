@@ -264,6 +264,20 @@ local function Diamond(on)
 end
 function ns:ApplyMinimapShape()
     if type(Minimap) ~= "table" or not Minimap.SetMaskTexture then return false end
+    local cutFile = ns.MinimapCutFile and ns.MinimapCutFile()             -- (15.0, idea 128) a hexagon or a shield, in place of the others
+    if cutFile then
+        Minimap:SetMaskTexture(cutFile)
+        ns.GameGlobal("GetMinimapShape", function() return "ROUND" end, "minimap")
+        if roundRing then roundRing:Hide() end
+        Diamond(false)
+        if ns.minimapRunes then ns.minimapRunes:Hide() end
+        if ns.StarcutMinimapRim then ns:StarcutMinimapRim(false) end
+        if ns.MinimapPanelShown then ns.MinimapPanelShown(false) end
+        ns:MinimapCutRim(true)
+        ns.minimapShape = ns.db.minimapCut
+        return ns.minimapShape
+    end
+    if ns.MinimapCutRim then ns:MinimapCutRim(false) end
     if ns.db.minimapDiamond then
         Minimap:SetMaskTexture(ns.MEDIA .. "starcut\\diamond")
         ns.GameGlobal("GetMinimapShape", function() return "ROUND" end, "minimap")      -- (buttons that sit round the map: a circle is nearest)
@@ -578,6 +592,7 @@ function ns:StartCountdown(kind, seconds, from)
     if kind == "pull" and ns.db.bossNotes and ns.TargetBoss then         -- a pull on a boss: its note (Raid.lua)
         local boss = ns.TargetBoss()
         if boss then pcall(ns.ShowBossNote, ns, boss, true) end
+        if boss and ns.SpeakBossNote then pcall(ns.SpeakBossNote, ns, boss) end     -- (15.0, idea 143: read aloud with bossNoteSpeak)
     end
     local f = BigBar()
     f.kind = kind

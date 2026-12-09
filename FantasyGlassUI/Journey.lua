@@ -433,6 +433,8 @@ function ns:ApplyPlaceTheme(force)
         ns.db.themeHome, ns.db.themeHomeAccent = key, accent
     end
     local want = ns.PlaceTheme(places, place, ns.db.themeHome)
+    local zoneWant = place == "world" and ns.ZoneThemeNow and ns.ZoneThemeNow() or nil       -- (15.0, idea 121) zone themes
+    if zoneWant then want = zoneWant end
     local t = want and ns.themes[want]
     ns.placeState = place .. ": " .. tostring(t and t.name or "your own choice")
     local accent = want == ns.db.themeHome and ns.db.themeHomeAccent or (t and t.accent)
@@ -446,7 +448,7 @@ function ns:ApplyPlaceTheme(force)
     ns.db.theme = want
     ns.db.accent = accent or ns.db.accent
     local note = ns.themeSource
-    if ns.NoteThemeSource then ns:NoteThemeSource(places[place] == want and "place" or nil, place) end   -- (14.0) ThemeReason.lua
+    if ns.NoteThemeSource then ns:NoteThemeSource((places[place] == want or zoneWant == want) and "place" or nil, place) end   -- (14.0) ThemeReason.lua
     local done = pcall(ns.Retheme, ns)
     ns.placeSwitching = switching
     if done then ns.themeRuleSeen = ns.db.theme
@@ -958,6 +960,7 @@ ns:NewModule("loginSplash", function()
     ns:Font(f.place, 13)
     f.place:SetPoint("TOP", f.name, "BOTTOM", 0, -6)
     ns:Paint(f.place, "SetTextColor", "dim")
+    if ns.SplashFamily then pcall(ns.SplashFamily, f) end          -- (15.0, idea 138) a card dressed in your theme's family
     local left = 0
     f:SetScript("OnMouseDown", function(self) left = math.min(left, 0.4) end)
     f:SetScript("OnUpdate", function(self, e)

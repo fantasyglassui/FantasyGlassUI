@@ -326,29 +326,37 @@ end
 -- it goes with the rim (Starcut puts the rim away).
 function ns:IconEdge(btn)
     local rim = type(btn) == "table" and btn.suiBorder
-    if type(rim) ~= "table" or not rim.CreateTexture or rawget(btn, "suiIconEdge") then return end
+    if type(rim) ~= "table" or not rim.CreateTexture then return end
+    -- (15.0, idea 134) the action bar skin may choose another family's edge: each family's edge is made once and
+    -- shown only while it is the one chosen
+    local style = ns.ButtonEdgeStyle and ns.ButtonEdgeStyle() or ns.style
+    local all = rawget(btn, "suiIconEdges") or {}
+    btn.suiIconEdges = all
+    if all[style] then btn.suiIconEdge = all[style]; return all[style] end
+    local function Mine() return (ns.ButtonEdgeStyle and ns.ButtonEdgeStyle() or ns.style) == style end
     local made = {}
-    if ns.style == "FANTASY" then
+    if style == "FANTASY" then
         for _, p in ipairs({ "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
             local d = rim:CreateTexture(nil, "OVERLAY")
             d:SetTexture(ns.MEDIA .. "dot.tga")
             d:SetSize(4, 4)
             d:SetPoint("CENTER", rim, p, 0, 0)
-            made[#made + 1] = Detail(d, { paint = function(t) local _, c = ns.MetalFinish(); t:SetVertexColor(c[1], c[2], c[3], 0.9) end })
+            made[#made + 1] = Detail(d, { when = Mine, paint = function(t) local _, c = ns.MetalFinish(); t:SetVertexColor(c[1], c[2], c[3], 0.9) end })
         end
-    elseif ns.style == "GLASS" then
+    elseif style == "GLASS" then
         local g = rim:CreateTexture(nil, "OVERLAY")
         g:SetTexture(ns.FLAT); g:SetHeight(1)
         g:SetPoint("TOPLEFT", 1, -1); g:SetPoint("TOPRIGHT", -1, -1)
-        made[1] = Detail(g, { paint = function(t) local lt = ns.theme.light; t:SetVertexColor(lt[1], lt[2], lt[3], 0.35) end })
-    elseif ns.style == "CELESTIAL" then
+        made[1] = Detail(g, { when = Mine, paint = function(t) local lt = ns.theme.light; t:SetVertexColor(lt[1], lt[2], lt[3], 0.35) end })
+    elseif style == "CELESTIAL" then
         local s = rim:CreateTexture(nil, "OVERLAY")
         s:SetTexture(ns.MEDIA .. "sparkle.tga"); s:SetSize(9, 9)
         s:SetPoint("CENTER", rim, "TOPLEFT", 1, -1)
         if s.SetBlendMode then s:SetBlendMode("ADD") end
-        made[1] = Detail(s, { paint = function(t) local a = ns.theme.accent; t:SetVertexColor(a[1], a[2], a[3], 0.9) end })
+        made[1] = Detail(s, { when = Mine, paint = function(t) local a = ns.theme.accent; t:SetVertexColor(a[1], a[2], a[3], 0.9) end })
     end
     for _, t in ipairs(made) do PaintDetail(t, details[t]) end
+    all[style] = made
     btn.suiIconEdge = made
     return made
 end
@@ -473,7 +481,7 @@ function ns:ThemeWords(key)
         add(sky and ({ [0] = "moon", "aurora", "nebula", "sun" })[sky] or nil)
     end
     if ns.ThemeMood then local okM, mood = pcall(ns.ThemeMood, ns, key); if okM then add(mood) end end     -- (ThemeRules.lua's calm, cosy, bold)
-    if t.season then add("seasonal"); add("holiday"); add(tostring(t.season):lower()) end
+    if t.season then add("seasonal"); add(t.yearSeason and "season" or "holiday"); add(tostring(t.season):lower()) end     -- (15.0: a season of the year is no holiday)
     add(ns.EMBLEMS[ns.ThemeEmblem(key) + 1])
     add(ns.ThemeUserNote(key))
     return table.concat(words, " "):lower()

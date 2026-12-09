@@ -25,6 +25,19 @@ local shownSeq = 0                                      -- (the order list windo
 -- A row's height: at least 22 (a click target), and room for its lettering at every font scale.
 local function RowH() return math.max(22, math.ceil(12 * (tonumber(ns.fontScale) or 1)) + 8) end
 ns.ListRowHeight = RowH
+-- (15.0, idea 144) Past 150% a line too long for its row takes a second line instead of being cut short: the list
+-- reflows. (15.0, idea 150) The second line's room grows with the space between lines (dyslexiaSpacing).
+local function Wraps(line, width)
+    if line.wrap then return true end
+    local scale = tonumber(ns.fontScale) or 1
+    if scale <= 1.5 or line.hasSecret then return false end
+    local text = line.left or line[1]
+    if type(text) ~= "string" or ns:IsSecret(text) then return false end
+    local plain = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", "  ")
+    return #plain * 12 * scale * 0.5 > (tonumber(width) or 340) * 0.7
+end
+ns.ListLineWraps = Wraps
+local function WrapExtra() return math.ceil(12 * (tonumber(ns.fontScale) or 1) * (1 + (ns.LineGapShare and ns.LineGapShare() or 0))) end
 -- A colour of the theme as a text colour code ("|cff..."), for a word inside a line: "text", "dim", "faint", "@accent".
 function ns:ToneHex(role, obj)
     local ok, r, g, b = pcall(ns.Role, ns, role, nil, obj)
@@ -134,6 +147,7 @@ function ns:ListWindow(key, title, note, width, height)
                     row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
                     row:SetScript("OnClick", ns:Guard("List", function(r, button) if r.line and r.line.click then r.line.click(button) end end))
                     row:SetScript("OnEnter", function(r)
+                        if ns.ReadingRuler then ns.ReadingRuler(w, r) end     -- (15.0, idea 149)
                         local link = r.line and r.line.link              -- (a line about an item: the item's own tooltip)
                         if not ns:IsSecret(link) and type(link) == "string" and link:find("|H", 1, true) then
                             GameTooltip:SetOwner(r, "ANCHOR_RIGHT")
@@ -162,7 +176,8 @@ function ns:ListWindow(key, title, note, width, height)
                 end
                 if self.virtual and row.line~=line and GameTooltip and GameTooltip.IsOwned and GameTooltip:IsOwned(row) then GameTooltip:Hide() end
                 row.line = line
-                local h = line.wrap and (rh + math.ceil(12 * (tonumber(ns.fontScale) or 1))) or rh
+                local wraps = Wraps(line, self.rowWidth)
+                local h = wraps and (rh + WrapExtra()) or rh
                 row:SetSize(self.rowWidth, h)
                 row:ClearAllPoints()
                 row:SetPoint("TOPLEFT", 0, -y)
@@ -171,8 +186,8 @@ function ns:ListWindow(key, title, note, width, height)
                 row.left:ClearAllPoints()
                 row.left:SetPoint("LEFT", 2 + indent, 0)
                 row.left:SetPoint("RIGHT", row.right, "LEFT", -8, 0)
-                if row.left.SetWordWrap then row.left:SetWordWrap(line.wrap and true or false) end
-                if row.left.SetMaxLines then row.left:SetMaxLines(line.wrap and 2 or 1) end
+                if row.left.SetWordWrap then row.left:SetWordWrap(wraps) end
+                if row.left.SetMaxLines then row.left:SetMaxLines(wraps and 2 or 1) end
                 row.suiNavLabel = not line.hasSecret and type(line.left or line[1]) == "string" and not ns:IsSecret(line.left or line[1]) and (line.left or line[1]) or nil
                 row.suiNavSkip = not line.click or nil                      -- (Tab passes over a row that does nothing)
                 row.hl:SetShown(line.click ~= nil)                    -- (only a row you can click lights up)
@@ -196,6 +211,7 @@ function ns:ListWindow(key, title, note, width, height)
                 row:Show()
             end
             for i = count + 1, #self.rows do self.rows[i].line = nil; self.rows[i]:Hide() end
+            if ns.ReadingRulerSync then ns.ReadingRulerSync(self) end     -- (15.0, idea 149: the ruler stays with its line)
         end
         function w:RefreshViewport(force)
             if not self.virtual or (not force and not self:IsShown()) then return end
@@ -216,11 +232,11 @@ function ns:ListWindow(key, title, note, width, height)
             local y,rh=0,RowH()
             if virtual then
                 self.offsets={0}
-                for _,line in ipairs(self.lines) do y=y+rh+(line.wrap and math.ceil(12*(tonumber(ns.fontScale) or 1)) or 0); self.offsets[#self.offsets+1]=y end
+                for _,line in ipairs(self.lines) do y=y+rh+(Wraps(line,self.rowWidth) and WrapExtra() or 0); self.offsets[#self.offsets+1]=y end
                 self.virtual=true
             else
                 self:RenderLines(1,#self.lines)
-                for _,line in ipairs(self.lines) do y=y+rh+(line.wrap and math.ceil(12*(tonumber(ns.fontScale) or 1)) or 0) end
+                for _,line in ipairs(self.lines) do y=y+rh+(Wraps(line,self.rowWidth) and WrapExtra() or 0) end
             end
             if self.area.SetContentHeight then self.area:SetContentHeight(y) end
             if self.virtual then self:RefreshViewport(true) end

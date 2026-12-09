@@ -85,6 +85,9 @@ ns.defaults = {
     gearCheck        = true,        -- /fgui gear: everyone in your group with their item level (11.16)
     groupLoot        = true,        -- in a group: whose upgrade a boss drop is, among players with the add-on (11.14)
     runLog           = true,        -- dungeon and raid runs: times, kills, wipes, deaths, loot; /fgui runs (11.14)
+    runSummary15     = true,        -- (15.0) one line after each run: time, bosses, deaths, gold and loot
+    roleWarn15       = true,        -- (15.0) a heads-up when a five-player group has no tank or no healer
+    raidSizeLayouts15 = false,      -- (15.0) with a layout per group size: raids of 10, 20 and 40 each keep their own
     farming          = true,        -- farming sessions: /fgui farm, gold and item value an hour (11.13)
     goldAuctionPanel = true,        -- gold ideas beside the auction house (the gold folder loads when it opens: Folders.lua)
     goldLedger       = true,        -- (14.5) where your gold went: a ledger by day and kind; /fgui ledger (EconomyLedger.lua)
@@ -196,6 +199,7 @@ ns.defaults = {
     executeLine      = false,       -- a tick on the target's health bar
     executePct       = 20,
     executeClass     = true,        -- (14.5) the execute line at your class's own share, read from its execute ability
+    rotationHelper   = false,       -- (15.0) a small strip showing the next ability by your class's priority list (it never presses anything)
     raidHealerMode   = false,       -- (14.5) while you heal: bigger raid cells, and mana bars on the healers only
     threatCompact    = false,       -- (14.5) while you tank: the threat meter is three slim rows of who comes next
     groupCDsByTime   = false,       -- (14.5) group cooldowns in one list by time left, whatever the kind
@@ -205,6 +209,18 @@ ns.defaults = {
     plateHealthPlate = true,        -- (14.5) Starcut: the dark plate behind a nameplate's health text (its own switch)
     plateCastImportant = false,     -- (14.5) nameplate casts: only the spells the game counts as important
     wipeReview       = true,        -- (14.5) a line after a wipe; /fgui wipe shows what went wrong
+    procAlerts       = false,       -- (15.0) a proc the game lights also flashes its icon mid-screen
+    procAlertSound   = true,        -- (15.0)   ...with a short sound
+    powerTicks       = false,       -- (15.0) a spark to the next energy or mana tick, and the five-second rule
+    comboPlanner     = false,       -- (15.0) rogues and druids: the combo bar lights when the finisher is worth it
+    rangeDot         = false,       -- (15.0) green, yellow or red by your target for your main spell's range
+    healAssign       = false,       -- (15.0) the tanks you heal marked on the raid frames (/fgui assign)
+    cdGrouped        = false,       -- (15.0) the cooldown tracker in groups: defensive, offensive, utility
+    ufBossCompact    = false,       -- (15.0) slim boss frames, closer together, for fights with several bosses
+    castLatency      = true,        -- (15.0) the end of your cast shaded by your latency: start the next one there
+    fightLog         = true,        -- (15.0) your damage, healing and interrupts in each of your last ten fights (/fgui fights)
+    interruptLine    = false,       -- (15.0)   ...and one line after a fight: interrupts landed and missed
+    aggroByRole      = true,        -- (15.0) the aggro warning by role: healers and damage before a pull, tanks when one is lost
     locAlert         = false,       -- a large icon while you are stunned, silenced, feared
     quickKeys        = true,        -- key bindings for your best healing potion and your best food and drink
     openAll          = false,       -- a button that opens the lockboxes and clams in your bags
@@ -218,6 +234,8 @@ ns.defaults = {
     questGuide       = true,        -- step-by-step quest guides (nothing shows until you follow one)
     guideSound       = true,
     guideCompactCombat = true,      -- (14.5) in a fight the guide panel is one line, its step
+    shareRoute       = false,       -- (15.0) as party leader, tell the party which guide step you are on (the owner's choice: off)
+    followLeaderRoute = true,       -- (15.0) show the party leader's shared step on the guide panel
     plannerGroup     = "solo",      -- which quests the route planner may pick: solo, grouped or all
     plannerLearnFlights = true,
     plannerRested    = true,        -- kills count double while you are rested
@@ -227,6 +245,7 @@ ns.defaults = {
     plannerClassQuests = true,      -- class quests are planned at the right time (and mentioned when they are ready)
     plannerDungeons  = true,        -- a dungeon run goes in the route when it gives more experience than the quests near you
     plannerAvoidPvP  = true,        -- (14.5) quests that flag you for PvP are left out of the route, unless you are flagged already
+    plannerFromLog   = false,       -- (15.0) Start from: My quest log first (the quests already in your log come first in the route)
     plannerLearnTimes = false,      -- (13.5) Help improve time estimates: keep level, quest and flight times, class only, for Share my times
     plannerPickReward = true,       -- the best reward is picked for you at a hand-in (never handed in)
     plannerLogAdvice = true,        -- the panel says which quests are worth abandoning when the log is nearly full
@@ -240,6 +259,7 @@ ns.defaults = {
     plannerProfession = true,       -- a stop at the trainer of a profession that has reached its cap
     plannerCraft     = true,        -- (14.5) a step in town to craft a recipe that still gives skill, when you carry what it takes
     plannerDanger    = true,        -- (14.5) elites, strong monsters, deaths and contested zones on the route are marked on the panel
+    plannerMinXP     = 0,           -- (15.0) side quests under this share of a level (percent) are left out of the route; 0 is off
     plannerMail      = true,        -- a stop at a mailbox when mail is waiting and it is close
     plannerExplore   = true,        -- unexplored spots close to the route
     plannerGather    = true,        -- herbs and ore you have gathered before, close to the route (and a note to skin kills)
@@ -277,6 +297,12 @@ ns.defaults = {
     recentMates      = true,        -- the people you grouped with lately
     groupNotices     = false,       -- a line and a sound when someone joins or leaves
     rollTracker      = true,        -- /fgui rolls
+    partyQuestShare  = false,       -- (15.0) tell your party (those with the add-on) how far you are with each quest
+    lootRulesNote    = true,        -- (15.0) one line with the loot method and threshold when you join a group
+    spamSuggest      = false,       -- (15.0) spot spam in chat and list who to ignore (you confirm each)
+    whisperKeep      = false,       -- (15.0) keep the whisper window's conversations between sessions (/fgui whispers clear)
+    bgPanel          = false,       -- (15.0) a battleground panel: each base or flag, what it is doing, and its timer
+    pvpNearWarn      = false,       -- (15.0) a heads-up when an enemy player flagged for PvP comes near in the open world
     raidSort         = "group",     -- raid frames by group, role or name
     flightTimer      = true,        -- a bar for the time left on a flight path
     fishingMode      = false,       -- louder splash, auto-loot, while a fishing pole is equipped
@@ -394,6 +420,7 @@ ns.defaults = {
     tweakPlateDim    = false,       -- (14.0) the game's own setting: nameplates that are not your target fainter
     toolWindowsTheme = false,       -- (14.0) the planner and gold windows wear the theme, not the settings window's calm look
     seasonalThemes   = false,       -- (14.0) during a holiday, its theme; afterwards yours again (themeBeforeSeason)
+    yearSeasonThemes = false,       -- (15.0, idea 120) between holidays, the theme of the season of the year (ns.YEAR_SEASONS)
     themeRaidLock    = false,       -- (14.0) in a raid, nothing changes the theme by itself (ThemeReason.lua, the "lock" source)
     glassFrost       = true,        -- (14.0) a frost along a glass pane's sides, lit at the top and fading down (ThemeLooks.lua)
     themeMotion      = true,        -- (14.0) a glint along glass windows now and then, a candle flicker in Fantasy corners
@@ -411,6 +438,16 @@ ns.defaults = {
     tipHeader        = true,        -- (14.0) a plate in the accent behind a tooltip's first line
     largerText       = false,       -- (14.0) one switch: all the add-on's lettering at 125% (fontScaleBefore keeps your own size)
     largerTextSize   = 125,         -- (14.5) ...or at 150% or 175%
+    -- accessibility (15.0, ideas 142-155: AccessSech15.lua)
+    combatCues       = false,       -- (15.0) a sound of its own for low health, aggro and a cast to interrupt
+    bossNoteSpeak    = false,       -- (15.0) your boss note read aloud on the pull
+    starcutContrast  = false,       -- (15.0) high-contrast Starcut: the thickest rims at full strength, a firmer dark edge
+    tooltipLinger    = 0,           -- (15.0) milliseconds a tooltip's words stay after it goes (0: none)
+    readingRuler     = false,       -- (15.0) a ruler under the line you are reading in the add-on's list windows
+    dyslexiaSpacing  = false,       -- (15.0) more space between the lines of the add-on's lettering
+    captionsMore     = true,        -- (15.0) captions also for stealth, a boss's casts and quest events (with captions on)
+    motionPreset     = "FULL",      -- (15.0) every animation: FULL, GENTLE or NONE
+    questSteps       = false,       -- (15.0) a quest's text in short steps with its key words picked out
     fontScale        = 100,         -- all lettering, percent
     uiScale          = 100,         -- the whole interface, percent of the game's (or pixel-perfect) scale
     smoothBars       = true,
@@ -436,10 +473,13 @@ ns.defaults = {
     stillSky         = false,       -- (12.2) the Celestial sky holds still: no twinkling, no shooting stars
     tooltipDelay     = 0,           -- (12.2) milliseconds the mouse rests before a tooltip shows
     keyNavSay        = false,       -- (14.5) say each setting the keyboard reaches in the settings
+    screenReader     = false,       -- (15.0) screen reader mode: every add-on window read aloud as the keys move through it
+    coach            = false,       -- (15.0) first-week tips (switched on for a new install only: FirstWeekCoach15.lua)
     bigHitAreas      = false,       -- (14.5) the add-on's small buttons take a click from a little way round them
     holdConfirm      = false,       -- (14.5) hold a "click to confirm" button down a second instead of clicking twice
     speakVoice       = "",          -- (14.5) the name of the game's reading voice to use ("": its first)
     autoCompact      = true,        -- (14.5) a full character history has its oldest week summarized by week, not dropped
+    startupBudget    = 0,           -- (15.0) ms: a feature that took longer to start waits until after the loading screen (0, as it comes: none wait; the owner turns it on after a live check)
     combatFocus      = false,       -- dim the quest tracker and info bar during a fight
     tooltipCursor    = false,       -- tooltips follow the mouse instead of sitting in the corner
     xpNumbers        = false,       -- the XP and reputation bars' text as amounts ("4,520 / 10,000") instead of a percentage
@@ -457,6 +497,8 @@ ns.defaults = {
     bagPlacePerChar  = true,        -- (14.5) the bag and bank windows open where each character last put them
     junkReview       = false,       -- (14.5) at a vendor, the junk to sell is listed first, once a visit
     merchantSearch   = true,        -- (14.5) a search box above the vendor's window
+    bagQualityTint   = false,       -- (15.0) the bag window washes each item's slot in its quality color (Belongings15.lua)
+    reagentBars      = false,       -- (15.0) small bars for your arrows or bullets, soul shards and class reagents
     tooltipIDs       = false,       -- item and spell ID numbers in tooltips
     moveWindows      = true,        -- the game's own windows can be dragged, and open where they were left
     windowPos        = {},          -- where: [window name] = { point, relative point, x, y }
@@ -519,6 +561,20 @@ ns.defaults = {
     combatTextFont   = false,
     loginSplash      = false,
     themeByPlace     = false,
+    zoneThemes       = false,       -- (15.0, idea 121) with Theme by place, "Everywhere else" wears the zone's own theme (LookIdeas15.lua)
+    themeClassColor  = "MINE",      -- (15.0, idea 122) the class whose color the class themes wear: "MINE" or a class token
+    plateThreatClear = true,        -- (15.0, idea 123) Starcut nameplates: the threat edge drawn twice as thick, with a soft glow
+    borderShimmer    = true,        -- (15.0, idea 124) a slow shimmer on our windows' borders (a Look preset setting: off with Calm)
+    fontFrames       = "",          -- (15.0, idea 126) a lettering for the unit frames ("" = as everywhere)
+    fontChat         = "",          -- (15.0, idea 126) a lettering for chat
+    fontTips         = "",          -- (15.0, idea 126) a lettering for tooltips
+    minimapCut       = "NONE",      -- (15.0, idea 128) "HEX" or "SHIELD": the minimap cut to that shape
+    weatherSky       = false,       -- (15.0, idea 129) Celestial skies clouded by the zone's weather
+    dayLight         = false,       -- (15.0, idea 130) panels warmer at dawn and dusk, cooler at night, by the game's clock
+    themeHoverLive   = false,       -- (15.0, idea 131) resting on a theme in the picker puts it on your real interface
+    barSkin          = "AUTO",      -- (15.0, idea 134) action buttons: "AUTO", "GEM", "GLASS" or "FANTASY"
+    castStyle        = "AUTO",      -- (15.0, idea 135) the cast bar: "AUTO", "THIN", "BOLD" or "STARCUT"
+    showcaseFrame    = false,       -- (15.0, idea 137) a themed border round the screen in screenshot mode
     ufFocusTarget    = true,        -- a small frame for what your focus is targeting
     ufThemeBars      = true,        -- (14.0) health and power bars lean a little toward the theme, their meaning kept
     ufLowHealth      = true,        -- (14.0) a red wash on a health bar that runs low
@@ -610,6 +666,7 @@ ns.defaults = {
     raidW = 78, raidH = 38,
     crashReports     = false,       -- (13.5) Keep crash reports (Accessibility): each distinct error kept, names removed where found, for Report a problem
     crashFreeCount   = false,       -- (14.5) Count error-free sessions (Help and problems): a local count, shown in /fgui support status
+    memoryBudgetWarn = true,        -- (15.0) a line in chat, once a session, when a part of the add-on grows past its memory budget
 }
 
 -- Roles -----------------------------------------------------------------------
@@ -689,7 +746,7 @@ function ns:AccentColor(key)
         end
     end
     if key == "CLASS" then
-        local _, class = UnitClass("player")
+        local class = ns.ThemeClassToken and ns.ThemeClassToken() or select(2, UnitClass("player"))     -- (15.0, idea 122)
         local r, g, b = ns:ClassRGB(class)
         if r then return r, g, b end
     end
@@ -1439,6 +1496,23 @@ ns.themes = {
         bg = { 0.06, 0.045, 0.03 }, border = { 0.46, 0.36, 0.26 }, rim = { 0.015, 0.011, 0.007 },
         grain = { 1, 1, 1, 0 }, light = { 1, 0.865, 0.78 }, plate = { 0.156, 0.117, 0.078 },
         text = { 0.953, 0.94, 0.927 }, dim = { 0.791, 0.749, 0.72 }, faint = { 0.62, 0.573, 0.541 }, btn = { 1, 0.879, 0.802 } },
+    -- (15.0, idea 120) the seasons of the year (season = the season; on by date with yearSeasonThemes, ns.YEAR_SEASONS)
+    Y_WINTER = { name = "Glass: First Snow (snowfield white, pine green)", season = "WINTER", yearSeason = true, style = "GLASS", accent = "EMERALD",
+        bg = { 0.94, 0.955, 0.96 }, border = { 0.3, 0.46, 0.42 }, rim = { 0.55, 0.65, 0.62 },
+        grain = { 1, 1, 1, 0 }, light = { 1, 1, 1 }, plate = { 0.85, 0.885, 0.89 },
+        text = { 0.05, 0.11, 0.1 }, dim = { 0.21, 0.3, 0.28 }, faint = { 0.35, 0.44, 0.42 }, btn = { 0.06, 0.13, 0.11 } },
+    Y_SPRING = { name = "Fantasy: Budding Grove (spring moss and blossom)", season = "SPRING", yearSeason = true, accent = "BLUSH",
+        bg = { 0.05, 0.075, 0.045 }, border = { 0.44, 0.56, 0.34 }, rim = { 0.013, 0.019, 0.011 },
+        grain = { 0.616, 0.784, 0.476, 0.12 }, light = { 1, 0.85, 0.895 }, plate = { 0.13, 0.195, 0.117 },
+        text = { 0.94, 0.953, 0.93 }, dim = { 0.78, 0.8, 0.74 }, faint = { 0.6, 0.63, 0.56 }, btn = { 1, 0.865, 0.905 } },
+    Y_SUMMER = { name = "Celestial: Short Night (summer, deep teal sky)", season = "SUMMER", yearSeason = true, style = "CELESTIAL", accent = "AMBER",
+        bg = { 0.02, 0.06, 0.07 }, border = { 0.28, 0.46, 0.5 }, rim = { 0.005, 0.015, 0.018 },
+        grain = { 1, 1, 1, 0 }, light = { 1, 0.91, 0.7 }, plate = { 0.052, 0.156, 0.182 },
+        text = { 0.93, 0.95, 0.953 }, dim = { 0.76, 0.78, 0.72 }, faint = { 0.58, 0.6, 0.53 }, btn = { 1, 0.919, 0.73 } },
+    Y_AUTUMN = { name = "Glass: Leaf Fall (russet and gold)", season = "AUTUMN", yearSeason = true, style = "GLASS", accent = "AMBER",
+        bg = { 0.1, 0.055, 0.035 }, border = { 0.62, 0.38, 0.22 }, rim = { 0.025, 0.014, 0.009 },
+        grain = { 1, 1, 1, 0 }, light = { 1, 0.87, 0.65 }, plate = { 0.26, 0.143, 0.091 },
+        text = { 0.953, 0.93, 0.91 }, dim = { 0.79, 0.74, 0.68 }, faint = { 0.62, 0.57, 0.5 }, btn = { 1, 0.883, 0.685 } },
     -- 14.0 (ideas 126-130, 222, 224-227): elements, moods, races, factions, more zones and dungeons
     C_CAMPFIRE = { name = "Celestial: Campfire Sky (cosy embers)", style = "CELESTIAL", accent = "EMBER",
         bg = { 0.065, 0.04, 0.035 }, border = { 0.5, 0.32, 0.24 }, rim = { 0.016, 0.01, 0.009 },
@@ -1539,26 +1613,26 @@ ns.themeOrder = { "SMOKE", "FROSTED", "MIDNIGHT", "AURORA", "BLUSH", "EMERALD", 
                   "GLACIER", "LAGOON", "HONEY", "STORM", "CORALREEF", "NEBULA",
                   "SAPPHIRE", "RUBY", "TOPAZ", "PEARL", "OBSIDIAN", "MINTLEAF", "LAVENDER", "COPPER",
                   "BLOSSOM", "LIME", "INDIGO", "STEELBLUE", "MOCHA", "VOID",
-                  "GRAPHITE", "NOIR", "CONTRAST", "MOONWELL", "ELWYNN", "WINTERSPRING", "RIVERGLADES", "ZEPHRAS", "S_LOVE", "S_DARKMOON", "HOLYLIGHT", "NATURE", "E_FIRE", "E_WATER", "E_EARTH", "E_AIR", "CALM", "BOLD", "GNOME", "FERALAS", "AZSHARA", "DUNMOROGH", "DUSTWALLOW", "BLACKFATHOM", "WAILING", "MARAUDON", "PORCELAIN", "LINEN", "MORNINGMIST", "FROSTLIGHT", "MIDNIGHTLIGHT",
+                  "GRAPHITE", "NOIR", "CONTRAST", "MOONWELL", "ELWYNN", "WINTERSPRING", "RIVERGLADES", "ZEPHRAS", "S_LOVE", "S_DARKMOON", "HOLYLIGHT", "NATURE", "E_FIRE", "E_WATER", "E_EARTH", "E_AIR", "CALM", "BOLD", "GNOME", "FERALAS", "AZSHARA", "DUNMOROGH", "DUSTWALLOW", "BLACKFATHOM", "WAILING", "MARAUDON", "PORCELAIN", "LINEN", "MORNINGMIST", "FROSTLIGHT", "MIDNIGHTLIGHT", "Y_WINTER", "Y_AUTUMN",
                   "GCLASS",
                   "WARM", "DARK", "COLD", "FOREST", "BLOOD", "ARCANE", "SAND", "FORGE", "ROYAL", "ABYSS", "FEL", "BONE", "ONYX", "FCONTRAST",
                   "DRAGON", "MOON", "VERDIGRIS", "AUTUMN", "TWILIGHT", "PLAGUE", "STEEL", "SUNWELL", "ROSEWOOD",
                   "FROSTFIRE", "DREAM", "SHADOW", "TITAN", "LIGHTFORGED", "NETHER", "TUNDRA", "JUNGLE",
-                  "MOLTEN", "TIDAL", "WINE", "ASHEN", "OAK", "STORMCALLER", "STARLIGHT", "DRAGONSCALE", "IRONFORGE", "TANARIS", "UNGORO", "STRANGLETHORN", "BLACKROCK", "ZULGURUB", "AHNQIRAJ", "MOLTENCORE", "ONYXIA", "S_HALLOW", "S_WINTERVEIL", "S_BREWFEST", "LIBRARY", "COSY", "ALLIANCE", "HORDE", "HUMAN", "DWARF", "ORC", "TROLL", "TAUREN", "WESTFALL", "HINTERLANDS", "DEADMINES", "SCARLETMON", "SCHOLOMANCE", "STRATHOLME", "ULDAMAN", "GNOMEREGAN", "PARCHMENT", "BIRCHWOOD", "MARBLEHALL", "WARMLIGHT",
+                  "MOLTEN", "TIDAL", "WINE", "ASHEN", "OAK", "STORMCALLER", "STARLIGHT", "DRAGONSCALE", "IRONFORGE", "TANARIS", "UNGORO", "STRANGLETHORN", "BLACKROCK", "ZULGURUB", "AHNQIRAJ", "MOLTENCORE", "ONYXIA", "S_HALLOW", "S_WINTERVEIL", "S_BREWFEST", "LIBRARY", "COSY", "ALLIANCE", "HORDE", "HUMAN", "DWARF", "ORC", "TROLL", "TAUREN", "WESTFALL", "HINTERLANDS", "DEADMINES", "SCARLETMON", "SCHOLOMANCE", "STRATHOLME", "ULDAMAN", "GNOMEREGAN", "PARCHMENT", "BIRCHWOOD", "MARBLEHALL", "WARMLIGHT", "Y_SPRING",
                   "CLASS",
                   "C_POLARIS", "C_ECLIPSE", "C_BLUEHOUR", "C_ZENITH", "C_DESERT", "C_MOON", "C_BLOODMOON",
                   "C_AURORA", "C_WINTER", "C_COMET", "C_STARSTORM", "C_SOLSTICE", "C_VOID", "C_GROVE",
                   "C_TIDES", "C_HARVEST", "C_DAWN", "C_DUSK", "C_STARLIGHT", "C_REDPLANET",
                   "C_OPALINE", "C_DEEPSPACE", "C_FELSKY",
                   "C_PEARLMOON", "C_SPIRIT", "C_ARCANE", "C_NEBULA", "C_EMERALD",
-                  "C_CRYSTAL", "C_ASTROLABE", "C_CONTRAST", "C_NAXX", "C_HYJAL", "C_SHENDRALAS", "C_FELWOOD", "C_ASHENVALE", "C_LUNAR", "C_MIDSUMMER", "C_CAMPFIRE", "C_NIGHTELF", "C_UNDEAD", "C_SKYBORNE", "C_DUSKWOOD", "C_DARKSHORE", "C_MOONGLADE", "C_BLASTED", "C_SHADOWFANG", "C_DAYBREAK", "C_DAYMOON",
+                  "C_CRYSTAL", "C_ASTROLABE", "C_CONTRAST", "C_NAXX", "C_HYJAL", "C_SHENDRALAS", "C_FELWOOD", "C_ASHENVALE", "C_LUNAR", "C_MIDSUMMER", "C_CAMPFIRE", "C_NIGHTELF", "C_UNDEAD", "C_SKYBORNE", "C_DUSKWOOD", "C_DARKSHORE", "C_MOONGLADE", "C_BLASTED", "C_SHADOWFANG", "C_DAYBREAK", "C_DAYMOON", "Y_SUMMER",
                   "CCLASS" }
 ns.colors = {}
 
 -- A theme derived from the player's class color: dark panels tinted with it, rims in a muted version of it.
 local function ClassTheme()
     local r, g, b = 0.78, 0.61, 0.43
-    local _, class = UnitClass("player")
+    local class = ns.ThemeClassToken and ns.ThemeClassToken() or select(2, UnitClass("player"))     -- (15.0, idea 122: any class's color)
     local cr, cg, cb = ns:ClassRGB(class)
     if cr then r, g, b = cr, cg, cb end
     return {
@@ -1576,7 +1650,7 @@ end
 -- The Celestial family's class theme: a night sky, its stars and lines in your class color.
 local function CelestialClassTheme()
     local r, g, b = 0.6, 0.7, 1
-    local _, class = UnitClass("player")
+    local class = ns.ThemeClassToken and ns.ThemeClassToken() or select(2, UnitClass("player"))     -- (15.0, idea 122)
     local cr, cg, cb = ns:ClassRGB(class)
     if cr then r, g, b = cr, cg, cb end
     return { style = "CELESTIAL",
@@ -1909,7 +1983,7 @@ function ns:ThemeColors(key)
     local accent
     if t.custom then accent = t.custom.accent
     elseif t.accent == "CLASS" then
-        local _, class = UnitClass("player")
+        local class = ns.ThemeClassToken and ns.ThemeClassToken() or select(2, UnitClass("player"))     -- (15.0, idea 122)
         local cc = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
         accent = cc and { cc.r, cc.g, cc.b } or { 1, 0.82, 0.4 }
     else accent = ns.accents[t.accent or "AZURE"] or ns.accents.AZURE end
@@ -2092,6 +2166,7 @@ function ns:BuildPalette()
     ns.windowAlpha = (ns.style == "GLASS") and math.max(0.5, math.min(1, (tonumber(ns.db.windowAlpha) or 95) / 100)) or 1
     local th = ns.theme
     local parts, colors, edge = ns.BuildBasePalette(t, ns.ThemeBrightness(key) / 100, ns.db.nightMode and true or false)
+    if ns.DayLightAdjust then parts, colors = ns.DayLightAdjust(parts, colors) end      -- (15.0, idea 130) warmer at dawn and dusk, cooler at night
     -- Keep the live RGB arrays for consumers that retain references to these three roles.
     for _, k in ipairs({ "bg", "border", "rim" }) do
         th[k][1], th[k][2], th[k][3] = parts[k][1], parts[k][2], parts[k][3]
@@ -2155,6 +2230,18 @@ function ns.SeasonTheme(season)
     end
     return nil
 end
+-- (15.0, idea 120) The seasons of the year, by month as the northern half of the world counts them. With
+-- yearSeasonThemes on, the season's theme is worn on the days no holiday's theme is (a holiday comes first).
+ns.YEAR_SEASONS = { "WINTER", "WINTER", "SPRING", "SPRING", "SPRING", "SUMMER", "SUMMER", "SUMMER", "AUTUMN", "AUTUMN", "AUTUMN", "WINTER" }
+function ns.YearSeasonOn(month) return ns.YEAR_SEASONS[tonumber(month) or 0] end
+-- The theme the calendar asks for on a day: the holiday's (seasonalThemes), else the season's (yearSeasonThemes), else nil.
+function ns.CalendarTheme(month, day, db)
+    db = db or ns.db
+    if type(db) ~= "table" or type(month) ~= "number" then return nil end
+    local key = db.seasonalThemes and ns.SeasonTheme(ns.SeasonOn(month, day or 1)) or nil
+    if not key and db.yearSeasonThemes then key = ns.SeasonTheme(ns.YearSeasonOn(month)) end
+    return key
+end
 -- Sets the theme for today (no redraw: at login this runs before anything is drawn; the switch redraws).
 function ns:CheckSeason(month, day)
     if type(ns.db) ~= "table" then return nil end
@@ -2165,7 +2252,9 @@ function ns:CheckSeason(month, day)
         month, day = m, dd
     end
     local cur = ns.themes[ns.db.theme or ""]
-    local key = ns.db.seasonalThemes and ns.SeasonTheme(ns.SeasonOn(month, day)) or nil
+    local key                                                -- (15.0: a holiday, or the season of the year)
+    if ns.CalendarTheme then key = ns.CalendarTheme(month, day)
+    else key = ns.db.seasonalThemes and ns.SeasonTheme(ns.SeasonOn(month, day)) or nil end
     if key then
         if ns.db.theme ~= key then
             if not (cur and cur.season) then
@@ -2198,7 +2287,7 @@ end
 
 function ns:ApplyTheme()
     ns:PreloadFonts()
-    ns.fontScale = math.max(0.7, math.min(1.75, (tonumber(ns.db.fontScale) or 100) / 100))      -- (14.5: up to 175%)
+    ns.fontScale = math.max(0.7, math.min(2, (tonumber(ns.db.fontScale) or 100) / 100))      -- (14.5: up to 175%; 15.0, idea 144: up to 200%)
     if not ns.localeLoaded then
         ns.localeLoaded = true
         ns:LoadLocale()
@@ -3234,6 +3323,8 @@ BINDING_NAME_FANTASYGLASSUI_SKILLUPS = "Skill-ups (profession window open)"
 BINDING_NAME_FANTASYGLASSUI_READ = "Read aloud (tooltip, quest or last whisper)"
 BINDING_NAME_FANTASYGLASSUI_THEMENEXT = "Next favorite theme"
 BINDING_NAME_FANTASYGLASSUI_THEMEPREV = "Previous favorite theme"
+BINDING_NAME_FANTASYGLASSUI_NAVNEXT = "Window keys: next choice"      -- (15.0, idea 147)
+BINDING_NAME_FANTASYGLASSUI_NAVPRESS = "Window keys: press the choice"
 for i = 1, 5 do ns.GameGlobal("BINDING_NAME_FANTASYGLASSUI_GEARSET" .. i, format("Gear set %d (A to Z)", i), "bindings") end
 for i = 1, 4 do ns.GameGlobal("BINDING_NAME_CLICK FantasyGlassUIConsumable" .. i .. ":LeftButton", format("Consumables bar: button %d", i), "bindings") end
 -- Binding labels are translated by Skin.lua, retaining the original English names.
@@ -3243,6 +3334,7 @@ function FantasyGlassUI_Binding(which, keystate)
     local setNumber = tonumber(tostring(which):match("^GEARSET(%d)$"))
     if setNumber then if ns.WearSetNumber then ns:WearSetNumber(setNumber) end; return end
     if which == "READ" then if ns.ReadAloud then ns:ReadAloud() end; return end
+    if which == "NAVNEXT" or which == "NAVPRESS" then if ns.OneKeyNav then ns.OneKeyNav(which == "NAVPRESS") end; return end   -- (15.0, idea 147)
     if which == "THEMENEXT" or which == "THEMEPREV" then ns:CycleFavoriteTheme(which == "THEMEPREV" and -1 or 1); return end   -- (14.0)
     if which == "OPTIONS" then ns:ToggleConfig()
     elseif which == "MOVE" then ns:ToggleMove()
@@ -3363,6 +3455,7 @@ f:SetScript("OnEvent", function(_, event, name)
         if ns.HealthLogin then pcall(ns.HealthLogin, ns) end     -- (the check after a game update: may leave parts off, Health.lua)
         local count, startedCount = 0, {}
         local stepped = {}
+        if ns.StartupPlanNow then pcall(ns.StartupPlanNow, ns) end     -- (15.0) the slow ones wait (StartupBudget15.lua)
         for _, m in ipairs(ns.modules) do
             local other = ns.db[m.key] and ns:ConflictFor(m.key)
             if other then                                     -- another add-on does this job: leave it to that one
@@ -3370,6 +3463,8 @@ f:SetScript("OnEvent", function(_, event, name)
                 ns.steppedAside[m.key] = other
             elseif ns.db[m.key] and ns.healthOff[m.key] then
                 -- left off: the game's update broke what this part needs (Health.lua). It neither starts nor counts.
+            elseif ns.db[m.key] and ns.startupPending and ns.startupPending[m.key] and ns.StartupQueue then
+                ns.StartupQueue(m)                           -- (15.0) started after the loading screen
             elseif ns.db[m.key] then
                 ns.startingModule = m.key                    -- (panels made now belong to this feature: see "What's this?")
                 local t0 = ns.DiagnosticClock(debugprofilestop)
@@ -3403,6 +3498,7 @@ f:SetScript("OnEvent", function(_, event, name)
             ns.initializationFailures[key] = true
             if ns.NoteFeatureError then pcall(ns.NoteFeatureError, key, "module " .. key, "dependency failed during startup", true) end
         end
+        if ns.StartupAfterLogin then pcall(ns.StartupAfterLogin, ns) end   -- (15.0) keep the times; the rest after the loading screen
         if ns.db.loginLine ~= false then ns:Print("v%s loaded (%d modules). Type |cffffff00/fgui|r for options.", ns.version, count) end
         if #stepped > 0 then
             local seen, names = {}, {}
@@ -3679,10 +3775,23 @@ ns.helpLines = {
     { "/fgui guide route", "change, move or take out the steps of the guide you are following" },
     { "/fgui guide build <name>", "write a new guide step by step: a form for each step, and Here for where you stand" },   -- (14.5)
     { "/fgui guide duo [name]", "plan one route with a friend who has the add-on (/fgui guide duo off to stop)" },
+    { "/fgui guide leader", "point your arrow at your party leader's shared route step (/fgui guide leader off to stop)" },   -- (15.0)
     { "/fgui guide share", "your route as a plan code to copy, to read on the website's plan page" },
     { "/fgui guide keys", "the guide panel's menu, to use with the keyboard" },
     { "/fgui guide rested", "your rested experience: how much you have, how much you will have when you come back, and the nearest inn" },
     { "/fgui guide today", "which character today: each one's rest, lockouts and next step, and which has the most to gain" },
+    { "/fgui guide dungeons", "dungeons for your level: their quests and where they start, your gear, and putting one in your route" },
+    { "/fgui guide cleanup", "quest log clean-up: the quests worth abandoning, and why" },   -- (15.0)
+    { "/fgui guide forecast [level]", "when you reach the next levels at your pace; with a level, the panel says it as you play (off to stop)" },
+    { "/fgui guide week", "this week's levelling: levels, hours, experience and the best zones" },
+    { "/fgui guide replay [today]", "yesterday's path and where time was lost, and on the world map" },
+    { "/fgui guide grind", "the best grind spots for your level, with experience an hour" },
+    { "/fgui guide groups", "elite and group quests near your level, with how many players each needs" },
+    { "/fgui guide zones", "zone completion: quests done, left and worth doing in each zone" },
+    { "/fgui guide flights", "flight points you have not learned that your route passes" },
+    { "/fgui guide leads", "quests here that lead into the zone your route goes to next" },
+    { "/fgui guide hearth", "where to set your hearthstone for tomorrow's route" },
+    { "/fgui guide checkpoint [back|clear]", "save the point you are at on the route, and go back to it after a detour" },
     { "/fgui guide gold", "ways to make gold: ideas for this character, each with Go, which plans the trip (or its own minimap button, or Ctrl-click the options button)" },
     { "Groups and raids" },
     { "/fgui ready", "who in your group is missing food, a flask or a class buff" },
@@ -3748,8 +3857,8 @@ ns.helpLines = {
     { "People and notes" },
     { "/fgui note <text>", "a note on the player you have targeted (\"list\" shows them all)" },
     { "/fgui recent", "the people you grouped with lately: whisper or invite" },
-    { "/fgui whispers", "the whisper window" },
-    { "/fgui chattabs", "make a Loot tab and a Whispers tab" },
+    { "/fgui whispers [name|clear [name]]", "the whisper window; clear forgets the conversations (all, or with one player)" },
+    { "/fgui chattabs [questing|raiding|trading]", "make a Loot tab and a Whispers tab, or a preset's tabs" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
     { "/fgui want [less, more, calm, light or back]", "settings by goal: less clutter, more information, a calmer screen, lighter on a slow computer" },
@@ -3762,6 +3871,50 @@ ns.helpLines = {
     { "/fgui switches", "every switch on and off at a glance, and those waiting for a /reload" },
     { "/fgui quicksetup", "the setup in three questions" },
     { "/fgui tour windows", "a walk through the main windows" },
+    { "/fgui assign <name>", "a tank you heal, marked on the raid frames (again to take off; alone: the list)" },     -- (15.0)
+    { "/fgui finisher <spell> <points>", "the finisher the combo bar lights for, and at how many points" },     -- (15.0)
+    { "/fgui rangespell <spell>", "the spell the range dot measures (alone: the first on bar 1)" },     -- (15.0)
+    { "/fgui cdgroup <ability> defensive", "put a tracked cooldown in a group: defensive, offensive or utility (alone: guessed)" },     -- (15.0)
+    { "/fgui fights", "your last fights: your damage and healing by ability, and your interrupts" },     -- (15.0)
+    { "/fgui classtips", "short tips for your class at your level (a class name: that class)" },     -- (15.0)
+    { "/fgui death replay", "the last minute before your death, step by step" },     -- (15.0)
+    { "/fgui find <word>", "one search over every character's bags, bank, mail and guild bank" },     -- (15.0) Belongings15.lua
+    { "/fgui banktabs", "a suggested bank tab for each kind of item: reagents, gear sets, quest items..." },
+    { "/fgui itemage", "what has sat unchanged longest in your bags and bank" },
+    { "/fgui clutter", "soulbound gear no gear set uses, well below what you wear or unused for a month" },
+    { "/fgui setshared", "the items two or more of your gear sets share" },
+    { "/fgui mailcal", "when the mail on each of your characters leaves, soonest first" },
+    { "/fgui itemnote [item] <note>", "your own note on an item, in its tooltip and at a vendor who sells it; alone: every note" },
+    { "/fgui alttasks", "what each of your characters should do next: train, mail, sell, bank" },
+    { "/fgui ilvl", "each character's item level over time" },
+    { "/fgui questclean", "quest items in your bags that no quest in your log needs now" },
+    { "/fgui recap played", "time played on each character, week by week" },
+    { "/fgui partyquests", "who in your party still needs which quest objective (party members with the add-on who share)" },     -- (15.0)
+    { "/fgui spam [clear]", "the players whose messages looked like spam this session; click twice to ignore one" },     -- (15.0)
+    { "/fgui guild [word]", "your guild: level, class, professions, where they are or when last seen, and your notes" },     -- (15.0)
+    { "/fgui guildevents", "the guild's events and your own from the game's calendar, the next 30 days" },     -- (15.0)
+    { "/fgui lfgtags [add <words>]", "tags for the group finder: click them on, then copy the line" },     -- (15.0)
+    { "/fgui honor", "honor this session and an hour, and per battleground" },     -- (15.0)
+    { "/fgui bg", "show or hide the battleground panel: each base or flag and its timer" },     -- (15.0)
+    { "/fgui rolelayout tank|healer|damage", "place the frames the way that suits that role" },      -- (15.0)
+    { "/fgui dungeonquests [dungeon]", "every quest for a dungeon to pick up before you go, with where each starts (alone: the dungeons for your level)" },     -- (15.0)
+    { "/fgui bosses [place]", "the bosses of where you are in your usual order: done, next, your note and wished loot" },     -- (15.0)
+    { "/fgui phase", "mark a new phase in a boss fight (list: what you learned; clear <boss>)" },     -- (15.0)
+    { "/fgui tries [place]", "tries per boss, the try it first died on, and how close you got" },     -- (15.0)
+    { "/fgui council", "for the master looter or leader: the loot each group member got in your logged runs" },     -- (15.0)
+    { "/fgui mobnote <text>", "a note on the monster you target, said when you target it inside (list, clear)" },     -- (15.0)
+    { "/fgui repruns", "the reputation each dungeon and raid gave you a run, against your reputation goals" },     -- (15.0)
+    { "/fgui preraid", "the best dungeon gear for your role, slot by slot, and where it drops" },     -- (15.0)
+    { "/fgui raidcons [add <item> <n>|remove <item>|reset]", "a raid night's flasks, food and potions: what you have, what is left to get and its cost" },     -- (15.0)
+    { "/fgui resist [<raid> <school> <n>]", "your resistances against each raid's aim, and the resistance gear in your bags" },     -- (15.0)
+    { "/fgui cdsheet", "the group's key cooldowns by player" },     -- (15.0)
+    { "/fgui lockouts calendar", "every character's lockouts by the day they reset" },     -- (15.0)
+    { "/fgui raidkeys", "the keys and quest items each of your characters holds" },     -- (15.0)
+    { "/fgui profplan [profession] [skill]", "the cheapest way to that skill, step by step, with a shopping list; nothing is bought for you" },     -- (15.0)
+    { "/fgui bagspace [n]", "what to sell, bank or destroy to free n bag slots, what you give up least first; you do the selling" },     -- (15.0)
+    { "/fgui acceptance", "the release checks to do in the real game, to tick off on this character" },
+    { "/fgui rotation [from to | reset]", "the rotation helper's order: a window to reorder it, or move one place to another" },     -- (15.0)
+    { "/fgui thememaker [glass|fantasy|celestial]", "the theme maker: a family, your colors, live on your UI, checked for readability; saved, it gives its code" },     -- (15.0)
     { "/fgui errors", "this session's errors, the same one from several places on one line with its count" },     -- (14.5)
     { "/fgui revive <feature>", "turn back on a feature that stopped itself after three errors (alone: which have stopped)" },     -- (14.5)
     { "/fgui taint", "the add-on's writes to the game's own tables since login, and its hooks (also /fgui support taint)" },     -- (14.5)
@@ -3825,7 +3978,7 @@ ns.helpLines = {
     { "/fgui read", "read aloud what is under the mouse, the quest you are reading, or the last whisper (tooltip, quest, whisper)" },
     { "/fgui keys left | numpad | back", "keys for one hand: round W, A, S and D, or all on the number pad; back puts your keys as they were" },
     { "/fgui contrast", "the high-contrast theme of the family you use" },
-    { "/fgui textsize 120", "all the add-on's lettering at that size, in percent (70 to 150; \"reset\" is as it came)" },
+    { "/fgui textsize 120", "all the add-on's lettering at that size, in percent (70 to 200; \"reset\" is as it came)" },
     { "/fgui uisize 90", "the whole interface at that size, in percent of the game's (50 to 150; \"reset\" is as it came)" },
     { "/fgui backup", "the backups of your settings, made before each update, once a day and before a reset; click one to see how to put it back" },
     { "/fgui data", "what each part of the add-on keeps, roughly how big, and a tidy-up that asks before it removes anything" },
@@ -3838,6 +3991,7 @@ ns.helpLines = {
     { "/fgui check", "a report on what is running and what the game allows" },
     { "/fgui check new", "try each feature added since 11.6 and report what works, to copy and send" },
     { "/fgui selftest", "work through the add-on and list what passed and what did not" },
+    { "/fgui selftest live", "what this game client offers the newest features: functions, the fields they give back, events seen; as a code to send" },
     { "/fgui report", "everything needed to report a problem, ready to copy (the Report a problem button in /fgui does the same)" },
     { "/fgui health", "checks that everything this version uses is still in the game, and lists what the last check after a game update found" },
     { "/fgui crashes", "the crash reports kept while Keep crash reports is on (Accessibility); /fgui crashes clear offers to empty the list" },
@@ -3846,6 +4000,8 @@ ns.helpLines = {
     { "/fgui addons", "every add-on by the memory it uses" },
     { "/fgui perf [seconds]", "how much time each part of the add-on takes" },
     { "/fgui perf fight", "measure the add-on through your next fight, then a report to send" },
+    { "/fgui perf memory", "each part's memory against its budget" },
+    { "/fgui perf startup", "how long each feature took to start, and which started after the loading screen" },
     { "/fgui tree", "how the window under your mouse is built (for restyling requests)" },
     { "/fgui strings", "every label shown so far, laid out for translators" },
 }
@@ -3876,7 +4032,10 @@ ns.toolCommands = {
     screenshot = function() ns:ToggleShowcase() end,
     checknew = function() ns:CheckNew() end,
     bossnote = function(t) ns:BossNoteCommand(t) end,
-    death = function() ns:ShowDeathRecap() end,
+    death = function(t)
+        if ns.Trim(t or ""):lower() == "replay" and ns.ShowDeathReplay then return ns:ShowDeathReplay() end     -- (15.0)
+        ns:ShowDeathRecap()
+    end,
     ah = function() ns:ShowWorthSelling() end,
     home = function() ns:HomeCommand() end,
     backup = function(t) ns:BackupCommand(t) end,
@@ -3904,7 +4063,7 @@ ns.toolCommands = {
     toolmenu = function() ns:ToggleToolsMenu() end,
     checklist = function(t) ns:ChecklistCommand(t) end,
     gallery = function() ns:ShowGallery() end,
-    selftest = function() ns:SelfTest() end,
+    selftest = function(t) ns:SelfTestCommand(t) end,              -- (15.0) "live": SelfTestLive15.lua
     speak = function(t) if ns:Speak(ns.Trim(t) ~= "" and ns.Trim(t) or ns:Tr("Fantasy Glass UI is speaking.")) then return end
         ns:Print("Nothing was said: %s", tostring(ns.speakState or "spoken alerts are not available")) end,
     tour = function(t) ns:TourCommand(t) end,                       -- (15.0: /fgui tour windows)
@@ -3914,7 +4073,7 @@ ns.toolCommands = {
     briefing = function() ns:ShowBriefing() end,
     recap = function(t) ns:ShowRecap(t) end,
     skillups = function() ns:ShowSkillUps() end,
-    textsize = function(t) ns:SizeCommand("fontScale", t, 70, 175) end,      -- (14.5: up to 175)
+    textsize = function(t) ns:SizeCommand("fontScale", t, 70, 200) end,      -- (14.5: up to 175; 15.0: 200)
     uisize = function(t) ns:SizeCommand("uiScale", t, 50, 150) end,
     read = function(t) ns:ReadAloud(t) end,
     access = function(t) ns:AccessCommand(t) end,
@@ -3947,6 +4106,47 @@ ns.toolCommands = {
     shortcuts = function() ns:ShowShortcuts() end,                  -- (15.0) every key in one window
     switches = function() ns:ShowSwitchSummary() end,               -- (15.0) what is on and off at a glance
     quicksetup = function() ns:ShowQuickSetup() end,                -- (15.0) the setup in three questions
+    assign = function(t) if ns.AssignCommand then ns:AssignCommand(t) end end,                -- (15.0) CombatCues15.lua
+    finisher = function(t) if ns.FinisherCommand then ns:FinisherCommand(t) end end,          -- (15.0)
+    rangespell = function(t) if ns.RangeSpellCommand then ns:RangeSpellCommand(t) end end,    -- (15.0)
+    cdgroup = function(t) if ns.CooldownGroupCommand then ns:CooldownGroupCommand(t) end end, -- (15.0) Combat.lua
+    fights = function(t) if ns.ShowFightLog then ns:ShowFightLog(t) end end,                  -- (15.0) CombatReview15.lua
+    classtips = function(t) if ns.ShowClassTips then ns:ShowClassTips(t) end end,             -- (15.0)
+    find = function(t) ns:ShowFind15(t) end,                        -- (15.0) Belongings15.lua
+    banktabs = function() ns:ShowBankTabs15() end,                  -- (15.0)
+    itemage = function() ns:ShowItemAge15() end,                    -- (15.0)
+    clutter = function() ns:ShowClutter15() end,                    -- (15.0)
+    setshared = function() ns:ShowSetShared15() end,                -- (15.0)
+    mailcal = function() ns:ShowMailCalendar15() end,               -- (15.0)
+    itemnote = function(t) ns:ItemNoteCommand15(t) end,             -- (15.0)
+    alttasks = function() ns:ShowAltTasks15() end,                  -- (15.0)
+    ilvl = function() ns:ShowIlvl15() end,                          -- (15.0)
+    questclean = function() ns:ShowQuestClean15() end,              -- (15.0)
+    partyquests = function() ns:ShowPartyQuests() end,             -- (15.0) SocialSecF15.lua
+    spam = function(t) ns:SpamCommand(t) end,                       -- (15.0)
+    guild = function(t) ns:ShowGuildRoster(t) end,                  -- (15.0)
+    guildevents = function() ns:ShowGuildEvents() end,              -- (15.0)
+    lfgtags = function(t) ns:LfgTagsCommand(t) end,                 -- (15.0)
+    honor = function() ns:ShowHonor() end,                          -- (15.0) PvPSecF15.lua
+    bg = function() ns:ToggleBattlegroundPanel() end,               -- (15.0)
+    rolelayout = function(t) return ns:RoleLayoutCommand(t) end,      -- (15.0, idea 133)
+    dungeonquests = function(t) if ns:LoadPlanner() and ns.DungeonQuests15 then ns:DungeonQuests15(t) end end,     -- (15.0) Planner15DungeonQuests.lua
+    bosses = function(t) ns:Bosses15(t) end,                        -- (15.0) Endgame15Runs.lua
+    phase = function(t) ns:Phase15Command(t) end,                   -- (15.0)
+    tries = function(t) ns:Tries15(t) end,                          -- (15.0)
+    council = function() ns:Council15() end,                        -- (15.0)
+    mobnote = function(t) ns:MobNote15Command(t) end,               -- (15.0)
+    repruns = function() ns:RepRuns15() end,                        -- (15.0)
+    preraid = function() ns:PreRaid15() end,                        -- (15.0) Endgame15Prep.lua
+    raidcons = function(t) ns:RaidCons15(t) end,                    -- (15.0)
+    resist = function(t) ns:Resist15(t) end,                        -- (15.0)
+    cdsheet = function() ns:CDSheet15() end,                        -- (15.0)
+    raidkeys = function() ns:RaidKeys15() end,                      -- (15.0)
+    profplan = function(t) if ns:LoadGold() and ns.GoldProfPlanCommand then ns:GoldProfPlanCommand(t) end end,     -- (15.0) GoldProfPlan.lua
+    bagspace = function(t) if ns:LoadGold() and ns.GoldBagSpaceCommand then ns:GoldBagSpaceCommand(t) end end,     -- (15.0) GoldBagSpace.lua
+    acceptance = function() ns:ShowLiveAcceptance() end,           -- (15.0) SelfTestLive15.lua
+    rotation = function(t) ns:RotationCommand(t) end,            -- (15.0) RotationHelper15.lua
+    thememaker = function(t) ns:ThemeMakerCommand(t) end,       -- (15.0, idea 119) ThemeEditor.lua
     errors = function() ns:ShowErrorGroups() end,                   -- (14.5) SafetyNet.lua
     revive = function(t) ns:ReviveCommand(t) end,                   -- (14.5)
     taint = function() ns:ShowGameWrites() end,                     -- (14.5) TaintLedger.lua
@@ -3992,8 +4192,8 @@ ns.toolCommands = {
     trades = function() ns:ShowTrades() end,
     deposit = function() ns:DepositMaterials() end,
     loot = function(t) ns:ShowLoot(t) end,
-    whispers = function() ns:ShowWhispers() end,
-    chattabs = function() ns:SetupChatTabs() end,
+    whispers = function(t) ns:WhispersCommand(t) end,               -- (15.0: a name, or clear)
+    chattabs = function(t) ns:ChatTabsCommand(t) end,               -- (15.0: questing, raiding, trading)
     spec = function(t) ns:SwitchTalentSet(tonumber(t)) end,
     volume = function(t) ns:VolumeCommand(t) end,
     currency = function(t) ns:CurrencyCommand(t) end,

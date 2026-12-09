@@ -1,6 +1,29 @@
 local _, ns = ...
 local Secret = function(v) return ns:IsSecret(v) end
 
+-- (15.0, idea 85) Range: where a totem went down is noted (only where the map says where you stand: not in
+-- dungeons and raids), and once you are more than ns.TOTEM_REACH yards from it the icon dims and the yards show
+-- under it, in the warning color. Nothing is guessed where the position or the totem's time is hidden.
+ns.TOTEM_REACH = 20
+function ns.TotemYards(drop, map, x, y, width, height)
+    if type(drop) ~= "table" or drop.map == nil or drop.map ~= map then return nil end
+    for _, v in ipairs({ drop.x, drop.y, x, y, width, height }) do
+        if type(v) ~= "number" or Secret(v) then return nil end
+    end
+    if width <= 0 or height <= 0 then return nil end
+    local dx, dy = (x - drop.x) * width, (y - drop.y) * height
+    return math.sqrt(dx * dx + dy * dy)
+end
+local function Here()
+    if not (C_Map and C_Map.GetBestMapForUnit and C_Map.GetMapWorldSize and ns.MapPosition) then return nil end
+    local okM, map = pcall(C_Map.GetBestMapForUnit, "player")
+    if not okM or type(map) ~= "number" or Secret(map) then return nil end
+    local x, y = ns.MapPosition(map, "player")
+    local okS, w, h = pcall(C_Map.GetMapWorldSize, map)
+    if not (x and okS and type(w) == "number" and type(h) == "number") or Secret(w) or Secret(h) then return nil end
+    return map, x, y, w, h
+end
+
 -- Totem timers: one icon per totem slot with its time sweeping down.
 -- The game reports totems separately from buffs, so this can work in combat on clients that hide
 -- buffs there. Three cases are handled: values readable (normal), values hidden (the icon and timer
@@ -32,6 +55,10 @@ ns:NewModule("totems", function()
             b.cd = cd
         end
         ns:AddBorder(b, 0, 0, 0, 1)
+        b.far = ns:NewText(b, 10, "CENTER")                    -- (15.0) yards from it, once out of its reach
+        b.far:SetPoint("TOP", b, "BOTTOM", 0, -2)
+        b.far:SetTextColor(ns:Signal("warn"))
+        b.far:Hide()
         b:EnableMouse(true)
         b:SetScript("OnEnter", function(self)
             if self.sample then return end
@@ -79,7 +106,7 @@ ns:NewModule("totems", function()
                 else
                     pcall(b.tex.SetTexture, b.tex, icon)
                     if b.cd then pcall(b.cd.SetCooldown, b.cd, start, duration) end
-                    b:SetAlpha(1)
+                    b:SetAlpha(1); b.far:Hide()
                     b:EnableMouse(false)
                     -- Known to be standing: drawn with its box. Not knowable: drawn without one, so that
                     -- if the slot is in fact empty, nothing at all appears.
@@ -95,10 +122,22 @@ ns:NewModule("totems", function()
                 if have and type(duration) == "number" and duration > 0 then
                     b.tex:SetTexture(icon)
                     if b.cd then pcall(b.cd.SetCooldown, b.cd, start, duration) end
-                    b:SetAlpha(1)
+                    -- (15.0) where it went down, and how far that is now
+                    local map, x, y, w, h = Here()
+                    if b.dropStart ~= start then
+                        b.dropStart = start
+                        b.drop = map and { map = map, x = x, y = y } or nil
+                    end
+                    local yards = ns.TotemYards(b.drop, map, x, y, w, h)
+                    local far = yards and yards > ns.TOTEM_REACH
+                    b.far:SetText(far and format("%dy", math.floor(yards + 0.5)) or "")
+                    b.far:SetShown(far and true or false)
+                    b:SetAlpha(far and 0.5 or 1)
                     Box(b, true)
                     b:Show()
                 else
+                    b.drop, b.dropStart = nil, nil
+                    b.far:Hide()
                     b:Hide()
                 end
             end
@@ -140,7 +179,7 @@ ns:NewModule("totems", function()
             if on then
                 b.tex:SetTexture(136102)
                 if b.cd then pcall(b.cd.SetCooldown, b.cd, GetTime() - slot * 10, 120) end
-                b:SetAlpha(1)
+                b:SetAlpha(1); b.far:Hide()
                 Box(b, true)
                 b:Show()
             end

@@ -321,7 +321,7 @@ end
 ------------------------------------------------------------------------------------------
 do
     if _G.GameMenuFrame and _G.GameMenuFrame.HookScript then
-        pcall(_G.GameMenuFrame.HookScript, _G.GameMenuFrame, "OnShow", ns:Guard("Planner inn", function() ns.PlannerInnSuggest() end))
+        pcall(_G.GameMenuFrame.HookScript, _G.GameMenuFrame, "OnShow", ns:Guard("Planner inn", function() ns.PlannerInnSuggest(); if ns.PlannerHearthSay then ns.PlannerHearthSay() end end))
     end
 end
 ns.FolderFileDone("planner", "PlannerAdvice.lua")

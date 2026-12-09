@@ -434,7 +434,7 @@ function ns.StarcutGemsMoreOn() return ns.db ~= nil and ns.db.starcutGemsMore ==
 -- whose star chart runs its degree marks along the square's edges.
 function ns.StarcutMinimapCut()
     if not ns.minimapParts or not ns.StarcutMinimapOn() then return false end
-    if ns.db and (ns.db.minimapRound or ns.db.minimapDiamond) then return false end
+    if ns.db and (ns.db.minimapRound or ns.db.minimapDiamond or (ns.db.minimapCut or "NONE") ~= "NONE") then return false end      -- (15.0: or a hexagon or shield)
     return ns.style ~= "CELESTIAL"
 end
 function ns.StarcutMinimapMask() return SC .. "map_cut" end

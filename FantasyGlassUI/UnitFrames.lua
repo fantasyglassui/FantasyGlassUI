@@ -1909,6 +1909,7 @@ local function CreateUnit(key, unit, w, h, opt)
     local f = CreateFrame("Button", "FantasyGlassUI_" .. key, UIParent, "SecureUnitButtonTemplate")
     f:SetSize(w, h)
     f.unit, f.realUnit, f.opt = unit, unit, opt
+    f.suiFontPart = "frames"                                  -- (15.0, idea 126) the unit frames' own lettering (ns.FontPartFace)
     f:SetAttribute("unit", unit)
     f:SetAttribute("*type1", "target")
     f:SetAttribute("*type2", "togglemenu")
@@ -2234,12 +2235,17 @@ ns:NewModule("unitFrames", function()
     -- Up to five, stacked down the right side. Each appears when the game says that boss exists and
     -- goes when it doesn't, like the target frame; click one to target it.
     local boss = {}
+    -- (15.0, idea 91) Compact (ufBossCompact): for fights with several bosses, slim frames (no power bar, a smaller
+    -- name) closer together, so five fit where three did. Set as the frames are made, never in a fight.
+    local compact = ns.db.ufBossCompact and true or false
+    local bw, bh, bstep = 190, 30, 58
+    if compact then bw, bh, bstep = 160, 20, 46 end
     if ns.db.ufBoss then
         for i = 1, 5 do
-            local f = CreateUnit("Boss" .. i, "boss" .. i, 190, 30,
-                { power = 4, font = 12, cast = true, level = true,
+            local f = CreateUnit("Boss" .. i, "boss" .. i, bw, bh,
+                { power = compact and 0 or 4, font = compact and 11 or 12, cast = true, level = not compact,
                   events = { "INSTANCE_ENCOUNTER_ENGAGE_UNIT", "UNIT_TARGETABLE_CHANGED", "UNIT_NAME_UPDATE" } })
-            f:SetPoint("RIGHT", UIParent, "RIGHT", -110, 150 - (i - 1) * 58)
+            f:SetPoint("RIGHT", UIParent, "RIGHT", -110, 150 - (i - 1) * bstep)
             RegisterUnitWatch(f)
             boss[i] = f
         end

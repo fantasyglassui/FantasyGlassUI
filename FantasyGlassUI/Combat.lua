@@ -29,12 +29,70 @@ end
 ------------------------------------------------------------------------------------------
 -- Cooldown tracker: a row of the abilities you chose, each with its cooldown sweeping over it.
 ------------------------------------------------------------------------------------------
+-- (15.0, idea 88) Cooldown groups (cdGrouped): the row in three groups, defensive, offensive and utility, each with
+-- its small heading and a gap between. An ability's group is the one you gave it (/fgui cdgroup <ability> <group>),
+-- else the group cooldowns' own list (Group.lua) says, else its description in the game is read for a few words.
+ns.CD_GROUPS = { "defensive", "offensive", "utility" }
+ns.CD_GROUP_NAMES = { defensive = "Defensive", offensive = "Offensive", utility = "Utility" }
+local CD_WORDS = {
+    defensive = { "damage taken", "reduces all damage", "reduces damage", "absorb", "immune", "invulnerab", "heals you", "heal yourself", "dodge", "parry", "armor", "maximum health" },
+    offensive = { "damage done", "increases damage", "attack power", "spell power", "critical", "haste", "attack speed", "deals", "damage" },
+}
+function ns.CooldownGroupGuess(desc, groupKind)
+    if groupKind == "def" then return "defensive" end
+    if groupKind == "kick" or groupKind == "res" then return "utility" end
+    if type(desc) ~= "string" or Secret(desc) then return "utility" end
+    desc = desc:lower()
+    for _, g in ipairs({ "defensive", "offensive" }) do
+        for _, w in ipairs(CD_WORDS[g]) do if desc:find(w, 1, true) then return g end end
+    end
+    return "utility"
+end
+-- The order the row takes: grouped, and the place each group begins. items: { { group = "..." } ... }
+function ns.CooldownGroupOrder(items)
+    local out, starts = {}, {}
+    for _, g in ipairs(ns.CD_GROUPS) do
+        for _, it in ipairs(items) do
+            if it.group == g then
+                if not starts[g] then starts[g] = #out + 1 end
+                out[#out + 1] = it
+            end
+        end
+    end
+    return out, starts
+end
+local function GroupOf(name, id)
+    local own = type(ns.db.cooldownGroups) == "table" and ns.db.cooldownGroups[tostring(name):lower()]
+    if own and ns.CD_GROUP_NAMES[own] then return own end
+    local kind
+    for _, def in ipairs(ns.GROUP_CDS or {}) do
+        if def[1] == id then kind = def[2] break end
+    end
+    local desc
+    if C_Spell and C_Spell.GetSpellDescription then
+        local ok, d = pcall(C_Spell.GetSpellDescription, id)
+        if ok and type(d) == "string" and not Secret(d) then desc = d end
+    end
+    return ns.CooldownGroupGuess(desc, kind)
+end
+function ns:CooldownGroupCommand(text)
+    text = type(text) == "string" and text:match("^%s*(.-)%s*$") or ""
+    local name, g = text:match("^(.-)%s+(%a+)$")
+    if not (name and ns.CD_GROUP_NAMES[g and g:lower() or ""]) then name, g = text, nil end
+    if name == "" then ns:Print("Cooldown groups: /fgui cdgroup <ability> defensive, offensive or utility."); return end
+    ns.db.cooldownGroups = type(ns.db.cooldownGroups) == "table" and ns.db.cooldownGroups or {}
+    ns.db.cooldownGroups[name:lower()] = g and g:lower() or nil
+    if g then ns:Print("Cooldown groups: %s is %s.", name, ns:Tr(ns.CD_GROUP_NAMES[g:lower()]))
+    else ns:Print("Cooldown groups: %s is guessed again.", name) end
+    if ns.RebuildCooldowns and not InCombatLockdown() then ns:RebuildCooldowns() end
+end
 ns:NewModule("cooldowns", function()
     local SIZE, GAP, MAX = 34, 4, 10
     local holder = CreateFrame("Frame", "FantasyGlassUICooldowns", UIParent)
     holder:SetSize(MAX * (SIZE + GAP), SIZE)
     holder:SetPoint("CENTER", UIParent, "CENTER", 0, -250)
     local icons, active = {}, {}
+    local heads, GROUP_GAP = {}, 12                          -- (15.0) the groups' headings, and the gap between groups
 
     -- What an ability is doing right now. Returns: state, start, duration
     --   "ready"    nothing to wait for (this includes "only the global cooldown", which every ability
@@ -133,17 +191,47 @@ ns:NewModule("cooldowns", function()
                 local b = icons[n] or Icon(holder, SIZE)
                 icons[n] = b
                 b.spellID = id
+                b.cdName = name                              -- (15.0: for its group)
                 b.tex:SetTexture(icon)
                 b:Show()
                 active[n] = b
             end
         end
         for i = n + 1, #icons do icons[i]:Hide() end
-        local width = n * (SIZE + GAP) - GAP                       -- keep the row centered on its anchor
-        for i, b in ipairs(active) do
-            b:ClearAllPoints()
-            b:SetPoint("LEFT", holder, "CENTER", -width / 2 + (i - 1) * (SIZE + GAP), 0)
+        -- (15.0) grouped: defensive, offensive, utility, a gap and a heading for each
+        local starts = {}
+        if ns.db.cdGrouped then
+            local items = {}
+            for i, b in ipairs(active) do items[i] = { b = b, group = GroupOf(b.cdName or "", b.spellID) } end
+            local ordered
+            ordered, starts = ns.CooldownGroupOrder(items)
+            for i, it in ipairs(ordered) do active[i] = it.b end
         end
+        local gaps = 0
+        for _ in pairs(starts) do gaps = gaps + 1 end
+        local width = n * (SIZE + GAP) - GAP + math.max(0, gaps - 1) * GROUP_GAP   -- keep the row centered on its anchor
+        local x, shown = -width / 2, {}
+        for i, b in ipairs(active) do
+            for _, g in ipairs(ns.CD_GROUPS) do
+                if starts[g] == i then
+                    if i > 1 then x = x + GROUP_GAP end
+                    local head = heads[g]
+                    if not head then
+                        head = ns:NewText(holder, 9, "LEFT")
+                        ns:Paint(head, "SetTextColor", "dim")
+                        head:SetText(ns:Tr(ns.CD_GROUP_NAMES[g]))
+                        heads[g] = head
+                    end
+                    head:ClearAllPoints()
+                    head:SetPoint("BOTTOMLEFT", holder, "CENTER", x, SIZE / 2 + 2)
+                    shown[g] = true
+                end
+            end
+            b:ClearAllPoints()
+            b:SetPoint("LEFT", holder, "CENTER", x, 0)
+            x = x + SIZE + GAP
+        end
+        for g, head in pairs(heads) do head:SetShown(shown[g] and true or false) end
         Refresh()
         return n
     end

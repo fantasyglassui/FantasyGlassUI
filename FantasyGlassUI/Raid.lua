@@ -72,6 +72,7 @@ function ns.ReadyMeLines(f)
     if type(f.free) == "number" then add("Bag space", f.free >= 5, format(ns:Tr("%d free"), f.free)) end
     if f.talentSet then add("Talent set", true, tostring(f.talentSet) .. (f.talentName and ("  " .. f.talentName) or "")) end
     if f.gearSet ~= nil then add("Gear set", f.gearSet and true or nil, f.gearSet or ns:Tr("none fully on")) end
+    if type(f.consumables) == "table" then add("Raid consumables", f.consumables.short == 0, f.consumables.text) end     -- (15.0) /fgui raidcons
     return out
 end
 function ns:ReadyMeFacts()
@@ -95,6 +96,7 @@ function ns:ReadyMeFacts()
         local ok, sets = pcall(ns.EquipmentSets, ns)
         for _, s in ipairs(ok and sets or {}) do if s.worn then f.gearSet = s.name end end
     end
+    if ns.RaidCons15Short then local okC, c = pcall(ns.RaidCons15Short); if okC then f.consumables = c end end     -- (15.0)
     return f
 end
 function ns:ReadyMe()
@@ -108,7 +110,7 @@ function ns:ReadyMe()
         lines[#lines + 1] = { left = ns:Tr(l.label), right = right }
     end
     ns:ShowList("ReadyMe", short == 0 and "Ready for the raid" or "Not quite ready", lines,
-        "Food, flask, weapon, repairs, reagents, bag space, talents and gear. Again before the pull to check.", 380, math.min(420, 80 + #lines * 18))
+        "Food, flask, weapon, repairs, reagents, bag space, talents, gear and your raid consumables (/fgui raidcons). Again before the pull to check.", 380, math.min(420, 80 + #lines * 18))
     return short
 end
 
@@ -463,7 +465,16 @@ end)
 -- game gives them. "You died" in chat says to type /fgui death; /fgui death shows it again.
 ------------------------------------------------------------------------------------------
 local KEEP = 20
-local recap = { list = {}, last = nil }
+local recap = { list = {}, last = nil, long = {} }
+ns.DEATH_REPLAY = { keep = 160, within = 60 }                  -- (15.0) a minute of the same, for /fgui death replay
+-- The longer list: the same notes, kept to DEATH_REPLAY.keep.
+function ns.DeathReplayNote(list, action, flag, amount, now, school)
+    local short = {}
+    if not ns.DeathRecapNote(short, action, flag, amount, now, school) then return false end
+    list[#list + 1] = short[1]
+    while #list > ns.DEATH_REPLAY.keep do table.remove(list, 1) end
+    return true
+end
 ns.deathRecap = recap
 local KINDS = { WOUND = "Hit", HEAL = "Heal", DODGE = "Dodged", PARRY = "Parried", MISS = "Missed", BLOCK = "Blocked",
     RESIST = "Resisted", IMMUNE = "Immune", ABSORB = "Absorbed", ENERGIZE = nil }
@@ -520,12 +531,13 @@ function ns.DeathRecapHits(events, keep)
         if not spell and not Secret(e.event) and type(e.event) == "string" and e.event:find("^SWING") then spell = (type(_G.MELEE) == "string" and _G.MELEE) or "Melee" end
         local ago = (newest and not Secret(e.timestamp) and type(e.timestamp) == "number") and math.max(0, newest - e.timestamp) or nil
         out[#out + 1] = { source = source, spell = spell, amount = e.amount, ago = ago, crit = ns.Is(e.critical, true),
-                          school = ns.DamageSchool(e.school), spellId = (not Secret(e.spellId) and type(e.spellId) == "number") and e.spellId or nil }
+                          school = ns.DamageSchool(e.school), spellId = (not Secret(e.spellId) and type(e.spellId) == "number") and e.spellId or nil,
+                          hp = (not Secret(e.currentHP) and type(e.currentHP) == "number") and e.currentHP or nil }     -- (15.0: health after it)
     end
     return out
 end
--- The game's recap of your last death, or nil where the client keeps none.
-function ns.DeathRecapFromGame()
+-- The game's recap of your last death, or nil where the client keeps none. (15.0: `keep` hits, five unless asked)
+function ns.DeathRecapFromGame(keep)
     local R = C_DeathRecap
     if type(R) ~= "table" or type(R.GetRecapEvents) ~= "function" then return nil end
     if type(R.HasRecapEvents) == "function" then
@@ -534,7 +546,7 @@ function ns.DeathRecapFromGame()
     end
     local ok, events = pcall(R.GetRecapEvents)
     if not ok or type(events) ~= "table" then return nil end
-    local hits = ns.DeathRecapHits(events)
+    local hits = ns.DeathRecapHits(events, keep)
     return #hits > 0 and hits or nil
 end
 local function HitLines(hits)
@@ -595,14 +607,21 @@ ns:NewModule("deathRecap", function()
     ev:SetScript("OnEvent", ns:Guard("Death recap", function(_, event, _, action, flag, amount, school)
         if event == "UNIT_COMBAT" then
             ns.DeathRecapNote(recap.list, action, flag, amount, GetTime(), school)
+            ns.DeathReplayNote(recap.long, action, flag, amount, GetTime(), school)     -- (15.0)
         else
             local now = GetTime()
-            recap.last = { at = now, events = ns.DeathRecapLines(recap.list, now) }
-            recap.list = {}
+            recap.last = { at = now, events = ns.DeathRecapLines(recap.list, now), replay = ns.DeathRecapLines(recap.long, now, ns.DEATH_REPLAY.within) }     -- (15.0: replay)
+            recap.list, recap.long = {}, {}
             local d = recap.last
             ns:After(0.5, function()                                  -- (14.5: the game's recap, with who hit you, once it is written)
                 local ok, hits = pcall(ns.DeathRecapFromGame)
                 if ok and hits and recap.last == d then d.hits = hits end
+                local okA, all = pcall(ns.DeathRecapFromGame, 40)          -- (15.0) all the game kept, for the replay
+                if okA and all and recap.last == d then d.allHits = all end
+                if C_DeathRecap and type(C_DeathRecap.GetRecapMaxHealth) == "function" then
+                    local okM, m = pcall(C_DeathRecap.GetRecapMaxHealth)
+                    if okM and type(m) == "number" and not Secret(m) and m > 0 then d.maxHealth = m end
+                end
             end)
             ns:Print("You died. |cffffff00/fgui death|r shows what hit you.")
         end

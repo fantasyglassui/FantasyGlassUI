@@ -300,6 +300,8 @@ local function FaceOf(fs, title)
     local fixed = rawget(fs, "suiFixedFont")
     if fixed then return fixed, ns.FONTFLAGS end
     if ns.NUMFONT and rawget(fs, "suiNumber") then return ns.NUMFONT, ns.FONTFLAGS end      -- (14.0, theme idea 72)
+    local part = ns.FontPartFace and ns.FontPartFace(fs, title)                            -- (15.0, idea 126) the frames' own lettering
+    if part then return part, ns.FONTFLAGS end
     if ns.LOOKFONT and ns:InLook(fs) then return (title and ns.LOOKTITLEFONT or ns.LOOKFONT), ns.LOOKFLAGS or ns.FONTFLAGS end
     return (title and ns.TITLEFONT or ns.FONT), ns.FONTFLAGS
 end
@@ -316,6 +318,10 @@ function ns:Font(fs, size, title)
         flags = (type(flags) == "string" and flags ~= "") and (flags .. ",OUTLINE") or "OUTLINE"
     end
     fs:SetFont(face, size * (ns.fontScale or 1), flags)
+    if fs.SetSpacing and ns.LineGap then                       -- (15.0, idea 150) more space between lines (dyslexiaSpacing)
+        local gap = ns.LineGap(size)
+        if rawget(fs, "suiGap") ~= gap then pcall(fs.SetSpacing, fs, gap or 0); rawset(fs, "suiGap", gap) end
+    end
     if title and ns.HeadingCapsHook then ns.HeadingCapsHook(fs) end      -- (14.0) headings in capitals (headingCaps, ThemeLooks.lua)
     if fs.SetShadowOffset then
         local r, g, b, a, x, y = 0, 0, 0, 0.9, 1, -1
@@ -606,6 +612,10 @@ function ns:Repaint()
                 or oldFace ~= face or not Near(oldSize, size) or (oldFlags or "") ~= (flags or "") then
                 pcall(fs.SetFont, fs, face, size, flags)
             end
+        end
+        if fs.SetSpacing and ns.LineGap then                  -- (15.0, idea 150) the space between lines follows too
+            local gap = ns.LineGap(e[1])
+            if rawget(fs, "suiGap") ~= gap then pcall(fs.SetSpacing, fs, gap or 0); rawset(fs, "suiGap", gap) end
         end
         local fit = rawget(fs, "suiFit")
         if fit then pcall(fit) end                               -- (a button's label: fitted again at the new size)
@@ -1226,6 +1236,7 @@ local function DressCelestial(frame, plain)
         Breathe(c, 0.35, 1, 2.4)                                     -- the constellation's stars glowing and fading
         Breathe(o, 0.4, 1, 3.6)                                      -- and the orbit with them
         ns:SkyMotes(frame, n)                                        -- motes of starlight drifting up
+        if ns.WeatherVeil then pcall(ns.WeatherVeil, frame) end      -- (15.0, idea 129) clouds over the stars when the zone's weather turns
         big.c, big.o = c, o
         skyWindows[frame] = true                                     -- (a window a shooting star can cross)
         if not ns.shootingWatch and ns.Every then ns.shootingWatch = true; ns:Every(1, "Shooting stars", ShootingTick) end
@@ -1257,6 +1268,7 @@ local function DressNow(frame, plain)
         if ns.ChromeDress then pcall(ns.ChromeDress, frame, plain) end -- (14.0) soft Celestial corners, a drag handle (WindowChrome.lua)
     end) end
     if not plain and not frame.suiNoRound and not redressing then pcall(ns.FadeIn, ns, frame) end       -- our windows only, never the game's
+    if not plain and not frame.suiNoRound and ns.BorderShimmer then pcall(ns.BorderShimmer, frame) end   -- (15.0, idea 124) a slow shimmer on the border
     if ns.style == "GLASS" then return DressGlass(frame, plain) end
     if ns.style == "CELESTIAL" then return DressCelestial(frame, plain) end
     local a = ns.theme.accent
@@ -4484,7 +4496,10 @@ local function ScNum(key, lo, hi, usual)
 end
 function ns.StarcutStrength() return ScNum("starcutStrength", 40, 150, 100) / 100 end                 -- rims and glows, a share
 function ns.StarcutGem(size) return math.floor((size or 1) * ScNum("starcutGem", 60, 160, 100) / 100 + 0.5) end   -- a star's size
-function ns.StarcutRimWidth() return math.floor(ScNum("starcutRim", 1, 3, 1) + 0.5) end               -- the line round a bar, pixels
+function ns.StarcutRimWidth()                                                                       -- the line round a bar, pixels
+    if ns.StarcutStrong and ns.StarcutStrong() then return 3 end                                    -- (15.0, idea 145: high-contrast Starcut, the thickest)
+    return math.floor(ScNum("starcutRim", 1, 3, 1) + 0.5)
+end
 function ns.StarcutCut() return math.floor(ScNum("starcutCut", 6, 18, 12) / 3 + 0.5) * 3 end          -- a window's corner cut: 6, 9, 12, 15 or 18
 function ns.StarcutQuality()                                -- 3 all of it, 2 no highlights or Starcut animation, 1 lite: no glows or stars either
     local q = ns.db and ns.db.starcutQuality
@@ -4505,6 +4520,7 @@ function ns.StarcutFight(now) if now ~= nil then scFight = now and true or false
 function ns.StarcutShare(part)
     if part == "shade" then return 1 end
     if part == "shine" and ns.StarcutQuality() < 3 then return 0 end
+    if (part == "rim" or part == "ring") and ns.StarcutStrong and ns.StarcutStrong() then return math.max(1, ns.StarcutStrength()) end   -- (15.0, idea 145)
     return ns.StarcutStrength()
 end
 function ns.StarcutGlowShare(level)
@@ -4582,6 +4598,8 @@ function ns.StarcutPalette(style, bg, border, light, accent, vision, contrast, o
         rim[i] = ScClamp(v + (light[i] - v) * fam.lift)
     end
     if vision then strength, floor = 1, 0.45 end           -- (color-blind safe: the clearest edge)
+    local strong = ns.StarcutStrong and ns.StarcutStrong() or false
+    if strong then strength, floor = 1, 0.6 end             -- (15.0, idea 145: high-contrast Starcut, far from the ground)
     if contrast then
         rim[1], rim[2], rim[3] = border[1], border[2], border[3]
         strength = 1
@@ -4593,7 +4611,7 @@ function ns.StarcutPalette(style, bg, border, light, accent, vision, contrast, o
         if short > 0 then for i = 1, 3 do rim[i] = ScClamp(rim[i] + short) end end
     end
     if vision == "none" then local l = ScLum(rim); rim[1], rim[2], rim[3] = l, l, l end
-    rim[4] = contrast and 1 or fam.rim * strength
+    rim[4] = (contrast or strong) and 1 or fam.rim * strength
     local ring, shade, shine = out.ring, out.shade, out.shine
     ring[1], ring[2], ring[3], ring[4] = rim[1], rim[2], rim[3], math.min(1, rim[4] + 0.2)     -- (the diamond's ring: a little firmer)
     for i = 1, 3 do
@@ -4611,14 +4629,15 @@ function ns.StarcutLive()
     local th = ns.theme
     local vision = ns.ColorVision and ns:ColorVision() or false
     local contrast = ns:IsHighContrast()
+    local strong = ns.StarcutStrong and ns.StarcutStrong() or false        -- (15.0, idea 145)
     local a, b, g = th.accent, th.border, th.bg
     local sig = scSig
-    if scLive.rim and sig[1] == ns.style and sig[2] == vision and sig[3] == contrast and sig[4] == th.light
+    if scLive.rim and sig[1] == ns.style and sig[2] == vision and sig[3] == contrast and sig[4] == th.light and sig[14] == strong
         and sig[5] == a[1] and sig[6] == a[2] and sig[7] == a[3] and sig[8] == b[1] and sig[9] == b[2] and sig[10] == b[3]
         and sig[11] == g[1] and sig[12] == g[2] and sig[13] == g[3] then
         return scLive
     end
-    sig[1], sig[2], sig[3], sig[4] = ns.style, vision, contrast, th.light
+    sig[1], sig[2], sig[3], sig[4], sig[14] = ns.style, vision, contrast, th.light, strong
     sig[5], sig[6], sig[7], sig[8], sig[9], sig[10], sig[11], sig[12], sig[13] = a[1], a[2], a[3], b[1], b[2], b[3], g[1], g[2], g[3]
     return ns.StarcutPalette(ns.style, g, b, th.light, a, vision or nil, contrast, scLive)
 end
@@ -4672,10 +4691,11 @@ end
 -- what it is made of: a rune corner a star, a crystal corner a diamond, metal and stone a hexagon cut, leaf and
 -- bark a teardrop, wood an oval. ns.GemArt(key) gives the picture and the shape's name.
 local GEM = {
-    heart = { "S_LOVE" }, faire = { "S_DARKMOON" }, pumpkin = { "S_HALLOW" }, snow = { "S_WINTERVEIL" },
+    heart = { "S_LOVE" }, faire = { "S_DARKMOON" }, pumpkin = { "S_HALLOW" }, snow = { "S_WINTERVEIL", "Y_WINTER" },
     stein = { "S_BREWFEST" }, lantern = { "C_LUNAR" }, flame = { "C_MIDSUMMER" },
     tear    = { "AURORA", "OCEAN", "GLACIER", "LAGOON", "STORM", "CORALREEF", "MINTLEAF", "BLOSSOM", "LIME", "MOONWELL", "WINTERSPRING", "RIVERGLADES",
-                "C_COMET", "C_TIDES", "C_AURORA", "C_SPIRIT", "C_GROVE", "C_FELSKY", "C_FELWOOD" },
+                "C_COMET", "C_TIDES", "C_AURORA", "C_SPIRIT", "C_GROVE", "C_FELSKY", "C_FELWOOD",
+                "Y_SPRING", "Y_AUTUMN" },     -- (15.0, idea 120: a leaf for spring and autumn, a snowflake for winter)
     diamond = { "EMERALD", "SAPPHIRE", "RUBY", "TOPAZ", "OBSIDIAN", "CONTRAST",
                 "C_WINTER", "C_EMERALD", "C_CRYSTAL", "C_CONTRAST", "C_NAXX" },
     oval    = { "C_MOON", "C_BLOODMOON", "C_PEARLMOON", "C_OPALINE", "C_ECLIPSE", "C_HYJAL", "C_ASHENVALE" },
@@ -4976,6 +4996,7 @@ local function ScBar(bar, on, glow)
     for _, t in ipairs(bar.scAlso or {}) do ScMasked(t, sc.mask, on) end   -- (a bar's own extra textures)
     sc.dark:SetShown(on); sc.edge:SetShown(on)
     if on and sc.rimW ~= ns.StarcutRimWidth() then ScRimFit(bar, sc, ns.StarcutRimWidth()) end
+    if on then sc.dark:SetVertexColor(0, 0, 0, (ns.StarcutStrong and ns.StarcutStrong()) and 1 or 0.9) end    -- (15.0, idea 145: the dark edge solid)
     if glow ~= false and ns.StarcutQuality() < 2 then glow = false end      -- (14.0: lite, no glows)
     sc.glow:SetShown(on and glow ~= false)
     if on and glow ~= false then
@@ -5065,6 +5086,8 @@ local scBars = setmetatable({}, { __mode = "k" })
 local function ScApplyOne(bar, glow)
     local own = rawget(bar, "scFrame") == true
     local on = (own and ns.StarcutFrames(bar)) or (not own and ns.StarcutOn() and ns.StarcutPart("starcutBars"))   -- (a frame's own bar keeps the cut with "frames only"; 14.0: and follows its frame's switch)
+    local force = rawget(bar, "scForce")                             -- (15.0, idea 135) a bar that keeps the cut whatever the frame style
+    if force ~= nil then on = force and true or false end
     ScBar(bar, on, glow)
     local b = bar.suiBorder
     if b then b:SetShown(not on); if b.outer then b.outer:SetShown(not on) end end
@@ -5094,6 +5117,10 @@ local function FacetApply(btn, on)
     local p = scButtons[btn]
     if not p then return end
     on = on and ns.StarcutPart("starcutButtons")              -- (14.0: buttons and bag slots have their own switch)
+    if p.bar and ns.ButtonFacetForce then                      -- (15.0, idea 134) the action bar skin: a gem, or a square of one family
+        local force = ns.ButtonFacetForce()
+        if force ~= nil then on = force end
+    end
     if on and not btn.scFacet then
         btn.scFacet = ScMask(btn, "facet", btn, 0)
         local rim = btn:CreateTexture(nil, "OVERLAY", nil, 5)

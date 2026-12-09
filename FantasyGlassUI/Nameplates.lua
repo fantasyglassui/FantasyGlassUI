@@ -129,6 +129,7 @@ ns:NewModule("nameplates", function()
             else ns:Paint(edge, "SetVertexColor", "@scRim", 0.8) end        -- (14.0: back to the theme's Starcut rim)
         end
         bar.scEdgeShown = selected and "target" or (t and "threat") or "plain"
+        if ns.PlateThreatBold then ns.PlateThreatBold(bar, (not selected) and t or nil) end    -- (15.0, idea 123) clearer threat edges
         -- (12.1) "Outline round my target": a thick ring of its own, as wide as chosen, so the target
         -- stands out from a crowd of plates even at a glance
         local width = tonumber(ns.db and ns.db.targetOutline) or 0
@@ -466,6 +467,7 @@ ns:NewModule("nameplates", function()
             end
         end
         if tr and pd.threat then r, g, b = tr, tg, tb end
+        if not r and ns.PlateVisionColor then r, g, b = ns.PlateVisionColor(unit) end     -- (15.0, idea 146: hostile, neutral, friendly in the color vision mode)
         if r then
             bar:SetStatusBarColor(r, g, b)
             bar.suiOurColor = true
