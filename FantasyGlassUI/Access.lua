@@ -42,7 +42,7 @@ function ns.ReadSetLastWhisper(text)  -- (for the tests)
 end
 -- Has the list window in front the keyboard (the game-window keys are on and it is the window they work)?
 local function ListFocused(w)
-    if not (w and ns.db and ns.db.windowKeys and ns.WindowKeysFront) then return false end
+    if not (w and ns.db and (ns.db.windowKeys or ns.db.screenReader) and ns.WindowKeysFront) then return false end      -- (15.0: or screen reader mode)
     local ok, f = pcall(ns.WindowKeysFront)
     return ok and f == w
 end
@@ -146,7 +146,9 @@ end
 ns.ACCESS_KEYS = { "colorblind", "colorVision", "reduceMotion", "safeFlash", "calmMode", "captions", "textOutline", "textBands",
                    "targetOutline", "bigControls", "fontScale", "uiScale", "cursorRing", "tooltipCursor", "speakAlerts", "fontStyle", "theme",
                    "readDialog", "readHover", "windowKeys", "windowKeysSay", "stillSky", "tooltipDelay",
-                   "largerText", "largerTextSize", "keyNavSay", "bigHitAreas", "holdConfirm" }      -- (14.5)
+                   "largerText", "largerTextSize", "keyNavSay", "bigHitAreas", "holdConfirm",       -- (14.5)
+                   "combatCues", "bossNoteSpeak", "starcutContrast", "tooltipLinger", "readingRuler", "dyslexiaSpacing",
+                   "captionsMore", "motionPreset", "questSteps" }      -- (15.0, idea 155)
 local KEEP_STYLE = { READABLE = true, DYSLEXIC = true }
 local KEEP_THEME = { CONTRAST = true, FCONTRAST = true, C_CONTRAST = true }
 local HEAD = "FGUI-ACCESS:1;"
@@ -178,16 +180,18 @@ function ns:AccessParse(text)
             elseif k == "theme" then out[k] = KEEP_THEME[v] and v or nil
             elseif k == "colorVision" then out[k] = (v == "redgreen" or v == "blueyellow" or v == "none") and v or nil
             elseif k == "textOutline" then out[k] = (v == "normal" or v == "thin" or v == "thick") and v or nil
+            elseif k == "motionPreset" then out[k] = (v == "FULL" or v == "GENTLE" or v == "NONE") and v or nil     -- (15.0)
             else out[k] = v end
             if out[k] ~= nil then n = n + 1 end
         end
     end
     if n == 0 then return nil, "That line holds no settings." end
-    if out.fontScale then out.fontScale = math.max(70, math.min(175, out.fontScale)) end      -- (14.5: up to 175)
+    if out.fontScale then out.fontScale = math.max(70, math.min(200, out.fontScale)) end      -- (14.5: up to 175; 15.0: 200)
+    if out.tooltipLinger then out.tooltipLinger = math.max(0, math.min(3000, out.tooltipLinger)) end      -- (15.0)
     if out.uiScale then out.uiScale = math.max(50, math.min(150, out.uiScale)) end
     if out.targetOutline then out.targetOutline = math.max(0, math.min(8, out.targetOutline)) end
     if out.tooltipDelay then out.tooltipDelay = math.max(0, math.min(2000, out.tooltipDelay)) end
-    if out.largerTextSize and not (ns.LargerTextSize and (out.largerTextSize == 125 or out.largerTextSize == 150 or out.largerTextSize == 175)) then out.largerTextSize = nil end   -- (14.5)
+    if out.largerTextSize and not (ns.LargerTextSize and (out.largerTextSize == 125 or out.largerTextSize == 150 or out.largerTextSize == 175 or out.largerTextSize == 200)) then out.largerTextSize = nil end   -- (14.5)
     return out, n
 end
 function ns:AccessImport(text)
@@ -466,8 +470,8 @@ end
 -- stays, if your text size is larger already); off puts back the size you had. The slider stays for fine steps.
 -- (14.5, idea 207) The size is a choice: 125%, 150% or 175% (largerTextSize).
 ns.LARGER_TEXT = 125
-ns.LARGER_TEXT_STEPS = { 125, 150, 175 }
-local STEP = { [125] = true, [150] = true, [175] = true }
+ns.LARGER_TEXT_STEPS = { 125, 150, 175, 200 }
+local STEP = { [125] = true, [150] = true, [175] = true, [200] = true }      -- (15.0, idea 144: and 200%)
 function ns.LargerTextSize()
     local v = tonumber(ns.db and ns.db.largerTextSize)
     return (v and STEP[v]) and v or ns.LARGER_TEXT

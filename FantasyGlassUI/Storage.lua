@@ -98,7 +98,7 @@ ns:NewModule("storage", function()
                 if id then
                     index[id] = index[id] or {}
                     local o = index[id][owner]
-                    if not o then o = { bags = 0, bank = 0, guild = 0 }; index[id][owner] = o end
+                    if not o then o = { bags = 0, bank = 0, guild = 0, mail = 0 }; index[id][owner] = o end
                     o[field] = o[field] + (tonumber(it[2]) or 1)
                 end
             end
@@ -106,6 +106,7 @@ ns:NewModule("storage", function()
         for key, c in pairs(inv.chars) do
             add(c.bags, key, "bags")
             add(c.bank, key, "bank")
+            add(c.mailItems, key, "mail")                -- (15.0) what was in the mailbox at the last visit (Belongings15.lua)
         end
         for gkey, g in pairs(inv.guilds) do
             for _, tab in pairs(type(g.tabs) == "table" and g.tabs or {}) do add(tab.items, "guild:" .. gkey, "guild") end
@@ -139,8 +140,11 @@ ns:NewModule("storage", function()
         if pending.bank then pending.bank = nil; if BankOpen() then SaveBank(); changed = true end end
         if pending.guild then pending.guild = nil; SaveGuild(); changed = true end
         if changed then index = nil end                      -- counts are rebuilt the next time a tooltip asks
+        if pending.dirty then pending.dirty = nil; index = nil end
         if changed and Refresh then Refresh() end
     end))
+
+    ns.StorageDirty = function() pending.dirty = true end     -- (15.0) the mail was recorded: rebuild the counts
 
     -- Viewer ------------------------------------------------------------------------------------------
     local win, sel, view = nil, myKey, "bags"
@@ -485,7 +489,7 @@ ns:NewModule("storage", function()
         local total, lines = 0, 0
         for _, owner in ipairs(names) do
             local o = owners[owner]
-            local sum = o.bags + o.bank + o.guild
+            local sum = o.bags + o.bank + o.guild + (o.mail or 0)
             if sum > 0 then
                 local left, right
                 if o.guild > 0 then
@@ -493,7 +497,9 @@ ns:NewModule("storage", function()
                     right = tostring(o.guild)
                 else
                     left = ClassHex(owner) .. owner:gsub(" %- .*$", "") .. "|r"
-                    if o.bags > 0 and o.bank > 0 then
+                    if (o.mail or 0) > 0 then                        -- (15.0) some of it waits in the mailbox
+                        right = format("%d  |cff9aa4b4(%s %d)|r", sum, ns:Tr("mail"), o.mail)
+                    elseif o.bags > 0 and o.bank > 0 then
                         right = format("%d  |cff9aa4b4(" .. ns:Tr("bags %d, bank %d") .. ")|r", sum, o.bags, o.bank)
                     elseif o.bank > 0 then
                         right = format("%d  |cff9aa4b4(%s)|r", sum, ns:Tr("bank"))

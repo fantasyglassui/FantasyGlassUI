@@ -73,7 +73,7 @@ ns:NewModule("aggroWarn", function()
             f:Show()
             text:SetTextColor(ns:Signal(on == "near" and "warn" or "bad"))
             if ns:Flashy() then pulse:Play() end
-            if not was and PlaySound and SOUNDKIT and SOUNDKIT.RAID_WARNING then pcall(PlaySound, SOUNDKIT.RAID_WARNING) end
+            if not was and not ns.db.combatCues and PlaySound and SOUNDKIT and SOUNDKIT.RAID_WARNING then pcall(PlaySound, SOUNDKIT.RAID_WARNING) end   -- (15.0: with combat cues, their own aggro sound instead)
             if ns.Caption then ns:Caption("aggro", ns:Tr(WARN_SAY[on])) end
         elseif was and not on then
             pulse:Stop(); f:Hide()
