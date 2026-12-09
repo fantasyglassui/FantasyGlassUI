@@ -276,6 +276,12 @@ ns.defaults = {
     recentMates      = true,        -- the people you grouped with lately
     groupNotices     = false,       -- a line and a sound when someone joins or leaves
     rollTracker      = true,        -- /fgui rolls
+    partyQuestShare  = false,       -- (15.0) tell your party (those with the add-on) how far you are with each quest
+    lootRulesNote    = true,        -- (15.0) one line with the loot method and threshold when you join a group
+    spamSuggest      = false,       -- (15.0) spot spam in chat and list who to ignore (you confirm each)
+    whisperKeep      = false,       -- (15.0) keep the whisper window's conversations between sessions (/fgui whispers clear)
+    bgPanel          = false,       -- (15.0) a battleground panel: each base or flag, what it is doing, and its timer
+    pvpNearWarn      = false,       -- (15.0) a heads-up when an enemy player flagged for PvP comes near in the open world
     raidSort         = "group",     -- raid frames by group, role or name
     flightTimer      = true,        -- a bar for the time left on a flight path
     fishingMode      = false,       -- louder splash, auto-loot, while a fishing pole is equipped
@@ -3744,10 +3750,17 @@ ns.helpLines = {
     { "People and notes" },
     { "/fgui note <text>", "a note on the player you have targeted (\"list\" shows them all)" },
     { "/fgui recent", "the people you grouped with lately: whisper or invite" },
-    { "/fgui whispers", "the whisper window" },
-    { "/fgui chattabs", "make a Loot tab and a Whispers tab" },
+    { "/fgui whispers [name|clear [name]]", "the whisper window; clear forgets the conversations (all, or with one player)" },
+    { "/fgui chattabs [questing|raiding|trading]", "make a Loot tab and a Whispers tab, or a preset's tabs" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui partyquests", "who in your party still needs which quest objective (party members with the add-on who share)" },     -- (15.0)
+    { "/fgui spam [clear]", "the players whose messages looked like spam this session; click twice to ignore one" },     -- (15.0)
+    { "/fgui guild [word]", "your guild: level, class, professions, where they are or when last seen, and your notes" },     -- (15.0)
+    { "/fgui guildevents", "the guild's events and your own from the game's calendar, the next 30 days" },     -- (15.0)
+    { "/fgui lfgtags [add <words>]", "tags for the group finder: click them on, then copy the line" },     -- (15.0)
+    { "/fgui honor", "honor this session and an hour, and per battleground" },     -- (15.0)
+    { "/fgui bg", "show or hide the battleground panel: each base or flag and its timer" },     -- (15.0)
     { "/fgui errors", "this session's errors, the same one from several places on one line with its count" },     -- (14.5)
     { "/fgui revive <feature>", "turn back on a feature that stopped itself after three errors (alone: which have stopped)" },     -- (14.5)
     { "/fgui taint", "the add-on's writes to the game's own tables since login, and its hooks (also /fgui support taint)" },     -- (14.5)
@@ -3924,6 +3937,13 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    partyquests = function() ns:ShowPartyQuests() end,             -- (15.0) SocialSecF15.lua
+    spam = function(t) ns:SpamCommand(t) end,                       -- (15.0)
+    guild = function(t) ns:ShowGuildRoster(t) end,                  -- (15.0)
+    guildevents = function() ns:ShowGuildEvents() end,              -- (15.0)
+    lfgtags = function(t) ns:LfgTagsCommand(t) end,                 -- (15.0)
+    honor = function() ns:ShowHonor() end,                          -- (15.0) PvPSecF15.lua
+    bg = function() ns:ToggleBattlegroundPanel() end,               -- (15.0)
     errors = function() ns:ShowErrorGroups() end,                   -- (14.5) SafetyNet.lua
     revive = function(t) ns:ReviveCommand(t) end,                   -- (14.5)
     taint = function() ns:ShowGameWrites() end,                     -- (14.5) TaintLedger.lua
@@ -3969,8 +3989,8 @@ ns.toolCommands = {
     trades = function() ns:ShowTrades() end,
     deposit = function() ns:DepositMaterials() end,
     loot = function(t) ns:ShowLoot(t) end,
-    whispers = function() ns:ShowWhispers() end,
-    chattabs = function() ns:SetupChatTabs() end,
+    whispers = function(t) ns:WhispersCommand(t) end,               -- (15.0: a name, or clear)
+    chattabs = function(t) ns:ChatTabsCommand(t) end,               -- (15.0: questing, raiding, trading)
     spec = function(t) ns:SwitchTalentSet(tonumber(t)) end,
     volume = function(t) ns:VolumeCommand(t) end,
     currency = function(t) ns:CurrencyCommand(t) end,

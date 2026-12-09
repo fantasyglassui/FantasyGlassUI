@@ -168,6 +168,8 @@ GroupLoot.lua
 GearCheck.lua
 Lifetime.lua
 Arena.lua
+SocialSecF15.lua
+PvPSecF15.lua
 Upgrades.lua
 AltSetup.lua
 Raid.lua

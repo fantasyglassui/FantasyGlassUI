@@ -114,8 +114,10 @@ function ns:ShowRecent()
         if p.class then local ok, cr, cg, cb = pcall(function() return ns:ClassRGB(p.class) end); if ok and type(cr) == "number" then r, g, b = cr, cg, cb end end
         local when = ns.Ago(now - (p.at or now))
         local note = ns:PlayerNote(p.name)
-        lines[#lines + 1] = { left = p.name .. (note and ("  |cff999999" .. note .. "|r") or ""), right = when, color = { r, g, b },
-            tip = { p.name, p.where or "", note or "" },
+        local day = type(p.at) == "number" and date and date("%Y-%m-%d", p.at) or ""             -- (15.0: the place and the date on the line)
+        lines[#lines + 1] = { left = p.name .. (note and ("  |cff999999" .. note .. "|r") or ""),
+            right = (p.where and ("|cff9aa4b4" .. p.where .. "|r  ") or "") .. when, color = { r, g, b },
+            tip = { p.name, (p.where or "") .. ((p.where and day ~= "") and ", " or "") .. day, note or "" },
             click = function(button)
                 if button == "RightButton" then Invite(p.name); ns:Print("Invited %s.", p.name)
                 else pcall(ChatFrameUtil.SendTell, p.name) end
