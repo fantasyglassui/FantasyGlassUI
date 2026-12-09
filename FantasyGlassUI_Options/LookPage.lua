@@ -1408,7 +1408,9 @@ local function BuildLook(page)
     local SaveWords                                          -- (the words typed below are taken with a save)
     local function Save()
         local name = nameBox:GetText()
-        name = type(name) == "string" and strtrim(name):sub(1, 24) or ""
+        name = type(name) == "string" and strtrim(name) or ""
+        if name:sub(1, 6) == "SUIT1!" then name = "" end     -- (15.0: the box still holds a share code: saved under its own name)
+        name = name:sub(1, 24)
         local now = ns.themes[ns.db.theme]
         if name == "" and now and now.custom and now.customName ~= "*" then name = now.customName end    -- (14.0) no new name: saved under its own
         if name == "" or name == "*" or name:find("[|:]") then
@@ -1423,12 +1425,16 @@ local function BuildLook(page)
         local def, was = Work()
         local old = ns.db.customThemes[name]
         ns.db.theme = ns:SaveCustomTheme(name, { panel = def.panel, rim = def.rim, accent = def.accent, style = def.style,
-            desc = def.desc, author = def.author, tags = def.tags,
+            desc = def.desc, author = def.author, tags = def.tags, text = def.text,       -- (15.0: the lettering you chose goes along too)
             rev = old and ((old.rev or 1) + 1) or 1 })       -- (14.0: its words go along, and saving over a theme counts its version up)
         ns.db.accent = "CUSTOM"
         if was == "*" then ns:DeleteCustomTheme("*"); ns.themeOpened["*"] = nil end
-        nameBox:SetText("")
-        msg:SetText(ns:SignalHex("good") .. format(ns:Tr("Saved as %s."), name) .. "|r")
+        -- (15.0, idea 119) its share code at once, in the box and selected, as Export puts it there
+        local code = ns.ExportTheme and ns:ExportTheme() or ""
+        page.savedCode = code
+        nameBox:SetText(code)
+        if code ~= "" and nameBox.HighlightText then nameBox:SetFocus(); nameBox:HighlightText() end
+        msg:SetText(ns:SignalHex("good") .. format(ns:Tr("Saved as %s. Its code is in the box: press Ctrl+C to copy it and share it."), name) .. "|r")
         Changed()
         return true
     end

@@ -51,6 +51,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui theme used` | your most worn themes, counted on this computer only and never sent; `used clear` forgets them |
 | `/fgui themerules` | The theme rules in their order, which one holds now, and why |
 | `/fgui themecheck [name]` | How readable a theme is (yours if no name: words, quieter words and rim against the panel), its accent, and the theme of its family most like it |
+| `/fgui thememaker [glass\|fantasy\|celestial]` | Open the theme maker (Look and themes › Your own theme), in that family if you name one: pick your colors and see them on your UI at once, with the readability check and Fix it; saved, its code is ready to copy and share |
 | `/fgui tools` | Open Tools (a button for every window, and things to do once) |
 | `/fgui buttons` | A copyable list of the buttons gathered into the Add-ons panel and how the game is drawing each |
 | `/fgui bars` | Open Frames and bars › Action bars (each action bar's own settings) |
@@ -87,12 +88,15 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui talents`, `/fgui talents save <name>` | Your saved talent builds; click one to import it |
 | `/fgui sharepreview` | Look at a shared profile, layout or theme string before taking it |
 | `/fgui selftest` | Work through the add-on and list what passed and what did not |
+| `/fgui selftest live` | What this game client offers the newest features (functions, the fields they give back, events seen), as a list and a code to send |
+| `/fgui acceptance` | The release checks to do in the real game, ticked off per character ("N of M checked") |
 | `/fgui speak [text]` | Try the spoken alerts' voice |
 | `/fgui guide route <name>` | The route editor for a quest guide |
 | `/fgui whatsthis` | Point at any panel to see which feature made it (also a key binding) |
 | `/fgui level` | The zones that suit your level; click one to open it on the map |
 | `/fgui profcd` | Once-a-day crafts on all your characters, and when each is ready |
 | `/fgui perf [seconds]` | How much time each part of the add-on takes, heaviest first |
+| `/fgui perf startup` | How long each feature took to start, and which started after the loading screen |
 | `/fgui queue [n]`, `/fgui queue list` | Add the selected recipe to the crafting queue; show the queue and its shopping list |
 | `/fgui goal rep <name>`, `/fgui goal [item] 20`, `/fgui goal remove 2` | Reputation and item goals in a small panel with a bar each |
 | `/fgui ready` | Who in the group is missing food, a flask or elixir, or a class buff (also shown when a ready check starts) |
@@ -114,10 +118,12 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui guide route` | Change, move or take out the steps of the guide you are following |
 | `/fgui guide build <name>` | Write a new guide step by step: a form for each step, and Here for where you stand |
 | `/fgui guide duo [name]` | Plan one route with a friend who has the add-on (`/fgui guide duo off` to stop) |
+| `/fgui guide leader` | Point your arrow at your party leader's shared route step (`/fgui guide leader off` to stop) |
 | `/fgui guide share` | Your route as a plan code to copy, to read on the website's plan page |
 | `/fgui guide keys` | The guide panel's menu, to use with the keyboard |
 | `/fgui guide rested` | Your rested experience: how much you have, how much you will have when you come back, and the nearest inn |
 | `/fgui guide today` | Which character today: each one's rest, lockouts and next step, and which has the most to gain |
+| `/fgui guide dungeons` | Dungeons for your level: their quests and where they start, your gear, and putting one in your route |
 | `/fgui guide gold` | Ways to make gold: ideas for this character, each with Go, which plans the trip (or Ctrl-click the minimap button) |
 | `/fgui strings` | Every label shown so far, laid out for translating (see Translating) |
 | `/fgui tree` | How the window under your mouse is built, as copyable text (`/fgui tree FrameName` by name, `/fgui tree target` for your target's nameplate) |
@@ -137,6 +143,9 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui windowtheme bags <theme>` | The bag window (or `quests`: the quest log) in another theme of your family; `off`: your theme again |
 | `/fgui bubblemute <name>`, `/fgui heard` | Hide one player's chat bubbles (chat stays); the last 20 lines said nearby |
 | `/fgui rolelayout tank`, `healer` or `damage` | Place the frames the way that suits that role, one click each |
+| `/fgui profplan [profession] [skill]` | The cheapest way to that profession skill, step by step, from the recipes you know and those your trainer showed you, with a shopping list; nothing is bought for you |
+| `/fgui bagspace [n]` | What to sell, bank or destroy to free n bag slots (5 if left out), what you give up least first; click a line to see the item. Also "Free space" in the bag window |
+| `/fgui rotation [from to \| reset]` | The rotation helper's order: a window to reorder it; `3 1` moves the third to the top; `reset` the default order |
 | `/fgui goldname [category = name]` | The gold history's categories (Vendors and repairs, Auction house...) in your own words; alone: the list |
 | `/fgui goldcsv` | Your gold history (every character day by day, the ledger by kind, and this session) as CSV text to copy; also the last line of `/fgui gold` |
 | `/fgui goldfav [item]` | An item on or off your auction favorites (shift-click it in); alone: the list with the last scan's prices |
