@@ -39493,6 +39493,15 @@ try("14.5 safety: slash commands take accented and non-Latin words (idea 20)", f
     if #bad > 0 then error(table.concat(bad, "\n", 1, math.min(#bad, 8))) end
 end)
 end
+-- (15.0) selftest tests go above this line
+-- (15.0) route15 tests go above this line
+-- (15.0) econ15 tests go above this line
+-- (15.0) combat15 tests go above this line
+-- (15.0) social15 tests go above this line
+-- (15.0) look15 tests go above this line
+-- (15.0) access15 tests go above this line
+-- (15.0) web15 tests go above this line
+
 -- (14.5) An encounter, in the SECRET pass: the game's frames hide their colors, draw layers, names, sizes and points,
 -- and chat hides who spoke and what (a boss's yell). Every script and hook once more, chat events and filters with
 -- hidden senders, and a game window skinned: any error here is a line a player would meet in a boss fight.
