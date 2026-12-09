@@ -997,7 +997,6 @@ local NEEDS = {
     bagSecMats = "bagWindow", bagSecConsumables = "bagWindow", bagSecRecipes = "bagWindow",
     bagBindMarks = "bagWindow", bagSoulboundMark = "bagWindow", bagPlacePerChar = "bagWindow",      -- (14.5)
     bagQualityTint = "bagWindow",      -- (15.0)
-    whisperKeep = "whisperWindow",     -- (15.0)
 }
 ns.featureNeeds = NEEDS
 function ns:FeatureHidden(key) return (ns.aurasLocked and LOCKED_HIDE[key]) and true or false end

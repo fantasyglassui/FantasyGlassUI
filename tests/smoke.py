@@ -6985,16 +6985,18 @@ try("10.0: chat, characters and the rest", function()
     -- (/fgui streamer and /fgui contrast are among them: they switch Streamer mode and the high-contrast theme on)
     local keepStream, keepTheme, keepAccent = ns.db.streamerMode, ns.db.theme, ns.db.accent
     local keepHome, keepHomeAccent = ns.db.themeHome, ns.db.themeHomeAccent     -- (/fgui contrast notes it as your home theme too)
+    local toolFailed      -- (15.0: noted, and raised after Streamer mode and the theme are put back, so one failing command does not leave Streamer mode on for the tests after)
     for word in pairs(ns.toolCommands) do
-        if word ~= "resetinstances" and word ~= "deposit" and word ~= "spec" and word ~= "mount" then
+        if word ~= "resetinstances" and word ~= "deposit" and word ~= "spec" and word ~= "mount" and not toolFailed then
             local before = #printed
-            if not ns:ToolCommand(word, word) then error("/fgui " .. word .. " was not taken") end
-            for i = before + 1, #printed do if printed[i]:find("|cffff4444/fgui", 1, true) then error("/fgui " .. word .. " failed: " .. printed[i]) end end
+            if not ns:ToolCommand(word, word) then toolFailed = "/fgui " .. word .. " was not taken" end
+            for i = before + 1, #printed do if not toolFailed and printed[i]:find("|cffff4444/fgui", 1, true) then toolFailed = "/fgui " .. word .. " failed: " .. printed[i] end end
         end
     end
     ns.db.streamerMode = keepStream
     ns.db.themeHome, ns.db.themeHomeAccent = keepHome, keepHomeAccent
     if ns.db.theme ~= keepTheme or ns.db.accent ~= keepAccent then ns.db.theme, ns.db.accent = keepTheme, keepAccent; ns:Retheme() end
+    if toolFailed then error(toolFailed) end
     if ns:ToolCommand("nonsense", "nonsense") then error("an unknown word is not a tool command") end
     ns:ClearWaypoint(true)
     for _, key in ipairs({ "Notes", "Recent", "Rolls", "Lockouts", "Gold", "Trades", "Loot", "Todo", "Addons", "TestList" }) do
@@ -39083,7 +39085,7 @@ try("14.5: safe readers hand back plain values, or nil when the game hides or re
     rawset(plain, "GetPoint", function() return "TOPLEFT", nil, "BOTTOMLEFT", 4, -2 end)
     rawset(plain, "GetName", function() return "PlainFrame" end)
     rawset(plain, "GetText", function() return "words" end)
-    rawset(plain, "IsShown", function() return 1 end)
+    rawset(plain, "IsShown", function() return true end)     -- (a yes/no is a boolean: since 14.6 SafeBool refuses a 1 or 0, below)
     rawset(hidden, "GetVertexColor", function() return 0.2, hid(), 0.6, 1 end)
     rawset(hidden, "GetWidth", function() return hid() end); rawset(hidden, "GetHeight", function() return 30 end)
     rawset(hidden, "GetPoint", function() return "TOPLEFT", nil, "BOTTOMLEFT", hid(), 0 end)
@@ -39103,6 +39105,8 @@ try("14.5: safe readers hand back plain values, or nil when the game hides or re
     if ns.SafeName(plain) ~= "PlainFrame" or ns.SafeName(hidden) ~= nil or ns.SafeName(broken) ~= nil then error("names") end
     if ns.SafeText(plain) ~= "words" or ns.SafeText(broken) ~= nil then error("text") end
     if ns.SafeBool(plain, "IsShown") ~= true or ns.SafeBool(hidden, "IsShown") ~= nil or ns.SafeBool(broken, "IsShown") ~= nil then error("yes/no") end
+    rawset(plain, "IsShown", function() return 1 end)
+    if ns.SafeBool(plain, "IsShown") ~= nil then error("a 1 is not a yes") end
 end)
 try("14.5: chat filters step aside on a hidden line and never error into the game's chat handler", function()
     local calls = 0
@@ -41405,7 +41409,7 @@ try("15.0 seci: one part reset on its own, typed twice, and back (idea 167)", fu
 end)
 try("15.0 seci: every key and shortcut in one window (idea 168)", function()
     local B = { { "FANTASYGLASSUI_MOVE", "ADDONS", "CTRL-M" }, { "JUMP", "MOVE", "SPACE" }, { "CLICK FantasyGlassUIHomeKey:LeftButton", "ADDONS" } }
-    local got = ns.ShortcutBindings(function() return 3 end, function(i) return unpack(B[i]) end)
+    local got = ns.ShortcutBindings(function() return 3 end, function(i) return table.unpack(B[i]) end)     -- (table.unpack: the harness runs Lua 5.5, where a bare unpack is nil)
     if #got ~= 2 or got[1].keys[1] ~= "CTRL-M" or #got[2].keys ~= 0 then error("only the add-on's bindings, with their keys") end
     if got[1].name == got[1].command then error("the binding's name") end
     if #ns.ShortcutBindings(function() error("no") end, function() end) ~= 0 or #ns.ShortcutBindings(nil, 5) ~= 0 then error("a game that says nothing") end
