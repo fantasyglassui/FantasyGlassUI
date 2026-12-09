@@ -446,6 +446,7 @@ ns.defaults = {
     holdConfirm      = false,       -- (14.5) hold a "click to confirm" button down a second instead of clicking twice
     speakVoice       = "",          -- (14.5) the name of the game's reading voice to use ("": its first)
     autoCompact      = true,        -- (14.5) a full character history has its oldest week summarized by week, not dropped
+    startupBudget    = 8,           -- (15.0) ms: a feature that took longer to start waits until after the loading screen (0: none wait)
     combatFocus      = false,       -- dim the quest tracker and info bar during a fight
     tooltipCursor    = false,       -- tooltips follow the mouse instead of sitting in the corner
     xpNumbers        = false,       -- the XP and reputation bars' text as amounts ("4,520 / 10,000") instead of a percentage
@@ -3400,6 +3401,7 @@ f:SetScript("OnEvent", function(_, event, name)
         if ns.HealthLogin then pcall(ns.HealthLogin, ns) end     -- (the check after a game update: may leave parts off, Health.lua)
         local count, startedCount = 0, {}
         local stepped = {}
+        if ns.StartupPlanNow then pcall(ns.StartupPlanNow, ns) end     -- (15.0) the slow ones wait (StartupBudget15.lua)
         for _, m in ipairs(ns.modules) do
             local other = ns.db[m.key] and ns:ConflictFor(m.key)
             if other then                                     -- another add-on does this job: leave it to that one
@@ -3407,6 +3409,8 @@ f:SetScript("OnEvent", function(_, event, name)
                 ns.steppedAside[m.key] = other
             elseif ns.db[m.key] and ns.healthOff[m.key] then
                 -- left off: the game's update broke what this part needs (Health.lua). It neither starts nor counts.
+            elseif ns.db[m.key] and ns.startupPending and ns.startupPending[m.key] and ns.StartupQueue then
+                ns.StartupQueue(m)                           -- (15.0) started after the loading screen
             elseif ns.db[m.key] then
                 ns.startingModule = m.key                    -- (panels made now belong to this feature: see "What's this?")
                 local t0 = ns.DiagnosticClock(debugprofilestop)
@@ -3440,6 +3444,7 @@ f:SetScript("OnEvent", function(_, event, name)
             ns.initializationFailures[key] = true
             if ns.NoteFeatureError then pcall(ns.NoteFeatureError, key, "module " .. key, "dependency failed during startup", true) end
         end
+        if ns.StartupAfterLogin then pcall(ns.StartupAfterLogin, ns) end   -- (15.0) keep the times; the rest after the loading screen
         if ns.db.loginLine ~= false then ns:Print("v%s loaded (%d modules). Type |cffffff00/fgui|r for options.", ns.version, count) end
         if #stepped > 0 then
             local seen, names = {}, {}
@@ -3790,6 +3795,7 @@ ns.helpLines = {
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
     { "/fgui profplan [profession] [skill]", "the cheapest way to that skill, step by step, with a shopping list; nothing is bought for you" },     -- (15.0)
     { "/fgui bagspace [n]", "what to sell, bank or destroy to free n bag slots, what you give up least first; you do the selling" },     -- (15.0)
+    { "/fgui acceptance", "the release checks to do in the real game, to tick off on this character" },
     { "/fgui rotation [from to | reset]", "the rotation helper's order: a window to reorder it, or move one place to another" },     -- (15.0)
     { "/fgui thememaker [glass|fantasy|celestial]", "the theme maker: a family, your colors, live on your UI, checked for readability; saved, it gives its code" },     -- (15.0)
     { "/fgui errors", "this session's errors, the same one from several places on one line with its count" },     -- (14.5)
@@ -3868,6 +3874,7 @@ ns.helpLines = {
     { "/fgui check", "a report on what is running and what the game allows" },
     { "/fgui check new", "try each feature added since 11.6 and report what works, to copy and send" },
     { "/fgui selftest", "work through the add-on and list what passed and what did not" },
+    { "/fgui selftest live", "what this game client offers the newest features: functions, the fields they give back, events seen; as a code to send" },
     { "/fgui report", "everything needed to report a problem, ready to copy (the Report a problem button in /fgui does the same)" },
     { "/fgui health", "checks that everything this version uses is still in the game, and lists what the last check after a game update found" },
     { "/fgui crashes", "the crash reports kept while Keep crash reports is on (Accessibility); /fgui crashes clear offers to empty the list" },
@@ -3876,6 +3883,7 @@ ns.helpLines = {
     { "/fgui addons", "every add-on by the memory it uses" },
     { "/fgui perf [seconds]", "how much time each part of the add-on takes" },
     { "/fgui perf fight", "measure the add-on through your next fight, then a report to send" },
+    { "/fgui perf startup", "how long each feature took to start, and which started after the loading screen" },
     { "/fgui tree", "how the window under your mouse is built (for restyling requests)" },
     { "/fgui strings", "every label shown so far, laid out for translators" },
 }
@@ -3934,7 +3942,7 @@ ns.toolCommands = {
     toolmenu = function() ns:ToggleToolsMenu() end,
     checklist = function(t) ns:ChecklistCommand(t) end,
     gallery = function() ns:ShowGallery() end,
-    selftest = function() ns:SelfTest() end,
+    selftest = function(t) ns:SelfTestCommand(t) end,              -- (15.0) "live": SelfTestLive15.lua
     speak = function(t) if ns:Speak(ns.Trim(t) ~= "" and ns.Trim(t) or ns:Tr("Fantasy Glass UI is speaking.")) then return end
         ns:Print("Nothing was said: %s", tostring(ns.speakState or "spoken alerts are not available")) end,
     tour = function() ns:StartTour() end,
@@ -3970,6 +3978,7 @@ ns.toolCommands = {
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
     profplan = function(t) if ns:LoadGold() and ns.GoldProfPlanCommand then ns:GoldProfPlanCommand(t) end end,     -- (15.0) GoldProfPlan.lua
     bagspace = function(t) if ns:LoadGold() and ns.GoldBagSpaceCommand then ns:GoldBagSpaceCommand(t) end end,     -- (15.0) GoldBagSpace.lua
+    acceptance = function() ns:ShowLiveAcceptance() end,           -- (15.0) SelfTestLive15.lua
     rotation = function(t) ns:RotationCommand(t) end,            -- (15.0) RotationHelper15.lua
     thememaker = function(t) ns:ThemeMakerCommand(t) end,       -- (15.0, idea 119) ThemeEditor.lua
     errors = function() ns:ShowErrorGroups() end,                   -- (14.5) SafetyNet.lua
