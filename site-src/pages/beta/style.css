@@ -1,0 +1,6 @@
+/* (15.0) Beta testers */
+.beta { padding-block: 8px 48px; }
+.beta-now { padding: 14px 18px; margin: 0 0 24px; }
+.beta section { margin-bottom: 26px; }
+.beta-steps li, .beta ul li { margin-bottom: 8px; color: var(--dim); }
+.beta p { color: var(--dim); }

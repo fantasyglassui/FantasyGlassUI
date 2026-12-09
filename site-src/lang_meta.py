@@ -45,6 +45,7 @@ PAGES = [
     {"slug": "known-issues", "nav": "Known issues", "top": False, "foot": True, "desc": "The problems with Fantasy Glass UI that we know about and are working on, with a way round each one until it is fixed."},
     # (15.0, website ideas 191-200) the settings builder
     {"slug": "tour", "nav": "Feature tour", "top": False, "foot": True, "desc": "The main windows of Fantasy Glass UI as they are in the game, with numbered spots to click and read what each part does."},
+    {"slug": "beta", "nav": "Beta testers", "top": False, "foot": True, "desc": "Get new versions of Fantasy Glass UI before everyone else: the Beta tester role on Discord, betas in the CurseForge app, and how to report."},
     {"slug": "settings-builder", "nav": "Settings builder", "top": False, "foot": True, "desc": "Choose a theme and the switches of Fantasy Glass UI on the website, and paste one code into the game."},
 ]
 # (14.5) A page for each of the add-on's themes, /themes/<family>-<name>/, all made from one folder (pages/theme-page/,
