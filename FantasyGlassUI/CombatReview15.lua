@@ -98,6 +98,8 @@ ns:NewModule("fightLog", function()
         rec.kicksTried = was.kicks
         rec.kicksLanded, rec.kicksMissed = ns.FightKicks(was.kicks, landed)
         if rec.length < ns.FIGHT_LOG.shortest and (rec.damageTotal or 0) == 0 and (rec.healingTotal or 0) == 0 then return nil end
+        if ns.DummyFightDone then pcall(ns.DummyFightDone, rec) end                -- (15.5) a timed dummy run ends with this fight
+        if ns.db.fightDetails and ns.FightDetailsAttach then pcall(ns.FightDetailsAttach, rec) end     -- (15.5) what you pressed, and more
         ns.db.fightLog15 = ns.FightLogAdd(type(ns.db.fightLog15) == "table" and ns.db.fightLog15 or {}, rec)
         if ns.db.interruptLine and was.kicks > 0 then
             if rec.kicksLanded then ns:Print("Interrupts this fight: %d landed, %d missed.", rec.kicksLanded, rec.kicksMissed)
@@ -147,6 +149,7 @@ function ns.FightLogLines(log)
             local text = f.kicksLanded and format(ns:Tr("%d landed, %d missed"), f.kicksLanded, f.kicksMissed or 0) or format(ns:Tr("%d tried"), f.kicksTried or 0)
             lines[#lines + 1] = { left = "  " .. ns:Tr("Interrupts"), right = text }
         end
+        if ns.FightDetailLines then for _, l in ipairs(ns.FightDetailLines(f)) do lines[#lines + 1] = l end end     -- (15.5)
         lines[#lines + 1] = { left = " " }
     end
     return lines

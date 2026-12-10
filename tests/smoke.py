@@ -41830,6 +41830,109 @@ try("15.5 secd (61, 62, 64, 67, 74, 75, 79): the gold folder's lists: profession
 end)
 -- (15.5) secd tests go above this line
 -- (15.5) sece tests go above this line
+try("15.5: fights: what you pressed and forgot, cooldowns on a timeline, power at full and healing received", function()
+    local casts = { { id = 1, name = "Sinister Strike", t = 1 }, { id = 2, name = "Sprint", t = 3 }, { id = 1, name = "Sinister Strike", t = 4 },
+                    { id = 3, name = "Eviscerate", t = 6 }, { id = 2, name = "Sprint", t = 40 } }
+    local top, total = ns.FightCastCounts(casts)
+    if total ~= 5 or top[1].name ~= "Sinister Strike" or top[1].n ~= 2 then error("cast counts") end
+    local names = { [10] = "Slice and Dice", [11] = "Battle Shout", [12] = "Execute", [13] = "Rupture", [14] = "Sinister Strike" }
+    local forgot = ns.FightForgot({ { id = 11, buff = true }, { id = 12, below = 20 }, { id = 10 }, { id = 13 }, { id = 14 }, { id = 99 } },
+        { ["Sinister Strike"] = true }, function(id) return names[id] end, function(n) return n ~= "Rupture" end)
+    if #forgot ~= 1 or forgot[1] ~= "Slice and Dice" then error("forgot: " .. table.concat(forgot, ",")) end
+    local cds = ns.FightCooldownTimes(casts, function(id) return id == 2 and 300000 or 0 end)
+    if #cds ~= 1 or cds[1].name ~= "Sprint" or #cds[1].times ~= 2 then error("cooldowns") end
+    local track = ns.FightTrack(cds[1].times, 48, 12)
+    if track ~= "[o---------o-]" then error("track " .. track) end
+    local power = {}
+    ns.FightPowerStep(power, 3, 100, 100, 2, 10)
+    ns.FightPowerStep(power, 3, 100, 100, 1.5, 10)
+    ns.FightPowerStep(power, 3, 60, 100, 5, 10)
+    ns.FightPowerStep(power, 1, 100, 100, 0.5, nil)
+    local waste = ns.FightPowerWaste(power)
+    if not waste or waste.word ~= "Energy" or math.abs(waste.full - 3.5) > 0.01 or waste.lost ~= 35 then error("power waste") end
+    if ns.FightPowerWaste({ [3] = { full = 1, lost = 10 } }) ~= nil then error("a second at full was named") end
+    local heal = { total = 0, n = 0, big = 0, crits = 0, hidden = 0 }
+    ns.FightHealIn(heal, 300, "CRITICAL"); ns.FightHealIn(heal, 120, nil)
+    if heal.total ~= 420 or heal.big ~= 300 or heal.crits ~= 1 or heal.n ~= 2 then error("healing received") end
+    local rec = { length = 50, at = 0 }
+    ns.FightDetailsAttach(rec, { ended = GetTime(), casts = casts, power = power, healIn = heal })
+    if rec.castsTotal ~= 5 or not rec.waste or not rec.healIn or type(rec.cds) ~= "table" then error("not attached") end
+    local lines = ns.FightDetailLines(rec)
+    if #lines < 4 then error("lines: " .. #lines) end
+    local old = { length = 50 }
+    ns.FightDetailsAttach(old, { ended = GetTime() - 60, casts = casts, power = {} })
+    if old.casts then error("another fight's casts were attached") end
+end)
+try("15.5: dummy runs, the death log as text, and cast watch", function()
+    if ns.DummySeconds("") ~= 60 or ns.DummySeconds("90") ~= 90 or ns.DummySeconds("2") ~= 10 or ns.DummySeconds("abc") ~= nil then error("seconds") end
+    local run = ns.DummyResult({ damageTotal = 6000, length = 64 }, 60)
+    if not run or run.dps ~= 100 then error("dps over the time asked") end
+    local short = ns.DummyResult({ damageTotal = 3000, length = 30 }, 60)
+    if not short or short.dps ~= 100 then error("dps of a shorter fight") end
+    if ns.DummyResult({ damageTotal = 0, length = 30 }, 60) ~= nil then error("a run with no damage") end
+    local list = {}
+    for i = 1, 12 do ns.DummyKeep(list, { dps = i, over = 60, at = 0 }) end
+    if #list ~= 10 or list[1].dps ~= 12 then error("kept runs") end
+    if #ns.DummyLines(list) ~= 10 then error("run lines") end
+    local keepRuns = ns.db.dummyRuns155
+    ns.db.dummyRuns155 = {}
+    ns.dummyState.armed, ns.dummyState.started = 60, 1
+    local okD, got = pcall(ns.DummyFightDone, { damageTotal = 1200, length = 60 })
+    local kept = #ns.db.dummyRuns155
+    ns.db.dummyRuns155 = keepRuns
+    ns.dummyState.armed, ns.dummyState.started = nil, nil
+    if not okD or not got or got.dps ~= 20 or kept ~= 1 then error("dummy run not finished") end
+    local text = ns.DeathExportText({ at = 100, hits = { { spell = "Shadow Bolt", source = "Defias Mage", amount = 412, ago = 0, crit = true, school = "Shadow" } },
+                                       events = { { kind = "Hit", amount = 100, t = 95 }, { kind = "Heal", amount = 50, t = 97 } } }, "Me", "today")
+    if type(text) ~= "string" or not text:find("Shadow Bolt", 1, true) or not text:find("Defias Mage", 1, true) or not text:find("Me", 1, true) then error("death text: " .. tostring(text)) end
+    local name, note = ns.CastWatchParse("Shadow Bolt Volley = kick it")
+    if name ~= "Shadow Bolt Volley" or note ~= "kick it" then error("parse") end
+    if ns.CastWatchParse("  ") ~= nil then error("empty parsed") end
+    if not ns.CastWatchFind({ { name = "Heal" } }, "heal") or ns.CastWatchFind({ { name = "Heal" } }, "Fireball") then error("find") end
+    if not ns.CastWatchUnit("nameplate12") or not ns.CastWatchUnit("focus") or ns.CastWatchUnit("party1") then error("units") end
+    local keepWatch = ns.root.castWatch155
+    ns.root.castWatch155 = {}
+    local okA = pcall(ns.CastWatchCommand, ns, "Fear = stay close")
+    local added = #ns.root.castWatch155 == 1 and ns.root.castWatch155[1].note == "stay close"
+    local okR = pcall(ns.CastWatchCommand, ns, "remove fear")
+    local removed = #ns.root.castWatch155 == 0
+    ns.root.castWatch155 = keepWatch
+    if not (okA and added and okR and removed) then error("cast watch command") end
+end)
+try("15.5: aggro rim, group low health sound, talent plan, class guide and leaving town", function()
+    if ns.MyAggroTone(3, false, false) ~= nil or ns.MyAggroTone(3, true, false) ~= "bad" or ns.MyAggroTone(2, true, false) ~= "warn"
+        or ns.MyAggroTone(3, true, true) ~= "good" or ns.MyAggroTone(1, true, false) ~= nil then error("aggro tone") end
+    local how, what = ns.GroupLowSoundFor("theme", "FANTASY")
+    if how ~= "file" or not tostring(what):find("fantasy_warn", 1, true) then error("theme sound") end
+    if ns.GroupLowSoundFor("warning") ~= "kit" then error("raid warning sound") end
+    if not ns.GroupLowUnit("raid12") or not ns.GroupLowUnit("party3") or ns.GroupLowUnit("player") then error("group units") end
+    local lv, note = ns.TalentPlanParse("12 Improved Rend")
+    if lv ~= 12 or note ~= "Improved Rend" then error("plan parse") end
+    if ns.TalentPlanParse("5 too early") ~= nil or ns.TalentPlanParse("Rend") ~= nil then error("bad plan accepted") end
+    local plan = ns.TalentPlanLines({ [11] = "Deflection", [12] = "Improved Rend" }, 11)
+    if #plan ~= 2 then error("plan lines") end
+    local keepPlan = ns.root.talentPlan155
+    ns.root.talentPlan155 = nil
+    local okP = pcall(ns.TalentPlanCommand, ns, "20 Sweeping Strikes")
+    local stored = ns.TalentPlanStore()[20] == "Sweeping Strikes"
+    ns.root.talentPlan155 = keepPlan
+    if not okP or not stored then error("plan command") end
+    local q = ns.ClassGuideQuests({ { kind = "note", only = { ROGUE = true }, text = "Class quests: The Apple Falls (level 10)" },
+                                     { kind = "note", only = { ROGUE = true }, text = "Class quests: Snatch and Grab (level 10)" },
+                                     { kind = "note", only = { MAGE = true }, text = "Class quests: Mirror Lake (level 15)" },
+                                     { kind = "accept", only = { ROGUE = true }, text = "Class quests: Not this (level 2)" } }, "ROGUE")
+    if #q ~= 2 or q[1].name ~= "Snatch and Grab" then error("class quests") end
+    for class in pairs(ns.CLASS_GUIDE) do
+        if #ns.ClassGuideLines(class, 20, q, { { name = "Backstab", known = true } }) < 8 then error("guide lines for " .. class) end
+    end
+    local okG = pcall(ns.ShowClassGuide, ns, "mage")
+    if not okG then error("class guide window") end
+    local need = ns.LeaveTownNeeds("HUNTER", 30, { ammo = 150, pet = true, food = 0 })
+    if #need ~= 2 then error("hunter needs " .. #need) end
+    if #ns.LeaveTownNeeds("HUNTER", 30, { ammo = 1200, pet = true, food = 20 }) ~= 0 then error("a stocked hunter was told") end
+    if #ns.LeaveTownNeeds("ROGUE", 15, { poisons = 0 }) ~= 0 or #ns.LeaveTownNeeds("ROGUE", 30, { poisons = 0 }) ~= 1 then error("rogue poisons") end
+    if #ns.LeaveTownNeeds("WARLOCK", 30, { shards = 1 }) ~= 1 or #ns.LeaveTownNeeds("MAGE", 30, {}) ~= 0 then error("shards") end
+end)
 -- (15.5) secf tests go above this line
 -- (15.5) secg tests go above this line
 -- (15.5) sech tests go above this line
