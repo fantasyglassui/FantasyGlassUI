@@ -13,12 +13,15 @@ local groups = {
     { "Frames, bars and nameplates", {
         { "unitFrames",     "Unit frames" },
         { "ufParty",        "Party frames" },
+        { "ufPartyPets",    "Party frames: their pets" },     -- (15.5)
         { "ufBoss",         "Boss frames" },
         { "ufBossCompact",  "Boss frames: compact" },     -- (15.0)
         { "ufArena",        "Arena enemy frames" },
         { "ufFocusTarget",  "Focus's target frame" },
         { "ufThemeBars",    "Bars in the theme's colors" },
         { "ufLowHealth",    "Low health tint" },
+        { "raidLowHealth",  "Low health tint on raid frames" },     -- (15.5)
+        { "myAggroRim",     "My frame's rim when I have aggro" },     -- (15.5)
         { "starcutFramesOnly", "Starcut on frames only" },
         { "starcutContrast", "High-contrast Starcut" },     -- (15.0, idea 145)
         { "starcutMotion",  "Starcut animations" },
@@ -116,6 +119,7 @@ local groups = {
         { "castLatency",    "Cast bar: latency marker" },     -- (15.0)
         { "fightLog",       "Fight log: my damage by ability (/fgui fights)" },     -- (15.0)
         { "interruptLine",  "Fight log: my interrupts in chat" },     -- (15.0)
+        { "fightDetails",   "Fight log: what I pressed, cooldowns and healing" },     -- (15.5)
         { "buffCoverage",   "Raid frames: mark missing buffs I can give" },
         { "enemyCDs",       "Enemy trinket, interrupt and dispel cooldowns" },
         { "bgPanel",        "Battleground objectives and timers" },     -- (15.0)
@@ -127,6 +131,8 @@ local groups = {
         { "buffMissing",    "Missing buff reminder" },
         { "auraFilter",     "Buff filter & my debuffs rimmed" },
         { "focusCastAlert", "Focus cast alert" },
+        { "castWatch",      "Cast watch: spells to interrupt" },     -- (15.5)
+        { "groupLowSound",  "A sound when a group member runs low" },     -- (15.5)
         { "executeLine",    "Execute line on the target" },
         { "executeClass",   "Execute line: my class's own share" },     -- (14.5)
         { "locAlert",       "Loss-of-control alert" },
@@ -200,6 +206,7 @@ local groups = {
         { "goalsPanel", "Goals panel" },
         { "petCare", "Pet care reminder" },
         { "reagentWatch", "Reagent watch" },
+        { "leaveTownCheck", "Leaving town: ammo, pet food, shards, poisons" },     -- (15.5)
         { "questRewards", "Quest tracker: rewards" },
         { "trackerZones",   "Quest tracker: by zone" },                   -- (14.5)
         { "trackerCompact", "Quest tracker: compact" },                   -- (14.5)
@@ -703,6 +710,13 @@ local DESC = {
     castLatency   = "The end of your cast bar is shaded for as long as your latency (at least the game's spell queue window): once the fill reaches it, you can start your next cast.",     -- (15.0)
     fightLog      = "After each fight, your own damage and healing by ability and your interrupts are kept, from the game's own damage meter, for your last ten fights: /fgui fights shows them. Needs a game client that shares its meter.",     -- (15.0)
     interruptLine = "After a fight in which you used an interrupt, one line in chat says how many landed and how many missed.",     -- (15.0)
+    fightDetails  = "Each fight in /fgui fights also shows what you pressed and how often, the abilities on your rotation list you did not use, when your cooldowns went (on a small timeline), how long your energy, rage or mana sat full (and about how much that cost), and the healing you received. Hidden values in boss fights are left out.",     -- (15.5)
+    castWatch     = "Keep your own list of enemy spells worth interrupting (/fgui castwatch Shadow Bolt Volley = kick it). When your target, your focus or an enemy with a nameplate begins one, its name and your note show in the middle of the screen with a sound. Where the game hides a cast's name (boss fights) it stays quiet.",     -- (15.5)
+    myAggroRim    = "In a group, the rim of your own frame lights while monsters attack you: the warning color as you are about to pull one, the danger color once you have it, and for a tank the good color. Solo it stays plain. Hidden threat in boss fights shows nothing.",     -- (15.5)
+    groupLowSound = "In a fight, a sound when someone in your party or raid falls below a third of their health; it plays again for them only after they are back over half. Choose the sound under Party, boss and arena. Where the game hides health (boss fights) it stays quiet.",     -- (15.5)
+    raidLowHealth = "Raid frames take the same red wash as your own and your party's when a health bar runs low, stronger the lower it gets. It works in a fight too. Takes effect after a reload.",     -- (15.5)
+    ufPartyPets   = "A small frame for each party member's pet, beside their party frame, while the pet is out. Click to target it. Takes effect after a reload.",     -- (15.5)
+    leaveTownCheck = "As you leave a town or inn, one line in chat when something your class needs runs low: a hunter's arrows or bullets and pet food, a warlock's soul shards, a rogue's poisons. At most once every ten minutes; nothing is bought.",     -- (15.5)
     aggroByRole   = "The aggro warning fits your role. Healers are warned at 80% of the tank's threat on your target and damage at 90%, before the monster turns (THREAT HIGH); a tank is warned when a target it held turns to someone else (AGGRO LOST). Off: only AGGRO, for anyone but a tank.",     -- (15.0)
     healAssign    = "The tanks you are to heal (/fgui assign <name>) wear a bar in your accent on the left of their raid frame. With nobody named, the raid's main tanks are marked. Marked between fights.",     -- (15.0)
     locAlert      = "A large icon with a countdown while you are stunned, silenced, feared or otherwise not in control. Place it in move mode.",
@@ -987,6 +1001,7 @@ local NEEDS = {
     starcutGemsMore = "starcutMinimap",
     raidHealerMode = "raidFrames", threatCompact = "threatMeter",     -- (14.5)
     cdGrouped = "cooldowns", ufBossCompact = "ufBoss", castLatency = "playerCast", interruptLine = "fightLog",     -- (15.0)
+    fightDetails = "fightLog", ufPartyPets = "ufParty", raidLowHealth = "raidFrames", myAggroRim = "unitFrames",     -- (15.5)
     bossNoteSpeak = "bossNotes", starcutContrast = "unitFrames",     -- (15.0)
     runSummary15 = "runLog",     -- (15.0)
     plateHealthPlate = "nameplates", plateCastImportant = "plateExtras",
