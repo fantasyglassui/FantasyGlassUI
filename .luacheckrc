@@ -58,6 +58,11 @@ globals = {
 -- the game's own names the add-on reads
 read_globals = {
     "ATTACHMENTS_MAX_RECEIVE",
+    "ATTACHMENTS_MAX_SEND",     -- (15.5) Belongings155.lua: mail history
+    "GetSendMailItem",
+    "GetSendMailItemLink",
+    "GetSendMailMoney",
+    "TakeInboxItem",
     "AbbreviateNumbers",
     "AcceptGroup",
     "AcceptQuest",
@@ -294,6 +299,7 @@ read_globals = {
     "GetObjectiveText",
     "GetPhysicalScreenSize",
     "GetPlayerFacing",
+    "GetPowerRegen",          -- (15.5) CombatSecF155.lua
     "GetPlayerInfoByGUID",
     "GetPlayerTradeMoney",
     "GetProfessionInfo",

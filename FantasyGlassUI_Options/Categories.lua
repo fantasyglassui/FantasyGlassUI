@@ -75,10 +75,18 @@ ns.settingRows = {
                     apply = function() if ns.BubbleWake then ns.BubbleWake() end end,
                     names = { theme = "As the theme", GLASS = "Glass", FANTASY = "Fantasy", CELESTIAL = "Celestial" },
                     desc = "The shape chat bubbles are drawn in: Glass, Fantasy or Celestial, apart from the rest of the UI. Their colors stay your theme's." },
+    groupLowSoundPick = { kind = "cycle", label = "Group low health sound", choices = { "cue", "warning", "bell", "theme" }, default = "cue",     -- (15.5)
+                          apply = function() if ns.PlayGroupLowSound then ns.PlayGroupLowSound() end end,
+                          names = { cue = "Low health cue", warning = "Raid warning", bell = "Bell", theme = "The theme's warning" },
+                          desc = "The sound \"A sound when a group member runs low\" plays. Choosing one plays it." },
     bagSortBy = { kind = "cycle", label = "Bags: order in each section", choices = { "quality", "worth", "vendor" }, default = "quality",     -- (14.5)
                   apply = After("RefreshBagWindow"),
                   names = { quality = "By quality", worth = "Dearest first", vendor = "Dearest at a vendor" },
                   desc = "The order of the items inside each section of the bag window: by quality, the dearest stack first (the better of the auction house and a vendor), or the dearest at a vendor." },
+    bagLayout15 = { kind = "cycle", label = "Bags: layout", choices = { "sections", "type", "age" }, default = "sections",     -- (15.5)
+                  apply = After("RefreshBagWindow"),
+                  names = { sections = "My sections", type = "By kind", age = "By when it came" },
+                  desc = "How the bag window groups your items: your sections and rules as before, by kind only (gear, consumables, trade goods...; your own Alt-click categories still win), or by when each item came into your bags or its count last changed (today, this week, this month, older). By when it came needs Remember bags & bank." },
     bubbleAlpha = { kind = "slider", label = "Chat bubble background %", min = 20, max = 100, step = 5, desc = "How solid the pane behind a chat bubble's words is. The rim and the words stay as they are." },
     starcutMotionSpeed = { kind = "slider", label = "Starcut animation speed %", min = 50, max = 200, step = 25, default = 100, apply = After("StarcutFacetTick"),
                            desc = "How fast the Starcut animations play. 100 is as they came, 200 twice as fast, 50 half as fast." },     -- (14.0)
@@ -189,6 +197,16 @@ ns.settingRows = {
     speakVoice    = { kind = "button", label = "Next reading voice", run = function() ns:NextVoice() end,
                       detail = function() local v = ns.PickVoice(ns.TtsVoices(), ns.db.speakVoice); return v and (ns:Tr("Now:") .. " " .. v.name) or nil end,
                       desc = "Where the game has more than one text-to-speech voice, each click takes the next and says a line in it. Reading aloud, spoken alerts and directions use it." },
+    speakRate     = { kind = "slider", label = "Reading voice speed", min = -10, max = 10, step = 1, default = 0,      -- (15.5, idea 163)
+                      desc = "How fast the game's text-to-speech voice reads, for everything the add-on says: reading aloud, spoken alerts, directions and the guide. 0 is as the game has it; -10 slowest, 10 fastest." },
+    speakVolume   = { kind = "slider", label = "Reading voice volume %", min = 0, max = 100, step = 5, default = 100,     -- (15.5, idea 163)
+                      desc = "How loud the reading voice is, for everything the add-on says." },
+    speakTry      = { kind = "button", label = "Try the voice", run = function() if not ns:Speak(ns:Tr("Fantasy Glass UI is speaking.")) then ns:Print("Nothing was said: %s", ns:Tr(ns.speakState or "spoken alerts are not available")) end end,     -- (15.5)
+                      desc = "Says a line with the voice, speed and volume chosen here. The game's own text to speech must be on (Options, Accessibility, Text to Speech)." },
+    colorCheckThemes = { kind = "button", label = "Check every theme for color vision", run = function() ns:ShowColorCheck() end,     -- (15.5, idea 179)
+                      desc = "Every theme as red-weak, green-weak and blue-weak eyes see it: whether its accent still stands out from the panel and its words still read. Click a theme there to put it on." },
+    simpleMode    = { kind = "button", label = "Simple mode", run = function() ns:WantCommand("simple") end,     -- (15.5, idea 169)
+                      desc = "A small set of features for a new or younger player: the guide, the quest helpers and clear frames stay; meters, timers, gold tools and extra notices go. /fgui want back puts them all as they were." },
     calmScreen    = { kind = "button", label = "Calm screen", run = function() ns:CalmScreen() end,
                       desc = "Every animation and glow off in one click: reduce motion, safe flashing, a still sky, still emblems, no glints, frost or Starcut motion, no popping chat bubbles. Click again to put back what you had." },
     screenReader  = { kind = "check", label = "Screen reader mode",      -- (15.0)
@@ -389,6 +407,8 @@ ns.settingsDimBy = {
     starcutMotion = "!reduceMotion", themeMotion = "!reduceMotion", bubbleMotion = "!reduceMotion",
     bubbleFont = "chatBubbles", bubbleAlpha = "chatBubbles", bubbleMax = "chatBubbles", bubbleStyle = "chatBubbles", bubbleFight = "chatBubbles",
     bagSortBy = "bagWindow",     -- (14.5)
+    bagLayout15 = "bagWindow",     -- (15.5)
+    groupLowSoundPick = "groupLowSound",     -- (15.5)
     zoneThemes = "themeByPlace", borderShimmer = "!reduceMotion",     -- (15.0)
 }
 -- Does a row's condition hold? ("key": that setting on, "!key": off; none: yes)
@@ -418,11 +438,11 @@ ns.settingsCategories = {
         { title = "Away and screenshots", rows = { "streamerMode" }, blocks = { { host = "combat", from = "AFK screen" } } },
     } },
     { id = "access", title = "Accessibility", desc = "Seeing, hearing, flashing, calm, reading aloud and the keyboard.", new = true, sections = {
-        { title = "Seeing", simple = true, new = true, rows = { "highContrast", "largerText", "largerTextSize", "contrastArrow", "colorblind", "colorVision", "colorVisionShow", "readableFont", "textOutline", "textBands", "targetOutline", "uiScale" },
+        { title = "Seeing", simple = true, new = true, rows = { "highContrast", "largerText", "largerTextSize", "contrastArrow", "colorblind", "colorVision", "colorVisionShow", "colorCheckThemes", "readableFont", "textOutline", "textBands", "targetOutline", "uiScale" },
           blocks = { { host = "look", from = "Contrast and text size" } } },
-        { title = "Hearing", simple = true, new = true, rows = { "spokenAlerts", "speakDirections", "speakVoice", "combatCuesHear" } },
+        { title = "Hearing", simple = true, new = true, rows = { "spokenAlerts", "speakDirections", "speakVoice", "speakRate", "speakVolume", "speakTry", "combatCuesHear" } },     -- (15.5: speed, volume, try)
         { title = "Flashing and motion", simple = true, new = true, rows = { "motionPreset", "calmScreen", "reduceMotion", "stillSky", "safeFlash" } },
-        { title = "Focus and calm", new = true, rows = { "calmMode", "tooltipDelay", "tooltipLinger" } },
+        { title = "Focus and calm", new = true, rows = { "calmMode", "simpleMode", "tooltipDelay", "tooltipLinger" } },     -- (15.5: simpleMode)
         { title = "Reading aloud", simple = true, new = true, rows = { "screenReader", "readDialog", "readHover", "readNow" } },      -- (15.0: screenReader)
         { title = "Hands and keys", new = true, rows = { "bigControls", "bigHitAreas", "holdConfirm", "keyNav", "keyNavSay", "windowKeys", "windowKeysSay", "keysLeft", "keysNumpad", "keysBack" } },
         { title = "Share", new = true, rows = { "accessCopy", "accessPaste" } },
@@ -435,7 +455,7 @@ ns.settingsCategories = {
           first = { "starcutFramesOnly", "starcutPreset", "starcutMotion", "starcutQuality", "starcutWhen" }, fold = true,
           rest = { "starcutStrength", "starcutGem", "starcutRim", "starcutCut", "starcutDiamond", "starcutZoom", "starcutOutline", "starcutIdleFade",
                    "starcutPlayer", "starcutTarget", "starcutParty", "starcutRaid", "starcutPlates", "starcutWindowList" } },     -- (14.0: the rest under More...)
-        { title = "Party, boss and arena", rows = { "partyW", "partyH" } },
+        { title = "Party, boss and arena", rows = { "partyW", "partyH", "groupLowSoundPick" } },     -- (15.5: groupLowSoundPick)
         { title = "Raid frames", rows = { "raidSort" }, blocks = { { bars = "Raid frames" }, { host = "combat", from = "Click casting" } } },
         { title = "Numbers on frames" },
         { title = "Action bars", simple = true, rows = { "barScale", "barSkin" }, blocks = { { host = "look", from = "Menu and bars" }, { bars = "bars" } } },
@@ -453,7 +473,7 @@ ns.settingsCategories = {
         { title = "Raid tools" }, { title = "Bosses" }, { title = "Loot" }, { title = "Dungeons and runs" }, { title = "Queues and battlegrounds" },
     } },
     { id = "items", title = "Bags and items", desc = "Bags, bank, gear, tooltips, vendors, mail and gold.", sections = {
-        { title = "Bags and bank", rows = { "bagSortBy" } },          -- (14.5)
+        { title = "Bags and bank", rows = { "bagSortBy", "bagLayout15" } },          -- (14.5; 15.5: the layout)
         { title = "Bag sections", blocks = { { rule = "bagRules" } } },
         { title = "Gear and upgrades", blocks = { { rule = "talents" } } },
         { title = "Item tooltips", rows = { "tooltipCursor" } },
@@ -501,41 +521,41 @@ local PLACE = {
     ["Accessibility › Seeing"] = { "cursorRing", "colorblindAccent", "readingRuler", "dyslexiaSpacing", "questSteps" },     -- (15.0)
     ["Look and themes › Themes"] = { "nightMode", "themeFonts", "themeNumbers", "glassFrost", "themeMotion", "themeDetails", "headerLift", "secondAccent", "themeQuality", "glassWorldTint", "headingCaps", "weatherSky", "dayLight", "themeHoverLive", "borderShimmer" },      -- (14.0)
     ["Look and themes › Theme rules"] = { "themeOfWeek", "themeRaidLock", "zoneThemes" },                                                                                           -- (14.0)
-    ["Accessibility › Hearing"] = { "captions", "captionsMore", "combatCues", "bossNoteSpeak" },     -- (15.0: and more captions, combat sounds, boss notes aloud)
+    ["Accessibility › Hearing"] = { "captions", "captionsMore", "combatCues", "bossNoteSpeak", "guideVoice", "guideCues" },     -- (15.5: the guide said aloud, and its sounds)     -- (15.0: and more captions, combat sounds, boss notes aloud)
     ["Accessibility › Focus and calm"] = { "quietErrors" },
     ["Look and themes › Sounds and notifications"] = { "toasts", "versionNotice", "questSounds", "loginSplash", "loginLine", "dailyTip" },
     ["Look and themes › Away and screenshots"] = { "afkScreen", "levelShot", "bossShot", "showcaseFrame" },
-    ["Frames and bars › Your frames"] = { "unitFrames", "ufFocusTarget", "ufThemeBars", "ufForecast", "ufLowHealth", "playerCast", "xpBar", "mirrorBars", "auraBars", "auraFilter", "classBar", "classResource", "consumeBar", "castLatency" },
+    ["Frames and bars › Your frames"] = { "unitFrames", "ufFocusTarget", "ufThemeBars", "ufForecast", "ufLowHealth", "myAggroRim", "playerCast", "xpBar", "mirrorBars", "auraBars", "auraFilter", "classBar", "classResource", "consumeBar", "castLatency" },
     ["Frames and bars › Starcut"] = { "starcutFramesOnly", "starcutMotion", "starcutCalmFights", "starcutControls", "starcutAuras", "starcutGems", "starcutFacetLight", "starcutOrnaments", "starcutGlowAccent", "starcutRaceArt", "starcutBadges", "starcutThreatRing", "starcutGemsMore", "plateHealthPlate", "starcutContrast", "plateThreatClear" },
-    ["Frames and bars › Party, boss and arena"] = { "ufParty", "ufBoss", "ufArena", "frameBadges", "ufBossCompact" },
-    ["Frames and bars › Raid frames"] = { "raidFrames", "buffCoverage", "raidHealerMode", "healAssign", "raidSizeLayouts15" },
+    ["Frames and bars › Party, boss and arena"] = { "ufParty", "ufBoss", "ufArena", "frameBadges", "ufBossCompact", "ufPartyPets", "groupLowSound" },
+    ["Frames and bars › Raid frames"] = { "raidFrames", "buffCoverage", "raidHealerMode", "healAssign", "raidSizeLayouts15", "raidLowHealth" },
     ["Frames and bars › Numbers on frames"] = { "powerText", "healthNumbers", "powerNumbers", "xpNumbers", "plateHealth" },
     ["Frames and bars › Action bars"] = { "actionBars", "barEngine", "cooldownText", "barHotkeys", "barMacroNames", "barButtonStates", "barReadyFlash", "barTextPlates", "mountButtons", "totemBar", "travelBar", "quickKeys", "homeKey" },
     ["Frames and bars › Nameplates"] = { "nameplates", "plateMarks", "plateQuest", "plateExtras", "plateCastImportant" },
     ["Combat › Cooldowns"] = { "cooldowns", "cdTimeline", "cooldownPulse", "roleHUD", "rotationHelper", "cdGrouped" },     -- (15.0: rotationHelper)
-    ["Combat › Alerts and warnings"] = { "buffAlerts", "buffMissing", "customAlerts", "speakAlerts", "combatAlert", "aggroWarn", "focusCastAlert", "executeLine", "executeClass", "locAlert", "imbueReminder", "totems", "pullCheck", "aggroByRole", "procAlerts", "procAlertSound", "powerTicks", "comboPlanner", "rangeDot" },
+    ["Combat › Alerts and warnings"] = { "buffAlerts", "buffMissing", "customAlerts", "speakAlerts", "combatAlert", "aggroWarn", "focusCastAlert", "executeLine", "executeClass", "locAlert", "imbueReminder", "totems", "pullCheck", "aggroByRole", "procAlerts", "procAlertSound", "powerTicks", "comboPlanner", "rangeDot", "castWatch", "leaveTownCheck" },
     ["Combat › Timers"] = { "swingTimer", "combatTimer", "bossTimer", "pullTimerBar" },
-    ["Combat › Damage and threat"] = { "damageMeter", "meterDock", "meterAuto", "threatMeter", "threatCompact", "deathRecap", "fightLog", "interruptLine" },
+    ["Combat › Damage and threat"] = { "damageMeter", "meterDock", "meterAuto", "threatMeter", "threatCompact", "deathRecap", "fightLog", "interruptLine", "fightDetails" },
     ["Combat › Against other players"] = { "enemyCDs", "pvpNearWarn" },
     ["Groups and raids › Raid tools"] = { "raidTools", "hideRaidManager", "groupCDs", "groupCDsByTime", "kickRotation", "readyReport", "readySummary", "acceptShared" },
     ["Groups and raids › Bosses"] = { "bossGuide", "bossNotes", "lootBossTip" },
     ["Groups and raids › Loot"] = { "lootRoll", "rollAdvice", "groupLoot", "lootBook", "rollTracker", "autoGreed", "lootBindSolo", "lootRulesNote" },
     ["Groups and raids › Dungeons and runs"] = { "runLog", "wipeReview", "gearCheck", "autoCombatLog", "combatLogDungeons", "raidGraphics", "runSummary15", "roleWarn15" },
     ["Groups and raids › Queues and battlegrounds"] = { "readyAlert", "queueAlert", "bgHelper", "autoRoleCheck", "bgPanel" },
-    ["Bags and items › Bags and bank"] = { "bagWindow", "bankWindow", "storage", "bagBoE", "bagJunkIcon", "bagCombatUse", "bagSetMark", "bagBindMarks", "bagSoulboundMark", "bagPlacePerChar", "openAll", "lootLog", "bagQualityTint", "reagentBars" },
+    ["Bags and items › Bags and bank"] = { "bagWindow", "bankWindow", "storage", "bagBoE", "bagJunkIcon", "bagCombatUse", "bagSetMark", "bagBindMarks", "bagSoulboundMark", "bagPlacePerChar", "openAll", "lootLog", "bagQualityTint", "reagentBars", "bagKeyring", "questCleanAfter" },
     ["Bags and items › Bag sections"] = { "bagSecMine", "bagSecUpgrades", "bagSecSets", "bagSecBoE", "bagSecMats", "bagSecConsumables", "bagSecRecipes" },
     ["Bags and items › Gear and upgrades"] = { "upgradeArrows", "upgradePrompt", "equipSets", "setOnFrame", "setsFollowSpec", "specButtons", "enchantCheck", "inspectLevels" },
     ["Bags and items › Item tooltips"] = { "tooltip", "tipHeader", "itemCounts", "tooltipExtras", "tooltipIDs", "madeByTip" },
     ["Bags and items › Vendors"] = { "autoSell", "junkReview", "merchantSearch", "sellProtect", "sellPlan", "autoRepair", "repairGuild", "repairForecast", "vendorSummary", "vendorStack", "vendorKnown", "trainAll", "restockOn" },
-    ["Bags and items › Mail"] = { "mailTools", "mailAlts", "mailButton", "mailRulesOn", "mailCloth", "mailLeather", "mailOre", "mailHerbs", "mailCooking", "mailElemental", "mailEnchanting", "mailGems", "mailPotions" },
-    ["Bags and items › Auction and trade"] = { "auctionMemory", "auctionScan", "sellHints", "otherAddonPrices", "goldPriceChart", "goldScanRemind", "auctionHelper", "tradeLog" },
+    ["Bags and items › Mail"] = { "mailTools", "mailAlts", "mailButton", "mailRulesOn", "mailCloth", "mailLeather", "mailOre", "mailHerbs", "mailCooking", "mailElemental", "mailEnchanting", "mailGems", "mailPotions", "mailHistory" },
+    ["Bags and items › Auction and trade"] = { "auctionMemory", "auctionScan", "sellHints", "otherAddonPrices", "goldPriceChart", "goldScanRemind", "auctionHelper", "goldUndercutVisit", "chatLinkPrice", "tradeLog" },     -- (15.5: goldUndercutVisit, chatLinkPrice)
     ["Bags and items › Professions"] = { "craftBar", "profCooldowns", "skillUps" },
     ["Bags and items › Gold and farming"] = { "farming", "goldAuctionPanel", "goldLedger", "goldActivity", "goldBuybackWarn", "goldLogoutLine" },
     ["Quests and map › Quests"] = { "questTracker", "questRewards", "trackerZones", "trackerCompact", "questLog", "quests", "autoQuest", "gossipOne", "shareRoute", "followLeaderRoute" },
     ["Quests and map › Minimap"] = { "minimap", "minimapRound", "minimapDiamond", "starcutMinimap", "minimapSky", "minimapGemsRow", "buttonBag", "launcher", "minimapPlanner", "minimapGold", "mapTracking", "mapPing", "minimapZoneLevels", "rareAlert", "rareMemory" },
     ["Quests and map › Info bar"] = { "infobar", "infobarExtras", "infobarPlugins", "clock12", "clockServer" },
     ["Quests and map › World map and travel"] = { "mapCoords", "mapGroup", "smallMap", "mapWindowed", "flightTimer" },
-    ["Quests and map › Progress"] = { "goalsPanel", "loginBriefing", "weeklyRecap", "milestones", "lifetimeStats", "holidayJobs", "repFollow", "petCare", "reagentWatch" },
+    ["Quests and map › Progress"] = { "goalsPanel", "loginBriefing", "briefMailExpiry", "weeklyRecap", "milestones", "lifetimeStats", "holidayJobs", "repFollow", "petCare", "reagentWatch" },
     ["Chat and people › Chat"] = { "chat", "chatSkin", "chatExtras", "chatClassColors", "chatHighlight", "chatNameSound", "chatHistory", "chatEditTop", "chatButtons", "chatKeywords", "chatSpam", "spamSuggest", "shortCommands" },
     -- (14.0) the bubbles on a section of their own: the look first, then what they mark, then what quiets them
     ["Chat and people › Chat bubbles"] = { "chatBubbles", "bubbleNames", "bubbleClassName", "bubbleShapes", "bubbleMotion", "bubbleMood", "bubbleEmoteIcons", "bubbleEmoteSoft", "bubbleOwnBar", "bubbleTyping", "bubbleThreads", "bubblePortraits",

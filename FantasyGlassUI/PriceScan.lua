@@ -184,6 +184,7 @@ local function Finish()
         ns:Print("Prices read from another add-on's scan: %d items.", s.count)
     else ns:Print("Prices scanned: %d items.", s.count) end
     if ns.GoldFavAlertCheck then pcall(ns.GoldFavAlertCheck) end   -- (15.0) favorites under your price (EconomyMore.lua)
+    if ns.UndercutVisitCheck then pcall(ns.UndercutVisitCheck) end   -- (15.5, idea 68) your auctions undercut since your last visit
     if ns.RefreshBagWindow then pcall(ns.RefreshBagWindow, ns) end
     Show()
     return s.count

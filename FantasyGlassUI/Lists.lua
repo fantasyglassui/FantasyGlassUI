@@ -108,7 +108,8 @@ function ns:ListWindow(key, title, note, width, height)
         local close = ns:CreateButton(w, "X", 22, 20, function() if ns.FadeClose then ns:FadeClose(w) else w:Hide() end end)   -- (14.0: fades out)
         close.suiNavLabel = ns:Tr("Close")
         close:SetPoint("TOPRIGHT", -8, -8)
-        w.title:SetPoint("RIGHT", close, "LEFT", -8, 0)       -- (a long title is cut short before the X)
+        w.help = ns.AddWindowHelp and ns.AddWindowHelp(w, key, close) or nil     -- (15.5, idea 171) a "?": what this window is for
+        w.title:SetPoint("RIGHT", w.help or close, "LEFT", -8, 0)       -- (a long title is cut short before the X)
         w.rowWidth = width - 34
         w.baseHeight = height
         w.area, w.sheet = ns:ScrollArea(w, width - 28, height - 40 - 30)

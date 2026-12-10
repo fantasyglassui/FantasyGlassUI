@@ -31999,7 +31999,7 @@ try("folders B: recorders moved, not copied", function()
     local names = { "GoldJob", "GoldYield", "GoldRunSlice", "GoldBusy", "GoldInFight", "GoldTickOn", "GoldItemValue", "GoldVendorNote",
                     "GoldVendorBuy", "GoldMobNote", "GoldGatherSent", "GoldFoldNodes", "GoldRecipesRead" }
     local files = folderFiles.FantasyGlassUI_Gold
-    if type(files) ~= "table" or #files ~= 10 then error("the gold folder's files") end   -- (14.5: GoldMoreWindow and GoldCraftQueue joined; 15.0: GoldProfPlan, GoldBagSpace and GoldTrade15)
+    if type(files) ~= "table" or #files ~= 11 then error("the gold folder's files") end   -- (14.5: GoldMoreWindow and GoldCraftQueue joined; 15.0: GoldProfPlan, GoldBagSpace and GoldTrade15; 15.5: GoldDesk155)
     local function Escape(s) return (s:gsub("%p", "%%%0")) end
     for _, n in ipairs(names) do
         local fn = ns[n]
@@ -41669,11 +41669,608 @@ end)
 -- (15.5) seca tests go above this line
 -- (15.5) secb tests go above this line
 -- (15.5) secc tests go above this line
+try("15.5 secd (66-70, 74, 78, 80): bid and cancel advice, post log, undercut since your last visit, gathering runs, fishing an hour, price trends, trade chat prices", function()
+    local keep = { info = ns.GetItemInfo, entry = ns.PriceEntry, visit = ns.db.goldUndercutVisit, chat = ns.db.chatLinkPrice, run = ns.gatherRun }
+    local ok, err = pcall(function()
+        if ns.defaults.goldUndercutVisit ~= false or ns.defaults.chatLinkPrice ~= false then error("the two new switches start off") end
+        -- 69: a starting bid from the lowest day, or buyout only
+        local e = { price = 1000, day = 20261210, hist = { [20261201] = 600, [20261205] = 900, [20261208] = 1000 } }
+        local bid, why = ns.GoldBidAdvice(e, 999, 100, 2)
+        if bid ~= 600 or type(why) ~= "string" then error("bid: " .. tostring(bid)) end
+        local b2, w2 = ns.GoldBidAdvice(e, 999, 100, 30)
+        if b2 ~= nil or type(w2) ~= "string" then error("a busy market is buyout only") end
+        if ns.GoldBidAdvice({ hist = { [20261201] = 950, [20261202] = 960, [20261203] = 970 } }, 999, 0, 1) ~= nil then error("a steady price takes no lower bid") end
+        if ns.GoldBidAdvice({ hist = { [20261201] = 1 } }, 999, 0, 1) ~= nil then error("too little history") end
+        local plan = ns.GoldPostPlan({ entry = e, today = 20261210, vendor = 100, have = 1, item = true })
+        if not plan or plan.bid ~= 600 then error("the plan carries the bid for an item") end
+        local plan2 = ns.GoldPostPlan({ entry = e, today = 20261210, vendor = 100, have = 1 })
+        if not plan2 or plan2.bid ~= nil then error("a commodity takes no bid") end
+        -- 70: cancel or let it run
+        if ns.AuctionCancelAdvice({ by = 0, mine = 100, lowest = 100 }, 0) ~= nil then error("the lowest needs no advice") end
+        if ns.AuctionCancelAdvice({ by = 3000, mine = 10000, lowest = 7000, qty = 1 }, 0) ~= "cancel" then error("a big undercut: cancel") end
+        if ns.AuctionCancelAdvice({ by = 100, mine = 10000, lowest = 9900, qty = 1 }, 0) ~= "wait" then error("a small one: wait") end
+        if ns.AuctionCancelAdvice({ by = 3000, mine = 10000, lowest = 7000, qty = 1 }, 7000) ~= "vendor" then error("a vendor pays as much") end
+        ns.GetItemInfo = function(_, id) return "Item " .. tostring(id) end          -- (no vendor price)
+        local row = { id = 5, mine = 10000, lowest = 7000, by = 3000, qty = 1 }
+        local _, cancelWhy = ns.AuctionCancelAdvice(row, 0)
+        local lines = ns.UndercutLines({ row }, 0)
+        if #lines ~= 1 or not lines[1]:find(cancelWhy, 1, true) then error("the panel line carries the advice: " .. tostring(lines[1])) end
+        -- 67: the post log keeps its cap
+        local log = {}
+        for i = 1, 305 do ns.GoldPostLogNote(log, 7, 1000 + i, 1, 50, 24) end
+        if #log ~= 300 or log[1].at ~= 1006 then error("post log cap: " .. #log) end
+        if ns.GoldPostLogNote(log, nil, 1) then error("no item, no note") end
+        -- 68: the snapshot and the line at the next visit
+        local snap = ns.GoldOwnedSnapshot({}, { { id = 5, price = 900, at = 50, qty = 2 }, { id = 6, price = 10, at = 10 } }, 40)
+        if #snap ~= 1 or snap[1].id ~= 5 or snap[1].unit ~= 900 then error("snapshot from this visit's posts") end
+        if #ns.GoldOwnedSnapshot({ { id = 9, unit = 5, qty = 1 } }, { { id = 5, price = 900, at = 50 } }, 40) ~= 1 then error("the game's list wins") end
+        local line, n = ns.UndercutVisitLine({ at = 1, list = { { id = 5, unit = 900, qty = 1 }, { id = 6, unit = 50, qty = 1 } } },
+            { [5] = { price = 700, day = 20261210 }, [6] = { price = 60, day = 20261210 } }, 20261210, function(id) return "Thing" .. id end)
+        if n ~= 1 or not line:find("Thing5", 1, true) or line:find("Thing6", 1, true) then error("visit line: " .. tostring(line)) end
+        if ns.UndercutVisitLine({ at = 1, list = { { id = 5, unit = 900 } } }, { [5] = { price = 700, day = 20261209 } }, 20261210) ~= nil then error("yesterday's price says nothing") end
+        -- 74: a gathering run ends after a long pause
+        local run, done = ns.GatherRunAdd(nil, 100, 5000, 1429, { [2447] = 2 })
+        run, done = ns.GatherRunAdd(run, 160, 5060, 1429, { [2447] = 1, [765] = 1 }, false)
+        run, done = ns.GatherRunAdd(run, 200, 5100, 1429, { [2318] = 1 }, true)
+        if done or run.nodes ~= 2 or run.skins ~= 1 or run.items[2447] ~= 3 then error("one run so far") end
+        local next, ended = ns.GatherRunAdd(run, 2000, 6900, 1433, { [2447] = 1 })
+        if not ended or ended ~= run or next.nodes ~= 1 then error("a long pause starts a new run") end
+        local runs = {}
+        if not ns.GatherRunKeep(runs, ended) or runs[1].secs ~= 130 or runs[1].start ~= 5000 then error("the run kept: " .. tostring(runs[1] and runs[1].secs)) end
+        if ns.GatherRunKeep(runs, next) then error("a single gathering is not a run") end
+        -- 78: fishing time per map
+        local book = {}
+        ns.FishBookNote(book, 1436, 100, { [6291] = 1 }, nil)
+        ns.FishBookNote(book, 1436, 100, { [6291] = 1 }, 25)
+        ns.FishBookNote(book, 1436, 100, { [6291] = 1 }, 900)
+        if book[1436].secs ~= 25 or book[1436].n ~= 3 then error("fishing time: " .. tostring(book[1436].secs)) end
+        if ns.FishSpotRows then
+            local rows = ns.FishSpotRows(150, { [1436] = { n = 60, secs = 1800, items = { [6291] = 60 } } }, function() return 10 end)
+            if rows[1].map ~= 1436 or rows[1].perHour ~= 1200 or rows[1].catchesHour ~= 120 then error("an hour's fishing: " .. tostring(rows[1].perHour)) end
+        end
+        -- 66: the trend line
+        local up = ns.PriceTrend({ hist = { [20261201] = 100, [20261203] = 110, [20261205] = 120, [20261207] = 130 } })
+        if not up or up.dir ~= "up" or up.days ~= 6 or up.pct ~= 30 then error("rising: " .. tostring(up and up.pct)) end
+        local flat = ns.PriceTrend({ hist = { [20261201] = 100, [20261202] = 101, [20261203] = 100, [20261204] = 100 } })
+        if not flat or flat.dir ~= "flat" then error("steady") end
+        if ns.PriceTrend({ hist = { [20261201] = 100, [20261202] = 90 } }) ~= nil then error("too few days for a trend") end
+        if type(ns.PriceTrendWords(up)) ~= "string" then error("trend words") end
+        -- 80: prices after links in trade chat
+        local msg = "WTS |cff1eff00|Hitem:2589::::::::20:::::|h[Linen Cloth]|h|r and |cffffffff|Hitem:999|h[Odd]|h|r cheap"
+        local out = ns.ChatLinkPriceText(msg, function(id) if id == 2589 then return "5s" end end)
+        if not out or not out:find("[Linen Cloth]|h|r |cff9aa4b4(5s)|r", 1, true) or out:find("[Odd]|h|r |cff", 1, true) then error("chat price: " .. tostring(out)) end
+        if ns.ChatLinkPriceText("no links here", function() return "1c" end) ~= nil then error("no link, no change") end
+        if ns.ChatLinkPriceText(msg, function() return nil end) ~= nil then error("no price, no change") end
+        ns.PriceEntry = function(id) if id == 2589 then return { price = 500, day = ns.Today() } end end
+        if type(ns.ChatLinkPriceOf(2589)) ~= "string" or ns.ChatLinkPriceOf(3) ~= nil then error("the price text") end
+        ns.db.chatLinkPrice = false
+        if ns.ChatLinkPriceFilter then
+            local r1, r2 = ns.ChatLinkPriceFilter(nil, "CHAT_MSG_CHANNEL", msg, "Someone")
+            if r1 ~= false or r2 ~= nil then error("switched off: the line is left as it came") end
+        end
+    end)
+    ns.GetItemInfo, ns.PriceEntry, ns.db.goldUndercutVisit, ns.db.chatLinkPrice, ns.gatherRun = keep.info, keep.entry, keep.visit, keep.chat, keep.run
+    if not ok then error(err, 0) end
+end)
+try("15.5 secd (61, 62, 64, 67, 74, 75, 79): the gold folder's lists: professions, recipe colours, material sources, posting hours, gathering runs, bank character, profession quests", function()
+    if type(ns.ProfDashRows) ~= "function" and ns.LoadFolder then ns:LoadFolder("gold") end
+    if type(ns.ProfDashRows) ~= "function" then error("GoldDesk155.lua is not loaded") end
+    local keys = { "alts", "crafts", "profCD", "profTrainers", "goldChars", "goldMobs", "goldNodeItems", "goldGather", "fishBook", "gatherRuns", "inventory", "charTypes" }
+    local keep = { info = ns.GetItemInfo, root = {}, run = ns.gatherRun }
+    for _, k in ipairs(keys) do keep.root[k] = ns.root[k] end
+    local ok, err = pcall(function()
+        ns.GetItemInfo = function(_, id) return "Item " .. tostring(id) end
+        -- 61: the dashboard's rows
+        local rows = ns.ProfDashRows({ ["B - R"] = { level = 30, professions = { { name = "Mining", skill = 75, max = 75 } } },
+                ["A - R"] = { level = 20, professions = { { name = "Tailoring", skill = 50, max = 75 } } } },
+            { ["A - R"] = { Tailoring = { [1] = { n = "Bolt" }, [2] = { n = "Bag" } }, Cooking = { [3] = { n = "Bread" } } } },
+            { ["B - R"] = { [9] = { name = "Smelt", readyAt = 50 } } }, 100, "B - R", function(_, prof) return prof == "Tailoring" and 2 or 0 end)
+        if #rows ~= 2 or rows[1].key ~= "B - R" or rows[1].ready[1] ~= "Smelt" or not rows[1].profs[1].capped then error("dashboard: me first, ready crafts, capped") end
+        local a = rows[2]
+        if #a.profs ~= 2 or a.profs[1].name ~= "Cooking" or a.profs[2].recipes ~= 2 or a.profs[2].learn ~= 2 then error("dashboard: professions with recipes and learning") end
+        -- 62: recipe colours
+        local p = { skill = 60, recipes = { [1] = { name = "Bolt", known = true, lo = { 40, 50, 60 }, hi = { 41, 51, 61 } }, [2] = { name = "Old", known = true, lo = { 10, 20, 25 }, hi = { 11, 21, 26 } },
+            [3] = { name = "Unknown", reagents = {} } }, trainer = { Bolt = { learn = 30 } } }
+        local cr = ns.SkillColourRows(p, 60)
+        if #cr ~= 2 or cr[1].name ~= "Old" or cr[1].colour ~= 3 or cr[2].t[3] ~= 61 or cr[2].colour ~= 2 or not cr[2].sure then error("colours: " .. tostring(cr[2] and cr[2].t[3])) end
+        -- 64: where a material comes from
+        local root = { goldMobs = { [1] = { name = "Wolf", zone = "Elwynn", map = 1429, x = 40, y = 50, loots = 10, items = { [2589] = 5 } }, [2] = { name = "Bear", loots = 4, items = { [2589] = 4 } } },
+            goldNodeItems = { Peacebloom = { n = 4, items = { [2589] = 2 } } }, goldGather = { [1429] = { secs = 1800, n = 9, items = { [2589] = 9 } } }, fishBook = { [1436] = { n = 2, items = { [2589] = 1 } } } }
+        local src = ns.MaterialSourceRows(2589, root)
+        if #src.mobs ~= 2 or src.mobs[1].name ~= "Bear" or src.nodes[1].per ~= 0.5 or src.maps[1].perHour ~= 18 or src.fish[1].per ~= 0.5 then error("material sources") end
+        -- 67: the best hours to post
+        local function hourOf(at) return math.floor(at / 3600) % 24 end
+        local posts = {}
+        for i = 1, 3 do posts[#posts + 1] = { id = 7, at = 18 * 3600 + i, qty = 1 } end
+        posts[#posts + 1] = { id = 7, at = 2 * 3600, qty = 1 }
+        local sales = { { k = "s", item = "Item 7", at = 20 * 3600 }, { k = "s", item = "Item 7", at = 21 * 3600 }, { k = "b", item = "Item 7", at = 22 * 3600 } }
+        local blocks, best, matched = ns.PostTimeRows(posts, sales, function(id) return "Item " .. id end, hourOf)
+        if matched ~= 2 or best ~= 7 or blocks[7].posted ~= 3 or blocks[7].sold ~= 2 or blocks[1].posted ~= 1 or blocks[7].sales ~= 1 then error("post hours: " .. tostring(best) .. " " .. matched) end
+        -- 74: the runs, newest first
+        local rr = ns.GatherRunRows({ { start = 10, secs = 1800, nodes = 5, items = { [2447] = 10 }, maps = { [1429] = 5 } } }, { start = 20, secs = 30, nodes = 1, items = {}, maps = {} }, function() return 50 end)
+        if #rr ~= 2 or not rr[1].now or rr[2].value ~= 500 or rr[2].perHour ~= 1000 then error("gathering runs") end
+        -- 75: mail or keep
+        local mail, stay = ns.BankAltSort({ { id = 1, class = 7, count = 20 }, { id = 2, class = 7, count = 5 }, { id = 3, class = 4, bound = true }, { id = 4, class = 2 },
+            { id = 5, class = 0 }, { id = 6, class = 9 }, { id = 7, class = 7, quality = 0 }, { id = 6948, class = 15 } }, { [2] = true }, { [6948] = true })
+        if #mail ~= 3 or #stay ~= 5 then error("bank sort: " .. #mail .. "/" .. #stay) end
+        for _, m in ipairs(mail) do if m.id == 2 or m.id == 3 then error("kept items are not mailed") end end
+        if ns.BankAltPick("", { ["A - R"] = {}, ["Bank - R"] = {} }, function(k) return k == "Bank - R" and "BANK" or nil end) ~= "Bank - R" then error("the bank character") end
+        if ns.BankAltPick("a", { ["A - R"] = {}, ["Bank - R"] = {} }, function() return nil end) ~= "A - R" then error("a named character") end
+        if ns.BankAltPick("zz", { ["A - R"] = {} }, function() return "BANK" end) ~= nil then error("an unknown name") end
+        -- 79: profession quests
+        local idx = { list = {} }
+        local db = { QueryQuestSingle = function(id, key) if key == "requiredSkill" and id == 1 then return { 197, 150 } end end }
+        if not ns.ProfQuestIndexOne(idx, db, 1) or ns.ProfQuestIndexOne(idx, db, 2) or idx.list[1].value ~= 150 then error("the quest index") end
+        idx.list[2] = { id = 3, skill = 197, value = 50 }
+        idx.list[3] = { id = 4, skill = 164, value = 50 }
+        local groups = ns.ProfQuestRows(idx.list, { [197] = { name = "Tailoring", rank = 100 } }, function(id) return { name = "Q" .. id, done = id == 9 } end)
+        if #groups ~= 1 or #groups[1].quests ~= 2 or groups[1].quests[1].id ~= 3 or not groups[1].quests[1].ready or groups[1].quests[2].ready then error("profession quests") end
+        -- the windows open with nothing noted and with something noted
+        ns.gatherRun = nil
+        for _, k in ipairs(keys) do ns.root[k] = nil end
+        for _, f in ipairs({ "ShowProfDash", "ShowSkillColours", "ShowPostTime", "ShowGatherRuns", "ShowBankAlt", "ShowProfQuests" }) do
+            local okW, e2 = pcall(ns[f], ns)
+            if not okW then error(f .. " (empty): " .. tostring(e2)) end
+        end
+        ns.root.alts = { [ns:CharKey()] = { level = 20, professions = { { name = "Tailoring", skill = 50, max = 75 } } } }
+        ns.root.goldMobs, ns.root.goldNodeItems, ns.root.goldGather, ns.root.fishBook = root.goldMobs, root.goldNodeItems, root.goldGather, root.fishBook
+        ns.root.gatherRuns = { { start = 10, secs = 1800, nodes = 5, items = { [2447] = 10 }, maps = { [1429] = 5 } } }
+        ns.root.goldChars = { [ns:CharKey()] = { profLevel = { Tailoring = p } } }
+        for _, f in ipairs({ "ShowProfDash", "ShowSkillColours", "ShowGatherRuns", "ShowBankAlt" }) do
+            local okW, e2 = pcall(ns[f], ns)
+            if not okW then error(f .. ": " .. tostring(e2)) end
+        end
+        local okM, e3 = pcall(ns.ShowMaterialSource, ns, "2589")
+        if not okM then error("ShowMaterialSource: " .. tostring(e3)) end
+        for _, key in ipairs({ "ProfDash155", "SkillColours155", "PostTime155", "GatherRuns155", "BankAlt155", "ProfQuests155", "MatSource155" }) do ns:ListWindow(key):Hide() end
+    end)
+    ns.GetItemInfo, ns.gatherRun = keep.info, keep.run
+    for _, k in ipairs(keys) do ns.root[k] = keep.root[k] end
+    if not ok then error(err, 0) end
+end)
 -- (15.5) secd tests go above this line
+try("15.5 sece: alt board, character notes and level goals with a forecast (ideas 81, 91, 92, 94)", function()
+    local keep = { notes = ns.root.charNotes, goals = ns.root.altGoals155 }
+    local ok, err = pcall(function()
+        local notes = {}
+        if ns.CharNoteSet155(notes, "A - R", "  sell the |cffffffffold|r swords  ") ~= "set" or notes["A - R"] ~= "sell the cffffffffoldr swords" then error("a note, without bars: " .. tostring(notes["A - R"])) end
+        if ns.CharNoteSet155(notes, "A - R", "clear") ~= "cleared" or notes["A - R"] ~= nil then error("cleared") end
+        if ns.CharNoteSet155(notes, "A - R", "") ~= nil then error("nothing to clear") end
+        -- pace: the character's own whole levels near this one, else every character's
+        local levels = { ["A - R"] = { [20] = { s = 3600 }, [21] = { s = 5400 }, [5] = { s = 60 }, [22] = { s = 99999, partial = true } }, ["B - R"] = { [30] = { s = 7200 } } }
+        local pace, from = ns.LevelPace155(levels, "A - R", 22)
+        if pace ~= 4500 or from ~= "own" then error("own pace: " .. tostring(pace)) end
+        pace, from = ns.LevelPace155(levels, "C - R", 28)
+        if pace ~= 7200 or from ~= "account" then error("the account's pace: " .. tostring(pace)) end
+        if ns.LevelPace155({}, "C - R", 28) ~= nil then error("nothing recorded") end
+        local f = ns.AltGoalForecast155({ level = 22, xpPct = 50 }, 25, 3600, 7200)
+        if f.left ~= 2.5 or f.secs ~= 9000 or f.weeks ~= 2 then error("forecast: " .. tostring(f.secs) .. " " .. tostring(f.weeks)) end
+        if not ns.AltGoalForecast155({ level = 30 }, 25, 3600).done then error("reached") end
+        if ns.AltGoalForecast155({ level = 20 }, 25, nil).secs ~= nil then error("no pace, no time") end
+        local text = ns.AltGoalText155(25, f)
+        if not (text:find("25", 1, true) and text:find("2", 1, true)) then error("the words: " .. text) end
+        local who, lv = ns.AltGoalParse155("Jaina 40")
+        if who ~= "Jaina" or lv ~= 40 then error("name and level") end
+        who, lv = ns.AltGoalParse155("40")
+        if who ~= nil or lv ~= 40 then error("level only") end
+        who, lv = ns.AltGoalParse155("Jaina off")
+        if who ~= "Jaina" or lv ~= false then error("off") end
+        if ns.AltGoalParse155("Jaina") ~= nil then error("a name alone is no goal") end
+        -- a board row: level, rested, open lockouts, the next task, the goal and the note
+        local c = { key = "A - R", name = "Arthas", class = "PALADIN", level = 22, gold = 12345, rested = 40, lockouts = { { name = "Deadmines", ends = 5000 }, { name = "Old", ends = 10 } } }
+        local row = ns.AltBoardRow155(c, { level = 22, xpPct = 50, trainedAt = 18 }, {}, 100, "Bank alt soon", "Level 25 goal")
+        local all = row.left .. " | " .. table.concat(row.detail, " | ")
+        for _, want in ipairs({ "Arthas", "22", "50%", "40%", "Deadmines", "Level 25 goal", "Bank alt soon" }) do
+            if not all:find(want, 1, true) then error("the board row lacks " .. want .. ": " .. all) end
+        end
+        if all:find("Old", 1, true) then error("a lockout that has ended is left out") end
+        if row.right ~= ns:Coins(12345) then error("gold on the right") end
+        -- the tooltip and the board window
+        ns.root.charNotes, ns.root.altGoals155 = { ["A - R"] = "Bank alt soon" }, { ["A - R"] = 25 }
+        local more = ns.AltTipMore155({ key = "A - R", level = 22 })
+        if #more ~= 2 or not more[1]:find("Bank alt soon", 1, true) then error("the tooltip: note and goal") end
+        if #ns.AltTipMore155({ name = "No key" }) ~= 0 then error("no key, nothing") end
+        if not ns:ShowAltBoard155() then error("/fgui altboard") end
+        ns:HideLists()
+    end)
+    ns.root.charNotes, ns.root.altGoals155 = keep.notes, keep.goals
+    if not ok then error(err, 0) end
+end)
+try("15.5 sece: mail about to leave in the briefing, mail history and the usual receiver (ideas 86, 87, 88)", function()
+    local chars = { ["A - R"] = { letters = { { exp = 1000 + 3600 }, { exp = 1000 + 2 * 86400 }, { exp = 1000 + 9 * 86400 }, { exp = 500 } } },
+        ["B - R"] = { letters = { { exp = 1000 + 30000 } } }, ["C - R"] = {} }
+    local soon = ns.MailLeavingSoon155(chars, 1000, 3)
+    if #soon ~= 2 or soon[1].key ~= "A - R" or soon[1].n ~= 2 or soon[2].key ~= "B - R" then error("within three days, soonest first") end
+    local lines = ns.BriefingLines({ now = 1000, me = "A - R", mailSoon = soon, charNote = "Train first aid" })
+    local text = {}
+    for _, l in ipairs(lines) do text[#text + 1] = l.left end
+    local all = table.concat(text, " | ")
+    if not (all:find("Train first aid", 1, true) and all:find("2", 1, true)) or #lines ~= 2 then error("the briefing: " .. all) end
+    if #ns.BriefingLines({ now = 1000, mailSoon = {} }) ~= 0 then error("nothing leaving, nothing said") end
+    -- the log: a letter's items taken one by one are one entry
+    local log = {}
+    ns.MailLogAdd155(log, { t = 10, dir = "sent", who = "Bob", items = { { "|Hitem:2589|h[Linen Cloth]|h", 20 } } })
+    ns.MailLogAdd155(log, { t = 20, dir = "sent", who = "bob", items = { { "item:2589", 5 }, { "item:2770", 10 } } })
+    ns.MailLogAdd155(log, { t = 30, dir = "sent", who = "Jane", items = { { "item:2589", 1 } } })
+    ns.MailLogAdd155(log, { t = 40, dir = "got", who = "Auction House", index = 2, items = { { "item:1", 1 } }, money = 0 })
+    ns.MailLogAdd155(log, { t = 45, dir = "got", who = "Auction House", index = 2, items = { { "item:2", 1 } }, money = 500 })
+    if #log ~= 4 or #log[4].items ~= 2 or log[4].money ~= 500 then error("one letter, one entry") end
+    if ns.MailLogAdd155(log, { dir = "sent" }) then error("no name, not kept") end
+    local to, n = ns.MailUsualTo155(log, 2589, "Me")
+    if to ~= "bob" or n ~= 2 then error("the usual receiver: " .. tostring(to)) end
+    if ns.MailUsualTo155(log, 2770, "Me") ~= nil then error("once is not usual") end
+    if ns.MailUsualTo155(log, 2589, "Bob") ~= nil then error("not yourself") end
+    local out = ns.MailLogLines155(log)
+    if #out ~= 4 or not out[1].left:find("Auction House", 1, true) then error("newest first") end
+    if #ns.MailLogLines155(log, "jane") ~= 1 then error("a word finds a name") end
+    local keepLog = ns.root.mailLog155
+    ns.root.mailLog155 = log
+    local w = ns:ShowMailHistory155("")
+    ns.root.mailLog155 = keepLog
+    if not w then error("/fgui mailhistory") end
+    ns:HideLists()
+end)
+try("15.5 sece: space planner, shared shopping list and the gear set checker (ideas 85, 90, 95)", function()
+    local chars = {
+        ["A - R"] = { freeSlots = 4, bagSlots155 = 80, bankFree155 = 10, bankSlots155 = 100,
+            bags = { { "item:2589", 5 }, { "item:2589", 7 }, { "item:6948", 1 } }, bank = { { "item:2589", 20 }, { "item:2770", 3 } } },
+        ["B - R"] = { freeSlots = 20, bags = { { "item:2770", 4 } } },
+    }
+    local rows, join, spread = ns.SpacePlan155(chars, function(id) return id == 6948 and 1 or 20 end)
+    if #rows ~= 2 or rows[1].bankTotal ~= 100 or rows[2].bankFree ~= nil then error("a row for each character") end
+    if #join ~= 1 or join[1].id ~= 2589 or join[1].frees ~= 1 or join[1].place ~= "bags" then error("two stacks of linen in the bags join into one") end
+    local ids = {}
+    for _, s in ipairs(spread) do ids[#ids + 1] = s.id end
+    if #spread ~= 1 or spread[1].id ~= 2770 or spread[1].frees ~= 1 or spread[1].holders[1].key ~= "B - R" then error("ore on two characters: " .. table.concat(ids, ",")) end
+    -- the shopping list
+    local list = { [10] = 20, [11] = 5, [12] = 0 }
+    local shop = ns.ShopListRows155(list, function(id) if id == 10 then return 3, { { key = "B - R", n = 7 } } end return 9, {} end)
+    if #shop ~= 2 or shop[1].id ~= 10 or shop[1].have ~= 10 or shop[1].short ~= 10 or shop[2].short ~= 0 then error("short first, counted over every character") end
+    local at = ns.ShopListAtMerchant155({ 11, 10, 10, 99 }, shop)
+    if #at ~= 1 or at[1].id ~= 10 or at[1].short ~= 10 then error("only what is still short, once") end
+    local keepShop = ns.root.shopList155
+    ns.root.shopList155 = {}
+    local ok, err = pcall(function()
+        if ns:ShopListCommand155("add item:2589 20") ~= "add" or ns.root.shopList155[2589] ~= 20 then error("added") end
+        if ns:ShopListCommand155("remove item:2589") ~= "remove" or ns.root.shopList155[2589] ~= nil then error("removed") end
+        ns:ShopListCommand155("add item:2589")
+        if ns.root.shopList155[2589] ~= 1 then error("one when no number is given") end
+        ns:ShopListCommand155("clear")
+        if next(ns.root.shopList155) ~= nil then error("cleared") end
+        if ns:ShowShopping("list") == nil then error("/fgui shop list") end
+    end)
+    ns.root.shopList155 = keepShop
+    ns:HideLists()
+    if not ok then error(err, 0) end
+    -- gear set pieces you do not have, and where they are
+    local missing = ns.SetMissing155({ [1] = 100, [5] = 200, [7] = 0, [8] = -1, [3] = 300 }, function(id) return id == 100 end,
+        function(id) return id == 300 and "in your bank" or nil end)
+    if #missing ~= 2 or missing[1].id ~= 300 or missing[1].where ~= "in your bank" or missing[2].id ~= 200 then error("missing pieces, by slot") end
+    local text = table.concat(ns.SetMissingLines155(missing), " | ")
+    if not text:find(ns:Tr("in your bank"), 1, true) or not text:find(ns:Tr("not found"), 1, true) then error("the tooltip lines: " .. text) end
+    if #ns.SetMissingNow155({}) ~= 0 then error("no set, nothing missing") end
+end)
+try("15.5 sece: the sell plan sells one item at the player's right-click (idea 84)", function()
+    local keep = { item = ns.BagItem, use = ns.UseBagItem, list = ns.ItemListState, set = ns.InGearSet, protect = ns.db.sellProtect, mf = env.MerchantFrame, combat = env.InCombatLockdown }
+    local used = {}
+    local ok, err = pcall(function()
+        ns.BagItem = function(_, bag, slot) if slot == 1 then return "item:1", 2 end if slot == 2 then return "item:2", 1 end end
+        ns.UseBagItem = function(_, bag, slot) used[#used + 1] = slot end
+        ns.ItemListState = function() return nil end
+        ns.InGearSet = function() return false end
+        ns.db.sellProtect = false
+        env.InCombatLockdown = function() return false end
+        env.MerchantFrame = { IsShown = function() return true end }
+        local rows = ns.SellPlanSort({ { bag = 0, slot = 1, id = 1, link = "item:1", name = "Fang", count = 2, quality = 0, vendor = 10 },
+            { bag = 0, slot = 2, id = 2, link = "item:2", name = "Cloth", count = 1, quality = 1, vendor = 30, hint = "vendor" } })
+        local p = ns.SellPlanMake(rows)
+        local lines = ns.SellPlanLines(p)
+        local cloth
+        for _, l in ipairs(lines) do if l.row and l.row.name == "Cloth" then cloth = l end end
+        cloth.click("RightButton")
+        if #used ~= 1 or used[1] ~= 2 then error("a right-click at the vendor sells just that one") end
+        if not (p.sold and p.sold[cloth.row]) then error("marked as asked") end
+        ns.SellPlanLines(p)
+        if p.count ~= 1 or p.total ~= 20 then error("the ticked ones stay as they were") end
+        for _, l in ipairs(ns.SellPlanLines(p)) do if l.row == cloth.row and l.click then error("a line already sold cannot be clicked again") end end
+        env.MerchantFrame = { IsShown = function() return false end }
+        if ns.SellPlanSellOne(p, rows[1]) then error("no vendor, nothing sold") end
+        env.MerchantFrame = { IsShown = function() return true end }
+        ns.BagItem = function() return "item:9", 1 end
+        if ns.SellPlanSellOne(p, rows[1]) or #used ~= 1 then error("an item that moved is not sold") end
+    end)
+    ns.BagItem, ns.UseBagItem, ns.ItemListState, ns.InGearSet, ns.db.sellProtect, env.MerchantFrame, env.InCombatLockdown = keep.item, keep.use, keep.list, keep.set, keep.protect, keep.mf, keep.combat
+    if not ok then error(err, 0) end
+end)
+try("15.5 sece: bag layouts by age, keyring, quest clean-up, bound gear worth, time by activity, the week in the gold window (82, 93, 97-100)", function()
+    local ages = { [1] = { at = 1000 }, [2] = { at = 1000 - 3 * 86400 }, [3] = { at = 1000 - 20 * 86400 }, [4] = { at = 1000 - 90 * 86400 } }
+    local got = {}
+    for id = 1, 5 do got[#got + 1] = ns.BagAgeSection155({ itemID = id, quality = 1 }, ages, 1000 + 60) end
+    if table.concat(got, ",") ~= "Today,This week,This month,Older,Today" then error("by age: " .. table.concat(got, ",")) end
+    if ns.BagAgeSection155({ itemID = 1, quality = 0 }, ages, 1000) ~= nil then error("junk stays junk") end
+    if ns.BagAgeSection155({ itemID = 1, quality = 1 }, {}, 1000) ~= nil then error("no ages recorded: the usual sections") end
+    local order = ns.BagLayoutOrder155({ "Equipment", "This week", "Junk" }, "age")
+    if table.concat(order, ",") ~= "Today,This week,This month,Older,Equipment,Junk" then error("the age sections first: " .. table.concat(order, ",")) end
+    if ns.BagLayoutOrder155({ "A" }, "sections")[1] ~= "A" then error("other layouts keep their order") end
+    local free, total = ns.SlotCount155({ 0, 1, 2 }, function(b) if b == 2 then error("no bag") end return 16 end, function(b) return b == 0 and 3 or 5 end)
+    if free ~= 8 or total ~= 32 then error("free and total slots: " .. free .. " " .. total) end
+    -- quest items named once a session
+    local told = {}
+    local new = ns.QuestCleanNew155({ { link = "[Tusk]" }, { link = "[Hide]" } }, told)
+    if #new ~= 2 or #ns.QuestCleanNew155({ { link = "[Tusk]" }, { link = "[Eye]" } }, told) ~= 1 then error("each item said once") end
+    -- bound gear: vendor and disenchanting
+    local s = ns.SoulboundSummary155({ { vendor = 100, count = 1, de = 500 }, { vendor = 300, count = 2 }, { vendor = 50, count = 1, de = 10 } })
+    if s.n ~= 4 or s.vendor ~= 750 or s.de ~= 510 or s.deKnown ~= 2 or s.deBetter ~= 1 then error("the summary") end
+    -- time by activity
+    local store = { [7] = { quest = { secs = 7200 }, dungeon = { secs = 3600 }, farm = { secs = 30 } } }
+    local acts = ns.PlayedByActivity155(store, 7)
+    if #acts ~= 2 or acts[1].act ~= "quest" or acts[2].secs ~= 3600 then error("by activity, the most first") end
+    if ns.PlayedActivityText155(acts) == "" or #ns.PlayedByActivity155(store, 8) ~= 0 then error("the words, and an empty week") end
+    -- the week in the gold window
+    local week = { chars = { ["A - R"] = { played = 7200, goldStart = 100, goldEnd = 5100, levelStart = 20, levelEnd = 22 },
+        ["B - R"] = { played = 10 }, ["C - R"] = { played = 600, goldStart = 500, goldEnd = 100 } } }
+    local lines = ns.GoldWeekLines155(week, { ["A - R"] = { name = "Arthas" } })
+    if #lines ~= 3 or not lines[2].left:find("Arthas", 1, true) or not lines[2].left:find("20", 1, true) or not lines[3].left:find("C", 1, true) then error("the week: most played first") end
+    if not lines[1].click then error("the heading opens the recap") end
+    if #ns.GoldWeekLines155({ chars = {} }) ~= 0 then error("an empty week says nothing") end
+    if not ns:ShowGold() then error("/fgui gold") end
+    if not ns:ShowSpacePlan155() then error("/fgui spaceplan") end
+    if ns:CharNoteCommand155("list") == nil then error("/fgui charnote") end
+    ns:HideLists()
+    for _, key in ipairs({ "bagLayout15", "bagKeyring", "questCleanAfter", "mailHistory", "briefMailExpiry" }) do
+        if ns.defaults[key] == nil then error("a default for " .. key) end
+    end
+    if ns.defaults.bagKeyring or ns.defaults.questCleanAfter or ns.defaults.mailHistory or ns.defaults.briefMailExpiry or ns.defaults.bagLayout15 ~= "sections" then error("off as they come") end
+end)
 -- (15.5) sece tests go above this line
+try("15.5: fights: what you pressed and forgot, cooldowns on a timeline, power at full and healing received", function()
+    local casts = { { id = 1, name = "Sinister Strike", t = 1 }, { id = 2, name = "Sprint", t = 3 }, { id = 1, name = "Sinister Strike", t = 4 },
+                    { id = 3, name = "Eviscerate", t = 6 }, { id = 2, name = "Sprint", t = 40 } }
+    local top, total = ns.FightCastCounts(casts)
+    if total ~= 5 or top[1].name ~= "Sinister Strike" or top[1].n ~= 2 then error("cast counts") end
+    local names = { [10] = "Slice and Dice", [11] = "Battle Shout", [12] = "Execute", [13] = "Rupture", [14] = "Sinister Strike" }
+    local forgot = ns.FightForgot({ { id = 11, buff = true }, { id = 12, below = 20 }, { id = 10 }, { id = 13 }, { id = 14 }, { id = 99 } },
+        { ["Sinister Strike"] = true }, function(id) return names[id] end, function(n) return n ~= "Rupture" end)
+    if #forgot ~= 1 or forgot[1] ~= "Slice and Dice" then error("forgot: " .. table.concat(forgot, ",")) end
+    local cds = ns.FightCooldownTimes(casts, function(id) return id == 2 and 300000 or 0 end)
+    if #cds ~= 1 or cds[1].name ~= "Sprint" or #cds[1].times ~= 2 then error("cooldowns") end
+    local track = ns.FightTrack(cds[1].times, 48, 12)
+    if track ~= "[o---------o-]" then error("track " .. track) end
+    local power = {}
+    ns.FightPowerStep(power, 3, 100, 100, 2, 10)
+    ns.FightPowerStep(power, 3, 100, 100, 1.5, 10)
+    ns.FightPowerStep(power, 3, 60, 100, 5, 10)
+    ns.FightPowerStep(power, 1, 100, 100, 0.5, nil)
+    local waste = ns.FightPowerWaste(power)
+    if not waste or waste.word ~= "Energy" or math.abs(waste.full - 3.5) > 0.01 or waste.lost ~= 35 then error("power waste") end
+    if ns.FightPowerWaste({ [3] = { full = 1, lost = 10 } }) ~= nil then error("a second at full was named") end
+    local heal = { total = 0, n = 0, big = 0, crits = 0, hidden = 0 }
+    ns.FightHealIn(heal, 300, "CRITICAL"); ns.FightHealIn(heal, 120, nil)
+    if heal.total ~= 420 or heal.big ~= 300 or heal.crits ~= 1 or heal.n ~= 2 then error("healing received") end
+    local rec = { length = 50, at = 0 }
+    ns.FightDetailsAttach(rec, { ended = GetTime(), casts = casts, power = power, healIn = heal })
+    if rec.castsTotal ~= 5 or not rec.waste or not rec.healIn or type(rec.cds) ~= "table" then error("not attached") end
+    local lines = ns.FightDetailLines(rec)
+    if #lines < 4 then error("lines: " .. #lines) end
+    local old = { length = 50 }
+    ns.FightDetailsAttach(old, { ended = GetTime() - 60, casts = casts, power = {} })
+    if old.casts then error("another fight's casts were attached") end
+end)
+try("15.5: dummy runs, the death log as text, and cast watch", function()
+    if ns.DummySeconds("") ~= 60 or ns.DummySeconds("90") ~= 90 or ns.DummySeconds("2") ~= 10 or ns.DummySeconds("abc") ~= nil then error("seconds") end
+    local run = ns.DummyResult({ damageTotal = 6000, length = 64 }, 60)
+    if not run or run.dps ~= 100 then error("dps over the time asked") end
+    local short = ns.DummyResult({ damageTotal = 3000, length = 30 }, 60)
+    if not short or short.dps ~= 100 then error("dps of a shorter fight") end
+    if ns.DummyResult({ damageTotal = 0, length = 30 }, 60) ~= nil then error("a run with no damage") end
+    local list = {}
+    for i = 1, 12 do ns.DummyKeep(list, { dps = i, over = 60, at = 0 }) end
+    if #list ~= 10 or list[1].dps ~= 12 then error("kept runs") end
+    if #ns.DummyLines(list) ~= 10 then error("run lines") end
+    local keepRuns = ns.db.dummyRuns155
+    ns.db.dummyRuns155 = {}
+    ns.dummyState.armed, ns.dummyState.started = 60, 1
+    local okD, got = pcall(ns.DummyFightDone, { damageTotal = 1200, length = 60 })
+    local kept = #ns.db.dummyRuns155
+    ns.db.dummyRuns155 = keepRuns
+    ns.dummyState.armed, ns.dummyState.started = nil, nil
+    if not okD or not got or got.dps ~= 20 or kept ~= 1 then error("dummy run not finished") end
+    local text = ns.DeathExportText({ at = 100, hits = { { spell = "Shadow Bolt", source = "Defias Mage", amount = 412, ago = 0, crit = true, school = "Shadow" } },
+                                       events = { { kind = "Hit", amount = 100, t = 95 }, { kind = "Heal", amount = 50, t = 97 } } }, "Me", "today")
+    if type(text) ~= "string" or not text:find("Shadow Bolt", 1, true) or not text:find("Defias Mage", 1, true) or not text:find("Me", 1, true) then error("death text: " .. tostring(text)) end
+    local name, note = ns.CastWatchParse("Shadow Bolt Volley = kick it")
+    if name ~= "Shadow Bolt Volley" or note ~= "kick it" then error("parse") end
+    if ns.CastWatchParse("  ") ~= nil then error("empty parsed") end
+    if not ns.CastWatchFind({ { name = "Heal" } }, "heal") or ns.CastWatchFind({ { name = "Heal" } }, "Fireball") then error("find") end
+    if not ns.CastWatchUnit("nameplate12") or not ns.CastWatchUnit("focus") or ns.CastWatchUnit("party1") then error("units") end
+    local keepWatch = ns.root.castWatch155
+    ns.root.castWatch155 = {}
+    local okA = pcall(ns.CastWatchCommand, ns, "Fear = stay close")
+    local added = #ns.root.castWatch155 == 1 and ns.root.castWatch155[1].note == "stay close"
+    local okR = pcall(ns.CastWatchCommand, ns, "remove fear")
+    local removed = #ns.root.castWatch155 == 0
+    ns.root.castWatch155 = keepWatch
+    if not (okA and added and okR and removed) then error("cast watch command") end
+end)
+try("15.5: aggro rim, group low health sound, talent plan, class guide and leaving town", function()
+    if ns.MyAggroTone(3, false, false) ~= nil or ns.MyAggroTone(3, true, false) ~= "bad" or ns.MyAggroTone(2, true, false) ~= "warn"
+        or ns.MyAggroTone(3, true, true) ~= "good" or ns.MyAggroTone(1, true, false) ~= nil then error("aggro tone") end
+    local how, what = ns.GroupLowSoundFor("theme", "FANTASY")
+    if how ~= "file" or not tostring(what):find("fantasy_warn", 1, true) then error("theme sound") end
+    if ns.GroupLowSoundFor("warning") ~= "kit" then error("raid warning sound") end
+    if not ns.GroupLowUnit("raid12") or not ns.GroupLowUnit("party3") or ns.GroupLowUnit("player") then error("group units") end
+    local lv, note = ns.TalentPlanParse("12 Improved Rend")
+    if lv ~= 12 or note ~= "Improved Rend" then error("plan parse") end
+    if ns.TalentPlanParse("5 too early") ~= nil or ns.TalentPlanParse("Rend") ~= nil then error("bad plan accepted") end
+    local plan = ns.TalentPlanLines({ [11] = "Deflection", [12] = "Improved Rend" }, 11)
+    if #plan ~= 2 then error("plan lines") end
+    local keepPlan = ns.root.talentPlan155
+    ns.root.talentPlan155 = nil
+    local okP = pcall(ns.TalentPlanCommand, ns, "20 Sweeping Strikes")
+    local stored = ns.TalentPlanStore()[20] == "Sweeping Strikes"
+    ns.root.talentPlan155 = keepPlan
+    if not okP or not stored then error("plan command") end
+    local q = ns.ClassGuideQuests({ { kind = "note", only = { ROGUE = true }, text = "Class quests: The Apple Falls (level 10)" },
+                                     { kind = "note", only = { ROGUE = true }, text = "Class quests: Snatch and Grab (level 10)" },
+                                     { kind = "note", only = { MAGE = true }, text = "Class quests: Mirror Lake (level 15)" },
+                                     { kind = "accept", only = { ROGUE = true }, text = "Class quests: Not this (level 2)" } }, "ROGUE")
+    if #q ~= 2 or q[1].name ~= "Snatch and Grab" then error("class quests") end
+    for class in pairs(ns.CLASS_GUIDE) do
+        if #ns.ClassGuideLines(class, 20, q, { { name = "Backstab", known = true } }) < 8 then error("guide lines for " .. class) end
+    end
+    local okG = pcall(ns.ShowClassGuide, ns, "mage")
+    if not okG then error("class guide window") end
+    local need = ns.LeaveTownNeeds("HUNTER", 30, { ammo = 150, pet = true, food = 0 })
+    if #need ~= 2 then error("hunter needs " .. #need) end
+    if #ns.LeaveTownNeeds("HUNTER", 30, { ammo = 1200, pet = true, food = 20 }) ~= 0 then error("a stocked hunter was told") end
+    if #ns.LeaveTownNeeds("ROGUE", 15, { poisons = 0 }) ~= 0 or #ns.LeaveTownNeeds("ROGUE", 30, { poisons = 0 }) ~= 1 then error("rogue poisons") end
+    if #ns.LeaveTownNeeds("WARLOCK", 30, { shards = 1 }) ~= 1 or #ns.LeaveTownNeeds("MAGE", 30, {}) ~= 0 then error("shards") end
+end)
 -- (15.5) secf tests go above this line
 -- (15.5) secg tests go above this line
 -- (15.5) sech tests go above this line
+try("15.5 seci: guide steps said aloud and the guide's sounds (ideas 161, 167)", function()
+    local keepVoice, keepCues, keepSpeak, keepPlay, keepCaption = ns.db.guideVoice, ns.db.guideCues, ns.Speak, env.PlaySoundFile, ns.Caption
+    local ok, err = pcall(function()
+        if ns.GuideVoiceLine({ kind = "accept", quest = 1, title = "A |cffff0000Red|r Quest" }, true) ~= nil then error("the step a login finds you on is not said") end
+        local line = ns.GuideVoiceLine({ kind = "note", text = "Go to |cffffffffthe inn|r" }, false)
+        if type(line) ~= "string" or line:find("|c", 1, true) then error("a step is said as plain words: " .. tostring(line)) end
+        local played, captioned = {}, {}
+        env.PlaySoundFile = function(file) played[#played + 1] = file; return true end
+        ns.Caption = function(_, _, text) captioned[#captioned + 1] = text; return true end
+        ns.db.guideCues = false
+        if ns.PlayGuideCue("done") then error("off: no sound") end
+        ns.db.guideCues = true
+        if not ns.PlayGuideCue("wrong") or not tostring(played[1]):find("_warn.ogg", 1, true) then error("the wrong way: " .. tostring(played[1])) end
+        if captioned[1] ~= ns:Tr("Wrong way") then error("a caption with it") end
+        if ns.PlayGuideCue("wrong") then error("at most once a second") end
+        if not ns.GuideCueFile("done", "CELESTIAL"):find("celestial_chime.ogg", 1, true) then error("the theme family's own sound") end
+        local st = {}
+        if ns.WrongWayStep(st, 100, 0) or ns.WrongWayStep(st, 80, 1) or ns.WrongWayStep(st, 110, 2) then error("not yet the wrong way") end
+        if not ns.WrongWayStep(st, 125, 3) then error("45 yards further than you had come") end
+        if ns.WrongWayStep(st, 170, 5) then error("not again so soon") end
+        if ns.WrongWayStep(st, 700, 60) then error("a jump (a hearthstone) starts afresh") end
+        if ns.WrongWayStep(st, "far", 61) then error("only a number") end
+    end)
+    ns.db.guideVoice, ns.db.guideCues, ns.Speak, env.PlaySoundFile, ns.Caption = keepVoice, keepCues, keepSpeak, keepPlay, keepCaption
+    if not ok then error(err, 0) end
+end)
+try("15.5 seci: the reading voice's speed and volume, shared with the accessibility line (idea 163)", function()
+    local keepRate, keepVol = ns.db.speakRate, ns.db.speakVolume
+    local ok, err = pcall(function()
+        if ns.defaults.speakRate ~= 0 or ns.defaults.speakVolume ~= 100 then error("the defaults") end
+        for _, key in ipairs({ "speakRate", "speakVolume", "speakTry" }) do
+            if type(ns.settingRows[key]) ~= "table" then error("no row for " .. key) end
+        end
+        ns.db.speakRate, ns.db.speakVolume = -4, 60
+        local line = ns:AccessExport()
+        if not line:find("speakRate=-4", 1, true) or not line:find("speakVolume=60", 1, true) then error("exported: " .. line) end
+        local got = ns:AccessParse("FGUI-ACCESS:1;speakRate=-30;speakVolume=500;guideVoice=1")
+        if not got or got.speakRate ~= -10 or got.speakVolume ~= 100 or got.guideVoice ~= true then error("read back, kept in range") end
+    end)
+    ns.db.speakRate, ns.db.speakVolume = keepRate, keepVol
+    if not ok then error(err, 0) end
+end)
+try("15.5 seci: simple mode, and gatherer and starter profile templates (ideas 169, 174)", function()
+    local restore = SnapDB()
+    local ok, err = pcall(function()
+        local g = ns.SettingGoal("simple")
+        if not g then error("no simple goal") end
+        for _, list in ipairs({ g.on, g.off }) do
+            for _, k in ipairs(list) do if type(ns.defaults[k]) ~= "boolean" then error(k .. " is no switch") end end
+        end
+        ns.db.goalBefore = nil
+        ns.db.damageMeter, ns.db.questGuide = true, false
+        local n = ns:ApplySettingGoal("simple")
+        if type(n) ~= "number" or n < 2 or ns.db.damageMeter ~= false or ns.db.questGuide ~= true then error("simple mode: " .. tostring(n)) end
+        if ns:SettingGoalBack() < 2 or ns.db.damageMeter ~= true then error("Back") end
+        local t = ns.TemplateProfile("NEWPLAYER", { theme = "SMOKE" })
+        if not t or t.role ~= "NONE" or t.damageMeter ~= false or t.questGuide ~= true then error("the starter template") end
+        local gt = ns.TemplateProfile("GATHERER", {})
+        if not gt or gt.farming ~= true or gt.storage ~= true or gt.role ~= "NONE" then error("the gatherer template") end
+        for _, role in ipairs(ns.ROLE_TEMPLATE_ORDER) do if not ns.ROLE_TEMPLATES[role] then error("order names " .. role) end end
+    end)
+    restore()
+    if not ok then error(err, 0) end
+end)
+try("15.5 seci: glossary, help on a window, troubleshooting and the screenshot tip (ideas 170, 171, 177, 178)", function()
+    local keepCombat = env.InCombatLockdown
+    local ok, err = pcall(function()
+        env.InCombatLockdown = function() return false end
+        if #ns.GlossaryFind("") ~= #ns.GLOSSARY then error("every word with none asked") end
+        local a = ns.GlossaryFind("aggro")
+        if not a[1] or a[1][1] ~= "Aggro" then error("a word found by its name") end
+        if #ns.GlossaryFind("monster") < 3 then error("found by its meaning too") end
+        if not ns:ShowGlossary("tank") or not ns:ShowGlossary("no such word at all") then error("the glossary window") end
+        local w = ns:ShowList("SeciHelpProbe", "A probe", { { left = "x" } }, "Its note")
+        if not rawget(w, "help") or rawget(w.help, "suiWindowHelp") ~= "SeciHelpProbe" then error("a list window has its ?") end
+        w:Hide()
+        local lines = ns.WindowHelpLines("Glossary", "Glossary", "a note")
+        if #lines < 6 or type(lines[#lines].click) ~= "function" then error("the help lines") end
+        if not ns:ShowWindowHelp("SeciHelpProbe", "A probe", "Its note") then error("the help window") end
+        local notes = ns.TroubleshootNotes({ safe = true, errors = 2, fight = true })
+        if #notes ~= 3 or notes[2].cmd ~= "/fgui report" then error("what the add-on sees comes first") end
+        if #ns.TroubleshootNotes({}) ~= 0 then error("nothing to say") end
+        for _, p in ipairs(ns.TROUBLESHOOT) do if type(p.title) ~= "string" or #p.steps == 0 then error("problem " .. tostring(p.id)) end end
+        if not ns:ShowTroubleshoot() or not ns:ShowTroubleshoot("lost") then error("the troubleshooting window") end
+        local tips = ns.ReportScreenshotTips()
+        if #tips < 3 or not tips[1]:find("SCREENSHOT", 1, true) then error("the screenshot tip") end
+        local report = table.concat(ns:ProblemReport(), "\n")
+        if not report:find("SCREENSHOT", 1, true) then error("the tip is in the report") end
+        if env.FantasyGlassUIText then pcall(env.FantasyGlassUIText.Hide, env.FantasyGlassUIText) end
+        for _, k in ipairs({ "Glossary", "WindowHelp", "Troubleshoot" }) do local f = env["FantasyGlassUIList" .. k]; if f then f:Hide() end end
+    end)
+    env.InCombatLockdown = keepCombat
+    if not ok then error(err, 0) end
+end)
+try("15.5 seci: tutorial quests tick themselves off (idea 172)", function()
+    local keep = ns.root.tutorialQuests
+    local ok, err = pcall(function()
+        ns.root.tutorialQuests = nil
+        if ns.TutorialState(ns.root) ~= nil then error("nothing until it is asked for") end
+        local st = ns.TutorialState(ns.root, true)
+        if not ns.TutorialMark(st, "bags") or ns.TutorialMark(st, "bags") or ns.TutorialMark(st, "no such") then error("marked once") end
+        local done, total = ns.TutorialCount(st)
+        if done ~= 1 or total ~= #ns.TUTORIAL_QUESTS then error("the count") end
+        local got = quiet(function()
+            local w = ns:TutorialCommand("reset")
+            if not w then error("the window") end
+            st = ns.TutorialState(ns.root)
+            if not st.started or next(st.done) ~= nil then error("reset starts afresh") end
+            ns.TutorialDone("glossary")
+            w:Hide()
+        end)
+        if not st.done.glossary or not table.concat(got, " "):find("1 of", 1, true) then error("said as it is done: " .. table.concat(got, " | ")) end
+        quiet(function() ns:TutorialCommand("stop") end)
+        if ns.TutorialState(ns.root).started then error("stop puts it away") end
+    end)
+    ns.root.tutorialQuests = keep
+    if not ok then error(err, 0) end
+end)
+try("15.5 seci: the change log by area, and the color vision check of every theme (ideas 176, 179)", function()
+    local ok, err = pcall(function()
+        local entries = { { "2.0", { "Fixed a Lua error in the bag window.", "A new theme: Frost.", "Guide steps read aloud." } }, { "1.0", { "Gold window." } } }
+        local fixes, n = ns.ChangesByArea(entries, ns.ChangeArea("fixes"))
+        if n ~= 1 or fixes[1][2][1] ~= "Fixed a Lua error in the bag window." then error("only the fixes") end
+        local _, all = ns.ChangesByArea(entries)
+        if all ~= 4 then error("every line with no area") end
+        if not (ns.ChangeArea("gold") and ns.ChangeArea("acc") and ns.ChangeArea("acc").id == "access") or ns.ChangeArea("zzz") then error("areas by word") end
+        if not ns:ShowChangesByArea("look") or not ns:ShowChangesByArea() then error("the window") end
+        local r, g, b = ns.SimulateVision("protan", 1, 0, 0)
+        if not r or r > 0.6 or ns.SimulateVision("protan", "x", 0, 0) ~= nil then error("red to red-weak eyes") end
+        local fine = ns.ThemeVisionCheck({ bg = { 0.05, 0.05, 0.06 }, text = { 0.95, 0.95, 0.95 }, accent = { 0.3, 0.6, 1 } })
+        if not fine or not fine.ok then error("a blue accent on a dark panel") end
+        local poor = ns.ThemeVisionCheck({ bg = { 0.30, 0.25, 0.10 }, text = { 0.45, 0.45, 0.40 }, accent = { 0.32, 0.28, 0.10 } })
+        if not poor or poor.ok or poor.protan.accentOk or poor.protan.wordsOk then error("an accent like its panel") end
+        if ns.ThemeVisionCheck({}) ~= nil then error("no colors") end
+        if type(ns.ThemeVisionWords(poor)) ~= "string" or ns.ThemeVisionWords(fine) ~= ns:Tr("fine for every color vision") then error("in words") end
+        local w = ns:ShowColorCheck()
+        if not w or #w.lines < 20 then error("every theme listed") end
+        w:Hide()
+        if env.FantasyGlassUIListChangeLogAreas then env.FantasyGlassUIListChangeLogAreas:Hide() end
+    end)
+    if not ok then error(err, 0) end
+end)
 -- (15.5) seci tests go above this line
 try("15.5 secj: the parts that switched themselves off this week, and why (idea 181)", function()
     local keepLog, keepGroups, keepStopped, keepErrs, keepPrint = ns.root.stopLog, ns.errorGroups, ns.featureStopped, ns.featureErrors, ns.PrintRaw

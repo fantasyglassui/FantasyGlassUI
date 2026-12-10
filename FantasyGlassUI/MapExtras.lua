@@ -177,6 +177,7 @@ function ns:SetWaypoint(x, y, label, onMap, quiet)
                 ns.SpeakDirections(nil, nil, true)
             elseif not w.arrived then
                 ns.SpeakDirections(turn, distance)               -- (14.0: spoken, when asked for)
+                if ns.GuideWrongWayTick then ns.GuideWrongWayTick(w, distance, now) end   -- (15.5, idea 167: the wrong way, heard)
             end
             if w.leaveAt and now >= w.leaveAt then ns:ClearWaypoint(true); return end
             self.tex:Show()

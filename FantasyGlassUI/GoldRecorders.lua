@@ -647,6 +647,7 @@ local function NoteLoot(g)
         if id and qty and qty > 0 then got[id] = (got[id] or 0) + qty end
     end
     if not next(got) then return end
+    if ns.GatherRunHeard then pcall(ns.GatherRunHeard, g.map, got, g.skill == SKINNING) end   -- (15.5) the gathering run under way
     -- what this kind of node gives (herbs and ore; a skinned beast is not a node)
     if g.name and g.skill ~= SKINNING then
         if type(root.goldNodeItems) ~= "table" then root.goldNodeItems = {} end
@@ -968,5 +969,220 @@ do
         ns:After(1, function() if mine == gen then ns.GoldRecipesRead() end end)
     end)
     ev:SetScript("OnEvent", guarded)
+end
+end
+
+------------------------------------------------------------------------------------------
+-- (15.5) Gold, professions and the auction house (section D): what must be heard while the gold folder is not
+-- loaded. The lists that read these are in FantasyGlassUI_Gold/GoldDesk155.lua.
+--   Your posts with their time (67): ns.root.goldPostLog[house] = { { id, at, qty, price, hours } }
+--   Gathering runs (74): ns.root.gatherRuns = { { start, secs, nodes, skins, items = { [id] = n }, maps = { [map] = n } } }
+--   Your auctions as last seen, for "undercut since your last visit" (68): ns.root.goldOwnedSeen[house] = { at, list }
+--   Prices after items linked in trade chat (80), only on your own screen, never sent.
+-- Nothing here buys, sells, posts or cancels.
+------------------------------------------------------------------------------------------
+do
+local floor, max, huge = math.floor, math.max, math.huge
+local POST_LOG_CAP = 300
+local RUN_GAP = 600                    -- a longer pause between two gatherings ends a run
+local RUN_SECS = 30                    -- the last gathering's own time (the cast and the loot)
+local RUNS_CAP = 30
+local RUN_ITEMS = 60
+local OWNED_CAP = 60
+
+local function Num(v) if type(v) == "number" and v == v and v ~= huge and v ~= -huge and not ns:IsSecret(v) then return v end end
+local function Root() return type(ns.root) == "table" and ns.root or nil end
+local function House() local k = ns.PriceHouseKey and ns.PriceHouseKey(); return type(k) == "string" and not ns:IsSecret(k) and k or nil end
+local function Count(t) local n = 0; for _ in pairs(t) do n = n + 1 end; return n end
+local function Ask(fn, ...)
+    if type(fn) ~= "function" then return nil end
+    local ok, a, b = pcall(fn, ...)
+    if not ok or ns:IsSecret(a) then return nil end
+    return a, b
+end
+-- A table under the house's key in ns.root[name]; made only when `create` is set.
+local function HouseTable(name, create)
+    local root, key = Root(), House()
+    if not root or not key then return nil end
+    if type(root[name]) ~= "table" then
+        if not create then return nil end
+        root[name] = {}
+    end
+    local t = root[name][key]
+    if type(t) ~= "table" then
+        if not create then return nil end
+        t = {}
+        root[name][key] = t
+    end
+    return t
+end
+
+-- Your posts (67) -------------------------------------------------------------------------
+function ns.GoldPostLog(create) return HouseTable("goldPostLog", create) end
+function ns.GoldPostLogNote(list, id, at, qty, price, hours)
+    if type(list) ~= "table" or not Num(id) or not Num(at) then return false end
+    list[#list + 1] = { id = id, at = floor(at), qty = max(1, floor(Num(qty) or 1)), price = Num(price) and floor(price) or nil, hours = Num(hours) }
+    while #list > POST_LOG_CAP do table.remove(list, 1) end
+    return true
+end
+
+-- Gathering runs (74) ---------------------------------------------------------------------
+-- A gathering into the run under way: clock = GetTime, epoch = time(), skin = a skinned beast (not a node).
+-- Returns the run to go on with, and the run that ended when this gathering came after a long pause.
+function ns.GatherRunAdd(run, clock, epoch, map, items, skin)
+    clock = Num(clock)
+    if not clock then return run, nil end
+    local done
+    if type(run) == "table" and Num(run.last) and (clock - run.last > RUN_GAP or clock < run.last) then done, run = run, nil end
+    if type(run) ~= "table" then run = { start = Num(epoch) or 0, first = clock, last = clock, nodes = 0, skins = 0, items = {}, maps = {} } end
+    run.last = clock
+    if skin then run.skins = run.skins + 1 else run.nodes = run.nodes + 1 end
+    if Num(map) then run.maps[map] = (run.maps[map] or 0) + 1 end
+    for id, q in pairs(type(items) == "table" and items or {}) do
+        if Num(id) and Num(q) and q > 0 and (run.items[id] or Count(run.items) < RUN_ITEMS) then run.items[id] = (run.items[id] or 0) + q end
+    end
+    return run, done
+end
+-- A finished run as it is kept: { start, secs, nodes, skins, items, maps }, or nil for a single gathering.
+function ns.GatherRunFinish(run)
+    if type(run) ~= "table" or ((Num(run.nodes) or 0) + (Num(run.skins) or 0)) < 2 then return nil end
+    local secs = max(60, floor((Num(run.last) or 0) - (Num(run.first) or 0) + RUN_SECS))
+    return { start = Num(run.start) or 0, secs = secs, nodes = Num(run.nodes) or 0, skins = Num(run.skins) or 0, items = run.items, maps = run.maps }
+end
+function ns.GatherRunKeep(list, run)
+    local r = ns.GatherRunFinish(run)
+    if type(list) ~= "table" or not r then return false end
+    list[#list + 1] = r
+    while #list > RUNS_CAP do table.remove(list, 1) end
+    return true
+end
+local function KeepRun(run)
+    local root = Root()
+    if not root or not run then return end
+    if type(root.gatherRuns) ~= "table" then root.gatherRuns = {} end
+    ns.GatherRunKeep(root.gatherRuns, run)
+end
+-- The gathering recorder above hands each gathering's loot here.
+function ns.GatherRunHeard(map, items, skin)
+    local run, done = ns.GatherRunAdd(ns.gatherRun, (Ask(GetTime)), time(), map, items, skin)
+    ns.gatherRun = run
+    if done then KeepRun(done) end
+end
+
+-- Your auctions as last seen (68) ---------------------------------------------------------
+-- owned = { { id, unit, qty } } (what the Auctions tab last listed); posts = this house's post log; since = the
+-- visit's start (time()). The list to keep: the auctions the game listed, else what you posted this visit.
+function ns.GoldOwnedSnapshot(owned, posts, since)
+    local out = {}
+    for _, o in ipairs(type(owned) == "table" and owned or {}) do
+        if #out >= OWNED_CAP then break end
+        if type(o) == "table" and Num(o.id) and Num(o.unit) and o.unit > 0 then out[#out + 1] = { id = o.id, unit = o.unit, qty = Num(o.qty) or 1 } end
+    end
+    if #out > 0 then return out end
+    for _, p in ipairs(type(posts) == "table" and posts or {}) do
+        if #out >= OWNED_CAP then break end
+        if type(p) == "table" and Num(p.id) and Num(p.price) and p.price > 0 and Num(p.at) and p.at >= (Num(since) or huge) then
+            out[#out + 1] = { id = p.id, unit = p.price, qty = Num(p.qty) or 1 }
+        end
+    end
+    return out
+end
+-- The line for the next visit: the auctions in `saved` that today's prices undercut. Nil when none (or no prices).
+function ns.UndercutVisitLine(saved, items, today, nameOf)
+    if type(saved) ~= "table" or type(saved.list) ~= "table" or #saved.list == 0 or not ns.UndercutRows then return nil, 0 end
+    local rows = ns.UndercutRows(saved.list, items, today)
+    local names, n = {}, 0
+    for _, r in ipairs(rows) do
+        if r.by > 0 then
+            n = n + 1
+            if n <= 3 then names[#names + 1] = format(ns:Tr("%s by %s"), nameOf and nameOf(r.id) or ("item:" .. r.id), ns:Coins(r.by)) end
+        end
+    end
+    if n == 0 then return nil, 0 end
+    if n > 3 then names[#names + 1] = format(ns:Tr("and %d more"), n - 3) end
+    return format(ns:Tr("Undercut since your last visit: %s. The Auctions tab lists them."), table.concat(names, ", ")), n
+end
+local toldAt                                                   -- (the snapshot already told about, this session)
+function ns.UndercutVisitCheck()
+    if not (type(ns.db) == "table" and ns.db.goldUndercutVisit and ns.db.auctionHelper) then return nil end
+    local saved = HouseTable("goldOwnedSeen", false)
+    if type(saved) ~= "table" or not Num(saved.at) or saved.at == toldAt then return nil end
+    local line = ns.UndercutVisitLine(saved, ns.PriceItems and ns.PriceItems() or {}, ns.Today(), function(id)
+        local ok, name, link = pcall(ns.GetItemInfo, ns, id)
+        if ok and type(link) == "string" and not ns:IsSecret(link) then return link end
+        return (ok and type(name) == "string" and not ns:IsSecret(name)) and name or ("item:" .. id)
+    end)
+    if not line then return nil end
+    toldAt = saved.at
+    ns:PrintRaw(line)
+    return line
+end
+do
+    local ev, visitAt = CreateFrame("Frame"), nil
+    for _, e in ipairs({ "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED", "AUCTION_HOUSE_AUCTION_CREATED", "PLAYER_LOGOUT" }) do pcall(ev.RegisterEvent, ev, e) end
+    ev:SetScript("OnEvent", ns:Guard("Gold 15.5", function(_, event)
+        if event == "PLAYER_LOGOUT" then
+            if ns.gatherRun then KeepRun(ns.gatherRun); ns.gatherRun = nil end
+            return
+        end
+        if event == "AUCTION_HOUSE_SHOW" then
+            visitAt = time()
+            ns:After(3, function() if not InCombatLockdown() then pcall(ns.UndercutVisitCheck) end end)
+        elseif event == "AUCTION_HOUSE_CLOSED" then
+            if not visitAt then return end
+            local list = ns.GoldOwnedSnapshot(ns.GoldOwnedAuctions and ns.GoldOwnedAuctions() or nil, ns.GoldPostLog(false), visitAt)
+            visitAt = nil
+            if #list > 0 then
+                local t = HouseTable("goldOwnedSeen", true)
+                if t then t.at, t.list = time(), list end
+            end
+        end
+    end))
+end
+
+-- Prices in trade chat (80) ---------------------------------------------------------------
+-- msg with each item link (at most 4) followed by your price for it from priceOf(id) (a text, or nil).
+-- Returns the new text, or nil when nothing was added.
+function ns.ChatLinkPriceText(msg, priceOf)
+    if type(msg) ~= "string" or ns:IsSecret(msg) or not msg:find("|Hitem:", 1, true) or type(priceOf) ~= "function" then return nil end
+    local n = 0
+    local function Add(link, id, tail)
+        if n >= 4 then return nil end
+        local p = priceOf(tonumber(id))
+        if type(p) ~= "string" then return nil end
+        n = n + 1
+        return link .. (tail or "") .. " |cff9aa4b4(" .. p .. ")|r"
+    end
+    local out = msg:gsub("(|Hitem:(%d+)[^|]*|h.-|h)(|r)", Add)
+    if n == 0 then out = msg:gsub("(|Hitem:(%d+)[^|]*|h.-|h)", function(link, id) return Add(link, id) end) end
+    return n > 0 and out or nil
+end
+-- Your price for one: today's lowest at this house, else the usual one. Text, or nil.
+function ns.ChatLinkPriceOf(id)
+    local e = Num(id) and ns.PriceEntry and ns.PriceEntry(id)
+    if type(e) ~= "table" then return nil end
+    local p = Num(e.day) == ns.Today() and Num(e.price) or (ns.AuctionUsual and (ns.AuctionUsual(e))) or Num(e.price)
+    if not Num(p) or p <= 0 then return nil end
+    return format(ns:Tr("auction %s"), ns:Coins(p))
+end
+do
+    local function Register()
+        local add = type(ChatFrameUtil) == "table" and ChatFrameUtil.AddMessageEventFilter
+        if type(add) ~= "function" or not ns.SafeChatFilter then return false end
+        local Filter = ns.SafeChatFilter("chatLinkPrice", function(_, _, msg, ...)
+            if not (type(ns.db) == "table" and ns.db.chatLinkPrice and ns.db.auctionMemory) then return false end
+            local out = ns.ChatLinkPriceText(msg, ns.ChatLinkPriceOf)
+            if not out then return false end
+            return false, out, ...
+        end)
+        ns.ChatLinkPriceFilter = Filter
+        pcall(add, "CHAT_MSG_CHANNEL", Filter)
+        return true
+    end
+    if not Register() then
+        local ev = CreateFrame("Frame")
+        pcall(ev.RegisterEvent, ev, "PLAYER_LOGIN")
+        ev:SetScript("OnEvent", ns:Guard("Gold 15.5", function(self) self:UnregisterAllEvents(); Register() end))
+    end
 end
 end

@@ -72,7 +72,7 @@ function ns:ForgetCharacter(key)
         -- recaps, keep their lines: they are about the past, and they trim themselves)
         local root = ns.root
         for _, store in ipairs({ "lifetime", "farming", "goldDays", "profCD", "timers", "runNow", "lastSession", "specSets", "chars",
-                                 "planner", "guideState", "plannerLevels", "goldLedger" }) do
+                                 "planner", "guideState", "plannerLevels", "goldLedger", "charNotes", "altGoals155" }) do     -- (15.5: notes and level goals)
             if type(root[store]) == "table" then root[store][key] = nil end
         end
         if type(root.checklist) == "table" and type(root.checklist.done) == "table" then root.checklist.done[key] = nil end
@@ -98,6 +98,9 @@ function ns.AltTip(c, now)
     if ns.AltCardLines15 then                                -- (15.0) the card: gold, time played and lockouts too
         local life = type(ns.root) == "table" and type(ns.root.lifetime) == "table" and c.key and ns.root.lifetime[c.key]
         for _, text in ipairs(ns.AltCardLines15(c, now, type(life) == "table" and life.played or nil)) do lines[#lines + 1] = text end
+    end
+    if ns.AltTipMore155 then                                 -- (15.5) your note on it, and its level goal with a forecast
+        for _, text in ipairs(ns.AltTipMore155(c)) do lines[#lines + 1] = text end
     end
     return lines
 end
@@ -129,6 +132,12 @@ function ns:ShowCharacters()
         window.title:SetText(ns:Tr("Your characters"))
         local close = ns:CreateButton(window, "X", 22, 20, function() window:Hide() end)
         close:SetPoint("TOPRIGHT", -8, -8)
+        if ns.AddWindowHelp then ns.AddWindowHelp(window, "FantasyGlassUIAlts", close) end     -- (15.5, idea 171)
+        if ns.ShowAltBoard155 then                               -- (15.5, idea 81) every character on one board
+            local board = ns:CreateButton(window, "Board", 60, 20, function() ns:ShowAltBoard155() end)
+            board:SetPoint("RIGHT", close, "LEFT", -4, 0)
+            ns:ButtonTip(board, "Every character with level, gold, rested experience, lockouts, the next thing to do and its level goal.")
+        end
         window.area, window.sheet = ns:ScrollArea(window, 332, 300 - 40 - 48)
         window.area:SetPoint("TOPLEFT", 14, -40)
         window.total = ns:NewText(window, 12, "RIGHT")

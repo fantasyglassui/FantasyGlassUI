@@ -494,13 +494,35 @@ local function OwnedAuctions()
     end
     return out
 end
+ns.GoldOwnedAuctions = OwnedAuctions                                 -- (15.5) for "undercut since your last visit" (GoldRecorders.lua)
+-- (15.5, idea 70) Is an undercut auction still worth leaving up? r = a row of UndercutRows, vendor = what a vendor
+-- pays for one. Returns "cancel" (cancel it and post again at the lowest less 1c), "vendor" (cancel it and sell it
+-- at a vendor: the auction price is no better now), "wait" (too close or too little to lose a deposit over), or nil
+-- for one that is still the lowest. A reason in words follows. Cancelling is your own click on the game's button.
+ns.CANCEL_PCT, ns.CANCEL_MIN = 0.1, 2000
+function ns.AuctionCancelAdvice(r, vendor)
+    if type(r) ~= "table" or not Num(r.by) or r.by <= 0 or not Num(r.mine) or not Num(r.lowest) then return nil end
+    vendor = Num(vendor) or 0
+    local qty = max(1, Num(r.qty) or 1)
+    if vendor > 0 and (r.lowest - 1) * 0.95 <= vendor then
+        return "vendor", format(ns:Tr("A vendor pays %s each, about what it would bring now: cancel and sell it there."), ns:Coins(vendor))
+    end
+    local pct, lose = r.by / r.mine, r.by * qty
+    if pct >= ns.CANCEL_PCT and lose >= ns.CANCEL_MIN then
+        return "cancel", format(ns:Tr("%d%% under yours: cancel it and post again at %s."), floor(pct * 100 + 0.5), ns:Coins(max(1, r.lowest - 1)))
+    end
+    return "wait", ns:Tr("Close enough: let it run, and post the next one lower.")
+end
 function ns.UndercutLines(rows, unknown, panel)
     local lines = {}
     for _, r in ipairs(rows) do
         local text
         if r.by > 0 then text = ItemName(r.id) .. ": " .. ns:SignalHex("bad") .. format(ns:Tr("undercut by %s"), ns:Coins(r.by)) .. "|r"
         else text = ItemName(r.id) .. ": " .. ns:SignalHex("good") .. ns:Tr("still the lowest") .. "|r" end
-        lines[#lines + 1] = text .. "  " .. ns:ToneHex("dim", panel) .. format(ns:Tr("yours %s, lowest %s"), ns:Coins(r.mine), ns:Coins(r.lowest)) .. "|r"
+        text = text .. "  " .. ns:ToneHex("dim", panel) .. format(ns:Tr("yours %s, lowest %s"), ns:Coins(r.mine), ns:Coins(r.lowest)) .. "|r"
+        local word, why = ns.AuctionCancelAdvice(r, VendorPays(r.id))     -- (15.5, idea 70)
+        if word then text = text .. "  " .. (word == "wait" and ns:ToneHex("dim", panel) or ns:AccentHex()) .. why .. "|r" end
+        lines[#lines + 1] = text
     end
     if (unknown or 0) > 0 then lines[#lines + 1] = ns:ToneHex("dim", panel) .. format(ns:Tr("%d with no price today: Scan prices first."), unknown) .. "|r" end
     return lines

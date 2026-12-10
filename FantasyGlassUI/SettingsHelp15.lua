@@ -56,6 +56,12 @@ ns.SETTING_GOALS = {
       on = { "raidGraphics" },
       off = { "themeMotion", "starcutMotion", "glassFrost", "starcutFacetLight", "emblemAnim", "bubbleMotion", "bubblePortraits" },
       set = { starcutQuality = "LOW" } },
+    -- (15.5, idea 169) simple mode: a small set of features for a new or younger player; Back puts the rest back
+    { id = "simple", label = "Simple mode", desc = "A small set of features for a new or younger player: the guide, the quest helpers and clear frames stay; meters, timers, gold tools and extra notices go.",
+      off = { "damageMeter", "threatMeter", "enemyCDs", "roleHUD", "cooldownPulse", "lootBossTip", "lifetimeStats", "milestones", "weeklyRecap",
+              "goldActivity", "goldScanRemind", "goldLogoutLine", "auctionScan", "sellHints", "bossGuide", "rareAlert", "infobarExtras",
+              "tooltipExtras", "versionNotice", "loginBriefing", "dailyTip", "starcutGems", "bubbleEmoteIcons", "bubbleMood", "pullTimerBar" },
+      on = { "questGuide", "guideSound", "guideMobArrow", "questRewards", "upgradeArrows", "vendorKnown", "coach", "quietErrors", "trackerCompact" } },
 }
 function ns.SettingGoal(id)
     for _, g in ipairs(ns.SETTING_GOALS) do if g.id == id then return g end end

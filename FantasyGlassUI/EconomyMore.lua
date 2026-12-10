@@ -393,6 +393,19 @@ function ns.SellPlanSell(p)
     if n > 0 then ns:Print(n == 1 and "Requested sale of %d stack (estimated %s)." or "Requested sale of %d stacks (estimated %s).", n, ns:Coins(total)) end
     return n, total
 end
+-- (15.5, idea 84) Sell just this one, at the player's own right-click on its line: the same checks as above.
+function ns.SellPlanSellOne(p, row)
+    p = p or plan
+    if type(p) ~= "table" or type(row) ~= "table" then return false end
+    local n = ns.SellPlanSell({ rows = { row }, picked = { [row] = true } })
+    if n ~= 1 then
+        if not InCombatLockdown() and MerchantOpen() then ns:Print("That item has moved or is kept: nothing sold.") end
+        return false
+    end
+    p.sold = p.sold or {}
+    p.sold[row], p.picked[row] = true, nil
+    return true
+end
 -- The plan's list lines (for the window and the tests).
 function ns.SellPlanLines(p)
     p = p or plan
@@ -400,18 +413,25 @@ function ns.SellPlanLines(p)
     if type(p) ~= "table" then return lines end
     local heads = { sell = "To sell", maybe = "Could sell (tick to add)", kept = "Kept" }
     local last, n, total = nil, 0, 0
+    local atVendor = MerchantOpen()
     for _, row in ipairs(p.rows) do
         if row.state ~= last then
             last = row.state
             lines[#lines + 1] = { left = ns:Tr(heads[row.state]), color = { 1, 0.82, 0.3 } }
         end
         local on = p.picked[row] == true
+        local sold = type(p.sold) == "table" and p.sold[row]
         if on then n, total = n + 1, total + row.value end
         local mark = (row.state == "kept" and not on) and "     " or ((on and CHECK_ON or CHECK_OFF) .. " ")
         lines[#lines + 1] = {
-            left = mark .. format("%s ×%d", row.name, row.count) .. "  " .. ns:ToneHex("dim") .. "(" .. ns:Tr(ns.SELL_PLAN_WHY[row.why] or row.why) .. ")|r",
-            right = ns:Coins(row.value), link = row.link, row = row,
-            click = row.state ~= "kept" and function() p.picked[row] = (not on) or nil; if p.redraw then p.redraw() end end or nil,
+            left = mark .. format("%s ×%d", row.name, row.count) .. "  " .. ns:ToneHex("dim") .. "(" .. ns:Tr(sold and "sale asked" or (ns.SELL_PLAN_WHY[row.why] or row.why)) .. ")|r",
+            right = ns:Coins(row.value), link = row.link, row = row, tone = sold and "faint" or nil,
+            -- a click ticks or unticks; (15.5, idea 84) at a vendor, a right-click sells just this one
+            click = (row.state ~= "kept" and not sold) and function(button)
+                if button == "RightButton" and atVendor then ns.SellPlanSellOne(p, row)
+                else p.picked[row] = (not on) or nil end
+                if p.redraw then p.redraw() end
+            end or nil,
         }
     end
     lines[#lines + 1] = { left = "" }
@@ -437,7 +457,7 @@ function ns:ShowSellPlan()
     local w
     p.redraw = function() if plan == p and w and ns.Yes(w:IsShown()) then w:SetLines(ns.SellPlanLines(p)) end end
     p.reload = function() if plan == p and w and ns.Yes(w:IsShown()) then ns:ShowSellPlan() end end
-    local note = MerchantOpen() and "Look it over: only the ticked items are sold." or "Open a vendor to sell: this is what would go."
+    local note = MerchantOpen() and "Look it over: only the ticked items are sold. Right-click a line to sell just that one." or "Open a vendor to sell: this is what would go."
     w = ns:ShowList("SellPlan", "Sell plan", #p.rows > 0 and ns.SellPlanLines(p) or nil, note, 480, 420)
     return w
 end
@@ -614,6 +634,47 @@ function ns.GoldFavToggle(item)
     t[id] = true
     return "added"
 end
+-- (15.5, idea 66) The trend of a price entry's daily lows (the two weeks, and the older lows back to 30 days): the
+-- straight line that fits them best. { pct (the change over the span, from the line), days (the span), n (days with
+-- a price), dir = "up"|"down"|"flat", from, to (the line's price at the first and the last day) }, or nil with
+-- fewer than four days.
+ns.PRICE_TREND_FLAT = 5                                      -- (a change under this many percent is steady)
+function ns.PriceTrend(entry)
+    if type(entry) ~= "table" or not ns.DaysBetween then return nil end
+    local pts, first = {}, nil
+    for _, t in ipairs({ entry.hist, entry.old }) do
+        for d, p in pairs(type(t) == "table" and t or {}) do
+            if Num(d) and Num(p) and p > 0 and not (t == entry.old and type(entry.hist) == "table" and entry.hist[d]) then
+                pts[#pts + 1] = { d = d, p = p }
+                if not first or d < first then first = d end
+            end
+        end
+    end
+    if #pts < 4 then return nil end
+    local n, sx, sy, sxx, sxy, span = 0, 0, 0, 0, 0, 0
+    for _, q in ipairs(pts) do
+        local x = ns.DaysBetween(first, q.d)
+        if Num(x) and x >= 0 then
+            n, sx, sy, sxx, sxy = n + 1, sx + x, sy + q.p, sxx + x * x, sxy + x * q.p
+            span = max(span, x)
+        end
+    end
+    local den = n * sxx - sx * sx
+    if n < 4 or den <= 0 or span <= 0 then return nil end
+    local slope = (n * sxy - sx * sy) / den
+    local a = (sy - slope * sx) / n
+    local from, to = max(1, a), max(1, a + slope * span)
+    local pct = floor((to / from - 1) * 100 + 0.5)
+    local dir = (pct >= ns.PRICE_TREND_FLAT and "up") or (pct <= -ns.PRICE_TREND_FLAT and "down") or "flat"
+    return { pct = pct, days = span, n = n, dir = dir, from = floor(from + 0.5), to = floor(to + 0.5) }
+end
+-- The trend in a few words, coloured: "rising 12%", "falling 8%", "steady".
+function ns.PriceTrendWords(t)
+    if type(t) ~= "table" then return nil end
+    if t.dir == "up" then return ns:AccentHex() .. format(ns:Tr("rising %d%%"), t.pct) .. "|r" end
+    if t.dir == "down" then return ns:AccentHex() .. format(ns:Tr("falling %d%%"), -t.pct) .. "|r" end
+    return ns:ToneHex("dim") .. ns:Tr("steady") .. "|r"
+end
 -- The favorites as list lines, the newest price first: name, last price (and how old), usual price.
 function ns.GoldFavLines()
     local lines, t = {}, Favorites(false) or {}
@@ -635,6 +696,11 @@ function ns.GoldFavLines()
         if usual and days >= 2 then tip[#tip + 1] = format(ns:Tr("Usual price (%d days)"), days) .. ": " .. ns:Coins(usual) end
         local listed = e and Num(e.listed)
         if listed then tip[#tip + 1] = ns:Tr("Listed in the last scan") .. ": " .. listed end
+        local trend = ns.PriceTrend(e)                                    -- (15.5, idea 66) its trend line, in words
+        if trend then
+            right = right .. "  " .. ns.PriceTrendWords(trend)
+            tip[#tip + 1] = format(ns:Tr("Trend over %d days: from about %s to %s (Shift over the item: each day)."), trend.days, ns:Coins(trend.from), ns:Coins(trend.to))
+        end
         local alert = ns.GoldFavAlertOf and ns.GoldFavAlertOf(id)            -- (15.0) your price for a market alert
         if alert then
             tip[#tip + 1] = format(ns:Tr("Alert: after a scan, a line when it is listed at %s or less."), ns:Coins(alert))
