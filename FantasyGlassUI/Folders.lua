@@ -75,6 +75,7 @@ ns.FOLDERS = {
         "Planner14_5Danger.lua", "Planner14_5Rested.lua", "Planner14_5Craft.lua", "Planner14_5Chain.lua",
         "Planner15DungeonQuests.lua", "Planner15Log.lua", "Planner15Dungeons.lua",   -- (15.0)
         "Planner15LvLog.lua", "Planner15LvPace.lua", "Planner15LvWorld.lua",                       -- (15.0: levelling)
+        "Planner155Route.lua", "Planner155Goals.lua",                                                -- (15.5: levelling and the route)
     },
         broken = "The planner could not start: /fgui check lists why.",
         disabled = "The planner folder is switched off: tick \"Fantasy Glass UI - planner\" in the AddOns list, then try again.",
@@ -227,7 +228,8 @@ end
 do
     local busy = {}
     for _, word in ipairs({ "duo", "share", "keys", "plan", "rested", "today", "dungeons",   -- (14.5: rested, today; 15.0: dungeons)
-        "cleanup", "groups", "forecast", "week", "replay", "grind", "hearth", "zones", "flights", "leads", "checkpoint" }) do   -- (15.0: levelling)
+        "cleanup", "groups", "forecast", "week", "replay", "grind", "hearth", "zones", "flights", "leads", "checkpoint",   -- (15.0: levelling)
+        "rebuild", "left", "chain", "leg", "text", "items", "riding", "diary", "otherfaction", "cap" }) do                  -- (15.5)
         ns.GuideRegisterCommand(word, function(rest)
             if busy[word] or not ns:LoadPlanner() then return false end
             busy[word] = true
