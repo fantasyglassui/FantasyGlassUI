@@ -154,6 +154,13 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui streamer` | Streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo) |
 | `/fgui windowtheme bags <theme>` | The bag window (or `quests`: the quest log) in another theme of your family; `off`: your theme again |
 | `/fgui bubblemute <name>`, `/fgui heard` | Hide one player's chat bubbles (chat stays); the last 20 lines said nearby |
+| `/fgui profdash` | Every profession on every character: skill, recipes, what to learn now and crafts ready |
+| `/fgui skillcolors [profession]` | Where each recipe you know turns yellow, green and grey |
+| `/fgui matsource <item>` | Where a material dropped, was gathered or fished, and who sells it, from your own records |
+| `/fgui posttime` | The hours your auction posts sold fastest, from your own posts and sales |
+| `/fgui gatherruns` | Each gathering run: nodes, items, their worth and worth an hour |
+| `/fgui bankalt [name]` | What to mail to your bank character and what to keep; you do the mailing |
+| `/fgui profquests` | Quests that ask for one of your professions, from Questie |
 | `/fgui want [less \| more \| calm \| light \| back]` | Settings by goal: less clutter, more information, a calmer screen or lighter on a slow computer, one click each; `back` puts them as they were |
 | `/fgui chartype [main \| alt \| bank \| off]` | This character's kind: every alt shares one profile, every bank character another (fight panels off, bag, mail and auction helpers on) |
 | `/fgui importbars [bartender \| dominos \| elvui \| shadowed]` | Place your bars and frames where that add-on had them, while it is still loaded; then switch it off and `/reload` |

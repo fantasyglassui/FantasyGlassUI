@@ -322,6 +322,8 @@ ns.defaults = {
     otherAddonPrices = true,        -- Auctionator's or TSM's price where we have none (shown, never kept)
     goldPriceChart   = true,        -- (14.5) Shift on an item: its price day by day, with patches and holidays
     goldScanRemind   = true,        -- (14.5) one line at the auction house when its prices are more than a day old
+    goldUndercutVisit = false,      -- (15.5) at the auction house (and after a scan): which of your auctions were undercut since your last visit
+    chatLinkPrice    = false,       -- (15.5) your auction price after each item linked in trade chat, on your screen only (GoldRecorders.lua)
     goldBuybackWarn  = true,        -- (15.0) a line when something worth more than a vendor paid goes to the buyback (ProfTrade15.lua)
     goldLogoutLine   = true,        -- (15.0) one line as you log out: today's gold earned and spent, from the ledger
     sellProtect      = true,        -- (14.5) selling junk keeps greys a quest asks for or that are worth keeping
@@ -3867,6 +3869,13 @@ ns.helpLines = {
     { "/fgui chattabs [questing|raiding|trading]", "make a Loot tab and a Whispers tab, or a preset's tabs" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui profdash", "every profession on every character: skill, recipes, what to learn now and crafts ready" },     -- (15.5) secd
+    { "/fgui skillcolors [profession]", "where each recipe you know turns yellow, green and grey" },     -- (15.5) secd
+    { "/fgui matsource <item>", "where a material dropped, was gathered or fished, and who sells it, from your own records" },     -- (15.5) secd
+    { "/fgui posttime", "the hours your auction posts sold fastest, from your own posts and sales" },     -- (15.5) secd
+    { "/fgui gatherruns", "each gathering run: nodes, items, their worth and worth an hour" },     -- (15.5) secd
+    { "/fgui bankalt [name]", "what to mail to your bank character and what to keep; you do the mailing" },     -- (15.5) secd
+    { "/fgui profquests", "quests that ask for one of your professions, from Questie" },     -- (15.5) secd
     { "/fgui want [less, more, calm, light or back]", "settings by goal: less clutter, more information, a calmer screen, lighter on a slow computer" },
     { "/fgui chartype [main, alt, bank or off]", "this character's kind: each kind shares one profile" },
     { "/fgui importbars [bartender, dominos, elvui or shadowed]", "place your bars and frames where that add-on had them (while it is still loaded)" },
@@ -4115,6 +4124,13 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    profdash = function() if ns:LoadGold() and ns.ShowProfDash then ns:ShowProfDash() end end,     -- (15.5) secd
+    skillcolors = function(t) if ns:LoadGold() and ns.ShowSkillColours then ns:ShowSkillColours(t) end end,     -- (15.5) secd
+    matsource = function(t) if ns:LoadGold() and ns.ShowMaterialSource then ns:ShowMaterialSource(t) end end,     -- (15.5) secd
+    posttime = function() if ns:LoadGold() and ns.ShowPostTime then ns:ShowPostTime() end end,     -- (15.5) secd
+    gatherruns = function() if ns:LoadGold() and ns.ShowGatherRuns then ns:ShowGatherRuns() end end,     -- (15.5) secd
+    bankalt = function(t) if ns:LoadGold() and ns.ShowBankAlt then ns:ShowBankAlt(t) end end,     -- (15.5) secd
+    profquests = function() if ns:LoadGold() and ns.ShowProfQuests then ns:ShowProfQuests() end end,     -- (15.5) secd
     want = function(t) ns:WantCommand(t) end,                       -- (15.0) SettingsHelp15.lua: settings by goal
     chartype = function(t) ns:CharTypeCommand(t) end,               -- (15.0) a profile for main, alt or bank characters
     importbars = function(t) ns:ImportBarsCommand(t) end,           -- (15.0) layouts from Bartender4, Dominos, ElvUI, Shadowed Unit Frames
