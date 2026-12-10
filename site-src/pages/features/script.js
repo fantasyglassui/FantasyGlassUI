@@ -4,6 +4,7 @@
   "use strict";
   var FG = window.FG, $ = FG.$, esc = FG.esc, L = FG.L, F = FG.F;
   var DATA = null, sec = null, opened = {}, FIRST = 12, want = null;   // want: a switch asked for (#k-<key>, 14.5)
+  var HIST = {};                       // (15.5, idea 192) the releases that changed each switch, from /changelog/history.json
   // what each section is for (the section's title in features.json -> a line under its heading)
   function about(title) { return {
     "Frames, bars and nameplates": L("Frames of its own for you, your target, your party, raids and bosses, nameplates of its own, and every bar cut to match."),
@@ -27,8 +28,12 @@
   }
   function rows(items, q) {
     return '<ul class="frows">' + items.map(function (it) {
-      return '<li id="k-' + esc(it.key) + '"' + (it.key === want ? ' class="hit" tabindex="-1"' : "")  + "><b>" + mark(L(it.label), q) + (it.new ? ' <em class="fnew">' + L("New") + "</em>" : "") + "</b>" + (it.desc ? "<span>" + mark(L(it.desc), q) + "</span>" : "") + "</li>";
+      return '<li id="k-' + esc(it.key) + '"' + (it.key === want ? ' class="hit" tabindex="-1"' : "")  + "><b>" + mark(L(it.label), q) + (it.new ? ' <em class="fnew">' + L("New") + "</em>" : "") + "</b>" + (it.desc ? "<span>" + mark(L(it.desc), q) + "</span>" : "") + hist(it.key) + "</li>";
     }).join("") + "</ul>";
+  }
+  function hist(key) {
+    var v = HIST[key]; if (!v || !v.length) return "";
+    return '<a class="fhist" href="' + FG.url("changelog/") + "#feature=" + esc(key) + '">' + esc(F("Changed in %s", v.slice(0, 3).join(", ") + (v.length > 3 ? ", …" : ""))) + "</a>";
   }
   function shot(title) {
     var f = document.querySelector('#fshots [data-s="' + title.replace(/"/g, "") + '"]');
@@ -85,6 +90,8 @@
   }
   addEventListener("hashchange", function () { var h = location.hash.slice(1); if (h.indexOf("k-") === 0) show(h.slice(2)); });
   var got = fetch("/features.json").then(function (r) { if (!r.ok) throw 0; return r.json(); });
+  fetch("/changelog/history.json").then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (h) { HIST = h || {}; FG.ready(function () { if (DATA) draw(); }); }, function () {});
   FG.ready(function () {
     got.then(function (d) {
       DATA = d;

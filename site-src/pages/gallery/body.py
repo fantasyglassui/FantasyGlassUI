@@ -13,6 +13,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SITE_DIR = os.path.normpath(HERE + '/../../site')
 sys.path.insert(0, os.path.normpath(HERE + '/../..'))
 from site_tr import THEMES as THEME_WORDS
+sys.path.insert(0, os.path.normpath(HERE + '/../../tools'))
+import community_votes                   # (15.5, idea 194) votes: thumbs-up on GitHub, counted at build time
 STYLE = {"Glass": "GLASS", "Fantasy": "FANTASY", "Celestial": "CELESTIAL"}
 
 
@@ -381,9 +383,13 @@ def card_html(ctx, all_builtin, all_gallery):
 
 def body(ctx):
     cards, all_themes, all_builtin = [], themes(), builtin()
+    fetched, votes = community_votes.load('theme')
+    vote_of = lambda t: votes.get(community_votes.theme_key(t["name"]))
     fams = ["All"] + [f for f in ("Glass", "Fantasy", "Celestial") if any(t["family"] == f for t in all_themes)]
     chips = "".join(f'<button class="chip cut" type="button" data-f="{f}" aria-pressed="{str(f == "All").lower()}">{ctx.T(f)}<span>{len(all_themes) if f == "All" else sum(t["family"] == f for t in all_themes)}</span></button>' for f in fams)
-    for i, t in enumerate(all_themes):
+    order = sorted(range(len(all_themes)), key=lambda i: -((vote_of(all_themes[i]) or {}).get('up', 0)))     # (15.5) the most voted first
+    for i in order:
+        t = all_themes[i]
         p = rgb01(t["panel"])
         words, rim = contrast(words_on(t), p), contrast(rgb01(t["rim"]), p)
         check = ctx.F("Words on the panel: %s:1", format(words, ".1f")) + " · " + ctx.F("Rim against the panel: %s:1", format(rim, ".1f"))
@@ -396,9 +402,11 @@ def body(ctx):
       <p class="gal-by">[[By]] {e(t["by"])} · {ctx.T(t["family"])}</p>
       {winner_badge(ctx, t)}<p class="gal-note">{e(ctx.T(t["note"]))}</p>
       <p class="gal-check">{e(check)}</p>
+      {community_votes.html_line(ctx, "theme", community_votes.theme_key(t["name"]), t["name"], vote_of(t))}
       <label class="gal-code"><span class="sr">[[Theme code]]</span><input type="text" readonly value="{e(code)}" id="gal-code-{i}"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-{i}">[[Copy the code]]</button> <a class="btn line small" href="{e(link)}">[[Try it in the maker]]</a> <a class="btn line small" href="#card" data-card="g:{i}">[[Make an image card]]</a></p>
     </article>''')
+    counted = f'<p class="faint">{ctx.F("Votes counted on %s.", ctx.esc(fetched))}</p>' if fetched else ''
     vids = videos_html(ctx)     # (15.5) the Videos link only while there are videos
     vlink = ' · <a href="#video">[[Videos]]</a>' if vids else ''
     return f'''<!-- The players' theme gallery (14.0). pages/gallery/body.py, gallery.json and media.json; see site-src/PAGES.md. -->
@@ -431,8 +439,9 @@ def body(ctx):
     <h2 id="h-share">[[Share yours]]</h2>
     {SHARE}
     <p class="gal-fine">[[We look at every theme before it goes up: its words must be readable and its name fit for everyone.]]</p>
-    <h3>[[Why is there no voting?]]</h3>
-    <p>[[Counting votes needs a server, and this site is plain pages with none, so there is no voting here. Tell us which themes you like in <b>#themes</b> on Discord instead: the theme of the month and the next themes in this gallery are picked from what players share there.]]</p>
+    <h3>[[How voting works]]</h3>
+    <p>[[This site has no server, so a vote is a thumbs-up on the theme's issue on GitHub: Vote on GitHub opens it (or a new one, with its title filled in), and you press the thumbs-up there. The most voted themes come first. The counts are taken when the site is built, so a new vote shows after the next update. No GitHub account? Tell us which themes you like in <b>#themes</b> on Discord: the theme of the month is picked from both.]]</p>
+    {counted}
     <p><a class="btn line" href="{{{{discord}}}}">[[Talk themes on Discord]]</a></p>
   </section>
 </div>

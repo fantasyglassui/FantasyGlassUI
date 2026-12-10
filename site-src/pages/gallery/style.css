@@ -114,3 +114,7 @@
 .shot-card img { width: 100%; height: auto; max-height: 360px; object-fit: contain; background: var(--shot); display: block; margin-bottom: 10px; }
 .shot-card figcaption b { display: block; }
 .gal-shots ol { color: var(--dim); padding-left: 1.2em; }
+
+/* (15.5) likes and votes: thumbs-up on GitHub, counted at build time */
+.cv { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.cv-n { display: inline-grid; place-items: center; min-width: 34px; height: 30px; padding: 0 6px; font-weight: 700; color: var(--gold); border: 1px solid var(--line); }

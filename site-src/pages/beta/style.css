@@ -4,3 +4,10 @@
 .beta section { margin-bottom: 26px; }
 .beta-steps li, .beta ul li { margin-bottom: 8px; color: var(--dim); }
 .beta p { color: var(--dim); }
+
+/* (15.5) the tester checklist */
+.beta-check { list-style: none; padding: 0; }
+.beta-check li { margin-bottom: 8px; }
+.beta-check label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.beta-check input { margin-top: 4px; flex: none; }
+.beta-count { font-weight: 600; }

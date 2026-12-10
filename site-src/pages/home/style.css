@@ -202,3 +202,13 @@
 #month .tm-text p { color: var(--dim); margin: 0 0 10px; }
 #month .tm-sub { font-size: .95rem; }
 @media (max-width: 700px) { #month .tm-pick { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+
+/* (15.5) the community spotlight */
+.spot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 18px; }
+.spot:has(img) { grid-template-columns: minmax(0, 520px) minmax(0, 1fr); }
+@media (max-width: 760px) { .spot:has(img) { grid-template-columns: minmax(0, 1fr); } }
+.spot img { width: 100%; height: auto; display: block; }
+.spot-kind { color: var(--gold); font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; }
+.spot h3 { margin: 6px 0 2px; }
+.spot-by { color: var(--faint); margin: 0 0 8px; }
+.spot-more { margin-top: 10px; color: var(--dim); }

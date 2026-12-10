@@ -33,3 +33,8 @@
 .gg-share p { color: var(--dim); }
 .gg-fine { font-size: .92rem; }
 .gg-share .btn { margin-top: 6px; }
+
+/* (15.5) likes and votes: thumbs-up on GitHub, counted at build time */
+.cv { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.cv-n { display: inline-grid; place-items: center; min-width: 34px; height: 30px; padding: 0 6px; font-weight: 700; color: var(--gold); border: 1px solid var(--line); }
+.gg-list .gg-fine { margin: 18px 0 0; max-width: 75ch; color: var(--dim); font-size: .92rem; }

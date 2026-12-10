@@ -138,6 +138,21 @@ def read_changelog(repo):
 def anchor(v): return 'v' + v.replace('.', '-')
 
 
+# ---- (15.5, idea 192) the changelog of each switch --------------------------------------------------------------
+# Every release whose notes link a switch (as above) is that switch's history: /changelog/history.json ({key: [versions,
+# newest first]}) lets the Features page say "Changed in 15.0, 14.5" on its row, and /changelog/#feature=<key> shows
+# only the changes that name it (script.js), with a link back to its row, its help.
+def history(versions, links=None):
+    links = links or Links('en')
+    out = {}
+    for x in versions:
+        if x.get('pending'): continue
+        for k in re.findall(r'#k-([A-Za-z0-9_]+)"', _body(x['lines'], links)):
+            got = out.setdefault(k, [])
+            if x['v'] not in got: got.append(x['v'])
+    return out
+
+
 # The "Big updates" email list: one paragraph, one phrase in site_tr.py. To drop the list, set EMAIL_LIST = '' and
 # delete that phrase; the release feed stays.
 EMAIL_LIST = ('<p>[[For big updates only, by email: write to <a href="mailto:email-forwarding@fantasyglassui.com?subject=Big%20updates">email-forwarding@fantasyglassui.com</a> with the subject “Big updates”. Your address is kept only in our mailbox, it is used only to send you a note when a big update comes out, and writing again stops it.]]</p>')
@@ -195,6 +210,7 @@ def body(ctx):
   <div class="tools"><input class="search" id="q" type="search" placeholder="[[Search the changes]]" aria-label="[[Search the changes]]" autocomplete="off"></div>
   <nav class="jump" aria-label="[[Versions]]">{chips}</nav>
   {compare_html(versions)}
+  <p class="feat-only card filled" id="feat-only" role="status" hidden data-fmt="[[The changes to %s, in %d releases.]]" data-see="[[See the switch and what it does]]" data-all="[[Show every change]]"></p>
   <div id="log">
 {chr(10).join(secs)}
   </div>
@@ -246,3 +262,6 @@ def feed(repo, limit=20):
 
 def extra(out_dir, values):
     open(os.path.join(out_dir, 'feed.xml'), 'w', encoding='utf-8').write(feed(REPO))
+    os.makedirs(os.path.join(out_dir, 'changelog'), exist_ok=True)              # (15.5) each switch's releases
+    with open(os.path.join(out_dir, 'changelog', 'history.json'), 'w', encoding='utf-8') as f:
+        json.dump(history(read_changelog(REPO)[1]), f, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
