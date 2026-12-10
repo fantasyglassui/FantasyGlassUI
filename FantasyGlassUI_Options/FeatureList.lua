@@ -21,6 +21,7 @@ local groups = {
         { "ufLowHealth",    "Low health tint" },
         { "starcutFramesOnly", "Starcut on frames only" },
         { "starcutContrast", "High-contrast Starcut" },     -- (15.0, idea 145)
+        { "starcutSpellsTalents", "Starcut on spells and talents" },     -- (15.5, idea 145)
         { "starcutMotion",  "Starcut animations" },
         { "starcutCalmFights", "No Starcut animations in fights" },        { "starcutAuras",   "Starcut buffs and debuffs" },
         { "starcutControls", "Starcut on buttons and switches" },
@@ -219,6 +220,7 @@ local groups = {
         { "themeHoverLive", "Try themes on as you point at them" },       -- (15.0)
         { "borderShimmer",  "Slow shimmer on window borders" },           -- (15.0)
         { "showcaseFrame",  "Screenshot mode: a themed frame" },          -- (15.0)
+        { "seasonDecor",    "Seasonal decorations on frames" },           -- (15.5)
         { "glassFrost",     "Frosted edge on glass panes" },
         { "themeMotion",    "Gentle motion in the theme" },
         { "themeFonts",     "Lettering follows the theme" },
@@ -611,6 +613,8 @@ local DESC = {
     zoneThemes = "With Theme by place on, \"Everywhere else\" wears a theme made for the zone you are in, of your theme's family: Elwynn's green, Tanaris's sand, Winterspring's snow. Zones without one keep your choice.",     -- (15.0)
     weatherSky = "On Celestial themes, while it rains, snows or a sandstorm blows in your zone, a veil of cloud in that weather's color lies over the stars of the large windows.",
     dayLight = "Panels warm a little at dawn and dusk and cool at night, by the game's clock. A small shift: words keep their contrast.",
+    seasonDecor = "On a holiday's days (Winter Veil, Love is in the Air, the Lunar Festival, Midsummer, Brewfest, Hallow's End) your frame, your target's and the minimap each wear a small charm of it: a snowflake, a heart, a lantern, a flame, a stein or a pumpkin. Whatever theme you wear; nothing moves; nothing on other days.",     -- (15.5)
+    starcutSpellsTalents = "The spells in your spellbook and the talents in the talent tree are cut like gems, as the bag slots are. A talent's rim keeps its color for whether it can be taken. Only how they look: their size and clicks stay the game's.",     -- (15.5)
     themeHoverLive = "Rest the mouse on a theme in the picker for a moment and it is put on your whole interface; move away and yours comes back. Themes of the family you wear only, never in a fight.",
     borderShimmer = "A fine line of your accent along our windows' borders slowly brightens and fades. On with the Rich and Showcase looks, off with Calm and Minimal. Still with Reduce motion and in a fight.",
     showcaseFrame = "In screenshot mode (/fgui showcase), a fine border in your accent round the screen, with your theme family's corners.",
@@ -998,6 +1002,7 @@ local NEEDS = {
     bagBindMarks = "bagWindow", bagSoulboundMark = "bagWindow", bagPlacePerChar = "bagWindow",      -- (14.5)
     bagQualityTint = "bagWindow",      -- (15.0)
     powerTicks = "unitFrames", comboPlanner = "unitFrames",     -- (15.0) they draw on our own unit frames
+    seasonDecor = "unitFrames", starcutSpellsTalents = "windows",     -- (15.5)
 }
 ns.featureNeeds = NEEDS
 function ns:FeatureHidden(key) return (ns.aurasLocked and LOCKED_HIDE[key]) and true or false end
@@ -1190,8 +1195,12 @@ O.LOCKED_HIDE, O.LOCKED_LABEL, O.NO_PRESET = LOCKED_HIDE, LOCKED_LABEL, NO_PRESE
 for _, k in ipairs({ "zoneThemes", "weatherSky", "dayLight", "themeHoverLive", "borderShimmer", "showcaseFrame", "plateThreatClear" }) do
     INSTANT[k], NO_PRESET[k] = true, true
 end
+-- (15.5, group H) the same for the new look switches
+for _, k in ipairs({ "seasonDecor", "starcutSpellsTalents" }) do
+    INSTANT[k], NO_PRESET[k] = true, true
+end
 do
     local instant = ns.ApplyInstant
-    function ns:ApplyInstant() instant(self); if ns.ApplyLooks15 then pcall(ns.ApplyLooks15, ns) end end
+    function ns:ApplyInstant() instant(self); if ns.ApplyLooks15 then pcall(ns.ApplyLooks15, ns) end; if ns.ApplyLooks155 then pcall(ns.ApplyLooks155, ns) end end
 end
 

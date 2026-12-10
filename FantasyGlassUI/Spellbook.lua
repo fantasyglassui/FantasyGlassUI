@@ -145,6 +145,7 @@ ns:NewModule("spellbook", function()
                             end
                         end
                         Icon(btn, btn.Icon)
+                        if ns.StarcutGameSlot then ns.StarcutGameSlot(btn, btn.Icon) end      -- (15.5, idea 145) cut like a gem, with its switch
                         Hide(btn.Border); Hide(btn.BorderShadow); Hide(btn.BorderSheen); Hide(item.Backplate)
                     elseif type(item.Text) == "table" and type(item.Border) == "table" then      -- a section heading
                         Hide(item.Border); Hide(item.Backplate)

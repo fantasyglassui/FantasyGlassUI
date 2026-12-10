@@ -422,9 +422,11 @@ ns.defaults = {
     tweakPlateDim    = false,       -- (14.0) the game's own setting: nameplates that are not your target fainter
     toolWindowsTheme = false,       -- (14.0) the planner and gold windows wear the theme, not the settings window's calm look
     seasonalThemes   = false,       -- (14.0) during a holiday, its theme; afterwards yours again (themeBeforeSeason)
+    seasonDecor      = false,       -- (15.5) on a holiday's days, its charm on your frame, your target's and the minimap
     yearSeasonThemes = false,       -- (15.0, idea 120) between holidays, the theme of the season of the year (ns.YEAR_SEASONS)
     themeRaidLock    = false,       -- (14.0) in a raid, nothing changes the theme by itself (ThemeReason.lua, the "lock" source)
     glassFrost       = true,        -- (14.0) a frost along a glass pane's sides, lit at the top and fading down (ThemeLooks.lua)
+    glassFrosting    = 0,           -- (15.5) a milky veil across glass panes, 0 to 100 (frosted glass; the game cannot blur)
     themeMotion      = true,        -- (14.0) a glint along glass windows now and then, a candle flicker in Fantasy corners
     themeFonts       = false,       -- (14.0) the lettering follows the theme (never over Readable or Dyslexia-friendly)
     themeQuality     = true,        -- (14.0) item quality colors lean a little toward the theme, their meaning kept
@@ -444,6 +446,7 @@ ns.defaults = {
     combatCues       = false,       -- (15.0) a sound of its own for low health, aggro and a cast to interrupt
     bossNoteSpeak    = false,       -- (15.0) your boss note read aloud on the pull
     starcutContrast  = false,       -- (15.0) high-contrast Starcut: the thickest rims at full strength, a firmer dark edge
+    starcutSpellsTalents = false,   -- (15.5) Starcut on the spellbook's spells and the talent tree's talents
     tooltipLinger    = 0,           -- (15.0) milliseconds a tooltip's words stay after it goes (0: none)
     readingRuler     = false,       -- (15.0) a ruler under the line you are reading in the add-on's list windows
     dyslexiaSpacing  = false,       -- (15.0) more space between the lines of the add-on's lettering
@@ -570,11 +573,13 @@ ns.defaults = {
     fontFrames       = "",          -- (15.0, idea 126) a lettering for the unit frames ("" = as everywhere)
     fontChat         = "",          -- (15.0, idea 126) a lettering for chat
     fontTips         = "",          -- (15.0, idea 126) a lettering for tooltips
+    gameFace         = "AUTO",      -- (15.5) with "Game fonts": AUTO, FRIZ, ARIAL, MORPHEUS or SKURRI (the game's own faces)
     minimapCut       = "NONE",      -- (15.0, idea 128) "HEX" or "SHIELD": the minimap cut to that shape
     weatherSky       = false,       -- (15.0, idea 129) Celestial skies clouded by the zone's weather
     dayLight         = false,       -- (15.0, idea 130) panels warmer at dawn and dusk, cooler at night, by the game's clock
     themeHoverLive   = false,       -- (15.0, idea 131) resting on a theme in the picker puts it on your real interface
     barSkin          = "AUTO",      -- (15.0, idea 134) action buttons: "AUTO", "GEM", "GLASS" or "FANTASY"
+    bagSkin          = "AUTO",      -- (15.5) bag slots: "AUTO", "GEM", "GLASS" or "FANTASY"
     castStyle        = "AUTO",      -- (15.0, idea 135) the cast bar: "AUTO", "THIN", "BOLD" or "STARCUT"
     showcaseFrame    = false,       -- (15.0, idea 137) a themed border round the screen in screenshot mode
     ufFocusTarget    = true,        -- a small frame for what your focus is targeting
@@ -596,6 +601,7 @@ ns.defaults = {
     starcutCalmFights = false,      -- (14.0) no Starcut animations while you fight
     starcutMotionSpeed = 100,       -- (14.0) how fast Starcut's animations play, percent (50 to 200)
     starcutOutline = "HAIRLINE",    -- (14.0) the line inside a Starcut window's rim: SINGLE (none), HAIRLINE (in the accent) or DOUBLE (in the rim's color)
+    starcutEdge    = "THEME",       -- (15.5) window and tooltip corners: THEME (the family's), BEVEL, ROUND or NOTCH
     starcutGems = true,             -- (14.0) Starcut gem moments on your diamond: rares near, rare loot, new and finished quests, a fight, money counted up
     starcutFacetLight = false,      -- (14.0) a soft light on the Starcut diamonds by the game's clock, leaning toward the mouse pointer
     starcutGemsMore = false,        -- (14.0) a second row of status gems under the minimap: your profession, honor level and guild online
@@ -664,6 +670,7 @@ ns.defaults = {
     spellbook        = true,
     characterWindow  = true,
     ufW = 240, ufH = 48,          -- player / target frame size
+    frameLayout      = "STANDARD",  -- (15.5) the unit frame layout last put on (/fgui framelayout); sizes changed since: your own
     partyW = 180, partyH = 36,
     raidW = 78, raidH = 38,
     crashReports     = false,       -- (13.5) Keep crash reports (Accessibility): each distinct error kept, names removed where found, for Report a problem
@@ -3305,6 +3312,7 @@ BINDING_NAME_FANTASYGLASSUI_OPTIONS = "Open options"
 BINDING_NAME_FANTASYGLASSUI_MOVE = "Move panels"
 BINDING_NAME_FANTASYGLASSUI_KEYBIND = "Keybind mode"
 BINDING_NAME_FANTASYGLASSUI_CLEAN = "Clean screen (5 seconds)"
+BINDING_NAME_FANTASYGLASSUI_FRAMESONLY = "Frames only (again to bring everything back)"      -- (15.5, idea 152)
 BINDING_NAME_FANTASYGLASSUI_METER = "Damage meter drawer"
 BINDING_NAME_FANTASYGLASSUI_ALTS = "Your characters"
 BINDING_NAME_FANTASYGLASSUI_MOUNT = "Mount (random favorite)"
@@ -3343,6 +3351,7 @@ function FantasyGlassUI_Binding(which, keystate)
     elseif which == "MOVE" then ns:ToggleMove()
     elseif which == "KEYBIND" then ns:ToggleKeybindMode()
     elseif which == "CLEAN" then ns:CleanScreen(5)
+    elseif which == "FRAMESONLY" then if ns.FramesOnly then ns:FramesOnly() end      -- (15.5, idea 152)
     elseif which == "METER" then if ns.ToggleMeter then ns:ToggleMeter() end
     elseif which == "ALTS" then if ns.ShowCharacters then ns:ShowCharacters() end
     elseif which == "MOUNT" then if ns.MountUp then ns:MountUp() end
@@ -3867,6 +3876,10 @@ ns.helpLines = {
     { "/fgui chattabs [questing|raiding|trading]", "make a Loot tab and a Whispers tab, or a preset's tabs" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui themegallery [add <code>]", "the theme gallery: contest winners, the website's gallery and themes shared with you" },     -- (15.5)
+    { "/fgui framesonly", "everything but the frames fades out; again to bring it back" },     -- (15.5)
+    { "/fgui framelayout [standard|compact|large|bars|healer|back]", "a layout for every unit frame at once" },     -- (15.5)
+    { "/fgui cbthemes [redgreen|blueyellow|none]", "the themes that stay readable for your color vision" },     -- (15.5)
     { "/fgui want [less, more, calm, light or back]", "settings by goal: less clutter, more information, a calmer screen, lighter on a slow computer" },
     { "/fgui chartype [main, alt, bank or off]", "this character's kind: each kind shares one profile" },
     { "/fgui importbars [bartender, dominos, elvui or shadowed]", "place your bars and frames where that add-on had them (while it is still loaded)" },
@@ -4115,6 +4128,10 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    themegallery = function(t) ns:ThemeGalleryCommand(t) end,       -- (15.5, ideas 141 and 160)
+    framesonly = function() ns:FramesOnly() end,                    -- (15.5, idea 152)
+    framelayout = function(t) ns:FrameLayoutCommand(t) end,         -- (15.5, idea 154)
+    cbthemes = function(t) ns:ColorBlindThemesCommand(t) end,       -- (15.5, idea 157)
     want = function(t) ns:WantCommand(t) end,                       -- (15.0) SettingsHelp15.lua: settings by goal
     chartype = function(t) ns:CharTypeCommand(t) end,               -- (15.0) a profile for main, alt or bank characters
     importbars = function(t) ns:ImportBarsCommand(t) end,           -- (15.0) layouts from Bartender4, Dominos, ElvUI, Shadowed Unit Frames

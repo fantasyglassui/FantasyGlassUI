@@ -31,7 +31,7 @@ local function Volume()
 end
 -- (14.0) Starcut's rows: a change is drawn at once (after the fight, in one), and the rows beside it follow
 -- (a preset moves the sliders, a slider changes which preset it is).
-local STARCUT_ROWS = { "starcutPreset", "starcutStrength", "starcutGem", "starcutRim", "starcutCut", "starcutDiamond", "starcutZoom", "starcutOutline", "starcutQuality", "starcutMotionSpeed", "starcutWhen", "starcutIdleFade",
+local STARCUT_ROWS = { "starcutPreset", "starcutStrength", "starcutGem", "starcutRim", "starcutCut", "starcutDiamond", "starcutZoom", "starcutOutline", "starcutEdge", "starcutQuality", "starcutMotionSpeed", "starcutWhen", "starcutIdleFade",
                        "starcutBars", "starcutButtons", "starcutWindows", "starcutTips",
                        "starcutPlayer", "starcutTarget", "starcutParty", "starcutRaid", "starcutPlates", "starcutWindowList",   -- (14.0: per frame, per window)
                        "starcutCopyLook", "starcutShare", "starcutCheck", "starcutReset", "starcutHelp", "starcutLoginTip" }
@@ -350,6 +350,31 @@ do
                     apply = function() if ns.ApplyCastStyle then pcall(ns.ApplyCastStyle, ns) end end,
                     desc = "Your cast bar: as the frame style has it, thin with small words, bold and tall with large words, or cut to Starcut's points even with Classic frames." }
 end
+-- (15.5, group H) the look's new choices: Starcut's corners, frosted glass, the game's own faces, bag slot skins, frame layouts
+do
+    local R = ns.settingRows
+    R.starcutEdge = { kind = "cycle", label = "Starcut corners", choices = ns.STARCUT_EDGES or { "THEME" }, default = "THEME",
+                      names = { THEME = "As the theme family", BEVEL = "Bevelled", ROUND = "Rounded", NOTCH = "Sharp notch" },
+                      apply = function() if ns.ApplyStarcutEdge then pcall(ns.ApplyStarcutEdge, ns) end end,
+                      desc = "How the corners of windows and tooltips are cut under Starcut. As the theme family: a small cut on Glass, a notch on Fantasy, a soft cut on Celestial. Or one for every theme: bevelled (a straight cut across), rounded, or a sharp square notch (small windows and tooltips are bevelled)." }
+    R.glassFrosting = { kind = "slider", label = "Frosted glass %", min = 0, max = 100, step = 10,
+                        apply = function() if ns.ApplyGlassFrosting then pcall(ns.ApplyGlassFrosting, ns) end end,
+                        desc = "Glass themes only. A milky veil across every pane, so the world behind looks hazy, as through frosted glass. The game cannot blur what lies behind a window; this is the nearest to it. 0 is as it comes." }
+    R.gameFace = { kind = "cycle", label = "The game's own face", choices = ns.GAME_FACES or { "AUTO" }, default = "AUTO",
+                   names = { AUTO = "As the game: Friz Quadrata, Morpheus headings", FRIZ = "Friz Quadrata", ARIAL = "Arial Narrow", MORPHEUS = "Morpheus", SKURRI = "Skurri" },
+                   apply = function() if ns.Retheme then pcall(ns.Retheme, ns) end end,
+                   desc = "With the lettering \"Game fonts\": one of the faces the game itself comes with, for all the add-on's words. In the game's own language only; Skurri for Western letters only." }
+    R.bagSkin = { kind = "cycle", label = "Bag slot skin", choices = ns.BAG_SKINS or { "AUTO" }, default = "AUTO",
+                  names = { AUTO = "As the frame style", GEM = "Gem", GLASS = "Glass", FANTASY = "Fantasy" },
+                  apply = function() if ns.ApplyBagSkin then pcall(ns.ApplyBagSkin, ns) end end,
+                  desc = "The slots of the add-on's bag and bank windows. As the frame style: Starcut's gems, or a plain square. Gem: cut like a gem even with Classic frames. Glass: a square with a line of light. Fantasy: a square with four studs. Changes after a fight if you are in one." }
+    R.frameLayout = { kind = "cycle", label = "Unit frame layout", choices = ns.FRAME_LAYOUT_KEYS or { "STANDARD" }, default = "STANDARD",
+                      names = { STANDARD = "Standard", COMPACT = "Compact", LARGE = "Large", BARS = "Bars only", HEALER = "Healer", CUSTOM = "Your own" },
+                      get = function() return ns.FrameLayoutNow and ns.FrameLayoutNow() or "STANDARD" end,
+                      set = function(v) if ns.ApplyFrameLayout then ns:ApplyFrameLayout(v) end end,
+                      apply = function() if ns.optUI and ns.optUI.RefreshAll then pcall(ns.optUI.RefreshAll) end end,
+                      desc = "Sizes and designs for every unit frame at once: Standard as it comes, Compact, Large, Bars only (no portraits) or Healer (your frames slim, party and raid frames big). /fgui framelayout back puts your frames as they were. Not during a fight." }
+end
 
 -- (14.0) bubbleFight's two saved settings: bubbleHideCombat (hidden) and bubbleCombatQuiet (others step back).
 function ns.BubbleFightNow(db)
@@ -399,13 +424,13 @@ ns.settingsCategories = {
     { id = "look", title = "Look and themes", desc = "Themes, accent, lettering, the game's windows and sounds.", sections = {
         { title = "Themes", simple = true, rows = { "lookPreset", "lightPreset", "themeBright", "themeForChar" }, blocks = { { host = "look", from = "Glass", to = "Your themes" } },
           first = { "lookPreset", "themeBright", "nightMode", "themeFonts", "themeForChar" }, fold = true },     -- (14.0: the rest under More...)
-        { title = "Accent and lettering", simple = true, rows = { "accentFrom", "sharedFont", "sharedBar", "fontFrames", "fontChat", "fontTips" }, blocks = { { host = "look", from = "Accent", to = "Lettering" } } },
+        { title = "Accent and lettering", simple = true, rows = { "accentFrom", "sharedFont", "sharedBar", "fontFrames", "fontChat", "fontTips", "gameFace" }, blocks = { { host = "look", from = "Accent", to = "Lettering" } } },
         { title = "Your own theme", blocks = { { host = "look", from = "Make your own theme" } } },
         { title = "Theme by place", blocks = { { host = "look", from = "Theme by place" } } },
         { title = "Theme rules", rows = { "themeRules", "themeNightFrom", "themeNightTo", "themeDayMood", "seasonalThemes", "yearSeasonThemes" }, blocks = { { host = "look", from = "Theme rules" } },
           first = { "themeRules", "seasonalThemes", "yearSeasonThemes", "themeOfWeek" } },     -- (14.0: everything that changes the theme by itself, together)
         { title = "Class colors", rows = { "emblemAnim", "themeClassColor" }, blocks = { { host = "look", from = "Class colors" } } },
-        { title = "Game windows" , rows = { "fades", "panelAlpha", "windowAlpha" } },
+        { title = "Game windows" , rows = { "fades", "panelAlpha", "windowAlpha", "glassFrosting" } },
         { title = "Sounds and notifications", rows = { "soundPack", "soundPackChannel", "coach" } },      -- (15.0: coach)
         { title = "Alerts", blocks = { { extra = "alerts" } } },                                 -- (14.0) your own alerts (AlertsPage.lua)
         { title = "Away and screenshots", rows = { "streamerMode" }, blocks = { { host = "combat", from = "AFK screen" } } },
@@ -422,11 +447,11 @@ ns.settingsCategories = {
         { title = "Help and problems", rows = { "accessCheck", "crashReports", "crashShow", "crashFreeCount", "memoryBudgetWarn" } },
     } },
     { id = "frames", title = "Frames and bars", desc = "Unit frames, raid frames, action bars and nameplates.", samples = true, sections = {
-        { title = "Your frames", simple = true, rows = { "ufW", "ufH", "smoothBars", "hitFlash", "idleFade", "castStyle" },
+        { title = "Your frames", simple = true, rows = { "frameLayout", "ufW", "ufH", "smoothBars", "hitFlash", "idleFade", "castStyle" },
           blocks = { { host = "look", from = "Frame style" }, { bars = "frames" }, { list = "auraHide" }, { list = "auraBlock" } } },
         { title = "Starcut", rows = STARCUT_ROWS, blocks = { { extra = "starcutPreview" } },
           first = { "starcutFramesOnly", "starcutPreset", "starcutMotion", "starcutQuality", "starcutWhen" }, fold = true,
-          rest = { "starcutStrength", "starcutGem", "starcutRim", "starcutCut", "starcutDiamond", "starcutZoom", "starcutOutline", "starcutIdleFade",
+          rest = { "starcutStrength", "starcutGem", "starcutRim", "starcutCut", "starcutDiamond", "starcutZoom", "starcutOutline", "starcutEdge", "starcutIdleFade",
                    "starcutPlayer", "starcutTarget", "starcutParty", "starcutRaid", "starcutPlates", "starcutWindowList" } },     -- (14.0: the rest under More...)
         { title = "Party, boss and arena", rows = { "partyW", "partyH" } },
         { title = "Raid frames", rows = { "raidSort" }, blocks = { { bars = "Raid frames" }, { host = "combat", from = "Click casting" } } },
@@ -446,7 +471,7 @@ ns.settingsCategories = {
         { title = "Raid tools" }, { title = "Bosses" }, { title = "Loot" }, { title = "Dungeons and runs" }, { title = "Queues and battlegrounds" },
     } },
     { id = "items", title = "Bags and items", desc = "Bags, bank, gear, tooltips, vendors, mail and gold.", sections = {
-        { title = "Bags and bank", rows = { "bagSortBy" } },          -- (14.5)
+        { title = "Bags and bank", rows = { "bagSortBy", "bagSkin" } },          -- (14.5)
         { title = "Bag sections", blocks = { { rule = "bagRules" } } },
         { title = "Gear and upgrades", blocks = { { rule = "talents" } } },
         { title = "Item tooltips", rows = { "tooltipCursor" } },
@@ -492,14 +517,14 @@ end
 local PLACE = {
     ["Look and themes › Game windows"] = { "windows", "spellbook", "characterWindow", "moveWindows", "toolWindowsTheme", "rounded", "themeChrome", "modalTint", "barTexture", "combatTextFont", "snapPanels" },
     ["Accessibility › Seeing"] = { "cursorRing", "colorblindAccent", "readingRuler", "dyslexiaSpacing", "questSteps" },     -- (15.0)
-    ["Look and themes › Themes"] = { "nightMode", "themeFonts", "themeNumbers", "glassFrost", "themeMotion", "themeDetails", "headerLift", "secondAccent", "themeQuality", "glassWorldTint", "headingCaps", "weatherSky", "dayLight", "themeHoverLive", "borderShimmer" },      -- (14.0)
+    ["Look and themes › Themes"] = { "nightMode", "themeFonts", "themeNumbers", "glassFrost", "themeMotion", "themeDetails", "headerLift", "secondAccent", "themeQuality", "glassWorldTint", "headingCaps", "weatherSky", "dayLight", "themeHoverLive", "borderShimmer", "seasonDecor" },      -- (14.0)
     ["Look and themes › Theme rules"] = { "themeOfWeek", "themeRaidLock", "zoneThemes" },                                                                                           -- (14.0)
     ["Accessibility › Hearing"] = { "captions", "captionsMore", "combatCues", "bossNoteSpeak" },     -- (15.0: and more captions, combat sounds, boss notes aloud)
     ["Accessibility › Focus and calm"] = { "quietErrors" },
     ["Look and themes › Sounds and notifications"] = { "toasts", "versionNotice", "questSounds", "loginSplash", "loginLine", "dailyTip" },
     ["Look and themes › Away and screenshots"] = { "afkScreen", "levelShot", "bossShot", "showcaseFrame" },
     ["Frames and bars › Your frames"] = { "unitFrames", "ufFocusTarget", "ufThemeBars", "ufForecast", "ufLowHealth", "playerCast", "xpBar", "mirrorBars", "auraBars", "auraFilter", "classBar", "classResource", "consumeBar", "castLatency" },
-    ["Frames and bars › Starcut"] = { "starcutFramesOnly", "starcutMotion", "starcutCalmFights", "starcutControls", "starcutAuras", "starcutGems", "starcutFacetLight", "starcutOrnaments", "starcutGlowAccent", "starcutRaceArt", "starcutBadges", "starcutThreatRing", "starcutGemsMore", "plateHealthPlate", "starcutContrast", "plateThreatClear" },
+    ["Frames and bars › Starcut"] = { "starcutFramesOnly", "starcutMotion", "starcutCalmFights", "starcutControls", "starcutAuras", "starcutGems", "starcutFacetLight", "starcutOrnaments", "starcutGlowAccent", "starcutRaceArt", "starcutBadges", "starcutThreatRing", "starcutGemsMore", "plateHealthPlate", "starcutContrast", "plateThreatClear", "starcutSpellsTalents" },
     ["Frames and bars › Party, boss and arena"] = { "ufParty", "ufBoss", "ufArena", "frameBadges", "ufBossCompact" },
     ["Frames and bars › Raid frames"] = { "raidFrames", "buffCoverage", "raidHealerMode", "healAssign", "raidSizeLayouts15" },
     ["Frames and bars › Numbers on frames"] = { "powerText", "healthNumbers", "powerNumbers", "xpNumbers", "plateHealth" },

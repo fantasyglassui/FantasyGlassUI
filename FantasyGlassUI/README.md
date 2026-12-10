@@ -154,6 +154,10 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui streamer` | Streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo) |
 | `/fgui windowtheme bags <theme>` | The bag window (or `quests`: the quest log) in another theme of your family; `off`: your theme again |
 | `/fgui bubblemute <name>`, `/fgui heard` | Hide one player's chat bubbles (chat stays); the last 20 lines said nearby |
+| `/fgui themegallery [add <code>]` | The theme gallery: contest winners, the website's gallery and themes shared with you, each on a card to use in one click; `add`: keep a code a friend posted |
+| `/fgui framesonly` | Everything but the unit, party and raid frames fades out (also on a key); again to bring it all back |
+| `/fgui framelayout [standard \| compact \| large \| bars \| healer \| back]` | A layout for every unit frame at once: sizes, portraits, power bars and text; `back` puts your frames as they were |
+| `/fgui cbthemes [redgreen \| blueyellow \| none]` | The themes of your family that stay readable for that color vision (yours, as it comes), one click to wear |
 | `/fgui want [less \| more \| calm \| light \| back]` | Settings by goal: less clutter, more information, a calmer screen or lighter on a slow computer, one click each; `back` puts them as they were |
 | `/fgui chartype [main \| alt \| bank \| off]` | This character's kind: every alt shares one profile, every bank character another (fight panels off, bag, mail and auction helpers on) |
 | `/fgui importbars [bartender \| dominos \| elvui \| shadowed]` | Place your bars and frames where that add-on had them, while it is still loaded; then switch it off and `/reload` |

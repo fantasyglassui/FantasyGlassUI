@@ -432,6 +432,13 @@ function ns:ExportTheme()
              desc = def.desc, author = def.author, tags = def.tags, rev = def.rev, text = def.text }, out, 0)
     return THEME_HEADER .. table.concat(out)
 end
+-- (15.5, idea 141) the share code of a theme's definition (the theme gallery's shared shelf)
+function ns.ThemeCode(def)
+    if type(def) ~= "table" then return nil end
+    local out = {}
+    Encode({ name = def.name, panel = def.panel, rim = def.rim, accent = def.accent, style = def.style, author = def.author }, out, 0)
+    return THEME_HEADER .. table.concat(out)
+end
 function ns:ImportTheme(text)
     if (ns.nextRuntime and not ns.nextRuntime.readable(text)) or type(text) ~= "string" or #text>2097152 then return false, "Nothing to import." end
     text = strtrim(text)

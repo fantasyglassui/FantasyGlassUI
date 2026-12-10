@@ -329,11 +329,17 @@ function ns:IconEdge(btn)
     if type(rim) ~= "table" or not rim.CreateTexture then return end
     -- (15.0, idea 134) the action bar skin may choose another family's edge: each family's edge is made once and
     -- shown only while it is the one chosen
-    local style = ns.ButtonEdgeStyle and ns.ButtonEdgeStyle() or ns.style
+    -- (15.5, idea 150) a bag slot asks its own skin (suiEdgeStyle: ns.BagEdgeStyle, "NONE" for no edge)
+    local function StyleNow()
+        local own = rawget(btn, "suiEdgeStyle")
+        if type(own) == "function" then return own() end
+        return ns.ButtonEdgeStyle and ns.ButtonEdgeStyle() or ns.style
+    end
+    local style = StyleNow()
     local all = rawget(btn, "suiIconEdges") or {}
     btn.suiIconEdges = all
     if all[style] then btn.suiIconEdge = all[style]; return all[style] end
-    local function Mine() return (ns.ButtonEdgeStyle and ns.ButtonEdgeStyle() or ns.style) == style end
+    local function Mine() return StyleNow() == style end
     local made = {}
     if style == "FANTASY" then
         for _, p in ipairs({ "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
