@@ -201,12 +201,14 @@ Goals14Lockouts.lua
 Endgame15Prep.lua
 Endgame15Runs.lua
 Goals14Class.lua
+CombatSecF155.lua
 Belongings15.lua
 CollectPlanner.lua
 ProfTrade15.lua
 Briefing.lua
 SelfTest.lua
 SettingsHelp15.lua
+AccessHelp155.lua
 
 NextRuntime.lua
 IntegrationData.lua

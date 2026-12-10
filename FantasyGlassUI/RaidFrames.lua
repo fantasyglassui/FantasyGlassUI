@@ -78,6 +78,7 @@ local function UpdateHealth(b)
         if UnitIsDeadOrGhost(u) then return ns.DeadWord() end
     end)
     b.status:SetText((ok and state) or "")
+    if rawget(b, "lowTint") and ns.ufUpdateLowHealth then pcall(ns.ufUpdateLowHealth, b) end     -- (15.5) raidLowHealth
 end
 
 -- Heals on their way: a paler bar that begins exactly where the health fill ends. Both bars use the
@@ -379,6 +380,13 @@ function ns.RaidStyle(b)
     b.scKind, b.health.scKind, b.power.scKind = "raid", "raid", "raid"   -- (14.0: and with the raid frames' own Starcut switch)
     ns:StarcutStyleBar(b.health, false)
     ns:StarcutStyleBar(b.power, false)
+    if ns.db.raidLowHealth then                              -- (15.5, idea 108) the red wash of a health bar running low, as on party frames
+        local t = b.health:CreateTexture(nil, "ARTWORK", nil, 3)
+        t:SetAllPoints(); t:SetTexture(ns.FLAT); t:Hide()
+        b.lowTint = t
+        b.health.scAlso = rawget(b.health, "scAlso") or {}
+        table.insert(b.health.scAlso, t)
+    end
 
     local layer = CreateFrame("Frame", nil, b)
     layer:SetAllPoints()

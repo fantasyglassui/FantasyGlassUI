@@ -14,7 +14,7 @@ local function Fighting() return ns.Yes(InCombatLockdown and InCombatLockdown())
 --   152 frames only                 /fgui framesonly or its key: everything but the frames fades out, until again
 --   154 unit frame layouts          /fgui framelayout: sizes and designs together, with one step back
 --   156 seasonal decorations        a holiday's charm on your frames and the minimap (seasonDecor, off)
---   157 color-blind themes          /fgui cbthemes: the themes that stay readable for each kind of color vision
+--   157 color-blind themes          /fgui cbthemes: the themes that pass /fgui colorcheck for your color vision
 -- Nothing here moves, shows or hides a protected frame; what would wait for the end of a fight says so.
 ------------------------------------------------------------------------------------------
 
@@ -653,73 +653,32 @@ do
 end
 
 ------------------------------------------------------------------------------------------
--- 157: color-blind themes. Each theme's colors seen as each common kind of color vision sees them (protanopia and
--- deuteranopia, the red-green kinds; tritanopia, blue-yellow; and no color at all), by the Machado, Oliveira and
--- Fernandes (2009) model at full strength. A theme passes for a kind when, seen that way, its accent still stands out
--- from the panel (3:1), its words still read (4.5:1), and its accent and rim still look apart. /fgui cbthemes lists
--- the themes of your family that pass for your color vision (the Accessibility page's choice), one click to wear.
+-- 157: color-blind themes. The color vision check of every theme (/fgui colorcheck, AccessHelp155.lua: the theme as
+-- red-weak, green-weak and blue-weak eyes see it, by the Machado, Oliveira and Fernandes model) turned the other way
+-- round: /fgui cbthemes lists the themes of your family that pass it for your own color vision (the Accessibility
+-- page's choice: red-green needs both red-weak and green-weak, blue-yellow blue-weak), one click to wear. With no
+-- color at all, a theme passes when its accent stands out from the panel by brightness alone (3:1) and its words
+-- read (4.5:1).
 ------------------------------------------------------------------------------------------
-local CVD = {
-    protan = { { 0.152286, 1.052583, -0.204868 }, { 0.114503, 0.786281, 0.099216 }, { -0.003882, -0.048116, 1.051998 } },
-    deutan = { { 0.367322, 0.860646, -0.227968 }, { 0.280085, 0.672501, 0.047413 }, { -0.011820, 0.042940, 0.968881 } },
-    tritan = { { 1.255528, -0.076749, -0.178779 }, { -0.078411, 0.930809, 0.147602 }, { 0.004733, 0.691367, 0.303900 } },
-}
-ns.SIGHT_KINDS = { redgreen = { "protan", "deutan" }, blueyellow = { "tritan" }, none = { "mono" } }
+ns.SIGHT_KINDS = { redgreen = { "protan", "deutan" }, blueyellow = { "tritan" }, none = {} }
 local function Lin(c) return c <= 0.04045 and c / 12.92 or ((c + 0.055) / 1.055) ^ 2.4 end
-local function Gam(c) c = math.max(0, math.min(1, c)); return c <= 0.0031308 and c * 12.92 or 1.055 * c ^ (1 / 2.4) - 0.055 end
--- A color (0-1 sRGB) as `kind` sees it ("protan", "deutan", "tritan" or "mono").
-function ns.SightSimulate(c, kind)
-    local r, g, b = Lin(c[1] or 0), Lin(c[2] or 0), Lin(c[3] or 0)
-    if kind == "mono" then
-        local y = 0.2126 * r + 0.7152 * g + 0.0722 * b
-        return { Gam(y), Gam(y), Gam(y) }
-    end
-    local m = CVD[kind]
-    if not m then return { c[1] or 0, c[2] or 0, c[3] or 0 } end
-    return { Gam(m[1][1] * r + m[1][2] * g + m[1][3] * b), Gam(m[2][1] * r + m[2][2] * g + m[2][3] * b), Gam(m[3][1] * r + m[3][2] * g + m[3][3] * b) }
-end
-local function Lum(c) return 0.2126 * Lin(c[1]) + 0.7152 * Lin(c[2]) + 0.0722 * Lin(c[3]) end
 function ns.SightContrast(a, b)
-    local x, y = Lum(a), Lum(b)
+    local function L(c) return 0.2126 * Lin(c[1] or 0) + 0.7152 * Lin(c[2] or 0) + 0.0722 * Lin(c[3] or 0) end
+    local x, y = L(a), L(b)
     if x < y then x, y = y, x end
     return (x + 0.05) / (y + 0.05)
 end
-local function Lab(c)
-    local r, g, b = Lin(c[1]), Lin(c[2]), Lin(c[3])
-    local X = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047
-    local Y = 0.2126 * r + 0.7152 * g + 0.0722 * b
-    local Z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883
-    local function f(t) return t > 0.008856 and t ^ (1 / 3) or (7.787 * t + 16 / 116) end
-    return 116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z))
-end
-function ns.SightDistance(a, b)
-    local l1, a1, b1 = Lab(a)
-    local l2, a2, b2 = Lab(b)
-    return math.sqrt((l1 - l2) ^ 2 + (a1 - a2) ^ 2 + (b1 - b2) ^ 2)
-end
-ns.SIGHT_LIMITS = { accent = 3, text = 4.5, apart = 12 }
--- Does a theme's set of colors { bg, text, border, accent } hold for one kind? true, or false and what fails.
-function ns.SightHolds(cols, kind)
-    local bg, tx, rim, ac = ns.SightSimulate(cols.bg, kind), ns.SightSimulate(cols.text, kind), ns.SightSimulate(cols.border, kind), ns.SightSimulate(cols.accent, kind)
-    if ns.SightContrast(ac, bg) < ns.SIGHT_LIMITS.accent then return false, "accent" end
-    if ns.SightContrast(tx, bg) < ns.SIGHT_LIMITS.text then return false, "text" end
-    if ns.SightDistance(ac, rim) < ns.SIGHT_LIMITS.apart then return false, "apart" end
-    return true
-end
--- A built-in theme's colors, or nil (one whose accent depends on you: your class, your own color).
-function ns.ThemeSightColors(key)
-    local t = ns.themes and ns.themes[key]
-    if type(t) ~= "table" or t.custom or type(t.bg) ~= "table" or type(t.border) ~= "table" then return nil end
-    local ac = type(t.accent) == "string" and ns.accents and ns.accents[t.accent]
-    if type(ac) ~= "table" then return nil end
-    return { bg = t.bg, text = type(t.text) == "table" and t.text or { 0.93, 0.95, 0.98 }, border = t.border, accent = ac }
-end
--- For color vision `vision` ("redgreen", "blueyellow" or "none"): true when the theme holds for every kind it covers.
-function ns.ThemeSightOK(key, vision)
-    local cols = ns.ThemeSightColors(key)
-    if not cols then return nil end
+-- true when theme `key` passes for color vision `vision` ("redgreen", "blueyellow" or "none"); nil when it cannot be checked.
+function ns.ThemeSightOK(key, vision, colors)
+    colors = colors or (ns.themes and ns.themes[key] and ns.ThemeColors and ns:ThemeColors(key))
+    if type(colors) ~= "table" or type(colors.bg) ~= "table" or type(colors.accent) ~= "table" or type(colors.text) ~= "table" then return nil end
+    if vision == "none" then
+        return ns.SightContrast(colors.accent, colors.bg) >= 3 and ns.SightContrast(colors.text, colors.bg) >= 4.5
+    end
+    local check = ns.ThemeVisionCheck and ns.ThemeVisionCheck(colors)
+    if type(check) ~= "table" then return nil end
     for _, kind in ipairs(ns.SIGHT_KINDS[vision or "redgreen"] or ns.SIGHT_KINDS.redgreen) do
-        if not ns.SightHolds(cols, kind) then return false end
+        if not (check[kind] and check[kind].ok) then return false end
     end
     return true
 end
@@ -727,11 +686,11 @@ function ns.SightSafeThemes(vision, family)
     local out = {}
     for _, key in ipairs(ns.themeOrder or {}) do
         local t = ns.themes[key]
-        if t and not t.season and (not family or (t.style or "FANTASY") == family) and ns.ThemeSightOK(key, vision) then out[#out + 1] = key end
+        if t and not t.season and not t.custom and (not family or (t.style or "FANTASY") == family) and ns.ThemeSightOK(key, vision) then out[#out + 1] = key end
     end
     return out
 end
-local VISION_WORD = { redgreen = "red-green (protanopia and deuteranopia)", blueyellow = "blue-yellow (tritanopia)", none = "no color (shapes and brightness)" }
+local VISION_WORD = { redgreen = "red-green (red-weak and green-weak)", blueyellow = "blue-yellow (blue-weak)", none = "no color (shapes and brightness)" }
 function ns:ColorBlindThemesCommand(text)
     local word = type(text) == "string" and text:lower():match("^%s*(%a+)") or nil
     local vision = (word and ns.SIGHT_KINDS[word]) and word or (ns.ColorVision and ns:ColorVision()) or "redgreen"
@@ -739,13 +698,13 @@ function ns:ColorBlindThemesCommand(text)
     local keys = ns.SightSafeThemes(vision, family)
     local lines = { { left = format(ns:Tr("Checked for %s color vision."), ns:Tr(VISION_WORD[vision] or vision)), tone = "dim", wrap = true } }
     for _, key in ipairs(keys) do
-        local t = ns.themes[key]
+        local c = ns:ThemeColors(key)
         local on = key == ns.db.theme
-        lines[#lines + 1] = { left = Swatch(t.bg, 12) .. Swatch(t.border, 12) .. Swatch(ns.accents[t.accent], 12) .. "  " .. ns:ThemeName(key, "short"),
+        lines[#lines + 1] = { left = Swatch(c.bg, 12) .. Swatch(c.border, 12) .. Swatch(c.accent, 12) .. "  " .. ns:ThemeName(key, "short"),
                               right = on and ns:Tr("worn now") or "", action = not on or nil,
                               click = function() if Fighting() then ns:Print("Not during a fight.") return end; ns:UseTheme(key); ns:ColorBlindThemesCommand(vision) end }
     end
-    local note = format(ns:Tr("%d themes of your family stay readable. Also: /fgui cbthemes redgreen, blueyellow or none."), #keys)
+    local note = format(ns:Tr("%d themes of your family stay readable. Also: /fgui cbthemes redgreen, blueyellow or none; every theme: /fgui colorcheck."), #keys)
     return ns:ShowList("ColorBlindThemes", "Color-blind themes", lines, note, 420, 440), keys
 end
 

@@ -9,7 +9,6 @@
  "worn now": {},
  "Back to the frames before": {},
  "Checked for %s color vision.": {},
- "%d themes of your family stay readable. Also: /fgui cbthemes redgreen, blueyellow or none.": {},
  "Not during a fight.": {},
  "%s is on, and kept with your own themes.": {},
  "That isn't a theme code, or the gallery has it already.": {},
@@ -30,8 +29,6 @@
  "From the theme gallery": {},
  "Shared with you": {},
  "Color-blind themes": {},
- "red-green (protanopia and deuteranopia)": {},
- "blue-yellow (tritanopia)": {},
  "no color (shapes and brightness)": {},
  "Standard": {},
  "How the add-on comes: portraits, a power bar, medium text.": {},
@@ -82,5 +79,8 @@
  "Old stone under moss, spring green.": {},
  "A cold night sky with a green glow.": {},
  "Dusk red with a low orange sun.": {},
- "Celestial": {}
+ "Celestial": {},
+ "red-green (red-weak and green-weak)": {},
+ "blue-yellow (blue-weak)": {},
+ "%d themes of your family stay readable. Also: /fgui cbthemes redgreen, blueyellow or none; every theme: /fgui colorcheck.": {}
 }

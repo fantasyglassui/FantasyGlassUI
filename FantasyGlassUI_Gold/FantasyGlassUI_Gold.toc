@@ -21,3 +21,4 @@ GoldCraftQueue.lua
 GoldProfPlan.lua
 GoldBagSpace.lua
 GoldTrade15.lua
+GoldDesk155.lua

@@ -157,7 +157,20 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui themegallery [add <code>]` | The theme gallery: contest winners, the website's gallery and themes shared with you, each on a card to use in one click; `add`: keep a code a friend posted |
 | `/fgui framesonly` | Everything but the unit, party and raid frames fades out (also on a key); again to bring it all back |
 | `/fgui framelayout [standard \| compact \| large \| bars \| healer \| back]` | A layout for every unit frame at once: sizes, portraits, power bars and text; `back` puts your frames as they were |
-| `/fgui cbthemes [redgreen \| blueyellow \| none]` | The themes of your family that stay readable for that color vision (yours, as it comes), one click to wear |
+| `/fgui cbthemes [redgreen \| blueyellow \| none]` | The themes of your family that pass `/fgui colorcheck` for that color vision (yours, as it comes), one click to wear |
+| `/fgui glossary [word]` | The game's words in plain language |
+| `/fgui tutorial [reset \| stop]` | Tutorial quests for the main tools, each ticked off when you do it |
+| `/fgui changes [area]` | Every change sorted by area: route, dungeons, gold, bags, fights, groups, look, accessibility, fixes |
+| `/fgui troubleshoot` | Common problems and what to do about each |
+| `/fgui colorcheck` | Every theme checked for red-green and blue-yellow color vision |
+| `/fgui want [less \| more \| calm \| light \| simple \| back]` | Settings by goal: less clutter, more information, a calmer screen, lighter on a slow computer or simple mode (a small set of features for a new or younger player), one click each; `back` puts them as they were |
+| `/fgui profdash` | Every profession on every character: skill, recipes, what to learn now and crafts ready |
+| `/fgui skillcolors [profession]` | Where each recipe you know turns yellow, green and grey |
+| `/fgui matsource <item>` | Where a material dropped, was gathered or fished, and who sells it, from your own records |
+| `/fgui posttime` | The hours your auction posts sold fastest, from your own posts and sales |
+| `/fgui gatherruns` | Each gathering run: nodes, items, their worth and worth an hour |
+| `/fgui bankalt [name]` | What to mail to your bank character and what to keep; you do the mailing |
+| `/fgui profquests` | Quests that ask for one of your professions, from Questie |
 | `/fgui want [less \| more \| calm \| light \| back]` | Settings by goal: less clutter, more information, a calmer screen or lighter on a slow computer, one click each; `back` puts them as they were |
 | `/fgui chartype [main \| alt \| bank \| off]` | This character's kind: every alt shares one profile, every bank character another (fight panels off, bag, mail and auction helpers on) |
 | `/fgui importbars [bartender \| dominos \| elvui \| shadowed]` | Place your bars and frames where that add-on had them, while it is still loaded; then switch it off and `/reload` |
@@ -226,6 +239,11 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui cdgroup <ability> <group>` | Put a tracked cooldown in a group: defensive, offensive or utility (no group: guessed from its description) |
 | `/fgui fights` | Your last ten fights: your damage and healing by ability, and your interrupts landed and missed |
 | `/fgui classtips [class]` | Short tips for your class at your level, written for this game (a class name: that class) |
+| `/fgui death export` | The death recap as plain text, to copy and paste to your group yourself |
+| `/fgui dummy [seconds]` | Time a dummy run (60 seconds if none): a bell when to stop, then your damage a second over that time (`list`: past runs; `stop`; `clear`) |
+| `/fgui castwatch [spell = note]` | Enemy spells worth interrupting, with your note, for Cast watch (alone: the list; `remove <spell>` takes one off) |
+| `/fgui talentplan [level note]` | Your own talent notes per level, said in chat as you reach that level (alone: the plan; the level alone takes it off; `clear`) |
+| `/fgui classguide [class]` | A page for your class written for WoW: Forever: what it does, its main abilities, class quests on your way and tips |
 | `/fgui wipe` | What went wrong in the last wipe, from what your own frames saw: who fell first and when, many at once, who was still standing, what killed you |
 | `/fgui kicks <name> <name> ...` | The order your group takes turns interrupting (empty: everyone, A to Z) |
 | `/fgui testgroup` | Group practice: made-up group mates, to see group cooldowns, the interrupt rotation and buff coverage alone |
