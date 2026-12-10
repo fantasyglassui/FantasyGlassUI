@@ -154,7 +154,12 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui streamer` | Streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo) |
 | `/fgui windowtheme bags <theme>` | The bag window (or `quests`: the quest log) in another theme of your family; `off`: your theme again |
 | `/fgui bubblemute <name>`, `/fgui heard` | Hide one player's chat bubbles (chat stays); the last 20 lines said nearby |
-| `/fgui want [less \| more \| calm \| light \| back]` | Settings by goal: less clutter, more information, a calmer screen or lighter on a slow computer, one click each; `back` puts them as they were |
+| `/fgui glossary [word]` | The game's words in plain language |
+| `/fgui tutorial [reset \| stop]` | Tutorial quests for the main tools, each ticked off when you do it |
+| `/fgui changes [area]` | Every change sorted by area: route, dungeons, gold, bags, fights, groups, look, accessibility, fixes |
+| `/fgui troubleshoot` | Common problems and what to do about each |
+| `/fgui colorcheck` | Every theme checked for red-green and blue-yellow color vision |
+| `/fgui want [less \| more \| calm \| light \| simple \| back]` | Settings by goal: less clutter, more information, a calmer screen, lighter on a slow computer or simple mode (a small set of features for a new or younger player), one click each; `back` puts them as they were |
 | `/fgui chartype [main \| alt \| bank \| off]` | This character's kind: every alt shares one profile, every bank character another (fight panels off, bag, mail and auction helpers on) |
 | `/fgui importbars [bartender \| dominos \| elvui \| shadowed]` | Place your bars and frames where that add-on had them, while it is still loaded; then switch it off and `/reload` |
 | `/fgui dailytip [on \| off]` | A tip now; `on` or `off`: the tip at login, once a day |

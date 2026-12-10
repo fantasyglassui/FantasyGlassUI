@@ -486,6 +486,10 @@ ns.defaults = {
     bigHitAreas      = false,       -- (14.5) the add-on's small buttons take a click from a little way round them
     holdConfirm      = false,       -- (14.5) hold a "click to confirm" button down a second instead of clicking twice
     speakVoice       = "",          -- (14.5) the name of the game's reading voice to use ("": its first)
+    speakRate        = 0,           -- (15.5) how fast the reading voice speaks, -10 to 10 (0: as the game has it)
+    speakVolume      = 100,         -- (15.5) how loud the reading voice is, 0 to 100
+    guideVoice       = false,       -- (15.5) each new guide step said aloud, for any guide
+    guideCues        = false,       -- (15.5) sounds for the guide: a step done, the step changed, the wrong way
     autoCompact      = true,        -- (14.5) a full character history has its oldest week summarized by week, not dropped
     startupBudget    = 0,           -- (15.0) ms: a feature that took longer to start waits until after the loading screen (0, as it comes: none wait; the owner turns it on after a live check)
     combatFocus      = false,       -- dim the quest tracker and info bar during a fight
@@ -3881,6 +3885,12 @@ ns.helpLines = {
     { "/fgui talentplan [level note, or clear]", "your talent notes per level, said as you reach it (alone: the plan)" },     -- (15.5)
     { "/fgui classguide [class]", "a page for your class: what it does, main abilities, class quests and tips" },     -- (15.5)
     { "/fgui want [less, more, calm, light or back]", "settings by goal: less clutter, more information, a calmer screen, lighter on a slow computer" },
+    { "/fgui glossary [word]", "the game's words in plain language" },     -- (15.5)
+    { "/fgui tutorial [reset|stop]", "tutorial quests for the main tools, each ticked off when you do it" },     -- (15.5)
+    { "/fgui changes [area]", "every change sorted by area: route, dungeons, gold, bags, fights, groups, look, accessibility, fixes" },     -- (15.5)
+    { "/fgui troubleshoot", "common problems and what to do about each" },     -- (15.5)
+    { "/fgui colorcheck", "every theme checked for red-green and blue-yellow color vision" },     -- (15.5)
+    { "/fgui want [less, more, calm, light, simple or back]", "settings by goal: less clutter, more information, a calmer screen, lighter on a slow computer, simple mode" },     -- (15.5: simple)
     { "/fgui chartype [main, alt, bank or off]", "this character's kind: each kind shares one profile" },
     { "/fgui importbars [bartender, dominos, elvui or shadowed]", "place your bars and frames where that add-on had them (while it is still loaded)" },
     { "/fgui dailytip [on or off]", "a tip now; on or off: the tip at login" },
@@ -4133,6 +4143,11 @@ ns.toolCommands = {
     castwatch = function(t) if ns.CastWatchCommand then ns:CastWatchCommand(t) end end,       -- (15.5)
     talentplan = function(t) if ns.TalentPlanCommand then ns:TalentPlanCommand(t) end end,    -- (15.5)
     classguide = function(t) if ns.ShowClassGuide then ns:ShowClassGuide(t) end end,          -- (15.5)
+    glossary = function(t) ns:ShowGlossary(t) end,                   -- (15.5) AccessHelp155.lua
+    tutorial = function(t) ns:TutorialCommand(t) end,                -- (15.5)
+    changes = function(t) ns:ShowChangesByArea(t) end,               -- (15.5)
+    troubleshoot = function() ns:ShowTroubleshoot() end,             -- (15.5)
+    colorcheck = function() ns:ShowColorCheck() end,                 -- (15.5)
     want = function(t) ns:WantCommand(t) end,                       -- (15.0) SettingsHelp15.lua: settings by goal
     chartype = function(t) ns:CharTypeCommand(t) end,               -- (15.0) a profile for main, alt or bank characters
     importbars = function(t) ns:ImportBarsCommand(t) end,           -- (15.0) layouts from Bartender4, Dominos, ElvUI, Shadowed Unit Frames

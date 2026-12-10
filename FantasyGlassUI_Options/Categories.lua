@@ -193,6 +193,16 @@ ns.settingRows = {
     speakVoice    = { kind = "button", label = "Next reading voice", run = function() ns:NextVoice() end,
                       detail = function() local v = ns.PickVoice(ns.TtsVoices(), ns.db.speakVoice); return v and (ns:Tr("Now:") .. " " .. v.name) or nil end,
                       desc = "Where the game has more than one text-to-speech voice, each click takes the next and says a line in it. Reading aloud, spoken alerts and directions use it." },
+    speakRate     = { kind = "slider", label = "Reading voice speed", min = -10, max = 10, step = 1, default = 0,      -- (15.5, idea 163)
+                      desc = "How fast the game's text-to-speech voice reads, for everything the add-on says: reading aloud, spoken alerts, directions and the guide. 0 is as the game has it; -10 slowest, 10 fastest." },
+    speakVolume   = { kind = "slider", label = "Reading voice volume %", min = 0, max = 100, step = 5, default = 100,     -- (15.5, idea 163)
+                      desc = "How loud the reading voice is, for everything the add-on says." },
+    speakTry      = { kind = "button", label = "Try the voice", run = function() if not ns:Speak(ns:Tr("Fantasy Glass UI is speaking.")) then ns:Print("Nothing was said: %s", ns:Tr(ns.speakState or "spoken alerts are not available")) end end,     -- (15.5)
+                      desc = "Says a line with the voice, speed and volume chosen here. The game's own text to speech must be on (Options, Accessibility, Text to Speech)." },
+    colorCheckThemes = { kind = "button", label = "Check every theme for color vision", run = function() ns:ShowColorCheck() end,     -- (15.5, idea 179)
+                      desc = "Every theme as red-weak, green-weak and blue-weak eyes see it: whether its accent still stands out from the panel and its words still read. Click a theme there to put it on." },
+    simpleMode    = { kind = "button", label = "Simple mode", run = function() ns:WantCommand("simple") end,     -- (15.5, idea 169)
+                      desc = "A small set of features for a new or younger player: the guide, the quest helpers and clear frames stay; meters, timers, gold tools and extra notices go. /fgui want back puts them all as they were." },
     calmScreen    = { kind = "button", label = "Calm screen", run = function() ns:CalmScreen() end,
                       desc = "Every animation and glow off in one click: reduce motion, safe flashing, a still sky, still emblems, no glints, frost or Starcut motion, no popping chat bubbles. Click again to put back what you had." },
     screenReader  = { kind = "check", label = "Screen reader mode",      -- (15.0)
@@ -416,11 +426,11 @@ ns.settingsCategories = {
         { title = "Away and screenshots", rows = { "streamerMode" }, blocks = { { host = "combat", from = "AFK screen" } } },
     } },
     { id = "access", title = "Accessibility", desc = "Seeing, hearing, flashing, calm, reading aloud and the keyboard.", new = true, sections = {
-        { title = "Seeing", simple = true, new = true, rows = { "highContrast", "largerText", "largerTextSize", "contrastArrow", "colorblind", "colorVision", "colorVisionShow", "readableFont", "textOutline", "textBands", "targetOutline", "uiScale" },
+        { title = "Seeing", simple = true, new = true, rows = { "highContrast", "largerText", "largerTextSize", "contrastArrow", "colorblind", "colorVision", "colorVisionShow", "colorCheckThemes", "readableFont", "textOutline", "textBands", "targetOutline", "uiScale" },
           blocks = { { host = "look", from = "Contrast and text size" } } },
-        { title = "Hearing", simple = true, new = true, rows = { "spokenAlerts", "speakDirections", "speakVoice", "combatCuesHear" } },
+        { title = "Hearing", simple = true, new = true, rows = { "spokenAlerts", "speakDirections", "speakVoice", "speakRate", "speakVolume", "speakTry", "combatCuesHear" } },     -- (15.5: speed, volume, try)
         { title = "Flashing and motion", simple = true, new = true, rows = { "motionPreset", "calmScreen", "reduceMotion", "stillSky", "safeFlash" } },
-        { title = "Focus and calm", new = true, rows = { "calmMode", "tooltipDelay", "tooltipLinger" } },
+        { title = "Focus and calm", new = true, rows = { "calmMode", "simpleMode", "tooltipDelay", "tooltipLinger" } },     -- (15.5: simpleMode)
         { title = "Reading aloud", simple = true, new = true, rows = { "screenReader", "readDialog", "readHover", "readNow" } },      -- (15.0: screenReader)
         { title = "Hands and keys", new = true, rows = { "bigControls", "bigHitAreas", "holdConfirm", "keyNav", "keyNavSay", "windowKeys", "windowKeysSay", "keysLeft", "keysNumpad", "keysBack" } },
         { title = "Share", new = true, rows = { "accessCopy", "accessPaste" } },
@@ -499,7 +509,7 @@ local PLACE = {
     ["Accessibility › Seeing"] = { "cursorRing", "colorblindAccent", "readingRuler", "dyslexiaSpacing", "questSteps" },     -- (15.0)
     ["Look and themes › Themes"] = { "nightMode", "themeFonts", "themeNumbers", "glassFrost", "themeMotion", "themeDetails", "headerLift", "secondAccent", "themeQuality", "glassWorldTint", "headingCaps", "weatherSky", "dayLight", "themeHoverLive", "borderShimmer" },      -- (14.0)
     ["Look and themes › Theme rules"] = { "themeOfWeek", "themeRaidLock", "zoneThemes" },                                                                                           -- (14.0)
-    ["Accessibility › Hearing"] = { "captions", "captionsMore", "combatCues", "bossNoteSpeak" },     -- (15.0: and more captions, combat sounds, boss notes aloud)
+    ["Accessibility › Hearing"] = { "captions", "captionsMore", "combatCues", "bossNoteSpeak", "guideVoice", "guideCues" },     -- (15.5: the guide said aloud, and its sounds)     -- (15.0: and more captions, combat sounds, boss notes aloud)
     ["Accessibility › Focus and calm"] = { "quietErrors" },
     ["Look and themes › Sounds and notifications"] = { "toasts", "versionNotice", "questSounds", "loginSplash", "loginLine", "dailyTip" },
     ["Look and themes › Away and screenshots"] = { "afkScreen", "levelShot", "bossShot", "showcaseFrame" },
