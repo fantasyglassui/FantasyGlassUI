@@ -87,6 +87,8 @@ ns.defaults = {
     runLog           = true,        -- dungeon and raid runs: times, kills, wipes, deaths, loot; /fgui runs (11.14)
     runSummary15     = true,        -- (15.0) one line after each run: time, bosses, deaths, gold and loot
     roleWarn15       = true,        -- (15.0) a heads-up when a five-player group has no tank or no healer
+    runSplits155     = false,       -- (15.5) after each boss kill, the time into the run against your best run there
+    entranceCheck155 = false,       -- (15.5) going into a dungeon or raid: one line when something is short, and wished loot there
     raidSizeLayouts15 = false,      -- (15.0) with a layout per group size: raids of 10, 20 and 40 each keep their own
     farming          = true,        -- farming sessions: /fgui farm, gold and item value an hour (11.13)
     goldAuctionPanel = true,        -- gold ideas beside the auction house (the gold folder loads when it opens: Folders.lua)
@@ -107,6 +109,7 @@ ns.defaults = {
     loginLine        = true,        -- the "loaded" line in chat at login
     dailyTip         = true,        -- (15.0) one tip a day in chat after the login line, with a link to switch it off (SettingsHelp15.lua)
     bossNotes        = true,        -- a note for each boss, opened on target or pull (Raid.lua)
+    mobNoteNear155   = false,       -- (15.5) a monster note is said when its nameplate comes into view inside
     bossGuide        = true,        -- under the note: the boss's abilities from the dungeon journal (11.17)
     deathRecap       = true,        -- what hit you before you died (Raid.lua)
     homeKey          = true,        -- one key for the best way home (QuickKeys.lua)
@@ -530,6 +533,7 @@ ns.defaults = {
     madeByTip        = true,        -- "Made by" on item tooltips
     mountButtons     = false,       -- mount and pet buttons (Collections.lua)
     groupCDs         = false,       -- the group cooldowns panel (Group.lua)
+    shareCons155     = false,       -- (15.5) send your consumables to group members with the add-on (the owner's choice: off)
     totemBar         = true,        -- a totem bar (Shamans only)
     acceptShared     = true,        -- setups other players send you open in the preview
     hideRaidManager  = false,       -- the game's raid manager on the left edge, hidden (Companion.lua)
@@ -599,6 +603,7 @@ ns.defaults = {
     starcutGems = true,             -- (14.0) Starcut gem moments on your diamond: rares near, rare loot, new and finished quests, a fight, money counted up
     starcutFacetLight = false,      -- (14.0) a soft light on the Starcut diamonds by the game's clock, leaning toward the mouse pointer
     starcutGemsMore = false,        -- (14.0) a second row of status gems under the minimap: your profession, honor level and guild online
+    lockoutGem155   = false,        -- (15.5) a status gem counting down to your raid lockouts' reset
     starcutDiamond = 100,           -- (14.0) the size of the Starcut diamond portraits, % of what the frame's height gives (70 to 140)
     starcutZoom = 100,              -- (14.0) how far the picture in a Starcut diamond is zoomed in, % (100 to 150)
     starcutRaceArt = false,         -- (14.0) a player's Starcut diamond shows their race's picture
@@ -3867,6 +3872,14 @@ ns.helpLines = {
     { "/fgui chattabs [questing|raiding|trading]", "make a Loot tab and a Whispers tab, or a preset's tabs" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui runcard [n]", "a run on one card to copy: time per boss, splits, breaks, deaths, gold, repairs and loot (n: an earlier run)" },     -- (15.5)
+    { "/fgui loothistory [name]", "the rare and better loot each player got in your logged runs" },     -- (15.5)
+    { "/fgui dungeonready [dungeon]", "level, repairs, potions, reagents, bag space, quests and wished loot before a dungeon" },     -- (15.5)
+    { "/fgui raidplan [add <name> <role>|remove <name>|group|clear]", "who's coming with their roles, and the class buffs covered and missing" },     -- (15.5)
+    { "/fgui groupcons", "the consumables group members with the add-on share (yours only with sharing on)" },     -- (15.5)
+    { "/fgui softres [paste|list|clear]", "paste a soft-reserve list; loot rolls and tooltips say who reserved an item" },     -- (15.5)
+    { "/fgui worldboss [name|clear]", "note a world boss you see, with where and when; alone: your sightings" },     -- (15.5)
+    { "/fgui repgear", "gear that needs a reputation, by faction, with what you still need" },     -- (15.5)
     { "/fgui want [less, more, calm, light or back]", "settings by goal: less clutter, more information, a calmer screen, lighter on a slow computer" },
     { "/fgui chartype [main, alt, bank or off]", "this character's kind: each kind shares one profile" },
     { "/fgui importbars [bartender, dominos, elvui or shadowed]", "place your bars and frames where that add-on had them (while it is still loaded)" },
@@ -4115,6 +4128,14 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    runcard = function(t) ns:RunCardCommand155(t) end,                     -- (15.5) Endgame155Runs.lua
+    loothistory = function(t) ns:LootHistoryCommand155(t) end,             -- (15.5)
+    dungeonready = function(t) ns:DungeonReadyCommand155(t) end,           -- (15.5)
+    raidplan = function(t) ns:RaidPlan155(t) end,                   -- (15.5) Endgame155Raid.lua
+    groupcons = function() ns:GroupCons155() end,                   -- (15.5)
+    softres = function(t) ns:SoftRes155(t) end,                     -- (15.5)
+    worldboss = function(t) ns:WorldBoss155(t) end,                 -- (15.5)
+    repgear = function() ns:RepGear155() end,                       -- (15.5)
     want = function(t) ns:WantCommand(t) end,                       -- (15.0) SettingsHelp15.lua: settings by goal
     chartype = function(t) ns:CharTypeCommand(t) end,               -- (15.0) a profile for main, alt or bank characters
     importbars = function(t) ns:ImportBarsCommand(t) end,           -- (15.0) layouts from Bartender4, Dominos, ElvUI, Shadowed Unit Frames

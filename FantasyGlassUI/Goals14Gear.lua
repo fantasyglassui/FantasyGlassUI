@@ -89,6 +89,24 @@ function ns.Goals14GearPlan(items, worn)
     return out
 end
 
+-- (15.5) The gear score by slot against the plan (pure): rows from Goals14GearPlan. Each slot's aim is its best pick
+-- (what you wear when nothing better is known); score = worn / aim, in %. Returns { [slot] = pct }, the whole (the
+-- worn item levels against the aims, all slots together) and how many slots are already at their aim.
+function ns.GearPlanScore155(rows)
+    local by, worn, aim, done = {}, 0, 0, 0
+    for _, row in ipairs(type(rows) == "table" and rows or {}) do
+        local w = tonumber(row.worn) or 0
+        local best = w
+        for _, p in ipairs(type(row.picks) == "table" and row.picks or {}) do best = math.max(best, tonumber(p.ilvl) or 0) end
+        if best > 0 then
+            by[row.slot] = math.floor(w * 100 / best + 0.5)
+            worn, aim = worn + w, aim + best
+            if w >= best then done = done + 1 end
+        end
+    end
+    return by, aim > 0 and math.floor(worn * 100 / aim + 0.5) or nil, done
+end
+
 function ns:ShowGearPlan()
     local worn = {}
     for _, s in ipairs(SLOTS) do
@@ -105,10 +123,18 @@ function ns:ShowGearPlan()
     local dim = ns:ToneHex("dim")
     local lines = {}
     local any = 0
-    for _, row in ipairs(ns.Goals14GearPlan(items, worn)) do
+    local rows = ns.Goals14GearPlan(items, worn)
+    local score, whole, done = ns.GearPlanScore155(rows)                    -- (15.5) the gear score against the plan
+    if whole then
+        lines[#lines + 1] = { left = ns:AccentHex() .. format(ns:Tr("Gear score against the plan: %d%%"), whole) .. "|r",
+            right = dim .. format(ns:Tr("%d of %d slots at their aim"), done, #rows) .. "|r" }
+    end
+    for _, row in ipairs(rows) do
         local label = _G[row.loc]
         if type(label) ~= "string" or Secret(label) or row.slot == 16 or row.slot == 17 then label = ns:Tr(SLOT_WORDS[row.slot]) end
-        lines[#lines + 1] = { left = ns:AccentHex() .. label .. "|r", right = dim .. format(ns:Tr("wearing item level %d"), row.worn or 0) .. "|r" }
+        local pct = score[row.slot]
+        local pctText = pct and ("  " .. (pct >= 100 and ns:SignalHex("good") or "") .. pct .. "%" .. (pct >= 100 and "|r" or "")) or ""
+        lines[#lines + 1] = { left = ns:AccentHex() .. label .. "|r", right = dim .. format(ns:Tr("wearing item level %d"), row.worn or 0) .. "|r" .. pctText }
         if #row.picks == 0 then
             lines[#lines + 1] = { left = dim .. "    " .. ns:Tr("no upgrade known yet") .. "|r" }
         end

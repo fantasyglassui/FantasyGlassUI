@@ -41668,6 +41668,131 @@ end)
 -- (15.0) seck tests go above this line
 -- (15.5) seca tests go above this line
 -- (15.5) secb tests go above this line
+try("15.5 secc (41-47, 53, 55, 60): splits, the run card, wipe-free streak, breaks, repairs, loot history, ready for a dungeon", function()
+    local keep = { runs = ns.root.runs, runNow = ns.root.runNow, wish = ns.root.lootWish }
+    local ok, err = pcall(function()
+        -- (41) a split against the best run there
+        local best = { instance = "Molten Core", start = 0, lastKill = 3000, kills = { Lucifron = 600, Magmadar = 1500 }, wipes = {}, loot = {}, deaths = 0 }
+        local r = { instance = "Molten Core", start = 100, kills = { Lucifron = 500 }, wipes = { Magmadar = 2 }, loot = { "|cff0070dd|Hitem:5::|h[Sword]|h|r" }, deaths = 1,
+            fights = { Lucifron = 60 }, gold0 = 100, goldEnd = 300, lastKill = 600 }
+        local s = ns.RunSplit155(r, best, "Lucifron")
+        if not s or s.diff ~= -100 or not s.text:find("Lucifron", 1, true) then error("split: " .. tostring(s and s.text)) end
+        if ns.RunSplit155(r, nil, "Lucifron").diff ~= nil then error("no best run: no difference") end
+        if ns.RunSplitBest155({ best, r }, "Molten Core") ~= best then error("the best run is the run log's") end
+        -- (44) the streak
+        local runs = { { instance = "Molten Core", kills = { A = 1 }, wipes = { A = 1 } }, { instance = "Molten Core", kills = { A = 1 }, wipes = {} },
+            { instance = "Onyxia's Lair", kills = { A = 1 }, wipes = {} }, { instance = "Molten Core", kills = { A = 1 }, wipes = {} } }
+        local now, top = ns.WipeFreeStreak155(runs, "Molten Core")
+        if now ~= 2 or top ~= 2 then error("streak: " .. tostring(now) .. " " .. tostring(top)) end
+        if ns.WipeFreeStreak155(runs, "Molten Core", { instance = "Molten Core", kills = { A = 1 }, wipes = {} }) ~= 3 then error("the run just ended counts") end
+        if ns.WipeFreeWords155(1) ~= nil or not ns.WipeFreeWords155(3) then error("the words, from two") end
+        -- (53) breaks: five minutes or more out of a fight
+        if not ns.RunBreakNote155(r, 200, 600) or r.breaks155[1].at ~= 100 or r.breaks155[1].len ~= 400 then error("a break") end
+        if ns.RunBreakNote155(r, 200, 300) or ns.RunBreakNote155(r, 50, 900) then error("a short gap, or one before the run, is none") end
+        -- (60) repairs: the run going on, or the one just ended (within the hour)
+        if ns.RunRepairTarget155(r, {}, 0) ~= r then error("the run going on") end
+        if not ns.RunRepairTarget155(nil, { { left = 1000 } }, 2000) or ns.RunRepairTarget155(nil, { { left = 1000 } }, 9000) then error("the hour after") end
+        r.repairs155 = 2500
+        local line = ns.RunSummary15Line(r)
+        if not line:find(ns:Coins(2500), 1, true) then error("the run's line has the repairs: " .. line) end
+        -- (42) the card, and its line to copy
+        local card = ns.RunCard155(r, best, runs)
+        if not card or not card.copy:find("[Sword]", 1, true) or card.copy:find("|", 1, true) or not card.copy:find("Lucifron", 1, true) then error("card copy: " .. tostring(card and card.copy)) end
+        if #card.lines < 8 then error("the card's lines") end
+        if ns.RunCardPick155({ 1, 2, 3 }, nil, 2) ~= 2 or ns.RunCardPick155({ best }, r, 1) ~= r then error("which run") end
+        -- (55) loot history: others' (the loot lines) and yours
+        local hist = ns.LootHistory155({ { instance = "Molten Core", char = "Me - Realm", loot = { "L1" }, given15 = { { who = "Ann-Realm", link = "L2", at = 5 }, { who = "Ann", link = "L3", at = 9 } } } }, "Me")
+        if #hist ~= 2 or hist[1].name ~= "Ann" or #hist[1].items ~= 2 or hist[1].items[1].link ~= "L3" or hist[2].name ~= "Me" then error("loot history") end
+        -- (45) wished loot here
+        local here = ns.WishHere155({ [5] = { link = "L5" }, [6] = { link = "L6" } }, function(id) return { { instance = id == 5 and "Molten Core" or "Elsewhere", boss = "Garr" } } end, "Molten Core")
+        if #here ~= 1 or here[1].boss ~= "Garr" then error("wished loot here") end
+        -- (46, 47) ready: what is short
+        local rows = ns.DungeonReady155({ level = 15, minLevel = 17, maxLevel = 26, durability = 30, potions = 0, free = 10, reagents = { { name = "Ankh", n = 0 } }, wanted = here, quests = 2 })
+        if #ns.DungeonReadyShort155(rows) ~= 4 then error("short: " .. table.concat(ns.DungeonReadyShort155(rows), "; ")) end
+        if #ns.DungeonReadyShort155(ns.DungeonReady155({ level = 30, minLevel = 17, durability = 90, potions = 4, free = 10 })) ~= 0 then error("all well: nothing short") end
+        -- (43) a monster note as it comes into view: once in five minutes
+        local said = {}
+        if not ns.MobNoteNearDue155(said, "x", 10) or ns.MobNoteNearDue155(said, "x", 100) or not ns.MobNoteNearDue155(said, "x", 400) then error("note due") end
+        -- the windows
+        ns.root.runs, ns.root.runNow, ns.root.lootWish = { best, r }, {}, {}
+        for _, f in ipairs({ { "RunCardCommand155", "" }, { "RunCardCommand155", "2" }, { "LootHistoryCommand155", "" }, { "DungeonReadyCommand155", "" } }) do
+            local okW, e = pcall(ns[f[1]], ns, f[2])
+            if not okW then error(f[1] .. ": " .. tostring(e)) end
+        end
+        for _, key in ipairs({ "RunCard155", "LootHistory155", "DungeonReady155" }) do ns:ListWindow(key):Hide() end
+    end)
+    ns.root.runs, ns.root.runNow, ns.root.lootWish = keep.runs, keep.runNow, keep.wish
+    if not ok then error(err, 0) end
+end)
+try("15.5 secc (48-52, 54, 56-59): raid plan and buffs, consumables per player (never sent unasked), soft reserves, lockout gem, world bosses, reputation gear, gear score, finder hint", function()
+    local keep = { plan = ns.root.raidPlan155, soft = ns.root.softRes155, wb = ns.root.worldBoss155, rep = ns.root.repGear155, share = ns.db.shareCons155,
+        chat = env.C_ChatInfo }
+    local ok, err = pcall(function()
+        -- (50, 51) the plan and the buffs
+        local plan = {}
+        if ns.RaidPlanChange155(plan, "add", "Ann", "TANK", "WARRIOR") ~= "added" or ns.RaidPlanChange155(plan, "add", "ann", "HEALER") ~= "changed" or plan[1].role ~= "HEALER" then error("plan change") end
+        ns.RaidPlanChange155(plan, "add", "Bob", "DAMAGER", "MAGE")
+        local sum = ns.RaidPlanSummary155(plan, { { name = "Bob-Realm", class = "MAGE" }, { name = "Cid", class = "PRIEST" } })
+        if sum.counts.HEALER ~= 1 or not sum.here.bob or #sum.extra ~= 1 or not sum.classes.PRIEST then error("plan against the group") end
+        local covered, missing = ns.BuffCoverage155(sum.classes)
+        if #covered ~= 5 or #covered + #missing ~= #ns.RAID_BUFFS155 then error("buffs covered: " .. #covered) end
+        if ns.RaidPlanRole155("heal") ~= "HEALER" or ns.RaidPlanRole155("dps") ~= "DAMAGER" or ns.RaidPlanClass155("priest") ~= "PRIEST" then error("words") end
+        if ns.RaidPlanChange155(plan, "remove", "Zed") ~= "missing" or ns.RaidPlanChange155(plan, "remove", "BOB") ~= "removed" then error("remove") end
+        -- (52) the message, read back strictly; nothing sent with sharing off
+        local msg = ns.GroupConsMessage155({ potions = 5, flasks = 1, elixirs = 2000, food = 3, short = 0, planned = 8 })
+        if msg ~= "CON1:5:1:999:3:0:8" then error("message: " .. tostring(msg)) end
+        local c = ns.GroupConsParse155(msg)
+        if not c or c.elixirs ~= 999 or c.planned ~= 8 then error("parse") end
+        if ns.GroupConsParse155("CON1:5:1:x:3:0:8") or ns.GroupConsParse155("CON1:1:1:1:3:0:8:9") or ns.GroupConsParse155("CON1:1234:1:1:3:0:8") then error("bad messages are dropped") end
+        local sent = 0
+        env.C_ChatInfo = setmetatable({ SendAddonMessage = function() sent = sent + 1; return true end, InChatMessagingLockdown = function() return false end }, { __index = keep.chat })
+        ns.db.shareCons155 = false
+        ns.GroupConsSend155()
+        ns:GroupCons155()
+        if sent ~= 0 then error("sent with sharing off") end
+        if ns.GroupConsHeard155(msg, "Ann-Realm") ~= true or ns.groupCons155.Ann.potions ~= 5 then error("heard") end
+        -- (54) soft reserves: a site's CSV, "Name: items", a name and a link
+        local list = ns.SoftResParse155("Item,ItemId,From,Name,Class\nThunderfury,19019,Garr,Ann,Warrior\nBob: 18814, [Choker of the Fire Lord]\nCid |cffa335ee|Hitem:17076::|h[Bonereaver's Edge]|h|r\nnot a reserve at all")
+        if #list ~= 4 then error("soft reserves read: " .. #list) end
+        if ns.SoftResWho155(list, 19019)[1] ~= "Ann" or ns.SoftResWho155(list, nil, "Choker of the Fire Lord")[1] ~= "Bob" or ns.SoftResWho155(list, 17076)[1] ~= "Cid" then error("who reserved") end
+        ns.root.softRes155 = nil
+        if not ns:SoftResTake155("Ann: 19019") or ns.SoftResWhoFor155("|cffa335ee|Hitem:19019::|h[Thunderfury]|h|r")[1] ~= "Ann" then error("taken") end
+        -- (56) the lockout gem
+        local g = ns.LockoutGem155({ { name = "Molten Core", ends = 1000 + 86400, done = 3, bosses = 10 }, { name = "Old", ends = 500 } }, 1000, 3 * 86400)
+        if not g.saved or #g.rows ~= 1 or g.soonest ~= 86400 or math.abs(g.fill - 1 / 7) > 0.001 then error("lockout gem") end
+        if ns.LockoutGem155({}, 1000, 7 * 86400).saved then error("not saved") end
+        -- (57) world bosses
+        local wl = {}
+        if not ns.WorldBossNote155(wl, { name = "Azuregos", at = 1000 }) or ns.WorldBossNote155(wl, { name = "azuregos", at = 1200 }) or not ns.WorldBossNote155(wl, { name = "Azuregos", at = 5000 }) then error("sightings") end
+        local ws = ns.WorldBossSummary155(wl)
+        if ws[1].n ~= 2 or ws[1].gap ~= 4000 or ws[1].last.at ~= 5000 then error("sighting summary") end
+        -- (58) reputation gear
+        local f, st = ns.RepRequirement155({ { leftText = "Binds when picked up" }, { leftText = "Requires Argent Dawn - Revered" } }, ns.RepReqPattern155("Requires %s - %s"))
+        if f ~= "Argent Dawn" or st ~= "Revered" then error("the requirement: " .. tostring(f)) end
+        if ns.RepReqPattern155("Benötigt %1$s - %2$s") ~= "^Benötigt (.+) %- (.+)$" then error("a numbered template") end
+        local by = ns.RepGearByFaction155({ [1] = { link = "a", faction = "AD", standing = "Revered" }, [2] = { link = "b", faction = "TB", standing = "Honored" }, [3] = { link = "c", faction = "TB", standing = "Exalted" } },
+            function(id) return id ~= 1 end, function(w) return ({ Honored = 6, Revered = 7, Exalted = 8 })[w] end)
+        if by[1].faction ~= "TB" or by[1].want ~= 2 or by[1].items[1].standing ~= 6 then error("by faction") end
+        -- (59) the gear score against the plan
+        local score, whole, done = ns.GearPlanScore155({ { slot = 1, worn = 50, picks = { { ilvl = 100 } } }, { slot = 2, worn = 60, picks = {} } })
+        if score[1] ~= 50 or score[2] ~= 100 or whole ~= 69 or done ~= 1 then error("gear score: " .. tostring(whole)) end
+        -- (48) the finder's hint
+        local hint = ns.LfgRoleHint155({ "TANK", "DAMAGER", "NONE" })
+        if #hint ~= 1 or hint[1] ~= "Need healer" or #ns.LfgRoleHint155({ "TANK" }) ~= 0 then error("finder hint") end
+        -- the windows
+        ns.root.raidPlan155, ns.root.worldBoss155, ns.root.repGear155 = plan, wl, { [19019] = { link = "|cffa335ee|Hitem:19019::|h[Thunderfury]|h|r", faction = "Argent Dawn", standing = "Revered" } }
+        for _, f2 in ipairs({ { "RaidPlan155", "" }, { "RaidPlan155", "add Dan tank priest" }, { "SoftRes155", "list" }, { "WorldBoss155", "list" }, { "RepGear155" }, { "GroupCons155" }, { "LfgTagsCommand", "" } }) do
+            local okW, e = pcall(ns[f2[1]], ns, f2[2])
+            if not okW then error(f2[1] .. ": " .. tostring(e)) end
+        end
+        if #plan ~= 2 or plan[2].role ~= "TANK" or plan[2].class ~= "PRIEST" then error("added from the command") end
+        if sent ~= 0 then error("a window sent something with sharing off") end
+        for _, key in ipairs({ "RaidPlan155", "SoftRes155", "WorldBoss155", "RepGear155", "GroupCons155", "LfgTags" }) do ns:ListWindow(key):Hide() end
+    end)
+    ns.root.raidPlan155, ns.root.softRes155, ns.root.worldBoss155, ns.root.repGear155, ns.db.shareCons155 = keep.plan, keep.soft, keep.wb, keep.rep, keep.share
+    env.C_ChatInfo = keep.chat
+    if not ok then error(err, 0) end
+end)
 -- (15.5) secc tests go above this line
 -- (15.5) secd tests go above this line
 -- (15.5) sece tests go above this line

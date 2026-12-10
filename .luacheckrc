@@ -357,6 +357,8 @@ read_globals = {
     "HealthBar_OnValueChanged",
     "HideUIPanel",
     "ITEM_LEVEL",
+    "ITEM_REQ_REPUTATION",
+    "LOCALIZED_CLASS_NAMES_FEMALE",
     "ITEM_QUALITY_COLORS",
     "InCombatLockdown",
     "InitiateRolePoll",

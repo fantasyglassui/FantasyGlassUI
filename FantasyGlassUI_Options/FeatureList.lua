@@ -29,6 +29,7 @@ local groups = {
         { "starcutGems",    "Starcut gem moments" },
         { "starcutFacetLight", "Starcut facet light" },
         { "starcutGemsMore", "More status gems under the minimap" },
+        { "lockoutGem155",  "Lockout reset gem under the minimap" },     -- (15.5)
         { "starcutOrnaments", "Starcut collar on every theme" },
         { "starcutGlowAccent", "Starcut bar glow in your accent" },
         { "starcutRaceArt", "Race art in Starcut diamonds" },
@@ -89,6 +90,8 @@ local groups = {
         { "runLog",         "Run log: dungeon and raid times (/fgui runs)" },
         { "runSummary15",   "Run log: one line after each run" },     -- (15.0)
         { "roleWarn15",     "Dungeon groups: say when there is no tank or healer" },     -- (15.0)
+        { "runSplits155",   "Run log: splits against my best run" },     -- (15.5)
+        { "entranceCheck155", "Dungeons: a check at the entrance" },     -- (15.5)
         { "groupLoot",      "Whose upgrade: boss drops in a group" },
         { "gearCheck",      "Group gear check (/fgui gear)" },
         { "lifetimeStats",  "Lifetime stats (/fgui stats)" },
@@ -99,9 +102,11 @@ local groups = {
         { "raidTools",      "Raid tools panel" },
         { "hideRaidManager", "Hide the game's raid manager" },
         { "groupCDs",       "Group cooldowns panel" },
+        { "shareCons155",   "Share my consumables with my group" },     -- (15.5)
         { "groupCDsByTime", "Group cooldowns: by time left" },     -- (14.5)
         { "kickRotation",   "Interrupt rotation" },
         { "bossNotes",      "Boss notes" },
+        { "mobNoteNear155", "Monster notes: say them as the monster comes into view" },     -- (15.5)
         { "bossNoteSpeak",  "Boss notes: read aloud on the pull" },     -- (15.0, idea 143)
         { "deathRecap",     "Death recap" },
         { "wipeReview",     "Wipe review (/fgui wipe)" },     -- (14.5)
@@ -716,6 +721,11 @@ local DESC = {
     groupLoot     = "When a boss drops something rare or better, the players in your group who use Fantasy Glass UI each work out whether it is an upgrade for them and quietly tell the others. A small panel says whose upgrade it is and by how many item levels, before anyone rolls. Nothing is said in chat. Move it with /fgui move.",
     runSummary15  = "When you leave a dungeon or raid, one line in chat sums up the run: how long it took, the bosses killed, wipes and deaths, the gold it brought in and the rare and better loot you got.",     -- (15.0)
     roleWarn15    = "When a five-player group has everyone's role chosen (in the group finder or a role check) and nobody is a tank or a healer, one line in chat says so. Nothing is said when people have not chosen roles.",     -- (15.0)
+    runSplits155  = "After each boss kill in a dungeon or raid, one line in chat with the time into the run, and how much quicker or slower that is than your best run there (from the run log). /fgui runcard shows the whole run.",     -- (15.5)
+    entranceCheck155 = "When you go into a dungeon or raid, one line in chat if something is short: repairs under half, no potions, a class reagent or your raid consumables, little bag space or your level below the place's; and one line with the items on your wishlist that drop there. Nothing is said when all is well. /fgui dungeonready shows it all.",     -- (15.5)
+    mobNoteNear155 = "Inside a dungeon or raid, the note you wrote on a monster (/fgui mobnote) is said in chat when its nameplate comes into view, before you target it. Once in five minutes per monster; names the game hides in a boss fight are left alone.",     -- (15.5)
+    shareCons155  = "Sends the potions, flasks, elixirs and food in your bags (counts only) to group members who use Fantasy Glass UI, at a ready check and when someone opens /fgui groupcons, as a hidden add-on message. Off as it comes: nothing is sent unless you switch it on. What others share shows in /fgui groupcons either way.",     -- (15.5)
+    lockoutGem155 = "Under Starcut, one more status gem under the minimap: it empties as the week runs down to the reset of your raid lockouts, warm while you are saved to something. Its tooltip lists this character's lockouts and when each resets.",     -- (15.5)
     raidSizeLayouts15 = "With \"A separate layout for solo, party and raid\" on (Layout tab), a raid of up to 10, up to 20 and up to 40 players each keeps its own layout of panels and frame sizes, which comes into place as the raid grows.",     -- (15.0)
     runLog        = "Each dungeon and raid you go into is a run: how long it took, the bosses killed and when, the wipes on each, your deaths and your rare and better loot. /fgui runs lists them place by place, each with its best time (the quickest of the runs that killed the most bosses). Stepping out to repair is still the same run.",
     goldAuctionPanel = "Beside the auction house, a panel of ways to make gold with what this character has. It loads the gold folder the first time you open the auction house; off, the auction house loads and shows nothing of it.",
@@ -989,6 +999,7 @@ local NEEDS = {
     cdGrouped = "cooldowns", ufBossCompact = "ufBoss", castLatency = "playerCast", interruptLine = "fightLog",     -- (15.0)
     bossNoteSpeak = "bossNotes", starcutContrast = "unitFrames",     -- (15.0)
     runSummary15 = "runLog",     -- (15.0)
+    runSplits155 = "runLog", entranceCheck155 = "runLog", mobNoteNear155 = "bossNotes", lockoutGem155 = "starcutMinimap",     -- (15.5)
     plateHealthPlate = "nameplates", plateCastImportant = "plateExtras",
     plateThreatClear = "nameplates",     -- (15.0)
     minimapGemsRow = "starcutMinimap", trackerZones = "questTracker", trackerCompact = "questTracker", bubbleTyping = "ufParty",     -- (14.5)
@@ -1178,6 +1189,7 @@ local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRan
                   starcutContrast = true, captionsMore = true, combatCues = true, readingRuler = true, dyslexiaSpacing = true, questSteps = true, bossNoteSpeak = true,     -- (15.0)
                   partyQuestShare = true, lootRulesNote = true, spamSuggest = true, whisperKeep = true, bgPanel = true, pvpNearWarn = true,     -- (15.0)
                   shareRoute = true, followLeaderRoute = true,     -- (15.0)
+                  runSplits155 = true, entranceCheck155 = true, mobNoteNear155 = true, shareCons155 = true, lockoutGem155 = true,     -- (15.5)
                   dailyTip = true }     -- (15.0)
 ns.featureInstant = INSTANT
 function ns:ApplyInstant()                                   -- redraw whatever those switches show

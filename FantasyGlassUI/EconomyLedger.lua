@@ -210,6 +210,7 @@ ns:NewModule("goldLedger", function()
         return m
     end
     local function Add(kind, delta)
+        if kind == "Repairs" and delta < 0 and ns.RunRepairNote155 then pcall(ns.RunRepairNote155, -delta) end     -- (15.5) a run's repairs
         if not ns.db.goldLedger then return end
         ns.LedgerAdd(ns.LedgerDays(true), ns.Today(), kind, delta)
     end
