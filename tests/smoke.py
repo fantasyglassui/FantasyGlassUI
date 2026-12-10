@@ -41675,6 +41675,142 @@ end)
 -- (15.5) secg tests go above this line
 -- (15.5) sech tests go above this line
 -- (15.5) seci tests go above this line
+try("15.5 secj: the parts that switched themselves off this week, and why (idea 181)", function()
+    local keepLog, keepGroups, keepStopped, keepErrs, keepPrint = ns.root.stopLog, ns.errorGroups, ns.featureStopped, ns.featureErrors, ns.PrintRaw
+    local ok, err = pcall(function()
+        ns.root.stopLog = nil
+        ns.PrintRaw = function() end
+        local day = 86400
+        local e = ns.StopLogNote("bagWindow", "Bags.lua:12: attempt to index a nil value", "errors", 10 * day)
+        if not (e and e.key == "bagWindow" and e.kind == "errors" and type(e.why) == "string" and #e.why > 0 and e.v == ns.version) then error("an entry") end
+        ns.StopLogNote("minimap", "boom", "start", 15 * day)
+        if #ns.StopLogWeek(ns.root.stopLog, 16 * day) ~= 2 then error("both inside the week") end
+        local week = ns.StopLogWeek(ns.root.stopLog, 18 * day)
+        if #week ~= 1 or week[1].key ~= "minimap" or week[1].kind ~= "start" then error("older than seven days dropped") end
+        if #ns.root.stopLog ~= 1 then error("and gone from the saved log") end
+        for i = 1, ns.STOPLOG_MAX + 5 do ns.StopLogNote("k" .. i, "e", "errors", 18 * day + i) end
+        if #ns.root.stopLog ~= ns.STOPLOG_MAX then error("at most " .. ns.STOPLOG_MAX) end
+        if ns.StopLogWeek(ns.root.stopLog, 18 * day + 100)[1].key ~= "k" .. (ns.STOPLOG_MAX + 5) then error("newest first") end
+        local long = ns.StopLogNote("x", string.rep("y", 500), "errors", 18 * day + 200)
+        if #long.why > ns.STOPLOG_WHY_MAX then error("the reason cut short") end
+        if ns.StopLogNote(nil, "e") ~= nil then error("no feature: nothing kept") end
+        -- a feature that stops itself after three errors is kept
+        ns.root.stopLog = nil
+        ns.errorGroups = { list = {}, byKey = {}, total = 0 }
+        ns.featureStopped, ns.featureErrors = {}, {}
+        for _ = 1, ns.FEATURE_STOP_AFTER do ns.NoteFeatureError("smokeStop155", "Smoke", "Smoke.lua:1: bad") end
+        if not ns.featureStopped.smokeStop155 then error("it stopped") end
+        local log = ns.root.stopLog
+        if type(log) ~= "table" or #log ~= 1 or log[1].key ~= "smokeStop155" or log[1].kind ~= "errors" then error("the stop is kept") end
+        local lines, n = ns.StopLogLines()
+        if n ~= 1 or not lines[#lines].left:find("smokeStop155", 1, true) or not lines[#lines].click then error("the window's line, clickable while stopped") end
+        if not ns:ShowStopLog() then error("/fgui stopped") end
+        ns.root.stopLog = nil
+        local none = ns.StopLogLines()
+        if not none[#none].left:find("No part", 1, true) then error("an empty week says so") end
+        env.SlashCmdList.FANTASYGLASSUI("stopped")
+    end)
+    ns.root.stopLog, ns.errorGroups, ns.featureStopped, ns.featureErrors, ns.PrintRaw = keepLog, keepGroups, keepStopped, keepErrs, keepPrint
+    if not ok then error(err, 0) end
+end)
+try("15.5 secj: a quiet check after each new version, a line only when something is missing (idea 182)", function()
+    local keepC, keepFail, keepNR, keepPrint, keepCombat, keepFor, keepSeen, keepAfter, keepResult =
+        env.C_AddOns, ns.initializationFailures, ns.SelfTestNotRunning, ns.PrintRaw, env.InCombatLockdown, ns.root.updateCheckFor, ns.root.seenVersion, ns.After, ns.updateCheckResult
+    local ok, err = pcall(function()
+        local p = ns.UpdateCheckProblems({ version = "15.5.0", folders = { { label = "Route planner", missing = true }, { label = "Gold advisor", version = "15.0.0" },
+            { label = "Settings window", version = "15.5.0" } }, failed = { "minimap" }, notRunning = "bagWindow" })
+        if #p ~= 4 then error("four problems: " .. #p) end
+        if #ns.UpdateCheckProblems({ version = "15.5.0", folders = { { label = "Translations", version = "15.5.0" } }, failed = {} }) ~= 0 then error("all well: none") end
+        if #ns.UpdateCheckProblems(nil) ~= 0 then error("nothing known: none") end
+        env.C_AddOns = setmetatable({
+            GetAddOnInfo = function(name) return name, name, "", name ~= "FantasyGlassUI_Planner", name == "FantasyGlassUI_Planner" and "MISSING" or nil end,
+            GetAddOnMetadata = function(name) return name == "FantasyGlassUI_Gold" and "1.0.0" or ns.version end,
+        }, { __index = keepC })
+        ns.initializationFailures = {}
+        ns.SelfTestNotRunning = function() return nil end
+        local facts = ns.UpdateCheckFacts()
+        if #facts.folders ~= 4 then error("the four other folders") end
+        local said = {}
+        ns.PrintRaw = function(_, s) said[#said + 1] = s end
+        env.InCombatLockdown = function() return false end
+        ns.root.updateCheckFor = nil
+        if ns:UpdateCheckRun() ~= nil then error("not marked: no check") end
+        ns.root.updateCheckFor = ns.version
+        local got = ns:UpdateCheckRun()
+        if type(got) ~= "table" or #got ~= 2 or #said ~= 1 or ns.root.updateCheckFor ~= nil then error("the check: " .. tostring(got and #got)) end
+        if ns:UpdateCheckRun() ~= nil then error("once per version") end
+        env.C_AddOns = setmetatable({ GetAddOnInfo = function(name) return name end, GetAddOnMetadata = function() return ns.version end }, { __index = keepC })
+        ns.root.updateCheckFor = ns.version
+        said = {}
+        if #ns:UpdateCheckRun() ~= 0 or #said ~= 0 then error("all well: quiet") end
+        -- at login: only after an update
+        local scheduled = 0
+        ns.After = function() scheduled = scheduled + 1 end
+        ns.root.seenVersion, ns.root.updateCheckFor = ns.version, nil
+        if ns.UpdateCheckLogin() or scheduled ~= 0 then error("the same version: no check") end
+        ns.root.seenVersion = "1.0.0"
+        if not ns.UpdateCheckLogin() or scheduled ~= 1 or ns.root.updateCheckFor ~= ns.version then error("a new version: checked") end
+    end)
+    env.C_AddOns, ns.initializationFailures, ns.SelfTestNotRunning, ns.PrintRaw, env.InCombatLockdown, ns.root.updateCheckFor, ns.root.seenVersion, ns.After, ns.updateCheckResult =
+        keepC, keepFail, keepNR, keepPrint, keepCombat, keepFor, keepSeen, keepAfter, keepResult
+    if not ok then error(err, 0) end
+end)
+try("15.5 secj: a backup reminder before a big update, and safe mode from the errors window (ideas 185, 186)", function()
+    local keepTold, keepSafe, keepV, keepGroups, keepPrint = ns.root.backupToldFor, ns.root.safeMode, ns.version, ns.errorGroups, ns.PrintRaw
+    local ok, err = pcall(function()
+        ns.PrintRaw = function() end
+        if not (ns.IsBigUpdate("15.0.0", "15.5.0") and ns.IsBigUpdate("15.5.2", "16.0.0")) then error("a big update") end
+        if ns.IsBigUpdate("15.0.0", "15.0.1") or ns.IsBigUpdate("15.5.0", "15.0.0") or ns.IsBigUpdate("x", "15.0.0") or ns.IsBigUpdate(nil, "1.0") then error("not a big one") end
+        ns.version = "15.0.0"; ns.root.backupToldFor = nil
+        if ns:BackupReminder("15.0.1") then error("a small update: no reminder") end
+        if not ns:BackupReminder("15.5.0") or ns:BackupReminder("15.5.0") then error("once for that version") end
+        ns.version = keepV
+        -- the errors window: a line to set safe mode, two clicks
+        ns.root.safeMode = nil
+        local drawn = 0
+        local line = ns.SafeModeLine(function() drawn = drawn + 1 end)
+        if not (line.action and line.click) then error("a line to click") end
+        line.click(nil, 100)
+        if ns.root.safeMode then error("one click changes nothing") end
+        line.click(nil, 101)
+        if ns.root.safeMode ~= true or drawn ~= 2 or line.click ~= nil or line.tone ~= "warn" then error("two clicks: set, and the line says so") end
+        if ns.SafeModeLine().click then error("already set: nothing to click") end
+        ns.root.safeMode = nil
+        ns.errorGroups = { list = {}, byKey = {}, total = 0 }
+        ns.NoteErrorGroup("Smoke", "Smoke.lua:2: oops")
+        if not ns:ShowErrorGroups() then error("/fgui errors") end
+    end)
+    ns.root.backupToldFor, ns.root.safeMode, ns.version, ns.errorGroups, ns.PrintRaw = keepTold, keepSafe, keepV, keepGroups, keepPrint
+    if not ok then error(err, 0) end
+end)
+try("15.5 secj: feedback for Discord and the known issues in the game (ideas 189, 190)", function()
+    local keepList = ns.KNOWN_ISSUES
+    local ok, err = pcall(function()
+        local text = ns.FeedbackForm()
+        if not (text:find(ns.version, 1, true) and text:find("What I like", 1, true) and text:find("What I would change", 1, true)) then error("the form") end
+        if #text > 2000 then error("one Discord post") end
+        local okName, me = pcall(env.UnitName, "player")
+        if okName and type(me) == "string" and #me > 2 and text:find(me, 1, true) then error("never the character's name") end
+        if ns:ShowFeedback() ~= text then error("/fgui feedback") end
+        local none = ns.KnownIssuesLines({})
+        if #none ~= 1 or none[1].tone ~= "dim" then error("none: says so") end
+        local lines = ns.KnownIssuesLines({ { title = "Bags flicker", workaround = "Close and open them.", since = "2026-12-01" }, { title = "Map pins" }, "bad" })
+        if #lines ~= 2 or lines[1].left ~= "Bags flicker" or not lines[1].tip[2]:find("Close and open", 1, true) or lines[2].right ~= nil then error("the lines") end
+        ns.KNOWN_ISSUES = { { title = "Smoke issue" } }
+        if not ns:ShowKnownIssues() then error("/fgui issues") end
+        env.SlashCmdList.FANTASYGLASSUI("issues")
+        env.SlashCmdList.FANTASYGLASSUI("feedback")
+        if not ns:LoadOptions() then error("the options") end
+        for _, k in ipairs({ "stopLogShow", "feedbackForm", "knownIssuesShow" }) do
+            local row, sec = ns.settingRows[k], ns:SectionOfRow(k)
+            if not (row and row.kind == "button" and type(row.run) == "function") then error("the button " .. k) end
+            if not (sec and sec.id == "access:Help and problems") then error(k .. " in Help and problems: " .. tostring(sec and sec.id)) end
+        end
+        ns.settingRows.knownIssuesShow.run()
+    end)
+    ns.KNOWN_ISSUES = keepList
+    if not ok then error(err, 0) end
+end)
 -- (15.5) secj tests go above this line
 
 -- (14.5) An encounter, in the SECRET pass: the game's frames hide their colors, draw layers, names, sizes and points,

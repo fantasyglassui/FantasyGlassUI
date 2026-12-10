@@ -7,7 +7,8 @@ The site has no server, so the page shows the list as it was when this last ran 
 list on GitHub. Run it before each publish. Kept for each issue: its number, title, open or closed, the days it was
 opened and closed, its other labels, and the text under a "Workaround" heading in its body (the way round it until
 the fix). Never its author or comments.
-To mark an issue: give it the label known-issue on GitHub, and write the way round under a heading "## Workaround"."""
+To mark an issue: give it the label known-issue on GitHub, and write the way round under a heading "## Workaround".
+(15.5) It then writes the open ones into the add-on too (known_issues_addon.py), for /fgui issues: run it before each release."""
 import datetime
 import json
 import os
@@ -71,6 +72,8 @@ def main(argv):
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=1); f.write('\n')
     print(f'pages/known-issues/issues.json: {sum(i["state"] == "open" for i in issues)} open, {sum(i["state"] == "closed" for i in issues)} closed')
+    import known_issues_addon                     # (15.5) and the open ones into the add-on, for /fgui issues
+    known_issues_addon.main([])
 
 
 if __name__ == '__main__':

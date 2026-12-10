@@ -244,6 +244,7 @@ FinalIntegration.lua
 PerfMore145.lua
 LookIdeas15.lua
 Reliability15.lua
+Reliability155.lua
 StartupBudget15.lua
 LiveAcceptance15.lua
 SelfTestLive15.lua
