@@ -28,3 +28,9 @@
 .tr-mark[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
 .tr-marks { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 10px 14px; margin: 8px 0; }
 .tr-marks[hidden] { display: none; }
+
+/* (15.5, idea 196) how far each language is, as a bar */
+.tr-pct { white-space: nowrap; }
+.tr-bar { display: inline-block; width: 90px; height: 8px; vertical-align: middle; background: var(--line); }
+.tr-bar i { display: block; height: 100%; background: var(--gold); }
+@media (max-width: 560px) { .tr-bar { width: 44px; } }

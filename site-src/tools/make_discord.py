@@ -78,9 +78,21 @@ def split_long(ln, room):
     return parts + [ln]
 
 
+# (15.5, idea 185) Before a big update (a new first or second number: 15.5.0, 16.0.0), the first post reminds players to
+# copy their saved data first. The add-on says the same in the game when it hears of the new version.
+BACKUP = ('**Before you update:** copy the `WTF` folder in `World of Warcraft/_forever_` somewhere safe. It holds your settings, '
+          'guides, routes and gold records, and the add-on\'s own backups (`/fgui backup`) live inside it too.')
+
+
+def big(v):
+    m = re.match(r'^(\d+)\.(\d+)\.(\d+)$', v)
+    return bool(m) and m.group(3) == '0'
+
+
 def posts(chosen, limit=LIMIT):
     newest = chosen[0][0]
     title = f'# Fantasy Glass UI {newest}' if len(chosen) == 1 else f'# Fantasy Glass UI {chosen[-1][0]} to {newest}'
+    if big(newest): title += '\n\n' + BACKUP
     foot = (f'Every change, linked to its setting: <{SITE_URL}/changelog/#{anchor(newest)}>\n'
             f'Download: <{CURSEFORGE}> (or update in the CurseForge app)')
     body = []

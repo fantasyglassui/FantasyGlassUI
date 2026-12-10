@@ -57,11 +57,13 @@ function ns.NoteFeatureError(owner, label, err, off)
     ns.NoteErrorGroup(label, err, owner)
     if ns.SessionNoteError then ns.SessionNoteError() end
     if type(owner) ~= "string" then return false end
+    if off and ns.StopLogNote and ns.initializationFailures and ns.initializationFailures[owner] then pcall(ns.StopLogNote, owner, err, "start") end   -- (15.5) kept a week: /fgui stopped
     local n = (ns.featureErrors[owner] or 0) + 1
     ns.featureErrors[owner] = n
     local stopped = ns.featureStopped
     if n >= ns.FEATURE_STOP_AFTER and type(stopped) == "table" and not stopped[owner] then
         stopped[owner] = true
+        if ns.StopLogNote then pcall(ns.StopLogNote, owner, err, "errors") end     -- (15.5) kept a week: /fgui stopped
         ns:PrintRaw("|cffff4444" .. format(Tr("%s stopped itself after %d errors this session."), owner, n) .. "|r "
             .. format(Tr("/fgui revive %s turns it back on."), owner))
         return true
@@ -168,7 +170,12 @@ function ns:ShowErrorGroups()
         end
     end
     if #lines == 0 then lines[1] = { left = Tr("No errors this session."), tone = "dim" } end
-    return ns:ShowList("ErrorGroups", "Errors this session", lines, "Point at a line for the technical text. /fgui report gives everything to send.", 560, 380)
+    local w
+    if ns.SafeModeLine and (#ns.ErrorGroups() > 0 or #ns.StoppedFeatures() > 0) then     -- (15.5) a way back, when something went wrong
+        lines[#lines + 1] = ns.SafeModeLine(function() if w and w.SetLines then w:SetLines(lines) end end)
+    end
+    w = ns:ShowList("ErrorGroups", "Errors this session", lines, "Point at a line for the technical text. /fgui report gives everything to send.", 560, 380)
+    return w
 end
 
 ------------------------------------------------------------------------------------------

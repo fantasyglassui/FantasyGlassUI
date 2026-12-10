@@ -260,6 +260,13 @@ ns.settingRows = {
     -- (15.0, Reliability15.lua) a memory budget for each part
     memoryBudgetWarn = { kind = "check", label = "Warn when a part uses too much memory",
                       desc = "Once a session, a line in chat when a part of the add-on (the core, the settings window, the route planner, the gold advisor or the translations) grows to three times the memory it held once loaded, which points to a leak. Read every five minutes, never in a fight. /fgui perf memory lists each part against its budget." },
+    -- (15.5, Reliability155.lua) help and problems: buttons only
+    stopLogShow   = { kind = "button", label = "Parts switched off this week", run = function() ns:ShowStopLog() end,
+                      desc = "Which parts of the add-on stopped themselves after errors, or could not start, in the last seven days, and why. Kept on this computer only. Also /fgui stopped." },
+    feedbackForm  = { kind = "button", label = "Feedback for Discord", run = function() ns:ShowFeedback() end,
+                      desc = "A short form to copy: your version, game build, language and look, and three questions to answer. Post it on our Discord. Never your character's name. Also /fgui feedback." },
+    knownIssuesShow = { kind = "button", label = "Known issues in this version", run = function() ns:ShowKnownIssues() end,
+                      desc = "The problems we knew about when this version was made, each with its way round it. The website's Known issues page has the live list. Also /fgui issues." },
     -- buttons that step through choices, or do something
     raidSort  = { kind = "cycle", label = "Raid frames ordered by", choices = { "group", "role", "name" }, default = "group", apply = After("ApplyRaidSort"),
                   desc = "Click for the next order: by group, by role, or by name." },
@@ -439,7 +446,7 @@ ns.settingsCategories = {
         { title = "Reading aloud", simple = true, new = true, rows = { "screenReader", "readDialog", "readHover", "readNow" } },      -- (15.0: screenReader)
         { title = "Hands and keys", new = true, rows = { "bigControls", "bigHitAreas", "holdConfirm", "keyNav", "keyNavSay", "windowKeys", "windowKeysSay", "keysLeft", "keysNumpad", "keysBack" } },
         { title = "Share", new = true, rows = { "accessCopy", "accessPaste" } },
-        { title = "Help and problems", rows = { "accessCheck", "crashReports", "crashShow", "crashFreeCount", "memoryBudgetWarn" } },
+        { title = "Help and problems", rows = { "accessCheck", "crashReports", "crashShow", "crashFreeCount", "memoryBudgetWarn", "stopLogShow", "feedbackForm", "knownIssuesShow" } },
     } },
     { id = "frames", title = "Frames and bars", desc = "Unit frames, raid frames, action bars and nameplates.", samples = true, sections = {
         { title = "Your frames", simple = true, rows = { "ufW", "ufH", "smoothBars", "hitFlash", "idleFade", "castStyle" },

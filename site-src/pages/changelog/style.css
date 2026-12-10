@@ -45,3 +45,8 @@ nav.jump a.gone { opacity: .45; }
 .cmp select { background: var(--raised); color: var(--text); border: 1px solid var(--edge); padding: 6px 8px; }
 .cmp-sum { color: var(--dim); margin: 0 0 12px; min-height: 1.2em; }
 .ver.cmp-out, nav.jump a.cmp-out { display: none; }
+
+/* (15.5) the changes to one switch (#feature=<key>) */
+.cl .fo-out { display: none; }
+.feat-only { padding: 12px 16px; margin: 0 0 20px; }
+.feat-only a { margin: 0 8px; }

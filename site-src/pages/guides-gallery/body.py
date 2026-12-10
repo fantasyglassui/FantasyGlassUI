@@ -9,6 +9,8 @@ import importlib.util, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.normpath(HERE + '/../..'))
 from site_tr import SITE
+sys.path.insert(0, os.path.normpath(HERE + '/../../tools'))
+import community_votes                   # (15.5, idea 193) likes: thumbs-up on GitHub, counted at build time
 
 _spec = importlib.util.spec_from_file_location('fg_guides_gallery_check', os.path.normpath(HERE + '/../guide-and-gold/body.py'))
 _gg = importlib.util.module_from_spec(_spec)
@@ -58,7 +60,7 @@ def words(ctx, s):
     return _gg._attr(s), ' lang="en"'
 
 
-def card(ctx, g):
+def card(ctx, g, likes=None):
     e, gid = ctx.esc, g['id']
     name, nl = words(ctx, g['name'])
     zones = ', '.join(f'<span{zl}>{z}</span>' for z, zl in (words(ctx, z) for z in g['zones']))
@@ -77,6 +79,7 @@ def card(ctx, g):
         <div><dt>[[Added]]</dt><dd><time datetime="{e(g["added"])}">{e(g["added"])}</time></dd></div>
       </dl>
       {note}
+      {community_votes.html_line(ctx, "guide", gid, g["name"], (likes or {}).get(gid))}
       <details class="gg-code"><summary>[[Show the share code]]</summary>
         <label><span class="sr-only">[[Share code]]</span><textarea readonly rows="8" spellcheck="false" id="gg-code-{e(gid)}">{_gg._attr(g["code"])}</textarea></label>
       </details>
@@ -89,7 +92,10 @@ def body(ctx):
     n = {f: sum(g['faction'] in (f, 'Both') for g in all_rows) for f in ('Alliance', 'Horde')}
     chips = ''.join(f'<button class="chip cut" type="button" data-f="{k}" aria-pressed="{str(k == "all").lower()}">{ctx.T(t)}<span>{c}</span></button>'
                     for k, t, c in (('all', 'All', len(all_rows)), ('Alliance', 'Alliance', n['Alliance']), ('Horde', 'Horde', n['Horde'])))
-    cards = '\n'.join(card(ctx, g) for g in all_rows)
+    fetched, likes = community_votes.load('guide')
+    ranked = sorted(all_rows, key=lambda g: -(likes.get(g['id'], {}).get('up', 0)))     # (15.5) the most liked first
+    cards = '\n'.join(card(ctx, g, likes) for g in ranked)
+    counted = f'<p class="count">{ctx.F("Likes counted on %s.", ctx.esc(fetched))}</p>' if fetched else ''
     count = len(all_rows)
     return f'''<!-- The guide gallery (15.0, idea 189). pages/guides-gallery/body.py and guides.json; see site-src/PAGES.md. -->
 <div class="wrap narrow page-head">
@@ -123,6 +129,8 @@ def body(ctx):
 {cards}
     </div>
     <p class="placeholder" id="gg-none" hidden>[[No guide matches that.]]</p>
+    <p class="gg-fine">[[A like is a thumbs-up on the guide's issue on GitHub: Like it on GitHub opens it (or a new one, with its title filled in), and you press the thumbs-up there. The most liked guides come first. The counts are taken when the site is built, so a new like shows after the next update.]]</p>
+    {counted}
   </section>
   <section class="gg-share" id="share" aria-labelledby="h-share">
     <h2 id="h-share">[[Share your own guide]]</h2>

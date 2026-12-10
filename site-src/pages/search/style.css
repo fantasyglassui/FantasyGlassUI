@@ -1,0 +1,12 @@
+/* (15.5) Search the site: one box, kinds to narrow it, the results as a list. */
+.page-head .lede { color: var(--text); font-size: 1.2rem; margin: 0 0 12px; }
+.srch { padding-block: 20px 48px; }
+.srch-form { display: flex; margin: 0 0 14px; }
+.srch-form .search { flex: 1 1 auto; min-width: 0; font-size: 1.1rem; }
+.srch .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.srch-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.srch-hit { padding: 12px 4px; border-bottom: 1px solid var(--rule); min-width: 0; }
+.srch-hit a { font-weight: 600; overflow-wrap: anywhere; }
+.srch-hit p { margin: 4px 0 0; color: var(--dim); overflow-wrap: anywhere; }
+.srch-k { display: inline-block; min-width: 6.5em; margin-right: 10px; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); }
+@media (max-width: 560px) { .srch-k { display: block; margin: 0 0 2px; } }

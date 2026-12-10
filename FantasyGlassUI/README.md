@@ -332,6 +332,9 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui blocked` | Anything the game refused to let the add-on do, and where (and which feature) |
 | `/fgui errors` | This session's errors: the same one from several places is one line, with its count; point at one for the technical text |
 | `/fgui revive <feature>` | Turn back on a feature that stopped itself after three errors this session; alone, which ones have stopped |
+| `/fgui stopped` | The parts that switched themselves off in the last seven days, and why |
+| `/fgui feedback` | A short feedback form to copy and post on Discord |
+| `/fgui issues` | The known issues of this version, each with its way round it |
 | `/fgui taint` | The add-on's writes to the game's own tables since login, and its hooks (also `/fgui support taint`) |
 | `/fgui recap` | Your last week on every character: gold, time played, levels, raids and dungeons, best loot ("this": this week so far; "played": time played on each character, week by week) |
 | `/fgui invword <word>` | The word a whisper must be for an invite (see "Invite by whisper") |

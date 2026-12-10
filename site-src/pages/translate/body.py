@@ -87,14 +87,25 @@ def same(pairs):
     return sum(1 for en, tr in pairs if en == tr and any(c.isalpha() for c in en) and " " in en)
 
 
+def progress(t):
+    """(15.5, idea 196) {code: percent}: of every English phrase any language has, how many this one has in its own
+    words (there, and not the same as the English). Whole numbers, rounded down, so 100 means every one."""
+    every = set()
+    for pairs in t.values(): every.update(en for en, _ in pairs)
+    if not every: return {c: 0 for c in t}
+    return {c: (len(pairs) - same(pairs)) * 100 // len(every) for c, pairs in t.items()}
+
+
 def body(ctx):
     t = tables()
     tag, fresh = since()
-    rows = []
+    rows, pct = [], progress(t)
     for code in LOCALE:
         pairs = t[code]
         new = f'<td>{len(fresh.get(code, ()))}</td>' if tag else ''
-        rows.append(f'<tr><th scope="row"><span lang="{code}">{NAMES[code]}</span></th><td>{len(pairs)}</td><td>{same(pairs)}</td>{new}'
+        bar = (f'<td class="tr-pct"><span class="tr-bar" role="img" aria-label="{ctx.esc(ctx.F("In its own words: %s", str(pct[code]) + "%"))}"><i style="width:{pct[code]}%"></i></span>'
+               f' <b>{pct[code]}%</b></td>')
+        rows.append(f'<tr><th scope="row"><span lang="{code}">{NAMES[code]}</span></th>{bar}<td>{len(pairs)}</td><td>{same(pairs)}</td>{new}'
                     f'<td><button type="button" class="btn line small" data-lang="{code}">[[Look through it]]</button></td></tr>')
     new_head = f'<th scope="col">{ctx.F("New since %s", tag)}</th>' if tag else ''
     new_tick = (f'<label class="tick"><input type="checkbox" id="tr-new"> {ctx.F("Only those new since %s", tag)}</label>' if tag else '')
@@ -107,7 +118,7 @@ def body(ctx):
 </div>
 <div class="wrap narrow tr">
   <table class="tr-sum">
-    <thead><tr><th scope="col">[[Language]]</th><th scope="col">[[Phrases]]</th><th scope="col">[[Still in English]]</th>{new_head}<th scope="col"><span class="sr">[[Look through it]]</span></th></tr></thead>
+    <thead><tr><th scope="col">[[Language]]</th><th scope="col">[[Translated]]</th><th scope="col">[[Phrases]]</th><th scope="col">[[Still in English]]</th>{new_head}<th scope="col"><span class="sr">[[Look through it]]</span></th></tr></thead>
     <tbody>{"".join(rows)}</tbody>
   </table>
   <section id="look" aria-labelledby="h-look">

@@ -3,7 +3,7 @@
 # at build time: the newest tag like 15.0.0-beta.2 that is newer than the newest release tag (git tag), else none.
 # The role itself is given on Discord (by hand, or picked by the member in Discord's own Channels and Roles): this
 # site has no server and no bot, so nothing here touches Discord.
-import os, re, subprocess
+import html, os, re, subprocess
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 
@@ -24,6 +24,39 @@ def current_beta(tags=None):
     if not keyed: return None
     newest = max(keyed)
     return newest[1] if "-beta." in newest[1] else None
+
+
+# ---- (15.5, idea 200) the tester checklist: the same steps as /fgui acceptance in the game -------------------------
+# Read at build time from FantasyGlassUI/LiveAcceptance15.lua (ns.LIVE_ACCEPTANCE, made from specs/plans/LIVE_ACCEPTANCE.md):
+# each step with its id, its section and its words (for testers, in English in every language). The ticks are kept in
+# this browser only (script.js); the game keeps its own ticks per character.
+ACCEPTANCE = os.path.join(ROOT, "FantasyGlassUI", "LiveAcceptance15.lua")
+
+
+def checklist_items(path=None):
+    """[(section, [(id, text)])] in the file's order."""
+    try: src = open(path or ACCEPTANCE, encoding="utf-8").read()
+    except OSError: return []
+    out = []
+    for iid, sec, text in re.findall(r'\{ id = "([0-9a-f]{6,16})", section = "((?:[^"\\]|\\.)*)", text = "((?:[^"\\]|\\.)*)" \}', src):
+        text = text.replace('\\"', '"')
+        if not out or out[-1][0] != sec: out.append((sec, []))
+        out[-1][1].append((iid, text))
+    return out
+
+
+def checklist_html(ctx):
+    groups = checklist_items()
+    if not groups: return ''
+    e = lambda s: html.escape(s, quote=True).replace('[', '&#91;').replace('{', '&#123;')
+    n = sum(len(items) for _, items in groups)
+    secs = ''.join(f'<h3 lang="en">{e(sec)}</h3><ul class="beta-check">'
+                   + ''.join(f'<li><label><input type="checkbox" data-id="{iid}"> <span lang="en">{e(text)}</span></label></li>' for iid, text in items)
+                   + '</ul>' for sec, items in groups)
+    return (f'<section aria-labelledby="h-check" id="checklist"><h2 id="h-check">{ctx.F("Tester checklist for %s", html.escape(ctx.version))}</h2>'
+            '<p>[[The same steps as <code>/fgui acceptance</code> in the game, to tick off as you test. Your ticks here stay in this browser; the game keeps its own for each character.]]</p>'
+            f'<p class="beta-count" id="beta-count" role="status" data-n="{n}" data-fmt="[[%d of %d done]]">{ctx.F("%d of %d done", 0, n)}</p>'
+            f'{secs}<p><button type="button" class="btn line small" id="beta-clear">[[Clear my ticks]]</button></p></section>')
 
 
 def body(ctx):
@@ -50,6 +83,7 @@ def body(ctx):
     <p>[[In the game, open <code>/fgui</code> and press <b>Report a problem</b>: it writes what we need, the beta's version among it. Paste it in the beta testers' channel or in <a href="{{{{github}}}}/issues/new/choose">a new issue on GitHub</a>, with what you did just before.]]</p>
     <p>[[What we know about is on <a href="/known-issues/">Known issues</a>, and what each beta changed is in the <a href="/changelog/">changelog</a> once it is out.]]</p>
   </section>
+  {checklist_html(ctx)}
   <section aria-labelledby="h-back"><h2 id="h-back">[[Going back]]</h2>
     <p>[[Set the release type back to <b>Release</b> in the CurseForge app. You keep the beta until the next release comes out, or reinstall to go back at once. Your settings stay as they are: a beta never needs a new profile.]]</p>
     <p>[[Leaving the testers is as easy: ask on Discord to drop the role, or remove it yourself in Channels and Roles.]]</p>

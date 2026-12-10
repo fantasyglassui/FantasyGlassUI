@@ -34,6 +34,7 @@ belongs to the team that fills it. **One page is one folder, and nobody edits an
 | Beta testers (15.0, in the footer; linked from Get started's beta box) | `pages/beta/` (whether a beta is out comes from the git tags at build time) | `/beta/` | `/de/beta/` | W3 |
 | Settings builder (15.0, in the footer) | `pages/settings-builder/` (the switches from `site/features.json`, their defaults and the theme keys from `FantasyGlassUI/Core.lua`, read at build time; the code is a profile string, `SUI1!`) | `/settings-builder/` | `/de/settings-builder/` | W3 |
 | Plugin API (15.0, in the footer) | `pages/plugin-api/` (from `FantasyGlassUI/API.md` at build time, in English in every language) | `/plugin-api/` | `/de/plugin-api/` | W3 |
+| Search (15.5, in the footer and under More) | `pages/search/` (the index is written into the page at build time; switches and commands from `site/features.json` in the browser) | `/search/` | `/de/search/` | W3 |
 | Guide gallery (15.0, in the footer; linked from Guide and Gold `#guides`) | `pages/guides-gallery/` (`guides.json` holds the guides and their share codes, each checked line by line by `body.py` with Guide and Gold's `check_guide`; the examples are made by `tools/guides_gallery_examples.py` from the add-on's own guides, needs lupa) | `/guides-gallery/` | `/de/guides-gallery/` | W3 |
 | Plan page | `plan/` (`plan_page.py`) | `/plan/` (every language inside it) | | W3 |
 
@@ -103,7 +104,7 @@ empty cue list (`"cues": []`), and while it is empty no caption file and no `<tr
   name as that picture's `"shot"`; the caption then says Screenshot from the game. A video says Coming soon until its
   `"url"` is filled in (a `"file"` in `site/video/` also plays it on the page). The press kit shows the same pictures,
   and the animated Starcut banner (`pages/press/files/`, the SVG by hand, the GIF by the same tool). An image card of
-  any theme is drawn in the browser (`script.js`, canvas to PNG). There is no voting: the site has no server.
+  any theme is drawn in the browser (`script.js`, canvas to PNG). (15.5) Votes are thumbs-up on GitHub issues, counted at build time (see 15.5 below).
 - Theme contest (14.0, on the gallery, `#contest`): a prompt for each month in `media.json` (`"contest"`, by month
   number, the same every year; the build shows its month's, the page the reader's). Entries are posted in #themes on
   Discord; the owner adds the month's winner to `gallery.json` like any entry, with `"contest": "YYYY-MM"` (the month it
@@ -380,3 +381,26 @@ light and dark (remembered; the system's choice until pressed) and a worn theme 
 - **Roadmap voting** (`/roadmap/#vote`): a thumbs-up on a GitHub issue titled `Vote: #<idea number> ...`; run
   `python3 site-src/tools/roadmap_votes.py` before a publish to count them into `pages/roadmap/votes.json`. An idea
   without such an issue gets an Ask for a vote link that opens one with its title filled in.
+
+### 15.5 (group J)
+
+- **Search** (`/search/`, in the footer and first under More; `pages/search/`): every page, how-to page, theme page, the
+  players' guides, the common questions on Get started and the open known issues, written into the page at build time in
+  its language (`entries()`), and every switch and command from `/features.json` in the browser (`script.js`). Each word
+  typed must be found; a title match comes first. `?q=` keeps the words. Nothing is sent anywhere.
+- **Each switch's changelog**: the build writes `/changelog/history.json` (`{key: [versions]}`, from the same links the
+  Changelog draws); the Features page shows "Changed in 15.0, 14.5" under a switch, linking
+  `/changelog/#feature=<key>`, which shows only the lines that name it, with a link back to its row.
+- **Likes on guides and votes on themes** (guide gallery and theme gallery): a thumbs-up on a GitHub issue titled
+  `Guide: <id>` or `Theme: <name-in-lower-case>`; run `python3 site-src/tools/community_votes.py` before a publish (with
+  `roadmap_votes.py`) to count them into `pages/guides-gallery/likes.json` and `pages/gallery/votes.json`. The most liked
+  come first. The owner moderates as on any issue (closing or locking one takes it out of the count).
+- **Community spotlight** (Home, under the theme of the month): `pages/home/spotlight.json`, one player's setup or guide a
+  month, added by hand with the player's leave. Nothing shows while it is empty.
+- **Translation progress** (Help with translations): a bar per language, the share of the add-on's phrases in its own words.
+- **Tester checklist** (Beta testers, `#checklist`): the steps of `/fgui acceptance`, read from
+  `FantasyGlassUI/LiveAcceptance15.lua` at build time, with ticks kept in the browser.
+- **Known issues in the game**: `tools/known_issues_addon.py` (run by `known_issues.py`) writes the open ones into
+  `FantasyGlassUI/Reliability155.lua` for `/fgui issues`; `--check` says whether the add-on's list matches the page.
+- **Discord**: `tools/discord_faq.py` prints a short FAQ for a bot's help answers, from Get started's common questions;
+  `make_discord.py` puts a "copy your WTF folder first" line on a big release's first post (x.y.0).

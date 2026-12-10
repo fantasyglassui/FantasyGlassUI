@@ -1,0 +1,4 @@
+{
+ "_about": "(15.5, idea 197) The monthly community spotlight on Home: one player's setup or guide a month, picked by hand from what players share on Discord (#show-your-ui, #guides) and added here with their leave. One entry per month: month (YYYY-MM), kind (setup or guide), title, by (the name they want shown), text (a few sentences, in their words or ours), link (a page of this site such as /guides-gallery/#g-<id> or /gallery/, or an https address), and optionally shot (a screenshot's name in site/shots/, with -480 and -800 sizes). Home shows the newest one whose month has come, and links the four before it; with no entry, nothing shows. The words are shown in English unless site_tr.py has them. Never write an entry for a player who has not said yes.",
+ "entries": []
+}

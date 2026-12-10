@@ -232,6 +232,7 @@ ns:NewModule("versionNotice", function()
         if ns.root and ns.root.toldVersion and not ns:IsNewerVersion(version, ns.root.toldVersion) then return false end
         if ns.root then ns.root.toldVersion = version end
         ns:PrintRaw(format(ns:Tr("version %s is out (you have %s). Seen from %s."), version, ns.version, tostring(from or "?")))
+        if ns.BackupReminder then pcall(ns.BackupReminder, ns, version) end      -- (15.5) a big update: copy the saved data first
         if ns.Toast and ns.db.toasts then
             pcall(ns.Toast, ns, ns.MEDIA .. "icon.tga", ns:Tr("Update available"), format(ns:Tr("Fantasy Glass UI %s is out."), version))
         end

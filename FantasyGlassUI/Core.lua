@@ -3910,6 +3910,9 @@ ns.helpLines = {
     { "/fgui chattabs [questing|raiding|trading]", "make a Loot tab and a Whispers tab, or a preset's tabs" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui stopped", "the parts that switched themselves off in the last seven days, and why" },     -- (15.5)
+    { "/fgui feedback", "a short feedback form to copy and post on Discord" },     -- (15.5)
+    { "/fgui issues", "the known issues of this version, each with its way round it" },     -- (15.5)
     { "/fgui profdash", "every profession on every character: skill, recipes, what to learn now and crafts ready" },     -- (15.5) secd
     { "/fgui skillcolors [profession]", "where each recipe you know turns yellow, green and grey" },     -- (15.5) secd
     { "/fgui matsource <item>", "where a material dropped, was gathered or fished, and who sells it, from your own records" },     -- (15.5) secd
@@ -4206,6 +4209,9 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    stopped = function() ns:ShowStopLog() end,                     -- (15.5) Reliability155.lua
+    feedback = function() ns:ShowFeedback() end,                   -- (15.5)
+    issues = function() ns:ShowKnownIssues() end,                  -- (15.5)
     profdash = function() if ns:LoadGold() and ns.ShowProfDash then ns:ShowProfDash() end end,     -- (15.5) secd
     skillcolors = function(t) if ns:LoadGold() and ns.ShowSkillColours then ns:ShowSkillColours(t) end end,     -- (15.5) secd
     matsource = function(t) if ns:LoadGold() and ns.ShowMaterialSource then ns:ShowMaterialSource(t) end end,     -- (15.5) secd

@@ -183,11 +183,62 @@ def month(ctx):
             + ''.join(out) + '</div></section>')
 
 
+# ---- (15.5, idea 197) the monthly community spotlight: a player's setup or guide, from spotlight.json -------------
+SPOTLIGHT = os.path.join(HERE, 'spotlight.json')
+SPOT_KINDS = {'setup': "[[A player's setup]]", 'guide': "[[A player's guide]]"}
+
+
+def spotlights(path=None, today=None):
+    """The entries whose month has come, newest first; a bad entry stops the build."""
+    import datetime
+    try: d = json.load(open(path or SPOTLIGHT, encoding='utf-8'))
+    except OSError: return []
+    now = (today or datetime.date.today()).strftime('%Y-%m')
+    out, seen = [], set()
+    for x in d.get('entries', []):
+        bad = lambda why: SystemExit(f'pages/home/spotlight.json: {x!r}: {why}')
+        if not isinstance(x, dict) or not re.fullmatch(r'\d{4}-(0[1-9]|1[0-2])', str(x.get('month', ''))): raise bad('month as YYYY-MM')
+        if x['month'] in seen: raise bad('one entry a month')
+        if x.get('kind') not in SPOT_KINDS: raise bad('kind is setup or guide')
+        for k in ('title', 'by', 'text', 'link'):
+            if not isinstance(x.get(k), str) or not x[k].strip(): raise bad(f'{k} is needed')
+        if not re.match(r'^(/[^\s"<>]*|https://[^\s"<>]+)$', x['link']): raise bad('link is a path of this site or an https address')
+        if x.get('shot') and not re.fullmatch(r'[a-z0-9-]+', x['shot']): raise bad('shot is a screenshot name')
+        seen.add(x['month'])
+        if x['month'] <= now: out.append(x)
+    return sorted(out, key=lambda x: x['month'], reverse=True)
+
+
+def spotlight(ctx, entries=None):
+    import html
+    from site_tr import SITE
+    items = spotlights() if entries is None else entries
+    if not items: return ''
+    e = lambda s: html.escape(str(s), quote=True).replace('[', '&#91;').replace('{', '&#123;')
+    def words(s):
+        if ctx.lang == 'en' or s in SITE: return e(ctx.T(s)), ''
+        return e(s), ' lang="en"'
+    x = items[0]
+    title, tl = words(x['title'])
+    text, xl = words(x['text'])
+    link = x['link']                                   # (a path of this site is put in the page's language by the build)
+    shot = f'<fg-shot name="{e(x["shot"])}" alt="{title}" sizes="(max-width: 700px) 100vw, 520px">' if x.get('shot') else ''
+    earlier = ''.join(f'<li><a href="{e(y["link"])}"{words(y["title"])[1]}>{words(y["title"])[0]}</a> · {e(y["month"])}</li>' for y in items[1:5])
+    earlier = f'<details class="spot-more"><summary>[[Earlier spotlights]]</summary><ul>{earlier}</ul></details>' if earlier else ''
+    return ('<section class="section" id="spotlight" aria-labelledby="sp-h"><div class="wrap">'
+            '<div class="eyebrow">[[Community spotlight]]</div><h2 id="sp-h">[[This month in the community]]</h2>'
+            f'<article class="spot card">{shot}<div class="spot-text"><span class="spot-kind">{SPOT_KINDS[x["kind"]]} · {e(x["month"])}</span>'
+            f'<h3{tl}>{title}</h3><p class="spot-by">[[By]] {e(x["by"])}</p><p{xl}>{text}</p>'
+            f'<p class="cta"><a class="btn small" href="{e(link)}">[[Have a look]]</a></p>{earlier}</div></article>'
+            '<p class="faint">[[Share your setup in #show-your-ui or your guide in #guides on Discord: each month we pick one to show here, with your leave.]]</p>'
+            '</div></section>')
+
+
 def body(ctx):
     # (the build translates the marked words in what this returns, the slot's among them)
     return (open(HERE + '/body.html', encoding='utf-8').read().replace('<!--TRAILER-->', trailer(ctx.lang))
             .replace('<!--COMING-->', _roadmap().coming_link(ctx))
-            .replace('<!--MONTH-->', month(ctx)))
+            .replace('<!--MONTH-->', month(ctx) + spotlight(ctx)))
 
 
 def extra(out_dir, values):

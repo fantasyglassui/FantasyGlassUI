@@ -23,3 +23,7 @@ How the pages are made, which file holds each page's body, and the shared look: 
   from CHANGELOG.md, each under 2,000 characters; `known_issues.py` refreshes the Known issues page from GitHub.
   (15.0) `roadmap_votes.py` counts the votes on the Roadmap's ideas (thumbs-up on GitHub issues titled "Vote: #n"): run
   it before each publish, like `known_issues.py`.
+  (15.5) `community_votes.py` counts the likes on the guide gallery's guides and the votes on the theme gallery's themes
+  the same way (issues titled "Guide: <id>" and "Theme: <name>"): run it before each publish too. `known_issues_addon.py`
+  (run by `known_issues.py`) writes the open known issues into the add-on for `/fgui issues`; `discord_faq.py` prints a
+  short FAQ for a Discord bot from Get started's common questions.
