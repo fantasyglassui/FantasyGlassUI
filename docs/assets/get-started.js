@@ -34,7 +34,7 @@
       if (cut) rows = rows.slice(0, 10);                         // the everyday ones first
       $("cmore").hidden = !cut; $("cmore").textContent = F("Show all %d commands", DATA.commands.length);
       $("clist").innerHTML = rows.map(function (c) {
-        return '<tr><th scope="row"><code>' + mark(c.cmd, q) + "</code></th><td>" + mark(L(c.desc), q) + '</td><td><button class="btn line small copy" type="button" data-c="' + esc(short(c.cmd)) + '">' + L("Copy") + '<span class="sr-only"> ' + esc(short(c.cmd)) + "</span></button></td></tr>";
+        return '<tr><th scope="row"><code>' + mark(c.cmd, q) + "</code>" + (c.new ? ' <em class="fnew">' + L("New") + "</em>" : "") + "</th><td>" + mark(L(c.desc), q) + '</td><td><button class="btn line small copy" type="button" data-c="' + esc(short(c.cmd)) + '">' + L("Copy") + '<span class="sr-only"> ' + esc(short(c.cmd)) + "</span></button></td></tr>";
       }).join("");
       $("commands").hidden = !cn;
     }

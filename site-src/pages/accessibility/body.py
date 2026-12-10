@@ -98,7 +98,8 @@ def stories_html(ctx):
         cards.append(f'<article class="story card" id="story-{html.escape(s["id"])}"><p class="story-need"><a href="#{s["need"]}">{needs[s["need"]]}</a></p>'
                      f'<h3>{w(s["title"])}</h3><p>{w(s["text"])}</p>{who}' + (f'<p class="story-sw">[[The switches]]</p><ul lang="en">{sw}</ul>' if sw else '') + '</article>')
     if not cards: return ''
-    return ('<section class="stories" id="stories" aria-labelledby="h-stories">\n    <h2 id="h-stories">[[How players set it up]]</h2>\n'
+    head = '[[How players set it up]]' if any(s.get('by') for s in d.get('stories', [])) else '[[Example setups]]'     # (15.5) honest while all are ours
+    return ('<section class="stories" id="stories" aria-labelledby="h-stories">\n    <h2 id="h-stories">' + head + '</h2>\n'
             '    <p>[[Short write-ups of the accessibility features in use, need by need. Until players send their own, the ones here are examples we wrote, and each says so.]]</p>\n'
             f'    <div class="story-grid">{"".join(cards)}</div>\n'
             '    <p>[[How do you use them? Tell us in a few lines on <a href="{{discord}}">Discord</a> or at <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a>, with the name you want shown, and say we may put it here. Your story helps the next player find what they need.]]</p>\n'

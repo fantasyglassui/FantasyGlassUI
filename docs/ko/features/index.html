@@ -43,7 +43,7 @@
 <meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
 <script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="ko",page="features/",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
-<link rel="stylesheet" href="/assets/site.css?v=9495293704">
+<link rel="stylesheet" href="/assets/site.css?v=481c8cd014">
 <style>
 /* Features (W2): every switch, a section at a time with the list of sections on the left, and the comparison. */
 .page-head .jump { margin: 14px 0 0; font-weight: 600; }
@@ -117,6 +117,11 @@
   .cmp td { padding: 3px 0; border: 0; }
   .cmp td::before { content: attr(data-label) ": "; color: var(--faint); font-weight: 600; }
 }
+
+/* (15.5) a switch not yet tried in the real game */
+.fnew { display: inline-block; font-style: normal; font-size: .72em; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  padding: 1px 6px; margin-left: 4px; border: 1px solid var(--eyebrow); color: var(--eyebrow); border-radius: 3px; vertical-align: 2px; }
+.newnote .fnew { margin-left: 0; margin-right: 4px; }
 </style>
 </head>
 <body>
@@ -125,7 +130,7 @@
   <div class="wrap">
     <a class="brand" href="/ko/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
     <nav class="site-nav" id="site-nav" aria-label="페이지">
-      <ul><li><a href="/ko/">홈</a></li><li><a href="/ko/features/" aria-current="page">기능</a></li><li><a href="/ko/themes/">테마</a></li><li><a href="/ko/guide-and-gold/">안내서와 골드</a></li><li><a href="/ko/get-started/">시작하기</a></li><li><a href="/ko/changelog/">변경 내역</a></li><li><a href="/ko/roadmap/">로드맵</a></li><li><a href="/ko/map/">세계 지도</a></li></ul>
+      <ul><li><a href="/ko/">홈</a></li><li><a href="/ko/features/" aria-current="page">기능</a></li><li><a href="/ko/themes/">테마</a></li><li><a href="/ko/guide-and-gold/">안내서와 골드</a></li><li><a href="/ko/get-started/">시작하기</a></li><li><a href="/ko/changelog/">변경 내역</a></li><li><a href="/ko/roadmap/">로드맵</a></li><li class="nav-more"><details><summary>더 보기</summary><ul class="more-list"><li><a href="/ko/tour/">기능 둘러보기</a></li><li><a href="/ko/settings-builder/">설정 빌더</a></li><li><a href="/ko/gallery/">테마 갤러리</a></li><li><a href="/ko/guides-gallery/">안내서 갤러리</a></li><li><a href="/ko/map/">세계 지도</a></li><li><a href="/ko/accessibility/">접근성</a></li><li><a href="/ko/known-issues/">알려진 문제</a></li><li><a href="/ko/beta/">베타 테스터</a></li><li><a href="/ko/press/">보도 자료</a></li><li><a href="/ko/marketplace/">스튜디오 배치</a></li><li><a href="/ko/translate/">번역 돕기</a></li><li><a href="/ko/plugin-api/">플러그인 API</a></li></ul></details></li></ul>
       <div class="head-tools">
         <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">언어</span><select id="lang"><option value="/features/" data-code="en" lang="en">English</option><option value="/de/features/" data-code="de" lang="de">Deutsch</option><option value="/fr/features/" data-code="fr" lang="fr">Français</option><option value="/es/features/" data-code="es" lang="es">Español</option><option value="/ru/features/" data-code="ru" lang="ru">Русский</option><option value="/pt/features/" data-code="pt" lang="pt">Português</option><option value="/it/features/" data-code="it" lang="it">Italiano</option><option value="/ko/features/" data-code="ko" lang="ko" selected>한국어</option><option value="/zh/features/" data-code="zh" lang="zh-Hans">中文</option></select></label>
         <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="어두운 모드"><span class="sr-only">어두운 모드</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -142,6 +147,7 @@
   <div class="wrap page-head">
     <h1>기능</h1>
     <p class="lede">Fantasy Glass UI가 하는 모든 일을 게임에서 하는 일별로 묶었습니다. 모든 스위치는 옵션 창에 같은 이름으로 있고, 하나하나 따로 켜고 끌 수 있습니다.</p>
+    <p class="dim newnote"><em class="fnew">새 기능</em> 새 기능 표시가 붙은 스위치는 15.0에서 추가되었고 실제 게임에서 아직 시험 중입니다. 어떻게 작동하는지 <a href="https://discord.gg/qeSMwQWyPR">Discord</a>에서 알려 주세요.</p>
     <p class="jump"><a href="#starcut">14.0의 Starcut</a> · <a href="#bubbles">14.0의 말풍선</a> · <a href="#compare">ElvUI, 게임 기본 인터페이스와의 비교</a></p>
   </div>
 
@@ -244,6 +250,7 @@
         <li><a href="/ko/gallery/">테마 갤러리</a></li>
         <li><a href="/ko/marketplace/">스튜디오 배치</a></li>
         <li><a href="/ko/translate/">번역 돕기</a></li>
+        <li><a href="/ko/map/">세계 지도</a></li>
         <li><a href="/ko/known-issues/">알려진 문제</a></li>
         <li><a href="/ko/tour/">기능 둘러보기</a></li>
         <li><a href="/ko/beta/">베타 테스터</a></li>
@@ -257,13 +264,13 @@
     </div>
     <div class="foot-row">
       <span>연락처: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>버전 <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span><time datetime="2026-12-04">2026-12-04</time> 업데이트</span><span class="sep" aria-hidden="true">·</span><span>WoW: Forever <b>1.60.1 (70938)</b> 기준으로 확인</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">소스 코드</a></span></p>
+      <p class="status"><span>버전 <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span><time datetime="2026-12-09">2026-12-09</time> 업데이트</span><span class="sep" aria-hidden="true">·</span><span>WoW: Forever <b>1.60.1 (70938)</b> 기준으로 확인</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">소스 코드</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="언어"><ul><li><a href="/features/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/features/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/features/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/features/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/features/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/features/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/features/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/features/" hreflang="ko" lang="ko" data-code="ko" aria-current="true">한국어</a></li><li><a href="/zh/features/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
     <p class="trnote">이 페이지는 원어민 검토 없이 번역되었습니다. 수정 제안을 환영합니다.</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=2dd8abee61" defer></script>
-<script src="/assets/features.js?v=c28ba4aff7" defer></script>
+<script src="/assets/site.js?v=5902873085" defer></script>
+<script src="/assets/features.js?v=85654e619c" defer></script>
 </body>
 </html>

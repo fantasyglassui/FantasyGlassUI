@@ -142,7 +142,7 @@ def contest_html(ctx, all_gallery):
     if wins:
         won = "<ul class=\"contest-wins\">" + "".join(f'<li><a href="#gal-{i}">{e(t["name"])}</a> · {e(t["by"])} · {e(m)} · {e(prompt_of(m, ctx.T))}</li>' for m, t in wins for i in [all_gallery.index(t)]) + "</ul>"
     else:
-        won = "<p class=\"contest-none\">[[No winners yet: the first contest is this month's.]]</p>"
+        won = ""     # (15.5) nothing said until there is a winner
     return f'''  <section class="gal-contest" id="contest" aria-labelledby="h-contest">
     <h2 id="h-contest">[[Theme contest]]</h2>
     <p class="lede">[[Every month a prompt, and a theme made for it by you. Make one, share its code on Discord, and the one we pick joins this gallery.]]</p>
@@ -288,7 +288,8 @@ def videos_html(ctx):
             items = "".join("<li>" + ("[" "[" + x["text"] + "]" "]") + "</li>" for x in v["steps"])
             steps = f'<p class="vid-what">[[What it shows]]</p><ol class="vid-steps">{items}</ol>'
         return f'<article class="vid" id="video-{e(v["id"])}">{view}<h3>{title}</h3><p>{text}</p>{steps}<p>{link}</p></article>'
-    vids = media()["videos"]
+    vids = [v for v in media()["videos"] if v.get("file") or v.get("url")]     # (15.5) only videos that exist
+    if not vids: return ""
     guides = "".join(one(v) for v in vids if v.get("guide"))
     rest = "".join(one(v) for v in vids if not v.get("guide"))
     g = (f'<h3 class="vid-h" id="video-guides">[[Video guides]]</h3><p class="lede">[[Short clips for the first steps: setting up, the route planner and the gold tools.]]</p><div class="vids">{guides}</div>'
@@ -332,7 +333,17 @@ def screens_html(ctx, all_builtin):
                      f'<p class="gal-do"><a class="btn line small" href="{ctx.url("themes")}?theme={slug(t)}#themes">[[See it on the Themes page]]</a></p>')
         cards.append(f'<figure class="shot-card card" id="shot-{i}"><fg-shot name="{e(x["shot"])}" class="cut" sizes="(max-width: 760px) 100vw, 560px" alt="{e(x["title"])}">'
                      f'<figcaption><b{en}>{e(x["title"])}</b> <span class="gal-by">[[By]] {e(x["by"])}</span>{theme}</figcaption></figure>')
-    grid = f'<div class="shots">{"".join(cards)}</div>' if cards else '<p class="pic-note">[[No screenshots yet: yours could be the first.]]</p>'
+    if not cards:     # (15.5) no empty gallery: only how to share one
+        return f'''  <section class="gal-shots" id="screenshots" aria-labelledby="h-shots">
+    <h2 id="h-shots">[[Share yours]]</h2>
+    <ol>
+      <li>[[Take a screenshot in the game (Print Screen). Leave out other players' names and chat.]]</li>
+      <li>[[Copy your theme's code: <code>/fgui look</code>, then Your own theme. Wearing one of the add-on's themes? Its name is enough.]]</li>
+      <li>[[Post both in <b>#screenshots</b> on Discord, with the name you want shown, and say we may put it here.]]</li>
+    </ol>
+    <p><a class="btn line" href="{{{{discord}}}}">[[Share it on Discord]]</a></p>
+  </section>'''
+    grid = f'<div class="shots">{"".join(cards)}</div>'
     return f'''  <section class="gal-shots" id="screenshots" aria-labelledby="h-shots">
     <h2 id="h-shots">[[Players' screenshots]]</h2>
     <p class="lede">[[Interfaces players have made their own, each with the theme it wears, to copy into your game.]]</p>
@@ -388,13 +399,15 @@ def body(ctx):
       <label class="gal-code"><span class="sr">[[Theme code]]</span><input type="text" readonly value="{e(code)}" id="gal-code-{i}"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-{i}">[[Copy the code]]</button> <a class="btn line small" href="{e(link)}">[[Try it in the maker]]</a> <a class="btn line small" href="#card" data-card="g:{i}">[[Make an image card]]</a></p>
     </article>''')
+    vids = videos_html(ctx)     # (15.5) the Videos link only while there are videos
+    vlink = ' · <a href="#video">[[Videos]]</a>' if vids else ''
     return f'''<!-- The players' theme gallery (14.0). pages/gallery/body.py, gallery.json and media.json; see site-src/PAGES.md. -->
 <div class="wrap narrow page-head">
   <h1>[[Players' theme gallery]]</h1>
   <p class="lede">[[Themes made by players and by us, to copy into your game. Each one is a short code: nothing is downloaded.]]</p>
   <p class="start">[[In the game: <code>/fgui look</code>, then Your own theme, and paste the code.]]</p>
   <p class="start">[[Dashboard layouts and animations for the Studio have a page of their own: <a href="/marketplace/">Studio layouts</a>.]]</p>
-  <p class="start gal-jump"><a href="#month">[[Theme of the month]]</a> · <a href="#contest">[[Theme contest]]</a> · <a href="#card">[[An image card of a theme]]</a> · <a href="#screenshots">[[Players' screenshots]]</a> · <a href="#pictures">[[Pictures]]</a> · <a href="#video">[[Videos]]</a> · <a href="#join">[[Join in]]</a></p>
+  <p class="start gal-jump"><a href="#month">[[Theme of the month]]</a> · <a href="#contest">[[Theme contest]]</a> · <a href="#card">[[An image card of a theme]]</a> · <a href="#screenshots">[[Players' screenshots]]</a> · <a href="#pictures">[[Pictures]]</a>{vlink} · <a href="#join">[[Join in]]</a></p>
 </div>
 <div class="wrap gal-wrap">
   <section class="gal-month" id="month" aria-labelledby="h-month">
@@ -412,7 +425,7 @@ def body(ctx):
 {card_html(ctx, all_builtin, all_themes)}
 {screens_html(ctx, all_builtin)}
 {pictures_html(ctx)}
-{videos_html(ctx)}
+{vids}
 {GUIDE}
   <section class="gal-share" id="join" aria-labelledby="h-share">
     <h2 id="h-share">[[Share yours]]</h2>

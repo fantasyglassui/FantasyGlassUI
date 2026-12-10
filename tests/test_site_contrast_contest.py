@@ -61,7 +61,7 @@ def test_site_contest():
     assert "[[Contest winner]]" in badge and "2026-12" in badge and prompts["12"]["prompt"] in badge
     assert gallery.winner_badge(Ctx(), dict(won, contest=None)) == ""
     assert "contest-wins" in gallery.contest_html(Ctx(), [won]) and "#gal-0" in gallery.contest_html(Ctx(), [won])
-    assert "No winners yet" in gallery.contest_html(Ctx(), [dict(won, contest=None)])
+    assert "contest-wins" not in gallery.contest_html(Ctx(), [dict(won, contest=None)])     # (15.5) no winners: no list, and no "no winners yet" line
     with pytest.raises(SystemExit):
         gallery.winner_badge(Ctx(), dict(won, contest="December"))
     for t in json.load(open(os.path.join(ROOT, "site-src", "pages", "gallery", "gallery.json"), encoding="utf-8"))["themes"]:

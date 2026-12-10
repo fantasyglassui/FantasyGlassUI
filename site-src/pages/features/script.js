@@ -27,7 +27,7 @@
   }
   function rows(items, q) {
     return '<ul class="frows">' + items.map(function (it) {
-      return '<li id="k-' + esc(it.key) + '"' + (it.key === want ? ' class="hit" tabindex="-1"' : "") + "><b>" + mark(L(it.label), q) + "</b>" + (it.desc ? "<span>" + mark(L(it.desc), q) + "</span>" : "") + "</li>";
+      return '<li id="k-' + esc(it.key) + '"' + (it.key === want ? ' class="hit" tabindex="-1"' : "")  + "><b>" + mark(L(it.label), q) + (it.new ? ' <em class="fnew">' + L("New") + "</em>" : "") + "</b>" + (it.desc ? "<span>" + mark(L(it.desc), q) + "</span>" : "") + "</li>";
     }).join("") + "</ul>";
   }
   function shot(title) {

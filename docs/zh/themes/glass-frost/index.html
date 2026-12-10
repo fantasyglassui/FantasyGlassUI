@@ -43,7 +43,7 @@
 <meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
 <script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="zh",page="themes/glass-frost/",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
-<link rel="stylesheet" href="/assets/site.css?v=9495293704">
+<link rel="stylesheet" href="/assets/site.css?v=481c8cd014">
 <style>
 /* A theme's own page (14.5): its look painted from its colors, its colors, the command, its code and an image card. */
 .page-head .lede { color: var(--text); font-size: 1.2rem; margin: 0 0 12px; }
@@ -85,7 +85,7 @@
   <div class="wrap">
     <a class="brand" href="/zh/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
     <nav class="site-nav" id="site-nav" aria-label="页面">
-      <ul><li><a href="/zh/">首页</a></li><li><a href="/zh/features/">功能</a></li><li><a href="/zh/themes/">主题</a></li><li><a href="/zh/guide-and-gold/">指南与金币</a></li><li><a href="/zh/get-started/">开始使用</a></li><li><a href="/zh/changelog/">更新日志</a></li><li><a href="/zh/roadmap/">路线图</a></li><li><a href="/zh/map/">世界地图</a></li></ul>
+      <ul><li><a href="/zh/">首页</a></li><li><a href="/zh/features/">功能</a></li><li><a href="/zh/themes/">主题</a></li><li><a href="/zh/guide-and-gold/">指南与金币</a></li><li><a href="/zh/get-started/">开始使用</a></li><li><a href="/zh/changelog/">更新日志</a></li><li><a href="/zh/roadmap/">路线图</a></li><li class="nav-more"><details><summary>更多</summary><ul class="more-list"><li><a href="/zh/tour/">功能导览</a></li><li><a href="/zh/settings-builder/">设置生成器</a></li><li><a href="/zh/gallery/">主题画廊</a></li><li><a href="/zh/guides-gallery/">指南画廊</a></li><li><a href="/zh/map/">世界地图</a></li><li><a href="/zh/accessibility/">辅助功能</a></li><li><a href="/zh/known-issues/">已知问题</a></li><li><a href="/zh/beta/">测试员</a></li><li><a href="/zh/press/">媒体资料包</a></li><li><a href="/zh/marketplace/">工作室布局</a></li><li><a href="/zh/translate/">协助翻译</a></li><li><a href="/zh/plugin-api/">插件 API</a></li></ul></details></li></ul>
       <div class="head-tools">
         <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">语言</span><select id="lang"><option value="/themes/glass-frost/" data-code="en" lang="en">English</option><option value="/de/themes/glass-frost/" data-code="de" lang="de">Deutsch</option><option value="/fr/themes/glass-frost/" data-code="fr" lang="fr">Français</option><option value="/es/themes/glass-frost/" data-code="es" lang="es">Español</option><option value="/ru/themes/glass-frost/" data-code="ru" lang="ru">Русский</option><option value="/pt/themes/glass-frost/" data-code="pt" lang="pt">Português</option><option value="/it/themes/glass-frost/" data-code="it" lang="it">Italiano</option><option value="/ko/themes/glass-frost/" data-code="ko" lang="ko">한국어</option><option value="/zh/themes/glass-frost/" data-code="zh" lang="zh-Hans" selected>中文</option></select></label>
         <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="深色模式"><span class="sr-only">深色模式</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -147,6 +147,7 @@
         <li><a href="/zh/gallery/">主题画廊</a></li>
         <li><a href="/zh/marketplace/">工作室布局</a></li>
         <li><a href="/zh/translate/">协助翻译</a></li>
+        <li><a href="/zh/map/">世界地图</a></li>
         <li><a href="/zh/known-issues/">已知问题</a></li>
         <li><a href="/zh/tour/">功能导览</a></li>
         <li><a href="/zh/beta/">测试员</a></li>
@@ -160,13 +161,13 @@
     </div>
     <div class="foot-row">
       <span>联系: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>版本 <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span>更新于 <time datetime="2026-12-04">2026-12-04</time></span><span class="sep" aria-hidden="true">·</span><span>已对照 WoW: Forever <b>1.60.1 (70938)</b> 检查</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">源代码</a></span></p>
+      <p class="status"><span>版本 <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span>更新于 <time datetime="2026-12-09">2026-12-09</time></span><span class="sep" aria-hidden="true">·</span><span>已对照 WoW: Forever <b>1.60.1 (70938)</b> 检查</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">源代码</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="语言"><ul><li><a href="/themes/glass-frost/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/themes/glass-frost/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/themes/glass-frost/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/themes/glass-frost/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/themes/glass-frost/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/themes/glass-frost/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/themes/glass-frost/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/themes/glass-frost/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/themes/glass-frost/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh" aria-current="true">中文</a></li></ul></nav>
     <p class="trnote">本页翻译未经母语者校对，欢迎指正。</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=2dd8abee61" defer></script>
+<script src="/assets/site.js?v=5902873085" defer></script>
 <script src="/assets/theme-page.js?v=5935ea653b" defer></script>
 </body>
 </html>

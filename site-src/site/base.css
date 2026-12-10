@@ -244,6 +244,24 @@ section.block > .wrap > header .eyebrow { margin: 0; }
   .site-nav ul a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--gold); padding-left: 12px; }
   .head-tools { justify-content: space-between; }
 }
+/* (15.5) More: the pages not in the top row */
+.nav-more { position: relative; display: flex; align-items: center; }
+.nav-more summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; min-height: 40px; color: var(--nav); font-weight: 600; font-size: 0.95rem; }
+.nav-more summary::-webkit-details-marker { display: none; }
+.nav-more summary::after { content: ""; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+.nav-more details[open] summary::after { transform: translateY(1px) rotate(-135deg); }
+.nav-more summary:hover { color: var(--text); }
+.nav-more.cur summary { color: var(--gold); }
+.site-nav .nav-more .more-list { position: absolute; top: 100%; right: 0; z-index: 60; flex-direction: column; flex-wrap: nowrap; gap: 0; min-width: 230px;
+  padding: 6px 0; background: var(--bar); border: 1px solid var(--line); box-shadow: 0 10px 28px rgba(0, 0, 0, .35); }
+.site-nav .nav-more .more-list a { display: flex; min-height: 40px; padding: 0 16px; white-space: nowrap; }
+.site-nav .nav-more .more-list a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--gold); }
+@media (max-width: 1020px) {
+  .nav-more { display: block; }
+  .nav-more summary { display: flex; min-height: 48px; padding: 0 4px; border-bottom: 1px solid var(--rule); font-size: 1.05rem; }
+  .site-nav .nav-more .more-list { position: static; min-width: 0; padding: 0 0 0 14px; border: 0; box-shadow: none; background: none; }
+  .site-nav .nav-more .more-list a { padding: 0 4px; white-space: normal; }
+}
 @media (max-width: 380px) { .brand { font-size: 1.1rem; gap: 8px; } .head-dl { padding-inline: 12px; } }
 
 /* ---- footer ---- */

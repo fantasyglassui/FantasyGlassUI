@@ -5199,3 +5199,28 @@ SITE.update({  # (15.0) plugin API page, translation marks, compare versions
 "Send the marked lines": ("Markierte Zeilen senden", "Envoyer les lignes marquées", "Enviar las líneas marcadas", "Отправить отмеченные строки", "Enviar as linhas marcadas", "Invia le righe segnate", "표시한 줄 보내기", "发送已标记的行"),
 "The same guide on GitHub": ("Dieselbe Anleitung auf GitHub", "Le même guide sur GitHub", "La misma guía en GitHub", "То же руководство на GitHub", "O mesmo guia no GitHub", "La stessa guida su GitHub", "GitHub의 같은 안내", "GitHub 上的同一指南"),
 })
+
+# (15.5) the website clean-up: More in the menu, New on untried switches, example setups
+SITE.update({
+"More": ("Mehr", "Plus", "Más", "Ещё", "Mais", "Altro", "더 보기", "更多"),
+"New": ("Neu", "Nouveau", "Nuevo", "Новое", "Novo", "Nuovo", "새 기능", "新"),
+"Switches marked New arrived in 15.0 and are still being tried in the real game. Tell us how they work on <a href=\"{{discord}}\">Discord</a>.": (
+ "Schalter mit dem Zeichen Neu kamen mit 15.0 und werden noch im echten Spiel ausprobiert. Sag uns auf <a href=\"{{discord}}\">Discord</a>, wie sie funktionieren.",
+ "Les interrupteurs marqués Nouveau sont arrivés avec la 15.0 et sont encore en test dans le vrai jeu. Dis-nous sur <a href=\"{{discord}}\">Discord</a> comment ils marchent.",
+ "Los interruptores marcados como Nuevo llegaron con la 15.0 y aún se están probando en el juego real. Cuéntanos en <a href=\"{{discord}}\">Discord</a> cómo funcionan.",
+ "Переключатели с пометкой «Новое» появились в 15.0 и ещё проверяются в настоящей игре. Расскажите в <a href=\"{{discord}}\">Discord</a>, как они работают.",
+ "As opções marcadas como Novo chegaram na 15.0 e ainda estão sendo testadas no jogo real. Conte no <a href=\"{{discord}}\">Discord</a> como elas funcionam.",
+ "Gli interruttori segnati Nuovo sono arrivati con la 15.0 e sono ancora in prova nel gioco vero. Raccontaci su <a href=\"{{discord}}\">Discord</a> come funzionano.",
+ "새 기능 표시가 붙은 스위치는 15.0에서 추가되었고 실제 게임에서 아직 시험 중입니다. 어떻게 작동하는지 <a href=\"{{discord}}\">Discord</a>에서 알려 주세요.",
+ "标有“新”的开关来自 15.0，仍在真实游戏中测试。请在 <a href=\"{{discord}}\">Discord</a> 告诉我们效果如何。"),
+"Rather look first? Take the <a href=\"/tour/\">feature tour</a> or choose your switches in the <a href=\"/settings-builder/\">settings builder</a>.": (
+ "Lieber erst schauen? Mach den <a href=\"/tour/\">Funktionsrundgang</a> oder wähle deine Schalter im <a href=\"/settings-builder/\">Einstellungs-Baukasten</a>.",
+ "Vous préférez d'abord regarder ? Faites la <a href=\"/tour/\">visite des fonctionnalités</a> ou choisissez vos interrupteurs dans le <a href=\"/settings-builder/\">générateur de réglages</a>.",
+ "¿Prefieres mirar primero? Haz el <a href=\"/tour/\">recorrido por las funciones</a> o elige tus interruptores en el <a href=\"/settings-builder/\">generador de ajustes</a>.",
+ "Хотите сначала посмотреть? Пройдите <a href=\"/tour/\">обзор возможностей</a> или выберите переключатели в <a href=\"/settings-builder/\">конструкторе настроек</a>.",
+ "Prefere olhar primeiro? Faça o <a href=\"/tour/\">tour pelos recursos</a> ou escolha suas opções no <a href=\"/settings-builder/\">construtor de configurações</a>.",
+ "Preferisci prima dare un'occhiata? Fai il <a href=\"/tour/\">giro delle funzioni</a> o scegli i tuoi interruttori nel <a href=\"/settings-builder/\">generatore di impostazioni</a>.",
+ "먼저 살펴보고 싶으신가요? <a href=\"/tour/\">기능 둘러보기</a>를 해 보거나 <a href=\"/settings-builder/\">설정 빌더</a>에서 스위치를 골라 보세요.",
+ "想先看看？可以看<a href=\"/tour/\">功能导览</a>，或在<a href=\"/settings-builder/\">设置生成器</a>里选好开关。"),
+"Example setups": ("Beispiel-Einstellungen", "Exemples de réglages", "Configuraciones de ejemplo", "Примеры настроек", "Configurações de exemplo", "Configurazioni di esempio", "설정 예시", "设置示例"),
+})

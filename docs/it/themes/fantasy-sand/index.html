@@ -45,7 +45,7 @@
 <script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="it",page="themes/fantasy-sand/",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
 <link rel="preload" href="/fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=9495293704">
+<link rel="stylesheet" href="/assets/site.css?v=481c8cd014">
 <style>
 /* A theme's own page (14.5): its look painted from its colors, its colors, the command, its code and an image card. */
 .page-head .lede { color: var(--text); font-size: 1.2rem; margin: 0 0 12px; }
@@ -87,7 +87,7 @@
   <div class="wrap">
     <a class="brand" href="/it/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
     <nav class="site-nav" id="site-nav" aria-label="Pagine">
-      <ul><li><a href="/it/">Home</a></li><li><a href="/it/features/">Funzioni</a></li><li><a href="/it/themes/">Temi</a></li><li><a href="/it/guide-and-gold/">Guida e oro</a></li><li><a href="/it/get-started/">Inizia</a></li><li><a href="/it/changelog/">Cronologia</a></li><li><a href="/it/roadmap/">Roadmap</a></li><li><a href="/it/map/">Mappa del mondo</a></li></ul>
+      <ul><li><a href="/it/">Home</a></li><li><a href="/it/features/">Funzioni</a></li><li><a href="/it/themes/">Temi</a></li><li><a href="/it/guide-and-gold/">Guida e oro</a></li><li><a href="/it/get-started/">Inizia</a></li><li><a href="/it/changelog/">Cronologia</a></li><li><a href="/it/roadmap/">Roadmap</a></li><li class="nav-more"><details><summary>Altro</summary><ul class="more-list"><li><a href="/it/tour/">Giro delle funzioni</a></li><li><a href="/it/settings-builder/">Generatore di impostazioni</a></li><li><a href="/it/gallery/">Galleria dei temi</a></li><li><a href="/it/guides-gallery/">Galleria delle guide</a></li><li><a href="/it/map/">Mappa del mondo</a></li><li><a href="/it/accessibility/">Accessibilità</a></li><li><a href="/it/known-issues/">Problemi noti</a></li><li><a href="/it/beta/">Beta tester</a></li><li><a href="/it/press/">Cartella stampa</a></li><li><a href="/it/marketplace/">Layout dello Studio</a></li><li><a href="/it/translate/">Aiuto con le traduzioni</a></li><li><a href="/it/plugin-api/">API dei plugin</a></li></ul></details></li></ul>
       <div class="head-tools">
         <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">Lingua</span><select id="lang"><option value="/themes/fantasy-sand/" data-code="en" lang="en">English</option><option value="/de/themes/fantasy-sand/" data-code="de" lang="de">Deutsch</option><option value="/fr/themes/fantasy-sand/" data-code="fr" lang="fr">Français</option><option value="/es/themes/fantasy-sand/" data-code="es" lang="es">Español</option><option value="/ru/themes/fantasy-sand/" data-code="ru" lang="ru">Русский</option><option value="/pt/themes/fantasy-sand/" data-code="pt" lang="pt">Português</option><option value="/it/themes/fantasy-sand/" data-code="it" lang="it" selected>Italiano</option><option value="/ko/themes/fantasy-sand/" data-code="ko" lang="ko">한국어</option><option value="/zh/themes/fantasy-sand/" data-code="zh" lang="zh-Hans">中文</option></select></label>
         <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="Modalità scura"><span class="sr-only">Modalità scura</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -149,6 +149,7 @@
         <li><a href="/it/gallery/">Galleria dei temi</a></li>
         <li><a href="/it/marketplace/">Layout dello Studio</a></li>
         <li><a href="/it/translate/">Aiuto con le traduzioni</a></li>
+        <li><a href="/it/map/">Mappa del mondo</a></li>
         <li><a href="/it/known-issues/">Problemi noti</a></li>
         <li><a href="/it/tour/">Giro delle funzioni</a></li>
         <li><a href="/it/beta/">Beta tester</a></li>
@@ -162,13 +163,13 @@
     </div>
     <div class="foot-row">
       <span>Contatti: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>Versione <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span>Aggiornato il <time datetime="2026-12-04">2026-12-04</time></span><span class="sep" aria-hidden="true">·</span><span>Verificato con WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Codice sorgente</a></span></p>
+      <p class="status"><span>Versione <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span>Aggiornato il <time datetime="2026-12-09">2026-12-09</time></span><span class="sep" aria-hidden="true">·</span><span>Verificato con WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Codice sorgente</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="Lingua"><ul><li><a href="/themes/fantasy-sand/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/themes/fantasy-sand/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/themes/fantasy-sand/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/themes/fantasy-sand/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/themes/fantasy-sand/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/themes/fantasy-sand/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/themes/fantasy-sand/" hreflang="it" lang="it" data-code="it" aria-current="true">Italiano</a></li><li><a href="/ko/themes/fantasy-sand/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/themes/fantasy-sand/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
     <p class="trnote">Questa pagina è stata tradotta senza la revisione di un madrelingua. Le correzioni sono benvenute.</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=2dd8abee61" defer></script>
+<script src="/assets/site.js?v=5902873085" defer></script>
 <script src="/assets/theme-page.js?v=5935ea653b" defer></script>
 </body>
 </html>

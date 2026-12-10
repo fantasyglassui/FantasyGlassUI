@@ -43,7 +43,7 @@
 <meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
 <script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="zh",page="gallery/",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
-<link rel="stylesheet" href="/assets/site.css?v=9495293704">
+<link rel="stylesheet" href="/assets/site.css?v=481c8cd014">
 <style>
 /* The players' theme gallery: a card per shared theme, painted from its three colors. */
 .page-head .lede { color: var(--text); font-size: 1.2rem; margin: 0 0 12px; }
@@ -169,7 +169,7 @@
   <div class="wrap">
     <a class="brand" href="/zh/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
     <nav class="site-nav" id="site-nav" aria-label="页面">
-      <ul><li><a href="/zh/">首页</a></li><li><a href="/zh/features/">功能</a></li><li><a href="/zh/themes/">主题</a></li><li><a href="/zh/guide-and-gold/">指南与金币</a></li><li><a href="/zh/get-started/">开始使用</a></li><li><a href="/zh/changelog/">更新日志</a></li><li><a href="/zh/roadmap/">路线图</a></li><li><a href="/zh/map/">世界地图</a></li></ul>
+      <ul><li><a href="/zh/">首页</a></li><li><a href="/zh/features/">功能</a></li><li><a href="/zh/themes/">主题</a></li><li><a href="/zh/guide-and-gold/">指南与金币</a></li><li><a href="/zh/get-started/">开始使用</a></li><li><a href="/zh/changelog/">更新日志</a></li><li><a href="/zh/roadmap/">路线图</a></li><li class="nav-more cur"><details><summary>更多</summary><ul class="more-list"><li><a href="/zh/tour/">功能导览</a></li><li><a href="/zh/settings-builder/">设置生成器</a></li><li><a href="/zh/gallery/" aria-current="page">主题画廊</a></li><li><a href="/zh/guides-gallery/">指南画廊</a></li><li><a href="/zh/map/">世界地图</a></li><li><a href="/zh/accessibility/">辅助功能</a></li><li><a href="/zh/known-issues/">已知问题</a></li><li><a href="/zh/beta/">测试员</a></li><li><a href="/zh/press/">媒体资料包</a></li><li><a href="/zh/marketplace/">工作室布局</a></li><li><a href="/zh/translate/">协助翻译</a></li><li><a href="/zh/plugin-api/">插件 API</a></li></ul></details></li></ul>
       <div class="head-tools">
         <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">语言</span><select id="lang"><option value="/gallery/" data-code="en" lang="en">English</option><option value="/de/gallery/" data-code="de" lang="de">Deutsch</option><option value="/fr/gallery/" data-code="fr" lang="fr">Français</option><option value="/es/gallery/" data-code="es" lang="es">Español</option><option value="/ru/gallery/" data-code="ru" lang="ru">Русский</option><option value="/pt/gallery/" data-code="pt" lang="pt">Português</option><option value="/it/gallery/" data-code="it" lang="it">Italiano</option><option value="/ko/gallery/" data-code="ko" lang="ko">한국어</option><option value="/zh/gallery/" data-code="zh" lang="zh-Hans" selected>中文</option></select></label>
         <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="深色模式"><span class="sr-only">深色模式</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -187,7 +187,7 @@
   <p class="lede">玩家和我们制作的主题，可复制到你的游戏中。每个主题都是一段短代码：无需下载任何东西。</p>
   <p class="start">在游戏中：输入 <code>/fgui look</code>，进入“你自己的主题”，粘贴代码。</p>
   <p class="start">工作室的仪表板布局和动画有单独的页面：<a href="/zh/marketplace/">工作室布局</a>。</p>
-  <p class="start gal-jump"><a href="#month">本月主题</a> · <a href="#contest">主题比赛</a> · <a href="#card">主题图片卡</a> · <a href="#screenshots">玩家截图</a> · <a href="#pictures">图片</a> · <a href="#video">视频</a> · <a href="#join">一起参与</a></p>
+  <p class="start gal-jump"><a href="#month">本月主题</a> · <a href="#contest">主题比赛</a> · <a href="#card">主题图片卡</a> · <a href="#screenshots">玩家截图</a> · <a href="#pictures">图片</a> · <a href="#join">一起参与</a></p>
 </div>
 <div class="wrap gal-wrap">
   <section class="gal-month" id="month" aria-labelledby="h-month">
@@ -321,7 +321,7 @@
       </div>
       <div>
         <h3>优胜作品</h3>
-        <p class="contest-none">还没有优胜作品：第一次比赛就在本月。</p>
+        
       </div>
     </div>
   </section>
@@ -396,10 +396,7 @@
     <noscript><p class="pic-note">图片卡由你的浏览器绘制，因此需要 JavaScript。</p></noscript>
   </section>
   <section class="gal-shots" id="screenshots" aria-labelledby="h-shots">
-    <h2 id="h-shots">玩家截图</h2>
-    <p class="lede">玩家们打造出自己风格的界面，每个都标明所用主题，可以复制到你的游戏里。</p>
-    <p class="pic-note">还没有截图：第一张也许就是你的。</p>
-    <h3>分享你的主题</h3>
+    <h2 id="h-shots">分享你的主题</h2>
     <ol>
       <li>在游戏里截一张图（Print Screen）。请避开其他玩家的名字和聊天内容。</li>
       <li>复制你主题的代码：<code>/fgui look</code>，然后选“你自己的主题”。用的是插件自带的主题？写上它的名称就够了。</li>
@@ -420,10 +417,7 @@
     <label class="ba-range"><span>拖动对比</span><input type="range" id="ba-slide" min="0" max="100" value="50"></label>
     <p class="pic-cap"><span class="pic-tag">示意图</span> 同一个玻璃主题，Starcut 关闭（方形框体和窗口）与开启（像宝石一样切割）的对比。游戏中：<code>/fgui</code>，框体与动作条，Starcut。</p>
   </section>
-  <section class="gal-vids" id="video" aria-labelledby="h-vids">
-    <h2 id="h-vids">视频</h2>
-    <h3 class="vid-h" id="video-guides">视频指南</h3><p class="lede">面向入门的短视频：设置向导、路线规划器和金币工具。</p><div class="vids"><article class="vid" id="video-setup"><div class="vid-soon"><img src="/shots/glass-settings.webp" srcset="/shots/glass-settings-480.webp 480w, /shots/glass-settings-800.webp 800w, /shots/glass-settings.webp 1070w" sizes="(max-width: 760px) 100vw, 560px" width="1070" height="730" alt="" loading="lazy" decoding="async"><span>即将推出</span></div><h3>两分钟完成设置</h3><p>从第一次登录到打造你自己的外观：设置向导、主题，以及大多数玩家最先调整的开关。</p><p class="vid-what">显示的内容</p><ol class="vid-steps"><li>首次登录的设置：你的职责、主题、布局和语言。</li><li><code>/fgui</code>：选项窗口、它的搜索，以及“简单模式或全部选项”。</li><li>选择主题，并只给这个角色使用。</li><li>“撤销上次更改”，以及想重新开始时用的“重新运行设置向导”。</li></ol><p><span class="vid-wait">尚未录制：视频完成后会在这里放上链接。</span></p></article><article class="vid" id="video-planner"><div class="vid-soon"><img src="/shots/route-planner.webp" srcset="/shots/route-planner-480.webp 480w, /shots/route-planner-800.webp 800w, /shots/route-planner-1600.webp 1600w, /shots/route-planner.webp 1920w" sizes="(max-width: 760px) 100vw, 560px" width="1920" height="1080" alt="" loading="lazy" decoding="async"><span>即将推出</span></div><h3>两分钟看懂路线规划器</h3><p>从你所在的位置规划路线，一步一步跟着走，还能和好友一起规划。</p><p class="vid-what">显示的内容</p><ol class="vid-steps"><li><code>/fgui plan</code> 和“规划我的路线”：第一步和箭头。</li><li>组队任务、职业任务和副本：路线包含什么。</li><li>沿途会用到飞行、船只和你的炉石。</li><li>一个计划代码，可以在手机上或和好友一起跟着走。</li></ol><p><span class="vid-wait">尚未录制：视频完成后会在这里放上链接。</span></p></article><article class="vid" id="video-gold"><div class="vid-soon"><img src="/shots/glass-gold.webp" srcset="/shots/glass-gold-480.webp 480w, /shots/glass-gold-800.webp 800w, /shots/glass-gold-1600.webp 1600w, /shots/glass-gold.webp 1920w" sizes="(max-width: 760px) 100vw, 560px" width="1920" height="1080" alt="" loading="lazy" decoding="async"><span>即将推出</span></div><h3>两分钟看懂金币工具</h3><p>扫描价格，查看出售提示，选一种适合你的赚金方法。</p><p class="vid-what">显示的内容</p><ol class="vid-steps"><li>在拍卖行扫描价格，让每个数字都有价格作依据。</li><li>提示信息和背包里的“现在出售”“暂留”和“卖给商人”。</li><li><code>/fgui gold</code>：金币、轻松与稳妥，以及一个存钱目标。</li><li>选一种方法：用规划器规划前往那里的路线，或查看它的步骤。</li></ol><p><span class="vid-wait">尚未录制：视频完成后会在这里放上链接。</span></p></article></div><h3 class="vid-h">简短一瞥</h3><div class="vids"><article class="vid" id="video-starcut"><div class="vid-soon"><img src="/shots/illus-starcut-celestial.webp" srcset="/shots/illus-starcut-celestial-480.webp 480w, /shots/illus-starcut-celestial-800.webp 800w, /shots/illus-starcut-celestial.webp 1200w" sizes="(max-width: 760px) 100vw, 560px" width="1200" height="676" alt="" loading="lazy" decoding="async"><span>即将推出</span></div><h3>半分钟看懂 Starcut</h3><p>游戏中切割的菱形、上面的宝石，以及扫过它们的光。</p><p><span class="vid-wait">尚未录制：视频完成后会在这里放上链接。</span></p></article><article class="vid" id="video-bubbles"><div class="vid-soon"><img src="/shots/illus-bubbles.webp" srcset="/shots/illus-bubbles-480.webp 480w, /shots/illus-bubbles-800.webp 800w, /shots/illus-bubbles.webp 1200w" sizes="(max-width: 760px) 100vw, 560px" width="1200" height="536" alt="" loading="lazy" decoding="async"><span>即将推出</span></div><h3>半分钟看懂聊天气泡</h3><p>聊天气泡在城市里、队伍中和首领战中的表现。</p><p><span class="vid-wait">尚未录制：视频完成后会在这里放上链接。</span></p></article></div>
-  </section>
+
   <section class="gal-guide" id="guide" aria-labelledby="h-guide">
     <h2 id="h-guide">主题制作指南</h2>
     <p class="lede">一款主题就是三种颜色加一个系列。其余的一切都由插件据此算出，所以这三种颜色决定了整体外观。</p>
@@ -484,6 +478,7 @@
         <li><a href="/zh/gallery/">主题画廊</a></li>
         <li><a href="/zh/marketplace/">工作室布局</a></li>
         <li><a href="/zh/translate/">协助翻译</a></li>
+        <li><a href="/zh/map/">世界地图</a></li>
         <li><a href="/zh/known-issues/">已知问题</a></li>
         <li><a href="/zh/tour/">功能导览</a></li>
         <li><a href="/zh/beta/">测试员</a></li>
@@ -497,13 +492,13 @@
     </div>
     <div class="foot-row">
       <span>联系: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>版本 <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span>更新于 <time datetime="2026-12-04">2026-12-04</time></span><span class="sep" aria-hidden="true">·</span><span>已对照 WoW: Forever <b>1.60.1 (70938)</b> 检查</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">源代码</a></span></p>
+      <p class="status"><span>版本 <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span>更新于 <time datetime="2026-12-09">2026-12-09</time></span><span class="sep" aria-hidden="true">·</span><span>已对照 WoW: Forever <b>1.60.1 (70938)</b> 检查</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">源代码</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="语言"><ul><li><a href="/gallery/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/gallery/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/gallery/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/gallery/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/gallery/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/gallery/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/gallery/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/gallery/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/gallery/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh" aria-current="true">中文</a></li></ul></nav>
     <p class="trnote">本页翻译未经母语者校对，欢迎指正。</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=2dd8abee61" defer></script>
+<script src="/assets/site.js?v=5902873085" defer></script>
 <script src="/assets/data.js?v=7c21b8829d" defer></script>
 <script src="/assets/gallery.js?v=280c70cd19" defer></script>
 </body>

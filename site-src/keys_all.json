@@ -1042,5 +1042,10 @@
  "Suggest a fix",
  "%s phrases",
  "Loading…",
- "That list did not load. Try again in a moment."
+ "That list did not load. Try again in a moment.",
+ "More",
+ "New",
+ "Switches marked New arrived in 15.0 and are still being tried in the real game. Tell us how they work on <a href=\"{{discord}}\">Discord</a>.",
+ "Rather look first? Take the <a href=\"/tour/\">feature tour</a> or choose your switches in the <a href=\"/settings-builder/\">settings builder</a>.",
+ "Example setups"
 ]

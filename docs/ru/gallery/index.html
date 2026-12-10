@@ -44,7 +44,7 @@
 <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
 <script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="ru",page="gallery/",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
 <link rel="preload" href="/fonts/source-sans-3-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=9495293704">
+<link rel="stylesheet" href="/assets/site.css?v=481c8cd014">
 <style>
 /* The players' theme gallery: a card per shared theme, painted from its three colors. */
 .page-head .lede { color: var(--text); font-size: 1.2rem; margin: 0 0 12px; }
@@ -170,7 +170,7 @@
   <div class="wrap">
     <a class="brand" href="/ru/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
     <nav class="site-nav" id="site-nav" aria-label="Страницы">
-      <ul><li><a href="/ru/">Главная</a></li><li><a href="/ru/features/">Функции</a></li><li><a href="/ru/themes/">Темы</a></li><li><a href="/ru/guide-and-gold/">Гайд и золото</a></li><li><a href="/ru/get-started/">Начать</a></li><li><a href="/ru/changelog/">История</a></li><li><a href="/ru/roadmap/">Планы</a></li><li><a href="/ru/map/">Карта мира</a></li></ul>
+      <ul><li><a href="/ru/">Главная</a></li><li><a href="/ru/features/">Функции</a></li><li><a href="/ru/themes/">Темы</a></li><li><a href="/ru/guide-and-gold/">Гайд и золото</a></li><li><a href="/ru/get-started/">Начать</a></li><li><a href="/ru/changelog/">История</a></li><li><a href="/ru/roadmap/">Планы</a></li><li class="nav-more cur"><details><summary>Ещё</summary><ul class="more-list"><li><a href="/ru/tour/">Обзор возможностей</a></li><li><a href="/ru/settings-builder/">Конструктор настроек</a></li><li><a href="/ru/gallery/" aria-current="page">Галерея тем</a></li><li><a href="/ru/guides-gallery/">Галерея гайдов</a></li><li><a href="/ru/map/">Карта мира</a></li><li><a href="/ru/accessibility/">Доступность</a></li><li><a href="/ru/known-issues/">Известные проблемы</a></li><li><a href="/ru/beta/">Бета-тестеры</a></li><li><a href="/ru/press/">Пресс-кит</a></li><li><a href="/ru/marketplace/">Раскладки Студии</a></li><li><a href="/ru/translate/">Помощь с переводами</a></li><li><a href="/ru/plugin-api/">API плагинов</a></li></ul></details></li></ul>
       <div class="head-tools">
         <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">Язык</span><select id="lang"><option value="/gallery/" data-code="en" lang="en">English</option><option value="/de/gallery/" data-code="de" lang="de">Deutsch</option><option value="/fr/gallery/" data-code="fr" lang="fr">Français</option><option value="/es/gallery/" data-code="es" lang="es">Español</option><option value="/ru/gallery/" data-code="ru" lang="ru" selected>Русский</option><option value="/pt/gallery/" data-code="pt" lang="pt">Português</option><option value="/it/gallery/" data-code="it" lang="it">Italiano</option><option value="/ko/gallery/" data-code="ko" lang="ko">한국어</option><option value="/zh/gallery/" data-code="zh" lang="zh-Hans">中文</option></select></label>
         <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="Тёмная тема"><span class="sr-only">Тёмная тема</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -188,7 +188,7 @@
   <p class="lede">Темы от игроков и от нас — скопируй в свою игру. Каждая тема — короткий код: ничего не скачивается.</p>
   <p class="start">В игре: <code>/fgui look</code>, затем «Своя тема» — и вставь код.</p>
   <p class="start">У раскладок панели сводки и анимаций Студии своя страница: <a href="/ru/marketplace/">Раскладки Студии</a>.</p>
-  <p class="start gal-jump"><a href="#month">Тема месяца</a> · <a href="#contest">Конкурс тем</a> · <a href="#card">Карточка-картинка темы</a> · <a href="#screenshots">Скриншоты игроков</a> · <a href="#pictures">Картинки</a> · <a href="#video">Видео</a> · <a href="#join">Присоединяйся</a></p>
+  <p class="start gal-jump"><a href="#month">Тема месяца</a> · <a href="#contest">Конкурс тем</a> · <a href="#card">Карточка-картинка темы</a> · <a href="#screenshots">Скриншоты игроков</a> · <a href="#pictures">Картинки</a> · <a href="#join">Присоединяйся</a></p>
 </div>
 <div class="wrap gal-wrap">
   <section class="gal-month" id="month" aria-labelledby="h-month">
@@ -322,7 +322,7 @@
       </div>
       <div>
         <h3>Победители</h3>
-        <p class="contest-none">Победителей пока нет: первый конкурс — в этом месяце.</p>
+        
       </div>
     </div>
   </section>
@@ -397,10 +397,7 @@
     <noscript><p class="pic-note">Карточку рисует твой браузер, поэтому нужен JavaScript.</p></noscript>
   </section>
   <section class="gal-shots" id="screenshots" aria-labelledby="h-shots">
-    <h2 id="h-shots">Скриншоты игроков</h2>
-    <p class="lede">Интерфейсы, которые игроки сделали своими, каждый с используемой темой, чтобы скопировать в вашу игру.</p>
-    <p class="pic-note">Скриншотов пока нет: ваш может стать первым.</p>
-    <h3>Поделись своей</h3>
+    <h2 id="h-shots">Поделись своей</h2>
     <ol>
       <li>Сделайте скриншот в игре (Print Screen). Скройте имена других игроков и чат.</li>
       <li>Скопируйте код своей темы: <code>/fgui look</code>, затем «Своя тема». Используете одну из тем аддона? Достаточно её названия.</li>
@@ -421,10 +418,7 @@
     <label class="ba-range"><span>Сдвинь, чтобы сравнить</span><input type="range" id="ba-slide" min="0" max="100" value="50"></label>
     <p class="pic-cap"><span class="pic-tag">Иллюстрация</span> Одна и та же тема «Стекло» с выключенным Starcut (квадратные рамки и окна) и включённым (огранка, как у камня). В игре: <code>/fgui</code>, Рамки и панели, Starcut.</p>
   </section>
-  <section class="gal-vids" id="video" aria-labelledby="h-vids">
-    <h2 id="h-vids">Видео</h2>
-    <h3 class="vid-h" id="video-guides">Видеогайды</h3><p class="lede">Короткие ролики для первых шагов: настройка, планировщик маршрута и инструменты золота.</p><div class="vids"><article class="vid" id="video-setup"><div class="vid-soon"><img src="/shots/glass-settings.webp" srcset="/shots/glass-settings-480.webp 480w, /shots/glass-settings-800.webp 800w, /shots/glass-settings.webp 1070w" sizes="(max-width: 760px) 100vw, 560px" width="1070" height="730" alt="" loading="lazy" decoding="async"><span>Скоро</span></div><h3>Настройка за две минуты</h3><p>От первого входа до вашего собственного стиля: настройка, тема и переключатели, которые большинство игроков меняет в первую очередь.</p><p class="vid-what">Что она показывает</p><ol class="vid-steps"><li>Настройка первого входа: ваша роль, тема, расположение и язык.</li><li><code>/fgui</code>: окно настроек, его поиск и «Простые или все настройки».</li><li>Выбор темы и тема только для этого персонажа.</li><li>«Отменить последнее изменение» и «Запустить настройку снова», когда хочется начать с чистого листа.</li></ol><p><span class="vid-wait">Ещё не снято: ссылка на видео появится здесь, когда оно будет готово.</span></p></article><article class="vid" id="video-planner"><div class="vid-soon"><img src="/shots/route-planner.webp" srcset="/shots/route-planner-480.webp 480w, /shots/route-planner-800.webp 800w, /shots/route-planner-1600.webp 1600w, /shots/route-planner.webp 1920w" sizes="(max-width: 760px) 100vw, 560px" width="1920" height="1080" alt="" loading="lazy" decoding="async"><span>Скоро</span></div><h3>Планировщик маршрута за две минуты</h3><p>Постройте маршрут от вашего места, следуйте ему шаг за шагом и стройте маршрут вместе с другом.</p><p class="vid-what">Что она показывает</p><ol class="vid-steps"><li><code>/fgui plan</code> и «Спланировать маршрут»: первый шаг и стрелка.</li><li>Групповые и классовые задания и подземелья: что входит в маршрут.</li><li>Перелёты, корабли и ваш камень возвращения по пути.</li><li>Код плана, чтобы следовать ему на телефоне или вместе с другом.</li></ol><p><span class="vid-wait">Ещё не снято: ссылка на видео появится здесь, когда оно будет готово.</span></p></article><article class="vid" id="video-gold"><div class="vid-soon"><img src="/shots/glass-gold.webp" srcset="/shots/glass-gold-480.webp 480w, /shots/glass-gold-800.webp 800w, /shots/glass-gold-1600.webp 1600w, /shots/glass-gold.webp 1920w" sizes="(max-width: 760px) 100vw, 560px" width="1920" height="1080" alt="" loading="lazy" decoding="async"><span>Скоро</span></div><h3>Инструменты золота за две минуты</h3><p>Сканируйте цены, читайте подсказки по продаже и выберите способ заработка золота, который вам подходит.</p><p class="vid-what">Что она показывает</p><ol class="vid-steps"><li>Сканируйте цены на аукционе, чтобы у каждой цифры были цены, на которые можно опереться.</li><li>«Продать сейчас», «Придержать» и «Продать торговцу» в подсказках и на сумках.</li><li><code>/fgui gold</code>: золото, простота и надёжность, а также цель, на которую копить.</li><li>Выберите способ: маршрут к нему через планировщик или его шаги.</li></ol><p><span class="vid-wait">Ещё не снято: ссылка на видео появится здесь, когда оно будет готово.</span></p></article></div><h3 class="vid-h">Короткие обзоры</h3><div class="vids"><article class="vid" id="video-starcut"><div class="vid-soon"><img src="/shots/illus-starcut-celestial.webp" srcset="/shots/illus-starcut-celestial-480.webp 480w, /shots/illus-starcut-celestial-800.webp 800w, /shots/illus-starcut-celestial.webp 1200w" sizes="(max-width: 760px) 100vw, 560px" width="1200" height="676" alt="" loading="lazy" decoding="async"><span>Скоро</span></div><h3>Starcut за полминуты</h3><p>Гранёные ромбы, их камни и блик, что пробегает по ним, — в игре.</p><p><span class="vid-wait">Ещё не снято: ссылка на видео появится здесь, когда оно будет готово.</span></p></article><article class="vid" id="video-bubbles"><div class="vid-soon"><img src="/shots/illus-bubbles.webp" srcset="/shots/illus-bubbles-480.webp 480w, /shots/illus-bubbles-800.webp 800w, /shots/illus-bubbles.webp 1200w" sizes="(max-width: 760px) 100vw, 560px" width="1200" height="536" alt="" loading="lazy" decoding="async"><span>Скоро</span></div><h3>Облачка чата за полминуты</h3><p>Что облачка делают в городе, в группе и в бою с боссом.</p><p><span class="vid-wait">Ещё не снято: ссылка на видео появится здесь, когда оно будет готово.</span></p></article></div>
-  </section>
+
   <section class="gal-guide" id="guide" aria-labelledby="h-guide">
     <h2 id="h-guide">Памятка автору тем</h2>
     <p class="lede">Тема — это три цвета и семейство. Всё остальное аддон выводит из них, так что весь облик держится на этих трёх.</p>
@@ -485,6 +479,7 @@
         <li><a href="/ru/gallery/">Галерея тем</a></li>
         <li><a href="/ru/marketplace/">Раскладки Студии</a></li>
         <li><a href="/ru/translate/">Помощь с переводами</a></li>
+        <li><a href="/ru/map/">Карта мира</a></li>
         <li><a href="/ru/known-issues/">Известные проблемы</a></li>
         <li><a href="/ru/tour/">Обзор возможностей</a></li>
         <li><a href="/ru/beta/">Бета-тестеры</a></li>
@@ -498,13 +493,13 @@
     </div>
     <div class="foot-row">
       <span>Связь: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>Версия <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span>Обновлено <time datetime="2026-12-04">2026-12-04</time></span><span class="sep" aria-hidden="true">·</span><span>Проверено на WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Исходный код</a></span></p>
+      <p class="status"><span>Версия <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span>Обновлено <time datetime="2026-12-09">2026-12-09</time></span><span class="sep" aria-hidden="true">·</span><span>Проверено на WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Исходный код</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="Язык"><ul><li><a href="/gallery/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/gallery/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/gallery/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/gallery/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/gallery/" hreflang="ru" lang="ru" data-code="ru" aria-current="true">Русский</a></li><li><a href="/pt/gallery/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/gallery/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/gallery/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/gallery/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
     <p class="trnote">Эта страница переведена без проверки носителем языка. Исправления приветствуются.</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=2dd8abee61" defer></script>
+<script src="/assets/site.js?v=5902873085" defer></script>
 <script src="/assets/data.js?v=7c21b8829d" defer></script>
 <script src="/assets/gallery.js?v=280c70cd19" defer></script>
 </body>

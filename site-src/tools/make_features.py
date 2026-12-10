@@ -30,7 +30,7 @@ def features():
     groups = between(src, 'local groups = {', '-- Section headings')
     order = [(k, unq(v)) for k, v in re.findall(r'\{\s*"(\w+)",\s*' + STR + r'\s*\}', groups)]
     heads = {k: unq(v) for k, v in re.findall(r'^\s*(\w+)\s*=\s*' + STR, between(src, 'local SECTIONS = {', '\n}'), re.M)}
-    desc = {k: unq(v) for k, v in re.findall(r'^\s*(\w+)\s*=\s*' + STR + r',?\s*$', between(src, 'local DESC = {', '\n}\n'), re.M)}
+    desc = {k: unq(v) for k, v in re.findall(r'^\s*(\w+)\s*=\s*' + STR + r',?\s*(?:--.*)?$', between(src, 'local DESC = {', '\n}\n'), re.M)}     # (15.0: a comment may follow)
     sections = []
     for key, label in order:
         if key in heads: sections.append({'title': heads[key], 'items': []})
@@ -67,7 +67,15 @@ if __name__ == '__main__':
     keys = [i['key'] for s in sections for i in s['items']]
     dup = sorted({k for k in keys if keys.count(k) > 1})
     if dup: raise SystemExit(f'make_features.py: listed twice: {dup}')
-    out = {'sections': sections, 'commands': commands()}
+    # (15.5) what has not been tried in the real game yet is marked New on the Features page (tools/features_tried.json)
+    tried = json.load(open(os.path.join(S, 'tools', 'features_tried.json'), encoding='utf-8'))
+    cmds = commands()
+    for s in sections:
+        for i in s['items']:
+            if i['key'] not in tried['switches']: i['new'] = True
+    for c in cmds:
+        if c['cmd'] not in tried['commands']: c['new'] = True
+    out = {'sections': sections, 'commands': cmds}
     path = os.path.join(S, 'site', 'features.json')
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)

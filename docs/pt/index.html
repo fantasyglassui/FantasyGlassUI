@@ -45,7 +45,7 @@
 <script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="pt",page="",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var O={"themes": "themes/", "maker": "themes/#maker", "features": "features/", "commands": "get-started/#commands", "faq": "get-started/#faq", "start": "get-started/"},k=h.slice(1);if(/[?&](theme|code)=/.test(q)){page="themes/";if(k!=="maker")h=""}else if(O[k]){var p=O[k].split("#");page=p[0];h=p[1]?"#"+p[1]:""}var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
 <link rel="preload" href="/fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=9495293704">
+<link rel="stylesheet" href="/assets/site.css?v=481c8cd014">
 <style>
 /* Home (W2): the hero with the trailer (or the drawn frames), Try a theme, what sets it apart, the before-and-after,
    Guide and Gold, the three families and the newest version. */
@@ -260,7 +260,7 @@
   <div class="wrap">
     <a class="brand" href="/pt/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
     <nav class="site-nav" id="site-nav" aria-label="Páginas">
-      <ul><li><a href="/pt/" aria-current="page">Início</a></li><li><a href="/pt/features/">Recursos</a></li><li><a href="/pt/themes/">Temas</a></li><li><a href="/pt/guide-and-gold/">Guia e ouro</a></li><li><a href="/pt/get-started/">Começar</a></li><li><a href="/pt/changelog/">Histórico</a></li><li><a href="/pt/roadmap/">Roteiro</a></li><li><a href="/pt/map/">Mapa-múndi</a></li></ul>
+      <ul><li><a href="/pt/" aria-current="page">Início</a></li><li><a href="/pt/features/">Recursos</a></li><li><a href="/pt/themes/">Temas</a></li><li><a href="/pt/guide-and-gold/">Guia e ouro</a></li><li><a href="/pt/get-started/">Começar</a></li><li><a href="/pt/changelog/">Histórico</a></li><li><a href="/pt/roadmap/">Roteiro</a></li><li class="nav-more"><details><summary>Mais</summary><ul class="more-list"><li><a href="/pt/tour/">Tour pelos recursos</a></li><li><a href="/pt/settings-builder/">Construtor de configurações</a></li><li><a href="/pt/gallery/">Galeria de temas</a></li><li><a href="/pt/guides-gallery/">Galeria de guias</a></li><li><a href="/pt/map/">Mapa-múndi</a></li><li><a href="/pt/accessibility/">Acessibilidade</a></li><li><a href="/pt/known-issues/">Problemas conhecidos</a></li><li><a href="/pt/beta/">Testadores beta</a></li><li><a href="/pt/press/">Kit de imprensa</a></li><li><a href="/pt/marketplace/">Layouts do Estúdio</a></li><li><a href="/pt/translate/">Ajuda com as traduções</a></li><li><a href="/pt/plugin-api/">API de plugins</a></li></ul></details></li></ul>
       <div class="head-tools">
         <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">Idioma</span><select id="lang"><option value="/" data-code="en" lang="en">English</option><option value="/de/" data-code="de" lang="de">Deutsch</option><option value="/fr/" data-code="fr" lang="fr">Français</option><option value="/es/" data-code="es" lang="es">Español</option><option value="/ru/" data-code="ru" lang="ru">Русский</option><option value="/pt/" data-code="pt" lang="pt" selected>Português</option><option value="/it/" data-code="it" lang="it">Italiano</option><option value="/ko/" data-code="ko" lang="ko">한국어</option><option value="/zh/" data-code="zh" lang="zh-Hans">中文</option></select></label>
         <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="Modo escuro"><span class="sr-only">Modo escuro</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -272,8 +272,8 @@
   </div>
 </header>
 <main id="main" tabindex="-1">
-<!-- Home (W2). The hero with the trailer, Try a theme (the theme count is 186, never typed), what sets it apart, the before-and-after, Guide and Gold, the themes
-     and the newest version; see site-src/PAGES.md. body.py puts the trailer (or, until there is one, the drawn frames)
+<!-- Home (W2). (15.5: shorter, the strongest first) The hero, the before-and-after with real screenshots, what sets it apart, Guide and Gold,
+     Try a theme (the theme count is 186, never typed), the newest version, and the sister add-ons last; see site-src/PAGES.md. body.py puts the trailer (or, until there is one, the drawn frames)
      where the TRAILER comment stands. -->
   <div class="hero-band night">
   <img src="/shots/celestial-screen.webp" srcset="/shots/celestial-screen-480.webp 480w, /shots/celestial-screen-800.webp 800w, /shots/celestial-screen-1600.webp 1600w, /shots/celestial-screen.webp 2400w" sizes="100vw" width="2400" height="955" alt="" class="shot-bg" fetchpriority="high">
@@ -289,8 +289,8 @@
         </div>
         <div class="facts" id="facts">
           <span><b>186</b> <span class="w">temas</span></span>
-          <span><b>381</b> <span class="w">opções</span></span>
-          <span><b>158</b> <span class="w">comandos</span></span>
+          <span><b>459</b> <span class="w">opções</span></span>
+          <span><b>265</b> <span class="w">comandos</span></span>
           <span><b>9</b> <span class="w">idiomas</span></span>
           <span><span class="w">versão</span> <b>15.0</b></span>
         </div>
@@ -318,28 +318,54 @@
   </div>
   </div>
 
-  <section class="section" id="aetherguide" aria-labelledby="ag-h">
+  <section class="band section" id="look" aria-labelledby="look-h">
     <div class="wrap">
-      <div class="eyebrow">Também de DustyMouse</div>
-      <h2 id="ag-h" class="sr-only">Também de DustyMouse</h2>
-      <div class="sisters">
-        <a class="card ag" href="https://aetherguide.fantasyglassui.com" target="_blank" rel="noopener">
-          <svg class="ag-logo" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="agg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#73D1FF" stop-opacity="0.55"/><stop offset="0.55" stop-color="#1B3A5C" stop-opacity="0.55"/><stop offset="1" stop-color="#0A1A2E" stop-opacity="0.8"/></linearGradient></defs><circle cx="100" cy="100" r="90" fill="none" stroke="#73D1FF" stroke-opacity="0.35" stroke-width="3"/><line x1="100" y1="3" x2="100" y2="16" stroke="#73D1FF" stroke-opacity="0.8" stroke-width="4" stroke-linecap="round"/><polygon points="100,24 150,100 100,176 50,100" fill="url(#agg)" stroke="#73D1FF" stroke-width="4" stroke-linejoin="round"/><polygon points="100,24 68,72 86,80" fill="#F2FAFF" fill-opacity="0.22"/><polygon points="100,40 108,100 92,100" fill="#F2FAFF"/><polygon points="92,100 108,100 100,160" fill="#73D1FF" fill-opacity="0.6"/><circle cx="100" cy="100" r="7" fill="#0A0F1C" stroke="#73D1FF" stroke-width="3"/><path d="M154 34 L157 43 L166 46 L157 49 L154 58 L151 49 L142 46 L151 43 Z" fill="#F2FAFF" fill-opacity="0.9"/></svg>
-          <div class="ag-text">
-            <h3>AetherGuide</h3>
-            <p class="ag-tag">Cada missão, na ordem certa.</p>
-            <p>Um guia de missões para WoW Forever no mesmo estilo de vidro: seu próximo passo, uma seta até ele, e ele avança sozinho quando você aceita, conclui e entrega. Combina com o seu tema do Fantasy Glass UI. Grátis, com uma campanha completa 12-60 para a Aliança e a Horda.</p>
-            <span class="more-link">Visitar o AetherGuide <span aria-hidden="true">→</span></span>
-          </div>
+      <h2 id="look-h">A mesma tela, antes e depois</h2>
+      <p class="lede">Arraste a linha. À esquerda, uma interface simples; à direita, a mesma tela com Fantasy Glass UI num tema celestial.</p>
+      <div class="compare cut" id="cmp" style="--x:50%">
+        <img src="/shots/celestial-live.webp" srcset="/shots/celestial-live-480.webp 480w, /shots/celestial-live-800.webp 800w, /shots/celestial-live-1600.webp 1600w, /shots/celestial-live.webp 2400w" sizes="(max-width: 1208px) 100vw, 1160px" width="2400" height="989" alt="A tela com o Fantasy Glass UI" draggable="false" loading="lazy" decoding="async">
+        <img src="/shots/plain-before.webp" srcset="/shots/plain-before-480.webp 480w, /shots/plain-before-800.webp 800w, /shots/plain-before-1600.webp 1600w, /shots/plain-before.webp 2400w" sizes="(max-width: 1208px) 100vw, 1160px" width="2400" height="989" alt="A mesma tela com uma interface simples" class="before" draggable="false" loading="lazy" decoding="async">
+        <span class="tag l">Simples</span><span class="tag r">Fantasy Glass UI</span>
+        <div class="handle" aria-hidden="true"><i></i></div>
+        <input type="range" min="0" max="100" value="50" step="0.5" aria-label="Mova a linha entre antes e depois" id="cmprange">
+      </div>
+      <figure class="feature cut" id="shot-big" hidden>
+        <img src="/shots/celestial-screen.webp" srcset="/shots/celestial-screen-480.webp 480w, /shots/celestial-screen-800.webp 800w, /shots/celestial-screen-1600.webp 1600w, /shots/celestial-screen.webp 2400w" sizes="(max-width: 1208px) 100vw, 1160px" width="2400" height="955" alt="Uma tela inteira num tema Celestial: grupo, jogador e alvo, barra de lançamento, barras de ação e o minimapa." id="shot-img" loading="lazy" decoding="async">
+        <figcaption id="shot-cap">Uma tela inteira num tema Celestial: grupo, jogador e alvo, barra de lançamento, barras de ação e o minimapa.</figcaption>
+      </figure>
+      <div class="thumbs" id="thumbs" role="group" aria-label="Escolha uma captura"></div>
+    </div>
+  </section>
+
+  <section class="section" id="why" aria-labelledby="why-h">
+    <div class="wrap">
+      <h2 id="why-h">O que o diferencia</h2>
+      <div class="grid why">
+        <div class="card"><h3>Um visual, cada janela</h3><p>186 temas em três famílias: Vidro, Fantasia e Celestial. Escolha um e a tela inteira acompanha, até as janelas do próprio jogo.</p></div>
+        <div class="card"><h3>Feito para WoW Forever</h3><p>A cada mudança, seus testes conferem cada função, evento e configuração do jogo que ele usa com uma lista tirada do cliente do WoW Forever.</p></div>
+        <div class="card"><h3>Fácil de ler, para todos</h3><p>Leitura em voz alta, as janelas do jogo pelo teclado, alto contraste, texto maior e movimento calmo, tudo embutido.</p><a class="more-link" href="/pt/accessibility/">O que ele faz pela acessibilidade</a></div>
+        <div class="card"><h3>Vem do ElvUI?</h3><p>A configuração pode arrumar seus quadros num layout como o do ElvUI, Tukui, RealUI, GW2 UI ou da interface do próprio jogo.</p><a class="more-link" href="/pt/features/#compare">Como se comparam</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="guide-gold" aria-labelledby="gg-h">
+    <div class="wrap">
+      <div class="eyebrow">Guia e ouro</div>
+      <h2 id="gg-h">Um guia que planeja sua rota, e ouro que sabe quando vender</h2>
+      <div class="gg">
+        <a class="card gg-card" href="/pt/guide-and-gold/">
+          <svg class="gg-art" viewBox="0 0 320 120" aria-hidden="true"><path class="gg-path" d="M24 92 C70 92 70 40 116 44 S170 96 214 74 S262 22 296 30"/><g class="gg-stops"><rect x="18" y="86" width="12" height="12" transform="rotate(45 24 92)"/><rect x="110" y="38" width="12" height="12" transform="rotate(45 116 44)"/><rect x="208" y="68" width="12" height="12" transform="rotate(45 214 74)"/></g><path class="gg-star" d="M296 18 l4 9 9 3 -9 3 -4 9 -4 -9 -9 -3 9 -3z"/></svg>
+          <h3>Planejador de missões</h3>
+          <p>Planeja uma rota a partir de onde você está, missão por missão, com voos, barcos e sua pedra de regresso. Siga sozinho ou com um amigo.</p>
+          <p class="faint">Com o Questie instalado, ele também lê as missões do Questie.</p>
+          <span class="more-link">Como funciona <span aria-hidden="true">→</span></span>
         </a>
-        <a class="card ag wc" href="https://warcrest-addon.com" target="_blank" rel="noopener">
-          <svg class="ag-logo" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#e0b94c" stroke-linejoin="miter"><path d="M43 24 L46 6 L60 16 L74 6 L77 24 Z" stroke-width="6"/><circle cx="60" cy="69" r="42" stroke-width="8"/><path d="M44 50 L48 88 L60 68 L72 88 L76 50" stroke-width="10"/></g></svg>
-          <div class="ag-text">
-            <h3>Warcrest</h3>
-            <p class="ag-tag">Uma janela para a guilda inteira.</p>
-            <p>Um add-on de guilda gratuito para WoW Forever: inscrições em raides, leilões de saque por DKP, alertas de abates JxJ e um quadro de guerra, eventos da guilda, enquetes e conquistas, compartilhados entre os membros sem site nem servidor para configurar.</p>
-            <span class="more-link">Visitar o Warcrest <span aria-hidden="true">→</span></span>
-          </div>
+        <a class="card gg-card" href="/pt/guide-and-gold/">
+          <svg class="gg-art" viewBox="0 0 320 120" aria-hidden="true"><g class="gg-bars"><rect x="40" y="70" width="44" height="34"/><rect x="104" y="48" width="44" height="56"/><rect x="168" y="26" width="44" height="78"/></g><g class="gg-coins"><ellipse cx="262" cy="96" rx="26" ry="8"/><ellipse cx="262" cy="84" rx="26" ry="8"/><ellipse cx="262" cy="72" rx="26" ry="8"/></g></svg>
+          <h3>Conselheiro de ouro</h3>
+          <p>Formas de ganar ouro farmando, coletando, fabricando e vendendo, ordenadas por ouro por hora, facilidade e segurança. Cada número diz se é um palpite, se vem dos preços ou se foi você que mediu.</p>
+          <span class="more-link">Como funciona <span aria-hidden="true">→</span></span>
         </a>
       </div>
     </div>
@@ -376,75 +402,6 @@
     </div>
   </section>
 
-  <section class="section" id="month" aria-labelledby="tm-h"><div class="wrap"><div class="eyebrow">Tema do mês</div><h2 id="tm-h">O tema deste mês</h2><p class="lede">Um tema é escolhido a cada mês, de vez em quando um feito por um jogador. Compartilhe o seu na galeria de temas e ele pode ser o próximo.</p><article class="tm-pick" data-m="01" hidden style="--p:#120809;--r:#80473d;--a:#ffd166;--x:#f3eceb"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Lunar Festival</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Lunar Festival</h3><p class="tm-sub">Celestial · <span class="tm-by">Um tema do addon</span></p><p>O Festival da Lua: céu vermelho e ouro das lanternas para o ano novo.</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Celestial&quot;, &quot;n&quot;: &quot;Lunar Festival&quot;, &quot;bg&quot;: &quot;#120809&quot;, &quot;bd&quot;: &quot;#80473d&quot;, &quot;ac&quot;: &quot;#ffd166&quot;, &quot;tx&quot;: &quot;#f3eceb&quot;, &quot;pl&quot;: &quot;#2e1417&quot;}">Usar neste site</button> <a class="btn line small" href="/pt/gallery/#month">Mais na galeria de temas</a></p></div></article><article class="tm-pick" data-m="02" hidden style="--p:#1c0d14;--r:#a86180;--a:#ffb2c9;--x:#f3edef"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Love is in the Air</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Love is in the Air</h3><p class="tm-sub">Vidro · <span class="tm-by">Um tema do addon</span></p><p>O Amor Está no Ar: rosa e ameixa para o mês dos corações.</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Glass&quot;, &quot;n&quot;: &quot;Love is in the Air&quot;, &quot;bg&quot;: &quot;#1c0d14&quot;, &quot;bd&quot;: &quot;#a86180&quot;, &quot;ac&quot;: &quot;#ffb2c9&quot;, &quot;tx&quot;: &quot;#f3edef&quot;, &quot;pl&quot;: &quot;#492135&quot;}">Usar neste site</button> <a class="btn line small" href="/pt/gallery/#month">Mais na galeria de temas</a></p></div></article><article class="tm-pick" data-m="03" hidden style="--p:#0f1c0f;--r:#6b9e5c;--a:#2ecc75;--x:#eef3ed"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Elwynn Spring</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Elwynn Spring</h3><p class="tm-sub">Vidro · <span class="tm-by">Um tema do addon</span></p><p>A primavera chega a Elwynn: verde campina para os primeiros dias quentes.</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Glass&quot;, &quot;n&quot;: &quot;Elwynn Spring&quot;, &quot;bg&quot;: &quot;#0f1c0f&quot;, &quot;bd&quot;: &quot;#6b9e5c&quot;, &quot;ac&quot;: &quot;#2ecc75&quot;, &quot;tx&quot;: &quot;#eef3ed&quot;, &quot;pl&quot;: &quot;#284928&quot;}">Usar neste site</button> <a class="btn line small" href="/pt/gallery/#month">Mais na galeria de temas</a></p></div></article><article class="tm-pick" data-m="04" hidden style="--p:#08110d;--r:#4c806b;--a:#5cebb8;--x:#edf3f1"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Moonglade</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Moonglade</h3><p class="tm-sub">Celestial · <span class="tm-by">Um tema do addon</span></p><p>Uma noite tranquila na Clareira da Lua, para as longas noites de primavera.</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Celestial&quot;, &quot;n&quot;: &quot;Moonglade&quot;, &quot;bg&quot;: &quot;#08110d&quot;, &quot;bd&quot;: &quot;#4c806b&quot;, &quot;ac&quot;: &quot;#5cebb8&quot;, &quot;tx&quot;: &quot;#edf3f1&quot;, &quot;pl&quot;: &quot;#142b21&quot;}">Usar neste site</button> <a class="btn line small" href="/pt/gallery/#month">Mais na galeria de temas</a></p></div></article><article class="tm-pick" data-m="05" hidden style="--p:#0a1716;--r:#4c8f8f;--a:#29b8e6;--x:#ecf3f3"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Riverglades</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Riverglades</h3><p class="tm-sub">Vidro · <span class="tm-by">Um tema do addon</span></p><p>Juncos e rio, para um mês de verde.</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Glass&quot;, &quot;n&quot;: &quot;Riverglades&quot;, &quot;bg&quot;: &quot;#0a1716&quot;, &quot;bd&quot;: &quot;#4c8f8f&quot;, &quot;ac&quot;: &quot;#29b8e6&quot;, &quot;tx&quot;: &quot;#ecf3f3&quot;, &quot;pl&quot;: &quot;#1b3c38&quot;}">Usar neste site</button> <a class="btn line small" href="/pt/gallery/#month">Mais na galeria de temas</a></p></div></article><article class="tm-pick" data-m="06" hidden style="--p:#0f0b08;--r:#755c42;--a:#ffba8f;--x:#f3f0ec"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Midsummer</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Midsummer</h3><p class="tm-sub">Celestial · <span class="tm-by">Um tema do addon</span></p><p>O Festival do Fogo do Solstício: uma noite quente e uma fogueira.</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Celestial&quot;, &quot;n&quot;: &quot;Midsummer&quot;, &quot;bg&quot;: &quot;#0f0b08&quot;, &quot;bd&quot;: &quot;#755c42&quot;, &quot;ac&quot;: &quot;#ffba8f&quot;, &quot;tx&quot;: &quot;#f3f0ec&quot;, &quot;pl&quot;: &quot;#281e14&quot;}">Usar neste site</button> <a class="btn line small" href="/pt/gallery/#month">Mais na galeria de temas</a></p></div></article><article class="tm-pick" data-m="07" hidden style="--p:#0d1321;--r:#6680b8;--a:#5c75f5;--x:#eceef3"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Zephras Isle</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Zephras Isle</h3><p class="tm-sub">Vidro · <span class="tm-by">Um tema do addon</span></p><p>Uma brisa do mar para o auge do verão.</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Glass&quot;, &quot;n&quot;: &quot;Zephras Isle&quot;, &quot;bg&quot;: &quot;#0d1321&quot;, &quot;bd&quot;: &quot;#6680b8&quot;, &quot;ac&quot;: &quot;#5c75f5&quot;, &quot;tx&quot;: &quot;#eceef3&quot;, &quot;pl&quot;: &quot;#213256&quot;}">Usar neste site</button> <a class="btn line small" href="/pt/gallery/#month">Mais na galeria de temas</a></p></div></article><article class="tm-pick" data-m="08" hidden style="--p:#1c140d;--r:#a88052;--a:#ffba8f;--x:#f3efeb"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Tanaris Dunes</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Tanaris Dunes</h3><p class="tm-sub">Fantasia · <span class="tm-by">Um tema do addon</span></p><p>Areia queimada de sol, para o mês mais quente.</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Fantasy&quot;, &quot;n&quot;: &quot;Tanaris Dunes&quot;, &quot;bg&quot;: &quot;#1c140d&quot;, &quot;bd&quot;: &quot;#a88052&quot;, &quot;ac&quot;: &quot;#ffba8f&quot;, &quot;tx&quot;: &quot;#f3efeb&quot;, &quot;pl&quot;: &quot;#493521&quot;}">Usar neste site</button> <a class="btn line small" href="/pt/gallery/#month">Mais na galeria de temas</a></p></div></article><article class="tm-pick" data-m="09" hidden style="--p:#170f09;--r:#8f6638;--a:#ffbd4c;--x:#f3efea"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Brewfest</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Brewfest</h3><p class="tm-sub">Fantasia · <span class="tm-by">Um tema do addon</span></p><p>CervaFest: madeira de barril e cerveja.</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Fantasy&quot;, &quot;n&quot;: &quot;Brewfest&quot;, &quot;bg&quot;: &quot;#170f09&quot;, &quot;bd&quot;: &quot;#8f6638&quot;, &quot;ac&quot;: &quot;#ffbd4c&quot;, &quot;tx&quot;: &quot;#f3efea&quot;, &quot;pl&quot;: &quot;#3c2817&quot;}">Usar neste site</button> <a class="btn line small" href="/pt/gallery/#month">Mais na galeria de temas</a></p></div></article><article class="tm-pick" data-m="10" hidden style="--p:#0d090f;--r:#9e571f;--a:#f26b38;--x:#f3ece7"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Hallow&#x27;s End</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Hallow&#x27;s End</h3><p class="tm-sub">Fantasia · <span class="tm-by">Um tema do addon</span></p><p>Noturno: abóbora e noite.</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Fantasy&quot;, &quot;n&quot;: &quot;Hallow&#x27;s End&quot;, &quot;bg&quot;: &quot;#0d090f&quot;, &quot;bd&quot;: &quot;#9e571f&quot;, &quot;ac&quot;: &quot;#f26b38&quot;, &quot;tx&quot;: &quot;#f3ece7&quot;, &quot;pl&quot;: &quot;#211728&quot;}">Usar neste site</button> <a class="btn line small" href="/pt/gallery/#month">Mais na galeria de temas</a></p></div></article><article class="tm-pick" data-m="11" hidden style="--p:#1c0f0a;--r:#b2704c;--a:#ff9173;--x:#f3edea"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Azshara</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Azshara</h3><p class="tm-sub">Vidro · <span class="tm-by">Um tema do addon</span></p><p>A costa outonal de Azshara, quando as folhas mudam de cor.</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Glass&quot;, &quot;n&quot;: &quot;Azshara&quot;, &quot;bg&quot;: &quot;#1c0f0a&quot;, &quot;bd&quot;: &quot;#b2704c&quot;, &quot;ac&quot;: &quot;#ff9173&quot;, &quot;tx&quot;: &quot;#f3edea&quot;, &quot;pl&quot;: &quot;#49281b&quot;}">Usar neste site</button> <a class="btn line small" href="/pt/gallery/#month">Mais na galeria de temas</a></p></div></article><article class="tm-pick" data-m="12" style="--p:#08120b;--r:#9e3333;--a:#b8edff;--x:#f3e9e9"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Winter Veil</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Winter Veil</h3><p class="tm-sub">Fantasia · <span class="tm-by">Um tema do addon</span></p><p>A Festa do Véu de Inverno: verde pinho e vermelho.</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Fantasy&quot;, &quot;n&quot;: &quot;Winter Veil&quot;, &quot;bg&quot;: &quot;#08120b&quot;, &quot;bd&quot;: &quot;#9e3333&quot;, &quot;ac&quot;: &quot;#b8edff&quot;, &quot;tx&quot;: &quot;#f3e9e9&quot;, &quot;pl&quot;: &quot;#142e1e&quot;}">Usar neste site</button> <a class="btn line small" href="/pt/gallery/#month">Mais na galeria de temas</a></p></div></article></div></section>
-
-  <section class="section" id="why" aria-labelledby="why-h">
-    <div class="wrap">
-      <h2 id="why-h">O que o diferencia</h2>
-      <div class="grid why">
-        <div class="card"><h3>Um visual, cada janela</h3><p>186 temas em três famílias: Vidro, Fantasia e Celestial. Escolha um e a tela inteira acompanha, até as janelas do próprio jogo.</p></div>
-        <div class="card"><h3>Feito para WoW Forever</h3><p>A cada mudança, seus testes conferem cada função, evento e configuração do jogo que ele usa com uma lista tirada do cliente do WoW Forever.</p></div>
-        <div class="card"><h3>Fácil de ler, para todos</h3><p>Leitura em voz alta, as janelas do jogo pelo teclado, alto contraste, texto maior e movimento calmo, tudo embutido.</p><a class="more-link" href="/pt/accessibility/">O que ele faz pela acessibilidade</a></div>
-        <div class="card"><h3>Vem do ElvUI?</h3><p>A configuração pode arrumar seus quadros num layout como o do ElvUI, Tukui, RealUI, GW2 UI ou da interface do próprio jogo.</p><a class="more-link" href="/pt/features/#compare">Como se comparam</a></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="band section" id="look" aria-labelledby="look-h">
-    <div class="wrap">
-      <h2 id="look-h">A mesma tela, antes e depois</h2>
-      <p class="lede">Arraste a linha. À esquerda, uma interface simples; à direita, a mesma tela com Fantasy Glass UI num tema celestial.</p>
-      <div class="compare cut" id="cmp" style="--x:50%">
-        <img src="/shots/celestial-live.webp" srcset="/shots/celestial-live-480.webp 480w, /shots/celestial-live-800.webp 800w, /shots/celestial-live-1600.webp 1600w, /shots/celestial-live.webp 2400w" sizes="(max-width: 1208px) 100vw, 1160px" width="2400" height="989" alt="A tela com o Fantasy Glass UI" draggable="false" loading="lazy" decoding="async">
-        <img src="/shots/plain-before.webp" srcset="/shots/plain-before-480.webp 480w, /shots/plain-before-800.webp 800w, /shots/plain-before-1600.webp 1600w, /shots/plain-before.webp 2400w" sizes="(max-width: 1208px) 100vw, 1160px" width="2400" height="989" alt="A mesma tela com uma interface simples" class="before" draggable="false" loading="lazy" decoding="async">
-        <span class="tag l">Simples</span><span class="tag r">Fantasy Glass UI</span>
-        <div class="handle" aria-hidden="true"><i></i></div>
-        <input type="range" min="0" max="100" value="50" step="0.5" aria-label="Mova a linha entre antes e depois" id="cmprange">
-      </div>
-      <figure class="feature cut" id="shot-big" hidden>
-        <img src="/shots/celestial-screen.webp" srcset="/shots/celestial-screen-480.webp 480w, /shots/celestial-screen-800.webp 800w, /shots/celestial-screen-1600.webp 1600w, /shots/celestial-screen.webp 2400w" sizes="(max-width: 1208px) 100vw, 1160px" width="2400" height="955" alt="Uma tela inteira num tema Celestial: grupo, jogador e alvo, barra de lançamento, barras de ação e o minimapa." id="shot-img" loading="lazy" decoding="async">
-        <figcaption id="shot-cap">Uma tela inteira num tema Celestial: grupo, jogador e alvo, barra de lançamento, barras de ação e o minimapa.</figcaption>
-      </figure>
-      <div class="thumbs" id="thumbs" role="group" aria-label="Escolha uma captura"></div>
-    </div>
-  </section>
-
-  <section class="section" id="guide-gold" aria-labelledby="gg-h">
-    <div class="wrap">
-      <div class="eyebrow">Novo na 13.0</div>
-      <h2 id="gg-h">Um guia que planeja sua rota, e ouro que sabe quando vender</h2>
-      <div class="gg">
-        <a class="card gg-card" href="/pt/guide-and-gold/">
-          <svg class="gg-art" viewBox="0 0 320 120" aria-hidden="true"><path class="gg-path" d="M24 92 C70 92 70 40 116 44 S170 96 214 74 S262 22 296 30"/><g class="gg-stops"><rect x="18" y="86" width="12" height="12" transform="rotate(45 24 92)"/><rect x="110" y="38" width="12" height="12" transform="rotate(45 116 44)"/><rect x="208" y="68" width="12" height="12" transform="rotate(45 214 74)"/></g><path class="gg-star" d="M296 18 l4 9 9 3 -9 3 -4 9 -4 -9 -9 -3 9 -3z"/></svg>
-          <h3>Planejador de missões</h3>
-          <p>Planeja uma rota a partir de onde você está, missão por missão, com voos, barcos e sua pedra de regresso. Siga sozinho ou com um amigo.</p>
-          <p class="faint">Com o Questie instalado, ele também lê as missões do Questie.</p>
-          <span class="more-link">Como funciona <span aria-hidden="true">→</span></span>
-        </a>
-        <a class="card gg-card" href="/pt/guide-and-gold/">
-          <svg class="gg-art" viewBox="0 0 320 120" aria-hidden="true"><g class="gg-bars"><rect x="40" y="70" width="44" height="34"/><rect x="104" y="48" width="44" height="56"/><rect x="168" y="26" width="44" height="78"/></g><g class="gg-coins"><ellipse cx="262" cy="96" rx="26" ry="8"/><ellipse cx="262" cy="84" rx="26" ry="8"/><ellipse cx="262" cy="72" rx="26" ry="8"/></g></svg>
-          <h3>Conselheiro de ouro</h3>
-          <p>Formas de ganar ouro farmando, coletando, fabricando e vendendo, ordenadas por ouro por hora, facilidade e segurança. Cada número diz se é um palpite, se vem dos preços ou se foi você que mediu.</p>
-          <span class="more-link">Como funciona <span aria-hidden="true">→</span></span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="families" aria-labelledby="fam-h">
-    <div class="wrap">
-      <div class="head-row">
-        <h2 id="fam-h">186 temas em três famílias</h2>
-        <a href="/pt/themes/">Ver todos os temas <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="fams">
-        <figure><img src="/shots/glass-overview.webp" srcset="/shots/glass-overview-480.webp 480w, /shots/glass-overview-800.webp 800w, /shots/glass-overview-1600.webp 1600w, /shots/glass-overview.webp 2400w" sizes="(max-width: 700px) 100vw, 380px" width="2400" height="955" alt="A mesma tela num tema Vidro." class="cut" loading="lazy" decoding="async"><figcaption><b>Vidro</b> <span class="faint">· claro e luminoso</span></figcaption></figure>
-        <figure><img src="/shots/fantasy-overview.webp" srcset="/shots/fantasy-overview-480.webp 480w, /shots/fantasy-overview-800.webp 800w, /shots/fantasy-overview-1600.webp 1600w, /shots/fantasy-overview.webp 2400w" sizes="(max-width: 700px) 100vw, 380px" width="2400" height="955" alt="A mesma tela num tema Fantasia." class="cut" loading="lazy" decoding="async"><figcaption><b>Fantasia</b> <span class="faint">· entalhado e dourado</span></figcaption></figure>
-        <figure><img src="/shots/celestial-screen.webp" srcset="/shots/celestial-screen-480.webp 480w, /shots/celestial-screen-800.webp 800w, /shots/celestial-screen-1600.webp 1600w, /shots/celestial-screen.webp 2400w" sizes="(max-width: 700px) 100vw, 380px" width="2400" height="955" alt="Uma tela inteira num tema Celestial: grupo, jogador e alvo, barra de lançamento, barras de ação e o minimapa." class="cut" loading="lazy" decoding="async"><figcaption><b>Celestial</b> <span class="faint">· um céu noturno atrás do vidro</span></figcaption></figure>
-      </div>
-    </div>
-  </section>
-
   <section class="section" id="new" aria-labelledby="new-h">
     <div class="wrap">
       <div class="latest card">
@@ -454,6 +411,33 @@
           
         </div>
         <ul id="news"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="aetherguide" aria-labelledby="ag-h">
+    <div class="wrap">
+      <div class="eyebrow">Também de DustyMouse</div>
+      <h2 id="ag-h" class="sr-only">Também de DustyMouse</h2>
+      <div class="sisters">
+        <a class="card ag" href="https://aetherguide.fantasyglassui.com" target="_blank" rel="noopener">
+          <svg class="ag-logo" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="agg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#73D1FF" stop-opacity="0.55"/><stop offset="0.55" stop-color="#1B3A5C" stop-opacity="0.55"/><stop offset="1" stop-color="#0A1A2E" stop-opacity="0.8"/></linearGradient></defs><circle cx="100" cy="100" r="90" fill="none" stroke="#73D1FF" stroke-opacity="0.35" stroke-width="3"/><line x1="100" y1="3" x2="100" y2="16" stroke="#73D1FF" stroke-opacity="0.8" stroke-width="4" stroke-linecap="round"/><polygon points="100,24 150,100 100,176 50,100" fill="url(#agg)" stroke="#73D1FF" stroke-width="4" stroke-linejoin="round"/><polygon points="100,24 68,72 86,80" fill="#F2FAFF" fill-opacity="0.22"/><polygon points="100,40 108,100 92,100" fill="#F2FAFF"/><polygon points="92,100 108,100 100,160" fill="#73D1FF" fill-opacity="0.6"/><circle cx="100" cy="100" r="7" fill="#0A0F1C" stroke="#73D1FF" stroke-width="3"/><path d="M154 34 L157 43 L166 46 L157 49 L154 58 L151 49 L142 46 L151 43 Z" fill="#F2FAFF" fill-opacity="0.9"/></svg>
+          <div class="ag-text">
+            <h3>AetherGuide</h3>
+            <p class="ag-tag">Cada missão, na ordem certa.</p>
+            <p>Um guia de missões para WoW Forever no mesmo estilo de vidro: seu próximo passo, uma seta até ele, e ele avança sozinho quando você aceita, conclui e entrega. Combina com o seu tema do Fantasy Glass UI. Grátis, com uma campanha completa 12-60 para a Aliança e a Horda.</p>
+            <span class="more-link">Visitar o AetherGuide <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+        <a class="card ag wc" href="https://warcrest-addon.com" target="_blank" rel="noopener">
+          <svg class="ag-logo" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#e0b94c" stroke-linejoin="miter"><path d="M43 24 L46 6 L60 16 L74 6 L77 24 Z" stroke-width="6"/><circle cx="60" cy="69" r="42" stroke-width="8"/><path d="M44 50 L48 88 L60 68 L72 88 L76 50" stroke-width="10"/></g></svg>
+          <div class="ag-text">
+            <h3>Warcrest</h3>
+            <p class="ag-tag">Uma janela para a guilda inteira.</p>
+            <p>Um add-on de guilda gratuito para WoW Forever: inscrições em raides, leilões de saque por DKP, alertas de abates JxJ e um quadro de guerra, eventos da guilda, enquetes e conquistas, compartilhados entre os membros sem site nem servidor para configurar.</p>
+            <span class="more-link">Visitar o Warcrest <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
       </div>
     </div>
   </section>
@@ -473,6 +457,7 @@
         <li><a href="/pt/gallery/">Galeria de temas</a></li>
         <li><a href="/pt/marketplace/">Layouts do Estúdio</a></li>
         <li><a href="/pt/translate/">Ajuda com as traduções</a></li>
+        <li><a href="/pt/map/">Mapa-múndi</a></li>
         <li><a href="/pt/known-issues/">Problemas conhecidos</a></li>
         <li><a href="/pt/tour/">Tour pelos recursos</a></li>
         <li><a href="/pt/beta/">Testadores beta</a></li>
@@ -486,13 +471,13 @@
     </div>
     <div class="foot-row">
       <span>Contato: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>Versão <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span>Atualizado em <time datetime="2026-12-04">2026-12-04</time></span><span class="sep" aria-hidden="true">·</span><span>Verificado com WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Código-fonte</a></span></p>
+      <p class="status"><span>Versão <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span>Atualizado em <time datetime="2026-12-09">2026-12-09</time></span><span class="sep" aria-hidden="true">·</span><span>Verificado com WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Código-fonte</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="Idioma"><ul><li><a href="/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/" hreflang="pt" lang="pt" data-code="pt" aria-current="true">Português</a></li><li><a href="/it/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
     <p class="trnote">Esta página foi traduzida sem revisão de um falante nativo. Correções são bem-vindas.</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=2dd8abee61" defer></script>
+<script src="/assets/site.js?v=5902873085" defer></script>
 <script src="/assets/data.js?v=7c21b8829d" defer></script>
 <script src="/assets/home.js?v=e81659c42a" defer></script>
 </body>

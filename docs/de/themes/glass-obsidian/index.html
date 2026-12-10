@@ -45,7 +45,7 @@
 <script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="de",page="themes/glass-obsidian/",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
 <link rel="preload" href="/fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=9495293704">
+<link rel="stylesheet" href="/assets/site.css?v=481c8cd014">
 <style>
 /* A theme's own page (14.5): its look painted from its colors, its colors, the command, its code and an image card. */
 .page-head .lede { color: var(--text); font-size: 1.2rem; margin: 0 0 12px; }
@@ -87,7 +87,7 @@
   <div class="wrap">
     <a class="brand" href="/de/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
     <nav class="site-nav" id="site-nav" aria-label="Seiten">
-      <ul><li><a href="/de/">Start</a></li><li><a href="/de/features/">Funktionen</a></li><li><a href="/de/themes/">Themen</a></li><li><a href="/de/guide-and-gold/">Anleitung und Gold</a></li><li><a href="/de/get-started/">Loslegen</a></li><li><a href="/de/changelog/">Änderungen</a></li><li><a href="/de/roadmap/">Roadmap</a></li><li><a href="/de/map/">Weltkarte</a></li></ul>
+      <ul><li><a href="/de/">Start</a></li><li><a href="/de/features/">Funktionen</a></li><li><a href="/de/themes/">Themen</a></li><li><a href="/de/guide-and-gold/">Anleitung und Gold</a></li><li><a href="/de/get-started/">Loslegen</a></li><li><a href="/de/changelog/">Änderungen</a></li><li><a href="/de/roadmap/">Roadmap</a></li><li class="nav-more"><details><summary>Mehr</summary><ul class="more-list"><li><a href="/de/tour/">Funktionsrundgang</a></li><li><a href="/de/settings-builder/">Einstellungs-Baukasten</a></li><li><a href="/de/gallery/">Theme-Galerie</a></li><li><a href="/de/guides-gallery/">Anleitungsgalerie</a></li><li><a href="/de/map/">Weltkarte</a></li><li><a href="/de/accessibility/">Barrierefreiheit</a></li><li><a href="/de/known-issues/">Bekannte Probleme</a></li><li><a href="/de/beta/">Beta-Tester</a></li><li><a href="/de/press/">Pressemappe</a></li><li><a href="/de/marketplace/">Studio-Layouts</a></li><li><a href="/de/translate/">Hilfe beim Übersetzen</a></li><li><a href="/de/plugin-api/">Plugin-API</a></li></ul></details></li></ul>
       <div class="head-tools">
         <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">Sprache</span><select id="lang"><option value="/themes/glass-obsidian/" data-code="en" lang="en">English</option><option value="/de/themes/glass-obsidian/" data-code="de" lang="de" selected>Deutsch</option><option value="/fr/themes/glass-obsidian/" data-code="fr" lang="fr">Français</option><option value="/es/themes/glass-obsidian/" data-code="es" lang="es">Español</option><option value="/ru/themes/glass-obsidian/" data-code="ru" lang="ru">Русский</option><option value="/pt/themes/glass-obsidian/" data-code="pt" lang="pt">Português</option><option value="/it/themes/glass-obsidian/" data-code="it" lang="it">Italiano</option><option value="/ko/themes/glass-obsidian/" data-code="ko" lang="ko">한국어</option><option value="/zh/themes/glass-obsidian/" data-code="zh" lang="zh-Hans">中文</option></select></label>
         <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="Dunkler Modus"><span class="sr-only">Dunkler Modus</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -149,6 +149,7 @@
         <li><a href="/de/gallery/">Theme-Galerie</a></li>
         <li><a href="/de/marketplace/">Studio-Layouts</a></li>
         <li><a href="/de/translate/">Hilfe beim Übersetzen</a></li>
+        <li><a href="/de/map/">Weltkarte</a></li>
         <li><a href="/de/known-issues/">Bekannte Probleme</a></li>
         <li><a href="/de/tour/">Funktionsrundgang</a></li>
         <li><a href="/de/beta/">Beta-Tester</a></li>
@@ -162,13 +163,13 @@
     </div>
     <div class="foot-row">
       <span>Kontakt: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>Version <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span>Aktualisiert am <time datetime="2026-12-04">2026-12-04</time></span><span class="sep" aria-hidden="true">·</span><span>Geprüft mit WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Quellcode</a></span></p>
+      <p class="status"><span>Version <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span>Aktualisiert am <time datetime="2026-12-09">2026-12-09</time></span><span class="sep" aria-hidden="true">·</span><span>Geprüft mit WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Quellcode</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="Sprache"><ul><li><a href="/themes/glass-obsidian/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/themes/glass-obsidian/" hreflang="de" lang="de" data-code="de" aria-current="true">Deutsch</a></li><li><a href="/fr/themes/glass-obsidian/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/themes/glass-obsidian/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/themes/glass-obsidian/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/themes/glass-obsidian/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/themes/glass-obsidian/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/themes/glass-obsidian/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/themes/glass-obsidian/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
     <p class="trnote">Diese Seite wurde ohne Prüfung durch Muttersprachler übersetzt. Korrekturen sind willkommen.</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=2dd8abee61" defer></script>
+<script src="/assets/site.js?v=5902873085" defer></script>
 <script src="/assets/theme-page.js?v=5935ea653b" defer></script>
 </body>
 </html>

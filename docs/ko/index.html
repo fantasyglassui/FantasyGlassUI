@@ -43,7 +43,7 @@
 <meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
 <script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="ko",page="",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var O={"themes": "themes/", "maker": "themes/#maker", "features": "features/", "commands": "get-started/#commands", "faq": "get-started/#faq", "start": "get-started/"},k=h.slice(1);if(/[?&](theme|code)=/.test(q)){page="themes/";if(k!=="maker")h=""}else if(O[k]){var p=O[k].split("#");page=p[0];h=p[1]?"#"+p[1]:""}var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
-<link rel="stylesheet" href="/assets/site.css?v=9495293704">
+<link rel="stylesheet" href="/assets/site.css?v=481c8cd014">
 <style>
 /* Home (W2): the hero with the trailer (or the drawn frames), Try a theme, what sets it apart, the before-and-after,
    Guide and Gold, the three families and the newest version. */
@@ -258,7 +258,7 @@
   <div class="wrap">
     <a class="brand" href="/ko/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
     <nav class="site-nav" id="site-nav" aria-label="페이지">
-      <ul><li><a href="/ko/" aria-current="page">홈</a></li><li><a href="/ko/features/">기능</a></li><li><a href="/ko/themes/">테마</a></li><li><a href="/ko/guide-and-gold/">안내서와 골드</a></li><li><a href="/ko/get-started/">시작하기</a></li><li><a href="/ko/changelog/">변경 내역</a></li><li><a href="/ko/roadmap/">로드맵</a></li><li><a href="/ko/map/">세계 지도</a></li></ul>
+      <ul><li><a href="/ko/" aria-current="page">홈</a></li><li><a href="/ko/features/">기능</a></li><li><a href="/ko/themes/">테마</a></li><li><a href="/ko/guide-and-gold/">안내서와 골드</a></li><li><a href="/ko/get-started/">시작하기</a></li><li><a href="/ko/changelog/">변경 내역</a></li><li><a href="/ko/roadmap/">로드맵</a></li><li class="nav-more"><details><summary>더 보기</summary><ul class="more-list"><li><a href="/ko/tour/">기능 둘러보기</a></li><li><a href="/ko/settings-builder/">설정 빌더</a></li><li><a href="/ko/gallery/">테마 갤러리</a></li><li><a href="/ko/guides-gallery/">안내서 갤러리</a></li><li><a href="/ko/map/">세계 지도</a></li><li><a href="/ko/accessibility/">접근성</a></li><li><a href="/ko/known-issues/">알려진 문제</a></li><li><a href="/ko/beta/">베타 테스터</a></li><li><a href="/ko/press/">보도 자료</a></li><li><a href="/ko/marketplace/">스튜디오 배치</a></li><li><a href="/ko/translate/">번역 돕기</a></li><li><a href="/ko/plugin-api/">플러그인 API</a></li></ul></details></li></ul>
       <div class="head-tools">
         <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">언어</span><select id="lang"><option value="/" data-code="en" lang="en">English</option><option value="/de/" data-code="de" lang="de">Deutsch</option><option value="/fr/" data-code="fr" lang="fr">Français</option><option value="/es/" data-code="es" lang="es">Español</option><option value="/ru/" data-code="ru" lang="ru">Русский</option><option value="/pt/" data-code="pt" lang="pt">Português</option><option value="/it/" data-code="it" lang="it">Italiano</option><option value="/ko/" data-code="ko" lang="ko" selected>한국어</option><option value="/zh/" data-code="zh" lang="zh-Hans">中文</option></select></label>
         <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="어두운 모드"><span class="sr-only">어두운 모드</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -270,8 +270,8 @@
   </div>
 </header>
 <main id="main" tabindex="-1">
-<!-- Home (W2). The hero with the trailer, Try a theme (the theme count is 186, never typed), what sets it apart, the before-and-after, Guide and Gold, the themes
-     and the newest version; see site-src/PAGES.md. body.py puts the trailer (or, until there is one, the drawn frames)
+<!-- Home (W2). (15.5: shorter, the strongest first) The hero, the before-and-after with real screenshots, what sets it apart, Guide and Gold,
+     Try a theme (the theme count is 186, never typed), the newest version, and the sister add-ons last; see site-src/PAGES.md. body.py puts the trailer (or, until there is one, the drawn frames)
      where the TRAILER comment stands. -->
   <div class="hero-band night">
   <img src="/shots/celestial-screen.webp" srcset="/shots/celestial-screen-480.webp 480w, /shots/celestial-screen-800.webp 800w, /shots/celestial-screen-1600.webp 1600w, /shots/celestial-screen.webp 2400w" sizes="100vw" width="2400" height="955" alt="" class="shot-bg" fetchpriority="high">
@@ -287,8 +287,8 @@
         </div>
         <div class="facts" id="facts">
           <span><b>186</b> <span class="w">테마</span></span>
-          <span><b>381</b> <span class="w">스위치</span></span>
-          <span><b>158</b> <span class="w">명령어</span></span>
+          <span><b>459</b> <span class="w">스위치</span></span>
+          <span><b>265</b> <span class="w">명령어</span></span>
           <span><b>9</b> <span class="w">개 언어</span></span>
           <span><span class="w">버전</span> <b>15.0</b></span>
         </div>
@@ -316,28 +316,54 @@
   </div>
   </div>
 
-  <section class="section" id="aetherguide" aria-labelledby="ag-h">
+  <section class="band section" id="look" aria-labelledby="look-h">
     <div class="wrap">
-      <div class="eyebrow">DustyMouse의 또 다른 작품</div>
-      <h2 id="ag-h" class="sr-only">DustyMouse의 또 다른 작품</h2>
-      <div class="sisters">
-        <a class="card ag" href="https://aetherguide.fantasyglassui.com" target="_blank" rel="noopener">
-          <svg class="ag-logo" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="agg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#73D1FF" stop-opacity="0.55"/><stop offset="0.55" stop-color="#1B3A5C" stop-opacity="0.55"/><stop offset="1" stop-color="#0A1A2E" stop-opacity="0.8"/></linearGradient></defs><circle cx="100" cy="100" r="90" fill="none" stroke="#73D1FF" stroke-opacity="0.35" stroke-width="3"/><line x1="100" y1="3" x2="100" y2="16" stroke="#73D1FF" stroke-opacity="0.8" stroke-width="4" stroke-linecap="round"/><polygon points="100,24 150,100 100,176 50,100" fill="url(#agg)" stroke="#73D1FF" stroke-width="4" stroke-linejoin="round"/><polygon points="100,24 68,72 86,80" fill="#F2FAFF" fill-opacity="0.22"/><polygon points="100,40 108,100 92,100" fill="#F2FAFF"/><polygon points="92,100 108,100 100,160" fill="#73D1FF" fill-opacity="0.6"/><circle cx="100" cy="100" r="7" fill="#0A0F1C" stroke="#73D1FF" stroke-width="3"/><path d="M154 34 L157 43 L166 46 L157 49 L154 58 L151 49 L142 46 L151 43 Z" fill="#F2FAFF" fill-opacity="0.9"/></svg>
-          <div class="ag-text">
-            <h3>AetherGuide</h3>
-            <p class="ag-tag">모든 퀘스트를 올바른 순서로.</p>
-            <p>같은 유리 스타일의 WoW Forever 퀘스트 가이드: 다음 단계와 그곳을 가리키는 화살표를 보여 주고, 퀘스트를 받고 완료하고 보고하면 알아서 다음으로 넘어갑니다. Fantasy Glass UI 테마와 어울립니다. 무료이며, 얼라이언스와 호드를 위한 12-60 전체 캠페인이 있습니다.</p>
-            <span class="more-link">AetherGuide 둘러보기 <span aria-hidden="true">→</span></span>
-          </div>
+      <h2 id="look-h">같은 화면, 전과 후</h2>
+      <p class="lede">선을 끌어 보세요. 왼쪽은 평범한 인터페이스, 오른쪽은 천상 테마를 입힌 Fantasy Glass UI의 같은 화면입니다.</p>
+      <div class="compare cut" id="cmp" style="--x:50%">
+        <img src="/shots/celestial-live.webp" srcset="/shots/celestial-live-480.webp 480w, /shots/celestial-live-800.webp 800w, /shots/celestial-live-1600.webp 1600w, /shots/celestial-live.webp 2400w" sizes="(max-width: 1208px) 100vw, 1160px" width="2400" height="989" alt="Fantasy Glass UI를 적용한 화면" draggable="false" loading="lazy" decoding="async">
+        <img src="/shots/plain-before.webp" srcset="/shots/plain-before-480.webp 480w, /shots/plain-before-800.webp 800w, /shots/plain-before-1600.webp 1600w, /shots/plain-before.webp 2400w" sizes="(max-width: 1208px) 100vw, 1160px" width="2400" height="989" alt="기본 인터페이스의 같은 화면" class="before" draggable="false" loading="lazy" decoding="async">
+        <span class="tag l">평범함</span><span class="tag r">Fantasy Glass UI</span>
+        <div class="handle" aria-hidden="true"><i></i></div>
+        <input type="range" min="0" max="100" value="50" step="0.5" aria-label="전과 후 사이의 선을 움직이세요" id="cmprange">
+      </div>
+      <figure class="feature cut" id="shot-big" hidden>
+        <img src="/shots/celestial-screen.webp" srcset="/shots/celestial-screen-480.webp 480w, /shots/celestial-screen-800.webp 800w, /shots/celestial-screen-1600.webp 1600w, /shots/celestial-screen.webp 2400w" sizes="(max-width: 1208px) 100vw, 1160px" width="2400" height="955" alt="천상 테마의 전체 화면: 파티, 플레이어와 대상, 시전 바, 행동 단축바, 미니맵." id="shot-img" loading="lazy" decoding="async">
+        <figcaption id="shot-cap">천상 테마의 전체 화면: 파티, 플레이어와 대상, 시전 바, 행동 단축바, 미니맵.</figcaption>
+      </figure>
+      <div class="thumbs" id="thumbs" role="group" aria-label="스크린샷 선택"></div>
+    </div>
+  </section>
+
+  <section class="section" id="why" aria-labelledby="why-h">
+    <div class="wrap">
+      <h2 id="why-h">무엇이 다른가</h2>
+      <div class="grid why">
+        <div class="card"><h3>하나의 모습, 모든 창</h3><p>유리, 판타지, 천상 세 계열의 186가지 테마. 하나를 고르면 게임 자체 창까지 화면 전체가 따라갑니다.</p></div>
+        <div class="card"><h3>WoW Forever를 위해</h3><p>바뀔 때마다 테스트가 애드온이 쓰는 모든 게임 함수, 이벤트, 설정을 WoW Forever 클라이언트에서 뽑은 목록과 대조합니다.</p></div>
+        <div class="card"><h3>누구나 읽기 쉽게</h3><p>소리 내어 읽기, 키보드로 쓰는 게임 창, 고대비, 큰 글자, 차분한 움직임이 모두 들어 있습니다.</p><a class="more-link" href="/ko/accessibility/">접근성을 위해 하는 일</a></div>
+        <div class="card"><h3>ElvUI를 쓰다 오셨나요?</h3><p>설정에서 프레임을 ElvUI, Tukui, RealUI, GW2 UI 또는 게임 기본 인터페이스와 비슷한 배치로 놓을 수 있습니다.</p><a class="more-link" href="/ko/features/#compare">어떻게 다른가</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="guide-gold" aria-labelledby="gg-h">
+    <div class="wrap">
+      <div class="eyebrow">안내서와 골드</div>
+      <h2 id="gg-h">경로를 계획하는 안내서, 그리고 팔 때를 아는 골드</h2>
+      <div class="gg">
+        <a class="card gg-card" href="/ko/guide-and-gold/">
+          <svg class="gg-art" viewBox="0 0 320 120" aria-hidden="true"><path class="gg-path" d="M24 92 C70 92 70 40 116 44 S170 96 214 74 S262 22 296 30"/><g class="gg-stops"><rect x="18" y="86" width="12" height="12" transform="rotate(45 24 92)"/><rect x="110" y="38" width="12" height="12" transform="rotate(45 116 44)"/><rect x="208" y="68" width="12" height="12" transform="rotate(45 214 74)"/></g><path class="gg-star" d="M296 18 l4 9 9 3 -9 3 -4 9 -4 -9 -9 -3 9 -3z"/></svg>
+          <h3>퀘스트 계획기</h3>
+          <p>지금 있는 곳에서부터 퀘스트 하나하나 경로를 계획합니다. 비행, 배, 귀환석까지 씁니다. 혼자 또는 친구와 함께 따라가세요.</p>
+          <p class="faint">Questie가 설치되어 있으면 Questie의 퀘스트도 읽습니다.</p>
+          <span class="more-link">작동 방식 <span aria-hidden="true">→</span></span>
         </a>
-        <a class="card ag wc" href="https://warcrest-addon.com" target="_blank" rel="noopener">
-          <svg class="ag-logo" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#e0b94c" stroke-linejoin="miter"><path d="M43 24 L46 6 L60 16 L74 6 L77 24 Z" stroke-width="6"/><circle cx="60" cy="69" r="42" stroke-width="8"/><path d="M44 50 L48 88 L60 68 L72 88 L76 50" stroke-width="10"/></g></svg>
-          <div class="ag-text">
-            <h3>Warcrest</h3>
-            <p class="ag-tag">길드 전체를 위한 하나의 창.</p>
-            <p>WoW Forever용 무료 길드 애드온: 공격대 신청, DKP 전리품 경매, PvP 처치 알림과 전쟁 게시판, 길드 행사, 투표, 업적을 웹사이트나 서버 설정 없이 길드원끼리 공유합니다.</p>
-            <span class="more-link">Warcrest 둘러보기 <span aria-hidden="true">→</span></span>
-          </div>
+        <a class="card gg-card" href="/ko/guide-and-gold/">
+          <svg class="gg-art" viewBox="0 0 320 120" aria-hidden="true"><g class="gg-bars"><rect x="40" y="70" width="44" height="34"/><rect x="104" y="48" width="44" height="56"/><rect x="168" y="26" width="44" height="78"/></g><g class="gg-coins"><ellipse cx="262" cy="96" rx="26" ry="8"/><ellipse cx="262" cy="84" rx="26" ry="8"/><ellipse cx="262" cy="72" rx="26" ry="8"/></g></svg>
+          <h3>골드 도우미</h3>
+          <p>파밍, 채집, 제작, 판매로 골드를 버는 방법을 시간당 골드, 쉬움, 안전 순으로 보여 줍니다. 숫자마다 추정인지, 가격에서 나온 것인지, 직접 측정한 것인지 밝힙니다.</p>
+          <span class="more-link">작동 방식 <span aria-hidden="true">→</span></span>
         </a>
       </div>
     </div>
@@ -374,75 +400,6 @@
     </div>
   </section>
 
-  <section class="section" id="month" aria-labelledby="tm-h"><div class="wrap"><div class="eyebrow">이달의 테마</div><h2 id="tm-h">이달의 테마</h2><p class="lede">매달 테마 하나를 고르며, 가끔은 플레이어가 만든 테마가 뽑힙니다. 테마 갤러리에 내 테마를 공유하면 다음 주인공이 될 수도 있어요.</p><article class="tm-pick" data-m="01" hidden style="--p:#120809;--r:#80473d;--a:#ffd166;--x:#f3eceb"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Lunar Festival</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Lunar Festival</h3><p class="tm-sub">천상 · <span class="tm-by">애드온의 테마</span></p><p>달의 축제: 새해를 맞는 붉은 하늘과 등불의 금빛.</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Celestial&quot;, &quot;n&quot;: &quot;Lunar Festival&quot;, &quot;bg&quot;: &quot;#120809&quot;, &quot;bd&quot;: &quot;#80473d&quot;, &quot;ac&quot;: &quot;#ffd166&quot;, &quot;tx&quot;: &quot;#f3eceb&quot;, &quot;pl&quot;: &quot;#2e1417&quot;}">이 사이트에 입혀 보기</button> <a class="btn line small" href="/ko/gallery/#month">테마 갤러리에서 더 보기</a></p></div></article><article class="tm-pick" data-m="02" hidden style="--p:#1c0d14;--r:#a86180;--a:#ffb2c9;--x:#f3edef"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Love is in the Air</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Love is in the Air</h3><p class="tm-sub">유리 · <span class="tm-by">애드온의 테마</span></p><p>사랑의 계절: 하트의 달을 위한 장미와 자두색.</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Glass&quot;, &quot;n&quot;: &quot;Love is in the Air&quot;, &quot;bg&quot;: &quot;#1c0d14&quot;, &quot;bd&quot;: &quot;#a86180&quot;, &quot;ac&quot;: &quot;#ffb2c9&quot;, &quot;tx&quot;: &quot;#f3edef&quot;, &quot;pl&quot;: &quot;#492135&quot;}">이 사이트에 입혀 보기</button> <a class="btn line small" href="/ko/gallery/#month">테마 갤러리에서 더 보기</a></p></div></article><article class="tm-pick" data-m="03" hidden style="--p:#0f1c0f;--r:#6b9e5c;--a:#2ecc75;--x:#eef3ed"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Elwynn Spring</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Elwynn Spring</h3><p class="tm-sub">유리 · <span class="tm-by">애드온의 테마</span></p><p>엘윈에 봄이 옵니다: 첫 따뜻한 날을 위한 초원의 초록.</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Glass&quot;, &quot;n&quot;: &quot;Elwynn Spring&quot;, &quot;bg&quot;: &quot;#0f1c0f&quot;, &quot;bd&quot;: &quot;#6b9e5c&quot;, &quot;ac&quot;: &quot;#2ecc75&quot;, &quot;tx&quot;: &quot;#eef3ed&quot;, &quot;pl&quot;: &quot;#284928&quot;}">이 사이트에 입혀 보기</button> <a class="btn line small" href="/ko/gallery/#month">테마 갤러리에서 더 보기</a></p></div></article><article class="tm-pick" data-m="04" hidden style="--p:#08110d;--r:#4c806b;--a:#5cebb8;--x:#edf3f1"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Moonglade</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Moonglade</h3><p class="tm-sub">천상 · <span class="tm-by">애드온의 테마</span></p><p>긴 봄 저녁을 위한 달의 숲의 고요한 밤.</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Celestial&quot;, &quot;n&quot;: &quot;Moonglade&quot;, &quot;bg&quot;: &quot;#08110d&quot;, &quot;bd&quot;: &quot;#4c806b&quot;, &quot;ac&quot;: &quot;#5cebb8&quot;, &quot;tx&quot;: &quot;#edf3f1&quot;, &quot;pl&quot;: &quot;#142b21&quot;}">이 사이트에 입혀 보기</button> <a class="btn line small" href="/ko/gallery/#month">테마 갤러리에서 더 보기</a></p></div></article><article class="tm-pick" data-m="05" hidden style="--p:#0a1716;--r:#4c8f8f;--a:#29b8e6;--x:#ecf3f3"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Riverglades</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Riverglades</h3><p class="tm-sub">유리 · <span class="tm-by">애드온의 테마</span></p><p>초록의 달을 위한 갈대와 강.</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Glass&quot;, &quot;n&quot;: &quot;Riverglades&quot;, &quot;bg&quot;: &quot;#0a1716&quot;, &quot;bd&quot;: &quot;#4c8f8f&quot;, &quot;ac&quot;: &quot;#29b8e6&quot;, &quot;tx&quot;: &quot;#ecf3f3&quot;, &quot;pl&quot;: &quot;#1b3c38&quot;}">이 사이트에 입혀 보기</button> <a class="btn line small" href="/ko/gallery/#month">테마 갤러리에서 더 보기</a></p></div></article><article class="tm-pick" data-m="06" hidden style="--p:#0f0b08;--r:#755c42;--a:#ffba8f;--x:#f3f0ec"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Midsummer</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Midsummer</h3><p class="tm-sub">천상 · <span class="tm-by">애드온의 테마</span></p><p>한여름 불꽃 축제: 따뜻한 밤과 모닥불.</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Celestial&quot;, &quot;n&quot;: &quot;Midsummer&quot;, &quot;bg&quot;: &quot;#0f0b08&quot;, &quot;bd&quot;: &quot;#755c42&quot;, &quot;ac&quot;: &quot;#ffba8f&quot;, &quot;tx&quot;: &quot;#f3f0ec&quot;, &quot;pl&quot;: &quot;#281e14&quot;}">이 사이트에 입혀 보기</button> <a class="btn line small" href="/ko/gallery/#month">테마 갤러리에서 더 보기</a></p></div></article><article class="tm-pick" data-m="07" hidden style="--p:#0d1321;--r:#6680b8;--a:#5c75f5;--x:#eceef3"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Zephras Isle</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Zephras Isle</h3><p class="tm-sub">유리 · <span class="tm-by">애드온의 테마</span></p><p>한여름을 위한 바닷바람.</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Glass&quot;, &quot;n&quot;: &quot;Zephras Isle&quot;, &quot;bg&quot;: &quot;#0d1321&quot;, &quot;bd&quot;: &quot;#6680b8&quot;, &quot;ac&quot;: &quot;#5c75f5&quot;, &quot;tx&quot;: &quot;#eceef3&quot;, &quot;pl&quot;: &quot;#213256&quot;}">이 사이트에 입혀 보기</button> <a class="btn line small" href="/ko/gallery/#month">테마 갤러리에서 더 보기</a></p></div></article><article class="tm-pick" data-m="08" hidden style="--p:#1c140d;--r:#a88052;--a:#ffba8f;--x:#f3efeb"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Tanaris Dunes</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Tanaris Dunes</h3><p class="tm-sub">판타지 · <span class="tm-by">애드온의 테마</span></p><p>가장 더운 달을 위한 햇볕에 달군 모래.</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Fantasy&quot;, &quot;n&quot;: &quot;Tanaris Dunes&quot;, &quot;bg&quot;: &quot;#1c140d&quot;, &quot;bd&quot;: &quot;#a88052&quot;, &quot;ac&quot;: &quot;#ffba8f&quot;, &quot;tx&quot;: &quot;#f3efeb&quot;, &quot;pl&quot;: &quot;#493521&quot;}">이 사이트에 입혀 보기</button> <a class="btn line small" href="/ko/gallery/#month">테마 갤러리에서 더 보기</a></p></div></article><article class="tm-pick" data-m="09" hidden style="--p:#170f09;--r:#8f6638;--a:#ffbd4c;--x:#f3efea"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Brewfest</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Brewfest</h3><p class="tm-sub">판타지 · <span class="tm-by">애드온의 테마</span></p><p>가을 축제: 통나무와 맥주.</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Fantasy&quot;, &quot;n&quot;: &quot;Brewfest&quot;, &quot;bg&quot;: &quot;#170f09&quot;, &quot;bd&quot;: &quot;#8f6638&quot;, &quot;ac&quot;: &quot;#ffbd4c&quot;, &quot;tx&quot;: &quot;#f3efea&quot;, &quot;pl&quot;: &quot;#3c2817&quot;}">이 사이트에 입혀 보기</button> <a class="btn line small" href="/ko/gallery/#month">테마 갤러리에서 더 보기</a></p></div></article><article class="tm-pick" data-m="10" hidden style="--p:#0d090f;--r:#9e571f;--a:#f26b38;--x:#f3ece7"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Hallow&#x27;s End</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Hallow&#x27;s End</h3><p class="tm-sub">판타지 · <span class="tm-by">애드온의 테마</span></p><p>할로윈 축제: 호박과 밤.</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Fantasy&quot;, &quot;n&quot;: &quot;Hallow&#x27;s End&quot;, &quot;bg&quot;: &quot;#0d090f&quot;, &quot;bd&quot;: &quot;#9e571f&quot;, &quot;ac&quot;: &quot;#f26b38&quot;, &quot;tx&quot;: &quot;#f3ece7&quot;, &quot;pl&quot;: &quot;#211728&quot;}">이 사이트에 입혀 보기</button> <a class="btn line small" href="/ko/gallery/#month">테마 갤러리에서 더 보기</a></p></div></article><article class="tm-pick" data-m="11" hidden style="--p:#1c0f0a;--r:#b2704c;--a:#ff9173;--x:#f3edea"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Azshara</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Azshara</h3><p class="tm-sub">유리 · <span class="tm-by">애드온의 테마</span></p><p>잎이 물드는 아즈샤라의 가을 해안.</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Glass&quot;, &quot;n&quot;: &quot;Azshara&quot;, &quot;bg&quot;: &quot;#1c0f0a&quot;, &quot;bd&quot;: &quot;#b2704c&quot;, &quot;ac&quot;: &quot;#ff9173&quot;, &quot;tx&quot;: &quot;#f3edea&quot;, &quot;pl&quot;: &quot;#49281b&quot;}">이 사이트에 입혀 보기</button> <a class="btn line small" href="/ko/gallery/#month">테마 갤러리에서 더 보기</a></p></div></article><article class="tm-pick" data-m="12" style="--p:#08120b;--r:#9e3333;--a:#b8edff;--x:#f3e9e9"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Winter Veil</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Winter Veil</h3><p class="tm-sub">판타지 · <span class="tm-by">애드온의 테마</span></p><p>겨울맞이 축제: 전나무 초록과 빨강.</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Fantasy&quot;, &quot;n&quot;: &quot;Winter Veil&quot;, &quot;bg&quot;: &quot;#08120b&quot;, &quot;bd&quot;: &quot;#9e3333&quot;, &quot;ac&quot;: &quot;#b8edff&quot;, &quot;tx&quot;: &quot;#f3e9e9&quot;, &quot;pl&quot;: &quot;#142e1e&quot;}">이 사이트에 입혀 보기</button> <a class="btn line small" href="/ko/gallery/#month">테마 갤러리에서 더 보기</a></p></div></article></div></section>
-
-  <section class="section" id="why" aria-labelledby="why-h">
-    <div class="wrap">
-      <h2 id="why-h">무엇이 다른가</h2>
-      <div class="grid why">
-        <div class="card"><h3>하나의 모습, 모든 창</h3><p>유리, 판타지, 천상 세 계열의 186가지 테마. 하나를 고르면 게임 자체 창까지 화면 전체가 따라갑니다.</p></div>
-        <div class="card"><h3>WoW Forever를 위해</h3><p>바뀔 때마다 테스트가 애드온이 쓰는 모든 게임 함수, 이벤트, 설정을 WoW Forever 클라이언트에서 뽑은 목록과 대조합니다.</p></div>
-        <div class="card"><h3>누구나 읽기 쉽게</h3><p>소리 내어 읽기, 키보드로 쓰는 게임 창, 고대비, 큰 글자, 차분한 움직임이 모두 들어 있습니다.</p><a class="more-link" href="/ko/accessibility/">접근성을 위해 하는 일</a></div>
-        <div class="card"><h3>ElvUI를 쓰다 오셨나요?</h3><p>설정에서 프레임을 ElvUI, Tukui, RealUI, GW2 UI 또는 게임 기본 인터페이스와 비슷한 배치로 놓을 수 있습니다.</p><a class="more-link" href="/ko/features/#compare">어떻게 다른가</a></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="band section" id="look" aria-labelledby="look-h">
-    <div class="wrap">
-      <h2 id="look-h">같은 화면, 전과 후</h2>
-      <p class="lede">선을 끌어 보세요. 왼쪽은 평범한 인터페이스, 오른쪽은 천상 테마를 입힌 Fantasy Glass UI의 같은 화면입니다.</p>
-      <div class="compare cut" id="cmp" style="--x:50%">
-        <img src="/shots/celestial-live.webp" srcset="/shots/celestial-live-480.webp 480w, /shots/celestial-live-800.webp 800w, /shots/celestial-live-1600.webp 1600w, /shots/celestial-live.webp 2400w" sizes="(max-width: 1208px) 100vw, 1160px" width="2400" height="989" alt="Fantasy Glass UI를 적용한 화면" draggable="false" loading="lazy" decoding="async">
-        <img src="/shots/plain-before.webp" srcset="/shots/plain-before-480.webp 480w, /shots/plain-before-800.webp 800w, /shots/plain-before-1600.webp 1600w, /shots/plain-before.webp 2400w" sizes="(max-width: 1208px) 100vw, 1160px" width="2400" height="989" alt="기본 인터페이스의 같은 화면" class="before" draggable="false" loading="lazy" decoding="async">
-        <span class="tag l">평범함</span><span class="tag r">Fantasy Glass UI</span>
-        <div class="handle" aria-hidden="true"><i></i></div>
-        <input type="range" min="0" max="100" value="50" step="0.5" aria-label="전과 후 사이의 선을 움직이세요" id="cmprange">
-      </div>
-      <figure class="feature cut" id="shot-big" hidden>
-        <img src="/shots/celestial-screen.webp" srcset="/shots/celestial-screen-480.webp 480w, /shots/celestial-screen-800.webp 800w, /shots/celestial-screen-1600.webp 1600w, /shots/celestial-screen.webp 2400w" sizes="(max-width: 1208px) 100vw, 1160px" width="2400" height="955" alt="천상 테마의 전체 화면: 파티, 플레이어와 대상, 시전 바, 행동 단축바, 미니맵." id="shot-img" loading="lazy" decoding="async">
-        <figcaption id="shot-cap">천상 테마의 전체 화면: 파티, 플레이어와 대상, 시전 바, 행동 단축바, 미니맵.</figcaption>
-      </figure>
-      <div class="thumbs" id="thumbs" role="group" aria-label="스크린샷 선택"></div>
-    </div>
-  </section>
-
-  <section class="section" id="guide-gold" aria-labelledby="gg-h">
-    <div class="wrap">
-      <div class="eyebrow">13.0의 새 기능</div>
-      <h2 id="gg-h">경로를 계획하는 안내서, 그리고 팔 때를 아는 골드</h2>
-      <div class="gg">
-        <a class="card gg-card" href="/ko/guide-and-gold/">
-          <svg class="gg-art" viewBox="0 0 320 120" aria-hidden="true"><path class="gg-path" d="M24 92 C70 92 70 40 116 44 S170 96 214 74 S262 22 296 30"/><g class="gg-stops"><rect x="18" y="86" width="12" height="12" transform="rotate(45 24 92)"/><rect x="110" y="38" width="12" height="12" transform="rotate(45 116 44)"/><rect x="208" y="68" width="12" height="12" transform="rotate(45 214 74)"/></g><path class="gg-star" d="M296 18 l4 9 9 3 -9 3 -4 9 -4 -9 -9 -3 9 -3z"/></svg>
-          <h3>퀘스트 계획기</h3>
-          <p>지금 있는 곳에서부터 퀘스트 하나하나 경로를 계획합니다. 비행, 배, 귀환석까지 씁니다. 혼자 또는 친구와 함께 따라가세요.</p>
-          <p class="faint">Questie가 설치되어 있으면 Questie의 퀘스트도 읽습니다.</p>
-          <span class="more-link">작동 방식 <span aria-hidden="true">→</span></span>
-        </a>
-        <a class="card gg-card" href="/ko/guide-and-gold/">
-          <svg class="gg-art" viewBox="0 0 320 120" aria-hidden="true"><g class="gg-bars"><rect x="40" y="70" width="44" height="34"/><rect x="104" y="48" width="44" height="56"/><rect x="168" y="26" width="44" height="78"/></g><g class="gg-coins"><ellipse cx="262" cy="96" rx="26" ry="8"/><ellipse cx="262" cy="84" rx="26" ry="8"/><ellipse cx="262" cy="72" rx="26" ry="8"/></g></svg>
-          <h3>골드 도우미</h3>
-          <p>파밍, 채집, 제작, 판매로 골드를 버는 방법을 시간당 골드, 쉬움, 안전 순으로 보여 줍니다. 숫자마다 추정인지, 가격에서 나온 것인지, 직접 측정한 것인지 밝힙니다.</p>
-          <span class="more-link">작동 방식 <span aria-hidden="true">→</span></span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="families" aria-labelledby="fam-h">
-    <div class="wrap">
-      <div class="head-row">
-        <h2 id="fam-h">세 계열, 186가지 테마</h2>
-        <a href="/ko/themes/">모든 테마 둘러보기 <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="fams">
-        <figure><img src="/shots/glass-overview.webp" srcset="/shots/glass-overview-480.webp 480w, /shots/glass-overview-800.webp 800w, /shots/glass-overview-1600.webp 1600w, /shots/glass-overview.webp 2400w" sizes="(max-width: 700px) 100vw, 380px" width="2400" height="955" alt="유리 테마의 같은 화면." class="cut" loading="lazy" decoding="async"><figcaption><b>유리</b> <span class="faint">· 맑고 밝게</span></figcaption></figure>
-        <figure><img src="/shots/fantasy-overview.webp" srcset="/shots/fantasy-overview-480.webp 480w, /shots/fantasy-overview-800.webp 800w, /shots/fantasy-overview-1600.webp 1600w, /shots/fantasy-overview.webp 2400w" sizes="(max-width: 700px) 100vw, 380px" width="2400" height="955" alt="판타지 테마의 같은 화면." class="cut" loading="lazy" decoding="async"><figcaption><b>판타지</b> <span class="faint">· 조각과 금장</span></figcaption></figure>
-        <figure><img src="/shots/celestial-screen.webp" srcset="/shots/celestial-screen-480.webp 480w, /shots/celestial-screen-800.webp 800w, /shots/celestial-screen-1600.webp 1600w, /shots/celestial-screen.webp 2400w" sizes="(max-width: 700px) 100vw, 380px" width="2400" height="955" alt="천상 테마의 전체 화면: 파티, 플레이어와 대상, 시전 바, 행동 단축바, 미니맵." class="cut" loading="lazy" decoding="async"><figcaption><b>천상</b> <span class="faint">· 유리 너머의 밤하늘</span></figcaption></figure>
-      </div>
-    </div>
-  </section>
-
   <section class="section" id="new" aria-labelledby="new-h">
     <div class="wrap">
       <div class="latest card">
@@ -452,6 +409,33 @@
           
         </div>
         <ul id="news"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="aetherguide" aria-labelledby="ag-h">
+    <div class="wrap">
+      <div class="eyebrow">DustyMouse의 또 다른 작품</div>
+      <h2 id="ag-h" class="sr-only">DustyMouse의 또 다른 작품</h2>
+      <div class="sisters">
+        <a class="card ag" href="https://aetherguide.fantasyglassui.com" target="_blank" rel="noopener">
+          <svg class="ag-logo" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="agg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#73D1FF" stop-opacity="0.55"/><stop offset="0.55" stop-color="#1B3A5C" stop-opacity="0.55"/><stop offset="1" stop-color="#0A1A2E" stop-opacity="0.8"/></linearGradient></defs><circle cx="100" cy="100" r="90" fill="none" stroke="#73D1FF" stroke-opacity="0.35" stroke-width="3"/><line x1="100" y1="3" x2="100" y2="16" stroke="#73D1FF" stroke-opacity="0.8" stroke-width="4" stroke-linecap="round"/><polygon points="100,24 150,100 100,176 50,100" fill="url(#agg)" stroke="#73D1FF" stroke-width="4" stroke-linejoin="round"/><polygon points="100,24 68,72 86,80" fill="#F2FAFF" fill-opacity="0.22"/><polygon points="100,40 108,100 92,100" fill="#F2FAFF"/><polygon points="92,100 108,100 100,160" fill="#73D1FF" fill-opacity="0.6"/><circle cx="100" cy="100" r="7" fill="#0A0F1C" stroke="#73D1FF" stroke-width="3"/><path d="M154 34 L157 43 L166 46 L157 49 L154 58 L151 49 L142 46 L151 43 Z" fill="#F2FAFF" fill-opacity="0.9"/></svg>
+          <div class="ag-text">
+            <h3>AetherGuide</h3>
+            <p class="ag-tag">모든 퀘스트를 올바른 순서로.</p>
+            <p>같은 유리 스타일의 WoW Forever 퀘스트 가이드: 다음 단계와 그곳을 가리키는 화살표를 보여 주고, 퀘스트를 받고 완료하고 보고하면 알아서 다음으로 넘어갑니다. Fantasy Glass UI 테마와 어울립니다. 무료이며, 얼라이언스와 호드를 위한 12-60 전체 캠페인이 있습니다.</p>
+            <span class="more-link">AetherGuide 둘러보기 <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+        <a class="card ag wc" href="https://warcrest-addon.com" target="_blank" rel="noopener">
+          <svg class="ag-logo" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#e0b94c" stroke-linejoin="miter"><path d="M43 24 L46 6 L60 16 L74 6 L77 24 Z" stroke-width="6"/><circle cx="60" cy="69" r="42" stroke-width="8"/><path d="M44 50 L48 88 L60 68 L72 88 L76 50" stroke-width="10"/></g></svg>
+          <div class="ag-text">
+            <h3>Warcrest</h3>
+            <p class="ag-tag">길드 전체를 위한 하나의 창.</p>
+            <p>WoW Forever용 무료 길드 애드온: 공격대 신청, DKP 전리품 경매, PvP 처치 알림과 전쟁 게시판, 길드 행사, 투표, 업적을 웹사이트나 서버 설정 없이 길드원끼리 공유합니다.</p>
+            <span class="more-link">Warcrest 둘러보기 <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
       </div>
     </div>
   </section>
@@ -471,6 +455,7 @@
         <li><a href="/ko/gallery/">테마 갤러리</a></li>
         <li><a href="/ko/marketplace/">스튜디오 배치</a></li>
         <li><a href="/ko/translate/">번역 돕기</a></li>
+        <li><a href="/ko/map/">세계 지도</a></li>
         <li><a href="/ko/known-issues/">알려진 문제</a></li>
         <li><a href="/ko/tour/">기능 둘러보기</a></li>
         <li><a href="/ko/beta/">베타 테스터</a></li>
@@ -484,13 +469,13 @@
     </div>
     <div class="foot-row">
       <span>연락처: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>버전 <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span><time datetime="2026-12-04">2026-12-04</time> 업데이트</span><span class="sep" aria-hidden="true">·</span><span>WoW: Forever <b>1.60.1 (70938)</b> 기준으로 확인</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">소스 코드</a></span></p>
+      <p class="status"><span>버전 <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span><time datetime="2026-12-09">2026-12-09</time> 업데이트</span><span class="sep" aria-hidden="true">·</span><span>WoW: Forever <b>1.60.1 (70938)</b> 기준으로 확인</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">소스 코드</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="언어"><ul><li><a href="/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/" hreflang="ko" lang="ko" data-code="ko" aria-current="true">한국어</a></li><li><a href="/zh/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
     <p class="trnote">이 페이지는 원어민 검토 없이 번역되었습니다. 수정 제안을 환영합니다.</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=2dd8abee61" defer></script>
+<script src="/assets/site.js?v=5902873085" defer></script>
 <script src="/assets/data.js?v=7c21b8829d" defer></script>
 <script src="/assets/home.js?v=e81659c42a" defer></script>
 </body>

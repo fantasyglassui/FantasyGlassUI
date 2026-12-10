@@ -43,7 +43,7 @@
 <meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
 <script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="zh",page="",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var O={"themes": "themes/", "maker": "themes/#maker", "features": "features/", "commands": "get-started/#commands", "faq": "get-started/#faq", "start": "get-started/"},k=h.slice(1);if(/[?&](theme|code)=/.test(q)){page="themes/";if(k!=="maker")h=""}else if(O[k]){var p=O[k].split("#");page=p[0];h=p[1]?"#"+p[1]:""}var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
-<link rel="stylesheet" href="/assets/site.css?v=9495293704">
+<link rel="stylesheet" href="/assets/site.css?v=481c8cd014">
 <style>
 /* Home (W2): the hero with the trailer (or the drawn frames), Try a theme, what sets it apart, the before-and-after,
    Guide and Gold, the three families and the newest version. */
@@ -258,7 +258,7 @@
   <div class="wrap">
     <a class="brand" href="/zh/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
     <nav class="site-nav" id="site-nav" aria-label="页面">
-      <ul><li><a href="/zh/" aria-current="page">首页</a></li><li><a href="/zh/features/">功能</a></li><li><a href="/zh/themes/">主题</a></li><li><a href="/zh/guide-and-gold/">指南与金币</a></li><li><a href="/zh/get-started/">开始使用</a></li><li><a href="/zh/changelog/">更新日志</a></li><li><a href="/zh/roadmap/">路线图</a></li><li><a href="/zh/map/">世界地图</a></li></ul>
+      <ul><li><a href="/zh/" aria-current="page">首页</a></li><li><a href="/zh/features/">功能</a></li><li><a href="/zh/themes/">主题</a></li><li><a href="/zh/guide-and-gold/">指南与金币</a></li><li><a href="/zh/get-started/">开始使用</a></li><li><a href="/zh/changelog/">更新日志</a></li><li><a href="/zh/roadmap/">路线图</a></li><li class="nav-more"><details><summary>更多</summary><ul class="more-list"><li><a href="/zh/tour/">功能导览</a></li><li><a href="/zh/settings-builder/">设置生成器</a></li><li><a href="/zh/gallery/">主题画廊</a></li><li><a href="/zh/guides-gallery/">指南画廊</a></li><li><a href="/zh/map/">世界地图</a></li><li><a href="/zh/accessibility/">辅助功能</a></li><li><a href="/zh/known-issues/">已知问题</a></li><li><a href="/zh/beta/">测试员</a></li><li><a href="/zh/press/">媒体资料包</a></li><li><a href="/zh/marketplace/">工作室布局</a></li><li><a href="/zh/translate/">协助翻译</a></li><li><a href="/zh/plugin-api/">插件 API</a></li></ul></details></li></ul>
       <div class="head-tools">
         <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">语言</span><select id="lang"><option value="/" data-code="en" lang="en">English</option><option value="/de/" data-code="de" lang="de">Deutsch</option><option value="/fr/" data-code="fr" lang="fr">Français</option><option value="/es/" data-code="es" lang="es">Español</option><option value="/ru/" data-code="ru" lang="ru">Русский</option><option value="/pt/" data-code="pt" lang="pt">Português</option><option value="/it/" data-code="it" lang="it">Italiano</option><option value="/ko/" data-code="ko" lang="ko">한국어</option><option value="/zh/" data-code="zh" lang="zh-Hans" selected>中文</option></select></label>
         <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="深色模式"><span class="sr-only">深色模式</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -270,8 +270,8 @@
   </div>
 </header>
 <main id="main" tabindex="-1">
-<!-- Home (W2). The hero with the trailer, Try a theme (the theme count is 186, never typed), what sets it apart, the before-and-after, Guide and Gold, the themes
-     and the newest version; see site-src/PAGES.md. body.py puts the trailer (or, until there is one, the drawn frames)
+<!-- Home (W2). (15.5: shorter, the strongest first) The hero, the before-and-after with real screenshots, what sets it apart, Guide and Gold,
+     Try a theme (the theme count is 186, never typed), the newest version, and the sister add-ons last; see site-src/PAGES.md. body.py puts the trailer (or, until there is one, the drawn frames)
      where the TRAILER comment stands. -->
   <div class="hero-band night">
   <img src="/shots/celestial-screen.webp" srcset="/shots/celestial-screen-480.webp 480w, /shots/celestial-screen-800.webp 800w, /shots/celestial-screen-1600.webp 1600w, /shots/celestial-screen.webp 2400w" sizes="100vw" width="2400" height="955" alt="" class="shot-bg" fetchpriority="high">
@@ -287,8 +287,8 @@
         </div>
         <div class="facts" id="facts">
           <span><b>186</b> <span class="w">款主题</span></span>
-          <span><b>381</b> <span class="w">个开关</span></span>
-          <span><b>158</b> <span class="w">条命令</span></span>
+          <span><b>459</b> <span class="w">个开关</span></span>
+          <span><b>265</b> <span class="w">条命令</span></span>
           <span><b>9</b> <span class="w">种语言</span></span>
           <span><span class="w">版本</span> <b>15.0</b></span>
         </div>
@@ -316,28 +316,54 @@
   </div>
   </div>
 
-  <section class="section" id="aetherguide" aria-labelledby="ag-h">
+  <section class="band section" id="look" aria-labelledby="look-h">
     <div class="wrap">
-      <div class="eyebrow">DustyMouse 的另一作品</div>
-      <h2 id="ag-h" class="sr-only">DustyMouse 的另一作品</h2>
-      <div class="sisters">
-        <a class="card ag" href="https://aetherguide.fantasyglassui.com" target="_blank" rel="noopener">
-          <svg class="ag-logo" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="agg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#73D1FF" stop-opacity="0.55"/><stop offset="0.55" stop-color="#1B3A5C" stop-opacity="0.55"/><stop offset="1" stop-color="#0A1A2E" stop-opacity="0.8"/></linearGradient></defs><circle cx="100" cy="100" r="90" fill="none" stroke="#73D1FF" stroke-opacity="0.35" stroke-width="3"/><line x1="100" y1="3" x2="100" y2="16" stroke="#73D1FF" stroke-opacity="0.8" stroke-width="4" stroke-linecap="round"/><polygon points="100,24 150,100 100,176 50,100" fill="url(#agg)" stroke="#73D1FF" stroke-width="4" stroke-linejoin="round"/><polygon points="100,24 68,72 86,80" fill="#F2FAFF" fill-opacity="0.22"/><polygon points="100,40 108,100 92,100" fill="#F2FAFF"/><polygon points="92,100 108,100 100,160" fill="#73D1FF" fill-opacity="0.6"/><circle cx="100" cy="100" r="7" fill="#0A0F1C" stroke="#73D1FF" stroke-width="3"/><path d="M154 34 L157 43 L166 46 L157 49 L154 58 L151 49 L142 46 L151 43 Z" fill="#F2FAFF" fill-opacity="0.9"/></svg>
-          <div class="ag-text">
-            <h3>AetherGuide</h3>
-            <p class="ag-tag">每个任务，都按正确的顺序。</p>
-            <p>一款同样玻璃风格的 WoW Forever 任务指南：显示你的下一步和指向它的箭头，你接受、完成和交付任务时会自动前进。与你的 Fantasy Glass UI 主题相配。免费，并有面向联盟和部落的完整 12-60 战役。</p>
-            <span class="more-link">访问 AetherGuide <span aria-hidden="true">→</span></span>
-          </div>
+      <h2 id="look-h">同一画面，前后对比</h2>
+      <p class="lede">拖动这条线。左边是普通界面，右边是同一画面套用星空主题的 Fantasy Glass UI。</p>
+      <div class="compare cut" id="cmp" style="--x:50%">
+        <img src="/shots/celestial-live.webp" srcset="/shots/celestial-live-480.webp 480w, /shots/celestial-live-800.webp 800w, /shots/celestial-live-1600.webp 1600w, /shots/celestial-live.webp 2400w" sizes="(max-width: 1208px) 100vw, 1160px" width="2400" height="989" alt="使用 Fantasy Glass UI 的画面" draggable="false" loading="lazy" decoding="async">
+        <img src="/shots/plain-before.webp" srcset="/shots/plain-before-480.webp 480w, /shots/plain-before-800.webp 800w, /shots/plain-before-1600.webp 1600w, /shots/plain-before.webp 2400w" sizes="(max-width: 1208px) 100vw, 1160px" width="2400" height="989" alt="同一画面的普通界面" class="before" draggable="false" loading="lazy" decoding="async">
+        <span class="tag l">普通</span><span class="tag r">Fantasy Glass UI</span>
+        <div class="handle" aria-hidden="true"><i></i></div>
+        <input type="range" min="0" max="100" value="50" step="0.5" aria-label="移动前后对比的分界线" id="cmprange">
+      </div>
+      <figure class="feature cut" id="shot-big" hidden>
+        <img src="/shots/celestial-screen.webp" srcset="/shots/celestial-screen-480.webp 480w, /shots/celestial-screen-800.webp 800w, /shots/celestial-screen-1600.webp 1600w, /shots/celestial-screen.webp 2400w" sizes="(max-width: 1208px) 100vw, 1160px" width="2400" height="955" alt="星空主题的完整画面：队伍、玩家与目标、施法条、动作条和小地图。" id="shot-img" loading="lazy" decoding="async">
+        <figcaption id="shot-cap">星空主题的完整画面：队伍、玩家与目标、施法条、动作条和小地图。</figcaption>
+      </figure>
+      <div class="thumbs" id="thumbs" role="group" aria-label="选择截图"></div>
+    </div>
+  </section>
+
+  <section class="section" id="why" aria-labelledby="why-h">
+    <div class="wrap">
+      <h2 id="why-h">与众不同之处</h2>
+      <div class="grid why">
+        <div class="card"><h3>一种外观，每个窗口</h3><p>186 款主题，分玻璃、奇幻和星空三大系列。选一款，整个屏幕都会跟随，连游戏自带的窗口也一样。</p></div>
+        <div class="card"><h3>为 WoW Forever 打造</h3><p>每次改动，它的测试都会把它用到的每个游戏函数、事件和设置与从 WoW Forever 客户端取得的列表逐一核对。</p></div>
+        <div class="card"><h3>人人都易读</h3><p>朗读、用键盘操作游戏窗口、高对比度、更大的文字和平缓的动效，全部内置。</p><a class="more-link" href="/zh/accessibility/">它在无障碍方面做了什么</a></div>
+        <div class="card"><h3>从 ElvUI 转过来？</h3><p>设置向导可以把你的框体排成类似 ElvUI、Tukui、RealUI、GW2 UI 或游戏自带界面的布局。</p><a class="more-link" href="/zh/features/#compare">它们如何比较</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="guide-gold" aria-labelledby="gg-h">
+    <div class="wrap">
+      <div class="eyebrow">指南与金币</div>
+      <h2 id="gg-h">规划路线的指南，以及知道何时出售的金币</h2>
+      <div class="gg">
+        <a class="card gg-card" href="/zh/guide-and-gold/">
+          <svg class="gg-art" viewBox="0 0 320 120" aria-hidden="true"><path class="gg-path" d="M24 92 C70 92 70 40 116 44 S170 96 214 74 S262 22 296 30"/><g class="gg-stops"><rect x="18" y="86" width="12" height="12" transform="rotate(45 24 92)"/><rect x="110" y="38" width="12" height="12" transform="rotate(45 116 44)"/><rect x="208" y="68" width="12" height="12" transform="rotate(45 214 74)"/></g><path class="gg-star" d="M296 18 l4 9 9 3 -9 3 -4 9 -4 -9 -9 -3 9 -3z"/></svg>
+          <h3>任务规划器</h3>
+          <p>从你所在的位置出发，一个任务接一个任务地规划路线，用上飞行、船只和炉石。独自或与朋友一起跟着走。</p>
+          <p class="faint">装了 Questie 时，它也会读取 Questie 的任务。</p>
+          <span class="more-link">如何使用 <span aria-hidden="true">→</span></span>
         </a>
-        <a class="card ag wc" href="https://warcrest-addon.com" target="_blank" rel="noopener">
-          <svg class="ag-logo" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#e0b94c" stroke-linejoin="miter"><path d="M43 24 L46 6 L60 16 L74 6 L77 24 Z" stroke-width="6"/><circle cx="60" cy="69" r="42" stroke-width="8"/><path d="M44 50 L48 88 L60 68 L72 88 L76 50" stroke-width="10"/></g></svg>
-          <div class="ag-text">
-            <h3>Warcrest</h3>
-            <p class="ag-tag">一个窗口，服务整个公会。</p>
-            <p>一款免费的 WoW Forever 公会插件：团队报名、DKP 战利品拍卖、PvP 击杀提醒和战争面板、公会活动、投票和成就，在公会成员之间共享，无需搭建网站或服务器。</p>
-            <span class="more-link">访问 Warcrest <span aria-hidden="true">→</span></span>
-          </div>
+        <a class="card gg-card" href="/zh/guide-and-gold/">
+          <svg class="gg-art" viewBox="0 0 320 120" aria-hidden="true"><g class="gg-bars"><rect x="40" y="70" width="44" height="34"/><rect x="104" y="48" width="44" height="56"/><rect x="168" y="26" width="44" height="78"/></g><g class="gg-coins"><ellipse cx="262" cy="96" rx="26" ry="8"/><ellipse cx="262" cy="84" rx="26" ry="8"/><ellipse cx="262" cy="72" rx="26" ry="8"/></g></svg>
+          <h3>金币顾问</h3>
+          <p>通过刷怪、采集、制造和出售赚金的方法，按每小时金币、轻松度和安全排序。每个数字都会说明它是估算、来自价格，还是你实测的。</p>
+          <span class="more-link">如何使用 <span aria-hidden="true">→</span></span>
         </a>
       </div>
     </div>
@@ -374,75 +400,6 @@
     </div>
   </section>
 
-  <section class="section" id="month" aria-labelledby="tm-h"><div class="wrap"><div class="eyebrow">本月主题</div><h2 id="tm-h">本月主题</h2><p class="lede">每月精选一个主题，偶尔会选中玩家制作的。把你的主题分享到主题画廊，说不定下一个就是它。</p><article class="tm-pick" data-m="01" hidden style="--p:#120809;--r:#80473d;--a:#ffd166;--x:#f3eceb"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Lunar Festival</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Lunar Festival</h3><p class="tm-sub">星空 · <span class="tm-by">插件的一个主题</span></p><p>春节：红色天空与灯笼金，迎接新年。</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Celestial&quot;, &quot;n&quot;: &quot;Lunar Festival&quot;, &quot;bg&quot;: &quot;#120809&quot;, &quot;bd&quot;: &quot;#80473d&quot;, &quot;ac&quot;: &quot;#ffd166&quot;, &quot;tx&quot;: &quot;#f3eceb&quot;, &quot;pl&quot;: &quot;#2e1417&quot;}">在本站换上</button> <a class="btn line small" href="/zh/gallery/#month">在主题画廊看更多</a></p></div></article><article class="tm-pick" data-m="02" hidden style="--p:#1c0d14;--r:#a86180;--a:#ffb2c9;--x:#f3edef"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Love is in the Air</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Love is in the Air</h3><p class="tm-sub">玻璃 · <span class="tm-by">插件的一个主题</span></p><p>情人节：玫瑰与梅紫，献给爱心之月。</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Glass&quot;, &quot;n&quot;: &quot;Love is in the Air&quot;, &quot;bg&quot;: &quot;#1c0d14&quot;, &quot;bd&quot;: &quot;#a86180&quot;, &quot;ac&quot;: &quot;#ffb2c9&quot;, &quot;tx&quot;: &quot;#f3edef&quot;, &quot;pl&quot;: &quot;#492135&quot;}">在本站换上</button> <a class="btn line small" href="/zh/gallery/#month">在主题画廊看更多</a></p></div></article><article class="tm-pick" data-m="03" hidden style="--p:#0f1c0f;--r:#6b9e5c;--a:#2ecc75;--x:#eef3ed"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Elwynn Spring</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Elwynn Spring</h3><p class="tm-sub">玻璃 · <span class="tm-by">插件的一个主题</span></p><p>艾尔文的春天：草地绿，迎接最初的暖日。</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Glass&quot;, &quot;n&quot;: &quot;Elwynn Spring&quot;, &quot;bg&quot;: &quot;#0f1c0f&quot;, &quot;bd&quot;: &quot;#6b9e5c&quot;, &quot;ac&quot;: &quot;#2ecc75&quot;, &quot;tx&quot;: &quot;#eef3ed&quot;, &quot;pl&quot;: &quot;#284928&quot;}">在本站换上</button> <a class="btn line small" href="/zh/gallery/#month">在主题画廊看更多</a></p></div></article><article class="tm-pick" data-m="04" hidden style="--p:#08110d;--r:#4c806b;--a:#5cebb8;--x:#edf3f1"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Moonglade</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Moonglade</h3><p class="tm-sub">星空 · <span class="tm-by">插件的一个主题</span></p><p>月光林地的宁静夜晚，陪你度过漫长的春夜。</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Celestial&quot;, &quot;n&quot;: &quot;Moonglade&quot;, &quot;bg&quot;: &quot;#08110d&quot;, &quot;bd&quot;: &quot;#4c806b&quot;, &quot;ac&quot;: &quot;#5cebb8&quot;, &quot;tx&quot;: &quot;#edf3f1&quot;, &quot;pl&quot;: &quot;#142b21&quot;}">在本站换上</button> <a class="btn line small" href="/zh/gallery/#month">在主题画廊看更多</a></p></div></article><article class="tm-pick" data-m="05" hidden style="--p:#0a1716;--r:#4c8f8f;--a:#29b8e6;--x:#ecf3f3"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Riverglades</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Riverglades</h3><p class="tm-sub">玻璃 · <span class="tm-by">插件的一个主题</span></p><p>芦苇与河流，献给满眼翠绿的一个月。</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Glass&quot;, &quot;n&quot;: &quot;Riverglades&quot;, &quot;bg&quot;: &quot;#0a1716&quot;, &quot;bd&quot;: &quot;#4c8f8f&quot;, &quot;ac&quot;: &quot;#29b8e6&quot;, &quot;tx&quot;: &quot;#ecf3f3&quot;, &quot;pl&quot;: &quot;#1b3c38&quot;}">在本站换上</button> <a class="btn line small" href="/zh/gallery/#month">在主题画廊看更多</a></p></div></article><article class="tm-pick" data-m="06" hidden style="--p:#0f0b08;--r:#755c42;--a:#ffba8f;--x:#f3f0ec"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Midsummer</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Midsummer</h3><p class="tm-sub">星空 · <span class="tm-by">插件的一个主题</span></p><p>仲夏火焰节：温暖的夜晚与篝火。</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Celestial&quot;, &quot;n&quot;: &quot;Midsummer&quot;, &quot;bg&quot;: &quot;#0f0b08&quot;, &quot;bd&quot;: &quot;#755c42&quot;, &quot;ac&quot;: &quot;#ffba8f&quot;, &quot;tx&quot;: &quot;#f3f0ec&quot;, &quot;pl&quot;: &quot;#281e14&quot;}">在本站换上</button> <a class="btn line small" href="/zh/gallery/#month">在主题画廊看更多</a></p></div></article><article class="tm-pick" data-m="07" hidden style="--p:#0d1321;--r:#6680b8;--a:#5c75f5;--x:#eceef3"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Zephras Isle</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Zephras Isle</h3><p class="tm-sub">玻璃 · <span class="tm-by">插件的一个主题</span></p><p>盛夏里的一阵海风。</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Glass&quot;, &quot;n&quot;: &quot;Zephras Isle&quot;, &quot;bg&quot;: &quot;#0d1321&quot;, &quot;bd&quot;: &quot;#6680b8&quot;, &quot;ac&quot;: &quot;#5c75f5&quot;, &quot;tx&quot;: &quot;#eceef3&quot;, &quot;pl&quot;: &quot;#213256&quot;}">在本站换上</button> <a class="btn line small" href="/zh/gallery/#month">在主题画廊看更多</a></p></div></article><article class="tm-pick" data-m="08" hidden style="--p:#1c140d;--r:#a88052;--a:#ffba8f;--x:#f3efeb"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Tanaris Dunes</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Tanaris Dunes</h3><p class="tm-sub">奇幻 · <span class="tm-by">插件的一个主题</span></p><p>烈日烤沙，献给最炎热的月份。</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Fantasy&quot;, &quot;n&quot;: &quot;Tanaris Dunes&quot;, &quot;bg&quot;: &quot;#1c140d&quot;, &quot;bd&quot;: &quot;#a88052&quot;, &quot;ac&quot;: &quot;#ffba8f&quot;, &quot;tx&quot;: &quot;#f3efeb&quot;, &quot;pl&quot;: &quot;#493521&quot;}">在本站换上</button> <a class="btn line small" href="/zh/gallery/#month">在主题画廊看更多</a></p></div></article><article class="tm-pick" data-m="09" hidden style="--p:#170f09;--r:#8f6638;--a:#ffbd4c;--x:#f3efea"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Brewfest</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Brewfest</h3><p class="tm-sub">奇幻 · <span class="tm-by">插件的一个主题</span></p><p>美酒节：酒桶与麦酒。</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Fantasy&quot;, &quot;n&quot;: &quot;Brewfest&quot;, &quot;bg&quot;: &quot;#170f09&quot;, &quot;bd&quot;: &quot;#8f6638&quot;, &quot;ac&quot;: &quot;#ffbd4c&quot;, &quot;tx&quot;: &quot;#f3efea&quot;, &quot;pl&quot;: &quot;#3c2817&quot;}">在本站换上</button> <a class="btn line small" href="/zh/gallery/#month">在主题画廊看更多</a></p></div></article><article class="tm-pick" data-m="10" hidden style="--p:#0d090f;--r:#9e571f;--a:#f26b38;--x:#f3ece7"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Hallow&#x27;s End</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Hallow&#x27;s End</h3><p class="tm-sub">奇幻 · <span class="tm-by">插件的一个主题</span></p><p>万圣节：南瓜与夜色。</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Fantasy&quot;, &quot;n&quot;: &quot;Hallow&#x27;s End&quot;, &quot;bg&quot;: &quot;#0d090f&quot;, &quot;bd&quot;: &quot;#9e571f&quot;, &quot;ac&quot;: &quot;#f26b38&quot;, &quot;tx&quot;: &quot;#f3ece7&quot;, &quot;pl&quot;: &quot;#211728&quot;}">在本站换上</button> <a class="btn line small" href="/zh/gallery/#month">在主题画廊看更多</a></p></div></article><article class="tm-pick" data-m="11" hidden style="--p:#1c0f0a;--r:#b2704c;--a:#ff9173;--x:#f3edea"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Azshara</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Azshara</h3><p class="tm-sub">玻璃 · <span class="tm-by">插件的一个主题</span></p><p>艾萨拉的秋日海岸，正值落叶变色。</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Glass&quot;, &quot;n&quot;: &quot;Azshara&quot;, &quot;bg&quot;: &quot;#1c0f0a&quot;, &quot;bd&quot;: &quot;#b2704c&quot;, &quot;ac&quot;: &quot;#ff9173&quot;, &quot;tx&quot;: &quot;#f3edea&quot;, &quot;pl&quot;: &quot;#49281b&quot;}">在本站换上</button> <a class="btn line small" href="/zh/gallery/#month">在主题画廊看更多</a></p></div></article><article class="tm-pick" data-m="12" style="--p:#08120b;--r:#9e3333;--a:#b8edff;--x:#f3e9e9"><div class="tm-pane cut" aria-hidden="true"><i class="tm-gem"></i><b>Winter Veil</b><span class="tm-bar"></span><span class="tm-line"></span></div><div class="tm-text"><h3>Winter Veil</h3><p class="tm-sub">奇幻 · <span class="tm-by">插件的一个主题</span></p><p>冬幕节：松绿与红。</p><p class="cta"><button type="button" class="btn small" data-wear="{&quot;f&quot;: &quot;Fantasy&quot;, &quot;n&quot;: &quot;Winter Veil&quot;, &quot;bg&quot;: &quot;#08120b&quot;, &quot;bd&quot;: &quot;#9e3333&quot;, &quot;ac&quot;: &quot;#b8edff&quot;, &quot;tx&quot;: &quot;#f3e9e9&quot;, &quot;pl&quot;: &quot;#142e1e&quot;}">在本站换上</button> <a class="btn line small" href="/zh/gallery/#month">在主题画廊看更多</a></p></div></article></div></section>
-
-  <section class="section" id="why" aria-labelledby="why-h">
-    <div class="wrap">
-      <h2 id="why-h">与众不同之处</h2>
-      <div class="grid why">
-        <div class="card"><h3>一种外观，每个窗口</h3><p>186 款主题，分玻璃、奇幻和星空三大系列。选一款，整个屏幕都会跟随，连游戏自带的窗口也一样。</p></div>
-        <div class="card"><h3>为 WoW Forever 打造</h3><p>每次改动，它的测试都会把它用到的每个游戏函数、事件和设置与从 WoW Forever 客户端取得的列表逐一核对。</p></div>
-        <div class="card"><h3>人人都易读</h3><p>朗读、用键盘操作游戏窗口、高对比度、更大的文字和平缓的动效，全部内置。</p><a class="more-link" href="/zh/accessibility/">它在无障碍方面做了什么</a></div>
-        <div class="card"><h3>从 ElvUI 转过来？</h3><p>设置向导可以把你的框体排成类似 ElvUI、Tukui、RealUI、GW2 UI 或游戏自带界面的布局。</p><a class="more-link" href="/zh/features/#compare">它们如何比较</a></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="band section" id="look" aria-labelledby="look-h">
-    <div class="wrap">
-      <h2 id="look-h">同一画面，前后对比</h2>
-      <p class="lede">拖动这条线。左边是普通界面，右边是同一画面套用星空主题的 Fantasy Glass UI。</p>
-      <div class="compare cut" id="cmp" style="--x:50%">
-        <img src="/shots/celestial-live.webp" srcset="/shots/celestial-live-480.webp 480w, /shots/celestial-live-800.webp 800w, /shots/celestial-live-1600.webp 1600w, /shots/celestial-live.webp 2400w" sizes="(max-width: 1208px) 100vw, 1160px" width="2400" height="989" alt="使用 Fantasy Glass UI 的画面" draggable="false" loading="lazy" decoding="async">
-        <img src="/shots/plain-before.webp" srcset="/shots/plain-before-480.webp 480w, /shots/plain-before-800.webp 800w, /shots/plain-before-1600.webp 1600w, /shots/plain-before.webp 2400w" sizes="(max-width: 1208px) 100vw, 1160px" width="2400" height="989" alt="同一画面的普通界面" class="before" draggable="false" loading="lazy" decoding="async">
-        <span class="tag l">普通</span><span class="tag r">Fantasy Glass UI</span>
-        <div class="handle" aria-hidden="true"><i></i></div>
-        <input type="range" min="0" max="100" value="50" step="0.5" aria-label="移动前后对比的分界线" id="cmprange">
-      </div>
-      <figure class="feature cut" id="shot-big" hidden>
-        <img src="/shots/celestial-screen.webp" srcset="/shots/celestial-screen-480.webp 480w, /shots/celestial-screen-800.webp 800w, /shots/celestial-screen-1600.webp 1600w, /shots/celestial-screen.webp 2400w" sizes="(max-width: 1208px) 100vw, 1160px" width="2400" height="955" alt="星空主题的完整画面：队伍、玩家与目标、施法条、动作条和小地图。" id="shot-img" loading="lazy" decoding="async">
-        <figcaption id="shot-cap">星空主题的完整画面：队伍、玩家与目标、施法条、动作条和小地图。</figcaption>
-      </figure>
-      <div class="thumbs" id="thumbs" role="group" aria-label="选择截图"></div>
-    </div>
-  </section>
-
-  <section class="section" id="guide-gold" aria-labelledby="gg-h">
-    <div class="wrap">
-      <div class="eyebrow">13.0 新功能</div>
-      <h2 id="gg-h">规划路线的指南，以及知道何时出售的金币</h2>
-      <div class="gg">
-        <a class="card gg-card" href="/zh/guide-and-gold/">
-          <svg class="gg-art" viewBox="0 0 320 120" aria-hidden="true"><path class="gg-path" d="M24 92 C70 92 70 40 116 44 S170 96 214 74 S262 22 296 30"/><g class="gg-stops"><rect x="18" y="86" width="12" height="12" transform="rotate(45 24 92)"/><rect x="110" y="38" width="12" height="12" transform="rotate(45 116 44)"/><rect x="208" y="68" width="12" height="12" transform="rotate(45 214 74)"/></g><path class="gg-star" d="M296 18 l4 9 9 3 -9 3 -4 9 -4 -9 -9 -3 9 -3z"/></svg>
-          <h3>任务规划器</h3>
-          <p>从你所在的位置出发，一个任务接一个任务地规划路线，用上飞行、船只和炉石。独自或与朋友一起跟着走。</p>
-          <p class="faint">装了 Questie 时，它也会读取 Questie 的任务。</p>
-          <span class="more-link">如何使用 <span aria-hidden="true">→</span></span>
-        </a>
-        <a class="card gg-card" href="/zh/guide-and-gold/">
-          <svg class="gg-art" viewBox="0 0 320 120" aria-hidden="true"><g class="gg-bars"><rect x="40" y="70" width="44" height="34"/><rect x="104" y="48" width="44" height="56"/><rect x="168" y="26" width="44" height="78"/></g><g class="gg-coins"><ellipse cx="262" cy="96" rx="26" ry="8"/><ellipse cx="262" cy="84" rx="26" ry="8"/><ellipse cx="262" cy="72" rx="26" ry="8"/></g></svg>
-          <h3>金币顾问</h3>
-          <p>通过刷怪、采集、制造和出售赚金的方法，按每小时金币、轻松度和安全排序。每个数字都会说明它是估算、来自价格，还是你实测的。</p>
-          <span class="more-link">如何使用 <span aria-hidden="true">→</span></span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="families" aria-labelledby="fam-h">
-    <div class="wrap">
-      <div class="head-row">
-        <h2 id="fam-h">三大系列，186 款主题</h2>
-        <a href="/zh/themes/">浏览全部主题 <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="fams">
-        <figure><img src="/shots/glass-overview.webp" srcset="/shots/glass-overview-480.webp 480w, /shots/glass-overview-800.webp 800w, /shots/glass-overview-1600.webp 1600w, /shots/glass-overview.webp 2400w" sizes="(max-width: 700px) 100vw, 380px" width="2400" height="955" alt="玻璃主题下的同一画面。" class="cut" loading="lazy" decoding="async"><figcaption><b>玻璃</b> <span class="faint">· 清透明亮</span></figcaption></figure>
-        <figure><img src="/shots/fantasy-overview.webp" srcset="/shots/fantasy-overview-480.webp 480w, /shots/fantasy-overview-800.webp 800w, /shots/fantasy-overview-1600.webp 1600w, /shots/fantasy-overview.webp 2400w" sizes="(max-width: 700px) 100vw, 380px" width="2400" height="955" alt="奇幻主题下的同一画面。" class="cut" loading="lazy" decoding="async"><figcaption><b>奇幻</b> <span class="faint">· 雕刻鎏金</span></figcaption></figure>
-        <figure><img src="/shots/celestial-screen.webp" srcset="/shots/celestial-screen-480.webp 480w, /shots/celestial-screen-800.webp 800w, /shots/celestial-screen-1600.webp 1600w, /shots/celestial-screen.webp 2400w" sizes="(max-width: 700px) 100vw, 380px" width="2400" height="955" alt="星空主题的完整画面：队伍、玩家与目标、施法条、动作条和小地图。" class="cut" loading="lazy" decoding="async"><figcaption><b>星空</b> <span class="faint">· 玻璃后的夜空</span></figcaption></figure>
-      </div>
-    </div>
-  </section>
-
   <section class="section" id="new" aria-labelledby="new-h">
     <div class="wrap">
       <div class="latest card">
@@ -452,6 +409,33 @@
           
         </div>
         <ul id="news"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="aetherguide" aria-labelledby="ag-h">
+    <div class="wrap">
+      <div class="eyebrow">DustyMouse 的另一作品</div>
+      <h2 id="ag-h" class="sr-only">DustyMouse 的另一作品</h2>
+      <div class="sisters">
+        <a class="card ag" href="https://aetherguide.fantasyglassui.com" target="_blank" rel="noopener">
+          <svg class="ag-logo" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="agg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#73D1FF" stop-opacity="0.55"/><stop offset="0.55" stop-color="#1B3A5C" stop-opacity="0.55"/><stop offset="1" stop-color="#0A1A2E" stop-opacity="0.8"/></linearGradient></defs><circle cx="100" cy="100" r="90" fill="none" stroke="#73D1FF" stroke-opacity="0.35" stroke-width="3"/><line x1="100" y1="3" x2="100" y2="16" stroke="#73D1FF" stroke-opacity="0.8" stroke-width="4" stroke-linecap="round"/><polygon points="100,24 150,100 100,176 50,100" fill="url(#agg)" stroke="#73D1FF" stroke-width="4" stroke-linejoin="round"/><polygon points="100,24 68,72 86,80" fill="#F2FAFF" fill-opacity="0.22"/><polygon points="100,40 108,100 92,100" fill="#F2FAFF"/><polygon points="92,100 108,100 100,160" fill="#73D1FF" fill-opacity="0.6"/><circle cx="100" cy="100" r="7" fill="#0A0F1C" stroke="#73D1FF" stroke-width="3"/><path d="M154 34 L157 43 L166 46 L157 49 L154 58 L151 49 L142 46 L151 43 Z" fill="#F2FAFF" fill-opacity="0.9"/></svg>
+          <div class="ag-text">
+            <h3>AetherGuide</h3>
+            <p class="ag-tag">每个任务，都按正确的顺序。</p>
+            <p>一款同样玻璃风格的 WoW Forever 任务指南：显示你的下一步和指向它的箭头，你接受、完成和交付任务时会自动前进。与你的 Fantasy Glass UI 主题相配。免费，并有面向联盟和部落的完整 12-60 战役。</p>
+            <span class="more-link">访问 AetherGuide <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+        <a class="card ag wc" href="https://warcrest-addon.com" target="_blank" rel="noopener">
+          <svg class="ag-logo" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#e0b94c" stroke-linejoin="miter"><path d="M43 24 L46 6 L60 16 L74 6 L77 24 Z" stroke-width="6"/><circle cx="60" cy="69" r="42" stroke-width="8"/><path d="M44 50 L48 88 L60 68 L72 88 L76 50" stroke-width="10"/></g></svg>
+          <div class="ag-text">
+            <h3>Warcrest</h3>
+            <p class="ag-tag">一个窗口，服务整个公会。</p>
+            <p>一款免费的 WoW Forever 公会插件：团队报名、DKP 战利品拍卖、PvP 击杀提醒和战争面板、公会活动、投票和成就，在公会成员之间共享，无需搭建网站或服务器。</p>
+            <span class="more-link">访问 Warcrest <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
       </div>
     </div>
   </section>
@@ -471,6 +455,7 @@
         <li><a href="/zh/gallery/">主题画廊</a></li>
         <li><a href="/zh/marketplace/">工作室布局</a></li>
         <li><a href="/zh/translate/">协助翻译</a></li>
+        <li><a href="/zh/map/">世界地图</a></li>
         <li><a href="/zh/known-issues/">已知问题</a></li>
         <li><a href="/zh/tour/">功能导览</a></li>
         <li><a href="/zh/beta/">测试员</a></li>
@@ -484,13 +469,13 @@
     </div>
     <div class="foot-row">
       <span>联系: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>版本 <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span>更新于 <time datetime="2026-12-04">2026-12-04</time></span><span class="sep" aria-hidden="true">·</span><span>已对照 WoW: Forever <b>1.60.1 (70938)</b> 检查</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">源代码</a></span></p>
+      <p class="status"><span>版本 <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span>更新于 <time datetime="2026-12-09">2026-12-09</time></span><span class="sep" aria-hidden="true">·</span><span>已对照 WoW: Forever <b>1.60.1 (70938)</b> 检查</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">源代码</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="语言"><ul><li><a href="/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh" aria-current="true">中文</a></li></ul></nav>
     <p class="trnote">本页翻译未经母语者校对，欢迎指正。</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=2dd8abee61" defer></script>
+<script src="/assets/site.js?v=5902873085" defer></script>
 <script src="/assets/data.js?v=7c21b8829d" defer></script>
 <script src="/assets/home.js?v=e81659c42a" defer></script>
 </body>

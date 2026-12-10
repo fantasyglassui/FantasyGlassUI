@@ -261,6 +261,13 @@ def header(slug, code):
     t = lambda s: T(s, code)
     links = ''.join(f'<li><a href="{page_url(p["slug"], code)}"' + (' aria-current="page"' if p['slug'] == slug else '') + f'>{t(p["nav"])}</a></li>'
                     for p in PAGES if p.get('top', True))
+    # (15.5) the pages not in the top row, under More, so every page can be found from the menu
+    first = ['tour', 'settings-builder', 'gallery', 'guides-gallery', 'map', 'accessibility', 'known-issues', 'beta']     # the most useful first
+    more = sorted((p for p in PAGES if p.get('foot')), key=lambda p: first.index(p['slug']) if p['slug'] in first else len(first))
+    if more:
+        items = ''.join(f'<li><a href="{page_url(p["slug"], code)}"' + (' aria-current="page"' if p['slug'] == slug else '') + f'>{t(p["nav"])}</a></li>' for p in more)
+        cur = ' cur' if any(p['slug'] == slug for p in more) else ''
+        links += f'<li class="nav-more{cur}"><details><summary>{t("More")}</summary><ul class="more-list">{items}</ul></details></li>'
     opts = ''.join(f'<option value="{page_url(slug, c)}" data-code="{c}" lang="{HREFLANG.get(c, c)}"' + (' selected' if c == code else '') + f'>{LANG_NAMES[c]}</option>' for c in CODES)
     return f'''<header class="site-head">
   <div class="wrap">

@@ -43,7 +43,7 @@
 <meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
 <script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="ko",page="gallery/",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
-<link rel="stylesheet" href="/assets/site.css?v=9495293704">
+<link rel="stylesheet" href="/assets/site.css?v=481c8cd014">
 <style>
 /* The players' theme gallery: a card per shared theme, painted from its three colors. */
 .page-head .lede { color: var(--text); font-size: 1.2rem; margin: 0 0 12px; }
@@ -169,7 +169,7 @@
   <div class="wrap">
     <a class="brand" href="/ko/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
     <nav class="site-nav" id="site-nav" aria-label="페이지">
-      <ul><li><a href="/ko/">홈</a></li><li><a href="/ko/features/">기능</a></li><li><a href="/ko/themes/">테마</a></li><li><a href="/ko/guide-and-gold/">안내서와 골드</a></li><li><a href="/ko/get-started/">시작하기</a></li><li><a href="/ko/changelog/">변경 내역</a></li><li><a href="/ko/roadmap/">로드맵</a></li><li><a href="/ko/map/">세계 지도</a></li></ul>
+      <ul><li><a href="/ko/">홈</a></li><li><a href="/ko/features/">기능</a></li><li><a href="/ko/themes/">테마</a></li><li><a href="/ko/guide-and-gold/">안내서와 골드</a></li><li><a href="/ko/get-started/">시작하기</a></li><li><a href="/ko/changelog/">변경 내역</a></li><li><a href="/ko/roadmap/">로드맵</a></li><li class="nav-more cur"><details><summary>더 보기</summary><ul class="more-list"><li><a href="/ko/tour/">기능 둘러보기</a></li><li><a href="/ko/settings-builder/">설정 빌더</a></li><li><a href="/ko/gallery/" aria-current="page">테마 갤러리</a></li><li><a href="/ko/guides-gallery/">안내서 갤러리</a></li><li><a href="/ko/map/">세계 지도</a></li><li><a href="/ko/accessibility/">접근성</a></li><li><a href="/ko/known-issues/">알려진 문제</a></li><li><a href="/ko/beta/">베타 테스터</a></li><li><a href="/ko/press/">보도 자료</a></li><li><a href="/ko/marketplace/">스튜디오 배치</a></li><li><a href="/ko/translate/">번역 돕기</a></li><li><a href="/ko/plugin-api/">플러그인 API</a></li></ul></details></li></ul>
       <div class="head-tools">
         <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">언어</span><select id="lang"><option value="/gallery/" data-code="en" lang="en">English</option><option value="/de/gallery/" data-code="de" lang="de">Deutsch</option><option value="/fr/gallery/" data-code="fr" lang="fr">Français</option><option value="/es/gallery/" data-code="es" lang="es">Español</option><option value="/ru/gallery/" data-code="ru" lang="ru">Русский</option><option value="/pt/gallery/" data-code="pt" lang="pt">Português</option><option value="/it/gallery/" data-code="it" lang="it">Italiano</option><option value="/ko/gallery/" data-code="ko" lang="ko" selected>한국어</option><option value="/zh/gallery/" data-code="zh" lang="zh-Hans">中文</option></select></label>
         <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="어두운 모드"><span class="sr-only">어두운 모드</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -187,7 +187,7 @@
   <p class="lede">플레이어와 우리가 만든 테마를 게임에 복사해 쓰세요. 각 테마는 짧은 코드이며, 아무것도 내려받지 않습니다.</p>
   <p class="start">게임에서: <code>/fgui look</code>, 그다음 나만의 테마에서 코드를 붙여 넣으세요.</p>
   <p class="start">스튜디오의 대시보드 배치와 애니메이션은 따로 페이지가 있습니다: <a href="/ko/marketplace/">스튜디오 배치</a>.</p>
-  <p class="start gal-jump"><a href="#month">이달의 테마</a> · <a href="#contest">테마 대회</a> · <a href="#card">테마 이미지 카드</a> · <a href="#screenshots">플레이어 스크린샷</a> · <a href="#pictures">그림</a> · <a href="#video">영상</a> · <a href="#join">함께하기</a></p>
+  <p class="start gal-jump"><a href="#month">이달의 테마</a> · <a href="#contest">테마 대회</a> · <a href="#card">테마 이미지 카드</a> · <a href="#screenshots">플레이어 스크린샷</a> · <a href="#pictures">그림</a> · <a href="#join">함께하기</a></p>
 </div>
 <div class="wrap gal-wrap">
   <section class="gal-month" id="month" aria-labelledby="h-month">
@@ -321,7 +321,7 @@
       </div>
       <div>
         <h3>우승작</h3>
-        <p class="contest-none">아직 우승작이 없습니다. 첫 대회는 이번 달입니다.</p>
+        
       </div>
     </div>
   </section>
@@ -396,10 +396,7 @@
     <noscript><p class="pic-note">이미지 카드는 브라우저가 그리므로 JavaScript가 필요합니다.</p></noscript>
   </section>
   <section class="gal-shots" id="screenshots" aria-labelledby="h-shots">
-    <h2 id="h-shots">플레이어 스크린샷</h2>
-    <p class="lede">플레이어들이 자기 스타일로 만든 인터페이스와 그에 쓰인 테마를 내 게임으로 복사해 가세요.</p>
-    <p class="pic-note">아직 스크린샷이 없어요. 첫 번째 주인공이 되어 보세요.</p>
-    <h3>내 테마 공유</h3>
+    <h2 id="h-shots">내 테마 공유</h2>
     <ol>
       <li>게임에서 스크린샷을 찍으세요(Print Screen). 다른 플레이어의 이름과 대화창은 가려 주세요.</li>
       <li>내 테마의 코드를 복사하세요: <code>/fgui look</code>에서 나만의 테마. 애드온의 기본 테마를 쓰고 있다면 이름만 적으면 됩니다.</li>
@@ -420,10 +417,7 @@
     <label class="ba-range"><span>밀어서 비교</span><input type="range" id="ba-slide" min="0" max="100" value="50"></label>
     <p class="pic-cap"><span class="pic-tag">일러스트</span> 같은 유리 테마를 Starcut을 끈 상태(네모난 프레임과 창)와 켠 상태(보석처럼 깎음)로 비교합니다. 게임에서: <code>/fgui</code>, 프레임 및 바, Starcut.</p>
   </section>
-  <section class="gal-vids" id="video" aria-labelledby="h-vids">
-    <h2 id="h-vids">영상</h2>
-    <h3 class="vid-h" id="video-guides">영상 안내서</h3><p class="lede">첫걸음을 위한 짧은 영상: 설정, 경로 계획기, 골드 도구.</p><div class="vids"><article class="vid" id="video-setup"><div class="vid-soon"><img src="/shots/glass-settings.webp" srcset="/shots/glass-settings-480.webp 480w, /shots/glass-settings-800.webp 800w, /shots/glass-settings.webp 1070w" sizes="(max-width: 760px) 100vw, 560px" width="1070" height="730" alt="" loading="lazy" decoding="async"><span>곧 출시</span></div><h3>2분 만에 설정하기</h3><p>첫 로그인부터 나만의 모양까지: 설정, 테마, 그리고 대부분의 플레이어가 가장 먼저 바꾸는 스위치.</p><p class="vid-what">보여 주는 것</p><ol class="vid-steps"><li>첫 로그인 설정: 역할, 테마, 배치, 언어.</li><li><code>/fgui</code>: 옵션 창, 그 검색, 그리고 간단히 또는 모든 옵션.</li><li>테마를 고르고, 이 캐릭터에만 적용하기.</li><li>마지막 변경 되돌리기와, 처음부터 다시 시작하고 싶을 때 쓰는 설정 다시 실행.</li></ol><p><span class="vid-wait">아직 촬영하지 않았습니다. 영상이 준비되면 여기에 링크됩니다.</span></p></article><article class="vid" id="video-planner"><div class="vid-soon"><img src="/shots/route-planner.webp" srcset="/shots/route-planner-480.webp 480w, /shots/route-planner-800.webp 800w, /shots/route-planner-1600.webp 1600w, /shots/route-planner.webp 1920w" sizes="(max-width: 760px) 100vw, 560px" width="1920" height="1080" alt="" loading="lazy" decoding="async"><span>곧 출시</span></div><h3>2분 만에 보는 경로 계획기</h3><p>현재 위치에서 경로를 계획하고, 단계별로 따라가고, 친구와 함께 계획해 보세요.</p><p class="vid-what">보여 주는 것</p><ol class="vid-steps"><li><code>/fgui plan</code>과 내 경로 계획: 첫 단계와 화살표.</li><li>파티 퀘스트, 직업 퀘스트, 던전: 경로에 넣을 것.</li><li>가는 길에 비행, 배, 귀환석을 활용합니다.</li><li>휴대폰이나 친구와 함께 따라갈 수 있는 계획 코드.</li></ol><p><span class="vid-wait">아직 촬영하지 않았습니다. 영상이 준비되면 여기에 링크됩니다.</span></p></article><article class="vid" id="video-gold"><div class="vid-soon"><img src="/shots/glass-gold.webp" srcset="/shots/glass-gold-480.webp 480w, /shots/glass-gold-800.webp 800w, /shots/glass-gold-1600.webp 1600w, /shots/glass-gold.webp 1920w" sizes="(max-width: 760px) 100vw, 560px" width="1920" height="1080" alt="" loading="lazy" decoding="async"><span>곧 출시</span></div><h3>2분으로 보는 골드 도구</h3><p>가격을 검색하고, 판매 힌트를 읽고, 나에게 맞는 골드 버는 방법을 골라 보세요.</p><p class="vid-what">보여 주는 것</p><ol class="vid-steps"><li>경매장에서 가격을 검색하면 모든 숫자가 실제 가격을 바탕으로 나옵니다.</li><li>툴팁과 가방에 나오는 지금 판매, 보관, 상인에게 판매.</li><li><code>/fgui gold</code>: 골드, 편안함, 안전, 그리고 모으는 목표.</li><li>한 가지 방법 선택하기: 플래너로 거기까지 가는 경로, 또는 그 단계들.</li></ol><p><span class="vid-wait">아직 촬영하지 않았습니다. 영상이 준비되면 여기에 링크됩니다.</span></p></article></div><h3 class="vid-h">짧게 둘러보기</h3><div class="vids"><article class="vid" id="video-starcut"><div class="vid-soon"><img src="/shots/illus-starcut-celestial.webp" srcset="/shots/illus-starcut-celestial-480.webp 480w, /shots/illus-starcut-celestial-800.webp 800w, /shots/illus-starcut-celestial.webp 1200w" sizes="(max-width: 760px) 100vw, 560px" width="1200" height="676" alt="" loading="lazy" decoding="async"><span>곧 출시</span></div><h3>30초로 보는 Starcut</h3><p>게임 속의 깎은 마름모, 그 보석, 그리고 그 위를 지나는 빛.</p><p><span class="vid-wait">아직 촬영하지 않았습니다. 영상이 준비되면 여기에 링크됩니다.</span></p></article><article class="vid" id="video-bubbles"><div class="vid-soon"><img src="/shots/illus-bubbles.webp" srcset="/shots/illus-bubbles-480.webp 480w, /shots/illus-bubbles-800.webp 800w, /shots/illus-bubbles.webp 1200w" sizes="(max-width: 760px) 100vw, 560px" width="1200" height="536" alt="" loading="lazy" decoding="async"><span>곧 출시</span></div><h3>30초로 보는 말풍선</h3><p>도시에서, 파티에서, 보스전에서 말풍선이 하는 일.</p><p><span class="vid-wait">아직 촬영하지 않았습니다. 영상이 준비되면 여기에 링크됩니다.</span></p></article></div>
-  </section>
+
   <section class="gal-guide" id="guide" aria-labelledby="h-guide">
     <h2 id="h-guide">테마 제작 안내</h2>
     <p class="lede">테마는 세 가지 색과 계열 하나로 이루어집니다. 나머지는 애드온이 거기서 계산하므로, 그 세 가지 색이 전체 모습을 좌우합니다.</p>
@@ -484,6 +478,7 @@
         <li><a href="/ko/gallery/">테마 갤러리</a></li>
         <li><a href="/ko/marketplace/">스튜디오 배치</a></li>
         <li><a href="/ko/translate/">번역 돕기</a></li>
+        <li><a href="/ko/map/">세계 지도</a></li>
         <li><a href="/ko/known-issues/">알려진 문제</a></li>
         <li><a href="/ko/tour/">기능 둘러보기</a></li>
         <li><a href="/ko/beta/">베타 테스터</a></li>
@@ -497,13 +492,13 @@
     </div>
     <div class="foot-row">
       <span>연락처: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>버전 <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span><time datetime="2026-12-04">2026-12-04</time> 업데이트</span><span class="sep" aria-hidden="true">·</span><span>WoW: Forever <b>1.60.1 (70938)</b> 기준으로 확인</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">소스 코드</a></span></p>
+      <p class="status"><span>버전 <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span><time datetime="2026-12-09">2026-12-09</time> 업데이트</span><span class="sep" aria-hidden="true">·</span><span>WoW: Forever <b>1.60.1 (70938)</b> 기준으로 확인</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">소스 코드</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="언어"><ul><li><a href="/gallery/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/gallery/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/gallery/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/gallery/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/gallery/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/gallery/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/gallery/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/gallery/" hreflang="ko" lang="ko" data-code="ko" aria-current="true">한국어</a></li><li><a href="/zh/gallery/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
     <p class="trnote">이 페이지는 원어민 검토 없이 번역되었습니다. 수정 제안을 환영합니다.</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=2dd8abee61" defer></script>
+<script src="/assets/site.js?v=5902873085" defer></script>
 <script src="/assets/data.js?v=7c21b8829d" defer></script>
 <script src="/assets/gallery.js?v=280c70cd19" defer></script>
 </body>

@@ -43,7 +43,7 @@
 <meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
 <script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="ko",page="themes/fantasy-stormcaller/",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
-<link rel="stylesheet" href="/assets/site.css?v=9495293704">
+<link rel="stylesheet" href="/assets/site.css?v=481c8cd014">
 <style>
 /* A theme's own page (14.5): its look painted from its colors, its colors, the command, its code and an image card. */
 .page-head .lede { color: var(--text); font-size: 1.2rem; margin: 0 0 12px; }
@@ -85,7 +85,7 @@
   <div class="wrap">
     <a class="brand" href="/ko/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
     <nav class="site-nav" id="site-nav" aria-label="페이지">
-      <ul><li><a href="/ko/">홈</a></li><li><a href="/ko/features/">기능</a></li><li><a href="/ko/themes/">테마</a></li><li><a href="/ko/guide-and-gold/">안내서와 골드</a></li><li><a href="/ko/get-started/">시작하기</a></li><li><a href="/ko/changelog/">변경 내역</a></li><li><a href="/ko/roadmap/">로드맵</a></li><li><a href="/ko/map/">세계 지도</a></li></ul>
+      <ul><li><a href="/ko/">홈</a></li><li><a href="/ko/features/">기능</a></li><li><a href="/ko/themes/">테마</a></li><li><a href="/ko/guide-and-gold/">안내서와 골드</a></li><li><a href="/ko/get-started/">시작하기</a></li><li><a href="/ko/changelog/">변경 내역</a></li><li><a href="/ko/roadmap/">로드맵</a></li><li class="nav-more"><details><summary>더 보기</summary><ul class="more-list"><li><a href="/ko/tour/">기능 둘러보기</a></li><li><a href="/ko/settings-builder/">설정 빌더</a></li><li><a href="/ko/gallery/">테마 갤러리</a></li><li><a href="/ko/guides-gallery/">안내서 갤러리</a></li><li><a href="/ko/map/">세계 지도</a></li><li><a href="/ko/accessibility/">접근성</a></li><li><a href="/ko/known-issues/">알려진 문제</a></li><li><a href="/ko/beta/">베타 테스터</a></li><li><a href="/ko/press/">보도 자료</a></li><li><a href="/ko/marketplace/">스튜디오 배치</a></li><li><a href="/ko/translate/">번역 돕기</a></li><li><a href="/ko/plugin-api/">플러그인 API</a></li></ul></details></li></ul>
       <div class="head-tools">
         <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">언어</span><select id="lang"><option value="/themes/fantasy-stormcaller/" data-code="en" lang="en">English</option><option value="/de/themes/fantasy-stormcaller/" data-code="de" lang="de">Deutsch</option><option value="/fr/themes/fantasy-stormcaller/" data-code="fr" lang="fr">Français</option><option value="/es/themes/fantasy-stormcaller/" data-code="es" lang="es">Español</option><option value="/ru/themes/fantasy-stormcaller/" data-code="ru" lang="ru">Русский</option><option value="/pt/themes/fantasy-stormcaller/" data-code="pt" lang="pt">Português</option><option value="/it/themes/fantasy-stormcaller/" data-code="it" lang="it">Italiano</option><option value="/ko/themes/fantasy-stormcaller/" data-code="ko" lang="ko" selected>한국어</option><option value="/zh/themes/fantasy-stormcaller/" data-code="zh" lang="zh-Hans">中文</option></select></label>
         <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="어두운 모드"><span class="sr-only">어두운 모드</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -147,6 +147,7 @@
         <li><a href="/ko/gallery/">테마 갤러리</a></li>
         <li><a href="/ko/marketplace/">스튜디오 배치</a></li>
         <li><a href="/ko/translate/">번역 돕기</a></li>
+        <li><a href="/ko/map/">세계 지도</a></li>
         <li><a href="/ko/known-issues/">알려진 문제</a></li>
         <li><a href="/ko/tour/">기능 둘러보기</a></li>
         <li><a href="/ko/beta/">베타 테스터</a></li>
@@ -160,13 +161,13 @@
     </div>
     <div class="foot-row">
       <span>연락처: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>버전 <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span><time datetime="2026-12-04">2026-12-04</time> 업데이트</span><span class="sep" aria-hidden="true">·</span><span>WoW: Forever <b>1.60.1 (70938)</b> 기준으로 확인</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">소스 코드</a></span></p>
+      <p class="status"><span>버전 <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span><time datetime="2026-12-09">2026-12-09</time> 업데이트</span><span class="sep" aria-hidden="true">·</span><span>WoW: Forever <b>1.60.1 (70938)</b> 기준으로 확인</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">소스 코드</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="언어"><ul><li><a href="/themes/fantasy-stormcaller/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/themes/fantasy-stormcaller/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/themes/fantasy-stormcaller/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/themes/fantasy-stormcaller/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/themes/fantasy-stormcaller/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/themes/fantasy-stormcaller/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/themes/fantasy-stormcaller/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/themes/fantasy-stormcaller/" hreflang="ko" lang="ko" data-code="ko" aria-current="true">한국어</a></li><li><a href="/zh/themes/fantasy-stormcaller/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
     <p class="trnote">이 페이지는 원어민 검토 없이 번역되었습니다. 수정 제안을 환영합니다.</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=2dd8abee61" defer></script>
+<script src="/assets/site.js?v=5902873085" defer></script>
 <script src="/assets/theme-page.js?v=5935ea653b" defer></script>
 </body>
 </html>

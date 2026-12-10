@@ -45,7 +45,7 @@
 <script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="en",page="gallery/",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
 <link rel="preload" href="/fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=9495293704">
+<link rel="stylesheet" href="/assets/site.css?v=481c8cd014">
 <style>
 /* The players' theme gallery: a card per shared theme, painted from its three colors. */
 .page-head .lede { color: var(--text); font-size: 1.2rem; margin: 0 0 12px; }
@@ -171,7 +171,7 @@
   <div class="wrap">
     <a class="brand" href="/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
     <nav class="site-nav" id="site-nav" aria-label="Pages">
-      <ul><li><a href="/">Home</a></li><li><a href="/features/">Features</a></li><li><a href="/themes/">Themes</a></li><li><a href="/guide-and-gold/">Guide and Gold</a></li><li><a href="/get-started/">Get started</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/roadmap/">Roadmap</a></li><li><a href="/map/">World map</a></li></ul>
+      <ul><li><a href="/">Home</a></li><li><a href="/features/">Features</a></li><li><a href="/themes/">Themes</a></li><li><a href="/guide-and-gold/">Guide and Gold</a></li><li><a href="/get-started/">Get started</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/roadmap/">Roadmap</a></li><li class="nav-more cur"><details><summary>More</summary><ul class="more-list"><li><a href="/tour/">Feature tour</a></li><li><a href="/settings-builder/">Settings builder</a></li><li><a href="/gallery/" aria-current="page">Theme gallery</a></li><li><a href="/guides-gallery/">Guide gallery</a></li><li><a href="/map/">World map</a></li><li><a href="/accessibility/">Accessibility</a></li><li><a href="/known-issues/">Known issues</a></li><li><a href="/beta/">Beta testers</a></li><li><a href="/press/">Press kit</a></li><li><a href="/marketplace/">Studio layouts</a></li><li><a href="/translate/">Help with translations</a></li><li><a href="/plugin-api/">Plugin API</a></li></ul></details></li></ul>
       <div class="head-tools">
         <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">Language</span><select id="lang"><option value="/gallery/" data-code="en" lang="en" selected>English</option><option value="/de/gallery/" data-code="de" lang="de">Deutsch</option><option value="/fr/gallery/" data-code="fr" lang="fr">Français</option><option value="/es/gallery/" data-code="es" lang="es">Español</option><option value="/ru/gallery/" data-code="ru" lang="ru">Русский</option><option value="/pt/gallery/" data-code="pt" lang="pt">Português</option><option value="/it/gallery/" data-code="it" lang="it">Italiano</option><option value="/ko/gallery/" data-code="ko" lang="ko">한국어</option><option value="/zh/gallery/" data-code="zh" lang="zh-Hans">中文</option></select></label>
         <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="Dark mode"><span class="sr-only">Dark mode</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -189,7 +189,7 @@
   <p class="lede">Themes made by players and by us, to copy into your game. Each one is a short code: nothing is downloaded.</p>
   <p class="start">In the game: <code>/fgui look</code>, then Your own theme, and paste the code.</p>
   <p class="start">Dashboard layouts and animations for the Studio have a page of their own: <a href="/marketplace/">Studio layouts</a>.</p>
-  <p class="start gal-jump"><a href="#month">Theme of the month</a> · <a href="#contest">Theme contest</a> · <a href="#card">An image card of a theme</a> · <a href="#screenshots">Players' screenshots</a> · <a href="#pictures">Pictures</a> · <a href="#video">Videos</a> · <a href="#join">Join in</a></p>
+  <p class="start gal-jump"><a href="#month">Theme of the month</a> · <a href="#contest">Theme contest</a> · <a href="#card">An image card of a theme</a> · <a href="#screenshots">Players' screenshots</a> · <a href="#pictures">Pictures</a> · <a href="#join">Join in</a></p>
 </div>
 <div class="wrap gal-wrap">
   <section class="gal-month" id="month" aria-labelledby="h-month">
@@ -323,7 +323,7 @@
       </div>
       <div>
         <h3>Winners</h3>
-        <p class="contest-none">No winners yet: the first contest is this month's.</p>
+        
       </div>
     </div>
   </section>
@@ -398,10 +398,7 @@
     <noscript><p class="pic-note">The image card is drawn by your browser, so it needs JavaScript.</p></noscript>
   </section>
   <section class="gal-shots" id="screenshots" aria-labelledby="h-shots">
-    <h2 id="h-shots">Players' screenshots</h2>
-    <p class="lede">Interfaces players have made their own, each with the theme it wears, to copy into your game.</p>
-    <p class="pic-note">No screenshots yet: yours could be the first.</p>
-    <h3>Share yours</h3>
+    <h2 id="h-shots">Share yours</h2>
     <ol>
       <li>Take a screenshot in the game (Print Screen). Leave out other players' names and chat.</li>
       <li>Copy your theme's code: <code>/fgui look</code>, then Your own theme. Wearing one of the add-on's themes? Its name is enough.</li>
@@ -422,10 +419,7 @@
     <label class="ba-range"><span>Slide to compare</span><input type="range" id="ba-slide" min="0" max="100" value="50"></label>
     <p class="pic-cap"><span class="pic-tag">Illustration</span> The same Glass theme with Starcut off (square frames and windows) and on (cut like a gem). In the game: <code>/fgui</code>, Frames and bars, Starcut.</p>
   </section>
-  <section class="gal-vids" id="video" aria-labelledby="h-vids">
-    <h2 id="h-vids">Videos</h2>
-    <h3 class="vid-h" id="video-guides">Video guides</h3><p class="lede">Short clips for the first steps: setting up, the route planner and the gold tools.</p><div class="vids"><article class="vid" id="video-setup"><div class="vid-soon"><img src="/shots/glass-settings.webp" srcset="/shots/glass-settings-480.webp 480w, /shots/glass-settings-800.webp 800w, /shots/glass-settings.webp 1070w" sizes="(max-width: 760px) 100vw, 560px" width="1070" height="730" alt="" loading="lazy" decoding="async"><span>Coming soon</span></div><h3>Setting up, in two minutes</h3><p>From the first login to your own look: the setup, a theme and the switches most players change first.</p><p class="vid-what">What it shows</p><ol class="vid-steps"><li>The first-login setup: your role, a theme, a layout and your language.</li><li><code>/fgui</code>: the options window, its search, and Simple or all options.</li><li>Picking a theme, and wearing one for this character only.</li><li>Undo last change, and Run setup again when you want a fresh start.</li></ol><p><span class="vid-wait">Not filmed yet: the video will be linked here when it is ready.</span></p></article><article class="vid" id="video-planner"><div class="vid-soon"><img src="/shots/route-planner.webp" srcset="/shots/route-planner-480.webp 480w, /shots/route-planner-800.webp 800w, /shots/route-planner-1600.webp 1600w, /shots/route-planner.webp 1920w" sizes="(max-width: 760px) 100vw, 560px" width="1920" height="1080" alt="" loading="lazy" decoding="async"><span>Coming soon</span></div><h3>The route planner, in two minutes</h3><p>Plan a route from where you are, follow it step by step, and plan one with a friend.</p><p class="vid-what">What it shows</p><ol class="vid-steps"><li><code>/fgui plan</code> and Plan my route: the first step and the arrow.</li><li>Group quests, class quests and dungeon runs: what the route takes in.</li><li>Flights, boats and your hearthstone on the way.</li><li>A plan code, to follow on your phone or with a friend.</li></ol><p><span class="vid-wait">Not filmed yet: the video will be linked here when it is ready.</span></p></article><article class="vid" id="video-gold"><div class="vid-soon"><img src="/shots/glass-gold.webp" srcset="/shots/glass-gold-480.webp 480w, /shots/glass-gold-800.webp 800w, /shots/glass-gold-1600.webp 1600w, /shots/glass-gold.webp 1920w" sizes="(max-width: 760px) 100vw, 560px" width="1920" height="1080" alt="" loading="lazy" decoding="async"><span>Coming soon</span></div><h3>Gold tools, in two minutes</h3><p>Scan prices, read the sell hints, and pick a way to make gold that suits you.</p><p class="vid-what">What it shows</p><ol class="vid-steps"><li>Scan prices at the auction house, so every number has prices to go on.</li><li>Sell now, Hold and Vendor it, in tooltips and on the bags.</li><li><code>/fgui gold</code>: gold, ease and safety, and a goal to save for.</li><li>Go on a way: a route there with the planner, or its steps.</li></ol><p><span class="vid-wait">Not filmed yet: the video will be linked here when it is ready.</span></p></article></div><h3 class="vid-h">Short looks</h3><div class="vids"><article class="vid" id="video-starcut"><div class="vid-soon"><img src="/shots/illus-starcut-celestial.webp" srcset="/shots/illus-starcut-celestial-480.webp 480w, /shots/illus-starcut-celestial-800.webp 800w, /shots/illus-starcut-celestial.webp 1200w" sizes="(max-width: 760px) 100vw, 560px" width="1200" height="676" alt="" loading="lazy" decoding="async"><span>Coming soon</span></div><h3>Starcut, in half a minute</h3><p>The cut diamonds, their gems and the light that crosses them, in the game.</p><p><span class="vid-wait">Not filmed yet: the video will be linked here when it is ready.</span></p></article><article class="vid" id="video-bubbles"><div class="vid-soon"><img src="/shots/illus-bubbles.webp" srcset="/shots/illus-bubbles-480.webp 480w, /shots/illus-bubbles-800.webp 800w, /shots/illus-bubbles.webp 1200w" sizes="(max-width: 760px) 100vw, 560px" width="1200" height="536" alt="" loading="lazy" decoding="async"><span>Coming soon</span></div><h3>Chat bubbles, in half a minute</h3><p>What the bubbles do in a city, in a group and in a boss fight.</p><p><span class="vid-wait">Not filmed yet: the video will be linked here when it is ready.</span></p></article></div>
-  </section>
+
   <section class="gal-guide" id="guide" aria-labelledby="h-guide">
     <h2 id="h-guide">Theme maker's guide</h2>
     <p class="lede">A theme is three colors and a family. The add-on works out everything else from them, so those three carry the whole look.</p>
@@ -486,6 +480,7 @@
         <li><a href="/gallery/">Theme gallery</a></li>
         <li><a href="/marketplace/">Studio layouts</a></li>
         <li><a href="/translate/">Help with translations</a></li>
+        <li><a href="/map/">World map</a></li>
         <li><a href="/known-issues/">Known issues</a></li>
         <li><a href="/tour/">Feature tour</a></li>
         <li><a href="/beta/">Beta testers</a></li>
@@ -499,13 +494,13 @@
     </div>
     <div class="foot-row">
       <span>Contact: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>Version <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span>Updated <time datetime="2026-12-04">2026-12-04</time></span><span class="sep" aria-hidden="true">·</span><span>Checked against WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Source code</a></span></p>
+      <p class="status"><span>Version <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span>Updated <time datetime="2026-12-09">2026-12-09</time></span><span class="sep" aria-hidden="true">·</span><span>Checked against WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Source code</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="Language"><ul><li><a href="/gallery/" hreflang="en" lang="en" data-code="en" aria-current="true">English</a></li><li><a href="/de/gallery/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/gallery/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/gallery/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/gallery/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/gallery/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/gallery/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/gallery/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/gallery/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
     
   </div>
 </footer>
-<script src="/assets/site.js?v=2dd8abee61" defer></script>
+<script src="/assets/site.js?v=5902873085" defer></script>
 <script src="/assets/data.js?v=7c21b8829d" defer></script>
 <script src="/assets/gallery.js?v=280c70cd19" defer></script>
 </body>
