@@ -179,6 +179,13 @@ function ns:ShowGold()
         lines[#lines + 1] = { left = "" }
         lines[#lines + 1] = { left = ns:Tr("Copy as CSV text"), action = true, click = function() ns:ShowGoldCSV() end }
     end
+    if ns.GoldWeekLinesNow155 then                           -- (15.5, idea 100) this week on every character: levels, gold, time
+        local okW, week = pcall(ns.GoldWeekLinesNow155, ns)
+        if okW and #week > 0 then
+            lines[#lines + 1] = { left = "" }
+            for _, l in ipairs(week) do lines[#lines + 1] = l end
+        end
+    end
     if ns.ShowLedger then                                     -- (14.5) the ledger, by kind and day
         table.insert(lines, 1, { left = ns:AccentHex() .. ns:Tr("Where your gold went") .. "|r", right = "/fgui ledger", click = function() ns:ShowLedger() end })
     end

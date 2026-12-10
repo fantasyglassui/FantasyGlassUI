@@ -450,6 +450,10 @@ function ns:ShowClutter15()
         lines[#lines + 1] = { left = c.why .. "  |cff9aa4b4(" .. ns:Tr(c.where) .. ")|r", indent = 16, tone = "dim" }
     end
     if #lines == 0 then lines[1] = { left = ns:Tr("No old soulbound gear found. Open the bank to look there too."), tone = "dim" } end
+    if ns.SoulboundSummaryLines155 then                       -- (15.5, idea 98) what all your bound gear is worth, first
+        local okS, top = pcall(ns.SoulboundSummaryLines155, ns)
+        for i, l in ipairs(okS and top or {}) do table.insert(lines, i, l) end
+    end
     return ns:ShowList("Clutter15", "Soulbound gear to clear out", lines, "Bound gear in no gear set, well below what you wear or unused for a month. Sell, disenchant or keep it: your choice.", 460, 420)
 end
 
@@ -848,7 +852,10 @@ function ns:ShowPlayedWeeks15()
             local label = at and (select(2, pcall(date, "%Y-%m-%d", at))) or k
             tip[#tip + 1] = format(ns:Tr("Week from %s"), tostring(label)) .. "   " .. Hours(by[char][i])
         end
+        local acts = ns.PlayedActivityTip155 and ns.PlayedActivityTip155(char)     -- (15.5, idea 93) and by activity
+        if acts then tip[#tip + 1] = acts end
         lines[#lines + 1] = { left = NameOf(char), right = table.concat(cells, "   "), tip = tip }
+        if acts then lines[#lines + 1] = { left = acts, indent = 16, tone = "dim", tip = tip } end
     end
     if #lines == 0 then lines[1] = { left = ns:Tr("Nothing yet: each character's week is noted as you play it."), tone = "dim" } end
     return ns:ShowList("PlayedWeeks15", "Time played, week by week", lines, "This week first, then the weeks before (the last eight are kept). Point at a line for each week.", 460, min(400, 90 + #lines * 22))

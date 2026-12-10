@@ -246,6 +246,7 @@ local groups = {
         { "loginLine",   "\"Loaded\" line in chat at login" },
         { "dailyTip",    "A tip a day at login" },     -- (15.0)
         { "loginBriefing", "Login briefing: what is waiting" },
+        { "briefMailExpiry", "Login briefing: mail about to leave" },     -- (15.5)
         { "weeklyRecap",   "Weekly recap" },
         { "milestones",     "Milestones: a notice when one is reached" },
         { "bossGuide",      "Boss guide: abilities from the journal" },
@@ -359,6 +360,8 @@ local groups = {
         { "bagSoulboundMark", "Bags: mark soulbound gear" },
         { "bagQualityTint", "Bags: tint slots by quality" },             -- (15.0)
         { "reagentBars",    "Ammo and reagent bars" },                   -- (15.0)
+        { "bagKeyring",     "Bags: the keyring as a Keys section" },     -- (15.5)
+        { "questCleanAfter", "Quest items to clear after a turn-in" },   -- (15.5)
         { "bagPlacePerChar", "Bags: each character's own window places" },
         { "lootLog",        "Loot log" },
         { "profCooldowns", "Profession cooldowns" },
@@ -385,6 +388,7 @@ local groups = {
         { "trainAll",       "Trainers: Learn all button" },
         { "mailTools",      "Mailbox helpers" },
         { "mailAlts",       "Mail: list my other characters" },
+        { "mailHistory",    "Mail history and the usual receiver" },     -- (15.5)
         { "restockOn",      "Vendors: restock list" },
         { "auctionMemory",  "Auction prices in tooltips" },
         { "auctionScan",    "Scan prices button" },
@@ -590,6 +594,10 @@ local DESC = {
     questSounds   = "A chime when one of a quest's objectives is finished, and the quest-complete sound when the whole quest is ready to hand in.",
     bagBindMarks  = "Items bound to your account say \"BoA\" in the bag window, and those that stay account-wide until you wear them say \"WuE\".",
     bagQualityTint = "In the bag window, each item's slot is washed from the foot in its quality color (green, blue, purple...), on top of the colored edge. Off unless you choose it.",     -- (15.0)
+    bagKeyring = "The keyring in the bag window, as a Keys section of its own (only the keys you hold; empty key slots are left out). Off unless you choose it.",     -- (15.5)
+    questCleanAfter = "After you turn a quest in, one line in chat names the quest items in your bags that no quest in your log needs now. You sell or destroy them yourself (/fgui questclean lists them).",     -- (15.5)
+    mailHistory = "Keeps the letters you send and take from the mailbox: who, what and when (/fgui mailhistory, the last 300). At the send window, the one you usually mail an item to is offered as a button that fills in the name; you still press Send. Kept only on your computer.",     -- (15.5)
+    briefMailExpiry = "The login briefing also names mail about to leave within three days on any of your characters, from each one's last mailbox visit.",     -- (15.5)
     reagentBars = "Small bars for each kind of arrow or bullet you carry, your soul shards and your class reagents: full at a good supply, in the warning color when low. Move them with the other frames.",     -- (15.0)
     bagSoulboundMark = "Gear already bound to you says \"SB\" in the bag window. Off unless you choose it: most of what you carry is.",
     bagPlacePerChar = "Each character keeps where its bag and bank windows sit, and their size, even when your characters share one settings profile.",
@@ -1022,6 +1030,7 @@ local NEEDS = {
     bagSecMats = "bagWindow", bagSecConsumables = "bagWindow", bagSecRecipes = "bagWindow",
     bagBindMarks = "bagWindow", bagSoulboundMark = "bagWindow", bagPlacePerChar = "bagWindow",      -- (14.5)
     bagQualityTint = "bagWindow",      -- (15.0)
+    bagKeyring = "bagWindow", briefMailExpiry = "loginBriefing",     -- (15.5)
     powerTicks = "unitFrames", comboPlanner = "unitFrames",     -- (15.0) they draw on our own unit frames
 }
 ns.featureNeeds = NEEDS
@@ -1193,6 +1202,7 @@ local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRan
                   powerText = true, infobarExtras = true, autoSell = true, autoRepair = true,
                   bagBindMarks = true, bagSoulboundMark = true, bagPlacePerChar = true, junkReview = true,     -- (14.5)
                   bagQualityTint = true,     -- (15.0)
+                  bagKeyring = true, questCleanAfter = true, mailHistory = true, briefMailExpiry = true,     -- (15.5)
                   tweakCamera = true, tweakErrorVoice = true, tweakBgSound = true, tweakScreenshot = true,
                   tweakAutoLoot = true, tweakLootMouse = true, tweakSelfCast = true, tweakPlateRange = true, tweakPlateStack = true, tweakPlateTarget = true, tweakPlateDim = true, tweakCameraFollow = true, tweakWeather = true, tweakBgFps = true, tweakTutorials = true, tweakProfanity = true, tweakMusic = true, tweakAmbience = true, tweakDeathGrey = true, tweakGlow = true,
                   meterAuto = true, whisperInviteAll = true, minimapPlanner = true, minimapGold = true, goldAuctionPanel = true, chatButtons = true,

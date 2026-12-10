@@ -18,6 +18,8 @@ local _, ns = ...
 function ns.BriefingLines(d)
     local lines = {}
     local now = d.now or 0
+    -- (15.5, idea 91) your own note on this character, first
+    if type(d.charNote) == "string" and d.charNote ~= "" then lines[#lines + 1] = { left = format(ns:Tr("Your note: %s"), d.charNote), open = "charnote" } end
     -- crafts ready
     if ns.ProfCDLines and type(d.profCD) == "table" then
         for _, l in ipairs(ns.ProfCDLines(d.profCD, now)) do
@@ -33,6 +35,10 @@ function ns.BriefingLines(d)
     end
     table.sort(mail)
     if #mail > 0 then lines[#lines + 1] = { left = format(ns:Tr("Mail waiting for %s"), table.concat(mail, ", ")), open = "alts" } end
+    -- (15.5, idea 88) mail about to leave, on any character (briefMailExpiry): d.mailSoon = ns.MailLeavingSoon155's list
+    if type(d.mailSoon) == "table" and #d.mailSoon > 0 and ns.MailLeavingText155 then
+        lines[#lines + 1] = { left = format(ns:Tr("Mail leaves soon: %s"), ns.MailLeavingText155(d.mailSoon, now)), open = "mailcal" }
+    end
     -- lockouts that have reset since last time
     local reset, seen = {}, {}
     for _, l in ipairs(type(d.oldLockouts) == "table" and d.oldLockouts or {}) do
@@ -73,6 +79,8 @@ local OPEN = {
     lockouts = function() if ns.ShowLockouts then ns:ShowLockouts() end end,
     checklist = function() if ns.ShowChecklist then ns:ShowChecklist() end end,
     recap = function() if ns.ShowRecap then ns:ShowRecap() end end,
+    mailcal = function() if ns.ShowMailCalendar15 then ns:ShowMailCalendar15() end end,     -- (15.5)
+    charnote = function() if ns.CharNoteCommand155 then ns:CharNoteCommand155("list") end end,     -- (15.5)
     bags = function() if type(ToggleAllBags) == "function" then ToggleAllBags() elseif type(OpenAllBags) == "function" then OpenAllBags() end end,
 }
 
@@ -100,6 +108,10 @@ local function Gather()
         end
     end
     d.recapReady = ns.RecapReady and ns:RecapReady() or false
+    if ns.CharNote155 then d.charNote = ns.CharNote155(me) end                    -- (15.5) Belongings155.lua
+    if ns.db and ns.db.briefMailExpiry and ns.MailLeavingSoon155 and type(root.inventory) == "table" then
+        d.mailSoon = ns.MailLeavingSoon155(root.inventory.chars, d.now, 3)
+    end
     if ns.LowestDurability and type(GetInventoryItemDurability) == "function" then
         local ok, v = pcall(ns.LowestDurability, ns)
         if ok and type(v) == "number" and not ns:IsSecret(v) then d.durability = v end

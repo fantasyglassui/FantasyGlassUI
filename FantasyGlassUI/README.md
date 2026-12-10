@@ -167,6 +167,12 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui gatherruns` | Each gathering run: nodes, items, their worth and worth an hour |
 | `/fgui bankalt [name]` | What to mail to your bank character and what to keep; you do the mailing |
 | `/fgui profquests` | Quests that ask for one of your professions, from Questie |
+| `/fgui altboard` | Every character on one board: level, gold, rested experience, lockouts, the next thing to do, its level goal and your note (also Board in `/fgui alts`) |
+| `/fgui charnote <text>` | A note on this character, said in the login briefing when you log in on it; `clear` takes it away; alone: every note |
+| `/fgui altgoal [name] 40` | A level goal for this character (or the one named), with a forecast from its own pace; `off` takes it away; alone: the board |
+| `/fgui spaceplan` | Free slots in bags and bank on every character, stacks to join and items kept on several characters; you do the moving |
+| `/fgui mailhistory [word]` | The letters you sent and took from the mail, and when (with Mail history on); a word finds a name or an item |
+| `/fgui shop add [item] 20`, `/fgui shop list` | A shopping list shared by every character, counted over all their bags, bank and mail (`remove`, `clear`); a vendor who sells one is named. Nothing is bought for you |
 | `/fgui want [less \| more \| calm \| light \| back]` | Settings by goal: less clutter, more information, a calmer screen or lighter on a slow computer, one click each; `back` puts them as they were |
 | `/fgui chartype [main \| alt \| bank \| off]` | This character's kind: every alt shares one profile, every bank character another (fight panels off, bag, mail and auction helpers on) |
 | `/fgui importbars [bartender \| dominos \| elvui \| shadowed]` | Place your bars and frames where that add-on had them, while it is still loaded; then switch it off and `/reload` |

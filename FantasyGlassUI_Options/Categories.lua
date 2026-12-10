@@ -83,6 +83,10 @@ ns.settingRows = {
                   apply = After("RefreshBagWindow"),
                   names = { quality = "By quality", worth = "Dearest first", vendor = "Dearest at a vendor" },
                   desc = "The order of the items inside each section of the bag window: by quality, the dearest stack first (the better of the auction house and a vendor), or the dearest at a vendor." },
+    bagLayout15 = { kind = "cycle", label = "Bags: layout", choices = { "sections", "type", "age" }, default = "sections",     -- (15.5)
+                  apply = After("RefreshBagWindow"),
+                  names = { sections = "My sections", type = "By kind", age = "By when it came" },
+                  desc = "How the bag window groups your items: your sections and rules as before, by kind only (gear, consumables, trade goods...; your own Alt-click categories still win), or by when each item came into your bags or its count last changed (today, this week, this month, older). By when it came needs Remember bags & bank." },
     bubbleAlpha = { kind = "slider", label = "Chat bubble background %", min = 20, max = 100, step = 5, desc = "How solid the pane behind a chat bubble's words is. The rim and the words stay as they are." },
     starcutMotionSpeed = { kind = "slider", label = "Starcut animation speed %", min = 50, max = 200, step = 25, default = 100, apply = After("StarcutFacetTick"),
                            desc = "How fast the Starcut animations play. 100 is as they came, 200 twice as fast, 50 half as fast." },     -- (14.0)
@@ -396,6 +400,7 @@ ns.settingsDimBy = {
     starcutMotion = "!reduceMotion", themeMotion = "!reduceMotion", bubbleMotion = "!reduceMotion",
     bubbleFont = "chatBubbles", bubbleAlpha = "chatBubbles", bubbleMax = "chatBubbles", bubbleStyle = "chatBubbles", bubbleFight = "chatBubbles",
     bagSortBy = "bagWindow",     -- (14.5)
+    bagLayout15 = "bagWindow",     -- (15.5)
     groupLowSoundPick = "groupLowSound",     -- (15.5)
     zoneThemes = "themeByPlace", borderShimmer = "!reduceMotion",     -- (15.0)
 }
@@ -461,7 +466,7 @@ ns.settingsCategories = {
         { title = "Raid tools" }, { title = "Bosses" }, { title = "Loot" }, { title = "Dungeons and runs" }, { title = "Queues and battlegrounds" },
     } },
     { id = "items", title = "Bags and items", desc = "Bags, bank, gear, tooltips, vendors, mail and gold.", sections = {
-        { title = "Bags and bank", rows = { "bagSortBy" } },          -- (14.5)
+        { title = "Bags and bank", rows = { "bagSortBy", "bagLayout15" } },          -- (14.5; 15.5: the layout)
         { title = "Bag sections", blocks = { { rule = "bagRules" } } },
         { title = "Gear and upgrades", blocks = { { rule = "talents" } } },
         { title = "Item tooltips", rows = { "tooltipCursor" } },
@@ -530,12 +535,12 @@ local PLACE = {
     ["Groups and raids › Loot"] = { "lootRoll", "rollAdvice", "groupLoot", "lootBook", "rollTracker", "autoGreed", "lootBindSolo", "lootRulesNote" },
     ["Groups and raids › Dungeons and runs"] = { "runLog", "wipeReview", "gearCheck", "autoCombatLog", "combatLogDungeons", "raidGraphics", "runSummary15", "roleWarn15" },
     ["Groups and raids › Queues and battlegrounds"] = { "readyAlert", "queueAlert", "bgHelper", "autoRoleCheck", "bgPanel" },
-    ["Bags and items › Bags and bank"] = { "bagWindow", "bankWindow", "storage", "bagBoE", "bagJunkIcon", "bagCombatUse", "bagSetMark", "bagBindMarks", "bagSoulboundMark", "bagPlacePerChar", "openAll", "lootLog", "bagQualityTint", "reagentBars" },
+    ["Bags and items › Bags and bank"] = { "bagWindow", "bankWindow", "storage", "bagBoE", "bagJunkIcon", "bagCombatUse", "bagSetMark", "bagBindMarks", "bagSoulboundMark", "bagPlacePerChar", "openAll", "lootLog", "bagQualityTint", "reagentBars", "bagKeyring", "questCleanAfter" },
     ["Bags and items › Bag sections"] = { "bagSecMine", "bagSecUpgrades", "bagSecSets", "bagSecBoE", "bagSecMats", "bagSecConsumables", "bagSecRecipes" },
     ["Bags and items › Gear and upgrades"] = { "upgradeArrows", "upgradePrompt", "equipSets", "setOnFrame", "setsFollowSpec", "specButtons", "enchantCheck", "inspectLevels" },
     ["Bags and items › Item tooltips"] = { "tooltip", "tipHeader", "itemCounts", "tooltipExtras", "tooltipIDs", "madeByTip" },
     ["Bags and items › Vendors"] = { "autoSell", "junkReview", "merchantSearch", "sellProtect", "sellPlan", "autoRepair", "repairGuild", "repairForecast", "vendorSummary", "vendorStack", "vendorKnown", "trainAll", "restockOn" },
-    ["Bags and items › Mail"] = { "mailTools", "mailAlts", "mailButton", "mailRulesOn", "mailCloth", "mailLeather", "mailOre", "mailHerbs", "mailCooking", "mailElemental", "mailEnchanting", "mailGems", "mailPotions" },
+    ["Bags and items › Mail"] = { "mailTools", "mailAlts", "mailButton", "mailRulesOn", "mailCloth", "mailLeather", "mailOre", "mailHerbs", "mailCooking", "mailElemental", "mailEnchanting", "mailGems", "mailPotions", "mailHistory" },
     ["Bags and items › Auction and trade"] = { "auctionMemory", "auctionScan", "sellHints", "otherAddonPrices", "goldPriceChart", "goldScanRemind", "auctionHelper", "goldUndercutVisit", "chatLinkPrice", "tradeLog" },     -- (15.5: goldUndercutVisit, chatLinkPrice)
     ["Bags and items › Professions"] = { "craftBar", "profCooldowns", "skillUps" },
     ["Bags and items › Gold and farming"] = { "farming", "goldAuctionPanel", "goldLedger", "goldActivity", "goldBuybackWarn", "goldLogoutLine" },
@@ -543,7 +548,7 @@ local PLACE = {
     ["Quests and map › Minimap"] = { "minimap", "minimapRound", "minimapDiamond", "starcutMinimap", "minimapSky", "minimapGemsRow", "buttonBag", "launcher", "minimapPlanner", "minimapGold", "mapTracking", "mapPing", "minimapZoneLevels", "rareAlert", "rareMemory" },
     ["Quests and map › Info bar"] = { "infobar", "infobarExtras", "infobarPlugins", "clock12", "clockServer" },
     ["Quests and map › World map and travel"] = { "mapCoords", "mapGroup", "smallMap", "mapWindowed", "flightTimer" },
-    ["Quests and map › Progress"] = { "goalsPanel", "loginBriefing", "weeklyRecap", "milestones", "lifetimeStats", "holidayJobs", "repFollow", "petCare", "reagentWatch" },
+    ["Quests and map › Progress"] = { "goalsPanel", "loginBriefing", "briefMailExpiry", "weeklyRecap", "milestones", "lifetimeStats", "holidayJobs", "repFollow", "petCare", "reagentWatch" },
     ["Chat and people › Chat"] = { "chat", "chatSkin", "chatExtras", "chatClassColors", "chatHighlight", "chatNameSound", "chatHistory", "chatEditTop", "chatButtons", "chatKeywords", "chatSpam", "spamSuggest", "shortCommands" },
     -- (14.0) the bubbles on a section of their own: the look first, then what they mark, then what quiets them
     ["Chat and people › Chat bubbles"] = { "chatBubbles", "bubbleNames", "bubbleClassName", "bubbleShapes", "bubbleMotion", "bubbleMood", "bubbleEmoteIcons", "bubbleEmoteSoft", "bubbleOwnBar", "bubbleTyping", "bubbleThreads", "bubblePortraits",
