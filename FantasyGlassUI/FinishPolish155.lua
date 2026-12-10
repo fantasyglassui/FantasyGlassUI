@@ -207,7 +207,8 @@ function ns:ShowExtras155(query, pick)
     -- the search box (as /fgui find has): Enter searches
     if w and ns.CreateEditBox and not rawget(w, "suiExtrasBox") then
         local box = ns:CreateEditBox(w, 150, 20, "Search")
-        box:SetPoint("TOPRIGHT", w, "TOPRIGHT", -36, -9)
+        local help = rawget(w, "help")                            -- (left of the window's "?", where it has one)
+        if type(help) == "table" then box:SetPoint("RIGHT", help, "LEFT", -6, 0) else box:SetPoint("TOPRIGHT", w, "TOPRIGHT", -36, -9) end
         w.title:SetPoint("RIGHT", box, "LEFT", -8, 0)
         box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
         box:SetScript("OnEnterPressed", function(self)
@@ -660,7 +661,8 @@ function ns:ShowWording155(query)
     w = ns:ShowList("Wording155", title, lines, "Kept on this computer only. Nothing is sent: copy them and post them for the translators.", 560, 440, { rawTitle = true })
     if w and ns.CreateEditBox and not rawget(w, "suiWordBox") then
         local box = ns:CreateEditBox(w, 200, 20, "Search, or your wording")
-        box:SetPoint("TOPRIGHT", w, "TOPRIGHT", -36, -9)
+        local help = rawget(w, "help")                            -- (left of the window's "?", where it has one)
+        if type(help) == "table" then box:SetPoint("RIGHT", help, "LEFT", -6, 0) else box:SetPoint("TOPRIGHT", w, "TOPRIGHT", -36, -9) end
         w.title:SetPoint("RIGHT", box, "LEFT", -8, 0)
         box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
         box:SetScript("OnEnterPressed", function(self)
