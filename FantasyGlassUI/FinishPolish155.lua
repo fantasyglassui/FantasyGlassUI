@@ -383,6 +383,7 @@ end
 local USED_MAX = 400
 function ns.ListUsed155(root, key, today)
     if type(root) ~= "table" or type(key) ~= "string" then return end
+    if key == "DataTidy" then return end                      -- (15.5) the tidy-up changes nothing it shows until you confirm
     today = tonumber(today) or Today()
     if today <= 0 then return end
     if type(root.toolUsed155) ~= "table" then root.toolUsed155 = {} end

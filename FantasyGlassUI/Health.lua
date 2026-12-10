@@ -24,7 +24,9 @@ ns.HEALTH_BUDGET_MS = 4
 -- Is this game name there? "t:<name>" a template, "A.B.C" a table's field, else a global. A hidden value is there.
 function ns.HealthHas(name)
     if type(name) ~= "string" then return false end
-    if name:sub(1, 2) == "t:" then
+    -- (15.5) no garbage made per name (no sub, no gmatch): with ~760 names the login's check stays light
+    local b1, b2 = name:byte(1, 2)
+    if b1 == 116 and b2 == 58 then                                              -- "t:"
         local x = _G.C_XMLUtil
         if ns:IsSecret(x) then return true end
         local fn = type(x) == "table" and x.GetTemplateInfo or nil
@@ -33,12 +35,16 @@ function ns.HealthHas(name)
         if not ok then return true end                                          -- (it cannot tell: not missing)
         return ns:IsSecret(info) or info ~= nil
     end
-    if name:find(".", 1, true) then
-        local v = _G
-        for step in name:gmatch("[^.]+") do
+    local dot = name:find(".", 1, true)
+    if dot then
+        local v, from = _G, 1
+        while true do
             if ns:IsSecret(v) then return true end
             if type(v) ~= "table" then return false end
-            v = v[step]
+            v = v[name:sub(from, dot and dot - 1 or -1)]                        -- (each part is a short string the game already holds as a key: none made)
+            if not dot then break end
+            from = dot + 1
+            dot = name:find(".", from, true)
         end
         return ns:IsSecret(v) or v ~= nil
     end
