@@ -213,6 +213,7 @@ Briefing.lua
 Belongings155.lua
 SelfTest.lua
 SettingsHelp15.lua
+FinishPolish155.lua
 AccessHelp155.lua
 
 NextRuntime.lua

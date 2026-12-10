@@ -541,6 +541,10 @@ function ns:Role(role, alpha, obj)
             return g[1], g[2], g[3]
         end
     end
+    if role == "@accentText" then                                -- (15.5) the accent as words, readable on a pale pane (FinishPolish155.lua)
+        if ns.AccentTextRole155 then return ns.AccentTextRole155(obj, alpha) end
+        role = "@accent"
+    end
     local part = SC_ROLE[role]
     if part then
         local c = ns.StarcutLive()[part]

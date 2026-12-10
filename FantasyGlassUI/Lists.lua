@@ -59,12 +59,13 @@ local function LineColor(fs, line)
         ns:Unpaint(fs, "SetTextColor")
         fs:SetTextColor(c[1] or 1, c[2] or 1, c[3] or 1)
     elseif line.action then
-        ns:Paint(fs, "SetTextColor", "@accent")
+        ns:Paint(fs, "SetTextColor", "@accentText")                    -- (15.5: deepened on a pale pane)
     elseif type(line.tone) == "string" and SIGNALS[line.tone] then
         ns:Unpaint(fs, "SetTextColor")
         fs:SetTextColor(ns:Signal(line.tone))
     else
-        ns:Paint(fs, "SetTextColor", type(line.tone) == "string" and line.tone or "text")
+        local tone = type(line.tone) == "string" and line.tone or "text"
+        ns:Paint(fs, "SetTextColor", tone == "@accent" and "@accentText" or tone)      -- (15.5: a heading in the accent reads on a pale pane)
     end
 end
 
@@ -104,9 +105,10 @@ function ns:ListWindow(key, title, note, width, height)
         w:SetScript("OnHide", function() Sound("IG_CHARACTER_INFO_CLOSE") end)
         w.title = ns:NewText(w, 14, "LEFT")
         w.title:SetPoint("TOPLEFT", 14, -12)
-        ns:Paint(w.title, "SetTextColor", "@accent")
+        ns:Paint(w.title, "SetTextColor", "@accentText")                  -- (15.5: deepened on a pale pane)
         local close = ns:CreateButton(w, "X", 22, 20, function() if ns.FadeClose then ns:FadeClose(w) else w:Hide() end end)   -- (14.0: fades out)
         close.suiNavLabel = ns:Tr("Close")
+        close.suiNavLast = true                                           -- (15.5) the keys reach the lines first, Close last
         close:SetPoint("TOPRIGHT", -8, -8)
         w.help = ns.AddWindowHelp and ns.AddWindowHelp(w, key, close) or nil     -- (15.5, idea 171) a "?": what this window is for
         w.title:SetPoint("RIGHT", w.help or close, "LEFT", -8, 0)       -- (a long title is cut short before the X)
@@ -199,9 +201,10 @@ function ns:ListWindow(key, title, note, width, height)
                 else
                     row.bar:Hide()
                 end
-                row.left:SetText(line.left or line[1] or "")
+                local Light = ns.ListLineText155                    -- (15.5) a light theme: fixed colors in the text read on the pale panel
+                row.left:SetText(Light and Light(line.left or line[1] or "") or (line.left or line[1] or ""))
                 if line.hasSecret then row.right:SetText(line.secretRight)      -- (a value the game hides: shown as it is, never tested)
-                else row.right:SetText(line.right or line[2] or "") end
+                else row.right:SetText(Light and Light(line.right or line[2] or "") or (line.right or line[2] or "")) end
                 -- the right side takes at most three fifths of the row, so the left always shows
                 if row.right.SetWidth and row.right.GetStringWidth then
                     local most = math.floor(self.rowWidth * 0.6)

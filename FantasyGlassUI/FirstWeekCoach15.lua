@@ -180,6 +180,26 @@ local function Card()
     card:Hide()
     return card
 end
+-- (15.5, idea 15) The card at a larger text size: wider (to 160%), its buttons as tall and wide as their words, and
+-- tall enough for the tip's lines (their height as the game measures them; a guess when it can't be read).
+-- -> width, height, button height, { show, ok, stop } button widths. At 100% it is the card as it always was.
+function ns.CoachCardDims(scale, textH)
+    scale = math.max(1, tonumber(scale) or 1)
+    local function Z(v) return math.floor(v * scale + 0.5) end
+    local bh = Z(20)
+    local h = tonumber(textH)
+    if not h or Secret(h) or h ~= h or h < 0 or h > 2000 then h = 26 * scale end
+    return math.floor(340 * math.min(scale, 1.6) + 0.5), math.floor(math.max(92, 27 + h + bh + 16) + 0.5), bh,
+        { show = Z(80), ok = Z(70), stop = Z(110) }
+end
+function ns.CoachCardSize(c)
+    local W, _, bh, bw = ns.CoachCardDims(ns.fontScale)
+    c:SetWidth(W)
+    local ok, h = pcall(c.text.GetStringHeight, c.text)
+    local _, H = ns.CoachCardDims(ns.fontScale, ok and h or nil)
+    c:SetHeight(H)
+    c.show:SetSize(bw.show, bh); c.ok:SetSize(bw.ok, bh); c.stop:SetSize(bw.stop, bh)
+end
 function ns.CoachShow(tip)
     if type(tip) ~= "table" or Fight() then return false end
     local c = Card()
@@ -187,6 +207,7 @@ function ns.CoachShow(tip)
     c.title:SetText(ns:Tr(tip.title))
     c.text:SetText(ns:Tr(tip.text))
     if tip.cmd then c.show:Show() else c.show:Hide() end
+    if ns.CoachCardSize then pcall(ns.CoachCardSize, c) end         -- (15.5) larger text: the card grows with its words
     c.holdUntil = GetTime() + ((ns.db and ns.db.calmMode) and ns.COACH_HOLD * 2 or ns.COACH_HOLD)
     c:SetAlpha(1)
     c:Show()

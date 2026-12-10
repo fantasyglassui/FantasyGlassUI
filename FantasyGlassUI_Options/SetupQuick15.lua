@@ -84,9 +84,11 @@ local function MarkAll()
     for _, m in ipairs(marks) do pcall(m) end
 end
 local function Build()
-    local W = 560
+    local S = math.max(1, tonumber(ns.fontScale) or 1)                 -- (15.5) larger text: the window grows with its words
+    local function Z(v) return math.floor(v * S + 0.5) end
+    local W = math.floor(560 * math.min(S, 1.4) + 0.5)
     frame = CreateFrame("Frame", "FantasyGlassUIQuickSetup", UIParent, ns.template)
-    frame:SetSize(W, 330)
+    frame:SetSize(W, Z(330))
     frame:SetPoint("CENTER", UIParent, "CENTER", 0, 40)
     frame:SetFrameStrata("DIALOG")
     frame:SetBackdrop(ns.BACKDROP)
@@ -108,15 +110,16 @@ local function Build()
     ns:Paint(title, "SetTextColor", "@accent")
     local sub = frame:CreateFontString(nil, "OVERLAY")
     ns:Font(sub, 12)
-    sub:SetPoint("TOPLEFT", 24, -44)
+    sub:SetPoint("TOPLEFT", 24, -(18 + Z(26)))
     sub:SetWidth(W - 48)
     sub:SetJustifyH("LEFT")
     sub:SetText(ns:Tr("Three questions. Each answer applies as you click, and all of it can be changed later in /fgui."))
     ns:Paint(sub, "SetTextColor", "dim")
     local close = ns:CreateButton(frame, "X", 22, 22, function() frame:Hide() end)
     close:SetPoint("TOPRIGHT", -10, -10)
+    close.suiNavLabel, close.suiNavLast = ns:Tr("Close"), true          -- (15.5) the keys reach the answers first, Close last
 
-    local y = -78
+    local y = -Z(78)
     for _, q in ipairs(ns.QUICK_SETUP) do
         local label = frame:CreateFontString(nil, "OVERLAY")
         ns:Font(label, 13, true)
@@ -134,34 +137,34 @@ local function Build()
             end
         end
         for i, c in ipairs(q.choices) do
-            local b = ns:CreateButton(frame, c[2], bw, 28, function()
+            local b = ns:CreateButton(frame, c[2], bw, Z(28), function()
                 ns:QuickSetupPick(q.id, c[1])
                 MarkAll()
             end)
-            b:SetPoint("TOPLEFT", 24 + (i - 1) * (bw + 8), y - 22)
+            b:SetPoint("TOPLEFT", 24 + (i - 1) * (bw + 8), y - Z(22))
             ns:HookScriptOn("Quick setup", b, "OnLeave", function(self) if self.picked then ns:Paint(self, "SetBackdropBorderColor", "@accent", 1) end end)
             local role = ns.roles[c[1]]
             if role and b.text then b.text:SetTextColor(role.color[1], role.color[2], role.color[3]) end
             buttons[c[1]] = b
         end
         marks[#marks + 1] = Mark
-        y = y - 70
+        y = y - Z(70)
     end
 
     local note = frame:CreateFontString(nil, "OVERLAY")
     ns:Font(note, 11)
-    note:SetPoint("BOTTOMLEFT", 24, 52)
+    note:SetPoint("BOTTOMLEFT", 24, 22 + Z(30))
     note:SetWidth(W - 48)
     note:SetJustifyH("LEFT")
     note:SetText(ns:Tr("Language, what you enjoy, comfort and where your frames go are in the whole setup: Show me more."))
     ns:Paint(note, "SetTextColor", "faint")
-    local more = ns:CreateButton(frame, "Show me more", 160, 26, function()
+    local more = ns:CreateButton(frame, "Show me more", Z(160), Z(26), function()
         frame.toFull = true
         frame:Hide()
         ns:ShowSetup(1)
     end)
     more:SetPoint("BOTTOMLEFT", 24, 16)
-    local done = ns:CreateButton(frame, "Done", 160, 26, function() frame:Hide() end)
+    local done = ns:CreateButton(frame, "Done", Z(160), Z(26), function() frame:Hide() end)
     done:SetPoint("BOTTOMRIGHT", -24, 16)
     frame:SetScript("OnHide", function(self)
         if rawget(self, "toFull") then self.toFull = nil; return end         -- (the whole setup carries on from here)

@@ -3930,6 +3930,9 @@ ns.helpLines = {
     { "/fgui duels", "your duels won and lost, by class" },     -- (15.5)
     { "/fgui pvplog", "your recent battlegrounds, duels and honorable kills" },     -- (15.5)
     { "/fgui marks [1-8 <meaning>]", "what each target marker means in your group, and a plan to copy" },     -- (15.5)
+    { "/fgui extras [word]", "the 15.0 extras in one window by goal, each with when to use it; click one to switch it (\"pick\": only those still off)" },     -- (15.5)
+    { "/fgui wording [word]", "suggest better wording for a translated line; kept on this computer, to copy and post for the translators" },     -- (15.5)
+    { "/fgui dq, /fgui qs, /fgui maker, /fgui profit, /fgui tips", "short names for /fgui dungeonquests, quicksetup, thememaker, profprofit and classtips (also reagents, nodes, presets, enchants)" },     -- (15.5)
     { "/fgui death export", "the death recap as text to copy and share yourself" },     -- (15.5)
     { "/fgui dummy [seconds, list or stop]", "time a dummy run: damage a second over that time (60 if none)" },     -- (15.5)
     { "/fgui castwatch [spell = note, or remove spell]", "enemy spells worth interrupting, for Cast watch (alone: the list)" },     -- (15.5)
@@ -4528,6 +4531,9 @@ local function LegacySlash(msg, initialized)
                 listed[m.key] = true
                 ns:PrintRaw(format("  %s: %s", m.key, ns.loaded[m.key] and "|cff33ff66on|r" or "|cffff4444off|r"))     -- (feature keys: not for translating)
             end
+        end
+        if ns.ExtrasStatusLines155 then                    -- (15.5) and every 15.0 extra that is switched on (FinishPolish155.lua)
+            for _, line in ipairs(ns.ExtrasStatusLines155()) do ns:PrintRaw(line) end
         end
     elseif msg == "help" or msg:sub(1, 5) == "help " then
         ns:ShowHelp(msg:sub(6))

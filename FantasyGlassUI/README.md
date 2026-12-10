@@ -144,7 +144,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui read` | Read aloud the tooltip under the mouse, the quest you are reading, or the last whisper |
 | `/fgui keys left \| numpad \| back` | Keys for one hand (round W, A, S and D, or the number pad); `back` puts your keys as they were |
 | `/fgui contrast` | The high-contrast theme of the family you use |
-| `/fgui status` | List every feature and whether it loaded |
+| `/fgui status` | List every feature and whether it loaded, and every 15.0 extra that is switched on |
 | `/fgui reset` | Reset the current profile to defaults |
 | `/ql` | Open the quest log |
 | `/storage` | Open the storage viewer (bags, bank and guild bank of any character) |
@@ -162,6 +162,9 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui softres [paste \| list \| clear]` | Paste a soft-reserve list; loot rolls, loot windows and tooltips then say who reserved an item |
 | `/fgui worldboss [name \| clear]` | Note a world boss you see (your target, or its name) with where and when; alone: your sightings |
 | `/fgui repgear` | Gear that needs a reputation (seen at merchants, or on your wishlist), by faction, with what you still need |
+| `/fgui extras [word]`, `/fgui extras pick` | The 15.0 extras in one window by goal, searchable, each with when to use it; click one to switch it. `pick`: only those that come switched off, each with a reason |
+| `/fgui wording [word]` | Suggest better wording for a translated line; kept on this computer, to copy and post for the translators |
+| `/fgui dq`, `/fgui qs`, `/fgui maker`, `/fgui profit`, `/fgui tips` | Short names for `/fgui dungeonquests`, `quicksetup`, `thememaker`, `profprofit` and `classtips` (also `reagents`, `nodes`, `presets`, `enchants`) |
 | `/fgui glossary [word]` | The game's words in plain language |
 | `/fgui tutorial [reset \| stop]` | Tutorial quests for the main tools, each ticked off when you do it |
 | `/fgui changes [area]` | Every change sorted by area: route, dungeons, gold, bags, fights, groups, look, accessibility, fixes |
