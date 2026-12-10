@@ -4239,15 +4239,19 @@ try("Update notice", function()
     if type(ns.HeardVersion) ~= "function" then return end           -- (a client with no add-on messages)
     local keepTold, keepSeen, keepVersion = ns.root.toldVersion, ns.newestSeen, ns.version
     ns.root.toldVersion, ns.newestSeen, ns.version = nil, nil, "8.7.0"
-    local said = 0
+    local said, backup = 0, 0
     local realPrint = ns.PrintRaw
-    ns.PrintRaw = function() said = said + 1 end
+    local keepBackupTold = ns.root.backupToldFor
+    ns.root.backupToldFor = nil
+    -- (15.5, idea 185) a big update (8.7 -> 8.8) adds its own backup line: counted apart from the announcement
+    ns.PrintRaw = function(_, m) if tostring(m):find("WTF folder", 1, true) then backup = backup + 1 else said = said + 1 end end
     if not ns:HeardVersion("V:8.7.2", "Friend") or said ~= 1 then error("a newer version heard for the first time should be announced") end
     if ns:HeardVersion("V:8.7.2", "Someone") or ns:HeardVersion("V:8.7.1", "Other") or said ~= 1 then error("the same or an older one must not be announced again") end
     if not ns:HeardVersion("V:8.8.0", "Friend") or said ~= 2 or ns.newestSeen ~= "8.8.0" then error("a newer one still should be announced") end
     if ns:HeardVersion("V:8.6.0", "Friend") or ns:HeardVersion("hello", "Friend") or ns:HeardVersion("V:8.9.0 and more", "Friend") or said ~= 2 then error("older versions and other messages must be ignored") end
+    if type(ns.BackupReminder) == "function" and backup ~= 1 then error("the big update (8.8.0) should bring one backup line: " .. backup) end   -- (15.5)
     ns.PrintRaw = realPrint
-    ns.root.toldVersion, ns.newestSeen, ns.version = keepTold, keepSeen, keepVersion
+    ns.root.toldVersion, ns.newestSeen, ns.version, ns.root.backupToldFor = keepTold, keepSeen, keepVersion, keepBackupTold
 end)
 try("Searching the options", function()
     ns:ToggleConfig("features")
