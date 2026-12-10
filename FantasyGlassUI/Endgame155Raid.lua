@@ -382,8 +382,8 @@ function ns.SoftResParse155(text)
                 if who then
                     for id in rest:gmatch("|Hitem:(%d+)") do items[#items + 1] = { id = tonumber(id) } end
                     if #items == 0 then
-                        for part in (rest .. ","):gmatch("([^,;]*)[,;]") do
-                            part = ns.Trim(part)
+                        for raw in (rest .. ","):gmatch("([^,;]*)[,;]") do
+                            local part = ns.Trim(raw)
                             if tonumber(part) then items[#items + 1] = { id = tonumber(part) }
                             elseif part ~= "" then items[#items + 1] = { name = part:gsub("^%[", ""):gsub("%]$", "") } end
                         end

@@ -404,8 +404,8 @@ end
 -- ones still short first.
 function ns.ShopListRows155(list, count)
     local rows = {}
-    for id, want in pairs(type(list) == "table" and list or {}) do
-        want = Num(want)
+    for id, rawWant in pairs(type(list) == "table" and list or {}) do
+        local want = Num(rawWant)
         if Num(id) and want and want > 0 then
             local mine, others = 0, {}
             if count then mine, others = count(id) end

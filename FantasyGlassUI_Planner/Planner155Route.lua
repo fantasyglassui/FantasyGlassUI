@@ -322,8 +322,8 @@ function ns.PlannerChainAround(id, Get)
     while type(cur) == "table" and #out.before < most do
         local pick, first
         for k = 1, 2 do
-            for _, p in ipairs(type(k == 1 and cur.pre or cur.preAny) == "table" and (k == 1 and cur.pre or cur.preAny) or {}) do
-                p = tonumber(p) and math.abs(tonumber(p)) or nil
+            for _, raw in ipairs(type(k == 1 and cur.pre or cur.preAny) == "table" and (k == 1 and cur.pre or cur.preAny) or {}) do
+                local p = tonumber(raw) and math.abs(tonumber(raw)) or nil
                 local r = p and not seen[p] and Get(p)
                 if type(r) == "table" then
                     first = first or p
@@ -383,8 +383,8 @@ local function ChainWork()
                 local r = Get(other)
                 if type(r) == "table" then
                     for k = 1, 2 do
-                        for _, p in ipairs(type(k == 1 and r.pre or r.preAny) == "table" and (k == 1 and r.pre or r.preAny) or {}) do
-                            p = tonumber(p) and math.abs(tonumber(p)) or nil
+                        for _, raw in ipairs(type(k == 1 and r.pre or r.preAny) == "table" and (k == 1 and r.pre or r.preAny) or {}) do
+                            local p = tonumber(raw) and math.abs(tonumber(raw)) or nil
                             if p and inChain[p] and #out.opens < 10 then
                                 out.opens[#out.opens + 1] = { id = other, name = Clean(r.name) or ("#" .. other), after = p, done = ctx.done(other) }
                                 inChain[other] = true
