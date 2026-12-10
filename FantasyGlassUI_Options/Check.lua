@@ -559,6 +559,10 @@ function ns:ProblemReport()
         "",
         "----------------------------------------------------------------------",
     }
+    if ns.ReportScreenshotTips then                     -- (15.5, idea 178) what a screenshot should show
+        for _, line in ipairs(ns.ReportScreenshotTips()) do out[#out + 1] = line end
+        out[#out + 1] = "----------------------------------------------------------------------"
+    end
     for _, line in ipairs(ns:SelfCheck(true)) do out[#out + 1] = line end
 
     out[#out + 1] = ""

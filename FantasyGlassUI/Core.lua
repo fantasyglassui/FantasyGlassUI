@@ -101,6 +101,7 @@ ns.defaults = {
     chatBg           = 25,          -- chat background strength, percent
     unitFrames       = true,
     ufParty          = true,
+    ufPartyPets      = false,       -- (15.5) a small frame for each party member's pet, beside theirs
     ufBoss           = true,        -- boss frames
     ufArena          = false,       -- arena enemy frames (UnitFrames.lua)
     enemyCDs         = true,        -- enemy trinket, interrupt and dispel cooldowns, in arenas and battlegrounds (Arena.lua)
@@ -199,6 +200,7 @@ ns.defaults = {
     -- 10.0.0: what only adds information is on; what puts something new on screen, makes a sound or acts for you is off
     buffMissing      = true,        -- an icon while a buff you chose is missing (nothing until you choose one)
     focusCastAlert   = false,       -- a sound and a line when your focus starts a cast
+    castWatch        = false,       -- (15.5) a warning when an enemy begins a spell on your own list (/fgui castwatch)
     executeLine      = false,       -- a tick on the target's health bar
     executePct       = 20,
     executeClass     = true,        -- (14.5) the execute line at your class's own share, read from its execute ability
@@ -223,7 +225,9 @@ ns.defaults = {
     castLatency      = true,        -- (15.0) the end of your cast shaded by your latency: start the next one there
     fightLog         = true,        -- (15.0) your damage, healing and interrupts in each of your last ten fights (/fgui fights)
     interruptLine    = false,       -- (15.0)   ...and one line after a fight: interrupts landed and missed
+    fightDetails     = false,       -- (15.5)   ...and what you pressed and forgot, power at full, cooldowns and healing received
     aggroByRole      = true,        -- (15.0) the aggro warning by role: healers and damage before a pull, tanks when one is lost
+    myAggroRim       = false,       -- (15.5) in a group, your own frame's rim lights while monsters attack you
     locAlert         = false,       -- a large icon while you are stunned, silenced, feared
     quickKeys        = true,        -- key bindings for your best healing potion and your best food and drink
     openAll          = false,       -- a button that opens the lockboxes and clams in your bags
@@ -445,6 +449,8 @@ ns.defaults = {
     largerTextSize   = 125,         -- (14.5) ...or at 150% or 175%
     -- accessibility (15.0, ideas 142-155: AccessSech15.lua)
     combatCues       = false,       -- (15.0) a sound of its own for low health, aggro and a cast to interrupt
+    groupLowSound    = false,       -- (15.5) a sound when a party or raid member runs low in a fight
+    groupLowSoundPick = "cue",      -- (15.5)   ...which: cue, warning, bell or theme
     bossNoteSpeak    = false,       -- (15.0) your boss note read aloud on the pull
     starcutContrast  = false,       -- (15.0) high-contrast Starcut: the thickest rims at full strength, a firmer dark edge
     tooltipLinger    = 0,           -- (15.0) milliseconds a tooltip's words stay after it goes (0: none)
@@ -483,6 +489,10 @@ ns.defaults = {
     bigHitAreas      = false,       -- (14.5) the add-on's small buttons take a click from a little way round them
     holdConfirm      = false,       -- (14.5) hold a "click to confirm" button down a second instead of clicking twice
     speakVoice       = "",          -- (14.5) the name of the game's reading voice to use ("": its first)
+    speakRate        = 0,           -- (15.5) how fast the reading voice speaks, -10 to 10 (0: as the game has it)
+    speakVolume      = 100,         -- (15.5) how loud the reading voice is, 0 to 100
+    guideVoice       = false,       -- (15.5) each new guide step said aloud, for any guide
+    guideCues        = false,       -- (15.5) sounds for the guide: a step done, the step changed, the wrong way
     autoCompact      = true,        -- (14.5) a full character history has its oldest week summarized by week, not dropped
     startupBudget    = 0,           -- (15.0) ms: a feature that took longer to start waits until after the loading screen (0, as it comes: none wait; the owner turns it on after a live check)
     combatFocus      = false,       -- dim the quest tracker and info bar during a fight
@@ -564,6 +574,7 @@ ns.defaults = {
     goalsPanel       = true,
     petCare          = true,        -- (14.5) a hunter's pet below happy: one line with the food in your bags it can eat (Goals14Class.lua)
     reagentWatch     = true,        -- (14.5) class reagents running low, and a merchant that sells one (Goals14Class.lua)
+    leaveTownCheck   = false,       -- (15.5) as you leave town: ammo, pet food, soul shards or poisons running low
     combatTextFont   = false,
     loginSplash      = false,
     themeByPlace     = false,
@@ -584,6 +595,7 @@ ns.defaults = {
     ufFocusTarget    = true,        -- a small frame for what your focus is targeting
     ufThemeBars      = true,        -- (14.0) health and power bars lean a little toward the theme, their meaning kept
     ufLowHealth      = true,        -- (14.0) a red wash on a health bar that runs low
+    raidLowHealth    = false,       -- (15.5)   ...and on raid frames too
     themeDetails     = true,        -- (14.0) metal rims, title plates, wax seals, stained and crystal glass, icon edges (ThemeCharacter.lua)
     themeChrome      = true,        -- (14.0) window chrome by family: spacing, titles, tabs, drag handles, empty lists, scroll shadows (WindowChrome.lua)
     modalTint        = false,       -- (14.0) a tint of the theme over the screen behind confirmation boxes (WindowChrome.lua)
@@ -3880,7 +3892,18 @@ ns.helpLines = {
     { "/fgui softres [paste|list|clear]", "paste a soft-reserve list; loot rolls and tooltips say who reserved an item" },     -- (15.5)
     { "/fgui worldboss [name|clear]", "note a world boss you see, with where and when; alone: your sightings" },     -- (15.5)
     { "/fgui repgear", "gear that needs a reputation, by faction, with what you still need" },     -- (15.5)
+    { "/fgui death export", "the death recap as text to copy and share yourself" },     -- (15.5)
+    { "/fgui dummy [seconds, list or stop]", "time a dummy run: damage a second over that time (60 if none)" },     -- (15.5)
+    { "/fgui castwatch [spell = note, or remove spell]", "enemy spells worth interrupting, for Cast watch (alone: the list)" },     -- (15.5)
+    { "/fgui talentplan [level note, or clear]", "your talent notes per level, said as you reach it (alone: the plan)" },     -- (15.5)
+    { "/fgui classguide [class]", "a page for your class: what it does, main abilities, class quests and tips" },     -- (15.5)
     { "/fgui want [less, more, calm, light or back]", "settings by goal: less clutter, more information, a calmer screen, lighter on a slow computer" },
+    { "/fgui glossary [word]", "the game's words in plain language" },     -- (15.5)
+    { "/fgui tutorial [reset|stop]", "tutorial quests for the main tools, each ticked off when you do it" },     -- (15.5)
+    { "/fgui changes [area]", "every change sorted by area: route, dungeons, gold, bags, fights, groups, look, accessibility, fixes" },     -- (15.5)
+    { "/fgui troubleshoot", "common problems and what to do about each" },     -- (15.5)
+    { "/fgui colorcheck", "every theme checked for red-green and blue-yellow color vision" },     -- (15.5)
+    { "/fgui want [less, more, calm, light, simple or back]", "settings by goal: less clutter, more information, a calmer screen, lighter on a slow computer, simple mode" },     -- (15.5: simple)
     { "/fgui chartype [main, alt, bank or off]", "this character's kind: each kind shares one profile" },
     { "/fgui importbars [bartender, dominos, elvui or shadowed]", "place your bars and frames where that add-on had them (while it is still loaded)" },
     { "/fgui dailytip [on or off]", "a tip now; on or off: the tip at login" },
@@ -4065,6 +4088,7 @@ ns.toolCommands = {
     bossnote = function(t) ns:BossNoteCommand(t) end,
     death = function(t)
         if ns.Trim(t or ""):lower() == "replay" and ns.ShowDeathReplay then return ns:ShowDeathReplay() end     -- (15.0)
+        if ns.Trim(t or ""):lower() == "export" and ns.ShowDeathExport then return ns:ShowDeathExport() end     -- (15.5)
         ns:ShowDeathRecap()
     end,
     ah = function() ns:ShowWorthSelling() end,
@@ -4136,6 +4160,15 @@ ns.toolCommands = {
     softres = function(t) ns:SoftRes155(t) end,                     -- (15.5)
     worldboss = function(t) ns:WorldBoss155(t) end,                 -- (15.5)
     repgear = function() ns:RepGear155() end,                       -- (15.5)
+    dummy = function(t) if ns.DummyCommand then ns:DummyCommand(t) end end,                   -- (15.5) CombatSecF155.lua
+    castwatch = function(t) if ns.CastWatchCommand then ns:CastWatchCommand(t) end end,       -- (15.5)
+    talentplan = function(t) if ns.TalentPlanCommand then ns:TalentPlanCommand(t) end end,    -- (15.5)
+    classguide = function(t) if ns.ShowClassGuide then ns:ShowClassGuide(t) end end,          -- (15.5)
+    glossary = function(t) ns:ShowGlossary(t) end,                   -- (15.5) AccessHelp155.lua
+    tutorial = function(t) ns:TutorialCommand(t) end,                -- (15.5)
+    changes = function(t) ns:ShowChangesByArea(t) end,               -- (15.5)
+    troubleshoot = function() ns:ShowTroubleshoot() end,             -- (15.5)
+    colorcheck = function() ns:ShowColorCheck() end,                 -- (15.5)
     want = function(t) ns:WantCommand(t) end,                       -- (15.0) SettingsHelp15.lua: settings by goal
     chartype = function(t) ns:CharTypeCommand(t) end,               -- (15.0) a profile for main, alt or bank characters
     importbars = function(t) ns:ImportBarsCommand(t) end,           -- (15.0) layouts from Bartender4, Dominos, ElvUI, Shadowed Unit Frames
