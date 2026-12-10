@@ -4239,15 +4239,22 @@ try("Update notice", function()
     if type(ns.HeardVersion) ~= "function" then return end           -- (a client with no add-on messages)
     local keepTold, keepSeen, keepVersion = ns.root.toldVersion, ns.newestSeen, ns.version
     ns.root.toldVersion, ns.newestSeen, ns.version = nil, nil, "8.7.0"
-    local said = 0
+    local said, backup = 0, 0
     local realPrint = ns.PrintRaw
-    ns.PrintRaw = function() said = said + 1 end
-    if not ns:HeardVersion("V:8.7.2", "Friend") or said ~= 1 then error("a newer version heard for the first time should be announced") end
-    if ns:HeardVersion("V:8.7.2", "Someone") or ns:HeardVersion("V:8.7.1", "Other") or said ~= 1 then error("the same or an older one must not be announced again") end
-    if not ns:HeardVersion("V:8.8.0", "Friend") or said ~= 2 or ns.newestSeen ~= "8.8.0" then error("a newer one still should be announced") end
-    if ns:HeardVersion("V:8.6.0", "Friend") or ns:HeardVersion("hello", "Friend") or ns:HeardVersion("V:8.9.0 and more", "Friend") or said ~= 2 then error("older versions and other messages must be ignored") end
+    local keepBackupTold = ns.root.backupToldFor
+    ns.root.backupToldFor = nil
+    -- (15.5, idea 185) a big update (8.7 -> 8.8) adds its own backup line: counted apart from the announcement
+    ns.PrintRaw = function(_, m) if tostring(m):find("WTF folder", 1, true) then backup = backup + 1 else said = said + 1 end end
+    local fine, err = pcall(function()     -- (15.5) put chat back even when a check fails: a stub left here swallowed every later test's lines
+        if not ns:HeardVersion("V:8.7.2", "Friend") or said ~= 1 then error("a newer version heard for the first time should be announced") end
+        if ns:HeardVersion("V:8.7.2", "Someone") or ns:HeardVersion("V:8.7.1", "Other") or said ~= 1 then error("the same or an older one must not be announced again") end
+        if not ns:HeardVersion("V:8.8.0", "Friend") or said ~= 2 or ns.newestSeen ~= "8.8.0" then error("a newer one still should be announced") end
+        if ns:HeardVersion("V:8.6.0", "Friend") or ns:HeardVersion("hello", "Friend") or ns:HeardVersion("V:8.9.0 and more", "Friend") or said ~= 2 then error("older versions and other messages must be ignored") end
+        if type(ns.BackupReminder) == "function" and backup ~= 1 then error("the big update (8.8.0) should bring one backup line: " .. backup) end   -- (15.5)
+    end)
     ns.PrintRaw = realPrint
-    ns.root.toldVersion, ns.newestSeen, ns.version = keepTold, keepSeen, keepVersion
+    ns.root.toldVersion, ns.newestSeen, ns.version, ns.root.backupToldFor = keepTold, keepSeen, keepVersion, keepBackupTold
+    if not fine then error(err, 0) end
 end)
 try("Searching the options", function()
     ns:ToggleConfig("features")
@@ -39066,6 +39073,7 @@ try("14.5: pull and break timers, the run's timeline, the wipe review, battlegro
         if not ns.IsPullCountdown(2) or ns.IsPullCountdown(0) or ns.IsPullCountdown(hidden) then error("a pull countdown") end
         env.Enum = realEnum
         if ns.PullSeconds(9.2) ~= 10 or ns.PullSeconds(0) ~= nil or ns.PullSeconds(hidden) ~= nil then error("pull seconds") end
+        ns:ClearTimers()   -- (15.5) from none running: an earlier test that stops midway can leave six, the most there may be
         local t = ns:StartTimer(10, "Pull", true)
         if not t or t.quiet ~= true or not ns:StopTimer(t) then error("a quiet pull timer, and stopped") end
         -- 176
@@ -42438,12 +42446,13 @@ try("15.5: fights: what you pressed and forgot, cooldowns on a timeline, power a
     ns.FightHealIn(heal, 300, "CRITICAL"); ns.FightHealIn(heal, 120, nil)
     if heal.total ~= 420 or heal.big ~= 300 or heal.crits ~= 1 or heal.n ~= 2 then error("healing received") end
     local rec = { length = 50, at = 0 }
-    ns.FightDetailsAttach(rec, { ended = GetTime(), casts = casts, power = power, healIn = heal })
+    -- (15.5) the harness's clock is env.GetTime (the test ran no global GetTime)
+    ns.FightDetailsAttach(rec, { ended = env.GetTime(), casts = casts, power = power, healIn = heal })
     if rec.castsTotal ~= 5 or not rec.waste or not rec.healIn or type(rec.cds) ~= "table" then error("not attached") end
     local lines = ns.FightDetailLines(rec)
     if #lines < 4 then error("lines: " .. #lines) end
     local old = { length = 50 }
-    ns.FightDetailsAttach(old, { ended = GetTime() - 60, casts = casts, power = {} })
+    ns.FightDetailsAttach(old, { ended = env.GetTime() - 60, casts = casts, power = {} })
     if old.casts then error("another fight's casts were attached") end
 end)
 try("15.5: dummy runs, the death log as text, and cast watch", function()
@@ -42753,7 +42762,7 @@ try("15.5 sech: frames only, unit frame layouts, seasonal charms, Starcut on spe
             if not found or not ns.GEM_CELL[ns.SEASON_DECOR[season].shape] then error(season .. ": no such holiday or gem") end
         end
         local keepSpots = ns.SEASON_DECOR_SPOTS
-        env.FantasyGlassUISmokeDecor = CreateFrame("Frame")
+        env.FantasyGlassUISmokeDecor = env.CreateFrame("Frame")      -- (15.5) the harness's frames come from env.CreateFrame
         ns.SEASON_DECOR_SPOTS = { { "FantasyGlassUISmokeDecor", "TOPLEFT", 1, -1, 20 } }
         ns.db.seasonDecor = true
         local n = ns:ApplySeasonDecor(12, 25)
@@ -42765,7 +42774,7 @@ try("15.5 sech: frames only, unit frame layouts, seasonal charms, Starcut on spe
         if none ~= 0 then error("on other days none") end
         if off ~= 0 then error("off: none") end
         ns.db.starcutSpellsTalents = false
-        local btn = CreateFrame("Button")
+        local btn = env.CreateFrame("Button")
         local icon = btn:CreateTexture()
         if ns.StarcutGameSlot(btn, icon) then error("off: a spell is left as it is") end
         ns.db.starcutSpellsTalents = true
@@ -42803,6 +42812,32 @@ try("15.5 sech: color-blind themes: the ones that pass the color check for your 
     if not win or type(keys) ~= "table" then error("the list") end
 end)
 -- (15.5) sech tests go above this line
+-- (15.5) seci: the 15.0 seci section's quiet and SnapDB are locals of its own do block, so this section has its own copies
+do
+local function quiet(fn)
+    local keep, got = ns.PrintRaw, {}
+    ns.PrintRaw = function(_, msg) got[#got + 1] = tostring(msg) end
+    local ok, err = pcall(fn, got)
+    ns.PrintRaw = keep
+    if not ok then error(err, 0) end
+    return got
+end
+-- every setting of ns.db as it was, put back (tables refilled in place: modules hold them)
+local function SnapDB()
+    local snap, refs = ns.DeepCopy(ns.db), {}
+    for k, v in pairs(ns.db) do refs[k] = v end
+    return function()
+        for k, v in pairs(snap) do
+            if type(v) == "table" and type(refs[k]) == "table" then
+                local t = refs[k]
+                for kk in pairs(t) do t[kk] = nil end
+                for kk, vv in pairs(v) do t[kk] = vv end
+                ns.db[k] = t
+            else ns.db[k] = v end
+        end
+        for k in pairs(ns.db) do if snap[k] == nil then ns.db[k] = nil end end
+    end
+end
 try("15.5 seci: guide steps said aloud and the guide's sounds (ideas 161, 167)", function()
     local keepVoice, keepCues, keepSpeak, keepPlay, keepCaption = ns.db.guideVoice, ns.db.guideCues, ns.Speak, env.PlaySoundFile, ns.Caption
     local ok, err = pcall(function()
@@ -42946,6 +42981,7 @@ try("15.5 seci: the change log by area, and the color vision check of every them
     if not ok then error(err, 0) end
 end)
 -- (15.5) seci tests go above this line
+end
 try("15.5 secj: the parts that switched themselves off this week, and why (idea 181)", function()
     local keepLog, keepGroups, keepStopped, keepErrs, keepPrint = ns.root.stopLog, ns.errorGroups, ns.featureStopped, ns.featureErrors, ns.PrintRaw
     local ok, err = pcall(function()

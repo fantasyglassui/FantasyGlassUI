@@ -14,6 +14,12 @@
      "desc": "Our party frames. Turn off to use the game's (for example its raid-style party frames)."
     },
     {
+     "key": "ufPartyPets",
+     "label": "Party frames: their pets",
+     "desc": "A small frame for each party member's pet, beside their party frame, while the pet is out. Click to target it. Takes effect after a reload.",
+     "new": true
+    },
+    {
      "key": "ufBoss",
      "label": "Boss frames",
      "desc": "Frames for up to five bosses, down the right side of the screen. They appear during boss fights; click one to target it."
@@ -45,6 +51,18 @@
      "desc": "A health bar takes a red wash as it runs low, stronger the lower it gets. It works in a fight too."
     },
     {
+     "key": "raidLowHealth",
+     "label": "Low health tint on raid frames",
+     "desc": "Raid frames take the same red wash as your own and your party's when a health bar runs low, stronger the lower it gets. It works in a fight too. Takes effect after a reload.",
+     "new": true
+    },
+    {
+     "key": "myAggroRim",
+     "label": "My frame's rim when I have aggro",
+     "desc": "In a group, the rim of your own frame lights while monsters attack you: the warning color as you are about to pull one, the danger color once you have it, and for a tank the good color. Solo it stays plain. Hidden threat in boss fights shows nothing.",
+     "new": true
+    },
+    {
      "key": "starcutFramesOnly",
      "label": "Starcut on frames only",
      "desc": "Only your unit, party and raid frames and the nameplates wear the Starcut look. Buttons, bag slots, windows, tooltips and the other bars go back to their plain boxes."
@@ -53,6 +71,12 @@
      "key": "starcutContrast",
      "label": "High-contrast Starcut",
      "desc": "High contrast for Starcut: the line round every cut bar at its thickest and at full strength, set well apart from the panel behind it, with a solid dark edge under it. For low vision; it goes with any theme.",
+     "new": true
+    },
+    {
+     "key": "starcutSpellsTalents",
+     "label": "Starcut on spells and talents",
+     "desc": "The spells in your spellbook and the talents in the talent tree are cut like gems, as the bag slots are. A talent's rim keeps its color for whether it can be taken. Only how they look: their size and clicks stay the game's.",
      "new": true
     },
     {
@@ -104,6 +128,12 @@
      "key": "starcutGemsMore",
      "label": "More status gems under the minimap",
      "desc": "Under Starcut a second row of gems sits under the minimap, and the minimap's panel grows by that row: your best profession (filled as far as its ranks go, its color rising from white to orange), your honor level (filled toward the next, colored by how high it is) and your guild (lit green while others of it are online; the count is in its tooltip)."
+    },
+    {
+     "key": "lockoutGem155",
+     "label": "Lockout reset gem under the minimap",
+     "desc": "Under Starcut, one more status gem under the minimap: it empties as the week runs down to the reset of your raid lockouts, warm while you are saved to something. Its tooltip lists this character's lockouts and when each resets.",
+     "new": true
     },
     {
      "key": "starcutOrnaments",
@@ -405,6 +435,18 @@
      "new": true
     },
     {
+     "key": "runSplits155",
+     "label": "Run log: splits against my best run",
+     "desc": "After each boss kill in a dungeon or raid, one line in chat with the time into the run, and how much quicker or slower that is than your best run there (from the run log). /fgui runcard shows the whole run.",
+     "new": true
+    },
+    {
+     "key": "entranceCheck155",
+     "label": "Dungeons: a check at the entrance",
+     "desc": "When you go into a dungeon or raid, one line in chat if something is short: repairs under half, no potions, a class reagent or your raid consumables, little bag space or your level below the place's; and one line with the items on your wishlist that drop there. Nothing is said when all is well. /fgui dungeonready shows it all.",
+     "new": true
+    },
+    {
      "key": "groupLoot",
      "label": "Whose upgrade: boss drops in a group",
      "desc": "When a boss drops something rare or better, the players in your group who use Fantasy Glass UI each work out whether it is an upgrade for them and quietly tell the others. A small panel says whose upgrade it is and by how many item levels, before anyone rolls. Nothing is said in chat. Move it with /fgui move."
@@ -455,6 +497,12 @@
      "desc": "A small panel, in a group, listing who has a battle resurrection, an interrupt, a big defensive or a raid cooldown, and whether it is ready or how long until it is. Group members with Fantasy Glass UI tell each other (whether or not this panel is on); others are not listed."
     },
     {
+     "key": "shareCons155",
+     "label": "Share my consumables with my group",
+     "desc": "Sends the potions, flasks, elixirs and food in your bags (counts only) to group members who use Fantasy Glass UI, at a ready check and when someone opens /fgui groupcons, as a hidden add-on message. Off as it comes: nothing is sent unless you switch it on. What others share shows in /fgui groupcons either way.",
+     "new": true
+    },
+    {
      "key": "groupCDsByTime",
      "label": "Group cooldowns: by time left",
      "desc": "The group cooldowns panel is one list by time left: ready ones first, then the soonest, whatever the kind. Off, they are grouped by kind.",
@@ -469,6 +517,12 @@
      "key": "bossNotes",
      "label": "Boss notes",
      "desc": "A note for each boss: a tactic, who soaks, when to use a cooldown. It opens when you target the boss, when the fight starts, or with a pull timer. /fgui bossnote writes one; the group's leader can send theirs to the group."
+    },
+    {
+     "key": "mobNoteNear155",
+     "label": "Monster notes: say them as the monster comes into view",
+     "desc": "Inside a dungeon or raid, the note you wrote on a monster (/fgui mobnote) is said in chat when its nameplate comes into view, before you target it. Once in five minutes per monster; names the game hides in a boss fight are left alone.",
+     "new": true
     },
     {
      "key": "bossNoteSpeak",
@@ -554,6 +608,12 @@
      "new": true
     },
     {
+     "key": "fightDetails",
+     "label": "Fight log: what I pressed, cooldowns and healing",
+     "desc": "Each fight in /fgui fights also shows what you pressed and how often, the abilities on your rotation list you did not use, when your cooldowns went (on a small timeline), how long your energy, rage or mana sat full (and about how much that cost), and the healing you received. Hidden values in boss fights are left out.",
+     "new": true
+    },
+    {
      "key": "buffCoverage",
      "label": "Raid frames: mark missing buffs I can give",
      "desc": "A small icon on the raid and party frames of anyone missing the buff you can give (Fortitude, Mark of the Wild, Arcane Intellect, Battle Shout). Checked out of fights. /fgui testgroup shows it on sample frames."
@@ -567,6 +627,12 @@
      "key": "bgPanel",
      "label": "Battleground objectives and timers",
      "desc": "In battlegrounds: a small panel with each base or flag, what the game says it is doing, a bar for its timer while it is being taken, and the score lines from the top of the screen. /fgui bg shows it at any time. Flag carriers' respawn times are not told to add-ons.",
+     "new": true
+    },
+    {
+     "key": "bgScore",
+     "label": "Battleground score on the panel",
+     "desc": "On the battleground panel: each side's kills and deaths as two bars, and your own killing blows, kills, deaths and honor with your place in your team.",
      "new": true
     },
     {
@@ -609,6 +675,18 @@
      "key": "focusCastAlert",
      "label": "Focus cast alert",
      "desc": "A sound and a line in the middle of the screen when an enemy you have as your focus starts a cast."
+    },
+    {
+     "key": "castWatch",
+     "label": "Cast watch: spells to interrupt",
+     "desc": "Keep your own list of enemy spells worth interrupting (/fgui castwatch Shadow Bolt Volley = kick it). When your target, your focus or an enemy with a nameplate begins one, its name and your note show in the middle of the screen with a sound. Where the game hides a cast's name (boss fights) it stays quiet.",
+     "new": true
+    },
+    {
+     "key": "groupLowSound",
+     "label": "A sound when a group member runs low",
+     "desc": "In a fight, a sound when someone in your party or raid falls below a third of their health; it plays again for them only after they are back over half. Choose the sound under Party, boss and arena. Where the game hides health (boss fights) it stays quiet.",
+     "new": true
     },
     {
      "key": "executeLine",
@@ -974,6 +1052,12 @@
      "new": true
     },
     {
+     "key": "leaveTownCheck",
+     "label": "Leaving town: ammo, pet food, shards, poisons",
+     "desc": "As you leave a town or inn, one line in chat when something your class needs runs low: a hunter's arrows or bullets and pet food, a warlock's soul shards, a rogue's poisons. At most once every ten minutes; nothing is bought.",
+     "new": true
+    },
+    {
      "key": "questRewards",
      "label": "Quest tracker: rewards",
      "desc": "The experience and money each quest gives, beside its name on the tracker; in gold once the quest is ready to turn in."
@@ -1071,6 +1155,12 @@
      "key": "showcaseFrame",
      "label": "Screenshot mode: a themed frame",
      "desc": "In screenshot mode (/fgui showcase), a fine border in your accent round the screen, with your theme family's corners.",
+     "new": true
+    },
+    {
+     "key": "seasonDecor",
+     "label": "Seasonal decorations on frames",
+     "desc": "On a holiday's days (Winter Veil, Love is in the Air, the Lunar Festival, Midsummer, Brewfest, Hallow's End) your frame, your target's and the minimap each wear a small charm of it: a snowflake, a heart, a lantern, a flame, a stein or a pumpkin. Whatever theme you wear; nothing moves; nothing on other days.",
      "new": true
     },
     {
@@ -1175,6 +1265,12 @@
      "desc": "A few seconds after you log in, one small window says what is waiting: crafts ready, mail on your other characters, lockouts that have reset, rested experience and the jobs left on your checklist. Only when something is waiting; /fgui briefing shows it at any time."
     },
     {
+     "key": "briefMailExpiry",
+     "label": "Login briefing: mail about to leave",
+     "desc": "The login briefing also names mail about to leave within three days on any of your characters, from each one's last mailbox visit.",
+     "new": true
+    },
+    {
      "key": "weeklyRecap",
      "label": "Weekly recap",
      "desc": "Notes each character's week as you play it: gold made or spent, time played, levels, raids and dungeons, best loot. /fgui recap shows the last week; the login briefing says when a new one is ready."
@@ -1249,6 +1345,18 @@
      "new": true
     },
     {
+     "key": "guideVoice",
+     "label": "Guide steps said aloud",
+     "desc": "Each new step of the guide you follow is said aloud with the game's text to speech: the planner's route or a written guide, without opening the planner. Not the step you log in on, and not in a zone where you stopped the route being read. Uses your reading voice, speed and volume (Accessibility › Hearing).",
+     "new": true
+    },
+    {
+     "key": "guideCues",
+     "label": "Guide sounds: step done, changed, wrong way",
+     "desc": "A sound of its own for each: a chime when a step is done, a click when the step changes without being done (a skip or a new plan), and a warning when you walk away from the waypoint. In your theme family's sounds, with a caption when captions are on. Replaces the guide's single chime.",
+     "new": true
+    },
+    {
      "key": "readingRuler",
      "label": "Reading ruler in long windows",
      "desc": "In the add-on's list windows, a line in your accent under the line you are reading and a soft band behind it, so your place is easy to keep. It follows the mouse and the keyboard and stays where you left it.",
@@ -1290,6 +1398,12 @@
      "key": "guildNotices",
      "label": "Guild and friend notices",
      "desc": "The guild message of the day as a notice when you log in or it changes, and a notice when a friend or guild mate comes online."
+    },
+    {
+     "key": "guildEventRemind",
+     "label": "Guild event reminders at login",
+     "desc": "When you log in, one line each for the guild's and your own calendar events today and tomorrow. /fgui guildevents shows them all.",
+     "new": true
     },
     {
      "key": "bossShot",
@@ -1588,6 +1702,12 @@
      "desc": "The same line from the same person within ten seconds is shown once (say, yell and channels)."
     },
     {
+     "key": "chatHide",
+     "label": "Chat filters I write",
+     "desc": "Lines holding a word you chose, or in a channel you chose, are not shown. /fgui chathide <word> or /fgui chathide channel <name> adds one (the same again takes it off). Your own lines and whispers always show.",
+     "new": true
+    },
+    {
      "key": "chatNames",
      "label": "Chat: Alt-click a name to invite",
      "desc": "Alt-click a name in chat to invite that player. The right-click menu of a player gains Copy name and Guild invite, where the game allows."
@@ -1642,6 +1762,18 @@
      "key": "partyQuestShare",
      "label": "Share quest progress with my party",
      "desc": "Party members who also use Fantasy Glass UI see how far you are with each quest, on the add-on's hidden messages (never in chat). /fgui partyquests shows who still needs which objective; theirs show whether or not you share.",
+     "new": true
+    },
+    {
+     "key": "partyStepShare",
+     "label": "Party check: share my guide step",
+     "desc": "At a ready check (or /fgui partycheck) your add-on asks your party, and answers them: who uses Fantasy Glass UI and which guide step each is on, in one line in your own chat window. It sends a hidden add-on message to your party, never chat; off until you switch it on.",
+     "new": true
+    },
+    {
+     "key": "lootNoteShare",
+     "label": "Share my wishlist with my group",
+     "desc": "Your wishlist (the items you starred in the loot browser) goes to your group as a hidden add-on message when you join, and you see theirs: a drop on someone's list says so, and /fgui lootnotes lists who wants what. Never in chat; off until you switch it on.",
      "new": true
     },
     {
@@ -1734,6 +1866,18 @@
      "key": "reagentBars",
      "label": "Ammo and reagent bars",
      "desc": "Small bars for each kind of arrow or bullet you carry, your soul shards and your class reagents: full at a good supply, in the warning color when low. Move them with the other frames.",
+     "new": true
+    },
+    {
+     "key": "bagKeyring",
+     "label": "Bags: the keyring as a Keys section",
+     "desc": "The keyring in the bag window, as a Keys section of its own (only the keys you hold; empty key slots are left out). Off unless you choose it.",
+     "new": true
+    },
+    {
+     "key": "questCleanAfter",
+     "label": "Quest items to clear after a turn-in",
+     "desc": "After you turn a quest in, one line in chat names the quest items in your bags that no quest in your log needs now. You sell or destroy them yourself (/fgui questclean lists them).",
      "new": true
     },
     {
@@ -1867,6 +2011,12 @@
      "desc": "While you are writing a letter, lists your other characters beside the mail window. Click one to address the letter to it."
     },
     {
+     "key": "mailHistory",
+     "label": "Mail history and the usual receiver",
+     "desc": "Keeps the letters you send and take from the mailbox: who, what and when (/fgui mailhistory, the last 300). At the send window, the one you usually mail an item to is offered as a button that fills in the name; you still press Send. Kept only on your computer.",
+     "new": true
+    },
+    {
      "key": "restockOn",
      "label": "Vendors: restock list",
      "desc": "Things you always want with you: /fgui restock, the item and a number. Whenever a vendor sells one, the difference is bought."
@@ -1907,6 +2057,18 @@
      "key": "auctionHelper",
      "label": "Auction house helper",
      "desc": "At the auction house: a \"Lowest -1c\" button on the sell page, and \"Worth selling\" (or /fgui ah), what in your bags sells for more there than at a vendor. Uses the prices you have seen, so search once first. The posting helper beside the sell page suggests a price, how many and how long, and warns when the deposit may be lost; posting is always your click on the game's Post button."
+    },
+    {
+     "key": "goldUndercutVisit",
+     "label": "Auction house: undercut since my last visit",
+     "desc": "When you open the auction house, and after Scan prices: one line naming your auctions that today's prices undercut since your last visit, from what the Auctions tab listed (or what you posted) then. Cancelling and posting again are your own clicks.",
+     "new": true
+    },
+    {
+     "key": "chatLinkPrice",
+     "label": "Trade chat: my price after linked items",
+     "desc": "After each item linked in a trade or other channel, your auction price for it from this auction house (today's lowest, or the usual), in grey. Only on your screen: nothing is sent.",
+     "new": true
     },
     {
      "key": "goldAuctionPanel",
@@ -2422,6 +2584,12 @@
      "desc": "Your level, quest, flight and boat times are kept in a list of their own, with no names, at most 500, for Share my times. Nothing is sent by itself."
     },
     {
+     "key": "plannerCareful",
+     "label": "Careful mode",
+     "desc": "Before you pull: a warning in the middle of the screen when you target an elite, a monster three or more levels above you, or anything while your health is low. Switching it on raises the Safety slider.",
+     "new": true
+    },
+    {
      "key": "plannerFindGroup",
      "label": "Find a group button",
      "desc": "A group quest on the panel gets a button that writes a line asking for a group. It only fills your chat box: you send it."
@@ -2649,6 +2817,56 @@
    "new": true
   },
   {
+   "cmd": "/fgui guide rebuild",
+   "desc": "plan the route again from where you are (after a hearthstone, a portal or a detour)",
+   "new": true
+  },
+  {
+   "cmd": "/fgui guide left",
+   "desc": "every quest left in this zone, and why the route leaves it out; chain starters first",
+   "new": true
+  },
+  {
+   "cmd": "/fgui guide chain [quest]",
+   "desc": "a quest's chain: the quests before and after it, and what it opens",
+   "new": true
+  },
+  {
+   "cmd": "/fgui guide leg",
+   "desc": "the next leg of the route: walking against flying, with the flight's cost",
+   "new": true
+  },
+  {
+   "cmd": "/fgui guide text",
+   "desc": "the route's next steps as plain text to copy",
+   "new": true
+  },
+  {
+   "cmd": "/fgui guide items",
+   "desc": "the items your quests still ask for, who drops them, and about how many kills",
+   "new": true
+  },
+  {
+   "cmd": "/fgui guide riding",
+   "desc": "what to put aside each level so riding is paid for at level 40",
+   "new": true
+  },
+  {
+   "cmd": "/fgui guide diary [note <words>]",
+   "desc": "your levelling diary, a line for each day; note adds your own line",
+   "new": true
+  },
+  {
+   "cmd": "/fgui guide otherfaction",
+   "desc": "for a character on the other faction: its guides' zones, and what carries over",
+   "new": true
+  },
+  {
+   "cmd": "/fgui guide cap",
+   "desc": "the level 60 checklist: talents, riding, professions, reputations, gear and gold",
+   "new": true
+  },
+  {
    "cmd": "/fgui guide gold",
    "desc": "ways to make gold: ideas for this character, each with Go, which plans the trip (or its own minimap button, or Ctrl-click the options button)"
   },
@@ -2683,6 +2901,11 @@
   {
    "cmd": "/fgui pull 10",
    "desc": "a pull countdown for everyone in the group (/fgui break 5 is a break, in minutes)"
+  },
+  {
+   "cmd": "/fgui pull me 10",
+   "desc": "a pull timer on your screen only; nothing is sent",
+   "new": true
   },
   {
    "cmd": "/fgui kicks <name> <name> ...",
@@ -2912,8 +3135,273 @@
    "desc": "hide that player's chat bubbles; chat stays (again to stop)"
   },
   {
+   "cmd": "/fgui stopped",
+   "desc": "the parts that switched themselves off in the last seven days, and why",
+   "new": true
+  },
+  {
+   "cmd": "/fgui feedback",
+   "desc": "a short feedback form to copy and post on Discord",
+   "new": true
+  },
+  {
+   "cmd": "/fgui issues",
+   "desc": "the known issues of this version, each with its way round it",
+   "new": true
+  },
+  {
+   "cmd": "/fgui themegallery [add <code>]",
+   "desc": "the theme gallery: contest winners, the website's gallery and themes shared with you",
+   "new": true
+  },
+  {
+   "cmd": "/fgui framesonly",
+   "desc": "everything but the frames fades out; again to bring it back",
+   "new": true
+  },
+  {
+   "cmd": "/fgui framelayout [standard|compact|large|bars|healer|back]",
+   "desc": "a layout for every unit frame at once",
+   "new": true
+  },
+  {
+   "cmd": "/fgui cbthemes [redgreen|blueyellow|none]",
+   "desc": "the themes that stay readable for your color vision",
+   "new": true
+  },
+  {
+   "cmd": "/fgui profdash",
+   "desc": "every profession on every character: skill, recipes, what to learn now and crafts ready",
+   "new": true
+  },
+  {
+   "cmd": "/fgui skillcolors [profession]",
+   "desc": "where each recipe you know turns yellow, green and grey",
+   "new": true
+  },
+  {
+   "cmd": "/fgui matsource <item>",
+   "desc": "where a material dropped, was gathered or fished, and who sells it, from your own records",
+   "new": true
+  },
+  {
+   "cmd": "/fgui posttime",
+   "desc": "the hours your auction posts sold fastest, from your own posts and sales",
+   "new": true
+  },
+  {
+   "cmd": "/fgui gatherruns",
+   "desc": "each gathering run: nodes, items, their worth and worth an hour",
+   "new": true
+  },
+  {
+   "cmd": "/fgui bankalt [name]",
+   "desc": "what to mail to your bank character and what to keep; you do the mailing",
+   "new": true
+  },
+  {
+   "cmd": "/fgui profquests",
+   "desc": "quests that ask for one of your professions, from Questie",
+   "new": true
+  },
+  {
+   "cmd": "/fgui altboard",
+   "desc": "every character on one board: level, gold, rested, lockouts, the next thing to do and its level goal",
+   "new": true
+  },
+  {
+   "cmd": "/fgui charnote <text>",
+   "desc": "a note on this character, said when you log in on it (clear: away; alone: every note)",
+   "new": true
+  },
+  {
+   "cmd": "/fgui altgoal [name] 40",
+   "desc": "a level goal for a character, with a forecast from its own pace (off: away)",
+   "new": true
+  },
+  {
+   "cmd": "/fgui spaceplan",
+   "desc": "free slots in bags and bank on every character, stacks to join and items kept twice",
+   "new": true
+  },
+  {
+   "cmd": "/fgui mailhistory [word]",
+   "desc": "the letters you sent and took from the mail, and when (Mail history on)",
+   "new": true
+  },
+  {
+   "cmd": "/fgui shop add [item] 20",
+   "desc": "a shopping list shared by every character (remove, clear; list: how many each has)",
+   "new": true
+  },
+  {
+   "cmd": "/fgui runcard [n]",
+   "desc": "a run on one card to copy: time per boss, splits, breaks, deaths, gold, repairs and loot (n: an earlier run)",
+   "new": true
+  },
+  {
+   "cmd": "/fgui loothistory [name]",
+   "desc": "the rare and better loot each player got in your logged runs",
+   "new": true
+  },
+  {
+   "cmd": "/fgui dungeonready [dungeon]",
+   "desc": "level, repairs, potions, reagents, bag space, quests and wished loot before a dungeon",
+   "new": true
+  },
+  {
+   "cmd": "/fgui raidplan [add <name> <role>|remove <name>|group|clear]",
+   "desc": "who's coming with their roles, and the class buffs covered and missing",
+   "new": true
+  },
+  {
+   "cmd": "/fgui groupcons",
+   "desc": "the consumables group members with the add-on share (yours only with sharing on)",
+   "new": true
+  },
+  {
+   "cmd": "/fgui softres [paste|list|clear]",
+   "desc": "paste a soft-reserve list; loot rolls and tooltips say who reserved an item",
+   "new": true
+  },
+  {
+   "cmd": "/fgui worldboss [name|clear]",
+   "desc": "note a world boss you see, with where and when; alone: your sightings",
+   "new": true
+  },
+  {
+   "cmd": "/fgui repgear",
+   "desc": "gear that needs a reputation, by faction, with what you still need",
+   "new": true
+  },
+  {
+   "cmd": "/fgui partycheck",
+   "desc": "who in your party has the add-on and who is on your guide step (with Party check on)",
+   "new": true
+  },
+  {
+   "cmd": "/fgui lootnotes",
+   "desc": "the wishlists your group shares: who wants what",
+   "new": true
+  },
+  {
+   "cmd": "/fgui motd",
+   "desc": "your guild's messages of the day, newest first",
+   "new": true
+  },
+  {
+   "cmd": "/fgui gblog [words]",
+   "desc": "the guild bank log, searchable (open the guild bank first)",
+   "new": true
+  },
+  {
+   "cmd": "/fgui ignored [name why]",
+   "desc": "your ignore list with why you ignored each player",
+   "new": true
+  },
+  {
+   "cmd": "/fgui chathide <word> | channel <name>",
+   "desc": "hide chat lines with that word, or a channel (again to stop)",
+   "new": true
+  },
+  {
+   "cmd": "/fgui honorgoal <number|off>",
+   "desc": "a goal for this week's honor",
+   "new": true
+  },
+  {
+   "cmd": "/fgui callouts [add <text>]",
+   "desc": "battleground call-outs to copy and paste yourself",
+   "new": true
+  },
+  {
+   "cmd": "/fgui duels",
+   "desc": "your duels won and lost, by class",
+   "new": true
+  },
+  {
+   "cmd": "/fgui pvplog",
+   "desc": "your recent battlegrounds, duels and honorable kills",
+   "new": true
+  },
+  {
+   "cmd": "/fgui marks [1-8 <meaning>]",
+   "desc": "what each target marker means in your group, and a plan to copy",
+   "new": true
+  },
+  {
+   "cmd": "/fgui extras [word]",
+   "desc": "the 15.0 extras in one window by goal, each with when to use it; click one to switch it (\"pick\": only those still off)",
+   "new": true
+  },
+  {
+   "cmd": "/fgui wording [word]",
+   "desc": "suggest better wording for a translated line; kept on this computer, to copy and post for the translators",
+   "new": true
+  },
+  {
+   "cmd": "/fgui dq, /fgui qs, /fgui maker, /fgui profit, /fgui tips",
+   "desc": "short names for /fgui dungeonquests, quicksetup, thememaker, profprofit and classtips (also reagents, nodes, presets, enchants)",
+   "new": true
+  },
+  {
+   "cmd": "/fgui death export",
+   "desc": "the death recap as text to copy and share yourself",
+   "new": true
+  },
+  {
+   "cmd": "/fgui dummy [seconds, list or stop]",
+   "desc": "time a dummy run: damage a second over that time (60 if none)",
+   "new": true
+  },
+  {
+   "cmd": "/fgui castwatch [spell = note, or remove spell]",
+   "desc": "enemy spells worth interrupting, for Cast watch (alone: the list)",
+   "new": true
+  },
+  {
+   "cmd": "/fgui talentplan [level note, or clear]",
+   "desc": "your talent notes per level, said as you reach it (alone: the plan)",
+   "new": true
+  },
+  {
+   "cmd": "/fgui classguide [class]",
+   "desc": "a page for your class: what it does, main abilities, class quests and tips",
+   "new": true
+  },
+  {
    "cmd": "/fgui want [less, more, calm, light or back]",
    "desc": "settings by goal: less clutter, more information, a calmer screen, lighter on a slow computer",
+   "new": true
+  },
+  {
+   "cmd": "/fgui glossary [word]",
+   "desc": "the game's words in plain language",
+   "new": true
+  },
+  {
+   "cmd": "/fgui tutorial [reset|stop]",
+   "desc": "tutorial quests for the main tools, each ticked off when you do it",
+   "new": true
+  },
+  {
+   "cmd": "/fgui changes [area]",
+   "desc": "every change sorted by area: route, dungeons, gold, bags, fights, groups, look, accessibility, fixes",
+   "new": true
+  },
+  {
+   "cmd": "/fgui troubleshoot",
+   "desc": "common problems and what to do about each",
+   "new": true
+  },
+  {
+   "cmd": "/fgui colorcheck",
+   "desc": "every theme checked for red-green and blue-yellow color vision",
+   "new": true
+  },
+  {
+   "cmd": "/fgui want [less, more, calm, light, simple or back]",
+   "desc": "settings by goal: less clutter, more information, a calmer screen, lighter on a slow computer, simple mode",
    "new": true
   },
   {
@@ -3119,6 +3607,11 @@
   {
    "cmd": "/fgui guild [word]",
    "desc": "your guild: level, class, professions, where they are or when last seen, and your notes",
+   "new": true
+  },
+  {
+   "cmd": "/fgui guild online 50-60 7d alchemy",
+   "desc": "the guild list filtered: online, a level range, seen in the last days, a profession",
    "new": true
   },
   {

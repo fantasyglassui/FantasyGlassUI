@@ -447,7 +447,7 @@ function ns:PreviewShared(text)
         if bg and type(data.panel) == "table" and type(data.panel[1]) == "number" then bg:SetVertexColor(data.panel[1], data.panel[2] or 0, data.panel[3] or 0, 0.95) end
     end
     for key, at in pairs(pos) do
-        if type(at) == "table" and at[1] then
+        if type(at) == "table" and type(at[1]) == "string" then          -- (15.5) a position without a named point is not drawn
             n = n + 1
             local b = p.boxes[n]
             if not b then b = p.screen:CreateTexture(nil, "ARTWORK"); b:SetTexture(ns.FLAT); p.boxes[n] = b end
