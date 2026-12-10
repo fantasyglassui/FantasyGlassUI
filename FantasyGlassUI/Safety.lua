@@ -20,6 +20,15 @@ local function Snapshot(root, label)
              profiles = Copy(root.profiles), chars = Copy(root.chars), mainChar = root.mainChar,
              mailRules = Copy(root.mailRules), mailTo = Copy(root.mailTo), altCopy = root.altCopy }
 end
+-- (15.5, idea 13) The first login after an update takes the update's copy and the day's at once, from the same
+-- settings: the day's holds the update's copied tables instead of copying every profile a second time while the
+-- loading screen is up. (Nothing changes a backup's tables in place: a restore copies them out; the saved file
+-- writes each out in full.)
+function ns.SharedSnapshot155(from)
+    if type(from) ~= "table" or type(from.profiles) ~= "table" then return nil end
+    return { when = from.when, version = ns.version, label = nil, profiles = from.profiles, chars = from.chars, mainChar = from.mainChar,
+             mailRules = from.mailRules, mailTo = from.mailTo, altCopy = from.altCopy }
+end
 
 -- 13.5: the update and daily backups also hold the guide, route planner and gold records (every root key
 -- "guides", "guideState", and every planner* and gold* key; never the auction prices, which the next scan rebuilds).
@@ -108,7 +117,7 @@ function ns:TakeBackups(root, today)
     today = today or (ns.Today and ns.Today()) or 0
     if b.dailyDay ~= today and type(root.profiles) == "table" then
         if took[1] == "update" then                            -- (the update's copy, made this login, serves the daily too)
-            b.daily = Snapshot(root, nil)
+            b.daily = ns.SharedSnapshot155(b.update)           -- (15.5) the same settings copy, not a second one, on the loading screen
             b.daily.recordsFrom, b.daily.recordsFromWhen, b.daily.recordsFromLabel = "update", b.update.when, b.update.label
         else
             b.daily = RecordSnapshot(root, nil, "daily")

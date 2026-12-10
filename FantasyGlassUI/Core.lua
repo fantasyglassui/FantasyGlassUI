@@ -3867,6 +3867,9 @@ ns.helpLines = {
     { "/fgui chattabs [questing|raiding|trading]", "make a Loot tab and a Whispers tab, or a preset's tabs" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui extras [word]", "the 15.0 extras in one window by goal, each with when to use it; click one to switch it (\"pick\": only those still off)" },     -- (15.5)
+    { "/fgui wording [word]", "suggest better wording for a translated line; kept on this computer, to copy and post for the translators" },     -- (15.5)
+    { "/fgui dq, /fgui qs, /fgui maker, /fgui profit, /fgui tips", "short names for /fgui dungeonquests, quicksetup, thememaker, profprofit and classtips (also reagents, nodes, presets, enchants)" },     -- (15.5)
     { "/fgui want [less, more, calm, light or back]", "settings by goal: less clutter, more information, a calmer screen, lighter on a slow computer" },
     { "/fgui chartype [main, alt, bank or off]", "this character's kind: each kind shares one profile" },
     { "/fgui importbars [bartender, dominos, elvui or shadowed]", "place your bars and frames where that add-on had them (while it is still loaded)" },
@@ -4412,6 +4415,9 @@ local function LegacySlash(msg, initialized)
                 listed[m.key] = true
                 ns:PrintRaw(format("  %s: %s", m.key, ns.loaded[m.key] and "|cff33ff66on|r" or "|cffff4444off|r"))     -- (feature keys: not for translating)
             end
+        end
+        if ns.ExtrasStatusLines155 then                    -- (15.5) and every 15.0 extra that is switched on (FinishPolish155.lua)
+            for _, line in ipairs(ns.ExtrasStatusLines155()) do ns:PrintRaw(line) end
         end
     elseif msg == "help" or msg:sub(1, 5) == "help " then
         ns:ShowHelp(msg:sub(6))

@@ -134,6 +134,8 @@ function ns.WindowKeysButtons(frame)
     for i, b in ipairs(list) do local t, l = place(b); positions[b] = { t, l, i } end
     table.sort(list, function(a, b)
         local x, y = positions[a], positions[b]
+        local la, lb = rawget(a, "suiNavLast") == true, rawget(b, "suiNavLast") == true      -- (15.5) a window's Close after its lines
+        if la ~= lb then return lb end
         if x[1] ~= y[1] then return x[1] > y[1] end
         if x[2] ~= y[2] then return x[2] < y[2] end
         return x[3] < y[3]

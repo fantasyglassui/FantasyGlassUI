@@ -207,6 +207,7 @@ ProfTrade15.lua
 Briefing.lua
 SelfTest.lua
 SettingsHelp15.lua
+FinishPolish155.lua
 
 NextRuntime.lua
 IntegrationData.lua

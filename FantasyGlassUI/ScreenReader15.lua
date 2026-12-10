@@ -97,7 +97,7 @@ end
 
 -- A window has opened -------------------------------------------------------------------------
 ns.SCREEN_READER_NAMES = { FantasyGlassUIConfig = "Fantasy Glass UI settings", FantasyGlassUIPlanner = "Route planner",
-                           FantasyGlassUIGold = "Ways to make gold" }
+                           FantasyGlassUIGold = "Ways to make gold", FantasyGlassUIQuickSetup = "Welcome to Fantasy Glass UI" }     -- (15.5: the quick setup)
 local function TitleOf(f)
     local title = rawget(f, "titleText")
     if Clean(title) then return title end
@@ -133,7 +133,8 @@ end
 
 -- The add-on's windows that are not made by its list or window makers: hooked once, out of a fight.
 -- The gold window takes the window keys too; the settings and the planner have their own keys.
-ns.SCREEN_READER_WINDOWS = { FantasyGlassUIConfig = "hook", FantasyGlassUIPlanner = "hook", FantasyGlassUIGold = "keys" }
+ns.SCREEN_READER_WINDOWS = { FantasyGlassUIConfig = "hook", FantasyGlassUIPlanner = "hook", FantasyGlassUIGold = "keys",
+                              FantasyGlassUIQuickSetup = "keys" }      -- (15.5) the quick setup's answers reached and said by the keys too
 local hooked = setmetatable({}, { __mode = "k" })
 function ns.ScreenReaderWatch()
     if not (ns.db and ns.db.screenReader) or Fight() then return 0 end

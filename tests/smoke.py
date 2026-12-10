@@ -41666,6 +41666,164 @@ try("15.0: a code from the website's settings builder is read as a profile, the 
     if p.unitFrames ~= nil then error("a switch the code does not name must be left to its default") end
 end)
 -- (15.0) seck tests go above this line
+try("15.5 seca: the 15.0 extras by goal, searchable, with when to use each; picker and status (ideas 4, 5, 6, 14)", function()
+    ns:LoadOptions()
+    local keep = {}
+    for _, e in ipairs(ns.EXTRAS155) do keep[e.key] = ns.db[e.key] end
+    local ok, err = pcall(function()
+        local goals = {}
+        for _, g in ipairs(ns.EXTRA_GOALS155) do goals[g.id] = true end
+        for _, e in ipairs(ns.EXTRAS155) do
+            if type(ns.defaults[e.key]) ~= "boolean" then error("not a switch: " .. e.key) end
+            if not goals[e.goal] then error("no such goal: " .. tostring(e.goal)) end
+            if type(e.why) ~= "string" or #e.why < 10 then error("no reason: " .. e.key) end
+            local row = ns.settingRows[e.key]
+            local desc = type(row) == "table" and row.desc or ns.featureDesc[e.key]
+            if type(desc) ~= "string" or desc == "" then error("no description in the settings (idea 14): " .. e.key) end
+        end
+        local all = ns.ExtrasByGoal155(ns.db, "")
+        local n = 0
+        for _, g in ipairs(all) do n = n + #g.items end
+        if n ~= #ns.EXTRAS155 then error("every extra listed once: " .. n) end
+        local found = ns.ExtrasByGoal155(ns.db, "BATTLEGROUND")
+        local hit = false
+        for _, g in ipairs(found) do for _, it in ipairs(g.items) do if it.key == "bgPanel" then hit = true end end end
+        if not hit then error("searched in any case") end
+        for _, g in ipairs(ns.ExtrasByGoal155(ns.db, "", true)) do
+            for _, it in ipairs(g.items) do if ns.defaults[it.key] ~= false then error("the picker lists only those that come off: " .. it.key) end end
+        end
+        if #ns.ExtrasByGoal155(ns.db, "zzzz no such words") ~= 0 then error("nothing for nonsense") end
+        -- switching one, and /fgui status
+        ns.db.readingRuler = false
+        local v = ns:ExtraToggle155("readingRuler")
+        if v ~= true or ns.db.readingRuler ~= true then error("switched on") end
+        if ns:ExtraToggle155("notAnExtra") ~= nil then error("only extras") end
+        local on = ns.ExtrasOn155(ns.db)
+        local listed = false
+        for _, k in ipairs(on) do if k == "readingRuler" then listed = true end end
+        if not listed then error("an extra on is counted") end
+        local lines = ns.ExtrasStatusLines155(ns.db, 3)
+        if type(lines[1]) ~= "string" or not lines[1]:find(tostring(#on), 1, true) then error("the status count: " .. tostring(lines[1])) end
+        if #lines ~= 1 + math.ceil(#on / 3) then error("the names in rows: " .. #lines) end
+        local w = ns:ShowExtras155("", true)
+        if type(w) ~= "table" or not rawget(w, "suiExtrasBox") then error("the picker window with its search box") end
+        local picked = ns.ExtrasLines155(ns.db, "", true)
+        local why = false
+        for _, l in ipairs(picked) do if l.wrap and l.tone == "dim" then why = true end end
+        if not why then error("the picker shows each reason") end
+        if ns.ExtrasPickDue155({}) ~= true or ns.ExtrasPickDue155({ extrasPickNoted155 = true }) ~= false then error("offered once") end
+        w:Hide()
+    end)
+    for k, v in pairs(keep) do ns.db[k] = v end
+    if not ok then error(err, 0) end
+end)
+try("15.5 seca: look-alike windows folded into tabs, one style, empty picture (ideas 7, 8)", function()
+    local fold, tab = ns.ListFold155("ItemAge15")
+    if not fold or fold.key ~= "FoldBagClear155" or tab.list ~= "ItemAge15" then error("the bag clear-out fold") end
+    if ns.ListFold155("FindItem15") ~= nil then error("a window of its own stays alone") end
+    local seen = {}
+    for _, f in ipairs(ns.LIST_FOLDS155) do
+        for _, t in ipairs(f.tabs) do
+            if seen[t.list] then error("a list in two folds: " .. t.list) end
+            seen[t.list] = true
+            if type(t.open) ~= "function" or type(t.label) ~= "string" then error("a tab: " .. t.list) end
+        end
+    end
+    ns:LoadOptions()
+    local a = ns:ShowSwitchSummary()
+    local b = ns:ShowSettingGoals()
+    if type(a) ~= "table" or a ~= b then error("one window for the settings helpers") end
+    local bar = rawget(b, "suiFoldBar")
+    if type(bar) ~= "table" or #bar ~= 5 then error("five tabs") end
+    local sel = 0
+    for _, t in ipairs(bar) do if rawget(t, "suiSelected") == true then sel = sel + 1; if rawget(t, "suiFoldList") ~= "SettingGoals" then error("the tab shown is lit") end end end
+    if sel ~= 1 then error("one tab lit") end
+    if rawget(b, "suiFoldNow") ~= "SettingGoals" then error("the fold knows its tab") end
+    b:Hide()
+    if not ns.ListLooksEmpty155({ { left = "Nothing yet.", tone = "dim" } }) then error("one dim line is the empty line") end
+    if ns.ListLooksEmpty155({ { left = "x", tone = "dim", click = function() end } }) or ns.ListLooksEmpty155({ { left = "x" } })
+        or ns.ListLooksEmpty155({ { left = "a", tone = "dim" }, { left = "b", tone = "dim" } }) then error("not every list is empty") end
+end)
+try("15.5 seca: shorter command names, did you mean, better wording, the coach card at larger text (ideas 9, 10, 15)", function()
+    if type(ns.toolCommands.extras) ~= "function" or type(ns.toolCommands.wording) ~= "function" then error("the new commands") end
+    for short, long in pairs(ns.COMMAND_ALIASES155) do
+        if type(ns.toolCommands[long]) == "function" and type(ns.toolCommands[short]) ~= "function" then error("no short name: " .. short) end
+    end
+    local cmds = { dungeonquests = function() return "x" end, dq = function() return "mine" end }
+    ns.AddCommandAliases155(cmds, function(w) return w == "qs" end)
+    if cmds.dq() ~= "mine" then error("a name in use is never taken") end
+    if ns.ClosestAnyCommand155("wordng", { wording = true, extras = true }) ~= "wording" then error("did you mean") end
+    if ns.ClosestAnyCommand155("zz", { wording = true }) ~= nil then error("nothing near") end
+    local near = ns.ClosestCommand("extrsa")
+    if near ~= "extras" then error("did you mean, over every command: " .. tostring(near)) end
+    -- wording
+    local seen = { ["Close"] = true, ["Settings by goal"] = true, ["x"] = true }
+    local L = { ["Settings by goal"] = "Einstellungen nach Ziel" }
+    local f = ns.WordingFind155(seen, L, "ziel")
+    if #f ~= 1 or f[1].en ~= "Settings by goal" or f[1].now ~= "Einstellungen nach Ziel" then error("found in your language") end
+    if #ns.WordingFind155(seen, L, "close") ~= 1 or #ns.WordingFind155(seen, L, "") ~= 0 then error("found in English, nothing for no words") end
+    local store = {}
+    if not ns.WordingKeep155(store, "Close", "  Schließen  ") or store.Close ~= "Schließen" then error("kept, trimmed") end
+    if ns.WordingKeep155(store, "Close", "") or store.Close ~= nil then error("empty forgets it") end
+    ns.WordingKeep155(store, "Settings by goal", string.rep("a", 500))
+    if #store["Settings by goal"] ~= ns.WORDING_MAX then error("a long one cut short") end
+    local text, n = ns.WordingText155({ deDE = { ["Close"] = "Schließen" }, frFR = {} })
+    if n ~= 1 or not text:find("[deDE]", 1, true) or not text:find("Close  =>  Schließen", 1, true) then error("the text to post") end
+    -- the coach card: as it was at 100%, larger at 200%
+    local w1, h1, bh1 = ns.CoachCardDims(1, 26)
+    if w1 ~= 340 or h1 ~= 92 or bh1 ~= 20 then error("100%: as it was " .. w1 .. "x" .. h1) end
+    local w2, h2, bh2, bw2 = ns.CoachCardDims(2, 80)
+    if w2 <= 340 or h2 < 27 + 80 + bh2 or bw2.stop ~= 220 then error("200%: wider and taller") end
+    if select(2, ns.CoachCardDims(2, 0 / 0)) < 92 then error("a height it can't read") end
+end)
+try("15.5 seca: light themes: accent headings and fixed colors read on the pale panel (ideas 16, 20)", function()
+    local r, g, b = ns.AccentTextRGB155(0.4, 0.7, 1.0, 0.95, 0.93, 0.88)
+    if ns.ThemeLooksContrast({ r, g, b }, { 0.95, 0.93, 0.88 }) < 4.5 then error("deepened to 4.5:1 on a pale pane") end
+    if b <= r then error("its hue kept") end
+    local dr, dg, db = ns.AccentTextRGB155(0.4, 0.7, 1.0, 0.07, 0.08, 0.1)
+    if dr ~= 0.4 or dg ~= 0.7 or db ~= 1.0 then error("a dark pane: as it is") end
+    local nr = ns.AccentTextRGB155(0 / 0, 0.7, 1.0, 0.95, 0.93, 0.88)
+    if nr == nr then error("a bad value is passed through") end
+    local keepLight = ns.themeLight
+    local ok, err = pcall(function()
+        ns.themeLight = false
+        if ns.ListLineText155("|cff9aa4b4a|r") ~= "|cff9aa4b4a|r" then error("a dark theme: unchanged") end
+        ns.themeLight = true
+        local out = ns.ListLineText155("|cff9aa4b4grey|r and |cff123456own|r")
+        if out:find("|cff9aa4b4", 1, true) then error("the fixed grey swapped: " .. out) end
+        if not out:find("|cff123456own", 1, true) then error("a color of its own kept") end
+        if ns.ListLineText155(nil) ~= nil or ns.ListLineText155("plain") ~= "plain" then error("plain text as it is") end
+        local ar, ag, ab = ns:Role("@accentText")
+        if type(ar) ~= "number" or type(ag) ~= "number" or type(ab) ~= "number" then error("the role") end
+    end)
+    ns.themeLight = keepLight
+    if not ok then error(err, 0) end
+end)
+try("15.5 seca: the tidy-up shrinks history of windows not opened in 30 days; the update backup shared (ideas 12, 13)", function()
+    local root = {}
+    ns.ListUsed155(root, "SellWell", 20260101)
+    if root.toolUsedSince155 ~= 20260101 or root.toolUsed155.SellWell ~= 20260101 then error("the day noted") end
+    root.auctionHistory = { ["Realm|Horde"] = {} }
+    for i = 1, 130 do root.auctionHistory["Realm|Horde"][i] = { k = "s", item = "x", money = i, at = i } end
+    root.plannerTrail = { ["A - R"] = { [20260101] = { { 1, 0.5, 0.5, 1, 0 } } } }
+    if #ns.DataUnusedFind155(root, 20260115) ~= 0 then error("not counted before 30 days of noting") end
+    local finds = ns.DataUnusedFind155(root, 20260301)
+    if #finds ~= 2 then error("both offered: " .. #finds) end
+    ns.ListUsed155(root, "PlanReplay", 20260220)
+    finds = ns.DataUnusedFind155(root, 20260301)
+    if #finds ~= 1 or finds[1].key ~= "auctionHistory" then error("a window opened lately keeps its history") end
+    finds.previewRoot = root
+    local n = ns.DataTidyRemove(root, finds, 1e9, 20260301)
+    local list = root.auctionHistory["Realm|Horde"]
+    if n ~= 30 or #list ~= 100 or list[1].money ~= 31 then error("the newest 100 kept: " .. tostring(n) .. " " .. #list) end
+    if root.plannerTrail == nil then error("the other left alone") end
+    local all = ns.DataTidyFind(root, 1e9, 20260301, "Me - R", {})
+    if type(all) ~= "table" then error("the tidy-up still finds") end
+    local from = { when = 5, profiles = { Default = { a = 1 } }, chars = {}, mailRules = {} }
+    local d = ns.SharedSnapshot155(from)
+    if d.profiles ~= from.profiles or d.when ~= 5 or d.label ~= nil then error("the day's backup shares the update's copy") end
+    if ns.SharedSnapshot155(nil) ~= nil then error("nothing from nothing") end
+end)
 -- (15.5) seca tests go above this line
 -- (15.5) secb tests go above this line
 -- (15.5) secc tests go above this line

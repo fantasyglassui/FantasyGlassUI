@@ -144,7 +144,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui read` | Read aloud the tooltip under the mouse, the quest you are reading, or the last whisper |
 | `/fgui keys left \| numpad \| back` | Keys for one hand (round W, A, S and D, or the number pad); `back` puts your keys as they were |
 | `/fgui contrast` | The high-contrast theme of the family you use |
-| `/fgui status` | List every feature and whether it loaded |
+| `/fgui status` | List every feature and whether it loaded, and every 15.0 extra that is switched on |
 | `/fgui reset` | Reset the current profile to defaults |
 | `/ql` | Open the quest log |
 | `/storage` | Open the storage viewer (bags, bank and guild bank of any character) |
@@ -154,6 +154,9 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui streamer` | Streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo) |
 | `/fgui windowtheme bags <theme>` | The bag window (or `quests`: the quest log) in another theme of your family; `off`: your theme again |
 | `/fgui bubblemute <name>`, `/fgui heard` | Hide one player's chat bubbles (chat stays); the last 20 lines said nearby |
+| `/fgui extras [word]`, `/fgui extras pick` | The 15.0 extras in one window by goal, searchable, each with when to use it; click one to switch it. `pick`: only those that come switched off, each with a reason |
+| `/fgui wording [word]` | Suggest better wording for a translated line; kept on this computer, to copy and post for the translators |
+| `/fgui dq`, `/fgui qs`, `/fgui maker`, `/fgui profit`, `/fgui tips` | Short names for `/fgui dungeonquests`, `quicksetup`, `thememaker`, `profprofit` and `classtips` (also `reagents`, `nodes`, `presets`, `enchants`) |
 | `/fgui want [less \| more \| calm \| light \| back]` | Settings by goal: less clutter, more information, a calmer screen or lighter on a slow computer, one click each; `back` puts them as they were |
 | `/fgui chartype [main \| alt \| bank \| off]` | This character's kind: every alt shares one profile, every bank character another (fight panels off, bag, mail and auction helpers on) |
 | `/fgui importbars [bartender \| dominos \| elvui \| shadowed]` | Place your bars and frames where that add-on had them, while it is still loaded; then switch it off and `/reload` |
