@@ -39068,6 +39068,7 @@ try("14.5: pull and break timers, the run's timeline, the wipe review, battlegro
         if not ns.IsPullCountdown(2) or ns.IsPullCountdown(0) or ns.IsPullCountdown(hidden) then error("a pull countdown") end
         env.Enum = realEnum
         if ns.PullSeconds(9.2) ~= 10 or ns.PullSeconds(0) ~= nil or ns.PullSeconds(hidden) ~= nil then error("pull seconds") end
+        ns:ClearTimers()   -- (15.5) from none running: an earlier test that stops midway can leave six, the most there may be
         local t = ns:StartTimer(10, "Pull", true)
         if not t or t.quiet ~= true or not ns:StopTimer(t) then error("a quiet pull timer, and stopped") end
         -- 176
