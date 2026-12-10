@@ -228,6 +228,11 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui cdgroup <ability> <group>` | Put a tracked cooldown in a group: defensive, offensive or utility (no group: guessed from its description) |
 | `/fgui fights` | Your last ten fights: your damage and healing by ability, and your interrupts landed and missed |
 | `/fgui classtips [class]` | Short tips for your class at your level, written for this game (a class name: that class) |
+| `/fgui death export` | The death recap as plain text, to copy and paste to your group yourself |
+| `/fgui dummy [seconds]` | Time a dummy run (60 seconds if none): a bell when to stop, then your damage a second over that time (`list`: past runs; `stop`; `clear`) |
+| `/fgui castwatch [spell = note]` | Enemy spells worth interrupting, with your note, for Cast watch (alone: the list; `remove <spell>` takes one off) |
+| `/fgui talentplan [level note]` | Your own talent notes per level, said in chat as you reach that level (alone: the plan; the level alone takes it off; `clear`) |
+| `/fgui classguide [class]` | A page for your class written for WoW: Forever: what it does, its main abilities, class quests on your way and tips |
 | `/fgui wipe` | What went wrong in the last wipe, from what your own frames saw: who fell first and when, many at once, who was still standing, what killed you |
 | `/fgui kicks <name> <name> ...` | The order your group takes turns interrupting (empty: everyone, A to Z) |
 | `/fgui testgroup` | Group practice: made-up group mates, to see group cooldowns, the interrupt rotation and buff coverage alone |
