@@ -28,14 +28,14 @@ ns.PLANNER_WINDOW_GROUPS = GROUPS
 -- What each group holds, top to bottom (the fields of the window's T).
 local ORDER = {
     group = { "groupButton", "soloElitesBox", "classQuestsBox", "dungeonsBox", "dungeonFinderButton", "avoidPvPBox", "groupsButton" },
-    stops = { "flightsBox", "flightListButton", "trainerBox", "holdBox", "vendorBox", "suppliesBox", "professionBox", "craftBox", "mountBox", "mailBox", "hearthButton" },
-    explore = { "exploreBox", "gatherBox", "grindButton", "zonesButton", "leadsButton" },
+    stops = { "flightsBox", "flightListButton", "legButton", "trainerBox", "holdBox", "vendorBox", "suppliesBox", "professionBox", "craftBox", "mountBox", "ridingSaveButton", "mailBox", "hearthButton" },
+    explore = { "exploreBox", "gatherBox", "grindButton", "zonesButton", "leadsButton", "leftButton", "itemsButton" },
     rewards = { "pickBox", "rewardsBox", "logAdviceBox", "cleanupButton", "minXPButton", "innBox", "restedPageButton", "todayButton", "restedBox", "dryBox", "reputationButton", "skippedButton" },
-    time = { "fromLogButton", "keepRouteBox", "planAheadButton", "playTimeButton", "breaksBox", "breakButton", "styleButton", "speedSlider", "safetySlider", "classSafetyButton", "dangerBox", "storySlider", "zoneGoalButton", "deathsBox", "forecastButton", "weekButton", "replayButton" },
+    time = { "fromLogButton", "keepRouteBox", "planAheadButton", "playTimeButton", "breaksBox", "breakButton", "styleButton", "speedSlider", "safetySlider", "classSafetyButton", "dangerBox", "carefulBox", "storySlider", "challengeButton", "zoneGoalButton", "deathsBox", "forecastButton", "weekButton", "replayButton", "diaryButton", "capButton" },
     map = { "mapLineBox", "mapHubsBox", "tomTomBox" },
     records = { "raceBox", "leftOffBox", "whyBox", "learnBox", "shareTimesButton" },
     speak = { "speakBox" },
-    together = { "findGroupBox", "findGroupChannel", "duoAskBox", "duoButton", "sharePlanButton" },
+    together = { "findGroupBox", "findGroupChannel", "duoAskBox", "duoButton", "sharePlanButton", "routeTextButton", "otherFactionButton" },
 }
 
 ------------------------------------------------------------------------------------------
@@ -438,6 +438,52 @@ local function RecordsSection(K, G, Replan, T)
     return Refresh
 end
 
+-- (15.5) Levelling and the route (Planner155Route.lua, Planner155Goals.lua): pages, quest levels and careful mode.
+local function Levelling155Section(K, G, Replan, T)
+    local function Page(field, sec, label, desc, fn)
+        T[field] = K.ButtonRow(G, sec, label, desc, function() if ns[fn] then ns[fn](ns) end end)
+    end
+    Page("legButton", "stops", "Next leg: fly or walk", "Walking against flying (or a boat, or the hearthstone) to the next place on your route, and what the flight costs.", "PlannerLegPage")
+    Page("ridingSaveButton", "stops", "Saving for riding", "What riding and a mount cost at level 40, and what to put aside each level until then.", "PlannerRidingPage")
+    Page("leftButton", "explore", "What's left here", "Every quest of this zone you have not done, and why the route leaves it out. Quests that start a chain come first.", "PlannerLeftPage")
+    Page("itemsButton", "explore", "Quest items", "The items your quests still ask for, the monsters that drop them, and about how many kills.", "PlannerItemsPage")
+    Page("diaryButton", "time", "Levelling diary", "Each day you played: time, levels, quests, deaths, the best zone and your own notes.", "PlannerDiaryPage")
+    Page("capButton", "time", "Level 60 checklist", "What to do the day you reach the top level, each ticked when done.", "PlannerCapPage")
+    Page("routeTextButton", "together", "Copy the route as text", "The route's next steps as plain text, to paste where you like.", "PlannerRouteTextShow")
+    Page("otherFactionButton", "together", "The other faction", "For a second character on the other side: the zones of its built-in guides, level by level, and what carries over.", "PlannerOtherPage")
+    -- Quest levels: the level window moved down (safer) or up (faster)
+    local choices = ns.PLANNER_CHALLENGE_CHOICES or { 0 }
+    local words = ns.PLANNER_CHALLENGE_WORDS or {}
+    local function At()
+        local now = ns.PlannerChallenge and ns.PlannerChallenge() or 0
+        for i, v in ipairs(choices) do if v == now then return i end end
+        return 1
+    end
+    local function Draw(b)
+        local v = choices[At()] or 0
+        b.text:SetText(string.format(ns:Tr("Quest levels: %s"), ns:Tr(words[v] or "As planned")))
+    end
+    local challenge = K.ButtonRow(G, "time", "Quest levels: %s", "Safer plans more quests at or below your level; Faster plans higher quests and moves on to higher zones sooner.", function(b, button)
+        local at = At()
+        at = (button == "RightButton") and ((at - 2) % #choices + 1) or (at % #choices + 1)
+        if ns.PlannerSetChallenge then ns.PlannerSetChallenge(choices[at]) end
+        Draw(b)
+    end, true)
+    challenge.row.tipTitle = "Quest levels"
+    T.challengeButton = challenge
+    -- Careful mode: off as it comes (its own test: true only when switched on)
+    local careful = K.SwitchRow(G, "time", "plannerCareful", "Careful mode", "Before you pull: a warning in the middle of the screen when you target an elite, a monster three or more levels above you, or anything while your health is low. Switching it on raises the Safety slider.",
+        function() return ns.db.plannerCareful == true end, function(v)
+        if ns.PlannerCarefulSet then ns.PlannerCarefulSet(v) else ns.db.plannerCareful = v end
+        if T.Refresh then T.Refresh() end
+    end)
+    T.carefulBox = careful
+    return function()
+        Draw(challenge)
+        careful:SetChecked(ns.db.plannerCareful == true)
+    end
+end
+
 -- Batch 5: find a group, plan with a friend, and the plan code.
 local function TogetherSection(K, G, Replan, T)
     local find = K.SwitchRow(G, "together", "plannerFindGroup", "Find a group button", "A group quest on the panel gets a button that writes a line asking for a group. It only fills your chat box: you send it.",
@@ -497,7 +543,7 @@ function ns.BuildPlannerSwitches(page)
     -- Changing a setting plans again, while you follow the plan (PlannerReplan says no otherwise).
     local function Replan() if ns.PlannerReplan then ns:PlannerReplan("settings") end end
     local refreshes = {}
-    for _, section in ipairs({ GroupSection, SwitchesSection, PaceSection, MapSection, RecordsSection, TogetherSection, LevellingSection }) do
+    for _, section in ipairs({ GroupSection, SwitchesSection, PaceSection, MapSection, RecordsSection, TogetherSection, LevellingSection, Levelling155Section }) do
         local refresh = section(K, G, Replan, T)
         if type(refresh) == "function" then refreshes[#refreshes + 1] = refresh end
     end

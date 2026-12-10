@@ -466,6 +466,7 @@ read_globals = {
     "TargetFrame",
     "TaxiNodeGetType",
     "TaxiNodeName",
+    "TaxiNodeCost",                        -- (15.5) the next leg: what a flight costs
     "ToggleAllBags",
     "ToggleChatColorNamesByClassGroup",
     "ToggleGameMenu",

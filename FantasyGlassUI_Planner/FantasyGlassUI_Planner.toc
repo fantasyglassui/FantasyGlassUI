@@ -42,3 +42,5 @@ Planner15Dungeons.lua
 Planner15LvLog.lua
 Planner15LvPace.lua
 Planner15LvWorld.lua
+Planner155Route.lua
+Planner155Goals.lua

@@ -260,6 +260,8 @@ ns.defaults = {
     plannerCraft     = true,        -- (14.5) a step in town to craft a recipe that still gives skill, when you carry what it takes
     plannerDanger    = true,        -- (14.5) elites, strong monsters, deaths and contested zones on the route are marked on the panel
     plannerMinXP     = 0,           -- (15.0) side quests under this share of a level (percent) are left out of the route; 0 is off
+    plannerChallenge = 0,           -- (15.5) quest levels: -2 and -1 plan lower (safer), 1 and 2 higher (faster); 0 is as before
+    plannerCareful   = false,       -- (15.5) careful mode: a warning when you target an elite, a much stronger monster, or with low health
     plannerMail      = true,        -- a stop at a mailbox when mail is waiting and it is close
     plannerExplore   = true,        -- unexplored spots close to the route
     plannerGather    = true,        -- herbs and ore you have gathered before, close to the route (and a note to skin kills)
@@ -3798,6 +3800,16 @@ ns.helpLines = {
     { "/fgui guide leads", "quests here that lead into the zone your route goes to next" },
     { "/fgui guide hearth", "where to set your hearthstone for tomorrow's route" },
     { "/fgui guide checkpoint [back|clear]", "save the point you are at on the route, and go back to it after a detour" },
+    { "/fgui guide rebuild", "plan the route again from where you are (after a hearthstone, a portal or a detour)" },      -- (15.5)
+    { "/fgui guide left", "every quest left in this zone, and why the route leaves it out; chain starters first" },
+    { "/fgui guide chain [quest]", "a quest's chain: the quests before and after it, and what it opens" },
+    { "/fgui guide leg", "the next leg of the route: walking against flying, with the flight's cost" },
+    { "/fgui guide text", "the route's next steps as plain text to copy" },
+    { "/fgui guide items", "the items your quests still ask for, who drops them, and about how many kills" },
+    { "/fgui guide riding", "what to put aside each level so riding is paid for at level 40" },
+    { "/fgui guide diary [note <words>]", "your levelling diary, a line for each day; note adds your own line" },
+    { "/fgui guide otherfaction", "for a character on the other faction: its guides' zones, and what carries over" },
+    { "/fgui guide cap", "the level 60 checklist: talents, riding, professions, reputations, gear and gold" },
     { "/fgui guide gold", "ways to make gold: ideas for this character, each with Go, which plans the trip (or its own minimap button, or Ctrl-click the options button)" },
     { "Groups and raids" },
     { "/fgui ready", "who in your group is missing food, a flask or a class buff" },

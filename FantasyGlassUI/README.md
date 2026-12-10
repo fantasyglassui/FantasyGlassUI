@@ -136,6 +136,16 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui guide leads` | Quests here that lead into the zone your route goes to next |
 | `/fgui guide hearth` | Where to set your hearthstone for tomorrow's route |
 | `/fgui guide checkpoint [back\|clear]` | Save the point you are at on the route, and go back to it after a detour |
+| `/fgui guide rebuild` | Plan the route again from where you are (after a hearthstone, a portal or a detour) |
+| `/fgui guide left` | What's left in this zone: every quest you have not done, and why the route leaves it out; quests that start a chain first |
+| `/fgui guide chain [quest]` | A quest's chain: the quests before and after it, and what it opens (alone: the step you are on) |
+| `/fgui guide leg` | The next leg of the route: walking against flying, with what the flight costs |
+| `/fgui guide text` | The route's next steps as plain text to copy |
+| `/fgui guide items` | The items your quests still ask for, who drops them, and about how many kills |
+| `/fgui guide riding` | Saving for riding: what to put aside each level until level 40 |
+| `/fgui guide diary [note <words>]` | Your levelling diary, a line for each day played; `note` adds your own line to today |
+| `/fgui guide otherfaction` | For a second character on the other faction: its guides' zones level by level, and what carries over |
+| `/fgui guide cap` | The level 60 checklist: talents, riding, professions, reputations to start, gear and gold |
 | `/fgui guide gold` | Ways to make gold: ideas for this character, each with Go, which plans the trip (or Ctrl-click the minimap button) |
 | `/fgui strings` | Every label shown so far, laid out for translating (see Translating) |
 | `/fgui tree` | How the window under your mouse is built, as copyable text (`/fgui tree FrameName` by name, `/fgui tree target` for your target's nameplate) |

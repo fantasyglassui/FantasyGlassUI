@@ -41667,6 +41667,108 @@ try("15.0: a code from the website's settings builder is read as a profile, the 
 end)
 -- (15.0) seck tests go above this line
 -- (15.5) seca tests go above this line
+try("15.5 secb: levelling and the route (rebuild, quest levels, what's left, chains, next leg, together, route text, items, riding, diary, careful, other faction, cap)", function()
+    if not ns:LoadPlanner(true) then error("the planner's folder loads") end
+    local saved = { challenge = rawget(ns.db, "plannerChallenge"), careful = rawget(ns.db, "plannerCareful"), rec = ns.PlannerCharRecord, mapName = ns.PlannerMapName }
+    local ok, err = pcall(function()
+        -- 21: a jump is another continent, or far in a few seconds; a look in a dungeon never is
+        if not ns.PlannerJumped({ c = 1, x = 0, y = 0, t = 10 }, { c = 2, x = 0, y = 0, t = 13 }) then error("another continent") end
+        if not ns.PlannerJumped({ c = 1, x = 0, y = 0, t = 10 }, { c = 1, x = 900, y = 0, t = 13 }) then error("far at once") end
+        if ns.PlannerJumped({ c = 1, x = 0, y = 0, t = 10 }, { c = 1, x = 30, y = 0, t = 13 }) or ns.PlannerJumped({ c = nil }, { c = 1, x = 0, y = 0, t = 1 })
+            or ns.PlannerJumped({ c = 1, x = 0, y = 0, t = 0 }, { c = 1, x = 900, y = 0, t = 600 }) then error("a run, a dungeon or a long gap is no jump") end
+        -- 22: quest levels move the window
+        local lo, hi = ns.PlannerChallengeWindow(16, 22, -2)
+        if lo ~= 14 or hi ~= 20 then error("safer") end
+        ns.db.plannerChallenge = 7
+        if ns.PlannerChallenge() ~= 2 then error("held to 2") end
+        ns.db.plannerChallenge = nil
+        if ns.PlannerChallenge() ~= 0 or ns.defaults.plannerChallenge ~= 0 then error("0 as it comes") end
+        -- 26, 27: why a quest is left out
+        local base = { level = 20, lo = 16, hi = 22, group = "solo", avoidPvP = true, xpMax = 10000, minXP = 4 }
+        local function R(q, extra) local s2 = {}; for k, v in pairs(base) do s2[k] = v end; for k, v in pairs(extra or {}) do s2[k] = v end; return ns.PlannerLeftReason(q, s2) end
+        if R({ doable = true, level = 20 }, { onRoute = true }) ~= "route" or R({ doable = true, level = 20 }, { skipped = true }) ~= "skipped" then error("route, skipped") end
+        local r, n = R({ doable = true, level = 25, minLevel = 22 })
+        if r ~= "opens" or n ~= 22 then error("opens later: " .. tostring(r)) end
+        if R({ doable = true, level = 25 }) ~= "hard" or R({ doable = true, level = 12 }) ~= "low" or R({ doable = true, level = 20, elite = true }) ~= "group" then error("hard, low, group") end
+        if R({ doable = true, level = 20, xp = 100 }) ~= "small" or R({ doable = true, level = 20, xp = 2000 }) ~= "far" then error("small, far") end
+        if R({ doable = false, level = 20 }) ~= "needs" or R({ doable = false, level = 20 }, { preDone = true }) ~= "closed" then error("needs, closed") end
+        if not ns.PlannerLeftReasonText("opens", 22):find("22", 1, true) then error("the reason's words") end
+        local recs = { [1] = { id = 1, nextQuest = 2 }, [2] = { id = 2, pre = { 1 }, nextQuest = 3 }, [3] = { id = 3, pre = { 2 } }, [9] = { id = 9 } }
+        local function Get(id) return recs[id] end
+        if ns.PlannerChainLength(1, Get) ~= 3 or ns.PlannerChainLength(9, Get) ~= 1 then error("chain length") end
+        -- 28: the chain around a quest
+        local c = ns.PlannerChainAround(2, Get)
+        if #c.before ~= 1 or c.before[1] ~= 1 or #c.after ~= 1 or c.after[1] ~= 3 then error("chain around") end
+        if ns.PlannerChainFind("42") ~= 42 or ns.PlannerChainFind("wolf", { { id = 5, name = "Wolves of the Hills" } }) ~= 5 or ns.PlannerChainFind("", nil, { quest = 7 }) ~= 7 then error("chain find") end
+        if #ns.PlannerChainLines({ list = { { id = 1, name = "A" }, { id = 2, name = "B", here = true } }, opens = { { name = "C" } } }) ~= 4 then error("chain lines") end
+        -- 34: the next leg
+        local leg = ns.PlannerLegCompare(600, 200, { { kind = "run", node = 4, seconds = 30 }, { kind = "fly", node = 9, seconds = 120 }, { kind = "run", seconds = 50 } })
+        if not (leg.fly and leg.fly.from == 4 and leg.fly.to == 9 and leg.saves == 400) then error("the leg compared") end
+        local rec = {}
+        ns.PlannerCharRecord = function() return rec end
+        rec.flightCost155 = { ["4-9"] = 120 }
+        if ns.PlannerFlightCost(4, 9) ~= 120 or ns.PlannerFlightCost(9, 4) ~= nil then error("flight cost") end
+        if #ns.PlannerLegLines({ walk = 600, best = 200, fly = { from = 4, to = 9 }, cost = 120, saves = 400, text = "x", at = 3 }) < 4 then error("leg lines") end
+        -- 35: together
+        local line = ns.PlannerTogetherLine({ Ann = { [11] = { { done = 1, need = 5 } } }, Bo = { [11] = { { done = 5, need = 5 } } } }, { 10, 11 }, function(q) return "Q" .. q end)
+        if not (line and line:find("Ann", 1, true) and line:find("Q11", 1, true) and not line:find("Bo", 1, true)) then error("together: " .. tostring(line)) end
+        if ns.PlannerTogetherLine({ Bo = { [11] = { { done = 5, need = 5 } } } }, { 11 }) ~= nil then error("done already: quiet") end
+        -- 38: the route as text
+        local text = ns.PlannerRouteText({ { kind = "accept", map = 1, x = 40.4, y = 50.6 }, { kind = "note" }, { kind = "turnin" } }, 1, 20,
+            function() return "Zone" end, function(s) return s.kind ~= "note" and s.kind or nil end)
+        if not (text:find("1. accept (Zone 40, 50)", 1, true) and text:find("2. turnin", 1, true)) then error("route text: " .. text) end
+        -- 30: quest items
+        local k, rate, measured = ns.PlannerDropKills(4, 12, 4)
+        if k ~= 12 or not measured or math.abs(rate - 1 / 3) > 0.01 then error("drop kills measured") end
+        k, rate, measured = ns.PlannerDropKills(3, 2, 1)
+        if k ~= 6 or measured then error("drop kills guessed") end
+        if ns.PlannerDropItemName("Gnoll Paw: 3/8") ~= "Gnoll Paw" or ns.PlannerDropItemName("3/8 Gnoll Paw") ~= "Gnoll Paw" then error("item name") end
+        local dr = ns.PlannerDropDroppers({ { kind = "monster", name = "Gnoll Paw" }, { kind = "item", name = "Gnoll Paw", spawns = { { map = 1, x = 1, y = 1, name = "Gnoll" }, { map = 1, x = 2, y = 2, name = "Gnoll" }, { map = 1, x = 3, y = 3, name = "Brute" } } } }, "Gnoll Paw")
+        if #dr ~= 2 or #dr[1].spots ~= 2 then error("droppers") end
+        -- 33: riding savings
+        local p = ns.PlannerRidingSavings(30, 200000, 1200000, 40)
+        if p.short ~= 1000000 or p.levels ~= 10 or p.perLevel ~= 100000 or p.steps[#p.steps].level ~= 40 or p.steps[#p.steps].have ~= 1200000 then error("riding savings") end
+        if ns.PlannerRidingSavings(42, 2000000, 1200000, 40).short ~= 0 then error("affordable") end
+        -- 36: the diary
+        local days = {}
+        ns.PlannerDaysAdd(days, 20261209, 12, 3600, 30000, 1)
+        ns.PlannerDaysMoment(days, 20261209, "quest"); ns.PlannerDaysMoment(days, 20261209, "quest"); ns.PlannerDaysMoment(days, 20261209, "death")
+        ns.PlannerDaysMoment(days, 20261209, "level", 21, 12)
+        ns.PlannerDaysAdd(days, 20261201, 40, 600, 100, 0)
+        local entries = ns.PlannerDiaryDays(days, 14)
+        if #entries ~= 2 or entries[1].day ~= 20261209 or entries[1].q ~= 2 or entries[1].d ~= 1 or entries[1].best.map ~= 12 then error("diary days") end
+        if ns.PlannerDiaryDate(20261209) ~= "2026-12-09" then error("diary date") end
+        local dt = ns.PlannerDiaryText(entries, function() return "Zone" end)
+        if not (dt:find("2026-12-09", 1, true) and dt:find("Level 21 in Zone", 1, true)) then error("diary text: " .. dt) end
+        -- 37: careful mode
+        if not ns.PlannerCarefulText({ attackable = true, class = "elite", level = 22 }, 20):find("22", 1, true) then error("elite") end
+        if not ns.PlannerCarefulText({ attackable = true, level = 24 }, 20) or ns.PlannerCarefulText({ attackable = true, level = 21 }, 20) ~= nil then error("above you") end
+        if not ns.PlannerCarefulText({ attackable = true, level = -1 }, 20) or ns.PlannerCarefulText({ attackable = false, level = -1 }, 20) ~= nil
+            or ns.PlannerCarefulText({ attackable = true, dead = true, class = "elite" }, 20) ~= nil then error("skull, friendly, dead") end
+        if not ns.PlannerCarefulText({ attackable = true, level = 20, health = 0.3 }, 20) then error("low health") end
+        if ns.defaults.plannerCareful ~= false then error("careful mode off as it comes") end
+        ns.db.plannerCareful = false
+        if ns.PlannerCarefulCheck() ~= nil then error("off: no warning") end
+        -- 39: the other faction's road
+        local zones = ns.PlannerGuideZones({ { map = 1 }, { map = 1 }, { map = 1 }, { map = 1 }, { kind = "level", level = 5 }, { map = 9 }, { map = 2 }, { map = 2 }, { map = 2 }, { map = 2 }, { kind = "level", level = 9 }, { map = 2 } },
+            function(s) return s.map end, 1)
+        if #zones ~= 2 or zones[1].zone ~= 1 or zones[1].to ~= 1 or zones[2].from ~= 5 or zones[2].to ~= 9 then error("guide zones") end
+        -- 40: the checklist
+        local list = ns.PlannerCapList({ talents = 0, riding = true, profs = { { name = "Mining", rank = 300, maxRank = 300 }, { name = "Herbalism", rank = 120, maxRank = 150 } }, goals = { [529] = 6 }, logged = 3 })
+        local by = {}
+        for _, e in ipairs(list) do by[e.key] = e end
+        if not (by.talents.done and by.riding.done and by["prof:Mining"].done and not by["prof:Herbalism"].done and by["rep:529"].done and not by["rep:576"].done and by.log.done) then error("the checklist") end
+        -- the pages open
+        ns.PlannerMapName = function(m) return "Map" .. tostring(m) end
+        for _, w in ipairs({ "left", "leg", "items", "riding", "diary", "otherfaction", "cap" }) do
+            if not ns:GuideCommand(w) then error("/fgui guide " .. w) end
+        end
+    end)
+    ns.db.plannerChallenge, ns.db.plannerCareful = saved.challenge, saved.careful
+    ns.PlannerCharRecord, ns.PlannerMapName = saved.rec, saved.mapName
+    if ns.HideLists then pcall(ns.HideLists, ns) end
+    if not ok then error(err, 0) end
+end)
 -- (15.5) secb tests go above this line
 -- (15.5) secc tests go above this line
 -- (15.5) secd tests go above this line

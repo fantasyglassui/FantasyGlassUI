@@ -122,6 +122,26 @@ local function Here()
     return Num(map), Num(x), Num(y)
 end
 
+-- (15.5) The levelling diary's moments, on the same day record: q = quests handed in, d = deaths, m = the levels
+-- reached ({ { level, map } }, at most ns.PLANNER_DAYS_MOMENTS), notes = your own lines (/fgui guide diary note ...).
+-- Pure on `days` (the tests). kind: "quest", "death" or "level" (with the level reached and the map).
+ns.PLANNER_DAYS_MOMENTS = 10
+function ns.PlannerDaysMoment(days, day, kind, level, map)
+    if type(days) ~= "table" or type(day) ~= "number" then return false end
+    local d = days[day]
+    if type(d) ~= "table" then d = { s = 0, xp = 0, lv = 0, z = {} }; days[day] = d end
+    if kind == "quest" then d.q = (tonumber(d.q) or 0) + 1
+    elseif kind == "death" then d.d = (tonumber(d.d) or 0) + 1
+    elseif kind == "level" and tonumber(level) then
+        if type(d.m) ~= "table" then d.m = {} end
+        if #d.m >= ns.PLANNER_DAYS_MOMENTS then return false end
+        d.m[#d.m + 1] = { tonumber(level), tonumber(map) }
+    else return false end
+    return true
+end
+-- Today's record (made when `create`), for the diary's own notes.
+function ns.PlannerDaysDay(day, create) return Day(day or ns.Today(), create) end
+
 local last                                -- the last experience reading
 local function XPChanged()
     local now = Reading()
@@ -182,9 +202,24 @@ function ns.PlannerDaysReset() last, trailWait = nil, 0 end
 
 do
     local ev = CreateFrame("Frame")
-    for _, e in ipairs({ "PLAYER_XP_UPDATE", "PLAYER_LEVEL_UP", "PLAYER_ENTERING_WORLD" }) do pcall(ev.RegisterEvent, ev, e) end
-    ev:SetScript("OnEvent", ns:Guard("Planner days", function(_, event)
+    for _, e in ipairs({ "PLAYER_XP_UPDATE", "PLAYER_LEVEL_UP", "PLAYER_ENTERING_WORLD", "QUEST_TURNED_IN", "PLAYER_DEAD" }) do pcall(ev.RegisterEvent, ev, e) end   -- (15.5: the last two, the diary)
+    ev:SetScript("OnEvent", ns:Guard("Planner days", function(_, event, a)
         if event == "PLAYER_ENTERING_WORLD" then last = Reading(); return end
+        if event == "QUEST_TURNED_IN" or event == "PLAYER_DEAD" then                  -- (15.5) the diary's counts
+            local book = Book("plannerDays", true)
+            if book then
+                if type(book[ns.Today()]) ~= "table" then Day(ns.Today(), true) end
+                ns.PlannerDaysMoment(book, ns.Today(), event == "PLAYER_DEAD" and "death" or "quest")
+            end
+            if event == "PLAYER_DEAD" then return end
+        end
+        if event == "PLAYER_LEVEL_UP" and Num(a) then                                  -- (15.5) the level reached, and where
+            local book = Book("plannerDays", true)
+            if book then
+                if type(book[ns.Today()]) ~= "table" then Day(ns.Today(), true) end
+                ns.PlannerDaysMoment(book, ns.Today(), "level", a, (Here()))
+            end
+        end
         XPChanged()
     end))
     local before
