@@ -1052,7 +1052,6 @@ local NEEDS = {
     plateThreatClear = "nameplates",     -- (15.0)
     minimapGemsRow = "starcutMinimap", trackerZones = "questTracker", trackerCompact = "questTracker", bubbleTyping = "ufParty",     -- (14.5)
     shareRoute = "questGuide", followLeaderRoute = "questGuide",     -- (15.0)
-    bgScore = "bgPanel",     -- (15.5)
     minimapZoneLevels = "minimap",   -- (14.5)
     bagSecMats = "bagWindow", bagSecConsumables = "bagWindow", bagSecRecipes = "bagWindow",
     bagBindMarks = "bagWindow", bagSoulboundMark = "bagWindow", bagPlacePerChar = "bagWindow",      -- (14.5)
