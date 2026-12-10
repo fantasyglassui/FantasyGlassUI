@@ -393,6 +393,19 @@ function ns.SellPlanSell(p)
     if n > 0 then ns:Print(n == 1 and "Requested sale of %d stack (estimated %s)." or "Requested sale of %d stacks (estimated %s).", n, ns:Coins(total)) end
     return n, total
 end
+-- (15.5, idea 84) Sell just this one, at the player's own right-click on its line: the same checks as above.
+function ns.SellPlanSellOne(p, row)
+    p = p or plan
+    if type(p) ~= "table" or type(row) ~= "table" then return false end
+    local n = ns.SellPlanSell({ rows = { row }, picked = { [row] = true } })
+    if n ~= 1 then
+        if not InCombatLockdown() and MerchantOpen() then ns:Print("That item has moved or is kept: nothing sold.") end
+        return false
+    end
+    p.sold = p.sold or {}
+    p.sold[row], p.picked[row] = true, nil
+    return true
+end
 -- The plan's list lines (for the window and the tests).
 function ns.SellPlanLines(p)
     p = p or plan
@@ -400,18 +413,25 @@ function ns.SellPlanLines(p)
     if type(p) ~= "table" then return lines end
     local heads = { sell = "To sell", maybe = "Could sell (tick to add)", kept = "Kept" }
     local last, n, total = nil, 0, 0
+    local atVendor = MerchantOpen()
     for _, row in ipairs(p.rows) do
         if row.state ~= last then
             last = row.state
             lines[#lines + 1] = { left = ns:Tr(heads[row.state]), color = { 1, 0.82, 0.3 } }
         end
         local on = p.picked[row] == true
+        local sold = type(p.sold) == "table" and p.sold[row]
         if on then n, total = n + 1, total + row.value end
         local mark = (row.state == "kept" and not on) and "     " or ((on and CHECK_ON or CHECK_OFF) .. " ")
         lines[#lines + 1] = {
-            left = mark .. format("%s ×%d", row.name, row.count) .. "  " .. ns:ToneHex("dim") .. "(" .. ns:Tr(ns.SELL_PLAN_WHY[row.why] or row.why) .. ")|r",
-            right = ns:Coins(row.value), link = row.link, row = row,
-            click = row.state ~= "kept" and function() p.picked[row] = (not on) or nil; if p.redraw then p.redraw() end end or nil,
+            left = mark .. format("%s ×%d", row.name, row.count) .. "  " .. ns:ToneHex("dim") .. "(" .. ns:Tr(sold and "sale asked" or (ns.SELL_PLAN_WHY[row.why] or row.why)) .. ")|r",
+            right = ns:Coins(row.value), link = row.link, row = row, tone = sold and "faint" or nil,
+            -- a click ticks or unticks; (15.5, idea 84) at a vendor, a right-click sells just this one
+            click = (row.state ~= "kept" and not sold) and function(button)
+                if button == "RightButton" and atVendor then ns.SellPlanSellOne(p, row)
+                else p.picked[row] = (not on) or nil end
+                if p.redraw then p.redraw() end
+            end or nil,
         }
     end
     lines[#lines + 1] = { left = "" }
@@ -437,7 +457,7 @@ function ns:ShowSellPlan()
     local w
     p.redraw = function() if plan == p and w and ns.Yes(w:IsShown()) then w:SetLines(ns.SellPlanLines(p)) end end
     p.reload = function() if plan == p and w and ns.Yes(w:IsShown()) then ns:ShowSellPlan() end end
-    local note = MerchantOpen() and "Look it over: only the ticked items are sold." or "Open a vendor to sell: this is what would go."
+    local note = MerchantOpen() and "Look it over: only the ticked items are sold. Right-click a line to sell just that one." or "Open a vendor to sell: this is what would go."
     w = ns:ShowList("SellPlan", "Sell plan", #p.rows > 0 and ns.SellPlanLines(p) or nil, note, 480, 420)
     return w
 end

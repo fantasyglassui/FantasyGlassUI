@@ -76,6 +76,7 @@ ns.defaults = {
     autoRepair       = true,
     vendorSummary    = true,        -- one line in chat after each vendor visit (11.10)
     loginBriefing    = true,        -- what is waiting, a few seconds after you log in (11.11)
+    briefMailExpiry  = false,       -- (15.5) the login briefing names mail about to leave on any character (Belongings155.lua)
     skillUps         = true,        -- "Skill-ups" on the profession window (11.11)
     weeklyRecap      = true,        -- each character's week, noted as you play (11.11)
     lootBossTip      = true,        -- a boss's tooltip lists what it drops for you (11.15)
@@ -501,6 +502,9 @@ ns.defaults = {
     merchantSearch   = true,        -- (14.5) a search box above the vendor's window
     bagQualityTint   = false,       -- (15.0) the bag window washes each item's slot in its quality color (Belongings15.lua)
     reagentBars      = false,       -- (15.0) small bars for your arrows or bullets, soul shards and class reagents
+    bagLayout15      = "sections",  -- (15.5) the bag window's layout: sections (as before), type (by kind only) or age (by when it came)
+    bagKeyring       = false,       -- (15.5) the keyring in the bag window, as a Keys section
+    questCleanAfter  = false,       -- (15.5) after a quest is turned in, name the quest items no quest needs now
     tooltipIDs       = false,       -- item and spell ID numbers in tooltips
     moveWindows      = true,        -- the game's own windows can be dragged, and open where they were left
     windowPos        = {},          -- where: [window name] = { point, relative point, x, y }
@@ -542,6 +546,7 @@ ns.defaults = {
     bagSecRecipes    = true,
     mailButton       = true,        -- mail rules: the "Send by my rules" button
     mailRulesOn      = true,        -- mail rules: your own (Tools tab)
+    mailHistory      = false,       -- (15.5) keep the letters you send and take (/fgui mailhistory), and suggest the usual receiver
     mailCloth        = false,       -- mail rules: materials, each to the character typed beside it
     mailLeather      = false,
     mailOre          = false,
@@ -3867,6 +3872,12 @@ ns.helpLines = {
     { "/fgui chattabs [questing|raiding|trading]", "make a Loot tab and a Whispers tab, or a preset's tabs" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui altboard", "every character on one board: level, gold, rested, lockouts, the next thing to do and its level goal" },     -- (15.5)
+    { "/fgui charnote <text>", "a note on this character, said when you log in on it (clear: away; alone: every note)" },
+    { "/fgui altgoal [name] 40", "a level goal for a character, with a forecast from its own pace (off: away)" },
+    { "/fgui spaceplan", "free slots in bags and bank on every character, stacks to join and items kept twice" },
+    { "/fgui mailhistory [word]", "the letters you sent and took from the mail, and when (Mail history on)" },
+    { "/fgui shop add [item] 20", "a shopping list shared by every character (remove, clear; list: how many each has)" },
     { "/fgui want [less, more, calm, light or back]", "settings by goal: less clutter, more information, a calmer screen, lighter on a slow computer" },
     { "/fgui chartype [main, alt, bank or off]", "this character's kind: each kind shares one profile" },
     { "/fgui importbars [bartender, dominos, elvui or shadowed]", "place your bars and frames where that add-on had them (while it is still loaded)" },
@@ -4115,6 +4126,11 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    altboard = function() ns:ShowAltBoard155() end,                 -- (15.5) Belongings155.lua: every character on one board
+    charnote = function(t) ns:CharNoteCommand155(t) end,            -- (15.5)
+    altgoal = function(t) ns:AltGoalCommand155(t) end,              -- (15.5)
+    spaceplan = function() ns:ShowSpacePlan155() end,               -- (15.5)
+    mailhistory = function(t) ns:ShowMailHistory155(t) end,         -- (15.5)
     want = function(t) ns:WantCommand(t) end,                       -- (15.0) SettingsHelp15.lua: settings by goal
     chartype = function(t) ns:CharTypeCommand(t) end,               -- (15.0) a profile for main, alt or bank characters
     importbars = function(t) ns:ImportBarsCommand(t) end,           -- (15.0) layouts from Bartender4, Dominos, ElvUI, Shadowed Unit Frames
