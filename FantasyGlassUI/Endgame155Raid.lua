@@ -704,8 +704,10 @@ end
 ------------------------------------------------------------------------------------------
 -- The game's "Requires %s - %s" as a pattern with two captures.
 function ns.RepReqPattern155(template)
-    if type(template) ~= "string" or Secret(template) or not template:find("%s", 1, true) then return nil end
-    local p = template:gsub("%%%d%$s", "%%s"):gsub("([%(%)%.%+%-%*%?%[%]%^%$])", "%%%1"):gsub("%%s", "(.+)")
+    if type(template) ~= "string" or Secret(template) then return nil end
+    template = template:gsub("%%%d%$s", "%%s")      -- (15.5) a numbered "%1$s" (German and others) counts as "%s" before the check
+    if not template:find("%s", 1, true) then return nil end
+    local p = template:gsub("([%(%)%.%+%-%*%?%[%]%^%$])", "%%%1"):gsub("%%s", "(.+)")
     return "^" .. p .. "$"
 end
 -- (pure) The faction and standing word in tooltip lines ({ leftText }), or nil.
