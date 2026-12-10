@@ -312,7 +312,7 @@ function ns:ApplyMinimapShape()
                 t:SetPoint("TOPLEFT", -pad, pad); t:SetPoint("BOTTOMRIGHT", pad, -pad)
             end
             Fit()
-            if Minimap.HookScript then pcall(Minimap.HookScript, Minimap, "OnSizeChanged", Fit) end
+            if ns.HookScriptOn then ns:HookScriptOn("minimap", Minimap, "OnSizeChanged", Fit) end
         end                -- (Celestial: a star chart's ring, an orbit that turns, the sun or moon)
         t:SetTexture(ns.MEDIA .. (sky and "ring_celestial.tga" or "ring.tga"))
         if sky then

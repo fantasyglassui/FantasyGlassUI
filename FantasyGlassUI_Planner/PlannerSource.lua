@@ -9,8 +9,11 @@ if type(ns) ~= "table" then return end
 -- Questie's "X-QuestieDB-Contract" (its TOC) says which shape its quest database has. The planner reads
 -- only the parts listed in PlannerSource and accepts each contract checked to keep them the same:
 -- 4, and 5 (Questie 12.16, its database moved into the QuestieDB add-on with the same names and shapes).
-ns.PLANNER_CONTRACT = "5"                                   -- the newest one checked
-ns.PLANNER_CONTRACTS = { ["4"] = true, ["5"] = true }
+ns.PLANNER_CONTRACT = "6"                                   -- the newest one checked
+ns.PLANNER_CONTRACTS = { ["4"] = true, ["5"] = true, ["6"] = true }
+-- (15.5) Questie 12.19 says contract 6: its quests now come from the separate LibQuestieDB provider, but the parts the
+-- planner reads keep their shape (QuestPointers keyed by quest id, GetQuest, IsDoable, the Query*Single getters,
+-- ZoneDB:GetUiMapIdByAreaId, QuestXP:GetQuestLogRewardXP), checked against Questie_Forever 12.19.0's own files.
 
 local pcall, type, pairs, ipairs, tonumber = pcall, type, pairs, ipairs, tonumber
 local format = string.format

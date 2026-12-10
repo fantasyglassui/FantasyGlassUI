@@ -181,6 +181,15 @@ function ns.SelfTestLiveProbes()
         return can and "wait" or "missing", detail .. "; no button pressed in the settings yet"
     end)
     add("C_ChatInfo.InChatMessagingLockdown", "Typing dots, shared goals", function() return CallShape("C_ChatInfo.InChatMessagingLockdown") end)
+    -- (15.5) Questie's data contract, which the route planner checks before it reads Questie (12.19 moved to 6)
+    add("X-QuestieDB-Contract", "Route planner", function()
+        local okM, meta = pcall(C_AddOns.GetAddOnMetadata, "Questie", "X-QuestieDB-Contract")
+        if not okM or type(meta) ~= "string" or ns:IsSecret(meta) then return "wait", "Questie is not running" end
+        local known = ns.PLANNER_CONTRACTS
+        if type(known) ~= "table" then return "ok", "contract " .. meta .. " (open the planner once to check it)" end
+        if known[meta] then return "ok", "contract " .. meta .. ": the planner reads it" end
+        return "missing", "contract " .. meta .. ": not one the planner knows, so it uses your quest log"
+    end)
     -- Questie's fields (14.6 reputation goals)
     add("Questie", "Reputation goals", function()
         local Q, L = rawget(_G, "Questie"), rawget(_G, "QuestieLoader")

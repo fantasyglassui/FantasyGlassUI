@@ -17091,7 +17091,8 @@ try("13.0 planner: reading Questie", function()
         QL.IsOnQuest = realOnQ
         QL.GetQuestTagInfo = realTag; env.Enum = realEnum
         if not d.dungeon or d.group or not g.group or g.dungeon then error("tags from the log through Enum.QuestTag") end
-        meta = "6"; src, why = ns.PlannerSource(); if src or why ~= "changed" then error("a contract not yet checked is a change") end
+        meta = "99"; src, why = ns.PlannerSource(); if src or why ~= "changed" then error("a contract not yet checked is a change") end   -- (15.5: 6 is checked now)
+        meta = "6"; src, why = ns.PlannerSource(); if not src or why ~= nil then error("Questie 12.19's contract 6 is read: " .. tostring(why)) end
         meta = nil; src, why = ns.PlannerSource(); if src or why ~= "changed" then error("no contract line at all is a change") end
         meta = "5"; src, why = ns.PlannerSource(); if not src or why ~= nil then error("Questie 12.16's contract 5 is read: " .. tostring(why)) end
         meta = "4"; fakes.QuestieDB.GetQuest = function() error("boom") end
