@@ -11,6 +11,9 @@
     <Binding name="FANTASYGLASSUI_CLEAN" category="ADDONS">
         FantasyGlassUI_Binding("CLEAN")
     </Binding>
+    <Binding name="FANTASYGLASSUI_FRAMESONLY" category="ADDONS">
+        FantasyGlassUI_Binding("FRAMESONLY")
+    </Binding>
     <Binding name="FANTASYGLASSUI_METER" category="ADDONS">
         FantasyGlassUI_Binding("METER")
     </Binding>

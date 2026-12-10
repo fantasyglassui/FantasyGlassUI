@@ -251,6 +251,8 @@ IntegrationServices.lua
 FinalIntegration.lua
 PerfMore145.lua
 LookIdeas15.lua
+ThemeGallery155Data.lua
+LookSech155.lua
 Reliability15.lua
 Reliability155.lua
 StartupBudget15.lua

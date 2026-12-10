@@ -42647,6 +42647,156 @@ try("15.5: the route planned for a group of 2 to 5", function()
     if none ~= nil or most ~= 5 then error("size") end
 end)
 -- (15.5) secg tests go above this line
+try("15.5 sech: the theme gallery, its shelf and contest winners first (ideas 141, 160)", function()
+    local keepShelf = ns.root.themeShelf
+    local ok, err = pcall(function()
+        if type(ns.THEME_GALLERY) ~= "table" or #ns.THEME_GALLERY < 1 then error("the website's gallery is in the add-on") end
+        for _, g in ipairs(ns.THEME_GALLERY) do
+            local kind, data = ns:DecodeShared(g.code)
+            if kind ~= "theme" or data.name ~= g.name then error(g.name .. ": its code does not read back") end
+        end
+        local list = {}
+        for i, g in ipairs(ns.THEME_GALLERY) do list[i] = g end
+        list[#list + 1] = { name = "Old win", code = ns.THEME_GALLERY[1].code, contest = "2027-01", panel = { 0, 0, 0 }, rim = { 1, 1, 1 }, accent = { 1, 0, 0 } }
+        list[#list + 1] = { name = "New win", code = ns.THEME_GALLERY[1].code, contest = "2027-04", panel = { 0, 0, 0 }, rim = { 1, 1, 1 }, accent = { 1, 0, 0 } }
+        local rows = ns.ThemeGalleryRows(list, nil)
+        if rows[1].text ~= "Contest winners" or rows[2].entry.name ~= "New win" or rows[3].entry.name ~= "Old win" then error("contest winners first, newest first") end
+        ns.root.themeShelf = nil
+        local code = ns.ThemeCode({ name = "Smoke shelf", panel = { 0.1, 0.1, 0.2 }, rim = { 0.5, 0.5, 0.6 }, accent = { 0.9, 0.3, 0.3 }, style = "FANTASY" })
+        if ns:ShelfTheme(code, 100) ~= 1 or ns.root.themeShelf[1].name ~= "Smoke shelf" or ns.root.themeShelf[1].style ~= "FANTASY" then error("a shared theme is shelved") end
+        if ns:ShelfTheme(code, 200) ~= 1 or #ns.root.themeShelf ~= 1 then error("the same theme twice is kept once") end
+        if ns:ShelfTheme(ns.THEME_GALLERY[1].code) ~= 0 then error("a gallery theme is not shelved again") end
+        if ns:ShelfTheme("not a code") ~= 0 then error("rubbish is not shelved") end
+        for i = 1, ns.THEME_SHELF_MAX + 5 do
+            ns:ShelfTheme(ns.ThemeCode({ name = "T" .. i, panel = { 0, 0, i / 100 }, rim = { 1, 1, 1 }, accent = { 1, 1, 0 }, style = "GLASS" }), i)
+        end
+        if #ns.root.themeShelf ~= ns.THEME_SHELF_MAX then error("the shelf is capped") end
+        rows = ns.ThemeGalleryRows(ns.THEME_GALLERY, ns.root.themeShelf)
+        if rows[#rows].shelf ~= true then error("the shared shelf comes last") end
+        local _, lines = ns:ThemeGalleryCommand("")
+        if type(lines) ~= "table" or #lines ~= #rows then error("one line per row") end
+        local t = ns.GalleryTextColor({ 0.95, 0.95, 0.95 })
+        if t[1] > 0.5 then error("a pale card takes dark words") end
+    end)
+    ns.root.themeShelf = keepShelf
+    if not ok then error(err, 0) end
+end)
+try("15.5 sech: Starcut edges, frosted glass, the game's faces and bag slot skins (ideas 146, 147, 149, 150)", function()
+    local keepEdge, keepFrost, keepFace, keepStyle, keepBag = ns.db.starcutEdge, ns.db.glassFrosting, ns.db.gameFace, ns.db.fontStyle, ns.db.bagSkin
+    local keepTF, keepShared, keepLang = ns.db.themeFonts, ns.db.sharedFont, ns.Language
+    local ok, err = pcall(function()
+        ns.db.themeFonts, ns.db.sharedFont = false, nil
+        ns.Language = function() return "auto" end
+        ns.db.starcutEdge = "THEME"
+        local s0, d0 = ns.StarcutCutLook("FANTASY", "window", 300, 200)
+        ns.db.starcutEdge = "ROUND"
+        local s1, d1 = ns.StarcutCutLook("FANTASY", "window", 300, 200)
+        if s0 ~= "notch" or s1 ~= "soft" or d0 ~= d1 then error("rounded keeps the depth: " .. tostring(s1) .. d1) end
+        ns.db.starcutEdge = "NOTCH"
+        if ns.StarcutCutLook("GLASS", "tip", 200, 40) ~= "chamfer" then error("a tooltip is never notched") end
+        local spec = ns.StarcutCutSpec("window")
+        if not spec.mask:find("^cut\\") then error("the cut's mask") end
+        for _, f in ipairs(ns.StarcutCutFiles()) do if f == spec.mask then spec.found = true end end
+        if not spec.found then error("the chosen shape's art exists: " .. spec.mask) end
+        if ns.GlassVeilAlpha(0) ~= 0 or ns.GlassVeilAlpha(100) <= 0 or ns.GlassVeilAlpha(100) > 0.2 then error("the veil's strength") end
+        ns.db.glassFrosting = 50
+        if not ns:ApplyGlassFrosting() then error("frosting repaints") end
+        if ns.GameFaceFile("ARIAL", "enUS") ~= "Fonts\\ARIALN.TTF" or ns.GameFaceFile("SKURRI", "zhCN") ~= nil or ns.GameFaceFile("AUTO", "enUS") ~= nil then error("the game's faces") end
+        ns.db.fontStyle, ns.db.gameFace = "CLASSIC", "MORPHEUS"
+        ns:ApplyTheme()
+        if ns.FONT ~= "Fonts\\MORPHEUS.TTF" or ns.TITLEFONT ~= "Fonts\\MORPHEUS.TTF" then error("Game fonts take the chosen face: " .. tostring(ns.FONT)) end
+        ns.db.fontStyle = "GLASS"
+        ns:ApplyTheme()
+        if ns.FONT == "Fonts\\MORPHEUS.TTF" then error("another lettering keeps its own face") end
+        ns.db.bagSkin = "GLASS"
+        if ns.BagEdgeStyle() ~= "GLASS" or ns.BagFacetForce() ~= false then error("a glass bag slot") end
+        ns.db.bagSkin = "GEM"
+        if ns.BagEdgeStyle() ~= "NONE" or ns.BagFacetForce() ~= true then error("a gem bag slot") end
+        ns.db.bagSkin = "AUTO"
+        if ns.BagFacetForce() ~= nil then error("as the frame style") end
+    end)
+    ns.db.starcutEdge, ns.db.glassFrosting, ns.db.gameFace, ns.db.fontStyle, ns.db.bagSkin = keepEdge, keepFrost, keepFace, keepStyle, keepBag
+    ns.db.themeFonts, ns.db.sharedFont, ns.Language = keepTF, keepShared, keepLang
+    pcall(ns.ApplyTheme, ns)
+    if not ok then error(err, 0) end
+end)
+try("15.5 sech: frames only, unit frame layouts, seasonal charms, Starcut on spells (ideas 145, 152, 154, 156)", function()
+    local keep = {}
+    for _, k in ipairs({ "ufW", "ufH", "partyW", "partyH", "raidW", "raidH", "frameLayout", "frameLayoutBefore", "seasonDecor", "starcutSpellsTalents" }) do keep[k] = ns.db[k] end
+    local keepDesign, keepCombat = ns.db.ufDesign, env.InCombatLockdown
+    local ok, err = pcall(function()
+        env.InCombatLockdown = function() return false end
+        if not (ns.FramesOnlyKeeps("ufPlayer") and ns.FramesOnlyKeeps("raid") and not ns.FramesOnlyKeeps("minimap") and not ns.FramesOnlyKeeps("infobar")) then error("which panels stay") end
+        for _, f in ipairs(ns.FramesOnlyTargets()) do
+            for _, m in ipairs(ns.movables or {}) do if m.frame == f and ns.FramesOnlyKeeps(m.key) then error(m.key .. " would fade") end end
+        end
+        if not ns:FramesOnly(true) or not ns.FramesOnlyOn() then error("frames only on") end
+        if ns:FramesOnly() or ns.FramesOnlyOn() then error("again: everything back") end
+        ns.db.ufDesign = { Player = { w = 300 } }
+        ns.db.ufW = 240
+        if not ns:ApplyFrameLayout("COMPACT") or ns.db.ufW ~= 200 or ns.db.ufDesign.Target.power ~= 3 or ns.FrameLayoutNow() ~= "COMPACT" then error("compact") end
+        ns.db.ufW = 204
+        if ns.FrameLayoutNow() ~= "CUSTOM" then error("changed since: your own") end
+        if not ns:ApplyFrameLayout("BACK") or ns.db.ufW ~= 240 or ns.db.ufDesign.Player.w ~= 300 then error("back") end
+        if ns:ApplyFrameLayout("NOPE") then error("an unknown layout") end
+        local w = ns:FrameLayoutCommand("")
+        if not w then error("the list") end
+        if select(2, ns.SeasonDecorFor(12, 25)) ~= "WINTERVEIL" or ns.SeasonDecorFor(3, 3) ~= nil then error("the holiday's charm") end
+        for season in pairs(ns.SEASON_DECOR) do
+            local found = false
+            for _, s in ipairs(ns.SEASONS) do if s[1] == season then found = true end end
+            if not found or not ns.GEM_CELL[ns.SEASON_DECOR[season].shape] then error(season .. ": no such holiday or gem") end
+        end
+        local keepSpots = ns.SEASON_DECOR_SPOTS
+        env.FantasyGlassUISmokeDecor = CreateFrame("Frame")
+        ns.SEASON_DECOR_SPOTS = { { "FantasyGlassUISmokeDecor", "TOPLEFT", 1, -1, 20 } }
+        ns.db.seasonDecor = true
+        local n = ns:ApplySeasonDecor(12, 25)
+        local none = ns:ApplySeasonDecor(3, 3)
+        ns.db.seasonDecor = false
+        local off = ns:ApplySeasonDecor(12, 25)
+        ns.SEASON_DECOR_SPOTS, env.FantasyGlassUISmokeDecor = keepSpots, nil
+        if n ~= 1 then error("on a holiday a charm shows") end
+        if none ~= 0 then error("on other days none") end
+        if off ~= 0 then error("off: none") end
+        ns.db.starcutSpellsTalents = false
+        local btn = CreateFrame("Button")
+        local icon = btn:CreateTexture()
+        if ns.StarcutGameSlot(btn, icon) then error("off: a spell is left as it is") end
+        ns.db.starcutSpellsTalents = true
+        if not ns.StarcutGameSlot(btn, icon) or rawget(btn, "scGameSlot") ~= true then error("on: cut like a gem") end
+        if ns.StarcutGameSlot(btn, icon) then error("once") end
+    end)
+    for k, v in pairs(keep) do ns.db[k] = v end
+    ns.db.ufDesign, env.InCombatLockdown = keepDesign, keepCombat
+    pcall(ns.FramesOnly, ns, false)
+    if not ok then error(err, 0) end
+end)
+try("15.5 sech: color-blind themes: the ones that pass the color check for your color vision (idea 157)", function()
+    if math.abs(ns.SightContrast({ 1, 1, 1 }, { 0, 0, 0 }) - 21) > 0.01 then error("contrast") end
+    local fine = { bg = { 0.07, 0.08, 0.1 }, text = { 0.93, 0.95, 0.98 }, border = { 0.34, 0.38, 0.44 }, accent = { 0.36, 0.72, 1 } }
+    local dim = { bg = { 0.07, 0.08, 0.1 }, text = { 0.93, 0.95, 0.98 }, border = { 0.34, 0.38, 0.44 }, accent = { 0.25, 0.12, 0.1 } }
+    if ns.ThemeSightOK(nil, "redgreen", fine) ~= true or ns.ThemeSightOK(nil, "none", fine) ~= true then error("a bright blue accent passes") end
+    if ns.ThemeSightOK(nil, "none", dim) ~= false or ns.ThemeSightOK(nil, "redgreen", dim) ~= false then error("a dim accent fails") end
+    if type(ns.ThemeSightOK("SMOKE", "blueyellow")) ~= "boolean" or ns.ThemeSightOK("NO_SUCH_THEME", "none") ~= nil then error("a built-in theme is checked, an unknown one is not") end
+    local n = 0
+    for _, fam in ipairs({ "GLASS", "FANTASY", "CELESTIAL" }) do
+        for _, vision in ipairs({ "redgreen", "blueyellow", "none" }) do
+            local list = ns.SightSafeThemes(vision, fam)
+            n = n + #list
+            for _, key in ipairs(list) do if (ns.themes[key].style or "FANTASY") ~= fam then error(key .. " is of another family") end end
+            for _, key in ipairs(list) do
+                if vision ~= "none" then
+                    local check = ns.ThemeVisionCheck(ns:ThemeColors(key))
+                    for _, kind in ipairs(ns.SIGHT_KINDS[vision]) do if not check[kind].ok then error(key .. " fails the color check for " .. kind) end end
+                end
+            end
+        end
+    end
+    if n < 30 then error("too few themes pass: " .. n) end
+    local win, keys = ns:ColorBlindThemesCommand("blueyellow")
+    if not win or type(keys) ~= "table" then error("the list") end
+end)
 -- (15.5) sech tests go above this line
 try("15.5 seci: guide steps said aloud and the guide's sounds (ideas 161, 167)", function()
     local keepVoice, keepCues, keepSpeak, keepPlay, keepCaption = ns.db.guideVoice, ns.db.guideCues, ns.Speak, env.PlaySoundFile, ns.Caption

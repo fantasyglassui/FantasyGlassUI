@@ -1,0 +1,13 @@
+local _, ns = ...
+
+-- (15.5, ideas 141 and 160) The website's theme gallery, for the in-game gallery (LookSech155.lua).
+-- Written by tools/theme_gallery_lua.py from site-src/pages/gallery/gallery.json: do not edit by hand.
+-- A contest winner carries contest = "YYYY-MM", the month it won.
+ns.THEME_GALLERY = {
+    { name = "Harbor Fog", by = "Fantasy Glass UI", style = "GLASS", panel = { 0.0863, 0.1098, 0.1333 }, rim = { 0.4902, 0.5961, 0.6588 }, accent = { 0.6235, 0.8392, 0.9098 }, note = "Grey-blue glass with a pale sea accent.", code = "SUIT1!{S6:accent{N1;N0.6235;N2;N0.8392;N3;N0.9098;}S4:nameS10:Harbor FogS5:panel{N1;N0.0863;N2;N0.1098;N3;N0.1333;}S3:rim{N1;N0.4902;N2;N0.5961;N3;N0.6588;}S5:styleS5:GLASS}" },
+    { name = "Candlelit Study", by = "Fantasy Glass UI", style = "FANTASY", panel = { 0.1216, 0.0863, 0.0549 }, rim = { 0.6588, 0.4745, 0.2353 }, accent = { 1, 0.8118, 0.4784 }, note = "Dark walnut and brass, warm candle gold.", code = "SUIT1!{S6:accent{N1;N1;N2;N0.8118;N3;N0.4784;}S4:nameS15:Candlelit StudyS5:panel{N1;N0.1216;N2;N0.0863;N3;N0.0549;}S3:rim{N1;N0.6588;N2;N0.4745;N3;N0.2353;}S5:styleS7:FANTASY}" },
+    { name = "Rose Quartz", by = "Fantasy Glass UI", style = "GLASS", panel = { 0.1373, 0.0863, 0.1098 }, rim = { 0.7686, 0.5412, 0.6275 }, accent = { 1, 0.702, 0.8118 }, note = "Deep plum glass with a soft pink rim.", code = "SUIT1!{S6:accent{N1;N1;N2;N0.702;N3;N0.8118;}S4:nameS11:Rose QuartzS5:panel{N1;N0.1373;N2;N0.0863;N3;N0.1098;}S3:rim{N1;N0.7686;N2;N0.5412;N3;N0.6275;}S5:styleS5:GLASS}" },
+    { name = "Mossy Ruin", by = "Fantasy Glass UI", style = "FANTASY", panel = { 0.0706, 0.102, 0.0706 }, rim = { 0.4353, 0.5608, 0.3529 }, accent = { 0.7216, 0.8784, 0.4784 }, note = "Old stone under moss, spring green.", code = "SUIT1!{S6:accent{N1;N0.7216;N2;N0.8784;N3;N0.4784;}S4:nameS10:Mossy RuinS5:panel{N1;N0.0706;N2;N0.102;N3;N0.0706;}S3:rim{N1;N0.4353;N2;N0.5608;N3;N0.3529;}S5:styleS7:FANTASY}" },
+    { name = "Northern Lights", by = "Fantasy Glass UI", style = "CELESTIAL", panel = { 0.0392, 0.0706, 0.1255 }, rim = { 0.302, 0.4784, 0.549 }, accent = { 0.4275, 1, 0.7882 }, note = "A cold night sky with a green glow.", code = "SUIT1!{S6:accent{N1;N0.4275;N2;N1;N3;N0.7882;}S4:nameS15:Northern LightsS5:panel{N1;N0.0392;N2;N0.0706;N3;N0.1255;}S3:rim{N1;N0.302;N2;N0.4784;N3;N0.549;}S5:styleS9:CELESTIAL}" },
+    { name = "Ember Sky", by = "Fantasy Glass UI", style = "CELESTIAL", panel = { 0.0863, 0.0471, 0.0706 }, rim = { 0.549, 0.302, 0.302 }, accent = { 1, 0.6039, 0.3608 }, note = "Dusk red with a low orange sun.", code = "SUIT1!{S6:accent{N1;N1;N2;N0.6039;N3;N0.3608;}S4:nameS9:Ember SkyS5:panel{N1;N0.0863;N2;N0.0471;N3;N0.0706;}S3:rim{N1;N0.549;N2;N0.302;N3;N0.302;}S5:styleS9:CELESTIAL}" },
+}

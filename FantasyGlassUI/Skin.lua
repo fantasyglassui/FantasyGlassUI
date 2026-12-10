@@ -5125,11 +5125,17 @@ local function FacetApply(btn, on)
         local force = ns.ButtonFacetForce()
         if force ~= nil then on = force end
     end
+    if p.bag and ns.BagFacetForce then                         -- (15.5, idea 150) the bag slot skin, the same way
+        local force = ns.BagFacetForce()
+        if force ~= nil then on = force end
+    end
+    if p.game and not (ns.StarcutGameSlotOn and ns.StarcutGameSlotOn()) then on = false end   -- (15.5, idea 145) spells and talents: their own switch
     if on and not btn.scFacet then
-        btn.scFacet = ScMask(btn, "facet", btn, 0)
+        local at = p.anchor or btn                             -- (15.5: a game button cut round its icon)
+        btn.scFacet = ScMask(btn, "facet", at, 0)
         local rim = btn:CreateTexture(nil, "OVERLAY", nil, 5)
         rim:SetTexture(SC .. "facet_ring")
-        rim:SetPoint("TOPLEFT", -1, 1); rim:SetPoint("BOTTOMRIGHT", 1, -1)
+        rim:SetPoint("TOPLEFT", at, "TOPLEFT", -1, 1); rim:SetPoint("BOTTOMRIGHT", at, "BOTTOMRIGHT", 1, -1)
         if not p.ownRim then ns:Paint(rim, "SetVertexColor", "@scRim", 1) end   -- (bag slots color it by the item's quality)
         btn.scFacetRim = rim
     end

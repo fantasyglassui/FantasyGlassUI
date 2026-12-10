@@ -480,7 +480,8 @@ local function NewWindow(cfg)
         b.newDot:Hide()
         if ns.StarcutNewMark then ns:StarcutNewMark(b.newDot) end           -- (14.0, Starcut: a star in the accent)
         ns:AddBorder(b, 0, 0, 0, 1, 0)
-        ns:StarcutFacet(b, { icon = b.icon, also = { b.bg, b.hl, b.qualityTint }, cooldown = b.cd, ownRim = true })   -- (Starcut: cut like a gem)
+        ns:StarcutFacet(b, { icon = b.icon, also = { b.bg, b.hl, b.qualityTint }, cooldown = b.cd, ownRim = true, bag = true })   -- (Starcut: cut like a gem; 15.5: the bag slot skin)
+        if ns.BagSkinSlot then ns.BagSkinSlot(b) end                        -- (15.5, idea 150) a family's edge with that skin
 
         b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
         b:RegisterForDrag("LeftButton")

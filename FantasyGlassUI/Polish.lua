@@ -822,22 +822,27 @@ ns:NewModule("windows", function()
             holder:SetAllPoints(icon)
             ns:AddBorder(holder, 0, 0, 0, 1, 0)
             btn.suiRim = holder.suiBorder
+            btn.suiRimHolder = holder
         end
+        -- (15.5, idea 145) with Starcut on spells and talents: cut like a gem, the square rim stepping aside
+        if ns.StarcutGameSlot and ns.StarcutGameSlot(btn, btn.Icon, { IsTexture(btn.DisabledOverlay) and btn.DisabledOverlay or nil }, btn.suiRimHolder) then btn.suiState = nil end
         local safe = ns.db.colorblind and true or false       -- the color-blind option changes green and red
         if (btn.suiState ~= state or btn.suiSafe ~= safe) and btn.suiRim then
             btn.suiState, btn.suiSafe = state, safe
             local c = TALENT_COLORS[state]
+            local r, g, b
             if state == "Selectable" or state == "Normal" then
-                local r, g, b = ns:Signal("good")
                 local k = (state == "Normal") and 0.82 or 1
-                btn.suiRim:SetBackdropBorderColor(r * k, g * k, b * k, 1)
+                r, g, b = ns:Signal("good")
+                r, g, b = r * k, g * k, b * k
             elseif state == "RefundInvalid" or state == "DisplayError" then
-                btn.suiRim:SetBackdropBorderColor(ns:Signal("bad"))
+                r, g, b = ns:Signal("bad")
             elseif c then
-                btn.suiRim:SetBackdropBorderColor(c[1], c[2], c[3], 1)
-            else
-                ns:Paint(btn.suiRim, "SetBackdropBorderColor", "@border", 1)
+                r, g, b = c[1], c[2], c[3]
             end
+            if r then btn.suiRim:SetBackdropBorderColor(r, g, b, 1)
+            else ns:Paint(btn.suiRim, "SetBackdropBorderColor", "@border", 1) end
+            if ns.StarcutSlotRim and rawget(btn, "scFacetRim") then ns.StarcutSlotRim(btn, r, g, b) end    -- (15.5: the gem's rim says it too)
         end
         return true
     end

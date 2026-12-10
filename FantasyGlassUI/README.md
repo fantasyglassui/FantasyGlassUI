@@ -164,6 +164,10 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui streamer` | Streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo) |
 | `/fgui windowtheme bags <theme>` | The bag window (or `quests`: the quest log) in another theme of your family; `off`: your theme again |
 | `/fgui bubblemute <name>`, `/fgui heard` | Hide one player's chat bubbles (chat stays); the last 20 lines said nearby |
+| `/fgui themegallery [add <code>]` | The theme gallery: contest winners, the website's gallery and themes shared with you, each on a card to use in one click; `add`: keep a code a friend posted |
+| `/fgui framesonly` | Everything but the unit, party and raid frames fades out (also on a key); again to bring it all back |
+| `/fgui framelayout [standard \| compact \| large \| bars \| healer \| back]` | A layout for every unit frame at once: sizes, portraits, power bars and text; `back` puts your frames as they were |
+| `/fgui cbthemes [redgreen \| blueyellow \| none]` | The themes of your family that pass `/fgui colorcheck` for that color vision (yours, as it comes), one click to wear |
 | `/fgui runcard [n]` | A dungeon or raid run on one card, ready to copy: time per boss, splits against your best run, breaks, deaths, gold, repairs and loot; `2` for the run before |
 | `/fgui loothistory [name]` | The rare and better loot each player (you too) got in your logged runs |
 | `/fgui dungeonready [dungeon]` | Before a dungeon: level, repairs, potions, reagents, bag space, its quests in your log and the loot on your wishlist there |
