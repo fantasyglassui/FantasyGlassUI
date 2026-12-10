@@ -2230,6 +2230,20 @@ ns:NewModule("unitFrames", function()
             if ns.FrameBadgeSetup then ns.FrameBadgeSetup(f, "party", UpdateInfo) end     -- (14.0: role, ready check and the rest in diamonds)
         end
     end
+    -- (15.5, idea 106) Party pets (ufPartyPets): a small frame for each party member's pet, beside their frame, shown
+    -- while that pet is out (and not in a raid). Made with the party frames, so never in a fight.
+    local partyPets = {}
+    if ns.db.ufParty and ns.db.ufPartyPets then
+        for i = 1, 4 do
+            local f = CreateUnit("PartyPet" .. i, "partypet" .. i, 100, 20,
+                { font = 10, events = { "UNIT_PET", "GROUP_ROSTER_UPDATE" } })
+            f:SetPoint("LEFT", party[i], "RIGHT", 10, 0)
+            f.visDriver = "[group:raid] hide; [@partypet" .. i .. ",exists] show; hide"
+            RegisterStateDriver(f, "visibility", f.visDriver)
+            partyPets[i] = f
+        end
+    end
+    ns.partyPetFrames = partyPets
 
     -- Bosses -----------------------------------------------------------------------------------
     -- Up to five, stacked down the right side. Each appears when the game says that boss exists and

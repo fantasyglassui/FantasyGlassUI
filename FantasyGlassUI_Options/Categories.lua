@@ -75,6 +75,10 @@ ns.settingRows = {
                     apply = function() if ns.BubbleWake then ns.BubbleWake() end end,
                     names = { theme = "As the theme", GLASS = "Glass", FANTASY = "Fantasy", CELESTIAL = "Celestial" },
                     desc = "The shape chat bubbles are drawn in: Glass, Fantasy or Celestial, apart from the rest of the UI. Their colors stay your theme's." },
+    groupLowSoundPick = { kind = "cycle", label = "Group low health sound", choices = { "cue", "warning", "bell", "theme" }, default = "cue",     -- (15.5)
+                          apply = function() if ns.PlayGroupLowSound then ns.PlayGroupLowSound() end end,
+                          names = { cue = "Low health cue", warning = "Raid warning", bell = "Bell", theme = "The theme's warning" },
+                          desc = "The sound \"A sound when a group member runs low\" plays. Choosing one plays it." },
     bagSortBy = { kind = "cycle", label = "Bags: order in each section", choices = { "quality", "worth", "vendor" }, default = "quality",     -- (14.5)
                   apply = After("RefreshBagWindow"),
                   names = { quality = "By quality", worth = "Dearest first", vendor = "Dearest at a vendor" },
@@ -382,6 +386,7 @@ ns.settingsDimBy = {
     starcutMotion = "!reduceMotion", themeMotion = "!reduceMotion", bubbleMotion = "!reduceMotion",
     bubbleFont = "chatBubbles", bubbleAlpha = "chatBubbles", bubbleMax = "chatBubbles", bubbleStyle = "chatBubbles", bubbleFight = "chatBubbles",
     bagSortBy = "bagWindow",     -- (14.5)
+    groupLowSoundPick = "groupLowSound",     -- (15.5)
     zoneThemes = "themeByPlace", borderShimmer = "!reduceMotion",     -- (15.0)
 }
 -- Does a row's condition hold? ("key": that setting on, "!key": off; none: yes)
@@ -428,7 +433,7 @@ ns.settingsCategories = {
           first = { "starcutFramesOnly", "starcutPreset", "starcutMotion", "starcutQuality", "starcutWhen" }, fold = true,
           rest = { "starcutStrength", "starcutGem", "starcutRim", "starcutCut", "starcutDiamond", "starcutZoom", "starcutOutline", "starcutIdleFade",
                    "starcutPlayer", "starcutTarget", "starcutParty", "starcutRaid", "starcutPlates", "starcutWindowList" } },     -- (14.0: the rest under More...)
-        { title = "Party, boss and arena", rows = { "partyW", "partyH" } },
+        { title = "Party, boss and arena", rows = { "partyW", "partyH", "groupLowSoundPick" } },     -- (15.5: groupLowSoundPick)
         { title = "Raid frames", rows = { "raidSort" }, blocks = { { bars = "Raid frames" }, { host = "combat", from = "Click casting" } } },
         { title = "Numbers on frames" },
         { title = "Action bars", simple = true, rows = { "barScale", "barSkin" }, blocks = { { host = "look", from = "Menu and bars" }, { bars = "bars" } } },
@@ -498,17 +503,17 @@ local PLACE = {
     ["Accessibility › Focus and calm"] = { "quietErrors" },
     ["Look and themes › Sounds and notifications"] = { "toasts", "versionNotice", "questSounds", "loginSplash", "loginLine", "dailyTip" },
     ["Look and themes › Away and screenshots"] = { "afkScreen", "levelShot", "bossShot", "showcaseFrame" },
-    ["Frames and bars › Your frames"] = { "unitFrames", "ufFocusTarget", "ufThemeBars", "ufForecast", "ufLowHealth", "playerCast", "xpBar", "mirrorBars", "auraBars", "auraFilter", "classBar", "classResource", "consumeBar", "castLatency" },
+    ["Frames and bars › Your frames"] = { "unitFrames", "ufFocusTarget", "ufThemeBars", "ufForecast", "ufLowHealth", "myAggroRim", "playerCast", "xpBar", "mirrorBars", "auraBars", "auraFilter", "classBar", "classResource", "consumeBar", "castLatency" },
     ["Frames and bars › Starcut"] = { "starcutFramesOnly", "starcutMotion", "starcutCalmFights", "starcutControls", "starcutAuras", "starcutGems", "starcutFacetLight", "starcutOrnaments", "starcutGlowAccent", "starcutRaceArt", "starcutBadges", "starcutThreatRing", "starcutGemsMore", "plateHealthPlate", "starcutContrast", "plateThreatClear" },
-    ["Frames and bars › Party, boss and arena"] = { "ufParty", "ufBoss", "ufArena", "frameBadges", "ufBossCompact" },
-    ["Frames and bars › Raid frames"] = { "raidFrames", "buffCoverage", "raidHealerMode", "healAssign", "raidSizeLayouts15" },
+    ["Frames and bars › Party, boss and arena"] = { "ufParty", "ufBoss", "ufArena", "frameBadges", "ufBossCompact", "ufPartyPets", "groupLowSound" },
+    ["Frames and bars › Raid frames"] = { "raidFrames", "buffCoverage", "raidHealerMode", "healAssign", "raidSizeLayouts15", "raidLowHealth" },
     ["Frames and bars › Numbers on frames"] = { "powerText", "healthNumbers", "powerNumbers", "xpNumbers", "plateHealth" },
     ["Frames and bars › Action bars"] = { "actionBars", "barEngine", "cooldownText", "barHotkeys", "barMacroNames", "barButtonStates", "barReadyFlash", "barTextPlates", "mountButtons", "totemBar", "travelBar", "quickKeys", "homeKey" },
     ["Frames and bars › Nameplates"] = { "nameplates", "plateMarks", "plateQuest", "plateExtras", "plateCastImportant" },
     ["Combat › Cooldowns"] = { "cooldowns", "cdTimeline", "cooldownPulse", "roleHUD", "rotationHelper", "cdGrouped" },     -- (15.0: rotationHelper)
-    ["Combat › Alerts and warnings"] = { "buffAlerts", "buffMissing", "customAlerts", "speakAlerts", "combatAlert", "aggroWarn", "focusCastAlert", "executeLine", "executeClass", "locAlert", "imbueReminder", "totems", "pullCheck", "aggroByRole", "procAlerts", "procAlertSound", "powerTicks", "comboPlanner", "rangeDot" },
+    ["Combat › Alerts and warnings"] = { "buffAlerts", "buffMissing", "customAlerts", "speakAlerts", "combatAlert", "aggroWarn", "focusCastAlert", "executeLine", "executeClass", "locAlert", "imbueReminder", "totems", "pullCheck", "aggroByRole", "procAlerts", "procAlertSound", "powerTicks", "comboPlanner", "rangeDot", "castWatch", "leaveTownCheck" },
     ["Combat › Timers"] = { "swingTimer", "combatTimer", "bossTimer", "pullTimerBar" },
-    ["Combat › Damage and threat"] = { "damageMeter", "meterDock", "meterAuto", "threatMeter", "threatCompact", "deathRecap", "fightLog", "interruptLine" },
+    ["Combat › Damage and threat"] = { "damageMeter", "meterDock", "meterAuto", "threatMeter", "threatCompact", "deathRecap", "fightLog", "interruptLine", "fightDetails" },
     ["Combat › Against other players"] = { "enemyCDs", "pvpNearWarn" },
     ["Groups and raids › Raid tools"] = { "raidTools", "hideRaidManager", "groupCDs", "groupCDsByTime", "kickRotation", "readyReport", "readySummary", "acceptShared" },
     ["Groups and raids › Bosses"] = { "bossGuide", "bossNotes", "lootBossTip" },
