@@ -227,15 +227,15 @@ local function BuildProfiles(page)
     -- or a ready-made one for a role (Safety.lua)
     local prevT = create
     page.templates = {}
-    for _, role in ipairs({ "TANK", "HEALER", "DAMAGE" }) do
+    for _, role in ipairs(ns.ROLE_TEMPLATE_ORDER or { "TANK", "HEALER", "DAMAGE" }) do     -- (15.5: and gatherer and starter, so a little narrower)
         local t = ns.ROLE_TEMPLATES and ns.ROLE_TEMPLATES[role]
         if t then
-            local b = ns:CreateButton(page, t.label, 84, 22, function()
+            local b = ns:CreateButton(page, t.label, 64, 22, function()
                 local ok, text = ns:NewTemplateProfile(role)
                 Say(ok, text)
                 Refresh()
             end)
-            b:SetPoint("LEFT", prevT, "RIGHT", 8, 0)
+            b:SetPoint("LEFT", prevT, "RIGHT", 6, 0)
             b:HookScript("OnEnter", function(self)
                 GameTooltip:SetOwner(self, "ANCHOR_TOP")
                 GameTooltip:AddLine(format(ns:Tr("A new profile from the %s template"), ns:Tr(t.label)))

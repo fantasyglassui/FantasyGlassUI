@@ -148,7 +148,8 @@ ns.ACCESS_KEYS = { "colorblind", "colorVision", "reduceMotion", "safeFlash", "ca
                    "readDialog", "readHover", "windowKeys", "windowKeysSay", "stillSky", "tooltipDelay",
                    "largerText", "largerTextSize", "keyNavSay", "bigHitAreas", "holdConfirm",       -- (14.5)
                    "combatCues", "bossNoteSpeak", "starcutContrast", "tooltipLinger", "readingRuler", "dyslexiaSpacing",
-                   "captionsMore", "motionPreset", "questSteps" }      -- (15.0, idea 155)
+                   "captionsMore", "motionPreset", "questSteps",      -- (15.0, idea 155)
+                   "speakRate", "speakVolume", "guideVoice", "guideCues" }      -- (15.5)
 local KEEP_STYLE = { READABLE = true, DYSLEXIC = true }
 local KEEP_THEME = { CONTRAST = true, FCONTRAST = true, C_CONTRAST = true }
 local HEAD = "FGUI-ACCESS:1;"
@@ -171,7 +172,7 @@ function ns:AccessParse(text)
     local allowed = {}
     for _, k in ipairs(ns.ACCESS_KEYS) do allowed[k] = not (ns.NotShared and ns.NotShared(k)) end
     local out, n = {}, 0
-    for k, v in text:sub(#HEAD + 1):gmatch("([%w_]+)=([%w_]+)") do
+    for k, v in text:sub(#HEAD + 1):gmatch("([%w_]+)=(%-?[%w_]+)") do      -- (15.5: a number may be below 0, speakRate)
         if allowed[k] then
             local d = ns.defaults[k]
             if type(d) == "boolean" then out[k] = (v == "1")
@@ -188,6 +189,8 @@ function ns:AccessParse(text)
     if n == 0 then return nil, "That line holds no settings." end
     if out.fontScale then out.fontScale = math.max(70, math.min(200, out.fontScale)) end      -- (14.5: up to 175; 15.0: 200)
     if out.tooltipLinger then out.tooltipLinger = math.max(0, math.min(3000, out.tooltipLinger)) end      -- (15.0)
+    if out.speakRate then out.speakRate = math.max(-10, math.min(10, out.speakRate)) end      -- (15.5)
+    if out.speakVolume then out.speakVolume = math.max(0, math.min(100, out.speakVolume)) end
     if out.uiScale then out.uiScale = math.max(50, math.min(150, out.uiScale)) end
     if out.targetOutline then out.targetOutline = math.max(0, math.min(8, out.targetOutline)) end
     if out.tooltipDelay then out.tooltipDelay = math.max(0, math.min(2000, out.tooltipDelay)) end
