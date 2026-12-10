@@ -155,13 +155,17 @@ ns:NewModule("groupLoot", function()
                 row.link = it.e.link
                 row.item:SetText(((ns.LootWished and ns.LootWished(it.id)) and (ns.LOOT_STAR .. " ") or "") .. tostring(it.e.link or LinkFor(it.id)))
                 local list, answered = ns.GroupLootWho(it.e)
+                local text
                 if #list == 0 then
-                    row.who:SetText("|cff9aa4b4" .. format(ns:TrN(answered, "An upgrade for no one (%d player with the add-on).", "An upgrade for no one (%d players with the add-on)."), answered) .. "|r")
+                    text = "|cff9aa4b4" .. format(ns:TrN(answered, "An upgrade for no one (%d player with the add-on).", "An upgrade for no one (%d players with the add-on)."), answered) .. "|r"
                 else
                     local bits = {}
                     for _, w in ipairs(list) do bits[#bits + 1] = ClassHex(w.name) .. w.name .. "|r " .. ns:SignalHex("good") .. "+" .. w.levels .. "|r" end
-                    row.who:SetText(table.concat(bits, ",  "))
+                    text = table.concat(bits, ",  ")
                 end
+                local wants = ns.LootNoteText and ns.LootNoteText(it.id)           -- (15.5) group loot notes: on someone's wishlist
+                if wants then text = (#list == 0 and "" or (text .. "  ")) .. ns:SignalHex("good") .. wants .. "|r" end
+                row.who:SetText(text)
                 row:Show()
             else
                 row:Hide()

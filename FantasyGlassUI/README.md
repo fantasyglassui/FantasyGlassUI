@@ -176,9 +176,21 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui questclean` | Quest items in your bags that no quest in your log needs now (you sell or destroy them) |
 | `/fgui partyquests` | Who in your party still needs which quest objective (party members with the add-on who share their progress) |
 | `/fgui spam [clear]` | The players whose messages looked like spam this session; click twice to ignore one (Suggest spammers to ignore) |
-| `/fgui guild [word]`, `/fgui guildevents` | Your guild with level, class, professions, where they are or when last seen, and your notes; the guild's and your own calendar events |
+| `/fgui guild [word]`, `/fgui guildevents` | Your guild with level, class, professions, where they are or when last seen, and your notes; filter with `online`, a level or range (`50-60`), last seen (`7d`) and words such as a profession; the guild's and your own calendar events |
 | `/fgui lfgtags [add <words>]` | Tags for the group finder: click them on, then copy the line |
 | `/fgui honor`, `/fgui bg` | Honor this session, an hour and per battleground; the battleground panel with each base or flag and its timer |
+| `/fgui partycheck` | Who in your party has the add-on and who is on your guide step (Party check: share my guide step); a ready check asks too |
+| `/fgui lootnotes` | The wishlists your group chose to share: who wants what (Share my wishlist with my group) |
+| `/fgui motd` | Your guild's messages of the day, newest first, kept on your computer |
+| `/fgui gblog [words]` | The guild bank log, newest first; words find a name, an item, a tab or what was done (open the guild bank first) |
+| `/fgui ignored [name why]` | Your ignore list with why you ignored each player; with a name and words, notes why |
+| `/fgui chathide <word>`, `/fgui chathide channel <name>` | Chat filters you write: lines with that word, or in that channel, are hidden (again to stop); alone: the list |
+| `/fgui honorgoal <number \| off>` | A goal for this week's honor, shown in `/fgui honor` with what is left |
+| `/fgui callouts [add <text>]` | Battleground call-outs with the place you are in: click to copy, right-click to put one in your chat box; you send it |
+| `/fgui duels`, `/fgui pvplog` | Your duels won and lost by class; your recent battlegrounds, duels and honorable kills |
+| `/fgui marks [1-8 <meaning>]` | What each target marker means in your group, on the raid tools' markers too, and a plan to copy |
+| `/fgui pull me 10` | A pull timer on your screen only (right-click Pull in 10 in the raid tools does the same) |
+| `/fgui guide groupsize 2`–`5` | Plan the route for a group of that size (`0`: as you are); also in the planner's Group section |
 | `/fgui rolelayout tank`, `healer` or `damage` | Place the frames the way that suits that role, one click each |
 | `/fgui dungeonquests [dungeon]` | Every quest for a dungeon to pick up before you go, with where each starts; alone: the dungeons for your level (needs Questie) |
 | `/fgui bosses [place]` | The bosses of the dungeon or raid you are in, in your usual order: killed, next, your note and what it drops from your wishlist |

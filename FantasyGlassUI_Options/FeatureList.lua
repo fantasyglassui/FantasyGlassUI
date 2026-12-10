@@ -119,6 +119,7 @@ local groups = {
         { "buffCoverage",   "Raid frames: mark missing buffs I can give" },
         { "enemyCDs",       "Enemy trinket, interrupt and dispel cooldowns" },
         { "bgPanel",        "Battleground objectives and timers" },     -- (15.0)
+        { "bgScore",        "Battleground score on the panel" },     -- (15.5)
         { "pvpNearWarn",    "Warn me when an enemy player is near" },     -- (15.0)
         { "mountButtons",   "Mount and pet buttons" },
         { "madeByTip",      "Tooltips: who of your characters can make it" },
@@ -261,6 +262,7 @@ local groups = {
         { "bgHelper",       "Battleground helper" },
         { "holidayJobs",    "Holidays on the checklist" },
         { "guildNotices",   "Guild and friend notices" },
+        { "guildEventRemind", "Guild event reminders at login" },     -- (15.5)
         { "bossShot",       "Boss kill & achievement screenshots" },
         { "lootRoll",       "Loot roll frames" },
         { "rollAdvice",     "Loot rolls: light the button to press" },
@@ -321,6 +323,7 @@ local groups = {
         { "speechNotes",    "Speech notes" },
         { "chatKeywords",   "Chat: keyword alerts" },
         { "chatSpam",       "Chat: hide repeated lines" },
+        { "chatHide",       "Chat filters I write" },     -- (15.5)
         { "chatNames",      "Chat: Alt-click a name to invite" },
         { "whisperWindow",  "Whisper window" },
         { "shortCommands",  "Short commands (/rl, /rc, /tt)" },
@@ -332,6 +335,8 @@ local groups = {
         { "groupNotices",   "Group join and leave notices" },
         { "rollTracker",    "Roll tracker" },
         { "partyQuestShare", "Share quest progress with my party" },     -- (15.0)
+        { "partyStepShare", "Party check: share my guide step" },     -- (15.5)
+        { "lootNoteShare",  "Share my wishlist with my group" },     -- (15.5)
         { "lootRulesNote",  "Loot rules when I join a group" },     -- (15.0)
         { "spamSuggest",    "Suggest spammers to ignore" },     -- (15.0)
         { "whisperKeep",    "Keep whispers between sessions" },     -- (15.0)
@@ -754,6 +759,7 @@ local DESC = {
     lootLog       = "Keeps a list of everything you loot this session. /fgui loot shows it with what a vendor would pay for it all.",
     chatKeywords  = "Words you choose are picked out in green in any channel, with a sound. Choose them with /fgui keyword and the word.",
     chatSpam      = "The same line from the same person within ten seconds is shown once (say, yell and channels).",
+    chatHide      = "Lines holding a word you chose, or in a channel you chose, are not shown. /fgui chathide <word> or /fgui chathide channel <name> adds one (the same again takes it off). Your own lines and whispers always show.",     -- (15.5)
     chatNames     = "Alt-click a name in chat to invite that player. The right-click menu of a player gains Copy name and Guild invite, where the game allows.",
     whisperWindow = "Whispers open in a window with a tab for each conversation and a line to answer in. It never pops up during a fight. /fgui whispers opens it.",
     shortCommands = "/rl reloads the interface, /rc starts a ready check, /tt whispers your target. Each is left alone if another add-on already has it.",
@@ -762,10 +768,13 @@ local DESC = {
     recentMates   = "Remembers the last forty people you grouped with. /fgui recent lists them: click to whisper, right-click to invite.",
     groupNotices  = "A line in chat and a sound when someone joins or leaves your group, and when a party is full.",
     partyQuestShare = "Party members who also use Fantasy Glass UI see how far you are with each quest, on the add-on's hidden messages (never in chat). /fgui partyquests shows who still needs which objective; theirs show whether or not you share.",     -- (15.0)
+    partyStepShare = "At a ready check (or /fgui partycheck) your add-on asks your party, and answers them: who uses Fantasy Glass UI and which guide step each is on, in one line in your own chat window. It sends a hidden add-on message to your party, never chat; off until you switch it on.",     -- (15.5)
+    lootNoteShare = "Your wishlist (the items you starred in the loot browser) goes to your group as a hidden add-on message when you join, and you see theirs: a drop on someone's list says so, and /fgui lootnotes lists who wants what. Never in chat; off until you switch it on.",     -- (15.5)
     lootRulesNote = "One line in your chat window when you join a group, and when the leader changes it: the loot method and from which quality it is rolled for.",     -- (15.0)
     spamSuggest   = "Whispers and channel lines that look like gold selling or adverts are noted, with one line in chat. /fgui spam lists who sent them: click twice to ignore one. Nobody is ignored unless you click; friends, guildmates and your group never count.",     -- (15.0)
     whisperKeep   = "The whisper window's conversations are kept when you log out, per person, until you clear them with /fgui whispers clear (or clear <name>). Off again forgets them.",     -- (15.0)
     bgPanel       = "In battlegrounds: a small panel with each base or flag, what the game says it is doing, a bar for its timer while it is being taken, and the score lines from the top of the screen. /fgui bg shows it at any time. Flag carriers' respawn times are not told to add-ons.",     -- (15.0)
+    bgScore       = "On the battleground panel: each side's kills and deaths as two bars, and your own killing blows, kills, deaths and honor with your place in your team.",     -- (15.5)
     pvpNearWarn   = "In the open world: a line on screen and a sound when an enemy player flagged for PvP comes into view (their name plate shows), once in two minutes for the same player. Not in instances or while resting. Needs enemy name plates on.",     -- (15.0)
     rollTracker   = "Gathers everyone's /roll. /fgui rolls shows them highest first and names the winner; only 1-100 and a player's first roll count.",
     restockOn     = "Things you always want with you: /fgui restock, the item and a number. Whenever a vendor sells one, the difference is bought.",
@@ -819,6 +828,7 @@ local DESC = {
     holidayJobs   = "A holiday that is on in the game's calendar is added to your checklist as a daily job, and taken off when it ends. /fgui events lists what is on now and in the next two weeks.",
     queueAlert    = "When a dungeon finder or battleground invitation arrives: a sound you hear from another window, the taskbar icon flashing, and a notice.",
     guildNotices  = "The guild message of the day as a notice when you log in or it changes, and a notice when a friend or guild mate comes online.",
+    guildEventRemind = "When you log in, one line each for the guild's and your own calendar events today and tomorrow. /fgui guildevents shows them all.",     -- (15.5)
     bossShot      = "Takes a screenshot when a boss dies and when you earn an achievement.",
     consumeBar    = "A small bar that fills itself with the potions, bandages, food and drink, flasks, elixirs and scrolls in your bags, one button each, with how many you have. Click to use. It is laid out again between fights; place it in move mode.",
     meterAuto     = "The meter's drawer comes out by itself when a fight starts and tucks itself away eight seconds after it ends. Open or close it yourself and it is left as you set it. Needs the drawer on the chat box.",
@@ -912,6 +922,7 @@ local NO_PRESET = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildR
                     starcutContrast = true, dyslexiaSpacing = true, combatCues = true, bossNoteSpeak = true,     -- (15.0: accessibility, your own choice)
                     bubbleTyping = true, minimapSky = true, minimapGemsRow = true, trackerZones = true, trackerCompact = true, snapWindows = true, posPerScreen = true,     -- (14.5)
                     shareRoute = true,     -- (15.0: it sends to your party, the owner's choice only)
+                    partyStepShare = true, lootNoteShare = true,     -- (15.5: they send to your group, the owner's choice only)
                     bubbleHideRaid = true, bubbleHideCity = true, bubbleHideCombat = true,     -- (14.0 polish: hide switches; Everything never hides bubbles)
                     bubbleMotion = true, bubbleShapes = true, bubbleMood = true, bubbleThreads = true, bubbleEmoteIcons = true, bubbleOwnBar = true, bubblePortraits = true,
                     barHotkeys = true, barMacroNames = true, barButtonStates = true, barReadyFlash = true, barTextPlates = true, ufForecast = true, quietErrors = true, snapPanels = true, chatNameSound = true,
@@ -993,6 +1004,7 @@ local NEEDS = {
     plateThreatClear = "nameplates",     -- (15.0)
     minimapGemsRow = "starcutMinimap", trackerZones = "questTracker", trackerCompact = "questTracker", bubbleTyping = "ufParty",     -- (14.5)
     shareRoute = "questGuide", followLeaderRoute = "questGuide",     -- (15.0)
+    bgScore = "bgPanel",     -- (15.5)
     minimapZoneLevels = "minimap",   -- (14.5)
     bagSecMats = "bagWindow", bagSecConsumables = "bagWindow", bagSecRecipes = "bagWindow",
     bagBindMarks = "bagWindow", bagSoulboundMark = "bagWindow", bagPlacePerChar = "bagWindow",      -- (14.5)
@@ -1178,6 +1190,7 @@ local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRan
                   starcutContrast = true, captionsMore = true, combatCues = true, readingRuler = true, dyslexiaSpacing = true, questSteps = true, bossNoteSpeak = true,     -- (15.0)
                   partyQuestShare = true, lootRulesNote = true, spamSuggest = true, whisperKeep = true, bgPanel = true, pvpNearWarn = true,     -- (15.0)
                   shareRoute = true, followLeaderRoute = true,     -- (15.0)
+                  partyStepShare = true, lootNoteShare = true, bgScore = true, chatHide = true, guildEventRemind = true,     -- (15.5)
                   dailyTip = true }     -- (15.0)
 ns.featureInstant = INSTANT
 function ns:ApplyInstant()                                   -- redraw whatever those switches show

@@ -62,9 +62,12 @@ ns:NewModule("raidTools", function()
     local reset = ns:CreateButton(panel, "Reset instances", 236, 20, function() if ns.ResetInstancesNow then ns:ResetInstancesNow() end end)
     reset:SetPoint("TOPLEFT", panel, "BOTTOMLEFT", 0, -3)            -- (hangs under the panel, and shows with it)
     ns:ButtonTip(reset, "Reset the dungeons you have been in, so the next run starts fresh. Only the group leader can, and only outside.")
-    Btn("Pull in 10", 106, 10, -38, function()
+    local pull = Btn("Pull in 10", 106, 10, -38, function(_, button)
+        if button == "RightButton" then ns:StartCountdown("pull", 10, ns:Tr("only you")); return end   -- (15.5) a pull timer on your screen only
         if C_PartyInfo and C_PartyInfo.DoCountdown then C_PartyInfo.DoCountdown(10) end
     end)
+    pcall(pull.RegisterForClicks, pull, "LeftButtonUp", "RightButtonUp")
+    ns:ButtonTip(pull, "Click: a pull countdown for the whole group. Right-click: a pull timer on your screen only.")
     local convert
     convert = Btn("To raid", 106, 120, -38, function()
         if not C_PartyInfo then return end
@@ -127,7 +130,10 @@ ns:NewModule("raidTools", function()
     for i = 1, 8 do
         local m = Icon("FantasyGlassUIRaidMark" .. i, 10 + (i - 1) * 24, -70, i)
         if m then
-            Secure(m, { type = "macro", macrotext = "/tm " .. i }, function() return MarkName(i), ns:Tr("Click: mark your target") end)
+            Secure(m, { type = "macro", macrotext = "/tm " .. i }, function()
+                local means = ns.MarkMeaning and ns.MarkMeaning(i)            -- (15.5) marking help: what it means in your group
+                return MarkName(i) .. (means and ("  |cffd0d6e0" .. means .. "|r") or ""), ns:Tr("Click: mark your target")
+            end)
             made = made + 1
         end
     end

@@ -514,7 +514,7 @@ local PLACE = {
     ["Groups and raids › Bosses"] = { "bossGuide", "bossNotes", "lootBossTip" },
     ["Groups and raids › Loot"] = { "lootRoll", "rollAdvice", "groupLoot", "lootBook", "rollTracker", "autoGreed", "lootBindSolo", "lootRulesNote" },
     ["Groups and raids › Dungeons and runs"] = { "runLog", "wipeReview", "gearCheck", "autoCombatLog", "combatLogDungeons", "raidGraphics", "runSummary15", "roleWarn15" },
-    ["Groups and raids › Queues and battlegrounds"] = { "readyAlert", "queueAlert", "bgHelper", "autoRoleCheck", "bgPanel" },
+    ["Groups and raids › Queues and battlegrounds"] = { "readyAlert", "queueAlert", "bgHelper", "autoRoleCheck", "bgPanel", "bgScore" },
     ["Bags and items › Bags and bank"] = { "bagWindow", "bankWindow", "storage", "bagBoE", "bagJunkIcon", "bagCombatUse", "bagSetMark", "bagBindMarks", "bagSoulboundMark", "bagPlacePerChar", "openAll", "lootLog", "bagQualityTint", "reagentBars" },
     ["Bags and items › Bag sections"] = { "bagSecMine", "bagSecUpgrades", "bagSecSets", "bagSecBoE", "bagSecMats", "bagSecConsumables", "bagSecRecipes" },
     ["Bags and items › Gear and upgrades"] = { "upgradeArrows", "upgradePrompt", "equipSets", "setOnFrame", "setsFollowSpec", "specButtons", "enchantCheck", "inspectLevels" },
@@ -529,7 +529,7 @@ local PLACE = {
     ["Quests and map › Info bar"] = { "infobar", "infobarExtras", "infobarPlugins", "clock12", "clockServer" },
     ["Quests and map › World map and travel"] = { "mapCoords", "mapGroup", "smallMap", "mapWindowed", "flightTimer" },
     ["Quests and map › Progress"] = { "goalsPanel", "loginBriefing", "weeklyRecap", "milestones", "lifetimeStats", "holidayJobs", "repFollow", "petCare", "reagentWatch" },
-    ["Chat and people › Chat"] = { "chat", "chatSkin", "chatExtras", "chatClassColors", "chatHighlight", "chatNameSound", "chatHistory", "chatEditTop", "chatButtons", "chatKeywords", "chatSpam", "spamSuggest", "shortCommands" },
+    ["Chat and people › Chat"] = { "chat", "chatSkin", "chatExtras", "chatClassColors", "chatHighlight", "chatNameSound", "chatHistory", "chatEditTop", "chatButtons", "chatKeywords", "chatSpam", "chatHide", "spamSuggest", "shortCommands" },
     -- (14.0) the bubbles on a section of their own: the look first, then what they mark, then what quiets them
     ["Chat and people › Chat bubbles"] = { "chatBubbles", "bubbleNames", "bubbleClassName", "bubbleShapes", "bubbleMotion", "bubbleMood", "bubbleEmoteIcons", "bubbleEmoteSoft", "bubbleOwnBar", "bubbleTyping", "bubbleThreads", "bubblePortraits",
                                           "bubbleNameGlow", "bubbleKeywords", "bubbleCalls", "bubbleFriends", "bubbleTarget", "bubbleMarkers", "bubbleQuest", "bubbleLanguage", "bubbleLetters", "bubbleShorthand",
@@ -539,7 +539,7 @@ local PLACE = {
                                           "bubbleVendorQuiet", "bubbleOutline", "bubbleSpeak" },
     ["Chat and people › Whispers and invites"] = { "whisperWindow", "whisperKeep", "chatNames", "autoInvite", "whisperInvite", "whisperInviteAll", "declineDuels" },
     ["Chat and people › Player tooltips"] = { "playerTips", "tipTitle", "tipRealm", "tipGuild", "tipGuildRank", "tipLevel", "tipFaction", "tipPvP", "tipHealthBar", "tipTarget", "tipRole", "tipFriend", "tipHealth", "tipCombatHide" },
-    ["Chat and people › People"] = { "friendColors", "playerNotes", "recentMates", "groupNotices", "guildNotices", "partyQuestShare" },
+    ["Chat and people › People"] = { "friendColors", "playerNotes", "recentMates", "groupNotices", "guildNotices", "partyQuestShare", "guildEventRemind", "partyStepShare", "lootNoteShare" },
     ["Done for you › Around the game"] = { "fastLoot", "deleteFill", "skipCinematics", "autoStand", "autoDismount", "autoRes", "autoSummon", "fishingMode" },
     ["Done for you › Game settings"] = { "tweakCamera", "tweakErrorVoice", "tweakBgSound", "tweakScreenshot", "tweakAutoLoot", "tweakLootMouse", "tweakSelfCast", "tweakPlateRange", "tweakPlateStack", "tweakPlateTarget", "tweakPlateDim", "tweakCameraFollow", "tweakWeather", "tweakBgFps", "tweakTutorials", "tweakProfanity", "tweakMusic", "tweakAmbience", "tweakDeathGrey", "tweakGlow", "talkingHeadHide", "talkingHeadMove" },
     ["Layout and profiles › Moving and scale"] = { "pixelPerfect", "snapWindows", "posPerScreen" },     -- (14.5: the two places switches)

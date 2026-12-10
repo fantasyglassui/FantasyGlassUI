@@ -41672,6 +41672,140 @@ end)
 -- (15.5) secd tests go above this line
 -- (15.5) sece tests go above this line
 -- (15.5) secf tests go above this line
+try("15.5: party quest progress on the guide panel, and the party check's messages", function()
+    if type(ns.PartyQuestGuideLine) ~= "function" or type(ns.PartyStepParse) ~= "function" then error("no helpers") end
+    local line = ns.PartyQuestGuideLine({ Bob = { [5] = { { done = 3, need = 8 } } }, Ann = { [5] = { { done = 1, need = 1 } } }, Cid = { [9] = {} } }, 5)
+    if type(line) ~= "string" or not line:find("Bob 3/8", 1, true) or not line:find("Ann", 1, true) or line:find("Cid", 1, true) then error("line: " .. tostring(line)) end
+    if ns.PartyQuestGuideLine({ Bob = { [5] = {} } }, 6) ~= nil then error("a quest nobody has said something") end
+    local msg = ns.PartyStepEncode({ quest = 12, kind = "do", title = "Boars" })
+    local k, info = ns.PartyStepParse(msg)
+    if k ~= "step" or info.quest ~= 12 or info.kind ~= "do" then error("not read back: " .. tostring(msg)) end
+    if ns.PartyStepParse("PSQ") ~= "ask" then error("the ask") end
+    for _, bad in ipairs({ "PS:x::", "PS:0:do:", "PS:1:DO:", "PS:1:do:a|cff", "GRS1:-" }) do
+        if ns.PartyStepParse(bad) ~= nil then error("accepted " .. bad) end
+    end
+    local _, summary = ns.PartyStepLines({ "Ann", "Bob", "Cid" }, { Ann = info, Bob = { title = "Other" } }, info)
+    if not summary:find("2 of 3", 1, true) or not summary:find("Ann", 1, true) or not summary:find("Cid", 1, true) then error("summary: " .. summary) end
+    local keep = ns.db.partyStepShare
+    ns.db.partyStepShare = false
+    local okA, sent = pcall(ns.partyStepTest.Answer)
+    local okQ, asked = pcall(ns.PartyCheckAsk, true)
+    ns.db.partyStepShare = keep
+    if not okA or sent ~= false or not okQ or asked ~= false then error("sent with sharing off") end
+end)
+try("15.5: group loot notes are checked, kept per player and named on a drop", function()
+    if ns.LootNoteEncode({ 5, 7, 0, 1.5 }) ~= "LN:5,7" then error("encoded") end
+    local k, ids = ns.LootNoteParse("LN:5,7")
+    if k ~= "list" or #ids ~= 2 then error("not read") end
+    for _, bad in ipairs({ "LN:5,,7", "LN:,5", "LN:x", "LN:12345678", "LN:" .. string.rep("1,", 31) .. "1" }) do
+        if ns.LootNoteParse(bad) ~= nil then error("accepted " .. bad) end
+    end
+    if ns.LootNoteParse("LNQ") ~= "ask" then error("the ask") end
+    local store = {}
+    ns.LootNoteHear(store, "Bob", { 5 })
+    ns.LootNoteHear(store, "Ann", { 5, 9 })
+    if ns.LootNoteHear(store, "bad|name", { 5 }) then error("a bad name kept") end
+    local who = ns.LootNoteWho(store, 5)
+    if #who ~= 2 or who[1] ~= "Ann" then error("who") end
+    ns.LootNoteHear(store, "Bob", {})
+    if store.Bob ~= nil then error("an empty list kept") end
+    local keep = ns.db.lootNoteShare
+    ns.db.lootNoteShare = false
+    local text = ns.LootNoteText(5)
+    local okS, sent = pcall(ns.lootNoteTest.Send, true)
+    ns.db.lootNoteShare = keep
+    if text ~= nil then error("named with sharing off") end
+    if not okS or sent ~= false then error("sent with sharing off") end
+end)
+try("15.5: guild message history, bank log search, event reminders, roster filters", function()
+    local list = {}
+    if not ns.MotdKeep(list, "Raid at 8", 1) or ns.MotdKeep(list, "Raid at 8", 2) or not ns.MotdKeep(list, "Bank day", 3) then error("kept twice or not at all") end
+    if #list ~= 2 or list[1].text ~= "Bank day" then error("not newest first") end
+    for i = 1, 40 do ns.MotdKeep(list, "m" .. i, i) end
+    if #list ~= ns.MOTD_KEEP then error("not capped") end
+    local log = { { kind = "deposit", name = "Bob", item = "|cff1eff00|Hitem:2589::|h[Linen Cloth]|h|r", count = 20, tab = "Tab 1", hours = 2 },
+                  { kind = "withdraw", name = "Ann", item = "5g", tab = "Gold", hours = 3 } }
+    if #ns.GBLogFilter(log, "linen") ~= 1 or #ns.GBLogFilter(log, "ann gold") ~= 1 or #ns.GBLogFilter(log, "") ~= 2 or #ns.GBLogFilter(log, "nobody") ~= 0 then error("search") end
+    if not ns.GBLogText(log[1]):find("20 x", 1, true) then error("count") end
+    if ns.GBLogHours(0, 1, 2, 3) ~= 720 + 51 then error("hours") end
+    local ev = ns.GuildEventReminderLines({ { title = "Raid", inDays = 1, hour = 20, minute = 0 }, { title = "Meet", inDays = 0 }, { title = "Later", inDays = 3 } })
+    if #ev ~= 2 or not ev[1]:find("Meet", 1, true) or not ev[2]:find("20:00", 1, true) then error("reminders") end
+    local members = { { name = "Ann", level = 30, online = false, hours = 50 }, { name = "Bob", level = 55, online = true, profs = { "Alchemy 150" } },
+                      { name = "Cid", level = 60, online = false, hours = 400 } }
+    local _, n1 = ns.GuildRosterLines(members, "online")
+    local _, n2 = ns.GuildRosterLines(members, "50-60")
+    local _, n3 = ns.GuildRosterLines(members, "7d")
+    local _, n4 = ns.GuildRosterLines(members, "offline 30")
+    local _, n5 = ns.GuildRosterLines(members, "online alchemy")
+    if n1 ~= 1 or n2 ~= 2 or n3 ~= 2 or n4 ~= 1 or n5 ~= 1 then error(format("filters %s %s %s %s %s", n1, n2, n3, n4, n5)) end
+end)
+try("15.5: friend notes, why you ignored someone, chat filters you write", function()
+    local t = ns.FriendInfoWithNote("Elwynn Forest", "good tank")
+    if not t:find("Elwynn Forest", 1, true) or not t:find("good tank", 1, true) then error("note line") end
+    if ns.FriendInfoWithNote(t, "good tank") ~= t then error("drawn twice") end
+    if ns.FriendInfoWithNote("x", nil) ~= "x" then error("no note changed it") end
+    local store = {}
+    if not ns.IgnoreNoteSet(store, "Bob", "spams trade", 10) or ns.IgnoreNoteSet(store, "bad|x", "y", 1) then error("note set") end
+    ns.IgnoreNoteSet(store, "Bob", "", 20)
+    if store.Bob.why ~= "spams trade" or store.Bob.at ~= 10 then error("an empty reason replaced one") end
+    local lines = ns.IgnoreLines({ "Bob", "Cid" }, store, 100)
+    if #lines ~= 2 or not tostring(lines[1].right):find("spams trade", 1, true) then error("lines") end
+    if not ns.ChatHideCheck("WTS cheap GOLD", nil, { "gold" }, {}) then error("a word") end
+    if not ns.ChatHideCheck("hello", "Trade - City", {}, { "trade" }) then error("a channel") end
+    if ns.ChatHideCheck("hello", nil, { "gold" }, { "trade" }) then error("hid a clean line") end
+    local keep = ns.db.chatHide
+    ns.db.chatHide = false
+    local hidden = ns.ChatHideFilter(nil, "CHAT_MSG_SAY", "gold", "Someone")
+    ns.db.chatHide = keep
+    if hidden then error("hid with the filters off") end
+end)
+try("15.5: battleground score, weekly honor goal, call-outs", function()
+    local s = ns.BGScoreSummary({ { name = "Me", faction = 1, honorableKills = 5, deaths = 1, killingBlows = 2 }, { name = "A", faction = 1, honorableKills = 9 },
+        { name = "H", faction = 0, honorableKills = 3, deaths = 4 }, { name = "junk", faction = 7 } }, "Me")
+    if s.sides[1].hk ~= 14 or s.sides[0].deaths ~= 4 or s.sides[1].players ~= 2 then error("sides") end
+    if not s.me or s.me.place ~= 2 or s.me.of ~= 2 then error("my place") end
+    if ns.BGScoreSummary({}, "Me").me ~= nil then error("me without a score") end
+    local start = ns.HonorWeekStart(1000000, 3600)
+    if start > 1000000 or 1000000 - start > 7 * 86400 then error("week start " .. start) end
+    local rec = ns.HonorWeekRoll({ start = 1, honor = 50, told = true }, 2)
+    if rec.honor ~= 0 or rec.told then error("a new week kept the count") end
+    if not ns.HonorGoalLine(1200, 5000, 400):find("3800", 1, true) or ns.HonorGoalLine(1, 0) ~= nil then error("goal line") end
+    if ns.CalloutFill("Incoming {place}!", "Stables") ~= "Incoming Stables!" then error("place") end
+    if ns.CalloutFill("x|cff {place}\n", "%1") ~= "xcff %1" then error("not cleaned: " .. ns.CalloutFill("x|cff {place}\n", "%1")) end
+end)
+try("15.5: duels by class, the PvP log and marking help", function()
+    local t = { "%1$s has defeated %2$s in a duel", "%2$s has fled from %1$s in a duel" }
+    local w, l = ns.DuelParse("Me has defeated Bob in a duel", t)
+    local w2, l2 = ns.DuelParse("Bob has fled from Me in a duel", t)
+    if w ~= "Me" or l ~= "Bob" or w2 ~= "Me" or l2 ~= "Bob" then error("parse") end
+    if ns.DuelParse("Nothing to see", t) ~= nil then error("a stray line") end
+    local stats = {}
+    ns.DuelCount(stats, "MAGE", true); ns.DuelCount(stats, "MAGE", false); ns.DuelCount(stats, nil, true)
+    if stats.MAGE.w ~= 1 or stats.MAGE.l ~= 1 or stats.UNKNOWN.w ~= 1 then error("counts") end
+    local lines = ns.DuelLines(stats)
+    if #lines ~= 3 or not tostring(lines[1].right):find("2", 1, true) then error("lines") end
+    local log = {}
+    for i = 1, 40 do ns.PvPLogAdd(log, { kind = "kill", zone = "Z" .. i, at = i }) end
+    if #log ~= ns.PVP_LOG_KEEP or log[1].zone ~= "Z40" then error("log not capped, newest first") end
+    if not ns.PvPLogText({ kind = "bg", zone = "Warsong Gulch", seconds = 600, honor = 80 }):find("Warsong", 1, true) then error("bg text") end
+    local plan = ns.MarkPlanLine({ [8] = "focus", [7] = "-" })
+    if not plan:find("{skull} focus", 1, true) or plan:find("{cross}", 1, true) then error("plan: " .. plan) end
+    if ns.MarkMeaning(9) ~= nil or ns.MarkMeaning(5, {}) == nil then error("meaning") end
+end)
+try("15.5: the route planned for a group of 2 to 5", function()
+    if type(ns.PlannerKillShare) ~= "function" then return end          -- (the planner is a separate add-on)
+    if ns.PlannerKillShare(1) ~= 1 or math.abs(ns.PlannerKillShare(5) - 0.28) > 0.001 then error("kill share") end
+    if not (ns.PlannerGroupPace(2) < 1 and ns.PlannerGroupPace(5) < ns.PlannerGroupPace(2)) then error("pace") end
+    if ns.PlannerSizeAllows({ dungeon = true }, 4) ~= false or ns.PlannerSizeAllows({ dungeon = true }, 5) ~= true then error("dungeons") end
+    if ns.PlannerSizeAllows({}, 3) ~= nil then error("a solo quest") end
+    local keep = ns.db.plannerGroupSize
+    ns.db.plannerGroupSize = 0
+    local none = ns.PlannerPlannedSize()
+    ns.db.plannerGroupSize = 9
+    local most = ns.PlannerPlannedSize()
+    ns.db.plannerGroupSize = keep
+    if none ~= nil or most ~= 5 then error("size") end
+end)
 -- (15.5) secg tests go above this line
 -- (15.5) sech tests go above this line
 -- (15.5) seci tests go above this line

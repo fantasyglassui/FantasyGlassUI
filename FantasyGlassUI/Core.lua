@@ -237,6 +237,7 @@ ns.defaults = {
     shareRoute       = false,       -- (15.0) as party leader, tell the party which guide step you are on (the owner's choice: off)
     followLeaderRoute = true,       -- (15.0) show the party leader's shared step on the guide panel
     plannerGroup     = "solo",      -- which quests the route planner may pick: solo, grouped or all
+    plannerGroupSize = 0,           -- (15.5) plan for a group of 2 to 5 players (0: as you are)
     plannerLearnFlights = true,
     plannerRested    = true,        -- kills count double while you are rested
     plannerRewards   = true,        -- a better item among a quest's rewards adds to its worth
@@ -298,10 +299,13 @@ ns.defaults = {
     groupNotices     = false,       -- a line and a sound when someone joins or leaves
     rollTracker      = true,        -- /fgui rolls
     partyQuestShare  = false,       -- (15.0) tell your party (those with the add-on) how far you are with each quest
+    partyStepShare   = false,       -- (15.5) at a ready check, ask the party and answer: who has the add-on, who is on your guide step
+    lootNoteShare    = false,       -- (15.5) share your wishlist with your group and see theirs (group loot notes)
     lootRulesNote    = true,        -- (15.0) one line with the loot method and threshold when you join a group
     spamSuggest      = false,       -- (15.0) spot spam in chat and list who to ignore (you confirm each)
     whisperKeep      = false,       -- (15.0) keep the whisper window's conversations between sessions (/fgui whispers clear)
     bgPanel          = false,       -- (15.0) a battleground panel: each base or flag, what it is doing, and its timer
+    bgScore          = false,       -- (15.5) the battleground's score on the battleground panel, in the Starcut look
     pvpNearWarn      = false,       -- (15.0) a heads-up when an enemy player flagged for PvP comes near in the open world
     raidSort         = "group",     -- raid frames by group, role or name
     flightTimer      = true,        -- a bar for the time left on a flight path
@@ -332,10 +336,12 @@ ns.defaults = {
     lootLog          = true,        -- /fgui loot
     chatKeywords     = true,        -- words you chose are picked out (nothing until you choose one)
     chatSpam         = false,       -- the same line repeated within seconds is hidden
+    chatHide         = false,       -- (15.5) chat filters you write: hide lines with your words or channels (/fgui chathide)
     chatNames        = true,        -- Alt-click a name to invite; more in the right-click menu
     whisperWindow    = false,       -- whisper conversations in a window of their own
     shortCommands    = true,        -- /rl, /rc, /tt
     guildNotices     = false,       -- the guild message of the day and who came online, as notices
+    guildEventRemind = false,       -- (15.5) the guild's events today and tomorrow, one line each at login
     friendColors     = true,        -- friends list names in class colors
     specButtons      = true,        -- talent set buttons on the character window
     enchantCheck     = false,       -- a mark on gear with no enchant or an empty socket
@@ -3808,6 +3814,7 @@ ns.helpLines = {
     { "/fgui missing", "who in your group is not here" },
     { "/fgui rolls", "everyone's /roll, highest first (\"clear\" starts a new round)" },
     { "/fgui pull 10", "a pull countdown for everyone in the group (/fgui break 5 is a break, in minutes)" },
+    { "/fgui pull me 10", "a pull timer on your screen only; nothing is sent" },     -- (15.5)
     { "/fgui kicks <name> <name> ...", "the order your group takes turns interrupting (empty: everyone, A to Z)" },
     { "/fgui testgroup", "group practice: made-up group mates, to see group cooldowns, the interrupt rotation and buff coverage alone" },
     { "/fgui showcase", "screenshot mode: every frame with sample data and nothing in the way; again to end" },
@@ -3867,6 +3874,17 @@ ns.helpLines = {
     { "/fgui chattabs [questing|raiding|trading]", "make a Loot tab and a Whispers tab, or a preset's tabs" },
     { "/fgui keyword <word>", "pick that word out in chat, with a sound (again to stop)" },
     { "/fgui bubblemute <name>", "hide that player's chat bubbles; chat stays (again to stop)" },
+    { "/fgui partycheck", "who in your party has the add-on and who is on your guide step (with Party check on)" },     -- (15.5)
+    { "/fgui lootnotes", "the wishlists your group shares: who wants what" },     -- (15.5)
+    { "/fgui motd", "your guild's messages of the day, newest first" },     -- (15.5)
+    { "/fgui gblog [words]", "the guild bank log, searchable (open the guild bank first)" },     -- (15.5)
+    { "/fgui ignored [name why]", "your ignore list with why you ignored each player" },     -- (15.5)
+    { "/fgui chathide <word> | channel <name>", "hide chat lines with that word, or a channel (again to stop)" },     -- (15.5)
+    { "/fgui honorgoal <number|off>", "a goal for this week's honor" },     -- (15.5)
+    { "/fgui callouts [add <text>]", "battleground call-outs to copy and paste yourself" },     -- (15.5)
+    { "/fgui duels", "your duels won and lost, by class" },     -- (15.5)
+    { "/fgui pvplog", "your recent battlegrounds, duels and honorable kills" },     -- (15.5)
+    { "/fgui marks [1-8 <meaning>]", "what each target marker means in your group, and a plan to copy" },     -- (15.5)
     { "/fgui want [less, more, calm, light or back]", "settings by goal: less clutter, more information, a calmer screen, lighter on a slow computer" },
     { "/fgui chartype [main, alt, bank or off]", "this character's kind: each kind shares one profile" },
     { "/fgui importbars [bartender, dominos, elvui or shadowed]", "place your bars and frames where that add-on had them (while it is still loaded)" },
@@ -3909,6 +3927,7 @@ ns.helpLines = {
     { "/fgui partyquests", "who in your party still needs which quest objective (party members with the add-on who share)" },     -- (15.0)
     { "/fgui spam [clear]", "the players whose messages looked like spam this session; click twice to ignore one" },     -- (15.0)
     { "/fgui guild [word]", "your guild: level, class, professions, where they are or when last seen, and your notes" },     -- (15.0)
+    { "/fgui guild online 50-60 7d alchemy", "the guild list filtered: online, a level range, seen in the last days, a profession" },     -- (15.5)
     { "/fgui guildevents", "the guild's events and your own from the game's calendar, the next 30 days" },     -- (15.0)
     { "/fgui lfgtags [add <words>]", "tags for the group finder: click them on, then copy the line" },     -- (15.0)
     { "/fgui honor", "honor this session and an hour, and per battleground" },     -- (15.0)
@@ -4115,6 +4134,17 @@ ns.toolCommands = {
     theme = function(t) ns:ThemeCommand(t) end,                 -- (14.0; "/fgui theme" alone is caught before this)
     keyword = function(t) ns:ListCommand("keywords", t, "Chat keywords") end,
     bubblemute = function(t) ns:ListCommand("bubbleMute", t, "Muted bubbles") end,
+    partycheck = function() ns:PartyCheckCommand() end,             -- (15.5) SocialSecG155.lua
+    lootnotes = function() ns:ShowLootNotes() end,                  -- (15.5)
+    motd = function() ns:ShowMotdHistory() end,                     -- (15.5)
+    gblog = function(t) ns:GuildBankLogCommand(t) end,              -- (15.5)
+    ignored = function(t) ns:IgnoredCommand(t) end,                 -- (15.5)
+    chathide = function(t) ns:ChatHideCommand(t) end,               -- (15.5)
+    honorgoal = function(t) ns:HonorGoalCommand(t) end,             -- (15.5) PvPSecG155.lua
+    callouts = function(t) ns:CalloutsCommand(t) end,               -- (15.5)
+    duels = function() ns:ShowDuels() end,                          -- (15.5)
+    pvplog = function() ns:ShowPvPLog() end,                        -- (15.5)
+    marks = function(t) ns:MarksCommand(t) end,                     -- (15.5)
     want = function(t) ns:WantCommand(t) end,                       -- (15.0) SettingsHelp15.lua: settings by goal
     chartype = function(t) ns:CharTypeCommand(t) end,               -- (15.0) a profile for main, alt or bank characters
     importbars = function(t) ns:ImportBarsCommand(t) end,           -- (15.0) layouts from Bartender4, Dominos, ElvUI, Shadowed Unit Frames

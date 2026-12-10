@@ -176,6 +176,8 @@ Lifetime.lua
 Arena.lua
 SocialSecF15.lua
 PvPSecF15.lua
+SocialSecG155.lua
+PvPSecG155.lua
 Upgrades.lua
 AltSetup.lua
 Raid.lua

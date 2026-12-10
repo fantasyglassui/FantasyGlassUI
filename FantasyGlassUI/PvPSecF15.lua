@@ -191,7 +191,8 @@ do
                 bar:Hide()
             end
         end
-        f:SetHeight(-top + 6 + n * 19)
+        local score = ns.BGScoreDraw and ns.BGScoreDraw(f, top - n * 19) or 0     -- (15.5) the score, with bgScore
+        f:SetHeight(-top + 6 + n * 19 + score)
         return n
     end
     local function Want()
@@ -295,6 +296,7 @@ local function ReadHonor()
         if d > 0 and d < 100000 then
             honor.session = honor.session + d
             if honor.bg then honor.bg.honor = honor.bg.honor + d end
+            if ns.HonorWeekAdd then pcall(ns.HonorWeekAdd, d) end            -- (15.5) the weekly honor goal
         end
     end
     honor.last, honor.lastMax = v, m
@@ -308,7 +310,10 @@ local function Zone()
         local b = honor.bg
         honor.bg = nil
         local seconds = GetTime() - b.start
-        if seconds >= 60 then ns.HonorKeep(HonorLog(), { zone = b.zone, honor = b.honor, seconds = math.floor(seconds), at = b.at }) end
+        if seconds >= 60 then
+            ns.HonorKeep(HonorLog(), { zone = b.zone, honor = b.honor, seconds = math.floor(seconds), at = b.at })
+            if ns.PvPLogBattleground then pcall(ns.PvPLogBattleground, b.zone, b.honor, math.floor(seconds), b.at) end   -- (15.5) recent PvP fights
+        end
     end
 end
 function ns:ShowHonor()
@@ -322,6 +327,7 @@ function ns:ShowHonor()
         lines[#lines + 1] = { left = honor.bg.zone .. "  |cff9aa4b4" .. ns:Tr("now") .. "|r",
             right = format(ns:Tr("%d honor, %d an hour"), honor.bg.honor, ns.HonorPerHour(honor.bg.honor, now - honor.bg.start)) }
     end
+    if ns.HonorGoalLines then for _, l in ipairs(ns.HonorGoalLines()) do lines[#lines + 1] = l end end   -- (15.5) the weekly goal
     local log = HonorLog()
     if #log > 0 then
         lines[#lines + 1] = { left = " " }

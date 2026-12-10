@@ -508,9 +508,10 @@ function ns.PlannerQuestTime(rec, ctx)
     ctx = ctx or {}
     local speed = tonumber(ctx.speed) or 0
     local t = 0
+    local hands = tonumber(ctx.groupPace) or 1          -- (15.5: kills and drops go faster in a planned group)
     for _, o in ipairs(rec.objectives or {}) do
-        if o.kind == "kill" then t = t + Count(o) * 25
-        elseif o.kind == "item" then t = t + Count(o) * 25 / 0.5
+        if o.kind == "kill" then t = t + Count(o) * 25 * hands
+        elseif o.kind == "item" then t = t + Count(o) * 25 / 0.5 * hands
         elseif o.kind == "place" then t = t + 0
         else t = t + 60 end
         if speed > 0 then t = t + Spread(o) / speed end
@@ -607,7 +608,7 @@ local function KillPart(rec, ctx)
             xp = xp + kills * each
         end
     end
-    return xp
+    return xp * (tonumber(ctx.killShare) or 1)          -- (15.5: planned for a group, each gets a share; PlannerGroupSize155.lua)
 end
 
 -- Kills earn double while rested: the extra is the kill experience, up to what is left of the pool
