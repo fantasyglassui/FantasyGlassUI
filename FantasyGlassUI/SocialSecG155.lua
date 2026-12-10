@@ -41,10 +41,6 @@ local function MyStep()
     if type(steps) ~= "table" then return nil end
     return steps[at], steps, at
 end
-local function Redraw()
-    if ns.GuideMarkDirty then ns.GuideMarkDirty() end
-    if ns.GuideRedraw then pcall(ns.GuideRedraw, ns) end
-end
 
 ------------------------------------------------------------------------------------------
 -- 121. Your party's quest progress on the guide panel: under the step you are on, who else in the party

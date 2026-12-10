@@ -34,10 +34,6 @@ end
 local function Instance()
     if ns.Endgame15Instance then return ns.Endgame15Instance() end
 end
-local function ItemID(link)
-    if type(link) ~= "string" or Secret(link) then return nil end
-    return tonumber(link:match("|Hitem:(%d+)"))
-end
 -- Text with colors and links made plain ("[Item]"), for copying.
 function ns.PlainText155(s)
     s = tostring(s or "")
@@ -84,15 +80,14 @@ function ns.WipeFreeStreak155(runs, instance, extra)
         for _, r in ipairs(list) do if r == extra then seen = true end end
         if not seen then list[#list + 1] = extra end
     end
-    local now, best, run = 0, 0, 0
+    local best, run = 0, 0
     for _, r in ipairs(list) do
         if type(r) == "table" and r.instance == instance and Kills(r) > 0 then
             if Wipes(r) > 0 then run = 0 else run = run + 1 end
             if run > best then best = run end
         end
     end
-    now = run
-    return now, best
+    return run, best
 end
 -- The words for the run's line: "3 runs here without a wipe", or nil under two.
 function ns.WipeFreeWords155(n)
