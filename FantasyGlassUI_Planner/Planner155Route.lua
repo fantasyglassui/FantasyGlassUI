@@ -426,6 +426,23 @@ function ns.PlannerChainFind(rest, logQuests, step)
         for _, q in ipairs(type(logQuests) == "table" and logQuests or {}) do
             if type(q.name) == "string" and q.name:lower():find(want, 1, true) then return q.id end
         end
+        -- (15.5) then by word, singular or plural: "wolf" finds "Wolves of the Hills", "spider" finds "Spiders"
+        local stems = {}
+        for w in want:gmatch("%a+") do
+            local stem = w:gsub("ies$", ""):gsub("ves$", ""):gsub("es$", ""):gsub("s$", ""):gsub("fe?$", ""):gsub("y$", "")
+            if #stem < 3 then stem = w end
+            stems[#stems + 1] = stem
+        end
+        if #stems == 0 then return nil end
+        for _, q in ipairs(type(logQuests) == "table" and logQuests or {}) do
+            if type(q.name) == "string" then
+                local name, all = " " .. q.name:lower():gsub("%A+", " "), true
+                for _, stem in ipairs(stems) do
+                    if not name:find(" " .. stem, 1, true) then all = false; break end
+                end
+                if all then return q.id end
+            end
+        end
         return nil
     end
     return type(step) == "table" and tonumber(step.quest) or nil

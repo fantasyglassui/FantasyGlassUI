@@ -21056,8 +21056,12 @@ try("13.4 feel: seams", function()
         local menu = ns:GuideStepMenu(qstep)
         if not (menu and menu.buttons and menu.buttons[2]) then error("the step's menu: the built-in entry and the action") end
         if menu.buttons[1].entryLabel ~= ns:Tr("Never suggest this quest") then error("the built-in entry first: " .. tostring(menu.buttons[1].entryLabel)) end
-        if menu.buttons[2].entryLabel ~= "Do the thing" then error("the action after it: " .. tostring(menu.buttons[2].entryLabel)) end
-        click(menu.buttons[2])
+        -- (15.5) other step actions may apply to a quest step too (the planner's "Show the quest chain"): the
+        -- registered action comes after the built-in entry, wherever among those it falls
+        local mine
+        for i = 2, #menu.buttons do if menu.buttons[i].entryLabel == "Do the thing" then mine = menu.buttons[i] end end
+        if not mine then error("the action after it: " .. tostring(menu.buttons[2].entryLabel)) end
+        click(mine)
         if acted ~= qstep then error("the action's click calls fn(step)") end
         local nmenu = ns:GuideStepMenu({ kind = "note", text = "a" })
         if not (nmenu and nmenu.buttons[1].entryLabel == "Do the thing") then error("a note: only the action") end
@@ -23182,7 +23186,8 @@ try("13.5 together: seams", function()
         end
         if not ((src:find("function ns.BuildPlannerSwitches", 1, true) or 0) > last) then error("the sections are above the window's settings") end
         -- (15.0: the levelling pages' section, LevellingSection, comes last, after the six)
-        if not src:find("{ " .. table.concat(names, ", ") .. ", LevellingSection }", 1, true) then error("the window calls the sections in that order") end
+        -- (15.5: the levelling and route rows of group B, Levelling155Section, come after it)
+        if not src:find("{ " .. table.concat(names, ", ") .. ", LevellingSection, Levelling155Section }", 1, true) then error("the window calls the sections in that order") end
         local page = env.CreateFrame("Frame")
         ns.BuildGuidePage(page)
         if not (tonumber(page.contentHeight) and page.contentHeight >= 896) then error("the page's height: " .. tostring(page.contentHeight)) end
