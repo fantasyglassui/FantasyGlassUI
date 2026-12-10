@@ -31999,7 +31999,7 @@ try("folders B: recorders moved, not copied", function()
     local names = { "GoldJob", "GoldYield", "GoldRunSlice", "GoldBusy", "GoldInFight", "GoldTickOn", "GoldItemValue", "GoldVendorNote",
                     "GoldVendorBuy", "GoldMobNote", "GoldGatherSent", "GoldFoldNodes", "GoldRecipesRead" }
     local files = folderFiles.FantasyGlassUI_Gold
-    if type(files) ~= "table" or #files ~= 10 then error("the gold folder's files") end   -- (14.5: GoldMoreWindow and GoldCraftQueue joined; 15.0: GoldProfPlan, GoldBagSpace and GoldTrade15)
+    if type(files) ~= "table" or #files ~= 11 then error("the gold folder's files") end   -- (14.5: GoldMoreWindow and GoldCraftQueue joined; 15.0: GoldProfPlan, GoldBagSpace and GoldTrade15; 15.5: GoldDesk155)
     local function Escape(s) return (s:gsub("%p", "%%%0")) end
     for _, n in ipairs(names) do
         local fn = ns[n]
@@ -41669,6 +41669,165 @@ end)
 -- (15.5) seca tests go above this line
 -- (15.5) secb tests go above this line
 -- (15.5) secc tests go above this line
+try("15.5 secd (66-70, 74, 78, 80): bid and cancel advice, post log, undercut since your last visit, gathering runs, fishing an hour, price trends, trade chat prices", function()
+    local keep = { info = ns.GetItemInfo, entry = ns.PriceEntry, visit = ns.db.goldUndercutVisit, chat = ns.db.chatLinkPrice, run = ns.gatherRun }
+    local ok, err = pcall(function()
+        if ns.defaults.goldUndercutVisit ~= false or ns.defaults.chatLinkPrice ~= false then error("the two new switches start off") end
+        -- 69: a starting bid from the lowest day, or buyout only
+        local e = { price = 1000, day = 20261210, hist = { [20261201] = 600, [20261205] = 900, [20261208] = 1000 } }
+        local bid, why = ns.GoldBidAdvice(e, 999, 100, 2)
+        if bid ~= 600 or type(why) ~= "string" then error("bid: " .. tostring(bid)) end
+        local b2, w2 = ns.GoldBidAdvice(e, 999, 100, 30)
+        if b2 ~= nil or type(w2) ~= "string" then error("a busy market is buyout only") end
+        if ns.GoldBidAdvice({ hist = { [20261201] = 950, [20261202] = 960, [20261203] = 970 } }, 999, 0, 1) ~= nil then error("a steady price takes no lower bid") end
+        if ns.GoldBidAdvice({ hist = { [20261201] = 1 } }, 999, 0, 1) ~= nil then error("too little history") end
+        local plan = ns.GoldPostPlan({ entry = e, today = 20261210, vendor = 100, have = 1, item = true })
+        if not plan or plan.bid ~= 600 then error("the plan carries the bid for an item") end
+        local plan2 = ns.GoldPostPlan({ entry = e, today = 20261210, vendor = 100, have = 1 })
+        if not plan2 or plan2.bid ~= nil then error("a commodity takes no bid") end
+        -- 70: cancel or let it run
+        if ns.AuctionCancelAdvice({ by = 0, mine = 100, lowest = 100 }, 0) ~= nil then error("the lowest needs no advice") end
+        if ns.AuctionCancelAdvice({ by = 3000, mine = 10000, lowest = 7000, qty = 1 }, 0) ~= "cancel" then error("a big undercut: cancel") end
+        if ns.AuctionCancelAdvice({ by = 100, mine = 10000, lowest = 9900, qty = 1 }, 0) ~= "wait" then error("a small one: wait") end
+        if ns.AuctionCancelAdvice({ by = 3000, mine = 10000, lowest = 7000, qty = 1 }, 7000) ~= "vendor" then error("a vendor pays as much") end
+        ns.GetItemInfo = function(_, id) return "Item " .. tostring(id) end          -- (no vendor price)
+        local row = { id = 5, mine = 10000, lowest = 7000, by = 3000, qty = 1 }
+        local _, cancelWhy = ns.AuctionCancelAdvice(row, 0)
+        local lines = ns.UndercutLines({ row }, 0)
+        if #lines ~= 1 or not lines[1]:find(cancelWhy, 1, true) then error("the panel line carries the advice: " .. tostring(lines[1])) end
+        -- 67: the post log keeps its cap
+        local log = {}
+        for i = 1, 305 do ns.GoldPostLogNote(log, 7, 1000 + i, 1, 50, 24) end
+        if #log ~= 300 or log[1].at ~= 1006 then error("post log cap: " .. #log) end
+        if ns.GoldPostLogNote(log, nil, 1) then error("no item, no note") end
+        -- 68: the snapshot and the line at the next visit
+        local snap = ns.GoldOwnedSnapshot({}, { { id = 5, price = 900, at = 50, qty = 2 }, { id = 6, price = 10, at = 10 } }, 40)
+        if #snap ~= 1 or snap[1].id ~= 5 or snap[1].unit ~= 900 then error("snapshot from this visit's posts") end
+        if #ns.GoldOwnedSnapshot({ { id = 9, unit = 5, qty = 1 } }, { { id = 5, price = 900, at = 50 } }, 40) ~= 1 then error("the game's list wins") end
+        local line, n = ns.UndercutVisitLine({ at = 1, list = { { id = 5, unit = 900, qty = 1 }, { id = 6, unit = 50, qty = 1 } } },
+            { [5] = { price = 700, day = 20261210 }, [6] = { price = 60, day = 20261210 } }, 20261210, function(id) return "Thing" .. id end)
+        if n ~= 1 or not line:find("Thing5", 1, true) or line:find("Thing6", 1, true) then error("visit line: " .. tostring(line)) end
+        if ns.UndercutVisitLine({ at = 1, list = { { id = 5, unit = 900 } } }, { [5] = { price = 700, day = 20261209 } }, 20261210) ~= nil then error("yesterday's price says nothing") end
+        -- 74: a gathering run ends after a long pause
+        local run, done = ns.GatherRunAdd(nil, 100, 5000, 1429, { [2447] = 2 })
+        run, done = ns.GatherRunAdd(run, 160, 5060, 1429, { [2447] = 1, [765] = 1 }, false)
+        run, done = ns.GatherRunAdd(run, 200, 5100, 1429, { [2318] = 1 }, true)
+        if done or run.nodes ~= 2 or run.skins ~= 1 or run.items[2447] ~= 3 then error("one run so far") end
+        local next, ended = ns.GatherRunAdd(run, 2000, 6900, 1433, { [2447] = 1 })
+        if not ended or ended ~= run or next.nodes ~= 1 then error("a long pause starts a new run") end
+        local runs = {}
+        if not ns.GatherRunKeep(runs, ended) or runs[1].secs ~= 130 or runs[1].start ~= 5000 then error("the run kept: " .. tostring(runs[1] and runs[1].secs)) end
+        if ns.GatherRunKeep(runs, next) then error("a single gathering is not a run") end
+        -- 78: fishing time per map
+        local book = {}
+        ns.FishBookNote(book, 1436, 100, { [6291] = 1 }, nil)
+        ns.FishBookNote(book, 1436, 100, { [6291] = 1 }, 25)
+        ns.FishBookNote(book, 1436, 100, { [6291] = 1 }, 900)
+        if book[1436].secs ~= 25 or book[1436].n ~= 3 then error("fishing time: " .. tostring(book[1436].secs)) end
+        if ns.FishSpotRows then
+            local rows = ns.FishSpotRows(150, { [1436] = { n = 60, secs = 1800, items = { [6291] = 60 } } }, function() return 10 end)
+            if rows[1].map ~= 1436 or rows[1].perHour ~= 1200 or rows[1].catchesHour ~= 120 then error("an hour's fishing: " .. tostring(rows[1].perHour)) end
+        end
+        -- 66: the trend line
+        local up = ns.PriceTrend({ hist = { [20261201] = 100, [20261203] = 110, [20261205] = 120, [20261207] = 130 } })
+        if not up or up.dir ~= "up" or up.days ~= 6 or up.pct ~= 30 then error("rising: " .. tostring(up and up.pct)) end
+        local flat = ns.PriceTrend({ hist = { [20261201] = 100, [20261202] = 101, [20261203] = 100, [20261204] = 100 } })
+        if not flat or flat.dir ~= "flat" then error("steady") end
+        if ns.PriceTrend({ hist = { [20261201] = 100, [20261202] = 90 } }) ~= nil then error("too few days for a trend") end
+        if type(ns.PriceTrendWords(up)) ~= "string" then error("trend words") end
+        -- 80: prices after links in trade chat
+        local msg = "WTS |cff1eff00|Hitem:2589::::::::20:::::|h[Linen Cloth]|h|r and |cffffffff|Hitem:999|h[Odd]|h|r cheap"
+        local out = ns.ChatLinkPriceText(msg, function(id) if id == 2589 then return "5s" end end)
+        if not out or not out:find("[Linen Cloth]|h|r |cff9aa4b4(5s)|r", 1, true) or out:find("[Odd]|h|r |cff", 1, true) then error("chat price: " .. tostring(out)) end
+        if ns.ChatLinkPriceText("no links here", function() return "1c" end) ~= nil then error("no link, no change") end
+        if ns.ChatLinkPriceText(msg, function() return nil end) ~= nil then error("no price, no change") end
+        ns.PriceEntry = function(id) if id == 2589 then return { price = 500, day = ns.Today() } end end
+        if type(ns.ChatLinkPriceOf(2589)) ~= "string" or ns.ChatLinkPriceOf(3) ~= nil then error("the price text") end
+        ns.db.chatLinkPrice = false
+        if ns.ChatLinkPriceFilter then
+            local r1, r2 = ns.ChatLinkPriceFilter(nil, "CHAT_MSG_CHANNEL", msg, "Someone")
+            if r1 ~= false or r2 ~= nil then error("switched off: the line is left as it came") end
+        end
+    end)
+    ns.GetItemInfo, ns.PriceEntry, ns.db.goldUndercutVisit, ns.db.chatLinkPrice, ns.gatherRun = keep.info, keep.entry, keep.visit, keep.chat, keep.run
+    if not ok then error(err, 0) end
+end)
+try("15.5 secd (61, 62, 64, 67, 74, 75, 79): the gold folder's lists: professions, recipe colours, material sources, posting hours, gathering runs, bank character, profession quests", function()
+    if type(ns.ProfDashRows) ~= "function" and ns.LoadFolder then ns:LoadFolder("gold") end
+    if type(ns.ProfDashRows) ~= "function" then error("GoldDesk155.lua is not loaded") end
+    local keys = { "alts", "crafts", "profCD", "profTrainers", "goldChars", "goldMobs", "goldNodeItems", "goldGather", "fishBook", "gatherRuns", "inventory", "charTypes" }
+    local keep = { info = ns.GetItemInfo, root = {}, run = ns.gatherRun }
+    for _, k in ipairs(keys) do keep.root[k] = ns.root[k] end
+    local ok, err = pcall(function()
+        ns.GetItemInfo = function(_, id) return "Item " .. tostring(id) end
+        -- 61: the dashboard's rows
+        local rows = ns.ProfDashRows({ ["B - R"] = { level = 30, professions = { { name = "Mining", skill = 75, max = 75 } } },
+                ["A - R"] = { level = 20, professions = { { name = "Tailoring", skill = 50, max = 75 } } } },
+            { ["A - R"] = { Tailoring = { [1] = { n = "Bolt" }, [2] = { n = "Bag" } }, Cooking = { [3] = { n = "Bread" } } } },
+            { ["B - R"] = { [9] = { name = "Smelt", readyAt = 50 } } }, 100, "B - R", function(_, prof) return prof == "Tailoring" and 2 or 0 end)
+        if #rows ~= 2 or rows[1].key ~= "B - R" or rows[1].ready[1] ~= "Smelt" or not rows[1].profs[1].capped then error("dashboard: me first, ready crafts, capped") end
+        local a = rows[2]
+        if #a.profs ~= 2 or a.profs[1].name ~= "Cooking" or a.profs[2].recipes ~= 2 or a.profs[2].learn ~= 2 then error("dashboard: professions with recipes and learning") end
+        -- 62: recipe colours
+        local p = { skill = 60, recipes = { [1] = { name = "Bolt", known = true, lo = { 40, 50, 60 }, hi = { 41, 51, 61 } }, [2] = { name = "Old", known = true, lo = { 10, 20, 25 }, hi = { 11, 21, 26 } },
+            [3] = { name = "Unknown", reagents = {} } }, trainer = { Bolt = { learn = 30 } } }
+        local cr = ns.SkillColourRows(p, 60)
+        if #cr ~= 2 or cr[1].name ~= "Old" or cr[1].colour ~= 3 or cr[2].t[3] ~= 61 or cr[2].colour ~= 2 or not cr[2].sure then error("colours: " .. tostring(cr[2] and cr[2].t[3])) end
+        -- 64: where a material comes from
+        local root = { goldMobs = { [1] = { name = "Wolf", zone = "Elwynn", map = 1429, x = 40, y = 50, loots = 10, items = { [2589] = 5 } }, [2] = { name = "Bear", loots = 4, items = { [2589] = 4 } } },
+            goldNodeItems = { Peacebloom = { n = 4, items = { [2589] = 2 } } }, goldGather = { [1429] = { secs = 1800, n = 9, items = { [2589] = 9 } } }, fishBook = { [1436] = { n = 2, items = { [2589] = 1 } } } }
+        local src = ns.MaterialSourceRows(2589, root)
+        if #src.mobs ~= 2 or src.mobs[1].name ~= "Bear" or src.nodes[1].per ~= 0.5 or src.maps[1].perHour ~= 18 or src.fish[1].per ~= 0.5 then error("material sources") end
+        -- 67: the best hours to post
+        local function hourOf(at) return math.floor(at / 3600) % 24 end
+        local posts = {}
+        for i = 1, 3 do posts[#posts + 1] = { id = 7, at = 18 * 3600 + i, qty = 1 } end
+        posts[#posts + 1] = { id = 7, at = 2 * 3600, qty = 1 }
+        local sales = { { k = "s", item = "Item 7", at = 20 * 3600 }, { k = "s", item = "Item 7", at = 21 * 3600 }, { k = "b", item = "Item 7", at = 22 * 3600 } }
+        local blocks, best, matched = ns.PostTimeRows(posts, sales, function(id) return "Item " .. id end, hourOf)
+        if matched ~= 2 or best ~= 7 or blocks[7].posted ~= 3 or blocks[7].sold ~= 2 or blocks[1].posted ~= 1 or blocks[7].sales ~= 1 then error("post hours: " .. tostring(best) .. " " .. matched) end
+        -- 74: the runs, newest first
+        local rr = ns.GatherRunRows({ { start = 10, secs = 1800, nodes = 5, items = { [2447] = 10 }, maps = { [1429] = 5 } } }, { start = 20, secs = 30, nodes = 1, items = {}, maps = {} }, function() return 50 end)
+        if #rr ~= 2 or not rr[1].now or rr[2].value ~= 500 or rr[2].perHour ~= 1000 then error("gathering runs") end
+        -- 75: mail or keep
+        local mail, stay = ns.BankAltSort({ { id = 1, class = 7, count = 20 }, { id = 2, class = 7, count = 5 }, { id = 3, class = 4, bound = true }, { id = 4, class = 2 },
+            { id = 5, class = 0 }, { id = 6, class = 9 }, { id = 7, class = 7, quality = 0 }, { id = 6948, class = 15 } }, { [2] = true }, { [6948] = true })
+        if #mail ~= 3 or #stay ~= 5 then error("bank sort: " .. #mail .. "/" .. #stay) end
+        for _, m in ipairs(mail) do if m.id == 2 or m.id == 3 then error("kept items are not mailed") end end
+        if ns.BankAltPick("", { ["A - R"] = {}, ["Bank - R"] = {} }, function(k) return k == "Bank - R" and "BANK" or nil end) ~= "Bank - R" then error("the bank character") end
+        if ns.BankAltPick("a", { ["A - R"] = {}, ["Bank - R"] = {} }, function() return nil end) ~= "A - R" then error("a named character") end
+        if ns.BankAltPick("zz", { ["A - R"] = {} }, function() return "BANK" end) ~= nil then error("an unknown name") end
+        -- 79: profession quests
+        local idx = { list = {} }
+        local db = { QueryQuestSingle = function(id, key) if key == "requiredSkill" and id == 1 then return { 197, 150 } end end }
+        if not ns.ProfQuestIndexOne(idx, db, 1) or ns.ProfQuestIndexOne(idx, db, 2) or idx.list[1].value ~= 150 then error("the quest index") end
+        idx.list[2] = { id = 3, skill = 197, value = 50 }
+        idx.list[3] = { id = 4, skill = 164, value = 50 }
+        local groups = ns.ProfQuestRows(idx.list, { [197] = { name = "Tailoring", rank = 100 } }, function(id) return { name = "Q" .. id, done = id == 9 } end)
+        if #groups ~= 1 or #groups[1].quests ~= 2 or groups[1].quests[1].id ~= 3 or not groups[1].quests[1].ready or groups[1].quests[2].ready then error("profession quests") end
+        -- the windows open with nothing noted and with something noted
+        ns.gatherRun = nil
+        for _, k in ipairs(keys) do ns.root[k] = nil end
+        for _, f in ipairs({ "ShowProfDash", "ShowSkillColours", "ShowPostTime", "ShowGatherRuns", "ShowBankAlt", "ShowProfQuests" }) do
+            local okW, e2 = pcall(ns[f], ns)
+            if not okW then error(f .. " (empty): " .. tostring(e2)) end
+        end
+        ns.root.alts = { [ns:CharKey()] = { level = 20, professions = { { name = "Tailoring", skill = 50, max = 75 } } } }
+        ns.root.goldMobs, ns.root.goldNodeItems, ns.root.goldGather, ns.root.fishBook = root.goldMobs, root.goldNodeItems, root.goldGather, root.fishBook
+        ns.root.gatherRuns = { { start = 10, secs = 1800, nodes = 5, items = { [2447] = 10 }, maps = { [1429] = 5 } } }
+        ns.root.goldChars = { [ns:CharKey()] = { profLevel = { Tailoring = p } } }
+        for _, f in ipairs({ "ShowProfDash", "ShowSkillColours", "ShowGatherRuns", "ShowBankAlt" }) do
+            local okW, e2 = pcall(ns[f], ns)
+            if not okW then error(f .. ": " .. tostring(e2)) end
+        end
+        local okM, e3 = pcall(ns.ShowMaterialSource, ns, "2589")
+        if not okM then error("ShowMaterialSource: " .. tostring(e3)) end
+        for _, key in ipairs({ "ProfDash155", "SkillColours155", "PostTime155", "GatherRuns155", "BankAlt155", "ProfQuests155", "MatSource155" }) do ns:ListWindow(key):Hide() end
+    end)
+    ns.GetItemInfo, ns.gatherRun = keep.info, keep.run
+    for _, k in ipairs(keys) do ns.root[k] = keep.root[k] end
+    if not ok then error(err, 0) end
+end)
 -- (15.5) secd tests go above this line
 -- (15.5) sece tests go above this line
 try("15.5: fights: what you pressed and forgot, cooldowns on a timeline, power at full and healing received", function()

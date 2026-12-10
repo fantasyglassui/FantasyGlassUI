@@ -250,7 +250,9 @@ end
 -- (your skill then), items = { [id] = count } } }, at most FISH_MAPS maps and FISH_ITEMS kinds of catch each.
 ------------------------------------------------------------------------------------------
 local FISH_MAPS, FISH_ITEMS = 60, 40
-function ns.FishBookNote(book, map, skill, items)
+-- (15.5, idea 78) `secs`: the time this catch took (from the catch before, on the same map), kept as m.secs.
+ns.FISH_GAP = 120                      -- a longer wait between two catches is not time spent fishing
+function ns.FishBookNote(book, map, skill, items, secs)
     map, skill = Num(map), Num(skill)
     if type(book) ~= "table" or not map or type(items) ~= "table" then return false end
     local m = book[map]
@@ -261,6 +263,8 @@ function ns.FishBookNote(book, map, skill, items)
     end
     if type(m.items) ~= "table" then m.items = {} end
     m.n = (Num(m.n) or 0) + 1
+    secs = Num(secs)
+    if secs and secs > 0 and secs <= ns.FISH_GAP then m.secs = (Num(m.secs) or 0) + secs end     -- (15.5)
     if skill then
         m.lo = Num(m.lo) and min(m.lo, skill) or skill
         m.hi = Num(m.hi) and max(m.hi, skill) or skill
@@ -372,6 +376,7 @@ ns:NewModule("profTrade15", function()
     end
     ns.profTrade15Test = { Buyback = Buyback, ReadBuyback = ReadBuyback, ReadLetters = ReadLetters, ReadTrainer = ReadTrainer,
         Forget = function() warned, toldLogout = {}, false end }
+    local lastFish                                                    -- (15.5) the last catch: { map, at (GetTime) }
     ev:SetScript("OnEvent", ns:Guard("Professions and gold", function(_, event, unit, _, spellID)
         if event == "TRAINER_SHOW" then
             ns:After(0.5, function()
@@ -395,7 +400,10 @@ ns:NewModule("profTrade15", function()
                 local id = link and tonumber(link:match("item:(%d+)"))
                 if id and Num(qty) and qty > 0 then items[id] = (items[id] or 0) + qty end
             end
-            if map and next(items) then ns.FishBookNote(Store("fishBook", true), map, ns.FishingSkill(), items) end
+            local clock, secs = Num((Ask(GetTime))), nil                        -- (15.5, idea 78) time between catches on one map
+            if clock and lastFish and lastFish.map == map and clock > lastFish.at then secs = clock - lastFish.at end
+            if clock and map then lastFish = { map = map, at = clock } end
+            if map and next(items) then ns.FishBookNote(Store("fishBook", true), map, ns.FishingSkill(), items, secs) end
         elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
             if Secret(unit) or unit ~= "player" then return end
             local p = pendingNode

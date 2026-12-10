@@ -550,8 +550,10 @@ function ns.FishSpotRows(skill, book, worth)
         end
         table.sort(best, function(a, b) if a.worth * a.n ~= b.worth * b.n then return a.worth * a.n > b.worth * b.n end return a.id < b.id end)
         need = need or (m and Num(m.lo)) or nil
+        local secs = m and Num(m.secs) or 0                                 -- (15.5, idea 78) an hour's catches and worth, after 10 minutes
         rows[#rows + 1] = { map = map, need = need, catches = catches, value = catches > 0 and floor(total / catches) or nil, best = best,
-            fits = need == nil or skill >= need, clean = need ~= nil and skill >= need + 95 }
+            fits = need == nil or skill >= need, clean = need ~= nil and skill >= need + 95,
+            secs = secs, perHour = secs >= 600 and floor(total * 3600 / secs) or nil, catchesHour = secs >= 600 and floor(catches * 3600 / secs + 0.5) or nil }
     end
     for map, need in pairs(ns.FISH_ZONES) do if skill + 30 >= need or (type(book) == "table" and book[map]) then Row(map, need) end end
     for map in pairs(type(book) == "table" and book or {}) do if Num(map) then Row(map, ns.FISH_ZONES[map]) end end
@@ -584,13 +586,15 @@ function ns:ShowFishSpots()
         local tip = { ZoneName(r.map) }
         if r.catches > 0 then
             tip[#tip + 1] = format(ns:TrN(r.catches, "%d catch of yours here, about %s each.", "%d catches of yours here, about %s each."), r.catches, ns:Coins(r.value or 0))
+            if r.perHour then tip[#tip + 1] = format(ns:Tr("About %d catches and %s an hour, over %s of fishing here."), r.catchesHour, ns:Coins(r.perHour), ns.TimeLeft(r.secs)) end   -- (15.5)
             for j, b in ipairs(r.best) do
                 if j > 5 then break end
                 tip[#tip + 1] = format("%s  %s", ItemName(b.id), ns:Coins(b.worth))
             end
         else tip[#tip + 1] = ns:Tr("You have not fished here yet.") end
         local best = r.best[1] and ItemName(r.best[1].id) or nil
-        lines[#lines + 1] = { left = ZoneName(r.map) .. (best and ("  " .. ns:ToneHex("dim") .. best .. "|r") or ""), right = need, tip = tip }
+        local hour = r.perHour and ("  " .. ns:ToneHex("dim") .. format(ns:Tr("%s an hour"), ns:Coins(r.perHour)) .. "|r") or ""     -- (15.5)
+        lines[#lines + 1] = { left = ZoneName(r.map) .. (best and ("  " .. ns:ToneHex("dim") .. best .. "|r") or "") .. hour, right = need, tip = tip }
     end
     return ns:ShowList("FishSpots", format("%s: %s", ns:Tr("Fishing"), skill and tostring(skill) or "-"), lines,
         "Zones by the skill their waters ask (the usual values; WoW: Forever may differ), and what your own catches there are worth.", 500, 420, { rawTitle = true })

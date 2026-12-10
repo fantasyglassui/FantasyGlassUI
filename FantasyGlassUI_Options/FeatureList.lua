@@ -393,6 +393,8 @@ local groups = {
         { "goldPriceChart", "Price history on Shift" },
         { "goldScanRemind", "Remind me to scan old prices" },
         { "auctionHelper",  "Auction house helper" },
+        { "goldUndercutVisit", "Auction house: undercut since my last visit" },     -- (15.5)
+        { "chatLinkPrice",  "Trade chat: my price after linked items" },     -- (15.5)
         { "goldAuctionPanel", "Gold ideas at the auction house" },
         { "goldLedger",     "Gold: where it went" },
         { "goldActivity",   "Gold: an hour by activity" },
@@ -792,6 +794,8 @@ local DESC = {
     otherAddonPrices = "When this add-on has no price for an item, the tooltip shows Auctionator's price, or else TSM's, with its name beside it, if that add-on is loaded. Such a price is never kept, and gives only Vendor it (when a vendor pays about as much), never Sell now or Hold. Shown in tooltips while Auction prices in tooltips is on.",
     goldPriceChart = "Hold Shift over an item for its lowest auction price each day of the last two weeks you saw or scanned it, as small bars, with new patches and holidays marked on their day. Without Shift, one quiet line says it is there.",
     goldBuybackWarn = "Selling something worth more than the vendor paid (at the auction house, or an epic) says so in one line, and again as you close the merchant if it is still in the Buyback tab. Any merchant sells it back for what you were paid, until you log out.",     -- (15.0)
+    goldUndercutVisit = "When you open the auction house, and after Scan prices: one line naming your auctions that today's prices undercut since your last visit, from what the Auctions tab listed (or what you posted) then. Cancelling and posting again are your own clicks.",     -- (15.5)
+    chatLinkPrice = "After each item linked in a trade or other channel, your auction price for it from this auction house (today's lowest, or the usual), in grey. Only on your screen: nothing is sent.",     -- (15.5)
     goldLogoutLine = "As you log out or quit, one line: the gold you earned and spent today, and where most of it came from. It reads Gold: where it went.",     -- (15.0)
     goldScanRemind = "Opening the auction house when its prices are more than a day old (or never scanned) says so in one chat line, once a session, so you can press Scan prices.",
     sellProtect = "Selling junk (by hand or automatically) keeps a grey item when an open quest still asks for it, when it fetches at least three times what a vendor pays at the auction house, or when a vendor sells it for four times what it pays. An item on your sell list still goes.",
@@ -1001,6 +1005,7 @@ local NEEDS = {
     barButtonStates = "actionBars", barReadyFlash = "actionBars", barTextPlates = "actionBars", ufForecast = "unitFrames", ufLowHealth = "unitFrames",
     goldPriceChart = "auctionMemory", goldScanRemind = "auctionScan",     -- (14.5)
     goldLogoutLine = "goldLedger",     -- (15.0)
+    goldUndercutVisit = "auctionHelper", chatLinkPrice = "auctionMemory",     -- (15.5)
     questRewards = "questTracker", bubbleNames = "chatBubbles", bubbleMotion = "chatBubbles", bubbleNameGlow = "chatBubbles", bubbleQuietRepeats = "chatBubbles", bubbleBossBig = "chatBubbles", bubbleKeywords = "chatBubbles", bubbleCalls = "chatBubbles", bubbleLetters = "chatBubbles", bubbleMarkers = "chatBubbles", bubbleFriends = "chatBubbles", bubbleLanguage = "chatBubbles", bubbleOwnBar = "chatBubbles", bubbleShapes = "chatBubbles", bubbleEmoteIcons = "chatBubbles", bubbleTarget = "chatBubbles", bubbleSound = "chatBubbles", bubbleRepeatCount = "chatBubbles", bubbleClassName = "chatBubbles", bubbleEmoteSoft = "chatBubbles", bubbleIgnored = "chatBubbles", bubbleHideRaid = "chatBubbles", bubbleHideCity = "chatBubbles", bubbleMood = "chatBubbles", bubbleFold = "chatBubbles", bubbleQuest = "chatBubbles", bubbleThreads = "chatBubbles", bubblePortraits = "chatBubbles", bubbleShorthand = "chatBubbles", bubbleParty = "chatBubbles", bubbleClicks = "chatBubbles", bubbleGroupNotes = "chatBubbles", bubbleWhisperPeek = "chatBubbles", bubbleMyEmotes = "chatBubbles", bubbleChimes = "chatBubbles", bubbleRoleplay = "chatBubbles", bubbleVendorQuiet = "chatBubbles", bubbleOutline = "chatBubbles", bubbleSpeak = "chatBubbles", ufThemeBars = "unitFrames", chatButtons = "chat", starcutFramesOnly = "unitFrames", starcutOrnaments = "unitFrames", starcutMotion = "unitFrames", starcutGems = "unitFrames", starcutFacetLight = "unitFrames", starcutRaceArt = "unitFrames", starcutBadges = "unitFrames", starcutThreatRing = "unitFrames", starcutGlowAccent = "unitFrames", starcutCalmFights = "unitFrames", starcutControls = "unitFrames", starcutMinimap = "minimap", starcutAuras = "unitFrames", frameBadges = "unitFrames", plateMarks = "nameplates",
     bagSecMine = "bagWindow", bagSecUpgrades = "bagWindow", bagSecSets = "bagWindow", bagSecBoE = "bagWindow",
     starcutGemsMore = "starcutMinimap",
@@ -1199,7 +1204,8 @@ local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRan
                   guideVoice = true, guideCues = true,     -- (15.5)
                   partyQuestShare = true, lootRulesNote = true, spamSuggest = true, whisperKeep = true, bgPanel = true, pvpNearWarn = true,     -- (15.0)
                   shareRoute = true, followLeaderRoute = true,     -- (15.0)
-                  dailyTip = true }     -- (15.0)
+                  dailyTip = true,     -- (15.0)
+                  goldUndercutVisit = true, chatLinkPrice = true }     -- (15.5)
 ns.featureInstant = INSTANT
 function ns:ApplyInstant()                                   -- redraw whatever those switches show
     for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapSky", "TrackerRefresh", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "GoldAuctionApplySwitch", "ApplyChatButtons", "ApplyStarcutScope", "ApplyThemeDetails", "ApplyButtonLook", "RefreshBarExtras", "ApplyStarcutControls", "ApplyStarcutAuras", "ApplyStarcutOrnaments", "ApplyFrameBadges", "ApplyPlateMarks", "ApplyThemeLooks", "ApplyStarcutDiamonds", "ApplyAccentRoles", "ApplyAccessSech15" }) do

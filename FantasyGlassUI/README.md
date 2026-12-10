@@ -160,6 +160,14 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui troubleshoot` | Common problems and what to do about each |
 | `/fgui colorcheck` | Every theme checked for red-green and blue-yellow color vision |
 | `/fgui want [less \| more \| calm \| light \| simple \| back]` | Settings by goal: less clutter, more information, a calmer screen, lighter on a slow computer or simple mode (a small set of features for a new or younger player), one click each; `back` puts them as they were |
+| `/fgui profdash` | Every profession on every character: skill, recipes, what to learn now and crafts ready |
+| `/fgui skillcolors [profession]` | Where each recipe you know turns yellow, green and grey |
+| `/fgui matsource <item>` | Where a material dropped, was gathered or fished, and who sells it, from your own records |
+| `/fgui posttime` | The hours your auction posts sold fastest, from your own posts and sales |
+| `/fgui gatherruns` | Each gathering run: nodes, items, their worth and worth an hour |
+| `/fgui bankalt [name]` | What to mail to your bank character and what to keep; you do the mailing |
+| `/fgui profquests` | Quests that ask for one of your professions, from Questie |
+| `/fgui want [less \| more \| calm \| light \| back]` | Settings by goal: less clutter, more information, a calmer screen or lighter on a slow computer, one click each; `back` puts them as they were |
 | `/fgui chartype [main \| alt \| bank \| off]` | This character's kind: every alt shares one profile, every bank character another (fight panels off, bag, mail and auction helpers on) |
 | `/fgui importbars [bartender \| dominos \| elvui \| shadowed]` | Place your bars and frames where that add-on had them, while it is still loaded; then switch it off and `/reload` |
 | `/fgui dailytip [on \| off]` | A tip now; `on` or `off`: the tip at login, once a day |

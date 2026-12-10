@@ -83,6 +83,7 @@ ns.FOLDERS = {
         "Gold.lua", "GoldSell.lua", "GoldFarm.lua", "GoldGather.lua", "GoldCraft.lua", "GoldMoreWindow.lua", "GoldCraftQueue.lua",
         "GoldProfPlan.lua", "GoldBagSpace.lua",                                     -- (15.0)
         "GoldTrade15.lua",                                     -- (15.0)
+        "GoldDesk155.lua",                                     -- (15.5)
     },
         broken = "Ways to make gold could not start: /fgui check lists why.",
         disabled = "The gold folder is switched off: tick \"Fantasy Glass UI - gold\" in the AddOns list, then try again.",

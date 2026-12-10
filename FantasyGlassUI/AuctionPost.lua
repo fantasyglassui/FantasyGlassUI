@@ -83,6 +83,7 @@ function ns.GoldPostPlan(o)
         plan.notes[#plan.notes + 1] = format(ns:Tr("Your preset: %d at a time, %d hours."), floor(preset.qty), ns.POST_HOURS[preset.duration])
     end
     plan.hours = ns.POST_HOURS[plan.duration]
+    if o.item and e then plan.bid, plan.bidWhy = ns.GoldBidAdvice(e, plan.price, vendor, listed) end     -- (15.5, idea 69)
     if plan.basis == "other" then
         plan.warn[#plan.warn + 1] = format(ns:Tr("The price is %s's: search for it here once to be sure."), tostring(plan.source or "?"))
     elseif old then
@@ -99,6 +100,24 @@ function ns.GoldPostPlan(o)
         end
     end
     return plan
+end
+
+-- (15.5, idea 69) Bid or buyout only, for an item (not a commodity) from its price history: e = its entry, price =
+-- the buyout planned, vendor = what a vendor pays, listed = how many others list. Returns a starting bid (nil:
+-- set the bid at the buyout) and why, in words. The lowest day in the history is what a patient buyer pays.
+function ns.GoldBidAdvice(e, price, vendor, listed)
+    price, vendor = Num(price), Num(vendor) or 0
+    if type(e) ~= "table" or type(e.hist) ~= "table" or not price or price <= 1 then return nil, nil end
+    local lows = {}
+    for _, p in pairs(e.hist) do if Num(p) and p > 0 then lows[#lows + 1] = p end end
+    if #lows < 3 then return nil, nil end
+    table.sort(lows)
+    if Num(listed) and listed >= 10 then
+        return nil, ns:Tr("Buyout only: with many listed, a buyer takes the cheapest buyout and bids seldom win.")
+    end
+    local bid = max(vendor + 1, lows[1])
+    if bid >= price * 0.9 then return nil, ns:Tr("Buyout only: its price hardly moves, so a lower bid gives nothing away.") end
+    return floor(bid), format(ns:TrN(#lows, "Starting bid at its lowest in %d day: a bidder may still pay more.", "Starting bid at its lowest in %d days: a bidder may still pay more."), #lows)
 end
 
 -- Why an auction came back unsold: post = { price, day, hours } (what you posted, when noted), entry and usual
@@ -238,6 +257,7 @@ function ns.GoldPostPlanFor(sf, commodity)
     if ns.OtherAddonPrice then price, source = ns.OtherAddonPrice(id); price = Num(price) end
     local o = { entry = ns.PriceEntry(id), today = ns.Today(), vendor = vendor, have = Have(id), other = price and { price = price, source = source } or nil,
         preset = ns.GoldPostPreset(id) }                                                  -- (15.0)
+    o.item = not commodity                                                                -- (15.5: an item takes a bid)
     local plan, why = ns.GoldPostPlan(o)
     if not plan then return nil, why, id end
     o.deposit = Deposit(commodity, id, loc, plan.duration, plan.quantity)
@@ -354,6 +374,8 @@ ns:NewModule("auctionHelper", function()
             else texts[#texts + 1] = format(ns:Tr("Post: all %d"), plan.quantity) end
             texts[#texts + 1] = format(ns:Tr("Duration: %d hours"), plan.hours)
             if plan.deposit then texts[#texts + 1] = format(ns:Tr("Deposit: %s"), ns:Coins(plan.deposit)) end
+            if plan.bid then texts[#texts + 1] = format(ns:Tr("Starting bid: %s"), ns:Coins(plan.bid)) end     -- (15.5, idea 69)
+            if plan.bidWhy then texts[#texts + 1] = ns:ToneHex("dim", panel) .. plan.bidWhy .. "|r" end
             for _, t in ipairs(plan.notes) do texts[#texts + 1] = ns:ToneHex("dim", panel) .. t .. "|r" end     -- (14.5 polish: the theme's dim, readable on light themes)
             for _, t in ipairs(plan.warn) do texts[#texts + 1] = ns:SignalHex("bad") .. t .. "|r" end
         end
@@ -421,6 +443,7 @@ ns:NewModule("auctionHelper", function()
             local s = lastState
             if s and s.price and GetTime() - (s.at or 0) < 5 then
                 ns.GoldPostNote(ns.GoldPosts(true), s.id, s.price, ns.POST_HOURS[s.duration or 0] or 24, s.qty, ns.Today())
+                if ns.GoldPostLogNote then ns.GoldPostLogNote(ns.GoldPostLog(true), s.id, time(), s.qty, s.price, ns.POST_HOURS[s.duration or 0]) end   -- (15.5, idea 67)
             end
             current.key = nil                                       -- (the page is cleared: look again)
         end
