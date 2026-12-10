@@ -41666,6 +41666,16 @@ try("15.0: a code from the website's settings builder is read as a profile, the 
     if p.unitFrames ~= nil then error("a switch the code does not name must be left to its default") end
 end)
 -- (15.0) seck tests go above this line
+-- (15.5) seca tests go above this line
+-- (15.5) secb tests go above this line
+-- (15.5) secc tests go above this line
+-- (15.5) secd tests go above this line
+-- (15.5) sece tests go above this line
+-- (15.5) secf tests go above this line
+-- (15.5) secg tests go above this line
+-- (15.5) sech tests go above this line
+-- (15.5) seci tests go above this line
+-- (15.5) secj tests go above this line
 
 -- (14.5) An encounter, in the SECRET pass: the game's frames hide their colors, draw layers, names, sizes and points,
 -- and chat hides who spoke and what (a boss's yell). Every script and hook once more, chat events and filters with
