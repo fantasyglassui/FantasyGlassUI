@@ -300,9 +300,20 @@ function ns:ApplyMinimapShape()
         roundRing:SetAllPoints()
         roundRing:SetFrameLevel((Minimap:GetFrameLevel() or 1) + 3)
         local t = roundRing:CreateTexture(nil, "OVERLAY")
-        t:SetPoint("TOPLEFT", -3, 3)
-        t:SetPoint("BOTTOMRIGHT", 3, -3)
-        local sky = (ns.style == "CELESTIAL")                -- (Celestial: a star chart's ring, an orbit that turns, the sun or moon)
+        local sky = (ns.style == "CELESTIAL")
+        if not sky then
+            -- (15.5) ring.tga's gold band sits well inside its square (its middle at 0.766 of the half-width), so
+            -- drawn the map's own size it fell about a tenth inside the map and the map showed round the outside of
+            -- it. The picture is made bigger by the map's size, so the band runs along the map's edge.
+            local function Fit()
+                local w = ns.SafeWidth and ns.SafeWidth(Minimap) or 0
+                local pad = (tonumber(w) and w > 0) and math.floor(w * 0.153 + 0.5) or 21
+                t:ClearAllPoints()
+                t:SetPoint("TOPLEFT", -pad, pad); t:SetPoint("BOTTOMRIGHT", pad, -pad)
+            end
+            Fit()
+            if Minimap.HookScript then pcall(Minimap.HookScript, Minimap, "OnSizeChanged", Fit) end
+        end                -- (Celestial: a star chart's ring, an orbit that turns, the sun or moon)
         t:SetTexture(ns.MEDIA .. (sky and "ring_celestial.tga" or "ring.tga"))
         if sky then
             local pad = 21                                   -- (the ring's inner circle on the map's edge)
