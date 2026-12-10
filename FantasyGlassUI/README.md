@@ -154,6 +154,14 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui streamer` | Streamer mode: your name, gold, whispers and trade chat hidden; you can still play (again to undo) |
 | `/fgui windowtheme bags <theme>` | The bag window (or `quests`: the quest log) in another theme of your family; `off`: your theme again |
 | `/fgui bubblemute <name>`, `/fgui heard` | Hide one player's chat bubbles (chat stays); the last 20 lines said nearby |
+| `/fgui runcard [n]` | A dungeon or raid run on one card, ready to copy: time per boss, splits against your best run, breaks, deaths, gold, repairs and loot; `2` for the run before |
+| `/fgui loothistory [name]` | The rare and better loot each player (you too) got in your logged runs |
+| `/fgui dungeonready [dungeon]` | Before a dungeon: level, repairs, potions, reagents, bag space, its quests in your log and the loot on your wishlist there |
+| `/fgui raidplan` | Who's coming, with roles; who in the group is on it; the class buffs covered and missing (`add <name> tank\|healer\|dps [class]`, `remove <name>`, `group`, `clear`) |
+| `/fgui groupcons` | The potions, flasks, elixirs and food group members with the add-on share; yours is sent only with sharing switched on |
+| `/fgui softres [paste \| list \| clear]` | Paste a soft-reserve list; loot rolls, loot windows and tooltips then say who reserved an item |
+| `/fgui worldboss [name \| clear]` | Note a world boss you see (your target, or its name) with where and when; alone: your sightings |
+| `/fgui repgear` | Gear that needs a reputation (seen at merchants, or on your wishlist), by faction, with what you still need |
 | `/fgui glossary [word]` | The game's words in plain language |
 | `/fgui tutorial [reset \| stop]` | Tutorial quests for the main tools, each ticked off when you do it |
 | `/fgui changes [area]` | Every change sorted by area: route, dungeons, gold, bags, fights, groups, look, accessibility, fixes |

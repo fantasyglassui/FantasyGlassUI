@@ -57,6 +57,8 @@ function ns.RunSummary15Line(r)
     if deaths > 0 then bits[#bits + 1] = format(ns:TrN(deaths, "%d death", "%d deaths"), deaths) end
     local g0, g1 = tonumber(r.gold0), tonumber(r.goldEnd)
     if g0 and g1 and g1 ~= g0 then bits[#bits + 1] = (g1 > g0 and "+" or "-") .. ns:Coins(math.abs(g1 - g0)) end
+    local rep = tonumber(r.repairs155) or 0                                    -- (15.5) repairs paid for it
+    if rep > 0 then bits[#bits + 1] = format(ns:Tr("repairs %s"), ns:Coins(rep)) end
     local loot = type(r.loot) == "table" and r.loot or {}
     local text = r.instance .. ": " .. table.concat(bits, ", ")
     if #loot > 0 then
@@ -550,6 +552,8 @@ ns:NewModule("runLog", function()
         if ns.db.runSummary15 and said > 0 and was.said15 ~= said then
             was.said15 = said
             local line = ns.RunSummary15Line(was)
+            local streak = ns.WipeFreeStreak155 and ns.WipeFreeWords155(ns.WipeFreeStreak155(Runs(), was.instance, was))     -- (15.5)
+            if line and streak then line = line .. ", " .. streak end
             if line then ns:PrintRaw(ns:AccentHex() .. ns:Tr("Run") .. ":|r " .. line) end
         end
     end
@@ -672,6 +676,7 @@ end)
 ------------------------------------------------------------------------------------------
 ns:NewModule("bossNotes", function()
     local said = {}
+    ns.mobNoteSaid155 = said                         -- (15.5) shared with the notes said as a nameplate comes into view
     local ev = CreateFrame("Frame")
     pcall(ev.RegisterEvent, ev, "PLAYER_TARGET_CHANGED")
     ev:SetScript("OnEvent", ns:Guard("Monster notes", function()

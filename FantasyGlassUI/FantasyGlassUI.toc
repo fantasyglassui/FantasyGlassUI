@@ -200,6 +200,8 @@ Goals14Gear.lua
 Goals14Lockouts.lua
 Endgame15Prep.lua
 Endgame15Runs.lua
+Endgame155Runs.lua
+Endgame155Raid.lua
 Goals14Class.lua
 CombatSecF155.lua
 Belongings15.lua
