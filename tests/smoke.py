@@ -42433,12 +42433,13 @@ try("15.5: fights: what you pressed and forgot, cooldowns on a timeline, power a
     ns.FightHealIn(heal, 300, "CRITICAL"); ns.FightHealIn(heal, 120, nil)
     if heal.total ~= 420 or heal.big ~= 300 or heal.crits ~= 1 or heal.n ~= 2 then error("healing received") end
     local rec = { length = 50, at = 0 }
-    ns.FightDetailsAttach(rec, { ended = GetTime(), casts = casts, power = power, healIn = heal })
+    -- (15.5) the harness's clock is env.GetTime (the test ran no global GetTime)
+    ns.FightDetailsAttach(rec, { ended = env.GetTime(), casts = casts, power = power, healIn = heal })
     if rec.castsTotal ~= 5 or not rec.waste or not rec.healIn or type(rec.cds) ~= "table" then error("not attached") end
     local lines = ns.FightDetailLines(rec)
     if #lines < 4 then error("lines: " .. #lines) end
     local old = { length = 50 }
-    ns.FightDetailsAttach(old, { ended = GetTime() - 60, casts = casts, power = {} })
+    ns.FightDetailsAttach(old, { ended = env.GetTime() - 60, casts = casts, power = {} })
     if old.casts then error("another fight's casts were attached") end
 end)
 try("15.5: dummy runs, the death log as text, and cast watch", function()
@@ -42748,7 +42749,7 @@ try("15.5 sech: frames only, unit frame layouts, seasonal charms, Starcut on spe
             if not found or not ns.GEM_CELL[ns.SEASON_DECOR[season].shape] then error(season .. ": no such holiday or gem") end
         end
         local keepSpots = ns.SEASON_DECOR_SPOTS
-        env.FantasyGlassUISmokeDecor = CreateFrame("Frame")
+        env.FantasyGlassUISmokeDecor = env.CreateFrame("Frame")      -- (15.5) the harness's frames come from env.CreateFrame
         ns.SEASON_DECOR_SPOTS = { { "FantasyGlassUISmokeDecor", "TOPLEFT", 1, -1, 20 } }
         ns.db.seasonDecor = true
         local n = ns:ApplySeasonDecor(12, 25)
@@ -42760,7 +42761,7 @@ try("15.5 sech: frames only, unit frame layouts, seasonal charms, Starcut on spe
         if none ~= 0 then error("on other days none") end
         if off ~= 0 then error("off: none") end
         ns.db.starcutSpellsTalents = false
-        local btn = CreateFrame("Button")
+        local btn = env.CreateFrame("Button")
         local icon = btn:CreateTexture()
         if ns.StarcutGameSlot(btn, icon) then error("off: a spell is left as it is") end
         ns.db.starcutSpellsTalents = true
@@ -42798,6 +42799,32 @@ try("15.5 sech: color-blind themes: the ones that pass the color check for your 
     if not win or type(keys) ~= "table" then error("the list") end
 end)
 -- (15.5) sech tests go above this line
+-- (15.5) seci: the 15.0 seci section's quiet and SnapDB are locals of its own do block, so this section has its own copies
+do
+local function quiet(fn)
+    local keep, got = ns.PrintRaw, {}
+    ns.PrintRaw = function(_, msg) got[#got + 1] = tostring(msg) end
+    local ok, err = pcall(fn, got)
+    ns.PrintRaw = keep
+    if not ok then error(err, 0) end
+    return got
+end
+-- every setting of ns.db as it was, put back (tables refilled in place: modules hold them)
+local function SnapDB()
+    local snap, refs = ns.DeepCopy(ns.db), {}
+    for k, v in pairs(ns.db) do refs[k] = v end
+    return function()
+        for k, v in pairs(snap) do
+            if type(v) == "table" and type(refs[k]) == "table" then
+                local t = refs[k]
+                for kk in pairs(t) do t[kk] = nil end
+                for kk, vv in pairs(v) do t[kk] = vv end
+                ns.db[k] = t
+            else ns.db[k] = v end
+        end
+        for k in pairs(ns.db) do if snap[k] == nil then ns.db[k] = nil end end
+    end
+end
 try("15.5 seci: guide steps said aloud and the guide's sounds (ideas 161, 167)", function()
     local keepVoice, keepCues, keepSpeak, keepPlay, keepCaption = ns.db.guideVoice, ns.db.guideCues, ns.Speak, env.PlaySoundFile, ns.Caption
     local ok, err = pcall(function()
@@ -42941,6 +42968,7 @@ try("15.5 seci: the change log by area, and the color vision check of every them
     if not ok then error(err, 0) end
 end)
 -- (15.5) seci tests go above this line
+end
 try("15.5 secj: the parts that switched themselves off this week, and why (idea 181)", function()
     local keepLog, keepGroups, keepStopped, keepErrs, keepPrint = ns.root.stopLog, ns.errorGroups, ns.featureStopped, ns.featureErrors, ns.PrintRaw
     local ok, err = pcall(function()
