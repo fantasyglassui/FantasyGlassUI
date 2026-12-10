@@ -76,6 +76,7 @@ ns.defaults = {
     autoRepair       = true,
     vendorSummary    = true,        -- one line in chat after each vendor visit (11.10)
     loginBriefing    = true,        -- what is waiting, a few seconds after you log in (11.11)
+    briefMailExpiry  = false,       -- (15.5) the login briefing names mail about to leave on any character (Belongings155.lua)
     skillUps         = true,        -- "Skill-ups" on the profession window (11.11)
     weeklyRecap      = true,        -- each character's week, noted as you play (11.11)
     lootBossTip      = true,        -- a boss's tooltip lists what it drops for you (11.15)
@@ -87,6 +88,8 @@ ns.defaults = {
     runLog           = true,        -- dungeon and raid runs: times, kills, wipes, deaths, loot; /fgui runs (11.14)
     runSummary15     = true,        -- (15.0) one line after each run: time, bosses, deaths, gold and loot
     roleWarn15       = true,        -- (15.0) a heads-up when a five-player group has no tank or no healer
+    runSplits155     = false,       -- (15.5) after each boss kill, the time into the run against your best run there
+    entranceCheck155 = false,       -- (15.5) going into a dungeon or raid: one line when something is short, and wished loot there
     raidSizeLayouts15 = false,      -- (15.0) with a layout per group size: raids of 10, 20 and 40 each keep their own
     farming          = true,        -- farming sessions: /fgui farm, gold and item value an hour (11.13)
     goldAuctionPanel = true,        -- gold ideas beside the auction house (the gold folder loads when it opens: Folders.lua)
@@ -108,6 +111,7 @@ ns.defaults = {
     loginLine        = true,        -- the "loaded" line in chat at login
     dailyTip         = true,        -- (15.0) one tip a day in chat after the login line, with a link to switch it off (SettingsHelp15.lua)
     bossNotes        = true,        -- a note for each boss, opened on target or pull (Raid.lua)
+    mobNoteNear155   = false,       -- (15.5) a monster note is said when its nameplate comes into view inside
     bossGuide        = true,        -- under the note: the boss's abilities from the dungeon journal (11.17)
     deathRecap       = true,        -- what hit you before you died (Raid.lua)
     homeKey          = true,        -- one key for the best way home (QuickKeys.lua)
@@ -516,6 +520,9 @@ ns.defaults = {
     merchantSearch   = true,        -- (14.5) a search box above the vendor's window
     bagQualityTint   = false,       -- (15.0) the bag window washes each item's slot in its quality color (Belongings15.lua)
     reagentBars      = false,       -- (15.0) small bars for your arrows or bullets, soul shards and class reagents
+    bagLayout15      = "sections",  -- (15.5) the bag window's layout: sections (as before), type (by kind only) or age (by when it came)
+    bagKeyring       = false,       -- (15.5) the keyring in the bag window, as a Keys section
+    questCleanAfter  = false,       -- (15.5) after a quest is turned in, name the quest items no quest needs now
     tooltipIDs       = false,       -- item and spell ID numbers in tooltips
     moveWindows      = true,        -- the game's own windows can be dragged, and open where they were left
     windowPos        = {},          -- where: [window name] = { point, relative point, x, y }
@@ -545,6 +552,7 @@ ns.defaults = {
     madeByTip        = true,        -- "Made by" on item tooltips
     mountButtons     = false,       -- mount and pet buttons (Collections.lua)
     groupCDs         = false,       -- the group cooldowns panel (Group.lua)
+    shareCons155     = false,       -- (15.5) send your consumables to group members with the add-on (the owner's choice: off)
     totemBar         = true,        -- a totem bar (Shamans only)
     acceptShared     = true,        -- setups other players send you open in the preview
     hideRaidManager  = false,       -- the game's raid manager on the left edge, hidden (Companion.lua)
@@ -557,6 +565,7 @@ ns.defaults = {
     bagSecRecipes    = true,
     mailButton       = true,        -- mail rules: the "Send by my rules" button
     mailRulesOn      = true,        -- mail rules: your own (Tools tab)
+    mailHistory      = false,       -- (15.5) keep the letters you send and take (/fgui mailhistory), and suggest the usual receiver
     mailCloth        = false,       -- mail rules: materials, each to the character typed beside it
     mailLeather      = false,
     mailOre          = false,
@@ -619,6 +628,7 @@ ns.defaults = {
     starcutGems = true,             -- (14.0) Starcut gem moments on your diamond: rares near, rare loot, new and finished quests, a fight, money counted up
     starcutFacetLight = false,      -- (14.0) a soft light on the Starcut diamonds by the game's clock, leaning toward the mouse pointer
     starcutGemsMore = false,        -- (14.0) a second row of status gems under the minimap: your profession, honor level and guild online
+    lockoutGem155   = false,        -- (15.5) a status gem counting down to your raid lockouts' reset
     starcutDiamond = 100,           -- (14.0) the size of the Starcut diamond portraits, % of what the frame's height gives (70 to 140)
     starcutZoom = 100,              -- (14.0) how far the picture in a Starcut diamond is zoomed in, % (100 to 150)
     starcutRaceArt = false,         -- (14.0) a player's Starcut diamond shows their race's picture
@@ -3901,6 +3911,20 @@ ns.helpLines = {
     { "/fgui gatherruns", "each gathering run: nodes, items, their worth and worth an hour" },     -- (15.5) secd
     { "/fgui bankalt [name]", "what to mail to your bank character and what to keep; you do the mailing" },     -- (15.5) secd
     { "/fgui profquests", "quests that ask for one of your professions, from Questie" },     -- (15.5) secd
+    { "/fgui altboard", "every character on one board: level, gold, rested, lockouts, the next thing to do and its level goal" },     -- (15.5)
+    { "/fgui charnote <text>", "a note on this character, said when you log in on it (clear: away; alone: every note)" },
+    { "/fgui altgoal [name] 40", "a level goal for a character, with a forecast from its own pace (off: away)" },
+    { "/fgui spaceplan", "free slots in bags and bank on every character, stacks to join and items kept twice" },
+    { "/fgui mailhistory [word]", "the letters you sent and took from the mail, and when (Mail history on)" },
+    { "/fgui shop add [item] 20", "a shopping list shared by every character (remove, clear; list: how many each has)" },
+    { "/fgui runcard [n]", "a run on one card to copy: time per boss, splits, breaks, deaths, gold, repairs and loot (n: an earlier run)" },     -- (15.5)
+    { "/fgui loothistory [name]", "the rare and better loot each player got in your logged runs" },     -- (15.5)
+    { "/fgui dungeonready [dungeon]", "level, repairs, potions, reagents, bag space, quests and wished loot before a dungeon" },     -- (15.5)
+    { "/fgui raidplan [add <name> <role>|remove <name>|group|clear]", "who's coming with their roles, and the class buffs covered and missing" },     -- (15.5)
+    { "/fgui groupcons", "the consumables group members with the add-on share (yours only with sharing on)" },     -- (15.5)
+    { "/fgui softres [paste|list|clear]", "paste a soft-reserve list; loot rolls and tooltips say who reserved an item" },     -- (15.5)
+    { "/fgui worldboss [name|clear]", "note a world boss you see, with where and when; alone: your sightings" },     -- (15.5)
+    { "/fgui repgear", "gear that needs a reputation, by faction, with what you still need" },     -- (15.5)
     { "/fgui death export", "the death recap as text to copy and share yourself" },     -- (15.5)
     { "/fgui dummy [seconds, list or stop]", "time a dummy run: damage a second over that time (60 if none)" },     -- (15.5)
     { "/fgui castwatch [spell = note, or remove spell]", "enemy spells worth interrupting, for Cast watch (alone: the list)" },     -- (15.5)
@@ -4172,6 +4196,19 @@ ns.toolCommands = {
     gatherruns = function() if ns:LoadGold() and ns.ShowGatherRuns then ns:ShowGatherRuns() end end,     -- (15.5) secd
     bankalt = function(t) if ns:LoadGold() and ns.ShowBankAlt then ns:ShowBankAlt(t) end end,     -- (15.5) secd
     profquests = function() if ns:LoadGold() and ns.ShowProfQuests then ns:ShowProfQuests() end end,     -- (15.5) secd
+    altboard = function() ns:ShowAltBoard155() end,                 -- (15.5) Belongings155.lua: every character on one board
+    charnote = function(t) ns:CharNoteCommand155(t) end,            -- (15.5)
+    altgoal = function(t) ns:AltGoalCommand155(t) end,              -- (15.5)
+    spaceplan = function() ns:ShowSpacePlan155() end,               -- (15.5)
+    mailhistory = function(t) ns:ShowMailHistory155(t) end,         -- (15.5)
+    runcard = function(t) ns:RunCardCommand155(t) end,                     -- (15.5) Endgame155Runs.lua
+    loothistory = function(t) ns:LootHistoryCommand155(t) end,             -- (15.5)
+    dungeonready = function(t) ns:DungeonReadyCommand155(t) end,           -- (15.5)
+    raidplan = function(t) ns:RaidPlan155(t) end,                   -- (15.5) Endgame155Raid.lua
+    groupcons = function() ns:GroupCons155() end,                   -- (15.5)
+    softres = function(t) ns:SoftRes155(t) end,                     -- (15.5)
+    worldboss = function(t) ns:WorldBoss155(t) end,                 -- (15.5)
+    repgear = function() ns:RepGear155() end,                       -- (15.5)
     dummy = function(t) if ns.DummyCommand then ns:DummyCommand(t) end end,                   -- (15.5) CombatSecF155.lua
     castwatch = function(t) if ns.CastWatchCommand then ns:CastWatchCommand(t) end end,       -- (15.5)
     talentplan = function(t) if ns.TalentPlanCommand then ns:TalentPlanCommand(t) end end,    -- (15.5)

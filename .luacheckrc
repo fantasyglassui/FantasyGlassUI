@@ -58,6 +58,11 @@ globals = {
 -- the game's own names the add-on reads
 read_globals = {
     "ATTACHMENTS_MAX_RECEIVE",
+    "ATTACHMENTS_MAX_SEND",     -- (15.5) Belongings155.lua: mail history
+    "GetSendMailItem",
+    "GetSendMailItemLink",
+    "GetSendMailMoney",
+    "TakeInboxItem",
     "AbbreviateNumbers",
     "AcceptGroup",
     "AcceptQuest",
@@ -358,6 +363,8 @@ read_globals = {
     "HealthBar_OnValueChanged",
     "HideUIPanel",
     "ITEM_LEVEL",
+    "ITEM_REQ_REPUTATION",
+    "LOCALIZED_CLASS_NAMES_FEMALE",
     "ITEM_QUALITY_COLORS",
     "InCombatLockdown",
     "InitiateRolePoll",

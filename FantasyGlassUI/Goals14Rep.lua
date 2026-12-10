@@ -273,6 +273,7 @@ local function FindFaction(text)
     end
     if found then return found[1], found[2] end
 end
+ns.Goals14FindFaction = FindFaction                  -- (15.5) for the reputation gear list (Endgame155Raid.lua)
 
 -- The route planner counts quests for Honored, Revered or Exalted (its own record, kept in the main add-on).
 local function TellPlanner(fid, standing)

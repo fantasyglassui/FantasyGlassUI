@@ -693,6 +693,29 @@ function ns.LfgTagLine(tags, chosen, level, zone)
     if chosen["@zone"] and zone then bits[#bits + 1] = zone end
     return table.concat(bits, ", ")
 end
+-- (15.5) The roles a party still lacks among those chosen (pure): roles = { "TANK" | "HEALER" | "DAMAGER" | "NONE" }.
+-- Returns the tags to suggest ("Need tank", "Need healer"); none for a group of one or a full party.
+function ns.LfgRoleHint155(roles)
+    local out = {}
+    if type(roles) ~= "table" or #roles < 2 or #roles >= 5 then return out end
+    local have = {}
+    for _, r in ipairs(roles) do have[r] = true end
+    if not have.TANK then out[#out + 1] = "Need tank" end
+    if not have.HEALER then out[#out + 1] = "Need healer" end
+    return out
+end
+local function PartyRoles()
+    local roles = {}
+    if not ns.Yes(IsInGroup and IsInGroup()) or ns.Yes(IsInRaid and IsInRaid()) then return roles end
+    for _, u in ipairs({ "player", "party1", "party2", "party3", "party4" }) do
+        local okE, exists = pcall(UnitExists, u)
+        if okE and ns.Is(exists, true) then
+            local ok, r = pcall(UnitGroupRolesAssigned, u)
+            roles[#roles + 1] = (ok and Str(r)) or "NONE"
+        end
+    end
+    return roles
+end
 function ns:LfgTagsCommand(text)
     local word, rest = ns.Trim(text or ""):match("^(%S*)%s*(.-)$")
     word = word:lower()
@@ -715,6 +738,13 @@ function ns:LfgTagsCommand(text)
     local function Tag(key, label)
         lines[#lines + 1] = { left = (chosenTags[key] and (ns:SignalHex("good") .. "[x]|r ") or "|cff9aa4b4[ ]|r ") .. label,
             click = function() chosenTags[key] = not chosenTags[key] or nil; redraw() end }
+    end
+    for _, need in ipairs(ns.LfgRoleHint155(PartyRoles())) do     -- (15.5) "no healer yet": one click ticks the tag
+        local word = need == "Need tank" and "tank" or "healer"
+        if not chosenTags[need] then
+            lines[#lines + 1] = { left = ns:SignalHex("warn") .. format(ns:Tr("Your group has no %s yet"), ns:Tr(word)) .. "|r", right = "|cff9aa4b4" .. format(ns:Tr("click to add \"%s\""), ns:Tr(need)) .. "|r",
+                click = function() chosenTags[need] = true; redraw() end }
+        end
     end
     for _, t in ipairs(tags) do Tag(t, ns:Tr(t)) end
     if level then Tag("@level", format(ns:Tr("level %d"), level)) end

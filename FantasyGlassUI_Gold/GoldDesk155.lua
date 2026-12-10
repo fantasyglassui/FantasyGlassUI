@@ -14,7 +14,7 @@ local Secret = function(v) return ns:IsSecret(v) end
 --   /fgui profquests     quests that ask for one of your professions, from Questie (79)
 -- Nothing here buys, sells, posts, mails or crafts: each list is advice, and every click in the game is yours.
 ------------------------------------------------------------------------------------------
-local floor, max, min, huge = math.floor, math.max, math.min, math.huge
+local floor, max, huge = math.floor, math.max, math.huge
 local format = string.format
 
 local function Num(v)

@@ -37,7 +37,7 @@ end
 
 local SIZE, GAP, COLS, PAD = 36, 4, 10, 12
 local TOP, FOOT = 66, 30
-local ORDER = { "Equipment", "Consumables", "Quest", "Trade Goods", "Other", "Junk" }
+local ORDER = { "Equipment", "Consumables", "Quest", "Trade Goods", "Other", "Keys", "Junk" }     -- (15.5: Keys, with bagKeyring)
 
 local function BagIndex(name, fallback)
     local E = Enum and Enum.BagIndex
@@ -760,7 +760,12 @@ local function NewWindow(cfg)
     local function Category(info, bag, slot)
         local custom = info.itemID and ns.db.bagAssign[info.itemID]
         if type(custom) == "string" and custom ~= "" then return custom, true end      -- your own category wins
-        if ns.BagRuleFor then
+        local layout = ns.db.bagLayout15                                                -- (15.5, idea 82) the layout preset
+        if layout == "age" and ns.BagAgeSectionNow155 then
+            local okA, age = pcall(ns.BagAgeSectionNow155, info)
+            if okA and type(age) == "string" then return age end
+        end
+        if layout ~= "type" and ns.BagRuleFor then
             local okR, ruled = pcall(ns.BagRuleFor, ns, info)                            -- then your bag rules
             if okR and type(ruled) == "string" and ruled ~= "" then return ruled, true end
         end
@@ -822,10 +827,22 @@ local function NewWindow(cfg)
         local freeN, freeR, firstN, firstR = 0, 0, nil, nil
         local famFree, famOrder = {}, {}                     -- (14.5) a profession bag's free slots apart: { family = { n, first } }
 
-        for _, bag in ipairs(BAGS) do
-            local n = tonumber(C.GetContainerNumSlots(bag)) or 0
+        -- (15.5, idea 99) the keyring too, as its own section (bagKeyring); its empty slots are neither shown nor counted
+        local keyBag = cfg.keyring and ns.db.bagKeyring and cfg.keyring or nil
+        local bagsNow = BAGS
+        if keyBag then
+            bagsNow = {}
+            for i, v in ipairs(BAGS) do bagsNow[i] = v end
+            bagsNow[#bagsNow + 1] = keyBag
+        elseif cfg.keyring and slots[cfg.keyring] then
+            for _, b in pairs(slots[cfg.keyring]) do b:Hide() end
+        end
+        for _, bag in ipairs(bagsNow) do
+            local n
+            if bag == keyBag then local okK, k = pcall(C.GetContainerNumSlots, bag); n = okK and tonumber(k) or 0
+            else n = tonumber(C.GetContainerNumSlots(bag)) or 0 end
             local family = 0
-            if bag ~= 0 and bag ~= cfg.reagent and ns.BagFreeAndFamily then
+            if bag ~= 0 and bag ~= cfg.reagent and bag ~= keyBag and ns.BagFreeAndFamily then
                 local _, fam = ns.BagFreeAndFamily(bag)
                 if fam and fam > 0 and ns.BagFamilyIcon(fam) then family = fam end
             end
@@ -834,6 +851,12 @@ local function NewWindow(cfg)
                 if not b.suiUse then MakeUse(b) end             -- (a slot made during a fight, or the option just switched on)
                 Refresh(b)
                 b:Hide()
+                if bag == keyBag and not b.info then
+                    -- (an empty key slot)
+                elseif bag == keyBag then
+                    all[#all + 1] = b
+                    table.insert(groups["Keys"], b)
+                else
                 total = total + 1
                 all[#all + 1] = b
                 if b.info then
@@ -850,6 +873,7 @@ local function NewWindow(cfg)
                     f[1] = f[1] + 1
                 else
                     freeN = freeN + 1; firstN = firstN or b
+                end
                 end
             end
             if slots[bag] then                      -- a bag was removed or swapped for a smaller one
@@ -881,9 +905,10 @@ local function NewWindow(cfg)
                     if not customSeen[k] then order[#order + 1] = k end
                 end
                 order = ns.BagSectionApplyOrder(order, ns.db.bagSectionOrder)       -- (14.5) the order you dragged them into
+                if ns.BagLayoutOrder155 then order = ns.BagLayoutOrder155(order, ns.db.bagLayout15) end   -- (15.5) by age: the age sections first
                 local shown = {}
                 for _, k in ipairs(order) do
-                    local list = groups[k]
+                    local list = groups[k] or {}
                     if #list > 0 then
                         table.sort(list, function(a, b)
                             local wl = ns.BagWorthLess and ns.BagWorthLess(a.info, b.info)     -- (14.5) dearest first, when bagSortBy says so (EconomyMarket.lua)
@@ -1138,6 +1163,7 @@ ns:NewModule("bagWindow", function()
     local win
     win = NewWindow({
         name = "FantasyGlassUIBags", title = "Bags", key = "bags", slotsKey = "bagSlotsShown", bags = bags, reagent = reagent, money = true, combatUse = true,
+        keyring = BagIndex("Keyring", -2),                               -- (15.5, idea 99: shown with bagKeyring on)
         buttons = {
             { "Slots", 50, function() win.ToggleSlots() end, "Show or hide your bag slots, to swap or buy bags." },
             { "Bank",  48, function() Storage("bank") end, "Your bank, as it was when you last opened it." },

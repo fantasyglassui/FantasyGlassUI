@@ -290,12 +290,12 @@ do
         local made, goal, frac = ns.GoldWeekNow()
         local gem = rawget(host, "goldweek")
         if not made then
-            if gem then gem:Hide(); pcall(host.SetWidth, host, GEM * 3 + 8) end
+            if gem then gem:Hide(); if ns.StatusGemsWidth155 then ns.StatusGemsWidth155(host) else pcall(host.SetWidth, host, GEM * 3 + 8) end end     -- (15.5: the lockout gem too)
             return nil
         end
         if not gem then gem = ns.StatusGemFrame(host, 4, "goldweek") end
-        pcall(host.SetWidth, host, GEM * 4 + 12)
         gem:Show()
+        if ns.StatusGemsWidth155 then ns.StatusGemsWidth155(host) else pcall(host.SetWidth, host, GEM * 4 + 12) end     -- (15.5: the lockout gem too)
         local r, g, b = 1, 0.82, 0.25
         if frac >= 1 then r, g, b = ns:Signal("good") end
         ns.StatusGemShow(gem, { fill = max(0.1, frac), color = { r, g, b } })

@@ -49,6 +49,15 @@ function ns:WearSet(set)
         ns:Print("Gear sets can't be changed in combat.")
         return false
     end
+    if (tonumber(set.missing) or 0) > 0 and ns.SetMissingNow155 then   -- (15.5, idea 90) say what will be missing first
+        local okM, missing = pcall(ns.SetMissingNow155, set)
+        local names = {}
+        for _, m in ipairs(okM and missing or {}) do
+            local okN, name = pcall(ns.GetItemInfo, ns, m.id)
+            names[#names + 1] = ((okN and type(name) == "string" and not ns:IsSecret(name)) and name or ("item:" .. m.id)) .. (m.where and (" (" .. m.where .. ")") or "")
+        end
+        if #names > 0 then ns:Print("%s is missing: %s.", set.name, table.concat(names, ", ")) end
+    end
     return (pcall(C_EquipmentSet.UseEquipmentSet, set.id))
 end
 
@@ -56,7 +65,12 @@ end
 function ns.SetSummary(set)
     local lines = {}
     if set.items > 0 then lines[#lines + 1] = format(ns:Tr("%d of %d pieces on"), set.wearing, set.items) end
-    if set.missing > 0 then lines[#lines + 1] = ns:SignalHex("bad") .. format(ns:TrN(set.missing, "%d piece missing", "%d pieces missing"), set.missing) .. "|r" end
+    if set.missing > 0 then
+        lines[#lines + 1] = ns:SignalHex("bad") .. format(ns:TrN(set.missing, "%d piece missing", "%d pieces missing"), set.missing) .. "|r"
+        if ns.SetMissingNow155 then                              -- (15.5, idea 90) which pieces, and where they are
+            for _, text in ipairs(ns.SetMissingLines155(ns.SetMissingNow155(set))) do lines[#lines + 1] = text end
+        end
+    end
     lines[#lines + 1] = "|cff999999" .. ns:Tr(set.worn and "You are wearing this set" or "Click to wear this set") .. "|r"
     return lines
 end

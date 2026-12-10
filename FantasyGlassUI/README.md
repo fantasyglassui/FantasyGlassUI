@@ -158,6 +158,14 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui framesonly` | Everything but the unit, party and raid frames fades out (also on a key); again to bring it all back |
 | `/fgui framelayout [standard \| compact \| large \| bars \| healer \| back]` | A layout for every unit frame at once: sizes, portraits, power bars and text; `back` puts your frames as they were |
 | `/fgui cbthemes [redgreen \| blueyellow \| none]` | The themes of your family that pass `/fgui colorcheck` for that color vision (yours, as it comes), one click to wear |
+| `/fgui runcard [n]` | A dungeon or raid run on one card, ready to copy: time per boss, splits against your best run, breaks, deaths, gold, repairs and loot; `2` for the run before |
+| `/fgui loothistory [name]` | The rare and better loot each player (you too) got in your logged runs |
+| `/fgui dungeonready [dungeon]` | Before a dungeon: level, repairs, potions, reagents, bag space, its quests in your log and the loot on your wishlist there |
+| `/fgui raidplan` | Who's coming, with roles; who in the group is on it; the class buffs covered and missing (`add <name> tank\|healer\|dps [class]`, `remove <name>`, `group`, `clear`) |
+| `/fgui groupcons` | The potions, flasks, elixirs and food group members with the add-on share; yours is sent only with sharing switched on |
+| `/fgui softres [paste \| list \| clear]` | Paste a soft-reserve list; loot rolls, loot windows and tooltips then say who reserved an item |
+| `/fgui worldboss [name \| clear]` | Note a world boss you see (your target, or its name) with where and when; alone: your sightings |
+| `/fgui repgear` | Gear that needs a reputation (seen at merchants, or on your wishlist), by faction, with what you still need |
 | `/fgui glossary [word]` | The game's words in plain language |
 | `/fgui tutorial [reset \| stop]` | Tutorial quests for the main tools, each ticked off when you do it |
 | `/fgui changes [area]` | Every change sorted by area: route, dungeons, gold, bags, fights, groups, look, accessibility, fixes |
@@ -171,6 +179,12 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui gatherruns` | Each gathering run: nodes, items, their worth and worth an hour |
 | `/fgui bankalt [name]` | What to mail to your bank character and what to keep; you do the mailing |
 | `/fgui profquests` | Quests that ask for one of your professions, from Questie |
+| `/fgui altboard` | Every character on one board: level, gold, rested experience, lockouts, the next thing to do, its level goal and your note (also Board in `/fgui alts`) |
+| `/fgui charnote <text>` | A note on this character, said in the login briefing when you log in on it; `clear` takes it away; alone: every note |
+| `/fgui altgoal [name] 40` | A level goal for this character (or the one named), with a forecast from its own pace; `off` takes it away; alone: the board |
+| `/fgui spaceplan` | Free slots in bags and bank on every character, stacks to join and items kept on several characters; you do the moving |
+| `/fgui mailhistory [word]` | The letters you sent and took from the mail, and when (with Mail history on); a word finds a name or an item |
+| `/fgui shop add [item] 20`, `/fgui shop list` | A shopping list shared by every character, counted over all their bags, bank and mail (`remove`, `clear`); a vendor who sells one is named. Nothing is bought for you |
 | `/fgui want [less \| more \| calm \| light \| back]` | Settings by goal: less clutter, more information, a calmer screen or lighter on a slow computer, one click each; `back` puts them as they were |
 | `/fgui chartype [main \| alt \| bank \| off]` | This character's kind: every alt shares one profile, every bank character another (fight panels off, bag, mail and auction helpers on) |
 | `/fgui importbars [bartender \| dominos \| elvui \| shadowed]` | Place your bars and frames where that add-on had them, while it is still loaded; then switch it off and `/reload` |

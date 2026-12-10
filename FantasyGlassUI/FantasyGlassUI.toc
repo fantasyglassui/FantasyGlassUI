@@ -200,12 +200,15 @@ Goals14Gear.lua
 Goals14Lockouts.lua
 Endgame15Prep.lua
 Endgame15Runs.lua
+Endgame155Runs.lua
+Endgame155Raid.lua
 Goals14Class.lua
 CombatSecF155.lua
 Belongings15.lua
 CollectPlanner.lua
 ProfTrade15.lua
 Briefing.lua
+Belongings155.lua
 SelfTest.lua
 SettingsHelp15.lua
 AccessHelp155.lua
