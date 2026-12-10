@@ -299,6 +299,7 @@ read_globals = {
     "GetObjectiveText",
     "GetPhysicalScreenSize",
     "GetPlayerFacing",
+    "GetPowerRegen",          -- (15.5) CombatSecF155.lua
     "GetPlayerInfoByGUID",
     "GetPlayerTradeMoney",
     "GetProfessionInfo",

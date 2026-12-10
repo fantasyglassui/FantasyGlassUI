@@ -297,7 +297,8 @@ local function Build()
 
     local close = ns:CreateButton(O.frame, "X", 28, 28, function() O.frame:Hide() end)
     close:SetPoint("TOPRIGHT", -16, -16)
-    chip:SetPoint("RIGHT", close, "LEFT", -10, 0)
+    local help = ns.AddWindowHelp and ns.AddWindowHelp(O.frame, "FantasyGlassUIConfig", close, 28, 28)     -- (15.5, idea 171)
+    chip:SetPoint("RIGHT", help or close, "LEFT", -10, 0)
 
     -- Language: the word on the button is never translated, so the way back can be found by someone
     -- who picked a language they cannot read.

@@ -420,7 +420,12 @@ ns.ROLE_TEMPLATES = {
     TANK   = { label = "Tank",   gallery = "tank",    on = { "aggroWarn", "roleHUD", "kickRotation", "groupCDs", "nameplates" } },
     HEALER = { label = "Healer", gallery = "healer",  on = { "raidFrames", "buffCoverage", "groupCDs", "ufParty", "roleHUD" } },
     DAMAGE = { label = "Damage", gallery = "classic", on = { "executeLine", "cooldownPulse", "kickRotation", "focusCastAlert", "roleHUD" } },
+    -- (15.5, idea 174) a gatherer, and a new player (simple mode's switches: SettingsHelp15.lua); no fighting role is set
+    GATHERER = { label = "Gatherer", gallery = "minimal", role = "NONE",
+                 on = { "farming", "storage", "itemCounts", "mailTools", "mailAlts", "reagentWatch", "profCooldowns", "auctionMemory", "sellHints", "goldLedger", "minimapGold", "restockOn" } },
+    NEWPLAYER = { label = "Starter", gallery = "classic", role = "NONE", goal = "simple", on = {} },
 }
+ns.ROLE_TEMPLATE_ORDER = { "TANK", "HEALER", "DAMAGE", "GATHERER", "NEWPLAYER" }     -- (15.5)
 local LOOK = { "theme", "accent", "fontStyle", "fontScale", "rounded", "barTexture", "windowAlpha", "chatBg" }
 function ns.TemplateProfile(role, current)
     local t = ns.ROLE_TEMPLATES[role]
@@ -430,7 +435,7 @@ function ns.TemplateProfile(role, current)
         db[k] = Copy(v)
     end
     for _, k in ipairs(LOOK) do if current and current[k] ~= nil then db[k] = Copy(current[k]) end end
-    db.role = role
+    db.role = t.role or role                                        -- (15.5: a gatherer or a new player has no fighting role)
     db.design = 4
     db.pos = {}
     for _, g in ipairs(ns.GALLERY or {}) do
@@ -440,6 +445,11 @@ function ns.TemplateProfile(role, current)
         end
     end
     for _, k in ipairs(t.on) do if ns.defaults[k] ~= nil then db[k] = true end end
+    local goal = t.goal and ns.SettingGoal and ns.SettingGoal(t.goal)             -- (15.5) a goal's switches, as that goal sets them
+    if goal then
+        for _, k in ipairs(goal.on or {}) do if ns.defaults[k] ~= nil then db[k] = true end end
+        for _, k in ipairs(goal.off or {}) do if ns.defaults[k] ~= nil then db[k] = false end end
+    end
     db.setupDone = true
     return db
 end

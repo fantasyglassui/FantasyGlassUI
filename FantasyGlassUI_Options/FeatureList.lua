@@ -13,12 +13,15 @@ local groups = {
     { "Frames, bars and nameplates", {
         { "unitFrames",     "Unit frames" },
         { "ufParty",        "Party frames" },
+        { "ufPartyPets",    "Party frames: their pets" },     -- (15.5)
         { "ufBoss",         "Boss frames" },
         { "ufBossCompact",  "Boss frames: compact" },     -- (15.0)
         { "ufArena",        "Arena enemy frames" },
         { "ufFocusTarget",  "Focus's target frame" },
         { "ufThemeBars",    "Bars in the theme's colors" },
         { "ufLowHealth",    "Low health tint" },
+        { "raidLowHealth",  "Low health tint on raid frames" },     -- (15.5)
+        { "myAggroRim",     "My frame's rim when I have aggro" },     -- (15.5)
         { "starcutFramesOnly", "Starcut on frames only" },
         { "starcutContrast", "High-contrast Starcut" },     -- (15.0, idea 145)
         { "starcutMotion",  "Starcut animations" },
@@ -116,6 +119,7 @@ local groups = {
         { "castLatency",    "Cast bar: latency marker" },     -- (15.0)
         { "fightLog",       "Fight log: my damage by ability (/fgui fights)" },     -- (15.0)
         { "interruptLine",  "Fight log: my interrupts in chat" },     -- (15.0)
+        { "fightDetails",   "Fight log: what I pressed, cooldowns and healing" },     -- (15.5)
         { "buffCoverage",   "Raid frames: mark missing buffs I can give" },
         { "enemyCDs",       "Enemy trinket, interrupt and dispel cooldowns" },
         { "bgPanel",        "Battleground objectives and timers" },     -- (15.0)
@@ -128,6 +132,8 @@ local groups = {
         { "buffMissing",    "Missing buff reminder" },
         { "auraFilter",     "Buff filter & my debuffs rimmed" },
         { "focusCastAlert", "Focus cast alert" },
+        { "castWatch",      "Cast watch: spells to interrupt" },     -- (15.5)
+        { "groupLowSound",  "A sound when a group member runs low" },     -- (15.5)
         { "executeLine",    "Execute line on the target" },
         { "executeClass",   "Execute line: my class's own share" },     -- (14.5)
         { "locAlert",       "Loss-of-control alert" },
@@ -201,6 +207,7 @@ local groups = {
         { "goalsPanel", "Goals panel" },
         { "petCare", "Pet care reminder" },
         { "reagentWatch", "Reagent watch" },
+        { "leaveTownCheck", "Leaving town: ammo, pet food, shards, poisons" },     -- (15.5)
         { "questRewards", "Quest tracker: rewards" },
         { "trackerZones",   "Quest tracker: by zone" },                   -- (14.5)
         { "trackerCompact", "Quest tracker: compact" },                   -- (14.5)
@@ -254,6 +261,8 @@ local groups = {
         { "captions",       "Captions for sounds" },
         { "captionsMore",   "Captions: stealth, boss spells and quests" },     -- (15.0, idea 151)
         { "combatCues",     "Sounds for low health, aggro and interrupts" },   -- (15.0, idea 142)
+        { "guideVoice",     "Guide steps said aloud" },                        -- (15.5, idea 161)
+        { "guideCues",      "Guide sounds: step done, changed, wrong way" },   -- (15.5, idea 167)
         { "readingRuler",   "Reading ruler in long windows" },                 -- (15.0, idea 149)
         { "dyslexiaSpacing", "More space between lines" },                     -- (15.0, idea 150)
         { "questSteps",     "Quest text in short steps" },                     -- (15.0, idea 153)
@@ -530,6 +539,8 @@ local DESC = {
     starcutContrast = "High contrast for Starcut: the line round every cut bar at its thickest and at full strength, set well apart from the panel behind it, with a solid dark edge under it. For low vision; it goes with any theme.",     -- (15.0, idea 145)
     captionsMore  = "With captions on, a line too for going into and out of stealth, a boss beginning a cast (and its name, where the game tells it), a quest taken, an objective done, a quest ready to hand in and a quest handed in.",     -- (15.0, idea 151)
     combatCues    = "A sound of its own for each: a slow low double beat when your health falls below a third, three rising notes when a monster turns on you in a group (for a tank: when one slips away), and two short high ticks when your target or focus begins a cast you can interrupt. Made to be told apart by ear. Where the game hides your health in a boss fight, the low health sound stays quiet.",     -- (15.0, idea 142)
+    guideVoice    = "Each new step of the guide you follow is said aloud with the game's text to speech: the planner's route or a written guide, without opening the planner. Not the step you log in on, and not in a zone where you stopped the route being read. Uses your reading voice, speed and volume (Accessibility › Hearing).",     -- (15.5, idea 161)
+    guideCues     = "A sound of its own for each: a chime when a step is done, a click when the step changes without being done (a skip or a new plan), and a warning when you walk away from the waypoint. In your theme family's sounds, with a caption when captions are on. Replaces the guide's single chime.",     -- (15.5, idea 167)
     readingRuler  = "In the add-on's list windows, a line in your accent under the line you are reading and a soft band behind it, so your place is easy to keep. It follows the mouse and the keyboard and stays where you left it.",     -- (15.0, idea 149)
     dyslexiaSpacing = "More space between the lines of all the add-on's lettering, which many readers with dyslexia find easier. The game cannot space out the letters themselves: for that, the Dyslexia-friendly lettering (Readable lettering, above) has wider letters.",     -- (15.0, idea 150)
     questSteps    = "When a quest giver shows you a quest, a window beside it gives the quest in short numbered steps, with the numbers, names and places and what to do picked out in your accent. The same when you hand it in.",     -- (15.0, idea 153)
@@ -708,6 +719,13 @@ local DESC = {
     castLatency   = "The end of your cast bar is shaded for as long as your latency (at least the game's spell queue window): once the fill reaches it, you can start your next cast.",     -- (15.0)
     fightLog      = "After each fight, your own damage and healing by ability and your interrupts are kept, from the game's own damage meter, for your last ten fights: /fgui fights shows them. Needs a game client that shares its meter.",     -- (15.0)
     interruptLine = "After a fight in which you used an interrupt, one line in chat says how many landed and how many missed.",     -- (15.0)
+    fightDetails  = "Each fight in /fgui fights also shows what you pressed and how often, the abilities on your rotation list you did not use, when your cooldowns went (on a small timeline), how long your energy, rage or mana sat full (and about how much that cost), and the healing you received. Hidden values in boss fights are left out.",     -- (15.5)
+    castWatch     = "Keep your own list of enemy spells worth interrupting (/fgui castwatch Shadow Bolt Volley = kick it). When your target, your focus or an enemy with a nameplate begins one, its name and your note show in the middle of the screen with a sound. Where the game hides a cast's name (boss fights) it stays quiet.",     -- (15.5)
+    myAggroRim    = "In a group, the rim of your own frame lights while monsters attack you: the warning color as you are about to pull one, the danger color once you have it, and for a tank the good color. Solo it stays plain. Hidden threat in boss fights shows nothing.",     -- (15.5)
+    groupLowSound = "In a fight, a sound when someone in your party or raid falls below a third of their health; it plays again for them only after they are back over half. Choose the sound under Party, boss and arena. Where the game hides health (boss fights) it stays quiet.",     -- (15.5)
+    raidLowHealth = "Raid frames take the same red wash as your own and your party's when a health bar runs low, stronger the lower it gets. It works in a fight too. Takes effect after a reload.",     -- (15.5)
+    ufPartyPets   = "A small frame for each party member's pet, beside their party frame, while the pet is out. Click to target it. Takes effect after a reload.",     -- (15.5)
+    leaveTownCheck = "As you leave a town or inn, one line in chat when something your class needs runs low: a hunter's arrows or bullets and pet food, a warlock's soul shards, a rogue's poisons. At most once every ten minutes; nothing is bought.",     -- (15.5)
     aggroByRole   = "The aggro warning fits your role. Healers are warned at 80% of the tank's threat on your target and damage at 90%, before the monster turns (THREAT HIGH); a tank is warned when a target it held turns to someone else (AGGRO LOST). Off: only AGGRO, for anyone but a tank.",     -- (15.0)
     healAssign    = "The tanks you are to heal (/fgui assign <name>) wear a bar in your accent on the left of their raid frame. With nobody named, the raid's main tanks are marked. Marked between fights.",     -- (15.0)
     locAlert      = "A large icon with a countdown while you are stunned, silenced, feared or otherwise not in control. Place it in move mode.",
@@ -920,6 +938,7 @@ local NO_PRESET = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildR
                     glassWorldTint = true, headingCaps = true, themeRaidLock = true,     -- (14.0)
                     plateCastImportant = true,     -- (14.5: a choice to show less, never a preset's)
                     starcutContrast = true, dyslexiaSpacing = true, combatCues = true, bossNoteSpeak = true,     -- (15.0: accessibility, your own choice)
+                    guideVoice = true, guideCues = true,     -- (15.5: accessibility, your own choice)
                     bubbleTyping = true, minimapSky = true, minimapGemsRow = true, trackerZones = true, trackerCompact = true, snapWindows = true, posPerScreen = true,     -- (14.5)
                     shareRoute = true,     -- (15.0: it sends to your party, the owner's choice only)
                     partyStepShare = true, lootNoteShare = true,     -- (15.5: they send to your group, the owner's choice only)
@@ -998,6 +1017,7 @@ local NEEDS = {
     starcutGemsMore = "starcutMinimap",
     raidHealerMode = "raidFrames", threatCompact = "threatMeter",     -- (14.5)
     cdGrouped = "cooldowns", ufBossCompact = "ufBoss", castLatency = "playerCast", interruptLine = "fightLog",     -- (15.0)
+    fightDetails = "fightLog", ufPartyPets = "ufParty", raidLowHealth = "raidFrames", myAggroRim = "unitFrames",     -- (15.5)
     bossNoteSpeak = "bossNotes", starcutContrast = "unitFrames",     -- (15.0)
     runSummary15 = "runLog",     -- (15.0)
     plateHealthPlate = "nameplates", plateCastImportant = "plateExtras",
@@ -1188,6 +1208,7 @@ local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRan
                   glassWorldTint = true, headingCaps = true, themeRaidLock = true,     -- (14.0)
                   minimapSky = true, minimapGemsRow = true, trackerZones = true, trackerCompact = true, snapWindows = true, posPerScreen = true,     -- (14.5)
                   starcutContrast = true, captionsMore = true, combatCues = true, readingRuler = true, dyslexiaSpacing = true, questSteps = true, bossNoteSpeak = true,     -- (15.0)
+                  guideVoice = true, guideCues = true,     -- (15.5)
                   partyQuestShare = true, lootRulesNote = true, spamSuggest = true, whisperKeep = true, bgPanel = true, pvpNearWarn = true,     -- (15.0)
                   shareRoute = true, followLeaderRoute = true,     -- (15.0)
                   partyStepShare = true, lootNoteShare = true, bgScore = true, chatHide = true, guildEventRemind = true,     -- (15.5)
