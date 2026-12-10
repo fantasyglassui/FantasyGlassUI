@@ -401,12 +401,37 @@ end
 -- professions, where they are or when last seen, and your own note. Read live, never kept.
 ------------------------------------------------------------------------------------------
 -- members: { name, level, class, className, zone, online, rank, hours (offline), profs = { } }
+-- (15.5, idea 125) The filter's words: "online" or "offline", a level ("60") or a range ("50-60"), last seen
+-- within days ("7d"), and any other word is looked for in the name, class, zone, rank, professions and note.
+function ns.GuildRosterFilter(text)
+    local spec = { words = {} }
+    for w in ns.Trim(text or ""):lower():gmatch("%S+") do
+        local lo, hi = w:match("^(%d+)%-(%d+)$")
+        local days = w:match("^(%d+)d$")
+        if w == "online" or w == ns:Tr("online"):lower() then spec.online = true
+        elseif w == "offline" or w == ns:Tr("offline"):lower() then spec.online = false
+        elseif lo then spec.lo, spec.hi = math.min(tonumber(lo), tonumber(hi)), math.max(tonumber(lo), tonumber(hi))
+        elseif w:match("^%d+$") and tonumber(w) <= 100 then spec.lo, spec.hi = tonumber(w), tonumber(w)
+        elseif days then spec.days = tonumber(days)
+        else spec.words[#spec.words + 1] = w end
+    end
+    return spec
+end
+function ns.GuildRosterMatch(m, spec)
+    if spec.online ~= nil and (m.online and true or false) ~= spec.online then return false end
+    if spec.lo and not (m.level and m.level >= spec.lo and m.level <= spec.hi) then return false end
+    if spec.days and not m.online and not (m.hours and m.hours <= spec.days * 24) then return false end
+    if #spec.words > 0 then
+        local hay = table.concat({ m.name or "", m.className or "", m.zone or "", m.rank or "", table.concat(m.profs or {}, " "), m.note or "" }, " "):lower()
+        for _, w in ipairs(spec.words) do if not hay:find(w, 1, true) then return false end end
+    end
+    return true
+end
 function ns.GuildRosterLines(members, filter)
-    filter = ns.Trim(filter or ""):lower()
+    local spec = ns.GuildRosterFilter(filter)
     local rows = {}
     for _, m in ipairs(members) do
-        local hay = table.concat({ m.name or "", m.className or "", m.zone or "", m.rank or "", table.concat(m.profs or {}, " "), m.note or "" }, " "):lower()
-        if filter == "" or hay:find(filter, 1, true) then rows[#rows + 1] = m end
+        if ns.GuildRosterMatch(m, spec) then rows[#rows + 1] = m end
     end
     table.sort(rows, function(a, b)
         if (a.online and true or false) ~= (b.online and true or false) then return a.online and true or false end
@@ -477,7 +502,7 @@ function ns:ShowGuildRoster(filter)
     if #lines == 0 then lines[1] = { left = ns:Tr(#members == 0 and "The guild list is on its way: try again in a moment." or "Nobody in the guild matches that.") } end
     local online = 0
     for _, m in ipairs(members) do if m.online then online = online + 1 end end
-    local w = ns:ShowList("GuildRoster", "Guild", lines, format(ns:Tr("%d online of %d. Click a name to whisper, right-click to invite. /fgui note <name> <text> adds your own note."), online, #members), 560, 440, { rawNote = true })
+    local w = ns:ShowList("GuildRoster", "Guild", lines, format(ns:Tr("%d online of %d. Click a name to whisper, right-click to invite. Filter: /fgui guild online 50-60 7d alchemy."), online, #members), 560, 440, { rawNote = true })
     return w, shown
 end
 
@@ -527,6 +552,7 @@ local function CalendarGuildEvents(days)
     end
     return out
 end
+ns.CalendarGuildEvents = CalendarGuildEvents                           -- (15.5) for the reminders at login (SocialSecG155.lua)
 function ns:ShowGuildEvents()
     if C_Calendar and C_Calendar.OpenCalendar then pcall(C_Calendar.OpenCalendar) end
     local events = CalendarGuildEvents(30)

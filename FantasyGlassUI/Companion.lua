@@ -612,6 +612,8 @@ function ns.ParseCountdown(text)
 end
 function ns:CountdownCommand(kind, text)
     local word = ns.Trim(text or "")
+    local own = false                                             -- (15.5) "/fgui pull me 10": on your own screen only, nothing sent
+    if kind == "pull" and (word:lower() == "me" or word:lower():match("^me%s")) then own, word = true, ns.Trim(word:sub(3)) end
     local n = tonumber(word)
     if word ~= "" and not n then                                  -- (a word that is not a number: say how)
         ns:Print(kind == "pull" and "Give the seconds to count down, such as /fgui pull 10." or "Give the minutes of the break, such as /fgui break 5.")
@@ -625,6 +627,7 @@ function ns:CountdownCommand(kind, text)
         return false
     end
     local seconds = (kind == "break") and n * 60 or n
+    if own then ns:StartCountdown(kind, seconds, ns:Tr("only you")); return true end
     if not (IsInGroup and IsInGroup()) then ns:StartCountdown(kind, seconds); return true end
     local leader = (UnitIsGroupLeader and UnitIsGroupLeader("player")) or (UnitIsGroupAssistant and UnitIsGroupAssistant("player"))
     if not ns.Yes(leader) then ns:Print("Only the group leader or an assistant can start it."); return false end

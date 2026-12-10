@@ -121,7 +121,18 @@ local function GroupSection(K, G, Replan, T)
         Replan()
     end, true)
     T.groupButton = group
-    return function() DrawGroup(group) end
+    -- (15.5, idea 140) plan for a group of 2 to 5 (PlannerGroupSize155.lua)
+    local sizes = { 0, 2, 3, 4, 5 }
+    local function DrawSize(b) b.text:SetText(ns:Tr("Plan for a group of") .. ":  " .. (ns.PlannerGroupSizeLabel and ns.PlannerGroupSizeLabel() or ns:Tr("As I am"))) end
+    local size = K.ButtonRow(G, "group", "Plan for a group of", "Plan for you and friends: the elite and group quests a group that size can do, faster kills, and kill experience shared as the game shares it. As I am plans for you as you are.", function(b, button)
+        local now, at = tonumber(ns.db.plannerGroupSize) or 0, 1
+        for i, v in ipairs(sizes) do if v == now then at = i end end
+        at = (button == "RightButton") and ((at - 2) % #sizes + 1) or (at % #sizes + 1)
+        if ns.PlannerSetGroupSize then ns.PlannerSetGroupSize(sizes[at]) else ns.db.plannerGroupSize = sizes[at]; Replan() end
+        DrawSize(b)
+    end, true)
+    T.groupSizeButton = size
+    return function() DrawGroup(group); DrawSize(size) end
 end
 
 -- What the route includes, and the advice along the way: each a switch (most plan again)
