@@ -41674,6 +41674,148 @@ end)
 -- (15.5) secf tests go above this line
 -- (15.5) secg tests go above this line
 -- (15.5) sech tests go above this line
+try("15.5 seci: guide steps said aloud and the guide's sounds (ideas 161, 167)", function()
+    local keepVoice, keepCues, keepSpeak, keepPlay, keepCaption = ns.db.guideVoice, ns.db.guideCues, ns.Speak, env.PlaySoundFile, ns.Caption
+    local ok, err = pcall(function()
+        if ns.GuideVoiceLine({ kind = "accept", quest = 1, title = "A |cffff0000Red|r Quest" }, true) ~= nil then error("the step a login finds you on is not said") end
+        local line = ns.GuideVoiceLine({ kind = "note", text = "Go to |cffffffffthe inn|r" }, false)
+        if type(line) ~= "string" or line:find("|c", 1, true) then error("a step is said as plain words: " .. tostring(line)) end
+        local played, captioned = {}, {}
+        env.PlaySoundFile = function(file) played[#played + 1] = file; return true end
+        ns.Caption = function(_, _, text) captioned[#captioned + 1] = text; return true end
+        ns.db.guideCues = false
+        if ns.PlayGuideCue("done") then error("off: no sound") end
+        ns.db.guideCues = true
+        if not ns.PlayGuideCue("wrong") or not tostring(played[1]):find("_warn.ogg", 1, true) then error("the wrong way: " .. tostring(played[1])) end
+        if captioned[1] ~= ns:Tr("Wrong way") then error("a caption with it") end
+        if ns.PlayGuideCue("wrong") then error("at most once a second") end
+        if not ns.GuideCueFile("done", "CELESTIAL"):find("celestial_chime.ogg", 1, true) then error("the theme family's own sound") end
+        local st = {}
+        if ns.WrongWayStep(st, 100, 0) or ns.WrongWayStep(st, 80, 1) or ns.WrongWayStep(st, 110, 2) then error("not yet the wrong way") end
+        if not ns.WrongWayStep(st, 125, 3) then error("45 yards further than you had come") end
+        if ns.WrongWayStep(st, 170, 5) then error("not again so soon") end
+        if ns.WrongWayStep(st, 700, 60) then error("a jump (a hearthstone) starts afresh") end
+        if ns.WrongWayStep(st, "far", 61) then error("only a number") end
+    end)
+    ns.db.guideVoice, ns.db.guideCues, ns.Speak, env.PlaySoundFile, ns.Caption = keepVoice, keepCues, keepSpeak, keepPlay, keepCaption
+    if not ok then error(err, 0) end
+end)
+try("15.5 seci: the reading voice's speed and volume, shared with the accessibility line (idea 163)", function()
+    local keepRate, keepVol = ns.db.speakRate, ns.db.speakVolume
+    local ok, err = pcall(function()
+        if ns.defaults.speakRate ~= 0 or ns.defaults.speakVolume ~= 100 then error("the defaults") end
+        for _, key in ipairs({ "speakRate", "speakVolume", "speakTry" }) do
+            if type(ns.settingRows[key]) ~= "table" then error("no row for " .. key) end
+        end
+        ns.db.speakRate, ns.db.speakVolume = -4, 60
+        local line = ns:AccessExport()
+        if not line:find("speakRate=-4", 1, true) or not line:find("speakVolume=60", 1, true) then error("exported: " .. line) end
+        local got = ns:AccessParse("FGUI-ACCESS:1;speakRate=-30;speakVolume=500;guideVoice=1")
+        if not got or got.speakRate ~= -10 or got.speakVolume ~= 100 or got.guideVoice ~= true then error("read back, kept in range") end
+    end)
+    ns.db.speakRate, ns.db.speakVolume = keepRate, keepVol
+    if not ok then error(err, 0) end
+end)
+try("15.5 seci: simple mode, and gatherer and starter profile templates (ideas 169, 174)", function()
+    local restore = SnapDB()
+    local ok, err = pcall(function()
+        local g = ns.SettingGoal("simple")
+        if not g then error("no simple goal") end
+        for _, list in ipairs({ g.on, g.off }) do
+            for _, k in ipairs(list) do if type(ns.defaults[k]) ~= "boolean" then error(k .. " is no switch") end end
+        end
+        ns.db.goalBefore = nil
+        ns.db.damageMeter, ns.db.questGuide = true, false
+        local n = ns:ApplySettingGoal("simple")
+        if type(n) ~= "number" or n < 2 or ns.db.damageMeter ~= false or ns.db.questGuide ~= true then error("simple mode: " .. tostring(n)) end
+        if ns:SettingGoalBack() < 2 or ns.db.damageMeter ~= true then error("Back") end
+        local t = ns.TemplateProfile("NEWPLAYER", { theme = "SMOKE" })
+        if not t or t.role ~= "NONE" or t.damageMeter ~= false or t.questGuide ~= true then error("the starter template") end
+        local gt = ns.TemplateProfile("GATHERER", {})
+        if not gt or gt.farming ~= true or gt.storage ~= true or gt.role ~= "NONE" then error("the gatherer template") end
+        for _, role in ipairs(ns.ROLE_TEMPLATE_ORDER) do if not ns.ROLE_TEMPLATES[role] then error("order names " .. role) end end
+    end)
+    restore()
+    if not ok then error(err, 0) end
+end)
+try("15.5 seci: glossary, help on a window, troubleshooting and the screenshot tip (ideas 170, 171, 177, 178)", function()
+    local keepCombat = env.InCombatLockdown
+    local ok, err = pcall(function()
+        env.InCombatLockdown = function() return false end
+        if #ns.GlossaryFind("") ~= #ns.GLOSSARY then error("every word with none asked") end
+        local a = ns.GlossaryFind("aggro")
+        if not a[1] or a[1][1] ~= "Aggro" then error("a word found by its name") end
+        if #ns.GlossaryFind("monster") < 3 then error("found by its meaning too") end
+        if not ns:ShowGlossary("tank") or not ns:ShowGlossary("no such word at all") then error("the glossary window") end
+        local w = ns:ShowList("SeciHelpProbe", "A probe", { { left = "x" } }, "Its note")
+        if not rawget(w, "help") or rawget(w.help, "suiWindowHelp") ~= "SeciHelpProbe" then error("a list window has its ?") end
+        w:Hide()
+        local lines = ns.WindowHelpLines("Glossary", "Glossary", "a note")
+        if #lines < 6 or type(lines[#lines].click) ~= "function" then error("the help lines") end
+        if not ns:ShowWindowHelp("SeciHelpProbe", "A probe", "Its note") then error("the help window") end
+        local notes = ns.TroubleshootNotes({ safe = true, errors = 2, fight = true })
+        if #notes ~= 3 or notes[2].cmd ~= "/fgui report" then error("what the add-on sees comes first") end
+        if #ns.TroubleshootNotes({}) ~= 0 then error("nothing to say") end
+        for _, p in ipairs(ns.TROUBLESHOOT) do if type(p.title) ~= "string" or #p.steps == 0 then error("problem " .. tostring(p.id)) end end
+        if not ns:ShowTroubleshoot() or not ns:ShowTroubleshoot("lost") then error("the troubleshooting window") end
+        local tips = ns.ReportScreenshotTips()
+        if #tips < 3 or not tips[1]:find("SCREENSHOT", 1, true) then error("the screenshot tip") end
+        local report = table.concat(ns:ProblemReport(), "\n")
+        if not report:find("SCREENSHOT", 1, true) then error("the tip is in the report") end
+        if env.FantasyGlassUIText then pcall(env.FantasyGlassUIText.Hide, env.FantasyGlassUIText) end
+        for _, k in ipairs({ "Glossary", "WindowHelp", "Troubleshoot" }) do local f = env["FantasyGlassUIList" .. k]; if f then f:Hide() end end
+    end)
+    env.InCombatLockdown = keepCombat
+    if not ok then error(err, 0) end
+end)
+try("15.5 seci: tutorial quests tick themselves off (idea 172)", function()
+    local keep = ns.root.tutorialQuests
+    local ok, err = pcall(function()
+        ns.root.tutorialQuests = nil
+        if ns.TutorialState(ns.root) ~= nil then error("nothing until it is asked for") end
+        local st = ns.TutorialState(ns.root, true)
+        if not ns.TutorialMark(st, "bags") or ns.TutorialMark(st, "bags") or ns.TutorialMark(st, "no such") then error("marked once") end
+        local done, total = ns.TutorialCount(st)
+        if done ~= 1 or total ~= #ns.TUTORIAL_QUESTS then error("the count") end
+        local got = quiet(function()
+            local w = ns:TutorialCommand("reset")
+            if not w then error("the window") end
+            st = ns.TutorialState(ns.root)
+            if not st.started or next(st.done) ~= nil then error("reset starts afresh") end
+            ns.TutorialDone("glossary")
+            w:Hide()
+        end)
+        if not st.done.glossary or not table.concat(got, " "):find("1 of", 1, true) then error("said as it is done: " .. table.concat(got, " | ")) end
+        quiet(function() ns:TutorialCommand("stop") end)
+        if ns.TutorialState(ns.root).started then error("stop puts it away") end
+    end)
+    ns.root.tutorialQuests = keep
+    if not ok then error(err, 0) end
+end)
+try("15.5 seci: the change log by area, and the color vision check of every theme (ideas 176, 179)", function()
+    local ok, err = pcall(function()
+        local entries = { { "2.0", { "Fixed a Lua error in the bag window.", "A new theme: Frost.", "Guide steps read aloud." } }, { "1.0", { "Gold window." } } }
+        local fixes, n = ns.ChangesByArea(entries, ns.ChangeArea("fixes"))
+        if n ~= 1 or fixes[1][2][1] ~= "Fixed a Lua error in the bag window." then error("only the fixes") end
+        local _, all = ns.ChangesByArea(entries)
+        if all ~= 4 then error("every line with no area") end
+        if not (ns.ChangeArea("gold") and ns.ChangeArea("acc") and ns.ChangeArea("acc").id == "access") or ns.ChangeArea("zzz") then error("areas by word") end
+        if not ns:ShowChangesByArea("look") or not ns:ShowChangesByArea() then error("the window") end
+        local r, g, b = ns.SimulateVision("protan", 1, 0, 0)
+        if not r or r > 0.6 or ns.SimulateVision("protan", "x", 0, 0) ~= nil then error("red to red-weak eyes") end
+        local fine = ns.ThemeVisionCheck({ bg = { 0.05, 0.05, 0.06 }, text = { 0.95, 0.95, 0.95 }, accent = { 0.3, 0.6, 1 } })
+        if not fine or not fine.ok then error("a blue accent on a dark panel") end
+        local poor = ns.ThemeVisionCheck({ bg = { 0.30, 0.25, 0.10 }, text = { 0.45, 0.45, 0.40 }, accent = { 0.32, 0.28, 0.10 } })
+        if not poor or poor.ok or poor.protan.accentOk or poor.protan.wordsOk then error("an accent like its panel") end
+        if ns.ThemeVisionCheck({}) ~= nil then error("no colors") end
+        if type(ns.ThemeVisionWords(poor)) ~= "string" or ns.ThemeVisionWords(fine) ~= ns:Tr("fine for every color vision") then error("in words") end
+        local w = ns:ShowColorCheck()
+        if not w or #w.lines < 20 then error("every theme listed") end
+        w:Hide()
+        if env.FantasyGlassUIListChangeLogAreas then env.FantasyGlassUIListChangeLogAreas:Hide() end
+    end)
+    if not ok then error(err, 0) end
+end)
 -- (15.5) seci tests go above this line
 -- (15.5) secj tests go above this line
 

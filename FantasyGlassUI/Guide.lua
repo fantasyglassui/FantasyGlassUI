@@ -981,7 +981,7 @@ function ns:GuideAdvance(quiet)
         end
     end
     local step = guide.steps[st.at]
-    if st.at ~= before and PlaySound and SOUNDKIT and ns.db.guideSound ~= false then pcall(PlaySound, SOUNDKIT.IG_QUEST_LIST_SELECT or 875) end
+    if st.at ~= before and PlaySound and SOUNDKIT and ns.db.guideSound ~= false and not ns.db.guideCues then pcall(PlaySound, SOUNDKIT.IG_QUEST_LIST_SELECT or 875) end   -- (15.5: guideCues has its own)
     local planned = st.name == ns.GUIDE_PLANNED
     if not step and OnTrip(st) then                           -- (the trip's last step done: what it paused comes back)
         ns:GuideEndTrip("done")
