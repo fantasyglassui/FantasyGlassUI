@@ -71,5 +71,5 @@
   if (start) input.value = start;
   fetch("/features.json").then(function (r) { if (!r.ok) throw 0; return r.json(); })
     .then(function (d) { FG.ready(function () { addFeatures(d); run(true); }); }, function () { FG.ready(function () { run(true); }); });
-  if (!start) input.focus({ preventScroll: true });
+  // No focus on load: the first Tab must reach the skip link, as on every other page.
 })();
