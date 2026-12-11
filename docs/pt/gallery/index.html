@@ -163,6 +163,10 @@
 .shot-card img { width: 100%; height: auto; max-height: 360px; object-fit: contain; background: var(--shot); display: block; margin-bottom: 10px; }
 .shot-card figcaption b { display: block; }
 .gal-shots ol { color: var(--dim); padding-left: 1.2em; }
+
+/* (15.5) likes and votes: thumbs-up on GitHub, counted at build time */
+.cv { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.cv-n { display: inline-grid; place-items: center; min-width: 34px; height: 30px; padding: 0 6px; font-weight: 700; color: var(--gold); border: 1px solid var(--line); }
 </style>
 </head>
 <body>
@@ -171,7 +175,7 @@
   <div class="wrap">
     <a class="brand" href="/pt/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
     <nav class="site-nav" id="site-nav" aria-label="Páginas">
-      <ul><li><a href="/pt/">Início</a></li><li><a href="/pt/features/">Recursos</a></li><li><a href="/pt/themes/">Temas</a></li><li><a href="/pt/guide-and-gold/">Guia e ouro</a></li><li><a href="/pt/get-started/">Começar</a></li><li><a href="/pt/changelog/">Histórico</a></li><li><a href="/pt/roadmap/">Roteiro</a></li><li class="nav-more cur"><details><summary>Mais</summary><ul class="more-list"><li><a href="/pt/tour/">Tour pelos recursos</a></li><li><a href="/pt/settings-builder/">Construtor de configurações</a></li><li><a href="/pt/gallery/" aria-current="page">Galeria de temas</a></li><li><a href="/pt/guides-gallery/">Galeria de guias</a></li><li><a href="/pt/map/">Mapa-múndi</a></li><li><a href="/pt/accessibility/">Acessibilidade</a></li><li><a href="/pt/known-issues/">Problemas conhecidos</a></li><li><a href="/pt/beta/">Testadores beta</a></li><li><a href="/pt/press/">Kit de imprensa</a></li><li><a href="/pt/marketplace/">Layouts do Estúdio</a></li><li><a href="/pt/translate/">Ajuda com as traduções</a></li><li><a href="/pt/plugin-api/">API de plugins</a></li></ul></details></li></ul>
+      <ul><li><a href="/pt/">Início</a></li><li><a href="/pt/features/">Recursos</a></li><li><a href="/pt/themes/">Temas</a></li><li><a href="/pt/guide-and-gold/">Guia e ouro</a></li><li><a href="/pt/get-started/">Começar</a></li><li><a href="/pt/changelog/">Histórico</a></li><li><a href="/pt/roadmap/">Roteiro</a></li><li class="nav-more cur"><details><summary>Mais</summary><ul class="more-list"><li><a href="/pt/search/">Buscar</a></li><li><a href="/pt/tour/">Tour pelos recursos</a></li><li><a href="/pt/settings-builder/">Construtor de configurações</a></li><li><a href="/pt/gallery/" aria-current="page">Galeria de temas</a></li><li><a href="/pt/guides-gallery/">Galeria de guias</a></li><li><a href="/pt/map/">Mapa-múndi</a></li><li><a href="/pt/accessibility/">Acessibilidade</a></li><li><a href="/pt/known-issues/">Problemas conhecidos</a></li><li><a href="/pt/beta/">Testadores beta</a></li><li><a href="/pt/press/">Kit de imprensa</a></li><li><a href="/pt/marketplace/">Layouts do Estúdio</a></li><li><a href="/pt/translate/">Ajuda com as traduções</a></li><li><a href="/pt/plugin-api/">API de plugins</a></li></ul></details></li></ul>
       <div class="head-tools">
         <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">Idioma</span><select id="lang"><option value="/gallery/" data-code="en" lang="en">English</option><option value="/de/gallery/" data-code="de" lang="de">Deutsch</option><option value="/fr/gallery/" data-code="fr" lang="fr">Français</option><option value="/es/gallery/" data-code="es" lang="es">Español</option><option value="/ru/gallery/" data-code="ru" lang="ru">Русский</option><option value="/pt/gallery/" data-code="pt" lang="pt" selected>Português</option><option value="/it/gallery/" data-code="it" lang="it">Italiano</option><option value="/ko/gallery/" data-code="ko" lang="ko">한국어</option><option value="/zh/gallery/" data-code="zh" lang="zh-Hans">中文</option></select></label>
         <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="Modo escuro"><span class="sr-only">Modo escuro</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -338,6 +342,7 @@
       <p class="gal-by">Por Fantasy Glass UI · Vidro</p>
       <p class="gal-note">Vidro cinza-azulado com um toque de mar pálido.</p>
       <p class="gal-check">Texto sobre o painel: 15.3:1 · Borda contra o painel: 5.7:1</p>
+      <p class="cv"><span class="cv-n" aria-label="Joinhas no GitHub: 0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%3A+harbor-fog&amp;body=A+vote+for+the+theme+%22Harbor+Fog%22+in+the+players%27+theme+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fgallery%2F%29.%0A%0AGive+this+issue+a+thumbs-up+to+vote+for+it%3B+say+below+what+you+like+about+it." rel="noopener">Votar no GitHub</a></p>
       <label class="gal-code"><span class="sr">Código do tema</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N0.6235;N2;N0.8392;N3;N0.9098;}S4:nameS10:Harbor FogS5:panel{N1;N0.0863;N2;N0.1098;N3;N0.1333;}S3:rim{N1;N0.4902;N2;N0.5961;N3;N0.6588;}S5:styleS5:GLASS}" id="gal-code-0"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-0">Copiar o código</button> <a class="btn line small" href="/pt/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.6235%3BN2%3BN0.8392%3BN3%3BN0.9098%3B%7DS4%3AnameS10%3AHarbor%20FogS5%3Apanel%7BN1%3BN0.0863%3BN2%3BN0.1098%3BN3%3BN0.1333%3B%7DS3%3Arim%7BN1%3BN0.4902%3BN2%3BN0.5961%3BN3%3BN0.6588%3B%7DS5%3AstyleS5%3AGLASS%7D#maker">Testar no criador</a> <a class="btn line small" href="#card" data-card="g:0">Criar um cartão de imagem</a></p>
     </article>
@@ -347,6 +352,7 @@
       <p class="gal-by">Por Fantasy Glass UI · Fantasia</p>
       <p class="gal-note">Nogueira escura e latão, ouro quente de vela.</p>
       <p class="gal-check">Texto sobre o painel: 13.3:1 · Borda contra o painel: 4.6:1</p>
+      <p class="cv"><span class="cv-n" aria-label="Joinhas no GitHub: 0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%3A+candlelit-study&amp;body=A+vote+for+the+theme+%22Candlelit+Study%22+in+the+players%27+theme+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fgallery%2F%29.%0A%0AGive+this+issue+a+thumbs-up+to+vote+for+it%3B+say+below+what+you+like+about+it." rel="noopener">Votar no GitHub</a></p>
       <label class="gal-code"><span class="sr">Código do tema</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.8118;N3;N0.4784;}S4:nameS15:Candlelit StudyS5:panel{N1;N0.1216;N2;N0.0863;N3;N0.0549;}S3:rim{N1;N0.6588;N2;N0.4745;N3;N0.2353;}S5:styleS7:FANTASY}" id="gal-code-1"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-1">Copiar o código</button> <a class="btn line small" href="/pt/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.8118%3BN3%3BN0.4784%3B%7DS4%3AnameS15%3ACandlelit%20StudyS5%3Apanel%7BN1%3BN0.1216%3BN2%3BN0.0863%3BN3%3BN0.0549%3B%7DS3%3Arim%7BN1%3BN0.6588%3BN2%3BN0.4745%3BN3%3BN0.2353%3B%7DS5%3AstyleS7%3AFANTASY%7D#maker">Testar no criador</a> <a class="btn line small" href="#card" data-card="g:1">Criar um cartão de imagem</a></p>
     </article>
@@ -356,6 +362,7 @@
       <p class="gal-by">Por Fantasy Glass UI · Vidro</p>
       <p class="gal-note">Vidro ameixa profundo com borda rosa suave.</p>
       <p class="gal-check">Texto sobre o painel: 15.6:1 · Borda contra o painel: 6.2:1</p>
+      <p class="cv"><span class="cv-n" aria-label="Joinhas no GitHub: 0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%3A+rose-quartz&amp;body=A+vote+for+the+theme+%22Rose+Quartz%22+in+the+players%27+theme+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fgallery%2F%29.%0A%0AGive+this+issue+a+thumbs-up+to+vote+for+it%3B+say+below+what+you+like+about+it." rel="noopener">Votar no GitHub</a></p>
       <label class="gal-code"><span class="sr">Código do tema</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.702;N3;N0.8118;}S4:nameS11:Rose QuartzS5:panel{N1;N0.1373;N2;N0.0863;N3;N0.1098;}S3:rim{N1;N0.7686;N2;N0.5412;N3;N0.6275;}S5:styleS5:GLASS}" id="gal-code-2"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-2">Copiar o código</button> <a class="btn line small" href="/pt/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.702%3BN3%3BN0.8118%3B%7DS4%3AnameS11%3ARose%20QuartzS5%3Apanel%7BN1%3BN0.1373%3BN2%3BN0.0863%3BN3%3BN0.1098%3B%7DS3%3Arim%7BN1%3BN0.7686%3BN2%3BN0.5412%3BN3%3BN0.6275%3B%7DS5%3AstyleS5%3AGLASS%7D#maker">Testar no criador</a> <a class="btn line small" href="#card" data-card="g:2">Criar um cartão de imagem</a></p>
     </article>
@@ -365,6 +372,7 @@
       <p class="gal-by">Por Fantasy Glass UI · Fantasia</p>
       <p class="gal-note">Pedra antiga sob o musgo, verde primavera.</p>
       <p class="gal-check">Texto sobre o painel: 13.2:1 · Borda contra o painel: 4.9:1</p>
+      <p class="cv"><span class="cv-n" aria-label="Joinhas no GitHub: 0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%3A+mossy-ruin&amp;body=A+vote+for+the+theme+%22Mossy+Ruin%22+in+the+players%27+theme+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fgallery%2F%29.%0A%0AGive+this+issue+a+thumbs-up+to+vote+for+it%3B+say+below+what+you+like+about+it." rel="noopener">Votar no GitHub</a></p>
       <label class="gal-code"><span class="sr">Código do tema</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N0.7216;N2;N0.8784;N3;N0.4784;}S4:nameS10:Mossy RuinS5:panel{N1;N0.0706;N2;N0.102;N3;N0.0706;}S3:rim{N1;N0.4353;N2;N0.5608;N3;N0.3529;}S5:styleS7:FANTASY}" id="gal-code-3"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-3">Copiar o código</button> <a class="btn line small" href="/pt/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.7216%3BN2%3BN0.8784%3BN3%3BN0.4784%3B%7DS4%3AnameS10%3AMossy%20RuinS5%3Apanel%7BN1%3BN0.0706%3BN2%3BN0.102%3BN3%3BN0.0706%3B%7DS3%3Arim%7BN1%3BN0.4353%3BN2%3BN0.5608%3BN3%3BN0.3529%3B%7DS5%3AstyleS7%3AFANTASY%7D#maker">Testar no criador</a> <a class="btn line small" href="#card" data-card="g:3">Criar um cartão de imagem</a></p>
     </article>
@@ -374,6 +382,7 @@
       <p class="gal-by">Por Fantasy Glass UI · Celestial</p>
       <p class="gal-note">Um céu noturno frio com um brilho verde.</p>
       <p class="gal-check">Texto sobre o painel: 16.7:1 · Borda contra o painel: 4.0:1</p>
+      <p class="cv"><span class="cv-n" aria-label="Joinhas no GitHub: 0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%3A+northern-lights&amp;body=A+vote+for+the+theme+%22Northern+Lights%22+in+the+players%27+theme+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fgallery%2F%29.%0A%0AGive+this+issue+a+thumbs-up+to+vote+for+it%3B+say+below+what+you+like+about+it." rel="noopener">Votar no GitHub</a></p>
       <label class="gal-code"><span class="sr">Código do tema</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N0.4275;N2;N1;N3;N0.7882;}S4:nameS15:Northern LightsS5:panel{N1;N0.0392;N2;N0.0706;N3;N0.1255;}S3:rim{N1;N0.302;N2;N0.4784;N3;N0.549;}S5:styleS9:CELESTIAL}" id="gal-code-4"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-4">Copiar o código</button> <a class="btn line small" href="/pt/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.4275%3BN2%3BN1%3BN3%3BN0.7882%3B%7DS4%3AnameS15%3ANorthern%20LightsS5%3Apanel%7BN1%3BN0.0392%3BN2%3BN0.0706%3BN3%3BN0.1255%3B%7DS3%3Arim%7BN1%3BN0.302%3BN2%3BN0.4784%3BN3%3BN0.549%3B%7DS5%3AstyleS9%3ACELESTIAL%7D#maker">Testar no criador</a> <a class="btn line small" href="#card" data-card="g:4">Criar um cartão de imagem</a></p>
     </article>
@@ -383,6 +392,7 @@
       <p class="gal-by">Por Fantasy Glass UI · Celestial</p>
       <p class="gal-note">Vermelho do crepúsculo com um sol laranja baixo.</p>
       <p class="gal-check">Texto sobre o painel: 17.1:1 · Borda contra o painel: 3.0:1</p>
+      <p class="cv"><span class="cv-n" aria-label="Joinhas no GitHub: 0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%3A+ember-sky&amp;body=A+vote+for+the+theme+%22Ember+Sky%22+in+the+players%27+theme+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fgallery%2F%29.%0A%0AGive+this+issue+a+thumbs-up+to+vote+for+it%3B+say+below+what+you+like+about+it." rel="noopener">Votar no GitHub</a></p>
       <label class="gal-code"><span class="sr">Código do tema</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.6039;N3;N0.3608;}S4:nameS9:Ember SkyS5:panel{N1;N0.0863;N2;N0.0471;N3;N0.0706;}S3:rim{N1;N0.549;N2;N0.302;N3;N0.302;}S5:styleS9:CELESTIAL}" id="gal-code-5"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-5">Copiar o código</button> <a class="btn line small" href="/pt/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.6039%3BN3%3BN0.3608%3B%7DS4%3AnameS9%3AEmber%20SkyS5%3Apanel%7BN1%3BN0.0863%3BN2%3BN0.0471%3BN3%3BN0.0706%3B%7DS3%3Arim%7BN1%3BN0.549%3BN2%3BN0.302%3BN3%3BN0.302%3B%7DS5%3AstyleS9%3ACELESTIAL%7D#maker">Testar no criador</a> <a class="btn line small" href="#card" data-card="g:5">Criar um cartão de imagem</a></p>
     </article>
@@ -459,8 +469,9 @@
     <p>Crie um tema no <a href="/pt/themes/#maker">criador de temas</a> ou no jogo, copie o código e envie para nós com um nome para ele e o nome que você quer que apareça.</p>
     <p><a class="btn" href="https://discord.gg/qeSMwQWyPR">Postar no Discord</a> <a class="btn line" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%20for%20the%20gallery">Ou abrir uma issue no GitHub</a></p>
     <p class="gal-fine">Olhamos cada tema antes de publicar: o texto precisa ser legível e o nome adequado para todos.</p>
-    <h3>Por que não há votação?</h3>
-    <p>Contar votos precisa de um servidor, e este site é feito de páginas simples sem nenhum, então não há votação aqui. Diga quais temas você curte em <b>#themes</b> no Discord: o tema do mês e os próximos temas desta galeria são escolhidos entre o que os jogadores compartilham lá.</p>
+    <h3>Como funciona a votação</h3>
+    <p>Este site não tem servidor, então um voto é um joinha na issue do tema no GitHub: &quot;Votar no GitHub&quot; abre a issue (ou uma nova, com o título preenchido), e você clica no joinha lá. Os temas mais votados aparecem primeiro. As contagens são feitas quando o site é gerado, então um voto novo aparece após a próxima atualização. Não tem conta no GitHub? Conte quais temas você curte em <b>#themes</b> no Discord: o tema do mês é escolhido levando os dois em conta.</p>
+    <p class="faint">Votos contados em 2026-12-11.</p>
     <p><a class="btn line" href="https://discord.gg/qeSMwQWyPR">Falar de temas no Discord</a></p>
   </section>
 </div>
@@ -487,6 +498,7 @@
         <li><a href="/pt/settings-builder/">Construtor de configurações</a></li>
         <li><a href="/pt/plugin-api/">API de plugins</a></li>
         <li><a href="/pt/guides-gallery/">Galeria de guias</a></li>
+        <li><a href="/pt/search/">Buscar</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>
@@ -494,14 +506,14 @@
     </div>
     <div class="foot-row">
       <span>Contato: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>Versão <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span>Atualizado em <time datetime="2026-12-09">2026-12-09</time></span><span class="sep" aria-hidden="true">·</span><span>Verificado com WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Código-fonte</a></span></p>
+      <p class="status"><span>Versão <b>15.5.0</b></span><span class="sep" aria-hidden="true">·</span><span>Atualizado em <time datetime="2026-12-09">2026-12-09</time></span><span class="sep" aria-hidden="true">·</span><span>Verificado com WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Código-fonte</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="Idioma"><ul><li><a href="/gallery/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/gallery/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/gallery/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/gallery/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/gallery/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/gallery/" hreflang="pt" lang="pt" data-code="pt" aria-current="true">Português</a></li><li><a href="/it/gallery/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/gallery/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/gallery/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
     <p class="trnote">Esta página foi traduzida sem revisão de um falante nativo. Correções são bem-vindas.</p>
   </div>
 </footer>
 <script src="/assets/site.js?v=5902873085" defer></script>
-<script src="/assets/data.js?v=7c21b8829d" defer></script>
+<script src="/assets/data.js?v=abf9cefd2f" defer></script>
 <script src="/assets/gallery.js?v=280c70cd19" defer></script>
 </body>
 </html>

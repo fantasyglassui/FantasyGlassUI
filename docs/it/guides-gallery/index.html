@@ -82,6 +82,11 @@
 .gg-share p { color: var(--dim); }
 .gg-fine { font-size: .92rem; }
 .gg-share .btn { margin-top: 6px; }
+
+/* (15.5) likes and votes: thumbs-up on GitHub, counted at build time */
+.cv { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.cv-n { display: inline-grid; place-items: center; min-width: 34px; height: 30px; padding: 0 6px; font-weight: 700; color: var(--gold); border: 1px solid var(--line); }
+.gg-list .gg-fine { margin: 18px 0 0; max-width: 75ch; color: var(--dim); font-size: .92rem; }
 </style>
 </head>
 <body>
@@ -90,7 +95,7 @@
   <div class="wrap">
     <a class="brand" href="/it/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
     <nav class="site-nav" id="site-nav" aria-label="Pagine">
-      <ul><li><a href="/it/">Home</a></li><li><a href="/it/features/">Funzioni</a></li><li><a href="/it/themes/">Temi</a></li><li><a href="/it/guide-and-gold/">Guida e oro</a></li><li><a href="/it/get-started/">Inizia</a></li><li><a href="/it/changelog/">Cronologia</a></li><li><a href="/it/roadmap/">Roadmap</a></li><li class="nav-more cur"><details><summary>Altro</summary><ul class="more-list"><li><a href="/it/tour/">Giro delle funzioni</a></li><li><a href="/it/settings-builder/">Generatore di impostazioni</a></li><li><a href="/it/gallery/">Galleria dei temi</a></li><li><a href="/it/guides-gallery/" aria-current="page">Galleria delle guide</a></li><li><a href="/it/map/">Mappa del mondo</a></li><li><a href="/it/accessibility/">Accessibilità</a></li><li><a href="/it/known-issues/">Problemi noti</a></li><li><a href="/it/beta/">Beta tester</a></li><li><a href="/it/press/">Cartella stampa</a></li><li><a href="/it/marketplace/">Layout dello Studio</a></li><li><a href="/it/translate/">Aiuto con le traduzioni</a></li><li><a href="/it/plugin-api/">API dei plugin</a></li></ul></details></li></ul>
+      <ul><li><a href="/it/">Home</a></li><li><a href="/it/features/">Funzioni</a></li><li><a href="/it/themes/">Temi</a></li><li><a href="/it/guide-and-gold/">Guida e oro</a></li><li><a href="/it/get-started/">Inizia</a></li><li><a href="/it/changelog/">Cronologia</a></li><li><a href="/it/roadmap/">Roadmap</a></li><li class="nav-more cur"><details><summary>Altro</summary><ul class="more-list"><li><a href="/it/search/">Cerca</a></li><li><a href="/it/tour/">Giro delle funzioni</a></li><li><a href="/it/settings-builder/">Generatore di impostazioni</a></li><li><a href="/it/gallery/">Galleria dei temi</a></li><li><a href="/it/guides-gallery/" aria-current="page">Galleria delle guide</a></li><li><a href="/it/map/">Mappa del mondo</a></li><li><a href="/it/accessibility/">Accessibilità</a></li><li><a href="/it/known-issues/">Problemi noti</a></li><li><a href="/it/beta/">Beta tester</a></li><li><a href="/it/press/">Cartella stampa</a></li><li><a href="/it/marketplace/">Layout dello Studio</a></li><li><a href="/it/translate/">Aiuto con le traduzioni</a></li><li><a href="/it/plugin-api/">API dei plugin</a></li></ul></details></li></ul>
       <div class="head-tools">
         <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">Lingua</span><select id="lang"><option value="/guides-gallery/" data-code="en" lang="en">English</option><option value="/de/guides-gallery/" data-code="de" lang="de">Deutsch</option><option value="/fr/guides-gallery/" data-code="fr" lang="fr">Français</option><option value="/es/guides-gallery/" data-code="es" lang="es">Español</option><option value="/ru/guides-gallery/" data-code="ru" lang="ru">Русский</option><option value="/pt/guides-gallery/" data-code="pt" lang="pt">Português</option><option value="/it/guides-gallery/" data-code="it" lang="it" selected>Italiano</option><option value="/ko/guides-gallery/" data-code="ko" lang="ko">한국어</option><option value="/zh/guides-gallery/" data-code="zh" lang="zh-Hans">中文</option></select></label>
         <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="Modalità scura"><span class="sr-only">Modalità scura</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -142,6 +147,7 @@
         <div><dt>Aggiunto</dt><dd><time datetime="2026-12-09">2026-12-09</time></dd></div>
       </dl>
       <p class="gg-note">Un esempio ricavato da una guida inclusa nell'add-on, per mostrare com'è una guida condivisa. Il suo nome finisce con «example», così non prende il posto della copia dell'add-on.</p>
+      <p class="cv"><span class="cv-n" aria-label="Pollici in su su GitHub: 0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Guide%3A+example-human-northshire&amp;body=A+like+for+the+guide+%22Human+1-14+%28Northshire%29+-+example%22+in+the+guide+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fguides-gallery%2F%23g-example-human-northshire%29.%0A%0AGive+this+issue+a+thumbs-up+if+the+guide+helped+you%3B+say+below+what+was+good+or+what+to+fix." rel="noopener">Metti mi piace su GitHub</a></p>
       <details class="gg-code"><summary>Mostra il codice di condivisione</summary>
         <label><span class="sr-only">Codice di condivisione</span><textarea readonly rows="8" spellcheck="false" id="gg-code-example-human-northshire">guide: Human 1-14 (Northshire) - example
 author: Fantasy Glass UI
@@ -529,6 +535,7 @@ note | Next: the Alliance 14-60 guide</textarea></label>
         <div><dt>Aggiunto</dt><dd><time datetime="2026-12-09">2026-12-09</time></dd></div>
       </dl>
       <p class="gg-note">Un esempio ricavato da una guida inclusa nell'add-on, per mostrare com'è una guida condivisa. Il suo nome finisce con «example», così non prende il posto della copia dell'add-on.</p>
+      <p class="cv"><span class="cv-n" aria-label="Pollici in su su GitHub: 0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Guide%3A+example-orc-troll-valley&amp;body=A+like+for+the+guide+%22Orc+and+Troll+1-14+%28Valley+of+Trials%29+-+example%22+in+the+guide+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fguides-gallery%2F%23g-example-orc-troll-valley%29.%0A%0AGive+this+issue+a+thumbs-up+if+the+guide+helped+you%3B+say+below+what+was+good+or+what+to+fix." rel="noopener">Metti mi piace su GitHub</a></p>
       <details class="gg-code"><summary>Mostra il codice di condivisione</summary>
         <label><span class="sr-only">Codice di condivisione</span><textarea readonly rows="8" spellcheck="false" id="gg-code-example-orc-troll-valley">guide: Orc and Troll 1-14 (Valley of Trials) - example
 author: Fantasy Glass UI
@@ -998,6 +1005,7 @@ note | Next: the Horde 14-60 guide</textarea></label>
         <div><dt>Aggiunto</dt><dd><time datetime="2026-12-09">2026-12-09</time></dd></div>
       </dl>
       <p class="gg-note">Un esempio ricavato da una guida inclusa nell'add-on, per mostrare com'è una guida condivisa. Il suo nome finisce con «example», così non prende il posto della copia dell'add-on.</p>
+      <p class="cv"><span class="cv-n" aria-label="Pollici in su su GitHub: 0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Guide%3A+example-night-elf-shadowglen&amp;body=A+like+for+the+guide+%22Night+Elf+1-14+%28Shadowglen%29+-+example%22+in+the+guide+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fguides-gallery%2F%23g-example-night-elf-shadowglen%29.%0A%0AGive+this+issue+a+thumbs-up+if+the+guide+helped+you%3B+say+below+what+was+good+or+what+to+fix." rel="noopener">Metti mi piace su GitHub</a></p>
       <details class="gg-code"><summary>Mostra il codice di condivisione</summary>
         <label><span class="sr-only">Codice di condivisione</span><textarea readonly rows="8" spellcheck="false" id="gg-code-example-night-elf-shadowglen">guide: Night Elf 1-14 (Shadowglen) - example
 author: Fantasy Glass UI
@@ -1438,6 +1446,8 @@ note | Next: take the boat from Auberdine (Darkshore) to Stormwind Harbor and fo
     </article>
     </div>
     <p class="placeholder" id="gg-none" hidden>Nessuna guida corrisponde.</p>
+    <p class="gg-fine">Un mi piace è un pollice in su sulla issue della guida su GitHub: &quot;Metti mi piace su GitHub&quot; la apre (o ne apre una nuova, con il titolo già compilato) e lì premi il pollice in su. Le guide con più mi piace vengono prima. I conteggi vengono presi quando il sito viene generato, quindi un nuovo mi piace appare dopo il prossimo aggiornamento.</p>
+    <p class="count">Mi piace contati il 2026-12-11.</p>
   </section>
   <section class="gg-share" id="share" aria-labelledby="h-share">
     <h2 id="h-share">Condividi la tua guida</h2>
@@ -1474,6 +1484,7 @@ note | Next: take the boat from Auberdine (Darkshore) to Stormwind Harbor and fo
         <li><a href="/it/settings-builder/">Generatore di impostazioni</a></li>
         <li><a href="/it/plugin-api/">API dei plugin</a></li>
         <li><a href="/it/guides-gallery/">Galleria delle guide</a></li>
+        <li><a href="/it/search/">Cerca</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>
@@ -1481,7 +1492,7 @@ note | Next: take the boat from Auberdine (Darkshore) to Stormwind Harbor and fo
     </div>
     <div class="foot-row">
       <span>Contatti: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>Versione <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span>Aggiornato il <time datetime="2026-12-09">2026-12-09</time></span><span class="sep" aria-hidden="true">·</span><span>Verificato con WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Codice sorgente</a></span></p>
+      <p class="status"><span>Versione <b>15.5.0</b></span><span class="sep" aria-hidden="true">·</span><span>Aggiornato il <time datetime="2026-12-09">2026-12-09</time></span><span class="sep" aria-hidden="true">·</span><span>Verificato con WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Codice sorgente</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="Lingua"><ul><li><a href="/guides-gallery/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/guides-gallery/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/guides-gallery/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/guides-gallery/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/guides-gallery/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/guides-gallery/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/guides-gallery/" hreflang="it" lang="it" data-code="it" aria-current="true">Italiano</a></li><li><a href="/ko/guides-gallery/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/guides-gallery/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
     <p class="trnote">Questa pagina è stata tradotta senza la revisione di un madrelingua. Le correzioni sono benvenute.</p>

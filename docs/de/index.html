@@ -251,6 +251,16 @@
 #month .tm-text p { color: var(--dim); margin: 0 0 10px; }
 #month .tm-sub { font-size: .95rem; }
 @media (max-width: 700px) { #month .tm-pick { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+
+/* (15.5) the community spotlight */
+.spot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 18px; }
+.spot:has(img) { grid-template-columns: minmax(0, 520px) minmax(0, 1fr); }
+@media (max-width: 760px) { .spot:has(img) { grid-template-columns: minmax(0, 1fr); } }
+.spot img { width: 100%; height: auto; display: block; }
+.spot-kind { color: var(--gold); font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; }
+.spot h3 { margin: 6px 0 2px; }
+.spot-by { color: var(--faint); margin: 0 0 8px; }
+.spot-more { margin-top: 10px; color: var(--dim); }
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Fantasy Glass UI", "applicationCategory": "GameApplication", "applicationSubCategory": "World of Warcraft add-on", "operatingSystem": "Windows, macOS", "description": "A complete interface for WoW Forever: unit frames, action bars, raid frames, nameplates, bags and every window in one Starcut look, with 186 themes.", "url": "https://fantasyglassui.com/", "image": "https://fantasyglassui.com/og.jpg", "downloadUrl": "https://www.curseforge.com/wow/addons/fantasy-glass-ui", "author": {"@type": "Person", "name": "DustyMouse"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "sameAs": ["https://discord.gg/qeSMwQWyPR", "https://www.curseforge.com/wow/addons/fantasy-glass-ui", "https://github.com/fantasyglassui/FantasyGlassUI"], "inLanguage": ["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"]}</script>
 </head>
@@ -260,7 +270,7 @@
   <div class="wrap">
     <a class="brand" href="/de/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
     <nav class="site-nav" id="site-nav" aria-label="Seiten">
-      <ul><li><a href="/de/" aria-current="page">Start</a></li><li><a href="/de/features/">Funktionen</a></li><li><a href="/de/themes/">Themen</a></li><li><a href="/de/guide-and-gold/">Anleitung und Gold</a></li><li><a href="/de/get-started/">Loslegen</a></li><li><a href="/de/changelog/">Änderungen</a></li><li><a href="/de/roadmap/">Roadmap</a></li><li class="nav-more"><details><summary>Mehr</summary><ul class="more-list"><li><a href="/de/tour/">Funktionsrundgang</a></li><li><a href="/de/settings-builder/">Einstellungs-Baukasten</a></li><li><a href="/de/gallery/">Theme-Galerie</a></li><li><a href="/de/guides-gallery/">Anleitungsgalerie</a></li><li><a href="/de/map/">Weltkarte</a></li><li><a href="/de/accessibility/">Barrierefreiheit</a></li><li><a href="/de/known-issues/">Bekannte Probleme</a></li><li><a href="/de/beta/">Beta-Tester</a></li><li><a href="/de/press/">Pressemappe</a></li><li><a href="/de/marketplace/">Studio-Layouts</a></li><li><a href="/de/translate/">Hilfe beim Übersetzen</a></li><li><a href="/de/plugin-api/">Plugin-API</a></li></ul></details></li></ul>
+      <ul><li><a href="/de/" aria-current="page">Start</a></li><li><a href="/de/features/">Funktionen</a></li><li><a href="/de/themes/">Themen</a></li><li><a href="/de/guide-and-gold/">Anleitung und Gold</a></li><li><a href="/de/get-started/">Loslegen</a></li><li><a href="/de/changelog/">Änderungen</a></li><li><a href="/de/roadmap/">Roadmap</a></li><li class="nav-more"><details><summary>Mehr</summary><ul class="more-list"><li><a href="/de/search/">Suche</a></li><li><a href="/de/tour/">Funktionsrundgang</a></li><li><a href="/de/settings-builder/">Einstellungs-Baukasten</a></li><li><a href="/de/gallery/">Theme-Galerie</a></li><li><a href="/de/guides-gallery/">Anleitungsgalerie</a></li><li><a href="/de/map/">Weltkarte</a></li><li><a href="/de/accessibility/">Barrierefreiheit</a></li><li><a href="/de/known-issues/">Bekannte Probleme</a></li><li><a href="/de/beta/">Beta-Tester</a></li><li><a href="/de/press/">Pressemappe</a></li><li><a href="/de/marketplace/">Studio-Layouts</a></li><li><a href="/de/translate/">Hilfe beim Übersetzen</a></li><li><a href="/de/plugin-api/">Plugin-API</a></li></ul></details></li></ul>
       <div class="head-tools">
         <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">Sprache</span><select id="lang"><option value="/" data-code="en" lang="en">English</option><option value="/de/" data-code="de" lang="de" selected>Deutsch</option><option value="/fr/" data-code="fr" lang="fr">Français</option><option value="/es/" data-code="es" lang="es">Español</option><option value="/ru/" data-code="ru" lang="ru">Русский</option><option value="/pt/" data-code="pt" lang="pt">Português</option><option value="/it/" data-code="it" lang="it">Italiano</option><option value="/ko/" data-code="ko" lang="ko">한국어</option><option value="/zh/" data-code="zh" lang="zh-Hans">中文</option></select></label>
         <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="Dunkler Modus"><span class="sr-only">Dunkler Modus</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -289,10 +299,10 @@
         </div>
         <div class="facts" id="facts">
           <span><b>186</b> <span class="w">Themen</span></span>
-          <span><b>459</b> <span class="w">Schalter</span></span>
-          <span><b>265</b> <span class="w">Befehle</span></span>
+          <span><b>487</b> <span class="w">Schalter</span></span>
+          <span><b>330</b> <span class="w">Befehle</span></span>
           <span><b>9</b> <span class="w">Sprachen</span></span>
-          <span><span class="w">Version</span> <b>15.0</b></span>
+          <span><span class="w">Version</span> <b>15.5</b></span>
         </div>
       </div>
       <div class="stage cut" role="img" aria-label="Die Starcut-Einheitenfenster, gezeichnet">
@@ -407,7 +417,7 @@
       <div class="latest card">
         <div>
           <h2 id="new-h">Neueste Version</h2>
-          <p class="dim"><b id="newv">15.0.0</b> · <a href="/de/changelog/">Alle Änderungen</a> · <a href="/de/roadmap/">Roadmap</a></p>
+          <p class="dim"><b id="newv">15.5.0</b> · <a href="/de/changelog/">Alle Änderungen</a> · <a href="/de/roadmap/">Roadmap</a></p>
           
         </div>
         <ul id="news"></ul>
@@ -464,6 +474,7 @@
         <li><a href="/de/settings-builder/">Einstellungs-Baukasten</a></li>
         <li><a href="/de/plugin-api/">Plugin-API</a></li>
         <li><a href="/de/guides-gallery/">Anleitungsgalerie</a></li>
+        <li><a href="/de/search/">Suche</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>
@@ -471,14 +482,14 @@
     </div>
     <div class="foot-row">
       <span>Kontakt: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>Version <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span>Aktualisiert am <time datetime="2026-12-09">2026-12-09</time></span><span class="sep" aria-hidden="true">·</span><span>Geprüft mit WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Quellcode</a></span></p>
+      <p class="status"><span>Version <b>15.5.0</b></span><span class="sep" aria-hidden="true">·</span><span>Aktualisiert am <time datetime="2026-12-09">2026-12-09</time></span><span class="sep" aria-hidden="true">·</span><span>Geprüft mit WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Quellcode</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="Sprache"><ul><li><a href="/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/" hreflang="de" lang="de" data-code="de" aria-current="true">Deutsch</a></li><li><a href="/fr/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
     <p class="trnote">Diese Seite wurde ohne Prüfung durch Muttersprachler übersetzt. Korrekturen sind willkommen.</p>
   </div>
 </footer>
 <script src="/assets/site.js?v=5902873085" defer></script>
-<script src="/assets/data.js?v=7c21b8829d" defer></script>
+<script src="/assets/data.js?v=abf9cefd2f" defer></script>
 <script src="/assets/home.js?v=e81659c42a" defer></script>
 </body>
 </html>

@@ -161,6 +161,10 @@
 .shot-card img { width: 100%; height: auto; max-height: 360px; object-fit: contain; background: var(--shot); display: block; margin-bottom: 10px; }
 .shot-card figcaption b { display: block; }
 .gal-shots ol { color: var(--dim); padding-left: 1.2em; }
+
+/* (15.5) likes and votes: thumbs-up on GitHub, counted at build time */
+.cv { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.cv-n { display: inline-grid; place-items: center; min-width: 34px; height: 30px; padding: 0 6px; font-weight: 700; color: var(--gold); border: 1px solid var(--line); }
 </style>
 </head>
 <body>
@@ -169,7 +173,7 @@
   <div class="wrap">
     <a class="brand" href="/zh/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
     <nav class="site-nav" id="site-nav" aria-label="页面">
-      <ul><li><a href="/zh/">首页</a></li><li><a href="/zh/features/">功能</a></li><li><a href="/zh/themes/">主题</a></li><li><a href="/zh/guide-and-gold/">指南与金币</a></li><li><a href="/zh/get-started/">开始使用</a></li><li><a href="/zh/changelog/">更新日志</a></li><li><a href="/zh/roadmap/">路线图</a></li><li class="nav-more cur"><details><summary>更多</summary><ul class="more-list"><li><a href="/zh/tour/">功能导览</a></li><li><a href="/zh/settings-builder/">设置生成器</a></li><li><a href="/zh/gallery/" aria-current="page">主题画廊</a></li><li><a href="/zh/guides-gallery/">指南画廊</a></li><li><a href="/zh/map/">世界地图</a></li><li><a href="/zh/accessibility/">辅助功能</a></li><li><a href="/zh/known-issues/">已知问题</a></li><li><a href="/zh/beta/">测试员</a></li><li><a href="/zh/press/">媒体资料包</a></li><li><a href="/zh/marketplace/">工作室布局</a></li><li><a href="/zh/translate/">协助翻译</a></li><li><a href="/zh/plugin-api/">插件 API</a></li></ul></details></li></ul>
+      <ul><li><a href="/zh/">首页</a></li><li><a href="/zh/features/">功能</a></li><li><a href="/zh/themes/">主题</a></li><li><a href="/zh/guide-and-gold/">指南与金币</a></li><li><a href="/zh/get-started/">开始使用</a></li><li><a href="/zh/changelog/">更新日志</a></li><li><a href="/zh/roadmap/">路线图</a></li><li class="nav-more cur"><details><summary>更多</summary><ul class="more-list"><li><a href="/zh/search/">搜索</a></li><li><a href="/zh/tour/">功能导览</a></li><li><a href="/zh/settings-builder/">设置生成器</a></li><li><a href="/zh/gallery/" aria-current="page">主题画廊</a></li><li><a href="/zh/guides-gallery/">指南画廊</a></li><li><a href="/zh/map/">世界地图</a></li><li><a href="/zh/accessibility/">辅助功能</a></li><li><a href="/zh/known-issues/">已知问题</a></li><li><a href="/zh/beta/">测试员</a></li><li><a href="/zh/press/">媒体资料包</a></li><li><a href="/zh/marketplace/">工作室布局</a></li><li><a href="/zh/translate/">协助翻译</a></li><li><a href="/zh/plugin-api/">插件 API</a></li></ul></details></li></ul>
       <div class="head-tools">
         <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">语言</span><select id="lang"><option value="/gallery/" data-code="en" lang="en">English</option><option value="/de/gallery/" data-code="de" lang="de">Deutsch</option><option value="/fr/gallery/" data-code="fr" lang="fr">Français</option><option value="/es/gallery/" data-code="es" lang="es">Español</option><option value="/ru/gallery/" data-code="ru" lang="ru">Русский</option><option value="/pt/gallery/" data-code="pt" lang="pt">Português</option><option value="/it/gallery/" data-code="it" lang="it">Italiano</option><option value="/ko/gallery/" data-code="ko" lang="ko">한국어</option><option value="/zh/gallery/" data-code="zh" lang="zh-Hans" selected>中文</option></select></label>
         <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="深色模式"><span class="sr-only">深色模式</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -336,6 +340,7 @@
       <p class="gal-by">作者： Fantasy Glass UI · 玻璃</p>
       <p class="gal-note">灰蓝玻璃，配淡海色点缀。</p>
       <p class="gal-check">面板上的文字：15.3:1 · 边框与面板：5.7:1</p>
+      <p class="cv"><span class="cv-n" aria-label="GitHub 点赞：0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%3A+harbor-fog&amp;body=A+vote+for+the+theme+%22Harbor+Fog%22+in+the+players%27+theme+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fgallery%2F%29.%0A%0AGive+this+issue+a+thumbs-up+to+vote+for+it%3B+say+below+what+you+like+about+it." rel="noopener">在 GitHub 上投票</a></p>
       <label class="gal-code"><span class="sr">主题代码</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N0.6235;N2;N0.8392;N3;N0.9098;}S4:nameS10:Harbor FogS5:panel{N1;N0.0863;N2;N0.1098;N3;N0.1333;}S3:rim{N1;N0.4902;N2;N0.5961;N3;N0.6588;}S5:styleS5:GLASS}" id="gal-code-0"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-0">复制代码</button> <a class="btn line small" href="/zh/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.6235%3BN2%3BN0.8392%3BN3%3BN0.9098%3B%7DS4%3AnameS10%3AHarbor%20FogS5%3Apanel%7BN1%3BN0.0863%3BN2%3BN0.1098%3BN3%3BN0.1333%3B%7DS3%3Arim%7BN1%3BN0.4902%3BN2%3BN0.5961%3BN3%3BN0.6588%3B%7DS5%3AstyleS5%3AGLASS%7D#maker">在制作器中试用</a> <a class="btn line small" href="#card" data-card="g:0">制作图片卡</a></p>
     </article>
@@ -345,6 +350,7 @@
       <p class="gal-by">作者： Fantasy Glass UI · 奇幻</p>
       <p class="gal-note">深色胡桃木与黄铜，温暖的烛光金。</p>
       <p class="gal-check">面板上的文字：13.3:1 · 边框与面板：4.6:1</p>
+      <p class="cv"><span class="cv-n" aria-label="GitHub 点赞：0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%3A+candlelit-study&amp;body=A+vote+for+the+theme+%22Candlelit+Study%22+in+the+players%27+theme+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fgallery%2F%29.%0A%0AGive+this+issue+a+thumbs-up+to+vote+for+it%3B+say+below+what+you+like+about+it." rel="noopener">在 GitHub 上投票</a></p>
       <label class="gal-code"><span class="sr">主题代码</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.8118;N3;N0.4784;}S4:nameS15:Candlelit StudyS5:panel{N1;N0.1216;N2;N0.0863;N3;N0.0549;}S3:rim{N1;N0.6588;N2;N0.4745;N3;N0.2353;}S5:styleS7:FANTASY}" id="gal-code-1"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-1">复制代码</button> <a class="btn line small" href="/zh/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.8118%3BN3%3BN0.4784%3B%7DS4%3AnameS15%3ACandlelit%20StudyS5%3Apanel%7BN1%3BN0.1216%3BN2%3BN0.0863%3BN3%3BN0.0549%3B%7DS3%3Arim%7BN1%3BN0.6588%3BN2%3BN0.4745%3BN3%3BN0.2353%3B%7DS5%3AstyleS7%3AFANTASY%7D#maker">在制作器中试用</a> <a class="btn line small" href="#card" data-card="g:1">制作图片卡</a></p>
     </article>
@@ -354,6 +360,7 @@
       <p class="gal-by">作者： Fantasy Glass UI · 玻璃</p>
       <p class="gal-note">深梅色玻璃，配柔粉边框。</p>
       <p class="gal-check">面板上的文字：15.6:1 · 边框与面板：6.2:1</p>
+      <p class="cv"><span class="cv-n" aria-label="GitHub 点赞：0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%3A+rose-quartz&amp;body=A+vote+for+the+theme+%22Rose+Quartz%22+in+the+players%27+theme+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fgallery%2F%29.%0A%0AGive+this+issue+a+thumbs-up+to+vote+for+it%3B+say+below+what+you+like+about+it." rel="noopener">在 GitHub 上投票</a></p>
       <label class="gal-code"><span class="sr">主题代码</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.702;N3;N0.8118;}S4:nameS11:Rose QuartzS5:panel{N1;N0.1373;N2;N0.0863;N3;N0.1098;}S3:rim{N1;N0.7686;N2;N0.5412;N3;N0.6275;}S5:styleS5:GLASS}" id="gal-code-2"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-2">复制代码</button> <a class="btn line small" href="/zh/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.702%3BN3%3BN0.8118%3B%7DS4%3AnameS11%3ARose%20QuartzS5%3Apanel%7BN1%3BN0.1373%3BN2%3BN0.0863%3BN3%3BN0.1098%3B%7DS3%3Arim%7BN1%3BN0.7686%3BN2%3BN0.5412%3BN3%3BN0.6275%3B%7DS5%3AstyleS5%3AGLASS%7D#maker">在制作器中试用</a> <a class="btn line small" href="#card" data-card="g:2">制作图片卡</a></p>
     </article>
@@ -363,6 +370,7 @@
       <p class="gal-by">作者： Fantasy Glass UI · 奇幻</p>
       <p class="gal-note">苔藓下的古石，春日的绿。</p>
       <p class="gal-check">面板上的文字：13.2:1 · 边框与面板：4.9:1</p>
+      <p class="cv"><span class="cv-n" aria-label="GitHub 点赞：0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%3A+mossy-ruin&amp;body=A+vote+for+the+theme+%22Mossy+Ruin%22+in+the+players%27+theme+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fgallery%2F%29.%0A%0AGive+this+issue+a+thumbs-up+to+vote+for+it%3B+say+below+what+you+like+about+it." rel="noopener">在 GitHub 上投票</a></p>
       <label class="gal-code"><span class="sr">主题代码</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N0.7216;N2;N0.8784;N3;N0.4784;}S4:nameS10:Mossy RuinS5:panel{N1;N0.0706;N2;N0.102;N3;N0.0706;}S3:rim{N1;N0.4353;N2;N0.5608;N3;N0.3529;}S5:styleS7:FANTASY}" id="gal-code-3"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-3">复制代码</button> <a class="btn line small" href="/zh/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.7216%3BN2%3BN0.8784%3BN3%3BN0.4784%3B%7DS4%3AnameS10%3AMossy%20RuinS5%3Apanel%7BN1%3BN0.0706%3BN2%3BN0.102%3BN3%3BN0.0706%3B%7DS3%3Arim%7BN1%3BN0.4353%3BN2%3BN0.5608%3BN3%3BN0.3529%3B%7DS5%3AstyleS7%3AFANTASY%7D#maker">在制作器中试用</a> <a class="btn line small" href="#card" data-card="g:3">制作图片卡</a></p>
     </article>
@@ -372,6 +380,7 @@
       <p class="gal-by">作者： Fantasy Glass UI · 星空</p>
       <p class="gal-note">泛着绿光的寒冷夜空。</p>
       <p class="gal-check">面板上的文字：16.7:1 · 边框与面板：4.0:1</p>
+      <p class="cv"><span class="cv-n" aria-label="GitHub 点赞：0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%3A+northern-lights&amp;body=A+vote+for+the+theme+%22Northern+Lights%22+in+the+players%27+theme+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fgallery%2F%29.%0A%0AGive+this+issue+a+thumbs-up+to+vote+for+it%3B+say+below+what+you+like+about+it." rel="noopener">在 GitHub 上投票</a></p>
       <label class="gal-code"><span class="sr">主题代码</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N0.4275;N2;N1;N3;N0.7882;}S4:nameS15:Northern LightsS5:panel{N1;N0.0392;N2;N0.0706;N3;N0.1255;}S3:rim{N1;N0.302;N2;N0.4784;N3;N0.549;}S5:styleS9:CELESTIAL}" id="gal-code-4"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-4">复制代码</button> <a class="btn line small" href="/zh/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.4275%3BN2%3BN1%3BN3%3BN0.7882%3B%7DS4%3AnameS15%3ANorthern%20LightsS5%3Apanel%7BN1%3BN0.0392%3BN2%3BN0.0706%3BN3%3BN0.1255%3B%7DS3%3Arim%7BN1%3BN0.302%3BN2%3BN0.4784%3BN3%3BN0.549%3B%7DS5%3AstyleS9%3ACELESTIAL%7D#maker">在制作器中试用</a> <a class="btn line small" href="#card" data-card="g:4">制作图片卡</a></p>
     </article>
@@ -381,6 +390,7 @@
       <p class="gal-by">作者： Fantasy Glass UI · 星空</p>
       <p class="gal-note">暮色之红，低垂的橙色夕阳。</p>
       <p class="gal-check">面板上的文字：17.1:1 · 边框与面板：3.0:1</p>
+      <p class="cv"><span class="cv-n" aria-label="GitHub 点赞：0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%3A+ember-sky&amp;body=A+vote+for+the+theme+%22Ember+Sky%22+in+the+players%27+theme+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fgallery%2F%29.%0A%0AGive+this+issue+a+thumbs-up+to+vote+for+it%3B+say+below+what+you+like+about+it." rel="noopener">在 GitHub 上投票</a></p>
       <label class="gal-code"><span class="sr">主题代码</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.6039;N3;N0.3608;}S4:nameS9:Ember SkyS5:panel{N1;N0.0863;N2;N0.0471;N3;N0.0706;}S3:rim{N1;N0.549;N2;N0.302;N3;N0.302;}S5:styleS9:CELESTIAL}" id="gal-code-5"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-5">复制代码</button> <a class="btn line small" href="/zh/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.6039%3BN3%3BN0.3608%3B%7DS4%3AnameS9%3AEmber%20SkyS5%3Apanel%7BN1%3BN0.0863%3BN2%3BN0.0471%3BN3%3BN0.0706%3B%7DS3%3Arim%7BN1%3BN0.549%3BN2%3BN0.302%3BN3%3BN0.302%3B%7DS5%3AstyleS9%3ACELESTIAL%7D#maker">在制作器中试用</a> <a class="btn line small" href="#card" data-card="g:5">制作图片卡</a></p>
     </article>
@@ -457,8 +467,9 @@
     <p>在<a href="/zh/themes/#maker">主题制作器</a>或游戏中制作主题，复制它的代码，连同主题名称和你想显示的名字一起发给我们。</p>
     <p><a class="btn" href="https://discord.gg/qeSMwQWyPR">发到 Discord</a> <a class="btn line" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%20for%20the%20gallery">或在 GitHub 上提交 issue</a></p>
     <p class="gal-fine">每个主题上线前我们都会查看：文字必须清晰可读，名称适合所有人。</p>
-    <h3>为什么没有投票？</h3>
-    <p>计票需要服务器，而本站只是没有服务器的普通页面，所以这里没有投票。请到 Discord 的 <b>#themes</b> 告诉我们你喜欢哪些主题：本月主题和这个画廊接下来的主题，都从玩家在那里分享的内容中挑选。</p>
+    <h3>投票规则</h3>
+    <p>本站没有服务器，所以投票就是在 GitHub 上该主题的 issue 里点一个大拇指：“在 GitHub 上投票”会打开它（或新建一个，标题已填好），你在那里点大拇指即可。得票最多的主题排在最前。计数在网站构建时统计，所以新的投票会在下次更新后显示。没有 GitHub 账号？在 Discord 的 <b>#themes</b> 告诉我们你喜欢哪些主题：本月主题会综合两边选出。</p>
+    <p class="faint">投票统计于 2026-12-11。</p>
     <p><a class="btn line" href="https://discord.gg/qeSMwQWyPR">在 Discord 聊主题</a></p>
   </section>
 </div>
@@ -485,6 +496,7 @@
         <li><a href="/zh/settings-builder/">设置生成器</a></li>
         <li><a href="/zh/plugin-api/">插件 API</a></li>
         <li><a href="/zh/guides-gallery/">指南画廊</a></li>
+        <li><a href="/zh/search/">搜索</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>
@@ -492,14 +504,14 @@
     </div>
     <div class="foot-row">
       <span>联系: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>版本 <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span>更新于 <time datetime="2026-12-09">2026-12-09</time></span><span class="sep" aria-hidden="true">·</span><span>已对照 WoW: Forever <b>1.60.1 (70938)</b> 检查</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">源代码</a></span></p>
+      <p class="status"><span>版本 <b>15.5.0</b></span><span class="sep" aria-hidden="true">·</span><span>更新于 <time datetime="2026-12-09">2026-12-09</time></span><span class="sep" aria-hidden="true">·</span><span>已对照 WoW: Forever <b>1.60.1 (70938)</b> 检查</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">源代码</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="语言"><ul><li><a href="/gallery/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/gallery/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/gallery/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/gallery/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/gallery/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/gallery/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/gallery/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/gallery/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/gallery/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh" aria-current="true">中文</a></li></ul></nav>
     <p class="trnote">本页翻译未经母语者校对，欢迎指正。</p>
   </div>
 </footer>
 <script src="/assets/site.js?v=5902873085" defer></script>
-<script src="/assets/data.js?v=7c21b8829d" defer></script>
+<script src="/assets/data.js?v=abf9cefd2f" defer></script>
 <script src="/assets/gallery.js?v=280c70cd19" defer></script>
 </body>
 </html>

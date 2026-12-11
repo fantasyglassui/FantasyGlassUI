@@ -161,6 +161,10 @@
 .shot-card img { width: 100%; height: auto; max-height: 360px; object-fit: contain; background: var(--shot); display: block; margin-bottom: 10px; }
 .shot-card figcaption b { display: block; }
 .gal-shots ol { color: var(--dim); padding-left: 1.2em; }
+
+/* (15.5) likes and votes: thumbs-up on GitHub, counted at build time */
+.cv { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.cv-n { display: inline-grid; place-items: center; min-width: 34px; height: 30px; padding: 0 6px; font-weight: 700; color: var(--gold); border: 1px solid var(--line); }
 </style>
 </head>
 <body>
@@ -169,7 +173,7 @@
   <div class="wrap">
     <a class="brand" href="/ko/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
     <nav class="site-nav" id="site-nav" aria-label="페이지">
-      <ul><li><a href="/ko/">홈</a></li><li><a href="/ko/features/">기능</a></li><li><a href="/ko/themes/">테마</a></li><li><a href="/ko/guide-and-gold/">안내서와 골드</a></li><li><a href="/ko/get-started/">시작하기</a></li><li><a href="/ko/changelog/">변경 내역</a></li><li><a href="/ko/roadmap/">로드맵</a></li><li class="nav-more cur"><details><summary>더 보기</summary><ul class="more-list"><li><a href="/ko/tour/">기능 둘러보기</a></li><li><a href="/ko/settings-builder/">설정 빌더</a></li><li><a href="/ko/gallery/" aria-current="page">테마 갤러리</a></li><li><a href="/ko/guides-gallery/">안내서 갤러리</a></li><li><a href="/ko/map/">세계 지도</a></li><li><a href="/ko/accessibility/">접근성</a></li><li><a href="/ko/known-issues/">알려진 문제</a></li><li><a href="/ko/beta/">베타 테스터</a></li><li><a href="/ko/press/">보도 자료</a></li><li><a href="/ko/marketplace/">스튜디오 배치</a></li><li><a href="/ko/translate/">번역 돕기</a></li><li><a href="/ko/plugin-api/">플러그인 API</a></li></ul></details></li></ul>
+      <ul><li><a href="/ko/">홈</a></li><li><a href="/ko/features/">기능</a></li><li><a href="/ko/themes/">테마</a></li><li><a href="/ko/guide-and-gold/">안내서와 골드</a></li><li><a href="/ko/get-started/">시작하기</a></li><li><a href="/ko/changelog/">변경 내역</a></li><li><a href="/ko/roadmap/">로드맵</a></li><li class="nav-more cur"><details><summary>더 보기</summary><ul class="more-list"><li><a href="/ko/search/">검색</a></li><li><a href="/ko/tour/">기능 둘러보기</a></li><li><a href="/ko/settings-builder/">설정 빌더</a></li><li><a href="/ko/gallery/" aria-current="page">테마 갤러리</a></li><li><a href="/ko/guides-gallery/">안내서 갤러리</a></li><li><a href="/ko/map/">세계 지도</a></li><li><a href="/ko/accessibility/">접근성</a></li><li><a href="/ko/known-issues/">알려진 문제</a></li><li><a href="/ko/beta/">베타 테스터</a></li><li><a href="/ko/press/">보도 자료</a></li><li><a href="/ko/marketplace/">스튜디오 배치</a></li><li><a href="/ko/translate/">번역 돕기</a></li><li><a href="/ko/plugin-api/">플러그인 API</a></li></ul></details></li></ul>
       <div class="head-tools">
         <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">언어</span><select id="lang"><option value="/gallery/" data-code="en" lang="en">English</option><option value="/de/gallery/" data-code="de" lang="de">Deutsch</option><option value="/fr/gallery/" data-code="fr" lang="fr">Français</option><option value="/es/gallery/" data-code="es" lang="es">Español</option><option value="/ru/gallery/" data-code="ru" lang="ru">Русский</option><option value="/pt/gallery/" data-code="pt" lang="pt">Português</option><option value="/it/gallery/" data-code="it" lang="it">Italiano</option><option value="/ko/gallery/" data-code="ko" lang="ko" selected>한국어</option><option value="/zh/gallery/" data-code="zh" lang="zh-Hans">中文</option></select></label>
         <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="어두운 모드"><span class="sr-only">어두운 모드</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -336,6 +340,7 @@
       <p class="gal-by">제작: Fantasy Glass UI · 유리</p>
       <p class="gal-note">옅은 바다빛 강조의 회청색 유리.</p>
       <p class="gal-check">판 위의 글자: 15.3:1 · 판 대비 테두리: 5.7:1</p>
+      <p class="cv"><span class="cv-n" aria-label="GitHub 엄지척: 0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%3A+harbor-fog&amp;body=A+vote+for+the+theme+%22Harbor+Fog%22+in+the+players%27+theme+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fgallery%2F%29.%0A%0AGive+this+issue+a+thumbs-up+to+vote+for+it%3B+say+below+what+you+like+about+it." rel="noopener">GitHub에서 투표</a></p>
       <label class="gal-code"><span class="sr">테마 코드</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N0.6235;N2;N0.8392;N3;N0.9098;}S4:nameS10:Harbor FogS5:panel{N1;N0.0863;N2;N0.1098;N3;N0.1333;}S3:rim{N1;N0.4902;N2;N0.5961;N3;N0.6588;}S5:styleS5:GLASS}" id="gal-code-0"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-0">코드 복사</button> <a class="btn line small" href="/ko/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.6235%3BN2%3BN0.8392%3BN3%3BN0.9098%3B%7DS4%3AnameS10%3AHarbor%20FogS5%3Apanel%7BN1%3BN0.0863%3BN2%3BN0.1098%3BN3%3BN0.1333%3B%7DS3%3Arim%7BN1%3BN0.4902%3BN2%3BN0.5961%3BN3%3BN0.6588%3B%7DS5%3AstyleS5%3AGLASS%7D#maker">제작기에서 보기</a> <a class="btn line small" href="#card" data-card="g:0">이미지 카드 만들기</a></p>
     </article>
@@ -345,6 +350,7 @@
       <p class="gal-by">제작: Fantasy Glass UI · 판타지</p>
       <p class="gal-note">짙은 호두나무와 황동, 따뜻한 촛불 금빛.</p>
       <p class="gal-check">판 위의 글자: 13.3:1 · 판 대비 테두리: 4.6:1</p>
+      <p class="cv"><span class="cv-n" aria-label="GitHub 엄지척: 0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%3A+candlelit-study&amp;body=A+vote+for+the+theme+%22Candlelit+Study%22+in+the+players%27+theme+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fgallery%2F%29.%0A%0AGive+this+issue+a+thumbs-up+to+vote+for+it%3B+say+below+what+you+like+about+it." rel="noopener">GitHub에서 투표</a></p>
       <label class="gal-code"><span class="sr">테마 코드</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.8118;N3;N0.4784;}S4:nameS15:Candlelit StudyS5:panel{N1;N0.1216;N2;N0.0863;N3;N0.0549;}S3:rim{N1;N0.6588;N2;N0.4745;N3;N0.2353;}S5:styleS7:FANTASY}" id="gal-code-1"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-1">코드 복사</button> <a class="btn line small" href="/ko/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.8118%3BN3%3BN0.4784%3B%7DS4%3AnameS15%3ACandlelit%20StudyS5%3Apanel%7BN1%3BN0.1216%3BN2%3BN0.0863%3BN3%3BN0.0549%3B%7DS3%3Arim%7BN1%3BN0.6588%3BN2%3BN0.4745%3BN3%3BN0.2353%3B%7DS5%3AstyleS7%3AFANTASY%7D#maker">제작기에서 보기</a> <a class="btn line small" href="#card" data-card="g:1">이미지 카드 만들기</a></p>
     </article>
@@ -354,6 +360,7 @@
       <p class="gal-by">제작: Fantasy Glass UI · 유리</p>
       <p class="gal-note">부드러운 분홍 테두리의 짙은 자두빛 유리.</p>
       <p class="gal-check">판 위의 글자: 15.6:1 · 판 대비 테두리: 6.2:1</p>
+      <p class="cv"><span class="cv-n" aria-label="GitHub 엄지척: 0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%3A+rose-quartz&amp;body=A+vote+for+the+theme+%22Rose+Quartz%22+in+the+players%27+theme+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fgallery%2F%29.%0A%0AGive+this+issue+a+thumbs-up+to+vote+for+it%3B+say+below+what+you+like+about+it." rel="noopener">GitHub에서 투표</a></p>
       <label class="gal-code"><span class="sr">테마 코드</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.702;N3;N0.8118;}S4:nameS11:Rose QuartzS5:panel{N1;N0.1373;N2;N0.0863;N3;N0.1098;}S3:rim{N1;N0.7686;N2;N0.5412;N3;N0.6275;}S5:styleS5:GLASS}" id="gal-code-2"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-2">코드 복사</button> <a class="btn line small" href="/ko/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.702%3BN3%3BN0.8118%3B%7DS4%3AnameS11%3ARose%20QuartzS5%3Apanel%7BN1%3BN0.1373%3BN2%3BN0.0863%3BN3%3BN0.1098%3B%7DS3%3Arim%7BN1%3BN0.7686%3BN2%3BN0.5412%3BN3%3BN0.6275%3B%7DS5%3AstyleS5%3AGLASS%7D#maker">제작기에서 보기</a> <a class="btn line small" href="#card" data-card="g:2">이미지 카드 만들기</a></p>
     </article>
@@ -363,6 +370,7 @@
       <p class="gal-by">제작: Fantasy Glass UI · 판타지</p>
       <p class="gal-note">이끼 낀 오래된 돌, 봄의 초록.</p>
       <p class="gal-check">판 위의 글자: 13.2:1 · 판 대비 테두리: 4.9:1</p>
+      <p class="cv"><span class="cv-n" aria-label="GitHub 엄지척: 0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%3A+mossy-ruin&amp;body=A+vote+for+the+theme+%22Mossy+Ruin%22+in+the+players%27+theme+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fgallery%2F%29.%0A%0AGive+this+issue+a+thumbs-up+to+vote+for+it%3B+say+below+what+you+like+about+it." rel="noopener">GitHub에서 투표</a></p>
       <label class="gal-code"><span class="sr">테마 코드</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N0.7216;N2;N0.8784;N3;N0.4784;}S4:nameS10:Mossy RuinS5:panel{N1;N0.0706;N2;N0.102;N3;N0.0706;}S3:rim{N1;N0.4353;N2;N0.5608;N3;N0.3529;}S5:styleS7:FANTASY}" id="gal-code-3"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-3">코드 복사</button> <a class="btn line small" href="/ko/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.7216%3BN2%3BN0.8784%3BN3%3BN0.4784%3B%7DS4%3AnameS10%3AMossy%20RuinS5%3Apanel%7BN1%3BN0.0706%3BN2%3BN0.102%3BN3%3BN0.0706%3B%7DS3%3Arim%7BN1%3BN0.4353%3BN2%3BN0.5608%3BN3%3BN0.3529%3B%7DS5%3AstyleS7%3AFANTASY%7D#maker">제작기에서 보기</a> <a class="btn line small" href="#card" data-card="g:3">이미지 카드 만들기</a></p>
     </article>
@@ -372,6 +380,7 @@
       <p class="gal-by">제작: Fantasy Glass UI · 천상</p>
       <p class="gal-note">초록빛이 감도는 차가운 밤하늘.</p>
       <p class="gal-check">판 위의 글자: 16.7:1 · 판 대비 테두리: 4.0:1</p>
+      <p class="cv"><span class="cv-n" aria-label="GitHub 엄지척: 0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%3A+northern-lights&amp;body=A+vote+for+the+theme+%22Northern+Lights%22+in+the+players%27+theme+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fgallery%2F%29.%0A%0AGive+this+issue+a+thumbs-up+to+vote+for+it%3B+say+below+what+you+like+about+it." rel="noopener">GitHub에서 투표</a></p>
       <label class="gal-code"><span class="sr">테마 코드</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N0.4275;N2;N1;N3;N0.7882;}S4:nameS15:Northern LightsS5:panel{N1;N0.0392;N2;N0.0706;N3;N0.1255;}S3:rim{N1;N0.302;N2;N0.4784;N3;N0.549;}S5:styleS9:CELESTIAL}" id="gal-code-4"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-4">코드 복사</button> <a class="btn line small" href="/ko/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.4275%3BN2%3BN1%3BN3%3BN0.7882%3B%7DS4%3AnameS15%3ANorthern%20LightsS5%3Apanel%7BN1%3BN0.0392%3BN2%3BN0.0706%3BN3%3BN0.1255%3B%7DS3%3Arim%7BN1%3BN0.302%3BN2%3BN0.4784%3BN3%3BN0.549%3B%7DS5%3AstyleS9%3ACELESTIAL%7D#maker">제작기에서 보기</a> <a class="btn line small" href="#card" data-card="g:4">이미지 카드 만들기</a></p>
     </article>
@@ -381,6 +390,7 @@
       <p class="gal-by">제작: Fantasy Glass UI · 천상</p>
       <p class="gal-note">낮게 걸린 주황빛 해와 황혼의 붉은빛.</p>
       <p class="gal-check">판 위의 글자: 17.1:1 · 판 대비 테두리: 3.0:1</p>
+      <p class="cv"><span class="cv-n" aria-label="GitHub 엄지척: 0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%3A+ember-sky&amp;body=A+vote+for+the+theme+%22Ember+Sky%22+in+the+players%27+theme+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fgallery%2F%29.%0A%0AGive+this+issue+a+thumbs-up+to+vote+for+it%3B+say+below+what+you+like+about+it." rel="noopener">GitHub에서 투표</a></p>
       <label class="gal-code"><span class="sr">테마 코드</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.6039;N3;N0.3608;}S4:nameS9:Ember SkyS5:panel{N1;N0.0863;N2;N0.0471;N3;N0.0706;}S3:rim{N1;N0.549;N2;N0.302;N3;N0.302;}S5:styleS9:CELESTIAL}" id="gal-code-5"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-5">코드 복사</button> <a class="btn line small" href="/ko/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.6039%3BN3%3BN0.3608%3B%7DS4%3AnameS9%3AEmber%20SkyS5%3Apanel%7BN1%3BN0.0863%3BN2%3BN0.0471%3BN3%3BN0.0706%3B%7DS3%3Arim%7BN1%3BN0.549%3BN2%3BN0.302%3BN3%3BN0.302%3B%7DS5%3AstyleS9%3ACELESTIAL%7D#maker">제작기에서 보기</a> <a class="btn line small" href="#card" data-card="g:5">이미지 카드 만들기</a></p>
     </article>
@@ -457,8 +467,9 @@
     <p><a href="/ko/themes/#maker">테마 제작기</a>나 게임에서 테마를 만들고 코드를 복사해, 테마 이름과 표시할 이름과 함께 보내 주세요.</p>
     <p><a class="btn" href="https://discord.gg/qeSMwQWyPR">Discord에 올리기</a> <a class="btn line" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%20for%20the%20gallery">또는 GitHub에 이슈 열기</a></p>
     <p class="gal-fine">모든 테마는 올리기 전에 확인합니다: 글자가 잘 읽히고 이름이 누구에게나 적절해야 합니다.</p>
-    <h3>왜 투표가 없나요?</h3>
-    <p>투표를 세려면 서버가 필요한데, 이 사이트는 서버 없는 단순한 페이지라 여기서는 투표가 없습니다. 대신 Discord의 <b>#themes</b>에서 마음에 드는 테마를 알려 주세요. 이달의 테마와 이 갤러리의 다음 테마는 플레이어들이 그곳에 공유한 것에서 고릅니다.</p>
+    <h3>투표 방식</h3>
+    <p>이 사이트에는 서버가 없으므로, 투표는 GitHub에 있는 테마 이슈에 누르는 엄지척입니다. 'GitHub에서 투표'를 누르면 이슈가 열리고(없으면 제목이 채워진 새 이슈), 거기서 엄지척을 누르면 됩니다. 투표가 많은 테마가 먼저 나옵니다. 집계는 사이트를 빌드할 때 이루어지므로 새 투표는 다음 업데이트 후에 반영됩니다. GitHub 계정이 없나요? Discord의 <b>#themes</b>에서 마음에 드는 테마를 알려 주세요. 이달의 테마는 양쪽을 모두 보고 고릅니다.</p>
+    <p class="faint">투표 집계일: 2026-12-11.</p>
     <p><a class="btn line" href="https://discord.gg/qeSMwQWyPR">Discord에서 테마 이야기하기</a></p>
   </section>
 </div>
@@ -485,6 +496,7 @@
         <li><a href="/ko/settings-builder/">설정 빌더</a></li>
         <li><a href="/ko/plugin-api/">플러그인 API</a></li>
         <li><a href="/ko/guides-gallery/">안내서 갤러리</a></li>
+        <li><a href="/ko/search/">검색</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>
@@ -492,14 +504,14 @@
     </div>
     <div class="foot-row">
       <span>연락처: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>버전 <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span><time datetime="2026-12-09">2026-12-09</time> 업데이트</span><span class="sep" aria-hidden="true">·</span><span>WoW: Forever <b>1.60.1 (70938)</b> 기준으로 확인</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">소스 코드</a></span></p>
+      <p class="status"><span>버전 <b>15.5.0</b></span><span class="sep" aria-hidden="true">·</span><span><time datetime="2026-12-09">2026-12-09</time> 업데이트</span><span class="sep" aria-hidden="true">·</span><span>WoW: Forever <b>1.60.1 (70938)</b> 기준으로 확인</span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">소스 코드</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="언어"><ul><li><a href="/gallery/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/gallery/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/gallery/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/gallery/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/gallery/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/gallery/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/gallery/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/gallery/" hreflang="ko" lang="ko" data-code="ko" aria-current="true">한국어</a></li><li><a href="/zh/gallery/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
     <p class="trnote">이 페이지는 원어민 검토 없이 번역되었습니다. 수정 제안을 환영합니다.</p>
   </div>
 </footer>
 <script src="/assets/site.js?v=5902873085" defer></script>
-<script src="/assets/data.js?v=7c21b8829d" defer></script>
+<script src="/assets/data.js?v=abf9cefd2f" defer></script>
 <script src="/assets/gallery.js?v=280c70cd19" defer></script>
 </body>
 </html>

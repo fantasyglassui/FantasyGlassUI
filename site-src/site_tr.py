@@ -667,6 +667,7 @@ SITE.update({
 "Dark mode": ("Dunkler Modus", "Mode sombre", "Modo oscuro", "Тёмная тема", "Modo escuro", "Modalità scura", "어두운 모드", "深色模式"),
 "Version %s": ("Version %s", "Version %s", "Versión %s", "Версия %s", "Versão %s", "Versione %s", "버전 %s", "版本 %s"),
 "Updated %s": ("Aktualisiert am %s", "Mis à jour le %s", "Actualizado el %s", "Обновлено %s", "Atualizado em %s", "Aggiornato il %s", "%s 업데이트", "更新于 %s"),
+"Counted on %s.": ("Gezählt am %s.", "Compté le %s.", "Contado el %s.", "Подсчитано %s.", "Contado em %s.", "Contato il %s.", "%s 기준 집계.", "统计于 %s。"),
 "Checked against WoW: Forever %s": ("Geprüft mit WoW: Forever %s", "Vérifié avec WoW: Forever %s", "Comprobado con WoW: Forever %s", "Проверено на WoW: Forever %s", "Verificado com WoW: Forever %s", "Verificato con WoW: Forever %s", "WoW: Forever %s 기준으로 확인", "已对照 WoW: Forever %s 检查"),
 "Source code": ("Quellcode", "Code source", "Código fuente", "Исходный код", "Código-fonte", "Codice sorgente", "소스 코드", "源代码"),
 "Contact": ("Kontakt", "Contact", "Contacto", "Связь", "Contato", "Contatti", "연락처", "联系"),

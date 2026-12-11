@@ -162,6 +162,10 @@
 .shot-card img { width: 100%; height: auto; max-height: 360px; object-fit: contain; background: var(--shot); display: block; margin-bottom: 10px; }
 .shot-card figcaption b { display: block; }
 .gal-shots ol { color: var(--dim); padding-left: 1.2em; }
+
+/* (15.5) likes and votes: thumbs-up on GitHub, counted at build time */
+.cv { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.cv-n { display: inline-grid; place-items: center; min-width: 34px; height: 30px; padding: 0 6px; font-weight: 700; color: var(--gold); border: 1px solid var(--line); }
 </style>
 </head>
 <body>
@@ -170,7 +174,7 @@
   <div class="wrap">
     <a class="brand" href="/ru/"><img src="/logo-64.webp" alt="" width="32" height="32">Fantasy Glass UI</a>
     <nav class="site-nav" id="site-nav" aria-label="Страницы">
-      <ul><li><a href="/ru/">Главная</a></li><li><a href="/ru/features/">Функции</a></li><li><a href="/ru/themes/">Темы</a></li><li><a href="/ru/guide-and-gold/">Гайд и золото</a></li><li><a href="/ru/get-started/">Начать</a></li><li><a href="/ru/changelog/">История</a></li><li><a href="/ru/roadmap/">Планы</a></li><li class="nav-more cur"><details><summary>Ещё</summary><ul class="more-list"><li><a href="/ru/tour/">Обзор возможностей</a></li><li><a href="/ru/settings-builder/">Конструктор настроек</a></li><li><a href="/ru/gallery/" aria-current="page">Галерея тем</a></li><li><a href="/ru/guides-gallery/">Галерея гайдов</a></li><li><a href="/ru/map/">Карта мира</a></li><li><a href="/ru/accessibility/">Доступность</a></li><li><a href="/ru/known-issues/">Известные проблемы</a></li><li><a href="/ru/beta/">Бета-тестеры</a></li><li><a href="/ru/press/">Пресс-кит</a></li><li><a href="/ru/marketplace/">Раскладки Студии</a></li><li><a href="/ru/translate/">Помощь с переводами</a></li><li><a href="/ru/plugin-api/">API плагинов</a></li></ul></details></li></ul>
+      <ul><li><a href="/ru/">Главная</a></li><li><a href="/ru/features/">Функции</a></li><li><a href="/ru/themes/">Темы</a></li><li><a href="/ru/guide-and-gold/">Гайд и золото</a></li><li><a href="/ru/get-started/">Начать</a></li><li><a href="/ru/changelog/">История</a></li><li><a href="/ru/roadmap/">Планы</a></li><li class="nav-more cur"><details><summary>Ещё</summary><ul class="more-list"><li><a href="/ru/search/">Поиск</a></li><li><a href="/ru/tour/">Обзор возможностей</a></li><li><a href="/ru/settings-builder/">Конструктор настроек</a></li><li><a href="/ru/gallery/" aria-current="page">Галерея тем</a></li><li><a href="/ru/guides-gallery/">Галерея гайдов</a></li><li><a href="/ru/map/">Карта мира</a></li><li><a href="/ru/accessibility/">Доступность</a></li><li><a href="/ru/known-issues/">Известные проблемы</a></li><li><a href="/ru/beta/">Бета-тестеры</a></li><li><a href="/ru/press/">Пресс-кит</a></li><li><a href="/ru/marketplace/">Раскладки Студии</a></li><li><a href="/ru/translate/">Помощь с переводами</a></li><li><a href="/ru/plugin-api/">API плагинов</a></li></ul></details></li></ul>
       <div class="head-tools">
         <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">Язык</span><select id="lang"><option value="/gallery/" data-code="en" lang="en">English</option><option value="/de/gallery/" data-code="de" lang="de">Deutsch</option><option value="/fr/gallery/" data-code="fr" lang="fr">Français</option><option value="/es/gallery/" data-code="es" lang="es">Español</option><option value="/ru/gallery/" data-code="ru" lang="ru" selected>Русский</option><option value="/pt/gallery/" data-code="pt" lang="pt">Português</option><option value="/it/gallery/" data-code="it" lang="it">Italiano</option><option value="/ko/gallery/" data-code="ko" lang="ko">한국어</option><option value="/zh/gallery/" data-code="zh" lang="zh-Hans">中文</option></select></label>
         <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="Тёмная тема"><span class="sr-only">Тёмная тема</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -337,6 +341,7 @@
       <p class="gal-by">Автор: Fantasy Glass UI · Стекло</p>
       <p class="gal-note">Серо-голубое стекло с бледным морским акцентом.</p>
       <p class="gal-check">Текст на панели: 15.3:1 · Кайма на фоне панели: 5.7:1</p>
+      <p class="cv"><span class="cv-n" aria-label="«Палец вверх» на GitHub: 0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%3A+harbor-fog&amp;body=A+vote+for+the+theme+%22Harbor+Fog%22+in+the+players%27+theme+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fgallery%2F%29.%0A%0AGive+this+issue+a+thumbs-up+to+vote+for+it%3B+say+below+what+you+like+about+it." rel="noopener">Голосовать на GitHub</a></p>
       <label class="gal-code"><span class="sr">Код темы</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N0.6235;N2;N0.8392;N3;N0.9098;}S4:nameS10:Harbor FogS5:panel{N1;N0.0863;N2;N0.1098;N3;N0.1333;}S3:rim{N1;N0.4902;N2;N0.5961;N3;N0.6588;}S5:styleS5:GLASS}" id="gal-code-0"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-0">Скопировать код</button> <a class="btn line small" href="/ru/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.6235%3BN2%3BN0.8392%3BN3%3BN0.9098%3B%7DS4%3AnameS10%3AHarbor%20FogS5%3Apanel%7BN1%3BN0.0863%3BN2%3BN0.1098%3BN3%3BN0.1333%3B%7DS3%3Arim%7BN1%3BN0.4902%3BN2%3BN0.5961%3BN3%3BN0.6588%3B%7DS5%3AstyleS5%3AGLASS%7D#maker">Открыть в конструкторе</a> <a class="btn line small" href="#card" data-card="g:0">Сделать карточку-картинку</a></p>
     </article>
@@ -346,6 +351,7 @@
       <p class="gal-by">Автор: Fantasy Glass UI · Фэнтези</p>
       <p class="gal-note">Тёмный орех и латунь, тёплое золото свечи.</p>
       <p class="gal-check">Текст на панели: 13.3:1 · Кайма на фоне панели: 4.6:1</p>
+      <p class="cv"><span class="cv-n" aria-label="«Палец вверх» на GitHub: 0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%3A+candlelit-study&amp;body=A+vote+for+the+theme+%22Candlelit+Study%22+in+the+players%27+theme+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fgallery%2F%29.%0A%0AGive+this+issue+a+thumbs-up+to+vote+for+it%3B+say+below+what+you+like+about+it." rel="noopener">Голосовать на GitHub</a></p>
       <label class="gal-code"><span class="sr">Код темы</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.8118;N3;N0.4784;}S4:nameS15:Candlelit StudyS5:panel{N1;N0.1216;N2;N0.0863;N3;N0.0549;}S3:rim{N1;N0.6588;N2;N0.4745;N3;N0.2353;}S5:styleS7:FANTASY}" id="gal-code-1"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-1">Скопировать код</button> <a class="btn line small" href="/ru/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.8118%3BN3%3BN0.4784%3B%7DS4%3AnameS15%3ACandlelit%20StudyS5%3Apanel%7BN1%3BN0.1216%3BN2%3BN0.0863%3BN3%3BN0.0549%3B%7DS3%3Arim%7BN1%3BN0.6588%3BN2%3BN0.4745%3BN3%3BN0.2353%3B%7DS5%3AstyleS7%3AFANTASY%7D#maker">Открыть в конструкторе</a> <a class="btn line small" href="#card" data-card="g:1">Сделать карточку-картинку</a></p>
     </article>
@@ -355,6 +361,7 @@
       <p class="gal-by">Автор: Fantasy Glass UI · Стекло</p>
       <p class="gal-note">Тёмно-сливовое стекло с нежно-розовой каймой.</p>
       <p class="gal-check">Текст на панели: 15.6:1 · Кайма на фоне панели: 6.2:1</p>
+      <p class="cv"><span class="cv-n" aria-label="«Палец вверх» на GitHub: 0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%3A+rose-quartz&amp;body=A+vote+for+the+theme+%22Rose+Quartz%22+in+the+players%27+theme+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fgallery%2F%29.%0A%0AGive+this+issue+a+thumbs-up+to+vote+for+it%3B+say+below+what+you+like+about+it." rel="noopener">Голосовать на GitHub</a></p>
       <label class="gal-code"><span class="sr">Код темы</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.702;N3;N0.8118;}S4:nameS11:Rose QuartzS5:panel{N1;N0.1373;N2;N0.0863;N3;N0.1098;}S3:rim{N1;N0.7686;N2;N0.5412;N3;N0.6275;}S5:styleS5:GLASS}" id="gal-code-2"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-2">Скопировать код</button> <a class="btn line small" href="/ru/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.702%3BN3%3BN0.8118%3B%7DS4%3AnameS11%3ARose%20QuartzS5%3Apanel%7BN1%3BN0.1373%3BN2%3BN0.0863%3BN3%3BN0.1098%3B%7DS3%3Arim%7BN1%3BN0.7686%3BN2%3BN0.5412%3BN3%3BN0.6275%3B%7DS5%3AstyleS5%3AGLASS%7D#maker">Открыть в конструкторе</a> <a class="btn line small" href="#card" data-card="g:2">Сделать карточку-картинку</a></p>
     </article>
@@ -364,6 +371,7 @@
       <p class="gal-by">Автор: Fantasy Glass UI · Фэнтези</p>
       <p class="gal-note">Старый камень под мхом, весенняя зелень.</p>
       <p class="gal-check">Текст на панели: 13.2:1 · Кайма на фоне панели: 4.9:1</p>
+      <p class="cv"><span class="cv-n" aria-label="«Палец вверх» на GitHub: 0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%3A+mossy-ruin&amp;body=A+vote+for+the+theme+%22Mossy+Ruin%22+in+the+players%27+theme+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fgallery%2F%29.%0A%0AGive+this+issue+a+thumbs-up+to+vote+for+it%3B+say+below+what+you+like+about+it." rel="noopener">Голосовать на GitHub</a></p>
       <label class="gal-code"><span class="sr">Код темы</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N0.7216;N2;N0.8784;N3;N0.4784;}S4:nameS10:Mossy RuinS5:panel{N1;N0.0706;N2;N0.102;N3;N0.0706;}S3:rim{N1;N0.4353;N2;N0.5608;N3;N0.3529;}S5:styleS7:FANTASY}" id="gal-code-3"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-3">Скопировать код</button> <a class="btn line small" href="/ru/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.7216%3BN2%3BN0.8784%3BN3%3BN0.4784%3B%7DS4%3AnameS10%3AMossy%20RuinS5%3Apanel%7BN1%3BN0.0706%3BN2%3BN0.102%3BN3%3BN0.0706%3B%7DS3%3Arim%7BN1%3BN0.4353%3BN2%3BN0.5608%3BN3%3BN0.3529%3B%7DS5%3AstyleS7%3AFANTASY%7D#maker">Открыть в конструкторе</a> <a class="btn line small" href="#card" data-card="g:3">Сделать карточку-картинку</a></p>
     </article>
@@ -373,6 +381,7 @@
       <p class="gal-by">Автор: Fantasy Glass UI · Небо</p>
       <p class="gal-note">Холодное ночное небо с зелёным сиянием.</p>
       <p class="gal-check">Текст на панели: 16.7:1 · Кайма на фоне панели: 4.0:1</p>
+      <p class="cv"><span class="cv-n" aria-label="«Палец вверх» на GitHub: 0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%3A+northern-lights&amp;body=A+vote+for+the+theme+%22Northern+Lights%22+in+the+players%27+theme+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fgallery%2F%29.%0A%0AGive+this+issue+a+thumbs-up+to+vote+for+it%3B+say+below+what+you+like+about+it." rel="noopener">Голосовать на GitHub</a></p>
       <label class="gal-code"><span class="sr">Код темы</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N0.4275;N2;N1;N3;N0.7882;}S4:nameS15:Northern LightsS5:panel{N1;N0.0392;N2;N0.0706;N3;N0.1255;}S3:rim{N1;N0.302;N2;N0.4784;N3;N0.549;}S5:styleS9:CELESTIAL}" id="gal-code-4"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-4">Скопировать код</button> <a class="btn line small" href="/ru/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN0.4275%3BN2%3BN1%3BN3%3BN0.7882%3B%7DS4%3AnameS15%3ANorthern%20LightsS5%3Apanel%7BN1%3BN0.0392%3BN2%3BN0.0706%3BN3%3BN0.1255%3B%7DS3%3Arim%7BN1%3BN0.302%3BN2%3BN0.4784%3BN3%3BN0.549%3B%7DS5%3AstyleS9%3ACELESTIAL%7D#maker">Открыть в конструкторе</a> <a class="btn line small" href="#card" data-card="g:4">Сделать карточку-картинку</a></p>
     </article>
@@ -382,6 +391,7 @@
       <p class="gal-by">Автор: Fantasy Glass UI · Небо</p>
       <p class="gal-note">Закатный красный с низким оранжевым солнцем.</p>
       <p class="gal-check">Текст на панели: 17.1:1 · Кайма на фоне панели: 3.0:1</p>
+      <p class="cv"><span class="cv-n" aria-label="«Палец вверх» на GitHub: 0">0</span> <a class="btn line small" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%3A+ember-sky&amp;body=A+vote+for+the+theme+%22Ember+Sky%22+in+the+players%27+theme+gallery+%28https%3A%2F%2Ffantasyglassui.com%2Fgallery%2F%29.%0A%0AGive+this+issue+a+thumbs-up+to+vote+for+it%3B+say+below+what+you+like+about+it." rel="noopener">Голосовать на GitHub</a></p>
       <label class="gal-code"><span class="sr">Код темы</span><input type="text" readonly value="SUIT1!{S6:accent{N1;N1;N2;N0.6039;N3;N0.3608;}S4:nameS9:Ember SkyS5:panel{N1;N0.0863;N2;N0.0471;N3;N0.0706;}S3:rim{N1;N0.549;N2;N0.302;N3;N0.302;}S5:styleS9:CELESTIAL}" id="gal-code-5"></label>
       <p class="gal-do"><button type="button" class="btn small" data-copy="gal-code-5">Скопировать код</button> <a class="btn line small" href="/ru/themes/?code=SUIT1%21%7BS6%3Aaccent%7BN1%3BN1%3BN2%3BN0.6039%3BN3%3BN0.3608%3B%7DS4%3AnameS9%3AEmber%20SkyS5%3Apanel%7BN1%3BN0.0863%3BN2%3BN0.0471%3BN3%3BN0.0706%3B%7DS3%3Arim%7BN1%3BN0.549%3BN2%3BN0.302%3BN3%3BN0.302%3B%7DS5%3AstyleS9%3ACELESTIAL%7D#maker">Открыть в конструкторе</a> <a class="btn line small" href="#card" data-card="g:5">Сделать карточку-картинку</a></p>
     </article>
@@ -458,8 +468,9 @@
     <p>Создай тему в <a href="/ru/themes/#maker">конструкторе тем</a> или в игре, скопируй её код и пришли нам с названием темы и именем, которое нужно показать.</p>
     <p><a class="btn" href="https://discord.gg/qeSMwQWyPR">Опубликовать в Discord</a> <a class="btn line" href="https://github.com/fantasyglassui/FantasyGlassUI/issues/new?title=Theme%20for%20the%20gallery">Или создать issue на GitHub</a></p>
     <p class="gal-fine">Мы смотрим каждую тему перед публикацией: текст должен читаться, а название — подходить всем.</p>
-    <h3>Почему здесь нет голосования?</h3>
-    <p>Для подсчёта голосов нужен сервер, а этот сайт — простые страницы без него, поэтому голосования здесь нет. Лучше расскажи, какие темы тебе нравятся, в <b>#themes</b> в Discord: тема месяца и следующие темы галереи выбираются из того, чем там делятся игроки.</p>
+    <h3>Как работает голосование</h3>
+    <p>У сайта нет сервера, поэтому голос — это «палец вверх» в issue темы на GitHub: «Голосовать на GitHub» открывает его (или новое, с уже заполненным названием), и там вы нажимаете «палец вверх». Темы с наибольшим числом голосов идут первыми. Подсчёт делается при сборке сайта, поэтому новый голос появится после следующего обновления. Нет аккаунта GitHub? Напишите, какие темы вам нравятся, в <b>#themes</b> в Discord: тема месяца выбирается с учётом и того, и другого.</p>
+    <p class="faint">Голоса подсчитаны 2026-12-11.</p>
     <p><a class="btn line" href="https://discord.gg/qeSMwQWyPR">Обсудить темы в Discord</a></p>
   </section>
 </div>
@@ -486,6 +497,7 @@
         <li><a href="/ru/settings-builder/">Конструктор настроек</a></li>
         <li><a href="/ru/plugin-api/">API плагинов</a></li>
         <li><a href="/ru/guides-gallery/">Галерея гайдов</a></li>
+        <li><a href="/ru/search/">Поиск</a></li>
         <li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
         <li><a href="https://aetherguide.fantasyglassui.com">AetherGuide</a></li>
         <li><a href="https://warcrest-addon.com">Warcrest</a></li>
@@ -493,14 +505,14 @@
     </div>
     <div class="foot-row">
       <span>Связь: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
-      <p class="status"><span>Версия <b>15.0.0</b></span><span class="sep" aria-hidden="true">·</span><span>Обновлено <time datetime="2026-12-09">2026-12-09</time></span><span class="sep" aria-hidden="true">·</span><span>Проверено на WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Исходный код</a></span></p>
+      <p class="status"><span>Версия <b>15.5.0</b></span><span class="sep" aria-hidden="true">·</span><span>Обновлено <time datetime="2026-12-09">2026-12-09</time></span><span class="sep" aria-hidden="true">·</span><span>Проверено на WoW: Forever <b>1.60.1 (70938)</b></span><span class="sep" aria-hidden="true">·</span><span><a href="https://github.com/fantasyglassui/FantasyGlassUI">Исходный код</a></span></p>
     </div>
     <nav class="foot-row foot-langs" aria-label="Язык"><ul><li><a href="/gallery/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/gallery/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/gallery/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/gallery/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/gallery/" hreflang="ru" lang="ru" data-code="ru" aria-current="true">Русский</a></li><li><a href="/pt/gallery/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/gallery/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/gallery/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/gallery/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></nav>
     <p class="trnote">Эта страница переведена без проверки носителем языка. Исправления приветствуются.</p>
   </div>
 </footer>
 <script src="/assets/site.js?v=5902873085" defer></script>
-<script src="/assets/data.js?v=7c21b8829d" defer></script>
+<script src="/assets/data.js?v=abf9cefd2f" defer></script>
 <script src="/assets/gallery.js?v=280c70cd19" defer></script>
 </body>
 </html>

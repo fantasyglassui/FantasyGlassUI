@@ -80,3 +80,35 @@
   var m = /^#compare=([\w.-]+)\.\.([\w.-]+)$/.exec(location.hash);
   if (m) FG.ready(function () { run(m[1], m[2], true); form.scrollIntoView(); });
 })();
+
+// (15.5, idea 192) The changes to one switch: /changelog/#feature=<key> (the Features page's "Changed in" links) shows
+// only the lines that name it, with a link back to the switch on the Features page.
+(function () {
+  "use strict";
+  var FG = window.FG, box = document.getElementById("feat-only");
+  if (!box) return;
+  function run() {
+    var m = /^#feature=([A-Za-z0-9_]+)$/.exec(location.hash), secs = [].slice.call(document.querySelectorAll(".ver"));
+    if (!m) { if (!box.hidden) { box.hidden = true; secs.forEach(function (s) { s.classList.remove("fo-out"); s.querySelectorAll(".fo-out").forEach(function (e) { e.classList.remove("fo-out"); }); }); } return; }
+    var key = m[1], sel = 'a.to[href$="#k-' + key + '"]', label = "", n = 0;
+    secs.forEach(function (s) {
+      var box2 = s.querySelector("div"), any = false;
+      if (!box2) return;
+      [].forEach.call(box2.querySelectorAll(":scope > ul > li, :scope > p, :scope > h3, :scope > ul"), function (e) {
+        var hit = e.tagName !== "H3" && e.tagName !== "UL" && !!e.querySelector(sel);
+        if (hit) { any = true; if (!label) label = e.querySelector(sel).textContent; }
+        if (e.tagName === "UL") return;
+        e.classList.toggle("fo-out", !hit);
+      });
+      [].forEach.call(box2.querySelectorAll(":scope > ul"), function (u) { u.classList.toggle("fo-out", !u.querySelector(":scope > li:not(.fo-out)")); });
+      s.classList.toggle("fo-out", !any); if (any) n++;
+    });
+    var see = FG.url("features/") + "#k-" + key;
+    box.innerHTML = FG.esc(FG.F(box.getAttribute("data-fmt"), label || key, n)) + ' <a href="' + see + '">' + FG.esc(box.getAttribute("data-see")) +
+      '</a> <button type="button" class="btn line small" id="feat-all">' + FG.esc(box.getAttribute("data-all")) + "</button>";
+    box.hidden = false;
+    document.getElementById("feat-all").addEventListener("click", function () { try { history.replaceState(null, "", location.pathname); } catch (e) {} run(); });
+  }
+  addEventListener("hashchange", run);
+  if (/^#feature=/.test(location.hash)) FG.ready(function () { run(); box.scrollIntoView(); });
+})();

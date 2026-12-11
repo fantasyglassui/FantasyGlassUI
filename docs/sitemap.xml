@@ -2700,6 +2700,114 @@
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://fantasyglassui.com/zh/guides-gallery/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://fantasyglassui.com/guides-gallery/"/>
   </url>
+  <url><loc>https://fantasyglassui.com/search/</loc><changefreq>weekly</changefreq><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fantasyglassui.com/search/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fantasyglassui.com/de/search/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fantasyglassui.com/fr/search/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fantasyglassui.com/es/search/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fantasyglassui.com/ru/search/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://fantasyglassui.com/pt/search/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://fantasyglassui.com/it/search/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://fantasyglassui.com/ko/search/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://fantasyglassui.com/zh/search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fantasyglassui.com/search/"/>
+  </url>
+  <url><loc>https://fantasyglassui.com/de/search/</loc><changefreq>weekly</changefreq><priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fantasyglassui.com/search/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fantasyglassui.com/de/search/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fantasyglassui.com/fr/search/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fantasyglassui.com/es/search/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fantasyglassui.com/ru/search/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://fantasyglassui.com/pt/search/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://fantasyglassui.com/it/search/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://fantasyglassui.com/ko/search/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://fantasyglassui.com/zh/search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fantasyglassui.com/search/"/>
+  </url>
+  <url><loc>https://fantasyglassui.com/fr/search/</loc><changefreq>weekly</changefreq><priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fantasyglassui.com/search/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fantasyglassui.com/de/search/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fantasyglassui.com/fr/search/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fantasyglassui.com/es/search/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fantasyglassui.com/ru/search/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://fantasyglassui.com/pt/search/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://fantasyglassui.com/it/search/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://fantasyglassui.com/ko/search/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://fantasyglassui.com/zh/search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fantasyglassui.com/search/"/>
+  </url>
+  <url><loc>https://fantasyglassui.com/es/search/</loc><changefreq>weekly</changefreq><priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fantasyglassui.com/search/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fantasyglassui.com/de/search/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fantasyglassui.com/fr/search/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fantasyglassui.com/es/search/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fantasyglassui.com/ru/search/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://fantasyglassui.com/pt/search/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://fantasyglassui.com/it/search/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://fantasyglassui.com/ko/search/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://fantasyglassui.com/zh/search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fantasyglassui.com/search/"/>
+  </url>
+  <url><loc>https://fantasyglassui.com/ru/search/</loc><changefreq>weekly</changefreq><priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fantasyglassui.com/search/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fantasyglassui.com/de/search/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fantasyglassui.com/fr/search/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fantasyglassui.com/es/search/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fantasyglassui.com/ru/search/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://fantasyglassui.com/pt/search/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://fantasyglassui.com/it/search/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://fantasyglassui.com/ko/search/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://fantasyglassui.com/zh/search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fantasyglassui.com/search/"/>
+  </url>
+  <url><loc>https://fantasyglassui.com/pt/search/</loc><changefreq>weekly</changefreq><priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fantasyglassui.com/search/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fantasyglassui.com/de/search/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fantasyglassui.com/fr/search/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fantasyglassui.com/es/search/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fantasyglassui.com/ru/search/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://fantasyglassui.com/pt/search/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://fantasyglassui.com/it/search/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://fantasyglassui.com/ko/search/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://fantasyglassui.com/zh/search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fantasyglassui.com/search/"/>
+  </url>
+  <url><loc>https://fantasyglassui.com/it/search/</loc><changefreq>weekly</changefreq><priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fantasyglassui.com/search/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fantasyglassui.com/de/search/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fantasyglassui.com/fr/search/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fantasyglassui.com/es/search/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fantasyglassui.com/ru/search/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://fantasyglassui.com/pt/search/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://fantasyglassui.com/it/search/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://fantasyglassui.com/ko/search/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://fantasyglassui.com/zh/search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fantasyglassui.com/search/"/>
+  </url>
+  <url><loc>https://fantasyglassui.com/ko/search/</loc><changefreq>weekly</changefreq><priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fantasyglassui.com/search/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fantasyglassui.com/de/search/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fantasyglassui.com/fr/search/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fantasyglassui.com/es/search/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fantasyglassui.com/ru/search/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://fantasyglassui.com/pt/search/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://fantasyglassui.com/it/search/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://fantasyglassui.com/ko/search/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://fantasyglassui.com/zh/search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fantasyglassui.com/search/"/>
+  </url>
+  <url><loc>https://fantasyglassui.com/zh/search/</loc><changefreq>weekly</changefreq><priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fantasyglassui.com/search/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fantasyglassui.com/de/search/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fantasyglassui.com/fr/search/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fantasyglassui.com/es/search/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fantasyglassui.com/ru/search/"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://fantasyglassui.com/pt/search/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://fantasyglassui.com/it/search/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://fantasyglassui.com/ko/search/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://fantasyglassui.com/zh/search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fantasyglassui.com/search/"/>
+  </url>
   <url><loc>https://fantasyglassui.com/themes/glass-smoke/</loc><changefreq>weekly</changefreq><priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://fantasyglassui.com/themes/glass-smoke/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://fantasyglassui.com/de/themes/glass-smoke/"/>
