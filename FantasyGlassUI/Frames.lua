@@ -161,7 +161,18 @@ ns:NewModule("fallbacks", function()
     -- Whenever the game's buff frames are the ones on screen, they can be moved: each gets a handle in
     -- move mode. They are pinned by the corner the game anchors them with, so as buffs come and go
     -- the row grows and shrinks from the same end it always did.
-    if ns.aurasLocked or not ns.db.auraBars then
+    -- (15.5.1) Not where the buff rows are the game's Edit Mode frames and the auras are hidden from add-ons
+    -- (WoW Forever): anchoring them to our handle left the game's Edit Mode reading a position an add-on
+    -- had set, so its own buff update ran "tainted by FantasyGlassUI" and was refused the hidden auras
+    -- (GetAuraDataByIndex: "Auras cannot be accessed when secret"). There the game's Edit Mode moves them.
+    local editModeAuras = ns.aurasLocked and type(_G.EditModeManagerFrame) == "table"
+        and type(_G.BuffFrame) == "table" and (_G.BuffFrame.systemInfo ~= nil or _G.BuffFrame.system ~= nil or _G.BuffFrame.SetPointBase ~= nil)
+    ns.gameAurasInEditMode = editModeAuras
+    if editModeAuras and type(ns.db.pos) == "table" and (ns.db.pos.gameBuffs or ns.db.pos.gameDebuffs) and not ns.db.buffsToEditModeSaid then
+        ns.db.buffsToEditModeSaid = true                     -- (said once: a place saved by an earlier version is no longer used)
+        ns:After(5, function() ns:Print("Your buffs and debuffs are now moved with the game's Edit Mode (Esc > Edit Mode), not with /fgui move.") end)
+    end
+    if (ns.aurasLocked or not ns.db.auraBars) and not editModeAuras then
         local function Adopt()
             ns:AdoptGameFrame(_G.BuffFrame, "gameBuffs", "Buffs", "The game sets the size of its buff icons (see its Edit Mode).", true)
             ns:AdoptGameFrame(_G.DebuffFrame, "gameDebuffs", "Debuffs", "The game sets the size of its debuff icons (see its Edit Mode).", true)
