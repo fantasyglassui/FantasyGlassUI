@@ -2,6 +2,11 @@
 
 The releases published on CurseForge. Each lists what changed since the release before it.
 
+## 15.5.1
+
+- Buffs and debuffs: no more "Auras cannot be accessed when secret while tainted by 'FantasyGlassUI'" error when Edit Mode updates. On WoW Forever the buff and debuff rows now move with the game's Edit Mode (Esc > Edit Mode) instead of `/fgui move`; if you had moved them before, the add-on tells you once.
+- Action bars: no more "SetCooldown ... Secret values are only allowed during untainted execution" error. The cooldown numbers switch writes the game's own setting only when it is off, instead of at every login.
+
 ## 15.5.0
 
 Another 200 tools, and a polish of what 15.0 added. Everything new starts switched off: `/fgui extras` lists every extra by goal, with a line on when each is worth turning on, and `/fgui extras pick` lets you choose.
