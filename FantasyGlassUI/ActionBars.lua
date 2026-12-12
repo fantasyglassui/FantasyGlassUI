@@ -669,7 +669,14 @@ ns:NewModule("actionBars", function()
 end)
 
 -- Countdown numbers on cooldowns (drawn by the client, so hidden combat values are no problem)
+-- (15.5.1) Written only when it isn't on yet: a setting written by an add-on leaves the game's own record of
+-- it "touched by an add-on" for the rest of the session, and the game's action buttons read that record
+-- while they draw cooldowns (WoW Forever: SetCooldown refused the hidden cooldown times, "tainted").
+-- Once on, it stays on in the game's settings, so later sessions never write it.
 ns:NewModule("cooldownText", function()
+    local ok, now = pcall(GetCVar, "countdownForCooldowns")
+    if ok and (now == "1" or now == 1) then return end
+    if InCombatLockdown and InCombatLockdown() then return end
     pcall(SetCVar, "countdownForCooldowns", "1")
 end)
 
