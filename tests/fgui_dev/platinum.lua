@@ -59,9 +59,12 @@ end)
 test('no catchup burst after long pause',function()
     local n=0;local a=R.every('burst',1,function()n=n+1 end);step(100);eq(n,1);R.tick();eq(n,1);a()
 end)
-test('last subscription unregister failure keeps retryable state',function()
-    local stop=assert(R.subscribe('evt','PLAYER_LOGIN',noop));local orig=driver.UnregisterEvent;driver.UnregisterEvent=function()error('fixture')end
-    assert(not stop());eq(R.lifecycle().subscriptions,1);assert(driver.events.PLAYER_LOGIN);driver.UnregisterEvent=orig;assert(stop());eq(R.lifecycle().subscriptions,0)
+-- (15.6) The callback is revoked at once even when the client refuses to unregister; the event stays registered
+-- as a retryable tombstone that a later cancel removes.
+test('last subscription unregister failure revokes the callback and keeps retryable state',function()
+    local calls=0;local stop=assert(R.subscribe('evt','PLAYER_LOGIN',function()calls=calls+1 end));local orig=driver.UnregisterEvent;driver.UnregisterEvent=function()error('fixture')end
+    assert(not stop());eq(R.lifecycle().subscriptions,0);assert(driver.events.PLAYER_LOGIN);fire('PLAYER_LOGIN');eq(calls,0)
+    driver.UnregisterEvent=orig;assert(stop());assert(not driver.events.PLAYER_LOGIN);eq(R.lifecycle().subscriptions,0);assert(not stop())
 end)
 test('event registration explicit false creates no subscription',function()
     local orig=driver.RegisterEvent;driver.RegisterEvent=function()return false end;assert(not R.subscribe('failed','PLAYER_LOGIN',noop));eq(R.lifecycle().subscriptions,0);driver.RegisterEvent=orig
@@ -73,7 +76,7 @@ ns.nextGathering={};ns.nextEconomy={};loadmod(ns,'NextAPI');local X=ns.api.Exten
 local function failedUnregister()return false end
 test('failed plugin disposal continues other cleanup and retains failed handle',function()
     local p=assert(X.RegisterPlugin('dispose','1'));assert(p.Subscribe('event','PLAYER_LOGIN',noop));assert(p.Every('timer',1,noop));local orig=driver.UnregisterEvent;driver.UnregisterEvent=failedUnregister
-    assert(not p.Dispose());eq(R.lifecycle().jobs,0);eq(R.lifecycle().subscriptions,1);assert(not X.RegisterPlugin('dispose','1'));driver.UnregisterEvent=orig;assert(p.Dispose());eq(#X.ListPlugins(),0)
+    assert(not p.Dispose());eq(R.lifecycle().jobs,0);eq(R.lifecycle().subscriptions,0);assert(driver.events.PLAYER_LOGIN);assert(not X.RegisterPlugin('dispose','1'));driver.UnregisterEvent=orig;assert(p.Dispose());eq(#X.ListPlugins(),0)
 end)
 test('partially disposed plugin cannot execute lingering callback',function()
     local p=assert(X.RegisterPlugin('inert','1'));local n=0;assert(p.Subscribe('event','PLAYER_LOGIN',function()n=n+1 end));fire('PLAYER_LOGIN');eq(n,1)

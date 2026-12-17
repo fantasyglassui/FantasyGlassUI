@@ -42,7 +42,9 @@ def lua_placements():
     lua = shutil.which('lua5.1') or shutil.which('lua')
     src = open(SKIN, encoding='utf-8').read()
     a, b = src.index('ns.STARCUT_CUTS = '), src.index('local function FramePixel(frame)')
-    prog = 'local ns = {}\n' + src[a:b] + '''
+    # (15.6) StarcutCutLook first asks the design table of Signature designs (SC_DESIGN, above this excerpt); with none
+    # given it keeps the family's own cut, which is what is measured here.
+    prog = 'local ns = {}\nlocal SC_DESIGN = {}\n' + src[a:b] + '''
 print("OUT", CUT_OUT, CUT_INSET)
 for _, h in ipairs({ %s }) do
   for _, s in ipairs({ %s }) do

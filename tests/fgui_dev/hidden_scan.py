@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-FOLDERS = ('FantasyGlassUI', 'FantasyGlassUI_Options', 'FantasyGlassUI_Planner', 'FantasyGlassUI_Gold')
+FOLDERS = ('FantasyGlassUI', 'FantasyGlassUI_Options', 'FantasyGlassUI_Planner', 'FantasyGlassUI_Gold', 'FantasyGlassUI_Analytics', 'FantasyGlassUI_Workbench')
 GETTERS = ('GetStatusBarColor', 'GetVertexColor', 'GetTextColor', 'GetDrawLayer', 'GetName', 'GetWidth', 'GetHeight', 'GetSize', 'GetPoint')
 G = '|'.join(GETTERS)
 PASS = '-- (plain:'

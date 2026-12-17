@@ -191,7 +191,8 @@ opt_toc = [l.strip() for l in open(OPT + 'FantasyGlassUI_Options.toc') if l.stri
 srcs = {}
 for f in toc: srcs[f] = instrument(open(f).read(), f)
 for f in opt_toc: srcs['options/' + f] = instrument(open(OPT + f).read(), f)
-FOLDERS = [('planner/', '../FantasyGlassUI_Planner/', 'FantasyGlassUI_Planner'), ('gold/', '../FantasyGlassUI_Gold/', 'FantasyGlassUI_Gold')]
+FOLDERS = [('planner/', '../FantasyGlassUI_Planner/', 'FantasyGlassUI_Planner'), ('gold/', '../FantasyGlassUI_Gold/', 'FantasyGlassUI_Gold'),
+           ('analytics/', '../FantasyGlassUI_Analytics/', 'FantasyGlassUI_Analytics'), ('workbench/', '../FantasyGlassUI_Workbench/', 'FantasyGlassUI_Workbench')]   # (15.6: the last two load at startup, as the harness does)
 folder_toc = {name: [l.strip() for l in open(d + name + '.toc') if l.strip().endswith('.lua')] for _, d, name in FOLDERS}
 for pre, d, name in FOLDERS:
     for f in folder_toc[name]: srcs[pre + f] = instrument(open(d + f).read(), f)

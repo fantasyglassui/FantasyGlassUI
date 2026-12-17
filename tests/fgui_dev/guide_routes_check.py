@@ -8,6 +8,7 @@ import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ADDON = os.path.join(ROOT, 'FantasyGlassUI')
+GUIDES = os.path.join(ROOT, 'FantasyGlassUI_Planner')     # (15.6: the guides moved into the Planner pack)
 KINDS = {'accept', 'turnin', 'do', 'goto', 'note', 'level', 'hearth', 'fly', 'learnflight', 'sail', 'bind', 'train',
          'vendor', 'mail', 'explore', 'gather', 'group', 'dungeon'}
 CLASSES = ['WARRIOR', 'PALADIN', 'HUNTER', 'ROGUE', 'PRIEST', 'SHAMAN', 'MAGE', 'WARLOCK', 'DRUID']
@@ -97,7 +98,7 @@ def check(verbose=False):
     errors, warnings = [], []
     parsed = {}
     for faction, f in FACTIONS.items():
-        gs = guides(os.path.join(ADDON, f['file']))
+        gs = guides(os.path.join(GUIDES, f['file']))
         for name in list(f['starts'].values()) + [f['all']]:
             if name not in gs:
                 errors.append('%s: guide %r is missing' % (f['file'], name))

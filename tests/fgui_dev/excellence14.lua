@@ -80,8 +80,20 @@ test('invalid append does not create a storage root',function()ns.root.integrati
 test('schema health rejects invalid preferences and archive rows',function()
  assert(D.validateSection('preferences',{characters=30,guideVersions=5,trackCharacters=false}));assert(not D.validateSection('preferences',{characters=61}));assert(not D.validateSection('preferences',{trackCharacters='yes'}));assert(not D.validateSection('weekly',{A={[1]={samples=1}}}));assert(D.validateSection('weekly',{A={[1]={samples=1,metrics={}}}}))
 end)
-test('restore refuses malformed destination even with valid backup',function()
- ns.root.integration=nil;assert(D.append('characters','Fixture',{day=1},true));assert(D.backup('characters'));local a=D.get('characters','Fixture');a[3]={day=3};assert(not D.restore('characters','CONFIRM'));assert(a[3].day==3);assert(D.report()[1].healthy==false)
+-- (15.6) A malformed live section is no longer a dead end: a verified backup restores it, and the exact damaged
+-- contents are kept in a recovery quarantine (one slot per section) instead of being overwritten or used as the undo backup.
+test('restore of malformed destination needs a verified backup and keeps the damaged data in quarantine',function()
+ ns.root.integration=nil;assert(D.append('characters','Fixture',{day=1},true));assert(D.backup('characters'));local a=D.get('characters','Fixture');a[3]={day=3};assert(D.report()[1].healthy==false)
+ local root=ns.root.integration;local checks=root.backupChecksums;root.backupChecksums=nil
+ assert(not D.restore('characters','CONFIRM'));assert(a[3].day==3 and D.get('characters','Fixture')==a)
+ root.backupChecksums=checks;root.recoveryQuarantine={characters={data={},digest='occupied'}}
+ assert(not D.restore('characters','CONFIRM'));assert(a[3].day==3 and D.get('characters','Fixture')==a)
+ root.recoveryQuarantine=nil
+ assert(D.restore('characters','CONFIRM'));assert(D.report()[1].healthy==true)
+ local now=D.get('characters','Fixture');assert(now~=a and now[1].day==1 and now[3]==nil)
+ local q=root.recoveryQuarantine.characters;assert(q.data.Fixture[3].day==3 and q.data.Fixture[1].day==1 and q.digest==D.digest(q.data))
+ assert(root.backups.characters.Fixture[1].day==1 and root.backups.characters.Fixture[3]==nil)
+ assert(D.restore('characters','CONFIRM'));assert(root.recoveryQuarantine.characters==q)
 end)
 test('compaction refuses nonnumeric metric rather than silently dropping it',function()
  ns.root.integration=nil;assert(D.append('characters','Fixture',{day=1,at=10,gold='bad'},true));assert(D.append('characters','Fixture',{day=2,at=20,gold=1},true));assert(not D.compactPreview('Fixture',1));assert(D.get('characters','Fixture')[1].gold=='bad')

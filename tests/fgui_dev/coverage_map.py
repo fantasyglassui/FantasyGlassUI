@@ -17,7 +17,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-FOLDERS = ('FantasyGlassUI', 'FantasyGlassUI_Options', 'FantasyGlassUI_Planner', 'FantasyGlassUI_Gold')
+FOLDERS = ('FantasyGlassUI', 'FantasyGlassUI_Options', 'FantasyGlassUI_Planner', 'FantasyGlassUI_Gold', 'FantasyGlassUI_Analytics', 'FantasyGlassUI_Workbench')
 DATA = {'GuidesAlliance.lua', 'GuidesHorde.lua', 'ThemeNotesData.lua', 'HealthNeeds.lua'}   # (tables, not code)
 DEFINE = re.compile(r'^\s*(?:local\s+)?function\s+ns[.:]([A-Za-z_]\w*)\s*\(|^\s*ns\.([A-Za-z_]\w*)\s*=\s*function\b', re.M)
 WORD = re.compile(r'[A-Za-z_]\w*')

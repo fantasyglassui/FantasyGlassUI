@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-FOLDERS = ('FantasyGlassUI', 'FantasyGlassUI_Options', 'FantasyGlassUI_Locales', 'FantasyGlassUI_Planner', 'FantasyGlassUI_Gold')
+FOLDERS = ('FantasyGlassUI', 'FantasyGlassUI_Options', 'FantasyGlassUI_Locales', 'FantasyGlassUI_Planner', 'FantasyGlassUI_Gold', 'FantasyGlassUI_Analytics', 'FantasyGlassUI_Workbench')
 
 
 def validate_manifest(root):
@@ -44,7 +44,7 @@ def validate_manifest(root):
     core = (root / FOLDERS[0] / 'Core.lua').read_text(encoding='utf-8')
     version = re.findall(r'^ns\.version = "([^"\n]+)"\s*$', core, re.M)
     if len(versions) != 1 or len(version) != 1 or version[0] not in versions:
-        raise ValueError('Version mismatch between Core.lua and five TOCs')
+        raise ValueError('Version mismatch between Core.lua and the seven TOCs')
     if not re.fullmatch(r'\d+\.\d+\.\d+(?:-beta\.\d+)?', version[0]):
         raise ValueError('Unsupported release version format')
     main_toc = (root / FOLDERS[0] / (FOLDERS[0] + '.toc')).read_text(encoding='utf-8').splitlines()

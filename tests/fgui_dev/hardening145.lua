@@ -84,7 +84,8 @@ test('invalid auction price rejected',function()assert(not ns.GoldPostPlan({entr
 test('future-listed volume not treated as fresh',function()local p=assert(ns.GoldPostPlan({entry={price=500,day=20261203,listed=2,listedDay=20261204},have=10}));assert(p.listed==nil and p.quantity==10 and p.price==499)end)
 test('valid auction plan respects small market quantity',function()local p=assert(ns.GoldPostPlan({entry={price=500,day=20261203,listed=2,listedDay=20261203},have=10}));assert(p.quantity==2 and p.keep==8 and p.hours==48)end)
 test('negative external price rejected',function()assert(not ns.GoldPostPlan({other={price=-1},have=1}))end)
-module('EconomyLedger',ns)
+-- (15.6) The ledger is in the optional Analytics pack: it runs after the core, finding the core's namespace as the global.
+FantasyGlassUI=ns;assert(loadfile('FantasyGlassUI_Analytics/EconomyLedger.lua'))('FantasyGlassUI_Analytics',{})
 test('ledger refuses malformed existing day and category',function()local d={[20261203]='legacy'};assert(not ns.LedgerAdd(d,20261203,'Loot',10) and d[20261203]=='legacy');d[20261203]={Loot='legacy'};assert(not ns.LedgerAdd(d,20261203,'Loot',10) and d[20261203].Loot=='legacy')end)
 test('ledger records income and spending separately',function()local d={};assert(ns.LedgerAdd(d,20261203,'Loot',100));assert(ns.LedgerAdd(d,20261203,'Loot',-30));local rows,e,s=ns.LedgerTotals(d,20261203,7);assert(rows[1].e==100 and rows[1].s==30)end)
 test('ledger rejects non-finite dates',function()assert(not ns.LedgerAdd({},0/0,'Loot',1) and not ns.LedgerAdd({},math.huge,'Loot',1))end)

@@ -80,6 +80,11 @@ test('whisper history and conversations remain bounded',function()local s={by={}
 loadmod(ns,'PlannerLearn')
 test('planner learning opt-in and validates anonymous keys',function()ns.root={};ns.db={};ns.PlannerLearnNote('quest',10,5);eq(ns.PlannerLearnCount(),0);ns.db.plannerLearnTimes=true;ns.PlannerLearnNote('quest','Player Name',5);ns.PlannerLearnNote('quest',10,0/0);ns.PlannerLearnNote('quest',10,5);eq(ns.PlannerLearnCount(),1)end)
 test('planner learned time list bounded and clearable',function()for i=1,510 do ns.PlannerLearnNote('quest',i,5)end;eq(ns.PlannerLearnCount(),500);ns.PlannerLearnClear();eq(ns.PlannerLearnCount(),0)end)
+-- (15.6) The kill recorder runs only when the Planner pack is installed (AddonLoader's ReforgedRecorderWanted).
+loadmod(ns,'AddonLoader')
+ns.IsSecret=function(_,v)return v==hidden end
+do local before=#frames;C_AddOns={DoesAddOnExist=function(a)return a~='FantasyGlassUI_Planner' end};loadmod(ns,'PlannerKills');C_AddOns=nil
+ test('planner kill recorder registers no events without the Planner pack',function()eq(#frames,before)end) end
 loadmod(ns,'PlannerKills')
 test('planner kill median excludes long break and repeated time',function()local rec={};ns.PlannerCharRecord=function()return rec end;for i=1,11 do ns.PlannerRecordKill({t=i*10})end;eq(rec.killsPerHour,360);ns.PlannerRecordKill({t=1000});ns.PlannerRecordKill({t=1000});eq(#rec.killGaps,10)end)
 test('planner XP ratio shrinks toward baseline',function()local rec={};ns.PlannerCharRecord=function()return rec end;ns.PlannerKillXP=function()return 100 end;ns.PlannerRecordKill({xp=200,level=10,mobLevel=10});eq(ns.PlannerKillRatio(0),1.5);eq(ns.PlannerKillRatio(1),1)end)

@@ -34,11 +34,11 @@ ACCEPTANCE = os.path.join(ROOT, "FantasyGlassUI", "LiveAcceptance15.lua")
 
 
 def checklist_items(path=None):
-    """[(section, [(id, text)])] in the file's order."""
+    """[(section, [(id, text)])] in the file's order. (15.6: ids such as "ref05-01", as well as the older hex ones.)"""
     try: src = open(path or ACCEPTANCE, encoding="utf-8").read()
     except OSError: return []
     out = []
-    for iid, sec, text in re.findall(r'\{ id = "([0-9a-f]{6,16})", section = "((?:[^"\\]|\\.)*)", text = "((?:[^"\\]|\\.)*)" \}', src):
+    for iid, sec, text in re.findall(r'\{ id = "([0-9A-Za-z_-]{2,32})", section = "((?:[^"\\]|\\.)*)", text = "((?:[^"\\]|\\.)*)" \}', src):
         text = text.replace('\\"', '"')
         if not out or out[-1][0] != sec: out.append((sec, []))
         out[-1][1].append((iid, text))

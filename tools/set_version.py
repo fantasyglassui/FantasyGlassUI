@@ -4,7 +4,7 @@
     python3 tools/set_version.py 15.0.0-beta.1    # a beta (raise the number for the next one)
     python3 tools/set_version.py 15.0.0           # the release
 
-It writes the same version into the seven places that carry it: "## Version:" in the five TOCs, `ns.version` in
+It writes the same version into the nine places that carry it: "## Version:" in the seven TOCs, `ns.version` in
 FantasyGlassUI/Core.lua and "Version X" in FantasyGlassUI/README.md. A release must be newer than the version there
 now (a beta of the same version counts as older); --same-ok allows writing it again. Nothing else is changed: the
 notes (RELEASE.md, CHANGELOG.md, What's new) are written by hand, and tools/whats_new_draft.py helps with them.
@@ -16,12 +16,13 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-FOLDERS = ('FantasyGlassUI', 'FantasyGlassUI_Options', 'FantasyGlassUI_Locales', 'FantasyGlassUI_Planner', 'FantasyGlassUI_Gold')
+FOLDERS = ('FantasyGlassUI', 'FantasyGlassUI_Options', 'FantasyGlassUI_Locales', 'FantasyGlassUI_Planner', 'FantasyGlassUI_Gold', 'FantasyGlassUI_Analytics', 'FantasyGlassUI_Workbench')
 FORMAT = re.compile(r'\d+\.\d+\.\d+(?:-beta\.\d+)?')
 # (file, the pattern whose first group is the version, how the line is written)
 PLACES = [(f'{f}/{f}.toc', re.compile(r'^## Version: *(\S+) *$', re.M), '## Version: {v}') for f in FOLDERS] + [
     ('FantasyGlassUI/Core.lua', re.compile(r'^ns\.version = "([^"\n]+)"$', re.M), 'ns.version = "{v}"'),
-    ('FantasyGlassUI/README.md', re.compile(r'^Version (\S+)$', re.M), 'Version {v}'),
+    # (15.6) a build note may follow the number ("Version 15.6.0 — Refinement DEV05 ..."): only the number is rewritten
+    ('FantasyGlassUI/README.md', re.compile(r'^Version (\d\S*)(?= \u2014 |$)', re.M), 'Version {v}'),
 ]
 
 

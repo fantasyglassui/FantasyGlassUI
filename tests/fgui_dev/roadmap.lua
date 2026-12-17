@@ -21,9 +21,15 @@ function ns.GoldItemValue(id) if id==1 then return 100,'auction',3 end end
 function ns.RunLogged() return {{instance='Test',difficulty=1,kills=2,seconds=100}} end
 function ns.RunKills(r) return r.kills end
 function ns.RunLength(r) return r.seconds end
+-- (15.6) RoadmapMarket and FantasyMarketIntelligence are in the optional Workbench pack: like the game, the core's
+-- namespace is already the global FantasyGlassUI when a pack file runs.
+_G.FantasyGlassUI=ns
 local function loadAt(path,name) assert(loadfile(path..'/FantasyGlassUI/'..name..'.lua'))('FantasyGlassUI',ns) end
 for _,n in ipairs({'NextRuntime','NextGathering','NextEconomy','NextAPI'}) do loadAt(base,n) end
-for _,n in ipairs({'RoadmapCore','RoadmapWorld','RoadmapMarket','RoadmapGather','RoadmapCombat','RoadmapPlanner','RoadmapUI'}) do loadAt('.',n) end
+for _,n in ipairs({'RoadmapCore','RoadmapWorld','RoadmapGather','RoadmapCombat','RoadmapPlanner','RoadmapUI'}) do loadAt('.',n) end
+-- The Workbench pack loads after the whole core, with its own folder name and table as `...`.
+local function loadPack(pack,name) assert(loadfile(pack..'/'..name..'.lua'))(pack,{}) end
+loadPack('FantasyGlassUI_Workbench','RoadmapMarket')
 local H=ns.roadmap; local W,M,F,C,P,U=H.world,H.market,H.gather,H.combat,H.planner,H.ui
 local n=0; local function test(name,fn) fn(); n=n+1; print('PASS '..name) end
 local function fire(e,...) for _,f in ipairs(frames) do if f.events[e] then f.scripts.OnEvent(f,e,...) end end end
