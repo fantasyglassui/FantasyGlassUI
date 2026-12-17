@@ -81,7 +81,7 @@ function Q.replacementPreview(id)
     local ok,err=ns.nexusWorkbench.validateRecipe(v.item,v.output,v.inputs);if not ok then return nil,err end
     local proposed={output=v.output,inputs=v.inputs}
     if ns.integrationData.equal(old,proposed) then return nil,'recipe already matches' end
-    local snapshot,err=ns.fantasy15.clean(v);if err then return nil,err end
+    local snapshot,err=ns.fantasy15.clean(v);if err then return nil,err end -- luacheck: ignore 411
     pendingReplacement={take=B.newConfirmation(),context=B.captureOwner(),root=ns.root,owner=t,key=key,old=old,recipe=snapshot,token={}}
     return {old=B.fetch('recipes',key),recipe=v,token=pendingReplacement.token}
 end

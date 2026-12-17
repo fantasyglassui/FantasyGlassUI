@@ -153,7 +153,7 @@ local function openValue(setting,v,commit,say,parse,limit)
     if R.inCombat() then return false end
     local K=R.kit
     if not valueWindow then
-        local ok,err=pcall(function()
+        local ok=pcall(function()
             local f=K.window('NexusDraftValue',440,160,'Edit draft value')
             local label=K.text(f,12);label:SetPoint('TOPLEFT',16,-42)
             local input=K.edit(f,408,26);input:SetPoint('TOPLEFT',16,-66);input:SetMaxLetters(128)

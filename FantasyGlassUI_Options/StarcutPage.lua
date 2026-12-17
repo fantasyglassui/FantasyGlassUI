@@ -246,7 +246,7 @@ ns.FeatureExtras.starcutStudio = function(parent)
         actionRims[i] = Picture(stage,"OVERLAY",SC .. "facet_ring",x,-136,30,30)
     end
     Label(stage, "Minimap", 316, -8, 128, 12, "dim")
-    local map = Square(stage, "map_cut", 319, -31, 104, 104, .15,.19,.23,1)
+    Square(stage, "map_cut", 319, -31, 104, 104, .15,.19,.23,1)
     local mapRim = Picture(stage, "OVERLAY", SC .. "map_cut_ring", 319, -31, 104, 104)
     local mapGems = {}
     for i=1,3 do

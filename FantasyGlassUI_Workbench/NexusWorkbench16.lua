@@ -178,7 +178,7 @@ function N.recipeOptions(item)
     local recipes,err=B.readSection('recipes');if not recipes then return nil,err end;local prior=rawget(recipes,key)
     if not R.readable(prior) or (prior~=nil and (not plain(active) or not D.equal(prior,active) or not H.id(active.output) or not array(active.inputs,32) or #active.inputs==0)) then return nil,'malformed active recipe' end
     if active then for _,r in ipairs(active.inputs) do if not plain(r) or not H.id(r.item) or not H.id(r.qty) then return nil,'malformed active ingredient' end end end
-    local t,err=B.readSection('recipeOptions');if not t then return nil,err end;local raw=rawget(t,key)
+    local t,err=B.readSection('recipeOptions');if not t then return nil,err end;local raw=rawget(t,key) -- luacheck: ignore 411
     local options=fetch('recipeOptions',key)
     if not R.readable(raw) or (raw~=nil and (not plain(options) or not D.equal(raw,options))) then return nil,'invalid saved alternatives' end
     options=options or {};if H.count(options)>8 then return nil,'too many alternatives' end
@@ -665,7 +665,7 @@ end
 -- Library transactions never mutate copied panels already used in layouts.
 function N.changeLibrary(kind,key,value,expected,confirm)
     if R.inCombat() or confirm~='CONFIRM' or not id(key) or (kind~='components' and kind~='themeVersions') then return nil,'invalid library transaction' end
-    local old,err=B.checkedRecord(kind,key);local t=section(kind,false)
+    local old,err=B.checkedRecord(kind,key);local t=section(kind,false) -- luacheck: ignore 211
     if err or not D.equal(old,expected) then return nil,'library record changed or malformed' end
     if value==nil then return B.remove(kind,key,expected) end
     if kind=='components' then local checked=N.layoutCheck({value},1920,1080);if not checked then return nil,'invalid component' end;return store(kind,key,checked.panels[1],48) end
@@ -1036,7 +1036,7 @@ end
 local marketMonitor
 function N.stopMarketMonitor()
     local m=marketMonitor;if not m then return false end
-    local ok,removed=pcall(m.cancel);if not ok then return nil,'monitor cleanup failed' end
+    local ok=pcall(m.cancel);if not ok then return nil,'monitor cleanup failed' end
     marketMonitor=nil;return true
 end
 local function monitorScan(m)
@@ -1523,7 +1523,7 @@ end
 function N.playAnimation(key)
     local first,e=N.animationSample(key,0);if not first then return nil,e end
     local ok,why=N.visualAnimation(key,0);if not ok then return nil,why end;if first.still then return true end
-    local frames,e=validatedAnimation(key);if not frames then return nil,e end;local duration=frames[#frames].at;local elapsed=0
+    local frames,e=validatedAnimation(key);if not frames then return nil,e end;local duration=frames[#frames].at;local elapsed=0 -- luacheck: ignore 411
     canvas:SetScript('OnUpdate',function(self,dt)
         if R.inCombat() or not R.frameWritable(self) or not number(dt,0,10) then if R.frameWritable(self,true) then self:SetScript('OnUpdate',nil) end;return end
         elapsed=math.min(duration,elapsed+dt);local v=sampleFrames(frames,elapsed)
@@ -1543,7 +1543,7 @@ local centerGroups={
     {'Notifications','access inbox','inbox unread','notes'},
 }
 local centerLabels={
-    routes='Saved routes',traveldesk='Travel observations',['scenario capturepoint']='Capture route position',['scenario encounternote']='Save encounter note',['scenario readnotes']='Read encounter notes',['scenario goalprogress']='Record training progress',['scenario goalreview']='Review training progress',['scenario manualprice']='Record manual market price',['scenario marketreview']='Review manual market history',['scenario layoutpreview']='Layout preview',['scenario mappreview']='Geographic preview',['scenario animationpreview']='Animation preview', 
+    routes='Saved routes',traveldesk='Travel observations',['scenario capturepoint']='Capture route position',['scenario encounternote']='Save encounter note',['scenario readnotes']='Read encounter notes',['scenario goalprogress']='Record training progress',['scenario goalreview']='Review training progress',['scenario manualprice']='Record manual market price',['scenario marketreview']='Review manual market history',['scenario layoutpreview']='Layout preview',['scenario mappreview']='Geographic preview',['scenario animationpreview']='Animation preview',
     ['scenario sessions']='Session planning', ['scenario observedsessions']='Observed session planning', ['scenario investment']='Investment forecast', ['scenario optimizedinvestment']='Optimized investment forecast', reportdesk='Economy reports',sourcingdesk='Material sourcing scenario',craftdesk='Crafting scenario',supplydesk='Supply and market planner',recipescan='Discover profession recipes',recipeoptions='Compare saved recipe alternatives',
     ['layout list']='Saved layouts',
     ['drafts']='Settings drafts',

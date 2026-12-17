@@ -3,7 +3,7 @@ local ns = _G.FantasyGlassUI
 if type(ns) ~= "table" then return end
 local R,H,B=ns.nextRuntime,ns.roadmap,ns.nexusStorage
 local Q={};ns.nexusCombat=Q
-local D=ns.integrationData
+-- (D, ns.integrationData, is read where needed)
 local n,plain,array=B.number,B.plain,B.array
 local function valid(r)
  return plain(r) and H.id(r.id) and n(r.difficulty,0,1000) and r.difficulty%1==0 and n(r.seconds,.001,86400) and R.readable(r.success) and type(r.success)=='boolean' and n(r.dropped,0,1e9) and n(r.observations,0,1e9) and array(r.timeline,600)

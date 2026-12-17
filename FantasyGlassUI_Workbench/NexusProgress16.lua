@@ -90,7 +90,7 @@ function Q.previewObjectiveEdit(N,graph,node,deps,quest,remove)
         nextBindings[node]=quest or nil
     end
     local plan,err=N.objectivePlan(nextNodes);if not plan then return nil,err end
-    local commit,e=B.prepareCompound({{name='objectiveGraphs',key=graph,value=nextNodes,cap=12},{name='objectiveQuests',key=graph,value=nextBindings,cap=12}})
+    local commit,e=B.prepareCompound({{name='objectiveGraphs',key=graph,value=nextNodes,cap=12},{name='objectiveQuests',key=graph,value=nextBindings,cap=12}}) -- luacheck: ignore 411
     if not commit then return nil,e end
     objectivePending={commit=commit,token={}}
     return {token=objectivePending.token,node=node,remove=remove==true,requires=D.copy(nextNodes[node] or {}),quest=nextBindings[node]}
@@ -110,7 +110,7 @@ function Q.previewGraphRemoval(N,graph)
     if not owner or not graphs or not N.objectivePlan(nodes) then return nil,'unknown graph' end
     local bound,e=bindings(graph);if not bound then return nil,e end
     for k in pairs(bound) do if not nodes[k] then return nil,'orphan quest binding' end end
-    local commit,e=B.prepareCompound({{name='objectiveGraphs',key=graph,cap=12},{name='objectiveQuests',key=graph,cap=12}})
+    local commit,e=B.prepareCompound({{name='objectiveGraphs',key=graph,cap=12},{name='objectiveQuests',key=graph,cap=12}}) -- luacheck: ignore 411
     if not commit then return nil,e end
     objectivePending={commit=commit,token={}}
     return {token=objectivePending.token,count=H.count(nodes),bindings=H.count(bound)}

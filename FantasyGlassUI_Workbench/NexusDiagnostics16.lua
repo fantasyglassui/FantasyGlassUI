@@ -97,7 +97,7 @@ function Q.moduleCommit(token,confirm)
     if p.action=='enable' then
         -- Use the existing scheduler; do not create a separate monitoring timer.
         local clock,err=R.ask(H.start);if clock~=true then return nil,err or 'roadmap clock unavailable' end
-        local ok,err=H.enable(p.key);if not ok then result.complete=false;result.error=err or 'activation failed' end
+        local ok,err=H.enable(p.key);if not ok then result.complete=false;result.error=err or 'activation failed' end -- luacheck: ignore 411
         local after=moduleSnapshot();if not after then return nil,'module state unavailable after activation' end
         for _,k in ipairs(p.order) do if after[k] and after[k].state=='on' then result.changed[#result.changed+1]=k end end
     else

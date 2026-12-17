@@ -1255,7 +1255,7 @@ function O.BuildHome(page)
     plabel:SetText(ns:Tr("Presets"))
     ns:Paint(plabel, "SetTextColor", "dim")
     -- the quick switches: a card each (title, one line on what it does, the switch)
-    y = y - 28
+    -- (15.6: the quick switches place themselves)
     page.quick, page.quickCards = {}, {}
     local n = 0
     for _, key in ipairs(ns.homeQuick) do
