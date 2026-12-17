@@ -1447,7 +1447,9 @@ try("Warnings", function()
     if ns.featureDesc.lowWarning then error("its description is still there") end
     -- every switch that needs another names one that exists and starts on
     for child, parent in pairs(ns.featureNeeds or {}) do
-        if ns.defaults[child] == nil or ns.defaults[parent] ~= true then error("needs: " .. child .. " -> " .. parent) end
+        -- (15.6: the optional packs' parts start off (fight history, quest guides): a child of a switch that starts off
+        -- must start off too, so no switch starts on under one that is off)
+        if ns.defaults[child] == nil or type(ns.defaults[parent]) ~= "boolean" or (ns.defaults[parent] == false and ns.defaults[child] ~= false) then error("needs: " .. child .. " -> " .. parent) end
     end
     if not ns.featureNeeds or ns.featureNeeds.tipHealth ~= "playerTips" then error("the switch dependencies are missing") end
     local aggro = false
@@ -5426,35 +5428,45 @@ end)
 try("Options folder missing or switched off", function()
     local said = {}
     local realPrint, realLoad, realEnable = ns.PrintRaw, rawget(env.C_AddOns, "LoadAddOn"), rawget(env.C_AddOns, "EnableAddOn")
-    ns.PrintRaw = function(_, m) said[#said + 1] = tostring(m) end
-    ns.optionsLoaded, ns.optionsWarned = nil, nil
-    -- the folder is not there: nothing opens, nothing errors, and the player is told what to do, once
-    optionsPresent = false
-    for name, stub in pairs(ns.optionsStubs) do
-        local ok, result = pcall(stub, ns)
-        if not ok then error("ns:" .. name .. " raised with the options folder missing: " .. tostring(result)) end
-        if result ~= nil then error("ns:" .. name .. " should do nothing without its folder") end
-    end
-    if #said ~= 1 then error("the missing folder should be explained once, not " .. #said .. " times") end
-    if not said[1]:find("FantasyGlassUI_Options", 1, true) or not said[1]:find("MISSING", 1, true) then error("the message should name the folder and the reason: " .. said[1]) end
-    if ns:LoadOptions() then error("loading should report failure") end
-    -- switched off in the add-on list: it is switched on and loaded
-    local enabled = false
-    rawset(env.C_AddOns, "EnableAddOn", function(name) if name == "FantasyGlassUI_Options" then enabled = true end end)
-    rawset(env.C_AddOns, "LoadAddOn", function()
-        if not enabled then return false, "DISABLED" end
-        ns.optionsLoaded = true
-        return true
+    -- (15.6) everything below runs in a pcall and is put back after it, also when a check fails: a stand-in left
+    -- behind (LoadAddOn answering DISABLED, the chat captured) would fail every later test that loads a folder or prints
+    local ok, err = pcall(function()
+        ns.PrintRaw = function(_, m) said[#said + 1] = tostring(m) end
+        ns.optionsLoaded, ns.optionsWarned = nil, nil
+        -- the folder is not there: nothing opens, nothing errors, and the player is told what to do, once
+        optionsPresent = false
+        for name, stub in pairs(ns.optionsStubs) do
+            local okS, result = pcall(stub, ns)
+            if not okS then error("ns:" .. name .. " raised with the options folder missing: " .. tostring(result)) end
+            if result ~= nil then error("ns:" .. name .. " should do nothing without its folder") end
+        end
+        if #said ~= 1 then error("the missing folder should be explained once, not " .. #said .. " times") end
+        if not said[1]:find("FantasyGlassUI_Options", 1, true) or not said[1]:find("MISSING", 1, true) then error("the message should name the folder and the reason: " .. said[1]) end
+        if ns:LoadOptions() then error("loading should report failure") end
+        -- (15.6) switched off in the add-on list: never switched on for the player (ns:TryLoadAddon); the load fails and says why
+        local enabled = false
+        rawset(env.C_AddOns, "EnableAddOn", function(name) if name == "FantasyGlassUI_Options" then enabled = true end end)
+        rawset(env.C_AddOns, "LoadAddOn", function()
+            if not enabled then return false, "DISABLED" end
+            ns.optionsLoaded = true
+            return true
+        end)
+        ns.optionsWarned = nil
+        local before = #said
+        if ns:LoadOptions() or enabled then error("a switched-off options folder stays off: not switched on, not loaded") end
+        if #said ~= before + 1 or not said[#said]:find("DISABLED", 1, true) then error("the switched-off folder is named with its reason: " .. tostring(said[#said])) end
+        -- once loaded, nothing is loaded again
+        enabled = true
+        if not ns:LoadOptions() or not ns.optionsLoaded then error("switched on by the player: it loads") end
+        local calls = 0
+        rawset(env.C_AddOns, "LoadAddOn", function() calls = calls + 1; return true end)
+        ns:LoadOptions(); ns:LoadOptions()
+        if calls ~= 0 then error("the options must only be loaded once") end
     end)
-    if not ns:LoadOptions() or not enabled then error("a switched-off options folder should be switched on and loaded") end
-    -- once loaded, nothing is loaded again
-    local calls = 0
-    rawset(env.C_AddOns, "LoadAddOn", function() calls = calls + 1; return true end)
-    ns:LoadOptions(); ns:LoadOptions()
-    if calls ~= 0 then error("the options must only be loaded once") end
     ns.PrintRaw = realPrint
     rawset(env.C_AddOns, "LoadAddOn", realLoad); rawset(env.C_AddOns, "EnableAddOn", realEnable)
     optionsPresent, ns.optionsLoaded = true, true
+    if not ok then error(err, 0) end
     env.SlashCmdList.FANTASYGLASSUI("memory")
 end)
 try("Info bar clicks", function()
@@ -7431,7 +7443,18 @@ try("13.5.9: lighter every-frame work", function()
         for _ = 1, 12 do ns.PlateSelectionTick() end
     end
 end)
+-- (15.6) The built-in guides moved into the Planner pack (FantasyGlassUI_Planner/Guides*.lua): the tests of what they
+-- hold, before the folder tests load the whole planner, run the two guide files as the game would when the pack loads
+-- (with the pack's own `...`; they reach the add-on through _G.FantasyGlassUI).
+local function LoadShippedGuides()
+    if ns.builtinGuides["Alliance 14-60"] and ns.builtinGuides["Horde 14-60"] then return end
+    for _, f in ipairs({ "planner/GuidesAlliance.lua", "planner/GuidesHorde.lua" }) do
+        local fn = assert(load(sources[f], "@" .. f, "t", env))
+        fn("FantasyGlassUI_Planner", {})
+    end
+end
 try("13.5.8: the Alliance guides ship with the add-on", function()
+    LoadShippedGuides()
     for _, name in ipairs({ "Human 1-14 (Northshire)", "Dwarf and Gnome 1-14 (Coldridge Valley)", "Night Elf 1-14 (Shadowglen)",
                             "Skyborne 1-14 (Zephras Isle)", "Alliance 14-60" }) do
         local g = ns.builtinGuides[name]
@@ -15586,6 +15609,7 @@ try("13.5.18: the minimap's button strip can be asked to lay out (the game's mai
     strip:Layout()
 end)
 try("13.5.16: each class's quest chains in the guides, for that class only", function()
+    LoadShippedGuides()
     local function Count(name, class)
         local n, notes = 0, 0
         for _, st in ipairs(ns.builtinGuides[name].steps) do
@@ -15627,6 +15651,7 @@ try("13.5.16: each class's quest chains in the guides, for that class only", fun
     end
 end)
 try("13.5.14: the Horde guides ship, each faction's listed for that faction only", function()
+    LoadShippedGuides()
     local HORDE = { "Orc and Troll 1-14 (Valley of Trials)", "Tauren 1-14 (Camp Narache)", "Undead 1-14 (Deathknell)",
                     "Skyborne Horde 1-14 (Zephras Isle)", "Horde 14-60" }
     for _, name in ipairs(HORDE) do
@@ -15657,6 +15682,7 @@ try("13.5.14: the Horde guides ship, each faction's listed for that faction only
     env.UnitFactionGroup = keep
 end)
 try("13.5.12: dungeon quests in Alliance 14-60, each dungeon skippable, all of them behind one switch", function()
+    LoadShippedGuides()
     -- the mark: read, written back first, and not a race
     local st = ns.GuideParseLine("[WARRIOR,DUNGEON1581] accept 166 The Defias Brotherhood | Gryan Stoutmantle @ 1436:56.3,47.6")
     if not st or st.dungeonZone ~= 1581 or not st.dungeonMarked or not (st.only and st.only.WARRIOR) or st.only.DUNGEON1581 then error("the dungeon mark is read") end
