@@ -37,6 +37,10 @@ for _,name in ipairs(files) do
     end
 end
 module('CommandRegistry'); local C=ns.commandRegistry
+-- (15.6) The market and gold-ledger routes need the optional Workbench pack (ns.roadmap.market and
+-- ns.fantasy15.market). The dispatch tests below run as with the pack enabled; the last test removes it.
+local workbench={roadmap={market={}},fantasy15={market={}}}
+ns.roadmap,ns.fantasy15=workbench.roadmap,workbench.fantasy15
 local function run(s) local before=#sent; SlashCmdList.FANTASYGLASSUI(s); return #sent>before and sent[#sent] or nil end
 local n=0; local function test(name,fn) fn(); n=n+1;print('PASS commands: '..name) end
 local function eq(s,want) assert(run(s)==want,s..' -> '..tostring(sent[#sent])..' expected '..tostring(want)) end
@@ -104,4 +108,16 @@ test('all 110 canonical routes have a valid mock-dispatch example and combat gat
  f:close();assert(count==110,tostring(count));print('Canonical dispatch matrix: '..count..' routes, valid arguments and combat gate')
 end)
 
+test('without the optional Workbench the market and ledger routes are not offered or dispatched',function()
+ ns.roadmap,ns.fantasy15=nil,nil
+ local before=#sent
+ assert(not run('market trend 42 7')); assert(not run('market watch 42 10 50')); assert(not run('gold record income 100'))
+ assert(#sent==before)
+ local v=A.Commands.Validate('market trend 42 7'); assert(not (v and v.available))
+ local optional={['market trend']=true,['market chart']=true,['market supply']=true,['market watch']=true,['market unwatch']=true,['gold ledger']=true,['gold record']=true}
+ local core=false; for _,r in ipairs(C.search('')) do assert(not optional[r.path],r.path); core=core or r.path=='market history' end; assert(core)
+ assert(not C.prepare('market trend'))
+ ns.roadmap,ns.fantasy15=workbench.roadmap,workbench.fantasy15
+ eq('market trend 42 7','fg14:trend 42 7')
+end)
 print(n..' command registry tests passed')

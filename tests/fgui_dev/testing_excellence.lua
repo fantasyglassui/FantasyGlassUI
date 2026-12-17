@@ -22,7 +22,7 @@ local function nsnew()
  return {db={},root={},errors={},NewModule=noop,Every=noop,After=noop,Guard=function(_,_,f)return f end,OnTheme=noop,PlannerHook=noop,GuideRegisterLine=noop,GuideRegisterAction=noop,GuideRegisterCommand=noop,FolderFileDone=noop,PrintRaw=noop,Print=noop,IsSecret=function(_,v)return v==secret end,Tr=function(_,s)return s end,TrN=function(_,n,a,b)return n==1 and a or b end,Trim=function(s)return s:match('^%s*(.-)%s*$')end,Today=function()return 20261204 end,DaysBetween=function(a,b)return b-a end,CharKey=function()return 'A' end}
 end
 local function loadmod(ns,name,folder) if not ns.PlannerReadNumber then local f=assert(io.open('FantasyGlassUI/PlannerRecorders.lua'));local src=f:read('*a');f:close();local a=assert(src:find('function ns.PlannerReadNumber',1,true));local b=assert(src:find('-- Which of the choices',a,true));assert((loadstring or load)('local ns=...\n'..src:sub(a,b-1)))(ns) end; _G.FantasyGlassUI=ns; assert(loadfile((folder or 'FantasyGlassUI')..'/'..name..'.lua'))('FantasyGlassUI',ns) end
-local ns=nsnew(); loadmod(ns,'EconomyLedger')
+local ns=nsnew(); loadmod(ns,'EconomyLedger','FantasyGlassUI_Analytics')
 -- Ledger: accounting invariants and retention behavior (10).
 test('ledger merchant repairs are separated from purchases',function()eq(ns.LedgerKind({merchant=true,repair=true},false),'Repairs');eq(ns.LedgerKind({merchant=true},false),'Vendor purchases')end)
 test('ledger merchant sales take precedence over other contexts',function()eq(ns.LedgerKind({merchant=true,auction=true},true),'Vendor sales')end)
@@ -35,7 +35,8 @@ test('ledger late insertion outside retention reports no stored change',function
 test('ledger sale split never exceeds actual gain',function()local a,b=ns.LedgerSaleSplit(50,100,0);eq(a,50);eq(b,0);a,b=ns.LedgerSaleSplit(50,0,100);eq(a,0);eq(b,50)end)
 test('ledger totals exclude future and expired days and sort by gross flow',function()local d={[1]={Loot={e=1000}},[4]={Loot={e=50,s=10},Repairs={s=90}},[5]={Loot={e=10}},[6]={Loot={e=1000}}};local l,e,s=ns.LedgerTotals(d,5,2);eq(e,60);eq(s,100);eq(l[1].kind,'Repairs')end)
 -- Activity and forecasts (10).
-ns=nsnew();loadmod(ns,'EconomyActivity')
+-- (15.6) Gold an hour by activity moved to the Analytics pack (ActivityHistory.lua); weekly goal and repairs stay in the core.
+ns=nsnew();loadmod(ns,'EconomyActivity');loadmod(ns,'ActivityHistory','FantasyGlassUI_Analytics')
 test('activity dungeon overrides recent signs',function()eq(ns.ActivityNow({gather=99},100,true),'dungeon')end)
 test('activity chooses freshest sign and ignores expired signs',function()eq(ns.ActivityNow({quest=5,gather=95},100,false),'gather');eq(ns.ActivityNow({quest=1},200,false),nil)end)
 test('activity rejects future timestamps',function()eq(ns.ActivityNow({farm=101,quest=99},100,false),'quest')end)
@@ -82,7 +83,7 @@ test('reputation pace excludes long idle gap',function()local r={};ns.Goals14Pac
 test('reputation pace requires fifteen minutes of evidence',function()eq(ns.Goals14PacePerHour({secs=899,gained=100}),nil);near(ns.Goals14PacePerHour({secs=900,gained=100}),400)end)
 test('reputation pace rejects nonfinite gains and time',function()local r={};ns.Goals14PaceAdd(r,100,0/0);ns.Goals14PaceAdd(r,math.huge,10);eq(next(r),nil)end)
 -- Collection and wipe review (8).
-ns=nsnew();loadmod(ns,'CollectPlanner');loadmod(ns,'WipeReview')
+ns=nsnew();loadmod(ns,'CollectPlanner');loadmod(ns,'WipeReview','FantasyGlassUI_Analytics')
 test('collection parser strips markup and splits source fields',function()local r=ns.CollectSourceParts('|cffffffffZone: Forest|r|nDrop: |Hitem:1|hBoss|h');eq(r.kind,'Zone');eq(r.parts[2][2],'Boss');eq(r.text,'Zone: Forest, Drop: Boss')end)
 test('collection source rejects empty and hidden input',function()eq(ns.CollectSourceParts('  '),nil);eq(ns.CollectSourceParts(secret),nil)end)
 test('collection filter uses literal matching not Lua patterns',function()eq(ns.CollectMatches({name='A.B'},'.'),true);eq(ns.CollectMatches({name='AB'},'.'),false)end)
@@ -92,7 +93,7 @@ test('wipe tracker records each unit only once',function()local d={start=100};lo
 test('wipe cluster includes ten-second boundary and finds largest cluster',function()local n,t=ns.WipeCluster({{at=0},{at=30},{at=35},{at=40},{at=41}});eq(n,3);eq(t,30)end)
 test('wipe review empty cluster is not a death observation',function()local n,t=ns.WipeCluster({});eq(n,0);eq(t,nil)end)
 -- Rested XP (10).
-ns=nsnew();loadmod(ns,'RestedRecords');loadmod(ns,'Planner14_5Rested','FantasyGlassUI_Planner')
+ns=nsnew();loadmod(ns,'AddonLoader');loadmod(ns,'RestedRecords');loadmod(ns,'Planner14_5Rested','FantasyGlassUI_Planner')
 test('rested forecast eight hours in inn grants five percent',function()near(ns.PlannerRestedForecast(0,1000,28800,true),50)end)
 test('rested forecast outside inn earns quarter rate',function()near(ns.PlannerRestedForecast(0,1000,28800,false),12.5)end)
 test('rested forecast caps at one and half levels',function()near(ns.PlannerRestedForecast(1490,1000,28800,true),1500)end)

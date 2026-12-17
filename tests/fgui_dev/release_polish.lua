@@ -139,21 +139,10 @@ local function underTick()underDriver.scripts.OnUpdate(underDriver,.5)end
 test('undercut combat polling never builds panel',function()combat=true;underEvent('AUCTION_HOUSE_SHOW');underTick();assert(not named('FantasyGlassUIUndercut'));combat=false;underTick();assert(named('FantasyGlassUIUndercut').visible)end)
 test('undercut setting change does not strand driver after close',function()ns.db.auctionHelper=false;underTick();assert(not named('FantasyGlassUIUndercut').visible);underEvent('AUCTION_HOUSE_CLOSED');assert(not underDriver.visible)end)
 test('undercut opens after enabling setting while auction house is open',function()underEvent('AUCTION_HOUSE_SHOW');underTick();assert(not named('FantasyGlassUIUndercut').visible);ns.db.auctionHelper=true;underTick();assert(named('FantasyGlassUIUndercut').visible);underEvent('AUCTION_HOUSE_CLOSED')end)
--- Gold panel's actual draw and asynchronous completion code; use a prebuilt mocked window.
-pending() -- drain the previous panel's delayed Starcut setup before this isolated fixture
+-- (15.6) The gold pack's auction-house side panel was retired (its draw, collection and reopen code is gone); the
+-- four panel tests that lived here went with it. What is left is the entry point, which must open nothing.
 local gold='FantasyGlassUI_Gold/Gold.lua'
-local goldNs={SafeNumber=ns.SafeNumber,Guard=ns.Guard,After=ns.After,Today=ns.Today,Tr=ns.Tr,GoldWeights=function()return 1 end,GoldContext=function()return {}end,GoldRank=function(list)return {ranked={},now=list}end,PriceFreshText=function()return 'Price time' end,PriceHouse=function()return {}end}
-local callbacks={};local busy=false
-goldNs.GoldCollect=function(_,fn)if busy then return false end;busy=true;callbacks[#callbacks+1]=fn;return true end
-local function complete(ideas)busy=false;local f=table.remove(callbacks,1);assert(f);f(ideas)end
-local goldPanel=CreateFrame('Frame');goldPanel.suiGoldOn=true;goldPanel.title=CreateFrame('FontString');goldPanel.footer=CreateFrame('FontString');goldPanel.rows={}
-for i=1,10 do local row=CreateFrame('Frame');row.title=CreateFrame('FontString');row.amount=CreateFrame('FontString');row.sub=CreateFrame('FontString');goldPanel.rows[i]=row end
-goldNs.fixture=goldPanel
-local prefix='local P=ns.fixture;local PANEL_ROWS,PANEL_ROW_H=10,34;local panel={gen=1,again=false,drawn={}};local function Ask()return 1 end;local function Amount(idea)return tostring(idea.total)end;local function Words()return "words"end;local function BuildPanel()return P end;local function ScanAt()return 1 end;'
-run(goldNs,excerpt(gold,'local function Shown(f, on)','local function Painted')..excerpt(gold,'local function DrawPanel()','local function BuildPanel()')..excerpt(gold,'function ns:GoldAuctionShow()','-- For the tests:')..'\nns.fixtureDraw=DrawPanel;ns.fixtureCollect=CollectPanel;ns.fixtureState=panel',prefix)
-local idea={title='One',where='auction',total=100}
-test('gold auction panel wraps and spaces rows at measured text height',function()local p=goldPanel;goldNs.fixtureState.ideas={idea,{title='Two',where='auction',total=50}};p.rows[1].title.stringHeight=40;p.rows[1].sub.stringHeight=30;goldNs.fixtureDraw();assert(p.rows[1].height>=80 and p.rows[2].anchor[3]==p.rows[1].anchor[3]-p.rows[1].height and p.height>p.rows[1].height+p.rows[2].height)end)
-test('gold collection completion does not schedule redraw after close',function()goldNs.fixtureCollect();goldPanel.suiGoldOn=false;complete({idea});assert(#deferred==0 and not goldNs.fixtureState.again)end)
-test('gold reopening discards old session completion and schedules a fresh collection',function()goldPanel.suiGoldOn=true;goldNs.fixtureCollect();goldPanel.suiGoldOn=false;goldNs:GoldAuctionShow();assert(goldNs.fixtureState.again);complete({idea});assert(goldNs.fixtureState.ideas==nil);pending();assert(busy);complete({{title='Fresh',where='auction',total=50}});pending();assert(goldNs.fixtureState.ideas[1].title=='Fresh')end)
-test('gold draw blocked in combat is marked for deferred redraw',function()combat=true;goldNs.fixtureDraw();assert(goldNs.fixtureState.redraw);combat=false;goldNs.fixtureDraw();assert(not goldNs.fixtureState.redraw)end)
+local goldNs={}
+run(goldNs,excerpt(gold,'function ns:GoldAuctionShow()','-- For the tests:'))
+test('retired gold auction panel opens nothing',function()assert(goldNs:GoldAuctionShow()==nil);assert(not read(gold):find('FantasyGlassUIGoldAH',1,true))end)
 print(n..' release polish named tests passed')
