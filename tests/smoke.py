@@ -9,8 +9,10 @@ lua = LuaRuntime(unpack_returned_tuples=True)
 chk = lua.eval('function(s) local f, e = load(s); return f ~= nil, e end')
 bad = False
 OPT = '../FantasyGlassUI_Options/'
-# The two load-on-demand folders (the planner and the gold advisor): prefix in `sources`, folder, add-on name.
-FOLDERS = [('planner/', '../FantasyGlassUI_Planner/', 'FantasyGlassUI_Planner'), ('gold/', '../FantasyGlassUI_Gold/', 'FantasyGlassUI_Gold')]
+# The pack folders: prefix in `sources`, folder, add-on name. The planner and the gold advisor load on demand;
+# (15.6) the optional Analytics and Workbench packs load at startup, right after the core (STARTUP_PACKS in the harness).
+FOLDERS = [('planner/', '../FantasyGlassUI_Planner/', 'FantasyGlassUI_Planner'), ('gold/', '../FantasyGlassUI_Gold/', 'FantasyGlassUI_Gold'),
+           ('analytics/', '../FantasyGlassUI_Analytics/', 'FantasyGlassUI_Analytics'), ('workbench/', '../FantasyGlassUI_Workbench/', 'FantasyGlassUI_Workbench')]
 folder_lua = sum((sorted(glob.glob(d + '*.lua')) for _, d, _ in FOLDERS), [])
 for p in sorted(glob.glob('*.lua')) + sorted(glob.glob(OPT + '*.lua')) + folder_lua + ['../FantasyGlassUI_Locales/Locales.lua']:
     ok, err = chk(open(p).read())
@@ -818,6 +820,11 @@ rawset(env.C_AddOns, "LoadAddOn", function(name)
     end
     return true
 end)
+-- (15.6) The optional Analytics and Workbench packs are not load-on-demand: the game loads them at startup, after the
+-- core's files and before login, each file with the pack's name and a private table (they use _G.FantasyGlassUI).
+for _, name in ipairs({ "FantasyGlassUI_Analytics", "FantasyGlassUI_Workbench" }) do
+    if folderFiles[name] then LoadFolderFiles(name) end
+end
 local printed = {}
 function ns:PrintRaw(msg) printed[#printed+1] = tostring(msg) end       -- every message ends up here, errors included
 

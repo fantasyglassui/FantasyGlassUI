@@ -39,6 +39,26 @@ def test_versions_agree():
     assert toc_version("FantasyGlassUI_Locales") == main
     assert toc_version("FantasyGlassUI_Planner") == main
     assert toc_version("FantasyGlassUI_Gold") == main
+    assert toc_version("FantasyGlassUI_Analytics") == main
+    assert toc_version("FantasyGlassUI_Workbench") == main
+
+
+# (15.6) The optional packs that load at startup (not on demand): each needs the core, lists every Lua file in its
+# folder, and is not load-on-demand (Analytics records from login).
+STARTUP_PACKS = ("FantasyGlassUI_Analytics", "FantasyGlassUI_Workbench")
+
+
+def test_startup_pack_tocs():
+    for folder in STARTUP_PACKS:
+        lines = toc_lines(folder)
+        meta = [l for l in lines if l.startswith("## ")]
+        for w in ("## Interface: 16001", "## RequiredDeps: FantasyGlassUI", "## Category: User Interface"):
+            assert w in meta, f"{folder}.toc lacks {w!r}"
+        assert not any(l.startswith("## LoadOnDemand:") for l in meta), f"{folder}.toc: a startup pack is not load-on-demand"
+        files = [l.strip() for l in lines if l.strip().endswith(".lua")]
+        assert len(files) == len(set(files)), f"{folder}.toc lists a file twice"
+        on_disk = sorted(f for f in os.listdir(os.path.join(ROOT, folder)) if f.endswith(".lua"))
+        assert on_disk == sorted(files), f"{folder}: TOC and folder disagree: {sorted(set(on_disk) ^ set(files))}"
 
 
 # The two load-on-demand folders (the folders plan, rulings 1-6): what their TOCs say, what is in them,
@@ -74,7 +94,7 @@ def test_folder_tocs():
                 "## OptionalDeps: Questie" if key == "planner" else "## OptionalDeps: Questie, FantasyGlassUI_Planner"]
         for w in want:
             assert w in meta, f"{folder}.toc lacks {w!r}"
-        names = sorted(l.split(":")[0] for l in meta)
+        names = sorted(l.split(":")[0] for l in meta if not l.startswith("## X-FGUI-Build:"))   # (15.6: the build name, optional)
         assert names == sorted([w.split(":")[0] for w in want] + ["## Notes", "## Title"]), f"{folder}.toc: {names}"
         files = [l.strip() for l in lines if l.strip().endswith(".lua")]
         assert files == folder_files(key), f"{folder}.toc and ns.FOLDERS.{key}.files disagree"
@@ -137,7 +157,8 @@ def test_folder_seams_listed():
     sys.path.insert(0, TESTS)
     from folder_stubs import stub_names
     stubs = stub_names(folders_lua())
-    assert {"PlannerStart", "PlannerOpen", "PlannerCatchUp", "GoldOpen", "GoldAuctionShow"} <= stubs, stubs
+    # (15.6: GoldAuctionShow is no longer a stand-in: the auction sidebar was retired and the core's own function opens nothing)
+    assert {"PlannerStart", "PlannerOpen", "PlannerCatchUp", "GoldOpen"} <= stubs, stubs
     # (a stand-in may come before its folder function: the planner window's PlannerOpen is group C's)
     assert not sorted(listed - defined_folders - stubs), f"listed but defined in no folder file: {sorted(listed - defined_folders - stubs)}"
 

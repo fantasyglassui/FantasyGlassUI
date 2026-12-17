@@ -1,6 +1,7 @@
 """Optional Lua 5.3/5.4 line-hit report for mocked fixtures, not a full branch-coverage claim."""
 import ctypes as C, ctypes.util, json, os, pathlib, sys, tempfile
 root=pathlib.Path(__file__).resolve().parents[2];os.chdir(root)
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent)); from moved_files import PRELUDE as MOVED_PRELUDE  # (15.6) files moved to packs
 os.environ["FGUI_LINE_HITS"]="1"  # sample the large pure-palette matrix under the costly line hook
 lib=ctypes.util.find_library('lua5.4') or ctypes.util.find_library('lua5.3')
 if not lib: raise SystemExit('Lua 5.3/5.4 shared library is required')
@@ -9,7 +10,7 @@ hits={}
 with tempfile.TemporaryDirectory() as tmp:
     for i,p in enumerate(sorted(pathlib.Path('tests/fgui_dev').glob('*.lua'))):
         outfile=pathlib.Path(tmp)/f'{i}.tsv'
-        code='''local hits={}; debug.sethook(function(_,line)
+        code=MOVED_PRELUDE+'''local hits={}; debug.sethook(function(_,line)
 local info=debug.getinfo(2,'S'); local source=info and info.source
 if source and source:match('^@FantasyGlassUI[%%w_]*[/\\\\]') then
 local f=source:sub(2);local t=hits[f];if not t then t={};hits[f]=t end;t[line]=true end

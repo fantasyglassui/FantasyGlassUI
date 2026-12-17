@@ -237,7 +237,8 @@ OPT = '../FantasyGlassUI_Options/'
 toc = [l.strip() for l in open('FantasyGlassUI.toc') if l.strip().endswith('.lua')]
 opt_toc = [l.strip() for l in open(OPT + 'FantasyGlassUI_Options.toc') if l.strip().endswith('.lua')]
 run = lua.eval('function(code, ...) return load(code)(...) end')
-FOLDERS = [('planner/', '../FantasyGlassUI_Planner/', 'FantasyGlassUI_Planner'), ('gold/', '../FantasyGlassUI_Gold/', 'FantasyGlassUI_Gold')]
+FOLDERS = [('planner/', '../FantasyGlassUI_Planner/', 'FantasyGlassUI_Planner'), ('gold/', '../FantasyGlassUI_Gold/', 'FantasyGlassUI_Gold'),
+           ('analytics/', '../FantasyGlassUI_Analytics/', 'FantasyGlassUI_Analytics'), ('workbench/', '../FantasyGlassUI_Workbench/', 'FantasyGlassUI_Workbench')]   # (15.6: the last two load at startup, as the harness does)
 folder_toc = {name: [l.strip() for l in open(d + name + '.toc') if l.strip().endswith('.lua')] for _, d, name in FOLDERS}
 sources = lua.table_from({**{f: open(f).read() for f in toc}, **{'options/' + f: open(OPT + f).read() for f in opt_toc},
                           **{pre + f: open(d + f).read() for pre, d, name in FOLDERS for f in folder_toc[name]},

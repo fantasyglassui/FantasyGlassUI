@@ -3,13 +3,14 @@ Usage: python tests/fgui_dev/runtime_dependencies.py output.json
 """
 import ctypes as C, ctypes.util, collections, json, os, pathlib, sys, tempfile
 root=pathlib.Path(__file__).resolve().parents[2]; os.chdir(root);os.environ['FGUI_LINE_HITS']='1'
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent)); from moved_files import PRELUDE as MOVED_PRELUDE  # (15.6) files moved to packs
 lib=ctypes.util.find_library('lua5.4') or ctypes.util.find_library('lua5.3');assert lib,'Lua shared library required'
 l=C.CDLL(lib);l.luaL_newstate.restype=C.c_void_p;l.luaL_openlibs.argtypes=[C.c_void_p];l.luaL_loadstring.argtypes=[C.c_void_p,C.c_char_p];l.lua_pcallk.argtypes=[C.c_void_p,C.c_int,C.c_int,C.c_int,C.c_longlong,C.c_void_p];l.lua_tolstring.argtypes=[C.c_void_p,C.c_int,C.c_void_p];l.lua_tolstring.restype=C.c_char_p;l.lua_close.argtypes=[C.c_void_p]
 rows={}; files=set(); suites=[]
 with tempfile.TemporaryDirectory() as tmp:
  for i,p in enumerate(sorted(pathlib.Path('tests/fgui_dev').glob('*.lua'))):
   outfile=pathlib.Path(tmp)/f'{i}.tsv'
-  code=r'''local edges,files={},{};local info=debug.getinfo;local match=string.match
+  code=MOVED_PRELUDE+r'''local edges,files={},{};local info=debug.getinfo;local match=string.match
 local function addon(s) return s and match(s,'^@(FantasyGlassUI[%%w_]*/[^\t\n]+%%.lua)$') end
 local function hook(event)
  local b=info(2,'S'); local target=addon(b.source); if not target then return end;files[target]=true
