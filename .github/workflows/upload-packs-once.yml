@@ -1,0 +1,22 @@
+# One-off: put the first files on the four optional pack projects (beta, since the 15.6 core isn't out yet).
+name: Upload optional packs (once)
+on:
+  push:
+    branches:
+      - "packs/upload-15.6"
+jobs:
+  packs:
+    runs-on: ubuntu-latest
+    env:
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build and upload the four packs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a 15.6.0-beta.1 -m 15.6.0-beta.1   # local only, never pushed
+          curl -fsSL https://raw.githubusercontent.com/BigWigsMods/packager/v2/release.sh -o "$RUNNER_TEMP/release.sh"
+          bash .github/upload-packs.sh "$RUNNER_TEMP/release.sh" 15.6.0-beta.1
