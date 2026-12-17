@@ -28,7 +28,7 @@ ns.STARCUT_LIGHT = {
     drop    = { time = 0.45, fall = 0.60, flash = 0.35 },
     shatter = { time = 0.60, reach = 0.45, turn = 120, flash = 1.6 },
     orbit   = { lap = 10.0, alpha = 0.55, size = 0.75, radius = 0.66 },
-    shine   = { rise = 0.12, fall = 0.40, step = 0.10, size = 0.50, times = 2 },
+    shine   = { rise = 0.12, fall = 0.40, step = 0.10, size = 0.22, times = 2 },   -- (15.6: sparkles a little bigger than the gems, not half the diamond)
     count   = { time = 0.90, hold = 1.40, fade = 0.40 },
 }
 ns.STARCUT_RARE_GAP = 30                     -- seconds between two shines for rares near
@@ -248,7 +248,7 @@ local function Shine(f, s, p, S, rgb)
             m.shine[i] = sp
         end
     end
-    local size = math.max(18, S * A.size)
+    local size = math.max(10, math.min(18, S * A.size))
     local played = false
     for _, sp in ipairs(m.shine) do
         sp.tex:SetSize(size, size)
@@ -289,7 +289,7 @@ local function Drop(f, s, p, S)
     d.gem:SetVertexColor(r, gg, b, 1); d.streak:SetVertexColor(r, gg, b, 1)
     local c = ns.StarcutLive().shine
     d.glint:SetVertexColor(c[1], c[2], c[3], 1)
-    d.gem:SetSize(g, g); d.streak:SetSize(g * 1.4, g * 1.4); d.glint:SetSize(g * 1.8, g * 1.8)
+    d.gem:SetSize(g, g); d.streak:SetSize(g * 1.4, g * 1.4); d.glint:SetSize(g * 1.2, g * 1.2)
     d.gem:ClearAllPoints(); d.gem:SetPoint("CENTER", s.top, "CENTER", 0, fall)
     d.streak:ClearAllPoints(); d.streak:SetPoint("CENTER", s.top, "CENTER", 0, fall + g * 0.7)
     d.glint:ClearAllPoints(); d.glint:SetPoint("CENTER", s.top, "CENTER", 0, 0)

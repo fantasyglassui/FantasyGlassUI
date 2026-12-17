@@ -326,7 +326,7 @@ local function ScSparkle(f, kind)
             s.sparks[i] = sp
         end
     end
-    local size = math.max(18, S * A.size)
+    local size = math.max(10, math.min(kind == "levelup" and 22 or 18, S * A.size))   -- (15.6: no bigger than a little over a gem)
     local c = ns.StarcutLive().shine
     local played = false
     for i, sp in ipairs(s.sparks) do

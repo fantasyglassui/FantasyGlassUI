@@ -5032,8 +5032,8 @@ end
 ns.STARCUT_ANIM = {
     sweep   = { time = 0.60, reach = 0.45, fadeIn = 0.12, fadeOut = 0.20, alpha = 0.60 },
     gleam   = { time = 0.70, reach = 0.45, fadeIn = 0.10, fadeOut = 0.20, alpha = 1.00 },
-    twinkle = { rise = 0.14, fall = 0.42, step = 0.10, size = 0.40, turn = 30 },
-    levelup = { rise = 0.18, fall = 0.62, step = 0.15, size = 0.62, turn = 45 },
+    twinkle = { rise = 0.14, fall = 0.42, step = 0.10, size = 0.20, turn = 30 },   -- (15.6: smaller sparkles)
+    levelup = { rise = 0.18, fall = 0.62, step = 0.15, size = 0.28, turn = 45 },
     combat  = { time = 0.55, scale = 1.38, alpha = 0.85 },
     ready   = { rise = 0.15, fall = 0.50, alpha = 0.50 },
     -- (14.0) the ring spinning in, a big hit, resting, out of a fight, low health, death and coming back
