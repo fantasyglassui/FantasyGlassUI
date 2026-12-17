@@ -1,4 +1,5 @@
-# Releases Fantasy Glass UI: builds the zip from the five add-on folders and uploads it to
+# Releases Fantasy Glass UI: builds the core zip (FantasyGlassUI, _Options, _Locales) and, since 15.6, one zip
+# per optional pack (Planner, Gold, Analytics, Workbench, each its own CurseForge project), and uploads them to
 # CurseForge, with RELEASE.md as its changelog, and also attaches it to a GitHub release. Needs the
 # repository secret CF_API_TOKEN (a CurseForge API token).
 #
@@ -138,12 +139,26 @@ jobs:
           curl -fsSL https://raw.githubusercontent.com/BigWigsMods/packager/v2/release.sh -o "$RUNNER_TEMP/release.sh"
           GITHUB_REF="refs/tags/$RELEASE_TAG" GITHUB_REF_NAME="$RELEASE_TAG" GITHUB_REF_TYPE=tag \
             bash "$RUNNER_TEMP/release.sh" -n "Fantasy Glass UI {project-version}:FantasyGlassUI-{project-version}"
+          echo "PACKAGER=$RUNNER_TEMP/release.sh" >> "$GITHUB_ENV"
+
+      # (15.6) Each optional pack goes to its own CurseForge project (the project ID is in the pack's TOC;
+      # .pkgmeta-<pack> says what goes in its zip and that it needs the core). A pack that fails to upload
+      # doesn't stop the others, and the run's summary names it.
+      - name: Build and upload the optional packs ([release] and [beta] commits)
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/beta/') || startsWith(github.ref, 'refs/heads/release-')
+        run: bash .github/upload-packs.sh "$PACKAGER" "$RELEASE_TAG"
 
       - name: Build and upload (tag pushes)
         if: github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/beta/') && !startsWith(github.ref, 'refs/heads/release-')
         uses: BigWigsMods/packager@v2
         with:
           args: -n "Fantasy Glass UI {project-version}:FantasyGlassUI-{project-version}"
+
+      - name: Build and upload the optional packs (tag pushes)
+        if: github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/beta/') && !startsWith(github.ref, 'refs/heads/release-')
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/BigWigsMods/packager/v2/release.sh -o "$RUNNER_TEMP/release.sh"
+          bash .github/upload-packs.sh "$RUNNER_TEMP/release.sh" "$GITHUB_REF_NAME"
 
       # (14.5) The audit's table on the GitHub release, and a beta marked as a prerelease (the packager makes the
       # release; if it made none, one is made here from RELEASE.md, so the table always has a home).
