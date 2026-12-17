@@ -12,9 +12,10 @@ look you choose from **186 glass, fantasy and celestial themes**.
 
 ## Install
 
-Use the CurseForge app, or download the zip and put its **five folders** (`FantasyGlassUI`,
-`FantasyGlassUI_Options`, `FantasyGlassUI_Locales`, `FantasyGlassUI_Planner`, `FantasyGlassUI_Gold`)
-side by side in `World of Warcraft/_forever_/Interface/AddOns/`. A guided setup opens the first time you log in.
+Use the CurseForge app, or download the zip and put its **three folders** (`FantasyGlassUI`,
+`FantasyGlassUI_Options`, `FantasyGlassUI_Locales`) side by side in `World of Warcraft/_forever_/Interface/AddOns/`.
+The optional packs are separate downloads, each one more folder: Planner (`FantasyGlassUI_Planner`),
+Gold (`FantasyGlassUI_Gold`), Analytics (`FantasyGlassUI_Analytics`) and Workbench (`FantasyGlassUI_Workbench`). A guided setup opens the first time you log in.
 More on the wiki's [Installation](../../wiki/Installation) and
 [Getting Started](../../wiki/Getting-Started) pages.
 

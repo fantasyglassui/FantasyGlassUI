@@ -1,40 +1,130 @@
 # Fantasy Glass UI
 
-**One interface. Your style. Play your way.**
+**Your whole interface, cut like a gem.**
 
-Fantasy Glass UI is a customizable interface replacement for **WoW: Forever** (client interface 16001). Start with Core, choose a theme, and keep only the parts you want.
+One add-on restyles everything you look at in WoW Forever: unit frames, action bars, raid frames, nameplates, bags, quests, the minimap, chat, chat bubbles, tooltips and every one of the game's own windows. Pick a look from 186 themes, answer a two-minute setup, and play. Every part has its own switch, so you keep only what you want.
 
-## Core — the everyday interface
+**[Website](https://fantasyglassui.com)**: try every theme, make your own, and search every switch and command · **[Discord](https://discord.gg/qeSMwQWyPR)**: help, screenshots and theme codes · **[Wiki](https://github.com/fantasyglassui/FantasyGlassUI/wiki)**: the full guide · **[Roadmap](https://fantasyglassui.com/roadmap/)**: what's coming next
 
-- Player, target, party and raid frames with health, power, cast and aura information.
-- Action bars, nameplates, cooldown text, minimap and quest tracker.
-- Damage and threat meters, including a compact threat layout.
-- Bags and bank, chat, tooltips and restyled game windows.
-- Simple settings, search, preview mode, movable panels, profiles and accessibility controls.
+## New in 15.5
 
-## Choose your look
+15.0 and 15.5 add more than 350 tools between them. Everything new starts switched off: `/fgui extras` lists them by goal, with a line on when each is worth turning on.
 
-Select from **15 curated Signature themes** across Glass, Fantasy and Celestial, or explore **190 Legacy themes**. Starcut is independently configurable: choose Balanced, Minimal, Ornate, Manual or a component design, and return to Classic or Legacy whenever you prefer.
+- **A route from where you stand.** The planner starts from your level and quest log, fits dungeons in, rebuilds itself after a hearthstone or portal, and can plan for a group of 2 to 5. `/fgui guide left` lists every quest left in the zone and why it isn't on your route.
+- **Dungeons and raids:** a readiness check before you go, every quest for a dungeon, boss splits against your best run, a run card, a raid plan with buff coverage, soft-reserve lists and loot history.
+- **Gold and professions:** the cheapest way to level a profession with a shopping list, every profession on every character in one window, where materials come from, the best hour to post, undercut warnings and gathering runs with gold per hour.
+- **Bags and characters:** search every character's bags, bank and mail; a board with every alt's level, gold, rest and next task; mail history; a bag space planner; and a shopping list shared by all your characters.
+- **Fights:** what you pressed and forgot after each fight, cooldowns on a timeline, practice-dummy runs, a swing timer, proc alerts, a cast watch for spells to interrupt, boss frames and party pet frames.
+- **Look:** a theme maker and a theme gallery inside the game, seasonal themes, unit frame layouts, Starcut on spells and talents, corner styles and frosted glass.
+- **Help and access:** a screen reader mode, text up to 200%, guide steps said aloud, a glossary, a tutorial, a "?" on every window, simple mode, setup in three questions, and a check of every theme for colour-blind eyes.
+- **Checks in the real game:** `/fgui selftest live` and `/fgui acceptance` check the add-on against WoW Forever itself, and Report a Problem includes them.
 
-## Install only what you want
+## What makes it different
 
-Core consists of FantasyGlassUI, FantasyGlassUI_Options and FantasyGlassUI_Locales. Place the three folders directly in your WoW: Forever AddOns directory. Optional matching packs are separate:
+- **Starcut frames.** Portraits are diamonds with a star on each point, and every bar is cut to glowing points: health, power, cast bars, nameplates, raid frames, even totems. Prefer squares? One switch puts the classic box back.
+- **A sky that moves.** The Celestial themes are a living night sky: twinkling stars, a real constellation on big windows, the odd shooting star, and a minimap drawn as a star chart with the sun or moon riding its ring.
+- **Make your own theme.** Pick three colours on [the website](https://fantasyglassui.com), see it on a full screen, and paste the code into the game. The theme maker warns you when a theme is hard to read and fixes it.
+- **Built for WoW Forever, and only for it.** Every function, event and frame it uses is checked against the Forever client itself, on every update. Where the game hides information in combat, it works around it instead of breaking.
+- **Made for everyone.** Colours for each kind of colour vision, high contrast, lettering for low vision and dyslexia, larger text, captions for sounds, talk and quests read aloud, the game's windows by keyboard, and keys for one hand. See "Accessibility" below.
+- **A settings window that finds any setting**, tells you where it lives, and has an undo for every change.
 
-| Pack | Purpose |
-|---|---|
-| Planner | Campaign and route tools |
-| Gold | Economy workflows |
-| Analytics | Historical fight and economy reports |
-| Workbench | Advanced tools |
+## Optional packs
 
-The live damage and threat meters do **not** require Analytics or any other optional pack. Analytics must be enabled at login to record history.
+The core is the interface itself. Add only the extras you want: each is its own download, and the CurseForge app offers them under **Optional** on this page.
 
-## Get started
+- **[Planner](https://www.curseforge.com/wow/addons/fantasy-glass-ui-planner):** a quest route planner. Press **Plan my route** and it works out which quests to take, in what order, and when to fly, take the boat, use your hearthstone, train or hand in. An arrow points the way, with **Speed**, **Safety** and **Story** sliders. Works with Questie.
+- **[Gold](https://www.curseforge.com/wow/addons/fantasy-glass-ui-gold):** ways to make gold from selling, farming, gathering, crafting and the auction house, with **Sell now**, **Hold** and **Vendor it** hints. Prices can come from Auctionator or TSM too.
+- **[Analytics](https://www.curseforge.com/wow/addons/fantasy-glass-ui-analytics):** fight history and dummy reports, farming and gold records, lifetime stats, wipe review and a weekly recap.
+- **[Workbench](https://www.curseforge.com/wow/addons/fantasy-glass-ui-workbench):** planning, market and profession tools, and a look back at past fights.
 
-Open `/fgui`, choose your look, move panels with `/fgui move`, and preview them using `/fgui test`. Run `/fgui quicksetup` any time. Choose **All options** for advanced controls. Back up your SavedVariables before updates, and avoid mixing folder builds.
+## The look
 
-Accessibility includes adjustable text size, color-vision settings, high-contrast themes and reduced motion options.
+- **Three families, 186 themes.** **Glass** is clear panes with a frosted edge. **Fantasy** is solid panels with grain, metal rims and ornate corners. **Celestial** is the night sky. Each family has a theme in your class colour, and eleven light themes for daytime play.
+- **A second accent colour**, brightness and night mode per theme, colour-blind-safe accents, and lettering styles to match.
+- **A diamond or round minimap**, panels that snap together, and your lettering on the combat text too.
+- **Themed chat bubbles** in each family's shape, with the speaker's class mark and the channel's colour.
+- **Screenshot mode, a login splash, and an AFK screen** where the camera drifts round your character.
 
-[Website](https://fantasyglassui.com) · [Discord](https://discord.gg/qeSMwQWyPR) · [Wiki](https://github.com/fantasyglassui/FantasyGlassUI/wiki)
+## Fights, groups and raids
 
-Development candidate: 15.6.0 Refinement DEV01. Release only after in-game acceptance. Some information, including meter data, depends on what the client exposes.
+- **Threat meter**, and an **aggro warning** when a monster turns on you and you are not the tank
+- **Interrupt rotation** that tells you when it's your kick, and a **group cooldowns** panel
+- Your own **boss notes**, shown when you target or pull the boss, and a **death recap**
+- **Raid frames** with your heals over time, dispel highlights, and marks on anyone missing a buff you can give
+- **Am I ready?** Food, flask, weapon, repairs, reagents and bag space, in one look before the pull
+- **Cooldown tracker, timeline and pulse**, **your own alerts** read aloud or shown on screen, an execute line, and a loss-of-control alert
+- **Enemy trinkets, interrupts and dispels** on arena and battleground enemies
+
+## Loot and gear
+
+- **Green arrows on upgrades** in your bags, loot and quest rewards, and one button to put an upgrade on
+- **A loot wishlist,** loot rolls that **light the button to press**, a loot browser of what bosses drop, and **whose upgrade** it is in your group
+- **Gear sets** with buttons on the character window, and sets that follow your talent set
+- **Missing enchants, item levels when inspecting**, and item level and price in tooltips
+
+## Your progress
+
+- **Farming sessions:** what you make an hour, in gold and in the items you loot
+- **Run log:** every dungeon and raid run, with its time, bosses, wipes and loot
+- **Lifetime stats, milestones and a weekly recap**, a **goals panel**, and a **daily and weekly checklist**
+
+## Bags, vendors and mail
+
+- **One-window bags and bank** with search, smart sections and your own rules
+- **A one-line vendor summary**; auto-sell greys and auto-repair from guild funds first
+- **Mail rules** like "all cloth to my tailor", sent with one button at the mailbox
+- **Every character in one list:** gold, professions, reputations and lockouts
+
+## Accessibility
+
+A whole category of its own, and a [page on the website](https://fantasyglassui.com/accessibility/) that lists it need by need:
+- **Colour vision:** red-green, blue-yellow, or no colour at all, where brightness and marks carry the meaning.
+- **Low vision:** larger text in one switch, high-contrast themes, Atkinson Hyperlegible and OpenDyslexic lettering, and a high-contrast guide arrow. Every theme's text meets 4.5:1 contrast, light themes included.
+- **Reading aloud:** NPC talk, quests and books read as they open, tooltips read when you rest the mouse on something, and the guide's directions said aloud.
+- **Hearing:** captions on screen for ready checks, whispers, queues, invites, boss emotes, raid warnings and loot rolls.
+- **Hands and keys:** keys for one hand, the game's windows and our tool windows by keyboard, and bigger controls.
+- **Flashing and motion:** safe flashing, reduce motion, and a still sky.
+
+## Peace of mind
+
+- **Streamer mode** (`/fgui streamer`) hides your name, gold, whispers and trade chat while you stream
+- **Backups made by themselves**, an undo for every change, and `/fgui safe` to find out whether a problem is ours
+- **Share your whole interface** as one line of text, or send it straight to another player
+- **Plays nicely with your other add-ons:** if one already handles bars, bags, nameplates or raid frames, Fantasy Glass UI steps aside for that part
+- **Light:** parts you switch off don't run at all, and `/fgui perf` shows what each part costs
+- **Nine languages:** English, Deutsch, Français, Español, Italiano, Português, Русский, 한국어 and 简体中文
+
+## Every switch, section by section
+
+487 switches and 330 commands, each one searchable on [the website](https://fantasyglassui.com/features/):
+
+- **[Frames, bars and nameplates](https://fantasyglassui.com/features/#s-frames-bars-and-nameplates)**: 52 switches
+- **[Action bars](https://fantasyglassui.com/features/#s-action-bars)**: 8 switches
+- **[Combat and groups](https://fantasyglassui.com/features/#s-combat-and-groups)**: 77 switches
+- **[Minimap and info bar](https://fantasyglassui.com/features/#s-minimap-and-info-bar)**: 26 switches
+- **[Windows, tooltips and quests](https://fantasyglassui.com/features/#s-windows-tooltips-and-quests)**: 43 switches
+- **[Look, sounds and notifications](https://fantasyglassui.com/features/#s-look-sounds-and-notifications)**: 61 switches
+- **[Chat and people](https://fantasyglassui.com/features/#s-chat-and-people)**: 69 switches
+- **[Bags and bag rules](https://fantasyglassui.com/features/#s-bags-and-bag-rules)**: 26 switches
+- **[Vendors, trainers and mail](https://fantasyglassui.com/features/#s-vendors-trainers-and-mail)**: 42 switches
+- **[Done for you](https://fantasyglassui.com/features/#s-done-for-you)**: 17 switches
+- **[Game settings](https://fantasyglassui.com/features/#s-game-settings)**: 26 switches
+- **[Quest guides](https://fantasyglassui.com/features/#s-quest-guides)**: 40 switches
+
+## Getting started
+
+1. **Install** with the CurseForge app, or put the zip's **three folders** side by side in `Interface/AddOns`. Each optional pack is one more folder.
+2. **Log in:** the setup opens by itself. Choose your role, your look and your layout.
+3. **Make it yours:** `/fgui` opens the settings, `/fgui move` arranges your panels, and **Tools > Commands** lists every command. `/fgui new` shows what changed.
+
+Coming from ElvUI, Tukui, RealUI or GW2 UI? One click in the setup puts your frames where you're used to them.
+
+## Help and feedback
+
+- **Something wrong?** Open `/fgui`, press **Report a Problem**, and paste the text in **#bug-reports** on [Discord](https://discord.gg/qeSMwQWyPR) or in [an issue on GitHub](https://github.com/fantasyglassui/FantasyGlassUI/issues).
+- **An idea?** Tell us on Discord.
+- **The full guide** is on the [wiki](https://github.com/fantasyglassui/FantasyGlassUI/wiki), and the source is on [GitHub](https://github.com/fantasyglassui/FantasyGlassUI).
+
+---
+
+Fantasy Glass UI is by **DustyMouse**. Free, with no ads and nothing to buy. All rights reserved. The bundled fonts are under the SIL Open Font License.

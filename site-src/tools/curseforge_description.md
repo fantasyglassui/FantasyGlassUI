@@ -32,12 +32,14 @@ One add-on restyles everything you look at in WoW Forever: unit frames, action b
 - **Made for everyone.** Colours for each kind of colour vision, high contrast, lettering for low vision and dyslexia, larger text, captions for sounds, talk and quests read aloud, the game's windows by keyboard, and keys for one hand. See "Accessibility" below.
 - **A settings window that finds any setting**, tells you where it lives, and has an undo for every change.
 
-## Guide and Gold
+## Optional packs
 
-- **A quest route planner.** Press **Plan my route** and it works out which quests to take, in what order, and when to fly, take the boat, use your hearthstone, train or hand in. An arrow points the way, and it plans again as you play.
-- **It fits how you play:** how long you can play, **Speed**, **Safety** and **Story** sliders, reputation and zone goals, and plans with a friend.
-- **Ways to make gold** for this character from selling, farming, gathering, crafting and the auction house, with **Sell now**, **Hold** and **Vendor it** hints. A vendor flip names the item and the merchant, and **Go** takes you there.
-- **Works with Questie**, and prices can come from Auctionator or TSM too.
+The core is the interface itself. Add only the extras you want: each is its own download, and the CurseForge app offers them under **Optional** on this page.
+
+- **[Planner](https://www.curseforge.com/wow/addons/fantasy-glass-ui-planner):** a quest route planner. Press **Plan my route** and it works out which quests to take, in what order, and when to fly, take the boat, use your hearthstone, train or hand in. An arrow points the way, with **Speed**, **Safety** and **Story** sliders. Works with Questie.
+- **[Gold](https://www.curseforge.com/wow/addons/fantasy-glass-ui-gold):** ways to make gold from selling, farming, gathering, crafting and the auction house, with **Sell now**, **Hold** and **Vendor it** hints. Prices can come from Auctionator or TSM too.
+- **[Analytics](https://www.curseforge.com/wow/addons/fantasy-glass-ui-analytics):** fight history and dummy reports, farming and gold records, lifetime stats, wipe review and a weekly recap.
+- **[Workbench](https://www.curseforge.com/wow/addons/fantasy-glass-ui-workbench):** planning, market and profession tools, and a look back at past fights.
 
 ## The look
 
@@ -104,7 +106,7 @@ A whole category of its own, and a [page on the website](https://fantasyglassui.
 
 ## Getting started
 
-1. **Install** with the CurseForge app, or put the zip's **five folders** side by side in `Interface/AddOns`.
+1. **Install** with the CurseForge app, or put the zip's **three folders** side by side in `Interface/AddOns`. Each optional pack is one more folder.
 2. **Log in:** the setup opens by itself. Choose your role, your look and your layout.
 3. **Make it yours:** `/fgui` opens the settings, `/fgui move` arranges your panels, and **Tools > Commands** lists every command. `/fgui new` shows what changed.
 
