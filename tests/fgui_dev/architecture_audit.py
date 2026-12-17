@@ -2,7 +2,7 @@
 import collections, json, re
 from pathlib import Path
 root = Path(__file__).resolve().parents[2]
-folders = ('FantasyGlassUI','FantasyGlassUI_Options','FantasyGlassUI_Locales','FantasyGlassUI_Planner','FantasyGlassUI_Gold')
+folders = ('FantasyGlassUI','FantasyGlassUI_Options','FantasyGlassUI_Locales','FantasyGlassUI_Planner','FantasyGlassUI_Gold','FantasyGlassUI_Analytics','FantasyGlassUI_Workbench')
 def main():
     decls, commands, events = (collections.defaultdict(list) for _ in range(3))
     files = []

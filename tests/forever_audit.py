@@ -48,7 +48,7 @@ NOT_THE_GAMES = {
 }
 LAYERS = {"BACKGROUND", "BORDER", "ARTWORK", "OVERLAY", "HIGHLIGHT"}
 
-FOLDERS = ["FantasyGlassUI", "FantasyGlassUI_Options", "FantasyGlassUI_Locales", "FantasyGlassUI_Planner", "FantasyGlassUI_Gold"]
+FOLDERS = ["FantasyGlassUI", "FantasyGlassUI_Options", "FantasyGlassUI_Locales", "FantasyGlassUI_Planner", "FantasyGlassUI_Gold", "FantasyGlassUI_Analytics", "FantasyGlassUI_Workbench"]
 files = sorted(f for d in FOLDERS for f in glob.glob(ROOT + d + "/**/*.lua", recursive=True))
 src = {f: open(f, encoding="utf-8").read() for f in files}
 

@@ -97,7 +97,9 @@ def parts_of(path, name, lines):
     folder = path.split("/", 1)[0]
     if folder in FOLDER_PARTS:
         return {FOLDER_PARTS[folder]}
-    if folder == "FantasyGlassUI":
+    # (15.6) the optional Analytics and Workbench packs run on the core's namespace and register core modules
+    # (ns:NewModule), so their names belong to those modules too; what no module owns there is "core" (reported only)
+    if folder in ("FantasyGlassUI", "FantasyGlassUI_Analytics", "FantasyGlassUI_Workbench"):
         spans = module_spans(path)
         return {part_of_line(spans, line) for line in lines} if lines else {"core"}
     return {"core"}

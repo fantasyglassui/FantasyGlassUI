@@ -26,11 +26,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from hidden_scan import strip_comment  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-FOLDERS = ('FantasyGlassUI', 'FantasyGlassUI_Options', 'FantasyGlassUI_Planner', 'FantasyGlassUI_Gold')
+FOLDERS = ('FantasyGlassUI', 'FantasyGlassUI_Options', 'FantasyGlassUI_Planner', 'FantasyGlassUI_Gold', 'FantasyGlassUI_Analytics', 'FantasyGlassUI_Workbench')
 HELPER = 'FantasyGlassUI/TaintLedger.lua'
 OWN_GLOBALS = {'FantasyGlassUI', 'FantasyGlassUI_API'}
-HOOK_BASELINE = 232          # direct hooksecurefunc / :HookScript calls before ns:SecureHook (14.5); never raise it lightly
+HOOK_BASELINE = 241          # direct hooksecurefunc / :HookScript calls before ns:SecureHook (14.5); never raise it lightly
                              # (14.6: +1, the shared VisibleEvery helper in SharedTimers.lua, which hooks OnShow/OnHide once for every window that uses it)
+                             # (15.6 DEV05: +9, raised on purpose after merging the owner's Refinement DEV05: all on the add-on's own
+                             #  frames: the raid header range driver (OnShow/OnHide), the Starcut studio page (OnShow/OnHide, Refresh),
+                             #  the options search box focus, a status-bar resize, the paste box OnHide, and the Workbench value windows)
 
 GAME = set(json.load(gzip.open(ROOT / 'tests' / 'forever_api.json.gz'))['globals'])
 TARGET = re.compile(r'^\s*([A-Za-z_]\w*)((?:\s*\.\s*\w+|\s*\[[^\]]*\])*)\s*=(?!=)')
@@ -43,7 +46,8 @@ HOOK = re.compile(r'\bhooksecurefunc\s*\(|:HookScript\s*\(|\.HookScript\s*,')
 
 def names_declared(src):
     out = set()
-    for m in re.finditer(r'\blocal\s+(?:function\s+)?([A-Za-z_][\w\s,]*)', src):
+    # (15.6) one line only: a `local a, b` with no value must not swallow the next line's `local name`
+    for m in re.finditer(r'\blocal[ \t]+(?:function[ \t]+)?([A-Za-z_][\w \t,]*)', src):
         for n in m.group(1).split(','):
             n = n.strip().split()
             if n:
@@ -100,7 +104,7 @@ def main():
         print(f'{len(found)} direct writes to the game\'s globals or tables: use ns.GameSet / ns.GameGlobal / ns.GameInsert (TaintLedger.lua)')
     if hooks > HOOK_BASELINE:
         bad = True
-        print(f'{hooks} direct hooksecurefunc / HookScript calls, over the {HOOK_BASELINE} made before 14.5: hook through ns:SecureHook / '
+        print(f'{hooks} direct hooksecurefunc / HookScript calls, over the baseline of {HOOK_BASELINE}: hook through ns:SecureHook / '
               'ns:HookScriptOn (TaintLedger.lua), which notes the owner for support reports')
     if bad:
         sys.exit(1)

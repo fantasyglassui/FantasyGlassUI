@@ -20,6 +20,9 @@ globals = {
     "BINDING_NAME_FANTASYGLASSUI_BOSSNOTE",
     "BINDING_NAME_FANTASYGLASSUI_NAVNEXT",
     "BINDING_NAME_FANTASYGLASSUI_NAVPRESS",
+    "BINDING_NAME_FANTASYGLASSUI_NEXUS",          -- (15.6) Nexus control center, priority inbox and overview keys
+    "BINDING_NAME_FANTASYGLASSUI_NEXUSINBOX",
+    "BINDING_NAME_FANTASYGLASSUI_NEXUSOVERVIEW",
     "BINDING_NAME_FANTASYGLASSUI_FRAMESONLY",     -- (15.5)
     "BINDING_NAME_FANTASYGLASSUI_CLEAN",
     "BINDING_NAME_FANTASYGLASSUI_DEATH",
@@ -579,6 +582,8 @@ read_globals = {
     "wipe",
     "C_ToyBox", "PlayerHasToy", "GetNumTitles", "GetTitleName", "IsTitleKnown",        -- (14.5) CollectPlanner.lua, Goals14More.lua
     "GetPetExperience", "GetPetActionInfo", "UnitCreatureFamily",                       -- (14.5) Goals14Class.lua
+    "GetAddOnCPUUsage", "UpdateAddOnCPUUsage",                                          -- (15.6) ReleaseDiagnostics.lua, CPU per folder
+    math = { fields = { "type" } },                                                     -- (15.6) NexusStorage16.lua, only behind `math.type and`
 }
 
 -- (14.0) The developer tests in tests/fgui_dev are fixtures: they load the add-on outside the game, so they set
@@ -590,4 +595,12 @@ files["tests/fgui_dev"] = {
     allow_defined_top = true,
     -- (14.6) fixtures also keep unused locals for readability (spare stubs, unread results)
     ignore = { "111", "112", "113", "121", "122", "131", "142", "143", "211", "231", "311", "331", "512" },
+}
+-- (15.6) the owner's 15.6 contract tests are fixtures of the same kind
+files["tests/dev156"] = {
+    std = "lua51+lua53",
+    allow_defined = true,
+    allow_defined_top = true,
+    -- (as tests/fgui_dev, and: recorder tables filled but not read back, a local redefined on the same line)
+    ignore = { "111", "112", "113", "121", "122", "131", "142", "143", "211", "231", "241", "311", "331", "411", "512" },
 }
