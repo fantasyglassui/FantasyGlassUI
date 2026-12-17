@@ -9,7 +9,7 @@
 ## OptionalDeps: Questie, FantasyGlassUI_Planner
 ## Category: User Interface
 ## X-License: All Rights Reserved
-## X-Curse-Project-ID: 1798626
+## X-Curse-Project-ID: 1882410
 ## IconTexture: Interface\AddOns\FantasyGlassUI\Media\icon.tga
 
 Gold.lua

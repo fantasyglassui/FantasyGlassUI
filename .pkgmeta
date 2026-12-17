@@ -1,13 +1,12 @@
-# How the CurseForge packager builds the release zip from this repository (see .github/workflows/release.yml).
-# The zip holds the add-on's folders side by side, as players install them.
+# How the CurseForge packager builds the core zip (see .github/workflows/release.yml).
+# (15.6) The core is the three folders below. Each optional pack has its own CurseForge project and its own
+# .pkgmeta-<pack> file; the core lists them as optional add-ons, so the CurseForge app offers them.
 package-as: FantasyGlassUI
 
 move-folders:
   FantasyGlassUI/FantasyGlassUI: FantasyGlassUI
   FantasyGlassUI/FantasyGlassUI_Options: FantasyGlassUI_Options
   FantasyGlassUI/FantasyGlassUI_Locales: FantasyGlassUI_Locales
-  FantasyGlassUI/FantasyGlassUI_Planner: FantasyGlassUI_Planner
-  FantasyGlassUI/FantasyGlassUI_Gold: FantasyGlassUI_Gold
 
 ignore:
   - .github
@@ -22,6 +21,16 @@ ignore:
   - CHANGELOG.md
   - RELEASE.md
   - LICENSE
+  - FantasyGlassUI_Planner
+  - FantasyGlassUI_Gold
+  - FantasyGlassUI_Analytics
+  - FantasyGlassUI_Workbench
+
+optional-dependencies:
+  - fantasy-glass-ui-planner
+  - fantasy-glass-ui-gold
+  - fantasy-glass-ui-analytics
+  - fantasy-glass-ui-workbench
 
 manual-changelog:
   filename: RELEASE.md

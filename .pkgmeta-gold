@@ -1,0 +1,36 @@
+# How the CurseForge packager builds the Fantasy Glass UI Gold zip: its own CurseForge project
+# (fantasy-glass-ui-gold), which needs the core (see .pkgmeta and .github/workflows/release.yml).
+package-as: FantasyGlassUI_Gold
+
+move-folders:
+  FantasyGlassUI_Gold/FantasyGlassUI_Gold: FantasyGlassUI_Gold
+
+ignore:
+  - .github
+  - .luacheckrc
+  - tests
+  - tools
+  - wiki
+  - docs
+  - specs
+  - site-src
+  - README.md
+  - CHANGELOG.md
+  - RELEASE.md
+  - LICENSE
+  - FantasyGlassUI
+  - FantasyGlassUI_Options
+  - FantasyGlassUI_Locales
+  - FantasyGlassUI_Planner
+  - FantasyGlassUI_Analytics
+  - FantasyGlassUI_Workbench
+
+required-dependencies:
+  - fantasy-glass-ui
+
+optional-dependencies:
+  - fantasy-glass-ui-planner
+
+manual-changelog:
+  filename: RELEASE.md
+  markup-type: markdown

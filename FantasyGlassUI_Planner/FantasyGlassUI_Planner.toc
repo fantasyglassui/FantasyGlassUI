@@ -9,7 +9,7 @@
 ## OptionalDeps: Questie
 ## Category: User Interface
 ## X-License: All Rights Reserved
-## X-Curse-Project-ID: 1798626
+## X-Curse-Project-ID: 1882404
 ## IconTexture: Interface\AddOns\FantasyGlassUI\Media\icon.tga
 
 GuidesAlliance.lua

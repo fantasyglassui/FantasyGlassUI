@@ -1,0 +1,33 @@
+# How the CurseForge packager builds the Fantasy Glass UI Planner zip: its own CurseForge project
+# (fantasy-glass-ui-planner), which needs the core (see .pkgmeta and .github/workflows/release.yml).
+package-as: FantasyGlassUI_Planner
+
+move-folders:
+  FantasyGlassUI_Planner/FantasyGlassUI_Planner: FantasyGlassUI_Planner
+
+ignore:
+  - .github
+  - .luacheckrc
+  - tests
+  - tools
+  - wiki
+  - docs
+  - specs
+  - site-src
+  - README.md
+  - CHANGELOG.md
+  - RELEASE.md
+  - LICENSE
+  - FantasyGlassUI
+  - FantasyGlassUI_Options
+  - FantasyGlassUI_Locales
+  - FantasyGlassUI_Gold
+  - FantasyGlassUI_Analytics
+  - FantasyGlassUI_Workbench
+
+required-dependencies:
+  - fantasy-glass-ui
+
+manual-changelog:
+  filename: RELEASE.md
+  markup-type: markdown
