@@ -83,6 +83,10 @@ def toc_lines(folder):
     return [l.rstrip("\r\n") for l in open(os.path.join(ROOT, folder, folder + ".toc"), encoding="utf-8")]
 
 
+# (15.6) Each optional pack is its own CurseForge project; the other folders ride with the core.
+PACK_PROJECTS = {"planner": "1882404", "gold": "1882410", "analytics": "1882413", "workbench": "1882417"}
+
+
 def test_folder_tocs():
     main = toc_version("FantasyGlassUI")
     for key, folder in FOLDER_KEYS.items():
@@ -90,7 +94,7 @@ def test_folder_tocs():
         meta = [l for l in lines if l.startswith("## ")]
         want = ["## Interface: 16001", "## Author: DustyMouse", f"## Version: {main}", "## LoadOnDemand: 1",
                 "## RequiredDeps: FantasyGlassUI", "## Category: User Interface", "## X-License: All Rights Reserved",
-                "## X-Curse-Project-ID: 1798626", "## IconTexture: Interface\\AddOns\\FantasyGlassUI\\Media\\icon.tga",
+                "## X-Curse-Project-ID: " + PACK_PROJECTS.get(key, "1798626"), "## IconTexture: Interface\\AddOns\\FantasyGlassUI\\Media\\icon.tga",
                 "## OptionalDeps: Questie" if key == "planner" else "## OptionalDeps: Questie, FantasyGlassUI_Planner"]
         for w in want:
             assert w in meta, f"{folder}.toc lacks {w!r}"
