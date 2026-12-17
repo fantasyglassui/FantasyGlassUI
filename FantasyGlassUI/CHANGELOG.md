@@ -2,6 +2,22 @@
 
 The releases published on CurseForge. Each lists what changed since the release before it.
 
+## 15.6.0
+
+Fantasy Glass UI is now a core and four optional packs. The core is the interface itself; the extras are separate downloads, so you install only what you use. Your settings and saved data carry over.
+
+- **Optional packs:** **Planner** (the quest route planner and guides), **Gold** (gold ideas and auction house hints), **Analytics** (fight history, farming and gold records, lifetime stats, wipe review and a weekly recap) and **Workbench** (planning, market and profession tools). Each is its own project on CurseForge and needs the core.
+- **Where did the planner go?** Updating removes the Planner and Gold folders from the core download. The packs are waiting on CurseForge's review: as soon as they appear on CurseForge, install Planner and Gold to get them back, with your routes and settings as you left them.
+- **Signature themes:** 15 new designs, five each in Glass, Fantasy and Celestial, with new artwork for rims, corners, bars and dividers. The theme picker opens on them; every earlier theme is under **Legacy**, and saved profiles keep theirs.
+- **A cleaner screen:** the cooldown tracker's row of icons is gone. The cooldown pulse and timeline still use your tracked spells.
+- **The core keeps** the live damage and threat meters, gold goals and repair costs.
+- **Settings:** search finds exact names first and understands words in any order, Home cards open their settings, and larger text gets more room.
+- **Larger text:** the damage and threat meters, nameplate auras and quest marks make room for it.
+- **Party and raid frames:** size changes made in combat wait until the fight ends, small raid cells fit their aura icons, and hidden-aura filters no longer skip the next debuff.
+- **Nameplates:** enemy casts use readable colours, and a threat change recolours only the plate it is about.
+- **Starcut:** the shine, twinkle and level-up sparkles are a little bigger than the gems instead of half the portrait.
+- **Translations:** two Workbench price labels in Russian, Portuguese, Italian, Korean and Chinese.
+
 ## Refinement DEV05 — targeted release-candidate polish (15.6.0 development)
 
 - Unit-frame aura cooldowns reappear after a readable timer replaces a failed timer, and recycled aura rims leave the accent paint registry before semantic coloring.

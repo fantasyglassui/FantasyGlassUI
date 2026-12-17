@@ -10,18 +10,16 @@ One add-on restyles everything you look at in WoW Forever: unit frames, action b
 
 **[Website](https://fantasyglassui.com)**: try every theme, make your own, and search every switch and command · **[Discord](https://discord.gg/qeSMwQWyPR)**: help, screenshots and theme codes · **[Wiki](https://github.com/fantasyglassui/FantasyGlassUI/wiki)**: the full guide · **[Roadmap](https://fantasyglassui.com/roadmap/)**: what's coming next
 
-## New in 15.5
+## New in 15.6
 
-15.0 and 15.5 add more than 350 tools between them. Everything new starts switched off: `/fgui extras` lists them by goal, with a line on when each is worth turning on.
+**Fantasy Glass UI is now a core and four optional packs.** The core is the interface itself; Planner, Gold, Analytics and Workbench are separate downloads, so you install only what you use. Your settings and saved data carry over.
 
-- **A route from where you stand.** The planner starts from your level and quest log, fits dungeons in, rebuilds itself after a hearthstone or portal, and can plan for a group of 2 to 5. `/fgui guide left` lists every quest left in the zone and why it isn't on your route.
-- **Dungeons and raids:** a readiness check before you go, every quest for a dungeon, boss splits against your best run, a run card, a raid plan with buff coverage, soft-reserve lists and loot history.
-- **Gold and professions:** the cheapest way to level a profession with a shopping list, every profession on every character in one window, where materials come from, the best hour to post, undercut warnings and gathering runs with gold per hour.
-- **Bags and characters:** search every character's bags, bank and mail; a board with every alt's level, gold, rest and next task; mail history; a bag space planner; and a shopping list shared by all your characters.
-- **Fights:** what you pressed and forgot after each fight, cooldowns on a timeline, practice-dummy runs, a swing timer, proc alerts, a cast watch for spells to interrupt, boss frames and party pet frames.
-- **Look:** a theme maker and a theme gallery inside the game, seasonal themes, unit frame layouts, Starcut on spells and talents, corner styles and frosted glass.
-- **Help and access:** a screen reader mode, text up to 200%, guide steps said aloud, a glossary, a tutorial, a "?" on every window, simple mode, setup in three questions, and a check of every theme for colour-blind eyes.
-- **Checks in the real game:** `/fgui selftest live` and `/fgui acceptance` check the add-on against WoW Forever itself, and Report a Problem includes them.
+- **Where did the planner go?** Updating removes the Planner and Gold folders from this download. Install the **Planner** and **Gold** packs to get them back: they're waiting on CurseForge's review and appear on CurseForge as soon as it's done.
+- **Signature themes:** 15 new designs, five each in Glass, Fantasy and Celestial, with new artwork for rims, corners, bars and dividers. Every earlier theme is under **Legacy**.
+- **A cleaner screen:** the cooldown tracker's row of icons is gone; the cooldown pulse and timeline stay.
+- **Larger text** has room in the meters, nameplates and settings, settings search finds exact names first, and party and raid frames wait until a fight ends to change size.
+
+15.0 and 15.5 added more than 350 tools; `/fgui extras` lists them by goal, with a line on when each is worth turning on.
 
 ## What makes it different
 
@@ -34,7 +32,7 @@ One add-on restyles everything you look at in WoW Forever: unit frames, action b
 
 ## Optional packs
 
-The core is the interface itself. Add only the extras you want: each is its own download, and the CurseForge app offers them under **Optional** on this page.
+The core is the interface itself. Add only the extras you want: each is its own download on CurseForge, and each needs the core.
 
 - **[Planner](https://www.curseforge.com/wow/addons/fantasy-glass-ui-planner):** a quest route planner. Press **Plan my route** and it works out which quests to take, in what order, and when to fly, take the boat, use your hearthstone, train or hand in. An arrow points the way, with **Speed**, **Safety** and **Story** sliders. Works with Questie.
 - **[Gold](https://www.curseforge.com/wow/addons/fantasy-glass-ui-gold):** ways to make gold from selling, farming, gathering, crafting and the auction house, with **Sell now**, **Hold** and **Vendor it** hints. Prices can come from Auctionator or TSM too.

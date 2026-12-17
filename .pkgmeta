@@ -26,12 +26,6 @@ ignore:
   - FantasyGlassUI_Analytics
   - FantasyGlassUI_Workbench
 
-optional-dependencies:
-  - fantasy-glass-ui-planner
-  - fantasy-glass-ui-gold
-  - fantasy-glass-ui-analytics
-  - fantasy-glass-ui-workbench
-
 manual-changelog:
   filename: RELEASE.md
   markup-type: markdown
