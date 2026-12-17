@@ -1,6 +1,14 @@
 local _, ns = ...
 local Secret = function(v) return ns:IsSecret(v) end
 
+-- Shared threat-role interpretation: must remain available without Analytics.
+function ns.ThreatIsTank()
+    local ok, role = pcall(UnitGroupRolesAssigned, "player")
+    if ok and not Secret(role) and role == "TANK" then return true end
+    if ok and not Secret(role) and (role == "HEALER" or role == "DAMAGER") then return false end
+    return ns.db and ns.db.role == "TANK" or false
+end
+
 -- Aggro warning: when a monster turns on you and you are not the tank. Only inside a group (alone,
 -- everything attacks you), and only when the game lets us read the threat state.
 -- (15.0, idea 95) By role (aggroByRole): a healer is warned from THREAT_WARN.HEALER percent of the tank's threat on

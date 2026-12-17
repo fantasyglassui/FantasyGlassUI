@@ -20,7 +20,7 @@ ns.PLANNER_REPAIR_BELOW = 0.5           -- gear worn below this: repair first
 ns.PLANNER_WANT_FIRST = 1.5             -- a wanted run's `first` once it is on the way: above a class quest's hub (1), below an item's (2)
 local WANT_FIRST = ns.PLANNER_WANT_FIRST
 
-local function Num(v) if type(v) == "number" and not ns:IsSecret(v) and v == v then return v end end
+local function Num(v) if type(v) == "number" and not ns:IsSecret(v) and v == v and math.abs(v) < math.huge then return v end end
 local function Clean(s)
     if type(s) ~= "string" or ns:IsSecret(s) then return nil end
     s = s:gsub("|", "")

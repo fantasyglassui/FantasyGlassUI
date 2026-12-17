@@ -180,7 +180,7 @@ end
 ------------------------------------------------------------------------------------------
 -- Events: logout and every minute (the rest), entering a zone (its kind), a profession window (its recipes)
 ------------------------------------------------------------------------------------------
-do
+if ns:ReforgedRecorderWanted("FantasyGlassUI_Planner") then
     local ev = CreateFrame("Frame")
     for _, e in ipairs({ "PLAYER_LOGOUT", "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "PLAYER_UPDATE_RESTING",
                          "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE" }) do pcall(ev.RegisterEvent, ev, e) end

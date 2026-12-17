@@ -18,25 +18,47 @@ end
 --   /fgui bartexture Minimalist  use that bar texture   /fgui bartexture off
 -- Our own bar textures are offered to other add-ons the same way.
 ------------------------------------------------------------------------------------------
+local function MediaMethod(lib, key)
+    if Secret(lib) or type(lib) ~= "table" then return nil end
+    local ok, f = pcall(function() return lib[key] end)
+    if ok and not Secret(f) and type(f) == "function" then return f end
+end
 local function Library()
     local stub = _G.LibStub
-    if type(stub) ~= "table" and type(stub) ~= "function" then return nil end
+    if Secret(stub) or (type(stub) ~= "table" and type(stub) ~= "function") then return nil end
     local ok, lib = pcall(stub, "LibSharedMedia-3.0", true)
-    return (ok and type(lib) == "table" and type(lib.Fetch) == "function") and lib or nil
+    if ok and MediaMethod(lib, "Fetch") then return lib end
+end
+local function MediaNames(lib, media)
+    local list = MediaMethod(lib, "List")
+    if not list then return {} end
+    local ok, names = pcall(list, lib, media)
+    if not ok or Secret(names) or type(names) ~= "table" then return {} end
+    local out = {}
+    -- Do not execute a provider metatable while inspecting returned names.
+    for i = 1, 4096 do
+        local name = rawget(names, i)
+        if Secret(name) then return {} end
+        if name == nil then break end
+        if type(name) ~= "string" or name == "" then return {} end
+        out[#out + 1] = name
+    end
+    return out
 end
 ns.SharedMedia = Library
 -- Called by the look code after it has chosen our own font and bar texture.
 function ns:ApplySharedMedia()
     local lib = Library()
-    if not lib or not ns.db then return false end
+    local fetch = MediaMethod(lib, "Fetch")
+    if not fetch or not ns.db then return false end
     local used = false
-    if type(ns.db.sharedFont) == "string" then
-        local ok, path = pcall(lib.Fetch, lib, "font", ns.db.sharedFont, true)
-        if ok and type(path) == "string" then ns.FONT, ns.TITLEFONT, ns.FONTFLAGS = path, path, ""; used = true end
+    if not Secret(ns.db.sharedFont) and type(ns.db.sharedFont) == "string" then
+        local ok, path = pcall(fetch, lib, "font", ns.db.sharedFont, true)
+        if ok and not Secret(path) and type(path) == "string" and path ~= "" then ns.FONT, ns.TITLEFONT, ns.FONTFLAGS = path, path, ""; used = true end
     end
-    if type(ns.db.sharedBar) == "string" then
-        local ok, path = pcall(lib.Fetch, lib, "statusbar", ns.db.sharedBar, true)
-        if ok and type(path) == "string" then ns.BAR = path; used = true end
+    if not Secret(ns.db.sharedBar) and type(ns.db.sharedBar) == "string" then
+        local ok, path = pcall(fetch, lib, "statusbar", ns.db.sharedBar, true)
+        if ok and not Secret(path) and type(path) == "string" and path ~= "" then ns.BAR = path; used = true end
     end
     return used
 end
@@ -48,8 +70,8 @@ function ns:MediaCommand(kind, text)
     text = ns.Trim(text)
     if kind == "list" or text == "" then
         for _, m in ipairs({ "font", "statusbar" }) do
-            local ok, names = pcall(lib.List, lib, m)
-            ns:PrintRaw(ns:Tr(m == "font" and "Fonts" or "Bar textures") .. ": " .. ((ok and type(names) == "table") and table.concat(names, ", ") or "-"))
+            local names = MediaNames(lib, m)
+            ns:PrintRaw(ns:Tr(m == "font" and "Fonts" or "Bar textures") .. ": " .. (#names > 0 and table.concat(names, ", ") or "-"))
         end
         return true
     end
@@ -58,8 +80,7 @@ function ns:MediaCommand(kind, text)
         ns:Print("Back to our own. Type /reload to see it everywhere.")
     else
         local found
-        local ok, names = pcall(lib.List, lib, media)
-        for _, name in ipairs((ok and type(names) == "table") and names or {}) do if tostring(name):lower() == text:lower() then found = name end end
+        for _, name in ipairs(MediaNames(lib, media)) do if name:lower() == text:lower() then found = name end end
         if not found then ns:Print("Nothing called \"%s\" here. /fgui media lists what there is.", text); return false end
         ns.db[key] = found
         ns:Print("Using \"%s\". Type /reload to see it everywhere.", found)
@@ -72,11 +93,12 @@ do
     ev:RegisterEvent("PLAYER_LOGIN")
     ev:SetScript("OnEvent", ns:Guard("Shared media", function()
         local lib = Library()
-        if not lib or type(lib.Register) ~= "function" or not ns.MEDIA then return end
-        pcall(lib.Register, lib, "statusbar", "Fantasy Glass", ns.MEDIA .. "bar_glass.tga")
-        pcall(lib.Register, lib, "statusbar", "Fantasy Glass (plain)", ns.MEDIA .. "bar.tga")
-        pcall(lib.Register, lib, "statusbar", "Fantasy Glass (metal)", ns.MEDIA .. "bar_fantasy.tga")       -- (14.0)
-        pcall(lib.Register, lib, "statusbar", "Fantasy Glass (starlight)", ns.MEDIA .. "bar_celestial.tga")
+        local register = MediaMethod(lib, "Register")
+        if not register or not ns.MEDIA then return end
+        pcall(register, lib, "statusbar", "Fantasy Glass", ns.MEDIA .. "bar_glass.tga")
+        pcall(register, lib, "statusbar", "Fantasy Glass (plain)", ns.MEDIA .. "bar.tga")
+        pcall(register, lib, "statusbar", "Fantasy Glass (metal)", ns.MEDIA .. "bar_fantasy.tga")       -- (14.0)
+        pcall(register, lib, "statusbar", "Fantasy Glass (starlight)", ns.MEDIA .. "bar_celestial.tga")
     end))
 end
 

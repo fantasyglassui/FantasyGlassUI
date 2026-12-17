@@ -6,7 +6,7 @@ local _, ns = ...
 --
 -- Here, in the main add-on: the loader (ns:LoadFolder), the stand-ins that load a folder and hand the
 -- call on (as ns.optionsStubs do for the options folder), the ways in that must answer before a folder
--- is loaded (the launcher, the auction house, /fgui guide gold and the planner's command words), the
+-- is loaded (the launcher, /fgui guide gold and the planner's command words), the
 -- login load while you follow the plan, and the "file done" handshake that tells a folder that loaded
 -- whole from one where a file stopped part way.
 --
@@ -17,7 +17,6 @@ local _, ns = ...
 local type, pairs, ipairs, tostring, pcall = type, pairs, ipairs, tostring, pcall
 
 -- Folder seams (what the main add-on calls in the folders):
---   GoldAuctionShow
 --   GoldBagSpaceCommand
 --   GoldGo
 --   GoldOpen
@@ -34,6 +33,7 @@ local type, pairs, ipairs, tostring, pcall = type, pairs, ipairs, tostring, pcal
 --   PlannerInnSuggest
 --   PlannerIntro
 --   PlannerIntroDue
+--   PlannerKeyFrames
 --   PlannerKnownFactions
 --   PlannerLogSource
 --   PlannerMapRecolor
@@ -48,6 +48,7 @@ local type, pairs, ipairs, tostring, pcall = type, pairs, ipairs, tostring, pcal
 --   PlannerRepStandingName
 --   PlannerReplan
 --   PlannerRiding
+--   PlannerRoute2Muted
 --   PlannerSailText
 --   PlannerSessionSkip
 --   PlannerSetRepGoal
@@ -62,12 +63,12 @@ local type, pairs, ipairs, tostring, pcall = type, pairs, ipairs, tostring, pcal
 -- end of folder seams
 -- (Every ns.Planner* and ns.Gold* that a file of FantasyGlassUI/ or FantasyGlassUI_Options/ uses and that is not
 -- defined in FantasyGlassUI/ by name: each is defined in a folder file. A call site checks it is there first, or it
--- is one of the stand-ins below, which load the folder: GoldAuctionShow, GoldOpen, PlannerCatchUp, PlannerOpen, PlannerStart.
+-- is one of the stand-ins below, which load the folder: GoldOpen, PlannerCatchUp, PlannerOpen, PlannerStart.
 -- tests/test_addon.py::test_folder_seams_listed keeps this list true.)
 
 ns.FOLDERS = {
     planner = { addon = "FantasyGlassUI_Planner", files = {
-        "PlannerSource.lua", "Planner.lua", "PlannerRoute.lua", "PlannerStops.lua", "PlannerPath.lua", "PlannerAdvice.lua",
+        "GuidesAlliance.lua", "GuidesHorde.lua", "PlannerSource.lua", "Planner.lua", "PlannerRoute.lua", "PlannerStops.lua", "PlannerPath.lua", "PlannerAdvice.lua",
         "PlannerDungeons.lua", "PlannerClass.lua", "PlannerMap.lua", "PlannerPages.lua", "PlannerPace.lua", "PlannerRecords.lua",
         "PlannerSharedTimes.lua", "PlannerShare.lua",
         "PlannerGroup.lua", "PlannerDuo.lua", "PlannerCode.lua", "PlannerIntro.lua", "PlannerWindow.lua", "PlannerGo.lua",
@@ -75,6 +76,7 @@ ns.FOLDERS = {
         "Planner14_5Danger.lua", "Planner14_5Rested.lua", "Planner14_5Craft.lua", "Planner14_5Chain.lua",
         "Planner15DungeonQuests.lua", "Planner15Log.lua", "Planner15Dungeons.lua",   -- (15.0)
         "Planner15LvLog.lua", "Planner15LvPace.lua", "Planner15LvWorld.lua",                       -- (15.0: levelling)
+        "PlannerGroupSize155.lua",
         "Planner155Route.lua", "Planner155Goals.lua",                                                -- (15.5: levelling and the route)
     },
         broken = "The planner could not start: /fgui check lists why.",
@@ -155,7 +157,7 @@ function ns:LoadFolder(key, quiet)
         local ok, v = pcall(IsLoggedIn)
         if not (ok and ns.Yes(v)) then return false end
     end
-    if ns.Yes(InCombatLockdown()) then
+    if not ns:CanColdLoadAddon() then
         if not quiet then ns:Print("Not during a fight.") end
         return false
     end
@@ -165,13 +167,7 @@ function ns:LoadFolder(key, quiet)
     end
     if loading[key] then return false end
     loading[key] = true
-    local load = C_AddOns and C_AddOns.LoadAddOn
-    local reason, loaded = "this game client cannot load an add-on on request", false
-    if type(load) == "function" then
-        local ok, yes, why = pcall(load, f.addon)             -- (switched off in the AddOns list: "DISABLED", and it stays off)
-        loaded = ok and yes and true or false
-        reason = ok and (type(why) == "string" and why or "it did not finish loading") or tostring(yes)
-    end
+    local loaded, reason = ns:TryLoadAddon(f.addon)
     loading[key] = nil
     if not loaded then
         if quiet then return false end
@@ -194,7 +190,7 @@ function ns:LoadFolder(key, quiet)
     -- (the game may load another folder with it, an optional dependency: every folder whose files all finished is
     -- ready now, and does its late work at once, not at its first use)
     for other, g in pairs(ns.FOLDERS) do
-        if not ns.folderReady[other] and not ns.folderBroken[other] and type(g) == "table" and type(g.files) == "table" and #g.files > 0 then
+        if not ns.healthOff[other] and not loading[other] and not ns.folderReady[other] and not ns.folderBroken[other] and type(g) == "table" and type(g.files) == "table" and #g.files > 0 then
             local all = true
             for _, file in ipairs(g.files) do if not (done[other] and done[other][file]) then all = false end end
             if all then ns.folderReady[other] = true; RunLate(other) end
@@ -209,7 +205,7 @@ function ns:LoadGold(quiet) return ns:LoadFolder("gold", quiet) end
 -- tests/folder_stubs.py, for forever_audit.py and the seam test: keep it one table of quoted names.)
 local FOLDER_STUBS = {
     planner = { "PlannerStart", "PlannerOpen", "PlannerCatchUp" },
-    gold = { "GoldOpen", "GoldAuctionShow" },
+    gold = { "GoldOpen" },
 }
 ns.folderStubs = {}
 for key, names in pairs(FOLDER_STUBS) do
@@ -228,7 +224,7 @@ end
 do
     local busy = {}
     for _, word in ipairs({ "duo", "share", "keys", "plan", "rested", "today", "dungeons",   -- (14.5: rested, today; 15.0: dungeons)
-        "cleanup", "groups", "forecast", "week", "replay", "grind", "hearth", "zones", "flights", "leads", "checkpoint",   -- (15.0: levelling)
+        "cleanup", "groups", "groupsize", "forecast", "week", "replay", "grind", "hearth", "zones", "flights", "leads", "checkpoint",   -- (15.0: levelling)
         "rebuild", "left", "chain", "leg", "text", "items", "riding", "diary", "otherfaction", "cap" }) do                  -- (15.5)
         ns.GuideRegisterCommand(word, function(rest)
             if busy[word] or not ns:LoadPlanner() then return false end
@@ -243,13 +239,16 @@ end
 ------------------------------------------------------------------------------------------
 -- Gold's ways in (they answer before the gold folder is loaded):
 -- the launcher's tooltip line and Ctrl-click, the guide panel's "..." entry, /fgui guide gold, the
--- auction house's panel.
+-- standalone gold window.
 ------------------------------------------------------------------------------------------
-local ahWaiting = false                -- (the auction house opened in a fight, the gold folder not loaded yet)
--- "Gold ideas at the auction house" (ns.db.goldAuctionPanel, on unless switched off): off, the auction house loads
--- nothing and shows no panel.
-local function AuctionPanelOn() return not (ns.db and ns.db.goldAuctionPanel == false) end
-ns.GoldAuctionPanelOn = AuctionPanelOn
+-- Retired auction sidebar: legacy callers and saved switches cannot load it.
+function ns.GoldAuctionPanelOn() return false end
+function ns:GoldAuctionShow() return nil end
+function ns:GoldAuctionApplySwitch()
+    local p = ns.goldPanel
+    if type(p) == "table" then p.suiGoldOn = false; p:Hide() end
+    return false
+end
 do
     local prevTip, prevClick = ns.LauncherTipExtra, ns.LauncherClickExtra
     function ns.LauncherTipExtra(tooltip)
@@ -266,44 +265,7 @@ do
     ns.GuideRegisterAction("panel", "gold", "Ways to make gold", function() ns:GoldOpen() end, nil, true)   -- (whatever guide you follow)
     ns.GuideRegisterCommand("gold", function() ns:GoldOpen(); return true end)
 
-    local ev = CreateFrame("Frame")
-    pcall(ev.RegisterEvent, ev, "AUCTION_HOUSE_SHOW")
-    pcall(ev.RegisterEvent, ev, "AUCTION_HOUSE_CLOSED")
-    local guarded, ahOpen
-    ev:SetScript("OnEvent", function(_, event)
-        if event == "AUCTION_HOUSE_SHOW" then ahOpen = true elseif event == "AUCTION_HOUSE_CLOSED" then ahOpen, ahWaiting = false, false end
-        if event == "PLAYER_REGEN_ENABLED" then                  -- (the auction house opened in a fight: loaded now, if it is still open)
-            pcall(ev.UnregisterEvent, ev, "PLAYER_REGEN_ENABLED")
-            local was = ahWaiting
-            ahWaiting = false
-            if was and ahOpen and AuctionPanelOn() and ns:LoadGold(true) then ns:GoldAuctionShow() end
-            return
-        end
-        if event ~= "AUCTION_HOUSE_SHOW" and event ~= "AUCTION_HOUSE_CLOSED" then return end
-        guarded = guarded or ns:Guard("Gold", function(e)
-            local panelNow = ns.goldPanel
-            if e == "AUCTION_HOUSE_SHOW" then
-                if not AuctionPanelOn() then return end
-                if ns.Yes(InCombatLockdown()) then   -- (an automatic load: after the fight, quietly)
-                    ahWaiting = true
-                    pcall(ev.RegisterEvent, ev, "PLAYER_REGEN_ENABLED")
-                    return
-                end
-                if ns:LoadGold(true) then ns:GoldAuctionShow() end
-            elseif type(panelNow) == "table" then panelNow.suiGoldOn = false; panelNow:Hide() end
-        end)
-        guarded(event)
-    end)
-    -- The switch changed (ns:ApplyInstant): off, the panel goes; on, with the auction house open, it comes.
-    function ns:GoldAuctionApplySwitch()
-        local p = ns.goldPanel
-        if not AuctionPanelOn() then
-            if type(p) == "table" then p.suiGoldOn = false; p:Hide() end
-            return false
-        end
-        if ahOpen and not ns.Yes(InCombatLockdown()) and ns:LoadGold(true) then ns:GoldAuctionShow() end
-        return true
-    end
+
 end
 
 ------------------------------------------------------------------------------------------
@@ -317,7 +279,7 @@ local function Following()
     if not ns:GuideOn() then return false end
     local st = ns.GuideState and ns.GuideState()
     local name = type(st) == "table" and st.name or nil
-    return name ~= nil and (name == ns.GUIDE_PLANNED or name == ns.GUIDE_TRIP)
+    return name ~= nil and (name == ns.GUIDE_PLANNED or name == ns.GUIDE_TRIP or (ns.GuideBuiltinKnown and ns.GuideBuiltinKnown(name)))
 end
 -- In a fight (a /reload in one): when it ends, the same checks again, then the load.
 function LoginLoad()
@@ -325,7 +287,15 @@ function LoginLoad()
         ns:AfterFight("Planner", function() if Following() then LoginLoad() end end, true)
         return
     end
-    if ns:LoadPlanner(true) and ns.PlannerReplan then ns:PlannerReplan("loading screen") end
+    if ns:LoadPlanner(true) then
+        local st = ns.GuideState and ns.GuideState()
+        local name = type(st) == "table" and st.name or nil
+        if name == ns.GUIDE_PLANNED or name == ns.GUIDE_TRIP then
+            if ns.PlannerReplan then ns:PlannerReplan("loading screen") end
+        elseif ns.GuideAdvance then
+            ns:GuideAdvance()
+        end
+    end
 end
 do
     local ev = CreateFrame("Frame")
@@ -334,7 +304,7 @@ do
         if event ~= "PLAYER_LOGIN" or not ns:GuideOn() then return end
         local st = ns.GuideState and ns.GuideState()
         local name = type(st) == "table" and st.name or nil
-        if name == nil or not (name == ns.GUIDE_PLANNED or name == ns.GUIDE_TRIP) then return end
+        if name == nil or not (name == ns.GUIDE_PLANNED or name == ns.GUIDE_TRIP or (ns.GuideBuiltinKnown and ns.GuideBuiltinKnown(name))) then return end
         LoginLoad()
     end)
 end
@@ -366,8 +336,8 @@ function ns.HiddenCommand(msg)
 end
 do
     local entries = {
-        { "planner", "Planner", "/fgui plan", function() ns:PlannerOpen() end },
-        { "gold", "Ways to make gold", "/fgui guide gold", function() ns:GoldOpen() end },
+        { "planner", "Planner", "/fgui plan", function() ns:PlannerOpen() end, function() return ns:ReforgedRecorderWanted("FantasyGlassUI_Planner") end },
+        { "gold", "Ways to make gold", "/fgui guide gold", function() ns:GoldOpen() end, function() return ns:ReforgedRecorderWanted("FantasyGlassUI_Gold") end },
     }
     if ns.RegisterToolExtra then
         for _, e in ipairs(entries) do ns.RegisterToolExtra(e[1], e[2], e[3], e[4], e[5]) end

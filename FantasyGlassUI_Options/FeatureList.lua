@@ -79,7 +79,6 @@ local groups = {
         { "totems",         "Totem timers" },
         { "imbueReminder",  "Weapon imbue reminder" },
         { "aggroWarn",      "Aggro warning (in groups)" },
-        { "cooldowns",      "Cooldown tracker" },
         { "customAlerts", "Custom alerts" },
         { "speakAlerts", "Spoken alerts" },
         { "cdTimeline", "Cooldown timeline" },
@@ -121,7 +120,6 @@ local groups = {
         { "rangeDot",       "Range dot by the target" },     -- (15.0)
         { "healAssign",     "Raid frames: mark the tanks I heal" },     -- (15.0)
         { "aggroByRole",    "Aggro warning: by my role" },     -- (15.0)
-        { "cdGrouped",      "Cooldown tracker: in groups" },     -- (15.0)
         { "castLatency",    "Cast bar: latency marker" },     -- (15.0)
         { "fightLog",       "Fight log: my damage by ability (/fgui fights)" },     -- (15.0)
         { "interruptLine",  "Fight log: my interrupts in chat" },     -- (15.0)
@@ -411,7 +409,6 @@ local groups = {
         { "auctionHelper",  "Auction house helper" },
         { "goldUndercutVisit", "Auction house: undercut since my last visit" },     -- (15.5)
         { "chatLinkPrice",  "Trade chat: my price after linked items" },     -- (15.5)
-        { "goldAuctionPanel", "Gold ideas at the auction house" },
         { "goldLedger",     "Gold: where it went" },
         { "goldActivity",   "Gold: an hour by activity" },
         { "goldBuybackWarn", "Vendors: warn about valuables in buyback" },     -- (15.0)
@@ -519,7 +516,6 @@ local DESC = {
     totems        = "An icon for each active totem with its time left.",
     imbueReminder = "A note when your weapon imbue (or poison) is missing or about to run out.",
     aggroWarn     = "A warning when a monster turns on you in a group and you are not the tank.",
-    cooldowns     = "A row of abilities you choose, each showing its cooldown. Choose them below.",
     buffAlerts    = "A large icon when a buff you chose is on you. Choose them below.",
     actionBars    = "Restyled action bars, and a Menu button in place of the game's micro menu.",
     cooldownText  = "Seconds remaining, as numbers, on action buttons.",
@@ -621,7 +617,7 @@ local DESC = {
     barEngine     = "Our own action bars in place of the game's: eight bars of real action buttons, each with its own number of buttons, rows, size, spacing and direction, set at once below without the game's Edit Mode. Bar 1 changes page with your stance, form or stealth. Your key bindings press them. Needs Action bars on, and a /reload.",
     profCooldowns = "Remembers each character's once-a-day crafts (transmutes and the like) whenever a profession window is open, and says when one is ready again. /fgui profcd lists them for all your characters.",
     skillUps      = "A Skill-ups button on the profession window: the recipes you know that still give skill points, best first. What you can make now comes first, then what needs the fewest materials (counting your other characters), orange before yellow before green.",
-    cdTimeline = "The abilities on your cooldown tracker list sliding along one slim bar towards ready, with the last seconds stretched out so they are easy to read. In a fight the game may hide cooldowns: those wait at the right end with the game's own sweep.",
+    cdTimeline = "Your tracked abilities sliding along one slim bar towards ready, with the last seconds stretched out so they are easy to read. In a fight the game may hide cooldowns: those wait at the right end with the game's own sweep.",
     readyReport = "When a ready check starts, lists anyone missing food, a flask or elixir, or a class buff someone in the group can give. Only outside a fight. /fgui ready shows it any time.",
     rareMemory = "Remembers where the rare alert spotted each rare or treasure, and marks them on the world map. Only what you have found yourself. /fgui rares lists them.",
     questRewards = "The experience and money each quest gives, beside its name on the tracker; in gold once the quest is ready to turn in.",
@@ -710,7 +706,7 @@ local DESC = {
     lootBindSolo  = "When you loot alone, the question \"Looting this item will bind it to you\" is answered for you. In a group it stays a question. Hold Shift as you loot to be asked all the same. Presets never change this.",
     autoRoleCheck = "When the group finder asks everyone to confirm their role, yours is confirmed as you last set it. Hold Shift as the check arrives to answer it yourself. Presets never change this.",
     plateQuest    = "A yellow ! beside the nameplate of anything you still need for a quest, so it can be picked out of a pack at a glance.",
-    cooldownPulse = "When an ability on the cooldown tracker comes off cooldown, its icon appears in the middle of the screen for a moment. Choose the abilities below; place the pulse in move mode.",
+    cooldownPulse = "When a tracked ability comes off cooldown, its icon appears in the middle of the screen for a moment. Choose the abilities below; place the pulse in move mode.",
     rotationHelper = "A small strip of icons showing the ability to use next, by your class's priority list: only spells you know, off cooldown and usable, with your combo points, the target's health and your buffs and debuffs in mind. It only shows; it never presses anything. In boss fights, where the game hides what it needs, it shows nothing rather than guess. Shift-drag to move it; right-click it or type /fgui rotation to change the order.",     -- (15.0)
     readyAlert    = "When someone starts a ready check: a sound that plays even with the game in another window, the game's icon flashing in the taskbar, and a notice saying who asked.",
     buffMissing   = "Buffs that should always be on you (Lightning Shield, a seal, an aura): an icon with a ! shows while one is missing. Choose them with /fgui remind and the buff's name. Not shown while dead, on a flight, or resting in a city.",
@@ -733,7 +729,6 @@ local DESC = {
     powerTicks    = "Energy and mana come back in ticks two seconds apart: a spark rides your power bar to the next one, learned from your own bar. After you spend mana, a line along the top of the bar runs down the five seconds in which your spirit brings little back. In a fight where the game hides your power, the spark stops.",     -- (15.0)
     comboPlanner  = "Rogues and druids in cat form: the combo bar lights in your accent once you have the points to finish (5, or /fgui finisher Rupture 4), dimmer while the energy is still to come, and a thin mark on the energy bar shows what the finisher costs. It never presses anything.",     -- (15.0)
     rangeDot      = "A small diamond by your target: green when your main spell reaches and can be cast, yellow when it reaches but can't be cast now, red when out of range. The main spell is the first on bar 1 with a range, or the one you name with /fgui rangespell. Place it in move mode.",     -- (15.0)
-    cdGrouped     = "The cooldown tracker's abilities in three groups, defensive, offensive and utility, each with its small heading. An ability's group is guessed from its description in the game; /fgui cdgroup <ability> defensive sets it yourself.",     -- (15.0)
     ufBossCompact = "Slim boss frames, without the power bar and closer together, for fights with several bosses. Takes effect after a reload.",     -- (15.0)
     castLatency   = "The end of your cast bar is shaded for as long as your latency (at least the game's spell queue window): once the fill reaches it, you can start your next cast.",     -- (15.0)
     fightLog      = "After each fight, your own damage and healing by ability and your interrupts are kept, from the game's own damage meter, for your last ten fights: /fgui fights shows them. Needs a game client that shares its meter.",     -- (15.0)
@@ -765,7 +760,6 @@ local DESC = {
     lockoutGem155 = "Under Starcut, one more status gem under the minimap: it empties as the week runs down to the reset of your raid lockouts, warm while you are saved to something. Its tooltip lists this character's lockouts and when each resets.",     -- (15.5)
     raidSizeLayouts15 = "With \"A separate layout for solo, party and raid\" on (Layout tab), a raid of up to 10, up to 20 and up to 40 players each keeps its own layout of panels and frame sizes, which comes into place as the raid grows.",     -- (15.0)
     runLog        = "Each dungeon and raid you go into is a run: how long it took, the bosses killed and when, the wipes on each, your deaths and your rare and better loot. /fgui runs lists them place by place, each with its best time (the quickest of the runs that killed the most bosses). Stepping out to repair is still the same run.",
-    goldAuctionPanel = "Beside the auction house, a panel of ways to make gold with what this character has. It loads the gold folder the first time you open the auction house; off, the auction house loads and shows nothing of it.",
     farming       = "/fgui farm starts a session: a small panel shows the time and what you make an hour, in gold and in the items you loot (the auction price you have seen, or the vendor's). /fgui farm again lists every item; /fgui farm stop ends it, and the session counts in your weekly recap.",
     threatMeter   = "A small panel of its own: in a group, with a hostile target, who has how much threat on it, most first, up to five of you. Your row turns the warning color near the top and the danger color when you would pull the target. Works without the damage meter. Move it with /fgui move.",
     lootBossTip   = "Point at a boss and its tooltip lists what it drops that is on your wishlist or would be an upgrade for you, with how often you have seen it drop. From the loot browser's book (and the dungeon journal where the game has one).",
@@ -981,7 +975,8 @@ local NO_PRESET = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildR
                     tweakCamera = true, tweakErrorVoice = true, tweakBgSound = true, tweakScreenshot = true,
                     tweakAutoLoot = true, tweakLootMouse = true, tweakSelfCast = true, tweakPlateRange = true, tweakPlateStack = true, tweakPlateTarget = true, tweakPlateDim = true, tweakCameraFollow = true, tweakWeather = true, tweakBgFps = true, tweakTutorials = true, tweakProfanity = true, tweakMusic = true, tweakAmbience = true, tweakDeathGrey = true, tweakGlow = true }
 local MINIMAL = {
-    unitFrames = true, ufParty = true, ufBoss = true, launcher = true, minimapPlanner = true, minimapGold = true, mirrorBars = true, raidFrames = true, playerCast = true, auraBars = true, xpBar = true, nameplates = true,
+    damageMeter = true, threatMeter = true,
+    unitFrames = true, ufParty = true, ufBoss = true, launcher = true, mirrorBars = true, raidFrames = true, playerCast = true, auraBars = true, xpBar = true, nameplates = true,
     actionBars = true, cooldownText = true, minimap = true, infobar = true, questTracker = true, questLog = true, windows = true,
     tooltip = true, bagWindow = true, bankWindow = true, storage = true, chat = true, chatSkin = true,
 }
@@ -998,7 +993,7 @@ function ns:PresetValue(preset, key)
     if NO_PRESET[key] then return nil end
     if preset == "EVERYTHING" then return true end
     if preset == "MINIMAL" then return MINIMAL[key] and true or false end
-    if preset == "RESTYLE" then return (MINIMAL[key] and not REPLACES[key]) and true or false end
+    if preset == "RESTYLE" then return (key ~= "damageMeter" and key ~= "threatMeter" and MINIMAL[key] and not REPLACES[key]) and true or false end
     local d = ns.defaults[key]
     if type(d) == "boolean" then return d end
     return nil
@@ -1011,7 +1006,7 @@ ns.simpleFeatures = {}
 for _, key in ipairs({
     "unitFrames", "ufParty", "raidFrames", "nameplates", "playerCast", "xpBar",
     "actionBars", "barEngine", "cooldownText",
-    "roleHUD", "classBar", "cooldowns", "threatMeter", "damageMeter", "deathRecap", "bossTimer", "buffMissing",
+    "roleHUD", "classBar", "threatMeter", "damageMeter", "threatCompact", "meterDock", "meterAuto", "deathRecap", "bossTimer", "buffMissing",
     "minimap", "buttonBag", "infobar", "mapCoords", "clock12",
     "windows", "characterWindow", "tooltip", "itemCounts", "questTracker", "questLog", "autoQuest",
     "toasts", "lootRoll", "rollAdvice", "bossGuide", "weeklyRecap", "afkScreen",
@@ -1021,6 +1016,9 @@ for _, key in ipairs({
     "autoInvite", "skipCinematics", "autoRes", "autoSummon", "fastLoot",
     "tweakCamera", "tweakAutoLoot", "tweakTutorials",
 }) do ns.simpleFeatures[key] = true end
+-- The focused view keeps these optional systems discoverable only in All options.
+for key in pairs(ns.reforgedScope or {}) do ns.simpleFeatures[key] = nil end
+
 -- (which sections show in simple settings is in Categories.lua: those with an everyday switch, and a few more)
 function ns:SettingsSimple() return type(ns.root) == "table" and ns.root.settingsMode == "simple" end
 
@@ -1043,7 +1041,7 @@ local NEEDS = {
     bagSecMine = "bagWindow", bagSecUpgrades = "bagWindow", bagSecSets = "bagWindow", bagSecBoE = "bagWindow",
     starcutGemsMore = "starcutMinimap",
     raidHealerMode = "raidFrames", threatCompact = "threatMeter",     -- (14.5)
-    cdGrouped = "cooldowns", ufBossCompact = "ufBoss", castLatency = "playerCast", interruptLine = "fightLog",     -- (15.0)
+    ufBossCompact = "ufBoss", castLatency = "playerCast", interruptLine = "fightLog",     -- (15.0)
     fightDetails = "fightLog", ufPartyPets = "ufParty", raidLowHealth = "raidFrames", myAggroRim = "unitFrames",     -- (15.5)
     bossNoteSpeak = "bossNotes", starcutContrast = "unitFrames",     -- (15.0)
     runSummary15 = "runLog",     -- (15.0)
@@ -1061,7 +1059,35 @@ local NEEDS = {
     seasonDecor = "unitFrames", starcutSpellsTalents = "windows",     -- (15.5)
 }
 ns.featureNeeds = NEEDS
-function ns:FeatureHidden(key) return (ns.aurasLocked and LOCKED_HIDE[key]) and true or false end
+local function UnavailableFeature(self, key)
+    if self.ReforgedRecorderWanted then
+        if key == "questGuide" and not self:ReforgedRecorderWanted("FantasyGlassUI_Planner", "FantasyGlassUI_Gold") then return true end
+        if (key == "minimapPlanner" or key == "shareRoute" or key == "followLeaderRoute")
+            and not self:ReforgedRecorderWanted("FantasyGlassUI_Planner") then return true end
+        if key == "minimapGold" and not self:ReforgedRecorderWanted("FantasyGlassUI_Gold") then return true end
+    end
+    if self.ReforgedFeatureAvailable and not self:ReforgedFeatureAvailable(key) then return true end
+    if key == "interruptLine" and not self.reforgedAnalyticsReady then return true end
+    return (self.aurasLocked and LOCKED_HIDE[key]) and true or false
+end
+function ns:FeatureHidden(key)
+    local seen = {}
+    while key and not seen[key] do
+        if UnavailableFeature(self, key) then return true end
+        seen[key] = true
+        key = NEEDS[key]
+    end
+    return false
+end
+function ns:ReforgedFocusedFeature(key)
+    local seen = {}
+    while key and not seen[key] do
+        if self.reforgedScope and self.reforgedScope[key] then return false end
+        seen[key] = true
+        key = NEEDS[key]
+    end
+    return true
+end
 function ns:FeatureLabel(key, label) return (ns.aurasLocked and LOCKED_LABEL[key]) or label end
 local function EachFeature(fn)
     for _, group in ipairs(groups) do
@@ -1232,7 +1258,7 @@ local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRan
                   bagKeyring = true, questCleanAfter = true, mailHistory = true, briefMailExpiry = true,     -- (15.5)
                   tweakCamera = true, tweakErrorVoice = true, tweakBgSound = true, tweakScreenshot = true,
                   tweakAutoLoot = true, tweakLootMouse = true, tweakSelfCast = true, tweakPlateRange = true, tweakPlateStack = true, tweakPlateTarget = true, tweakPlateDim = true, tweakCameraFollow = true, tweakWeather = true, tweakBgFps = true, tweakTutorials = true, tweakProfanity = true, tweakMusic = true, tweakAmbience = true, tweakDeathGrey = true, tweakGlow = true,
-                  meterAuto = true, whisperInviteAll = true, minimapPlanner = true, minimapGold = true, goldAuctionPanel = true, chatButtons = true,
+                  meterAuto = true, whisperInviteAll = true, minimapPlanner = true, minimapGold = true, chatButtons = true,
                   runSummary15 = true, raidSizeLayouts15 = true,     -- (15.0)
                   plateHealthPlate = true, plateCastImportant = true, groupCDsByTime = true, threatCompact = true, executeClass = true, pullTimerBar = true,     -- (14.5)
                   glassWorldTint = true, headingCaps = true, themeRaidLock = true,     -- (14.0)
@@ -1247,7 +1273,7 @@ local INSTANT = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRan
                   partyStepShare = true, lootNoteShare = true, bgScore = true, chatHide = true, guildEventRemind = true }     -- (15.5)
 ns.featureInstant = INSTANT
 function ns:ApplyInstant()                                   -- redraw whatever those switches show
-    for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapSky", "TrackerRefresh", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "GoldAuctionApplySwitch", "ApplyChatButtons", "ApplyStarcutScope", "ApplyThemeDetails", "ApplyButtonLook", "RefreshBarExtras", "ApplyStarcutControls", "ApplyStarcutAuras", "ApplyStarcutOrnaments", "ApplyFrameBadges", "ApplyPlateMarks", "ApplyThemeLooks", "ApplyStarcutDiamonds", "ApplyAccentRoles", "ApplyAccessSech15" }) do
+    for _, fn in ipairs({ "ApplyBarText", "RefreshHealthText", "RefreshInfoBar", "ApplyTweaks", "GuideApplySwitch", "ApplyPlaceTheme", "ApplyPixelScale", "ApplyMinimapShape", "ApplyMinimapSky", "TrackerRefresh", "ApplyMinimapExtras", "RefreshBagWindow", "RefreshXPBar", "ApplyRaidManager", "ApplyChatButtons", "ApplyStarcutScope", "ApplyThemeDetails", "ApplyButtonLook", "RefreshBarExtras", "ApplyStarcutControls", "ApplyStarcutAuras", "ApplyStarcutOrnaments", "ApplyFrameBadges", "ApplyPlateMarks", "ApplyThemeLooks", "ApplyStarcutDiamonds", "ApplyAccentRoles", "ApplyAccessSech15" }) do
         if ns[fn] then pcall(ns[fn], ns) end
     end
 end

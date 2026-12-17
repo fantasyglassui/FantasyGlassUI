@@ -102,7 +102,7 @@ local function CallShape(path, ...)
     local fn = ns.LiveLookup(path)
     if type(fn) ~= "function" then return "missing", "not in this client" end
     local res = Pack(pcall(fn, ...))
-    if not res[1] then return "ok", "there; the sample call failed: " .. tostring(res[2]):gsub("^[^:]*:%d+: ", ""):sub(1, 80) end
+    if not res[1] then return "wait", "there; the sample call failed: " .. tostring(res[2]):gsub("^[^:]*:%d+: ", ""):sub(1, 80) end
     return "ok", "returns " .. ns.LiveShapes(unpack(res, 2, res.n))
 end
 local function EventLine(event)
@@ -116,6 +116,19 @@ end
 function ns.SelfTestLiveProbes()
     local P = {}
     local function add(name, feature, fn) P[#P + 1] = { name = name, feature = feature, fn = fn } end
+    add("Reforged folder builds", "Installation", function()
+        local D = ns.releaseDiagnostics
+        if not D or not D.builds then return "wait", "build diagnostic unavailable" end
+        local bad, unknown = {}, {}
+        for name, row in pairs(D.builds()) do
+            if row.status == "mismatch" then bad[#bad + 1] = name
+            elseif (row.loaded == true or name == "FantasyGlassUI") and row.status == "unverified" then unknown[#unknown + 1] = name end
+        end
+        table.sort(bad); table.sort(unknown)
+        if #bad > 0 then return "missing", "mismatched installed folders: " .. table.concat(bad, ", ") end
+        if #unknown > 0 then return "wait", "unverified loaded folders: " .. table.concat(unknown, ", ") end
+        return "ok", "no mismatched installed folder builds reported"
+    end)
     -- Fights (14.5 death recap, pull bars, nameplates)
     add("C_DeathRecap.GetRecapEvents", "Death recap", function()
         local get = ns.LiveLookup("C_DeathRecap.GetRecapEvents")
@@ -125,7 +138,7 @@ function ns.SelfTestLiveProbes()
         if type(has) == "function" then okH, any = pcall(has) end
         if okH and not Secret(any) and any == false then return "wait", "there; no death to recap yet this session" end
         local ok, events = pcall(get)
-        if not ok then return "ok", "there; the call failed: " .. tostring(events):gsub("^[^:]*:%d+: ", ""):sub(1, 80) end
+        if not ok then return "wait", "there; the call failed: " .. tostring(events):gsub("^[^:]*:%d+: ", ""):sub(1, 80) end
         return "ok", "returns " .. ns.LiveShape(events, 2)
     end)
     add("Enum.StartTimerType", "Pull and break bars", function()
@@ -150,7 +163,7 @@ function ns.SelfTestLiveProbes()
         local fn = ns.LiveLookup("C_AuctionHouse.GetOwnedAuctions")
         if type(fn) ~= "function" then return "missing", "not in this client" end
         local ok, list = pcall(fn)
-        if not ok or type(list) ~= "table" then return "ok", "there; " .. (ok and ("returns " .. ns.LiveShape(list)) or "the call failed") end
+        if not ok or type(list) ~= "table" then return "wait", "there; " .. (ok and ("returns " .. ns.LiveShape(list)) or "the call failed") end
         if #list == 0 then return "wait", "there; no auctions of yours listed (open your Auctions tab, then try again)" end
         local first = list[1]
         local has = type(first) == "table" and not Secret(first) and first.buyoutAmount ~= nil
@@ -310,8 +323,12 @@ function ns.LiveAcceptanceProgress(items, ticks)
     return n, m
 end
 function ns.LiveAcceptanceToggle(id)
+    if type(id) ~= "string" then return nil end
+    local known = false
+    for _, it in ipairs(ns.LIVE_ACCEPTANCE or {}) do if it.id == id then known = true; break end end
+    if not known then return nil end
     local ticks = ns.LiveAcceptanceTicks(true)
-    if not ticks or type(id) ~= "string" then return nil end
+    if not ticks then return nil end
     if ticks[id] then ticks[id] = nil else ticks[id] = true end
     return ticks[id] == true
 end
@@ -340,10 +357,10 @@ function ns:ShowLiveAcceptance()
                     if w and w.SetLines then w:SetLines(Lines()); if w.title then w.title:SetText((ns.LiveAcceptanceTitle())) end end
                 end }
         end
-        if next(ticks) and ns.ConfirmLine then
+        if ns.LiveAcceptanceProgress(items, ticks) > 0 and ns.ConfirmLine then
             lines[#lines + 1] = ns.ConfirmLine(ns:Tr("Clear every tick on this character"), ns:Tr("Click again to clear them"), function()
-                local all = ns.root and ns.root.liveAcceptance
-                if type(all) == "table" then all[ns:CharKey()] = nil end
+                local current = ns.LiveAcceptanceTicks(false)
+                if current then for _, it in ipairs(items) do current[it.id] = nil end end
             end, function() if w and w.SetLines then w:SetLines(Lines()); if w.title then w.title:SetText((ns.LiveAcceptanceTitle())) end end end)
         end
         return lines

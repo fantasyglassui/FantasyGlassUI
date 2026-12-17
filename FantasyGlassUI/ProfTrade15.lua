@@ -199,7 +199,7 @@ function ns.AuctionHistoryNote(list, rec)
             and abs((Num(r.at) or 0) - rec.at) <= 7200 then return false end
     end
     list[#list + 1] = rec
-    table.sort(list, function(a, b) return (Num(a.at) or 0) < (Num(b.at) or 0) end)
+    table.sort(list, function(a, b) return (type(a) == "table" and Num(a.at) or 0) < (type(b) == "table" and Num(b.at) or 0) end)
     while #list > HISTORY_CAP do table.remove(list, 1) end
     return true
 end

@@ -113,8 +113,11 @@ function T.extra(key,label,typed,fn,shown)
     if not text(label,160) or (not records[id] and #order>=350) then return false end
     return add({id=id,key=key,label=label,typed=text(typed,200) and typed or '',fn=fn,shown=shown,category='The world',window=1000+#order,extra=true})
 end
+local optionalToolKeys = { briefing="loginBriefing", recap="weeklyRecap", farm="farming", stats="lifetimeStats", ledger="goldLedger", wipe="wipeReview" }
 local function available(r)
     if not r then return false end
+    local key = optionalToolKeys[r.word]
+    if key and ns.ReforgedFeatureAvailable and not ns:ReforgedFeatureAvailable(key) then return false end
     if type(r.shown)=='function' then local ok,v=pcall(r.shown); if not ok or not readable(v) or v~=true then return false end end
     return true
 end

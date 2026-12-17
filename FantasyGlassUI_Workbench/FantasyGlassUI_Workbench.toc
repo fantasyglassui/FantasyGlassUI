@@ -1,0 +1,22 @@
+## Interface: 16001
+## Title: Fantasy Glass UI - optional Workbench
+## Notes: Optional Nexus planning, analytics, marketplace codes and historical combat review. Enable before login.
+## Version: 15.6.0
+## X-FGUI-Build: Refinement DEV05
+## RequiredDeps: FantasyGlassUI
+## Category: User Interface
+
+RoadmapMarket.lua
+FantasyMarketIntelligence.lua
+CoachSessions.lua
+NexusExchange.lua
+NexusDiagnostics16.lua
+NexusPlanning16.lua
+NexusView16.lua
+NexusMarket16.lua
+NexusActions16.lua
+NexusProgress16.lua
+NexusCombat16.lua
+NexusRecipes16.lua
+NexusLayout16.lua
+NexusWorkbench16.lua

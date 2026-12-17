@@ -4,25 +4,15 @@ Five minutes from install to a screen that feels like yours.
 
 ## 1. Install
 
-The download holds **five folders**: `FantasyGlassUI`, `FantasyGlassUI_Options`, `FantasyGlassUI_Locales`, `FantasyGlassUI_Planner` and `FantasyGlassUI_Gold`. All five go side by side in `World of Warcraft/_forever_/Interface/AddOns/`. The CurseForge app does this for you.
+Install the **three Core folders**: `FantasyGlassUI`, `FantasyGlassUI_Options` and `FantasyGlassUI_Locales` side by side in `World of Warcraft/_forever_/Interface/AddOns/`. Back up old addon folders and SavedVariables before updating. Each .toc belongs directly inside its folder.
 
-- **Installing by hand:** each folder's `.toc` file must sit directly inside that folder, not one level deeper.
-- **In the game's add-on list** you'll see five entries: the add-on itself, "options", "translations", "planner" and "gold". Leave all five enabled. The other four load only when they are needed.
+The optional packs are separate: Planner (written campaigns and route tools), Gold (economy workflows), Analytics (historical fight and economy reports), and Workbench (advanced tools). Install only what you want. Analytics must be enabled before logging in to record history. The live damage and threat meters are always part of Core.
 
 ## 2. The setup (first login)
 
-The setup opens by itself the first time you log in. It takes four short steps:
+Quick Setup asks how much of the interface to replace, your role, and your look. The role choice does not activate unrelated feature bundles. Click Done, then reload if requested. Use **Show me more** for the full setup. Run `/fgui quicksetup` again any time.
 
-- **Welcome:** your language, and how much the add-on should take over: the whole interface, only a new look for the game's own frames, or everything.
-- **How you play:** your role (this places your frames where a tank, healer or damage player wants them), and what you enjoy: questing, groups, PvP, collecting, being social. Each switches on what suits it.
-- **Your look:** pick a family, Glass, Fantasy or Celestial, then one of its themes, an accent and a text size.
-- **Ready:** a summary of what you chose, and a layout to start from.
-
-**Coming from another UI?** On the last step, one click puts your frames where ElvUI or Tukui, RealUI, GW2 UI or the game's own interface had them.
-
-Press **Finish and reload** at the end. You can run the setup again any time with `/fgui setup`.
-
-**A new character** doesn't need the setup. It starts from your main's setup, fitted to its class. `/fgui main` chooses which character is your main.
+Use `/fgui` for focused settings, including both meters under Groups and raids and the seven designs in Starcut Studio. Switch to **All options** when you need advanced controls.
 
 ## 3. Move things where you want them
 
@@ -36,9 +26,9 @@ Type `/fgui move`. Every panel shows a handle, and you can drag it anywhere.
 
 ## 4. Choose your look
 
-Open the settings with `/fgui` and choose **Look and themes** in the list on the left.
+Open the settings with `/fgui` and choose **Appearance** in Simple mode or **Look and themes** in All options.
 
-- **Themes:** 115 of them, in three families.
+- **Themes:** 15 curated Signature themes and 190 searchable Legacy themes, in three families.
   - **Glass:** see-through panes with soft shadows.
   - **Fantasy:** solid panels with gold ornaments.
   - **Celestial:** a night sky with stars and constellations.
@@ -50,16 +40,16 @@ Switching to another family finishes after a `/reload`.
 
 - **Frame style:** in **Frames and bars › Your frames**. **Starcut** (new in 11.12) cuts health and power bars to points that glow in their own color, beside a diamond portrait with stars on its points, and since 11.13 it reaches every bar: your cast bar, the crafting bar, the class resource, raid frames, nameplates, timers, experience and totems. Since 11.14 action buttons and bag slots are cut like gems too (bag slots with their rim in the item's quality color), and `/fgui` has **Minimap: diamond**. Since 11.15 windows and tooltips have their corners cut too, with a fine rim along each cut and stars on big windows. **Classic** brings back the box everywhere at once (chosen during a fight, it changes when the fight is over).
 
-- **Text and interface size:** in **Look and themes › Accessibility**, three text sizes for the add-on's lettering and **Interface size** (50 to 150%) for the whole interface. From chat: `/fgui textsize 120` (any size from 70 to 150) and `/fgui uisize 90` (`reset` puts either back). The slider takes effect when you let go.
+- **Text and interface size:** in **Look and themes › Accessibility**, three text sizes for the add-on's lettering and **Interface size** (50 to 150%) for the whole interface. From chat: `/fgui textsize 120` (any size from 70 to 200) and `/fgui uisize 90` (`reset` puts either back). The slider takes effect when you let go.
 
 ## 5. Pick your features
 
-Every part of the add-on is a switch, in the category and section it belongs to: Frames and bars, Combat, Bags and items, Quests and map and the rest, listed down the left of `/fgui`. **Home** greets you with the theme you wear, has the quick switches as cards with the three presets, what is new and *Ask the guide*. At the top of the list on the left, **Simple** shows the settings most players look for and **All options** shows every one.
+Every part of the add-on is a switch, in the category and section it belongs to: Frames and bars, Combat, Bags and items, Quests and map and the rest, listed down the left of `/fgui`. **Home** greets you with the theme you wear, has the quick switches as cards; click a card to open its settings, or use its switch independently. All options reveals the presets and extended help. At the top of the list on the left, **Simple** shows the settings most players look for and **All options** shows every one.
 
 - **Descriptions:** every setting says what it does under its name; point at it for the whole story.
 - **Undo:** **Undo last change** in the window's footer takes back what you changed, one step at a time; point at it to see your last few changes. **Reset <category> to how it came**, beside it, puts the open category's switches and sliders back (click twice).
 - **Safe defaults:** helpers that act for you (auto-accept, auto-sell and so on) are off until you choose them.
-- **Search:** the box in the window's header finds any setting and says where it lives.
+- **Search:** the box in the window's header ranks exact names first; several words can be entered in either order. It searches advanced settings too and shows where each result lives. If a setting appears under multiple names, the best match is shown once.
 
 ## 6. Action bars
 
@@ -152,3 +142,5 @@ The **Tools** button on the menu bar (or `/fgui tools`) opens a button for every
 - **Report a problem:** the button in `/fgui` gathers what is needed into text you can copy. Save it as a text file and upload it with the form on the add-on's page.
 
 Enjoy the game.
+
+For the live Core damage meter, hover its heading to read the complete current view and session. Enlarged text makes standalone meter rows taller; the chat drawer fits fewer rows when space is limited. Enlarge the chat window or choose the standalone meter for more room.

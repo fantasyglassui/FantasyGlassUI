@@ -167,24 +167,14 @@ ns:NewModule("classResource", function()
     local function Dot(i)
         local d = f.dots[i]
         if d then return d end
-        d = CreateFrame("StatusBar", nil, f)
-        d:SetStatusBarTexture(ns.BAR or ns.FLAT)
-        d.bg = d:CreateTexture(nil, "BACKGROUND")
-        d.bg:SetAllPoints(); d.bg:SetTexture(ns.FLAT)
-        ns:Paint(d.bg, "SetVertexColor", "trough", 0.9)
-        ns:AddBorder(d, 0, 0, 0, 1)
+        d = ns:NewStatusBar(f, true, true, 0, 0.9)
         d.scMaskFile = "diamond"                               -- Starcut: each dot a small diamond, like a cut gem
         ns:StarcutStyleBar(d, false)
         f.dots[i] = d
         return d
     end
-    f.bar = CreateFrame("StatusBar", nil, f)
-    f.bar:SetStatusBarTexture(ns.BAR or ns.FLAT)
+    f.bar = ns:NewStatusBar(f, true, true, 0, 0.9)
     f.bar:SetAllPoints()
-    f.bar.bg = f.bar:CreateTexture(nil, "BACKGROUND")
-    f.bar.bg:SetAllPoints(); f.bar.bg:SetTexture(ns.FLAT)
-    ns:Paint(f.bar.bg, "SetVertexColor", "trough", 0.9)
-    ns:AddBorder(f.bar, 0, 0, 0, 1)
     ns:StarcutStyleBar(f.bar, true)                            -- (the bar style: cut to points, glowing)
     f.num = ns:NewText(f, 16, "CENTER", true)
     f.num:SetPoint("CENTER")

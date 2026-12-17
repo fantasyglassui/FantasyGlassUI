@@ -82,17 +82,11 @@ function ns.BGScoreDraw(f, top)
     if not bars then
         bars = {}
         for i = 1, 2 do
-            local bar = CreateFrame("StatusBar", nil, f)
-            bar:SetStatusBarTexture(ns.BAR or ns.FLAT)
+            local bar = ns:NewStatusBar(f, nil, true, 0, 0.9)
             bar:SetHeight(14)
-            bar.bg = bar:CreateTexture(nil, "BACKGROUND")
-            bar.bg:SetAllPoints()
-            bar.bg:SetTexture(ns.FLAT)
-            ns:Paint(bar.bg, "SetVertexColor", "trough", 0.9)
             bar.label = ns:NewText(bar, 10, "LEFT")
-            bar.label:SetPoint("LEFT", 5, 0)
             bar.value = ns:NewText(bar, 10, "RIGHT")
-            bar.value:SetPoint("RIGHT", -5, 0)
+            ns:AlignBarLabels(bar.label, bar.value, 5)
             ns:StarcutStyleBar(bar, true)
             bars[i] = bar
         end

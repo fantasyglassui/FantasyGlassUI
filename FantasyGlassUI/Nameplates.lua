@@ -26,10 +26,10 @@ end
 function ns.PlateAuraLift()
     local pd = ns.PlateDesign()
     if not pd.nameShow then return 16 end
-    return math.max(16, ns.PlateNameGap() + math.ceil(pd.nameSize * 1.25) + 2)
+    return math.max(16, ns.PlateNameGap() + math.ceil(pd.nameSize * 1.25 * math.max(1, tonumber(ns.fontScale) or 1)) + 2)
 end
 function ns.PlateLevelSlot()                                  -- room for "60" or "??", and the gap before the bar
-    return ns.PlateSideGap() + math.ceil(ns.PlateDesign().nameSize * 1.3)
+    return ns.PlateSideGap() + math.ceil(ns.PlateDesign().nameSize * 1.3 * math.max(1, tonumber(ns.fontScale) or 1))
 end
 -- (14.0) Marks on nameplates (Starcut ideas 162-180), ns.db.plateMarks: small diamonds on the two points of
 -- your target's bar (hollow ones on your focus's), a gem for an elite or a rare, the raid marker in a diamond,
@@ -82,6 +82,15 @@ function ns.PlateCastImportantAlpha(bar, spellID)
     local a = important and 1 or 0
     bar:SetAlpha(a)
     return a
+end
+
+-- Readable channels drain, while opaque client timings stay on the native absolute-time path.
+function ns.PlateCastValue(nowMS, startMS, endMS, channel)
+    if channel and not Secret(startMS) and not Secret(endMS) and type(startMS) == "number"
+        and type(endMS) == "number" and endMS > startMS then
+        return math.max(startMS, math.min(endMS, startMS + endMS - nowMS))
+    end
+    return nowMS
 end
 
 ns:NewModule("nameplates", function()
@@ -448,16 +457,17 @@ ns:NewModule("nameplates", function()
     local function Color(frame)
         if not Usable(frame) then return end
         local unit = frame.unit
-        if type(unit) ~= "string" or not unit:find("^nameplate") then return end
+        if Secret(unit) or type(unit) ~= "string" or not unit:find("^nameplate") then return end
         local bar = HealthBar(frame)
         if not bar then return end
 
         local r, g, b = ns:ClassColor(unit)
         local pd = ns.PlateDesign()
-        local tr, tg, tb                                       -- the threat color, if any
-        if not r and (pd.threat or pd.threatEdge) and UnitCanAttack("player", unit) and UnitThreatSituation then
+        local tr, tg, tb, threatState                                       -- the threat color, if any
+        if not r and (pd.threat or pd.threatEdge) and ns.Yes(UnitCanAttack("player", unit)) and UnitThreatSituation then
             local s = UnitThreatSituation("player", unit)
             if not ns:IsSecret(s) and s ~= nil then
+                threatState = s
                 if ns.db.role == "TANK" then
                     if s == 3 then tr, tg, tb = ns:Signal("good")
                     elseif s == 2 then tr, tg, tb = ns:Signal("warn")
@@ -481,7 +491,7 @@ ns:NewModule("nameplates", function()
         local mark = rawget(bar, "suiThreatMark")
         local level
         if tr and ns.db.colorblind then
-            local s3 = UnitThreatSituation("player", unit)
+            local s3 = threatState
             if not ns:IsSecret(s3) then
                 if ns.db.role == "TANK" then level = (s3 == 2 and "!") or ((s3 == 0 or s3 == 1) and "!!") or nil
                 else level = (s3 == 2 and "!") or (s3 == 3 and "!!") or nil end
@@ -528,14 +538,18 @@ ns:NewModule("nameplates", function()
         pcall(function() bar:SetMinMaxValues(startMS, endMS) end)
         bar.text:SetText(name)
         pcall(bar.icon.SetTexture, bar.icon, texture)
-        if channel then ns:Paint(bar, "SetStatusBarColor", "@accent2") else ns:Paint(bar, "SetStatusBarColor", "@accent") end
+        if channel then ns:Paint(bar, "SetStatusBarColor", "@castAccent2") else ns:Paint(bar, "SetStatusBarColor", "@castAccent") end
         -- casts you cannot interrupt are grayed out
         if Secret(locked) then
             if not (bar.lock.SetAlphaFromBoolean and pcall(bar.lock.SetAlphaFromBoolean, bar.lock, locked, 0.8, 0)) then bar.lock:SetAlpha(0) end
         else
             bar.lock:SetAlpha(locked and 0.8 or 0)
         end
-        bar.endsAt = (not Secret(endMS) and endMS) and (endMS / 1000) or nil
+        bar.startMS = not Secret(startMS) and type(startMS) == "number" and startMS or nil
+        bar.endMS = not Secret(endMS) and type(endMS) == "number" and endMS or nil
+        bar.channel = channel
+        bar.endsAt = bar.endMS and bar.endMS / 1000 or nil
+        pcall(bar.SetValue, bar, ns.PlateCastValue(GetTime() * 1000, bar.startMS, bar.endMS, bar.channel))
         bar.active = true
         bar:Show()
     end
@@ -644,7 +658,7 @@ ns:NewModule("nameplates", function()
         bar:SetScript("OnUpdate", ns:Guard("Nameplate casts", function(self)
             if not self.active then return end
             local now = GetTime()
-            self:SetValue(now * 1000)
+            self:SetValue(ns.PlateCastValue(now * 1000, self.startMS, self.endMS, self.channel))
             if self.endsAt and now > self.endsAt + 0.3 then self.active = false; self:Hide() end
         end))
         x.cast = bar
@@ -850,6 +864,7 @@ ns:NewModule("nameplates", function()
             q.dia:SetVertexColor(0.04, 0.04, 0.06, 0.94)
             q.ring = q:CreateTexture(nil, "BORDER")
             q.ring:SetTexture(ns.MEDIA .. "starcut\\ring")
+            if ns.SignatureBindArt then ns:SignatureBindArt(q.ring, "control_ring", "bars", ns.MEDIA .. "starcut\\ring") end
             q.ring:SetSize(17, 17)
             q.ring:SetPoint("CENTER", q.icon, "CENTER", 0, 0)
             ns:Paint(q.ring, "SetVertexColor", "@scRing", 1)
@@ -1036,6 +1051,7 @@ ns:NewModule("nameplates", function()
             ns:Paint(fill, "SetVertexColor", "@accent", 1)
             m.tips[i * 2 - 1], m.tips[i * 2] = dark, fill
             m.rings[i] = Diamond(layer, "OVERLAY", "ring", 14, bar, side)
+            if ns.SignatureBindArt then ns:SignatureBindArt(m.rings[i], "control_ring", "bars", SCM .. "ring") end
         end
         m.gem2 = Diamond(layer, "BACKGROUND", "diamond", 14, bar, "RIGHT")
         m.gemDark = Diamond(layer, "BORDER", "diamond", 12, bar, "RIGHT")
@@ -1044,6 +1060,7 @@ ns:NewModule("nameplates", function()
         m.raidBg = Diamond(layer, "BACKGROUND", "diamond", 20, bar, "RIGHT")
         m.raidBg:SetVertexColor(0.04, 0.04, 0.06, 0.94)
         m.raidRing = Diamond(layer, "BORDER", "ring", 22, bar, "RIGHT")
+        if ns.SignatureBindArt then ns:SignatureBindArt(m.raidRing, "control_ring", "bars", SCM .. "ring") end
         ns:Paint(m.raidRing, "SetVertexColor", "@scRing", 1)
         m.raidIcon = layer:CreateTexture(nil, "ARTWORK")
         m.raidIcon:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
@@ -1279,14 +1296,32 @@ ns:NewModule("nameplates", function()
         x:UnregisterAllEvents()
         x.unit = nil
         x.cast.active = false
+        x.cast.startMS, x.cast.endMS, x.cast.endsAt, x.cast.channel = nil, nil, nil, nil
         x.cast:Hide()
         for _, b in ipairs(x.auras) do b:Hide() end
+        x:Hide()
     end
 
     if CompactUnitFrame_UpdateHealthColor then
         hooksecurefunc("CompactUnitFrame_UpdateHealthColor", ns:Guard("Nameplates", Color))
     end
 
+    -- A unit-specific threat event need not recolor every crowded-city plate.
+    -- Keep the full sweep for ambiguous events and combat exit.
+    local function RefreshThreatPlates(event, unit)
+        if event == "UNIT_THREAT_LIST_UPDATE" and not Secret(unit) and type(unit) == "string" and unit:match("^nameplate%d+$") then
+            local ok, plate = pcall(C_NamePlate.GetNamePlateForUnit, unit)
+            if ok and type(plate) == "table" and plate.UnitFrame and ns.Is(plate.UnitFrame.unit, unit) then
+                Color(plate.UnitFrame)
+                return
+            end
+        end
+        if C_NamePlate.GetNamePlates then
+            for _, plate in ipairs(C_NamePlate.GetNamePlates()) do
+                if plate.UnitFrame then Color(plate.UnitFrame) end
+            end
+        end
+    end
     local f = CreateFrame("Frame")
     f:RegisterEvent("NAME_PLATE_UNIT_ADDED")
     f:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
@@ -1314,14 +1349,25 @@ ns:NewModule("nameplates", function()
             if plate and plateNames[plate] then pcall(PlateName, plate, plate.UnitFrame, nil) end
             if plate and questMarks[plate] then questMarks[plate]:Hide() end
             if plate and plate.UnitFrame then pcall(PlateMarks, plate.UnitFrame, nil) end      -- (14.0: its marks go with the unit)
-        elseif C_NamePlate.GetNamePlates then
-            for _, plate in ipairs(C_NamePlate.GetNamePlates()) do
-                if plate.UnitFrame then Color(plate.UnitFrame) end
-            end
+        else
+            RefreshThreatPlates(event, unit)
         end
     end))
     -- (13.5.11) a theme or color setting changed (the color-blind switch among them): every plate's color again
+    local previousFontScale = ns.fontScale
     ns:OnTheme(function()
+        if previousFontScale ~= ns.fontScale then
+            previousFontScale = ns.fontScale
+            local lift = ns.PlateAuraLift()
+            for _, x in pairs(extras) do
+                x.auraRow:ClearAllPoints()
+                x.auraRow:SetPoint("BOTTOMLEFT", x, "TOPLEFT", 0, lift)
+            end
+            local gap = ns.PlateLevelSlot() + 16
+            for _, q in pairs(questMarks) do
+                if q.suiBar then q:ClearAllPoints(); q:SetPoint("RIGHT", q.suiBar, "LEFT", -gap, 0) end
+            end
+        end
         if not C_NamePlate.GetNamePlates then return end
         for _, plate in ipairs(C_NamePlate.GetNamePlates()) do
             if plate.UnitFrame then pcall(Color, plate.UnitFrame) end
@@ -1345,6 +1391,7 @@ ns:NewModule("nameplates", function()
     -- and those lit now; every plate once in 3 seconds (a busy city has dozens, nearly all unchanged).
     local sweep = 0
     ns.PlateSelectionTick = function()
+        if not next(plates) then sweep=0; return end
         sweep = sweep + 1
         if sweep >= 10 then sweep = 0; Selection(); return end
         local ok, tp = pcall(C_NamePlate.GetNamePlateForUnit, "target")

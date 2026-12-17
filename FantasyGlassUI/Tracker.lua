@@ -55,7 +55,7 @@ ns:NewModule("questTracker", function()
     line:SetPoint("TOPRIGHT", tracker, "TOPRIGHT", -10, -20)
 
     local collapsed = false
-    local dirty = true
+    local MarkDirty
 
     -- Pools -----------------------------------------------------------------------------------
     local titles, lines, items = {}, {}, {}
@@ -110,7 +110,7 @@ ns:NewModule("questTracker", function()
         b.text:SetPoint("LEFT", b, "LEFT", 0, 0)
         b.text:SetPoint("RIGHT", b, "RIGHT", 0, 0)
         ns:Paint(b.text, "SetTextColor", "dim")
-        b:SetScript("OnClick", function(self) ns:TrackerToggleZone(self.zone); dirty = true end)
+        b:SetScript("OnClick", function(self) ns:TrackerToggleZone(self.zone); MarkDirty() end)
         b:SetScript("OnEnter", function(self) self.text:SetAlpha(0.75) end)
         b:SetScript("OnLeave", function(self) self.text:SetAlpha(1) end)
         zoneHeads[i] = b
@@ -248,7 +248,8 @@ ns:NewModule("questTracker", function()
                         fs:ClearAllPoints()
                         fs:SetPoint("TOPLEFT", tracker, "TOPLEFT", indent + 8, y)
                         fs:SetWidth(W - indent - 4)
-                        if o.finished then fs:SetTextColor(ns:Signal("good")) else ns:Paint(fs, "SetTextColor", "text") end
+                        if o.finished then ns:Unpaint(fs,"SetTextColor");fs:SetTextColor(ns:Signal("good"))
+                        else ns:Paint(fs, "SetTextColor", "text") end
                         fs:SetText("- " .. text)
                         fs:Show()
                         y = y - fs:GetStringHeight() - 1
@@ -260,7 +261,7 @@ ns:NewModule("questTracker", function()
                     fs:ClearAllPoints()
                     fs:SetPoint("TOPLEFT", tracker, "TOPLEFT", indent + 8, y)
                     fs:SetWidth(W - indent - 4)
-                    fs:SetTextColor(ns:Signal("good"))
+                    ns:Unpaint(fs,"SetTextColor");fs:SetTextColor(ns:Signal("good"))
                     fs:SetText("- " .. ns:Tr("Ready to turn in"))
                     fs:Show()
                     y = y - fs:GetStringHeight() - 1
@@ -309,9 +310,9 @@ ns:NewModule("questTracker", function()
 
     header:SetScript("OnClick", function()
         collapsed = not collapsed
-        dirty = true
+        MarkDirty()
     end)
-    function ns:TrackerRefresh() dirty = true end            -- (14.5: a switch on the settings window drew it again)
+    function ns:TrackerRefresh() MarkDirty() end
 
     local f = CreateFrame("Frame", nil, tracker)
     for _, e in ipairs({ "QUEST_WATCH_LIST_CHANGED", "QUEST_LOG_UPDATE", "QUEST_POI_UPDATE", "UNIT_QUEST_LOG_CHANGED",
@@ -319,21 +320,29 @@ ns:NewModule("questTracker", function()
                          "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED", "BAG_UPDATE_DELAYED" }) do
         pcall(f.RegisterEvent, f, e)
     end
-    f:SetScript("OnEvent", ns:Guard("Tracker events", function() dirty = true end))
-
-    local acc = 0
-    f:SetScript("OnUpdate", function(_, e)
-        acc = acc + e
-        if acc < 0.25 or not dirty then return end
-        acc = 0
-        dirty = false
+    -- Coalesce event bursts, but do not call an idle OnUpdate on every rendered frame.
+    local acc, pending, failed = 0, false, false
+    local function Tick(_, elapsed)
+        acc = acc + elapsed
+        if acc < 0.25 then return end
+        pending, acc = false, 0
+        f:SetScript("OnUpdate", nil)
         local ok, err = pcall(Update)
         if not ok then
+            failed, pending = true, false
             ns:Print(tostring(err))
             Restore()
             f:SetScript("OnUpdate", nil)
         end
-    end)
+    end
+    MarkDirty = function()
+        if pending or failed then return end
+        pending, acc = true, 0
+        f:SetScript("OnUpdate", Tick)
+    end
+    f:SetScript("OnEvent", ns:Guard("Tracker events", MarkDirty))
+    ns:OnTheme(MarkDirty) -- completed-objective and difficulty colors follow the current palette
+    MarkDirty()
 
     -- Hide Blizzard's tracker
     -- (a managed frame: never Hide() it or hook it; make it see-through and unclickable instead)

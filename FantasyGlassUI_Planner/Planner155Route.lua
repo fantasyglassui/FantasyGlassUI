@@ -155,7 +155,7 @@ ns.PlannerHook("window", "challenge155", function(_, ctx, lo, hi)
 end)
 function ns.PlannerSetChallenge(v)
     v = tonumber(v) or 0
-    if type(ns.db) ~= "table" then return false end
+    if type(ns.db) ~= "table" or v ~= v or math.abs(v) == math.huge then return false end
     ns.db.plannerChallenge = max(-2, min(2, floor(v + 0.5)))
     if ns.PlannerReplan then ns:PlannerReplan("settings") end
     return true

@@ -61,11 +61,34 @@ function I.showCharacters()
     return list("FGCharacterHistory", "Character progression", rows, "Daily snapshots; unavailable values are not zero.")
 end
 local function scalar(v) return R.readable(v) and (type(v) == "boolean" or R.number(v) ~= nil or R.string(v) ~= nil) end
+local function plain(v) return R.readable(v) and type(v) == "table" and getmetatable(v) == nil end
 local function profile(name)
-    if not str(name, 32) then return end
-    local p = R.field(ns.root, "profiles")
-    local v = R.field(p, name)
-    if R.readable(v) and type(v) == "table" then return v end
+    if not str(name, 32) or not plain(ns.root) then return end
+    local p = rawget(ns.root, "profiles")
+    if not plain(p) then return end
+    local v = rawget(p, name)
+    if plain(v) then return v end
+end
+-- Match the creation API's trimmed name, but never treat a malformed occupied
+-- slot (including false or a restricted value) as an available destination.
+local function freeProfileName(name)
+    if not str(name, 32) or not plain(ns.root) then return end
+    name = name:match("^%s*(.-)%s*$")
+    if name == "" then return end
+    local p = rawget(ns.root, "profiles")
+    if not plain(p) then return end
+    local existing = rawget(p, name)
+    if R.readable(existing) and existing == nil then return name end
+end
+local function selectedSettings(selected)
+    if not plain(selected) or #selected < 1 or #selected > 100 then return end
+    local n, seen, keys = 0, {}, {}
+    for k, v in pairs(selected) do
+        local index = R.number(k)
+        if not index or index % 1 ~= 0 or index < 1 or index > #selected or not str(v, 100) or seen[v] then return end
+        n = n + 1; seen[v] = true; keys[index] = v
+    end
+    if n == #selected then return keys end
 end
 -- Compare only recognized, shareable scalar settings. Complex profile data remains in existing import tools.
 function I.compareProfiles(a, b)
@@ -86,12 +109,13 @@ function I.compareProfiles(a, b)
     return out
 end
 function I.mergeProfile(newName, base, source, selected)
-    if R.inCombat() or not str(newName, 32) or not str(base, 32) or not str(source, 32) or type(selected) ~= "table" then
-        return false
-    end
+    if R.inCombat() then return false end
+    newName = freeProfileName(newName)
+    selected = selectedSettings(selected)
+    if not newName or not selected then return false end
     local differences = I.compareProfiles(base, source)
     local b = profile(base)
-    if not differences or not b or profile(newName) then return false end
+    if not differences or not b then return false end
     local out = D.copy(b)
     if not out then return false end
     local allowed = {}
@@ -108,13 +132,12 @@ end
 -- Nested top-level setting groups are explicitly selected, not silently merged into
 -- the active profile. Merge recursively where both sides are maps; arrays are replaced.
 function I.mergeNestedProfile(newName, base, source, selected)
-    if R.inCombat() or not str(newName, 32) or not str(base, 32) or not str(source, 32) or profile(newName) then
-        return false
-    end
+    if R.inCombat() then return false end
+    newName = freeProfileName(newName)
+    local keys = selectedSettings(selected)
+    if not newName or not keys then return false end
     local b, s = profile(base), profile(source)
     if not b or not s then return false end
-    local keys = D.copy(selected)
-    if type(keys) ~= "table" or #keys < 1 or #keys > 100 then return false end
     local out, src = D.copy(b), D.copy(s)
     if not out or not src then return false end
     local function merge(a, v)

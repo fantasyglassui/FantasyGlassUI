@@ -175,7 +175,7 @@ function ns:ShowGold()
                 right = (s.earned > 0 and (ns:SignalHex("good") .. "+" .. ns:Coins(s.earned) .. "|r  ") or "") .. (s.spent > 0 and (ns:SignalHex("bad") .. "-" .. ns:Coins(s.spent) .. "|r") or "") }
         end
     end
-    if ns.ShowGoldCSV then                                    -- (14.5) the whole history to copy
+    if ns.ShowGoldCSV and (not ns.ReforgedFeatureAvailable or ns:ReforgedFeatureAvailable("goldLedger")) then                                    -- (14.5) the whole history to copy
         lines[#lines + 1] = { left = "" }
         lines[#lines + 1] = { left = ns:Tr("Copy as CSV text"), action = true, click = function() ns:ShowGoldCSV() end }
     end

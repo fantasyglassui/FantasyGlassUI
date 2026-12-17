@@ -176,7 +176,7 @@ local function RecordValue(root, r)
     return type(t) == "table" and t or nil
 end
 local function GuideExists(root, name)
-    return type(name) == "string" and ((type(root.guides) == "table" and type(root.guides[name]) == "table") or ns.builtinGuides[name] ~= nil)
+    return type(name) == "string" and ((type(root.guides) == "table" and type(root.guides[name]) == "table") or (ns.GuideBuiltinKnown and ns.GuideBuiltinKnown(name)) or (ns.builtinGuides and ns.builtinGuides[name] ~= nil))
 end
 local function Hidden(name) return type(name) == "string" and name:sub(1, 1) == "\1" end
 local function FinishedTrip(st)

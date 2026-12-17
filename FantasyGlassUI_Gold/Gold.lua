@@ -870,186 +870,22 @@ function ns:GoldRefresh()
 end
 
 ------------------------------------------------------------------------------------------
--- The auction house panel: the ideas that live there
-------------------------------------------------------------------------------------------
-local P
-local panel = { ideas = nil, scanAt = nil, acc = 0, again = false, gen = 0, drawn = {} }
-local PANEL_ROWS, PANEL_ROW_H = 10, 34
-
-local function ScanAt()
-    local h = ns.PriceHouse()
-    local at = type(h) == "table" and h.scanAt or nil
-    if Secret(at) or type(at) ~= "number" then return nil end
-    return at
-end
-local function DrawPanel()
-    if not P or not P.suiGoldOn then return end
-    if InCombatLockdown() then panel.redraw = true; return end
-    panel.redraw = false
-    local list = {}
-    for _, idea in ipairs(panel.ideas or {}) do if idea.where == "auction" or idea.where == "both" then list[#list + 1] = idea end end
-    local r = ns.GoldRank(list, { ns.GoldWeights() }, nil, ns.Today())
-    local perHour = {}
-    for _, idea in ipairs(r.ranked) do perHour[#perHour + 1] = idea end
-    table.sort(perHour, function(a, b) if a.perHour ~= b.perHour then return a.perHour > b.perHour end return tostring(a.id) < tostring(b.id) end)
-    list = r.now
-    for _, idea in ipairs(perHour) do list[#list + 1] = idea end
-    local drawn = {}
-    local y = 14 + math.max(18, ns.SafeNumber(P.title, "GetStringHeight") or 18) + 10
-    for i = 1, PANEL_ROWS do
-        local row, idea = P.rows[i], list[i]
-        row.suiIdea = idea
-        if idea then
-            local words = Words(idea, ns.Today(), false)
-            row.title:SetText(idea.title)
-            row.amount:SetText(Amount(idea))
-            if ns.StarcutPriceFit then ns.StarcutPriceFit(row.amount) end
-            row.sub:SetText(words)
-            drawn[i] = idea.title .. "  " .. words .. "  " .. Amount(idea)
-            Shown(row, true)
-        elseif i == 1 then
-            local text = (panel.ideas == nil) and ns:Tr("Looking for ways to make gold...") or ns:Tr("Nothing to do here right now.")
-            row.title:SetText(text)
-            row.amount:SetText("")
-            if ns.StarcutPriceFit then ns.StarcutPriceFit(row.amount) end
-            row.sub:SetText("")
-            drawn[1] = text
-            Shown(row, true)
-        else Shown(row, false) end
-        if row.suiGoldOn then
-            local titleH = math.max(13, ns.SafeNumber(row.title, "GetStringHeight") or 13)
-            local amountH = math.max(13, ns.SafeNumber(row.amount, "GetStringHeight") or 13)
-            local topH = math.max(titleH, amountH)
-            row.sub:ClearAllPoints()
-            row.sub:SetPoint("TOPLEFT", 2, -(4 + topH + 2))
-            local subH = math.max(11, ns.SafeNumber(row.sub, "GetStringHeight") or 11)
-            local h = math.max(PANEL_ROW_H, 4 + topH + 2 + subH + 4)
-            row:ClearAllPoints()
-            row:SetPoint("TOPLEFT", 14, -y)
-            row:SetHeight(h)
-            y = y + h
-        end
-    end
-    P.footer:SetText(ns.PriceFreshText(ns.PriceHouse(), Ask(time)))
-    P:SetHeight(math.max(80, y + math.max(12, ns.SafeNumber(P.footer, "GetStringHeight") or 12) + 18))
-    panel.drawn = drawn
-end
-local GuardedDrawPanel = ns:Guard("Gold", function() DrawPanel() end)
-local function DrawPanelLater() GuardedDrawPanel() end
-local CollectPanel
-local GuardedCollectPanel = ns:Guard("Gold", function() CollectPanel() end)
-local function CollectPanelLater() GuardedCollectPanel() end
-function CollectPanel()
-    if not P or not P.suiGoldOn then return end
-    if InCombatLockdown() then panel.again = true; return end
-    panel.again = false
-    local generation = panel.gen
-    local queued = ns.GoldCollect(ns.GoldContext("auction"), function(ideas)
-        if not P or not P.suiGoldOn then panel.again = false; return end
-        if generation == panel.gen then
-            panel.ideas = ideas                                -- (drawn on the next frame, outside the job's slice)
-            ns:After(0, DrawPanelLater)
-        end
-        if panel.again or generation ~= panel.gen then panel.again = false; ns:After(0, CollectPanelLater) end
-    end)
-    if not queued then panel.again = true; return end
-    DrawPanel()
-end
-local function BuildPanel()
-    if P then return P end
-    local ahf = _G.AuctionHouseFrame
-    if type(ahf) ~= "table" then return nil end
-    local f = CreateFrame("Frame", "FantasyGlassUIGoldAH", ahf, ns.template)
-    ns:SetLook(f, "settings")
-    f:SetSize(280, 440)
-    f:SetPoint("TOPLEFT", ahf, "TOPRIGHT", 6, 0)            -- (first time: beside the auction house)
-    f:SetBackdrop(ns.BACKDROP)
-    ns:Paint(f, "SetBackdropColor", "window", 1)
-    ns:Paint(f, "SetBackdropBorderColor", "@rim", 1)
-    if ns.ToolWindowDress then ns.ToolWindowDress(f) end                    -- (14.0: "Planner and gold windows in your theme")
-    f:EnableMouse(true)
-    -- (14.6.1) the owner's ask: the panel moves on its own, apart from the auction house window. It still opens and
-    -- closes with the auction house, and remembers where you put it.
-    f:SetMovable(true)
-    f:SetClampedToScreen(true)
-    f:RegisterForDrag("LeftButton")
-    f:SetScript("OnDragStart", function(self) if not InCombatLockdown() then self:StartMoving() end end)
-    ns:KeepPlace(f, "GoldAH")
-    if ns.After then ns:After(0, function() if ns.StarcutWindow then pcall(ns.StarcutWindow, f) end end) end   -- (the Starcut corner cut, as the settings window)
-    P = f
-    ns.goldPanel = f
-    local title = Painted(ns:NewText(f, 14, "LEFT", true))
-    title:SetPoint("TOPLEFT", 14, -14)
-    title:SetWidth(252)
-    title:SetWordWrap(true)
-    title:SetText(ns:Tr("Gold ideas here"))
-    f.title = title
-    f.rows = {}
-    for i = 1, PANEL_ROWS do
-        local r = CreateFrame("Button", nil, f)
-        r:SetSize(252, PANEL_ROW_H)
-        r:SetPoint("TOPLEFT", 14, -42 - (i - 1) * PANEL_ROW_H)
-        r.amount = Painted(ns:NewText(r, 11, "RIGHT"))
-        r.amount:SetPoint("TOPRIGHT", -10, -4)
-        if ns.StarcutPrice then ns:StarcutPrice(r, r.amount) end       -- (14.0, Starcut idea 236)
-        r.title = Painted(ns:NewText(r, 11, "LEFT"))
-        r.title:SetPoint("TOPLEFT", 2, -4)
-        r.title:SetPoint("RIGHT", r.amount, "LEFT", -6, 0)
-        r.sub = Painted(ns:NewText(r, 9, "LEFT"), "faint")         -- (ease · how sure · how fresh, as the window's rows)
-        r.sub:SetPoint("TOPLEFT", 2, -19)
-        r.sub:SetWidth(248)
-        r.sub:SetWordWrap(true)
-        r.title:SetWordWrap(true)
-        Wire(r)
-        f.rows[i] = r
-    end
-    f.footer = Painted(ns:NewText(f, 10, "LEFT"), "faint")
-    f.footer:SetPoint("BOTTOMLEFT", 14, 12)
-    f.footer:SetWidth(252)
-    f.footer:SetWordWrap(true)
-    f:SetScript("OnHide", function(self) self.suiGoldOn = false end)
-    -- a new scan: collect again (looked at every 5 s while it is open)
-    local guardedTick = ns:Guard("Gold", function(self, elapsed)
-        if self ~= P or not self.suiGoldOn or InCombatLockdown() then return end -- (a panel let go of)
-        if panel.redraw then DrawPanel() end
-        panel.acc = panel.acc + (tonumber(elapsed) or 0)
-        if panel.acc < 5 then return end
-        panel.acc = 0
-        local at = ScanAt()
-        if at ~= panel.scanAt or panel.again then panel.scanAt = at; CollectPanel() end
-    end)
-    f:SetScript("OnUpdate", guardedTick)
-    ns.GoldTickOn()
-    return f
-end
--- Show the panel on the open auction house and collect (nil with no auction house).
-function ns:GoldAuctionShow()
-    if InCombatLockdown() or not BuildPanel() then return nil end
-    if not P.suiGoldOn then
-        panel.gen, panel.ideas, panel.again, panel.redraw = panel.gen + 1, nil, false, false
-    end
-    Shown(P, true)
-    panel.acc, panel.scanAt = 0, ScanAt()
-    CollectPanel()
-    return P
-end
+-- Auction sidebar retired; standalone gold window remains available.
+function ns:GoldAuctionShow() return nil end
 
 -- For the tests: let the window and the panel go, as at login (their frames stay, unused).
 ns.goldTest = {
     Reset = function()
         if W then Shown(W, false) end
-        if P then Shown(P, false) end
-        W, P, ns.goldWindow, ns.goldPanel, ns.goldOpens = nil, nil, nil, nil, nil
+        W, ns.goldWindow, ns.goldPanel, ns.goldOpens = nil, nil, nil, nil
         win.ideas, win.waiting, win.again, win.drawn = nil, false, false, { now = {}, ranked = {} }
-        panel.ideas, panel.scanAt, panel.acc, panel.again, panel.drawn = nil, nil, 0, false, {}
-        panel.gen, panel.redraw = panel.gen + 1, false
         forgotten = false
     end,
 }
 -- The texts drawn, for the tests.
 function ns.GoldWindowLines()
     local d = win.drawn
-    return { now = d.now, ranked = d.ranked, preset = d.preset, goal = d.goal, bar = d.bar, goalName = d.goalName, more = d.more, auction = panel.drawn }
+    return { now = d.now, ranked = d.ranked, preset = d.preset, goal = d.goal, bar = d.bar, goalName = d.goalName, more = d.more, auction = {} }
 end
 
 ns.FolderFileDone("gold", "Gold.lua")

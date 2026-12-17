@@ -53,6 +53,8 @@ function ns.TurnHue(c, deg)
 end
 -- The partner's key for a theme and an accent ("CUSTOM", "CLASS" and unknown ones: nil).
 function ns.Accent2Key(themeKey, accentKey)
+    local sig = ns.SignatureTheme and ns.SignatureTheme(themeKey)
+    if sig and sig.accent == accentKey and ns.accents[sig.secondary] and sig.secondary ~= accentKey then return sig.secondary end
     local own = THEME_PAIR[themeKey or ""]
     if own and own ~= accentKey then return own end
     return ns.ACCENT_PAIR[accentKey or ""]
@@ -170,6 +172,9 @@ end
 function ns:ApplyThemeDetails()
     for t, how in pairs(details) do pcall(PaintDetail, t, how) end
     for t, kind in pairs(gradTex) do ns.PaintGradient(t, kind) end
+    if ns.RefreshSignatureSky then pcall(ns.RefreshSignatureSky, ns) end
+    if ns.RefreshSignatureDividers then pcall(ns.RefreshSignatureDividers) end
+    if ns.RefreshSignatureMeterHeaders then pcall(ns.RefreshSignatureMeterHeaders) end
 end
 ns:OnTheme(function() ns:ApplyThemeDetails() end)
 
@@ -254,12 +259,26 @@ function ns:GlassPane(frame)
     if ns.style ~= "GLASS" or type(frame) ~= "table" or not frame.CreateTexture or rawget(frame, "suiPane") then return end
     local t = frame:CreateTexture(nil, "BACKGROUND", nil, 2)
     t:SetPoint("TOPLEFT", 1, -1); t:SetPoint("BOTTOMRIGHT", -1, 1)
+    local function signature()
+        return ns.SignatureTexturePath and ns.SignatureTexturePath(ThemeKey(), "pane", "windows")
+    end
     local function Fit(_, w, h)
+        if t.suiRetired then return end
+        if signature() then t:SetTexCoord(0, 1, 0, 1); return end
         w, h = tonumber(w), tonumber(h)
         if not w or not h or ns:IsSecret(w) or ns:IsSecret(h) or w <= 0 or h <= 0 then return end
         pcall(t.SetTexCoord, t, 0, w / 256, 0, h / 256)
     end
-    Detail(t, { when = function() return ns.GlassSubStyle() ~= nil end, paint = function(tex)
+    Detail(t, { when = function() return signature() ~= nil or ns.GlassSubStyle() ~= nil end, paint = function(tex)
+        local asset = signature()
+        if asset then
+            tex:SetTexture(ns.MEDIA .. "starcut\\" .. asset)
+            tex:SetTexCoord(0, 1, 0, 1)
+            if tex.SetBlendMode then tex:SetBlendMode("BLEND") end
+            local c = ns.theme.light
+            tex:SetVertexColor(c[1], c[2], c[3], 0.80)
+            return
+        end
         local sub = ns.GlassSubStyle()
         local file = ns.MEDIA .. (sub == "crystal" and "glass_crystal.tga" or "glass_stained.tga")
         if not pcall(tex.SetTexture, tex, file, "REPEAT", "REPEAT") then tex:SetTexture(file) end
@@ -472,6 +491,8 @@ function ns:ThemeWords(key)
     local c = ns:ThemeColors(key)
     local words = {}
     local function add(w) if type(w) == "string" and w ~= "" then words[#words + 1] = w; words[#words + 1] = ns:Tr(w) end end
+    local sig = ns.SignatureTheme and ns.SignatureTheme(key)
+    if sig then add(sig.description); add(sig.family:lower()); add("Signature") end
     local hue = ns.HueGroup(c and c.accent)
     add(ns.hueNames[hue] or hue)
     if c and c.bg then add(Lum(c.bg) > 0.18 and "light" or "dark") end

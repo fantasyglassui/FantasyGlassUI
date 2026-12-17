@@ -34,6 +34,15 @@ ns.STARCUT_LIGHT = {
 ns.STARCUT_RARE_GAP = 30                     -- seconds between two shines for rares near
 ns.STARCUT_CHIME_GAP = 2                     -- and between two for rare loot
 ns.STARCUT_TRAIL_ROW = { star = 0, ember = 1, frost = 2, gem = 3 }   -- (rows of 32 in trails.tga)
+-- New collections tune decoration only; Legacy and accessibility fallback retain the original.
+local LIGHT_SCALE = { MINIMAL=0.65, ROYAL=0.9, CELESTIAL=1.0, OBSIDIAN=0.75, FROST=0.8, COMPETITIVE=0.5 }
+local DESIGN_TRAIL = { MINIMAL="frost", ROYAL="ember", CELESTIAL="star", OBSIDIAN="ember", FROST="frost", COMPETITIVE="frost" }
+local function LightDesign()
+    if (ns.IsHighContrast and ns:IsHighContrast()) or (ns.StarcutStrong and ns.StarcutStrong())
+        or (ns.ColorVision and ns:ColorVision()) then return "LEGACY" end
+    return ns.StarcutDesignNow and ns.StarcutDesignNow() or "LEGACY"
+end
+function ns.StarcutLightScale() return LIGHT_SCALE[LightDesign()] or 1 end
 local MOON = { 0.70, 0.80, 1.00 }
 -- (may anything move: Starcut's animations, and the Starcut detail setting where the add-on has it)
 local function Animated()
@@ -82,6 +91,10 @@ local TRAIL = { CELESTIAL = "star", FANTASY = "ember", GLASS = "frost" }
 function ns.StarcutTrailKind(key)
     local _, shape = ns.GemArt(key)
     if SEASONAL[shape] then return "gem", shape end
+    if not key then
+        local kind = DESIGN_TRAIL[LightDesign()]
+        if kind then return kind end
+    end
     local t = key and ns.themes and ns.themes[key]
     local style = type(t) == "table" and t.style or (not key and ns.style) or "FANTASY"
     return TRAIL[style] or "ember"
@@ -379,14 +392,20 @@ local countDriver
 local function CountStep(_, elapsed)
     local C, fs = ns.STARCUT_LIGHT.count, counter.fs
     if not fs then return end
+    if (ns.Streaming and ns.Streaming()) or (counter.owner and counter.owner.IsVisible and not ns.Yes(counter.owner:IsVisible())) then
+        fs:SetAlpha(0); fs:Hide(); counter.from,counter.to,counter.running=0,0,nil
+        if countDriver then countDriver:SetScript("OnUpdate", nil) end
+        return
+    end
     counter.t = counter.t + (elapsed or 0)
     local t = counter.t
     local still = counter.still or not Animated()
-    local value = still and counter.to or ns.StarcutCountAt(counter.from, counter.to, t, C.time)
+    local dur, fade = T(C.time), T(C.fade)
+    local value = still and counter.to or ns.StarcutCountAt(counter.from, counter.to, t, dur)
     if value ~= counter.shown then counter.shown = value; fs:SetText("+" .. ns:Coins(value)) end
-    local hold = (still and 0 or C.time) + C.hold
+    local hold = (still and 0 or dur) + C.hold
     if t <= hold then fs:SetAlpha(1)
-    elseif t <= hold + C.fade and not still then fs:SetAlpha(1 - (t - hold) / C.fade)
+    elseif t <= hold + fade and not still then fs:SetAlpha(1 - (t - hold) / fade)
     else
         fs:SetAlpha(0); fs:Hide()
         counter.from, counter.to, counter.running = 0, 0, nil
@@ -552,6 +571,7 @@ function ns.StarcutFacetPlace(f, hour, cdx, cdy, step)
     if L.r ~= c[1] or L.g ~= c[2] or L.b ~= c[3] then
         L.tex:SetVertexColor(c[1], c[2], c[3], 1); L.r, L.g, L.b = c[1], c[2], c[3]
     end
+    alpha = alpha * ns.StarcutLightScale()
     if L.alpha ~= alpha then L.tex:SetAlpha(alpha); L.alpha = alpha end
     L.night = night
     return true
@@ -563,15 +583,19 @@ end
 local function Main() return ns.ufStarcutMain end            -- (UnitFrames.lua: { player = ..., target = ... })
 local follow, followClock, following = nil, 0, false
 local nextInterval, hour, hourAge = 0.033, 12, 60
-local lastSpeed, lastMoving = nil, nil
+local lastSpeed = nil
 local function Follow(_, elapsed)
     followClock = followClock + (elapsed or 0)
     hourAge = hourAge + (elapsed or 0)
     if followClock < nextInterval then return end
-    local step = math.min(1, followClock * ns.STARCUT_LIGHT.facet.ease)
+    local step = math.min(1, followClock * ns.STARCUT_LIGHT.facet.ease / T(1))
     followClock = 0
     local main = Main()
-    if not main then return end
+    if not main then
+        if follow then follow:SetScript("OnUpdate", nil) end
+        following = false
+        return
+    end
     local started = ns.VisualProfileBegin and ns.VisualProfileBegin()
     if hourAge >= 1 then hour, hourAge = GameHour(), 0 end
     local ok, mx, my = pcall(GetCursorPosition)
@@ -632,12 +656,11 @@ local function FacetTick()
         follow:SetScript("OnUpdate", nil)
         following = false
     end
-    if not moving and lastMoving ~= false then
-        for g, tex in pairs(groups) do
-            if g.IsPlaying and g:IsPlaying() then g:Stop(); tex:SetAlpha(0) end
+    for g, tex in pairs(groups) do
+        if g.IsPlaying and g:IsPlaying() and (not moving or (tex.IsVisible and not ns.Yes(tex:IsVisible()))) then
+            g:Stop(); tex:SetAlpha(0)
         end
     end
-    lastMoving = moving
     if not moving then
         if counter.running and not counter.still then
             counter.still = true; counter.t = 0; CountStep(nil, 0)

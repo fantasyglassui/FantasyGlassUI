@@ -237,6 +237,32 @@ end
 -- A round minimap (the add-on's minimap panel is square unless this is on).
 ------------------------------------------------------------------------------------------
 local roundRing, diamondRing
+local function RefreshSignatureMapArt()
+    local key = ns.db and ns.db.theme
+    local function art(role)
+        if ns.SignatureTexturePath then return ns.SignatureTexturePath(key, role, "minimap") end
+    end
+    local sc = ns.MEDIA .. "starcut\\"
+    if roundRing and roundRing.tex then
+        local file = art("round_ring")
+        local path = file and sc .. file or roundRing.originalArt
+        if path and roundRing.currentArt ~= path then
+            roundRing.tex:SetTexture(path)
+            if roundRing.tex.SetBlendMode then roundRing.tex:SetBlendMode(file and "BLEND" or roundRing.originalBlend) end
+            roundRing.currentArt = path
+        end
+    end
+    if diamondRing and diamondRing.rim then
+        local path = sc .. (art("ring") or "ring")
+        local star = sc .. (art("star") or "star")
+        if diamondRing.currentArt ~= path then diamondRing.rim:SetTexture(path); diamondRing.currentArt = path end
+        if diamondRing.starArt ~= star then
+            for _, t in ipairs(diamondRing.stars or {}) do t:SetTexture(star) end
+            diamondRing.starArt = star
+        end
+    end
+end
+ns:OnTheme(RefreshSignatureMapArt)
 -- (11.14) A diamond minimap, cut like the Starcut portrait: a fine rim and a star on each point.
 local function Diamond(on)
     if on and not diamondRing then
@@ -260,7 +286,7 @@ local function Diamond(on)
             diamondRing.stars[i] = s
         end
     end
-    if diamondRing then diamondRing:SetShown(on) end
+    if diamondRing then diamondRing:SetShown(on); if on then RefreshSignatureMapArt() end end
 end
 function ns:ApplyMinimapShape()
     if type(Minimap) ~= "table" or not Minimap.SetMaskTexture then return false end
@@ -314,7 +340,9 @@ function ns:ApplyMinimapShape()
             Fit()
             if ns.HookScriptOn then ns:HookScriptOn("minimap", Minimap, "OnSizeChanged", Fit) end
         end                -- (Celestial: a star chart's ring, an orbit that turns, the sun or moon)
-        t:SetTexture(ns.MEDIA .. (sky and "ring_celestial.tga" or "ring.tga"))
+        roundRing.originalArt = ns.MEDIA .. (sky and "ring_celestial.tga" or "ring.tga")
+        roundRing.originalBlend = sky and "ADD" or "BLEND"
+        t:SetTexture(roundRing.originalArt)
         if sky then
             local pad = 21                                   -- (the ring's inner circle on the map's edge)
             t:SetPoint("TOPLEFT", -pad, pad); t:SetPoint("BOTTOMRIGHT", pad, -pad)
@@ -342,7 +370,7 @@ function ns:ApplyMinimapShape()
         ns:Paint(t, "SetVertexColor", sky and "@accent" or "@border", sky and 0.95 or 1)
         roundRing.tex = t
     end
-    if roundRing then roundRing:SetShown(round) end
+    if roundRing then roundRing:SetShown(round); if round then RefreshSignatureMapArt() end end
     if round and roundRing and roundRing.body then ns:CelestialRoundTick() end
     if ns.minimapRunes then ns.minimapRunes:SetShown(not round) end        -- (the square's rune band, not round the circle)
     if ns.MinimapPanelShown then ns.MinimapPanelShown(not round) end       -- (14.0: no square box behind a round map)

@@ -31,20 +31,18 @@ local ENGLISH = { enUS = true, enGB = true }
 function ns:NeedLocale(code)
     if type(code) ~= "string" or ENGLISH[code] then return false end
     if type(ns.locales[code]) == "table" then return true end
-    if ns.localesLoadTried then return false end
-    ns.localesLoadTried = true
-    local load = C_AddOns.LoadAddOn
-    if type(load) ~= "function" then ns.localesState = "this game client cannot load an add-on on request"; return false end
-    local ok, loaded, why = pcall(load, ns.localesAddon)
-    if ok and not loaded and why == "DISABLED" then
-        local enable = C_AddOns.EnableAddOn
-        if type(enable) == "function" then pcall(enable, ns.localesAddon); ok, loaded, why = pcall(load, ns.localesAddon) end
-    end
-    ns.localesState = (ok and loaded) and "loaded" or ("not loaded (" .. tostring(ok and why or loaded) .. ")")
-    if not (ok and loaded) then
-        ns:PrintRaw("|cffff4444The translations could not be loaded|r (" .. tostring(ok and why or loaded)
+    if ns.localesFolderLoaded then return false end
+    local now = ns:AddonLoadClock()
+    if ns.localesRetryAt and now < ns.localesRetryAt and now >= ns.localesRetryAt - 10 then return false end
+    local loaded, reason = ns:TryLoadAddon(ns.localesAddon)
+    if reason == 'BUSY' or reason == 'COMBAT' then return false end
+    ns.localesFolderLoaded = loaded == true
+    ns.localesState = loaded and 'loaded' or ('not loaded (' .. reason .. ')')
+    if not loaded then
+        ns.localesRetryAt = now + 10
+        ns:PrintRaw("|cffff4444The translations could not be loaded|r (" .. reason
             .. "). They are in a third folder, " .. ns.localesAddon .. ", which must sit beside FantasyGlassUI in Interface/AddOns and be enabled. Until then everything shows in English.")
-    end
+    else ns.localesRetryAt = nil end
     return type(ns.locales[code]) == "table"
 end
 ns.seenStrings = {}
@@ -130,10 +128,12 @@ function ns:LoadLocale()
     for k in pairs(ns.L) do rawset(ns.L, k, nil) end        -- start again from English
     ns:NeedLocale(code)
     local t = ns.locales[code]
-    if type(t) ~= "table" then return code end
-    for k, v in pairs(t) do
-        if type(k) == "string" and type(v) == "string" and v ~= "" then rawset(ns.L, k, v) end
+    if type(t) == "table" then
+        for k, v in pairs(t) do
+            if type(k) == "string" and type(v) == "string" and v ~= "" then rawset(ns.L, k, v) end
+        end
     end
+    -- English and unavailable locales must restore the original binding labels too.
     ns:TranslateBindings()
     return code
 end
@@ -509,13 +509,21 @@ local function GameStarcut(game)
     local a = ns.theme.accent
     local vision = ns.ColorVision and ns:ColorVision() or false
     local sig = gameScSig
-    if gameSc.rim and sig[1] == game and sig[2] == a[1] and sig[3] == a[2] and sig[4] == a[3] and sig[5] == vision and sig[6] == ns.style then return gameSc end
+    local design = ns.StarcutDesignNow and ns.StarcutDesignNow() or "LEGACY"
+    if gameSc.rim and sig[1] == game and sig[2] == a[1] and sig[3] == a[2] and sig[4] == a[3] and sig[5] == vision and sig[6] == ns.style and sig[7] == design then return gameSc end
     sig[1], sig[2], sig[3], sig[4], sig[5], sig[6] = game, a[1], a[2], a[3], vision, ns.style
-    return ns.StarcutPalette(ns.style, rawget(game, "bg"), rawget(game, "border"), rawget(game, "@light"), a, vision or nil, false, gameSc)
+    sig[7] = design
+    return ns.StarcutPalette(ns.style, rawget(game, "bg"), rawget(game, "border"), rawget(game, "@light"), a, vision or nil, false, gameSc, design)
 end
 
 -- With `obj`, an object under a look takes the look's color for any role the look holds.
 function ns:Role(role, alpha, obj)
+    if role == "@castAccent" or role == "@castAccent2" then
+        local r,g,b = self:Role(role == "@castAccent" and "@accent" or "@accent2", nil, obj)
+        if ns.CastReadableColor then r,g,b = ns.CastReadableColor(r,g,b) end
+        if alpha ~= nil then return r,g,b,alpha end
+        return r,g,b
+    end
     if obj ~= nil then
         local look = ns:LookOf(obj)
         local c = look and (look[role] or ((role == "@scRim" or role == "@scRing") and look["@rim"]))   -- (in a look: its own rim)
@@ -585,18 +593,30 @@ function ns:Repaint()
     local started = ns.VisualProfileBegin and ns.VisualProfileBegin()
     local memo = (paintedGen ~= lookGen) and {} or nil      -- (a look was set since: each frame's found again, once)
     paintedGen = lookGen
-    for obj, list in pairs(painted) do
+    -- Snapshot both registries before callbacks: setters and fit hooks can register
+    -- additional objects, which are painted on registration and revisited next time.
+    local paintTargets, fontTargets = {}, {}
+    for obj in pairs(painted) do paintTargets[#paintTargets + 1] = obj end
+    for fs in pairs(fonts) do fontTargets[#fontTargets + 1] = fs end
+    for _, obj in ipairs(paintTargets) do
+        local list = painted[obj]
+        if list then
         if memo then lookKey[obj] = FindLook(obj, memo) end
-        for method, e in pairs(list) do
-            local fn = obj[method]
-            if fn then pcall(fn, obj, ns:Role(e[1], e[2], obj)) end
+        local methods = {}
+        for method in pairs(list) do methods[#methods + 1] = method end
+        for _, method in ipairs(methods) do
+            local e, fn = list[method], obj[method]
+            if e and fn then pcall(fn, obj, ns:Role(e[1], e[2], obj)) end
+        end
         end
     end
     -- (14.0) the lettering's shadow follows the theme, where it is still the one ns:Font gave (a caller's own is kept)
     local sr, sg, sb, sa = 0, 0, 0, 0.9
     if ns.TextShadow then sr, sg, sb, sa = ns.TextShadow() end
     local function Near(x, y) return type(x) == "number" and not ns:IsSecret(x) and math.abs(x - y) < 0.01 end
-    for fs, e in pairs(fonts) do
+    for _, fs in ipairs(fontTargets) do
+        local e = fonts[fs]
+        if e then
         local was = fontShadow[fs]
         if was and fs.GetShadowColor and fs.SetShadowColor then
             local ok, r, g, b, a = pcall(fs.GetShadowColor, fs)
@@ -623,6 +643,7 @@ function ns:Repaint()
         end
         local fit = rawget(fs, "suiFit")
         if fit then pcall(fit) end                               -- (a button's label: fitted again at the new size)
+        end
     end
     for _, fn in ipairs(themeHooks) do pcall(fn) end
     if started and ns.VisualProfileEnd then ns.VisualProfileEnd("Theme repaint", started) end
@@ -709,7 +730,10 @@ local cornerOf = {}
 for art, keys in pairs(CORNER_ART) do for _, k in ipairs(keys) do cornerOf[k] = art end end
 function ns.CornerArt(key)
     key = key or (ns.db and ns.db.theme)
-    local art = key and cornerOf[key]
+    local sig = ns.SignatureTheme and ns.SignatureTheme(key)
+    local art = (sig and sig.corner) or (key and cornerOf[key])
+    local asset = ns.SignatureTexturePath and ns.SignatureTexturePath(key, "corner", "windows")
+    if asset then return ns.MEDIA .. "starcut\\" .. asset .. ".tga", art end
     return ns.MEDIA .. (art and ("corner_" .. art) or "corner") .. ".tga", art
 end
 local cornerTex = setmetatable({}, { __mode = "k" })
@@ -726,7 +750,10 @@ local materialOf = {}
 for m, keys in pairs(MATERIAL) do for _, k in ipairs(keys) do materialOf[k] = m end end
 function ns.MaterialArt(key)
     key = key or (ns.db and ns.db.theme)
-    local m = key and materialOf[key]
+    local sig = ns.SignatureTheme and ns.SignatureTheme(key)
+    local m = (sig and sig.material) or (key and materialOf[key])
+    local asset = ns.SignatureTexturePath and ns.SignatureTexturePath(key, "panel", "windows")
+    if asset then return ns.MEDIA .. "starcut\\" .. asset .. ".tga", m or "leather" end
     return ns.MEDIA .. (m and ("panel_" .. m) or "panel") .. ".tga", m or "leather"
 end
 local materialTex = setmetatable({}, { __mode = "k" })
@@ -769,6 +796,26 @@ ns:OnTheme(function()
     end
 end)
 
+-- Existing divider handles follow Signature mode/theme; no new animation or polling.
+local signatureDividers = setmetatable({}, { __mode = "k" })
+local function SignatureDivider(t, fallback)
+    local art = ns.SignatureTexturePath and ns.SignatureTexturePath(ns.db and ns.db.theme, "divider", "windows")
+    local file = art and (ns.MEDIA .. "starcut\\" .. art .. ".tga") or fallback
+    if t.scDividerArt ~= file then t:SetTexture(file); t.scDividerArt = file end
+    if t.suiStar then
+        t.scDividerOwnMotif = art ~= nil
+        local show = not t.scDividerOwnMotif and t:IsShown()
+        if show and not t.scDividerBreathe and ns.SkyBreathe then
+            t.scDividerBreathe = true
+            ns.SkyBreathe(t.suiStar, 0.6, 1, 3.4)
+        end
+        if t.suiStar:IsShown() ~= show then t.suiStar:SetShown(show) end
+    end
+end
+function ns.RefreshSignatureDividers()
+    for t, fallback in pairs(signatureDividers) do SignatureDivider(t, fallback) end
+end
+ns:OnTheme(ns.RefreshSignatureDividers)
 -- A jewelled divider line, tinted with the accent (14.0: the second accent with that switch).
 function ns:Divider(parent, height)
     local a = ns.theme.accent
@@ -789,15 +836,17 @@ function ns:Divider(parent, height)
         if star.SetBlendMode then star:SetBlendMode("ADD") end
         ns:Paint(star, "SetVertexColor", "@second", 1)
         star.sui = true
-        if ns.SkyBreathe then ns.SkyBreathe(star, 0.6, 1, 3.4) end   -- (breathing slowly)
         t.suiStar = star
         hooksecurefunc(t, "Hide", function() star:Hide() end)       -- (the star goes and comes with its line)
-        hooksecurefunc(t, "Show", function() star:Show() end)
+        hooksecurefunc(t, "Show", function() if signatureDividers[t] then SignatureDivider(t, signatureDividers[t]) end end)
     else
         t:SetTexture(ns.MEDIA .. "divider.tga")
         t:SetHeight(height or 12)
         ns:Paint(t, "SetVertexColor", "@second", 0.9)
     end
+    local fallback = ns.MEDIA .. ((ns.style == "GLASS" or ns.style == "CELESTIAL") and "line.tga" or "divider.tga")
+    signatureDividers[t] = fallback
+    SignatureDivider(t, fallback)
     return t
 end
 
@@ -968,12 +1017,15 @@ local skyLoops, skyWindows, skyWatch, skyFight = {}, setmetatable({}, { __mode =
 -- 14.0 (theme overhaul, idea 65): each Celestial theme has a constellation of its own, one of the eight in
 -- constellations.tga (the Plough, Cygnus, Cassiopeia, Aquila, Draco's head, Crux, Lyra, Scorpius), given out
 -- in the order the themes are listed, so neighbours differ. A theme switch redraws it on every open window.
+local SIGNATURE_CHARTS = { SIG_ASTRAL=0, SIG_ECLIPSE=1, SIG_NEBULA=2, SIG_AURORA=3, SIG_STARLIGHT=4 }
 function ns.ThemeConstellation(key)
     key = key or (ns.db and ns.CelestialFor and ns.CelestialFor(ns.db.theme)) or ""
+    -- Keep the original legacy assignment stable despite featured Signature keys being prepended.
+    if SIGNATURE_CHARTS[key] ~= nil then return SIGNATURE_CHARTS[key] end
     local n = 0
     for _, k in ipairs(ns.themeOrder or {}) do
         local t = ns.themes[k]
-        if t and t.style == "CELESTIAL" then
+        if t and t.style == "CELESTIAL" and not t.signature then
             if k == key then return n % 8 end
             n = n + 1
         end
@@ -983,7 +1035,12 @@ function ns.ThemeConstellation(key)
     return sum % 8
 end
 function ns.SetConstellation(tex, key)
+    key = key or (ns.db and ns.CelestialFor and ns.CelestialFor(ns.db.theme))
     local cell = ns.ThemeConstellation(key)
+    local art = ns.SignatureTexturePath and ns.SignatureTexturePath(key, "constellation", "windows")
+    local path = ns.MEDIA .. (art and ("starcut\\" .. art) or "constellations.tga")
+    if tex.suiChartFile ~= path then tex:SetTexture(path); tex.suiChartFile = path end
+    if art then tex:SetTexCoord(0, 1, 0, 1); return cell end
     tex:SetTexCoord((cell % 4) * 0.25, (cell % 4) * 0.25 + 0.25, math.floor(cell / 4) * 0.5, math.floor(cell / 4) * 0.5 + 0.5)
     return cell
 end
@@ -1006,19 +1063,29 @@ function ns.SkyFeature(key)
     return nil
 end
 function ns.SetSkyFeature(tex, key)
+    key = key or (ns.db and ns.CelestialFor and ns.CelestialFor(ns.db.theme))
+    local art = ns.SignatureTexturePath and ns.SignatureTexturePath(key, "sky_feature", "windows")
+    local path = ns.MEDIA .. (art and ("starcut\\" .. art) or "skyfeatures.tga")
+    if tex.suiSkyFile ~= path then tex:SetTexture(path); tex.suiSkyFile = path end
+    if art then
+        tex:SetTexCoord(0, 1, 0, 1)
+        tex:SetShown(true)
+        return true
+    end
     local n = ns.SkyFeature(key)
     if n then tex:SetTexCoord((n % 2) * 0.5, (n % 2) * 0.5 + 0.5, math.floor(n / 2) * 0.5, math.floor(n / 2) * 0.5 + 0.5) end
     tex:SetShown(n ~= nil)
     return n
 end
-ns:OnTheme(function()
+function ns:RefreshSignatureSky()
     for f in pairs(skyWindows) do
         local c = rawget(f, "suiConstellation")
         if c then ns.SetConstellation(c) end
         local sky = rawget(f, "suiSkyFeature")
         if sky then ns.SetSkyFeature(sky) end
     end
-end)
+end
+ns:OnTheme(function() ns:RefreshSignatureSky() end)
 function ns.SkyInFight() return skyFight end
 function ns:SkyLoop(region, kind, time, set, bounce)
     if not (region and region.CreateAnimationGroup) then return nil end
@@ -1428,7 +1495,34 @@ local BUTTON_PARTS = { "Left", "Middle", "Right", "Center" }
 local TAB_PARTS = { "Left", "Middle", "Right", "LeftActive", "MiddleActive", "RightActive",
                     "LeftHighlight", "MiddleHighlight", "RightHighlight", "LeftDisabled", "MiddleDisabled", "RightDisabled",
                     "SquareBackground", "SquareBackgroundActive", "SquareBackgroundActiveGlow" }
-local tabs = setmetatable({}, { __mode = "k" })     -- restyled panel tabs, so the selected one can be marked
+-- Panel and icon tabs share one lazy registry and refresh scheduler.
+do
+    local tracked = setmetatable({}, { __mode = "k" })
+    local start, stop
+    start, stop = ns:ScopedEvery(0.15, "Selected tabs", function()
+        for tab, kind in pairs(tracked) do
+            if tab.IsVisible and ns.SafeBool(tab, "IsVisible") == true then
+                local fn = kind == "icon" and ns.RenderIconTab or ns.RenderPanelTab
+                if fn then pcall(fn, tab) end
+            end
+        end
+        if not next(tracked) then stop() end
+    end)
+    function ns:WatchSkinTab(tab, kind)
+        tracked[tab] = kind
+        start()
+    end
+    function ns:TabSelectionChanged(tab, mark)
+        local selected = mark and mark.IsShown and ns.SafeBool(mark, "IsShown")
+        if selected == nil then
+            if mark then return nil end
+            selected = false
+        end
+        if selected == tab.suiSelected then return nil end
+        tab.suiSelected = selected
+        return selected
+    end
+end
 local IsTexture = ns.IsTextureObject
 local function PaintControl(f, role, inset)
     if f.suiControl then return end
@@ -1498,7 +1592,11 @@ local function SkinClose(btn)
         ring:SetPoint("BOTTOMRIGHT", -inset + 2, inset - 2)
         ring.sui = true
         ns:Paint(ring, "SetVertexColor", "@scRim", 1)
-        ns:StarcutFollow(ring, function(self, on) self:SetShown(on) end)
+        ns:StarcutFollow(ring, function(self, on)
+            local art = ns.SignatureControlArt and ns.SignatureControlArt() or "gem_ring"
+            if self.scControlArt ~= art then self:SetTexture(ns.MEDIA .. "starcut\\" .. art); self.scControlArt = art end
+            self:SetShown(on)
+        end)
     end
 end
 
@@ -1586,13 +1684,11 @@ local function StyleRow(row)
     ns:AutoSkin(row, 3)
 end
 do
-    -- A row is styled once and keeps its style when the list reuses it for other lines, so a list
-    -- with as many rows as at its last look has nothing new: it is passed over without a walk.
-    local rowCounts = setmetatable({}, { __mode = "k" })
+    -- A row is styled once and keeps its style when reused. Equal child counts
+    -- do not imply equal child identities: recycled pools can replace a row.
+    -- Inspect current children and use the per-row marker, not a count cache.
     local function StyleList(target)
         if not target:IsVisible() then return end
-        local count = target.GetNumChildren and target:GetNumChildren()
-        if type(count) == "number" and rowCounts[target] == count then return end
         local n = 0
         for _, row in ipairs({ target:GetChildren() }) do
             if type(row) == "table" and not row.suiRow and not (row.IsForbidden and row:IsForbidden()) then
@@ -1601,16 +1697,21 @@ do
                 if n > 60 then return end                   -- (the rest next time; the count is not noted yet)
             end
         end
-        if type(count) == "number" then rowCounts[target] = count end
     end
     ns.StyleList = StyleList
-    local f, acc = CreateFrame("Frame"), 0
-    f:SetScript("OnUpdate", function(_, e)
-        acc = acc + e
-        if acc < 0.4 then return end
-        acc = 0
-        for target in pairs(lists) do pcall(StyleList, target) end
+    local pending = {}
+    local start, stop
+    start, stop = ns:ScopedEvery(0.4, "Styled scrolling lists", function()
+        -- Newly discovered lists wait until the next tick; reuse the snapshot.
+        for target in pairs(lists) do pending[#pending + 1] = target end
+        for i = 1, #pending do pcall(StyleList, pending[i]) end
+        for i = #pending, 1, -1 do pending[i] = nil end
+        if not next(lists) then stop() end
     end)
+    function ns:WatchStyledList(target)
+        lists[target] = true
+        start()
+    end
 end
 
 function ns:AutoSkin(root, depth, budget)
@@ -1622,7 +1723,7 @@ function ns:AutoSkin(root, depth, budget)
         if type(child) == "table" and child.GetObjectType and not (child.IsForbidden and child:IsForbidden()) then
             local kind = child:GetObjectType()
             local name = child.GetName and child:GetName()
-            if type(child.ScrollTarget) == "table" then lists[child.ScrollTarget] = true end     -- a scrolling list
+            if type(child.ScrollTarget) == "table" then ns:WatchStyledList(child.ScrollTarget) end     -- a scrolling list
             local vertical = kind == "Slider" and not (child.GetOrientation and child:GetOrientation() == "HORIZONTAL")
             if vertical or (type(child.Track) == "table" and (child.Back or child.Forward)) then   -- (option sliders are left alone)
                 SkinScrollBar(child)
@@ -1632,7 +1733,7 @@ function ns:AutoSkin(root, depth, budget)
                 if IsTexture(child.LeftActive) or IsTexture(child.LeftDisabled) then            -- a panel tab
                     for _, k in ipairs(TAB_PARTS) do if IsTexture(child[k]) then child[k]:SetAlpha(0) end end
                     PaintControl(child, "plate", 3)
-                    tabs[child] = true
+                    ns:WatchSkinTab(child, "panel")
                     child.suiPanelTab = true                                                     -- (14.0: a panel tab, for Starcut's diamond)
                     if ns.ChromeTabMade then pcall(ns.ChromeTabMade, child) end   -- (14.0) the family's tab (WindowChrome.lua)
                 elseif IsTexture(child.Left) and IsTexture(child.Right) then                     -- a standard push button
@@ -2507,32 +2608,56 @@ end
 function ns:SearchOptions(query, limit)
     local out = {}
     if type(query) ~= "string" then return out end
-    query = strlower((query:gsub("^%s+", ""):gsub("%s+$", "")))
+    query = strlower((query:gsub("^%s+", ""):gsub("%s+$", ""):gsub("%s+", " ")))
     if #query < 2 then return out end
-    local first, rest, seen = {}, {}, {}
+    limit = math.max(0, math.floor(tonumber(limit) or 10))
+    if limit==0 then return out end
+    if ns.optUI and ns.optUI.IndexHosts then ns.optUI.IndexHosts() end
+    local tokens = {}
+    for word in query:gmatch("%S+") do tokens[#tokens+1]=word end
+    local buckets, best, order = {{},{},{},{},{}}, {}, {}
+    local function AllWords(text)
+        if #tokens < 2 then return false end
+        for _, word in ipairs(tokens) do if not text:find(word, 1, true) then return false end end
+        return true
+    end
     for _, entry in ipairs(ns.optionIndex) do
         local shown = ns:Tr(entry.label)
         local text = strlower(shown)
-        local id = entry.tab .. "|" .. text
-        if not seen[id] then
+        local feature = type(entry.frame) == "table" and rawget(entry.frame, "key")
+        local id = type(feature)=="string" and ("key:" .. feature) or (entry.tab .. "|" .. text .. "|" .. tostring(entry.head or ""))
+        if not (feature and ns.FeatureHidden and ns:FeatureHidden(feature)) then
             local at = text:find(query, 1, true)
-            if at then
-                seen[id] = true
-                local hit = { tab = entry.tab, label = shown, frame = entry.frame, head = entry.head }
-                if at == 1 then first[#first + 1] = hit else rest[#rest + 1] = hit end       -- labels that start with it come first
-            elseif shown ~= entry.label and strlower(entry.label):find(query, 1, true) then     -- (the English name too, as guides and help on Discord use it)
-                seen[id] = true
-                rest[#rest + 1] = { tab = entry.tab, label = shown, frame = entry.frame, head = entry.head }
-            elseif type(entry.frame) == "table" and type(entry.frame.words) == "string" and entry.frame.words:find(query, 1, true) then
-                seen[id] = true
-                rest[#rest + 1] = { tab = entry.tab, label = shown, frame = entry.frame, head = entry.head }
+            local rank
+            if text == query then rank = 1
+            elseif at == 1 then rank = 2
+            elseif at then rank = 3
+            else
+                local english = strlower(entry.label)
+                local words = type(entry.words) == "string" and entry.words or ""
+                local frameWords = type(entry.frame) == "table" and type(entry.frame.words)=="string" and entry.frame.words or ""
+                local combined = text .. " " .. english .. " " .. strlower(words .. " " .. frameWords)
+                if english == query then rank=1
+                elseif english:find(query,1,true)==1 then rank=2
+                elseif english:find(query,1,true) or AllWords(text .. " " .. english) then rank=4
+                elseif combined:find(query,1,true) or AllWords(combined) then rank=5 end
+            end
+            if rank and (not best[id] or rank < best[id].rank) then
+                if not best[id] then order[#order+1] = id end
+                best[id] = {rank=rank, tab=entry.tab, label=shown, frame=entry.frame, head=entry.head}
             end
         end
     end
-    for _, list in ipairs({ first, rest }) do
-        for _, hit in ipairs(list) do
-            if #out >= (limit or 10) then return out end
-            out[#out + 1] = hit
+    -- Resolve aliases before limiting results: an early description hit must not hide a later exact name.
+    for _, id in ipairs(order) do
+        local hit = best[id]
+        local list = buckets[hit.rank]
+        if #list < limit then list[#list+1] = hit end
+    end
+    for _,list in ipairs(buckets) do
+        for _,hit in ipairs(list) do
+            if #out>=limit then return out end
+            out[#out+1]=hit
         end
     end
     return out
@@ -2889,7 +3014,7 @@ end
 -- you want while arranging, without going back to the options window.
 local PANEL_FEATURE = {                                  -- which feature switch a panel belongs to
     minimap = "minimap", infobar = "infobar", tracker = "questTracker", roleHUD = "roleHUD", raid = "raidFrames",
-    playerCast = "playerCast", swing = "swingTimer", cooldowns = "cooldowns", alerts = "buffAlerts", totems = "totems",
+    playerCast = "playerCast", swing = "swingTimer", alerts = "buffAlerts", totems = "totems",
     imbue = "imbueReminder", aggro = "aggroWarn", Buffs = "auraBars", Debuffs = "auraBars", xpBar = "xpBar",
     raidTools = "raidTools", lootRoll = "lootRoll", bags = "bagWindow", bank = "bankWindow", menu = "actionBars",
     meter = "damageMeter", combatAlert = "combatAlert", consumables = "consumeBar", cooldownPulse = "cooldownPulse", missingBuffs = "buffMissing", questGuide = "questGuide", lossOfControl = "locAlert", bossTimer = "bossTimer",
@@ -2985,7 +3110,9 @@ end
 ns.RuleWants = RuleWants
 function ns:PanelShowTick()
     local rules = ns.db and ns.db.panelShow
-    if type(rules) ~= "table" then return end
+    if type(rules) ~= "table" then rules = {} end
+    if not next(rules) and not ns.panelRulesApplied then return end
+    ns.panelRulesApplied = next(rules) ~= nil
     local arranging = ns.moving or ns.previewing
     local combat, target = false, false
     if not arranging and next(rules) then
@@ -3004,7 +3131,7 @@ function ns:PanelShowTick()
             local f = m.frame
             if want then
                 if m.ruleHidden == "hide" then
-                    if not ns:Locked(f) then f:Show(); m.ruleHidden = nil end      -- (locked for this fight: as soon as it ends)
+                    if not ns:Locked(f) then f:Show(); m.ruleHidden = nil else ns.panelRulesApplied = true end      -- (locked for this fight: as soon as it ends)
                 elseif m.ruleHidden == "alpha" then
                     f:SetAlpha(1)
                     m.ruleHidden = nil
@@ -3749,15 +3876,23 @@ function ns:ShowCopyBox(text, caption)
 end
 
 -- A status bar in the Fantasy Glass UI look: dark trough, flat fill, glassy sheen.
-function ns:NewStatusBar(parent, border)
+function ns:NewStatusBar(parent, border, noSheen, initial, troughAlpha, background)
     local bar = CreateFrame("StatusBar", nil, parent)
     bar:SetStatusBarTexture(ns.BAR or ns.FLAT)
     bar:SetMinMaxValues(0, 1)
-    bar:SetValue(0)
-    bar.bg = bar:CreateTexture(nil, "BACKGROUND")
-    bar.bg:SetAllPoints()
-    bar.bg:SetTexture(ns.FLAT)
-    ns:Paint(bar.bg, "SetVertexColor", "trough", 0.95)
+    bar:SetValue(initial == nil and 0 or initial)
+    if background ~= false then
+        local bg = bar:CreateTexture(nil, "BACKGROUND")
+        bg:SetAllPoints()
+        bg:SetTexture(ns.FLAT)
+        if background == "black" then
+            bg:SetVertexColor(0, 0, 0, troughAlpha or 0.6)
+        else
+            bar.bg = bg
+            ns:Paint(bg, "SetVertexColor", "trough", troughAlpha or 0.95)
+        end
+    end
+    if not noSheen then
     local sheen = bar:CreateTexture(nil, "ARTWORK", nil, 2)
     sheen:SetAllPoints()
     sheen:SetTexture(ns.FLAT)
@@ -3767,8 +3902,17 @@ function ns:NewStatusBar(parent, border)
         sheen:SetVertexColor(1, 1, 1, 0.05)
     end
     bar.sheen = sheen                                   -- (Starcut cuts it to the bar's shape too)
+    end
     if border then ns:AddBorder(bar, 0, 0, 0, 1) end
     return bar
+end
+
+-- Shared label geometry for timers and meter bars. Optional gap keeps long names out of right-hand values.
+function ns:AlignBarLabels(left, right, inset, gap)
+    left:ClearAllPoints(); right:ClearAllPoints()
+    right:SetPoint("RIGHT", -inset, 0)
+    left:SetPoint("LEFT", inset, 0)
+    if gap then left:SetPoint("RIGHT", right, "LEFT", -gap, 0) end
 end
 
 -- A one-line label. (It does not wrap: text longer than its width is cut short with "...". For a
@@ -4211,21 +4355,16 @@ end
 
 -- Panel tabs: the game still shows and hides its (now invisible) "active" art when you switch tabs,
 -- so reading that tells us which tab is selected. The selected one gets an accent tint.
-ns:Every(0.15, "Tabs", function()
-    for tab in pairs(tabs) do
-        if tab.IsVisible and tab:IsVisible() and tab.suiFill then
-            local mark = (IsTexture(tab.LeftActive) and tab.LeftActive) or (IsTexture(tab.SquareBackgroundActive) and tab.SquareBackgroundActive)
-            local selected = mark and mark.IsShown and mark:IsShown() and true or false
-            if selected ~= tab.suiSelected then
-                tab.suiSelected = selected
-                if selected then ns:Paint(tab.suiFill, "SetVertexColor", "@accent", 0.45)
-                else ns:Paint(tab.suiFill, "SetVertexColor", "plate", 1) end
-                if ns.StarcutTab and rawget(tab, "suiPanelTab") then pcall(ns.StarcutTab, ns, tab, selected) end   -- (14.0, Starcut idea 242: a diamond at its foot)
-                if ns.ChromeTab then pcall(ns.ChromeTab, tab, selected) end
-            end
-        end
-    end
-end)
+function ns.RenderPanelTab(tab)
+    if not tab.suiFill then return end
+    local mark = (IsTexture(tab.LeftActive) and tab.LeftActive) or (IsTexture(tab.SquareBackgroundActive) and tab.SquareBackgroundActive)
+    local selected = ns:TabSelectionChanged(tab, mark or nil)
+    if selected == nil then return end
+    if selected then ns:Paint(tab.suiFill, "SetVertexColor", "@accent", 0.45)
+    else ns:Paint(tab.suiFill, "SetVertexColor", "plate", 1) end
+    if ns.StarcutTab and rawget(tab, "suiPanelTab") then pcall(ns.StarcutTab, ns, tab, selected) end
+    if ns.ChromeTab then pcall(ns.ChromeTab, tab, selected) end
+end
 
 -- Helpers for window-specific passes (Character.lua, Polish.lua) -----------------------------------
 ns.kit = {}
@@ -4435,7 +4574,6 @@ function kit.HideNamed(name, suffixes)
 end
 
 -- Big icon tabs built as Background / SelectedTexture / Icon / Mask (character window, quest panel).
-local iconTabs = setmetatable({}, { __mode = "k" })
 function kit.IconTab(tab)
     if type(tab) ~= "table" or tab.suiTab or not IsTexture(tab.SelectedTexture) then return end
     tab.suiTab, tab.suiChar = true, true
@@ -4454,26 +4592,19 @@ function kit.IconTab(tab)
         tab.HighlightTexture:SetPoint("TOPLEFT", tab, "TOPLEFT", 6, -6)
         tab.HighlightTexture:SetPoint("BOTTOMRIGHT", tab, "BOTTOMRIGHT", -6, 6)
     end
-    iconTabs[tab] = true
+    ns:WatchSkinTab(tab, "icon")
 end
-ns:Every(0.1, "Icon tabs", function()
-    for tab in pairs(iconTabs) do
-        if tab.IsVisible and tab:IsVisible() then
-            local sel = tab.SelectedTexture
-            local selected = sel.IsShown and sel:IsShown() and true or false
-            if selected ~= tab.suiSelected then
-                tab.suiSelected = selected
-                if selected then
-                    ns:Paint(tab.suiBorder, "SetBackdropBorderColor", "@accent", 1)
-                    ns:Paint(tab.suiFill, "SetVertexColor", "@accent", 0.28)
-                else
-                    ns:Paint(tab.suiBorder, "SetBackdropBorderColor", "@border", 1)
-                    ns:Paint(tab.suiFill, "SetVertexColor", "plate", 0.75)
-                end
-            end
-        end
+function ns.RenderIconTab(tab)
+    local selected = ns:TabSelectionChanged(tab, tab.SelectedTexture)
+    if selected == nil then return end
+    if selected then
+        ns:Paint(tab.suiBorder, "SetBackdropBorderColor", "@accent", 1)
+        ns:Paint(tab.suiFill, "SetVertexColor", "@accent", 0.28)
+    else
+        ns:Paint(tab.suiBorder, "SetBackdropBorderColor", "@border", 1)
+        ns:Paint(tab.suiFill, "SetVertexColor", "plate", 0.75)
     end
-end)
+end
 
 ------------------------------------------------------------------------------------------
 -- Starcut (11.12): bars cut to points at both ends, with a fine edge, a dark line under it so it
@@ -4498,7 +4629,9 @@ local function ScNum(key, lo, hi, usual)
     if v ~= v then v = usual end
     return math.max(lo, math.min(hi, v))
 end
-function ns.StarcutStrength() return ScNum("starcutStrength", 40, 150, 100) / 100 end                 -- rims and glows, a share
+function ns.StarcutStrength()
+    return math.max(.4, math.min(1.5, ScNum("starcutStrength", 40, 150, 100) / 100 * (ns.SignatureStrengthFactor and ns.SignatureStrengthFactor() or 1)))
+end                 -- rims and glows, a share
 function ns.StarcutGem(size) return math.floor((size or 1) * ScNum("starcutGem", 60, 160, 100) / 100 + 0.5) end   -- a star's size
 function ns.StarcutRimWidth()                                                                       -- the line round a bar, pixels
     if ns.StarcutStrong and ns.StarcutStrong() then return 3 end                                    -- (15.0, idea 145: high-contrast Starcut, the thickest)
@@ -4510,7 +4643,7 @@ function ns.StarcutQuality()                                -- 3 all of it, 2 no
     if q == "AUTO" and ns.StarcutAutoLevel then return ns.StarcutAutoLevel() end     -- (14.5, idea 194: picked from the frame rate)
     return (q == "LOW" and 1) or (q == "MEDIUM" and 2) or 3
 end
-function ns.StarcutAnimated() return ns.StarcutQuality() == 3 and ns:Motion() end
+function ns.StarcutAnimated() return ns.StarcutQuality() == 3 and ns:Motion() and (not ns.StarcutDesignMotionAllowed or ns.StarcutDesignMotionAllowed()) end
 function ns.StarcutPart(key) return not ns.db or ns.db[key] ~= false end      -- starcutBars, starcutButtons, starcutWindows, starcutTips
 -- Worn always, only in a fight or only out of one (starcutWhen); ns.StarcutFight says which it is now.
 local scFight, scGlow = false, 1
@@ -4589,8 +4722,61 @@ end
 -- The Starcut colors for one palette, into `out` (or a new table): rim, ring, shade and shine as
 -- { r, g, b, strength }, the border's strength, and the picture of the family's highlight. `vision` is the
 -- kind of color vision chosen (or nil), `contrast` true for a high-contrast theme.
-function ns.StarcutPalette(style, bg, border, light, accent, vision, contrast, out)
+local SC_DESIGN = {
+    MINIMAL = { family="GLASS", color={.69,.75,.82} },
+    ROYAL = { family="FANTASY", color={.89,.71,.36} },
+    CELESTIAL = { family="CELESTIAL", color={.65,.60,.95} },
+    OBSIDIAN = { family="FANTASY", color={.76,.33,.40} },
+    FROST = { family="GLASS", color={.48,.83,.96} },
+    COMPETITIVE = { family="GLASS", color={.72,.79,.77} },
+}
+-- Renaissance artwork is decorative only: retain the original masks and semantic colors.
+local SC_ART_ROLES = { ring=true, ring_shine=true, facet_ring=true, bar_glow=true, star=true, map_cut_ring=true, gem_ring=true, aura_ring=true, bar_edge=true }
+local SC_COMPONENT_ROLE = {
+    ring="portraits", ring_shine="portraits", star="portraits", facet_ring="buttons",
+    bar_glow="bars", bar_edge="bars", map_cut_ring="minimap", gem_ring="minimap", aura_ring="auras",
+}
+function ns.StarcutArt(role, legacy, previewDesign, component, previewTheme)
+    local design = previewDesign
+        or (ns.StarcutComponentDesign and ns.StarcutComponentDesign(component or SC_COMPONENT_ROLE[role]))
+        or (ns.StarcutDesignNow and ns.StarcutDesignNow() or "LEGACY")
+    if type(design) ~= "string" or (ns.IsSecret and ns:IsSecret(design)) then design = "LEGACY" end
+    local vision = ns.ColorVision and ns:ColorVision()
+    if SC_ART_ROLES[role] and ns.SignatureTexturePath and (previewTheme or not previewDesign) then
+        local key = previewTheme or (ns.db and ns.db.theme)
+        local asset = ns.SignatureTexturePath(key, role, component or SC_COMPONENT_ROLE[role])
+        if asset then return asset end
+    end
+    if SC_ART_ROLES[role] and SC_DESIGN[design] and not vision
+        and not (ns.IsHighContrast and ns:IsHighContrast()) and not (ns.StarcutStrong and ns.StarcutStrong()) then
+        return "renaissance\\" .. design:lower() .. "\\" .. role
+    end
+    return legacy or (role == "aura_ring" and "facet_ring") or role
+end
+-- Group artwork and accessibility determine whether decoration is restrained. Semantic alerts are independent.
+function ns.StarcutQuietGroup(kind)
+    if kind ~= "raid" and kind ~= "party" then return false end
+    local design = ns.StarcutComponentDesign and ns.StarcutComponentDesign("groups") or ns.StarcutDesignNow()
+    return ns.StarcutArt("ring", "ring", design) ~= "ring"
+        and (kind == "raid" or design == "MINIMAL" or design == "COMPETITIVE")
+end
+-- Dense group frames retain their semantic colors and avoid heavy outlines.
+function ns.StarcutBarRimWidth(kind)
+    local w = ns.StarcutRimWidth()
+    if kind ~= "raid" and kind ~= "party" then return w end
+    local design = ns.StarcutComponentDesign and ns.StarcutComponentDesign("groups") or ns.StarcutDesignNow()
+    if ns.StarcutArt("ring", nil, design) == "ring" then return w end
+    if kind == "raid" then return math.min(w, 1) end
+    return math.min(w, design == "COMPETITIVE" and 1 or 2)
+end
+function ns.StarcutPalette(style, bg, border, light, accent, vision, contrast, out, design)
+    local d = SC_DESIGN[design]
     local fam = SC_FAMILY[style] or SC_FAMILY.FANTASY
+    if d and not vision and not contrast and not (ns.StarcutStrong and ns.StarcutStrong()) then
+        fam = SC_FAMILY[d.family]
+        accent = d.color
+        border = d.color
+    end
     bg, border, accent = bg or WHITE, border or WHITE, accent or border or WHITE
     light = type(light) == "table" and light or WHITE
     out = out or {}
@@ -4636,14 +4822,17 @@ function ns.StarcutLive()
     local strong = ns.StarcutStrong and ns.StarcutStrong() or false        -- (15.0, idea 145)
     local a, b, g = th.accent, th.border, th.bg
     local sig = scSig
-    if scLive.rim and sig[1] == ns.style and sig[2] == vision and sig[3] == contrast and sig[4] == th.light and sig[14] == strong
+    local design = ns.StarcutDesignNow and ns.StarcutDesignNow() or "LEGACY"
+    if ns.SignatureTheme and ns.SignatureTheme(ns.db and ns.db.theme) and ns.SignatureMode() ~= "MANUAL" then design = "LEGACY" end
+    if scLive.rim and sig[15] == design and sig[1] == ns.style and sig[2] == vision and sig[3] == contrast and sig[4] == th.light and sig[14] == strong
         and sig[5] == a[1] and sig[6] == a[2] and sig[7] == a[3] and sig[8] == b[1] and sig[9] == b[2] and sig[10] == b[3]
         and sig[11] == g[1] and sig[12] == g[2] and sig[13] == g[3] then
         return scLive
     end
     sig[1], sig[2], sig[3], sig[4], sig[14] = ns.style, vision, contrast, th.light, strong
     sig[5], sig[6], sig[7], sig[8], sig[9], sig[10], sig[11], sig[12], sig[13] = a[1], a[2], a[3], b[1], b[2], b[3], g[1], g[2], g[3]
-    return ns.StarcutPalette(ns.style, g, b, th.light, a, vision or nil, contrast, scLive)
+    sig[15] = design
+    return ns.StarcutPalette(ns.style, g, b, th.light, a, vision or nil, contrast, scLive, design)
 end
 -- One theme's rim as it comes (its own accent, no color-blind setting): r, g, b, strength. The class-color
 -- themes are built at login, so they have none here.
@@ -4755,15 +4944,36 @@ function ns.GemOnto(tex, shape)
     tex.scGemShape = shape
 end
 local gemTex = setmetatable({}, { __mode = "k" })           -- every gem made, so a theme switch can swap its picture
-function ns.SetGem(tex)
+-- Only the portrait ornaments opt into Renaissance gem art. Atlas-based quest/loot and
+-- semantic status gems keep their original shapes and texture coordinates.
+local function PortraitGem(tex, shape)
+    local art = ns.StarcutArt("star")
+    if art == "star" then
+        ns.GemOnto(tex, shape)
+    else
+        tex:SetTexture(SC .. art)
+        if tex.SetTexCoord then tex:SetTexCoord(0, 1, 0, 1) end
+        tex.scGemShape = nil
+    end
+end
+function ns.SetGem(tex, portrait)
     if type(tex) ~= "table" or not tex.SetTexture then return end
-    gemTex[tex] = true
-    ns.GemOnto(tex)
+    gemTex[tex] = portrait and "portrait" or true
+    if portrait then PortraitGem(tex) else ns.GemOnto(tex) end
+end
+function ns.RefreshStarcutPortraitGems()
+    if not next(gemTex) then return end
+    local _, shape = ns.GemArt()
+    for t, role in pairs(gemTex) do
+        if role == "portrait" then PortraitGem(t, shape) end
+    end
 end
 ns:OnTheme(function()
     if not next(gemTex) then return end
     local _, shape = ns.GemArt()
-    for t in pairs(gemTex) do ns.GemOnto(t, shape) end
+    for t, role in pairs(gemTex) do
+        if role == "portrait" then PortraitGem(t, shape) else ns.GemOnto(t, shape) end
+    end
 end)
 
 -- (14.0, ideas 116 and 118) What a diamond wears round it, by its theme. A Fantasy theme with a rune corner,
@@ -4850,7 +5060,8 @@ end
 -- length of time from ns.STARCUT_ANIM at that speed
 function ns.StarcutSpeed()
     local v = tonumber(ns.db and ns.db.starcutMotionSpeed) or 100
-    return math.max(50, math.min(200, v)) / 100
+    local scale = ns.StarcutDesignMotionScale and ns.StarcutDesignMotionScale() or 1
+    return math.max(50, math.min(200, v * scale)) / 100
 end
 function ns.StarcutTime(t) return (tonumber(t) or 0) / ns.StarcutSpeed() end
 -- (14.0, idea 140) the budget: at most ns.STARCUT_BUDGET.starts animations begin in any ns.STARCUT_BUDGET.span
@@ -4949,8 +5160,11 @@ local function ScMask(host, file, region, out)
 end
 local function ScMasked(tex, mask, on)
     if not (tex and mask and tex.AddMaskTexture) then return end
-    if on and not tex.scMasked then pcall(tex.AddMaskTexture, tex, mask); tex.scMasked = true
-    elseif not on and tex.scMasked then pcall(tex.RemoveMaskTexture, tex, mask); tex.scMasked = nil end
+    if on and not tex.scMasked then
+        if pcall(tex.AddMaskTexture, tex, mask) then tex.scMasked = true end
+    elseif not on and tex.scMasked then
+        if pcall(tex.RemoveMaskTexture, tex, mask) then tex.scMasked = nil end
+    end
 end
 
 -- One bar cut to points: its fill, trough and sheen share one mask; under them a line in the rim's
@@ -4966,6 +5180,7 @@ local function ScRimFit(bar, sc, w)                       -- (14.0) the line's w
 end
 local function ScBar(bar, on, glow)
     if not bar or not bar.CreateTexture then return end
+    if bar.scNoGlow then glow = false end
     if on and not bar.sc then
         local sc = {}
         local file = bar.scMaskFile or "bar_mask"             -- (a bar may take another shape: the resource's dots are diamonds)
@@ -4977,45 +5192,88 @@ local function ScBar(bar, on, glow)
         sc.darkMask = ScMask(bar, file, bar, 2)
         sc.edge = bar:CreateTexture(nil, "BACKGROUND", nil, -6)
         sc.edge:SetTexture(ns.FLAT)
+        sc.edgeArt = ""
         sc.edge:SetPoint("TOPLEFT", -1, 1); sc.edge:SetPoint("BOTTOMRIGHT", 1, -1)
         ns:Paint(sc.edge, "SetVertexColor", "@scRim", 0.8)       -- (14.0: the theme's Starcut rim, a little lighter on a bar)
         sc.edgeMask = ScMask(bar, file, bar, 1)
         ScMasked(sc.dark, sc.darkMask, true)
         ScMasked(sc.edge, sc.edgeMask, true)
-        sc.glow = bar:CreateTexture(nil, "BACKGROUND", nil, -8)
-        sc.glow:SetTexture(SC .. "bar_glow")
-        if sc.glow.SetBlendMode then sc.glow:SetBlendMode("ADD") end
         sc.rimW = 1
         bar.sc = sc
-        -- the glow follows the bar's size, however it is set
-        if bar.HookScript then
-            bar:HookScript("OnSizeChanged", function(self, w, h) if self.sc and self.sc.glow:IsShown() then ScGlowFit(self, w, h) end end)
-        end
     end
     local sc = bar.sc
     if not sc then return end
+    local groupKind = rawget(bar, "scKind")
+    local quietGroup = ns.StarcutQuietGroup(groupKind)
+    -- Allocate a decorative glow only if it can be displayed. Nameplates retain their shared
+    -- texture for independent target/threat highlighting, even with ordinary decoration off.
+    local quietMeter = rawget(bar, "scCompactMeter") and ns.SignatureQuiet and ns.SignatureQuiet("bars")
+    local wantGlow = on and glow ~= false and not quietGroup and not quietMeter and ns.StarcutQuality() >= 2
+    if on and not sc.glow and not bar.scNoGlow and (wantGlow or groupKind == "plates") then
+        sc.glow = bar:CreateTexture(nil, "BACKGROUND", nil, -8)
+        sc.glow:SetTexture(SC .. "bar_glow")
+        if sc.glow.SetBlendMode then sc.glow:SetBlendMode("ADD") end
+        -- The glow follows the bar's size; no decorative-glow hook on compact raid bars.
+        if bar.HookScript and not sc.glowHook then
+            sc.glowHook = true
+            bar:HookScript("OnSizeChanged", function(self, w, h)
+                if self.sc and self.sc.glow and self.sc.glow:IsShown() then ScGlowFit(self, w, h) end
+                if not self.scRimSizeHook and self.scRimOwner and ns.RefreshFrameRim then ns.RefreshFrameRim(self.scRimOwner, self) end
+            end)
+        end
+    end
+    if on then
+        local kind = rawget(bar, "scKind")
+        local component = (kind == "party" or kind == "raid") and "groups" or "bars"
+        if sc.glow then
+            local file = ns.StarcutArt("bar_glow", nil, nil, component)
+            if sc.artFile ~= file then sc.glow:SetTexture(SC .. file); sc.artFile = file end
+        end
+        -- Keep native fill, mask, cooldown/forecast overlays and compact raid borders unchanged.
+        local regular = not bar.scMaskFile or bar.scMaskFile == "bar_mask"
+        local edgeFile = regular and not quietMeter and kind ~= "raid" and kind ~= "plates" and ns.StarcutArt("bar_edge", "", nil, component) or ""
+        if kind == "party" and bar.scRimShown and bar.scRimShown ~= "plain"
+            and ns.StarcutArt("ring", "ring", nil, "groups") ~= "ring" then edgeFile = "" end
+        if sc.edgeArt ~= edgeFile then sc.edge:SetTexture(edgeFile == "" and ns.FLAT or (SC .. edgeFile)); sc.edgeArt = edgeFile end
+    end
     ScMasked(bar:GetStatusBarTexture(), sc.mask, on)
     ScMasked(bar.bg, sc.mask, on)
     ScMasked(bar.sheen, sc.mask, on)
-    for _, t in ipairs(bar.scAlso or {}) do ScMasked(t, sc.mask, on) end   -- (a bar's own extra textures)
-    sc.dark:SetShown(on); sc.edge:SetShown(on)
-    if on and sc.rimW ~= ns.StarcutRimWidth() then ScRimFit(bar, sc, ns.StarcutRimWidth()) end
-    if on then sc.dark:SetVertexColor(0, 0, 0, (ns.StarcutStrong and ns.StarcutStrong()) and 1 or 0.9) end    -- (15.0, idea 145: the dark edge solid)
-    if glow ~= false and ns.StarcutQuality() < 2 then glow = false end      -- (14.0: lite, no glows)
-    sc.glow:SetShown(on and glow ~= false)
-    if on and glow ~= false then
+    if bar.scAlso then for _, t in ipairs(bar.scAlso) do ScMasked(t, sc.mask, on) end end   -- (a bar's own extra textures)
+    if sc.dark:IsShown() ~= on then sc.dark:SetShown(on) end
+    if sc.edge:IsShown() ~= on then sc.edge:SetShown(on) end
+    if on then
+        local width = ns.StarcutBarRimWidth(rawget(bar, "scKind"))
+        if quietMeter then width = math.min(1, width) end
+        if sc.rimW ~= width then ScRimFit(bar, sc, width) end
+    end
+    if on then
+        local alpha = (ns.StarcutStrong and ns.StarcutStrong()) and 1 or 0.9
+        -- Nameplate threat may paint this same texture; retain its existing repaint behavior.
+        if rawget(bar, "scKind") == "plates" or sc.darkAlpha ~= alpha then
+            sc.dark:SetVertexColor(0, 0, 0, alpha); sc.darkAlpha = alpha
+        end
+    end
+    local lit = wantGlow and sc.glow ~= nil
+    if sc.glow and sc.glow:IsShown() ~= lit then sc.glow:SetShown(lit) end
+    if lit then
         local w, h = bar:GetWidth(), bar:GetHeight()
         if type(w) == "number" and type(h) == "number" then ScGlowFit(bar, w, h) end
     end
+    if bar.scRimOwner and ns.RefreshFrameRim then ns.RefreshFrameRim(bar.scRimOwner, bar) end
 end
 -- The glow's picture holds the bar shape in its middle 208 x 32 of 256 x 64: stretch it to fit.
 function ScGlowFit(bar, w, h)
     local g = bar and bar.sc and bar.sc.glow
-    if not g or not w or not h or w <= 0 or h <= 0 then return end
+    if not g or ns:IsSecret(w) or ns:IsSecret(h) or type(w) ~= "number" or type(h) ~= "number"
+        or w ~= w or h ~= h or w <= 0 or h <= 0 or w == math.huge or h == math.huge then return end
+    local sc = bar.sc
+    if sc.glowW == w and sc.glowH == h then return end
     local x, y = w * 24 / 208, h * 16 / 32
     g:ClearAllPoints()
     g:SetPoint("TOPLEFT", bar, "TOPLEFT", -x, y)
     g:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", x, -y)
+    sc.glowW, sc.glowH = w, h
 end
 -- the glow takes the bar's color (called whenever that color is set)
 local function ScTint(bar, alpha)
@@ -5060,9 +5318,70 @@ end
 -- Other bars follow the frame style too: each registers what to do when it changes.
 local styleHooks = {}
 function ns:OnFrameStyle(fn) styleHooks[#styleHooks + 1] = fn end
+-- Reuse compact Signature assets on already-owned decorative texture handles.
+do
+local signatureBoundArt = setmetatable({}, { __mode = "k" })
+local function RefreshBoundArt(t, e, cache)
+    local art
+    if cache then
+        -- Resolve each role/component pair once, independent of the number of pooled frames.
+        local key = e.role .. ":" .. (e.part or "")
+        art = cache[key]
+        if art == nil then
+            art = ns.SignatureTexturePath(ns.db and ns.db.theme, e.role, e.part) or false
+            cache[key] = art
+        end
+    else
+        art = ns.SignatureTexturePath(ns.db and ns.db.theme, e.role, e.part)
+    end
+    local file = art and (ns.MEDIA .. "starcut\\" .. art) or e.fallback
+    if e.file ~= file then t:SetTexture(file); e.file = file end
+end
+function ns:SignatureBindArt(t, role, part, fallback)
+    if not t or not t.SetTexture then return end
+    local e = {role=role, part=part, fallback=fallback, file=fallback}
+    signatureBoundArt[t] = e
+    RefreshBoundArt(t, e)
+end
+local function RefreshAllBoundArt()
+    local cache = {}
+    for t, e in pairs(signatureBoundArt) do RefreshBoundArt(t, e, cache) end
+end
+ns:OnTheme(RefreshAllBoundArt)
+ns:OnFrameStyle(RefreshAllBoundArt)
+
+-- A single quiet line in the existing meter header space. Allocate only when used.
+local signatureMeterHeaders = setmetatable({}, { __mode = "k" })
+local function RefreshMeterHeader(h, e)
+    local art = ns.StarcutOn() and ns.StarcutPart("starcutBars") and ns.SignatureTexturePath(ns.db and ns.db.theme, "divider", "bars")
+    if art and not e.tex then
+        local t = h:CreateTexture(nil, "ARTWORK", nil, -1)
+        t:SetHeight(3)
+        t:SetPoint("BOTTOMLEFT", h, "BOTTOMLEFT", 2, -1)
+        t:SetPoint("BOTTOMRIGHT", h, "BOTTOMRIGHT", -2, -1)
+        ns:Paint(t, "SetVertexColor", "@second", .8)
+        e.tex = t
+    end
+    local t = e.tex
+    if not t then return end
+    if art and e.art ~= art then t:SetTexture(ns.MEDIA .. "starcut\\" .. art); e.art = art end
+    local shown = art ~= nil and art ~= false
+    if t:IsShown() ~= shown then t:SetShown(shown) end
+end
+function ns.RefreshSignatureMeterHeaders()
+    for h,e in pairs(signatureMeterHeaders) do RefreshMeterHeader(h,e) end
+end
+function ns:SignatureMeterHeader(h)
+    if signatureMeterHeaders[h] then return end
+    local e={}; signatureMeterHeaders[h]=e; RefreshMeterHeader(h,e)
+end
+ns:OnTheme(ns.RefreshSignatureMeterHeaders)
+ns:OnFrameStyle(ns.RefreshSignatureMeterHeaders)
+end
 function ns:ApplyFrameStyle()
     if InCombatLockdown() then ns.designPending = true; ns.styleHooksPending = true; return end
     if ns.RefreshUnitFrames then ns:RefreshUnitFrames() end
+    if ns.RefreshStarcutPortraitGems then ns.RefreshStarcutPortraitGems() end
     if ns.ApplyAuraDesign then ns:ApplyAuraDesign() end
     for _, fn in ipairs(styleHooks) do pcall(fn, ns.StarcutOn()) end
     ns.styleHooksPending = nil
@@ -5096,12 +5415,13 @@ local function ScApplyOne(bar, glow)
     local b = bar.suiBorder
     if b then b:SetShown(not on); if b.outer then b.outer:SetShown(not on) end end
     if bar.scOnStyle then pcall(bar.scOnStyle, bar, on) end
+    if bar.scRimOwner and ns.RefreshFrameRim then ns.RefreshFrameRim(bar.scRimOwner, bar) end
     if on then ScTint(bar, 0.5) end
 end
 function ns:StarcutStyleBar(bar, glow)
     if not bar then return end
-    scBars[bar] = glow ~= false
-    if glow ~= false and not bar.scTintHooked and hooksecurefunc then      -- (only a glowing bar needs its color followed)
+    scBars[bar] = glow ~= false and not bar.scNoGlow
+    if scBars[bar] and not bar.scTintHooked and hooksecurefunc then      -- (only a glowing bar needs its color followed)
         bar.scTintHooked = true
         hooksecurefunc(bar, "SetStatusBarColor", function(self) if self.sc then ScTint(self, 0.5) end end)
     end
@@ -5146,6 +5466,11 @@ local function FacetApply(btn, on)
     for _, k in ipairs({ "GetHighlightTexture", "GetPushedTexture", "GetCheckedTexture" }) do
         local ok, t = pcall(function() return btn[k] and btn[k](btn) end)
         if ok and type(t) == "table" then ScMasked(t, mask, on) end
+    end
+    if on then
+        local kind = p.bar and "action" or ((p.bag or p.game or p.slot) and "slot")
+        local file = ns.SignatureFacetArt and ns.SignatureFacetArt(kind) or ns.StarcutArt("facet_ring")
+        if btn.scFacetArt ~= file then btn.scFacetRim:SetTexture(SC .. file); btn.scFacetArt = file end
     end
     btn.scFacetRim:SetShown(on)
     local b = btn.suiBorder
@@ -5198,7 +5523,11 @@ local function NearestDepth(v)
     for n, d in ipairs(depths) do if math.abs(d - v) <= math.abs(depths[best] - v) then best = n end end
     return best
 end
-function ns.StarcutCutLook(style, kind, w, h, base)
+function ns.StarcutCutLook(style, kind, w, h, base, previewDesign)
+    local design = previewDesign or (ns.StarcutComponentDesign and ns.StarcutComponentDesign("windows"))
+        or (ns.StarcutDesignNow and ns.StarcutDesignNow() or "LEGACY")
+    local signature = not previewDesign and ns.SignatureTexturePath and ns.SignatureTexturePath(ns.db and ns.db.theme, "star", "windows")
+    if not signature and SC_DESIGN[design] and ns.StarcutArt("ring", nil, design) ~= "ring" then style = SC_DESIGN[design].family end
     local fam = ns.STARCUT_CUTS[style] or ns.STARCUT_CUTS.FANTASY
     local shape, depths = fam.shape, ns.STARCUT_DEPTHS
     base = tonumber(base) or (ns.StarcutCut and ns.StarcutCut()) or 12
@@ -5400,6 +5729,7 @@ local function WindowApply(frame, on)
     end
     -- stars on the two top cuts of a big window
     local big = w.kind == "window" and ns.style ~= "GLASS" and not look and fw >= 300 and fh >= 200
+        and not (ns.SignatureQuiet and ns.SignatureQuiet("windows"))
     if on and big and not w.stars then
         w.stars = {}
         for i in ipairs({ "TOPLEFT", "TOPRIGHT" }) do
@@ -5413,14 +5743,17 @@ local function WindowApply(frame, on)
         end
     end
     if w.stars then
+        local art = ns.StarcutArt("star", nil, nil, "windows")
         local gem = ns.StarcutGem(14)                     -- (the stars' size is a setting)
         for i, pt in ipairs({ "TOPLEFT", "TOPRIGHT" }) do
             local s, x = w.stars[i], d / 2 - 2
+            if w.starArt ~= art then s:SetTexture(SC .. art) end
             s:SetSize(gem, gem)
             s:ClearAllPoints()
             s:SetPoint("CENTER", frame, pt, (i == 1) and x or -x, -x)
             s:SetShown(on and big and ns.StarcutQuality() > 1 and true or false)
         end
+        w.starArt = art
     end
     frame.scCut = cut or nil
     if rawget(frame, "suiPanelHidden") and ns.MinimapPanelShown then pcall(ns.MinimapPanelShown, false) end   -- (14.0: a round or diamond map's panel stays away)

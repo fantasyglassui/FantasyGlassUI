@@ -10,6 +10,8 @@ local folders = {
     "FantasyGlassUI_Locales",
     "FantasyGlassUI_Planner",
     "FantasyGlassUI_Gold",
+    "FantasyGlassUI_Analytics",
+    "FantasyGlassUI_Workbench",
 }
 local run, latest, cancel
 local function say(s)
@@ -57,6 +59,36 @@ function D.memory()
     if n == 0 then return nil, "no readable memory samples" end
     out.totalMeasuredKB = sum
     out.measuredFolders = n
+    return out
+end
+-- CPU profiling is opt-in via the client's existing profiling setting. Never change it.
+function D.cpu()
+    if R.inCombat() then return nil, "CPU sampling skipped in combat" end
+    local profile = R.ask(GetCVar, "scriptProfile")
+    if R.string(profile) ~= "1" and R.boolean(profile) ~= true then return nil, "script profiling disabled or unavailable" end
+    if type(UpdateAddOnCPUUsage) ~= "function" or type(GetAddOnCPUUsage) ~= "function" then return nil, "CPU API unavailable" end
+    if not pcall(UpdateAddOnCPUUsage) then return nil, "CPU update failed" end
+    local out, sum, n = {}, 0, 0
+    for _, name in ipairs(folders) do
+        if R.boolean(R.ask(C_AddOns and C_AddOns.IsAddOnLoaded, name)) == true then
+            local ms = bounded(R.ask(GetAddOnCPUUsage, name), 0, 1e12)
+            if ms then out[name] = ms; sum = sum + ms; n = n + 1 end
+        end
+    end
+    if n == 0 then return nil, "no readable CPU samples" end
+    out.totalMeasuredMS, out.measuredFolders = sum, n
+    return out
+end
+
+-- Report loaded folder identity without forcing optional folders to load.
+function D.builds()
+    local out = {}
+    for _, name in ipairs(folders) do
+        local enabled = R.boolean(R.ask(C_AddOns and C_AddOns.IsAddOnLoaded, name))
+        local build = R.string(R.ask(C_AddOns and C_AddOns.GetAddOnMetadata, name, "X-FGUI-Build"))
+        out[name] = { loaded = enabled, build = build,
+            status = build and (build == ns.reforgedBuild and "matching" or "mismatch") or "unverified" }
+    end
     return out
 end
 -- Inspect only the new extension roots; no recursive copy of a large saved database.
@@ -150,6 +182,18 @@ local function sample(now)
     else
         run.memorySkipped = run.memorySkipped + 1
     end
+    local cpu, reason = D.cpu()
+    if cpu then
+        for k, v in pairs(cpu) do
+            if k ~= "measuredFolders" then
+                metric(m, "CPU cumulative ms:" .. k, v)
+            end
+        end
+        metric(m, "CPU measuredFolders", cpu.measuredFolders)
+    else
+        run.cpuSkipped = run.cpuSkipped + 1
+        run.cpuReason = reason
+    end
     local lc = R.lifecycle()
     for _, k in ipairs({ "jobs", "events", "subscriptions", "callbackRecords", "capacityDenials" }) do
         metric(m, k, lc[k])
@@ -167,6 +211,9 @@ function D.start(seconds, interval)
     local x = {
         started = R.now(),
         addonVersion = R.string(ns.version),
+        addonBuild = R.string(ns.reforgedBuild),
+        addonBuilds = D.builds(),
+        cpuSkipped = 0,
         duration = seconds,
         interval = interval,
         samples = 0,
@@ -197,6 +244,7 @@ function D.stop()
         cancel()
         cancel = nil
     end
+    x.buildsEnd = D.builds()
     x.elapsed = math.max(0, R.now() - x.started)
     x.storageEnd = counts()
     local final = R.lifecycle()
@@ -217,7 +265,14 @@ function D.reportLines()
     if not x then return nil end
     local lines = {}
     local function say(s) lines[#lines + 1] = s end
-    say("Fantasy Glass UI " .. (x.addonVersion or "?") .. "; sampling interval " .. x.interval .. "s")
+    say("Fantasy Glass UI " .. (x.addonVersion or "?") .. " / " .. (x.addonBuild or "?") .. "; sampling interval " .. x.interval .. "s")
+    say("CPU samples skipped: " .. x.cpuSkipped .. (x.cpuReason and ("; " .. x.cpuReason) or ""))
+    for _, folder in ipairs(folders) do
+        local b = x.addonBuilds[folder]
+        local e = x.buildsEnd[folder]
+        say(folder .. ": " .. (b.build or "unknown build") .. " [" .. b.status .. "]; loaded " .. tostring(b.loaded) .. " -> " .. tostring(e.loaded))
+    end
+    say("CPU metrics are cumulative client counters, not per-frame CPU; compare deltas only when load sets and profiling state match.")
     say(("Release sample: %.1fs, %d samples, %d memory samples skipped; build %s"):format(x.elapsed, x.samples, x.memorySkipped, x.build or "?"))
     say(("Shared-runtime callbacks: %d; %.2f ms; %d errors (not total addon CPU)"):format(x.callbackCalls, x.callbackMS, x.callbackErrors))
     local keys = {}

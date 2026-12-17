@@ -1,0 +1,23 @@
+## Interface: 16001
+## Title: |cff33ccffFantasy Glass|r UI - optional analytics
+## Notes: Optional fight history, detailed combat and dummy reports, farming, gold activity history and CSV export, gold ledger, lifetime statistics, wipe review, weekly recap and login briefing. Enable before logging in. Core UI does not require it.
+## Author: DustyMouse
+## Version: 15.6.0
+## X-FGUI-Build: Refinement DEV05
+## RequiredDeps: FantasyGlassUI
+## Category: User Interface
+## X-License: All Rights Reserved
+## IconTexture: Interface\AddOns\FantasyGlassUI\Media\icon.tga
+
+EconomyLedger.lua
+ActivityHistory.lua
+EconomyExport.lua
+Farming.lua
+Lifetime.lua
+WipeReview.lua
+Recap.lua
+Briefing.lua
+FightHistory.lua
+FightRecorder.lua
+FightDetails.lua
+AnalyticsReady.lua

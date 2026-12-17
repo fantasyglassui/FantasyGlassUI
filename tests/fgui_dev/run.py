@@ -7,9 +7,30 @@ try:
     from lupa import LuaRuntime
 except ImportError:
     LuaRuntime=None
+# (15.6) Files that moved from FantasyGlassUI/ to an optional pack are still found by their old path.
+MOVED_PRELUDE = r"""
+local packs = { "FantasyGlassUI_Analytics", "FantasyGlassUI_Workbench", "FantasyGlassUI_Planner", "FantasyGlassUI_Gold" }
+local o_open, o_loadfile, o_dofile = io.open, loadfile, dofile
+local function remap(path)
+    if type(path) ~= "string" then return path end
+    local rest = path:match("^%.?/?FantasyGlassUI/([%w_]+%.lua)$")
+    if not rest then return path end
+    local f = o_open(path, "r")
+    if f then f:close() return path end
+    for _, pack in ipairs(packs) do
+        local cand = pack .. "/" .. rest
+        local g = o_open(cand, "r")
+        if g then g:close() return cand end
+    end
+    return path
+end
+io.open = function(path, ...) return o_open(remap(path), ...) end
+loadfile = function(path, ...) return o_loadfile(remap(path), ...) end
+dofile = function(path, ...) return o_dofile(remap(path), ...) end
+"""
 if LuaRuntime is not None:
     for path in sorted(pathlib.Path('tests/fgui_dev').glob('*.lua')):
-        LuaRuntime(unpack_returned_tuples=True).execute(path.read_text(encoding='utf-8'))
+        rt=LuaRuntime(unpack_returned_tuples=True); rt.execute(MOVED_PRELUDE); rt.execute(path.read_text(encoding='utf-8'))
     raise SystemExit(0)
 lib=ctypes.util.find_library('lua5.4') or ctypes.util.find_library('lua5.3')
 if not lib: raise SystemExit('Install Lua 5.4/5.3, or run the three .lua files with a Lua CLI from the repository root.')

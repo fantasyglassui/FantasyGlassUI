@@ -10,7 +10,7 @@ if type(ns) ~= "table" then return end
 -- marked. Nothing is reloaded for you: what needs a /reload says so.
 ns.QUICK_SETUP = {
     { id = "much", label = "How much should Fantasy Glass UI do?", choices = {
-        { "STANDARD", "The whole interface" }, { "RESTYLE", "Just restyle the game's own" }, { "EVERYTHING", "Everything" } } },
+        { "STANDARD", "The whole interface" }, { "RESTYLE", "Just restyle the game's own" }, { "MINIMAL", "Minimal" } } },
     { id = "role", label = "Your role", choices = {
         { "TANK", "Tank" }, { "HEALER", "Healer" }, { "DAMAGE", "Damage" }, { "NONE", "No role" } } },
     { id = "look", label = "Your look", choices = {
@@ -36,6 +36,11 @@ function ns:QuickSetupCurrent(q)
 end
 -- Answer a question. Returns how many settings changed.
 function ns:QuickSetupPick(q, value)
+    local valid = false
+    for _, question in ipairs(ns.QUICK_SETUP) do
+        if question.id == q then for _, choice in ipairs(question.choices) do if choice[1] == value then valid = true end end end
+    end
+    if not valid then return 0 end
     local changed = 0
     if q == "much" then
         changed = ns.ApplyPreset and ns:ApplyPreset(value) or 0
@@ -43,11 +48,9 @@ function ns:QuickSetupPick(q, value)
     elseif q == "role" then
         local old = ns.db.role
         if old == value then return 0 end
-        if ns.roles[old] and ns.SetPlayStyle then ns.db.role = nil; changed = changed + ns:SetPlayStyle(old, false) end
+        -- Role selection in focused onboarding selects the role, not a bundle of unrelated tools.
         ns:SetRole(value)
-        if ns.roles[value] and ns.SetPlayStyle then changed = changed + ns:SetPlayStyle(value, true) end
-        if changed > 0 then needReload = true end
-        changed = changed + 1
+        changed = 1
     elseif q == "look" then
         if Family(ns.db.theme or "SMOKE") == value then return 0 end
         local key = ns.QuickSetupTheme(value)
@@ -144,7 +147,16 @@ local function Build()
             b:SetPoint("TOPLEFT", 24 + (i - 1) * (bw + 8), y - Z(22))
             ns:HookScriptOn("Quick setup", b, "OnLeave", function(self) if self.picked then ns:Paint(self, "SetBackdropBorderColor", "@accent", 1) end end)
             local role = ns.roles[c[1]]
-            if role and b.text then b.text:SetTextColor(role.color[1], role.color[2], role.color[3]) end
+            if role and b.text then
+                b.suiTextColor = role.color  -- existing button renderer preserves this on hover and repaint
+                ns:Unpaint(b.text,"SetTextColor");b.text:SetTextColor(role.color[1], role.color[2], role.color[3])
+            elseif q.id == "look" then
+                local family=c[1]
+                b.suiTip=function()
+                    local key=Family(ns.db.theme)==family and ns.db.theme or ns.QuickSetupTheme(family)
+                    return key and ns:ThemeName(key,"plain") or ns:Tr(c[2])
+                end
+            end
             buttons[c[1]] = b
         end
         marks[#marks + 1] = Mark
@@ -166,11 +178,11 @@ local function Build()
     more:SetPoint("BOTTOMLEFT", 24, 16)
     local done = ns:CreateButton(frame, "Done", Z(160), Z(26), function() frame:Hide() end)
     done:SetPoint("BOTTOMRIGHT", -24, 16)
+    frame:Hide()
     frame:SetScript("OnHide", function(self)
         if rawget(self, "toFull") then self.toFull = nil; return end         -- (the whole setup carries on from here)
         ns:QuickSetupDone()
     end)
-    frame:Hide()
 end
 function ns:QuickSetupShow()
     ns:InitDB()

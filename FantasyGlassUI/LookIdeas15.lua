@@ -603,6 +603,7 @@ function ns:ApplyCastStyle()
     local p = rawget(bar, "suiCastParts") or {}
     if p.spark then pcall(p.spark.SetSize, p.spark, 2, h) end
     for _, fs in ipairs({ p.name, p.timer }) do if fs then ns:Font(fs, size) end end
+    if ns.CastFitText then ns.CastFitText() end
     if style == "STARCUT" then bar.scForce = true else bar.scForce = nil end
     if ns.StarcutStyleBar then ns:StarcutStyleBar(bar, true) end           -- (the cut, the icon and the words' inset again)
     return true

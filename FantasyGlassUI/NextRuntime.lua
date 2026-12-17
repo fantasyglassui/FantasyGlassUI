@@ -329,35 +329,45 @@ function R.subscribe(key, event, fn)
     list[#list + 1] = e
     subscriptions = subscriptions + 1
     retain(key)
+    -- Revoke the callback immediately, even when the client refuses to unregister.
+    -- Keep an empty registration as a retryable tombstone; a later subscriber can
+    -- reuse it without issuing another RegisterEvent call.
+    local pendingRemoval = false
+    local function detach()
+        if events[event] ~= list or #list > 0 then pendingRemoval = false; return true end
+        local ok, removed = pcall(frame.UnregisterEvent, frame, event)
+        if not ok or secret(removed) or removed == false then pendingRemoval = true; return false end
+        events[event] = nil
+        eventKinds = eventKinds - 1
+        eventHits[event] = nil
+        pendingRemoval = false
+        return true
+    end
     local function cancel()
-        if not e.active then return false end
-        -- If the last registration cannot be removed, keep its bookkeeping intact for retry.
-        if #list == 1 and events[event] == list then
-            local ok, removed = pcall(frame.UnregisterEvent, frame, event)
-            if not ok or secret(removed) or removed == false then return false end
+        if not e.active then
+            if pendingRemoval then return detach() end
+            return false
         end
         e.active = false
         subscriptions = subscriptions - 1
         release(key)
         for i, v in ipairs(list) do
-            if v == e then
-                table.remove(list, i)
-                break
-            end
+            if v == e then table.remove(list, i); break end
         end
-        if #list == 0 and events[event] == list then
-            events[event] = nil
-            eventKinds = eventKinds - 1
-            eventHits[event] = nil
-        end
+        if #list == 0 then return detach() end
         return true
     end
-    if ns.TrackStartupResource and key:sub(1, 7) ~= "plugin:" then ns:TrackStartupResource(function() if not e.active then return true end; return cancel() end) end
+    if ns.TrackStartupResource and key:sub(1, 7) ~= "plugin:" then
+        ns:TrackStartupResource(function()
+            if not e.active and not pendingRemoval then return true end
+            return cancel()
+        end)
+    end
     return cancel
 end
 frame:SetScript("OnEvent", function(_, event, ...)
     local list = events[event]
-    if not list then return end
+    if not list or #list == 0 then return end
     eventHits[event] = math.min(1e12, (eventHits[event] or 0) + 1)
     local snapshot = { unpack(list) }
     for _, e in ipairs(snapshot) do

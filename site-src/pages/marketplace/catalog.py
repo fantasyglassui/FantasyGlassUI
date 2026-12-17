@@ -1,6 +1,6 @@
 """The Studio layouts catalog (pages/marketplace/catalog.json): reviewed, data-only codes. Never accept uploads or
 executable content. (14.0) Moved here unchanged from site-src/marketplace/build.py: valid_code() is the same check as
-the add-on's own (FantasyGlassUI/NexusExchange.lua S.exchange.decode, StudioWorkbench.lua W.validate and
+the add-on's own (FantasyGlassUI_Workbench/NexusExchange.lua S.exchange.decode, StudioWorkbench.lua W.validate and
 W.validateAnimation, FantasySentinel.lua S.layoutCheck). Keep the two in step and never loosen either.
 tests/test_site_marketplace.py checks it."""
 import json, re

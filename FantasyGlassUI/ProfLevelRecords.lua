@@ -208,7 +208,7 @@ local function ReadTrainer()
     end
 end
 
-do
+if ns:ReforgedRecorderWanted("FantasyGlassUI_Gold") then
     local ev, gen = CreateFrame("Frame"), 0
     for _, e in ipairs({ "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE", "TRAINER_SHOW", "TRAINER_UPDATE" }) do pcall(ev.RegisterEvent, ev, e) end
     ev:SetScript("OnEvent", ns:Guard("Profession levelling records", function(_, event)

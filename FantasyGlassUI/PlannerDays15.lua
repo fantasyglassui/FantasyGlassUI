@@ -20,7 +20,11 @@ ns.PLANNER_TRAIL_EVERY = 30             -- seconds between points
 ns.PLANNER_TRAIL_STILL = 300            -- a point even when you have not moved, this often (the replay's waits)
 local TICK, TICK_MAX = 10, 30
 
-local function Num(v) if type(v) == "number" and not ns:IsSecret(v) and v == v then return v end end
+local function Num(v) if type(v) == "number" and not ns:IsSecret(v) and v == v and math.abs(v) < math.huge then return v end end
+local function Numeric(v)
+    if ns:IsSecret(v) or (type(v) ~= "number" and type(v) ~= "string") then return nil end
+    return Num(tonumber(v))
+end
 local function Read(fn, ...)
     if type(fn) ~= "function" then return nil end
     local ok, v = pcall(fn, ...)
@@ -80,17 +84,17 @@ end
 
 -- Add to one day (and its zone `map`, when known): seconds, experience, levels. Pure on `days` (the tests).
 function ns.PlannerDaysAdd(days, day, map, seconds, xp, levels)
-    if type(days) ~= "table" or type(day) ~= "number" then return false end
+    if type(days) ~= "table" or not Num(day) then return false end
     local d = days[day]
     if type(d) ~= "table" then d = { s = 0, xp = 0, lv = 0, z = {} }; days[day] = d end
     if type(d.z) ~= "table" then d.z = {} end
-    seconds, xp, levels = tonumber(seconds) or 0, tonumber(xp) or 0, tonumber(levels) or 0
-    d.s, d.xp, d.lv = (tonumber(d.s) or 0) + seconds, (tonumber(d.xp) or 0) + xp, (tonumber(d.lv) or 0) + levels
-    map = tonumber(map)
+    seconds, xp, levels = math.max(0, Numeric(seconds) or 0), math.max(0, Numeric(xp) or 0), math.max(0, Numeric(levels) or 0)
+    d.s, d.xp, d.lv = (Numeric(d.s) or 0) + seconds, (Numeric(d.xp) or 0) + xp, (Numeric(d.lv) or 0) + levels
+    map = Numeric(map)
     if map and (seconds > 0 or xp > 0) then
         local z = d.z[map]
         if type(z) ~= "table" then z = { 0, 0 }; d.z[map] = z end
-        z[1], z[2] = (tonumber(z[1]) or 0) + seconds, (tonumber(z[2]) or 0) + xp
+        z[1], z[2] = (Numeric(z[1]) or 0) + seconds, (Numeric(z[2]) or 0) + xp
     end
     return true
 end
@@ -100,11 +104,11 @@ end
 -- nothing for them). Returns experience, levels gained.
 function ns.PlannerDaysXPDelta(was, now)
     if type(was) ~= "table" or type(now) ~= "table" then return 0, 0 end
-    local lw, ln, xw, xn = tonumber(was.level), tonumber(now.level), tonumber(was.xp), tonumber(now.xp)
+    local lw, ln, xw, xn = Numeric(was.level), Numeric(now.level), Numeric(was.xp), Numeric(now.xp)
     if not (lw and ln and xw and xn) then return 0, 0 end
     if ln == lw then return math.max(0, xn - xw), 0 end
     if ln > lw then
-        local mw = tonumber(was.max) or xw
+        local mw = Numeric(was.max) or xw
         return math.max(0, mw - xw) + xn, ln - lw
     end
     return 0, 0
@@ -200,7 +204,7 @@ end
 ns.PlannerDaysTick = Tick                  -- (the tests)
 function ns.PlannerDaysReset() last, trailWait = nil, 0 end
 
-do
+if ns:ReforgedRecorderWanted("FantasyGlassUI_Planner") then
     local ev = CreateFrame("Frame")
     for _, e in ipairs({ "PLAYER_XP_UPDATE", "PLAYER_LEVEL_UP", "PLAYER_ENTERING_WORLD", "QUEST_TURNED_IN", "PLAYER_DEAD" }) do pcall(ev.RegisterEvent, ev, e) end   -- (15.5: the last two, the diary)
     ev:SetScript("OnEvent", ns:Guard("Planner days", function(_, event, a)

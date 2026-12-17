@@ -497,12 +497,15 @@ function ns.MailLogAdd155(log, e)
     if type(log) ~= "table" or type(e) ~= "table" or not Str(e.who) then return false end
     local last = log[#log]
     -- more taken from the same letter a moment later: the same entry
-    if e.dir == "got" and type(last) == "table" and last.dir == "got" and last.who == e.who and last.index == e.index and (e.t or 0) - (last.t or 0) <= 60 then
+    if e.dir == "got" and type(last) == "table" and last.dir == "got" and last.who == e.who and last.char == e.char and last.index == e.index
+        and Num(e.t) and Num(last.t) and e.t >= last.t and e.t - last.t <= 60
+        and type(last.items) == "table" and type(e.items) == "table" and Num(last.money or 0) and Num(e.money or 0) then
         for _, it in ipairs(e.items or {}) do if #last.items < 16 then last.items[#last.items + 1] = it end end
         last.money = (last.money or 0) + (e.money or 0)
         return true
     end
-    e.items = e.items or {}
+    if type(e.items) ~= "table" then return false end
+    if e.money ~= nil and not Num(e.money) then return false end
     log[#log + 1] = e
     while #log > LOG_KEEP do table.remove(log, 1) end
     return true

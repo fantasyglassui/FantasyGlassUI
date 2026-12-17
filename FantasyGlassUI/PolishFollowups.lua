@@ -540,7 +540,7 @@ end
 -- (14.5, idea 188) The theme picker remembers its last view (ns.db.pickerView): the family shown, By
 -- color or By mood, the order and Light or dark. The quiz and a search are not kept.
 ------------------------------------------------------------------------------------------
-local VIEW_FAMILIES = { GLASS = true, FANTASY = true, CELESTIAL = true, FAVORITE = true, RECENT = true, MOSTUSED = true,
+local VIEW_FAMILIES = { GLASS = true, FANTASY = true, CELESTIAL = true, LEGACY = true, FAVORITE = true, RECENT = true, MOSTUSED = true,
                         FORCLASS = true, SEASON = true, MINE = true, HIDDEN = true }
 function ns.PickerViewSave(p)
     if type(p) ~= "table" then return nil end

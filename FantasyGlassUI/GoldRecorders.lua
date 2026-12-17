@@ -1,4 +1,5 @@
 local _, ns = ...
+local recordGold = not ns.ReforgedRecorderWanted or ns:ReforgedRecorderWanted("FantasyGlassUI_Gold", "FantasyGlassUI_Analytics", "FantasyGlassUI_Workbench")
 
 ------------------------------------------------------------------------------------------
 -- The gold advisor's recorders, in the main add-on (the folders plan, Task 5): the job runner they queue their
@@ -301,7 +302,7 @@ function Queue()
     if not ns.GoldJob(RecordJob, "goldVendorRecord") then again = true end
 end
 
-do
+if recordGold then
     local gen = 0
     local ev = CreateFrame("Frame")
     pcall(ev.RegisterEvent, ev, "MERCHANT_SHOW")
@@ -553,7 +554,7 @@ local function CastDone(unit, spellID)
     if spellID and (NOT_A_KILL[spellID] or gather) then castAt = Clock() end
 end
 
-do
+if recordGold then
     local ev = CreateFrame("Frame")
     pcall(ev.RegisterEvent, ev, "LOOT_OPENED")
     pcall(ev.RegisterEvent, ev, "LOOT_CLOSED")
@@ -676,7 +677,7 @@ local function NoteLoot(g)
     end
 end
 
-do
+if recordGold then
     local ev = CreateFrame("Frame")
     do                                                    -- (the player's casts only; the handler checks the unit too)
         local ok = type(ev.RegisterUnitEvent) == "function" and pcall(ev.RegisterUnitEvent, ev, "UNIT_SPELLCAST_SUCCEEDED", "player")
@@ -795,7 +796,7 @@ function ns.GoldFoldNodes()
     if type(ns.PlannerRecordNode) ~= "function" or type(ns.PlannerWorldPos) ~= "function" then return false end
     return ns.GoldJob(FoldNodes, "nodeFold") == true
 end
-do
+if recordGold then
     local ev, folded = CreateFrame("Frame"), false
     pcall(ev.RegisterEvent, ev, "PLAYER_ENTERING_WORLD")
     ev:SetScript("OnEvent", function(_, event)                 -- (plain: it only queues the job, at a loading screen, once a session)
@@ -958,7 +959,7 @@ function ns.GoldRecipesRead()
     return ns.GoldJob(RecipesJob, "recipes")
 end
 
-do
+if recordGold then
     local ev, gen = CreateFrame("Frame"), 0
     pcall(ev.RegisterEvent, ev, "TRADE_SKILL_SHOW")
     pcall(ev.RegisterEvent, ev, "TRADE_SKILL_LIST_UPDATE")
@@ -1117,7 +1118,7 @@ function ns.UndercutVisitCheck()
     ns:PrintRaw(line)
     return line
 end
-do
+if recordGold then
     local ev, visitAt = CreateFrame("Frame"), nil
     for _, e in ipairs({ "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED", "AUCTION_HOUSE_AUCTION_CREATED", "PLAYER_LOGOUT" }) do pcall(ev.RegisterEvent, ev, e) end
     ev:SetScript("OnEvent", ns:Guard("Gold 15.5", function(_, event)

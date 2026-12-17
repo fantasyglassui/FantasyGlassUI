@@ -2,7 +2,8 @@
 ## Title: |cff33ccffFantasy Glass|r UI
 ## Notes: A complete interface in glass, fantasy and celestial themes: unit frames, raid frames, action bars, bags, quests, minimap, chat and restyled windows. Type /fgui.
 ## Author: DustyMouse
-## Version: 15.5.1
+## Version: 15.6.0
+## X-FGUI-Build: Refinement DEV05
 ## Notes-deDE: Ein komplettes Interface in Glas-, Fantasy- und Himmels-Themen: Einheitenfenster, Schlachtzugsfenster, Aktionsleisten, Taschen, Quests, Minikarte, Chat und neu gestaltete Fenster. /fgui eingeben.
 ## Notes-frFR: Une interface complète en thèmes verre, fantasy et célestes : cadres d'unité, cadres de raid, barres d'action, sacs, quêtes, minicarte, discussion et fenêtres restylées. Tapez /fgui.
 ## Notes-esES: Una interfaz completa en temas de cristal, fantasía y celestes: marcos de unidad, marcos de banda, barras de acción, bolsas, misiones, minimapa, chat y ventanas con nuevo estilo. Escribe /fgui.
@@ -22,7 +23,9 @@
 
 ClientValues.lua
 TaintLedger.lua
+AddonLoader.lua
 Core.lua
+SignatureThemes.lua
 Contact.lua
 CallbackGuards.lua
 SharedTimers.lua
@@ -77,8 +80,6 @@ Social.lua
 MapExtras.lua
 GuideCodec.lua
 Guide.lua
-GuidesAlliance.lua
-GuidesHorde.lua
 GuideEditor.lua
 GuideAuthoring.lua
 Folders.lua
@@ -142,7 +143,6 @@ SellHints.lua
 GoldRecorders.lua
 ProfLevelRecords.lua
 EconomyMore.lua
-EconomyLedger.lua
 EconomyMarket.lua
 EconomyActivity.lua
 ChatMore.lua
@@ -168,11 +168,9 @@ GroupTest.lua
 Showcase.lua
 LootBook.lua
 ThreatMeter.lua
-Farming.lua
 RunLog.lua
 GroupLoot.lua
 GearCheck.lua
-Lifetime.lua
 Arena.lua
 SocialSecF15.lua
 PvPSecF15.lua
@@ -181,7 +179,6 @@ PvPSecG155.lua
 Upgrades.lua
 AltSetup.lua
 Raid.lua
-WipeReview.lua
 CombatCues15.lua
 CombatReview15.lua
 RotationData15.lua
@@ -193,7 +190,6 @@ AuctionPost.lua
 MailboxSorted.lua
 VendorSummary.lua
 SkillUps.lua
-Recap.lua
 Goals14Rep.lua
 Goals14More.lua
 GoalAltsReach145.lua
@@ -209,7 +205,6 @@ CombatSecF155.lua
 Belongings15.lua
 CollectPlanner.lua
 ProfTrade15.lua
-Briefing.lua
 Belongings155.lua
 SelfTest.lua
 SettingsHelp15.lua
@@ -224,7 +219,6 @@ NextAPI.lua
 NextTools.lua
 RoadmapCore.lua
 RoadmapWorld.lua
-RoadmapMarket.lua
 RoadmapGather.lua
 RoadmapCombat.lua
 RoadmapPlanner.lua
@@ -232,7 +226,6 @@ RoadmapUI.lua
 FantasySentinel.lua
 FantasyRuleStudio.lua
 FantasyWorldAtlas.lua
-FantasyMarketIntelligence.lua
 FantasyCombatCoach.lua
 FantasyInventory.lua
 FantasyIntelligence.lua
@@ -240,8 +233,6 @@ FantasyNexus.lua
 FantasyUIStudio.lua
 StudioWorkbench.lua
 AtlasOverlay.lua
-CoachSessions.lua
-NexusExchange.lua
 FinishBenchmark.lua
 
 ReleaseDiagnostics.lua
@@ -260,3 +251,5 @@ LiveAcceptance15.lua
 SelfTestLive15.lua
 
 CommandRegistry.lua
+
+NexusStorage16.lua

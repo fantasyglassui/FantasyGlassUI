@@ -48,7 +48,7 @@ local function Stands(e, id, read)
         if f ~= e.form then return false end
     end
     local left = read.cooldown(id); if Hid(left) then return HIDDEN end
-    if type(left) ~= "number" or left > 0 then return false end
+    if type(left) ~= "number" or left ~= left or left < 0 or left > 0 then return false end
     local usable = read.usable(id); if Hid(usable) then return HIDDEN end
     if usable ~= true then return false end
     if e.power then
@@ -105,7 +105,7 @@ function ns.RotationMove(class, from, to)
     if type(class) ~= "string" then return false end
     local list = ns.RotationList(class, ns:SavedList("rotationOrder")[class], ns:SavedList("rotationOff")[class])
     from, to = tonumber(from), tonumber(to)
-    if not from or not to or from < 1 or from > #list or #list == 0 then return false end
+    if not from or not to or from ~= from or to ~= to or math.abs(from) == math.huge or math.abs(to) == math.huge or from < 1 or from > #list or #list == 0 then return false end
     to = math.max(1, math.min(#list, math.floor(to)))
     from = math.floor(from)
     local e = table.remove(list, from)
@@ -149,7 +149,7 @@ end
 ns.RotationSpellName = SpellName
 local knownCache = {}
 local function Knows(id)
-    for _, fn in ipairs({ C_SpellBook and C_SpellBook.IsSpellKnown, C_SpellBook and C_SpellBook.IsSpellInSpellBook }) do
+    for _, fn in pairs({ C_SpellBook and C_SpellBook.IsSpellKnown, C_SpellBook and C_SpellBook.IsSpellInSpellBook }) do
         if type(fn) == "function" then
             local ok, v = pcall(fn, id)
             if ok and ns.Is(v, true) then return true end

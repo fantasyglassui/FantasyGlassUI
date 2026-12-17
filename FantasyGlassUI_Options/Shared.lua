@@ -8,6 +8,33 @@ if type(ns) ~= "table" then return end
 -- The pages are built in their own files (Features, Look, Layout and Profiles, Combat); Config.lua
 -- makes the window and puts them in it.
 local O = { pages = {}, tabButtons = {} }
+-- Lazy embedded settings pages. Failed builders are not retried automatically (WoW frames cannot be destroyed).
+function O.InstallHostFactory(defs, create)
+    local builders, order, states = {}, {}, {}
+    for _, d in ipairs(defs) do builders[d[1]] = d[2]; order[#order + 1] = d[1] end
+    function O.EnsureHost(id)
+        if O.pages[id] then return O.pages[id] end
+        if not builders[id] or states[id] then return nil end
+        if id == "guide" and ns.ReforgedRecorderWanted and not ns:ReforgedRecorderWanted("FantasyGlassUI_Planner", "FantasyGlassUI_Gold") then return nil end
+        states[id] = "building"
+        local tab, head, sheet = ns.indexingTab, ns.indexingHead, O.buildingSheet
+        local count = #(ns.optionIndex or {})
+        ns.indexingTab, ns.indexingHead = id, nil
+        local ok, page = pcall(create, id, builders[id])
+        ns.indexingTab, ns.indexingHead, O.buildingSheet = tab, head, sheet
+        if ok and type(page) == "table" then O.pages[id], states[id] = page, "ready"; return page end
+        states[id] = "failed"
+        for i = #(ns.optionIndex or {}), count + 1, -1 do ns.optionIndex[i] = nil end
+        if ns.PrintRaw then pcall(ns.PrintRaw, ns, "Fantasy Glass UI: " .. (ns.Tr and ns:Tr("Unavailable") or "Unavailable") .. " (" .. id .. ").") end
+        return nil
+    end
+    function O.IndexHosts()
+        for _, id in ipairs(order) do O.EnsureHost(id) end
+        if ns.toolsPage and ns.toolsPage.IndexBlocks then ns.toolsPage.IndexBlocks() end
+    end
+    O.hostStates = states
+end
+
 ns.optUI = O
 
 -- opts.nav: the name this heading's section has in the list down the left (when it differs);
@@ -152,6 +179,20 @@ function O.ShowThemeSwatch(s, key)
     if s.tile then
         s.key, s.panel, s.rim = key, c.bg, c.border          -- (what it was given: the theme's own, never a role)
         s.fill:SetVertexColor(c.bg[1], c.bg[2], c.bg[3], 1)
+        -- Lazy: no extra picture allocated for legacy-only tiles.
+        local role = c.style == "GLASS" and "pane" or c.style == "FANTASY" and "panel" or "sky_feature"
+        local art = ns.SignatureTexturePath and ns.SignatureTexturePath(key, role, "windows")
+        if art then
+            if not s.surface then
+                s.surface = s:CreateTexture(nil, "ARTWORK", nil, 0)
+                s.surface:SetAllPoints(s.fill)
+            end
+            s.surface:SetTexture(ns.MEDIA .. "starcut\\" .. art)
+            s.surface:SetTexCoord(0,1,0,1)
+            local tint = c.style == "GLASS" and {1,1,1} or c.border
+            s.surface:SetVertexColor(tint[1],tint[2],tint[3],c.style=="GLASS" and .85 or c.style=="FANTASY" and .25 or .6)
+            s.surface:Show()
+        elseif s.surface then s.surface:Hide() end
         s.top:SetVertexColor(c.border[1], c.border[2], c.border[3], 1)
         for _, bar in ipairs(s.bars) do bar:SetVertexColor(c.border[1], c.border[2], c.border[3], 1) end
         for _, d in ipairs(s.stars) do d:SetVertexColor(c.accent[1], c.accent[2], c.accent[3], 1); d:SetShown(c.style == "CELESTIAL") end

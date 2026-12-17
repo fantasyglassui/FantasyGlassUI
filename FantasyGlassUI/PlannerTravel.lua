@@ -286,15 +286,16 @@ end
 ns.PlannerDockTick = DockTick
 
 do
+    local plannerWanted = ns:ReforgedRecorderWanted("FantasyGlassUI_Planner")
     local ev = CreateFrame("Frame")
     for _, e in ipairs({ "TAXIMAP_OPENED", "PLAYER_CONTROL_LOST", "PLAYER_CONTROL_GAINED", "PLAYER_ENTERING_WORLD" }) do pcall(ev.RegisterEvent, ev, e) end
     ev:SetScript("OnEvent", ns:Guard("Planner travel", function(_, event)
         if event == "TAXIMAP_OPENED" then LearnFlights()
         elseif event == "PLAYER_CONTROL_LOST" then ControlLost()
         elseif event == "PLAYER_CONTROL_GAINED" then ControlGained()
-        elseif event == "PLAYER_ENTERING_WORLD" then DockTick() end
+        elseif event == "PLAYER_ENTERING_WORLD" and plannerWanted then DockTick() end
     end))
-    if ns.Every then ns:Every(2, "Planner docks", DockTick) end
+    if plannerWanted and ns.Every then ns:Every(2, "Planner docks", DockTick) end
 end
 
 -- A new character knows no flight point and no bind place until the game shows them:

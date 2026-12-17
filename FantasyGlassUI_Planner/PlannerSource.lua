@@ -764,9 +764,13 @@ function ns.PlannerSource()
     end
     -- (the same Questie modules: the source already built is handed out again, not a new one each call)
     local kept = builtSource
-    if kept and kept.db == env.db and kept.xp == env.xp and kept.zones == env.zones then return kept.src end
+    local pointers = Field(env.db, "QuestPointers")
+    if kept and rawequal(kept.db, env.db) and rawequal(kept.xp, env.xp) and rawequal(kept.zones, env.zones)
+        and rawequal(kept.pointers, pointers) and kept.contract == meta then return kept.src end
+    -- Provider replacement invalidates derived quest, dungeon and location caches together.
+    if kept then ns.PlannerSourceReset() end
     local src = { kind = "questie" }
-    builtSource = { db = env.db, xp = env.xp, zones = env.zones, src = src }
+    builtSource = { db = env.db, xp = env.xp, zones = env.zones, pointers = pointers, contract = meta, src = src }
     -- Has Questie's quest list been read? (Not yet: the plan waits for it, PlannerSource's "waiting".)
     function src.ready() return IdList("QuestPointers") ~= nil end
     -- A copy of the shared list, so a caller may sort or change it (not ready yet: none this time), and the
@@ -798,7 +802,7 @@ function ns.PlannerSource()
     function src.repeatable(id)
         if type(env.db.QueryQuestSingle) ~= "function" then return false end
         local ok, v = Try(env.db.QueryQuestSingle, id, "specialFlags")
-        v = ok and tonumber(v)
+        v = ok and not ns:IsSecret(v) and tonumber(v) or nil
         return v ~= nil and v % 2 == 1
     end
     -- A new level empties the record cache (the level window moved).
@@ -812,11 +816,11 @@ function ns.PlannerSource()
         local lv
         if type(env.db.QueryQuestSingle) == "function" then
             local ok, v = Try(env.db.QueryQuestSingle, id, "questLevel")
-            if ok then lv = tonumber(v) end
+            if ok and not ns:IsSecret(v) then lv = tonumber(v) end
         end
         if lv == nil then
             local ok, q = Try(env.db.GetQuest, id)
-            if ok and type(q) == "table" then lv = tonumber(q.level) or tonumber(q.questLevel) end
+            if ok and not ns:IsSecret(q) and type(q) == "table" then lv = tonumber(Field(q, "level")) or tonumber(Field(q, "questLevel")) end
         end
         if not lv or lv <= 0 then return true end        -- unknown or scaling: the record decides
         return lv >= (tonumber(lo) or level - 4) and lv <= (tonumber(hi) or level + 2)
@@ -839,7 +843,7 @@ function ns.PlannerSource()
         end
         if hit ~= nil and hit ~= false then
             local okD, doable = Try(env.db.IsDoable, id)    -- (a hand-in can open a follow-up)
-            if okD then hit.doable = doable and true or false end
+            if okD and not ns:IsSecret(doable) and type(doable) == "boolean" then hit.doable = doable end
             return hit
         end
         if hit == false then return nil end

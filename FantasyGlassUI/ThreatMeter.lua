@@ -15,12 +15,6 @@ local ROWS, ROW_H, GAP, W = 5, 16, 3, 200
 -- (14.5) Compact for tanks (threatCompact): while you tank, you hold the target, so your own row goes; the meter is
 -- three slim rows of who comes next, under a small "Next" heading. Others' meters are as before.
 local C_ROWS, C_ROW_H, C_GAP = 3, 10, 2
-function ns.ThreatIsTank()
-    local ok, role = pcall(UnitGroupRolesAssigned, "player")
-    if ok and not Secret(role) and role == "TANK" then return true end
-    if ok and not Secret(role) and (role == "HEALER" or role == "DAMAGER") then return false end
-    return ns.db and ns.db.role == "TANK" or false
-end
 function ns.ThreatCompactOn() return ns.db and ns.db.threatCompact == true and ns.ThreatIsTank() or false end
 -- The rows a tank's compact meter shows: everyone but you, most first, at most three.
 function ns.ThreatCompactList(list)
@@ -39,6 +33,25 @@ function ns.ThreatRowColor(pct, isMe)
     return isMe and "good" or "@accent"
 end
 
+-- Pooled rows switch between an accent and semantic warning colors. Only the former
+-- belongs in the generic paint registry; semantic colors must follow Signal on repaint.
+local function PaintThreatRow(bar, role)
+    bar.threatColorRole = role
+    if role == "@accent" then
+        ns:Paint(bar, "SetStatusBarColor", "@accent")
+    else
+        ns:Unpaint(bar, "SetStatusBarColor")
+        bar:SetStatusBarColor(ns:Signal(role))
+    end
+end
+local function RefreshThreatColors(rows)
+    for _,bar in ipairs(rows) do
+        if bar.inUse and bar.threatColorRole and bar.threatColorRole ~= "@accent" then
+            PaintThreatRow(bar, bar.threatColorRole)
+        end
+    end
+end
+
 ns:NewModule("threatMeter", function()
     local f = CreateFrame("Frame", "FantasyGlassUIThreat", UIParent)
     f:SetSize(W, 22 + ROWS * (ROW_H + GAP))
@@ -50,6 +63,7 @@ ns:NewModule("threatMeter", function()
     f.rows = {}
     for i = 1, ROWS do
         local bar = ns:NewStatusBar(f, true)
+        bar.scCompactMeter = true
         bar:SetSize(W, ROW_H)
         bar:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -(20 + (i - 1) * (ROW_H + GAP)))
         bar:SetMinMaxValues(0, 100)
@@ -57,9 +71,7 @@ ns:NewModule("threatMeter", function()
         bar.pct = ns:NewText(bar, 11, "RIGHT")
         bar.scOnStyle = function(self, on)
             local inset = ns.StarcutInset(on, 5)
-            self.name:ClearAllPoints(); self.pct:ClearAllPoints()
-            self.pct:SetPoint("RIGHT", -inset, 0)
-            self.name:SetPoint("LEFT", inset, 0); self.name:SetPoint("RIGHT", self.pct, "LEFT", -6, 0)
+            ns:AlignBarLabels(self.name, self.pct, inset, 6)
         end
         ns:StarcutStyleBar(bar, true)
         bar:Hide()
@@ -68,11 +80,13 @@ ns:NewModule("threatMeter", function()
     f:Hide()
 
     local sample = false
-    local compactWas
-    local function Shape(compact)                             -- (14.5) the rows' size and places for either shape
-        if compactWas == compact then return end
-        compactWas = compact
+    local compactWas, scaleWas
+    local function Shape(compact)
+        local scale = math.max(1, math.min(2, tonumber(ns.fontScale) or 1))
+        if compactWas == compact and scaleWas == scale then return end
         local h, gap, top = compact and C_ROW_H or ROW_H, compact and C_GAP or GAP, compact and 14 or 20
+        -- Preserve the normal footprint; enlarged accessibility text needs equally enlarged rows.
+        h, top = math.ceil(h * scale), math.ceil(top * scale)
         for i, bar in ipairs(f.rows) do
             bar:SetHeight(h)
             bar:ClearAllPoints()
@@ -82,10 +96,15 @@ ns:NewModule("threatMeter", function()
         ns:Font(f.title, compact and 10 or 12, true)
         f.title:SetText(compact and ns:Tr("Next") or ns:Tr("Threat"))
         f:SetHeight(top + 2 + (compact and C_ROWS or ROWS) * (h + gap))
+        compactWas, scaleWas = compact, scale
     end
-    local function Draw(list, compact)
+    ns:OnTheme(function()
+        Shape(compactWas == true)
+        RefreshThreatColors(f.rows)
+    end)
+    local function Draw(list, compact, alreadyFiltered)
         pcall(Shape, compact and true or false)
-        if compact then list = ns.ThreatCompactList(list) end
+        if compact and not alreadyFiltered then list = ns.ThreatCompactList(list) end
         for i, bar in ipairs(f.rows) do
             local e = list and list[i]
             if e then
@@ -100,8 +119,7 @@ ns:NewModule("threatMeter", function()
                 pcall(bar.SetValue, bar, e.pct)                         -- (a hidden value still fills the bar)
                 if not pcall(bar.pct.SetFormattedText, bar.pct, "%d%%", e.pct) then bar.pct:SetText("") end
                 local role = ns.ThreatRowColor(e.pct, isMe)
-                if role == "@accent" then ns:Paint(bar, "SetStatusBarColor", "@accent")
-                else bar:SetStatusBarColor(ns:Signal(role)) end
+                PaintThreatRow(bar, role)
                 bar:SetAlpha(isMe and 1 or 0.85)
                 bar:Show(); bar.inUse = true
             else
@@ -115,20 +133,26 @@ ns:NewModule("threatMeter", function()
         local ok, list = pcall(ns.ThreatOnTarget, ns, ROWS)
         local compact = ns.ThreatCompactOn()
         if compact and ok and type(list) == "table" then list = ns.ThreatCompactList(list) end
-        if ok and type(list) == "table" and #list > 0 then Draw(list, compact); f:Show(); f.inUse = true else f:Hide(); f.inUse = false end
+        if ok and type(list) == "table" and #list > 0 then Draw(list, compact, compact); f:Show(); f.inUse = true else f:Hide(); f.inUse = false end
     end
-    ns.threatMeterTest = { frame = f, Update = Update, Draw = Draw }
+    local ev = CreateFrame("Frame")
+    local events = { "PLAYER_TARGET_CHANGED", "UNIT_THREAT_LIST_UPDATE", "UNIT_THREAT_SITUATION_UPDATE", "GROUP_ROSTER_UPDATE", "PLAYER_REGEN_ENABLED" }
+    local function SyncEvents()
+        for _, e in ipairs(events) do
+            if ns.db.threatHidden then pcall(ev.UnregisterEvent, ev, e)
+            else pcall(ev.RegisterEvent, ev, e) end
+        end
+    end
+    ev:SetScript("OnEvent", ns:Guard("Threat meter", Update))
+    SyncEvents()
+    ns.threatMeterTest = { frame = f, Update = Update, Draw = Draw, events = ev }
     function ns:ToggleThreatMeter()                               -- /fgui threat: hide it for now, or show it again
         ns.db.threatHidden = not ns.db.threatHidden or nil
         ns:Print(ns.db.threatHidden and "Threat meter hidden. /fgui threat shows it again." or "Threat meter shown (in a group, with a hostile target).")
+        SyncEvents()
         Update()
     end
 
-    local ev = CreateFrame("Frame")
-    for _, e in ipairs({ "PLAYER_TARGET_CHANGED", "UNIT_THREAT_LIST_UPDATE", "UNIT_THREAT_SITUATION_UPDATE", "GROUP_ROSTER_UPDATE", "PLAYER_REGEN_ENABLED" }) do
-        pcall(ev.RegisterEvent, ev, e)
-    end
-    ev:SetScript("OnEvent", ns:Guard("Threat meter", Update))
     ns:VisibleEvery(f, 1, "Threat meter", function() if f:IsShown() then Update() end end)    -- (and once a second while it shows)
 
     local entry = ns:RegisterMovable(f, "threatMeter", "Threat meter")
@@ -139,7 +163,7 @@ ns:NewModule("threatMeter", function()
             Draw({ { unit = "player", me = true, pct = 86, name = UnitName and UnitName("player") or "You" },
                    { unit = "party1", name = "Brannoc", class = "WARRIOR", pct = 100 },
                    { unit = "party2", name = "Sylvae", class = "MAGE", pct = 64 },
-                   { unit = "party3", name = "Kaelith", class = "PRIEST", pct = 31 } })
+                   { unit = "party3", name = "Kaelith", class = "PRIEST", pct = 31 } }, ns.ThreatCompactOn())
             f:Show()
         else
             Update()

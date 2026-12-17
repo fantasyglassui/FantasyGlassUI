@@ -1,5 +1,5 @@
 """Studio layouts (site-src/pages/marketplace/): the catalog's checks stay as strict as the add-on's own
-(FantasyGlassUI/NexusExchange.lua), the shipped catalog passes them, and a bad entry stops the page.
+(FantasyGlassUI_Workbench/NexusExchange.lua), the shipped catalog passes them, and a bad entry stops the page.
 Run alone with: python3 -m pytest tests -q -k site_marketplace"""
 import importlib.util
 import json

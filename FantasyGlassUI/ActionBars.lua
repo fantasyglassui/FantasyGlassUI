@@ -215,7 +215,13 @@ local function ApplyLook(rec)
         rec.hover:SetPoint("TOPLEFT", -1, 1); rec.hover:SetPoint("BOTTOMRIGHT", 1, -1)
         ns:Paint(rec.hover, "SetVertexColor", "@light", 0.95)
     end
-    if rec.hover then rec.hover:SetShown(cut) end
+    if rec.hover then
+        if cut then
+            local file = ns.SignatureFacetArt and ns.SignatureFacetArt("action") or ns.StarcutArt("facet_ring")
+            if rec.hoverArt ~= file then rec.hover:SetTexture(SC .. file); rec.hoverArt = file end
+        end
+        rec.hover:SetShown(cut)
+    end
     if rec.cut ~= cut then
         rec.cut = cut
         if type(hl) == "table" then ns:ColorTex(hl, 1, 1, 1, cut and 0.10 or 0.25) end

@@ -19,12 +19,34 @@ local THREAT_H, THREAT_GAP, THREAT_MAX = 14, 2, 3
 local HEADER_H = 22
 local MAX_ROWS = 12
 
--- How many meter rows fit in a panel this tall, with this many threat rows under them.
-function ns.MeterRowsThatFit(height, threatRows)
-    if type(height) ~= "number" then return 8 end
-    local threat = (threatRows and threatRows > 0) and (16 + threatRows * (THREAT_H + THREAT_GAP) + 4) or 0
-    local n = math.floor((height - HEADER_H - threat - 6) / (ROW_H + ROW_GAP))
-    return math.max(1, math.min(MAX_ROWS, n))
+-- Keep 100% geometry intact; grow vertical space with accessibility lettering.
+function ns.MeterGeometry(scale)
+    scale = math.max(1, math.min(2, tonumber(scale) or 1))
+    return {scale = scale, row = math.ceil(ROW_H * scale), threat = math.ceil(THREAT_H * scale),
+        header = math.ceil(HEADER_H * scale), label = math.ceil(16 * scale)}
+end
+
+local function ReadHeight(height)
+    return not Secret(height) and type(height) == "number" and height == height and height >= 0 and height < math.huge
+end
+
+-- Reserve the bottom threat area before allocating damage rows.
+function ns.MeterRowsThatFit(height, threatRows, geometry)
+    local g = geometry or ns.MeterGeometry(1)
+    if not ReadHeight(height) then return 8 end
+    local count = math.max(0, math.min(THREAT_MAX, math.floor(tonumber(threatRows) or 0)))
+    local threat = count > 0 and (g.label + count * (g.threat + THREAT_GAP) + 4) or 0
+    local n = math.floor((height - g.header - threat - 6) / (g.row + ROW_GAP))
+    return math.max(0, math.min(MAX_ROWS, n))
+end
+
+-- In a short drawer retain space for at least one damage row where possible.
+function ns.MeterThreatRowsThatFit(height, requested, geometry)
+    local g = geometry or ns.MeterGeometry(1)
+    local count = math.max(0, math.min(THREAT_MAX, math.floor(tonumber(requested) or 0)))
+    if not ReadHeight(height) then return count end
+    while count > 0 and ns.MeterRowsThatFit(height, count, g) < 1 do count = count - 1 end
+    return count
 end
 
 -- One player's amount per second, and where it came from. In order of preference:
@@ -206,6 +228,7 @@ ns:NewModule("damageMeter", function()
     header.text:SetPoint("LEFT", 2, 0)
     header.text:SetPoint("RIGHT", -2, 0)
     ns:Paint(header.text, "SetTextColor", "@accent")
+    if ns.SignatureMeterHeader then ns:SignatureMeterHeader(header) end
     local function Title()
         local s = sessions[session]
         local label = s.id and (s.label or format(ns:Tr("Earlier fight %d"), s.nth or 1)) or ns:Tr(s[1])
@@ -259,6 +282,7 @@ ns:NewModule("damageMeter", function()
     header:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:AddLine(ns:Tr("Damage meter"))
+        GameTooltip:AddLine(header.text:GetText() or "", 1, 1, 1, true)
         GameTooltip:AddLine(ns:Tr("Left-click or mouse wheel: next view (Shift: back)"), 0.8, 0.8, 0.8)
         GameTooltip:AddLine(ns:Tr("Right-click: this fight or overall"), 0.8, 0.8, 0.8)
         GameTooltip:AddLine(ns:Tr("Shift-right-click: reset the meter"), 0.8, 0.8, 0.8)
@@ -277,10 +301,8 @@ ns:NewModule("damageMeter", function()
         bar:SetSize(W, ROW_H)
         bar:SetPoint("TOPLEFT", 6, -HEADER_H - (i - 1) * (ROW_H + ROW_GAP))
         bar.name = ns:NewText(bar, 11, "LEFT")
-        bar.name:SetPoint("LEFT", 5, 0)
         bar.value = ns:NewText(bar, 11, "RIGHT")
-        bar.value:SetPoint("RIGHT", -5, 0)
-        bar.name:SetPoint("RIGHT", bar.value, "LEFT", -6, 0)
+        ns:AlignBarLabels(bar.name, bar.value, 5, 6)
         bar.me = bar:CreateTexture(nil, "OVERLAY")           -- a white edge on your own row
         bar.me:SetTexture(ns.FLAT)
         bar.me:SetVertexColor(1, 1, 1, 0.95)
@@ -330,7 +352,7 @@ ns:NewModule("damageMeter", function()
     -- Is this row yours? The game says so on newer clients; otherwise the name is compared, when it can be.
     local function Mine(src)
         if ns.Is(src.isLocalPlayer, true) then return true end
-        if src.isLocalPlayer ~= nil or Secret(src.isLocalPlayer) then return false end
+        if Secret(src.isLocalPlayer) or src.isLocalPlayer ~= nil then return false end
         local ok, me = pcall(UnitName, "player")
         return ok and type(me) == "string" and not Secret(me) and ns.Is(src.name, me)
     end
@@ -345,10 +367,8 @@ ns:NewModule("damageMeter", function()
         bar:SetSize(W, THREAT_H)
         bar:SetMinMaxValues(0, 100)
         bar.name = ns:NewText(bar, 10, "LEFT")
-        bar.name:SetPoint("LEFT", 5, 0)
         bar.value = ns:NewText(bar, 10, "RIGHT")
-        bar.value:SetPoint("RIGHT", -5, 0)
-        bar.name:SetPoint("RIGHT", bar.value, "LEFT", -6, 0)
+        ns:AlignBarLabels(bar.name, bar.value, 5, 6)
         bar:Hide()
         threatRows[i] = bar
     end
@@ -372,16 +392,43 @@ ns:NewModule("damageMeter", function()
     ns.MeterValueText = Value
     local function Color(bar, classFile)
         local ok, r, g, b = pcall(function() return ns:ClassRGB(classFile) end)
-        if ok and type(r) == "number" then bar:SetStatusBarColor(r, g, b) else ns:Paint(bar, "SetStatusBarColor", "@accent") end
+        if ok and type(r) == "number" then
+            ns:Unpaint(bar, "SetStatusBarColor")
+            bar:SetStatusBarColor(r, g, b)
+        else
+            ns:Paint(bar, "SetStatusBarColor", "@accent")
+        end
     end
 
-    local function ShowThreat(list)
-        local count = list and #list or 0
+    local geometry
+    local function Layout()
+        local scale = math.max(1, math.min(2, tonumber(ns.fontScale) or 1))
+        if geometry and geometry.scale == scale then return false end
+        geometry = ns.MeterGeometry(scale)
+        local g = geometry
+        header:SetHeight(g.header - 4)
+        empty:ClearAllPoints()
+        empty:SetPoint("TOPLEFT", 10, -g.header - 4)
+        empty:SetPoint("TOPRIGHT", -10, -g.header - 4)
+        for i, bar in ipairs(rows) do
+            bar:SetHeight(g.row)
+            bar:ClearAllPoints()
+            bar:SetPoint("TOPLEFT", 6, -g.header - (i - 1) * (g.row + ROW_GAP))
+        end
+        for _, bar in ipairs(threatRows) do bar:SetHeight(g.threat) end
+        if not docked then
+            panel:SetHeight(g.header + 8 * (g.row + ROW_GAP) + g.label + THREAT_MAX * (g.threat + THREAT_GAP) + 10)
+        end
+        return true
+    end
+
+    local function ShowThreat(list, height)
+        local count = ns.MeterThreatRowsThatFit(height, type(list) == "table" and #list or 0, geometry)
         for i = 1, THREAT_MAX do
-            local bar, entry = threatRows[i], list and list[i]
+            local bar, entry = threatRows[i], i <= count and list[i] or nil
             if entry then
                 bar:ClearAllPoints()
-                bar:SetPoint("BOTTOMLEFT", body, "BOTTOMLEFT", 6, 6 + (count - i) * (THREAT_H + THREAT_GAP))
+                bar:SetPoint("BOTTOMLEFT", body, "BOTTOMLEFT", 6, 6 + (count - i) * (geometry.threat + THREAT_GAP))
                 pcall(bar.SetValue, bar, entry.pct)
                 if Secret(entry.pct) then
                     if not pcall(function() bar.value:SetFormattedText("%.0f%%", entry.pct) end) then bar.value:SetText("") end
@@ -399,7 +446,9 @@ ns:NewModule("damageMeter", function()
         end
         if count > 0 then
             threatLabel:ClearAllPoints()
-            threatLabel:SetPoint("BOTTOMLEFT", body, "BOTTOMLEFT", 8, 6 + count * (THREAT_H + THREAT_GAP) + 1)
+            local y = 6 + count * (geometry.threat + THREAT_GAP) + 1
+            threatLabel:SetPoint("BOTTOMLEFT", body, "BOTTOMLEFT", 8, y)
+            threatLabel:SetPoint("BOTTOMRIGHT", body, "BOTTOMRIGHT", -8, y)
             local okN, name = pcall(UnitName, "target")
             if not (okN and pcall(threatLabel.SetText, threatLabel, name)) then threatLabel:SetText("") end
             threatLabel:Show()
@@ -410,10 +459,12 @@ ns:NewModule("damageMeter", function()
     end
 
     Refresh = function()
-        local okT, threat = pcall(ns.ThreatOnTarget, ns)
-        local threatCount = ShowThreat(okT and threat or nil)
+        Layout()
         local okH, height = pcall(body.GetHeight, body)
-        local fit = ns.MeterRowsThatFit(okH and height or nil, threatCount)
+        if not okH or not ReadHeight(height) then height = nil end
+        local okT, threat = pcall(ns.ThreatOnTarget, ns)
+        local threatCount = ShowThreat(okT and threat or nil, height)
+        local fit = ns.MeterRowsThatFit(height, threatCount, geometry)
         local shown = 0
         local chosen = sessions[session]
         if modes[mode][2] and (chosen[2] or chosen.id) then
@@ -458,9 +509,13 @@ ns:NewModule("damageMeter", function()
             end
         end
         for i = shown + 1, MAX_ROWS do rows[i].src = nil; rows[i]:Hide() end
-        empty:SetShown(shown == 0)
+        empty:SetShown(shown == 0 and fit > 0)
         return shown, threatCount
     end
+
+    ns:OnTheme(function()
+        if Layout() and panel:IsShown() then Refresh() end
+    end)
 
     function ns:ResetMeter() return Reset() end               -- (/fgui meter reset, in either shape)
 
@@ -470,11 +525,12 @@ ns:NewModule("damageMeter", function()
         panel:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -40, 260)
         body:SetPoint("TOPLEFT")
         body:SetPoint("BOTTOMLEFT")
+        Layout()
         ns:Dress(panel, true)
         ns:RegisterMovable(panel, "meter", "Damage meter")
         ns.meterState = "a window of its own"
         -- one failure switches the meter off rather than repeating an error every second
-        ns:Every(1, "Damage meter", ns:Safe("Damage meter", function()
+        ns:VisibleEvery(panel, 1, "Damage meter", ns:Safe("Damage meter", function()
             if panel:IsShown() then Refresh() end
         end))
         ns.meterTest = { Refresh = Refresh, rows = rows, threatRows = threatRows, panel = panel, docked = false }
@@ -495,19 +551,24 @@ ns:NewModule("damageMeter", function()
     if canSlide then pcall(panel.SetClipsChildren, panel, true) end
     panel:SetFrameStrata("LOW")
 
+    local placedSide
     local function Place(width)
-        panel:ClearAllPoints()
-        body:ClearAllPoints()
-        if side == "RIGHT" then
-            panel:SetPoint("TOPLEFT", chat, "TOPRIGHT", 5, 4)
-            panel:SetPoint("BOTTOMLEFT", chat, "BOTTOMRIGHT", 5, -4)
-            body:SetPoint("TOPRIGHT", panel, "TOPRIGHT")
-            body:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT")
-        else
-            panel:SetPoint("TOPRIGHT", chat, "TOPLEFT", -5, 4)
-            panel:SetPoint("BOTTOMRIGHT", chat, "BOTTOMLEFT", -5, -4)
-            body:SetPoint("TOPLEFT", panel, "TOPLEFT")
-            body:SetPoint("BOTTOMLEFT", panel, "BOTTOMLEFT")
+        -- The slide changes width, not anchors. Reanchor only when changing sides.
+        if placedSide ~= side then
+            panel:ClearAllPoints()
+            body:ClearAllPoints()
+            if side == "RIGHT" then
+                panel:SetPoint("TOPLEFT", chat, "TOPRIGHT", 5, 4)
+                panel:SetPoint("BOTTOMLEFT", chat, "BOTTOMRIGHT", 5, -4)
+                body:SetPoint("TOPRIGHT", panel, "TOPRIGHT")
+                body:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT")
+            else
+                panel:SetPoint("TOPRIGHT", chat, "TOPLEFT", -5, 4)
+                panel:SetPoint("BOTTOMRIGHT", chat, "BOTTOMLEFT", -5, -4)
+                body:SetPoint("TOPLEFT", panel, "TOPLEFT")
+                body:SetPoint("BOTTOMLEFT", panel, "BOTTOMLEFT")
+            end
+            placedSide = side
         end
         panel:SetWidth(math.max(1, width))
     end
@@ -596,10 +657,11 @@ ns:NewModule("damageMeter", function()
         Dress()
     end)
 
+    Layout()
     SetOpen(open, true)
     ns.meterState = "a drawer on the " .. (side == "RIGHT" and "right" or "left") .. " of the chat box"
 
-    ns:Every(1, "Damage meter", ns:Safe("Damage meter", function()
+    ns:VisibleEvery(panel, 1, "Damage meter", ns:Safe("Damage meter", function()
         if open and panel:IsShown() then Refresh() end
     end))
     function ns:ToggleMeter() Manual() end

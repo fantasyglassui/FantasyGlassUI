@@ -28,6 +28,161 @@ ns.STARCUT_PRESETS = {
     ORNATE = { starcutStrength = 130, starcutGem = 130, starcutRim = 2, starcutCut = 18 },
 }
 ns.STARCUT_PRESET_ORDER = { "SUBTLE", "NORMAL", "ORNATE" }
+-- Renaissance: keep the existing engine and preserve each design's geometry separately.
+ns.STARCUT_DESIGN_ORDER = { "LEGACY", "MINIMAL", "ROYAL", "CELESTIAL", "OBSIDIAN", "FROST", "COMPETITIVE" }
+local designs = {
+    LEGACY = {},
+    MINIMAL = { starcutStrength=65, starcutGem=70, starcutRim=1, starcutCut=6, starcutDiamond=90, starcutQuality="MEDIUM" },
+    ROYAL = { starcutStrength=115, starcutGem=110, starcutRim=2, starcutCut=12, starcutDiamond=110, starcutQuality="HIGH" },
+    CELESTIAL = { starcutStrength=105, starcutGem=100, starcutRim=1, starcutCut=15, starcutDiamond=100, starcutQuality="HIGH" },
+    OBSIDIAN = { starcutStrength=125, starcutGem=90, starcutRim=2, starcutCut=18, starcutDiamond=100, starcutQuality="HIGH" },
+    FROST = { starcutStrength=85, starcutGem=90, starcutRim=1, starcutCut=9, starcutDiamond=100, starcutQuality="HIGH" },
+    COMPETITIVE = { starcutStrength=80, starcutGem=60, starcutRim=1, starcutCut=6, starcutDiamond=70, starcutQuality="LOW" },
+}
+local designKeys = { "starcutStrength", "starcutGem", "starcutRim", "starcutCut", "starcutDiamond", "starcutZoom", "starcutQuality" }
+function ns.StarcutDesignNow()
+    local v = ns.db and ns.db.starcutDesign
+    return not ns:IsSecret(v) and type(v)=="string" and designs[v] and v or "LEGACY"
+end
+-- Read-only preview of the same geometry values used by SelectStarcutDesign.
+function ns.StarcutDesignPreview(name)
+    if not ns.db or ns:IsSecret(name) or type(name) ~= "string" or not designs[name] then return nil end
+    local current = name == ns.StarcutDesignNow()
+    local slots = ns.db.starcutDesignSlots
+    if ns:IsSecret(slots) or (slots ~= nil and type(slots) ~= "table") then return nil end
+    local saved = slots and rawget(slots, name)
+    if ns:IsSecret(saved) or (saved ~= nil and type(saved) ~= "table") then return nil end
+    local result = {}
+    for _, key in ipairs(designKeys) do
+        local source = current and ns.db or saved
+        local v = source and rawget(source, key)
+        if ns:IsSecret(v) then return nil end
+        if v == nil then v = (not current and designs[name][key]) or ns.defaults[key] end
+        local clean = ns.StarcutClean(key, v)
+        if clean == nil then return nil end
+        local range = ns.STARCUT_RANGE[key]
+        if source and range and type(v) == "number" and v >= range[1] and v <= range[2] then clean = v end
+        result[key] = clean
+    end
+    return result
+end
+
+-- An extra restriction, not a replacement for the global motion and accessibility controls.
+-- No saved preference means the original animation behavior (including for Legacy).
+function ns.StarcutDesignMotionPrefs(name)
+    if not ns.db or ns:IsSecret(name) or type(name) ~= "string" or not designs[name] then return nil end
+    local all = ns.db.starcutDesignMotion
+    if ns:IsSecret(all) or (all ~= nil and type(all) ~= "table") then return nil end
+    local p = all and rawget(all, name)
+    if ns:IsSecret(p) then return nil end
+    if p == nil then return true, 100 end
+    if type(p) ~= "table" then return nil end
+    local enabled, speed = rawget(p, "enabled"), rawget(p, "speed")
+    if ns:IsSecret(enabled) or ns:IsSecret(speed) or type(enabled) ~= "boolean" or type(speed) ~= "number"
+        or (speed ~= 50 and speed ~= 75 and speed ~= 100) then return nil end
+    return enabled, speed
+end
+function ns.StarcutDesignMotionAllowed()
+    return ns.StarcutDesignMotionPrefs(ns.StarcutDesignNow()) == true
+end
+function ns.StarcutDesignMotionScale()
+    local _, speed = ns.StarcutDesignMotionPrefs(ns.StarcutDesignNow())
+    return (speed or 100) / 100
+end
+function ns:SetStarcutDesignMotion(name, enabled, speed)
+    if InCombatLockdown() or self:IsSecret(name) or self:IsSecret(enabled) or self:IsSecret(speed)
+        or name ~= self.StarcutDesignNow() or type(enabled) ~= "boolean"
+        or (speed ~= 50 and speed ~= 75 and speed ~= 100) then return false end
+    if self.StarcutDesignMotionPrefs(name) == nil then return false end
+    local all = self.db.starcutDesignMotion or {}
+    all[name] = {enabled=enabled, speed=speed}
+    self.db.starcutDesignMotion = all
+    self:ApplyStarcut()
+    return true
+end
+
+-- An override selects artwork, not combat colors, animation settings, or native masks.
+ns.STARCUT_COMPONENTS = { "portraits", "bars", "buttons", "windows", "minimap", "auras", "groups" }
+local components = {}
+for _, part in ipairs(ns.STARCUT_COMPONENTS) do components[part] = true end
+function ns.StarcutComponentOverride(part)
+    if ns:IsSecret(part) or type(part) ~= "string" or not components[part] then return nil end
+    local all = ns.db and ns.db.starcutComponentDesigns
+    if ns:IsSecret(all) or type(all) ~= "table" then return nil end
+    local v = rawget(all, part)
+    return not ns:IsSecret(v) and type(v) == "string" and designs[v] and v or nil
+end
+function ns.StarcutComponentDesign(part)
+    return ns.StarcutComponentOverride(part)
+        or (ns.SignatureArtDesign and ns.SignatureArtDesign(ns.db and ns.db.theme, part))
+        or ns.StarcutDesignNow()
+end
+local function CleanComponents(self, input)
+    if self:IsSecret(input) or type(input) ~= "table" then return nil end
+    local clean = {}
+    for part, v in next, input do
+        if self:IsSecret(part) or type(part) ~= "string" or not components[part]
+            or self:IsSecret(v) or type(v) ~= "string" or not designs[v] then return nil end
+        clean[part] = v
+    end
+    return clean
+end
+function ns:SelectStarcutDesign(name, overrides)
+    if InCombatLockdown() or not self.db or self:IsSecret(name) or type(name)~="string" then return false end
+    name=name:upper()
+    if not designs[name] then return false end
+    local old=self.StarcutDesignNow()
+    local clean
+    if self:IsSecret(overrides) then return false end
+    if overrides ~= nil then
+        clean = CleanComponents(self, overrides)
+        if not clean then return false end
+    end
+    if old==name then
+        local manualChanged = ns.SignatureTheme and ns.SignatureTheme(self.db.theme) and ns.SignatureMode() ~= "MANUAL"
+        if manualChanged then self.db.signatureArtMode = "MANUAL" end
+        if clean then
+            local saved = self.db.starcutComponentDesigns
+            local current = CleanComponents(self, saved)
+            local changed = current == nil
+            if current then
+                for k,v in pairs(clean) do if current[k] ~= v then changed=true; break end end
+                if not changed then for k in pairs(current) do if clean[k] == nil then changed=true; break end end end
+            end
+            if changed then self.db.starcutComponentDesigns=clean; self:ApplyStarcut(); manualChanged = false end
+        end
+        if manualChanged then self:ApplyStarcut() end
+        return true
+    end
+    local slots=self.db.starcutDesignSlots
+    if self:IsSecret(slots) or (slots~=nil and type(slots)~="table") then return false end
+    local saved=slots and rawget(slots,name)
+    if self:IsSecret(saved) or (saved~=nil and type(saved)~="table") then return false end
+    local previous, nextValues={},self.StarcutDesignPreview(name)
+    if not nextValues then return false end
+    for _,key in ipairs(designKeys) do
+        local v=self.db[key]
+        if self:IsSecret(v) then return false end
+        if v==nil then v=self.defaults[key] end
+        if self.StarcutClean(key,v)==nil then return false end
+        previous[key]=v
+
+    end
+    slots=slots or {}; slots[old]=previous; self.db.starcutDesignSlots=slots
+    for k,v in pairs(nextValues) do self.db[k]=v end
+    self.db.starcutDesign=name
+    if ns.SignatureTheme and ns.SignatureTheme(self.db.theme) then self.db.signatureArtMode = "MANUAL" end
+    if clean then self.db.starcutComponentDesigns=clean end
+    self:ApplyStarcut()
+    return true
+end
+function ns:ResetStarcutDesign()
+    if InCombatLockdown() or not self.db then return false end
+    local d=designs[self.StarcutDesignNow()]
+    for _,k in ipairs(designKeys) do self.db[k]=d[k] or self.defaults[k] end
+    self:ApplyStarcut(); return true
+end
+
 -- Every picture Starcut draws with (Media\starcut). The check asks the game for each; a test keeps the list and
 -- the folder the same.
 ns.STARCUT_TEXTURES = { "bar_glow", "bar_mask", "cut_line", "cut_line_tip", "diamond", "facet",
@@ -38,9 +193,10 @@ for _, name in ipairs(ns.StarcutCutFiles and ns.StarcutCutFiles() or {}) do ns.S
 -- One setting's value made safe: the value to keep, or nil when it is not one this setting can have.
 function ns.StarcutClean(key, v)
     local range, choices, usual = ns.STARCUT_RANGE[key], ns.STARCUT_CHOICES[key], ns.defaults[key]
+    if ns:IsSecret(v) then return nil end
     if range then
         v = tonumber(v)
-        if not v or v ~= v then return nil end
+        if not v or v ~= v or math.abs(v) == math.huge then return nil end
         v = math.max(range[1], math.min(range[2], v))
         return range[1] + math.floor((v - range[1]) / range[3] + 0.5) * range[3]
     elseif choices then
@@ -162,7 +318,9 @@ function ns:ApplyStarcut()
         return false
     end
     ns.StarcutIdle(true)
-    local sig = ns.StarcutStrength() .. ":" .. ns.StarcutQuality()
+    local sig = ns.StarcutStrength() .. ":" .. ns.StarcutQuality() .. ":" .. ns.StarcutDesignNow()
+    for _, part in ipairs(ns.STARCUT_COMPONENTS) do sig = sig .. ":" .. ns.StarcutComponentDesign(part) end
+    if ns.SignatureArtIdentity then sig = sig .. ":" .. ns.SignatureArtIdentity() end
     if drawnWith ~= sig then                                 -- (the rims' strength or the highlights: every painted color again)
         drawnWith = sig
         if ns.Repaint then pcall(ns.Repaint, ns) end
@@ -172,6 +330,21 @@ function ns:ApplyStarcut()
     if ns.StarcutFacetTick then ns.StarcutFacetTick() end
     return true
 end
+
+-- Rebind decorative assets when a theme/accessibility change alters the art fallback.
+-- Regular theme repaints continue to repaint colors only. ApplyFrameStyle already defers
+-- protected geometry in combat; the renderer restores original paths on the next safe refresh.
+local artAccessKey
+ns:OnTheme(function()
+    local key = tostring(ns.ColorVision and ns:ColorVision() or false) .. ":"
+        .. tostring(ns.IsHighContrast and ns:IsHighContrast() or false) .. ":"
+        .. tostring(ns.StarcutStrong and ns.StarcutStrong() or false)
+    for _, part in ipairs(ns.STARCUT_COMPONENTS) do key = key .. ":" .. ns.StarcutComponentDesign(part) end
+    if ns.SignatureArtIdentity then key = key .. ":" .. ns.SignatureArtIdentity() end
+    local changed = artAccessKey ~= nil and artAccessKey ~= key
+    artAccessKey = key
+    if changed and ns.ApplyFrameStyle then ns:ApplyFrameStyle() end
+end)
 
 -- Presets: "SUBTLE", "NORMAL" or "ORNATE". Which one the sliders stand at now, or "CUSTOM".
 function ns.StarcutPresetNow()
@@ -203,19 +376,131 @@ end
 
 -- The Starcut settings as one line of text, and a line taken back (read, never run; kept to what each may be).
 local HEAD = "FGSC1:"
-function ns:StarcutExport()
-    local parts = {}
-    for _, k in ipairs(ns.STARCUT_KEYS) do
-        local v = ns.db[k]
-        if v == nil then v = ns.defaults[k] end
-        if type(v) == "boolean" then parts[#parts + 1] = k .. "=" .. (v and "1" or "0")
-        elseif type(v) == "number" then parts[#parts + 1] = k .. "=" .. tostring(math.floor(v + 0.5))
-        elseif type(v) == "string" and v:match("^[%w_]+$") then parts[#parts + 1] = k .. "=" .. v end
+local FULL_HEAD = "FGSC2:"
+-- The original FGSC1 key list remains unchanged. FGSC2 also carries the existing shared visual controls.
+local fullKeys = {}
+for _, k in ipairs(ns.STARCUT_KEYS) do fullKeys[#fullKeys+1] = k end
+for _, k in ipairs({"starcutControls", "starcutMinimap", "starcutAuras", "starcutContrast", "starcutSpellsTalents",
+    "starcutOrnaments", "starcutMotion", "starcutCalmFights", "starcutMotionSpeed", "starcutOutline", "starcutEdge",
+    "starcutGems", "starcutFacetLight", "starcutGemsMore", "starcutRaceArt", "starcutBadges", "starcutThreatRing", "starcutGlowAccent"}) do
+    fullKeys[#fullKeys+1] = k
+end
+ns.STARCUT_RANGE.starcutMotionSpeed = {50, 200, 10}
+ns.STARCUT_CHOICES.starcutOutline = {"SINGLE", "HAIRLINE", "DOUBLE"}
+ns.STARCUT_CHOICES.starcutEdge = {"THEME", "BEVEL", "ROUND", "NOTCH"}
+-- A bounded, data-only snapshot of the Renaissance collection. No profile names or Lua code.
+local function FullScalar(k, v)
+    if ns:IsSecret(v) then return nil end
+    local range = ns.STARCUT_RANGE[k]
+    if range then
+        if type(v) ~= "number" or v ~= v or v < range[1] or v > range[2] then return nil end
+        return tostring(v)
     end
-    return HEAD .. table.concat(parts, ";")
+    if ns.StarcutClean(k, v) == nil then return nil end
+    if type(v) == "boolean" then return v and "1" or "0" end
+    return v
+end
+local function ReadScalar(k, v)
+    if ns.STARCUT_RANGE[k] then
+        if not v:match("^%d+%.?%d*$") then return nil end
+        local n = tonumber(v)
+        return FullScalar(k, n) and n or nil
+    end
+    if type(ns.defaults[k]) == "boolean" then
+        if v == "1" then return true elseif v == "0" then return false end
+        return nil
+    end
+    return ns.StarcutClean(k, v)
+end
+function ns:StarcutExport()
+    if not ns.db then return nil end
+    local current = ns.StarcutDesignNow()
+    local rawDesign = ns.db.starcutDesign
+    if ns:IsSecret(rawDesign) or (rawDesign ~= nil and (type(rawDesign) ~= "string" or rawDesign ~= current)) then return nil end
+    local parts = {"design=" .. current}
+    local overrides = ns.db.starcutComponentDesigns
+    if ns:IsSecret(overrides) then return nil end
+    overrides = overrides == nil and {} or CleanComponents(ns, overrides)
+    if not overrides then return nil end
+    for _, k in ipairs(fullKeys) do
+        local v = ns.db[k]
+        if ns:IsSecret(v) then return nil end
+        if v == nil then v = ns.defaults[k] end
+        local encoded = FullScalar(k, v)
+        if not encoded then return nil end
+        parts[#parts+1] = k .. "=" .. encoded
+    end
+    for _, name in ipairs(ns.STARCUT_DESIGN_ORDER) do
+        local values = ns.StarcutDesignPreview(name)
+        local enabled, speed = ns.StarcutDesignMotionPrefs(name)
+        if not values or enabled == nil then return nil end
+        for _, k in ipairs(designKeys) do
+            local slots = ns.db.starcutDesignSlots
+            local saved = name ~= current and slots and rawget(slots, name)
+            if saved then
+                local raw = rawget(saved, k)
+                if ns:IsSecret(raw) or (raw ~= nil and FullScalar(k, raw) == nil) then return nil end
+            end
+            local encoded = FullScalar(k, values[k])
+            if not encoded then return nil end
+            parts[#parts+1] = name .. "_" .. k .. "=" .. encoded
+        end
+        parts[#parts+1] = name .. "_motion=" .. (enabled and "1" or "0")
+        parts[#parts+1] = name .. "_speed=" .. speed
+    end
+    for _, part in ipairs(ns.STARCUT_COMPONENTS) do
+        parts[#parts+1] = "component_" .. part .. "=" .. (overrides[part] or "FOLLOW")
+    end
+    return FULL_HEAD .. table.concat(parts, ";")
+end
+local function ParseFull(text)
+    local fields, count = {}, 0
+    local body = text:sub(#FULL_HEAD+1)
+    if body == "" or body:sub(1,1) == ";" or body:sub(-1) == ";" or body:find(";;", 1, true) then return nil end
+    for token in body:gmatch("[^;]+") do
+        local k,v = token:match("^([%w_]+)=([%w_.]+)$")
+        if not k or fields[k] then return nil end
+        fields[k] = v; count = count + 1
+    end
+    local function take(k) local v=fields[k]; fields[k]=nil; return v end
+    local name = take("design")
+    if not name or not designs[name] then return nil end
+    local out, slots, motion, overrides = {starcutDesign=name}, {}, {}, {}
+    for _, k in ipairs(fullKeys) do
+        local raw = take(k); if not raw then return nil end
+        local v = ReadScalar(k, raw); if v == nil then return nil end
+        out[k] = v
+    end
+    for _, d in ipairs(ns.STARCUT_DESIGN_ORDER) do
+        local values = {}
+        for _, k in ipairs(designKeys) do
+            local raw = take(d .. "_" .. k); if not raw then return nil end
+            local v = ReadScalar(k, raw); if v == nil then return nil end
+            if d == name and v ~= out[k] then return nil end
+            values[k] = v
+        end
+        if d ~= name then slots[d] = values end
+        local enabled, speed = take(d .. "_motion"), tonumber(take(d .. "_speed"))
+        if (enabled ~= "0" and enabled ~= "1") or (speed ~= 50 and speed ~= 75 and speed ~= 100) then return nil end
+        motion[d] = {enabled=enabled=="1", speed=speed}
+    end
+    for _, part in ipairs(ns.STARCUT_COMPONENTS) do
+        local d = take("component_" .. part)
+        if not d or (d ~= "FOLLOW" and not designs[d]) then return nil end
+        if d ~= "FOLLOW" then overrides[part] = d end
+    end
+    if next(fields) then return nil end
+    out.starcutDesignSlots, out.starcutDesignMotion, out.starcutComponentDesigns = slots, motion, overrides
+    return out, count
 end
 function ns:StarcutParse(text)
+    if ns:IsSecret(text) then return nil, "That is not a line of Starcut settings." end
     text = type(text) == "string" and text:gsub("^%s+", ""):gsub("%s+$", "") or ""
+    if text:sub(1,#FULL_HEAD) == FULL_HEAD and #text <= 8192 then
+        local out, n = ParseFull(text)
+        if out then return out, n end
+        return nil, "That is not a line of Starcut settings."
+    end
     if #text > 2000 or text:sub(1, #HEAD) ~= HEAD then return nil, "That is not a line of Starcut settings." end
     local allowed = {}
     for _, k in ipairs(ns.STARCUT_KEYS) do allowed[k] = true end
@@ -234,12 +519,50 @@ function ns:StarcutParse(text)
     return out, n
 end
 function ns:StarcutImport(text)
+    if InCombatLockdown() or not ns.db then return false end
     local set, n = ns:StarcutParse(text)
     if not set then ns:Print(n); return false end
     for k, v in pairs(set) do ns.db[k] = v end
     ns:ApplyStarcut()
     ns:Print(ns:TrN(n, "%d Starcut setting taken.", "%d Starcut settings taken."), n)
     return n
+end
+
+-- Full collection codes are longer than the chat input limit. Paste into a dedicated edit box.
+local pasteBox, pasteOwner
+function ns:ShowStarcutPaste()
+    local storage = ns.nexusStorage
+    if InCombatLockdown() or not storage or not storage.captureOwner then return false end
+    if not pasteBox then
+        local box = CreateFrame("Frame", "FantasyGlassUIStarcutPaste", UIParent, ns.template)
+        box:SetSize(460, 108); box:SetPoint("CENTER", 0, 140); box:SetFrameStrata("TOOLTIP")
+        box:SetBackdrop(ns.BACKDROP)
+        ns:Paint(box, "SetBackdropColor", "window", 0.97)
+        ns:Paint(box, "SetBackdropBorderColor", "@border", 1)
+        ns:Dress(box)
+        local label = box:CreateFontString(nil, "OVERLAY")
+        ns:Font(label, 12); label:SetPoint("TOPLEFT", 12, -12); label:SetWidth(436)
+        label:SetJustifyH("LEFT"); label:SetText(ns:Tr("Starcut settings") .. " — " .. ns:Tr("Import"))
+        local eb = ns:CreateEditBox(box, 436, 26)
+        eb:SetPoint("TOP", 0, -34)
+        if eb.SetMaxLetters then eb:SetMaxLetters(8192) end
+        local function submit()
+            if not box:IsVisible() or not pasteOwner or not storage.sameOwner(pasteOwner) or InCombatLockdown() then return end
+            if ns:StarcutImport(eb:GetText()) then box:Hide() end
+        end
+        local use = ns:CreateButton(box, "Use them", 120, 24, submit)
+        use:SetPoint("BOTTOMRIGHT", -12, 10)
+        local close = ns:CreateButton(box, "Close", 80, 24, function() box:Hide() end)
+        close:SetPoint("RIGHT", use, "LEFT", -8, 0)
+        eb:SetScript("OnEscapePressed", function() box:Hide() end)
+        eb:SetScript("OnEnterPressed", submit)
+        box:HookScript("OnHide", function() pasteOwner=nil; eb:ClearFocus(); eb:SetText("") end)
+        box.eb=eb; pasteBox=box
+        ns.GameInsert(UISpecialFrames, "UISpecialFrames", "FantasyGlassUIStarcutPaste")
+    end
+    pasteOwner=storage.captureOwner()
+    pasteBox.eb:SetText(""); pasteBox:Show(); pasteBox.eb:SetFocus()
+    return pasteBox
 end
 
 -- Your own frame's look (text size, power bar, where the name and the health text sit) on every other frame.
@@ -259,6 +582,21 @@ function ns:CopyFrameLook(from)
     end
     if ns.ApplyFrameDesign then pcall(ns.ApplyFrameDesign, ns) end
     return n
+end
+
+-- Check all Renaissance artwork as well as the original texture inventory.
+for _, design in ipairs(ns.STARCUT_DESIGN_ORDER) do
+    if design ~= "LEGACY" then
+        for _, role in ipairs({ "ring", "ring_shine", "facet_ring", "bar_glow", "star", "map_cut_ring", "gem_ring", "aura_ring", "bar_edge" }) do
+            ns.STARCUT_TEXTURES[#ns.STARCUT_TEXTURES + 1] = "renaissance\\" .. design:lower() .. "\\" .. role
+        end
+    end
+end
+
+for _, key in ipairs(ns.SIGNATURE_ORDER or {}) do
+    for _, role in ipairs({ "action_ring", "slot_ring", "control_ring", "divider" }) do
+        ns.STARCUT_TEXTURES[#ns.STARCUT_TEXTURES + 1] = "signature\\" .. key:sub(5):lower() .. "\\" .. role
+    end
 end
 
 -- The check. Every listed picture is asked of the game: { names that did not load }, how many were asked.
@@ -370,6 +708,11 @@ function ns:StarcutCommand(arg)
     word = (word or ""):lower()
     if word == "" then
         ns:ToggleConfig("frames:Starcut")
+    elseif word == "studio" then
+        ns:ToggleConfig("frames:Starcut Studio")
+    elseif word == "design" then
+        if rest == "" then ns:PrintRaw("Starcut: " .. ns.StarcutDesignNow() .. " / " .. table.concat(ns.STARCUT_DESIGN_ORDER, ", "))
+        elseif not ns:SelectStarcutDesign(rest) then ns:PrintRaw("Starcut design unavailable. Choose a listed design outside combat.") end
     elseif word == "subtle" or word == "classic" or word == "ornate" then
         ns:StarcutPreset(word)
         ns:Print("Starcut: the %s preset.", ns:Tr((word == "subtle" and "Subtle") or (word == "ornate" and "Ornate") or "Classic"))
@@ -381,9 +724,11 @@ function ns:StarcutCommand(arg)
         ns:StarcutReset()
         ns:Print("Starcut is back to the theme's look.")
     elseif word == "copy" or word == "export" then
-        ns:ShowCopyBox(ns:StarcutExport(), ns:Tr("Your Starcut settings in one line: Ctrl+C to copy. /fgui starcut paste and the line takes one back."))
+        local code = ns:StarcutExport()
+        if not code then ns:Print("That line holds no settings."); return end
+        ns:ShowCopyBox(code, ns:Tr("Starcut settings") .. " — Ctrl+C / /fgui starcut paste")
     elseif word == "paste" or word == "import" then
-        if rest ~= "" then ns:StarcutImport(rest) else ns:Print("Type /fgui starcut paste, a space, and then paste the line (Ctrl+V).") end
+        if rest ~= "" then ns:StarcutImport(rest) else ns:ShowStarcutPaste() end
     elseif word == "check" then
         for _, line in ipairs((ns:StarcutCheckLines())) do ns:PrintRaw(line) end
     elseif word == "window" then

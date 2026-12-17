@@ -32,16 +32,18 @@ end
 
 -- Is a category or section shown? (simple settings: those with an everyday switch, and a few more)
 local function SectionShown(sec)
-    if not ns:SettingsSimple() or sec.simple then return true end
-    for _, key in ipairs(sec.keys or {}) do if ns.simpleFeatures[key] and not ns:FeatureHidden(key) then return true end end
-    return false
+    if not ns:SettingsSimple() then return true end
+    return ns:ReforgedSectionGroup(sec) ~= nil
 end
 local function CategoryShown(cat)
     if cat.home then return true end
-    if cat.guide then return true end
+    if cat.guide then return not ns.ReforgedRecorderWanted or ns:ReforgedRecorderWanted("FantasyGlassUI_Planner", "FantasyGlassUI_Gold") end
     if cat.allOnly and ns:SettingsSimple() then return false end
     for _, sec in ipairs(cat.sections or {}) do if SectionShown(sec) then return true end end
     return false
+end
+local function Navigation()
+    return ns:SettingsSimple() and ns:ReforgedNavigation() or ns.settingsCategories
 end
 O.SectionShown, O.CategoryShown = SectionShown, CategoryShown
 function O.CategoryHasSettings(cat)
@@ -54,12 +56,14 @@ end
 -- without asking and keeps its reports, as /fgui reset does: R14.)
 function O.ResetCategory(cat)
     if type(cat) ~= "table" then return 0 end
-    local changed, reload = 0, false
+    local changed, reload, seen = 0, false, {}
     O.applying = "reset"
     for _, sec in ipairs(cat.sections or {}) do
         for _, name in ipairs(sec.rows or {}) do
             local def = ns.settingRows[name]
-            if def and def.reset then                                -- (14.0) a row over saved settings of its own (bubbleFight)
+            if seen[name] or ns:FeatureHidden(name) then
+                -- Shared rows and absent optional packs must not be reset indirectly.
+            elseif def and def.reset then                                -- (14.0) a row over saved settings of its own (bubbleFight)
                 if def.reset() then changed = changed + 1 end
             elseif not (def and (def.set or def.run)) then
                 local want = ns.defaults[name]
@@ -71,6 +75,7 @@ function O.ResetCategory(cat)
                     if def and def.apply then pcall(def.apply, want) end
                 end
             end
+            seen[name] = true
         end
     end
     O.applying = nil
@@ -348,7 +353,12 @@ local function Build()
 
     -- Simple or all options: two buttons side by side, kept for the account. A new player starts on
     -- simple, one who already knows the add-on on all options. The search always looks through all.
-    if type(ns.root) == "table" and ns.root.settingsMode == nil then ns.root.settingsMode = ns.freshInstall and "simple" or "all" end
+    if type(ns.root) == "table" and ns.root.reforgedNavigationSeen ~= true then
+        ns.root.reforgedPreviousSettingsMode = ns.root.settingsMode
+        ns.root.settingsMode = "simple"
+        ns.root.optionsSection = "home"
+        ns.root.reforgedNavigationSeen = true
+    end
     -- (12.3: at the top of the list down the left, where the search was; placed with it below)
     local modeAll = ns:CreateButton(O.frame, "All options", SIDE_W / 2 - 1, 24, function() O.SetSimple(false) end)
     local modeSimple = ns:CreateButton(O.frame, "Simple", SIDE_W / 2 - 1, 24, function() O.SetSimple(true) end)
@@ -390,24 +400,19 @@ local function Build()
     note.ShowNow(note)
     function ns.ShowReloadNote() O.NeedReload() end
 
-    -- The pages the sections show slices of. Each is built on a sheet that scrolls, kept out of sight.
+    -- Construct each embedded page once, only when its section needs it or an explicit full search indexes it.
     local defs = { { "look", O.BuildLook }, { "layout", O.BuildLayout }, { "combat", O.BuildCombat }, { "profiles", O.BuildProfiles },
-                   { "bars", function(page) return ns.BuildBarsPage(page) end },
-                   { "tools", function(page) return ns.BuildToolsPage(page) end },
+                   { "bars", function(page) return ns.BuildBarsPage(page) end }, { "tools", function(page) return ns.BuildToolsPage(page) end },
                    { "guide", function(page) return ns.BuildGuidePage(page) end } }
-    for _, d in ipairs(defs) do
-        local id = d[1]
+    O.InstallHostFactory(defs, function(id, builder)
         local page = CreateFrame("Frame", nil, O.frame)
         page:SetPoint("TOPLEFT", CONTENT_X, -BODY_Y)
         page:SetSize(736, VIEW_H)
         page:Hide()
-        O.pages[id] = page
-        ns.indexingTab = id                                  -- (labelled controls made from here on note which page they are on)
         local area, sheet = ns:ScrollArea(page, 736, VIEW_H)
         area:SetPoint("TOPLEFT", 0, 0)
         O.buildingSheet, ns.indexingHead = sheet, nil
-        d[2](sheet)
-        O.buildingSheet, ns.indexingHead = nil, nil
+        builder(sheet)
         page.area, page.sheet = area, sheet
         if type(rawget(sheet, "contentHeight")) ~= "number" then
             sheet.contentHeight = VIEW_H
@@ -415,8 +420,8 @@ local function Build()
         end
         page.Refresh = function() if sheet.Refresh then sheet.Refresh() end end
         sheet.Refresh = rawget(sheet, "Refresh")
-        ns.indexingTab = nil
-    end
+        return page
+    end)
 
     -- the right side: Home, or a section
     local content = CreateFrame("Frame", nil, O.frame)
@@ -520,7 +525,8 @@ local function Build()
         local y, nc, ns2 = 0, 0, 0
         local pickedTop
         local openCat = O.current and (O.current.home and O.current or O.current.category)
-        for _, cat in ipairs(ns.settingsCategories) do
+        if ns:SettingsSimple() and O.current and not O.current.home then openCat = ns:ReforgedSectionGroup(O.current) end
+        for _, cat in ipairs(Navigation()) do
             if CategoryShown(cat) then
                 nc = nc + 1
                 local b = NavButton(catButtons, nc, 12, 36)
@@ -577,7 +583,7 @@ local function Build()
                   clickcast = "frames:Raid frames", colors = "look:Class colors" }
     O.OLD_PAGES = OLD
     function O.Open(id, asked)
-        local place = ns:SettingsSection(id) or ns:SettingsCategory(id)
+        local place = ns:SettingsSection(id) or ns:SettingsCategory(id) or ns:ReforgedNavGroup(id)
         if not place and OLD[id] then return O.Open(OLD[id], id) end
         if not place then return false end
         if place.sections and not place.home then                    -- a category: its first section shown
@@ -612,7 +618,7 @@ local function Build()
         if type(ns.root) == "table" then ns.root.settingsMode = simple and "simple" or "all" end
         local cur = O.current
         if cur and not cur.home and simple and not SectionShown(cur) then
-            O.Open(cur.category.id)
+            O.Open("home")
         elseif cur and not cur.home then
             O.sections.Show(cur)
         end
@@ -622,7 +628,7 @@ local function Build()
     end
 
     -- The foot: setup, report, Discord; then undo, the reload note and Reload.
-    local setup = ns:CreateButton(O.frame, "Run setup again", 132, 24, function() O.frame:Hide(); ns:ShowSetup() end)
+    local setup = ns:CreateButton(O.frame, "Run setup again", 132, 24, function() O.frame:Hide(); if ns.QuickSetupShow then ns:QuickSetupShow() else ns:ShowSetup() end end)
     O.Tip(setup, "Run setup again", "Opens the first-run setup: how you play, your look, your layout. It starts from your current choices and changes nothing until you click.")
     setup:SetPoint("BOTTOMLEFT", 18, 14)                          -- (the footer: 52 px, buttons centred in it)
     local report = ns:CreateButton(O.frame, "Report a problem", 132, 24, function() ns:ProblemReport() end)
@@ -707,7 +713,7 @@ local function Build()
     -- fight every key does (the game does not let a window hold keys then).
     local function Sections()
         local list = {}
-        for _, cat in ipairs(ns.settingsCategories) do
+        for _, cat in ipairs(Navigation()) do
             if CategoryShown(cat) then
                 if cat.home then list[#list + 1] = "home" end
                 for _, sec in ipairs(cat.sections or {}) do if SectionShown(sec) then list[#list + 1] = sec.id end end
@@ -965,11 +971,18 @@ local function Build()
         if hit.commandPath then return ns.commandRegistry.prepare(hit.commandPath) end
         if hit.toolID then return ns.toolsRegistry.open(hit.toolID) end
         local sec = hit.section or O.SectionOfHit(hit)
-        if not sec then return false end
+        if not sec or (not sec.home and sec.category and sec.category.guide and not CategoryShown(sec.category)) then return false end
         local target = hit.frame
-        if type(target) == "table" and rawget(target, "key") and ns:SettingsSimple() and not ns.simpleFeatures[target.key] and not ns.settingRows[target.key] then O.SetSimple(false) end
+        local key = type(target) == "table" and rawget(target, "key")
+        if key and ns:FeatureHidden(key) then return false end
+        if key and ns:SettingsSimple() and (not ns:ReforgedFocusedFeature(key) or (not ns.simpleFeatures[key] and not ns.settingRows[key])) then O.SetSimple(false) end
         if O.UnfoldFor and not sec.home then O.UnfoldFor(sec, target) end      -- (14.0) a row under "More..." is shown
         O.Open(sec.home and "home" or sec.id)
+        if type(target) == "table" and rawget(target, "deferredSetting") and O.sections then
+            local page = O.sections
+            if page.filter ~= "all" then page.filter = "all"; page.DrawFilter(); page.Show(sec, true) end
+            target = page.rows[key]
+        end
         local sheet = sec.home and O.home or O.sections
         local area = sec.home and hArea or sArea
         local spot = (type(target) == "table" and rawget(target, "row")) or target
@@ -990,7 +1003,7 @@ local function Build()
     end
     O.frame.GoToOption = GoTo
     ns.GoToOption = GoTo
-    ns.OptionsSheet = function(id) return O.pages[id] and O.pages[id].sheet or (id == "features" and O.sections) or nil end
+    ns.OptionsSheet = function(id) local host = O.EnsureHost(id); return host and host.sheet or (id == "features" and O.sections) or nil end
     ns.HideConfig = function() O.frame:Hide() end
     -- (14.0) the settings window opens and closes with a sound: the sound pack's, or the game's own
     O.frame:HookScript("OnShow", function() ns.UISound("IG_MAINMENU_OPEN") end)
@@ -1015,46 +1028,68 @@ local function Build()
         results.rows[i] = row
         return row
     end
+    -- Reserve up to two directory slots only for distinct results that will actually be shown.
+    local function MergeSearchHits(hits, tools, commands, limit)
+        local toolTargets, toolHits, commandHits = {}, {}, {}
+        for _, r in ipairs(tools) do
+            if #toolHits >= limit then break end
+            toolHits[#toolHits+1] = {label=ns:Tr(r.label),toolID=r.id,toolCategory=r.category}
+            if r.word then toolTargets[r.word .. (r.arg and " " .. r.arg or "")] = true end
+        end
+        for _, r in ipairs(commands) do
+            if #commandHits >= limit then break end
+            if not toolTargets[r.target or r.path] or (r.usage and r.usage ~= "") then
+                commandHits[#commandHits+1] = {label="/fgui "..r.path,commandPath=r.path}
+            end
+        end
+        local reserved = math.min(2, #toolHits + #commandHits)
+        while #hits > limit - reserved do table.remove(hits) end
+        local i, j = 1, 1
+        while #hits < limit and (toolHits[i] or commandHits[j]) do
+            if toolHits[i] then hits[#hits+1] = toolHits[i]; i = i+1 end
+            if #hits < limit and commandHits[j] then hits[#hits+1] = commandHits[j]; j = j+1 end
+        end
+        return hits
+    end
+
     local function ShowResults(query)
         local q = strtrim(tostring(query or searchBox:GetText() or ""))
+        if #q < 2 then O.frame.searchHits = {}; results:Hide(); return O.frame.searchHits end
+        local scale=math.max(1,math.min(2,tonumber(ns.fontScale) or 1))
+        local rowH=math.ceil(34*scale)
+        local maxHits=math.max(4,math.min(10,math.floor(360/(rowH+2))))
+        local function FitRow(row,i)
+            row:SetHeight(rowH);row:ClearAllPoints();row:SetPoint("TOPLEFT",5,-5-(i-1)*(rowH+2))
+            row.where:ClearAllPoints();row.where:SetPoint("TOPLEFT",10,-math.ceil(19*scale));row.where:SetPoint("RIGHT",-10,0)
+        end
         local hits = {}
         for _, hit in ipairs(ns:SearchOptions(q, 40)) do
-            if #hits >= 10 then break end
+            if #hits >= maxHits then break end
             local sec = O.SectionOfHit(hit)
-            if sec then hit.section = sec; hits[#hits + 1] = hit end
+            local key = type(hit.frame) == "table" and rawget(hit.frame, "key")
+            local unavailable = (key and ns:FeatureHidden(key)) or (sec and sec.category and sec.category.guide and not CategoryShown(sec.category))
+            if sec and not unavailable then hit.section = sec; hits[#hits + 1] = hit end
         end
-        if ns.toolsRegistry and #q>=2 then
-            local matches=ns.toolsRegistry.search(q)
-            -- Keep existing settings matches, but reserve two slots for tool matches.
-            if #matches>0 then while #hits>8 do table.remove(hits) end end
-            for _,r in ipairs(matches) do
-                if #hits>=10 then break end
-                hits[#hits+1]={label=ns:Tr(r.label),toolID=r.id,toolCategory=r.category}
-            end
-        end
-        if ns.commandRegistry and #q>=2 then
-            local matches=ns.commandRegistry.directory(q)
-            if #matches>0 then while #hits>8 do table.remove(hits) end end
-            for _,r in ipairs(matches) do
-                if #hits>=10 then break end
-                hits[#hits+1]={label="/fgui "..r.path,commandPath=r.path}
-            end
-        end
+        local tools = ns.toolsRegistry and ns.toolsRegistry.search(q) or {}
+        local commands = ns.commandRegistry and ns.commandRegistry.directory(q) or {}
+        MergeSearchHits(hits, tools, commands, maxHits)
         O.frame.searchHits = hits
         if #hits == 0 then
             if q == "" or #q < 2 then results:Hide(); return hits end
             local row = Row(1)
+            FitRow(row,1)
             row.hit = nil
             row.text:SetText("|cff9aa4b4" .. format(ns:Tr("No option matches \"%s\"."), q) .. "|r")
             row.where:SetText("")
             row:Show()
             for i = 2, #results.rows do results.rows[i]:Hide() end
-            results:SetHeight(46)
+            results:SetHeight(rowH+12)
             results:Show()
             return hits
         end
         for i, hit in ipairs(hits) do
             local row = Row(i)
+            FitRow(row,i)
             row.hit = hit
             local key = O.HitKey(hit)                            -- (14.5, idea 204: the setting's value beside its name)
             local word = key and O.ValueWord(key)
@@ -1063,17 +1098,24 @@ local function Build()
             row:Show()
         end
         for i = #hits + 1, #results.rows do results.rows[i]:Hide() end
-        results:SetHeight(#hits * 36 + 8)
+        results:SetHeight(#hits * (rowH+2) + 8)
         results:Show()
         return hits
     end
-    O.frame.SearchOptions = function(text) searchBox:SetText(text or ""); return ShowResults(text or "") end
-    searchBox:HookScript("OnTextChanged", function() ShowResults() end)
-    searchBox:HookScript("OnEnterPressed", function() local hits = O.frame.searchHits; if hits and hits[1] then GoTo(hits[1]) end end)
+    local programmaticSearch
+    O.frame.SearchOptions = function(text)
+        programmaticSearch=true;searchBox:SetText(text or "");programmaticSearch=nil
+        return ShowResults(text or "")
+    end
+    searchBox:HookScript("OnTextChanged", function() if not programmaticSearch then ShowResults() end end)
+    searchBox:HookScript("OnEditFocusGained", function() if not programmaticSearch then ShowResults() end end)
+    searchBox:HookScript("OnEnterPressed", function() local hits = O.frame.searchHits; if results:IsShown() and hits and hits[1] then GoTo(hits[1]) end end)
     searchBox:HookScript("OnEscapePressed", function(self) self:SetText(""); results:Hide(); self:ClearFocus() end)
-    O.frame:HookScript("OnHide", function() results:Hide(); ring:Hide(); if ns.NoteSettingChanges then pcall(ns.NoteSettingChanges, ns) end end)
+    O.frame:HookScript("OnHide", function() results:Hide(); O.frame.searchHits = {}; ring:Hide(); if ns.NoteSettingChanges then pcall(ns.NoteSettingChanges, ns) end end)
 
     local last = type(ns.root) == "table" and ns.root.optionsSection
+    local lastSection = type(last) == "string" and ns:SettingsSection(last) or nil
+    if ns:SettingsSimple() and lastSection and not lastSection.home and not SectionShown(lastSection) then last = "home" end
     if not (type(last) == "string" and (ns:SettingsSection(last) or last == "home") and O.Open(last)) then O.Open("home") end
 end
 
@@ -1100,6 +1142,9 @@ function O.Greeting()
     return format(ns:Tr(phrase), class)
 end
 function O.HomeLine()
+    if ns:SettingsSimple() then
+        return ns:ThemeName(ns.db.theme, "plain") .. " · " .. ns:Tr(ns.StarcutOn() and "Starcut" or "Classic")
+    end
     local on, total = ns:CountFeatures()
     return format(ns:Tr("%s · %s frames · %d settings, %d switched off"), ns:ThemeName(ns.db.theme, "plain"),
         ns:Tr(ns.StarcutOn() and "Starcut" or "Classic"), total, total - on)
@@ -1128,7 +1173,7 @@ function O.BuildHome(page)
         return (type(w) == "number" and w > 300) and w or O.PageWidth()
     end
     local WIDTH = Width()
-    local function Cols(w) return (w >= 640) and 3 or 2 end    -- (three quick cards to a row; two in a narrow window)
+    local function Cols(w) return (w >= 640 * math.max(1, math.min(1.5, tonumber(ns.fontScale) or 1))) and 3 or 2 end    -- (three quick cards to a row; two in a narrow window)
     local function CardW(w) local n = Cols(w); return math.floor((w - (n - 1) * GAP) / n) end
     local CW = CardW(WIDTH)
     local title = page:CreateFontString(nil, "OVERLAY")
@@ -1161,7 +1206,7 @@ function O.BuildHome(page)
         return c
     end
     local y = -78
-    Label("Quick switches", 0, y)
+    local quickLabel = Label("Quick switches", 0, y)
     -- presets: one click sets every switch (click twice, so a slip of the mouse changes nothing)
     local px = 0
     page.presetButtons = {}
@@ -1179,7 +1224,7 @@ function O.BuildHome(page)
             GameTooltip:AddLine(ns:Tr(def[2]))
             local text = def[1] == "EVERYTHING" and "Every feature on."
                 or def[1] == "MINIMAL" and "Only the core: frames, bars, minimap, quests, bags, chat and windows."
-                or "How Fantasy Glass UI comes: everything except the four that flash, pop up or act on their own - notifications, the aggro warning, the AFK screen and level-up screenshots."
+                or "How Fantasy Glass UI comes: interface features on, optional gameplay suites off."
             GameTooltip:AddLine(ns:Tr(text), 1, 1, 1, true)
             GameTooltip:AddLine(ns:Tr("Click twice. Auto quest and the look options are left as they are."), 0.6, 0.6, 0.6, true)
             GameTooltip:Show()
@@ -1188,6 +1233,22 @@ function O.BuildHome(page)
         page.presetButtons[def[1]] = btn
         px = px + 102
     end
+    local focusBtn = ns:CreateButton(page, "Focus on interface", 168, 22, ns:ConfirmClick(function()
+        local n = ns:ReforgedFocusProfile(false)
+        if n == nil then ns:Print("Not during a fight."); return end
+        if n > 0 then O.NeedReload("preset") end
+        O.NoteChange(true); O.RefreshAll()
+    end))
+    focusBtn:SetPoint("TOPRIGHT", page, "TOPRIGHT", -12, y + 5)
+    O.Tip(focusBtn, "Focus on interface", "Disable optional gameplay suites without changing your visual design. Reload to stop active modules.")
+    local restoreBtn = ns:CreateButton(page, "Restore previous switches", 180, 22, ns:ConfirmClick(function()
+        local n = ns:ReforgedFocusProfile(true)
+        if n == nil then ns:Print("Not during a fight."); return end
+        if n > 0 then O.NeedReload("preset") end
+        O.NoteChange(true); O.RefreshAll()
+    end))
+    restoreBtn:SetPoint("RIGHT", focusBtn, "LEFT", -6, 0)
+    O.Tip(restoreBtn, "Restore previous switches", "Restore the optional switches saved before focusing. Your visual design is not changed.")
     local plabel = page:CreateFontString(nil, "OVERLAY")
     ns:Font(plabel, 12)
     plabel:SetPoint("TOPRIGHT", page, "TOPRIGHT", -12 - px - 4, y - 1)
@@ -1229,8 +1290,13 @@ function O.BuildHome(page)
             cb:SetSize(40, 22)
             cb:SetPoint("TOPRIGHT", c, "TOPRIGHT", -14, -12)
             if cb.label then cb.label:Hide() end
-            c:EnableMouse(true)                                      -- (the card takes the mouse, so pointing anywhere on it shows what the switch does)
-            O.Tip(c, label, (ns.featureDesc[key] or "") .. "\n\n" .. ns:Tr(ns.featureInstant[key] and "Takes effect at once." or "Takes effect after a /reload."))
+            c:EnableMouse(true)
+            c:SetScript("OnMouseUp", function(_, button)
+                if button ~= "LeftButton" then return end
+                local section=ns:SectionOfRow(key)
+                if section then O.Open(section.id) end
+            end)
+            O.Tip(c, label, (ns.featureDesc[key] or "") .. "\n\n" .. ns:Tr("Open settings") .. "\n" .. ns:Tr(ns.featureInstant[key] and "Takes effect at once." or "Takes effect after a /reload."))
             O.Tip(cb, label, (ns.featureDesc[key] or "") .. "\n\n" .. ns:Tr(ns.featureInstant[key] and "Takes effect at once." or "Takes effect after a /reload."))
             cb.key = key
             c.key, c.switch, c.name, c.hint, c.label = key, cb, name, hint, label
@@ -1238,7 +1304,6 @@ function O.BuildHome(page)
             page.quickCards[#page.quickCards + 1] = c
         end
     end
-    local quickTop = y
     -- "New in 12.3": what changed lately, each a diamond in the accent and one sentence
     local newCard = Card(page, WIDTH, 60)
     local newTitle = newCard:CreateFontString(nil, "OVERLAY")
@@ -1275,19 +1340,23 @@ function O.BuildHome(page)
     askTitle:SetPoint("TOPLEFT", 16, -14)
     askTitle:SetText(ns:Tr("Ask the guide"))
     ns:Paint(askTitle, "SetTextColor", "text")
-    local T = ns.toolsPage
-    if T and T.askFrame then
-        T.askFrame:SetParent(askCard); T.askFrame:ClearAllPoints(); T.askFrame:SetPoint("TOPLEFT", 16, -44)
-        T.askFrame:Show()
-    end
+    local T
     local classTitle = askCard:CreateFontString(nil, "OVERLAY")
     ns:Font(classTitle, 13, true)
     classTitle:SetText(Upper(ns:Tr("Suggested for your class")))
     ns:Paint(classTitle, "SetTextColor", "faint")
     page.classTitle = classTitle
-    if T and T.suggestFrame then
-        T.suggestFrame:SetParent(askCard)
-        T.suggestFrame:Show()
+    local function AttachHelp()
+        if T then return end
+        local host = O.EnsureHost("tools")
+        T = host and ns.toolsPage
+        if not T then return end
+        if T.askFrame then
+            T.askFrame:SetParent(askCard); T.askFrame:ClearAllPoints(); T.askFrame:SetPoint("TOPLEFT", 16, -44)
+            T.askFrame:Show()
+        end
+        if T.suggestFrame then T.suggestFrame:SetParent(askCard); T.suggestFrame:Show() end
+        T.OnAnswer = function() if page.Layout then page.Layout() end end
     end
 
     local overview=Card(page,WIDTH,152)
@@ -1339,8 +1408,19 @@ function O.BuildHome(page)
         local cols = Cols(w)
         CW = CardW(w)
         page.width, page.cols, page.cardWidth = w, cols, CW
+        title:SetWidth(w); title:SetJustifyH("LEFT")
         intro:SetWidth(w)
-        local top, rows = quickTop, {}
+        intro:ClearAllPoints(); intro:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
+        local headerY = -math.max(78, 2 + Lines(title) + 8 + Lines(intro) + 18)
+        quickLabel:ClearAllPoints(); quickLabel:SetPoint("TOPLEFT", page, "TOPLEFT", 0, headerY)
+        local controlX=0
+        for _, key in ipairs({"EVERYTHING","STANDARD","MINIMAL"}) do
+            local btn=page.presetButtons[key]; btn:ClearAllPoints();btn:SetPoint("TOPRIGHT", page, "TOPRIGHT", -12-controlX, headerY+5)
+            controlX=controlX+102
+        end
+        focusBtn:ClearAllPoints();focusBtn:SetPoint("TOPRIGHT", page, "TOPRIGHT", -12, headerY+5)
+        plabel:ClearAllPoints();plabel:SetPoint("TOPRIGHT", page, "TOPRIGHT", -12-controlX-4, headerY-1)
+        local top, rows = headerY-math.max(28, Lines(quickLabel)+12), {}
         for i, c in ipairs(page.quickCards) do
             local row = math.floor((i - 1) / cols) + 1
             c:SetWidth(CW)
@@ -1363,6 +1443,17 @@ function O.BuildHome(page)
             c:ClearAllPoints()
             c:SetPoint("TOPLEFT", page, "TOPLEFT", ((i - 1) % cols) * (CW + GAP), page.quickRows[math.floor((i - 1) / cols) + 1].top)
         end
+        local focused = ns:SettingsSimple()
+        for _, button in pairs(page.presetButtons) do button:SetShown(not focused) end
+        plabel:SetShown(not focused)
+        focusBtn:SetShown(focused and type(ns.db.reforgedScopeBefore) ~= "table")
+        restoreBtn:SetShown(focused and type(ns.db.reforgedScopeBefore) == "table")
+        newCard:SetShown(not focused); askCard:SetShown(not focused); overview:SetShown(not focused)
+        if focused then
+            page.contentHeight = math.max(0, -at + 8)
+            page.area:SetContentHeight(page.contentHeight)
+            return
+        end
         -- "New in" lines: the card is as tall as its lines turn out to be
         newCard:SetWidth(w)
         local h = 44
@@ -1371,6 +1462,7 @@ function O.BuildHome(page)
         newCard:SetHeight(h)
         newCard:ClearAllPoints()
         newCard:SetPoint("TOPLEFT", page, "TOPLEFT", 0, at + 4)
+        AttachHelp()
         -- "Ask the guide": as tall as the box with its answer, the heading and the suggestions
         askCard:SetWidth(w)
         local inner = w - 32
@@ -1393,7 +1485,6 @@ function O.BuildHome(page)
         page.contentHeight = -(at + 4) + h + 12 + askCardH + 16 + 164
         page.area:SetContentHeight(page.contentHeight)
     end
-    if T then T.OnAnswer = function() if page.Layout then page.Layout() end end end
     function page.Refresh()
         title:SetText(O.Greeting())
         intro:SetText(O.HomeLine())
@@ -1401,7 +1492,7 @@ function O.BuildHome(page)
         local ver2 = O.NewIn()
         newTitle:SetText(format(ns:Tr("New in %s"), ver2))
         page.Layout()
-        if T and T.DrawSuggest then pcall(T.DrawSuggest) end
+        if not ns:SettingsSimple() and T and T.DrawSuggest then pcall(T.DrawSuggest) end
     end
     page.Refresh()
 end

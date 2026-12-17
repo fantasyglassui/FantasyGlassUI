@@ -160,15 +160,16 @@ local WARM = { red = true, orange = true, gold = true, pink = true }
 local COOL = { green = true, teal = true, blue = true, violet = true }
 -- the themes the quiz chooses from: the built-in ones, not holiday, class-color, high-contrast or hidden
 function ns.ThemeQuizPool()
-    local pool = {}
+    local pool, featured = {}, {}
     for _, key in ipairs(ns.themeOrder or {}) do
         local t = ns.themes[key]
         if t and not t.custom and not t.season and t.accent ~= "CLASS" and not key:find("CONTRAST", 1, true)
             and key:sub(1, 2) ~= "U:" and not ns.ThemeHiddenNow(key) then
             pool[#pool + 1] = key
+            if t.signature then featured[#featured + 1] = key end
         end
     end
-    return pool
+    return #featured >= 3 and featured or pool
 end
 -- How well one theme fits the answers (higher is better). `maxL`: the lightest panel in the pool.
 function ns.ThemeQuizScore(key, a, maxL)

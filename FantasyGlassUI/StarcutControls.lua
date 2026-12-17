@@ -24,6 +24,7 @@ local SCOPE = { controls = ns.StarcutControlsOn, minimap = ns.StarcutMinimapOn, 
 -- scope: "controls" (the usual), "minimap", or "all" (plain Starcut, as bag slots follow it).
 local followers = setmetatable({}, { __mode = "k" })
 local lastState = {}
+local lastControlArt
 function ns:StarcutFollow(obj, fn, scope)
     if type(obj) ~= "table" or type(fn) ~= "function" then return false end
     scope = SCOPE[scope] and scope or "controls"
@@ -33,7 +34,9 @@ function ns:StarcutFollow(obj, fn, scope)
 end
 -- (a switch was flipped, or the frame style changed: everything follows, once)
 function ns:ApplyStarcutControls(force)
-    local changed = force and true or false
+    local art = ns.SignatureControlArt and ns.SignatureControlArt() or "gem_ring"
+    local changed = force and true or lastControlArt ~= art
+    lastControlArt = art
     for scope, fn in pairs(SCOPE) do
         local now = fn() and true or false
         if lastState[scope] ~= now then lastState[scope] = now; changed = true end
@@ -50,6 +53,13 @@ for scope, fn in pairs(SCOPE) do lastState[scope] = fn() and true or false end
 -- (14.0, Starcut idea 297) how many pieces follow the look (the memory check)
 function ns.StarcutFollowCount() local n = 0; for _ in pairs(followers) do n = n + 1 end return n end
 
+local function ControlArt()
+    return ns.SignatureControlArt and ns.SignatureControlArt() or "gem_ring"
+end
+local function ControlRing(t)
+    local art = ControlArt()
+    if t.scControlArt ~= art then t:SetTexture(SC .. art); t.scControlArt = art end
+end
 local function Piece(host, layer, sub, file, size)
     local t = host:CreateTexture(nil, layer, nil, sub or 0)
     t:SetTexture(SC .. file)
@@ -94,7 +104,7 @@ local function ButtonApply(b, on)
         b.scGems = g
     end
     local g = rawget(b, "scGems")
-    if g then for _, t in ipairs(g) do t:SetShown(on) end end
+    if g then for _, t in ipairs(g) do if kind == "close" then ControlRing(t) end; t:SetShown(on) end end
     b.scGemsOn = on and true or false
 end
 function ns:StarcutButton(b, text, w, h)
@@ -238,6 +248,7 @@ function ns:StarcutPlate(host, scope, place)
     p.edge = host:CreateTexture(nil, "ARTWORK", nil, -4)
     p.edge:SetTexture(ns.FLAT)
     place(p.edge, 1)
+    if ns.SignatureBindArt then ns:SignatureBindArt(p.edge, "bar_edge", scope == "minimap" and "minimap" or "windows", ns.FLAT) end
     ns:Paint(p.edge, "SetVertexColor", "@scRim", 0.8)
     p.fill = host:CreateTexture(nil, "ARTWORK", nil, -3)
     p.fill:SetTexture(ns.FLAT)
@@ -272,7 +283,7 @@ end
 function ns:StarcutSlot(btn, icon, also)
     if type(btn) ~= "table" or not btn.CreateTexture or slots[btn] then return end
     slots[btn] = true
-    ns:StarcutFacet(btn, { icon = icon, also = also, ownRim = true })
+    ns:StarcutFacet(btn, { icon = icon, also = also, ownRim = true, slot = true })
     ns.StarcutSlotRim(btn, nil)
 end
 -- How strong the cut rim of a bag slot is: junk (what "Sell junk" would sell, and gray items) is dimmed.
@@ -438,15 +449,20 @@ function ns.StarcutMinimapCut()
     return ns.style ~= "CELESTIAL"
 end
 function ns.StarcutMinimapMask() return SC .. "map_cut" end
-local cutRim
+local cutRim, cutArt, cutFile
 function ns:StarcutMinimapRim(on)
     if on and not cutRim and type(Minimap) == "table" then
         cutRim = CreateFrame("Frame", nil, Minimap)
         cutRim:SetAllPoints()
         cutRim:SetFrameLevel((Minimap:GetFrameLevel() or 1) + 3)
         local t = Piece(cutRim, "OVERLAY", 0, "map_cut_ring")
+        cutArt, cutFile = t, "map_cut_ring"
         t:SetAllPoints()
         ns:Paint(t, "SetVertexColor", "@scRing", 1)
+    end
+    if on and cutArt then
+        local file = ns.StarcutArt("map_cut_ring")
+        if cutFile ~= file then cutArt:SetTexture(SC .. file); cutFile = file end
     end
     if cutRim then cutRim:SetShown(on and true or false) end
     ns.minimapCut = on and true or false
@@ -465,6 +481,7 @@ local function GemFrame(host, i, n)
     f.crack:SetVertexColor(0, 0, 0, 0.9)
     f.crack:Hide()
     f.ring = Piece(f, "OVERLAY", 1, "gem_ring")
+    f.scArtFile = "gem_ring"
     f.ring:SetAllPoints()
     ns:Paint(f.ring, "SetVertexColor", "@scRing", 1)
     f:EnableMouse(true)
@@ -480,6 +497,8 @@ local function GemFrame(host, i, n)
     return f
 end
 local function GemShow(f, g)
+    local file = ns.StarcutArt("gem_ring")
+    if f.ring and f.scArtFile ~= file then f.ring:SetTexture(SC .. file); f.scArtFile = file end
     local fill = math.max(0, math.min(1, g.fill or 0))
     if fill < 0.04 then f.fill:Hide()
     else
@@ -767,7 +786,7 @@ local function TabApply(tab, on)
     end
     if not g then return end
     local sel = rawget(tab, "scTabSel") == true
-    g:SetTexture(SC .. (sel and "gem" or "gem_ring"))
+    g:SetTexture(SC .. (sel and "gem" or ControlArt()))
     if sel then ns:Paint(g, "SetVertexColor", "@accent", 1) else ns:Paint(g, "SetVertexColor", "@scRim", 0.8) end
     g:SetShown(on and true or false)
 end
@@ -813,7 +832,7 @@ local function TickApply(f, on)
         c.ring:SetAllPoints(c.ticks[1] and c.ticks[1].tex or f)
         ns:Paint(c.ring, "SetVertexColor", "@scRim", 1)
     end
-    if c.ring then c.ring:SetShown(on) end
+    if c.ring then ControlRing(c.ring); c.ring:SetShown(on) end
     for _, r in ipairs(c.box) do pcall(r.SetAlpha, r, on and 0 or 1) end
     for _, k in ipairs(c.ticks) do
         local t = k.tex
@@ -1030,6 +1049,7 @@ local function CatIconApply(b, on)
     icon:SetSize(on and 13 or 16, on and 13 or 16)
     if not d then return end
     if rawget(b, "picked") == true then ns:Paint(d, "SetVertexColor", "@accent", 1) else ns:Paint(d, "SetVertexColor", "@scRim", 0.9) end
+    ControlRing(d)
     d:SetShown(on)
     b.scIconOn = on
 end
@@ -1066,4 +1086,5 @@ ns:OnFrameStyle(function()
         if c then ns.StarcutSlotRim(btn, c[1], c[2], c[3], c[4]) else ns.StarcutSlotRim(btn) end
     end
     if ns.minimapParts and ns.ApplyMinimapShape then pcall(ns.ApplyMinimapShape, ns) end
+    if ns.statusGems then pcall(ns.StatusGemsTick, ns) end
 end)

@@ -122,7 +122,9 @@ end
 -- itself (ns:ReloadButton: the game refuses a reload called from add-on code).
 function ns:UseProfile(name)
     if type(ns.root.profiles[name]) ~= "table" then return false, "No such profile." end
-    ns.root.chars[ns:CharKey()] = name
+    local key=ns:CharKey()
+    if ns.root.chars[key]~=name and ns.nexusStorage then ns.nexusStorage.invalidateOwner() end
+    ns.root.chars[key] = name
     return true
 end
 
@@ -139,7 +141,7 @@ end
 
 -- (13.5) Settings that are only ever the player's own choice: a profile, pack or line from someone else never
 -- carries them, and what is taken in keeps the receiving player's own values (both are opt-in switches).
-ns.NOT_SHARED = { crashReports = true, plannerLearnTimes = true, crashFreeCount = true }      -- (14.5: crashFreeCount)
+ns.NOT_SHARED = { nexusStartupModules = true, crashReports = true, plannerLearnTimes = true, crashFreeCount = true }      -- (14.5: crashFreeCount)
 local function NotShared(k) return type(ns.NOT_SHARED) == "table" and ns.NOT_SHARED[k] == true end
 ns.NotShared = NotShared
 -- A profile as it is shared: the same table less the keys that are never shared (a shallow copy only when needed).

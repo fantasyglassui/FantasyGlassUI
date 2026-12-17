@@ -258,6 +258,12 @@ function W.dashboard()
     return true
 end
 
+-- Refresh only an already visible dashboard after an authorized workspace change.
+function W.refreshVisible()
+    if not dashboard or R.inCombat() or R.boolean(R.frameRead(dashboard,'IsShown'))~=true then return false end
+    return W.dashboard()
+end
+
 -- The designer -----------------------------------------------------------------------------------------
 local function render()
     if not canEdit(designer) or not R.frameWritable(canvas) then return end

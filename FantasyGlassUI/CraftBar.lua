@@ -340,9 +340,7 @@ ns:NewModule("craftBar", function()
         local b = iconBox.suiBorder
         if b then b:SetShown(not on); if b.outer then b.outer:SetShown(not on) end end
         local inset = ns.StarcutInset(on, 6)
-        name:ClearAllPoints(); timer:ClearAllPoints()
-        timer:SetPoint("RIGHT", -inset, 0)
-        name:SetPoint("LEFT", inset, 0); name:SetPoint("RIGHT", timer, "LEFT", -6, 0)
+        ns:AlignBarLabels(name, timer, inset, 6)
     end
     ns:StarcutStyleBar(bar, true)
 

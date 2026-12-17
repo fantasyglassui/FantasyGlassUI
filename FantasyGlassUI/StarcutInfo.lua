@@ -105,7 +105,12 @@ function ns.AuraGrid(sizes, n, width, grow, side, lead, xs, ys)
     return left and "BOTTOMRIGHT" or "BOTTOMLEFT", rows, xs, ys
 end
 -- Room between two rows of icons for what hangs off an icon's edges (the time plate, the count's diamond).
-function ns.AuraLead(frames) return ns.StarcutAurasOn(frames ~= false) and 6 or 0 end
+local function AuraFontScale()
+    local v=ns.fontScale
+    if Secret(v) or type(v)~="number" or v~=v then return 1 end
+    return math.max(0.7,math.min(2,v))
+end
+function ns.AuraLead(frames) return ns.StarcutAurasOn(frames ~= false) and math.ceil(6 * math.max(1,AuraFontScale())) or 0 end
 
 -- One row of a unit frame: its first n icons placed, wrapping at the frame's width. row.sizes holds each
 -- icon's size (UnitFrames.lua fills it as it goes).
@@ -161,6 +166,7 @@ local function AuraParts(b, p)
     elseif not p.noRim then
         s.rim = layer:CreateTexture(nil, "BORDER")
         s.rim:SetTexture(SC .. "facet_ring")
+        s.artFile = "facet_ring"
         s.rim:SetPoint("TOPLEFT", b, "TOPLEFT", -1, 1)
         s.rim:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 1, -1)
         p.rim = p.rim or "@scRim"
@@ -199,23 +205,39 @@ local function AuraApply(b)
     local on = ns.StarcutAurasOn(p.frames) and true or false
     if not on and not rawget(b, "scAura") then return end      -- (never worn: nothing to take off)
     local s = AuraParts(b, p)
-    if s.on == on then return end
+    if on and s.rim then
+        local file = ns.StarcutArt("aura_ring", "facet_ring")
+        if s.artFile ~= file then s.rim:SetTexture(SC .. file); s.artFile = file end
+    end
+    -- Native countdown font strings may be created after the first aura update.
+    -- Retry discovery on a later safe repaint without reapplying masks or borders.
+    local retryTimer = on and not p.noTimer and not s.timeText and type(p.cooldown) == "table"
+        and p.cooldown.GetCountdownFontString and not InCombatLockdown()
+    -- Match the timer plate to the font scale without touching native cooldown state.
+    if on and s.plate then
+        local height = math.max(9, math.ceil((p.timeSize or 9) * AuraFontScale()))
+        if s.plateHeight ~= height then s.plate:SetHeight(height); s.plateHeight = height end
+    end
+    if s.on == on and not retryTimer then return end
+    local changed = s.on ~= on
     s.on = on
-    ns.StarcutMasked(p.icon, s.mask, on)
-    if p.gameEdge then ns.StarcutMasked(p.gameEdge, s.edgeMask, on) end
-    if s.rim then s.rim:SetShown(on) end
-    local bd = rawget(b, "suiBorder")
-    if type(bd) == "table" then
-        if not p.borderOff and bd.SetShown then bd:SetShown(not on) end
-        if type(bd.outer) == "table" and bd.outer.SetShown then bd.outer:SetShown(not on) end
+    if changed then
+        ns.StarcutMasked(p.icon, s.mask, on)
+        if p.gameEdge then ns.StarcutMasked(p.gameEdge, s.edgeMask, on) end
+        if s.rim then s.rim:SetShown(on) end
+        local bd = rawget(b, "suiBorder")
+        if type(bd) == "table" then
+            if not p.borderOff and bd.SetShown then bd:SetShown(not on) end
+            if type(bd.outer) == "table" and bd.outer.SetShown then bd.outer:SetShown(not on) end
+        end
     end
     local cd = p.cooldown
     if type(cd) == "table" then
-        if cd.SetSwipeTexture then pcall(cd.SetSwipeTexture, cd, on and (SC .. "facet") or ns.FLAT) end
+        if changed and cd.SetSwipeTexture then pcall(cd.SetSwipeTexture, cd, on and (SC .. "facet") or ns.FLAT) end
         if not p.noTimer then
-            if cd.SetHideCountdownNumbers then pcall(cd.SetHideCountdownNumbers, cd, not (on or p.numbers == true)) end
+            if changed and cd.SetHideCountdownNumbers then pcall(cd.SetHideCountdownNumbers, cd, not (on or p.numbers == true)) end
             local fs = s.timeText
-            if fs == nil and on and cd.GetCountdownFontString then
+            if not fs and on and cd.GetCountdownFontString then
                 local ok, got = pcall(cd.GetCountdownFontString, cd)
                 fs = ok and type(got) == "table" and got.SetPoint and got or false
                 s.timeText = fs
@@ -229,6 +251,7 @@ local function AuraApply(b)
                 if on then
                     ns:Font(fs, p.timeSize or 9)
                     pcall(fs.SetPoint, fs, "CENTER", b, "BOTTOM", 0, 0)
+                    if s.plate then s.plate:SetShown(s.timed == true) end
                 else
                     if s.timeFont then pcall(fs.SetFont, fs, s.timeFont[1], s.timeFont[2], s.timeFont[3]) end
                     pcall(fs.SetPoint, fs, "CENTER", cd, "CENTER", 0, 0)
@@ -236,6 +259,7 @@ local function AuraApply(b)
             end
         end
     end
+    if not changed then return end
     local count = p.count
     if type(count) == "table" and count.SetPoint then
         count:ClearAllPoints()
@@ -252,6 +276,7 @@ local function AuraApply(b)
         if s.stack then s.stack:Hide() end
         s.crown:Hide()
         if type(p.icon) == "table" and p.icon.SetVertexColor and not p.gameIcon then p.icon:SetVertexColor(1, 1, 1) end
+        s.dimValue, s.dimIcon = nil, nil
     end
 end
 function ns:StarcutAura(b, parts)
@@ -282,12 +307,18 @@ function ns.StarcutAuraSet(b, timed, stack, boss, dim)
     local s = p and rawget(b, "scAura")
     if not s then return end
     local on = s.on == true
-    if s.plate then s.plate:SetShown(on and timed == true) end
-    if s.stack then s.stack:SetShown(on and stack == true) end
-    s.crown:SetShown(on and boss == true)
+    s.timed = timed == true
+    local function shown(t, want)
+        if t and t:IsShown() ~= want then t:SetShown(want) end
+    end
+    shown(s.plate, on and s.timed and s.timeText ~= nil and s.timeText ~= false)
+    shown(s.stack, on and stack == true)
+    shown(s.crown, on and boss == true)
     if type(p.icon) == "table" and p.icon.SetVertexColor then
         local v = (on and dim == true) and 0.6 or 1
-        p.icon:SetVertexColor(v, v, v)
+        if p.gameIcon or s.dimValue ~= v or s.dimIcon ~= p.icon then
+            p.icon:SetVertexColor(v, v, v); s.dimValue, s.dimIcon = v, p.icon
+        end
     end
 end
 -- Both at once, from the aura itself. `mine`: rimmed as your own; `foe`: on a unit you can attack.
@@ -521,56 +552,115 @@ function ns.FrameRimTop(reasons)
     for _, why in ipairs(RIM_ORDER) do if reasons[why] then return why, reasons[why] end end
     return nil
 end
+-- The warning glow is separate from decorative bar glows. Fit only when its size changes.
 local function GlowFit(glow, bar)
     local okW, w = pcall(bar.GetWidth, bar)
     local okH, h = pcall(bar.GetHeight, bar)
-    if not (okW and okH) or type(w) ~= "number" or type(h) ~= "number" or Secret(w) or Secret(h) or w <= 0 or h <= 0 then return false end
+    if not (okW and okH) or Secret(w) or Secret(h) or type(w) ~= "number" or type(h) ~= "number"
+        or w ~= w or h ~= h or w <= 0 or h <= 0 or w == math.huge or h == math.huge then return false end
+    if glow.scW == w and glow.scH == h then return true end
     local x, y = w * 24 / 208, h * 16 / 32
     glow:ClearAllPoints()
     glow:SetPoint("TOPLEFT", bar, "TOPLEFT", -x, y)
     glow:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", x, -y)
+    glow.scW, glow.scH = w, h
     return true
 end
+local function SameColor(a, c)
+    return a and c and a[1] == c[1] and a[2] == c[2] and a[3] == c[3]
+end
+-- Re-evaluate the presentation even when the warning itself has not changed. Design/style switches,
+-- resize and accessibility changes can change how the same warning must be drawn.
+function ns.RefreshFrameRim(owner, bar)
+    local reasons = type(bar) == "table" and rawget(bar, "scRimWhy")
+    if not reasons then return end
+    local top, c = ns.FrameRimTop(reasons)
+    bar.scRimShown = top or "plain"
+    local cut = ns.StarcutFrames(bar) and true or false
+    local kind = ns.StarcutKind and ns.StarcutKind(bar) or rawget(bar, "scKind")
+    local group = kind == "party" or kind == "raid"
+    local design = group and ns.StarcutComponentDesign and ns.StarcutComponentDesign("groups") or "LEGACY"
+    local renaissance = group and ns.StarcutArt and ns.StarcutArt("ring", "ring", design) ~= "ring"
+    local quiet = renaissance and (kind == "raid" or design == "MINIMAL" or design == "COMPETITIVE")
+    local edge = bar.sc and bar.sc.edge
+    local bd = type(owner) == "table" and rawget(owner, "suiBorder")
+    local raidBox = kind == "raid" and type(owner) == "table" and rawget(owner, "dispel")
+    local borderColor = c
+    if raidBox and top == "dispel" then borderColor = reasons.threat end
+    local state = bar.scRimPainted
+    if not state or state.edge ~= edge or state.border ~= bd or state.cut ~= cut or state.reason ~= top
+        or state.design ~= design or state.renaissance ~= renaissance or (c and not SameColor(state.color,c))
+        or (borderColor and not SameColor(state.borderColor,borderColor)) or (not borderColor and state.borderColor) then
+        if type(edge) == "table" and edge.SetVertexColor then
+            if c then ns:Unpaint(edge, "SetVertexColor"); edge:SetVertexColor(c[1], c[2], c[3], 1)
+            else ns:Paint(edge, "SetVertexColor", "@scRim", 0.8) end
+        end
+        if type(bd) == "table" and bd.SetBackdropBorderColor then
+            if borderColor then bd:SetBackdropBorderColor(borderColor[1], borderColor[2], borderColor[3], 1) else bd:SetBackdropBorderColor(0, 0, 0, 1) end
+        end
+        state = {edge=edge, border=bd, cut=cut, reason=top, design=design, renaissance=renaissance,
+            color=c and {c[1],c[2],c[3]} or nil,
+            borderColor=borderColor and {borderColor[1],borderColor[2],borderColor[3]} or nil}
+        bar.scRimPainted = state
+    end
+    -- Classic raid cells use the separate outline. Retain the semantic state across design switches.
+    if type(raidBox) == "table" then
+        local dispel = reasons.dispel
+        local show = not cut and dispel ~= nil
+        if show and not SameColor(raidBox.scColor, dispel) then
+            raidBox:SetBackdropBorderColor(dispel[1],dispel[2],dispel[3],1)
+            raidBox.scColor={dispel[1],dispel[2],dispel[3]}
+        end
+        if raidBox:IsShown() ~= show then raidBox:SetShown(show) end
+    end
+    -- A semantic warning on a Renaissance group bar is solid, not modulated by decorative artwork.
+    if edge and bar.sc and renaissance and kind == "party" then
+        local file = c and "" or ns.StarcutArt("bar_edge", "", nil, "groups")
+        if bar.sc.edgeArt ~= file then edge:SetTexture(file == "" and ns.FLAT or (SC .. file)); bar.sc.edgeArt = file end
+    end
+    local glow = rawget(bar, "scDispelGlow")
+    local lit = top == "dispel" and cut and not quiet and bar.CreateTexture
+    if lit and not glow then
+        glow = bar:CreateTexture(nil, "BACKGROUND", nil, -8)
+        glow:SetTexture(SC .. "bar_glow")
+        if glow.SetBlendMode then glow:SetBlendMode("ADD") end
+        bar.scDispelGlow = glow
+        -- Compact raid bars no longer have a decorative glow resize hook; the semantic glow
+        -- still needs to follow geometry when Legacy is active.
+        if bar.HookScript and not bar.scRimSizeHook and not (bar.sc and bar.sc.glowHook) then
+            bar.scRimSizeHook = true
+            bar:HookScript("OnSizeChanged", function(self)
+                if self.scRimOwner then ns.RefreshFrameRim(self.scRimOwner, self) end
+            end)
+        end
+    end
+    if glow then
+        if lit and GlowFit(glow, bar) then
+            if not SameColor(glow.scColor,c) then glow:SetVertexColor(c[1], c[2], c[3], 0.8); glow.scColor={c[1],c[2],c[3]} end
+            if not glow:IsShown() then glow:Show() end
+        elseif glow:IsShown() then glow:Hide() end
+    end
+end
 function ns.FrameRim(owner, bar, why, r, g, b)
-    if type(bar) ~= "table" then return end
+    if type(bar) ~= "table" or Secret(r) or Secret(g) or Secret(b) then return end
+    if r ~= nil and (type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number") then return end
     local reasons = rawget(bar, "scRimWhy")
     if not reasons then
-        if not r then return end
+        if r == nil then return end
         reasons = {}
         bar.scRimWhy = reasons
     end
-    if r then
+    if r ~= nil then
         local c = reasons[why] or {}
-        if c[1] == r and c[2] == g and c[3] == b and reasons[why] then return end
+        if reasons[why] and c[1] == r and c[2] == g and c[3] == b and bar.scRimOwner == owner and bar.scRimPainted then return end
         c[1], c[2], c[3] = r, g, b
         reasons[why] = c
     else
         if not reasons[why] then return end
         reasons[why] = nil
     end
-    local top, c = ns.FrameRimTop(reasons)
-    bar.scRimShown = top or "plain"
-    local edge = bar.sc and bar.sc.edge
-    if type(edge) == "table" and edge.SetVertexColor then           -- Starcut: the bar's cut edge
-        if c then ns:Unpaint(edge, "SetVertexColor"); edge:SetVertexColor(c[1], c[2], c[3], 1)
-        else ns:Paint(edge, "SetVertexColor", "@scRim", 0.8) end
-    end
-    local bd = type(owner) == "table" and rawget(owner, "suiBorder")  -- Classic: the frame's box
-    if type(bd) == "table" and bd.SetBackdropBorderColor then
-        if c then bd:SetBackdropBorderColor(c[1], c[2], c[3], 1) else bd:SetBackdropBorderColor(0, 0, 0, 1) end
-    end
-    -- something to remove also glows, in its own color
-    local glow = rawget(bar, "scDispelGlow")
-    local lit = top == "dispel" and ns.StarcutFrames(bar) and bar.CreateTexture
-    if lit and not glow then
-        glow = bar:CreateTexture(nil, "BACKGROUND", nil, -8)
-        glow:SetTexture(SC .. "bar_glow")
-        if glow.SetBlendMode then glow:SetBlendMode("ADD") end
-        bar.scDispelGlow = glow
-    end
-    if glow then
-        if lit and GlowFit(glow, bar) then glow:SetVertexColor(c[1], c[2], c[3], 0.8); glow:Show() else glow:Hide() end
-    end
+    bar.scRimOwner = owner
+    ns.RefreshFrameRim(owner, bar)
 end
 -- The color of "you can remove this": that of what removes it (magic, curse, poison, disease) when the game
 -- says which, the theme's accent when it does not.
@@ -586,19 +676,8 @@ end
 -- glow take the color, and its square outline stays away; under Classic the outline takes it.
 function ns.RaidDispelLook(b, aura)
     if type(b) ~= "table" or type(b.health) ~= "table" then return end
-    local box = rawget(b, "dispel")
-    if not aura then
-        ns.FrameRim(b, b.health, "dispel")
-        return
-    end
-    local r, g, bl = ns.DispelRimColor(aura.dispelName)
-    if ns.StarcutFrames(b) then
-        ns.FrameRim(b, b.health, "dispel", r, g, bl)
-        if type(box) == "table" and box.Hide then box:Hide() end
-    else
-        ns.FrameRim(b, b.health, "dispel")
-        if type(box) == "table" and box.SetBackdropBorderColor then box:SetBackdropBorderColor(r, g, bl, 1) end
-    end
+    if aura then ns.FrameRim(b, b.health, "dispel", ns.DispelRimColor(aura.dispelName))
+    else ns.FrameRim(b, b.health, "dispel") end
 end
 
 ------------------------------------------------------------------------------------------
@@ -684,6 +763,7 @@ local function Slot(st, i)
     sl.bg:SetVertexColor(0.04, 0.04, 0.06, 0.94)
     sl.ring = layer:CreateTexture(nil, "BORDER")
     sl.ring:SetTexture(SC .. "ring")
+    sl.art = "ring"
     sl.ring:SetSize(size + 2, size + 2)
     sl.ring:SetPoint("CENTER", sl.bg, "CENTER", 0, 0)
     ns:Paint(sl.ring, "SetVertexColor", "@scRing", 1)
@@ -694,8 +774,10 @@ local function Slot(st, i)
     st.slots[i] = sl
     return sl
 end
-local function SlotShow(sl, name, diamond)
-    if name then ns.BadgeGlyph(sl.glyph, name) end
+local function SlotShow(sl, name, diamond, art, repaint)
+    if name and (repaint or sl.name ~= name) then ns.BadgeGlyph(sl.glyph, name) end
+    sl.name = name
+    if name and diamond and sl.art ~= art then sl.ring:SetTexture(SC .. art); sl.art = art end
     sl.glyph:SetShown(name ~= nil)
     sl.bg:SetShown(name ~= nil and diamond)
     sl.ring:SetShown(name ~= nil and diamond)
@@ -712,12 +794,17 @@ local function Refresh(f)
     if not st then return end
     local on = ns.FrameBadgesOn()
     local unit = f.unit
+    if Secret(unit) then unit = nil end
     local live = on and type(unit) == "string" and rawget(f, "showcase") ~= true and rawget(f, "suiSample") ~= true
     if live then
         local okE, there = pcall(UnitExists, unit)
         live = okE and ns.Yes(there)
     end
     local s = st.state
+    if st.unit ~= unit then
+        for k in pairs(s) do s[k] = nil end
+        st.unit = unit
+    end
     if live then
         ns.UnitBadgeState(unit, s)
     else
@@ -726,12 +813,14 @@ local function Refresh(f)
     local list, n = ns.BadgeList(s, st.opt.max, st.opt.skip, st.list)
     local away = (s.afk and "afk") or (s.dnd and "dnd") or nil
     local diamond = ns.StarcutFrames(f) and true or false
-    local sig = table.concat(list, ",") .. "|" .. tostring(away) .. "|" .. tostring(diamond)
-    if st.sig ~= sig then
+    local art = ns.StarcutArt and ns.StarcutArt("ring", "ring", nil, "groups") or "ring"
+    local sig = table.concat(list, ",") .. "|" .. tostring(away) .. "|" .. tostring(diamond) .. "|" .. art
+    if st.sig ~= sig or st.repaint then
         st.sig = sig
         for i = 1, math.max(n, #st.slots) do
-            if i <= n then SlotShow(Slot(st, i), list[i], diamond) elseif st.slots[i] then SlotShow(st.slots[i], nil, diamond) end
+            if i <= n then SlotShow(Slot(st, i), list[i], diamond, art, st.repaint) elseif st.slots[i] then SlotShow(st.slots[i], nil, diamond, art) end
         end
+        st.repaint = nil
         if away and not st.plate then                        -- "AFK" / "DND" on a small plate
             local o = st.opt
             st.plate = st.layer:CreateTexture(nil, "BACKGROUND")
@@ -786,16 +875,19 @@ local function Range(f)
     local unit = f.unit
     if not ns.FrameBadgesOn() or type(unit) ~= "string" or rawget(f, "showcase") == true or ns.previewing then
         if st.faded then st.faded = nil; f:SetAlpha(1) end
-        if ns.RangeWash then pcall(ns.RangeWash, f, f.health, nil, nil, true) end     -- (14.5)
+        st.rangeAlpha = nil
+        if ns.RangeWash then pcall(ns.RangeWash, f, f.health, nil, nil, true) end
         return
     end
     local ok, inRange, checked = pcall(UnitInRange, unit)
     if not ok then return end
-    if ns.RangeWash then pcall(ns.RangeWash, f, f.health, inRange, checked) end     -- (14.5: and the bar washed gray)
+    if ns.RangeWash then pcall(ns.RangeWash, f, f.health, inRange, checked) end
     local a = ns.RangeAlpha(inRange, checked)
     if a then
-        if a ~= 1 or st.faded then f:SetAlpha(a); st.faded = a ~= 1 or nil end
+        if a ~= st.rangeAlpha and (a ~= 1 or st.faded) then f:SetAlpha(a) end
+        st.rangeAlpha, st.faded = a, a ~= 1 or nil
     elseif f.SetAlphaFromBoolean then
+        st.rangeAlpha = nil -- a restricted value cannot be cached or compared
         if pcall(f.SetAlphaFromBoolean, f, inRange, 1, 0.45) then st.faded = true end
     end
 end
@@ -817,8 +909,8 @@ local function Ticker()
         local all = dirty or slow >= 4                      -- (every two seconds as well: what has no event of its own)
         if all then dirty, slow = false, 0 end
         for _, f in ipairs(badged) do
-            local okS, shown = pcall(f.IsShown, f)
-            if okS and shown then
+            local okS, shown = pcall(f.IsVisible or f.IsShown, f)
+            if okS and not Secret(shown) and shown then
                 if all then pcall(Refresh, f) end
                 pcall(Range, f)
             end
@@ -850,6 +942,7 @@ function ns:ApplyFrameBadges()                              -- the switch, the f
     for _, f in ipairs(badged) do
         local st = rawget(f, "suiBadges")
         if st then st.sig = nil end
+        if type(f.health) == "table" and f.health.scRimWhy then pcall(ns.RefreshFrameRim, f, f.health) end
         pcall(Refresh, f)
         pcall(Range, f)
     end
@@ -857,4 +950,11 @@ function ns:ApplyFrameBadges()                              -- the switch, the f
     return #badged
 end
 ns:OnFrameStyle(function() ns:ApplyFrameBadges() end)
-ns:OnTheme(function() dirty = true end)
+ns:OnTheme(function()
+    dirty = true
+    for _, f in ipairs(badged) do
+        local st = rawget(f, "suiBadges")
+        if st then st.repaint = true end
+        if type(f.health) == "table" and f.health.scRimWhy then f.health.scRimPainted = nil end
+    end
+end)

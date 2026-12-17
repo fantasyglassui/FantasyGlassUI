@@ -15,23 +15,16 @@ ns:NewModule("mirrorBars", function()
     local bars, active = {}, {}                            -- active[timer name] = { max =, label =, paused = }
     local function Bar(i)
         if bars[i] then return bars[i] end
-        local bar = CreateFrame("StatusBar", nil, holder)
-        bar:SetStatusBarTexture(ns.BAR or ns.FLAT)
+        local bar = ns:NewStatusBar(holder, true, true)
         bar:SetSize(220, 16)
         bar:SetPoint("TOP", holder, "TOP", 0, -(i - 1) * 22)
-        bar.bg = bar:CreateTexture(nil, "BACKGROUND")
-        bar.bg:SetAllPoints()
-        bar.bg:SetTexture(ns.FLAT)
-        ns:Paint(bar.bg, "SetVertexColor", "trough", 0.95)
-        ns:AddBorder(bar, 0, 0, 0, 1)
         bar.label = ns:NewText(bar, 11, "LEFT")
         bar.label:SetPoint("LEFT", 6, 0)
         bar.time = ns:NewText(bar, 11, "RIGHT")
         bar.time:SetPoint("RIGHT", -6, 0)
         bar.scOnStyle = function(self, on)                     -- the frame style: text in from the points
             local inset = ns.StarcutInset(on, 6)
-            self.label:ClearAllPoints(); self.label:SetPoint("LEFT", inset, 0)
-            self.time:ClearAllPoints(); self.time:SetPoint("RIGHT", -inset, 0)
+            ns:AlignBarLabels(self.label, self.time, inset)
         end
         ns:StarcutStyleBar(bar, true)
         bar:Hide()
@@ -91,6 +84,10 @@ ns:NewModule("mirrorBars", function()
     end
     ns.MirrorDraw, ns.mirrorBars = Draw, bars
 
+    local startTick, stopTick = ns:ScopedEvery(0.1, "Breath bar", Draw)
+    local function SyncTick()
+        if preview or next(active) then startTick() else stopTick() end
+    end
     local ev = CreateFrame("Frame")
     for _, e in ipairs({ "MIRROR_TIMER_START", "MIRROR_TIMER_STOP", "MIRROR_TIMER_PAUSE", "PLAYER_ENTERING_WORLD" }) do
         pcall(ev.RegisterEvent, ev, e)
@@ -113,11 +110,8 @@ ns:NewModule("mirrorBars", function()
                 if ok then Show(n, v, m, sc, p, l) end
             end
         end
-        Draw()
+        Draw(); SyncTick()
     end))
-    ns:Every(0.1, "Breath bar", function()
-        if preview or next(active) then Draw() end
-    end)
 
     -- the game's own bars are kept out of sight (never hidden or hooked)
     local function Quiet()
@@ -134,6 +128,6 @@ ns:NewModule("mirrorBars", function()
     Quiet()
     ns:After(2, Quiet)
 
-    ns:RegisterPreview(function(on) preview = on and true or false; Draw() end)
+    ns:RegisterPreview(function(on) preview = on and true or false; Draw(); SyncTick() end)
     ns:RegisterMovable(holder, "mirror", "Breath bar")
 end)

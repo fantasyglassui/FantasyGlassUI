@@ -187,6 +187,15 @@ function H.preflight(id)
     if not ok then return nil, e end
     return order
 end
+-- Failed cleanup can leave live resources using a provider. Retain the provider
+-- until every such consumer has been successfully cleaned up.
+local function requiredBy(id)
+    for k,v in pairs(mods) do
+        if v.state == "on" or v.state == "cleanup-failed" or v.state == "starting" then
+            for _,d in ipairs(v.deps) do if d == id then return k end end
+        end
+    end
+end
 function H.enable(id)
     if startingTransaction or R.inCombat() then return nil, "outside combat only or transaction active" end
     local order, e = H.preflight(id)
@@ -215,15 +224,16 @@ function H.enable(id)
                 m.error = R.string(result) or "module start failed"
                 m.state = cleanup(m) and "failed" or "cleanup-failed"
                 for i = #started, 1, -1 do
-                    local v = started[i]
-                    v.state = cleanup(v) and "off" or "cleanup-failed"
+                    local k = started[i]
+                    local v = mods[k]
+                    if not requiredBy(k) then v.state = cleanup(v) and "off" or "cleanup-failed" end
                 end
                 startingTransaction = false
                 return nil, m.error
             end
             m.state = "on"
             m.error = nil
-            started[#started + 1] = m
+            started[#started + 1] = key
         end
     end
     startingTransaction = false
@@ -233,13 +243,8 @@ function H.disable(id)
     local m = H.key(id) and mods[id]
     if not m then return nil, "unknown module" end
     if startingTransaction or R.inCombat() then return nil, "outside combat only or transaction active" end
-    for k, v in pairs(mods) do
-        if v.state == "on" then
-            for _, d in ipairs(v.deps) do
-                if d == id then return nil, "required by " .. k end
-            end
-        end
-    end
+    local consumer = requiredBy(id)
+    if consumer then return nil, "required by " .. consumer end
     startingTransaction = true
     local ok = cleanup(m)
     startingTransaction = false

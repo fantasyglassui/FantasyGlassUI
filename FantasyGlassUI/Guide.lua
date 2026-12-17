@@ -1,4 +1,5 @@
 local _, ns = ...
+local routeAvailable = not ns.ReforgedRecorderWanted or ns:ReforgedRecorderWanted("FantasyGlassUI_Planner", "FantasyGlassUI_Gold")
 local Secret = function(v) return ns:IsSecret(v) end
 
 ------------------------------------------------------------------------------------------
@@ -49,6 +50,35 @@ ns.GUIDE_PLANNED = "\1planned"          -- the planned route's name: one no save
 ns.GUIDE_TRIP = "\1trip"                -- a trip followed for a while (a gold idea's Go): the plan waits, and comes back after it
 local QUEST_KIND = { accept = true, turnin = true, ["do"] = true }
 ns.builtinGuides = ns.builtinGuides or {}
+-- Reforged: campaign text is owned by the optional planner. Preserve identifiers
+-- in Core so cleanup never mistakes an uninstalled campaign for deleted user data.
+local builtinCatalog = {
+    ["Human 1-14 (Northshire)"] = true,
+    ["Dwarf and Gnome 1-14 (Coldridge Valley)"] = true,
+    ["Night Elf 1-14 (Shadowglen)"] = true,
+    ["Skyborne 1-14 (Zephras Isle)"] = true,
+    ["Alliance 14-60"] = true,
+    ["Orc and Troll 1-14 (Valley of Trials)"] = true,
+    ["Tauren 1-14 (Camp Narache)"] = true,
+    ["Undead 1-14 (Deathknell)"] = true,
+    ["Skyborne Horde 1-14 (Zephras Isle)"] = true,
+    ["Horde 14-60"] = true,
+}
+function ns.GuideBuiltinKnown(name)
+    return type(name) == "string" and (builtinCatalog[name] == true or ns.builtinGuides[name] ~= nil)
+end
+local guideLoadRetry = 0
+local function LoadBuiltinCatalog(quiet)
+    if ns.folderReady and ns.folderReady.planner then return true end
+    if not routeAvailable or not ns.LoadPlanner then return false end
+    if ns.ReforgedRecorderWanted and not ns:ReforgedRecorderWanted("FantasyGlassUI_Planner") then return false end
+    if ns.CanColdLoadAddon and not ns:CanColdLoadAddon() then return false end
+    -- Passive queries can occur many times per second after a failed load.
+    local now = ns.AddonLoadClock and ns:AddonLoadClock() or 0
+    if quiet and now < guideLoadRetry then return false end
+    guideLoadRetry = now + 10
+    return ns:LoadPlanner(quiet) == true
+end
 
 -- Why a planned step is there: what an accept is worth, or the time a trip saves. Only on the planned guide, only if switched on.
 local function WhyText(step, guide)
@@ -410,7 +440,9 @@ function ns:GuideGet(name)
         local trip = type(st) == "table" and st.name == name and st.trip
         return (type(trip) == "table" and type(trip.steps) == "table") and trip or nil
     end
-    return guides[name] or ns.builtinGuides[name]
+    if guides[name] then return guides[name] end
+    if not ns.builtinGuides[name] and ns.GuideBuiltinKnown(name) then LoadBuiltinCatalog(true) end
+    return ns.builtinGuides[name]
 end
 -- A hidden name ("\1planned", "\1trip"): the plan's and a trip's, never a saved guide's.
 local function HiddenName(name) return type(name) == "string" and name:sub(1, 1) == "\1" end
@@ -453,7 +485,7 @@ function ns.GuideForgetHidden()
     end
     return gone
 end
-do
+if routeAvailable then
     local ev = CreateFrame("Frame")
     pcall(ev.RegisterEvent, ev, "PLAYER_LOGIN")
     ev:SetScript("OnEvent", function(_, event) if event == "PLAYER_LOGIN" then pcall(ns.GuideForgetHidden) end end)
@@ -463,7 +495,7 @@ function ns:GuideDelete(name)
     if not guides[name] then return false end
     guides[name] = nil
     local mine = state[ns:CharKey()]
-    if mine and mine.name == name and not ns.builtinGuides[name] then state[ns:CharKey()] = nil end
+    if mine and mine.name == name and not ns.GuideBuiltinKnown(name) then state[ns:CharKey()] = nil end
     return true
 end
 State = function()
@@ -1021,10 +1053,12 @@ function ns:GuideAdvance(quiet)
     return step, st.at
 end
 function ns:GuideFollow(name)
+    if not routeAvailable then if ns.LoadPlanner then ns:LoadPlanner() end; return false end
     if ns.GuideOnTrip() and not (name ~= nil and name == ns.GUIDE_TRIP) then   -- (another guide during a trip: the trip goes, and
         ns:GuideEndTrip("other")                                         --  what it paused is no longer waiting: you chose)
     end
     if name ~= nil and name == ns.GUIDE_PLANNED then return ns.PlannerStart ~= nil and ns:PlannerStart() end
+    if ns.GuideBuiltinKnown(name) and not ns.builtinGuides[name] then LoadBuiltinCatalog(false) end
     local guide = ns:GuideGet(name)
     if not guide then ns:Print("There is no guide called \"%s\". /fgui guide lists them.", tostring(name)); return false end
     local _, state = Store(true)
@@ -1131,7 +1165,7 @@ function ns:GuideEndTrip(why)
     local trip, back = st.trip, st.resume
     if type(back) ~= "table" then back = nil end
     state[key] = back
-    if back and not ns:GuideGet(back.name) then state[key] = nil; back = nil end   -- (its guide deleted meanwhile)
+    if back and not ns:GuideGet(back.name) and not ns.GuideBuiltinKnown(back.name) then state[key] = nil; back = nil end   -- (its guide deleted meanwhile)
     Point(nil)
     pointed, freshPlan = nil, true
     ns.GuideMarkDirty()
@@ -1774,7 +1808,7 @@ local function Restyle()
 end
 ns:OnTheme(function() pcall(Restyle) end)
 -- (14.5) A fight begins or ends: the panel one line, or whole again (guideCompactCombat). Our own frame, never protected.
-do
+if routeAvailable then
     local ev = CreateFrame("Frame")
     pcall(ev.RegisterEvent, ev, "PLAYER_REGEN_DISABLED")
     pcall(ev.RegisterEvent, ev, "PLAYER_REGEN_ENABLED")
@@ -2004,7 +2038,7 @@ function ns.GuideBindingNames()
     end
 end
 ns.GuideBindingNames()
-do
+if routeAvailable then
     local names = CreateFrame("Frame")                         -- (the translations are known at login)
     names:RegisterEvent("PLAYER_LOGIN")
     names:SetScript("OnEvent", ns:Guard("Guide keys", function() ns.GuideBindingNames() end))
@@ -2073,6 +2107,7 @@ function ns:GuideRecordEvent(kind, id)
     return added
 end
 function ns:GuideRecord(name)
+    if not routeAvailable then if ns.LoadPlanner then ns:LoadPlanner() end; return false end
     name = ns.Trim(name)
     if name == "" then ns:Print("Give the guide a name: /fgui guide record My route."); return false end
     local old = ns:GuideGet(name)
@@ -2122,7 +2157,7 @@ NotHere = function(st, step)
     if not (notHereAt and notHereAt.step == step) then notHereAt = { step = step, at = now }; return end
     if now - notHereAt.at >= 60 and not st.notHere then st.notHere = true; if Draw then Draw() end end
 end
-do
+if routeAvailable then
     local ev = CreateFrame("Frame")
     ns.GUIDE_EVENTS = { "QUEST_ACCEPTED", "QUEST_TURNED_IN", "QUEST_REMOVED", "QUEST_LOG_UPDATE", "PLAYER_LEVEL_UP", "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA",
                         "GROUP_ROSTER_UPDATE" }               -- (13.5: a group step ticks once three are in your group)
@@ -2197,6 +2232,7 @@ end
 -- The list of guides, and the page where one is written, pasted or copied ------------------------
 local editor
 function ns:GuideEdit(name)
+    if not routeAvailable then if ns.LoadPlanner then ns:LoadPlanner() end; return false end
     if not editor then
         local w = CreateFrame("Frame", "FantasyGlassUIGuideEditor", UIParent, ns.template)
         w:SetSize(560, 420)
@@ -2302,6 +2338,8 @@ function ns:GuideEdit(name)
     return editor
 end
 function ns:GuideList()
+    if not routeAvailable then if ns.LoadPlanner then ns:LoadPlanner() end; return false end
+    LoadBuiltinCatalog(false)
     local st = State()
     local lines = {}
     if ns.PlannerStart then                -- (the planned route first: following it starts a plan)
@@ -2329,7 +2367,7 @@ function ns:GuideList()
 end
 
 -- Quest guides, the route planner and the gold advisor are for everyone since 13.0.
-function ns:GuideOn() return not (ns.db and ns.db.questGuide == false) end
+function ns:GuideOn() return routeAvailable and not (ns.db and ns.db.questGuide == false) end
 -- The switch (on the Guide tab, and in the setup) was changed: put that into effect.
 function ns:GuideApplySwitch()
     if ns.ApplyMinimapExtras then pcall(ns.ApplyMinimapExtras, ns) end   -- (the planner's minimap button shows only with guides on)
@@ -2347,6 +2385,10 @@ end
 -- /fgui guide ...
 function ns:GuideCommand(text)
     text = ns.Trim(text)
+    if not routeAvailable then
+        if ns.LoadPlanner then ns:LoadPlanner() end
+        return false
+    end
     if not ns:GuideOn() then
         ns:Print("Quest guides are switched off. Switch them on under Guide in /fgui, or in the setup.")
         return false

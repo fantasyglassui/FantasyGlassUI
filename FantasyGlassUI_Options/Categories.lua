@@ -31,10 +31,10 @@ local function Volume()
 end
 -- (14.0) Starcut's rows: a change is drawn at once (after the fight, in one), and the rows beside it follow
 -- (a preset moves the sliders, a slider changes which preset it is).
-local STARCUT_ROWS = { "starcutPreset", "starcutStrength", "starcutGem", "starcutRim", "starcutCut", "starcutDiamond", "starcutZoom", "starcutOutline", "starcutEdge", "starcutQuality", "starcutMotionSpeed", "starcutWhen", "starcutIdleFade",
+local STARCUT_ROWS = { "starcutDesign", "starcutDesignReset", "starcutLegacy", "starcutPreset", "starcutStrength", "starcutGem", "starcutRim", "starcutCut", "starcutDiamond", "starcutZoom", "starcutOutline", "starcutEdge", "starcutQuality", "starcutMotionSpeed", "starcutWhen", "starcutIdleFade",
                        "starcutBars", "starcutButtons", "starcutWindows", "starcutTips",
                        "starcutPlayer", "starcutTarget", "starcutParty", "starcutRaid", "starcutPlates", "starcutWindowList",   -- (14.0: per frame, per window)
-                       "starcutCopyLook", "starcutShare", "starcutCheck", "starcutReset", "starcutHelp", "starcutLoginTip" }
+                       "starcutCopyLook", "starcutShare", "starcutPaste", "starcutCheck", "starcutReset", "starcutHelp", "starcutLoginTip" }
 local function StarcutRows()
     local page = ns.featuresPage
     for _, name in ipairs(STARCUT_ROWS) do
@@ -47,6 +47,7 @@ local function StarcutRows()
     local row = page and page.rows and page.rows.starcutFramesOnly
     if row and row.switch then row.switch:SetChecked(ns.db.starcutFramesOnly) end
 end
+ns.SyncStarcutRows = StarcutRows
 local function Starcut() if ns.ApplyStarcut then pcall(ns.ApplyStarcut, ns) end; StarcutRows() end
 local function StarcutSlider(key, label, desc)
     local r = ns.STARCUT_RANGE and ns.STARCUT_RANGE[key] or { 0, 100, 1 }
@@ -274,6 +275,14 @@ ns.settingRows = {
     sharedBar  = { kind = "media", label = "Bar texture", media = "statusbar", desc = "A bar texture another add-on brings (LibSharedMedia). Click to step through them, right-click to step back." },
     infoPieces = { kind = "button", label = "Info bar pieces", run = function(self) ns:ToggleInfoBarPieces(self) end, desc = "Choose what the info bar shows, and in what order." },
     -- Starcut (14.0)
+    starcutDesign = { kind="cycle", label="Starcut design", choices=ns.STARCUT_DESIGN_ORDER,
+                      names={ LEGACY="Starcut Legacy", MINIMAL="Starcut Minimal", ROYAL="Starcut Royal", CELESTIAL="Starcut Celestial", OBSIDIAN="Starcut Obsidian", FROST="Starcut Frost", COMPETITIVE="Starcut Competitive" },
+                      get=ns.StarcutDesignNow, set=function(v) ns:SelectStarcutDesign(v) end, apply=StarcutRows,
+                      desc="Choose a design outside combat. Each design remembers its size, intensity and detail settings." },
+    starcutDesignReset = { kind="button", label="Reset selected design", run=function() ns:ResetStarcutDesign(); StarcutRows() end,
+                          desc="Restore the selected design's appearance defaults." },
+    starcutLegacy = { kind="button", label="Restore original Starcut", run=function() ns:SelectStarcutDesign("LEGACY", {}); StarcutRows() end,
+                      desc="Return to Legacy without discarding your saved design settings." },
     starcutPreset = { kind = "cycle", label = "Starcut preset", choices = { "SUBTLE", "NORMAL", "ORNATE" },
                       names = { SUBTLE = "Subtle", NORMAL = "Classic", ORNATE = "Ornate", CUSTOM = "Your own" },
                       get = function() return ns.StarcutPresetNow() end, set = function(v) ns:StarcutPreset(v) end, apply = StarcutRows,
@@ -312,6 +321,7 @@ ns.settingRows = {
                       desc = "The text size, the power bar's height and where the name and health text sit on your own frame (set in the frame designer) are given to the target, focus, pet and the other frames. Sizes and portrait sides stay." },
     starcutShare  = { kind = "button", label = "Copy my Starcut settings", run = function() ns:StarcutCommand("copy") end,
                       desc = "Everything on this page in one line of text, to keep or give to someone. They type /fgui starcut paste and the line. Profile codes and packs carry these settings too." },
+    starcutPaste = { kind = "button", label = "Import", run = function() ns:StarcutCommand("paste") end },
     starcutCheck  = { kind = "button", label = "Check Starcut", run = function() ns:StarcutCommand("check") end,
                       desc = "Says in chat whether all of Starcut's pictures are there, and how long drawing every Starcut piece takes on your computer. Also /fgui starcut check." },
     starcutReset  = { kind = "button", label = "Reset Starcut to the theme's look", run = function() ns:StarcutReset(); StarcutRows() end,
@@ -477,8 +487,9 @@ ns.settingsCategories = {
     { id = "frames", title = "Frames and bars", desc = "Unit frames, raid frames, action bars and nameplates.", samples = true, sections = {
         { title = "Your frames", simple = true, rows = { "frameLayout", "ufW", "ufH", "smoothBars", "hitFlash", "idleFade", "castStyle" },
           blocks = { { host = "look", from = "Frame style" }, { bars = "frames" }, { list = "auraHide" }, { list = "auraBlock" } } },
+        { title = "Starcut Studio", blocks = { { extra = "starcutStudio" } } },
         { title = "Starcut", rows = STARCUT_ROWS, blocks = { { extra = "starcutPreview" } },
-          first = { "starcutFramesOnly", "starcutPreset", "starcutMotion", "starcutQuality", "starcutWhen" }, fold = true,
+          first = { "starcutDesign", "starcutDesignReset", "starcutLegacy", "starcutFramesOnly", "starcutPreset", "starcutMotion", "starcutQuality", "starcutWhen" }, fold = true,
           rest = { "starcutStrength", "starcutGem", "starcutRim", "starcutCut", "starcutDiamond", "starcutZoom", "starcutOutline", "starcutEdge", "starcutIdleFade",
                    "starcutPlayer", "starcutTarget", "starcutParty", "starcutRaid", "starcutPlates", "starcutWindowList" } },     -- (14.0: the rest under More...)
         { title = "Party, boss and arena", rows = { "partyW", "partyH", "groupLowSoundPick" } },     -- (15.5: groupLowSoundPick)
@@ -488,7 +499,7 @@ ns.settingsCategories = {
         { title = "Nameplates", blocks = { { bars = "Nameplates" } } },
     } },
     { id = "combat", title = "Combat", desc = "Cooldowns, alerts, timers, meters and threat.", sections = {
-        { title = "Cooldowns", simple = true, blocks = { { host = "combat", from = "Cooldown tracker" } } },
+        { title = "Cooldowns", simple = true, blocks = { { host = "combat", from = "Tracked abilities" } } },
         { title = "Alerts and warnings", rows = { "executePct", "combatFocus", "imbueCombatOnly" },
           blocks = { { list = "remindBuffs" }, { host = "combat", from = "Custom alerts", to = "Buff alerts" } } },
         { title = "Timers" },
@@ -558,7 +569,7 @@ local PLACE = {
     ["Frames and bars › Numbers on frames"] = { "powerText", "healthNumbers", "powerNumbers", "xpNumbers", "plateHealth" },
     ["Frames and bars › Action bars"] = { "actionBars", "barEngine", "cooldownText", "barHotkeys", "barMacroNames", "barButtonStates", "barReadyFlash", "barTextPlates", "mountButtons", "totemBar", "travelBar", "quickKeys", "homeKey" },
     ["Frames and bars › Nameplates"] = { "nameplates", "plateMarks", "plateQuest", "plateExtras", "plateCastImportant" },
-    ["Combat › Cooldowns"] = { "cooldowns", "cdTimeline", "cooldownPulse", "roleHUD", "rotationHelper", "cdGrouped" },     -- (15.0: rotationHelper)
+    ["Combat › Cooldowns"] = { "cdTimeline", "cooldownPulse", "roleHUD", "rotationHelper" },     -- (15.0: rotationHelper)
     ["Combat › Alerts and warnings"] = { "buffAlerts", "buffMissing", "customAlerts", "speakAlerts", "combatAlert", "aggroWarn", "focusCastAlert", "executeLine", "executeClass", "locAlert", "imbueReminder", "totems", "pullCheck", "aggroByRole", "procAlerts", "procAlertSound", "powerTicks", "comboPlanner", "rangeDot", "castWatch", "leaveTownCheck" },
     ["Combat › Timers"] = { "swingTimer", "combatTimer", "bossTimer", "pullTimerBar" },
     ["Combat › Damage and threat"] = { "damageMeter", "meterDock", "meterAuto", "threatMeter", "threatCompact", "deathRecap", "fightLog", "interruptLine", "fightDetails" },
@@ -576,7 +587,7 @@ local PLACE = {
     ["Bags and items › Mail"] = { "mailTools", "mailAlts", "mailButton", "mailRulesOn", "mailCloth", "mailLeather", "mailOre", "mailHerbs", "mailCooking", "mailElemental", "mailEnchanting", "mailGems", "mailPotions", "mailHistory" },
     ["Bags and items › Auction and trade"] = { "auctionMemory", "auctionScan", "sellHints", "otherAddonPrices", "goldPriceChart", "goldScanRemind", "auctionHelper", "goldUndercutVisit", "chatLinkPrice", "tradeLog" },     -- (15.5: goldUndercutVisit, chatLinkPrice)
     ["Bags and items › Professions"] = { "craftBar", "profCooldowns", "skillUps" },
-    ["Bags and items › Gold and farming"] = { "farming", "goldAuctionPanel", "goldLedger", "goldActivity", "goldBuybackWarn", "goldLogoutLine" },
+    ["Bags and items › Gold and farming"] = { "farming", "goldLedger", "goldActivity", "goldBuybackWarn", "goldLogoutLine" },
     ["Quests and map › Quests"] = { "questTracker", "questRewards", "trackerZones", "trackerCompact", "questLog", "quests", "autoQuest", "gossipOne", "shareRoute", "followLeaderRoute" },
     ["Quests and map › Minimap"] = { "minimap", "minimapRound", "minimapDiamond", "starcutMinimap", "minimapSky", "minimapGemsRow", "buttonBag", "launcher", "minimapPlanner", "minimapGold", "mapTracking", "mapPing", "minimapZoneLevels", "rareAlert", "rareMemory" },
     ["Quests and map › Info bar"] = { "infobar", "infobarExtras", "infobarPlugins", "clock12", "clockServer" },
@@ -675,4 +686,34 @@ function ns:SeeSection(sec)
 end
 
 -- Home: the quick switches, a card each.
-ns.homeQuick = { "bagWindow", "damageMeter", "autoSell", "autoRepair", "questTracker", "plateQuest" }
+ns.homeQuick = { "unitFrames", "actionBars", "raidFrames", "minimap", "bagWindow", "chatSkin", "damageMeter", "threatMeter" }
+
+
+-- Presentation-only navigation. Original section IDs and original category ownership
+-- remain intact for commands, bookmarks, search, reset and the advanced settings view.
+local focused = {
+    { id="home", title="Home", home=true },
+    { id="focus:appearance", title="Appearance", icon="caticons\\look.tga", ids={"look:Themes", "look:Accent and lettering", "look:Game windows", "look:Sounds and notifications"} },
+    { id="focus:starcut", title="Starcut Studio", icon="caticons\\frames.tga", ids={"frames:Starcut Studio", "frames:Starcut"} },
+    { id="focus:hud", title="HUD", icon="caticons\\frames.tga", ids={"frames:Your frames", "frames:Action bars", "frames:Numbers on frames", "quests:Info bar", "items:Bags and bank", "items:Bag sections", "combat:Cooldowns"} },
+    { id="focus:group", title="Groups and raids", icon="caticons\\groups.tga", ids={"frames:Party, boss and arena", "frames:Raid frames", "combat:Damage and threat"} },
+    { id="focus:world", title="World", icon="caticons\\quests.tga", ids={"quests:Minimap", "frames:Nameplates", "items:Item tooltips", "chat:Chat", "chat:Chat bubbles", "chat:Player tooltips", "quests:Quests", "quests:World map and travel"} },
+    { id="focus:layout", title="Layout and profiles", icon="caticons\\layout.tga", ids={"layout:Moving and scale", "layout:Profiles"} },
+    { id="focus:access", title="Accessibility", icon="caticons\\access.tga", ids={"access:Seeing", "access:Hearing", "access:Flashing and motion", "access:Focus and calm", "access:Reading aloud", "access:Hands and keys", "access:Share"} },
+    { id="focus:system", title="System", icon="caticons\\tools.tga", ids={"access:Help and problems", "auto:Game settings"} },
+}
+local focusedByID, focusedBySection = {}, {}
+for _, group in ipairs(focused) do
+    focusedByID[group.id] = group
+    group.sections = {}
+    for _, id in ipairs(group.ids or {}) do
+        local section = ns:SettingsSection(id)
+        if section then
+            group.sections[#group.sections+1] = section
+            focusedBySection[id] = group
+        end
+    end
+end
+function ns:ReforgedNavigation() return focused end
+function ns:ReforgedNavGroup(id) return focusedByID[id] end
+function ns:ReforgedSectionGroup(section) return section and focusedBySection[section.id] end

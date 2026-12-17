@@ -14,21 +14,21 @@ local floor, max, min = math.floor, math.max, math.min
 -- The chosen size: 2 to 5, or nil (as you are).
 function ns.PlannerPlannedSize()
     local n = tonumber(ns.db and ns.db.plannerGroupSize)
-    if not n or n < 2 then return nil end
+    if not n or n ~= n or math.abs(n) == math.huge or n < 2 then return nil end
     return min(5, floor(n))
 end
 -- What a member gets of a kill's experience in a group of n (the game's group bonus: 3 +16.6%, 4 +30%, 5 +40%).
 ns.PLANNER_GROUP_XP_BONUS = { [1] = 1, [2] = 1, [3] = 1.166, [4] = 1.3, [5] = 1.4 }
 function ns.PlannerKillShare(n)
     n = tonumber(n) or 1
-    if n <= 1 then return 1 end
+    if n ~= n or math.abs(n) == math.huge or n <= 1 then return 1 end
     n = min(5, floor(n))
     return ns.PLANNER_GROUP_XP_BONUS[n] / n
 end
 -- The time kills and drops take with n players (each one more helps a little less): 1, 0.65, 0.5, 0.42, 0.37.
 function ns.PlannerGroupPace(n)
     n = tonumber(n) or 1
-    if n <= 1 then return 1 end
+    if n ~= n or math.abs(n) == math.huge or n <= 1 then return 1 end
     n = min(5, floor(n))
     return 1 / (1 + (n - 1) * 0.6) + (n - 1) * 0.02
 end
@@ -68,7 +68,7 @@ end
 -- Set the size (0 or nil: as you are) and plan again. Returns the size kept.
 function ns.PlannerSetGroupSize(n)
     n = tonumber(n) or 0
-    if n < 2 then n = 0 else n = min(5, floor(n)) end
+    if n ~= n or math.abs(n) == math.huge or n < 2 then n = 0 else n = min(5, floor(n)) end
     ns.db.plannerGroupSize = n
     if ns.PlannerReplan then pcall(ns.PlannerReplan, ns, "groupSize") end
     return n
@@ -85,3 +85,5 @@ ns.GuideRegisterCommand("groupsize", function(rest)
     ns:Print("Planning for: %s.", ns.PlannerGroupSizeLabel())
     return true
 end)
+
+ns.FolderFileDone("planner", "PlannerGroupSize155.lua")

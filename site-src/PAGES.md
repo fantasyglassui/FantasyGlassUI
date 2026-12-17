@@ -117,7 +117,7 @@ empty cue list (`"cues": []`), and while it is empty no caption file and no `<tr
 - Studio layouts (14.0, `pages/marketplace/`): reviewed codes for the add-on's Studio, a dashboard layout (`FGN1;L;...`)
   or an animation (`FGN1;A;...`), pasted in the game in `/fgui nexus` (the Community marketplace window, which prints this
   page's address). Its own page, linked both ways with the theme gallery. Every entry in `catalog.json` is checked by
-  `catalog.py` (`read_catalog`, `valid_code`: the same limits as `FantasyGlassUI/NexusExchange.lua`; never loosen
+  `catalog.py` (`read_catalog`, `valid_code`: the same limits as `FantasyGlassUI_Workbench/NexusExchange.lua`; never loosen
   them, `tests/test_site_marketplace.py`) and a bad one stops the build; the checked list is also served as
   `/marketplace/catalog.json`. An entry's title and description are shown translated when `site_tr.py` has them
   (Studio layouts block), otherwise in the author's English, marked `lang="en"`. No uploads: entries are added by hand.

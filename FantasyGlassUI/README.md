@@ -4,29 +4,25 @@ by DustyMouse
 
 A complete interface replacement for **WoW Forever** (interface 16001): unit frames, raid frames, cast
 bars, action bars, bags and bank, quest tracker and quest log, minimap, buffs, nameplates, chat and
-the game's own windows, in one look that you choose from 186 glass, fantasy and celestial themes.
+the game's own windows, in one look that you choose from 15 curated Signature designs and 190 legacy themes.
 
-Version 15.5.1
+Version 15.6.0 — Refinement DEV05 development test
 
 ## Install
 
-1. The zip holds **five folders**: `FantasyGlassUI`, `FantasyGlassUI_Options`,
-   `FantasyGlassUI_Locales`, `FantasyGlassUI_Planner` and `FantasyGlassUI_Gold`. Put all five in
-   `World of Warcraft/_forever_/Interface/AddOns/`, side by side (each folder's `.toc` file must be
-   directly inside it, not one level deeper). The CurseForge app does this for you.
-   The second folder is the options window, the setup and the self-check. The game loads it only
-   the first time you open one of them, so it costs no memory until then. The third holds the
-   translations, and loads only when the add-on is shown in a language other than English. The
-   fourth is the route planner, which loads the first time you use it, and the fifth the ways to make
-   gold, which load the first time you use them or open the auction house. In the game's add-on list they appear as "Fantasy Glass UI - options", "- translations",
-   "- planner" and "- gold": leave them all enabled.
+1. Install the three Core folders: `FantasyGlassUI`, `FantasyGlassUI_Options` and
+   `FantasyGlassUI_Locales` side by side in `World of Warcraft/_forever_/Interface/AddOns/`.
+   Each folder must have its own .toc directly inside it. The options and translations load as needed.
+   Back up old addon folders and SavedVariables first; do not mix addon build versions.
+   /fgui selftest live checks folder build metadata; /fgui acceptance tracks this candidate.
+   The optional Planner, Gold, Analytics and Workbench folders are separate. Install only the packs
+   you want. Analytics records fight and gold activity history from login and provides historical reports and CSV export; enable it before logging in. The damage and
+   threat meters do not require any optional pack.
 2. Start the game, or type `/reload` if you are already logged in.
-3. On first login a setup opens, in four steps: how much of the interface to take over (the whole
-   interface, only restyle the game's own frames, or everything), how you play (your role and what
-   you enjoy: questing, groups, PvP, collecting, being social), your look (theme family, theme,
-   accent and text size), and a summary with a layout to start from. Choices apply as you click
-   where they can; if any need the interface to reload, the last button does that once. Everything
-   can be changed later in `/fgui`.
+3. First login opens the quick setup: how much UI to replace, your role and your look.
+   Use Show me more for the full setup if wanted. Start with focused settings in `/fgui`;
+   All options reveals advanced controls. Click a Home card to open its settings (its switch remains independent).
+   Search accepts exact names or several words in either order. Settings pages and tool editors are constructed on demand. `/fgui quicksetup` reopens the short setup.
 
 Fantasy Glass UI replaces the bags, unit frames and buff bars. Turn off other add-ons that do the same
 (for example Baganator or another UI suite), or untick the matching feature in `/fgui`, so you don't

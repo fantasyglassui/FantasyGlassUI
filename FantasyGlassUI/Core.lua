@@ -1,6 +1,7 @@
 local ADDON, ns = ...
 _G.FantasyGlassUI = ns
-ns.version = "15.5.1"
+ns.version = "15.6.0"
+ns.reforgedBuild = "Refinement DEV05"
 ns.author = "DustyMouse"
 
 ns.modules = {}
@@ -26,22 +27,13 @@ local OPTIONS = "FantasyGlassUI_Options"
 ns.optionsAddon = OPTIONS
 function ns:LoadOptions()
     if ns.optionsLoaded then return true end
-    local load = C_AddOns.LoadAddOn
-    local reason = "this game client cannot load an add-on on request"
-    if type(load) == "function" then
-        local ok, loaded, why = pcall(load, OPTIONS)
-        if ok and not loaded and why == "DISABLED" then      -- switched off in the add-on list: switch it on and try again
-            local enable = C_AddOns.EnableAddOn
-            if type(enable) == "function" then
-                pcall(enable, OPTIONS)
-                ok, loaded, why = pcall(load, OPTIONS)
-            end
-        end
-        reason = ok and (type(why) == "string" and why or "it did not finish loading") or tostring(loaded)
-    end
-    if ns.optionsLoaded then return true end
-    if not ns.optionsWarned or GetTime() - ns.optionsWarned > 10 then
-        ns.optionsWarned = GetTime()
+    local loaded, reason = ns:TryLoadAddon(OPTIONS)
+    if loaded and ns.optionsLoaded then return true end
+    if reason == 'BUSY' then return false end
+    reason = reason or 'INCOMPLETE'
+    local now = ns:AddonLoadClock()
+    if not ns.optionsWarned or now < ns.optionsWarned or now - ns.optionsWarned >= 10 then
+        ns.optionsWarned = now
         ns:PrintRaw("|cffff4444The options could not be opened|r (" .. reason .. "). They are in a second folder, "
             .. OPTIONS .. ", which must sit beside FantasyGlassUI in Interface/AddOns and be enabled. Installing the add-on again puts it back.")
     end
@@ -75,25 +67,25 @@ ns.defaults = {
     autoSell         = true,
     autoRepair       = true,
     vendorSummary    = true,        -- one line in chat after each vendor visit (11.10)
-    loginBriefing    = true,        -- what is waiting, a few seconds after you log in (11.11)
+    loginBriefing    = false,        -- what is waiting, a few seconds after you log in (11.11)
     briefMailExpiry  = false,       -- (15.5) the login briefing names mail about to leave on any character (Belongings155.lua)
     skillUps         = true,        -- "Skill-ups" on the profession window (11.11)
-    weeklyRecap      = true,        -- each character's week, noted as you play (11.11)
+    weeklyRecap      = false,        -- each character's week, noted as you play (11.11)
     lootBossTip      = true,        -- a boss's tooltip lists what it drops for you (11.15)
     lootBook         = true,        -- what bosses drop, noted as you kill them; /fgui drops (11.13)
-    lifetimeStats    = true,        -- /fgui stats: totals for this character and all of them (11.16)
-    milestones       = true,        -- a short notice when a milestone is reached: 1,000 kills, a first boss (11.17)
-    gearCheck        = true,        -- /fgui gear: everyone in your group with their item level (11.16)
+    lifetimeStats    = false,        -- /fgui stats: totals for this character and all of them (11.16)
+    milestones       = false,        -- a short notice when a milestone is reached: 1,000 kills, a first boss (11.17)
+    gearCheck        = false,        -- /fgui gear: everyone in your group with their item level (11.16)
     groupLoot        = true,        -- in a group: whose upgrade a boss drop is, among players with the add-on (11.14)
-    runLog           = true,        -- dungeon and raid runs: times, kills, wipes, deaths, loot; /fgui runs (11.14)
-    runSummary15     = true,        -- (15.0) one line after each run: time, bosses, deaths, gold and loot
+    runLog           = false,        -- dungeon and raid runs: times, kills, wipes, deaths, loot; /fgui runs (11.14)
+    runSummary15     = false,        -- (15.0) one line after each run: time, bosses, deaths, gold and loot
     roleWarn15       = true,        -- (15.0) a heads-up when a five-player group has no tank or no healer
     runSplits155     = false,       -- (15.5) after each boss kill, the time into the run against your best run there
     entranceCheck155 = false,       -- (15.5) going into a dungeon or raid: one line when something is short, and wished loot there
     raidSizeLayouts15 = false,      -- (15.0) with a layout per group size: raids of 10, 20 and 40 each keep their own
-    farming          = true,        -- farming sessions: /fgui farm, gold and item value an hour (11.13)
-    goldAuctionPanel = true,        -- gold ideas beside the auction house (the gold folder loads when it opens: Folders.lua)
-    goldLedger       = true,        -- (14.5) where your gold went: a ledger by day and kind; /fgui ledger (EconomyLedger.lua)
+    farming          = false,        -- farming sessions: /fgui farm, gold and item value an hour (11.13)
+    goldAuctionPanel = false,       -- retired legacy preference; sidebar no longer loads
+    goldLedger       = false,        -- (14.5) where your gold went: a ledger by day and kind; /fgui ledger (EconomyLedger.lua)
     threatMeter      = true,        -- who has how much threat on your target, in a group (11.13)
     accent           = "AZURE",
     theme            = "SMOKE",
@@ -110,15 +102,15 @@ ns.defaults = {
     upgradePrompt    = true,        -- loot an upgrade: a notice with a button to put it on (11.17)
     loginLine        = true,        -- the "loaded" line in chat at login
     dailyTip         = true,        -- (15.0) one tip a day in chat after the login line, with a link to switch it off (SettingsHelp15.lua)
-    bossNotes        = true,        -- a note for each boss, opened on target or pull (Raid.lua)
+    bossNotes        = false,        -- a note for each boss, opened on target or pull (Raid.lua)
     mobNoteNear155   = false,       -- (15.5) a monster note is said when its nameplate comes into view inside
-    bossGuide        = true,        -- under the note: the boss's abilities from the dungeon journal (11.17)
+    bossGuide        = false,        -- under the note: the boss's abilities from the dungeon journal (11.17)
     deathRecap       = true,        -- what hit you before you died (Raid.lua)
     homeKey          = true,        -- one key for the best way home (QuickKeys.lua)
-    auctionHelper    = true,        -- auction house: lowest -1c and worth selling (Auction.lua)
+    auctionHelper    = false,        -- auction house: lowest -1c and worth selling (Auction.lua)
     launcher         = true,        -- a minimap button that opens the options
-    minimapPlanner   = true,        -- a minimap button that opens the route planner (13.0, MinimapExtras.lua)
-    minimapGold      = true,        -- a minimap button that opens ways to make gold (13.0)
+    minimapPlanner   = false,        -- a minimap button that opens the route planner (13.0, MinimapExtras.lua)
+    minimapGold      = false,        -- a minimap button that opens ways to make gold (13.0)
     versionNotice    = true,        -- say once when someone in your guild or group has a newer version
     autoInvite       = false,       -- accept group invitations from friends and guildmates
     autoStand        = false,       -- stand up when an action fails because you are sitting
@@ -169,7 +161,7 @@ ns.defaults = {
     xpBar            = true,
     plateExtras      = true,
     chatExtras       = true,
-    raidTools        = true,
+    raidTools        = false,
     cooldownText     = true,
     fontStyle        = "GLASS",
     infobarBg        = 0,           -- info bar background strength, percent (0 = text only)
@@ -214,17 +206,16 @@ ns.defaults = {
     pullTimerBar     = true,        -- (14.5) a pull countdown also as a bar among the timers, in the theme
     plateHealthPlate = true,        -- (14.5) Starcut: the dark plate behind a nameplate's health text (its own switch)
     plateCastImportant = false,     -- (14.5) nameplate casts: only the spells the game counts as important
-    wipeReview       = true,        -- (14.5) a line after a wipe; /fgui wipe shows what went wrong
+    wipeReview       = false,        -- (14.5) a line after a wipe; /fgui wipe shows what went wrong
     procAlerts       = false,       -- (15.0) a proc the game lights also flashes its icon mid-screen
     procAlertSound   = true,        -- (15.0)   ...with a short sound
     powerTicks       = false,       -- (15.0) a spark to the next energy or mana tick, and the five-second rule
     comboPlanner     = false,       -- (15.0) rogues and druids: the combo bar lights when the finisher is worth it
     rangeDot         = false,       -- (15.0) green, yellow or red by your target for your main spell's range
     healAssign       = false,       -- (15.0) the tanks you heal marked on the raid frames (/fgui assign)
-    cdGrouped        = false,       -- (15.0) the cooldown tracker in groups: defensive, offensive, utility
     ufBossCompact    = false,       -- (15.0) slim boss frames, closer together, for fights with several bosses
     castLatency      = true,        -- (15.0) the end of your cast shaded by your latency: start the next one there
-    fightLog         = true,        -- (15.0) your damage, healing and interrupts in each of your last ten fights (/fgui fights)
+    fightLog         = false,        -- (15.0) your damage, healing and interrupts in each of your last ten fights (/fgui fights)
     interruptLine    = false,       -- (15.0)   ...and one line after a fight: interrupts landed and missed
     fightDetails     = false,       -- (15.5)   ...and what you pressed and forgot, power at full, cooldowns and healing received
     aggroByRole      = true,        -- (15.0) the aggro warning by role: healers and damage before a pull, tanks when one is lost
@@ -239,11 +230,11 @@ ns.defaults = {
     combatLogDungeons = false,      --   and in dungeons too
     bossShot         = false,       -- a screenshot on boss kills and achievements
     auraFilter       = true,        -- buffs you chose are left out of your buff row; your own debuffs are rimmed
-    questGuide       = true,        -- step-by-step quest guides (nothing shows until you follow one)
+    questGuide       = false,        -- step-by-step quest guides (nothing shows until you follow one)
     guideSound       = true,
     guideCompactCombat = true,      -- (14.5) in a fight the guide panel is one line, its step
     shareRoute       = false,       -- (15.0) as party leader, tell the party which guide step you are on (the owner's choice: off)
-    followLeaderRoute = true,       -- (15.0) show the party leader's shared step on the guide panel
+    followLeaderRoute = false,       -- (15.0) show the party leader's shared step on the guide panel
     plannerGroup     = "solo",      -- which quests the route planner may pick: solo, grouped or all
     plannerGroupSize = 0,           -- (15.5) plan for a group of 2 to 5 players (0: as you are)
     plannerLearnFlights = true,
@@ -329,21 +320,21 @@ ns.defaults = {
     minimapZoneLevels = true,       -- (14.5) a zone's level range under the minimap's zone name as you cross into it
     restockOn        = true,        -- buy what is on the restock list (nothing until you add to it)
     bagSetMark       = true,        -- gear set items say "Set" in the bags and are never sold
-    tradeLog         = true,        -- what changed hands, with whom
-    auctionMemory    = true,        -- the last auction price you saw, in tooltips
-    auctionScan      = true,        -- a Scan prices button on the auction house
-    sellHints        = true,        -- Sell now / Hold / Vendor it in tooltips and on the bag window
-    otherAddonPrices = true,        -- Auctionator's or TSM's price where we have none (shown, never kept)
-    goldPriceChart   = true,        -- (14.5) Shift on an item: its price day by day, with patches and holidays
-    goldScanRemind   = true,        -- (14.5) one line at the auction house when its prices are more than a day old
+    tradeLog         = false,        -- what changed hands, with whom
+    auctionMemory    = false,        -- the last auction price you saw, in tooltips
+    auctionScan      = false,        -- a Scan prices button on the auction house
+    sellHints        = false,        -- Sell now / Hold / Vendor it in tooltips and on the bag window
+    otherAddonPrices = false,        -- Auctionator's or TSM's price where we have none (shown, never kept)
+    goldPriceChart   = false,        -- (14.5) Shift on an item: its price day by day, with patches and holidays
+    goldScanRemind   = false,        -- (14.5) one line at the auction house when its prices are more than a day old
     goldUndercutVisit = false,      -- (15.5) at the auction house (and after a scan): which of your auctions were undercut since your last visit
     chatLinkPrice    = false,       -- (15.5) your auction price after each item linked in trade chat, on your screen only (GoldRecorders.lua)
-    goldBuybackWarn  = true,        -- (15.0) a line when something worth more than a vendor paid goes to the buyback (ProfTrade15.lua)
-    goldLogoutLine   = true,        -- (15.0) one line as you log out: today's gold earned and spent, from the ledger
+    goldBuybackWarn  = false,        -- (15.0) a line when something worth more than a vendor paid goes to the buyback (ProfTrade15.lua)
+    goldLogoutLine   = false,        -- (15.0) one line as you log out: today's gold earned and spent, from the ledger
     sellProtect      = true,        -- (14.5) selling junk keeps greys a quest asks for or that are worth keeping
     sellPlan         = true,        -- (14.5) a Sell plan button beside the vendor: what could go, looked over first
     bagSortBy        = "quality",   -- (14.5) the order inside each bag section: quality, worth (auction or vendor) or vendor (EconomyMarket.lua)
-    goldActivity     = true,        -- (14.5) gold an hour by activity: questing, farming, gathering, crafting, dungeons (EconomyActivity.lua)
+    goldActivity     = false,        -- (14.5) gold an hour by activity: questing, farming, gathering, crafting, dungeons (EconomyActivity.lua)
     repairForecast   = true,        -- (14.5) before a dungeon, what repairs will cost if a run would leave your gear low (EconomyActivity.lua)
     lootLog          = true,        -- /fgui loot
     chatKeywords     = true,        -- words you chose are picked out (nothing until you choose one)
@@ -378,6 +369,11 @@ ns.defaults = {
     speechNotes      = false,       -- (14.0) speech notes: rolls, loot wins, achievements, levels, mail and the guide's lines as small bubbles (SpeechNotes.lua)
     bubbleMarkers    = true,        -- (14.0) raid markers written as {skull} or {rt1} drawn as their icons
     bubbleFriends    = true,        -- (14.0) a small heart before a friend's name on its bubble, a crest before a guildmate's
+    signatureArtMode = "BALANCED", -- Applies only to Signature themes; manual Starcut settings remain intact.
+    starcutDesign = "LEGACY",
+    starcutDesignSlots = {},
+    starcutComponentDesigns = {}, -- Profile-local decorative overrides; absent entries follow the base design.
+    starcutDesignMotion = {}, -- Renaissance: additional per-design animation limits; global accessibility remains authoritative.
     starcutQuality   = "HIGH",      -- (14.0) Starcut's detail: "HIGH" (all of it), "MEDIUM" (no highlights in the diamonds, no Starcut animation) or "LOW" (lite: no glows or stars either)
     starcutWhen      = "ALWAYS",    -- (14.0) Starcut worn "ALWAYS", only in a fight ("COMBAT") or only out of one ("NOCOMBAT")
     starcutIdleFade  = false,       -- (14.0) Starcut's glows dim out of a fight
@@ -547,7 +543,7 @@ ns.defaults = {
     clock12          = false,       -- clocks read 3:05pm
     clockServer      = false,       -- clocks show the server's time
     rareAlert        = true,        -- say so when the game marks a rare creature or treasure nearby
-    profCooldowns    = true,
+    profCooldowns    = false,
     barEngine        = false,       -- our own action bars in place of the game's (BarEngine.lua)
     pixelPerfect     = false,       -- the interface at the screen's own pixel scale (Companion.lua)
     minimapRound     = false,       -- a round minimap
@@ -589,9 +585,9 @@ ns.defaults = {
     readyReport      = true,
     rareMemory       = true,
     questRewards     = true,
-    goalsPanel       = true,
+    goalsPanel       = false,
     petCare          = true,        -- (14.5) a hunter's pet below happy: one line with the food in your bags it can eat (Goals14Class.lua)
-    reagentWatch     = true,        -- (14.5) class reagents running low, and a merchant that sells one (Goals14Class.lua)
+    reagentWatch     = false,        -- (14.5) class reagents running low, and a merchant that sells one (Goals14Class.lua)
     leaveTownCheck   = false,       -- (15.5) as you leave town: ammo, pet food, soul shards or poisons running low
     combatTextFont   = false,
     loginSplash      = false,
@@ -673,7 +669,6 @@ ns.defaults = {
     specLayouts      = false,       -- keep a separate panel layout for each talent set
     groupLayouts     = false,       -- keep a separate panel layout for solo, party and raid
     screenLayouts    = false,       -- and for each screen size (a laptop and a desktop, say)
-    cooldowns        = true,
     buffAlerts       = true,
     totems           = true,
     imbueReminder    = true,
@@ -709,6 +704,105 @@ ns.defaults = {
     crashFreeCount   = false,       -- (14.5) Count error-free sessions (Help and problems): a local count, shown in /fgui support status
     memoryBudgetWarn = true,        -- (15.0) a line in chat, once a session, when a part of the add-on grows past its memory budget
 }
+
+-- Reforged: keep unrelated suites opt-in. Existing explicit profile choices survive
+-- FillDefaults. The focused preset is reversible and leaves visual settings alone.
+ns.reforgedScope = {
+    loginBriefing = true,
+    weeklyRecap = true,
+    lifetimeStats = true,
+    milestones = true,
+    gearCheck = true,
+    runLog = true,
+    runSummary15 = true,
+    farming = true,
+    goldLedger = true,
+    bossNotes = true,
+    bossGuide = true,
+    auctionHelper = true,
+    minimapPlanner = true,
+    minimapGold = true,
+    raidTools = true,
+    wipeReview = true,
+    fightLog = true,
+    questGuide = true,
+    followLeaderRoute = true,
+    tradeLog = true,
+    auctionMemory = true,
+    auctionScan = true,
+    sellHints = true,
+    otherAddonPrices = true,
+    goldPriceChart = true,
+    goldScanRemind = true,
+    goldBuybackWarn = true,
+    goldLogoutLine = true,
+    goldActivity = true,
+    profCooldowns = true,
+    goalsPanel = true,
+    reagentWatch = true,
+}
+-- Optional pack is independently installed and loads before PLAYER_LOGIN.
+ns.reforgedAnalyticsKeys = {
+    fightLog = true,
+    fightDetails = true,
+    goldActivity = true,
+    goldLedger = true,
+    farming = true,
+    lifetimeStats = true,
+    wipeReview = true,
+    weeklyRecap = true,
+    loginBriefing = true,
+    milestones = true,
+}
+function ns:ReforgedFeatureAvailable(key)
+    return not self.reforgedAnalyticsKeys[key] or self.reforgedAnalyticsReady == true
+end
+function ns:OptionalAnalyticsCall(method, ...)
+    if self.reforgedAnalyticsReady and type(self[method]) == "function" then
+        return self[method](self, ...)
+    end
+    self:Print("This tool requires the optional Fantasy Glass UI - analytics addon.")
+    return false
+end
+function ns:ReforgedFocusProfile(restore)
+    local profile = self.db
+    if type(profile) ~= "table" then return nil, "profile unavailable" end
+    if not self.CanColdLoadAddon or not self:CanColdLoadAddon() then return nil, "combat" end
+    local backup = profile.reforgedScopeBefore
+    if restore then
+        if type(backup) ~= "table" then return 0 end
+    elseif backup ~= nil then
+        return 0  -- preserve the original snapshot until explicitly restored
+    else
+        backup = {}
+        for key in pairs(self.reforgedScope) do
+            if type(profile[key]) == "boolean" then backup[key] = profile[key] end
+        end
+        profile.reforgedScopeBefore = backup
+    end
+    local changed = 0
+    for key in pairs(self.reforgedScope) do
+        local value = false
+        if restore then value = backup[key] end
+        if type(value) == "boolean" and profile[key] ~= value then
+            profile[key] = value
+            changed = changed + 1
+        end
+    end
+    if restore then
+        -- DEV01 snapshots included the meters. Recover only formerly enabled meters;
+        -- never switch off a core meter as part of restoring optional tools.
+        for _, key in ipairs({"damageMeter", "threatMeter"}) do
+            if backup[key] == true and profile[key] == false then
+                profile[key] = true
+                changed = changed + 1
+            end
+        end
+        profile.reforgedScopeBefore = nil
+    end
+    return changed
+end
+
 
 -- Roles -----------------------------------------------------------------------
 ns.roles = {
@@ -2496,7 +2590,11 @@ function ns:Print(msg, ...)
     if type(msg) == "string" and ns.Tr then msg = ns:Tr(msg) end
     if select("#", ...) > 0 then
         local ok, text = pcall(format, msg, ...)
-        if ok then msg = text end
+        if ok then msg = text
+        elseif type(key) == "string" and key ~= msg then
+            local fallback, english = pcall(format, key, ...)
+            if fallback then msg = english end
+        end
     end
     if ns.SpeechNotePrint and ns.SpeechNotePrint(key, msg) then return end   -- (14.0) a planner reminder as a speech note
     ns:PrintRaw(msg)
@@ -2519,7 +2617,7 @@ function ns:FillDefaults(profile)
     end
     for _, stale in ipairs({ "fadeMicro", "ownFont", "modernFont", "hideGryphons", "squareMinimap", "hudPos", "bagGrid",
                              "classColorHealth", "darkFrames", "castBar", "buffs", "bags",
-                             "themeHideLookalikes" }) do      -- (14.0: the look-alikes were retired, see ns.RETIRED_THEMES)
+                             "themeHideLookalikes", "cooldowns", "cdGrouped" }) do      -- (14.0: the look-alikes were retired, see ns.RETIRED_THEMES)
         profile[stale] = nil
     end
     if type(profile.classColors) ~= "table" then profile.classColors = {} end
@@ -2546,6 +2644,9 @@ function ns:FillDefaults(profile)
     end
     if type(profile.pos) ~= "table" then profile.pos = {} end
     if type(profile.scale) ~= "table" then profile.scale = {} end
+    -- Retired standalone cooldown row; keep cooldownSpells for pulse and timeline.
+    profile.pos.cooldowns, profile.scale.cooldowns = nil, nil
+    if type(profile.panelShow) == "table" then profile.panelShow.cooldowns = nil end
     return profile
 end
 
@@ -2619,11 +2720,12 @@ function ns:InitDB()
     local name = root.chars[key]
     if type(name) ~= "string" or type(root.profiles[name]) ~= "table" then
         local own = (name == nil) and ns.NewCharacterProfile and ns:NewCharacterProfile(root, key)     -- a new character: a copy of your main's (AltSetup.lua)
-        name = own or "Default"
+        name = type(own) == "string" and type(root.profiles[own]) == "table" and own or "Default"
         root.chars[key] = name
     end
     if ns.NoteCharacter then ns:NoteCharacter(root, key) end
     if ns.TakeBackups then pcall(ns.TakeBackups, ns, root) end       -- (Safety.lua: before anything of this session changes them)
+    if ns.nexusStorage then ns.nexusStorage.invalidateOwner() end
     ns.root, ns.profile = root, name
     local profile = root.profiles[name]
     -- FillDefaults resolves retired theme keys via CelestialFor. Record the original
@@ -2740,7 +2842,7 @@ end
 
 -- What's new: shown once after an update (never on a first install, where the setup opens instead).
 ns.whatsNew = {
-    { "15.5.1", { "Buffs and debuffs: no more \"tainted\" error when Edit Mode updates; on WoW Forever they now move with the game's Edit Mode (Esc > Edit Mode).", "Action bars: no more cooldown error during fights; the cooldown numbers switch writes the game's setting only when it is off." } },
+    { "15.6.0", { "Settings search ranks exact names first, supports multiple words, and Home cards open their settings.", "Larger settings text gets more space.", "Theme previews respect bag slot artwork and manual designs.", "The quest tracker stops its update callback when idle, and the nameplate selector skips empty scenes.", "Compact and regular meter text scales with the accessibility setting.", "Party and raid size changes wait until combat ends; narrow raid cells fit aura icons.", "Nameplate casts and aura timers have additional readability fixes.", "Both combat meters stay in Core; the optional packs remain separate." } },
     { "15.5.0", { "Extras: /fgui extras lists every 15.0 and 15.5 extra by goal, /fgui extras pick lets you choose, and /fgui status shows what's on.", "Route: rebuild it after a death or a hearth, choose safer or faster, plan for the time you have, and /fgui guide left shows every quest left in the zone.", "Dungeons and raids: a readiness check, splits against your best run, a run card, and a raid roster with buff coverage and soft-reserve lists.", "Gold and characters: every profession on every character in /fgui profdash, a board for every alt, mail history and a shared shopping list.", "Fights: what you pressed and forgot after each fight, a cooldown timeline, party pet frames and casts worth interrupting.", "Look: a theme gallery in the game, themes by time of day or zone, and Starcut on the spellbook and talents.", "Help: guide steps said aloud, a glossary, a tutorial, a \"?\" on every window, and simple mode." } },
     { "15.0.0", { "Route and dungeons: plan from your own level and quest log, dungeons fitted into your route, grind spots, zone progress, hearthstone tips and route checkpoints.", "Gold and professions: /fgui profplan finds the cheapest way to a skill level with a shopping list, plus recipes, node timers, market alerts and posting presets.", "Bags and characters: /fgui bagspace frees the slots you need, /fgui find searches every character, and each alt gets a task list.", "Fights and groups: a rotation helper (off as it comes), proc alerts, a swing timer, boss frames, battleground timers, and following your party leader's route.", "Look: a theme maker inside the game (/fgui thememaker), four seasonal themes, layouts by role, cast bar and action bar styles, and new minimap shapes.", "Access and help: screen reader mode, text up to 200%, dyslexia spacing, a first-week coach for new players, /fgui quicksetup and a tour of the main windows.", "Reliability: /fgui selftest live and /fgui acceptance check the add-on in the real game, and Report a Problem includes them." } },
     { "14.6.0", { "Guide and route: professions, rested experience, danger and warnings on the route, pace per zone, reputation goals, guides anyone can write, and /fgui ask where is the nearest trainer.", "Gold: a ledger of where your gold went, a posting helper, the crafting queue with the cheapest place for each material, undercut warnings, repair forecasts and what your other characters could sell.", "Bags, mail and vendors: bags by worth, new-item glow, bag fill bars, bind marks, junk review, mail preview and vendor search.", "Goals and collections: the collector's planner, the gear plan, pet care, reagent watch, goal templates and dates, plus gold and streak records.", "Fights and groups: a ready check summary, pull check and pull bar, wipe review, colour-blind debuff letters, a compact threat meter for tanks and a healer raid layout.", "Safety: errors in plain words (/fgui errors), a feature stops itself after three errors (/fgui revive), and boss fights no longer trip chat and tooltip errors.", "Look and access: larger text to 175%, settings read aloud, a Minimal look, windows that snap together, white cast bar words on a pale fill, and a level plate that no longer shows when its badge is off.", "Improved timer reliability, plugin cleanup, and interface safety. Your existing settings and themes are preserved." } },
@@ -3184,7 +3286,7 @@ local CONFLICTS = {
 }
 function ns:ConflictFor(key)
     if ns.db and ns.db.stepAside == false then return nil end
-    local isLoaded = C_AddOns.IsAddOnLoaded
+    local isLoaded = C_AddOns and C_AddOns.IsAddOnLoaded
     if not isLoaded then return nil end
     for _, c in ipairs(CONFLICTS) do
         for _, k in ipairs(c[2]) do
@@ -3370,11 +3472,19 @@ BINDING_NAME_FANTASYGLASSUI_THEMENEXT = "Next favorite theme"
 BINDING_NAME_FANTASYGLASSUI_THEMEPREV = "Previous favorite theme"
 BINDING_NAME_FANTASYGLASSUI_NAVNEXT = "Window keys: next choice"      -- (15.0, idea 147)
 BINDING_NAME_FANTASYGLASSUI_NAVPRESS = "Window keys: press the choice"
+BINDING_NAME_FANTASYGLASSUI_NEXUS = "Nexus: control center"
+BINDING_NAME_FANTASYGLASSUI_NEXUSINBOX = "Nexus: priority inbox"
+BINDING_NAME_FANTASYGLASSUI_NEXUSOVERVIEW = "Nexus: overview"
 for i = 1, 5 do ns.GameGlobal("BINDING_NAME_FANTASYGLASSUI_GEARSET" .. i, format("Gear set %d (A to Z)", i), "bindings") end
 for i = 1, 4 do ns.GameGlobal("BINDING_NAME_CLICK FantasyGlassUIConsumable" .. i .. ":LeftButton", format("Consumables bar: button %d", i), "bindings") end
 -- Binding labels are translated by Skin.lua, retaining the original English names.
 function FantasyGlassUI_Binding(which, keystate)
     if not ns.db then return end
+    if which == "NEXUS" or which == "NEXUSINBOX" or which == "NEXUSOVERVIEW" then
+        local n = ns.nexusWorkbench
+        if n and n.bindingOpen then n.bindingOpen(which == "NEXUS" and "center" or (which == "NEXUSINBOX" and "inbox" or "overview")) end
+        return
+    end
     if which == "KEYS" then if ns.ShowKeySheet then ns:ShowKeySheet(keystate ~= "up") end; return end
     local setNumber = tonumber(tostring(which):match("^GEARSET(%d)$"))
     if setNumber then if ns.WearSetNumber then ns:WearSetNumber(setNumber) end; return end
@@ -3473,14 +3583,16 @@ end
 
 -- Bootstrapping ---------------------------------------------------------------
 local f = CreateFrame("Frame")
+local loginHandled = false
 f:RegisterEvent("PLAYER_LOGIN")
 f:SetScript("OnEvent", function(_, event, name)
-    if event == "PLAYER_LOGIN" then
-        ns:InitDB()
+    if event == "PLAYER_LOGIN" and not loginHandled then
+        loginHandled = true
+        pcall(f.UnregisterEvent, f, "PLAYER_LOGIN")
         -- The same add-on under its former name cannot run alongside this one: two full interfaces
         -- would fight over every frame. If the old folder is still there, this one stands down.
         do
-            local isLoaded = C_AddOns.IsAddOnLoaded
+            local isLoaded = C_AddOns and C_AddOns.IsAddOnLoaded
             local ok, old = pcall(function() return isLoaded and isLoaded("StylishUI") end)
             if ok and old == true then
                 ns.oldCopy = true
@@ -3488,6 +3600,7 @@ f:SetScript("OnEvent", function(_, event, name)
                 return
             end
         end
+        ns:InitDB()
         if ns.settingsReset then ns:Print("Your settings were from a version too old for 12.0, so they start afresh. The setup opens to help.") end
         ns:ApplyTheme()
         -- Safe mode: nothing is started. The options, the setup and every /fgui command still work, so
@@ -3503,8 +3616,11 @@ f:SetScript("OnEvent", function(_, event, name)
         local stepped = {}
         if ns.StartupPlanNow then pcall(ns.StartupPlanNow, ns) end     -- (15.0) the slow ones wait (StartupBudget15.lua)
         for _, m in ipairs(ns.modules) do
-            local other = ns.db[m.key] and ns:ConflictFor(m.key)
-            if other then                                     -- another add-on does this job: leave it to that one
+            local available = ns:ReforgedFeatureAvailable(m.key)
+            local other = available and ns.db[m.key] and ns:ConflictFor(m.key)
+            if not available then
+                -- A partially loaded optional pack must not start its registered modules.
+            elseif other then                                     -- another add-on does this job: leave it to that one
                 if not ns.steppedAside[m.key] then stepped[#stepped + 1] = other end
                 ns.steppedAside[m.key] = other
             elseif ns.db[m.key] and ns.healthOff[m.key] then
@@ -3548,6 +3664,7 @@ f:SetScript("OnEvent", function(_, event, name)
             if ns.NoteFeatureError then pcall(ns.NoteFeatureError, key, "module " .. key, "dependency failed during startup", true) end
         end
         if ns.StartupAfterLogin then pcall(ns.StartupAfterLogin, ns) end   -- (15.0) keep the times; the rest after the loading screen
+        if ns.nexusDiagnostics and ns.nexusDiagnostics.restoreAfterLogin then pcall(ns.nexusDiagnostics.restoreAfterLogin) end
         if ns.db.loginLine ~= false then ns:Print("v%s loaded (%d modules). Type |cffffff00/fgui|r for options.", ns.version, count) end
         if #stepped > 0 then
             local seen, names = {}, {}
@@ -3697,6 +3814,9 @@ function ns:ThemeByName(text)
     local q = ThemeWords(text)
     if q == "" then return nil, {} end
     local exact, starts, holds, near = {}, {}, {}, {}
+    -- Preserve exact legacy keys/names when Signature shares a human-readable name.
+    local direct = q:upper()
+    if ns.themes[direct] then return direct end
     for _, key in ipairs(ns.themeOrder) do
         local t = ns.themes[key]
         if t then
@@ -3717,6 +3837,11 @@ function ns:ThemeByName(text)
             if how == 1 then exact[#exact + 1] = key elseif how == 2 then starts[#starts + 1] = key
             elseif how == 3 then holds[#holds + 1] = key elseif how == 4 then near[#near + 1] = key end
         end
+    end
+    if #exact > 1 then
+        local legacy = {}
+        for _, key in ipairs(exact) do if not ns.themes[key].signature then legacy[#legacy+1]=key end end
+        if #legacy == 1 then return legacy[1] end
     end
     if #exact == 1 then return exact[1] end
     if #exact == 0 and #starts == 1 then return starts[1] end           -- ("smo": only Smoke starts so)
@@ -3987,7 +4112,6 @@ ns.helpLines = {
     { "/fgui assign <name>", "a tank you heal, marked on the raid frames (again to take off; alone: the list)" },     -- (15.0)
     { "/fgui finisher <spell> <points>", "the finisher the combo bar lights for, and at how many points" },     -- (15.0)
     { "/fgui rangespell <spell>", "the spell the range dot measures (alone: the first on bar 1)" },     -- (15.0)
-    { "/fgui cdgroup <ability> defensive", "put a tracked cooldown in a group: defensive, offensive or utility (alone: guessed)" },     -- (15.0)
     { "/fgui fights", "your last fights: your damage and healing by ability, and your interrupts" },     -- (15.0)
     { "/fgui classtips", "short tips for your class at your level (a class name: that class)" },     -- (15.0)
     { "/fgui death replay", "the last minute before your death, step by step" },     -- (15.0)
@@ -4149,10 +4273,10 @@ ns.toolCommands = {
     drops = function(t) ns:ShowDrops(t) end,
     wish = function() ns:ShowWishlist() end,
     wishlist = function() ns:ShowWishlist() end,
-    farm = function(t) ns:Farm(t) end,
+    farm = function(t) return ns:OptionalAnalyticsCall("Farm", t) end,
     runs = function() ns:ShowRuns() end,
     gear = function() if ns.ShowGear then ns:ShowGear() end end,
-    stats = function() ns:ShowLifetime() end,
+    stats = function() return ns:OptionalAnalyticsCall("ShowLifetime") end,
     set = function(t) ns:SetCommand(t) end,
     threat = function() if ns.ToggleThreatMeter then ns:ToggleThreatMeter() else ns:Print("The threat meter is switched off (Combat › Damage and threat).") end end,
     screenshot = function() ns:ToggleShowcase() end,
@@ -4197,8 +4321,8 @@ ns.toolCommands = {
     whatsthis = function() ns:WhatsThis() end,
     level = function() ns:ShowLevelZones() end,
     profcd = function() ns:ShowProfCooldowns() end,
-    briefing = function() ns:ShowBriefing() end,
-    recap = function(t) ns:ShowRecap(t) end,
+    briefing = function() return ns:OptionalAnalyticsCall("ShowBriefing") end,
+    recap = function(t) return ns:OptionalAnalyticsCall("ShowRecap", t) end,
     skillups = function() ns:ShowSkillUps() end,
     textsize = function(t) ns:SizeCommand("fontScale", t, 70, 200) end,      -- (14.5: up to 175; 15.0: 200)
     uisize = function(t) ns:SizeCommand("uiScale", t, 50, 150) end,
@@ -4262,7 +4386,7 @@ ns.toolCommands = {
     duels = function() ns:ShowDuels() end,                          -- (15.5)
     pvplog = function() ns:ShowPvPLog() end,                        -- (15.5)
     marks = function(t) ns:MarksCommand(t) end,                     -- (15.5)
-    dummy = function(t) if ns.DummyCommand then ns:DummyCommand(t) end end,                   -- (15.5) CombatSecF155.lua
+    dummy = function(t) return ns:OptionalAnalyticsCall("DummyCommand", t) end,                   -- (15.5) CombatSecF155.lua
     castwatch = function(t) if ns.CastWatchCommand then ns:CastWatchCommand(t) end end,       -- (15.5)
     talentplan = function(t) if ns.TalentPlanCommand then ns:TalentPlanCommand(t) end end,    -- (15.5)
     classguide = function(t) if ns.ShowClassGuide then ns:ShowClassGuide(t) end end,          -- (15.5)
@@ -4283,8 +4407,7 @@ ns.toolCommands = {
     assign = function(t) if ns.AssignCommand then ns:AssignCommand(t) end end,                -- (15.0) CombatCues15.lua
     finisher = function(t) if ns.FinisherCommand then ns:FinisherCommand(t) end end,          -- (15.0)
     rangespell = function(t) if ns.RangeSpellCommand then ns:RangeSpellCommand(t) end end,    -- (15.0)
-    cdgroup = function(t) if ns.CooldownGroupCommand then ns:CooldownGroupCommand(t) end end, -- (15.0) Combat.lua
-    fights = function(t) if ns.ShowFightLog then ns:ShowFightLog(t) end end,                  -- (15.0) CombatReview15.lua
+    fights = function(t) return ns:OptionalAnalyticsCall("ShowFightLog", t) end,                  -- (15.0) CombatReview15.lua
     classtips = function(t) if ns.ShowClassTips then ns:ShowClassTips(t) end end,             -- (15.0)
     postpresets = function() ns:ShowPostPresets() end,     -- (15.0) secc
     recipes = function() if ns:LoadGold() and ns.ShowRecipeTracker then ns:ShowRecipeTracker() end end,     -- (15.0) secc
@@ -4333,9 +4456,9 @@ ns.toolCommands = {
     errors = function() ns:ShowErrorGroups() end,                   -- (14.5) SafetyNet.lua
     revive = function(t) ns:ReviveCommand(t) end,                   -- (14.5)
     taint = function() ns:ShowGameWrites() end,                     -- (14.5) TaintLedger.lua
-    wipe = function() if ns.ShowWipeReview then ns:ShowWipeReview() end end,     -- (14.5)
+    wipe = function() return ns:OptionalAnalyticsCall("ShowWipeReview") end,     -- (14.5)
     goldname = function(t) ns:GoldNameCommand(t) end,               -- (14.5) EconomyMore.lua
-    goldcsv = function() ns:ShowGoldCSV() end,                      -- (14.5)
+    goldcsv = function() return ns:OptionalAnalyticsCall("ShowGoldCSV") end,                      -- (14.5)
     goldfav = function(t) ns:GoldFavCommand(t) end,                 -- (14.5)
     sellplan = function() ns:ShowSellPlan() end,                    -- (14.5)
     pricesource = function() ns:ShowPriceSources() end,             -- (14.5)
@@ -4343,7 +4466,7 @@ ns.toolCommands = {
     collect = function(t) ns:ShowCollector(t) end,                -- (14.5) CollectPlanner.lua
     gearplan = function() ns:ShowGearPlan() end,                  -- (14.5) Goals14Gear.lua
     petcare = function() ns:ShowPetHelper() end,                  -- (14.5) Goals14Class.lua
-    ledger = function() ns:ShowLedger() end,                                    -- (14.5)
+    ledger = function() return ns:OptionalAnalyticsCall("ShowLedger") end,                                    -- (14.5)
     craftqueue = function(t) if ns:LoadGold() and ns.GoldQueueCommand then ns:GoldQueueCommand(t) end end,     -- (14.5) GoldCraftQueue.lua
     altsell = function() if ns:LoadGold() and ns.ShowAltSell then ns:ShowAltSell() end end,                   -- (14.5)
     nodevalues = function() if ns:LoadGold() and ns.ShowNodeValues then ns:ShowNodeValues() end end,          -- (14.5)

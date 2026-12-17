@@ -84,10 +84,30 @@ A.Workbench = {
     GetLayout = function() return R.copy(S.workbench.load()) end,
     GetAnimation = function() return R.copy(S.workbench.animation()) end,
     GetOverlayPoints = S.overlay.points,
-    AvailableSessions = S.sessions.available,
-    CaptureSession = S.sessions.capture,
-    CompareSessions = S.sessions.compare,
-    Encode = S.exchange.encode,
-    Decode = S.exchange.decode,
+    AvailableSessions = function(...)
+        local service = S.sessions
+        if not service or type(service.available) ~= "function" then return nil, "Unavailable" end
+        return service.available(...)
+    end,
+    CaptureSession = function(...)
+        local service = S.sessions
+        if not service or type(service.capture) ~= "function" then return nil, "Unavailable" end
+        return service.capture(...)
+    end,
+    CompareSessions = function(...)
+        local service = S.sessions
+        if not service or type(service.compare) ~= "function" then return nil, "Unavailable" end
+        return service.compare(...)
+    end,
+    Encode = function(...)
+        local service = S.exchange
+        if not service or type(service.encode) ~= "function" then return nil, "Unavailable" end
+        return service.encode(...)
+    end,
+    Decode = function(...)
+        local service = S.exchange
+        if not service or type(service.decode) ~= "function" then return nil, "Unavailable" end
+        return service.decode(...)
+    end,
     GetBenchmark = B.result,
 }

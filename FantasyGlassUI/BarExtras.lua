@@ -57,10 +57,7 @@ function ns:BarForecast(bar, owner)
     local fc = { clip = clip, owner = owner }
     local after = bar:GetStatusBarTexture()
     for _, key in ipairs({ "heal", "shield" }) do
-        local b = CreateFrame("StatusBar", nil, clip)
-        b:SetStatusBarTexture(ns.BAR or ns.FLAT)
-        b:SetMinMaxValues(0, 1)
-        b:SetValue(0)
+        local b = ns:NewStatusBar(clip, nil, true, 0, nil, false)
         b:SetPoint("TOPLEFT", after, "TOPRIGHT", 0, 0)
         b:SetPoint("BOTTOMLEFT", after, "BOTTOMRIGHT", 0, 0)
         local w = ns.SafeWidth(bar)                         -- (14.5: nil when hidden)

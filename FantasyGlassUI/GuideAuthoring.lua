@@ -1,4 +1,5 @@
 local _, ns = ...
+local routeAvailable = not ns.ReforgedRecorderWanted or ns:ReforgedRecorderWanted("FantasyGlassUI_Planner")
 local Secret = function(v) return ns:IsSecret(v) end
 
 ------------------------------------------------------------------------------------------
@@ -58,7 +59,7 @@ end
 local function HasPicture(step) return type(step) == "table" and type(step.link) == "string" end
 local function IsStep(step) return type(step) == "table" end
 
-if ns.GuideRegisterAction then
+if routeAvailable and ns.GuideRegisterAction then
     ns.GuideRegisterAction("panel", "guidePicture", "See the picture for this step", function(step) ns:GuidePictureStep(step) end, HasPicture, true)
     ns.GuideRegisterAction("step", "guidePicture", "See the picture for this step", function(step) ns:GuidePictureStep(step) end, HasPicture)
     ns.GuideRegisterAction("panel", "guideReport", "Report a problem with this step", function(step) ns:GuideReportStep(step) end, IsStep, true)
@@ -125,7 +126,7 @@ local function LearnedHere()
 end
 ns.guideAuthoringTest = { Node = Node, CurrentSlot = CurrentSlot, LearnedHere = LearnedHere,
                           Pending = function(v) if v ~= nil then newPathAt = v or nil end; return newPathAt end }
-if hooksecurefunc and type(TakeTaxiNode) == "function" then
+if routeAvailable and hooksecurefunc and type(TakeTaxiNode) == "function" then
     pcall(hooksecurefunc, "TakeTaxiNode", function(slot)
         if not ns.guideRecording then return end
         pcall(function()
@@ -134,7 +135,7 @@ if hooksecurefunc and type(TakeTaxiNode) == "function" then
         end)
     end)
 end
-do
+if routeAvailable then
     local ev = CreateFrame("Frame")
     for _, e in ipairs({ "UI_INFO_MESSAGE", "TAXIMAP_OPENED", "HEARTHSTONE_BOUND" }) do pcall(ev.RegisterEvent, ev, e) end
     ev:SetScript("OnEvent", ns:Guard("Guide recording places", function(_, event, a, b)

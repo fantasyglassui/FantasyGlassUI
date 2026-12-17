@@ -39,6 +39,7 @@ end
 local function FolderUsable(key)
     if ns.folderBroken and ns.folderBroken[key] then return false end
     local f = ns.FOLDERS and ns.FOLDERS[key]
+    if type(f) == "table" and ns.ReforgedRecorderWanted and not ns:ReforgedRecorderWanted(f.addon) then return false end
     local exists = C_AddOns and C_AddOns.DoesAddOnExist
     if type(f) == "table" and type(exists) == "function" then
         local ok, v = pcall(exists, f.addon)

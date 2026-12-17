@@ -105,33 +105,11 @@ local function UnitColor(unit)
 end
 
 local function NewBar(parent)
-    local bar = CreateFrame("StatusBar", nil, parent)
-    bar:SetStatusBarTexture(ns.BAR or ns.FLAT)
-    bar:SetMinMaxValues(0, 1)
-    bar:SetValue(1)
-    bar.bg = bar:CreateTexture(nil, "BACKGROUND")
-    bar.bg:SetAllPoints()
-    bar.bg:SetTexture(ns.FLAT)
-    ns:Paint(bar.bg, "SetVertexColor", "trough", 0.95)
-    -- glassy sheen: light at the top, shaded at the bottom
-    local sheen = bar:CreateTexture(nil, "ARTWORK", nil, 2)
-    sheen:SetAllPoints()
-    sheen:SetTexture(ns.FLAT)
-    if sheen.SetGradient and CreateColor then
-        sheen:SetGradient("VERTICAL", CreateColor(0, 0, 0, 0.28), CreateColor(1, 1, 1, 0.14))
-    else
-        sheen:SetVertexColor(1, 1, 1, 0.05)
-    end
-    bar.sheen = sheen                                         -- (Starcut cuts it to the bar's shape too)
-    return bar
+    return ns:NewStatusBar(parent, nil, nil, 1)
 end
 
 local function Text(parent, size, justify)
-    local fs = parent:CreateFontString(nil, "OVERLAY")
-    ns:Font(fs, size)
-    fs:SetJustifyH(justify or "LEFT")
-    fs:SetWordWrap(false)
-    return fs
+    return ns:NewText(parent, size, justify)
 end
 
 ------------------------------------------------------------------------------------------
@@ -187,7 +165,7 @@ local function ScParts(f)
         s.top = ScTex(layer, "OVERLAY", 1, nil, "@scRing", 1)
         s.bottom = ScTex(layer, "OVERLAY", 1, nil, "@scRing", 1)
         s.outer = ScTex(layer, "OVERLAY", 1, nil, "@scRing", 1)
-        for _, t in ipairs({ s.endStar, s.top, s.bottom, s.outer }) do ns.SetGem(t) end
+        for _, t in ipairs({ s.endStar, s.top, s.bottom, s.outer }) do ns.SetGem(t, true) end
         for _, t in ipairs({ s.top, s.bottom, s.outer }) do t:SetSize(13, 13) end
         if f.opt.status then                                  -- combat swords or resting, on the outer point
             s.state = layer:CreateTexture(nil, "OVERLAY", nil, 2)
@@ -228,7 +206,10 @@ local function ScDress(f, make)
     if not (s and s.ring and S) then return end
     local art = ns.STARCUT_ART
     local shown = ns.StarcutFrames(f) and p:IsShown() and S >= art.min
-    local runes = shown and ns.StarcutRunes() or false
+    -- Small-group readability: the restrained collections omit nonessential portrait collars.
+    local quiet = ns.StarcutKind(f) == "party" and ns.StarcutQuietGroup and ns.StarcutQuietGroup("party")
+    local restrained = ns.SignatureQuiet and ns.SignatureQuiet("portraits")
+    local runes = shown and not quiet and (not restrained or ns.db.starcutOrnaments) and ns.StarcutRunes() or false
     if runes and make and not s.collar then
         s.collar = ScTex(p, "BACKGROUND", -7, SC .. "collar", "bg", 0.96)
         s.collarLine = ScTex(p, "BACKGROUND", -6, SC .. "collar_line", "@scRing", 0.8)
@@ -249,7 +230,7 @@ local function ScDress(f, make)
     f.scCollar = (runes and s.collar) and true or false
     local second = f.scCollar and (S * art.collar + 2) or (S + 10)       -- (an elite's second ring goes round the collar)
     s.ring2:SetSize(second, second)
-    local cell = shown and ns.StarcutConstellation() or nil
+    local cell = shown and not quiet and not restrained and ns.StarcutConstellation() or nil
     if cell and make and not s.const then
         s.const = ScTex(p, "BACKGROUND", -6, SC .. "const_ring", "@scRing", 1)
     end
@@ -768,11 +749,16 @@ local function ScPortrait(f, S, mirror)
     s.ring2:SetPoint("CENTER", p, "CENTER", 0, 0)
     ScDress(f, true)                                          -- (the collar or the constellation, and the second ring's size)
     ScMorePlace(f, S, mirror)                                 -- (14.0: the shadow, crown, badges and threat light)
-    local file = ns.StarcutLive().file
+    local component = ns.StarcutKind(f) == "party" and "groups" or "portraits"
+    local ringArt = ns.StarcutArt("ring", nil, nil, component)
+    if s.ringArt ~= ringArt then
+        s.ring:SetTexture(SC .. ringArt); s.ring2:SetTexture(SC .. ringArt); s.ringArt = ringArt
+    end
+    local file = ns.StarcutArt("ring_shine", ns.StarcutLive().file, nil, component)
     if s.shineFile ~= file then
         s.shineFile = file
         s.shine:SetTexture(SC .. file)
-        if s.shine.SetBlendMode then s.shine:SetBlendMode(file == "ring_stars" and "ADD" or "BLEND") end   -- (starlight is light)
+        if s.shine.SetBlendMode then s.shine:SetBlendMode((file == "ring_stars" or file == "renaissance\\celestial\\ring_shine") and "ADD" or "BLEND") end   -- (starlight is light)
     end
     -- the picture fills the diamond; the 3D model, which can't be cut to shape, sits in the square inside it
     p.tex:ClearAllPoints()
@@ -865,7 +851,7 @@ local function ScLayout(f)
     f.health:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, ph + gap)
     if f.health.SetReverseFill then f.health:SetReverseFill(mirror) end
     ScBar(f.health, true)
-    ScGlowFit(f.health, W, H - ph - gap)
+    if f.health.sc and f.health.sc.glow and f.health.sc.glow:IsShown() then ScGlowFit(f.health, W, H - ph - gap) end
     if f.power then
         f.power:SetShown(ph > 0)
         if ph > 0 then
@@ -875,7 +861,7 @@ local function ScLayout(f)
             f.power:SetHeight(ph)
             if f.power.SetReverseFill then f.power:SetReverseFill(mirror) end
             ScBar(f.power, true)
-            ScGlowFit(f.power, W - 32, ph)
+            if f.power.sc and f.power.sc.glow and f.power.sc.glow:IsShown() then ScGlowFit(f.power, W - 32, ph) end
         end
         -- a power bar tall enough carries its own text, at the same end as the health text
         if f.ppct and ph >= 10 then
@@ -1594,9 +1580,9 @@ local function UpdateAuras(f, newUnit)
             pcall(b.icon.SetTexture, b.icon, a.icon)
             if b.cd then
                 -- prefer the call that takes the raw (possibly hidden) times
-                if not (b.cd.SetCooldownFromExpirationTime and pcall(b.cd.SetCooldownFromExpirationTime, b.cd, a.expirationTime, a.duration)) then
-                    if not pcall(function() b.cd:SetCooldown(a.expirationTime - a.duration, a.duration) end) then b.cd:Hide() end
-                end
+                local shown = b.cd.SetCooldownFromExpirationTime and pcall(b.cd.SetCooldownFromExpirationTime, b.cd, a.expirationTime, a.duration)
+                if not shown then shown = pcall(function() b.cd:SetCooldown(a.expirationTime - a.duration, a.duration) end) end
+                if shown then b.cd:Show() else b.cd:Hide() end
             end
             local apps = a.applications
             if not Secret(apps) and apps and apps > 1 then b.count:SetText(apps) else b.count:SetText("") end
@@ -1604,8 +1590,11 @@ local function UpdateAuras(f, newUnit)
             local mine = debuff and ns.db.auraFilter and f.unit ~= "player" and ns.Is(a.isFromPlayerOrPlayerPet, true)
             if mine then
                 ns:Paint(b.suiBorder, "SetBackdropBorderColor", "@accent", 1)          -- your own debuff: rimmed in the accent color
-            elseif debuff then b.suiBorder:SetBackdropBorderColor(ns:DebuffColor(a.dispelName))     -- (magic blue, curse purple ...)
-            else b.suiBorder:SetBackdropBorderColor(0, 0, 0, 1) end
+            else
+                ns:Unpaint(b.suiBorder, "SetBackdropBorderColor")
+                if debuff then b.suiBorder:SetBackdropBorderColor(ns:DebuffColor(a.dispelName))
+                else b.suiBorder:SetBackdropBorderColor(0, 0, 0, 1) end
+            end
             -- (14.0) Starcut: the cut rim in the same color, the time's plate, the count's diamond; a boss's debuff larger and crowned
             sizes[n] = math.floor((row.size or 22) * (ns.AuraScale and ns.AuraScale(a, debuff, true) or 1) + 0.5)
             if ns.StarcutAuraLook then ns.StarcutAuraLook(b, a, debuff, mine, foe) end
@@ -2422,15 +2411,18 @@ ns:NewModule("unitFrames", function()
         later:RegisterEvent("PLAYER_REGEN_ENABLED")
         later:SetScript("OnEvent", ns:Guard("UnitFrames events", function()
             if ns.designPending then ns.designPending = nil; ns:ApplyFrameDesign() end
+            if ns.unitResizePending then ns:ResizeUnitFrames() end
             if ns.RunFrameStyleHooks then ns:RunFrameStyleHooks() end
         end))
     end
     -- Live resize (size sliders in /fgui layout)
     function ns:ResizeUnitFrames()
         if InCombatLockdown() then
+            ns.unitResizePending = true
             ns:Print("Frame sizes will apply after combat or a /reload.")
-            return
+            return false
         end
+        ns.unitResizePending = nil
         for _, f in ipairs(frames) do
             local w, h
             if f.sizeKey == "main" then w, h = ns.db.ufW, ns.db.ufH
@@ -2445,6 +2437,7 @@ ns:NewModule("unitFrames", function()
                 if f:IsShown() then UpdateAll(f) end
             end
         end
+        return true
     end
 
     -- Preview (/fgui test): every frame shows you, with a sample cast, so it can be placed and sized

@@ -29,7 +29,7 @@ ns.ScreenReaderClean = Clean
 -- What is said as a window opens. `unit`: "rows", "buttons" or "settings"; `fight`: only the title then.
 function ns.ScreenReaderOpenLine(title, count, unit, fight)
     title = Clean(title) or ns:Tr("Window")
-    if fight or type(count) ~= "number" or Secret(count) then return title end
+    if fight or type(count) ~= "number" or Secret(count) or count ~= count or math.abs(count) == math.huge then return title end
     count = math.max(0, math.floor(count))
     if count == 0 then return format(ns:Tr("%s, empty"), title) end
     if unit == "buttons" then
@@ -43,7 +43,7 @@ end
 -- What is said for a line or button the keys reach: its name, how it is set, and where it is.
 function ns.ScreenReaderLine(label, state, index, total)
     local text = ns.FocusSpeech and ns.FocusSpeech(Clean(label) or ns:Tr("Button"), Clean(state)) or (Clean(label) or "")
-    if type(index) == "number" and type(total) == "number" and total > 0 then
+    if not Secret(index) and not Secret(total) and type(index) == "number" and type(total) == "number" and index == index and total == total and math.abs(index) < math.huge and total < math.huge and index == math.floor(index) and total == math.floor(total) and index >= 1 and index <= total then
         text = format(ns:Tr("%s, %d of %d"), text, index, total)
     end
     return text
@@ -145,10 +145,10 @@ function ns.ScreenReaderWatch()
             if how == "keys" and ns.RegisterOwnedKeyWindow then
                 hooked[f] = ns.RegisterOwnedKeyWindow(f) and true or nil      -- (its OnShow says the title through the window keys' hook)
             else
-                local ok = pcall(f.HookScript, f, "OnShow", function(self)
+                local ok, accepted = pcall(f.HookScript, f, "OnShow", function(self)
                     ns:After(0.2, function() pcall(ns.ScreenReaderOpened, self) end)   -- (after the window has drawn its lines)
                 end)
-                hooked[f] = ok or nil
+                hooked[f] = ok and not Secret(accepted) and accepted ~= false or nil
             end
             if hooked[f] then n = n + 1 end
         end

@@ -32,7 +32,7 @@ function U.layout(list)
     if type(list) ~= "table" or #list > 16 then return nil, "invalid layout" end
     local a, seen = {}, {}
     for _, id in ipairs(list) do
-        if not widgets[id] or seen[id] then return nil, "unknown or duplicate widget" end
+        if (not widgets[id] and id ~= "market") or seen[id] then return nil, "unknown or duplicate widget" end
         a[#a + 1] = id
         seen[id] = true
     end
@@ -43,8 +43,11 @@ function U.layout(list)
 end
 function U.move(from, to)
     local a = R.copy(keys())
-    if not H.id(from) or not H.id(to) or not a[from] or not a[to] then return nil, "invalid positions" end
-    table.insert(a, to, table.remove(a, from))
+    local slots, visible = {}, {}
+    for i, id in ipairs(a) do if widgets[id] then slots[#slots + 1] = i; visible[#visible + 1] = id end end
+    if not H.id(from) or not H.id(to) or not visible[from] or not visible[to] then return nil, "invalid positions" end
+    table.insert(visible, to, table.remove(visible, from))
+    for i, slot in ipairs(slots) do a[slot] = visible[i] end
     return U.layout(a)
 end
 function U.export() return table.concat(keys(), ",") end
@@ -131,7 +134,6 @@ U.widget("performance", "Performance", function()
     local p = H.performance()
     return string.format("%s | interval x%d", p.mode, p.factor)
 end)
-U.widget("market", "Market", function() return "Use /fgui market watch ITEM LOW HIGH or /fgui market trend ITEM DAYS" end)
 U.widget("fishing", "Fishing", function()
     local a = H.gather.rank()
     if not a[1] then return "No recorded fishing loot" end
@@ -233,11 +235,11 @@ local function command(arg)
         report(U.show())
     elseif cmd == "start" then
         report(H.start())
-        report(H.enable("market"))
+        if H.market then report(H.enable("market")) end
         report(H.enable("combat"))
     elseif cmd == "stop" then
         report(H.disable("combat"))
-        report(H.disable("market"))
+        if H.market then report(H.disable("market")) end
         H.stop()
     elseif cmd == "mode" then
         local v, e = H.performance(a[1])
@@ -284,10 +286,13 @@ local function command(arg)
         local v, e = H.world.export(a[1])
         H.say(v or e)
     elseif cmd == "watch" then
+        if not H.market then return report(nil, "Unavailable") end
         report(H.market.watch(tonumber(a[1]), tonumber(a[2]), tonumber(a[3])))
     elseif cmd == "unwatch" then
+        if not H.market then return report(nil, "Unavailable") end
         report(H.market.unwatch(tonumber(a[1])))
     elseif cmd == "trend" then
+        if not H.market then return report(nil, "Unavailable") end
         local v, e = H.market.trend(tonumber(a[1]), tonumber(a[2]) or 7)
         if v then
             dump(v)
@@ -295,6 +300,7 @@ local function command(arg)
             report(nil, e)
         end
     elseif cmd == "chart" then
+        if not H.market then return report(nil, "Unavailable") end
         local v, e = H.market.chart(tonumber(a[1]))
         if v then
             H.say(v.label)
@@ -303,6 +309,7 @@ local function command(arg)
             report(nil, e)
         end
     elseif cmd == "supply" then
+        if not H.market then return report(nil, "Unavailable") end
         local v, e = H.market.supply(tonumber(a[1]))
         if v then
             dump(v)

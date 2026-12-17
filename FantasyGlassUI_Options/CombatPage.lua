@@ -79,7 +79,7 @@ local function BuildCombat(page)
     msg:SetPoint("BOTTOMLEFT", 0, 0)
 
     -- (12.0: the switches that were here are rows of their sections now: see Categories.lua)
-    -- The AFK screen; then custom, spoken and buff alerts; then the cooldown tracker and click casting.
+    -- The AFK screen; then custom, spoken and buff alerts; then tracked abilities and click casting.
     -- Each is shown in its own section of the settings window.
     local B0 = 0
     Header(page, "AFK screen", 0, B0)
@@ -169,17 +169,17 @@ local function BuildCombat(page)
         page.applyBuffs = applyB
         cdTop = S - 44 - 2 * 28 - 6 - 26 - 24
     end
-    local cds = Boxes("Cooldown tracker", "A row of these abilities with their cooldowns. Type each spell's name exactly as in your spellbook. Spells you don't know are skipped.", cdTop, 9, ns.db.cooldownSpells)
+    local cds = Boxes("Tracked abilities", "Choose spells for cooldown pulse and timeline. Type each spell's name exactly as in your spellbook. Spells you don't know are skipped.", cdTop, 9, ns.db.cooldownSpells)
 
     local apply = ns:CreateButton(page, "Apply", 150, 26, function()
         ns.db.cooldownSpells = Read(cds)
         if alerts then ns.db.alertBuffs = Read(alerts) end
-        local found = ns.RebuildCooldowns and ns:RebuildCooldowns()
+        local found = ns.RebuildPulseWatch and ns:RebuildPulseWatch()
         if ns.RefreshAlerts then pcall(ns.RefreshAlerts) end
         if found then
             msg:SetText(ns:SignalHex("good") .. format(ns:Tr("%d of %d cooldown spells found."), found, #ns.db.cooldownSpells) .. "|r")
         else
-            msg:SetText("|cffffd100" .. ns:Tr("Saved. Turn on the cooldown tracker and reload to see it.") .. "|r")
+            msg:SetText("|cffffd100" .. ns:Tr("Saved. Enable cooldown pulse or timeline to use this list.") .. "|r")
         end
     end)
     apply:SetPoint("TOPLEFT", 0, cdTop - 44 - 3 * 28 - 6)
@@ -193,9 +193,9 @@ local function BuildCombat(page)
         end
         for i, eb in ipairs(cds) do eb:SetText(names[i] or "") end
         ns.db.cooldownSpells = Read(cds)
-        local found = ns.RebuildCooldowns and ns:RebuildCooldowns()
+        if ns.RebuildPulseWatch then ns:RebuildPulseWatch() end
         msg:SetText(format(ns:SignalHex("good") .. ns:TrN(#names, "%d ability taken from your action bars.", "%d abilities taken from your action bars.") .. "|r", #names)
-            .. (found and "" or "  " .. ns:Tr("Turn on the cooldown tracker and reload to see it.")))
+            )
     end)
     fill:SetPoint("LEFT", apply, "RIGHT", 10, 0)
     msg:ClearAllPoints()

@@ -1,4 +1,5 @@
 local ADDON, ns = ...
+local routeAvailable = not ns.ReforgedRecorderWanted or ns:ReforgedRecorderWanted("FantasyGlassUI_Planner")
 
 ------------------------------------------------------------------------------------------
 -- (15.0, idea 101) Group route sharing. With "Share my route step with my party" on (shareRoute, off as it
@@ -38,7 +39,12 @@ function ns.RouteShareMessage(step, here)
     if type(step) ~= "table" then return TAG .. "-" end
     local kind = step.kind
     if type(kind) ~= "string" or not (ns.guideKinds and ns.guideKinds[kind]) or not kind:match("^%l+$") then return nil end
-    local x, y = Whole(tonumber(step.x) and step.x * 10, 0, 1000), Whole(tonumber(step.y) and step.y * 10, 0, 1000)
+    local function Coordinate(v)
+        if ns:IsSecret(v) or (type(v) ~= "number" and type(v) ~= "string") then return nil end
+        local n = tonumber(v)
+        return n and Whole(n * 10, 0, 1000) or nil
+    end
+    local x, y = Coordinate(step.x), Coordinate(step.y)
     local map = (x and y) and Whole(step.map or here, 1, 999999) or nil
     if not map then x, y = nil, nil end
     local quest = Whole(step.quest, 1, 9999999)
@@ -97,7 +103,7 @@ local function Members()
     return (type(n) == "number" and not ns:IsSecret(n)) and n or 0
 end
 local function CanSend()
-    if not (ns.db and ns.db.shareRoute == true) then return false end
+    if not routeAvailable or not (ns.db and ns.db.shareRoute == true) then return false end
     if not (C_ChatInfo and C_ChatInfo.SendAddonMessage) then return false end
     if not ns.Yes(IsInGroup and IsInGroup()) or ns.Yes(IsInRaid and IsInRaid()) then return false end   -- (a party only)
     return ns.Yes(UnitIsGroupLeader and UnitIsGroupLeader("player"))
@@ -123,7 +129,7 @@ function ns.RouteShareStep(step)
     out.want = msg
     if not out.waiting then Try() end
 end
-if ns.GuideRegisterAdvance then
+if routeAvailable and ns.GuideRegisterAdvance then
     ns.GuideRegisterAdvance("shareRoute", function(_, _, step) ns.RouteShareStep(step) end)
 end
 
@@ -195,19 +201,19 @@ function ns.RouteShareFollow(on)
 end
 function ns.RouteShareFollowing() return following end
 
-if ns.GuideRegisterLine then
+if routeAvailable and ns.GuideRegisterLine then
     ns.GuideRegisterLine("leaderRoute", function()
         if not (ns.db and ns.db.followLeaderRoute ~= false) then return nil end
         local info = ns.RouteShareLeader()
         return info and ns.RouteShareLine(info, Yards(info)) or nil
     end)
 end
-if ns.GuideRegisterAction then
+if routeAvailable and ns.GuideRegisterAction then
     ns.GuideRegisterAction("panel", "followLeaderRoute", function() return following and "Stop following the leader" or "Follow the leader's route" end,
         function() ns.RouteShareFollow(not following) end,
         function() local info = ns.db and ns.db.followLeaderRoute ~= false and ns.RouteShareLeader(); return info and info.x ~= nil or false end, true)
 end
-if ns.GuideRegisterCommand then
+if routeAvailable and ns.GuideRegisterCommand then
     ns.GuideRegisterCommand("leader", function(rest)
         if type(rest) == "string" and rest:lower():match("^%s*off") then
             ns.RouteShareFollow(false)
@@ -225,7 +231,7 @@ if ns.GuideRegisterCommand then
     end)
 end
 
-do
+if routeAvailable then
     local ev = CreateFrame("Frame")
     if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then pcall(C_ChatInfo.RegisterAddonMessagePrefix, PREFIX) end
     for _, e in ipairs({ "CHAT_MSG_ADDON", "GROUP_ROSTER_UPDATE", "PARTY_LEADER_CHANGED", "PLAYER_REGEN_ENABLED", "ZONE_CHANGED_NEW_AREA" }) do pcall(ev.RegisterEvent, ev, e) end

@@ -27,233 +27,124 @@ local function Icon(parent, size)
 end
 
 ------------------------------------------------------------------------------------------
--- Cooldown tracker: a row of the abilities you chose, each with its cooldown sweeping over it.
-------------------------------------------------------------------------------------------
--- (15.0, idea 88) Cooldown groups (cdGrouped): the row in three groups, defensive, offensive and utility, each with
--- its small heading and a gap between. An ability's group is the one you gave it (/fgui cdgroup <ability> <group>),
--- else the group cooldowns' own list (Group.lua) says, else its description in the game is read for a few words.
-ns.CD_GROUPS = { "defensive", "offensive", "utility" }
-ns.CD_GROUP_NAMES = { defensive = "Defensive", offensive = "Offensive", utility = "Utility" }
-local CD_WORDS = {
-    defensive = { "damage taken", "reduces all damage", "reduces damage", "absorb", "immune", "invulnerab", "heals you", "heal yourself", "dodge", "parry", "armor", "maximum health" },
-    offensive = { "damage done", "increases damage", "attack power", "spell power", "critical", "haste", "attack speed", "deals", "damage" },
-}
-function ns.CooldownGroupGuess(desc, groupKind)
-    if groupKind == "def" then return "defensive" end
-    if groupKind == "kick" or groupKind == "res" then return "utility" end
-    if type(desc) ~= "string" or Secret(desc) then return "utility" end
-    desc = desc:lower()
-    for _, g in ipairs({ "defensive", "offensive" }) do
-        for _, w in ipairs(CD_WORDS[g]) do if desc:find(w, 1, true) then return g end end
+-- Monitor saved abilities only when the independent pulse feature is enabled.
+-- No visible row, movable, icon textures, group headers or layout allocation.
+local GCD = 61304                                        -- the game's stand-in spell for the global cooldown
+local function Read(id)
+    if C_Spell and C_Spell.GetSpellCooldown then
+        local ok, cd = pcall(C_Spell.GetSpellCooldown, id)
+        if ok and type(cd) == "table" then return cd.startTime, cd.duration, cd.isEnabled, cd.isOnGCD end
     end
-    return "utility"
 end
--- The order the row takes: grouped, and the place each group begins. items: { { group = "..." } ... }
-function ns.CooldownGroupOrder(items)
-    local out, starts = {}, {}
-    for _, g in ipairs(ns.CD_GROUPS) do
-        for _, it in ipairs(items) do
-            if it.group == g then
-                if not starts[g] then starts[g] = #out + 1 end
-                out[#out + 1] = it
-            end
+local function State(id)
+    local start, duration, enabled, onGCD = Read(id)
+    if Secret(start) or Secret(duration) then return "hidden", start, duration, onGCD end
+    -- an ability with charges: usable while any charge is left, however the recharge is going
+    if C_Spell and C_Spell.GetSpellCharges then
+        local ok, ch = pcall(C_Spell.GetSpellCharges, id)
+        if ok and type(ch) == "table" and type(ch.maxCharges) == "number" and not Secret(ch.maxCharges) and ch.maxCharges > 1
+           and type(ch.currentCharges) == "number" and not Secret(ch.currentCharges) then
+            local cs, cdur = ch.cooldownStartTime, ch.cooldownDuration
+            if Secret(cs) or Secret(cdur) then return "hidden", cs, cdur end
+            if ch.currentCharges > 0 or type(cdur) ~= "number" or cdur <= 0 then return "ready", 0, 0 end
+            return "cooling", cs, cdur
         end
     end
-    return out, starts
-end
-local function GroupOf(name, id)
-    local own = type(ns.db.cooldownGroups) == "table" and ns.db.cooldownGroups[tostring(name):lower()]
-    if own and ns.CD_GROUP_NAMES[own] then return own end
-    local kind
-    for _, def in ipairs(ns.GROUP_CDS or {}) do
-        if def[1] == id then kind = def[2] break end
+    if type(start) ~= "number" or type(duration) ~= "number" or duration <= 0 then return "ready", 0, 0 end
+    if ns.Is(enabled, false) or ns.Is(enabled, 0) then return "ready", 0, 0 end         -- its cooldown has not started counting
+    if ns.Is(onGCD, true) then return "ready", 0, 0 end
+    local gs, gd = Read(GCD)                                                  -- the same clock as the global cooldown?
+    if type(gs) == "number" and type(gd) == "number" and not Secret(gs) and not Secret(gd) and gd > 0
+       and math.abs(gs - start) < 0.05 and math.abs(gd - duration) < 0.05 then
+        return "ready", 0, 0
     end
-    local desc
-    if C_Spell and C_Spell.GetSpellDescription then
-        local ok, d = pcall(C_Spell.GetSpellDescription, id)
-        if ok and type(d) == "string" and not Secret(d) then desc = d end
-    end
-    return ns.CooldownGroupGuess(desc, kind)
+    if duration <= 1.6 then return "ready", 0, 0 end                          -- (no stand-in spell to compare with)
+    if start + duration <= GetTime() then return "ready", 0, 0 end            -- it has already finished
+    return "cooling", start, duration
 end
-function ns:CooldownGroupCommand(text)
-    text = type(text) == "string" and text:match("^%s*(.-)%s*$") or ""
-    local name, g = text:match("^(.-)%s+(%a+)$")
-    if not (name and ns.CD_GROUP_NAMES[g and g:lower() or ""]) then name, g = text, nil end
-    if name == "" then ns:Print("Cooldown groups: /fgui cdgroup <ability> defensive, offensive or utility."); return end
-    ns.db.cooldownGroups = type(ns.db.cooldownGroups) == "table" and ns.db.cooldownGroups or {}
-    ns.db.cooldownGroups[name:lower()] = g and g:lower() or nil
-    if g then ns:Print("Cooldown groups: %s is %s.", name, ns:Tr(ns.CD_GROUP_NAMES[g:lower()]))
-    else ns:Print("Cooldown groups: %s is guessed again.", name) end
-    if ns.RebuildCooldowns and not InCombatLockdown() then ns:RebuildCooldowns() end
-end
-ns:NewModule("cooldowns", function()
-    local SIZE, GAP, MAX = 34, 4, 10
-    local holder = CreateFrame("Frame", "FantasyGlassUICooldowns", UIParent)
-    holder:SetSize(MAX * (SIZE + GAP), SIZE)
-    holder:SetPoint("CENTER", UIParent, "CENTER", 0, -250)
-    local icons, active = {}, {}
-    local heads, GROUP_GAP = {}, 12                          -- (15.0) the groups' headings, and the gap between groups
 
-    -- What an ability is doing right now. Returns: state, start, duration
-    --   "ready"    nothing to wait for (this includes "only the global cooldown", which every ability
-    --              shares for a second and a half and which is not what this row is for)
-    --   "cooling"  on its own cooldown: the icon is grayed and the sweep runs
-    --   "hidden"   the game is hiding the numbers (in combat on some clients). The sweep can still be
-    --              handed to the game to draw, but whether to gray the icon cannot be known, so it isn't.
-    local GCD = 61304                                        -- the game's stand-in spell for the global cooldown
-    local function Read(id)
-        if C_Spell and C_Spell.GetSpellCooldown then
-            local ok, cd = pcall(C_Spell.GetSpellCooldown, id)
-            if ok and type(cd) == "table" then return cd.startTime, cd.duration, cd.isEnabled, cd.isOnGCD end
-        end
-    end
-    local function State(id)
-        local start, duration, enabled, onGCD = Read(id)
-        if Secret(start) or Secret(duration) then return "hidden", start, duration, onGCD end
-        -- an ability with charges: usable while any charge is left, however the recharge is going
-        if C_Spell and C_Spell.GetSpellCharges then
-            local ok, ch = pcall(C_Spell.GetSpellCharges, id)
-            if ok and type(ch) == "table" and type(ch.maxCharges) == "number" and not Secret(ch.maxCharges) and ch.maxCharges > 1
-               and type(ch.currentCharges) == "number" and not Secret(ch.currentCharges) then
-                local cs, cdur = ch.cooldownStartTime, ch.cooldownDuration
-                if Secret(cs) or Secret(cdur) then return "hidden", cs, cdur end
-                if ch.currentCharges > 0 or type(cdur) ~= "number" or cdur <= 0 then return "ready", 0, 0 end
-                return "cooling", cs, cdur
-            end
-        end
-        if type(start) ~= "number" or type(duration) ~= "number" or duration <= 0 then return "ready", 0, 0 end
-        if ns.Is(enabled, false) or ns.Is(enabled, 0) then return "ready", 0, 0 end         -- its cooldown has not started counting
-        if ns.Is(onGCD, true) then return "ready", 0, 0 end
-        local gs, gd = Read(GCD)                                                  -- the same clock as the global cooldown?
-        if type(gs) == "number" and type(gd) == "number" and not Secret(gs) and not Secret(gd) and gd > 0
-           and math.abs(gs - start) < 0.05 and math.abs(gd - duration) < 0.05 then
-            return "ready", 0, 0
-        end
-        if duration <= 1.6 then return "ready", 0, 0 end                          -- (no stand-in spell to compare with)
-        if start + duration <= GetTime() then return "ready", 0, 0 end            -- it has already finished
-        return "cooling", start, duration
-    end
 
-    local hiddenSeen = false
+local function StartPulseMonitor()
+    local active, sweeps = {}, {}
+    local parking = CreateFrame("Frame", nil, UIParent)
+    parking:SetAlpha(0)
+    local function Notify(b)
+        if not b.armed then return end
+        b.armed = nil
+        if ns.db.cooldownPulse and ns.CooldownPulse then ns:CooldownPulse(b.icon) end
+    end
     local function Refresh()
+        if not ns.db.cooldownPulse then return end
         for _, b in ipairs(active) do
-            local state, start, duration, onGCD = State(b.spellID)
-            -- The pulse: an ability coming off its own cooldown (not the shared one every ability has).
-            -- Where the game shows the times, that moment is seen here. Where it hides them, the sweep
-            -- itself tells us when it ends - if the game at least says it is not the shared cooldown.
-            if state == "ready" and b.suiArmed then
-                b.suiArmed = nil
-                if ns.CooldownPulse then ns:CooldownPulse(b.tex:GetTexture()) end
-            elseif state == "cooling" then
-                b.suiArmed = true
-            elseif state == "hidden" then
-                if ns.Is(onGCD, false) then b.suiArmed = true elseif not b.suiArmed then b.suiArmed = nil end
-            end
-            if b.cd and not b.suiPulseHooked and b.cd.HookScript then
-                b.suiPulseHooked = true
-                pcall(b.cd.HookScript, b.cd, "OnCooldownDone", function()
-                    if not b.suiArmed then return end
-                    b.suiArmed = nil
-                    if ns.CooldownPulse then ns:CooldownPulse(b.tex:GetTexture()) end
-                end)
-            end
-            if b.tex.SetDesaturated then b.tex:SetDesaturated(state == "cooling") end
-            if b.cd then
+            local state, start, duration, onGCD = State(b.id)
+            if state == "ready" then Notify(b)
+            elseif state == "cooling" then b.armed = true
+            elseif state == "hidden" and ns.Is(onGCD, false) then b.armed = true end
+            local cd = b.cd
+            if cd then
                 if state == "ready" then
-                    if b.cd.Clear then b.cd:Clear() else pcall(b.cd.SetCooldown, b.cd, 0, 0) end
+                    if cd.Clear then cd:Clear() else pcall(cd.SetCooldown, cd, 0, 0) end
                 else
-                    b.cd:Show()                              -- (never left hidden: one refusal must not end the sweeps for good)
-                    local drawn = pcall(b.cd.SetCooldown, b.cd, start, duration)
-                    if not drawn and state == "hidden" and C_Spell and C_Spell.GetSpellCooldownDuration and b.cd.SetCooldownFromDurationObject then
-                        pcall(function() b.cd:SetCooldownFromDurationObject(C_Spell.GetSpellCooldownDuration(b.spellID)) end)
+                    local drawn = pcall(cd.SetCooldown, cd, start, duration)
+                    if not drawn and state == "hidden" and C_Spell and C_Spell.GetSpellCooldownDuration and cd.SetCooldownFromDurationObject then
+                        pcall(function() cd:SetCooldownFromDurationObject(C_Spell.GetSpellCooldownDuration(b.id)) end)
                     end
                 end
             end
             b.state = state
-            if state == "hidden" then hiddenSeen = true end
         end
     end
-    function ns:CooldownTrackerState()
-        if #active == 0 then return "no abilities chosen (Combat › Cooldowns)" end
-        return #active .. " abilities" .. (hiddenSeen and "; in combat the game hides their cooldowns, so sweeps are drawn but icons are not grayed" or "")
-    end
-    ns.cooldownTest = { Refresh = Refresh, active = function() return active end }
-
-    -- (Re)build the row from the saved list. Unknown spells are skipped quietly.
-    function ns:RebuildCooldowns()
+    function ns:RebuildPulseWatch()
+        local previous, n, seen = {}, 0, {}
+        for _, b in ipairs(active) do previous[b.id] = b.armed end
         active = {}
-        local n = 0
+        for _, b in ipairs(sweeps) do b.armed = nil; b.id = nil end
         for _, name in ipairs(type(ns.db.cooldownSpells) == "table" and ns.db.cooldownSpells or {}) do
-            if n >= MAX then break end
+            if n >= 10 then break end
             local id, icon = SpellInfo(name)
-            if id then
-                n = n + 1
-                local b = icons[n] or Icon(holder, SIZE)
-                icons[n] = b
-                b.spellID = id
-                b.cdName = name                              -- (15.0: for its group)
-                b.tex:SetTexture(icon)
-                b:Show()
+            if not Secret(id) and type(id) == "number" and not seen[id] then
+                n = n + 1; seen[id] = true
+                local b = sweeps[n]
+                if not b then
+                    b = {}
+                    local ok, cd = pcall(CreateFrame, "Cooldown", nil, parking, "CooldownFrameTemplate")
+                    if ok and cd then
+                        cd:SetSize(1, 1); cd:SetPoint("CENTER", parking, "CENTER")
+                        if cd.SetHideCountdownNumbers then cd:SetHideCountdownNumbers(true) end
+                        if cd.SetDrawEdge then cd:SetDrawEdge(false) end
+                        if cd.HookScript then pcall(cd.HookScript, cd, "OnCooldownDone", function() Notify(b) end) end
+                        b.cd = cd
+                    end
+                    sweeps[n] = b
+                end
+                if b.cd then
+                    if b.cd.Clear then b.cd:Clear() else pcall(b.cd.SetCooldown, b.cd, 0, 0) end
+                end
+                b.id, b.icon, b.armed = id, icon, previous[id]
                 active[n] = b
             end
         end
-        for i = n + 1, #icons do icons[i]:Hide() end
-        -- (15.0) grouped: defensive, offensive, utility, a gap and a heading for each
-        local starts = {}
-        if ns.db.cdGrouped then
-            local items = {}
-            for i, b in ipairs(active) do items[i] = { b = b, group = GroupOf(b.cdName or "", b.spellID) } end
-            local ordered
-            ordered, starts = ns.CooldownGroupOrder(items)
-            for i, it in ipairs(ordered) do active[i] = it.b end
+        for i = n + 1, #sweeps do
+            local cd = sweeps[i].cd
+            if cd then if cd.Clear then cd:Clear() else pcall(cd.SetCooldown, cd, 0, 0) end end
         end
-        local gaps = 0
-        for _ in pairs(starts) do gaps = gaps + 1 end
-        local width = n * (SIZE + GAP) - GAP + math.max(0, gaps - 1) * GROUP_GAP   -- keep the row centered on its anchor
-        local x, shown = -width / 2, {}
-        for i, b in ipairs(active) do
-            for _, g in ipairs(ns.CD_GROUPS) do
-                if starts[g] == i then
-                    if i > 1 then x = x + GROUP_GAP end
-                    local head = heads[g]
-                    if not head then
-                        head = ns:NewText(holder, 9, "LEFT")
-                        ns:Paint(head, "SetTextColor", "dim")
-                        head:SetText(ns:Tr(ns.CD_GROUP_NAMES[g]))
-                        heads[g] = head
-                    end
-                    head:ClearAllPoints()
-                    head:SetPoint("BOTTOMLEFT", holder, "CENTER", x, SIZE / 2 + 2)
-                    shown[g] = true
-                end
-            end
-            b:ClearAllPoints()
-            b:SetPoint("LEFT", holder, "CENTER", x, 0)
-            x = x + SIZE + GAP
-        end
-        for g, head in pairs(heads) do head:SetShown(shown[g] and true or false) end
         Refresh()
         return n
     end
-
+    function ns:PulseWatchCount() return #active end
     local ev = CreateFrame("Frame")
     for _, e in ipairs({ "SPELL_UPDATE_COOLDOWN", "SPELL_UPDATE_USABLE", "SPELLS_CHANGED", "PLAYER_ENTERING_WORLD" }) do
         pcall(ev.RegisterEvent, ev, e)
     end
-    ev:SetScript("OnEvent", ns:Guard("Cooldown tracker", function(_, event)
-        if event == "SPELLS_CHANGED" or event == "PLAYER_ENTERING_WORLD" then ns:RebuildCooldowns() else Refresh() end
+    ev:SetScript("OnEvent", ns:Guard("Cooldown pulse monitor", function(_, event)
+        if event == "SPELLS_CHANGED" or event == "PLAYER_ENTERING_WORLD" then ns:RebuildPulseWatch() else Refresh() end
     end))
-    ns:RebuildCooldowns()
-    -- The game says when a cooldown starts, but not when one finishes. So the row is also looked at a
-    -- few times a second; otherwise an icon stays gray until something else happens to prompt a look.
-    -- (11.14.1: only while one is counting down; a row that is all ready waits for the game's events)
-    ns:Every(0.2, "Cooldown tracker", function()
-        for _, b in ipairs(active) do
-            if b.state ~= "ready" then Refresh() return end
-        end
+    ns:RebuildPulseWatch()
+    ns:Every(0.2, "Cooldown pulse monitor", function()
+        if not ns.db.cooldownPulse then return end
+        for _, b in ipairs(active) do if b.state ~= "ready" then Refresh(); return end end
     end)
-    ns:RegisterMovable(holder, "cooldowns", "Cooldown tracker")
-end, nil, { "cooldownPulse" })
+end
 
 ------------------------------------------------------------------------------------------
 -- Buff alerts: when one of the buffs you listed is on you, its icon pops up near the middle of the screen.
@@ -335,7 +226,7 @@ ns:NewModule("buffAlerts", function()
 end)
 
 ------------------------------------------------------------------------------------------
--- The cooldown pulse: when an ability on the cooldown tracker comes off cooldown, its icon appears in
+-- The cooldown pulse: when a tracked ability comes off cooldown, its icon appears in
 -- the middle of the screen for a moment, swelling and fading. Place it in move mode.
 ------------------------------------------------------------------------------------------
 ns.PULSE_TIME = 0.7
@@ -391,4 +282,5 @@ ns:NewModule("cooldownPulse", function()
     end)
     ns:RegisterMovable(holder, "cooldownPulse", "Cooldown pulse")
     ns.pulseTest = { holder = holder, icon = icon }
+    StartPulseMonitor()
 end)

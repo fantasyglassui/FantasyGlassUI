@@ -1,4 +1,5 @@
 local _, ns = ...
+local routeAvailable = not ns.ReforgedRecorderWanted or ns:ReforgedRecorderWanted("FantasyGlassUI_Planner", "FantasyGlassUI_Gold")
 local Secret = function(v) return ns:IsSecret(v) end
 
 ------------------------------------------------------------------------------------------
@@ -55,6 +56,7 @@ function ns:GuideBuild(name)
     return ns:GuideRouteEditor({ name = ns.GuideFreeName(name), steps = {}, fresh = true })
 end
 function ns:GuideRouteEditor(name)
+    if not routeAvailable then if ns.LoadPlanner then ns:LoadPlanner() end; return false end
     local source = type(name) == "table" and name or (name and ns:GuideGet(name))     -- (a table: a new guide, not saved yet)
     if not source then
         local st = ns.GuideState and ns.GuideState()
@@ -325,7 +327,7 @@ function ns.RouteAhead(steps, from, mapID, count)
     end
     return out
 end
-do
+if routeAvailable then
     local pins = {}
     local function Pin(canvas, i)
         local p = CreateFrame("Frame", nil, canvas)
@@ -365,11 +367,13 @@ do
                 n = k
                 local p = pins[k] or Pin(canvas, k)
                 p.step, p.index = item.step, item.index
-                p:SetScale(size)
-                p:ClearAllPoints()
                 local px, py = ns.MapDotOffset(item.step.x / 100, item.step.y / 100, w, h, size)
-                p:SetPoint("CENTER", canvas, "TOPLEFT", px, py)
-                p.num:SetText(item.index)
+                if p.routeSize ~= size then p:SetScale(size); p.routeSize = size end
+                if p.routeCanvas ~= canvas or p.routeX ~= px or p.routeY ~= py then
+                    p:ClearAllPoints(); p:SetPoint("CENTER", canvas, "TOPLEFT", px, py)
+                    p.routeCanvas, p.routeX, p.routeY = canvas, px, py
+                end
+                if p.routeIndex ~= item.index then p.num:SetText(item.index); p.routeIndex = item.index end
                 if k == 1 then ns:Paint(p.tex, "SetVertexColor", "@accent", 1) else ns:Paint(p.tex, "SetVertexColor", "@light", 0.85) end   -- (the next one in the accent, the rest in the theme's light)
                 p:Show()
             end

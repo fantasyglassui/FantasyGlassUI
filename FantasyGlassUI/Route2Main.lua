@@ -1,4 +1,5 @@
 local _, ns = ...
+local routeAvailable = not ns.ReforgedRecorderWanted or ns:ReforgedRecorderWanted("FantasyGlassUI_Planner")
 
 ------------------------------------------------------------------------------------------
 -- (14.5) Along the route, in the main add-on (so it works whether or not the planner folder is loaded):
@@ -58,6 +59,7 @@ local function Following()
 end
 
 -- A step done (not the one a login finds you on): counted.
+if routeAvailable then
 ns.GuideRegisterAdvance("route2Session", function(_, _, _, _, moved, resumed)
     if moved and not resumed then ns.route2Session.steps = (ns.route2Session.steps or 0) + 1 end
 end)
@@ -65,7 +67,6 @@ ns.GuideRegisterAction("panel", "route2Session", "This session", function()
     ns:ShowList("Route2Session", "This session", ns.PlannerRoute2SessionLines(), nil, 360, 260)
 end, nil, true)
 
-do
     local ev = CreateFrame("Frame")
     for _, e in ipairs({ "PLAYER_CAMPING", "PLAYER_QUITING", "PLAYER_LOGOUT", "PLAYER_ENTERING_WORLD" }) do pcall(ev.RegisterEvent, ev, e) end
     local said, restored = false, false

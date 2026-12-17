@@ -218,9 +218,9 @@ end
 -- taking one back restores what those switches were before, unless another choice still wants them.
 -- (Features that act on their own, auto quest above all, are never switched on here.)
 ns.playStyles = {
-    TANK     = { "roleHUD", "cooldowns", "threatMeter", "aggroWarn", "bossTimer", "ufBoss", "deathRecap" },
-    HEALER   = { "roleHUD", "cooldowns", "raidFrames", "ufParty", "groupCDs", "buffCoverage", "deathRecap" },
-    DAMAGE   = { "roleHUD", "cooldowns", "damageMeter", "executeLine", "cooldownPulse", "deathRecap" },
+    TANK     = { "roleHUD", "threatMeter", "aggroWarn", "bossTimer", "ufBoss", "deathRecap" },
+    HEALER   = { "roleHUD", "raidFrames", "ufParty", "groupCDs", "buffCoverage", "deathRecap" },
+    DAMAGE   = { "roleHUD", "damageMeter", "executeLine", "cooldownPulse", "deathRecap" },
     QUESTING = { "questTracker", "questRewards", "questLog", "quests", "plateQuest", "xpBar", "mapCoords", "upgradeArrows", "upgradePrompt" },
     GROUPS   = { "lootBook", "lootBossTip", "bossGuide", "bossTimer", "runLog", "groupLoot", "gearCheck", "lootRoll", "rollAdvice", "readyAlert", "threatMeter" },
     PVP      = { "bgHelper", "enemyCDs", "ufArena", "queueAlert", "locAlert" },

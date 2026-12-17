@@ -581,25 +581,49 @@ local function BuildSections(page)
         return row
     end
 
-    -- every row of every section, made now, so the search finds them all
+    -- Index settings without constructing frames. A row is built on first display and reused.
+    local indexed = {}
+    local function RowExists(name)
+        return ns.settingRows[name] ~= nil or (not (ns.aurasLocked and LOCKED_HIDE[name]) and ns.featureLabels[name] ~= nil)
+    end
+    local function IsSwitch(name)
+        local def = ns.settingRows[name]
+        return RowExists(name) and (not def or def.kind == "check")
+    end
+    local function EnsureRow(name, sec)
+        local row = page.rows[name]
+        if not row and RowExists(name) then
+            local def = ns.settingRows[name]
+            if not def then row = MakeSwitchRow(name, true)
+            elseif def.kind == "check" then row = MakeSwitchRow(name, false)
+            elseif def.kind == "slider" then row = MakeSliderRow(name, def)
+            elseif def.kind == "choice" then row = MakeChoiceRow(name, def)
+            else row = MakeButtonRow(name, def) end
+        end
+        if row then
+            row.section = sec
+            local control = row.switch or row.slider or row.button
+            if control then control.section = sec end
+        end
+        return row
+    end
+    page.EnsureRow = EnsureRow
     ns.indexingTab = "sections"
     for _, cat in ipairs(ns.settingsCategories) do
         for _, sec in ipairs(cat.sections or {}) do
             for _, name in ipairs(sec.rows) do
-                local row = page.rows[name]
-                if not row then
+                if RowExists(name) and not indexed[name] then
+                    indexed[name] = true
                     local def = ns.settingRows[name]
-                    if not def then
-                        if not (ns.aurasLocked and LOCKED_HIDE[name]) and ns.featureLabels[name] then row = MakeSwitchRow(name, true) end
-                    elseif def.kind == "check" then row = MakeSwitchRow(name, false)
-                    elseif def.kind == "slider" then row = MakeSliderRow(name, def)
-                    elseif def.kind == "choice" then row = MakeChoiceRow(name, def)
-                    else row = MakeButtonRow(name, def) end
-                end
-                if row then
-                    row.section = row.section or sec
-                    local control = row.switch or row.slider or row.button
-                    if control then control.section = sec end
+                    local label = O.RowLabel(name)
+                    local words = strlower(ns:Tr(label) .. " " .. ns:Tr(O.RowDesc(name)) .. " " .. O.RowDesc(name) .. " " .. name)
+                    local meta = { name = name, key = name, section = sec, words = words, deferredSetting = true }
+                    ns:IndexOption(label, meta)
+                    if def and def.kind == "choice" then
+                        for _, choice in ipairs(def.choices) do ns:IndexOption((def.names and def.names[choice]) or choice, meta) end
+                        if def.back then ns:IndexOption(def.backLabel or "Back", meta) end
+                    end
+                    if def and def.setup then ns:IndexOption("Set up", meta) end
                 end
             end
         end
@@ -701,7 +725,7 @@ local function BuildSections(page)
         end
     end
     local function HostBlock(block, y, sec)
-        local host = O.pages[block.host]
+        local host = O.EnsureHost and O.EnsureHost(block.host) or O.pages[block.host]
         if not host or not host.area then return 0 end
         local sheet = host.sheet
         local top, height = O.Band(sheet, block.from, block.to)
@@ -731,7 +755,7 @@ local function BuildSections(page)
         return b
     end
     local function BarsBlock(block, y)
-        local host = O.pages.bars
+        local host = O.EnsureHost and O.EnsureHost("bars") or O.pages.bars
         local T = ns.barsPage
         if not (host and host.area and T) then return 0 end
         local items, at = host.sheet.navItems or {}, {}
@@ -796,8 +820,12 @@ local function BuildSections(page)
     local function BlockRaw(block, y, sec)
         if block.host then return HostBlock(block, y, sec)
         elseif block.bars then return BarsBlock(block, y)
-        elseif block.list then return ToolBlock(ns.toolsPage and ns.toolsPage.listBlocks[block.list], y)
-        elseif block.rule then return ToolBlock(ns.toolsPage and ns.toolsPage.ruleBlocks[block.rule], y)
+        elseif block.list then
+            if O.EnsureHost then O.EnsureHost("tools") end
+            return ToolBlock(ns.toolsPage and ns.toolsPage.GetBlock("list", block.list), y)
+        elseif block.rule then
+            if O.EnsureHost then O.EnsureHost("tools") end
+            return ToolBlock(ns.toolsPage and ns.toolsPage.GetBlock("rule", block.rule), y)
         elseif block.extra and EXTRAS[block.extra] then
             local e = extras[block.extra]
             if not e then
@@ -836,6 +864,7 @@ local function BuildSections(page)
     -- Simple settings: a section's everyday switches, and its other rows.
     function page.RowShown(name)
         if ns:FeatureHidden(name) then return false end
+        if ns:SettingsSimple() and not ns:ReforgedFocusedFeature(name) then return false end
         if ns.settingRows[name] then return true end
         return not ns:SettingsSimple() or ns.simpleFeatures[name] == true
     end
@@ -885,8 +914,7 @@ local function BuildSections(page)
         -- one wraps, and the line under it and the card move down
         local hasFilter = false
         for _, name in ipairs(sec.rows or {}) do
-            local row = page.rows[name]
-            if row and row.switch and row.switch.key == name and page.RowShown(name) then hasFilter = true; break end
+            if IsSwitch(name) and page.RowShown(name) then hasFilter = true; break end
         end
         local tagW = 0
         if newTag:IsShown() then
@@ -917,16 +945,17 @@ local function BuildSections(page)
         local open = not foldAt or page.unfolded[sec.id] or page.filter ~= "all"
         local folded, past, placed = 0, 0, {}
         for i, name in ipairs(sec.rows) do
-            local row = page.rows[name]
-            local under = foldAt and i > foldAt and page.RowShown(name) and row
+            local eligible = RowExists(name) and page.RowShown(name)
+            local under = foldAt and i > foldAt and eligible
             if under then past = past + 1 end
             if under and not open then
                 folded = folded + 1
-            elseif row and page.RowShown(name) then
-                local isSwitch = row.switch and row.switch.key == name or false
+            elseif eligible then
+                local isSwitch = IsSwitch(name)
                 if isSwitch then switches = switches + 1 end
                 local off = isSwitch and page.filter ~= "all" and ((ns.db[name] and true or false) ~= (page.filter == "on"))
                 if not off then
+                    local row = EnsureRow(name, sec)
                     row:ClearAllPoints()
                     row:SetPoint("TOPLEFT", page, "TOPLEFT", 0, y)
                     row:SetPoint("RIGHT", page, "RIGHT", -12, 0)

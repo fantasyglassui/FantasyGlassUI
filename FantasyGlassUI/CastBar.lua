@@ -9,6 +9,15 @@ function ns.CastInterruptColor()
 end
 local Secret = function(v) return ns:IsSecret(v) end
 local SC = ns.MEDIA .. "starcut\\"
+-- Keep cast fills readable even with a white theme accent. Limit peak channel rather than
+-- replacing the hue; neutral accents stay neutral. The role resolver also uses this on repaint.
+function ns.CastReadableColor(r, g, b)
+    if Secret(r) or Secret(g) or Secret(b) or type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number"
+        or r ~= r or g ~= g or b ~= b then return 0.25, 0.55, 0.75 end
+    r, g, b = math.max(0, math.min(1,r)), math.max(0, math.min(1,g)), math.max(0, math.min(1,b))
+    local scale = math.min(1, 0.76 / math.max(0.001,r,g,b))
+    return r*scale, g*scale, b*scale
+end
 
 -- (14.0) Channel ticks as small notches. How many equal parts a channelled spell is dealt in, by spell: the
 -- length changes with haste, the number of parts does not. A spell not listed gets no notches (better none
@@ -105,8 +114,12 @@ ns:NewModule("playerCast", function()
     local th = ns.theme
     local H = 20
 
-    local bar = ns:NewStatusBar(UIParent, true)
+    local bar = ns:NewStatusBar(UIParent, true, true)
     bar:SetSize(260, H)
+    bar.scNoGlow = true
+    if bar.sheen then bar.sheen:Hide() end
+    ns:Unpaint(bar.bg, "SetVertexColor")
+    bar.bg:SetVertexColor(0.045, 0.055, 0.075, 0.96)
     bar:SetPoint("BOTTOM", UIParent, "BOTTOM", 11, 210)
     bar:SetFrameStrata("MEDIUM")
     bar:Hide()
@@ -138,50 +151,38 @@ ns:NewModule("playerCast", function()
     local timer = ns:NewText(bar, 12, "RIGHT")
     timer:SetPoint("RIGHT", -6, 0)
     name:SetPoint("RIGHT", timer, "LEFT", -6, 0)
-    ns.PlainText(name); ns.PlainText(timer)                  -- (14.0) white, or dark on a light theme
-    -- (14.0.3) the words follow the fill under them: on a pale accent (a cream or white one) white words vanished, so
-    -- there they are dark, with no shadow; on a dark fill the theme's plain text as before
-    -- (14.5) chosen by ns.TextOnFill, which measures them against the fill: 4.5:1 at least, a mid-tone fill too
-    local before = {}                                        -- (14.5) a font's own flags, kept while we outline it
-    local function Outline(fs, on)                           -- (14.5) a black edge on white words over a pale fill
-        if not (fs.GetFont and fs.SetFont) or (before[fs] ~= nil) == on then return end
+    -- Both filled and unfilled regions must remain readable. Keep the existing font registry's
+    -- halo flag so changing font/scale/style cannot remove the outline on a later repaint.
+    name.suiHalo, timer.suiHalo = true, true
+    local function Outline(fs)
+        if not (fs.GetFont and fs.SetFont) then return end
         local ok, path, size, flags = pcall(fs.GetFont, fs)
         if not ok or type(path) ~= "string" or ns:IsSecret(size) or type(size) ~= "number" then return end
         flags = type(flags) == "string" and flags or ""
-        if on then
-            local add = flags:find("OUTLINE", 1, true) and flags or ((flags ~= "" and flags .. "," or "") .. "OUTLINE")
-            if pcall(fs.SetFont, fs, path, size, add) then before[fs] = flags end
-        else
-            if pcall(fs.SetFont, fs, path, size, before[fs]) then before[fs] = nil end
+        if not flags:find("OUTLINE", 1, true) then
+            pcall(fs.SetFont, fs, path, size, (flags ~= "" and (flags .. ",") or "") .. "OUTLINE")
         end
     end
     local function FitText()
-        local r, g, b = ns.SafeColor(bar, "GetStatusBarColor")
-        if not r then return end
         for _, fs in ipairs({ name, timer }) do
-            local tr, tg, tb, dark = ns.TextOnFill(r, g, b, fs)
-            if dark then
-                -- (14.5) the owner's choice: white words on a pale fill too, kept readable by a black outline
-                pcall(fs.SetTextColor, fs, 1, 1, 1)
-                if fs.SetShadowColor then pcall(fs.SetShadowColor, fs, 0, 0, 0, 1) end
-                if fs.SetShadowOffset then pcall(fs.SetShadowOffset, fs, 1, -1) end
-                Outline(fs, true)
-            elseif tr then
-                Outline(fs, false)
-                if ns.PlainTextRGB(false, fs) == tr then ns.PlainText(fs) else pcall(fs.SetTextColor, fs, tr, tg, tb) end
-                if fs.SetShadowColor then pcall(fs.SetShadowColor, fs, 0, 0, 0, 1) end
-            end
+            pcall(fs.SetTextColor, fs, 1, 1, 1)
+            if fs.SetShadowColor then pcall(fs.SetShadowColor, fs, 0, 0, 0, 1) end
+            if fs.SetShadowOffset then pcall(fs.SetShadowOffset, fs, 1, -1) end
+            Outline(fs)
         end
     end
     ns.CastFitText = FitText
-    if hooksecurefunc then hooksecurefunc(bar, "SetStatusBarColor", FitText) end
+    FitText()
     if ns.OnTheme then ns:OnTheme(function() ns:After(0, FitText) end) end
 
     -- (14.0) notches between a channel's ticks
-    local notches = {}
+    local notches, notchWidth, notchParts, notchCount = {}, nil, nil, 0
     local function Notches(parts)
         local w = ns.SafeWidth(bar)                         -- (14.5: nil when hidden)
-        local at = ns.ChannelNotches(parts, (type(w) == "number" and w > 0) and w or 260)
+        w = (type(w) == "number" and w > 0) and w or 260
+        if notchWidth == w and notchParts == parts then return notchCount end
+        notchWidth, notchParts = w, parts
+        local at = ns.ChannelNotches(parts, w)
         for i = 1, math.max(#at, #notches) do
             local t = notches[i]
             if at[i] and not t then
@@ -195,7 +196,8 @@ ns:NewModule("playerCast", function()
                 if at[i] then t:ClearAllPoints(); t:SetPoint("CENTER", bar, "LEFT", at[i], 0); t:Show() else t:Hide() end
             end
         end
-        return #at
+        notchCount = #at
+        return notchCount
     end
     ns.castNotches = Notches
 
@@ -212,14 +214,12 @@ ns:NewModule("playerCast", function()
         local h = tonumber(rawget(bar, "suiCastH")) or H                -- (15.0, idea 135: the cast bar style's height)
         iconBox:SetSize(on and h + 4 or h, on and h + 4 or h)
         local inset = ns.StarcutInset(on, 6)
-        name:ClearAllPoints(); timer:ClearAllPoints()
-        timer:SetPoint("RIGHT", -inset, 0)
-        name:SetPoint("LEFT", inset, 0); name:SetPoint("RIGHT", timer, "LEFT", -6, 0)
+        ns:AlignBarLabels(name, timer, inset, 6)
     end
     bar.suiCastParts = { name = name, timer = timer, spark = spark }      -- (15.0, idea 135) for the cast bar styles
     ns.playerCastBar = bar
     if ns.db and (ns.db.castStyle or "AUTO") ~= "AUTO" and ns.ApplyCastStyle then pcall(ns.ApplyCastStyle, ns) end
-    ns:StarcutStyleBar(bar, true)
+    ns:StarcutStyleBar(bar, false)
 
     -- (14.0, Starcut ideas 131 and 132) the flash and the shatter: made when first played, resting unseen
     local fx = {}
@@ -240,16 +240,16 @@ ns:NewModule("playerCast", function()
         if not sc or not ns.CastFxWanted(GetTime()) then return false end
         local A = ns.STARCUT_CAST.flash
         if not fx.flash then
-            local fill = bar:CreateTexture(nil, "OVERLAY", nil, 2)
+            local fill = bar:CreateTexture(nil, "ARTWORK", nil, 1)
             fill:SetTexture(ns.FLAT)
             fill:SetAllPoints()
-            if fill.SetBlendMode then fill:SetBlendMode("ADD") end
+            if fill.SetBlendMode then fill:SetBlendMode("BLEND") end
             fill:SetAlpha(0)
             ns.StarcutMasked(fill, sc.mask, true)
             local glow = bar:CreateTexture(nil, "BACKGROUND", nil, -8)
             glow:SetTexture(SC .. "bar_glow")
-            glow:SetAllPoints(sc.glow)
-            if glow.SetBlendMode then glow:SetBlendMode("ADD") end
+            glow:SetAllPoints(sc.edge)
+            if glow.SetBlendMode then glow:SetBlendMode("BLEND") end
             glow:SetAlpha(0)
             fx.flash = { fill = fill, glow = glow, groups = {} }
             for _, t in ipairs({ fill, glow }) do
@@ -263,7 +263,7 @@ ns:NewModule("playerCast", function()
         end
         local r, g, b = ns.CastSparkColor()
         local played = false
-        local peak = ns.CastFlashAlpha and ns.CastFlashAlpha(A.alpha) or A.alpha      -- (14.5, idea 195: softer on a pale accent)
+        local peak = math.min(0.18, ns.CastFlashAlpha and ns.CastFlashAlpha(A.alpha) or A.alpha)      -- (14.5, idea 195: softer on a pale accent)
         for _, t in ipairs({ fx.flash.fill, fx.flash.glow }) do t:SetVertexColor(r, g, b, 1) end
         for _, e in ipairs(fx.flash.groups) do
             e[2][1]:SetToAlpha(peak); e[2][2]:SetFromAlpha(peak)
@@ -318,14 +318,25 @@ ns:NewModule("playerCast", function()
         bar.scShattered = played
         return played
     end
-    local function Whole() pcall(function() bar:GetStatusBarTexture():SetAlpha(1) end) end
+    local function Whole()
+        if fx.flash then
+            for _, e in ipairs(fx.flash.groups) do pcall(e[1].Stop, e[1]) end
+            fx.flash.fill:SetAlpha(0); fx.flash.glow:SetAlpha(0)
+        end
+        for _, one in ipairs(fx.shards or {}) do
+            if one.group then pcall(one.group.Stop, one.group) end
+            one.tex:SetAlpha(0)
+        end
+        bar.scFlashed, bar.scShattered = nil, nil
+        pcall(function() bar:GetStatusBarTexture():SetAlpha(1) end)
+    end
     ns.castFx = { Flash = Flash, Shatter = Shatter }
 
     -- State ---------------------------------------------------------------------------
     local active, channel, raw = false, false, false
     local castDone = false                                  -- (14.0: the game said this cast succeeded)
     local startS, endS = nil, nil
-    local holdUntil, fadeStart = nil, nil
+    local holdUntil, fadeStart, lastTenth = nil, nil, nil
 
     local function Begin(isChannel)
         local spell, _, texture, startMS, endMS, isTradeSkill, spellID
@@ -353,12 +364,13 @@ ns:NewModule("playerCast", function()
         if w and w > 0 then lag:SetWidth(math.max(1, w * share)); lag:Show() end
         name:SetText(spell)
         pcall(icon.SetTexture, icon, texture)
-        if isChannel then ns:Paint(bar, "SetStatusBarColor", "@accent2")      -- (14.0) a channel in the accent's partner
-        else ns:Paint(bar, "SetStatusBarColor", "@accent") end
+        if isChannel then ns:Paint(bar, "SetStatusBarColor", "@castAccent2")      -- (14.0) a channel in the accent's partner
+        else ns:Paint(bar, "SetStatusBarColor", "@castAccent") end
         spark:Show()
         Notches(isChannel and ns.ChannelParts(channelID) or nil)
         active, holdUntil, fadeStart = true, nil, nil
         castDone = false
+        lastTenth = nil; timer:SetText("")
         Whole()
         bar:SetAlpha(1)
         bar:Show()
@@ -383,6 +395,8 @@ ns:NewModule("playerCast", function()
         Notches(nil)
         bar:SetMinMaxValues(0, 1)
         bar:SetValue(1)
+        ns:Unpaint(bar, "SetStatusBarColor")
+        Whole()
         bar:SetStatusBarColor(ns.CastInterruptColor())
         name:SetText(ns:Tr("Interrupted"))
         timer:SetText("")
@@ -392,34 +406,38 @@ ns:NewModule("playerCast", function()
     end
 
     local preview = false
+    local function DisplayTime(left)
+        local tenth = math.floor(math.max(left, 0)*10 + 0.5)
+        if lastTenth ~= tenth then lastTenth = tenth; timer:SetFormattedText("%.1f", tenth/10) end
+    end
     bar:SetScript("OnUpdate", ns:Guard("Cast bar", function(self)
         local now = GetTime()
         if preview then                               -- looping sample cast
             local t = now % 2.5
             self:SetValue(t)
-            timer:SetFormattedText("%.1f", 2.5 - t)
+            DisplayTime(2.5 - t)
             return
         end
         if active and ns.craftCovering then               -- the crafting bar in the profession window is showing this one
             active = false
-            self:Hide()
+            Whole(); self:Hide()
             return
         end
         if active then
             if raw then
                 self:SetValue(now * 1000)
-                timer:SetText("")
+                if lastTenth ~= nil then timer:SetText(""); lastTenth = nil end
             else
                 local left = endS - now
                 if channel then self:SetValue(math.max(left, 0)) else self:SetValue(now - startS) end
-                timer:SetFormattedText("%.1f", math.max(left, 0))
+                DisplayTime(left)
                 if left < -0.3 then Finish() end      -- safety net if the stop event never arrives
             end
         elseif holdUntil then
             if now >= holdUntil then holdUntil, fadeStart = nil, now end
         elseif fadeStart then
             local a = 1 - (now - fadeStart) / 0.3
-            if a <= 0 then fadeStart = nil; self:Hide() else self:SetAlpha(a) end
+            if a <= 0 then fadeStart = nil; Whole(); self:Hide() else self:SetAlpha(a) end
         else
             self:Hide()
         end
@@ -464,18 +482,19 @@ ns:NewModule("playerCast", function()
 
     ns:RegisterPreview(function(on)
         preview = on
+        lastTenth = nil; timer:SetText("")
         active, holdUntil, fadeStart = false, nil, nil
         if on then
             Whole()
             bar:SetMinMaxValues(0, 2.5)
-            ns:Paint(bar, "SetStatusBarColor", "@accent")
+            ns:Paint(bar, "SetStatusBarColor", "@castAccent")
             name:SetText(ns:Tr("Sample Spell"))
             icon:SetTexture(136243)
             spark:Show()
             bar:SetAlpha(1)
             bar:Show()
         else
-            bar:Hide()
+            Whole(); bar:Hide()
         end
     end)
 end)

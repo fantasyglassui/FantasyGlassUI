@@ -24,7 +24,7 @@ ns.STARTUP_AT_LOGIN_FOUND = {
     bossTimer = true, buffAlerts = true, buffCoverage = true, buffMissing = true, buttonBag = true, captions = true,
     cdTimeline = true, chat = true, chatBubbles = true, chatClassColors = true, chatExtras = true, chatNames = true,
     chatSkin = true, classBar = true, classResource = true, combatAlert = true, combatTimer = true, consumeBar = true,
-    cooldownPulse = true, cooldownText = true, cooldowns = true, craftBar = true, customAlerts = true,
+    cooldownPulse = true, cooldownText = true, craftBar = true, customAlerts = true,
     damageMeter = true, deleteFill = true, enchantCheck = true, enemyCDs = true, fallbacks = true, farming = true,
     fishingMode = true, flightTimer = true, focusCastAlert = true, friendColors = true, gearCheck = true,
     goalsPanel = true, goldActivity = true, goldLedger = true, groupCDs = true, groupLoot = true, groupWatch = true,
@@ -49,7 +49,7 @@ end
 -- The budget in milliseconds (0: off).
 function ns.StartupBudget()
     local v = ns.db and tonumber(ns.db.startupBudget)
-    if not v or v ~= v or v < 0 then return tonumber(ns.defaults and ns.defaults.startupBudget) or 0 end   -- (15.0) a damaged setting: as it comes (off)
+    if not v or v ~= v or v == math.huge or v < 0 then return tonumber(ns.defaults and ns.defaults.startupBudget) or 0 end   -- (15.0) a damaged setting: as it comes (off)
     return math.min(100, v)
 end
 
@@ -58,7 +58,7 @@ end
 function ns.StartupPlan(modules, on, costs, budget)
     local plan = {}
     budget = tonumber(budget) or 0
-    if budget <= 0 or type(costs) ~= "table" then return plan end
+    if budget ~= budget or budget == math.huge or budget <= 0 or type(costs) ~= "table" then return plan end
     local inits, providers = {}, {}
     for _, m in ipairs(modules or {}) do
         if type(m) == "table" and type(m.key) == "string" then
@@ -71,7 +71,7 @@ function ns.StartupPlan(modules, on, costs, budget)
     for key, n in pairs(inits) do
         local c = costs[key]
         local ms = type(c) == "table" and tonumber(c.ms) or nil
-        if n == 1 and ms and ms == ms and not providers[key] and not ns.StartupMustLogin(key) and on(key) then
+        if n == 1 and ms and ms == ms and ms < math.huge and ms >= 0 and not providers[key] and not ns.StartupMustLogin(key) and on(key) then
             local limit = (c.later == true) and (budget * ns.STARTUP_KEEP_RATIO) or budget
             if ms > limit then plan[key] = true end
         end
@@ -82,10 +82,11 @@ end
 -- Called by Core.lua just before the features start: the plan for this login.
 function ns:StartupPlanNow()
     ns.startupLater, ns.startupPending, ns.startupLaterKeys = {}, {}, {}
+    ns.startupLaterDone = false
     local root = ns.root
     local costs = type(root) == "table" and type(root.startupCosts) == "table" and root.startupCosts or nil
     local plan = ns.StartupPlan(ns.modules, function(key)
-        return ns.db[key] and not ns.healthOff[key] and not (ns.ConflictFor and ns:ConflictFor(key)) and true or false
+        return (not ns.ReforgedFeatureAvailable or ns:ReforgedFeatureAvailable(key)) and ns.db[key] and not ns.healthOff[key] and not (ns.ConflictFor and ns:ConflictFor(key)) and true or false
     end, costs, ns.StartupBudget())
     ns.startupPending = plan
     return plan
@@ -106,7 +107,10 @@ end
 local function StartOne(m)
     local key = m.key
     ns.startupPending[key] = nil
-    if not ns.db[key] or ns.loaded[key] then return end
+    if not ns.db[key] or ns.loaded[key] or (ns.healthOff and ns.healthOff[key])
+        or (ns.featureStopped and ns.featureStopped[key]) or (ns.ConflictFor and ns:ConflictFor(key))
+        or (ns.FeatureNeedOff and ns.FeatureNeedOff(m, ns.db, ns.healthOff, function(k) return ns.ConflictFor and ns:ConflictFor(k) end)) then return end
+    for _, dep in ipairs(m.requires or {}) do if not ns.loaded[dep] then return end end
     ns.startingModule = key
     local t0 = ns.DiagnosticClock(debugprofilestop)
     local kb0 = ns.DiagnosticClock(collectgarbage, "count")
@@ -137,59 +141,92 @@ local function StartOne(m)
 end
 
 -- Start the queue, one feature a frame; a fight pauses it until the fight is over.
-local running = false
+local running, entered, ticket, retryFrame = false, false, nil, nil
+local function InFight()
+    if type(InCombatLockdown) ~= "function" then return true end
+    local ok, v = pcall(InCombatLockdown)
+    return not ok or (ns.IsSecret and ns:IsSecret(v)) or v ~= false
+end
+local function Disarm()
+    if retryFrame then pcall(retryFrame.SetScript, retryFrame, "OnUpdate", nil) end
+end
+local function Schedule(delay, fn)
+    if ticket then return true end
+    local token = {}
+    ticket = token
+    local function Fire()
+        if ticket ~= token then return end
+        ticket = nil; Disarm(); fn()
+    end
+    local ok, accepted = pcall(ns.After, ns, delay, Fire)
+    if ok and not (ns.IsSecret and ns:IsSecret(accepted)) and accepted ~= false then return true end
+    -- Native delayed work was refused: use a separate frame, not the shared timer driver.
+    local armed, result = pcall(function()
+        retryFrame = retryFrame or CreateFrame("Frame")
+        local elapsed = 0
+        return retryFrame:SetScript("OnUpdate", function(_, dt)
+            if ticket ~= token then return end
+            if (ns.IsSecret and ns:IsSecret(dt)) or type(dt) ~= "number" or dt ~= dt or dt < 0 or dt == math.huge then return end
+            elapsed = elapsed + dt
+            if elapsed >= delay then Fire() end
+        end)
+    end)
+    if armed and not (ns.IsSecret and ns:IsSecret(result)) and result ~= false then return true end
+    ticket = nil; running = false
+    return false -- queue remains available for an explicit retry or a combat transition
+end
 function ns:StartupRunLater()
-    if running then return false end
-    if InCombatLockdown and InCombatLockdown() then
-        ns:AfterFight("Starting the rest of the add-on", function() ns:StartupRunLater() end, true)
-        return false
-    end
-    local list = ns.startupLater or {}
-    if #list == 0 then return true end
+    if running or ticket or not ns.startupLater or not ns.db or ns.safeMode or ns.oldCopy then return false end
+    local list = ns.startupLater
+    if #list == 0 then ns.startupLaterDone = true; return true end
+    ns.startupLaterDone = false
     running = true
-    local i = 0
     local function Next()
-        if InCombatLockdown and InCombatLockdown() then
-            running = false
-            local keep = {}                                                       -- (the rest, kept for after the fight)
-            for j = i + 1, #list do keep[#keep + 1] = list[j] end
-            ns.startupLater = keep
-            ns:AfterFight("Starting the rest of the add-on", function() ns:StartupRunLater() end, true)
-            return
-        end
-        i = i + 1
-        local m = list[i]
+        if ns.safeMode or ns.oldCopy then running = false; return end
+        if InFight() then Schedule(1, Next); return end
+        local m = table.remove(list, 1)
         if not m then running = false; ns.startupLaterDone = true; return end
-        pcall(StartOne, m)
-        ns:After(0.05, Next)
+        local ok, err = pcall(StartOne, m)
+        if not ok then
+            ns.startingModule = nil
+            ns.startupPending[m.key] = nil
+            ns.initializationFailures = ns.initializationFailures or {}
+            ns.initializationFailures[m.key] = true
+            if ns.featureStopped then ns.featureStopped[m.key] = true end
+            if ns.NoteFeatureError then pcall(ns.NoteFeatureError, m.key, "module " .. m.key, err, true) end
+        end
+        if #list == 0 then running = false; ns.startupLaterDone = true else Schedule(0.05, Next) end
     end
-    ns.startupLater = {}
     Next()
     return true
 end
-
--- Called by Core.lua after the features started at login: keep their costs, and start the rest after the loading
--- screen (PLAYER_ENTERING_WORLD and a few seconds).
-local entered = false
 function ns:StartupAfterLogin()
+    if not ns.startupPending or not ns.startupLater or ns.safeMode or ns.oldCopy then return 0 end
     for key, c in pairs(ns.moduleCost or {}) do
         if type(c) == "table" and not ns.startupPending[key] then Remember(key, c.ms, false) end
     end
-    if #ns.startupLater == 0 then return 0 end
-    local n = #ns.startupLater
-    local function Go() ns:After(ns.STARTUP_LATER_DELAY, function() ns:StartupRunLater() end) end
-    if entered then Go() else ns.startupGo = Go end
-    ns:After(30, function() if ns.startupGo then local go = ns.startupGo; ns.startupGo = nil; go() end end)   -- (in case the event never came)
+    local n = #(ns.startupLater or {})
+    if n == 0 then ns.startupLaterDone = true; return 0 end
+    local function Go() Schedule(ns.STARTUP_LATER_DELAY, function() ns:StartupRunLater() end) end
+    if entered then Go() else
+        ns.startupGo = Go
+        Schedule(30, function() if ns.startupGo then local go = ns.startupGo; ns.startupGo = nil; go() end end)
+    end
     return n
 end
 do
     local f = CreateFrame("Frame")
     pcall(f.RegisterEvent, f, "PLAYER_ENTERING_WORLD")
+    pcall(f.RegisterEvent, f, "PLAYER_REGEN_ENABLED")
     f:SetScript("OnEvent", function(self, event)
-        if event ~= "PLAYER_ENTERING_WORLD" then return end
-        entered = true
-        self:UnregisterAllEvents()
-        if ns.startupGo then local go = ns.startupGo; ns.startupGo = nil; pcall(go) end
+        if event == "PLAYER_ENTERING_WORLD" then
+            entered = true
+            if ns.startupGo then
+                local go = ns.startupGo; ns.startupGo = nil; ticket = nil; Disarm(); go()
+            end
+        elseif event == "PLAYER_REGEN_ENABLED" and not running and not ticket and entered and ns.startupLater and #ns.startupLater > 0 then
+            ns:StartupRunLater()
+        end
     end)
 end
 
@@ -198,7 +235,7 @@ function ns.StartupRows(costs, later, budget)
     local rows = {}
     for key, c in pairs(costs or {}) do
         local ms = type(c) == "table" and tonumber(c.ms) or nil
-        if ms then rows[#rows + 1] = { key = key, ms = ms, later = (later and later[key]) and true or false,
+        if ms and ms == ms and ms >= 0 and ms < math.huge then rows[#rows + 1] = { key = key, ms = ms, later = (later and later[key]) and true or false,
             over = budget > 0 and ms > budget, must = ns.StartupMustLogin(key) } end
     end
     table.sort(rows, function(a, b) if a.ms ~= b.ms then return a.ms > b.ms end return a.key < b.key end)

@@ -100,8 +100,8 @@ ns.guideTopics = {
       text = "/fgui reset puts the current profile back to how the add-on comes. /fgui windows reset only puts the game's windows back where they open." },
     { title = "Click casting", tab = "combat", find = "Click casting", keys = "click cast mouse heal mouseover unit frame spell",
       text = "In Frames and bars › Raid frames, bind a mouse button (with or without a modifier) to a spell. Clicking any unit frame then casts it on that player." },
-    { title = "Choosing cooldowns and buff alerts", tab = "combat", keys = "cooldown tracker choose add ability spell buff alert list",
-      text = "Combat › Cooldowns holds the abilities for the cooldown tracker, and Combat › Alerts and warnings the buffs for buff alerts." },
+    { title = "Choosing cooldowns and buff alerts", tab = "combat", keys = "tracked cooldown choose add ability spell buff alert list",
+      text = "Combat › Cooldowns holds the abilities for cooldown pulse and timeline, and Combat › Alerts and warnings the buffs for buff alerts." },
     { title = "Showing a panel only at certain times", tab = "layout", find = "Move panels", keys = "hide show only combat visible fade target panel",
       text = "In move mode, right-click a panel and click its \"Show:\" button to step through always, only in combat, only out of combat and only with a target." },
     { title = "Switching a feature on or off", tab = "features", low = true, keys = "switch feature turn schalter interruptor",
@@ -232,6 +232,8 @@ function ns:GuideShow(entry)
     if entry.tab then
         local hit
         if entry.find then
+            if ns.optUI and ns.optUI.EnsureHost then ns.optUI.EnsureHost(entry.tab) end
+            if entry.tab == "tools" and ns.toolsPage and ns.toolsPage.IndexBlocks then ns.toolsPage.IndexBlocks() end
             for _, e in ipairs(ns.optionIndex or {}) do
                 if e.tab == entry.tab and e.label == entry.find then hit = { tab = e.tab, label = e.label, frame = e.frame } break end
             end
@@ -611,7 +613,7 @@ function ns.BuildToolsPage(page)
     Heading(page, "Open a window", 0, 0, 736)
     local registry=ns.toolsRegistry
     T.windowButtons = {}
-    local capacity=math.max(40,#registry.list())
+    local capacity=24
     local category,mode,offset=nil,nil,0
     local draw
     local filter=ns:CreateButton(page,"All tools",W-6,22,function()
@@ -801,37 +803,62 @@ function ns.BuildToolsPage(page)
         f.Refresh = E.Draw
         return f
     end
-    for i, def in ipairs(ns.toolLists) do
-        T.listBlocks[def.key] = Block(def, function(d) return ns:ToolListRows(d) end, function(d, text) return ns:ToolListAdd(d, text) end)
-        T.listBlocks[i] = T.listBlocks[def.key]
+    local defs = { list = ns.toolLists, rule = ns.toolRules }
+    local function Find(kind, key)
+        for i, d in ipairs(defs[kind] or {}) do if i == key or d.key == key then return i, d end end
     end
-    for i, def in ipairs(ns.toolRules) do
-        T.ruleBlocks[def.key] = Block(def, function(d) return d.rows() end, function(d, text, choice) return d.add(Trim(text), choice) end)
-        T.ruleBlocks[i] = T.ruleBlocks[def.key]
+    local failedBlocks = {}
+    function T.GetBlock(kind, key)
+        local i, def = Find(kind, key)
+        if not def then return nil end
+        local blocks = kind == "list" and T.listBlocks or T.ruleBlocks
+        if blocks[i] then return blocks[i] end
+        local token = kind .. ":" .. i
+        if failedBlocks[token] then return nil end
+        local count = #(ns.optionIndex or {})
+        local oldTab, oldHead = ns.indexingTab, ns.indexingHead
+        ns.indexingTab, ns.indexingHead = "tools", nil
+        local ok, f
+        if kind == "list" then
+            ok, f = pcall(Block, def, function(d) return ns:ToolListRows(d) end, function(d, text) return ns:ToolListAdd(d, text) end)
+        else
+            ok, f = pcall(Block, def, function(d) return d.rows() end, function(d, text, choice) return d.add(Trim(text), choice) end)
+        end
+        ns.indexingTab, ns.indexingHead = oldTab, oldHead
+        if not ok or type(f) ~= "table" then
+            failedBlocks[token] = true
+            for n = #(ns.optionIndex or {}), count + 1, -1 do ns.optionIndex[n] = nil end
+            return nil
+        end
+        blocks[i], blocks[def.key] = f, f
+        return f
     end
-    -- an item shift-clicked while the restock box is being typed in goes into it
-    local stock = T.listBlocks.restock and T.listBlocks.restock.editor.addBox
-    if stock and type(hooksecurefunc) == "function" then
+    function T.IndexBlocks()
+        for kind, list in pairs(defs) do for i in ipairs(list) do T.GetBlock(kind, i) end end
+    end
+    -- A single link hook consults an already constructed editor, never creates one in a protected callback.
+    if type(hooksecurefunc) == "function" and ChatFrameUtil then
         pcall(hooksecurefunc, ChatFrameUtil, "InsertLink", function(link)
-            if type(link) == "string" and stock.HasFocus and stock:HasFocus() == true and stock.Insert then stock:Insert(link .. " ") end
+            local block = T.listBlocks.restock
+            local stock = block and block.editor.addBox
+            if stock and type(link) == "string" and stock.HasFocus and stock:HasFocus() == true and stock.Insert then stock:Insert(link .. " ") end
         end)
     end
-    -- (one list at a time, by its place in ns.toolLists: for the guide and the tests)
     local at = 1
-    local function DrawList() local n = T.listBlocks[at].editor.Draw(); T.listCount = n; return n end
+    local function DrawList() local b = T.GetBlock("list", at); if not b then return 0 end; local n = b.editor.Draw(); T.listCount = n; return n end
     T.DrawList = DrawList
-    T.SetList = function(i) if T.listBlocks[i] then at = i end; return DrawList() end
-    T.AddNow = function() local ok = T.listBlocks[at].editor.Add(); T.listCount = T.listBlocks[at].editor.count; return ok end
+    T.SetList = function(i) if Find("list", i) then at = i end; return DrawList() end
+    T.AddNow = function() local b = T.GetBlock("list", at); if not b then return false end; local ok = b.editor.Add(); T.listCount = b.editor.count; return ok end
     local R = { at = 1 }
     function R.Set(i, choice)
-        if T.ruleBlocks[i] then R.at = i end
-        local E = T.ruleBlocks[R.at].editor
+        if Find("rule", i) then R.at = i end
+        local b = T.GetBlock("rule", R.at); if not b then return 0 end
+        local E = b.editor
         R.addBox, R.chooser = E.addBox, E.chooser
         return E.Set(choice)
     end
-    function R.Add() return T.ruleBlocks[R.at].editor.Add() end
-    function R.Draw() local n = 0; for _, def in ipairs(ns.toolRules) do n = T.ruleBlocks[def.key].editor.Draw() end; return n end
-    R.addBox = T.ruleBlocks[1].editor.addBox
+    function R.Add() local b = T.GetBlock("rule", R.at); return b and b.editor.Add() end
+    function R.Draw() local n = 0; for _, def in ipairs(ns.toolRules) do local b = T.ruleBlocks[def.key]; if b then n = b.editor.Draw() end end; return n end
     T.rules = R
 
     -- stepping through other add-ons' fonts and textures: the next choice after `now` in `names`
@@ -845,7 +872,7 @@ function ns.BuildToolsPage(page)
     end
 
     page.Refresh = function()
-        for _, def in ipairs(ns.toolLists) do T.listBlocks[def.key].editor.Draw() end
+        for _, def in ipairs(ns.toolLists) do local b = T.listBlocks[def.key]; if b then b.editor.Draw() end end
         R.Draw(); DrawSuggest(); T.RefreshWindows()
     end
     page.Refresh()

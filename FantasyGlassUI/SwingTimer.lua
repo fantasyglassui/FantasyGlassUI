@@ -39,8 +39,7 @@ ns:NewModule("swingTimer", function()
         b.time:SetPoint("RIGHT", -3, 0)
         b.scOnStyle = function(self, on)                       -- the frame style: text in from the points
             local inset = on and 10 or 3
-            self.label:ClearAllPoints(); self.label:SetPoint("LEFT", inset, 0)
-            self.time:ClearAllPoints(); self.time:SetPoint("RIGHT", -inset, 0)
+            ns:AlignBarLabels(self.label, self.time, inset)
         end
         ns:StarcutStyleBar(b, true)
         b:Hide()
@@ -60,6 +59,13 @@ ns:NewModule("swingTimer", function()
         return 1
     end
 
+    local tick, ticking
+    local function Wake()
+        if not ticking and tick then holder:SetScript("OnUpdate", tick); ticking = true end
+    end
+    local function Sleep()
+        if ticking then holder:SetScript("OnUpdate", nil); ticking = false end
+    end
     local function Start(i, dur)
         local b = bars[i]
         if Secret(dur) then
@@ -72,11 +78,11 @@ ns:NewModule("swingTimer", function()
         end
         b.start, b.active = GetTime(), true
         b:SetAlpha(1)
-        b:Show()
+        b:Show(); Wake()
     end
 
     local preview = false
-    holder:SetScript("OnUpdate", ns:Guard("Swing timers", function()
+    tick = ns:Guard("Swing timers", function()
         local now = GetTime()
         if preview then                               -- keep sample swings going
             if not bars[1].active then Start(1, 2.6) end
@@ -99,7 +105,11 @@ ns:NewModule("swingTimer", function()
                 end
             end
         end
-    end))
+        if not preview then
+            for _, b in ipairs(bars) do if b.active then return end end
+            Sleep()
+        end
+    end)
 
     pcall(ev.RegisterUnitEvent, ev, "UNIT_ATTACK_SPEED", "player")
     ev:RegisterEvent("PLAYER_REGEN_ENABLED")
@@ -166,8 +176,9 @@ ns:NewModule("swingTimer", function()
 
     ns:RegisterPreview(function(on)
         preview = on
-        if not on then
+        if on then Wake() else
             for _, b in ipairs(bars) do b.active = false; b:Hide() end
+            Sleep()
         end
     end)
 end)

@@ -51,7 +51,7 @@ local function BuildLook(page)
     -- window wears a look of its own, so a role would give them the look's colours instead. Only the
     -- chrome (names, the ring, the buttons) uses roles.
     -- (14.0: Favorites, shown once a theme is starred)
-    local FAMILIES = { { "GLASS", "Glass" }, { "FANTASY", "Fantasy" }, { "CELESTIAL", "Celestial" }, { "FAVORITE", "Favorites" }, { "RECENT", "Recent" }, { "MOSTUSED", "Most used" }, { "FORCLASS", "Your class" }, { "SEASON", "Seasonal" }, { "MINE", "Your themes" }, { "HIDDEN", "Hidden" }, { "QUIZ", "Quiz" } }
+    local FAMILIES = { { "GLASS", "Glass" }, { "FANTASY", "Fantasy" }, { "CELESTIAL", "Celestial" }, { "LEGACY", "Legacy" }, { "FAVORITE", "Favorites" }, { "RECENT", "Recent" }, { "MOSTUSED", "Most used" }, { "FORCLASS", "Your class" }, { "SEASON", "Seasonal" }, { "MINE", "Your themes" }, { "HIDDEN", "Hidden" }, { "QUIZ", "Quiz" } }
     local FAMILY_LINE = {
         GLASS = "See-through panes with soft shadows and a bright top edge.",
         FANTASY = "Solid panels with a dark rim, a grain and corner ornaments.",
@@ -61,6 +61,7 @@ local function BuildLook(page)
         return (t.style == "GLASS") and "GLASS" or (t.style == "CELESTIAL") and "CELESTIAL" or "FANTASY"
     end
     local function GroupOf(t)
+        if ns.SignaturePickerGroup then return ns.SignaturePickerGroup(t) end
         if t.custom then return "MINE" end
         return StyleFamily(t)
     end
@@ -233,7 +234,13 @@ local function BuildLook(page)
             if key == (ns.db.theme or "SMOKE") then ns:Paint(b.text, "SetTextColor", "@accent") else ns:Paint(b.text, "SetTextColor", "text") end
             ShowSwatch(b.swatch, key)
             local ec = ns:ThemeColors(key)                   -- (14.0, idea 250)
-            if ns.SetEmblem and ec then b.emblemShape = ns.SetEmblem(b.emblem, key); b.emblem:SetVertexColor(ec.accent[1], ec.accent[2], ec.accent[3], 0.9) end
+            if ns.SetEmblem and ec then
+                local art = ns.SignatureTexturePath(key, "star", "portraits")
+                if art then
+                    b.emblem:SetTexture(ns.MEDIA .. "starcut\\" .. art); b.emblem:SetTexCoord(0,1,0,1); b.emblemShape = nil
+                else b.emblemShape = ns.SetEmblem(b.emblem, key) end
+                b.emblem:SetVertexColor(ec.accent[1], ec.accent[2], ec.accent[3], 0.9)
+            end
             b.picked = (key == picker.picked)
             b.ring:SetShown(key == picker.picked)
             b.fav:SetShown(ns:IsFavoriteTheme(key))
@@ -278,6 +285,8 @@ local function BuildLook(page)
     -- the family control
     local function ShowFamily(which)
         picker.family = which
+        picker.moreFamilies = not ns.SignaturePrimaryGroup(which)
+        if not picker.moreFamilies then picker.lastPrimaryFamily = which end
         if which == "QUIZ" and picker.QuizStart then picker.QuizStart() end      -- (14.0, idea 195: from the first question)
         picker.Search("")                                    -- (14.0: a family's button leaves the search; it draws)
     end
@@ -287,17 +296,35 @@ local function BuildLook(page)
         familyButtons[def[1]] = b
     end
     picker.familyButtons = familyButtons
+    local more = Choice("More...", 100, function()
+        if picker.moreFamilies and not ns.SignaturePrimaryGroup(picker.family) then
+            local previous = picker.lastPrimaryFamily
+            if previous == "FAVORITE" and not (type(ns.db.favoriteThemes) == "table" and #ns.db.favoriteThemes > 0) then previous = nil end
+            ShowFamily(previous or "GLASS")
+        else
+            picker.moreFamilies = not picker.moreFamilies
+            picker.LayFamilies()
+        end
+    end)
+    picker.moreFamilyButton = more
+    O.Tip(more, "More...", "Recent, most used, class, seasonal, custom, hidden and quiz collections.")
     O.Tip(familyButtons.QUIZ, "Find my theme", "Five short questions, then the three themes that suit your answers best, to try.")
     O.Tip(familyButtons.MOSTUSED, "Most used", "The themes you have worn longest. Counted on this computer only and never sent anywhere: there are no counts from other players. /fgui theme used clear forgets them.")
     O.Tip(familyButtons.HIDDEN, "Hidden", "The themes you hid with Shift-right-click. Shift-right-click one here to show it again.")
     -- (14.0) the buttons that show stand side by side, no gaps, and narrow together when the card is narrow
-    local familyShown = { GLASS = true, FANTASY = true, CELESTIAL = true, FORCLASS = true, QUIZ = true }
+    local familyShown = { GLASS = true, FANTASY = true, CELESTIAL = true, LEGACY = true, FORCLASS = true, QUIZ = true }
     picker.familyShown = familyShown
     -- (14.0) A label longer than that share (another language, or all eleven groups shown) makes its button
     -- wider; when the row would then run past the card, every button gives way in proportion (O.RowWidths).
     function picker.LayFamilies()
-        local shown = {}
-        for _, def in ipairs(FAMILIES) do if familyShown[def[1]] then shown[#shown + 1] = familyButtons[def[1]] end end
+        local shown, visible = {}, {}
+        if picker.moreFamilies == nil then picker.moreFamilies = not ns.SignaturePrimaryGroup(picker.family) end
+        for _, key in ipairs(ns.SignaturePickerNav(FAMILIES, familyShown, picker.moreFamilies)) do
+            shown[#shown + 1] = familyButtons[key]; visible[key] = true
+        end
+        for _, def in ipairs(FAMILIES) do familyButtons[def[1]]:SetShown(visible[def[1]] == true) end
+        more.text:SetText(ns:Tr(picker.moreFamilies and "Back" or "More..."))
+        shown[#shown + 1] = more
         local n = #shown
         local room = picker.width or 736
         local bw = math.max(60, math.min(110, math.floor((room - (n - 1) * 6) / math.max(1, n))))
@@ -437,7 +464,7 @@ local function BuildLook(page)
         local v = ns.PickerViewLoad and ns.PickerViewLoad(ns.db.pickerView)
         picker.viewLoaded = true
         if not v then return nil end
-        if v.family then picker.family = v.family end
+        if v.family then picker.family = v.family; picker.moreFamilies = not ns.SignaturePrimaryGroup(v.family) end
         picker.byColor, picker.byMood, picker.sort, picker.shade = v.byColor, v.byMood, v.sort, v.shade
         sortBtn.text:SetText(ns:Tr(Label(SORTS, picker.sort)))
         shadeBtn.text:SetText(ns:Tr(Label(SHADES, picker.shade)))
@@ -558,6 +585,8 @@ local function BuildLook(page)
     local S = {}
     S.edge = Tex(host, "BACKGROUND", 0); S.edge:SetAllPoints()
     S.fill = Tex(host, "BACKGROUND", 1); S.fill:SetPoint("TOPLEFT", 2, -2); S.fill:SetPoint("BOTTOMRIGHT", -2, 2)
+    S.surface = Tex(host, "BACKGROUND", 2)
+    S.surface:SetAllPoints(S.fill); S.surface:Hide()
     S.gloss = Tex(host, "BORDER", 0); S.gloss:SetPoint("TOPLEFT", 2, -2); S.gloss:SetPoint("TOPRIGHT", -2, -2); S.gloss:SetHeight(1)
     S.portEdge = Tex(host, "ARTWORK", 0); S.portEdge:SetSize(42, 42); S.portEdge:SetPoint("TOPLEFT", 12, -12)
     S.port = Tex(host, "ARTWORK", 1); S.port:SetPoint("TOPLEFT", S.portEdge, "TOPLEFT", 1, -1); S.port:SetPoint("BOTTOMRIGHT", S.portEdge, "BOTTOMRIGHT", -1, 1)
@@ -782,13 +811,16 @@ local function BuildLook(page)
         local t = key and ns.themes[key]
         if not t then return end
         picker.family = GroupOf(t)
+        picker.moreFamilies = not ns.SignaturePrimaryGroup(picker.family)
         picker.picked = key
         picker.scrollTo = nil
         picker.Search("")                                    -- (14.0: out of a search, into the theme's family; it draws)
     end
     picker.Visit = Visit
     local like = ns:CreateButton(pv, "More like this", math.floor((PV_W - 6) / 2), 24, function()
-        Visit(ns:ThemeLike(picker.picked))
+        if ns.SignatureTheme and ns.SignatureTheme(picker.picked) and picker.picked == ns.db.theme then
+            if ns:CycleSignatureMode() then Refresh() end
+        else Visit(ns:ThemeLike(picker.picked)) end
     end)
     like:SetPoint("TOPLEFT", own, "BOTTOMLEFT", 0, -8)
     function picker.Shuffle()
@@ -917,9 +949,48 @@ local function BuildLook(page)
         V(X.edge, c.border); V(X.fill, c.bg); V(X.portEdge, c.border); V(X.port, c.plate)
         V(X.hpBack, c.border, 0.55); V(X.hp, c.accent); V(X.mpBack, c.border, 0.55); V(X.mp, a2, 0.85)      -- (14.0: the accent's partner)
         V(X.plateEdge, c.border); V(X.plate, c.plate)
+        local faceted = ns.StarcutOn() and ns.StarcutPart("starcutButtons")
+        local forced = ns.BagFacetForce and ns.BagFacetForce()
+        if forced ~= nil then faceted = forced end
+        local slotArt
+        if faceted then
+            local design = (ns.StarcutComponentOverride and ns.StarcutComponentOverride("buttons"))
+                or (ns.SignatureArtDesign and ns.SignatureArtDesign(key,"buttons"))
+                or ns.StarcutDesignNow()
+            slotArt = (ns.SignatureTexturePath and ns.SignatureTexturePath(key,"slot_ring","buttons"))
+                or ns.StarcutArt("facet_ring","facet_ring",design,"buttons",key)
+        end
+        X.slotEdge:SetTexture(slotArt and (ns.MEDIA .. "starcut\\" .. slotArt) or ns.FLAT)
+        X.slot:SetTexture(faceted and (ns.MEDIA .. "starcut\\facet") or ns.FLAT)
         X.slotEdge:SetVertexColor(0.64, 0.21, 0.93, 1); V(X.slot, c.plate)
+        local role = c.style == "GLASS" and "pane" or c.style == "FANTASY" and "panel" or "sky_feature"
+        local asset = ns.SignatureTexturePath and ns.SignatureTexturePath(key, role, "windows")
+        if asset and X.surface then
+            X.surface:SetTexture(ns.MEDIA .. "starcut\\" .. asset)
+            X.surface:ClearAllPoints()
+            if c.style == "CELESTIAL" then
+                X.surface:SetPoint("TOPRIGHT", X.fill, "TOPRIGHT", 0, 0)
+                X.surface:SetSize(100, 100)
+            else
+                X.surface:SetAllPoints(X.fill)
+            end
+            X.surface:SetTexCoord(0, 1, 0, 1)
+            local tint = c.style == "FANTASY" and c.border or c.style == "CELESTIAL" and c.accent or {1,1,1}
+            V(X.surface, tint, c.style == "FANTASY" and 0.18 or c.style == "CELESTIAL" and 0.28 or 0.80)
+            X.surface:Show()
+        elseif X.surface then X.surface:Hide() end
         X.gloss:SetVertexColor(1, 1, 1, c.style == "GLASS" and 0.5 or 0)
-        for _, d in ipairs(X.studs) do
+        local corner = c.style == "FANTASY" and ns.SignatureTexturePath and ns.SignatureTexturePath(key, "corner", "windows")
+        for i, d in ipairs(X.studs) do
+            if corner then
+                d:SetTexture(ns.MEDIA .. "starcut\\" .. corner)
+                d:SetSize(14, 14)
+                local x, y = i % 2 == 0, i > 2
+                d:SetTexCoord(x and 1 or 0, x and 0 or 1, y and 1 or 0, y and 0 or 1)
+            else
+                d:SetTexture(ns.MEDIA .. "dot.tga")
+                d:SetSize(6, 6); d:SetTexCoord(0, 1, 0, 1)
+            end
             if c.style == "CELESTIAL" then V(d, c.accent) else V(d, c.border) end
             d:SetShown(c.style ~= "GLASS")
         end
@@ -952,13 +1023,24 @@ local function BuildLook(page)
         if ns.StarcutRimColor then r, g, b = ns.StarcutRimColor(key) end
         if type(r) ~= "number" then r, g, b = c.border[1], c.border[2], c.border[3] end
         X.scRim = { r, g, b }
+        if ns.StarcutArt and ns.SignatureArtDesign then
+            local design = (ns.StarcutComponentOverride and ns.StarcutComponentOverride("portraits")) or ns.SignatureArtDesign(key, "portraits") or ns.StarcutDesignNow()
+            X.scRing:SetTexture(ns.MEDIA .. "starcut\\" .. ns.StarcutArt("ring", "ring", design, "portraits", key))
+        end
         X.scEdge:SetVertexColor(r, g, b, 1)
         X.scFill:SetVertexColor(c.plate[1], c.plate[2], c.plate[3], 1)
         X.scRing:SetVertexColor(r, g, b, 0.9)
         local shape = nil
         if ns.GemArt then local _; _, shape = ns.GemArt(key) end
-        if ns.GemOnto then ns.GemOnto(X.scGem, shape) end
-        X.scGemShape = shape
+        local art = ns.SignatureTexturePath and ns.SignatureTexturePath(key, "star", "portraits")
+        if art then
+            X.scGem:SetTexture(ns.MEDIA .. "starcut\\" .. art)
+            X.scGem:SetTexCoord(0, 1, 0, 1)
+            X.scGemShape = nil
+        else
+            if ns.GemOnto then ns.GemOnto(X.scGem, shape) end
+            X.scGemShape = shape
+        end
         X.scGem:SetVertexColor(c.accent[1], c.accent[2], c.accent[3], 1)
         return true
     end
@@ -978,6 +1060,15 @@ local function BuildLook(page)
         -- (14.0) the theme's own few words first, then its story line (ideas 242 and 249), or its family's line
         local note, story = ns:ThemeName(key):match("%((.-)%)%s*$"), nil
         if ns.ThemeAbout then note, story = ns.ThemeAbout(key) end
+        local sig = ns.SignatureTheme and ns.SignatureTheme(key)
+        if sig then
+            note, story = nil, ns:Tr(sig.description)
+        end
+        local editing = sig and key == ns.db.theme
+        local modeLabels = {MINIMAL="Minimal",BALANCED="Balanced",ORNATE="Ornate",MANUAL="Manual"}
+        if picker.like and picker.like.text then
+            picker.like.text:SetText(editing and (ns:Tr("Art") .. ": " .. ns:Tr(modeLabels[ns.SignatureMode()])) or ns:Tr("More like this"))
+        end
         picker.storyText = story
         picker.descText = (note and (note:sub(1, 1):upper() .. note:sub(2) .. ". ") or "") .. (story or ns:Tr(FAMILY_LINE[fam]))
         pvName:SetText(picker.nameText)
@@ -1032,7 +1123,7 @@ local function BuildLook(page)
         local recent, seasonal, favorite = {}, {}, {}
         local hidden = ns.HiddenThemeList and ns.HiddenThemeList() or {}           -- (14.0, ideas 194, 87 and 195)
         local used = ns.MostUsedThemes and ns.MostUsedThemes(8) or {}
-        local lists = { GLASS = {}, FANTASY = {}, CELESTIAL = {}, MINE = mine, RECENT = recent, SEASON = seasonal, FAVORITE = favorite,
+        local lists = { GLASS = {}, FANTASY = {}, CELESTIAL = {}, LEGACY = {}, MINE = mine, RECENT = recent, SEASON = seasonal, FAVORITE = favorite,
                         FORCLASS = ns.ClassThemes and ns.ClassThemes() or {},       -- (14.0, idea 20) suggested for your class
                         HIDDEN = hidden, MOSTUSED = used, QUIZ = (picker.quiz and picker.quiz.result) or {} }
         for _, key in ipairs(ns.themeOrder) do
@@ -1112,6 +1203,8 @@ local function BuildLook(page)
         back:SetShown(before ~= nil)
         picker.backKey = before
         if not (picker.picked and ns.themes[picker.picked]) then picker.picked = ns.db.theme or "SMOKE" end
+        local picked = ns.SignatureVisiblePick(list, picker.picked)
+        if picked ~= picker.picked then picker.picked, picker.hover = picked, nil end
         Place()
         Preview()
     end
@@ -1129,7 +1222,10 @@ local function BuildLook(page)
         local t = ns.themes[now]
         picker.picked = now
         if t then picker.family = GroupOf(t) end
+        if first and picker.family == "LEGACY" then picker.family = "GLASS" end
+        picker.moreFamilies = not ns.SignaturePrimaryGroup(picker.family)
         if first and picker.LoadView then picker.LoadView() end      -- (14.5, idea 188: the view from last time)
+        if ns.SignaturePrimaryGroup(picker.family) then picker.lastPrimaryFamily = picker.family end
         picker.scrollTo = nil
         local retired = ns.retiredShowTwin and ns.RETIRED_THEME_NAMES and ns.RETIRED_THEME_NAMES[ns.retiredShowTwin]
         if retired then                                      -- (14.5, idea 190) after the chat line: the twin, under the old name

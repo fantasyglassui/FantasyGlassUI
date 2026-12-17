@@ -239,7 +239,7 @@ ns.CHAR_TYPES = {
     ALT  = { label = "Alt", profile = "Alts", desc = "Every alt shares one profile, a copy of your main's." },
     BANK = { label = "Bank", profile = "Bank characters", desc = "Every bank character shares one profile: the fight panels off, the bag, mail and auction helpers on." },
 }
-ns.BANK_OFF = { "cooldowns", "cdTimeline", "cooldownPulse", "roleHUD", "threatMeter", "damageMeter", "bossTimer", "swingTimer", "combatTimer",
+ns.BANK_OFF = { "cdTimeline", "cooldownPulse", "roleHUD", "threatMeter", "damageMeter", "bossTimer", "swingTimer", "combatTimer",
                 "aggroWarn", "executeLine", "buffAlerts", "buffMissing", "deathRecap", "raidFrames", "ufBoss", "ufArena", "questTracker", "xpBar",
                 "focusCastAlert", "imbueReminder", "pullCheck" }
 ns.BANK_ON = { "storage", "itemCounts", "mailTools", "mailAlts", "auctionMemory", "auctionScan", "sellHints", "auctionHelper", "goldLedger", "tradeLog" }
@@ -444,12 +444,20 @@ end
 function ns.ImportPlan(items, engine, scaleOf)
     scaleOf = scaleOf or PanelScale
     local out, seen = {}, {}
-    for _, it in ipairs(items or {}) do
-        local key = it.key or (it.page and ns.ImportBarKey(it.page, engine))
-        if key and not seen[key] then
-            seen[key] = true
-            local s = scaleOf(key)
-            out[#out + 1] = { key = key, pos = { it.point, it.rel or it.point, math.floor(it.x / s * 10 + 0.5) / 10, math.floor(it.y / s * 10 + 0.5) / 10 } }
+    local allowed = {}
+    for _, k in pairs(ns.IMPORT_UNITS) do allowed[k] = true end
+    for page in pairs(ns.IMPORT_PAGE_BAR) do allowed[ns.ImportBarKey(page, engine)] = true end
+    for _, it in ipairs(type(items) == "table" and items or {}) do
+        if type(it) == "table" and not Secret(it) and not Secret(it.key) and not Secret(it.page)
+            and not Secret(it.point) and not Secret(it.rel) and POINTS[it.point] and (it.rel == nil or POINTS[it.rel]) and Num(it.x) and Num(it.y) then
+            local key = it.key or (it.page and ns.ImportBarKey(it.page, engine))
+            if key and allowed[key] and not seen[key] then
+                local ok, scale = pcall(scaleOf, key)
+                if ok and Num(scale) and scale > 0 and Num(it.x / scale) and Num(it.y / scale) then
+                    seen[key] = true
+                    out[#out + 1] = { key = key, pos = { it.point, it.rel or it.point, math.floor(it.x / scale * 10 + 0.5) / 10, math.floor(it.y / scale * 10 + 0.5) / 10 } }
+                end
+            end
         end
     end
     return out
@@ -461,7 +469,7 @@ function ns.ImportSourcesHere()
     for _, src in ipairs(ns.IMPORT_SOURCES) do
         local ok, loaded = false, false
         if isLoaded then ok, loaded = pcall(isLoaded, src.addon) end
-        if ok and loaded == true and type(_G[src.db]) == "table" then here[#here + 1] = src end
+        if ok and not Secret(loaded) and loaded == true and not Secret(_G[src.db]) and type(_G[src.db]) == "table" then here[#here + 1] = src end
     end
     return here
 end
@@ -469,10 +477,12 @@ function ns:ImportLayoutFrom(id)
     local src
     for _, s in ipairs(ns.ImportSourcesHere()) do if s.id == id then src = s end end
     if not src then return false, "not loaded" end
-    if ns.Yes(InCombatLockdown()) then return false, "fight" end
+    local combatOK, combat = pcall(InCombatLockdown)
+    if not combatOK or Secret(combat) or combat ~= false then return false, "fight" end
     local ok, items = pcall(src.read, _G[src.db], ns:CharKey())
     if not ok or type(items) ~= "table" then return false, "unreadable" end
-    local plan = ns.ImportPlan(items, ns.db.barEngine)
+    local planned, plan = pcall(ns.ImportPlan, items, ns.db.barEngine)
+    if not planned then return false, "unreadable" end
     if #plan == 0 then return 0 end
     local keys = {}
     for _, p in ipairs(plan) do keys[#keys + 1] = p.key end

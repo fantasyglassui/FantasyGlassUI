@@ -1055,7 +1055,7 @@ function ns.PlannerSeen(kind)
     while #out > ns.PLANNER_SEEN_CAP do table.remove(out, 1) end
 end
 
-do
+if ns:ReforgedRecorderWanted("FantasyGlassUI_Planner") then
     local ev = CreateFrame("Frame")
     for e in pairs(SEEN_EVENT) do pcall(ev.RegisterEvent, ev, e) end
     ev:SetScript("OnEvent", ns:Guard("PlannerSeen", function(_, event) if SEEN_EVENT[event] then ns.PlannerSeen(SEEN_EVENT[event]) end end))
@@ -1100,7 +1100,7 @@ function ns.PlannerRecordTimed(id)
     end
 end
 
-do
+if ns:ReforgedRecorderWanted("FantasyGlassUI_Planner") then
     local ev = CreateFrame("Frame")
     pcall(ev.RegisterEvent, ev, "QUEST_ACCEPTED")
     ev:SetScript("OnEvent", ns:Guard("PlannerTimed", function(_, event, a, b)
@@ -1256,7 +1256,7 @@ end
 
 -- Events and the 10 second ticker. The initial login's time is kept too (memory only): a planner folder
 -- loaded a moment after it still says where you left off (PlannerRecords.lua).
-do
+if ns:ReforgedRecorderWanted("FantasyGlassUI_Planner", "FantasyGlassUI_Analytics") then
     local ev = CreateFrame("Frame")
     for _, e in ipairs({ "PLAYER_LEVEL_UP", "PLAYER_ENTERING_WORLD" }) do pcall(ev.RegisterEvent, ev, e) end
     local loginAt
@@ -1268,13 +1268,10 @@ do
             loginAt = Read(GetTime)
         end
     end))
-    local acc, last = 0, nil
+    local last
     ns.plannerRecordsFrame = ev
-    function ns.PlannerLevelGapReset() acc, last = 0, nil end      -- (as after a reload: the next tick adds nothing)
-    ev:SetScript("OnUpdate", ns:Guard("Planner records", function(_, elapsed)
-        acc = acc + (tonumber(elapsed) or 0)
-        if acc < TICK then return end
-        acc = 0
+    function ns.PlannerLevelGapReset() last = nil end
+    ns:Every(TICK, "Planner records", function()
         local now = GetTime()
         local gap = last and (now - last) or 0           -- (the first tick after a login or a reload adds nothing)
         last = now
@@ -1283,7 +1280,7 @@ do
             local panel = _G.FantasyGlassUIGuide
             if type(panel) == "table" and panel.IsShown and panel:IsShown() then ns:GuideRedraw() end
         end
-    end))
+    end)
 end
 
 ------------------------------------------------------------------------------------------
@@ -1318,7 +1315,7 @@ local function CatchUp(away, since)
     end
 end
 
-do
+if ns:ReforgedRecorderWanted("FantasyGlassUI_Planner") then
     local ev = CreateFrame("Frame")
     pcall(ev.RegisterEvent, ev, "PLAYER_ENTERING_WORLD")
     pcall(ev.RegisterEvent, ev, "PLAYER_LOGOUT")
@@ -1433,7 +1430,7 @@ function ns.PlannerDuoRegister()
     if type(chat) == "table" and chat.RegisterAddonMessagePrefix then registered = pcall(chat.RegisterAddonMessagePrefix, DUO_PREFIX) end
 end
 
-do
+if ns:ReforgedRecorderWanted("FantasyGlassUI_Planner") then
     local ev = CreateFrame("Frame")
     pcall(ev.RegisterEvent, ev, "PLAYER_LOGIN")
     pcall(ev.RegisterEvent, ev, "PLAYER_REGEN_ENABLED")

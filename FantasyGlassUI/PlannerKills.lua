@@ -225,6 +225,7 @@ do
         end
     end
 
+    if not ns:ReforgedRecorderWanted("FantasyGlassUI_Planner") then return end
     local ev = CreateFrame("Frame")
     for _, e in ipairs({ "PLAYER_XP_UPDATE", "CHAT_MSG_COMBAT_XP_GAIN", "UPDATE_EXHAUSTION", "PLAYER_ENTERING_WORLD" }) do pcall(ev.RegisterEvent, ev, e) end
     local handler = ns:Guard("Planner kills", OnEvent)

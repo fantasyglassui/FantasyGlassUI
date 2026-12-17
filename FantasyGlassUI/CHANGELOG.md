@@ -2,10 +2,128 @@
 
 The releases published on CurseForge. Each lists what changed since the release before it.
 
-## 15.5.1
+## Refinement DEV05 — targeted release-candidate polish (15.6.0 development)
 
-- Buffs and debuffs: no more "Auras cannot be accessed when secret while tainted by 'FantasyGlassUI'" error when Edit Mode updates. On WoW Forever the buff and debuff rows now move with the game's Edit Mode (Esc > Edit Mode) instead of `/fgui move`; if you had moved them before, the add-on tells you once.
-- Action bars: no more "SetCooldown ... Secret values are only allowed during untainted execution" error. The cooldown numbers switch writes the game's own setting only when it is off, instead of at every login.
+- Unit-frame aura cooldowns reappear after a readable timer replaces a failed timer, and recycled aura rims leave the accent paint registry before semantic coloring.
+- Enemy nameplate casts use readable cast-specific theme roles. Channels with readable timestamps drain; opaque timestamps retain native absolute-time progress.
+- Nameplate aura and quest-marker spacing follows larger fonts. Detached extras are hidden and clear old cast timing.
+- Unit-specific nameplate threat events recolor only the confirmed plate; ambiguous events and combat exit retain a full refresh. Reuse the same threat reading for the color-blind mark.
+- Settings search reserves directory result space only for distinct results, keeps the list full when available, and prevents Enter from activating hidden results.
+
+## Refinement DEV04 — group-frame layout and lifecycle (15.6.0 development)
+
+- Custom raid mover follows the full configured grid bounds for both orientations, gap and units per column.
+- Unit/party and raid frame resize requests in combat are queued and applied after combat. Small raid cells fit only the HoT icons that can coexist with a debuff.
+- Hidden aura filtering skips consecutive blocked debuffs and HoTs; dispel warnings remain independent. Status labels have bounded width, and protected connection/death checks use safe helpers.
+- Native compact raid/party styling handles missing buff arrays, late-created lettering and replaced aura textures without repeatedly cropping the same texture.
+
+## Refinement DEV03 — damage meter readability and rendering (15.6.0 development)
+
+- Damage and embedded threat rows grow with accessibility text size. The standalone meter expands vertically; the chat drawer fits available space, prioritizing at least one damage row when possible.
+- Meter view/session title is readable in the header tooltip if truncated; the threat target label is width-bound.
+- Drawer animation updates width without repeatedly clearing and resetting anchors; changing sides still reanchors.
+- Check hidden local-player flags before comparing them. No meter data source, theme, setting or pack boundary changes.
+
+## Refinement DEV02 — targeted readability and idle work (15.6.0 development)
+
+- Search resolves duplicate aliases before limiting results, so a later exact match wins over an earlier descriptive hit.
+- Standalone threat meter rows and header grow with accessibility text size; compact tank preview follows the actual compact setting.
+- Raid range ticker sleeps outside raids and resumes on roster/zone changes without changing secure header attributes.
+- Corrected onboarding text-size range and refreshed the release-specific live checklist. No new themes or feature systems.
+
+## Refinement DEV01 — existing experience (15.6.0 development)
+
+- Settings search ranks exact names before prefix and description matches, accepts reordered words and registered search descriptions, and bounds result allocations. Programmatic searches run once.
+- Home card clicks open the matching existing settings page; larger text gets more space in Home and search results. Repeated category settings reset once; unavailable optional settings remain untouched.
+- Quick Setup preserves role label colors and shows the actual family theme in the hover preview. Legacy/manual faceted bag previews use the real fallback artwork.
+- Quest tracker completion colors follow theme changes, and event bursts arm its redraw callback only when needed. Nameplate selection skips idle scenes without managed plates.
+- Updated onboarding and product copy reflect the actual Core and optional pack architecture, with no additional themes or gameplay systems.
+
+## Signature DEV08 — final stabilization (15.5.0)
+
+- Clear stale theme-color ownership when pooled damage or threat rows acquire class or warning colors; repaint visible threat warnings with the active accessibility palette.
+- Theme Details now refreshes the damage meter header immediately.
+- Resolve shared compact artwork once per role/component per refresh; avoid starting the old animated divider sparkle while authored Signature art is active.
+- No additional themes, media, modules or timers; Core and optional pack boundaries unchanged.
+
+## Signature DEV07 — visual cohesion and declutter (15.5.0)
+
+- Balanced and Minimal Signature portraits omit automatic outer collars and constellations; the explicit collar switch and Ornate remain available. Semantic portrait indicators are unchanged.
+- Compact standalone threat rows avoid decorative glow and thick edge art; the damage header uses the existing divider artwork without changing meter data or controls.
+- Reuse existing compact rings for nameplate marks and existing bar-edge art on chat, tracker and minimap plates; no extra textures shipped.
+- Celestial dividers no longer stack the old animated sparkle over the authored center motif. Balanced and Minimal large windows omit duplicate corner stars. Legacy and manual fallbacks remain intact.
+- Explicit component choices matching the inherited design still invalidate the artwork cache, making fallback reliable.
+
+## Signature DEV06 — compact artwork integration (15.5.0)
+
+- Distinct restrained action, inventory and game-slot rims; matching action hover and live bag-quality preview. Native icon masks and quality, checked and cooldown state handling are untouched.
+- Reuse existing close button, unselected tab, checkbox and category icon decoration; controls refresh on a same-family theme change without toggling Starcut.
+- Themed divider art follows Signature theme and accessibility/customization fallbacks on existing texture handles.
+- The compact art paths follow existing button/window component overrides, with original art for manual/minimal and accessibility modes.
+
+## Signature DEV05 — theme cohesion and picker declutter (15.5.0)
+
+- Primary collections now show Glass, Fantasy, Celestial, Legacy and Favorites where present. The More/Back control preserves recent, class, seasonal, custom, hidden and quiz access.
+- Each Signature theme has a distinct highlight palette, designed secondary accent and concise visual description. Text, dim, faint and button colors are contrast-checked on its base background and plate.
+- Theme preview selection follows the visible results without applying changes. Swatches show actual installed artwork and reuse their decoration surfaces; legacy-only tiles stay unchanged.
+- All DEV04 assets, DEV03 cooldown-strip removal and Core combat systems retained.
+
+## Signature DEV04 — visual refinement (15.5.0)
+
+- Refined 115 Signature textures with polished Glass rims, dimensional Fantasy materials and corners, and Celestial orbit rings.
+- Added 15 distinct glass reflection, sky feature and constellation textures. Reuse existing window textures and redraw them on theme changes without additional background tasks.
+- Updated selected theme previews to show production surfaces and Fantasy corners. Legacy material, atlas, mode, component and accessibility fallbacks remain.
+- Restored original legacy celestial chart ordering. No changes to native masks, status fill, cast correction, normal action bars, Core meters or DEV03 cooldown-strip retirement.
+
+## Signature DEV03 — screen declutter (15.5.0)
+
+- Retired the standalone cooldown tracker icon strip and grouping option, including legacy profile activation, setup and move controls.
+- Preserved the tracked spell list for the independent cooldown pulse and timeline; pulse no longer creates visible tracker icons.
+- Preserved normal action bars, both Core meters, cast texture repair and the Signature DEV02 artwork.
+
+## Signature DEV02 — production artwork (15.5.0)
+
+- Added 160 original tintable production textures across all 15 Signature themes, including dedicated rim, accent, bar, and Fantasy panel / corner artwork.
+- Rebind theme-specific textures on selection, including same-recipe theme switches and round / diamond minimap rims. Preserve explicit component overrides, accessibility and manual fallback.
+- Preserve all 190 legacy themes, 379 existing media assets, existing frame masks, Core meters and cast texture correction.
+- Production artwork sampled offline; final client rendering and mockup-level visual approval remain live acceptance items.
+
+## Signature DEV01 — visual foundation test (15.5.0)
+
+- Added 15 curated Signature palettes, recommended existing Starcut artwork, material/corner mappings and theme typography.
+- Glass, Fantasy and Celestial groups feature five designs each; all 190 former definitions remain accessible in Legacy, saved profiles and search.
+- Signature artwork modes are profile-local and respect explicit component overrides. Manual retains the prior Starcut settings.
+- The concept boards are design references; unique production textures and final visual approval remain outstanding.
+- DEV09 Core functionality and all existing media retained.
+
+## Reforged DEV09 — engineering release candidate (15.5.0)
+
+- Consolidated duplicate unit health/power, class/resource, forecast, role HUD and PvP bar factories into the shared renderer; preserved initial fill, thin trough opacity, black HUD and bare prediction variants. Kept protected raid/nameplate overlay creation separate.
+- Release diagnostics now account for all seven folders, identify mismatched build metadata and report optional native CPU counters when already enabled. No profiling settings are changed automatically.
+- Replaced obsolete live acceptance steps with 23 candidate-specific checks. Previously saved ticks remain but cannot satisfy the new candidate. Failed sample API calls are pending instead of successful.
+- Reviewed direct-catalog labels that were identical to English and corrected clear examples; familiar game terminology retained. Translation and live visual quality still require real-client and native-reader acceptance.
+- Preserves the previous Reforged focus, both Core meters, all seven Starcut designs, all media, cast repair, and SavedVariables compatibility.
+
+## Reforged DEV08 — development candidate (15.5.0)
+
+- Core retains live damage and threat meters, gold goals and repair estimates. Historical activity recording, reports and CSV exports now belong to optional Analytics.
+- Embedded settings hosts and tools editors construct on demand; a paged, reusable 24-slot tool grid reduces control construction. Full search indexes eligible cold hosts once, preserving search coverage.
+- Cast, craft, swing, mirror, damage and threat bars share label alignment. One selected-tab scheduler and scoped scrolling-list refresh replace duplicated polling.
+- Idle mirror, swing and flash updates stop when unnecessary; panel rules avoid scanning when no rules are configured, while preserving restoration.
+- Quick setup no longer marks itself complete when initially hidden, validates selections, and is reachable from Settings.
+- Preserved all seven Starcut designs, all 379 media files, DEV05 cast texture correction, saved-variable schema and legacy commands.
+
+## Reforged DEV07 — development candidate (15.5.0)
+
+- Core retains both live meters. Historical fight reports, detailed recording and dummy tests move to optional Analytics.
+- Settings rows are indexed without allocating unseen controls; search can navigate directly to folded rows.
+- Damage-meter refresh runs only while visible; manually hidden threat meter releases its event subscriptions.
+- Command directory omits absent Analytics tools and avoids duplicate favorite/recent rows. Old chat commands remain compatible.
+- Installation and quick-start documentation reflects the three-folder Core and optional packs.
+
+## Nexus Pass 26 — development candidate (15.5.0)
+
+Not a published release. Modular market service; explicit fresh cached-price material estimates; guarded current-position capture; faster summary-only market reads; additional storage validators; graphical hub entry in list navigation; new German, French and Spanish labels. Includes a repeatable offline runner and recovered older test tools. Full inherited regression and live-client acceptance remain unverified.
 
 ## 15.5.0
 
@@ -77,6 +195,7 @@ Another 200 tools, and a polish of what 15.0 added. Everything new starts switch
 
 ### Fixes
 
+- Stabilization: deferred startup recovery, route-share validation, character-separated mail history, numeric guards for combat and planner inputs, layout import validation and screen reader recovery.
 - The route planner reads Questie 12.19 again (Questie's data version 6).
 - The round minimap's gold ring runs along the map's edge.
 - Reputation gear is recognised on non-English clients, the saved-data tidy-up changes nothing until you confirm, a bad position in a shared layout no longer breaks its preview, and the battleground score switch is in the right place in settings.
@@ -2205,3 +2324,6 @@ The first release on CurseForge.
 ### Architecture and compatibility hardening (14.6.0 candidate)
 - Consolidate equivalent planner numeric/text readers, unit-name readers, theme distance calculations and farming position snapshots.
 - Protect optional Questie, TomTom and price-provider contracts; preserve native fallback and owned waypoint cleanup. Refresh existing public info-bar labels on replacement.
+
+### Nexus workbench (development preview)
+- Add an integrated, opt-in workbench for layout presets and overlap checks, profile comparison and explicit merge, manual route scenarios, supply-chain planning, encounter comparisons, local performance diagnostics, contrast checks and priority notes. No automatic gameplay actions or background polling.

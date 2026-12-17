@@ -374,7 +374,7 @@ end
 -- A line in the middle of the screen for a moment. `arg`, when given, is put into `text` by the
 -- game itself (so a value the game hides can still be shown).
 ------------------------------------------------------------------------------------------
-local flash
+local flash, flashTick
 ns.FLASH_TIME = 1.8
 function ns:Flash(text, r, g, b, arg)
     if not flash then
@@ -390,11 +390,11 @@ function ns:Flash(text, r, g, b, arg)
         flash.band:SetPoint("BOTTOMRIGHT", flash.text, "BOTTOMRIGHT", 14, -6)
         if flash.text.SetShadowOffset then flash.text:SetShadowOffset(1, -1); flash.text:SetShadowColor(0, 0, 0, 1) end
         flash.left = 0
-        flash:SetScript("OnUpdate", function(self, elapsed)
+        flashTick = function(self, elapsed)
             if ns.moving then self:SetAlpha(1) return end
             self.left = self.left - (elapsed or 0)
-            if self.left <= 0 then self:SetAlpha(0) else self:SetAlpha(math.min(1, self.left / 0.5)) end
-        end)
+            if self.left <= 0 then self:SetAlpha(0); self:SetScript("OnUpdate", nil) else self:SetAlpha(math.min(1, self.left / 0.5)) end
+        end
         local entry = ns:RegisterMovable(flash, "flash", "Alerts")
         if type(entry) == "table" then entry.offPage = true end        -- (scaled from its own right-click menu in move mode)
     end
@@ -407,6 +407,7 @@ function ns:Flash(text, r, g, b, arg)
     flash.left = (ns.db and ns.db.calmMode) and math.max(ns.FLASH_TIME, 4) or ns.FLASH_TIME     -- (Calm mode: longer to read)
     if ns.db and ns.db.textBands then flash.band:Show() else flash.band:Hide() end
     flash:SetAlpha(1)
+    flash:SetScript("OnUpdate", flashTick)
     ns.flashCount = (ns.flashCount or 0) + 1
     ns.flashLast = text
     return true

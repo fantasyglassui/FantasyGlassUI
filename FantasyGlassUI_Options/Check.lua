@@ -262,7 +262,7 @@ function ns:SelfCheck(quiet)
     end
     if ns.newestSeen then add("A newer version has been seen from another player: " .. ns.newestSeen) end
     if ns.GameAuraReport then add("The game's buff rows: " .. ns:GameAuraReport()) end
-    if ns.CooldownTrackerState then add("Cooldown tracker: " .. ns:CooldownTrackerState()) end
+    if ns.PulseWatchCount then add("Cooldown pulse: " .. ns:PulseWatchCount() .. " tracked abilities") end
     add("Resource text on frames and nameplates: " .. (ns.PowerTextState and ns:PowerTextState() or "unit frames are off"))
     if ns.PowerPercentProbe then add("  what the game answers for a percentage, each way of asking: " .. ns:PowerPercentProbe()) end
     add("Health text: " .. (ns.db.healthNumbers and ("numbers (" .. tostring(ns.healthTextMode or "not drawn yet") .. ")") or "percentage"))

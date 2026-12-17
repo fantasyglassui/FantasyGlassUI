@@ -117,4 +117,13 @@
     <Binding name="FANTASYGLASSUI_EXTRA3" category="ADDONS">
         FantasyGlassUI_ExtraBinding(3)
     </Binding>
+    <Binding name="FANTASYGLASSUI_NEXUS" category="ADDONS">
+        FantasyGlassUI_Binding("NEXUS")
+    </Binding>
+    <Binding name="FANTASYGLASSUI_NEXUSINBOX" category="ADDONS">
+        FantasyGlassUI_Binding("NEXUSINBOX")
+    </Binding>
+    <Binding name="FANTASYGLASSUI_NEXUSOVERVIEW" category="ADDONS">
+        FantasyGlassUI_Binding("NEXUSOVERVIEW")
+    </Binding>
 </Bindings>

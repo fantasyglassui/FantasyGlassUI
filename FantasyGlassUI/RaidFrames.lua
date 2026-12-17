@@ -27,6 +27,14 @@ function ns.RaidGrid(d)
     end
     return { point = "TOP", xOffset = 0, yOffset = -d.gap, columnAnchorPoint = "LEFT", columnSpacing = d.gap, unitsPerColumn = d.perColumn, maxColumns = math.ceil(40 / d.perColumn) }
 end
+-- Match the mover's bounds to the header's configured number of rows and columns.
+function ns.RaidGridBounds(w, h, d)
+    local per = d.perColumn
+    local across, down = math.ceil(40 / per), per
+    if d.horizontal then across, down = down, across end
+    return across * w + (across - 1) * d.gap, down * h + (down - 1) * d.gap
+end
+
 -- The game's own raid frame settings the designer offers (they are the game's: the game keeps them).
 ns.RAID_CVARS = {
     { key = "raidFramesDisplayPowerBars", label = "Power bars" },
@@ -74,8 +82,8 @@ local function UpdateHealth(b)
         ns:SetBar(b.health, UnitHealth(u))
     end)
     local ok, state = pcall(function()
-        if not UnitIsConnected(u) then return ns.OfflineWord() end
-        if UnitIsDeadOrGhost(u) then return ns.DeadWord() end
+        if ns.Is(UnitIsConnected(u), false) then return ns.OfflineWord() end
+        if ns.Yes(UnitIsDeadOrGhost(u)) then return ns.DeadWord() end
     end)
     b.status:SetText((ok and state) or "")
     if rawget(b, "lowTint") and ns.ufUpdateLowHealth then pcall(ns.ufUpdateLowHealth, b) end     -- (15.5) raidLowHealth
@@ -124,8 +132,8 @@ end
 local function UpdatePower(b)
     local u = b.unit
     local show, thick = ns.RaidPowerShown(ns.RaidHealerModeOn(), ns.RaidRoleOf(u))
-    b.power:SetShown(show)
-    b.power:SetHeight(thick)
+    if b.power:IsShown() ~= show then b.power:SetShown(show) end
+    if b.power:GetHeight() ~= thick then b.power:SetHeight(thick) end
     if not show then return end
     local ptype, token = UnitPowerType(u)
     if Secret(ptype) then ptype = nil end                    -- (14.5: hidden kinds are no keys to look up)
@@ -159,12 +167,28 @@ local function UpdateInfo(b)
     if ns.FrameBadgeRefresh then ns.FrameBadgeRefresh(b) end   -- (14.0: role, leader and the rest in diamonds; an offline player's bar gray)
 end
 
+-- The ordinary debuff icon follows the user's hidden-aura list; the separate dispel warning does not.
+function ns.RaidFirstVisibleDebuff(unit, get)
+    for i = 1, 40 do
+        local a = get(unit, i, "HARMFUL")
+        if not a then return nil end
+        if not (ns.AuraBlocked and ns.AuraBlocked(a.name)) then return a end
+    end
+end
+
+-- Reserve the right-hand debuff icon before placing HoTs along the bottom.
+function ns.RaidHotSlots(width, requested, hasDebuff)
+    local count = math.max(0, math.min(3, math.floor(tonumber(requested) or 0)))
+    if Secret(width) or type(width) ~= "number" then return count end
+    local available = width - 4 - (hasDebuff and 15 or 0)
+    return math.max(0, math.min(count, math.floor((available + 2) / 13)))
+end
+
 local function UpdateDebuffs(b)
     local get = ns.GetAura
     if not get then return end
     local d = ns.AuraDesign and ns.AuraDesign("raid") or { hots = 3, debuff = true, dispel = true }
-    local a = d.debuff and get(b.unit, 1, "HARMFUL") or nil
-    if a and ns.AuraBlocked and ns.AuraBlocked(a.name) then a = get(b.unit, 2, "HARMFUL") end
+    local a = d.debuff and ns.RaidFirstVisibleDebuff(b.unit, get) or nil
     if a then
         pcall(b.debuff.icon.SetTexture, b.debuff.icon, a.icon)
         if b.debuff.suiBorder and ns.DebuffColor then b.debuff.suiBorder:SetBackdropBorderColor(ns:DebuffColor(a.dispelName)) end
@@ -176,7 +200,7 @@ local function UpdateDebuffs(b)
     -- something on them that you can remove: light the whole cell up
     local mine = d.dispel and get(b.unit, 1, "HARMFUL|RAID") or nil
     if mine then
-        b.dispel:Show()
+        if not ns.RaidDispelLook then b.dispel:Show() end
         if ns.db.colorblind then                             -- "!" as well as the outline; (14.5) the kind's letter where known
             local letter = ns:DispelLetter(mine.dispelName)
             b.dispelMark:SetText(letter ~= "" and letter or "!")
@@ -184,7 +208,7 @@ local function UpdateDebuffs(b)
             b.dispelMark:Show()
         else b.dispelMark:Hide() end
     else
-        b.dispel:Hide()
+        if not ns.RaidDispelLook then b.dispel:Hide() end
         b.dispelMark:Hide()
     end
     -- (14.0) in the color of what removes it (the accent when the game does not say); Starcut: on the cell's cut edge
@@ -192,22 +216,25 @@ local function UpdateDebuffs(b)
 
     -- your own heal-over-time effects (and any other buff you put on them), up to three
     local n = 0
+    local cap = ns.RaidHotSlots(b:GetWidth(), math.min(#b.hots, d.hots), a ~= nil)
     for i = 1, 12 do
-        if n >= math.min(#b.hots, d.hots) then break end
+        if n >= cap then break end
         local h = get(b.unit, i, "HELPFUL|PLAYER")
         if not h then break end
-        n = n + 1
-        local icon = b.hots[n]
-        pcall(icon.tex.SetTexture, icon.tex, h.icon)
-        if icon.cd then
-            local shown = false
-            if icon.cd.SetCooldownFromExpirationTime then
-                shown = pcall(icon.cd.SetCooldownFromExpirationTime, icon.cd, h.expirationTime, h.duration)
+        if not (ns.AuraBlocked and ns.AuraBlocked(h.name)) then
+            n = n + 1
+            local icon = b.hots[n]
+            pcall(icon.tex.SetTexture, icon.tex, h.icon)
+            if icon.cd then
+                local shown = false
+                if icon.cd.SetCooldownFromExpirationTime then
+                    shown = pcall(icon.cd.SetCooldownFromExpirationTime, icon.cd, h.expirationTime, h.duration)
+                end
+                if not shown then shown = pcall(function() icon.cd:SetCooldown(h.expirationTime - h.duration, h.duration) end) end
+                if shown then icon.cd:Show() else icon.cd:Hide() end
             end
-            if not shown then shown = pcall(function() icon.cd:SetCooldown(h.expirationTime - h.duration, h.duration) end) end
-            if shown then icon.cd:Show() else icon.cd:Hide() end
+            icon:Show()
         end
-        icon:Show()
     end
     for i = n + 1, #b.hots do b.hots[i]:Hide() end
 end
@@ -252,16 +279,28 @@ end
 function ns.RangeWash(owner, bar, inRange, checked, off)
     if type(owner) ~= "table" or type(bar) ~= "table" or not bar.CreateTexture then return nil end
     local w = rawget(owner, "rangeWash")
-    if off then if w then w:SetAlpha(0) end; return 0 end
+    local a = off and 0 or ns.RangeWashAlpha(inRange, checked)
+    -- No allocation for the common in-range case; retain the same overlay once it is needed.
+    if not w and a == 0 then return 0 end
     if not w then
         w = bar:CreateTexture(nil, "ARTWORK", nil, 6)
         w:SetAllPoints(bar); w:SetTexture(ns.FLAT); w:SetVertexColor(0.30, 0.30, 0.33, 1); w:SetAlpha(0)
+        w.scAlpha = 0
         owner.rangeWash = w
-        if type(bar.scAlso) == "table" then table.insert(bar.scAlso, w) end     -- (cut with the bar under Starcut)
+        bar.scAlso = rawget(bar, "scAlso") or {}
+        table.insert(bar.scAlso, w)
     end
-    local a = ns.RangeWashAlpha(inRange, checked)
-    if a then w:SetAlpha(a); return a end
-    if not (w.SetAlphaFromBoolean and pcall(w.SetAlphaFromBoolean, w, inRange, 0, ns.RANGE_WASH)) then w:SetAlpha(0) end
+    -- Late-created overlays must follow the existing mask immediately, not on the next theme change.
+    if bar.sc and bar.sc.mask and bar.sc.edge and ns.StarcutMasked then
+        ns.StarcutMasked(w, bar.sc.mask, ns.Yes(bar.sc.edge:IsShown()))
+    end
+    if a ~= nil then
+        if w.scAlpha ~= a then w:SetAlpha(a); w.scAlpha = a end
+        return a
+    end
+    -- Keep the protected native-value path: no equality comparison or Lua inference on hidden values.
+    w.scAlpha = nil
+    if not (w.SetAlphaFromBoolean and pcall(w.SetAlphaFromBoolean, w, inRange, 0, ns.RANGE_WASH)) then w:SetAlpha(0); w.scAlpha=0 end
     return true
 end
 
@@ -270,11 +309,11 @@ local function UpdateRange(b)
     if not u then return end
     local inRange, checked = UnitInRange(u)
     if not Secret(inRange) and not Secret(checked) then
-        b:SetAlpha((checked and not inRange) and 0.45 or 1)
-    elseif b.SetAlphaFromBoolean then
-        if not pcall(b.SetAlphaFromBoolean, b, inRange, 1, 0.45) then b:SetAlpha(1) end
+        local a = (checked and not inRange) and 0.45 or 1
+        if b.suiRangeAlpha ~= a then b:SetAlpha(a); b.suiRangeAlpha = a end
     else
-        b:SetAlpha(1)
+        b.suiRangeAlpha = nil
+        if not (b.SetAlphaFromBoolean and pcall(b.SetAlphaFromBoolean, b, inRange, 1, 0.45)) then b:SetAlpha(1) end
     end
     pcall(ns.RangeWash, b, b.health, inRange, checked)
 end
@@ -294,6 +333,19 @@ local UNIT_EVENTS = { "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_CONNECTION", "UNIT_
                       "UNIT_DISPLAYPOWER", "UNIT_NAME_UPDATE", "UNIT_AURA", "UNIT_HEAL_PREDICTION" }
 
 local function SetUnit(b, unit)
+    if Secret(unit) then return end
+    if Secret(b.unit) or b.unit ~= unit then
+        if b.suiRangeAlpha ~= 1 then b:SetAlpha(1) end
+        b.suiRangeAlpha = nil
+        b.readyRound = (b.readyRound or 0) + 1
+        b.ready:Hide()
+        if ns.RangeWash then ns.RangeWash(b, b.health, nil, nil, true) end
+        if ns.FrameRim then ns.FrameRim(b, b.health, "dispel"); ns.FrameRim(b, b.health, "threat") end
+        local st = rawget(b,"suiBadges")
+        if st then st.unit=nil; st.offline=false; for k in pairs(st.state) do st.state[k]=nil end end
+        b.dispel:Hide(); b.dispelMark:Hide(); b.debuff:Hide()
+        for _, h in ipairs(b.hots) do h:Hide() end
+    end
     b.unit = unit
     b:UnregisterAllEvents()
     if type(unit) ~= "string" then return end
@@ -307,7 +359,8 @@ end
 
 local function OnEvent(self, event)
     if not self.unit then return end
-    if event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" or event == "UNIT_CONNECTION" then UpdateHealth(self); UpdateIncoming(self)
+    if event == "UNIT_CONNECTION" then UpdateHealth(self); UpdateIncoming(self); UpdateInfo(self)
+    elseif event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" then UpdateHealth(self); UpdateIncoming(self)
     elseif event == "UNIT_HEAL_PREDICTION" then UpdateIncoming(self)
     elseif event == "UNIT_POWER_UPDATE" or event == "UNIT_MAXPOWER" or event == "UNIT_DISPLAYPOWER" then UpdatePower(self)
     elseif event == "UNIT_AURA" then UpdateDebuffs(self)
@@ -357,8 +410,10 @@ function ns.RaidStyle(b)
 
     -- the frame style: under Starcut the cell's box goes, its bars are cut to points (no glow: a raid
     -- has forty of them), the power bar set in from the points, and the incoming heals cut to match
-    local incMask
+    local incMask, lastCut
     b.health.scOnStyle = function(_, on)
+        if lastCut ~= on then
+        lastCut = on
         b.bg:SetShown(not on)
         local bd = b.suiBorder
         if bd then bd:SetShown(not on); if bd.outer then bd.outer:SetShown(not on) end end
@@ -370,7 +425,9 @@ function ns.RaidStyle(b)
             b.health:SetPoint("TOPLEFT", 1, -1); b.health:SetPoint("BOTTOMRIGHT", -1, 5)
             b.power:SetPoint("BOTTOMLEFT", 1, 1); b.power:SetPoint("BOTTOMRIGHT", -1, 1)
         end
-        b.power:SetHeight(3)
+        end
+        local _, thick = ns.RaidPowerShown(ns.RaidHealerModeOn(), ns.RaidRoleOf(b.unit))
+        if b.power:GetHeight() ~= thick then b.power:SetHeight(thick) end
         if b.incoming then
             if on and not incMask then incMask = ns.StarcutMask(b.incoming, "bar_mask", b.health, 0) end
             ns.StarcutMasked(b.incoming:GetStatusBarTexture(), incMask, on)
@@ -386,6 +443,8 @@ function ns.RaidStyle(b)
         b.lowTint = t
         b.health.scAlso = rawget(b.health, "scAlso") or {}
         table.insert(b.health.scAlso, t)
+        local sc = b.health.sc
+        if sc and sc.mask then ns.StarcutMasked(t, sc.mask, ns.Yes(sc.edge:IsShown())) end
     end
 
     local layer = CreateFrame("Frame", nil, b)
@@ -398,7 +457,8 @@ function ns.RaidStyle(b)
     ns.PlainText(b.name)                                     -- (14.0) white, or dark on a light theme
     if ns.FillWords then ns.FillWords(b.health, { b.name }) end      -- (14.5) and readable on a pale class color
     b.status = ns:NewText(layer, ns.RaidDesign().statusSize, "CENTER")
-    b.status:SetPoint("TOP", b.name, "BOTTOM", 0, -1)
+    b.status:SetPoint("TOPLEFT", b.name, "BOTTOMLEFT", 0, -1)
+    b.status:SetPoint("TOPRIGHT", b.name, "BOTTOMRIGHT", 0, -1)
     ns:Paint(b.status, "SetTextColor", "text")
     b.role = ns:NewText(layer, 9, "LEFT")
     b.role:SetPoint("TOPLEFT", 3, -2)
@@ -490,16 +550,41 @@ end
 -- lettering, icon crops); the game keeps doing all the updating. Nothing is written onto the frames.
 local function RestyleBlizzardRaid()
     local done = setmetatable({}, { __mode = "k" })
+    local barArt = setmetatable({}, { __mode = "k" })
     local EDGES = { "horizDivider", "horizTopBorder", "horizBottomBorder", "vertLeftBorder", "vertRightBorder" }
     local function IsTexture(o) return type(o) == "table" and o.GetObjectType and o:GetObjectType() == "Texture" end
+
+    local function ReadArt(bar)
+        local ok, file = pcall(function() return bar:GetStatusBarTexture():GetTexture() end)
+        if ok and not Secret(file) and (type(file) == "string" or type(file) == "number") then return file end
+    end
+    local function RestyleBar(bar)
+        if type(bar) ~= "table" or not bar.SetStatusBarTexture then return end
+        local want, current = ns.BAR or ns.FLAT, ReadArt(bar)
+        local saved = barArt[bar]
+        if current ~= nil and (current == want or (saved and saved.want == want and saved.actual == current)) then return end
+        if pcall(bar.SetStatusBarTexture, bar, want) then
+            local actual = ReadArt(bar)
+            if actual ~= nil then barArt[bar] = {want=want,actual=actual} end
+        end
+    end
+
+    local function CropAuraList(list)
+        if type(list) ~= "table" then return end
+        for _, a in ipairs(list) do
+            if type(a) == "table" and IsTexture(a.icon) and not done[a.icon] then
+                a.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+                done[a.icon] = true
+            end
+        end
+    end
 
     local function Style(f)
         if type(f) ~= "table" or (f.IsForbidden and f:IsForbidden()) then return end
         local hb = f.healthBar
         if type(hb) ~= "table" or not hb.SetStatusBarTexture then return end
         -- the game puts its own textures back whenever it re-lays the frames out, so these repeat
-        pcall(hb.SetStatusBarTexture, hb, ns.BAR or ns.FLAT)
-        if type(f.powerBar) == "table" and f.powerBar.SetStatusBarTexture then pcall(f.powerBar.SetStatusBarTexture, f.powerBar, ns.BAR or ns.FLAT) end
+        RestyleBar(hb); RestyleBar(f.powerBar)
         if IsTexture(f.background) and f.background.SetColorTexture then
             local r, g, b = ns:T("bg")
             pcall(f.background.SetColorTexture, f.background, r, g, b, 0.9)
@@ -509,20 +594,19 @@ local function RestyleBlizzardRaid()
             for _, k in ipairs(EDGES) do
                 if IsTexture(f[k]) and f[k].SetColorTexture then pcall(f[k].SetColorTexture, f[k], 0, 0, 0, 1) end
             end
+        end
+        -- Some client frames add their text after the health bar. Style each actual font once.
+        local name, status = f.name, f.statusText
+        local newName = type(name) == "table" and not done[name]
+        local newStatus = type(status) == "table" and not done[status]
+        if newName or newStatus then
             local rd = ns.RaidDesign()
-            if type(f.name) == "table" then ns:Font(f.name, rd.nameSize) end
-            if type(f.statusText) == "table" then ns:Font(f.statusText, rd.statusSize) end
+            if newName then ns:Font(name, rd.nameSize); done[name] = true end
+            if newStatus then ns:Font(status, rd.statusSize); done[status] = true end
         end
-        for _, list in ipairs({ f.buffFrames, f.debuffFrames }) do          -- not the dispel icons: those are cut from a sheet
-            if type(list) == "table" then
-                for _, a in ipairs(list) do
-                    if type(a) == "table" and not done[a] and IsTexture(a.icon) then
-                        done[a] = true
-                        a.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-                    end
-                end
-            end
-        end
+        -- Do not use ipairs({buffFrames, debuffFrames}): a nil buff list hides all debuffs.
+        CropAuraList(f.buffFrames)
+        CropAuraList(f.debuffFrames)
     end
 
     function ns:RestyleRaidLettering()                        -- the designer changed the sizes: once more, every frame
@@ -566,7 +650,8 @@ ns:NewModule("raidFrames", function()
     CELL_W, CELL_H = ns.RaidCellSize(ns.db.raidW, ns.db.raidH, ns.RaidHealerModeOn())      -- (14.5: healer mode)
     -- plain anchor we can drag and scale; the secure header hangs off it
     local anchor = CreateFrame("Frame", "FantasyGlassUIRaidAnchor", UIParent)
-    anchor:SetSize((CELL_W + GAP) * 8, (CELL_H + GAP) * 5)
+    GAP = ns.RaidDesign().gap
+    anchor:SetSize(ns.RaidGridBounds(CELL_W, CELL_H, ns.RaidDesign()))
     anchor:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 20, -160)
 
     local header = CreateFrame("Frame", "FantasyGlassUIRaid", anchor, "SecureGroupHeaderTemplate")
@@ -619,6 +704,7 @@ ns:NewModule("raidFrames", function()
         ns.raidDesignPending = nil
         GAP = rd.gap
         local g = Grid()
+        anchor:SetSize(ns.RaidGridBounds(CELL_W, CELL_H, rd))
         header:Hide(); header:Show()                          -- (the header lays its cells out again)
         if ns.PlaceRaidSamples then pcall(ns.PlaceRaidSamples) end      -- (and the sample players follow)
         return g
@@ -632,14 +718,28 @@ ns:NewModule("raidFrames", function()
     -- range dimming, a couple of times a second
     local acc = 0
     local ticker = CreateFrame("Frame")
+    local function RangeDriver()
+        -- Secure headers can stay shown even when their raid-only roster is empty.
+        if ns.Yes(header:IsShown()) and (not IsInRaid or ns.Yes(IsInRaid())) then
+            ticker:Show()
+        else
+            ticker:Hide(); acc=0
+        end
+    end
+    header:HookScript("OnShow", RangeDriver)
+    header:HookScript("OnHide", RangeDriver)
+    ticker:RegisterEvent("GROUP_ROSTER_UPDATE")
+    ticker:RegisterEvent("PLAYER_ENTERING_WORLD")
+    ticker:SetScript("OnEvent", ns:Guard("Raid frames", RangeDriver))
     ticker:SetScript("OnUpdate", ns:Guard("Raid frames", function(_, e)
         acc = acc + e
         if acc < 0.5 then return end
         acc = 0
         for _, b in ipairs(cells) do
-            if b.unit and b:IsShown() then pcall(UpdateRange, b) end
+            if b.unit and not b.suiSample and ns.Yes((b.IsVisible or b.IsShown)(b)) then pcall(UpdateRange, b) end
         end
     end))
+    RangeDriver()
 
     -- Put Blizzard's raid frames away; its raid manager tab (markers, ready check) stays
     local function Park()
@@ -703,18 +803,22 @@ ns:NewModule("raidFrames", function()
     -- Live resize (size sliders in /fgui layout)
     function ns:ResizeRaid()
         if InCombatLockdown() then
+            ns.raidResizePending = true
             ns:Print("Raid frame size will apply after combat or a /reload.")
-            return
+            return false
         end
+        ns.raidResizePending = nil
         CELL_W, CELL_H = ns.RaidCellSize(ns.db.raidW, ns.db.raidH, ns.RaidHealerModeOn())   -- (14.5: healer mode)
-        anchor:SetSize((CELL_W + GAP) * 8, (CELL_H + GAP) * 5)
+        anchor:SetSize(ns.RaidGridBounds(CELL_W, CELL_H, ns.RaidDesign()))
         header:SetAttribute("cellWidth", CELL_W)
         header:SetAttribute("cellHeight", CELL_H)
         for _, b in ipairs(cells) do
             if not b.suiSample then b:SetSize(CELL_W, CELL_H) end
             if b.incoming then b.incoming:SetWidth(CELL_W - 2) end
+            if b.unit and not b.suiSample and ns.Yes(b:IsShown()) then pcall(UpdateDebuffs, b) end
         end
         for i, b in ipairs(samples) do PlaceSample(i, b) end
+        return true
     end
     ns.PlaceRaidSamples = function() for i, b in ipairs(samples) do PlaceSample(i, b) end end
 
@@ -733,5 +837,8 @@ ns:NewModule("raidFrames", function()
     end
     local hw = CreateFrame("Frame")
     for _, e in ipairs({ "PLAYER_ROLES_ASSIGNED", "GROUP_ROSTER_UPDATE", "PLAYER_REGEN_ENABLED" }) do pcall(hw.RegisterEvent, hw, e) end
-    hw:SetScript("OnEvent", ns:Guard("Raid frames", function() ns.RaidHealerModeCheck() end))
+    hw:SetScript("OnEvent", ns:Guard("Raid frames", function(_, event)
+        ns.RaidHealerModeCheck()
+        if event == "PLAYER_REGEN_ENABLED" and ns.raidResizePending then ns:ResizeRaid() end
+    end))
 end)

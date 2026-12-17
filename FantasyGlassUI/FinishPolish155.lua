@@ -59,7 +59,6 @@ ns.EXTRAS155 = {
     { key = "powerTicks",        goal = "fights", why = "For rogues, cat druids and casters who time their energy or mana." },
     { key = "comboPlanner",      goal = "fights", why = "For rogues and cat druids who want to know when a finisher is worth it." },
     { key = "rangeDot",          goal = "fights", why = "For casters and hunters who often stand just out of range." },
-    { key = "cdGrouped",         goal = "fights", why = "If you watch your group's cooldowns and want them sorted by kind." },
     { key = "castLatency",       goal = "fights", why = "If you cast one spell after another and play with some lag." },
     { key = "fightLog",          goal = "fights", why = "If you want to look back at your last fights." },
     { key = "interruptLine",     goal = "fights", why = "If interrupting is your job in groups." },

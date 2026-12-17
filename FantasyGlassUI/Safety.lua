@@ -40,7 +40,7 @@ function ns.BackupRecordKeys(root)
     local keys = {}
     for k in pairs(type(root) == "table" and root or {}) do
         if type(k) == "string" and k ~= "prices"
-           and (k == "guides" or k == "guideState" or k == "integration" or k == "toolPreferences" or k == "commandPreferences" or k == "roadmap14" or k == "nextFishing" or k:sub(1, 7) == "planner" or k:sub(1, 4) == "gold") then
+           and (k == "guides" or k == "guideState" or k == "integration" or k == "toolPreferences" or k == "commandPreferences" or k == "roadmap14" or k == "nextFishing" or k == "nexusWorkbench" or k:sub(1, 7) == "planner" or k:sub(1, 4) == "gold") then
             keys[#keys + 1] = k
         end
     end
@@ -149,13 +149,13 @@ function ns:RestoreBackup(kind)
     root.mailRules, root.mailTo = Copy(b.mailRules), Copy(b.mailTo)
     root.altCopy = b.altCopy
     if type(root.profiles.Default) ~= "table" then root.profiles.Default = {} end
-    -- the records (13.5): only from a finished copy. The backup's tables move into place (no copy: the reload
-    -- that follows writes them out as tables of their own), and what was there goes into "before restore".
+    -- Restore completed records as independent copies; the player may defer reload.
+    -- Preserve the previous live records in the before-restore snapshot.
     if records then
         restore.records = {}
         for k, v in pairs(records) do
             restore.records[k] = root[k]
-            root[k] = v
+            root[k] = Copy(v)
         end
         restore.recordsDone = true
     end

@@ -12,8 +12,13 @@ local function begin(_, id, name, difficulty)
     name = H.str(name, 100)
     difficulty = H.num(difficulty, 0, 1000)
     if not (id and name and difficulty) then return end
+    local character=R.ask(ns.CharKey,ns)
+    local _,equipped=R.ask(GetAverageItemLevel)
+    local equipment
+    if H.str(character,128) and not character:match('^Unknown %-') and H.num(equipped,1,10000) then equipment={character=character,equipped=equipped} end
     live = {
         id = id,
+        equipment = equipment,
         name = name,
         difficulty = difficulty,
         start = R.now(),

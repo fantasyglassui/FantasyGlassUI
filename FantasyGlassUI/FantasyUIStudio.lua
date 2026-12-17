@@ -73,8 +73,10 @@ local function command(arg)
         local ok, e = S.inventory.scan()
         if ok then printResult(S.inventory.summary()) else printResult(ok, e) end
     elseif cmd == "ledger" then
+        if not S.market then return printResult(nil, "Unavailable") end
         printResult(S.market.statement())
     elseif cmd == "record" then
+        if not S.market then return printResult(nil, "Unavailable") end
         printResult(S.market.record(a[1], tonumber(a[2]), tonumber(a[3]), tonumber(a[4])))
     elseif cmd == "coach" then
         printResult(S.coach.review(tonumber(a[1])))
@@ -99,7 +101,7 @@ A.Fantasy15 = {
     Recommend = S.advisor.recommend,
     Rules = { Save = S.rules.save, List = S.rules.list, Remove = S.rules.remove },
     Atlas = { Observe = S.atlas.observe, List = S.atlas.list, Grid = S.atlas.grid },
-    Market = { Statement = S.market.statement, BreakEven = S.market.breakEven },
+    Market = S.market and { Statement = S.market.statement, BreakEven = S.market.breakEven } or nil,
     Coach = { Review = S.coach.review },
     Inventory = { Summary = S.inventory.summary },
     Studio = { Layout = U.layout, Collisions = U.collisions },

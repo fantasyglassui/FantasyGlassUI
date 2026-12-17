@@ -310,3 +310,7 @@ Engineering reliability follow-up: extension timer registration is transactional
 ### 14.6.0 compatibility notes
 
 The existing version 1 interface remains in place. Re-registering a legacy info-bar piece with a readable label updates the existing piece rather than leaving the old label visible. Plugin resource ownership and disposal remain independent for each plugin. Optional integrations are tested using simulated public contracts; these checks do not certify any particular third-party addon build or live client.
+
+### Reforged optional market services
+
+The advanced market-watch service (`FG.Roadmap.Market`) and manual financial-ledger service (`FG.Fantasy15.Market`) are available only after the optional `FantasyGlassUI_Workbench` addon is loaded. Check for these tables before calling their functions; Core-only startup intentionally leaves them absent. Existing saved market and ledger data is not deleted. Shared pricing calculations and basic Auction House styling remain in Core.

@@ -248,14 +248,29 @@ local function legacyWord(p) return p:match("^%S+") end
 local hiddenWords = { fg14 = true, fg15 = true }
 function C.hiddenWord(w) return hiddenWords[w] == true end
 local function hiddenLine(l) return type(l[1]) == "string" and hiddenWords[l[1]:match("^/fgui%s+(%S+)") or ""] == true end
-function C.reservedWord(w) return reserved[w] or roots[w] or newRoots[w] or false end
+function C.reservedWord(w)
+    -- The optional Workbench registers the original bare /fgui nexus after
+    -- Core's registry loads. Its existing "nexus library" child remains routed.
+    if w == "nexus" and not routes[w] and not reserved[w] and not newRoots[w] then return false end
+    return reserved[w] or roots[w] or newRoots[w] or false
+end
 function C.changed() touch() end
 local function legacyExists(p)
     local w = legacyWord(p)
     return reserved[w] or type((ns.toolCommands or {})[w]) == "function"
 end
+local optionalMarketRoutes = { ["market trend"] = true, ["market chart"] = true,
+    ["market supply"] = true, ["market watch"] = true, ["market unwatch"] = true }
+local optionalLedgerRoutes = { ["gold ledger"] = true, ["gold record"] = true }
+local historicalWords = { goldcsv = true, fights = true, dummy = true, farm = true, stats = true, recap = true, briefing = true, ledger = true, wipe = true }
+local function installedRoute(r)
+    if historicalWords[legacyWord(r.target or r.path)] and ns.ReforgedFeatureAvailable and not ns:ReforgedFeatureAvailable("fightLog") then return false end
+    if optionalMarketRoutes[r.path] then return type(ns.roadmap and ns.roadmap.market) == "table" end
+    if optionalLedgerRoutes[r.path] then return type(ns.fantasy15 and ns.fantasy15.market) == "table" end
+    return true
+end
 function C.available(r)
-    if not r then return false end
+    if not r or not installedRoute(r) then return false end
     if not r.legacy and not r.combat and R.inCombat() then return false end
     if r.handler then return true end
     return r.target ~= nil and legacyExists(r.target)
@@ -361,7 +376,7 @@ function C.search(q, modeName)
     local seen = {}
     if modeName == "recent" then
         for _, k in ipairs(p and p.recent or {}) do
-            if routes[k] and not seen[k] then
+            if routes[k] and installedRoute(routes[k]) and not seen[k] then
                 a[#a + 1] = routes[k]
                 seen[k] = true
             end
@@ -369,7 +384,7 @@ function C.search(q, modeName)
         return a
     end
     for _, r in pairs(routes) do
-        if not r.hidden and (modeName ~= "favorites" or (p and p.favorites[r.path])) and (r.path .. " " .. r.label .. " " .. tr(r.label) .. " " .. r.usage .. " " .. (r.target or "")):lower():find(q, 1, true) then
+        if not r.hidden and installedRoute(r) and (modeName ~= "favorites" or (p and p.favorites[r.path])) and (r.path .. " " .. r.label .. " " .. tr(r.label) .. " " .. r.usage .. " " .. (r.target or "")):lower():find(q, 1, true) then
             a[#a + 1] = r
         end
     end
@@ -418,7 +433,7 @@ function C.directory(q, modeName)
     local p = prefs(false)
     if modeName == "recent" then return a end  -- only canonical invocations are recorded
     for _, r in ipairs(legacyEntries()) do
-        if (modeName ~= "favorites" or (p and p.favorites[r.path])) and (r.path .. " " .. r.label .. " " .. tr(r.label) .. " " .. r.usage):lower():find(query, 1, true) then
+        if installedRoute(r) and (modeName ~= "favorites" or (p and p.favorites[r.path])) and (r.path .. " " .. r.label .. " " .. tr(r.label) .. " " .. r.usage):lower():find(query, 1, true) then
             a[#a + 1] = r
         end
     end
@@ -426,7 +441,9 @@ function C.directory(q, modeName)
     return a
 end
 function C.prepare(p)
-    if R.inCombat() or not text(p, 160) or not record(p) then return false end
+    if R.inCombat() or not text(p, 160) then return false end
+    local entry = record(p)
+    if not entry or not installedRoute(entry) then return false end
     local fn = R.field(ChatFrameUtil, "OpenChat")
     if type(fn) ~= "function" then return false end
     return pcall(fn, "/fgui " .. p .. " ")
@@ -446,7 +463,7 @@ function C.sections(q)
     local recent = {}
     if p and p.track then
         for _, r in ipairs(C.search("", "recent")) do
-            if matched[r.path] then recent[#recent + 1] = r end
+            if matched[r.path] and not p.favorites[r.path] then recent[#recent + 1] = r; matched[r.path] = nil end
         end
     end
     local out = {}
@@ -458,7 +475,9 @@ function C.sections(q)
     end
     part("Favorites", fav)
     part("Recently used", recent)
-    part("All commands", rest)
+    local remaining = {}
+    for _, r in ipairs(rest) do if matched[r.path] then remaining[#remaining + 1] = r end end
+    part("All commands", remaining)
     return out
 end
 -- What a row says: "/fgui path <arguments>", a star in front of a favorite.

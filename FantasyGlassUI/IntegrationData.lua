@@ -20,7 +20,7 @@ function D.section(parent, name, versionKey, version, create)
     return s
 end
 -- Bounded exact copies, never silently drop malformed values. Saved-variable text may contain guide delimiters.
-function D.copy(v)
+local function walkData(v, clone)
     local seen, n, bytes = {}, 0, 0
     local function walk(x, depth)
         n = n + 1
@@ -35,10 +35,11 @@ function D.copy(v)
         if R.number(x) then return x end
         if not plain(x) or seen[x] then error("invalid data") end
         seen[x] = true
-        local out = {}
+        local out = clone and {} or x
         for k, y in pairs(x) do
             if not R.readable(k) or (type(k) ~= "string" and not R.number(k)) then error("invalid key") end
-            out[walk(k, depth + 1)] = walk(y, depth + 1)
+            local checkedKey, checkedValue = walk(k, depth + 1), walk(y, depth + 1)
+            if clone then out[checkedKey] = checkedValue end
         end
         seen[x] = nil
         return out
@@ -47,8 +48,17 @@ function D.copy(v)
     if ok then return out, n, bytes end
     return nil, "invalid or oversized data"
 end
--- Exact equality for validated local data, including false and nil. A digest is an
--- integrity hint, not proof of equality. Copies bound work and reject malformed trees.
+function D.copy(v) return walkData(v,true) end
+-- Read-only measurement uses the same limits and validation as copying.
+function D.measure(v)
+    local checked,n,bytes=walkData(v,false)
+    if checked==nil then return nil,n end
+    return n,bytes
+end
+-- Exact equality for bounded local data without allocating two deep copies.
+-- Matching trees have identical node/text budgets; both sides are checked for
+-- restricted values, unsupported keys, metatables and cycles. Aliases are allowed
+-- on separate branches, just as in D.copy. Never cache mutable saved data.
 function D.equal(a, b)
     if not R.readable(a) or not R.readable(b) then return false end
     if type(a) ~= type(b) then return false end
@@ -57,16 +67,38 @@ function D.equal(a, b)
         if type(a) == "number" then return R.number(a) ~= nil and R.number(b) ~= nil and a == b end
         return (type(a) == "boolean" or type(a) == "string") and a == b
     end
-    local x, y = D.copy(a), D.copy(b)
-    if not x or not y then return false end
-    local function same(m, n)
-        if type(m) ~= type(n) then return false end
-        if type(m) ~= "table" then return m == n end
-        for k, v in pairs(m) do if not same(v, n[k]) then return false end end
-        for k in pairs(n) do if m[k] == nil then return false end end
-        return true
+    local left, right, nodes, bytes = {}, {}, 0, 0
+    local function same(x,y,depth)
+        nodes=nodes+1
+        if nodes>45000 or depth>12 or not R.readable(x) or not R.readable(y) then return false end
+        local t=type(x)
+        if t~=type(y) then return false end
+        if t=="string" then bytes=bytes+#x;return bytes<=524288 and x==y end
+        if t=="boolean" then return x==y end
+        if t=="number" then return R.number(x)~=nil and R.number(y)~=nil and x==y end
+        if t~="table" or getmetatable(x)~=nil or getmetatable(y)~=nil or left[x] or right[y] then return false end
+        left[x],right[y]=true,true
+        local count=0
+        for k,v in pairs(x) do
+            if not R.readable(k) or (type(k)~="string" and not R.number(k)) then return false end
+            -- Keys are already validated scalars. Charge the same budget as
+            -- the recursive walk without rechecking the identical key twice.
+            nodes=nodes+1
+            if nodes>45000 or depth+1>12 then return false end
+            if type(k)=="string" then bytes=bytes+#k;if bytes>524288 then return false end end
+            if not same(v,rawget(y,k),depth+1) then return false end
+            count=count+1
+        end
+        -- Equal keys already validated above; a second bounded key count rules
+        -- out extra fields (including restricted keys) without allocating copies.
+        for k in pairs(y) do
+            if not R.readable(k) or (type(k)~="string" and not R.number(k)) then return false end
+            count=count-1;if count<0 then return false end
+        end
+        left[x],right[y]=nil,nil
+        return count==0
     end
-    return same(x, y)
+    return same(a,b,0)
 end
 function D.store(name, create)
     local root, e = D.section(ns.root, "integration", "schema", 1, create)
@@ -170,6 +202,15 @@ function D.forgetCharacter(id)
     local u = D.store("compactionUndo", false)
     if u and type(u.latest) == "table" and u.latest.id == id then u.latest = nil end
     if u and plain(u.byCharacter) then u.byCharacter[id] = nil end
+    local q=D.store("recoveryQuarantine",false)
+    if q then
+        for _,name in ipairs({"characters","weekly"}) do
+            local rec=rawget(q,name)
+            if plain(rec) and plain(rawget(rec,"data")) then
+                rec.data[id]=nil;rec.digest=D.digest(rec.data)
+            end
+        end
+    end
     local b = D.store("backups", false)
     if b then
         for _, name in ipairs({ "characters", "weekly" }) do
@@ -183,8 +224,7 @@ function D.forgetCharacter(id)
 end
 -- Explicit local backup/export. No network, no implicit restoration or cleanup of existing systems.
 local managed = { characters = true, guideVersions = true, preferences = true, weekly = true }
-function D.validateSection(name, value)
-    if not managed[name] or not plain(value) or not D.copy(value) then return false, "invalid or oversized section" end
+local function validateShape(name, value)
     if name == "characters" or name == "guideVersions" then
         if count(value) > caps[name] then return false, "section capacity" end
         for id, records in pairs(value) do
@@ -213,6 +253,10 @@ function D.validateSection(name, value)
     end
     return true
 end
+function D.validateSection(name,value)
+    if not managed[name] or not plain(value) or not D.measure(value) then return false,"invalid or oversized section" end
+    return validateShape(name,value)
+end
 function D.backup(name)
     if not managed[name] or R.inCombat() then return false end
     local t = D.store(name, false)
@@ -231,31 +275,66 @@ function D.prepareRestore(name)
     if not managed[name] or R.inCombat() then return nil end
     local root = D.store(nil, false)
     local b = D.store("backups", false)
-    if not root or not b or not plain(b[name]) then return nil end
+    if not root or not b or not plain(rawget(b,name)) then return nil end
     local copy = D.copy(b[name])
-    local h = D.store("backupChecksums", false)
-    local checksum = h and h[name]
-    if not copy or not D.validateSection(name, copy) or (checksum ~= nil and D.digest(copy) ~= checksum) then return nil end
-    local current = root[name]
-    if current ~= nil and not D.validateSection(name, current) then return nil end
-    local old = current and D.copy(current)
-    if current and not old then return nil end
-    local oldDigest = old and D.digest(old)
-    if old and not oldDigest then return nil end
-    local used = false
-    local function commit(confirm)
-        if used or confirm ~= "CONFIRM" or R.inCombat() then return false end
-        if D.store(nil, false) ~= root or D.store("backups", false) ~= b or D.store("backupChecksums", false) ~= h then return false end
-        if not D.equal(root[name], old) or not D.equal(b[name], copy) or (h and h[name] ~= checksum) then return false end
-        local checks = h or D.store("backupChecksums", true)
-        if not checks then return false end
-        -- All validation and copying finished before mutation. The previous contents
-        -- become the undo backup; the prepared closure cannot be replayed.
-        root[name], b[name], checks[name] = copy, old, oldDigest
-        used = true
-        return true
+    local rawChecks=rawget(root,"backupChecksums")
+    if not R.readable(rawChecks) or (rawChecks~=nil and not plain(rawChecks)) then return nil end
+    local h=rawChecks
+    local checksum=h and rawget(h,name)
+    if not R.readable(checksum) or not copy or not D.validateSection(name,copy) or (checksum~=nil and (not R.string(checksum) or D.digest(copy)~=checksum)) then return nil end
+    local current=rawget(root,name)
+    if not R.readable(current) then return nil end
+    local old,oldDigest,damaged
+    if current~=nil then
+        old=D.copy(current);if old==nil then return nil end
+        damaged=not D.validateSection(name,current)
+        oldDigest=D.digest(old);if not oldDigest then return nil end
     end
-    return { name = name, before = old and count(old) or 0, after = count(copy), verified = checksum ~= nil }, commit
+    local quarantine=rawget(root,"recoveryQuarantine")
+    if damaged then
+        -- A malformed live section can be recovered only from a verified backup,
+        -- and only when its exact old contents can be retained in a free slot.
+        if not checksum or not R.readable(quarantine) or (quarantine~=nil and not plain(quarantine)) then return nil end
+        if quarantine and (not R.readable(rawget(quarantine,name)) or rawget(quarantine,name)~=nil) then return nil end
+    end
+    local used=false
+    local function commit(confirm)
+        if used or confirm~="CONFIRM" or R.inCombat() then return false end
+        if D.store(nil,false)~=root or D.store("backups",false)~=b or not rawequal(rawget(root,"backupChecksums"),h) then return false end
+        if not D.equal(rawget(root,name),old) or not D.equal(rawget(b,name),copy) or (h and not D.equal(rawget(h,name),checksum)) then return false end
+        if damaged and (not rawequal(rawget(root,"recoveryQuarantine"),quarantine) or (quarantine and (not R.readable(rawget(quarantine,name)) or rawget(quarantine,name)~=nil))) then return false end
+        if damaged then
+            local q=quarantine or {};q[name]={data=old,digest=oldDigest};root.recoveryQuarantine=q
+            root[name]=copy -- retain verified backup, never replace it with corrupted data
+        else
+            local checks=h or D.store("backupChecksums",true);if not checks then return false end
+            root[name],b[name],checks[name]=copy,old,oldDigest
+        end
+        used=true;return true
+    end
+    return {name=name,before=plain(old) and count(old) or 0,after=count(copy),verified=checksum~=nil,quarantine=damaged==true},commit
+end
+-- Explicitly free a quarantine slot only after verified recovery. Never delete
+-- the active section or its backup; recheck exact snapshots at confirmation.
+function D.prepareQuarantineRemoval(name)
+    if not managed[name] or R.inCombat() then return nil end
+    local root=D.store(nil,false);local q=D.store("recoveryQuarantine",false)
+    local b=D.store("backups",false);local h=D.store("backupChecksums",false)
+    if not root or not q or not b or not h then return nil end
+    local rec=rawget(q,name);local current=rawget(root,name);local backup=rawget(b,name)
+    if not plain(rec) or not D.validateSection(name,current) or not D.validateSection(name,backup) then return nil end
+    local data=rawget(rec,"data");local digest=rawget(rec,"digest");local checksum=rawget(h,name)
+    if not R.string(digest) or not R.string(checksum) or D.digest(data)~=digest or D.digest(backup)~=checksum then return nil end
+    local saved=D.copy(rec);local live=D.copy(current);local safe=D.copy(backup)
+    if not saved or not live or not safe then return nil end
+    local nodes,bytes=D.measure(data);if not nodes then return nil end
+    local used=false
+    local function commit(confirm)
+        if used or confirm~="CONFIRM" or R.inCombat() or D.store(nil,false)~=root or D.store("recoveryQuarantine",false)~=q or D.store("backups",false)~=b or D.store("backupChecksums",false)~=h then return false end
+        if not D.equal(rawget(q,name),saved) or not D.equal(rawget(root,name),live) or not D.equal(rawget(b,name),safe) or not D.equal(rawget(h,name),checksum) then return false end
+        q[name]=nil;used=true;return true
+    end
+    return {name=name,nodes=nodes,textBytes=bytes,digest=digest},commit
 end
 function D.restore(name, confirm)
     if confirm ~= "CONFIRM" then return false end
@@ -267,13 +346,13 @@ function D.report()
     for name in pairs(managed) do
         local t = D.store(name, false)
         if t then
-            local _, nodes, bytes = D.copy(t)
+            local nodes, bytes = D.measure(t)
             out[#out + 1] = {
                 name = name,
                 count = count(t),
                 nodes = type(nodes) == "number" and nodes or nil,
-                textBytes = bytes,
-                healthy = D.validateSection(name, t) == true,
+                textBytes = nodes and bytes or nil,
+                healthy = nodes~=nil and validateShape(name,t)==true,
             }
         end
     end
