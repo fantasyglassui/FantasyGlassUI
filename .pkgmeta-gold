@@ -28,9 +28,6 @@ ignore:
 required-dependencies:
   - fantasy-glass-ui
 
-optional-dependencies:
-  - fantasy-glass-ui-planner
-
 manual-changelog:
   filename: RELEASE.md
   markup-type: markdown

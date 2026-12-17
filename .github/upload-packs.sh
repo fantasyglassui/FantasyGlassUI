@@ -4,7 +4,7 @@
 # Each pack: .pkgmeta-<pack> (what goes in the zip, "needs Fantasy Glass UI"), project ID in its TOC.
 packager="$1"; tag="$2"
 failed=""
-for pack in planner gold analytics workbench; do
+for pack in ${PACKS:-planner gold analytics workbench}; do
   case $pack in
     planner) name="Planner"; folder=FantasyGlassUI_Planner ;;
     gold) name="Gold"; folder=FantasyGlassUI_Gold ;;
