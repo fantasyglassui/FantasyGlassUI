@@ -1,0 +1,904 @@
+Accessibility preferences
+Achieved
+Activate opted-in features
+Activated
+Active
+Active recipe cost
+Active recipe unchanged
+Active travel stopwatch
+Activity workspaces
+Add
+Add draft setting
+Add encounter note
+Add entry
+Add ingredient
+Add keyframe
+Add objective
+Add offer
+Add preparation task
+Add report item
+Add route segment
+Add widget
+Addon compatibility
+Addon memory KB
+Age
+Alerts
+Align
+All workbench tools
+Animation keyframes
+Animation preview
+Animation timeline
+Animation timelines
+Apply
+Apply saved layout
+Apply saved preferences now
+Archived records
+Assess carried requirements
+Auction house
+Authored XP/hour
+Authored prerequisites do not establish quest availability
+Authored prerequisites met
+Automatic restorations
+Automatic workspace selection
+Available intermediate
+Available: 
+Back
+Back to control center
+Back to economy
+Back to editor
+Back to previous workspace
+Back to report
+Back to reports
+Back to saved routes
+Back to supply planner
+Back to training goals
+Background blue
+Background green
+Background red
+Bank snapshot age in days
+Bank withdrawal advice
+Base XP/hour
+Benchmark sample
+Bind goal to current character encounters
+Bind training goal
+Bound encounter goal
+Bound training goal
+Break-even (copper/unit)
+Break-even batches
+Cached local prices; carried items only
+Cached price estimate; stock not verified
+Cached stock, not live availability
+Calculate profitability
+Calculate scenario
+Calculate sourcing
+Callback activity
+Callback calls
+Callback history
+Callback milliseconds
+Callback ms per second
+Callback performance
+Campaign
+Cancel
+Cancel measurement
+Capture
+Capture component from layout
+Capture finish sample
+Capture named sample
+Capture route position
+Capture start sample
+Capture theme snapshot
+Carried
+Carried item readiness; manual confirmations unchanged
+Carried quantity
+Carried-material purchase estimate
+Change
+Change copper
+Changed modules
+Character
+Choose 
+Choose custom theme
+Choose destination
+Choose destination layout
+Choose encounter
+Choose item
+Choose priority
+Choose projection layout
+Choose projection viewport
+Choose source layout
+Choose source panel
+Choose viewport
+Clear
+Clear history
+Clear login opt-ins
+Clear quest binding
+Clear requirement: 
+Clear search
+Clear startup preferences
+Combat
+Combat analysis
+Combat observation tools
+Combat preparation checklist
+Combinations evaluated
+Command directory
+Command palette
+Compare
+Compare replacement recipe
+Compare routes
+Compare samples
+Compare saved recipe alternatives
+Compare sourcing
+Compare with
+Compare with 
+Compatibility dashboard
+Complete estimate
+Completed
+Component change preview
+Component editor
+Component library
+Component templates
+Configuration
+Configuration conflicts
+Configuration repair
+Configuration repair preview
+Confirm
+Confirm accessibility changes
+Confirm action
+Confirm alternative removal
+Confirm apply
+Confirm capture
+Confirm checklist creation
+Confirm clear startup preferences
+Confirm component changes
+Confirm contrast changes
+Confirm corrected restoration
+Confirm create profile
+Confirm dashboard changes
+Confirm design preset
+Confirm economy archive repair
+Confirm economy quarantine
+Confirm graph creation
+Confirm graph removal
+Confirm layout activation
+Confirm layout save
+Confirm lowest-cost recipe
+Confirm market monitor
+Confirm module change
+Confirm note removal
+Confirm notice removal
+Confirm objective changes
+Confirm optimized graph
+Confirm optimized recipe graph
+Confirm permanent quarantine removal
+Confirm preparation changes
+Confirm preset changes
+Confirm preview appearance
+Confirm price import
+Confirm profile recovery
+Confirm quarantine
+Confirm recipe edits
+Confirm recipe replacement
+Confirm recipe selection
+Confirm removal
+Confirm removal of listed notices
+Confirm restore
+Confirm route changes
+Confirm sample removal
+Confirm saved feature preference
+Confirm saved feature startup
+Confirm scenario action
+Confirm snapshot removal
+Confirm target removal
+Confirm theme copy
+Confirm theme snapshot
+Confirm usage history change
+Confirmed cost basis
+Conflict resolution preview
+Contrast diagnostics
+Contrast profiles
+Contrast ratio
+Contrast sample: 
+Cooldown timing
+Cooldown timing scenario
+Copy
+Corrected value
+Cost basis
+Costs exceeding limit
+Craft item
+Crafting profitability
+Crafting scenario
+Crafting scenario editor
+Create
+Create a notice
+Create contrast profile
+Create copy
+Create dashboard
+Create economy report
+Create independent draft
+Create independent profile
+Create new draft
+Create objective graph
+Create preparation checklist
+Create preparation profile
+Create resolution draft
+Create route
+Create training goal
+Current item level
+Current profile
+Current skill
+Custom dashboards
+Damaged data preserved
+Dashboard change preview
+Dashboard editor
+Data age in days
+Data quality (heuristic)
+Data recovery
+Days
+Deferred startup
+Delay after readiness (seconds)
+Delete notice
+Dependencies: providers left, dependents right
+Dependency focus
+Dependent
+Design
+Design preset editor
+Design preset review
+Destination
+Detail level
+Detected issues
+Diagnostics
+Difference
+Difficulty ID
+Disabled
+Discard
+Discard changes
+Discard draft
+Discard scenario
+Discover profession recipes
+Display regions
+Do not start on login
+Draft
+Draft name
+Draft only
+Dropped observations
+Duration (seconds)
+Duration in minutes
+Duration seconds
+Earlier than model allows
+Economy
+Economy archived record
+Economy record recovery
+Economy recovery archive
+Economy report
+Economy report editor
+Economy report item
+Economy report: 
+Economy reports
+Edit
+Edit accessibility preferences
+Edit alternative
+Edit alternative recipe
+Edit component 
+Edit contrast profile
+Edit crafting scenario
+Edit dashboard
+Edit draft setting
+Edit encounter note
+Edit layout
+Edit market target
+Edit preparation checklist
+Edit preset
+Edit preset: 
+Edit report
+Edit route
+Edit scenario
+Edit settings draft
+Edit sourcing scenario
+Edit training goal
+Editor controls
+Effective amount
+Effective amount per resource
+Elapsed seconds
+Eligible
+Eligible read notices
+Enable on login
+Enable or disable
+Enable session switching
+Enable switching and restoration
+Enabled
+Encounter 
+Encounter / difficulty
+Encounter ID
+Encounter cohort
+Encounter cohort analysis
+Encounter comparison
+Encounter efficiency
+Encounter event timeline
+Encounter index
+Encounter note
+Encounter notes
+Encounter timeline
+Endpoint map
+Enter custom value
+Enter item ID
+Enter price
+Equipment unknown
+Equipped item level
+Estimated XP
+Estimated XP/h
+Estimated copper cost
+Estimated purchase cost (maximum age 1 day)
+Estimated seconds
+Evaluate training goal
+Event type
+Existing layout copies are unchanged
+Explicit observations; no restricted combat data
+Explicit text contrast
+Export archived record
+Extra XP
+Extra seconds
+Failed
+Failed encounters
+Favorite settings
+Feature dependencies
+Feature name
+Feature report
+Fee fraction (0 to 0.99)
+First encounter
+First gear sample
+First layout
+First profile
+First route
+First sample
+First snapshot
+First theme
+Forecast
+Forecast XP/hour
+Forecast days
+Forecast seconds
+Foreground blue
+Foreground green
+Foreground red
+From seconds
+Gear and encounter association is manual
+Gear comparison
+Gear observations
+Geographic preview
+Goal achieved
+Goal comparison
+Goal label
+Graphical control center
+Grid snapping
+Healthy live data and verified backup retained
+Historical observations
+Ideal fixed-interval uses
+Import cached auction price
+Import price into crafting planner
+Import recipe
+Inactive; select in Profiles
+Incomplete cost
+Ingredient item ID
+Ingredient quantity
+Insert component
+Insert into layout draft
+Inspect
+Inspect full corrected record
+Inspect quarantine: 
+Integrity token
+Interval (seconds)
+Invalid records excluded
+Inventory supply
+Inventory transfer advice
+Investment forecast
+Item
+Item ID
+Items
+Keyboard bindings
+Known cost (copper)
+Known purchase cost
+Large text
+Last recorded bank; no items moved
+Latest copper
+Layout accessibility inspector
+Layout comparison
+Layout draft controls
+Layout draft: drag panels, then confirm
+Layout edit blocked
+Layout editor
+Layout hierarchy
+Layout inspector
+Layout preview
+Layout profiles
+Layout switches
+Level range
+Live themes are unchanged
+Local auction history
+Local priority notes
+Local recovery data; do not execute as code
+Lowest known complete cost
+Malformed report
+Manage viewports
+Managed text bytes/day
+Manual
+Manual market history
+Manual market observations
+Manual offers; verify stock and prices
+Manual prices are separate from cached auction prices
+Manual progress
+Manual sale assumptions; not guaranteed
+Manual unit copper
+Manually confirmed tasks
+Map ID
+Market history
+Market monitor
+Market target
+Market unavailable
+Market watchlist
+Matched / legacy / stale samples
+Matched segments
+Material item ID
+Material or purchase cost
+Material sourcing editor
+Material sourcing scenario
+Maximum age 1 day
+Maximum age 1 day; verify and withdraw manually
+Maximum output
+Maximum snapshot age (days)
+Mean copper
+Mean seconds
+Measured ms/s
+Measured startup costs (not chronological)
+Measured total
+Median seconds
+Metric
+Minimum age in days
+Minimum output
+Minimum priority
+Minimum reported output
+Missing dependency
+Missing prices
+Missing quantity
+Module dependencies
+Motion override
+Move
+Move segment earlier
+Move widget earlier
+Multiple levels require observed intervening XP caps; endpoint is not the traveled path
+Narrower
+Navigation shortcuts
+Needed
+Net (copper)
+Net proceeds
+New inactive profile
+New profile
+New theme name
+Next objective
+Next page
+Nexus control center
+Nexus keyboard bindings
+Nexus overview
+Nexus storage audit
+Nexus tutorials
+Nexus workbench
+Nexus workbench: local advisory tools
+Nexus: 
+No
+No cached price
+None
+Normal text
+Not a causal comparison
+Not a stat or upgrade recommendation
+Not achieved
+Not economic profit
+Not selected
+Note
+Note key
+Note text
+Notice details
+Notice key
+Notice retention
+Notice retention preview
+Notice text
+Notification inbox
+Notification retention
+Notifications
+Notifications added
+Objective details
+Objective planning
+Objective prerequisites
+Objective stages (left to right)
+Observation-based forecast
+Observed / estimated segments
+Observed DPS difference
+Observed HPS difference
+Observed XP
+Observed amount
+Observed progress
+Observed route estimate
+Observed seconds
+Observed session planning
+Offer: 
+Opacity
+Opacity 
+Open
+Open supply planner
+Optimize entire recipe graph
+Optimize with carried and recorded bank inventory
+Optimize with carried inventory
+Optimized investment forecast
+Optimized recipe graph
+Original profile
+Original retained
+Original retained in quarantine
+Original seconds
+Overlap
+Owned inventory value excluded
+Performance dashboard
+Persistent tool usage
+Persistent usage history
+Personal dashboards
+Personal notes
+Plan own-bank withdrawal
+Play animation: 
+Player position is captured at confirmation; duration and XP are entered manually
+Preparation assessment
+Preparation checklists
+Prerequisites
+Prerequisites unconfirmed
+Preset change preview
+Prevent overlap
+Preview
+Preview and drag
+Preview colors
+Preview layout
+Preview measurement
+Preview old read notices
+Preview seconds
+Previous
+Previous detail level
+Previous ingredient
+Previous minimum
+Previous minimum output
+Previous note
+Previous page
+Previous planner price
+Previous seconds
+Price and inventory data
+Price history
+Price notifications
+Priority
+Priority inbox
+Profession detour
+Profession detour scenario
+Profession recipe discovery
+Profile
+Profile created
+Profile differences
+Profile recovery preview
+Profit (copper)
+Profit per day
+Project
+Project region: 
+Projected managed text bytes
+Proposed
+Proposed XP/hour
+Proposed contrast ratio
+Proposed corrected record; no changes saved
+Proposed detail level
+Proposed ingredient
+Proposed minimum
+Proposed minimum output
+Proposed planner price
+Proposed seconds
+Quantity
+Quarantine occupied
+Quarantine removal preview
+Quarantine; verified backup retained
+Quest ID
+Quest bindings removed
+Quest progression
+Quest reward item-level comparison
+Range seconds
+Read encounter notes
+Read highest priority notice
+Read notices removed
+Read-only preview
+Read-only purchase preview
+Ready time after last use
+Recalculate original supply chain
+Recent changes
+Recent settings changes
+Recipe preview
+Recipe replacement preview
+Recipes in open profession
+Recommendations
+Record
+Record XP checkpoint
+Record manual market price
+Record training progress
+Record travel duration
+Recorded bank stock
+Recorded day
+Recorded encounter observations
+Recorded uses
+Records inspected
+Recover individual profile
+Recoverable records
+Recovery archive
+Recovery browser
+Recovery preview
+Redo
+Reduce motion
+Refresh
+Refresh item
+Refresh report
+Region 
+Region projection
+Remaining after withdrawal
+Remaining seconds
+Remove
+Remove alternative
+Remove checklist
+Remove component
+Remove contrast profile
+Remove dashboard
+Remove design preset
+Remove encounter note
+Remove entry
+Remove from draft
+Remove ingredient
+Remove item
+Remove keyframe 
+Remove login opt-in
+Remove market target
+Remove objective
+Remove objective graph
+Remove offer: 
+Remove panel
+Remove preparation checklist
+Remove preset
+Remove report
+Remove route
+Remove sample
+Remove segment
+Remove task: 
+Remove template
+Remove theme snapshot
+Remove widget
+Repair
+Replace active definitions
+Replace invalid setting type with default
+Replace saved definition
+Report name
+Required
+Required quantity
+Required skill
+Requires
+Reset to defaults
+Resource cost
+Resource efficiency
+Restoration unavailable
+Restore
+Restore as new theme
+Return on investment
+Review
+Review accessibility changes
+Review accessibility preferences
+Review alternative recipe
+Review component changes
+Review contrast changes
+Review contrast profile
+Review corrected restoration
+Review dashboard changes
+Review design preset
+Review economy report changes
+Review independent profile
+Review manual market history
+Review objective changes
+Review optimized recipe changes
+Review preparation changes
+Review preset changes
+Review recipe changes
+Review report changes
+Review report price import
+Review route changes
+Review sample removal
+Review training progress
+Review travel observations
+Reward comparison
+Reward item ID
+Reward item level
+Roadmap modules
+Route diagnostics
+Route draft
+Route edit preview
+Route editor
+Route forecast
+Route heatmap
+Route observation
+Route observation preview
+Route scenarios
+Route segment
+Runtime budget monitor
+Runtime callbacks
+Sale copper per unit
+Same-slot item levels only
+Sample
+Sample interval
+Samples
+Save
+Save a layout
+Save alternative
+Save as alternative
+Save contrast profile
+Save current layout
+Save draft
+Save encounter note
+Save objective
+Save observation
+Save route
+Save template
+Saved
+Saved animation name
+Saved draft name
+Saved feature startup
+Saved feature startup result
+Saved goal name
+Saved ingredient
+Saved layout name
+Saved layout: 
+Saved layouts
+Saved minimum output
+Saved recipe alternatives
+Saved recipes unchanged
+Saved route name
+Saved routes
+Scan complete
+Scan limited
+Screen resolutions
+Search commands
+Second encounter
+Second gear sample
+Second layout
+Second profile
+Second route
+Second sample
+Second snapshot
+Second theme
+Segment
+Segment index
+Segment name
+Select
+Select layout
+Selected
+Session
+Session benchmark
+Session benchmark (runtime counters only)
+Session benchmark sample
+Session budget in minutes
+Session feature management
+Session feature preview
+Session feature result
+Session minutes
+Session navigation usage
+Session only; saved preferences unchanged
+Session planning
+Session sample
+Set Nexus keys in game Key Bindings under AddOns
+Set market target
+Set requirement: 
+Setting conflicts
+Settings draft
+Settings draft history
+Settings draft review
+Settings draft: 
+Settings drafts
+Settings favorites
+Setup copper
+Shorter
+Shortfall
+Skill requirement met
+Skill shortfall
+Small panel
+Source backup
+Stale or unknown age
+Start 20 ms/s, 30 minutes
+Start a segment
+Start market monitor
+Start on login
+Start segment observation
+Start travel stopwatch
+Startup cost chart
+Startup costs
+Startup preferences unavailable
+Startup time
+Stop monitor
+Stop switching
+Stopped early
+Storage audit
+Storage issues
+Storage trends
+Studio layout designer
+Success
+Successful encounter median
+Successful encounters
+Successful runs; partial explicit observations only
+Suggested tools
+Suggested withdrawal
+Supply and market planner
+Supply chain
+Supported event subscriptions
+Taller
+Target
+Target progress
+Target quantity
+Target unit copper
+Text bytes
+Theme comparison
+Theme history
+Theme snapshot: 
+Theme snapshots
+Time 
+Timestamp
+To seconds
+Toggle
+Toggle detail level
+Toggle draft value
+Toggle group selection
+Tool usage
+Training goals
+Training objectives
+Training progress
+Travel observation key
+Travel observations
+Travel seconds
+Travel stopwatch
+Truncated timelines
+Tutorials
+Unavailable
+Unavailable plan
+Unavailable; need two or more prices
+Unbind training goal
+Unbound
+Unbound objectives
+Undo
+Unit cost: 
+Unknown
+Unknown or stale
+Unread notifications
+Unsupported or unlearned recipes
+Unsupported saved value
+Usage history
+Use current value
+Use default value
+Use recipe
+Use time
+Verified
+Verify stock and move manually
+View market history
+Viewport
+Virtual canvas only; no OS monitor control
+Volatility
+Waste percentage
+Wasted amount
+Wider
+With detour XP/hour
+Withdraw from personal bank
+Workspaces
+XP per hour
+XP/hour change
+Yes
+all
+bank
+carried
+consumables
+damage
+healing
+integer
+interrupt
+interrupts
+materials
+mechanic
+observedDps
+observedHps
+procs
+seconds

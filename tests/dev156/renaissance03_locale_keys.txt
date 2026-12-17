@@ -1,0 +1,16 @@
+Starcut Studio
+Design gallery
+Select a design to preview. Apply changes the live interface.
+Static preview
+Active design
+Preview design
+Apply design
+Cancel preview
+Design unavailable
+Design applied
+Switch outside combat
+Design animations
+Design animation speed
+Global motion settings still apply.
+Party and raid frames
+Starcut settings
