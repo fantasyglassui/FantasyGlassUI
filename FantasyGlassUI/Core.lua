@@ -3586,6 +3586,7 @@ end
 -- Bootstrapping ---------------------------------------------------------------
 local f = CreateFrame("Frame")
 local loginHandled = false
+function ns.LoginAgainForTests() loginHandled = false end   -- (15.7: the tests log in again; the game never does)
 f:RegisterEvent("PLAYER_LOGIN")
 f:SetScript("OnEvent", function(_, event, name)
     if event == "PLAYER_LOGIN" and not loginHandled then

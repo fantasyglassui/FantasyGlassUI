@@ -1567,7 +1567,9 @@ try("Session survives a reload", function()
     if env.FantasyGlassUIDB.sessionSave ~= nil then error("the saved session should be used once") end
 end)
 try("Presets", function()
-    if ns:PresetValue("EVERYTHING", "damageMeter") ~= true or ns:PresetValue("MINIMAL", "damageMeter") ~= false then error("preset values") end
+    -- (15.6) the meters are part of the core, so Minimal keeps them; Restyle (the game's own frames) does not
+    if ns:PresetValue("EVERYTHING", "damageMeter") ~= true or ns:PresetValue("MINIMAL", "damageMeter") ~= true
+        or ns:PresetValue("RESTYLE", "damageMeter") ~= false then error("preset values") end
     if ns:PresetValue("MINIMAL", "unitFrames") ~= true then error("minimal must keep unit frames") end
     for _, key in ipairs({ "toasts", "aggroWarn", "afkScreen", "levelShot" }) do
         if ns.defaults[key] ~= false then error(key .. " should start switched off") end
@@ -1928,7 +1930,7 @@ try("Setup tour", function()
     -- presets, as the welcome step uses them
     ns:ApplyPreset("MINIMAL")
     if ns:CurrentPreset() ~= "MINIMAL" then error("after applying Minimal it should be recognised") end
-    if ns.db.damageMeter or not ns.db.unitFrames then error("Minimal: wrong switches") end
+    if not ns.db.damageMeter or not ns.db.unitFrames then error("Minimal: wrong switches (15.6: it keeps the meters)") end
     local auto = ns.db.autoQuest
     ns:ApplyPreset("EVERYTHING")
     if ns:CurrentPreset() ~= "EVERYTHING" or not ns.db.damageMeter then error("Everything: wrong switches") end
@@ -2322,7 +2324,15 @@ try("Simple settings (12.0)", function()
     for _, key in ipairs(fp.shownKeys) do
         if ns.featureLabels[key] and not ns.simpleFeatures[key] then error("a switch outside the everyday ones shows in simple settings: " .. key) end
     end
-    if O.SectionShown(ns:SettingsSection("chat:Player tooltips")) then error("a section with no everyday switch is tucked away") end
+    -- (15.6) simple settings show the sections in the focused groups (World, Combat ...), and tuck the rest away
+    local inGroup, outGroup
+    for _, cat in ipairs(ns.settingsCategories) do
+        for _, sec in ipairs(cat.sections or {}) do
+            if ns:ReforgedSectionGroup(sec) ~= nil then inGroup = inGroup or sec else outGroup = outGroup or sec end
+        end
+    end
+    if not inGroup or not O.SectionShown(inGroup) then error("a section in a focused group shows in simple settings") end
+    if outGroup and O.SectionShown(outGroup) then error("a section in no focused group is tucked away: " .. tostring(outGroup.id)) end
     -- the search of all options finds every switch, and says where it is
     local hit
     for _, h in ipairs(ns.configFrame.SearchOptions("realm in the name")) do if rawget(h.frame, "key") == "tipRealm" then hit = h end end
@@ -4003,6 +4013,7 @@ try("Helpers start switched off", function()
         for _, opt in ipairs(group[2]) do
             local key = opt[1]
             if not placed[key] and key ~= "themeByPlace" then error(key .. " was not given a place") end
+            if page.EnsureRow and placed[key] then page.EnsureRow(key, placed[key]) end      -- (15.6: rows are built when first shown)
             if not page.boxes[key] and not ns:FeatureHidden(key) and key ~= "themeByPlace" then error(key .. " has no switch") end
         end
     end
@@ -4135,6 +4146,7 @@ try("Safe mode", function()
     local before = {}
     for k, v in pairs(ns.loaded) do before[k] = v end
     for k in pairs(ns.loaded) do ns.loaded[k] = nil end
+    if ns.LoginAgainForTests then ns.LoginAgainForTests() end      -- (15.6: login runs once per load, as in the game)
     fireEvent("PLAYER_LOGIN"); runTimers()
     if not ns.safeMode then error("logging in with safe mode on should put the add-on in safe mode") end
     if next(ns.loaded) then error("in safe mode no feature may be started") end
@@ -5417,10 +5429,11 @@ try("Memory: unused languages are let go", function()
     -- picking another language afterwards is saved, falls back to English for now, and raises no error
     env.GetLocale = function() return "enUS" end
     ns:TrimLocales()
-    local keepTried = ns.localesLoadTried
-    ns.localesLoadTried = true                             -- (the folder was loaded this session, then let go)
+    local keepTried, keepFolder = ns.localesLoadTried, ns.localesFolderLoaded
+    ns.localesLoadTried = true; ns.localesFolderLoaded = true   -- (the folder was loaded this session, then let go; 15.6's mark)
     if not ns:SetLanguage("frFR") or ns.root.language ~= "frFR" then error("a language can still be chosen after the trim") end
     if ns:Tr("Unit frames") ~= "Unit frames" then error("until the reload, text falls back to English") end
+    ns.localesFolderLoaded = keepFolder
     for k, v in pairs(keep) do ns.locales[k] = v end
     ns.root.language = nil; ns.keepAllLocales = true; ns.localesTrimmed = nil; ns.localesLoadTried = keepTried
     env.GetLocale = realLocale
@@ -5914,7 +5927,14 @@ try("Damage meter: a drawer on the chat box", function()
 
     -- how many bars fit beside the chat box, with and without the threat list under them
     if ns.MeterRowsThatFit(190, 0) ~= 8 or ns.MeterRowsThatFit(190, 3) ~= 4 then error("rows that fit in a 190 tall chat box: " .. ns.MeterRowsThatFit(190, 0) .. " and " .. ns.MeterRowsThatFit(190, 3)) end
-    if ns.MeterRowsThatFit(30, 0) ~= 1 or ns.MeterRowsThatFit(1000, 0) ~= 12 or ns.MeterRowsThatFit(nil, 0) ~= 8 then error("the number of rows has limits") end
+    -- (15.6) a drawer too short for a row shows none (no longer one row forced over its edge)
+    if ns.MeterRowsThatFit(30, 0) ~= 0 or ns.MeterRowsThatFit(1000, 0) ~= 12 or ns.MeterRowsThatFit(nil, 0) ~= 8 then error("the number of rows has limits") end
+    -- (15.6) and the threat list gives up rows so that at least one damage row stays, where one can
+    for _, h in ipairs({ 80, 120, 190 }) do
+        local t = ns.MeterThreatRowsThatFit(h, 3)
+        if ns.MeterRowsThatFit(h, 0) >= 1 and ns.MeterRowsThatFit(h, t) < 1 then error("a " .. h .. " tall drawer kept no damage row") end
+    end
+    if ns.MeterThreatRowsThatFit(nil, 3) ~= 3 then error("no height known: the threat rows asked for") end
 
     -- bars: name, and "per second - total"
     local data = { maxAmount = 2600, combatSources = {
@@ -8643,13 +8663,15 @@ try("11.2.0: tools menu, timers, bag and mail rules, talents, holidays, preview"
     -- 11.6: the translations are a folder of their own, loaded only for a language other than English
     do
         local keepL, keepTried, keepLang, before = ns.locales, ns.localesLoadTried, ns.root.language, localeLoads
-        ns.locales = {}; ns.localesLoadTried = nil
+        local keepFolder, keepRetry = ns.localesFolderLoaded, ns.localesRetryAt          -- (15.6: the loader's own marks)
+        ns.locales = {}; ns.localesLoadTried = nil; ns.localesFolderLoaded = nil; ns.localesRetryAt = nil
         if ns:NeedLocale("enUS") or ns:NeedLocale("enGB") or localeLoads ~= before then error("English needs no translations folder") end
         ns.root.language = "deDE"; ns:LoadLocale()
         if localeLoads ~= before + 1 or not ns.locales.deDE or ns:Tr("Options") == "Options" then error("German loads the translations folder") end
         ns:NeedLocale("frFR")
         if localeLoads ~= before + 1 then error("the folder is loaded once") end
         ns.locales, ns.localesLoadTried, ns.root.language = keepL, keepTried, keepLang
+        ns.localesFolderLoaded, ns.localesRetryAt = keepFolder, keepRetry
         ns:LoadLocale()
     end
     -- talent builds
@@ -16959,41 +16981,7 @@ try("folders fix: the automatic loads say nothing in a fight", function()
     ns.PlannerSeenReset()
     if not ok then error(err, 0) end
 end)
-try("folders: the auction house in a fight", function()
-    local keep = { combat = env.InCombatLockdown, show = ns.GoldAuctionShow, raw = ns.PrintRaw, ready = ns.folderReady.gold }
-    local shows, said = 0, {}
-    local function Spoke()               -- (about the fight or the folder: the harness hands these events to every handler, so others speak too)
-        local n = 0
-        for _, l in ipairs(said) do
-            if l:find(ns:Tr("Not during a fight."), 1, true) or l:find("not during a fight", 1, true) or l:find("FantasyGlassUI_Gold", 1, true) then n = n + 1 end
-        end
-        return n
-    end
-    local ok, err = pcall(function()
-        ns.GoldAuctionShow = function() shows = shows + 1; return true end
-        ns.PrintRaw = function(_, t) said[#said + 1] = tostring(t) end
-        ns.folderReady.gold = nil                                  -- (as before the first use: the folder is asked for again)
-        env.InCombatLockdown = function() return true end
-        fireEvent("AUCTION_HOUSE_SHOW")
-        if shows ~= 0 or ns.folderReady.gold then error("in a fight: nothing loads yet") end
-        if Spoke() ~= 0 then error("in a fight: no message") end
-        env.InCombatLockdown = keep.combat
-        fireEvent("PLAYER_REGEN_ENABLED")
-        if shows ~= 1 or ns.folderReady.gold ~= true or Spoke() ~= 0 then error("after the fight: loaded quietly, the panel shown (" .. shows .. ")") end
-        fireEvent("PLAYER_REGEN_ENABLED")
-        if shows ~= 1 then error("once") end
-        -- closed during the fight: nothing after it
-        ns.folderReady.gold = nil
-        env.InCombatLockdown = function() return true end
-        fireEvent("AUCTION_HOUSE_SHOW"); fireEvent("AUCTION_HOUSE_CLOSED")
-        env.InCombatLockdown = keep.combat
-        fireEvent("PLAYER_REGEN_ENABLED")
-        if shows ~= 1 or Spoke() ~= 0 then error("closed in the fight: nothing after it") end
-    end)
-    env.InCombatLockdown, ns.GoldAuctionShow, ns.PrintRaw = keep.combat, keep.show, keep.raw
-    ns.folderReady.gold = keep.ready
-    if not ok then error(err, 0) end
-end)
+-- (15.6) "folders: the auction house in a fight" went with the auction-house gold panel
 try("folders: a folder the game loads with another", function()
     -- (Forever may load a load-on-demand optional dependency with the folder that names it: gold's names the planner)
     local keep = { load = rawget(env.C_AddOns, "LoadAddOn") }
@@ -25625,7 +25613,8 @@ try("12.3 settings look: themes page", function()
         local shownFamilies = 0
         for _, fam in ipairs({ "GLASS", "FANTASY", "CELESTIAL" }) do if pk.familyButtons[fam] then shownFamilies = shownFamilies + 1 end end
         if shownFamilies ~= 3 then error("the family control lists three families, got " .. shownFamilies) end
-        if pk.family ~= "GLASS" then error("MIDNIGHT is Glass, so Glass is the family shown, got " .. tostring(pk.family)) end
+        -- (15.6) the themes before the Signature collection are under Legacy, so the picker opens there for MIDNIGHT
+        if pk.family ~= "LEGACY" then error("MIDNIGHT is a Legacy theme, so Legacy is the family shown, got " .. tostring(pk.family)) end
         -- Glass shows every Glass theme as a tile
         local want = 0
         for _, key in ipairs(ns.themeOrder) do if ns.themes[key].style == "GLASS" and not ns.themes[key].custom then want = want + 1 end end
@@ -30167,27 +30156,7 @@ try("gold seams: the window and the panel", function()
         env.InCombatLockdown = keep.combat
         fireEvent("PLAYER_REGEN_ENABLED"); Settle()
         if #ns.GoldWindowLines().ranked ~= 2 then error("the list fills after the fight") end
-        -- the auction house panel
-        local scan = 1
-        ns.PriceHouse = function() return { scanAt = scan } end
-        env.AuctionHouseFrame = newmock()
-        fireEvent("AUCTION_HOUSE_SHOW"); Settle()
-        local p = ns.goldPanel
-        if not p or rawget(p, "suiGoldOn") ~= true or rawget(p, "suiLook") ~= "settings" then error("the auction house panel shows") end
-        local A = ns.GoldWindowLines().auction
-        if not (A and A[1] and A[1]:find("Flip it", 1, true)) or #A ~= 2 then error("the panel's ideas: " .. tostring(A and A[1])) end
-        for _, row in ipairs(A) do if not row:find("Sure", 1, true) or not row:find("from prices", 1, true) then error("a panel row says how sure it is: " .. row) end end
-        local c0 = calls
-        local tick = Handler(p, "OnUpdate")
-        tick(p, 5); Settle()
-        if calls ~= c0 then error("the same scan: nothing collected") end
-        scan = 2
-        tick(p, 2); Settle()
-        if calls ~= c0 then error("checked every 5 s") end
-        tick(p, 3); Settle()
-        if calls ~= c0 + 1 then error("a new scan collects again") end
-        fireEvent("AUCTION_HOUSE_CLOSED")
-        if rawget(p, "suiGoldOn") ~= false then error("closed with the auction house") end
+        -- (15.6) the auction house panel is retired: tested in "15.6: the auction-house gold panel is retired"
         -- a list's title or note shown as it is
         ns:ShowList("GoldRawTest", "Made 7 x Thing", {}, "Note 9 x", nil, nil, { rawTitle = true, rawNote = true })
         if ns.seenStrings["Made 7 x Thing"] ~= nil or ns.seenStrings["Note 9 x"] ~= nil then error("rawTitle and rawNote are not translated") end
@@ -31476,44 +31445,7 @@ try("gold together: one window from every source", function()
         if Fresh(W["sell:bags"]) ~= "from prices · prices from today" or Fresh(W["sell:junk"]) ~= "from prices · vendor prices"
             or Fresh(W["farm:zone:Westfall"]):sub(1, 8) ~= "measured" or Fresh(W["gather:1429:182"]):sub(1, 8) ~= "measured" then
             error("the words: " .. Fresh(W["sell:bags"]) .. " | " .. Fresh(W["sell:junk"]) .. " | " .. Fresh(W["farm:zone:Westfall"])) end
-        -- the auction panel: sell, vflip, aflip, flip and craft only, sorted like Right now
-        env.AuctionHouseFrame = newmock()
-        fireEvent("AUCTION_HOUSE_SHOW"); Settle()
-        local p = ns.goldPanel
-        if not p or rawget(p, "suiGoldOn") ~= true then error("the panel shows at the auction house") end
-        local aideas = ById(ns.GoldCollectNow(ns.GoldContext("auction")))
-        local wantPanel = { "flip:8", "vflip:2320", "sell:bags", "craft:1", "aflip:7" }
-        local A = ns.GoldWindowLines().auction
-        if #A ~= #wantPanel then error("the panel's rows: " .. #A .. " " .. table.concat(A, " | ")) end
-        local panelKinds = {}
-        for i, id in ipairs(wantPanel) do
-            local idea = aideas[id]
-            if not idea then error("the auction collection has " .. id) end
-            panelKinds[idea.kind] = true
-            if A[i]:sub(1, #idea.title) ~= idea.title then error("panel row " .. i .. " is " .. id .. ": " .. A[i]) end
-            if not A[i]:find(ns.GoldSafetyWord(idea.safetyNow or idea.safety), 1, true) or not A[i]:find(Fresh(idea), 1, true) then
-                error("panel row " .. i .. " shows how sure and how fresh: " .. A[i]) end
-        end
-        for _, k in ipairs({ "sell", "vflip", "aflip", "flip", "craft" }) do if not panelKinds[k] then error("the panel has a " .. k) end end
-        for id, idea in pairs(aideas) do
-            local listed = false
-            for _, w in ipairs(wantPanel) do if w == id then listed = true end end
-            if not listed and (idea.where == "auction" or idea.where == "both") then error("the panel would show " .. id) end
-            if idea.kind == "junk" or idea.kind == "farm" or idea.kind == "dungeon" or idea.kind == "gather" then
-                if idea.where ~= "window" then error(id .. " stays in the window") end
-            end
-        end
-        -- a panel row's tooltip says how sure it is
-        local said = {}
-        env.GameTooltip = { SetOwner = function() end, AddLine = function(_, t) said[#said + 1] = tostring(t) end, Show = function() end, Hide = function() end }
-        for i, id in ipairs(wantPanel) do
-            said = {}
-            Handler(p.rows[i], "OnEnter")(p.rows[i])
-            if not table.concat(said, "\n"):find(Fresh(aideas[id]), 1, true) then error("the panel's tooltip for " .. id .. ": " .. table.concat(said, " / ")) end
-        end
-        env.GameTooltip = keep.tip
-        fireEvent("AUCTION_HOUSE_CLOSED")
-        if rawget(p, "suiGoldOn") ~= false then error("the panel closes with the auction house") end
+        -- (15.6) the auction house panel is retired
         -- a goal merges the lists: everything in one list, by time to it
         local w = ns.goldWindow
         rawset(w.goalBox, "GetText", function() return "50" end)
@@ -33204,45 +33136,18 @@ try("13.0 fix I1: an automatic load never switches a folder on, and says nothing
     rawset(env.C_AddOns, "LoadAddOn", keep.load); rawset(env.C_AddOns, "EnableAddOn", keep.enable)
     if not ok then error(err, 0) end
 end)
-try("13.0 fix I2: Gold ideas at the auction house, a switch", function()
-    local keep = { show = ns.GoldAuctionShow, ready = ns.folderReady.gold, on = ns.db.goldAuctionPanel, combat = env.InCombatLockdown, panel = ns.goldPanel,
-        load = rawget(env.C_AddOns, "LoadAddOn") }
-    local shows, loads = 0, 0
-    local ok, err = pcall(function()
-        if ns.defaults.goldAuctionPanel ~= true then error("on by default") end
-        local found
-        for _, group in ipairs(ns.featureGroups) do for _, opt in ipairs(group[2]) do if opt[1] == "goldAuctionPanel" then found = opt[2] end end end
-        if found ~= "Gold ideas at the auction house" or not ns.featureDesc.goldAuctionPanel then error("a feature switch with its words: " .. tostring(found)) end
-        local placed = false
-        for _, k in ipairs(ns.featurePlace["Bags and items › Gold and farming"] or {}) do if k == "goldAuctionPanel" then placed = true end end
-        if not placed or not ns.featureInstant.goldAuctionPanel then error("beside farming in Gold and farming, and at once") end
-        ns.GoldAuctionShow = function() shows = shows + 1; return true end
-        rawset(env.C_AddOns, "LoadAddOn", function(name, ...) if name == "FantasyGlassUI_Gold" then loads = loads + 1 end; return keep.load(name, ...) end)
-        env.InCombatLockdown = function() return false end
-        ns.folderReady.gold = nil
-        ns.db.goldAuctionPanel = false
-        fireEvent("AUCTION_HOUSE_SHOW")
-        if shows ~= 0 or loads ~= 0 or ns.folderReady.gold then error("off: the auction house loads nothing and shows nothing") end
-        env.InCombatLockdown = function() return true end
-        fireEvent("AUCTION_HOUSE_CLOSED"); fireEvent("AUCTION_HOUSE_SHOW")
-        env.InCombatLockdown = function() return false end
-        fireEvent("PLAYER_REGEN_ENABLED")
-        if shows ~= 0 or loads ~= 0 then error("off: not after a fight either") end
-        local hidden = false
-        ns.goldPanel = { Hide = function() hidden = true end }
-        ns:GoldAuctionApplySwitch()
-        if not hidden then error("switched off: the panel goes") end
-        ns.db.goldAuctionPanel = true
-        ns:GoldAuctionApplySwitch()                                   -- (the auction house is still open)
-        if shows ~= 1 then error("switched on with the auction house open: the panel comes") end
-        fireEvent("AUCTION_HOUSE_CLOSED")
-        fireEvent("AUCTION_HOUSE_SHOW")
-        if shows ~= 2 then error("on: the panel at the auction house") end
-        fireEvent("AUCTION_HOUSE_CLOSED")
-    end)
-    ns.GoldAuctionShow, ns.folderReady.gold, ns.db.goldAuctionPanel, env.InCombatLockdown, ns.goldPanel = keep.show, keep.ready, keep.on, keep.combat, keep.panel
-    rawset(env.C_AddOns, "LoadAddOn", keep.load)
-    if not ok then error(err, 0) end
+try("15.6: the auction-house gold panel is retired", function()
+    if ns.defaults.goldAuctionPanel ~= false then error("its old switch stays off") end
+    if ns:GoldAuctionShow() ~= nil then error("nothing shows at the auction house") end
+    for _, group in ipairs(ns.featureGroups or {}) do
+        for _, opt in ipairs(group[2] or {}) do if opt[1] == "goldAuctionPanel" then error("the retired panel is still offered as a switch") end end
+    end
+    local keep = env.AuctionHouseFrame
+    env.AuctionHouseFrame = newmock()
+    local before = #out
+    fireEvent("AUCTION_HOUSE_SHOW"); runTimers(); fireEvent("AUCTION_HOUSE_CLOSED")
+    env.AuctionHouseFrame = keep
+    if #out ~= before then error("opening the auction house raised an error: " .. tostring(out[#out])) end
 end)
 try("13.0 fix I4 and M4: only friends, guildmates and your group may ask, once in 5 minutes", function()
     local keep = { allowed = ns.PlannerDuoAskAllowed, members = env.GetNumGroupMembers, raid = env.IsInRaid, name = env.UnitName, friends = env.C_FriendList,
