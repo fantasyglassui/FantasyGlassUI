@@ -1,3 +1,7 @@
+## 15.7.1
+
+- **XP and reputation bars:** the numbers on them are white with a black outline, so they read over both the filled part and the empty track, at any theme or text size. Before, a pale fill turned them dark and they disappeared over the track.
+
 ## 15.7.0
 
 - **Planner and Gold:** if you used them before 15.6 and they are missing now, one chat note (once per account) tells you they are separate downloads on CurseForge, and that your settings are kept. New installs see nothing.

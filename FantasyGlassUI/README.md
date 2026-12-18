@@ -6,7 +6,7 @@ A complete interface replacement for **WoW Forever** (interface 16001): unit fra
 bars, action bars, bags and bank, quest tracker and quest log, minimap, buffs, nameplates, chat and
 the game's own windows, in one look that you choose from 15 curated Signature designs and 190 legacy themes.
 
-Version 15.7.0
+Version 15.7.1
 
 ## Install
 

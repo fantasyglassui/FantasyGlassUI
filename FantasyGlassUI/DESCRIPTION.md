@@ -9,6 +9,7 @@ One add-on restyles everything you look at in WoW Forever: unit frames, action b
 ## New in 15.7
 
 - **Missing Planner or Gold?** If you used them before 15.6, a one-time chat note tells you where to get them back; your settings are kept.
+- **XP and reputation bars:** their numbers are white with an outline, readable over the fill and the empty track.
 - **Look tab:** the text size hint says 70 to 200, as `/fgui textsize` does, and long hints wrap inside their box.
 - The core lists the four packs as optional add-ons again, so the CurseForge app can offer them.
 
