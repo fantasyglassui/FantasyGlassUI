@@ -29,3 +29,9 @@ ignore:
 manual-changelog:
   filename: RELEASE.md
   markup-type: markdown
+
+optional-dependencies:
+  - fantasy-glass-ui-planner
+  - fantasy-glass-ui-gold
+  - fantasy-glass-ui-analytics
+  - fantasy-glass-ui-workbench

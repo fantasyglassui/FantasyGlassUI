@@ -13,7 +13,7 @@ for pack in planner gold analytics workbench; do
   esac
   echo "::group::Fantasy Glass UI $name"
   if ! GITHUB_REF="refs/tags/$tag" GITHUB_REF_NAME="$tag" GITHUB_REF_TYPE=tag \
-      bash "$packager" -m ".pkgmeta-$pack" -n "Fantasy Glass UI $name {project-version}:$folder-{project-version}"; then
+      bash .github/package.sh "$packager" ".pkgmeta-$pack" -n "Fantasy Glass UI $name {project-version}:$folder-{project-version}"; then
     failed="$failed $name"
   fi
   echo "::endgroup::"

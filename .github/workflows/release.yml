@@ -138,7 +138,7 @@ jobs:
           git checkout -q "refs/tags/$RELEASE_TAG"
           curl -fsSL https://raw.githubusercontent.com/BigWigsMods/packager/v2/release.sh -o "$RUNNER_TEMP/release.sh"
           GITHUB_REF="refs/tags/$RELEASE_TAG" GITHUB_REF_NAME="$RELEASE_TAG" GITHUB_REF_TYPE=tag \
-            bash "$RUNNER_TEMP/release.sh" -n "Fantasy Glass UI {project-version}:FantasyGlassUI-{project-version}"
+            bash .github/package.sh "$RUNNER_TEMP/release.sh" .pkgmeta -n "Fantasy Glass UI {project-version}:FantasyGlassUI-{project-version}"
           echo "PACKAGER=$RUNNER_TEMP/release.sh" >> "$GITHUB_ENV"
 
       # (15.6) Each optional pack goes to its own CurseForge project (the project ID is in the pack's TOC;
@@ -150,9 +150,9 @@ jobs:
 
       - name: Build and upload (tag pushes)
         if: github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/beta/') && !startsWith(github.ref, 'refs/heads/release-')
-        uses: BigWigsMods/packager@v2
-        with:
-          args: -n "Fantasy Glass UI {project-version}:FantasyGlassUI-{project-version}"
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/BigWigsMods/packager/v2/release.sh -o "$RUNNER_TEMP/release.sh"
+          bash .github/package.sh "$RUNNER_TEMP/release.sh" .pkgmeta -n "Fantasy Glass UI {project-version}:FantasyGlassUI-{project-version}"
 
       - name: Build and upload the optional packs (tag pushes)
         if: github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/beta/') && !startsWith(github.ref, 'refs/heads/release-')
