@@ -1088,6 +1088,8 @@ ns:PanelShowTick()
 -- (14.0) Those clicks also chose a Starcut preset (Ornate) and the bubble hide switches; the 14.0 tests read Starcut's
 -- settings and the bubble switches as they come, so those go back to their defaults (the rest stays as clicked).
 for _, k in ipairs(ns.STARCUT_KEYS or {}) do ns.db[k] = ns.defaults[k] end
+-- (15.7) and the Starcut design those clicks chose (15.6's designs replace the theme's rim colors)
+for _, k in ipairs({ "starcutDesign", "starcutDesignSlots", "starcutDesignMotion", "starcutComponentDesigns", "signatureArtMode" }) do ns.db[k] = ns.defaults[k] end
 ns.db.bubbleHideCombat, ns.db.bubbleHideRaid, ns.db.bubbleHideCity = ns.defaults.bubbleHideCombat, ns.defaults.bubbleHideRaid, ns.defaults.bubbleHideCity
 try("Storage", function()
     local me = ns.root.inventory.chars["Someone - Realm"]
@@ -12995,7 +12997,7 @@ try("14.0: Starcut presets, back to the theme's look, the line to share, and pro
     ns:StarcutReset()
     for _, k in ipairs(ns.STARCUT_KEYS) do check(ns.db[k] == ns.defaults[k], "reset left " .. k) end
     check(ns.db.ufStyle == "STARCUT", "reset should leave the frame style")
-    check(ns:StarcutImport(line) == #ns.STARCUT_KEYS and ns.db.starcutQuality == "LOW" and ns.db.starcutTips == false, "the line was not taken")
+    check((tonumber(ns:StarcutImport(line)) or 0) >= #ns.STARCUT_KEYS and ns.db.starcutQuality == "LOW" and ns.db.starcutTips == false, "the line was not taken")   -- (15.6: FGSC2 carries more)
     ns:StarcutCommand("reset")
     check(ns.db.starcutQuality == "HIGH", "/fgui starcut reset")
     ns:StarcutCommand("lite")
@@ -15318,7 +15320,7 @@ try("14.0: the theme picker's words, story lines, order, light or dark, tile emb
         local lightHere = 0
         for _, key in ipairs(ns.themeOrder) do
             local t = ns.themes[key]
-            if t and not t.custom and (t.style or "FANTASY") == pk.family and ns.ThemeShade(key) == "light" then lightHere = lightHere + 1 end
+            if t and not t.custom and ns.SignaturePickerGroup(t) == pk.family and ns.ThemeShade(key) == "light" then lightHere = lightHere + 1 end   -- (15.6: the picker's own groups)
         end
         if lightHere > 0 and #pk.list == 0 then error("the family's " .. lightHere .. " light themes are not in the grid") end
         if (#pk.list == 0) ~= (pk.noneShown == true) then error("no light theme here: the grid says so") end

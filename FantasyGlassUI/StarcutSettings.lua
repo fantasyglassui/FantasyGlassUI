@@ -385,7 +385,7 @@ for _, k in ipairs({"starcutControls", "starcutMinimap", "starcutAuras", "starcu
     "starcutGems", "starcutFacetLight", "starcutGemsMore", "starcutRaceArt", "starcutBadges", "starcutThreatRing", "starcutGlowAccent"}) do
     fullKeys[#fullKeys+1] = k
 end
-ns.STARCUT_RANGE.starcutMotionSpeed = {50, 200, 10}
+ns.STARCUT_RANGE.starcutMotionSpeed = {50, 200, 25}   -- (15.7: the slider's own steps, so 75% is not cleaned to 80%)
 ns.STARCUT_CHOICES.starcutOutline = {"SINGLE", "HAIRLINE", "DOUBLE"}
 ns.STARCUT_CHOICES.starcutEdge = {"THEME", "BEVEL", "ROUND", "NOTCH"}
 -- A bounded, data-only snapshot of the Renaissance collection. No profile names or Lua code.

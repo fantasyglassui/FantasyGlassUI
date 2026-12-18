@@ -3480,7 +3480,10 @@ function ns.StarcutRimColor(key)
     end
     local contrast = false
     for _, v in pairs(type(ns.CONTRAST_THEMES) == "table" and ns.CONTRAST_THEMES or {}) do if v == key then contrast = true end end
-    local p = ns.StarcutPalette(t.style or "FANTASY", t.bg, border, t.light, { ar, ag, ab }, nil, contrast or HIGH_CONTRAST[key] or false)
+    -- (15.7) the design it would wear, as ns.StarcutLive picks it, so a preview's rim is the rim you get
+    local design = ns.StarcutDesignNow and ns.StarcutDesignNow() or "LEGACY"
+    if ns.SignatureTheme and ns.SignatureTheme(key) and ns.SignatureMode() ~= "MANUAL" then design = "LEGACY" end
+    local p = ns.StarcutPalette(t.style or "FANTASY", t.bg, border, t.light, { ar, ag, ab }, nil, contrast or HIGH_CONTRAST[key] or false, nil, design)
     return p.rim[1], p.rim[2], p.rim[3], p.rim[4]
 end
 -- The ring round a diamond portrait, by what the unit is: its first ring in the theme's color, silver (a
