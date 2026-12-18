@@ -3432,6 +3432,7 @@ ns.previewing = false
 -- "Reduce motion" or the animation switch off: the medallion holds still.
 local emblemWidgets = {}                                     -- every medallion made (portraits last the whole session)
 local EMBLEM_COLS, EMBLEM_FRAMES, EMBLEM_CELL, EMBLEM_SHEET = 4, 16, 64, 256
+ns.EMBLEM_SHAPE_GLOW, ns.EMBLEM_PALE_DIM = 0.55, 0.25     -- (15.6) the glow's strength in a shape, and how much less for a pale class colour
 local EMBLEM_FPS = { MONK = 8, PRIEST = 10, PALADIN = 9, EVOKER = 9, DRUID = 10, DEATHKNIGHT = 10, HUNTER = 11, WARLOCK = 11 }   -- the rest: 12
 function ns:EmblemCoords(frame)                              -- half a texel in from each edge, so neighbours never bleed in
     local col, row = frame % EMBLEM_COLS, math.floor(frame / EMBLEM_COLS)
@@ -3518,6 +3519,7 @@ function ns:CreateEmblem(parent, inset)
             self.padded = nil
         end
         self.size = w
+        self:GlowTone()
     end
     -- The medallion takes `region`'s whole size and is cut to its shape (`file`: a Starcut mask, such as
     -- "diamond"), so it stands in for the portrait instead of sitting inside it as a small disc. `size`
@@ -3559,10 +3561,25 @@ function ns:CreateEmblem(parent, inset)
         ns.EmblemStep(self)
         -- a touch lighter than the class color, so a dark one (Shaman, Death Knight) still reads on the glass
         self.sigil:SetVertexColor(r * 0.75 + 0.25, g * 0.75 + 0.25, b * 0.75 + 0.25)
-        self.glow:SetVertexColor(r, g, b)
+        self.glowRGB = { r, g, b }
+        self:GlowTone()
         if self.style ~= ns.style then self:Restyle() end
         self:Fit()
         self:Animate()
+    end
+    -- (15.6) In Starcut's diamond the glow reaches past the points and fills the whole shape, so at full
+    -- strength a pale class colour (Priest's white) blew out to a white ball over the sigil. In a shape it is
+    -- dimmed, and a pale colour more so; the round medallion keeps its full glow.
+    function m:GlowTone()
+        local c = rawget(self, "glowRGB")
+        if type(c) ~= "table" or type(c[1]) ~= "number" then return end
+        local k = 1
+        if self.shape then
+            local light = 0.2126 * c[1] + 0.7152 * c[2] + 0.0722 * c[3]
+            k = ns.EMBLEM_SHAPE_GLOW - ns.EMBLEM_PALE_DIM * math.max(0, light - 0.5) * 2
+        end
+        self.glow:SetVertexColor(c[1] * k, c[2] * k, c[3] * k)
+        self.glowK = k
     end
     function m:Animate()
         local move = EmblemMoves()
