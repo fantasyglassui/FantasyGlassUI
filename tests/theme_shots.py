@@ -27,8 +27,15 @@ def colors(key):
     return {k: col(k) for k in ('bg', 'border', 'plate', 'text', 'dim', 'faint')}
 
 
+def sig_colors(t):
+    """(15.7) A Signature design's colours, worked out by theme_quality.py (they are not in Core.lua's table)."""
+    to = lambda v: tuple(round(x * 255) for x in v)
+    return {'bg': to(t['bg']), 'border': to(t['border']), 'plate': to(t['plate']), 'text': to(t['text']),
+            'dim': to(t['dim']), 'faint': to(t['dim'])}
+
+
 def shot(t):
-    c = colors(t['key'])
+    c = sig_colors(t) if t.get('signature') else colors(t['key'])
     acc = tuple(round(v * 255) for v in t['acc']) if t['acc'] else c['text']
     im = Image.new('RGB', (W, H), (0, 0, 0))
     d = ImageDraw.Draw(im)

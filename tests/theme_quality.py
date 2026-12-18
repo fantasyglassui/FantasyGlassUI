@@ -47,7 +47,7 @@ def signature_themes():
     out, acc = [], accents()
     for key, name, fam, ac, bg, bd, pl in specs:
         bg, bd, pl, hl = rgb(bg), rgb(bd), rgb(pl), rgb(fin[key])
-        out.append(dict(key='SIG_' + key, name=f'{fam.title()}: Signature {name}', acc=acc.get(ac), bg=bg, border=bd,
+        out.append(dict(key='SIG_' + key, name=f'{fam.title()}: Signature {name}', acc=acc.get(ac), bg=bg, border=bd, plate=pl, signature=True,
                         text=readable(mix((.98, .98, .98), hl, .36), pl, bg), dim=readable(mix((.80, .81, .83), hl, .18), pl, bg)))
     return out
 
