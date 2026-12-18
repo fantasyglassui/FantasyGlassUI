@@ -30,6 +30,8 @@ Contact.lua
 CallbackGuards.lua
 SharedTimers.lua
 Skin.lua
+MoveMode.lua
+Emblems.lua
 ThemeLooks.lua
 ThemePalette.lua
 LightPanels.lua

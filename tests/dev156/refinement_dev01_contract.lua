@@ -3,7 +3,7 @@ local function block(s,a,b)local i=assert(s:find(a,1,true));local j=assert(s:fin
 local function eq(a,b)assert(a==b,tostring(a)..' != '..tostring(b))end
 strlower=string.lower
 local ns={indexingTab='settings',Tr=function(_,s)return s end,FeatureHidden=function(_,k)return k=='optional' end}
-assert(load('local ns=...\n'..block(read('FantasyGlassUI/Skin.lua'),'ns.optionIndex = {}','-- The clock')))(ns)
+assert(load('local ns=...\n'..block(read('FantasyGlassUI/MoveMode.lua'),'ns.optionIndex = {}','-- The clock')))(ns)
 ns:IndexOption('Damage meter details',{key='details'},'statistics')
 ns:IndexOption('Damage meter',{key='damageMeter'},'combat data')
 ns:IndexOption('Threat meter',{key='threatMeter'},'aggro percentage')

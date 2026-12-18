@@ -48,7 +48,7 @@ local function fixture()
  ns.SettingsCondition=function()return true end;ns.SectionIsNew=function()return false end;ns.SeeSection=noop;ns.KeysOn=function()return false end
  ns.Font=noop;ns.Paint=noop;ns.CanRound=function()return false end
  ns.db.damageMeter=true
- local skin=read('FantasyGlassUI/Skin.lua');local i=assert(skin:find('ns.optionIndex = {}',1,true));local j=assert(skin:find('-- The clock',i,true))
+ local skin=read('FantasyGlassUI/MoveMode.lua');local i=assert(skin:find('ns.optionIndex = {}',1,true));local j=assert(skin:find('-- The clock',i,true))
  assert(load(skin:sub(i,j-1),'search','t',setmetatable({ns=ns},{__index=_G})))()
  function ns:CreateButton(parent,label) local b=obj();b.text=obj();b.text:SetText(label);self:IndexOption(label,b);return b end
  function ns:CreateCheckbox(parent,label,checked)local b=obj();b.label=obj();b:SetChecked(checked);self:IndexOption(label,b);return b end
