@@ -978,7 +978,12 @@ if os.getenv("FGUI_LOGIN_ONLY") == "1" then
                    ["Live theme"] = true, ["slash"] = true, ["Self-check"] = true, ["Delayed calls"] = true, ["Preview off"] = true }
     try = function(name, f) if KEEP[name] then return real(name, f) end end
 end
-local function fireEvent(ev, ...) for i = 1, #handlers do local h = handlers[i]; if h.name == "OnEvent" then pcall(h.fn, h.self, ev, ...) end end end
+local function fireEvent(ev, ...)
+    -- (15.7) a test that logs in logs in again: 15.6 runs the login once per load, as the game does, so the tests
+    -- written for a login each time say so first
+    if ev == "PLAYER_LOGIN" and ns.LoginAgainForTests then ns.LoginAgainForTests() end
+    for i = 1, #handlers do local h = handlers[i]; if h.name == "OnEvent" then pcall(h.fn, h.self, ev, ...) end end
+end
 local timers = {}
 env.C_Timer = { After = function(_, fn) if type(fn) == "function" then timers[#timers + 1] = fn end end }
 local function runTimers()                                  -- run everything scheduled, including what those schedule (bounded)
@@ -13103,7 +13108,11 @@ try("14.0: Starcut diamonds: crown, badges, threat light, combat echo, size, zoo
     if ns.StarcutRaceAtlas("Murloc", 2) ~= nil or ns.StarcutRaceAtlas("Human", 1) ~= nil or ns.StarcutRaceAtlas(nil, 2) ~= nil then error("race art for a race it has none for") end
     if not ns.StarcutFallbackWanted(false, false) or not ns.StarcutFallbackWanted(true, false) or ns.StarcutFallbackWanted(true, true) then error("the fallback picture") end
     -- important debuffs a little larger, a boss's the largest
-    if ns.AuraScale({ nameplateShowAll = true }, true, true) ~= 1.15 or ns.AuraScale({ nameplateShowAll = true }, false, true) ~= 1 then error("an important debuff is not larger") end
+    local keepAuras = { ns.db.starcutAuras, ns.db.ufStyle, ns.db.starcutWhen }    -- (15.7: Starcut on, whatever an earlier test left)
+    ns.db.starcutAuras, ns.db.ufStyle, ns.db.starcutWhen = nil, "STARCUT", "ALWAYS"
+    local important, plain = ns.AuraScale({ nameplateShowAll = true }, true, true), ns.AuraScale({ nameplateShowAll = true }, false, true)
+    ns.db.starcutAuras, ns.db.ufStyle, ns.db.starcutWhen = keepAuras[1], keepAuras[2], keepAuras[3]
+    if important ~= 1.15 or plain ~= 1 then error("an important debuff is not larger") end
     -- the settings: defaults, rows, the Starcut page
     for _, k in ipairs({ "starcutRaceArt", "starcutBadges", "starcutThreatRing", "starcutGlowAccent" }) do
         if ns.defaults[k] ~= false then error(k .. " should start off") end
@@ -15875,7 +15884,10 @@ try("Loot wishlist: star, call out, where it drops, and the boss's own tooltip",
         local realName, realAtt = env.UnitName, env.UnitCanAttack
         env.UnitName = function() return "Test Dragon" end
         env.UnitCanAttack = function() return true end
+        local keepTip = ns.db.lootBossTip
+        ns.db.lootBossTip = nil                                -- (15.7: the boss tooltip lines on, whatever an earlier test left)
         ns.lootBookTest.OnUnit(tip)
+        ns.db.lootBossTip = keepTip
         env.UnitName, env.UnitCanAttack = realName, realAtt
         if added < 2 then error("the boss tooltip added " .. added .. " lines") end
     end
@@ -17545,6 +17557,7 @@ try("13.0 planner: running it", function()
         GetInfo = function(i) return logged[i] and { questID = logged[i], title = "Logged " .. logged[i], questLevel = 10 } or nil end,
         GetLogIndexForQuestID = function(id) for i, q in ipairs(logged) do if q == id then return i end end end,
         GetNextWaypoint = function() return 1, 0.31, 0.41 end }
+    setmetatable(env.C_QuestLog, { __index = real.ql })      -- (15.7: the rest as the game's, for anything started meanwhile)
     local function rec(id, x, y, extra)
         local r = { id = id, name = "Quest " .. id, level = 10, minLevel = 1, xp = 400,
             starts = { { map = 1, x = x, y = y } }, ends = { { map = 1, x = x, y = y } },
@@ -25778,6 +25791,7 @@ try("12.3 settings look: themes page", function()
 end)
 try("12.3 settings look: pages follow the window's width", function()
     local keep = { accent = ns.db.accent, theme = ns.db.theme, lang = ns.root.language, size = ns.root.optionsSize, sec = ns.root.optionsSection, mode = ns.root.settingsMode, scale = ns.fontScale, dbScale = ns.db.fontScale }
+    ns.fontScale, ns.db.fontScale = 1, 100                   -- (15.7: text as it comes, whatever an earlier test left; put back below)
     local realCF, realHook = env.CreateFrame, env.hooksecurefunc
     -- stand-in frames that keep their width, height, anchors, scripts and text, so a layout can be measured
     local function Adopt(parent, f)                         -- (each frame and region is listed under its parent, so a block's parts can be walked)
@@ -26008,7 +26022,7 @@ try("12.3 settings look: pages follow the window's width", function()
             if not (home.askCardHeight > empty) then error("the Ask card follows a new answer: " .. empty .. " -> " .. home.askCardHeight) end
             T.answer:SetText("")
             home.Layout()
-            cols["home" .. w] = home.cols
+            cols["home" .. w] = home.quickCols or home.cols         -- (15.6: Home's quick cards, how many to a row)
             -- a section: the card, the rows and the blocks inside the page
             O.Open("frames:Your frames")
             local page = O.sections
@@ -26058,7 +26072,7 @@ try("12.3 settings look: pages follow the window's width", function()
             end
         end
         if cols[MIN] ~= 4 or cols[1300] ~= 7 then error("the theme grid has 4 columns at " .. MIN .. " and more as it widens (7 at 1300), got " .. tostring(cols[MIN]) .. " and " .. tostring(cols[1300])) end
-        if cols["home" .. MIN] ~= 3 or cols.home1300 ~= 3 then error("Home's quick cards: 3 to a row") end
+        if cols["home" .. MIN] ~= 3 or cols.home1300 ~= 3 then error("Home's quick cards: 3 to a row, got " .. tostring(cols["home" .. MIN]) .. " and " .. tostring(cols.home1300) .. " at text " .. tostring(ns.fontScale)) end
         if ns.homeCards ~= nil then error("the old Home cards list is gone (Home shows the quick switches)") end
         Size(1600)
         O.Open("look:Themes")
@@ -26117,6 +26131,8 @@ try("12.3 settings look: pages follow the window's width", function()
         end
         if not (most > 0.55 and least < 0.55) then error("(the check needs a light accent and a dark one: " .. most .. ", " .. least .. ")") end
         local function UseColor() return rawget(pk.use.text, "geo").color or {} end
+        local keepCb, keepNight = ns.db.colorblind, ns.db.nightMode
+        ns.db.theme, ns.db.colorblind, ns.db.nightMode = "SMOKE", nil, nil      -- (15.7: a theme that takes your accent; a Signature design keeps its own)
         ns.db.accent = light
         ns:Retheme()
         if (UseColor()[1] or 1) > 0.2 then error("on a light accent (" .. tostring(light) .. ") the label is dark") end
@@ -26126,6 +26142,7 @@ try("12.3 settings look: pages follow the window's width", function()
         if (UseColor()[1] or 1) > 0.2 then error("after a hover and a repaint the label is still dark, got " .. tostring(UseColor()[1])) end
         ns.db.accent = dark
         ns:Retheme()
+        ns.db.colorblind, ns.db.nightMode = keepCb, keepNight
         if UseColor()[1] ~= 1 then error("on a dark accent (" .. tostring(dark) .. ") the label is white") end
 
         -- a long section title wraps clear of the All / On / Off filter, and what is under it moves down
@@ -38720,7 +38737,8 @@ try("14.5: where your gold went: the ledger's kinds, days kept, totals, sales sp
     local T = ns.ledgerTest
     if not T then error("the recorder did not start (goldLedger should be on)") end
     local keepRoot, keepMoney, keepTime = ns.root.goldLedger, rawget(env, "GetMoney"), rawget(env, "GetTime")
-    local keepDate, keepToday = rawget(env, "date"), ns.Today
+    local keepDate, keepToday, keepOn = rawget(env, "date"), ns.Today, ns.db.goldLedger
+    ns.db.goldLedger = true                              -- (15.7: on, whatever an earlier test left)
     env.date = function(f, t) return os.date(f, t) end   -- (14.5: the ledger refuses day 0, which is what a missing calendar gives)
     ns.Today = function() return 20261204 end            -- (a whole day number, whatever an earlier test left)
     local money, now = 10000, 100
@@ -38750,7 +38768,7 @@ try("14.5: where your gold went: the ledger's kinds, days kept, totals, sales sp
         ns.db.goldLedger = db
         if today.Quests.s ~= 0 or today.Other then error("off, nothing is noted") end
     end)
-    ns.root.goldLedger, env.GetMoney, env.GetTime = keepRoot, keepMoney, keepTime; env.date = keepDate; ns.Today = keepToday
+    ns.root.goldLedger, env.GetMoney, env.GetTime = keepRoot, keepMoney, keepTime; env.date = keepDate; ns.Today = keepToday; ns.db.goldLedger = keepOn
     if not ok then error(err) end
 end)
 try("14.5: bags, bank, mail and vendors: section order, recent searches, one glow, bind marks, fill, profession bags, Shift compare, places per character, junk list, vendor search, mail summary, every character", function()
@@ -39744,13 +39762,16 @@ try("15.0 selftest: startup budget: a feature that needs unit frames starts with
     -- started and print no "failed" line; on, they start after it
     local keys = { "unitFrames", "powerTicks", "comboPlanner" }
     local keepDb, keepStatus, keepLoaded, keepConflict = {}, {}, {}, ns.ConflictFor
+    local keepBudget, keepSafe, keepSafeNow = ns.db.startupBudget, ns.root.safeMode, ns.safeMode
     for _, k in ipairs(keys) do keepDb[k], keepStatus[k], keepLoaded[k] = ns.db[k], ns.startupStatus[k], ns.loaded[k] end
     local function Failed(from)
         for i = from + 1, #printed do if tostring(printed[i]):find("module 'powerTicks' failed", 1, true) or tostring(printed[i]):find("module 'comboPlanner' failed", 1, true) then return printed[i] end end
     end
     local function Login(ufOn, rival)
-        for _, k in ipairs(keys) do ns.startupStatus[k], ns.loaded[k] = nil, nil end
+        for _, k in ipairs(keys) do ns.startupStatus[k], ns.loaded[k] = nil, nil; if ns.featureStopped then ns.featureStopped[k] = nil end end
         ns.db.unitFrames, ns.db.powerTicks, ns.db.comboPlanner = ufOn, true, true
+        ns.db.startupBudget = 0                                     -- (15.7: all at login, whatever an earlier test left)
+        ns.root.safeMode, ns.safeMode = nil, nil                    -- (and out of safe mode)
         ns.ConflictFor = function(self, key) if key == "unitFrames" and rival then return "ElvUI" end return nil end
         local from = #printed
         fireEvent("PLAYER_LOGIN"); runTimers()
@@ -39761,7 +39782,8 @@ try("15.0 selftest: startup budget: a feature that needs unit frames starts with
         if ns.FeatureNeedOff({ requires = { "unitFrames" } }, { unitFrames = true }, {}, function() return nil end) then error("the need is on") end
         local said = Login(true, false)
         if said then error("unit frames on: no error line: " .. said) end
-        if not (ns.loaded.unitFrames and ns.loaded.powerTicks and ns.loaded.comboPlanner) then error("unit frames on: both start") end
+        if not (ns.loaded.unitFrames and ns.loaded.powerTicks and ns.loaded.comboPlanner) then error("unit frames on: both start: " .. tostring(ns.loaded.unitFrames) .. " " .. tostring(ns.loaded.powerTicks) .. " " .. tostring(ns.loaded.comboPlanner)
+            .. ", status " .. tostring(ns.startupStatus.powerTicks) .. ", health off " .. tostring(ns.healthOff.powerTicks)) end
         said = Login(false, false)
         if said then error("unit frames off: quiet: " .. said) end
         if ns.loaded.powerTicks or ns.loaded.comboPlanner then error("unit frames off: not started") end
@@ -39770,6 +39792,7 @@ try("15.0 selftest: startup budget: a feature that needs unit frames starts with
         if ns.loaded.powerTicks or ns.loaded.comboPlanner then error("unit frames left to another add-on: not started") end
     end)
     ns.ConflictFor = keepConflict
+    ns.db.startupBudget, ns.root.safeMode, ns.safeMode = keepBudget, keepSafe, keepSafeNow
     for _, k in ipairs(keys) do ns.db[k], ns.startupStatus[k], ns.loaded[k] = keepDb[k], keepStatus[k], keepLoaded[k] end
     runTimers()
     if not ok then error(err, 0) end

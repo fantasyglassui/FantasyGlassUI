@@ -1896,7 +1896,7 @@ local function BuildLook(page)
     tlabel:SetText(ns:Tr("Text size"))
     for i, size in ipairs({ 100, 120, 140 }) do
         local b = Choice(size .. "%", 96, function()
-            ns:SizeCommand("fontScale", tostring(size), 70, 150)
+            ns:SizeCommand("fontScale", tostring(size), 70, 200)
             Refresh()
         end)
         b:SetPoint("TOPLEFT", 120 + (i - 1) * 102, AY - 64)
@@ -1906,7 +1906,9 @@ local function BuildLook(page)
     ns:Font(snote, 10)
     ns:Paint(snote, "SetTextColor", "faint")
     snote:SetPoint("LEFT", access.size140, "RIGHT", 10, 0)
-    snote:SetText(ns:Tr("Any size from 70 to 150: /fgui textsize."))
+    snote:SetPoint("RIGHT", page, "TOPRIGHT", -8, AY - 76)   -- (15.7: level with the buttons' middle; wraps inside the card at any size or language)
+    snote:SetJustifyH("LEFT")
+    snote:SetText(ns:Tr("Any size from 70 to 200: /fgui textsize."))     -- (15.0 raised the most to 200)
     page.access = access
 
     local lookRefresh = Refresh
