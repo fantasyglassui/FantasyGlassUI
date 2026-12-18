@@ -126,6 +126,7 @@ local env = {}
 local reloadCount = 0                -- the game's ReloadUI: counts, so a test can see a reload
 local known = {
   ReloadUI = function() reloadCount = reloadCount + 1 end,
+  debugprofilestop = function() return os.clock() * 1000 end,     -- (15.7) the game's millisecond clock, so start-up costs are measured as in the game
   ipairs=ipairs, pairs=pairs, pcall=pcall, xpcall=xpcall, select=select, tostring=tostring, tonumber=tonumber,
   -- (14.5) in an encounter, type() of a hidden value is what it hides ("number", "string"), as in the game: a type check
   -- is no guard, only ns:IsSecret is
@@ -5118,9 +5119,9 @@ try("Vendor summary", function()
     local keepMoney, keepCost = env.GetMoney, env.GetRepairAllCost
     env.GetMoney = function() return money end
     env.GetRepairAllCost = function() return 2500, true end
-    local printed
+    local printed, allPrinted = nil, {}
     local realPrint = ns.Print
-    ns.Print = function(_, f, ...) printed = tostring(f) end
+    ns.Print = function(_, f, ...) allPrinted[#allPrinted + 1] = tostring(f) end   -- (15.7: every line; a timer from before may print too)
     fireEvent("MERCHANT_SHOW")
     money = money + 600; fireEvent("PLAYER_MONEY")              -- (sold)
     if type(env.RepairAllItems) == "function" then env.RepairAllItems() end
@@ -5128,7 +5129,8 @@ try("Vendor summary", function()
     fireEvent("MERCHANT_CLOSED"); runTimers()
     ns.Print = realPrint
     env.GetMoney, env.GetRepairAllCost = keepMoney, keepCost
-    if not printed or not plain(printed):find("At the vendor:", 1, true) then error("closing the vendor should print the summary: " .. tostring(printed)) end
+    for _, line in ipairs(allPrinted) do if plain(line):find("At the vendor:", 1, true) then printed = line end end
+    if not printed then error("closing the vendor should print the summary: " .. table.concat(allPrinted, " | ")) end
     if type(ns.vendorSummaryTest) ~= "table" or ns.vendorSummaryTest.Visit() ~= nil then error("the visit should be over") end
 end)
 try("Tooltips wear the theme", function()

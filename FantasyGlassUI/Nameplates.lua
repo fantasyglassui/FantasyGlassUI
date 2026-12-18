@@ -879,7 +879,7 @@ ns:NewModule("nameplates", function()
         q.icon:SetAlpha(marks and 0 or 1)
         q:Show()
     end
-    ns.plateQuestTest = { PlateQuest = PlateQuest, marks = questMarks }
+    ns.plateQuestCountTest = { PlateQuest = PlateQuest, marks = questMarks }   -- (15.7: its own name; QuestMarks.lua has plateQuestTest)
     local questDirty = false
     local qev = CreateFrame("Frame")
     for _, e in ipairs({ "QUEST_LOG_UPDATE", "UNIT_QUEST_LOG_CHANGED", "QUEST_WATCH_UPDATE" }) do pcall(qev.RegisterEvent, qev, e) end
