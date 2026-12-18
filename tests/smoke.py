@@ -12827,6 +12827,7 @@ try("14.0: Starcut strength, detail and rim width: the rim follows, lite drops g
     check(type(sc) == "table" and sc.rimW == 1, "the bar was not cut, or its line is not 1 wide")
     local lit
     rawset(sc.glow, "SetShown", function(_, v) lit = v end)
+    rawset(sc.glow, "IsShown", function() return lit == true end)      -- (15.6: shown or hidden only when that changes)
     ns:ApplyStarcut()
     check(lit == true, "medium detail lost the glow")
     ns.db.starcutQuality = "LOW"; ns:ApplyStarcut()
@@ -12835,7 +12836,7 @@ try("14.0: Starcut strength, detail and rim width: the rim follows, lite drops g
     check(lit == true and sc.rimW == 3, "back to high: no glow, or the line did not widen")
     ns.db.starcutRim = 1; ns:ApplyStarcut()
     check(sc.rimW == 1, "the line did not narrow again")
-    rawset(sc.glow, "SetShown", nil)
+    rawset(sc.glow, "SetShown", nil); rawset(sc.glow, "IsShown", nil)
     back()
 end)
 try("14.0: Starcut per part: other bars, buttons, windows and tooltips each have a switch; the frames' own bars stay", function()
@@ -12969,7 +12970,10 @@ try("14.0: Starcut presets, back to the theme's look, the line to share, and pro
     ns.db.starcutQuality, ns.db.starcutWhen, ns.db.starcutTips, ns.db.starcutIdleFade = "LOW", "NOCOMBAT", false, true
     local line = ns:StarcutExport()
     local set, n = ns:StarcutParse("  " .. line .. "  ")
-    check(type(set) == "table" and n == #ns.STARCUT_KEYS, "the line does not hold every setting")
+    -- (15.6) the line (FGSC2) carries every Starcut setting and each design's own values, so it holds at least these
+    local held = type(set) == "table" and (n or 0) >= #ns.STARCUT_KEYS
+    for _, k in ipairs(ns.STARCUT_KEYS) do if held and set[k] == nil then held = false end end
+    check(held, "the line does not hold every setting")
     for _, k in ipairs(ns.STARCUT_KEYS) do check(set[k] == ns.db[k], "the line changed " .. k) end
     set, n = ns:StarcutParse("FGSC1:starcutStrength=9999;starcutQuality=EVIL;starcutBars=0;theme=SMOKE;starcutCut=7;starcutTips=yes")
     check(n == 3 and set.starcutStrength == 150 and set.starcutBars == false and set.starcutCut == 6 and set.starcutQuality == nil and set.theme == nil and set.starcutTips == nil, "a line with nonsense in it")
@@ -13018,7 +13022,7 @@ try("14.0: the Starcut check: every picture listed is a file, the count of what 
     local missing, asked = ns:StarcutTextureCheck()
     if type(missing) ~= "table" or #missing ~= 0 or asked ~= #ns.STARCUT_TEXTURES then error("the pictures' check") end
     local keepHidden = ns.hidden
-    ns.hidden = { CreateTexture = function() return { SetTexture = function(_, path) if type(path) == "string" and path:find("star$") then return false end return true end } end }
+    ns.hidden = { CreateTexture = function() return { SetTexture = function(_, path) if type(path) == "string" and path:find("starcut\\star$") then return false end return true end } end }
     local ok, gone = pcall(ns.StarcutTextureCheck, ns)
     ns.hidden = keepHidden
     if not ok or #gone ~= 1 or gone[1] ~= "star" then error("a picture that does not load is not named") end
@@ -13187,7 +13191,9 @@ try("14.0: the Starcut page: every row has its words, the sliders keep to the sa
     ns:ToggleConfig("frames:Starcut")
     local sec = ns:SettingsSection("frames:Starcut")
     if not sec then error("no Starcut section under Frames and bars") end
-    if sec.rows[1] ~= "starcutFramesOnly" then error("Starcut on frames only is not on the Starcut page") end
+    local near = false                                   -- (15.6: after the design rows at the top)
+    for i = 1, math.min(6, #sec.rows) do if sec.rows[i] == "starcutFramesOnly" then near = true end end
+    if not near then error("Starcut on frames only is not near the top of the Starcut page") end
     local rows = {}
     for _, name in ipairs(sec.rows) do rows[name] = true end
     for _, name in ipairs({ "starcutPreset", "starcutStrength", "starcutGem", "starcutRim", "starcutCut", "starcutQuality", "starcutWhen", "starcutIdleFade",
@@ -14051,7 +14057,9 @@ try("14.0: Starcut buffs and debuffs: the switch, rows that wrap, a boss's debuf
         ns:ApplyStarcutAuras()
         if ns.AuraScale({ isBossAura = true }, true, true) ~= 1.3 then error("a boss's debuff is not larger") end
         if ns.AuraScale({ isBossAura = true }, false, true) ~= 1 or ns.AuraScale({}, true, true) ~= 1 then error("only a boss's debuff is larger") end
-        if ns.AuraLead(true) ~= 6 then error("no room for the time plates") end
+        -- (15.6) the room for the time plates grows with larger text
+        local fs = math.max(1, math.max(0.7, math.min(2, ns.fontScale or 1)))
+        if ns.AuraLead(true) ~= math.ceil(6 * fs) then error("no room for the time plates: " .. tostring(ns.AuraLead(true))) end
         local b = env.CreateFrame("Frame")
         ns:StarcutAura(b, { icon = b:CreateTexture(), frames = true })
         local sc = rawget(b, "scAura")
