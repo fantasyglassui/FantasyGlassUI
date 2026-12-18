@@ -25,7 +25,8 @@ def game(k, n):
     if n < 3: return T.get(k, (None,) * 3)[n]
     if n < 7: return M.get(k, (None,) * 4)[n - 3]
     return Z.get(k)
-_lua = open(S + '/../FantasyGlassUI_Locales/Locales.lua', encoding='utf-8').read()
+import sys as _sys_lt, os as _os_lt; _sys_lt.path.insert(0, _os_lt.path.join(_os_lt.path.dirname(_os_lt.path.abspath(__file__)), '../tools')); from locales_text import locales_text  # (15.7) one file per language
+_lua = locales_text()
 _parts = re.split(r'\nns\.locales\.(\w+) = \{', _lua)
 _map = dict(zip(['deDE','frFR','esES','ruRU','ptBR','itIT','koKR','zhCN'], CODES))
 LUA = {c: {} for c in CODES}

@@ -14,7 +14,7 @@ OPT = '../FantasyGlassUI_Options/'
 FOLDERS = [('planner/', '../FantasyGlassUI_Planner/', 'FantasyGlassUI_Planner'), ('gold/', '../FantasyGlassUI_Gold/', 'FantasyGlassUI_Gold'),
            ('analytics/', '../FantasyGlassUI_Analytics/', 'FantasyGlassUI_Analytics'), ('workbench/', '../FantasyGlassUI_Workbench/', 'FantasyGlassUI_Workbench')]
 folder_lua = sum((sorted(glob.glob(d + '*.lua')) for _, d, _ in FOLDERS), [])
-for p in sorted(glob.glob('*.lua')) + sorted(glob.glob(OPT + '*.lua')) + folder_lua + ['../FantasyGlassUI_Locales/Locales.lua']:
+for p in sorted(glob.glob('*.lua')) + sorted(glob.glob(OPT + '*.lua')) + folder_lua + sorted(glob.glob('../FantasyGlassUI_Locales/*.lua')):
     ok, err = chk(open(p).read())
     if not ok: print("SYNTAX FAIL", p, err); bad = True
 print("syntax:", "FAIL" if bad else "all %d files OK" % (len(glob.glob('*.lua')) + len(glob.glob(OPT + '*.lua')) + len(folder_lua) + 1))
@@ -887,6 +887,38 @@ local shardAt, shardOf = string.match(os.getenv and os.getenv("FGUI_SHARD") or "
 shardAt, shardOf = tonumber(shardAt), tonumber(shardOf)
 local shardTotal, shardSeen = tonumber(os.getenv and os.getenv("FGUI_SHARD_TOTAL") or "") or 0, 0
 local SHARD_EVERY = { ["ToggleConfig"] = true, ["ShowSetup"] = true, ["ToggleMove"] = true, ["Config pages"] = true, ["Themes"] = true }
+-- (15.7) Each test starts as the last one began: a stand-in a test put in place of a game function (in the
+-- game's globals, its C_ namespaces or the chat frame) or of one of the add-on's own functions is taken back
+-- afterwards, so one failing test can no longer leave the add-on loader answering "disabled" or chat captured
+-- for every test after it. Only functions the harness made are put back (their source is a test, not an add-on
+-- file, "@File.lua"): what the add-on itself changes, such as a module loaded on demand, stays. FGUI_ISOLATE=0
+-- turns it off.
+local function madeByTest(v) return type(v) == "function" and (debug.getinfo(v, "S").source or ""):sub(1, 1) ~= "@" end
+Isolate = (os.getenv("FGUI_ISOLATE") ~= "0") and {
+    tables = function()
+        local t = { ns = ns, env = env }
+        for k, v in pairs(env) do
+            if type(v) == "table" and type(k) == "string" and (k:match("^C_") or k == "DEFAULT_CHAT_FRAME") then t[k] = v end
+        end
+        return t
+    end,
+    take = function()
+        local snap = {}
+        for name, tbl in pairs(Isolate.tables()) do
+            local copy = {}
+            for k, v in pairs(tbl) do if type(v) == "function" then copy[k] = v end end
+            snap[name] = { tbl = tbl, copy = copy }
+        end
+        return snap
+    end,
+    put = function(snap)
+        for _, s in pairs(snap) do
+            for k, v in pairs(s.tbl) do
+                if type(v) == "function" and v ~= s.copy[k] and madeByTest(v) then rawset(s.tbl, k, s.copy[k]) end
+            end
+        end
+    end,
+} or nil
 local function try(name, f)
     if onlyTry and onlyTry ~= "" and not tostring(name):find(onlyTry, 1, true) then return end
     if shardOf and shardOf > 1 and shardTotal > 0 and not SHARD_EVERY[name] then
@@ -900,7 +932,9 @@ local function try(name, f)
     if type(ns.featureErrors) == "table" then for k in pairs(ns.featureErrors) do ns.featureErrors[k] = nil end end
     -- (14.5) and in English: a test that wants another language chooses it itself
     if type(ns.root) == "table" and ns.root.language ~= nil and ns.root.language ~= "enUS" and ns.SetLanguage then ns:SetLanguage("enUS") end
+    local snap = Isolate and Isolate.take() or nil
     local ok, e = pcall(f); if not ok then out[#out+1] = "CALL ERROR " .. name .. " -> " .. tostring(e) end
+    if snap then Isolate.put(snap) end
 end
 -- FGUI_LOGIN_ONLY=1 (tests/fgui_dev/load_check.py): load and log in, open every window once, and skip the thousands of
 -- feature tests. Seconds instead of minutes; it finds files that fail to load or log in, not features that misbehave.
@@ -4865,19 +4899,24 @@ try("Tooltip rank and IDs", function()
     env.UnitIsPlayer, env.GetGuildInfo = keepPlayer, keepGuild
 end)
 try("A long button label fits its button", function()
-    local b = ns:CreateButton(UIParent, "Short", 60, 20)
-    local t = b.text
-    local size, width, label = 12, 0, ""
-    rawset(t, "SetFont", function(_, _, s) size = s end)
-    rawset(t, "SetWidth", function(_, w) width = w end)
-    rawset(t, "GetStringWidth", function() return #label * size * 0.55 end)
-    rawset(b, "GetWidth", function() return 60 end)
-    label = "Short"; t.suiFit()
-    if size ~= 12 * (ns.fontScale or 1) or width ~= 0 then error("a label that fits keeps its size: " .. tostring(size)) end
-    label = "Longerlab"; t.suiFit()                  -- 9 letters: fits a little smaller
-    if size >= 12 * (ns.fontScale or 1) or width ~= 0 then error("a label a little too long is drawn smaller: " .. tostring(size)) end
-    label = "A label far too long for this button"; t.suiFit()
-    if math.floor(size + 0.5) ~= math.floor(9 * (ns.fontScale or 1) + 0.5) or width ~= 52 then error("one far too long is cut short at 9 points: " .. tostring(size) .. " " .. tostring(width)) end
+    local keepScale = ns.fontScale; ns.fontScale = 1       -- (15.7: the sizes below are for text at 100%; it is put back however the test ends)
+    local ok, err = pcall(function()
+        local b = ns:CreateButton(UIParent, "Short", 60, 20)
+        local t = b.text
+        local size, width, label = 12, 0, ""
+        rawset(t, "SetFont", function(_, _, s) size = s end)
+        rawset(t, "SetWidth", function(_, w) width = w end)
+        rawset(t, "GetStringWidth", function() return #label * size * 0.55 end)
+        rawset(b, "GetWidth", function() return 60 end)
+        label = "Short"; t.suiFit()
+        if size ~= 12 * (ns.fontScale or 1) or width ~= 0 then error("a label that fits keeps its size: " .. tostring(size)) end
+        label = "Longerlab"; t.suiFit()                  -- 9 letters: fits a little smaller
+        if size >= 12 * (ns.fontScale or 1) or width ~= 0 then error("a label a little too long is drawn smaller: " .. tostring(size)) end
+        label = "A label far too long for this button"; t.suiFit()
+        if math.floor(size + 0.5) ~= 9 or width ~= 52 then error("one far too long is cut short at 9 points: " .. tostring(size) .. " " .. tostring(width)) end
+    end)
+    ns.fontScale = keepScale
+    if not ok then error(err, 0) end
 end)
 try("Pull and break timers say what they take", function()
     if ns:CountdownCommand("pull", "soon") ~= false then error("a word that is not a number is refused, with how") end
@@ -9909,19 +9948,28 @@ try("Class resource: a new design table is read at once", function()
     rawset(f, "SetSize", nil)
     ns.resourceTest.Update()
 end)
-try("Lists: a list with no new rows is not walked again", function()
+try("Lists: each row is styled once, and a new or swapped row is styled", function()
+    -- (15.7) 15.6 dropped the "same row count, skip the list" shortcut on purpose: a recycled list can swap a row for
+    -- a new one and keep its count. Each row carries its own mark instead, so it is styled exactly once.
     if type(ns.StyleList) ~= "function" then error("no list styler") end
-    local list, walks, count = newmock(), 0, 3
+    local list, count = newmock(), 3
     local rows = { newmock(), newmock(), newmock(), newmock() }
+    local styled = {}
+    for i, r in ipairs(rows) do rawset(r, "GetHighlightTexture", function() styled[i] = (styled[i] or 0) + 1 end) end
     rawset(list, "IsVisible", function() return true end)
     rawset(list, "GetNumChildren", function() return count end)
-    rawset(list, "GetChildren", function() walks = walks + 1; return table.unpack(rows, 1, count) end)
+    rawset(list, "GetChildren", function() return table.unpack(rows, 1, count) end)
     ns.StyleList(list); ns.StyleList(list)
-    if walks ~= 1 then error("walked an unchanged list again: " .. walks) end
+    for i = 1, 3 do if styled[i] ~= 1 then error("row " .. i .. " styled " .. tostring(styled[i]) .. " times, not once") end end
     count = 4
     ns.StyleList(list)
-    if walks ~= 2 then error("a new row was not styled") end
-    if not rawget(rows[4], "suiRow") then error("the new row has no style") end
+    if not rawget(rows[4], "suiRow") or styled[4] ~= 1 then error("the new row was not styled") end
+    local swapped = newmock(); local swappedStyled = 0
+    rawset(swapped, "GetHighlightTexture", function() swappedStyled = swappedStyled + 1 end)
+    rows[2] = swapped                                       -- same count, one row replaced
+    ns.StyleList(list)
+    if swappedStyled ~= 1 or not rawget(swapped, "suiRow") then error("a swapped row was not styled") end
+    for i = 1, 4 do if i ~= 2 and styled[i] ~= 1 then error("row " .. i .. " styled again") end end
 end)
 try("Starcut frames: the style, switching to Classic and back", function()
     if type(ns.StarcutOn) ~= "function" then error("no frame style") end
@@ -43233,7 +43281,7 @@ def glyph_errors(texts):
                     if lo <= o <= hi:
                         bad.append("%s:%d: U+%04X (%s)" % (path, n, o, what))
     return bad
-_glyph_files = glob.glob('*.lua') + glob.glob(OPT + '*.lua') + folder_lua + ['../FantasyGlassUI_Locales/Locales.lua']
+_glyph_files = glob.glob('*.lua') + glob.glob(OPT + '*.lua') + folder_lua + sorted(glob.glob('../FantasyGlassUI_Locales/*.lua'))
 GLYPHS = glyph_errors({f: open(f, encoding='utf-8').read() for f in _glyph_files})
 # (15.0, idea 176) for FGUI_SHARD: how many tests there are (each try( at the start of a line), and FGUI_MODE=readable
 # or secret runs one of the two passes (tests/smoke_shards.py runs the parts side by side)
@@ -43242,7 +43290,7 @@ _modes = {'readable': (False,), 'secret': (True,)}.get(_os.environ.get('FGUI_MOD
 for secret in _modes:
     sources = lua.table_from({**{f: open(f).read() for f in toc}, **{'options/' + f: open(OPT + f).read() for f in opt_toc},
                               **{pre + f: open(d + f).read() for pre, d, name in FOLDERS for f in folder_toc[name]},
-                              'locales/Locales.lua': open('../FantasyGlassUI_Locales/Locales.lua').read()})
+                              'locales/Locales.lua': __import__('sys').path.insert(0, '../tools') or __import__('locales_text').locales_text('../FantasyGlassUI_Locales')})
     missing = lua.table()
     plan_codes = open(ROOT + 'tests/plan_codes.txt').read() if _os.path.exists(ROOT + 'tests/plan_codes.txt') else ""
     folder_files = lua.table_from({name: lua.table_from([pre + f for f in folder_toc[name]]) for pre, d, name in FOLDERS})

@@ -17,7 +17,7 @@ for folder in root.glob('FantasyGlassUI*'):
         keys.update(pattern.findall(f.read_text(encoding='utf-8-sig')))
 # A literal-only scanner can see comments, and misses indirect/dynamically assembled text.
 keys=sorted(keys)
-code='''FantasyGlassUI={locales={}}\nassert(loadfile("FantasyGlassUI_Locales/Locales.lua"))()\nlocal keys={'''+','.join(json.dumps(k,ensure_ascii=False) for k in keys)+'''}\nlocal out={}\nfor _,lang in ipairs({"deDE","frFR","esES","ruRU","ptBR","itIT","koKR","zhCN"}) do\n local t=assert(FantasyGlassUI.locales[lang]); local missing={}\n for i,k in ipairs(keys) do if type(t[k])~="string" or t[k]=="" then missing[#missing+1]=tostring(i) end end\n out[#out+1]=lang..":"..table.concat(missing,",")\nend\nreturn table.concat(out,"\\n")'''
+code='''FantasyGlassUI={locales={}}\n(function() for l in io.lines("FantasyGlassUI_Locales/FantasyGlassUI_Locales.toc") do local f=l:gsub("%s+$","") if f:match("%.lua$") then assert(loadfile("FantasyGlassUI_Locales/"..f))() end end end)()\nlocal keys={'''+','.join(json.dumps(k,ensure_ascii=False) for k in keys)+'''}\nlocal out={}\nfor _,lang in ipairs({"deDE","frFR","esES","ruRU","ptBR","itIT","koKR","zhCN"}) do\n local t=assert(FantasyGlassUI.locales[lang]); local missing={}\n for i,k in ipairs(keys) do if type(t[k])~="string" or t[k]=="" then missing[#missing+1]=tostring(i) end end\n out[#out+1]=lang..":"..table.concat(missing,",")\nend\nreturn table.concat(out,"\\n")'''
 try:
     from lupa import LuaRuntime
 except ImportError:

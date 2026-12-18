@@ -13,7 +13,7 @@ The release workflow prints this list into its job summary, under the strict aud
       release goes out as usual.
 - [ ] `RELEASE.md` holds this version's notes only (CurseForge shows it as the changelog), and
       `FantasyGlassUI/CHANGELOG.md` has the same entry at the top.
-- [ ] Every new phrase is translated in `FantasyGlassUI_Locales/Locales.lua`, and the website was rebuilt after it.
+- [ ] Every new phrase is translated in each `FantasyGlassUI_Locales/Locales_<code>.lua`, and the website was rebuilt after it.
 - [ ] `python3 tests/fgui_dev/release_gate.py` passes, and `python3 tests/fgui_dev/strict_audits.py` passed on the
       commit (the workflow runs it again before tagging; the Windows audit runs on every push to a release branch).
 - [ ] Logged in once on WoW Forever with the build: no error at login, `/fgui check` clean, `/fgui selftest` passes,

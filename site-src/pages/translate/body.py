@@ -3,7 +3,7 @@
 # read the same as the English (likely not translated), a search across them, and a way to send a fix.
 # body(ctx) writes the page; extra() writes /translate/data/<code>.json (pairs of English and translation), which
 # script.js loads when a language is picked.
-import json, os, re, subprocess
+import json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
@@ -35,7 +35,8 @@ def tables():
     """{code: [(english, translation), ...]} in the file's order of English phrases (sorted, so the pages are stable)."""
     global _tables
     if _tables is None:
-        _tables = read_tables(open(os.path.join(ROOT, "FantasyGlassUI_Locales", "Locales.lua"), encoding="utf-8").read())
+        sys.path.insert(0, os.path.join(ROOT, "tools")); from locales_text import locales_text   # (15.7) one file per language
+        _tables = read_tables(locales_text())
     return _tables
 
 
@@ -72,6 +73,9 @@ def since():
     if _since is None:
         tag = last_release()
         src = git("show", f"{tag}:FantasyGlassUI_Locales/Locales.lua") if tag else None
+        if src and "ns.locales.deDE = {" not in src:            # (15.7) a release after the split: one file per language
+            src = "\n".join(git("show", f"{tag}:FantasyGlassUI_Locales/Locales_{c}.lua") or ""
+                            for c in ("deDE", "frFR", "esES", "ruRU", "ptBR", "itIT", "koKR", "zhCN"))
         _since = (tag, new_since(read_tables(src), tables())) if src else (None, {})
     return _since
 

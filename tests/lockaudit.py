@@ -242,7 +242,7 @@ FOLDERS = [('planner/', '../FantasyGlassUI_Planner/', 'FantasyGlassUI_Planner'),
 folder_toc = {name: [l.strip() for l in open(d + name + '.toc') if l.strip().endswith('.lua')] for _, d, name in FOLDERS}
 sources = lua.table_from({**{f: open(f).read() for f in toc}, **{'options/' + f: open(OPT + f).read() for f in opt_toc},
                           **{pre + f: open(d + f).read() for pre, d, name in FOLDERS for f in folder_toc[name]},
-                          'locales/Locales.lua': open('../FantasyGlassUI_Locales/Locales.lua').read()})
+                          'locales/Locales.lua': __import__('sys').path.insert(0, '../tools') or __import__('locales_text').locales_text('../FantasyGlassUI_Locales')})
 secret = len(sys.argv) > 1 and sys.argv[1] == 'secret'
 h = """local __t0, __n = os.clock(), 0
 debug.sethook(function()

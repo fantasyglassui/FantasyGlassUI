@@ -1,5 +1,5 @@
 local ns={locales={}}; _G.FantasyGlassUI=ns
-assert(loadfile('FantasyGlassUI_Locales/Locales.lua'))()
+;(function() for l in io.lines('FantasyGlassUI_Locales/FantasyGlassUI_Locales.toc') do local f=l:gsub('%s+$','') if f:match('%.lua$') then assert(loadfile('FantasyGlassUI_Locales/'..f))() end end end)()
 local n=0
 for _,lang in ipairs({'deDE','frFR','esES','ruRU','ptBR','itIT','koKR','zhCN'}) do
  for _,key in ipairs({'Component artwork','Follow base','Clear component overrides','All designs','Understated designs','Decorative designs','Health and resource bars'}) do

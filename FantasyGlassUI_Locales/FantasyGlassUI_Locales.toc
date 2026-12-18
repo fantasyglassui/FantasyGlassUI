@@ -12,3 +12,11 @@
 ## IconTexture: Interface\AddOns\FantasyGlassUI\Media\icon.tga
 
 Locales.lua
+Locales_deDE.lua
+Locales_frFR.lua
+Locales_esES.lua
+Locales_ruRU.lua
+Locales_ptBR.lua
+Locales_itIT.lua
+Locales_koKR.lua
+Locales_zhCN.lua

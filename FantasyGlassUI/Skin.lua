@@ -21,7 +21,7 @@ ns.BAR = ns.FLAT
 -- Set a font the Fantasy Glass UI way. title = true uses the heading face.
 -- Translations. ns.L["Some text"] gives the translated text, or the English itself when there is no
 -- translation. Buttons, checkboxes, sliders and headings look their labels up here automatically, so
--- adding a language is a matter of filling in Locales.lua (see /fgui strings).
+-- adding a language is a matter of a Locales_<code>.lua in the translations folder (see /fgui strings).
 -- The translations live in a third folder, FantasyGlassUI_Locales, which the game loads only when it
 -- is asked for: the first time a language other than English is needed. English players never load it.
 ns.locales = {}
@@ -1736,6 +1736,7 @@ function ns:AutoSkin(root, depth, budget)
                     ns:WatchSkinTab(child, "panel")
                     child.suiPanelTab = true                                                     -- (14.0: a panel tab, for Starcut's diamond)
                     if ns.ChromeTabMade then pcall(ns.ChromeTabMade, child) end   -- (14.0) the family's tab (WindowChrome.lua)
+                    if ns.RenderPanelTab then pcall(ns.RenderPanelTab, child) end   -- (15.7) its selected look at once
                 elseif IsTexture(child.Left) and IsTexture(child.Right) then                     -- a standard push button
                     for _, k in ipairs(BUTTON_PARTS) do if IsTexture(child[k]) then child[k]:SetAlpha(0) end end
                     PaintControl(child, "plate", 0)
@@ -4606,6 +4607,7 @@ function kit.IconTab(tab)
         tab.HighlightTexture:SetPoint("BOTTOMRIGHT", tab, "BOTTOMRIGHT", -6, 6)
     end
     ns:WatchSkinTab(tab, "icon")
+    if ns.RenderIconTab then pcall(ns.RenderIconTab, tab) end   -- (15.7) its selected look at once, not on the next tick
 end
 function ns.RenderIconTab(tab)
     local selected = ns:TabSelectionChanged(tab, tab.SelectedTexture)

@@ -2,7 +2,7 @@
 local function read(path) local f=assert(io.open(path,'r'));local s=f:read('*a');f:close();return s end
 local ns={root={},IsSecret=function()return false end,AddonLoadClock=function()return 0 end,GameGlobal=function(k,v)_G[k]=v end}
 _G.FantasyGlassUI=ns
-local loads=0; ns.TryLoadAddon=function()loads=loads+1;assert(loadfile('FantasyGlassUI_Locales/Locales.lua'))();return true,'OK'end
+local loads=0; ns.TryLoadAddon=function()loads=loads+1;(function() for l in io.lines('FantasyGlassUI_Locales/FantasyGlassUI_Locales.toc') do local f=l:gsub('%s+$','') if f:match('%.lua$') then assert(loadfile('FantasyGlassUI_Locales/'..f))() end end end)();return true,'OK'end
 local code='enUS';GetLocale=function()return code end
 local skin=read('FantasyGlassUI/Skin.lua');local a=assert(skin:find('ns.locales = {}',1,true));local b=assert(skin:find('-- Looks (12.3)',a,true));assert(load('local ns=...\n'..skin:sub(a,b-1)))(ns)
 local core=read('FantasyGlassUI/Core.lua');a=assert(core:find('function ns:Print(msg, ...)',1,true));b=assert(core:find('-- Settings live in named profiles',a,true));assert(load('local ns=...;local format=string.format\n'..core:sub(a,b-1)))(ns)

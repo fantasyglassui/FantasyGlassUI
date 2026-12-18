@@ -90,7 +90,7 @@ test('missing optional analytics hidden from tool search; returns when installed
 end)
 print(count..' Reforged contract tests passed')
 -- Locale table completeness check using the actual load-on-demand localization catalog.
-local ns={locales={}};_G.FantasyGlassUI=ns;assert(loadfile('FantasyGlassUI_Locales/Locales.lua'))()
+local ns={locales={}};_G.FantasyGlassUI=ns;(function() for l in io.lines('FantasyGlassUI_Locales/FantasyGlassUI_Locales.toc') do local f=l:gsub('%s+$','') if f:match('%.lua$') then assert(loadfile('FantasyGlassUI_Locales/'..f))() end end end)()
 for _,lang in ipairs({'deDE','frFR','esES','ruRU','ptBR','itIT','koKR','zhCN'})do
  for _,k in ipairs({'Appearance','HUD','World','System','Focus on interface','Restore previous switches','This tool requires the optional Fantasy Glass UI - analytics addon.'})do assert(type(ns.locales[lang][k])=='string' and ns.locales[lang][k]~='',lang..':'..k) end
 end

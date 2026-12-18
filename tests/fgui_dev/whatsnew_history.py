@@ -31,7 +31,8 @@ def problems(root=ROOT):
             if num(v) >= (14, 0, 1) and v not in have]
     newest = max(have, key=num) if have else None
     if newest:
-        loc = (root / 'FantasyGlassUI_Locales' / 'Locales.lua').read_text(encoding='utf-8')
+        sys.path.insert(0, str(root / 'tools')); from locales_text import locales_text
+        loc = locales_text(str(root / 'FantasyGlassUI_Locales'))
         for line in have[newest]:
             for lang in LANGS:
                 if f'ns.locales.{lang}["{line}"]' not in loc and f'    ["{line}"]' not in loc:

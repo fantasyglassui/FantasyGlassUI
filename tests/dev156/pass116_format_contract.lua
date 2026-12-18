@@ -1,5 +1,5 @@
 -- Compare recognized printf conversions in every loaded catalog. Literal percent prose is not a format.
-local ns={locales={}};FantasyGlassUI=ns;assert(loadfile('FantasyGlassUI_Locales/Locales.lua'))()
+local ns={locales={}};FantasyGlassUI=ns;(function() for l in io.lines('FantasyGlassUI_Locales/FantasyGlassUI_Locales.toc') do local f=l:gsub('%s+$','') if f:match('%.lua$') then assert(loadfile('FantasyGlassUI_Locales/'..f))() end end end)()
 local function signature(s)
  local out={};local i=1
  while i<=#s do

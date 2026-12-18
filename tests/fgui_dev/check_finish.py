@@ -11,7 +11,7 @@ html=page.body(Ctx()); assert all(row['code'] in html for row in m.read_catalog(
 with tempfile.TemporaryDirectory() as d:
     page.extra(d,{}); assert json.loads((pathlib.Path(d)/'marketplace/catalog.json').read_text())==m.read_catalog()
 print('PASS website catalog and invalid-code fixtures')
-text=(ROOT/'FantasyGlassUI_Locales/Locales.lua').read_text(); langs=['deDE','frFR','esES','ruRU','ptBR','itIT','koKR','zhCN']
+import sys as _s; _s.path.insert(0,str(ROOT/'tools')); from locales_text import locales_text; text=locales_text(); langs=['deDE','frFR','esES','ruRU','ptBR','itIT','koKR','zhCN']
 keys='Frame rate|Gold|Free bag slots|Session time|Invalid layout|Outside combat only|Unavailable|Invalid animation|Fantasy dashboard|Overlaps|Visual interface designer|Remove|Reset|Undo|Save|Saved|Dashboard|Theme animation studio|Animation preview|Duration|Opacity|None|Fade|Glow|Duration -|Duration +|Opacity -|Opacity +|Preview|World map overlays|Enable overlays|Deaths|Enemies|Competition|Discoveries|Bookmarks|Hazards|Resources|Combat session coach|No readable player statistics|Damage done|Healing done|Damage taken|Interrupts|Dispels|Enter a session ID|Sessions|Analyze|Readable native statistics|Missing data is not zero|Compare|Rate change between selected sessions|Context may differ|Invalid exchange code|Community marketplace|Preview before applying|Export layout|Export animation|Layout panels|Apply|Performance test|Start test|Stop test|Test running|Sample count|Average FPS|Minimum FPS|Elapsed seconds|Completed|Top abilities|No comparable data'.split('|')
 for i,lang in enumerate(langs):
     original=text.split('ns.locales.'+lang+' = {',1)[1].split('\n}',1)[0]

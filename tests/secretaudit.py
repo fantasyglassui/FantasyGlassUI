@@ -196,7 +196,7 @@ FOLDERS = [('planner/', '../FantasyGlassUI_Planner/', 'FantasyGlassUI_Planner'),
 folder_toc = {name: [l.strip() for l in open(d + name + '.toc') if l.strip().endswith('.lua')] for _, d, name in FOLDERS}
 for pre, d, name in FOLDERS:
     for f in folder_toc[name]: srcs[pre + f] = instrument(open(d + f).read(), f)
-srcs['locales/Locales.lua'] = open('../FantasyGlassUI_Locales/Locales.lua').read()     # (the translations folder: only tables)
+srcs['locales/Locales.lua'] = __import__('sys').path.insert(0, '../tools') or __import__('locales_text').locales_text('../FantasyGlassUI_Locales')     # (the translations folder: only tables)
 lua = LuaRuntime(unpack_returned_tuples=True)
 run = lua.eval('function(code, ...) return load(code)(...) end')
 folder_files = lua.table_from({name: lua.table_from([pre + f for f in folder_toc[name]]) for pre, d, name in FOLDERS})

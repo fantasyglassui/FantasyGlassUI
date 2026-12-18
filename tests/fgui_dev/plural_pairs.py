@@ -7,7 +7,7 @@ for p in root.glob('FantasyGlassUI*/**/*.lua'):
  if 'FantasyGlassUI_Locales' not in p.parts:
   for a,b in pattern.findall(p.read_text(encoding='utf-8-sig')):pairs.add((json.loads('"'+a+'"'),json.loads('"'+b+'"')))
 keys=sorted({k for pair in pairs for k in pair})
-code='FantasyGlassUI={locales={}}; assert(loadfile("FantasyGlassUI_Locales/Locales.lua"))(); local keys={'+','.join(json.dumps(k,ensure_ascii=False) for k in keys)+'}; local out={}; for k,t in pairs(FantasyGlassUI.locales) do local missing={}; for i,s in ipairs(keys)do if type(t[s])~="string" or t[s]=="" then missing[#missing+1]=tostring(i) end end; out[#out+1]=k..":"..table.concat(missing,",") end; return table.concat(out,"\\n")'
+code='FantasyGlassUI={locales={}}; (function() for l in io.lines("FantasyGlassUI_Locales/FantasyGlassUI_Locales.toc") do local f=l:gsub("%s+$","") if f:match("%.lua$") then assert(loadfile("FantasyGlassUI_Locales/"..f))() end end end)(); local keys={'+','.join(json.dumps(k,ensure_ascii=False) for k in keys)+'}; local out={}; for k,t in pairs(FantasyGlassUI.locales) do local missing={}; for i,s in ipairs(keys)do if type(t[s])~="string" or t[s]=="" then missing[#missing+1]=tostring(i) end end; out[#out+1]=k..":"..table.concat(missing,",") end; return table.concat(out,"\\n")'
 try:from lupa import LuaRuntime
 except ImportError:LuaRuntime=None
 if LuaRuntime:

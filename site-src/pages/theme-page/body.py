@@ -5,7 +5,7 @@
 # with "dir": "theme-page" (this folder); build_site.py asks head_words() for each page's title and description.
 # The words come from a few templates (TITLE, DESC and the words in double square brackets below), so a language needs only those, the
 # family names and the theme descriptions (site_tr.py THEMES), and the theme names the add-on translates.
-import importlib.util, json, os, re, urllib.parse
+import importlib.util, json, os, re, sys, urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.normpath(HERE + '/../..')
@@ -52,7 +52,8 @@ def name_in(name, lang):
     if lang == 'en': return name
     if _names is None:
         _names = {c: {} for c in LANGS}
-        lua = open(REPO + '/FantasyGlassUI_Locales/Locales.lua', encoding='utf-8').read()
+        sys.path.insert(0, REPO + '/tools'); from locales_text import locales_text   # (15.7) one file per language
+        lua = locales_text()
         parts = re.split(r'\nns\.locales\.(\w+) = \{', lua)
         for i in range(1, len(parts), 2):
             if parts[i] in LOCALE:

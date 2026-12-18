@@ -1,5 +1,6 @@
 import re,json,sys
-loc=open('FantasyGlassUI_Locales/Locales.lua',encoding='utf-8').read()
+import sys as _sys_lt, os as _os_lt; _sys_lt.path.insert(0, _os_lt.path.join(_os_lt.path.dirname(_os_lt.path.abspath(__file__)), '../../tools')); from locales_text import locales_text  # (15.7) one file per language
+loc=locales_text()
 at=loc.index('ns.locales.deDE = {'); end=loc.index('\n}',at)
 have=set(re.findall(r'^    \["((?:[^"\\]|\\.)*)"\]',loc[at:end],re.M))
 files=sys.argv[1:]
