@@ -9494,3 +9494,6 @@ ns.locales.koKR["A dark sky edged with a solar corona."] = ns.locales.koKR["A da
 ns.locales.koKR["Violet skies with a spiral nebula."] = ns.locales.koKR["Violet skies with a spiral nebula."] or "나선 성운이 떠 있는 보랏빛 하늘."
 ns.locales.koKR["Teal skies with flowing ribbons of light."] = ns.locales.koKR["Teal skies with flowing ribbons of light."] or "흐르는 빛의 띠가 걸린 청록빛 하늘."
 ns.locales.koKR["Midnight blue with bright stellar points."] = ns.locales.koKR["Midnight blue with bright stellar points."] or "밝은 별빛 점이 박힌 한밤의 파랑."
+ns.locales.koKR["Planner and Gold missing? If you used them before 15.6, one chat note tells you where to get them back."] = "플래너와 골드가 없나요? 15.6 이전에 사용했다면 채팅 안내 한 줄이 다시 받는 곳을 알려 줍니다."
+ns.locales.koKR["Look tab: the text size hint now says 70 to 200, as /fgui textsize does, and long hints wrap inside their box."] = "모양 탭: 글자 크기 안내가 이제 /fgui textsize처럼 70~200이라고 표시하며, 긴 안내는 상자 안에서 줄바꿈됩니다."
+ns.locales.koKR["What's new: the 15.5.1 notes are back in this list."] = "새로운 소식: 15.5.1 안내가 이 목록에 다시 있습니다."

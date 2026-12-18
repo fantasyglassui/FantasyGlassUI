@@ -9497,3 +9497,6 @@ ns.locales.frFR["A dark sky edged with a solar corona."] = ns.locales.frFR["A da
 ns.locales.frFR["Violet skies with a spiral nebula."] = ns.locales.frFR["Violet skies with a spiral nebula."] or "Des ciels violets et une nébuleuse spirale."
 ns.locales.frFR["Teal skies with flowing ribbons of light."] = ns.locales.frFR["Teal skies with flowing ribbons of light."] or "Des ciels sarcelle traversés de rubans de lumière."
 ns.locales.frFR["Midnight blue with bright stellar points."] = ns.locales.frFR["Midnight blue with bright stellar points."] or "Bleu nuit semé de points d’étoiles brillants."
+ns.locales.frFR["Planner and Gold missing? If you used them before 15.6, one chat note tells you where to get them back."] = "Planificateur et Or absents ? Si vous les utilisiez avant la 15.6, un message dans le chat indique où les récupérer."
+ns.locales.frFR["Look tab: the text size hint now says 70 to 200, as /fgui textsize does, and long hints wrap inside their box."] = "Onglet Apparence : l'aide sur la taille du texte indique désormais 70 à 200, comme /fgui textsize, et les longues aides passent à la ligne dans leur cadre."
+ns.locales.frFR["What's new: the 15.5.1 notes are back in this list."] = "Nouveautés : les notes de la 15.5.1 sont de retour dans cette liste."

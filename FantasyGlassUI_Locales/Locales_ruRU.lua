@@ -9514,3 +9514,6 @@ ns.locales.ruRU["A dark sky edged with a solar corona."] = ns.locales.ruRU["A da
 ns.locales.ruRU["Violet skies with a spiral nebula."] = ns.locales.ruRU["Violet skies with a spiral nebula."] or "Фиолетовое небо со спиральной туманностью."
 ns.locales.ruRU["Teal skies with flowing ribbons of light."] = ns.locales.ruRU["Teal skies with flowing ribbons of light."] or "Бирюзовое небо с плывущими лентами света."
 ns.locales.ruRU["Midnight blue with bright stellar points."] = ns.locales.ruRU["Midnight blue with bright stellar points."] or "Полуночный синий с яркими точками звёзд."
+ns.locales.ruRU["Planner and Gold missing? If you used them before 15.6, one chat note tells you where to get them back."] = "Нет Планировщика и Золота? Если вы пользовались ими до 15.6, одно сообщение в чате подскажет, где их вернуть."
+ns.locales.ruRU["Look tab: the text size hint now says 70 to 200, as /fgui textsize does, and long hints wrap inside their box."] = "Вкладка «Вид»: подсказка о размере текста теперь говорит «от 70 до 200», как /fgui textsize, а длинные подсказки переносятся внутри своего поля."
+ns.locales.ruRU["What's new: the 15.5.1 notes are back in this list."] = "Что нового: заметки к 15.5.1 снова в этом списке."

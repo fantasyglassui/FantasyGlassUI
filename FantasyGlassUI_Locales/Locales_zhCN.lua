@@ -9494,3 +9494,6 @@ ns.locales.zhCN["A dark sky edged with a solar corona."] = ns.locales.zhCN["A da
 ns.locales.zhCN["Violet skies with a spiral nebula."] = ns.locales.zhCN["Violet skies with a spiral nebula."] or "紫色天空中的螺旋星云。"
 ns.locales.zhCN["Teal skies with flowing ribbons of light."] = ns.locales.zhCN["Teal skies with flowing ribbons of light."] or "青绿天空中流动的光带。"
 ns.locales.zhCN["Midnight blue with bright stellar points."] = ns.locales.zhCN["Midnight blue with bright stellar points."] or "午夜蓝中点缀明亮星点。"
+ns.locales.zhCN["Planner and Gold missing? If you used them before 15.6, one chat note tells you where to get them back."] = "规划器和金币不见了？如果你在 15.6 之前用过它们，聊天框里的一条提示会告诉你去哪里重新获取。"
+ns.locales.zhCN["Look tab: the text size hint now says 70 to 200, as /fgui textsize does, and long hints wrap inside their box."] = "外观页：文字大小提示现在写的是 70 到 200，与 /fgui textsize 一致，较长的提示会在框内换行。"
+ns.locales.zhCN["What's new: the 15.5.1 notes are back in this list."] = "更新内容：15.5.1 的说明重新回到了这个列表。"

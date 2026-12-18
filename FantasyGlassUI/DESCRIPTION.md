@@ -6,6 +6,12 @@ One add-on restyles everything you look at in WoW Forever: unit frames, action b
 
 **[Website](https://fantasyglassui.com)**: try every theme, make your own, and search every switch and command · **[Discord](https://discord.gg/qeSMwQWyPR)**: help, screenshots and theme codes · **[Wiki](https://github.com/fantasyglassui/FantasyGlassUI/wiki)**: the full guide · **[Roadmap](https://fantasyglassui.com/roadmap/)**: what's coming next
 
+## New in 15.7
+
+- **Missing Planner or Gold?** If you used them before 15.6, a one-time chat note tells you where to get them back; your settings are kept.
+- **Look tab:** the text size hint says 70 to 200, as `/fgui textsize` does, and long hints wrap inside their box.
+- The core lists the four packs as optional add-ons again, so the CurseForge app can offer them.
+
 ## New in 15.6
 
 **Fantasy Glass UI is now a core and four optional packs.** The core is the interface itself; Planner, Gold, Analytics and Workbench are separate downloads, so you install only what you use. Your settings and saved data carry over.

@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 _G.FantasyGlassUI = ns
-ns.version = "15.6.1"
+ns.version = "15.7.0"
 ns.reforgedBuild = "Refinement DEV05"
 ns.author = "DustyMouse"
 
@@ -2842,6 +2842,7 @@ end
 
 -- What's new: shown once after an update (never on a first install, where the setup opens instead).
 ns.whatsNew = {
+    { "15.7.0", { "Planner and Gold missing? If you used them before 15.6, one chat note tells you where to get them back.", "Look tab: the text size hint now says 70 to 200, as /fgui textsize does, and long hints wrap inside their box.", "What's new: the 15.5.1 notes are back in this list." } },
     { "15.6.1", { "Class emblem: its glow no longer turns the Starcut portrait white; the sigil shows through." } },
     { "15.6.0", { "Fantasy Glass UI is now a core plus four optional packs on CurseForge: Planner, Gold, Analytics and Workbench. Install the ones you want.", "Planner and Gold are separate downloads now: once the packs appear on CurseForge, install them to get your route and gold tools back.", "15 Signature themes in Glass, Fantasy and Celestial, with new artwork; every earlier theme is under Legacy.", "The cooldown tracker's row of icons is gone; the cooldown pulse and timeline remain.", "Settings search finds exact names first and words in any order, and Home cards open their settings.", "Meters, nameplates and settings make room for larger text; party and raid size changes wait until combat ends." } },
     { "15.5.1", { "Buffs and debuffs: no more \"tainted\" error when Edit Mode updates; on WoW Forever they now move with the game's Edit Mode (Esc > Edit Mode).", "Action bars: no more cooldown error during fights; the cooldown numbers switch writes the game's setting only when it is off." } },

@@ -2,6 +2,14 @@
 
 The releases published on CurseForge. Each lists what changed since the release before it.
 
+## 15.7.0
+
+- **Planner and Gold:** if you used them before 15.6 and they are missing now, one chat note (once per account) tells you they are separate downloads on CurseForge, and that your settings are kept. New installs see nothing.
+- **Look tab:** the text size hint now says 70 to 200, as `/fgui textsize` does, and it wraps inside its box at any text size or language. So does the "No alerts yet" line on the alerts page.
+- **What's new:** the 15.5.1 notes are back in this list.
+- **CurseForge:** the core lists Planner, Gold, Analytics and Workbench as optional add-ons again, and Gold lists Planner, as soon as CurseForge approves each pack.
+- **Under the hood:** translations load from one file per language, and the test suite checks every part of 15.6, including how bright a Starcut portrait may get.
+
 ## 15.6.1
 
 - **Class emblem:** in the Starcut diamond, the emblem's glow no longer blows out to a white ball over the sigil. It is dimmed inside the diamond, more for a pale class colour like Priest's; the round emblem keeps its full glow.
