@@ -26,9 +26,6 @@ ns:NewModule("xpBar", function()
     -- "XP as numbers" option
     local xpText = ns:NewText(xp, 10, "CENTER")
     xpText:SetPoint("CENTER", xp, "CENTER", 0, 0)
-    ns.PlainText(xpText)                                     -- (14.0) white, or dark with a pale shadow on a light theme
-    ns.PlainShadow(xpText)                                    -- (14.0) black on a dark theme, pale on a light one, and follows a switch
-    if ns.FillWords then ns.FillWords(xp, { { fs = xpText, firm = true } }) end      -- (14.5) readable on a pale accent
 
     local rep = ns:NewStatusBar(holder, true)
     rep:SetSize(W, 8)                                        -- the same height as the XP bar, so it can carry text too
@@ -38,9 +35,31 @@ ns:NewModule("xpBar", function()
     -- how far through the current standing you are with the watched faction, written the same way as XP
     local repText = ns:NewText(rep, 10, "CENTER")
     repText:SetPoint("CENTER", rep, "CENTER", 0, 0)
-    ns.PlainText(repText)
-    ns.PlainShadow(repText)                                    -- (14.0) black on a dark theme, pale on a light one, and follows a switch
-    if ns.FillWords then ns.FillWords(rep, { { fs = repText, firm = true } }) end      -- (14.5) readable on a pale standing color
+
+    -- (15.7.1) The words sit across the fill and the empty track at once, so no one colour suits both halves: white
+    -- words with a black outline read on either, as on the cast bar. The halo flag keeps the outline through a
+    -- change of font, size or style.
+    xpText.suiHalo, repText.suiHalo = true, true
+    local function Outline(fs)
+        if not (fs.GetFont and fs.SetFont) then return end
+        local ok, path, size, flags = pcall(fs.GetFont, fs)
+        if not ok or type(path) ~= "string" or ns:IsSecret(size) or type(size) ~= "number" then return end
+        flags = type(flags) == "string" and flags or ""
+        if not flags:find("OUTLINE", 1, true) then
+            pcall(fs.SetFont, fs, path, size, (flags ~= "" and (flags .. ",") or "") .. "OUTLINE")
+        end
+    end
+    local function FitText()
+        for _, fs in ipairs({ xpText, repText }) do
+            pcall(fs.SetTextColor, fs, 1, 1, 1)
+            if fs.SetShadowColor then pcall(fs.SetShadowColor, fs, 0, 0, 0, 1) end
+            if fs.SetShadowOffset then pcall(fs.SetShadowOffset, fs, 1, -1) end
+            Outline(fs)
+        end
+    end
+    ns.xpBarWords, ns.XPFitText = { xpText, repText }, FitText      -- (for the tests)
+    FitText()
+    if ns.OnTheme then ns:OnTheme(function() ns:After(0, FitText) end) end
 
     -- what the tooltip shows; filled in by Update()
     local info = {}

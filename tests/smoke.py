@@ -3633,6 +3633,25 @@ try("A tooltip for a unit the game keeps hidden", function()
     if ns:ClassColor("target") ~= nil then error("a refused question should just mean no color") end
     env.UnitIsPlayer, env.UnitExists, env.UnitClass = realIsPlayer, realExists, realClass
 end)
+try("15.7.1: the XP and reputation numbers are white with an outline", function()
+    local words = ns.xpBarWords
+    if not (words and #words == 2) then error("the XP bar module did not start") end
+    local got, flags = {}, {}
+    for i, fs in ipairs(words) do
+        if rawget(fs, "suiHalo") ~= true then error("word " .. i .. ": no outline") end
+        rawset(fs, "SetTextColor", function(_, r, g, b) got[i] = { r, g, b } end)
+        rawset(fs, "GetFont", function() return "Fonts\\FRIZQT__.TTF", 10, "" end)
+        rawset(fs, "SetFont", function(_, _, _, f) flags[i] = f end)
+    end
+    local okF, e = pcall(ns.XPFitText)
+    for _, fs in ipairs(words) do rawset(fs, "SetTextColor", nil); rawset(fs, "GetFont", nil); rawset(fs, "SetFont", nil) end
+    if not okF then error(e, 0) end
+    for i = 1, 2 do
+        local c = got[i] or {}
+        if c[1] ~= 1 or c[2] ~= 1 or c[3] ~= 1 then error("word " .. i .. ": not white") end
+        if not tostring(flags[i]):find("OUTLINE", 1, true) then error("word " .. i .. ": no outline in its font") end
+    end
+end)
 try("XP bar text", function()
     if type(ns.RefreshXPBar) ~= "function" then error("the XP bar module did not start") end
     local realXP, realMax, realBreak, realAtMax = env.UnitXP, env.UnitXPMax, env.BreakUpLargeNumbers, env.GetMaxPlayerLevel
