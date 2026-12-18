@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 _G.FantasyGlassUI = ns
-ns.version = "15.6.0"
+ns.version = "15.6.1"
 ns.reforgedBuild = "Refinement DEV05"
 ns.author = "DustyMouse"
 
@@ -2842,6 +2842,7 @@ end
 
 -- What's new: shown once after an update (never on a first install, where the setup opens instead).
 ns.whatsNew = {
+    { "15.6.1", { "Class emblem: its glow no longer turns the Starcut portrait white; the sigil shows through." } },
     { "15.6.0", { "Fantasy Glass UI is now a core plus four optional packs on CurseForge: Planner, Gold, Analytics and Workbench. Install the ones you want.", "Planner and Gold are separate downloads now: once the packs appear on CurseForge, install them to get your route and gold tools back.", "15 Signature themes in Glass, Fantasy and Celestial, with new artwork; every earlier theme is under Legacy.", "The cooldown tracker's row of icons is gone; the cooldown pulse and timeline remain.", "Settings search finds exact names first and words in any order, and Home cards open their settings.", "Meters, nameplates and settings make room for larger text; party and raid size changes wait until combat ends." } },
     { "15.5.0", { "Extras: /fgui extras lists every 15.0 and 15.5 extra by goal, /fgui extras pick lets you choose, and /fgui status shows what's on.", "Route: rebuild it after a death or a hearth, choose safer or faster, plan for the time you have, and /fgui guide left shows every quest left in the zone.", "Dungeons and raids: a readiness check, splits against your best run, a run card, and a raid roster with buff coverage and soft-reserve lists.", "Gold and characters: every profession on every character in /fgui profdash, a board for every alt, mail history and a shared shopping list.", "Fights: what you pressed and forgot after each fight, a cooldown timeline, party pet frames and casts worth interrupting.", "Look: a theme gallery in the game, themes by time of day or zone, and Starcut on the spellbook and talents.", "Help: guide steps said aloud, a glossary, a tutorial, a \"?\" on every window, and simple mode." } },
     { "15.0.0", { "Route and dungeons: plan from your own level and quest log, dungeons fitted into your route, grind spots, zone progress, hearthstone tips and route checkpoints.", "Gold and professions: /fgui profplan finds the cheapest way to a skill level with a shopping list, plus recipes, node timers, market alerts and posting presets.", "Bags and characters: /fgui bagspace frees the slots you need, /fgui find searches every character, and each alt gets a task list.", "Fights and groups: a rotation helper (off as it comes), proc alerts, a swing timer, boss frames, battleground timers, and following your party leader's route.", "Look: a theme maker inside the game (/fgui thememaker), four seasonal themes, layouts by role, cast bar and action bar styles, and new minimap shapes.", "Access and help: screen reader mode, text up to 200%, dyslexia spacing, a first-week coach for new players, /fgui quicksetup and a tour of the main windows.", "Reliability: /fgui selftest live and /fgui acceptance check the add-on in the real game, and Report a Problem includes them." } },

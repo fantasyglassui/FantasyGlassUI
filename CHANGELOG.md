@@ -2,6 +2,11 @@
 
 The releases published on CurseForge. Each lists what changed since the release before it.
 
+## 15.6.1
+
+- **Class emblem:** in the Starcut diamond, the emblem's glow no longer blows out to a white ball over the sigil. It is dimmed inside the diamond, more for a pale class colour like Priest's; the round emblem keeps its full glow.
+- **Store page:** the switch list no longer mentions the cooldown tracker's icon row, which 15.6 removed.
+
 ## 15.6.0
 
 Fantasy Glass UI is now a core and four optional packs. The core is the interface itself; the extras are separate downloads, so you install only what you use. Your settings and saved data carry over.

@@ -68367,6 +68367,16 @@ ns.locales.koKR["cached auction"] = "저장된 경매장 가격"
 ns.locales.zhCN["Inventory supply with cached prices"] = "按已存价格的材料供应"
 ns.locales.zhCN["cached auction"] = "已存拍卖价"
 
+-- 15.6.1 What's new
+ns.locales.deDE["Class emblem: its glow no longer turns the Starcut portrait white; the sigil shows through."] = "Klassenemblem: Sein Leuchten färbt das Starcut-Porträt nicht mehr weiß; das Siegel ist wieder zu sehen."
+ns.locales.frFR["Class emblem: its glow no longer turns the Starcut portrait white; the sigil shows through."] = "Emblème de classe : sa lueur ne blanchit plus le portrait Starcut ; le sceau reste visible."
+ns.locales.esES["Class emblem: its glow no longer turns the Starcut portrait white; the sigil shows through."] = "Emblema de clase: su brillo ya no vuelve blanco el retrato Starcut; el sello se ve de nuevo."
+ns.locales.ruRU["Class emblem: its glow no longer turns the Starcut portrait white; the sigil shows through."] = "Эмблема класса: её свечение больше не делает портрет Starcut белым; знак снова виден."
+ns.locales.ptBR["Class emblem: its glow no longer turns the Starcut portrait white; the sigil shows through."] = "Emblema de classe: o brilho não deixa mais o retrato Starcut branco; o selo aparece de novo."
+ns.locales.itIT["Class emblem: its glow no longer turns the Starcut portrait white; the sigil shows through."] = "Emblema di classe: il suo bagliore non rende più bianco il ritratto Starcut; il sigillo torna visibile."
+ns.locales.koKR["Class emblem: its glow no longer turns the Starcut portrait white; the sigil shows through."] = "직업 문장: 빛이 더 이상 Starcut 초상화를 하얗게 덮지 않으며 문양이 다시 보입니다."
+ns.locales.zhCN["Class emblem: its glow no longer turns the Starcut portrait white; the sigil shows through."] = "职业徽记：光晕不再把 Starcut 头像染成一片白色，徽印重新清晰可见。"
+
 -- 15.6.0 What's new
 ns.locales.deDE["Fantasy Glass UI is now a core plus four optional packs on CurseForge: Planner, Gold, Analytics and Workbench. Install the ones you want."] = "Fantasy Glass UI besteht jetzt aus einem Kern und vier optionalen Paketen auf CurseForge: Planner, Gold, Analytics und Workbench. Installiere die, die du willst."
 ns.locales.deDE["Planner and Gold are separate downloads now: once the packs appear on CurseForge, install them to get your route and gold tools back."] = "Planner und Gold sind jetzt eigene Downloads: Sobald die Pakete auf CurseForge erscheinen, installiere sie, um deine Route und Goldwerkzeuge zurückzubekommen."

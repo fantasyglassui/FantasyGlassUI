@@ -50,7 +50,7 @@ The core is the interface itself. Add only the extras you want: each is its own 
 - Your own **boss notes**, shown when you target or pull the boss, and a **death recap**
 - **Raid frames** with your heals over time, dispel highlights, and marks on anyone missing a buff you can give
 - **Am I ready?** Food, flask, weapon, repairs, reagents and bag space, in one look before the pull
-- **Cooldown tracker, timeline and pulse**, **your own alerts** read aloud or shown on screen, an execute line, and a loss-of-control alert
+- **Cooldown timeline and pulse**, **your own alerts** read aloud or shown on screen, an execute line, and a loss-of-control alert
 - **Enemy trinkets, interrupts and dispels** on arena and battleground enemies
 
 ## Loot and gear
