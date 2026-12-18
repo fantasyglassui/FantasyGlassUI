@@ -20,6 +20,7 @@ local _, ns = ...
 -- needed and then kept; the art is tools/starcut_lights.py, the previews tools/starcut_preview_lights.py.
 ------------------------------------------------------------------------------------------
 local SC = ns.MEDIA .. "starcut\\"
+local LIGHT_SCALE_OF                        -- (set below, with the designs' light scales)
 
 -- The numbers: seconds, shares of the diamond's width (or of the line's length), degrees and strengths.
 ns.STARCUT_LIGHT = {
@@ -31,6 +32,27 @@ ns.STARCUT_LIGHT = {
     shine   = { rise = 0.12, fall = 0.40, step = 0.10, size = 0.22, times = 2 },   -- (15.6: sparkles a little bigger than the gems, not half the diamond)
     count   = { time = 0.90, hold = 1.40, fade = 0.40 },
 }
+-- (15.7) The light budget of a diamond portrait's middle: the peak of every additive layer that can sit there,
+-- added up, stays under ns.STARCUT_CENTRE_LIGHT, or the picture washes out (15.6: a Priest's emblem glow, white at
+-- 95%, filled the diamond). tests/dev156/light_budget.lua adds it up for every class color.
+ns.EMBLEM_BREATH_MAX = 0.95                       -- the class emblem's glow breathes up to this
+ns.EMBLEM_SHAPE_GLOW, ns.EMBLEM_PALE_DIM = 0.55, 0.25   -- in a shape: its strength, and how much less for a pale class color
+ns.STARCUT_CENTRE_LIGHT = 0.75
+local function Lum(r, g, b) return 0.2126 * r + 0.7152 * g + 0.0722 * b end
+function ns.EmblemShapeGlow(r, g, b)
+    return ns.EMBLEM_SHAPE_GLOW - ns.EMBLEM_PALE_DIM * math.max(0, Lum(r, g, b) - 0.5) * 2
+end
+-- `class`: the emblem's class color {r, g, b}, or nil with no emblem; `facet`: the facet light is on; `design`:
+-- the Signature design (its light scale), nil for the original.
+function ns.StarcutCentreLight(class, facet, design)
+    local sum = 0
+    if class then
+        local k = ns.EmblemShapeGlow(class[1], class[2], class[3])
+        sum = sum + ns.EMBLEM_BREATH_MAX * Lum(class[1] * k, class[2] * k, class[3] * k)
+    end
+    if facet then sum = sum + ns.STARCUT_LIGHT.facet.alpha * (design and LIGHT_SCALE_OF(design) or 1) end
+    return sum
+end
 ns.STARCUT_RARE_GAP = 30                     -- seconds between two shines for rares near
 ns.STARCUT_CHIME_GAP = 2                     -- and between two for rare loot
 ns.STARCUT_TRAIL_ROW = { star = 0, ember = 1, frost = 2, gem = 3 }   -- (rows of 32 in trails.tga)
@@ -43,6 +65,7 @@ local function LightDesign()
     return ns.StarcutDesignNow and ns.StarcutDesignNow() or "LEGACY"
 end
 function ns.StarcutLightScale() return LIGHT_SCALE[LightDesign()] or 1 end
+LIGHT_SCALE_OF = function(design) return LIGHT_SCALE[design] or 1 end
 local MOON = { 0.70, 0.80, 1.00 }
 -- (may anything move: Starcut's animations, and the Starcut detail setting where the add-on has it)
 local function Animated()

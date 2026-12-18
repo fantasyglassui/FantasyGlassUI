@@ -3432,7 +3432,6 @@ ns.previewing = false
 -- "Reduce motion" or the animation switch off: the medallion holds still.
 local emblemWidgets = {}                                     -- every medallion made (portraits last the whole session)
 local EMBLEM_COLS, EMBLEM_FRAMES, EMBLEM_CELL, EMBLEM_SHEET = 4, 16, 64, 256
-ns.EMBLEM_SHAPE_GLOW, ns.EMBLEM_PALE_DIM = 0.55, 0.25     -- (15.6) the glow's strength in a shape, and how much less for a pale class colour
 local EMBLEM_FPS = { MONK = 8, PRIEST = 10, PALADIN = 9, EVOKER = 9, DRUID = 10, DEATHKNIGHT = 10, HUNTER = 11, WARLOCK = 11 }   -- the rest: 12
 function ns:EmblemCoords(frame)                              -- half a texel in from each edge, so neighbours never bleed in
     local col, row = frame % EMBLEM_COLS, math.floor(frame / EMBLEM_COLS)
@@ -3482,7 +3481,7 @@ function ns:CreateEmblem(parent, inset)
     m.ringSpin = Add(Loop(m.ring, { kind = "Rotation", time = 24, set = function(a) a:SetDegrees(-360) end }))
     m.sparkSpin = Add(Loop(m.sparks, { kind = "Rotation", time = 7, set = function(a) a:SetDegrees(360) end }))
     m.breath = Add(Loop(m.glow, { kind = "Alpha", time = 1.6, bounce = true, smooth = "IN_OUT",
-        set = function(a) a:SetFromAlpha(0.35); a:SetToAlpha(0.95) end }))
+        set = function(a) a:SetFromAlpha(0.35); a:SetToAlpha(ns.EMBLEM_BREATH_MAX or 0.95) end }))
     m.pulse = Add(Loop(m.sigil, { kind = "Scale", time = 2.4, bounce = true, smooth = "IN_OUT",
         set = function(a)
             if a.SetScaleFrom then a:SetScaleFrom(1, 1); a:SetScaleTo(1.07, 1.07) else a:SetScale(1.07, 1.07) end
@@ -3574,10 +3573,7 @@ function ns:CreateEmblem(parent, inset)
         local c = rawget(self, "glowRGB")
         if type(c) ~= "table" or type(c[1]) ~= "number" then return end
         local k = 1
-        if self.shape then
-            local light = 0.2126 * c[1] + 0.7152 * c[2] + 0.0722 * c[3]
-            k = ns.EMBLEM_SHAPE_GLOW - ns.EMBLEM_PALE_DIM * math.max(0, light - 0.5) * 2
-        end
+        if self.shape and ns.EmblemShapeGlow then k = ns.EmblemShapeGlow(c[1], c[2], c[3]) end   -- (StarcutLight.lua: the light budget)
         self.glow:SetVertexColor(c[1] * k, c[2] * k, c[3] * k)
         self.glowK = k
     end
