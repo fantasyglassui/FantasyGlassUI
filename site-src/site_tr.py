@@ -1,6 +1,7 @@
 # The website's own words in eight languages: English -> (de, fr, es, ru, pt, it, ko, zh).
 # Inline markup (<code>, <b>, <a>, <span>) is kept exactly; only the words around it change.
 SITE = {
+'%d of %d done': ('%d von %d erledigt', '%d sur %d faits', '%d de %d hechos', 'выполнено %d из %d', '%d de %d feitos', '%d di %d fatti', '%d/%d 완료', '已完成 %d/%d'),
 "The Guide tab's switches and the planner window's: what the route takes in, its stops, the map, and planning with a friend.": (
  "Die Schalter des Reiters „Anleitung“ und des Planerfensters: was die Route aufnimmt, ihre Halte, die Karte und das Planen mit einem Freund.",
  "Les interrupteurs de l'onglet Guide et de la fenêtre du planificateur : ce que l'itinéraire prend en compte, ses arrêts, la carte et la planification avec un ami.",
