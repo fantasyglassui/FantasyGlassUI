@@ -75,6 +75,8 @@ mockmt.__index = function(t, k)
         return function(self, name, fn) if type(fn) == "function" then handlers[#handlers+1] = { self = self, name = name, fn = fn } end end
     end
     if k == "IsProtected" or k == "IsForbidden" then return function() return false end end
+    -- (15.7) a stand-in with no children says so, as a childless frame in the game does: not a new child each time it is asked
+    if k == "GetChildren" then return function() end end
     local kind = rawget(t, "__kind")
     if kind then
         local owners = WIDGET_ONLY[k]
@@ -775,6 +777,7 @@ local function speedScale()
     local now = speedBaseline()
     return math.max(1, math.max(speed.baseline or 0, now) / SPEED_BASELINE_REF_MS), now
 end
+HARNESS_OWN = setmetatable({}, { __mode = "k" })   -- (15.7) the harness's own stand-ins, which isolation keeps (not a test's)
 local folderLoads, folderLoaded = {}, {}
 local function LoadFolderFiles(name)
     if folderLoaded[name] then return true end
@@ -790,7 +793,8 @@ local function LoadFolderFiles(name)
     local key = ({ FantasyGlassUI_Planner = "PlannerOpen", FantasyGlassUI_Gold = "GoldOpen" })[name]
     local fnOpen = key and ns[key]
     if fnOpen and fnOpen ~= (ns.folderStubs or {})[key] then
-        ns[key] = function(...)
+        local timed
+        timed = function(...)
             ns[key] = fnOpen
             collectgarbage("stop")
             local at = os.clock()
@@ -800,6 +804,8 @@ local function LoadFolderFiles(name)
             if not r[1] then error(r[2], 0) end
             return (table.unpack or unpack)(r, 2, r.n)
         end
+        HARNESS_OWN[timed] = true
+        ns[key] = timed
     end
     return true
 end
@@ -897,7 +903,7 @@ local SHARD_EVERY = { ["ToggleConfig"] = true, ["ShowSetup"] = true, ["ToggleMov
 -- for every test after it. Only functions the harness made are put back (their source is a test, not an add-on
 -- file, "@File.lua"): what the add-on itself changes, such as a module loaded on demand, stays. FGUI_ISOLATE=0
 -- turns it off.
-local function madeByTest(v) return type(v) == "function" and (debug.getinfo(v, "S").source or ""):sub(1, 1) ~= "@" end
+local function madeByTest(v) return type(v) == "function" and not HARNESS_OWN[v] and (debug.getinfo(v, "S").source or ""):sub(1, 1) ~= "@" end
 Isolate = (os.getenv("FGUI_ISOLATE") ~= "0") and {
     tables = function()
         local t = { ns = ns, env = env }
@@ -925,9 +931,29 @@ Isolate = (os.getenv("FGUI_ISOLATE") ~= "0") and {
 } or nil
 TRACE = os.getenv("FGUI_TRACE") == "1" or os.getenv("FGUI_TRACE") == "2"   -- (15.7) each test's name on stderr as it starts (2: every handler fired too)
 TRACE_FIRE = os.getenv("FGUI_TRACE") == "2"
+-- (15.7) FGUI_WATCH=<seconds>: when one test (or one fired handler) runs longer than that, write where it is to stderr
+WATCH_MARK, WATCH_LABEL = os.clock(), "start"
+do
+    local w = tonumber(os.getenv("FGUI_WATCH") or "")
+    if w and w > 0 and debug and debug.sethook then
+        debug.sethook(function()
+            if os.clock() - WATCH_MARK > w then
+                io.stderr:write("WATCH still in ", tostring(WATCH_LABEL), "\n", debug.traceback("", 2), "\n"); io.stderr:flush()
+                WATCH_MARK = os.clock()
+            end
+        end, "", 1000000)
+    end
+end
 local function try(name, f)
-    if onlyTry and onlyTry ~= "" and not tostring(name):find(onlyTry, 1, true) then return end
-    if shardOf and shardOf > 1 and shardTotal > 0 and not SHARD_EVERY[name] then
+    -- (15.7) a test that sets the game up for the tests after it (SETS_UP) runs in every half of a split run and with
+    -- FGUI_ONLY: the later tests do not depend on which tests ran before them
+    local always = SETS_UP and SETS_UP[name]
+    if onlyTry and onlyTry ~= "" and not always then                        -- (15.7: several, split by "||")
+        local hit = false
+        for part in (onlyTry .. "||"):gmatch("(.-)||") do if part ~= "" and tostring(name):find(part, 1, true) then hit = true; break end end
+        if not hit then return end
+    end
+    if shardOf and shardOf > 1 and shardTotal > 0 and not SHARD_EVERY[name] and not always then
         shardSeen = shardSeen + 1
         local part = math.min(shardOf, math.floor((shardSeen - 1) * shardOf / shardTotal) + 1)
         if part ~= shardAt then return end
@@ -939,6 +965,7 @@ local function try(name, f)
     -- (14.5) and in English: a test that wants another language chooses it itself
     if type(ns.root) == "table" and ns.root.language ~= nil and ns.root.language ~= "enUS" and ns.SetLanguage then ns:SetLanguage("enUS") end
     if TRACE then io.stderr:write("TEST ", tostring(name), "\n"); io.stderr:flush() end
+    WATCH_MARK, WATCH_LABEL = os.clock(), name
     local snap = Isolate and Isolate.take() or nil
     local ok, e = pcall(f); if not ok then out[#out+1] = "CALL ERROR " .. name .. " -> " .. tostring(e) end
     if snap then Isolate.put(snap) end
@@ -1047,6 +1074,7 @@ local function fire()
             local info = debug.getinfo(h.fn, "S") or {}
             io.stderr:write("FIRE ", i, "/", n, " ", tostring(h.name), " ", tostring(info.short_src), ":", tostring(info.linedefined), "\n"); io.stderr:flush()
         end
+        WATCH_MARK, WATCH_LABEL = os.clock(), "fire " .. i .. "/" .. n .. " " .. tostring(h.name)
         local function call(...) local ok, e = pcall(h.fn, ...); if not ok then out[#out+1] = "HANDLER ERROR [" .. tostring(h.name) .. "] -> " .. tostring(e) end end
         if h.name == "OnUpdate" then call(h.self, 2); call(h.self, 2)
         elseif h.name == "OnEvent" then
@@ -1071,6 +1099,7 @@ end
 --  them would, as a player's clicks do. "folders: nothing loads until it is asked for" puts the loader back.)
 local realLoadFolder = ns.LoadFolder
 ns.LoadFolder = function() return false end
+SETS_UP = { ["folders: nothing loads until it is asked for"] = true, ["folders: load for the tests"] = true }   -- (they run in every half, and with FGUI_ONLY)
 -- (The duo tests ask from players the harness does not know as friends, guildmates or group members: the real
 --  check, ns.PlannerDuoAskAllowed, has its own test, "13.0 fix I4 and M4".)
 local realDuoAskAllowed = ns.PlannerDuoAskAllowed
@@ -10938,7 +10967,7 @@ try("14.0: each Celestial theme has its own constellation, neighbours differ, an
     for _ in pairs(seen) do kinds = kinds + 1 end
     if cel >= 8 and kinds ~= 8 then error("only " .. kinds .. " of the 8 constellations are used") end
     local got
-    local tex = { SetTexCoord = function(_, a, b, c, d) got = { a, b, c, d } end }
+    local tex = { SetTexCoord = function(_, a, b, c, d) got = { a, b, c, d } end, SetTexture = function() end }   -- (15.6: it sets its file too)
     local cell = ns.SetConstellation(tex, "C_POLARIS")
     if not got or math.abs(got[1] - (cell % 4) * 0.25) > 1e-6 or math.abs(got[3] - math.floor(cell / 4) * 0.5) > 1e-6 then error("the wrong part of the atlas") end
     for key, want in pairs({ C_MOON = 0, C_BLOODMOON = 0, C_AURORA = 1, C_VOID = 2, C_NEBULA = 2, C_SOLSTICE = 3, C_DAWN = 3 }) do
@@ -10946,7 +10975,7 @@ try("14.0: each Celestial theme has its own constellation, neighbours differ, an
     end
     if ns.SkyFeature("C_POLARIS") ~= nil or ns.SkyFeature("SMOKE") ~= nil then error("a plain night, or a Glass theme, got a sky feature") end
     local shown
-    local sky = { SetTexCoord = function() end, SetShown = function(_, v) shown = v end }
+    local sky = { SetTexCoord = function() end, SetShown = function(_, v) shown = v end, SetTexture = function() end }
     ns.SetSkyFeature(sky, "C_POLARIS"); if shown ~= false then error("the feature stays on a plain night") end
     ns.SetSkyFeature(sky, "C_MOON"); if shown ~= true then error("no moon on Moonlight") end
 end)
@@ -12838,7 +12867,7 @@ try("14.0: Starcut strength, detail and rim width: the rim follows, lite drops g
     rawset(sc.glow, "SetShown", function(_, v) lit = v end)
     rawset(sc.glow, "IsShown", function() return lit == true end)      -- (15.6: shown or hidden only when that changes)
     ns:ApplyStarcut()
-    check(lit == true, "medium detail lost the glow (quality " .. tostring(ns.StarcutQuality()) .. ", glow " .. tostring(rawget(sc, "glow") ~= nil) .. ", lit " .. tostring(lit) .. ")")
+    check(lit == true, "medium detail lost the glow (quality " .. tostring(ns.StarcutQuality()) .. ", glow " .. tostring(rawget(sc, "glow") ~= nil) .. ", lit " .. tostring(lit) .. ", fight " .. tostring(env.InCombatLockdown()) .. ", on " .. tostring(ns.StarcutOn()) .. ", bars " .. tostring(ns.StarcutPart("starcutBars")) .. ")")
     ns.db.starcutQuality = "LOW"; ns:ApplyStarcut()
     check(lit == false, "lite still glows")
     ns.db.starcutQuality = "HIGH"; ns.db.starcutRim = 3; ns:ApplyStarcut()
@@ -17717,8 +17746,11 @@ try("13.0 planner: settings", function()
         ns.db.plannerGroup, ns.db.plannerLearnFlights, ns.db.plannerWhy = "solo", true, true
         ns:ToggleConfig("guide")
         if not (ns.guidePage and ns.guidePage.live) then error("the Guide tab shows the controls") end
-        local P = ns:PlannerOpen() and ns.plannerWindow.T          -- (the planner's settings: in its own window)
-        if not P then error("the planner window opens") end
+        local opened = ns:PlannerOpen()
+        local P = opened and ns.plannerWindow and ns.plannerWindow.T          -- (the planner's settings: in its own window)
+        if not P then error("the planner window opens: " .. tostring(opened) .. ", ready " .. tostring(ns.folderReady and ns.folderReady.planner)
+            .. ", broken " .. tostring(ns.folderBroken and ns.folderBroken.planner) .. ", health off " .. tostring(ns.healthOff and ns.healthOff.planner)
+            .. ", cold " .. tostring(ns:CanColdLoadAddon()) .. ", stub " .. tostring(ns.PlannerOpen == (ns.folderStubs or {}).PlannerOpen)) end
         if not (P.planButton and P.groupButton and P.flightsBox and P.whyBox) then error("the planner controls exist") end
         local function click(b)
             local f = b:GetScript("OnClick")
@@ -20839,6 +20871,8 @@ try("13.3 choices: final review fixes", function()
 end)
 
 try("13.4 feel: seams", function()
+    local keepScale = ns.fontScale
+    ns.fontScale = 1                                                -- (the text as it comes, whatever an earlier test left)
     local saved = { on = ns.GuideOn, here = ns.GuideHere, state = ns.GuideState, level = env.UnitLevel,
                     map = env.C_Map, vec = rawget(env, "CreateVector2D"), context = ns.PlannerContext, route = ns.PlannerRoute, world = ns.PlannerWorldPos,
                     guideState = ns.root.guideState, guides = ns.root.guides, guidePage = ns.guidePage }
@@ -21179,6 +21213,7 @@ try("13.4 feel: seams", function()
     ns.guidePage = saved.guidePage
     if ns.guideStepMenu then ns.guideStepMenu:Hide() end
     if ns.PlannerPaceSync then ns.PlannerPaceSync() end
+    ns.fontScale = keepScale
     if not ok then error(err, 0) end
 end)
 
@@ -21284,7 +21319,7 @@ try("13.4 feel: batch 3 leftovers", function()
         clock = 601100; fireEvent("QUEST_REMOVED", 204)
         clock = 601100.5; flagged[204] = true; fireEvent("QUEST_TURNED_IN", 204)
         if not (ns.root.plannerSoloElites and ns.root.plannerSoloElites.WARRIOR == 1) then error("removed, then handed in at once: the soloed elite counts") end
-        if not (ns.root.plannerQuestTimes and ns.root.plannerQuestTimes[204] and math.abs(ns.root.plannerQuestTimes[204].avg - 100) < 1e-6) then error("and its time: 100 s") end
+        if not (ns.root.plannerQuestTimes and ns.root.plannerQuestTimes[204] and math.abs(ns.root.plannerQuestTimes[204].avg - 100) < 1e-6) then error("and its time: 100 s, got " .. tostring(ns.root.plannerQuestTimes and ns.root.plannerQuestTimes[204] and ns.root.plannerQuestTimes[204].avg)) end
         ns.root.plannerSoloElites = nil
         clock = 602000; fireEvent("QUEST_ACCEPTED", 1, 205)
         clock = 602100; fireEvent("QUEST_REMOVED", 205)
@@ -22678,7 +22713,7 @@ try("13.4 feel D: level times, race, where you left off", function()
         rec0.levelClock = { level = 11, seconds = 100, xpMax = 5000, partial = false }
         lvl = 11
         local frame = ns.plannerRecordsFrame
-        local function tick() for _, h in ipairs(handlers) do if h.self == frame and h.name == "OnUpdate" then h.fn(frame, 10) end end end
+        local function tick() ns.PlannerRecordsTick() end     -- (15.6: on the shared 10 s timer)
         ns.PlannerLevelGapReset()
         tick()
         if rec0.levelClock.seconds ~= 100 then error("the first tick after a load adds nothing: " .. rec0.levelClock.seconds) end
@@ -24829,6 +24864,7 @@ try("12.3 settings look: palette, accent, contrast, lettering", function()
     local function hex(r, g, b) return string.format("%02x%02x%02x", math.floor(r * 255 + 0.5), math.floor(g * 255 + 0.5), math.floor(b * 255 + 0.5)) end
     local ok, err = pcall(function()
         ns.db.theme, ns.db.accent, ns.root.language, ns.db.fontStyle = "MIDNIGHT", "VIOLET", "enUS", "GLASS"     -- (Smoke's own ground is #12141a)
+        ns.db.colorblind, ns.db.nightMode = nil, nil                -- (15.7: the accent as it comes, whatever an earlier test left)
         ns:Retheme()
         if hex(ns:T("window")) == "12141a" then error("the test needs a theme whose ground differs") end
         ns:ToggleConfig("home")
@@ -25530,7 +25566,7 @@ try("12.3 settings look: sidebar and Home", function()
         if not sawGerman then error("at least one quick card has a German title") end
         for r, row in ipairs(page.quickRows) do
             local tallest = 0
-            for i, c in ipairs(page.quickCards) do if math.floor((i - 1) / 3) + 1 == r then tallest = math.max(tallest, c:GetHeight()) end end
+            for i, c in ipairs(page.quickCards) do if math.floor((i - 1) / (page.quickCols or 3)) + 1 == r then tallest = math.max(tallest, c:GetHeight()) end end
             if row.height ~= tallest then error("row " .. r .. " is as tall as its tallest card") end
             local nextRow = page.quickRows[r + 1]
             if nextRow and nextRow.top > row.top - row.height then error("row " .. (r + 1) .. " overlaps row " .. r) end
@@ -25646,9 +25682,14 @@ try("12.3 settings look: themes page", function()
         if shownFamilies ~= 3 then error("the family control lists three families, got " .. shownFamilies) end
         -- (15.6) the themes before the Signature collection are under Legacy, so the picker opens there for MIDNIGHT
         if pk.family ~= "LEGACY" then error("MIDNIGHT is a Legacy theme, so Legacy is the family shown, got " .. tostring(pk.family)) end
-        -- Glass shows every Glass theme as a tile
+        -- (15.6) the family shown (Legacy here) shows every one of its themes as a tile, with no search, shade or hue view left on
+        pk.query, pk.shade, pk.byColor, pk.byMood = "", nil, false, false
+        page.Refresh()
         local want = 0
-        for _, key in ipairs(ns.themeOrder) do if ns.themes[key].style == "GLASS" and not ns.themes[key].custom then want = want + 1 end end
+        for _, key in ipairs(ns.themeOrder) do
+            local t = ns.themes[key]
+            if ns.SignaturePickerGroup(t) == pk.family and not (ns.ThemeHiddenNow and ns.ThemeHiddenNow(key)) then want = want + 1 end
+        end
         local shown, tileOf = 0, {}
         for i, key in ipairs(pk.list) do
             local b = pk.tiles[i]
@@ -25656,7 +25697,7 @@ try("12.3 settings look: themes page", function()
             shown = shown + 1
             tileOf[key] = b
         end
-        if shown ~= want or want < 10 then error("Glass shows " .. shown .. " of " .. want .. " Glass themes") end
+        if shown ~= want or want < 10 then error(tostring(pk.family) .. " shows " .. shown .. " of " .. want .. " themes") end
         -- the tile of the theme in use is the ringed one, and the preview names it
         local function ringed()
             local list = {}
@@ -35468,7 +35509,13 @@ try("13.5 fix M7: an unfinished daily copy is tried again; the update's copy ser
         ns.root = root2
         local okR = ns:RestoreBackup("daily")
         ns.root = realRoot
-        ok(okR and root2.planner == before, "restored from the shared copy")
+        local function same(a, b)                                -- (15.6: a restore puts back a copy of its own, not the shared table)
+            if type(a) ~= "table" or type(b) ~= "table" then return a == b end
+            for k, v in pairs(a) do if not same(v, b[k]) then return false end end
+            for k in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        ok(okR and type(root2.planner) == "table" and not root2.planner.changed and same(root2.planner, before), "restored from the shared copy")
     end)
     ns.backupsTaken = true
     if not fine then error(err, 0) end
@@ -39650,7 +39697,8 @@ try("15.0 selftest: startup budget: slow features start after the loading screen
         ns.startupLater = { { key = "zzLater15", fn = function() started = started + 1 end, requires = {}, optional = {} } }
         ns.startupPending, ns.startupLaterKeys = { zzLater15 = true }, {}
         env.InCombatLockdown = function() return true end
-        if ns:StartupRunLater() ~= false or started ~= 0 then error("not during a fight") end
+        ns:StartupRunLater()                                      -- (15.6: in a fight it waits, looking again each second)
+        if started ~= 0 then error("not during a fight") end
         env.InCombatLockdown = function() return false end
         fireEvent("PLAYER_REGEN_ENABLED")
         runTimers()
@@ -40223,7 +40271,7 @@ try("15.0: theme seasons (idea 120): four themes, one per season, worn by date b
         local t = ns.themes[key]
         if type(t) ~= "table" or t.season ~= w[1] or not t.yearSeason or (t.style or "FANTASY") ~= w[2] then error(key .. " is missing or wrong") end
         if ns.ThemeShade(key) ~= w[3] then error(key .. " should be " .. w[3]) end
-        if not (ns.THEME_STORY[key] and t.name:find(" %(.+%)$") and ns:IsNewTheme(key)) then error(key .. ": a story, its words, marked new") end
+        if not (ns.THEME_STORY[key] and t.name:find(" %(.+%)$")) then error(key .. ": a story and its words") end   -- (15.6: "new" now marks the Signature designs)
         if ns.SeasonTheme(w[1]) ~= key then error("the season " .. w[1] .. " is not " .. key) end
         local listed = false
         for _, k in ipairs(ns.themeOrder) do if k == key then listed = true end end

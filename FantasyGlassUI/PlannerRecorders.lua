@@ -1271,7 +1271,7 @@ if ns:ReforgedRecorderWanted("FantasyGlassUI_Planner", "FantasyGlassUI_Analytics
     local last
     ns.plannerRecordsFrame = ev
     function ns.PlannerLevelGapReset() last = nil end
-    ns:Every(TICK, "Planner records", function()
+    local function Tick()
         local now = GetTime()
         local gap = last and (now - last) or 0           -- (the first tick after a login or a reload adds nothing)
         last = now
@@ -1280,7 +1280,9 @@ if ns:ReforgedRecorderWanted("FantasyGlassUI_Planner", "FantasyGlassUI_Analytics
             local panel = _G.FantasyGlassUIGuide
             if type(panel) == "table" and panel.IsShown and panel:IsShown() then ns:GuideRedraw() end
         end
-    end)
+    end
+    ns.PlannerRecordsTick = Tick                        -- (the tests' way in: one 10 s tick)
+    ns:Every(TICK, "Planner records", Tick)
 end
 
 ------------------------------------------------------------------------------------------

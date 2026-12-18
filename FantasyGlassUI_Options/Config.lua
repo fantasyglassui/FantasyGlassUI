@@ -1433,7 +1433,7 @@ function O.BuildHome(page)
             c:SetHeight(math.max(76, 13 + nameH + 4 + Lines(c.hint) + 14))
             rows[row] = math.max(rows[row] or 0, c:GetHeight())
         end
-        page.quickRows = {}
+        page.quickRows, page.quickCols = {}, cols       -- (quickCols: how many cards a row holds at this width)
         local at = top
         for r = 1, #rows do
             page.quickRows[r] = { top = at, height = rows[r] }
