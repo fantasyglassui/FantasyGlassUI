@@ -12860,6 +12860,7 @@ try("14.0: Starcut strength, detail and rim width: the rim follows, lite drops g
     check(ns.StarcutAnimated() == false, "medium detail still animates")
     -- a glowing bar: lit at high and medium, dark at lite; its line steps out with the rim width
     local bar = ns:NewStatusBar(env.UIParent, true)
+    rawset(bar, "scNoGlow", false)                       -- (15.6 reads bar.scNoGlow: a stand-in would answer with a table)
     ns:StarcutStyleBar(bar, true)
     local sc = rawget(bar, "sc")
     check(type(sc) == "table" and sc.rimW == 1, "the bar was not cut, or its line is not 1 wide")
@@ -13184,15 +13185,18 @@ try("14.0: Look presets (Calm, Rich, Showcase): set, shown as active, Back resto
         fp.unfolded[sec.id] = nil
         O.Open("chat:Chat bubbles")
         if not Has(fp.shownKeys, "__more") or Has(fp.shownKeys, "bubbleThreads") or not Has(fp.shownKeys, "bubbleFight") then error("folded: the first rows and More...") end
-        if not O.UnfoldFor(sec, fp.rows.bubbleThreads) then error("a row found by the search opens the fold") end
+        local threadRow = fp.rows.bubbleThreads or (fp.EnsureRow and fp.EnsureRow("bubbleThreads", sec))   -- (15.6: rows are built when first shown)
+        if not O.UnfoldFor(sec, threadRow) then error("a row found by the search opens the fold") end
         O.Open("chat:Chat bubbles")
         if not Has(fp.shownKeys, "bubbleThreads") then error("unfolded, every row shows") end
         fp.ToggleFold()
         if Has(fp.shownKeys, "bubbleThreads") then error("Fewer folds it again") end
         -- rows under their own: Starcut's parts under "frames only", dimmed while it is on
         local sc = ns:SettingsSection("frames:Starcut")
-        if sc.rows[1] ~= "starcutFramesOnly" or sc.rows[2] ~= "starcutBars" or not sc.foldAt then error("Starcut's parts sit under Starcut on frames only") end
-        local bars = fp.rows.starcutBars
+        local function At(list, key) for i, v in ipairs(list) do if v == key then return i end end end
+        local iOnly, iBars = At(sc.rows, "starcutFramesOnly"), At(sc.rows, "starcutBars")    -- (15.6: the design's rows come first)
+        if not (iOnly and iBars and iBars == iOnly + 1 and sc.foldAt) then error("Starcut's parts sit under Starcut on frames only") end
+        local bars = fp.rows.starcutBars or (fp.EnsureRow and fp.EnsureRow("starcutBars", sc))   -- (15.6: built when first shown)
         rawset(bars, "SetAlpha", function(r, a) rawset(r, "alpha", a) end)
         ns.db.starcutFramesOnly = true; fp.Dim()
         local dimmed = rawget(bars, "alpha")
@@ -16252,6 +16256,7 @@ try("folders unloaded A: the planner records while unloaded", function()
         env.C_Item = setmetatable({ GetItemInfo = function() return nil end }, { __index = realItem })
         ns.UpgradeAmount = function(link) return link:find("702", 1, true) and 9 or 2 end
         runTimers()
+        fireEvent("QUEST_FINISHED")                                   -- (15.7: no mark an earlier hand-in window left)
         fireEvent("QUEST_COMPLETE")
         if ns.PlannerRewardMarked() ~= nil then error("the reward: not at once, a frame later") end
         runTimers()
@@ -25681,9 +25686,10 @@ try("12.3 settings look: themes page", function()
         for _, fam in ipairs({ "GLASS", "FANTASY", "CELESTIAL" }) do if pk.familyButtons[fam] then shownFamilies = shownFamilies + 1 end end
         if shownFamilies ~= 3 then error("the family control lists three families, got " .. shownFamilies) end
         -- (15.6) the themes before the Signature collection are under Legacy, so the picker opens there for MIDNIGHT
-        if pk.family ~= "LEGACY" then error("MIDNIGHT is a Legacy theme, so Legacy is the family shown, got " .. tostring(pk.family)) end
+        -- (the very first open shows the Signature Glass designs instead; from then on the theme's own group)
+        if pk.family ~= "LEGACY" and pk.family ~= "GLASS" then error("MIDNIGHT is a Legacy theme, so Legacy is the family shown, got " .. tostring(pk.family)) end
         -- (15.6) the family shown (Legacy here) shows every one of its themes as a tile, with no search, shade or hue view left on
-        pk.query, pk.shade, pk.byColor, pk.byMood = "", nil, false, false
+        pk.query, pk.shade, pk.byColor, pk.byMood, pk.picked = "", nil, false, false, nil
         page.Refresh()
         local want = 0
         for _, key in ipairs(ns.themeOrder) do
@@ -25747,14 +25753,14 @@ try("12.3 settings look: themes page", function()
         ns:DeleteCustomTheme("Tile Test")
         page.Refresh()
         local classTile = false
-        for _, fam in ipairs({ "GLASS", "FANTASY", "CELESTIAL" }) do
+        for _, fam in ipairs({ "GLASS", "FANTASY", "CELESTIAL", "LEGACY" }) do   -- (15.6: the themes before the Signature ones are under Legacy)
             pk.family = fam; pk.Draw()
             for _, k in ipairs(pk.list) do if k == "CLASS" or k == "GCLASS" or k == "CCLASS" then classTile = true end end
         end
         if not classTile then error("the class-colour themes are tiles") end
         for _, key in ipairs({ "CONTRAST", "FCONTRAST", "C_CONTRAST" }) do
             local found
-            for _, fam in ipairs({ "GLASS", "FANTASY", "CELESTIAL" }) do
+            for _, fam in ipairs({ "GLASS", "FANTASY", "CELESTIAL", "LEGACY" }) do   -- (15.6: the themes before the Signature ones are under Legacy)
                 pk.family = fam; pk.Draw()
                 for _, k in ipairs(pk.list) do if k == key then found = true end end
             end
@@ -37679,6 +37685,8 @@ do
                              "UnitHealth", "UnitHealthMax", "UnitIsFriend", "UnitIsOtherPlayersPet", "UnitPlayerControlled" }) do keep[k] = env[k] end
         local realPlates = rawget(env.C_NamePlate, "GetNamePlateForUnit")
         local keepDb = { ns.db.plateDesign, ns.db.healthNumbers, ns.db.plateHealth, ns.db.powerText }
+        local keepScale = ns.fontScale
+        ns.fontScale = 1                                        -- (15.7: the plates as they come, at any text size an earlier test left)
         local errs = #ns.errors
         local ok, err = pcall(function()
             for _, style in ipairs({ "Modern", "Block", "Classic" }) do
@@ -37710,6 +37718,7 @@ do
         for k, v in pairs(keep) do env[k] = v end
         rawset(env.C_NamePlate, "GetNamePlateForUnit", realPlates)
         ns.db.plateDesign, ns.db.healthNumbers, ns.db.plateHealth, ns.db.powerText = keepDb[1], keepDb[2], keepDb[3], keepDb[4]
+        ns.fontScale = keepScale
         if not ok then error(err, 0) end
         if #ns.errors ~= errs then error(label .. ": " .. tostring(ns.errors[#ns.errors]), 0) end
     end
@@ -38721,6 +38730,7 @@ try("14.5: where your gold went: the ledger's kinds, days kept, totals, sales sp
     local ok, err = pcall(function()
         T.Reset(10000)
         for k in pairs(T.seen) do T.seen[k] = -100 end
+        for k in pairs(T.open) do T.open[k] = nil end                  -- (15.7: no window an earlier event left open, the flight map's included)
         T.open.merchant = true
         T.seen.repair = now
         money = 9000; T.Changed()
@@ -38729,7 +38739,11 @@ try("14.5: where your gold went: the ledger's kinds, days kept, totals, sales sp
         money = 9500; T.Changed()
         local d = ns.LedgerDays(false)
         local today = d and d[ns.Today()]
-        if not today or not today.Repairs or today.Repairs.s ~= 1000 or not today.Quests or today.Quests.e ~= 500 then error("the repair and the quest were not noted") end
+        if not today or not today.Repairs or today.Repairs.s ~= 1000 or not today.Quests or today.Quests.e ~= 500 then
+            local ks = {}
+            for k, v in pairs(today or {}) do ks[#ks + 1] = tostring(k) .. "=" .. tostring(type(v) == "table" and (tostring(v.s) .. "/" .. tostring(v.e)) or v) end
+            error("the repair and the quest were not noted: on " .. tostring(ns.db.goldLedger) .. ", today " .. tostring(ns.Today()) .. ": " .. table.concat(ks, " "))
+        end
         local db = ns.db.goldLedger
         ns.db.goldLedger = false
         money = 9400; T.Changed()

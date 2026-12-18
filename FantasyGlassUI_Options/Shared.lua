@@ -11,7 +11,8 @@ local O = { pages = {}, tabButtons = {} }
 -- Lazy embedded settings pages. Failed builders are not retried automatically (WoW frames cannot be destroyed).
 function O.InstallHostFactory(defs, create)
     local builders, order, states = {}, {}, {}
-    for _, d in ipairs(defs) do builders[d[1]] = d[2]; order[#order + 1] = d[1] end
+    -- (15.7) a window made anew starts with none of its pages: an old page belongs to the old window
+    for _, d in ipairs(defs) do builders[d[1]] = d[2]; order[#order + 1] = d[1]; O.pages[d[1]] = nil end
     function O.EnsureHost(id)
         if O.pages[id] then return O.pages[id] end
         if not builders[id] or states[id] then return nil end

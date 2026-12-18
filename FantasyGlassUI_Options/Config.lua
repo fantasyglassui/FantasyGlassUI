@@ -1347,7 +1347,9 @@ function O.BuildHome(page)
     ns:Paint(classTitle, "SetTextColor", "faint")
     page.classTitle = classTitle
     local function AttachHelp()
-        if T then return end
+        -- (15.7) attached once, and again if the Tools page was built anew since (its box would be left on the old page)
+        if T and T == ns.toolsPage and not (T.askFrame and T.askFrame:GetParent() ~= askCard) then return end
+        T = nil
         local host = O.EnsureHost("tools")
         T = host and ns.toolsPage
         if not T then return end
