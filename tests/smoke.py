@@ -11002,6 +11002,7 @@ try("14.0: Starcut takes its colors from the theme: every theme's rim reads, and
 end)
 try("14.0: a Starcut rim repaints with the theme, your own accent and the color-blind setting", function()
     local keep = { ns.db.theme, ns.db.accent, ns.db.customAccent, ns.db.colorblind, ns.db.colorVision }
+    ns.db.colorblind, ns.db.colorVision = false, nil; ns:Retheme()   -- (15.7: the colors as they come first; the color-blind part comes below)
     local got
     local tex = { SetVertexColor = function(_, r, g, b, a) got = { r, g, b, a } end }
     ns:Paint(tex, "SetVertexColor", "@scRim", 0.5)
@@ -11021,7 +11022,7 @@ try("14.0: a Starcut rim repaints with the theme, your own accent and the color-
     ns.db.theme = other; ns.db.accent = ns.themes[other].accent; ns:Retheme()
     if math.abs(got[1] - first[1]) + math.abs(got[2] - first[2]) + math.abs(got[3] - first[3]) < 0.05 then error("the rim kept the old theme's color") end
     local r, g, b = ns.StarcutRimColor(other)
-    if math.abs(got[1] - r) + math.abs(got[2] - g) + math.abs(got[3] - b) > 0.02 then error("the live rim is not the theme's own") end
+    if math.abs(got[1] - r) + math.abs(got[2] - g) + math.abs(got[3] - b) > 0.02 then error(string.format("the live rim is not the theme's own: %s live %.3f %.3f %.3f, own %.3f %.3f %.3f, design %s", other, got[1], got[2], got[3], r, g, b, tostring(ns.StarcutDesignNow and ns.StarcutDesignNow()))) end
     -- your own accent
     ns.db.accent = "CUSTOM"; ns.db.customAccent = { 1, 0, 0 }; ns:Retheme()
     local red = { got[1], got[2], got[3] }
@@ -12837,7 +12838,7 @@ try("14.0: Starcut strength, detail and rim width: the rim follows, lite drops g
     rawset(sc.glow, "SetShown", function(_, v) lit = v end)
     rawset(sc.glow, "IsShown", function() return lit == true end)      -- (15.6: shown or hidden only when that changes)
     ns:ApplyStarcut()
-    check(lit == true, "medium detail lost the glow")
+    check(lit == true, "medium detail lost the glow (quality " .. tostring(ns.StarcutQuality()) .. ", glow " .. tostring(rawget(sc, "glow") ~= nil) .. ", lit " .. tostring(lit) .. ")")
     ns.db.starcutQuality = "LOW"; ns:ApplyStarcut()
     check(lit == false, "lite still glows")
     ns.db.starcutQuality = "HIGH"; ns.db.starcutRim = 3; ns:ApplyStarcut()
