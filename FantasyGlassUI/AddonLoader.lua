@@ -51,3 +51,38 @@ function ns:ReforgedRecorderWanted(...)
     end
     return false
 end
+
+-- (15.7) Planner and Gold left the core download in 15.6. A player who had the add-on before and now has
+-- either folder missing (not switched off: missing) is told once per account where to get it back.
+-- A fresh install says nothing: the CurseForge page lists the packs. Hidden or failed answers say nothing.
+ns.MOVED_PACKS = {
+    { "FantasyGlassUI_Planner", "The quest route planner is now a separate download: search \"Fantasy Glass UI Planner\" in the CurseForge app to get it back. Your routes and settings are kept." },
+    { "FantasyGlassUI_Gold", "Gold ideas and auction house hints are now a separate download: search \"Fantasy Glass UI Gold\" in the CurseForge app to get them back. Your settings are kept." },
+}
+function ns:AddonMissing(addon)
+    local api = C_AddOns
+    if not api then return false end
+    if type(api.DoesAddOnExist) == "function" then
+        local ok, exists = pcall(api.DoesAddOnExist, addon)
+        if ok and not self:IsSecret(exists) and type(exists) == "boolean" then return exists == false end
+    end
+    if type(api.GetAddOnInfo) == "function" then
+        local ok, _, _, _, _, reason = pcall(api.GetAddOnInfo, addon)
+        return ok and not self:IsSecret(reason) and reason == "MISSING"
+    end
+    return false
+end
+-- `root` is the account's saved table, `fresh` true on a first install. Returns how many notes were printed.
+function ns:PackMovedNote(root, fresh)
+    if type(root) ~= "table" or fresh or root.seenVersion == nil then return 0 end
+    root.packMovedNote = type(root.packMovedNote) == "table" and root.packMovedNote or {}
+    local n = 0
+    for _, p in ipairs(ns.MOVED_PACKS) do
+        if not root.packMovedNote[p[1]] and self:AddonMissing(p[1]) then
+            root.packMovedNote[p[1]] = true
+            self:Print(p[2])
+            n = n + 1
+        end
+    end
+    return n
+end

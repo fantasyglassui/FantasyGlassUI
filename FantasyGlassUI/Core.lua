@@ -3674,6 +3674,7 @@ f:SetScript("OnEvent", function(_, event, name)
         end
         ns:BagSectionsNote()                                -- (once, if this profile's bag sections were just switched on)
         if ns.RetiredThemeNote then ns:RetiredThemeNote() end   -- (14.0) once per account, if your theme was retired for its twin
+        if ns.PackMovedNote then pcall(ns.PackMovedNote, ns, FantasyGlassUIDB, ns.freshInstall) end   -- (15.7) Planner or Gold missing since the 15.6 split: where to get it
         if ns.BaganatorTip then ns:BaganatorTip() end       -- (BagWindow.lua: once per account, where to find the bag slots)
         -- swing timers switched off again: give Blizzard's own swing bars back
         if not ns.db.swingTimer and ns.db.swingCVarWasOn then
