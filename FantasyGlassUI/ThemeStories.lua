@@ -20,6 +20,22 @@ ns.THEME_WORDS = {
     LAVENDER = "soft lilac", COPPER = "copper and rust", BLOSSOM = "pink petals",
     LIME = "lime green", INDIGO = "deep blue-violet", STEELBLUE = "cool steel", MOCHA = "coffee brown",
     FCONTRAST = "black and white, the clearest", GCLASS = "your class color", CCLASS = "your class color",
+    -- (15.7) the Signature collection
+    SIG_OBSIDIAN = "charcoal glass, silver light",
+    SIG_GLACIER = "icy blue glass, crystal light",
+    SIG_SAPPHIRE = "deep blue glass, jewel edges",
+    SIG_ROSE_QUARTZ = "rose glass, pale light",
+    SIG_PLATINUM = "cool metal glass, polished light",
+    SIG_ROYAL_SOVEREIGN = "purple enamel and gold filigree",
+    SIG_DRAGONFIRE = "ember metal, scale engravings",
+    SIG_EMERALD_GROVE = "forest green, carved leaves",
+    SIG_IRONFORGE = "brushed iron, bronze rivets",
+    SIG_ANCIENT_RELIC = "weathered stone, engraved patterns",
+    SIG_ASTRAL = "deep blue star chart",
+    SIG_ECLIPSE = "dark sky, solar corona",
+    SIG_NEBULA = "violet sky, spiral nebula",
+    SIG_AURORA = "teal sky, ribbons of light",
+    SIG_STARLIGHT = "midnight blue, bright stars",
 }
 
 -- one line each: the place, the moment or the thing the theme comes from
@@ -217,6 +233,22 @@ ns.THEME_STORY = {
     C_DAYBREAK = "Sunrise in rose and gold over the hills of Mulgore.",
     C_DAYMOON = "The moon still up in a pale blue morning sky.",
     CCLASS = "Your own class color, in the night sky.",
+    -- (15.7) the Signature collection (its own description in SignatureThemes.lua)
+    SIG_OBSIDIAN = "Charcoal glass and restrained silver highlights.",
+    SIG_GLACIER = "Icy blue glass with crystal reflections.",
+    SIG_SAPPHIRE = "Deep blue glass with jewel-like edges.",
+    SIG_ROSE_QUARTZ = "Rose glass with soft pale reflections.",
+    SIG_PLATINUM = "Cool metallic glass with crisp polished highlights.",
+    SIG_ROYAL_SOVEREIGN = "Purple enamel, crowned brass and gold filigree.",
+    SIG_DRAGONFIRE = "Ember metal with scale engravings.",
+    SIG_EMERALD_GROVE = "Forest-green panels with leaf-carved ornament.",
+    SIG_IRONFORGE = "Brushed iron, bronze edges and rivets.",
+    SIG_ANCIENT_RELIC = "Weathered stone and engraved geometric details.",
+    SIG_ASTRAL = "A deep-blue astrolabe and star chart.",
+    SIG_ECLIPSE = "A dark sky edged with a solar corona.",
+    SIG_NEBULA = "Violet skies with a spiral nebula.",
+    SIG_AURORA = "Teal skies with flowing ribbons of light.",
+    SIG_STARLIGHT = "Midnight blue with bright stellar points.",
 }
 
 -- A built-in theme's words and its story line, in your language: words (or nil), story (or nil). The words

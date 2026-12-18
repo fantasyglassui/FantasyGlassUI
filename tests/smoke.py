@@ -39326,16 +39326,27 @@ try("14.5: words on a colored fill read at 4.5:1 on every theme (idea 22)", func
             if C({ r, g, b }, { v, v, v }) < 4.5 then bad[#bad + 1] = "gray " .. v end
         end
         if ns.TextOnFill(setmetatable({ __secret = true }, secretmt), 0, 0) ~= nil then bad[#bad + 1] = "a hidden fill gives nothing" end
-        -- the cast bar asks it, with the color its bar has now
+        -- (15.6) the cast bar's words read on its filled and its empty part alike: white with a black outline and
+        -- shadow (CastBar.lua), whatever the bar's color, so they no longer follow ns.TextOnFill
         local bar = ns.castBarFrame
         if type(bar) == "table" and ns.CastFitText then
-            local real, seen = ns.TextOnFill, nil
-            ns.TextOnFill = function(r, g, b, fs) seen = { r, g, b }; return real(r, g, b, fs) end
-            rawset(bar, "GetStatusBarColor", function() return 0.9, 0.85, 0.6 end)
+            local colors, outlined, kept = {}, true, {}
+            local function watch(fs)
+                if type(fs) ~= "table" then return end
+                kept[fs] = { rawget(fs, "SetTextColor"), rawget(fs, "GetFont"), rawget(fs, "SetFont") }
+                rawset(fs, "SetTextColor", function(_, r, g, b) colors[#colors + 1] = { r, g, b } end)
+                rawset(fs, "GetFont", function() return "Fonts\\FRIZQT__.TTF", 12, "" end)
+                rawset(fs, "SetFont", function(_, _, _, flags) if not tostring(flags):find("OUTLINE", 1, true) then outlined = false end end)
+            end
+            for _, fs in ipairs(ns.castBarWords or {}) do watch(fs) end
             local okF, e = pcall(ns.CastFitText)
-            rawset(bar, "GetStatusBarColor", nil)
-            ns.TextOnFill = real
-            if not okF then bad[#bad + 1] = "cast bar: " .. tostring(e) elseif not seen or seen[1] ~= 0.9 then bad[#bad + 1] = "the cast bar's words do not follow ns.TextOnFill" end
+            for fs, k in pairs(kept) do rawset(fs, "SetTextColor", k[1]); rawset(fs, "GetFont", k[2]); rawset(fs, "SetFont", k[3]) end
+            if not okF then bad[#bad + 1] = "cast bar: " .. tostring(e)
+            elseif #colors == 0 then bad[#bad + 1] = "the cast bar's words were not colored"
+            else
+                for _, c in ipairs(colors) do if c[1] ~= 1 or c[2] ~= 1 or c[3] ~= 1 then bad[#bad + 1] = "the cast bar's words are not white" end end
+                if not outlined then bad[#bad + 1] = "the cast bar's words lost their outline" end
+            end
         end
     end)
     ns.db.theme, ns.db.accent = keepTheme, keepAccent

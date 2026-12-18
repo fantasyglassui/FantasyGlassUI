@@ -172,6 +172,7 @@ ns:NewModule("playerCast", function()
         end
     end
     ns.CastFitText = FitText
+    ns.castBarWords = { name, timer }                       -- (15.7: for the tests)
     FitText()
     if ns.OnTheme then ns:OnTheme(function() ns:After(0, FitText) end) end
 
