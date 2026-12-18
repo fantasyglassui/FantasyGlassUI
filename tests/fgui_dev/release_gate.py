@@ -81,6 +81,7 @@ def main():
     run(sys.executable, 'tests/fgui_dev/command_docs.py', '--check', timeout=120)
     run(sys.executable, 'tests/fgui_dev/hidden_scan.py', timeout=120)    # (14.5) maths on a hidden game value
     run(sys.executable, 'tests/fgui_dev/game_writes_scan.py', timeout=120)    # (14.5) writes to the game's tables, hooks
+    run(sys.executable, 'tests/fgui_dev/whatsnew_history.py', timeout=120)    # (15.7) no What's new entry is ever lost
     if args.full:
         run(sys.executable, '-m', 'pytest', 'tests', '-v', timeout=3600)
     print('PASS ' + ('full automated release gate (live acceptance is separate)' if args.full else 'portable release subset only; not release certification'))

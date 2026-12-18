@@ -93,6 +93,10 @@ def main(argv=None, root=ROOT):
         print('a place did not take the new version: ' + ', '.join(n for n, x in after.items() if x != v))
         return 1
     print(f'{v} written in all {len(after)} places')
+    hist = root / 'tests' / 'fgui_dev' / 'whatsnew_versions.txt'     # (15.7) a release must keep a What's new entry
+    if '-' not in v and hist.exists() and v not in hist.read_text().split():
+        hist.write_text(hist.read_text().rstrip('\n') + '\n' + v + '\n')
+        print(f"{v} added to {hist.name}: write its What's new entry in Core.lua")
     return 0
 
 
