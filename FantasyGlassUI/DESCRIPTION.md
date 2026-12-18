@@ -2,7 +2,7 @@
 
 **Your whole interface, cut like a gem.**
 
-One add-on restyles everything you look at in WoW Forever: unit frames, action bars, raid frames, nameplates, bags, quests, the minimap, chat, chat bubbles, tooltips and every one of the game's own windows. Pick a look from 186 themes, answer a two-minute setup, and play. Every part has its own switch, so you keep only what you want.
+One add-on restyles everything you look at in WoW Forever: unit frames, action bars, raid frames, nameplates, bags, quests, the minimap, chat, chat bubbles, tooltips and every one of the game's own windows. Pick a look from 201 themes, answer a two-minute setup, and play. Every part has its own switch, so you keep only what you want.
 
 **[Website](https://fantasyglassui.com)**: try every theme, make your own, and search every switch and command · **[Discord](https://discord.gg/qeSMwQWyPR)**: help, screenshots and theme codes · **[Wiki](https://github.com/fantasyglassui/FantasyGlassUI/wiki)**: the full guide · **[Roadmap](https://fantasyglassui.com/roadmap/)**: what's coming next
 
@@ -37,7 +37,7 @@ The core is the interface itself. Add only the extras you want: each is its own 
 
 ## The look
 
-- **Three families, 186 themes.** **Glass** is clear panes with a frosted edge. **Fantasy** is solid panels with grain, metal rims and ornate corners. **Celestial** is the night sky. Each family has a theme in your class colour, and eleven light themes for daytime play.
+- **Three families, 201 themes.** **Glass** is clear panes with a frosted edge. **Fantasy** is solid panels with grain, metal rims and ornate corners. **Celestial** is the night sky. Each family has a theme in your class colour, and eleven light themes for daytime play.
 - **A second accent colour**, brightness and night mode per theme, colour-blind-safe accents, and lettering styles to match.
 - **A diamond or round minimap**, panels that snap together, and your lettering on the combat text too.
 - **Themed chat bubbles** in each family's shape, with the speaker's class mark and the channel's colour.

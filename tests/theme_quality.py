@@ -23,6 +23,32 @@ def themes():
             return tuple(map(float, m.groups())) if m else None
         ac = re.search(r'accent = "(\w+)"', body)
         out.append(dict(key=key, name=name, acc=accents().get(ac.group(1)) if ac else None, bg=col('bg'), border=col('border'), text=col('text'), dim=col('dim')))
+    return out + signature_themes()
+
+def signature_themes():
+    """(15.7) The Signature collection (FantasyGlassUI/SignatureThemes.lua), its colors worked out as that file does,
+    named "<Family>: Signature <Name>" so they stay apart from the older themes of the same name."""
+    path = os.path.join(ROOT, 'FantasyGlassUI', 'SignatureThemes.lua')
+    if not os.path.exists(path): return []
+    sig = open(path, encoding='utf-8').read()
+    specs = re.findall(r'\{"(\w+)", "([^"]+)", "(\w+)", "(\w+)", "(\w{6})", "(\w{6})", "(\w{6})"', sig)
+    fin = {k: h for k, _, h in re.findall(r'(\w+)=\{"(\w+)", "(\w{6})"', sig)}
+    rgb = lambda h: tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    mix = lambda a, b, t: tuple(a[i] * (1 - t) + b[i] * t for i in range(3))
+    def lin(v): return v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4
+    def L(c): return .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2])
+    def readable(c, plate, bg):
+        g = max(L(plate), L(bg))
+        if (L(c) + .05) / (g + .05) >= 4.5: return c
+        for i in range(1, 11):
+            v = mix(c, (1, 1, 1), i * .1)
+            if (L(v) + .05) / (g + .05) >= 4.5: return v
+        return (1, 1, 1)
+    out, acc = [], accents()
+    for key, name, fam, ac, bg, bd, pl in specs:
+        bg, bd, pl, hl = rgb(bg), rgb(bd), rgb(pl), rgb(fin[key])
+        out.append(dict(key='SIG_' + key, name=f'{fam.title()}: Signature {name}', acc=acc.get(ac), bg=bg, border=bd,
+                        text=readable(mix((.98, .98, .98), hl, .36), pl, bg), dim=readable(mix((.80, .81, .83), hl, .18), pl, bg)))
     return out
 
 def lum(c):
