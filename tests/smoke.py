@@ -7070,7 +7070,9 @@ try("10.1: the Tools tab and the guide", function()
     -- the tab
     local T = ns.toolsPage
     if not T then error("the Tools tab did not build") end
-    if #T.windowButtons < #ns.toolsRegistry.list() then error("initial capacity for every registered tool") end
+    -- (15.6) a page of 24 buttons, and "More tools" pages through the rest
+    if #T.windowButtons ~= 24 then error("24 tool buttons a page, got " .. #T.windowButtons) end
+    if #ns.toolsRegistry.list() < 1 then error("no tools registered") end
     for _, def in ipairs(ns.toolWindows) do
         if def[2] ~= "alts" and not ns.toolCommands[def[2]] then error("the Tools tab has a button for /fgui " .. def[2] .. ", which does not exist") end
     end
@@ -7823,7 +7825,8 @@ try("10.5: tabs list their sections", function()
     local combat = O.pages.combat.sheet
     local order = {}
     for _, h in ipairs(rawget(combat, "allHeads")) do order[#order + 1] = h.text end
-    if table.concat(order, ",") ~= "AFK screen,Custom alerts,Spoken alerts,Buff alerts,Cooldown tracker,Click casting" then error("the Combat page's order: " .. table.concat(order, ",")) end
+    -- (15.6) the cooldown tracker's row is gone: its spells are now the tracked abilities of the pulse and timeline
+    if table.concat(order, ",") ~= "AFK screen,Custom alerts,Spoken alerts,Buff alerts,Tracked abilities,Click casting" then error("the Combat page's order: " .. table.concat(order, ",")) end
     -- class colors and the frame style are slices of the Look page
     local look = O.pages.look.sheet
     if not (look.classColors and look.classColors.Refresh) then error("the class color editor should be on the Look page") end
@@ -10343,7 +10346,7 @@ try("14.0: the theme picker searches every family by name and by the words in br
     if pk.noneShown ~= false then error("the no-hits line stays after the search is cleared") end
     -- "More like this" leaves a search for the theme's family
     pk.Search("gold"); pk.Visit("SMOKE")
-    if pk.query ~= "" or pk.family ~= "GLASS" or pk.picked ~= "SMOKE" then error("Visit leaves the search") end
+    if pk.query ~= "" or pk.family ~= "LEGACY" or pk.picked ~= "SMOKE" then error("Visit leaves the search, into the theme's group (15.6: Legacy for SMOKE)") end
     pk.Pick(ns.db.theme or "SMOKE")
 end)
 try("14.0: favorite themes: starred from the preview or a tile, listed under Favorites", function()
@@ -10353,7 +10356,7 @@ try("14.0: favorite themes: starred from the preview or a tile, listed under Fav
     if type(ns.defaults.favoriteThemes) ~= "table" then error("favoriteThemes has no default") end
     local keep = ns.db.favoriteThemes
     ns.db.favoriteThemes = {}
-    pk.family = "GLASS"; pk.Draw()
+    pk.family = "LEGACY"; pk.Draw()                                -- (15.6: SMOKE and FROSTED are Legacy themes)
     if pk.familyShown.FAVORITE ~= false then error("Favorites shows with nothing in it") end
     pk.Pick("SMOKE")
     if pk.Favorite() ~= true or not ns:IsFavoriteTheme("SMOKE") or pk.starOn ~= true then error("the star marks the picked theme") end
@@ -10374,7 +10377,7 @@ try("14.0: favorite themes: starred from the preview or a tile, listed under Fav
     pk.Pick("FROSTED")
     if pk.starOn ~= false then error("the star is off for a theme that is no favorite") end
     pk.Favorite("SMOKE"); pk.Favorite("C_POLARIS")
-    if #ns.db.favoriteThemes ~= 0 or pk.family ~= "GLASS" then error("with the last one gone, the picker is back on a family") end
+    if #ns.db.favoriteThemes ~= 0 or pk.family == "FAVORITE" then error("with the last one gone, the picker is back on a family") end
     ns.db.favoriteThemes = keep
     pk.Pick(ns.db.theme or "SMOKE"); pk.Draw()
 end)
@@ -10478,7 +10481,7 @@ try("14.0: the theme picker groups by the color of the accent", function()
     ns:ToggleConfig("look")
     local pk = ns.lookPage and ns.lookPage.themePicker
     if not (pk and pk.ByColor) then error("the picker has no color grouping") end
-    pk.family = "FANTASY"; pk.Draw()
+    pk.family = "LEGACY"; pk.Draw()                                -- (15.6: the 190 themes before the Signature designs)
     local plain = {}
     for i, k in ipairs(pk.list) do plain[i] = k end
     pk.ByColor(true)
@@ -10492,7 +10495,7 @@ try("14.0: the theme picker groups by the color of the accent", function()
         if place[h] > last then groups = groups + 1 end
         last = place[h]
     end
-    if groups < 7 or pk.headCount ~= groups then error("Fantasy has at least 7 hue groups, each with a heading: " .. groups .. " and " .. tostring(pk.headCount)) end
+    if groups < 7 or pk.headCount ~= groups then error("Legacy has at least 7 hue groups, each with a heading: " .. groups .. " and " .. tostring(pk.headCount)) end
     -- each group starts a row of its own, under its heading
     for i = 2, #pk.list do
         if pk.hues[i] ~= pk.hues[i - 1] and (pk.tiles[i].px ~= 0 or pk.tiles[i].py >= pk.tiles[i - 1].py) then error("a group must start a new row at " .. pk.list[i]) end
@@ -10593,7 +10596,7 @@ try("14.0: the theme picker previews on hover, says a theme's own few words, and
     local near = ns:ThemeLike("C_POLARIS")
     if not near or near == "C_POLARIS" or not ns.themes[near] then error("More like this: " .. tostring(near)) end
     pk.Pick("C_POLARIS"); pk.Visit(ns:ThemeLike(pk.picked))
-    if pk.picked ~= near or pk.family ~= (ns.themes[near].style == "CELESTIAL" and "CELESTIAL" or ns.themes[near].style == "GLASS" and "GLASS" or "FANTASY") then error("More like this did not open " .. near) end
+    if pk.picked ~= near or pk.family ~= ns.SignaturePickerGroup(ns.themes[near]) then error("More like this did not open " .. near) end
     local before = pk.picked
     pk.Shuffle()
     if pk.picked == before or not ns.themes[pk.picked] then error("Surprise me stayed put") end
@@ -13541,8 +13544,8 @@ try("14.0: themes that came with this version are marked new in the picker", fun
         n = n + 1
         if not ns.themes[key] then error("a new theme that is not a theme: " .. key) end
     end
-    if n < 10 then error("14.0 came with more new themes than " .. n) end
-    if not ns:IsNewTheme("TANARIS") or ns:IsNewTheme("SMOKE") or ns:IsNewTheme("NOPE") or ns:IsNewTheme(nil) then error("Tanaris is new, Smoke is not") end
+    if n ~= 15 then error("15.6 came with the 15 Signature designs, not " .. n) end
+    if not ns:IsNewTheme("SIG_DRAGONFIRE") or ns:IsNewTheme("TANARIS") or ns:IsNewTheme("SMOKE") or ns:IsNewTheme("NOPE") or ns:IsNewTheme(nil) then error("Dragonfire is new, Tanaris and Smoke are not") end
     ns:ToggleConfig("look")
     local pk = ns.lookPage and ns.lookPage.themePicker
     if not pk then error("the Look page") end
@@ -15157,8 +15160,9 @@ try("14.0: window chrome by family: radius per theme, soft sky corners, spacing 
         -- 150: one radius per theme, a file and a margin for each; Fantasy square; controls never past 8
         for key, t in pairs(ns.themes) do
             local r = ns.ThemeRadius(key)
-            if t.style == "FANTASY" and r ~= 0 then error("a Fantasy theme is square: " .. key) end
-            if t.style ~= "FANTASY" then
+            local style = t.style or "FANTASY"                     -- (a Fantasy theme leaves its style out)
+            if style == "FANTASY" and r ~= 0 then error("a Fantasy theme is square: " .. key) end
+            if style ~= "FANTASY" then
                 local found = false
                 for _, v in ipairs(ns.CHROME_RADII) do if v == r then found = true end end
                 if not found then error("a radius with no art: " .. key .. " " .. tostring(r)) end

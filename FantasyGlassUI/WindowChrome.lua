@@ -41,7 +41,7 @@ ns.CHROME_RADII = { 4, 8, 10, 12 }
 function ns.ThemeRadius(key, style)
     key = key or ThemeKey()
     local t = ns.themes and ns.themes[key]
-    style = style or (t and t.style) or ns.style
+    style = style or (t and (t.style or "FANTASY")) or ns.style       -- (15.7: a theme with no style is Fantasy, not the one in use)
     if t and tonumber(t.radius) then return tonumber(t.radius) end
     if style == "FANTASY" then return 0 end
     local mood = ns.ThemeFeel and ns.ThemeFeel(key)

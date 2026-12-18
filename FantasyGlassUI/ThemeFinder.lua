@@ -201,7 +201,9 @@ function ns.ThemeQuizScore(key, a, maxL)
     elseif a.detail == "plain" then
         s = s + ((fam == "GLASS") and 2 or (fam == "CELESTIAL") and 0.5 or 0)
     end
-    if a.family and a.family == fam then s = s + 3 end
+    -- (15.7) the family asked for comes first: more than every other answer together (at most 9), so a warm, bold
+    -- answer can no longer bring a Fantasy design when Glass was asked for (15.6 ranks only the 15 Signature designs)
+    if a.family and a.family == fam then s = s + 10 end
     return s
 end
 -- The best `n` (3) themes for the answers, best first; ties in the usual order.

@@ -3886,13 +3886,14 @@ function ns:ThemeCommand(text)
             return key
         end
         ns:UseTheme(key)
+        if ns.NoteThemeSource then ns:NoteThemeSource("own", "week") end    -- (15.7: "why" says it is the theme of the week)
     elseif ns.RetiredByName(text) then                               -- (14.0) a retired theme's name: its twin, and why
         local old
         key, old = ns.RetiredByName(text)
         ns:Print("%s was retired in 14.0; %s is its near twin.", ns:Tr(ns.RETIRED_THEME_NAMES[old]), ns:ThemeName(key, "plain"))
         if key == (ns.db.theme or "SMOKE") then return key end
         ns:UseTheme(key)
-        if ns.NoteThemeSource then ns:NoteThemeSource("own", "week") end
+        if ns.NoteThemeSource then ns:NoteThemeSource("own") end           -- (15.7: your choice by name, not the week's)
     else
         local few
         key, few = ns:ThemeByName(text)
