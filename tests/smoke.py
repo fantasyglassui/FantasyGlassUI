@@ -837,6 +837,10 @@ if secretMode then
         and env.FantasyGlassUIDB.profiles.Default == ns.db and env.FantasyGlassUIDB.chars["Someone - Realm"] == "Default" and not ns.settingsReset
     if not okMig then out[#out+1] = "settings in the current format were not read as they are" end
 end
+-- (15.7) 15.6 starts these features switched off (ns.defaults). The tests below test what they do, so this player
+-- has them on, as a player who turned them on would; the tests of how the add-on comes read ns.defaults instead.
+FEATURES_156_OFF = { "loginBriefing", "weeklyRecap", "lifetimeStats", "milestones", "gearCheck", "runLog", "runSummary15", "farming", "goldAuctionPanel", "goldLedger", "bossNotes", "bossGuide", "auctionHelper", "minimapPlanner", "minimapGold", "raidTools", "wipeReview", "fightLog", "questGuide", "followLeaderRoute", "tradeLog", "auctionMemory", "auctionScan", "sellHints", "otherAddonPrices", "goldPriceChart", "goldScanRemind", "goldBuybackWarn", "goldLogoutLine", "goldActivity", "profCooldowns", "goalsPanel", "reagentWatch" }
+for _, k in ipairs(FEATURES_156_OFF) do ns.db[k] = true end
 for _, m in ipairs(ns.modules) do
     ns.startingModule = m.key                    -- (as the add-on itself does: panels made now belong to this feature)
     local ok, err = pcall(m.fn)
@@ -1151,8 +1155,6 @@ try("Chat bubbles", function()
     if not rawget(holder, "suiName") then error("the bubble has no name label") end
 end)
 try("Combat trackers", function()
-    ns.db.cooldownSpells = { "Fireball", "Unknown Spell", "Frost Nova" }
-    if ns:RebuildCooldowns() ~= 2 then error("expected 2 known cooldown spells") end
     ns.db.alertBuffs = { "Clearcasting" }; if ns.RefreshAlerts then ns.RefreshAlerts() end
     ns.db.fontScale = 120; ns:Retheme(); if math.abs(ns.fontScale - 1.2) > 0.001 then error("text scale") end
     ns.db.fontScale = 100; ns:Retheme()
@@ -1841,8 +1843,8 @@ try("Theme palette", function()
     local function lum(c) return c[1] * 0.30 + c[2] * 0.59 + c[3] * 0.11 end
     local builtIn = 0                                       -- (14.0: themes of your own share the list; the editor's Duplicate makes them)
     for _, key in ipairs(ns.themeOrder) do if not (ns.themes[key] and ns.themes[key].custom) then builtIn = builtIn + 1 end end
-    -- (15.0, idea 120) four season-of-the-year themes added: 186 + 4
-    if builtIn ~= 190 then error("expected 190 built-in themes, found " .. builtIn) end
+    -- (15.0, idea 120) four season-of-the-year themes added: 186 + 4; (15.6) and the 15 Signature designs
+    if builtIn ~= 205 then error("expected 205 built-in themes, found " .. builtIn) end
     local seen = {}
     for _, key in ipairs(ns.themeOrder) do
         if seen[key] then error("theme listed twice: " .. key) end
@@ -1905,7 +1907,8 @@ try("Setup offers every theme", function()
         if not th.custom then if th.style == "GLASS" then glass = glass + 1 elseif th.style == "CELESTIAL" then celestial = celestial + 1 else fantasy = fantasy + 1 end end
     end
     -- (15.0, idea 120) the season themes: First Snow and Leaf Fall glass, Budding Grove fantasy, Short Night celestial
-    if glass ~= 65 or fantasy ~= 74 or celestial ~= 51 then error("expected 65 + 74 + 51 themes, found " .. glass .. " + " .. fantasy .. " + " .. celestial) end
+    -- (15.6) and five Signature designs in each family
+    if glass ~= 70 or fantasy ~= 79 or celestial ~= 56 then error("expected 70 + 79 + 56 themes, found " .. glass .. " + " .. fantasy .. " + " .. celestial) end
     -- (a family no longer has to fit four rows: the setup's grid scrolls, which is tested further down)
     ns.db.theme, ns.db.accent = "SMOKE", "AZURE"; ns:Retheme()
     ns:ShowSetup()
@@ -2341,9 +2344,9 @@ try("Look tab sections", function()
     if not page or not page.themePicker then error("the Look tab did not build its theme picker") end
     local pk = page.themePicker
     local function listOf(fam) pk.family = fam; pk.Draw(); local out = {}; for i, k in ipairs(pk.list) do out[i] = k end return out end
-    local glass, fantasy, skyG = listOf("GLASS"), listOf("FANTASY"), listOf("CELESTIAL")
-    -- (15.0, idea 120) two glass, one fantasy and one celestial season theme more
-    if #glass ~= 65 or #fantasy ~= 74 or #skyG ~= 51 then error("expected 65 glass, 74 fantasy and 51 celestial tiles, got " .. #glass .. ", " .. #fantasy .. " and " .. #skyG) end
+    local glass, fantasy, skyG, legacy = listOf("GLASS"), listOf("FANTASY"), listOf("CELESTIAL"), listOf("LEGACY")
+    -- (15.6) each family's tab holds its five Signature designs; the 190 themes before them are under Legacy
+    if #glass ~= 5 or #fantasy ~= 5 or #skyG ~= 5 or #legacy ~= 190 then error("expected 5 glass, 5 fantasy, 5 celestial and 190 legacy tiles, got " .. #glass .. ", " .. #fantasy .. ", " .. #skyG .. " and " .. #legacy) end
     for _, k in ipairs(glass) do if ns.themes[k].style ~= "GLASS" then error("a fantasy theme is under Glass: " .. k) end end
     for _, k in ipairs(fantasy) do if ns.themes[k].style == "GLASS" or ns.themes[k].style == "CELESTIAL" or ns.themes[k].custom then error("wrong theme under Fantasy: " .. k) end end
     for _, k in ipairs(skyG) do if ns.themes[k].style ~= "CELESTIAL" then error("wrong theme under Celestial: " .. k) end end
@@ -3506,88 +3509,47 @@ try("Resource percentage on nameplates", function()
     ns:ForgetPowerCall()
     env.UnitPower, env.UnitPowerMax, env.UnitPowerPercent, env.CurveConstants, env.UnitHealth, env.UnitHealthMax = realP, realMax, realPct, realCurves, realHP, realHPMax
 end)
-try("Cooldown tracker states", function()
-    if not ns.cooldownTest then error("the cooldown tracker did not start") end
+try("Cooldown pulse watch (15.6: the tracker's row of icons is gone)", function()
+    if ns.RebuildCooldowns ~= nil or ns.cooldownTest ~= nil then error("the cooldown tracker's icon row should be gone") end
+    if type(ns.RebuildPulseWatch) ~= "function" then error("no pulse watch") end
     local realSpell, realTime = env.C_Spell, env.GetTime
-    local clock = 500
-    env.GetTime = function() return clock end
-    local cds = {}                                         -- spell id -> what the game reports
-    env.C_Spell = {
-        GetSpellInfo = function(name) return { spellID = (name == "Slow") and 11 or 22, iconID = 1 } end,
-        GetSpellCooldown = function(id) return cds[id] or { startTime = 0, duration = 0, isEnabled = true } end,
-    }
-    local keep = ns.db.cooldownSpells
-    ns.db.cooldownSpells = { "Slow", "Quick" }
-    if ns:RebuildCooldowns() ~= 2 then error("two abilities should make two icons") end
-    local icons = ns.cooldownTest.active()
-    local grey, swept, shown = {}, {}, {}
-    for i, b in ipairs(icons) do
-        rawset(rawget(b, "tex"), "SetDesaturated", function(_, v) grey[i] = v end)
-        local cd = rawget(b, "cd")
-        rawset(cd, "SetCooldown", function(_, s, d) swept[i] = { s, d } end)
-        rawset(cd, "Clear", function() swept[i] = "cleared" end)
-        rawset(cd, "Show", function() shown[i] = (shown[i] or 0) + 1 end)
-    end
-    local Refresh = ns.cooldownTest.Refresh
-    Refresh()
-    if grey[1] or grey[2] then error("nothing is on cooldown: no icon should be grey") end
-
-    -- used: a 30-second cooldown. Grey, with a sweep.
-    cds[11] = { startTime = 500, duration = 30, isEnabled = true }
-    Refresh()
-    if grey[1] ~= true or type(swept[1]) ~= "table" or swept[1][2] ~= 30 then error("an ability on cooldown should be grey with a sweep") end
-    if grey[2] then error("the other ability should be untouched") end
-
-    -- the fault that was reported: the cooldown finishes and the game says nothing. Time alone must clear it.
-    clock = 531
-    for i = 1, #handlers do local h = handlers[i]; if h.name == "OnUpdate" then pcall(h.fn, h.self, 0.25) end end
-    if grey[1] ~= false then error("an icon stayed grey after its cooldown had finished") end
-    if swept[1] ~= "cleared" then error("the sweep should be cleared once the cooldown is over") end
-
-    -- only the global cooldown: not what this row is for
-    clock = 600
-    cds[61304] = { startTime = 600, duration = 1.5, isEnabled = true }
-    cds[22] = { startTime = 600, duration = 1.5, isEnabled = true }
-    Refresh()
-    if grey[2] then error("the global cooldown alone must not grey an icon") end
-    -- a slower global cooldown is still recognised, because it is compared with the game's own clock
-    cds[61304] = { startTime = 600, duration = 2.4, isEnabled = true }
-    cds[22] = { startTime = 600, duration = 2.4, isEnabled = true }
-    Refresh()
-    if grey[2] then error("a long global cooldown was mistaken for the ability's own") end
-    cds[61304] = nil
-    -- a cooldown that has not started counting (the ability is still in effect)
-    cds[22] = { startTime = 600, duration = 60, isEnabled = false }
-    Refresh()
-    if grey[2] then error("a cooldown that has not started must not grey the icon") end
-    -- an ability with charges stays lit while one is left
-    env.C_Spell.GetSpellCharges = function(id) if id == 22 then return { currentCharges = 1, maxCharges = 2, cooldownStartTime = 600, cooldownDuration = 20 } end end
-    cds[22] = { startTime = 600, duration = 20, isEnabled = true }
-    Refresh()
-    if grey[2] then error("an ability with a charge left should stay lit") end
-    env.C_Spell.GetSpellCharges = function(id) if id == 22 then return { currentCharges = 0, maxCharges = 2, cooldownStartTime = 600, cooldownDuration = 20 } end end
-    Refresh()
-    if grey[2] ~= true then error("with no charges left it should be grey") end
-    env.C_Spell.GetSpellCharges = nil
-
-    -- numbers the game hides: the sweep is still handed over, the icon is not greyed, and a refusal
-    -- does not put the sweep away for good
-    cds[11] = { startTime = SV(600), duration = SV(30), isEnabled = true }
-    if secretMode then
-        Refresh()
-        if grey[1] then error("with hidden numbers the icon must not be greyed on a guess") end
-        if type(swept[1]) ~= "table" then error("with hidden numbers the sweep should still be handed to the game") end
-    end
-    rawset(rawget(icons[1], "cd"), "SetCooldown", function() error("refused") end)
-    cds[11] = { startTime = 600, duration = 30, isEnabled = true }
-    local before = shown[1] or 0
-    Refresh(); Refresh()
-    if (shown[1] or 0) <= before then error("after a refusal the sweep must still be shown next time") end
-    if grey[1] ~= true then error("a refused sweep must not stop the icon being greyed") end
-
+    local keepSpells, keepPulse = ns.db.cooldownSpells, ns.db.cooldownPulse
+    local ok, err = pcall(function()
+        local clock = 500
+        env.GetTime = function() return clock end
+        local cds = {}
+        env.C_Spell = {
+            GetSpellInfo = function(name) if name == "Slow" then return { spellID = 11, iconID = 1 } elseif name == "Quick" then return { spellID = 22, iconID = 2 } end end,
+            GetSpellCooldown = function(id) return cds[id] or { startTime = 0, duration = 0, isEnabled = true } end,
+        }
+        ns.db.cooldownPulse = true
+        ns.db.cooldownSpells = { "Slow", "Quick", "Not a spell", "Slow" }
+        if ns:RebuildPulseWatch() ~= 2 or ns:PulseWatchCount() ~= 2 then error("two known abilities, each once, are watched") end
+        local before = ns.pulseCount or 0
+        fireEvent("SPELL_UPDATE_COOLDOWN")
+        if (ns.pulseCount or 0) ~= before then error("nothing came off cooldown: no pulse") end
+        cds[11] = { startTime = 500, duration = 30, isEnabled = true }       -- used: a 30-second cooldown
+        fireEvent("SPELL_UPDATE_COOLDOWN")
+        if (ns.pulseCount or 0) ~= before then error("still cooling: no pulse yet") end
+        clock = 531; cds[11] = nil                                          -- it comes off cooldown
+        fireEvent("SPELL_UPDATE_COOLDOWN")
+        if ns.pulseCount ~= before + 1 then error("coming off cooldown should pulse once") end
+        fireEvent("SPELL_UPDATE_COOLDOWN")
+        if ns.pulseCount ~= before + 1 then error("and only once") end
+        clock = 600                                                         -- only the global cooldown
+        cds[61304] = { startTime = 600, duration = 1.5, isEnabled = true }
+        cds[22] = { startTime = 600, duration = 1.5, isEnabled = true }
+        fireEvent("SPELL_UPDATE_COOLDOWN"); cds[61304], cds[22] = nil, nil; fireEvent("SPELL_UPDATE_COOLDOWN")
+        if ns.pulseCount ~= before + 1 then error("the global cooldown ending is not an ability coming off cooldown") end
+        ns.db.cooldownPulse = false
+        cds[22] = { startTime = 600, duration = 20, isEnabled = true }; fireEvent("SPELL_UPDATE_COOLDOWN")
+        cds[22] = nil; clock = 700; fireEvent("SPELL_UPDATE_COOLDOWN")
+        if ns.pulseCount ~= before + 1 then error("switched off, no pulse") end
+    end)
     env.C_Spell, env.GetTime = realSpell, realTime
-    ns.db.cooldownSpells = keep
-    ns:RebuildCooldowns()
+    ns.db.cooldownSpells, ns.db.cooldownPulse = keepSpells, keepPulse
+    ns:RebuildPulseWatch()
+    if not ok then error(err, 0) end
 end)
 try("A tooltip for a unit the game keeps hidden", function()
     if type(ns.TooltipOnTip) ~= "function" then error("the tooltip module did not start") end
@@ -3940,7 +3902,7 @@ try("Every theme and lettering style can be reached", function()
     ns:ToggleConfig("look")
     local page = ns.lookPage
     local shown = 0
-    for _, fam in ipairs({ "GLASS", "FANTASY", "CELESTIAL" }) do
+    for _, fam in ipairs({ "GLASS", "FANTASY", "CELESTIAL", "LEGACY" }) do                 -- (15.6: and Legacy)
         page.themePicker.family = fam; page.themePicker.Draw()
         for _, k in ipairs(page.themePicker.list) do if ns.themes[k] and not ns.themes[k].custom then shown = shown + 1 end end
     end
@@ -6839,32 +6801,7 @@ try("Ready check alert and cooldown pulse", function()
     ns.db.cooldownPulse = false
     if ns:CooldownPulse("icon") or ns.pulseCount ~= before + 1 then error("switched off, no pulse") end
     ns.db.cooldownPulse = true
-    local realSpell = env.C_Spell
-    local cd = { startTime = 90, duration = 30, isEnabled = true, isOnGCD = false }
-    local idle = { startTime = 0, duration = 0, isEnabled = true, isOnGCD = false }
-    env.C_Spell = { GetSpellCooldown = function(id) if id == 1 then return cd end return idle end }     -- (the shared cooldown is not running)
-    env.GetTime = function() return 100 end
-    local tex = newmock(); rawset(tex, "GetTexture", function() return "icon" end)
-    local fake = { spellID = 1, tex = tex }
-    local active = ns.cooldownTest.active()
-    local others = {}
-    for i = #active, 1, -1 do others[i] = active[i]; active[i] = nil end      -- (only the one being tested)
-    active[1] = fake
-    ns.cooldownTest.Refresh()
-    if ns.pulseCount ~= before + 1 then error("an ability that is cooling down has not come off cooldown yet") end
-    cd = { startTime = 0, duration = 0, isEnabled = true, isOnGCD = false }
-    ns.cooldownTest.Refresh()
-    if ns.pulseCount ~= before + 2 then error("coming off cooldown should pulse once") end
-    ns.cooldownTest.Refresh()
-    if ns.pulseCount ~= before + 2 then error("and only once") end
-    cd = { startTime = 99, duration = 1.5, isEnabled = true, isOnGCD = true }      -- only the shared cooldown
-    ns.cooldownTest.Refresh()
-    cd = { startTime = 0, duration = 0, isEnabled = true, isOnGCD = false }
-    ns.cooldownTest.Refresh()
-    if ns.pulseCount ~= before + 2 then error("the shared cooldown ending is not an ability coming off cooldown") end
-    active[1] = nil
-    for i, b in ipairs(others) do active[i] = b end
-    env.C_Spell, env.GetTime = realSpell, nil
+    -- (15.6) an ability coming off cooldown is tested in "Cooldown pulse watch"
     ns.db.cooldownPulse = keepSwitch
 end)
 try("10.0: shared lists and combat tools", function()
@@ -40275,7 +40212,7 @@ try("15.0 combat15: rotation helper reads the game safely and keeps your order (
 end)
 -- (15.0) combat15 tests go above this line
 try("15.0 (101): group route sharing: the message, its checks, the throttle, the leader only", function()
-    if ns.defaults.shareRoute ~= false or ns.defaults.followLeaderRoute ~= true then error("sharing is off as it comes, showing on") end
+    if ns.defaults.shareRoute ~= false or ns.defaults.followLeaderRoute ~= false then error("sharing and showing the leader's route are both off as it comes (15.6)") end
     if ns:PresetValue("EVERYTHING", "shareRoute") ~= nil then error("no preset switches sending on") end
     for _, k in ipairs({ "shareRoute", "followLeaderRoute" }) do
         if not ns:SectionOfRow(k) or type(ns.featureDesc[k]) ~= "string" or not ns.featureInstant[k] then error(k .. " is not set up") end
@@ -41070,19 +41007,12 @@ try("15.0 E: totem range, cooldown groups, the cast bar's latency marker", funct
     if not y or math.abs(y - 50) > 0.01 then error("yards from the totem: " .. tostring(y)) end
     if ns.TotemYards({ map = 5, x = 0.5, y = 0.5 }, 6, 0.5, 0.5, 1000, 1000) ~= nil or ns.TotemYards(nil, 5, 0, 0, 1, 1) ~= nil
        or ns.TotemYards({ map = 5, x = 0.5, y = 0.5 }, 5, 0.5, 0.5, 0, 1000) ~= nil then error("no place, no yards") end
-    -- the groups
-    local G = ns.CooldownGroupGuess
-    if G("Reduces all damage taken by 60% for 10 sec.") ~= "defensive" or G("Increases your attack speed by 30%.") ~= "offensive"
-       or G("Teleports you 20 yards forward.") ~= "utility" or G(nil) ~= "utility" then error("groups from the description") end
-    if G("Deals 100 damage.", "def") ~= "defensive" or G("Deals 100 damage.", "kick") ~= "utility" then error("the group cooldowns' own kinds come first") end
-    local order, starts = ns.CooldownGroupOrder({ { group = "utility", n = 1 }, { group = "defensive", n = 2 }, { group = "offensive", n = 3 }, { group = "defensive", n = 4 } })
-    if order[1].n ~= 2 or order[2].n ~= 4 or order[3].n ~= 3 or order[4].n ~= 1 then error("grouped order") end
-    if starts.defensive ~= 1 or starts.offensive ~= 3 or starts.utility ~= 4 then error("where each group begins") end
+    -- (15.6) the cooldown groups went with the cooldown tracker
     -- latency: the larger of latency and the queue window, at most the whole cast
     local S = ns.CastLatencyShare
     if math.abs(S(2, 100, 400) - 0.2) > 0.0001 or math.abs(S(2, 600, nil) - 0.3) > 0.0001 or S(0.2, 900, 400) ~= 1 then error("latency share") end
     if S(nil, 100, 400) ~= nil or S(2, nil, nil) ~= nil then error("no cast length or no latency: no marker") end
-    for _, key in ipairs({ "cdGrouped", "ufBossCompact", "castLatency" }) do
+    for _, key in ipairs({ "ufBossCompact", "castLatency" }) do
         if ns.defaults[key] == nil then error("no default for " .. key) end
     end
 end)
