@@ -923,6 +923,8 @@ Isolate = (os.getenv("FGUI_ISOLATE") ~= "0") and {
         end
     end,
 } or nil
+TRACE = os.getenv("FGUI_TRACE") == "1" or os.getenv("FGUI_TRACE") == "2"   -- (15.7) each test's name on stderr as it starts (2: every handler fired too)
+TRACE_FIRE = os.getenv("FGUI_TRACE") == "2"
 local function try(name, f)
     if onlyTry and onlyTry ~= "" and not tostring(name):find(onlyTry, 1, true) then return end
     if shardOf and shardOf > 1 and shardTotal > 0 and not SHARD_EVERY[name] then
@@ -936,6 +938,7 @@ local function try(name, f)
     if type(ns.featureErrors) == "table" then for k in pairs(ns.featureErrors) do ns.featureErrors[k] = nil end end
     -- (14.5) and in English: a test that wants another language chooses it itself
     if type(ns.root) == "table" and ns.root.language ~= nil and ns.root.language ~= "enUS" and ns.SetLanguage then ns:SetLanguage("enUS") end
+    if TRACE then io.stderr:write("TEST ", tostring(name), "\n"); io.stderr:flush() end
     local snap = Isolate and Isolate.take() or nil
     local ok, e = pcall(f); if not ok then out[#out+1] = "CALL ERROR " .. name .. " -> " .. tostring(e) end
     if snap then Isolate.put(snap) end
@@ -1040,6 +1043,10 @@ local function fire()
     local n = #handlers
     for i = 1, n do
         local h = handlers[i]
+        if TRACE_FIRE then
+            local info = debug.getinfo(h.fn, "S") or {}
+            io.stderr:write("FIRE ", i, "/", n, " ", tostring(h.name), " ", tostring(info.short_src), ":", tostring(info.linedefined), "\n"); io.stderr:flush()
+        end
         local function call(...) local ok, e = pcall(h.fn, ...); if not ok then out[#out+1] = "HANDLER ERROR [" .. tostring(h.name) .. "] -> " .. tostring(e) end end
         if h.name == "OnUpdate" then call(h.self, 2); call(h.self, 2)
         elseif h.name == "OnEvent" then
@@ -12736,7 +12743,10 @@ try("14.0: a bubble in another alphabet is known, and uses the game's font famil
     if ns.BubbleAlphabet("\236\149\136\235\133\149") ~= "cjk" then error("Korean") end
     if ns.BubbleAlphabet("\228\189\160\229\165\189") ~= "cjk" then error("Chinese") end
     if ns.BubbleAlphabet("\208\159\209\128\208\184\208\178\208\181\209\130") ~= "cyrillic" then error("Russian") end
-    if not ns.BubbleNeedsFamily("\236\149\136\235\133\149") then error("Korean needs the family") end
+    local keepLetters = ns.db.bubbleLetters; ns.db.bubbleLetters = true     -- (15.7: as it comes, whatever a test before left)
+    local needs = ns.BubbleNeedsFamily("\236\149\136\235\133\149")
+    ns.db.bubbleLetters = keepLetters
+    if not needs then error("Korean needs the family") end
     ns.db.bubbleLetters = false
     local off = ns.BubbleNeedsFamily("\236\149\136\235\133\149")
     ns.db.bubbleLetters = true

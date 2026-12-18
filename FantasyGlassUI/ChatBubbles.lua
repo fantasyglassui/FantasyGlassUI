@@ -205,12 +205,13 @@ ns:NewModule("chatBubbles", function()
     end
     ns.BubbleMayNote = MayNote
     -- (14.0, bubble idea 13) the languages you speak, so a line in one you don't (the other faction's) is named
-    local known
+    local known, knownCount
     local function Knows(lang)
-        if not known then
-            known = {}
-            local okN, n = pcall(GetNumLanguages)
-            for i = 1, (okN and tonumber(n)) or 0 do
+        local okN, n = pcall(GetNumLanguages)
+        n = okN and not ns:IsSecret(n) and tonumber(n) or 0
+        if not known or n ~= knownCount then                    -- (15.7: read again when the number of languages changes)
+            known, knownCount = {}, n
+            for i = 1, n do
                 local okL, name = pcall(GetLanguageByIndex, i)
                 if okL and type(name) == "string" then known[name] = true end
             end
