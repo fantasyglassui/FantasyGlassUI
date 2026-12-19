@@ -6,7 +6,7 @@
 
 **Your whole interface, cut like a gem.**
 
-One add-on restyles everything you look at in WoW Forever: unit frames, action bars, raid frames, nameplates, bags, quests, the minimap, chat, chat bubbles, tooltips and every one of the game's own windows. Pick a look from {{themes}} themes, answer a two-minute setup, and play. Every part has its own switch, so you keep only what you want.
+One add-on restyles everything you look at in WoW Forever: unit frames, action bars, raid frames, nameplates, bags, quests, the minimap, chat, chat bubbles, tooltips and every one of the game's own windows. Pick one of the 15 Signature designs or any earlier theme ({{themes}} in all), answer a two-minute setup, and play. Every part has its own switch, so you keep only what you want.
 
 **[Website](https://fantasyglassui.com)**: try every theme, make your own, and search every switch and command · **[Discord](https://discord.gg/qeSMwQWyPR)**: help, screenshots and theme codes · **[Wiki](https://github.com/fantasyglassui/FantasyGlassUI/wiki)**: the full guide · **[Roadmap](https://fantasyglassui.com/roadmap/)**: what's coming next
 
@@ -21,7 +21,7 @@ One add-on restyles everything you look at in WoW Forever: unit frames, action b
 
 **Fantasy Glass UI is now a core and four optional packs.** The core is the interface itself; Planner, Gold, Analytics and Workbench are separate downloads, so you install only what you use. Your settings and saved data carry over.
 
-- **Where did the planner go?** Updating removes the Planner and Gold folders from this download. Install the **Planner** and **Gold** packs to get them back: they're waiting on CurseForge's review and appear on CurseForge as soon as it's done.
+- **Where did the planner go?** Planner and Gold are their own downloads now. Install the **Planner** and **Gold** packs to get them back: the CurseForge app offers them as optional add-ons of this one.
 - **Signature themes:** 15 new designs, five each in Glass, Fantasy and Celestial, with new artwork for rims, corners, bars and dividers. Every earlier theme is under **Legacy**.
 - **A cleaner screen:** the cooldown tracker's row of icons is gone; the cooldown pulse and timeline stay.
 - **Larger text** has room in the meters, nameplates and settings, settings search finds exact names first, and party and raid frames wait until a fight ends to change size.
@@ -48,7 +48,7 @@ The core is the interface itself. Add only the extras you want: each is its own 
 
 ## The look
 
-- **Three families, {{themes}} themes.** **Glass** is clear panes with a frosted edge. **Fantasy** is solid panels with grain, metal rims and ornate corners. **Celestial** is the night sky. Each family has a theme in your class colour, and {{light}} light themes for daytime play.
+- **Three families.** **Glass** is clear panes with a frosted edge. **Fantasy** is solid panels with grain, metal rims and ornate corners. **Celestial** is the night sky. Each has five Signature designs, and every earlier theme is under **Legacy**: {{themes}} themes in all, with one in your class colour and {{light}} light themes for daytime play.
 - **A second accent colour**, brightness and night mode per theme, colour-blind-safe accents, and lettering styles to match.
 - **A diamond or round minimap**, panels that snap together, and your lettering on the combat text too.
 - **Themed chat bubbles** in each family's shape, with the speaker's class mark and the channel's colour.
@@ -73,9 +73,9 @@ The core is the interface itself. Add only the extras you want: each is its own 
 
 ## Your progress
 
-- **Farming sessions:** what you make an hour, in gold and in the items you loot
 - **Run log:** every dungeon and raid run, with its time, bosses, wipes and loot
-- **Lifetime stats, milestones and a weekly recap**, a **goals panel**, and a **daily and weekly checklist**
+- A **goals panel** and a **daily and weekly checklist**
+- With the **Analytics** pack: **farming sessions** (what you make an hour, in gold and in the items you loot), **lifetime stats** and a **weekly recap**
 
 ## Bags, vendors and mail
 
