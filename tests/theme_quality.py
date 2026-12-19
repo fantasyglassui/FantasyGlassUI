@@ -31,6 +31,8 @@ def signature_themes():
     path = os.path.join(ROOT, 'FantasyGlassUI', 'SignatureThemes.lua')
     if not os.path.exists(path): return []
     sig = open(path, encoding='utf-8').read()
+    more = os.path.join(ROOT, 'FantasyGlassUI', 'SignatureThemes16.lua')      # (16.0) five more designs a family
+    if os.path.exists(more): sig += '\n' + open(more, encoding='utf-8').read()
     specs = re.findall(r'\{"(\w+)", "([^"]+)", "(\w+)", "(\w+)", "(\w{6})", "(\w{6})", "(\w{6})"', sig)
     fin = {k: h for k, _, h in re.findall(r'(\w+)=\{"(\w+)", "(\w{6})"', sig)}
     rgb = lambda h: tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))

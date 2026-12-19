@@ -263,6 +263,7 @@ local function RefreshSignatureMapArt()
     end
 end
 ns:OnTheme(RefreshSignatureMapArt)
+ns.MinimapRings16 = function() return roundRing, diamondRing end     -- (16.0) Signature16.lua tints them by design
 -- (11.14) A diamond minimap, cut like the Starcut portrait: a fine rim and a star on each point.
 local function Diamond(on)
     if on and not diamondRing then

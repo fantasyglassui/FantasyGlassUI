@@ -416,6 +416,32 @@ do
                     apply = function() if ns.ApplyCastStyle then pcall(ns.ApplyCastStyle, ns) end end,
                     desc = "Your cast bar: as the frame style has it, thin with small words, bold and tall with large words, or cut to Starcut's points even with Classic frames." }
 end
+-- (16.0, batch B) the Signature designs' buttons and choices (Signature16.lua)
+do
+    local R = ns.settingRows
+    local function Call(name, ...) local a = { ... }; return function() if ns[name] then pcall(ns[name], ns, unpack(a)) end end end
+    R.sigMixer16 = { kind = "button", label = "Mix your own design", run = Call("ShowMixer16"),
+                     desc = "Rims from one Signature design, bars from another, corners from a third and the colours of any of them or of the theme you wear. Saved under a name, it is listed with your own themes. Also /fgui theme mix." }
+    R.themeCard16 = { kind = "button", label = "Show the theme card", run = Call("ShowThemeCard16"),
+                      desc = "The theme you wear on a card of its own colours: its name, family, colours with their codes and its share code, ready for a screenshot. Copy code gives the code for Discord. Also /fgui theme card." }
+    R.lookOffCheck16 = { kind = "button", label = "Why does this look off?", run = Call("ShowLookOff16"),
+                         desc = "Lists the parts still in the game's own look, and what keeps the Signature artwork away, each with the switch that styles it. Click a line to go to that switch. Also /fgui theme lookoff." }
+    R.themeAccountSet16 = { kind = "button", label = "Make this the account's theme", run = Call("SetAccountTheme16"),
+                            desc = "Keeps the theme you wear as the account's theme. With \"Account theme for new characters\" on, a character with no theme of its own starts in it. Also /fgui theme account." }
+    local PORTRAITS = { AUTO = "As the general setting", ["3D"] = "3D model", ["2D"] = "2D picture", CLASS = "Class emblem", SIGNATURE = "Design emblem" }
+    local function Portrait(label, desc)
+        return { kind = "cycle", label = label, choices = ns.PORTRAIT_CHOICES16 or { "AUTO" }, default = "AUTO", names = PORTRAITS,
+                 apply = function() if ns.RefreshUnitFrames then pcall(ns.RefreshUnitFrames, ns) end end, desc = desc }
+    end
+    R.portraitPlayer16 = Portrait("Portrait: my frame", "The portrait on your own frame and your pet's: as the general setting, a 3D model, a 2D picture, your class emblem or the Signature design's emblem (its star, in the accent).")
+    R.portraitTarget16 = Portrait("Portrait: target", "The portrait on your target's frame and its target's, apart from the others.")
+    R.portraitFocus16 = Portrait("Portrait: focus", "The portrait on your focus frame and its target's, apart from the others.")
+    R.portraitParty16 = Portrait("Portrait: party, boss and arena", "The portraits on party, boss and arena frames, apart from the others.")
+    R.combatTextSize16 = { kind = "cycle", label = "Scrolling combat text size", choices = { "GAME", "SMALL", "MEDIUM", "LARGE" }, default = "GAME",
+                           names = { GAME = "As the game has it", SMALL = "Small", MEDIUM = "Medium", LARGE = "Large" },
+                           apply = Call("ApplyCombatTextSize16"),
+                           desc = "The size of the game's scrolling combat text, in the lettering it wears (with \"Combat text in my lettering\", the design's). As the game has it: unchanged until a /reload." }
+end
 -- (15.5, group H) the look's new choices: Starcut's corners, frosted glass, the game's own faces, bag slot skins, frame layouts
 do
     local R = ns.settingRows
@@ -503,6 +529,7 @@ ns.settingsCategories = {
         { title = "Sounds and notifications", rows = { "soundPack", "soundPackChannel", "coach" } },      -- (15.0: coach)
         { title = "Alerts", blocks = { { extra = "alerts" } } },                                 -- (14.0) your own alerts (AlertsPage.lua)
         { title = "Away and screenshots", rows = { "streamerMode" }, blocks = { { host = "combat", from = "AFK screen" } } },
+        { title = "Signature designs", rows = { "sigMixer16", "themeCard16", "lookOffCheck16", "themeAccountSet16", "combatTextSize16" } },     -- (16.0)
     } },
     { id = "access", title = "Accessibility", desc = "Seeing, hearing, flashing, calm, reading aloud and the keyboard.", new = true, sections = {
         { title = "Seeing", simple = true, new = true, rows = { "highContrast", "largerText", "largerTextSize", "contrastArrow", "colorblind", "colorVision", "colorVisionShow", "colorCheckThemes", "readableFont", "textOutline", "textBands", "targetOutline", "uiScale" },
@@ -516,7 +543,7 @@ ns.settingsCategories = {
         { title = "Help and problems", rows = { "accessCheck", "crashReports", "crashShow", "crashFreeCount", "memoryBudgetWarn", "stopLogShow", "feedbackForm", "knownIssuesShow" } },
     } },
     { id = "frames", title = "Frames and bars", desc = "Unit frames, raid frames, action bars and nameplates.", samples = true, sections = {
-        { title = "Your frames", simple = true, rows = { "frameLayout", "ufW", "ufH", "smoothBars", "hitFlash", "idleFade", "castStyle" },
+        { title = "Your frames", simple = true, rows = { "frameLayout", "ufW", "ufH", "smoothBars", "hitFlash", "idleFade", "castStyle", "portraitPlayer16", "portraitTarget16", "portraitFocus16", "portraitParty16" },
           blocks = { { host = "look", from = "Frame style" }, { bars = "frames" }, { list = "auraHide" }, { list = "auraBlock" } } },
         { title = "Starcut Studio", blocks = { { extra = "starcutStudio" } } },
         { title = "Starcut", rows = STARCUT_ROWS, blocks = { { extra = "starcutPreview" } },
@@ -593,6 +620,7 @@ local PLACE = {
     ["Accessibility › Focus and calm"] = { "quietErrors" },
     ["Look and themes › Sounds and notifications"] = { "toasts", "versionNotice", "questSounds", "loginSplash", "loginLine", "dailyTip" },
     ["Look and themes › Away and screenshots"] = { "afkScreen", "levelShot", "bossShot", "showcaseFrame" },
+    ["Look and themes › Signature designs"] = { "sigEverywhere16", "sigMinimap16", "sigDayNight16", "sigHighContrast16", "sigQuiet16", "sigSplash16", "sigLevelUp16", "sigSounds16", "zoneMood16", "themeAccountDefault16" },     -- (16.0)
     ["Frames and bars › Your frames"] = { "unitFrames", "ufFocusTarget", "ufThemeBars", "ufForecast", "ufLowHealth", "myAggroRim", "playerCast", "xpBar", "mirrorBars", "auraBars", "auraFilter", "classBar", "classResource", "consumeBar", "castLatency" },
     ["Frames and bars › Starcut"] = { "starcutFramesOnly", "starcutMotion", "starcutCalmFights", "starcutControls", "starcutAuras", "starcutGems", "starcutFacetLight", "starcutOrnaments", "starcutGlowAccent", "starcutRaceArt", "starcutBadges", "starcutThreatRing", "starcutGemsMore", "plateHealthPlate", "starcutContrast", "plateThreatClear", "lockoutGem155", "starcutSpellsTalents" },
     ["Frames and bars › Party, boss and arena"] = { "ufParty", "ufBoss", "ufArena", "frameBadges", "ufBossCompact", "ufPartyPets", "groupLowSound" },

@@ -22,3 +22,4 @@ Locales_koKR.lua
 Locales_zhCN.lua
 Locales16_C.lua
 Locales16_E.lua
+Locales16_B.lua

@@ -26,6 +26,7 @@ TaintLedger.lua
 AddonLoader.lua
 Core.lua
 SignatureThemes.lua
+SignatureThemes16.lua
 Contact.lua
 CallbackGuards.lua
 SharedTimers.lua
@@ -259,3 +260,4 @@ Readable16C.lua
 Frames16C.lua
 Combat16C.lua
 Packs16E.lua
+Signature16.lua
