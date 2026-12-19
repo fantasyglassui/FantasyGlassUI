@@ -294,6 +294,13 @@ ns.defaults = {
     -- batch 5 B (duo): end
     -- batch 5 C (code): begin
     -- batch 5 C (code): end
+    -- (16.0) batch E (planner): begin
+    plannerGroupCode = false,       -- friends' group route codes shape the route (on with /fgui guide groupcode add, off with clear)
+    plannerReplayPlan = false,      -- keep each plan you follow, for Planned against played (/fgui guide planvs)
+    plannerNextTrain = false,       -- level-up preview: keep the class trainer's list; a line at level up (Packs16E.lua)
+    plannerTurninBatch = false,     -- a later hand-in at the same quest giver, already done, moves up beside the first
+    plannerAltLight  = false,       -- a lighter route for alts: quests in zones your other characters played count for less
+    -- (16.0) batch E (planner): end
     groupWatch       = true,        -- (internal: watches who is in your group for the three below)
     playerNotes      = true,        -- your own note on a player, in their tooltip
     recentMates      = true,        -- the people you grouped with lately
@@ -331,6 +338,9 @@ ns.defaults = {
     chatLinkPrice    = false,       -- (15.5) your auction price after each item linked in trade chat, on your screen only (GoldRecorders.lua)
     goldBuybackWarn  = false,        -- (15.0) a line when something worth more than a vendor paid goes to the buyback (ProfTrade15.lua)
     goldLogoutLine   = false,        -- (15.0) one line as you log out: today's gold earned and spent, from the ledger
+    goldStaleHide    = false,       -- (16.0) the gold window leaves out ideas priced from auction prices older than goldStaleDays
+    goldStaleDays    = 7,           -- (16.0) ... how many days old that is
+    goldReagentCheck = false,       -- (16.0) a line as a profession window opens when recipes cost more in materials than they sell for
     sellProtect      = true,        -- (14.5) selling junk keeps greys a quest asks for or that are worth keeping
     sellPlan         = true,        -- (14.5) a Sell plan button beside the vendor: what could go, looked over first
     bagSortBy        = "quality",   -- (14.5) the order inside each bag section: quality, worth (auction or vendor) or vendor (EconomyMarket.lua)
