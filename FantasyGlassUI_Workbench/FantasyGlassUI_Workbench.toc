@@ -21,3 +21,5 @@ NexusCombat16.lua
 NexusRecipes16.lua
 NexusLayout16.lua
 NexusWorkbench16.lua
+Crafting16.lua
+Gathering16.lua
