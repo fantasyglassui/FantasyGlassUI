@@ -328,6 +328,7 @@ function ns:Font(fs, size, title)
         local r, g, b, a, x, y = 0, 0, 0, 0.9, 1, -1
         if ns.ShadowFor then r, g, b, a, x, y = ns.ShadowFor(fs)              -- (14.0) a light theme: a pale shadow under dark words
         elseif ns.TextShadow then r, g, b, a, x, y = ns.TextShadow() end      -- (14.0) the family's own shadow
+        if rawget(fs, "suiHaloFixed") then r, g, b, a = 0, 0, 0, 1 end      -- (16.0) a white number with an outline keeps its black shadow
         fs:SetShadowOffset(x, y)
         fs:SetShadowColor(r, g, b, a)
         fontShadow[fs] = { r, g, b, a }

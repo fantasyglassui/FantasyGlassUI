@@ -56,9 +56,9 @@ function ns.HaloNumber(fs, sizeOnly)
         rawset(fs, "suiHalo", true)
         rawset(fs, "suiHaloFixed", true)                    -- (the fill check leaves it alone: AccessMore145.lua)
         halo[fs] = true
-        Whiten(fs)
     end
     if ns.Refont then pcall(ns.Refont, fs) end
+    if halo[fs] then Whiten(fs) end                         -- (after the refont, which gives a light theme's pale shadow)
     Outline(fs)
     return true
 end
@@ -78,7 +78,7 @@ function ns:ApplyCombatNumbers16()
     local n = 0
     for fs in pairs(sized) do
         if ns.Refont then pcall(ns.Refont, fs) end
-        if halo[fs] then Outline(fs) end
+        if halo[fs] and rawget(fs, "suiHaloFixed") then Whiten(fs); Outline(fs) end
         n = n + 1
     end
     return n

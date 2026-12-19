@@ -1570,7 +1570,9 @@ local function UpdateAuras(f, newUnit)
     local foe = ns.Yes(UnitCanAttack("player", f.unit))
     local function add(filter, debuff)
         local list = {}                                      -- (16.0) gathered first, so they can be ordered by role (auraRole16, Frames16C.lua)
+        local cap = ns.db.auraRole16 and 40 or (row.max - n)   -- (not ordered: no more asked for than the row shows, as before)
         for i = 1, 40 do
+            if #list >= cap then break end
             local a = get(f.unit, i, filter)
             if not a then break end
             if not ns.AuraBlocked(a.name) then list[#list + 1] = { i, a } end

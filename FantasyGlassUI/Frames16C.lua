@@ -22,9 +22,9 @@ local function Now() return GetTime and GetTime() or 0 end
 local function Fighting() return InCombatLockdown and InCombatLockdown() and true or false end
 
 ------------------------------------------------------------------------------------------
--- 4. The target's target in one line: "› Name 85%", in the class or reaction color; your own name in the
--- warning color, since then it is you it is after. A name or health the game hides in a fight is shown as the
--- game gives it, never worked out here.
+-- 4. The target's target in one line: "> Name 85%", in the class or reaction color; your own name in the
+-- warning color, since then it is you it is after. It sits where the target's cast bar shows, and gives way to it
+-- while the target casts. A name the game hides in a fight is shown as the game gives it, never worked out here.
 ------------------------------------------------------------------------------------------
 function ns.ToTLineText(name, pct, isYou)
     if not Plain(name, "string") or name == "" then return nil end
@@ -46,7 +46,7 @@ ns:NewModule("totCompact16", function()
     if not Retire() then ns:AfterFight("Target's target line", Retire, true) end
     local line = CreateFrame("Frame", "FantasyGlassUIToTLine", target)
     line:SetSize(200, 14)
-    line:SetPoint("TOPRIGHT", target, "BOTTOMRIGHT", 0, -3)
+    line:SetPoint("TOPRIGHT", target, "BOTTOMRIGHT", 0, -6)      -- (in the target cast bar's slot: it gives way while the target casts)
     local text = ns:NewText(line, 11, "RIGHT")
     text:SetAllPoints()
     if text.SetShadowOffset then text:SetShadowOffset(1, -1); text:SetShadowColor(0, 0, 0, 1) end
@@ -56,6 +56,8 @@ ns:NewModule("totCompact16", function()
         if preview then
             text:SetText(ns.ToTLineText(ns:Tr("Target's target"), 85, false)); text:SetTextColor(1, 1, 1); line:Show(); return "preview"
         end
+        local cast = rawget(target, "cast")
+        if type(cast) == "table" and cast.IsShown and ns.Yes(cast:IsShown()) then line:Hide(); return "casting" end
         local ok, exists = pcall(UnitExists, "targettarget")
         if not (ok and ns.Yes(exists)) then line:Hide(); return "none" end
         local okN, name = pcall(UnitName, "targettarget")
@@ -306,9 +308,20 @@ end
 local function Rim(f)
     local rim = rawget(f, "suiClassRim16")
     if rim then return rim end
+    if Fighting() then return nil end                            -- (made out of a fight: its layer is anchored to a protected frame)
     rim = {}
+    local host = f
+    if f.GetFrameLevel and CreateFrame then                      -- (a layer of its own above the bars, which are frames of their own)
+        local ok, layer = pcall(CreateFrame, "Frame", nil, f)
+        if ok and type(layer) == "table" then
+            pcall(layer.SetAllPoints, layer, f)
+            local okL, lv = pcall(f.GetFrameLevel, f)
+            if okL and Plain(lv) then pcall(layer.SetFrameLevel, layer, lv + 8) end
+            host = layer
+        end
+    end
     for i, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
-        local t = f:CreateTexture(nil, "OVERLAY", nil, 6)
+        local t = host:CreateTexture(nil, "OVERLAY", nil, 6)
         t:SetTexture(ns.FLAT)
         if side == "TOP" or side == "BOTTOM" then
             t:SetHeight(1); t:SetPoint(side .. "LEFT", f, side .. "LEFT", 0, 0); t:SetPoint(side .. "RIGHT", f, side .. "RIGHT", 0, 0)
@@ -331,19 +344,20 @@ end
 local function PaintRim(f, unit)
     local r, g, b = nil, nil, nil
     if On("raidClassRim16") then r, g, b = ns.ClassRimColor(unit) end
-    local rim = (r or rawget(f, "suiClassRim16")) and Rim(f)
+    local rim = (r or rawget(f, "suiClassRim16")) and Rim(f) or nil
     if not rim then return end
     for _, t in ipairs(rim) do
         if r then t:SetVertexColor(r, g, b, 0.95); t:Show() else t:Hide() end
     end
 end
 local function PlaceRole(b)
-    if not (b.role and b.role.SetPoint) then return end
+    if not (b.role and b.role.SetPoint) or Fighting() then return end
     local corner = ns.RoleCornerNow()
     if rawget(b, "suiRoleCorner16") == corner then return end
     local p, x, y = ns.RoleCornerPoint(corner)
+    local parent = b.role.GetParent and b.role:GetParent() or b      -- (its own layer, as RaidFrames.lua placed it)
     b.role:ClearAllPoints()
-    b.role:SetPoint(p, b, p, x, y)
+    b.role:SetPoint(p, parent, p, x, y)
     if b.role.SetJustifyH then b.role:SetJustifyH(p:find("RIGHT") and "RIGHT" or "LEFT") end
     rawset(b, "suiRoleCorner16", corner)
 end

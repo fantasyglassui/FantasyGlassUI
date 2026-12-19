@@ -164,3 +164,17 @@ test("raid frames by class: a fourth order, offered in the settings and the desi
     assert(read("FantasyGlassUI_Options/Categories.lua"):find('R.raidSort.choices = { "group", "role", "name", "class" }', 1, true))
     assert(read("FantasyGlassUI_Options/Designer.lua"):find('{ "group", "role", "name", "class" }', 1, true))
 end)
+
+test("in a fight: no rim layer is made and no role letter moves; out of it they are", function()
+    _G.InCombatLockdown = function() return true end
+    local cell = region(); cell.unit = "raid1"; cell.suiStyled = true; cell.role = region()
+    ns.raidHeader = { GetChildren = function() return cell end }
+    ns.db.raidClassRim16, ns.db.roleCorner16 = true, "BOTTOMLEFT"
+    ns:ApplyGroupRims16()
+    assert(cell.suiClassRim16 == nil and #cell.role.points == 0)
+    _G.InCombatLockdown = function() return false end
+    ns:ApplyGroupRims16()
+    assert(cell.suiClassRim16 and cell.role.points[1][1] == "BOTTOMLEFT")
+    _G.InCombatLockdown = nil
+    ns.db.raidClassRim16, ns.db.roleCorner16 = false, nil
+end)
