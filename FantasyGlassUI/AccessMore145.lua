@@ -148,11 +148,14 @@ end)
 -- With bigHitAreas on, the add-on's small buttons (the X that closes a window, the small arrows and
 -- icons) take a click from a little way round them: at least ns.HIT_AREA across, up to 6 more on each side.
 ns.HIT_AREA = 28
+ns.HIT_AREA_BIG = 32                                          -- (16.0) with hitAreas32 on as well: at least 32 across, up to 10 more a side
 function ns.HitPad(w, h, on)
     if not on then return 0, 0 end
-    w, h = tonumber(w) or ns.HIT_AREA, tonumber(h) or ns.HIT_AREA
-    local px = math.min(6, math.max(0, math.ceil((ns.HIT_AREA - w) / 2)))
-    local py = math.min(6, math.max(0, math.ceil((ns.HIT_AREA - h) / 2)))
+    local big = ns.db and ns.db.hitAreas32 == true
+    local area, most = big and ns.HIT_AREA_BIG or ns.HIT_AREA, big and 10 or 6
+    w, h = tonumber(w) or area, tonumber(h) or area
+    local px = math.min(most, math.max(0, math.ceil((area - w) / 2)))
+    local py = math.min(most, math.max(0, math.ceil((area - h) / 2)))
     return px, py
 end
 local small = setmetatable({}, { __mode = "k" })
@@ -168,7 +171,7 @@ end
 function ns.HitAreaNote(b, w, h)
     if type(b) ~= "table" then return end
     w, h = tonumber(w) or 100, tonumber(h) or 24
-    if w >= ns.HIT_AREA and h >= ns.HIT_AREA then return end
+    if w >= ns.HIT_AREA_BIG and h >= ns.HIT_AREA_BIG then return end
     small[b] = { w, h }
     if ns.db and ns.db.bigHitAreas then Pad(b, small[b]) end
 end

@@ -288,6 +288,7 @@ ns:NewModule("quietErrors", function()
     ev:SetScript("OnEvent", ns:Guard("Quiet errors", function(_, _, a, b)
         local message = (type(b) == "string") and b or a          -- (older clients send just the text; newer ones a number, then the text)
         if type(message) ~= "string" or ns:IsQuietError(message) then return end
+        if ns.ShortError16 then message = ns.ShortError16(message) end        -- (16.0: in a few words, with errorsShort16 on)
         frame:AddMessage(message, 1, 0.1, 0.1, 1)
     end))
 end)

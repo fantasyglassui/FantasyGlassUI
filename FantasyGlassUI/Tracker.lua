@@ -165,6 +165,7 @@ ns:NewModule("questTracker", function()
         for _, l in ipairs(lines) do l:Hide() end
         for _, z in ipairs(zoneHeads) do z:Hide() end
         if itemsOK and not combat then for _, b in ipairs(items) do b:Hide() end end
+        if ns.TrackerBarsReset16 then ns.TrackerBarsReset16(tracker) end     -- (16.0: progress bars, Screen16.lua)
 
         if collapsed or n == 0 then
             SetTrackerHeight(24)
@@ -253,6 +254,7 @@ ns:NewModule("questTracker", function()
                         fs:SetText("- " .. text)
                         fs:Show()
                         y = y - fs:GetStringHeight() - 1
+                        if ns.TrackerBar16 then y = ns.TrackerBar16(tracker, o, id, indent + 16, y, W - indent - 20) end
                     end
                 end
                 if complete and not any then

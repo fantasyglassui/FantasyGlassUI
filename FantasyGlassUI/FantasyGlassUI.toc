@@ -261,3 +261,9 @@ Frames16C.lua
 Combat16C.lua
 Packs16E.lua
 Signature16.lua
+
+Bars16.lua
+Screen16.lua
+Chat16.lua
+Tips16.lua
+Layout16.lua
