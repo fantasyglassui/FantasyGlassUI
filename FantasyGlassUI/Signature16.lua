@@ -216,8 +216,8 @@ local function Pieces(host, size, lines)
 end
 -- Shows the pieces in the design worn now, or hides them (`on` false, no design, or no artwork in this mode).
 local function DressPieces(p, on, alpha, skipCorners)
-    local corner = on and (Art("corner") or Art("star", "portraits"))
-    local line = on and Art("divider")
+    local corner = on and (Art("corner") or Art("star", "portraits")) or nil
+    local line = on and Art("divider") or nil
     for _, t in ipairs(p.corners) do
         local show = corner ~= nil and not skipCorners
         if show then
