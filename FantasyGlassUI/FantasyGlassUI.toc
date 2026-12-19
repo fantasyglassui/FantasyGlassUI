@@ -251,6 +251,8 @@ Reliability155.lua
 StartupBudget15.lua
 LiveAcceptance15.lua
 SelfTestLive15.lua
+Packs16.lua
+Doctor16.lua
 
 CommandRegistry.lua
 

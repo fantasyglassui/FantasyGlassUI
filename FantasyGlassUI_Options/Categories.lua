@@ -268,6 +268,22 @@ ns.settingRows = {
                       desc = "A short form to copy: your version, game build, language and look, and three questions to answer. Post it on our Discord. Never your character's name. Also /fgui feedback." },
     knownIssuesShow = { kind = "button", label = "Known issues in this version", run = function() ns:ShowKnownIssues() end,
                       desc = "The problems we knew about when this version was made, each with its way round it. The website's Known issues page has the live list. Also /fgui issues." },
+    -- (16.0, Packs16.lua, Doctor16.lua and Settings16.lua) packs, the doctor, the saved-data watch and the settings
+    packsShow     = { kind = "button", label = "Packs: what is installed", run = function() if ns.ShowPacks16 then ns:ShowPacks16() end end,
+                      desc = "Planner, Gold, Analytics and Workbench: which are installed, their versions, what each adds, a link to copy for the missing ones, and a way to switch one off from the next login. Also /fgui packs." },
+    packStartupShow = { kind = "button", label = "Login time by pack", run = function() if ns.ShowPackStartup16 then ns:ShowPackStartup16() end end,
+                      desc = "How long the core and each pack took to start this session, and the memory each holds. Also /fgui perf packs." },
+    doctorRun     = { kind = "button", label = "Run the doctor", run = function() if ns.Doctor16 then ns:Doctor16() end end,
+                      desc = "Runs the self-check, the version check and the conflict check, and says in chat what to fix, the most pressing first. Nothing is changed. Also /fgui doctor." },
+    dataSizeLimit16 = { kind = "slider", label = "Saved data watch: size (MB)", min = 1, max = 50, step = 1, default = 5,
+                      desc = "The size one part of the saved data may reach before the saved-data watch says so." },
+    compareDefaults = { kind = "button", label = "Settings not as they came", run = function() if ns.ShowCompareDefaults16 then ns:ShowCompareDefaults16() end end,
+                      desc = "Lists only the settings you have changed, each with how it comes, and resets just the one you click twice. Also /fgui changed." },
+    setupKeepLook = { kind = "button", label = "Setup again, keep my look", run = function() if ns.SetupKeepLook16 then ns:SetupKeepLook16() end end,
+                      desc = "Opens the setup again for your role, what you enjoy and your layout, and skips Your look: your theme, accent and lettering stay as they are. Also /fgui setup layout." },
+    settingsShortTree16 = { kind = "check", label = "Shorter settings list",
+                      apply = function() if ns.optUI and ns.optUI.DrawSidebar then pcall(ns.optUI.DrawSidebar) end end,
+                      desc = "In All options, the sections few people open (your own theme, theme rules, class colors, done for you and a few more) wait under More at the end of the list. The search still finds everything." },
     -- buttons that step through choices, or do something
     raidSort  = { kind = "cycle", label = "Raid frames ordered by", choices = { "group", "role", "name" }, default = "group", apply = After("ApplyRaidSort"),
                   desc = "Click for the next order: by group, by role, or by name." },
@@ -438,6 +454,7 @@ ns.settingsNest = {
     captionsMore = "captions",         -- (15.0: here too, since captions start off)
     procAlertSound = "procAlerts", aggroByRole = "aggroWarn", zoneThemes = "themeByPlace",     -- (15.0: their parents start off)
     bgScore = "bgPanel",               -- (15.5: here, not in the feature needs, since the battleground panel starts off)
+    dataSizeLimit16 = "dataSizeWatch16",     -- (16.0)
 }
 ns.settingsDimBy = {
     starcutMotion = "!reduceMotion", themeMotion = "!reduceMotion", bubbleMotion = "!reduceMotion",
@@ -482,7 +499,8 @@ ns.settingsCategories = {
         { title = "Reading aloud", simple = true, new = true, rows = { "screenReader", "readDialog", "readHover", "readNow" } },      -- (15.0: screenReader)
         { title = "Hands and keys", new = true, rows = { "bigControls", "bigHitAreas", "holdConfirm", "keyNav", "keyNavSay", "windowKeys", "windowKeysSay", "keysLeft", "keysNumpad", "keysBack" } },
         { title = "Share", new = true, rows = { "accessCopy", "accessPaste" } },
-        { title = "Help and problems", rows = { "accessCheck", "crashReports", "crashShow", "crashFreeCount", "memoryBudgetWarn", "stopLogShow", "feedbackForm", "knownIssuesShow" } },
+        { title = "Help and problems", rows = { "accessCheck", "crashReports", "crashShow", "crashFreeCount", "memoryBudgetWarn", "stopLogShow", "feedbackForm", "knownIssuesShow",
+                                             "doctorRun", "packsShow", "packStartupShow", "dataSizeLimit16" } },
     } },
     { id = "frames", title = "Frames and bars", desc = "Unit frames, raid frames, action bars and nameplates.", samples = true, sections = {
         { title = "Your frames", simple = true, rows = { "frameLayout", "ufW", "ufH", "smoothBars", "hitFlash", "idleFade", "castStyle" },
@@ -535,7 +553,7 @@ ns.settingsCategories = {
     } },
     { id = "layout", title = "Layout and profiles", desc = "Move and size panels, profiles, sharing and backups.", sections = {
         { title = "Moving and scale", simple = true, blocks = { { host = "layout" } } },
-        { title = "Profiles", simple = true, rows = { "settingsChanged", "autoCompact", "startupBudget" }, blocks = { { host = "profiles" } } },
+        { title = "Profiles", simple = true, rows = { "settingsChanged", "autoCompact", "startupBudget", "compareDefaults", "setupKeepLook", "settingsShortTree16" }, blocks = { { host = "profiles" } } },
     } },
     { id = "tools", title = "Tools", desc = "Windows to open and things to do once.", allOnly = true, sections = {
         { title = "Tools", blocks = { { host = "tools" } } },
@@ -607,6 +625,7 @@ local PLACE = {
     ["Done for you › Around the game"] = { "fastLoot", "deleteFill", "skipCinematics", "autoStand", "autoDismount", "autoRes", "autoSummon", "fishingMode" },
     ["Done for you › Game settings"] = { "tweakCamera", "tweakErrorVoice", "tweakBgSound", "tweakScreenshot", "tweakAutoLoot", "tweakLootMouse", "tweakSelfCast", "tweakPlateRange", "tweakPlateStack", "tweakPlateTarget", "tweakPlateDim", "tweakCameraFollow", "tweakWeather", "tweakBgFps", "tweakTutorials", "tweakProfanity", "tweakMusic", "tweakAmbience", "tweakDeathGrey", "tweakGlow", "talkingHeadHide", "talkingHeadMove" },
     ["Layout and profiles › Moving and scale"] = { "pixelPerfect", "snapWindows", "posPerScreen" },     -- (14.5: the two places switches)
+    ["Accessibility › Help and problems"] = { "packVersionLine16", "dataSizeWatch16" },     -- (16.0)
 }
 -- (Theme by place's switch is on its own section, with the places: it is the same setting.)
 ns.featurePlace = PLACE
