@@ -1291,3 +1291,46 @@ do
     function ns:ApplyInstant() instant(self); if ns.ApplyLooks15 then pcall(ns.ApplyLooks15, ns) end; if ns.ApplyLooks155 then pcall(ns.ApplyLooks155, ns) end end
 end
 
+
+-- (16.0, batch C) frames, nameplates and reading a fight (Readable16C.lua, Frames16C.lua, Combat16C.lua)
+do
+    local function Into(title, rows)
+        for _, g in ipairs(groups) do
+            if g[1] == title then
+                for _, r in ipairs(rows) do table.insert(g[2], r) end
+                return true
+            end
+        end
+    end
+    Into("Frames, bars and nameplates", {
+        { "numberHalo16",   "Numbers over bars: white with an outline" },
+        { "totCompact16",   "Target's target as one line" },
+        { "auraRole16",     "Buffs and debuffs ordered by my role" },
+        { "castSchool16",   "Cast bar: spell school colors" },
+        { "rangeFade16",    "Party and raid frames fade out of range" },
+        { "raidClassRim16", "Party and raid frames: class color rims" },
+        { "plateStack16",   "Nameplate stacking by place" },
+    })
+    Into("Combat and groups", {
+        { "lowHealthEdge16", "Low health edge round the screen" },
+        { "combatClean16",   "Clean screen in fights" },
+        { "cueLowHealth16",  "Sound cue: low health" },
+        { "cueAggro16",      "Sound cue: aggro" },
+        { "cueKickReady16",  "Sound cue: my interrupt is ready" },
+    })
+    DESC.numberHalo16 = "Numbers laid over a bar's fill read on the fill and on the empty part alike: white with a black outline, on the damage and threat meters, nameplate health, unit, party and raid frames, and the breath, swing and other timers."
+    DESC.totCompact16 = "The target's target as one short line under the target frame, in place of its small frame: its name in its class color (yours in the warning color) and its health."
+    DESC.auraRole16 = "With your role set to healer, the debuffs you can remove come first on the frames, and the raid frames show one of those. With your role set to tank, your defensive buffs come first."
+    DESC.castSchool16 = "Your cast bar takes the color of the spell's school: fire orange, frost pale blue, nature green, shadow violet, arcane pink, holy gold. Spells it does not know keep the theme's color."
+    DESC.rangeFade16 = "Party and raid frames fade while that player is too far away for your spells. Set how far they fade, and test it, under the switch."
+    DESC.raidClassRim16 = "A thin rim in each player's class color round their party and raid frames."
+    DESC.plateStack16 = "Nameplates overlap, stack or spread out by where you are: the open world, dungeons, raids and battlegrounds each have their own choice under the switch. Changed only out of a fight; switching it off puts the game's settings back."
+    DESC.lowHealthEdge16 = "A thin, steady line round the edge of the screen while your health is under 30%, a little stronger as it falls. It never flashes, and follows the color vision setting."
+    DESC.combatClean16 = "In a fight the info bar, quest tracker, XP bar, goals, add-on buttons and other panels you do not need step out of sight, and come back after. Panels you gave a rule in move mode keep it."
+    DESC.cueLowHealth16 = "The game's raid warning sound once as your health falls under 35%, and again only after it has been back over half."
+    DESC.cueAggro16 = "The game's alarm sound when a monster turns on you in a group (for a tank: when one turns away)."
+    DESC.cueKickReady16 = "The game's map ping sound when your interrupt (Pummel, Kick, Counterspell, Earth Shock and the like) is ready again in a fight."
+    for _, k in ipairs({ "numberHalo16", "castSchool16", "raidClassRim16", "lowHealthEdge16", "plateStack16", "combatClean16", "cueLowHealth16", "cueAggro16", "cueKickReady16" }) do
+        NO_PRESET[k] = true                                   -- (a look or a sound: your own choice, never a preset's)
+    end
+end

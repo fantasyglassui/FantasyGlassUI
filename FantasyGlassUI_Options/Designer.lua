@@ -375,7 +375,7 @@ function ns.BuildRaidDesigner(box)
         function() return ns.RaidDesign().horizontal end, function(v) Set("horizontal", v) end, "Direction")
     R.direction:SetPoint("TOPLEFT", 360, -34)
     local sorts = {}
-    for _, key in ipairs({ "group", "role", "name" }) do if ns.raidSorts and ns.raidSorts[key] then sorts[#sorts + 1] = { key, key:sub(1, 1):upper() .. key:sub(2) } end end
+    for _, key in ipairs({ "group", "role", "name", "class" }) do if ns.raidSorts and ns.raidSorts[key] then sorts[#sorts + 1] = { key, key:sub(1, 1):upper() .. key:sub(2) } end end
     R.sort = Cycler(box, 300, sorts, function() return ns.db.raidSort or "group" end, function(v)
         ns.db.raidSort = v
         if ns.ApplyRaidSort then ns:ApplyRaidSort() end

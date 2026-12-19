@@ -21,6 +21,7 @@ ns:NewModule("mirrorBars", function()
         bar.label = ns:NewText(bar, 11, "LEFT")
         bar.label:SetPoint("LEFT", 6, 0)
         bar.time = ns:NewText(bar, 11, "RIGHT")
+        if ns.HaloNumber then ns.HaloNumber(bar.time) end      -- (16.0) white with an outline, the combat number size (Readable16C.lua)
         bar.time:SetPoint("RIGHT", -6, 0)
         bar.scOnStyle = function(self, on)                     -- the frame style: text in from the points
             local inset = ns.StarcutInset(on, 6)

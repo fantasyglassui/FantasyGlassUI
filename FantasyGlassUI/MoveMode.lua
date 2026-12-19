@@ -771,6 +771,7 @@ ns.RuleWants = RuleWants
 function ns:PanelShowTick()
     local rules = ns.db and ns.db.panelShow
     if type(rules) ~= "table" then rules = {} end
+    if ns.PanelRulesNow16 then rules = ns.PanelRulesNow16(rules) end      -- (16.0) and a clean screen in fights (combatClean16, Combat16C.lua)
     if not next(rules) and not ns.panelRulesApplied then return end
     ns.panelRulesApplied = next(rules) ~= nil
     local arranging = ns.moving or ns.previewing

@@ -308,12 +308,14 @@ local function UpdateRange(b)
     local u = b.unit
     if not u then return end
     local inRange, checked = UnitInRange(u)
+    local faded = ns.RangeFadeAlpha and ns.RangeFadeAlpha() or 0.45      -- (16.0) its own strength (rangeFade16, Frames16C.lua)
+    if ns.RangeFadeTesting and ns.RangeFadeTesting() then inRange, checked = false, true end      -- (16.0: "Test the fade")
     if not Secret(inRange) and not Secret(checked) then
-        local a = (checked and not inRange) and 0.45 or 1
+        local a = (checked and not inRange) and faded or 1
         if b.suiRangeAlpha ~= a then b:SetAlpha(a); b.suiRangeAlpha = a end
     else
         b.suiRangeAlpha = nil
-        if not (b.SetAlphaFromBoolean and pcall(b.SetAlphaFromBoolean, b, inRange, 1, 0.45)) then b:SetAlpha(1) end
+        if not (b.SetAlphaFromBoolean and pcall(b.SetAlphaFromBoolean, b, inRange, 1, faded)) then b:SetAlpha(1) end
     end
     pcall(ns.RangeWash, b, b.health, inRange, checked)
 end
@@ -460,6 +462,7 @@ function ns.RaidStyle(b)
     b.status:SetPoint("TOPLEFT", b.name, "BOTTOMLEFT", 0, -1)
     b.status:SetPoint("TOPRIGHT", b.name, "BOTTOMRIGHT", 0, -1)
     ns:Paint(b.status, "SetTextColor", "text")
+    if ns.HaloNumber then ns.HaloNumber(b.status) end      -- (16.0) white with an outline, the combat number size (Readable16C.lua)
     b.role = ns:NewText(layer, 9, "LEFT")
     b.role:SetPoint("TOPLEFT", 3, -2)
 

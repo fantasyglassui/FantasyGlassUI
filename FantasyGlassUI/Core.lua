@@ -703,6 +703,27 @@ ns.defaults = {
     crashReports     = false,       -- (13.5) Keep crash reports (Accessibility): each distinct error kept, names removed where found, for Report a problem
     crashFreeCount   = false,       -- (14.5) Count error-free sessions (Help and problems): a local count, shown in /fgui support status
     memoryBudgetWarn = true,        -- (15.0) a line in chat, once a session, when a part of the add-on grows past its memory budget
+    -- (16.0, batch C) frames, nameplates and reading a fight (Readable16C.lua, Frames16C.lua, Combat16C.lua)
+    numberHalo16     = true,        -- numbers over a fill white with a black outline (a restyle of what is on: on at first)
+    combatNumSize16  = 100,         -- the numbers in a fight (health, power, cast timers, nameplates), percent of their size
+    totCompact16     = false,       -- the target's target as one line under the target frame
+    rangeFade16      = false,       -- party and raid frames fade out of range, by rangeFadeAlpha16
+    rangeFadeAlpha16 = 45,          -- how far they fade, percent left (10 to 90)
+    rangeDotPlace16  = "MOVE",      -- the range dot: "MOVE" (where move mode puts it), "TARGET", "CENTER" or "HIDDEN"
+    auraRole16       = false,       -- buffs and debuffs ordered by role: a healer's removable debuffs first, a tank's defensive buffs first
+    castSchool16     = false,       -- the cast bar in the spell school's color
+    plateStack16     = false,       -- nameplate stacking by place, from the four below
+    plateStackWorld16 = "GAME",     -- "GAME", "OVERLAP", "STACK" or "SPREAD"
+    plateStackDungeon16 = "STACK",
+    plateStackRaid16 = "OVERLAP",
+    plateStackPvP16  = "SPREAD",
+    combatClean16    = false,       -- the info bar, quest tracker, XP bar and other panels out of sight in a fight
+    lowHealthEdge16  = false,       -- a thin steady edge round the screen under 30% health
+    raidClassRim16   = false,       -- party and raid frames rimmed in the class color
+    roleCorner16     = "TOPLEFT",   -- the raid frames' role letter: "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT" or "BOTTOMRIGHT"
+    cueLowHealth16   = false,       -- the game's sound for low health
+    cueAggro16       = false,       -- the game's sound when you take aggro in a group (a tank: lose it)
+    cueKickReady16   = false,       -- the game's sound when your interrupt is ready again in a fight
 }
 
 -- Reforged: keep unrelated suites opt-in. Existing explicit profile choices survive

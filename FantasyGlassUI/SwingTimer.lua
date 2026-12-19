@@ -36,6 +36,7 @@ ns:NewModule("swingTimer", function()
         b.label:SetPoint("LEFT", 3, 0)
         b.label:SetText(d[1])
         b.time = ns:NewText(b, 9, "RIGHT")
+        if ns.HaloNumber then ns.HaloNumber(b.time) end      -- (16.0) white with an outline, the combat number size (Readable16C.lua)
         b.time:SetPoint("RIGHT", -3, 0)
         b.scOnStyle = function(self, on)                       -- the frame style: text in from the points
             local inset = on and 10 or 3
