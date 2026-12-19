@@ -2,7 +2,7 @@
 local function read(p) local f = assert(io.open(p, "rb")); local s = f:read("*a"); f:close(); return s end
 local core, cats, feats = read("FantasyGlassUI/Core.lua"), read("FantasyGlassUI_Options/Categories.lua"), read("FantasyGlassUI_Options/FeatureList.lua")
 local switches = { "barCdStyle16", "barIdleFade16", "durabilityLow16", "errorsShort16", "errorsMove16", "readingRulerGame16", "hitAreas32",
-                   "chatTabCounts16", "whisperDetails16", "tipCompact16", "tipStatDiff16", "moveGuides16", "edgeDock16" }
+                   "chatTabCounts16", "whisperDetails16", "tipCompact16", "tipStatDiff16", "moveGuides16", "edgeDock16", "trackerBars16" }
 for _, k in ipairs(switches) do
     assert(core:find("\n    " .. k .. " +=%s*false,"), k .. " starts off in the defaults")
     assert(cats:find('"' .. k .. '"', 1, true), k .. " has a place in the settings")

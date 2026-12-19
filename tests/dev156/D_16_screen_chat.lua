@@ -46,6 +46,23 @@ _G.QuestMapFrame = { DetailsFrame = { name = "details" } }
 eq(ns.RulerResolve16("QuestMapFrame.DetailsFrame").name, "details"); eq(ns.RulerResolve16("Nope.Frame"), nil)
 print("PASS D16 screen: the reading ruler follows the pointer inside quest and book windows")
 
+eq(ns.TrackerFraction16({ numFulfilled = 4, numRequired = 10 }), 0.4)
+eq(ns.TrackerFraction16({ numFulfilled = 0, numRequired = 1 }), nil, "a single thing to do: no bar")
+eq(ns.TrackerFraction16({ type = "progressbar" }, 55), 0.55); eq(ns.TrackerFraction16({ type = "progressbar" }, SECRET), nil)
+eq(ns.TrackerFraction16({ numFulfilled = SECRET, numRequired = 10 }), nil)
+local made = 0
+function ns:NewStatusBar() made = made + 1; local b = {}; for _, m in ipairs({ "ClearAllPoints", "SetPoint", "SetSize", "SetValue", "Show", "Hide", "SetStatusBarColor" }) do b[m] = function() end end; return b end
+function ns:Paint() end; function ns:Unpaint() end; function ns:Signal() return 0, 1, 0 end
+local tracker = {}
+eq(ns.TrackerBar16(tracker, { numFulfilled = 1, numRequired = 4 }, 1, 0, -50, 100), -50, "off: no bar, no room taken")
+ns.db.trackerBars16 = true
+eq(ns.TrackerBar16(tracker, { numFulfilled = 1, numRequired = 4 }, 1, 0, -50, 100), -57); eq(made, 1)
+eq(ns.TrackerBar16(tracker, { text = "Talk to Bob" }, 1, 0, -60, 100), -60, "nothing to count")
+ns.TrackerBarsReset16(tracker); ns.TrackerBar16(tracker, { numFulfilled = 2, numRequired = 4 }, 1, 0, -50, 100); eq(made, 1, "bars are reused")
+local tr = read("FantasyGlassUI/Tracker.lua")
+assert(tr:find("ns.TrackerBarsReset16(tracker)", 1, true) and tr:find("y = ns.TrackerBar16(tracker, o, id", 1, true), "the tracker asks for the bars")
+print("PASS D16 screen: quest tracker progress bars, reused, only for objectives that count")
+
 eq(ns.ChatUnreadText16(0), nil); eq(ns.ChatUnreadText16(7), "7"); eq(ns.ChatUnreadText16(250), "99+")
 eq(ns.AgoShort16(30), "now"); eq(ns.AgoShort16(300), "5m"); eq(ns.AgoShort16(7300), "2h"); eq(ns.AgoShort16(200000), "2d"); eq(ns.AgoShort16(-1), nil)
 local c = { lines = { { at = 1000 } } }

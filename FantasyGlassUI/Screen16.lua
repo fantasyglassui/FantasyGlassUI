@@ -7,6 +7,7 @@ local _, ns = ...
 --   * errorsShort16       the commonest error lines in a few words ("No mana", "Too far")
 --   * readingRulerGame16  the reading ruler (a band in your accent under the line you point at) over the
 --                         quest log, a quest's text and books and letters
+--   * trackerBars16       a slim bar in the design's bar shape under each quest objective that counts
 -- Everything here is the add-on's own drawing, or the game's error line only moved: nothing protected is touched.
 ------------------------------------------------------------------------------------------
 
@@ -176,3 +177,56 @@ ns:NewModule("readingRulerGame16", function()
     end
     ns:Every(0.05, "Reading ruler in game windows", function() pcall(Tick) end)
 end)
+
+-- Progress bars in the quest tracker ------------------------------------------------------------
+-- (trackerBars16) under each objective with a count or a progress bar, a slim bar in the design's bar shape.
+-- How full an objective is (0 to 1), or nil when it has nothing to count. `pct` is the quest's progress bar percent.
+function ns.TrackerFraction16(o, pct)
+    if type(o) ~= "table" then return nil end
+    if o.type == "progressbar" then
+        pct = tonumber(pct)
+        if not pct or ns:IsSecret(pct) then return nil end
+        return math.max(0, math.min(1, pct / 100))
+    end
+    local have, need = o.numFulfilled, o.numRequired
+    if ns:IsSecret(have) or ns:IsSecret(need) or type(have) ~= "number" or type(need) ~= "number" or need <= 1 then return nil end
+    return math.max(0, math.min(1, have / need))
+end
+local trackerBars = setmetatable({}, { __mode = "k" })            -- [tracker] = { used = n, bars }
+function ns.TrackerBarsReset16(tracker)
+    local pool = trackerBars[tracker]
+    if not pool then return end
+    for _, b in ipairs(pool) do b:Hide() end
+    pool.used = 0
+end
+function ns.TrackerBar16(tracker, o, questID, x, y, w)
+    if type(ns.db) ~= "table" or ns.db.trackerBars16 ~= true or type(tracker) ~= "table" then return y end
+    local pct
+    if type(o) == "table" and o.type == "progressbar" and type(GetQuestProgressBarPercent) == "function" then
+        local ok, v = pcall(GetQuestProgressBarPercent, questID)
+        if ok then pct = v end
+    end
+    local frac = ns.TrackerFraction16(o, pct)
+    if not frac then return y end
+    local pool = trackerBars[tracker]
+    if not pool then pool = { used = 0 }; trackerBars[tracker] = pool end
+    pool.used = pool.used + 1
+    local bar = pool[pool.used]
+    if not bar then
+        bar = ns:NewStatusBar(tracker, true)
+        if ns.StarcutStyleBar then pcall(ns.StarcutStyleBar, ns, bar) end
+        pool[pool.used] = bar
+    end
+    bar:ClearAllPoints()
+    bar:SetPoint("TOPLEFT", tracker, "TOPLEFT", x, y - 1)
+    bar:SetSize(math.max(20, tonumber(w) or 120), 4)
+    bar:SetValue(frac)
+    if frac >= 1 or o.finished then
+        if ns.Unpaint then ns:Unpaint(bar, "SetStatusBarColor") end
+        bar:SetStatusBarColor(ns:Signal("good"))
+    else
+        ns:Paint(bar, "SetStatusBarColor", "@accent")
+    end
+    bar:Show()
+    return y - 7
+end

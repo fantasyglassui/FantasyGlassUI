@@ -1039,6 +1039,7 @@ do
             { "errorsMove16", "Movable red error line" },
             { "moveGuides16", "Alignment lines in move mode" },
             { "edgeDock16", "Panels slide away at the screen's edge" },
+            { "trackerBars16", "Quest tracker: progress bars" },
         },
         ["Look, sounds and notifications"] = {
             { "readingRulerGame16", "Reading ruler in quests and books" },
@@ -1060,6 +1061,7 @@ do
         edgeDock16 = "A panel you left against an edge of the screen slides out of the way with a sliver showing, and comes back as you point at it. Never in a fight or in move mode, and never the game's protected frames.",
         readingRulerGame16 = "The reading ruler, a soft band with a line in your accent, also over the quest log, a quest's text and books and letters. It follows the mouse.",
         chatTabCounts16 = "A thin divider in your accent between chat tabs, and on each tab how many lines came in while you were reading another. The count goes when you open the tab.",
+        trackerBars16 = "In the quest tracker, a slim bar in your accent under each objective that counts (8/10 wolves, or a progress bar), full and green when it is done. Needs Quest tracker on.",
         whisperDetails16 = "In the whisper window, each person's tab in their class color, with how long ago they last wrote (5m, 2h). Needs Whisper window on.",
     }
     for k, v in pairs(desc) do DESC[k] = v end
@@ -1106,7 +1108,7 @@ local NEEDS = {
     seasonDecor = "unitFrames", starcutSpellsTalents = "windows",     -- (15.5)
 }
 ns.featureNeeds = NEEDS
-NEEDS.barCdStyle16, NEEDS.barIdleFade16, NEEDS.chatTabCounts16 = "actionBars", "actionBars", "chat"     -- (16.0)
+NEEDS.barCdStyle16, NEEDS.barIdleFade16, NEEDS.chatTabCounts16, NEEDS.trackerBars16 = "actionBars", "actionBars", "chat", "questTracker"     -- (16.0)
 local function UnavailableFeature(self, key)
     if self.ReforgedRecorderWanted then
         if key == "questGuide" and not self:ReforgedRecorderWanted("FantasyGlassUI_Planner", "FantasyGlassUI_Gold") then return true end
@@ -1335,9 +1337,9 @@ for _, k in ipairs({ "seasonDecor", "starcutSpellsTalents" }) do
     INSTANT[k], NO_PRESET[k] = true, true
 end
 -- (16.0, batch D) read each time they matter (shown at once), and never turned on by a preset
-for _, k in ipairs({ "barIdleFade16", "whisperDetails16", "moveGuides16" }) do INSTANT[k] = true end
+for _, k in ipairs({ "barIdleFade16", "whisperDetails16", "moveGuides16", "trackerBars16" }) do INSTANT[k] = true end
 for _, k in ipairs({ "barCdStyle16", "barIdleFade16", "durabilityLow16", "tipCompact16", "tipStatDiff16", "errorsShort16", "errorsMove16",
-                     "moveGuides16", "edgeDock16", "readingRulerGame16", "chatTabCounts16", "whisperDetails16" }) do NO_PRESET[k] = true end
+                     "moveGuides16", "edgeDock16", "readingRulerGame16", "chatTabCounts16", "whisperDetails16", "trackerBars16" }) do NO_PRESET[k] = true end
 do
     local instant = ns.ApplyInstant
     function ns:ApplyInstant() instant(self); if ns.ApplyLooks15 then pcall(ns.ApplyLooks15, ns) end; if ns.ApplyLooks155 then pcall(ns.ApplyLooks155, ns) end end

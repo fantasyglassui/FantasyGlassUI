@@ -654,6 +654,7 @@ ns.defaults = {
     moveGrid16       = 8,           -- (16.0) the move-mode snap grid's size (8 as before)
     moveGuides16     = false,       -- (16.0) alignment lines while a panel is dragged
     edgeDock16       = false,       -- (16.0) panels against a screen edge slide away until pointed at (never in a fight)
+    trackerBars16    = false,       -- (16.0) a slim progress bar under each quest objective that counts
     starcutDiamond = 100,           -- (14.0) the size of the Starcut diamond portraits, % of what the frame's height gives (70 to 140)
     starcutZoom = 100,              -- (14.0) how far the picture in a Starcut diamond is zoomed in, % (100 to 150)
     starcutRaceArt = false,         -- (14.0) a player's Starcut diamond shows their race's picture

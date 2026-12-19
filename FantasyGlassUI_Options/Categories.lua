@@ -618,6 +618,7 @@ do
         ["Accessibility › Seeing"] = { "readingRulerGame16" },
         ["Accessibility › Focus and calm"] = { "errorsShort16" },
         ["Quests and map › Info bar"] = { "durabilityLow16" },
+        ["Quests and map › Quests"] = { "trackerBars16" },
         ["Layout and profiles › Moving and scale"] = { "moveGuides16", "edgeDock16", "errorsMove16" },
     }
     for sec, keys in pairs(place) do
