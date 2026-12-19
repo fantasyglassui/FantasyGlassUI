@@ -43,7 +43,9 @@ local function CategoryShown(cat)
     return false
 end
 local function Navigation()
-    return ns:SettingsSimple() and ns:ReforgedNavigation() or ns.settingsCategories
+    if ns:SettingsSimple() then return ns:ReforgedNavigation() end
+    if ns.ShortNavOn16 and ns.ShortNavOn16() then return ns.ShortNavigation16() end     -- (16.0) rare sections under More
+    return ns.settingsCategories
 end
 O.SectionShown, O.CategoryShown = SectionShown, CategoryShown
 function O.CategoryHasSettings(cat)
@@ -525,7 +527,8 @@ local function Build()
         local y, nc, ns2 = 0, 0, 0
         local pickedTop
         local openCat = O.current and (O.current.home and O.current or O.current.category)
-        if ns:SettingsSimple() and O.current and not O.current.home then openCat = ns:ReforgedSectionGroup(O.current) end
+        if ns:SettingsSimple() and O.current and not O.current.home then openCat = ns:ReforgedSectionGroup(O.current)
+        elseif ns.ShortNavOn16 and ns.ShortNavOn16() and O.current and not O.current.home then openCat = ns.ShortNavGroup16(O.current) or openCat end
         for _, cat in ipairs(Navigation()) do
             if CategoryShown(cat) then
                 nc = nc + 1
@@ -583,7 +586,7 @@ local function Build()
                   clickcast = "frames:Raid frames", colors = "look:Class colors" }
     O.OLD_PAGES = OLD
     function O.Open(id, asked)
-        local place = ns:SettingsSection(id) or ns:SettingsCategory(id) or ns:ReforgedNavGroup(id)
+        local place = ns:SettingsSection(id) or ns:SettingsCategory(id) or ns:ReforgedNavGroup(id) or (ns.ShortNavByID16 and ns.ShortNavByID16(id))
         if not place and OLD[id] then return O.Open(OLD[id], id) end
         if not place then return false end
         if place.sections and not place.home then                    -- a category: its first section shown
@@ -970,6 +973,7 @@ local function Build()
         searchBox:ClearFocus()
         if hit.commandPath then return ns.commandRegistry.prepare(hit.commandPath) end
         if hit.toolID then return ns.toolsRegistry.open(hit.toolID) end
+        if hit.packID then return ns.ShowPacks16 and ns:ShowPacks16(hit.packID) end     -- (16.0) a switch in a pack that is not there
         local sec = hit.section or O.SectionOfHit(hit)
         if not sec or (not sec.home and sec.category and sec.category.guide and not CategoryShown(sec.category)) then return false end
         local target = hit.frame
@@ -1073,6 +1077,11 @@ local function Build()
         local tools = ns.toolsRegistry and ns.toolsRegistry.search(q) or {}
         local commands = ns.commandRegistry and ns.commandRegistry.directory(q) or {}
         MergeSearchHits(hits, tools, commands, maxHits)
+        if ns.SettingsPackHits16 then                                   -- (16.0) switches in packs that are not installed or are off
+            local packHits = ns.SettingsPackHits16(q, 2)
+            while #packHits > 0 and #hits > maxHits - #packHits do table.remove(hits) end
+            for _, h in ipairs(packHits) do hits[#hits + 1] = h end
+        end
         O.frame.searchHits = hits
         if #hits == 0 then
             if q == "" or #q < 2 then results:Hide(); return hits end
@@ -1094,7 +1103,7 @@ local function Build()
             local key = O.HitKey(hit)                            -- (14.5, idea 204: the setting's value beside its name)
             local word = key and O.ValueWord(key)
             row.text:SetText(word and (hit.label .. "  |cff9aa4b4" .. word .. "|r") or hit.label)
-            row.where:SetText(hit.commandPath and ns:Tr("Command directory") or hit.toolID and (ns:Tr("Tools").." › "..ns:Tr(hit.toolCategory)) or O.Breadcrumb(hit.section))
+            row.where:SetText(hit.packWhere or hit.commandPath and ns:Tr("Command directory") or hit.toolID and (ns:Tr("Tools").." › "..ns:Tr(hit.toolCategory)) or O.Breadcrumb(hit.section))
             row:Show()
         end
         for i = #hits + 1, #results.rows do results.rows[i]:Hide() end

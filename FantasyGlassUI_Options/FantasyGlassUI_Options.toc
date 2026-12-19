@@ -31,3 +31,4 @@ LookPage.lua
 LayoutPage.lua
 CombatPage.lua
 Config.lua
+Settings16.lua

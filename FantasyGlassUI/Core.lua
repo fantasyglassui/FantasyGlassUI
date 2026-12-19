@@ -772,6 +772,10 @@ ns.defaults = {
     cueLowHealth16   = false,       -- the game's sound for low health
     cueAggro16       = false,       -- the game's sound when you take aggro in a group (a tank: lose it)
     cueKickReady16   = false,       -- the game's sound when your interrupt is ready again in a fight
+    packVersionLine16 = false,      -- (16.0) one line at login when a pack's version is not the core's, once per pair (Packs16.lua)
+    dataSizeWatch16  = false,       -- (16.0) a line when one part of the saved data passes dataSizeLimit16 MB, with a tidy-up (Doctor16.lua)
+    dataSizeLimit16  = 5,           -- (16.0) the size, in MB, for the saved-data watch
+    settingsShortTree16 = false,    -- (16.0) the settings list: rarely used sections under More (Options/Settings16.lua)
 }
 
 -- Reforged: keep unrelated suites opt-in. Existing explicit profile choices survive
@@ -3637,6 +3641,7 @@ function ns:NewModule(key, fn, requires, optional)
     local deps, hints = dependencies(requires), dependencies(optional)
     table.insert(self.modules, { key = key, fn = fn, requires = deps, optional = hints })
     if ns.NoteModuleFile then pcall(ns.NoteModuleFile, key) end   -- (14.5) which file holds it, so a blocked action names its feature
+    if ns.NoteModuleFolder16 then pcall(ns.NoteModuleFolder16, key) end   -- (16.0) which folder holds it, for /fgui perf packs (Packs16.lua)
 end
 
 -- Bag helpers ------------------------------------------------------------------
@@ -4328,6 +4333,11 @@ ns.helpLines = {
     { "/fgui perf fight", "measure the add-on through your next fight, then a report to send" },
     { "/fgui perf memory", "each part's memory against its budget" },
     { "/fgui perf startup", "how long each feature took to start, and which started after the loading screen" },
+    { "/fgui perf packs", "how long the core and each optional pack took at login" },
+    { "/fgui packs", "the optional packs: which are installed, their versions, what each adds and where to get it" },
+    { "/fgui doctor", "the self-check, the version check and the conflict check, with what to fix first" },
+    { "/fgui changed", "only the settings that differ from how they came, each with a reset" },
+    { "/fgui setup layout", "the setup again for your layout and features, leaving your look as it is" },
     { "/fgui tree", "how the window under your mouse is built (for restyling requests)" },
     { "/fgui strings", "every label shown so far, laid out for translators" },
 }
@@ -4621,6 +4631,8 @@ local function LegacySlash(msg, initialized)
         ns:ResetProfileCommand()
     elseif msg == "setup" or msg == "role" then
         ns:ShowSetup()
+    elseif msg == "setup layout" then                               -- (16.0) the setup again, the look left as it is
+        if ns:LoadOptions() and ns.SetupKeepLook16 then ns:SetupKeepLook16() end
     elseif msg == "move" then
         ns:ToggleMove()
     elseif msg == "test" or msg == "preview" then

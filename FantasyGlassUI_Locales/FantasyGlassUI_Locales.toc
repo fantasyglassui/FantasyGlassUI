@@ -24,3 +24,4 @@ Locales16_C.lua
 Locales16_E.lua
 Locales16_B.lua
 Locales16_D.lua
+Locales16_A.lua

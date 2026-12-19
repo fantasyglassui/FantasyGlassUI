@@ -650,6 +650,7 @@ local function BuildReady(page)
 end
 
 local function Show(n)
+    if ns.setupKeepLook16 and n == 3 then n = (step or 1) < 3 and 4 or 2 end      -- (16.0: /fgui setup layout leaves the look, Settings16.lua)
     step = math.max(1, math.min(#STEPS, n))
     for i, page in ipairs(pages) do
         if i == step then page:Show() else page:Hide() end
@@ -746,8 +747,9 @@ local function Build()
     end)
 end
 
-function ns:ShowSetup(startAt)
+function ns:ShowSetup(startAt, keepLook)
     ns:InitDB()
+    ns.setupKeepLook16 = type(keepLook) == "table" and keepLook or nil     -- (16.0) "Your look" skipped, the look kept
     if not frame then Build() end
     for _, refresh in ipairs(refreshers) do pcall(refresh) end
     Show(tonumber(startAt) or 1)

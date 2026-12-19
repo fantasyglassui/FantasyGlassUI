@@ -265,6 +265,8 @@ local groups = {
         { "themeRaidLock",  "Theme lock in raids" },
         { "loginSplash", "Login splash" },
         { "loginLine",   "\"Loaded\" line in chat at login" },
+        { "packVersionLine16", "Packs: say when a version does not match" },     -- (16.0)
+        { "dataSizeWatch16", "Saved data: say when a part grows too big" },     -- (16.0)
         { "dailyTip",    "A tip a day at login" },     -- (15.0)
         { "loginBriefing", "Login briefing: what is waiting" },
         { "briefMailExpiry", "Login briefing: mail about to leave" },     -- (15.5)
@@ -773,6 +775,8 @@ local DESC = {
     bossTimer     = "A small panel with the time on the current boss and the time since you entered the dungeon or raid. When a boss dies you are told the time and your best, from the run log (/fgui runs), so the two always agree.",
     dailyTip      = "One line in chat after the login line, once a day, about something the add-on can do. Click [Tips off] at its end to stop them; /fgui dailytip shows one now. Not while the login line is off.",     -- (15.0)
     loginLine     = "The one line in chat when you log in, with the version. Off: Fantasy Glass UI only speaks up in chat when something needs you (a new version, a problem).",
+    packVersionLine16 = "At login, one line in chat when an installed pack (Planner, Gold, Analytics or Workbench) is not the same version as Fantasy Glass UI, saying which to update. Once for each pair of versions. /fgui packs shows them all.",     -- (16.0)
+    dataSizeWatch16 = "Once a session, a line in chat when one part of the saved data (guides, gold, prices...) grows past the size you set, with Tidy up: it lists old records and removes them only when you confirm. Measured out of a fight, in small slices.",     -- (16.0)
     loginBriefing = "A few seconds after you log in, one small window says what is waiting: crafts ready, mail on your other characters, lockouts that have reset, rested experience and the jobs left on your checklist. Only when something is waiting; /fgui briefing shows it at any time.",
     milestones    = "A short notice and a sound when you reach a milestone: 100, 1,000, 10,000 kills; 100 quests; your first boss and your 100th; your first run; 1,000 gold made; and more. They are listed with the day on the stats page (/fgui stats). Needs Lifetime stats.",
     lifetimeStats = "/fgui stats: one page of totals for this character and for all of them together - time played, levels, quests, kills, deaths, gold made and spent, items looted, bosses killed, dungeon and raid runs with their best times, and time spent farming. The counts start the day this version first runs.",
