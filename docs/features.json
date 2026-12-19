@@ -356,11 +356,6 @@
      "desc": "A warning when a monster turns on you in a group and you are not the tank."
     },
     {
-     "key": "cooldowns",
-     "label": "Cooldown tracker",
-     "desc": "A row of abilities you choose, each showing its cooldown. Choose them below."
-    },
-    {
      "key": "customAlerts",
      "label": "Custom alerts",
      "desc": "Alerts you make yourself, below: when your health or mana is low, a buff is missing, an ability is ready, your target casts, your bags are nearly full... show a line, play a sound, or say it."
@@ -373,12 +368,12 @@
     {
      "key": "cdTimeline",
      "label": "Cooldown timeline",
-     "desc": "The abilities on your cooldown tracker list sliding along one slim bar towards ready, with the last seconds stretched out so they are easy to read. In a fight the game may hide cooldowns: those wait at the right end with the game's own sweep."
+     "desc": "Your tracked abilities sliding along one slim bar towards ready, with the last seconds stretched out so they are easy to read. In a fight the game may hide cooldowns: those wait at the right end with the game's own sweep."
     },
     {
      "key": "cooldownPulse",
      "label": "Cooldown pulse",
-     "desc": "When an ability on the cooldown tracker comes off cooldown, its icon appears in the middle of the screen for a moment. Choose the abilities below; place the pulse in move mode."
+     "desc": "When a tracked ability comes off cooldown, its icon appears in the middle of the screen for a moment. Choose the abilities below; place the pulse in move mode."
     },
     {
      "key": "rotationHelper",
@@ -584,12 +579,6 @@
      "new": true
     },
     {
-     "key": "cdGrouped",
-     "label": "Cooldown tracker: in groups",
-     "desc": "The cooldown tracker's abilities in three groups, defensive, offensive and utility, each with its small heading. An ability's group is guessed from its description in the game; /fgui cdgroup <ability> defensive sets it yourself.",
-     "new": true
-    },
-    {
      "key": "castLatency",
      "label": "Cast bar: latency marker",
      "desc": "The end of your cast bar is shaded for as long as your latency (at least the game's spell queue window): once the fill reaches it, you can start your next cast.",
@@ -611,6 +600,24 @@
      "key": "fightDetails",
      "label": "Fight log: what I pressed, cooldowns and healing",
      "desc": "Each fight in /fgui fights also shows what you pressed and how often, the abilities on your rotation list you did not use, when your cooldowns went (on a small timeline), how long your energy, rage or mana sat full (and about how much that cost), and the healing you received. Hidden values in boss fights are left out.",
+     "new": true
+    },
+    {
+     "key": "fightGaps16",
+     "label": "Fight log: gaps with nothing cast",
+     "desc": "Each fight in /fgui fights also shows the stretches of more than two seconds when you cast nothing, on a small timeline, and how much of the fight you were busy. Auto attacks do not count.",
+     "new": true
+    },
+    {
+     "key": "fightTools16",
+     "label": "Fight log: compare and copy fights",
+     "desc": "/fgui fights compare puts two fights side by side (the same boss or dummy where there is one). /fgui fights copy gives one line about a fight in a box to copy, for Discord or chat. Nothing is sent for you.",
+     "new": true
+    },
+    {
+     "key": "deathPatterns16",
+     "label": "Death patterns (/fgui deaths)",
+     "desc": "Notes each death of this character: what killed you, where, and the potion, healthstone or life-saving spell you still had ready. /fgui deaths shows what keeps happening over your last 20.",
      "new": true
     },
     {
@@ -1087,6 +1094,36 @@
      "new": true
     },
     {
+     "key": "plannerGroupCode",
+     "label": "Route: plan with friends' group codes",
+     "desc": "Plan a route your whole group can do. /fgui guide groupcode shows your code: your level and the quests in your log. Paste it in chat yourself; each friend adds it with /fgui guide groupcode add, and you add theirs. While codes are added the route keeps the quests everyone has and new ones all of you can take. Adding a code switches this on; /fgui guide groupcode clear switches it off. Nothing is sent for you.",
+     "new": true
+    },
+    {
+     "key": "plannerReplayPlan",
+     "label": "Route: planned against played",
+     "desc": "Keeps each plan you follow (its experience an hour and its zones), today and yesterday. /fgui guide planvs sets that against the path you really took: the pace you made, the time lost standing, and the time in zones no plan went to.",
+     "new": true
+    },
+    {
+     "key": "plannerNextTrain",
+     "label": "Route: level-up preview",
+     "desc": "Keeps your class trainer's list as you open it. /fgui guide nextlevel says what it teaches at your next level and where the trainer on your route is, and at each level up one line names what you can now learn. Learning is yours to do.",
+     "new": true
+    },
+    {
+     "key": "plannerTurninBatch",
+     "label": "Route: hand in together at one quest giver",
+     "desc": "When the route comes back to the same quest giver later, a hand-in there of a quest you have already finished is moved up beside the first, so one visit hands in all of them.",
+     "new": true
+    },
+    {
+     "key": "plannerAltLight",
+     "label": "Route: lighter for alts",
+     "desc": "For a second character: quests in zones where your other characters spent two hours or more count for less, so the route leans to zones you have not played much.",
+     "new": true
+    },
+    {
      "key": "questLog",
      "label": "Quest log (L / /ql)",
      "desc": "Our quest log window (L, or /ql)."
@@ -1161,6 +1198,66 @@
      "key": "seasonDecor",
      "label": "Seasonal decorations on frames",
      "desc": "On a holiday's days (Winter Veil, Love is in the Air, the Lunar Festival, Midsummer, Brewfest, Hallow's End) your frame, your target's and the minimap each wear a small charm of it: a snowflake, a heart, a lantern, a flame, a stein or a pumpkin. Whatever theme you wear; nothing moves; nothing on other days.",
+     "new": true
+    },
+    {
+     "key": "sigEverywhere16",
+     "label": "Signature pieces on the game's windows",
+     "desc": "With a Signature design on, the game's own windows, tooltips, the world map and the spellbook wear its corners and a divider along their top and bottom rim, where the add-on already dresses them. Only pictures: nothing is moved or resized.",
+     "new": true
+    },
+    {
+     "key": "sigMinimap16",
+     "label": "Minimap ring in the design's colours",
+     "desc": "With a Signature design on, the round or diamond minimap's ring takes the design's second accent and its compass stars the design's highlight.",
+     "new": true
+    },
+    {
+     "key": "sigDayNight16",
+     "label": "Signature day versions by day",
+     "desc": "Every Signature design has a day version with light panels and dark words. With this on, it is worn from 6:00 to 18:00 by the game's clock, and the design itself at night. The design you chose stays chosen. Never redrawn in a fight.",
+     "new": true
+    },
+    {
+     "key": "sigHighContrast16",
+     "label": "Signature designs in high contrast",
+     "desc": "Every Signature design has a high-contrast version: the same shapes and artwork, near-black panels, a bright rim and white words. With this on, it is worn in place of the design you chose.",
+     "new": true
+    },
+    {
+     "key": "sigQuiet16",
+     "label": "Quiet Signature designs",
+     "desc": "Signature designs keep their shapes, but rims and glows stay at one low strength whatever the Starcut slider says, and their breathing stars and sparkles hold still.",
+     "new": true
+    },
+    {
+     "key": "sigSplash16",
+     "label": "Splash, AFK and screenshot frame in the design",
+     "desc": "The login splash, the AFK screen and the screenshot frame wear the Signature design's corners and divider, and the splash says which design it is.",
+     "new": true
+    },
+    {
+     "key": "sigLevelUp16",
+     "label": "A quiet level-up moment",
+     "desc": "When you gain a level, a small card with the design's star and your new level shows for four seconds near the top of the screen. No sound; with Reduce motion it does not fade.",
+     "new": true
+    },
+    {
+     "key": "sigSounds16",
+     "label": "Quiet sounds per design",
+     "desc": "Clicks and windows opening and closing in a quiet sound of the game's own, a different set for each Signature design. Off: the usual sounds.",
+     "new": true
+    },
+    {
+     "key": "zoneMood16",
+     "label": "Zone moods: a slight tint by place",
+     "desc": "Panels lean very slightly warm in cities and inns, cool in dungeons, violet in raids and red in battlegrounds and arenas. Each colour keeps its lightness, so words read exactly as before. Changes after a fight.",
+     "new": true
+    },
+    {
+     "key": "themeAccountDefault16",
+     "label": "Account theme for new characters",
+     "desc": "A character with no theme of its own starts in the account's theme (Make this the account's theme, under Signature designs) and keeps it as its own from then on, so each character can still pick another.",
      "new": true
     },
     {
@@ -1254,6 +1351,18 @@
      "desc": "The one line in chat when you log in, with the version. Off: Fantasy Glass UI only speaks up in chat when something needs you (a new version, a problem)."
     },
     {
+     "key": "packVersionLine16",
+     "label": "Packs: say when a version does not match",
+     "desc": "At login, one line in chat when an installed pack (Planner, Gold, Analytics or Workbench) is not the same version as Fantasy Glass UI, saying which to update. Once for each pair of versions. /fgui packs shows them all.",
+     "new": true
+    },
+    {
+     "key": "dataSizeWatch16",
+     "label": "Saved data: say when a part grows too big",
+     "desc": "Once a session, a line in chat when one part of the saved data (guides, gold, prices...) grows past the size you set, with Tidy up: it lists old records and removes them only when you confirm. Measured out of a fight, in small slices.",
+     "new": true
+    },
+    {
      "key": "dailyTip",
      "label": "A tip a day at login",
      "desc": "One line in chat after the login line, once a day, about something the add-on can do. Click [Tips off] at its end to stop them; /fgui dailytip shows one now. Not while the login line is off.",
@@ -1279,6 +1388,36 @@
      "key": "milestones",
      "label": "Milestones: a notice when one is reached",
      "desc": "A short notice and a sound when you reach a milestone: 100, 1,000, 10,000 kills; 100 quests; your first boss and your 100th; your first run; 1,000 gold made; and more. They are listed with the day on the stats page (/fgui stats). Needs Lifetime stats."
+    },
+    {
+     "key": "sinceLast16",
+     "label": "Since last time: a card after days away",
+     "desc": "After a few days away (three unless set with /fgui sincelast days 5), one card at login shows your last stretch of play: level, gold, gear, reputation and quests, and who else you played meanwhile.",
+     "new": true
+    },
+    {
+     "key": "personalBests16",
+     "label": "Personal bests (/fgui bests)",
+     "desc": "Keeps your bests with the day each was set: fastest level, best gold in an hour, best damage a second and most damage in a fight, longest fight survived and best dummy run. /fgui bests shows them.",
+     "new": true
+    },
+    {
+     "key": "sessionNudge16",
+     "label": "Session length nudge",
+     "desc": "After two hours of play (or the time set with /fgui sessionnudge 90), one gentle line in chat with your session so far, then again after each as many more. Never during a fight.",
+     "new": true
+    },
+    {
+     "key": "monthlyRecap16",
+     "label": "Monthly recap (/fgui month)",
+     "desc": "Notes each day's play time, level and gold for each character. /fgui month shows the month with a bar for each day, and the months before.",
+     "new": true
+    },
+    {
+     "key": "zonePace16",
+     "label": "Levelling pace by zone",
+     "desc": "Times your levelling in each zone: experience an hour and part of a level an hour. /fgui zonepace lists your zones, fastest first; /fgui zonepace all adds your other characters.",
+     "new": true
     },
     {
      "key": "bossGuide",
@@ -1902,6 +2041,42 @@
      "desc": "A Skill-ups button on the profession window: the recipes you know that still give skill points, best first. What you can make now comes first, then what needs the fewest materials (counting your other characters), orange before yellow before green."
     },
     {
+     "key": "craftPlan16",
+     "label": "Crafting plan for all my characters",
+     "desc": "/fgui craftplan turns every character's crafting queue into steps in order: what one of your characters can make for a later step comes first, and each step says what it needs and who holds it.",
+     "new": true
+    },
+    {
+     "key": "shopList16",
+     "label": "Shopping list for my crafting queues",
+     "desc": "/fgui shoplist lists what all your crafting queues still need after every character's bags, bank and mail, each from its cheapest source, with a box to copy the list.",
+     "new": true
+    },
+    {
+     "key": "recipeFinder16",
+     "label": "Recipe finder",
+     "desc": "/fgui findrecipe <item> says which of your characters can make it, or, when none can, the trainers and vendors you have seen that teach or sell it.",
+     "new": true
+    },
+    {
+     "key": "gatherRoute16",
+     "label": "Gatherer's route on the map",
+     "desc": "/fgui gatherroute draws a loop on the world map through this zone's herb and ore spots that your skill can gather, starting nearest to you. /fgui gatherroute off takes it away.",
+     "new": true
+    },
+    {
+     "key": "craftRequests16",
+     "label": "Craft requests between my characters",
+     "desc": "On an alt, /fgui request <item> [count] [for <name>] asks one of your characters for a craft. That character sees it at the bank or the mailbox; /fgui requests lists them. Nothing is mailed or made for you.",
+     "new": true
+    },
+    {
+     "key": "profMilestones16",
+     "label": "Profession milestones",
+     "desc": "/fgui profnext shows the next rank of each profession, the skill and level it needs and the limit it raises, and the next recipes a trainer teaches.",
+     "new": true
+    },
+    {
      "key": "bagSecMine",
      "label": "Bags: my own rules",
      "desc": "The sections you make yourself with the bag rules below (or /fgui bagrules). They come first: the first rule an item meets decides its section."
@@ -2071,11 +2246,6 @@
      "new": true
     },
     {
-     "key": "goldAuctionPanel",
-     "label": "Gold ideas at the auction house",
-     "desc": "Beside the auction house, a panel of ways to make gold with what this character has. It loads the gold folder the first time you open the auction house; off, the auction house loads and shows nothing of it."
-    },
-    {
      "key": "goldLedger",
      "label": "Gold: where it went",
      "desc": "Where your gold went: every change in your gold is noted by day and kind (repairs, training, auction deposits and purchases, sales, mail, flights, quests, loot) for 60 days. /fgui ledger shows it."
@@ -2096,6 +2266,18 @@
      "key": "goldLogoutLine",
      "label": "Gold: today's line as I log out",
      "desc": "As you log out or quit, one line: the gold you earned and spent today, and where most of it came from. It reads Gold: where it went.",
+     "new": true
+    },
+    {
+     "key": "goldStaleHide",
+     "label": "Gold: leave out ideas from old prices",
+     "desc": "The gold window stops suggesting ideas priced from auction prices older than seven days (or the days you set with /fgui priceage 5), and its footer says how many it left out. /fgui priceage shows how old this auction house's prices are.",
+     "new": true
+    },
+    {
+     "key": "goldReagentCheck",
+     "label": "Gold: check materials before crafting",
+     "desc": "As a profession window opens, one line when some of your recipes cost more in materials than they sell for, at most once in five minutes. /fgui craftcost lists each recipe's materials against what it sells for.",
      "new": true
     },
     {
@@ -3465,11 +3647,6 @@
    "new": true
   },
   {
-   "cmd": "/fgui cdgroup <ability> defensive",
-   "desc": "put a tracked cooldown in a group: defensive, offensive or utility (alone: guessed)",
-   "new": true
-  },
-  {
    "cmd": "/fgui fights",
    "desc": "your last fights: your damage and healing by ability, and your interrupts",
    "new": true
@@ -4088,6 +4265,31 @@
   {
    "cmd": "/fgui perf startup",
    "desc": "how long each feature took to start, and which started after the loading screen",
+   "new": true
+  },
+  {
+   "cmd": "/fgui perf packs",
+   "desc": "how long the core and each optional pack took at login",
+   "new": true
+  },
+  {
+   "cmd": "/fgui packs",
+   "desc": "the optional packs: which are installed, their versions, what each adds and where to get it",
+   "new": true
+  },
+  {
+   "cmd": "/fgui doctor",
+   "desc": "the self-check, the version check and the conflict check, with what to fix first",
+   "new": true
+  },
+  {
+   "cmd": "/fgui changed",
+   "desc": "only the settings that differ from how they came, each with a reset",
+   "new": true
+  },
+  {
+   "cmd": "/fgui setup layout",
+   "desc": "the setup again for your layout and features, leaving your look as it is",
    "new": true
   },
   {

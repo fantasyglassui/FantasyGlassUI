@@ -101,17 +101,17 @@ A whole category of its own, and a [page on the website](https://fantasyglassui.
 
 ## Every switch, section by section
 
-487 switches and 330 commands, each one searchable on [the website](https://fantasyglassui.com/features/):
+517 switches and 334 commands, each one searchable on [the website](https://fantasyglassui.com/features/):
 
 - **[Frames, bars and nameplates](https://fantasyglassui.com/features/#s-frames-bars-and-nameplates)**: 52 switches
 - **[Action bars](https://fantasyglassui.com/features/#s-action-bars)**: 8 switches
-- **[Combat and groups](https://fantasyglassui.com/features/#s-combat-and-groups)**: 77 switches
+- **[Combat and groups](https://fantasyglassui.com/features/#s-combat-and-groups)**: 78 switches
 - **[Minimap and info bar](https://fantasyglassui.com/features/#s-minimap-and-info-bar)**: 26 switches
-- **[Windows, tooltips and quests](https://fantasyglassui.com/features/#s-windows-tooltips-and-quests)**: 43 switches
-- **[Look, sounds and notifications](https://fantasyglassui.com/features/#s-look-sounds-and-notifications)**: 61 switches
+- **[Windows, tooltips and quests](https://fantasyglassui.com/features/#s-windows-tooltips-and-quests)**: 48 switches
+- **[Look, sounds and notifications](https://fantasyglassui.com/features/#s-look-sounds-and-notifications)**: 78 switches
 - **[Chat and people](https://fantasyglassui.com/features/#s-chat-and-people)**: 69 switches
-- **[Bags and bag rules](https://fantasyglassui.com/features/#s-bags-and-bag-rules)**: 26 switches
-- **[Vendors, trainers and mail](https://fantasyglassui.com/features/#s-vendors-trainers-and-mail)**: 42 switches
+- **[Bags and bag rules](https://fantasyglassui.com/features/#s-bags-and-bag-rules)**: 32 switches
+- **[Vendors, trainers and mail](https://fantasyglassui.com/features/#s-vendors-trainers-and-mail)**: 43 switches
 - **[Done for you](https://fantasyglassui.com/features/#s-done-for-you)**: 17 switches
 - **[Game settings](https://fantasyglassui.com/features/#s-game-settings)**: 26 switches
 - **[Quest guides](https://fantasyglassui.com/features/#s-quest-guides)**: 40 switches
