@@ -21,4 +21,6 @@ Briefing.lua
 FightHistory.lua
 FightRecorder.lua
 FightDetails.lua
+Fights16.lua
+Progress16.lua
 AnalyticsReady.lua
