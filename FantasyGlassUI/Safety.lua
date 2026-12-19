@@ -384,6 +384,16 @@ local function SettingValue(v)
     return v
 end
 ns.SettingName, ns.SettingValue = SettingName, SettingValue
+-- (16.0) A change's tooltip: its name, the date and time it was made, and how to undo it (no gaps, for ipairs).
+function ns.HistoryTip16(name, d)
+    local tip = { name }
+    if type(d) == "table" and type(d.t) == "number" and d.t > 0 and type(date) == "function" then
+        local ok, when = pcall(date, "%Y-%m-%d %H:%M", d.t)
+        if ok and type(when) == "string" then tip[#tip + 1] = when end
+    end
+    if type(d) == "table" and not d.bulk then tip[#tip + 1] = ns:Tr("Click to put it back as it was.") end
+    return tip
+end
 function ns:ShowSettingHistory()
     if ns.LoadOptions then pcall(ns.LoadOptions, ns) end          -- (the switches' names live with the options)
     ns:NoteSettingChanges()
@@ -402,7 +412,7 @@ function ns:ShowSettingHistory()
             click = (not d.bulk) and function()
                 if ns:UndoSettingChange(i) then ns:Print("Undone: %s. Some changes show after a /reload.", name); ns:ShowSettingHistory() end
             end or nil,
-            tip = { name, (not d.bulk) and ns:Tr("Click to put it back as it was.") or nil },
+            tip = ns.HistoryTip16(name, d),     -- (16.0) with the date it changed
         }
     end
     if redo and redoProfile==ns.profile and redo.isSet~=nil then

@@ -368,6 +368,18 @@ function ns.PackStartupRows16(costs, folders, loads, memory)
     end
     return rows
 end
+-- Short lines for /fgui perf startup: the core and each loaded pack, set in a little.
+function ns.PackStartupLines16()
+    local out = {}
+    local statuses = ns.PackStatuses16()
+    for _, r in ipairs(ns.PackStartupRows16(ns.moduleCost, ns.moduleFolder16, ns.folderLoadMs16)) do
+        local p = ns.PackByID16(r.addon)
+        if not p or (statuses[p.id] and statuses[p.id].loaded) then
+            out[#out + 1] = { left = Tr(r.label), right = format("%.0f ms", r.ms), indent = 12, tone = "dim" }
+        end
+    end
+    return out
+end
 function ns:ShowPackStartup16()
     local memory = {}
     if type(UpdateAddOnMemoryUsage) == "function" and type(GetAddOnMemoryUsage) == "function" and ns:CanColdLoadAddon() then

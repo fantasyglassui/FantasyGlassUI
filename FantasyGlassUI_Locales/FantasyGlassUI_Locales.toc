@@ -20,3 +20,4 @@ Locales_ptBR.lua
 Locales_itIT.lua
 Locales_koKR.lua
 Locales_zhCN.lua
+Locales16_A.lua

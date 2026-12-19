@@ -257,6 +257,7 @@ function ns:ShowStartupTimes()
     for _, r in ipairs(rows) do if r.later then later = later + r.ms else atLogin = atLogin + r.ms end end
     local lines = { { left = ns:AccentHex() .. ns:Tr("At login") .. "|r", right = format("%.0f ms", atLogin) },
                     { left = ns:AccentHex() .. ns:Tr("After the loading screen") .. "|r", right = format("%.0f ms", later) } }
+    if ns.PackStartupLines16 then for _, l in ipairs(ns.PackStartupLines16()) do lines[#lines + 1] = l end end     -- (16.0) the core and each pack
     if budget <= 0 then
         lines[#lines + 1] = { left = ns:Tr("Startup budget is 0: every feature starts at login."), tone = "dim" }
     end
