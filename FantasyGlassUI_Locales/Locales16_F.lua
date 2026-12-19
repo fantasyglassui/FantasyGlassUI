@@ -1295,7 +1295,7 @@ do
     L["%s, a vendor in %s"] = "%s, %s의 상인"
     L["A %s trainer teaches it"] = "%s 전문 기술자가 가르칩니다"
     L["whoever can make it"] = "제작 가능한 캐릭터"
-    L["%s asks %s"] = "%s → %s 요청"
+    L["%s asks %s"] = "%s님이 %s님에게 요청"
     L["Click again to mark it done"] = "완료로 표시하려면 다시 클릭"
     L["No requests. On an alt, /fgui request Bolt of Silk Cloth 4 for Ilsa asks your crafter."] = "요청이 없습니다. 부캐에서 /fgui request Bolt of Silk Cloth 4 for Ilsa로 제작자에게 요청하세요."
     L["%d × %s for %s"] = "%d × %s (%s 요청)"
