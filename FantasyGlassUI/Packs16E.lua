@@ -154,6 +154,7 @@ end)
 ns:NewModule("goldReagentCheck", function()
     local ev = CreateFrame("Frame")
     pcall(ev.RegisterEvent, ev, "TRADE_SKILL_SHOW")
+    pcall(ev.RegisterEvent, ev, "CRAFT_SHOW")                        -- (Enchanting's window in Classic)
     local lastSaid = 0
     ev:SetScript("OnEvent", ns:Guard("Check materials before crafting", function()
         ns:After(1, function()
