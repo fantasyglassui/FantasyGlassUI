@@ -761,8 +761,9 @@ function ns:CheckNew(quiet)
     try("Celestial themes", function()
         local n = 0
         for _, key in ipairs(ns.themeOrder) do local t = ns.themes[key]; if t and t.style == "CELESTIAL" and not t.custom then n = n + 1 end end
-        -- (15.0) 51: idea 120 added the summer season theme (Short Night); (15.6) 56 with the five Signature designs
-        return (n == 56) and "OK" or "CHECK", format("%d celestial themes; this one is %s", n, tostring(ns.style))
+        -- (15.0) 51: idea 120 added the summer season theme (Short Night); (15.6) 56 with the five Signature designs;
+        -- (16.0) 61 with five more
+        return (n == 61) and "OK" or "CHECK", format("%d celestial themes; this one is %s", n, tostring(ns.style))
     end)
     try("Celestial art", function()
         if ns.style ~= "CELESTIAL" then return "OK", "shown with a Celestial theme (pick one and /reload to see it)" end

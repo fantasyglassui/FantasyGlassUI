@@ -1470,3 +1470,7 @@ do
         NO_PRESET[k] = true                                   -- (a look or a sound: your own choice, never a preset's)
     end
 end
+
+-- (16.0) the switches added to the groups after the labels were first read (the 16.0 batches): their labels too,
+-- so each one has its row in the settings and in the search
+for _, group in ipairs(groups) do for _, opt in ipairs(group[2]) do if ns.featureLabels[opt[1]] == nil then ns.featureLabels[opt[1]] = opt[2] end end end

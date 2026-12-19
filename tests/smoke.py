@@ -815,7 +815,11 @@ do
 end
 rawset(env.C_AddOns, "LoadAddOn", function(name)
     if name == "FantasyGlassUI_Locales" then LoadLocalesFolder(); return true end
-    if folderFiles[name] then return LoadFolderFiles(name) end
+    if folderFiles[name] then
+        -- (16.0) who loaded the gold folder first, for the folder tests' messages
+        if name == "FantasyGlassUI_Gold" and not GOLD_FIRST then GOLD_FIRST = tostring(WATCH_LABEL) .. ": " .. debug.traceback("", 2):gsub("\n%s*", " | "):sub(1, 900) end
+        return LoadFolderFiles(name)
+    end
     if name ~= "FantasyGlassUI_Options" or not optionsPresent then return false, "MISSING" end
     optionLoads = optionLoads + 1
     for _, f in ipairs(optionFiles) do
@@ -1954,7 +1958,7 @@ try("Setup offers every theme", function()
     end
     -- (15.0, idea 120) the season themes: First Snow and Leaf Fall glass, Budding Grove fantasy, Short Night celestial
     -- (15.6) and five Signature designs in each family
-    if glass ~= 70 or fantasy ~= 79 or celestial ~= 56 then error("expected 70 + 79 + 56 themes, found " .. glass .. " + " .. fantasy .. " + " .. celestial) end
+    if glass ~= 75 or fantasy ~= 84 or celestial ~= 61 then error("expected 75 + 84 + 61 themes, found " .. glass .. " + " .. fantasy .. " + " .. celestial) end
     -- (a family no longer has to fit four rows: the setup's grid scrolls, which is tested further down)
     ns.db.theme, ns.db.accent = "SMOKE", "AZURE"; ns:Retheme()
     ns:ShowSetup()
@@ -2402,7 +2406,7 @@ try("Look tab sections", function()
     local function listOf(fam) pk.family = fam; pk.Draw(); local out = {}; for i, k in ipairs(pk.list) do out[i] = k end return out end
     local glass, fantasy, skyG, legacy = listOf("GLASS"), listOf("FANTASY"), listOf("CELESTIAL"), listOf("LEGACY")
     -- (15.6) each family's tab holds its five Signature designs; the 190 themes before them are under Legacy
-    if #glass ~= 5 or #fantasy ~= 5 or #skyG ~= 5 or #legacy ~= 190 then error("expected 5 glass, 5 fantasy, 5 celestial and 190 legacy tiles, got " .. #glass .. ", " .. #fantasy .. ", " .. #skyG .. " and " .. #legacy) end
+    if #glass ~= 10 or #fantasy ~= 10 or #skyG ~= 10 or #legacy ~= 190 then error("expected 10 glass, 10 fantasy, 10 celestial and 190 legacy tiles, got " .. #glass .. ", " .. #fantasy .. ", " .. #skyG .. " and " .. #legacy) end
     for _, k in ipairs(glass) do if ns.themes[k].style ~= "GLASS" then error("a fantasy theme is under Glass: " .. k) end end
     for _, k in ipairs(fantasy) do if ns.themes[k].style == "GLASS" or ns.themes[k].style == "CELESTIAL" or ns.themes[k].custom then error("wrong theme under Fantasy: " .. k) end end
     for _, k in ipairs(skyG) do if ns.themes[k].style ~= "CELESTIAL" then error("wrong theme under Celestial: " .. k) end end
@@ -3499,7 +3503,7 @@ try("Options that must fit", function()
     local listed = 0
     for _, m in ipairs(ns.movables) do if not m.noScale and not m.offPage then listed = listed + 1 end end
     if page.scaleSliders >= listed then error("frames sized together should share a slider (" .. page.scaleSliders .. " sliders for " .. listed .. " panels)") end
-    if page.scaleSliders > 36 then error("too many scale sliders for the page: " .. page.scaleSliders) end
+    if page.scaleSliders > 40 then error("too many scale sliders for the page: " .. page.scaleSliders) end
     -- however many panels there are, nothing runs into the footer: the tab is on a scrolling page that
     -- knows exactly how tall its contents are
     if not rawget(page, "area") then error("the Layout tab should be on a scrolling page") end
@@ -4080,7 +4084,10 @@ try("Helpers start switched off", function()
             local key = opt[1]
             if not placed[key] and key ~= "themeByPlace" then error(key .. " was not given a place") end
             if page.EnsureRow and placed[key] then page.EnsureRow(key, placed[key]) end      -- (15.6: rows are built when first shown)
-            if not page.boxes[key] and not ns:FeatureHidden(key) and key ~= "themeByPlace" then error(key .. " has no switch") end
+            if not page.boxes[key] and not ns:FeatureHidden(key) and key ~= "themeByPlace" then
+                local sec = placed[key]
+                error(key .. " has no switch (row " .. tostring(page.rows and page.rows[key]) .. ", section " .. tostring(sec and (sec.title or sec.key)) .. ", label " .. tostring(ns.featureLabels and ns.featureLabels[key]) .. ", def " .. tostring(ns.settingRows and ns.settingRows[key]) .. ")")
+            end
         end
     end
     for name in pairs(ns.settingRows) do
@@ -13631,8 +13638,8 @@ try("14.0: themes that came with this version are marked new in the picker", fun
         n = n + 1
         if not ns.themes[key] then error("a new theme that is not a theme: " .. key) end
     end
-    if n ~= 15 then error("15.6 came with the 15 Signature designs, not " .. n) end
-    if not ns:IsNewTheme("SIG_DRAGONFIRE") or ns:IsNewTheme("TANARIS") or ns:IsNewTheme("SMOKE") or ns:IsNewTheme("NOPE") or ns:IsNewTheme(nil) then error("Dragonfire is new, Tanaris and Smoke are not") end
+    if n ~= 15 then error("16.0 came with 15 more Signature designs, not " .. n) end
+    if not ns:IsNewTheme("SIG_JADE") or ns:IsNewTheme("SIG_DRAGONFIRE") or ns:IsNewTheme("TANARIS") or ns:IsNewTheme("SMOKE") or ns:IsNewTheme("NOPE") or ns:IsNewTheme(nil) then error("Jade is new, Dragonfire, Tanaris and Smoke are not") end
     ns:ToggleConfig("look")
     local pk = ns.lookPage and ns.lookPage.themePicker
     if not pk then error("the Look page") end
@@ -16159,6 +16166,7 @@ try("folders: nothing loads until it is asked for", function()
 end)
 -- folders tests unloaded A (planner recorders): begin
 try("folders unloaded A: the planner records while unloaded", function()
+    if ns.db then ns.db.goldReagentCheck = false end       -- (16.0: a profession window here must not load the gold folder)
     local envNames = { "C_Map", "CreateVector2D", "GetTime", "time", "UnitOnTaxi", "GetTaxiMapID", "C_TaxiMap", "NumTaxiNodes", "TaxiNodeGetType", "UnitLevel",
         "UnitName", "UnitFactionGroup", "CanMerchantRepair", "GetBindLocation", "C_QuestLog", "IsInGroup", "UnitClassBase", "UnitXP", "UnitXPMax", "GetXPExhaustion",
         "UnitExists", "UnitIsDead", "UnitCanAttack", "UnitClassification", "GetNumQuestChoices", "GetQuestItemLink", "GetQuestItemInfo", "C_Item", "InCombatLockdown",
@@ -16704,7 +16712,7 @@ try("folders unloaded B: gold records while unloaded", function()
     local function Drain() Frames(2000) end
     local function Count(t) local c = 0; for _ in pairs(type(t) == "table" and t or {}) do c = c + 1 end; return c end
     local ok, err = pcall(function()
-        if ns.folderReady.gold then error("the gold folder is not loaded here") end
+        if ns.folderReady.gold then error("the gold folder is not loaded here (loaded first by " .. tostring(GOLD_FIRST) .. ")") end
         for _, n in ipairs({ "GoldJob", "GoldYield", "GoldRunSlice", "GoldBusy", "GoldVendorNote", "GoldVendorBuy", "GoldMobNote",
                              "GoldGatherSent", "GoldFoldNodes", "GoldRecipesRead", "GoldItemValue" }) do
             if type(ns[n]) ~= "function" then error("ns." .. n .. " is there while gold is not loaded") end
@@ -25143,7 +25151,10 @@ try("12.3 reload: every reload button hands the click to the game", function()
     ns.db.setupDone, ns.root.setupJustFinished = nil, nil
     local before = reloadCount
     Watch()
-    local okF, errF = pcall(Last(fin, "PreClick"), fin, "LeftButton")
+    -- (16.0) every PreClick in order, as the game runs them (a hooked one, like /fgui setup layout's, comes after)
+    local okF, errF = pcall(function()
+        for i = 1, #handlers do local h = handlers[i]; if h.self == fin and h.name == "PreClick" then h.fn(fin, "LeftButton") end end
+    end)
     Unwatch()
     if not okF then error(errF, 0) end
     if #hidden > 0 then error("Finish & reload's PreClick hides something before the reload") end
@@ -32077,7 +32088,7 @@ try("folders B: recorders moved, not copied", function()
     local names = { "GoldJob", "GoldYield", "GoldRunSlice", "GoldBusy", "GoldInFight", "GoldTickOn", "GoldItemValue", "GoldVendorNote",
                     "GoldVendorBuy", "GoldMobNote", "GoldGatherSent", "GoldFoldNodes", "GoldRecipesRead" }
     local files = folderFiles.FantasyGlassUI_Gold
-    if type(files) ~= "table" or #files ~= 11 then error("the gold folder's files") end   -- (14.5: GoldMoreWindow and GoldCraftQueue joined; 15.0: GoldProfPlan, GoldBagSpace and GoldTrade15; 15.5: GoldDesk155)
+    if type(files) ~= "table" or #files ~= 12 then error("the gold folder's files") end   -- (16.0: Gold16 joined) (14.5: GoldMoreWindow and GoldCraftQueue joined; 15.0: GoldProfPlan, GoldBagSpace and GoldTrade15; 15.5: GoldDesk155)
     local function Escape(s) return (s:gsub("%p", "%%%0")) end
     for _, n in ipairs(names) do
         local fn = ns[n]

@@ -157,8 +157,9 @@ ns:NewModule("goldReagentCheck", function()
     pcall(ev.RegisterEvent, ev, "CRAFT_SHOW")                        -- (Enchanting's window in Classic)
     local lastSaid = 0
     ev:SetScript("OnEvent", ns:Guard("Check materials before crafting", function()
+        if not (ns.db and ns.db.goldReagentCheck) then return end          -- (switched off since: nothing, the gold pack not loaded)
         ns:After(1, function()
-            if Fighting() then return end
+            if Fighting() or not (ns.db and ns.db.goldReagentCheck) then return end
             local okT, now = pcall(GetTime)
             now = okT and Num(now) or 0
             if now - lastSaid < 300 then return end                    -- (once in five minutes at most)

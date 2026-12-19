@@ -6,9 +6,8 @@
 local _, ns = ...
 
 -- Themes that came with this version: the picker marks them "new". (Replaced with each version's own.)
-ns.NEW_THEMES_VERSION = "15.6"
-ns.NEW_THEMES = {}
-for _, key in ipairs(ns.SIGNATURE_ORDER or {}) do ns.NEW_THEMES[key] = true end     -- (15.6) the Signature collection
+ns.NEW_THEMES_VERSION = "16.0"
+ns.NEW_THEMES = {}            -- (16.0) the 15 Signature designs of 16.0, added by Signature16.lua (15.6's are no longer new)
 function ns:IsNewTheme(key)
     return type(key) == "string" and ns.NEW_THEMES[key] == true and ns.themes[key] ~= nil
 end
