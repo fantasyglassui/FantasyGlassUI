@@ -258,3 +258,4 @@ NexusStorage16.lua
 Readable16C.lua
 Frames16C.lua
 Combat16C.lua
+Packs16E.lua

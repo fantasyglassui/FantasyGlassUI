@@ -217,6 +217,11 @@ local groups = {
         { "trackerCompact", "Quest tracker: compact" },                   -- (14.5)
         { "shareRoute",     "Share my route step with my party" },        -- (15.0)
         { "followLeaderRoute", "Show the leader's route step" },          -- (15.0)
+        { "plannerGroupCode", "Route: plan with friends' group codes" },     -- (16.0)
+        { "plannerReplayPlan", "Route: planned against played" },     -- (16.0)
+        { "plannerNextTrain", "Route: level-up preview" },     -- (16.0)
+        { "plannerTurninBatch", "Route: hand in together at one quest giver" },     -- (16.0)
+        { "plannerAltLight", "Route: lighter for alts" },     -- (16.0)
         { "questLog",       "Quest log (L / /ql)" },
         { "quests",         "Quest banners & reward hint" },
         { "questSounds",    "Quest sounds" },
@@ -413,6 +418,8 @@ local groups = {
         { "goldActivity",   "Gold: an hour by activity" },
         { "goldBuybackWarn", "Vendors: warn about valuables in buyback" },     -- (15.0)
         { "goldLogoutLine", "Gold: today's line as I log out" },     -- (15.0)
+        { "goldStaleHide",  "Gold: leave out ideas from old prices" },     -- (16.0)
+        { "goldReagentCheck", "Gold: check materials before crafting" },     -- (16.0)
         { "repairForecast", "Repairs before a dungeon" },
         { "tradeLog",       "Trade log" },
         { "mailButton",     "Mail: Send by my rules button" },
@@ -821,6 +828,13 @@ local DESC = {
     goldBuybackWarn = "Selling something worth more than the vendor paid (at the auction house, or an epic) says so in one line, and again as you close the merchant if it is still in the Buyback tab. Any merchant sells it back for what you were paid, until you log out.",     -- (15.0)
     goldUndercutVisit = "When you open the auction house, and after Scan prices: one line naming your auctions that today's prices undercut since your last visit, from what the Auctions tab listed (or what you posted) then. Cancelling and posting again are your own clicks.",     -- (15.5)
     chatLinkPrice = "After each item linked in a trade or other channel, your auction price for it from this auction house (today's lowest, or the usual), in grey. Only on your screen: nothing is sent.",     -- (15.5)
+    plannerGroupCode = "Plan a route your whole group can do. /fgui guide groupcode shows your code: your level and the quests in your log. Paste it in chat yourself; each friend adds it with /fgui guide groupcode add, and you add theirs. While codes are added the route keeps the quests everyone has and new ones all of you can take. Adding a code switches this on; /fgui guide groupcode clear switches it off. Nothing is sent for you.",     -- (16.0)
+    plannerReplayPlan = "Keeps each plan you follow (its experience an hour and its zones), today and yesterday. /fgui guide planvs sets that against the path you really took: the pace you made, the time lost standing, and the time in zones no plan went to.",     -- (16.0)
+    plannerNextTrain = "Keeps your class trainer's list as you open it. /fgui guide nextlevel says what it teaches at your next level and where the trainer on your route is, and at each level up one line names what you can now learn. Learning is yours to do.",     -- (16.0)
+    plannerTurninBatch = "When the route comes back to the same quest giver later, a hand-in there of a quest you have already finished is moved up beside the first, so one visit hands in all of them.",     -- (16.0)
+    plannerAltLight = "For a second character: quests in zones where your other characters spent two hours or more count for less, so the route leans to zones you have not played much.",     -- (16.0)
+    goldStaleHide = "The gold window stops suggesting ideas priced from auction prices older than seven days (or the days you set with /fgui priceage 5), and its footer says how many it left out. /fgui priceage shows how old this auction house's prices are.",     -- (16.0)
+    goldReagentCheck = "As a profession window opens, one line when some of your recipes cost more in materials than they sell for, at most once in five minutes. /fgui craftcost lists each recipe's materials against what it sells for.",     -- (16.0)
     goldLogoutLine = "As you log out or quit, one line: the gold you earned and spent today, and where most of it came from. It reads Gold: where it went.",     -- (15.0)
     goldScanRemind = "Opening the auction house when its prices are more than a day old (or never scanned) says so in one chat line, once a session, so you can press Scan prices.",
     sellProtect = "Selling junk (by hand or automatically) keeps a grey item when an open quest still asks for it, when it fetches at least three times what a vendor pays at the auction house, or when a vendor sells it for four times what it pays. An item on your sell list still goes.",
@@ -1050,6 +1064,7 @@ local NEEDS = {
     plateThreatClear = "nameplates",     -- (15.0)
     minimapGemsRow = "starcutMinimap", trackerZones = "questTracker", trackerCompact = "questTracker", bubbleTyping = "ufParty",     -- (14.5)
     shareRoute = "questGuide", followLeaderRoute = "questGuide",     -- (15.0)
+    plannerGroupCode = "questGuide", plannerReplayPlan = "questGuide", plannerNextTrain = "questGuide", plannerTurninBatch = "questGuide", plannerAltLight = "questGuide",     -- (16.0)
     minimapZoneLevels = "minimap",   -- (14.5)
     bagSecMats = "bagWindow", bagSecConsumables = "bagWindow", bagSecRecipes = "bagWindow",
     bagBindMarks = "bagWindow", bagSoulboundMark = "bagWindow", bagPlacePerChar = "bagWindow",      -- (14.5)
@@ -1065,6 +1080,9 @@ local function UnavailableFeature(self, key)
         if (key == "minimapPlanner" or key == "shareRoute" or key == "followLeaderRoute")
             and not self:ReforgedRecorderWanted("FantasyGlassUI_Planner") then return true end
         if key == "minimapGold" and not self:ReforgedRecorderWanted("FantasyGlassUI_Gold") then return true end
+        if (key == "plannerGroupCode" or key == "plannerReplayPlan" or key == "plannerNextTrain" or key == "plannerTurninBatch" or key == "plannerAltLight")
+            and not self:ReforgedRecorderWanted("FantasyGlassUI_Planner") then return true end     -- (16.0)
+        if (key == "goldStaleHide" or key == "goldReagentCheck") and not self:ReforgedRecorderWanted("FantasyGlassUI_Gold") then return true end     -- (16.0)
     end
     if self.ReforgedFeatureAvailable and not self:ReforgedFeatureAvailable(key) then return true end
     if key == "interruptLine" and not self.reforgedAnalyticsReady then return true end

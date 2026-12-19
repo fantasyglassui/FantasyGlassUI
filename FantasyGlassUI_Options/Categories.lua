@@ -618,8 +618,9 @@ local PLACE = {
     ["Bags and items › Mail"] = { "mailTools", "mailAlts", "mailButton", "mailRulesOn", "mailCloth", "mailLeather", "mailOre", "mailHerbs", "mailCooking", "mailElemental", "mailEnchanting", "mailGems", "mailPotions", "mailHistory" },
     ["Bags and items › Auction and trade"] = { "auctionMemory", "auctionScan", "sellHints", "otherAddonPrices", "goldPriceChart", "goldScanRemind", "auctionHelper", "goldUndercutVisit", "chatLinkPrice", "tradeLog" },     -- (15.5: goldUndercutVisit, chatLinkPrice)
     ["Bags and items › Professions"] = { "craftBar", "profCooldowns", "skillUps" },
-    ["Bags and items › Gold and farming"] = { "farming", "goldLedger", "goldActivity", "goldBuybackWarn", "goldLogoutLine" },
-    ["Quests and map › Quests"] = { "questTracker", "questRewards", "trackerZones", "trackerCompact", "questLog", "quests", "autoQuest", "gossipOne", "shareRoute", "followLeaderRoute" },
+    ["Bags and items › Gold and farming"] = { "farming", "goldLedger", "goldActivity", "goldBuybackWarn", "goldLogoutLine", "goldStaleHide", "goldReagentCheck" },     -- (16.0)
+    ["Quests and map › Quests"] = { "questTracker", "questRewards", "trackerZones", "trackerCompact", "questLog", "quests", "autoQuest", "gossipOne", "shareRoute", "followLeaderRoute",
+                                    "plannerGroupCode", "plannerReplayPlan", "plannerNextTrain", "plannerTurninBatch", "plannerAltLight" },     -- (16.0)
     ["Quests and map › Minimap"] = { "minimap", "minimapRound", "minimapDiamond", "starcutMinimap", "minimapSky", "minimapGemsRow", "buttonBag", "launcher", "minimapPlanner", "minimapGold", "mapTracking", "mapPing", "minimapZoneLevels", "rareAlert", "rareMemory" },
     ["Quests and map › Info bar"] = { "infobar", "infobarExtras", "infobarPlugins", "clock12", "clockServer" },
     ["Quests and map › World map and travel"] = { "mapCoords", "mapGroup", "smallMap", "mapWindowed", "flightTimer" },

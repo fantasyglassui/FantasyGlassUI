@@ -78,6 +78,7 @@ ns.FOLDERS = {
         "Planner15LvLog.lua", "Planner15LvPace.lua", "Planner15LvWorld.lua",                       -- (15.0: levelling)
         "PlannerGroupSize155.lua",
         "Planner155Route.lua", "Planner155Goals.lua",                                                -- (15.5: levelling and the route)
+        "Planner16.lua",                                                                            -- (16.0, batch E)
     },
         broken = "The planner could not start: /fgui check lists why.",
         disabled = "The planner folder is switched off: tick \"Fantasy Glass UI - planner\" in the AddOns list, then try again.",
@@ -87,6 +88,7 @@ ns.FOLDERS = {
         "GoldProfPlan.lua", "GoldBagSpace.lua",                                     -- (15.0)
         "GoldTrade15.lua",                                     -- (15.0)
         "GoldDesk155.lua",                                     -- (15.5)
+        "Gold16.lua",                                          -- (16.0, batch E)
     },
         broken = "Ways to make gold could not start: /fgui check lists why.",
         disabled = "The gold folder is switched off: tick \"Fantasy Glass UI - gold\" in the AddOns list, then try again.",
@@ -225,7 +227,8 @@ do
     local busy = {}
     for _, word in ipairs({ "duo", "share", "keys", "plan", "rested", "today", "dungeons",   -- (14.5: rested, today; 15.0: dungeons)
         "cleanup", "groups", "groupsize", "forecast", "week", "replay", "grind", "hearth", "zones", "flights", "leads", "checkpoint",   -- (15.0: levelling)
-        "rebuild", "left", "chain", "leg", "text", "items", "riding", "diary", "otherfaction", "cap" }) do                  -- (15.5)
+        "rebuild", "left", "chain", "leg", "text", "items", "riding", "diary", "otherfaction", "cap",                    -- (15.5)
+        "groupcode", "skips", "planvs", "nextlevel", "comparezones" }) do                                                   -- (16.0, batch E)
         ns.GuideRegisterCommand(word, function(rest)
             if busy[word] or not ns:LoadPlanner() then return false end
             busy[word] = true
