@@ -1,0 +1,12 @@
+/* (16.0) Optional packs */
+.packs { padding-block: 8px 48px; }
+.pack { padding: 16px 20px; margin: 0 0 18px; }
+.pack h2 { margin: 4px 0 8px; }
+.pack p { color: var(--dim); }
+.pack.pick { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pack-quiz { padding: 16px 20px; margin: 0 0 26px; }
+.pq { border: 0; padding: 0; margin: 0 0 12px; }
+.pq legend { font-weight: 600; margin-bottom: 6px; }
+.pq label { margin-right: 14px; cursor: pointer; }
+.pq-out { font-weight: 600; margin: 8px 0 0; }
+.pack-note { color: var(--dim); }
