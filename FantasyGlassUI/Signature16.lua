@@ -302,10 +302,13 @@ do
     end
 end
 local stilled = false
-function ns:ApplySigQuiet16()
+-- fromTheme: called while a theme change is drawn (the strength is taken then already, no second redraw).
+function ns:ApplySigQuiet16(fromTheme)
     local quiet = ns.SignatureQuietOn16()
     if not quiet and not stilled then return false end
+    local changed = quiet ~= stilled
     stilled = quiet
+    if changed and not fromTheme then Retheme() end          -- (a switch changed: the rims and glows take the new strength)
     for _, loop in ipairs(ns.skyLoops or {}) do
         if quiet then
             pcall(loop.Stop, loop)
@@ -832,7 +835,7 @@ if ns.OnTheme then
     ns:OnTheme(function()
         pcall(ns.ApplySignatureEverywhere16, ns)
         pcall(ns.ApplySigMinimap16, ns)
-        pcall(ns.ApplySigQuiet16, ns)
+        pcall(ns.ApplySigQuiet16, ns, true)
         pcall(ns.ApplySigScreens16, ns)
     end)
 end
@@ -845,11 +848,11 @@ do
         if event == "PLAYER_LEVEL_UP" then pcall(ns.ShowLevelMoment16, ns, arg1); return end
         if event == "PLAYER_REGEN_ENABLED" then
             if pendingRetheme then Retheme() end
-            pcall(ns.ApplySigQuiet16, ns)
+            ns:After(2.5, function() pcall(ns.ApplySigQuiet16, ns, true) end)    -- (after the sky's own loops start again)
             return
         end
         if event == "PLAYER_LOGIN" then
-            if ns.Every then ns:Every(60, "Signature day and night", DayNightTick) end
+            if ns.Every then ns:Every(60, "Signature day and night", function() DayNightTick(); pcall(ns.ApplySigQuiet16, ns, true) end) end
             pcall(ns.ApplyCombatTextSize16, ns)
         end
         if event == "PLAYER_ENTERING_WORLD" then ns:After(0.2, function() pcall(ns.ApplySignature16, ns) end); return end
