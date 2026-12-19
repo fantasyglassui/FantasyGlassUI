@@ -146,6 +146,9 @@ function ns:ApplyPlateStack16()
         local ok, _, k = pcall(IsInInstance)
         if ok and Plain(k, "string") then kind = k end
     end
+    -- (16.0) one owner for the game's stacking setting: this switch takes over from Game settings' "Stacking nameplates"
+    -- (its switch goes off, without putting its old value back, so the two never fight over nameplateMotion)
+    if ns.db.tweakPlateStack then ns.db.tweakPlateStack = false end
     local mode = ns.PlateStackMode(ns.PlateStackPlace(kind))
     local want = ns.PLATE_STACK_CVARS[mode]
     if not want then return mode end
