@@ -608,6 +608,64 @@ local PLACE = {
     ["Done for you › Game settings"] = { "tweakCamera", "tweakErrorVoice", "tweakBgSound", "tweakScreenshot", "tweakAutoLoot", "tweakLootMouse", "tweakSelfCast", "tweakPlateRange", "tweakPlateStack", "tweakPlateTarget", "tweakPlateDim", "tweakCameraFollow", "tweakWeather", "tweakBgFps", "tweakTutorials", "tweakProfanity", "tweakMusic", "tweakAmbience", "tweakDeathGrey", "tweakGlow", "talkingHeadHide", "talkingHeadMove" },
     ["Layout and profiles › Moving and scale"] = { "pixelPerfect", "snapWindows", "posPerScreen" },     -- (14.5: the two places switches)
 }
+-- (16.0, batch D) bars, chat, tooltips, layout and reading: their switches' places, their own rows and where those go.
+do
+    local place = {
+        ["Frames and bars › Action bars"] = { "barCdStyle16", "barIdleFade16" },
+        ["Bags and items › Item tooltips"] = { "tipCompact16", "tipStatDiff16" },
+        ["Chat and people › Chat"] = { "chatTabCounts16" },
+        ["Chat and people › Whispers and invites"] = { "whisperDetails16" },
+        ["Accessibility › Seeing"] = { "readingRulerGame16" },
+        ["Accessibility › Focus and calm"] = { "errorsShort16" },
+        ["Quests and map › Info bar"] = { "durabilityLow16" },
+        ["Layout and profiles › Moving and scale"] = { "moveGuides16", "edgeDock16", "errorsMove16" },
+    }
+    for sec, keys in pairs(place) do
+        PLACE[sec] = PLACE[sec] or {}
+        for _, k in ipairs(keys) do PLACE[sec][#PLACE[sec] + 1] = k end
+    end
+    local rows = {
+        barCdSize16 = { kind = "slider", label = "Cooldown number size", min = 10, max = 24, step = 1, default = 15, apply = After("ApplyCooldownStyle16"),
+                        desc = "How big the countdown numbers on your action buttons are, while their outline is on." },
+        barCdMin16 = { kind = "slider", label = "Cooldown numbers from (seconds)", min = 0, max = 10, step = 1, default = 0, apply = After("ApplyCooldownStyle16"),
+                       desc = "A cooldown shorter than this shows no numbers, only its sweep. 0 shows numbers on every cooldown." },
+        barIdleAlpha16 = { kind = "slider", label = "Dimmed bar strength %", min = 10, max = 90, step = 5, default = 40,
+                           desc = "How strong your action bars stay out of a fight while dimming is on. They come back as you point at one or a fight starts." },
+        tipPlace16 = { kind = "cycle", label = "Where tooltips go", choices = { "game", "cursor", "corner", "beside" }, default = "game",
+                       names = { game = "As the game has it", cursor = "At the mouse", corner = "In a corner", beside = "Beside what I point at" },
+                       desc = "Where the game's own tooltips show: where the game puts them, at the mouse, in a corner of the screen you choose below, or beside the window or button you point at. In a fight they stay where the game puts them." },
+        tipCorner16 = { kind = "cycle", label = "Tooltip corner", choices = { "BOTTOMRIGHT", "BOTTOMLEFT", "TOPRIGHT", "TOPLEFT" }, default = "BOTTOMRIGHT",
+                        names = { BOTTOMRIGHT = "Bottom right", BOTTOMLEFT = "Bottom left", TOPRIGHT = "Top right", TOPLEFT = "Top left" },
+                        desc = "The corner tooltips go to when Where tooltips go is In a corner." },
+        chatStamps16 = { kind = "cycle", label = "Chat timestamps", choices = { "game", "off", "short", "full" }, default = "game", apply = After("ApplyChatStamps16"),
+                         names = { game = "As the game has them", off = "Off", short = "Short (12:04)", full = "Full (12:04:31)" },
+                         desc = "The time before each chat line, in a faint color so the words stand out. As the game has them leaves the game's own setting alone." },
+        moveGrid16 = { kind = "slider", label = "Snap grid size", min = 4, max = 64, step = 4, default = 8,
+                       desc = "In move mode, panels snap to a grid this many units apart (hold Shift to place freely). Its lines show only while you move panels." },
+        hitAreas32 = { kind = "check", label = "Even bigger hit areas", apply = After("ApplyHitAreas"),
+                       desc = "With Bigger hit areas on, every small button of the add-on takes a click from at least 32 units across." },
+    }
+    for k, v in pairs(rows) do ns.settingRows[k] = v end
+    ns.settingsNest.barCdSize16, ns.settingsNest.barCdMin16 = "barCdStyle16", "barCdStyle16"
+    ns.settingsNest.barIdleAlpha16, ns.settingsNest.hitAreas32 = "barIdleFade16", "bigHitAreas"
+    ns.settingsNest.whisperDetails16 = "whisperWindow"
+    local into = {
+        ["frames:Action bars"] = { "barCdSize16", "barCdMin16", "barIdleAlpha16" },
+        ["items:Item tooltips"] = { "tipPlace16", "tipCorner16" },
+        ["chat:Chat"] = { "chatStamps16" },
+        ["layout:Moving and scale"] = { "moveGrid16" },
+        ["access:Hands and keys"] = { "hitAreas32" },
+    }
+    for _, cat in ipairs(ns.settingsCategories) do
+        for _, sec in ipairs(cat.sections or {}) do
+            local add = into[cat.id .. ":" .. sec.title]
+            if add then
+                sec.rows = sec.rows or {}
+                for _, r in ipairs(add) do sec.rows[#sec.rows + 1] = r end
+            end
+        end
+    end
+end
 -- (Theme by place's switch is on its own section, with the places: it is the same setting.)
 ns.featurePlace = PLACE
 

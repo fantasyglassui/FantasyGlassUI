@@ -194,18 +194,21 @@ function ns:RegisterMovable(frame, key, label)
     ov:SetScript("OnDragStart", function()
         ns:PushUndo(key, nil, format(ns:Tr("moved %s"), ns:Tr(tostring(label or key))))
         frame:StartMoving()
+        if ns.MoveGuidesStart16 then pcall(ns.MoveGuidesStart16, frame) end     -- (16.0: alignment guides, Layout16.lua)
     end)
     ov:SetScript("OnDragStop", function()
         frame:StopMovingOrSizing()
+        if ns.MoveGuidesStop16 then pcall(ns.MoveGuidesStop16) end
         -- snap to an 8-unit grid, and to the screen's centre lines when close (hold Shift to place freely)
         local cx, cy = frame:GetCenter()
         local ux, uy = UIParent:GetCenter()
         if not IsShiftKeyDown() and type(cx) == "number" and type(ux) == "number" then
             local fs, us = frame:GetEffectiveScale(), UIParent:GetEffectiveScale()
             local dx, dy = (cx * fs - ux * us) / us, (cy * fs - uy * us) / us       -- offset from centre, in screen units
+            local size = ns.MoveGridSize16 and ns.MoveGridSize16() or 8       -- (16.0: the grid's size is a setting)
             local function snap(v)
                 if math.abs(v) < 12 then return 0 end
-                return math.floor(v / 8 + 0.5) * 8
+                return math.floor(v / size + 0.5) * size
             end
             local scale = frame:GetScale()
             if type(scale) ~= "number" or scale <= 0 then scale = 1 end
@@ -966,6 +969,8 @@ function ns:ToggleMove()
         if ns.moving then m.overlay:Show() else m.overlay:Hide() end
     end
     -- alignment grid with the two centre lines picked out
+    local gridStep = ns.MoveGridLines16 and ns.MoveGridLines16() or 64      -- (16.0: lines as far apart as the grid's size asks)
+    if ns.moving and ns.grid and rawget(ns.grid, "suiStep") ~= gridStep then ns.grid:Hide(); ns.grid = nil end
     if ns.moving and not ns.grid then
         local g = CreateFrame("Frame", nil, UIParent)
         g:SetAllPoints(UIParent)
@@ -987,9 +992,10 @@ function ns:ToggleMove()
                 t:SetPoint("RIGHT", g, "RIGHT", 0, offset)
             end
         end
-        for x = 64, w / 2, 64 do line(true, x); line(true, -x) end
-        for y = 64, h / 2, 64 do line(false, y); line(false, -y) end
+        for x = gridStep, w / 2, gridStep do line(true, x); line(true, -x) end
+        for y = gridStep, h / 2, gridStep do line(false, y); line(false, -y) end
         line(true, 0, true); line(false, 0, true)
+        g.suiStep = gridStep
         ns.grid = g
     end
     if ns.grid then

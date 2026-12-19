@@ -21,6 +21,8 @@ local function Abbrev(btn)
     t = t:gsub("Mouse Button ", "M"):gsub("Middle Mouse", "M3")
          :gsub("Mouse Wheel Up", "WU"):gsub("Mouse Wheel Down", "WD")
          :gsub("Num Pad ", "N"):gsub("Shift%-", "S"):gsub("Ctrl%-", "C"):gsub("Alt%-", "A")
+         :gsub("Spacebar", "Sp"):gsub("Page Up", "PU"):gsub("Page Down", "PD"):gsub("Backspace", "BS")   -- (16.0)
+         :gsub("Insert", "Ins"):gsub("Delete", "Del"):gsub("Home", "Hm")
          :gsub("s%-", "S"):gsub("c%-", "C"):gsub("a%-", "A")
     hk:SetText(t)
 end
@@ -934,6 +936,7 @@ ns:NewModule("microMenu", function()
     function ns:BarFadeTick(step)
         for _, info in ipairs(infos) do
             local target = WantVisible(info) and (math.max(0, math.min(100, tonumber(ns:BarSetting(info.key, "alpha")) or 100)) / 100) or 0
+            if target > 0 and ns.BarIdleFactor16 then target = target * ns.BarIdleFactor16(info) end     -- (16.0: dimmed out of a fight, Bars16.lua)
             local now = info.alpha or 1
             if now ~= target then
                 if ns:Motion() then

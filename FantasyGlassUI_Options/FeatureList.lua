@@ -1022,6 +1022,53 @@ for key in pairs(ns.reforgedScope or {}) do ns.simpleFeatures[key] = nil end
 -- (which sections show in simple settings is in Categories.lua: those with an everyday switch, and a few more)
 function ns:SettingsSimple() return type(ns.root) == "table" and ns.root.settingsMode == "simple" end
 
+-- (16.0, batch D) bars, chat, tooltips, layout and reading: each switch in its group, with what it does.
+do
+    local add = {
+        ["Action bars"] = {
+            { "barCdStyle16", "Action bars: outlined cooldown numbers" },
+            { "barIdleFade16", "Action bars: dim out of a fight" },
+        },
+        ["Minimap and info bar"] = {
+            { "durabilityLow16", "Low durability diamond" },
+        },
+        ["Windows, tooltips and quests"] = {
+            { "tipCompact16", "Smaller tooltips" },
+            { "tipStatDiff16", "Tooltips: what would change if I wore it" },
+            { "errorsShort16", "Shorter red error lines" },
+            { "errorsMove16", "Movable red error line" },
+            { "moveGuides16", "Alignment lines in move mode" },
+            { "edgeDock16", "Panels slide away at the screen's edge" },
+        },
+        ["Look, sounds and notifications"] = {
+            { "readingRulerGame16", "Reading ruler in quests and books" },
+        },
+        ["Chat and people"] = {
+            { "chatTabCounts16", "Chat tabs: dividers and unread counts" },
+            { "whisperDetails16", "Whisper window: class and last time" },
+        },
+    }
+    local desc = {
+        barCdStyle16 = "The countdown numbers on your action buttons with a dark outline, at the size you choose below, and none on a cooldown shorter than the time you set. Needs Action bars on.",
+        barIdleFade16 = "Out of a fight, action bars that always show dim to the strength you choose below. They come back as you point at one, pick up a spell or item, or a fight starts. Only how see-through they are changes, so it is safe in a fight.",
+        durabilityLow16 = "A small diamond with your lowest durability, only while something you wear is under 30%: amber, then red under 10%. Move it in move mode (/fgui move).",
+        tipCompact16 = "The game's tooltips a little smaller, for a busy screen.",
+        tipStatDiff16 = "Point at a piece of gear and its tooltip lists what would change against what you wear in that slot: +12 Stamina in the good color, -3 Agility in the bad one.",
+        errorsShort16 = "The commonest red error lines in a few words: No mana, Not ready, Too far, Face the target, Bags full. Other lines stay as the game writes them.",
+        errorsMove16 = "The game's red error line can be moved in move mode (/fgui move), like the add-on's panels.",
+        moveGuides16 = "While you drag a panel in move mode, thin lines in your accent show where its edges or middle line up with another panel or the middle of the screen.",
+        edgeDock16 = "A panel you left against an edge of the screen slides out of the way with a sliver showing, and comes back as you point at it. Never in a fight or in move mode, and never the game's protected frames.",
+        readingRulerGame16 = "The reading ruler, a soft band with a line in your accent, also over the quest log, a quest's text and books and letters. It follows the mouse.",
+        chatTabCounts16 = "A thin divider in your accent between chat tabs, and on each tab how many lines came in while you were reading another. The count goes when you open the tab.",
+        whisperDetails16 = "In the whisper window, each person's tab in their class color, with how long ago they last wrote (5m, 2h). Needs Whisper window on.",
+    }
+    for k, v in pairs(desc) do DESC[k] = v end
+    for _, group in ipairs(groups) do
+        for _, opt in ipairs(add[group[1]] or {}) do
+            group[2][#group[2] + 1] = { opt[1], opt[2] }
+        end
+    end
+end
 ns.featureGroups, ns.featureDesc = groups, DESC
 ns.featureLabels = {}                                        -- each switch's name, by its key
 for _, group in ipairs(groups) do for _, opt in ipairs(group[2]) do ns.featureLabels[opt[1]] = opt[2] end end
@@ -1059,6 +1106,7 @@ local NEEDS = {
     seasonDecor = "unitFrames", starcutSpellsTalents = "windows",     -- (15.5)
 }
 ns.featureNeeds = NEEDS
+NEEDS.barCdStyle16, NEEDS.barIdleFade16, NEEDS.chatTabCounts16 = "actionBars", "actionBars", "chat"     -- (16.0)
 local function UnavailableFeature(self, key)
     if self.ReforgedRecorderWanted then
         if key == "questGuide" and not self:ReforgedRecorderWanted("FantasyGlassUI_Planner", "FantasyGlassUI_Gold") then return true end
@@ -1286,6 +1334,10 @@ end
 for _, k in ipairs({ "seasonDecor", "starcutSpellsTalents" }) do
     INSTANT[k], NO_PRESET[k] = true, true
 end
+-- (16.0, batch D) read each time they matter (shown at once), and never turned on by a preset
+for _, k in ipairs({ "barIdleFade16", "whisperDetails16", "moveGuides16" }) do INSTANT[k] = true end
+for _, k in ipairs({ "barCdStyle16", "barIdleFade16", "durabilityLow16", "tipCompact16", "tipStatDiff16", "errorsShort16", "errorsMove16",
+                     "moveGuides16", "edgeDock16", "readingRulerGame16", "chatTabCounts16", "whisperDetails16" }) do NO_PRESET[k] = true end
 do
     local instant = ns.ApplyInstant
     function ns:ApplyInstant() instant(self); if ns.ApplyLooks15 then pcall(ns.ApplyLooks15, ns) end; if ns.ApplyLooks155 then pcall(ns.ApplyLooks155, ns) end end

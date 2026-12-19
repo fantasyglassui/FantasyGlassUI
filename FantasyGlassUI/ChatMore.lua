@@ -157,7 +157,9 @@ local function WhisperDraw()
             end
             local c = store.by[name]
             tab.who = name
-            tab.text:SetText(name:gsub("%-.*$", "") .. ((c.unread > 0 and name ~= w.current) and (" (" .. c.unread .. ")") or ""))
+            local label = name:gsub("%-.*$", "") .. ((c.unread > 0 and name ~= w.current) and (" (" .. c.unread .. ")") or "")
+            if ns.WhisperTabText16 then label = ns.WhisperTabText16(c, label, time and time() or 0) end     -- (16.0: class and last time, Chat16.lua)
+            tab.text:SetText(label)
             tab:Show()
         elseif tab then
             tab:Hide()
@@ -235,10 +237,11 @@ end
 ns:NewModule("whisperWindow", function()
     local ev = CreateFrame("Frame")
     for _, e in ipairs({ "CHAT_MSG_WHISPER", "CHAT_MSG_WHISPER_INFORM" }) do pcall(ev.RegisterEvent, ev, e) end
-    ev:SetScript("OnEvent", ns:Guard("Whispers", function(_, event, message, who)
+    ev:SetScript("OnEvent", ns:Guard("Whispers", function(_, event, message, who, ...)
         if type(message) ~= "string" or Secret(message) or type(who) ~= "string" or Secret(who) then return end
         local mine = (event == "CHAT_MSG_WHISPER_INFORM")
-        ns.WhisperAdd(ns.whispers, who, message, mine, time and time() or 0)
+        local c = ns.WhisperAdd(ns.whispers, who, message, mine, time and time() or 0)
+        if ns.WhisperNote16 then pcall(ns.WhisperNote16, c, (select(10, ...))) end     -- (16.0: the speaker's class, from the line's GUID)
         if wwin and ns.Yes(wwin:IsShown()) then WhisperDraw()
         elseif not mine and not InCombatLockdown() then ns:ShowWhispers(who) end      -- (never pops up in a fight)
     end))
