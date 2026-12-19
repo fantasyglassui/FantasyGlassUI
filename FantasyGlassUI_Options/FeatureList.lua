@@ -232,6 +232,16 @@ local groups = {
         { "borderShimmer",  "Slow shimmer on window borders" },           -- (15.0)
         { "showcaseFrame",  "Screenshot mode: a themed frame" },          -- (15.0)
         { "seasonDecor",    "Seasonal decorations on frames" },           -- (15.5)
+        { "sigEverywhere16", "Signature pieces on the game's windows" },  -- (16.0)
+        { "sigMinimap16",   "Minimap ring in the design's colours" },     -- (16.0)
+        { "sigDayNight16",  "Signature day versions by day" },            -- (16.0)
+        { "sigHighContrast16", "Signature designs in high contrast" },    -- (16.0)
+        { "sigQuiet16",     "Quiet Signature designs" },                  -- (16.0)
+        { "sigSplash16",    "Splash, AFK and screenshot frame in the design" },     -- (16.0)
+        { "sigLevelUp16",   "A quiet level-up moment" },                  -- (16.0)
+        { "sigSounds16",    "Quiet sounds per design" },                  -- (16.0)
+        { "zoneMood16",     "Zone moods: a slight tint by place" },       -- (16.0)
+        { "themeAccountDefault16", "Account theme for new characters" },  -- (16.0)
         { "glassFrost",     "Frosted edge on glass panes" },
         { "themeMotion",    "Gentle motion in the theme" },
         { "themeFonts",     "Lettering follows the theme" },
@@ -640,6 +650,16 @@ local DESC = {
     zoneThemes = "With Theme by place on, \"Everywhere else\" wears a theme made for the zone you are in, of your theme's family: Elwynn's green, Tanaris's sand, Winterspring's snow. Zones without one keep your choice.",     -- (15.0)
     weatherSky = "On Celestial themes, while it rains, snows or a sandstorm blows in your zone, a veil of cloud in that weather's color lies over the stars of the large windows.",
     dayLight = "Panels warm a little at dawn and dusk and cool at night, by the game's clock. A small shift: words keep their contrast.",
+    sigEverywhere16 = "With a Signature design on, the game's own windows, tooltips, the world map and the spellbook wear its corners and a divider along their top and bottom rim, where the add-on already dresses them. Only pictures: nothing is moved or resized.",     -- (16.0)
+    sigMinimap16 = "With a Signature design on, the round or diamond minimap's ring takes the design's second accent and its compass stars the design's highlight.",
+    sigDayNight16 = "Every Signature design has a day version with light panels and dark words. With this on, it is worn from 6:00 to 18:00 by the game's clock, and the design itself at night. The design you chose stays chosen. Never redrawn in a fight.",
+    sigHighContrast16 = "Every Signature design has a high-contrast version: the same shapes and artwork, near-black panels, a bright rim and white words. With this on, it is worn in place of the design you chose.",
+    sigQuiet16 = "Signature designs keep their shapes, but rims and glows stay at one low strength whatever the Starcut slider says, and their breathing stars and sparkles hold still.",
+    sigSplash16 = "The login splash, the AFK screen and the screenshot frame wear the Signature design's corners and divider, and the splash says which design it is.",
+    sigLevelUp16 = "When you gain a level, a small card with the design's star and your new level shows for four seconds near the top of the screen. No sound; with Reduce motion it does not fade.",
+    sigSounds16 = "Clicks and windows opening and closing in a quiet sound of the game's own, a different set for each Signature design. Off: the usual sounds.",
+    zoneMood16 = "Panels lean very slightly warm in cities and inns, cool in dungeons, violet in raids and red in battlegrounds and arenas. Each colour keeps its lightness, so words read exactly as before. Changes after a fight.",
+    themeAccountDefault16 = "A character with no theme of its own starts in the account's theme (Make this the account's theme, under Signature designs) and keeps it as its own from then on, so each character can still pick another.",
     seasonDecor = "On a holiday's days (Winter Veil, Love is in the Air, the Lunar Festival, Midsummer, Brewfest, Hallow's End) your frame, your target's and the minimap each wear a small charm of it: a snowflake, a heart, a lantern, a flame, a stein or a pumpkin. Whatever theme you wear; nothing moves; nothing on other days.",     -- (15.5)
     starcutSpellsTalents = "The spells in your spellbook and the talents in the talent tree are cut like gems, as the bag slots are. A talent's rim keeps its color for whether it can be taken. Only how they look: their size and clicks stay the game's.",     -- (15.5)
     themeHoverLive = "Rest the mouse on a theme in the picker for a moment and it is put on your whole interface; move away and yours comes back. Themes of the family you wear only, never in a fight.",
@@ -1289,5 +1309,14 @@ end
 do
     local instant = ns.ApplyInstant
     function ns:ApplyInstant() instant(self); if ns.ApplyLooks15 then pcall(ns.ApplyLooks15, ns) end; if ns.ApplyLooks155 then pcall(ns.ApplyLooks155, ns) end end
+end
+-- (16.0, batch B) the Signature designs' switches: shown at once, never turned on by a feature preset
+for _, k in ipairs({ "sigEverywhere16", "sigMinimap16", "sigDayNight16", "sigHighContrast16", "sigQuiet16", "sigSplash16", "sigLevelUp16",
+                     "sigSounds16", "zoneMood16", "themeAccountDefault16" }) do
+    INSTANT[k], NO_PRESET[k] = true, true
+end
+do
+    local instant = ns.ApplyInstant
+    function ns:ApplyInstant() instant(self); if ns.ApplySignature16 then pcall(ns.ApplySignature16, ns) end end
 end
 

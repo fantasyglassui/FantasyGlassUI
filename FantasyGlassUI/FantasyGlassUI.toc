@@ -256,3 +256,4 @@ SelfTestLive15.lua
 CommandRegistry.lua
 
 NexusStorage16.lua
+Signature16.lua

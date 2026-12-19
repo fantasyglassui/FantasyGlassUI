@@ -768,7 +768,7 @@ local function ScPortrait(f, S, mirror)
     -- the largest square inside the diamond is half its width across (its corners touch the diamond's sides), so
     -- S/4 in from each edge. (13.5.19 used S/sqrt(2), the diamond's own side: the model's corners stuck out of it.)
     p.model:SetPoint("TOPLEFT", p, "TOPLEFT", S / 4 + 1, -(S / 4 + 1)); p.model:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT", -(S / 4 + 1), S / 4 + 1)
-    if (ns.db.ufPortrait or "3D") == "CLASS" then EmblemMake(f) else EmblemFill(f) end   -- the emblem fills the whole diamond
+    if ((ns.PortraitStyleFor and ns.PortraitStyleFor(f)) or ns.db.ufPortrait or "3D") == "CLASS" then EmblemMake(f) else EmblemFill(f) end   -- the emblem fills the whole diamond (16.0: this frame's own style)
     if s.top then
         local side = mirror and "RIGHT" or "LEFT"
         local gem = math.max(11, math.min(16, math.floor(S * 0.16 + 0.5)))     -- (14.0: the gems keep step with the diamond)
@@ -978,7 +978,7 @@ local OUR_CLASSES = { WARRIOR = 1, PALADIN = 1, HUNTER = 1, ROGUE = 1, PRIEST = 
 local function UpdatePortrait(f)
     local p = f.portrait
     if not p or not p:IsShown() or f.showcase == true then return end           -- (screenshot mode keeps its sample)
-    local unit, style = f.unit, ns.db.ufPortrait or "3D"
+    local unit, style = f.unit, (ns.PortraitStyleFor and ns.PortraitStyleFor(f)) or ns.db.ufPortrait or "3D"     -- (16.0: a style per frame)
     p.model:Hide()
     p.tex:Hide()
     if p.emblem then p.emblem:Hide() end
@@ -995,6 +995,16 @@ local function UpdatePortrait(f)
         p.model:SetPortraitZoom(1)
         p.model:SetCamDistanceScale(1)
         p.model:SetPosition(0, 0, 0)
+        return
+    end
+    -- (16.0, batch B idea 10) the design's emblem: its star in the accent, for any unit
+    if style == "SIGNATURE" and ns.PortraitSignatureArt16 then
+        p.tex:SetTexture(ns.PortraitSignatureArt16())
+        p.tex:SetTexCoord(0, 1, 0, 1)
+        local r, g, b = ns:Role("@accent")
+        p.tex:SetVertexColor(r, g, b, 1)
+        p.tex:Show()
+        p.scPicture = "signature"
         return
     end
     if style == "CLASS" and ns.Yes(UnitIsPlayer(unit)) then
