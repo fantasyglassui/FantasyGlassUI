@@ -56,6 +56,8 @@ local function readable(c,plate,bg)
     end
     return {1,1,1}
 end
+-- (16.0) The colour sums, for the further designs and their day and high-contrast versions (SignatureThemes16.lua).
+ns.SignatureColor = { rgb = rgb, scaled = scaled, mix = mix, luminance = luminance, readable = readable }
 ns.SIGNATURE_THEMES, ns.SIGNATURE_ORDER = {}, {}
 for _, s in ipairs(specs) do
     local key = "SIG_" .. s[1]
@@ -83,7 +85,7 @@ function ns.SignatureTheme(key)
     return not (ns.IsSecret and ns:IsSecret(key)) and type(key)=="string" and ns.SIGNATURE_THEMES[key] or nil
 end
 function ns.SignaturePickerGroup(t)
-    if t.custom then return "MINE" end
+    if t.custom or t.mix16 then return "MINE" end     -- (16.0: a design you mixed is one of your own)
     return t.signature and t.style or "LEGACY"
 end
 -- Main collections stay in front; secondary filters remain available in the same space.
@@ -130,9 +132,27 @@ local productionRoles = {ring=true,ring_shine=true,facet_ring=true,aura_ring=tru
     map_cut_ring=true,round_ring=true,gem_ring=true,star=true,bar_edge=true,bar_glow=true,
     corner=true,panel=true,pane=true,sky_feature=true,constellation=true,
     action_ring=true,slot_ring=true,control_ring=true,divider=true}
+-- (16.0) Which design's artwork a role takes: the design itself, the one its folder borrows (a recolour), or,
+-- for a mixed design, the one chosen for that role's part (rims, bars or corners).
+local ROLE_PART16 = { bar_edge="bars", bar_glow="bars", corner="corners", panel="corners", pane="corners",
+    divider="corners", sky_feature="corners", constellation="corners" }
+function ns.SignatureRolePart(role) return ROLE_PART16[role] or "rims" end
+local function ArtSource(t, role)
+    if type(t.parts) == "table" then
+        local src = ns.SIGNATURE_THEMES[t.parts[ns.SignatureRolePart(role)] or ""]
+        if not src or src.parts then return nil end
+        return src
+    end
+    return t
+end
+function ns.SignatureFolder(t)
+    return t and (t.folder or (type(t.key)=="string" and t.key:sub(5):lower())) or nil
+end
 function ns.SignatureTexturePath(key, role, part, mode)
     local t=ns.SignatureTheme(key)
     if not t or not productionRoles[role] or part=="groups" then return nil end
+    t=ArtSource(t, role)
+    if not t then return nil end
     mode=mode or ns.SignatureMode()
     if mode~="BALANCED" and mode~="ORNATE" then return nil end
     if ns.StarcutComponentOverride and part and ns.StarcutComponentOverride(part) then return nil end
@@ -143,7 +163,7 @@ function ns.SignatureTexturePath(key, role, part, mode)
     if role=="pane" and t.family~="GLASS" then return nil end
     if (role=="sky_feature" or role=="constellation") and t.family~="CELESTIAL" then return nil end
     if (role=="pane" or role=="sky_feature" or role=="constellation" or role=="divider") and ns.ThemeDetailsOn and not ns.ThemeDetailsOn() then return nil end
-    return "signature\\" .. key:sub(5):lower() .. "\\" .. role
+    return "signature\\" .. ns.SignatureFolder(t) .. "\\" .. role
 end
 -- DEV07: restrict extra ornament in compact contexts, not semantic indicators.
 -- Manual/legacy, explicit component overrides and accessibility retain their previous rendering.

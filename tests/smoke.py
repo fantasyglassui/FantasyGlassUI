@@ -1889,7 +1889,8 @@ try("Theme palette", function()
     local builtIn = 0                                       -- (14.0: themes of your own share the list; the editor's Duplicate makes them)
     for _, key in ipairs(ns.themeOrder) do if not (ns.themes[key] and ns.themes[key].custom) then builtIn = builtIn + 1 end end
     -- (15.0, idea 120) four season-of-the-year themes added: 186 + 4; (15.6) and the 15 Signature designs
-    if builtIn ~= 205 then error("expected 205 built-in themes, found " .. builtIn) end
+    -- (16.0) and 15 more Signature designs (SignatureThemes16.lua)
+    if builtIn ~= 220 then error("expected 220 built-in themes, found " .. builtIn) end
     local seen = {}
     for _, key in ipairs(ns.themeOrder) do
         if seen[key] then error("theme listed twice: " .. key) end
