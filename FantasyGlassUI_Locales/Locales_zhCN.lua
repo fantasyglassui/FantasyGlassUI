@@ -9498,3 +9498,8 @@ ns.locales.zhCN["Planner and Gold missing? If you used them before 15.6, one cha
 ns.locales.zhCN["Look tab: the text size hint now says 70 to 200, as /fgui textsize does, and long hints wrap inside their box."] = "外观页：文字大小提示现在写的是 70 到 200，与 /fgui textsize 一致，较长的提示会在框内换行。"
 ns.locales.zhCN["What's new: the 15.5.1 notes are back in this list."] = "更新内容：15.5.1 的说明重新回到了这个列表。"
 ns.locales.zhCN["XP and reputation bars: the numbers are white with an outline, easy to read over the fill and the empty part."] = "经验和声望条：数字改为带描边的白色，在已填充和空白部分上都清晰易读。"
+ns.locales.zhCN["15 more Signature designs, and the design mixer: /fgui theme mix."] = "新增 15 款 Signature 设计，以及设计混搭器：/fgui theme mix。"
+ns.locales.zhCN["/fgui packs: your packs, versions and links; /fgui doctor says what to fix."] = "/fgui packs：你的扩展包、版本和链接；/fgui doctor 告诉你该修复什么。"
+ns.locales.zhCN["Numbers over bars are white with an outline everywhere."] = "条上的数字现在处处都是带描边的白色。"
+ns.locales.zhCN["New switches for frames, bars, chat, tooltips and move mode: all off until you turn them on in /fgui."] = "框体、动作条、聊天、鼠标提示和移动模式的新开关：在 /fgui 中打开前全部关闭。"
+ns.locales.zhCN["Planner, Gold, Analytics and Workbench each gained new tools: see each pack's switches in /fgui."] = "Planner、Gold、Analytics 和 Workbench 都有了新工具：在 /fgui 中查看各扩展包的开关。"

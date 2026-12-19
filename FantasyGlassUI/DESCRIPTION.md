@@ -6,6 +6,13 @@ One add-on restyles everything you look at in WoW Forever: unit frames, action b
 
 **[Website](https://fantasyglassui.com)**: try every theme, make your own, and search every switch and command · **[Discord](https://discord.gg/qeSMwQWyPR)**: help, screenshots and theme codes · **[Wiki](https://github.com/fantasyglassui/FantasyGlassUI/wiki)**: the full guide · **[Roadmap](https://fantasyglassui.com/roadmap/)**: what's coming next
 
+## New in 16.0
+
+- **15 more Signature designs** (30 in all) and the **design mixer**: rims, bars, corners and colours from different designs, saved as your own.
+- **Numbers over bars are white with an outline** everywhere, with their own size slider.
+- **`/fgui packs`** shows your packs and links the missing ones; **`/fgui doctor`** says what to fix.
+- New switches for frames, bars, chat, tooltips and move mode, and new tools in every pack. All off until you turn them on.
+
 ## New in 15.7
 
 - **Missing Planner or Gold?** If you used them before 15.6, a one-time chat note tells you where to get them back; your settings are kept.

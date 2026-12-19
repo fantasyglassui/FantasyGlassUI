@@ -9541,3 +9541,8 @@ ns.locales.deDE["Planner and Gold missing? If you used them before 15.6, one cha
 ns.locales.deDE["Look tab: the text size hint now says 70 to 200, as /fgui textsize does, and long hints wrap inside their box."] = "Reiter Aussehen: Der Hinweis zur Textgröße nennt jetzt 70 bis 200, wie /fgui textsize, und lange Hinweise brechen in ihrem Feld um."
 ns.locales.deDE["What's new: the 15.5.1 notes are back in this list."] = "Neuigkeiten: Die Hinweise zu 15.5.1 sind wieder in dieser Liste."
 ns.locales.deDE["XP and reputation bars: the numbers are white with an outline, easy to read over the fill and the empty part."] = "EP- und Rufleisten: Die Zahlen sind weiß mit Umriss und über dem gefüllten wie dem leeren Teil gut lesbar."
+ns.locales.deDE["15 more Signature designs, and the design mixer: /fgui theme mix."] = "15 weitere Signature-Designs und der Design-Mischer: /fgui theme mix."
+ns.locales.deDE["/fgui packs: your packs, versions and links; /fgui doctor says what to fix."] = "/fgui packs: deine Pakete, Versionen und Links; /fgui doctor sagt, was zu beheben ist."
+ns.locales.deDE["Numbers over bars are white with an outline everywhere."] = "Zahlen auf Leisten sind überall weiß mit Umriss."
+ns.locales.deDE["New switches for frames, bars, chat, tooltips and move mode: all off until you turn them on in /fgui."] = "Neue Schalter für Rahmen, Leisten, Chat, Tooltips und den Verschiebemodus: alle aus, bis du sie in /fgui einschaltest."
+ns.locales.deDE["Planner, Gold, Analytics and Workbench each gained new tools: see each pack's switches in /fgui."] = "Planner, Gold, Analytics und Workbench haben neue Werkzeuge: siehe die Schalter jedes Pakets in /fgui."

@@ -9498,3 +9498,8 @@ ns.locales.koKR["Planner and Gold missing? If you used them before 15.6, one cha
 ns.locales.koKR["Look tab: the text size hint now says 70 to 200, as /fgui textsize does, and long hints wrap inside their box."] = "모양 탭: 글자 크기 안내가 이제 /fgui textsize처럼 70~200이라고 표시하며, 긴 안내는 상자 안에서 줄바꿈됩니다."
 ns.locales.koKR["What's new: the 15.5.1 notes are back in this list."] = "새로운 소식: 15.5.1 안내가 이 목록에 다시 있습니다."
 ns.locales.koKR["XP and reputation bars: the numbers are white with an outline, easy to read over the fill and the empty part."] = "경험치·평판 바: 숫자가 테두리 있는 흰색이라 채워진 부분과 빈 부분 모두에서 잘 보입니다."
+ns.locales.koKR["15 more Signature designs, and the design mixer: /fgui theme mix."] = "시그니처 디자인 15종 추가와 디자인 믹서: /fgui theme mix."
+ns.locales.koKR["/fgui packs: your packs, versions and links; /fgui doctor says what to fix."] = "/fgui packs: 팩, 버전, 링크 확인. /fgui doctor는 고칠 점을 알려 줍니다."
+ns.locales.koKR["Numbers over bars are white with an outline everywhere."] = "바 위의 숫자가 어디서나 테두리 있는 흰색입니다."
+ns.locales.koKR["New switches for frames, bars, chat, tooltips and move mode: all off until you turn them on in /fgui."] = "프레임, 바, 채팅, 툴팁, 이동 모드용 새 스위치: /fgui에서 켜기 전까지 모두 꺼져 있습니다."
+ns.locales.koKR["Planner, Gold, Analytics and Workbench each gained new tools: see each pack's switches in /fgui."] = "Planner, Gold, Analytics, Workbench에 새 도구가 생겼습니다. /fgui에서 각 팩의 스위치를 확인하세요."

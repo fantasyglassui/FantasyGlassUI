@@ -9518,3 +9518,8 @@ ns.locales.ruRU["Planner and Gold missing? If you used them before 15.6, one cha
 ns.locales.ruRU["Look tab: the text size hint now says 70 to 200, as /fgui textsize does, and long hints wrap inside their box."] = "Вкладка «Вид»: подсказка о размере текста теперь говорит «от 70 до 200», как /fgui textsize, а длинные подсказки переносятся внутри своего поля."
 ns.locales.ruRU["What's new: the 15.5.1 notes are back in this list."] = "Что нового: заметки к 15.5.1 снова в этом списке."
 ns.locales.ruRU["XP and reputation bars: the numbers are white with an outline, easy to read over the fill and the empty part."] = "Полосы опыта и репутации: числа белые с обводкой и хорошо читаются и на заполненной, и на пустой части."
+ns.locales.ruRU["15 more Signature designs, and the design mixer: /fgui theme mix."] = "Ещё 15 дизайнов Signature и микшер дизайнов: /fgui theme mix."
+ns.locales.ruRU["/fgui packs: your packs, versions and links; /fgui doctor says what to fix."] = "/fgui packs: ваши пакеты, версии и ссылки; /fgui doctor подскажет, что исправить."
+ns.locales.ruRU["Numbers over bars are white with an outline everywhere."] = "Числа на полосах теперь везде белые с обводкой."
+ns.locales.ruRU["New switches for frames, bars, chat, tooltips and move mode: all off until you turn them on in /fgui."] = "Новые переключатели для рамок, панелей, чата, подсказок и режима перемещения: все выключены, пока вы не включите их в /fgui."
+ns.locales.ruRU["Planner, Gold, Analytics and Workbench each gained new tools: see each pack's switches in /fgui."] = "В Planner, Gold, Analytics и Workbench появились новые инструменты: смотрите переключатели каждого пакета в /fgui."

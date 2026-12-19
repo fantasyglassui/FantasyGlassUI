@@ -1,3 +1,35 @@
+## 16.0.0
+
+Every new extra is off until you turn it on in `/fgui`, apart from the outlined numbers on bars.
+
+### Packs and settings
+- **`/fgui packs`** lists your packs, their versions and what each adds, with a link for any you don't have. A pack can be switched off from there, after a `/reload`.
+- **A version line** at login when a pack and the core don't match, and **settings search** that names a switch from a pack you don't have.
+- **Pack suggestions** in the first-run setup, **`/fgui setup layout`** (the setup again, your look kept), **`/fgui changed`** (only what you changed, each with a reset) and **`/fgui doctor`** (what to fix, most pressing first).
+- **Report a Problem** now lists your theme, packs and versions, and your last five settings changes. A saved-data size watch, and `/fgui perf packs` for each pack's login cost.
+
+### The look
+- **15 more Signature designs**, five a family: 30 in all.
+- **The design mixer** (`/fgui theme mix`): rims, bars, corners and colours from different designs, saved as your own.
+- **Signature pieces on the game's windows and tooltips**, minimap ring tints, day and high-contrast versions, zone moods, a quiet mode, a theme card (`/fgui theme card`), per-design splash, AFK, screenshot and level-up touches, an account default theme and a portrait style per frame.
+
+### Frames, bars and reading a fight
+- **Numbers over bars are white with an outline** everywhere: meters, nameplates, unit, party and raid frames and timers. A separate size slider for numbers in a fight.
+- **Target's target as one line**, out-of-range fading for party and raid frames, auras ordered by your role, cast bar spell school colours, class-colour rims, nameplate stacking by place, a steady low-health edge and three sound cues.
+- **Action bars:** outlined cooldown numbers, bars that fade out of combat, and `/fgui barpages`.
+- **Chat, tooltips and layout:** unread counts on chat tabs, whispers with the time of the last message, tooltip placement and a compact mode, stat changes against what you wear, a snap grid, alignment guides and edge docking in move mode, progress bars in the quest tracker and a reading ruler.
+
+### Planner and Gold packs
+- **Planner:** group route codes, a skip list with reasons, a level-up preview, two zones compared, hand-ins grouped at one quest giver, lighter routes for alts, and your route beside the plan.
+- **Gold:** a weekly gold plan, what every bank is worth, farm spot notes, reagent costs, prices by weekday, vendor finds, gold goals with a date and price age.
+
+### Analytics and Workbench packs
+- **Analytics:** since last time, personal bests, a monthly recap, fight compare and copy, rotation gaps, death patterns, pace by zone and a gentle session note.
+- **Workbench:** a crafting plan across characters, a shopping list, a recipe finder, a gatherer's route, craft requests and profession milestones.
+
+### Website
+- **An Optional packs page** with four questions that say which packs fit you.
+
 ## 15.7.1
 
 - **XP and reputation bars:** the numbers on them are white with a black outline, so they read over both the filled part and the empty track, at any theme or text size. Before, a pale fill turned them dark and they disappeared over the track.

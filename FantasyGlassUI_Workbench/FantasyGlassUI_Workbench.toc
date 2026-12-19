@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Fantasy Glass UI - optional Workbench
 ## Notes: Optional Nexus planning, analytics, marketplace codes and historical combat review. Enable before login.
-## Version: 15.7.1
+## Version: 16.0.0
 ## X-Curse-Project-ID: 1882417
 ## X-FGUI-Build: Refinement DEV05
 ## RequiredDeps: FantasyGlassUI
