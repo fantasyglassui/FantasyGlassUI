@@ -786,6 +786,16 @@ do
     nest.rangeDotPlace16 = "rangeDot"
 end
 
+-- (16.0, batch F) the analytics and Workbench extras, after the switches they sit with
+for sec, keys in pairs({
+    ["Combat › Damage and threat"] = { "fightGaps16", "fightTools16", "deathPatterns16" },
+    ["Quests and map › Progress"] = { "sinceLast16", "personalBests16", "sessionNudge16", "monthlyRecap16", "zonePace16" },
+    ["Bags and items › Professions"] = { "craftPlan16", "shopList16", "recipeFinder16", "gatherRoute16", "craftRequests16", "profMilestones16" },
+}) do
+    PLACE[sec] = PLACE[sec] or {}
+    for _, key in ipairs(keys) do PLACE[sec][#PLACE[sec] + 1] = key end
+end
+
 -- (14.0) A section's rows in the order shown: those named in `first` (in that order), then those in `rest`, then the others; each row
 -- of ns.settingsNest straight under its own. With `fold`, the rows after the first ones (and theirs) wait under
 -- "More..." (the second value: how many come before it). Every row stays in the list, for the search.

@@ -776,6 +776,24 @@ ns.defaults = {
     dataSizeWatch16  = false,       -- (16.0) a line when one part of the saved data passes dataSizeLimit16 MB, with a tidy-up (Doctor16.lua)
     dataSizeLimit16  = 5,           -- (16.0) the size, in MB, for the saved-data watch
     settingsShortTree16 = false,    -- (16.0) the settings list: rarely used sections under More (Options/Settings16.lua)
+    -- (16.0, batch F) the analytics pack's extras (FantasyGlassUI_Analytics/Fights16.lua, Progress16.lua), all off as they come
+    fightGaps16      = false,       -- rotation gaps: stretches of a fight with nothing cast, on a timeline in /fgui fights
+    fightTools16     = false,       -- /fgui fights compare and /fgui fights copy (one line of text in a copy box)
+    deathPatterns16  = false,       -- your last 20 deaths: what killed you, where, and what you still had ready (/fgui deaths)
+    sinceLast16      = false,       -- after a few days away, a card of your last stretch of play (/fgui sincelast)
+    sinceLastDays16  = 3,           --   ...the days away before it shows (1 to 30)
+    personalBests16  = false,       -- personal bests with their dates (/fgui bests)
+    sessionNudge16   = false,       -- a gentle line after a set time of play, with the session so far
+    sessionNudgeMinutes16 = 120,    --   ...the minutes (15 to 600; /fgui sessionnudge 90)
+    monthlyRecap16   = false,       -- each month's play time, gold and levels (/fgui month)
+    zonePace16       = false,       -- experience an hour in each zone (/fgui zonepace)
+    -- (16.0, batch F) the Workbench pack's crafting extras (FantasyGlassUI_Workbench/Crafting16.lua, Gathering16.lua)
+    craftPlan16      = false,       -- every character's crafting queue as steps in order (/fgui craftplan)
+    shopList16       = false,       -- what the queues still need after bags, banks and mail (/fgui shoplist)
+    recipeFinder16   = false,       -- which character can make an item, or where to learn it (/fgui findrecipe)
+    gatherRoute16    = false,       -- a loop through this zone's herb and ore spots on the world map (/fgui gatherroute)
+    craftRequests16  = false,       -- an alt asks a main for a craft; seen at the bank or mailbox (/fgui request)
+    profMilestones16 = false,       -- the next profession rank and the recipes ahead (/fgui profnext)
 }
 
 -- Reforged: keep unrelated suites opt-in. Existing explicit profile choices survive
@@ -826,8 +844,15 @@ ns.reforgedAnalyticsKeys = {
     weeklyRecap = true,
     loginBriefing = true,
     milestones = true,
+    -- (16.0, batch F)
+    fightGaps16 = true, fightTools16 = true, deathPatterns16 = true, sinceLast16 = true,
+    personalBests16 = true, sessionNudge16 = true, monthlyRecap16 = true, zonePace16 = true,
 }
+-- (16.0, batch F) The optional Workbench's crafting switches: shown and started only while that pack is loaded
+-- (FantasyGlassUI_Workbench/Gathering16.lua, its last file, sets ns.workbenchReady16).
+ns.workbenchKeys16 = { craftPlan16 = true, shopList16 = true, recipeFinder16 = true, gatherRoute16 = true, craftRequests16 = true, profMilestones16 = true }
 function ns:ReforgedFeatureAvailable(key)
+    if self.workbenchKeys16 and self.workbenchKeys16[key] then return self.workbenchReady16 == true end
     return not self.reforgedAnalyticsKeys[key] or self.reforgedAnalyticsReady == true
 end
 function ns:OptionalAnalyticsCall(method, ...)

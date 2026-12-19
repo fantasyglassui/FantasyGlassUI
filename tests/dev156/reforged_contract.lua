@@ -51,7 +51,7 @@ test('tank warning helper available without optional meter',function()
  UnitGroupRolesAssigned=function()return 'TANK'end;assert(ns.ThreatIsTank());UnitGroupRolesAssigned=function()return 'HEALER'end;assert(not ns.ThreatIsTank());UnitGroupRolesAssigned=function()return 'NONE'end;ns.db.role='TANK';assert(ns.ThreatIsTank())
 end)
 test('nine actual extracted modules register once and expose their commands',function()
- local ns=fixture();assert(loadfile('FantasyGlassUI/Warnings.lua'))('FantasyGlassUI',ns);local before=#ns.modules;loadPack();assert(ns.reforgedAnalyticsReady and #ns.modules-before==9)
+ local ns=fixture();assert(loadfile('FantasyGlassUI/Warnings.lua'))('FantasyGlassUI',ns);local before=#ns.modules;loadPack();assert(ns.reforgedAnalyticsReady and #ns.modules-before==17)     -- (16.0: nine, and eight more from Fights16.lua and Progress16.lua)
  local found={};for _,m in ipairs(ns.modules)do if ns.reforgedAnalyticsKeys[m.key]then assert(not found[m.key]);found[m.key]=true;assert(ns:ReforgedFeatureAvailable(m.key))end end
  for _,k in ipairs({'Farm','ShowLifetime','ShowRecap','ShowBriefing','ShowLedger','ShowWipeReview'})do assert(type(ns[k])=='function',k)end
  ns.ShowRecap=function(self,v)return v end;assert(ns.toolCommands.recap('this')=='this')
