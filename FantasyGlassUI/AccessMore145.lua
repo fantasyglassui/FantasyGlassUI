@@ -63,6 +63,7 @@ end
 function ns.FillWordsPaint(e, r, g, b, onFill)
     local fs = e.fs
     if type(fs) ~= "table" or not fs.SetTextColor then return nil end
+    if rawget(fs, "suiHaloFixed") then return "halo" end      -- (16.0) a number always white with an outline (Readable16C.lua)
     if e.skip and e.skip() then                                -- (not on this bar now: as its own code has it, without our outline)
         SetHalo(fs, false)
         rawset(fs, "suiFillPick", nil)

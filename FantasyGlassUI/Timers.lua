@@ -91,6 +91,7 @@ local function Build()
         bar.name = ns:NewText(bar, 11, "LEFT")
         bar.name:SetPoint("LEFT", 6, 0)
         bar.time = ns:NewText(bar, 11, "RIGHT")
+        if ns.HaloNumber then ns.HaloNumber(bar.time) end      -- (16.0) white with an outline, the combat number size (Readable16C.lua)
         bar.time:SetPoint("RIGHT", -6, 0)
         bar.name:SetPoint("RIGHT", bar.time, "LEFT", -6, 0)
         if ns.FillWords then ns.FillWords(bar, { bar.name, bar.time }) end      -- (14.5) readable on a pale accent

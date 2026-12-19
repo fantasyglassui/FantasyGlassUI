@@ -1569,11 +1569,19 @@ local function UpdateAuras(f, newUnit)
     row.sizes = sizes
     local foe = ns.Yes(UnitCanAttack("player", f.unit))
     local function add(filter, debuff)
+        local list = {}                                      -- (16.0) gathered first, so they can be ordered by role (auraRole16, Frames16C.lua)
+        local cap = ns.db.auraRole16 and 40 or (row.max - n)   -- (not ordered: no more asked for than the row shows, as before)
         for i = 1, 40 do
-            if n >= row.max then return end
+            if #list >= cap then break end
             local a = get(f.unit, i, filter)
-            if not a then return end
-            if not ns.AuraBlocked(a.name) then
+            if not a then break end
+            if not ns.AuraBlocked(a.name) then list[#list + 1] = { i, a } end
+        end
+        if ns.AuraRoleSort then ns.AuraRoleSort(list, debuff, f.unit, get) end
+        for _, e in ipairs(list) do
+            if n >= row.max then return end
+            local i, a = e[1], e[2]
+            do
             n = n + 1
             local b = row.buttons[n] or AuraButton(row, n)
             b.index, b.filter = i, filter
@@ -1989,6 +1997,10 @@ local function CreateUnit(key, unit, w, h, opt)
     if ns.FillWords then                                     -- (14.5) the words read on any bar color: a pale class or energy bar too (AccessMore145.lua)
         ns.FillWords(f.health, { f.pct, { fs = f.name, skip = function() return rawget(f.name, "suiOverWorld") end } })
         if f.power and f.ppct then ns.FillWords(f.power, { { fs = f.ppct, firm = true, skip = function() return f.ppctInline end } }) end
+    end
+    if ns.HaloNumber then                                    -- (16.0) numbers over the bars: white with an outline, the combat number size
+        ns.HaloNumber(f.pct)
+        if f.ppct then ns.HaloNumber(f.ppct, f.ppctInline and true or false) end
     end
 
     f.raidIcon = layer:CreateTexture(nil, "OVERLAY")

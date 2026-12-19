@@ -351,6 +351,37 @@ ns.settingRows = {
                       apply = function() if ns.BubbleWake then ns.BubbleWake() end end,
                       desc = "As usual: nothing changes in a fight. Others step back: bubbles fade back, except boss yells and your party's and raid's lines. Hidden: no chat bubbles while you fight. Inside dungeons and raids the game keeps bubbles from add-ons, so there they stay." },
 }
+-- (16.0, batch C) frames, nameplates and reading a fight (Readable16C.lua, Frames16C.lua, Combat16C.lua)
+do
+    local R = ns.settingRows
+    local STACK_NAMES = { GAME = "As the game has it", OVERLAP = "Overlap", STACK = "Stack", SPREAD = "Stack, spread out" }
+    local function Stack(label, desc)
+        return { kind = "cycle", label = label, choices = { "GAME", "OVERLAP", "STACK", "SPREAD" }, default = "GAME", names = STACK_NAMES,
+                 apply = After("ApplyPlateStack16"), desc = desc }
+    end
+    R.combatNumSize16 = { kind = "slider", label = "Combat number size %", min = 70, max = 200, step = 5, default = 100, apply = Settle("ApplyCombatNumbers16"),
+                          desc = "The size of the numbers you read in a fight: health and power on the frames, cast timers and nameplate health. Apart from the text size. Takes effect when you let go." }
+    R.rangeFadeAlpha16 = { kind = "slider", label = "Out-of-range fade %", min = 10, max = 90, step = 5, default = 45,
+                           desc = "How much of a party or raid frame still shows while that player is out of range. Lower is fainter." }
+    R.rangeFadeTest16 = { kind = "button", label = "Test the fade", run = function() if ns.RangeFadeTest16 then ns:RangeFadeTest16() end end,
+                          desc = "Fades every party and raid frame for a few seconds, as if out of range, so you can judge the strength." }
+    R.rangeDotPlace16 = { kind = "cycle", label = "Range dot place", choices = { "MOVE", "TARGET", "CENTER", "HIDDEN" }, default = "MOVE", apply = After("ApplyRangeDotPlace16"),
+                          names = { MOVE = "Where I put it", TARGET = "Beside the target frame", CENTER = "Under the screen centre", HIDDEN = "Hidden" },
+                          desc = "Where the range dot sits: where you put it in move mode, just right of the target frame, under the middle of the screen, or hidden." }
+    R.roleCorner16 = { kind = "cycle", label = "Raid frames: role letter corner", choices = { "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }, default = "TOPLEFT", apply = After("ApplyGroupRims16"),
+                       names = { TOPLEFT = "Top left", TOPRIGHT = "Top right", BOTTOMLEFT = "Bottom left", BOTTOMRIGHT = "Bottom right" },
+                       desc = "The corner of each raid frame the role letter sits in." }
+    R.plateStackWorld16 = Stack("Nameplates in the open world", "How nameplates sit in the open world while nameplate stacking by place is on.")
+    R.plateStackDungeon16 = Stack("Nameplates in dungeons", "How nameplates sit in dungeons while nameplate stacking by place is on.")
+    R.plateStackRaid16 = Stack("Nameplates in raids", "How nameplates sit in raids while nameplate stacking by place is on.")
+    R.plateStackPvP16 = Stack("Nameplates in battlegrounds", "How nameplates sit in battlegrounds and arenas while nameplate stacking by place is on.")
+    R.soundCuesHear16 = { kind = "button", label = "Hear the game's sound cues", run = function() if ns.HearSoundCues16 then ns:HearSoundCues16() end end,
+                          desc = "Plays the low health, aggro and interrupt ready sounds one after another." }
+    if R.raidSort and type(R.raidSort.choices) == "table" then
+        R.raidSort.choices = { "group", "role", "name", "class" }
+        R.raidSort.desc = "Click for the next order: by group, by role, by name or by class."
+    end
+end
 -- (15.0, group G) choices for the look: class color, lettering per part, tooltip layout, minimap cut, bar skin, cast bar
 do
     local R = ns.settingRows
@@ -610,6 +641,43 @@ local PLACE = {
 }
 -- (Theme by place's switch is on its own section, with the places: it is the same setting.)
 ns.featurePlace = PLACE
+-- (16.0, batch C) the new switches, and the rows beside them, in their sections
+do
+    local add = {
+        ["Frames and bars › Numbers on frames"] = { "numberHalo16" },
+        ["Frames and bars › Your frames"] = { "totCompact16", "auraRole16", "castSchool16" },
+        ["Frames and bars › Party, boss and arena"] = { "rangeFade16", "raidClassRim16" },
+        ["Frames and bars › Nameplates"] = { "plateStack16" },
+        ["Combat › Alerts and warnings"] = { "lowHealthEdge16" },
+        ["Accessibility › Focus and calm"] = { "combatClean16" },
+        ["Accessibility › Hearing"] = { "cueLowHealth16", "cueAggro16", "cueKickReady16" },
+    }
+    local rows = {
+        ["Frames and bars › Numbers on frames"] = { "combatNumSize16" },
+        ["Frames and bars › Party, boss and arena"] = { "rangeFadeAlpha16", "rangeFadeTest16" },
+        ["Frames and bars › Raid frames"] = { "roleCorner16" },
+        ["Frames and bars › Nameplates"] = { "plateStackWorld16", "plateStackDungeon16", "plateStackRaid16", "plateStackPvP16" },
+        ["Combat › Alerts and warnings"] = { "rangeDotPlace16" },
+        ["Accessibility › Hearing"] = { "soundCuesHear16" },
+    }
+    for place, keys in pairs(add) do
+        PLACE[place] = PLACE[place] or {}
+        for _, k in ipairs(keys) do table.insert(PLACE[place], k) end
+    end
+    for _, cat in ipairs(ns.settingsCategories) do
+        for _, sec in ipairs(cat.sections or {}) do
+            local more = rows[cat.title .. " › " .. sec.title]
+            if more then
+                sec.rows = sec.rows or {}
+                for _, r in ipairs(more) do table.insert(sec.rows, r) end
+            end
+        end
+    end
+    local nest = ns.settingsNest
+    nest.rangeFadeAlpha16, nest.rangeFadeTest16 = "rangeFade16", "rangeFade16"
+    nest.plateStackWorld16, nest.plateStackDungeon16, nest.plateStackRaid16, nest.plateStackPvP16 = "plateStack16", "plateStack16", "plateStack16", "plateStack16"
+    nest.rangeDotPlace16 = "rangeDot"
+end
 
 -- (14.0) A section's rows in the order shown: those named in `first` (in that order), then those in `rest`, then the others; each row
 -- of ns.settingsNest straight under its own. With `fold`, the rows after the first ones (and theirs) wait under
