@@ -124,6 +124,9 @@ local groups = {
         { "fightLog",       "Fight log: my damage by ability (/fgui fights)" },     -- (15.0)
         { "interruptLine",  "Fight log: my interrupts in chat" },     -- (15.0)
         { "fightDetails",   "Fight log: what I pressed, cooldowns and healing" },     -- (15.5)
+        { "fightGaps16",    "Fight log: gaps with nothing cast" },     -- (16.0)
+        { "fightTools16",   "Fight log: compare and copy fights" },     -- (16.0)
+        { "deathPatterns16", "Death patterns (/fgui deaths)" },     -- (16.0)
         { "buffCoverage",   "Raid frames: mark missing buffs I can give" },
         { "enemyCDs",       "Enemy trinket, interrupt and dispel cooldowns" },
         { "bgPanel",        "Battleground objectives and timers" },     -- (15.0)
@@ -255,6 +258,11 @@ local groups = {
         { "briefMailExpiry", "Login briefing: mail about to leave" },     -- (15.5)
         { "weeklyRecap",   "Weekly recap" },
         { "milestones",     "Milestones: a notice when one is reached" },
+        { "sinceLast16",    "Since last time: a card after days away" },     -- (16.0)
+        { "personalBests16", "Personal bests (/fgui bests)" },     -- (16.0)
+        { "sessionNudge16", "Session length nudge" },     -- (16.0)
+        { "monthlyRecap16", "Monthly recap (/fgui month)" },     -- (16.0)
+        { "zonePace16",     "Levelling pace by zone" },     -- (16.0)
         { "bossGuide",      "Boss guide: abilities from the journal" },
         { "combatTextFont", "Combat text in your lettering" },
         { "rounded",        "Rounded corners (glass and sky)" },
@@ -376,6 +384,12 @@ local groups = {
         { "lootLog",        "Loot log" },
         { "profCooldowns", "Profession cooldowns" },
         { "skillUps",      "Profession leveling helper (Skill-ups)" },
+        { "craftPlan16",   "Crafting plan for all my characters" },     -- (16.0, Workbench)
+        { "shopList16",    "Shopping list for my crafting queues" },     -- (16.0, Workbench)
+        { "recipeFinder16", "Recipe finder" },     -- (16.0, Workbench)
+        { "gatherRoute16", "Gatherer's route on the map" },     -- (16.0, Workbench)
+        { "craftRequests16", "Craft requests between my characters" },     -- (16.0, Workbench)
+        { "profMilestones16", "Profession milestones" },     -- (16.0, Workbench)
         { "bagSecMine",     "Bags: my own rules" },
         { "bagSecUpgrades", "Bags: Upgrades section" },
         { "bagSecSets",     "Bags: Gear sets section" },
@@ -948,6 +962,22 @@ local DESC = {
     nightMode     = "For playing in a dark room: the words, the light along the panes, the rims and the accent are dimmed a little.",
     colorblindAccent = "With color-blind safe colors on, an accent in a hue your kind of color vision mixes up moves to one you tell apart, and every accent is kept bright enough to stand out.",
     themeOfWeek   = "Once a week at login, one line in chat names the theme of the week. /fgui theme week puts it on; /fgui theme back takes it off.",
+    -- (16.0) the analytics pack
+    fightGaps16   = "Each fight in /fgui fights also shows the stretches of more than two seconds when you cast nothing, on a small timeline, and how much of the fight you were busy. Auto attacks do not count.",
+    fightTools16  = "/fgui fights compare puts two fights side by side (the same boss or dummy where there is one). /fgui fights copy gives one line about a fight in a box to copy, for Discord or chat. Nothing is sent for you.",
+    deathPatterns16 = "Notes each death of this character: what killed you, where, and the potion, healthstone or life-saving spell you still had ready. /fgui deaths shows what keeps happening over your last 20.",
+    sinceLast16   = "After a few days away (three unless set with /fgui sincelast days 5), one card at login shows your last stretch of play: level, gold, gear, reputation and quests, and who else you played meanwhile.",
+    personalBests16 = "Keeps your bests with the day each was set: fastest level, best gold in an hour, best damage a second and most damage in a fight, longest fight survived and best dummy run. /fgui bests shows them.",
+    sessionNudge16 = "After two hours of play (or the time set with /fgui sessionnudge 90), one gentle line in chat with your session so far, then again after each as many more. Never during a fight.",
+    monthlyRecap16 = "Notes each day's play time, level and gold for each character. /fgui month shows the month with a bar for each day, and the months before.",
+    zonePace16    = "Times your levelling in each zone: experience an hour and part of a level an hour. /fgui zonepace lists your zones, fastest first; /fgui zonepace all adds your other characters.",
+    -- (16.0) the Workbench pack
+    craftPlan16   = "/fgui craftplan turns every character's crafting queue into steps in order: what one of your characters can make for a later step comes first, and each step says what it needs and who holds it.",
+    shopList16    = "/fgui shoplist lists what all your crafting queues still need after every character's bags, bank and mail, each from its cheapest source, with a box to copy the list.",
+    recipeFinder16 = "/fgui findrecipe <item> says which of your characters can make it, or, when none can, the trainers and vendors you have seen that teach or sell it.",
+    gatherRoute16 = "/fgui gatherroute draws a loop on the world map through this zone's herb and ore spots that your skill can gather, starting nearest to you. /fgui gatherroute off takes it away.",
+    craftRequests16 = "On an alt, /fgui request <item> [count] [for <name>] asks one of your characters for a craft. That character sees it at the bank or the mailbox; /fgui requests lists them. Nothing is mailed or made for you.",
+    profMilestones16 = "/fgui profnext shows the next rank of each profession, the skill and level it needs and the limit it raises, and the next recipes a trainer teaches.",
 }
 local NO_PRESET = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildRank = true, tipLevel = true, tipFaction = true, tipPvP = true, tipHealthBar = true, tipTarget = true, tipRole = true, tipFriend = true, tipHealth = true, tipCombatHide = true,
                     totemBar = true, acceptShared = true, hideRaidManager = true, healthNumbers = true, powerNumbers = true, xpNumbers = true, bagSecMine = true, bagSecUpgrades = true, bagSecSets = true, bagSecBoE = true, bagSecMats = true, bagSecConsumables = true, bagSecRecipes = true,
@@ -1057,6 +1087,7 @@ local NEEDS = {
     bagKeyring = "bagWindow", briefMailExpiry = "loginBriefing",     -- (15.5)
     powerTicks = "unitFrames", comboPlanner = "unitFrames",     -- (15.0) they draw on our own unit frames
     seasonDecor = "unitFrames", starcutSpellsTalents = "windows",     -- (15.5)
+    fightGaps16 = "fightLog", fightTools16 = "fightLog",     -- (16.0)
 }
 ns.featureNeeds = NEEDS
 local function UnavailableFeature(self, key)
