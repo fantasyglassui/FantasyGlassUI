@@ -961,20 +961,23 @@ ns:NewModule("loginSplash", function()
     f.place:SetPoint("TOP", f.name, "BOTTOM", 0, -6)
     ns:Paint(f.place, "SetTextColor", "dim")
     if ns.SplashFamily then pcall(ns.SplashFamily, f) end          -- (15.0, idea 138) a card dressed in your theme's family
-    -- (16.0.1) A slower, eased entrance instead of everything at once: the shade settles, the card rises, the
-    -- emblem grows into place, then the title, your name and the place come in one after another, each lifting
-    -- a little as it fades in. After a calm hold the whole splash fades away. A click starts the fade at once.
-    -- With reduce motion nothing moves: it shows for a moment and goes, as before.
-    local IN = {        -- what, starts at (s), lasts (s), lifts by (px)
-        { "shade", 0.00, 0.70, 0 }, { "card", 0.15, 0.80, 14 }, { "logo", 0.35, 0.90, 0 },
-        { "crest", 0.45, 0.90, 0 }, { "title", 0.95, 0.70, 10 }, { "name", 1.35, 0.70, 10 },
-        { "place", 1.70, 0.70, 8 }, { "design", 1.95, 0.70, 8 },
+    -- (16.0.1) A slower, eased entrance instead of everything at once: the shade settles, the card rises while an
+    -- accent line draws across its top, the emblem grows into place with a soft ring of light spreading from it,
+    -- a glint sweeps over the card, then the title, your name and the place come in one after another, each lifting
+    -- a little as it fades in, while a few of the design's stars drift slowly upward. After a calm hold it leaves in
+    -- the same order it came: the words first, then the card lifting away, then the shade. A click starts the exit
+    -- at once. With reduce motion nothing moves or sparkles: it shows for a moment and goes, as before.
+    local IN = {        -- what, starts at (s), lasts (s), lifts by (px), leaves with
+        { "shade", 0.00, 0.70, 0, "shade" }, { "card", 0.15, 0.80, 14, "card" }, { "logo", 0.35, 0.90, 0, "card" },
+        { "crest", 0.45, 0.90, 0, "card" }, { "title", 1.05, 0.70, 10, "words" }, { "name", 1.45, 0.70, 10, "words" },
+        { "place", 1.80, 0.70, 8, "words" }, { "design", 2.05, 0.70, 8, "words" },
     }
-    local HOLD, OUT, CALM = 4.1, 0.9, 2.6
+    local LEAVE = { words = { 0.00, 0.55 }, card = { 0.15, 0.75 }, shade = { 0.35, 0.80 } }    -- (after HOLD: starts, lasts)
+    local HOLD, END, CALM, STARS = 4.3, 1.15, 2.6, 10
     local function EaseOut(k) k = 1 - k; return 1 - k * k * k end                        -- (cubic: quick start, soft landing)
     local function EaseInOut(k) return k < 0.5 and 4 * k * k * k or 1 - ((-2 * k + 2) ^ 3) / 2 end
     local function Clamp(k) return k < 0 and 0 or (k > 1 and 1 or k) end
-    local t, outAt, base = 0, nil, {}
+    local t, outAt, base, fx = 0, nil, {}, nil
     local function Part(key)
         if key == "shade" then return f.shade end
         if key == "card" then return rawget(f, "suiCard") end
@@ -985,7 +988,7 @@ ns:NewModule("loginSplash", function()
     local function Remember()                       -- each part's own anchor, so the lift returns it exactly
         for _, step in ipairs(IN) do
             local part = Part(step[1])
-            if part and step[4] ~= 0 and not base[part] and part.GetPoint then
+            if part and not base[part] and part.GetPoint then
                 local ok, p, rel, rp, x, y = pcall(part.GetPoint, part, 1)
                 if ok and type(p) == "string" and type(x) == "number" and type(y) == "number" then base[part] = { p, rel, rp, x, y } end
             end
@@ -997,15 +1000,109 @@ ns:NewModule("loginSplash", function()
         part:ClearAllPoints()
         part:SetPoint(b[1], b[2], b[3], b[4], b[5] - dy)
     end
+    local function StarPath()
+        local key = ns.SignatureCrestPath16 and ns.SignatureCrestPath16()
+        return key and key:gsub("crest%.tga$", "star.tga") or (ns.MEDIA .. "sparkle")
+    end
+    local function MakeFx()                         -- (made at the first splash, when the card exists)
+        if fx then return fx end
+        fx = { stars = {} }
+        local top = rawget(f, "suiCardTop") or f
+        local card = rawget(f, "suiCard")
+        fx.ring = top:CreateTexture(nil, "ARTWORK", nil, -1)
+        fx.ring:SetTexture(ns.MEDIA .. "ring")
+        fx.ring:SetPoint("CENTER", f.logo, "CENTER")
+        if fx.ring.SetBlendMode then fx.ring:SetBlendMode("ADD") end
+        ns:Paint(fx.ring, "SetVertexColor", "@accent", 1)
+        if card then
+            fx.line = card:CreateTexture(nil, "OVERLAY")
+            fx.line:SetTexture(ns.FLAT)
+            fx.line:SetHeight(2)
+            fx.line:SetPoint("TOP", card, "TOP", 0, -1)
+            ns:Paint(fx.line, "SetVertexColor", "@accent", 1)
+            local clip = CreateFrame("Frame", nil, card)
+            clip:SetAllPoints(card)
+            if clip.SetClipsChildren then pcall(clip.SetClipsChildren, clip, true); fx.clipped = true end
+            if clip.EnableMouse then clip:EnableMouse(false) end
+            fx.glint = clip:CreateTexture(nil, "OVERLAY")
+            fx.glint:SetTexture(ns.MEDIA .. "splash_glint")
+            fx.glint:SetSize(160, 300)
+            if fx.glint.SetBlendMode then fx.glint:SetBlendMode("ADD") end
+            fx.card = card
+        end
+        for i = 1, STARS do
+            local s = f:CreateTexture(nil, "BORDER")
+            if s.SetBlendMode then s:SetBlendMode("ADD") end
+            ns:Paint(s, "SetVertexColor", "@accent", 1)
+            fx.stars[i] = s
+        end
+        return fx
+    end
+    local function Scatter()                        -- the stars' places, sizes and times, new at every splash
+        if not fx then return end
+        local path = StarPath()
+        for i, s in ipairs(fx.stars) do
+            local side = (i % 2 == 0) and 1 or -1
+            s.x = side * (240 + math.random() * 260)
+            s.y = -180 + math.random() * 300
+            s.at = 0.7 + (i - 1) * 0.22 + math.random() * 0.15
+            s.size = 8 + math.random() * 10
+            s:SetTexture(path)
+            s:SetSize(s.size, s.size)
+        end
+    end
+    local function Fx(kOutCard, motion)
+        if not fx then return end
+        local k = Clamp((t - 0.55) / 1.1)                              -- the ring spreads from the emblem as it lands
+        local sz = 120 + 170 * EaseOut(k)
+        fx.ring:SetSize(sz, sz)
+        fx.ring:SetAlpha(motion and (k > 0 and 0.55 * (1 - k) or 0) or 0)
+        if fx.line then
+            local kl = EaseOut(Clamp((t - 0.3) / 0.9))
+            fx.line:SetWidth(math.max(1, 436 * kl))
+            fx.line:SetAlpha(kl * kOutCard)
+        end
+        if fx.glint then
+            local kg = Clamp((t - 1.25) / 1.0)
+            fx.glint:ClearAllPoints()
+            fx.glint:SetPoint("CENTER", fx.card, "LEFT", -90 + 620 * EaseInOut(kg), 0)
+            fx.glint:SetAlpha(motion and fx.clipped and kg > 0 and kg < 1 and 0.35 * math.sin(math.pi * kg) or 0)
+        end
+        for _, s in ipairs(fx.stars) do
+            local life = Clamp((t - (s.at or 0)) / 2.8)
+            s:ClearAllPoints()
+            s:SetPoint("CENTER", f, "CENTER", s.x or 0, (s.y or 0) + 46 * life)
+            s:SetAlpha(motion and life > 0 and life < 1 and 0.75 * math.sin(math.pi * life) * kOutCard or 0)
+        end
+    end
     local function Frame(full)
+        local motion = not full
+        local outs = {}
+        for g, w in pairs(LEAVE) do
+            outs[g] = (full or not outAt) and 1 or (1 - EaseInOut(Clamp((t - outAt - w[1]) / w[2])))
+        end
         for _, step in ipairs(IN) do
             local part = Part(step[1])
             if part and part.SetAlpha then
                 local k = full and 1 or EaseOut(Clamp((t - step[2]) / step[3]))
-                part:SetAlpha(k)
-                if step[4] ~= 0 then Lift(part, (1 - k) * step[4]) end
+                local o = outs[step[5]] or 1
+                part:SetAlpha(k * o)
+                local away = (step[5] == "card" and not full) and (1 - o) * 12 or 0       -- (the card lifts away as it goes)
+                if step[4] ~= 0 or away ~= 0 then
+                    if not base[part] then Remember() end
+                    Lift(part, (1 - k) * step[4] - away)
+                end
                 if step[1] == "logo" and part.SetSize then local sz = 112 * (0.86 + 0.14 * k); part:SetSize(sz, sz) end
             end
+        end
+        if full then
+            if fx then
+                fx.ring:SetAlpha(0); if fx.glint then fx.glint:SetAlpha(0) end
+                if fx.line then fx.line:SetWidth(436); fx.line:SetAlpha(1) end
+                for _, s in ipairs(fx.stars) do s:SetAlpha(0) end
+            end
+        else
+            Fx(outs.card, motion)
         end
     end
     f:SetScript("OnMouseDown", function()
@@ -1017,13 +1114,9 @@ ns:NewModule("loginSplash", function()
             if t >= CALM then self:Hide() end
             return
         end
+        if not outAt and t >= HOLD then outAt = HOLD end
         Frame(false)
-        local from = outAt or HOLD
-        if t >= from then
-            local k = Clamp((t - from) / OUT)
-            self:SetAlpha(1 - EaseInOut(k))
-            if k >= 1 then self:Hide(); Frame(true) end
-        end
+        if outAt and t >= outAt + END then self:Hide(); Frame(true) end
     end)
     local function Show()
         f.title:SetText(ns:AccentHex() .. "Fantasy Glass|r UI")
@@ -1037,8 +1130,9 @@ ns:NewModule("loginSplash", function()
         t, outAt = 0, nil
         Remember()
         f:SetAlpha(1)
+        pcall(MakeFx); pcall(Scatter)
         Frame(not ns:Motion())
-        if ns:Motion() then t = 0; Frame(false) end
+        if ns:Motion() then Frame(false) end
         f:Show()
         return true
     end
