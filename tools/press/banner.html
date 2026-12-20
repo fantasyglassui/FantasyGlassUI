@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Marc;src:url(Marcellus-Regular.ttf)}@font-face{font-family:Exo;src:url(Exo2-Medium.ttf)}
+*{margin:0;box-sizing:border-box}body{width:1920px;height:480px;overflow:hidden;position:relative;font-family:Exo;color:#eef1fb}
+.bg{position:absolute;inset:0;background:linear-gradient(115deg,#1d141c 0%,#3d2740 34%,#2b2a52 52%,#1f2b58 70%,#111a36 100%)}
+.split{position:absolute;inset:0;background:linear-gradient(115deg,transparent 49.9%,rgba(217,212,232,.35) 50%,transparent 50.15%)}
+.glow{position:absolute;left:150px;top:40px;width:420px;height:420px;background:radial-gradient(circle,rgba(160,190,255,.25),transparent 65%)}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at 40% 50%,transparent 50%,rgba(0,0,0,.55))}
+.logo{position:absolute;left:170px;top:60px;width:360px;height:360px;filter:drop-shadow(0 18px 40px rgba(0,0,0,.55))}
+.title{position:absolute;left:600px;top:120px;font-family:Marc;font-size:104px;letter-spacing:1px;line-height:1}
+.title b{font-weight:normal;color:#9fc3ff}
+.tag{position:absolute;left:606px;top:262px;font-size:34px;color:#c9cfe4;letter-spacing:.5px}
+.line{position:absolute;left:606px;top:240px;width:640px;height:2px;background:linear-gradient(90deg,#dab36e,#7ebaec 60%,transparent)}
+.chips{position:absolute;left:606px;top:330px;display:flex;gap:14px}
+.chips span{font-size:22px;padding:8px 16px;border:1px solid rgba(160,190,255,.45);border-radius:999px;background:rgba(10,14,30,.45);color:#dfe5f7}
+.crest{position:absolute;width:150px;height:150px;background-size:contain;background-repeat:no-repeat;opacity:.9;filter:drop-shadow(0 0 14px rgba(140,170,255,.35))}
+.st{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff}
+</style></head><body><div class="bg"></div><div class="glow"></div>
+<div id="stars"></div>
+<img class="logo" src="logo1024.png">
+<div class="title"><b>Fantasy Glass</b> UI</div><div class="line"></div>
+<div class="tag">Your whole interface, cut like a gem.</div>
+<div class="chips"><span>30 Signature designs</span><span>Starcut frames</span><span>Accessibility built in</span><span>Optional packs</span></div>
+<div class="crest" style="left:1560px;top:70px;width:140px;height:140px;background-image:url(crest_sapphire.png)"></div>
+<div class="crest" style="left:1715px;top:30px;width:110px;height:110px;background-image:url(crest_dragonfire.png)"></div>
+<div class="crest" style="left:1790px;top:160px;width:110px;height:110px;background-image:url(crest_astral.png)"></div>
+<div class="crest" style="left:1585px;top:255px;width:110px;height:110px;background-image:url(crest_amethyst.png)"></div>
+<div class="crest" style="left:1700px;top:280px;width:140px;height:140px;background-image:url(crest_sunforged.png)"></div>
+<div class="crest" style="left:1680px;top:160px;width:100px;height:100px;background-image:url(crest_comet.png)"></div>
+<div class="vig"></div>
+<script>let s='';const r=(a,b)=>a+Math.random()*(b-a);Math.random=(()=>{let x=7;return()=>{x=(x*16807)%2147483647;return x/2147483647}})();
+for(let i=0;i<70;i++){const x=r(560,1920),y=r(0,480),z=r(1,3.2);s+=`<div class="st" style="left:${x}px;top:${y}px;width:${z}px;height:${z}px;opacity:${r(.25,.85)}"></div>`}document.getElementById('stars').innerHTML=s;</script>
+</body></html>
