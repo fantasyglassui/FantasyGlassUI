@@ -371,6 +371,31 @@ local function Crest(host, size, point, rel, relPoint, x, y)
     tex:SetShown(path and true or false)
 end
 ns.SignatureCrest16 = Crest              -- (for the tests)
+-- (16.0.1) Each design's splash art (a soft glow, a field of its star and the arc of its rim), faint behind the
+-- splash and AFK cards' words. Same switch and same mixed-design rule as the crest.
+function ns.SignatureSplashPath16(key)
+    local crest = ns.SignatureCrestPath16(key)
+    return crest and (crest:gsub("crest%.tga$", "splash.tga")) or nil
+end
+local function SplashArt(host)
+    if type(host) ~= "table" or not host.CreateTexture then return end
+    local on = On("sigSplash16") and Sig() ~= nil
+    local tex = rawget(host, "sui16SplashArt")
+    if not tex then
+        if not on then return end
+        tex = host:CreateTexture(nil, "BACKGROUND", nil, 6)
+        tex:SetPoint("TOPLEFT", host, "TOPLEFT", 6, -6)
+        tex:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", -6, 6)
+        rawset(host, "sui16SplashArt", tex)
+    end
+    local path = on and ns.SignatureSplashPath16()
+    if path then
+        tex:SetTexture(path)
+        ns:Paint(tex, "SetVertexColor", "sig16Ring", 0.55)
+    end
+    tex:SetShown(path and true or false)
+end
+ns.SignatureSplashArt16 = SplashArt      -- (for the tests)
 function ns:ApplySigScreens16()
     local splash = _G.FantasyGlassUISplash
     if type(splash) == "table" then
@@ -387,9 +412,11 @@ function ns:ApplySigScreens16()
         local fs = rawget(splash, "sui16Design")
         if fs then fs:SetText(on and DesignLine() or ""); fs:SetShown(on) end
         Crest(top, 96, "BOTTOM", top, "TOP", 0, -6)
+        SplashArt(card)
     end
     DressOverlay(_G.FantasyGlassUIAFK, 22, true, 0.9)
     Crest(_G.FantasyGlassUIAFK, 128, "TOP", nil, "TOP", 0, -40)
+    SplashArt(_G.FantasyGlassUIAFK)
     local want = On("sigSplash16") and Sig() ~= nil and ns.ShotFrameWanted and ns.ShotFrameWanted()
     if want and not shotFrame then
         shotFrame = CreateFrame("Frame", nil, UIParent)

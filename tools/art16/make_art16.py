@@ -152,8 +152,8 @@ def edge_point(base, ang):
     return best
 
 
-RIM_DIRS = {'ring': 'cardinal', 'round_ring': 'cardinal', 'facet_ring': 'diagonal', 'aura_ring': 'diagonal', 'map_cut_ring': 'diagonal'}
-RIM_SIZE = {'ring': .06, 'facet_ring': .05, 'aura_ring': .05, 'round_ring': .03, 'map_cut_ring': .03}
+RIM_DIRS = {'action_ring': 'diagonal', 'slot_ring': 'diagonal', 'ring': 'cardinal', 'round_ring': 'cardinal', 'facet_ring': 'diagonal', 'aura_ring': 'diagonal', 'map_cut_ring': 'diagonal'}
+RIM_SIZE = {'action_ring': .055, 'slot_ring': .05, 'ring': .06, 'facet_ring': .05, 'aura_ring': .05, 'round_ring': .03, 'map_cut_ring': .03}
 
 
 def rim(folder, motif_kind, role):
@@ -354,13 +354,47 @@ def crest(folder):
     return out
 
 
+# ---- splash art for every Signature design (512x256): a soft glow, a field of the design's own star, and the
+# upper arc of its round ring, faint enough to sit behind the splash and AFK cards' words
+def splash(folder):
+    w, h = 512, 256
+    rnd = random.Random(sum(map(ord, folder)))
+    out = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    glow = Image.new('L', (w, h), 0); gd = ImageDraw.Draw(glow)
+    gd.ellipse([w / 2 - 170, h * .55 - 110, w / 2 + 170, h * .55 + 110], fill=70)
+    glow = glow.filter(ImageFilter.GaussianBlur(48))
+    out = Image.merge('RGBA', (Image.new('L', (w, h), 255),) * 3 + (glow,))
+    ring = load(folder, 'round_ring').resize((440, 440), Image.LANCZOS)
+    ra = ring.split()[3].point(lambda v: v * 45 // 100); ring.putalpha(ra)
+    out.alpha_composite(ring, ((w - 440) // 2, 70))
+    st = load(folder, 'star')
+    placed = []
+    for _ in range(400):
+        if len(placed) >= 26: break
+        x, y = rnd.uniform(16, w - 16), rnd.uniform(12, h - 12)
+        if abs(x - w / 2) < 120 and abs(y - h * .55) < 70: continue      # (keep the middle clear for the words)
+        if any((x - a) ** 2 + (y - b) ** 2 < 34 ** 2 for a, b in placed): continue
+        placed.append((x, y))
+        s = int(rnd.choice((8, 10, 12, 14, 18)))
+        im = st.resize((s, s), Image.LANCZOS)
+        a = im.split()[3].point(lambda v, k=rnd.uniform(.35, .8): int(v * k)); im.putalpha(a)
+        out.alpha_composite(im, (int(x - s / 2), int(y - s / 2)))
+    fade = Image.new('L', (w, h), 0); fp = fade.load()
+    for yy in range(h):
+        for xx in range(w):
+            e = min(xx, w - 1 - xx, yy, h - 1 - yy)
+            fp[xx, yy] = 255 if e > 28 else int(255 * e / 28)
+    out.putalpha(ImageChops.multiply(out.split()[3], fade))
+    return out
+
+
 def main():
     for i, (folder, (family, kind)) in enumerate(sorted(DESIGNS.items())):
         seed = 1600 + i
         for role in COPY: save(load(BASE, role), folder, role)
         for role in ('ring', 'facet_ring', 'aura_ring', 'round_ring', 'map_cut_ring'): save(rim(folder, kind, role), folder, role)
-        save(rim(folder, kind, 'facet_ring').resize(load(BASE, 'action_ring').size, Image.LANCZOS) if False else load(BASE, 'action_ring'), folder, 'action_ring')
-        save(load(BASE, 'slot_ring'), folder, 'slot_ring')
+        save(rim(folder, kind, 'action_ring'), folder, 'action_ring')
+        save(rim(folder, kind, 'slot_ring'), folder, 'slot_ring')
         save(glyph(kind), folder, 'star')
         save(divider(kind), folder, 'divider')
         save(bar_edge(seed, CELESTIAL_BASE if family == 'CELESTIAL' else BASE), folder, 'bar_edge')
@@ -373,6 +407,7 @@ def main():
     for folder in sorted(os.listdir(SIG)):
         if os.path.isdir(os.path.join(SIG, folder)):
             save(crest(folder), folder, 'crest')
+            save(splash(folder), folder, 'splash')
     print('art written for', len(DESIGNS), 'designs; crests for', len([f for f in os.listdir(SIG) if os.path.isdir(os.path.join(SIG, f))]))
 
 

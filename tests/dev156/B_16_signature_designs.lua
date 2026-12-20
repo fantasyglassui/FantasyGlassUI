@@ -114,12 +114,14 @@ test('mixed designs: kept by name, listed with your own themes, each part from i
     assert(ns.db.theme ~= 'M16:Mine', 'the deleted mix is no longer worn')
 end)
 
-test('16.0.1: every Signature design has a crest, and the crest path names the design\'s own folder', function()
+test('16.0.1: every Signature design has a crest and splash art, and their paths name the design\'s own folder', function()
     local n = 0
     for _, list in ipairs({ ns.SIGNATURE_ORDER or {}, ns.SIGNATURE_ORDER16 or {} }) do
         for _, k in ipairs(list) do
             local folder = ns.SignatureFolder(ns.SIGNATURE_THEMES[k])
             assert(exists('FantasyGlassUI/Media/starcut/signature/' .. folder .. '/crest.tga'), k .. ': no crest')
+            assert(exists('FantasyGlassUI/Media/starcut/signature/' .. folder .. '/splash.tga'), k .. ': no splash art')
+            if ns.SignatureSplashPath16 then local sp = ns.SignatureSplashPath16(k); assert(sp and sp:find('signature\\' .. folder .. '\\splash.tga', 1, true), tostring(sp)) end
             if ns.SignatureCrestPath16 then
                 local p = ns.SignatureCrestPath16(k)
                 assert(p and p:find('signature\\' .. folder .. '\\crest.tga', 1, true), tostring(p))
