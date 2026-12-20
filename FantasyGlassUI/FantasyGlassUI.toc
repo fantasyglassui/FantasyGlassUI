@@ -30,6 +30,7 @@ SignatureThemes16.lua
 Contact.lua
 CallbackGuards.lua
 SharedTimers.lua
+FontMetrics.lua
 Skin.lua
 MoveMode.lua
 Emblems.lua

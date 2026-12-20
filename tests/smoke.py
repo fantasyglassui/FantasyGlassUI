@@ -25760,10 +25760,9 @@ try("12.3 settings look: themes page", function()
         if pk.nameText ~= famName then error("the preview names '" .. famName .. "', got " .. tostring(pk.nameText)) end
         local mw, mst = ns.ThemeAbout("MIDNIGHT")          -- (14.0: the theme's words and its story line, ideas 242 and 249)
         if pk.descText ~= mw:sub(1, 1):upper() .. mw:sub(2) .. ". " .. mst then error("the preview gives the theme's words and story, got " .. tostring(pk.descText)) end
-        -- clicking a tile previews: the name changes, the theme does not
-        local before = ns.db.theme
+        -- (16.0.1) clicking a tile puts the theme on, and the preview names it
         tileOf.SMOKE:suiClick()
-        if ns.db.theme ~= before then error("a click on a tile must not change the theme") end
+        if ns.db.theme ~= "SMOKE" then error("a click on a tile puts that theme on, got " .. tostring(ns.db.theme)) end
         if pk.picked ~= "SMOKE" then error("the click picks the tile") end
         if pk.nameText ~= ns:Tr("Glass") .. ": " .. ns:ThemeName("SMOKE", "short") then error("the preview names the picked theme, got " .. tostring(pk.nameText)) end
         r = ringed()

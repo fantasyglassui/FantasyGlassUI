@@ -1838,6 +1838,15 @@ ns.fontStyles = {
     KNIGHTLY  = { name = "Knightly",       face = "Lancelot",             body = "AlegreyaSans-Medium.ttf", title = "Lancelot-Regular.ttf" },
     CLASSIC   = { name = "Game fonts",     face = "the game's own" },
 }
+-- (16.0.1) Russian stand-ins: a style whose own faces have no Cyrillic borrows the nearest bundled face that has
+-- it (a modern sans for the sans and tech styles, a book serif for Manuscript), so it keeps its character rather
+-- than turning into the game's font. Fantasy heading faces still give way to the game's own Cyrillic heading face.
+for _, k in ipairs({ "TITILLIUM", "RAJDHANI", "BARLOW", "CHAKRA", "SAIRA", "TOMORROW", "BAI", "QUANTICO", "ELECTRO",
+                     "ALDRICH", "RUSSO", "AUDIO", "POSTER" }) do
+    local st = ns.fontStyles[k]
+    if st then st.ruBody, st.ruTitle = "Exo2-Medium.ttf", (k == "RUSSO" and "RussoOne-Regular.ttf") or "Exo2-SemiBold.ttf" end
+end
+ns.fontStyles.CAUDEX.ruBody, ns.fontStyles.CAUDEX.ruTitle = "Spectral-Medium.ttf", "Spectral-SemiBold.ttf"
 ns.fontOrder = { "GLASS", "BARLOW", "TITILLIUM", "RAJDHANI", "CHAKRA", "PLAY", "CLEAN", "MONO", "SLAB",
                  "SAIRA", "TOMORROW", "BAI", "QUANTICO", "ELECTRO", "ALDRICH", "RUSSO", "AUDIO",
                  "ELEGANT", "SCHOLAR", "CAUDEX", "STORYBOOK", "FONDA", "UNCIAL", "PIRATA", "RUNIC", "POSTER",
@@ -2557,6 +2566,14 @@ function ns:ApplyTheme()
     local style = ns.fontStyles[(ns.ThemeFontStyle and ns.ThemeFontStyle()) or ns.db.fontStyle or "GLASS"] or ns.fontStyles.GLASS   -- (14.0: themeFonts)
     local latin = { enUS = 1, enGB = 1, deDE = 1, frFR = 1, esES = 1, esMX = 1, itIT = 1, ptBR = 1, ptPT = 1 }
     local usable = (style.wide and not cjk) or latin[locale]
+    -- (16.0.1) Russian: each face on its own. A style whose reading face has Cyrillic (Alegreya Sans, Play, Exo 2...)
+    -- keeps it even when its heading face does not; the game's Cyrillic heading face stands in for that part only.
+    local cyr = ns.FONT_CYRILLIC or {}
+    local ru = locale == "ruRU"
+    local bodyFile = (ru and not usable and not (style.body and cyr[style.body]) and style.ruBody) or style.body
+    local titleFile = (ru and not usable and not (style.title and cyr[style.title]) and style.ruTitle) or style.title
+    local bodyUsable = usable or (ru and bodyFile and cyr[bodyFile])
+    local titleUsable = usable or (ru and titleFile and cyr[titleFile])
     local gameBody = GameFont("GameFontNormal", "Fonts\\FRIZQT__.TTF")
     local gameTitle = GameFont("QuestTitleFont", "Fonts\\MORPHEUS.TTF")
     if locale ~= gameLocale then                         -- a language chosen by hand that the game's own face may lack
@@ -2564,11 +2581,11 @@ function ns:ApplyTheme()
         elseif locale == "ruRU" then gameBody, gameTitle = "Fonts\\FRIZQT___CYR.TTF", "Fonts\\MORPHEUS_CYR.TTF"
         elseif locale == "zhCN" then gameBody, gameTitle = "Fonts\\ARKai_T.ttf", "Fonts\\ARKai_T.ttf" end
     end
-    local ownBody = usable and style.body
-    ns.FONT = ownBody and (ns.MEDIA .. style.body) or gameBody
-    if usable and style.title then
-        ns.TITLEFONT = ns.MEDIA .. style.title
-    elseif ownBody then
+    local ownBody = bodyUsable and bodyFile
+    ns.FONT = ownBody and (ns.MEDIA .. bodyFile) or gameBody
+    if titleUsable and titleFile then
+        ns.TITLEFONT = ns.MEDIA .. titleFile
+    elseif ownBody and not titleFile then
         ns.TITLEFONT = ns.FONT                              -- one face for everything
     else
         ns.TITLEFONT = gameTitle

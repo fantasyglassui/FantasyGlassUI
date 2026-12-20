@@ -161,7 +161,8 @@ local function BuildLook(page)
         b.suiClick = function(self, button)
             if not self.key then return end
             if button == "RightButton" and IsShiftKeyDown and IsShiftKeyDown() then picker.HideTheme(self.key)     -- (14.0, idea 194)
-            elseif button == "RightButton" then picker.Favorite(self.key) else Pick(self.key) end
+            elseif button == "RightButton" then picker.Favorite(self.key)
+            else Pick(self.key); Apply(self.key) end                -- (16.0.1) a click puts the theme on (it used to only preview it)
         end
         b:SetScript("OnClick", function(self) self:suiClick() end)
         b:HookScript("OnMouseUp", function(self, button)             -- (14.0) a right-click stars the theme, or takes the star off

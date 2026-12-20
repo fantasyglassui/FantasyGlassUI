@@ -306,6 +306,14 @@ local function FaceOf(fs, title)
     return (title and ns.TITLEFONT or ns.FONT), ns.FONTFLAGS
 end
 
+-- (16.0.1) A face whose lowercase is unusually small or large is set a little larger or smaller, so every
+-- lettering style reads at the same size as the default (FontMetrics.lua, measured from the fonts themselves).
+function ns.FontOptical(face)
+    local t = ns.FONT_OPTICAL
+    if type(t) ~= "table" or type(face) ~= "string" then return 1 end
+    return t[face:match("([^\\/]+)$") or face] or 1
+end
+
 local fonts = setmetatable({}, { __mode = "k" })
 local fontShadow = setmetatable({}, { __mode = "k" })      -- (14.0) the shadow ns:Font gave each, so a theme change can follow it
 function ns:Font(fs, size, title)
@@ -318,7 +326,7 @@ function ns:Font(fs, size, title)
         flags = (type(flags) == "string" and flags ~= "") and (flags .. ",OUTLINE") or "OUTLINE"
     end
     local combat = (rawget(fs, "suiCombatNum") and ns.CombatNumScale) and ns.CombatNumScale() or 1      -- (16.0) the combat number size
-    fs:SetFont(face, size * (ns.fontScale or 1) * combat, flags)
+    fs:SetFont(face, size * (ns.fontScale or 1) * combat * ns.FontOptical(face), flags)
     if fs.SetSpacing and ns.LineGap then                       -- (15.0, idea 150) more space between lines (dyslexiaSpacing)
         local gap = ns.LineGap(size)
         if rawget(fs, "suiGap") ~= gap then pcall(fs.SetSpacing, fs, gap or 0); rawset(fs, "suiGap", gap) end
