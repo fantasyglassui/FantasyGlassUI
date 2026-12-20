@@ -1009,6 +1009,19 @@ ns:NewModule("loginSplash", function()
         fx = { stars = {} }
         local top = rawget(f, "suiCardTop") or f
         local card = rawget(f, "suiCard")
+        fx.bloom = top:CreateTexture(nil, "ARTWORK", nil, -2)             -- a soft light behind the emblem that breathes while it holds
+        fx.bloom:SetTexture(ns.MEDIA .. "splash_bloom")
+        fx.bloom:SetSize(230, 230)
+        fx.bloom:SetPoint("CENTER", f.logo, "CENTER")
+        if fx.bloom.SetBlendMode then fx.bloom:SetBlendMode("ADD") end
+        ns:Paint(fx.bloom, "SetVertexColor", "@accent", 1)
+        fx.vignette = f:CreateTexture(nil, "BACKGROUND", nil, 1)          -- the edges of the world darker than the middle
+        fx.vignette:SetTexture(ns.MEDIA .. "afk_vignette")
+        fx.vignette:SetAllPoints(f)
+        fx.under = top:CreateTexture(nil, "ARTWORK")                      -- a line in your class colour under your name
+        fx.under:SetTexture(ns.FLAT)
+        fx.under:SetHeight(1)
+        fx.under:SetPoint("TOP", f.name, "BOTTOM", 0, -3)
         fx.ring = top:CreateTexture(nil, "ARTWORK", nil, -1)
         fx.ring:SetTexture(ns.MEDIA .. "ring")
         fx.ring:SetPoint("CENTER", f.logo, "CENTER")
@@ -1051,8 +1064,15 @@ ns:NewModule("loginSplash", function()
             s:SetSize(s.size, s.size)
         end
     end
-    local function Fx(kOutCard, motion)
+    local function Fx(kOutCard, motion, kShade)
         if not fx then return end
+        local kb = EaseOut(Clamp((t - 0.6) / 1.0))
+        local breathe = 0.26 + 0.09 * math.sin((t - 1.6) * 2.1)
+        fx.bloom:SetAlpha(motion and kb * breathe * kOutCard or 0)
+        fx.vignette:SetAlpha(0.75 * (kShade or 1))
+        local ku = EaseOut(Clamp((t - 1.75) / 0.7))
+        fx.under:SetWidth(math.max(1, 140 * ku))
+        fx.under:SetAlpha(ku * kOutCard * 0.8)
         local k = Clamp((t - 0.55) / 1.1)                              -- the ring spreads from the emblem as it lands
         local sz = 120 + 170 * EaseOut(k)
         fx.ring:SetSize(sz, sz)
@@ -1081,13 +1101,21 @@ ns:NewModule("loginSplash", function()
         for g, w in pairs(LEAVE) do
             outs[g] = (full or not outAt) and 1 or (1 - EaseInOut(Clamp((t - outAt - w[1]) / w[2])))
         end
+        local float = full and 0 or 2.5 * math.sin((t - 1.0) * 1.5) * Clamp((t - 1.0) / 1.0)   -- (the card floats gently while it holds)
         for _, step in ipairs(IN) do
             local part = Part(step[1])
             if part and part.SetAlpha then
                 local k = full and 1 or EaseOut(Clamp((t - step[2]) / step[3]))
                 local o = outs[step[5]] or 1
                 part:SetAlpha(k * o)
-                local away = (step[5] == "card" and not full) and (1 - o) * 12 or 0       -- (the card lifts away as it goes)
+                local moves = step[1] == "card" or step[1] == "logo"      -- (the crest rides on the card, the words on the emblem)
+                local away = (moves and not full) and ((1 - o) * 12 + float) or 0         -- (the card lifts away as it goes)
+                if step[5] == "words" and part.SetAlphaGradient and part.GetText then        -- the words written in from the left
+                    local text = part:GetText()
+                    local n = type(text) == "string" and ((strlenutf8 and strlenutf8(text)) or #text) or 0
+                    if full or k >= 1 then pcall(part.SetAlphaGradient, part, 1000, 1)
+                    else pcall(part.SetAlphaGradient, part, math.floor(Clamp((t - step[2]) / (step[3] * 1.3)) * (n + 6)), 6) end
+                end
                 if step[4] ~= 0 or away ~= 0 then
                     if not base[part] then Remember() end
                     Lift(part, (1 - k) * step[4] - away)
@@ -1099,10 +1127,11 @@ ns:NewModule("loginSplash", function()
             if fx then
                 fx.ring:SetAlpha(0); if fx.glint then fx.glint:SetAlpha(0) end
                 if fx.line then fx.line:SetWidth(436); fx.line:SetAlpha(1) end
+                fx.bloom:SetAlpha(0); fx.vignette:SetAlpha(0.75); fx.under:SetWidth(140); fx.under:SetAlpha(0.8)
                 for _, s in ipairs(fx.stars) do s:SetAlpha(0) end
             end
         else
-            Fx(outs.card, motion)
+            Fx(outs.card, motion, outs.shade * EaseOut(Clamp(t / 0.7)))
         end
     end
     f:SetScript("OnMouseDown", function()
@@ -1119,18 +1148,20 @@ ns:NewModule("loginSplash", function()
         if outAt and t >= outAt + END then self:Hide(); Frame(true) end
     end)
     local function Show()
+        pcall(MakeFx)
         f.title:SetText(ns:AccentHex() .. "Fantasy Glass|r UI")
         local name, level = UnitName("player"), UnitLevel("player")
         local _, class = UnitClass("player")
         local r, g, b = ns:ClassRGB(class)
         f.name:SetText(tostring(name))
         f.name:SetTextColor(ns.ReadableRGB(r or 1, g or 1, b or 1, f.name))           -- (14.0: deepened on a light theme)
+        if fx and fx.under then fx.under:SetVertexColor(r or 1, g or 1, b or 1, 1) end
         local zone = GetZoneText and GetZoneText() or ""
         f.place:SetText(format("%s %s  -  %s", ns:Tr("Level"), tostring(level or ""), tostring(zone)))
         t, outAt = 0, nil
         Remember()
         f:SetAlpha(1)
-        pcall(MakeFx); pcall(Scatter)
+        pcall(Scatter)
         Frame(not ns:Motion())
         if ns:Motion() then Frame(false) end
         f:Show()

@@ -411,7 +411,7 @@ function ns:ApplySigScreens16()
         end
         local fs = rawget(splash, "sui16Design")
         if fs then fs:SetText(on and DesignLine() or ""); fs:SetShown(on) end
-        Crest(top, 96, "BOTTOM", top, "TOP", 0, -6)
+        Crest(top, 96, "BOTTOM", card, "TOP", 0, -12)            -- (a medallion over the card's top edge)
         SplashArt(card)
     end
     DressOverlay(_G.FantasyGlassUIAFK, 22, true, 0.9)
