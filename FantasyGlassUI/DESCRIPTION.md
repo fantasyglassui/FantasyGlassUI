@@ -6,6 +6,13 @@ One add-on restyles everything you look at in WoW Forever: unit frames, action b
 
 **[Website](https://fantasyglassui.com)**: try every theme, make your own, and search every switch and command · **[Discord](https://discord.gg/qeSMwQWyPR)**: help, screenshots and theme codes · **[Wiki](https://github.com/fantasyglassui/FantasyGlassUI/wiki)**: the full guide · **[Roadmap](https://fantasyglassui.com/roadmap/)**: what's coming next
 
+## New in 16.0.1
+
+- **Clicking a theme now puts it on**, and the lettering you choose shows straight away, with a sample.
+- **Own artwork** for the 15 newer Signature designs, and **class emblems** cut for each family, still animated.
+- **A new login splash and AFK screen**, smoother and with more on the card.
+- Every lettering style reads at the same size, and Russian keeps each style's look.
+
 ## New in 16.0
 
 - **15 more Signature designs** (30 in all) and the **design mixer**: rims, bars, corners and colours from different designs, saved as your own.

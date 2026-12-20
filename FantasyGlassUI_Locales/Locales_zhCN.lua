@@ -9514,3 +9514,7 @@ ns.locales.zhCN["Lettering follows the theme is now off, so the lettering you ch
 ns.locales.zhCN["The font from another add-on's media is no longer used, so the lettering you chose shows."] = "不再使用其他插件的字体，现在显示你选择的字体。"
 ns.locales.zhCN["Your interface now uses this lettering. The settings window keeps its own, so it always fits."] = "你的界面现在使用此字体。设置窗口保留自己的字体，以确保内容始终放得下。"
 ns.locales.zhCN["This is how your interface reads now."] = "这就是你的界面现在的文字效果。"
+ns.locales.zhCN["Clicking a theme in the Look tab now puts it on, and the lettering you choose shows at once."] = "现在在外观页点击主题会直接应用，所选字体也会立即显示。"
+ns.locales.zhCN["Own artwork for the 15 newer Signature designs, and class emblems cut for each family."] = "15 款较新的 Signature 设计拥有专属美术，职业徽记也按各系列重新雕琢。"
+ns.locales.zhCN["A new login splash and AFK screen: smoother, with more on the card."] = "全新的登录画面与离开画面：更流畅，卡片上信息更多。"
+ns.locales.zhCN["Eight newer designs have new colours, so no two look alike."] = "八款较新的设计换了新颜色，任何两款都不再相似。"

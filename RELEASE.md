@@ -1,3 +1,18 @@
+## 16.0.1
+
+### Fixes
+- **Themes:** clicking a theme in the Look tab now puts it on. It used to only preview it until you pressed "Use this theme".
+- **Lettering:** each style's button is drawn in its own face, and a sample shows the lettering in use. Choosing one by hand now wins over "Lettering follows the theme" and a font from another add-on. The settings window keeps its own lettering so it always fits.
+- **Russian:** 25 lettering styles keep their own look instead of the game's font, using the style's own reading face or a close stand-in with Cyrillic letters.
+- **Lettering sizes:** Roman, Chronicle and the Knightly headings are a little larger, so every style reads at the same size.
+
+### The look
+- **Own artwork for the 15 newer Signature designs:** rims, stars, dividers, bar edges, panes, corners, panels and sky pictures, with two-tone ornaments like the first designs.
+- **Class emblems in each family's cut:** crystal in Glass, struck metal in Fantasy and a constellation in Celestial, still animated.
+- **Eight newer designs recoloured** so no two designs look alike: Amethyst, Arcane Library, Frostforge, Moonstone (now lilac), Moonrise (a pale gold moon), Smoked Topaz, Twilight Tide and Forest Stars. Drowned Relic is a touch cooler.
+- **A new login splash:** a slower, smoother entrance with a crest for your design, a light sweep, drifting stars and more on the card (guild, realm, experience, gold, when you were last here, time played and waiting mail). A click skips it.
+- **A new AFK screen:** letterbox bars with the time and date, the world shaded on the right and a side card with your figures, so your character stays in view. A minimal clock is a choice under Look and themes, Away and screenshots.
+
 ## 16.0.0
 
 Every new extra is off until you turn it on in `/fgui`, apart from the outlined numbers on bars.

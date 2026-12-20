@@ -9534,3 +9534,7 @@ ns.locales.ruRU["Lettering follows the theme is now off, so the lettering you ch
 ns.locales.ruRU["The font from another add-on's media is no longer used, so the lettering you chose shows."] = "Шрифт из другого аддона больше не используется, теперь виден выбранный вами шрифт."
 ns.locales.ruRU["Your interface now uses this lettering. The settings window keeps its own, so it always fits."] = "Теперь интерфейс использует этот шрифт. Окно настроек сохраняет свой, чтобы всё помещалось."
 ns.locales.ruRU["This is how your interface reads now."] = "Так теперь выглядит текст интерфейса."
+ns.locales.ruRU["Clicking a theme in the Look tab now puts it on, and the lettering you choose shows at once."] = "Щелчок по теме на вкладке «Вид» теперь сразу её применяет, а выбранный шрифт виден сразу."
+ns.locales.ruRU["Own artwork for the 15 newer Signature designs, and class emblems cut for each family."] = "Собственная графика для 15 новых дизайнов Signature и эмблемы классов в огранке каждого семейства."
+ns.locales.ruRU["A new login splash and AFK screen: smoother, with more on the card."] = "Новые экран входа и экран отсутствия: плавнее и с большим количеством сведений на карточке."
+ns.locales.ruRU["Eight newer designs have new colours, so no two look alike."] = "Восемь новых дизайнов получили новые цвета, чтобы никакие два не были похожи."

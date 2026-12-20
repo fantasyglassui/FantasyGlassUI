@@ -9557,3 +9557,7 @@ ns.locales.deDE["Lettering follows the theme is now off, so the lettering you ch
 ns.locales.deDE["The font from another add-on's media is no longer used, so the lettering you chose shows."] = "Die Schrift aus den Medien eines anderen Add-ons wird nicht mehr benutzt, damit deine gewählte Schrift erscheint."
 ns.locales.deDE["Your interface now uses this lettering. The settings window keeps its own, so it always fits."] = "Deine Oberfläche nutzt jetzt diese Schrift. Das Einstellungsfenster behält seine eigene, damit alles hineinpasst."
 ns.locales.deDE["This is how your interface reads now."] = "So liest sich deine Oberfläche jetzt."
+ns.locales.deDE["Clicking a theme in the Look tab now puts it on, and the lettering you choose shows at once."] = "Ein Klick auf ein Thema im Aussehen-Reiter legt es jetzt an, und die gewählte Schrift erscheint sofort."
+ns.locales.deDE["Own artwork for the 15 newer Signature designs, and class emblems cut for each family."] = "Eigene Grafiken für die 15 neueren Signature-Designs und Klassenembleme im Schliff jeder Familie."
+ns.locales.deDE["A new login splash and AFK screen: smoother, with more on the card."] = "Ein neuer Anmeldebildschirm und AFK-Bildschirm: flüssiger und mit mehr auf der Karte."
+ns.locales.deDE["Eight newer designs have new colours, so no two look alike."] = "Acht neuere Designs haben neue Farben, damit keine zwei gleich aussehen."

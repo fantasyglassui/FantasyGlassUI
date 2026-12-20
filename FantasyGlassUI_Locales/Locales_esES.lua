@@ -9524,3 +9524,7 @@ ns.locales.esES["Lettering follows the theme is now off, so the lettering you ch
 ns.locales.esES["The font from another add-on's media is no longer used, so the lettering you chose shows."] = "Ya no se usa la fuente de otro accesorio: se muestra la tipografía que elegiste."
 ns.locales.esES["Your interface now uses this lettering. The settings window keeps its own, so it always fits."] = "Tu interfaz usa ahora esta tipografía. La ventana de ajustes conserva la suya para que todo quepa."
 ns.locales.esES["This is how your interface reads now."] = "Así se lee ahora tu interfaz."
+ns.locales.esES["Clicking a theme in the Look tab now puts it on, and the lettering you choose shows at once."] = "Al hacer clic en un tema en la pestaña Aspecto ahora se aplica, y la tipografía elegida se ve al instante."
+ns.locales.esES["Own artwork for the 15 newer Signature designs, and class emblems cut for each family."] = "Arte propio para los 15 diseños Signature más nuevos y emblemas de clase tallados para cada familia."
+ns.locales.esES["A new login splash and AFK screen: smoother, with more on the card."] = "Una nueva pantalla de inicio y de ausencia: más fluidas y con más datos en la tarjeta."
+ns.locales.esES["Eight newer designs have new colours, so no two look alike."] = "Ocho diseños nuevos tienen colores nuevos para que no haya dos iguales."

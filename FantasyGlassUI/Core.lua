@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 _G.FantasyGlassUI = ns
-ns.version = "16.0.0"
+ns.version = "16.0.1"
 ns.reforgedBuild = "Refinement DEV05"
 ns.author = "DustyMouse"
 
@@ -2958,6 +2958,7 @@ end
 
 -- What's new: shown once after an update (never on a first install, where the setup opens instead).
 ns.whatsNew = {
+    { "16.0.1", { "Clicking a theme in the Look tab now puts it on, and the lettering you choose shows at once.", "Own artwork for the 15 newer Signature designs, and class emblems cut for each family.", "A new login splash and AFK screen: smoother, with more on the card.", "Eight newer designs have new colours, so no two look alike." } },
     { "16.0.0", { "15 more Signature designs, and the design mixer: /fgui theme mix.", "/fgui packs: your packs, versions and links; /fgui doctor says what to fix.", "Numbers over bars are white with an outline everywhere.", "New switches for frames, bars, chat, tooltips and move mode: all off until you turn them on in /fgui.", "Planner, Gold, Analytics and Workbench each gained new tools: see each pack's switches in /fgui." } },
     { "15.7.1", { "XP and reputation bars: the numbers are white with an outline, easy to read over the fill and the empty part." } },
     { "15.7.0", { "Planner and Gold missing? If you used them before 15.6, one chat note tells you where to get them back.", "Look tab: the text size hint now says 70 to 200, as /fgui textsize does, and long hints wrap inside their box.", "What's new: the 15.5.1 notes are back in this list." } },

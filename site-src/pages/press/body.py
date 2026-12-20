@@ -59,6 +59,10 @@ SHOTS = [
     ("celestial-map", "[[The world map beside the planner and the bags, in a Celestial theme.]]"),
 ]
 LOGOS = [
+    ("fantasy-glass-ui-logo.svg", "SVG", "∞"),
+    ("fantasy-glass-ui-logo-1024.png", "PNG", "1024 × 1024"),
+    ("fantasy-glass-ui-logo-512.png", "PNG", "512 × 512"),
+    ("fantasy-glass-ui-banner-1920.jpg", "JPG", "1920 × 480"),
     ("fantasy-glass-ui-logo-256.png", "PNG", "256 × 256"),
     ("fantasy-glass-ui-logo-256.webp", "WebP", "256 × 256"),
     ("fantasy-glass-ui-icon-64.png", "PNG", "64 × 64"),

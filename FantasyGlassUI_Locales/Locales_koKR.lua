@@ -9514,3 +9514,7 @@ ns.locales.koKR["Lettering follows the theme is now off, so the lettering you ch
 ns.locales.koKR["The font from another add-on's media is no longer used, so the lettering you chose shows."] = "다른 애드온의 글꼴을 더 이상 쓰지 않아 선택한 글꼴이 표시됩니다."
 ns.locales.koKR["Your interface now uses this lettering. The settings window keeps its own, so it always fits."] = "이제 인터페이스가 이 글꼴을 씁니다. 설정 창은 항상 맞도록 자체 글꼴을 유지합니다."
 ns.locales.koKR["This is how your interface reads now."] = "지금 인터페이스 글자는 이렇게 보입니다."
+ns.locales.koKR["Clicking a theme in the Look tab now puts it on, and the lettering you choose shows at once."] = "이제 외형 탭에서 테마를 클릭하면 바로 적용되고, 선택한 글꼴도 즉시 보입니다."
+ns.locales.koKR["Own artwork for the 15 newer Signature designs, and class emblems cut for each family."] = "새로운 시그니처 디자인 15종의 전용 그림과 계열별로 다듬은 직업 문장."
+ns.locales.koKR["A new login splash and AFK screen: smoother, with more on the card."] = "새로운 접속 화면과 자리 비움 화면: 더 부드럽고 카드에 더 많은 정보."
+ns.locales.koKR["Eight newer designs have new colours, so no two look alike."] = "더 새로운 디자인 8종의 색을 바꿔 서로 비슷한 디자인이 없습니다."
