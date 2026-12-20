@@ -30,17 +30,18 @@ test('fifteen more designs, five a family, listed after the first fifteen and be
     assert(ns.themeOrder[31] == 'SMOKE' and ns.themeOrder[32] == 'FOREST')
 end)
 
-test('every new design borrows an existing design folder, and every path it gives is a shipped picture', function()
+test('every new design has its own art folder, and every path it gives is a shipped picture', function()
     local n = 0
     for _, k in ipairs(ns.SIGNATURE_ORDER16) do
         local m = ns.SIGNATURE_THEMES[k]
-        assert(m.folder and ns.SIGNATURE_THEMES['SIG_' .. m.folder:upper()], k .. ' borrows a real design')
+        local folder = ns.SignatureFolder(m)
+        assert(folder == k:sub(5):lower(), k .. ' has its own folder (16.0.1)')
         ns.db.theme = k
         for _, role in ipairs({ 'ring', 'ring_shine', 'facet_ring', 'aura_ring', 'round_ring', 'gem_ring', 'map_cut_ring', 'star', 'bar_edge', 'bar_glow',
                                 'corner', 'panel', 'pane', 'sky_feature', 'constellation', 'action_ring', 'slot_ring', 'control_ring', 'divider' }) do
             local p = ns.SignatureTexturePath(k, role, 'windows')
             if p then
-                assert(p:find(m.folder, 1, true), p)
+                assert(p:find('signature\\' .. folder .. '\\', 1, true), p)
                 assert(exists('FantasyGlassUI/Media/starcut/' .. p:gsub('\\', '/') .. '.tga'), p)
                 n = n + 1
             end
@@ -111,4 +112,20 @@ test('mixed designs: kept by name, listed with your own themes, each part from i
     assert(ns:DeleteSignatureMix16('Mine') and not ns.themes['M16:Mine'] and not ns.SIGNATURE_THEMES['M16:Mine'])
     for _, k in ipairs(ns.themeOrder) do assert(k ~= 'M16:Mine') end
     assert(ns.db.theme ~= 'M16:Mine', 'the deleted mix is no longer worn')
+end)
+
+test('16.0.1: every Signature design has a crest, and the crest path names the design\'s own folder', function()
+    local n = 0
+    for _, list in ipairs({ ns.SIGNATURE_ORDER or {}, ns.SIGNATURE_ORDER16 or {} }) do
+        for _, k in ipairs(list) do
+            local folder = ns.SignatureFolder(ns.SIGNATURE_THEMES[k])
+            assert(exists('FantasyGlassUI/Media/starcut/signature/' .. folder .. '/crest.tga'), k .. ': no crest')
+            if ns.SignatureCrestPath16 then
+                local p = ns.SignatureCrestPath16(k)
+                assert(p and p:find('signature\\' .. folder .. '\\crest.tga', 1, true), tostring(p))
+            end
+            n = n + 1
+        end
+    end
+    assert(n == 30, 'expected 30 designs, got ' .. n)
 end)

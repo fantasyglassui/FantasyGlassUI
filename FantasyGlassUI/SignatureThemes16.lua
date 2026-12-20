@@ -1,8 +1,8 @@
 local _, ns = ...
 ------------------------------------------------------------------------------------------
 -- (16.0) The Signature collection, part two (batch B):
---   3   five more designs a family, each a recolour of artwork that is already there: the folder it borrows
---       (folder = an existing design's art), its own colours, accent, finish and lettering. No new pictures.
+--   3   five more designs a family, each with its own colours, accent, finish and lettering, and (16.0.1) its own
+--       artwork: rims, star, divider and bar edge, and its family's pieces (tools/art16/make_art16.py).
 --   5   a day version of every Signature design (light panels, dark words), worn by the game's clock when
 --       "Day and night pairs" is on (Signature16.lua swaps the palette; the design you chose stays chosen).
 --   15  a high-contrast version of every Signature design: the same shapes, black panels, white words.
@@ -15,22 +15,22 @@ if type(C) ~= "table" or type(ns.SIGNATURE_THEMES) ~= "table" then return end
 local rgb, scaled, mix, luminance, readable = C.rgb, C.scaled, C.mix, C.luminance, C.readable
 
 local specs = {
-    -- id, name, family, accent, backdrop hex, rim hex, plate hex, artwork, material, corner, font, folder
-    {"AMETHYST", "Amethyst", "GLASS", "VIOLET", "1E1530", "9A7BC9", "3A2B55", "FROST", nil, nil, "ELEGANT", "sapphire"},
-    {"JADE", "Jade", "GLASS", "MINT", "0F2621", "6FB59B", "23463C", "FROST", nil, nil, "CLEAN", "glacier"},
-    {"SMOKED_TOPAZ", "Smoked Topaz", "GLASS", "AMBER", "241C14", "B89262", "46372A", "COMPETITIVE", nil, nil, "GLASS", "platinum"},
-    {"RUBY", "Ruby", "GLASS", "CRIMSON", "2A1216", "C26372", "52262E", "ROYAL", nil, nil, "ELEGANT", "rose_quartz"},
-    {"MOONSTONE", "Moonstone", "GLASS", "ICE", "161B24", "9FB4CC", "2E3747", "MINIMAL", nil, nil, "GLASS", "obsidian"},
-    {"ARCANE_LIBRARY", "Arcane Library", "FANTASY", "ARCANE", "1D1830", "9C86C9", "3B3058", "ROYAL", "wood", "rune", "CHRONICLE", "royal_sovereign"},
-    {"FROSTFORGE", "Frostforge", "FANTASY", "ICE", "18222A", "8FA8B8", "32414C", "COMPETITIVE", "metal", "rivet", "QUANTICO", "ironforge"},
-    {"SUNFORGED", "Sunforged", "FANTASY", "GOLD", "2B2213", "D0A858", "524122", "ROYAL", "metal", "rune", "IMPERIAL", "dragonfire"},
-    {"BLOODTHORN", "Bloodthorn", "FANTASY", "SCARLET", "2A1414", "A85A4E", "4E2622", "OBSIDIAN", "bark", "leaf", "WARBAND", "emerald_grove"},
-    {"DROWNED_RELIC", "Drowned Relic", "FANTASY", "TURQUOISE", "122624", "7FA89A", "274440", "ROYAL", "stone", "crystal", "ROMAN", "ancient_relic"},
-    {"COMET", "Comet", "CELESTIAL", "CORAL", "1E1622", "C88B86", "3E2C3A", "CELESTIAL", nil, nil, "SCHOLAR", "eclipse"},
-    {"MOONRISE", "Moonrise", "CELESTIAL", "PLATINUM", "14182A", "AEB4CC", "2C3350", "FROST", nil, nil, "SCHOLAR", "astral"},
-    {"ZODIAC", "Zodiac", "CELESTIAL", "MAGENTA", "22122A", "B781B8", "43284C", "CELESTIAL", nil, nil, "ELEGANT", "nebula"},
-    {"TWILIGHT_TIDE", "Twilight Tide", "CELESTIAL", "AZURE", "0E1A2C", "6F9BC8", "213656", "FROST", nil, nil, "CHRONICLE", "aurora"},
-    {"FOREST_STARS", "Forest Stars", "CELESTIAL", "VERDANT", "102218", "86B08A", "22402E", "ROYAL", nil, nil, "SCHOLAR", "starlight"},
+    -- id, name, family, accent, backdrop hex, rim hex, plate hex, artwork, material, corner, font
+    {"AMETHYST", "Amethyst", "GLASS", "VIOLET", "1E1530", "9A7BC9", "3A2B55", "FROST", nil, nil, "ELEGANT"},
+    {"JADE", "Jade", "GLASS", "MINT", "0F2621", "6FB59B", "23463C", "FROST", nil, nil, "CLEAN"},
+    {"SMOKED_TOPAZ", "Smoked Topaz", "GLASS", "AMBER", "241C14", "B89262", "46372A", "COMPETITIVE", nil, nil, "GLASS"},
+    {"RUBY", "Ruby", "GLASS", "CRIMSON", "2A1216", "C26372", "52262E", "ROYAL", nil, nil, "ELEGANT"},
+    {"MOONSTONE", "Moonstone", "GLASS", "ICE", "161B24", "9FB4CC", "2E3747", "MINIMAL", nil, nil, "GLASS"},
+    {"ARCANE_LIBRARY", "Arcane Library", "FANTASY", "ARCANE", "1D1830", "9C86C9", "3B3058", "ROYAL", "wood", "rune", "CHRONICLE"},
+    {"FROSTFORGE", "Frostforge", "FANTASY", "ICE", "18222A", "8FA8B8", "32414C", "COMPETITIVE", "metal", "rivet", "QUANTICO"},
+    {"SUNFORGED", "Sunforged", "FANTASY", "GOLD", "2B2213", "D0A858", "524122", "ROYAL", "metal", "rune", "IMPERIAL"},
+    {"BLOODTHORN", "Bloodthorn", "FANTASY", "SCARLET", "2A1414", "A85A4E", "4E2622", "OBSIDIAN", "bark", "leaf", "WARBAND"},
+    {"DROWNED_RELIC", "Drowned Relic", "FANTASY", "TURQUOISE", "122624", "7FA89A", "274440", "ROYAL", "stone", "crystal", "ROMAN"},
+    {"COMET", "Comet", "CELESTIAL", "CORAL", "1E1622", "C88B86", "3E2C3A", "CELESTIAL", nil, nil, "SCHOLAR"},
+    {"MOONRISE", "Moonrise", "CELESTIAL", "PLATINUM", "14182A", "AEB4CC", "2C3350", "FROST", nil, nil, "SCHOLAR"},
+    {"ZODIAC", "Zodiac", "CELESTIAL", "MAGENTA", "22122A", "B781B8", "43284C", "CELESTIAL", nil, nil, "ELEGANT"},
+    {"TWILIGHT_TIDE", "Twilight Tide", "CELESTIAL", "AZURE", "0E1A2C", "6F9BC8", "213656", "FROST", nil, nil, "CHRONICLE"},
+    {"FOREST_STARS", "Forest Stars", "CELESTIAL", "VERDANT", "102218", "86B08A", "22402E", "ROYAL", nil, nil, "SCHOLAR"},
 }
 -- Signature-only finishing palettes: secondary accent, highlight, short visual description.
 local finish = {
@@ -68,7 +68,7 @@ for _, s in ipairs(specs) do
     local f = finish[s[1]]
     local highlight = rgb(f[2])
     ns.SIGNATURE_THEMES[key] = { key=key, name=s[2], family=s[3], art=s[8], material=s[9], corner=s[10], accent=s[4],
-        secondary=f[1], description=f[3], folder=s[12], added16=true }
+        secondary=f[1], description=f[3], added16=true }   -- (16.0.1: art in its own folder)
     ns.SIGNATURE_ORDER16[#ns.SIGNATURE_ORDER16 + 1] = key
     ns.themes[key] = {
         name = "Signature: " .. s[2],

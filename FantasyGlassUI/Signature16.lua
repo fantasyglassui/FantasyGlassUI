@@ -342,6 +342,35 @@ local function DressOverlay(host, size, lines, alpha)
     DressPieces(p, on, alpha or 0.9)
     return p
 end
+-- (16.0.1) Each design's crest (its rim, its star and two dividers, drawn by tools/art16/make_art16.py), on the
+-- login splash and the AFK screen. A mixed design shows the crest of the design its rims come from.
+function ns.SignatureCrestPath16(key)
+    local meta = Sig(key)
+    if not meta then return nil end
+    if type(meta.parts) == "table" then meta = Sig(meta.parts.rims) or meta end
+    local folder = ns.SignatureFolder and ns.SignatureFolder(meta)
+    if type(folder) ~= "string" then return nil end
+    return ns.MEDIA .. "starcut\\signature\\" .. folder .. "\\crest.tga"
+end
+local function Crest(host, size, point, rel, relPoint, x, y)
+    if type(host) ~= "table" or not host.CreateTexture then return end
+    local on = On("sigSplash16") and Sig() ~= nil
+    local tex = rawget(host, "sui16Crest")
+    if not tex then
+        if not on then return end
+        tex = host:CreateTexture(nil, "ARTWORK", nil, 2)
+        tex:SetSize(size, size)
+        tex:SetPoint(point, rel or host, relPoint or point, x or 0, y or 0)
+        rawset(host, "sui16Crest", tex)
+    end
+    local path = on and ns.SignatureCrestPath16()
+    if path then
+        tex:SetTexture(path)
+        ns:Paint(tex, "SetVertexColor", "sig16Ring", 0.95)
+    end
+    tex:SetShown(path and true or false)
+end
+ns.SignatureCrest16 = Crest              -- (for the tests)
 function ns:ApplySigScreens16()
     local splash = _G.FantasyGlassUISplash
     if type(splash) == "table" then
@@ -357,8 +386,10 @@ function ns:ApplySigScreens16()
         end
         local fs = rawget(splash, "sui16Design")
         if fs then fs:SetText(on and DesignLine() or ""); fs:SetShown(on) end
+        Crest(top, 96, "BOTTOM", top, "TOP", 0, -6)
     end
     DressOverlay(_G.FantasyGlassUIAFK, 22, true, 0.9)
+    Crest(_G.FantasyGlassUIAFK, 128, "TOP", nil, "TOP", 0, -40)
     local want = On("sigSplash16") and Sig() ~= nil and ns.ShotFrameWanted and ns.ShotFrameWanted()
     if want and not shotFrame then
         shotFrame = CreateFrame("Frame", nil, UIParent)
