@@ -1089,7 +1089,8 @@ ns:NewModule("loginSplash", function()
             if clip.EnableMouse then clip:EnableMouse(false) end
             fx.glint = clip:CreateTexture(nil, "OVERLAY")
             fx.glint:SetTexture(ns.MEDIA .. "splash_glint")
-            fx.glint:SetSize(160, 300)
+            local ch = ns.SafeHeight and ns.SafeHeight(card)
+            fx.glint:SetSize(200, (ch and ch > 0 and ch or 392) + 60)      -- (taller than the card, so the streak crosses it top to bottom)
             if fx.glint.SetBlendMode then fx.glint:SetBlendMode("ADD") end
             fx.card = card
         end
@@ -1138,7 +1139,7 @@ ns:NewModule("loginSplash", function()
         if fx.glint then
             local kg = Clamp((t - 1.25) / 1.0)
             fx.glint:ClearAllPoints()
-            fx.glint:SetPoint("CENTER", fx.card, "LEFT", -90 + 620 * EaseInOut(kg), 0)
+            fx.glint:SetPoint("CENTER", fx.card, "LEFT", -120 + 680 * EaseInOut(kg), 0)
             fx.glint:SetAlpha(motion and fx.clipped and kg > 0 and kg < 1 and 0.35 * math.sin(math.pi * kg) or 0)
         end
         for _, s in ipairs(fx.stars) do
