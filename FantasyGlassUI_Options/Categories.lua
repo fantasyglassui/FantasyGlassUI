@@ -384,6 +384,9 @@ do
     R.rangeDotPlace16 = { kind = "cycle", label = "Range dot place", choices = { "MOVE", "TARGET", "CENTER", "HIDDEN" }, default = "MOVE", apply = After("ApplyRangeDotPlace16"),
                           names = { MOVE = "Where I put it", TARGET = "Beside the target frame", CENTER = "Under the screen centre", HIDDEN = "Hidden" },
                           desc = "Where the range dot sits: where you put it in move mode, just right of the target frame, under the middle of the screen, or hidden." }
+    R.afkStyle = { kind = "cycle", label = "AFK screen layout", choices = { "PANEL", "CLOCK" }, default = "PANEL",
+                   names = { PANEL = "Side panel", CLOCK = "Minimal clock" },
+                   desc = "Side panel: a card on the right with your figures, the time in a letterbox bar and your character in view. Minimal clock: a large clock in the middle and one short line of figures." }
     R.roleCorner16 = { kind = "cycle", label = "Raid frames: role letter corner", choices = { "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }, default = "TOPLEFT", apply = After("ApplyGroupRims16"),
                        names = { TOPLEFT = "Top left", TOPRIGHT = "Top right", BOTTOMLEFT = "Bottom left", BOTTOMRIGHT = "Bottom right" },
                        desc = "The corner of each raid frame the role letter sits in." }
@@ -766,6 +769,7 @@ do
         ["Frames and bars › Nameplates"] = { "plateStackWorld16", "plateStackDungeon16", "plateStackRaid16", "plateStackPvP16" },
         ["Combat › Alerts and warnings"] = { "rangeDotPlace16" },
         ["Accessibility › Hearing"] = { "soundCuesHear16" },
+        ["Look and themes › Away and screenshots"] = { "afkStyle" },
     }
     for place, keys in pairs(add) do
         PLACE[place] = PLACE[place] or {}
@@ -784,6 +788,7 @@ do
     nest.rangeFadeAlpha16, nest.rangeFadeTest16 = "rangeFade16", "rangeFade16"
     nest.plateStackWorld16, nest.plateStackDungeon16, nest.plateStackRaid16, nest.plateStackPvP16 = "plateStack16", "plateStack16", "plateStack16", "plateStack16"
     nest.rangeDotPlace16 = "rangeDot"
+    nest.afkStyle = "afkScreen"
 end
 
 -- (16.0, batch F) the analytics and Workbench extras, after the switches they sit with

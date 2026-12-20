@@ -415,7 +415,7 @@ function ns:ApplySigScreens16()
         SplashArt(card)
     end
     DressOverlay(_G.FantasyGlassUIAFK, 22, true, 0.9)
-    Crest(_G.FantasyGlassUIAFK, 96, "BOTTOM", nil, "TOP", 0, -10)
+    Crest(_G.FantasyGlassUIAFK, 72, "TOPRIGHT", nil, "TOPRIGHT", -16, -16)
     SplashArt(_G.FantasyGlassUIAFK)
     local want = On("sigSplash16") and Sig() ~= nil and ns.ShotFrameWanted and ns.ShotFrameWanted()
     if want and not shotFrame then

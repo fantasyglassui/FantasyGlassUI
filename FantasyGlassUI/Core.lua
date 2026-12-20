@@ -725,6 +725,7 @@ ns.defaults = {
     afkScreen        = false,
     afkDelay         = 0,           -- minutes idle before the AFK screen; 0 = when the game marks you away
     afkFlag          = false,       -- with a delay: also mark the character as away at that moment
+    afkStyle         = "PANEL",     -- (16.0.1) the AFK screen's layout: "PANEL" (a card on the right) or "CLOCK" (a large clock)
     levelShot        = false,
     barScale         = 100,         -- action bar size, percent (100 leaves the game's own size alone)
     infobarExtras    = true,        -- bag space, friends, guild and mail on the info bar
