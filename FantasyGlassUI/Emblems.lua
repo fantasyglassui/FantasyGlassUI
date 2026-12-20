@@ -20,6 +20,16 @@ function ns:EmblemCoords(frame)                              -- half a texel in 
            (row * EMBLEM_CELL + 0.5) / EMBLEM_SHEET, ((row + 1) * EMBLEM_CELL - 0.5) / EMBLEM_SHEET
 end
 local E = function(name) return ns.MEDIA .. "emblem\\" .. name .. ".tga" end
+-- (16.0.1) The sigil in the family's own cut (tools/art16/make_emblems16.py): cut crystal in Glass, struck metal in
+-- Fantasy, a constellation in Celestial. A class without its own sheet keeps the plain one.
+local FAMILY_SIGIL = { GLASS = "_glass", FANTASY = "_fantasy", CELESTIAL = "_celestial" }
+local SIGIL_CLASSES = { DEATHKNIGHT = true, DEMONHUNTER = true, DRUID = true, EVOKER = true, HUNTER = true, MAGE = true, MONK = true,
+                        PALADIN = true, PRIEST = true, ROGUE = true, SHAMAN = true, WARLOCK = true, WARRIOR = true }
+function ns.SigilFile(class, style)
+    if type(class) ~= "string" then return nil end
+    local suffix = SIGIL_CLASSES[class] and FAMILY_SIGIL[style or ns.style or "FANTASY"] or ""
+    return E(class .. suffix)
+end
 local function EmblemMoves() return ns:Motion() and not (ns.db and ns.db.emblemAnim == false) end
 ns.EmblemMoves = EmblemMoves
 
@@ -130,12 +140,13 @@ function ns:CreateEmblem(parent, inset)
         if self.ring.SetBlendMode then self.ring:SetBlendMode(sky and "ADD" or "BLEND") end
         ns:Paint(self.ring, "SetVertexColor", "@accent", rune and 0.95 or 0.85)
         ns:Paint(self.sparks, "SetVertexColor", "@accent", 0.9)
+        if self.class then self.sigil:SetTexture(ns.SigilFile(self.class)) end      -- (16.0.1) the family's own cut
         self.style = ns.style
     end
     function m:SetClass(class, r, g, b)
         r, g, b = r or 1, g or 1, b or 1
         self.class = class
-        self.sigil:SetTexture(E(class))                      -- (a sheet of sixteen frames; EmblemStep shows one at a time)
+        self.sigil:SetTexture(ns.SigilFile(class) or E(class))   -- (a sheet of sixteen frames; EmblemStep shows one at a time)
         self.fps = EMBLEM_FPS[class] or 12
         self.frame = nil
         ns.EmblemStep(self)

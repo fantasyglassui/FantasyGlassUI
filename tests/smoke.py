@@ -2491,7 +2491,7 @@ try("Class emblems (medallions)", function()
     ns.style = "GLASS"
     m.style = nil
     m:SetClass("MAGE", 0.25, 0.78, 0.92)
-    if not (sigilFile and sigilFile:find("emblem", 1, true) and sigilFile:find("MAGE.tga", 1, true)) then error("wrong sigil: " .. tostring(sigilFile)) end
+    if not (sigilFile and sigilFile:find("emblem", 1, true) and sigilFile:find("MAGE_glass.tga", 1, true)) then error("wrong sigil (16.0.1: the Glass cut): " .. tostring(sigilFile)) end
     if not (ringFile and ringFile:find("ring_glass", 1, true)) then error("Glass themes: the clean ring, got " .. tostring(ringFile)) end
     for i, g in ipairs(fakes) do if not g.playing then error("loop " .. i .. " should be playing") end end
     -- the game stops a loop (a hidden frame, a loading screen): the check once a second starts it again
