@@ -961,12 +961,69 @@ ns:NewModule("loginSplash", function()
     f.place:SetPoint("TOP", f.name, "BOTTOM", 0, -6)
     ns:Paint(f.place, "SetTextColor", "dim")
     if ns.SplashFamily then pcall(ns.SplashFamily, f) end          -- (15.0, idea 138) a card dressed in your theme's family
-    local left = 0
-    f:SetScript("OnMouseDown", function(self) left = math.min(left, 0.4) end)
+    -- (16.0.1) A slower, eased entrance instead of everything at once: the shade settles, the card rises, the
+    -- emblem grows into place, then the title, your name and the place come in one after another, each lifting
+    -- a little as it fades in. After a calm hold the whole splash fades away. A click starts the fade at once.
+    -- With reduce motion nothing moves: it shows for a moment and goes, as before.
+    local IN = {        -- what, starts at (s), lasts (s), lifts by (px)
+        { "shade", 0.00, 0.70, 0 }, { "card", 0.15, 0.80, 14 }, { "logo", 0.35, 0.90, 0 },
+        { "crest", 0.45, 0.90, 0 }, { "title", 0.95, 0.70, 10 }, { "name", 1.35, 0.70, 10 },
+        { "place", 1.70, 0.70, 8 }, { "design", 1.95, 0.70, 8 },
+    }
+    local HOLD, OUT, CALM = 4.1, 0.9, 2.6
+    local function EaseOut(k) k = 1 - k; return 1 - k * k * k end                        -- (cubic: quick start, soft landing)
+    local function EaseInOut(k) return k < 0.5 and 4 * k * k * k or 1 - ((-2 * k + 2) ^ 3) / 2 end
+    local function Clamp(k) return k < 0 and 0 or (k > 1 and 1 or k) end
+    local t, outAt, base = 0, nil, {}
+    local function Part(key)
+        if key == "shade" then return f.shade end
+        if key == "card" then return rawget(f, "suiCard") end
+        if key == "crest" then local top = rawget(f, "suiCardTop"); return top and rawget(top, "sui16Crest") end
+        if key == "design" then return rawget(f, "sui16Design") end
+        return f[key]
+    end
+    local function Remember()                       -- each part's own anchor, so the lift returns it exactly
+        for _, step in ipairs(IN) do
+            local part = Part(step[1])
+            if part and step[4] ~= 0 and not base[part] and part.GetPoint then
+                local ok, p, rel, rp, x, y = pcall(part.GetPoint, part, 1)
+                if ok and type(p) == "string" and type(x) == "number" and type(y) == "number" then base[part] = { p, rel, rp, x, y } end
+            end
+        end
+    end
+    local function Lift(part, dy)
+        local b = base[part]
+        if not b then return end
+        part:ClearAllPoints()
+        part:SetPoint(b[1], b[2], b[3], b[4], b[5] - dy)
+    end
+    local function Frame(full)
+        for _, step in ipairs(IN) do
+            local part = Part(step[1])
+            if part and part.SetAlpha then
+                local k = full and 1 or EaseOut(Clamp((t - step[2]) / step[3]))
+                part:SetAlpha(k)
+                if step[4] ~= 0 then Lift(part, (1 - k) * step[4]) end
+                if step[1] == "logo" and part.SetSize then local sz = 112 * (0.86 + 0.14 * k); part:SetSize(sz, sz) end
+            end
+        end
+    end
+    f:SetScript("OnMouseDown", function()
+        if ns:Motion() then outAt = math.min(outAt or HOLD, t) else t = math.max(t, CALM - 0.4) end
+    end)
     f:SetScript("OnUpdate", function(self, e)
-        left = left - (e or 0)
-        if left <= 0 then self:Hide(); return end
-        self:SetAlpha(ns:Motion() and math.min(1, left / 0.6) or 1)     -- (Reduce motion: no fade, it simply goes)
+        t = t + (e or 0)
+        if not ns:Motion() then                                         -- (Reduce motion: no fade, it simply goes)
+            if t >= CALM then self:Hide() end
+            return
+        end
+        Frame(false)
+        local from = outAt or HOLD
+        if t >= from then
+            local k = Clamp((t - from) / OUT)
+            self:SetAlpha(1 - EaseInOut(k))
+            if k >= 1 then self:Hide(); Frame(true) end
+        end
     end)
     local function Show()
         f.title:SetText(ns:AccentHex() .. "Fantasy Glass|r UI")
@@ -977,8 +1034,11 @@ ns:NewModule("loginSplash", function()
         f.name:SetTextColor(ns.ReadableRGB(r or 1, g or 1, b or 1, f.name))           -- (14.0: deepened on a light theme)
         local zone = GetZoneText and GetZoneText() or ""
         f.place:SetText(format("%s %s  -  %s", ns:Tr("Level"), tostring(level or ""), tostring(zone)))
-        left = 2.6
+        t, outAt = 0, nil
+        Remember()
         f:SetAlpha(1)
+        Frame(not ns:Motion())
+        if ns:Motion() then t = 0; Frame(false) end
         f:Show()
         return true
     end
