@@ -101,14 +101,14 @@ do
         if t["Green jade glass with soft milky light."] == nil then t["Green jade glass with soft milky light."] = "Grünes Jadeglas mit sanftem, milchigem Licht." end
         if t["Smoky amber glass with warm polished edges."] == nil then t["Smoky amber glass with warm polished edges."] = "Rauchiges Bernsteinglas mit warmen, polierten Kanten." end
         if t["Deep red glass with jewel-bright edges."] == nil then t["Deep red glass with jewel-bright edges."] = "Tiefrotes Glas mit juwelenhellen Kanten." end
-        if t["Pale grey-blue glass with a moonlit sheen."] == nil then t["Pale grey-blue glass with a moonlit sheen."] = "Blassgraublaues Glas mit mondhellem Schimmer." end
+        if t["Pale lilac glass with a moonlit sheen."] == nil then t["Pale lilac glass with a moonlit sheen."] = "Blasses Fliederglas mit mondhellem Schimmer." end
         if t["Violet-bound tomes, oak shelves and rune-carved brass."] == nil then t["Violet-bound tomes, oak shelves and rune-carved brass."] = "Violett gebundene Folianten, Eichenregale und runenverziertes Messing." end
         if t["Frost-rimed steel with cold rivets."] == nil then t["Frost-rimed steel with cold rivets."] = "Bereifter Stahl mit kalten Nieten." end
         if t["Burnished gold plate with sun-etched runes."] == nil then t["Burnished gold plate with sun-etched runes."] = "Polierte Goldplatten mit sonnengeätzten Runen." end
         if t["Dark red bark with thorned leaf carvings."] == nil then t["Dark red bark with thorned leaf carvings."] = "Dunkelrote Rinde mit dornigen Blattschnitzereien." end
         if t["Sea-worn stone with green inlay."] == nil then t["Sea-worn stone with green inlay."] = "Vom Meer geschliffener Stein mit grüner Einlegearbeit." end
         if t["A dusky sky crossed by a bright-tailed comet."] == nil then t["A dusky sky crossed by a bright-tailed comet."] = "Ein dämmriger Himmel, den ein hell geschweifter Komet kreuzt." end
-        if t["A silver moon rising over a calm night."] == nil then t["A silver moon rising over a calm night."] = "Ein silberner Mond, der über einer ruhigen Nacht aufgeht." end
+        if t["A pale gold moon rising over a calm night."] == nil then t["A pale gold moon rising over a calm night."] = "Ein blassgoldener Mond, der über einer ruhigen Nacht aufgeht." end
         if t["A magenta night ringed with the signs of the sky."] == nil then t["A magenta night ringed with the signs of the sky."] = "Eine magentafarbene Nacht, umringt von den Zeichen des Himmels." end
         if t["Blue dusk over the sea with rippling light."] == nil then t["Blue dusk over the sea with rippling light."] = "Blaue Dämmerung über dem Meer mit wogendem Licht." end
         if t["A green night sky over quiet forests."] == nil then t["A green night sky over quiet forests."] = "Ein grüner Nachthimmel über stillen Wäldern." end
@@ -116,14 +116,14 @@ do
         if t["green jade, milky light"] == nil then t["green jade, milky light"] = "grüne Jade, milchiges Licht" end
         if t["smoky amber glass"] == nil then t["smoky amber glass"] = "rauchiges Bernsteinglas" end
         if t["deep red glass, bright edges"] == nil then t["deep red glass, bright edges"] = "tiefrotes Glas, helle Kanten" end
-        if t["grey-blue glass, moonlit sheen"] == nil then t["grey-blue glass, moonlit sheen"] = "graublaues Glas, mondheller Schimmer" end
+        if t["lilac glass, moonlit sheen"] == nil then t["lilac glass, moonlit sheen"] = "Fliederglas, mondheller Schimmer" end
         if t["violet tomes and brass runes"] == nil then t["violet tomes and brass runes"] = "violette Folianten und Messingrunen" end
         if t["frosted steel and rivets"] == nil then t["frosted steel and rivets"] = "bereifter Stahl und Nieten" end
         if t["burnished gold, sun runes"] == nil then t["burnished gold, sun runes"] = "poliertes Gold, Sonnenrunen" end
         if t["dark red bark, thorns"] == nil then t["dark red bark, thorns"] = "dunkelrote Rinde, Dornen" end
         if t["sea-worn stone, green inlay"] == nil then t["sea-worn stone, green inlay"] = "meergeschliffener Stein, grüne Einlage" end
         if t["dusky sky, bright comet"] == nil then t["dusky sky, bright comet"] = "dämmriger Himmel, heller Komet" end
-        if t["silver moon, calm night"] == nil then t["silver moon, calm night"] = "silberner Mond, ruhige Nacht" end
+        if t["pale gold moon, calm night"] == nil then t["pale gold moon, calm night"] = "blassgoldener Mond, ruhige Nacht" end
         if t["magenta night, star signs"] == nil then t["magenta night, star signs"] = "Magentanacht, Sternzeichen" end
         if t["blue dusk over the sea"] == nil then t["blue dusk over the sea"] = "blaue Dämmerung über dem Meer" end
         if t["green night over forests"] == nil then t["green night over forests"] = "grüne Nacht über Wäldern" end
@@ -227,14 +227,14 @@ do
         if t["Green jade glass with soft milky light."] == nil then t["Green jade glass with soft milky light."] = "Verre de jade vert à la douce lumière laiteuse." end
         if t["Smoky amber glass with warm polished edges."] == nil then t["Smoky amber glass with warm polished edges."] = "Verre ambré fumé aux bords polis et chauds." end
         if t["Deep red glass with jewel-bright edges."] == nil then t["Deep red glass with jewel-bright edges."] = "Verre rouge profond aux bords éclatants comme des joyaux." end
-        if t["Pale grey-blue glass with a moonlit sheen."] == nil then t["Pale grey-blue glass with a moonlit sheen."] = "Verre gris-bleu pâle au reflet de clair de lune." end
+        if t["Pale lilac glass with a moonlit sheen."] == nil then t["Pale lilac glass with a moonlit sheen."] = "Verre lilas pâle à l'éclat lunaire." end
         if t["Violet-bound tomes, oak shelves and rune-carved brass."] == nil then t["Violet-bound tomes, oak shelves and rune-carved brass."] = "Grimoires reliés de violet, étagères de chêne et laiton gravé de runes." end
         if t["Frost-rimed steel with cold rivets."] == nil then t["Frost-rimed steel with cold rivets."] = "Acier givré aux rivets froids." end
         if t["Burnished gold plate with sun-etched runes."] == nil then t["Burnished gold plate with sun-etched runes."] = "Plaques d'or bruni aux runes gravées de soleil." end
         if t["Dark red bark with thorned leaf carvings."] == nil then t["Dark red bark with thorned leaf carvings."] = "Écorce rouge sombre aux feuilles épineuses sculptées." end
         if t["Sea-worn stone with green inlay."] == nil then t["Sea-worn stone with green inlay."] = "Pierre usée par la mer aux incrustations vertes." end
         if t["A dusky sky crossed by a bright-tailed comet."] == nil then t["A dusky sky crossed by a bright-tailed comet."] = "Un ciel crépusculaire traversé par une comète à la queue brillante." end
-        if t["A silver moon rising over a calm night."] == nil then t["A silver moon rising over a calm night."] = "Une lune d'argent se levant sur une nuit calme." end
+        if t["A pale gold moon rising over a calm night."] == nil then t["A pale gold moon rising over a calm night."] = "Une lune d'or pâle se levant sur une nuit calme." end
         if t["A magenta night ringed with the signs of the sky."] == nil then t["A magenta night ringed with the signs of the sky."] = "Une nuit magenta cerclée des signes du ciel." end
         if t["Blue dusk over the sea with rippling light."] == nil then t["Blue dusk over the sea with rippling light."] = "Crépuscule bleu sur la mer à la lumière ondoyante." end
         if t["A green night sky over quiet forests."] == nil then t["A green night sky over quiet forests."] = "Un ciel nocturne vert au-dessus de forêts paisibles." end
@@ -242,14 +242,14 @@ do
         if t["green jade, milky light"] == nil then t["green jade, milky light"] = "jade vert, lumière laiteuse" end
         if t["smoky amber glass"] == nil then t["smoky amber glass"] = "verre ambré fumé" end
         if t["deep red glass, bright edges"] == nil then t["deep red glass, bright edges"] = "verre rouge profond, bords éclatants" end
-        if t["grey-blue glass, moonlit sheen"] == nil then t["grey-blue glass, moonlit sheen"] = "verre gris-bleu, reflet lunaire" end
+        if t["lilac glass, moonlit sheen"] == nil then t["lilac glass, moonlit sheen"] = "verre lilas, éclat lunaire" end
         if t["violet tomes and brass runes"] == nil then t["violet tomes and brass runes"] = "grimoires violets et runes de laiton" end
         if t["frosted steel and rivets"] == nil then t["frosted steel and rivets"] = "acier givré et rivets" end
         if t["burnished gold, sun runes"] == nil then t["burnished gold, sun runes"] = "or bruni, runes solaires" end
         if t["dark red bark, thorns"] == nil then t["dark red bark, thorns"] = "écorce rouge sombre, épines" end
         if t["sea-worn stone, green inlay"] == nil then t["sea-worn stone, green inlay"] = "pierre usée par la mer, incrustation verte" end
         if t["dusky sky, bright comet"] == nil then t["dusky sky, bright comet"] = "ciel crépusculaire, comète brillante" end
-        if t["silver moon, calm night"] == nil then t["silver moon, calm night"] = "lune d'argent, nuit calme" end
+        if t["pale gold moon, calm night"] == nil then t["pale gold moon, calm night"] = "lune d'or pâle, nuit calme" end
         if t["magenta night, star signs"] == nil then t["magenta night, star signs"] = "nuit magenta, signes du zodiaque" end
         if t["blue dusk over the sea"] == nil then t["blue dusk over the sea"] = "crépuscule bleu sur la mer" end
         if t["green night over forests"] == nil then t["green night over forests"] = "nuit verte sur les forêts" end
@@ -353,14 +353,14 @@ do
         if t["Green jade glass with soft milky light."] == nil then t["Green jade glass with soft milky light."] = "Cristal de jade verde con una suave luz lechosa." end
         if t["Smoky amber glass with warm polished edges."] == nil then t["Smoky amber glass with warm polished edges."] = "Cristal ámbar ahumado con cantos pulidos y cálidos." end
         if t["Deep red glass with jewel-bright edges."] == nil then t["Deep red glass with jewel-bright edges."] = "Cristal rojo intenso con cantos brillantes como joyas." end
-        if t["Pale grey-blue glass with a moonlit sheen."] == nil then t["Pale grey-blue glass with a moonlit sheen."] = "Cristal gris azulado pálido con un brillo de luna." end
+        if t["Pale lilac glass with a moonlit sheen."] == nil then t["Pale lilac glass with a moonlit sheen."] = "Cristal lila pálido con un brillo de luna." end
         if t["Violet-bound tomes, oak shelves and rune-carved brass."] == nil then t["Violet-bound tomes, oak shelves and rune-carved brass."] = "Tomos encuadernados en violeta, estantes de roble y latón tallado con runas." end
         if t["Frost-rimed steel with cold rivets."] == nil then t["Frost-rimed steel with cold rivets."] = "Acero escarchado con remaches fríos." end
         if t["Burnished gold plate with sun-etched runes."] == nil then t["Burnished gold plate with sun-etched runes."] = "Placas de oro bruñido con runas grabadas por el sol." end
         if t["Dark red bark with thorned leaf carvings."] == nil then t["Dark red bark with thorned leaf carvings."] = "Corteza rojo oscuro con tallas de hojas espinosas." end
         if t["Sea-worn stone with green inlay."] == nil then t["Sea-worn stone with green inlay."] = "Piedra gastada por el mar con incrustaciones verdes." end
         if t["A dusky sky crossed by a bright-tailed comet."] == nil then t["A dusky sky crossed by a bright-tailed comet."] = "Un cielo crepuscular cruzado por un cometa de cola brillante." end
-        if t["A silver moon rising over a calm night."] == nil then t["A silver moon rising over a calm night."] = "Una luna plateada que se alza sobre una noche tranquila." end
+        if t["A pale gold moon rising over a calm night."] == nil then t["A pale gold moon rising over a calm night."] = "Una luna de oro pálido que se alza sobre una noche tranquila." end
         if t["A magenta night ringed with the signs of the sky."] == nil then t["A magenta night ringed with the signs of the sky."] = "Una noche magenta rodeada de los signos del cielo." end
         if t["Blue dusk over the sea with rippling light."] == nil then t["Blue dusk over the sea with rippling light."] = "Anochecer azul sobre el mar con luz ondulante." end
         if t["A green night sky over quiet forests."] == nil then t["A green night sky over quiet forests."] = "Un cielo nocturno verde sobre bosques tranquilos." end
@@ -368,14 +368,14 @@ do
         if t["green jade, milky light"] == nil then t["green jade, milky light"] = "jade verde, luz lechosa" end
         if t["smoky amber glass"] == nil then t["smoky amber glass"] = "cristal ámbar ahumado" end
         if t["deep red glass, bright edges"] == nil then t["deep red glass, bright edges"] = "cristal rojo intenso, cantos brillantes" end
-        if t["grey-blue glass, moonlit sheen"] == nil then t["grey-blue glass, moonlit sheen"] = "cristal gris azulado, brillo de luna" end
+        if t["lilac glass, moonlit sheen"] == nil then t["lilac glass, moonlit sheen"] = "cristal lila, brillo de luna" end
         if t["violet tomes and brass runes"] == nil then t["violet tomes and brass runes"] = "tomos violetas y runas de latón" end
         if t["frosted steel and rivets"] == nil then t["frosted steel and rivets"] = "acero escarchado y remaches" end
         if t["burnished gold, sun runes"] == nil then t["burnished gold, sun runes"] = "oro bruñido, runas solares" end
         if t["dark red bark, thorns"] == nil then t["dark red bark, thorns"] = "corteza rojo oscuro, espinas" end
         if t["sea-worn stone, green inlay"] == nil then t["sea-worn stone, green inlay"] = "piedra gastada por el mar, incrustación verde" end
         if t["dusky sky, bright comet"] == nil then t["dusky sky, bright comet"] = "cielo crepuscular, cometa brillante" end
-        if t["silver moon, calm night"] == nil then t["silver moon, calm night"] = "luna plateada, noche tranquila" end
+        if t["pale gold moon, calm night"] == nil then t["pale gold moon, calm night"] = "luna de oro pálido, noche tranquila" end
         if t["magenta night, star signs"] == nil then t["magenta night, star signs"] = "noche magenta, signos del zodíaco" end
         if t["blue dusk over the sea"] == nil then t["blue dusk over the sea"] = "anochecer azul sobre el mar" end
         if t["green night over forests"] == nil then t["green night over forests"] = "noche verde sobre los bosques" end
@@ -479,14 +479,14 @@ do
         if t["Green jade glass with soft milky light."] == nil then t["Green jade glass with soft milky light."] = "Зелёное нефритовое стекло с мягким молочным светом." end
         if t["Smoky amber glass with warm polished edges."] == nil then t["Smoky amber glass with warm polished edges."] = "Дымчатое янтарное стекло с тёплыми полированными краями." end
         if t["Deep red glass with jewel-bright edges."] == nil then t["Deep red glass with jewel-bright edges."] = "Тёмно-красное стекло с краями, яркими как самоцветы." end
-        if t["Pale grey-blue glass with a moonlit sheen."] == nil then t["Pale grey-blue glass with a moonlit sheen."] = "Бледное серо-голубое стекло с лунным отблеском." end
+        if t["Pale lilac glass with a moonlit sheen."] == nil then t["Pale lilac glass with a moonlit sheen."] = "Бледно-сиреневое стекло с лунным отблеском." end
         if t["Violet-bound tomes, oak shelves and rune-carved brass."] == nil then t["Violet-bound tomes, oak shelves and rune-carved brass."] = "Тома в фиолетовых переплётах, дубовые полки и латунь с рунами." end
         if t["Frost-rimed steel with cold rivets."] == nil then t["Frost-rimed steel with cold rivets."] = "Покрытая инеем сталь с холодными заклёпками." end
         if t["Burnished gold plate with sun-etched runes."] == nil then t["Burnished gold plate with sun-etched runes."] = "Полированное золото с выжженными солнцем рунами." end
         if t["Dark red bark with thorned leaf carvings."] == nil then t["Dark red bark with thorned leaf carvings."] = "Тёмно-красная кора с резными колючими листьями." end
         if t["Sea-worn stone with green inlay."] == nil then t["Sea-worn stone with green inlay."] = "Обточенный морем камень с зелёной инкрустацией." end
         if t["A dusky sky crossed by a bright-tailed comet."] == nil then t["A dusky sky crossed by a bright-tailed comet."] = "Сумеречное небо, которое пересекает комета с ярким хвостом." end
-        if t["A silver moon rising over a calm night."] == nil then t["A silver moon rising over a calm night."] = "Серебряная луна, восходящая над тихой ночью." end
+        if t["A pale gold moon rising over a calm night."] == nil then t["A pale gold moon rising over a calm night."] = "Бледно-золотая луна, восходящая над тихой ночью." end
         if t["A magenta night ringed with the signs of the sky."] == nil then t["A magenta night ringed with the signs of the sky."] = "Пурпурная ночь в кольце небесных знаков." end
         if t["Blue dusk over the sea with rippling light."] == nil then t["Blue dusk over the sea with rippling light."] = "Синие сумерки над морем с переливами света." end
         if t["A green night sky over quiet forests."] == nil then t["A green night sky over quiet forests."] = "Зелёное ночное небо над тихими лесами." end
@@ -494,14 +494,14 @@ do
         if t["green jade, milky light"] == nil then t["green jade, milky light"] = "зелёный нефрит, молочный свет" end
         if t["smoky amber glass"] == nil then t["smoky amber glass"] = "дымчатое янтарное стекло" end
         if t["deep red glass, bright edges"] == nil then t["deep red glass, bright edges"] = "тёмно-красное стекло, яркие края" end
-        if t["grey-blue glass, moonlit sheen"] == nil then t["grey-blue glass, moonlit sheen"] = "серо-голубое стекло, лунный отблеск" end
+        if t["lilac glass, moonlit sheen"] == nil then t["lilac glass, moonlit sheen"] = "сиреневое стекло, лунный отблеск" end
         if t["violet tomes and brass runes"] == nil then t["violet tomes and brass runes"] = "фиолетовые тома и латунные руны" end
         if t["frosted steel and rivets"] == nil then t["frosted steel and rivets"] = "заиндевевшая сталь и заклёпки" end
         if t["burnished gold, sun runes"] == nil then t["burnished gold, sun runes"] = "полированное золото, солнечные руны" end
         if t["dark red bark, thorns"] == nil then t["dark red bark, thorns"] = "тёмно-красная кора, шипы" end
         if t["sea-worn stone, green inlay"] == nil then t["sea-worn stone, green inlay"] = "обточенный морем камень, зелёная инкрустация" end
         if t["dusky sky, bright comet"] == nil then t["dusky sky, bright comet"] = "сумеречное небо, яркая комета" end
-        if t["silver moon, calm night"] == nil then t["silver moon, calm night"] = "серебряная луна, тихая ночь" end
+        if t["pale gold moon, calm night"] == nil then t["pale gold moon, calm night"] = "бледно-золотая луна, тихая ночь" end
         if t["magenta night, star signs"] == nil then t["magenta night, star signs"] = "пурпурная ночь, знаки зодиака" end
         if t["blue dusk over the sea"] == nil then t["blue dusk over the sea"] = "синие сумерки над морем" end
         if t["green night over forests"] == nil then t["green night over forests"] = "зелёная ночь над лесами" end
@@ -605,14 +605,14 @@ do
         if t["Green jade glass with soft milky light."] == nil then t["Green jade glass with soft milky light."] = "Vidro de jade verde com luz leitosa suave." end
         if t["Smoky amber glass with warm polished edges."] == nil then t["Smoky amber glass with warm polished edges."] = "Vidro âmbar esfumaçado com bordas polidas e quentes." end
         if t["Deep red glass with jewel-bright edges."] == nil then t["Deep red glass with jewel-bright edges."] = "Vidro vermelho profundo com bordas brilhantes como joias." end
-        if t["Pale grey-blue glass with a moonlit sheen."] == nil then t["Pale grey-blue glass with a moonlit sheen."] = "Vidro cinza-azulado claro com brilho de luar." end
+        if t["Pale lilac glass with a moonlit sheen."] == nil then t["Pale lilac glass with a moonlit sheen."] = "Vidro lilás pálido com brilho de luar." end
         if t["Violet-bound tomes, oak shelves and rune-carved brass."] == nil then t["Violet-bound tomes, oak shelves and rune-carved brass."] = "Tomos encadernados em violeta, estantes de carvalho e latão gravado com runas." end
         if t["Frost-rimed steel with cold rivets."] == nil then t["Frost-rimed steel with cold rivets."] = "Aço coberto de geada com rebites frios." end
         if t["Burnished gold plate with sun-etched runes."] == nil then t["Burnished gold plate with sun-etched runes."] = "Placas de ouro polido com runas gravadas pelo sol." end
         if t["Dark red bark with thorned leaf carvings."] == nil then t["Dark red bark with thorned leaf carvings."] = "Casca vermelho-escura com entalhes de folhas espinhosas." end
         if t["Sea-worn stone with green inlay."] == nil then t["Sea-worn stone with green inlay."] = "Pedra gasta pelo mar com incrustações verdes." end
         if t["A dusky sky crossed by a bright-tailed comet."] == nil then t["A dusky sky crossed by a bright-tailed comet."] = "Um céu crepuscular cruzado por um cometa de cauda brilhante." end
-        if t["A silver moon rising over a calm night."] == nil then t["A silver moon rising over a calm night."] = "Uma lua prateada nascendo sobre uma noite calma." end
+        if t["A pale gold moon rising over a calm night."] == nil then t["A pale gold moon rising over a calm night."] = "Uma lua dourada pálida nascendo sobre uma noite calma." end
         if t["A magenta night ringed with the signs of the sky."] == nil then t["A magenta night ringed with the signs of the sky."] = "Uma noite magenta cercada pelos signos do céu." end
         if t["Blue dusk over the sea with rippling light."] == nil then t["Blue dusk over the sea with rippling light."] = "Crepúsculo azul sobre o mar com luz ondulante." end
         if t["A green night sky over quiet forests."] == nil then t["A green night sky over quiet forests."] = "Um céu noturno verde sobre florestas tranquilas." end
@@ -620,14 +620,14 @@ do
         if t["green jade, milky light"] == nil then t["green jade, milky light"] = "jade verde, luz leitosa" end
         if t["smoky amber glass"] == nil then t["smoky amber glass"] = "vidro âmbar esfumaçado" end
         if t["deep red glass, bright edges"] == nil then t["deep red glass, bright edges"] = "vidro vermelho profundo, bordas brilhantes" end
-        if t["grey-blue glass, moonlit sheen"] == nil then t["grey-blue glass, moonlit sheen"] = "vidro cinza-azulado, brilho de luar" end
+        if t["lilac glass, moonlit sheen"] == nil then t["lilac glass, moonlit sheen"] = "vidro lilás, brilho de luar" end
         if t["violet tomes and brass runes"] == nil then t["violet tomes and brass runes"] = "tomos violeta e runas de latão" end
         if t["frosted steel and rivets"] == nil then t["frosted steel and rivets"] = "aço com geada e rebites" end
         if t["burnished gold, sun runes"] == nil then t["burnished gold, sun runes"] = "ouro polido, runas solares" end
         if t["dark red bark, thorns"] == nil then t["dark red bark, thorns"] = "casca vermelho-escura, espinhos" end
         if t["sea-worn stone, green inlay"] == nil then t["sea-worn stone, green inlay"] = "pedra gasta pelo mar, incrustação verde" end
         if t["dusky sky, bright comet"] == nil then t["dusky sky, bright comet"] = "céu crepuscular, cometa brilhante" end
-        if t["silver moon, calm night"] == nil then t["silver moon, calm night"] = "lua prateada, noite calma" end
+        if t["pale gold moon, calm night"] == nil then t["pale gold moon, calm night"] = "lua dourada pálida, noite calma" end
         if t["magenta night, star signs"] == nil then t["magenta night, star signs"] = "noite magenta, signos do zodíaco" end
         if t["blue dusk over the sea"] == nil then t["blue dusk over the sea"] = "crepúsculo azul sobre o mar" end
         if t["green night over forests"] == nil then t["green night over forests"] = "noite verde sobre as florestas" end
@@ -731,14 +731,14 @@ do
         if t["Green jade glass with soft milky light."] == nil then t["Green jade glass with soft milky light."] = "Vetro di giada verde con una morbida luce lattea." end
         if t["Smoky amber glass with warm polished edges."] == nil then t["Smoky amber glass with warm polished edges."] = "Vetro ambrato fumé con bordi lucidi e caldi." end
         if t["Deep red glass with jewel-bright edges."] == nil then t["Deep red glass with jewel-bright edges."] = "Vetro rosso intenso con bordi brillanti come gioielli." end
-        if t["Pale grey-blue glass with a moonlit sheen."] == nil then t["Pale grey-blue glass with a moonlit sheen."] = "Vetro grigio-azzurro chiaro con un riflesso lunare." end
+        if t["Pale lilac glass with a moonlit sheen."] == nil then t["Pale lilac glass with a moonlit sheen."] = "Vetro lilla pallido con un riflesso lunare." end
         if t["Violet-bound tomes, oak shelves and rune-carved brass."] == nil then t["Violet-bound tomes, oak shelves and rune-carved brass."] = "Tomi rilegati in viola, scaffali di quercia e ottone inciso di rune." end
         if t["Frost-rimed steel with cold rivets."] == nil then t["Frost-rimed steel with cold rivets."] = "Acciaio brinato con rivetti freddi." end
         if t["Burnished gold plate with sun-etched runes."] == nil then t["Burnished gold plate with sun-etched runes."] = "Piastre d'oro brunito con rune incise dal sole." end
         if t["Dark red bark with thorned leaf carvings."] == nil then t["Dark red bark with thorned leaf carvings."] = "Corteccia rosso scuro con intagli di foglie spinose." end
         if t["Sea-worn stone with green inlay."] == nil then t["Sea-worn stone with green inlay."] = "Pietra levigata dal mare con intarsi verdi." end
         if t["A dusky sky crossed by a bright-tailed comet."] == nil then t["A dusky sky crossed by a bright-tailed comet."] = "Un cielo crepuscolare attraversato da una cometa dalla coda luminosa." end
-        if t["A silver moon rising over a calm night."] == nil then t["A silver moon rising over a calm night."] = "Una luna d'argento che sorge su una notte calma." end
+        if t["A pale gold moon rising over a calm night."] == nil then t["A pale gold moon rising over a calm night."] = "Una luna d'oro pallido che sorge su una notte calma." end
         if t["A magenta night ringed with the signs of the sky."] == nil then t["A magenta night ringed with the signs of the sky."] = "Una notte magenta circondata dai segni del cielo." end
         if t["Blue dusk over the sea with rippling light."] == nil then t["Blue dusk over the sea with rippling light."] = "Crepuscolo blu sul mare con luce increspata." end
         if t["A green night sky over quiet forests."] == nil then t["A green night sky over quiet forests."] = "Un cielo notturno verde su foreste silenziose." end
@@ -746,14 +746,14 @@ do
         if t["green jade, milky light"] == nil then t["green jade, milky light"] = "giada verde, luce lattea" end
         if t["smoky amber glass"] == nil then t["smoky amber glass"] = "vetro ambrato fumé" end
         if t["deep red glass, bright edges"] == nil then t["deep red glass, bright edges"] = "vetro rosso intenso, bordi brillanti" end
-        if t["grey-blue glass, moonlit sheen"] == nil then t["grey-blue glass, moonlit sheen"] = "vetro grigio-azzurro, riflesso lunare" end
+        if t["lilac glass, moonlit sheen"] == nil then t["lilac glass, moonlit sheen"] = "vetro lilla, riflesso lunare" end
         if t["violet tomes and brass runes"] == nil then t["violet tomes and brass runes"] = "tomi viola e rune d'ottone" end
         if t["frosted steel and rivets"] == nil then t["frosted steel and rivets"] = "acciaio brinato e rivetti" end
         if t["burnished gold, sun runes"] == nil then t["burnished gold, sun runes"] = "oro brunito, rune solari" end
         if t["dark red bark, thorns"] == nil then t["dark red bark, thorns"] = "corteccia rosso scuro, spine" end
         if t["sea-worn stone, green inlay"] == nil then t["sea-worn stone, green inlay"] = "pietra levigata dal mare, intarsio verde" end
         if t["dusky sky, bright comet"] == nil then t["dusky sky, bright comet"] = "cielo crepuscolare, cometa luminosa" end
-        if t["silver moon, calm night"] == nil then t["silver moon, calm night"] = "luna d'argento, notte calma" end
+        if t["pale gold moon, calm night"] == nil then t["pale gold moon, calm night"] = "luna d'oro pallido, notte calma" end
         if t["magenta night, star signs"] == nil then t["magenta night, star signs"] = "notte magenta, segni zodiacali" end
         if t["blue dusk over the sea"] == nil then t["blue dusk over the sea"] = "crepuscolo blu sul mare" end
         if t["green night over forests"] == nil then t["green night over forests"] = "notte verde sulle foreste" end
@@ -857,14 +857,14 @@ do
         if t["Green jade glass with soft milky light."] == nil then t["Green jade glass with soft milky light."] = "부드러운 우윳빛이 도는 초록 옥 유리." end
         if t["Smoky amber glass with warm polished edges."] == nil then t["Smoky amber glass with warm polished edges."] = "따뜻하게 다듬은 가장자리의 연기 빛 호박 유리." end
         if t["Deep red glass with jewel-bright edges."] == nil then t["Deep red glass with jewel-bright edges."] = "보석처럼 빛나는 가장자리의 짙은 붉은 유리." end
-        if t["Pale grey-blue glass with a moonlit sheen."] == nil then t["Pale grey-blue glass with a moonlit sheen."] = "달빛 윤기가 도는 옅은 회청색 유리." end
+        if t["Pale lilac glass with a moonlit sheen."] == nil then t["Pale lilac glass with a moonlit sheen."] = "은은한 달빛이 감도는 옅은 라일락빛 유리." end
         if t["Violet-bound tomes, oak shelves and rune-carved brass."] == nil then t["Violet-bound tomes, oak shelves and rune-carved brass."] = "보랏빛 장정의 책, 참나무 서가, 룬을 새긴 황동." end
         if t["Frost-rimed steel with cold rivets."] == nil then t["Frost-rimed steel with cold rivets."] = "서리 낀 강철과 차가운 리벳." end
         if t["Burnished gold plate with sun-etched runes."] == nil then t["Burnished gold plate with sun-etched runes."] = "햇빛 룬을 새긴 윤나는 금판." end
         if t["Dark red bark with thorned leaf carvings."] == nil then t["Dark red bark with thorned leaf carvings."] = "가시 잎을 새긴 검붉은 나무껍질." end
         if t["Sea-worn stone with green inlay."] == nil then t["Sea-worn stone with green inlay."] = "초록 상감을 박은 바다에 닳은 돌." end
         if t["A dusky sky crossed by a bright-tailed comet."] == nil then t["A dusky sky crossed by a bright-tailed comet."] = "밝은 꼬리 혜성이 가로지르는 어스름 하늘." end
-        if t["A silver moon rising over a calm night."] == nil then t["A silver moon rising over a calm night."] = "고요한 밤 위로 떠오르는 은빛 달." end
+        if t["A pale gold moon rising over a calm night."] == nil then t["A pale gold moon rising over a calm night."] = "고요한 밤 위로 떠오르는 옅은 금빛 달." end
         if t["A magenta night ringed with the signs of the sky."] == nil then t["A magenta night ringed with the signs of the sky."] = "하늘의 별자리 표식이 둘러싼 자홍빛 밤." end
         if t["Blue dusk over the sea with rippling light."] == nil then t["Blue dusk over the sea with rippling light."] = "일렁이는 빛이 있는 바다 위 푸른 황혼." end
         if t["A green night sky over quiet forests."] == nil then t["A green night sky over quiet forests."] = "고요한 숲 위의 초록 밤하늘." end
@@ -872,14 +872,14 @@ do
         if t["green jade, milky light"] == nil then t["green jade, milky light"] = "초록 옥, 우윳빛" end
         if t["smoky amber glass"] == nil then t["smoky amber glass"] = "연기 빛 호박 유리" end
         if t["deep red glass, bright edges"] == nil then t["deep red glass, bright edges"] = "짙은 붉은 유리, 밝은 가장자리" end
-        if t["grey-blue glass, moonlit sheen"] == nil then t["grey-blue glass, moonlit sheen"] = "회청색 유리, 달빛 윤기" end
+        if t["lilac glass, moonlit sheen"] == nil then t["lilac glass, moonlit sheen"] = "라일락빛 유리, 달빛 광택" end
         if t["violet tomes and brass runes"] == nil then t["violet tomes and brass runes"] = "보랏빛 책과 황동 룬" end
         if t["frosted steel and rivets"] == nil then t["frosted steel and rivets"] = "서리 낀 강철과 리벳" end
         if t["burnished gold, sun runes"] == nil then t["burnished gold, sun runes"] = "윤나는 금, 태양 룬" end
         if t["dark red bark, thorns"] == nil then t["dark red bark, thorns"] = "검붉은 껍질, 가시" end
         if t["sea-worn stone, green inlay"] == nil then t["sea-worn stone, green inlay"] = "바다에 닳은 돌, 초록 상감" end
         if t["dusky sky, bright comet"] == nil then t["dusky sky, bright comet"] = "어스름 하늘, 밝은 혜성" end
-        if t["silver moon, calm night"] == nil then t["silver moon, calm night"] = "은빛 달, 고요한 밤" end
+        if t["pale gold moon, calm night"] == nil then t["pale gold moon, calm night"] = "옅은 금빛 달, 고요한 밤" end
         if t["magenta night, star signs"] == nil then t["magenta night, star signs"] = "자홍빛 밤, 별자리" end
         if t["blue dusk over the sea"] == nil then t["blue dusk over the sea"] = "바다 위 푸른 황혼" end
         if t["green night over forests"] == nil then t["green night over forests"] = "숲 위의 초록 밤" end
@@ -983,14 +983,14 @@ do
         if t["Green jade glass with soft milky light."] == nil then t["Green jade glass with soft milky light."] = "带有柔和乳白光泽的绿色玉石玻璃。" end
         if t["Smoky amber glass with warm polished edges."] == nil then t["Smoky amber glass with warm polished edges."] = "带有温暖抛光边缘的烟熏琥珀玻璃。" end
         if t["Deep red glass with jewel-bright edges."] == nil then t["Deep red glass with jewel-bright edges."] = "边缘如宝石般明亮的深红色玻璃。" end
-        if t["Pale grey-blue glass with a moonlit sheen."] == nil then t["Pale grey-blue glass with a moonlit sheen."] = "带有月光光泽的淡灰蓝色玻璃。" end
+        if t["Pale lilac glass with a moonlit sheen."] == nil then t["Pale lilac glass with a moonlit sheen."] = "带有月光光泽的淡紫丁香色玻璃。" end
         if t["Violet-bound tomes, oak shelves and rune-carved brass."] == nil then t["Violet-bound tomes, oak shelves and rune-carved brass."] = "紫色装帧的典籍、橡木书架和刻有符文的黄铜。" end
         if t["Frost-rimed steel with cold rivets."] == nil then t["Frost-rimed steel with cold rivets."] = "结霜的钢铁与冰冷铆钉。" end
         if t["Burnished gold plate with sun-etched runes."] == nil then t["Burnished gold plate with sun-etched runes."] = "刻有太阳符文的抛光金板。" end
         if t["Dark red bark with thorned leaf carvings."] == nil then t["Dark red bark with thorned leaf carvings."] = "雕有带刺叶片的暗红色树皮。" end
         if t["Sea-worn stone with green inlay."] == nil then t["Sea-worn stone with green inlay."] = "带有绿色镶嵌的海蚀石。" end
         if t["A dusky sky crossed by a bright-tailed comet."] == nil then t["A dusky sky crossed by a bright-tailed comet."] = "被明亮彗尾划过的黄昏天空。" end
-        if t["A silver moon rising over a calm night."] == nil then t["A silver moon rising over a calm night."] = "在宁静夜空中升起的银月。" end
+        if t["A pale gold moon rising over a calm night."] == nil then t["A pale gold moon rising over a calm night."] = "在宁静夜空中升起的淡金色月亮。" end
         if t["A magenta night ringed with the signs of the sky."] == nil then t["A magenta night ringed with the signs of the sky."] = "环绕着星空符号的洋红色夜晚。" end
         if t["Blue dusk over the sea with rippling light."] == nil then t["Blue dusk over the sea with rippling light."] = "海面上泛着粼粼波光的蓝色黄昏。" end
         if t["A green night sky over quiet forests."] == nil then t["A green night sky over quiet forests."] = "宁静森林上方的绿色夜空。" end
@@ -998,14 +998,14 @@ do
         if t["green jade, milky light"] == nil then t["green jade, milky light"] = "绿玉，乳白光" end
         if t["smoky amber glass"] == nil then t["smoky amber glass"] = "烟熏琥珀玻璃" end
         if t["deep red glass, bright edges"] == nil then t["deep red glass, bright edges"] = "深红玻璃，明亮边缘" end
-        if t["grey-blue glass, moonlit sheen"] == nil then t["grey-blue glass, moonlit sheen"] = "灰蓝玻璃，月光光泽" end
+        if t["lilac glass, moonlit sheen"] == nil then t["lilac glass, moonlit sheen"] = "丁香色玻璃，月光光泽" end
         if t["violet tomes and brass runes"] == nil then t["violet tomes and brass runes"] = "紫色典籍与黄铜符文" end
         if t["frosted steel and rivets"] == nil then t["frosted steel and rivets"] = "结霜钢铁与铆钉" end
         if t["burnished gold, sun runes"] == nil then t["burnished gold, sun runes"] = "抛光金，太阳符文" end
         if t["dark red bark, thorns"] == nil then t["dark red bark, thorns"] = "暗红树皮，荆棘" end
         if t["sea-worn stone, green inlay"] == nil then t["sea-worn stone, green inlay"] = "海蚀石，绿色镶嵌" end
         if t["dusky sky, bright comet"] == nil then t["dusky sky, bright comet"] = "黄昏天空，明亮彗星" end
-        if t["silver moon, calm night"] == nil then t["silver moon, calm night"] = "银月，宁静夜晚" end
+        if t["pale gold moon, calm night"] == nil then t["pale gold moon, calm night"] = "淡金色月亮，宁静夜晚" end
         if t["magenta night, star signs"] == nil then t["magenta night, star signs"] = "洋红夜晚，星座符号" end
         if t["blue dusk over the sea"] == nil then t["blue dusk over the sea"] = "海上的蓝色黄昏" end
         if t["green night over forests"] == nil then t["green night over forests"] = "森林上空的绿色夜晚" end

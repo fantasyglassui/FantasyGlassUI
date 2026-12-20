@@ -16,21 +16,21 @@ local rgb, scaled, mix, luminance, readable = C.rgb, C.scaled, C.mix, C.luminanc
 
 local specs = {
     -- id, name, family, accent, backdrop hex, rim hex, plate hex, artwork, material, corner, font
-    {"AMETHYST", "Amethyst", "GLASS", "VIOLET", "1E1530", "9A7BC9", "3A2B55", "FROST", nil, nil, "ELEGANT"},
+    {"AMETHYST", "Amethyst", "GLASS", "VIOLET", "1D1530", "865CE8", "382B55", "FROST", nil, nil, "ELEGANT"},
     {"JADE", "Jade", "GLASS", "MINT", "0F2621", "6FB59B", "23463C", "FROST", nil, nil, "CLEAN"},
-    {"SMOKED_TOPAZ", "Smoked Topaz", "GLASS", "AMBER", "241C14", "B89262", "46372A", "COMPETITIVE", nil, nil, "GLASS"},
+    {"SMOKED_TOPAZ", "Smoked Topaz", "GLASS", "AMBER", "241B14", "CC874E", "46372A", "COMPETITIVE", nil, nil, "GLASS"},
     {"RUBY", "Ruby", "GLASS", "CRIMSON", "2A1216", "C26372", "52262E", "ROYAL", nil, nil, "ELEGANT"},
-    {"MOONSTONE", "Moonstone", "GLASS", "ICE", "161B24", "9FB4CC", "2E3747", "MINIMAL", nil, nil, "GLASS"},
-    {"ARCANE_LIBRARY", "Arcane Library", "FANTASY", "ARCANE", "1D1830", "9C86C9", "3B3058", "ROYAL", "wood", "rune", "CHRONICLE"},
-    {"FROSTFORGE", "Frostforge", "FANTASY", "ICE", "18222A", "8FA8B8", "32414C", "COMPETITIVE", "metal", "rivet", "QUANTICO"},
+    {"MOONSTONE", "Moonstone", "GLASS", "ICE", "211426", "BCA7C4", "412E47", "MINIMAL", nil, nil, "GLASS"},
+    {"ARCANE_LIBRARY", "Arcane Library", "FANTASY", "ARCANE", "281830", "B96FE0", "4A3058", "ROYAL", "wood", "rune", "CHRONICLE"},
+    {"FROSTFORGE", "Frostforge", "FANTASY", "ICE", "172B2A", "71D6D1", "2F4F4D", "COMPETITIVE", "metal", "rivet", "QUANTICO"},
     {"SUNFORGED", "Sunforged", "FANTASY", "GOLD", "2B2213", "D0A858", "524122", "ROYAL", "metal", "rune", "IMPERIAL"},
     {"BLOODTHORN", "Bloodthorn", "FANTASY", "SCARLET", "2A1414", "A85A4E", "4E2622", "OBSIDIAN", "bark", "leaf", "WARBAND"},
-    {"DROWNED_RELIC", "Drowned Relic", "FANTASY", "TURQUOISE", "122624", "7FA89A", "274440", "ROYAL", "stone", "crystal", "ROMAN"},
+    {"DROWNED_RELIC", "Drowned Relic", "FANTASY", "TURQUOISE", "122623", "83A49F", "274440", "ROYAL", "stone", "crystal", "ROMAN"},
     {"COMET", "Comet", "CELESTIAL", "CORAL", "1E1622", "C88B86", "3E2C3A", "CELESTIAL", nil, nil, "SCHOLAR"},
-    {"MOONRISE", "Moonrise", "CELESTIAL", "PLATINUM", "14182A", "AEB4CC", "2C3350", "FROST", nil, nil, "SCHOLAR"},
+    {"MOONRISE", "Moonrise", "CELESTIAL", "PLATINUM", "14182A", "D7D3A3", "2C3350", "FROST", nil, nil, "SCHOLAR"},
     {"ZODIAC", "Zodiac", "CELESTIAL", "MAGENTA", "22122A", "B781B8", "43284C", "CELESTIAL", nil, nil, "ELEGANT"},
-    {"TWILIGHT_TIDE", "Twilight Tide", "CELESTIAL", "AZURE", "0E1A2C", "6F9BC8", "213656", "FROST", nil, nil, "CHRONICLE"},
-    {"FOREST_STARS", "Forest Stars", "CELESTIAL", "VERDANT", "102218", "86B08A", "22402E", "ROYAL", nil, nil, "SCHOLAR"},
+    {"TWILIGHT_TIDE", "Twilight Tide", "CELESTIAL", "AZURE", "0E0E2C", "6565D2", "212156", "FROST", nil, nil, "CHRONICLE"},
+    {"FOREST_STARS", "Forest Stars", "CELESTIAL", "VERDANT", "102210", "74C072", "224022", "ROYAL", nil, nil, "SCHOLAR"},
 }
 -- Signature-only finishing palettes: secondary accent, highlight, short visual description.
 local finish = {
@@ -38,14 +38,14 @@ local finish = {
     JADE={"TEAL", "D6F5E9", "Green jade glass with soft milky light."},
     SMOKED_TOPAZ={"PEACH", "FFE9CC", "Smoky amber glass with warm polished edges."},
     RUBY={"ROSE", "FFD9DF", "Deep red glass with jewel-bright edges."},
-    MOONSTONE={"LAVENDER", "E4ECF7", "Pale grey-blue glass with a moonlit sheen."},
+    MOONSTONE={"LAVENDER", "E4ECF7", "Pale lilac glass with a moonlit sheen."},
     ARCANE_LIBRARY={"GOLD", "F2E6FF", "Violet-bound tomes, oak shelves and rune-carved brass."},
     FROSTFORGE={"PLATINUM", "E3F0F7", "Frost-rimed steel with cold rivets."},
     SUNFORGED={"AMBER", "FFEFC8", "Burnished gold plate with sun-etched runes."},
     BLOODTHORN={"EMBER", "FFDCD2", "Dark red bark with thorned leaf carvings."},
     DROWNED_RELIC={"BONE", "DDF3EC", "Sea-worn stone with green inlay."},
     COMET={"PEACH", "FFE3DC", "A dusky sky crossed by a bright-tailed comet."},
-    MOONRISE={"ICE", "ECEFFA", "A silver moon rising over a calm night."},
+    MOONRISE={"ICE", "ECEFFA", "A pale gold moon rising over a calm night."},
     ZODIAC={"LAVENDER", "FBE0FA", "A magenta night ringed with the signs of the sky."},
     TWILIGHT_TIDE={"TEAL", "D8ECFF", "Blue dusk over the sea with rippling light."},
     FOREST_STARS={"MINT", "E0F6E2", "A green night sky over quiet forests."},
@@ -53,10 +53,10 @@ local finish = {
 -- A few words for the picker, as the first fifteen have theirs (ThemeStories.lua reads ns.SIGNATURE_WORDS16).
 ns.SIGNATURE_WORDS16 = {
     SIG_AMETHYST = "violet glass, gem facets", SIG_JADE = "green jade, milky light", SIG_SMOKED_TOPAZ = "smoky amber glass",
-    SIG_RUBY = "deep red glass, bright edges", SIG_MOONSTONE = "grey-blue glass, moonlit sheen",
+    SIG_RUBY = "deep red glass, bright edges", SIG_MOONSTONE = "lilac glass, moonlit sheen",
     SIG_ARCANE_LIBRARY = "violet tomes and brass runes", SIG_FROSTFORGE = "frosted steel and rivets",
     SIG_SUNFORGED = "burnished gold, sun runes", SIG_BLOODTHORN = "dark red bark, thorns", SIG_DROWNED_RELIC = "sea-worn stone, green inlay",
-    SIG_COMET = "dusky sky, bright comet", SIG_MOONRISE = "silver moon, calm night", SIG_ZODIAC = "magenta night, star signs",
+    SIG_COMET = "dusky sky, bright comet", SIG_MOONRISE = "pale gold moon, calm night", SIG_ZODIAC = "magenta night, star signs",
     SIG_TWILIGHT_TIDE = "blue dusk over the sea", SIG_FOREST_STARS = "green night over forests",
 }
 

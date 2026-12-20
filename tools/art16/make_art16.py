@@ -62,6 +62,21 @@ def rot(x, y, ang, px, py):
 DARK, LITE, MID = (0, 0, 0, 255), (235, 235, 235, 255), (150, 150, 150, 255)
 
 
+def facet_shade(layer, cx, cy, ang, k=0.62):
+    """(16.0.1 polish) The first designs' ornaments are cut in two tones, like a stone catching light on one side:
+    the half beyond the line through (cx, cy) along ang is drawn darker (k of its brightness)."""
+    import numpy as np
+    a = np.array(layer, dtype=np.float32)
+    h, w = a.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w]
+    nx, ny = -math.sin(ang), math.cos(ang)                       # (the normal of the split line)
+    side = ((xx - cx) * nx + (yy - cy) * ny) > 0
+    bright = a[..., :3].max(axis=2) > 120
+    m = side & bright
+    a[m, :3] *= k
+    return Image.fromarray(a.clip(0, 255).astype('uint8'), 'RGBA')
+
+
 def motif(d, kind, x, y, r, ang=0.0):
     w = max(1, int(r * 0.22))
     R = lambda px, py: rot(x, y, ang, px, py)
@@ -113,8 +128,10 @@ def motif(d, kind, x, y, r, ang=0.0):
         for a in [(-60 + i * 30) * math.pi / 180 for i in range(5)]:
             d.line([R(-r * .3, 0), R(r * .3 + r * .75 * math.cos(a), r * .9 * math.sin(a))], fill=MID, width=w)
     elif kind == 'comet':     # a star with a tail pointing inward
-        tail = [R(-r * 2.2, -r * .25), R(0, -r * .35), R(0, r * .35), R(-r * 2.2, r * .25)]
-        poly(d, tail, fill=(200, 200, 200, 150))
+        for k in range(10):                                   # (a tail that narrows and fades away from the star)
+            a0, a1 = k / 10, (k + 1) / 10
+            wd0, wd1 = r * .36 * (1 - a0) + r * .04, r * .36 * (1 - a1) + r * .04
+            poly(d, [R(-r * 2.4 * a1, -wd1), R(-r * 2.4 * a0, -wd0), R(-r * 2.4 * a0, wd0), R(-r * 2.4 * a1, wd1)], fill=(215, 215, 215, int(190 * (1 - a0) ** 1.4)))
         star(d, x, y, r * .9, 4, LITE, DARK, w)
     elif kind == 'zodiac':    # a small ring with a dot
         d.ellipse([x - r, y - r, x + r, y + r], outline=LITE, width=w + 1)
@@ -153,7 +170,7 @@ def edge_point(base, ang):
 
 
 RIM_DIRS = {'action_ring': 'diagonal', 'slot_ring': 'diagonal', 'ring': 'cardinal', 'round_ring': 'cardinal', 'facet_ring': 'diagonal', 'aura_ring': 'diagonal', 'map_cut_ring': 'diagonal'}
-RIM_SIZE = {'action_ring': .055, 'slot_ring': .05, 'ring': .06, 'facet_ring': .05, 'aura_ring': .05, 'round_ring': .03, 'map_cut_ring': .03}
+RIM_SIZE = {'action_ring': .046, 'slot_ring': .042, 'ring': .05, 'facet_ring': .042, 'aura_ring': .042, 'round_ring': .026, 'map_cut_ring': .026}   # (16.0.1: finer, like the first designs)
 
 
 def rim(folder, motif_kind, role):
@@ -169,14 +186,18 @@ def rim(folder, motif_kind, role):
         if not p: continue
         pull = size * (1.25 if role == 'ring' else .35)        # (the diamond's points touch the edge: keep the ornament whole)
         x, y = p[0] - math.cos(ang) * pull, p[1] - math.sin(ang) * pull
-        motif(d, motif_kind, x * SS, y * SS, (size * (.7 if n == 12 else 1)) * SS, ang)
+        one = canvas(w, h); od = ImageDraw.Draw(one)
+        motif(od, motif_kind, x * SS, y * SS, (size * (.7 if n == 12 else 1)) * SS, ang)
+        lay = over(lay, facet_shade(one, x * SS, y * SS, ang))
     return over(base, down(lay, w, h))
 
 
 # ---- the star glyph (64x64)
 def glyph(motif_kind):
     w = 64; im = canvas(w, w); d = ImageDraw.Draw(im)
-    motif(d, motif_kind, 32 * SS, 32 * SS, 17 * SS, -math.pi / 2 if motif_kind in ('crystal', 'thorn', 'pine', 'comet') else 0)
+    up = motif_kind in ('crystal', 'thorn', 'pine', 'comet')
+    motif(d, motif_kind, 32 * SS, 32 * SS, 17 * SS, -math.pi / 2 if up else 0)
+    im = facet_shade(im, 32 * SS, 32 * SS, math.pi / 2)              # (light on the left, shade on the right, as Sapphire's star)
     return down(im, w, w)
 
 
