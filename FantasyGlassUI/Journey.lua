@@ -947,8 +947,8 @@ ns:NewModule("loginSplash", function()
     f.shade:SetTexture(ns.FLAT)
     ns:Paint(f.shade, "SetVertexColor", "bg", 0.82)
     f.logo = f:CreateTexture(nil, "ARTWORK")
-    f.logo:SetSize(112, 112)
-    f.logo:SetPoint("CENTER", 0, 70)
+    f.logo:SetSize(96, 96)
+    f.logo:SetPoint("CENTER", 0, 112)
     f.logo:SetTexture(ns.MEDIA .. "icon.tga")
     f.title = f:CreateFontString(nil, "OVERLAY")
     ns:Font(f.title, 26, true)
@@ -958,9 +958,57 @@ ns:NewModule("loginSplash", function()
     f.name:SetPoint("TOP", f.title, "BOTTOM", 0, -10)
     f.place = f:CreateFontString(nil, "OVERLAY")
     ns:Font(f.place, 13)
-    f.place:SetPoint("TOP", f.name, "BOTTOM", 0, -6)
+    -- (16.0.1) more on the card: what you are and your guild, where (and on which realm), your experience with
+    -- the rested part, your gold, how long since you were last here, how rested you are, and waiting mail
+    f.who = f:CreateFontString(nil, "OVERLAY")
+    ns:Font(f.who, 13)
+    f.who:SetPoint("TOP", f.name, "BOTTOM", 0, -9)
+    ns:Paint(f.who, "SetTextColor", "dim")
+    f.place:SetPoint("TOP", f.who, "BOTTOM", 0, -3)
+    f.xp = CreateFrame("Frame", nil, f)
+    f.xp:SetSize(300, 22)
+    f.xp:SetPoint("TOP", f.place, "BOTTOM", 0, -30)
+    f.xp.bg = f.xp:CreateTexture(nil, "BACKGROUND")
+    f.xp.bg:SetTexture(ns.FLAT); f.xp.bg:SetHeight(6)
+    f.xp.bg:SetPoint("TOPLEFT"); f.xp.bg:SetPoint("TOPRIGHT")
+    ns:Paint(f.xp.bg, "SetVertexColor", "@border", 0.9)
+    f.xp.rest = f.xp:CreateTexture(nil, "BORDER")
+    f.xp.rest:SetTexture(ns.FLAT); f.xp.rest:SetHeight(6)
+    f.xp.rest:SetPoint("TOPLEFT")
+    ns:Paint(f.xp.rest, "SetVertexColor", "@accent", 0.35)
+    f.xp.fill = f.xp:CreateTexture(nil, "ARTWORK")
+    f.xp.fill:SetTexture(ns.FLAT); f.xp.fill:SetHeight(6)
+    f.xp.fill:SetPoint("TOPLEFT")
+    ns:Paint(f.xp.fill, "SetVertexColor", "@accent", 1)
+    f.xp.text = f.xp:CreateFontString(nil, "OVERLAY")
+    ns:Font(f.xp.text, 11)
+    f.xp.text:SetPoint("TOP", f.xp.bg, "BOTTOM", 0, -4)
+    ns:Paint(f.xp.text, "SetTextColor", "dim")
+    f.info = CreateFrame("Frame", nil, f)
+    f.info:SetSize(360, 34)
+    f.info:SetPoint("TOP", f.xp, "BOTTOM", 0, -12)
+    f.info.cols = {}
+    for i = 1, 3 do
+        local label = f.info:CreateFontString(nil, "OVERLAY")
+        ns:Font(label, 11)
+        label:SetPoint("TOP", f.info, "TOPLEFT", 60 + (i - 1) * 120, 0)
+        ns:Paint(label, "SetTextColor", "dim")
+        local value = f.info:CreateFontString(nil, "OVERLAY")
+        ns:Font(value, 13)
+        value:SetPoint("TOP", label, "BOTTOM", 0, -3)
+        f.info.cols[i] = { label = label, value = value }
+    end
+    f.mail = f:CreateFontString(nil, "OVERLAY")
+    ns:Font(f.mail, 12)
+    f.mail:SetPoint("TOP", f.info, "BOTTOM", 0, -10)
+    ns:Paint(f.mail, "SetTextColor", "@accent")
     ns:Paint(f.place, "SetTextColor", "dim")
     if ns.SplashFamily then pcall(ns.SplashFamily, f) end          -- (15.0, idea 138) a card dressed in your theme's family
+    do                                                              -- (16.0.1) a taller card for the new lines, the new lines on top
+        local card, top = rawget(f, "suiCard"), rawget(f, "suiCardTop")
+        if card then card:SetSize(440, 392); card:ClearAllPoints(); card:SetPoint("CENTER", 0, 4) end
+        if top then for _, r in ipairs({ f.who, f.xp, f.info, f.mail }) do pcall(r.SetParent, r, top) end end
+    end
     -- (16.0.1) A slower, eased entrance instead of everything at once: the shade settles, the card rises while an
     -- accent line draws across its top, the emblem grows into place with a soft ring of light spreading from it,
     -- a glint sweeps over the card, then the title, your name and the place come in one after another, each lifting
@@ -970,10 +1018,12 @@ ns:NewModule("loginSplash", function()
     local IN = {        -- what, starts at (s), lasts (s), lifts by (px), leaves with
         { "shade", 0.00, 0.70, 0, "shade" }, { "card", 0.15, 0.80, 14, "card" }, { "logo", 0.35, 0.90, 0, "card" },
         { "crest", 0.45, 0.90, 0, "card" }, { "title", 1.05, 0.70, 10, "words" }, { "name", 1.45, 0.70, 10, "words" },
-        { "place", 1.80, 0.70, 8, "words" }, { "design", 2.05, 0.70, 8, "words" },
+        { "who", 1.75, 0.70, 8, "words" }, { "place", 2.00, 0.70, 8, "words" }, { "design", 2.20, 0.70, 8, "words" },
+        { "xp", 2.40, 0.70, 8, "words" }, { "info", 2.70, 0.70, 8, "words" }, { "mail", 3.00, 0.70, 6, "words" },
     }
     local LEAVE = { words = { 0.00, 0.55 }, card = { 0.15, 0.75 }, shade = { 0.35, 0.80 } }    -- (after HOLD: starts, lasts)
-    local HOLD, END, CALM, STARS = 4.3, 1.15, 2.6, 10
+    local HOLD, END, CALM, STARS = 5.6, 1.15, 3.2, 10     -- (a longer hold: there is more to read)
+    local xpShare, restShare = 0, 0
     local function EaseOut(k) k = 1 - k; return 1 - k * k * k end                        -- (cubic: quick start, soft landing)
     local function EaseInOut(k) return k < 0.5 and 4 * k * k * k or 1 - ((-2 * k + 2) ^ 3) / 2 end
     local function Clamp(k) return k < 0 and 0 or (k > 1 and 1 or k) end
@@ -1064,12 +1114,15 @@ ns:NewModule("loginSplash", function()
             s:SetSize(s.size, s.size)
         end
     end
+    local full = false
     local function Fx(kOutCard, motion, kShade)
         if not fx then return end
         local kb = EaseOut(Clamp((t - 0.6) / 1.0))
         local breathe = 0.26 + 0.09 * math.sin((t - 1.6) * 2.1)
         fx.bloom:SetAlpha(motion and kb * breathe * kOutCard or 0)
         fx.vignette:SetAlpha(0.75 * (kShade or 1))
+        local kx = full and 1 or EaseOut(Clamp((t - 2.55) / 1.1))      -- the experience fills to where you are
+        f.xp.fill:SetWidth(math.max(0.01, 300 * xpShare * kx)); f.xp.rest:SetWidth(math.max(0.01, 300 * math.min(1, xpShare + restShare) * kx))
         local ku = EaseOut(Clamp((t - 1.75) / 0.7))
         fx.under:SetWidth(math.max(1, 140 * ku))
         fx.under:SetAlpha(ku * kOutCard * 0.8)
@@ -1120,7 +1173,7 @@ ns:NewModule("loginSplash", function()
                     if not base[part] then Remember() end
                     Lift(part, (1 - k) * step[4] - away)
                 end
-                if step[1] == "logo" and part.SetSize then local sz = 112 * (0.86 + 0.14 * k); part:SetSize(sz, sz) end
+                if step[1] == "logo" and part.SetSize then local sz = 96 * (0.86 + 0.14 * k); part:SetSize(sz, sz) end
             end
         end
         if full then
@@ -1128,6 +1181,7 @@ ns:NewModule("loginSplash", function()
                 fx.ring:SetAlpha(0); if fx.glint then fx.glint:SetAlpha(0) end
                 if fx.line then fx.line:SetWidth(436); fx.line:SetAlpha(1) end
                 fx.bloom:SetAlpha(0); fx.vignette:SetAlpha(0.75); fx.under:SetWidth(140); fx.under:SetAlpha(0.8)
+                f.xp.fill:SetWidth(math.max(0.01, 300 * xpShare)); f.xp.rest:SetWidth(math.max(0.01, 300 * math.min(1, xpShare + restShare)))
                 for _, s in ipairs(fx.stars) do s:SetAlpha(0) end
             end
         else
@@ -1147,6 +1201,46 @@ ns:NewModule("loginSplash", function()
         Frame(false)
         if outAt and t >= outAt + END then self:Hide(); Frame(true) end
     end)
+    local function Plain(v) return type(v) == "number" and not ns:IsSecret(v) end
+    local function Ask(fn, ...) if type(fn) ~= "function" then return nil end local ok, v = pcall(fn, ...); if ok then return v end end
+    local function FillCard(level)
+        local race, className = Ask(UnitRace, "player"), Ask(UnitClass, "player")
+        local who = format("%s %s", ns:Tr("Level"), Plain(level) and tostring(level) or "?")
+        if type(race) == "string" and not ns:IsSecret(race) then who = who .. " " .. race end
+        if type(className) == "string" and not ns:IsSecret(className) then who = who .. " " .. className end
+        local guild = Ask(GetGuildInfo, "player")
+        if type(guild) == "string" and not ns:IsSecret(guild) and guild ~= "" then who = who .. "  -  <" .. guild .. ">" end
+        f.who:SetText(who)
+        local zone, realm = Ask(GetZoneText), Ask(GetRealmName)
+        local where = type(zone) == "string" and not ns:IsSecret(zone) and zone or ""
+        if type(realm) == "string" and not ns:IsSecret(realm) and realm ~= "" then where = where ~= "" and (where .. "  -  " .. realm) or realm end
+        f.place:SetText(where)
+        local cur, max, rest = Ask(UnitXP, "player"), Ask(UnitXPMax, "player"), Ask(GetXPExhaustion)
+        local top = Ask(GetMaxLevelForPlayerExpansion) or Ask(GetMaxPlayerLevel)
+        local atTop = Plain(level) and Plain(top) and level >= top
+        if Plain(cur) and Plain(max) and max > 0 and not atTop then
+            xpShare = math.min(1, cur / max)
+            restShare = Plain(rest) and math.min(1, rest / max) or 0
+            local line = format("%s  %d%%", ns:Tr("Experience"), math.floor(xpShare * 100))
+            if restShare > 0 then line = line .. format("  -  %s %d%%", ns:Tr("Rested"), math.floor(restShare * 100)) end
+            f.xp.text:SetText(line); f.xp:Show()
+        else
+            xpShare, restShare = 0, 0; f.xp:Hide()
+        end
+        local cols = f.info.cols
+        cols[1].label:SetText(ns:Tr("Gold"))
+        local money = Ask(GetMoney)
+        cols[1].value:SetText(Plain(money) and ns:Coins(money) or "-")
+        cols[2].label:SetText(ns:Tr("Last here"))
+        local seen = type(ns.root) == "table" and type(ns.root.splashSeen) == "table" and tonumber(ns.root.splashSeen[ns:CharKey()])
+        local now = Ask(time)
+        cols[2].value:SetText(seen and Plain(now) and ns.Ago(now - seen) or "-")
+        cols[3].label:SetText(ns:Tr("Time played"))
+        local played = ns.SessionPlayedTotal and ns.SessionPlayedTotal()
+        cols[3].value:SetText(Plain(played) and format("%dd %dh", math.floor(played / 86400), math.floor(played % 86400 / 3600)) or "-")
+        local mail = Ask(HasNewMail)
+        f.mail:SetText(ns.Yes(mail) and ns:Tr("Mail waiting") or "")
+    end
     local function Show()
         pcall(MakeFx)
         f.title:SetText(ns:AccentHex() .. "Fantasy Glass|r UI")
@@ -1156,8 +1250,7 @@ ns:NewModule("loginSplash", function()
         f.name:SetText(tostring(name))
         f.name:SetTextColor(ns.ReadableRGB(r or 1, g or 1, b or 1, f.name))           -- (14.0: deepened on a light theme)
         if fx and fx.under then fx.under:SetVertexColor(r or 1, g or 1, b or 1, 1) end
-        local zone = GetZoneText and GetZoneText() or ""
-        f.place:SetText(format("%s %s  -  %s", ns:Tr("Level"), tostring(level or ""), tostring(zone)))
+        pcall(FillCard, level)
         t, outAt = 0, nil
         Remember()
         f:SetAlpha(1)
@@ -1168,6 +1261,14 @@ ns:NewModule("loginSplash", function()
         return true
     end
     ns.splashTest = { Show = Show, frame = f }
+    local seenEv = CreateFrame("Frame")                         -- (when you were last here, for "Last here" next time)
+    seenEv:RegisterEvent("PLAYER_LOGOUT")
+    seenEv:SetScript("OnEvent", ns:Guard("Login splash", function()
+        if type(ns.root) ~= "table" then return end
+        if type(ns.root.splashSeen) ~= "table" then ns.root.splashSeen = {} end
+        local ok, now = pcall(time)
+        if ok and type(now) == "number" then ns.root.splashSeen[ns:CharKey()] = now end
+    end))
     local ev = CreateFrame("Frame")
     ev:RegisterEvent("PLAYER_ENTERING_WORLD")
     ev:SetScript("OnEvent", ns:Guard("Login splash", function(_, _, isLogin)

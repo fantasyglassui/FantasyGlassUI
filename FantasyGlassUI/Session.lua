@@ -102,10 +102,21 @@ ev:SetScript("OnEvent", ns:Guard("Session events", function(_, event, a, b)
         if type(a) == "number" and type(b) == "number" then
             played = { total = a, level = b, at = GetTime(), levelAt = GetTime() }
             if ns.LifetimePlayed then pcall(ns.LifetimePlayed, a) end
+            if type(ns.root) == "table" then                 -- (16.0.1) kept, for the login splash's "Time played" next time
+                if type(ns.root.playedLast) ~= "table" then ns.root.playedLast = {} end
+                ns.root.playedLast[ns:CharKey()] = a
+            end
         end
         RestoreChat()
     end
 end))
+
+-- (16.0.1) Your time played in seconds: live once the game has said it, or what it was when last known.
+function ns.SessionPlayedTotal()
+    if played then return played.total + (GetTime() - played.at) end
+    local last = type(ns.root) == "table" and type(ns.root.playedLast) == "table" and ns.root.playedLast[ns:CharKey()]
+    return type(last) == "number" and last or nil
+end
 
 -- The figures as { label, value } rows, ready to show.
 function ns:SessionStats()
