@@ -1164,7 +1164,8 @@ ns:NewModule("loginSplash", function()
                 part:SetAlpha(k * o)
                 local moves = step[1] == "card" or step[1] == "logo"      -- (the crest rides on the card, the words on the emblem)
                 local away = (moves and not full) and ((1 - o) * 12 + float) or 0         -- (the card lifts away as it goes)
-                if step[5] == "words" and part.SetAlphaGradient and part.GetText then        -- the words written in from the left
+                local isText = part.GetObjectType and select(2, pcall(part.GetObjectType, part)) == "FontString"
+                if step[5] == "words" and isText and part.SetAlphaGradient then              -- the words written in from the left (text only, not the boxes)
                     local text = part:GetText()
                     local n = type(text) == "string" and ((strlenutf8 and strlenutf8(text)) or #text) or 0
                     if full or k >= 1 then pcall(part.SetAlphaGradient, part, 1000, 1)
