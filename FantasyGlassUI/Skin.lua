@@ -314,6 +314,36 @@ function ns.FontOptical(face)
     return t[face:match("([^\\/]+)$") or face] or 1
 end
 
+-- (16.0.1) A bundled face's full path when it has the letters of the language in use (to draw a lettering
+-- button in its own face, or a sample), else nil.
+function ns.LetteringFaceFor(file)
+    if type(file) ~= "string" then return nil end
+    local loc = (ns.Language and ns:Language() ~= "auto" and ns:Language()) or (GetLocale and GetLocale()) or "enUS"
+    local latin = { enUS = 1, enGB = 1, deDE = 1, frFR = 1, esES = 1, esMX = 1, itIT = 1, ptBR = 1, ptPT = 1 }
+    if latin[loc] or (loc == "ruRU" and ns.FONT_CYRILLIC and ns.FONT_CYRILLIC[file]) then return ns.MEDIA .. file end
+    return nil
+end
+-- (16.0.1) Choosing a lettering style by hand: it is what you see, so the two things that would quietly put
+-- another face over it step aside (each theme's own lettering, and a font picked from another add-on's media).
+function ns:ChooseLettering(key)
+    if not (ns.fontStyles and ns.fontStyles[key] and ns.db) then return false end
+    local reading = key == "READABLE" or key == "DYSLEXIC"
+    if ns.db.themeFonts and not reading then
+        ns.db.themeFonts = false
+        ns:Print("Lettering follows the theme is now off, so the lettering you chose shows.")
+    end
+    if type(ns.db.sharedFont) == "string" then
+        ns.db.sharedFont = nil
+        ns:Print("The font from another add-on's media is no longer used, so the lettering you chose shows.")
+    end
+    ns.db.fontStyle = key
+    if not ns.letteringNoted then
+        ns.letteringNoted = true
+        ns:Print("Your interface now uses this lettering. The settings window keeps its own, so it always fits.")
+    end
+    return true
+end
+
 local fonts = setmetatable({}, { __mode = "k" })
 local fontShadow = setmetatable({}, { __mode = "k" })      -- (14.0) the shadow ns:Font gave each, so a theme change can follow it
 function ns:Font(fs, size, title)

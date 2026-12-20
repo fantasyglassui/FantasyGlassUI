@@ -1266,8 +1266,10 @@ local function BuildLook(page)
     local fontButtons = {}
     for i, key in ipairs(ns.fontOrder) do
         local style = ns.fontStyles[key]
-        local b = Choice(style.name, 124, function() ns.db.fontStyle = key; Changed() end)
+        local b = Choice(style.name, 124, function() ns:ChooseLettering(key); Changed() end)
         b:SetPoint("TOPLEFT", 90 + ((i - 1) % 5) * 129, Y - 34 - math.floor((i - 1) / 5) * 28)
+        local face = ns.LetteringFaceFor and ns.LetteringFaceFor(style.title or style.body)       -- (16.0.1) each button in its own lettering
+        if face and b.text then rawset(b.text, "suiFixedFont", face); ns:Font(b.text, 12) end
         b:HookScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
             GameTooltip:AddLine(ns:Tr(style.name))
@@ -1282,6 +1284,22 @@ local function BuildLook(page)
     end
     page.fontButtons = fontButtons
     Y = Y - 28 * (math.ceil(#ns.fontOrder / 5) - 1)          -- (one row of lettering is allowed for below; this is the rest)
+    -- (16.0.1) This window keeps its own lettering so it always fits; a sample shows the one your interface now uses.
+    local sampleTitle = page:CreateFontString(nil, "OVERLAY")
+    sampleTitle:SetPoint("TOPLEFT", 90, Y - 66)
+    ns:Paint(sampleTitle, "SetTextColor", "text")
+    local sampleBody = page:CreateFontString(nil, "OVERLAY")
+    sampleBody:SetPoint("LEFT", sampleTitle, "RIGHT", 14, 0)
+    ns:Paint(sampleBody, "SetTextColor", "dim")
+    function page.LetteringSample()
+        local st = ns.fontStyles[(ns.ThemeFontStyle and ns.ThemeFontStyle()) or ns.db.fontStyle or "GLASS"] or ns.fontStyles.GLASS
+        rawset(sampleTitle, "suiFixedFont", ns.TITLEFONT); rawset(sampleBody, "suiFixedFont", ns.FONT)
+        ns:Font(sampleTitle, 16, true); ns:Font(sampleBody, 13)
+        sampleTitle:SetText(ns:Tr(st.name))
+        sampleBody:SetText(ns:Tr("This is how your interface reads now.") .. "  0123456789")
+    end
+    page.LetteringSample()
+    Y = Y - 26
     Header(page, "Menu and bars", 0, Y - 68, { sub = true })
     local portraitButtons = {}                               -- (filled in the Portraits and class colors section, below)
     local frameStyleButtons = {}                             -- (the same section: Starcut or Classic)
@@ -1746,6 +1764,7 @@ local function BuildLook(page)
             if key == (ns.db.accent or "AZURE") then sw:SetBackdropBorderColor(1, 1, 1, 1) else sw:SetBackdropBorderColor(0, 0, 0, 1) end
         end
         for key, b in pairs(fontButtons) do Mark(b, key == (ns.db.fontStyle or "GLASS")) end
+        if page.LetteringSample then pcall(page.LetteringSample) end
         barPanel:SetChecked(ns.db.barPanel)
         for key, b in pairs(portraitButtons) do Mark(b, key == (ns.db.ufPortrait or "3D")) end
         for key, b in pairs(frameStyleButtons) do Mark(b, key == ((ns.db.ufStyle == "CLASSIC") and "CLASSIC" or "STARCUT")) end
