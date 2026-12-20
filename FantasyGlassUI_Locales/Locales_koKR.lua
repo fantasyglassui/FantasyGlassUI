@@ -9503,3 +9503,4 @@ ns.locales.koKR["/fgui packs: your packs, versions and links; /fgui doctor says 
 ns.locales.koKR["Numbers over bars are white with an outline everywhere."] = "바 위의 숫자가 어디서나 테두리 있는 흰색입니다."
 ns.locales.koKR["New switches for frames, bars, chat, tooltips and move mode: all off until you turn them on in /fgui."] = "프레임, 바, 채팅, 툴팁, 이동 모드용 새 스위치: /fgui에서 켜기 전까지 모두 꺼져 있습니다."
 ns.locales.koKR["Planner, Gold, Analytics and Workbench each gained new tools: see each pack's switches in /fgui."] = "Planner, Gold, Analytics, Workbench에 새 도구가 생겼습니다. /fgui에서 각 팩의 스위치를 확인하세요."
+ns.locales.koKR["Away  -  move to return"] = "자리 비움  -  움직이면 돌아옵니다"

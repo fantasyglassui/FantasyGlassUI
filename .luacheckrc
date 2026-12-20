@@ -445,6 +445,7 @@ read_globals = {
     "QuestLogPushQuest",
     "QuestMapFrame_OpenToQuestDetails",
     "RAID_CLASS_COLORS",
+    "CALENDAR_WEEKDAY_NAMES", "CALENDAR_FULLDATE_MONTH_NAMES",
     "RANDOM_ROLL_RESULT",
     "RANGE_INDICATOR",
     "RegisterStateDriver",

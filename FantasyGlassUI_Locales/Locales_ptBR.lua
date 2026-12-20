@@ -9510,3 +9510,4 @@ ns.locales.ptBR["/fgui packs: your packs, versions and links; /fgui doctor says 
 ns.locales.ptBR["Numbers over bars are white with an outline everywhere."] = "Os números sobre as barras são brancos com contorno em todo lugar."
 ns.locales.ptBR["New switches for frames, bars, chat, tooltips and move mode: all off until you turn them on in /fgui."] = "Novas chaves para quadros, barras, chat, dicas e o modo mover: todas desligadas até você ligá-las no /fgui."
 ns.locales.ptBR["Planner, Gold, Analytics and Workbench each gained new tools: see each pack's switches in /fgui."] = "Planner, Gold, Analytics e Workbench ganharam ferramentas novas: veja as chaves de cada pacote no /fgui."
+ns.locales.ptBR["Away  -  move to return"] = "Ausente  -  mova-se para voltar"

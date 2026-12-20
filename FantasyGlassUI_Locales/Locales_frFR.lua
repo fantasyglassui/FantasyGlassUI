@@ -9506,3 +9506,4 @@ ns.locales.frFR["/fgui packs: your packs, versions and links; /fgui doctor says 
 ns.locales.frFR["Numbers over bars are white with an outline everywhere."] = "Les nombres sur les barres sont blancs avec un contour, partout."
 ns.locales.frFR["New switches for frames, bars, chat, tooltips and move mode: all off until you turn them on in /fgui."] = "De nouveaux interrupteurs pour les cadres, barres, discussion, infobulles et le mode déplacement : tous désactivés jusqu'à ce que vous les activiez dans /fgui."
 ns.locales.frFR["Planner, Gold, Analytics and Workbench each gained new tools: see each pack's switches in /fgui."] = "Planner, Gold, Analytics et Workbench ont de nouveaux outils : voyez les interrupteurs de chaque pack dans /fgui."
+ns.locales.frFR["Away  -  move to return"] = "Absent  -  bougez pour revenir"

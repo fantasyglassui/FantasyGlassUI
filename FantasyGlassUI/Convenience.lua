@@ -155,32 +155,96 @@ end
 ------------------------------------------------------------------------------------------
 ns:NewModule("afkScreen", function()
     if not UnitIsAFK then return end
-    local ROWS, ROW_H = 7, 20
+    -- (16.0.1) A calmer, cinema-like away screen: the world darkens at the edges behind soft letterbox bars, the
+    -- time and date sit in the top bar, and the card shows who you are, where, how long you've been gone and
+    -- this session's figures in two columns. Everything here is drawn on WorldFrame, never under UIParent.
+    local ROWS, COLS, CELL_H, W = 4, 2, 38, 480
+    local screen = CreateFrame("Frame", "FantasyGlassUIAFKScreen", WorldFrame)
+    screen:SetAllPoints(WorldFrame)
+    screen:SetFrameStrata("FULLSCREEN")
+    if screen.SetFrameLevel then screen:SetFrameLevel(1) end
+    if screen.EnableMouse then screen:EnableMouse(false) end
+    local vignette = screen:CreateTexture(nil, "BACKGROUND")
+    vignette:SetTexture(ns.MEDIA .. "afk_vignette")
+    vignette:SetAllPoints(screen)
+    vignette:SetAlpha(0.85)
+    local function Bar(top)
+        local bar = screen:CreateTexture(nil, "BORDER")
+        bar:SetTexture(ns.FLAT)
+        bar:SetVertexColor(0, 0, 0, 0.92)
+        bar:SetPoint(top and "TOPLEFT" or "BOTTOMLEFT")
+        bar:SetPoint(top and "TOPRIGHT" or "BOTTOMRIGHT")
+        local fade = screen:CreateTexture(nil, "BORDER")
+        fade:SetTexture(ns.MEDIA .. "afk_fade")
+        if not top then fade:SetTexCoord(0, 1, 1, 0) end
+        fade:SetVertexColor(1, 1, 1, 0.92)
+        fade:SetHeight(48)
+        fade:SetPoint(top and "TOPLEFT" or "BOTTOMLEFT", bar, top and "BOTTOMLEFT" or "TOPLEFT")
+        fade:SetPoint(top and "TOPRIGHT" or "BOTTOMRIGHT", bar, top and "BOTTOMRIGHT" or "TOPRIGHT")
+        local edge = screen:CreateTexture(nil, "ARTWORK")
+        edge:SetTexture(ns.FLAT)
+        edge:SetHeight(1)
+        edge:SetPoint(top and "BOTTOMLEFT" or "TOPLEFT", bar, top and "BOTTOMLEFT" or "TOPLEFT", 0, 0)
+        edge:SetPoint(top and "BOTTOMRIGHT" or "TOPRIGHT", bar, top and "BOTTOMRIGHT" or "TOPRIGHT", 0, 0)
+        ns:Paint(edge, "SetVertexColor", "@accent", 0.35)
+        return bar
+    end
+    local topBar, bottomBar = Bar(true), Bar(false)
+    local clock = ns:NewText(screen, 30, "CENTER", true)
+    clock:SetPoint("CENTER", topBar, "CENTER", 0, 6)
+    local day = ns:NewText(screen, 12, "CENTER")
+    day:SetPoint("TOP", clock, "BOTTOM", 0, -2)
+    ns:Paint(day, "SetTextColor", "dim")
+    screen:Hide()
+
     local panel = CreateFrame("Frame", "FantasyGlassUIAFK", WorldFrame, ns.template)      -- not under UIParent: it stays when the UI fades
-    panel:SetSize(400, 84 + ROWS * ROW_H)
-    panel:SetPoint("BOTTOM", WorldFrame, "BOTTOM", 0, 90)
+    panel:SetSize(W, 160 + ROWS * CELL_H)
+    panel:SetPoint("BOTTOM", WorldFrame, "BOTTOM", 0, 110)
     panel:SetFrameStrata("FULLSCREEN")
+    if panel.SetFrameLevel then panel:SetFrameLevel(10) end
     panel:SetBackdrop(ns.BACKDROP)
-    ns:Paint(panel, "SetBackdropColor", "window", 0.9)
+    ns:Paint(panel, "SetBackdropColor", "window", 0.88)
     ns:Paint(panel, "SetBackdropBorderColor", "@accent", 1)
-    local name = ns:NewText(panel, 18, "CENTER", true)
-    name:SetPoint("TOP", 0, -12)
-    local timer = ns:NewText(panel, 13, "CENTER")
-    timer:SetPoint("TOP", 0, -38)
-    local line = panel:CreateTexture(nil, "ARTWORK")
-    line:SetTexture(ns.FLAT)
-    line:SetHeight(1)
-    line:SetPoint("TOPLEFT", 20, -62)
-    line:SetPoint("TOPRIGHT", -20, -62)
-    ns:Paint(line, "SetVertexColor", "@border", 1)
-    -- session figures: label on the left, value on the right
-    local rows = {}
-    for i = 1, ROWS do
-        local label = ns:NewText(panel, 12, "LEFT")
-        label:SetPoint("TOPLEFT", 24, -72 - (i - 1) * ROW_H)
+    local glow = panel:CreateTexture(nil, "BORDER")
+    glow:SetTexture(ns.FLAT)
+    glow:SetHeight(2)
+    glow:SetPoint("TOPLEFT", 1, -1)
+    glow:SetPoint("TOPRIGHT", -1, -1)
+    ns:Paint(glow, "SetVertexColor", "@accent", 0.9)
+    local name = ns:NewText(panel, 22, "CENTER", true)
+    name:SetPoint("TOP", 0, -16)
+    local who = ns:NewText(panel, 12, "CENTER")
+    who:SetPoint("TOP", name, "BOTTOM", 0, -4)
+    ns:Paint(who, "SetTextColor", "dim")
+    local function Line(y)
+        local line = panel:CreateTexture(nil, "ARTWORK")
+        line:SetTexture(ns.FLAT)
+        line:SetHeight(1)
+        line:SetPoint("TOPLEFT", 28, y)
+        line:SetPoint("TOPRIGHT", -28, y)
+        ns:Paint(line, "SetVertexColor", "@border", 1)
+    end
+    Line(-66)
+    local timer = ns:NewText(panel, 30, "CENTER", true)
+    timer:SetPoint("TOP", 0, -76)
+    ns:Paint(timer, "SetTextColor", "@accent")
+    local hint = ns:NewText(panel, 11, "CENTER")
+    hint:SetPoint("TOP", timer, "BOTTOM", 0, -2)
+    ns:Paint(hint, "SetTextColor", "dim")
+    hint:SetText(ns:Tr("Away  -  move to return"))
+    Line(-138)
+    -- session figures: two columns, the label small above its value
+    local rows, cellW = {}, (W - 56) / COLS
+    for i = 1, ROWS * COLS do
+        local c, r = (i - 1) % COLS, math.floor((i - 1) / COLS)
+        local x, y = 28 + c * cellW, -148 - r * CELL_H
+        local label = ns:NewText(panel, 11, "LEFT")
+        label:SetPoint("TOPLEFT", x, y)
+        label:SetWidth(cellW - 12)
         ns:Paint(label, "SetTextColor", "dim")
-        local value = ns:NewText(panel, 12, "RIGHT")
-        value:SetPoint("TOPRIGHT", -24, -72 - (i - 1) * ROW_H)
+        local value = ns:NewText(panel, 14, "LEFT")
+        value:SetPoint("TOPLEFT", x, y - 14)
+        value:SetWidth(cellW - 12)
         rows[i] = { label = label, value = value }
     end
     local function FillStats()
@@ -190,7 +254,52 @@ ns:NewModule("afkScreen", function()
             row.label:SetText(s and s[1] or "")
             row.value:SetText(s and s[2] or "")
         end
-        panel:SetHeight(84 + math.max(1, math.min(#stats, ROWS)) * ROW_H)
+        local n = math.max(1, math.min(#stats, ROWS * COLS))
+        panel:SetHeight(160 + math.ceil(n / COLS) * CELL_H)
+    end
+    local function Who()
+        local parts = {}
+        local level = UnitLevel and UnitLevel("player")
+        if type(level) == "number" and level > 0 then parts[#parts + 1] = format("%s %d", ns:Tr("Level"), level) end
+        local race = UnitRace and UnitRace("player")
+        if type(race) == "string" then parts[#parts + 1] = race end
+        local class, file
+        if UnitClass then class, file = UnitClass("player") end
+        if type(class) == "string" then parts[#parts + 1] = class end
+        local line = table.concat(parts, " ")
+        local zone = GetZoneText and GetZoneText()
+        if type(zone) == "string" and zone ~= "" then line = (line ~= "" and (line .. "  -  ") or "") .. zone end
+        who:SetText(line)
+        local col = type(file) == "string" and RAID_CLASS_COLORS and RAID_CLASS_COLORS[file]
+        if type(col) == "table" and type(col.r) == "number" then name:SetTextColor(col.r, col.g, col.b) else ns:Paint(name, "SetTextColor", "text") end
+    end
+    local function Clock()
+        local ok, text = pcall(ns.ClockText, ns)
+        clock:SetText(ok and type(text) == "string" and text or "")
+        local t = date("*t")
+        if type(t) == "table" and t.wday then
+            local wd = CALENDAR_WEEKDAY_NAMES and CALENDAR_WEEKDAY_NAMES[t.wday]
+            local mo = CALENDAR_FULLDATE_MONTH_NAMES and CALENDAR_FULLDATE_MONTH_NAMES[t.month]
+            day:SetText(wd and mo and format("%s  %d %s", wd, t.day, mo) or format("%d-%02d-%02d", t.year, t.month, t.day))
+        else
+            day:SetText("")
+        end
+    end
+    local function Layout()
+        local h = WorldFrame.GetHeight and WorldFrame:GetHeight()
+        local bar = type(h) == "number" and h > 0 and math.floor(h * 0.09) or 70
+        topBar:SetHeight(bar); bottomBar:SetHeight(bar)
+    end
+    local fadeAt
+    local function FadeIn()
+        if not ns:Motion() then screen:SetAlpha(1); panel:SetAlpha(1) return end
+        fadeAt = GetTime()
+        screen:SetAlpha(0); panel:SetAlpha(0)
+        screen:SetScript("OnUpdate", function()
+            local k = math.min(1, (GetTime() - fadeAt) / 0.8)
+            screen:SetAlpha(k); panel:SetAlpha(k)
+            if k >= 1 then screen:SetScript("OnUpdate", nil) end
+        end)
     end
     panel:Hide()
 
@@ -200,18 +309,23 @@ ns:NewModule("afkScreen", function()
         away = false
         pcall(UIParent.SetAlpha, UIParent, 1)
         if MoveViewLeftStop then pcall(MoveViewLeftStop) end
+        screen:SetScript("OnUpdate", nil)
         panel:Hide()
+        screen:Hide()
     end
     local function Enter()
         if away or InCombatLockdown() then return end
         away, since = true, GetTime()
         local scale = UIParent.GetEffectiveScale and UIParent:GetEffectiveScale()
-        if type(scale) == "number" and scale > 0 then panel:SetScale(scale) end
+        if type(scale) == "number" and scale > 0 then panel:SetScale(scale); screen:SetScale(1) end
         name:SetText(UnitName("player") or "")
+        pcall(Who); pcall(Clock); pcall(Layout)
         pcall(UIParent.SetAlpha, UIParent, 0)
         if MoveViewLeftStart and ns:Motion() then pcall(MoveViewLeftStart, 0.04) end
         pcall(FillStats)
+        screen:Show()
         panel:Show()
+        pcall(FadeIn)
     end
     -- When to show it. By default: when the game marks you away (its own timer, about five minutes,
     -- which add-ons cannot change). With "afkDelay" set, Fantasy Glass UI keeps its own idle clock instead and
@@ -270,8 +384,9 @@ ns:NewModule("afkScreen", function()
         end
         if away then
             local s = math.floor(GetTime() - since)
-            timer:SetText(format(ns:Tr("Away for %d:%02d  -  move to return"), math.floor(s / 60), s % 60))
-            pcall(FillStats)
+            timer:SetText(s >= 3600 and format("%d:%02d:%02d", math.floor(s / 3600), math.floor(s / 60) % 60, s % 60)
+                or format("%d:%02d", math.floor(s / 60), s % 60))
+            pcall(FillStats); pcall(Clock)
         end
         Check()
     end)

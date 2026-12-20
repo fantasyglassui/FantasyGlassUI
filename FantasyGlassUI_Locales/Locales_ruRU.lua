@@ -9523,3 +9523,4 @@ ns.locales.ruRU["/fgui packs: your packs, versions and links; /fgui doctor says 
 ns.locales.ruRU["Numbers over bars are white with an outline everywhere."] = "Числа на полосах теперь везде белые с обводкой."
 ns.locales.ruRU["New switches for frames, bars, chat, tooltips and move mode: all off until you turn them on in /fgui."] = "Новые переключатели для рамок, панелей, чата, подсказок и режима перемещения: все выключены, пока вы не включите их в /fgui."
 ns.locales.ruRU["Planner, Gold, Analytics and Workbench each gained new tools: see each pack's switches in /fgui."] = "В Planner, Gold, Analytics и Workbench появились новые инструменты: смотрите переключатели каждого пакета в /fgui."
+ns.locales.ruRU["Away  -  move to return"] = "Нет на месте  -  двиньтесь, чтобы вернуться"

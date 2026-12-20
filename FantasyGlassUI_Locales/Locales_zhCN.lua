@@ -9503,3 +9503,4 @@ ns.locales.zhCN["/fgui packs: your packs, versions and links; /fgui doctor says 
 ns.locales.zhCN["Numbers over bars are white with an outline everywhere."] = "条上的数字现在处处都是带描边的白色。"
 ns.locales.zhCN["New switches for frames, bars, chat, tooltips and move mode: all off until you turn them on in /fgui."] = "框体、动作条、聊天、鼠标提示和移动模式的新开关：在 /fgui 中打开前全部关闭。"
 ns.locales.zhCN["Planner, Gold, Analytics and Workbench each gained new tools: see each pack's switches in /fgui."] = "Planner、Gold、Analytics 和 Workbench 都有了新工具：在 /fgui 中查看各扩展包的开关。"
+ns.locales.zhCN["Away  -  move to return"] = "离开  -  移动以返回"
