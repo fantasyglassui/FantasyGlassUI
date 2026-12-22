@@ -110,7 +110,8 @@ end
 function ns:BubblesCommand(arg)
     local word = type(arg) == "string" and arg:gsub("^%s+", ""):gsub("%s+$", ""):lower() or ""
     if word == "" then return ns:ToggleBubbles() end
-    if not ns:BubblePreset(word) then ns:Print("Type /fgui bubbles to hide or show them, or /fgui bubbles subtle, normal or loud for a preset.") end
+    if word == "why" or word == "check" then return ns:BubblesWhy() end
+    if not ns:BubblePreset(word) then ns:Print("Type /fgui bubbles to hide or show them, /fgui bubbles subtle, normal or loud for a preset, or /fgui bubbles why to see what the skin sees.") end
 end
 -- (14.0, bubble idea 38) quiet places: no bubbles in the zones and places on this list (an auction house, a bank).
 -- /fgui bubblezone: the place you stand in, on or off the list. /fgui bubblezone <name>: that place. "list": the list.
@@ -144,9 +145,26 @@ function ns:BubbleZoneCommand(arg)
     if ns.BubbleWake then ns.BubbleWake() end
     return did
 end
+-- (16.0.2) What the bubble skin has seen since login, for /fgui bubbles why.
+ns.bubbleStats = { polls = 0, listFailed = 0, open = 0, total = 0, lockedSeen = 0, styled = 0, errors = 0, started = false }
+function ns:BubblesWhy()
+    local st, P = ns.bubbleStats, function(...) ns:Print(...) end
+    local api = type(C_ChatBubbles) == "table" and C_ChatBubbles.GetAllChatBubbles ~= nil
+    local okCV, cv = pcall(GetCVarBool or function() return nil end, "chatBubbles")
+    P("Chat bubbles: the skin is %s; this game %s chat bubbles to add-ons; the game's bubbles are %s.",
+      (ns.db.chatBubbles and st.started) and ns:Tr("on") or ns:Tr("off"), api and ns:Tr("gives") or ns:Tr("does not give"),
+      (okCV and cv == false) and ns:Tr("off") or ns:Tr("on"))
+    P("Since login: %d looks, %d bubbles on screen (%d of them locked by the game), %d restyled, %d errors.",
+      st.polls, st.total, math.max(0, st.total - st.open), st.styled, st.errors)
+    if st.lastError then P("Last error: %s", st.lastError) end
+    if not api then P("This game client keeps its chat bubbles to itself, so they keep the game's look.")
+    elseif st.seenAny and st.styled == 0 and st.lockedSeen > 0 then P("The game locks its bubbles here, so add-ons cannot restyle them. Dungeons, raids and some places do this.")
+    elseif st.polls == 0 then P("Nothing has been said near you yet: type /say hello and ask again.") end
+end
 ns:NewModule("chatBubbles", function()
     local CB = C_ChatBubbles
     if not (type(CB) == "table" and CB.GetAllChatBubbles) then return end
+    ns.bubbleStats.started = true
 
     -- who said what, so a bubble can be given its speaker's name
     local recent = {}
@@ -2073,7 +2091,17 @@ ns:NewModule("chatBubbles", function()
         local started = ns.VisualProfileBegin and ns.VisualProfileBegin()
         anyHidden = false
         local ok, list = pcall(CB.GetAllChatBubbles, false)          -- false: skip the ones the game has locked
-        if not ok or type(list) ~= "table" or ns:IsSecret(list) then return end
+        local st = ns.bubbleStats                                   -- (16.0.2) for /fgui bubbles why
+        st.polls, st.lastPoll = st.polls + 1, GetTime()
+        if not ok or type(list) ~= "table" or ns:IsSecret(list) then st.listFailed = st.listFailed + 1; return end
+        local open = 0
+        for _ in pairs(list) do open = open + 1 end
+        local okAll, all = pcall(CB.GetAllChatBubbles, true)
+        local total = 0
+        if okAll and type(all) == "table" and not ns:IsSecret(all) then for _ in pairs(all) do total = total + 1 end end
+        st.open, st.total = open, total
+        if total > 0 then st.seenAny = true end
+        if total > open then st.lockedSeen = st.lockedSeen + (total - open) end
         -- (14.0, bubble idea 76) at most bubbleMax at once: the older ones are hidden
         local max = tonumber(ns.db.bubbleMax) or 0
         for k in pairs(held) do held[k] = nil end
@@ -2092,7 +2120,11 @@ ns:NewModule("chatBubbles", function()
             local over = ns.BubbleOverLimit(held, max)
             for _, h in ipairs(held) do h.suiOver = over[h] or nil end
         end
-        for bubble, h in pairs(holders) do pcall(Style, bubble, h) end
+        for bubble, h in pairs(holders) do
+            local okS, err = pcall(Style, bubble, h)
+            if okS then st.styled = st.styled + (rawget(h, "suiBubble") and 1 or 0)
+            else st.errors = st.errors + 1; st.lastError = tostring(err) end
+        end
         -- (14.0, bubble idea 19) who answers whom, among the bubbles that show
         if ns.db.bubbleThreads ~= false then
             for _, h in pairs(holders) do

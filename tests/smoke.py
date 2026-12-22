@@ -12774,6 +12774,18 @@ try("14.0: chimes for a party line, a raid warning and your name: through the so
     ns.db.bubbleChimes, ns.db.soundPack, ns.quietOn, ns.db.bubbleCombatQuiet, ns.db.bubbleHideCombat = keepC, keepS, keepQ, keepCQ, keepHC
     if not ok then error(err) end
 end)
+try("16.0.2: /fgui bubbles why says what the bubble skin has seen", function()
+    if type(ns.BubblesWhy) ~= "function" or type(ns.bubbleStats) ~= "table" then error("no ns:BubblesWhy") end
+    local said = {}
+    local keepPrint = ns.Print
+    ns.Print = function(_, fmt, ...) said[#said + 1] = select("#", ...) > 0 and string.format(fmt, ...) or fmt end
+    local ok, err = pcall(ns.BubblesWhy, ns)
+    ns.Print = keepPrint
+    if not ok then error(err) end
+    if #said < 2 or not said[1]:find("Chat bubbles", 1, true) then error("two lines at least, the first about the skin: " .. tostring(said[1])) end
+    local okC = pcall(ns.BubblesCommand, ns, "why")
+    if not okC then error("/fgui bubbles why") end
+end)
 try("16.0.2: turning every feature on leaves speech alone, and a profile it had made talk is set quiet once", function()
     for _, k in ipairs(ns.SPEECH_PRESET_KEYS) do
         if ns:PresetValue("EVERYTHING", k) ~= nil then error(k .. ": the all-on setup must leave speech as it is") end
