@@ -147,15 +147,28 @@ function ns:BubbleZoneCommand(arg)
 end
 -- (16.0.2) What the bubble skin has seen since login, for /fgui bubbles why.
 ns.bubbleStats = { polls = 0, listFailed = 0, open = 0, total = 0, lockedSeen = 0, styled = 0, errors = 0, started = false }
+local function CountBubbles(locked)              -- (only when asked: the look itself asks the game once per pass)
+    local CB = C_ChatBubbles
+    if not (type(CB) == "table" and CB.GetAllChatBubbles) then return 0 end
+    local ok, list = pcall(CB.GetAllChatBubbles, locked)
+    local n = 0
+    if ok and type(list) == "table" and not ns:IsSecret(list) then for _ in pairs(list) do n = n + 1 end end
+    return n
+end
 function ns:BubblesWhy()
     local st, P = ns.bubbleStats, function(...) ns:Print(...) end
     local api = type(C_ChatBubbles) == "table" and C_ChatBubbles.GetAllChatBubbles ~= nil
+    st.total = CountBubbles(true)
+    local open = CountBubbles(false)
+    if st.total > open then st.lockedSeen = st.lockedSeen + (st.total - open) end
+    if st.total > 0 then st.seenAny = true end
+    st.open = open
     local okCV, cv = pcall(GetCVarBool or function() return nil end, "chatBubbles")
     P("Chat bubbles: the skin is %s; this game %s chat bubbles to add-ons; the game's bubbles are %s.",
       (ns.db.chatBubbles and st.started) and ns:Tr("on") or ns:Tr("off"), api and ns:Tr("gives") or ns:Tr("does not give"),
       (okCV and cv == false) and ns:Tr("off") or ns:Tr("on"))
     P("Since login: %d looks, %d bubbles on screen (%d of them locked by the game), %d restyled, %d errors.",
-      st.polls, st.total, math.max(0, st.total - st.open), st.styled, st.errors)
+      st.polls, st.total, math.max(0, st.total - open), st.styled, st.errors)
     if st.lastError then P("Last error: %s", st.lastError) end
     if not api then P("This game client keeps its chat bubbles to itself, so they keep the game's look.")
     elseif st.seenAny and st.styled == 0 and st.lockedSeen > 0 then P("The game locks its bubbles here, so add-ons cannot restyle them. Dungeons, raids and some places do this.")
@@ -2096,12 +2109,8 @@ ns:NewModule("chatBubbles", function()
         if not ok or type(list) ~= "table" or ns:IsSecret(list) then st.listFailed = st.listFailed + 1; return end
         local open = 0
         for _ in pairs(list) do open = open + 1 end
-        local okAll, all = pcall(CB.GetAllChatBubbles, true)
-        local total = 0
-        if okAll and type(all) == "table" and not ns:IsSecret(all) then for _ in pairs(all) do total = total + 1 end end
-        st.open, st.total = open, total
-        if total > 0 then st.seenAny = true end
-        if total > open then st.lockedSeen = st.lockedSeen + (total - open) end
+        st.open = open
+        if open > 0 then st.seenAny = true end
         -- (14.0, bubble idea 76) at most bubbleMax at once: the older ones are hidden
         local max = tonumber(ns.db.bubbleMax) or 0
         for k in pairs(held) do held[k] = nil end
