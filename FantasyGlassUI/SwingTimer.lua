@@ -73,7 +73,7 @@ ns:NewModule("swingTimer", function()
             b.dur = nil                                   -- hidden: the bar still fills, without numbers
             if not pcall(function() b:SetMinMaxValues(0, dur) end) then return end
         else
-            if not dur or dur <= 0 then return end
+            if type(dur) ~= "number" or dur ~= dur or dur == math.huge or dur <= 0 then return end
             b.dur = dur
             b:SetMinMaxValues(0, dur)
         end
@@ -123,7 +123,7 @@ ns:NewModule("swingTimer", function()
             local now = GetTime()
             for i, speed in ipairs({ mh, oh }) do
                 local bar = bars[i]
-                if bar.active and bar.dur and not Secret(speed) and speed and speed > 0 then
+                if bar.active and bar.dur and not Secret(speed) and type(speed) == "number" and speed == speed and speed ~= math.huge and speed > 0 then
                     local frac = math.min((now - bar.start) / bar.dur, 1)
                     bar.dur = speed
                     bar.start = now - frac * speed

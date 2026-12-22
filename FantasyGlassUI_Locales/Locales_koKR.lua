@@ -9518,3 +9518,6 @@ ns.locales.koKR["Clicking a theme in the Look tab now puts it on, and the letter
 ns.locales.koKR["Own artwork for the 15 newer Signature designs, and class emblems cut for each family."] = "새로운 시그니처 디자인 15종의 전용 그림과 계열별로 다듬은 직업 문장."
 ns.locales.koKR["A new login splash and AFK screen: smoother, with more on the card."] = "새로운 접속 화면과 자리 비움 화면: 더 부드럽고 카드에 더 많은 정보."
 ns.locales.koKR["Eight newer designs have new colours, so no two look alike."] = "더 새로운 디자인 8종의 색을 바꿔 서로 비슷한 디자인이 없습니다."
+
+ns.locales.koKR["Refined aura timers, smoother idle performance, clearer theme selection and more readable meters."] = "오라 타이머 개선, 유휴 상태 부하 감소, 더 명확한 테마 선택 및 읽기 쉬운 미터."
+ns.locales.koKR["No new themes or required optional packs."] = "새 테마나 필수 선택형 팩은 없습니다."

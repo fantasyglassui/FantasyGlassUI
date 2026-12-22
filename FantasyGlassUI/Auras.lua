@@ -24,7 +24,7 @@ ns:NewModule("auraBars", function()
     end
 
     local function TimeText(ms)
-        if Secret(ms) or type(ms) ~= "number" then return "" end
+        if Secret(ms) or type(ms) ~= "number" or ms ~= ms or ms < 0 or ms == math.huge then return "" end
         local s = ms / 1000
         if s >= 3600 then return format("%dh", math.floor(s / 3600 + 0.5)) end
         if s >= 60 then return format("%dm", math.floor(s / 60 + 0.5)) end
@@ -120,18 +120,9 @@ ns:NewModule("auraBars", function()
                 b.enchant, b.index = nil, i
                 b.time:SetText("")
                 pcall(b.icon.SetTexture, b.icon, a.icon)
-                if b.cd then
-                    local shown = false
-                    if b.cd.SetCooldownFromExpirationTime then
-                        shown = pcall(b.cd.SetCooldownFromExpirationTime, b.cd, a.expirationTime, a.duration)
-                    end
-                    if not shown then
-                        shown = pcall(function() b.cd:SetCooldown(a.expirationTime - a.duration, a.duration) end)
-                    end
-                    if shown then b.cd:Show() else b.cd:Hide() end
-                end
+                if b.cd then ns.UpdateAuraCooldown(b.cd, a.expirationTime, a.duration) end
                 local apps = a.applications
-                if not Secret(apps) and apps and apps > 1 then b.count:SetText(apps) else b.count:SetText("") end
+                if not Secret(apps) and type(apps) == "number" and apps > 1 then b.count:SetText(apps) else b.count:SetText("") end
                 b.kind:SetText((filter == "HARMFUL" and ns.db.colorblind) and ns:DispelLetter(a.dispelName) or "")
                 if filter == "HARMFUL" then
                     -- the game's colors for what can remove it (magic blue, curse purple ...), red for the rest
@@ -171,14 +162,17 @@ ns:NewModule("auraBars", function()
     -- Weapon enchants tick down with no event of their own: while one is on, the buff row is refreshed
     -- once a second (and once more when the last one runs out). Everything else is redrawn by its
     -- events, with a full look every few seconds in case one was missed.
-    local acc, slow, lastEnchants = 0, 0, 0
+    local slow, lastEnchants, lastFull = 0, 0, GetTime()
     local refreshBuffs = ns:Guard("Buff bars", function() buffs.Update() end)
-    ev:SetScript("OnUpdate", function(_, e)
-        acc = acc + e
-        if acc < 1 then return end
-        slow = slow + acc
-        acc = 0
-        if slow >= 5 then slow = 0; refresh(); return end
+    ns:Every(1, "Buff bar timers", function()
+        slow = slow + 1
+        local now = GetTime()
+        -- The shared scheduler intentionally skips missed ticks. Measure wall time as
+        -- well as delivered ticks so a loading screen or long frame cannot delay recovery.
+        local wallDue = not Secret(now) and not Secret(lastFull)
+            and type(now) == "number" and type(lastFull) == "number"
+            and now >= lastFull and now - lastFull >= 5
+        if slow >= 5 or wallDue then slow, lastFull = 0, now; refresh(); return end
         local have = 0
         local ok, mh, _, _, _, oh, _, _, _, rh = pcall(ns.WeaponEnchantInfo)
         if ok then have = (mh and 1 or 0) + (oh and 1 or 0) + (rh and 1 or 0) end

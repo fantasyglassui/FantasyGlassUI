@@ -218,6 +218,31 @@ test("the session nudge counts whole times past the login", function()
     assert(select(2, ns.NudgeDue16(250 * 60, 1, 120)) == 2)
 end)
 
+test("session nudge keeps an existing session for hidden or non-login events", function()
+    local originalTime = time
+    local now = 1000
+    time = function() return now end
+    Module("sessionNudge16").fn()
+    local f = frames[#frames]
+    assert(f.events.PLAYER_ENTERING_WORLD and type(f.OnEvent) == "function")
+    f.OnEvent(f, "PLAYER_ENTERING_WORLD", true)
+    local me = ns.root.session16[ns:CharKey()]
+    assert(me.loginAt == 1000 and me.told == 0)
+    me.told = 2
+    now = 2000
+    f.OnEvent(f, "PLAYER_ENTERING_WORLD", { secret = true })
+    assert(me.loginAt == 1000 and me.told == 2)
+    f.OnEvent(f, "PLAYER_ENTERING_WORLD", false)
+    f.OnEvent(f, "PLAYER_ENTERING_WORLD", "true")
+    assert(me.loginAt == 1000 and me.told == 2)
+    f.OnEvent(f, "PLAYER_ENTERING_WORLD", true)
+    assert(me.loginAt == 2000 and me.told == 0)
+    me.loginAt = nil
+    f.OnEvent(f, "PLAYER_ENTERING_WORLD", { secret = true })
+    assert(me.loginAt == 2000 and me.told == 0)
+    time = originalTime
+end)
+
 test("the monthly recap adds days and sums the month", function()
     local a, b = {}, {}
     ns.MonthDayAdd16(a, 20261130, 600, 10, 100)

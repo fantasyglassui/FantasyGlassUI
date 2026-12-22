@@ -102,7 +102,8 @@ def test_workflow_beta_trigger():
     tag_step = w[w.index("- name: Tag the version"):w.index("- name: Build and upload")]
     assert "release-version.sh" in tag_step
     assert "a commit cannot say both [release] and [beta]" in w
-    assert 'bash "$RUNNER_TEMP/release.sh" -n "Fantasy Glass UI {project-version}:FantasyGlassUI-{project-version}"' in w
+    assert 'bash .github/package.sh "$RUNNER_TEMP/release.sh" .pkgmeta -n "Fantasy Glass UI {project-version}:FantasyGlassUI-{project-version}"' in w
+    assert 'bash .github/upload-packs.sh "$PACKAGER" "$RELEASE_TAG"' in w
     assert os.access(SCRIPT, os.X_OK)
 
 

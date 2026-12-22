@@ -18,10 +18,18 @@ local ROW_H, ROW_GAP = 18, 2
 local THREAT_H, THREAT_GAP, THREAT_MAX = 14, 2, 3
 local HEADER_H = 22
 local MAX_ROWS = 12
+local function Finite(v)
+    return not Secret(v) and type(v) == "number" and v > -math.huge and v < math.huge
+end
+local function PublicNumber(v, fallback)
+    if Secret(v) then return fallback end
+    local n = tonumber(v)
+    return Finite(n) and n or fallback
+end
 
 -- Keep 100% geometry intact; grow vertical space with accessibility lettering.
 function ns.MeterGeometry(scale)
-    scale = math.max(1, math.min(2, tonumber(scale) or 1))
+    scale = math.max(1, math.min(4, PublicNumber(scale, 1)))
     return {scale = scale, row = math.ceil(ROW_H * scale), threat = math.ceil(THREAT_H * scale),
         header = math.ceil(HEADER_H * scale), label = math.ceil(16 * scale)}
 end
@@ -34,7 +42,7 @@ end
 function ns.MeterRowsThatFit(height, threatRows, geometry)
     local g = geometry or ns.MeterGeometry(1)
     if not ReadHeight(height) then return 8 end
-    local count = math.max(0, math.min(THREAT_MAX, math.floor(tonumber(threatRows) or 0)))
+    local count = math.max(0, math.min(THREAT_MAX, math.floor(PublicNumber(threatRows, 0))))
     local threat = count > 0 and (g.label + count * (g.threat + THREAT_GAP) + 4) or 0
     local n = math.floor((height - g.header - threat - 6) / (g.row + ROW_GAP))
     return math.max(0, math.min(MAX_ROWS, n))
@@ -43,7 +51,7 @@ end
 -- In a short drawer retain space for at least one damage row where possible.
 function ns.MeterThreatRowsThatFit(height, requested, geometry)
     local g = geometry or ns.MeterGeometry(1)
-    local count = math.max(0, math.min(THREAT_MAX, math.floor(tonumber(requested) or 0)))
+    local count = math.max(0, math.min(THREAT_MAX, math.floor(PublicNumber(requested, 0))))
     if not ReadHeight(height) then return count end
     while count > 0 and ns.MeterRowsThatFit(height, count, g) < 1 do count = count - 1 end
     return count
@@ -55,14 +63,19 @@ end
 --   "computed" - the total divided by the length of the fight, when both can be read;
 --   nil        - none of those: the caller shows the total instead.
 function ns.MeterPerSecond(src, data, rateList)
-    if type(src) ~= "table" then return nil end
+    if Secret(src) or type(src) ~= "table" then return nil end
     local rate = src.amountPerSecond
-    if Secret(rate) or type(rate) == "number" then return rate, "figure" end
+    if Secret(rate) or Finite(rate) then return rate, "figure" end
     local total = src.totalAmount
-    if rateList and (Secret(total) or type(total) == "number") then return total, "list" end
-    local length = type(data) == "table" and (data.durationSeconds or data.duration) or nil
-    if type(total) == "number" and not Secret(total) and type(length) == "number" and not Secret(length) and length > 0 then
-        return math.floor(total / length + 0.5), "computed"
+    if rateList and (Secret(total) or Finite(total)) then return total, "list" end
+    local length
+    if not Secret(data) and type(data) == "table" then
+        length = data.durationSeconds
+        if not Secret(length) and length == nil then length = data.duration end
+    end
+    if Finite(total) and Finite(length) and length > 0 then
+        local result = total / length + 0.5
+        if Finite(result) then return math.floor(result), "computed" end
     end
     return nil
 end
@@ -130,7 +143,7 @@ end
 -- compared, and the order they came in (you first, then your group) is kept.
 function ns.SortThreat(list)
     for _, e in ipairs(list) do
-        if Secret(e.pct) or type(e.pct) ~= "number" then return list, false end
+        if not Finite(e.pct) then return list, false end
     end
     table.sort(list, function(a, b) return a.pct > b.pct end)
     return list, true
@@ -149,7 +162,7 @@ function ns:ThreatOnTarget(most)                         -- most: how many rows 
     local units = { "player", "pet" }
     if is(IsInRaid) then
         local ok, n = pcall(GetNumGroupMembers)
-        for i = 1, (ok and type(n) == "number" and not Secret(n)) and math.min(n, 40) or 0 do
+        for i = 1, (ok and Finite(n)) and math.max(0, math.min(n, 40)) or 0 do
             local unit = "raid" .. i
             if not is(UnitIsUnit, unit, "player") then units[#units + 1] = unit end
         end
@@ -160,12 +173,13 @@ function ns:ThreatOnTarget(most)                         -- most: how many rows 
     for _, unit in ipairs(units) do
         if is(UnitExists, unit) then
             local ok, _, _, scaled = pcall(UnitDetailedThreatSituation, unit, "target")
-            if ok and (Secret(scaled) or type(scaled) == "number") then list[#list + 1] = { unit = unit, pct = scaled } end
+            if ok and (Secret(scaled) or Finite(scaled)) then list[#list + 1] = { unit = unit, pct = scaled } end
         end
     end
     if #list < 2 then return nil end                          -- alone, everything is on you: nothing to compare
     ns.SortThreat(list)
-    while #list > (most or THREAT_MAX) do table.remove(list) end
+    local limit = math.max(0, math.min(40, math.floor(PublicNumber(most, THREAT_MAX))))
+    while #list > limit do table.remove(list) end
     return list
 end
 
@@ -381,6 +395,7 @@ ns:NewModule("damageMeter", function()
     local function Value(fs, amount)
         local A = AbbreviateNumbers
         if type(amount) == "number" and not Secret(amount) then
+            if amount ~= amount or amount == math.huge or amount == -math.huge then fs:SetText(""); return end
             local whole = math.floor(amount + 0.5)
             if whole < 100000 or not A then fs:SetText(tostring(whole)) return end
             if pcall(function() fs:SetText(A(whole)) end) then return end
@@ -404,7 +419,7 @@ ns:NewModule("damageMeter", function()
 
     local geometry
     local function Layout()
-        local scale = math.max(1, math.min(2, tonumber(ns.fontScale) or 1))
+        local scale = math.max(1, math.min(4, (tonumber(ns.fontScale) or 1) * math.max(1, ns.CombatNumScale and ns.CombatNumScale() or 1)))
         if geometry and geometry.scale == scale then return false end
         geometry = ns.MeterGeometry(scale)
         local g = geometry
@@ -424,18 +439,25 @@ ns:NewModule("damageMeter", function()
         return true
     end
 
+    local lastThreatCount, lastThreatGeometry
     local function ShowThreat(list, height)
         local count = ns.MeterThreatRowsThatFit(height, type(list) == "table" and #list or 0, geometry)
+        local reposition = lastThreatCount ~= count or lastThreatGeometry ~= geometry
+        lastThreatCount, lastThreatGeometry = count, geometry
         for i = 1, THREAT_MAX do
             local bar, entry = threatRows[i], i <= count and list[i] or nil
             if entry then
-                bar:ClearAllPoints()
-                bar:SetPoint("BOTTOMLEFT", body, "BOTTOMLEFT", 6, 6 + (count - i) * (geometry.threat + THREAT_GAP))
+                if reposition then
+                    bar:ClearAllPoints()
+                    bar:SetPoint("BOTTOMLEFT", body, "BOTTOMLEFT", 6, 6 + (count - i) * (geometry.threat + THREAT_GAP))
+                end
                 pcall(bar.SetValue, bar, entry.pct)
                 if Secret(entry.pct) then
                     if not pcall(function() bar.value:SetFormattedText("%.0f%%", entry.pct) end) then bar.value:SetText("") end
-                else
+                elseif type(entry.pct) == "number" and entry.pct == entry.pct and math.abs(entry.pct) < math.huge then
                     bar.value:SetText(math.floor(entry.pct + 0.5) .. "%")
+                else
+                    bar.value:SetText("")
                 end
                 local okN, name = pcall(UnitName, entry.unit)
                 if not (okN and pcall(bar.name.SetText, bar.name, name)) then bar.name:SetText("") end
@@ -447,10 +469,12 @@ ns:NewModule("damageMeter", function()
             end
         end
         if count > 0 then
-            threatLabel:ClearAllPoints()
-            local y = 6 + count * (geometry.threat + THREAT_GAP) + 1
-            threatLabel:SetPoint("BOTTOMLEFT", body, "BOTTOMLEFT", 8, y)
-            threatLabel:SetPoint("BOTTOMRIGHT", body, "BOTTOMRIGHT", -8, y)
+            if reposition then
+                threatLabel:ClearAllPoints()
+                local y = 6 + count * (geometry.threat + THREAT_GAP) + 1
+                threatLabel:SetPoint("BOTTOMLEFT", body, "BOTTOMLEFT", 8, y)
+                threatLabel:SetPoint("BOTTOMRIGHT", body, "BOTTOMRIGHT", -8, y)
+            end
             local okN, name = pcall(UnitName, "target")
             if not (okN and pcall(threatLabel.SetText, threatLabel, name)) then threatLabel:SetText("") end
             threatLabel:Show()
@@ -477,17 +501,18 @@ ns:NewModule("damageMeter", function()
                     if ok then data = v end
                 end
             else
-                data = DM.GetCombatSessionFromType(chosen[2], modes[mode][2])
+                local ok, v = pcall(DM.GetCombatSessionFromType, chosen[2], modes[mode][2])
+                if ok then data = v end
             end
-            local sources = type(data) == "table" and data.combatSources
-            if type(sources) == "table" then
+            local sources = not Secret(data) and type(data) == "table" and data.combatSources
+            if not Secret(sources) and type(sources) == "table" then
                 -- bars are measured against the first player, who leads the list
                 local rateList, perSecond = modes[mode][3], modes[mode].perSecond
                 local top, how
                 if perSecond then top, how = ns.MeterPerSecond(sources[1], data, rateList) end
                 for i = 1, fit do
                     local src = sources[i]
-                    if type(src) ~= "table" then break end
+                    if Secret(src) or type(src) ~= "table" then break end
                     local bar = rows[i]
                     local amount = how and ns.MeterPerSecond(src, data, rateList) or nil
                     pcall(function()

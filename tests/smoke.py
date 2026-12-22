@@ -17,7 +17,7 @@ folder_lua = sum((sorted(glob.glob(d + '*.lua')) for _, d, _ in FOLDERS), [])
 for p in sorted(glob.glob('*.lua')) + sorted(glob.glob(OPT + '*.lua')) + folder_lua + sorted(glob.glob('../FantasyGlassUI_Locales/*.lua')):
     ok, err = chk(open(p).read())
     if not ok: print("SYNTAX FAIL", p, err); bad = True
-print("syntax:", "FAIL" if bad else "all %d files OK" % (len(glob.glob('*.lua')) + len(glob.glob(OPT + '*.lua')) + len(folder_lua) + 1))
+print("syntax:", "FAIL" if bad else "all %d files OK" % (len(glob.glob('*.lua')) + len(glob.glob(OPT + '*.lua')) + len(folder_lua) + len(glob.glob('../FantasyGlassUI_Locales/*.lua'))))
 opt_toc = [l.strip() for l in open(OPT + 'FantasyGlassUI_Options.toc') if l.strip().endswith('.lua')]
 assert sorted(opt_toc) == sorted(f[len(OPT):] for f in glob.glob(OPT + '*.lua')), "the options TOC and its folder disagree"
 folder_toc = {}
@@ -33,6 +33,16 @@ for f in glob.glob('*.lua'):
 harness = r'''
 local files, sources, missing, secretMode, optionFiles, planCodes, folderFiles = ...
 local handlers = {}
+-- Compact only between test/dispatch phases, never while callbacks are being
+-- iterated: this preserves indexing within a phase and removes retired slots.
+local function compactHandlers()
+    local n = 0
+    for i = 1, #handlers do
+        local h = handlers[i]
+        if h.name ~= "inactive" then n = n + 1; handlers[n] = h end
+    end
+    for i = #handlers, n + 1, -1 do handlers[i] = nil end
+end
 local mockmt = {}
 local function newmock() return setmetatable({}, mockmt) end
 -- Methods that exist only on certain kinds of widget in the game. kind -> allowed.
@@ -71,10 +81,44 @@ mockmt.__index = function(t, k)
     if k == "GetParent" then return rootParent end     -- (not a new frame each time: a chain of parents ends, as in the game)
     if type(k) == "string" and k:sub(1,3) == "sui" then return nil end
     if k == "GetObjectType" then return function() return "Frame" end end
-    if k == "SetScript" or k == "HookScript" then
+    -- SetScript replaces or clears a script; HookScript adds an independent hook.
+    -- Retire old records in place: tests may hold handler array indexes. Clear
+    -- references so replaced closures and their UI trees are not kept alive.
+    if k == "SetScript" then
+        return function(self, name, fn)
+            local scripts = rawget(self, "__scripts")
+            if not scripts then scripts = {}; rawset(self, "__scripts", scripts) end
+            local old = scripts[name]
+            if old then
+                old.self, old.name, old.fn = nil, "inactive", function() end
+                scripts[name] = nil
+            end
+            if type(fn) == "function" then
+                local h = { self = self, name = name, fn = fn }
+                handlers[#handlers+1] = h
+                scripts[name] = h
+            end
+        end
+    end
+    if k == "HookScript" then
         return function(self, name, fn) if type(fn) == "function" then handlers[#handlers+1] = { self = self, name = name, fn = fn } end end
     end
+    if k == "GetScript" then
+        return function(self, name)
+            local scripts = rawget(self, "__scripts")
+            local h = scripts and scripts[name]
+            return h and h.fn
+        end
+    end
     if k == "IsProtected" or k == "IsForbidden" then return function() return false end end
+    if k == "RegisterEvent" or k == "RegisterUnitEvent" then
+        return function(self, ev)
+            if type(ev) == "string" then
+                local set = rawget(self, "__events") or {}; rawset(self, "__events", set); set[ev] = true
+            end
+            return true
+        end
+    end
     -- (15.7) a stand-in with no children says so, as a childless frame in the game does: not a new child each time it is asked
     if k == "GetChildren" then return function() end end
     local kind = rawget(t, "__kind")
@@ -106,6 +150,28 @@ mockmt.__lt = function() return false end
 mockmt.__le = function() return false end
 mockmt.__concat = function() return "x" end
 mockmt.__len = function() return 0 end
+
+-- A canceled timer driver must not be replayed and a replacement must not
+-- invoke the old callback. Hooks are independent of the primary script.
+do
+    local f, count = newmock(), 0
+    local first = function() count = count + 100 end
+    local latest = function() count = count + 1 end
+    f:SetScript("OnUpdate", first)
+    f:HookScript("OnUpdate", function() count = count + 10 end)
+    f:SetScript("OnUpdate", latest)
+    assert(f:GetScript("OnUpdate") == latest)
+    for _, h in ipairs(handlers) do if h.self == f and h.name == "OnUpdate" then h.fn(f) end end
+    assert(count == 11, "mock must invoke only the current script and hook")
+    f:SetScript("OnUpdate", nil)
+    assert(f:GetScript("OnUpdate") == nil)
+    for _, h in ipairs(handlers) do if h.self == f and h.name == "OnUpdate" then h.fn(f) end end
+    assert(count == 21, "clearing the script must leave the hook")
+    compactHandlers()
+    assert(#handlers == 1 and handlers[1].name == "OnUpdate", "retired scripts must leave the replay list")
+    -- Isolate the probe from the addon sweep.
+    for _, h in ipairs(handlers) do if h.self == f then h.self, h.name, h.fn = nil, "inactive", function() end end end
+end
 
 local secretmt = {}
 local function boom() error("attempt to use a SECRET value", 2) end
@@ -730,6 +796,22 @@ ns.keepAllLocales = true                                   -- (the tests switch 
 -- The options folder: the game loads it only when the add-on asks, so the harness does the same.
 local optionsPresent, optionLoads = true, 0
 local out = {}
+-- Opt-in developer diagnostics: full CI keeps its full benchmark and dispatch matrix.
+local fast = os.getenv("FGUI_FOCUSED") == "1"
+local matrix = fast and os.getenv("FGUI_NAMED_MATRIX") == "1"
+local function stage(label)
+    if fast then io.stderr:write("STAGE ", label, "\n"); io.stderr:flush() end
+end
+if fast and debug and debug.sethook then
+    local last = os.clock()
+    debug.sethook(function()
+        if os.clock() - last > 15 then
+            io.stderr:write("FOCUSED WATCH\n", debug.traceback("", 2), "\n"); io.stderr:flush()
+            last = os.clock()
+        end
+    end, "", 1000000)
+end
+stage("core loading")
 for _, f in ipairs(files) do
     local fn, err = load(sources[f], "@" .. f, "t", env)
     if not fn then error(err) end
@@ -744,6 +826,7 @@ local function LoadLocalesFolder()
     local ok, e = pcall(fn, "FantasyGlassUI_Locales", {})
     if not ok then out[#out+1] = "LOAD ERROR Locales.lua: " .. tostring(e) end
 end
+stage("locales")
 LoadLocalesFolder()                                        -- (the tests use every language; the on-demand load has a test of its own)
 -- The planner's and the gold advisor's folders: loaded once each, on request, in their TOC order, each file with
 -- a private table as in the game (they reach the add-on through _G.FantasyGlassUI).
@@ -841,6 +924,7 @@ function ns:PrintRaw(msg) printed[#printed+1] = tostring(msg) end       -- every
 if secretMode then env.FantasyGlassUIDB = { profiles = { Default = { actionBars = true, accent = "VIOLET", role = "TANK", pos = { minimap = { "TOPRIGHT", "TOPRIGHT", -30, -30 } } } }, chars = {} } end
 collectgarbage("stop")                                        -- (13.5 C: the timed parts run with no garbage collection: a collection pause is not the add-on's time)
 local speedAt = os.clock()
+stage("profile and palette")
 ns:InitDB(); ns:ApplyTheme()
 if secretMode then
     local okMig = ns.profile == "Default" and ns.db.accent == "AZURE" and ns.db.theme == "SMOKE" and ns.db.pos.minimap[3] == -30
@@ -851,12 +935,18 @@ end
 -- has them on, as a player who turned them on would; the tests of how the add-on comes read ns.defaults instead.
 FEATURES_156_OFF = { "loginBriefing", "weeklyRecap", "lifetimeStats", "milestones", "gearCheck", "runLog", "runSummary15", "farming", "goldAuctionPanel", "goldLedger", "bossNotes", "bossGuide", "auctionHelper", "minimapPlanner", "minimapGold", "raidTools", "wipeReview", "fightLog", "questGuide", "followLeaderRoute", "tradeLog", "auctionMemory", "auctionScan", "sellHints", "otherAddonPrices", "goldPriceChart", "goldScanRemind", "goldBuybackWarn", "goldLogoutLine", "goldActivity", "profCooldowns", "goalsPanel", "reagentWatch" }
 for _, k in ipairs(FEATURES_156_OFF) do ns.db[k] = true end
+stage("module initialization")
 for _, m in ipairs(ns.modules) do
     ns.startingModule = m.key                    -- (as the add-on itself does: panels made now belong to this feature)
     local ok, err = pcall(m.fn)
     ns.startingModule = nil
     if not ok then out[#out+1] = "MODULE ERROR " .. m.key .. " -> " .. tostring(err) end
 end
+-- Retain the actual secure engine handles built during the all-feature
+-- startup. Tests simulating relogs with the default native-bar profile
+-- replace the live handle registry while this stand-in keeps old frames.
+local engineFixtureHandles = {}
+for i, info in ipairs(ns.barHandles or {}) do engineFixtureHandles[i] = info end
 speed.login = (os.clock() - speedAt) * 1000
 collectgarbage("restart")
 -- Everything above ran without the options folder: it must not have been needed, or loaded.
@@ -868,6 +958,7 @@ end
 -- The first request loads it, once, and the real functions take over.
 collectgarbage("stop")
 speedAt = os.clock()
+stage("options first open")
 ns:ToggleConfig()
 speed.settings = (os.clock() - speedAt) * 1000
 collectgarbage("restart")                -- (the first open alone: it loads and builds the window)
@@ -879,7 +970,7 @@ end
 if not ns.featureGroups or not ns.configFrame then out[#out+1] = "the options did not come up after loading" end
 -- 14.0 (idea 293): a live theme change, timed here (after login and the settings window) so every run times the same
 -- number of painted pieces: one round of every Glass theme after one to warm up; the mean per change, then put back.
-do
+if not fast or matrix then
     local glass, keep = {}, { ns.db.theme, ns.db.accent }
     for _, key in ipairs(ns.themeOrder) do local t = ns.themes[key]; if t and t.style == "GLASS" and not t.custom then glass[#glass + 1] = key end end
     local function Wear(key) ns.db.theme = key; ns.db.accent = ns.themes[key].accent or ns.db.accent; ns:Retheme() end
@@ -894,6 +985,7 @@ do
     ns.db.theme, ns.db.accent = keep[1], keep[2]
     ns:Retheme()
 end
+stage(matrix and "named tests (theme benchmark and passive fixture replay; no blanket UI click sweep)" or "named tests (no exhaustive theme benchmark or blanket handler sweep in focused mode)")
 local onlyTry = os.getenv and os.getenv("FGUI_ONLY") or nil   -- (a developer aid: FGUI_ONLY="11.7" runs only the tests whose name holds it)
 -- (15.0, idea 176) FGUI_SHARD="2/4" (tests/smoke_shards.py): this run takes the second of four runs of tests in a row,
 -- out of FGUI_SHARD_TOTAL (counted by smoke.py); the opening tests that set the stage run in every part.
@@ -968,10 +1060,16 @@ local function try(name, f)
     if type(ns.featureErrors) == "table" then for k in pairs(ns.featureErrors) do ns.featureErrors[k] = nil end end
     -- (14.5) and in English: a test that wants another language chooses it itself
     if type(ns.root) == "table" and ns.root.language ~= nil and ns.root.language ~= "enUS" and ns.SetLanguage then ns:SetLanguage("enUS") end
-    if TRACE then io.stderr:write("TEST ", tostring(name), "\n"); io.stderr:flush() end
+    if TRACE or fast then io.stderr:write("TEST ", tostring(name), "\n"); io.stderr:flush() end
+    compactHandlers()
     WATCH_MARK, WATCH_LABEL = os.clock(), name
     local snap = Isolate and Isolate.take() or nil
-    local ok, e = pcall(f); if not ok then out[#out+1] = "CALL ERROR " .. name .. " -> " .. tostring(e) end
+    local ok, e = pcall(f)
+    if not ok then
+        local msg = "CALL ERROR " .. name .. " -> " .. tostring(e)
+        out[#out+1] = msg
+        if TRACE or fast then io.stderr:write(msg, "\n"); io.stderr:flush() end
+    end
     if snap then Isolate.put(snap) end
 end
 -- FGUI_LOGIN_ONLY=1 (tests/fgui_dev/load_check.py): load and log in, open every window once, and skip the thousands of
@@ -1075,7 +1173,8 @@ local events = { "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_DISABLED", "PLAYER_TARGE
                  "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_FAILED", "READY_CHECK", "READY_CHECK_FINISHED", "UNIT_ATTACK_SPEED",
                  "NAME_PLATE_UNIT_REMOVED", "PLAYER_XP_UPDATE", "UPDATE_FACTION", "ITEM_LOCK_CHANGED", "PLAYER_MONEY",
                  "GUILDBANKBAGSLOTS_CHANGED", "BANKFRAME_OPENED" }
-local function fire()
+local function fire(passive)
+    compactHandlers()
     local n = #handlers
     for i = 1, n do
         local h = handlers[i]
@@ -1085,7 +1184,9 @@ local function fire()
         end
         WATCH_MARK, WATCH_LABEL = os.clock(), "fire " .. i .. "/" .. n .. " " .. tostring(h.name)
         local function call(...) local ok, e = pcall(h.fn, ...); if not ok then out[#out+1] = "HANDLER ERROR [" .. tostring(h.name) .. "] -> " .. tostring(e) end end
-        if h.name == "OnUpdate" then call(h.self, 2); call(h.self, 2)
+        if (passive == "updates" and h.name ~= "OnUpdate") or (passive and h.name ~= "OnUpdate" and h.name ~= "OnEvent" and h.name ~= "OnShow" and h.name ~= "hook") then
+            -- A fixture advances lifecycle/events without pressing every unrelated button.
+        elseif h.name == "OnUpdate" then call(h.self, 2); call(h.self, 2)
         elseif h.name == "OnEvent" then
             for _, ev in ipairs(events) do call(h.self, ev, "nameplate1") end
             call(h.self, "NAME_PLATE_UNIT_ADDED", "nameplate1")
@@ -1115,7 +1216,14 @@ local realDuoAskAllowed = ns.PlannerDuoAskAllowed
 ns.PlannerDuoAskAllowed = function() return true end
 for _, role in ipairs({ "DAMAGE", "TANK", "HEALER" }) do
     ns:SetRole(role)
-    fire()
+    if not fast then fire() end
+end
+if matrix then
+    fire(true)
+    -- The shared ticker can precede later event subscribers in registration
+    -- order. Advance a frame AFTER chat/storage notifications have arrived.
+    fire("updates")
+    runTimers()
 end
 -- (Exercising every button above also clicked the language buttons. Put the language back to English,
 --  and clear the "come back to the setup" mark, before any test reads a label.)
@@ -2774,6 +2882,11 @@ try("Frames the game has locked away", function()
     env.Menu = realMenu
 end)
 try("Bags: using items in combat", function()
+    -- The secure-use scenario is not a vendor/bank hand-over scenario.
+    -- Close those fixtures explicitly even when a filtered run skips the
+    -- earlier tests that normally close them.
+    for _, ev in ipairs({ "MERCHANT_CLOSED", "BANKFRAME_CLOSED", "GUILDBANKFRAME_CLOSED", "TRADE_CLOSED", "AUCTION_HOUSE_CLOSED" }) do fireEvent(ev) end
+    assert(not ns.BagHandOver(), "secure-use fixture must not have a hand-over window open")
     local bag = ns.bagTest["FantasyGlassUIBags"]
     if not bag or not bag.secure then error("the bag window offers nothing to test") end
     local C = env.C_Container
@@ -6033,6 +6146,12 @@ try("Damage meter: a drawer on the chat box", function()
     if scale[1] ~= 330 or filled[2] ~= 306 then error("bars are measured in damage per second against the leader: " .. tostring(scale[1]) .. " / " .. tostring(filled[2])) end
     if names[1] ~= "Kaladin" or names[2] ~= "Shallan" then error("names on the bars") end
     if hid < 1 then error("rows with nobody in them should be hidden") end
+    -- DEV02: an unavailable combat session should clear pooled rows and recover on the next query.
+    rawset(env.C_DamageMeter, "GetCombatSessionFromType", function() error("session temporarily unavailable") end)
+    local failedShown = M.Refresh()
+    if failedShown ~= 0 or rawget(M.rows[1], "src") ~= nil then error("failed session must clear stale rows") end
+    rawset(env.C_DamageMeter, "GetCombatSessionFromType", function() return data end)
+    if M.Refresh() ~= 2 then error("meter must recover when the session is available again") end
     -- whole numbers only: 138.2342352 reads "138"
     data.combatSources[1].amountPerSecond = 138.2342352352342
     data.combatSources[2].amountPerSecond = 99.5
@@ -8050,6 +8169,11 @@ try("10.9: four more languages", function()
     if ns.locales.ruRU["Options"] ~= "Настройки" or ns.locales.koKR["Options"] ~= "설정" then error("translations") end
 end)
 try("11.0: own action bars", function()
+    local liveHandles = ns.barHandles
+    local fixture = {}
+    for i, info in ipairs(engineFixtureHandles) do fixture[i] = info end
+    ns.barHandles = fixture
+    local okFixture, errFixture = pcall(function()
     -- layout maths
     local s = ns.EngineSettings({ buttons = 12, rows = 2, size = 40, padding = 4 })
     local x, y, w, h = ns.EngineGrid(s, 7)
@@ -8133,6 +8257,9 @@ try("11.0: own action bars", function()
     if bound["3"] ~= "FantasyGlassUIBar1Button3" then error("key 3 should press bar 1's third button, got " .. tostring(bound["3"])) end
     env.GetBindingKey, env.SetOverrideBindingClick, env.ClearOverrideBindings = realKey, realSet, realClear
     ns.db.engineBars = nil
+    end)
+    ns.barHandles = liveHandles
+    if not okFixture then error(errFixture, 0) end
 end)
 try("11.0: frame designer", function()
     local f
@@ -10148,6 +10275,40 @@ try("Screenshot mode: samples on, the frames handed back, and a fight ends it", 
     fireEvent("PLAYER_REGEN_DISABLED")
     if ns.showcasing or rawget(T, "showcase") == true then error("a fight did not end screenshot mode") end
     rawset(T.name, "SetText", nil); if A then rawset(A, "Hide", nil) end
+end)
+try("DEV06: malformed swing and loot values do not stop their features", function()
+    local num, link = env.GetNumLootItems, env.GetLootSlotLink
+    local invalid = { "invalid", {}, -1, math.huge, 0/0 }
+    if secretMode then invalid[#invalid+1] = SV(2) end
+    env.GetLootSlotLink = function() return nil end
+    -- Malformed arguments must reach the actual subscribers, not unrelated
+    -- OnEvent callbacks that expect a different event's argument types.
+    local function emit(ev, ...)
+        for i = 1, #handlers do
+            local h = handlers[i]
+            if h.name == "OnEvent" and (rawget(h.self, "__events") or {})[ev] then pcall(h.fn, h.self, ev, ...) end
+        end
+    end
+    local ok, err = pcall(function()
+        for _, v in ipairs(invalid) do
+            env.GetNumLootItems = function() return v end
+            emit("PLAYER_SWING", v, 0)
+            emit("LOOT_OPENED")
+        end
+        env.GetNumLootItems = function() error("loot unavailable") end
+        emit("LOOT_OPENED")
+        for _, key in ipairs({ "swingTimer", "lootBook", "groupLoot" }) do
+            if (ns.featureErrors[key] or 0) ~= 0 or ns.featureStopped[key] then error(key .. " stopped on invalid input") end
+        end
+        env.GetNumLootItems = function() return 1 end
+        emit("LOOT_OPENED")
+        emit("PLAYER_SWING", 2.5, 0)
+        for _, key in ipairs({ "swingTimer", "lootBook", "groupLoot" }) do
+            if (ns.featureErrors[key] or 0) ~= 0 or ns.featureStopped[key] then error(key .. " did not recover") end
+        end
+    end)
+    env.GetNumLootItems, env.GetLootSlotLink = num, link
+    if not ok then error(err, 0) end
 end)
 try("Loot browser: a kill, its drops from three places, and the browser", function()
     if type(ns.ShowDrops) ~= "function" or not ns.lootBookTest then error("no loot browser") end
@@ -16837,7 +16998,7 @@ try("folders: load for the tests", function()
         if not ns:LoadPlanner() or not ns:LoadGold() then error("both folders load") end
         if not (ns:LoadPlanner() and ns:LoadGold()) then error("a second ask: still ready") end
         if ns.folderReady.planner ~= true or ns.folderReady.gold ~= true then error("both ready") end
-        if calls.FantasyGlassUI_Planner ~= 1 or calls.FantasyGlassUI_Gold ~= 1 then error("one load each: " .. tostring(calls.FantasyGlassUI_Planner) .. " " .. tostring(calls.FantasyGlassUI_Gold)) end
+        if calls.FantasyGlassUI_Planner ~= 1 or calls.FantasyGlassUI_Gold ~= 1 then error("one load each: " .. tostring(calls.FantasyGlassUI_Planner) .. " " .. tostring(calls.FantasyGlassUI_Gold) .. "; gold first loaded by " .. tostring(GOLD_FIRST)) end
         if next(ns.folderBroken) then error("nothing broken") end
         if ns.PlannerStart == ns.folderStubs.PlannerStart or ns.GoldOpen == ns.folderStubs.GoldOpen then error("the real functions took over") end
         if not env.C_AddOns.IsAddOnLoaded("FantasyGlassUI_Planner") then error("the game says it is loaded") end
@@ -39183,7 +39344,7 @@ try("14.5: pull and break timers, the run's timeline, the wipe review, battlegro
     if not ok then error(err, 0) end
 end)
 try("Preview off", function() ns:TogglePreview(true); if ns.previewing then error("preview stuck on") end end)
-fire()
+if not fast then fire() end
 -- (14.5) Safety tests: safe readers, chat filters, decoration and game frame sizes, words on a colored fill.
 try("14.5: safe readers hand back plain values, or nil when the game hides or refuses", function()
     local hid = function() return setmetatable({ __secret = true, __type = "number" }, secretmt) end
@@ -43197,7 +43358,8 @@ end)
 -- (14.5) An encounter, in the SECRET pass: the game's frames hide their colors, draw layers, names, sizes and points,
 -- and chat hides who spoke and what (a boss's yell). Every script and hook once more, chat events and filters with
 -- hidden senders, and a game window skinned: any error here is a line a player would meet in a boss fight.
-if secretMode then
+if secretMode and (not fast or matrix) then
+    compactHandlers()
     encounter.on = true
     local H = encounter.H
     local function note(what, e) local l = "ENCOUNTER ERROR [" .. what .. "] -> " .. tostring(e); encounter.errs[#encounter.errs + 1] = l; out[#out + 1] = l end
@@ -43278,6 +43440,9 @@ GLYPHS = glyph_errors({f: open(f, encoding='utf-8').read() for f in _glyph_files
 # (15.0, idea 176) for FGUI_SHARD: how many tests there are (each try( at the start of a line), and FGUI_MODE=readable
 # or secret runs one of the two passes (tests/smoke_shards.py runs the parts side by side)
 _os.environ['FGUI_SHARD_TOTAL'] = str(sum(1 for _l in harness.split('\n') if _l.lstrip().startswith('try("')))
+if _os.environ.get("FGUI_FOCUSED") == "1" and not (_os.environ.get("FGUI_ONLY") or _os.environ.get("FGUI_LOGIN_ONLY") == "1" or _os.environ.get("FGUI_NAMED_MATRIX") == "1"):
+    raise SystemExit("FGUI_FOCUSED requires FGUI_ONLY, FGUI_LOGIN_ONLY=1, or FGUI_NAMED_MATRIX=1")
+_misses = bad
 _modes = {'readable': (False,), 'secret': (True,)}.get(_os.environ.get('FGUI_MODE', ''), (False, True))
 for secret in _modes:
     sources = lua.table_from({**{f: open(f).read() for f in toc}, **{'options/' + f: open(OPT + f).read() for f in opt_toc},
@@ -43302,3 +43467,6 @@ for secret in _modes:
         errs = (errs if errs != "no errors" else "") + "\nA CHARACTER THE GAME FONT CAN'T DRAW (tests/smoke.py GLYPH_BLOCKS):\n" + "\n".join(GLYPHS[:40])
     print("errors:", errs)
     print("in-game error messages that would print:", warns)
+    _misses = _misses or errs != "no errors" or warns != "none"
+if _misses:
+    raise SystemExit(1)

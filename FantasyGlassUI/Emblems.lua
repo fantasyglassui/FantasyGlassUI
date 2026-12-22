@@ -214,8 +214,9 @@ function ns.EmblemFrameAt(t, fps, moving)
     if not moving then return 0 end
     return math.floor((tonumber(t) or 0) * (fps or 12)) % EMBLEM_FRAMES
 end
-function ns.EmblemStep(m)
-    local frame = ns.EmblemFrameAt(GetTime(), m.fps, EmblemMoves())
+function ns.EmblemStep(m, now, moves)
+    if moves == nil then moves = EmblemMoves() end
+    local frame = ns.EmblemFrameAt(now or GetTime(), m.fps, moves)
     if frame ~= m.frame then
         m.sigil:SetTexCoord(ns:EmblemCoords(frame))
         m.frame = frame
@@ -223,12 +224,12 @@ function ns.EmblemStep(m)
     return frame
 end
 ns:Every(0.04, "Class emblem frames", function()
-    local moves = EmblemMoves()
+    local moves, now = EmblemMoves(), GetTime()
     for _, m in ipairs(emblemWidgets) do
         -- (only the ones on screen: the rest catch up as they show; still ones already on their
         -- first frame need nothing, so a still emblem costs nothing at all)
         if m.class and (moves or m.frame ~= 0) and m:IsVisible() then
-            local ok, err = pcall(ns.EmblemStep, m)
+            local ok, err = pcall(ns.EmblemStep, m, now, moves)
             if not ok then ns.emblemError = tostring(err) end
         end
     end

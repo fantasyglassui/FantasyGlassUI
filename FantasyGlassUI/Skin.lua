@@ -2580,6 +2580,43 @@ function ns:NewStatusBar(parent, border, noSheen, initial, troughAlpha, backgrou
     return bar
 end
 
+-- Aura cooldowns are absolute times. Repeated events for the same readable timer
+-- should not restart its animation; never cache or compare a hidden client value.
+local auraCooldownCache = setmetatable({}, { __mode = "k" })
+function ns.UpdateAuraCooldown(cd, expires, duration)
+    if not cd then return false end
+    local hiddenExpiration, hiddenDuration = ns:IsSecret(expires), ns:IsSecret(duration)
+    local plain = not hiddenExpiration and not hiddenDuration
+        and type(expires) == "number" and type(duration) == "number"
+        and expires == expires and duration == duration and expires >= 0 and duration >= 0
+        and expires < math.huge and duration < math.huge
+    local prior = auraCooldownCache[cd]
+    if plain and prior and prior[1] == expires and prior[2] == duration
+        and cd.IsShown then
+        local ok, shown = pcall(cd.IsShown, cd)
+        if ok and ns.Yes(shown) then return true end
+    end
+    auraCooldownCache[cd] = nil
+    local shown, accepted
+    local validExpiration = hiddenExpiration or (type(expires) == "number" and expires >= 0 and expires < math.huge)
+    local validDuration = hiddenDuration or (type(duration) == "number" and duration >= 0 and duration < math.huge)
+    if validExpiration and validDuration and cd.SetCooldownFromExpirationTime then
+        shown, accepted = pcall(cd.SetCooldownFromExpirationTime, cd, expires, duration)
+        shown = shown and not ns:IsSecret(accepted) and accepted ~= false
+    end
+    if not shown and plain and cd.SetCooldown then
+        shown, accepted = pcall(cd.SetCooldown, cd, expires - duration, duration)
+        shown = shown and not ns:IsSecret(accepted) and accepted ~= false
+    end
+    if shown then
+        cd:Show()
+        if plain then auraCooldownCache[cd] = { expires, duration } end
+    else
+        cd:Hide()
+    end
+    return shown == true
+end
+
 -- Shared label geometry for timers and meter bars. Optional gap keeps long names out of right-hand values.
 function ns:AlignBarLabels(left, right, inset, gap)
     left:ClearAllPoints(); right:ClearAllPoints()
@@ -2959,32 +2996,50 @@ end
 -- with hidden combat values); otherwise we glide readable numbers ourselves and set hidden ones at once.
 local EASE = Enum and Enum.StatusBarInterpolation and Enum.StatusBarInterpolation.ExponentialEaseOut
 local gliding = {}
+local glideDriver, glideTick, glideArmed
+local function StopGlideIfIdle()
+    if glideArmed and not next(gliding) then
+        glideDriver:SetScript("OnUpdate", nil)
+        glideArmed = false
+    end
+end
+local function GlideNumber(v)
+    return not ns:IsSecret(v) and type(v) == "number" and v > -math.huge and v < math.huge
+end
 function ns:SetBar(bar, value)
-    if not ns.db.smoothBars or not ns:Motion() then gliding[bar] = nil; bar:SetValue(value) return end
+    if not ns:IsSecret(value) and not GlideNumber(value) then
+        gliding[bar] = nil; StopGlideIfIdle(); return
+    end
+    if not ns.db.smoothBars or not ns:Motion() then gliding[bar] = nil; StopGlideIfIdle(); bar:SetValue(value) return end
     if EASE ~= nil then bar:SetValue(value, EASE) return end
-    if ns:IsSecret(value) or type(value) ~= "number" then gliding[bar] = nil; bar:SetValue(value) return end
+    if ns:IsSecret(value) or type(value) ~= "number" then gliding[bar] = nil; StopGlideIfIdle(); bar:SetValue(value) return end
+    local idle = not next(gliding)
     gliding[bar] = value
+    if idle and glideDriver then glideDriver:SetScript("OnUpdate", glideTick); glideArmed = true end
 end
 do
-    local f = CreateFrame("Frame")
+    glideDriver = CreateFrame("Frame")
     local function Glide(bar, target, e)
         local cur = bar:GetValue()
-        if ns:IsSecret(cur) or type(cur) ~= "number" then error("unreadable") end
+        if not GlideNumber(cur) or not GlideNumber(e) or e <= 0 or not ns.db.smoothBars or not ns:Motion() then
+            gliding[bar] = nil; bar:SetValue(target); return
+        end
         local lo, hi = bar:GetMinMaxValues()
-        local span = (type(lo) == "number" and type(hi) == "number" and not ns:IsSecret(hi)) and math.abs(hi - lo) or 1
+        local span = (GlideNumber(lo) and GlideNumber(hi)) and math.abs(hi - lo) or 1
         local step = cur + (target - cur) * math.min(1, e * 12)
-        if math.abs(target - step) <= span * 0.004 then
+        if not GlideNumber(step) or not GlideNumber(span) or math.abs(target - step) <= math.max(span * 0.004, 1e-9) then
             bar:SetValue(target)
             gliding[bar] = nil
         else
             bar:SetValue(step)
         end
     end
-    f:SetScript("OnUpdate", function(_, e)
+    glideTick = function(_, e)
         for bar, target in pairs(gliding) do
             if not pcall(Glide, bar, target, e) then gliding[bar] = nil; pcall(bar.SetValue, bar, target) end
         end
-    end)
+        StopGlideIfIdle()
+    end
 end
 
 -- Windows fade in when they open (our own frames only).

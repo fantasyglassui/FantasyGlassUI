@@ -84,8 +84,7 @@ function ns.SinceSnapshot16()
     local _, worn = Ask(GetAverageItemLevel)
     s.ilvl = Num(worn) and floor(worn + 0.5) or nil
     local ids = C_QuestLog and C_QuestLog.GetAllCompletedQuestIDs and Ask(C_QuestLog.GetAllCompletedQuestIDs)
-    if type(ids) ~= "table" then ids = Ask(_G.GetQuestsCompleted) end
-    if type(ids) == "table" then local n = 0; for _ in pairs(ids) do n = n + 1 end; s.quests = n end
+    if not Secret(ids) and type(ids) == "table" then local n = 0; for _ in pairs(ids) do n = n + 1 end; s.quests = n end
     s.rep = {}
     local R = C_Reputation
     if R and R.GetNumFactions and R.GetFactionDataByIndex then
@@ -403,7 +402,7 @@ ns:NewModule("sessionNudge16", function()
     ev:SetScript("OnEvent", ns:Guard("Session nudge", function(_, _, isLogin)
         local me = SessionRecord()
         if not me then return end
-        if isLogin == true or not Num(me.loginAt) then me.loginAt, me.told = Now(), 0 end
+        if (not Secret(isLogin) and isLogin == true) or not Num(me.loginAt) then me.loginAt, me.told = Now(), 0 end
     end))
     ns:Every(60, "Session nudge", function()
         local me = SessionRecord()

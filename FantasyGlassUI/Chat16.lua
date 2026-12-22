@@ -19,7 +19,7 @@ function ns.ChatUnreadText16(n)
 end
 ns.chatUnread16 = {}
 ns:NewModule("chatTabCounts16", function()
-    local max = (Constants and Constants.ChatFrameConstants and Constants.ChatFrameConstants.MaxChatWindows) or _G.NUM_CHAT_WINDOWS or 10
+    local max = (Constants and Constants.ChatFrameConstants and Constants.ChatFrameConstants.MaxChatWindows) or 10
     local tabs = {}
     local function Badge(rec)
         local text = ns.ChatUnreadText16(ns.chatUnread16[rec.frame])

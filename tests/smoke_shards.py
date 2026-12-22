@@ -62,6 +62,7 @@ def main(argv=None):
     syntax = next((errors_of(r[3])[0] for r in results if errors_of(r[3])[0]), None)
     if syntax:
         print(syntax)
+    failed = not (syntax and syntax.startswith('syntax: all'))
     for mode in MODES:
         errs, warns = [], []
         for m, at, code, out, took in results:
@@ -75,11 +76,12 @@ def main(argv=None):
                 warns += [l for l in w.splitlines() if l not in warns]
             if code != 0 and e == 'no errors':
                 errs.append(f'part {at}/{parts} ended with exit code {code}')
+        failed = failed or bool(errs or warns)
         print(f"\n=== combat values {'SECRET' if mode == 'secret' else 'readable'}: {parts} parts ===")
         print('errors:', '\n'.join(errs) if errs else 'no errors')
         print('in-game error messages that would print:', '\n'.join(warns) if warns else 'none')
     print(f'\nall {len(jobs)} parts in {time.time() - start:.0f} s')
-    return 0
+    return 1 if failed else 0
 
 
 if __name__ == '__main__':

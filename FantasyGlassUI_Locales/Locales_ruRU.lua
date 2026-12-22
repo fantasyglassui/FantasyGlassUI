@@ -9538,3 +9538,6 @@ ns.locales.ruRU["Clicking a theme in the Look tab now puts it on, and the letter
 ns.locales.ruRU["Own artwork for the 15 newer Signature designs, and class emblems cut for each family."] = "Собственная графика для 15 новых дизайнов Signature и эмблемы классов в огранке каждого семейства."
 ns.locales.ruRU["A new login splash and AFK screen: smoother, with more on the card."] = "Новые экран входа и экран отсутствия: плавнее и с большим количеством сведений на карточке."
 ns.locales.ruRU["Eight newer designs have new colours, so no two look alike."] = "Восемь новых дизайнов получили новые цвета, чтобы никакие два не были похожи."
+
+ns.locales.ruRU["Refined aura timers, smoother idle performance, clearer theme selection and more readable meters."] = "Улучшены таймеры аур, снижена нагрузка в простое, упрощён выбор тем и повышена читаемость индикаторов."
+ns.locales.ruRU["No new themes or required optional packs."] = "Новых тем и обязательных дополнительных пакетов нет."

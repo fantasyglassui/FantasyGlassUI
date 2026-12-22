@@ -9518,3 +9518,6 @@ ns.locales.zhCN["Clicking a theme in the Look tab now puts it on, and the letter
 ns.locales.zhCN["Own artwork for the 15 newer Signature designs, and class emblems cut for each family."] = "15 款较新的 Signature 设计拥有专属美术，职业徽记也按各系列重新雕琢。"
 ns.locales.zhCN["A new login splash and AFK screen: smoother, with more on the card."] = "全新的登录画面与离开画面：更流畅，卡片上信息更多。"
 ns.locales.zhCN["Eight newer designs have new colours, so no two look alike."] = "八款较新的设计换了新颜色，任何两款都不再相似。"
+
+ns.locales.zhCN["Refined aura timers, smoother idle performance, clearer theme selection and more readable meters."] = "优化光环计时器，降低空闲负载，简化主题选择，并提高统计面板的可读性。"
+ns.locales.zhCN["No new themes or required optional packs."] = "没有新增主题，也不要求安装可选扩展包。"

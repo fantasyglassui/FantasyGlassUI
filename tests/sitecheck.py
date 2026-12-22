@@ -15,6 +15,7 @@ Builds the site into a temporary folder and checks:
 - the feed of releases (/feed.xml) is RSS with every release's link pointing at its place on the Changelog, and
   every page names it in its head and links it in its footer."""
 import html
+import hashlib
 import json
 import os
 import re
@@ -59,7 +60,20 @@ def status():
     return r.stdout.strip()
 
 
+# The normal release check still requires a clean website checkout. For a private
+# development patch, explicitly permit pre-existing edits but verify byte-for-byte
+# that the build did not change them (including files already marked modified).
+def site_fingerprint():
+    result = {}
+    for rel in ("docs", "site-src/site"):
+        for name, path in files(os.path.join(ROOT, rel)).items():
+            with open(path, "rb") as handle:
+                result[rel + "/" + name] = hashlib.file_digest(handle, "sha256").hexdigest()
+    return result
+
 before = status()
+worktree = os.environ.get("FGUI_SITE_WORKTREE") == "1"
+before_files = site_fingerprint() if worktree else None
 with tempfile.TemporaryDirectory() as tmp:
     A = os.path.join(tmp, "A")
     build(A)
@@ -253,6 +267,6 @@ _news = re.search(r'window\.FG_NEWS=(\[.*?\]);', text(os.path.join(ROOT, "site-s
 _ver = re.search(r'^ns\.version = "([^"]+)"', text(os.path.join(ROOT, "FantasyGlassUI", "Core.lua")), re.M)
 if not (_news and _ver and json.loads(_news.group(1)) and json.loads(_news.group(1))[0]["v"] == _ver.group(1)):
     fail("the home page's Latest version box is not the add-on's newest What's new (site-src/tools/make_news.py)")
-if status() != before or before:
+if status() != before or (before and not worktree) or (worktree and site_fingerprint() != before_files):
     fail("docs or site-src/site changed: " + (status() or before))
 print("site: %d pages in %d languages; plan page published; feed of %d releases" % (len(PAGES) * len(LANGS), len(LANGS), len(items)))

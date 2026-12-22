@@ -4,9 +4,9 @@ by DustyMouse
 
 A complete interface replacement for **WoW Forever** (interface 16001): unit frames, raid frames, cast
 bars, action bars, bags and bank, quest tracker and quest log, minimap, buffs, nameplates, chat and
-the game's own windows, in one look that you choose from 15 curated Signature designs and 190 legacy themes.
+the game's own windows, in one look that you choose from 30 curated Signature designs and a collection of classic themes.
 
-Version 16.0.1
+Version 16.1.0
 
 ## Install
 
@@ -35,6 +35,9 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | Command | What it does |
 |---|---|
 | `/fgui` | Open the options window |
+| `/fgui packs` | See installed optional packs, versions, status, features and download links |
+| `/fgui doctor` | Run diagnostics and see which fixes to prioritize |
+| `/fgui changed` | Review settings changed from their defaults and reset individual settings |
 | `/fgui setup` | Run the first-run setup again (also the "Run setup again" button in `/fgui`) |
 | `/fgui move` | Unlock every panel for dragging; type it again to lock |
 | `/fgui test` | Preview mode: sample unit frames, raid frames, casts and swings |

@@ -15,8 +15,7 @@ def sub(old, new, count=1):
     assert h.count(old) == count, (old[:60], h.count(old))
     h = h.replace(old, new)
 
-sub('''if not ns.featureGroups or not ns.configFrame then out[#out+1] = "the options did not come up after loading" end''', '''if not ns.featureGroups or not ns.configFrame then out[#out+1] = "the options did not come up after loading" end
-for name in pairs(folderFiles or {}) do LoadFolderFiles(name) end       -- (the audit: both folders' handlers are in from the start)''')
+# Use the harness cold-load fixtures; they load both optional folders before final replay.
 sub('''local speedTimed = true''', '''local speedTimed = false''')     # (13.5 C's speed tests: no timing or speed lines in an instrumented run)
 sub("local function newmock() return setmetatable({}, mockmt) end", r"""local function newmock() return setmetatable({}, mockmt) end
 -- Protection, as the game works it out: a frame is protected if it was made so (a secure template, or one of the
@@ -226,7 +225,16 @@ do
     for label, n in pairs(tally) do names[#names + 1] = string.format("%4d x %s", n, label) end
     table.sort(names, function(a, b) return a:sub(8) < b:sub(8) end)
     for _, l in ipairs(names) do lines[#lines + 1] = l end
-    return table.concat(lines, "\n"), #evs, #handlers, 0
+    local failed, seen = #audit.order, {}
+    for _, l in ipairs(out) do
+        if not seen[l] then seen[l] = true; failed = failed + 1; lines[#lines + 1] = "harness: " .. l end
+    end
+    for _, l in ipairs(printed) do
+        if l:find("ff4444", 1, true) and l:sub(1, 2) ~= "  " and not seen[l] then
+            seen[l] = true; failed = failed + 1; lines[#lines + 1] = "harness warning: " .. l
+        end
+    end
+    return table.concat(lines, "\n"), #evs, #handlers, failed
 end
 ''' + tail)
 
@@ -250,6 +258,10 @@ debug.sethook(function()
 end, "", 5000000)
 """ + h
 folder_files = lua.table_from({name: lua.table_from([pre + f for f in folder_toc[name]]) for pre, d, name in FOLDERS})
-report, nev, nh, _ = run(h, lua.table_from(toc), sources, lua.table(), secret, lua.table_from(['options/' + f for f in opt_toc]), None, folder_files)
+plan_codes = open(ROOT + "tests/plan_codes.txt", encoding="utf-8").read()
+report, nev, nh, blocked = run(h, lua.table_from(toc), sources, lua.table(), secret, lua.table_from(['options/' + f for f in opt_toc]), plan_codes, folder_files)
 print(f"events the add-on listens for: {nev}; handlers replayed in combat: {nh}")
 print(report if report else "(no protected calls in combat)")
+
+# The protected-frame inventory is informational; any blocked operation fails.
+sys.exit(1 if blocked else 0)

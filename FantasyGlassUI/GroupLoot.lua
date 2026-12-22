@@ -201,7 +201,9 @@ ns:NewModule("groupLoot", function()
             if ok then Consider(link) end
         elseif event == "LOOT_OPENED" then
             local ids = {}
-            for slot = 1, (GetNumLootItems and GetNumLootItems() or 0) do
+            local okN, n = pcall(GetNumLootItems)
+            if not okN or Secret(n) or type(n) ~= "number" or n ~= n or n == math.huge or n < 0 then return end
+            for slot = 1, n do
                 local ok, link = pcall(GetLootSlotLink, slot)
                 if ok and link then local id = Consider(link, true); if id then ids[#ids + 1] = id end end
             end

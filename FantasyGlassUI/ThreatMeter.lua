@@ -14,7 +14,7 @@ local Secret = function(v) return ns:IsSecret(v) end
 local ROWS, ROW_H, GAP, W = 5, 16, 3, 200
 -- (14.5) Compact for tanks (threatCompact): while you tank, you hold the target, so your own row goes; the meter is
 -- three slim rows of who comes next, under a small "Next" heading. Others' meters are as before.
-local C_ROWS, C_ROW_H, C_GAP = 3, 10, 2
+local C_ROWS, C_ROW_H, C_GAP = 3, 12, 2
 function ns.ThreatCompactOn() return ns.db and ns.db.threatCompact == true and ns.ThreatIsTank() or false end
 -- The rows a tank's compact meter shows: everyone but you, most first, at most three.
 function ns.ThreatCompactList(list)
@@ -27,7 +27,7 @@ end
 
 -- The color a row's bar takes: by its share of the top threat and whether it is you.
 function ns.ThreatRowColor(pct, isMe)
-    if type(pct) ~= "number" or Secret(pct) then return "@accent" end
+    if Secret(pct) or type(pct) ~= "number" or not (pct > -math.huge and pct < math.huge) then return "@accent" end
     if isMe and pct >= 100 then return "bad" end
     if isMe and pct >= 80 then return "warn" end
     return isMe and "good" or "@accent"
@@ -83,7 +83,7 @@ ns:NewModule("threatMeter", function()
     local sample = false
     local compactWas, scaleWas
     local function Shape(compact)
-        local scale = math.max(1, math.min(2, tonumber(ns.fontScale) or 1))
+        local scale = math.max(1, math.min(4, (tonumber(ns.fontScale) or 1) * math.max(1, ns.CombatNumScale and ns.CombatNumScale() or 1)))
         if compactWas == compact and scaleWas == scale then return end
         local h, gap, top = compact and C_ROW_H or ROW_H, compact and C_GAP or GAP, compact and 14 or 20
         -- Preserve the normal footprint; enlarged accessibility text needs equally enlarged rows.
@@ -113,8 +113,9 @@ ns:NewModule("threatMeter", function()
                 local okN, name = pcall(UnitName, e.unit)
                 bar.name:SetText(e.name or ((okN and type(name) == "string") and name or e.unit))
                 local r, g, b = ns:ClassColor(e.unit)
-                if e.class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[e.class] then
-                    local c = RAID_CLASS_COLORS[e.class]; r, g, b = c.r, c.g, c.b
+                if not Secret(e.class) and type(e.class) == "string" then
+                    local cr, cg, cb = ns:ClassRGB(e.class)
+                    if cr then r, g, b = cr, cg, cb end
                 end
                 if r then bar.name:SetTextColor(ns.ReadableRGB(r, g, b, bar.name)) else ns.PlainText(bar.name) end
                 pcall(bar.SetValue, bar, e.pct)                         -- (a hidden value still fills the bar)

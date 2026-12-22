@@ -225,14 +225,7 @@ local function UpdateDebuffs(b)
             n = n + 1
             local icon = b.hots[n]
             pcall(icon.tex.SetTexture, icon.tex, h.icon)
-            if icon.cd then
-                local shown = false
-                if icon.cd.SetCooldownFromExpirationTime then
-                    shown = pcall(icon.cd.SetCooldownFromExpirationTime, icon.cd, h.expirationTime, h.duration)
-                end
-                if not shown then shown = pcall(function() icon.cd:SetCooldown(h.expirationTime - h.duration, h.duration) end) end
-                if shown then icon.cd:Show() else icon.cd:Hide() end
-            end
+            if icon.cd then ns.UpdateAuraCooldown(icon.cd, h.expirationTime, h.duration) end
             icon:Show()
         end
     end

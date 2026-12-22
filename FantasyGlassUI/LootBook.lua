@@ -367,7 +367,9 @@ ns:NewModule("lootBook", function()
             targetSaid[name] = day
             ns:Print(format(ns:Tr("%s can drop from your wishlist: %s"), name, table.concat(wanted, ", ")))
         elseif event == "LOOT_OPENED" then
-            for slot = 1, (GetNumLootItems and GetNumLootItems() or 0) do
+            local okN, n = pcall(GetNumLootItems)
+            if not okN or Secret(n) or type(n) ~= "number" or n ~= n or n == math.huge or n < 0 then return end
+            for slot = 1, n do
                 local ok, link = pcall(GetLootSlotLink, slot)
                 if ok then Note(link) end
             end

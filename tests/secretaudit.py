@@ -68,8 +68,7 @@ def sub(old, new):
     assert h.count(old) == 1, (old[:60], h.count(old))
     h = h.replace(old, new)
 
-sub('''if not ns.featureGroups or not ns.configFrame then out[#out+1] = "the options did not come up after loading" end''', '''if not ns.featureGroups or not ns.configFrame then out[#out+1] = "the options did not come up after loading" end
-for name in pairs(folderFiles or {}) do LoadFolderFiles(name) end       -- (the audit: both folders' handlers are in from the start)''')
+# Use the harness cold-load fixtures; they load both optional folders before final replay.
 sub('''local function SV(n) if secretMode then return setmetatable({ __secret = true }, secretmt) end return n end''',
     '''local function SV(n) if secretMode then return setmetatable({ __secret = true, __type = type(n) }, secretmt) end return n end''')
 sub('''local speedTimed = true''', '''local speedTimed = false''')     # (13.5 C's speed tests: no timing or speed lines in an instrumented run)
@@ -177,6 +176,9 @@ do
     end
 end
 local lines = {}
+-- A comparison audit must not silently pass failed named assertions.
+for _, l in ipairs(uniq) do lines[#lines + 1] = "harness: " .. l end
+for _, l in ipairs(puniq) do lines[#lines + 1] = "harness warning: " .. l end
 table.sort(secretOrder)
 for _, where in ipairs(secretOrder) do lines[#lines + 1] = string.format("%5d  %s", secretHits[where], where) end
 -- (14.5) and the errors the encounter (the game's frames and chat hiding their answers) raised, each once
@@ -200,6 +202,9 @@ srcs['locales/Locales.lua'] = __import__('sys').path.insert(0, '../tools') or __
 lua = LuaRuntime(unpack_returned_tuples=True)
 run = lua.eval('function(code, ...) return load(code)(...) end')
 folder_files = lua.table_from({name: lua.table_from([pre + f for f in folder_toc[name]]) for pre, d, name in FOLDERS})
-report, n, nh, nm = run(h, lua.table_from(toc), lua.table_from(srcs), lua.table(), True, lua.table_from(['options/' + f for f in opt_toc]), None, folder_files)
+plan_codes = open(ROOT + "tests/plan_codes.txt", encoding="utf-8").read()
+report, n, nh, nm = run(h, lua.table_from(toc), lua.table_from(srcs), lua.table(), True, lua.table_from(['options/' + f for f in opt_toc]), plan_codes, folder_files)
 print(f"hidden-value audit: {nm} modules, {nh} scripts and hooks; {n} lines compared a hidden value")
 if report: print(report)
+# Audit reports may include encounter errors even when no comparisons were counted.
+sys.exit(1 if n or report else 0)

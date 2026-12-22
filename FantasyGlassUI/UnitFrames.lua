@@ -1596,14 +1596,9 @@ local function UpdateAuras(f, newUnit)
             local b = row.buttons[n] or AuraButton(row, n)
             b.index, b.filter = i, filter
             pcall(b.icon.SetTexture, b.icon, a.icon)
-            if b.cd then
-                -- prefer the call that takes the raw (possibly hidden) times
-                local shown = b.cd.SetCooldownFromExpirationTime and pcall(b.cd.SetCooldownFromExpirationTime, b.cd, a.expirationTime, a.duration)
-                if not shown then shown = pcall(function() b.cd:SetCooldown(a.expirationTime - a.duration, a.duration) end) end
-                if shown then b.cd:Show() else b.cd:Hide() end
-            end
+            if b.cd then ns.UpdateAuraCooldown(b.cd, a.expirationTime, a.duration) end
             local apps = a.applications
-            if not Secret(apps) and apps and apps > 1 then b.count:SetText(apps) else b.count:SetText("") end
+            if not Secret(apps) and type(apps) == "number" and apps > 1 then b.count:SetText(apps) else b.count:SetText("") end
             b.kind:SetText((debuff and ns.db.colorblind) and ns:DispelLetter(a.dispelName) or "")
             local mine = debuff and ns.db.auraFilter and f.unit ~= "player" and ns.Is(a.isFromPlayerOrPlayerPet, true)
             if mine then
@@ -2170,13 +2165,8 @@ ns:NewModule("unitFrames", function()
     if focusTarget then RegisterUnitWatch(focusTarget) end
 
     -- target-of-target (and the focus's target) get no events of their own: refresh them a few times a second
-    local tacc = 0
     local polled = { tot, focusTarget or false }
-    local poll = CreateFrame("Frame")
-    poll:SetScript("OnUpdate", ns:Guard("Unit frames", function(_, e)
-        tacc = tacc + e
-        if tacc < 0.25 then return end
-        tacc = 0
+    ns:Every(0.25, "Target-of-target refresh", function()
         local started = ns.VisualProfileBegin and ns.VisualProfileBegin()
         for _, f in ipairs(polled) do
             if f and f:IsShown() then
@@ -2186,7 +2176,7 @@ ns:NewModule("unitFrames", function()
             end
         end
         if started and ns.VisualProfileEnd then ns.VisualProfileEnd("Target-of-target refresh", started) end
-    end))
+    end)
 
     -- Combo points: a five-segment bar that takes the raw value
     local _, class = UnitClass("player")

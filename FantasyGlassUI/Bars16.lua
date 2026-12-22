@@ -72,7 +72,7 @@ function ns.BarIdleFactor16(info, over, combat)
     if combat then return 1 end
     if GetCursorInfo then
         local ok, what = pcall(GetCursorInfo)
-        if ok and what and not ns:IsSecret(what) then return 1 end           -- (dragging a spell or item to a bar)
+        if ok and not ns:IsSecret(what) and what then return 1 end           -- (dragging a spell or item to a bar)
     end
     if over == nil and type(info) == "table" then
         over = false
@@ -89,7 +89,7 @@ end
 
 -- What each page holds -------------------------------------------------------------------------
 local function ActionTexture(slot)
-    local get = (C_ActionBar and C_ActionBar.GetActionTexture) or _G.GetActionTexture
+    local get = C_ActionBar and C_ActionBar.GetActionTexture
     if type(get) ~= "function" then return nil end
     local ok, tex = pcall(get, slot)
     if not ok or ns:IsSecret(tex) then return nil end
@@ -99,8 +99,7 @@ end
 local function SpellName(id)
     local get = (C_Spell and C_Spell.GetSpellName) or nil
     local ok, name
-    if type(get) == "function" then ok, name = pcall(get, id)
-    elseif type(_G.GetSpellInfo) == "function" then ok, name = pcall(_G.GetSpellInfo, id) end
+    if type(get) == "function" then ok, name = pcall(get, id) end
     if ok and type(name) == "string" and not ns:IsSecret(name) and name ~= "" then return name end
     return nil
 end

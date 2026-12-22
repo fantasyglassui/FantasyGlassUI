@@ -151,12 +151,12 @@ function ns:SetPackEnabled16(id, on, api)
         ns:Print("This game client cannot switch add-ons from here. Use the AddOns button on the character screen.")
         return false
     end
-    local ok = pcall(fn, p.addon)
+    local ok, result = pcall(fn, p.addon)
     if not ok and type(UnitName) == "function" then                 -- (an older form wants the character too)
         local okN, who = pcall(UnitName, "player")
-        if okN and Plain(who) and type(who) == "string" then ok = pcall(fn, p.addon, who) end
+        if okN and Plain(who) and type(who) == "string" then ok, result = pcall(fn, p.addon, who) end
     end
-    if not ok then
+    if not ok or not Plain(result) or result == false then
         ns:Print("The game would not switch %s. Use the AddOns button on the character screen.", Tr(p.label))
         return false
     end
@@ -231,25 +231,30 @@ function ns.PackSearchHits16(q, limit, labels, statuses)
     if type(q) ~= "string" or ns:IsSecret(q) then return out end
     q = q:lower():gsub("^%s+", ""):gsub("%s+$", "")
     if #q < 2 then return out end
-    limit, labels, statuses = limit or 3, labels or ns.featureLabels or {}, statuses or ns.PackStatuses16()
+    limit, labels = limit or 3, labels or ns.featureLabels or {}
     local function Has(text) return type(text) == "string" and text:lower():find(q, 1, true) ~= nil end
     for _, p in ipairs(ns.PACKS16) do
-        local s = statuses[p.id] or {}
-        if not s.loaded and (s.installed == false or s.enabled == false) then
-            local where = s.installed == false and format(Tr("In the %s pack, which is not installed: click to see how to get it"), Tr(p.label))
-                or format(Tr("In the %s pack, which is switched off: click to switch it on"), Tr(p.label))
-            local found = false
-            for _, key in ipairs(p.keys) do
-                local name = labels[key]
-                if name and (Has(name) or Has(Tr(name))) and #out < limit then
-                    out[#out + 1] = { label = Tr(name), packID = p.id, packWhere = where }
-                    found = true
+        if #out >= limit then break end
+        -- Test the text first. Unrelated searches need no AddOns API reads at all.
+        local matches = {}
+        for _, key in ipairs(p.keys) do
+            local name = labels[key]
+            if name and (Has(name) or Has(Tr(name))) then matches[#matches + 1] = Tr(name) end
+        end
+        if #matches == 0 then
+            local hit = Has(p.label) or Has(Tr(p.label))
+            for _, word in ipairs(p.words) do if Has(word) or Has(Tr(word)) then hit = true end end
+            if hit then matches[1] = format(Tr("The %s pack"), Tr(p.label)) end
+        end
+        if #matches > 0 then
+            local s = statuses and (statuses[p.id] or {}) or ns.PackStatus16(p)
+            if not s.loaded and (s.installed == false or s.enabled == false) then
+                local where = s.installed == false and format(Tr("In the %s pack, which is not installed: click to see how to get it"), Tr(p.label))
+                    or format(Tr("In the %s pack, which is switched off: click to switch it on"), Tr(p.label))
+                for _, label in ipairs(matches) do
+                    if #out >= limit then break end
+                    out[#out + 1] = { label = label, packID = p.id, packWhere = where }
                 end
-            end
-            if not found and #out < limit then
-                local hit = Has(p.label) or Has(Tr(p.label))
-                for _, word in ipairs(p.words) do if Has(word) or Has(Tr(word)) then hit = true end end
-                if hit then out[#out + 1] = { label = format(Tr("The %s pack"), Tr(p.label)), packID = p.id, packWhere = where } end
             end
         end
     end

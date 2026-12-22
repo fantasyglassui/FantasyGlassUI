@@ -158,7 +158,7 @@ ns.HEALTH_NEEDS = {
         362,
     },
     ["auraBars"] = { label = "Buff & debuff bars",
-        202, 203, 350, 362, 482, 599, 755,
+        202, 203, 350, 362, 482, 576, 599, 755,
     },
     ["autoCombatLog"] = { label = "Combat log in raids",
         362, 608, 632,

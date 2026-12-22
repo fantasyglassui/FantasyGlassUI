@@ -46,7 +46,7 @@ local function BuildLook(page)
 
     -- Themes (12.3): a family control, a grid of tiles for the family, and a preview column. A tile
     -- shows the theme's real panel colour, with its rim colour for the top edge and two bars (and
-    -- three star dots for Celestial). Picking a tile previews it; "Use this theme" puts it on. The
+    -- three star dots for Celestial). Clicking a tile applies it; hover previews it. "Use this theme" applies a preview choice. The
     -- tile and the preview carry the theme's own colours, set straight on their textures: the
     -- window wears a look of its own, so a role would give them the look's colours instead. Only the
     -- chrome (names, the ring, the buttons) uses roles.
@@ -162,7 +162,7 @@ local function BuildLook(page)
             if not self.key then return end
             if button == "RightButton" and IsShiftKeyDown and IsShiftKeyDown() then picker.HideTheme(self.key)     -- (14.0, idea 194)
             elseif button == "RightButton" then picker.Favorite(self.key)
-            else Pick(self.key); Apply(self.key) end                -- (16.0.1) a click puts the theme on (it used to only preview it)
+            else picker.picked, picker.hover = self.key, nil; Apply(self.key) end                -- (16.0.1) a click puts the theme on (it used to only preview it)
         end
         b:SetScript("OnClick", function(self) self:suiClick() end)
         b:HookScript("OnMouseUp", function(self, button)             -- (14.0) a right-click stars the theme, or takes the star off
@@ -1078,6 +1078,8 @@ local function BuildLook(page)
         local inUse = key == (ns.db.theme or "SMOKE")
         local own = inUse and ns.CharTheme and ns:CharTheme()                -- (14.0, idea 45) kept for this character
         pvNow:SetText(inUse and ns:Tr(own and "In use now, this character's own" or "In use now") or "")
+        -- The button is needed for quiz/comparison preview choices, not the already-applied tile.
+        if use.SetEnabled then use:SetEnabled(picker.picked ~= (ns.db.theme or "SMOKE")) end
         local r, does = picker.ReasonRow(inUse)                              -- (14.0) why it is on
         if r then pvNow:SetText(r.line) end
         local why = picker.whyButton
@@ -1223,7 +1225,6 @@ local function BuildLook(page)
         local t = ns.themes[now]
         picker.picked = now
         if t then picker.family = GroupOf(t) end
-        if first and picker.family == "LEGACY" then picker.family = "GLASS" end
         picker.moreFamilies = not ns.SignaturePrimaryGroup(picker.family)
         if first and picker.LoadView then picker.LoadView() end      -- (14.5, idea 188: the view from last time)
         if ns.SignaturePrimaryGroup(picker.family) then picker.lastPrimaryFamily = picker.family end

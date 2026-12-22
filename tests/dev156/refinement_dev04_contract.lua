@@ -5,6 +5,7 @@ local raid=read('FantasyGlassUI/RaidFrames.lua')
 local unit=read('FantasyGlassUI/UnitFrames.lua')
 local restricted={}
 local ns={IsSecret=function(_,v)return v==restricted end,Yes=function(v)return v==true end}
+assert(load('local ns=...\n'..block(read('FantasyGlassUI/Skin.lua'),'local auraCooldownCache','-- Shared label geometry')))(ns)
 assert(load('local ns=...\n'..block(raid,'function ns.RaidGridBounds','-- The game\'s own raid frame settings')))(ns)
 local count=0
 for per=1,10 do for gap=0,12 do for _,horizontal in ipairs({false,true}) do

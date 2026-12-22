@@ -205,15 +205,30 @@ def test_recorders_in_main():
 
 def test_packaging():
     pkg = open(os.path.join(ROOT, ".pkgmeta"), encoding="utf-8").read()
-    for folder in FOLDER_KEYS.values():
-        assert re.search(r"^\s+FantasyGlassUI/%s: %s$" % (folder, folder), pkg, re.M), f".pkgmeta does not move {folder}"
+    # Since 15.6 each optional pack is a separate project. Assert the exact
+    # archive boundaries instead of the obsolete five-folder bundled layout.
+    core = ("FantasyGlassUI", "FantasyGlassUI_Options", "FantasyGlassUI_Locales")
+    packs = {key: "FantasyGlassUI_" + key.capitalize() for key in PACK_PROJECTS}
+    def section(meta, key):
+        m = re.search(r"(?m)^" + re.escape(key) + r":\n((?:[ \t]+[^\n]+\n)+)", meta)
+        assert m, f"missing section {key}"
+        return [v.strip() for v in m.group(1).splitlines()]
+    assert set(section(pkg, "move-folders")) == {f"FantasyGlassUI/{folder}: {folder}" for folder in core}
+    assert {"- " + folder for folder in packs.values()} <= set(section(pkg, "ignore"))
+    assert set(section(pkg, "optional-dependencies")) == {"- fantasy-glass-ui-" + key for key in packs}
+    for key, folder in packs.items():
+        meta = open(os.path.join(ROOT, ".pkgmeta-" + key), encoding="utf-8").read()
+        assert re.search(r"(?m)^package-as: " + folder + "$", meta)
+        assert section(meta, "move-folders") == [f"{folder}/{folder}: {folder}"]
+        assert {"- " + other for other in (*core, *packs.values()) if other != folder} <= set(section(meta, "ignore"))
+        assert section(meta, "required-dependencies") == ["- fantasy-glass-ui"]
     # (13.5 part two E: the version checks moved from release.yml into .github/release-version.sh, which release.yml calls)
     rel = open(os.path.join(ROOT, ".github", "workflows", "release.yml"), encoding="utf-8").read()
     assert "bash .github/release-version.sh" in rel, "release.yml does not call release-version.sh"
     script = open(os.path.join(ROOT, ".github", "release-version.sh"), encoding="utf-8").read()
     loop = re.search(r"^\s*for f in (.*?); do$", script, re.M)
     assert loop, "release-version.sh has no version loop"
-    for folder in FOLDER_KEYS.values():
+    for folder in (*core[1:], *packs.values()):
         assert f"{folder}/{folder}.toc" in loop.group(1).split(), f"release-version.sh's version loop does not check {folder}"
 
 

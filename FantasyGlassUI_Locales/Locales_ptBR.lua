@@ -9525,3 +9525,6 @@ ns.locales.ptBR["Clicking a theme in the Look tab now puts it on, and the letter
 ns.locales.ptBR["Own artwork for the 15 newer Signature designs, and class emblems cut for each family."] = "Arte própria para os 15 designs Signature mais novos e emblemas de classe lapidados para cada família."
 ns.locales.ptBR["A new login splash and AFK screen: smoother, with more on the card."] = "Uma nova tela de entrada e de ausência: mais suaves e com mais no cartão."
 ns.locales.ptBR["Eight newer designs have new colours, so no two look alike."] = "Oito designs mais novos têm cores novas, para que nenhum seja parecido com outro."
+
+ns.locales.ptBR["Refined aura timers, smoother idle performance, clearer theme selection and more readable meters."] = "Temporizadores de auras aprimorados, menos carga em repouso, seleção de temas mais clara e medidores mais legíveis."
+ns.locales.ptBR["No new themes or required optional packs."] = "Sem novos temas ou pacotes opcionais obrigatórios."

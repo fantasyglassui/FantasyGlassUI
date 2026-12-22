@@ -495,32 +495,25 @@ function ns:ShowDeathPatterns16(text)
 end
 local function SpellName(id)
     if C_Spell and C_Spell.GetSpellName then local ok, n = pcall(C_Spell.GetSpellName, id); if ok and Str(n) then return n end end
-    local old = _G.GetSpellInfo
-    if type(old) == "function" then local ok, n = pcall(old, id); if ok and Str(n) then return n end end
 end
 local function SpellKnown(id)
-    for _, fn in ipairs({ _G.IsPlayerSpell, _G.IsSpellKnown }) do
+    for _, fn in pairs({ C_SpellBook and C_SpellBook.IsSpellKnown, C_SpellBook and C_SpellBook.IsSpellInSpellBook }) do
         if type(fn) == "function" then
             local ok, v = pcall(fn, id)
-            if ok and not Secret(v) and v then return true end
+            if ok and not Secret(v) and v == true then return true end
         end
     end
     return false
 end
 local function CooldownReady(start, duration)
     start, duration = Num(start), Num(duration)
-    if not start then return false end
-    return start == 0 or (duration ~= nil and duration <= 1.5)
+    if not start or start < 0 or not duration or duration < 0 then return false end
+    return start == 0 or duration <= 1.5
 end
 local function SpellReady(id)
     if C_Spell and C_Spell.GetSpellCooldown then
         local ok, cd = pcall(C_Spell.GetSpellCooldown, id)
-        if ok and type(cd) == "table" then return CooldownReady(cd.startTime, cd.duration) end
-    end
-    local old = _G.GetSpellCooldown
-    if type(old) == "function" then
-        local ok, start, duration = pcall(old, id)
-        if ok then return CooldownReady(start, duration) end
+        if ok and not Secret(cd) and type(cd) == "table" then return CooldownReady(cd.startTime, cd.duration) end
     end
     return false
 end
@@ -528,7 +521,7 @@ local function ItemCount(id)
     if C_Item and C_Item.GetItemCount then local ok, n = pcall(C_Item.GetItemCount, id); if ok then return Num(n) end end
 end
 local function ItemReady(id)
-    local fn = (C_Container and C_Container.GetItemCooldown) or _G.GetItemCooldown
+    local fn = (C_Container and C_Container.GetItemCooldown) or (C_Item and C_Item.GetItemCooldown)
     if type(fn) ~= "function" then return false end
     local ok, start, duration = pcall(fn, id)
     return ok and CooldownReady(start, duration) or false

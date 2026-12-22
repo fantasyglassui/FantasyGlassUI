@@ -597,14 +597,7 @@ ns:NewModule("nameplates", function()
                 n = n + 1
                 local b = x.auras[n] or AuraIcon(x, n)
                 pcall(b.icon.SetTexture, b.icon, a.icon)
-                if b.cd then
-                    local shown = false
-                    if b.cd.SetCooldownFromExpirationTime then
-                        shown = pcall(b.cd.SetCooldownFromExpirationTime, b.cd, a.expirationTime, a.duration)
-                    end
-                    if not shown then shown = pcall(function() b.cd:SetCooldown(a.expirationTime - a.duration, a.duration) end) end
-                    if shown then b.cd:Show() else b.cd:Hide() end
-                end
+                if b.cd then ns.UpdateAuraCooldown(b.cd, a.expirationTime, a.duration) end
                 local apps = a.applications
                 if b.count then b.count:SetText((not Secret(apps) and type(apps) == "number" and apps > 1) and apps or "") end
                 if ns.StarcutAuraLook then ns.StarcutAuraLook(b, a, true, pd.auraMine == false and ns.AuraIsMine(a), true) end
