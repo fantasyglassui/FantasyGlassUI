@@ -9521,3 +9521,4 @@ ns.locales.frFR["Clicking a theme in the Look tab now puts it on, and the letter
 ns.locales.frFR["Own artwork for the 15 newer Signature designs, and class emblems cut for each family."] = "Des illustrations propres aux 15 nouveaux designs Signature, et des emblèmes de classe taillés pour chaque famille."
 ns.locales.frFR["A new login splash and AFK screen: smoother, with more on the card."] = "Un nouvel écran de connexion et un nouvel écran d'absence : plus fluides, avec plus d'infos sur la carte."
 ns.locales.frFR["Eight newer designs have new colours, so no two look alike."] = "Huit designs récents ont de nouvelles couleurs, pour qu'aucun ne se ressemble."
+ns.locales.frFR["Reading aloud is off: it had been switched on with every other feature. Turn any of it back on under Accessibility, Hearing."] = "La lecture à voix haute est désactivée : elle avait été activée avec toutes les autres fonctions. Réactivez ce que vous voulez dans Accessibilité, Audition."

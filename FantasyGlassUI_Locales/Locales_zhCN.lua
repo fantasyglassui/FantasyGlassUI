@@ -9518,3 +9518,4 @@ ns.locales.zhCN["Clicking a theme in the Look tab now puts it on, and the letter
 ns.locales.zhCN["Own artwork for the 15 newer Signature designs, and class emblems cut for each family."] = "15 款较新的 Signature 设计拥有专属美术，职业徽记也按各系列重新雕琢。"
 ns.locales.zhCN["A new login splash and AFK screen: smoother, with more on the card."] = "全新的登录画面与离开画面：更流畅，卡片上信息更多。"
 ns.locales.zhCN["Eight newer designs have new colours, so no two look alike."] = "八款较新的设计换了新颜色，任何两款都不再相似。"
+ns.locales.zhCN["Reading aloud is off: it had been switched on with every other feature. Turn any of it back on under Accessibility, Hearing."] = "朗读已关闭：它曾随其他所有功能一起被打开。可在“辅助功能 - 听觉”中重新打开任意一项。"

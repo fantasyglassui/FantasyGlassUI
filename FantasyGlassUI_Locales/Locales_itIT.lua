@@ -9523,3 +9523,4 @@ ns.locales.itIT["Clicking a theme in the Look tab now puts it on, and the letter
 ns.locales.itIT["Own artwork for the 15 newer Signature designs, and class emblems cut for each family."] = "Grafica propria per i 15 design Signature più recenti ed emblemi di classe tagliati per ogni famiglia."
 ns.locales.itIT["A new login splash and AFK screen: smoother, with more on the card."] = "Nuove schermate di accesso e di assenza: più fluide e con più informazioni sulla scheda."
 ns.locales.itIT["Eight newer designs have new colours, so no two look alike."] = "Otto design più recenti hanno nuovi colori, così nessuno somiglia a un altro."
+ns.locales.itIT["Reading aloud is off: it had been switched on with every other feature. Turn any of it back on under Accessibility, Hearing."] = "La lettura ad alta voce è disattivata: era stata attivata insieme a tutte le altre funzioni. Riattiva ciò che vuoi in Accessibilità, Udito."

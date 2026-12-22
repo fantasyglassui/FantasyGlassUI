@@ -9525,3 +9525,4 @@ ns.locales.ptBR["Clicking a theme in the Look tab now puts it on, and the letter
 ns.locales.ptBR["Own artwork for the 15 newer Signature designs, and class emblems cut for each family."] = "Arte própria para os 15 designs Signature mais novos e emblemas de classe lapidados para cada família."
 ns.locales.ptBR["A new login splash and AFK screen: smoother, with more on the card."] = "Uma nova tela de entrada e de ausência: mais suaves e com mais no cartão."
 ns.locales.ptBR["Eight newer designs have new colours, so no two look alike."] = "Oito designs mais novos têm cores novas, para que nenhum seja parecido com outro."
+ns.locales.ptBR["Reading aloud is off: it had been switched on with every other feature. Turn any of it back on under Accessibility, Hearing."] = "A leitura em voz alta está desligada: tinha sido ligada junto com todas as outras funções. Ligue o que quiser de volta em Acessibilidade, Audição."

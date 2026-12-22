@@ -9518,3 +9518,4 @@ ns.locales.koKR["Clicking a theme in the Look tab now puts it on, and the letter
 ns.locales.koKR["Own artwork for the 15 newer Signature designs, and class emblems cut for each family."] = "새로운 시그니처 디자인 15종의 전용 그림과 계열별로 다듬은 직업 문장."
 ns.locales.koKR["A new login splash and AFK screen: smoother, with more on the card."] = "새로운 접속 화면과 자리 비움 화면: 더 부드럽고 카드에 더 많은 정보."
 ns.locales.koKR["Eight newer designs have new colours, so no two look alike."] = "더 새로운 디자인 8종의 색을 바꿔 서로 비슷한 디자인이 없습니다."
+ns.locales.koKR["Reading aloud is off: it had been switched on with every other feature. Turn any of it back on under Accessibility, Hearing."] = "소리 내어 읽기가 꺼졌습니다. 다른 모든 기능과 함께 켜져 있었습니다. 접근성의 청각에서 원하는 것을 다시 켤 수 있습니다."

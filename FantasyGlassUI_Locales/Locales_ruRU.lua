@@ -9538,3 +9538,4 @@ ns.locales.ruRU["Clicking a theme in the Look tab now puts it on, and the letter
 ns.locales.ruRU["Own artwork for the 15 newer Signature designs, and class emblems cut for each family."] = "Собственная графика для 15 новых дизайнов Signature и эмблемы классов в огранке каждого семейства."
 ns.locales.ruRU["A new login splash and AFK screen: smoother, with more on the card."] = "Новые экран входа и экран отсутствия: плавнее и с большим количеством сведений на карточке."
 ns.locales.ruRU["Eight newer designs have new colours, so no two look alike."] = "Восемь новых дизайнов получили новые цвета, чтобы никакие два не были похожи."
+ns.locales.ruRU["Reading aloud is off: it had been switched on with every other feature. Turn any of it back on under Accessibility, Hearing."] = "Чтение вслух выключено: оно было включено вместе со всеми остальными функциями. Включить что-либо снова можно в разделе «Доступность», «Слух»."
