@@ -173,15 +173,34 @@ end
 ------------------------------------------------------------------------------------------
 -- (119) A bubble's line read aloud (ChatBubbles.lua calls this for each new line), with the add-on's own voice
 -- (Alerts.lua ns:Speak) and only while spoken alerts or reading aloud are on. The words alone in Streamer mode.
--- Your own lines are not read, and a line comes at most every 1.5 seconds.
+-- Your own lines are not read. (16.0.2) Only lines that are for you: your group, your target or focus, a
+-- whisper, or a boss in a dungeon or raid; never a stranger or a town's chatter, and at most one every 4 seconds.
 ------------------------------------------------------------------------------------------
 local spokeAt
+local function UnitNamed(unit)
+    if type(UnitName) ~= "function" then return nil end
+    local ok, n = pcall(UnitName, unit)
+    return ok and Plain(n) and n or nil
+end
+function ns.BubbleSpeakFor(name, kind)                       -- (16.0.2) is this line for you?
+    if not Plain(kind) then return false end
+    if kind:find("WHISPER", 1, true) then return true end
+    if kind == "MONSTER_YELL" or kind == "RAID_BOSS_EMOTE" then
+        local ok, inside, where = pcall(IsInInstance or function() return false end)
+        return ok and ns.Yes(inside) and (where == "party" or where == "raid") or false
+    end
+    if not Plain(name) then return false end
+    if name == UnitNamed("target") or name == UnitNamed("focus") then return true end
+    if kind:find("^MONSTER") then return false end           -- (an NPC you have not targeted: town chatter)
+    return ns.SpeechRosterContains and ns.SpeechRosterContains(name) or false
+end
 function ns.BubbleSpeakText(name, text, kind, me)
     local db = DB()
     if db.bubbleSpeak ~= true or not (db.speakAlerts or db.readDialog) or ns.quietOn then return nil end
     if not Plain(text) or not Plain(kind) then return nil end
     if kind:find("WHISPER", 1, true) and (not ns.Streaming or ns.Streaming()) then return nil end
     if Plain(name) and Plain(me) and name == me then return nil end
+    if not ns.BubbleSpeakFor(name, kind) then return nil end
     local words = ns.BubblePlainText and ns.BubblePlainText(text) or text
     words = words:gsub("%(%(.-%)%)", ""):gsub("%s+", " ")
     if words:find("^%s*$") then return nil end
@@ -192,7 +211,7 @@ function ns.BubbleSpeakLine(name, text, kind)
     local said = ns.BubbleSpeakText(name, text, kind, NameOf("player"))
     if not said or not ns.Speak then return false end
     local now = Now()
-    if spokeAt and now >= spokeAt and now - spokeAt < 1.5 then return false end
+    if spokeAt and now >= spokeAt and now - spokeAt < 4 then return false end
     if ns:Speak(said, kind:find("WHISPER", 1, true) and "whisper" or nil) then spokeAt = now; return true end
     return false
 end

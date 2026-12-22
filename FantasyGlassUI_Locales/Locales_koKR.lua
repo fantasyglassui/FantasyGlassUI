@@ -9521,3 +9521,13 @@ ns.locales.koKR["Eight newer designs have new colours, so no two look alike."] =
 
 ns.locales.koKR["Refined aura timers, smoother idle performance, clearer theme selection and more readable meters."] = "오라 타이머 개선, 유휴 상태 부하 감소, 더 명확한 테마 선택 및 읽기 쉬운 미터."
 ns.locales.koKR["No new themes or required optional packs."] = "새 테마나 필수 선택형 팩은 없습니다."
+ns.locales.koKR["Reading aloud is off: it had been switched on with every other feature. Turn any of it back on under Accessibility, Hearing."] = "소리 내어 읽기가 꺼졌습니다. 다른 모든 기능과 함께 켜져 있었습니다. 접근성의 청각에서 원하는 것을 다시 켤 수 있습니다."
+ns.locales.koKR["Type /fgui bubbles to hide or show them, /fgui bubbles subtle, normal or loud for a preset, or /fgui bubbles why to see what the skin sees."] = "/fgui bubbles로 숨기거나 보이고, /fgui bubbles subtle, normal, loud로 미리 설정을 고르고, /fgui bubbles why로 꾸미기가 무엇을 보는지 확인하세요."
+ns.locales.koKR["Chat bubbles: the skin is %s; this game %s chat bubbles to add-ons; the game's bubbles are %s."] = "대화 풍선: 꾸미기 %s; 이 게임은 애드온에 대화 풍선을 %s; 게임의 대화 풍선 %s."
+ns.locales.koKR["gives"] = "줍니다"
+ns.locales.koKR["does not give"] = "주지 않습니다"
+ns.locales.koKR["Since login: %d looks, %d bubbles on screen (%d of them locked by the game), %d restyled, %d errors."] = "접속 이후: 확인 %d회, 화면의 풍선 %d개(게임이 잠근 것 %d개), 꾸민 것 %d개, 오류 %d개."
+ns.locales.koKR["Last error: %s"] = "마지막 오류: %s"
+ns.locales.koKR["This game client keeps its chat bubbles to itself, so they keep the game's look."] = "이 게임 클라이언트는 대화 풍선을 내주지 않아 게임 모양 그대로입니다."
+ns.locales.koKR["The game locks its bubbles here, so add-ons cannot restyle them. Dungeons, raids and some places do this."] = "이곳에서는 게임이 대화 풍선을 잠가 애드온이 꾸밀 수 없습니다. 던전, 공격대와 일부 장소가 그렇습니다."
+ns.locales.koKR["Nothing has been said near you yet: type /say hello and ask again."] = "아직 근처에서 아무 말도 없었습니다. /say 안녕을 입력하고 다시 물어보세요."

@@ -9526,3 +9526,13 @@ ns.locales.itIT["Eight newer designs have new colours, so no two look alike."] =
 
 ns.locales.itIT["Refined aura timers, smoother idle performance, clearer theme selection and more readable meters."] = "Timer delle aure migliorati, meno carico a riposo, scelta dei temi più chiara e indicatori più leggibili."
 ns.locales.itIT["No new themes or required optional packs."] = "Nessun nuovo tema o pacchetto opzionale obbligatorio."
+ns.locales.itIT["Reading aloud is off: it had been switched on with every other feature. Turn any of it back on under Accessibility, Hearing."] = "La lettura ad alta voce è disattivata: era stata attivata insieme a tutte le altre funzioni. Riattiva ciò che vuoi in Accessibilità, Udito."
+ns.locales.itIT["Type /fgui bubbles to hide or show them, /fgui bubbles subtle, normal or loud for a preset, or /fgui bubbles why to see what the skin sees."] = "Digita /fgui bubbles per nasconderle o mostrarle, /fgui bubbles subtle, normal o loud per una preimpostazione, o /fgui bubbles why per vedere cosa vede lo stile."
+ns.locales.itIT["Chat bubbles: the skin is %s; this game %s chat bubbles to add-ons; the game's bubbles are %s."] = "Fumetti: lo stile è %s; questo gioco %s i fumetti agli add-on; i fumetti del gioco sono %s."
+ns.locales.itIT["gives"] = "dà"
+ns.locales.itIT["does not give"] = "non dà"
+ns.locales.itIT["Since login: %d looks, %d bubbles on screen (%d of them locked by the game), %d restyled, %d errors."] = "Dall'accesso: %d controlli, %d fumetti sullo schermo (%d bloccati dal gioco), %d restilizzati, %d errori."
+ns.locales.itIT["Last error: %s"] = "Ultimo errore: %s"
+ns.locales.itIT["This game client keeps its chat bubbles to itself, so they keep the game's look."] = "Questo client tiene per sé i suoi fumetti, quindi mantengono l'aspetto del gioco."
+ns.locales.itIT["The game locks its bubbles here, so add-ons cannot restyle them. Dungeons, raids and some places do this."] = "Qui il gioco blocca i suoi fumetti, quindi gli add-on non possono restilizzarli. Spedizioni, incursioni e alcuni luoghi lo fanno."
+ns.locales.itIT["Nothing has been said near you yet: type /say hello and ask again."] = "Nessuno ha ancora parlato vicino a te: digita /say ciao e chiedi di nuovo."

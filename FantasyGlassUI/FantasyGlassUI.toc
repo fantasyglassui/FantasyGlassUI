@@ -109,6 +109,7 @@ RaidTools.lua
 Toasts.lua
 SpeechNotes.lua
 BubbleNotesExtra.lua
+SpeechCalm1602.lua
 Captions.lua
 Access.lua
 AccessMore145.lua

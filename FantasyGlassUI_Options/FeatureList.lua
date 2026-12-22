@@ -1026,6 +1026,8 @@ local NO_PRESET = { tipTitle = true, tipRealm = true, tipGuild = true, tipGuildR
                     glassWorldTint = true, headingCaps = true, themeRaidLock = true,     -- (14.0)
                     plateCastImportant = true,     -- (14.5: a choice to show less, never a preset's)
                     starcutContrast = true, dyslexiaSpacing = true, combatCues = true, bossNoteSpeak = true,     -- (15.0: accessibility, your own choice)
+                    speakAlerts = true, readDialog = true, readHover = true, bubbleSpeak = true, speakDirections = true,   -- (16.0.2) speech: never a preset's,
+                    keyNavSay = true, screenReader = true,                                                                 -- it talks over everything
                     guideVoice = true, guideCues = true,     -- (15.5: accessibility, your own choice)
                     bubbleTyping = true, minimapSky = true, minimapGemsRow = true, trackerZones = true, trackerCompact = true, snapWindows = true, posPerScreen = true,     -- (14.5)
                     shareRoute = true,     -- (15.0: it sends to your party, the owner's choice only)

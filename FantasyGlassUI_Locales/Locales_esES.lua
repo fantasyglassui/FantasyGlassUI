@@ -9531,3 +9531,13 @@ ns.locales.esES["Eight newer designs have new colours, so no two look alike."] =
 
 ns.locales.esES["Refined aura timers, smoother idle performance, clearer theme selection and more readable meters."] = "Temporizadores de auras mejorados, menos carga en reposo, selección de temas más clara y medidores más legibles."
 ns.locales.esES["No new themes or required optional packs."] = "Sin temas nuevos ni paquetes opcionales obligatorios."
+ns.locales.esES["Reading aloud is off: it had been switched on with every other feature. Turn any of it back on under Accessibility, Hearing."] = "La lectura en voz alta está desactivada: se había activado junto con todas las demás funciones. Vuelve a activar lo que quieras en Accesibilidad, Audición."
+ns.locales.esES["Type /fgui bubbles to hide or show them, /fgui bubbles subtle, normal or loud for a preset, or /fgui bubbles why to see what the skin sees."] = "Escribe /fgui bubbles para ocultarlas o mostrarlas, /fgui bubbles subtle, normal o loud para un ajuste, o /fgui bubbles why para ver lo que ve el diseño."
+ns.locales.esES["Chat bubbles: the skin is %s; this game %s chat bubbles to add-ons; the game's bubbles are %s."] = "Bocadillos: el diseño está %s; este juego %s los bocadillos a los accesorios; los bocadillos del juego están %s."
+ns.locales.esES["gives"] = "da"
+ns.locales.esES["does not give"] = "no da"
+ns.locales.esES["Since login: %d looks, %d bubbles on screen (%d of them locked by the game), %d restyled, %d errors."] = "Desde el inicio: %d revisiones, %d bocadillos en pantalla (%d bloqueados por el juego), %d con estilo, %d errores."
+ns.locales.esES["Last error: %s"] = "Último error: %s"
+ns.locales.esES["This game client keeps its chat bubbles to itself, so they keep the game's look."] = "Este cliente se guarda sus bocadillos, así que mantienen el aspecto del juego."
+ns.locales.esES["The game locks its bubbles here, so add-ons cannot restyle them. Dungeons, raids and some places do this."] = "Aquí el juego bloquea sus bocadillos, así que los accesorios no pueden cambiarles el estilo. Las mazmorras, las bandas y algunos lugares lo hacen."
+ns.locales.esES["Nothing has been said near you yet: type /say hello and ask again."] = "Aún no se ha dicho nada cerca de ti: escribe /say hola y vuelve a preguntar."

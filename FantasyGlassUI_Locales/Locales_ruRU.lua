@@ -9541,3 +9541,13 @@ ns.locales.ruRU["Eight newer designs have new colours, so no two look alike."] =
 
 ns.locales.ruRU["Refined aura timers, smoother idle performance, clearer theme selection and more readable meters."] = "Улучшены таймеры аур, снижена нагрузка в простое, упрощён выбор тем и повышена читаемость индикаторов."
 ns.locales.ruRU["No new themes or required optional packs."] = "Новых тем и обязательных дополнительных пакетов нет."
+ns.locales.ruRU["Reading aloud is off: it had been switched on with every other feature. Turn any of it back on under Accessibility, Hearing."] = "Чтение вслух выключено: оно было включено вместе со всеми остальными функциями. Включить что-либо снова можно в разделе «Доступность», «Слух»."
+ns.locales.ruRU["Type /fgui bubbles to hide or show them, /fgui bubbles subtle, normal or loud for a preset, or /fgui bubbles why to see what the skin sees."] = "Введите /fgui bubbles, чтобы скрыть или показать их, /fgui bubbles subtle, normal или loud для набора, или /fgui bubbles why, чтобы увидеть, что видит оформление."
+ns.locales.ruRU["Chat bubbles: the skin is %s; this game %s chat bubbles to add-ons; the game's bubbles are %s."] = "Облачка чата: оформление %s; эта игра %s облачка аддонам; облачка игры %s."
+ns.locales.ruRU["gives"] = "даёт"
+ns.locales.ruRU["does not give"] = "не даёт"
+ns.locales.ruRU["Since login: %d looks, %d bubbles on screen (%d of them locked by the game), %d restyled, %d errors."] = "С момента входа: %d проверок, %d облачков на экране (%d заблокированы игрой), %d оформлено, %d ошибок."
+ns.locales.ruRU["Last error: %s"] = "Последняя ошибка: %s"
+ns.locales.ruRU["This game client keeps its chat bubbles to itself, so they keep the game's look."] = "Этот клиент игры не даёт свои облачка, поэтому они сохраняют вид игры."
+ns.locales.ruRU["The game locks its bubbles here, so add-ons cannot restyle them. Dungeons, raids and some places do this."] = "Здесь игра блокирует свои облачка, поэтому аддоны не могут их оформить. Так бывает в подземельях, рейдах и некоторых местах."
+ns.locales.ruRU["Nothing has been said near you yet: type /say hello and ask again."] = "Рядом с вами ещё ничего не сказали: введите /say привет и спросите снова."

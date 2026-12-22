@@ -9564,3 +9564,13 @@ ns.locales.deDE["Eight newer designs have new colours, so no two look alike."] =
 
 ns.locales.deDE["Refined aura timers, smoother idle performance, clearer theme selection and more readable meters."] = "Verbesserte Aura-Timer, weniger Last im Leerlauf, klarere Themenwahl und besser lesbare Anzeigen."
 ns.locales.deDE["No new themes or required optional packs."] = "Keine neuen Themen oder erforderlichen optionalen Pakete."
+ns.locales.deDE["Reading aloud is off: it had been switched on with every other feature. Turn any of it back on under Accessibility, Hearing."] = "Vorlesen ist aus: Es war zusammen mit allen anderen Funktionen eingeschaltet worden. Unter Barrierefreiheit, Hören kannst du alles davon wieder einschalten."
+ns.locales.deDE["Type /fgui bubbles to hide or show them, /fgui bubbles subtle, normal or loud for a preset, or /fgui bubbles why to see what the skin sees."] = "Tippe /fgui bubbles zum Aus- oder Einblenden, /fgui bubbles subtle, normal oder loud für eine Vorgabe, oder /fgui bubbles why, um zu sehen, was der Skin sieht."
+ns.locales.deDE["Chat bubbles: the skin is %s; this game %s chat bubbles to add-ons; the game's bubbles are %s."] = "Sprechblasen: Der Skin ist %s; dieses Spiel %s Add-ons die Sprechblasen; die Sprechblasen des Spiels sind %s."
+ns.locales.deDE["gives"] = "gibt"
+ns.locales.deDE["does not give"] = "gibt nicht"
+ns.locales.deDE["Since login: %d looks, %d bubbles on screen (%d of them locked by the game), %d restyled, %d errors."] = "Seit dem Login: %d Blicke, %d Blasen auf dem Bildschirm (%d davon vom Spiel gesperrt), %d umgestaltet, %d Fehler."
+ns.locales.deDE["Last error: %s"] = "Letzter Fehler: %s"
+ns.locales.deDE["This game client keeps its chat bubbles to itself, so they keep the game's look."] = "Dieser Spielclient behält seine Sprechblasen für sich, daher behalten sie das Aussehen des Spiels."
+ns.locales.deDE["The game locks its bubbles here, so add-ons cannot restyle them. Dungeons, raids and some places do this."] = "Das Spiel sperrt hier seine Sprechblasen, daher können Add-ons sie nicht umgestalten. Dungeons, Schlachtzüge und manche Orte tun das."
+ns.locales.deDE["Nothing has been said near you yet: type /say hello and ask again."] = "In deiner Nähe wurde noch nichts gesagt: Tippe /say hallo und frag noch einmal."

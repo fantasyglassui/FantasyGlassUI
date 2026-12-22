@@ -9521,3 +9521,13 @@ ns.locales.zhCN["Eight newer designs have new colours, so no two look alike."] =
 
 ns.locales.zhCN["Refined aura timers, smoother idle performance, clearer theme selection and more readable meters."] = "优化光环计时器，降低空闲负载，简化主题选择，并提高统计面板的可读性。"
 ns.locales.zhCN["No new themes or required optional packs."] = "没有新增主题，也不要求安装可选扩展包。"
+ns.locales.zhCN["Reading aloud is off: it had been switched on with every other feature. Turn any of it back on under Accessibility, Hearing."] = "朗读已关闭：它曾随其他所有功能一起被打开。可在“辅助功能 - 听觉”中重新打开任意一项。"
+ns.locales.zhCN["Type /fgui bubbles to hide or show them, /fgui bubbles subtle, normal or loud for a preset, or /fgui bubbles why to see what the skin sees."] = "输入 /fgui bubbles 隐藏或显示，/fgui bubbles subtle、normal 或 loud 选择预设，或 /fgui bubbles why 查看美化看到了什么。"
+ns.locales.zhCN["Chat bubbles: the skin is %s; this game %s chat bubbles to add-ons; the game's bubbles are %s."] = "聊天气泡：美化为%s；此游戏%s插件访问聊天气泡；游戏自带气泡为%s。"
+ns.locales.zhCN["gives"] = "允许"
+ns.locales.zhCN["does not give"] = "不允许"
+ns.locales.zhCN["Since login: %d looks, %d bubbles on screen (%d of them locked by the game), %d restyled, %d errors."] = "登录以来：检查 %d 次，屏幕上 %d 个气泡（其中 %d 个被游戏锁定），美化 %d 个，错误 %d 个。"
+ns.locales.zhCN["Last error: %s"] = "最近的错误：%s"
+ns.locales.zhCN["This game client keeps its chat bubbles to itself, so they keep the game's look."] = "此游戏客户端不开放聊天气泡，所以它们保持游戏原样。"
+ns.locales.zhCN["The game locks its bubbles here, so add-ons cannot restyle them. Dungeons, raids and some places do this."] = "游戏在此处锁定了气泡，插件无法美化。地下城、团队副本和某些地点会这样。"
+ns.locales.zhCN["Nothing has been said near you yet: type /say hello and ask again."] = "附近还没有人说话：输入 /say 你好 后再问一次。"

@@ -9528,3 +9528,13 @@ ns.locales.ptBR["Eight newer designs have new colours, so no two look alike."] =
 
 ns.locales.ptBR["Refined aura timers, smoother idle performance, clearer theme selection and more readable meters."] = "Temporizadores de auras aprimorados, menos carga em repouso, seleção de temas mais clara e medidores mais legíveis."
 ns.locales.ptBR["No new themes or required optional packs."] = "Sem novos temas ou pacotes opcionais obrigatórios."
+ns.locales.ptBR["Reading aloud is off: it had been switched on with every other feature. Turn any of it back on under Accessibility, Hearing."] = "A leitura em voz alta está desligada: tinha sido ligada junto com todas as outras funções. Ligue o que quiser de volta em Acessibilidade, Audição."
+ns.locales.ptBR["Type /fgui bubbles to hide or show them, /fgui bubbles subtle, normal or loud for a preset, or /fgui bubbles why to see what the skin sees."] = "Digite /fgui bubbles para ocultá-los ou mostrá-los, /fgui bubbles subtle, normal ou loud para uma predefinição, ou /fgui bubbles why para ver o que o visual vê."
+ns.locales.ptBR["Chat bubbles: the skin is %s; this game %s chat bubbles to add-ons; the game's bubbles are %s."] = "Balões de fala: o visual está %s; este jogo %s os balões aos addons; os balões do jogo estão %s."
+ns.locales.ptBR["gives"] = "dá"
+ns.locales.ptBR["does not give"] = "não dá"
+ns.locales.ptBR["Since login: %d looks, %d bubbles on screen (%d of them locked by the game), %d restyled, %d errors."] = "Desde o login: %d olhadas, %d balões na tela (%d bloqueados pelo jogo), %d com estilo, %d erros."
+ns.locales.ptBR["Last error: %s"] = "Último erro: %s"
+ns.locales.ptBR["This game client keeps its chat bubbles to itself, so they keep the game's look."] = "Este cliente guarda seus balões para si, então eles mantêm a aparência do jogo."
+ns.locales.ptBR["The game locks its bubbles here, so add-ons cannot restyle them. Dungeons, raids and some places do this."] = "O jogo bloqueia seus balões aqui, então os addons não podem mudar o estilo. Masmorras, raides e alguns lugares fazem isso."
+ns.locales.ptBR["Nothing has been said near you yet: type /say hello and ask again."] = "Nada foi dito perto de você ainda: digite /say olá e pergunte de novo."

@@ -12935,6 +12935,31 @@ try("14.0: chimes for a party line, a raid warning and your name: through the so
     ns.db.bubbleChimes, ns.db.soundPack, ns.quietOn, ns.db.bubbleCombatQuiet, ns.db.bubbleHideCombat = keepC, keepS, keepQ, keepCQ, keepHC
     if not ok then error(err) end
 end)
+try("16.0.2: /fgui bubbles why says what the bubble skin has seen", function()
+    if type(ns.BubblesWhy) ~= "function" or type(ns.bubbleStats) ~= "table" then error("no ns:BubblesWhy") end
+    local said = {}
+    local keepPrint = ns.Print
+    ns.Print = function(_, fmt, ...) said[#said + 1] = select("#", ...) > 0 and string.format(fmt, ...) or fmt end
+    local ok, err = pcall(ns.BubblesWhy, ns)
+    ns.Print = keepPrint
+    if not ok then error(err) end
+    if #said < 2 or not said[1]:find("Chat bubbles", 1, true) then error("two lines at least, the first about the skin: " .. tostring(said[1])) end
+    local okC = pcall(ns.BubblesCommand, ns, "why")
+    if not okC then error("/fgui bubbles why") end
+end)
+try("16.0.2: turning every feature on leaves speech alone, and a profile it had made talk is set quiet once", function()
+    for _, k in ipairs(ns.SPEECH_PRESET_KEYS) do
+        if ns:PresetValue("EVERYTHING", k) ~= nil then error(k .. ": the all-on setup must leave speech as it is") end
+    end
+    local all = { speechCalm1602 = nil }
+    for _, k in ipairs(ns.SPEECH_PRESET_KEYS) do all[k] = true end
+    if ns:SpeechCalmOnce(all) ~= #ns.SPEECH_PRESET_KEYS then error("every speech switch on together: set quiet") end
+    for _, k in ipairs(ns.SPEECH_PRESET_KEYS) do if all[k] ~= false then error(k .. " still on") end end
+    all.speakAlerts = true
+    if ns:SpeechCalmOnce(all) ~= 0 or all.speakAlerts ~= true then error("only once: turned back on, it stays") end
+    local chosen = { speakAlerts = true, readDialog = true }
+    if ns:SpeechCalmOnce(chosen) ~= 0 or chosen.speakAlerts ~= true then error("speech chosen by hand is kept") end
+end)
 try("14.0: bubble lines are read aloud only with that switch and spoken alerts on; names stay out in Streamer mode", function()
     local keep = { ns.db.bubbleSpeak, ns.db.speakAlerts, ns.db.readDialog, ns.db.streamerMode }
     local keepQ = ns.quietOn
@@ -12943,6 +12968,13 @@ try("14.0: bubble lines are read aloud only with that switch and spoken alerts o
         ns.db.bubbleSpeak, ns.db.speakAlerts, ns.db.readDialog, ns.db.streamerMode = true, false, false, false
         if ns.BubbleSpeakText("Lyra", "Hello there", "SAY", "Me") then error("spoken alerts and reading aloud are off") end
         ns.db.speakAlerts = true
+        local keepRoster = ns.SpeechRosterContains
+        ns.SpeechRosterContains = function() return false end
+        if ns.BubbleSpeakText("Lyra", "Hello there", "SAY", "Me") then error("(16.0.2) a stranger's line is not read") end
+        if ns.BubbleSpeakText("Guard", "Move along", "MONSTER_SAY", "Me") then error("(16.0.2) town chatter from an NPC you have not targeted is not read") end
+        if not ns.BubbleSpeakText("Lyra", "psst", "WHISPER", "Me") then error("(16.0.2) a whisper is for you") end
+        ns.SpeechRosterContains = function(n) return n == "Lyra" end          -- (Lyra is in your group from here on)
+        local okL = pcall(function()
         if ns.BubbleSpeakText("Lyra", "Hello there", "SAY", "Me") ~= "Lyra: Hello there" then error("the name and the line") end
         if ns.BubbleSpeakText("Lyra", "Hi ((afk soon))", "SAY", "Me") ~= "Lyra: Hi " then error("out of character parts are not read") end
         if ns.BubbleSpeakText("Me", "my own", "SAY", "Me") then error("your own line") end
@@ -12952,6 +12984,9 @@ try("14.0: bubble lines are read aloud only with that switch and spoken alerts o
         if ns.BubbleSpeakText("Lyra", "Hello there", "SAY", "Me") ~= "Hello there" then error("Streamer mode: the words only") end
         ns.db.bubbleSpeak = false
         if ns.BubbleSpeakText("Lyra", "Hello there", "SAY", "Me") then error("the switch off") end
+        end)
+        ns.SpeechRosterContains = keepRoster
+        if not okL then error("in the group: see above") end
     end)
     ns.db.bubbleSpeak, ns.db.speakAlerts, ns.db.readDialog, ns.db.streamerMode = keep[1], keep[2], keep[3], keep[4]
     ns.quietOn = keepQ

@@ -9524,3 +9524,13 @@ ns.locales.frFR["Eight newer designs have new colours, so no two look alike."] =
 
 ns.locales.frFR["Refined aura timers, smoother idle performance, clearer theme selection and more readable meters."] = "Minuteurs d’auras améliorés, moins de charge au repos, sélection des thèmes plus claire et compteurs plus lisibles."
 ns.locales.frFR["No new themes or required optional packs."] = "Aucun nouveau thème ni pack optionnel requis."
+ns.locales.frFR["Reading aloud is off: it had been switched on with every other feature. Turn any of it back on under Accessibility, Hearing."] = "La lecture à voix haute est désactivée : elle avait été activée avec toutes les autres fonctions. Réactivez ce que vous voulez dans Accessibilité, Audition."
+ns.locales.frFR["Type /fgui bubbles to hide or show them, /fgui bubbles subtle, normal or loud for a preset, or /fgui bubbles why to see what the skin sees."] = "Tapez /fgui bubbles pour les masquer ou les afficher, /fgui bubbles subtle, normal ou loud pour un préréglage, ou /fgui bubbles why pour voir ce que voit l'habillage."
+ns.locales.frFR["Chat bubbles: the skin is %s; this game %s chat bubbles to add-ons; the game's bubbles are %s."] = "Bulles : l'habillage est %s ; ce jeu %s les bulles aux add-ons ; les bulles du jeu sont %s."
+ns.locales.frFR["gives"] = "donne"
+ns.locales.frFR["does not give"] = "ne donne pas"
+ns.locales.frFR["Since login: %d looks, %d bubbles on screen (%d of them locked by the game), %d restyled, %d errors."] = "Depuis la connexion : %d passages, %d bulles à l'écran (%d verrouillées par le jeu), %d restylées, %d erreurs."
+ns.locales.frFR["Last error: %s"] = "Dernière erreur : %s"
+ns.locales.frFR["This game client keeps its chat bubbles to itself, so they keep the game's look."] = "Ce client garde ses bulles pour lui : elles gardent l'apparence du jeu."
+ns.locales.frFR["The game locks its bubbles here, so add-ons cannot restyle them. Dungeons, raids and some places do this."] = "Le jeu verrouille ses bulles ici : les add-ons ne peuvent pas les restyler. Les donjons, les raids et certains lieux font cela."
+ns.locales.frFR["Nothing has been said near you yet: type /say hello and ask again."] = "Rien n'a encore été dit près de vous : tapez /say bonjour et redemandez."
