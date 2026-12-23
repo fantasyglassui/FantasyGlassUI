@@ -2,7 +2,7 @@
 ## Title: |cff33ccffFantasy Glass|r UI - optional analytics
 ## Notes: Optional fight history, detailed combat and dummy reports, farming, gold activity history and CSV export, gold ledger, lifetime statistics, wipe review, weekly recap and login briefing. Enable before logging in. Core UI does not require it.
 ## Author: DustyMouse
-## Version: 16.0.1
+## Version: 16.1.0
 ## X-Curse-Project-ID: 1882413
 ## X-FGUI-Build: Refinement DEV05
 ## RequiredDeps: FantasyGlassUI

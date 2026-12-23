@@ -6,6 +6,12 @@ One add-on restyles everything you look at in WoW Forever: unit frames, action b
 
 **[Website](https://fantasyglassui.com)**: try every theme, make your own, and search every switch and command · **[Discord](https://discord.gg/qeSMwQWyPR)**: help, screenshots and theme codes · **[Wiki](https://github.com/fantasyglassui/FantasyGlassUI/wiki)**: the full guide · **[Roadmap](https://fantasyglassui.com/roadmap/)**: what's coming next
 
+## New in 16.1
+
+- **Quieter by default:** turning every feature on no longer turns on reading aloud, and chat bubbles are only read for lines meant for you.
+- **Steadier:** aura timers after loading screens, smoother bars, and sturdier meters, swing timer and loot.
+- `/fgui bubbles why` says what the bubble skin sees.
+
 ## New in 16.0.1
 
 - **Clicking a theme now puts it on**, and the lettering you choose shows straight away, with a sample.

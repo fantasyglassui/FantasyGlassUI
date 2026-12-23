@@ -1,3 +1,15 @@
+## 16.1.0
+
+### Fixes
+- **Reading aloud:** turning every feature on no longer switches on the speech features. Chat bubbles are only read aloud for lines meant for you (your group, your target or focus, whispers, and a boss in a dungeon or raid), at most one every 4 seconds. If the all-on setup had made your interface talk, it is quieted once, with a note saying where to turn any of it back on.
+- **Chat bubbles:** `/fgui bubbles why` says what the bubble skin sees, including whether the game is locking its bubbles where you are.
+- **Aura timers** stay right after a loading screen or a long pause.
+- **Bars** glide smoothly and stop working when idle; a bad value no longer leaves one stuck.
+- **Damage and threat meters** cope with very large numbers, big raids and moments the game gives no data.
+- **Swing timer and loot** ignore malformed values from the game instead of erroring.
+- **Themes:** clicking a tile puts it on, hovering previews it, and "Use this theme" is only lit when there is a preview to use.
+- **Class emblems** step their animation more evenly.
+
 ## 16.0.1
 
 ### Fixes
