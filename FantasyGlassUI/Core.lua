@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 _G.FantasyGlassUI = ns
-ns.version = "16.2.0"
+ns.version = "16.2.1"
 ns.reforgedBuild = "Refinement DEV05"
 ns.author = "DustyMouse"
 
@@ -2957,6 +2957,7 @@ end
 
 -- What's new: shown once after an update (never on a first install, where the setup opens instead).
 ns.whatsNew = {
+    { "16.2.1", { "Switching Speech notes off now stops every note, including group notes, whisper peeks and your own emotes." } },
     { "16.2.0", { "Fewer, clearer settings: 39 switches are folded into checklists and choices, and every choice you made carries over.", "Hiding and shortening red error lines is now one setting, so the shorter lines can show.", "Selling junk and repairing start off for new players; if you had them on, they stay on." } },
     { "16.1.0", { "Turning every feature on no longer turns on reading aloud, and chat bubbles are only read for lines meant for you.", "Aura timers stay right after loading screens, and bars, meters, the swing timer and loot are steadier.", "/fgui bubbles why says what the chat bubble skin sees." } },
     { "16.0.1", { "Clicking a theme in the Look tab now puts it on, and the lettering you choose shows at once.", "Own artwork for the 15 newer Signature designs, and class emblems cut for each family.", "A new login splash and AFK screen: smoother, with more on the card.", "Eight newer designs have new colours, so no two look alike." } },

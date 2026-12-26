@@ -1,3 +1,8 @@
+## 16.2.1
+
+### Fixes
+- **Speech notes:** switching Speech notes off now stops every note. Group notes, whisper peeks and your own emotes used to keep showing as notes. Their switches now sit under Speech notes and need it on.
+
 ## 16.2.0
 
 ### Fewer, clearer settings
