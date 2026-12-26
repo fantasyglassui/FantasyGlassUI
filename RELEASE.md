@@ -1,3 +1,15 @@
+## 16.2.0
+
+### Fewer, clearer settings
+- **39 fewer rows, nothing lost:** switches that did nearly the same thing are now one setting each. Checklists hold the mail materials, bag sections, bag marks, game sounds, and the chat bubble marks, places and emotes. Choices hold repeated bubble lines, bubble sounds, nameplate health, Starcut animations, snapping, getting ready for an action, and the minimap status gems. Your current choices carry over exactly.
+- **Red error lines:** "Hide common error lines" and "Shorter error lines" are now one setting with three choices: as the game shows them, shorter, or hidden. Before, hiding quietly won and the shorter lines never showed.
+- **Chat bubble extras and Starcut extras** each have one on/off at the top of their page. Turning a family back on brings back exactly what you had on.
+- **Search still finds old names:** searching for a switch by its old name opens the setting that holds it now, and "Stacking nameplates" finds the 16.0 nameplate stacking setting.
+- **Retired:** the unused auction-house gold panel switch, and the old "Stacking nameplates" game tweak, which the 16.0 setting replaced.
+
+### For new players
+- **Selling junk and repairing** now start switched off, so nothing is sold or paid for you until you turn them on. If you already have them on, they stay on.
+
 ## 16.1.0
 
 ### Fixes
