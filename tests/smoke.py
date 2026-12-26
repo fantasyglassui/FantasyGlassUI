@@ -12875,10 +12875,20 @@ try("14.0: your group's emotes, far party lines, nearby guildmates, your own emo
         ns.db.streamerMode = true
         if ns.BubbleWhisperNote("Jaina", "psst") then error("a whisper note in Streamer mode") end
         ns.db.streamerMode = false
-        -- speech notes themselves are off: a note with its own switch on still goes in, one without does not
-        if not ns.SpeechNotesLive() then error("a note switch keeps the notes alive") end
-        if not ns.SpeechNotePush(e) then error("a note on its own switch") end
+        -- (16.2.1) speech notes off means no notes at all, even with a note's own switch on
+        if ns.SpeechNotesLive() then error("Speech notes off: the notes are not live") end
+        if ns.SpeechNotePush(e) or ns.SpeechNotePush(w) or ns.SpeechNotePush(m) then error("Speech notes off: no note, whatever its own switch") end
         if ns.SpeechNotePush({ kind = "roll", name = "A", text = "x" }) then error("a plain note with speechNotes off") end
+        if ns.settingsNest.bubbleGroupNotes ~= "speechNotes" or ns.settingsNest.bubbleWhisperPeek ~= "speechNotes" then error("the note switches sit under Speech notes") end
+        ns.db.speechNotes = true
+        if not ns.SpeechNotesLive() then error("Speech notes on: the notes are live") end
+        if not ns.SpeechNotePush(e) then error("a note on its own switch, with Speech notes on") end
+        -- turning Speech notes off clears what is up and waiting
+        ns.db.speechNotes = false
+        ns.SpeechNoteRevalidate()
+        if #ns.SpeechNoteQueue() ~= 0 or #ns.SpeechNoteShown() ~= 0 then error("Speech notes off: what was up goes") end
+        ns.db.speechNotes = true
+        if not ns.SpeechNotePush(e) then error("the note goes in again") end
         if ns.SpeechNoteStep(ns.SpeechNoteQueue()[1].at, false) ~= 1 then error("the note shows") end
         ns.quietOn = true
         if ns.SpeechNotePush(w) then error("Quiet mode: no notes") end

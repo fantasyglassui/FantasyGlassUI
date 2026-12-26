@@ -789,6 +789,7 @@ do
     nest.plateStackWorld16, nest.plateStackDungeon16, nest.plateStackRaid16, nest.plateStackPvP16 = "plateStack16", "plateStack16", "plateStack16", "plateStack16"
     nest.rangeDotPlace16 = "rangeDot"
     nest.afkStyle = "afkScreen"
+    nest.bubbleGroupNotes, nest.bubbleWhisperPeek = "speechNotes", "speechNotes"     -- (16.2.1) notes of their own need Speech notes on
 end
 
 -- (16.0, batch F) the analytics and Workbench extras, after the switches they sit with

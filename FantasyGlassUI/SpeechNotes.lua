@@ -26,17 +26,13 @@ local STALE_PEOPLE, STALE_GUIDE = 30, 120                -- seconds a waiting no
 
 local function On() return type(ns.db) == "table" and ns.db.speechNotes == true end
 ns.SpeechNotesOn = On
--- (14.0, bubble ideas 8, 30 and 36) notes with a switch of their own (BubbleNotesExtra.lua): they show with that
--- switch on even while speechNotes is off.
+-- (14.0, bubble ideas 8, 30 and 36) notes with a switch of their own (BubbleNotesExtra.lua). (16.2.1) They need
+-- speechNotes on as well: Speech notes off means no notes at all.
 local OWN_SWITCHES = { "bubbleGroupNotes", "bubbleWhisperPeek", "bubbleMyEmotes" }
-local function Live()
-    if On() then return true end
-    if type(ns.db) ~= "table" then return false end
-    for _, k in ipairs(OWN_SWITCHES) do if ns.db[k] == true then return true end end
-    return false
-end
+local function Live() return On() end
 ns.SpeechNotesLive = Live
 local function Allowed(note)
+    if not On() then return false end                       -- (16.2.1) the one switch for every note
     if type(note) ~= "table" or ns:IsSecret(note) then return false end
     if ns:IsSecret(note.kind) or ns:IsSecret(note.switch) then return false end
     if type(note.text) ~= "string" or ns:IsSecret(note.text) then return false end
