@@ -697,6 +697,10 @@ local function BuildSections(page)
                             if old then ns:IndexOption(old, meta) end
                         end
                     end
+                    if name == "plateStack16" then                    -- (16.2) the retired game tweak's name still finds the setting that took over
+                        local old = ns.featureLabels.tweakPlateStack or (ns.settingRows.tweakPlateStack and ns.settingRows.tweakPlateStack.label)
+                        if old then ns:IndexOption(old, meta) end
+                    end
                     if def and def.kind == "cycle" and ns.MERGED_PAIRS and ns.MERGED_PAIRS[name] then
                         local p = ns.MERGED_PAIRS[name]
                         for _, k in ipairs({ p.a, p.b }) do

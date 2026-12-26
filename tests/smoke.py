@@ -12977,16 +12977,21 @@ try("16.2: merged settings: one row per set, every mix of switches kept, familie
     if not (db.starcutBadges and db.starcutFacetLight) or db.starcutRaceArt then error("family on: exactly what was on before") end
     for k, v in pairs(keep) do db[k] = v end
     -- a checklist row: one chip per switch, a click turns that switch over
-    local O = ns.optUI
-    local page = O and O.pages and (O.pages.features or O.pages.sections)
-    if page and page.EnsureRow then
-        local row = page.EnsureRow("mailMaterials")
-        if not row or #row.chips ~= 9 then error("the mail checklist has nine chips") end
-        local before = db.mailOre
-        for _, b in ipairs(row.chips) do if b.key == "mailOre" then b:Click() end end
-        if db.mailOre == before then error("a chip turns its switch over") end
-        db.mailOre = before
+    local page = ns.featuresPage
+    if not (page and page.EnsureRow) then error("the settings page builds its rows") end
+    local row = page.EnsureRow("mailMaterials", ns:SectionOfRow("mailMaterials"))
+    if not row or type(row.chips) ~= "table" or #row.chips ~= 9 then error("the mail checklist has nine chips") end
+    local before = db.mailOre
+    for _, b in ipairs(row.chips) do if b.key == "mailOre" then local fn = b:GetScript("OnClick"); if fn then fn(b, "LeftButton") end end end
+    if db.mailOre == before then error("a chip turns its switch over") end
+    db.mailOre = before
+    -- the old names still find the new rows
+    local function Finds(query, key)
+        for _, h in ipairs(ns.configFrame.SearchOptions(query)) do if rawget(h.frame, "key") == key then return true end end
     end
+    if not Finds(ns.featureLabels.mailOre or "Send ore", "mailMaterials") then error("an old switch's name finds its checklist") end
+    if not Finds(ns.featureLabels.snapPanels or "Panels snap to each other", "snapTogether") then error("an old switch's name finds its choice") end
+    if ns.featureLabels.tweakPlateStack and not Finds(ns.featureLabels.tweakPlateStack, "plateStack16") then error("the retired tweak's name finds the setting that took over") end
     -- new players start with nothing bought or sold for them
     if ns.defaults.autoSell ~= false or ns.defaults.autoRepair ~= false then error("auto-sell and auto-repair start off for new players") end
 end)
