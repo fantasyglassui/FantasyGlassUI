@@ -21,6 +21,7 @@ Bars.lua
 Shared.lua
 FeatureList.lua
 Categories.lua
+Merged161.lua
 FeaturesPage.lua
 BubblePreview.lua
 ThemeRulesPage.lua

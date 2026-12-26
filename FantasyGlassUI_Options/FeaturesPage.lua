@@ -581,6 +581,72 @@ local function BuildSections(page)
         return row
     end
 
+    -- (16.2) a checklist: one chip per switch, lit when that switch is on; clicking a chip turns that one switch on or off.
+    -- The chips wrap onto more lines when they need the room. Its words name every switch, so old names still find it.
+    local function MakeMultiRow(name, def)
+        local row = Base(name, BUTTON_H)
+        row.chips = {}
+        local function On(k)
+            local v = ns.db[k]
+            if v == nil and ns.defaults then v = ns.defaults[k] end
+            return v == true
+        end
+        local function Draw()
+            local n, names = 0, {}
+            for i, o in ipairs(def.options) do
+                local on = On(o[1])
+                ns:Paint(row.chips[i], "SetBackdropBorderColor", on and "@accent" or "@border", 1)
+                row.chips[i]:SetAlpha(on and 1 or 0.7)
+                if on then n = n + 1; names[#names + 1] = ns:Tr(o[2]) end
+            end
+            row.desc:SetText(ns:Tr(def.label) .. ".  " .. ns:Tr(def.desc or "") .. "  " .. format(ns:Tr("On: %s."), n > 0 and table.concat(names, ", ") or ns:Tr("none")))
+        end
+        local function Toggle(k)
+            local v = not On(k)
+            ns.db[k] = v
+            if ns.featureLabels[k] and not ns.settingRows[k] then
+                if INSTANT[k] then ns:ApplyInstant() else O.NeedReload(k) end
+            elseif def.apply then pcall(def.apply, v) end
+            Draw()
+            if page.Dim then page.Dim() end
+            if O.RefreshCounts then O.RefreshCounts() end
+            O.NoteChange()
+        end
+        for i, o in ipairs(def.options) do
+            local b = ns:CreateButton(row, o[2], 80, 22, function() Toggle(o[1]) end)
+            ns:HookScriptOn("Settings", b, "OnEnter", function() Hover(row, true); Explain(row) end)
+            ns:HookScriptOn("Settings", b, "OnLeave", function() Hover(row, false); GameTooltip:Hide() end)
+            b.row, b.key = row, o[1]
+            ns:Font(b.text, 12)
+            row.chips[i] = b
+        end
+        row.desc = row:CreateFontString(nil, "OVERLAY")
+        ns:Font(row.desc, 13)
+        row.desc:SetPoint("TOPLEFT", 332, -19)
+        row.desc:SetJustifyH("LEFT")
+        row.desc:SetJustifyV("TOP")
+        if row.desc.SetWordWrap then row.desc:SetWordWrap(true) end
+        ns:Paint(row.desc, "SetTextColor", "dim")
+        row.Layout = function()
+            local x, y, gap = 0, 0, 5
+            for _, b in ipairs(row.chips) do
+                local bw = math.min(290, math.max(40, (O.LabelWidth and O.LabelWidth(b) or 60) + 14))
+                if x > 0 and x + bw > 290 then x, y = 0, y + 26 end
+                b:SetWidth(bw)
+                b:ClearAllPoints()
+                b:SetPoint("TOPLEFT", Ind(row) + x, -17 - y)
+                x = x + bw + gap
+            end
+            return GrowTo(row, row.desc, 332, 17 + y + 22 + 12, 19)
+        end
+        row.button = { GetScript = function() return function() if row.chips[1] then row.chips[1]:Click() end end end }
+        row.Sync = Draw
+        Draw()
+        Words(row, name)
+        for _, b in ipairs(row.chips) do b.words = row.words end
+        return row
+    end
+
     -- Index settings without constructing frames. A row is built on first display and reused.
     local indexed = {}
     local function RowExists(name)
@@ -598,6 +664,7 @@ local function BuildSections(page)
             elseif def.kind == "check" then row = MakeSwitchRow(name, false)
             elseif def.kind == "slider" then row = MakeSliderRow(name, def)
             elseif def.kind == "choice" then row = MakeChoiceRow(name, def)
+            elseif def.kind == "multi" then row = MakeMultiRow(name, def)
             else row = MakeButtonRow(name, def) end
         end
         if row then
@@ -622,6 +689,20 @@ local function BuildSections(page)
                     if def and def.kind == "choice" then
                         for _, choice in ipairs(def.choices) do ns:IndexOption((def.names and def.names[choice]) or choice, meta) end
                         if def.back then ns:IndexOption(def.backLabel or "Back", meta) end
+                    end
+                    if def and def.kind == "multi" then               -- (16.2) each switch it holds, by its own name and its old one
+                        for _, o in ipairs(def.options) do
+                            ns:IndexOption(o[2], meta)
+                            local old = ns.featureLabels[o[1]] or (ns.settingRows[o[1]] and ns.settingRows[o[1]].label)
+                            if old then ns:IndexOption(old, meta) end
+                        end
+                    end
+                    if def and def.kind == "cycle" and ns.MERGED_PAIRS and ns.MERGED_PAIRS[name] then
+                        local p = ns.MERGED_PAIRS[name]
+                        for _, k in ipairs({ p.a, p.b }) do
+                            local old = ns.featureLabels[k] or (ns.settingRows[k] and ns.settingRows[k].label)
+                            if old then ns:IndexOption(old, meta) end
+                        end
                     end
                     if def and def.setup then ns:IndexOption("Set up", meta) end
                 end

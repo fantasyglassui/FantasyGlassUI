@@ -1726,12 +1726,12 @@ try("Presets", function()
     if ns:PresetValue("EVERYTHING", "damageMeter") ~= true or ns:PresetValue("MINIMAL", "damageMeter") ~= true
         or ns:PresetValue("RESTYLE", "damageMeter") ~= false then error("preset values") end
     if ns:PresetValue("MINIMAL", "unitFrames") ~= true then error("minimal must keep unit frames") end
-    for _, key in ipairs({ "toasts", "aggroWarn", "afkScreen", "levelShot" }) do
+    for _, key in ipairs({ "toasts", "aggroWarn", "afkScreen", "levelShot", "autoSell", "autoRepair" }) do  -- (16.2: selling and repairing start off for new players)
         if ns.defaults[key] ~= false then error(key .. " should start switched off") end
         if ns:PresetValue("STANDARD", key) ~= false then error("Standard should leave " .. key .. " off") end
         if ns:PresetValue("EVERYTHING", key) ~= true then error("Everything should switch " .. key .. " on") end
     end
-    for _, key in ipairs({ "damageMeter", "unitFrames", "autoSell", "autoRepair" }) do
+    for _, key in ipairs({ "damageMeter", "unitFrames" }) do
         if ns:PresetValue("STANDARD", key) ~= true then error("Standard keeps " .. key) end
     end
     -- the three presets must really be three different things
@@ -2094,7 +2094,7 @@ try("Setup tour", function()
     ns.db.lootRoll = false
     if ns:CurrentPreset() ~= nil then error("a hand-made change means no preset matches") end
     if ns:ApplyPreset("STANDARD") == 0 or ns:CurrentPreset() ~= "STANDARD" then error("Standard should be applied and recognised") end
-    if ns.db.afkScreen or ns.db.toasts or not ns.db.autoSell or not ns.db.lootRoll then error("Standard: wrong switches") end
+    if ns.db.afkScreen or ns.db.toasts or ns.db.autoSell or not ns.db.lootRoll then error("Standard: wrong switches") end
     ns:ApplyPreset("EVERYTHING")                                      -- leave every feature on for the tests that follow
     local on, total = ns:CountFeatures()
     if not (total > 40 and on > 20 and on <= total) then error("feature count looks wrong: " .. on .. " of " .. total) end
@@ -12934,6 +12934,61 @@ try("14.0: chimes for a party line, a raid warning and your name: through the so
     ns.BubbleChimeForget()
     ns.db.bubbleChimes, ns.db.soundPack, ns.quietOn, ns.db.bubbleCombatQuiet, ns.db.bubbleHideCombat = keepC, keepS, keepQ, keepCQ, keepHC
     if not ok then error(err) end
+end)
+try("16.2: merged settings: one row per set, every mix of switches kept, families remember what was on", function()
+    if type(ns.MERGED_ROWS) ~= "table" or type(ns.MERGED_PAIRS) ~= "table" then error("Merged161.lua did not load") end
+    -- the members left the pages, the merged rows stand in their place
+    local onPage = {}
+    for _, cat in ipairs(ns.settingsCategories) do for _, sec in ipairs(cat.sections or {}) do for _, n in ipairs(sec.rows or {}) do onPage[n] = (onPage[n] or 0) + 1 end end end
+    for member, into in pairs(ns.MERGED_MEMBERS) do
+        if onPage[member] then error(member .. " is still a row of its own (merged into " .. into .. ")") end
+    end
+    for key in pairs(ns.MERGED_ROWS) do if not onPage[key] then error(key .. " is on no page") end end
+    if onPage.tweakPlateStack then error("the retired stacking tweak is still shown") end
+    -- a pair: each of the four mixes of its two switches comes back as it went in
+    local db = ns.db
+    for key, p in pairs(ns.MERGED_PAIRS) do
+        local keepA, keepB = db[p.a], db[p.b]
+        for _, code in ipairs({ "FF", "TF", "FT", "TT" }) do
+            db[p.a], db[p.b] = code:sub(1, 1) == "T", code:sub(2, 2) == "T"
+            local shown = ns.PairChoice(key)
+            if not ns.settingRows[key].names[shown] then error(key .. ": no name for " .. code) end
+            local a, b = db[p.a], db[p.b]
+            ns.SetPair(key, shown)
+            if p.names[code] == p.names[shown] and not p.order then
+                if db[p.a] ~= a or db[p.b] ~= b then error(key .. ": " .. code .. " changed on a round trip") end
+            end
+        end
+        db[p.a], db[p.b] = keepA, keepB
+    end
+    -- the one clash: hiding error lines no longer hides the shorter ones silently; it is one choice
+    local qa, qb = db.quietErrors, db.errorsShort16
+    ns.SetPair("errorLines", "FT")
+    if db.quietErrors ~= false or db.errorsShort16 ~= true then error("Shorter: the shorter lines on, hiding off") end
+    db.quietErrors, db.errorsShort16 = qa, qb
+    -- a family: off remembers, on brings exactly that back
+    local fam = ns.SETTING_FAMILIES.starcutExtras
+    local keep = {}
+    for _, k in ipairs(fam.keys) do keep[k] = db[k] end
+    db.starcutBadges, db.starcutRaceArt, db.starcutFacetLight = true, false, true
+    ns.SetFamily("starcutExtras", false)
+    if ns.FamilyOn("starcutExtras") then error("family off: every extra off") end
+    ns.SetFamily("starcutExtras", true)
+    if not (db.starcutBadges and db.starcutFacetLight) or db.starcutRaceArt then error("family on: exactly what was on before") end
+    for k, v in pairs(keep) do db[k] = v end
+    -- a checklist row: one chip per switch, a click turns that switch over
+    local O = ns.optUI
+    local page = O and O.pages and (O.pages.features or O.pages.sections)
+    if page and page.EnsureRow then
+        local row = page.EnsureRow("mailMaterials")
+        if not row or #row.chips ~= 9 then error("the mail checklist has nine chips") end
+        local before = db.mailOre
+        for _, b in ipairs(row.chips) do if b.key == "mailOre" then b:Click() end end
+        if db.mailOre == before then error("a chip turns its switch over") end
+        db.mailOre = before
+    end
+    -- new players start with nothing bought or sold for them
+    if ns.defaults.autoSell ~= false or ns.defaults.autoRepair ~= false then error("auto-sell and auto-repair start off for new players") end
 end)
 try("16.0.2: /fgui bubbles why says what the bubble skin has seen", function()
     if type(ns.BubblesWhy) ~= "function" or type(ns.bubbleStats) ~= "table" then error("no ns:BubblesWhy") end
@@ -33458,7 +33513,7 @@ try("13.0 fix I1: an automatic load never switches a folder on, and says nothing
     if not ok then error(err, 0) end
 end)
 try("15.6: the auction-house gold panel is retired", function()
-    if ns.defaults.goldAuctionPanel ~= false then error("its old switch stays off") end
+    if ns.defaults.goldAuctionPanel ~= nil then error("its old switch is gone from the defaults (16.2)") end
     if ns:GoldAuctionShow() ~= nil then error("nothing shows at the auction house") end
     for _, group in ipairs(ns.featureGroups or {}) do
         for _, opt in ipairs(group[2] or {}) do if opt[1] == "goldAuctionPanel" then error("the retired panel is still offered as a switch") end end
