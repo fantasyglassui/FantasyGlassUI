@@ -148,6 +148,8 @@ def main():
             for lang, scheme, w, full in runs:
                 ctx = browser.new_context(viewport={"width": w, "height": 900}, device_scale_factor=1, color_scheme=scheme,
                                           reduced_motion="reduce", locale="en-US")
+                # (16.3) the site is dark until the visitor picks light, so light is the stored choice, not the system's
+                if scheme == "light": ctx.add_init_script("try{localStorage.setItem('fg-theme','light')}catch(e){}")
                 ctx.route("**/*", lambda route: route.abort() if not route.request.url.startswith(base) else route.continue_())
                 page = ctx.new_page()
                 errors = []
@@ -245,6 +247,8 @@ def main():
             # OpenMap refuses to be framed, so it is only a link, opened in a new tab
             for w, scheme in ((390, "dark"), (390, "light"), (1280, "dark"), (1280, "light")):
                 ctx = browser.new_context(viewport={"width": w, "height": 900}, locale="en-US", color_scheme=scheme)
+                # (16.3) the site is dark until the visitor picks light, so light is the stored choice, not the system's
+                if scheme == "light": ctx.add_init_script("try{localStorage.setItem('fg-theme','light')}catch(e){}")
                 asked = []
                 ctx.route("**/*", lambda route: route.abort() if not route.request.url.startswith(base) else route.continue_())
                 page = ctx.new_page()
@@ -288,6 +292,8 @@ def main():
                 phone = w == 390
                 ctx = browser.new_context(viewport={"width": w, "height": 900}, locale="en-US", color_scheme=scheme, has_touch=phone, is_mobile=phone,
                                           reduced_motion="reduce")
+                # (16.3) the site is dark until the visitor picks light, so light is the stored choice, not the system's
+                if scheme == "light": ctx.add_init_script("try{localStorage.setItem('fg-theme','light')}catch(e){}")
                 asked, mine, tiles, errors = [], [], [], []
                 ctx.route("**/*", lambda route: route.abort() if not route.request.url.startswith(base) else route.continue_())
                 page = ctx.new_page()
@@ -446,6 +452,8 @@ def main():
             # is valid, nothing outside is asked, no script error, nothing wider than the screen; ?pins shows the helper
             for w, scheme, lang in ((390, "dark", "en"), (390, "light", "de"), (1280, "light", "en"), (1280, "dark", "en")):
                 ctx = browser.new_context(viewport={"width": w, "height": 900}, locale="en-US", color_scheme=scheme, reduced_motion="reduce")
+                # (16.3) the site is dark until the visitor picks light, so light is the stored choice, not the system's
+                if scheme == "light": ctx.add_init_script("try{localStorage.setItem('fg-theme','light')}catch(e){}")
                 asked, tiles = [], []
                 ctx.route("**/*", lambda route: route.abort() if not route.request.url.startswith(base) else route.continue_())
                 page = ctx.new_page()
