@@ -43,7 +43,7 @@
   }
   function draw() {
     var c = cv.getContext("2d"), W = cv.width, H = cv.height, tx = t.tx || "#eef0f6";
-    var disp = "'Marcellus FG', Georgia, serif", body = "'Source Sans 3', system-ui, sans-serif";
+    var disp = "'Marcellus FG', Georgia, serif", body = "'Inter', system-ui, sans-serif";
     c.clearRect(0, 0, W, H);
     c.fillStyle = "#0d0f14"; c.fillRect(0, 0, W, H);
     cutPath(c, 24, 24, W - 48, H - 48, 34, t.f);
@@ -83,7 +83,7 @@
   }
   function redraw() {
     draw();
-    if (document.fonts && document.fonts.load) Promise.all([document.fonts.load("64px 'Marcellus FG'"), document.fonts.load("600 30px 'Source Sans 3'")]).then(draw, function () {});
+    if (document.fonts && document.fonts.load) Promise.all([document.fonts.load("64px 'Marcellus FG'"), document.fonts.load("600 30px 'Inter'")]).then(draw, function () {});
   }
   if (save) save.addEventListener("click", function () {
     var file = "fantasy-glass-ui-" + (t.f + "-" + t.n).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".png";

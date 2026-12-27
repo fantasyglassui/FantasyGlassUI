@@ -17,13 +17,6 @@
     });
     band.addEventListener("pointerleave", function () { st.style.setProperty("--ry", "0deg"); st.style.setProperty("--rx", "0deg"); });
   })();
-  // sections rise into view
-  (function reveal() {
-    if (reduce || !("IntersectionObserver" in window)) return;
-    var els = document.querySelectorAll("#why .grid, .gg, .fams, .latest, .compare, .thumbs");
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -8% 0px" });
-    els.forEach(function (el) { if (el.getBoundingClientRect().top > window.innerHeight) { el.classList.add("reveal"); io.observe(el); } });
-  })();
   // the numbers in the hero count up
   (function count() {
     if (reduce) return;

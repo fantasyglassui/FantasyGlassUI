@@ -44,26 +44,36 @@
 <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
 <script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="it",page="",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var O={"themes": "themes/", "maker": "themes/#maker", "features": "features/", "commands": "get-started/#commands", "faq": "get-started/#faq", "start": "get-started/"},k=h.slice(1);if(/[?&](theme|code)=/.test(q)){page="themes/";if(k!=="maker")h=""}else if(O[k]){var p=O[k].split("#");page=p[0];h=p[1]?"#"+p[1]:""}var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
 <link rel="preload" href="/fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=481c8cd014">
+<link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=f6bf5588ca">
 <style>
-/* Home (W2): the hero with the trailer (or the drawn frames), Try a theme, what sets it apart, the before-and-after,
-   Guide and Gold, the three families and the newest version. */
+/* Home (W2), (16.3) Night glass: the hero with the trailer (or the drawn frames), the numbers, what is in it (with
+   Guide and Gold), Try a theme, the before-and-after, the packs, the newest version and Ready. Nothing waits for a
+   scroll to appear. */
 /* hero: always the game's night, whatever the page's theme */
-.hero-band { position: relative; overflow: hidden; background: #0c0d12; border-bottom: 1px solid var(--rule); }
-.hero-band .shot-bg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 60% 50%; opacity: .62; }
-.hero-band::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12,13,18,.96) 0%, rgba(12,13,18,.82) 38%, rgba(12,13,18,.25) 75%, rgba(12,13,18,.55) 100%), linear-gradient(0deg, rgba(12,13,18,.9), transparent 30%); }
+.hero-band { position: relative; overflow: hidden; background: #0a0c12; margin-top: -1px; }
+.hero-band .shot-bg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 60% 50%; opacity: .72; }
+.hero-band::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,12,18,.95) 0%, rgba(10,12,18,.78) 40%, rgba(10,12,18,.15) 75%, rgba(10,12,18,.4) 100%), linear-gradient(0deg, #0a0c12, transparent 35%); }
 .hero-band .wrap { position: relative; z-index: 2; }
 /* hero */
-.hero { padding-block: 72px 64px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 40px; align-items: center; }
-.hero h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1.02; margin-bottom: 20px; }
+.hero { min-height: min(720px, 86vh); padding-block: 96px 88px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 40px; align-items: center; }
+.hero h1 { font-size: clamp(2.6rem, 6.4vw, 4.75rem); line-height: 1.02; margin-bottom: 22px; }
 .hero h1 span { color: var(--gold); }
 .hero p { font-size: 1.12rem; }
-.facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 26px; color: var(--dim); font-size: 0.92rem; }
-.facts b { color: var(--text); font-variant-numeric: tabular-nums; }
+.pill { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 24px; padding: 7px 14px; border-radius: 999px; color: var(--dim); background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: .86rem; text-decoration: none; }
+.pill:hover { color: var(--text); border-color: var(--gold); }
+.pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #6ee7a8; box-shadow: 0 0 8px #6ee7a8; }
+/* the numbers: one glass strip under the hero */
+.strip { position: relative; z-index: 3; margin-top: -40px; }
+@media (max-width: 900px) { .strip { margin-top: 0; padding-top: 8px; } }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; overflow: hidden; border-radius: var(--radius); background: var(--glass-edge); border: 1px solid var(--glass-edge); }
+.facts > div { display: grid; gap: 4px; padding: 22px 26px; background: var(--card); }
+.facts b { color: var(--text); font: 600 2rem/1.1 var(--body); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.facts span { color: var(--dim); font-size: .93rem; }
+@media (max-width: 700px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .facts > div { padding: 18px 20px; } .facts b { font-size: 1.6rem; } }
 
 /* the Starcut frames, drawn */
-.stage { position: relative; max-width: 440px; justify-self: end; width: 100%; padding: 26px 20px; box-shadow: 0 20px 60px rgba(0,0,0,.5); background: radial-gradient(120% 90% at 70% 0%, color-mix(in srgb, var(--frost) 14%, transparent), transparent 60%), linear-gradient(180deg, #0d1226, #070910); }
+.stage { position: relative; max-width: 440px; justify-self: end; width: 100%; padding: 26px 20px; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 30px 80px rgba(0,0,0,.55); background: radial-gradient(120% 90% at 70% 0%, color-mix(in srgb, var(--frost) 14%, transparent), transparent 60%), linear-gradient(180deg, #0d1226, #070910); }
 .stage .label { position: absolute; top: 10px; right: 14px; font: 600 0.7rem/1 var(--body); letter-spacing: 0.12em; text-transform: uppercase; color: #7f88ad; }
 .uf { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: center; margin-bottom: 22px; }
 .uf:last-child { margin-bottom: 0; }
@@ -86,10 +96,10 @@
 /* screenshots */
 .feature { position: relative; margin: 0 0 14px; background: #0c0d12; }
 .feature img { display: block; width: 100%; height: auto; max-width: 100%; max-height: 72vh; object-fit: contain; }
-.feature figcaption { padding: 12px 16px; color: #c3c8dc; font-size: 0.93rem; background: #181b22; }
+.feature figcaption { padding: 12px 18px; color: #c9cfdb; font-size: 0.93rem; background: #10131b; }
 .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .thumb { padding: 0; border: 0; background: none; cursor: pointer; color: var(--dim); font: 600 0.82rem/1.3 var(--body); text-align: left; min-width: 0; }
-.thumb img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; --cut: 8px; opacity: .78; transition: opacity .2s; background: var(--shot); }
+.thumb img { border-radius: var(--radius-sm); display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; opacity: .78; transition: opacity .2s; background: var(--shot); }
 .thumb span { display: block; margin-top: 6px; }
 .thumb[aria-pressed="true"] img, .thumb:hover img { opacity: 1; }
 .thumb[aria-pressed="true"] span { color: var(--gold); }
@@ -99,13 +109,13 @@
 .compare { position: relative; overflow: hidden; background: #0c0d12; aspect-ratio: 2400 / 989; user-select: none; touch-action: pan-y; }
 .compare img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 .compare .before { clip-path: inset(0 calc(100% - var(--x)) 0 0); }
-.compare { --gold: #f0c66b; }
+.compare { --gold: #f1d38a; box-shadow: var(--shadow); }
 .compare .handle { position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: linear-gradient(180deg, transparent, var(--gold) 12%, var(--gold) 88%, transparent); box-shadow: 0 0 12px var(--gold); pointer-events: none; }
-.compare .handle i { position: absolute; top: 50%; left: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; transform: rotate(45deg); background: #12141a; border: 2px solid var(--gold); box-shadow: 0 0 16px color-mix(in srgb, var(--gold) 70%, transparent); }
+.compare .handle i { position: absolute; top: 50%; left: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; transform: rotate(45deg); background: #0a0c12; border: 2px solid var(--gold); box-shadow: 0 0 16px color-mix(in srgb, var(--gold) 70%, transparent); }
 .compare { cursor: ew-resize; }
 .compare input { position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; opacity: 0; margin: 0; pointer-events: none; }
 .compare input:focus-visible + .handle, .compare:focus-within .handle i { outline: 2px solid #fff; outline-offset: 3px; }
-.compare .tag { position: absolute; top: 14px; padding: 5px 10px; font: 600 .75rem/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: #eef0f8; background: rgba(12,13,18,.7); border: 1px solid rgba(255,255,255,.18); pointer-events: none; }
+.compare .tag { position: absolute; top: 14px; padding: 5px 10px; font: 600 .75rem/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: #eef0f8; background: rgba(10,12,18,.7); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); pointer-events: none; }
 .compare .tag.l { left: 14px; } .compare .tag.r { right: 17%; color: var(--gold); }
 /* ---- stand-out pass ---- */
 .hero h1 span { background: linear-gradient(100deg, var(--gold) 0%, var(--gold) 38%, #fff6dc 50%, var(--gold) 62%, var(--gold) 100%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 7s ease-in-out 1.2s infinite; }
@@ -113,9 +123,7 @@
 .stage { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out; will-change: transform; }
 .stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.10) 48%, transparent 60%); background-size: 260% 100%; animation: glint 6s ease-in-out infinite; }
 @keyframes glint { 0%, 60% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
-.reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
-.reveal.in { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } .stage { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .stage { transform: none; } }
 #look .compare, #look .feature, #look .thumbs { margin-bottom: 18px; }
 #look .lede { margin: 10px 0 24px; }
 @media (max-width: 900px) {
@@ -129,7 +137,7 @@
 
 /* ---- the trailer: a muted loop with its poster and a pause button (body.py) ---- */
 .trailer { margin: 0; min-width: 0; }
-.tv { position: relative; background: #0c0d12; border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.tv { position: relative; overflow: hidden; border-radius: var(--radius); background: #0a0c12; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.55); }
 .tv video, .tv img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .tv-btn { position: absolute; right: 14px; bottom: 14px; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(12,13,18,.82); color: #fff; cursor: pointer; }
 .tv-btn:hover { border-color: var(--gold); color: var(--gold); }
@@ -140,7 +148,7 @@
 .trailer figcaption { margin-top: 10px; color: var(--faint); font-size: 0.92rem; }
 
 /* ---- try a theme ---- */
-.try { padding-block: 64px; }
+.try { padding-block: 96px; }
 .try-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px; align-items: center; }
 .try-text .lede { margin: 10px 0 22px; }
 .try-pick fieldset { border: 0; margin: 0 0 14px; padding: 0; min-width: 0; }
@@ -152,10 +160,10 @@
 .try-more a { font-weight: 600; }
 .try-view { margin: 0; min-width: 0; }
 .try-stage { --bg: #0e0f13; --bd: #5f6672; --ac: #80c7ff; --tx: #e3e7eb; --pl: #272933;
-  position: relative; min-height: 270px; padding: 32px; background: var(--bg); border: 1px solid var(--bd); transition: background .3s, border-color .3s; }
+  position: relative; min-height: 290px; padding: 32px; background: var(--bg); border: 1px solid var(--bd); box-shadow: var(--shadow); transition: background .3s, border-color .3s; }
 .try-stage.sky { background-image: radial-gradient(1px 1px at 20% 30%, #fff9, transparent), radial-gradient(1px 1px at 70% 20%, #fffa, transparent), radial-gradient(1.5px 1.5px at 85% 70%, #fff8, transparent), radial-gradient(1px 1px at 40% 80%, #fff7, transparent), radial-gradient(1px 1px at 58% 46%, #fff6, transparent); }
 .try-stage.pane::before { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, color-mix(in srgb, var(--ac) 16%, transparent), transparent 55%); pointer-events: none; }
-.try-frame { position: relative; max-width: 330px; padding: 16px 18px; background: var(--pl); border: 1px solid var(--bd); --cut: 10px; }
+.try-frame { position: relative; max-width: 330px; padding: 16px 18px; border-radius: 12px; background: var(--pl); border: 1px solid var(--bd); }
 .try-stage.pane .try-frame { box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
 .try-stage.gilt .try-frame { box-shadow: inset 0 0 0 1px #000, inset 3px 3px 0 -1px var(--ac); }
 .try-who { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
@@ -166,63 +174,73 @@
 .try-bar .hp { width: 78%; background: #3fcf7a; }
 .try-bar .mana { width: 55%; background: #4f8dff; }
 .try-slots { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-.try-slots i { width: 44px; height: 44px; --cut: 8px; background: var(--pl); box-shadow: inset 0 0 0 1px var(--bd); }
+.try-slots i { width: 44px; height: 44px; border-radius: 10px; background: var(--pl); box-shadow: inset 0 0 0 1px var(--bd); }
 .try-slots i:first-child { box-shadow: inset 0 0 0 1px var(--ac), 0 0 0 0 transparent; }
 .try-title { position: relative; margin: 18px 0 0; color: var(--ac); font: 400 1.3rem/1.2 var(--display); }
 .try-view figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 12px; font-size: 0.95rem; }
 .try-view figcaption .faint { flex: 1 1 260px; }
 .try-view figcaption > span:first-child { flex: 1 1 100%; font-weight: 600; }
 
-/* ---- what sets it apart ---- */
-#why h2 { margin-bottom: 24px; }
-.why .card { display: flex; flex-direction: column; }
-.why .card p { margin-bottom: 12px; }
-.why .card p:last-child { margin-bottom: 0; }
-.why .more-link { margin-top: auto; }
+/* ---- what's in it: one mixed grid (16.3) ---- */
+#why h2 { margin-bottom: 40px; max-width: 22ch; }
+.bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.bento .card { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.bento .card > h3, .bento .card > p, .bento .card > a, .bento .card > svg { margin-left: 26px; margin-right: 26px; }
+.bento .card > :first-child:not(fg-shot):not(img):not(picture) { margin-top: 26px; }
+.bento .card > :last-child { margin-bottom: 26px; }
+.bento .txt { padding: 22px 26px 26px; }
+.bento .txt p { margin: 0; }
+.bento img { display: block; width: 100%; height: 210px; object-fit: cover; background: var(--shot); border-bottom: 1px solid var(--glass-edge); }
+.bento .big { grid-column: span 2; }
+.bento .big img { height: 300px; }
+.bento .accent { justify-content: flex-end; min-height: 300px; background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 16%, transparent), var(--glass)); }
+.bento .accent .ic { width: 52px; height: 52px; margin-top: 26px; margin-bottom: auto; fill: none; stroke: var(--gold); stroke-width: 1.3; }
+.bento .card h3 { margin-bottom: 6px; }
+.bento .card h3.second { margin-top: 18px; }
+.bento .more-link { display: inline-block; margin-top: 6px; }
+.anchor { display: block; height: 0; overflow: hidden; }
+.bento .anchor { display: none; }
+@media (max-width: 900px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .bento { grid-template-columns: minmax(0, 1fr); } .bento .big { grid-column: auto; } .bento .big img { height: 220px; } .bento .accent { min-height: 0; } }
 
-/* ---- guide and gold ---- */
-#guide-gold h2 { margin-bottom: 28px; max-width: 30ch; }
-.gg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.gg-card { padding: 0 0 24px; }
-.gg-card > :not(svg) { margin-left: 24px; margin-right: 24px; }
-.gg-card h3 { margin-top: 22px; color: var(--text); }
-.gg-card p.faint { color: var(--faint); font-size: 0.95rem; }
-.gg-art { display: block; width: 100%; height: auto; aspect-ratio: 320 / 120; background: var(--shot); border-bottom: 1px solid var(--line); }
-.gg-path { fill: none; stroke: var(--gold); stroke-width: 2.5; stroke-dasharray: 2 8; stroke-linecap: round; }
-.gg-stops rect { fill: var(--ground); stroke: var(--gold); stroke-width: 2; }
-.gg-star { fill: var(--gold); }
-.gg-bars rect { fill: none; stroke: var(--frost); stroke-width: 2; }
-.gg-bars rect:last-child { fill: color-mix(in srgb, var(--gold) 30%, transparent); stroke: var(--gold); }
-.gg-coins ellipse { fill: var(--shot); stroke: var(--gold); stroke-width: 2; }
+/* ---- the packs ---- */
+#packs-home h2 { margin-bottom: 32px; }
+.packs4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.packs4 .card { padding: 22px 24px; }
+.packs4 h3 { font-size: 1.1rem; margin-bottom: 4px; color: var(--text); }
+.packs4 p { margin: 0; font-size: .95rem; }
+#packs-home .more { margin-top: 18px; }
+#packs-home .more a { font-weight: 600; }
+@media (max-width: 900px) { .packs4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .packs4 { grid-template-columns: minmax(0, 1fr); } }
 
-/* ---- three families ---- */
-.head-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 22px; }
-.head-row a { font-weight: 600; }
-.fams { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.fams figure { margin: 0; min-width: 0; }
-.fams img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--shot); }
-.fams figcaption { margin-top: 10px; }
+/* ---- ready ---- */
+.ready-wrap { padding-top: 0; }
+.ready { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 40px; padding: 56px; border-radius: 28px;
+  border: 1px solid var(--glass-edge); background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--gold) 18%, transparent), var(--glass) 60%); }
+.ready h2 { margin-bottom: 8px; }
+.ready p { margin: 0; }
+.ready .cta { margin: 0; }
+@media (max-width: 600px) { .ready { padding: 32px 24px; } }
 
 /* ---- the newest version ---- */
 #new { padding-top: 0; }
-.latest { display: flex; flex-wrap: wrap; gap: 18px 48px; padding: 30px; }
+.latest { display: flex; flex-wrap: wrap; gap: 18px 48px; padding: 36px; }
 .latest > div { flex: 1 1 240px; }
-.latest h2 { margin-bottom: 6px; font-size: 1.75rem; }
+.latest h2 { margin-bottom: 6px; font-size: 2rem; }
 .latest p { margin: 0; }
 .latest ul { flex: 2 1 420px; margin: 0; padding-left: 20px; color: var(--dim); }
 .latest li + li { margin-top: 6px; }
 
 @media (max-width: 900px) {
-  .try-grid, .gg { grid-template-columns: minmax(0, 1fr); }
-  .fams { grid-template-columns: minmax(0, 1fr); }
+  .try-grid { grid-template-columns: minmax(0, 1fr); }
   .try-stage { min-height: 0; padding: 22px; }
 }
 @media (max-width: 600px) {
-  .try { padding-block: 44px; }
+  .try { padding-block: 56px; }
   .latest { padding: 22px; }
   .hero h1 { font-size: 2.35rem; }
 }
-@media (max-width: 600px) { .fams figure:not(:first-child) { display: none; } }
 /* The one-line link to the Roadmap's "Coming in <version>" preview (drawn from pages/roadmap/roadmap.json). */
 .coming-link, .latest .coming-link { margin: 10px 0 0; color: var(--frost); }
 .coming-link a { font-weight: 600; }
@@ -273,6 +291,7 @@
       <ul><li><a href="/it/" aria-current="page">Home</a></li><li><a href="/it/features/">Funzioni</a></li><li><a href="/it/themes/">Temi</a></li><li><a href="/it/guide-and-gold/">Guida e oro</a></li><li><a href="/it/get-started/">Inizia</a></li><li><a href="/it/changelog/">Cronologia</a></li><li><a href="/it/roadmap/">Roadmap</a></li><li class="nav-more"><details><summary>Altro</summary><ul class="more-list"><li><a href="/it/search/">Cerca</a></li><li><a href="/it/packs/">Pacchetti opzionali</a></li><li><a href="/it/tour/">Giro delle funzioni</a></li><li><a href="/it/settings-builder/">Generatore di impostazioni</a></li><li><a href="/it/gallery/">Galleria dei temi</a></li><li><a href="/it/guides-gallery/">Galleria delle guide</a></li><li><a href="/it/map/">Mappa del mondo</a></li><li><a href="/it/accessibility/">Accessibilità</a></li><li><a href="/it/known-issues/">Problemi noti</a></li><li><a href="/it/beta/">Beta tester</a></li><li><a href="/it/press/">Cartella stampa</a></li><li><a href="/it/marketplace/">Layout dello Studio</a></li><li><a href="/it/translate/">Aiuto con le traduzioni</a></li><li><a href="/it/plugin-api/">API dei plugin</a></li></ul></details></li></ul>
       <div class="head-tools">
         <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">Lingua</span><select id="lang"><option value="/" data-code="en" lang="en">English</option><option value="/de/" data-code="de" lang="de">Deutsch</option><option value="/fr/" data-code="fr" lang="fr">Français</option><option value="/es/" data-code="es" lang="es">Español</option><option value="/ru/" data-code="ru" lang="ru">Русский</option><option value="/pt/" data-code="pt" lang="pt">Português</option><option value="/it/" data-code="it" lang="it" selected>Italiano</option><option value="/ko/" data-code="ko" lang="ko">한국어</option><option value="/zh/" data-code="zh" lang="zh-Hans">中文</option></select></label>
+        <div class="lang-pick"><button class="lang-btn" id="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu"><span class="sr-only">Lingua: </span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span aria-hidden="true">IT</span></button><ul class="lang-menu" id="lang-menu" hidden><li><a href="/" hreflang="en" lang="en" data-code="en">English</a></li><li><a href="/de/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/" hreflang="it" lang="it" data-code="it" aria-current="true">Italiano</a></li><li><a href="/ko/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></div>
         <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="Modalità scura"><span class="sr-only">Modalità scura</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
       </div>
     </nav>
@@ -282,27 +301,20 @@
   </div>
 </header>
 <main id="main" tabindex="-1">
-<!-- Home (W2). (15.5: shorter, the strongest first) The hero, the before-and-after with real screenshots, what sets it apart, Guide and Gold,
-     Try a theme (the theme count is 201, never typed), the newest version, and the sister add-ons last; see site-src/PAGES.md. body.py puts the trailer (or, until there is one, the drawn frames)
+<!-- Home (W2). (16.3 Night glass) The hero, the numbers, what is in it (with Guide and Gold), Try a theme, the before-and-after,
+     the packs, the newest version and Ready; Try a theme (the theme count is 201, never typed), the newest version, and the sister add-ons last; see site-src/PAGES.md. body.py puts the trailer (or, until there is one, the drawn frames)
      where the TRAILER comment stands. -->
   <div class="hero-band night">
   <img src="/shots/celestial-screen.webp" srcset="/shots/celestial-screen-480.webp 480w, /shots/celestial-screen-800.webp 800w, /shots/celestial-screen-1600.webp 1600w, /shots/celestial-screen.webp 2400w" sizes="100vw" width="2400" height="955" alt="" class="shot-bg" fetchpriority="high">
   <div class="wrap">
     <div class="hero load" id="hero">
       <div>
-        <div class="eyebrow">Per WoW Forever · Gratis</div>
+        <a class="pill" href="/it/changelog/"><span class="dot" aria-hidden="true"></span>versione 16.2 · Per WoW Forever · Gratis</a>
         <h1>Tutta la tua interfaccia, <span>tagliata come una gemma.</span></h1>
         <p class="lede">Riquadri, barre, borse, chat e ogni finestra in un solo stile, con una guida alle missioni che pianifica il tuo percorso e un consigliere dell'oro che sa quando vendere.</p>
         <div class="cta">
           <a class="btn" href="https://www.curseforge.com/wow/addons/fantasy-glass-ui" target="_blank" rel="noopener">Scarica su CurseForge</a>
-          <a class="btn line" href="/it/features/">Vedi tutte le funzioni</a>
-        </div>
-        <div class="facts" id="facts">
-          <span><b>201</b> <span class="w">temi</span></span>
-          <span><b>517</b> <span class="w">interruttori</span></span>
-          <span><b>334</b> <span class="w">comandi</span></span>
-          <span><b>9</b> <span class="w">lingue</span></span>
-          <span><span class="w">versione</span> <b>16.2</b></span>
+          <a class="btn line" href="#try">Prova i temi</a>
         </div>
       </div>
       <div class="stage cut" role="img" aria-label="I riquadri delle unità Starcut, disegnati">
@@ -328,59 +340,35 @@
   </div>
   </div>
 
-  <section class="band section" id="look" aria-labelledby="look-h">
+
+  <section class="strip" aria-label="Fantasy Glass UI in cifre">
     <div class="wrap">
-      <h2 id="look-h">Lo stesso schermo, prima e dopo</h2>
-      <p class="lede">Trascina la linea. A sinistra un'interfaccia semplice, a destra lo stesso schermo con Fantasy Glass UI in un tema celeste.</p>
-      <div class="compare cut" id="cmp" style="--x:50%">
-        <img src="/shots/celestial-live.webp" srcset="/shots/celestial-live-480.webp 480w, /shots/celestial-live-800.webp 800w, /shots/celestial-live-1600.webp 1600w, /shots/celestial-live.webp 2400w" sizes="(max-width: 1208px) 100vw, 1160px" width="2400" height="989" alt="Lo schermo con Fantasy Glass UI" draggable="false" loading="lazy" decoding="async">
-        <img src="/shots/plain-before.webp" srcset="/shots/plain-before-480.webp 480w, /shots/plain-before-800.webp 800w, /shots/plain-before-1600.webp 1600w, /shots/plain-before.webp 2400w" sizes="(max-width: 1208px) 100vw, 1160px" width="2400" height="989" alt="Lo stesso schermo con un'interfaccia semplice" class="before" draggable="false" loading="lazy" decoding="async">
-        <span class="tag l">Semplice</span><span class="tag r">Fantasy Glass UI</span>
-        <div class="handle" aria-hidden="true"><i></i></div>
-        <input type="range" min="0" max="100" value="50" step="0.5" aria-label="Sposta la linea tra prima e dopo" id="cmprange">
+      <div class="facts" id="facts">
+        <div><b>201</b><span>temi</span></div>
+        <div><b>517</b><span>interruttori</span></div>
+        <div><b>9</b><span>lingue</span></div>
+        <div><b class="word">Gratis</b><span>niente pubblicità, niente da comprare</span></div>
       </div>
-      <figure class="feature cut" id="shot-big" hidden>
-        <img src="/shots/celestial-screen.webp" srcset="/shots/celestial-screen-480.webp 480w, /shots/celestial-screen-800.webp 800w, /shots/celestial-screen-1600.webp 1600w, /shots/celestial-screen.webp 2400w" sizes="(max-width: 1208px) 100vw, 1160px" width="2400" height="955" alt="Uno schermo intero con un tema Celeste: gruppo, giocatore e bersaglio, barra di lancio, barre delle azioni e minimappa." id="shot-img" loading="lazy" decoding="async">
-        <figcaption id="shot-cap">Uno schermo intero con un tema Celeste: gruppo, giocatore e bersaglio, barra di lancio, barre delle azioni e minimappa.</figcaption>
-      </figure>
-      <div class="thumbs" id="thumbs" role="group" aria-label="Scegli uno screenshot"></div>
     </div>
   </section>
 
   <section class="section" id="why" aria-labelledby="why-h">
     <div class="wrap">
+      <div class="eyebrow">Cosa contiene</div>
       <h2 id="why-h">Cosa lo distingue</h2>
-      <div class="grid why">
-        <div class="card"><h3>Uno stile, ogni finestra</h3><p>201 temi in tre famiglie: Vetro, Fantasy e Celeste. Scegline uno e tutto lo schermo lo segue, fino alle finestre del gioco.</p></div>
-        <div class="card"><h3>Fatto per WoW Forever</h3><p>A ogni modifica, i suoi test controllano ogni funzione, evento e impostazione del gioco che usa con un elenco preso dal client di WoW Forever.</p></div>
-        <div class="card"><h3>Facile da leggere, per tutti</h3><p>Lettura ad alta voce, le finestre del gioco da tastiera, alto contrasto, testo più grande e movimento calmo, tutto incluso.</p><a class="more-link" href="/it/accessibility/">Cosa fa per l'accessibilità</a></div>
-        <div class="card"><h3>Arrivi da ElvUI?</h3><p>La configurazione può disporre i tuoi riquadri come fanno ElvUI, Tukui, RealUI, GW2 UI o l'interfaccia del gioco.</p><a class="more-link" href="/it/features/#compare">Come si confrontano</a></div>
+      <div class="bento">
+        <div class="card big"><img src="/shots/celestial-frames.webp" srcset="/shots/celestial-frames-480.webp 480w, /shots/celestial-frames-800.webp 800w, /shots/celestial-frames.webp 1500w" sizes="(max-width: 900px) 100vw, 780px" width="1500" height="729" alt="I riquadri delle unità Starcut, disegnati" loading="lazy" decoding="async"></fg-shot><div class="txt"><h3>Uno stile, ogni finestra</h3><p>201 temi in tre famiglie: Vetro, Fantasy e Celeste. Scegline uno e tutto lo schermo lo segue, fino alle finestre del gioco.</p></div></div>
+        <div class="card accent"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="7.5" r="1.4"/><path d="M7.5 10.5h9M12 10.5v4M9.5 18l2.5-3.5 2.5 3.5"/></svg><h3>Facile da leggere, per tutti</h3><p>Lettura ad alta voce, le finestre del gioco da tastiera, alto contrasto, testo più grande e movimento calmo, tutto incluso.</p><a class="more-link" href="/it/accessibility/">Cosa fa per l'accessibilità</a></div>
+        <span id="guide-gold" class="anchor"></span>
+        <a class="card shot" href="/it/guide-and-gold/"><img src="/shots/celestial-map.webp" srcset="/shots/celestial-map-480.webp 480w, /shots/celestial-map-800.webp 800w, /shots/celestial-map-1600.webp 1600w, /shots/celestial-map.webp 1920w" sizes="(max-width: 900px) 100vw, 380px" width="1920" height="1080" alt="" loading="lazy" decoding="async"></fg-shot><div class="txt"><h3>Pianificatore di missioni</h3><p>Pianifica un percorso da dove sei, missione per missione, con voli, navi e la tua pietra del ritorno. Seguilo da solo o con un amico.</p></div></a>
+        <a class="card shot" href="/it/guide-and-gold/"><img src="/shots/glass-gold.webp" srcset="/shots/glass-gold-480.webp 480w, /shots/glass-gold-800.webp 800w, /shots/glass-gold-1600.webp 1600w, /shots/glass-gold.webp 1920w" sizes="(max-width: 900px) 100vw, 380px" width="1920" height="1080" alt="" loading="lazy" decoding="async"></fg-shot><div class="txt"><h3>Consigliere dell'oro</h3><p>Modi per fare oro con farming, raccolta, creazione e vendita, ordinati per oro all'ora, facilità e sicurezza. Ogni numero dice se è una stima, se viene dai prezzi o se l'hai misurato tu.</p></div></a>
+        <div class="card"><h3>Fatto per WoW Forever</h3><p>A ogni modifica, i suoi test controllano ogni funzione, evento e impostazione del gioco che usa con un elenco preso dal client di WoW Forever.</p><h3 class="second">Arrivi da ElvUI?</h3><p>La configurazione può disporre i tuoi riquadri come fanno ElvUI, Tukui, RealUI, GW2 UI o l'interfaccia del gioco.</p><a class="more-link" href="/it/features/#compare">Come si confrontano</a></div>
       </div>
     </div>
   </section>
 
-  <section class="section" id="guide-gold" aria-labelledby="gg-h">
-    <div class="wrap">
-      <div class="eyebrow">Guida e oro</div>
-      <h2 id="gg-h">Una guida che pianifica il tuo percorso, e oro che sa quando vendere</h2>
-      <div class="gg">
-        <a class="card gg-card" href="/it/guide-and-gold/">
-          <svg class="gg-art" viewBox="0 0 320 120" aria-hidden="true"><path class="gg-path" d="M24 92 C70 92 70 40 116 44 S170 96 214 74 S262 22 296 30"/><g class="gg-stops"><rect x="18" y="86" width="12" height="12" transform="rotate(45 24 92)"/><rect x="110" y="38" width="12" height="12" transform="rotate(45 116 44)"/><rect x="208" y="68" width="12" height="12" transform="rotate(45 214 74)"/></g><path class="gg-star" d="M296 18 l4 9 9 3 -9 3 -4 9 -4 -9 -9 -3 9 -3z"/></svg>
-          <h3>Pianificatore di missioni</h3>
-          <p>Pianifica un percorso da dove sei, missione per missione, con voli, navi e la tua pietra del ritorno. Seguilo da solo o con un amico.</p>
-          <p class="faint">Con Questie installato, legge anche le missioni di Questie.</p>
-          <span class="more-link">Come funziona <span aria-hidden="true">→</span></span>
-        </a>
-        <a class="card gg-card" href="/it/guide-and-gold/">
-          <svg class="gg-art" viewBox="0 0 320 120" aria-hidden="true"><g class="gg-bars"><rect x="40" y="70" width="44" height="34"/><rect x="104" y="48" width="44" height="56"/><rect x="168" y="26" width="44" height="78"/></g><g class="gg-coins"><ellipse cx="262" cy="96" rx="26" ry="8"/><ellipse cx="262" cy="84" rx="26" ry="8"/><ellipse cx="262" cy="72" rx="26" ry="8"/></g></svg>
-          <h3>Consigliere dell'oro</h3>
-          <p>Modi per fare oro con farming, raccolta, creazione e vendita, ordinati per oro all'ora, facilità e sicurezza. Ogni numero dice se è una stima, se viene dai prezzi o se l'hai misurato tu.</p>
-          <span class="more-link">Come funziona <span aria-hidden="true">→</span></span>
-        </a>
-      </div>
-    </div>
-  </section>
 
+  <span id="families" class="anchor"></span>
   <section class="band try" id="try" aria-labelledby="try-h">
     <div class="wrap try-grid">
       <div class="try-text">
@@ -412,6 +400,39 @@
     </div>
   </section>
 
+  <section class="section" id="look" aria-labelledby="look-h">
+    <div class="wrap">
+      <h2 id="look-h">Lo stesso schermo, prima e dopo</h2>
+      <p class="lede">Trascina la linea. A sinistra un'interfaccia semplice, a destra lo stesso schermo con Fantasy Glass UI in un tema celeste.</p>
+      <div class="compare cut" id="cmp" style="--x:50%">
+        <img src="/shots/celestial-live.webp" srcset="/shots/celestial-live-480.webp 480w, /shots/celestial-live-800.webp 800w, /shots/celestial-live-1600.webp 1600w, /shots/celestial-live.webp 2400w" sizes="(max-width: 1208px) 100vw, 1160px" width="2400" height="989" alt="Lo schermo con Fantasy Glass UI" draggable="false" loading="lazy" decoding="async">
+        <img src="/shots/plain-before.webp" srcset="/shots/plain-before-480.webp 480w, /shots/plain-before-800.webp 800w, /shots/plain-before-1600.webp 1600w, /shots/plain-before.webp 2400w" sizes="(max-width: 1208px) 100vw, 1160px" width="2400" height="989" alt="Lo stesso schermo con un'interfaccia semplice" class="before" draggable="false" loading="lazy" decoding="async">
+        <span class="tag l">Semplice</span><span class="tag r">Fantasy Glass UI</span>
+        <div class="handle" aria-hidden="true"><i></i></div>
+        <input type="range" min="0" max="100" value="50" step="0.5" aria-label="Sposta la linea tra prima e dopo" id="cmprange">
+      </div>
+      <figure class="feature cut" id="shot-big" hidden>
+        <img src="/shots/celestial-screen.webp" srcset="/shots/celestial-screen-480.webp 480w, /shots/celestial-screen-800.webp 800w, /shots/celestial-screen-1600.webp 1600w, /shots/celestial-screen.webp 2400w" sizes="(max-width: 1208px) 100vw, 1160px" width="2400" height="955" alt="Uno schermo intero con un tema Celeste: gruppo, giocatore e bersaglio, barra di lancio, barre delle azioni e minimappa." id="shot-img" loading="lazy" decoding="async">
+        <figcaption id="shot-cap">Uno schermo intero con un tema Celeste: gruppo, giocatore e bersaglio, barra di lancio, barre delle azioni e minimappa.</figcaption>
+      </figure>
+      <div class="thumbs" id="thumbs" role="group" aria-label="Scegli uno screenshot"></div>
+    </div>
+  </section>
+
+  <section class="section" id="packs-home" aria-labelledby="packs-h">
+    <div class="wrap">
+      <div class="eyebrow">Pacchetti opzionali</div>
+      <h2 id="packs-h">Aggiungi solo ciò che usi</h2>
+      <div class="packs4">
+        <a class="card" href="https://www.curseforge.com/wow/addons/fantasy-glass-ui-planner"><h3>Planner</h3><p>Missioni e livellamento</p></a>
+        <a class="card" href="https://www.curseforge.com/wow/addons/fantasy-glass-ui-gold"><h3>Gold</h3><p>Asta ed economia</p></a>
+        <a class="card" href="https://www.curseforge.com/wow/addons/fantasy-glass-ui-analytics"><h3>Analytics</h3><p>La tua cronologia</p></a>
+        <a class="card" href="https://www.curseforge.com/wow/addons/fantasy-glass-ui-workbench"><h3>Workbench</h3><p>Professioni</p></a>
+      </div>
+      <p class="more"><a href="/it/packs/">Pacchetti opzionali <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
   <section class="section" id="new" aria-labelledby="new-h">
     <div class="wrap">
       <div class="latest card">
@@ -421,6 +442,15 @@
           
         </div>
         <ul id="news"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ready-wrap" aria-labelledby="ready-h">
+    <div class="wrap">
+      <div class="ready" id="ready">
+        <div><h2 id="ready-h">Pronto in due minuti.</h2><p class="dim">Installa, accedi, rispondi alla configurazione e gioca.</p></div>
+        <div class="cta"><a class="btn" href="https://www.curseforge.com/wow/addons/fantasy-glass-ui" target="_blank" rel="noopener">Scarica su CurseForge</a><a class="btn line" href="https://discord.gg/qeSMwQWyPR">Unisciti al Discord</a></div>
       </div>
     </div>
   </section>
@@ -489,8 +519,8 @@
     <p class="trnote">Questa pagina è stata tradotta senza la revisione di un madrelingua. Le correzioni sono benvenute.</p>
   </div>
 </footer>
-<script src="/assets/site.js?v=5902873085" defer></script>
+<script src="/assets/site.js?v=56ad22c5d8" defer></script>
 <script src="/assets/data.js?v=bfe51d5e88" defer></script>
-<script src="/assets/home.js?v=e81659c42a" defer></script>
+<script src="/assets/home.js?v=2dbcbb6d24" defer></script>
 </body>
 </html>

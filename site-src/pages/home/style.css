@@ -16,6 +16,7 @@
 .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #6ee7a8; box-shadow: 0 0 8px #6ee7a8; }
 /* the numbers: one glass strip under the hero */
 .strip { position: relative; z-index: 3; margin-top: -40px; }
+@media (max-width: 900px) { .strip { margin-top: 0; padding-top: 8px; } }
 .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; overflow: hidden; border-radius: var(--radius); background: var(--glass-edge); border: 1px solid var(--glass-edge); }
 .facts > div { display: grid; gap: 4px; padding: 22px 26px; background: var(--card); }
 .facts b { color: var(--text); font: 600 2rem/1.1 var(--body); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }

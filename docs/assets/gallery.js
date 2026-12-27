@@ -82,7 +82,7 @@
   }
   function draw(t) {
     var c = cv.getContext("2d"), W = cv.width, H = cv.height, tx = t.tx || "#eef0f6";
-    var disp = "'Marcellus FG', Georgia, serif", body = "'Source Sans 3', system-ui, sans-serif";
+    var disp = "'Marcellus FG', Georgia, serif", body = "'Inter', system-ui, sans-serif";
     c.clearRect(0, 0, W, H);
     c.fillStyle = "#0d0f14"; c.fillRect(0, 0, W, H);
     // the panel: the family's look on the theme's own colors
@@ -128,7 +128,7 @@
   function current() { var t = pick(sel.value); if (t) draw(t); return t; }
   function redraw() {
     current();
-    if (document.fonts && document.fonts.load) Promise.all([document.fonts.load("64px 'Marcellus FG'"), document.fonts.load("600 30px 'Source Sans 3'")]).then(current, function () {});
+    if (document.fonts && document.fonts.load) Promise.all([document.fonts.load("64px 'Marcellus FG'"), document.fonts.load("600 30px 'Inter'")]).then(current, function () {});
   }
   sel.addEventListener("change", redraw);
   document.querySelectorAll("[data-card]").forEach(function (a) {

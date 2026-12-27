@@ -44,8 +44,8 @@
 <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
 <script>(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("fg-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}var here="en",page="guide-and-gold/sell-hints/",to=here,q=location.search,h=location.hash;var m=/[?&]lang=([a-z]{2})\b/.exec(q);if(m){to=m[1];q=q.replace(/([?&])lang=[a-z]{2}&?/,"$1").replace(/[?&]$/,"")}else if(here==="en"){var c=null;try{c=localStorage.getItem("fg-lang")}catch(e){}if(!c)c=String(navigator.language||"en").slice(0,2).toLowerCase();to=c}if(["en", "de", "fr", "es", "ru", "pt", "it", "ko", "zh"].indexOf(to)<0)to=here;var u=(to==="en"?"/":"/"+to+"/")+page;if(u!==location.pathname||q!==location.search)location.replace(u+q+h)})();</script>
 <link rel="preload" href="/fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=481c8cd014">
+<link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=f6bf5588ca">
 <style>
 /* A how-to page of Guide and Gold (the same file in each of the five how-to folders). */
 .crumbs { padding-top: 28px; font-size: .95rem; color: var(--faint); }
@@ -56,7 +56,7 @@ ol.steps { list-style: none; counter-reset: step; margin: 0; padding: 0; }
 ol.steps > li { counter-increment: step; position: relative; padding: 0 0 26px 64px; }
 ol.steps > li::before { content: counter(step); position: absolute; left: 0; top: -2px; width: 44px; height: 44px; display: grid; place-items: center;
   font: 400 1.35rem/1 var(--display); color: var(--gold); border: 1px solid var(--gold);
-  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+  border-radius: 10px; }
 ol.steps > li:not(:last-child)::after { content: ""; position: absolute; left: 22px; top: 50px; bottom: 8px; width: 1px; background: var(--rule); }
 ol.steps h2 { font-size: 1.45rem; margin: 6px 0 8px; }
 ol.steps p { color: var(--dim); margin: 0; max-width: 68ch; }
@@ -91,6 +91,7 @@ dl.terms .eg { display: block; margin-top: 8px; color: var(--text); font-size: .
       <ul><li><a href="/">Home</a></li><li><a href="/features/">Features</a></li><li><a href="/themes/">Themes</a></li><li><a href="/guide-and-gold/">Guide and Gold</a></li><li><a href="/get-started/">Get started</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/roadmap/">Roadmap</a></li><li class="nav-more"><details><summary>More</summary><ul class="more-list"><li><a href="/search/">Search</a></li><li><a href="/packs/">Optional packs</a></li><li><a href="/tour/">Feature tour</a></li><li><a href="/settings-builder/">Settings builder</a></li><li><a href="/gallery/">Theme gallery</a></li><li><a href="/guides-gallery/">Guide gallery</a></li><li><a href="/map/">World map</a></li><li><a href="/accessibility/">Accessibility</a></li><li><a href="/known-issues/">Known issues</a></li><li><a href="/beta/">Beta testers</a></li><li><a href="/press/">Press kit</a></li><li><a href="/marketplace/">Studio layouts</a></li><li><a href="/translate/">Help with translations</a></li><li><a href="/plugin-api/">Plugin API</a></li></ul></details></li></ul>
       <div class="head-tools">
         <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr-only">Language</span><select id="lang"><option value="/guide-and-gold/sell-hints/" data-code="en" lang="en" selected>English</option><option value="/de/guide-and-gold/sell-hints/" data-code="de" lang="de">Deutsch</option><option value="/fr/guide-and-gold/sell-hints/" data-code="fr" lang="fr">Français</option><option value="/es/guide-and-gold/sell-hints/" data-code="es" lang="es">Español</option><option value="/ru/guide-and-gold/sell-hints/" data-code="ru" lang="ru">Русский</option><option value="/pt/guide-and-gold/sell-hints/" data-code="pt" lang="pt">Português</option><option value="/it/guide-and-gold/sell-hints/" data-code="it" lang="it">Italiano</option><option value="/ko/guide-and-gold/sell-hints/" data-code="ko" lang="ko">한국어</option><option value="/zh/guide-and-gold/sell-hints/" data-code="zh" lang="zh-Hans">中文</option></select></label>
+        <div class="lang-pick"><button class="lang-btn" id="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu"><span class="sr-only">Language: </span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span aria-hidden="true">EN</span></button><ul class="lang-menu" id="lang-menu" hidden><li><a href="/guide-and-gold/sell-hints/" hreflang="en" lang="en" data-code="en" aria-current="true">English</a></li><li><a href="/de/guide-and-gold/sell-hints/" hreflang="de" lang="de" data-code="de">Deutsch</a></li><li><a href="/fr/guide-and-gold/sell-hints/" hreflang="fr" lang="fr" data-code="fr">Français</a></li><li><a href="/es/guide-and-gold/sell-hints/" hreflang="es" lang="es" data-code="es">Español</a></li><li><a href="/ru/guide-and-gold/sell-hints/" hreflang="ru" lang="ru" data-code="ru">Русский</a></li><li><a href="/pt/guide-and-gold/sell-hints/" hreflang="pt" lang="pt" data-code="pt">Português</a></li><li><a href="/it/guide-and-gold/sell-hints/" hreflang="it" lang="it" data-code="it">Italiano</a></li><li><a href="/ko/guide-and-gold/sell-hints/" hreflang="ko" lang="ko" data-code="ko">한국어</a></li><li><a href="/zh/guide-and-gold/sell-hints/" hreflang="zh-Hans" lang="zh-Hans" data-code="zh">中文</a></li></ul></div>
         <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="Dark mode"><span class="sr-only">Dark mode</span><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
       </div>
     </nav>
@@ -166,6 +167,6 @@ dl.terms .eg { display: block; margin-top: 8px; color: var(--text); font-size: .
     
   </div>
 </footer>
-<script src="/assets/site.js?v=5902873085" defer></script>
+<script src="/assets/site.js?v=56ad22c5d8" defer></script>
 </body>
 </html>

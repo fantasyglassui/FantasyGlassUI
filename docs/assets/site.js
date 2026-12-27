@@ -47,17 +47,36 @@
     try { localStorage.setItem("fg-lang", sel.options[sel.selectedIndex].getAttribute("data-code")); } catch (e) {}
     location.href = sel.value + location.search + location.hash;
   });
+  // (16.3) the short language button: a menu of the same links, opened by click or keyboard
+  var lbtn = $("lang-btn"), lmenu = $("lang-menu");
+  if (lbtn && lmenu) {
+    var lopen = function (on) {
+      lmenu.hidden = !on; lbtn.setAttribute("aria-expanded", String(on));
+      if (on) { var cur = lmenu.querySelector('a[aria-current="true"]') || lmenu.querySelector("a"); if (cur) cur.focus(); }
+    };
+    lbtn.addEventListener("click", function (e) { e.stopPropagation(); lopen(lmenu.hidden); });
+    lmenu.addEventListener("keydown", function (e) {
+      var links = Array.prototype.slice.call(lmenu.querySelectorAll("a")), i = links.indexOf(document.activeElement);
+      if (e.key === "Escape") { lopen(false); lbtn.focus(); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); links[(i + 1) % links.length].focus(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); links[(i - 1 + links.length) % links.length].focus(); }
+    });
+    document.addEventListener("click", function (e) { if (!lmenu.hidden && !lmenu.contains(e.target)) lopen(false); });
+    lmenu.addEventListener("focusout", function (e) { if (!lmenu.contains(e.relatedTarget) && e.relatedTarget !== lbtn) lopen(false); });
+    lmenu.querySelectorAll("a[data-code]").forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        try { localStorage.setItem("fg-lang", a.getAttribute("data-code")); } catch (err) {}
+        e.preventDefault(); location.href = a.getAttribute("href") + location.search + location.hash;
+      });
+    });
+  }
   document.querySelectorAll(".foot-langs a[data-code]").forEach(function (a) {
     a.addEventListener("click", function () { try { localStorage.setItem("fg-lang", a.getAttribute("data-code")); } catch (e) {} });
   });
 
-  // light and dark: the system's choice until the button is pressed, then the button's
+  // light and dark: (16.3) dark until the button is pressed, then the button's
   var mode = $("mode");
-  function isDark() {
-    var t = root.getAttribute("data-theme");
-    if (t) return t === "dark";
-    return !(window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
-  }
+  function isDark() { return root.getAttribute("data-theme") !== "light"; }
   function showMode() { if (mode) mode.setAttribute("aria-pressed", String(isDark())); }
   if (mode) mode.addEventListener("click", function () {
     if (worn) FG.unwear();
@@ -66,7 +85,6 @@
     try { localStorage.setItem("fg-theme", next); } catch (e) {}
     showMode();
   });
-  if (window.matchMedia) { var mq = window.matchMedia("(prefers-color-scheme: light)"); if (mq.addEventListener) mq.addEventListener("change", showMode); }
 
   // a worn theme (from the Themes page): the whole site takes its colours, in dark mode, until it is put away
   var TOKENS = ["--ground", "--bar", "--band", "--card", "--shot", "--raised", "--rule", "--line", "--text", "--dim", "--faint", "--nav", "--gold", "--gold-hover", "--eyebrow", "--frost", "--frost-hover"];
