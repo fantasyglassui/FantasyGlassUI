@@ -80,7 +80,7 @@
 .cs i { position: absolute; left: 8px; right: 8px; bottom: 5px; height: 3px; }
 .ct { display: grid; min-width: 0; }
 .ct a { font-weight: 600; overflow-wrap: anywhere; }
-.ct small { color: var(--faint); font-size: .82rem; line-height: 1.3; }
+.ct small { color: var(--faint); font-size: .82rem; line-height: 1.3; overflow-wrap: anywhere; }
 .ctable tbody tr:hover { background: var(--band); }
 .more { margin-top: 18px; }
 @media (max-width: 640px) {
@@ -91,6 +91,8 @@
   .cs b { font-size: .8rem; }
   .cn { gap: 7px; }
 }
+/* (16.3) Inter runs a little wider: tighter cells on a phone so the table fits */
+@media (max-width: 600px) { .ctable { font-size: .92rem; } .ctable th, .ctable td { padding: 8px 6px; } .ctable thead button { padding: 6px; } .cs { width: 40px; } .cn { gap: 8px; } }
 </style>
 </head>
 <body>

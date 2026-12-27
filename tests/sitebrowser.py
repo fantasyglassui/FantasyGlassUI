@@ -194,7 +194,16 @@ def main():
                     problems.append(f"{old} went to {page.url[len(base):]}, not {new}")
                 checked += 1
             page.goto(base + "/features/")
-            page.select_option("#lang", "/de/features/")
+            # (16.3) the short language button opens the menu; the current language takes the focus; a link switches
+            page.click("#lang-btn")
+            if page.get_attribute("#lang-btn", "aria-expanded") != "true" or page.evaluate("document.getElementById('lang-menu').hidden"):
+                problems.append("the language button does not open its menu")
+            if page.evaluate("document.activeElement && document.activeElement.getAttribute('data-code')") != "en":
+                problems.append("the language menu does not put the focus on the current language")
+            page.keyboard.press("Escape")
+            if not page.evaluate("document.getElementById('lang-menu').hidden"): problems.append("Escape does not close the language menu")
+            page.click("#lang-btn")
+            page.click('#lang-menu a[data-code="de"]')
             page.wait_for_url(base + "/de/features/")
             page.goto(base + "/features/")                     # (the choice is remembered: an English page opens German)
             if page.url != base + "/de/features/": problems.append("the chosen language is not remembered: " + page.url)
