@@ -342,8 +342,8 @@ def boot(slug, code):
 
 
 # the two fonts every page shows at once (headings and text), fetched early; Russian's text is Cyrillic
-PRELOAD_FONTS = {c: ['marcellus-latin-400-normal.woff2', 'source-sans-3-latin-400-normal.woff2'] for c in CODES}
-PRELOAD_FONTS['ru'] = ['source-sans-3-cyrillic-400-normal.woff2']
+PRELOAD_FONTS = {c: ['marcellus-latin-400-normal.woff2', 'inter-latin-400-normal.woff2'] for c in CODES}
+PRELOAD_FONTS['ru'] = ['inter-cyrillic-400-normal.woff2']
 
 
 def head(slug, code, opts, css_url, page_css):
