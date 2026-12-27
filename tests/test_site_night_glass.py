@@ -22,3 +22,18 @@ def test_inter_is_self_hosted():
     assert os.path.exists(os.path.join(SITE, 'fonts', 'LICENSE-inter.txt'))
     body = re.search(r'--body:\s*([^;]+);', css).group(1)
     assert body.strip().startswith('"Inter"'), body
+
+
+def root_block(css):
+    return re.search(r':root \{(.*?)\n\}', css, re.S).group(1)
+
+
+def test_dark_first_tokens():
+    css = read(BASE)
+    root = root_block(css)
+    for token, value in (('--ground', '#0a0c12'), ('--text', '#e8ebf2'), ('--dim', '#9aa3b5'), ('--gold', '#f1d38a')):
+        assert re.search(r'%s:\s*%s;' % (token, value), root), token
+    assert 'prefers-color-scheme: light' not in css            # light only when the visitor picks it
+    assert re.search(r':root\[data-theme="light"\]\s*\{[^}]*--ground:', css)
+    assert re.search(r'\.btn \{[^}]*border-radius:\s*999px', css)
+    assert '--cut:' not in css

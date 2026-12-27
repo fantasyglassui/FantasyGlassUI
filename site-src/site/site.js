@@ -51,13 +51,9 @@
     a.addEventListener("click", function () { try { localStorage.setItem("fg-lang", a.getAttribute("data-code")); } catch (e) {} });
   });
 
-  // light and dark: the system's choice until the button is pressed, then the button's
+  // light and dark: (16.3) dark until the button is pressed, then the button's
   var mode = $("mode");
-  function isDark() {
-    var t = root.getAttribute("data-theme");
-    if (t) return t === "dark";
-    return !(window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
-  }
+  function isDark() { return root.getAttribute("data-theme") !== "light"; }
   function showMode() { if (mode) mode.setAttribute("aria-pressed", String(isDark())); }
   if (mode) mode.addEventListener("click", function () {
     if (worn) FG.unwear();
@@ -66,7 +62,6 @@
     try { localStorage.setItem("fg-theme", next); } catch (e) {}
     showMode();
   });
-  if (window.matchMedia) { var mq = window.matchMedia("(prefers-color-scheme: light)"); if (mq.addEventListener) mq.addEventListener("change", showMode); }
 
   // a worn theme (from the Themes page): the whole site takes its colours, in dark mode, until it is put away
   var TOKENS = ["--ground", "--bar", "--band", "--card", "--shot", "--raised", "--rule", "--line", "--text", "--dim", "--faint", "--nav", "--gold", "--gold-hover", "--eyebrow", "--frost", "--frost-hover"];
