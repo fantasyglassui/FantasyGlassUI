@@ -76,3 +76,25 @@ def test_no_cut_corners_left():
                     if 'var(--cut)' in text or '--cut:' in text or re.search(r'clip-path:\s*polygon\(\s*\d+px 0,\s*100% 0,\s*100% calc', text):
                         left.append(os.path.relpath(os.path.join(dirpath, f), ROOT))
     assert not left, left
+
+
+HOME = os.path.join(ROOT, 'site-src', 'pages', 'home')
+
+
+def test_home_order_and_anchors():
+    # (run after make_i18n.py and build_site.py) the mockup's order, every old anchor still lands, nothing hidden
+    html = read(os.path.join(DOCS, 'index.html'))
+    order = ['hero', 'facts', 'why', 'try', 'look', 'packs-home', 'new', 'ready']
+    at = [html.find('id="%s"' % i) for i in order]
+    assert all(a > 0 for a in at), dict(zip(order, at))
+    assert at == sorted(at), dict(zip(order, at))
+    for anchor in ('families', 'guide-gold'):
+        assert 'id="%s"' % anchor in html, anchor
+    assert 'reveal' not in read(os.path.join(HOME, 'script.js'))
+    assert '.reveal' not in read(os.path.join(HOME, 'style.css'))
+    facts = re.search(r'id="facts".*?</div>\s*</section>', read(os.path.join(HOME, 'body.html')), re.S).group(0)
+    assert '{{themes}}' in facts and '{{switches}}' in facts
+    for code in ('de', 'ru', 'zh'):
+        assert '[[' not in read(os.path.join(DOCS, code, 'index.html')), code
+    for slug in ('planner', 'gold', 'analytics', 'workbench'):
+        assert 'curseforge.com/wow/addons/fantasy-glass-ui-%s' % slug in html, slug
