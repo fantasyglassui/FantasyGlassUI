@@ -196,18 +196,25 @@
 .coming-link, .latest .coming-link { margin: 10px 0 0; color: var(--frost); }
 .coming-link a { font-weight: 600; }
 
-/* Also from DustyMouse: AetherGuide and Warcrest, side by side */
-#aetherguide .eyebrow { margin-bottom: 14px; }
+/* Also from DustyMouse (16.3): AetherGuide and Warcrest, glass cards with each one's own colour */
+#aetherguide { padding-top: 24px; }
+#aetherguide h2 { margin-bottom: 32px; }
 .sisters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.card.ag { display: flex; align-items: flex-start; gap: 22px; padding: 24px; text-decoration: none; color: inherit;
-  background: linear-gradient(120deg, color-mix(in srgb, #73D1FF 10%, var(--card, transparent)), var(--card, transparent) 60%); }
-.card.ag.wc { background: linear-gradient(120deg, color-mix(in srgb, #e0b94c 12%, var(--card, transparent)), var(--card, transparent) 60%); }
-.ag-logo { flex: 0 0 auto; width: 84px; height: 84px; }
-.ag-text h3 { margin: 0 0 4px; font-size: 1.5rem; color: var(--text); }
-.ag-tag { color: var(--text); font-weight: 600; margin-bottom: 8px; }
-.ag:hover .more-link, .ag:focus-visible .more-link { text-decoration: underline; }
+.card.ag { --tint: #73D1FF; display: flex; flex-direction: column; gap: 16px; padding: 30px;
+  background: radial-gradient(130% 120% at 0% 0%, color-mix(in srgb, var(--tint) 14%, transparent), var(--glass) 55%); }
+.card.ag.wc { --tint: #e0b94c; }
+.card.ag:hover { --c: color-mix(in srgb, var(--tint) 55%, transparent); }
+.ag-top { display: flex; align-items: center; gap: 18px; }
+.ag-logo { flex: 0 0 auto; width: 72px; height: 72px; padding: 8px; border-radius: 18px; background: rgba(10,12,18,.55); border: 1px solid var(--glass-edge); }
+.ag-top h3 { margin: 0 0 2px; font: 400 1.75rem/1.1 var(--display); color: var(--text); }
+.ag-tag { margin: 0; color: var(--text); font-weight: 600; }
+.card.ag > p { margin: 0; }
+.ag-points { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ag-points li { padding: 6px 12px; border-radius: 999px; font-size: .88rem; color: var(--dim); background: var(--glass); border: 1px solid var(--glass-edge); }
+.ag-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 6px; }
+:root[data-theme="light"] .ag-logo { background: #0f1420; }
 @media (max-width: 900px) { .sisters { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 520px) { .card.ag { flex-direction: column; gap: 14px; padding: 20px; } .ag-logo { width: 68px; height: 68px; } }
+@media (max-width: 520px) { .card.ag { padding: 22px; } .ag-logo { width: 60px; height: 60px; } .ag-top h3 { font-size: 1.5rem; } }
 /* (15.0) The theme of the month: the gallery's pick, painted from its own colors */
 #month .tm-pick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 28px; align-items: center; margin-top: 18px; }
 #month .tm-pick[hidden] { display: none; }

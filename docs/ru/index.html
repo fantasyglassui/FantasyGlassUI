@@ -244,18 +244,25 @@
 .coming-link, .latest .coming-link { margin: 10px 0 0; color: var(--frost); }
 .coming-link a { font-weight: 600; }
 
-/* Also from DustyMouse: AetherGuide and Warcrest, side by side */
-#aetherguide .eyebrow { margin-bottom: 14px; }
+/* Also from DustyMouse (16.3): AetherGuide and Warcrest, glass cards with each one's own colour */
+#aetherguide { padding-top: 24px; }
+#aetherguide h2 { margin-bottom: 32px; }
 .sisters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.card.ag { display: flex; align-items: flex-start; gap: 22px; padding: 24px; text-decoration: none; color: inherit;
-  background: linear-gradient(120deg, color-mix(in srgb, #73D1FF 10%, var(--card, transparent)), var(--card, transparent) 60%); }
-.card.ag.wc { background: linear-gradient(120deg, color-mix(in srgb, #e0b94c 12%, var(--card, transparent)), var(--card, transparent) 60%); }
-.ag-logo { flex: 0 0 auto; width: 84px; height: 84px; }
-.ag-text h3 { margin: 0 0 4px; font-size: 1.5rem; color: var(--text); }
-.ag-tag { color: var(--text); font-weight: 600; margin-bottom: 8px; }
-.ag:hover .more-link, .ag:focus-visible .more-link { text-decoration: underline; }
+.card.ag { --tint: #73D1FF; display: flex; flex-direction: column; gap: 16px; padding: 30px;
+  background: radial-gradient(130% 120% at 0% 0%, color-mix(in srgb, var(--tint) 14%, transparent), var(--glass) 55%); }
+.card.ag.wc { --tint: #e0b94c; }
+.card.ag:hover { --c: color-mix(in srgb, var(--tint) 55%, transparent); }
+.ag-top { display: flex; align-items: center; gap: 18px; }
+.ag-logo { flex: 0 0 auto; width: 72px; height: 72px; padding: 8px; border-radius: 18px; background: rgba(10,12,18,.55); border: 1px solid var(--glass-edge); }
+.ag-top h3 { margin: 0 0 2px; font: 400 1.75rem/1.1 var(--display); color: var(--text); }
+.ag-tag { margin: 0; color: var(--text); font-weight: 600; }
+.card.ag > p { margin: 0; }
+.ag-points { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ag-points li { padding: 6px 12px; border-radius: 999px; font-size: .88rem; color: var(--dim); background: var(--glass); border: 1px solid var(--glass-edge); }
+.ag-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 6px; }
+:root[data-theme="light"] .ag-logo { background: #0f1420; }
 @media (max-width: 900px) { .sisters { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 520px) { .card.ag { flex-direction: column; gap: 14px; padding: 20px; } .ag-logo { width: 68px; height: 68px; } }
+@media (max-width: 520px) { .card.ag { padding: 22px; } .ag-logo { width: 60px; height: 60px; } .ag-top h3 { font-size: 1.5rem; } }
 /* (15.0) The theme of the month: the gallery's pick, painted from its own colors */
 #month .tm-pick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 28px; align-items: center; margin-top: 18px; }
 #month .tm-pick[hidden] { display: none; }
@@ -457,26 +464,20 @@
   <section class="section" id="aetherguide" aria-labelledby="ag-h">
     <div class="wrap">
       <div class="eyebrow">Ещё от DustyMouse</div>
-      <h2 id="ag-h" class="sr-only">Ещё от DustyMouse</h2>
+      <h2 id="ag-h">Другие бесплатные аддоны для WoW Forever</h2>
       <div class="sisters">
-        <a class="card ag" href="https://aetherguide.fantasyglassui.com" target="_blank" rel="noopener">
-          <svg class="ag-logo" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="agg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#73D1FF" stop-opacity="0.55"/><stop offset="0.55" stop-color="#1B3A5C" stop-opacity="0.55"/><stop offset="1" stop-color="#0A1A2E" stop-opacity="0.8"/></linearGradient></defs><circle cx="100" cy="100" r="90" fill="none" stroke="#73D1FF" stroke-opacity="0.35" stroke-width="3"/><line x1="100" y1="3" x2="100" y2="16" stroke="#73D1FF" stroke-opacity="0.8" stroke-width="4" stroke-linecap="round"/><polygon points="100,24 150,100 100,176 50,100" fill="url(#agg)" stroke="#73D1FF" stroke-width="4" stroke-linejoin="round"/><polygon points="100,24 68,72 86,80" fill="#F2FAFF" fill-opacity="0.22"/><polygon points="100,40 108,100 92,100" fill="#F2FAFF"/><polygon points="92,100 108,100 100,160" fill="#73D1FF" fill-opacity="0.6"/><circle cx="100" cy="100" r="7" fill="#0A0F1C" stroke="#73D1FF" stroke-width="3"/><path d="M154 34 L157 43 L166 46 L157 49 L154 58 L151 49 L142 46 L151 43 Z" fill="#F2FAFF" fill-opacity="0.9"/></svg>
-          <div class="ag-text">
-            <h3>AetherGuide</h3>
-            <p class="ag-tag">Каждое задание — в правильном порядке.</p>
-            <p>Гайд по заданиям для WoW Forever в том же стеклянном стиле: ваш следующий шаг, стрелка к нему, и он сам идёт дальше, когда вы берёте, выполняете и сдаёте задание. Подстраивается под вашу тему Fantasy Glass UI. Бесплатно, с полной кампанией 12-60 для Альянса и Орды.</p>
-            <span class="more-link">Перейти к AetherGuide <span aria-hidden="true">→</span></span>
-          </div>
-        </a>
-        <a class="card ag wc" href="https://warcrest-addon.com" target="_blank" rel="noopener">
-          <svg class="ag-logo" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#e0b94c" stroke-linejoin="miter"><path d="M43 24 L46 6 L60 16 L74 6 L77 24 Z" stroke-width="6"/><circle cx="60" cy="69" r="42" stroke-width="8"/><path d="M44 50 L48 88 L60 68 L72 88 L76 50" stroke-width="10"/></g></svg>
-          <div class="ag-text">
-            <h3>Warcrest</h3>
-            <p class="ag-tag">Одно окно для всей гильдии.</p>
-            <p>Бесплатный гильдейский аддон для WoW Forever: запись в рейды, DKP-аукционы добычи, оповещения об убийствах в PvP и доска войны, события гильдии, опросы и достижения — общие для всех соигроков без сайта и сервера.</p>
-            <span class="more-link">Перейти к Warcrest <span aria-hidden="true">→</span></span>
-          </div>
-        </a>
+        <article class="card ag">
+          <div class="ag-top"><svg class="ag-logo" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="agg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#73D1FF" stop-opacity="0.55"/><stop offset="0.55" stop-color="#1B3A5C" stop-opacity="0.55"/><stop offset="1" stop-color="#0A1A2E" stop-opacity="0.8"/></linearGradient></defs><circle cx="100" cy="100" r="90" fill="none" stroke="#73D1FF" stroke-opacity="0.35" stroke-width="3"/><line x1="100" y1="3" x2="100" y2="16" stroke="#73D1FF" stroke-opacity="0.8" stroke-width="4" stroke-linecap="round"/><polygon points="100,24 150,100 100,176 50,100" fill="url(#agg)" stroke="#73D1FF" stroke-width="4" stroke-linejoin="round"/><polygon points="100,24 68,72 86,80" fill="#F2FAFF" fill-opacity="0.22"/><polygon points="100,40 108,100 92,100" fill="#F2FAFF"/><polygon points="92,100 108,100 100,160" fill="#73D1FF" fill-opacity="0.6"/><circle cx="100" cy="100" r="7" fill="#0A0F1C" stroke="#73D1FF" stroke-width="3"/><path d="M154 34 L157 43 L166 46 L157 49 L154 58 L151 49 L142 46 L151 43 Z" fill="#F2FAFF" fill-opacity="0.9"/></svg><div><h3>AetherGuide</h3><p class="ag-tag">Каждое задание — в правильном порядке.</p></div></div>
+          <p>Гид по заданиям: показывает следующий шаг стрелкой и точкой на карте и сам идёт дальше, когда вы берёте, выполняете и сдаёте задания. Уровни опасности и помощь для режима Hardcore, списки торговцев по маршруту и пакеты гидов по профессиям, подземельям, транспорту и событиям. Стартовые зоны, затем кампания 12–60 для Альянса и Орды.</p>
+          <ul class="ag-points"><li>Под цвет вашей темы Fantasy Glass UI</li><li>Бесплатно, одной загрузкой</li></ul>
+          <div class="ag-links"><a class="btn small line" href="https://aetherguide.fantasyglassui.com" target="_blank" rel="noopener">Перейти к AetherGuide <span aria-hidden="true">→</span></a></div>
+        </article>
+        <article class="card ag wc">
+          <div class="ag-top"><svg class="ag-logo" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#e0b94c" stroke-linejoin="miter"><path d="M43 24 L46 6 L60 16 L74 6 L77 24 Z" stroke-width="6"/><circle cx="60" cy="69" r="42" stroke-width="8"/><path d="M44 50 L48 88 L60 68 L72 88 L76 50" stroke-width="10"/></g></svg><div><h3>Warcrest</h3><p class="ag-tag">Ваша гильдия — прямо из игры.</p></div></div>
+          <p>Менеджер гильдии: расписание рейдов, записи, DKP, учёт добычи и PvP в одном месте. Записи с сайта, из Discord и из игры собираются в один список, а аддон-компаньон держит его в актуальном виде и публикует новости в Discord.</p>
+          <ul class="ag-points"><li>Вход через Discord или Battle.net</li><li>Бесплатно и с открытым кодом</li></ul>
+          <div class="ag-links"><a class="btn small line" href="https://warcrest-addon.com" target="_blank" rel="noopener">Перейти к Warcrest <span aria-hidden="true">→</span></a><a class="btn small line" href="https://www.curseforge.com/wow/addons/warcrest" target="_blank" rel="noopener">Скачать на CurseForge</a></div>
+        </article>
       </div>
     </div>
   </section>

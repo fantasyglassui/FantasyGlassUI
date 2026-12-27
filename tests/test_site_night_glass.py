@@ -98,3 +98,17 @@ def test_home_order_and_anchors():
         assert '[[' not in read(os.path.join(DOCS, code, 'index.html')), code
     for slug in ('planner', 'gold', 'analytics', 'workbench'):
         assert 'curseforge.com/wow/addons/fantasy-glass-ui-%s' % slug in html, slug
+
+
+def test_other_addons_section():
+    # (16.3) Also from DustyMouse: a visible heading, each add-on's current description, and its own links
+    html = read(os.path.join(DOCS, 'index.html'))
+    sec = re.search(r'<section[^>]*id="aetherguide".*?</section>', html, re.S).group(0)
+    h2 = re.search(r'<h2[^>]*>', sec).group(0)
+    assert 'sr-only' not in h2
+    assert 'no website or server' not in sec                       # Warcrest has a website now
+    assert 'https://www.curseforge.com/wow/addons/warcrest' in sec
+    assert 'https://warcrest-addon.com' in sec and 'https://aetherguide.fantasyglassui.com' in sec
+    for card in re.findall(r'<article class="card ag.*?</article>', sec, re.S):
+        assert card.count('<a ') >= 1 and '<a ' not in card.split('<a ', 1)[1].split('</a>', 1)[0]   # no link inside a link
+    assert len(re.findall(r'<article class="card ag', sec)) == 2
