@@ -211,6 +211,19 @@ section.block > .wrap > header .eyebrow { margin: 0; }
 .lang { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); font-size: 0.9rem; }
 .lang svg { width: 18px; height: 18px; flex: none; }
 .lang select { min-height: 38px; padding: 6px 10px; font: 500 0.9rem/1.2 var(--body); color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+/* (16.3) the short language button and its menu (with JavaScript off, the select above shows instead) */
+.js .lang select, .js .lang > svg { display: none; }
+html:not(.js) .lang-btn { display: none; }
+.lang-pick { position: relative; }
+.lang-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; color: var(--nav); background: transparent; border: 1px solid var(--line); border-radius: 999px; font: 600 0.85rem/1 var(--body); letter-spacing: 0.04em; cursor: pointer; }
+.lang-btn:hover, .lang-btn[aria-expanded="true"] { color: var(--text); border-color: var(--gold); }
+.lang-btn svg { width: 16px; height: 16px; }
+.lang-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; min-width: 200px; margin: 0; padding: 8px; list-style: none; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.lang-menu[hidden] { display: none; }
+.lang-menu a { display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; color: var(--nav); text-decoration: none; font-size: 0.93rem; }
+.lang-menu a:hover, .lang-menu a:focus-visible { background: var(--glass); color: var(--text); }
+.lang-menu a[aria-current="true"] { color: var(--text); font-weight: 600; box-shadow: inset 3px 0 0 var(--gold); }
+@media (max-width: 1020px) { .lang-menu { right: auto; left: 0; } }
 .icon-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; color: var(--nav); background: transparent; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
 .icon-btn:hover { color: var(--text); border-color: var(--gold); }
 .icon-btn svg { width: 18px; height: 18px; }

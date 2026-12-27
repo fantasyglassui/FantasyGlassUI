@@ -37,3 +37,28 @@ def test_dark_first_tokens():
     assert re.search(r':root\[data-theme="light"\]\s*\{[^}]*--ground:', css)
     assert re.search(r'\.btn \{[^}]*border-radius:\s*999px', css)
     assert '--cut:' not in css
+
+
+DOCS = os.path.join(ROOT, 'docs')
+
+
+def header_of(path):
+    return re.search(r'<header class="site-head">(.*?)</header>', read(path), re.S).group(1)
+
+
+def test_language_button():
+    # (run after site-src/build_site.py) a short button that opens the languages; the select stays for no-JS
+    for page, code in (('index.html', 'EN'), (os.path.join('de', 'index.html'), 'DE')):
+        head = header_of(os.path.join(DOCS, page))
+        assert re.search(r'<select id="lang">', head)
+        assert len(re.findall(r'<option ', head)) == 9
+        btn = re.search(r'<button class="lang-btn"[^>]*>(.*?)</button>', head, re.S)
+        assert btn, page
+        assert 'aria-haspopup="true"' in btn.group(0) and 'aria-expanded="false"' in btn.group(0)
+        assert re.search(r'>\s*%s\s*<' % code, btn.group(1)) or btn.group(1).strip().endswith(code)
+        menu = re.search(r'<ul class="lang-menu"[^>]*hidden[^>]*>(.*?)</ul>', head, re.S)
+        assert menu, page
+        assert len(re.findall(r'<a [^>]*hreflang=', menu.group(1))) == 9
+    css = read(BASE)
+    assert re.search(r'html:not\(\.js\) \.lang-btn\s*\{[^}]*display:\s*none', css)
+    assert re.search(r'\.js \.lang select[^{]*\{[^}]*display:\s*none', css)

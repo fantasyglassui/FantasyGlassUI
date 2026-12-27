@@ -47,6 +47,29 @@
     try { localStorage.setItem("fg-lang", sel.options[sel.selectedIndex].getAttribute("data-code")); } catch (e) {}
     location.href = sel.value + location.search + location.hash;
   });
+  // (16.3) the short language button: a menu of the same links, opened by click or keyboard
+  var lbtn = $("lang-btn"), lmenu = $("lang-menu");
+  if (lbtn && lmenu) {
+    var lopen = function (on) {
+      lmenu.hidden = !on; lbtn.setAttribute("aria-expanded", String(on));
+      if (on) { var cur = lmenu.querySelector('a[aria-current="true"]') || lmenu.querySelector("a"); if (cur) cur.focus(); }
+    };
+    lbtn.addEventListener("click", function (e) { e.stopPropagation(); lopen(lmenu.hidden); });
+    lmenu.addEventListener("keydown", function (e) {
+      var links = Array.prototype.slice.call(lmenu.querySelectorAll("a")), i = links.indexOf(document.activeElement);
+      if (e.key === "Escape") { lopen(false); lbtn.focus(); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); links[(i + 1) % links.length].focus(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); links[(i - 1 + links.length) % links.length].focus(); }
+    });
+    document.addEventListener("click", function (e) { if (!lmenu.hidden && !lmenu.contains(e.target)) lopen(false); });
+    lmenu.addEventListener("focusout", function (e) { if (!lmenu.contains(e.relatedTarget) && e.relatedTarget !== lbtn) lopen(false); });
+    lmenu.querySelectorAll("a[data-code]").forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        try { localStorage.setItem("fg-lang", a.getAttribute("data-code")); } catch (err) {}
+        e.preventDefault(); location.href = a.getAttribute("href") + location.search + location.hash;
+      });
+    });
+  }
   document.querySelectorAll(".foot-langs a[data-code]").forEach(function (a) {
     a.addEventListener("click", function () { try { localStorage.setItem("fg-lang", a.getAttribute("data-code")); } catch (e) {} });
   });

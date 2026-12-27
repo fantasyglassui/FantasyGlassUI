@@ -268,6 +268,7 @@ def header(slug, code):
         items = ''.join(f'<li><a href="{page_url(p["slug"], code)}"' + (' aria-current="page"' if p['slug'] == slug else '') + f'>{t(p["nav"])}</a></li>' for p in more)
         cur = ' cur' if any(p['slug'] == slug for p in more) else ''
         links += f'<li class="nav-more{cur}"><details><summary>{t("More")}</summary><ul class="more-list">{items}</ul></details></li>'
+    menu = ''.join(f'<li><a href="{page_url(slug, c)}" hreflang="{HREFLANG.get(c, c)}" lang="{HREFLANG.get(c, c)}" data-code="{c}"' + (' aria-current="true"' if c == code else '') + f'>{LANG_NAMES[c]}</a></li>' for c in CODES)
     opts = ''.join(f'<option value="{page_url(slug, c)}" data-code="{c}" lang="{HREFLANG.get(c, c)}"' + (' selected' if c == code else '') + f'>{LANG_NAMES[c]}</option>' for c in CODES)
     return f'''<header class="site-head">
   <div class="wrap">
@@ -276,6 +277,7 @@ def header(slug, code):
       <ul>{links}</ul>
       <div class="head-tools">
         <label class="lang">{ICON_GLOBE}<span class="sr-only">{t("Language")}</span><select id="lang">{opts}</select></label>
+        <div class="lang-pick"><button class="lang-btn" id="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu"><span class="sr-only">{t("Language")}: </span>{ICON_GLOBE}<span aria-hidden="true">{code.upper()}</span></button><ul class="lang-menu" id="lang-menu" hidden>{menu}</ul></div>
         <button class="icon-btn mode" id="mode" type="button" aria-pressed="true" title="{e(t("Dark mode"))}"><span class="sr-only">{t("Dark mode")}</span>{ICON_MOON}{ICON_SUN}</button>
       </div>
     </nav>
