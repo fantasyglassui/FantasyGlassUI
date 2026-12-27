@@ -62,3 +62,17 @@ def test_language_button():
     css = read(BASE)
     assert re.search(r'html:not\(\.js\) \.lang-btn\s*\{[^}]*display:\s*none', css)
     assert re.search(r'\.js \.lang select[^{]*\{[^}]*display:\s*none', css)
+
+
+def test_no_cut_corners_left():
+    left = []
+    for folder in (SITE, os.path.join(ROOT, 'site-src', 'pages')):
+        for dirpath, _, files in os.walk(folder):
+            for f in files:
+                if f.endswith(('.css', '.html', '.js', '.py')):
+                    text = read(os.path.join(dirpath, f))
+                    # a box with two corners cut (the old shape); diamonds and pointed bars draw the add-on's Starcut
+                    # art and stay
+                    if 'var(--cut)' in text or '--cut:' in text or re.search(r'clip-path:\s*polygon\(\s*\d+px 0,\s*100% 0,\s*100% calc', text):
+                        left.append(os.path.relpath(os.path.join(dirpath, f), ROOT))
+    assert not left, left

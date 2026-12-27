@@ -26,7 +26,7 @@
 .ctable tbody th { font-weight: 400; }
 .cn { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .cs { flex: none; display: grid; place-items: center; width: 46px; height: 34px; border: 2px solid; position: relative;
-  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px); }
+  border-radius: 10px; }
 .cs b { font: 700 .95rem/1 var(--display); }
 .cs i { position: absolute; left: 8px; right: 8px; bottom: 5px; height: 3px; }
 .ct { display: grid; min-width: 0; }

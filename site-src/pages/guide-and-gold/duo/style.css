@@ -7,7 +7,7 @@ ol.steps { list-style: none; counter-reset: step; margin: 0; padding: 0; }
 ol.steps > li { counter-increment: step; position: relative; padding: 0 0 26px 64px; }
 ol.steps > li::before { content: counter(step); position: absolute; left: 0; top: -2px; width: 44px; height: 44px; display: grid; place-items: center;
   font: 400 1.35rem/1 var(--display); color: var(--gold); border: 1px solid var(--gold);
-  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+  border-radius: 10px; }
 ol.steps > li:not(:last-child)::after { content: ""; position: absolute; left: 22px; top: 50px; bottom: 8px; width: 1px; background: var(--rule); }
 ol.steps h2 { font-size: 1.45rem; margin: 6px 0 8px; }
 ol.steps p { color: var(--dim); margin: 0; max-width: 68ch; }

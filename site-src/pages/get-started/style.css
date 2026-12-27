@@ -50,7 +50,7 @@
 .ctable code { font: 600 0.9rem/1.4 var(--mono); color: var(--gold); }
 .ctable td:nth-child(2) { color: var(--dim); }
 .ctable td:last-child { text-align: right; }
-.copy { min-height: 36px; padding: 6px 12px; font-size: 0.85rem; --cut: 8px; }
+.copy { min-height: 36px; padding: 6px 12px; font-size: 0.85rem; }
 .tablewrap { overflow-x: auto; }
 #anone { margin-top: 12px; }
 

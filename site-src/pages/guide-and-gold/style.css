@@ -35,7 +35,6 @@ ol.howtos p { margin: 0; }
 .tour-start { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 16px 0 0; }
 .tour-start[hidden], .tour[hidden] { display: none; }
 .tour {
-  --cut: 14px;
   position: fixed; z-index: 30; left: 50%; bottom: 16px; transform: translateX(-50%);
   width: min(600px, calc(100% - 32px)); max-height: calc(100vh - 120px); overflow-y: auto;
   padding: 18px 22px 16px; --c: var(--gold); --fill: var(--card); color: var(--text);

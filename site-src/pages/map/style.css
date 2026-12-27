@@ -2,7 +2,7 @@
    sea of the art (the same in light and dark); everything around it uses the site's tokens. */
 .worldmap { display: grid; gap: 18px; padding-block: 22px 48px; }
 .map-frame { --sea: #2e3c44; position: relative; border: 1px solid var(--gold); background: var(--sea);
-  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
+  border-radius: var(--radius); }
 .map { width: 100%; height: clamp(340px, 72vh, 780px); background: var(--sea); }
 .map-wait { position: absolute; inset: auto 0 0 0; margin: 0; padding: 10px 16px; color: #e7e9f4; background: #12141a; }
 .js .map-wait { display: none; }

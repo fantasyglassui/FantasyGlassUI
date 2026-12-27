@@ -50,7 +50,7 @@ ul.ideas { list-style: none; margin: 0; padding: 0; display: grid; grid-template
 .sketch li:last-child { padding-bottom: 0; }
 .sketch ol { counter-reset: sk; }
 .sketch ol li { counter-increment: sk; }
-.sketch ol li::before { content: counter(sk); position: absolute; left: 0; top: 0; width: 22px; height: 22px; display: grid; place-items: center; font: 700 .78rem/1 var(--body); color: var(--on-gold); background: var(--gold); clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px); }
+.sketch ol li::before { content: counter(sk); position: absolute; left: 0; top: 0; width: 22px; height: 22px; display: grid; place-items: center; font: 700 .78rem/1 var(--body); color: var(--on-gold); background: var(--gold); border-radius: 6px; }
 .sketch ol li:not(:last-child)::after { content: ""; position: absolute; left: 10px; top: 24px; bottom: 2px; border-left: 2px dotted var(--gold); }
 .sketch ul li::before { content: ""; position: absolute; left: 7px; top: .5em; width: 8px; height: 8px; background: var(--gold); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 .sketch code { white-space: nowrap; }
