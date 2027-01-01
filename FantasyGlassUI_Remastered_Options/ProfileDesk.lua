@@ -7,7 +7,7 @@ local B={}
 F.profileDesk=B
 local A,D=F.profiles,F.store
 local modes={"Overview","Characters","History","Legacy","Roles"}
-local tabs={"Overview","Copy settings","History","16.2.1","Roles"}   -- (17.0 in Fantasy Glass UI: role profiles)
+local tabs={"Overview","Copy settings","History","16.2.1","Roles and content"}   -- (17.0 in Fantasy Glass UI: role and content profiles)
 local filters={"All","Appearance","Placement","Comfort","Readouts"}
 local p,draw,refresh,choose
 local function visible(t,v) if v then t:Show() else t:Hide() end end
@@ -163,13 +163,28 @@ end
 -- (17.0 in Fantasy Glass UI: role profiles) Link a saved profile to each role and spec (Configuration/RoleProfiles.lua).
 -- Each click edits the studio draft only; Review changes, then Apply, keeps it.
 local RP=F.roleProfiles
+-- (17.0 in Fantasy Glass UI: profiles by content) Dungeon, Raid, Arena, Battleground and Open world links in a third
+-- column, the content switch and the order beside the role switch, and Save current as / Delete for the library.
+-- Every row has a fixed slot: roles in the first column, specs in the second (hidden without specializations), content
+-- in the third.
+local slots={}
+for _,k in ipairs({"TANK","HEALER","DAMAGER"}) do slots[#slots+1]={key=RP.roles[k][1],label=RP.roles[k][2],column=1} end
+for i,key in ipairs(RP.specs) do slots[#slots+1]={key=key,spec=i,column=2} end
+for _,c in ipairs(RP.contents) do slots[#slots+1]={key=c[2],label=c[3],column=3} end
 local function drawRoles()
     local d=W.hub.draft
     local on=d.values.profileByRole==true
+    local onContent=d.values.profileByContent==true
     p.roleToggle.caption:SetText(T("Profile by role").."    /    "..T(on and "On" or "Off"))
     p.roleToggle:highlight(on)
+    p.contentToggle.caption:SetText(T("Profile by content").."    /    "..T(onContent and "On" or "Off"))
+    p.contentToggle:highlight(onContent)
+    p.order.caption:SetText(T(d.values.profileOrder or "Content first"))
+    p.order:highlight(on and onContent)
+    local at={}
+    for _,r in ipairs(B.links) do at[r.key]=r end
     for i,b in ipairs(p.roleRows) do
-        local r=B.links[i]
+        local r=at[slots[i].key]
         b.key=r and r.key
         if r then
             b.name:SetText(r.label)
@@ -180,18 +195,17 @@ local function drawRoles()
     end
     local _,names=F.library.readAll()
     local count=names and #names or 0
-    p.roleNote:SetText(T(count==0 and "No saved profiles yet. Save your applied settings with /fgui library save <name>, then link it here."
-        or "Click to pick the saved profile for each. It goes on when your role or spec changes, out of combat only. /fgui library save <name> saves another."))
+    p.roleNote:SetText(T(count==0 and "No saved profiles yet. Type a name under Save current as to save your applied settings, then link it here."
+        or "Click to pick the saved profile for each; right-click goes back. It goes on when your role, spec or content changes, out of combat only."))
+    p.savedList:SetText(count>0 and table.concat(names,"   ·   ") or "")
     visible(p.roleReview,#S.changed(d)>0)
 end
 local function rolesList()
     local list={}
-    for _,k in ipairs({"TANK","HEALER","DAMAGER"}) do
-        local role=RP.roles[k]
-        list[#list+1]={key=role[1],label=T(role[2])}
-    end
-    if RP.hasSpecs() then
-        for i,key in ipairs(RP.specs) do list[#list+1]={key=key,label=RP.specName(i)} end
+    for _,slot in ipairs(slots) do
+        if slot.spec then
+            if RP.hasSpecs() then list[#list+1]={key=slot.key,label=RP.specName(slot.spec)} end
+        else list[#list+1]={key=slot.key,label=T(slot.label)} end
     end
     return list
 end
@@ -211,6 +225,68 @@ function B.toggle()
     S.edit(d,"profileByRole",d.values.profileByRole~=true)
     drawRoles()
 end
+function B.toggleContent()
+    local d=W.hub.draft
+    S.edit(d,"profileByContent",d.values.profileByContent~=true)
+    drawRoles()
+end
+function B.order()
+    local d=W.hub.draft
+    S.next(d,"profileOrder")
+    drawRoles()
+end
+-- Save current as: the applied settings (what /fgui library save saves), under a checked name. A name already saved
+-- asks first: the button turns to Overwrite, and the next click replaces it. Typing again asks again.
+local function status(text) p.saveStatus:SetText(text or "") end
+local function saveCaption()
+    p.saveButton.caption:SetText(T(B.overwrite and "Overwrite" or "Save"))
+    p.deleteButton.caption:SetText(T(B.deleting and "Confirm delete" or "Delete"))
+end
+local function typed()
+    local name=(p.saveName:GetText() or ""):match("^%s*(.-)%s*$")
+    if F.clean(name,40) then return name end
+end
+function B.saveAs()
+    local name=typed()
+    B.deleting=nil
+    if not name then
+        B.overwrite=nil saveCaption()
+        status(T("Use a short name (up to 40 letters) with no special characters.")) return false
+    end
+    local copies=F.library.readAll()
+    if copies and copies[name] and B.overwrite~=name then
+        B.overwrite=name saveCaption()
+        status(string.format(T("%s is already saved. Click Overwrite to replace it."),name)) return false
+    end
+    local ok,msg=F.library.save(name,B.overwrite==name)
+    B.overwrite=nil saveCaption()
+    if not ok then status(T(msg)) return false end
+    p.saveName:SetText(name) p.saveName:ClearFocus()
+    status(string.format(T("Saved as %s."),name))
+    drawRoles()
+    return true
+end
+function B.remove()
+    local name=typed()
+    B.overwrite=nil
+    local copies=F.library.readAll()
+    if not name or not copies or not copies[name] then
+        B.deleting=nil saveCaption()
+        status(name and string.format(T("No saved profile is called %s."),name) or T("Use a short name (up to 40 letters) with no special characters."))
+        return false
+    end
+    if B.deleting~=name then
+        B.deleting=name saveCaption()
+        status(string.format(T("Delete %s? Click again to confirm."),name)) return false
+    end
+    B.deleting=nil saveCaption()
+    local ok,msg=F.library.remove(name)
+    if not ok then status(T(msg)) return false end
+    p.saveName:SetText("")
+    status(string.format(T("Deleted %s."),name))
+    drawRoles()
+    return true
+end
 refresh=function()
     local mode=B.mode
     for i,b in ipairs(p.tabs) do b:highlight(mode==modes[i]) end
@@ -221,6 +297,7 @@ refresh=function()
     if overview then summary() return end
     if mode=="Roles" then
         B.links=rolesList()
+        B.overwrite,B.deleting=nil,nil saveCaption() status()
         p.note:SetText(T("Only profiles you saved are used. The switch waits for the end of a fight. /fgui undo goes back."))
         drawRoles()
         return
@@ -241,9 +318,10 @@ local function build()
     p.tabs={}
     for i,k in ipairs(tabs) do
         local mode=modes[i]
-        p.tabs[i]=U.button(p,246+(i-1)*118,16,112,44,T(k),function() B.mode=mode refresh() end)
+        -- (17.0 in Fantasy Glass UI: profiles by content) a wider last tab for "Roles and content"
+        p.tabs[i]=U.button(p,246+(i-1)*110,16,i<5 and 104 or 150,44,T(k),function() B.mode=mode refresh() end)
     end
-    p.refresh=U.button(p,836,16,133,44,T("Refresh"),refresh)
+    p.refresh=U.button(p,842,16,127,44,T("Refresh"),refresh)
     p.back=U.button(p,978,16,134,44,T("Back"),function() W.back("Home") end)
     p.overview=U.box(p,24,91,1088,490)
     local o=p.overview o.panel=p
@@ -298,18 +376,42 @@ local function build()
     -- (17.0 in Fantasy Glass UI: role profiles) the Roles tab
     p.roles=U.box(p,24,82,1088,510)
     local rb=p.roles rb.panel=p
-    p.roleToggle=U.button(rb,0,0,540,50,"",function() B.toggle() end)
+    p.roleToggle=U.button(rb,0,0,356,50,"",function() B.toggle() end)
     p.roleToggle.helpText=T("Off by default. On: when your role or spec changes, its linked profile goes on, out of combat.")
+    -- (17.0 in Fantasy Glass UI: profiles by content) the content switch, the order, a third column and Save current as
+    p.contentToggle=U.button(rb,366,0,356,50,"",function() B.toggleContent() end)
+    p.contentToggle.helpText=T("Off by default. On: entering a dungeon, raid, arena, battleground or the open world puts its linked profile on, out of combat.")
+    p.order=U.button(rb,732,0,356,50,"",function() B.order() end)
+    p.order.helpText=T("Which link wins when both are on. Content first: content, then spec, then role. Role first: spec, then role, then content.")
     p.roleRows={}
-    for i=1,7 do
-        local b=U.button(rb,i<=3 and 0 or 548,62+(i<=3 and i-1 or i-4)*60,540,54,"",function(self,mouse)
+    local rowOf={0,0,0}
+    for i,slot in ipairs(slots) do
+        local c=slot.column
+        rowOf[c]=rowOf[c]+1
+        local b=U.button(rb,(c-1)*366,60+(rowOf[c]-1)*54,356,48,"",function(self,mouse)
             if self.key then B.cycle(self.key,mouse=="RightButton" and -1 or 1) end
         end)
-        b.name=U.label(b,16,0,230,54,"",17)
-        b.value=U.label(b,250,0,276,54,"",17,amber,"RIGHT")
+        b.name=U.label(b,14,0,160,48,"",16)
+        b.value=U.label(b,176,0,166,48,"",16,amber,"RIGHT")
         p.roleRows[i]=b
     end
-    p.roleNote=U.label(rb,0,316,800,120,"",16,muted)
+    U.label(rb,0,336,356,30,T("Save current as"),16,amber)
+    U.rect(rb,0,370,356,46,{.012,.025,.044})
+    p.saveName=U.box(rb,12,370,336,46,"EditBox")
+    p.saveName:SetFontObject(GameFontHighlight) p.saveName:SetAutoFocus(false)
+    p.saveName:SetMaxLetters(60)
+    p.saveName:SetScript("OnEnterPressed",function() B.saveAs() end)
+    p.saveName:SetScript("OnEscapePressed",function(self) self:ClearFocus() end)
+    p.saveName:SetScript("OnTextChanged",function(_,user)
+        if user and (B.overwrite or B.deleting) then B.overwrite,B.deleting=nil,nil saveCaption() status() end
+    end)
+    p.saveButton=U.button(rb,366,370,170,46,T("Save"),function() B.saveAs() end)
+    p.saveButton.helpText=T("Saves your applied settings (not the unapplied draft) as a profile you can link. Out of combat only.")
+    p.deleteButton=U.button(rb,546,370,176,46,T("Delete"),function() B.remove() end)
+    p.deleteButton.helpText=T("Deletes the saved profile named in the box. A link to it then changes nothing.")
+    p.saveStatus=U.label(rb,732,336,356,80,"",15,muted)
+    p.savedList=U.label(rb,0,420,800,30,"",14,muted)
+    p.roleNote=U.label(rb,0,450,800,56,"",15,muted)
     p.roleReview=U.button(rb,828,453,260,47,T("Review changes"),function() W.back("Review") end)
     p.note=U.label(p,25,597,1085,72,"",16,muted)
 end

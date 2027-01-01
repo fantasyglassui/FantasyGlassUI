@@ -131,6 +131,7 @@ local destinations={
     {"Design exchange","exchange","","import export sharing paste copy portable preview"},
     {"Share your setup","share","","whole profile code export import copy paste preview"},   -- (17.0 in Fantasy Glass UI: share your setup)
     {"Role profiles","roles","","profiles tank healer damage spec specialization switch"},   -- (17.0 in Fantasy Glass UI: role profiles)
+    {"Content profiles","roles","","profiles dungeon raid arena battleground open world instance content switch save current as delete"},   -- (17.0 in Fantasy Glass UI: profiles by content)
     {"Benchmarks","benchmarks","","frame distribution histogram comparison owners performance capture"},
 }
 local function matches(query,source)
