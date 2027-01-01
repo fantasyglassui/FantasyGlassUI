@@ -503,7 +503,7 @@ function E.arrange(plan)
         if unit=="target" then F.units.cast=p end
         p:SetWidth(plan.span)
         p.base:SetWidth(plan.span)
-        L.place(p,parent,unit=="player" and plan.px or plan.tx,unit=="player" and plan.playerY or plan.castY)
+        L.place(p,parent,unit=="player" and (plan.playerCastX or plan.px) or (plan.targetCastX or plan.tx),unit=="player" and plan.playerY or plan.castY)   -- (one Move for everything: castDX)
         p.caption:SetWidth(plan.span-128)
         L.place(p.note,p,plan.span-116,0)
         U.font(p.caption,math.min(s.size,21))

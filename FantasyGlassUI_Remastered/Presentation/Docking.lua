@@ -59,7 +59,7 @@ function L.field(v,sw,sh,height,lead,roster)
     end
     if v.flexDock then return free(l,t,r,b,360,height,lead,roster) end
 end
-function L.roster(v,sw,sh,n,lead,groups)
+local function dockRoster(v,sw,sh,n,lead,groups)
     if n<1 or n>40 or n%1~=0 then return end
     local width=math.max(160,math.ceil(v.font*1.32))
     if v.raidCues then width=math.max(width,math.ceil(v.font*1.68),224) end
@@ -136,6 +136,16 @@ function L.roster(v,sw,sh,n,lead,groups)
         for cols=maxColumns,1,-1 do local a=try(cols) if a then return a end end
         for cols=maxColumns+1,math.min(n,10) do local a=try(cols) if a then return a end end
     end
+end
+-- (17.0 in Fantasy Glass UI: one Move for everything) raidDX/raidDY move the roster from where its dock puts it
+-- (Move mode), held on the screen; the dock, its fallbacks and its fit are chosen as before.
+function L.roster(v,sw,sh,n,lead,groups)
+    local a=dockRoster(v,sw,sh,n,lead,groups)
+    if a then
+        a.x=a.x+L.hold(v.raidDX,a.x,a.w,sw)
+        a.y=a.y+L.hold(v.raidDY,a.y,a.h,sh)
+    end
+    return a
 end
 function L.fieldHeight(v)
     local rows=(v.guideStep and 3 or 0)+(v.showPin and 2 or 0)+(v.guide and 1 or 0)+(v.item>0 and 1 or 0)

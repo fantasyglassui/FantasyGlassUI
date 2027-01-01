@@ -70,7 +70,9 @@ test('17.0 frames stand in for 16.x ones only while the 17.0 build is loaded and
  assert(ns.To17('') and sent=='' and ns.To17('setup') and sent=='setup' and ns.To17('bags')==false)
  assert(ns.To17('move') and sent=='move')
  local moved=false; ns.ToggleMove=function() moved=true end
- sent=nil; assert(ns.To17('move more') and moved and sent==nil)
+ sent=nil; assert(ns.To17('move panels') and moved and sent==nil)
+ moved=false; sent=nil; assert(ns.To17('move more') and sent=='move' and not moved)   -- (one Move for everything)
+ sent=nil; assert(ns.To17('move all') and sent=='move' and not moved)
  ns.ToggleMove=nil
  _G.FantasyGlassUI17=nil
 end)
@@ -161,10 +163,10 @@ test('the game\'s frames put away keep their events and come back working; focus
  _G.FantasyGlassUI17=nil
 end)
 test('17.0 answers the commands it does the job of; the core keeps its own, and /fgui classic runs the 16.x one',function()
- for _,m in ipairs({'','setup','studio','hud on','layout','profiles','status','windows','windows inventory','alerts','tools','rules','rules pause','move','move x'}) do
+ for _,m in ipairs({'','setup','studio','hud on','layout','profiles','status','windows','windows inventory','alerts','tools','rules','rules pause','move','move x','move more','move all'}) do
   assert(ns.Goes17(m),m)
  end
- for _,m in ipairs({'studio designer','windows reset','alerts list','rules enable','move more','guide','gold','plan','bars','gallery','check','safe','undo','report','help','packs','perf','market','set Bulwark'}) do
+ for _,m in ipairs({'studio designer','windows reset','alerts list','rules enable','move panels','guide','gold','plan','bars','gallery','check','safe','undo','report','help','packs','perf','market','set Bulwark'}) do
   assert(not ns.Goes17(m),m)
  end
  local o={}; local F=Build17(o)
@@ -173,7 +175,7 @@ test('17.0 answers the commands it does the job of; the core keeps its own, and 
  assert(ns.To17('classic status')=='status' and ns.To17('classic')==false)
  assert(ns.To17('guide')==false and ns.To17('windows reset')==false)
  local moved; ns.ToggleMove=function() moved=true end
- o.sent=nil; assert(ns.To17('move more')==true and moved and o.sent==nil)
+ o.sent=nil; assert(ns.To17('move panels')==true and moved and o.sent==nil)
  ns.ToggleMove=nil
  assert(ns.Knows17('units') and ns.Knows17('Formation raid') and not ns.Knows17('nonsense') and not ns.Knows17(''))
  _G.FantasyGlassUI17=nil
@@ -190,7 +192,7 @@ test('every word the 17.0 build answers is in the list the core hands on, and no
  for w in pairs(ns.WORDS17) do assert(words[w],w) end
 end)
 test('/fgui help is one list: 17.0\'s commands first, the core\'s that 17.0 now answers as /fgui classic',function()
- local lines={{'Everyday'},{'/fgui','open the options'},{'/fgui move','arrange your panels'},{'/fgui guide','your quest guides'},{'/fgui setup layout','the setup again'},{'/fgui move more','the other panels'}}
+ local lines={{'Everyday'},{'/fgui','open the options'},{'/fgui move','arrange your panels'},{'/fgui guide','your quest guides'},{'/fgui setup layout','the setup again'},{'/fgui move panels','the other panels'}}
  assert(ns.Help17(lines)==lines)
  local o={}; Build17(o)
  local out=ns.Help17(lines)
@@ -200,7 +202,7 @@ test('/fgui help is one list: 17.0\'s commands first, the core\'s that 17.0 now 
  assert(by['/fgui classic']=='the 16.x settings window' and by['/fgui classic move']=='arrange your panels')
  local seen={}
  for _,l in ipairs(out) do if l[2] then assert(not seen[l[1]],l[1]); seen[l[1]]=true end end
- assert(by['/fgui guide']=='your quest guides' and by['/fgui move more']=='the other panels' and by['/fgui classic setup layout'])
+ assert(by['/fgui guide']=='your quest guides' and by['/fgui move panels']=='the other panels' and by['/fgui classic setup layout'])
  for _,l in ipairs(ns.HELP17) do assert(by[l[1]]==l[2]) end
  _G.FantasyGlassUI17=nil
 end)

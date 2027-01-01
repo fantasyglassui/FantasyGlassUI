@@ -39,6 +39,8 @@ end
 join("Field","Activity","keystoneTimer")
 join("Layout","Placement","editModeFollow")
 -- (end 17.0 retail: Mythic+ timer and Edit Mode)
+-- (17.0 in Fantasy Glass UI: one Move for everything) each piece's own place, found by search
+join("Layout","Placement","partyDX partyDY linkDX linkDY castDX castDY barDX barDY raidDX raidDY opponentDX opponentDY keystoneDX keystoneDY")
 
 function M.count(v)
     if v.font>=175 or v.menuDensity=="Roomy" then return 4 end

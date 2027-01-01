@@ -10,7 +10,7 @@ Canonical routes are deliberately blocked in combat, including when the client c
 
 Where the 17.0 build and the core both have a command for the same job, 17.0's answers `/fgui`:
 
-- `/fgui` (alone), `/fgui setup`, `/fgui hud`, `/fgui layout`, `/fgui profiles`, `/fgui status`, `/fgui windows` (not `/fgui windows reset`), `/fgui move` (not `/fgui move more`), and the bare `/fgui studio`, `/fgui alerts`, `/fgui tools` and `/fgui rules` (with `pause` or `resume`) open or run 17.0's. The longer core forms (`/fgui studio designer`, `/fgui alerts list`, `/fgui tools advisor` ...) stay the core's.
+- `/fgui` (alone), `/fgui setup`, `/fgui hud`, `/fgui layout`, `/fgui profiles`, `/fgui status`, `/fgui windows` (not `/fgui windows reset`), `/fgui move` (also `/fgui move more` and `/fgui move all`; not `/fgui move panels`), and the bare `/fgui studio`, `/fgui alerts`, `/fgui tools` and `/fgui rules` (with `pause` or `resume`) open or run 17.0's. The longer core forms (`/fgui studio designer`, `/fgui alerts list`, `/fgui tools advisor` ...) stay the core's.
 - `/fgui set <17.0 setting> <value>` is 17.0's; `/fgui set <gear set>` still puts on an equipment set.
 - The core keeps the words whose 16.x command does a job 17.0 does not take (the quest guide, bars, gallery, gold, the packs' words such as `/fgui plan`, `/fgui perf`, `/fgui packs`) and the troubleshooting words for the whole add-on (`/fgui check`, `/fgui report`, `/fgui undo`). `/fgui safe` puts the core and the 17.0 frames into safe mode together (`/fgui resume` takes 17.0 out alone).
 - A word the core does not have goes to 17.0 only when 17.0 has it; otherwise the core's "did you mean" answers.

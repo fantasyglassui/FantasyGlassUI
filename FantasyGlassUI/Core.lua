@@ -4255,7 +4255,7 @@ ns.helpLines = {
     { "/fgui switches", "every switch on and off at a glance, and those waiting for a /reload" },
     { "/fgui quicksetup", "the setup in three questions" },
     { "/fgui classic", "the 16.x settings window" },     -- (17.0)
-    { "/fgui move more", "moves the minimap, bags, quest list and bars (/fgui move places the 17.0 frames)" },     -- (17.0)
+    { "/fgui move panels", "moves only the minimap, bags, quest list and bars (/fgui move moves everything)" },     -- (17.0: one Move for everything)
     { "/fgui tour windows", "a walk through the main windows" },
     { "/fgui assign <name>", "a tank you heal, marked on the raid frames (again to take off; alone: the list)" },     -- (15.0)
     { "/fgui finisher <spell> <points>", "the finisher the combo bar lights for, and at how many points" },     -- (15.0)

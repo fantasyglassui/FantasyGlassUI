@@ -216,7 +216,9 @@ ns.TO17 = { [""] = true, setup = true, hud = true, studio = "bare", layout = tru
                     and F.settings.fields[key] ~= nil
             end,
             rules = function(rest) return rest == "" or rest == "pause" or rest == "resume" end,
-            move = function(rest) return rest ~= "more" and rest ~= "all" and rest ~= "panels" end }
+            -- (one Move for everything) /fgui move, move more and move all: 17.0's Move, which opens the 16.x panel
+            -- movers with it; /fgui move panels: only the 16.x panel movers
+            move = function(rest) return rest ~= "panels" end }
 local function Split(msg)
     local word, rest = msg:match("^%s*(%S*)%s*(.-)%s*$")
     return (word or ""):lower(), rest or ""
@@ -250,8 +252,9 @@ function ns.Knows17(msg)
     if type(msg) ~= "string" or not ns.Remastered17() then return false end
     return ns.WORDS17[(Split(msg))] == true
 end
--- The bare /fgui, /fgui setup and the words above go to 17.0; /fgui move more moves the 16.x panels (minimap,
--- bags, quest list, bars) as /fgui move always did. Returns true when 17.0 took it, or the 16.x command to run
+-- The bare /fgui, /fgui setup and the words above go to 17.0; /fgui move (and move more, move all) is 17.0's one
+-- Move for everything, the 16.x panels with it; /fgui move panels moves only the 16.x panels (minimap, bags, quest
+-- list, bars), as /fgui move once did. Returns true when 17.0 took it, or the 16.x command to run
 -- when it was /fgui classic <command>.
 function ns.To17(msg)
     local F = ns.Remastered17()
@@ -285,7 +288,7 @@ end
 ns.HELP17 = {
     { "/fgui", "the 17.0 studio: your frames, design and layout" },
     { "/fgui setup", "the 17.0 guided setup" },
-    { "/fgui move", "place the 17.0 frames (drag, then Review and Apply to keep it)" },
+    { "/fgui move", "move everything: each 17.0 frame on its own and the 16.x panels (Review and Apply keeps the frames)" },   -- (one Move for everything)
     { "/fgui studio", "the 17.0 studio settings" },
     { "/fgui hud on", "the 17.0 frames on (off: the game's own, or the 16.x frames after a /reload)" },
     { "/fgui search <words>", "find a 17.0 setting" },
