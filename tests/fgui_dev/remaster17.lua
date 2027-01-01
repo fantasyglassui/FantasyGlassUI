@@ -172,4 +172,88 @@ test('17.0 frames stand in for 16.x ones only while the 17.0 build is loaded and
  ns.ToggleMove=nil
  _G.FantasyGlassUI17=nil
 end)
-assert(n==18)
+-- (17.0) 17.0 everywhere, in its look: 16.x's theme follows the 17.0 design (FantasyGlassUI/Look17.lua)
+local function LoadLook(over)
+ local m={db={},themes={},MEDIA=ns.MEDIA}
+ for k,v in pairs(over or {}) do m[k]=v end
+ assert(loadfile('FantasyGlassUI/Look17.lua'))('FantasyGlassUI',m)
+ return m
+end
+local NINE={'Obsidian','Glacier','Sapphire','Royal Sovereign','Dragonfire','Emerald Grove','Astral','Eclipse','Aurora'}
+test('each of the nine 17.0 designs is its own 16.x Signature design, and its art is in the add-on',function()
+ local m=LoadLook()
+ local sig=io.open('FantasyGlassUI/SignatureThemes.lua'):read('*a')
+ local style=io.open('FantasyGlassUI_Remastered/Presentation/Style.lua'):read('*a')
+ local seen={}
+ for _,d in ipairs(NINE) do
+  local key=m.Follow17Key(d)
+  assert(key and not seen[key],d); seen[key]=true
+  assert(sig:find('{"'..key:sub(5)..'", "'..d..'"',1,true),key)
+  assert(style:find(d:find(' ') and ('["'..d..'"]={') or (d..'={'),1,true),d)
+  local folder=d:lower():gsub(' ','_')
+  assert(io.open('FantasyGlassUI/Media/starcut/signature/'..folder..'/divider.tga'),folder):close()
+  assert(io.open('FantasyGlassUI/Ornaments/'..folder..'.tga'),folder):close()
+  assert(m.Ornament17Path(d)=='Interface\\AddOns\\FantasyGlassUI\\Ornaments\\'..folder..'.tga')
+ end
+ assert(m.Follow17Key('Amethyst')==nil and m.Follow17Key(nil)==nil and m.Ornament17Path('Nope')==nil)
+ for _,f in ipairs({'Corner','Enamel','Shade'}) do assert(io.open('FantasyGlassUI/Menu/'..f..'.tga'),f):close() end
+end)
+test('following 17.0 keeps the player\'s own theme once, and wears the design with its exact accent',function()
+ local m=LoadLook()
+ local db={theme='MIDNIGHT',accent='VIOLET',customAccent={.1,.2,.3}}
+ assert(m.Follow17Into(db,'Astral',{.77,.66,1})==true)
+ assert(db.theme=='SIG_ASTRAL' and db.accent=='CUSTOM' and db.customAccent[1]==.77 and db.customAccent[3]==1)
+ assert(db.follow17Keep.theme=='MIDNIGHT' and db.follow17Keep.accent=='VIOLET' and db.follow17Keep.customAccent[2]==.2)
+ assert(m.Follow17Into(db,'Astral',{.77,.66,1})==false)
+ assert(m.Follow17Into(db,'Dragonfire',{1,.53,.27})==true and db.theme=='SIG_DRAGONFIRE' and db.follow17Design=='Dragonfire')
+ assert(db.follow17Keep.theme=='MIDNIGHT')
+ assert(m.Follow17Into(db,'Nope',{1,1,1})==false and db.theme=='SIG_DRAGONFIRE')
+end)
+test('the player\'s own theme comes back, exactly as it was',function()
+ local m=LoadLook()
+ local db={theme='SIG_GLACIER'}
+ m.Follow17Into(db,'Aurora',{.39,.98,.85})
+ assert(m.Follow17Back(db)==true)
+ assert(db.theme=='SIG_GLACIER' and db.accent==nil and db.customAccent==nil and db.follow17Keep==nil and db.follow17Design==nil)
+ assert(m.Follow17Back(db)==false and db.theme=='SIG_GLACIER')
+end)
+test('the palette follows the 17.0 design and its backing while the build is on, and the player\'s theme after',function()
+ local built
+ local F={dispatch=function() end,style={designs={Eclipse={'Celestial',{1,.74,.43},{.095,.055,.14},{.65,.46,.92}}}},current={design='Eclipse'}}
+ local m=LoadLook({Remastered17=function() return F end})
+ m.themes.SIG_ECLIPSE={bg={.1,.1,.1},style='CELESTIAL'}
+ m.BuildPalette=function(self) built=self.themes[self.db.theme] end
+ m=LoadLook({Remastered17=function() return F end,themes=m.themes,BuildPalette=m.BuildPalette})
+ m.db={theme='SMOKE',accent='AZURE'}
+ m:BuildPalette()
+ assert(m.db.theme=='SIG_ECLIPSE' and m.db.accent=='CUSTOM' and m.db.customAccent[2]==.74)
+ assert(built.bg[1]==.095 and built.style=='CELESTIAL' and m.themes.SIG_ECLIPSE.bg[1]==.1)
+ assert(m.Follow17On()==true and m.Ornament17():find('eclipse.tga',1,true))
+ m.db.follow17=false
+ m:BuildPalette()
+ assert(m.db.theme=='SMOKE' and m.db.accent=='AZURE' and m.db.follow17Keep==nil and built==nil)
+ assert(m.Follow17On()==false and m.Ornament17()==nil)
+ m.db.follow17=nil
+ m:BuildPalette()
+ assert(m.db.theme=='SIG_ECLIPSE')
+ F=nil
+ m:BuildPalette()
+ assert(m.db.theme=='SMOKE' and m.db.follow17Keep==nil)
+end)
+test('until 17.0 has read its settings, the design followed last time is worn',function()
+ local F={dispatch=function() end,style={designs={Glacier={'Glass',{.76,.96,1},{.08,.16,.23},{.35,.65,.85}}}}}
+ local m=LoadLook({Remastered17=function() return F end,BuildPalette=function() end})
+ m.db={theme='SIG_GLACIER',follow17Design='Glacier'}
+ m:BuildPalette()
+ assert(m.db.theme=='SIG_GLACIER' and m.db.accent=='CUSTOM' and m.Follow17On())
+ m.db={theme='SMOKE'}
+ m:BuildPalette()
+ assert(m.db.theme=='SMOKE' and m.Follow17On()==false)
+end)
+test('the window trim is 17.0\'s: its title ink lifted toward white',function()
+ local m=LoadLook()
+ local r,g,b=m.Trim17Color({1,.5,0})
+ assert(math.abs(r-1)<1e-9 and math.abs(g-.66)<1e-9 and math.abs(b-.32)<1e-9)
+ assert(m.Trim17Color(nil)==1)
+end)
+assert(n==24)
