@@ -2149,6 +2149,15 @@ local rangeTerms={
     {"Faded opacity %","Deckkraft ausgeblendet %","Opacité estompée %","Opacidad atenuada %","Opacità attenuata %","Opacidade esmaecida %","Прозрачность при затухании %","흐릴 때 불투명도 %","淡化不透明度 %"},
 }
 -- (end range fade)
+-- (17.0 retail: Mythic+ timer and Edit Mode)
+local retailxTerms={
+    {"Mythic+ timer","Mythisch+-Timer","Chronomètre Mythique+","Temporizador de Mítica+","Timer Mitica+","Cronômetro de Mítica+","Таймер М+","쐐기돌 타이머","大秘境计时器"},
+    {"Follow Edit Mode","Dem Bearbeitungsmodus folgen","Suivre le mode Édition","Seguir el modo de edición","Segui la modalità modifica","Acompanhar o Modo de Edição","Следовать режиму редактирования","편집 모드 따르기","跟随编辑模式"},
+    {"Retail only","Nur im aktuellen WoW (Retail)","World of Warcraft (Retail) uniquement","Solo en World of Warcraft (Retail)","Solo in World of Warcraft (Retail)","Somente no World of Warcraft (Retail)","Только в World of Warcraft (Retail)","리테일 전용","仅限正式服"},
+    {"Mythic+","Mythisch+","Mythique+","Mítica+","Mitica+","Mítica+","Эпохальный+","쐐기돌","史诗钥石"},
+    {"Enemy forces","Feindliche Streitkräfte","Forces ennemies","Fuerzas enemigas","Forze nemiche","Forças inimigas","Силы противника","적 병력","敌方部队"},
+    {"Deaths","Tode","Morts","Muertes","Morti","Mortes","Смерти","죽음","死亡"},
+-- (end 17.0 retail: Mythic+ timer and Edit Mode)
 local locales={}
 for code,list in pairs(words) do
     local t={}
@@ -2192,6 +2201,7 @@ for code,list in pairs(words) do
     for _,row in ipairs(legacyStepTerms) do t[row[1]]=row[beta4Column[code]] end
     for _,row in ipairs(fguiTerms) do t[row[1]]=row[beta4Column[code]] end
     for _,row in ipairs(rangeTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: range fade)
+    for _,row in ipairs(retailxTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 retail: Mythic+ timer and Edit Mode)
     locales[code]=t
 end
 -- (17.0) Retail World of Warcraft: a pack made for WoW: Forever alone (Integration/Providers.lua).

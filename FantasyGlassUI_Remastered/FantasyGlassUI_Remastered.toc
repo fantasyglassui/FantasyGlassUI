@@ -54,6 +54,8 @@ Gameplay\Signals.lua
 Gameplay\QuestWatch.lua
 Gameplay\Field.lua
 Gameplay\Inspect.lua
+Gameplay\Keystone.lua
 Integration\Windows.lua
+Integration\EditMode.lua
 Recovery\Comfort.lua
 Bootstrap\Launch.lua

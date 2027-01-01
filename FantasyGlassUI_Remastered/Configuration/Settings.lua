@@ -226,6 +226,14 @@ field("rangeFade","Range fade","Off",{"Off","Party and raid","All"},"Layout")
 field("rangeAlpha","Faded opacity %",45,{30,40,45,50,60,70,80},"Layout")
 S.fields.rangeFade.optional,S.fields.rangeAlpha.optional=true,true
 -- (end range fade)
+-- (17.0 retail: Mythic+ timer and Edit Mode) Retail World of Warcraft only (retail=true: on WoW: Forever the studio
+-- shows "Retail only" in place of the switch, and the parts never start). keystoneTimer: 17.0's Mythic+ timer
+-- (Gameplay/Keystone.lua). editModeFollow: retail's Edit Mode opens and closes 17.0's placement (Integration/EditMode.lua).
+-- Off by default; optional, as saved records from before lack them.
+field("keystoneTimer","Mythic+ timer",false,toggle,"Field")
+field("editModeFollow","Follow Edit Mode",false,toggle,"Layout")
+for _,k in ipairs({"keystoneTimer","editModeFollow"}) do S.fields[k].optional,S.fields[k].retail=true,true end
+-- (end 17.0 retail: Mythic+ timer and Edit Mode)
 function S.spellList(value)
     if type(value)~="string" or #value>87 then return end
     local ids,seen={},{}

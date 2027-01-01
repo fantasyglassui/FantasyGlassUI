@@ -48,6 +48,7 @@ local function confirm(key,action)
 end
 local function activate(def,mouse)
     Hub.confirm=nil
+    if def.retail and not F.client.retail() then return end      -- (17.0 retail: a retail-only setting, on Forever)
     if def.kind then
         local msg=F.search.activate(def,Hub.draft)
         if msg then
@@ -407,6 +408,8 @@ local function fill(b,def,s,top,height)
         b.uiOutline[3]:SetHeight(height) b.uiOutline[4]:SetHeight(height)
     end
     local choice=def.id and def.choices and not review
+    local retailOnly=def.retail and not F.client.retail()           -- (17.0 retail: no switch on Forever, only why)
+    if retailOnly then choice=false end
     local toggle=choice and type(def.default)=="boolean"
     local number=choice and type(def.default)=="number"
     local step=choice and not toggle
@@ -425,6 +428,7 @@ local function fill(b,def,s,top,height)
         return label
     end
     local value=def.kind and def.description or display(d.values[key])
+    if retailOnly then value=T("Retail only") end
     if review then
         value=display(d.base[key]).."  >  "..value
         if key=="auraList" and changed then
@@ -936,6 +940,23 @@ beginMove=function()
     Hub.ghost:Show()
     Hub.mover:Show()
 end
+-- (17.0 retail: Edit Mode) Retail's Edit Mode closing closes this placement (Integration/EditMode.lua): apply
+-- when Edit Mode saved its layouts and the draft holds nothing but the placement; otherwise the draft waits in Review.
+function Hub.placing() return Hub.moving==true end
+function Hub.endMove(apply)
+    if not Hub.moving or F.client.locked() then return false end
+    finishMove(true)
+    local placementOnly=true
+    for _,d in ipairs(S.ordered) do
+        if Hub.draft.values[d.id]~=Hub.draft.base[d.id] and d.id~="offsetX" and d.id~="offsetY" then placementOnly=false end
+    end
+    if apply and placementOnly and #S.changed(Hub.draft)>0 then
+        result(D.commit(Hub.draft))
+        Hub.close()
+    end
+    return true
+end
+-- (end 17.0 retail: Edit Mode)
 function Hub.open(page,draft,query)
     local boundary=F.client.boundary
     if F.client.locked(boundary) or F.safe then return end
