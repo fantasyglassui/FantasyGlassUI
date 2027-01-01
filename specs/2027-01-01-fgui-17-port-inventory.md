@@ -78,3 +78,15 @@ Where both do a job, 17.0's version takes its place. How it is built:
 - Its old-function fallbacks that Forever lacks were removed (C_ActionBar, C_Container, C_Item paths stay).
 - Next: the economy and crafting tools (section 3) against the Gold and Workbench packs, and the 16.x remaster
   pieces that now sit on frames which stand aside (bezels, the 17.0 layout, the welcome): retire or move them.
+
+## Status on 1 Jan 2027 (after the "do everything, and retail" round)
+
+- Done: RC labels removed; 17.0's own boss and arena frames (Gameplay/Opponents.lua); the earlier remaster's
+  leftovers retired (bezels, LAYOUT17, Welcome17/Preview17, `/fgui layout17`, `/fgui welcome`); 17.0 art on action
+  buttons, tooltips, the minimap and the debuff row (Look17Art.lua); the setup offers the 16.2 import; the port's
+  words translated; retail compatibility (ns.IsRetail, ns.RETAIL_OFF, tests/retail_audit.py, both interfaces in every
+  TOC); docs and site.
+- Off on retail: the swing timer; the Planner pack and everything that needs it.
+- Still unverified: everything in a live client (Forever and retail), 17.0 boss/arena frames in a real fight.
+- Known gaps: the 17.0 boss and arena frames have no cast bar; boss and arena frames share slots.
+- specs/2027-01-01-fgui-17-design.md describes the earlier remaster and is kept as history only.
