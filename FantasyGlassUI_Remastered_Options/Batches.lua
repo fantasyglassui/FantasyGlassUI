@@ -84,7 +84,7 @@ local function build()
     p.refresh=U.button(p,848,16,137,44,T("Refresh"),refresh)
     p.back=U.button(p,997,16,123,44,T("Back"),function() W.back("Field") end)
     -- The pending quantity never changes the project record.
-    p.less=U.button(p,24,85,62,46,"−",function() adjust((B.n or 1)-1) end)
+    p.less=U.button(p,24,85,62,46,"-",function() adjust((B.n or 1)-1) end)
     U.label(p,100,85,99,46,T("Batches"),16,muted)
     U.rect(p,202,85,84,46,{.012,.025,.048})
     p.input=U.box(p,214,85,62,46,"EditBox")

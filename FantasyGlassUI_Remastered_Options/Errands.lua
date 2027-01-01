@@ -69,7 +69,7 @@ draw=function()
             if r then
                 b.row=r b.title:SetText(F.index.title(r.id).."    × "..r.missing)
                 b.text:SetText("#"..r.id.."     ·     "..(r.buy and string.format("%.0f",r.buy) or "?").." "..T("copper"))
-                b.dest:SetText(B.chosen[r.id] and "→  "..B.chosen[r.id] or "—")
+                b.dest:SetText(B.chosen[r.id] and ">  "..B.chosen[r.id] or "—")
                 b:highlight(B.selected==r.id) b:Show()
             end
             local k=6*(B.start-1)+i

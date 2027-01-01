@@ -49,7 +49,7 @@ draw=function()
         local r=data[i]
         if r then
             local v=r.duration>0 and r.net
-            b.symbol:SetText(r.net==nil and "?" or r.duration==0 and "×" or v==0 and "0" or v>0 and "+" or "−")
+            b.symbol:SetText(r.net==nil and "?" or r.duration==0 and "×" or v==0 and "0" or v>0 and "+" or "-")
             if v and v~=0 then
                 local height=math.max(2,math.floor(math.abs(v)/peak*67+.5))
                 b.bar:SetHeight(height)
@@ -76,7 +76,7 @@ local function build()
     p.ledger=U.button(p,885,16,171,44,T("Ledger"),function() W.open(W.hub,F.ledger,"Analytics") end)
     p.label=U.label(p,24,79,271,48,"",20)
     U.label(p,287,79,460,48,"Net copper    /    Oldest to newest",16,muted)
-    p.less=U.button(p,822,79,54,44,"−",function() B.n=math.max(1,B.n-1) draw() end)
+    p.less=U.button(p,822,79,54,44,"-",function() B.n=math.max(1,B.n-1) draw() end)
     p.size=U.label(p,878,79,122,44,"",17,muted,"CENTER")
     p.more=U.button(p,1002,79,54,44,"+",function() B.n=math.min(10,B.n+1) draw() end)
     p.bars={}

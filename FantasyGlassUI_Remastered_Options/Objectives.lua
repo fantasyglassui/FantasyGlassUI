@@ -64,7 +64,7 @@ draw=function()
         local q=B.list[(B.page-1)*6+i]
         b.row=q
         if q then
-            b.label:SetText((B.favs[q.id] and "★  " or "")..q.label)
+            b.label:SetText((B.favs[q.id] and "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:0|t  " or "")..q.label)
             b.status:SetText("#"..q.id.."    /    "..T(q.state)..(B.places[q.id] and "    ·    "..T("Bookmark") or ""))
             b:highlight(q==B.selected)
             b:Show()

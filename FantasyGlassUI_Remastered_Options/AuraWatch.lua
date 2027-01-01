@@ -74,7 +74,7 @@ draw=function()
             b.icon:SetTexture(r.icon)
             b.name:SetText(r.name or T("Unknown"))
             b.id:SetText((r.spell and "#"..r.spell or "—")..(r.pinned and "    ·    "..T("Pinned spell") or ""))
-            b.mark:SetText(ranks[r.spell] and ("★ "..ranks[r.spell]) or r.spell and "+" or "—")
+            b.mark:SetText(ranks[r.spell] and ("|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:0|t "..ranks[r.spell]) or r.spell and "+" or "—")
             b:highlight(ranks[r.spell]~=nil) b:Show()
         else b:Hide() end
     end

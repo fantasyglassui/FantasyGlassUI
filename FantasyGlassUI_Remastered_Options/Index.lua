@@ -164,7 +164,7 @@ function I.details(row)
             local o=field(t,i)
             if not o then break end
             local text=field(o,"text")
-            if F.clean(text,240) then lines[#lines+1]=(field(o,"finished")==true and "✓ " or "• ")..text end
+            if F.clean(text,240) then lines[#lines+1]=(field(o,"finished")==true and "|TInterface\\RaidFrame\\ReadyCheck-Ready:0|t " or "· ")..text end
         end
         if #lines==1 then lines[2]="No visible objectives." end
         return table.concat(lines,"\n")

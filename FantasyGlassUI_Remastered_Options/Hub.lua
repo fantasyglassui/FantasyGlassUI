@@ -426,12 +426,12 @@ local function fill(b,def,s,top,height)
     end
     local value=def.kind and def.description or display(d.values[key])
     if review then
-        value=display(d.base[key]).."  →  "..value
+        value=display(d.base[key]).."  >  "..value
         if key=="auraList" and changed then
             local before,after=S.spellList(d.base[key]),S.spellList(d.values[key])
             local i=1
             while before[i] and before[i]==after[i] do i=i+1 end
-            value="#"..i.."     "..(before[i] or "—").."   →   "..(after[i] or "—")
+            value="#"..i.."     "..(before[i] or "—").."   >   "..(after[i] or "—")
         end
     end
     local wide=def.kind or not step and not review
@@ -914,7 +914,7 @@ beginMove=function()
         m:SetPoint("TOP",UIParent,"TOP",0,-8)
         m:SetFrameStrata("FULLSCREEN_DIALOG")
         m.readout=U.label(m,12,8,164,48,"",15)
-        for i,label in ipairs({"←","→","↑","↓"}) do
+        for i,label in ipairs({"<",">","^","v"}) do
             local key=i<=2 and "offsetX" or "offsetY"
             local step=i%2==0 and 10 or -10
             U.button(m,176+(i-1)*54,10,48,44,label,function()

@@ -54,7 +54,7 @@ local function build()
         local r={}
         U.rect(p,24,y,1088,60,{.013,.029,.051},"BORDER")
         U.label(p,36,y,116,60,T(t[1]),17)
-        r.less=U.button(p,161,y+7,46,46,"−",change) r.less.delta=-1
+        r.less=U.button(p,161,y+7,46,46,"-",change) r.less.delta=-1
         r.goal=U.button(p,214,y+7,98,46,"",change) r.goal:RegisterForClicks("LeftButtonUp","RightButtonUp")
         r.plus=U.button(p,319,y+7,46,46,"+",change)
         r.less.key,r.goal.key,r.plus.key="goal"..t[1],"goal"..t[1],"goal"..t[1]

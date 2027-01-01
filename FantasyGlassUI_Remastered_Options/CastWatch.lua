@@ -60,7 +60,7 @@ draw=function()
         b.row=c
         if c then
             local match=F.warnings.watched(c,v)
-            b.title:SetText((match and "★  " or "")..c.name)
+            b.title:SetText((match and "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:0|t  " or "")..c.name)
             b.value:SetText(c.id and "#"..c.id or "—")
             b.detail:SetText(T(labels[i]).."    /    "..T(c.channel and "Channel" or "Cast").."    ·    "..T(c.flag))
             b:highlight(match) b:Show()

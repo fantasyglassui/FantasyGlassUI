@@ -84,7 +84,7 @@ draw=function()
     if F.legacy and F.legacy.offer() then p.legacy:Show() else p.legacy:Hide() end
     p.family:SetText(T(s.family).."    /    "..T(v.design))
     p.family:SetTextColor(unpack(s.light))
-    p.details:SetText(T(values.experience).."    /    "..T(values.layout)..(values.layout~=v.layout and "  →  "..T(v.layout) or "")
+    p.details:SetText(T(values.experience).."    /    "..T(values.layout)..(values.layout~=v.layout and "  >  "..T(v.layout) or "")
         .."\n"..v.font.."%    /    "..T(v.motion).."    /    "..T(v.quality)
         .."\nHUD "..T(S.display("hud",v.hud)).."    /    "..T("Party").." "..T(S.display("party",v.party)).."    /    "..T("Raid").." "..T(S.display("raid",v.raid)))
     p.tip:SetText(T(tips[A.page]))

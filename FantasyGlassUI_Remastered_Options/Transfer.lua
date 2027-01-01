@@ -74,8 +74,8 @@ draw=function()
         local r=B.list[7*(B.page-1)+i]
         b.row=r
         if r then
-            local text=r.from and (tostring(r.from).." → ") or ""
-            if r.bundle then text="• " end
+            local text=r.from and (tostring(r.from).." > ") or ""
+            if r.bundle then text="· " end
             b.mark:SetText(r.active and "[+]" or "[ ]")
             b.group:SetText(T(labels[r.group]))
             b.label:SetText(T(S.fields[r.key].label))

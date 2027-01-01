@@ -38,7 +38,7 @@ draw=function()
         F.units.format(f,v,582,102,i==2,false,false)
         F.units.draw(f,m,unit)
         local expected=F.vitality.projection(m)
-        local detail=expected and string.format("%.0f%%   +   %.0f%%    ≈    %.0f%%",m.hp*100,m.incoming*100,expected*100) or "—"
+        local detail=expected and string.format("%.0f%%   +   %.0f%%    ~    %.0f%%",m.hp*100,m.incoming*100,expected*100) or "—"
         if m.excess and m.excess>0 then detail=detail.."    ·    "..T("Excess").."  "..math.floor(m.excess+.5) end
         p.details[i]:SetText(v.forecast and detail or "")
     end

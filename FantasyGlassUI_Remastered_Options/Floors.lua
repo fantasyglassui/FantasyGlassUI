@@ -111,7 +111,7 @@ draw=function()
     if bearing then p.direction:SetText(bearing..string.format("    ·    %.1f%%",distance*100))
     elseif here==m.id then p.direction:SetText(T("Position unknown"))
     elseif B.hereLevels and B.hereLevels[m.id] then
-        p.direction:SetText(T("Floor").."   "..B.hereLevels[here].."     →     "..B.hereLevels[m.id])
+        p.direction:SetText(T("Floor").."   "..B.hereLevels[here].."     >     "..B.hereLevels[m.id])
     else p.direction:SetText(T(here and "Different map" or "Position unknown")) end
     if target.map<=1e8 then p.pin:Show() else p.pin:Hide() end
     p.note:SetText("Select the map name to cycle destinations. The cross marks your position at refresh. Floor numbers come from the client. No path is inferred between maps.")

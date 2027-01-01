@@ -47,7 +47,7 @@ local function propose()
                 if not S.valid(key,after) then return end
                 d.values[key]=after
                 if S.experienceFields[key] then changedExperience=true end
-                changes[#changes+1]=T(def.label).."    "..S.display(key,before).."  →  "..S.display(key,after)
+                changes[#changes+1]=T(def.label).."    "..S.display(key,before).."  >  "..S.display(key,after)
             end
         end
     end

@@ -112,7 +112,7 @@ function E.secretBar(p)
 end
 function E.drawSecret(p,state,secret)
     if secret.hiddenName then
-        if not pcall(function() p.caption:SetFormattedText(secret.channel and "↳ %s" or "%s",secret.name) end) then
+        if not pcall(function() p.caption:SetFormattedText(secret.channel and "» %s" or "%s",secret.name) end) then
             pcall(p.caption.SetText,p.caption,secret.name)
         end
         p.note:SetText("")
@@ -192,7 +192,7 @@ function E.drawMeter(p,v,state,now,latency)
     if not note then clean(p) return end
     if note~=p.lastNote then p.note:SetText(note) p.lastNote=note end
     if not p.lastName then
-        p.caption:SetText((F.warnings.watched(state,v) and "★ " or "")..(state.channel and "↳ " or "")..state.name)
+        p.caption:SetText((F.warnings.watched(state,v) and "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:0|t " or "")..(state.channel and "» " or "")..state.name)
         p.lastName=true
     end
     local w,h=p:GetWidth(),p:GetHeight()

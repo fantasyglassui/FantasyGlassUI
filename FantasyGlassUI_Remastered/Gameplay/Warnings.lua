@@ -53,7 +53,7 @@ function A.paint(p,state,now,s,v)
     p.tag:SetText((urgent and "! " or "")..state.flag)
     local prefix=state.target and "› " or state.focus and "F  " or ""
     if v.castMarkers and state.mark then prefix=prefix..state.mark.."  " end
-    p.name:SetText((A.watched(state,v) and "★ " or "")..prefix..state.name)
+    p.name:SetText((A.watched(state,v) and "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:0|t " or "")..prefix..state.name)
     p.time:SetText(string.format("%.1f s",state.finish-now))
     local left=(state.finish-now)/(state.finish-state.start)
     p.progress:SetWidth(math.max(1,320*left))

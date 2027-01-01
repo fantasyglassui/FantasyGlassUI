@@ -54,7 +54,7 @@ refresh=function()
         b.index:SetWidth(pitch-5) b.index:SetText("#"..row.index)
         b.sign:SetWidth(pitch-5)
         local v=row.value
-        b.sign:SetText(v and (v==0 and "=" or v>0 and "+" or "−") or "?")
+        b.sign:SetText(v and (v==0 and "=" or v>0 and "+" or "-") or "?")
         if v and v~=0 then
             local h=math.max(2,math.abs(v)*98/r.peak)
             b.fill:SetSize(w,h)

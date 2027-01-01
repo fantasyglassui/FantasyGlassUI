@@ -142,7 +142,7 @@ local function review(db,action,info)
     local changes={}
     for _,k in ipairs(fields) do
         if info or d.values[k]~=d.base[k] then
-            changes[#changes+1]=k.." "..tostring(info and info[k] or d.base[k]).." → "..d.values[k]
+            changes[#changes+1]=k.." "..tostring(info and info[k] or d.base[k]).." > "..d.values[k]
         end
     end
     A.pending={source=D.root.collections,db=db,draft=d}
