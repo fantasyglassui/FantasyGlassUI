@@ -6,6 +6,7 @@
 ## X-Curse-Project-ID: 1882413
 ## X-FGUI-Build: Refinement DEV05
 ## RequiredDeps: FantasyGlassUI
+## OptionalDeps: FantasyGlassUI_Remastered
 ## Category: User Interface
 ## X-License: All Rights Reserved
 ## IconTexture: Interface\AddOns\FantasyGlassUI\Media\icon.tga
@@ -24,3 +25,4 @@ FightDetails.lua
 Fights16.lua
 Progress16.lua
 AnalyticsReady.lua
+Provider17.lua
