@@ -9,7 +9,7 @@ local S=F.settings
 -- only the player applies it (Design exchange, FantasyGlassUI_Remastered_Options/Exchange.lua).
 S.SHARE_CAP=8192
 local HEADER="FG17P1"
-local function personal(def) return def.link or def.id=="profileByRole" end
+local function personal(def) return def.link or def.id=="profileByRole" or def.personal end   -- (17.0 in Fantasy Glass UI: profiles by content) def.personal
 S.shareLocal=personal
 local function escape(v)
     return (tostring(v):gsub("[^%w ._,%-]",function(c) return string.format("%%%02X",c:byte()) end))

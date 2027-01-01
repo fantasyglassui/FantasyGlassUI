@@ -38,16 +38,37 @@ function Library.manage(args)
         return F.providers.open("Review",d)
     end
     if op~="save" and op~="replace" then return "Unknown library action." end
-    if op=="save" and copies[name] then return "Already saved. Use replace to update it." end
-    if not copies[name] and #names>=40 then return "Library full." end
+    local _,msg=Library.save(name,op=="replace")   -- (17.0 in Fantasy Glass UI: profiles by content) shared with Save current as
+    return msg
+end
+-- (17.0 in Fantasy Glass UI: profiles by content) Save the applied settings under a name (save, or replace when
+-- replace is true), and delete one: /fgui library save and replace, and the Profiles page's Save current as and Delete.
+-- Each returns ok and the message.
+function Library.save(name,replace)
+    local copies,names=readAll()
+    if not copies then return nil,"Unreadable experience library preserved." end
+    if not F.clean(name,40) then return nil,"Use save, replace or load and a short name." end
+    if not replace and copies[name] then return nil,"Already saved. Use replace to update it." end
+    if not copies[name] and #names>=40 then return nil,"Library full." end
     local entry={}
     for k in pairs(allow) do entry[k]=F.saved[k] end
     local nextEntries=F.copy(copies)
     nextEntries[name]=entry
     local ok,why=D.putLibrary("experiences",nextEntries,D.root.experiences)
-    if not ok then return why end
-    return "Applied experience saved · "..name
+    if not ok then return nil,why end
+    return true,"Applied experience saved · "..name
 end
+function Library.remove(name)
+    local copies=readAll()
+    if not copies then return nil,"Unreadable experience library preserved." end
+    if not F.clean(name,40) or not copies[name] then return nil,"Unknown experience." end
+    local nextEntries=F.copy(copies)
+    nextEntries[name]=nil
+    local ok,why=D.putLibrary("experiences",nextEntries,D.root.experiences)
+    if not ok then return nil,why end
+    return true
+end
+-- (end profiles by content)
 Library.comfort={
     {"Clear reading",contrast=true,font=110},
     {"Large text",font=150},

@@ -252,6 +252,21 @@ for _,link in ipairs({{"roleTank","Tank profile"},{"roleHealer","Healer profile"
     S.fields[link[1]].optional,S.fields[link[1]].link=true,true
 end
 -- (end role profiles)
+-- (17.0 in Fantasy Glass UI: profiles by content) A saved profile can also be linked to Dungeon, Raid, Arena,
+-- Battleground and Open world; with profileByContent on, entering one puts the linked profile on, out of combat
+-- (Configuration/RoleProfiles.lua). With role profiles on as well, profileOrder says which link wins: "Content first"
+-- (content, then spec, then role) or "Role first" (spec, then role, then content). Off, no links, Content first by
+-- default. Like the role links these stay yours: share codes leave them out (personal). Optional: saved data from
+-- before lacks them.
+field("profileByContent","Profile by content",false,toggle,"Layout")
+field("profileOrder","Profile order","Content first",{"Content first","Role first"},"Layout")
+for _,k in ipairs({"profileByContent","profileOrder"}) do S.fields[k].optional,S.fields[k].personal=true,true end
+for _,link in ipairs({{"contentDungeon","Dungeon profile"},{"contentRaid","Raid profile"},{"contentArena","Arena profile"},
+    {"contentBattleground","Battleground profile"},{"contentWorld","Open world profile"}}) do
+    field(link[1],link[2],"",nil,"Profiles")
+    S.fields[link[1]].optional,S.fields[link[1]].link=true,true
+end
+-- (end profiles by content)
 -- (17.0 in Fantasy Glass UI: one Move for everything) Each 17.0 piece moves on its own in Move mode (/fgui move,
 -- FantasyGlassUI_Remastered_Options/Move.lua): how far, in pixels, it stands from where the layout puts it. Party and
 -- linked rows, cast bars and the action bar inside the HUD (Presentation/Layout.lua L.plan), the raid roster where its

@@ -22,7 +22,7 @@ group("Layout","Action bars","buttons actionDetails actionSource actionPage barC
 group("Layout","Cooldowns","cooldowns cooldownStyle cooldownRail cooldownCue cooldownMin")
 group("Layout","Auras","auraView auraOrder auraFilter auraCount auraClock auraUrgency targetMine auraPin auraPriority auraList")
 group("Layout","Resources","resources pointShape pointText pointReverse pointCue pointGap goalCombo goalHoly goalArcane goalChi goalEssence goalShards pointRule")
-group("Layout","Rules","adapt ruleMode ruleSolo ruleParty ruleRaid ruleHealer ruleTank ruleCombat profileByRole")   -- (17.0 in Fantasy Glass UI: role profiles)
+group("Layout","Rules","adapt ruleMode ruleSolo ruleParty ruleRaid ruleHealer ruleTank ruleCombat profileByRole profileByContent profileOrder")   -- (17.0 in Fantasy Glass UI: role profiles; profiles by content)
 group("Layout","Screen space","fieldDock raidDock reserveTop reserveBottom flexDock bandMetric alertMode alertRange")
 group("Field","Navigation","guide guideStep showPin pinDirection mapPlaces mapStops mapPin mapLabels miniGuide pinStyle routeGuide routeRadius")
 group("Field","Inventory","item inventorySort gearWear questFilter rateGoal")
