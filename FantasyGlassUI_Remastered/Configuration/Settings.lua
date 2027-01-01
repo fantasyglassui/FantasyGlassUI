@@ -213,6 +213,12 @@ field("captionLife","Caption duration",6,{3,6,10,15},"Field")
 for i=previousCount+1,#S.ordered do S.ordered[i].since21=true end
 field("menuDensity","Menu density","Regular",{"Compact","Regular","Roomy"},"Studio")
 S.fields.menuDensity.since27=true
+-- (17.0 in Fantasy Glass UI: boss and arena frames) 17.0's own boss and arena frames (Gameplay/Opponents.lua). They take
+-- the place of 16.x's, so they are on. Optional: settings and recovery points saved before them lack them, and read
+-- the default.
+field("bossFrames","Boss frames",true,toggle,"Layout")
+field("arenaFrames","Arena frames",true,toggle,"Layout")
+S.fields.bossFrames.optional,S.fields.arenaFrames.optional=true,true
 function S.spellList(value)
     if type(value)~="string" or #value>87 then return end
     local ids,seen={},{}
@@ -367,7 +373,7 @@ function S.import(s,base)
     local t={}
     for v in (s..";"):gmatch("(.-);") do t[#t+1]=v end
     local limit=({FG17A1=6,FG17A2=6,FG17A3=11,FG17A4=15,FG17A5=20,FG17A6=25,FG17A7=26,FG17A8=#portable})[t[1]]
-    if not limit or #t~=limit+1 then return nil,"Expected a 17.0 alpha design." end
+    if not limit or #t~=limit+1 then return nil,"Expected a Fantasy Glass UI design." end   -- (17.0 in Fantasy Glass UI: no alpha build names)
     local d=base and F.copy(base) or S.begin()
     for i,k in ipairs(portable) do
         if i>limit then break end

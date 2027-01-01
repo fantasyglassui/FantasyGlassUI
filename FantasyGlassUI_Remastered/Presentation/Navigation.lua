@@ -1,14 +1,20 @@
 local _,F=...
 if F~=_G.FantasyGlassUI17 then return end
-BINDING_HEADER_FANTASYGLASSUI17="Fantasy Glass UI 17.0"
-BINDING_NAME_FANTASYGLASSUI17_OPTIONS="Open Fantasy Glass Hub"
-BINDING_NAME_FANTASYGLASSUI17_MOVE="Preview HUD placement"
-BINDING_NAME_FANTASYGLASSUI17_NAVNEXT="Next choice"
-BINDING_NAME_FANTASYGLASSUI17_NAVPRESS="Press choice"
-BINDING_NAME_FANTASYGLASSUI17_COMFORT="Quick Comfort"
-BINDING_NAME_FANTASYGLASSUI17_NAVPREV="Previous choice"
-BINDING_NAME_FANTASYGLASSUI17_INPUT="Focus visible text input"
-BINDING_NAME_FANTASYGLASSUI17_WIZARD="Accessibility setup"
+-- (17.0 in Fantasy Glass UI: words) The key-binding names go through 17.0's translations: in English here, and again in
+-- the player's language once those load (Integration/Providers.lua, P.language).
+function F.nameBindings()
+    local T=F.T
+    BINDING_HEADER_FANTASYGLASSUI17="Fantasy Glass UI 17.0"
+    BINDING_NAME_FANTASYGLASSUI17_OPTIONS=T("Open Fantasy Glass Hub")
+    BINDING_NAME_FANTASYGLASSUI17_MOVE=T("Preview HUD placement")
+    BINDING_NAME_FANTASYGLASSUI17_NAVNEXT=T("Next choice")
+    BINDING_NAME_FANTASYGLASSUI17_NAVPRESS=T("Press choice")
+    BINDING_NAME_FANTASYGLASSUI17_COMFORT=T("Quick Comfort")
+    BINDING_NAME_FANTASYGLASSUI17_NAVPREV=T("Previous choice")
+    BINDING_NAME_FANTASYGLASSUI17_INPUT=T("Focus visible text input")
+    BINDING_NAME_FANTASYGLASSUI17_WIZARD=T("Accessibility setup")
+end
+F.nameBindings()
 local function active(b)
     return not b.inactive and b:IsVisible() and b:IsEnabled()
 end

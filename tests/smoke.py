@@ -43458,42 +43458,6 @@ try("15.5 secj: feedback for Discord and the known issues in the game (ideas 189
     ns.KNOWN_ISSUES = keepList
     if not ok then error(err, 0) end
 end)
-try("17.0: the 17.0 layout goes on and back, the welcome opens and skips, the settings preview shows", function()
-    local keep = { pos = {}, scale = {}, round = ns.db.minimapRound, cut = ns.db.minimapCut, dia = ns.db.minimapDiamond,
-                   bars = ns.db.engineBars and ns.db.engineBars[1] and ns.db.engineBars[1].padding, theme = ns.db.theme, seen = ns.root.welcome17Seen }
-    for _, e in ipairs(ns.LAYOUT17) do keep.pos[e.key] = ns.db.pos[e.key]; keep.scale[e.key] = ns.db.scale[e.key] end
-    local ok, err = pcall(function()
-        if not ns:ApplyLayout17() then error("the layout went on") end
-        if not ns.db.layout17 or ns.db.minimapRound ~= true then error("the layout is noted and the map round") end
-        local player = ns.db.pos.ufPlayer
-        if not (type(player) == "table" and player[1] == "LEFT" and player[2] == "BOTTOMLEFT") then error("your frame's spot") end
-        if not ns:ApplyLayout17(true) then error("the layout came off") end
-        for _, e in ipairs(ns.LAYOUT17) do
-            local a, b = ns.db.pos[e.key], keep.pos[e.key]
-            if (a == nil) ~= (b == nil) or (a and (a[1] ~= b[1] or a[3] ~= b[3] or a[4] ~= b[4])) then error("back where it was: " .. e.key) end
-            if ns.db.scale[e.key] ~= keep.scale[e.key] then error("its size back: " .. e.key) end
-        end
-        if ns.db.minimapRound ~= keep.round then error("the map's shape back") end
-        env.SlashCmdList.FANTASYGLASSUI("layout17")
-        env.SlashCmdList.FANTASYGLASSUI("layout17 back")
-        if ns.db.layout17 then error("/fgui layout17 back") end
-        ns.root.welcome17Seen = nil
-        if not ns:ShowWelcome17() then error("the welcome opens") end
-        if not env.FantasyGlassUIWelcome17 then error("the welcome's window") end
-        ns.db.theme = "SIG_GLACIER"
-        ns:CloseWelcome17(false)                                -- (what Skip does)
-        if not ns.root.welcome17Seen then error("Skip notes it was seen") end
-        if ns.db.theme ~= keep.theme then error("Skip puts the theme back") end
-        ns:ToggleConfig("frames")
-        if ns.PlacePreview17 then ns.PlacePreview17() end
-        if not ns:RefreshPreview17() then error("the settings preview") end
-        ns:ToggleConfig()
-    end)
-    for _, e in ipairs(ns.LAYOUT17) do ns.db.pos[e.key] = keep.pos[e.key]; ns.db.scale[e.key] = keep.scale[e.key] end
-    ns.db.minimapRound, ns.db.minimapCut, ns.db.minimapDiamond, ns.db.theme, ns.root.welcome17Seen = keep.round, keep.cut, keep.dia, keep.theme, keep.seen
-    ns.db.layout17, ns.db.layout17Before = nil, nil
-    if not ok then error(err, 0) end
-end)
 -- (15.5) secj tests go above this line
 
 -- (14.5) An encounter, in the SECRET pass: the game's frames hide their colors, draw layers, names, sizes and points,

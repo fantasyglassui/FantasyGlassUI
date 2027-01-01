@@ -3,7 +3,8 @@ local addon, F = ...
 -- (17.0) Part of Fantasy Glass UI: the core (FantasyGlassUI, 16.x code) loads first; this is the 17.0 build,
 -- under its own global so the two never share a table.
 if addon ~= "FantasyGlassUI_Remastered" or _G.FantasyGlassUI17 ~= nil then
-    if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage("Fantasy Glass 17 · conflicting copy, startup stopped.") end
+    -- (17.0 in Fantasy Glass UI: the add-on's own name, no build label)
+    if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage("Fantasy Glass UI · conflicting copy, startup stopped.") end
     return
 end
 _G.FantasyGlassUI17 = F
@@ -13,13 +14,14 @@ F.safe = true
 F.text = {}
 function F.T(key) return F.text[key] or key end
 function F.say(s)
-    if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage("|cff8bdffbGlass 17|r   "..s) end
+    -- (17.0 in Fantasy Glass UI: the add-on's own name in chat, no build label)
+    if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage("|cff8bdffbFantasy Glass UI|r   "..s) end
 end
 
 -- Evidence stays in memory. Never put raw errors, unit names or chat in the log.
 local areas={Core=true,Units=true,Raid=true,GroupStatus=true,Options=true,Storage=true,Controls=true,
     Workspace=true,Planner=true,Analytics=true,Gold=true,Workbench=true,Locales=true,Signals=true,
-    Settings=true,Runtime=true,Main=true,Windows=true,Actions=true,Performance=true}
+    Settings=true,Runtime=true,Main=true,Windows=true,Actions=true,Performance=true,Opponents=true}   -- (17.0 in Fantasy Glass UI: boss and arena frames)
 local phases={startup=true,cleanup=true,open=true,close=true,inspect=true,activate=true,
     ["queue capacity"]=true,["sample"]=true,["refresh"]=true}
 function F.issue(owner, operation)
@@ -64,7 +66,8 @@ local function dispatch(input)
     local core=SlashCmdList and SlashCmdList.FANTASYGLASSUI
     if command=="help" and type(core)=="function" and core~=dispatch then core(input) return end
     if command=="help" or not F.command then
-        F.say("RC2.1   /fgui   ·   /fgui setup   ·   /fgui studio   ·   /fgui search   ·   /fgui hud on / off")
+        -- (17.0 in Fantasy Glass UI: the real version, kept in step by tools/set_version.py)
+        F.say(F.version.."   /fgui   ·   /fgui setup   ·   /fgui studio   ·   /fgui search   ·   /fgui hud on / off")
         F.say("/fgui units   ·   /fgui groups   ·   /fgui formation   ·   /fgui review   ·   /fgui trial start / stop")
         F.say("/fgui client   ·   /fgui install   ·   /fgui compatibility   ·   /fgui report   ·   /fgui checks")
         F.say("/fgui status   ·   /fgui comfort   ·   /fgui safe   ·   /fgui resume   ·   /fgui recover   ·   /fgui undo")

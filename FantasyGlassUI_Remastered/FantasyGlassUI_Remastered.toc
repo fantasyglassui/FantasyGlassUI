@@ -44,6 +44,7 @@ Gameplay\Encounter.lua
 Gameplay\Vitality.lua
 Gameplay\Group.lua
 Gameplay\Units.lua
+Gameplay\Opponents.lua
 Gameplay\Raid.lua
 Gameplay\Trial.lua
 Gameplay\Journal.lua

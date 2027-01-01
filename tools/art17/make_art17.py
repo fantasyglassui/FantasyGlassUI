@@ -1,56 +1,18 @@
 """(17.0) Art for the remaster.
 
-  python3 tools/art17/make_art17.py [path to the Remastered build's FantasyGlassUI folder]
+  python3 tools/art17/make_art17.py
 
-1. Copies the portrait bezels (nine designs, four shapes) from the Remastered 17.0.0-rc.2.1 build into
-   Media/starcut/bezel/ (skipped when no path is given and the files are already there).
-2. Draws one mask per shape (Media/starcut/bezel/mask_<shape>.tga): white where the portrait shows, taken
-   from the opening of the Astral bezel, so a portrait is cut to the exact hole the bezel leaves.
-3. Draws the minimap's slim ring (Media/starcut/map_ring17.tga): white, tinted in game with the design's
-   accent. A ring just outside the map, a faint outer ring, tick marks every 10 degrees (longer every 30
-   and 90) and a small diamond at the top with the N cut out of it.
+Draws the minimap's slim ring (Media/starcut/map_ring17.tga): white, tinted in game with the design's
+accent. A ring just outside the map, a faint outer ring, tick marks every 10 degrees (longer every 30
+and 90) and a small diamond at the top with the N cut out of it.
+(17.0 in Fantasy Glass UI: the portrait bezels and their masks it once copied and drew were retired with the
+16.x frames 17.0 replaced.)
 """
-import math, pathlib, shutil, sys
+import math, pathlib
 from PIL import Image, ImageDraw
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "FantasyGlassUI" / "Media" / "starcut"
-BEZEL = OUT / "bezel"
-DESIGNS = ["astral", "aurora", "dragonfire", "eclipse", "emerald_grove", "glacier", "obsidian", "royal_sovereign", "sapphire"]
-SHAPES = ["diamond", "rounded", "clipped", "square"]
-
-
-def copy_bezels(src):
-    BEZEL.mkdir(parents=True, exist_ok=True)
-    for d in DESIGNS:
-        for s in SHAPES:
-            shutil.copyfile(pathlib.Path(src) / "Bezels" / f"{d}_{s}.tga", BEZEL / f"{d}_{s}.tga")
-
-
-def opening_mask(shape):
-    """The transparent hole in the middle of the Astral bezel, flood-filled from the centre."""
-    im = Image.open(BEZEL / f"astral_{shape}.tga").convert("RGBA")
-    w, h = im.size
-    a = im.split()[3].load()
-    seen = [[False] * h for _ in range(w)]
-    stack = [(w // 2, h // 2)]
-    out = Image.new("RGBA", (w, h), (255, 255, 255, 0))
-    px = out.load()
-    while stack:
-        x, y = stack.pop()
-        if x < 0 or y < 0 or x >= w or y >= h or seen[x][y] or a[x, y] > 128:
-            continue
-        seen[x][y] = True
-        px[x, y] = (255, 255, 255, 255)
-        stack += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
-    # one pixel under the bezel's inner edge, so no gap shows between the picture and the frame
-    grown = out.copy()
-    gp = grown.load()
-    for x in range(1, w - 1):
-        for y in range(1, h - 1):
-            if px[x, y][3] == 0 and any(px[x + dx, y + dy][3] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                gp[x, y] = (255, 255, 255, 255)
-    grown.save(BEZEL / f"mask_{shape}.tga")
 
 
 def ring(size=256):
@@ -85,9 +47,5 @@ def ring(size=256):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1:
-        copy_bezels(sys.argv[1])
-    for s in SHAPES:
-        opening_mask(s)
     ring()
-    print("bezels, masks and the ring are in", OUT)
+    print("the ring is in", OUT)

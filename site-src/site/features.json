@@ -1249,12 +1249,6 @@
      "new": true
     },
     {
-     "key": "portraitBezel17",
-     "label": "Portrait bezels in the redrawn designs",
-     "desc": "In Astral, Royal Sovereign, Glacier and the other redrawn designs, the portrait on your frame, your target's and your focus's sits in the design's own ornate bezel, in the shape you choose under Portrait frame shape. Off: the Starcut ring, as in 16.x.",
-     "new": true
-    },
-    {
      "key": "minimapRing17",
      "label": "Slim minimap ring",
      "desc": "The round minimap sits in a slim ring in your accent, with tick marks round it and a small N at the top, so the whole map shows. Off: the ring and compass of your minimap shape, as in 16.x.",
@@ -3657,11 +3651,6 @@
    "new": true
   },
   {
-   "cmd": "/fgui welcome",
-   "desc": "the 17.0 welcome again: design, layout and role",
-   "new": true
-  },
-  {
    "cmd": "/fgui classic",
    "desc": "the 16.x settings window",
    "new": true
@@ -3669,11 +3658,6 @@
   {
    "cmd": "/fgui move more",
    "desc": "moves the minimap, bags, quest list and bars (/fgui move places the 17.0 frames)",
-   "new": true
-  },
-  {
-   "cmd": "/fgui layout17 [back]",
-   "desc": "every panel where the 17.0 look has it, sized for your screen; back puts them back",
    "new": true
   },
   {

@@ -137,7 +137,8 @@ function B.propose(source,kind)
         end
         if source.theme and not style.design and type(source.theme)=="string" and nearest[source.theme] then
             style.design=nearest[source.theme]
-            notes[#notes+1]="Your 16.2.1 theme became its closest design, "..nearest[source.theme].."."
+            -- (17.0 in Fantasy Glass UI: words) in the player's language, with the design's own name
+            notes[#notes+1]=string.format(F.T("Your 16.2.1 theme became its closest design, %s."),F.T(nearest[source.theme]))
         end
         if source.theme and not style.design then notes[#notes+1]="Unmatched theme omitted." end
         if source.ufPortrait=="CLASS" then style.portraitStyle="Class"
