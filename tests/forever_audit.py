@@ -26,12 +26,20 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"
 def rel(f):
     """A file's path from the repository root, with / on every system (Windows too)."""
     return os.path.relpath(f, ROOT).replace(os.sep, "/")
-API = json.load(gzip.open(ROOT + "tests/forever_api.json.gz", "rt", encoding="utf-8"))
-GLOBALS, FIELDS = set(API["globals"]), set(API["fields"])
-ENUM = {k: set(v) for k, v in API["enum"].items()}
-EVENTS, CVARS, TEMPLATES = set(API["events"]), set(API["cvars"]), set(API["templates"])
-RESTRICTED = set(API["restricted_events"])
-METHODS, ATLASES = set(API["methods"]), set(API["atlases"])
+
+
+def use_api(path):
+    """Check against another client's list (tests/retail_audit.py passes tests/retail_api.json.gz); Forever's by default."""
+    global API, GLOBALS, FIELDS, ENUM, EVENTS, CVARS, TEMPLATES, RESTRICTED, METHODS, ATLASES
+    API = json.load(gzip.open(ROOT + path, "rt", encoding="utf-8"))
+    GLOBALS, FIELDS = set(API["globals"]), set(API["fields"])
+    ENUM = {k: set(v) for k, v in API["enum"].items()}
+    EVENTS, CVARS, TEMPLATES = set(API["events"]), set(API["cvars"]), set(API["templates"])
+    RESTRICTED = set(API["restricted_events"])
+    METHODS, ATLASES = set(API["methods"]), set(API["atlases"])
+
+
+use_api("tests/forever_api.json.gz")
 LUA51 = set("assert collectgarbage dofile error getfenv getmetatable ipairs load loadfile loadstring module next pairs pcall "
             "print rawequal rawget rawset require select setfenv setmetatable tonumber tostring type unpack xpcall _G _VERSION "
             "coroutine debug io math os package string table".split())

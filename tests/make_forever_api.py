@@ -7,6 +7,13 @@ Make it again when Forever updates:
     git clone --depth 1 -b forever https://github.com/Gethe/wow-ui-source.git uisrc
     python3 tests/make_forever_api.py bir uisrc
 
+The same script makes tests/retail_api.json.gz for retail World of Warcraft (17.0 runs there too) from the
+live branches, read as game type "standard" in the Mainline family (tests/retail_audit.py checks against it):
+
+    git clone --depth 1 -b live https://github.com/Ketho/BlizzardInterfaceResources.git bir
+    git clone --depth 1 -b live https://github.com/Gethe/wow-ui-source.git uisrc
+    python3 tests/make_forever_api.py bir uisrc --retail
+
 Sources: BlizzardInterfaceResources holds dumps taken from the live client (its functions, events,
 widget methods, enums, settings and art); wow-ui-source holds the client's own interface code, read
 here only for the files Forever loads (game type "camelot", in the Mainline family). The fallbacks in
@@ -28,9 +35,11 @@ import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BIR, UI = sys.argv[1], sys.argv[2]
+RETAIL = "--retail" in sys.argv[3:]
 R = os.path.join(BIR, "Resources")
 ADDONS = os.path.join(UI, "Interface", "AddOns")
-FOREVER = {"camelot", "mainline"}          # the game type and its family
+FOREVER = {"standard", "mainline"} if RETAIL else {"camelot", "mainline"}          # the game type and its family
+GAME_FOLDER = "Mainline" if RETAIL else "Camelot"                                  # what a TOC's [Game] stands for
 
 
 def read(path):
@@ -92,7 +101,7 @@ def loaded_files(owner=None):
             e = re.search(r"\[ExcludeLoadGameType ([^\]]+)\]", s)
             if not allowed(words(a.group(1)) if a else None, words(e.group(1)) if e else None):
                 continue
-            p = re.sub(r"(?:\s+\[[^\]]*\])+\s*$", "", s).replace("[Family]", "Mainline").replace("[Game]", "Camelot")
+            p = re.sub(r"(?:\s+\[[^\]]*\])+\s*$", "", s).replace("[Family]", "Mainline").replace("[Game]", GAME_FOLDER)
             before = set(out) if owner is not None else None
             follow(os.path.join(folder, p.replace("\\", "/").strip()), out)
             if owner is not None:
@@ -290,9 +299,16 @@ snapshot = {
     "core_globals": sorted(core_globals),
     "core_fields": sorted(core_fields),
 }
-with open(os.path.join(HERE, "forever_api.json.gz"), "wb") as raw:              # (mtime 0: the same input makes the same file)
+if RETAIL:                                                                          # (where it came from, to make it again)
+    def commit(repo):
+        return os.popen(f"git -C {repo} log -1 --format=%H").read().strip()
+    readme = read(os.path.join(BIR, "README.md")) if os.path.exists(os.path.join(BIR, "README.md")) else ""
+    m = re.search(r"GetBuildInfo\(\)\s*=>.*?,\s*(\d{5,6})\s*$", readme, re.M)
+    snapshot["interface"] = int(m.group(1)) if m else None
+    snapshot["source"] = {"BlizzardInterfaceResources": "live " + commit(BIR), "wow-ui-source": "live " + commit(UI)}
+with open(os.path.join(HERE, "retail_api.json.gz" if RETAIL else "forever_api.json.gz"), "wb") as raw:              # (mtime 0: the same input makes the same file)
     with gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as out:
         out.write(json.dumps(snapshot, separators=(",", ":")).encode("utf-8"))
-print(f"WoW: Forever {build}: {len(globals_)} globals, {len(fields)} fields, {len(events)} events ({len(restricted)} restricted), "
+print(f"{'Retail' if RETAIL else 'WoW: Forever'} {build}: {len(globals_)} globals, {len(fields)} fields, {len(events)} events ({len(restricted)} restricted), "
       f"{len(cvars)} settings, {len(templates)} templates, {len(methods)} methods, {len(atlases)} atlases; "
       f"{len(core_globals)} core globals and {len(core_fields)} core fields ({len(optional)} optional Blizzard add-ons)")
