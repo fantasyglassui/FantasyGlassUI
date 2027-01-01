@@ -15,6 +15,8 @@ One add-on restyles everything you look at in WoW Forever and retail World of Wa
 - **Runs on retail too** (interface 120107); the Planner and swing timer stay WoW: Forever only.
 - **New extras, all off until you turn them on:** layouts that switch with your role or spec, your whole setup as a code to share, fading for out-of-range party and raid members, arena details (spec, trinket, diminishing returns), a mark that shows when your interrupt is ready, and on retail a Mythic+ timer and moving our frames from Edit Mode.
 - **Nameplates in the design** you pick, like the rest of the screen.
+- **For groups:** your debuffs on every boss frame, dispel and aggro cues on party and raid frames, threat colours and cast targets on nameplates, and layouts that switch by dungeon, raid, arena or open world.
+- **Colour-blind modes** for protanopia, deuteranopia and tritanopia, and a short tour of what changed for 16.2 players (`/fgui tour`).
 - **Nothing lost:** every other feature and the packs stay; `/fgui classic` opens their settings.
 
 ## New in 16.2.1

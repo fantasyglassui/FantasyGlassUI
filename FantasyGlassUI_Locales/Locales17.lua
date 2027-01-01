@@ -510,24 +510,6 @@ do
         end
     end
 end
-
--- (17.0 in Fantasy Glass UI: one Move, finished) moveFinishTerms: Discard and /fgui undo put the 16.x panels back too.
-do
-    local keys = {
-        "The panels go back when the fight ends.",
-        "putting the panels back",
-    }
-    local moveFinishTerms = {
-        deDE = { "Die Bereiche kehren zurück, wenn der Kampf endet.", "das Zurücksetzen der Bereiche" },
-        frFR = { "Les panneaux reviennent à la fin du combat.", "la remise en place des panneaux" },
-        esES = { "Los paneles vuelven cuando termine el combate.", "la vuelta de los paneles a su sitio" },
-        itIT = { "I pannelli tornano al loro posto a fine combattimento.", "il ritorno dei pannelli al loro posto" },
-        ptBR = { "Os painéis voltam quando a luta terminar.", "a volta dos painéis ao lugar" },
-        ruRU = { "Панели вернутся на место после боя.", "возврат панелей на место" },
-        koKR = { "전투가 끝나면 패널이 제자리로 돌아갑니다.", "패널 되돌리기" },
-        zhCN = { "战斗结束后面板会回到原位。", "面板归位" },
-    }
-    for code, words in pairs(moveFinishTerms) do
 -- (17.0 in Fantasy Glass UI: nameplate extras) The four nameplate switches of FantasyGlassUI/PlatesPlus.lua.
 do
     local keys = {
@@ -613,6 +595,34 @@ do
                 if t[key] == nil then t[key] = words[i] end
             end
         end
+    end
+end
+-- (17.0 in Fantasy Glass UI: one Move, finished) moveFinishTerms: Discard and /fgui undo put the 16.x panels back too.
+do
+    local keys = {
+        "The panels go back when the fight ends.",
+        "putting the panels back",
+    }
+    local moveFinishTerms = {
+        deDE = { "Die Bereiche kehren zurück, wenn der Kampf endet.", "das Zurücksetzen der Bereiche" },
+        frFR = { "Les panneaux reviennent à la fin du combat.", "la remise en place des panneaux" },
+        esES = { "Los paneles vuelven cuando termine el combate.", "la vuelta de los paneles a su sitio" },
+        itIT = { "I pannelli tornano al loro posto a fine combattimento.", "il ritorno dei pannelli al loro posto" },
+        ptBR = { "Os painéis voltam quando a luta terminar.", "a volta dos painéis ao lugar" },
+        ruRU = { "Панели вернутся на место после боя.", "возврат панелей на место" },
+        koKR = { "전투가 끝나면 패널이 제자리로 돌아갑니다.", "패널 되돌리기" },
+        zhCN = { "战斗结束后面板会回到原位。", "面板归位" },
+    }
+    for code, words in pairs(moveFinishTerms) do
+        local t = ns.locales[code]
+        if type(t) == "table" then
+            for i, key in ipairs(keys) do
+                if t[key] == nil then t[key] = words[i] end
+            end
+        end
+    end
+end
+
 -- (17.0 in Fantasy Glass UI: the "What changed" tour) The /fgui help line for /fgui tour.
 do
     local key = "what changed in 17.0: a short tour"

@@ -3656,8 +3656,8 @@
    "new": true
   },
   {
-   "cmd": "/fgui move more",
-   "desc": "moves the minimap, bags, quest list and bars (/fgui move places the 17.0 frames)",
+   "cmd": "/fgui move panels",
+   "desc": "moves only the minimap, bags, quest list and bars (/fgui move moves everything)",
    "new": true
   },
   {
