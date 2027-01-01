@@ -220,6 +220,12 @@ field("bossFrames","Boss frames",true,toggle,"Layout")
 field("arenaFrames","Arena frames",true,toggle,"Layout")
 field("opponentCasts","Boss and arena casts",true,toggle,"Layout")   -- (17.0 in Fantasy Glass UI: their cast lines)
 S.fields.bossFrames.optional,S.fields.arenaFrames.optional,S.fields.opponentCasts.optional=true,true,true
+-- (17.0 in Fantasy Glass UI: arena details and the interrupt mark) information only, off by default, optional (saved
+-- data from before lacks them): the arena frames' spec, trinket and diminishing returns (Gameplay/Opponents.lua), and a
+-- mark on interruptible casts telling whether your own interrupt is ready (Gameplay/Encounter.lua).
+field("arenaDetails","Arena details",false,toggle,"Layout")
+field("interruptMark","Interrupt ready mark",false,toggle,"Layout")
+S.fields.arenaDetails.optional,S.fields.interruptMark.optional=true,true
 function S.spellList(value)
     if type(value)~="string" or #value>87 then return end
     local ids,seen={},{}
