@@ -21,7 +21,7 @@ end
 -- Evidence stays in memory. Never put raw errors, unit names or chat in the log.
 local areas={Core=true,Units=true,Raid=true,GroupStatus=true,Options=true,Storage=true,Controls=true,
     Workspace=true,Planner=true,Analytics=true,Gold=true,Workbench=true,Locales=true,Signals=true,
-    Settings=true,Runtime=true,Main=true,Windows=true,Actions=true,Performance=true}
+    Settings=true,Runtime=true,Main=true,Windows=true,Actions=true,Performance=true,Opponents=true}   -- (17.0 in Fantasy Glass UI: boss and arena frames)
 local phases={startup=true,cleanup=true,open=true,close=true,inspect=true,activate=true,
     ["queue capacity"]=true,["sample"]=true,["refresh"]=true}
 function F.issue(owner, operation)

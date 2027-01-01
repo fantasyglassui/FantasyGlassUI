@@ -251,6 +251,8 @@ local function availableIn(def,generation)
         or generation<12 and def.since12 or generation<11 and def.since11 or generation==9 and def.since10)
 end
 function D.pointHasField(point,def)
+    -- (17.0 in Fantasy Glass UI: settings added in the add-on) a point saved before an optional field lacks it
+    if def.optional and not (point and type(point.prefs)=="table" and point.prefs[def.id]~=nil) then return false end
     return availableIn(def,point and point.origin)
 end
 local function readPoints(all,who,earlier)
@@ -267,7 +269,7 @@ local function readPoints(all,who,earlier)
         if r.origin~=nil and (not F.finite(r.origin) or r.origin<9 or (earlier or D.schema)<14 or r.origin>=(earlier or D.schema) or r.origin%1~=0) then return end
         if not F.finite(r.rev) or r.rev<0 or r.rev%1~=0 or r.rev>=1e12 or not S.validate(r.prefs) then return end
         if r.at~=nil and (not F.finite(r.at) or r.at<1 or r.at>=1e11 or r.at%1~=0) then return end
-        for _,def in ipairs(S.ordered) do if r.prefs[def.id]==nil and availableIn(def,earlier) then return end end
+        for _,def in ipairs(S.ordered) do if r.prefs[def.id]==nil and not def.optional and availableIn(def,earlier) then return end end
     end
     return list
 end

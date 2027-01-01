@@ -276,8 +276,12 @@ function E.opponents()
     if prefix=="boss" then
         for i=6,8 do if C.get(UnitExists,"boss"..i)==true then count=i end end
     end
+    -- (17.0 in Fantasy Glass UI: boss and arena frames) the units that have their own frames (boss1-5, arena1-5) get
+    -- no linked row as well; bosses 6-8, which have none, still do
+    local v=F.current
+    local own=type(v)=="table" and v.hud==true and v[prefix=="arena" and "arenaFrames" or "bossFrames"]==true
     local list={}
-    for i=1,count do list[i]=prefix..i end
+    for i=own and 6 or 1,count do list[#list+1]=prefix..i end
     return list
 end
 local function tokens(mode)

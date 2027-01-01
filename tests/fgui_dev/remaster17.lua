@@ -175,7 +175,7 @@ end)
 -- (17.0 in Fantasy Glass UI: integration fixes)
 local function Build17(o)
  local F={dispatch=function(m) o.sent=m end,settings={fields={hud={default=true},party={default=true},raid={default=true},playerCast={default=true},
-  auraView={default='Both'},resources={default=true},links={default='All'},offsetX={default=0}}},health={ready={}},safe=true,
+  auraView={default='Both'},resources={default=true},links={default='All'},offsetX={default=0},bossFrames={default=true},arenaFrames={default=true}}},health={ready={}},safe=true,
   store={schema=27},client={character=function() return 'Tengenn - Forever' end}}
  for k,v in pairs(o.F or {}) do F[k]=v end
  _G.FantasyGlassUI17=F
@@ -202,9 +202,14 @@ end)
 test('17.0\'s aura strip, class resources and linked rows take the 16.x jobs only while they show',function()
  local o={}; local F=Build17(o)
  F.health.ready.inspected=true; F.safe=false
- F.current={hud=true,auraView='Both',resources=true,links='All'}
+ F.current={hud=true,auraView='Both',resources=true,links='All',bossFrames=false,arenaFrames=false}
  assert(ns.Replaced17('auraBuffs') and ns.Replaced17('classBar') and ns.Replaced17('ufFocus') and ns.Replaced17('ufPet'))
  assert(ns.Replaced17('ufBoss')==false and ns.Replaced17('ufArena')==false)
+ -- (17.0 in Fantasy Glass UI: boss and arena frames) 17.0's own frames take the job, each by its setting
+ F.current.bossFrames=true; assert(ns.Replaced17('ufBoss') and not ns.Replaced17('ufArena'))
+ F.current.arenaFrames=true; assert(ns.Replaced17('ufArena'))
+ F.current.bossFrames,F.current.arenaFrames=nil,nil; assert(ns.Replaced17('ufBoss') and ns.Replaced17('ufArena'))   -- (the default: on)
+ F.current.bossFrames,F.current.arenaFrames=false,false
  F.current.auraView='Player'; assert(ns.Replaced17('auraBuffs'))
  F.current.auraView='Target'; assert(ns.Replaced17('auraBuffs')==false)
  F.current.auraView='Off'; assert(ns.Replaced17('auraBuffs')==false)
@@ -212,7 +217,7 @@ test('17.0\'s aura strip, class resources and linked rows take the 16.x jobs onl
  F.current.links='Focus'; assert(ns.Replaced17('ufFocus') and not ns.Replaced17('ufPet'))
  F.current.links='Off'; assert(not ns.Replaced17('ufFocus') and not ns.Replaced17('ufPet'))
  F.current.links='Opponents'; assert(ns.Replaced17('ufBoss') and ns.Replaced17('ufArena'))
- F.current={hud=false,auraView='Both',resources=true,links='Opponents'}
+ F.current={hud=false,auraView='Both',resources=true,links='Opponents',bossFrames=true}
  assert(not ns.Replaced17('auraBuffs') and not ns.Replaced17('classBar') and not ns.Replaced17('ufBoss'))
  _G.FantasyGlassUI17=nil
 end)
@@ -230,7 +235,7 @@ test('the game\'s frames put away keep their events and come back working; focus
  local player,target,focus,pet,boss=Frame('PlayerFrame'),Frame('TargetFrame'),Frame('FocusFrame'),Frame('PetFrame'),Frame('Boss1TargetFrame')
  ns.hidden={Hide=function() end}
  function InCombatLockdown() return false end
- F.current={hud=true,links='Off',party=false,raid=false,playerCast=false}
+ F.current={hud=true,links='Off',party=false,raid=false,playerCast=false,bossFrames=false,arenaFrames=false}
  assert(ns:Park17())
  assert(target.parent==ns.hidden and target.events==true and player.parent==ns.hidden)
  assert(focus.parent=='UIParent' and pet.parent=='UIParent' and boss.parent=='UIParent')
@@ -238,9 +243,17 @@ test('the game\'s frames put away keep their events and come back working; focus
  assert(focus.parent==ns.hidden and pet.parent==ns.hidden and boss.parent=='UIParent')
  F.current.links='Opponents'; ns:Park17()
  assert(focus.parent=='UIParent' and boss.parent==ns.hidden)
- F.current.hud=false; ns:Park17()
- assert(target.parent=='UIParent' and target.events==true and boss.parent=='UIParent' and player.parent=='UIParent')
- for _,n in ipairs({'PlayerFrame','TargetFrame','FocusFrame','PetFrame','Boss1TargetFrame'}) do _G[n]=nil end
+ -- (17.0 in Fantasy Glass UI: boss and arena frames) 17.0's own boss and arena frames put the game's away, each by its setting
+ local arena=Frame('ArenaEnemyFramesContainer')
+ F.current.links='All'; F.current.bossFrames=true; ns:Park17()
+ assert(boss.parent==ns.hidden and arena.parent=='UIParent')
+ F.current.arenaFrames=true; ns:Park17()
+ assert(arena.parent==ns.hidden and arena.events==true)
+ F.current.bossFrames,F.current.arenaFrames=false,false; ns:Park17()
+ assert(boss.parent=='UIParent' and arena.parent=='UIParent')
+ F.current.hud=false; F.current.bossFrames,F.current.arenaFrames=true,true; ns:Park17()
+ assert(target.parent=='UIParent' and target.events==true and boss.parent=='UIParent' and player.parent=='UIParent' and arena.parent=='UIParent')
+ for _,n in ipairs({'PlayerFrame','TargetFrame','FocusFrame','PetFrame','Boss1TargetFrame','ArenaEnemyFramesContainer'}) do _G[n]=nil end
  ns.hidden=nil; InCombatLockdown=nil
  _G.FantasyGlassUI17=nil
 end)

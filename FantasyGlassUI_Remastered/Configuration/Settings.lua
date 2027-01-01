@@ -213,6 +213,12 @@ field("captionLife","Caption duration",6,{3,6,10,15},"Field")
 for i=previousCount+1,#S.ordered do S.ordered[i].since21=true end
 field("menuDensity","Menu density","Regular",{"Compact","Regular","Roomy"},"Studio")
 S.fields.menuDensity.since27=true
+-- (17.0 in Fantasy Glass UI: boss and arena frames) 17.0's own boss and arena frames (Gameplay/Opponents.lua). They take
+-- the place of 16.x's, so they are on. Optional: settings and recovery points saved before them lack them, and read
+-- the default.
+field("bossFrames","Boss frames",true,toggle,"Layout")
+field("arenaFrames","Arena frames",true,toggle,"Layout")
+S.fields.bossFrames.optional,S.fields.arenaFrames.optional=true,true
 function S.spellList(value)
     if type(value)~="string" or #value>87 then return end
     local ids,seen={},{}

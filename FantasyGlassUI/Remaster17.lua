@@ -527,12 +527,14 @@ end
 --     player frame to sit under, would float at the middle of the screen)
 --   ufFocus, ufPet: 17.0 shows the focus and the pet as linked rows only when Linked units includes them; the
 --     game's focus and pet frames are put away only then
---   ufBoss, ufArena: 17.0 draws boss and arena frames only with Linked units set to Opponents; the game's stay
---     otherwise
+--   ufBoss, ufArena: (17.0 in Fantasy Glass UI: boss and arena frames) 17.0's own boss and arena frames
+--     (bossFrames, arenaFrames; on by default), or its opponent rows (Linked units set to Opponents); with neither,
+--     the game's stay. { any = { ... } }: any one of the wants listed.
 ns.REPLACED17 = { unitFrames = "hud", ufParty = "party", raidFrames = "raid", playerCast = "playerCast",
                   auraBuffs = { "auraView", Player = true, Both = true }, classBar = "resources",
                   ufFocus = { "links", All = true, Focus = true }, ufPet = { "links", All = true, Pet = true },
-                  ufBoss = { "links", Opponents = true }, ufArena = { "links", Opponents = true } }
+                  ufBoss = { any = { "bossFrames", { "links", Opponents = true } } },
+                  ufArena = { any = { "arenaFrames", { "links", Opponents = true } } } }
 
 -- (17.0 in Fantasy Glass UI: before 17.0 reads its settings) 16.x starts its features at login before 17.0 has read
 -- the character's settings, so until then the character's saved row is read directly (as 17.0 will read it): a
@@ -572,6 +574,10 @@ function ns.Setting17(field)
     return d and d.default
 end
 local function Takes17(want)
+    if type(want) == "table" and type(want.any) == "table" then
+        for _, w in ipairs(want.any) do if Takes17(w) then return true end end
+        return false
+    end
     local field = type(want) == "table" and want[1] or want
     local v = ns.Setting17(field)
     if type(want) == "table" then return v ~= nil and want[v] == true end
@@ -622,6 +628,8 @@ function ns:Park17()
     local bosses = ns.Replaced17("ufBoss")
     for i = 1, 8 do Park(_G["Boss" .. i .. "TargetFrame"], bosses) end
     Park(_G.BossTargetFrameContainer, bosses)
+    -- (17.0 in Fantasy Glass UI: boss and arena frames) the game's arena frames can come with the game's arena add-on,
+    -- after login: the watch below looks again when an add-on loads
     Park(_G.ArenaEnemyFramesContainer, ns.Replaced17("ufArena"))
     return true
 end
@@ -629,6 +637,7 @@ if CreateFrame then
     local watch = CreateFrame("Frame")
     watch:RegisterEvent("PLAYER_ENTERING_WORLD")
     watch:RegisterEvent("PLAYER_REGEN_ENABLED")
+    watch:RegisterEvent("ADDON_LOADED")          -- (17.0 in Fantasy Glass UI: the game's arena frames load later)
     watch:SetScript("OnEvent", function(self, event)
         if event == "PLAYER_ENTERING_WORLD" and not self.since then self.since = GetTime and GetTime() end
         pcall(ns.Park17, ns)

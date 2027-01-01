@@ -2123,6 +2123,8 @@ local beta7Terms={
 -- (17.0 in Fantasy Glass UI: words added when 17.0 joined the add-on; same columns as beta4Terms)
 local fguiTerms={
     {"Saved data","Gespeicherte Daten","Données enregistrées","Datos guardados","Dati salvati","Dados salvos","Сохранённые данные","저장된 데이터","已保存数据"},
+    {"Boss frames","Bossfenster","Cadres de boss","Marcos de jefe","Riquadri dei boss","Quadros de chefe","Рамки боссов","우두머리 프레임","首领框体"},
+    {"Arena frames","Arenafenster","Cadres d’arène","Marcos de arena","Riquadri dell’arena","Quadros da arena","Рамки арены","투기장 프레임","竞技场框体"},
 }
 local locales={}
 for code,list in pairs(words) do
