@@ -147,15 +147,16 @@ test('the game\'s frames put away keep their events and come back working; focus
  assert(focus.parent=='UIParent' and boss.parent==ns.hidden)
  -- (17.0 in Fantasy Glass UI: boss and arena frames) 17.0's own boss and arena frames put the game's away, each by its setting
  local arena=Frame('ArenaEnemyFramesContainer')
+ local compactArena=Frame('CompactArenaFrame')   -- (17.0 retail) retail's own arena frames
  F.current.links='All'; F.current.bossFrames=true; ns:Park17()
  assert(boss.parent==ns.hidden and arena.parent=='UIParent')
  F.current.arenaFrames=true; ns:Park17()
- assert(arena.parent==ns.hidden and arena.events==true)
+ assert(arena.parent==ns.hidden and arena.events==true and compactArena.parent==ns.hidden)
  F.current.bossFrames,F.current.arenaFrames=false,false; ns:Park17()
- assert(boss.parent=='UIParent' and arena.parent=='UIParent')
+ assert(boss.parent=='UIParent' and arena.parent=='UIParent' and compactArena.parent=='UIParent')
  F.current.hud=false; F.current.bossFrames,F.current.arenaFrames=true,true; ns:Park17()
  assert(target.parent=='UIParent' and target.events==true and boss.parent=='UIParent' and player.parent=='UIParent' and arena.parent=='UIParent')
- for _,n in ipairs({'PlayerFrame','TargetFrame','FocusFrame','PetFrame','Boss1TargetFrame','ArenaEnemyFramesContainer'}) do _G[n]=nil end
+ for _,n in ipairs({'PlayerFrame','TargetFrame','FocusFrame','PetFrame','Boss1TargetFrame','ArenaEnemyFramesContainer','CompactArenaFrame'}) do _G[n]=nil end
  ns.hidden=nil; InCombatLockdown=nil
  _G.FantasyGlassUI17=nil
 end)

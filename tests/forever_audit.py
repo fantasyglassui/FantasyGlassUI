@@ -54,6 +54,16 @@ NOT_THE_GAMES = {
     "Auctionator": "the auction add-on whose prices are read when this house has none, only when it is loaded",
     "TSM_API": "TradeSkillMaster's public functions, its prices read the same way, only when it is loaded",
 }
+# (17.0 retail) Retail-only names, read through _G with nothing done when they are missing (Forever). Each must be
+# in retail's list (tests/retail_api.json.gz), or the audit fails.
+RETAIL_ONLY = {
+    "CompactArenaFrame": "retail's own arena frames, hidden while 17.0's stand in (Remaster17.lua Park17); Park skips a missing frame",
+}
+_retail = json.load(gzip.open(ROOT + "tests/retail_api.json.gz", "rt", encoding="utf-8"))
+for _n in RETAIL_ONLY:
+    if _n not in _retail["globals"]:
+        sys.exit("forever_audit: RETAIL_ONLY lists %s, which retail does not have either" % _n)
+NOT_THE_GAMES.update(RETAIL_ONLY)
 LAYERS = {"BACKGROUND", "BORDER", "ARTWORK", "OVERLAY", "HIGHLIGHT"}
 
 FOLDERS = ["FantasyGlassUI", "FantasyGlassUI_Options", "FantasyGlassUI_Locales", "FantasyGlassUI_Planner", "FantasyGlassUI_Gold", "FantasyGlassUI_Analytics", "FantasyGlassUI_Workbench",

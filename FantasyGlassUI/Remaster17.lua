@@ -428,6 +428,7 @@ function ns:Park17()
     -- (17.0 in Fantasy Glass UI: boss and arena frames) the game's arena frames can come with the game's arena add-on,
     -- after login: the watch below looks again when an add-on loads
     Park(_G.ArenaEnemyFramesContainer, ns.Replaced17("ufArena"))
+    Park(_G.CompactArenaFrame, ns.Replaced17("ufArena"))   -- (17.0 retail) retail's own arena frames; Forever has none
     return true
 end
 if CreateFrame then
