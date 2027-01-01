@@ -14,10 +14,29 @@ OPT = '../FantasyGlassUI_Options/'
 FOLDERS = [('planner/', '../FantasyGlassUI_Planner/', 'FantasyGlassUI_Planner'), ('gold/', '../FantasyGlassUI_Gold/', 'FantasyGlassUI_Gold'),
            ('analytics/', '../FantasyGlassUI_Analytics/', 'FantasyGlassUI_Analytics'), ('workbench/', '../FantasyGlassUI_Workbench/', 'FantasyGlassUI_Workbench')]
 folder_lua = sum((sorted(glob.glob(d + '*.lua')) for _, d, _ in FOLDERS), [])
-for p in sorted(glob.glob('*.lua')) + sorted(glob.glob(OPT + '*.lua')) + folder_lua + sorted(glob.glob('../FantasyGlassUI_Locales/*.lua')):
+# (17.0) The 17.0 build, brought in whole: prefix in `sources`, folder, add-on name. The Remastered core loads at
+# startup after the core (the packs that list it in OptionalDeps, Analytics and Workbench, after it); its studio and
+# its words load on demand. Their TOCs name files in subfolders (Bootstrap\Start.lua). (The prefixes hold no digits:
+# tests/test_addon.py reads a blocked line's file as [A-Za-z_/]+.lua.)
+R17 = [('remastered/', '../FantasyGlassUI_Remastered/', 'FantasyGlassUI_Remastered'),
+       ('remastered_options/', '../FantasyGlassUI_Remastered_Options/', 'FantasyGlassUI_Remastered_Options'),
+       ('remastered_locales/', '../FantasyGlassUI_Remastered_Locales/', 'FantasyGlassUI_Remastered_Locales')]
+def _toc_files(path):
+    return [l.strip().replace('\\', '/') for l in open(path, encoding='utf-8') if l.strip().endswith('.lua') and not l.startswith('#')]
+def _toc_field(path, field):
+    for l in open(path, encoding='utf-8'):
+        if l.startswith('## ' + field + ':'): return l.split(':', 1)[1].strip()
+r17_toc = {name: _toc_files(d + name + '.toc') for _, d, name in R17}
+for _, d, name in R17:
+    assert sorted(r17_toc[name]) == sorted(f[len(d):].replace('\\', '/') for f in glob.glob(d + '**/*.lua', recursive=True)), "the " + name + " TOC and its folder disagree"
+r17_lua = [d + f for _, d, name in R17 for f in r17_toc[name]]
+# the saved variables the 17.0 build declares (absent on a fresh install: nil, not a stand-in) and every add-on's version
+R17_SAVED = [s.strip() for s in (_toc_field('../FantasyGlassUI_Remastered/FantasyGlassUI_Remastered.toc', 'SavedVariables') or '').split(',') if s.strip()]
+ADDON_VERSIONS = {n: _toc_field(p, 'Version') for p in glob.glob('../FantasyGlassUI*/*.toc') for n in [_os.path.basename(p)[:-4]]}
+for p in sorted(glob.glob('*.lua')) + sorted(glob.glob(OPT + '*.lua')) + folder_lua + sorted(glob.glob('../FantasyGlassUI_Locales/*.lua')) + r17_lua:
     ok, err = chk(open(p).read())
     if not ok: print("SYNTAX FAIL", p, err); bad = True
-print("syntax:", "FAIL" if bad else "all %d files OK" % (len(glob.glob('*.lua')) + len(glob.glob(OPT + '*.lua')) + len(folder_lua) + len(glob.glob('../FantasyGlassUI_Locales/*.lua'))))
+print("syntax:", "FAIL" if bad else "all %d files OK" % (len(glob.glob('*.lua')) + len(glob.glob(OPT + '*.lua')) + len(folder_lua) + len(glob.glob('../FantasyGlassUI_Locales/*.lua')) + len(r17_lua)))
 opt_toc = [l.strip() for l in open(OPT + 'FantasyGlassUI_Options.toc') if l.strip().endswith('.lua')]
 assert sorted(opt_toc) == sorted(f[len(OPT):] for f in glob.glob(OPT + '*.lua')), "the options TOC and its folder disagree"
 folder_toc = {}
@@ -31,7 +50,15 @@ for f in glob.glob('*.lua'):
     assert f in toc, "file not in TOC: " + f
 
 harness = r'''
-local files, sources, missing, secretMode, optionFiles, planCodes, folderFiles = ...
+local files, sources, missing, secretMode, optionFiles, planCodes, folderFiles, r17 = ...
+-- (17.0) r17: nil, or the 17.0 build for this run ({ FantasyGlassUI_Remastered = files, ..._Options = files, ..._Locales =
+-- files, saved = its saved variables, versions = each add-on's TOC version }). smoke.py runs each pass twice: as
+-- before (16.x and the packs alone), and with the 17.0 build loaded at startup, where only the tests that set the
+-- stage, the login checks and the "17.0 present" tests run (the other tests were written for 16.x alone).
+if r17 then                                  -- (17.0: its global and its saved variables are nil until it sets them)
+    r17.savedSet = { FantasyGlassUI17 = true }
+    for _, name in ipairs(r17.saved) do r17.savedSet[name] = true end
+end
 local handlers = {}
 -- Compact only between test/dispatch phases, never while callbacks are being
 -- iterated: this preserves indexing within a phase and removes retired slots.
@@ -78,6 +105,10 @@ local function ownMock(t) return rawget(t, "__kind") ~= nil or rawget(t, "__own"
 local function rootParent(self) if self ~= mockRoot then return mockRoot end end
 mockmt.__index = function(t, k)
     if k == nil or type(k) == "number" then return nil end
+    -- (17.0) A frame, texture or text the 17.0 build made (from a plain CreateFrame: it uses no templates) has no
+    -- fields of its own until 17.0 sets them, as in the game: its own names (p.fill, b.title) begin in lower case, where
+    -- the game's methods begin in capitals. (16.x marks its own fields "sui" instead, above.)
+    if type(k) == "string" and rawget(t, "__r17") and k:match("^[a-z]") then return nil end
     if k == "GetParent" then return rootParent end     -- (not a new frame each time: a chain of parents ends, as in the game)
     if type(k) == "string" and k:sub(1,3) == "sui" then return nil end
     if k == "GetObjectType" then return function() return "Frame" end end
@@ -119,6 +150,17 @@ mockmt.__index = function(t, k)
             return true
         end
     end
+    -- (17.0) The 17.0 runtime checks each subscription with IsEventRegistered (and drops the event when the answer is
+    -- not a yes), and unsubscribes when a feature stops: in the run with 17.0, a frame answers from what it registered.
+    if r17 and k == "IsEventRegistered" then
+        return function(self, ev) local set = rawget(self, "__events"); return set ~= nil and set[ev] == true end
+    end
+    if r17 and (k == "UnregisterEvent" or k == "UnregisterAllEvents") then
+        return function(self, ev)
+            local set = rawget(self, "__events")
+            if set then if k == "UnregisterAllEvents" then rawset(self, "__events", {}) else set[ev] = nil end end
+        end
+    end
     -- (15.7) a stand-in with no children says so, as a childless frame in the game does: not a new child each time it is asked
     if k == "GetChildren" then return function() end end
     local kind = rawget(t, "__kind")
@@ -134,7 +176,7 @@ mockmt.__index = function(t, k)
         rawset(t, k, fn); return fn
     end
     if k == "CreateTexture" or k == "CreateFontString" or k == "CreateMaskTexture" or k == "CreateLine" then
-        local fn = function() local m = newmock(); rawset(m, "__own", true); return m end
+        local fn = function() local m = newmock(); rawset(m, "__own", true); if rawget(t, "__r17") and Shown17 then Shown17(m, t) end return m end
         rawset(t, k, fn); return fn
     end
     local m = newmock(); rawset(t, k, m); return m
@@ -387,6 +429,40 @@ local known = {
   UISpecialFrames = {}, Constants = { ChatFrameConstants = { MaxChatWindows = 3 } }, RAID_CLASS_COLORS = { ROGUE = { r = 1, g = 0.96, b = 0.41 } }, ChatTypeInfo = {},
   DEFAULT_CHAT_FRAME = newmock(), SlashCmdList = {}, BackdropTemplateMixin = {},
 }
+if r17 then                                 -- (17.0: which frames the 17.0 build made; see mockmt.__index)
+    -- A frame 17.0 made is shown or hidden, as in the game: shown when made, Show/Hide/SetShown, and visible when it
+    -- and each of its parents is shown (a parent that is not 17.0's counts as shown). The stand-in's own method still
+    -- runs after (the combat audit counts each call on a protected frame there). fire() presses only what shows.
+    local function Visible(f, n)
+        if rawget(f, "__hidden17") then return false end
+        local up = rawget(f, "__p17")
+        if n > 60 or type(up) ~= "table" or not rawget(up, "__r17") then return true end
+        return Visible(up, n + 1)
+    end
+    Visible17 = function(f) return type(f) == "table" and rawget(f, "__r17") and Visible(f, 0) or false end
+    Shown17 = function(f, parent)
+        rawset(f, "__r17", true)
+        if type(parent) == "table" then rawset(f, "__p17", parent) end
+        local base = {}
+        for _, m in ipairs({ "Show", "Hide", "SetShown", "SetParent" }) do base[m] = mockmt.__index(f, m) end
+        rawset(f, "Show", function(self, ...) rawset(self, "__hidden17", nil); return base.Show(self, ...) end)
+        rawset(f, "Hide", function(self, ...) rawset(self, "__hidden17", true); return base.Hide(self, ...) end)
+        rawset(f, "SetShown", function(self, on, ...) rawset(self, "__hidden17", (not on) or nil); return base.SetShown(self, on, ...) end)
+        rawset(f, "SetParent", function(self, up, ...) rawset(self, "__p17", up); return base.SetParent(self, up, ...) end)
+        rawset(f, "IsShown", function(self) return not rawget(self, "__hidden17") end)
+        rawset(f, "IsVisible", function(self) return Visible(self, 0) end)
+        return f
+    end
+    local baseFrame = known.CreateFrame
+    known.CreateFrame = function(kind, name, parent, ...)
+        local f = baseFrame(kind, name, parent, ...)
+        local info = debug.getinfo(2, "S")
+        local src = info and info.source or ""
+        -- (and the frames of 16.x's side of it, Remaster17.lua and Look17.lua, which keep their own fields: self.t)
+        if type(f) == "table" and (src:sub(1, 11) == "@remastered" or src == "@Remaster17.lua" or src == "@Look17.lua") then Shown17(f, parent) end
+        return f
+    end
+end
 do
     local bagf = newmock()
     rawset(bagf, "EnumerateValidItems", function() return ipairs({ newmock(), newmock() }) end)
@@ -786,10 +862,16 @@ setmetatable(env, { __index = function(t, k)
     local v = known[k]
     if v ~= nil then return v end
     if type(k) == 'string' and (k:match('^ContainerFrame%d') or k == 'ChatFrameUtil' or k == 'FantasyGlassUIDB' or k == 'Stylish' .. 'UIDB') then return nil end
+    if r17 and r17.savedSet[k] then return nil end                  -- (17.0: its saved variables, absent until it saves; and its global until it loads)
     missing[k] = true
     local m = newmock(); rawset(t, k, m); return m
 end })
 mockRoot = env.UIParent
+if r17 then                                 -- (17.0: the screen has a size; 17.0 lays its frames out on it, Layout.lua)
+    rawset(mockRoot, "GetWidth", function() return 1600 end); rawset(mockRoot, "GetHeight", function() return 900 end)
+    rawset(mockRoot, "GetSize", function() return 1600, 900 end)
+    rawset(mockRoot, "GetEffectiveScale", function() return 1 end); rawset(mockRoot, "GetScale", function() return 1 end)
+end
 
 local ns = {}
 ns.keepAllLocales = true                                   -- (the tests switch language back and forth; the trim has a test of its own)
@@ -896,7 +978,42 @@ do
     local realLoaded = env.C_AddOns.IsAddOnLoaded
     env.C_AddOns.IsAddOnLoaded = function(name, ...) if folderLoaded[name] then return true end return realLoaded(name, ...) end
 end
+-- (17.0) The 17.0 build's folders: each loaded once, in its TOC's order, each file with the add-on's own name and one
+-- private table for the add-on (the core's files read `local _, F = ...` and check F == _G.FantasyGlassUI17; its
+-- studio and words reach it through _G.FantasyGlassUI17).
+R17_LOADS, R17_PRIVATE = {}, {}
+local function Load17(name)
+    if R17_LOADS[name] then return true end
+    if os.getenv("FGUI_17_NOLOAD") == "1" then return false, "MISSING" end       -- (a developer aid: the 17.0 tests without the 17.0 folders)
+    R17_LOADS[name] = 1
+    local private = {}
+    R17_PRIVATE[name] = private
+    for _, f in ipairs(r17[name]) do
+        local fn, err = load(sources[f], "@" .. f, "t", env)
+        if not fn then error(err) end
+        local ok, e = pcall(fn, name, private)
+        if not ok then out[#out+1] = "LOAD ERROR " .. f .. ": " .. tostring(e) end
+    end
+    return true
+end
+if r17 then
+    local realLoaded = env.C_AddOns.IsAddOnLoaded
+    -- (and no other add-on is loaded: the game answers false, where a stand-in's answer would count as yes, and
+    -- 16.x's real login would step aside for every add-on it knows, ns:ConflictFor)
+    env.C_AddOns.IsAddOnLoaded = function(name, ...)
+        if R17_LOADS[name] or name == "FantasyGlassUI" then return true end
+        local v = realLoaded(name, ...)
+        return v == true
+    end
+    -- (what the game answers from each TOC: 17.0 checks its studio's, its words' and the packs' versions before loading them)
+    rawset(env.C_AddOns, "GetAddOnMetadata", function(name, field)
+        if field == "Version" and type(name) == "string" then return r17.versions[name] end
+    end)
+end
 rawset(env.C_AddOns, "LoadAddOn", function(name)
+    if r17 and r17[name] then return Load17(name) end
+    -- (17.0) until the folder tests, 17.0 loads no pack either (16.x's loader is held the same way, below)
+    if r17 and PACKS_HELD17 and (name == "FantasyGlassUI_Planner" or name == "FantasyGlassUI_Gold") then return false, "DISABLED" end
     if name == "FantasyGlassUI_Locales" then LoadLocalesFolder(); return true end
     if folderFiles[name] then
         -- (16.0) who loaded the gold folder first, for the folder tests' messages
@@ -915,6 +1032,51 @@ rawset(env.C_AddOns, "LoadAddOn", function(name)
 end)
 -- (15.6) The optional Analytics and Workbench packs are not load-on-demand: the game loads them at startup, after the
 -- core's files and before login, each file with the pack's name and a private table (they use _G.FantasyGlassUI).
+-- (17.0) The Remastered core is not load-on-demand either, and the two packs list it in OptionalDeps: it loads first.
+if r17 then
+    Load17("FantasyGlassUI_Remastered")
+    -- every error 17.0 catches (F.try -> F.issue) is kept with the test or handler it came in; those not made on
+    -- purpose by a test are reported at the end of the run, as a 16.x handler's error is
+    R17_ISSUES = {}
+    if type(rawget(env, "FantasyGlassUI17")) == "table" and type(env.FantasyGlassUI17.issue) == "function" then
+        local issue = env.FantasyGlassUI17.issue
+        env.FantasyGlassUI17.issue = function(owner, operation, ...)
+            R17_ISSUES[#R17_ISSUES + 1] = tostring(owner) .. " / " .. tostring(operation) .. " [" .. tostring(WATCH_LABEL) .. "]"
+            return issue(owner, operation, ...)
+        end
+    end
+    if os.getenv("FGUI_17_DEBUG") == "1" and type(rawget(env, "FantasyGlassUI17")) == "table" then   -- (a developer aid: where each 17.0 issue came from)
+        local F = env.FantasyGlassUI17
+        DEBUG17 = {}
+        F.try = function(owner, operation, fn, ...)
+            local ok, a, b = xpcall(fn, debug.traceback, ...)
+            if not ok then F.issue(owner, operation); DEBUG17[#DEBUG17 + 1] = owner .. " / " .. tostring(operation) .. ": " .. tostring(a) end
+            return ok, a, b
+        end
+    end
+    R17_FRAME = type(rawget(env, "FantasyGlassUI17")) == "table" and type(env.FantasyGlassUI17.runtime) == "table" and env.FantasyGlassUI17.runtime.frame or nil
+    -- an event to the 17.0 build's one event frame (its runtime hands it on to its features)
+    To17 = function(ev, ...)
+        for i = 1, #handlers do
+            local h = handlers[i]
+            if h.name == "OnEvent" and h.self == R17_FRAME then
+                local ok, e = pcall(h.fn, h.self, ev, ...)
+                if not ok then out[#out+1] = "17.0 EVENT ERROR " .. tostring(ev) .. " -> " .. tostring(e) end
+            end
+        end
+    end
+    -- a frame for the 17.0 runtime: its queued work runs on its frame's OnUpdate
+    Tick17 = function(n)
+        for _ = 1, n or 1 do
+            local fn = R17_FRAME and R17_FRAME:GetScript("OnUpdate")
+            if type(fn) == "function" then
+                local ok, e = pcall(fn, R17_FRAME, 0.02)
+                if not ok then out[#out+1] = "17.0 FRAME ERROR -> " .. tostring(e) end
+            end
+        end
+    end
+    To17("ADDON_LOADED", "FantasyGlassUI_Remastered")
+end
 for _, name in ipairs({ "FantasyGlassUI_Analytics", "FantasyGlassUI_Workbench" }) do
     if folderFiles[name] then LoadFolderFiles(name) end
 end
@@ -935,12 +1097,31 @@ end
 -- has them on, as a player who turned them on would; the tests of how the add-on comes read ns.defaults instead.
 FEATURES_156_OFF = { "loginBriefing", "weeklyRecap", "lifetimeStats", "milestones", "gearCheck", "runLog", "runSummary15", "farming", "goldAuctionPanel", "goldLedger", "bossNotes", "bossGuide", "auctionHelper", "minimapPlanner", "minimapGold", "raidTools", "wipeReview", "fightLog", "questGuide", "followLeaderRoute", "tradeLog", "auctionMemory", "auctionScan", "sellHints", "otherAddonPrices", "goldPriceChart", "goldScanRemind", "goldBuybackWarn", "goldLogoutLine", "goldActivity", "profCooldowns", "goalsPanel", "reagentWatch" }
 for _, k in ipairs(FEATURES_156_OFF) do ns.db[k] = true end
+local timers = {}                            -- (C_Timer.After's queue; the game's timers from here on: see env.C_Timer below)
+-- (17.0) With 17.0 the login is the game's, and in the game C_Timer is there at login: what the features schedule
+-- then (16.x's look following 17.0's design, Look17.lua, starts so) runs when the loading screen ends, below.
+if r17 then env.C_Timer = { After = function(_, fn) if type(fn) == "function" then timers[#timers + 1] = fn end end } end
 stage("module initialization")
+if r17 then
+    -- (17.0) With the 17.0 build loaded the login is the game's: PLAYER_LOGIN to every frame that asked for it, in the
+    -- order they asked (16.x's core first: it starts its features, and those whose place 17.0's frames take stand
+    -- aside, ns:ConflictFor; then the 17.0 build reads its saved variables and starts its own). Every feature is on,
+    -- as every feature starts in the other run.
+    for _, m in ipairs(ns.modules) do if ns.db[m.key] == false or ns.db[m.key] == nil then ns.db[m.key] = true end end
+    for i = 1, #handlers do
+        local h = handlers[i]
+        if h.name == "OnEvent" and (rawget(h.self, "__events") or {}).PLAYER_LOGIN then
+            local ok, e = pcall(h.fn, h.self, "PLAYER_LOGIN")
+            if not ok then out[#out+1] = "LOGIN ERROR -> " .. tostring(e) end
+        end
+    end
+else
 for _, m in ipairs(ns.modules) do
     ns.startingModule = m.key                    -- (as the add-on itself does: panels made now belong to this feature)
     local ok, err = pcall(m.fn)
     ns.startingModule = nil
     if not ok then out[#out+1] = "MODULE ERROR " .. m.key .. " -> " .. tostring(err) end
+end
 end
 -- Retain the actual secure engine handles built during the all-feature
 -- startup. Tests simulating relogs with the default native-bar profile
@@ -1040,6 +1221,12 @@ do
         end, "", 1000000)
     end
 end
+-- (17.0) the 17.0 tests' names begin so; KEEP17: the 16.x tests that also run with the 17.0 build loaded (the login
+-- checks: the 16.x windows and commands with 17.0 present)
+T17 = "17.0 present: "
+-- ("Live theme" is not one: with 17.0 the 16.x panels wear 17.0's design, Look17.lua, so a 16.x theme does not change the family)
+KEEP17 = { ["ToggleConfig"] = true, ["ShowSetup"] = true, ["ToggleMove"] = true, ["Config pages"] = true, ["Themes"] = true,
+           ["slash"] = true, ["Self-check"] = true, ["Delayed calls"] = true, ["Preview off"] = true }
 local function try(name, f)
     -- (15.7) a test that sets the game up for the tests after it (SETS_UP) runs in every half of a split run and with
     -- FGUI_ONLY: the later tests do not depend on which tests ran before them
@@ -1049,7 +1236,13 @@ local function try(name, f)
         for part in (onlyTry .. "||"):gmatch("(.-)||") do if part ~= "" and tostring(name):find(part, 1, true) then hit = true; break end end
         if not hit then return end
     end
-    if shardOf and shardOf > 1 and shardTotal > 0 and not SHARD_EVERY[name] and not always then
+    -- (17.0) the "17.0 present: " tests run only with the 17.0 build loaded, and that run runs only them, the tests that
+    -- set the stage and the login checks (KEEP17)
+    local is17 = tostring(name):sub(1, #T17) == T17
+    if r17 then
+        if not (always or is17 or KEEP17[name]) then return end
+    elseif is17 then return end
+    if shardOf and shardOf > 1 and shardTotal > 0 and not SHARD_EVERY[name] and not always and not r17 then
         shardSeen = shardSeen + 1
         local part = math.min(shardOf, math.floor((shardSeen - 1) * shardOf / shardTotal) + 1)
         if part ~= shardAt then return end
@@ -1078,7 +1271,7 @@ if os.getenv("FGUI_LOGIN_ONLY") == "1" then
     local real = try
     local KEEP = { ["ToggleConfig"] = true, ["ShowSetup"] = true, ["ToggleMove"] = true, ["Config pages"] = true, ["Themes"] = true,
                    ["Live theme"] = true, ["slash"] = true, ["Self-check"] = true, ["Delayed calls"] = true, ["Preview off"] = true }
-    try = function(name, f) if KEEP[name] then return real(name, f) end end
+    try = function(name, f) if KEEP[name] or (r17 and name == T17 .. "the login") then return real(name, f) end end
 end
 local function fireEvent(ev, ...)
     -- (15.7) a test that logs in logs in again: 15.6 runs the login once per load, as the game does, so the tests
@@ -1086,8 +1279,7 @@ local function fireEvent(ev, ...)
     if ev == "PLAYER_LOGIN" and ns.LoginAgainForTests then ns.LoginAgainForTests() end
     for i = 1, #handlers do local h = handlers[i]; if h.name == "OnEvent" then pcall(h.fn, h.self, ev, ...) end end
 end
-local timers = {}
-env.C_Timer = { After = function(_, fn) if type(fn) == "function" then timers[#timers + 1] = fn end end }
+env.C_Timer = { After = function(_, fn) if type(fn) == "function" then timers[#timers + 1] = fn end end }   -- (timers: declared before the login)
 local function runTimers()                                  -- run everything scheduled, including what those schedule (bounded)
     for _ = 1, 8 do
         if #timers == 0 then return end
@@ -1098,6 +1290,25 @@ local function runTimers()                                  -- run everything sc
         end
     end
     timers = {}
+end
+-- (17.0) Then the loading screen ends, for everyone (16.x puts the game's frames away there, ns.Park17), and a few
+-- frames pass: the features 16.x starts after the loading screen start, and 17.0's queued work runs.
+if r17 then
+    stage("17.0 entering the world")
+    for i = 1, #handlers do
+        local h = handlers[i]
+        if h.name == "OnEvent" and (h.self == R17_FRAME or (rawget(h.self, "__events") or {}).PLAYER_ENTERING_WORLD) then
+            local ok, e = pcall(h.fn, h.self, "PLAYER_ENTERING_WORLD", true, false)
+            if not ok then out[#out+1] = "17.0 LOGIN ERROR PLAYER_ENTERING_WORLD -> " .. tostring(e) end
+        end
+    end
+    -- the features 16.x put off until after the loading screen (StartupBudget15.lua), and 17.0's queued work
+    for _ = 1, 40 do
+        runTimers(); Tick17(1)
+        if ns.startupLaterDone then break end
+    end
+    Tick17(5)
+    R17_LOGIN_ISSUES = #R17_ISSUES
 end
 try("ToggleConfig", function() ns:ToggleConfig() end)
 try("ShowSetup", function() ns:ShowSetup() end)
@@ -1186,6 +1397,8 @@ local function fire(passive)
         local function call(...) local ok, e = pcall(h.fn, ...); if not ok then out[#out+1] = "HANDLER ERROR [" .. tostring(h.name) .. "] -> " .. tostring(e) end end
         if (passive == "updates" and h.name ~= "OnUpdate") or (passive and h.name ~= "OnUpdate" and h.name ~= "OnEvent" and h.name ~= "OnShow" and h.name ~= "hook") then
             -- A fixture advances lifecycle/events without pressing every unrelated button.
+        elseif Visible17 and h.name ~= "OnEvent" and h.name ~= "hook" and type(h.self) == "table" and rawget(h.self, "__r17") and not Visible17(h.self) then
+            -- (17.0) a hidden 17.0 frame: nothing to press, and no OnUpdate (the game runs it only for what shows)
         elseif h.name == "OnUpdate" then call(h.self, 2); call(h.self, 2)
         elseif h.name == "OnEvent" then
             for _, ev in ipairs(events) do call(h.self, ev, "nameplate1") end
@@ -1209,6 +1422,7 @@ end
 --  them would, as a player's clicks do. "folders: nothing loads until it is asked for" puts the loader back.)
 local realLoadFolder = ns.LoadFolder
 ns.LoadFolder = function() return false end
+PACKS_HELD17 = r17 and true or nil
 SETS_UP = { ["folders: nothing loads until it is asked for"] = true, ["folders: load for the tests"] = true }   -- (they run in every half, and with FGUI_ONLY)
 -- (The duo tests ask from players the harness does not know as friends, guildmates or group members: the real
 --  check, ns.PlannerDuoAskAllowed, has its own test, "13.0 fix I4 and M4".)
@@ -16416,6 +16630,7 @@ try("13.0 planner: step kinds", function()
 end)
 try("folders: nothing loads until it is asked for", function()
     ns.LoadFolder = realLoadFolder
+    PACKS_HELD17 = nil
     if ns.folderReady.planner or ns.folderReady.gold then error("nothing is loaded before the tests ask") end
     -- the launcher's tooltip: one line more, Ctrl-click for ways to make gold (the folder still not loaded)
     local function Lines(extra)
@@ -17111,6 +17326,327 @@ try("folders: load for the tests", function()
     rawset(env.C_AddOns, "LoadAddOn", keep.load)
     env.IsResting, env.UnitIsAFK = keep.resting, keep.afk
     if not ok then error(err, 0) end
+end)
+-- ===== (17.0) 17.0 present =====
+-- These run only in the run with the 17.0 build loaded at startup (smoke.py's second run of each pass), in the order
+-- the game loads it: the core, the Remastered core (FantasyGlassUI17), the startup packs; the studio (Hub) and its
+-- words on demand. With FGUI_17_NOLOAD=1 the 17.0 folders do not load and every one of these fails.
+local function F17() local F = rawget(env, "FantasyGlassUI17"); if type(F) ~= "table" then error("the 17.0 build is not loaded (FantasyGlassUI17 is nil)", 2) end return F end
+local function Said17(fn)                   -- what 17.0 says in chat (F.say writes to the chat frame) while fn runs
+    local said, keep = {}, rawget(env.DEFAULT_CHAT_FRAME, "AddMessage")
+    rawset(env.DEFAULT_CHAT_FRAME, "AddMessage", function(_, text) said[#said + 1] = tostring(text) end)
+    local ok, e = pcall(fn)
+    rawset(env.DEFAULT_CHAT_FRAME, "AddMessage", keep)
+    if not ok then error(e, 0) end
+    return said
+end
+local function Issues17(F, from)            -- the 17.0 issues (F.issue: an error 17.0 caught) since `from`, or all
+    local list = {}
+    for i = (from or 0) + 1, #(R17_ISSUES or {}) do list[#list + 1] = R17_ISSUES[i] end
+    return table.concat(list, "; ")
+end
+try(T17 .. "the login", function()
+    local F = F17()
+    if os.getenv("FGUI_17_DEBUG") == "1" then
+        for i, l in ipairs(DEBUG17 or {}) do io.stderr:write("DEBUG17 ", l, "\n") end
+        local st = {} for k, v in pairs(ns.steppedAside or {}) do st[#st + 1] = k .. "=" .. tostring(v) end
+        local ld = {} for k in pairs(ns.loaded or {}) do ld[#ld + 1] = k end
+        table.sort(st); table.sort(ld)
+        io.stderr:write("DEBUG17 stepped aside: ", table.concat(st, " "), "\nDEBUG17 loaded: ", #ld, " ", table.concat(ld, " "), "\nDEBUG17 later: ", tostring(ns.startupLater and #ns.startupLater), " done ", tostring(ns.startupLaterDone), " errors ", table.concat(ns.errors or {}, " | "), "\n")
+    end
+    if F.addon ~= "FantasyGlassUI_Remastered" or ns.Remastered17() ~= F then error("17.0 started under its own name, and 16.x sees it") end
+    if R17_PRIVATE.FantasyGlassUI_Remastered ~= F then error("17.0's files share the add-on's private table, which is FantasyGlassUI17") end
+    local missing = {}
+    for ev in pairs(F.health.missing or {}) do missing[#missing + 1] = ev end
+    table.sort(missing)
+    if #missing > 0 then error("events 17.0 could not subscribe to: " .. table.concat(missing, ", ")) end
+    if not (F.health.ready.inspected and F.health.ready.core) then error("17.0 read its settings at login (phase " .. tostring(F.health.phase) .. ", " .. tostring(F.store.reason) .. ")") end
+    if F.safe or not F.writable then error("a fresh character is out of safe mode and can save (safe " .. tostring(F.safe) .. ", writable " .. tostring(F.writable) .. ", " .. tostring(F.store.reason) .. ")") end
+    if R17_LOGIN_ISSUES ~= 0 then error("17.0 logged in without an error: " .. Issues17(F):sub(1, 600)) end
+    if type(F.current) ~= "table" or F.current.hud ~= true then error("the 17.0 HUD is on from the start") end
+    local idle = {}
+    for _, o in ipairs((function() local t = {} for _, name in ipairs(F.runtime.names()) do t[#t + 1] = F.runtime.owners[name] end return t end)()) do
+        if o.state == "Failed" then idle[#idle + 1] = o.name end
+    end
+    if #idle > 0 then error("17.0 features that failed to start: " .. table.concat(idle, ", ")) end
+end)
+local function Hub17() local F = F17(); return F.providers.providers.Options end
+-- /fgui <msg> as the player types it: the words the core handed 17.0 (F.dispatch), and how often 16.x's settings
+-- window (ns:ToggleConfig) and 16.x's mover (ns:ToggleMove) were asked for (asked only: not opened)
+local function Routed17(msg)
+    local F = F17()
+    local real, got, cfg, move = F.dispatch, {}, 0, 0
+    local keep = { cfg = ns.ToggleConfig, move = ns.ToggleMove }
+    F.dispatch = function(m, ...) got[#got + 1] = tostring(m); return real(m, ...) end
+    ns.ToggleConfig = function() cfg = cfg + 1 end
+    ns.ToggleMove = function() move = move + 1 end
+    local ok, e = pcall(env.SlashCmdList.FANTASYGLASSUI, msg)
+    F.dispatch, ns.ToggleConfig, ns.ToggleMove = real, keep.cfg, keep.move
+    if not ok then error(e, 0) end
+    return table.concat(got, " | "), cfg, move
+end
+local function Close17() local H = rawget(F17().providers.providers, "Options"); if H then H.close() end end
+try(T17 .. "16.x frames stand aside", function()
+    local F = F17()
+    local issues0 = #R17_ISSUES
+    -- at login: 16.x's unit frames, raid frames, player cast and class bar did not start; 17.0's take their place
+    for _, key in ipairs({ "unitFrames", "raidFrames", "playerCast", "classBar" }) do
+        if ns.steppedAside[key] ~= "FantasyGlassUI_Remastered" or ns.loaded[key] then
+            error(key .. " stands aside for 17.0 at login (stepped aside for " .. tostring(ns.steppedAside[key]) .. ", started " .. tostring(ns.loaded[key]) .. ")")
+        end
+    end
+    -- and the parts within features: party, the buff row, focus and pet (Linked units All), not boss and arena (Opponents only)
+    for key, want in pairs({ ufParty = true, auraBuffs = true, ufFocus = true, ufPet = true, ufBoss = false, ufArena = false }) do
+        if (ns:ConflictFor(key) == "FantasyGlassUI_Remastered") ~= want then error(key .. (want and " stands aside" or " stays") .. " with 17.0's defaults") end
+    end
+    -- the 17.0 HUD off (/fgui hud off, saved for this character): nothing stands aside for 17.0 any more
+    local said = Said17(function() env.SlashCmdList.FANTASYGLASSUI("hud off") end)
+    local ok, err = pcall(function()
+        if F.current.hud ~= false or F.saved.hud ~= false then error("/fgui hud off turned the 17.0 HUD off and saved it: " .. table.concat(said, " / ")) end
+        for _, key in ipairs({ "unitFrames", "ufParty", "raidFrames", "playerCast", "classBar", "auraBuffs", "ufFocus", "ufPet" }) do
+            if ns:ConflictFor(key) then error(key .. " is 16.x's again with the 17.0 HUD off") end
+        end
+        if ns.Reload17Note(ns.Replaced17("unitFrames"), ns.loaded.unitFrames, true, false) == nil then error("a /reload is asked for: 16.x's frames start only at login") end
+    end)
+    Said17(function() env.SlashCmdList.FANTASYGLASSUI("hud on") end)
+    if not ok then error(err, 0) end
+    if F.current.hud ~= true or ns:ConflictFor("unitFrames") ~= "FantasyGlassUI_Remastered" then error("/fgui hud on: 17.0's frames again") end
+    -- before 17.0 has read its settings (at login 16.x starts first), 16.x reads the character's saved row itself
+    -- (FantasyGlassUIRemastered27DB, the saved variable /fgui hud just wrote): a player who turned the HUD off keeps 16.x's frames
+    local db = rawget(env, "FantasyGlassUIRemastered27DB")
+    local row = type(db) == "table" and db.schema == 27 and type(db.characters) == "table" and db.characters[F.character]
+    if type(row) ~= "table" or type(row.prefs) ~= "table" then error("17.0 saved this character's settings in its saved variable") end
+    local keepRow = { ready = F.health.ready.inspected, hud = row.prefs.hud, safe = row.safe }
+    F.health.ready.inspected, row.prefs.hud = nil, false
+    local early, earlyConflict = ns.Setting17("hud"), ns:ConflictFor("unitFrames")
+    row.safe = true
+    local earlySafe = ns.Setting17("hud")
+    F.health.ready.inspected, row.prefs.hud, row.safe = keepRow.ready, keepRow.hud, keepRow.safe
+    if early ~= false or earlyConflict then error("before 17.0 reads its settings, the saved HUD off keeps 16.x's frames") end
+    if earlySafe ~= nil then error("before 17.0 reads its settings, a character in 17.0's safe mode keeps 16.x's frames") end
+    -- in 17.0's safe mode its frames are put away and 16.x's stand in
+    F.safe = true
+    local inSafe = ns:ConflictFor("unitFrames")
+    F.safe = false
+    if inSafe then error("in 17.0's safe mode nothing stands aside") end
+    if #R17_ISSUES ~= issues0 then error("no 17.0 errors: " .. Issues17(F, issues0)) end
+end)
+try(T17 .. "Park17 puts the game's frames away and back", function()
+    local F = F17()
+    local issues0 = #R17_ISSUES
+    local names = { "PlayerFrame", "TargetFrame", "FocusFrame", "PetFrame", "CompactRaidFrameContainer", "PlayerCastingBarFrame" }
+    local keep, frames = {}, {}
+    for _, n in ipairs(names) do keep[n] = rawget(env, n) end
+    keep.PartyFrame = rawget(env, "PartyFrame")
+    local function Game(n)                    -- one of the game's frames, under the screen, that remembers its parent
+        local f, parent = newmock(), env.UIParent
+        rawset(f, "SetParent", function(_, p) parent = p end)
+        rawset(f, "GetParent", function() return parent end)
+        rawset(f, "__name", n)
+        return f
+    end
+    local ok, err = pcall(function()
+        for _, n in ipairs(names) do frames[n] = Game(n); rawset(env, n, frames[n]) end
+        local party = Game("PartyFrame")
+        for i = 1, 4 do rawset(party, "MemberFrame" .. i, Game("PartyMemberFrame" .. i)) end
+        rawset(env, "PartyFrame", party); frames.PartyFrame = party
+        if ns:Park17() ~= true then error("Park17 runs with 17.0 loaded, out of a fight") end
+        for _, n in ipairs({ "PlayerFrame", "TargetFrame", "FocusFrame", "PetFrame", "CompactRaidFrameContainer", "PlayerCastingBarFrame", "PartyFrame" }) do
+            local f = frames[n]
+            if not ns.Parked17(f) or f:GetParent() == env.UIParent then error(n .. " is put away while 17.0's frames stand in") end
+        end
+        if not ns.Parked17(party.MemberFrame1) then error("the party's member frames are put away too") end
+        -- in a fight nothing moves
+        local combat = env.InCombatLockdown
+        env.InCombatLockdown = function() return true end
+        Said17(function() env.SlashCmdList.FANTASYGLASSUI("hud off") end)
+        local inFight = ns:Park17()
+        env.InCombatLockdown = combat
+        if inFight ~= false or not ns.Parked17(frames.PlayerFrame) then error("in a fight the frames stay where they are") end
+        Said17(function() env.SlashCmdList.FANTASYGLASSUI("hud off") end)
+        if F.current.hud ~= false then error("/fgui hud off out of the fight") end
+        ns:Park17()
+        for _, n in ipairs({ "PlayerFrame", "TargetFrame", "PartyFrame", "CompactRaidFrameContainer", "PlayerCastingBarFrame" }) do
+            local f = frames[n]
+            if ns.Parked17(f) or f:GetParent() ~= env.UIParent then error(n .. " comes back to the screen with the 17.0 HUD off") end
+        end
+        Said17(function() env.SlashCmdList.FANTASYGLASSUI("hud on") end)
+        ns:Park17()
+        if not ns.Parked17(frames.PlayerFrame) then error("and is put away again with it on") end
+        -- the watcher sees a change made in the studio within two seconds (out of a fight)
+        Said17(function() env.SlashCmdList.FANTASYGLASSUI("hud off") end)
+        for i = 1, #handlers do
+            local h = handlers[i]
+            if h.name == "OnUpdate" and (debug.getinfo(h.fn, "S").source or "") == "@Remaster17.lua" then pcall(h.fn, h.self, 2.1) end
+        end
+        if ns.Parked17(frames.PlayerFrame) then error("Remaster17's watcher puts the frames back when the HUD goes off") end
+    end)
+    Said17(function() env.SlashCmdList.FANTASYGLASSUI("hud on") end)
+    pcall(ns.Park17, ns)
+    for n, f in pairs(frames) do ns.Parked17(f) end
+    -- (the stand-ins go; the ones the login put away stay put away, as they were)
+    for _, n in ipairs(names) do rawset(env, n, keep[n]) end
+    rawset(env, "PartyFrame", keep.PartyFrame)
+    if not ok then error(err, 0) end
+    if #R17_ISSUES ~= issues0 then error("no 17.0 errors: " .. Issues17(F, issues0)) end
+end)
+try(T17 .. "/fgui goes to 17.0 where 17.0 answers", function()
+    local F = F17()
+    local issues0 = #R17_ISSUES
+    local H
+    local ok, err = pcall(function()
+        -- the bare /fgui: the 17.0 studio (its folder loaded on demand, once), not 16.x's settings window
+        local got, cfg = Routed17("")
+        H = Hub17()
+        if got ~= "" or cfg ~= 0 then error("/fgui: to 17.0 (" .. got .. "), not 16.x's window (" .. cfg .. ")") end
+        if not H or R17_LOADS.FantasyGlassUI_Remastered_Options ~= 1 then error("/fgui loads the 17.0 studio, once") end
+        if H.page ~= "Home" or not H.draft then error("/fgui opens the studio at Home: " .. tostring(H.page)) end
+        Routed17("")
+        if R17_LOADS.FantasyGlassUI_Remastered_Options ~= 1 then error("opening it again loads nothing") end
+        Close17()
+        -- /fgui move: placing 17.0's frames; /fgui move more: 16.x's mover
+        got = Routed17("move")
+        if got ~= "move" or not H.moving then error("/fgui move places the 17.0 frames (" .. got .. ", moving " .. tostring(H.moving) .. ")") end
+        Close17()
+        if H.moving then error("closing the studio ends placing") end
+        local moved
+        got, _, moved = Routed17("move more")
+        if got ~= "" or moved ~= 1 then error("/fgui move more moves the 16.x panels (" .. got .. ", " .. moved .. ")") end
+        -- /fgui classic: 16.x's window; /fgui classic <command>: the 16.x command
+        got, cfg = Routed17("classic")
+        if got ~= "" or cfg ~= 1 then error("/fgui classic opens 16.x's settings (" .. got .. ", " .. cfg .. ")") end
+        local before = #printed
+        got = Routed17("classic status")
+        local role = false
+        for i = before + 1, #printed do if printed[i]:find("^role: ") then role = true end end
+        if got ~= "" or not role then error("/fgui classic status is 16.x's status (" .. got .. ")") end
+        got = Routed17("status")
+        if got ~= "status" then error("/fgui status is 17.0's: " .. got) end
+        -- /fgui set <17.0 setting> <value>: 17.0's review of the change (nothing saved yet); /fgui set <gear set>: the core's
+        got = Routed17("set hud off")
+        if got ~= "set hud off" or H.page ~= "Review" or H.draft.values.hud ~= false or F.current.hud ~= true then
+            error("/fgui set hud off: 17.0 reviews it first (" .. got .. ", page " .. tostring(H.page) .. ")")
+        end
+        Close17()
+        got = Routed17("set Tanking")
+        if got ~= "" then error("/fgui set <gear set> stays the core's: " .. got) end
+        -- /fgui safe: the whole add-on, 17.0's frames with it; /fgui safe off: back
+        local keepSafe = ns.root.safeMode
+        got = Routed17("safe on")
+        if got ~= "safe" or not F.safe or not ns.root.safeMode then error("/fgui safe on puts 17.0 in its safe mode too (" .. got .. ")") end
+        got = Routed17("safe off")
+        if got ~= "resume" or F.safe or ns.root.safeMode then error("/fgui safe off brings 17.0 back (" .. got .. ", safe " .. tostring(F.safe) .. ")") end
+        ns.root.safeMode = keepSafe
+        -- a pack's command through 17.0: /fgui analytics is the Analytics pack's 17.0 provider
+        local said = Said17(function() got = Routed17("analytics") end)
+        local text = table.concat(said, " / ")
+        if got ~= "analytics" or #said == 0 or text:find("failed", 1, true) or text:find("Unavailable", 1, true) or text:find("Unknown command", 1, true) then
+            error("/fgui analytics reaches the Analytics pack through 17.0 (" .. got .. "): " .. text)
+        end
+        -- a word neither knows: the core's "did you mean", not 17.0
+        got = Routed17("zzqqxx")
+        if got ~= "" then error("an unknown word stays with the core: " .. got) end
+    end)
+    Close17()
+    if not ok then error(err, 0) end
+    if #R17_ISSUES ~= issues0 then error("no 17.0 errors: " .. Issues17(F, issues0)) end
+end)
+try(T17 .. "the studio and its pages", function()
+    local F = F17()
+    local issues0 = #R17_ISSUES
+    local ok, err = pcall(function()
+        Routed17("")
+        local H = Hub17()
+        if not H then error("the studio registered as 17.0's Options provider") end
+        for _, case in ipairs({ { "studio", "Studio" }, { "layout", "Layout" }, { "search glass", "Search" }, { "setup", nil, "setup" },
+                                { "formation", nil, "formation" }, { "gallery", nil, "gallery" }, { "overview", nil, "overview" } }) do
+            local cmd, page, view = case[1], case[2], case[3]
+            local errs = F.health.errors
+            env.SlashCmdList.FANTASYGLASSUIREMASTERED(cmd)    -- (/fgui17: gallery and overview are the core's words under /fgui)
+            if page and H.page ~= page then error("/fgui17 " .. cmd .. " opens " .. page .. ": " .. tostring(H.page)) end
+            if view and (F.workspace.active == nil or F.workspace.active ~= F[view]) then error("/fgui17 " .. cmd .. " opens its page in the studio") end
+            if F.health.errors ~= errs then error("/fgui17 " .. cmd .. " opened without an error: " .. Issues17(F)) end
+            Close17()
+        end
+        if H.query ~= nil then error("closing forgets the search") end
+        Routed17("search glass")
+        if H.query ~= "glass" then error("/fgui search glass searches for glass: " .. tostring(H.query)) end
+        Close17()
+        -- the studio's words: on demand, for another language (its own folder, once)
+        local locale = env.GetLocale
+        env.GetLocale = function() return "deDE" end
+        F.providers.language()
+        env.GetLocale = locale
+        local de = F.text
+        F.text = {}
+        if R17_LOADS.FantasyGlassUI_Remastered_Locales ~= 1 or type(de) ~= "table" or de.Studio == nil then error("a German client loads 17.0's words") end
+    end)
+    Close17()
+    if not ok then error(err, 0) end
+    if #R17_ISSUES ~= issues0 then error("no 17.0 errors: " .. Issues17(F, issues0)) end
+end)
+try(T17 .. "the packs register as 17.0's providers", function()
+    local F = F17()
+    local P = F.providers
+    for _, key in ipairs({ "Planner", "Gold", "Analytics", "Workbench" }) do
+        if type(P.providers[key]) ~= "table" or P.status(key) ~= "Loaded" then error(key .. " is registered with 17.0: " .. tostring(P.status(key))) end
+    end
+    P.require("Options")
+    for _, key in ipairs({ "Options", "Locales" }) do      -- (its words load only for another language)
+        local want = (key == "Options" or R17_LOADS.FantasyGlassUI_Remastered_Locales) and "Loaded" or "On demand"
+        if P.status(key) ~= want then error("17.0's " .. key .. " folder is checked by its own name: " .. tostring(P.status(key))) end
+    end
+    if P.addonName("Options") ~= "FantasyGlassUI_Remastered_Options" or P.addonName("Planner") ~= "FantasyGlassUI_Planner" then error("the add-on names") end
+    -- a pack of another version does not register
+    if P.register("Gold", "0.0.1", {}) then error("a provider of another version is refused") end
+    if P.providers.Gold.valid == nil and P.providers.Gold.run == nil then error("the gold provider is the pack's") end
+end)
+try(T17 .. "16.x's look follows 17.0's design", function()
+    local F = F17()
+    local issues0 = #R17_ISSUES
+    local function Watch()                   -- Look17's watcher, two seconds on (it looks every two seconds, out of a fight)
+        for i = 1, #handlers do
+            local h = handlers[i]
+            if h.name == "OnUpdate" and (debug.getinfo(h.fn, "S").source or "") == "@Look17.lua" then pcall(h.fn, h.self, 2.1) end
+        end
+    end
+    local function Design(name)
+        local d = F.settings.begin()
+        F.settings.edit(d, "design", name)
+        local okC, msg = F.store.commit(d)
+        if not okC then error("17.0 saved its design " .. name .. ": " .. tostring(msg)) end
+    end
+    local keep = ns.db.follow17
+    local ok, err = pcall(function()
+        Watch()
+        if F.current.design ~= "Obsidian" or ns.follow17Design ~= "Obsidian" or ns.db.theme ~= ns.Follow17Key("Obsidian") then
+            error("at login 16.x wears 17.0's design: " .. tostring(ns.follow17Design) .. " / " .. tostring(ns.db.theme))
+        end
+        if type(ns.db.follow17Keep) ~= "table" then error("the player's own 16.x theme is kept") end
+        local own = ns.db.follow17Keep.theme
+        Design("Glacier")
+        Watch()
+        if ns.follow17Design ~= "Glacier" or ns.db.theme ~= "SIG_GLACIER" or ns.db.accent ~= "CUSTOM" then error("a new design in the studio: 16.x follows (" .. tostring(ns.db.theme) .. ")") end
+        if ns.Ornament17() ~= ns.Ornament17Path("Glacier") then error("the design's ornament on the 16.x panels") end
+        -- not in a fight
+        Design("Dragonfire")
+        local combat = env.InCombatLockdown
+        env.InCombatLockdown = function() return true end
+        Watch()
+        env.InCombatLockdown = combat
+        if ns.db.theme ~= "SIG_GLACIER" then error("in a fight 16.x keeps its look") end
+        Watch()
+        if ns.db.theme ~= "SIG_DRAGONFIRE" then error("after it, the new design") end
+        -- follow17 off: the player's own theme back
+        ns.db.follow17 = false
+        Watch()
+        if ns.db.theme ~= (own or nil) or ns.db.follow17Keep ~= nil then error("follow17 off puts the player's own theme back: " .. tostring(ns.db.theme)) end
+    end)
+    ns.db.follow17 = keep
+    pcall(Design, "Obsidian")
+    Watch()
+    if not ok then error(err, 0) end
+    if #R17_ISSUES ~= issues0 then error("no 17.0 errors: " .. Issues17(F, issues0)) end
 end)
 try("folders: a folder that will not load", function()
     local keep = { load = rawget(env.C_AddOns, "LoadAddOn"), enable = rawget(env.C_AddOns, "EnableAddOn"),
@@ -43543,6 +44079,10 @@ if secretMode and (not fast or matrix) then
     for i = printedBefore + 1, #printed do if printed[i]:find("ff4444", 1, true) then note("printed", printed[i]) end end
     env.InCombatLockdown = keepCombat
 end
+-- (17.0) the errors 17.0 caught itself (F.issue), once each with where they came in (FGUI_17_DEBUG=1 shows the errors)
+if r17 then
+    for _, l in ipairs(R17_ISSUES or {}) do out[#out + 1] = "17.0 ISSUE " .. l end
+end
 local seen, uniq = {}, {}
 for _, l in ipairs(out) do if not seen[l] then seen[l] = true; uniq[#uniq+1] = l end end
 local pseen, puniq = {}, {}
@@ -43585,25 +44125,54 @@ if _os.environ.get("FGUI_FOCUSED") == "1" and not (_os.environ.get("FGUI_ONLY") 
     raise SystemExit("FGUI_FOCUSED requires FGUI_ONLY, FGUI_LOGIN_ONLY=1, or FGUI_NAMED_MATRIX=1")
 _misses = bad
 _modes = {'readable': (False,), 'secret': (True,)}.get(_os.environ.get('FGUI_MODE', ''), (False, True))
-for secret in _modes:
-    sources = lua.table_from({**{f: open(f).read() for f in toc}, **{'options/' + f: open(OPT + f).read() for f in opt_toc},
-                              **{pre + f: open(d + f).read() for pre, d, name in FOLDERS for f in folder_toc[name]},
-                              'locales/Locales.lua': __import__('sys').path.insert(0, '../tools') or __import__('locales_text').locales_text('../FantasyGlassUI_Locales')})
-    missing = lua.table()
+import re as _re
+def _declared(paths):
+    out = set()
+    for f in paths:
+        for m in _re.finditer(r'^local\s+(?:function\s+)?([A-Za-z_][A-Za-z0-9_]*(?:\s*,\s*[A-Za-z_][A-Za-z0-9_]*)*)', open(f).read(), _re.M):
+            for n in m.group(1).split(','): out.add(n.strip())
+    return out
+_paths16 = toc + ['../FantasyGlassUI_Options/' + o for o in opt_toc] + [d + f for _, d, name in FOLDERS for f in folder_toc[name]]
+def _pass(rt, secret, with17):
+    """One run of the harness in its own Lua state `rt`: 16.x and the packs (with17 False), or with the 17.0 build too.
+    Returns (errors text, in-game messages text, scripts and hooks, modules)."""
+    runner = rt.eval('function(code, ...) return load(code)(...) end')
+    src = {**{f: open(f).read() for f in toc}, **{'options/' + f: open(OPT + f).read() for f in opt_toc},
+           **{pre + f: open(d + f).read() for pre, d, name in FOLDERS for f in folder_toc[name]},
+           'locales/Locales.lua': __import__('sys').path.insert(0, '../tools') or __import__('locales_text').locales_text('../FantasyGlassUI_Locales')}
+    r17 = None
+    if with17:
+        src.update({pre + f: open(d + f).read() for pre, d, name in R17 for f in r17_toc[name]})
+        r17 = rt.table_from({**{name: rt.table_from([pre + f for f in r17_toc[name]]) for pre, d, name in R17},
+                             'saved': rt.table_from(R17_SAVED), 'versions': rt.table_from(ADDON_VERSIONS)})
+    missing = rt.table()
     plan_codes = open(ROOT + 'tests/plan_codes.txt').read() if _os.path.exists(ROOT + 'tests/plan_codes.txt') else ""
-    folder_files = lua.table_from({name: lua.table_from([pre + f for f in folder_toc[name]]) for pre, d, name in FOLDERS})
-    errs, warns, nh, nm = run(harness, lua.table_from(toc), sources, missing, secret, lua.table_from(['options/' + f for f in opt_toc]), plan_codes, folder_files)
-    print(f"\n=== combat values {'SECRET' if secret else 'readable'}: {nm} modules, {nh} scripts/hooks fired ===")
+    folder_files = rt.table_from({name: rt.table_from([pre + f for f in folder_toc[name]]) for pre, d, name in FOLDERS})
+    errs, warns, nh, nm = runner(harness, rt.table_from(toc), rt.table_from(src), missing, secret, rt.table_from(['options/' + f for f in opt_toc]), plan_codes, folder_files, r17)
     # A name the add-on declares as a file-level local, read as a global: used above its declaration
     # (in the game that is nil and an error; the harness would quietly hand back a stand-in).
-    import re as _re
-    declared = set()
-    for f in toc + ['../FantasyGlassUI_Options/' + o for o in opt_toc] + [d + f for _, d, name in FOLDERS for f in folder_toc[name]]:
-        for m in _re.finditer(r'^local\s+(?:function\s+)?([A-Za-z_][A-Za-z0-9_]*(?:\s*,\s*[A-Za-z_][A-Za-z0-9_]*)*)', open(f).read(), _re.M):
-            for n in m.group(1).split(','): declared.add(n.strip())
+    declared = _declared(_paths16 + (r17_lua if with17 else []))
     early = sorted(k for k in missing.keys() if isinstance(k, str) and k in declared and k[0].islower())
     if early:
         errs = (errs if errs != "no errors" else "") + "\nUSED BEFORE ITS DECLARATION (a global in the game): " + ", ".join(early)
+    return errs, warns, nh, nm
+# (17.0) Each pass runs twice: as before (16.x and the packs alone), then in a fresh Lua state with the 17.0 build loaded
+# at startup (only the "17.0 present" tests, the tests that set the stage and the login checks). One result per pass:
+# the errors of both runs, the second's marked. FGUI_17=0 leaves the second run out, FGUI_17=only runs it alone; a part
+# of a split run (FGUI_SHARD) other than the first leaves it out.
+_with17 = _os.environ.get('FGUI_17', '')
+_shard = _re.match(r'^(\d+)/(\d+)$', _os.environ.get('FGUI_SHARD', ''))
+_runs = [r for r in ([False] if _with17 != 'only' else []) + ([True] if _with17 != '0' and not (_shard and int(_shard.group(2)) > 1 and int(_shard.group(1)) != 1) else [])]
+for secret in _modes:
+    results = []
+    for with17 in _runs:
+        results.append((with17, _pass(lua if not with17 else LuaRuntime(unpack_returned_tuples=True), secret, with17)))
+        __import__('gc').collect()
+    def _mark(w, text): return "\n".join("[with 17.0] " + l for l in text.split("\n")) if w else text
+    errs = "\n".join(_mark(w, e) for w, (e, _, _, _) in results if e != "no errors") or "no errors"
+    warns = "\n".join(_mark(w, m) for w, (_, m, _, _) in results if m != "none") or "none"
+    counts = ", ".join(f"{'with 17.0' if w else '16.x'}: {nm} modules, {nh} scripts/hooks fired" for w, (_, _, nh, nm) in results)
+    print(f"\n=== combat values {'SECRET' if secret else 'readable'}: {counts} ===")
     if GLYPHS:
         errs = (errs if errs != "no errors" else "") + "\nA CHARACTER THE GAME FONT CAN'T DRAW (tests/smoke.py GLYPH_BLOCKS):\n" + "\n".join(GLYPHS[:40])
     print("errors:", errs)

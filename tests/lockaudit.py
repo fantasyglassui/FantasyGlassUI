@@ -238,30 +238,56 @@ do
 end
 ''' + tail)
 
-lua = LuaRuntime(unpack_returned_tuples=True)
 import glob, os
 os.chdir(ROOT + 'FantasyGlassUI')
 OPT = '../FantasyGlassUI_Options/'
 toc = [l.strip() for l in open('FantasyGlassUI.toc') if l.strip().endswith('.lua')]
 opt_toc = [l.strip() for l in open(OPT + 'FantasyGlassUI_Options.toc') if l.strip().endswith('.lua')]
-run = lua.eval('function(code, ...) return load(code)(...) end')
 FOLDERS = [('planner/', '../FantasyGlassUI_Planner/', 'FantasyGlassUI_Planner'), ('gold/', '../FantasyGlassUI_Gold/', 'FantasyGlassUI_Gold'),
            ('analytics/', '../FantasyGlassUI_Analytics/', 'FantasyGlassUI_Analytics'), ('workbench/', '../FantasyGlassUI_Workbench/', 'FantasyGlassUI_Workbench')]   # (15.6: the last two load at startup, as the harness does)
 folder_toc = {name: [l.strip() for l in open(d + name + '.toc') if l.strip().endswith('.lua')] for _, d, name in FOLDERS}
-sources = lua.table_from({**{f: open(f).read() for f in toc}, **{'options/' + f: open(OPT + f).read() for f in opt_toc},
-                          **{pre + f: open(d + f).read() for pre, d, name in FOLDERS for f in folder_toc[name]},
-                          'locales/Locales.lua': __import__('sys').path.insert(0, '../tools') or __import__('locales_text').locales_text('../FantasyGlassUI_Locales')})
+# (17.0) the 17.0 build, as tests/smoke.py loads it (its R17 list: the Remastered core at startup, its studio and words on demand)
+R17 = [('remastered/', '../FantasyGlassUI_Remastered/', 'FantasyGlassUI_Remastered'),
+       ('remastered_options/', '../FantasyGlassUI_Remastered_Options/', 'FantasyGlassUI_Remastered_Options'),
+       ('remastered_locales/', '../FantasyGlassUI_Remastered_Locales/', 'FantasyGlassUI_Remastered_Locales')]
+def _toc_field(path, field):
+    for l in open(path, encoding='utf-8'):
+        if l.startswith('## ' + field + ':'): return l.split(':', 1)[1].strip()
+r17_toc = {name: [l.strip().replace('\\', '/') for l in open(d + name + '.toc', encoding='utf-8') if l.strip().endswith('.lua')] for _, d, name in R17}
+R17_SAVED = [x.strip() for x in (_toc_field('../FantasyGlassUI_Remastered/FantasyGlassUI_Remastered.toc', 'SavedVariables') or '').split(',') if x.strip()]
+ADDON_VERSIONS = {os.path.basename(p)[:-4]: _toc_field(p, 'Version') for p in glob.glob('../FantasyGlassUI*/*.toc')}
 secret = len(sys.argv) > 1 and sys.argv[1] == 'secret'
 h = """local __t0, __n = os.clock(), 0
 debug.sethook(function()
     if os.clock() - __t0 > (tonumber(os.getenv("STUCK")) or 1e9) then __n = __n + 1; print(debug.traceback("STUCK " .. __n, 2)); if __n >= 3 then os.exit(1) end; __t0 = os.clock() - (tonumber(os.getenv("STUCK")) or 0) + 2 end
 end, "", 5000000)
 """ + h
-folder_files = lua.table_from({name: lua.table_from([pre + f for f in folder_toc[name]]) for pre, d, name in FOLDERS})
 plan_codes = open(ROOT + "tests/plan_codes.txt", encoding="utf-8").read()
-report, nev, nh, blocked = run(h, lua.table_from(toc), sources, lua.table(), secret, lua.table_from(['options/' + f for f in opt_toc]), plan_codes, folder_files)
-print(f"events the add-on listens for: {nev}; handlers replayed in combat: {nh}")
-print(report if report else "(no protected calls in combat)")
+def audit(with17):
+    """One run of the harness and the combat pass, in its own Lua state: 16.x and the packs, or with the 17.0 build
+    loaded at startup too (there the harness runs only the 17.0 tests, the tests that set the stage and the login
+    checks; the combat pass replays every handler, 17.0's with them)."""
+    lua = LuaRuntime(unpack_returned_tuples=True)
+    run = lua.eval('function(code, ...) return load(code)(...) end')
+    src = {**{f: open(f).read() for f in toc}, **{'options/' + f: open(OPT + f).read() for f in opt_toc},
+           **{pre + f: open(d + f).read() for pre, d, name in FOLDERS for f in folder_toc[name]},
+           'locales/Locales.lua': __import__('sys').path.insert(0, '../tools') or __import__('locales_text').locales_text('../FantasyGlassUI_Locales')}
+    r17 = None
+    if with17:
+        src.update({pre + f: open(d + f).read() for pre, d, name in R17 for f in r17_toc[name]})
+        r17 = lua.table_from({**{name: lua.table_from([pre + f for f in r17_toc[name]]) for pre, d, name in R17},
+                              'saved': lua.table_from(R17_SAVED), 'versions': lua.table_from(ADDON_VERSIONS)})
+    folder_files = lua.table_from({name: lua.table_from([pre + f for f in folder_toc[name]]) for pre, d, name in FOLDERS})
+    return run(h, lua.table_from(toc), lua.table_from(src), lua.table(), secret, lua.table_from(['options/' + f for f in opt_toc]), plan_codes, folder_files, r17)
+# FGUI_17=0: the first run alone; FGUI_17=only: the run with 17.0 alone
+_with17 = os.environ.get('FGUI_17', '')
+failed = 0
+for with17 in ([False] if _with17 != 'only' else []) + ([True] if _with17 != '0' else []):
+    report, nev, nh, blocked = audit(with17)
+    print(f"{'with 17.0: ' if with17 else ''}events the add-on listens for: {nev}; handlers replayed in combat: {nh}")
+    print(report if report else "(no protected calls in combat)")
+    failed = failed + blocked
+    __import__('gc').collect()
 
 # The protected-frame inventory is informational; any blocked operation fails.
-sys.exit(1 if blocked else 0)
+sys.exit(1 if failed else 0)

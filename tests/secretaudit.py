@@ -199,12 +199,42 @@ folder_toc = {name: [l.strip() for l in open(d + name + '.toc') if l.strip().end
 for pre, d, name in FOLDERS:
     for f in folder_toc[name]: srcs[pre + f] = instrument(open(d + f).read(), f)
 srcs['locales/Locales.lua'] = __import__('sys').path.insert(0, '../tools') or __import__('locales_text').locales_text('../FantasyGlassUI_Locales')     # (the translations folder: only tables)
-lua = LuaRuntime(unpack_returned_tuples=True)
-run = lua.eval('function(code, ...) return load(code)(...) end')
-folder_files = lua.table_from({name: lua.table_from([pre + f for f in folder_toc[name]]) for pre, d, name in FOLDERS})
+# (17.0) the 17.0 build, as tests/smoke.py loads it (its R17 list: the Remastered core at startup, its studio and words on
+# demand), every file rewritten as the others are
+R17 = [('remastered/', '../FantasyGlassUI_Remastered/', 'FantasyGlassUI_Remastered'),
+       ('remastered_options/', '../FantasyGlassUI_Remastered_Options/', 'FantasyGlassUI_Remastered_Options'),
+       ('remastered_locales/', '../FantasyGlassUI_Remastered_Locales/', 'FantasyGlassUI_Remastered_Locales')]
+def _toc_field(path, field):
+    for l in open(path, encoding='utf-8'):
+        if l.startswith('## ' + field + ':'): return l.split(':', 1)[1].strip()
+r17_toc = {name: [l.strip().replace('\\', '/') for l in open(d + name + '.toc', encoding='utf-8') if l.strip().endswith('.lua')] for _, d, name in R17}
+R17_SAVED = [x.strip() for x in (_toc_field('../FantasyGlassUI_Remastered/FantasyGlassUI_Remastered.toc', 'SavedVariables') or '').split(',') if x.strip()]
+ADDON_VERSIONS = {os.path.basename(p)[:-4]: _toc_field(p, 'Version') for p in __import__('glob').glob('../FantasyGlassUI*/*.toc')}
+srcs17 = {pre + f: instrument(open(d + f, encoding='utf-8').read(), f) for pre, d, name in R17 for f in r17_toc[name]}
 plan_codes = open(ROOT + "tests/plan_codes.txt", encoding="utf-8").read()
-report, n, nh, nm = run(h, lua.table_from(toc), lua.table_from(srcs), lua.table(), True, lua.table_from(['options/' + f for f in opt_toc]), plan_codes, folder_files)
-print(f"hidden-value audit: {nm} modules, {nh} scripts and hooks; {n} lines compared a hidden value")
+def audit(with17):
+    """One run of the suite in hidden mode, in its own Lua state: 16.x and the packs, or with the 17.0 build loaded at
+    startup too (there the harness runs only the 17.0 tests, the tests that set the stage and the login checks; the
+    last pass replays every handler, 17.0's with them)."""
+    lua = LuaRuntime(unpack_returned_tuples=True)
+    run = lua.eval('function(code, ...) return load(code)(...) end')
+    folder_files = lua.table_from({name: lua.table_from([pre + f for f in folder_toc[name]]) for pre, d, name in FOLDERS})
+    r17 = None
+    if with17:
+        r17 = lua.table_from({**{name: lua.table_from([pre + f for f in r17_toc[name]]) for pre, d, name in R17},
+                              'saved': lua.table_from(R17_SAVED), 'versions': lua.table_from(ADDON_VERSIONS)})
+    return run(h, lua.table_from(toc), lua.table_from({**srcs, **(srcs17 if with17 else {})}), lua.table(), True,
+               lua.table_from(['options/' + f for f in opt_toc]), plan_codes, folder_files, r17)
+# FGUI_17=0: the first run alone; FGUI_17=only: the run with 17.0 alone. One line first, for both (tests/test_addon.py reads it).
+_with17 = os.environ.get('FGUI_17', '')
+results = []
+for with17 in ([False] if _with17 != 'only' else []) + ([True] if _with17 != '0' else []):
+    results.append((with17,) + tuple(audit(with17)))
+    __import__('gc').collect()
+n = sum(r[2] for r in results)
+parts = ", ".join(f"{'with 17.0' if w else '16.x'}: {nm} modules, {nh} scripts and hooks, {k} lines" for w, rep, k, nh, nm in results)
+print(f"hidden-value audit ({parts}); {n} lines compared a hidden value")
+report = "\n".join(("\n".join("[with 17.0] " + l for l in rep.split("\n")) if w else rep) for w, rep, k, nh, nm in results if rep)
 if report: print(report)
 # Audit reports may include encounter errors even when no comparisons were counted.
 sys.exit(1 if n or report else 0)
