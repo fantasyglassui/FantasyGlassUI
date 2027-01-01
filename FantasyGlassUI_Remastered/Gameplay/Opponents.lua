@@ -13,6 +13,8 @@ if F~=_G.FantasyGlassUI17 then return end
 local R,C,L=F.runtime,F.client,F.layout
 local O={buttons={},order={},tokens={},readers={},on={}}
 F.opponents=O
+-- (17.0 in Fantasy Glass UI: colour vision) a meaning colour for colorVision (Style.lua); the call site's own colour without it
+local function meaning(kind,key,v,typical) local m=F.style and F.style.meaning if m then return m(kind,key,v,typical) end return typical end
 local kinds={{kind="boss",setting="bossFrames",name="Boss"},{kind="arena",setting="arenaFrames",name="Arena"}}
 for _,k in ipairs(kinds) do
     for i=1,5 do
@@ -245,12 +247,14 @@ local function diminished(t,entry,category)
     if type(data)=="table" then okIcon,icon=pcall(function() return data.icon end) end
     if not okIcon or not C.hidden(icon) and not icon or not texture(t,icon) then texture(t,O.diminishing[t.slot or 1][3]) end
     local immune=entry.immune
+    -- (17.0 in Fantasy Glass UI: colour vision) immune and halved, in the colour vision's urgent and caution colours
+    local full,half=meaning("warning","urgent",nil,immuneColour),meaning("warning","caution",nil,halfColour)
     if C.hidden(immune) then
         local okColour=type(CreateColor)=="function" and pcall(t.SetVertexColorFromBoolean,t,immune,
-            CreateColor(immuneColour[1],immuneColour[2],immuneColour[3],1),CreateColor(halfColour[1],halfColour[2],halfColour[3],1))
+            CreateColor(full[1],full[2],full[3],1),CreateColor(half[1],half[2],half[3],1))
         if not okColour then t:SetVertexColor(1,1,1) end
-    elseif immune==true then t:SetVertexColor(unpack(immuneColour))
-    else t:SetVertexColor(unpack(halfColour)) end
+    elseif immune==true then t:SetVertexColor(unpack(full))
+    else t:SetVertexColor(unpack(half)) end
     if pcall(t.cd.SetCooldown,t.cd,entry.start,entry.duration) then t.cd:Show() else t.cd:Hide() end
     t:Show()
 end

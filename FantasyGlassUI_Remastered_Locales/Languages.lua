@@ -2307,6 +2307,24 @@ local tourTerms={
     {"/fgui selftest checks the add-on and lists what passed. /fgui discord gives the invite to our Discord. /fgui tour plays this tour again.","/fgui selftest prüft das Add-on und zeigt, was bestanden hat. /fgui discord gibt dir die Einladung zu unserem Discord. /fgui tour zeigt diese Tour erneut.","/fgui selftest vérifie l’add-on et liste ce qui a réussi. /fgui discord donne l’invitation à notre Discord. /fgui tour relance cette visite.","/fgui selftest revisa el accesorio y muestra lo que pasó. /fgui discord te da la invitación a nuestro Discord. /fgui tour repite este recorrido.","/fgui selftest controlla l’add-on ed elenca cosa ha superato. /fgui discord dà l’invito al nostro Discord. /fgui tour ripete questo giro.","/fgui selftest verifica o addon e lista o que passou. /fgui discord dá o convite para o nosso Discord. /fgui tour mostra este tour de novo.","/fgui selftest проверяет аддон и показывает, что прошло. /fgui discord даёт приглашение в наш Discord. /fgui tour покажет этот обзор снова.","/fgui selftest로 애드온을 점검하고 통과한 항목을 봅니다. /fgui discord로 디스코드 초대 링크를 받습니다. /fgui tour로 이 둘러보기를 다시 봅니다.","/fgui selftest 检查插件并列出通过的项目。/fgui discord 提供我们 Discord 的邀请。/fgui tour 再次播放本导览。"},
 }
 -- (end the "What changed" tour)
+-- (17.0 in Fantasy Glass UI: colour vision; same columns as beta4Terms)
+local colorTerms={
+    {"Colour vision","Farbsehen","Vision des couleurs","Visión del color","Visione dei colori","Visão de cores","Цветовое зрение","색각","色觉"},
+    {"Typical","Typisch","Typique","Típica","Tipica","Típica","Обычное","일반","常规"},
+    {"Protanopia","Protanopie","Protanopie","Protanopía","Protanopia","Protanopia","Протанопия","적색맹","红色盲"},
+    {"Deuteranopia","Deuteranopie","Deutéranopie","Deuteranopía","Deuteranopia","Deuteranopia","Дейтеранопия","녹색맹","绿色盲"},
+    {"Tritanopia","Tritanopie","Tritanopie","Tritanopía","Tritanopia","Tritanopia","Тританопия","청색맹","蓝色盲"},
+    {"Health, warnings, casts and debuff kinds in colours kept apart for your colour vision. The design's own colours stay.",
+        "Gesundheit, Warnungen, Zauber und Schwächungsarten in Farben, die für dein Farbsehen unterscheidbar bleiben. Die eigenen Farben des Designs bleiben.",
+        "Vie, alertes, incantations et types d’affaiblissement dans des couleurs qui restent distinctes pour votre vision des couleurs. Les couleurs du design restent.",
+        "Salud, avisos, lanzamientos y tipos de perjuicio en colores que se distinguen con tu visión del color. Los colores propios del diseño se mantienen.",
+        "Salute, avvisi, lanci e tipi di penalità in colori che restano distinti per la tua visione dei colori. I colori del design restano.",
+        "Vida, avisos, lançamentos e tipos de penalidade em cores que continuam distintas para sua visão de cores. As cores do próprio design ficam.",
+        "Здоровье, предупреждения, заклинания и типы отрицательных эффектов в цветах, различимых при вашем цветовом зрении. Собственные цвета оформления остаются.",
+        "생명력, 경고, 시전, 약화 효과 종류를 내 색각에서도 구별되는 색으로 표시합니다. 디자인 고유의 색은 그대로입니다.",
+        "生命值、警告、施法和减益类型使用在你的色觉下仍可区分的颜色。设计本身的颜色保持不变。"},
+}
+-- (end colour vision)
 local locales={}
 for code,list in pairs(words) do
     local t={}
@@ -2358,6 +2376,7 @@ for code,list in pairs(words) do
     for _,row in ipairs(moveTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: one Move for everything)
     for _,row in ipairs(bossAuraTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: boss debuffs)
     for _,row in ipairs(tourTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: the "What changed" tour)
+    for _,row in ipairs(colorTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: colour vision)
     locales[code]=t
 end
 -- (17.0) Retail World of Warcraft: a pack made for WoW: Forever alone (Integration/Providers.lua).

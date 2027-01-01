@@ -299,6 +299,13 @@ field("dispelCue","Dispel highlight",false,toggle,"Layout")
 field("aggroCue","Aggro edge",false,toggle,"Layout")
 S.fields.dispelCue.optional,S.fields.aggroCue.optional=true,true
 -- (end group cues)
+-- (17.0 in Fantasy Glass UI: colour vision) Colours that carry a meaning (health, reactions, threat, ready, warnings,
+-- casts, debuff kinds) in a set chosen to stay apart for protanopia, deuteranopia or tritanopia (Presentation/Style.lua
+-- F.style.meaning); a design's accent and backing stay as they are. Typical: 17.0's usual colours, or 16.x's own
+-- colour-blind choice while that is on. Optional: saved data from before lacks it.
+field("colorVision","Colour vision","Typical",{"Typical","Protanopia","Deuteranopia","Tritanopia"},"Comfort")
+S.fields.colorVision.optional=true
+-- (end colour vision)
 function S.spellList(value)
     if type(value)~="string" or #value>87 then return end
     local ids,seen={},{}

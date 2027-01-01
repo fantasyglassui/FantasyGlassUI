@@ -3,6 +3,8 @@ if F~=_G.FantasyGlassUI17 then return end
 local U,C,L,R=F.ui,F.client,F.layout,F.runtime
 local E={additional={},castBars={},slots={}}
 F.encounter=E
+-- (17.0 in Fantasy Glass UI: colour vision) a meaning colour for colorVision (Style.lua); the call site's own colour without it
+local function meaning(kind,key,v,typical) local m=F.style and F.style.meaning if m then return m(kind,key,v,typical) end return typical end
 local function clean(t)
     t.generation=(t.generation or 0)+1
     t:SetScript("OnUpdate",nil)
@@ -203,8 +205,10 @@ function E.drawMeter(p,v,state,now,latency)
     p.progress:SetWidth(math.max(1,ratio*w))
     if p.warning~=warn then
         if p.textured then
-            if warn then p.progress:SetVertexColor(1,.52,.28,1) else p.progress:SetVertexColor(1,1,1,1) end
-        else U.paint(p.progress,warn and {1,.46,.25} or p.accent) end
+            -- (17.0 in Fantasy Glass UI: colour vision) running out, in the colour vision's urgent colour
+            if warn then local c=meaning("warning","urgent",v,{1,.52,.28}) p.progress:SetVertexColor(c[1],c[2],c[3],1)
+            else p.progress:SetVertexColor(1,1,1,1) end
+        else U.paint(p.progress,warn and meaning("warning","urgent",v,{1,.46,.25}) or p.accent) end
         p.warning=warn
     end
     if p.textured then p.progress:SetTexCoord(0,math.max(1/w,ratio),0,1) end

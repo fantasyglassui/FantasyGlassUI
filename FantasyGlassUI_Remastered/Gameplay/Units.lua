@@ -4,6 +4,8 @@ local U,C,R,L=F.ui,F.client,F.runtime,F.layout
 local art=F.style.root
 local Units={cards={},party={},partyOrder={}}
 F.units=Units
+-- (17.0 in Fantasy Glass UI: colour vision) a meaning colour for colorVision (Style.lua); the call site's own colour without it
+local function meaning(kind,key,v,typical) local m=F.style and F.style.meaning if m then return m(kind,key,v,typical) end return typical end
 
 local function ratio(fn,cap,unit)
     local val,max=C.number(fn,unit),C.number(cap,unit)
@@ -231,16 +233,19 @@ end
 -- (17.0 in Fantasy Glass UI: card polish) One cue on the name line. "Low" wins over the matched effect, and then
 -- wears the effect's colour; an effect alone shows its name in that colour. Nothing reserves room while empty.
 local effectInk={Magic={.35,.7,1},Curse={.78,.45,1},Poison={.4,.88,.4},Disease={.9,.66,.3},Bleed={1,.45,.45}}
-local lowInk={1,.76,.36}
-Units.effectInk=effectInk
+local lowInk,infoInk={1,.76,.36},{.59,.94,1}
+Units.effectInk=effectInk                             -- (the Typical inks; F.style.meaning("debuff",kind) follows colorVision)
 function Units.cue(f,low,effectText,kind)
     if not f.low or not f.valueX then return end
     f.cueLow=low
-    local ink=effectInk[kind] or {.59,.94,1}
+    -- (17.0 in Fantasy Glass UI: colour vision) the effect's and Low's colours for the colour vision in use
+    local view=f.meaningValues
+    local ink=meaning("debuff",kind,view,effectInk[kind]) or meaning("warning","info",view,infoInk)
+    local lowColour=meaning("health","low",view,lowInk)
     f.low:SetText(low)
     f.effect:SetText(low=="" and effectText or "")
     local shown=low~="" and f.low or effectText~="" and f.effect or nil
-    if low~="" then f.low:SetTextColor(unpack(kind and ink or lowInk)) f.low:Show() else f.low:Hide() end
+    if low~="" then f.low:SetTextColor(unpack(kind and ink or lowColour)) f.low:Show() else f.low:Hide() end
     if shown==f.effect then f.effect:SetTextColor(unpack(ink)) f.effect:Show() else f.effect:Hide() end
     local room=0
     if shown then

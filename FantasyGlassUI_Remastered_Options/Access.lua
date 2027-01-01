@@ -7,6 +7,7 @@ local p,draw
 local steps={
     {"Text and reading","font","Read the unit name, health and warning together. Try a size you can read at a glance."},
     {"Separation","contrast","Compare the edge, text and backing. The Low label also identifies a warning without relying on colour."},
+    {"Colour vision","colorVision","Health, warnings, casts and debuff kinds in colours kept apart for your colour vision. The design's own colours stay."},   -- (17.0 in Fantasy Glass UI: colour vision)
     {"Motion","motion","Still disables window entrance animation. No animation plays during setup."},
     {"Decoration","plain","Plain view removes portraits, locks motion to Still and enables strong contrast while active."},
     {"Keyboard","focusRing","Compare the focus bar below. Bind Previous choice, Next choice and Press choice in the game controls."},
@@ -62,7 +63,7 @@ draw=function()
     p.previous.caption:SetText(A.index==1 and T("Skip") or T("Previous"))
     if item then
         p.detail:SetText(item[3])
-        p.metrics:SetText(T(S.fields[item[2]].label).."    /    "..S.display(item[2],A.work.values[item[2]]))
+        p.metrics:SetText(T(S.fields[item[2]].label).."    /    "..T(S.display(item[2],A.work.values[item[2]])))
         p.change.caption:SetText(T("Change"))
         p.option.caption:SetText(T("Reset step"))
     else
