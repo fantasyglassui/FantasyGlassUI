@@ -267,13 +267,19 @@ local function segment(f,m,t,start,amount,y)
     t:SetWidth(w)
     t:Show()
 end
+-- (17.0 in Fantasy Glass UI: card polish) The name gives way on its line: to the role emblem at its start and to
+-- the party status cue at its end (Units.cue). The name is cut first; it never runs under either.
+function V.fitName(f)
+    local inset,cue=f.roleInset or 0,f.cueRoom or 0
+    F.layout.place(f.name,f,f.nameX+(f.mirrorText and 0 or inset),f.labelTop)
+    f.name:SetWidth(math.max(1,(f.labelWidth or f.name:GetWidth())-inset-cue))
+end
 function V.draw(f,m)
     local role=f.roles and roles[m.role]
     if f.roleFile and f.roleShown~=m.role then
         local visible=role and f.roleIcon:SetTexture(f.roleFile..m.role:lower())~=false
-        local inset=visible and f.roleSize or 0
-        F.layout.place(f.name,f,f.nameX+(f.mirrorText and 0 or inset),f.labelTop)
-        f.name:SetWidth(f.labelWidth-inset)
+        f.roleInset=visible and f.roleSize or 0
+        V.fitName(f)
         if visible then f.roleIcon:Show() else f.roleIcon:Hide() end
         f.roleShown=m.role
     end

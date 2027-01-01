@@ -147,15 +147,33 @@ function A.card(f,s,w,h,small)
         hide(f,"capLeft") hide(f,"capRight") hide(f,"powerLeft") hide(f,"powerRight")
         hide(f,"socket") hide(f,"powerWell") hide(f,"powerTrack") hide(f,"lip")
         f.base:Show() f.top:Show()
+        -- (17.0 in Fantasy Glass UI: card polish) The inset nests the power line between the Starcut end caps. Flat
+        -- bars have no caps, so the power line starts and ends with the health bar.
+        f.powerOrigin,f.powerBand=x,bw
+        L.place(f.power,f,x,py)
+        f.power:SetWidth(bw)
         U.paint(f.track,{.12,.18,.24})
     end
-    local glint=f.sleek and f.tail>0
-    local t=A.layer(f,"endInlay",glint and key.."tip",f.reverse and 0 or w-f.tail,
-        y+math.floor(bh*.5+.5)-5,f.tail,10,1,"ARTWORK")
-    if t then t:SetTexCoord(f.reverse and 1 or 0,f.reverse and 0 or 1,0,1) end
+    -- (17.0 in Fantasy Glass UI: card polish) The end glint is the spark on the bar's point: its short trail starts
+    -- on the end cap's tip (mirrored on the target), sized to the bar and the room left, or it is not drawn. It
+    -- stood a gutter's width past the bar and read as a loose dot.
+    local glint=f.sleek and f.tail>0 and key.."tip"
+    local tip=f.reverse and x-tw or x+bw+tw
+    local room=f.reverse and tip or w-tip
+    local gh=math.min(bh+2*outlineSize-4,math.floor((room-1)*64/72))
+    if gh<10 then glint=nil end
+    local gw=math.floor(gh*72/64+.5)
+    local t=A.layer(f,"endInlay",glint,f.reverse and tip+1-gw or tip-1,y+math.floor((bh-gh)/2+.5),gw,gh,1,"ARTWORK")
+    -- The art's trail runs from its left edge into the spark (texels 76-104 of 128): keep the trail's last
+    -- stretch and the spark, drop the rest.
+    if t then t:SetTexCoord(f.reverse and .9375 or .375,f.reverse and .375 or .9375,0,1) end
     A.font(f.name,s.size+(small and 0 or 1),s,not small)
     A.font(f.amount,s.size,s,false)
     outline(f.name,f.sleek)
     outline(f.amount,f.sleek)
-    if f.party then outline(f.low,f.sleek) outline(f.effect,f.sleek) end
+    if f.party then
+        -- (17.0 in Fantasy Glass UI: card polish) the cue is set like the value it stands beside
+        A.font(f.low,s.size,s,false) A.font(f.effect,s.size,s,false)
+        outline(f.low,f.sleek) outline(f.effect,f.sleek)
+    end
 end

@@ -53,7 +53,7 @@ local function refresh(index,checkAura,reuseBars)
         if reuseBars and card.painted and not card.showPortrait and card:IsShown() and unchanged(old,model) then
             -- A combat edge can remove a cue without a preceding UNIT_AURA.
             -- Refresh volatile details even when the bar geometry is unchanged.
-            if previous~=card.matched then card.effect:SetText(card.matched and F.T(card.matched) or "") end
+            if previous~=card.matched then U.effectCue(card) end   -- (17.0 in Fantasy Glass UI: card polish) the cue on the name line
             if card.alertData or F.current.groupSignal~="Health" then G.refresh(card,token,true) end
             model.name=nil
             return
@@ -292,7 +292,7 @@ R.register("Raid",{world=true,wanted=function() return F.current.raid end,
                     elseif ev=="UNIT_AURA" then
                         if F.current.raidCues and F.current.debuff~="Off" then
                             local card=grid.cells[i]
-                            if card.matched then card.matched=nil card.effect:SetText("") end
+                            if card.matched then card.matched=nil U.effectCue(card) end   -- (17.0 in Fantasy Glass UI: card polish)
                             requestIdentity(card,token)
                         end
                     elseif not R.schedule(o,token,1,grid.cells[i].readHealth) then refresh(i) end

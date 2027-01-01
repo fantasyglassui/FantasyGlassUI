@@ -147,20 +147,14 @@ function Units.format(f,v,w,h,reverse,small,party,kind,style)
     f.hpMode,f.prediction=v.displayHP,v.forecast
     f.forecastText=v.forecast and v.forecastText or nil
     f.growLeft=v.growth=="Right" or (v.growth=="Mirrored" and reverse)
-    if f.low then
-        if party then f.low:Show() f.effect:Show() else f.low:Hide() f.effect:Hide() end
-    end
-    if party then
-        local cy=math.max(1,math.floor((y-2)/2))
-        local cueSize=math.min(cy,math.max(11,math.floor(size*.8)))
-        if not f.low then
-            f.low=U.label(f,0,0,70,18,"",12,{1,.76,.36},"RIGHT")
-            f.effect=U.label(f,0,0,70,18,"",12,{.59,.94,1},"RIGHT")
-        end
-        place(f.low,f,left+band-cueWidth,0,cueWidth,cy)
-        place(f.effect,f,left+band-cueWidth,cy,cueWidth,cy)
-        U.font(f.low,cueSize)
-        U.font(f.effect,cueSize)
+    if f.low then f.low:Hide() f.effect:Hide() end
+    -- (17.0 in Fantasy Glass UI: card polish) The status cue ("Low", or the matched effect) shares the name's line,
+    -- just left of the value, and takes room from the name only while it has text (Units.draw, V.fitName). It had
+    -- its own two-line column at the top right, which pushed the value toward the middle of the row.
+    f.cueWidth,f.textSize=cueWidth,size
+    if party and not f.low then
+        f.low=U.label(f,0,0,70,18,"",12,{1,.76,.36},"RIGHT")
+        f.effect=U.label(f,0,0,70,18,"",12,{.59,.94,1},"RIGHT")
     end
     f:SetSize(w,h)
     f.base:SetSize(w,h)
@@ -198,13 +192,20 @@ function Units.format(f,v,w,h,reverse,small,party,kind,style)
     local labelTop=small and 1 or math.max(0,y-size-9)
     f.labelTop=labelTop
     local labelHeight=y-labelTop-(small and 1 or 3)
-    local labelWidth=band-(f.insetAmount and 0 or valueWidth+4)-cueWidth
+    local labelWidth=band-(f.insetAmount and 0 or valueWidth+4)
     -- Text follows the portrait side. Resource fill direction is independent.
     f.mirrorText=reverse and not small and not party
     f.nameX=left+(f.mirrorText and not f.insetAmount and valueWidth+4 or 0)
     f.name:SetJustifyH(f.mirrorText and "RIGHT" or "LEFT")
     f.amount:SetJustifyH(f.mirrorText and "LEFT" or "RIGHT")
     place(f.name,f,f.nameX,labelTop,labelWidth,labelHeight)
+    f.labelWidth,f.labelHeight,f.roleInset,f.cueRoom=labelWidth,labelHeight,0,0
+    f.valueX=f.insetAmount and left+band or f.mirrorText and left or left+band-valueWidth
+    if party then
+        -- The cue's box ends where the value's box starts, on the same line and at the value's size.
+        place(f.low,f,f.valueX-cueWidth-4,labelTop,cueWidth,labelHeight)
+        place(f.effect,f,f.valueX-cueWidth-4,labelTop,cueWidth,labelHeight)
+    end
     f.roleMode,f.roleShown=v.roleArt,nil
     f.roleFile=nil
     if f.roleIcon then f.roleIcon:Hide() end
@@ -215,17 +216,53 @@ function Units.format(f,v,w,h,reverse,small,party,kind,style)
             place(f.roleIcon,f,f.mirrorText and left+band-n or left,labelTop+math.floor((labelHeight-n)/2),n,n)
             f.roleIcon:Hide()
             f.roleFile="Interface\\AddOns\\FantasyGlassUI\\Roles\\"..v.design:lower():gsub(" ","_").."_"
-            f.roleSize,f.labelWidth=n+4,labelWidth
+            f.roleSize=n+4
         end
     end
     if f.insetAmount then
         place(f.amount,f,f.mirrorText and left+6 or left+band-valueWidth-6,y,valueWidth,bh)
     else
-        place(f.amount,f,f.mirrorText and left or left+band-valueWidth-cueWidth,labelTop,valueWidth,labelHeight)
+        place(f.amount,f,f.valueX,labelTop,valueWidth,labelHeight)
     end
     F.vitality.ticks(f,v,band,left,y,bh)
     F.group.format(f,v,w,h,kind,s)
     f.portraitDirty=true
+end
+-- (17.0 in Fantasy Glass UI: card polish) One cue on the name line. "Low" wins over the matched effect, and then
+-- wears the effect's colour; an effect alone shows its name in that colour. Nothing reserves room while empty.
+local effectInk={Magic={.35,.7,1},Curse={.78,.45,1},Poison={.4,.88,.4},Disease={.9,.66,.3},Bleed={1,.45,.45}}
+local lowInk={1,.76,.36}
+Units.effectInk=effectInk
+function Units.cue(f,low,effectText,kind)
+    if not f.low or not f.valueX then return end
+    f.cueLow=low
+    local ink=effectInk[kind] or {.59,.94,1}
+    f.low:SetText(low)
+    f.effect:SetText(low=="" and effectText or "")
+    local shown=low~="" and f.low or effectText~="" and f.effect or nil
+    if low~="" then f.low:SetTextColor(unpack(kind and ink or lowInk)) f.low:Show() else f.low:Hide() end
+    if shown==f.effect then f.effect:SetTextColor(unpack(ink)) f.effect:Show() else f.effect:Hide() end
+    local room=0
+    if shown then
+        local used=C.number(shown.GetStringWidth,shown)
+        room=math.min(f.cueWidth,used and used>0 and math.ceil(used)+2 or f.cueWidth)
+        -- The name is cut first, down to a few letters; past that the cue is cut too.
+        local keep=math.min(math.ceil(f.textSize*2.5),math.floor(f.labelWidth*.35))
+        room=math.max(1,math.min(room,f.labelWidth-(f.roleInset or 0)-keep-4))
+        local x=f.valueX-room-4
+        place(shown,f,x,f.labelTop,room,f.labelHeight)
+        room=room+4
+    end
+    if room~=f.cueRoom then
+        f.cueRoom=room
+        F.vitality.fitName(f)
+    end
+end
+-- The matched effect changed without a new health reading (an aura event, the raid's reuse path).
+function Units.effectCue(f)
+    if not f.party or not f.low then return end
+    local kind=not f.groupState and f.matched or nil
+    Units.cue(f,f.cueLow or "",kind and F.T(kind) or "",kind)
 end
 function Units.draw(f,model,unit)
     F.vitality.draw(f,model)
@@ -246,8 +283,8 @@ function Units.draw(f,model,unit)
     if f.party then
         local threshold=model.threshold or F.current.low
         local low=not model.state and model.hp and threshold>0 and model.hp<=threshold/100
-        f.low:SetText(low and F.T("Low") or "")
-        f.effect:SetText(not model.state and F.T(model.effect or f.matched or "") or "")
+        local kind=not model.state and (model.effect or f.matched) or nil
+        Units.cue(f,low and F.T("Low") or "",kind and F.T(kind) or "",kind)
     end
     F.vitality.picture(f,model,unit)
     -- (17.0 in Fantasy Glass UI: range fade) a new reading (a death, a reconnect, a new member) updates the fade at once
@@ -409,7 +446,7 @@ local function start(o)
         local card=Units.party[u]
         if card and card.eligible and card.party and not card.groupState then
             card.matched=nil
-            card.effect:SetText("")
+            Units.effectCue(card)
             R.schedule(o,"effect/"..u,1,function()
                 if card.eligible then card.matched=effect(u) update(u) end
             end)

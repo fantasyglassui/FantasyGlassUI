@@ -167,8 +167,9 @@ end
 local function foot(f,key,y,w,h,size,s)
     local label=f[key]
     if not label then label=U.label(f,0,0,1,1,"",size) f[key]=label end
-    label:SetSize(w-20,h)
-    L.place(label,f,10,y)
+    -- (17.0 in Fantasy Glass UI: card polish) the status lines start and end with the row's bar (12 px in)
+    label:SetSize(w-24,h)
+    L.place(label,f,12,y)
     label:SetTextColor(unpack(s.light))
     label:SetText("")
     U.font(label,size)
@@ -218,8 +219,8 @@ local function applyAlert(f,unit)
     local key=G.alert(data,v)
     if key~=f.alertKey then
         local art=G.alertArt(f.badge,key,f.alertArt)
-        local indent=art and f.alertLine+9 or 10
-        f.detail:SetWidth(f.alertWidth-indent-10)
+        local indent=art and f.alertLine+9 or 12
+        f.detail:SetWidth(f.alertWidth-indent-12)
         L.place(f.detail,f,indent,f.alertY)
         f.alertKey=key
     end
