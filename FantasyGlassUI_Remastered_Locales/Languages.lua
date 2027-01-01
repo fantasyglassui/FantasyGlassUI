@@ -2158,6 +2158,10 @@ local retailxTerms={
     {"Enemy forces","Feindliche Streitkräfte","Forces ennemies","Fuerzas enemigas","Forze nemiche","Forças inimigas","Силы противника","적 병력","敌方部队"},
     {"Deaths","Tode","Morts","Muertes","Morti","Mortes","Смерти","죽음","死亡"},
 -- (end 17.0 retail: Mythic+ timer and Edit Mode)
+-- (17.0 in Fantasy Glass UI: arena details and the interrupt mark; same columns as beta4Terms)
+local pvpTerms={
+    {"Arena details","Arenadetails","Détails d’arène","Detalles de arena","Dettagli arena","Detalhes da arena","Сведения об арене","투기장 세부 정보","竞技场详情"},
+    {"Interrupt ready mark","Markierung: Unterbrechung bereit","Repère d’interruption prête","Marca de interrupción lista","Indicatore interruzione pronta","Marca de interrupção pronta","Метка готовности прерывания","차단 준비 표시","打断就绪标记"},
 local locales={}
 for code,list in pairs(words) do
     local t={}
@@ -2202,6 +2206,7 @@ for code,list in pairs(words) do
     for _,row in ipairs(fguiTerms) do t[row[1]]=row[beta4Column[code]] end
     for _,row in ipairs(rangeTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: range fade)
     for _,row in ipairs(retailxTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 retail: Mythic+ timer and Edit Mode)
+    for _,row in ipairs(pvpTerms) do t[row[1]]=row[beta4Column[code]] end
     locales[code]=t
 end
 -- (17.0) Retail World of Warcraft: a pack made for WoW: Forever alone (Integration/Providers.lua).

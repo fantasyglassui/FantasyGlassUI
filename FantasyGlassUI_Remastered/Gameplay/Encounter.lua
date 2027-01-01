@@ -16,6 +16,9 @@ local function clean(t)
     if t.endpoint then t.endpoint:Hide() end
     for _,tick in ipairs(t.dividers or {}) do tick:Hide() end
     for _,mark in ipairs(t.marks) do mark:Hide() end
+    if t.kick then t.kick:Hide() end                    -- (17.0 in Fantasy Glass UI: the interrupt mark)
+    t.kickWant,t.kickAt=nil,nil
+    if E.kickPanels then E.kickPanels[t]=nil end
 end
 function E.stop()
     F.readouts.stop()
@@ -227,6 +230,109 @@ function E.drawMeter(p,v,state,now,latency)
     end
 end
 E.clearMeter=clean
+-- (17.0 in Fantasy Glass UI: the interrupt mark) With interruptMark on, a cast line whose cast can be interrupted (the
+-- notInterruptible flag read as "Open" by castState; an unknown or secret flag is skipped) shows a small mark: the
+-- icon of the player's own interrupt, bright when it is ready right now, grey while it cools down. Information only:
+-- nothing is cast or pressed. The interrupt is the first spell on the class's list that the spell book says is known
+-- (a warlock's is the Felhunter's). Readiness comes from C_Spell.GetSpellCooldown: plain numbers, or, when those are
+-- secret, the cooldown's own isActive flag; when neither is readable the mark is left out rather than guessed.
+E.interrupts={
+    ROGUE={1766,1767,1768,1769},                          -- Kick
+    MAGE={2139},                                          -- Counterspell
+    WARRIOR={6552,6554,72,1671,1672},                     -- Pummel, Shield Bash
+    SHAMAN={57994,8042,8044,8045,8046,10412,10413,10414}, -- Wind Shear; Earth Shock where there is no Wind Shear
+    PALADIN={96231},                                      -- Rebuke
+    DEATHKNIGHT={47528},                                  -- Mind Freeze
+    DRUID={106839,78675,16979},                           -- Skull Bash, Solar Beam, Feral Charge
+    HUNTER={147362,187707},                               -- Counter Shot, Muzzle
+    MONK={116705},                                        -- Spear Hand Strike
+    PRIEST={15487},                                       -- Silence
+    DEMONHUNTER={183752},                                 -- Disrupt
+    EVOKER={351338},                                      -- Quell
+    WARLOCK={119910,132409,19647,19244},                  -- Spell Lock (the Felhunter's, by command or sacrifice)
+}
+E.kickPanels=setmetatable({},{__mode="k"})
+local function petBank() return Enum.SpellBookSpellBank.Pet end
+local function knows(id)
+    local book=rawget(_G,"C_SpellBook")
+    local pet=C.get(petBank)
+    for _,name in ipairs({"IsSpellKnownOrInSpellBook","IsSpellKnown","IsSpellInSpellBook"}) do
+        local fn=C.method(book,name)
+        if fn and (C.get(fn,id)==true or pet~=nil and C.get(fn,id,pet)==true) then return true end
+    end
+    return false
+end
+-- The player's interrupt spell, or false when none is known. Kept until spells change.
+function E.myInterrupt()
+    if E.kickID==nil then
+        E.kickID=false
+        local ok,_,class=pcall(UnitClass,"player")
+        if ok and not C.hidden(class) and type(class)=="string" then
+            for _,id in ipairs(E.interrupts[class] or {}) do
+                if knows(id) then E.kickID=id break end
+            end
+        end
+    end
+    return E.kickID
+end
+local function cooldownParts(cd) return cd.startTime,cd.duration,cd.isActive,cd.isOnGCD,cd.isEnabled end
+-- true (ready), false (cooling down) or nil (the game will not say). Nothing secret is compared.
+function E.interruptReady(id)
+    local get=C.method(rawget(_G,"C_Spell"),"GetSpellCooldown")
+    local cd=get and C.get(get,id)
+    if type(cd)~="table" then return end
+    local ok,start,duration,active,gcd,enabled=pcall(cooldownParts,cd)
+    if not ok then return end
+    if not C.hidden(enabled) and enabled==false then return false end
+    if not C.hidden(gcd) and gcd==true then return true end       -- (only the global cooldown)
+    if not C.hidden(start) and not C.hidden(duration) and F.finite(start) and F.finite(duration) then
+        return start<=0 or duration<=1.5
+    end
+    if not C.hidden(active) and type(active)=="boolean" then return not active end
+end
+local function spellIcon(id)
+    local fn=C.method(rawget(_G,"C_Spell"),"GetSpellTexture")
+    local icon=fn and C.get(fn,id)
+    if icon then return icon end
+    return "Interface\\Icons\\INV_Misc_QuestionMark"
+end
+-- Looked at again at most five times a second while a cast runs, and at once on a cooldown or spell change.
+function E.kickMark(p,v,state,unit,now)
+    local clock=C.number(GetTime)
+    if not now and p.kickAt and clock and clock-p.kickAt<.2 then return end
+    p.kickAt=clock
+    local want=type(v)=="table" and v.interruptMark==true and type(state)=="table" and state.flag=="Open"
+        and C.get(UnitCanAttack,"player",unit)==true
+    p.kickWant=want and {unit=unit,state=state} or nil
+    E.kickPanels[p]=want or nil
+    local id=want and E.myInterrupt()
+    local ready
+    if id then ready=E.interruptReady(id) end
+    local k=p.kick
+    if ready==nil then
+        if k then k:Hide() end
+        return
+    end
+    if not k then
+        k=p:CreateTexture(nil,"OVERLAY")
+        k:SetTexCoord(.08,.92,.08,.92)
+        p.kick=k
+    end
+    if k.spell~=id then k:SetTexture(spellIcon(id)) k.spell=id end
+    local h=p:GetHeight()
+    local size=math.max(8,math.min(22,h-(p.trackHeight or 2)-6))
+    k:SetSize(size,size)
+    L.place(k,p,math.max(0,p:GetWidth()-120-size),math.max(0,math.floor((h-(p.trackHeight or 2)-size)/2)))
+    k:SetDesaturated(not ready)
+    k:SetAlpha(ready and 1 or .45)
+    k:Show()
+end
+function E.kickRefresh()
+    for p in pairs(E.kickPanels) do
+        local w=p.kickWant
+        if w and p:IsShown() then E.kickMark(p,F.current,w.state,w.unit,true) end
+    end
+end
 function E.refreshCast(unit)
     local v=F.current
     local linked=E.tokens and E.tokens[unit]
@@ -247,6 +353,7 @@ function E.refreshCast(unit)
     local function refresh()
         if state then E.drawMeter(panel,v,state,C.number(GetTime),latency) end
         if secret then E.drawSecret(panel,state,secret) end
+        if unit~="player" and panel:IsShown() then E.kickMark(panel,v,state,unit) end   -- (the interrupt mark)
     end
     refresh()
     if not panel:IsShown() then return end
@@ -422,9 +529,15 @@ function E.arrange(plan)
 end
 function E.listen(o)
     -- Units.arrange refreshes all visible evidence at combat boundaries.
-    for _,event in ipairs({"PLAYER_FOCUS_CHANGED","UNIT_PET"}) do
-        R.on(o,event,E.links)
-    end
+    R.on(o,"PLAYER_FOCUS_CHANGED",E.links)
+    R.on(o,"UNIT_PET",function(...)
+        E.kickID=nil                                    -- (the interrupt mark: a warlock's Felhunter came or went)
+        E.links(...)
+        E.kickRefresh()
+    end)
+    -- (17.0 in Fantasy Glass UI: the interrupt mark) a cooldown started or ended; spells learned or a spec changed
+    R.on(o,"SPELL_UPDATE_COOLDOWN",function() E.kickRefresh() end)
+    R.on(o,"SPELLS_CHANGED",function() E.kickID=nil E.kickRefresh() end)
     R.on(o,"UNIT_TARGET",function(_,u) if not C.hidden(u) and u=="target" then E.link("targettarget") end end)
     for _,event in ipairs({"ACTIONBAR_SLOT_CHANGED","ACTIONBAR_UPDATE_USABLE","ACTIONBAR_PAGE_CHANGED","UPDATE_OVERRIDE_ACTIONBAR","UPDATE_VEHICLE_ACTIONBAR","UPDATE_BONUS_ACTIONBAR","UPDATE_BINDINGS","ACTIONBAR_UPDATE_COOLDOWN","SPELL_UPDATE_CHARGES","BAG_UPDATE_DELAYED"}) do
         R.on(o,event,function(ev,slot)

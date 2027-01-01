@@ -10,8 +10,9 @@ local controls={
     Party={"party","partySelf","partyPets","rangeFade","partyOrder","groupSize","groupDetail","roles","low","debuff"},
     Raid={"raid","raidColumns","raidOrder","raidCues","groupSize","groupDetail","roles","debuff","forecast","rangeFade"},
     Linked={"links","linkedCasts","cast","playerCast","auraView","resources","buttons","actionSource","cooldowns","actionDetails"},
-    -- (17.0 in Fantasy Glass UI: boss and arena frames) their switches, their casts, and what their rows show
-    Opponents={"bossFrames","arenaFrames","opponentCasts","castFlow","castTime","castSurface","castWeight","displayHP","finish","design"}}
+    -- (17.0 in Fantasy Glass UI: boss and arena frames) their switches, their casts, and what their rows show; arena
+    -- details in the place of the visual design, which the Portrait tab and the studio also hold
+    Opponents={"bossFrames","arenaFrames","arenaDetails","opponentCasts","castFlow","castTime","castSurface","castWeight","displayHP","finish"}}
 local scenes={
     Frames={"Rift Bolt","Incoming heal","Lost target","No readings"},
     Portrait={"Lead pair","Incoming heal","Lost target","No readings"},
