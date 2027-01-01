@@ -616,7 +616,8 @@ local remastered = {
     read_globals = { "GameFontHighlight", "GameFontNormal", "STANDARD_TEXT_FONT", "KeyBindingFrame", "HasAction", "GetActionCooldown",
         "UnitFullName", "GetContainerNumSlots", "canaccessvalue", "IsUsableAction", "IsActionInRange", "GetContainerItemInfo",
         "GetAddOnMetadata", "GetActionCharges", "LoadAddOn", "IsWindowFocused", "GetItemInfoInstant", "GetItemInfo", "GetItemCount",
-        "GetDetailedItemLevelInfo", "GetContainerItemLink", "GetContainerItemID", "GetActionTexture", "GetActionCount" },
+        "GetDetailedItemLevelInfo", "GetContainerItemLink", "GetContainerItemID", "GetActionTexture", "GetActionCount",
+        "GetWorldElapsedTimers", "GetWorldElapsedTime", "C_ScenarioInfo", "C_ChallengeMode" },   -- (17.0 retail: the Mythic+ timer)
     ignore = { "211", "231", "311", "312", "412", "421", "431" },
 }
 files["FantasyGlassUI_Remastered"] = remastered
