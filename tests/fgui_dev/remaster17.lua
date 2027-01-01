@@ -96,4 +96,18 @@ test('skipping the welcome puts back everything it changed, and only that',funct
  assert(db.ufW==300)
  assert(ns.Welcome17Restore(db,snap)==false)
 end)
-assert(n==13)
+test('the divider goes over the top bar stacked on the main one',function()
+ local function btn(l,r,b,t,shown) return {GetTop=function()return t end,GetBottom=function()return b end,GetLeft=function()return l end,GetRight=function()return r end,IsVisible=function()return shown~=false end} end
+ local main={{},btn(0,40,0,40),btn(400,440,0,40)}
+ local two={{},btn(0,40,44,84),btn(400,440,44,84)}
+ local three={{},btn(0,40,88,128),btn(400,440,88,128)}
+ assert(ns.BarDividerTop17({main,two,three})==three)
+ assert(ns.BarDividerTop17({main,three,two})==three)
+ two[2]=btn(0,40,44,84,false)
+ assert(ns.BarDividerTop17({main,two,three})==main)
+ local side={{},btn(900,940,44,84),btn(1300,1340,44,84)}
+ assert(ns.BarDividerTop17({main,side})==main)
+ local far={{},btn(0,40,300,340),btn(400,440,300,340)}
+ assert(ns.BarDividerTop17({main,far})==main)
+end)
+assert(n==14)

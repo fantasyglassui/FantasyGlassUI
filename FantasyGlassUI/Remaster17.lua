@@ -69,6 +69,20 @@ function ns:ApplyMinimapRing17()
     local on = ns.MapRingOn17() and ns.minimapShape == "ROUND"
     local old = ns.MinimapRings16 and ns.MinimapRings16()
     if type(old) == "table" and old.SetAlpha then old:SetAlpha(on and 0 or 1) end
+    -- the zone's name sits at the top of the map's panel, where the ring's N is: with the ring it goes under the
+    -- map, and the panel grows by a line so the coordinates and clock stay clear of it
+    local box = ns.minimapBox
+    local zone = type(box) == "table" and rawget(box, "suiZone")
+    if zone then
+        if on and not box.sui17Moved then
+            box.sui17Height = box:GetHeight()
+            box.sui17Moved = true
+        elseif not on and box.sui17Moved then
+            box.sui17Moved = nil
+            zone:ClearAllPoints(); zone:SetPoint("TOP", box, "TOP", 0, -6)
+            if box.sui17Height then box:SetHeight(box.sui17Height) end
+        end
+    end
     if not on then
         if ring then ring:Hide() end
         return false
@@ -95,6 +109,11 @@ function ns:ApplyMinimapRing17()
     end
     ring.Fit()
     ring:Show()
+    if zone and box.sui17Moved then
+        zone:ClearAllPoints()
+        zone:SetPoint("TOP", Minimap, "BOTTOM", 0, -((ring:GetHeight() - (ns.SafeWidth and ns.SafeWidth(Minimap) or 140)) / 2) + 2)
+        if box.sui17Height then box:SetHeight(box.sui17Height + 16) end
+    end
     return true
 end
 
@@ -108,12 +127,50 @@ function ns.BarDividerArt17(key)
 end
 local divider
 local function MainBar()
-    local own = _G.FantasyGlassUIBar1
-    if ns.db and ns.db.barEngine and type(own) == "table" then
-        return own, _G.FantasyGlassUIBar1Button1, _G.FantasyGlassUIBar1Button12
+    local list = {}
+    if ns.db and ns.db.barEngine and type(_G.FantasyGlassUIBar1) == "table" then
+        for k = 1, 3 do
+            local name = "FantasyGlassUIBar" .. k
+            list[#list + 1] = { _G[name], _G[name .. "Button1"], _G[name .. "Button12"] }
+        end
+    else
+        -- (the game's bottom bars, as ActionBars.lua finds them; nil where a client names them otherwise)
+        for _, d in ipairs({ { "MainActionBar", "ActionButton" }, { "MultiBarBottomLeft", "MultiBarBottomLeftButton" }, { "MultiBarBottomRight", "MultiBarBottomRightButton" } }) do
+            list[#list + 1] = { _G[d[1]], _G[d[2] .. 1], _G[d[2] .. 12] }
+        end
     end
-    local prefix = "ActionButton"                       -- (the game's main bar, as ActionBars.lua finds it; nil where a client names it otherwise)
-    return _G.MainActionBar, _G[prefix .. 1], _G[prefix .. 12]
+    local main = list[1]
+    if not (type(main[1]) == "table" and type(main[2]) == "table" and type(main[3]) == "table") then return nil end
+    local bars = { { main[1], main[2], main[3] } }
+    for i = 2, #list do
+        local b = list[i]
+        if type(b[1]) == "table" and type(b[2]) == "table" and type(b[3]) == "table" then bars[#bars + 1] = { b[1], b[2], b[3] } end
+    end
+    local top = ns.BarDividerTop17(bars)
+    return top[1], top[2], top[3]
+end
+-- The bars stacked on the main one (Bar 2 and Bar 3, or the game's bottom bars), lowest first: the divider goes
+-- over the top one that shows. `bars` is { { frame, first, last }, ... } with the main bar first.
+function ns.BarDividerTop17(bars)
+    local top = bars[1]
+    local function Num(v) return (type(v) == "number" and not (ns.IsSecret and ns:IsSecret(v))) and v or nil end
+    local moved = true
+    while moved do
+        moved = false
+        local t = Num(top[2]:GetTop())
+        for i = 2, #bars do
+            local b = bars[i]
+            local f = b[2]
+            if b ~= top and f and f:IsVisible() then
+                local bottom, fl, tl, tr, fr = Num(f:GetBottom()), Num(f:GetLeft()), Num(top[2]:GetLeft()), Num(top[3]:GetRight()), Num(b[3]:GetRight())
+                if t and bottom and fl and tl and tr and fr and bottom >= t - 4 and bottom <= t + 24 and fl < tr and fr > tl then
+                    top, moved = b, true
+                    break
+                end
+            end
+        end
+    end
+    return top
 end
 function ns:ApplyBarDivider17()
     if InCombatLockdown and InCombatLockdown() then return false end

@@ -42,6 +42,7 @@ ns:NewModule("minimap", function()
     -- (14.0) Round or diamond: the square panel behind the map goes (its backdrop and dressing), and the zone, the
     -- coordinates and the clock stand on their own, with a shadow to read by.
     ns.minimapBox = box
+    box.suiZone = zone                                      -- (17.0: the slim ring moves it under the map, clear of its N)
     local KEEP = { [zone] = true, [coords] = true, [clock] = true }
     -- hidden, not only faded: the family's sky (its sun or moon, its orbit, its star) breathes by an alpha
     -- animation, which would light a faded piece up again. Only what this hid is shown again.
