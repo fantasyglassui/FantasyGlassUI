@@ -2962,6 +2962,7 @@ end
 
 -- What's new: shown once after an update (never on a first install, where the setup opens instead).
 ns.whatsNew = {
+    { "17.0.0", { "17.0 is a remaster: a welcome lets you pick Astral, Royal Sovereign or Glacier, a layout and your role. Every 16.2 setting came along; /fgui welcome opens it again.", "Portraits sit in the design's own bezel, in four shapes: diamond, rounded, clipped or square.", "A round minimap sits in a slim ring with an N, your action bars wear the design's divider, and chat and quests sit on glass you can read.", "Settings: Basics, More or Everything, and a live preview beside Look and themes and Frames and bars." } },
     { "16.2.1", { "Switching Speech notes off now stops every note, including group notes, whisper peeks and your own emotes." } },
     { "16.2.0", { "Fewer, clearer settings: 39 switches are folded into checklists and choices, and every choice you made carries over.", "Hiding and shortening red error lines is now one setting, so the shorter lines can show.", "Selling junk and repairing start off for new players; if you had them on, they stay on." } },
     { "16.1.0", { "Turning every feature on no longer turns on reading aloud, and chat bubbles are only read for lines meant for you.", "Aura timers stay right after loading screens, and bars, meters, the swing timer and loot are steadier.", "/fgui bubbles why says what the chat bubble skin sees." } },
@@ -4248,6 +4249,7 @@ ns.helpLines = {
     { "/fgui shortcuts", "every key and shortcut the add-on has, and which you have set" },
     { "/fgui switches", "every switch on and off at a glance, and those waiting for a /reload" },
     { "/fgui quicksetup", "the setup in three questions" },
+    { "/fgui welcome", "the 17.0 welcome again: design, layout and role" },     -- (17.0)
     { "/fgui tour windows", "a walk through the main windows" },
     { "/fgui assign <name>", "a tank you heal, marked on the raid frames (again to take off; alone: the list)" },     -- (15.0)
     { "/fgui finisher <spell> <points>", "the finisher the combo bar lights for, and at how many points" },     -- (15.0)

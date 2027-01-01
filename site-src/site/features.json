@@ -1249,6 +1249,30 @@
      "new": true
     },
     {
+     "key": "portraitBezel17",
+     "label": "Portrait bezels in the redrawn designs",
+     "desc": "In Astral, Royal Sovereign, Glacier and the other redrawn designs, the portrait on your frame, your target's and your focus's sits in the design's own ornate bezel, in the shape you choose under Portrait frame shape. Off: the Starcut ring, as in 16.x.",
+     "new": true
+    },
+    {
+     "key": "minimapRing17",
+     "label": "Slim minimap ring",
+     "desc": "The round minimap sits in a slim ring in your accent, with tick marks round it and a small N at the top, so the whole map shows. Off: the ring and compass of your minimap shape, as in 16.x.",
+     "new": true
+    },
+    {
+     "key": "barDivider17",
+     "label": "Divider over the action bar",
+     "desc": "The design's ornament lies along the top of your main action bar: Astral's starlit line, Royal Sovereign's gold filigree, Glacier's frost. On other themes, a plain divider in your accent.",
+     "new": true
+    },
+    {
+     "key": "glassPanels17",
+     "label": "Chat and quests on readable glass",
+     "desc": "Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none.",
+     "new": true
+    },
+    {
      "key": "zoneMood16",
      "label": "Zone moods: a slight tint by place",
      "desc": "Panels lean very slightly warm in cities and inns, cool in dungeons, violet in raids and red in battlegrounds and arenas. Each colour keeps its lightness, so words read exactly as before. Changes after a fight.",
@@ -3624,6 +3648,11 @@
   {
    "cmd": "/fgui quicksetup",
    "desc": "the setup in three questions",
+   "new": true
+  },
+  {
+   "cmd": "/fgui welcome",
+   "desc": "the 17.0 welcome again: design, layout and role",
    "new": true
   },
   {

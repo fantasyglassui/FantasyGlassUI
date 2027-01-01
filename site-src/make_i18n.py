@@ -34,6 +34,18 @@ for i in range(1, len(_parts), 2):
     if _parts[i] in _map:
         for k, v in re.findall(r'^    \["((?:[^"\\]|\\.)*)"\] = "((?:[^"\\]|\\.)*)",', _parts[i + 1], re.M):
             LUA[_map[_parts[i]]][k.replace('\\"', '"')] = v.replace('\\"', '"')
+# (17.0) the add-on's later files add lines another way: "ns.locales.deDE["k"] = "v"" and, inside a
+# "local t = ns.locales.deDE" block, "if t["k"] == nil then t["k"] = "v" end". Read those too (the first
+# word found for a key wins, as in the game, where a later file only fills what is missing).
+_Q = r'"((?:[^"\\]|\\.)*)"'
+for _name, _code in _map.items():
+    for k, v in re.findall(r'ns\.locales\.' + _name + r'\[' + _Q + r'\] = ' + _Q, _lua):
+        LUA[_code].setdefault(k.replace('\\"', '"'), v.replace('\\"', '"'))
+for _block in re.split(r'\n(?=do\n)', _lua):
+    _m = re.search(r'local t = ns\.locales\.(\w+)', _block)
+    if not _m or _m.group(1) not in _map: continue
+    for k, _k2, v in re.findall(r'if t\[' + _Q + r'\] == nil then t\[' + _Q + r'\] = ' + _Q + r' end', _block):
+        LUA[_map[_m.group(1)]].setdefault(k.replace('\\"', '"'), v.replace('\\"', '"'))
 os.makedirs(S + '/site/i18n', exist_ok=True)
 for n, code in enumerate(CODES):
     out = {}

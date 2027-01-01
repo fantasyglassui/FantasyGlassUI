@@ -1,3 +1,17 @@
+## 17.0.0
+
+### The remaster
+17.0 changes how Fantasy Glass UI looks from the moment you log in. Every 16.2 feature, switch, pack, command and saved setting carries over.
+
+- **A welcome on first login:** three steps with a live preview. Pick Astral, Royal Sovereign or Glacier (or keep your theme), your portrait frame's shape and a round minimap, and your role. If you came from 16.2, it tells you everything came along. "Skip: keep everything as it was" puts back anything it changed. `/fgui welcome` opens it again.
+- **Portrait bezels:** in Astral, Royal Sovereign, Glacier and six more designs (Aurora, Dragonfire, Eclipse, Emerald Grove, Obsidian, Sapphire), your portrait, your target's and your focus's sit in the design's own ornate bezel. **Portrait frame shape** (new in Frames and bars) picks diamond, rounded, clipped or square. Other themes keep the Starcut ring.
+- **The slim minimap ring:** a round minimap sits in a thin ring in your accent, with tick marks and an N at the top, so the whole map shows. The zone's name moves under the map.
+- **A divider over your action bars:** the design's ornament (Astral's starlit line, Royal Sovereign's gold filigree, Glacier's frost) runs along the top of your bottom bars. Other themes get a plain divider in your accent.
+- **Glass you can read on:** chat's background is at least 55% and the quest tracker's panel at least 78%, so words hold over bright scenery. A stronger background you chose stays, and a chat background of 0 still means none.
+- **Settings:** Basics, More or Everything at the top of the list, and a live preview beside the window while Look and themes or Frames and bars is open, with its own Undo.
+
+Each new look has a switch in Look and themes › Signature designs that puts back the 16.x look: Portrait bezels, Slim minimap ring, Divider over the action bar, and Chat and quests on readable glass.
+
 ## 16.2.1
 
 ### Fixes

@@ -6,6 +6,7 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 do
     local t = ns.locales.deDE
     if type(t) == "table" then
+        if t["the 17.0 welcome again: design, layout and role"] == nil then t["the 17.0 welcome again: design, layout and role"] = "das Willkommen von 17.0 noch einmal: Design, Layout und Rolle" end
         if t["Divider over the action bar"] == nil then t["Divider over the action bar"] = "Trennlinie über der Aktionsleiste" end
         if t["Chat and quests on readable glass"] == nil then t["Chat and quests on readable glass"] = "Chat und Quests auf lesbarem Glas" end
         if t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] == nil then t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] = "Chat und Questverfolgung liegen auf festerem Glas, damit ihre Schrift auch vor hellen Landschaften lesbar bleibt: der Chathintergrund mindestens 55 %, die Fläche der Questverfolgung mindestens 78 %. Ein stärkerer Hintergrund, den du gewählt hast, bleibt. Chathintergrund 0 heißt weiterhin keiner." end
@@ -44,6 +45,7 @@ end
 do
     local t = ns.locales.frFR
     if type(t) == "table" then
+        if t["the 17.0 welcome again: design, layout and role"] == nil then t["the 17.0 welcome again: design, layout and role"] = "l'accueil de la 17.0 à nouveau : design, disposition et rôle" end
         if t["Divider over the action bar"] == nil then t["Divider over the action bar"] = "Séparateur au-dessus de la barre d'action" end
         if t["Chat and quests on readable glass"] == nil then t["Chat and quests on readable glass"] = "Chat et quêtes sur un verre lisible" end
         if t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] == nil then t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] = "Le chat et le suivi des quêtes reposent sur un verre plus dense, pour que leurs mots restent lisibles sur les décors clairs : fond du chat à 55 % au moins, panneau du suivi à 78 % au moins. Un fond plus fort que vous avez choisi reste. Un fond de chat à 0 signifie toujours aucun." end
@@ -82,6 +84,7 @@ end
 do
     local t = ns.locales.esES
     if type(t) == "table" then
+        if t["the 17.0 welcome again: design, layout and role"] == nil then t["the 17.0 welcome again: design, layout and role"] = "la bienvenida de la 17.0 otra vez: diseño, disposición y rol" end
         if t["Divider over the action bar"] == nil then t["Divider over the action bar"] = "Separador sobre la barra de acción" end
         if t["Chat and quests on readable glass"] == nil then t["Chat and quests on readable glass"] = "Chat y misiones sobre cristal legible" end
         if t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] == nil then t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] = "El chat y el seguimiento de misiones van sobre un cristal más firme, para que sus palabras se lean sobre paisajes claros: el fondo del chat al menos al 55 %, el panel del seguimiento al menos al 78 %. Un fondo más fuerte que hayas elegido se mantiene. Fondo del chat a 0 sigue siendo ninguno." end
@@ -120,6 +123,7 @@ end
 do
     local t = ns.locales.ruRU
     if type(t) == "table" then
+        if t["the 17.0 welcome again: design, layout and role"] == nil then t["the 17.0 welcome again: design, layout and role"] = "снова приветствие 17.0: стиль, расположение и роль" end
         if t["Divider over the action bar"] == nil then t["Divider over the action bar"] = "Разделитель над панелью действий" end
         if t["Chat and quests on readable glass"] == nil then t["Chat and quests on readable glass"] = "Чат и задания на читаемом стекле" end
         if t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] == nil then t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] = "Чат и список заданий лежат на более плотном стекле, чтобы текст читался на светлом фоне: фон чата не меньше 55 %, панель списка заданий не меньше 78 %. Более плотный фон, выбранный вами, остаётся. Фон чата 0 по-прежнему означает без фона." end
@@ -158,6 +162,7 @@ end
 do
     local t = ns.locales.ptBR
     if type(t) == "table" then
+        if t["the 17.0 welcome again: design, layout and role"] == nil then t["the 17.0 welcome again: design, layout and role"] = "as boas-vindas da 17.0 de novo: design, layout e função" end
         if t["Divider over the action bar"] == nil then t["Divider over the action bar"] = "Divisor sobre a barra de ações" end
         if t["Chat and quests on readable glass"] == nil then t["Chat and quests on readable glass"] = "Chat e missões em vidro legível" end
         if t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] == nil then t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] = "O chat e o rastreador de missões ficam sobre um vidro mais firme, para que as palavras se leiam sobre paisagens claras: fundo do chat em pelo menos 55%, painel do rastreador em pelo menos 78%. Um fundo mais forte que você escolheu continua. Fundo do chat em 0 ainda significa nenhum." end
@@ -196,6 +201,7 @@ end
 do
     local t = ns.locales.itIT
     if type(t) == "table" then
+        if t["the 17.0 welcome again: design, layout and role"] == nil then t["the 17.0 welcome again: design, layout and role"] = "di nuovo il benvenuto della 17.0: design, disposizione e ruolo" end
         if t["Divider over the action bar"] == nil then t["Divider over the action bar"] = "Divisore sopra la barra delle azioni" end
         if t["Chat and quests on readable glass"] == nil then t["Chat and quests on readable glass"] = "Chat e missioni su vetro leggibile" end
         if t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] == nil then t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] = "La chat e l'elenco delle missioni stanno su un vetro più deciso, così le parole si leggono anche su paesaggi chiari: sfondo della chat almeno al 55%, pannello dell'elenco almeno al 78%. Uno sfondo più forte che hai scelto resta. Sfondo della chat a 0 significa sempre nessuno." end
@@ -234,6 +240,7 @@ end
 do
     local t = ns.locales.koKR
     if type(t) == "table" then
+        if t["the 17.0 welcome again: design, layout and role"] == nil then t["the 17.0 welcome again: design, layout and role"] = "17.0 환영 창 다시 보기: 디자인, 배치, 역할" end
         if t["Divider over the action bar"] == nil then t["Divider over the action bar"] = "행동 단축바 위 구분선" end
         if t["Chat and quests on readable glass"] == nil then t["Chat and quests on readable glass"] = "읽기 쉬운 유리 위의 대화창과 퀘스트" end
         if t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] == nil then t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] = "대화창과 퀘스트 추적기가 더 짙은 유리 위에 놓여 밝은 풍경 위에서도 글자가 잘 읽힙니다: 대화창 배경은 최소 55%, 추적기 패널은 최소 78%. 직접 고른 더 짙은 배경은 그대로입니다. 대화창 배경 0은 여전히 배경 없음입니다." end
@@ -272,6 +279,7 @@ end
 do
     local t = ns.locales.zhCN
     if type(t) == "table" then
+        if t["the 17.0 welcome again: design, layout and role"] == nil then t["the 17.0 welcome again: design, layout and role"] = "再次打开 17.0 欢迎界面：设计、布局和职责" end
         if t["Divider over the action bar"] == nil then t["Divider over the action bar"] = "动作条上方的分隔线" end
         if t["Chat and quests on readable glass"] == nil then t["Chat and quests on readable glass"] = "可读玻璃上的聊天与任务" end
         if t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] == nil then t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] = "聊天框和任务追踪器置于更厚实的玻璃上，在明亮的场景前文字依然清晰：聊天背景至少 55%，追踪器面板至少 78%。你选的更深背景保持不变。聊天背景为 0 仍表示没有背景。" end
@@ -306,4 +314,54 @@ do
         if t["The round minimap sits in a slim ring in your accent, with tick marks round it and a small N at the top, so the whole map shows. Off: the ring and compass of your minimap shape, as in 16.x."] == nil then t["The round minimap sits in a slim ring in your accent, with tick marks round it and a small N at the top, so the whole map shows. Off: the ring and compass of your minimap shape, as in 16.x."] = "圆形小地图置于你强调色的细环中，四周有刻度，顶部有一个小 N，让整张地图都能看见。关闭：如 16.x 那样使用你小地图形状的圆环和罗盘。" end
         if t["The bezel round your portrait in Astral, Royal Sovereign, Glacier and the other redrawn designs: a diamond, a rounded square, a square with cut corners or a plain square. Each design draws its own."] == nil then t["The bezel round your portrait in Astral, Royal Sovereign, Glacier and the other redrawn designs: a diamond, a rounded square, a square with cut corners or a plain square. Each design draws its own."] = "在 Astral、Royal Sovereign、Glacier 及其他重绘设计中环绕头像的边框：菱形、圆角方形、切角方形或普通方形。每个设计都有自己的画法。" end
     end
+end
+
+-- (17.0) What's new in 17.0.0, in every language.
+if type(ns.locales.deDE) == "table" then
+    ns.locales.deDE["17.0 is a remaster: a welcome lets you pick Astral, Royal Sovereign or Glacier, a layout and your role. Every 16.2 setting came along; /fgui welcome opens it again."] = "17.0 ist ein Remaster: Ein Willkommen lässt dich Astral, Royal Sovereign oder Glacier, ein Layout und deine Rolle wählen. Alle Einstellungen aus 16.2 sind mitgekommen; /fgui welcome öffnet es wieder."
+    ns.locales.deDE["Portraits sit in the design's own bezel, in four shapes: diamond, rounded, clipped or square."] = "Porträts sitzen im verzierten Rahmen des Designs, in vier Formen: Raute, abgerundet, abgeschrägt oder Quadrat."
+    ns.locales.deDE["A round minimap sits in a slim ring with an N, your action bars wear the design's divider, and chat and quests sit on glass you can read."] = "Eine runde Minikarte sitzt in einem schmalen Ring mit N, deine Aktionsleisten tragen die Trennlinie des Designs, und Chat und Quests liegen auf lesbarem Glas."
+    ns.locales.deDE["Settings: Basics, More or Everything, and a live preview beside Look and themes and Frames and bars."] = "Einstellungen: Grundlagen, Mehr oder Alles, und eine Live-Vorschau neben Aussehen und Themen sowie Fenster und Leisten."
+end
+if type(ns.locales.frFR) == "table" then
+    ns.locales.frFR["17.0 is a remaster: a welcome lets you pick Astral, Royal Sovereign or Glacier, a layout and your role. Every 16.2 setting came along; /fgui welcome opens it again."] = "La 17.0 est un remaster : un accueil vous fait choisir Astral, Royal Sovereign ou Glacier, une disposition et votre rôle. Tous vos réglages de la 16.2 ont suivi ; /fgui welcome le rouvre."
+    ns.locales.frFR["Portraits sit in the design's own bezel, in four shapes: diamond, rounded, clipped or square."] = "Les portraits sont sertis dans le cadre propre au design, en quatre formes : losange, arrondi, biseauté ou carré."
+    ns.locales.frFR["A round minimap sits in a slim ring with an N, your action bars wear the design's divider, and chat and quests sit on glass you can read."] = "Une minicarte ronde est entourée d'un anneau fin avec un N, vos barres d'action portent le séparateur du design, et le chat et les quêtes reposent sur un verre lisible."
+    ns.locales.frFR["Settings: Basics, More or Everything, and a live preview beside Look and themes and Frames and bars."] = "Réglages : Essentiel, Plus ou Tout, et un aperçu en direct à côté d'Apparence et thèmes et de Cadres et barres."
+end
+if type(ns.locales.esES) == "table" then
+    ns.locales.esES["17.0 is a remaster: a welcome lets you pick Astral, Royal Sovereign or Glacier, a layout and your role. Every 16.2 setting came along; /fgui welcome opens it again."] = "La 17.0 es un remaster: una bienvenida te deja elegir Astral, Royal Sovereign o Glacier, una disposición y tu rol. Todos tus ajustes de la 16.2 te acompañan; /fgui welcome la vuelve a abrir."
+    ns.locales.esES["Portraits sit in the design's own bezel, in four shapes: diamond, rounded, clipped or square."] = "Los retratos van en el marco propio del diseño, con cuatro formas: rombo, redondeado, achaflanado o cuadrado."
+    ns.locales.esES["A round minimap sits in a slim ring with an N, your action bars wear the design's divider, and chat and quests sit on glass you can read."] = "Un minimapa redondo va en un anillo fino con una N, tus barras de acción llevan el separador del diseño, y el chat y las misiones van sobre cristal legible."
+    ns.locales.esES["Settings: Basics, More or Everything, and a live preview beside Look and themes and Frames and bars."] = "Ajustes: Básico, Más o Todo, y una vista previa en directo junto a Aspecto y temas y Marcos y barras."
+end
+if type(ns.locales.ruRU) == "table" then
+    ns.locales.ruRU["17.0 is a remaster: a welcome lets you pick Astral, Royal Sovereign or Glacier, a layout and your role. Every 16.2 setting came along; /fgui welcome opens it again."] = "17.0 — это ремастер: приветствие позволяет выбрать Astral, Royal Sovereign или Glacier, расположение и роль. Все настройки 16.2 перенесены; /fgui welcome открывает его снова."
+    ns.locales.ruRU["Portraits sit in the design's own bezel, in four shapes: diamond, rounded, clipped or square."] = "Портреты помещаются в собственную рамку стиля четырёх форм: ромб, скруглённая, со срезанными углами или квадрат."
+    ns.locales.ruRU["A round minimap sits in a slim ring with an N, your action bars wear the design's divider, and chat and quests sit on glass you can read."] = "Круглая миникарта помещается в тонкое кольцо с буквой N, панели действий получают разделитель стиля, а чат и задания лежат на читаемом стекле."
+    ns.locales.ruRU["Settings: Basics, More or Everything, and a live preview beside Look and themes and Frames and bars."] = "Настройки: «Основное», «Ещё» или «Все», и живой предпросмотр рядом с разделами «Вид и темы» и «Рамки и панели»."
+end
+if type(ns.locales.ptBR) == "table" then
+    ns.locales.ptBR["17.0 is a remaster: a welcome lets you pick Astral, Royal Sovereign or Glacier, a layout and your role. Every 16.2 setting came along; /fgui welcome opens it again."] = "A 17.0 é um remaster: uma tela de boas-vindas deixa você escolher Astral, Royal Sovereign ou Glacier, um layout e sua função. Todas as configurações da 16.2 vieram junto; /fgui welcome abre de novo."
+    ns.locales.ptBR["Portraits sit in the design's own bezel, in four shapes: diamond, rounded, clipped or square."] = "Os retratos ficam na moldura própria do design, em quatro formas: losango, arredondada, chanfrada ou quadrada."
+    ns.locales.ptBR["A round minimap sits in a slim ring with an N, your action bars wear the design's divider, and chat and quests sit on glass you can read."] = "Um minimapa redondo fica num anel fino com um N, suas barras de ações usam o divisor do design, e o chat e as missões ficam sobre vidro legível."
+    ns.locales.ptBR["Settings: Basics, More or Everything, and a live preview beside Look and themes and Frames and bars."] = "Configurações: Básico, Mais ou Tudo, e uma prévia ao vivo ao lado de Visual e temas e de Quadros e barras."
+end
+if type(ns.locales.itIT) == "table" then
+    ns.locales.itIT["17.0 is a remaster: a welcome lets you pick Astral, Royal Sovereign or Glacier, a layout and your role. Every 16.2 setting came along; /fgui welcome opens it again."] = "La 17.0 è un remaster: un benvenuto ti fa scegliere Astral, Royal Sovereign o Glacier, una disposizione e il tuo ruolo. Tutte le impostazioni della 16.2 ti hanno seguito; /fgui welcome lo riapre."
+    ns.locales.itIT["Portraits sit in the design's own bezel, in four shapes: diamond, rounded, clipped or square."] = "I ritratti stanno nella cornice del design, in quattro forme: rombo, arrotondata, smussata o quadrata."
+    ns.locales.itIT["A round minimap sits in a slim ring with an N, your action bars wear the design's divider, and chat and quests sit on glass you can read."] = "Una minimappa rotonda sta in un anello sottile con una N, le barre delle azioni portano il divisore del design, e chat e missioni stanno su vetro leggibile."
+    ns.locales.itIT["Settings: Basics, More or Everything, and a live preview beside Look and themes and Frames and bars."] = "Impostazioni: Essenziali, Altro o Tutto, e un'anteprima dal vivo accanto ad Aspetto e temi e a Riquadri e barre."
+end
+if type(ns.locales.koKR) == "table" then
+    ns.locales.koKR["17.0 is a remaster: a welcome lets you pick Astral, Royal Sovereign or Glacier, a layout and your role. Every 16.2 setting came along; /fgui welcome opens it again."] = "17.0은 리마스터입니다: 환영 창에서 Astral, Royal Sovereign, Glacier 중 디자인과 배치, 역할을 고릅니다. 16.2 설정은 모두 그대로 옮겨졌고, /fgui welcome으로 다시 열 수 있습니다."
+    ns.locales.koKR["Portraits sit in the design's own bezel, in four shapes: diamond, rounded, clipped or square."] = "초상화가 디자인 고유의 테두리 안에 들어가며, 모양은 마름모, 둥근 모서리, 깎은 모서리, 사각형 네 가지입니다."
+    ns.locales.koKR["A round minimap sits in a slim ring with an N, your action bars wear the design's divider, and chat and quests sit on glass you can read."] = "둥근 미니맵이 N이 있는 얇은 고리 안에 들어가고, 행동 단축바에 디자인의 구분선이 생기며, 대화창과 퀘스트는 읽기 쉬운 유리 위에 놓입니다."
+    ns.locales.koKR["Settings: Basics, More or Everything, and a live preview beside Look and themes and Frames and bars."] = "설정: 기본, 더 보기, 전체 중 고르고, 모양 및 테마와 프레임 및 바 옆에 실시간 미리보기가 나옵니다."
+end
+if type(ns.locales.zhCN) == "table" then
+    ns.locales.zhCN["17.0 is a remaster: a welcome lets you pick Astral, Royal Sovereign or Glacier, a layout and your role. Every 16.2 setting came along; /fgui welcome opens it again."] = "17.0 是一次重制：欢迎界面让你选择 Astral、Royal Sovereign 或 Glacier、一种布局和你的职责。16.2 的所有设置都已带过来；/fgui welcome 可再次打开。"
+    ns.locales.zhCN["Portraits sit in the design's own bezel, in four shapes: diamond, rounded, clipped or square."] = "头像嵌在设计自己的边框中，共四种形状：菱形、圆角、切角或方形。"
+    ns.locales.zhCN["A round minimap sits in a slim ring with an N, your action bars wear the design's divider, and chat and quests sit on glass you can read."] = "圆形小地图置于带 N 的细环中，动作条带上设计的分隔线，聊天与任务置于可读的玻璃上。"
+    ns.locales.zhCN["Settings: Basics, More or Everything, and a live preview beside Look and themes and Frames and bars."] = "设置：基础、更多或全部，并在“外观与主题”和“框体与动作条”旁显示实时预览。"
 end
