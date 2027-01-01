@@ -226,7 +226,7 @@ ns:NewModule("executeLine", function()
         if event == "SPELLS_CHANGED" then ns.ExecutePctForget() end
         pcall(Place)
     end))
-end)
+end, { "unitFrames" })                                  -- (17.0 in Fantasy Glass UI: with no 16.x target frame it stays off)
 function ns:ExecuteCommand(text)
     local word = ns.Trim(tostring(text or "")):lower()
     local n = tonumber((word:gsub("%%", "")))

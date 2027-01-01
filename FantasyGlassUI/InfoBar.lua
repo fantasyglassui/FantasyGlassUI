@@ -316,7 +316,8 @@ ns:NewModule("infobar", function()
     bar:SetScript("OnLeave", function() GameTooltip:Hide() end)
     -- one handler for both buttons (a second one set later would replace the first, not join it)
     local function Clicked(self, button)
-        if button == "RightButton" then ns:ToggleInfoBarPieces(self) else ns:ToggleConfig() end
+        if button == "RightButton" then ns:ToggleInfoBarPieces(self)
+        elseif not (ns.Open17 and ns.Open17("")) then ns:ToggleConfig() end     -- (17.0 in Fantasy Glass UI: 17.0's studio)
     end
     ns.InfoBarClicked = Clicked
     bar:SetScript("OnMouseUp", Clicked)

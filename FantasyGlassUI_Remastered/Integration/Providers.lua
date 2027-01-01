@@ -18,7 +18,7 @@ end
 function P.status(key)
     if not allowed[key] then return "Unknown" end
     local metadata=C.method(C_AddOns,"GetAddOnMetadata")
-    local version=C.get(metadata,"FantasyGlassUI_"..key,"Version")
+    local version=C.get(metadata,P.addonName(key),"Version")   -- (17.0 in Fantasy Glass UI: its own Options and Locales folders)
     if not version then return "Missing or unverified" end
     if version~=F.version then return "Version mismatch" end
     return P.providers[key] and "Loaded" or "On demand"

@@ -89,6 +89,15 @@ ns:NewModule("auraBars", function()
         end
 
         function holder.Update()
+            -- (17.0 in Fantasy Glass UI: one buff display) 17.0's aura strip shows your buffs (Aura strip Player or
+            -- Both): this row stands aside while it does; the debuff row stays (17.0 shows no debuffs of yours)
+            if filter == "HELPFUL" and ns.Replaced17 and ns.Replaced17("auraBuffs") then
+                for _, b in ipairs(holder.buttons) do
+                    b:Hide()
+                    if ns.StarcutAuraWatch then ns.StarcutAuraWatch(b, nil) end
+                end
+                return
+            end
             local n = 0
             if ns.StarcutAuraRound then ns.StarcutAuraRound(key) end        -- (14.0, Starcut idea 128: which auras are new)
             if filter == "HELPFUL" then

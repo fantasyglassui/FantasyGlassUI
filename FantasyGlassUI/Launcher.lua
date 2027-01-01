@@ -20,7 +20,9 @@ ns:NewModule("launcher", function()
     local function Click(button)
         if ns.LauncherClickExtra and ns.LauncherClickExtra(button) then return end     -- (a click another file handles)
         if IsShiftKeyDown and IsShiftKeyDown() and ns.ToggleToolsMenu then ns:ToggleToolsMenu()
-        elseif button == "RightButton" then ns:ToggleMove() else ns:ToggleConfig() end
+        elseif button == "RightButton" then
+            if not (ns.Open17 and ns.Open17("move")) then ns:ToggleMove() end     -- (17.0 in Fantasy Glass UI: 17.0's placement)
+        elseif not (ns.Open17 and ns.Open17("")) then ns:ToggleConfig() end      -- (17.0 in Fantasy Glass UI: 17.0's studio)
     end
 
     ns.LauncherClick = Click

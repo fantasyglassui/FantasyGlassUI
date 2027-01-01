@@ -35,6 +35,10 @@ local function inspectCharacter()
         -- discoverable even when no options package has been loaded yet.
         F.say(F.version.."    ·    "..F.T("Companion HUD").."  "..F.T("Off")..
             "    ·    Starcut  /fgui hud on    ·    "..F.T("Guided setup").."  /fgui setup")
+    elseif not D.row then
+        -- (17.0 in Fantasy Glass UI: the greeting) The HUD is on from the start, and 16.x's setup stays quiet while
+        -- 17.0 is loaded: a new character still hears where the setup is.
+        F.say(F.version.."    ·    "..F.T("Guided setup").."  /fgui setup")
     end
 end
 -- This spans only core initialisation, never time waiting for PLAYER_LOGIN.

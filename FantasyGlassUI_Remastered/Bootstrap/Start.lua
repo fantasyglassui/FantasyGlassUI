@@ -60,6 +60,9 @@ local function dispatch(input)
     -- Fold only switches. Preset names, imports and searches are case sensitive.
     if command=="hud" or command=="trial" or command=="recap" or command=="profiler"
         or command=="ledger" then args=args:lower() end
+    -- (17.0 in Fantasy Glass UI: one help) /fgui17 help shows the core's list, where 17.0's commands come first
+    local core=SlashCmdList and SlashCmdList.FANTASYGLASSUI
+    if command=="help" and type(core)=="function" and core~=dispatch then core(input) return end
     if command=="help" or not F.command then
         F.say("RC2.1   /fgui   ·   /fgui setup   ·   /fgui studio   ·   /fgui search   ·   /fgui hud on / off")
         F.say("/fgui units   ·   /fgui groups   ·   /fgui formation   ·   /fgui review   ·   /fgui trial start / stop")

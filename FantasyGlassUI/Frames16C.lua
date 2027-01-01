@@ -149,7 +149,7 @@ ns:NewModule("rangeFade16", function()
     end
     ns.RangeFadeTick16 = Tick
     ns:Every(0.25, "Range fade", Tick)
-end)
+end, { "unitFrames" })                                  -- (17.0 in Fantasy Glass UI: with no 16.x party frames it stays off)
 
 ------------------------------------------------------------------------------------------
 -- 6. Where the range dot sits (rangeDotPlace16): "MOVE" (where move mode put it), "TARGET" (just right of the

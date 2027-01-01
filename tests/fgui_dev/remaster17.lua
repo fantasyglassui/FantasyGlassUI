@@ -157,7 +157,7 @@ end)
 test('17.0 frames stand in for 16.x ones only while the 17.0 build is loaded and its setting is on',function()
  assert(ns.Remastered17()==nil and ns.Replaced17('unitFrames')==false and ns.To17('')==false)
  local sent
- _G.FantasyGlassUI17={dispatch=function(m) sent=m end,current={hud=true,party=false,raid=true,playerCast=true},settings={fields={}}}
+ _G.FantasyGlassUI17={dispatch=function(m) sent=m end,current={hud=true,party=false,raid=true,playerCast=true},settings={fields={}},health={ready={inspected=true}}}
  assert(ns.Replaced17('unitFrames') and ns.Replaced17('raidFrames') and ns.Replaced17('playerCast'))
  assert(ns.Replaced17('ufParty')==false and ns.Replaced17('bagWindow')==false)
  _G.FantasyGlassUI17.current.hud=false
@@ -171,6 +171,139 @@ test('17.0 frames stand in for 16.x ones only while the 17.0 build is loaded and
  sent=nil; assert(ns.To17('move more') and moved and sent==nil)
  ns.ToggleMove=nil
  _G.FantasyGlassUI17=nil
+end)
+-- (17.0 in Fantasy Glass UI: integration fixes)
+local function Build17(o)
+ local F={dispatch=function(m) o.sent=m end,settings={fields={hud={default=true},party={default=true},raid={default=true},playerCast={default=true},
+  auraView={default='Both'},resources={default=true},links={default='All'},offsetX={default=0}}},health={ready={}},safe=true,
+  store={schema=27},client={character=function() return 'Tengenn - Forever' end}}
+ for k,v in pairs(o.F or {}) do F[k]=v end
+ _G.FantasyGlassUI17=F
+ return F
+end
+test('before 17.0 reads its settings, the saved row decides: HUD off keeps 16.x frames, safe mode puts 17.0 aside',function()
+ local o={}; local F=Build17(o)
+ assert(ns.Replaced17('unitFrames')==true)                    -- (no saved row: the defaults)
+ _G.FantasyGlassUIRemastered27DB={schema=27,characters={['Tengenn - Forever']={prefs={hud=false},rev=1}}}
+ assert(ns.Replaced17('unitFrames')==false and ns.Replaced17('raidFrames')==false)
+ _G.FantasyGlassUIRemastered27DB=nil
+ _G.FantasyGlassUIRemastered26DB={schema=26,characters={['Tengenn - Forever']={prefs={raid=false},rev=1}}}
+ assert(ns.Replaced17('unitFrames')==true and ns.Replaced17('raidFrames')==false)   -- (an older generation's row, as 17.0 reads it)
+ _G.FantasyGlassUIRemastered26DB=nil
+ _G.FantasyGlassUIRemastered27DB={schema=27,characters={['Tengenn - Forever']={prefs={},safe=true,rev=1}}}
+ assert(ns.Replaced17('unitFrames')==false)
+ _G.FantasyGlassUIRemastered27DB=nil
+ F.health.ready.inspected=true; F.current={hud=true}; F.safe=true
+ assert(ns.Replaced17('unitFrames')==false)                    -- (17.0 in its safe mode draws nothing)
+ F.safe=false
+ assert(ns.Replaced17('unitFrames')==true)
+ _G.FantasyGlassUI17=nil
+end)
+test('17.0\'s aura strip, class resources and linked rows take the 16.x jobs only while they show',function()
+ local o={}; local F=Build17(o)
+ F.health.ready.inspected=true; F.safe=false
+ F.current={hud=true,auraView='Both',resources=true,links='All'}
+ assert(ns.Replaced17('auraBuffs') and ns.Replaced17('classBar') and ns.Replaced17('ufFocus') and ns.Replaced17('ufPet'))
+ assert(ns.Replaced17('ufBoss')==false and ns.Replaced17('ufArena')==false)
+ F.current.auraView='Player'; assert(ns.Replaced17('auraBuffs'))
+ F.current.auraView='Target'; assert(ns.Replaced17('auraBuffs')==false)
+ F.current.auraView='Off'; assert(ns.Replaced17('auraBuffs')==false)
+ F.current.resources=false; assert(ns.Replaced17('classBar')==false)
+ F.current.links='Focus'; assert(ns.Replaced17('ufFocus') and not ns.Replaced17('ufPet'))
+ F.current.links='Off'; assert(not ns.Replaced17('ufFocus') and not ns.Replaced17('ufPet'))
+ F.current.links='Opponents'; assert(ns.Replaced17('ufBoss') and ns.Replaced17('ufArena'))
+ F.current={hud=false,auraView='Both',resources=true,links='Opponents'}
+ assert(not ns.Replaced17('auraBuffs') and not ns.Replaced17('classBar') and not ns.Replaced17('ufBoss'))
+ _G.FantasyGlassUI17=nil
+end)
+test('the game\'s frames put away keep their events and come back working; focus, pet and bosses only while 17.0 shows them',function()
+ local o={}; local F=Build17(o)
+ F.health.ready.inspected=true; F.safe=false
+ local function Frame(name)
+  local f={parent='UIParent',events=true}
+  function f:SetParent(p) self.parent=p end
+  function f:GetParent() return self.parent end
+  function f:UnregisterAllEvents() self.events=false end
+  _G[name]=f
+  return f
+ end
+ local player,target,focus,pet,boss=Frame('PlayerFrame'),Frame('TargetFrame'),Frame('FocusFrame'),Frame('PetFrame'),Frame('Boss1TargetFrame')
+ ns.hidden={Hide=function() end}
+ function InCombatLockdown() return false end
+ F.current={hud=true,links='Off',party=false,raid=false,playerCast=false}
+ assert(ns:Park17())
+ assert(target.parent==ns.hidden and target.events==true and player.parent==ns.hidden)
+ assert(focus.parent=='UIParent' and pet.parent=='UIParent' and boss.parent=='UIParent')
+ F.current.links='All'; ns:Park17()
+ assert(focus.parent==ns.hidden and pet.parent==ns.hidden and boss.parent=='UIParent')
+ F.current.links='Opponents'; ns:Park17()
+ assert(focus.parent=='UIParent' and boss.parent==ns.hidden)
+ F.current.hud=false; ns:Park17()
+ assert(target.parent=='UIParent' and target.events==true and boss.parent=='UIParent' and player.parent=='UIParent')
+ for _,n in ipairs({'PlayerFrame','TargetFrame','FocusFrame','PetFrame','Boss1TargetFrame'}) do _G[n]=nil end
+ ns.hidden=nil; InCombatLockdown=nil
+ _G.FantasyGlassUI17=nil
+end)
+test('17.0 answers the commands it does the job of; the core keeps its own, and /fgui classic runs the 16.x one',function()
+ for _,m in ipairs({'','setup','studio','hud on','layout','profiles','status','windows','windows inventory','alerts','tools','rules','rules pause','move','move x'}) do
+  assert(ns.Goes17(m),m)
+ end
+ for _,m in ipairs({'studio designer','windows reset','alerts list','rules enable','move more','guide','gold','plan','bars','gallery','check','safe','undo','report','help','packs','perf','market','set Bulwark'}) do
+  assert(not ns.Goes17(m),m)
+ end
+ local o={}; local F=Build17(o)
+ assert(ns.Goes17('set hud off') and ns.Goes17('set offsetX 40') and not ns.Goes17('set Tank gear'))
+ assert(ns.To17('status')==true and o.sent=='status')
+ assert(ns.To17('classic status')=='status' and ns.To17('classic')==false)
+ assert(ns.To17('guide')==false and ns.To17('windows reset')==false)
+ local moved; ns.ToggleMove=function() moved=true end
+ o.sent=nil; assert(ns.To17('move more')==true and moved and o.sent==nil)
+ ns.ToggleMove=nil
+ assert(ns.Knows17('units') and ns.Knows17('Formation raid') and not ns.Knows17('nonsense') and not ns.Knows17(''))
+ _G.FantasyGlassUI17=nil
+ assert(not ns.Knows17('units') and ns.To17('status')==false)
+end)
+test('every word the 17.0 build answers is in the list the core hands on, and nothing else',function()
+ local src=io.open('FantasyGlassUI_Remastered/Bootstrap/Launch.lua'):read('*a')
+ local words={help=true}
+ for w in src:gmatch('cmd=="(%w+)"') do words[w]=true end
+ for body in src:gmatch('local %w+=%(%{([^}]*)%}%)%[cmd%]') do
+  for w in body:gmatch('(%w+)=') do words[w]=true end
+ end
+ for w in pairs(words) do assert(ns.WORDS17[w],w) end
+ for w in pairs(ns.WORDS17) do assert(words[w],w) end
+end)
+test('/fgui help is one list: 17.0\'s commands first, the core\'s that 17.0 now answers as /fgui classic',function()
+ local lines={{'Everyday'},{'/fgui','open the options'},{'/fgui move','arrange your panels'},{'/fgui guide','your quest guides'},{'/fgui setup layout','the setup again'},{'/fgui move more','the other panels'}}
+ assert(ns.Help17(lines)==lines)
+ local o={}; Build17(o)
+ local out=ns.Help17(lines)
+ assert(out[1][1]=='Fantasy Glass UI 17.0' and out[1][2]==nil and out[2][1]=='/fgui')
+ local by={}
+ for _,l in ipairs(out) do if l[2] then by[l[1]]=l[2] end end
+ assert(by['/fgui classic']=='the 16.x settings window' and by['/fgui classic move']=='arrange your panels')
+ local seen={}
+ for _,l in ipairs(out) do if l[2] then assert(not seen[l[1]],l[1]); seen[l[1]]=true end end
+ assert(by['/fgui guide']=='your quest guides' and by['/fgui move more']=='the other panels' and by['/fgui classic setup layout'])
+ for _,l in ipairs(ns.HELP17) do assert(by[l[1]]==l[2]) end
+ _G.FantasyGlassUI17=nil
+end)
+test('the minimap button, info bar and keys open 17.0\'s studio; /fgui safe takes 17.0 along',function()
+ local o={}; Build17(o)
+ assert(ns.Open17('')==true and o.sent=='' and ns.Open17('move') and o.sent=='move')
+ ns.safeMode=true; o.sent=nil
+ assert(ns.Open17('')==false and o.sent==nil)
+ ns.safeMode=nil
+ assert(ns.Safe17(true) and o.sent=='safe' and ns.Safe17(false) and o.sent=='resume')
+ _G.FantasyGlassUI17=nil
+ assert(ns.Open17('')==false and ns.Safe17(true)==false)
+end)
+test('a HUD switched in a session asks once for a /reload when the wrong frames are up',function()
+ assert(ns.Reload17Note(true,true,true,false))                 -- (17.0's on, 16.x's still up)
+ assert(ns.Reload17Note(false,false,true,false))               -- (17.0's off, 16.x's never started)
+ assert(ns.Reload17Note(false,false,false,false)==nil)         -- (16.x's unit frames are switched off anyway)
+ assert(ns.Reload17Note(true,false,true,false)==nil and ns.Reload17Note(false,true,true,false)==nil)
+ assert(ns.Reload17Note(true,true,true,true)==nil)
 end)
 -- (17.0) 17.0 everywhere, in its look: 16.x's theme follows the 17.0 design (FantasyGlassUI/Look17.lua)
 local function LoadLook(over)
@@ -256,4 +389,4 @@ test('the window trim is 17.0\'s: its title ink lifted toward white',function()
  assert(math.abs(r-1)<1e-9 and math.abs(g-.66)<1e-9 and math.abs(b-.32)<1e-9)
  assert(m.Trim17Color(nil)==1)
 end)
-assert(n==24)
+assert(n==32)

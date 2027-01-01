@@ -6,6 +6,18 @@ Use `/fgui help [word]` for the existing full help, `/fgui tools commands [query
 
 Canonical routes are deliberately blocked in combat, including when the client cannot verify combat state. Existing legacy commands retain their original checks. Underlying modules remain responsible for data availability and any additional validation. Legacy aliases are retained, not deleted or automatically rewritten in macros. Some canonical paths prepare or open existing general-purpose analytics windows rather than new dedicated UI. Command words and argument keywords are language-independent; descriptive labels are localized.
 
+## With the 17.0 build (FantasyGlassUI_Remastered)
+
+Where the 17.0 build and the core both have a command for the same job, 17.0's answers `/fgui`:
+
+- `/fgui` (alone), `/fgui setup`, `/fgui hud`, `/fgui layout`, `/fgui profiles`, `/fgui status`, `/fgui windows` (not `/fgui windows reset`), `/fgui move` (not `/fgui move more`), and the bare `/fgui studio`, `/fgui alerts`, `/fgui tools` and `/fgui rules` (with `pause` or `resume`) open or run 17.0's. The longer core forms (`/fgui studio designer`, `/fgui alerts list`, `/fgui tools advisor` ...) stay the core's.
+- `/fgui set <17.0 setting> <value>` is 17.0's; `/fgui set <gear set>` still puts on an equipment set.
+- The core keeps the words whose 16.x command does a job 17.0 does not take (the quest guide, bars, gallery, gold, the packs' words such as `/fgui plan`, `/fgui perf`, `/fgui packs`) and the troubleshooting words for the whole add-on (`/fgui check`, `/fgui report`, `/fgui undo`). `/fgui safe` puts the core and the 17.0 frames into safe mode together (`/fgui resume` takes 17.0 out alone).
+- A word the core does not have goes to 17.0 only when 17.0 has it; otherwise the core's "did you mean" answers.
+- `/fgui classic` opens the 16.x settings window, and `/fgui classic <command>` runs the 16.x command of that name. `/fgui17 <command>` always runs the 17.0 one.
+- `/fgui help` is one list: 17.0's commands first, then the core's, with those 17.0 now answers shown as `/fgui classic <command>`.
+- The minimap button, the info bar and the Options and Move key bindings open 17.0's studio and placement (in the core's safe mode, the 16.x window).
+
 | Command | Description | Older command |
 |---|---|---|
 | `/fgui alerts` | Alerts | — |
