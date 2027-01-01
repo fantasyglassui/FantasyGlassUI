@@ -218,7 +218,10 @@ ns.TO17 = { [""] = true, setup = true, hud = true, studio = "bare", layout = tru
             rules = function(rest) return rest == "" or rest == "pause" or rest == "resume" end,
             -- (one Move for everything) /fgui move, move more and move all: 17.0's Move, which opens the 16.x panel
             -- movers with it; /fgui move panels: only the 16.x panel movers
-            move = function(rest) return rest ~= "panels" end }
+            move = function(rest) return rest ~= "panels" end,
+            -- (the "What changed" tour) /fgui tour: 17.0's tour of what changed; /fgui tour windows stays the 16.x
+            -- walk through its windows, /fgui classic tour the 16.x tour
+            tour = "bare" }
 local function Split(msg)
     local word, rest = msg:match("^%s*(%S*)%s*(.-)%s*$")
     return (word or ""):lower(), rest or ""
@@ -246,7 +249,7 @@ for w in ("access actions activity alerts allocation alternatives analytics atla
     .. "profiles16 projects pulse questmap quests quiet quotes reading recap recipes recover recovery rehearse remember "
     .. "reorder report resources restore restoreview resume retest review roles roster rules runs runtime safe scenes search "
     .. "sections set settings setup share shareview showcase signals signatures slot stability stacks stars status stock "
-    .. "studio styles supplies swatches textsize thresholds timeline tools track transfer transitions trends triage trial "
+    .. "studio styles supplies swatches textsize thresholds timeline tools tour track transfer transitions trends triage trial "
     .. "undo units vault versions vitality warnings watch where windows wizard workbench"):gmatch("%S+") do ns.WORDS17[w] = true end
 function ns.Knows17(msg)
     if type(msg) ~= "string" or not ns.Remastered17() then return false end
@@ -288,6 +291,7 @@ end
 ns.HELP17 = {
     { "/fgui", "the 17.0 studio: your frames, design and layout" },
     { "/fgui setup", "the 17.0 guided setup" },
+    { "/fgui tour", "what changed in 17.0: a short tour" },   -- (the "What changed" tour)
     { "/fgui move", "move everything: each 17.0 frame on its own and the 16.x panels (Review and Apply keeps the frames)" },   -- (one Move for everything)
     { "/fgui studio", "the 17.0 studio settings" },
     { "/fgui hud on", "the 17.0 frames on (off: the game's own, or the 16.x frames after a /reload)" },

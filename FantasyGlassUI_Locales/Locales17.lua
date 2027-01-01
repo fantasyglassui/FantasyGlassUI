@@ -613,5 +613,21 @@ do
                 if t[key] == nil then t[key] = words[i] end
             end
         end
+-- (17.0 in Fantasy Glass UI: the "What changed" tour) The /fgui help line for /fgui tour.
+do
+    local key = "what changed in 17.0: a short tour"
+    local T = {
+        deDE = "was sich in 17.0 geändert hat: eine kurze Tour",
+        frFR = "ce qui a changé dans la 17.0 : une courte visite",
+        esES = "qué ha cambiado en la 17.0: un recorrido corto",
+        ruRU = "что изменилось в 17.0: короткий обзор",
+        ptBR = "o que mudou na 17.0: um tour rápido",
+        itIT = "cosa è cambiato nella 17.0: un breve giro",
+        koKR = "17.0에서 달라진 점: 짧은 둘러보기",
+        zhCN = "17.0 有哪些变化：简短导览",
+    }
+    for code, word in pairs(T) do
+        local t = ns.locales[code]
+        if type(t) == "table" and t[key] == nil then t[key] = word end
     end
 end
