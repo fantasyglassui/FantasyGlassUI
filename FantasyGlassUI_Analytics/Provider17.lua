@@ -67,7 +67,7 @@ function A.rate(t)
     local days = ns and ask(ns.LedgerDays, false)
     if type(days) == "table" then
         local _, earned, spent = ask(ns.LedgerTotals, days, ask(ns.Today), 7)
-        if finite(earned) and finite(spent) then parts[#parts + 1] = "Gold ledger, 7 days   +" .. floor(earned) .. "  −" .. floor(spent) end
+        if finite(earned) and finite(spent) then parts[#parts + 1] = "Gold ledger, 7 days   +" .. floor(earned) .. "  -" .. floor(spent) end
     end
     return table.concat(parts, "   /   ")
 end
