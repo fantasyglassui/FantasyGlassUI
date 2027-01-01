@@ -79,6 +79,7 @@ ns.FOLDERS = {
         "PlannerGroupSize155.lua",
         "Planner155Route.lua", "Planner155Goals.lua",                                                -- (15.5: levelling and the route)
         "Planner16.lua",                                                                            -- (16.0, batch E)
+        "Provider17.lua",                                                                           -- (17.0: 17.0's Planner provider)
     },
         broken = "The planner could not start: /fgui check lists why.",
         disabled = "The planner folder is switched off: tick \"Fantasy Glass UI - planner\" in the AddOns list, then try again.",
@@ -89,6 +90,7 @@ ns.FOLDERS = {
         "GoldTrade15.lua",                                     -- (15.0)
         "GoldDesk155.lua",                                     -- (15.5)
         "Gold16.lua",                                          -- (16.0, batch E)
+        "Provider17.lua",                                      -- (17.0: 17.0's Gold provider)
     },
         broken = "Ways to make gold could not start: /fgui check lists why.",
         disabled = "The gold folder is switched off: tick \"Fantasy Glass UI - gold\" in the AddOns list, then try again.",

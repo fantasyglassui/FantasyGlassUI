@@ -5,6 +5,7 @@
 ## X-Curse-Project-ID: 1882417
 ## X-FGUI-Build: Refinement DEV05
 ## RequiredDeps: FantasyGlassUI
+## OptionalDeps: FantasyGlassUI_Remastered
 ## Category: User Interface
 
 RoadmapMarket.lua
@@ -21,5 +22,6 @@ NexusCombat16.lua
 NexusRecipes16.lua
 NexusLayout16.lua
 NexusWorkbench16.lua
+Provider17.lua
 Crafting16.lua
 Gathering16.lua
