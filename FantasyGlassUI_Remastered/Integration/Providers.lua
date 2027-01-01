@@ -51,6 +51,7 @@ function P.language()
     local l=P.require("Locales")
     if C.locked(boundary) then P.pendingLanguage=true return end
     if l and type(l[locale])=="table" then F.text=l[locale] F.health.english=nil else F.health.english=true end
+    if F.nameBindings then F.try("Locales","activate",F.nameBindings) end   -- (17.0 in Fantasy Glass UI: the key names in the player's language)
 end
 function P.open(page,draft,query)
     local boundary=C.boundary
