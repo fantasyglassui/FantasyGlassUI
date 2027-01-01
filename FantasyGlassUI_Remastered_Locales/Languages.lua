@@ -2143,6 +2143,12 @@ local fguiTerms={
     {"Focus visible text input","Sichtbares Textfeld fokussieren","Aller au champ de texte visible","Ir al campo de texto visible","Vai al campo di testo visibile","Ir para o campo de texto visível","Перейти к видимому полю ввода","보이는 입력란으로 이동","聚焦可见的输入框"},
     {"Accessibility setup","Barrierefreiheit einrichten","Configuration de l’accessibilité","Configuración de accesibilidad","Configurazione dell’accessibilità","Configuração de acessibilidade","Настройка доступности","접근성 설정","无障碍设置"},
 }
+-- (17.0 in Fantasy Glass UI: range fade) its two settings (Configuration/Settings.lua rangeFade, rangeAlpha)
+local rangeTerms={
+    {"Range fade","Reichweiten-Ausblenden","Fondu hors de portée","Atenuar fuera de alcance","Dissolvenza fuori portata","Esmaecer fora de alcance","Затухание вне досягаемости","사거리 밖 흐리게","超出范围淡化"},
+    {"Faded opacity %","Deckkraft ausgeblendet %","Opacité estompée %","Opacidad atenuada %","Opacità attenuata %","Opacidade esmaecida %","Прозрачность при затухании %","흐릴 때 불투명도 %","淡化不透明度 %"},
+}
+-- (end range fade)
 local locales={}
 for code,list in pairs(words) do
     local t={}
@@ -2185,6 +2191,7 @@ for code,list in pairs(words) do
     for _,row in ipairs(beta7Terms) do t[row[1]]=row[beta4Column[code]] end
     for _,row in ipairs(legacyStepTerms) do t[row[1]]=row[beta4Column[code]] end
     for _,row in ipairs(fguiTerms) do t[row[1]]=row[beta4Column[code]] end
+    for _,row in ipairs(rangeTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: range fade)
     locales[code]=t
 end
 -- (17.0) Retail World of Warcraft: a pack made for WoW: Forever alone (Integration/Providers.lua).

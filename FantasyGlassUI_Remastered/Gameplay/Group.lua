@@ -329,3 +329,103 @@ R.register("GroupStatus",{world=true,
         end
     end,
     stop=function() if G.clock then G.clock:SetScript("OnUpdate",nil) end end})
+-- (17.0 in Fantasy Glass UI: range fade) Members you can't reach fade to rangeAlpha %, so a healer sees at a glance
+-- who is too far away. Only a checked "not in range" fades; a secret answer is never compared: it goes to the
+-- game's own SetAlphaFromBoolean where the client has it, or the card stays at full opacity. The player's own row,
+-- dead and offline rows never fade. Only 17.0's own plain cards change: a protected (secure) frame is never touched,
+-- so this works in a fight. Information only.
+function G.fadeAlpha(v)
+    local a=v and v.rangeAlpha
+    if C.hidden(a) or not F.finite(a) or a<10 or a>90 then return .45 end
+    return a/100
+end
+local function setAlpha(f,a)
+    if f.rangeAlpha~=a then f:SetAlpha(a) f.rangeAlpha=a end
+end
+local function secure(f)
+    local fn=f.IsProtected
+    return C.hidden(fn) or type(fn)=="function" and C.get(fn,f)~=false
+end
+function G.fade(f,unit,v)
+    if not f or secure(f) then return end
+    v=v or F.current
+    local mode=v and v.rangeFade
+    local wanted=mode=="All" or mode=="Party and raid" and f.groupKind~=nil
+    if not wanted or type(unit)~="string" or unit=="player" or f.groupState
+        or C.get(UnitIsUnit,unit,"player")==true or C.get(UnitIsConnected,unit)==false
+        or C.get(UnitIsDeadOrGhost,unit)==true or type(UnitInRange)~="function" then
+        return setAlpha(f,1)
+    end
+    local faded=G.fadeAlpha(v)
+    local ok,inside,checked=pcall(UnitInRange,unit)
+    if not ok then return setAlpha(f,1) end
+    if C.hidden(inside) or C.hidden(checked) then
+        f.rangeAlpha=nil
+        local fn=f.SetAlphaFromBoolean
+        if C.hidden(fn) or type(fn)~="function" or not pcall(fn,f,inside,1,faded) then setAlpha(f,1) end
+        return
+    end
+    setAlpha(f,(checked==true and inside==false) and faded or 1)
+end
+-- Every card once; reset puts them all back to full opacity.
+function G.fadeAll(reset)
+    local v=F.current
+    local off={rangeFade="Off"}
+    local use=reset and off or v
+    local units=F.units
+    if units then
+        for u,card in pairs(units.party or {}) do
+            if card.rangeAlpha~=1 or card.eligible then G.fade(card,u,(card.eligible and card:IsShown()) and use or off) end
+        end
+        local t=units.cards and units.cards.target
+        if t then G.fade(t,"target",use) end
+    end
+    local raid=F.raid
+    if raid and raid.cells then
+        for i,card in ipairs(raid.cells) do
+            if i<=(raid.count or 0) and card:IsShown() then G.fade(card,card.raidToken,use)
+            elseif card.rangeAlpha~=1 then G.fade(card,card.raidToken,off) end
+        end
+    end
+end
+local function fadeUnit(_,u)
+    if C.hidden(u) or type(u)~="string" then return end
+    local units,raid=F.units,F.raid
+    local i=raid and raid.tokens and raid.tokens[u]
+    if i and i<=(raid.count or 0) then G.fade(raid.cells[i],u) end
+    local card=units and units.party and units.party[u]
+    if card and card.eligible then G.fade(card,u) end
+    if u=="target" and units and units.cards and units.cards.target then G.fade(units.cards.target,u) end
+end
+R.register("GroupRange",{world=true,
+    wanted=function()
+        local v=F.current
+        return (v.rangeFade=="Party and raid" or v.rangeFade=="All") and (v.hud or v.raid) and true or false
+    end,
+    start=function(o)
+        G.rangeClock=G.rangeClock or CreateFrame("Frame")
+        local clock=G.rangeClock
+        local function tick()
+            local elapsed=0
+            clock:SetScript("OnUpdate",function(_,dt)
+                elapsed=elapsed+dt
+                if elapsed<.3 then return end
+                elapsed=0
+                if not F.try("GroupRange","sample",G.fadeAll) then clock:SetScript("OnUpdate",nil) R.stop(o,"Failed") end
+            end)
+        end
+        -- A throttled sweep only while a group exists; the game's own range event covers the moments between.
+        local function roster()
+            local grouped=C.get(IsInGroup)==true or C.get(IsInRaid)==true
+            if grouped then tick() G.fadeAll() else clock:SetScript("OnUpdate",nil) G.fadeAll(true) end
+        end
+        for _,event in ipairs({"GROUP_ROSTER_UPDATE","PLAYER_ENTERING_WORLD","@settings"}) do R.on(o,event,roster) end
+        R.on(o,"UNIT_IN_RANGE_UPDATE",fadeUnit)
+        R.on(o,"PLAYER_TARGET_CHANGED",function() fadeUnit(nil,"target") end)
+        roster()
+    end,
+    stop=function()
+        if G.rangeClock then G.rangeClock:SetScript("OnUpdate",nil) end
+        G.fadeAll(true)
+    end})
+-- (end range fade)

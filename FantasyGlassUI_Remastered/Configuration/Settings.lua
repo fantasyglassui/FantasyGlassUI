@@ -220,6 +220,12 @@ field("bossFrames","Boss frames",true,toggle,"Layout")
 field("arenaFrames","Arena frames",true,toggle,"Layout")
 field("opponentCasts","Boss and arena casts",true,toggle,"Layout")   -- (17.0 in Fantasy Glass UI: their cast lines)
 S.fields.bossFrames.optional,S.fields.arenaFrames.optional,S.fields.opponentCasts.optional=true,true,true
+-- (17.0 in Fantasy Glass UI: range fade) Party and raid members out of reach fade to rangeAlpha % (Gameplay/Group.lua
+-- G.fade). A new extra, so Off. Optional: saved data from before lacks them.
+field("rangeFade","Range fade","Off",{"Off","Party and raid","All"},"Layout")
+field("rangeAlpha","Faded opacity %",45,{30,40,45,50,60,70,80},"Layout")
+S.fields.rangeFade.optional,S.fields.rangeAlpha.optional=true,true
+-- (end range fade)
 function S.spellList(value)
     if type(value)~="string" or #value>87 then return end
     local ids,seen={},{}

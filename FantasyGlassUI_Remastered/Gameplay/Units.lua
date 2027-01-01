@@ -250,6 +250,9 @@ function Units.draw(f,model,unit)
         f.effect:SetText(not model.state and F.T(model.effect or f.matched or "") or "")
     end
     F.vitality.picture(f,model,unit)
+    -- (17.0 in Fantasy Glass UI: range fade) a new reading (a death, a reconnect, a new member) updates the fade at once
+    local fade=F.current.rangeFade
+    if unit and F.group.fade and (fade=="Party and raid" or fade=="All" or f.rangeAlpha and f.rangeAlpha~=1) then F.group.fade(f,unit) end
     f:Show()
 end
 

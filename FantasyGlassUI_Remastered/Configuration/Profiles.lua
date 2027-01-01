@@ -16,7 +16,7 @@ local groups={
     "design finish quality portraits portraitStyle portraitShape portraitSize portraitTrim portraitTone portraitCrop targetCrop portraitSpace partyFaces material growth barHeight healthSurface healthEdge castSurface castWeight castEdge pointShape roleArt controlSkin selectionMark controlSize panelShade headerArt wellStyle lineArt",
     "layout anchor offsetX offsetY leadX leadY targetX targetY pairMode pairGap frameWidth frameHeight snap edge reserveTop reserveBottom flexDock fieldDock raidDock raidColumns barColumns barAlign barDock barSize barGap plateDock",
     "motion contrast plain font typeface focusRing hoverTips",
-    "forecast shields forecastText displayHP low healthTicks healthCue raidEdge raidCues raidOrder groupSignal groupDetail groupSize partyOrder partyPets cooldownStyle cooldownRail cooldownCue cooldownMin cooldowns castFlow castTime castTicks castCue castState castLatency pointText pointReverse pointCue pointGap auraTrim targetMine gearWear inventorySort"
+    "forecast shields forecastText displayHP low healthTicks healthCue raidEdge raidCues raidOrder groupSignal groupDetail groupSize partyOrder partyPets cooldownStyle cooldownRail cooldownCue cooldownMin cooldowns castFlow castTime castTicks castCue castState castLatency pointText pointReverse pointCue pointGap auraTrim targetMine gearWear inventorySort rangeFade rangeAlpha"   -- (17.0 in Fantasy Glass UI: range fade: the last two)
 }
 local allowed,pair={},{}
 for i,ids in ipairs(groups) do

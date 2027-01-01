@@ -7,8 +7,8 @@ local tabs={"Frames","Portrait","Party","Raid","Linked","Opponents"}
 local controls={
     Frames={"hud","portraitStyle","portraits","finish","displayHP","growth","barHeight","frameWidth","frameHeight","pairGap"},
     Portrait={"portraits","portraitStyle","portraitShape","portraitSize","portraitCrop","targetCrop","portraitSpace","partyFaces","finish","design"},
-    Party={"party","partySelf","partyPets","partyFaces","partyOrder","groupSize","groupDetail","roles","low","debuff"},
-    Raid={"raid","raidColumns","raidOrder","raidCues","groupSize","groupDetail","roles","debuff","forecast","shields"},
+    Party={"party","partySelf","partyPets","rangeFade","partyOrder","groupSize","groupDetail","roles","low","debuff"},
+    Raid={"raid","raidColumns","raidOrder","raidCues","groupSize","groupDetail","roles","debuff","forecast","rangeFade"},
     Linked={"links","linkedCasts","cast","playerCast","auraView","resources","buttons","actionSource","cooldowns","actionDetails"},
     -- (17.0 in Fantasy Glass UI: boss and arena frames) their switches, their casts, and what their rows show
     Opponents={"bossFrames","arenaFrames","opponentCasts","castFlow","castTime","castSurface","castWeight","displayHP","finish","design"}}
@@ -36,6 +36,9 @@ local function card(i,x,y,w,h,v,kind,m,flip)
     F.units.draw(c,m)
     if c.detail and c.detail:IsShown() then c.detail:SetText(m.status or "") end
     if c.petRow and c.petRow:IsShown() then c.petRow:SetText(m.pet or "") end
+    -- (17.0 in Fantasy Glass UI: range fade) the sample member who is too far away, faded as rangeFade would
+    c.rangeAlpha=nil
+    c:SetAlpha(m.far and group and v.rangeFade~="Off" and not m.state and F.group.fadeAlpha(v) or 1)
     return c
 end
 local function pair(v)
@@ -85,6 +88,7 @@ local function party(v)
         local m={name=people[n],class=classes[n],role=role[n],hp=({.41,.89,.95,.73,.78})[n],power=.35+n*.1}
         if n==1 then m.status="Focus  /  Ready" elseif n==3 then m.status="Aggro" else m.status="Ready" end
         if n==2 then m.pet="Pet   63%   Lynx" end
+        if n==4 and v.rangeFade~="Off" then m.far,m.status=true,"Far" end   -- (17.0 in Fantasy Glass UI: range fade)
         if n==(B.index==2 and 1 or 2) and v.debuff~="Off" then m.effect=v.debuff end
         if B.index==3 and n==1 then m.name,m.hp,m.class,m.status="Ari",.95,"MONK","Waiting" end
         if B.index==4 then m.hp,m.power,m.status,m.effect,m.pet=nil,nil,nil,nil,nil end
@@ -123,7 +127,7 @@ local function raid(v)
         local m={name=people[n1].." "..j,hp=(j*17%70+30)/100,power=.55,role=roles[j]}
         if j==1 then m.hp=.41 m.status="Target" end
         if j%6==2 and v.debuff~="Off" then m.effect=v.debuff end
-        if j==7 then m.status="Far" end
+        if j==7 then m.status,m.far="Far",true end   -- (17.0 in Fantasy Glass UI: range fade: faded when rangeFade is on)
         if B.index==4 and j==1 then m.name="Ari" m.hp=.87 m.status="New" end
         if j==11 then m.state="Offline" end
         local x,y=(i-first)%cols*(r.width+6),math.floor((i-first)/cols)*(r.height+6)
