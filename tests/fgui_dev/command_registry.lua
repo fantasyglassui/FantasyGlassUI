@@ -120,4 +120,20 @@ test('without the optional Workbench the market and ledger routes are not offere
  ns.roadmap,ns.fantasy15=workbench.roadmap,workbench.fantasy15
  eq('market trend 42 7','fg14:trend 42 7')
 end)
+-- (17.0 in Fantasy Glass UI) With the 17.0 build loaded: the words 17.0 answers go to it, the 16.x pack words and
+-- hidden commands stay ahead of it, only 17.0's own words fall through, and /fgui classic runs the 16.x command.
+test('17.0 gets its own words; the core keeps its packs, hidden commands and the rest',function()
+ ns.MEDIA=ns.MEDIA or ''
+ assert(loadfile('FantasyGlassUI/Remaster17.lua'))('FantasyGlassUI',ns)
+ local oldClosest=ns.ClosestCommand; ns.ClosestCommand=function() return nil end
+ _G.FantasyGlassUI17={dispatch=function(m) sent[#sent+1]='17:'..m end,settings={fields={hud={default=true},offsetX={default=0}}},health={ready={}}}
+ eq('','17:'); eq('status','17:status'); eq('tools','17:tools'); eq('layout','17:layout'); eq('profiles','17:profiles')
+ eq('units','17:units'); eq('formation raid','17:formation raid'); eq('set offsetX 40','17:set offsetX 40')
+ eq('plan','plan'); eq('guide','guide:'); eq('gold','gold'); eq('perf','perf:'); eq('classic tools','config:tools'); eq('classic','config:')
+ eq('tools advisor 30 balanced','fg15:advisor 30 balanced')
+ local before=#sent; run('notacommandatall'); assert(#sent==before or not tostring(sent[#sent]):find('^17:'))
+ before=#sent; run('help'); assert(#sent==before and rows and rows[1].left:find('17.0',1,true))
+ _G.FantasyGlassUI17=nil; ns.ClosestCommand=oldClosest
+ eq('tools','config:tools'); eq('','config:')
+end)
 print(n..' command registry tests passed')

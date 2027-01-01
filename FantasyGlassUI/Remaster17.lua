@@ -403,68 +403,213 @@ function ns.Remastered17()
     local F = rawget(_G, "FantasyGlassUI17")
     return (type(F) == "table" and type(F.dispatch) == "function") and F or nil
 end
--- The bare /fgui and /fgui setup open the 17.0 studio and setup; /fgui classic opens the 16.x settings window.
+-- (17.0 in Fantasy Glass UI: commands) The /fgui commands 17.0 answers where the core has the same word: 17.0's
+-- does that job now. true: the word with anything after it; "bare": the word alone, so the core's longer forms
+-- (/fgui alerts list, /fgui market trend 123, /fgui studio designer) keep working; a function: which rest goes to 17.0.
+-- The core keeps the words whose 16.x command does a job 17.0 does not take (guide, bars, gallery, gold, plan...)
+-- and the ones for the whole add-on (check, report, safe, undo). /fgui classic <command> runs the 16.x command;
+-- /fgui17 <command> the 17.0 one.
+ns.TO17 = { [""] = true, setup = true, hud = true, studio = "bare", layout = true, profiles = true, status = true,
+            alerts = "bare", tools = "bare",
+            windows = function(rest) return rest ~= "reset" end,
+            -- /fgui set <17.0 setting> <value> is 17.0's; /fgui set <gear set> stays the core's equipment sets
+            set = function(_, raw)
+                local F, key = ns.Remastered17(), raw:match("^(%w+)%s+%S")
+                return key ~= nil and F ~= nil and type(F.settings) == "table" and type(F.settings.fields) == "table"
+                    and F.settings.fields[key] ~= nil
+            end,
+            rules = function(rest) return rest == "" or rest == "pause" or rest == "resume" end,
+            move = function(rest) return rest ~= "more" and rest ~= "all" and rest ~= "panels" end }
+local function Split(msg)
+    local word, rest = msg:match("^%s*(%S*)%s*(.-)%s*$")
+    return (word or ""):lower(), rest or ""
+end
+-- Whether 17.0 answers `msg` (what follows /fgui). Pure: the same with or without the 17.0 build.
+function ns.Goes17(msg)
+    if type(msg) ~= "string" then return false end
+    local word, rest = Split(msg)
+    local rule = ns.TO17[word]
+    if rule == true then return true end
+    if rule == "bare" then return rest == "" end
+    if type(rule) == "function" then return rule(rest:lower(), rest) == true end
+    return false
+end
+-- Every word the 17.0 build answers (its F.command, FantasyGlassUI_Remastered/Bootstrap/Launch.lua): a word the core
+-- does not have goes to 17.0 only when it is one of these, so the core's pack words and "did you mean" still work.
+ns.WORDS17 = {}
+for w in ("access actions activity alerts allocation alternatives analytics atlas auras aurawatch backup bags bands bank "
+    .. "bars basket batches bearing benchmarks bezels bindings board book budget budgetbook bundles calibrate cancel castart "
+    .. "casts castwatch check checks client collection comfort compare compass compatibility components cooldowns copy copyfrom "
+    .. "course design diagnose duty equipment equipped errands exchange experience field fit floors forget formation funding "
+    .. "gallery gear goals gold groups guide handoff help holdings hud import ink inspector install itinerary journal kits "
+    .. "layers layout layouts ledger legacy legacyreview legs library market migrate move notices objectives offers overview "
+    .. "packs pairreview pantry perf performance pin places plan position preflight preset pressure profiler profiles "
+    .. "profiles16 projects pulse questmap quests quiet quotes reading recap recipes recover recovery rehearse remember "
+    .. "reorder report resources restore restoreview resume retest review roster rules runs runtime safe scenes search "
+    .. "sections set settings setup share shareview showcase signals signatures slot stability stacks stars status stock "
+    .. "studio styles supplies swatches textsize thresholds timeline tools track transfer transitions trends triage trial "
+    .. "undo units vault versions vitality warnings watch where windows wizard workbench"):gmatch("%S+") do ns.WORDS17[w] = true end
+function ns.Knows17(msg)
+    if type(msg) ~= "string" or not ns.Remastered17() then return false end
+    return ns.WORDS17[(Split(msg))] == true
+end
+-- The bare /fgui, /fgui setup and the words above go to 17.0; /fgui move more moves the 16.x panels (minimap,
+-- bags, quest list, bars) as /fgui move always did. Returns true when 17.0 took it, or the 16.x command to run
+-- when it was /fgui classic <command>.
 function ns.To17(msg)
     local F = ns.Remastered17()
     if not F or type(msg) ~= "string" or (ns.IsSecret and ns:IsSecret(msg)) then return false end
-    local word = msg:match("^%s*(%S*)") or ""
-    word = word:lower()
-    if word == "" or word == "setup" or word == "studio" or word == "hud" then
-        F.dispatch(msg)
-        return true
+    local word, rest = Split(msg)
+    if word == "classic" and rest ~= "" then return rest end
+    if word == "move" and not ns.Goes17(msg) then ns:ToggleMove() return true end
+    if not ns.Goes17(msg) then return false end
+    F.dispatch(word == "move" and "move" or msg)
+    return true
+end
+
+-- (17.0 in Fantasy Glass UI: the doors) The minimap button, the info bar and the key bindings open 17.0's studio
+-- (and its placement) as /fgui does. In the core's safe mode they open the 16.x window, where the fix is made.
+function ns.Open17(word)
+    local F = ns.Remastered17()
+    if not F or ns.safeMode then return false end
+    F.dispatch(word or "")
+    return true
+end
+-- /fgui safe: 17.0's frames go into its safe mode with the rest of the add-on, and come back with it.
+function ns.Safe17(on)
+    local F = ns.Remastered17()
+    if not F then return false end
+    F.dispatch(on and "safe" or "resume")
+    return true
+end
+
+-- (17.0 in Fantasy Glass UI: one help) What 17.0 adds to /fgui help, first in the list. The core's lines for a
+-- command 17.0 now answers are shown as /fgui classic <command>, which still runs the 16.x one.
+ns.HELP17 = {
+    { "/fgui", "the 17.0 studio: your frames, design and layout" },
+    { "/fgui setup", "the 17.0 guided setup" },
+    { "/fgui move", "place the 17.0 frames (drag, then Review and Apply to keep it)" },
+    { "/fgui studio", "the 17.0 studio settings" },
+    { "/fgui hud on", "the 17.0 frames on (off: the game's own, or the 16.x frames after a /reload)" },
+    { "/fgui search <words>", "find a 17.0 setting" },
+    { "/fgui layout", "17.0 placement: where the frames sit and how they fit" },
+    { "/fgui units", "17.0 frame presets" },
+    { "/fgui formation", "raid formation" },
+    { "/fgui status", "how 17.0 is doing" },
+    { "/fgui profiles", "17.0 profiles: copy from a character, history" },
+    { "/fgui resume", "17.0 out of its safe mode" },
+    { "/fgui classic", "the 16.x settings window" },
+    { "/fgui classic <command>", "the 16.x command of that name" },
+    { "/fgui17 <command>", "a 17.0 command, whatever the core has" },
+}
+function ns.Help17(lines)
+    if not ns.Remastered17() then return lines end
+    local out, have = { { "Fantasy Glass UI 17.0" } }, {}
+    for _, l in ipairs(ns.HELP17) do out[#out + 1] = { l[1], l[2] }; have[l[1]] = true end
+    for _, l in ipairs(lines or {}) do
+        local rest = l[2] and type(l[1]) == "string" and l[1]:match("^/fgui%s*(.-)$")
+        local cmd = rest and rest:gsub("%s*[%[<].*$", "")
+        if cmd and ns.Goes17(cmd) then
+            local classic = "/fgui classic" .. (rest ~= "" and " " .. rest or "")
+            if not have[classic] then out[#out + 1] = { classic, l[2] } end      -- (17.0's own line says it already)
+        elseif not have[l[1]] then out[#out + 1] = l end
     end
-    -- /fgui move places 17.0's frames (its Layout page, dragging on); /fgui move more moves the rest (minimap,
-    -- bags, quest list, bars: the 16.x panels) as /fgui move always did
-    if word == "move" then
-        local rest = (msg:match("^%s*%S+%s*(.-)%s*$") or ""):lower()
-        if rest == "more" or rest == "all" or rest == "panels" then ns:ToggleMove() else F.dispatch("move") end
-        return true
-    end
-    return false
+    return out
 end
 
 -- The 16.x features whose place 17.0's frames take, and the 17.0 setting that must be on for that: while the
 -- 17.0 build is loaded and that setting is on, the 16.x feature stands aside (ConflictFor) and the game's own
--- frames for it are put away here, as 16.x put them away for its own.
-ns.REPLACED17 = { unitFrames = "hud", ufParty = "party", raidFrames = "raid", playerCast = "playerCast" }
-local function F17On(field)
+-- frames for it are put away here, as 16.x put them away for its own. A string is a setting that is on or off;
+-- a table names the setting and the values that take the job ({ "auraView", Player = true, Both = true }).
+--   auraBuffs: 17.0's aura strip shows your buffs (auraView Player or Both), so 16.x's buff row stands aside
+--     (its debuff row stays: 17.0 shows no debuffs of yours)
+--   classBar: 17.0's class resource strip (resources) takes the place of 16.x's class bar (which, with no 16.x
+--     player frame to sit under, would float at the middle of the screen)
+--   ufFocus, ufPet: 17.0 shows the focus and the pet as linked rows only when Linked units includes them; the
+--     game's focus and pet frames are put away only then
+--   ufBoss, ufArena: 17.0 draws boss and arena frames only with Linked units set to Opponents; the game's stay
+--     otherwise
+ns.REPLACED17 = { unitFrames = "hud", ufParty = "party", raidFrames = "raid", playerCast = "playerCast",
+                  auraBuffs = { "auraView", Player = true, Both = true }, classBar = "resources",
+                  ufFocus = { "links", All = true, Focus = true }, ufPet = { "links", All = true, Pet = true },
+                  ufBoss = { "links", Opponents = true }, ufArena = { "links", Opponents = true } }
+
+-- (17.0 in Fantasy Glass UI: before 17.0 reads its settings) 16.x starts its features at login before 17.0 has read
+-- the character's settings, so until then the character's saved row is read directly (as 17.0 will read it): a
+-- player who turned the HUD off keeps 16.x's frames from the first login on. Returns the saved value (nil when
+-- none) and whether that character is in 17.0's safe mode.
+local function Saved17(F, field)
+    local D, C = type(F.store) == "table" and F.store, type(F.client) == "table" and F.client
+    if not D or not C or type(D.schema) ~= "number" or type(C.character) ~= "function" then return nil, false end
+    local ok, who = pcall(C.character)
+    if not ok or type(who) ~= "string" then return nil, false end
+    for v = D.schema, 1, -1 do
+        local db = rawget(_G, "FantasyGlassUIRemastered" .. (v == 1 and "" or v) .. "DB")
+        local row = type(db) == "table" and type(db.characters) == "table" and db.characters[who]
+        if type(row) == "table" then
+            local value
+            if type(row.prefs) == "table" then value = row.prefs[field] end   -- (false is a value: the HUD turned off)
+            return value, row.safe == true
+        end
+    end
+    return nil, false
+end
+-- The value 17.0's frames draw with, or nil when they draw nothing (the build is not loaded, or is in its safe
+-- mode: then its frames are put away and 16.x's stand in).
+function ns.Setting17(field)
     local F = ns.Remastered17()
-    if not F then return false end
-    local cur = type(F.current) == "table" and F.current or nil
-    if cur and cur[field] ~= nil then return cur[field] == true end
+    if not F then return nil end
     local d = F.settings and F.settings.fields and F.settings.fields[field]
-    return d ~= nil and d.default == true
+    local ready = type(F.health) == "table" and type(F.health.ready) == "table" and F.health.ready.inspected
+    if ready and type(F.current) == "table" then
+        if F.safe then return nil end
+        if F.current[field] ~= nil then return F.current[field] end
+        return d and d.default
+    end
+    local saved, safe = Saved17(F, field)
+    if safe then return nil end
+    if saved ~= nil then return saved end
+    return d and d.default
+end
+local function Takes17(want)
+    local field = type(want) == "table" and want[1] or want
+    local v = ns.Setting17(field)
+    if type(want) == "table" then return v ~= nil and want[v] == true end
+    return v == true
 end
 function ns.Replaced17(key)
-    local field = ns.REPLACED17[key]
-    if not field then return false end
-    if key ~= "unitFrames" and not F17On("hud") then return false end
-    return F17On(field)
+    local want = ns.REPLACED17[key]
+    if not want then return false end
+    if key ~= "unitFrames" and not Takes17("hud") then return false end
+    return Takes17(want)
 end
 
 local parked, hidden = {}, nil
-local function Park(frame, on, keepEvents)
+-- (17.0 in Fantasy Glass UI: the game's frames come back working) A frame put away here keeps its events: it is
+-- only under a hidden parent, so when the HUD goes off it comes back and updates as before (a frame whose events
+-- were taken away would come back frozen).
+local function Park(frame, on)
     if type(frame) ~= "table" or not frame.SetParent then return end
     if on and not parked[frame] then
         hidden = hidden or ns.hidden or CreateFrame("Frame")
         if not ns.hidden then hidden:Hide() end
-        parked[frame] = { parent = frame:GetParent(), events = keepEvents }
-        if not keepEvents and frame.UnregisterAllEvents then frame:UnregisterAllEvents() end
+        parked[frame] = { parent = frame:GetParent() }
         frame:SetParent(hidden)
     elseif not on and parked[frame] then
         frame:SetParent(parked[frame].parent or UIParent)
         parked[frame] = nil
     end
 end
+ns.Parked17 = function(frame) return parked[frame] ~= nil end
 -- Puts the game's frames away while 17.0's stand in for them, and back when they don't (out of a fight).
 function ns:Park17()
     if not ns.Remastered17() then return false end
     if InCombatLockdown and InCombatLockdown() then return false end
     local units = ns.Replaced17("unitFrames")
-    Park(_G.PlayerFrame, units, true)                -- (keeps its events: vehicle and class bits stay alive)
+    Park(_G.PlayerFrame, units)
     Park(_G.TargetFrame, units)
-    Park(_G.FocusFrame, units)
-    Park(_G.PetFrame, units)
+    Park(_G.FocusFrame, units and ns.Replaced17("ufFocus"))   -- (17.0 in Fantasy Glass UI: only while 17.0 shows them)
+    Park(_G.PetFrame, units and ns.Replaced17("ufPet"))
     local party = ns.Replaced17("ufParty")
     local pf = _G.PartyFrame
     if type(pf) == "table" then
@@ -472,14 +617,22 @@ function ns:Park17()
         Park(pf, party)
     end
     Park(_G.CompactRaidFrameContainer, ns.Replaced17("raidFrames"))
-    Park(_G.PlayerCastingBarFrame, ns.Replaced17("playerCast"), true)
+    Park(_G.PlayerCastingBarFrame, ns.Replaced17("playerCast"))
+    -- (17.0 in Fantasy Glass UI: opponents) 17.0's opponent rows stand in for the game's boss and arena frames
+    local bosses = ns.Replaced17("ufBoss")
+    for i = 1, 8 do Park(_G["Boss" .. i .. "TargetFrame"], bosses) end
+    Park(_G.BossTargetFrameContainer, bosses)
+    Park(_G.ArenaEnemyFramesContainer, ns.Replaced17("ufArena"))
     return true
 end
 if CreateFrame then
     local watch = CreateFrame("Frame")
     watch:RegisterEvent("PLAYER_ENTERING_WORLD")
     watch:RegisterEvent("PLAYER_REGEN_ENABLED")
-    watch:SetScript("OnEvent", function() pcall(ns.Park17, ns) end)
+    watch:SetScript("OnEvent", function(self, event)
+        if event == "PLAYER_ENTERING_WORLD" and not self.since then self.since = GetTime and GetTime() end
+        pcall(ns.Park17, ns)
+    end)
     -- a change in the 17.0 studio (the HUD on or off) is seen within two seconds, out of a fight
     local last
     watch:SetScript("OnUpdate", function(self, dt)
@@ -487,7 +640,24 @@ if CreateFrame then
         if self.t < 2 then return end
         self.t = 0
         if not ns.Remastered17() then return end
-        local now = tostring(ns.Replaced17("unitFrames")) .. tostring(ns.Replaced17("ufParty")) .. tostring(ns.Replaced17("raidFrames")) .. tostring(ns.Replaced17("playerCast"))
+        local now = ""
+        for _, key in ipairs({ "unitFrames", "ufParty", "raidFrames", "playerCast", "ufFocus", "ufPet", "ufBoss", "ufArena" }) do now = now .. tostring(ns.Replaced17(key)) end
         if now ~= last then last = now; pcall(ns.Park17, ns) end
+        local settled = self.since and GetTime and (GetTime() - self.since) > 15      -- (the features that start after the loading screen have)
+        local other = ns.steppedAside and ns.steppedAside.unitFrames
+        local wanted = ns.db and ns.db.unitFrames and not (other and other ~= "FantasyGlassUI_Remastered")
+            and not (ns.healthOff and ns.healthOff.unitFrames) and not (ns.initializationFailures and ns.initializationFailures.unitFrames)
+        local note = settled and ns.Reload17Note(ns.Replaced17("unitFrames"), ns.loaded and ns.loaded.unitFrames, wanted, self.said)
+        if note then self.said = true; if ns.Print then ns:Print(note) end end
     end)
+end
+-- (17.0 in Fantasy Glass UI: the HUD switched in a session) 16.x's frames start or stand aside only at login: when
+-- the 17.0 HUD is switched so that the wrong ones are up (both, or the game's where 16.x's would be), one line
+-- asks for a /reload. `said`: it was said this session.
+function ns.Reload17Note(replaced, loaded, wanted, said)
+    if said then return nil end
+    if (replaced and loaded) or (not replaced and not loaded and wanted) then
+        return "The 17.0 frames were switched on or off: type /reload to put the right frames in place."
+    end
+    return nil
 end

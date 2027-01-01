@@ -3623,8 +3623,8 @@ function FantasyGlassUI_Binding(which, keystate)
     if which == "READ" then if ns.ReadAloud then ns:ReadAloud() end; return end
     if which == "NAVNEXT" or which == "NAVPRESS" then if ns.OneKeyNav then ns.OneKeyNav(which == "NAVPRESS") end; return end   -- (15.0, idea 147)
     if which == "THEMENEXT" or which == "THEMEPREV" then ns:CycleFavoriteTheme(which == "THEMEPREV" and -1 or 1); return end   -- (14.0)
-    if which == "OPTIONS" then ns:ToggleConfig()
-    elseif which == "MOVE" then ns:ToggleMove()
+    if which == "OPTIONS" then if not (ns.Open17 and ns.Open17("")) then ns:ToggleConfig() end      -- (17.0 in Fantasy Glass UI: 17.0's studio)
+    elseif which == "MOVE" then if not (ns.Open17 and ns.Open17("move")) then ns:ToggleMove() end   -- (and its placement)
     elseif which == "KEYBIND" then ns:ToggleKeybindMode()
     elseif which == "CLEAN" then ns:CleanScreen(5)
     elseif which == "FRAMESONLY" then if ns.FramesOnly then ns:FramesOnly() end      -- (15.5, idea 152)
@@ -3834,10 +3834,12 @@ f:SetScript("OnEvent", function(_, event, name)
                 if ns.ShowWelcome17 then ns:ShowWelcome17() end
             end)
         elseif not ns.db.role then
-            ns:After(2, function()                              -- (15.0: the three questions first; "Show me more" opens the whole setup)
-                if ns.ShowQuickSetup and ns:ShowQuickSetup() then return end
-                if ns.ShowSetup then ns:ShowSetup() end
-            end)
+            if not (ns.Remastered17 and ns.Remastered17()) then   -- (17.0 in Fantasy Glass UI: 17.0's own setup greets instead)
+                ns:After(2, function()                          -- (15.0: the three questions first; "Show me more" opens the whole setup)
+                    if ns.ShowQuickSetup and ns:ShowQuickSetup() then return end
+                    if ns.ShowSetup then ns:ShowSetup() end
+                end)
+            end
             if FantasyGlassUIDB then FantasyGlassUIDB.seenVersion = ns.version end          -- a first run gets the setup, not release notes
         else
             ns:After(4, function()
@@ -3870,7 +3872,9 @@ function ns.HelpMatches(lines, word)
     return out
 end
 function ns:ShowHelp(word)
-    local found = ns.HelpMatches(ns.commandRegistry and ns.commandRegistry.helpLines() or ns.helpLines, word)
+    local lines = ns.commandRegistry and ns.commandRegistry.helpLines() or ns.helpLines
+    if ns.Help17 then lines = ns.Help17(lines) end                  -- (17.0 in Fantasy Glass UI: one list, 17.0's commands first)
+    local found = ns.HelpMatches(lines, word)
     local rows = {}
     for _, line in ipairs(found) do
         if line[2] then
@@ -4557,8 +4561,19 @@ ns.toolCommands = {
     shortcuts = function() ns:ShowShortcuts() end,                  -- (15.0) every key in one window
     switches = function() ns:ShowSwitchSummary() end,               -- (15.0) what is on and off at a glance
     quicksetup = function() ns:ShowQuickSetup() end,                -- (15.0) the setup in three questions
-    welcome = function() ns:ShowWelcome17() end,                    -- (17.0) the welcome again: design, layout, role
-    layout17 = function(t) ns:Layout17Command(t) end,              -- (17.0) every panel where the 17.0 mockup has it
+    welcome = function()                                            -- (17.0) the welcome again: design, layout, role
+        if ns.Remastered17 and ns.Remastered17() then                  -- (17.0 in Fantasy Glass UI: the 17.0 build's setup greets instead)
+            ns:Print("With the 17.0 frames, the setup is |cffffff00/fgui setup|r. This welcome is for the classic frames (|cffffff00/fgui classic|r).")
+            return
+        end
+        ns:ShowWelcome17()
+    end,
+    layout17 = function(t)                                          -- (17.0) every panel where the 17.0 mockup has it
+        ns:Layout17Command(t)
+        if ns.Remastered17 and ns.Remastered17() then                  -- (17.0 in Fantasy Glass UI: its frames are placed in its studio)
+            ns:Print("The 17.0 frames are placed with |cffffff00/fgui move|r; this layout places the other panels.")
+        end
+    end,
     assign = function(t) if ns.AssignCommand then ns:AssignCommand(t) end end,                -- (15.0) CombatCues15.lua
     finisher = function(t) if ns.FinisherCommand then ns:FinisherCommand(t) end end,          -- (15.0)
     rangespell = function(t) if ns.RangeSpellCommand then ns:RangeSpellCommand(t) end end,    -- (15.0)
@@ -4812,6 +4827,7 @@ local function LegacySlash(msg, initialized)
         -- /fgui safe       into safe mode (every feature off), or out of it again
         -- (14.5) the add-on never reloads itself (the game can refuse it): the choice is kept, and /reload finishes it
         local want = (msg == "safe on") or (msg == "safe" and not ns.safeMode)
+        if ns.Safe17 then ns.Safe17(want) end                        -- (17.0 in Fantasy Glass UI: the 17.0 frames go to safe mode and back with it)
         if ns:SetSafeMode(want) then
             ns:Print(want and "Safe mode is on: type /reload and only the core starts, with every feature off." or "Safe mode is off: type /reload and your features start again.")
         else
@@ -4856,10 +4872,12 @@ local function LegacySlash(msg, initialized)
         ns:ShowHelp(msg:sub(6))
     elseif msg == "" or msg == "options" or msg == "config" or msg == "show" or msg == "classic" then
         ns:ToggleConfig()
-    elseif ns.Remastered17 and ns.Remastered17() then                -- (17.0) not ours: the 17.0 build's command, if it has one
-        ns.Remastered17().dispatch(raw)
     else
         if ns.HiddenCommand and ns.HiddenCommand(msg, raw) then return end   -- (Folders.lua's /fgui plan)
+        if ns.Knows17 and ns.Knows17(msg) then                       -- (17.0) not ours: the 17.0 build's command, when it has one
+            ns.Remastered17().dispatch(raw)                          -- (17.0 in Fantasy Glass UI: after the 16.x packs' words, and only its own words)
+            return
+        end
         local near = ns.ClosestCommand(msg)
         if near then
             ns:Print("\"%s\" is not a command. Did you mean |cffffff00/fgui %s|r?", raw, near)
@@ -4874,7 +4892,9 @@ end
 
 -- Keep the original dispatcher intact; canonical routes translate only explicit new paths.
 ns.GameSet(SlashCmdList, "SlashCmdList", "FANTASYGLASSUI", function(msg)           -- (14.5: through ns.GameSet, TaintLedger.lua)
-    if ns.To17 and ns.To17(msg) then return end                   -- (17.0: the bare /fgui and /fgui setup open 17.0's)
+    local to17 = ns.To17 and ns.To17(msg)                        -- (17.0: the bare /fgui, /fgui setup and the words 17.0 answers open 17.0's)
+    if to17 == true then return end
+    if type(to17) == "string" then msg = to17 end                  -- (17.0 in Fantasy Glass UI: /fgui classic <command> is the 16.x one)
     if ns.commandRegistry then
         if not ns.nextRuntime.readable(msg) then return end
         msg=msg or ""
