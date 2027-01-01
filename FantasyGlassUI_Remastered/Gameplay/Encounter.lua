@@ -262,6 +262,7 @@ local function knows(id)
     end
     return false
 end
+E.knows=knows                                           -- (17.0 in Fantasy Glass UI: group cues) the dispel spells too
 -- The player's interrupt spell, or false when none is known. Kept until spells change.
 function E.myInterrupt()
     if E.kickID==nil then

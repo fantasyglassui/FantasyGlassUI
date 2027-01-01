@@ -268,6 +268,13 @@ for _,k in ipairs({{"partyDX","Party X"},{"partyDY","Party Y"},{"linkDX","Linked
 end
 S.fields.keystoneDX.retail,S.fields.keystoneDY.retail=true,true
 -- (end one Move for everything)
+-- (17.0 in Fantasy Glass UI: group cues) Party rows and raid cells (Gameplay/Group.lua G.cue): dispelCue, a border in
+-- the debuff type's colour on a member with a debuff your class and spec can remove; aggroCue, a red top edge while a
+-- member holds threat. Information only; new extras, so Off. Optional: saved data from before lacks them.
+field("dispelCue","Dispel highlight",false,toggle,"Layout")
+field("aggroCue","Aggro edge",false,toggle,"Layout")
+S.fields.dispelCue.optional,S.fields.aggroCue.optional=true,true
+-- (end group cues)
 function S.spellList(value)
     if type(value)~="string" or #value>87 then return end
     local ids,seen={},{}
