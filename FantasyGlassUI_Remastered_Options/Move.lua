@@ -51,6 +51,19 @@ local function core()
     if type(c)=="table" and type(c.MovePanels17)=="function" and type(c.ShowMovePanels17)=="function" then return c end
 end
 M.core=core
+-- (17.0 in Fantasy Glass UI: one Move, finished) The 16.x panels save as they are dragged, so Move notes where every
+-- panel stood when it opened (the core's PanelPlaces17). Discard puts them back with the pieces; Review leaves them
+-- and the draft carries the note (draft.panels), so the studio's Discard puts them back too, and after Apply
+-- /fgui undo does (Foundation/Storage.lua keeps the note with that commit's undo).
+local function places(c) return c and type(c.PanelPlaces17)=="function" and type(c.RestorePanels17)=="function" end
+function M.restore(draft)
+    local c=core()
+    local snap=type(draft)=="table" and draft.panels
+    if type(snap)~="table" or not places(c) then return false end
+    draft.panels=nil
+    local ok,r=pcall(c.RestorePanels17,c,snap,"putting the panels back")
+    return ok and r
+end
 
 -- Where each piece stands (UIParent units, from the top left), for the values v on a w x h screen, with what to draw
 -- as its sample when it is not on screen now.
@@ -488,10 +501,14 @@ function M.open(host)
     M.host=host
     M.before={}
     for k in pairs(M.keys) do M.before[k]=host.draft.values[k] end
+    local c=core()
+    if places(c) then
+        local ok,snap=pcall(c.PanelPlaces17,c)
+        M.panelsBefore=ok and type(snap)=="table" and snap or nil
+    end
     M.active=true
     M.view="All"
     M.selected,M.note=nil,nil
-    local c=core()
     for _,name in ipairs({"All","Panels"}) do if c then M.bar.chips[name]:Show() else M.bar.chips[name]:Hide() end end
     if not c then M.view="Frames" end
     U.fit(M.bar)
@@ -531,8 +548,17 @@ function M.close(keep)
         fade(false)
         local c=core()
         if c then pcall(c.MovePanels17,c,false) end
+        local snap,d=M.panelsBefore,M.host and M.host.draft
+        if snap and places(c) then
+            if keep==false then
+                pcall(c.RestorePanels17,c,snap,"putting the panels back")
+            elseif type(d)=="table" and d.panels==nil then
+                local ok,same=pcall(c.SamePanelPlaces17,c,snap)
+                if ok and same==false then d.panels=snap end      -- (the first Move on this draft keeps its note)
+            end
+        end
     end
-    M.host,M.before,M.selected=nil,nil,nil
+    M.host,M.before,M.selected,M.panelsBefore=nil,nil,nil,nil
     return was
 end
 -- /fgui move again: ends Move, the draft waiting in Review.

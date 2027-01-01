@@ -18,6 +18,13 @@ local groups={
     "motion contrast plain font typeface focusRing hoverTips",
     "forecast shields forecastText displayHP low healthTicks healthCue raidEdge raidCues raidOrder groupSignal groupDetail groupSize partyOrder partyPets cooldownStyle cooldownRail cooldownCue cooldownMin cooldowns castFlow castTime castTicks castCue castState castLatency pointText pointReverse pointCue pointGap auraTrim targetMine gearWear inventorySort rangeFade rangeAlpha"   -- (17.0 in Fantasy Glass UI: range fade: the last two)
 }
+-- (17.0 in Fantasy Glass UI: one Move, finished) where each piece stands (Move's piece offsets) copies with the rest of
+-- the placement; a ledger row saved before them lacks them (late), and still reads.
+local late={}
+for k in ("partyDX partyDY linkDX linkDY castDX castDY barDX barDY raidDX raidDY opponentDX opponentDY keystoneDX keystoneDY"):gmatch("%S+") do
+    late[k]=true
+end
+groups[2]=groups[2].." partyDX partyDY linkDX linkDY castDX castDY barDX barDY raidDX raidDY opponentDX opponentDY keystoneDX keystoneDY"
 local allowed,pair={},{}
 for i,ids in ipairs(groups) do
     for k in ids:gmatch("%S+") do if S.fields[k] then allowed[k]=i end end
@@ -48,7 +55,7 @@ local function history(all,who,revision)
         if v.at~=nil and (not F.finite(v.at) or v.at<1 or v.at>=1e11 or v.at%1~=0) then return end
         for k in pairs(v) do if k~="rev" and k~="at" and k~="values" then return end end
         for k in pairs(v.values) do if not allowed[k] then return end end
-        for k in pairs(allowed) do if v.values[k]==nil then return end end
+        for k in pairs(allowed) do if v.values[k]==nil and not late[k] then return end end
         n=n+1
     end
     for i=1,n do if not t.rows[i] or i>1 and t.rows[i-1].rev<=t.rows[i].rev then return end end

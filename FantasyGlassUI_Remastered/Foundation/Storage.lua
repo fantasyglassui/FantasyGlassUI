@@ -3,12 +3,39 @@ if F~=_G.FantasyGlassUI17 then return end
 local S=F.settings
 local D={schema=27}
 F.store=D
+-- (17.0 in Fantasy Glass UI: one Move, finished) A commit from a Move draft keeps the 16.x panel places from when that
+-- Move opened (row.panels: {pos={key={point,relPoint,x,y}},scale={key=n},show={key=rule}}), so /fgui undo puts the
+-- panels back with the pieces. The 16.x core (FantasyGlassUI/MoveMode.lua) reads and places them.
+local function panelsOK(t)
+    if type(t)~="table" or getmetatable(t) then return false end
+    for k in pairs(t) do if k~="pos" and k~="scale" and k~="show" then return false end end
+    local n=0
+    for _,part in ipairs({"pos","scale","show"}) do
+        local p=t[part]
+        if type(p)~="table" or getmetatable(p) then return false end
+        for key,v in pairs(p) do
+            n=n+1
+            if n>600 or type(key)~="string" or #key>64 then return false end
+            if part=="pos" then
+                if type(v)~="table" or type(v[1])~="string" or type(v[2])~="string" or not F.finite(v[3]) or not F.finite(v[4]) then return false end
+            elseif part=="scale" then
+                if not F.finite(v) then return false end
+            elseif type(v)~="string" then return false end
+        end
+    end
+    return true
+end
+local function panelCore()
+    local c=rawget(_G,"FantasyGlassUI")
+    if type(c)=="table" and type(c.PanelPlaces17)=="function" and type(c.RestorePanels17)=="function" then return c end
+end
 local function recordOK(row)
     return type(row)=="table" and getmetatable(row)==nil and F.finite(row.rev)
         and row.rev>=0 and row.rev<1e12 and row.rev==math.floor(row.rev)
         and S.validate(row.prefs) and (row.undo==nil or S.validate(row.undo))
         and (row.point==nil or S.validate(row.point))
         and (row.safe==nil or type(row.safe)=="boolean")
+        and (row.panels==nil or panelsOK(row.panels))
 end
 local function validRoot(db,schema)
     return type(db)=="table" and not getmetatable(db) and db.schema==(schema or D.schema)
@@ -391,7 +418,7 @@ function D.commit(d,kind,collection)
     local row={}
     if D.row then
         if D.inherited then
-            row.undo,row.point,row.safe=F.copy(D.row.undo),F.copy(D.row.point),D.row.safe
+            row.undo,row.point,row.safe,row.panels=F.copy(D.row.undo),F.copy(D.row.point),D.row.safe,F.copy(D.row.panels)
         else
             for k,v in pairs(D.row) do row[k]=v end
         end
@@ -403,6 +430,7 @@ function D.commit(d,kind,collection)
         row.safe=d.safe
     else
         row.undo=F.copy(F.saved)
+        row.panels=panelsOK(d.panels) and F.copy(d.panels) or nil      -- (one Move, finished: any other commit forgets them)
     end
     if not recordOK(row) then return nil,"Candidate failed validation." end
     local layers
@@ -453,5 +481,14 @@ end
 function D.undo()
     local d,why=D.from("undo")
     if not d then return nil,why end
-    return D.commit(d,"undo")
+    -- (one Move, finished) after a Move: the 16.x panels go back too, and their places now go with this undo, so undo
+    -- again brings the Move back whole.
+    local back,c=D.row and D.row.panels,panelCore()
+    if back and c then
+        local ok,now=pcall(c.PanelPlaces17,c)
+        if ok and panelsOK(now) then d.panels=now end
+    end
+    local ok,msg=D.commit(d,"undo")
+    if ok and back and c then pcall(c.RestorePanels17,c,back,"putting the panels back") end
+    return ok,msg
 end

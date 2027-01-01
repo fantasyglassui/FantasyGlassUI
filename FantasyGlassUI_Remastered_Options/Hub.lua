@@ -825,7 +825,12 @@ local function build()
     p.undo=U.button(p,761,716,110,49,T("Undo"),function()
         if #S.changed(Hub.draft)==0 then confirm("undo",function() result(D.undo()) end) end
     end)
-    p.discard=U.button(p,884,716,144,49,T("Discard"),function() confirm("discard",discard) end)
+    p.discard=U.button(p,884,716,144,49,T("Discard"),function()
+        confirm("discard",function()
+            F.moveMode.restore(Hub.draft)      -- (one Move, finished: the 16.x panels a Move moved go back too)
+            discard()
+        end)
+    end)
     p.apply=U.button(p,1045,714,195,53,T("Review"),function()
         if Hub.page~="Review" or not Hub.reviewed then go("Review") return end
         if #S.changed(Hub.draft)>0 then result(D.commit(Hub.draft)) end

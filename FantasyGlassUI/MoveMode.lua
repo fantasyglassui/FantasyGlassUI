@@ -49,7 +49,15 @@ function ns:Undo()
     if not step then ns:Print("Nothing to undo."); return false end
     if InCombatLockdown() then ns:Print("Panels can't be moved in combat."); return false end
     ns.undoStack[#ns.undoStack] = nil
-    for _, was in ipairs(step.panels) do
+    ns:PutPanels(step.panels)
+    ns:Print("Undone: %s.", ns:Tr(tostring(step.label or "the last change")))
+    return true
+end
+-- Puts each panel in the list ({ key, pos, scale, show }, false for "none saved") where it says, on screen too.
+function ns:PutPanels(list)
+    if type(ns.db.pos) ~= "table" then ns.db.pos = {} end
+    if type(ns.db.scale) ~= "table" then ns.db.scale = {} end
+    for _, was in ipairs(list) do
         ns.db.pos[was.key] = was.pos or nil
         ns.db.scale[was.key] = was.scale or nil
         if type(ns.db.panelShow) ~= "table" then ns.db.panelShow = {} end
@@ -72,8 +80,6 @@ function ns:Undo()
     ns:PanelShowTick()
     if ns.RefreshMoveBar then ns:RefreshMoveBar() end
     if ns.RefreshPanelMenu then ns:RefreshPanelMenu() end
-    ns:Print("Undone: %s.", ns:Tr(tostring(step.label or "the last change")))
-    return true
 end
 
 -- Snapping to other panels ---------------------------------------------------------------------------------
@@ -1089,6 +1095,83 @@ function ns:ShowMovePanels17(show)
     end
     if ns.grid then if show then ns.grid:Show() else ns.grid:Hide() end end
     if ns.moveBar then if show then ns.moveBar:Show() else ns.moveBar:Hide() end end
+    return true
+end
+
+-- (17.0 in Fantasy Glass UI: one Move, finished) One Discard and one Undo for the whole Move. 17.0's Move
+-- (FantasyGlassUI_Remastered_Options/Move.lua) notes every panel's saved place, size and show rule when it opens
+-- (PanelPlaces17); its Discard, the studio's Discard, and /fgui undo after a Move was applied (17.0's
+-- Foundation/Storage.lua) put them back (RestorePanels17). Putting them back is one step on this bar's own undo, so
+-- Ctrl+Z brings the moves back again. Nothing moves in a fight: it waits for the fight to end.
+function ns:PanelPlaces17()
+    local db = ns.db or {}
+    local snap = { pos = {}, scale = {}, show = {} }
+    for key, pos in pairs(type(db.pos) == "table" and db.pos or {}) do
+        if type(key) == "string" and ValidPos(pos) then snap.pos[key] = CopyPos(pos) end
+    end
+    for key, v in pairs(type(db.scale) == "table" and db.scale or {}) do
+        if type(key) == "string" and type(v) == "number" then snap.scale[key] = v end
+    end
+    for key, v in pairs(type(db.panelShow) == "table" and db.panelShow or {}) do
+        if type(key) == "string" and type(v) == "string" then snap.show[key] = v end
+    end
+    return snap
+end
+local function SnapOK(snap)
+    return type(snap) == "table" and type(snap.pos) == "table" and type(snap.scale) == "table" and type(snap.show) == "table"
+end
+local function SamePos(a, b)
+    if not a or not b then return not a and not b end
+    return a[1] == b[1] and a[2] == b[2] and a[3] == b[3] and a[4] == b[4]
+end
+-- The panels whose place, size or show rule now differs from the snapshot, each as the snapshot has it.
+local function PanelsAway(snap)
+    local now, keys, list = ns:PanelPlaces17(), {}, {}
+    local seen = {}
+    local function look(key)
+        if seen[key] then return end
+        seen[key] = true
+        local pos = ValidPos(snap.pos[key]) and snap.pos[key] or nil
+        local scale = type(snap.scale[key]) == "number" and snap.scale[key] or nil
+        local show = type(snap.show[key]) == "string" and snap.show[key] or nil
+        if not SamePos(pos, now.pos[key]) or scale ~= now.scale[key] or show ~= now.show[key] then
+            keys[#keys + 1] = key
+            list[#list + 1] = { key = key, pos = pos and CopyPos(pos) or false, scale = scale or false, show = show or false }
+        end
+    end
+    for _, t in ipairs({ snap.pos, snap.scale, snap.show, now.pos, now.scale, now.show }) do
+        for key in pairs(t) do if type(key) == "string" then look(key) end end
+    end
+    table.sort(keys)
+    return keys, list
+end
+function ns:SamePanelPlaces17(snap)
+    if not SnapOK(snap) then return true end
+    return #(PanelsAway(snap)) == 0
+end
+local restoreWaiting, restoreWatcher
+function ns:RestorePanels17(snap, label)
+    if not SnapOK(snap) then return false end
+    if InCombatLockdown() then
+        restoreWaiting = { snap = snap, label = label }
+        if not restoreWatcher then
+            restoreWatcher = CreateFrame("Frame")
+            restoreWatcher:SetScript("OnEvent", function(self)
+                self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+                local waiting = restoreWaiting
+                restoreWaiting = nil
+                if waiting then ns:RestorePanels17(waiting.snap, waiting.label) end
+            end)
+        end
+        restoreWatcher:RegisterEvent("PLAYER_REGEN_ENABLED")
+        ns:Print("The panels go back when the fight ends.")
+        return "waiting"
+    end
+    restoreWaiting = nil
+    local keys, list = PanelsAway(snap)
+    if #keys == 0 then return true end
+    ns:PushUndo(keys, nil, label or "putting the panels back")
+    ns:PutPanels(list)
     return true
 end
 

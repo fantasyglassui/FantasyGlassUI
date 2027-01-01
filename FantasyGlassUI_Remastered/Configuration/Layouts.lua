@@ -5,17 +5,24 @@ local L,S,D=F.layout,F.settings,F.store
 local keys={"layout","anchor","edge","offsetX","offsetY","snap","fieldDock","raidDock","raidColumns","frameWidth","frameHeight","pairGap",
     "leadX","leadY","targetX","targetY","barColumns","barSize","barGap","barAlign","barDock","pairMode",
     "reserveTop","reserveBottom","flexDock"}
+-- (17.0 in Fantasy Glass UI: one Move, finished) FG17L5 adds where each piece stands (Move's piece offsets). A new code
+-- always holds them; an older code never did, so importing one leaves the pieces where they are.
+local L4=#keys
+for _,k in ipairs({"partyDX","partyDY","linkDX","linkDY","castDX","castDY","barDX","barDY","raidDX","raidDY",
+    "opponentDX","opponentDY","keystoneDX","keystoneDY"}) do keys[#keys+1]=k end
 local function decode(code)
-    if not F.clean(code,240) then return end
+    if not F.clean(code,400) then return end
     local parts={}
     for s in (code..";"):gmatch("(.-);") do parts[#parts+1]=s end
-    local n=parts[1]=="FG17L1" and 9 or parts[1]=="FG17L2" and 12 or parts[1]=="FG17L3" and 22 or parts[1]=="FG17L4" and #keys
+    local n=parts[1]=="FG17L1" and 9 or parts[1]=="FG17L2" and 12 or parts[1]=="FG17L3" and 22 or parts[1]=="FG17L4" and L4
+        or parts[1]=="FG17L5" and #keys
     if not n or #parts~=n+1 then return end
     local values={}
     for i,key in ipairs(keys) do
         local default=S.fields[key].default
         local value=default
-        if i<=n then
+        if i>L4 and i>n then value=nil     -- (an older code: this piece keeps its place)
+        elseif i<=n then
             value=parts[i+1]
             if type(default)=="number" then
                 if not value:match("^%-?%d+$") then return end
@@ -31,14 +38,11 @@ local function decode(code)
     return values
 end
 function L.export(v)
-    local last=9
-    for i=10,#keys do
-        if v[keys[i]]~=S.fields[keys[i]].default then last=i<=12 and 12 or i<=22 and 22 or #keys end
-    end
-    local parts={last==9 and "FG17L1" or last==12 and "FG17L2" or last==22 and "FG17L3" or "FG17L4"}
-    for i,key in ipairs(keys) do
-        if i>last then break end
-        parts[#parts+1]=tostring(v[key])
+    local parts={"FG17L5"}
+    for _,key in ipairs(keys) do
+        local value=v[key]
+        if value==nil then value=S.fields[key].default end
+        parts[#parts+1]=tostring(value)
     end
     return table.concat(parts,";")
 end
