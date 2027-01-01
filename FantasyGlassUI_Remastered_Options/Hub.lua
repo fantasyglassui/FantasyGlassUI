@@ -848,98 +848,28 @@ local function build()
         Hub.query=nil
     end)
 end
-local function previewPlace()
-    local v=S.effective(Hub.draft.values)
-    local w,h=UIParent:GetWidth(),UIParent:GetHeight()
-    local plan,err=F.layout.plan(v,w,h,v.party and 4 or 0)
-    if not plan then return nil,err end
-    local ghost=Hub.ghost
-    ghost:SetSize(plan.w,plan.h)
-    ghost.bg:SetSize(plan.w,plan.h)
-    F.layout.place(ghost,UIParent,plan.x,plan.y)
-    for i,card in ipairs(ghost.cards) do
-        local x,y,width,height=plan.px,plan.py,plan.span,plan.height
-        if i==2 then x,y=plan.tx,plan.ty
-        elseif i>2 then x,y,height=plan.partyX,plan.partyY+(i-3)*(plan.row+8),plan.row end
-        if i<=2 or v.party then
-            F.layout.place(card,ghost,x,y)
-            F.units.format(card,v,width,height,i==2,i>2,i>2)
-            F.units.draw(card,{name=({"Mira","Warden","Tess","Rowan","Lark","Briar"})[i],
-                hp=i==2 and .09 or i==3 and .41 or .78,power=.64,threshold=v.low,maximum=1000,value=i==2 and 90 or i==3 and 410 or 780,class=i==1 and "MAGE" or "WARRIOR",
-                effect=i==4 and v.debuff~="Off" and v.debuff or nil})
-        else card:Hide() end
-    end
-    Hub.plan=plan
-    Hub.mover.readout:SetText("Sample   /   "..v.offsetX.." , "..v.offsetY)
-    return true
-end
+-- (17.0 in Fantasy Glass UI: one Move for everything) Move mode is F.moveMode (Move.lua): clear handles over every
+-- 17.0 piece, each moved on its own in this draft, and the 16.x panel movers with it. Review (and Escape, and /fgui
+-- move again) ends it with the draft waiting in Review; Discard puts the pieces back where they stood.
 local function finishMove(keep)
-    if not keep then
-        Hub.draft.values.offsetX=Hub.beforeX
-        Hub.draft.values.offsetY=Hub.beforeY
-    end
-    Hub.ghost:StopMovingOrSizing()
-    Hub.ghost:Hide()
-    Hub.mover:Hide()
+    F.moveMode.close(keep~=false)
     Hub.moving=false
     Hub.reviewed=false
+    if not Hub.draft then return end
     p:Show()
     go(keep and "Review" or "Layout")
 end
+local function pauseMove()
+    -- A fight started: Move's frames go at once; the studio's own pause (Launch.lua) keeps the draft and says so.
+    F.moveMode.close(true)
+end
 beginMove=function()
-    if F.client.locked() then return end
-    if not Hub.ghost then
-        local ghost=U.box(UIParent,nil,nil,1,1)
-        Hub.ghost=ghost
-        ghost:Hide()
-        ghost:SetFrameStrata("DIALOG")
-        ghost:SetMovable(true)
-        ghost:EnableMouse(true)
-        ghost:RegisterForDrag("LeftButton")
-        ghost.bg=U.rect(ghost,0,0,1,1,{.045,.085,.12})
-        ghost.cards={}
-        for i=1,6 do ghost.cards[i]=F.units.card(ghost) end
-        ghost.cards[1].previewMira=true
-        ghost:SetScript("OnDragStart",function(self)
-            if not F.client.locked() then self:StartMoving() end
-        end)
-        ghost:SetScript("OnDragStop",function(self)
-            self:StopMovingOrSizing()
-            if not Hub.moving then return end
-            local x=self:GetLeft()-Hub.plan.baseX
-            local y=UIParent:GetHeight()-self:GetTop()-Hub.plan.baseY
-            local step=math.max(1,Hub.draft.values.snap)
-            S.edit(Hub.draft,"offsetX",math.floor(x/step+.5)*step)
-            S.edit(Hub.draft,"offsetY",math.floor(y/step+.5)*step)
-            previewPlace()
-        end)
-        local m=U.panel(636,64)
-        Hub.mover=m
-        m:ClearAllPoints()
-        m:SetPoint("TOP",UIParent,"TOP",0,-8)
-        m:SetFrameStrata("FULLSCREEN_DIALOG")
-        m.readout=U.label(m,12,8,164,48,"",15)
-        for i,label in ipairs({"<",">","^","v"}) do
-            local key=i<=2 and "offsetX" or "offsetY"
-            local step=i%2==0 and 10 or -10
-            U.button(m,176+(i-1)*54,10,48,44,label,function()
-                local scale=Hub.draft.values.snap
-                S.edit(Hub.draft,key,Hub.draft.values[key]+(scale>0 and step/10*scale or step))
-                previewPlace()
-            end)
-        end
-        U.button(m,396,10,108,44,T("Discard"),function() finishMove(false) end)
-        U.button(m,512,10,110,44,T("Review"),function() finishMove(true) end)
-    end
-    local ok,err=previewPlace()
-    if not ok then p.feedback:SetText(err) return end
-    Hub.beforeX,Hub.beforeY=Hub.draft.values.offsetX,Hub.draft.values.offsetY
+    if F.client.locked() or Hub.moving then return end
+    local ok=F.moveMode.open({draft=Hub.draft,finish=finishMove,pause=pauseMove})
+    if not ok then return end
     Hub.moving=true
+    Hub.mover=F.moveMode.bar      -- (the keyboard navigation's panel while moving, Navigation.lua)
     p:Hide()
-    U.fit(Hub.mover)
-    U.unfocus(Hub.mover)
-    Hub.ghost:Show()
-    Hub.mover:Show()
 end
 -- (17.0 retail: Edit Mode) Retail's Edit Mode closing closes this placement (Integration/EditMode.lua): apply
 -- when Edit Mode saved its layouts and the draft holds nothing but the placement; otherwise the draft waits in Review.
@@ -949,7 +879,7 @@ function Hub.endMove(apply)
     finishMove(true)
     local placementOnly=true
     for _,d in ipairs(S.ordered) do
-        if Hub.draft.values[d.id]~=Hub.draft.base[d.id] and d.id~="offsetX" and d.id~="offsetY" then placementOnly=false end
+        if Hub.draft.values[d.id]~=Hub.draft.base[d.id] and not F.moveMode.keys[d.id] then placementOnly=false end
     end
     if apply and placementOnly and #S.changed(Hub.draft)>0 then
         result(D.commit(Hub.draft))
@@ -963,7 +893,10 @@ function Hub.open(page,draft,query)
     if F.client.locked(boundary) or F.safe then return end
     if not p then build() end
     if F.client.locked(boundary) then return end
-    if Hub.moving then return "Review or discard placement first." end
+    if Hub.moving then
+        if query=="@move" then finishMove(true) return end      -- (one Move for everything: /fgui move again ends it)
+        return "Review or discard placement first."
+    end
     if draft and Hub.draft and #S.changed(Hub.draft)>0 then return "Review or discard the open draft first." end
     if p:IsShown() and not isPage(page) then remember() end
     F.workspace.close()
@@ -1085,25 +1018,19 @@ function Hub.pause()
     -- Keep reviewed values, never a previous confirmation or pending click.
     Hub.confirm,Hub.reviewed=nil,false
     local d=Hub.draft
-    if Hub.moving then
-        d.values.offsetX,d.values.offsetY=Hub.beforeX,Hub.beforeY
-    end
+    local moving=Hub.moving
     Hub.close()
-    if d and #S.changed(d)>0 then
-        Hub.draft=d
-        F.say("Editor paused. Reopen /fgui to review your draft.")
-    end
+    if d and #S.changed(d)>0 then Hub.draft=d end
+    -- (one Move for everything) a fight ending Move keeps what was moved, in the draft, and says so once
+    if moving then F.say(T(F.moveMode.WAIT))
+    elseif d and #S.changed(d)>0 then F.say("Editor paused. Reopen /fgui to review your draft.") end
 end
 function Hub.close()
     F.workspace.close()
     F.desk.close()
     F.rehearsal.close()
-    if Hub.moving then
-        Hub.moving=false
-        Hub.ghost:StopMovingOrSizing()
-        Hub.ghost:Hide()
-        Hub.mover:Hide()
-    end
+    if Hub.moving then Hub.moving=false end
+    F.moveMode.close(true)      -- (one Move for everything: every handle, sample, grid and the key frame)
     if p then p:Hide() end
     Hub.target=nil
     Hub.draft,Hub.origin,Hub.query,Hub.link,Hub.picker=nil,nil,nil,nil,nil

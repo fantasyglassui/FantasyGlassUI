@@ -110,4 +110,5 @@ RuntimeReport.lua
 ClientReport.lua
 Installation.lua
 Exchange.lua
+Move.lua
 Hub.lua

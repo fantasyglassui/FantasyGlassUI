@@ -130,15 +130,43 @@ function L.plan(v,w,h,n,opponents,baseOnly)
     local px,py=ax+v.offsetX+dx,ay+v.offsetY+dy
     local x=math.min(w-width-right,math.max(left,px))
     local y=math.min(h-total-bottom,math.max(top,py))
-    return {x=x,y=y,w=width,h=total,span=span,height=height,row=row,lead=lead,
+    local out={x=x,y=y,w=width,h=total,span=span,height=height,row=row,lead=lead,
         baseX=ax+dx,baseY=ay+dy,dx=dx,dy=dy,clamped=x~=px or y~=py,stacked=stacked,
         px=lx,py=ly+shift,tx=tx,ty=ty+shift,bar=bar,reflow=reflow,
         castY=shift+lead+4+(stacked and v.playerCast and 40 or 0),playerY=shift+lead+4,
         partyX=(form.partyInside and not stacked and gap/2 or 0)-minX,partyY=shift+partyY,
         linkX=(stacked and 0 or span+gap)-minX,linkY=shift+partyY+(stacked and n*(row+8) or 0),
         opponents=opponents,baseRow=base,linkRow=linkRow,groupLine=line,partyCount=n,actionStep=bar.step,
-        resourceY=shift+resourceY,buffY=shift+buffY,debuffY=shift+debuffY,actionY=actionY}
+        resourceY=shift+resourceY,buffY=shift+buffY,debuffY=shift+debuffY,actionY=actionY,linkRows=linkCount}
+    out.playerCastX,out.targetCastX=out.px,out.tx
+    L.pieces(out,v,w,h)
+    return out
 end
+-- (17.0 in Fantasy Glass UI: one Move for everything) Each piece's own offset (partyDX/DY, linkDX/DY, castDX/DY,
+-- barDX/DY; Move mode, Options/Move.lua) moves it from where the plan puts it. It never changes the block, its fit or
+-- its fallbacks: a piece that would leave the screen is held at its edge instead.
+local function hold(d,start,size,limit)
+    if not F.finite(d) or d==0 then return 0 end
+    return math.max(-start,math.min(limit-size-start,d))
+end
+function L.pieces(p,v,w,h)
+    local x,y=p.x,p.y
+    local partyH=math.max(0,p.partyCount*(p.row+8)-8)
+    local linkH=math.max(0,p.linkRows*(p.linkRow+8)-8)
+    local dx,dy=hold(v.partyDX,x+p.partyX,p.span,w),hold(v.partyDY,y+p.partyY,partyH,h)
+    p.partyX,p.partyY=p.partyX+dx,p.partyY+dy
+    dx,dy=hold(v.linkDX,x+p.linkX,p.span,w),hold(v.linkDY,y+p.linkY,linkH,h)
+    p.linkX,p.linkY=p.linkX+dx,p.linkY+dy
+    local cl,cr=math.min(p.px,p.tx),math.max(p.px,p.tx)+p.span
+    local ct,cb=math.min(p.playerY,p.castY),math.max(p.playerY,p.castY)+36
+    dx,dy=hold(v.castDX,x+cl,cr-cl,w),hold(v.castDY,y+ct,cb-ct,h)
+    p.playerCastX,p.targetCastX,p.castY,p.playerY=p.px+dx,p.tx+dx,p.castY+dy,p.playerY+dy
+    dx,dy=hold(v.barDX,x+p.bar.x,p.bar.w,w),hold(v.barDY,y+p.actionY+8,p.bar.h,h)
+    p.bar.x,p.actionY=p.bar.x+dx,p.actionY+dy
+    return p
+end
+L.hold=hold
+-- (end one Move for everything)
 function L.place(f,parent,x,y)
     f:ClearAllPoints()
     f:SetPoint("TOPLEFT",parent,"TOPLEFT",x,-y)

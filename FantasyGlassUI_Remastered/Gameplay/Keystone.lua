@@ -118,10 +118,26 @@ local function bar(p,y,h)
     b.track=track
     return b
 end
+-- (one Move for everything) Where the panel stands: near the quest list, moved by keystoneDX/keystoneDY (Move mode),
+-- held on the screen. TOPRIGHT offsets from the screen's top right corner.
+K.size={W,H}
+function K.spot(v,sw,sh)
+    local dx,dy=type(v)=="table" and v.keystoneDX or 0,type(v)=="table" and v.keystoneDY or 0
+    local x,y=-86,-236
+    if dx==0 and dy==0 then return x,y end
+    sw=sw or UIParent:GetWidth()
+    sh=sh or UIParent:GetHeight()
+    local L=F.layout
+    return x+L.hold(dx,sw+x-W,W,sw),y-L.hold(dy,-y,H,sh)
+end
+local function place(p)
+    p:ClearAllPoints()
+    p:SetPoint("TOPRIGHT",UIParent,"TOPRIGHT",K.spot(F.current))
+end
 local function build()
     if K.panel then return K.panel end
     local p=U.box(UIParent,nil,nil,W,H)
-    p:SetPoint("TOPRIGHT",UIParent,"TOPRIGHT",-86,-236)
+    place(p)
     p:SetFrameStrata("MEDIUM")
     p:SetClampedToScreen(true)
     p:EnableMouse(false)
@@ -258,6 +274,7 @@ local function start(o)
         R.on(o,ev,K.refresh)
     end
     R.on(o,"@settings",function()
+        if K.panel then place(K.panel) end
         if K.panel and K.panel:IsShown() then K.paint(K.panel,F.style.forView(F.current)) end
         K.refresh()
     end)

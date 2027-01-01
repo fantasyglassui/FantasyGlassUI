@@ -2200,6 +2200,41 @@ local rolesTerms={
     {"Off by default. On: when your role or spec changes, its linked profile goes on, out of combat.","Standardmäßig aus. An: Ändern sich Rolle oder Spezialisierung, wird das verknüpfte Profil außerhalb des Kampfes aktiv.","Désactivé par défaut. Activé : quand votre rôle ou spécialisation change, son profil lié s’applique, hors combat.","Desactivado por defecto. Activado: cuando cambia tu rol o especialización, su perfil vinculado se aplica, fuera de combate.","Spento di base. Acceso: quando cambiano ruolo o specializzazione, il profilo collegato si applica, fuori dal combattimento.","Desligado por padrão. Ligado: quando sua função ou especialização muda, o perfil vinculado é aplicado, fora de combate.","По умолчанию выключено. Включено: при смене роли или специализации привязанный профиль включается вне боя.","기본값은 꺼짐. 켜면: 역할이나 전문화가 바뀔 때 연결된 프로필이 전투 밖에서 적용됩니다.","默认关闭。开启：职责或专精改变时，在脱战后启用其关联的配置。"},
 }
 -- (end role profiles and share codes)
+-- (17.0 in Fantasy Glass UI: one Move for everything) Move mode (Options/Move.lua) and the piece settings; same
+-- columns as beta4Terms
+local moveTerms={
+    {"Whole HUD","Ganzes HUD","Tout le HUD","HUD completo","HUD intero","HUD inteiro","Весь HUD","HUD 전체","整个 HUD"},
+    {"Your frame","Dein Rahmen","Votre cadre","Tu marco","Il tuo riquadro","Seu quadro","Ваша рамка","내 프레임","你的框体"},
+    {"Focus and linked rows","Fokus und verknüpfte Zeilen","Focalisation et lignes liées","Foco y filas vinculadas","Focus e righe collegate","Foco e linhas vinculadas","Фокус и связанные строки","주시 대상과 연결된 줄","焦点与关联行"},
+    {"Action bar","Aktionsleiste","Barre d’action","Barra de acción","Barra delle azioni","Barra de ações","Панель действий","행동 단축바","动作条"},
+    {"Boss and arena","Boss und Arena","Boss et arène","Jefe y arena","Boss e arena","Chefe e arena","Боссы и арена","우두머리와 투기장","首领与竞技场"},
+    {"Snap","Einrasten","Aimanter","Ajustar","Aggancia","Encaixar","Привязка","맞춤","吸附"},
+    {"Grid","Raster","Grille","Cuadrícula","Griglia","Grade","Сетка","격자","网格"},
+    {"Reset piece","Teil zurücksetzen","Réinitialiser l’élément","Restablecer pieza","Ripristina elemento","Redefinir peça","Сбросить элемент","이 요소 초기화","重置此项"},
+    {"Reset all","Alles zurücksetzen","Tout réinitialiser","Restablecer todo","Ripristina tutto","Redefinir tudo","Сбросить всё","모두 초기화","全部重置"},
+    {"Move filter: All","Alles","Tout","Todo","Tutto","Tudo","Всё","전체","全部"},
+    {"Move filter: Frames","Rahmen","Cadres","Marcos","Riquadri","Quadros","Рамки","프레임","框体"},
+    {"Move filter: Panels","Bereiche","Panneaux","Paneles","Pannelli","Painéis","Панели","패널","面板"},
+    {"Click a piece to select it","Klicke auf ein Teil, um es auszuwählen","Cliquez sur un élément pour le choisir","Haz clic en una pieza para elegirla","Clicca su un elemento per sceglierlo","Clique em uma peça para escolhê-la","Щёлкните элемент, чтобы выбрать его","요소를 클릭해 선택하세요","点击一项以选中它"},
+    {"Drag a piece, or use the arrow keys (Shift: 10 px)","Ziehe ein Teil oder nutze die Pfeiltasten (Umschalt: 10 px)","Faites glisser un élément ou utilisez les flèches (Maj : 10 px)","Arrastra una pieza o usa las flechas (Mayús: 10 px)","Trascina un elemento o usa le frecce (Maiusc: 10 px)","Arraste uma peça ou use as setas (Shift: 10 px)","Перетащите элемент или используйте стрелки (Shift: 10 пикс.)","요소를 끌거나 화살표 키를 쓰세요 (Shift: 10 px)","拖动一项，或使用方向键（Shift：10 像素）"},
+    {"Positions are locked.","Positionen sind gesperrt.","Les positions sont verrouillées.","Las posiciones están bloqueadas.","Le posizioni sono bloccate.","As posições estão travadas.","Позиции закреплены.","위치가 잠겨 있습니다.","位置已锁定。"},
+    {"Moving waits until the fight ends. Your moves are kept: type /fgui move again after it.","Verschieben wartet bis zum Ende des Kampfes. Deine Änderungen bleiben: tippe danach erneut /fgui move.","Le déplacement attend la fin du combat. Vos changements sont gardés : retapez /fgui move ensuite.","Mover espera al final del combate. Tus cambios se guardan: escribe /fgui move de nuevo después.","Lo spostamento attende la fine del combattimento. Le modifiche restano: scrivi di nuovo /fgui move dopo.","Mover espera o fim do combate. Suas mudanças ficam: digite /fgui move de novo depois.","Перемещение ждёт конца боя. Изменения сохранены: после боя снова введите /fgui move.","이동은 전투가 끝날 때까지 기다립니다. 옮긴 내용은 유지됩니다: 전투 후 /fgui move를 다시 입력하세요.","移动会等到战斗结束。你的改动已保留：战斗后再次输入 /fgui move。"},
+    {"Party X","Gruppe X","Groupe X","Grupo X","Gruppo X","Grupo X","Группа X","파티 X","小队 X"},
+    {"Party Y","Gruppe Y","Groupe Y","Grupo Y","Gruppo Y","Grupo Y","Группа Y","파티 Y","小队 Y"},
+    {"Linked rows X","Verknüpfte Zeilen X","Lignes liées X","Filas vinculadas X","Righe collegate X","Linhas vinculadas X","Связанные строки X","연결된 줄 X","关联行 X"},
+    {"Linked rows Y","Verknüpfte Zeilen Y","Lignes liées Y","Filas vinculadas Y","Righe collegate Y","Linhas vinculadas Y","Связанные строки Y","연결된 줄 Y","关联行 Y"},
+    {"Cast bars X","Zauberleisten X","Barres d’incantation X","Barras de lanzamiento X","Barre di lancio X","Barras de lançamento X","Полосы заклинаний X","시전 바 X","施法条 X"},
+    {"Cast bars Y","Zauberleisten Y","Barres d’incantation Y","Barras de lanzamiento Y","Barre di lancio Y","Barras de lançamento Y","Полосы заклинаний Y","시전 바 Y","施法条 Y"},
+    {"Action bar X","Aktionsleiste X","Barre d’action X","Barra de acción X","Barra delle azioni X","Barra de ações X","Панель действий X","행동 단축바 X","动作条 X"},
+    {"Action bar Y","Aktionsleiste Y","Barre d’action Y","Barra de acción Y","Barra delle azioni Y","Barra de ações Y","Панель действий Y","행동 단축바 Y","动作条 Y"},
+    {"Raid roster X","Schlachtzug X","Raid X","Banda X","Incursione X","Raide X","Рейд X","공격대 X","团队 X"},
+    {"Raid roster Y","Schlachtzug Y","Raid Y","Banda Y","Incursione Y","Raide Y","Рейд Y","공격대 Y","团队 Y"},
+    {"Boss and arena X","Boss und Arena X","Boss et arène X","Jefe y arena X","Boss e arena X","Chefe e arena X","Боссы и арена X","우두머리와 투기장 X","首领与竞技场 X"},
+    {"Boss and arena Y","Boss und Arena Y","Boss et arène Y","Jefe y arena Y","Boss e arena Y","Chefe e arena Y","Боссы и арена Y","우두머리와 투기장 Y","首领与竞技场 Y"},
+    {"Mythic+ timer X","Mythisch+-Timer X","Chronomètre Mythique+ X","Temporizador de Mítica+ X","Timer Mitica+ X","Cronômetro de Mítica+ X","Таймер М+ X","쐐기돌 타이머 X","大秘境计时器 X"},
+    {"Mythic+ timer Y","Mythisch+-Timer Y","Chronomètre Mythique+ Y","Temporizador de Mítica+ Y","Timer Mitica+ Y","Cronômetro de Mítica+ Y","Таймер М+ Y","쐐기돌 타이머 Y","大秘境计时器 Y"},
+}
+-- (end one Move for everything)
 local locales={}
 for code,list in pairs(words) do
     local t={}
@@ -2246,6 +2281,7 @@ for code,list in pairs(words) do
     for _,row in ipairs(retailxTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 retail: Mythic+ timer and Edit Mode)
     for _,row in ipairs(pvpTerms) do t[row[1]]=row[beta4Column[code]] end
     for _,row in ipairs(rolesTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: role profiles and share codes)
+    for _,row in ipairs(moveTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: one Move for everything)
     locales[code]=t
 end
 -- (17.0) Retail World of Warcraft: a pack made for WoW: Forever alone (Integration/Providers.lua).

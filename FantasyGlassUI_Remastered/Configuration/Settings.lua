@@ -252,6 +252,22 @@ for _,link in ipairs({{"roleTank","Tank profile"},{"roleHealer","Healer profile"
     S.fields[link[1]].optional,S.fields[link[1]].link=true,true
 end
 -- (end role profiles)
+-- (17.0 in Fantasy Glass UI: one Move for everything) Each 17.0 piece moves on its own in Move mode (/fgui move,
+-- FantasyGlassUI_Remastered_Options/Move.lua): how far, in pixels, it stands from where the layout puts it. Party and
+-- linked rows, cast bars and the action bar inside the HUD (Presentation/Layout.lua L.plan), the raid roster where its
+-- dock puts it (Docking.lua L.roster), the boss and arena column (Gameplay/Opponents.lua O.geometry) and the retail
+-- Mythic+ timer (Gameplay/Keystone.lua K.spot). 0: where it always stood. Optional: saved data from before lacks them.
+S.placementShift={}
+for _,k in ipairs({{"partyDX","Party X"},{"partyDY","Party Y"},{"linkDX","Linked rows X"},{"linkDY","Linked rows Y"},
+    {"castDX","Cast bars X"},{"castDY","Cast bars Y"},{"barDX","Action bar X"},{"barDY","Action bar Y"},
+    {"raidDX","Raid roster X"},{"raidDY","Raid roster Y"},{"opponentDX","Boss and arena X"},{"opponentDY","Boss and arena Y"},
+    {"keystoneDX","Mythic+ timer X"},{"keystoneDY","Mythic+ timer Y"}}) do
+    field(k[1],k[2],0,{-200,-100,-50,-10,0,10,50,100,200},"Layout")
+    S.fields[k[1]].optional=true
+    S.placementShift[k[1]]=true
+end
+S.fields.keystoneDX.retail,S.fields.keystoneDY.retail=true,true
+-- (end one Move for everything)
 function S.spellList(value)
     if type(value)~="string" or #value>87 then return end
     local ids,seen={},{}
@@ -285,6 +301,7 @@ function S.valid(k,v)
         return true
     end
     if shifts[k] then return F.finite(v) and math.abs(v)<=1024 and v%1==0 end
+    if S.placementShift[k] then return F.finite(v) and math.abs(v)<=2000 and v%1==0 end   -- (one Move for everything)
     if k=="item" or k=="auraPin" then return F.finite(v) and v>=0 and v<=2147483647 and v==math.floor(v) end
     if k=="font" then return F.finite(v) and v>=70 and v<=200 and v==math.floor(v) end
     if k=="offsetX" or k=="offsetY" then return F.finite(v) and v==math.floor(v) and math.abs(v)<=4096 end

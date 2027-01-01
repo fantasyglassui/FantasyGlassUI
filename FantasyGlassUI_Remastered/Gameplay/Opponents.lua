@@ -30,12 +30,23 @@ function O.wanted(setting)
     return O.active==true and not F.safe and type(v)=="table" and v.hud==true and v[setting]==true
 end
 -- One column down the right side, where 16.x's boss and arena frames stood. Rows are 17.0's group rows.
-function O.geometry(v)
+-- (one Move for everything) opponentDX/opponentDY (Move mode) move the column, held on the screen (sw, sh: its size).
+function O.geometry(v,sw,sh)
     local base,line=L.groupMetrics(v)
     local w=v.font>=150 and 300 or 260
     local edge=v.edge or 12
     local cast=v.opponentCasts==true and line or 0
-    return w,base,base+cast+8,-(edge+98),180,cast
+    local step=base+cast+8
+    local x,y=-(edge+98),180
+    local dx,dy=v.opponentDX or 0,v.opponentDY or 0
+    if dx~=0 or dy~=0 then
+        sw=sw or UIParent:GetWidth()
+        sh=sh or UIParent:GetHeight()
+        local wide=(v.bossFrames==true and v.arenaFrames==true) and 2*w+12 or w
+        x=x+L.hold(dx,sw+x-wide,wide,sw)
+        y=y-L.hold(dy,sh/2-y,5*step-8,sh)
+    end
+    return w,base,step,x,y,cast
 end
 -- The column a set stands in: the arena one moves in when the boss frames are on too.
 function O.column(kind,v,w)

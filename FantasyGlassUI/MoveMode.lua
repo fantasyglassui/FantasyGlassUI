@@ -952,9 +952,9 @@ function ns:OpenPanelMenu(key)
     f:Show()
 end
 
-function ns:ToggleMove()
+function ns:ToggleMove(quiet)
     if not ns.moving and InCombatLockdown() then
-        ns:Print("Panels can't be moved in combat.")
+        if not quiet then ns:Print("Panels can't be moved in combat.") end
         return
     end
     ns.moving = not ns.moving
@@ -1049,11 +1049,47 @@ function ns:ToggleMove()
     if ns.moveBar then
         if ns.moving then ns.moveBar:Show(); ns:RefreshMoveBar() else ns.moveBar:Hide() end
     end
+    if quiet then return end
     if ns.moving then
         ns:Print("Move mode ON - drag the panels (they snap to the grid; hold Shift to place freely), right-click one for its own settings, then |cffffff00/fgui move|r again to lock.")
     else
         ns:Print("Move mode OFF - positions saved.")
     end
+end
+
+-- (17.0 in Fantasy Glass UI: one Move for everything) 17.0's Move mode (FantasyGlassUI_Remastered_Options/Move.lua)
+-- opens these panel movers with it and closes them with it (on: true / false), without the chat lines; its Frames /
+-- Panels / All chips show or hide them while it is open (ShowMovePanels17). The panels' own bar stands under 17.0's.
+-- A panel placed here is saved as it always was (this bar's Undo, Ctrl+Z, puts it back).
+local function PlaceBar17(under)
+    local bar = ns.moveBar
+    if not bar then return end
+    bar:ClearAllPoints()
+    bar:SetPoint("TOP", UIParent, "TOP", 0, under and -120 or -40)
+end
+function ns:MovePanels17(on)
+    if on then
+        if not ns.moving then
+            if InCombatLockdown() then return false end
+            ns:ToggleMove(true)
+        end
+        ns.moving17 = ns.moving == true
+        PlaceBar17(true)
+        return ns.moving == true
+    end
+    ns.moving17 = nil
+    if ns.moving then ns:ToggleMove(true) end
+    PlaceBar17(false)
+    return true
+end
+function ns:ShowMovePanels17(show)
+    if not ns.moving then return false end
+    for _, m in ipairs(ns.movables) do
+        if show then m.overlay:Show() else m.overlay:Hide() end
+    end
+    if ns.grid then if show then ns.grid:Show() else ns.grid:Hide() end end
+    if ns.moveBar then if show then ns.moveBar:Show() else ns.moveBar:Hide() end end
+    return true
 end
 
 -- Scale one or several panels (keys is a list). Returns false when it has to wait for combat to end.

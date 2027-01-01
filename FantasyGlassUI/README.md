@@ -55,7 +55,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui doctor` | Run diagnostics and see which fixes to prioritize |
 | `/fgui changed` | Review settings changed from their defaults and reset individual settings |
 | `/fgui setup` | Run the first-run setup again (also the "Run setup again" button in `/fgui`) |
-| `/fgui move` | Unlock every panel for dragging; type it again to lock |
+| `/fgui move` | Move everything: each 17.0 frame on its own (Review and Apply keeps them) and every panel; type it again to end. `/fgui move panels`: only the panels |
 | `/fgui test` | Preview mode: sample unit frames, raid frames, casts and swings |
 | `/fgui layout` | Open Layout and profiles › Moving and scale (move panels, a scale slider for each) |
 | `/fgui colors` | Open Look and themes › Class colors |

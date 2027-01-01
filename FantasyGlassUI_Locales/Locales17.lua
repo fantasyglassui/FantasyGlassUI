@@ -476,3 +476,37 @@ do
         end
     end
 end
+
+-- (17.0 in Fantasy Glass UI: one Move for everything) The /fgui help lines for /fgui move and /fgui move panels.
+do
+    local keys = {
+        "move everything: each 17.0 frame on its own and the 16.x panels (Review and Apply keeps the frames)",
+        "moves only the minimap, bags, quest list and bars (/fgui move moves everything)",
+    }
+    local T = {
+        deDE = { "alles verschieben: jeden 17.0-Rahmen für sich und die 16.x-Bereiche (Prüfen und Übernehmen behält die Rahmen)",
+                 "verschiebt nur Minikarte, Taschen, Questliste und Leisten (/fgui move verschiebt alles)" },
+        frFR = { "tout déplacer : chaque cadre 17.0 à part et les panneaux 16.x (Vérifier puis Appliquer garde les cadres)",
+                 "déplace seulement la minicarte, les sacs, la liste de quêtes et les barres (/fgui move déplace tout)" },
+        esES = { "moverlo todo: cada marco 17.0 por separado y los paneles 16.x (Revisar y Aplicar conserva los marcos)",
+                 "mueve solo el minimapa, las bolsas, la lista de misiones y las barras (/fgui move lo mueve todo)" },
+        ruRU = { "переместить всё: каждую рамку 17.0 отдельно и панели 16.x (Проверка и Применить сохраняют рамки)",
+                 "перемещает только миникарту, сумки, список заданий и панели (/fgui move перемещает всё)" },
+        ptBR = { "mover tudo: cada quadro 17.0 por si e os painéis 16.x (Revisar e Aplicar mantém os quadros)",
+                 "move só o minimapa, as bolsas, a lista de missões e as barras (/fgui move move tudo)" },
+        itIT = { "sposta tutto: ogni riquadro 17.0 per conto suo e i pannelli 16.x (Rivedi e Applica tiene i riquadri)",
+                 "sposta solo la minimappa, le borse, l'elenco missioni e le barre (/fgui move sposta tutto)" },
+        koKR = { "모두 옮기기: 17.0 프레임 하나하나와 16.x 패널 (검토 후 적용하면 프레임이 유지됩니다)",
+                 "미니맵, 가방, 퀘스트 목록, 단축바만 옮깁니다 (/fgui move는 모두 옮깁니다)" },
+        zhCN = { "移动全部：逐个移动 17.0 框体以及 16.x 面板（检查并应用后保留框体位置）",
+                 "只移动小地图、背包、任务列表和动作条（/fgui move 移动全部）" },
+    }
+    for code, words in pairs(T) do
+        local t = ns.locales[code]
+        if type(t) == "table" then
+            for i, key in ipairs(keys) do
+                if t[key] == nil then t[key] = words[i] end
+            end
+        end
+    end
+end
