@@ -1273,6 +1273,12 @@
      "new": true
     },
     {
+     "key": "follow17",
+     "label": "Every panel in the 17.0 design",
+     "desc": "While the 17.0 build is on, chat, bags, the quest tracker, the minimap, the bars and every window wear the design you chose in the 17.0 studio: its colours, its ornament and its window trim. Your own 16.x theme is kept and comes back when the 17.0 build is off or this is.",
+     "new": true
+    },
+    {
      "key": "zoneMood16",
      "label": "Zone moods: a slight tint by place",
      "desc": "Panels lean very slightly warm in cities and inns, cool in dungeons, violet in raids and red in battlegrounds and arenas. Each colour keeps its lightness, so words read exactly as before. Changes after a fight.",
@@ -3653,6 +3659,11 @@
   {
    "cmd": "/fgui welcome",
    "desc": "the 17.0 welcome again: design, layout and role",
+   "new": true
+  },
+  {
+   "cmd": "/fgui move more",
+   "desc": "moves the minimap, bags, quest list and bars (/fgui move places the 17.0 frames)",
    "new": true
   },
   {
