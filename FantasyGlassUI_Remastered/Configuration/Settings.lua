@@ -367,7 +367,7 @@ function S.import(s,base)
     local t={}
     for v in (s..";"):gmatch("(.-);") do t[#t+1]=v end
     local limit=({FG17A1=6,FG17A2=6,FG17A3=11,FG17A4=15,FG17A5=20,FG17A6=25,FG17A7=26,FG17A8=#portable})[t[1]]
-    if not limit or #t~=limit+1 then return nil,"Expected a 17.0 alpha design." end
+    if not limit or #t~=limit+1 then return nil,"Expected a Fantasy Glass UI design." end   -- (17.0 in Fantasy Glass UI: no alpha build names)
     local d=base and F.copy(base) or S.begin()
     for i,k in ipairs(portable) do
         if i>limit then break end
