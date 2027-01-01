@@ -2164,6 +2164,13 @@ local pvpTerms={
     {"Arena details","Arenadetails","Détails d’arène","Detalles de arena","Dettagli arena","Detalhes da arena","Сведения об арене","투기장 세부 정보","竞技场详情"},
     {"Interrupt ready mark","Markierung: Unterbrechung bereit","Repère d’interruption prête","Marca de interrupción lista","Indicatore interruzione pronta","Marca de interrupção pronta","Метка готовности прерывания","차단 준비 표시","打断就绪标记"},
 }
+-- (17.0 in Fantasy Glass UI: boss debuffs) Gameplay/BossAuras.lua; same columns as beta4Terms
+local bossAuraTerms={
+    {"Boss debuffs","Boss-Schwächungen","Affaiblissements sur les boss","Perjuicios en jefes","Penalità sui boss","Penalidades nos chefes","Эффекты на боссах","우두머리 약화 효과","首领减益效果"},
+    {"Arena debuffs","Arena-Schwächungen","Affaiblissements en arène","Perjuicios en arena","Penalità in arena","Penalidades na arena","Эффекты на противниках арены","투기장 약화 효과","竞技场减益效果"},
+    {"Debuff icons","Schwächungssymbole","Icônes d’affaiblissement","Iconos de perjuicios","Icone delle penalità","Ícones de penalidades","Значки эффектов","약화 효과 아이콘","减益图标"},
+}
+-- (end boss debuffs)
 -- (17.0 in Fantasy Glass UI: role profiles and share codes) Configuration/RoleProfiles.lua, Share.lua, the Roles tab
 -- and Design exchange; same columns as beta4Terms
 local rolesTerms={
@@ -2282,6 +2289,7 @@ for code,list in pairs(words) do
     for _,row in ipairs(pvpTerms) do t[row[1]]=row[beta4Column[code]] end
     for _,row in ipairs(rolesTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: role profiles and share codes)
     for _,row in ipairs(moveTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: one Move for everything)
+    for _,row in ipairs(bossAuraTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: boss debuffs)
     locales[code]=t
 end
 -- (17.0) Retail World of Warcraft: a pack made for WoW: Forever alone (Integration/Providers.lua).
