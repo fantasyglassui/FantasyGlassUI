@@ -792,6 +792,15 @@ do
     nest.bubbleGroupNotes, nest.bubbleWhisperPeek = "speechNotes", "speechNotes"     -- (16.2.1) notes of their own need Speech notes on
 end
 
+-- (17.0 in Fantasy Glass UI: nameplate extras) PlatesPlus.lua's switches in the Nameplates section, under their parents
+do
+    local place = "Frames and bars › Nameplates"
+    PLACE[place] = PLACE[place] or {}
+    for _, k in ipairs({ "plateThreat16", "plateCastTarget16", "plateImportant16", "plateInterrupt16" }) do table.insert(PLACE[place], k) end
+    local nest = ns.settingsNest
+    nest.plateCastTarget16, nest.plateImportant16, nest.plateInterrupt16 = "plateExtras", "plateExtras", "plateExtras"
+end
+
 -- (16.0, batch F) the analytics and Workbench extras, after the switches they sit with
 for sec, keys in pairs({
     ["Combat › Damage and threat"] = { "fightGaps16", "fightTools16", "deathPatterns16" },

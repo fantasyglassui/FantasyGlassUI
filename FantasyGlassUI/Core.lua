@@ -205,6 +205,11 @@ ns.defaults = {
     pullTimerBar     = true,        -- (14.5) a pull countdown also as a bar among the timers, in the theme
     plateHealthPlate = true,        -- (14.5) Starcut: the dark plate behind a nameplate's health text (its own switch)
     plateCastImportant = false,     -- (14.5) nameplate casts: only the spells the game counts as important
+    -- (17.0 in Fantasy Glass UI: nameplate extras, PlatesPlus.lua) all off as they come
+    plateThreat16 = false,          -- hostile plates in threat colours for the role you play now (group role / spec)
+    plateCastTarget16 = false,      -- under an enemy's cast, who it is aimed at ("You" for you)
+    plateImportant16 = false,       -- a glow on casts to interrupt (listed spells, or any from an elite or boss)
+    plateInterrupt16 = false,       -- your interrupt's icon on interruptible casts, bright when ready (17.0's interruptMark turns it on too)
     wipeReview       = false,        -- (14.5) a line after a wipe; /fgui wipe shows what went wrong
     procAlerts       = false,       -- (15.0) a proc the game lights also flashes its icon mid-screen
     procAlertSound   = true,        -- (15.0)   ...with a short sound
