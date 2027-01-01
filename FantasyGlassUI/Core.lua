@@ -637,6 +637,7 @@ ns.defaults = {
     barDivider17     = true,        -- (17.0) the design's divider over the main action bar
     glassPanels17    = true,        -- (17.0) chat and the quest tracker on glass you can read on
     minimapRing17    = true,        -- (17.0) the minimap's slim ring in the accent, with tick marks and an N
+    follow17         = true,        -- (17.0) every 16.x panel wears the 17.0 design chosen in its studio: the 17.0 look, not an extra
     combatTextSize16 = "GAME",      -- the scrolling combat text's size: GAME, SMALL, MEDIUM or LARGE
     ufFocusTarget    = true,        -- a small frame for what your focus is targeting
     ufThemeBars      = true,        -- (14.0) health and power bars lean a little toward the theme, their meaning kept

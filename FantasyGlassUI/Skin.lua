@@ -839,11 +839,13 @@ end)
 -- Existing divider handles follow Signature mode/theme; no new animation or polling.
 local signatureDividers = setmetatable({}, { __mode = "k" })
 local function SignatureDivider(t, fallback)
+    local art17 = ns.Ornament17 and ns.Ornament17()                  -- (17.0: the 17.0 design's ornament, Look17.lua)
     local art = ns.SignatureTexturePath and ns.SignatureTexturePath(ns.db and ns.db.theme, "divider", "windows")
-    local file = art and (ns.MEDIA .. "starcut\\" .. art .. ".tga") or fallback
+    local file = art17 or (art and (ns.MEDIA .. "starcut\\" .. art .. ".tga")) or fallback
     if t.scDividerArt ~= file then t:SetTexture(file); t.scDividerArt = file end
+    if ns.Ornament17Divider then ns.Ornament17Divider(t, art17) end
     if t.suiStar then
-        t.scDividerOwnMotif = art ~= nil
+        t.scDividerOwnMotif = art ~= nil or art17 ~= nil
         local show = not t.scDividerOwnMotif and t:IsShown()
         if show and not t.scDividerBreathe and ns.SkyBreathe then
             t.scDividerBreathe = true
@@ -884,6 +886,7 @@ function ns:Divider(parent, height)
         t:SetHeight(height or 12)
         ns:Paint(t, "SetVertexColor", "@second", 0.9)
     end
+    t.scDividerAlpha = (ns.style == "GLASS" and 1) or (ns.style == "CELESTIAL" and 0.85) or 0.9
     local fallback = ns.MEDIA .. ((ns.style == "GLASS" or ns.style == "CELESTIAL") and "line.tga" or "divider.tga")
     signatureDividers[t] = fallback
     SignatureDivider(t, fallback)
