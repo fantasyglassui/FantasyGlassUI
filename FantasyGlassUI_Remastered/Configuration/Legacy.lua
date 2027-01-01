@@ -155,6 +155,18 @@ function B.propose(source,kind)
         elseif source.moveGrid16 then notes[#notes+1]="Unmatched grid step skipped." end
         if source.raidSort=="role" then group.raidOrder="Role" elseif source.raidSort=="group" then group.raidOrder="Group" end
         if type(source.ufForecast)=="boolean" then group.forecast,group.shields=source.ufForecast,source.ufForecast end
+        -- (17.0 in Fantasy Glass UI: range fade) 16.x's range fade, at the nearest opacity 17.0 offers
+        if source.rangeFade16==true then
+            group.rangeFade="Party and raid"
+            local want=source.rangeFadeAlpha16
+            if F.finite(want) then
+                local best
+                for _,c in ipairs(S.fields.rangeAlpha.choices) do
+                    if not best or math.abs(c-want)<math.abs(best-want) then best=c end
+                end
+                group.rangeAlpha=best
+            end
+        end
     end
     local size=source
     if kind=="Layout" then size=source.size end
