@@ -1,5 +1,5 @@
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 
 ------------------------------------------------------------------------------------------
 -- (15.5, idea 140) Plan for a group of 2 to 5: "Plan for a group of" in the planner's Group section (or

@@ -1,5 +1,5 @@
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 ------------------------------------------------------------------------------------------
 -- (15.0) Dungeons for my level (/fgui guide dungeons, the planner window's "Dungeons for my level"): the dungeons
 -- that fit your level now (their level range, ns.PLANNER_DUNGEONS or Questie's src.dungeons) and the ones you reach

@@ -1,5 +1,5 @@
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 
 ------------------------------------------------------------------------------------------
 -- 13.5 A: dungeon runs in the route. A dungeon is a pseudo-hub (the "extra" hook, PlannerRoute's Build): ranked with

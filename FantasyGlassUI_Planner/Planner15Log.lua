@@ -1,5 +1,5 @@
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 ------------------------------------------------------------------------------------------
 -- (15.0) Route from any level. Plan my route has always planned from your level, where you stand and your quest
 -- log, never from a guide's first step. "Start from" (ns.db.plannerFromLog, the planner window) chooses how:

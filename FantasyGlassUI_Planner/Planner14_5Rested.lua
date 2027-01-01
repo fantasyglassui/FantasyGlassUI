@@ -1,5 +1,5 @@
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 ------------------------------------------------------------------------------------------
 -- (14.5) The rested experience planner, and which character to play today.
 --   * Where to log out: a plan cut by the time you can play ends at an inn when one is in reach (PlannerPace's

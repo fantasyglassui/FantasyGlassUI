@@ -1,6 +1,6 @@
 -- Nexus workbench: opt-in, local advisory tools. Explicit local settings writes and bounded session monitoring; no protected actions.
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 local R,H,S,D,A = ns.nextRuntime,ns.roadmap,ns.fantasy15,ns.integrationData,ns.api
 local N = {version=1}; ns.nexusWorkbench=N
 local B=assert(ns.nexusStorage,'Nexus storage must load first')

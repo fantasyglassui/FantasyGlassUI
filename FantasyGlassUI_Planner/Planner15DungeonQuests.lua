@@ -1,5 +1,5 @@
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 
 ------------------------------------------------------------------------------------------
 -- (15.0) Dungeon quest bundles (/fgui dungeonquests [dungeon]): every quest for a dungeon, gathered before you go,

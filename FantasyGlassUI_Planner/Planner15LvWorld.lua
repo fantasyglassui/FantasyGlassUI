@@ -1,5 +1,5 @@
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 ------------------------------------------------------------------------------------------
 -- (15.0) Levelling, part three: the world around the route (ideas A4, A5, A7, A13, A15, A17, A20).
 --   * Grind spots (/fgui guide grind): the best places to grind at your level on your continent, the experience an

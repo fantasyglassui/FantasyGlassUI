@@ -1,6 +1,6 @@
 -- Shared owned graphical renderer; no frames or timers at load.
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 local R,B=ns.nextRuntime,ns.nexusStorage
 local V={};ns.nexusView=V
 local canvas, tiles

@@ -1,5 +1,5 @@
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 ------------------------------------------------------------------------------------------
 -- (15.5) Levelling and the route, part two (ideas 30, 33, 36, 37, 39, 40):
 --   * Quest items (30; /fgui guide items): for each item still to collect in your log, the monsters that drop it, the

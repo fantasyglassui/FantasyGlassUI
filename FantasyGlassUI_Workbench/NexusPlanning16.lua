@@ -1,6 +1,6 @@
 -- Advisory calculations only. No restricted combat data or item movement.
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 local R,H,B=ns.nextRuntime,ns.roadmap,ns.nexusStorage
 local P={};ns.nexusPlanning=P
 local n,plain,array=B.number,B.plain,B.array

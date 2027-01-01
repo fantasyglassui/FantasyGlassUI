@@ -1,5 +1,5 @@
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 ------------------------------------------------------------------------------------------
 -- (15.5) Levelling and the route, part one (ideas 21, 22, 26, 27, 28, 31, 34, 35, 38):
 --   * Rebuild after a jump (21): a hearthstone, a portal or a summons puts you far from where you were: the route is

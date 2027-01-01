@@ -1,5 +1,5 @@
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" or type(ns.NewModule) ~= "function" then return end      -- (a test fixture without the module system: nothing to add)
+if type(ns) ~= "table" or type(ns.providers) == "table" or type(ns.NewModule) ~= "function" then return end      -- (a test fixture without the module system: nothing to add)
 local Secret = function(v) return ns:IsSecret(v) end
 local floor, max, min, ceil = math.floor, math.max, math.min, math.ceil
 local function Num(v)

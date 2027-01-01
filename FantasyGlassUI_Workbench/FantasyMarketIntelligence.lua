@@ -1,7 +1,7 @@
 -- (14.0) The gold ledger you keep by hand (/fgui gold record, /fgui gold ledger): income, spending,
 -- break-even and a cautious forecast.
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 local H, S = ns.roadmap, ns.fantasy15
 local M = {}
 S.market = M

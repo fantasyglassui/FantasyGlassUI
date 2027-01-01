@@ -1,5 +1,5 @@
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 ------------------------------------------------------------------------------------------
 -- (14.5) Danger on the route. After a route is made (a "route" hook), each step that leads somewhere risky is
 -- marked: step.danger = { elite = true, above = levels, died = true, zone = "contested" | "hostile" }:

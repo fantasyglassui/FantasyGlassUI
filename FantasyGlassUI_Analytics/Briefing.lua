@@ -1,5 +1,5 @@
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 
 ------------------------------------------------------------------------------------------
 -- Login briefing (11.11): a few seconds after you log in, one small window says what is waiting:

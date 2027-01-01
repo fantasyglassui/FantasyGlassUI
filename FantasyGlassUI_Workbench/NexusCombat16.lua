@@ -1,6 +1,6 @@
 -- Read-only cohort analysis of existing encounter records. No new subscriptions.
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 local R,H,B=ns.nextRuntime,ns.roadmap,ns.nexusStorage
 local Q={};ns.nexusCombat=Q
 -- (D, ns.integrationData, is read where needed)

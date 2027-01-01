@@ -1,5 +1,5 @@
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 ------------------------------------------------------------------------------------------
 -- Go: the planner's travel for a gold idea, as a trip on the guide panel (the folders plan's group D,
 -- ruling 9). The trip is laid as a planner job ("goldTrip": a slice a frame, never in a fight, only while

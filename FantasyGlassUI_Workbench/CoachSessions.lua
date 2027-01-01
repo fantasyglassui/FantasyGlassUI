@@ -1,7 +1,7 @@
 -- (14.0) The combat session coach (/fgui combat coach): your own rows from the game's damage meter sessions,
 -- and only rows the game marks as yours. Missing numbers are shown as missing, never as zero.
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 local H, R, S, A = ns.roadmap, ns.nextRuntime, ns.fantasy15, ns.api
 local C = {}
 S.sessions = C

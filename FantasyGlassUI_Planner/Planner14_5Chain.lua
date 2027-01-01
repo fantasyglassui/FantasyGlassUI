@@ -1,5 +1,5 @@
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 ------------------------------------------------------------------------------------------
 -- (14.5) Quest chains shown as a chain. After a route is made (a "route" hook), each quest step of a quest that
 -- is part of a chain carries step.chain = { at, of, last }: which step of the chain it is, how many there are,

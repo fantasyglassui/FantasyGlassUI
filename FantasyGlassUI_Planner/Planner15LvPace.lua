@@ -1,5 +1,5 @@
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 ------------------------------------------------------------------------------------------
 -- (15.0) Levelling, part two: your pace (ideas A3, A6, A11, A19). All of it reads the day book the main add-on keeps
 -- (PlannerDays15.lua: seconds, experience and levels by day and zone, and where you went today and yesterday).

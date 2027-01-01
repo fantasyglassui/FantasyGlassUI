@@ -1,5 +1,5 @@
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 ------------------------------------------------------------------------------------------
 -- (14.5) Professions on the route: crafting for skill. The planner already trains your professions (a stop at
 -- the trainer when a skill reaches its cap: PlannerStops.lua) and gathers on the way (the nodes you have

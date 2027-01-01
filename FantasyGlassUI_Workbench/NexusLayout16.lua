@@ -1,6 +1,6 @@
 -- Transactional, bounded Studio layout draft editing. No live frame movement or timers.
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 local R,B,S,D=ns.nextRuntime,ns.nexusStorage,ns.fantasy15,ns.integrationData
 local L={};ns.nexusLayout=L
 local function copy(v)return S.clean(v)end

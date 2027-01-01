@@ -1,5 +1,5 @@
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 -- Ways to make gold: Crafting for profit and auction flipping (group D). Plugs into Gold.lua through ns.GoldRegister.
 local Secret = function(v) return ns:IsSecret(v) end
 local floor, max, min, huge = math.floor, math.max, math.min, math.huge

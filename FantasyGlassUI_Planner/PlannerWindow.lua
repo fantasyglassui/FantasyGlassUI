@@ -1,5 +1,5 @@
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 ------------------------------------------------------------------------------------------
 -- The route planner's own window (the folders plan, ruling 10). At the top, what you follow: the
 -- plan's first lines and the step you are on, or the trip you are on, or that you follow no plan, and

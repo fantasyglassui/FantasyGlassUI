@@ -1,5 +1,5 @@
 local ns = _G.FantasyGlassUI
-if type(ns) ~= "table" then return end
+if type(ns) ~= "table" or type(ns.providers) == "table" then return end      -- (16.2.2) a 17.0 core (it has providers; 16.x never does): stay quiet
 -- The final marker is only trusted if all expected modules registered.
 local registered = {}
 for _, m in ipairs(ns.modules or {}) do registered[m.key] = true end
