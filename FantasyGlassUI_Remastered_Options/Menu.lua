@@ -14,7 +14,7 @@ group("Studio","Appearance","design quality motion finish material sky wellStyle
 group("Studio","Portraits","portraits portraitSize portraitShape portraitCrop targetCrop portraitSpace partyFaces portraitStyle portraitTrim portraitTone")
 group("Studio","Information","displayHP growth barHeight auraTrim")
 group("Studio","Menu style","menuDensity controlSkin selectionMark controlSize panelShade headerArt lineArt workMode")
-group("Layout","Placement","hud layout offsetX offsetY snap links anchor edge frameWidth frameHeight pairGap leadX leadY targetX targetY pairMode bossFrames arenaFrames arenaDetails")   -- (17.0 in Fantasy Glass UI: boss and arena frames)
+group("Layout","Placement","hud layout offsetX offsetY snap links anchor edge frameWidth frameHeight pairGap leadX leadY targetX targetY pairMode bossFrames arenaFrames arenaDetails bossAuras bossAuraCount arenaAuras")   -- (17.0 in Fantasy Glass UI: boss and arena frames; boss debuffs)
 group("Layout","Party and raid","party partySelf partyPets partyOrder groupSize groupSignal groupDetail raid roles raidCues raidColumns raidOrder roleArt raidEdge rangeFade rangeAlpha")   -- (17.0 in Fantasy Glass UI: range fade)
 group("Layout","Health","low debuff shields forecast forecastText healthTicks healthSurface healthCue healthEdge")
 group("Layout","Casting","cast linkedCasts opponentCasts playerCast castFlow castTime castCue castTicks castState castLatency castSurface castWeight castEdge interruptMark")

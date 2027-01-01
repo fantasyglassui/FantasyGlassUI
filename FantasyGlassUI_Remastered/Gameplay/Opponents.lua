@@ -37,6 +37,7 @@ function O.geometry(v,sw,sh)
     local edge=v.edge or 12
     local cast=v.opponentCasts==true and line or 0
     local step=base+cast+8
+    step=step+O.auraRow(v,line)      -- (17.0 in Fantasy Glass UI: boss debuffs) room for the icon row under each frame
     local x,y=-(edge+98),180
     local dx,dy=v.opponentDX or 0,v.opponentDY or 0
     if dx~=0 or dy~=0 then
@@ -48,6 +49,18 @@ function O.geometry(v,sw,sh)
     end
     return w,base,step,x,y,cast
 end
+-- (17.0 in Fantasy Glass UI: boss debuffs) The debuff choice for a set (Off, Mine, Group), and the room its icon row
+-- takes under each frame (Gameplay/BossAuras.lua): one group line when either set shows a row.
+function O.auraMode(v,kind)
+    local mode=type(v)=="table" and v[kind=="arena" and "arenaAuras" or "bossAuras"]
+    if (mode=="Mine" or mode=="Group") and v[kind=="arena" and "arenaFrames" or "bossFrames"]==true then return mode end
+    return "Off"
+end
+function O.auraRow(v,line)
+    if O.auraMode(v,"boss")=="Off" and O.auraMode(v,"arena")=="Off" then return 0 end
+    return line
+end
+-- (end boss debuffs)
 -- The column a set stands in: the arena one moves in when the boss frames are on too.
 function O.column(kind,v,w)
     local x=select(4,O.geometry(v))
@@ -105,6 +118,7 @@ function O.update(unit)
     F.units.draw(f,F.units.read(unit),unit)
     O.cast(unit)
     O.details(unit)
+    if F.bossAuras then F.bossAuras.draw(unit) end   -- (17.0 in Fantasy Glass UI: boss debuffs)
 end
 -- (17.0 in Fantasy Glass UI: arena details) With arenaDetails on (off by default), each arena frame has a small strip
 -- at its left: the enemy's spec icon (GetArenaOpponentSpec, GetSpecializationInfoByID), their PvP trinket (the game's
@@ -372,11 +386,13 @@ function O.sync()
             F.units.format(b.card,v,w,h,true,true,nil,nil,style)
             if line>0 then F.encounter.fitCast(b.card,w,line,h)
             elseif b.card.cast then F.encounter.clearMeter(b.card.cast) end
+            if F.bossAuras then F.bossAuras.fit(b.card,e.unit,v,w,h+line) end   -- (17.0 in Fantasy Glass UI: boss debuffs)
             b.card.portraitDirty=true
             if not b.watched then RegisterUnitWatch(b) b.watched=true end
         else
             if b.watched then UnregisterUnitWatch(b) b.watched=nil end
             if b.card.cast then F.encounter.clearMeter(b.card.cast) end
+            if F.bossAuras then F.bossAuras.fit(b.card,e.unit,nil) end   -- (17.0 in Fantasy Glass UI: boss debuffs)
             b:Hide()
         end
     end
@@ -427,6 +443,7 @@ local function start(o)
             if not C.hidden(u) and O.tokens[u] then O.cast(u) end
         end)
     end
+    if F.bossAuras then F.bossAuras.start(o) end   -- (17.0 in Fantasy Glass UI: boss debuffs) UNIT_AURA for boss1-5, arena1-5
     O.sync()
 end
 R.register("Opponents",{world=true,wanted=function()

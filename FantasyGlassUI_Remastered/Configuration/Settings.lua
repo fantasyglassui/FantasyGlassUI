@@ -268,6 +268,15 @@ for _,k in ipairs({{"partyDX","Party X"},{"partyDY","Party Y"},{"linkDX","Linked
 end
 S.fields.keystoneDX.retail,S.fields.keystoneDY.retail=true,true
 -- (end one Move for everything)
+-- (17.0 in Fantasy Glass UI: boss debuffs) The debuffs the player (Mine) or their group (Group) put on each boss, as a
+-- row of small icons with the game's timer swipe under its 17.0 boss frame (Gameplay/BossAuras.lua); arenaAuras the
+-- same on the arena frames; bossAuraCount the most icons in a row. A new extra, so Off. Optional: saved data from
+-- before lacks them.
+field("bossAuras","Boss debuffs","Off",{"Off","Mine","Group"},"Layout")
+field("bossAuraCount","Debuff icons",6,{4,6,8},"Layout")
+field("arenaAuras","Arena debuffs","Off",{"Off","Mine","Group"},"Layout")
+for _,k in ipairs({"bossAuras","bossAuraCount","arenaAuras"}) do S.fields[k].optional=true end
+-- (end boss debuffs)
 function S.spellList(value)
     if type(value)~="string" or #value>87 then return end
     local ids,seen={},{}

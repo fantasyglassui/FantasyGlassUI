@@ -47,6 +47,7 @@ Gameplay\Vitality.lua
 Gameplay\Group.lua
 Gameplay\Units.lua
 Gameplay\Opponents.lua
+Gameplay\BossAuras.lua
 Gameplay\Raid.lua
 Gameplay\Trial.lua
 Gameplay\Journal.lua
