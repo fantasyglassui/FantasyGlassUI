@@ -34,12 +34,13 @@ function ns:ReforgedRecorderWanted(...)
     local api = C_AddOns
     for i = 1, select("#", ...) do
         local addon = select(i, ...)
-        local absent = false
-        if api and type(api.IsAddOnLoaded) == "function" then
+        -- (17.0) a pack made for WoW: Forever alone is never wanted on retail (ClientValues.lua: ns.RETAIL_OFF)
+        local absent = ns.IsRetail and addon == "FantasyGlassUI_Planner" and self.ClientOff ~= nil and self:ClientOff("planner") ~= nil
+        if not absent and api and type(api.IsAddOnLoaded) == "function" then
             local ok, loaded = pcall(api.IsAddOnLoaded, addon)
             if ok and not self:IsSecret(loaded) and loaded == true then return true end
         end
-        if api and type(api.DoesAddOnExist) == "function" then
+        if not absent and api and type(api.DoesAddOnExist) == "function" then
             local ok, exists = pcall(api.DoesAddOnExist, addon)
             absent = ok and not self:IsSecret(exists) and exists == false
         end

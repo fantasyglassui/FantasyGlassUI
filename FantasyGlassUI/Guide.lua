@@ -2367,7 +2367,7 @@ function ns:GuideList()
 end
 
 -- Quest guides, the route planner and the gold advisor are for everyone since 13.0.
-function ns:GuideOn() return routeAvailable and not (ns.db and ns.db.questGuide == false) end
+function ns:GuideOn() return routeAvailable and not (ns.db and ns.db.questGuide == false) and not (ns.ClientOff and ns:ClientOff("questGuide")) end
 -- The switch (on the Guide tab, and in the setup) was changed: put that into effect.
 function ns:GuideApplySwitch()
     if ns.ApplyMinimapExtras then pcall(ns.ApplyMinimapExtras, ns) end   -- (the planner's minimap button shows only with guides on)

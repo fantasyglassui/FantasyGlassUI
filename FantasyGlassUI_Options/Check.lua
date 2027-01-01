@@ -134,6 +134,14 @@ function ns:SelfCheck(quiet)
     local theme = ns.themes[ns.db.theme]
     add("Fantasy Glass UI " .. ns.version .. " by " .. ns.author .. " - self-check")
     add(format("Client %s (build %s), interface %s, locale %s", tostring(ver), tostring(build), tostring(toc), tostring(GetLocale and GetLocale() or "?")))
+    add("Game: " .. tostring(ns.clientName or "unknown"))          -- (17.0) WoW: Forever or retail (ClientValues.lua)
+    if ns.IsRetail and type(ns.RETAIL_OFF) == "table" then
+        local keys = {}
+        for key in pairs(ns.RETAIL_OFF) do keys[#keys + 1] = key end
+        table.sort(keys)
+        add("Off on retail World of Warcraft:")
+        for _, key in ipairs(keys) do add(format("  %-20s %s", key, ns.RETAIL_OFF[key])) end
+    end
     add(format("Profile: %s   Theme: %s   Lettering: %s   Role: %s", tostring(ns.profile), theme and theme.name or tostring(ns.db.theme),
         tostring(ns.db.fontStyle), tostring(ns.db.role or "not set")))
     add("Rounded corners: " .. (ns.roundOK and (ns.db.rounded and "supported, on" or "supported, off") or "not supported by this client"))
@@ -313,6 +321,7 @@ function ns:SelfCheck(quiet)
             listed[m.key] = true
             local state = ns.loaded[m.key] and "running" or (ns.db[m.key] and "NOT RUNNING" or "")
             if ns.healthOff[m.key] and not ns.loaded[m.key] then state = "off after the game's update (/fgui health)" end
+            if ns.ClientOff and ns:ClientOff(m.key) then state = "off on retail: " .. ns:ClientOff(m.key) end      -- (17.0)
             if ns.steppedAside[m.key] then state = "left to " .. ns.steppedAside[m.key] .. " (another add-on that does this)" end
             if ns.aurasLocked and ns.db[m.key] then
                 if m.key == "auraBars" or m.key == "raidFrames" then state = "the game's own, restyled"

@@ -13,6 +13,38 @@ function ns:IsSecret(v)
     end
     return false
 end
+-- (17.0) Which game this is: WoW: Forever (interface 16xxx, version 1.x) or retail World of Warcraft (interface
+-- 110000 and up). Read once, here, before any other file: ns.IsForever, ns.IsRetail, ns.interface, ns.clientName.
+-- An unreadable build is neither (everything behaves as on Forever, as before).
+do
+    local version, toc
+    if type(GetBuildInfo) == "function" then
+        local ok, v, _, _, t = pcall(GetBuildInfo)
+        if ok then version, toc = v, t end
+    end
+    toc = (not ns:IsSecret(toc)) and tonumber(toc) or nil
+    version = (not ns:IsSecret(version)) and type(version) == "string" and version or nil
+    ns.interface = toc
+    ns.IsForever = toc ~= nil and toc >= 16000 and toc < 17000 and (version == nil or version:match("^1%.") ~= nil)
+    ns.IsRetail = toc ~= nil and toc >= 110000 and toc < 1000000
+    ns.clientName = ns.IsRetail and "Retail" or ns.IsForever and "WoW: Forever" or "unknown"
+end
+-- (17.0) Parts that cannot work on retail World of Warcraft, each with the one line the self-check shows. They are
+-- not started there (ns:ReforgedFeatureAvailable), their folder is not loaded (ns:LoadFolder), and their switch is
+-- left out of the options. Nothing here applies on WoW: Forever.
+local RETAIL_PLANNER = "the quest planner and guides are made from WoW: Forever's quests and maps"
+ns.RETAIL_OFF = {
+    swingTimer = "retail has no swing timer events (PLAYER_SWING) and keeps the combat log from add-ons",
+    planner = RETAIL_PLANNER, questGuide = RETAIL_PLANNER, minimapPlanner = RETAIL_PLANNER, shareRoute = RETAIL_PLANNER,
+    followLeaderRoute = RETAIL_PLANNER, plannerGroupCode = RETAIL_PLANNER, plannerReplayPlan = RETAIL_PLANNER,
+    plannerNextTrain = RETAIL_PLANNER, plannerTurninBatch = RETAIL_PLANNER, plannerAltLight = RETAIL_PLANNER,
+}
+-- The reason a part is off on this client, or nil when it may run here.
+function ns:ClientOff(key)
+    if not ns.IsRetail or type(key) ~= "string" then return nil end
+    return ns.RETAIL_OFF[key]
+end
+
 -- WoW Forever stops add-ons messaging other players (add-on messages and chat) inside instances.
 function ns:MessagingLocked()
     local fn = C_ChatInfo and C_ChatInfo.InChatMessagingLockdown
@@ -24,7 +56,11 @@ end
 -- The same, said to the player when something they asked for could not be sent. True when locked.
 function ns:SayMessagingLocked()
     if not ns:MessagingLocked() then return false end
-    ns:Print("WoW Forever does not let add-ons send messages to other players here. Try again outside the instance.")
+    if ns.IsRetail then                                          -- (17.0) the same rule on retail World of Warcraft
+        ns:Print("The game does not let add-ons send messages to other players here. Try again outside the instance.")
+    else
+        ns:Print("WoW Forever does not let add-ons send messages to other players here. Try again outside the instance.")
+    end
     return true
 end
 -- Is this value plainly equal to that one? In combat the game hands add-ons values they may hold but

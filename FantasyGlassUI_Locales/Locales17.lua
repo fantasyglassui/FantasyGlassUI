@@ -691,3 +691,38 @@ if type(ns.locales.zhCN) == "table" then
     ns.locales.zhCN["Chat, bags, the minimap, the quest list and bars wear the design you pick in the studio."] = "聊天框、背包、小地图、任务列表和动作条都穿上你在工作室中选择的设计。"
     ns.locales.zhCN["Nothing is lost: /fgui classic opens the classic settings and /fgui move more moves the rest."] = "什么都没丢：/fgui classic 打开经典设置，/fgui move more 移动其余部分。"
 end
+
+-- (17.0) Retail World of Warcraft: the words for a part made for WoW: Forever alone (FantasyGlassUI/Folders.lua),
+-- and for the instance rule on messages there (FantasyGlassUI/ClientValues.lua).
+do
+    local keys = {
+        "This part is made for WoW: Forever and is off on retail World of Warcraft. /fgui check says why.",
+        "The game does not let add-ons send messages to other players here. Try again outside the instance.",
+    }
+    local T = {
+        deDE = { "Dieser Teil ist für WoW: Forever gemacht und im aktuellen World of Warcraft (Retail) aus. /fgui check sagt, warum.",
+                 "Das Spiel lässt Add-ons hier keine Nachrichten an andere Spieler senden. Versuche es außerhalb der Instanz erneut." },
+        frFR = { "Cette partie est faite pour WoW: Forever et reste désactivée sur World of Warcraft (Retail). /fgui check dit pourquoi.",
+                 "Le jeu ne laisse pas les add-ons envoyer de messages aux autres joueurs ici. Réessayez hors de l'instance." },
+        esES = { "Esta parte está hecha para WoW: Forever y está apagada en World of Warcraft (Retail). /fgui check dice por qué.",
+                 "El juego no deja que los accesorios envíen mensajes a otros jugadores aquí. Inténtalo fuera de la instancia." },
+        ruRU = { "Эта часть сделана для WoW: Forever и выключена в World of Warcraft (Retail). /fgui check объясняет почему.",
+                 "Игра не позволяет модификациям отправлять сообщения другим игрокам здесь. Попробуйте снова вне подземелья." },
+        ptBR = { "Esta parte foi feita para WoW: Forever e fica desligada no World of Warcraft (Retail). /fgui check diz por quê.",
+                 "O jogo não deixa os addons enviarem mensagens a outros jogadores aqui. Tente de novo fora da instância." },
+        itIT = { "Questa parte è fatta per WoW: Forever ed è spenta in World of Warcraft (Retail). /fgui check dice perché.",
+                 "Il gioco non permette agli add-on di inviare messaggi agli altri giocatori qui. Riprova fuori dall'istanza." },
+        koKR = { "이 기능은 WoW: Forever용이라 World of Warcraft(리테일)에서는 꺼져 있습니다. 이유는 /fgui check에서 볼 수 있습니다.",
+                 "이곳에서는 게임이 애드온이 다른 플레이어에게 메시지를 보내는 것을 허용하지 않습니다. 인스턴스 밖에서 다시 시도하세요." },
+        zhCN = { "此部分为 WoW: Forever 制作，在正式服《魔兽世界》中关闭。/fgui check 会说明原因。",
+                 "游戏不允许插件在此处向其他玩家发送消息。请在副本外再试。" },
+    }
+    for code, words in pairs(T) do
+        local t = ns.locales[code]
+        if type(t) == "table" then
+            for i, key in ipairs(keys) do
+                if t[key] == nil then t[key] = words[i] end
+            end
+        end
+    end
+end

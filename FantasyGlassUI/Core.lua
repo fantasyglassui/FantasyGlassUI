@@ -858,6 +858,7 @@ ns.reforgedAnalyticsKeys = {
 -- (FantasyGlassUI_Workbench/Gathering16.lua, its last file, sets ns.workbenchReady16).
 ns.workbenchKeys16 = { craftPlan16 = true, shopList16 = true, recipeFinder16 = true, gatherRoute16 = true, craftRequests16 = true, profMilestones16 = true }
 function ns:ReforgedFeatureAvailable(key)
+    if self.ClientOff and self:ClientOff(key) then return false end        -- (17.0) a part that cannot work on this client (ClientValues.lua)
     if self.workbenchKeys16 and self.workbenchKeys16[key] then return self.workbenchReady16 == true end
     return not self.reforgedAnalyticsKeys[key] or self.reforgedAnalyticsReady == true
 end
@@ -2861,6 +2862,7 @@ function ns:InitDB()
     if root.aurasLocked == nil then
         local ok, _, _, _, toc = pcall(GetBuildInfo)
         if ok and toc == 16001 then root.aurasLocked = true end        -- WoW Forever: confirmed in game
+        if ns.IsRetail then root.aurasLocked = true end                 -- (17.0) retail 12.x: the same aura restrictions in a fight
     end
     ns.aurasLocked = root.aurasLocked and true or false
     return ns.db
