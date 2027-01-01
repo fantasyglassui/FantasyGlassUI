@@ -17,6 +17,8 @@ One add-on restyles everything you look at in WoW Forever and retail World of Wa
 - **Its look everywhere:** chat, bags, minimap, quest list, bars and tooltips follow the design you pick.
 - **Boss and arena frames** of its own, and the setup offers to bring your 16.2 settings across for review.
 - **Runs on retail too** (interface 120107); the Planner and swing timer stay WoW: Forever only.
+- **New extras, all off until you turn them on:** layouts that switch with your role or spec, your whole setup as a code to share, fading for out-of-range party and raid members, arena details (spec, trinket, diminishing returns), a mark that shows when your interrupt is ready, and on retail a Mythic+ timer and moving our frames from Edit Mode.
+- **Nameplates in the design** you pick, like the rest of the screen.
 - **Nothing lost:** every other feature and the packs stay; `/fgui classic` opens their settings.
 
 ## New in 16.2.1
