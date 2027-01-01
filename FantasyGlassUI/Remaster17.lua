@@ -242,7 +242,7 @@ for w in ("access actions activity alerts allocation alternatives analytics atla
     .. "layers layout layouts ledger legacy legacyreview legs library market migrate move notices objectives offers overview "
     .. "packs pairreview pantry perf performance pin places plan position preflight preset pressure profiler profiles "
     .. "profiles16 projects pulse questmap quests quiet quotes reading recap recipes recover recovery rehearse remember "
-    .. "reorder report resources restore restoreview resume retest review roster rules runs runtime safe scenes search "
+    .. "reorder report resources restore restoreview resume retest review roles roster rules runs runtime safe scenes search "
     .. "sections set settings setup share shareview showcase signals signatures slot stability stacks stars status stock "
     .. "studio styles supplies swatches textsize thresholds timeline tools track transfer transitions trends triage trial "
     .. "undo units vault versions vitality warnings watch where windows wizard workbench"):gmatch("%S+") do ns.WORDS17[w] = true end
@@ -294,6 +294,8 @@ ns.HELP17 = {
     { "/fgui formation", "raid formation" },
     { "/fgui status", "how 17.0 is doing" },
     { "/fgui profiles", "17.0 profiles: copy from a character, history" },
+    { "/fgui share", "your whole 17.0 setup as one code to copy; paste one there to preview it" },   -- (17.0 in Fantasy Glass UI: share your setup)
+    { "/fgui roles", "link a saved 17.0 profile to each role and spec" },                             -- (17.0 in Fantasy Glass UI: role profiles)
     { "/fgui resume", "17.0 out of its safe mode" },
     { "/fgui classic", "the 16.x settings window" },
     { "/fgui classic <command>", "the 16.x command of that name" },

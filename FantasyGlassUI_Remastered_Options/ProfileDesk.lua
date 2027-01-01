@@ -6,8 +6,8 @@ local amber={1,.82,.5}
 local B={}
 F.profileDesk=B
 local A,D=F.profiles,F.store
-local modes={"Overview","Characters","History","Legacy"}
-local tabs={"Overview","Copy settings","History","16.2.1"}
+local modes={"Overview","Characters","History","Legacy","Roles"}
+local tabs={"Overview","Copy settings","History","16.2.1","Roles"}   -- (17.0 in Fantasy Glass UI: role profiles)
 local filters={"All","Appearance","Placement","Comfort","Readouts"}
 local p,draw,refresh,choose
 local function visible(t,v) if v then t:Show() else t:Hide() end end
@@ -160,14 +160,71 @@ choose=function(i)
     if B.entries[i] then B.view,B.error=A.preview(B.mode,B.entries[i],W.hub.draft) end
     draw()
 end
+-- (17.0 in Fantasy Glass UI: role profiles) Link a saved profile to each role and spec (Configuration/RoleProfiles.lua).
+-- Each click edits the studio draft only; Review changes, then Apply, keeps it.
+local RP=F.roleProfiles
+local function drawRoles()
+    local d=W.hub.draft
+    local on=d.values.profileByRole==true
+    p.roleToggle.caption:SetText(T("Profile by role").."    /    "..T(on and "On" or "Off"))
+    p.roleToggle:highlight(on)
+    for i,b in ipairs(p.roleRows) do
+        local r=B.links[i]
+        b.key=r and r.key
+        if r then
+            b.name:SetText(r.label)
+            b.value:SetText(S.display(r.key,d.values[r.key]))
+            b:highlight(d.values[r.key]~="")
+            b:Show()
+        else b:Hide() end
+    end
+    local _,names=F.library.readAll()
+    local count=names and #names or 0
+    p.roleNote:SetText(T(count==0 and "No saved profiles yet. Save your applied settings with /fgui library save <name>, then link it here."
+        or "Click to pick the saved profile for each. It goes on when your role or spec changes, out of combat only. /fgui library save <name> saves another."))
+    visible(p.roleReview,#S.changed(d)>0)
+end
+local function rolesList()
+    local list={}
+    for _,k in ipairs({"TANK","HEALER","DAMAGER"}) do
+        local role=RP.roles[k]
+        list[#list+1]={key=role[1],label=T(role[2])}
+    end
+    if RP.hasSpecs() then
+        for i,key in ipairs(RP.specs) do list[#list+1]={key=key,label=RP.specName(i)} end
+    end
+    return list
+end
+-- The next saved profile for a role (none, then each in name order); a name no longer saved counts as none.
+function B.cycle(key,step)
+    local d=W.hub.draft
+    local _,names=F.library.readAll()
+    local list={""}
+    for _,name in ipairs(names or {}) do list[#list+1]=name end
+    local at=1
+    for i,name in ipairs(list) do if name==d.values[key] then at=i end end
+    S.edit(d,key,list[(at-1+(step or 1))%#list+1])
+    drawRoles()
+end
+function B.toggle()
+    local d=W.hub.draft
+    S.edit(d,"profileByRole",d.values.profileByRole~=true)
+    drawRoles()
+end
 refresh=function()
     local mode=B.mode
     for i,b in ipairs(p.tabs) do b:highlight(mode==modes[i]) end
     B.sourcePage,B.entries,B.view,B.error,B.skipped,B.control,B.confirm=1,{},nil,nil,nil,nil,nil
     clearRows()
     local overview=mode=="Overview"
-    visible(p.overview,overview) visible(p.editor,not overview)
+    visible(p.overview,overview) visible(p.editor,not overview and mode~="Roles") visible(p.roles,mode=="Roles")
     if overview then summary() return end
+    if mode=="Roles" then
+        B.links=rolesList()
+        p.note:SetText(T("Only profiles you saved are used. The switch waits for the end of a fight. /fgui undo goes back."))
+        drawRoles()
+        return
+    end
     if mode=="History" then
         local rows=A.history()
         B.control=A.historyReview()
@@ -184,7 +241,7 @@ local function build()
     p.tabs={}
     for i,k in ipairs(tabs) do
         local mode=modes[i]
-        p.tabs[i]=U.button(p,246+(i-1)*146,16,139,44,T(k),function() B.mode=mode refresh() end)
+        p.tabs[i]=U.button(p,246+(i-1)*118,16,112,44,T(k),function() B.mode=mode refresh() end)
     end
     p.refresh=U.button(p,836,16,133,44,T("Refresh"),refresh)
     p.back=U.button(p,978,16,134,44,T("Back"),function() W.back("Home") end)
@@ -238,6 +295,22 @@ local function build()
     p.message=U.label(e,385,157,660,163,"",18,muted,"CENTER")
     p.next=U.button(e,347,453,214,47,"",function() B.page=B.page%math.ceil(#B.filtered/6)+1 draw() end)
     p.review=U.button(e,828,453,260,47,T("Review changes"),stage)
+    -- (17.0 in Fantasy Glass UI: role profiles) the Roles tab
+    p.roles=U.box(p,24,82,1088,510)
+    local rb=p.roles rb.panel=p
+    p.roleToggle=U.button(rb,0,0,540,50,"",function() B.toggle() end)
+    p.roleToggle.helpText=T("Off by default. On: when your role or spec changes, its linked profile goes on, out of combat.")
+    p.roleRows={}
+    for i=1,7 do
+        local b=U.button(rb,i<=3 and 0 or 548,62+(i<=3 and i-1 or i-4)*60,540,54,"",function(self,mouse)
+            if self.key then B.cycle(self.key,mouse=="RightButton" and -1 or 1) end
+        end)
+        b.name=U.label(b,16,0,230,54,"",17)
+        b.value=U.label(b,250,0,276,54,"",17,amber,"RIGHT")
+        p.roleRows[i]=b
+    end
+    p.roleNote=U.label(rb,0,316,800,120,"",16,muted)
+    p.roleReview=U.button(rb,828,453,260,47,T("Review changes"),function() W.back("Review") end)
     p.note=U.label(p,25,597,1085,72,"",16,muted)
 end
 function B.open(hub,mode)

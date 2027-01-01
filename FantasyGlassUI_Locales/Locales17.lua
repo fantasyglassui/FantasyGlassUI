@@ -442,3 +442,37 @@ do
         end
     end
 end
+
+-- (17.0 in Fantasy Glass UI: role profiles and share codes) The /fgui help lines for /fgui share and /fgui roles.
+do
+    local keys = {
+        "your whole 17.0 setup as one code to copy; paste one there to preview it",
+        "link a saved 17.0 profile to each role and spec",
+    }
+    local T = {
+        deDE = { "dein ganzes 17.0-Setup als ein Code zum Kopieren; füge dort einen ein, um ihn vorab anzusehen",
+                 "ein gespeichertes 17.0-Profil mit jeder Rolle und Spezialisierung verknüpfen" },
+        frFR = { "toute votre configuration 17.0 en un code à copier ; collez-en un ici pour le prévisualiser",
+                 "lier un profil 17.0 enregistré à chaque rôle et spécialisation" },
+        esES = { "toda tu configuración 17.0 como un código para copiar; pega uno ahí para previsualizarlo",
+                 "vincular un perfil 17.0 guardado a cada rol y especialización" },
+        ruRU = { "вся ваша настройка 17.0 одним кодом для копирования; вставьте код туда, чтобы посмотреть его",
+                 "привязать сохранённый профиль 17.0 к каждой роли и специализации" },
+        ptBR = { "toda a sua configuração 17.0 em um código para copiar; cole um ali para pré-visualizá-lo",
+                 "vincular um perfil 17.0 salvo a cada função e especialização" },
+        itIT = { "tutta la tua configurazione 17.0 in un codice da copiare; incollane uno lì per vederne l'anteprima",
+                 "collegare un profilo 17.0 salvato a ogni ruolo e specializzazione" },
+        koKR = { "17.0 설정 전체를 복사할 코드 하나로; 그곳에 코드를 붙여 넣어 미리 보기",
+                 "저장한 17.0 프로필을 역할과 전문화마다 연결" },
+        zhCN = { "把你的整套 17.0 设置变成一个可复制的代码；在那里粘贴代码即可预览",
+                 "把已保存的 17.0 配置关联到每个职责和专精" },
+    }
+    for code, words in pairs(T) do
+        local t = ns.locales[code]
+        if type(t) == "table" then
+            for i, key in ipairs(keys) do
+                if t[key] == nil then t[key] = words[i] end
+            end
+        end
+    end
+end

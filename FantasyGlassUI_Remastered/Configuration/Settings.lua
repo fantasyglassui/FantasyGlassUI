@@ -240,6 +240,18 @@ for _,k in ipairs({"keystoneTimer","editModeFollow"}) do S.fields[k].optional,S.
 field("arenaDetails","Arena details",false,toggle,"Layout")
 field("interruptMark","Interrupt ready mark",false,toggle,"Layout")
 S.fields.arenaDetails.optional,S.fields.interruptMark.optional=true,true
+-- (17.0 in Fantasy Glass UI: role profiles) A saved profile (the experience library, /fgui library save <name>) can be
+-- linked to each role and each spec; with profileByRole on, a role or spec change puts the linked one on, out of combat
+-- (Configuration/RoleProfiles.lua). Off, and no links, by default. The links are names, kept in their own group, which
+-- no studio page lists: the Profiles page (ProfileDesk.lua, Roles) edits them. Optional: saved data from before lacks them.
+field("profileByRole","Profile by role",false,toggle,"Layout")
+S.fields.profileByRole.optional=true
+for _,link in ipairs({{"roleTank","Tank profile"},{"roleHealer","Healer profile"},{"roleDamage","Damage profile"},
+    {"roleSpec1","Spec 1 profile"},{"roleSpec2","Spec 2 profile"},{"roleSpec3","Spec 3 profile"},{"roleSpec4","Spec 4 profile"}}) do
+    field(link[1],link[2],"",nil,"Profiles")
+    S.fields[link[1]].optional,S.fields[link[1]].link=true,true
+end
+-- (end role profiles)
 function S.spellList(value)
     if type(value)~="string" or #value>87 then return end
     local ids,seen={},{}
@@ -262,6 +274,7 @@ function S.valid(k,v)
         return v==0 or F.finite(v) and v%1==0 and v>=lo and v<=hi
     end
     if k=="watchSpells" or k=="auraList" then return S.spellList(v)~=nil end
+    if d.link then return v=="" or F.clean(v,40)==true end   -- (17.0 in Fantasy Glass UI: role profiles) a profile's name
     if k=="starPattern" then
         if type(v)~="string" or #v<2 or #v>12 or v:find("[^A-T]") then return false end
         local seen={}
@@ -370,6 +383,7 @@ function S.next(d,key,delta)
 end
 function S.display(key,value)
     if type(value)=="boolean" then return F.T(value and "On" or "Off") end
+    if value=="" and S.fields[key] and S.fields[key].link then return F.T("None") end   -- (17.0 in Fantasy Glass UI: role profiles)
     if (key=="pairGap" or key=="frameHeight" or key=="frameWidth") and value==0 then return F.T("Auto") end
     if key=="barColumns" and value==0 then return F.T("Auto") end
     if key=="watchSpells" or key=="auraList" then return tostring(#S.spellList(value)).." / 8" end

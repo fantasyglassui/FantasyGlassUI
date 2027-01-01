@@ -7,6 +7,10 @@ local B={}
 F.exchange=B
 local p
 local groups={"Appearance","Portraits","Placement"}
+-- (17.0 in Fantasy Glass UI: share your setup) a whole-profile code (FG17P1, Configuration/Share.lua) holds every setting:
+-- its third filter is all the rest, not placement alone
+local profileGroups={"Appearance","Portraits","Everything else"}
+local function whole(code) return type(code)=="string" and code:match("^%s*FG17P")~=nil end
 local function format(v)
     if type(v)=="boolean" then return T(v and "On" or "Off") end
     return T(tostring(v))
@@ -17,7 +21,7 @@ local function draw(reason)
     B.page=math.max(1,math.min(B.page,total))
     for i,b in ipairs(p.filters) do
         b:highlight(B.include[i])
-        b.caption:SetText(T(groups[i]).."    /    "..format(B.include[i]))
+        b.caption:SetText(T((whole(B.code or p.input:GetText()) and profileGroups or groups)[i]).."    /    "..format(B.include[i]))
     end
     for i,row in ipairs(p.rows) do
         local change=list[(B.page-1)*6+i]
@@ -50,7 +54,7 @@ local function preview()
     if not current() then return clear(T("Draft changed. Preview again.")) end
     B.base=F.copy(W.hub.draft)
     B.code=p.input:GetText()
-    local result,why=S.designPreview(B.code,B.base,B.include)
+    local result,why=(whole(B.code) and S.profilePreview or S.designPreview)(B.code,B.base,B.include)
     if not result then return clear(T(why)) end
     B.preview,B.page=result,1
     draw()
@@ -65,20 +69,28 @@ local function stage()
     W.hub.draft.values=B.preview.draft.values
     W.back("Review")
 end
+function B.copyWhole()
+    p.input:SetText(S.exportProfile())
+    clear(T("Select and copy the code."))
+    p.input:SetFocus() p.input:HighlightText()
+end
 local function build()
     p=U.panel(1136,688) B.panel=p
     F.art.heading(p,458,T("Design exchange"),25)
-    p.copy=U.button(p,480,16,270,44,T("Copy saved design"),function()
+    p.copy=U.button(p,300,16,262,44,T("Copy saved design"),function()
         p.input:SetText(S.export())
         clear(T("Select and copy the code."))
         p.input:SetFocus() p.input:HighlightText()
     end)
-    p.clear=U.button(p,762,16,150,44,T("Clear"),function() p.input:SetText("") p.input:ClearFocus() clear() end)
-    p.back=U.button(p,924,16,188,44,T("Home"),function() W.back("Home") end)
+    -- (17.0 in Fantasy Glass UI: share your setup) every setting of the saved profile, one code
+    p.whole=U.button(p,574,16,262,44,T("Copy whole profile"),B.copyWhole)
+    p.whole.helpText=T("Your whole saved 17.0 profile as one code, to share. Your role links stay yours.")
+    p.clear=U.button(p,848,16,120,44,T("Clear"),function() p.input:SetText("") p.input:ClearFocus() clear() end)
+    p.back=U.button(p,980,16,132,44,T("Home"),function() W.back("Home") end)
     U.rect(p,24,87,830,50,{.012,.025,.044})
     p.input=U.box(p,36,87,806,50,"EditBox")
     p.input:SetFontObject(GameFontHighlight) p.input:SetAutoFocus(false)
-    p.input:SetMaxLetters(257)
+    p.input:SetMaxLetters(S.SHARE_CAP)   -- (17.0 in Fantasy Glass UI: share your setup) a whole profile's code
     p.input:SetScript("OnEnterPressed",preview)
     p.input:SetScript("OnEscapePressed",function(self) self:ClearFocus() self:SetText("") clear() end)
     p.input:SetScript("OnTextChanged",function() if B.preview then clear() end end)
@@ -104,11 +116,14 @@ local function build()
     p.next=U.button(p,352,612,204,52,T("Next"),function() B.page=B.page+1 draw() end)
     p.review=U.button(p,720,612,392,52,T("Review"),stage)
 end
-function B.open(hub)
+function B.open(hub,arg)
     if not p then build() end
     F.art.panel(p,F.style.forView(S.effective(hub.draft.values)))
     B.include={true,true,true}
     clear()
+    -- (17.0 in Fantasy Glass UI: share your setup) /fgui share: the code, ready to copy; /fgui import <code>: its preview
+    if arg=="profile" then B.copyWhole()
+    elseif type(arg)=="string" and arg:match("^%s*FG17") then p.input:SetText(arg) preview() end
 end
 function B.release()
     p.input:ClearFocus() p.input:SetText("") clear()

@@ -129,6 +129,8 @@ local destinations={
     {"Runtime report","runtime","","startup performance session jobs idle event deliveries baseline subscriptions memory work queue"},
     {"Installation review","install","","versions missing enabled disabled install packs readiness distribution"},
     {"Design exchange","exchange","","import export sharing paste copy portable preview"},
+    {"Share your setup","share","","whole profile code export import copy paste preview"},   -- (17.0 in Fantasy Glass UI: share your setup)
+    {"Role profiles","roles","","profiles tank healer damage spec specialization switch"},   -- (17.0 in Fantasy Glass UI: role profiles)
     {"Benchmarks","benchmarks","","frame distribution histogram comparison owners performance capture"},
 }
 local function matches(query,source)
