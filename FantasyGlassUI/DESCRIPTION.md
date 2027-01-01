@@ -8,11 +8,10 @@ One add-on restyles everything you look at in WoW Forever: unit frames, action b
 
 ## New in 17.0
 
-- **A remaster:** a welcome on first login lets you pick Astral, Royal Sovereign or Glacier, a layout and your role, with a live preview. Every 16.2 setting carries over, and "Skip" keeps everything as it was.
-- **The 17.0 layout:** every panel where the new look has it, sized for your screen (`/fgui layout17`, and `back` to undo).
-- **Portrait bezels:** your portrait sits in the design's own ornate frame, in four shapes: diamond, rounded, clipped or square.
-- **A slim minimap ring** with an N, **the design's divider** over your action bars, and **chat and quests on glass you can read**.
-- **Settings:** Basics, More or Everything, and a live preview beside the window.
+- **The Remastered build takes over:** 17.0's frames replace the old ones, with health and power that show even where the game hides the numbers.
+- **The 17.0 studio** (`/fgui`): nine designs, placements, portraits, casts, auras, cooldowns, class resources, comfort and profiles, with a review step before anything is kept.
+- **Its look everywhere:** chat, bags, minimap, quest list, bars and tooltips follow the design you pick.
+- **Nothing lost:** every other feature and the packs stay; `/fgui classic` opens their settings.
 
 ## New in 16.2.1
 
@@ -139,14 +138,14 @@ A whole category of its own, and a [page on the website](https://fantasyglassui.
 
 ## Every switch, section by section
 
-521 switches and 336 commands, each one searchable on [the website](https://fantasyglassui.com/features/):
+522 switches and 338 commands, each one searchable on [the website](https://fantasyglassui.com/features/):
 
 - **[Frames, bars and nameplates](https://fantasyglassui.com/features/#s-frames-bars-and-nameplates)**: 52 switches
 - **[Action bars](https://fantasyglassui.com/features/#s-action-bars)**: 8 switches
 - **[Combat and groups](https://fantasyglassui.com/features/#s-combat-and-groups)**: 78 switches
 - **[Minimap and info bar](https://fantasyglassui.com/features/#s-minimap-and-info-bar)**: 26 switches
 - **[Windows, tooltips and quests](https://fantasyglassui.com/features/#s-windows-tooltips-and-quests)**: 48 switches
-- **[Look, sounds and notifications](https://fantasyglassui.com/features/#s-look-sounds-and-notifications)**: 82 switches
+- **[Look, sounds and notifications](https://fantasyglassui.com/features/#s-look-sounds-and-notifications)**: 83 switches
 - **[Chat and people](https://fantasyglassui.com/features/#s-chat-and-people)**: 69 switches
 - **[Bags and bag rules](https://fantasyglassui.com/features/#s-bags-and-bag-rules)**: 32 switches
 - **[Vendors, trainers and mail](https://fantasyglassui.com/features/#s-vendors-trainers-and-mail)**: 43 switches

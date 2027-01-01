@@ -4258,6 +4258,7 @@ ns.helpLines = {
     { "/fgui switches", "every switch on and off at a glance, and those waiting for a /reload" },
     { "/fgui quicksetup", "the setup in three questions" },
     { "/fgui welcome", "the 17.0 welcome again: design, layout and role" },     -- (17.0)
+    { "/fgui classic", "the 16.x settings window" },     -- (17.0)
     { "/fgui move more", "moves the minimap, bags, quest list and bars (/fgui move places the 17.0 frames)" },     -- (17.0)
     { "/fgui layout17 [back]", "every panel where the 17.0 look has it, sized for your screen; back puts them back" },     -- (17.0)
     { "/fgui tour windows", "a walk through the main windows" },
