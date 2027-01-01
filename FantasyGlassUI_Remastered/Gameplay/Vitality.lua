@@ -20,9 +20,34 @@ local function seal(card,image)
     image:SetTexCoord(0,1,0,1)
     if setImage(image,F.style.root..card.sampleArt) then image:Show() else image:Hide() end
 end
+-- (17.0 in Fantasy Glass UI) The class picture is Fantasy Glass UI's own medallion (the core's emblem: a glass
+-- disc, the class's moving sigil in the class colour, a breathing glow), cut to the portrait's opening. It
+-- replaced a single still cell of the sigil sheet on a pale seal, which read badly (the user, 1 January 2027).
+local function medal(card,p,class)
+    local core=rawget(_G,"FantasyGlassUI")
+    if type(core)~="table" or type(core.CreateEmblem)~="function" then return false end
+    if not p.medal then
+        local ok,m=pcall(core.CreateEmblem,core,p)
+        if not ok or type(m)~="table" then return false end
+        p.medal=m
+    end
+    local m=p.medal
+    local colours=rawget(_G,"RAID_CLASS_COLORS")
+    local c=type(colours)=="table" and colours[class] or nil
+    local r,g,b=1,1,1
+    if type(c)=="table" and F.finite(c.r) then r,g,b=c.r,c.g,c.b end
+    pcall(function()
+        if card.opening=="Diamond" or card.opening==nil then m:FillShape(p,"diamond",p:GetWidth()) else m:FillShape(nil,nil,nil,0) end
+        m:SetClass(class,r,g,b)
+    end)
+    m:Show()
+    return true
+end
+local function nomedal(p) if p.medal then p.medal:Hide() end end
 function V.picture(card,model,unit)
     if not card.showPortrait or not card.portraitDirty then return end
     local p=card.portrait
+    nomedal(p)
     card.shownSource="Seal"
     -- Reset the crop even when a failing portrait API has already changed it.
     p.image:SetTexCoord(0,1,0,1)
@@ -32,7 +57,10 @@ function V.picture(card,model,unit)
     elseif card.source=="Class" and p.canPicture then
         local class=model.class
         if unit then class=V.class(unit) end
-        if class and classes[class] and setImage(p.image,emblems..class.."_"..card.family:lower()) then
+        if class and classes[class] and medal(card,p,class) then
+            p.image:Hide()                                  -- (the medallion stands in for the picture)
+            card.shownSource="Class"
+        elseif class and classes[class] and setImage(p.image,emblems..class.."_"..card.family:lower()) then
             -- Each class sheet contains sixteen 64px cells in a 4 by 4 grid.
             -- Use one static emblem with a texel inset to avoid adjacent cells.
             p.image:SetTexCoord(65/256,127/256,129/256,191/256)
