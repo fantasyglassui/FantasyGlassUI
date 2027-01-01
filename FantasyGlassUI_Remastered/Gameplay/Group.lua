@@ -182,7 +182,8 @@ function G.format(f,v,w,body,kind,style)
     if f.detail then f.detail:Hide() f.detail:SetText("") end
     if f.petRow then f.petRow:Hide() f.petRow:SetText("") end
     if f.statusWell then f.statusWell:Hide() end
-    if not kind then return end
+    f.cueUnit=nil                                     -- (17.0 in Fantasy Glass UI: group cues) drawn again on the next reading
+    if not kind then return G.clearCue(f) end
     local _,line,size=L.groupMetrics(v)
     local s=style or F.style.forView(v)
     local height=body
@@ -205,6 +206,7 @@ function G.format(f,v,w,body,kind,style)
     end
     f:SetHeight(height)
     f.base:SetHeight(height)
+    G.cueLayout(f,w,height)                           -- (17.0 in Fantasy Glass UI: group cues) the border to the card's size
     if f.sleek and height>body then
         f.statusWell=f.statusWell or U.rect(f,3,body,w-6,height-body,s.bg,"BACKGROUND")
         L.place(f.statusWell,f,3,body)
@@ -430,3 +432,251 @@ R.register("GroupRange",{world=true,
         G.fadeAll(true)
     end})
 -- (end range fade)
+-- (17.0 in Fantasy Glass UI: group cues) Two cues on party rows and raid cells, both Off by default. dispelCue: a border
+-- in the debuff type's colour (Units.effectInk: Magic, Curse, Poison, Disease, Bleed) on a member who carries a debuff
+-- the player's own class and spec can remove right now. aggroCue: a red edge along the top while a member holds threat
+-- on any enemy (UnitThreatSituation 2-3), a softer amber one at 1 (about to). Together the dispel colour keeps the
+-- border and the aggro edge moves just inside its top line. Drawn on 17.0's own plain cards, never on a secure frame,
+-- so they follow in a fight; the card's range fade dims them with it. Information only: nothing is cast.
+-- What the player can remove: the class's dispel spells below that the spell book says are known (Encounter.lua
+-- E.knows), each with the types it removes (classic= where a spell of the same id removes more on WoW: Forever), read
+-- again when spells, talents or the spec change. Where the client offers it, the game's own "removable by me" filter
+-- (HARMFUL|RAID) chooses the debuffs first. A secret type is never compared: its colour comes from the game
+-- (C_UnitAuras.GetAuraDispelTypeColor through a colour curve that is clear for types the player can't remove); a
+-- secret threat shows nothing.
+G.dispelSpells={
+    PRIEST={{527,"Magic"},{988,"Magic"},{32375,"Magic"},{390632,"Disease"},{213634,"Disease"},{528,"Disease"},{552,"Disease"}},
+    PALADIN={{4987,"Magic",classic="Magic Poison Disease"},{393024,"Poison Disease"},{213644,"Poison Disease"},{1152,"Poison Disease"}},
+    SHAMAN={{77130,"Magic"},{383016,"Curse"},{51886,"Curse"},{526,"Poison"},{2870,"Disease"},{383013,"Poison"}},
+    DRUID={{88423,"Magic"},{392378,"Curse Poison"},{2782,"Curse Poison",classic="Curse"},{8946,"Poison"},{2893,"Poison"}},
+    MAGE={{475,"Curse"}},                                          -- Remove Curse (Remove Lesser Curse)
+    MONK={{115450,"Magic"},{388874,"Poison Disease"},{218164,"Poison Disease"}},
+    EVOKER={{360823,"Magic Poison"},{365585,"Poison"},{374251,"Poison Curse Disease Bleed"}},
+    WARLOCK={{89808,"Magic"},{19505,"Magic"},{19731,"Magic"},{19734,"Magic"},{19736,"Magic"}},   -- the imp's Singe Magic, the Felhunter's Devour Magic
+}
+-- The game's dispel type numbers, for its colour curve. Points for every number up to 12 keep a step curve from
+-- lending one type's colour to the next.
+local dispelIndex={Magic=1,Curse=2,Disease=3,Poison=4,Bleed=11}
+local hardInk,softInk={1,.22,.18,1},{1,.64,.22,.7}
+function G.forgetDispels() G.canDispel,G.dispelCurve=nil,nil end
+function G.dispellable()
+    if G.canDispel then return G.canDispel end
+    local can={}
+    G.canDispel=can
+    local ok,_,class=pcall(UnitClass,"player")
+    local knows=F.encounter and F.encounter.knows
+    if not ok or C.hidden(class) or type(class)~="string" or type(knows)~="function" then return can end
+    local classic=not C.retail()
+    for _,row in ipairs(G.dispelSpells[class] or {}) do
+        if knows(row[1]) then
+            for kind in ((classic and row.classic) or row[2]):gmatch("%a+") do can[kind]=true end
+        end
+    end
+    return can
+end
+local function ink(kind)
+    local t=F.units and F.units.effectInk
+    return t and t[kind] or {.59,.94,1}
+end
+-- The game's colour for a type, clear for every type the player can't remove. false when the client has no curves.
+local function curve()
+    if G.dispelCurve==nil then
+        G.dispelCurve=false
+        local make=C.method(rawget(_G,"C_CurveUtil"),"CreateColorCurve")
+        local colour=rawget(_G,"CreateColor")
+        if make and type(colour)=="function" then
+            local can=G.dispellable()
+            pcall(function()
+                local c=make()
+                local step=rawget(_G,"Enum") and Enum.LuaCurveType and Enum.LuaCurveType.Step
+                if c.SetType and step then c:SetType(step) end
+                local byIndex={}
+                for kind,i in pairs(dispelIndex) do byIndex[i]=kind end
+                for i=0,12 do
+                    local kind=byIndex[i]
+                    local t=kind and ink(kind) or {0,0,0}
+                    c:AddPoint(i,colour(t[1],t[2],t[3],kind and can[kind] and 1 or 0))
+                end
+                G.dispelCurve=c
+            end)
+        end
+    end
+    return G.dispelCurve or nil
+end
+local function auraParts(a) return a.dispelName,a.auraInstanceID end
+-- A removable type by name, or (nil, id) for a debuff the game calls removable whose type is secret.
+function G.dispelOf(unit)
+    local can=G.dispellable()
+    if next(can)==nil then return end
+    local query=C.method(rawget(_G,"C_UnitAuras"),"GetAuraDataByIndex")
+    if not query then return end
+    local filter=G.raidFilter==false and "HARMFUL" or "HARMFUL|RAID"
+    local i=1
+    while i<=40 do
+        local ok,aura=pcall(query,unit,i,filter)
+        if not ok and i==1 and filter~="HARMFUL" then
+            G.raidFilter,filter=false,"HARMFUL"            -- this client refuses the filter: every debuff, the table decides
+            ok,aura=pcall(query,unit,i,filter)
+        end
+        if not ok or C.hidden(aura) or type(aura)~="table" then return end
+        local read,kind,id=pcall(auraParts,aura)
+        if read then
+            if C.hidden(kind) then
+                if filter=="HARMFUL|RAID" and type(id)~="nil" then return nil,id,true end
+            elseif type(kind)=="string" and can[kind] then return kind end
+        end
+        i=i+1
+    end
+end
+local function edges(f)
+    if f.cueRim then return f.cueRim end
+    local rim={}
+    for i=1,4 do
+        local t=f:CreateTexture(nil,"OVERLAY")
+        t:SetColorTexture(1,1,1,1)
+        t:Hide()
+        rim[i]=t
+    end
+    f.cueRim=rim
+    f.cueEdge=f:CreateTexture(nil,"OVERLAY")
+    f.cueEdge:SetColorTexture(1,1,1,1)
+    f.cueEdge:Hide()
+    if f.cueW then G.cueLayout(f,f.cueW,f.cueH) end
+    return rim
+end
+local function put(t,f,x,y,w,h)
+    t:ClearAllPoints()
+    t:SetPoint("TOPLEFT",f,"TOPLEFT",x,-y)
+    t:SetSize(math.max(1,w),math.max(1,h))
+end
+-- The border's four lines (top, bottom, left, right) and the aggro edge, to the card's size. G.format calls it.
+function G.cueLayout(f,w,h)
+    if C.hidden(w) or C.hidden(h) or not F.finite(w) or not F.finite(h) then return end
+    f.cueW,f.cueH=w,h
+    local rim=f.cueRim
+    if not rim then return end
+    put(rim[1],f,0,0,w,2) put(rim[2],f,0,h-2,w,2)
+    put(rim[3],f,0,0,2,h) put(rim[4],f,w-2,0,2,h)
+    local inner=rim[1]:IsShown()
+    put(f.cueEdge,f,inner and 2 or 0,inner and 2 or 0,inner and w-4 or w,inner and 2 or 3)
+end
+local function clear(f)
+    f.cueUnit=nil                                     -- the next reading looks again
+    if f.cueRim then for _,t in ipairs(f.cueRim) do t:Hide() end end
+    if f.cueEdge then f.cueEdge:Hide() end
+end
+G.clearCue=clear
+local function paintRim(rim,kind,unit,id)
+    if kind then
+        local c=ink(kind)
+        for _,t in ipairs(rim) do t:SetVertexColor(c[1],c[2],c[3],1) end
+        return true
+    end
+    local get=C.method(rawget(_G,"C_UnitAuras"),"GetAuraDispelTypeColor")
+    local c=get and curve()
+    if not c then return false end
+    -- The colour may be secret: straight to the textures, never looked at.
+    return pcall(function()
+        local colour=get(unit,id,c)
+        for _,t in ipairs(rim) do t:SetVertexColor(colour:GetRGBA()) end
+    end)
+end
+function G.cue(f,unit,v)
+    if not f or not f.groupKind then return end
+    v=v or F.current
+    if secure(f) then return end
+    local dispel=v and v.dispelCue==true
+    local aggro=v and v.aggroCue==true
+    if not (dispel or aggro) or type(unit)~="string" or f.groupState or C.get(UnitIsDeadOrGhost,unit)==true
+        or C.get(UnitIsConnected,unit)==false then
+        return clear(f)
+    end
+    local rim=edges(f)
+    local kind,id,hidden
+    if dispel then kind,id,hidden=G.dispelOf(unit) end
+    local bordered=(kind or hidden) and paintRim(rim,kind,unit,id)
+    for _,t in ipairs(rim) do if bordered then t:Show() else t:Hide() end end
+    local status
+    if aggro then
+        local ok,s=pcall(UnitThreatSituation,unit)
+        if ok and not C.hidden(s) and F.finite(s) then status=s end
+    end
+    local e=f.cueEdge
+    if status and status>=1 then
+        local c=status>=2 and hardInk or softInk
+        e:SetVertexColor(c[1],c[2],c[3],c[4])
+        e:Show()
+    else e:Hide() end
+    if f.cueW then G.cueLayout(f,f.cueW,f.cueH) end
+end
+-- Every shown party row and every raid cell inside the roster; reset clears them all.
+function G.cueAll(reset)
+    local off={}
+    local v=reset and off or F.current
+    local units=F.units
+    for u,card in pairs(units and units.party or {}) do
+        if card.eligible and card:IsShown() then G.cue(card,u,v) else clear(card) end
+    end
+    local raid=F.raid
+    for i,card in ipairs(raid and raid.cells or {}) do
+        if i<=(raid.count or 0) and card:IsShown() then G.cue(card,card.raidToken,v) else clear(card) end
+    end
+end
+-- A new reading (Units.draw): the cheap path, only when the member or their state changed since the last cue.
+function G.cueDraw(f,unit)
+    local v=F.current
+    if not (v.dispelCue or v.aggroCue) then
+        if f.cueUnit then f.cueUnit=nil clear(f) end
+        return
+    end
+    if f.cueUnit==unit and f.cueState==f.groupState then return end
+    f.cueUnit,f.cueState=unit,f.groupState
+    G.cue(f,unit,v)
+end
+local function cueUnit(_,u)
+    if C.hidden(u) or type(u)~="string" then return end
+    local units,raid=F.units,F.raid
+    local i=raid and raid.tokens and raid.tokens[u]
+    if i and i<=(raid.count or 0) and raid.cells[i]:IsShown() then G.cue(raid.cells[i],u) end
+    local card=units and units.party and units.party[u]
+    if card and card.eligible and card:IsShown() then G.cue(card,u) end
+end
+R.register("GroupCues",{world=true,
+    wanted=function()
+        local v=F.current
+        return (v.dispelCue==true or v.aggroCue==true) and (v.hud and v.party or v.raid) and true or false
+    end,
+    start=function(o)
+        local function all() if not R.schedule(o,"cues",2,G.cueAll) then G.cueAll() end end
+        local function spells(_,u)
+            if C.hidden(u) or u~=nil and u~="player" then return end
+            G.forgetDispels()
+            all()
+        end
+        for _,event in ipairs({"GROUP_ROSTER_UPDATE","PLAYER_ENTERING_WORLD","@settings","@raidBounds","UNIT_THREAT_LIST_UPDATE",
+            "PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED"}) do R.on(o,event,all) end
+        for _,event in ipairs({"SPELLS_CHANGED","PLAYER_SPECIALIZATION_CHANGED","PLAYER_TALENT_UPDATE","TRAIT_CONFIG_UPDATED","UNIT_PET"}) do
+            R.on(o,event,spells)
+        end
+        local readers={}
+        R.on(o,"UNIT_AURA",function(ev,u)
+            if not F.current.dispelCue or C.hidden(u) or type(u)~="string" then return end
+            local read=readers[u]
+            if not read then read=function() cueUnit(ev,u) end readers[u]=read end
+            if not R.schedule(o,"cue/"..u,1,read) then read() end
+        end)
+        R.on(o,"UNIT_THREAT_SITUATION_UPDATE",function(ev,u)
+            if not F.current.aggroCue then return end
+            if C.hidden(u) or type(u)~="string" then return all() end
+            cueUnit(ev,u)
+        end)
+        G.forgetDispels()
+        G.cueAll()
+    end,
+    stop=function()
+        G.cueAll(true)
+        local units=F.units
+        for _,card in pairs(units and units.party or {}) do card.cueUnit=nil end
+        for _,card in ipairs(F.raid and F.raid.cells or {}) do card.cueUnit=nil end
+    end})
+-- (end group cues)

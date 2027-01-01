@@ -2149,6 +2149,12 @@ local rangeTerms={
     {"Faded opacity %","Deckkraft ausgeblendet %","Opacité estompée %","Opacidad atenuada %","Opacità attenuata %","Opacidade esmaecida %","Прозрачность при затухании %","흐릴 때 불투명도 %","淡化不透明度 %"},
 }
 -- (end range fade)
+-- (17.0 in Fantasy Glass UI: group cues) its two settings (Configuration/Settings.lua dispelCue, aggroCue)
+local groupCueTerms={
+    {"Dispel highlight","Reinigungs-Hervorhebung","Surbrillance de dissipation","Resaltar disipación","Evidenzia dissoluzione","Destacar dissipação","Подсветка рассеивания","해제 강조","驱散高亮"},
+    {"Aggro edge","Aggro-Rand","Bord d’aggro","Borde de amenaza","Bordo aggro","Borda de aggro","Край угрозы","어그로 테두리","仇恨边框"},
+}
+-- (end group cues)
 -- (17.0 retail: Mythic+ timer and Edit Mode)
 local retailxTerms={
     {"Mythic+ timer","Mythisch+-Timer","Chronomètre Mythique+","Temporizador de Mítica+","Timer Mitica+","Cronômetro de Mítica+","Таймер М+","쐐기돌 타이머","大秘境计时器"},
@@ -2285,6 +2291,7 @@ for code,list in pairs(words) do
     for _,row in ipairs(legacyStepTerms) do t[row[1]]=row[beta4Column[code]] end
     for _,row in ipairs(fguiTerms) do t[row[1]]=row[beta4Column[code]] end
     for _,row in ipairs(rangeTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: range fade)
+    for _,row in ipairs(groupCueTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: group cues)
     for _,row in ipairs(retailxTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 retail: Mythic+ timer and Edit Mode)
     for _,row in ipairs(pvpTerms) do t[row[1]]=row[beta4Column[code]] end
     for _,row in ipairs(rolesTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: role profiles and share codes)

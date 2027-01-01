@@ -277,6 +277,13 @@ field("bossAuraCount","Debuff icons",6,{4,6,8},"Layout")
 field("arenaAuras","Arena debuffs","Off",{"Off","Mine","Group"},"Layout")
 for _,k in ipairs({"bossAuras","bossAuraCount","arenaAuras"}) do S.fields[k].optional=true end
 -- (end boss debuffs)
+-- (17.0 in Fantasy Glass UI: group cues) Party rows and raid cells (Gameplay/Group.lua G.cue): dispelCue, a border in
+-- the debuff type's colour on a member with a debuff your class and spec can remove; aggroCue, a red top edge while a
+-- member holds threat. Information only; new extras, so Off. Optional: saved data from before lacks them.
+field("dispelCue","Dispel highlight",false,toggle,"Layout")
+field("aggroCue","Aggro edge",false,toggle,"Layout")
+S.fields.dispelCue.optional,S.fields.aggroCue.optional=true,true
+-- (end group cues)
 function S.spellList(value)
     if type(value)~="string" or #value>87 then return end
     local ids,seen={},{}
