@@ -1,4 +1,4 @@
-## Interface: 16001
+## Interface: 16001, 120107
 ## Title: |cff33ccffFantasy Glass|r UI
 ## Notes: A complete interface in glass, fantasy and celestial themes: unit frames, raid frames, action bars, bags, quests, minimap, chat and restyled windows. Type /fgui.
 ## Author: DustyMouse

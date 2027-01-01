@@ -52,7 +52,7 @@ def test_startup_pack_tocs():
     for folder in STARTUP_PACKS:
         lines = toc_lines(folder)
         meta = [l for l in lines if l.startswith("## ")]
-        for w in ("## Interface: 16001", "## RequiredDeps: FantasyGlassUI", "## Category: User Interface"):
+        for w in ("## Interface: 16001, 120107", "## RequiredDeps: FantasyGlassUI", "## Category: User Interface"):
             assert w in meta, f"{folder}.toc lacks {w!r}"
         assert not any(l.startswith("## LoadOnDemand:") for l in meta), f"{folder}.toc: a startup pack is not load-on-demand"
         files = [l.strip() for l in lines if l.strip().endswith(".lua")]
@@ -92,7 +92,7 @@ def test_folder_tocs():
     for key, folder in FOLDER_KEYS.items():
         lines = toc_lines(folder)
         meta = [l for l in lines if l.startswith("## ")]
-        want = ["## Interface: 16001", "## Author: DustyMouse", f"## Version: {main}", "## LoadOnDemand: 1",
+        want = ["## Interface: 16001, 120107", "## Author: DustyMouse", f"## Version: {main}", "## LoadOnDemand: 1",
                 "## RequiredDeps: FantasyGlassUI", "## Category: User Interface", "## X-License: All Rights Reserved",
                 "## X-Curse-Project-ID: " + PACK_PROJECTS.get(key, "1798626"), "## IconTexture: Interface\\AddOns\\FantasyGlassUI\\Media\\icon.tga",
                 "## OptionalDeps: Questie" if key == "planner" else "## OptionalDeps: Questie, FantasyGlassUI_Planner"]

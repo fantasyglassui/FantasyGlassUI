@@ -24,7 +24,7 @@ def validate_manifest(root):
                 raise ValueError(f'{toc}: invalid {key}')
             if key == 'Version':
                 versions.add(values[0])
-            elif values[0] != '16001':
+            elif values[0] != '16001, 120107':     # (17.0) WoW: Forever and retail World of Warcraft
                 raise ValueError(f'{toc}: interface changed; review the client audit and update this gate')
         seen = set()
         for line in lines:

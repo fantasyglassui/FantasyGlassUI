@@ -1,4 +1,4 @@
-## Interface: 16001
+## Interface: 16001, 120107
 ## Title: Fantasy Glass UI - optional Workbench
 ## Notes: Optional Nexus planning, analytics, marketplace codes and historical combat review. Enable before login.
 ## Version: 16.2.1
