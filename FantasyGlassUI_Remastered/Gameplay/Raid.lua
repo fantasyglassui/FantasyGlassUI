@@ -4,6 +4,8 @@ local R,U,C,L=F.runtime,F.units,F.client,F.layout
 local G=F.group
 local grid={cells={},tokens={},headers={},readers={},formatEpoch=0}
 F.raid=grid
+-- (17.0 in Fantasy Glass UI: colour vision) a meaning colour for colorVision (Style.lua); the call site's own colour without it
+local function meaning(kind,key,v,typical) local m=F.style and F.style.meaning if m then return m(kind,key,v,typical) end return typical end
 -- Capacity is based on the full roster, not the number of currently readable health values.
 local function updateGroup(index,m)
     local g=grid.byUnit and grid.byUnit[index]
@@ -68,6 +70,7 @@ local function refresh(index,checkAura,reuseBars)
     old.name=nil
     if F.current.raidEdge and not model.state and model.hp and F.current.low>0 and model.hp<=F.current.low/100 then
         if not card.urgent then card.urgent=F.ui.rect(card,0,0,4,1,{1,.77,.32},"OVERLAY") end
+        F.ui.paint(card.urgent,meaning("health","low",nil,{1,.77,.32}))   -- (17.0 in Fantasy Glass UI: colour vision)
         card.urgent:SetSize(model.hp<=F.current.low/200 and 7 or 4,card:GetHeight())
         card.urgent:Show()
     elseif card.urgent then card.urgent:Hide() end

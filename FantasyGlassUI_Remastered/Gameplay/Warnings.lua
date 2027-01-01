@@ -3,6 +3,8 @@ if F~=_G.FantasyGlassUI17 then return end
 local C,U,L=F.client,F.ui,F.layout
 local A={pool={},active=0}
 F.warnings=A
+-- (17.0 in Fantasy Glass UI: colour vision) a meaning colour for colorVision (Style.lua); the call site's own colour without it
+local function meaning(kind,key,v,typical) local m=F.style and F.style.meaning if m then return m(kind,key,v,typical) end return typical end
 function A.make(parent)
     local p=U.box(parent,nil,nil,320,44)
     p:EnableMouse(false)
@@ -46,7 +48,9 @@ function A.paint(p,state,now,s,v)
     local scale=math.max(1,s.size/15)
     p:SetScale(scale)
     local urgent=v.castUrgency>0 and state.finish-now<=v.castUrgency
-    local accent=urgent and {1,.55,.35} or state.flag=="Open" and {1,.78,.34} or s.accent
+    -- (17.0 in Fantasy Glass UI: colour vision) running out, interruptible, and (with a colour vision chosen) locked
+    local accent=urgent and meaning("warning","urgent",v,{1,.55,.35}) or state.flag=="Open" and meaning("cast","open",v,{1,.78,.34})
+        or state.flag=="Locked" and F.style.vision and F.style.vision(v) and meaning("cast","locked",v) or s.accent
     U.paint(p.bg,s.bg)
     U.paint(p.progress,accent)
     p.tag:SetTextColor(unpack(accent))

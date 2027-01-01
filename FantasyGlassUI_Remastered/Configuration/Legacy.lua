@@ -131,6 +131,10 @@ function B.propose(source,kind)
         end
         if source.reduceMotion==true then access.motion="Still" end
         if source.sigHighContrast16==true then access.contrast=true end
+        -- (17.0 in Fantasy Glass UI: colour vision) 16.x's colour-blind colours (red-green unless it says otherwise)
+        if source.colorblind==true then
+            access.colorVision=({redgreen="Deuteranopia",blueyellow="Tritanopia"})[source.colorVision or "redgreen"]
+        end
         for _,name in ipairs(S.fields.design.choices) do
             local code=name:upper():gsub(" ","_")
             if source.theme=="SIG_"..code or source.theme==code then style.design=name end

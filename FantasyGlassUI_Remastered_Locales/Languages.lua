@@ -2235,6 +2235,24 @@ local moveTerms={
     {"Mythic+ timer Y","Mythisch+-Timer Y","Chronomètre Mythique+ Y","Temporizador de Mítica+ Y","Timer Mitica+ Y","Cronômetro de Mítica+ Y","Таймер М+ Y","쐐기돌 타이머 Y","大秘境计时器 Y"},
 }
 -- (end one Move for everything)
+-- (17.0 in Fantasy Glass UI: colour vision; same columns as beta4Terms)
+local colorTerms={
+    {"Colour vision","Farbsehen","Vision des couleurs","Visión del color","Visione dei colori","Visão de cores","Цветовое зрение","색각","色觉"},
+    {"Typical","Typisch","Typique","Típica","Tipica","Típica","Обычное","일반","常规"},
+    {"Protanopia","Protanopie","Protanopie","Protanopía","Protanopia","Protanopia","Протанопия","적색맹","红色盲"},
+    {"Deuteranopia","Deuteranopie","Deutéranopie","Deuteranopía","Deuteranopia","Deuteranopia","Дейтеранопия","녹색맹","绿色盲"},
+    {"Tritanopia","Tritanopie","Tritanopie","Tritanopía","Tritanopia","Tritanopia","Тританопия","청색맹","蓝色盲"},
+    {"Health, warnings, casts and debuff kinds in colours kept apart for your colour vision. The design's own colours stay.",
+        "Gesundheit, Warnungen, Zauber und Schwächungsarten in Farben, die für dein Farbsehen unterscheidbar bleiben. Die eigenen Farben des Designs bleiben.",
+        "Vie, alertes, incantations et types d’affaiblissement dans des couleurs qui restent distinctes pour votre vision des couleurs. Les couleurs du design restent.",
+        "Salud, avisos, lanzamientos y tipos de perjuicio en colores que se distinguen con tu visión del color. Los colores propios del diseño se mantienen.",
+        "Salute, avvisi, lanci e tipi di penalità in colori che restano distinti per la tua visione dei colori. I colori del design restano.",
+        "Vida, avisos, lançamentos e tipos de penalidade em cores que continuam distintas para sua visão de cores. As cores do próprio design ficam.",
+        "Здоровье, предупреждения, заклинания и типы отрицательных эффектов в цветах, различимых при вашем цветовом зрении. Собственные цвета оформления остаются.",
+        "생명력, 경고, 시전, 약화 효과 종류를 내 색각에서도 구별되는 색으로 표시합니다. 디자인 고유의 색은 그대로입니다.",
+        "生命值、警告、施法和减益类型使用在你的色觉下仍可区分的颜色。设计本身的颜色保持不变。"},
+}
+-- (end colour vision)
 local locales={}
 for code,list in pairs(words) do
     local t={}
@@ -2282,6 +2300,7 @@ for code,list in pairs(words) do
     for _,row in ipairs(pvpTerms) do t[row[1]]=row[beta4Column[code]] end
     for _,row in ipairs(rolesTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: role profiles and share codes)
     for _,row in ipairs(moveTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: one Move for everything)
+    for _,row in ipairs(colorTerms) do t[row[1]]=row[beta4Column[code]] end   -- (17.0 in Fantasy Glass UI: colour vision)
     locales[code]=t
 end
 -- (17.0) Retail World of Warcraft: a pack made for WoW: Forever alone (Integration/Providers.lua).

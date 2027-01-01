@@ -2,6 +2,8 @@ local _,F=...
 if F~=_G.FantasyGlassUI17 then return end
 local V,C={},F.client
 F.vitality=V
+-- (17.0 in Fantasy Glass UI: colour vision) a meaning colour for colorVision (Style.lua); the call site's own colour without it
+local function meaning(kind,key,v,typical) local m=F.style and F.style.meaning if m then return m(kind,key,v,typical) end return typical end
 local emblems="Interface\\AddOns\\FantasyGlassUI\\Media\\emblem\\"
 local classes={}
 for token in ("HUNTER PRIEST MAGE WARLOCK ROGUE DRUID MONK WARRIOR DEATHKNIGHT SHAMAN PALADIN EVOKER DEMONHUNTER"):gmatch("%S+") do
@@ -188,7 +190,7 @@ function V.ticks(f,v,band,origin,y,height)
         local width=critical and 3 or 1
         local step=(f.growLeft and 100-percent or percent)/100
         local x=origin+math.floor(band*step-width*.5+.5)
-        local colour=critical and {1,.73,.31} or {.01,.02,.03}
+        local colour=critical and meaning("health","low",v,{1,.73,.31}) or {.01,.02,.03}   -- (17.0 in Fantasy Glass UI: colour vision)
         local line=f.healthGuides[i] or F.ui.rect(f.lift or f,x,y,width,height,colour,"OVERLAY")  -- (17.0 in Fantasy Glass UI: over a StatusBar fill)
         f.healthGuides[i]=line
         F.layout.place(line,f,x,y)
@@ -212,6 +214,7 @@ end
 function V.surface(f,v,s,band,x,y,h)
     local U,L=F.ui,F.layout
     f.surface,f.cue,f.limit="Solid",v.healthCue,v.low
+    f.meaningValues=v                                     -- (17.0 in Fantasy Glass UI: colour vision) a preview's own choice
     f.ink,f.tint=s.light,s.accent
     f.lastLow=nil
     f.hp:SetTexCoord(0,1,0,1)
@@ -289,11 +292,12 @@ function V.draw(f,m)
     if f.lastLow~=low and f.ink then
         f.lastLow=low
         local warn=low and f.cue=="Mark and colour"
-        f.amount:SetTextColor(unpack(warn and {1,.81,.47} or f.ink))
+        local view=f.meaningValues                -- (17.0 in Fantasy Glass UI: colour vision)
+        f.amount:SetTextColor(unpack(warn and meaning("health","low",view,{1,.81,.47}) or f.ink))
         if f.surface=="Faceted" then
-            if warn then f.hp:SetVertexColor(1,.60,.54) else f.hp:SetVertexColor(1,1,1) end
-        elseif f.surface=="Family" then f.hp:SetVertexColor(unpack(warn and {1,.49,.24} or f.tint))
-        else F.ui.paint(f.hp,warn and {1,.49,.24} or f.tint) end
+            if warn then f.hp:SetVertexColor(unpack(meaning("health","low",view,{1,.60,.54}))) else f.hp:SetVertexColor(1,1,1) end
+        elseif f.surface=="Family" then f.hp:SetVertexColor(unpack(warn and meaning("health","low",view,{1,.49,.24}) or f.tint))
+        else F.ui.paint(f.hp,warn and meaning("health","low",view,{1,.49,.24}) or f.tint) end
     end
     f.amount:SetText(V.amount(m,f.hpMode,f.forecastText))
     segment(f,m,f.hp,0,m.hp,f.bandY)
