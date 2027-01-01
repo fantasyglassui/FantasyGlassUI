@@ -60,4 +60,5 @@ Gameplay\Keystone.lua
 Integration\Windows.lua
 Integration\EditMode.lua
 Recovery\Comfort.lua
+Presentation\Tour.lua
 Bootstrap\Launch.lua

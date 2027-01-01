@@ -90,7 +90,7 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 | `/fgui bind` | Keybind mode: hover an action button and press a key (also Menu > Keybind Mode) |
 | `/fgui session` | This session as a card (time, XP an hour, gold, loot, quests, deaths), with your last session under it |
 | `/fgui rares` | The rares and treasures you have seen, by zone; click one for a waypoint |
-| `/fgui tour` | The short tour of the interface |
+| `/fgui tour` | What changed in 17.0: a short tour (it opens once by itself for a 16.2 player; Back, Next, Skip tour; Escape closes it). `/fgui classic tour`: the 16.x tour of the interface |
 | `/fgui gallery` | Whole screen setups to choose from, each with a picture |
 | `/fgui checklist`, `/fgui checklist add daily <job>` | Your daily and weekly jobs for each character |
 | `/fgui toolmenu` | Every tool window in one small panel (also "Tools" on the Menu button) |

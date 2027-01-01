@@ -31,8 +31,11 @@ local function inspectCharacter()
     F.health.ready.core=true
     -- (17.0) A character with a 16.2 profile hears where to review it (Profiles > Legacy): nothing is applied
     -- until the player reviews it there.
-    local legacy=not D.row and F.legacy and F.legacy.offer and F.legacy.offer()
-        and "    ·    "..F.T("Bring your 16.2 settings").."  /fgui legacyreview" or ""
+    -- (17.0 in Fantasy Glass UI: the "What changed" tour) A 16.2 player who has not taken the tour hears it here, next
+    -- to the setup, in place of the 16.2 step: the tour opens a moment later and its last card offers that step.
+    local tour=F.tour and F.tour.due() and "    ·    "..F.T("Take the tour").."  /fgui tour"
+    local legacy=not D.row and (tour or F.legacy and F.legacy.offer and F.legacy.offer()
+        and "    ·    "..F.T("Bring your 16.2 settings").."  /fgui legacyreview") or ""
     if F.safe then F.say("Safe Mode. /fgui resume to return.")
     elseif not D.row and not F.current.hud then
         -- A fresh character keeps native controls. Make the opt-in path
@@ -44,6 +47,7 @@ local function inspectCharacter()
         -- 17.0 is loaded: a new character still hears where the setup is.
         F.say(F.version.."    ·    "..F.T("Guided setup").."  /fgui setup"..legacy)
     end
+    if F.tour and not F.safe then F.tour.login() end   -- (17.0 in Fantasy Glass UI: the "What changed" tour)
 end
 -- This spans only core initialisation, never time waiting for PLAYER_LOGIN.
 local function startup()
@@ -126,6 +130,7 @@ local function lifecycle(o)
         refreshRules()
     end
     local function suspendEdits()
+        if F.tour then F.tour.pause("combat") end   -- (the "What changed" tour: /fgui tour picks up the same step)
         H.pending,F.collections.pending=nil,nil
         pauseEditors()
     end
@@ -143,6 +148,7 @@ local function lifecycle(o)
     subscribe()
     R.on(o,"PLAYER_LEAVING_WORLD",function()
         R.loading=true
+        if F.tour then F.tour.close() end
         pauseEditors()
         H.pending,F.collections.pending=nil,nil
         if F.current then R.reconcile() end
@@ -396,6 +402,7 @@ function F.command(cmd,args)
     if cmd=="runtime" then return P.open("RuntimeReport",nil,args) end
     if cmd=="exchange" then return P.open("Exchange",nil,args) end
     if cmd=="setup" then return P.open("Setup") end
+    if cmd=="tour" then return F.tour.command(args) end   -- (17.0 in Fantasy Glass UI: the "What changed" tour)
     if cmd=="stars" then return P.open("Stars") end
     if cmd=="gallery" then return P.open("Gallery") end
     if cmd=="design" then return P.open("Design") end
