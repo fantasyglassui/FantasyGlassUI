@@ -92,7 +92,7 @@ function D.inspect()
     for version=D.schema-1,1,-1 do
         local previous=history[version]
         if row==nil and previous~=nil then
-            if not validRoot(previous,version) then D.reason="Unrecognised Alpha "..version.." data. Writes blocked." return false end
+            if not validRoot(previous,version) then D.reason="Unrecognised schema "..version.." data. Writes blocked." return false end   -- (17.0 in Fantasy Glass UI: no alpha build names)
             row=previous.characters[F.character]
             if row~=nil then
                 D.inherited=previous

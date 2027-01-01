@@ -28,7 +28,8 @@ local function refresh()
     local packs={}
     for _,name in ipairs(P.names) do packs[#packs+1]=name.."    /    "..T(P.status(name)) end
     p.packs:SetText(table.concat(packs,"\n"))
-    local source=D.inherited and "Alpha "..D.inherited.schema or D.row and "Alpha "..D.schema or "Defaults"
+    -- (17.0 in Fantasy Glass UI: saved-data numbers, no alpha build names)
+    local source=D.inherited and T("Saved data").." "..D.inherited.schema or D.row and T("Saved data").." "..D.schema or T("Defaults")
     p.source:SetText(T("Settings source").."    /    "..source.."     ·     "..T(F.writable and not F.safe and "Writable" or "Read only"))
     local checks={{"Journal",F.journal.get()},{"Gear snapshots",D.kits()},{"Recovery points",D.points()},{"Layouts",F.layout.entries()}}
     local issues={}

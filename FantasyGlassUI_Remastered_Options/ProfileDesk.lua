@@ -18,7 +18,8 @@ local function count(t)
 end
 local function summary()
     local list,on=A.history()
-    local source=D.inherited and "Alpha "..D.inherited.schema or D.row and "Alpha "..D.schema or T("Defaults")
+    -- (17.0 in Fantasy Glass UI: saved-data numbers, no alpha build names)
+    local source=D.inherited and T("Saved data").." "..D.inherited.schema or D.row and T("Saved data").." "..D.schema or T("Defaults")
     local snap=F.collections.snapshot()
     local pt=D.points()
     local names=A.characters()
@@ -38,7 +39,7 @@ local function summary()
     }
     for i,key in ipairs(P.names) do
         local version,status=P.origin(key)
-        data[10+i]={key,version and ("Alpha "..version.."   /   "..T(status)) or T(status=="Not loaded" and P.status(key) or status)}
+        data[10+i]={key,version and (T("Saved data").." "..version.."   /   "..T(status)) or T(status=="Not loaded" and P.status(key) or status)}
     end
     for i,v in ipairs(data) do
         local b=p.info[i]
@@ -108,7 +109,7 @@ draw=function()
                     if F.clean(when,40) then sub=when end
                 end
             elseif mode=="Legacy" then sub=r.linked and T("Linked") or T("Named profile")
-            else sub="Alpha "..r.version.."     /     r"..r.rev end
+            else sub=T("Saved data").." "..r.version.."     /     r"..r.rev end
             b.name:SetText(line) b.info:SetText(sub)
         end
     end

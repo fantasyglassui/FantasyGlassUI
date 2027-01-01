@@ -108,7 +108,7 @@ local trials={
     {"MX","Mixed versions","/fgui install report","Try a mismatched or disabled pack on a test copy. Verify that the report identifies the problem and leaves its data untouched."},
     {"ON","First setup","/fgui setup","Choose a design and layout. Pause setup, reopen it, review and cancel. Repeat and apply. Compare the result after a reload."},
     {"EX","Design exchange","/fgui exchange","Preview a shared design. Stage only the desired categories. Check unrelated settings, cancel, then repeat and save."},
-    {"UP","Upgrade continuity","/fgui handoff","Upgrade a copy of two characters from Alpha 25. Compare preferences, revision history, routes, prices, intervals and projects before and after a reload."},
+    {"UP","Upgrade continuity","/fgui handoff","Upgrade a copy of two characters from an earlier version. Compare preferences, revision history, routes, prices, intervals and projects before and after a reload."},
     {"RB","Rollback rehearsal","/fgui install","With the test client closed, return to a matching copy of the earlier build and account data. Verify your earlier settings and specialist records."},
     {"NV","Navigation","/fgui","Open a detail view from page two of a search. Return and check your query, page, focus and pending changes."},
     {"DS","Menu density","/fgui studio","Compare Compact, Regular and Roomy in all three families. Test a narrow display and long labels at large text sizes."},

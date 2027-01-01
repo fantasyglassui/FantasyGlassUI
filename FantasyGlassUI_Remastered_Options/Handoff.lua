@@ -29,7 +29,7 @@ draw=function()
         local index=B.first+i-1
         local r=B.records[index]
         if r then
-            b.index=index b.title:SetText("Alpha "..r.version)
+            b.index=index b.title:SetText(T("Saved data").." "..r.version)   -- (17.0 in Fantasy Glass UI: saved-data numbers, no alpha build names)
             b.state:SetText(T(r.status)) b:highlight(index==B.index) b:Show()
         else b:Hide() end
     end
@@ -43,7 +43,7 @@ draw=function()
     else p.all:Hide() end
     if n>0 then p.review:Show() else p.review:Hide() end
     if v and #v.diff>6 then p.more.caption:SetText(T("Next").."    "..B.page.." / "..math.ceil(#v.diff/6)) p.more:Show() else p.more:Hide() end
-    p.title:SetText("Alpha "..record.version.."   /   "..T(record.status)..(v and "     ·     r"..v.rev.."     ·     "..T("Selected").."   "..n.." / "..#v.diff or ""))
+    p.title:SetText(T("Saved data").." "..record.version.."   /   "..T(record.status)..(v and "     ·     r"..v.rev.."     ·     "..T("Selected").."   "..n.." / "..#v.diff or ""))
     for i,b in ipairs(p.rows) do
         local k=v and v.diff[(B.page-1)*6+i]
         if k then
