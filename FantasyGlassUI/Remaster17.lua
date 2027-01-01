@@ -413,6 +413,13 @@ function ns.To17(msg)
         F.dispatch(msg)
         return true
     end
+    -- /fgui move places 17.0's frames (its Layout page, dragging on); /fgui move more moves the rest (minimap,
+    -- bags, quest list, bars: the 16.x panels) as /fgui move always did
+    if word == "move" then
+        local rest = (msg:match("^%s*%S+%s*(.-)%s*$") or ""):lower()
+        if rest == "more" or rest == "all" or rest == "panels" then ns:ToggleMove() else F.dispatch("move") end
+        return true
+    end
     return false
 end
 

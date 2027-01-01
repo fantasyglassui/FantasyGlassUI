@@ -166,6 +166,10 @@ test('17.0 frames stand in for 16.x ones only while the 17.0 build is loaded and
  _G.FantasyGlassUI17.settings.fields={hud={default=true},party={default=true}}
  assert(ns.Replaced17('unitFrames') and ns.Replaced17('ufParty'))
  assert(ns.To17('') and sent=='' and ns.To17('setup') and sent=='setup' and ns.To17('bags')==false)
+ assert(ns.To17('move') and sent=='move')
+ local moved=false; ns.ToggleMove=function() moved=true end
+ sent=nil; assert(ns.To17('move more') and moved and sent==nil)
+ ns.ToggleMove=nil
  _G.FantasyGlassUI17=nil
 end)
 assert(n==18)

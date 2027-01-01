@@ -12,7 +12,15 @@ ns.SELFTEST_WINDOWS = { "checklist", "session", "rares", "level", "profcd", "gol
 function ns.SelfTestNotRunning()
     local off = {}
     for _, m in ipairs(ns.modules or {}) do
-        if ns.db[m.key] and not ns.loaded[m.key] and not (ns.steppedAside and ns.steppedAside[m.key])
+        local waitsOnAside = false                                                  -- (17.0: it needs a part that stood aside, e.g.
+        for _, r in ipairs(m.requires or {}) do                                     -- our unit frames while 17.0's stand in)
+            if ns.steppedAside and ns.steppedAside[r] then waitsOnAside = true end
+        end
+        if not waitsOnAside and ns.FeatureNeedOff then
+            local ok, needOff = pcall(ns.FeatureNeedOff, m, ns.db, ns.healthOff or {}, function(k) return ns:ConflictFor(k) end)
+            waitsOnAside = ok and needOff and true or false
+        end
+        if ns.db[m.key] and not ns.loaded[m.key] and not (ns.steppedAside and ns.steppedAside[m.key]) and not waitsOnAside
             and not (ns.startupPending and ns.startupPending[m.key]) then             -- (15.0: not one still waiting to start)
             off[#off + 1] = (ns.healthOff and ns.healthOff[m.key]) and (m.key .. " (off after the game's update)") or m.key
         end
