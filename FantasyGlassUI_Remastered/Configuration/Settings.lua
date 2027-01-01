@@ -218,7 +218,8 @@ S.fields.menuDensity.since27=true
 -- the default.
 field("bossFrames","Boss frames",true,toggle,"Layout")
 field("arenaFrames","Arena frames",true,toggle,"Layout")
-S.fields.bossFrames.optional,S.fields.arenaFrames.optional=true,true
+field("opponentCasts","Boss and arena casts",true,toggle,"Layout")   -- (17.0 in Fantasy Glass UI: their cast lines)
+S.fields.bossFrames.optional,S.fields.arenaFrames.optional,S.fields.opponentCasts.optional=true,true,true
 function S.spellList(value)
     if type(value)~="string" or #value>87 then return end
     local ids,seen={},{}

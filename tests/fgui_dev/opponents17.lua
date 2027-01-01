@@ -115,7 +115,7 @@ function F.T(k) return k end
 function F.finite(v) return type(v)=='number' and v==v and v>-math.huge and v<math.huge end
 function F.clean(s,max) return type(s)=='string' and #s>0 and #s<=(max or 64) end
 function F.copy(t) if type(t)~='table' then return t end local c={} for k,v in pairs(t) do c[k]=F.copy(v) end return c end
-function F.try(_,_,fn,...) return pcall(fn,...) end
+function F.try(_,_,fn,...) local r={pcall(fn,...)} if not r[1] then print("TRY ERROR",r[2]) end return unpack(r) end
 local owners,listeners={},{}
 F.runtime={owners=owners}
 function F.runtime.register(name,spec) local o={name=name,spec=spec} owners[name]=o return o end
@@ -127,13 +127,14 @@ local function fire(ev,...) for _,fn in pairs(listeners[ev] or {}) do fn(ev,...)
 F.group={format=function() end}
 F.art={media='Interface\\AddOns\\FantasyGlassUI\\Media\\',layer=function() return nil end,font=function() end,card=function() end}
 F.style={root='Interface\\AddOns\\FantasyGlassUI\\Media\\starcut\\'}
+F.warnings={watched=function() return false end}
 for _,file in ipairs({'Client/Capabilities.lua','Configuration/Settings.lua','Presentation/Controls.lua','Presentation/Layout.lua','Presentation/Starcut.lua',
     'Gameplay/Readouts.lua','Gameplay/Encounter.lua','Gameplay/Vitality.lua','Gameplay/Units.lua','Gameplay/Opponents.lua'}) do
     assert(loadfile('FantasyGlassUI_Remastered/'..file))('FantasyGlassUI_Remastered',F)
 end
 F.client.transitions=true
 local style={size=15,starcut=false,solid=false,family='Fantasy',design='Astral',bg={0,0,0},accent={.3,.8,.9},secondary={.4,.5,.9},
-    light={1,1,1},rims=true,clean=false,mark='mark',ring='ring',path='p\\'}
+    light={1,1,1},button={.1,.1,.15},rims=true,clean=false,mark='mark',ring='ring',path='p\\'}
 F.style.forView=function() return style end
 F.current=F.settings.resolve({})
 local v=F.current
@@ -179,7 +180,7 @@ test('boss1-5 and arena1-5: secure unit buttons, a click targets, shown by the g
     end
     assert(button('arena1').attr['*type2']=='focus','right-click an arena enemy: focus, as 16.x')
 end)
-test('stacked down the right side, one under the other, boss and arena in the same column',function()
+test('stacked down the right side, one under the other; with both sets on, the arena column stands one in',function()
     for _,kind in ipairs({'boss','arena'}) do
         local last
         for i=1,5 do
@@ -189,7 +190,11 @@ test('stacked down the right side, one under the other, boss and arena in the sa
             last=b
         end
     end
-    assert(button('boss3').x==button('arena3').x and button('boss3').y==button('arena3').y)
+    -- (boss and arena casts) the two sets never share a spot
+    assert(button('boss3').y==button('arena3').y and button('arena3').x<=button('boss3').x-button('boss3').w,'arena one column in')
+    v.bossFrames=false fire('@settings')
+    assert(button('arena3').x==O.column('boss',v,button('arena3').w),'boss frames off: the arena ones stand at the edge')
+    v.bossFrames=true fire('@settings')
 end)
 test('each holds a 17.0 unit card, whose secret amounts go to StatusBar fills',function()
     exists.boss1=true
@@ -253,4 +258,58 @@ test('linked opponent rows leave out the units that have their own frames',funct
     v.bossFrames,v.arenaFrames,v.links=true,true,'All'
     exists.arena1=nil
 end)
-assert(n==9)
+-- (boss and arena casts) the game's casts, readable or secret
+local casting={}
+function UnitCastingInfo(u) local c=casting[u] if c then return c.name,nil,nil,c.start,c.finish,nil,nil,false,77 end end
+function UnitChannelInfo() end
+local clock=100
+function GetTime() return clock end
+test('a cast line under each, on by default; the rows make room for it',function()
+    local d=F.settings.fields.opponentCasts
+    assert(d and d.default==true and d.group=='Layout' and d.optional)
+    local _,base,step,_,_,line=O.geometry(v)
+    assert(line>0 and step==base+line+8,'the rows leave room for the cast line')
+    local p=button('boss1').card.cast
+    assert(p and p.parent==button('boss1').card,'17.0 cast line on the card')
+    assert(p.mouse==false,'clicks go through to the button')
+    v.opponentCasts=false fire('@settings')
+    local _,b2,s2,_,_,l2=O.geometry(v)
+    assert(l2==0 and s2==b2+8,'off: the rows close up')
+    v.opponentCasts=true fire('@settings')
+end)
+test('a boss casting: the line shows its spell and time; it stops with the cast',function()
+    exists.boss1=true
+    button('boss1'):Show()
+    casting.boss1={name='Lava Burst',start=99000,finish=101000}
+    fire('UNIT_SPELLCAST_START','boss1')
+    local p=button('boss1').card.cast
+    assert(p.shown and p.caption.text=='Lava Burst','the spell name')
+    assert(p.note.text and p.note.text:find('1.0 s'),'time left: '..tostring(p.note.text))
+    assert(p.OnUpdate,'kept moving while it runs')
+    casting.boss1=nil
+    fire('UNIT_SPELLCAST_STOP','boss1')
+    assert(not p.shown,'gone when it ends')
+end)
+test('a secret cast goes to a StatusBar, and in a fight nothing protected is touched',function()
+    combat=true
+    casting.boss1={name=secret('Hidden'),start=secret(99000),finish=secret(101000)}
+    fire('UNIT_SPELLCAST_START','boss1')
+    local p=button('boss1').card.cast
+    assert(p.shown and p.secretBar and p.secretBar.kind=='StatusBar' and p.secretBar.shown,'the game fills the bar')
+    assert(p.secretBar.min==casting.boss1.start and p.secretBar.value==clock*1000)
+    clock=100.5 p.OnUpdate(p,.1)
+    assert(p.secretBar.value==100500,'moved with the clock')
+    assert(#blocked==0,'blocked: '..table.concat(blocked,', '))
+    combat=false
+    casting.boss1=nil fire('UNIT_SPELLCAST_STOP','boss1')
+    fire('UNIT_SPELLCAST_START','party1')                      -- (not an opponent: ignored)
+end)
+test('with the cast line off, a cast shows nothing',function()
+    v.opponentCasts=false fire('@settings')
+    casting.boss1={name='Lava Burst',start=99000,finish=101000}
+    fire('UNIT_SPELLCAST_START','boss1')
+    local p=button('boss1').card.cast
+    assert(not p or not p.shown)
+    casting.boss1=nil v.opponentCasts=true fire('@settings')
+end)
+assert(n==13)

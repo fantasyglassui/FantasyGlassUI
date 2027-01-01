@@ -7,6 +7,9 @@ if F~=_G.FantasyGlassUI17 then return end
 -- hidden (secret) amount goes to its StatusBar fills (Vitality.lua). They stack down the right side, one column, where
 -- 16.x's stood. bossFrames and arenaFrames (Layout) turn each set on; the core puts the game's frames away while they
 -- show (ns.REPLACED17, FantasyGlassUI/Remaster17.lua). A change asked for in a fight waits for it to end.
+-- (boss and arena casts) With opponentCasts on, each frame has 17.0's cast line under it (Encounter.lua E.fitCast), and
+-- the rows make room for it. When both sets are on, the arena column stands one column in from the bosses', so the two
+-- never share a spot.
 local R,C,L=F.runtime,F.client,F.layout
 local O={buttons={},order={},tokens={},readers={},on={}}
 F.opponents=O
@@ -28,10 +31,52 @@ function O.wanted(setting)
 end
 -- One column down the right side, where 16.x's boss and arena frames stood. Rows are 17.0's group rows.
 function O.geometry(v)
-    local base=L.groupMetrics(v)
+    local base,line=L.groupMetrics(v)
     local w=v.font>=150 and 300 or 260
     local edge=v.edge or 12
-    return w,base,base+8,-(edge+98),180
+    local cast=v.opponentCasts==true and line or 0
+    return w,base,base+cast+8,-(edge+98),180,cast
+end
+-- The column a set stands in: the arena one moves in when the boss frames are on too.
+function O.column(kind,v,w)
+    local x=select(4,O.geometry(v))
+    if kind=="arena" and v.bossFrames==true then return x-w-12 end
+    return x
+end
+-- (boss and arena casts) 17.0's cast line for one opponent: readable casts as 17.0's own meter, hidden (secret) ones
+-- through its StatusBar (Encounter.lua), observed again while they run; nothing is worked out from a hidden value.
+function O.cast(unit)
+    local b=O.buttons[unit]
+    local k=O.tokens[unit]
+    local p=b and b.card and b.card.cast
+    if not p then return end
+    local E=F.encounter
+    E.clearMeter(p)
+    local v=F.current
+    if not k or not O.on[k.setting] or type(v)~="table" or v.opponentCasts~=true or not b.card:IsShown() then return end
+    local state=E.observeCast(unit)
+    local secret=(not state or not state.finish) and E.hiddenCast(unit) or nil
+    if not state and not secret then return end
+    p:Show()
+    local function draw()
+        if state then E.drawMeter(p,v,state,C.number(GetTime),nil) end
+        if secret then E.drawSecret(p,state,secret) end
+    end
+    draw()
+    if not p:IsShown() then return end
+    local serial,elapsed,finish=p.generation,0,state and state.finish
+    p:SetScript("OnUpdate",function(_,dt)
+        if p.generation~=serial then return end
+        if secret and secret.timed and p.secretBar then
+            local now=C.number(GetTime)
+            if now then pcall(p.secretBar.SetValue,p.secretBar,now*1000) end
+        end
+        elapsed=elapsed+dt
+        if elapsed>=(finish and .08 or .25) then
+            elapsed=0
+            if not finish then O.cast(unit) else draw() end
+        end
+    end)
 end
 function O.update(unit)
     local b=O.buttons[unit]
@@ -41,9 +86,11 @@ function O.update(unit)
     if C.get(UnitExists,unit)~=true then
         f:Hide()
         f.portraitDirty=true
+        if f.cast then F.encounter.clearMeter(f.cast) end
         return
     end
     F.units.draw(f,F.units.read(unit),unit)
+    O.cast(unit)
 end
 local function tip(self)
     local t=rawget(_G,"GameTooltip")
@@ -107,19 +154,22 @@ function O.sync()
     O.dirty=nil
     if not build() then return false end
     local v=F.current
-    local w,h,step,x,y=O.geometry(v)
+    local w,h,step,_,y,line=O.geometry(v)
     local style=F.style.forView(v)
     for _,e in ipairs(O.order) do
         local b=O.buttons[e.unit]
         if want[e.kind.setting] then
             b:ClearAllPoints()
-            b:SetPoint("TOPRIGHT",UIParent,"RIGHT",x,y-(e.index-1)*step)
+            b:SetPoint("TOPRIGHT",UIParent,"RIGHT",O.column(e.kind.kind,v,w),y-(e.index-1)*step)
             b:SetSize(w,h)
             F.units.format(b.card,v,w,h,true,true,nil,nil,style)
+            if line>0 then F.encounter.fitCast(b.card,w,line,h)
+            elseif b.card.cast then F.encounter.clearMeter(b.card.cast) end
             b.card.portraitDirty=true
             if not b.watched then RegisterUnitWatch(b) b.watched=true end
         else
             if b.watched then UnregisterUnitWatch(b) b.watched=nil end
+            if b.card.cast then F.encounter.clearMeter(b.card.cast) end
             b:Hide()
         end
     end
@@ -148,6 +198,11 @@ local function start(o)
                 O.update(u)
             elseif not R.schedule(o,u,1,O.readers[u]) then O.update(u) end
         end,(event=="UNIT_HEALTH" or event=="UNIT_MAXHEALTH" or event=="UNIT_ABSORB_AMOUNT_CHANGED") and O.readers or nil,O.tokens)
+    end
+    for _,suffix in ipairs({"START","STOP","FAILED","INTERRUPTED","DELAYED","CHANNEL_START","CHANNEL_STOP","CHANNEL_UPDATE","INTERRUPTIBLE","NOT_INTERRUPTIBLE"}) do
+        R.on(o,"UNIT_SPELLCAST_"..suffix,function(_,u)
+            if not C.hidden(u) and O.tokens[u] then O.cast(u) end
+        end)
     end
     O.sync()
 end

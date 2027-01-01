@@ -307,13 +307,14 @@ function E.link(unit)
     F.units.draw(f,data,unit)
     if F.current.linkedCasts then E.refreshCast(unit) end
 end
-local function secondary(f,plan)
+-- (17.0 in Fantasy Glass UI: boss and arena casts) a row's cast line, w by h at (0,row) of its card; the boss and
+-- arena frames (Opponents.lua) use it as the linked rows do.
+function E.fitCast(f,w,h,row)
     local s=F.style.forView(F.current)
     local p=f.cast or castPanel(f)
     f.cast=p
     clean(p)
-    local w,h=plan.span,plan.groupLine
-    L.place(p,f,0,plan.baseRow)
+    L.place(p,f,0,row)
     p:SetSize(w,h)
     p.base:SetSize(w,h)
     p.caption:SetSize(w-127,h-2)
@@ -326,7 +327,10 @@ local function secondary(f,plan)
     U.paint(p.base,s.button)
     p.accent=s.accent
     E.surface(p,F.current,s)
+    return p
 end
+local function secondary(f,plan) return E.fitCast(f,plan.span,plan.groupLine,plan.baseRow) end
+E.hiddenCast=hiddenCast
 function E.links()
     if not E.plan then return end
     local plan=E.plan

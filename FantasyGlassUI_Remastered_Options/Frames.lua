@@ -3,19 +3,22 @@ if not F then return end
 local U,W,S,L,T=F.ui,F.workspace,F.settings,F.layout,F.T
 local B={}
 F.frameDesigner=B
-local tabs={"Frames","Portrait","Party","Raid","Linked"}
+local tabs={"Frames","Portrait","Party","Raid","Linked","Opponents"}
 local controls={
     Frames={"hud","portraitStyle","portraits","finish","displayHP","growth","barHeight","frameWidth","frameHeight","pairGap"},
     Portrait={"portraits","portraitStyle","portraitShape","portraitSize","portraitCrop","targetCrop","portraitSpace","partyFaces","finish","design"},
     Party={"party","partySelf","partyPets","partyFaces","partyOrder","groupSize","groupDetail","roles","low","debuff"},
     Raid={"raid","raidColumns","raidOrder","raidCues","groupSize","groupDetail","roles","debuff","forecast","shields"},
-    Linked={"links","linkedCasts","cast","playerCast","auraView","resources","buttons","actionSource","cooldowns","actionDetails"}}
+    Linked={"links","linkedCasts","cast","playerCast","auraView","resources","buttons","actionSource","cooldowns","actionDetails"},
+    -- (17.0 in Fantasy Glass UI: boss and arena frames) their switches, their casts, and what their rows show
+    Opponents={"bossFrames","arenaFrames","opponentCasts","castFlow","castTime","castSurface","castWeight","displayHP","finish","design"}}
 local scenes={
     Frames={"Rift Bolt","Incoming heal","Lost target","No readings"},
     Portrait={"Lead pair","Incoming heal","Lost target","No readings"},
     Party={"Five players","Both on Tess","New arrival","No readings"},
     Raid={"20 players","40 players","10 players","Roster change"},
-    Linked={"Focus","Pet","Target of target","Opponents","All"}}
+    Linked={"Focus","Pet","Target of target","Opponents","All"},
+    Opponents={"Boss fight","Arena","Both"}}
 local people={"Tess","Rowan","Linden","Nessa","Mira","Bran","Sel","Estel","Niles","Orrin"}
 local classes={"PRIEST","HUNTER","WARRIOR","ROGUE","MAGE"}
 local role={"HEALER","DAMAGER","TANK","DAMAGER","DAMAGER"}
@@ -185,7 +188,34 @@ local function linked(v)
     end
     return width,height,"Sample links are independent of live visibility. Set Linked units to choose which subjects the HUD follows."
 end
-local samples={Frames=pair,Portrait=pair,Party=party,Raid=raid,Linked=linked}
+-- (17.0 in Fantasy Glass UI: boss and arena frames) the boss and arena columns as they stand on the right side, with
+-- a cast line under the first row of each when opponentCasts is on. Sample data only.
+local function opponents(v)
+    local O=F.opponents
+    local w,base,step,_,_,line=O.geometry(v)
+    local sets={}
+    if B.index~=2 and v.bossFrames then sets[#sets+1]={kind="boss",names={"Boss 1   /   Onyxia","Boss 2   /   Whelp","Boss 3   /   Whelp"}} end
+    if B.index~=1 and v.arenaFrames then sets[#sets+1]={kind="arena",names={"Arena 1   /   Sel","Arena 2   /   Orrin","Arena 3   /   Nessa"}} end
+    local cols=#sets
+    local right=(cols>1 and 2*w+12 or w)
+    local n=0
+    for c,set in ipairs(sets) do
+        local x=cols>1 and set.kind=="arena" and 0 or right-w
+        for i,name in ipairs(set.names) do
+            n=n+1
+            local y=(i-1)*step
+            card(n,x,y,w,base,v,"Linked",{name=name,hp=.9-i*.17,power=.5})
+            if line>0 and i==1 and c==1 then
+                W.move(p.cast,p.scene,x+4,y+base)
+                p.cast:SetSize(w-8,line)
+                p.cast:Show()
+            end
+        end
+    end
+    if n==0 then return w,base,"Boss frames and Arena frames are both off. The game's own frames show instead." end
+    return math.max(w,right),3*step-8,"Sample rows only. The frames stand down the right side; with both sets on, the arena column stands one column in."
+end
+local samples={Frames=pair,Portrait=pair,Party=party,Raid=raid,Linked=linked,Opponents=opponents}
 draw=function()
     local d=B.saved and F.saved or B.draft.values
     local v=S.effective(d)
@@ -233,7 +263,7 @@ local function build()
     p.tabs={}
     for i,name in ipairs(tabs) do
         local tab=name
-        p.tabs[i]=U.button(p,385+(i-1)*147,16,138,44,T(name),function()
+        p.tabs[i]=U.button(p,385+(i-1)*122,16,116,44,T(name),function()   -- (six tabs since the boss and arena tab)
             B.sequence=nil
             B.tab,B.index,B.page,B.zoom=tab,1,1,false
             draw()
