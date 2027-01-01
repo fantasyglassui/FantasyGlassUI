@@ -47,7 +47,7 @@ ns:NewModule("minimap", function()
     -- hidden, not only faded: the family's sky (its sun or moon, its orbit, its star) breathes by an alpha
     -- animation, which would light a faded piece up again. Only what this hid is shown again.
     local function Fade(p, a)
-        if type(p) ~= "table" or not p.Hide or KEEP[p] or rawget(p, "suiRetired") then return end
+        if type(p) ~= "table" or not p.Hide or KEEP[p] or rawget(p, "suiRetired") or rawget(p, "sui17Own") then return end
         if a == 0 then
             local ok, shown = pcall(p.IsShown, p)
             if ok and shown == true and not ns:IsSecret(shown) then p.suiPanelHid = true; pcall(p.Hide, p) end
