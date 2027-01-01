@@ -33,3 +33,5 @@ LayoutPage.lua
 CombatPage.lua
 Config.lua
 Settings16.lua
+Preview17.lua
+Welcome17.lua

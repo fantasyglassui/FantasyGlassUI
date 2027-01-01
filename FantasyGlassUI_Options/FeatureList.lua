@@ -250,6 +250,8 @@ local groups = {
         { "sigSounds16",    "Quiet sounds per design" },                  -- (16.0)
         { "portraitBezel17", "Portrait bezels in the redrawn designs" },  -- (17.0)
         { "minimapRing17",  "Slim minimap ring" },                        -- (17.0)
+        { "barDivider17",   "Divider over the action bar" },              -- (17.0)
+        { "glassPanels17",  "Chat and quests on readable glass" },        -- (17.0)
         { "zoneMood16",     "Zone moods: a slight tint by place" },       -- (16.0)
         { "themeAccountDefault16", "Account theme for new characters" },  -- (16.0)
         { "glassFrost",     "Frosted edge on glass panes" },
@@ -677,6 +679,8 @@ local DESC = {
     dayLight = "Panels warm a little at dawn and dusk and cool at night, by the game's clock. A small shift: words keep their contrast.",
     sigEverywhere16 = "With a Signature design on, the game's own windows, tooltips, the world map and the spellbook wear its corners and a divider along their top and bottom rim, where the add-on already dresses them. Only pictures: nothing is moved or resized.",     -- (16.0)
     portraitBezel17 = "In Astral, Royal Sovereign, Glacier and the other redrawn designs, the portrait on your frame, your target's and your focus's sits in the design's own ornate bezel, in the shape you choose under Portrait frame shape. Off: the Starcut ring, as in 16.x.",
+    glassPanels17 = "Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none.",
+    barDivider17 = "The design's ornament lies along the top of your main action bar: Astral's starlit line, Royal Sovereign's gold filigree, Glacier's frost. On other themes, a plain divider in your accent.",
     minimapRing17 = "The round minimap sits in a slim ring in your accent, with tick marks round it and a small N at the top, so the whole map shows. Off: the ring and compass of your minimap shape, as in 16.x.",
     sigMinimap16 = "With a Signature design on, the round or diamond minimap's ring takes the design's second accent and its compass stars the design's highlight.",
     sigDayNight16 = "Every Signature design has a day version with light panels and dark words. With this on, it is worn from 6:00 to 18:00 by the game's clock, and the design itself at night. The design you chose stays chosen. Never redrawn in a fight.",
@@ -1095,6 +1099,11 @@ for key in pairs(ns.reforgedScope or {}) do ns.simpleFeatures[key] = nil end
 
 -- (which sections show in simple settings is in Categories.lua: those with an everyday switch, and a few more)
 function ns:SettingsSimple() return type(ns.root) == "table" and ns.root.settingsMode == "simple" end
+-- (17.0) the settings window's level: BASICS, MORE or EVERYTHING
+function ns.SettingsLevel17()
+    if ns:SettingsSimple() then return "BASICS" end
+    return (type(ns.db) == "table" and ns.db.settingsShortTree16 == true) and "MORE" or "EVERYTHING"
+end
 
 -- (16.0, batch D) bars, chat, tooltips, layout and reading: each switch in its group, with what it does.
 do
@@ -1424,13 +1433,15 @@ do
     function ns:ApplyInstant() instant(self); if ns.ApplyLooks15 then pcall(ns.ApplyLooks15, ns) end; if ns.ApplyLooks155 then pcall(ns.ApplyLooks155, ns) end end
 end
 -- (17.0) the remaster's looks: shown at once, never turned on by a feature preset
-for _, k in ipairs({ "portraitBezel17", "minimapRing17" }) do INSTANT[k], NO_PRESET[k] = true, true end
+for _, k in ipairs({ "portraitBezel17", "minimapRing17", "barDivider17", "glassPanels17" }) do INSTANT[k], NO_PRESET[k] = true, true end
 do
     local instant = ns.ApplyInstant
     function ns:ApplyInstant()
         instant(self)
         if ns.RefreshUnitFrames then pcall(ns.RefreshUnitFrames, ns) end
         if ns.ApplyMinimapRing17 then pcall(ns.ApplyMinimapRing17, ns) end
+        if ns.ApplyBarDivider17 then pcall(ns.ApplyBarDivider17, ns) end
+        if ns.ApplyGlass17 then pcall(ns.ApplyGlass17, ns) end
     end
 end
 -- (16.0, batch B) the Signature designs' switches: shown at once, never turned on by a feature preset

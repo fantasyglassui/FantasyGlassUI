@@ -6,6 +6,29 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 do
     local t = ns.locales.deDE
     if type(t) == "table" then
+        if t["Divider over the action bar"] == nil then t["Divider over the action bar"] = "Trennlinie über der Aktionsleiste" end
+        if t["Chat and quests on readable glass"] == nil then t["Chat and quests on readable glass"] = "Chat und Quests auf lesbarem Glas" end
+        if t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] == nil then t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] = "Chat und Questverfolgung liegen auf festerem Glas, damit ihre Schrift auch vor hellen Landschaften lesbar bleibt: der Chathintergrund mindestens 55 %, die Fläche der Questverfolgung mindestens 78 %. Ein stärkerer Hintergrund, den du gewählt hast, bleibt. Chathintergrund 0 heißt weiterhin keiner." end
+        if t["The design's ornament lies along the top of your main action bar: Astral's starlit line, Royal Sovereign's gold filigree, Glacier's frost. On other themes, a plain divider in your accent."] == nil then t["The design's ornament lies along the top of your main action bar: Astral's starlit line, Royal Sovereign's gold filigree, Glacier's frost. On other themes, a plain divider in your accent."] = "Das Ornament des Designs liegt oben an deiner Hauptaktionsleiste: Astrals Sternenlinie, Royal Sovereigns goldene Filigranarbeit, Glaciers Frost. Bei anderen Designs eine schlichte Trennlinie in deinem Akzent." end
+        if t["Basics"] == nil then t["Basics"] = "Grundlagen" end
+        if t["Every option, with the sections few people open gathered under More at the foot of the list."] == nil then t["Every option, with the sections few people open gathered under More at the foot of the list."] = "Alle Optionen, die selten geöffneten Abschnitte unter Mehr am Ende der Liste gesammelt." end
+        if t["Every option there is, each section in its own place."] == nil then t["Every option there is, each section in its own place."] = "Alle Optionen, die es gibt, jeder Abschnitt an seinem eigenen Platz." end
+        if t["What you change here shows on your real frames at once. Undo puts back the last change."] == nil then t["What you change here shows on your real frames at once. Undo puts back the last change."] = "Was du hier änderst, zeigt sich sofort an deinen echten Rahmen. Rückgängig nimmt die letzte Änderung zurück." end
+        if t["Live preview"] == nil then t["Live preview"] = "Live-Vorschau" end
+        if t["Pick your design"] == nil then t["Pick your design"] = "Wähle dein Design" end
+        if t["All Signature designs"] == nil then t["All Signature designs"] = "Alle Signatur-Designs" end
+        if t["Keep my theme"] == nil then t["Keep my theme"] = "Mein Design behalten" end
+        if t["The frame round your portrait, in your design's own art."] == nil then t["The frame round your portrait, in your design's own art."] = "Der Rahmen um dein Porträt, in den eigenen Bildern deines Designs." end
+        if t["Round, in the slim ring"] == nil then t["Round, in the slim ring"] = "Rund, im schmalen Ring" end
+        if t["Keep my minimap"] == nil then t["Keep my minimap"] = "Meine Minikarte behalten" end
+        if t["The full setup"] == nil then t["The full setup"] = "Die ganze Einrichtung" end
+        if t["Skip: keep everything as it was"] == nil then t["Skip: keep everything as it was"] = "Überspringen: alles so lassen, wie es war" end
+        if t["Continue"] == nil then t["Continue"] = "Weiter" end
+        if t["Type /reload to finish the new look."] == nil then t["Type /reload to finish the new look."] = "Tippe /reload, um den neuen Look fertigzustellen." end
+        if t["Pick a look, a layout and how you play. You can change any of it later in /fgui."] == nil then t["Pick a look, a layout and how you play. You can change any of it later in /fgui."] = "Wähle einen Look, ein Layout und deine Spielweise. Du kannst alles später in /fgui ändern." end
+        if t["Your settings came along: your switches, layout, packs and commands are exactly as you left them. Pick a new look, or keep yours."] == nil then t["Your settings came along: your switches, layout, packs and commands are exactly as you left them. Pick a new look, or keep yours."] = "Deine Einstellungen sind mitgekommen: Schalter, Layout, Pakete und Befehle sind genau so, wie du sie verlassen hast. Wähle einen neuen Look oder behalte deinen." end
+        if t["Type |cffffff00/reload|r to finish the new look."] == nil then t["Type |cffffff00/reload|r to finish the new look."] = "Tippe |cffffff00/reload|r, um den neuen Look fertigzustellen." end
+        if t["Welcome to 17.0. Everything is in |cffffff00/fgui|r whenever you want to change it."] == nil then t["Welcome to 17.0. Everything is in |cffffff00/fgui|r whenever you want to change it."] = "Willkommen bei 17.0. Alles findest du jederzeit in |cffffff00/fgui|r." end
         if t["Portrait bezels in the redrawn designs"] == nil then t["Portrait bezels in the redrawn designs"] = "Porträtrahmen in den neu gezeichneten Designs" end
         if t["Slim minimap ring"] == nil then t["Slim minimap ring"] = "Schmaler Minikartenring" end
         if t["Portrait frame shape"] == nil then t["Portrait frame shape"] = "Form des Porträtrahmens" end
@@ -21,6 +44,29 @@ end
 do
     local t = ns.locales.frFR
     if type(t) == "table" then
+        if t["Divider over the action bar"] == nil then t["Divider over the action bar"] = "Séparateur au-dessus de la barre d'action" end
+        if t["Chat and quests on readable glass"] == nil then t["Chat and quests on readable glass"] = "Chat et quêtes sur un verre lisible" end
+        if t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] == nil then t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] = "Le chat et le suivi des quêtes reposent sur un verre plus dense, pour que leurs mots restent lisibles sur les décors clairs : fond du chat à 55 % au moins, panneau du suivi à 78 % au moins. Un fond plus fort que vous avez choisi reste. Un fond de chat à 0 signifie toujours aucun." end
+        if t["The design's ornament lies along the top of your main action bar: Astral's starlit line, Royal Sovereign's gold filigree, Glacier's frost. On other themes, a plain divider in your accent."] == nil then t["The design's ornament lies along the top of your main action bar: Astral's starlit line, Royal Sovereign's gold filigree, Glacier's frost. On other themes, a plain divider in your accent."] = "L'ornement du design borde le haut de votre barre d'action principale : la ligne étoilée d'Astral, le filigrane doré de Royal Sovereign, le givre de Glacier. Sur les autres thèmes, un simple séparateur à votre accent." end
+        if t["Basics"] == nil then t["Basics"] = "Essentiel" end
+        if t["Every option, with the sections few people open gathered under More at the foot of the list."] == nil then t["Every option, with the sections few people open gathered under More at the foot of the list."] = "Toutes les options, les sections rarement ouvertes regroupées sous Plus en bas de la liste." end
+        if t["Every option there is, each section in its own place."] == nil then t["Every option there is, each section in its own place."] = "Toutes les options, chaque section à sa place." end
+        if t["What you change here shows on your real frames at once. Undo puts back the last change."] == nil then t["What you change here shows on your real frames at once. Undo puts back the last change."] = "Ce que vous changez ici s'affiche tout de suite sur vos vrais cadres. Annuler rétablit le dernier changement." end
+        if t["Live preview"] == nil then t["Live preview"] = "Aperçu en direct" end
+        if t["Pick your design"] == nil then t["Pick your design"] = "Choisissez votre design" end
+        if t["All Signature designs"] == nil then t["All Signature designs"] = "Tous les designs Signature" end
+        if t["Keep my theme"] == nil then t["Keep my theme"] = "Garder mon thème" end
+        if t["The frame round your portrait, in your design's own art."] == nil then t["The frame round your portrait, in your design's own art."] = "Le cadre autour de votre portrait, dans l'art propre à votre design." end
+        if t["Round, in the slim ring"] == nil then t["Round, in the slim ring"] = "Ronde, dans l'anneau fin" end
+        if t["Keep my minimap"] == nil then t["Keep my minimap"] = "Garder ma minicarte" end
+        if t["The full setup"] == nil then t["The full setup"] = "La configuration complète" end
+        if t["Skip: keep everything as it was"] == nil then t["Skip: keep everything as it was"] = "Passer : tout garder comme avant" end
+        if t["Continue"] == nil then t["Continue"] = "Continuer" end
+        if t["Type /reload to finish the new look."] == nil then t["Type /reload to finish the new look."] = "Tapez /reload pour terminer le nouveau style." end
+        if t["Pick a look, a layout and how you play. You can change any of it later in /fgui."] == nil then t["Pick a look, a layout and how you play. You can change any of it later in /fgui."] = "Choisissez un style, une disposition et votre façon de jouer. Vous pourrez tout changer plus tard dans /fgui." end
+        if t["Your settings came along: your switches, layout, packs and commands are exactly as you left them. Pick a new look, or keep yours."] == nil then t["Your settings came along: your switches, layout, packs and commands are exactly as you left them. Pick a new look, or keep yours."] = "Vos réglages ont suivi : interrupteurs, disposition, modules et commandes sont exactement comme vous les avez laissés. Choisissez un nouveau style, ou gardez le vôtre." end
+        if t["Type |cffffff00/reload|r to finish the new look."] == nil then t["Type |cffffff00/reload|r to finish the new look."] = "Tapez |cffffff00/reload|r pour terminer le nouveau style." end
+        if t["Welcome to 17.0. Everything is in |cffffff00/fgui|r whenever you want to change it."] == nil then t["Welcome to 17.0. Everything is in |cffffff00/fgui|r whenever you want to change it."] = "Bienvenue dans la 17.0. Tout est dans |cffffff00/fgui|r quand vous voulez le changer." end
         if t["Portrait bezels in the redrawn designs"] == nil then t["Portrait bezels in the redrawn designs"] = "Cadres de portrait des designs redessinés" end
         if t["Slim minimap ring"] == nil then t["Slim minimap ring"] = "Anneau fin de la minicarte" end
         if t["Portrait frame shape"] == nil then t["Portrait frame shape"] = "Forme du cadre de portrait" end
@@ -36,6 +82,29 @@ end
 do
     local t = ns.locales.esES
     if type(t) == "table" then
+        if t["Divider over the action bar"] == nil then t["Divider over the action bar"] = "Separador sobre la barra de acción" end
+        if t["Chat and quests on readable glass"] == nil then t["Chat and quests on readable glass"] = "Chat y misiones sobre cristal legible" end
+        if t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] == nil then t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] = "El chat y el seguimiento de misiones van sobre un cristal más firme, para que sus palabras se lean sobre paisajes claros: el fondo del chat al menos al 55 %, el panel del seguimiento al menos al 78 %. Un fondo más fuerte que hayas elegido se mantiene. Fondo del chat a 0 sigue siendo ninguno." end
+        if t["The design's ornament lies along the top of your main action bar: Astral's starlit line, Royal Sovereign's gold filigree, Glacier's frost. On other themes, a plain divider in your accent."] == nil then t["The design's ornament lies along the top of your main action bar: Astral's starlit line, Royal Sovereign's gold filigree, Glacier's frost. On other themes, a plain divider in your accent."] = "El adorno del diseño recorre el borde superior de tu barra de acción principal: la línea estrellada de Astral, la filigrana dorada de Royal Sovereign, la escarcha de Glacier. En otros temas, un separador sencillo de tu color de acento." end
+        if t["Basics"] == nil then t["Basics"] = "Básico" end
+        if t["Every option, with the sections few people open gathered under More at the foot of the list."] == nil then t["Every option, with the sections few people open gathered under More at the foot of the list."] = "Todas las opciones, con las secciones que poca gente abre reunidas en Más al final de la lista." end
+        if t["Every option there is, each section in its own place."] == nil then t["Every option there is, each section in its own place."] = "Todas las opciones que hay, cada sección en su sitio." end
+        if t["What you change here shows on your real frames at once. Undo puts back the last change."] == nil then t["What you change here shows on your real frames at once. Undo puts back the last change."] = "Lo que cambies aquí se ve al momento en tus marcos reales. Deshacer devuelve el último cambio." end
+        if t["Live preview"] == nil then t["Live preview"] = "Vista previa en directo" end
+        if t["Pick your design"] == nil then t["Pick your design"] = "Elige tu diseño" end
+        if t["All Signature designs"] == nil then t["All Signature designs"] = "Todos los diseños Signature" end
+        if t["Keep my theme"] == nil then t["Keep my theme"] = "Mantener mi tema" end
+        if t["The frame round your portrait, in your design's own art."] == nil then t["The frame round your portrait, in your design's own art."] = "El marco alrededor de tu retrato, con el arte propio de tu diseño." end
+        if t["Round, in the slim ring"] == nil then t["Round, in the slim ring"] = "Redondo, en el anillo fino" end
+        if t["Keep my minimap"] == nil then t["Keep my minimap"] = "Mantener mi minimapa" end
+        if t["The full setup"] == nil then t["The full setup"] = "La configuración completa" end
+        if t["Skip: keep everything as it was"] == nil then t["Skip: keep everything as it was"] = "Saltar: dejarlo todo como estaba" end
+        if t["Continue"] == nil then t["Continue"] = "Continuar" end
+        if t["Type /reload to finish the new look."] == nil then t["Type /reload to finish the new look."] = "Escribe /reload para terminar el nuevo aspecto." end
+        if t["Pick a look, a layout and how you play. You can change any of it later in /fgui."] == nil then t["Pick a look, a layout and how you play. You can change any of it later in /fgui."] = "Elige un aspecto, una disposición y cómo juegas. Puedes cambiarlo todo después en /fgui." end
+        if t["Your settings came along: your switches, layout, packs and commands are exactly as you left them. Pick a new look, or keep yours."] == nil then t["Your settings came along: your switches, layout, packs and commands are exactly as you left them. Pick a new look, or keep yours."] = "Tus ajustes te han acompañado: interruptores, disposición, paquetes y comandos están exactamente como los dejaste. Elige un aspecto nuevo o quédate con el tuyo." end
+        if t["Type |cffffff00/reload|r to finish the new look."] == nil then t["Type |cffffff00/reload|r to finish the new look."] = "Escribe |cffffff00/reload|r para terminar el nuevo aspecto." end
+        if t["Welcome to 17.0. Everything is in |cffffff00/fgui|r whenever you want to change it."] == nil then t["Welcome to 17.0. Everything is in |cffffff00/fgui|r whenever you want to change it."] = "Bienvenido a la 17.0. Todo está en |cffffff00/fgui|r cuando quieras cambiarlo." end
         if t["Portrait bezels in the redrawn designs"] == nil then t["Portrait bezels in the redrawn designs"] = "Marcos de retrato en los diseños redibujados" end
         if t["Slim minimap ring"] == nil then t["Slim minimap ring"] = "Anillo fino del minimapa" end
         if t["Portrait frame shape"] == nil then t["Portrait frame shape"] = "Forma del marco del retrato" end
@@ -51,6 +120,29 @@ end
 do
     local t = ns.locales.ruRU
     if type(t) == "table" then
+        if t["Divider over the action bar"] == nil then t["Divider over the action bar"] = "Разделитель над панелью действий" end
+        if t["Chat and quests on readable glass"] == nil then t["Chat and quests on readable glass"] = "Чат и задания на читаемом стекле" end
+        if t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] == nil then t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] = "Чат и список заданий лежат на более плотном стекле, чтобы текст читался на светлом фоне: фон чата не меньше 55 %, панель списка заданий не меньше 78 %. Более плотный фон, выбранный вами, остаётся. Фон чата 0 по-прежнему означает без фона." end
+        if t["The design's ornament lies along the top of your main action bar: Astral's starlit line, Royal Sovereign's gold filigree, Glacier's frost. On other themes, a plain divider in your accent."] == nil then t["The design's ornament lies along the top of your main action bar: Astral's starlit line, Royal Sovereign's gold filigree, Glacier's frost. On other themes, a plain divider in your accent."] = "Орнамент стиля тянется по верху основной панели действий: звёздная линия Astral, золотая филигрань Royal Sovereign, иней Glacier. В других темах — простой разделитель вашего акцентного цвета." end
+        if t["Basics"] == nil then t["Basics"] = "Основное" end
+        if t["Every option, with the sections few people open gathered under More at the foot of the list."] == nil then t["Every option, with the sections few people open gathered under More at the foot of the list."] = "Все настройки, редко открываемые разделы собраны в «Ещё» в конце списка." end
+        if t["Every option there is, each section in its own place."] == nil then t["Every option there is, each section in its own place."] = "Все настройки, каждый раздел на своём месте." end
+        if t["What you change here shows on your real frames at once. Undo puts back the last change."] == nil then t["What you change here shows on your real frames at once. Undo puts back the last change."] = "Всё, что вы меняете здесь, сразу видно на ваших настоящих рамках. «Отменить» возвращает последнее изменение." end
+        if t["Live preview"] == nil then t["Live preview"] = "Живой предпросмотр" end
+        if t["Pick your design"] == nil then t["Pick your design"] = "Выберите стиль" end
+        if t["All Signature designs"] == nil then t["All Signature designs"] = "Все стили Signature" end
+        if t["Keep my theme"] == nil then t["Keep my theme"] = "Оставить мою тему" end
+        if t["The frame round your portrait, in your design's own art."] == nil then t["The frame round your portrait, in your design's own art."] = "Рамка вокруг портрета, нарисованная в вашем стиле." end
+        if t["Round, in the slim ring"] == nil then t["Round, in the slim ring"] = "Круглая, в тонком кольце" end
+        if t["Keep my minimap"] == nil then t["Keep my minimap"] = "Оставить мою миникарту" end
+        if t["The full setup"] == nil then t["The full setup"] = "Полная настройка" end
+        if t["Skip: keep everything as it was"] == nil then t["Skip: keep everything as it was"] = "Пропустить: оставить всё как было" end
+        if t["Continue"] == nil then t["Continue"] = "Продолжить" end
+        if t["Type /reload to finish the new look."] == nil then t["Type /reload to finish the new look."] = "Введите /reload, чтобы завершить новый вид." end
+        if t["Pick a look, a layout and how you play. You can change any of it later in /fgui."] == nil then t["Pick a look, a layout and how you play. You can change any of it later in /fgui."] = "Выберите вид, расположение и то, как вы играете. Всё это можно изменить позже в /fgui." end
+        if t["Your settings came along: your switches, layout, packs and commands are exactly as you left them. Pick a new look, or keep yours."] == nil then t["Your settings came along: your switches, layout, packs and commands are exactly as you left them. Pick a new look, or keep yours."] = "Ваши настройки перенесены: переключатели, расположение, пакеты и команды точно такие, как вы их оставили. Выберите новый вид или оставьте свой." end
+        if t["Type |cffffff00/reload|r to finish the new look."] == nil then t["Type |cffffff00/reload|r to finish the new look."] = "Введите |cffffff00/reload|r, чтобы завершить новый вид." end
+        if t["Welcome to 17.0. Everything is in |cffffff00/fgui|r whenever you want to change it."] == nil then t["Welcome to 17.0. Everything is in |cffffff00/fgui|r whenever you want to change it."] = "Добро пожаловать в 17.0. Всё в |cffffff00/fgui|r, когда захотите что-то изменить." end
         if t["Portrait bezels in the redrawn designs"] == nil then t["Portrait bezels in the redrawn designs"] = "Рамки портрета в перерисованных стилях" end
         if t["Slim minimap ring"] == nil then t["Slim minimap ring"] = "Тонкое кольцо миникарты" end
         if t["Portrait frame shape"] == nil then t["Portrait frame shape"] = "Форма рамки портрета" end
@@ -66,6 +158,29 @@ end
 do
     local t = ns.locales.ptBR
     if type(t) == "table" then
+        if t["Divider over the action bar"] == nil then t["Divider over the action bar"] = "Divisor sobre a barra de ações" end
+        if t["Chat and quests on readable glass"] == nil then t["Chat and quests on readable glass"] = "Chat e missões em vidro legível" end
+        if t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] == nil then t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] = "O chat e o rastreador de missões ficam sobre um vidro mais firme, para que as palavras se leiam sobre paisagens claras: fundo do chat em pelo menos 55%, painel do rastreador em pelo menos 78%. Um fundo mais forte que você escolheu continua. Fundo do chat em 0 ainda significa nenhum." end
+        if t["The design's ornament lies along the top of your main action bar: Astral's starlit line, Royal Sovereign's gold filigree, Glacier's frost. On other themes, a plain divider in your accent."] == nil then t["The design's ornament lies along the top of your main action bar: Astral's starlit line, Royal Sovereign's gold filigree, Glacier's frost. On other themes, a plain divider in your accent."] = "O ornamento do design corre pelo topo da sua barra de ações principal: a linha estrelada de Astral, a filigrana dourada de Royal Sovereign, a geada de Glacier. Em outros temas, um divisor simples na sua cor de destaque." end
+        if t["Basics"] == nil then t["Basics"] = "Básico" end
+        if t["Every option, with the sections few people open gathered under More at the foot of the list."] == nil then t["Every option, with the sections few people open gathered under More at the foot of the list."] = "Todas as opções, com as seções que pouca gente abre reunidas em Mais no fim da lista." end
+        if t["Every option there is, each section in its own place."] == nil then t["Every option there is, each section in its own place."] = "Todas as opções que existem, cada seção no seu lugar." end
+        if t["What you change here shows on your real frames at once. Undo puts back the last change."] == nil then t["What you change here shows on your real frames at once. Undo puts back the last change."] = "O que você muda aqui aparece na hora nos seus quadros reais. Desfazer volta a última mudança." end
+        if t["Live preview"] == nil then t["Live preview"] = "Prévia ao vivo" end
+        if t["Pick your design"] == nil then t["Pick your design"] = "Escolha seu design" end
+        if t["All Signature designs"] == nil then t["All Signature designs"] = "Todos os designs Signature" end
+        if t["Keep my theme"] == nil then t["Keep my theme"] = "Manter meu tema" end
+        if t["The frame round your portrait, in your design's own art."] == nil then t["The frame round your portrait, in your design's own art."] = "A moldura ao redor do seu retrato, na arte própria do seu design." end
+        if t["Round, in the slim ring"] == nil then t["Round, in the slim ring"] = "Redondo, no anel fino" end
+        if t["Keep my minimap"] == nil then t["Keep my minimap"] = "Manter meu minimapa" end
+        if t["The full setup"] == nil then t["The full setup"] = "A configuração completa" end
+        if t["Skip: keep everything as it was"] == nil then t["Skip: keep everything as it was"] = "Pular: manter tudo como estava" end
+        if t["Continue"] == nil then t["Continue"] = "Continuar" end
+        if t["Type /reload to finish the new look."] == nil then t["Type /reload to finish the new look."] = "Digite /reload para concluir o novo visual." end
+        if t["Pick a look, a layout and how you play. You can change any of it later in /fgui."] == nil then t["Pick a look, a layout and how you play. You can change any of it later in /fgui."] = "Escolha um visual, um layout e como você joga. Dá para mudar tudo depois em /fgui." end
+        if t["Your settings came along: your switches, layout, packs and commands are exactly as you left them. Pick a new look, or keep yours."] == nil then t["Your settings came along: your switches, layout, packs and commands are exactly as you left them. Pick a new look, or keep yours."] = "Suas configurações vieram junto: interruptores, layout, pacotes e comandos estão exatamente como você deixou. Escolha um visual novo ou mantenha o seu." end
+        if t["Type |cffffff00/reload|r to finish the new look."] == nil then t["Type |cffffff00/reload|r to finish the new look."] = "Digite |cffffff00/reload|r para concluir o novo visual." end
+        if t["Welcome to 17.0. Everything is in |cffffff00/fgui|r whenever you want to change it."] == nil then t["Welcome to 17.0. Everything is in |cffffff00/fgui|r whenever you want to change it."] = "Boas-vindas à 17.0. Tudo está em |cffffff00/fgui|r quando quiser mudar." end
         if t["Portrait bezels in the redrawn designs"] == nil then t["Portrait bezels in the redrawn designs"] = "Molduras de retrato nos designs redesenhados" end
         if t["Slim minimap ring"] == nil then t["Slim minimap ring"] = "Anel fino do minimapa" end
         if t["Portrait frame shape"] == nil then t["Portrait frame shape"] = "Forma da moldura do retrato" end
@@ -81,6 +196,29 @@ end
 do
     local t = ns.locales.itIT
     if type(t) == "table" then
+        if t["Divider over the action bar"] == nil then t["Divider over the action bar"] = "Divisore sopra la barra delle azioni" end
+        if t["Chat and quests on readable glass"] == nil then t["Chat and quests on readable glass"] = "Chat e missioni su vetro leggibile" end
+        if t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] == nil then t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] = "La chat e l'elenco delle missioni stanno su un vetro più deciso, così le parole si leggono anche su paesaggi chiari: sfondo della chat almeno al 55%, pannello dell'elenco almeno al 78%. Uno sfondo più forte che hai scelto resta. Sfondo della chat a 0 significa sempre nessuno." end
+        if t["The design's ornament lies along the top of your main action bar: Astral's starlit line, Royal Sovereign's gold filigree, Glacier's frost. On other themes, a plain divider in your accent."] == nil then t["The design's ornament lies along the top of your main action bar: Astral's starlit line, Royal Sovereign's gold filigree, Glacier's frost. On other themes, a plain divider in your accent."] = "L'ornamento del design corre lungo il bordo superiore della tua barra delle azioni principale: la linea stellata di Astral, la filigrana dorata di Royal Sovereign, la brina di Glacier. Negli altri temi, un semplice divisore nel tuo colore d'accento." end
+        if t["Basics"] == nil then t["Basics"] = "Essenziali" end
+        if t["Every option, with the sections few people open gathered under More at the foot of the list."] == nil then t["Every option, with the sections few people open gathered under More at the foot of the list."] = "Tutte le opzioni, con le sezioni che pochi aprono raccolte sotto Altro in fondo all'elenco." end
+        if t["Every option there is, each section in its own place."] == nil then t["Every option there is, each section in its own place."] = "Tutte le opzioni che ci sono, ogni sezione al suo posto." end
+        if t["What you change here shows on your real frames at once. Undo puts back the last change."] == nil then t["What you change here shows on your real frames at once. Undo puts back the last change."] = "Quello che cambi qui si vede subito sui tuoi riquadri veri. Annulla rimette l'ultima modifica." end
+        if t["Live preview"] == nil then t["Live preview"] = "Anteprima dal vivo" end
+        if t["Pick your design"] == nil then t["Pick your design"] = "Scegli il tuo design" end
+        if t["All Signature designs"] == nil then t["All Signature designs"] = "Tutti i design Signature" end
+        if t["Keep my theme"] == nil then t["Keep my theme"] = "Tieni il mio tema" end
+        if t["The frame round your portrait, in your design's own art."] == nil then t["The frame round your portrait, in your design's own art."] = "La cornice intorno al tuo ritratto, con l'arte del tuo design." end
+        if t["Round, in the slim ring"] == nil then t["Round, in the slim ring"] = "Rotonda, nell'anello sottile" end
+        if t["Keep my minimap"] == nil then t["Keep my minimap"] = "Tieni la mia minimappa" end
+        if t["The full setup"] == nil then t["The full setup"] = "La configurazione completa" end
+        if t["Skip: keep everything as it was"] == nil then t["Skip: keep everything as it was"] = "Salta: lascia tutto com'era" end
+        if t["Continue"] == nil then t["Continue"] = "Continua" end
+        if t["Type /reload to finish the new look."] == nil then t["Type /reload to finish the new look."] = "Scrivi /reload per completare il nuovo aspetto." end
+        if t["Pick a look, a layout and how you play. You can change any of it later in /fgui."] == nil then t["Pick a look, a layout and how you play. You can change any of it later in /fgui."] = "Scegli un aspetto, una disposizione e come giochi. Puoi cambiare tutto più tardi in /fgui." end
+        if t["Your settings came along: your switches, layout, packs and commands are exactly as you left them. Pick a new look, or keep yours."] == nil then t["Your settings came along: your switches, layout, packs and commands are exactly as you left them. Pick a new look, or keep yours."] = "Le tue impostazioni ti hanno seguito: interruttori, disposizione, pacchetti e comandi sono esattamente come li hai lasciati. Scegli un nuovo aspetto o tieni il tuo." end
+        if t["Type |cffffff00/reload|r to finish the new look."] == nil then t["Type |cffffff00/reload|r to finish the new look."] = "Scrivi |cffffff00/reload|r per completare il nuovo aspetto." end
+        if t["Welcome to 17.0. Everything is in |cffffff00/fgui|r whenever you want to change it."] == nil then t["Welcome to 17.0. Everything is in |cffffff00/fgui|r whenever you want to change it."] = "Benvenuto nella 17.0. Trovi tutto in |cffffff00/fgui|r quando vuoi cambiarlo." end
         if t["Portrait bezels in the redrawn designs"] == nil then t["Portrait bezels in the redrawn designs"] = "Cornici del ritratto nei design ridisegnati" end
         if t["Slim minimap ring"] == nil then t["Slim minimap ring"] = "Anello sottile della minimappa" end
         if t["Portrait frame shape"] == nil then t["Portrait frame shape"] = "Forma della cornice del ritratto" end
@@ -96,6 +234,29 @@ end
 do
     local t = ns.locales.koKR
     if type(t) == "table" then
+        if t["Divider over the action bar"] == nil then t["Divider over the action bar"] = "행동 단축바 위 구분선" end
+        if t["Chat and quests on readable glass"] == nil then t["Chat and quests on readable glass"] = "읽기 쉬운 유리 위의 대화창과 퀘스트" end
+        if t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] == nil then t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] = "대화창과 퀘스트 추적기가 더 짙은 유리 위에 놓여 밝은 풍경 위에서도 글자가 잘 읽힙니다: 대화창 배경은 최소 55%, 추적기 패널은 최소 78%. 직접 고른 더 짙은 배경은 그대로입니다. 대화창 배경 0은 여전히 배경 없음입니다." end
+        if t["The design's ornament lies along the top of your main action bar: Astral's starlit line, Royal Sovereign's gold filigree, Glacier's frost. On other themes, a plain divider in your accent."] == nil then t["The design's ornament lies along the top of your main action bar: Astral's starlit line, Royal Sovereign's gold filigree, Glacier's frost. On other themes, a plain divider in your accent."] = "디자인의 장식이 주 행동 단축바 위쪽을 따라 놓입니다: Astral의 별빛 선, Royal Sovereign의 금빛 세공, Glacier의 서리. 다른 테마에서는 강조 색의 단순한 구분선입니다." end
+        if t["Basics"] == nil then t["Basics"] = "기본" end
+        if t["Every option, with the sections few people open gathered under More at the foot of the list."] == nil then t["Every option, with the sections few people open gathered under More at the foot of the list."] = "모든 설정, 잘 열지 않는 구역은 목록 끝의 더 보기에 모아 둡니다." end
+        if t["Every option there is, each section in its own place."] == nil then t["Every option there is, each section in its own place."] = "모든 설정, 구역마다 제자리에." end
+        if t["What you change here shows on your real frames at once. Undo puts back the last change."] == nil then t["What you change here shows on your real frames at once. Undo puts back the last change."] = "여기서 바꾼 것은 실제 프레임에 바로 보입니다. 실행 취소는 마지막 변경을 되돌립니다." end
+        if t["Live preview"] == nil then t["Live preview"] = "실시간 미리보기" end
+        if t["Pick your design"] == nil then t["Pick your design"] = "디자인 고르기" end
+        if t["All Signature designs"] == nil then t["All Signature designs"] = "모든 Signature 디자인" end
+        if t["Keep my theme"] == nil then t["Keep my theme"] = "내 테마 유지" end
+        if t["The frame round your portrait, in your design's own art."] == nil then t["The frame round your portrait, in your design's own art."] = "초상화를 두르는 테두리, 디자인 고유의 그림으로." end
+        if t["Round, in the slim ring"] == nil then t["Round, in the slim ring"] = "둥글게, 얇은 고리 안에" end
+        if t["Keep my minimap"] == nil then t["Keep my minimap"] = "내 미니맵 유지" end
+        if t["The full setup"] == nil then t["The full setup"] = "전체 설정" end
+        if t["Skip: keep everything as it was"] == nil then t["Skip: keep everything as it was"] = "건너뛰기: 모두 그대로 두기" end
+        if t["Continue"] == nil then t["Continue"] = "계속" end
+        if t["Type /reload to finish the new look."] == nil then t["Type /reload to finish the new look."] = "새 모습을 마치려면 /reload를 입력하세요." end
+        if t["Pick a look, a layout and how you play. You can change any of it later in /fgui."] == nil then t["Pick a look, a layout and how you play. You can change any of it later in /fgui."] = "모습, 배치, 플레이 방식을 고르세요. 나중에 /fgui에서 모두 바꿀 수 있습니다." end
+        if t["Your settings came along: your switches, layout, packs and commands are exactly as you left them. Pick a new look, or keep yours."] == nil then t["Your settings came along: your switches, layout, packs and commands are exactly as you left them. Pick a new look, or keep yours."] = "설정이 그대로 옮겨졌습니다: 스위치, 배치, 팩, 명령어가 두고 간 그대로입니다. 새 모습을 고르거나 지금 모습을 유지하세요." end
+        if t["Type |cffffff00/reload|r to finish the new look."] == nil then t["Type |cffffff00/reload|r to finish the new look."] = "새 모습을 마치려면 |cffffff00/reload|r를 입력하세요." end
+        if t["Welcome to 17.0. Everything is in |cffffff00/fgui|r whenever you want to change it."] == nil then t["Welcome to 17.0. Everything is in |cffffff00/fgui|r whenever you want to change it."] = "17.0에 오신 것을 환영합니다. 바꾸고 싶을 때는 언제든 |cffffff00/fgui|r에 있습니다." end
         if t["Portrait bezels in the redrawn designs"] == nil then t["Portrait bezels in the redrawn designs"] = "새로 그린 디자인의 초상화 테두리" end
         if t["Slim minimap ring"] == nil then t["Slim minimap ring"] = "얇은 미니맵 고리" end
         if t["Portrait frame shape"] == nil then t["Portrait frame shape"] = "초상화 테두리 모양" end
@@ -111,6 +272,29 @@ end
 do
     local t = ns.locales.zhCN
     if type(t) == "table" then
+        if t["Divider over the action bar"] == nil then t["Divider over the action bar"] = "动作条上方的分隔线" end
+        if t["Chat and quests on readable glass"] == nil then t["Chat and quests on readable glass"] = "可读玻璃上的聊天与任务" end
+        if t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] == nil then t["Chat and the quest tracker sit on firmer glass, so their words hold over bright scenery: chat's background at least 55%, the tracker's panel at least 78%. A stronger background you chose stays. Chat background at 0 still means none."] = "聊天框和任务追踪器置于更厚实的玻璃上，在明亮的场景前文字依然清晰：聊天背景至少 55%，追踪器面板至少 78%。你选的更深背景保持不变。聊天背景为 0 仍表示没有背景。" end
+        if t["The design's ornament lies along the top of your main action bar: Astral's starlit line, Royal Sovereign's gold filigree, Glacier's frost. On other themes, a plain divider in your accent."] == nil then t["The design's ornament lies along the top of your main action bar: Astral's starlit line, Royal Sovereign's gold filigree, Glacier's frost. On other themes, a plain divider in your accent."] = "设计的装饰沿着你主动作条的顶部：Astral 的星光线、Royal Sovereign 的金色花纹、Glacier 的霜花。其他主题上则是你强调色的普通分隔线。" end
+        if t["Basics"] == nil then t["Basics"] = "基础" end
+        if t["Every option, with the sections few people open gathered under More at the foot of the list."] == nil then t["Every option, with the sections few people open gathered under More at the foot of the list."] = "所有选项，很少打开的分区收在列表底部的“更多”里。" end
+        if t["Every option there is, each section in its own place."] == nil then t["Every option there is, each section in its own place."] = "所有选项，每个分区各在其位。" end
+        if t["What you change here shows on your real frames at once. Undo puts back the last change."] == nil then t["What you change here shows on your real frames at once. Undo puts back the last change."] = "在这里的改动会立刻显示在你真实的框体上。撤销会还原上一次改动。" end
+        if t["Live preview"] == nil then t["Live preview"] = "实时预览" end
+        if t["Pick your design"] == nil then t["Pick your design"] = "选择你的设计" end
+        if t["All Signature designs"] == nil then t["All Signature designs"] = "全部 Signature 设计" end
+        if t["Keep my theme"] == nil then t["Keep my theme"] = "保留我的主题" end
+        if t["The frame round your portrait, in your design's own art."] == nil then t["The frame round your portrait, in your design's own art."] = "环绕头像的边框，用你设计自己的美术。" end
+        if t["Round, in the slim ring"] == nil then t["Round, in the slim ring"] = "圆形，置于细环中" end
+        if t["Keep my minimap"] == nil then t["Keep my minimap"] = "保留我的小地图" end
+        if t["The full setup"] == nil then t["The full setup"] = "完整设置" end
+        if t["Skip: keep everything as it was"] == nil then t["Skip: keep everything as it was"] = "跳过：一切保持原样" end
+        if t["Continue"] == nil then t["Continue"] = "继续" end
+        if t["Type /reload to finish the new look."] == nil then t["Type /reload to finish the new look."] = "输入 /reload 完成新外观。" end
+        if t["Pick a look, a layout and how you play. You can change any of it later in /fgui."] == nil then t["Pick a look, a layout and how you play. You can change any of it later in /fgui."] = "选择外观、布局和你的玩法。之后都可以在 /fgui 中修改。" end
+        if t["Your settings came along: your switches, layout, packs and commands are exactly as you left them. Pick a new look, or keep yours."] == nil then t["Your settings came along: your switches, layout, packs and commands are exactly as you left them. Pick a new look, or keep yours."] = "你的设置都已带过来：开关、布局、插件包和命令都和你离开时完全一样。选一个新外观，或保留你的。" end
+        if t["Type |cffffff00/reload|r to finish the new look."] == nil then t["Type |cffffff00/reload|r to finish the new look."] = "输入 |cffffff00/reload|r 完成新外观。" end
+        if t["Welcome to 17.0. Everything is in |cffffff00/fgui|r whenever you want to change it."] == nil then t["Welcome to 17.0. Everything is in |cffffff00/fgui|r whenever you want to change it."] = "欢迎来到 17.0。想修改时，一切都在 |cffffff00/fgui|r 里。" end
         if t["Portrait bezels in the redrawn designs"] == nil then t["Portrait bezels in the redrawn designs"] = "重绘设计中的头像边框" end
         if t["Slim minimap ring"] == nil then t["Slim minimap ring"] = "细小地图环" end
         if t["Portrait frame shape"] == nil then t["Portrait frame shape"] = "头像边框形状" end

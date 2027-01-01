@@ -8,7 +8,7 @@ local _, ns = ...
 --     compass face, so the whole map shows (minimapRing17).
 -- Only our own textures are made, sized, shown and hidden here; nothing in a fight (the callers wait).
 ------------------------------------------------------------------------------------------
-local type = type
+local type, ipairs, pcall = type, ipairs, pcall
 
 local BEZEL = ns.MEDIA .. "starcut\\bezel\\"
 -- the designs the Remastered build drew bezels for (their folders)
@@ -96,4 +96,93 @@ function ns:ApplyMinimapRing17()
     ring.Fit()
     ring:Show()
     return true
+end
+
+-- The design's divider over the main action bar (barDivider17): the redrawn designs' own ornament, or the
+-- add-on's plain divider in the accent on any other theme. Our own frame on the bar, so it shows and hides
+-- with it; made and placed out of a fight only.
+function ns.BarDividerArt17(key)
+    local folder = Folder(key)
+    if folder then return ns.MEDIA .. "starcut\\signature\\" .. folder .. "\\divider.tga", true end
+    return ns.MEDIA .. "divider.tga", false
+end
+local divider
+local function MainBar()
+    local own = _G.FantasyGlassUIBar1
+    if ns.db and ns.db.barEngine and type(own) == "table" then
+        return own, _G.FantasyGlassUIBar1Button1, _G.FantasyGlassUIBar1Button12
+    end
+    local prefix = "ActionButton"                       -- (the game's main bar, as ActionBars.lua finds it; nil where a client names it otherwise)
+    return _G.MainActionBar, _G[prefix .. 1], _G[prefix .. 12]
+end
+function ns:ApplyBarDivider17()
+    if InCombatLockdown and InCombatLockdown() then return false end
+    local on = type(ns.db) == "table" and ns.db.barDivider17 ~= false and ns.db.actionBars ~= false
+    local bar, first, last = MainBar()
+    if not (on and type(bar) == "table" and type(first) == "table" and type(last) == "table") then
+        if divider then divider:Hide() end
+        return false
+    end
+    if not divider then
+        divider = CreateFrame("Frame", nil, UIParent)
+        divider:EnableMouse(false)
+        divider.tex = divider:CreateTexture(nil, "ARTWORK")
+        divider.tex:SetAllPoints()
+    end
+    if divider:GetParent() ~= bar then divider:SetParent(bar) end
+    divider:SetFrameLevel((bar:GetFrameLevel() or 1) + 2)
+    local art, own = ns.BarDividerArt17(ns.db.theme)
+    divider.tex:SetTexture(art)
+    if own then divider.tex:SetVertexColor(1, 1, 1, 1)
+    elseif ns.Paint then ns:Paint(divider.tex, "SetVertexColor", "@accent", 0.9) end
+    divider:ClearAllPoints()
+    divider:SetPoint("BOTTOMLEFT", first, "TOPLEFT", -24, 2)
+    divider:SetPoint("BOTTOMRIGHT", last, "TOPRIGHT", 24, 2)
+    divider:SetHeight(16)
+    divider:Show()
+    return true
+end
+
+-- Drawn at login, after the bars are built, and again when the theme changes (out of a fight).
+if CreateFrame then
+    local ev = CreateFrame("Frame")
+    ev:RegisterEvent("PLAYER_LOGIN")
+    ev:SetScript("OnEvent", function()
+        if ns.After then ns:After(1, function() pcall(ns.ApplyBarDivider17, ns) end) end
+    end)
+    if ns.OnTheme then ns:OnTheme(function() if not (InCombatLockdown and InCombatLockdown()) then pcall(ns.ApplyBarDivider17, ns) end end) end
+end
+
+-- Glass you can read on (glassPanels17): chat's background and the quest tracker's panel are at least this
+-- strong (in percent), so words hold over bright scenery. A strength set higher stays as it is.
+function ns.GlassStrength17(base, floor)
+    base = tonumber(base) or 0
+    if type(ns.db) ~= "table" or ns.db.glassPanels17 == false then return base end
+    return math.max(base, tonumber(floor) or 0)
+end
+function ns:ApplyGlass17()
+    if ns.SetChatBackground and ns.db then pcall(ns.SetChatBackground, ns, ns.db.chatBg or 25) end
+    local body = ns.trackerTest and ns.trackerTest.body
+    if body and ns.Paint then ns:Paint(body, "SetBackdropColor", "bg2", ns.GlassStrength17(55, 78) / 100) end
+    return true
+end
+
+-- The welcome (FantasyGlassUI_Options/Welcome17.lua): once per account, never in safe mode.
+function ns.Welcome17Due(root)
+    root = root or ns.root
+    return type(root) == "table" and not root.welcome17Seen and not root.safeMode
+end
+-- What the welcome may change, kept when it opens so "Skip: keep everything as it was" can put it back.
+local WELCOME_KEEP = { "theme", "accent", "portraitShape17", "minimapRound", "minimapDiamond", "role" }
+function ns.Welcome17Snapshot(db)
+    local out = {}
+    for _, k in ipairs(WELCOME_KEEP) do out[k] = db[k] end
+    return out
+end
+function ns.Welcome17Restore(db, snap)
+    local changed = false
+    for _, k in ipairs(WELCOME_KEEP) do
+        if db[k] ~= snap[k] then db[k] = snap[k]; changed = true end
+    end
+    return changed
 end

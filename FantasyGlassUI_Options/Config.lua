@@ -362,15 +362,21 @@ local function Build()
         ns.root.reforgedNavigationSeen = true
     end
     -- (12.3: at the top of the list down the left, where the search was; placed with it below)
-    local modeAll = ns:CreateButton(O.frame, "All options", SIDE_W / 2 - 1, 24, function() O.SetSimple(false) end)
-    local modeSimple = ns:CreateButton(O.frame, "Simple", SIDE_W / 2 - 1, 24, function() O.SetSimple(true) end)
-    O.Tip(modeSimple, "Simple", "The options most players look for. The search still finds every one.")
-    O.Tip(modeAll, "All options", "Every option there is.")
-    O.frame.modeButtons = { simple = modeSimple, all = modeAll }
+    -- (17.0) three levels: Basics (the everyday options), More (every option, the rare sections under More at the
+    -- foot of the list) and Everything (every section in its own place). The search always looks through all.
+    local third = math.floor((SIDE_W - 4) / 3)
+    local modeAll = ns:CreateButton(O.frame, "Everything", third, 24, function() O.SetLevel17("EVERYTHING") end)
+    local modeMore = ns:CreateButton(O.frame, "More", third, 24, function() O.SetLevel17("MORE") end)
+    local modeSimple = ns:CreateButton(O.frame, "Basics", third, 24, function() O.SetLevel17("BASICS") end)
+    O.Tip(modeSimple, "Basics", "The options most players look for. The search still finds every one.")
+    O.Tip(modeMore, "More", "Every option, with the sections few people open gathered under More at the foot of the list.")
+    O.Tip(modeAll, "Everything", "Every option there is, each section in its own place.")
+    O.frame.modeButtons = { simple = modeSimple, more = modeMore, all = modeAll }
     local function DrawMode()
-        local simple = ns:SettingsSimple()
+        local level = ns.SettingsLevel17 and ns.SettingsLevel17() or (ns:SettingsSimple() and "BASICS" or "EVERYTHING")
+        local pick = { simple = "BASICS", more = "MORE", all = "EVERYTHING" }
         for which, b in pairs(O.frame.modeButtons) do
-            local on = (which == "simple") == simple
+            local on = pick[which] == level
             b.picked = on
             ns:Paint(b, "SetBackdropBorderColor", on and "@accent" or "@border", 1)
             ns:Paint(b.text, "SetTextColor", on and "text" or "dim")
@@ -455,8 +461,9 @@ local function Build()
     sideRule:SetPoint("TOPLEFT", side, "TOPRIGHT", 6, 0)
     sideRule:SetPoint("BOTTOMLEFT", side, "BOTTOMRIGHT", 6, 0)
     ns:Paint(sideRule, "SetVertexColor", "@border", 1)
-    modeSimple:SetParent(side); modeAll:SetParent(side)
+    modeSimple:SetParent(side); modeMore:SetParent(side); modeAll:SetParent(side)
     modeSimple:SetPoint("TOPLEFT", side, "TOPLEFT", 0, 0)
+    modeMore:SetPoint("LEFT", modeSimple, "RIGHT", 2, 0)
     modeAll:SetPoint("TOPRIGHT", side, "TOPRIGHT", 0, 0)
     -- the search, filling the middle of the header
     local searchBox = ns:CreateEditBox(O.frame, 300, 28, "Search every option")
@@ -617,6 +624,11 @@ local function Build()
     end
     O.OpenPage = function(id) return O.Open(id, id) end
 
+    -- (17.0) Basics, More or Everything: the simple mode and the short list of 16.0, in one switch
+    function O.SetLevel17(level)
+        if type(ns.db) == "table" then ns.db.settingsShortTree16 = (level == "MORE") end
+        O.SetSimple(level == "BASICS")
+    end
     function O.SetSimple(simple)
         if type(ns.root) == "table" then ns.root.settingsMode = simple and "simple" or "all" end
         local cur = O.current

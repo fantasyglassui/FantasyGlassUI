@@ -13,6 +13,7 @@ ns:NewModule("chatSkin", function()
 
     local function Strength()
         local v = tonumber(ns.db.chatBg) or 25
+        if ns.GlassStrength17 and v > 0 then v = ns.GlassStrength17(v, 55) end   -- (17.0: glass you can read on, unless chat's background is off)
         return math.max(0, math.min(100, v)) / 100
     end
 

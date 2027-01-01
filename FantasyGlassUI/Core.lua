@@ -40,7 +40,7 @@ function ns:LoadOptions()
     return false
 end
 ns.optionsStubs = {}
-for _, name in ipairs({ "ToggleConfig", "ShowSetup", "SelfCheck", "CheckNew", "ProblemReport", "DumpTree", "ExportStrings" }) do
+for _, name in ipairs({ "ToggleConfig", "ShowSetup", "SelfCheck", "CheckNew", "ProblemReport", "DumpTree", "ExportStrings", "ShowWelcome17" }) do
     local stub
     stub = function(self, ...)
         if not ns:LoadOptions() or ns[name] == stub then return nil end
@@ -634,6 +634,8 @@ ns.defaults = {
     portraitParty16  = "AUTO",
     portraitBezel17  = true,        -- (17.0) the design's bezel round the portrait (the redrawn designs only): the 17.0 look, not an extra
     portraitShape17  = "DIAMOND",   -- (17.0) the bezel's shape: DIAMOND, ROUNDED, CLIPPED or SQUARE
+    barDivider17     = true,        -- (17.0) the design's divider over the main action bar
+    glassPanels17    = true,        -- (17.0) chat and the quest tracker on glass you can read on
     minimapRing17    = true,        -- (17.0) the minimap's slim ring in the accent, with tick marks and an N
     combatTextSize16 = "GAME",      -- the scrolling combat text's size: GAME, SMALL, MEDIUM or LARGE
     ufFocusTarget    = true,        -- a small frame for what your focus is targeting
@@ -3820,6 +3822,12 @@ f:SetScript("OnEvent", function(_, event, name)
                 ns:Print("Setup finished. Everything is in |cffffff00/fgui|r whenever you want to change it.")
                 if ns.StartTour and not ns.db.tourDone and not InCombatLockdown() then ns:StartTour() end
             end)
+        elseif ns.Welcome17Due and ns.Welcome17Due() then      -- (17.0) the welcome, once per account: design, layout, role
+            if FantasyGlassUIDB then FantasyGlassUIDB.seenVersion = ns.version end
+            ns:After(2, function()
+                if InCombatLockdown() then return end               -- (it waits for a calmer login)
+                if ns.ShowWelcome17 then ns:ShowWelcome17() end
+            end)
         elseif not ns.db.role then
             ns:After(2, function()                              -- (15.0: the three questions first; "Show me more" opens the whole setup)
                 if ns.ShowQuickSetup and ns:ShowQuickSetup() then return end
@@ -4541,6 +4549,7 @@ ns.toolCommands = {
     shortcuts = function() ns:ShowShortcuts() end,                  -- (15.0) every key in one window
     switches = function() ns:ShowSwitchSummary() end,               -- (15.0) what is on and off at a glance
     quicksetup = function() ns:ShowQuickSetup() end,                -- (15.0) the setup in three questions
+    welcome = function() ns:ShowWelcome17() end,                    -- (17.0) the welcome again: design, layout, role
     assign = function(t) if ns.AssignCommand then ns:AssignCommand(t) end end,                -- (15.0) CombatCues15.lua
     finisher = function(t) if ns.FinisherCommand then ns:FinisherCommand(t) end end,          -- (15.0)
     rangespell = function(t) if ns.RangeSpellCommand then ns:RangeSpellCommand(t) end end,    -- (15.0)

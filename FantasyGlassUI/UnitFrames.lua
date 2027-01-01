@@ -721,7 +721,8 @@ local function EmblemFill(f)
     local p = f.portrait
     local m = p and p.emblem
     if not m then return end
-    if ns.StarcutFrames(f) and p.scSize then m:FillShape(p, "diamond", p.scSize) else m:FillShape(nil, nil, nil, 1) end
+    local squared = f.scBezel and (ns.db.portraitShape17 or "DIAMOND") ~= "DIAMOND"      -- (17.0: a square bezel's opening is near square)
+    if ns.StarcutFrames(f) and p.scSize and not squared then m:FillShape(p, "diamond", p.scSize) else m:FillShape(nil, nil, nil, squared and 2 or 1) end
 end
 -- (made before it is needed, at layout, so it is already the right size and shape when it first shows)
 local function EmblemMake(f)
