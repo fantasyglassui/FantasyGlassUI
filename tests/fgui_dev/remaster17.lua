@@ -110,4 +110,48 @@ test('the divider goes over the top bar stacked on the main one',function()
  local far={{},btn(0,40,300,340),btn(400,440,300,340)}
  assert(ns.BarDividerTop17({main,far})==main)
 end)
-assert(n==14)
+test('the 17.0 layout lands each panel at the mockup spot, scaled by the screen',function()
+ ns.db={ufW=240}
+ for _,h in ipairs({900,1080,2158}) do
+  local k=h/900
+  for _,e in ipairs(ns.LAYOUT17) do
+   local pos,scale=ns.Layout17Place(e,h)
+   assert(pos[1]==e.point and pos[2]==e.rel)
+   -- where it lands on the screen, in screen units: the offset times the panel's scale
+   assert(math.abs(pos[3]*scale-e.x*k)<1e-6 and math.abs(pos[4]*scale-e.y*k)<1e-6,e.key)
+   assert(scale>=0.5 and scale<=ns.LAYOUT17_SCALE_MAX)
+  end
+ end
+ local _,s1=ns.Layout17Place(ns.LAYOUT17[1],2158)
+ assert(math.abs(s1-2158/900)<1e-6)
+ ns.db.ufW=300
+ local _,s2=ns.Layout17Place(ns.LAYOUT17[1],900)
+ assert(math.abs(s2-0.8)<1e-6)
+end)
+test('the 17.0 layout goes on and comes off, leaving everything as it was',function()
+ local db={ufW=240,pos={ufPlayer={'CENTER','CENTER',-250,-180}},scale={tracker=1.2},minimapRound=false,engineBars={[2]={off=true}}}
+ ns.db=db
+ assert(ns.Layout17Into(db,1080))
+ assert(db.layout17 and db.minimapRound==true and db.minimapCut=='NONE')
+ assert(db.pos.ufPlayer[1]=='LEFT' and db.scale.ufPlayer and db.engineBars[1].padding==7 and db.engineBars[2].off==true)
+ assert(ns.Layout17Back(db))
+ assert(db.pos.ufPlayer[1]=='CENTER' and db.pos.ufPlayer[3]==-250 and db.scale.tracker==1.2 and db.scale.ufPlayer==nil)
+ assert(db.pos.ufTarget==nil and db.minimapRound==false and db.minimapCut==nil and db.minimapDiamond==nil)
+ assert(db.engineBars[1].padding==nil and db.engineBars[2].off==true and db.engineBars[2].padding==nil)
+ assert(not db.layout17 and not db.layout17Before and not ns.Layout17Back(db))
+end)
+test('each bar over Bar 1 lifts the frames and cast bar a row; Bar 3 sits over Bar 2',function()
+ local db={barEngine=true,engineBars={}}
+ assert(select(1,ns.Layout17Rows(db))==2)
+ db.engineBars[3]={off=true}; local r,two=ns.Layout17Rows(db); assert(r==1 and two==true)
+ db.engineBars[2]={off=true}; r,two=ns.Layout17Rows(db); assert(r==0 and two==false)
+ assert(ns.Layout17Rows({barEngine=false})==0)
+ local player,bar3
+ for _,e in ipairs(ns.LAYOUT17) do if e.key=='ufPlayer' then player=e elseif e.key=='fgbar3' then bar3=e end end
+ ns.db={ufW=240}
+ local p0=ns.Layout17Place(player,900,0); local p2=ns.Layout17Place(player,900,2)
+ assert(p2[4]-p0[4]==2*ns.LAYOUT17_ROW)
+ local a=ns.Layout17Place(bar3,900,1,false); local b=ns.Layout17Place(bar3,900,2,true)
+ assert(math.abs((b[4]-a[4])*(46/38)-ns.LAYOUT17_ROW)<1e-9)
+end)
+assert(n==17)

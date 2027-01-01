@@ -3656,6 +3656,11 @@
    "new": true
   },
   {
+   "cmd": "/fgui layout17 [back]",
+   "desc": "every panel where the 17.0 look has it, sized for your screen; back puts them back",
+   "new": true
+  },
+  {
    "cmd": "/fgui tour windows",
    "desc": "a walk through the main windows",
    "new": true

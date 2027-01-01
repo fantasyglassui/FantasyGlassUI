@@ -13,7 +13,7 @@ end
 local function ClampScale(v)
     v = tonumber(v)
     if not v then return nil end
-    return math.max(0.5, math.min(2, v))
+    return math.max(0.5, math.min(3, v))                  -- (17.0: up to 3, so the 17.0 layout keeps the mockup's sizes on a 4K screen)
 end
 
 -- Undo ---------------------------------------------------------------------------------------------------------

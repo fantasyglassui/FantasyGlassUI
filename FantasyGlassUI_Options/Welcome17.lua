@@ -17,7 +17,7 @@ local DESIGNS = { { key = "SIG_ASTRAL", name = "Astral", family = "Celestial", f
                   { key = "SIG_GLACIER", name = "Glacier", family = "Glass", folder = "glacier" } }
 ns.WELCOME17_DESIGNS = DESIGNS
 local STEPS = { "Design", "Layout", "Role" }
-local frame, step, before, needReload = nil, 1, nil, false
+local frame, step, before, needReload, layoutApplied = nil, 1, nil, false, false
 
 local function Mark(b, on)
     b.picked = on
@@ -44,6 +44,8 @@ end
 
 local function Close(keep)
     if not frame then return end
+    if not keep and layoutApplied and ns.db.layout17 then ns:ApplyLayout17(true) end      -- (Skip: the panels go back too)
+    layoutApplied = false
     if not keep and before and ns.Welcome17Restore(ns.db, before) then
         if ns.Retheme and not ns:Retheme() then needReload = true end
         if ns.RefreshUnitFrames then pcall(ns.RefreshUnitFrames, ns) end
@@ -57,6 +59,8 @@ local function Close(keep)
         ns:Print("Welcome to 17.0. Everything is in |cffffff00/fgui|r whenever you want to change it.")
     end
 end
+
+function ns:CloseWelcome17(keep) Close(keep) end        -- (Skip is Close(false); Done and Escape keep what was picked)
 
 local function Card(parent, w, h)
     local b = CreateFrame("Button", nil, parent, ns.template)
@@ -164,10 +168,16 @@ local function Build()
         b.shape = shape
         p2.shapes[i] = b
     end
-    local h2b = Text(p2, 15); h2b:SetPoint("TOPLEFT", 0, -100); h2b:SetText(ns:Tr("Minimap"))
-    p2.round = ns:CreateButton(p2, "Round, in the slim ring", 190, 26, function() Apply(function() ns.db.minimapRound = true; ns.db.minimapDiamond = false end) end)
-    p2.round:SetPoint("TOPLEFT", 0, -126)
-    p2.square = ns:CreateButton(p2, "Keep my minimap", 160, 26, function() Apply(function() ns.db.minimapRound = before and before.minimapRound or false end) end)
+    local h2b = Text(p2, 15); h2b:SetPoint("TOPLEFT", 0, -100); h2b:SetText(ns:Tr("Layout"))
+    local s2b = Text(p2, 11, "dim"); s2b:SetPoint("TOPLEFT", h2b, "BOTTOMLEFT", 0, -4); s2b:SetWidth(W - SIDE - 70); s2b:SetJustifyH("LEFT")
+    s2b:SetText(ns:Tr("The 17.0 layout puts every panel where the new look has it, sized for your screen: your frame and your target's facing each other, one big action bar, the round minimap in its ring. /fgui layout17 back puts your panels back."))
+    p2.round = ns:CreateButton(p2, "The 17.0 layout", 190, 26, function()
+        if not ns.db.layout17 then layoutApplied = true; Apply(function() ns:ApplyLayout17() end) end
+    end)
+    p2.round:SetPoint("TOPLEFT", 0, -160)
+    p2.square = ns:CreateButton(p2, "Keep my layout", 160, 26, function()
+        if layoutApplied and ns.db.layout17 then layoutApplied = false; Apply(function() ns:ApplyLayout17(true) end) end
+    end)
     p2.square:SetPoint("LEFT", p2.round, "RIGHT", 8, 0)
     frame.pages[2] = p2
 
@@ -214,7 +224,7 @@ local function Build()
         for i, t in ipairs(frame.dots) do ns:Paint(t, "SetTextColor", i == step and "@accent" or "dim") end
         for _, c in ipairs(p1.cards) do Mark(c, db.theme == c.key) end
         for _, b in ipairs(p2.shapes) do Mark(b, (db.portraitShape17 or "DIAMOND") == b.shape) end
-        Mark(p2.round, db.minimapRound == true)
+        Mark(p2.round, db.layout17 == true)
         for _, c in ipairs(p3.roles) do Mark(c, db.role == c.key) end
         back:SetShown(step > 1)
         nextB.text:SetText(ns:Tr(step < #STEPS and "Continue" or "Done"))
@@ -228,7 +238,7 @@ function ns:ShowWelcome17()
     ns:InitDB()
     if not frame then Build() end
     before = ns.Welcome17Snapshot(ns.db)
-    needReload, step = false, 1
+    needReload, step, layoutApplied = false, 1, false
     local who = UnitName and UnitName("player")
     who = (type(who) == "string" and not ns:IsSecret(who)) and who or ""
     if ns.freshInstall then

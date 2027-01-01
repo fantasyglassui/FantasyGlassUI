@@ -13,6 +13,7 @@ One add-on restyles everything you look at in WoW Forever: unit frames, action b
 ## New in 17.0
 
 - **A remaster:** a welcome on first login lets you pick Astral, Royal Sovereign or Glacier, a layout and your role, with a live preview. Every 16.2 setting carries over, and "Skip" keeps everything as it was.
+- **The 17.0 layout:** every panel where the new look has it, sized for your screen (`/fgui layout17`, and `back` to undo).
 - **Portrait bezels:** your portrait sits in the design's own ornate frame, in four shapes: diamond, rounded, clipped or square.
 - **A slim minimap ring** with an N, **the design's divider** over your action bars, and **chat and quests on glass you can read**.
 - **Settings:** Basics, More or Everything, and a live preview beside the window.

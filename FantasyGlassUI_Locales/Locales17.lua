@@ -6,6 +6,13 @@ if type(ns) ~= "table" or type(ns.locales) ~= "table" then return end
 do
     local t = ns.locales.deDE
     if type(t) == "table" then
+        if t["The 17.0 layout"] == nil then t["The 17.0 layout"] = "Das 17.0-Layout" end
+        if t["Keep my layout"] == nil then t["Keep my layout"] = "Mein Layout behalten" end
+        if t["The 17.0 layout puts every panel where the new look has it, sized for your screen: your frame and your target's facing each other, one big action bar, the round minimap in its ring. /fgui layout17 back puts your panels back."] == nil then t["The 17.0 layout puts every panel where the new look has it, sized for your screen: your frame and your target's facing each other, one big action bar, the round minimap in its ring. /fgui layout17 back puts your panels back."] = "Das 17.0-Layout setzt jedes Fenster dorthin, wo es der neue Look vorsieht, passend zu deinem Bildschirm: dein Rahmen und der deines Ziels einander gegenüber, eine große Aktionsleiste, die runde Minikarte in ihrem Ring. /fgui layout17 back stellt deine Fenster zurück." end
+        if t["every panel where the 17.0 look has it, sized for your screen; back puts them back"] == nil then t["every panel where the 17.0 look has it, sized for your screen; back puts them back"] = "jedes Fenster dort, wo es der Look von 17.0 vorsieht, passend zu deinem Bildschirm; back stellt sie zurück" end
+        if t["No 17.0 layout to go back from."] == nil then t["No 17.0 layout to go back from."] = "Kein 17.0-Layout, zu dem zurückgekehrt werden könnte." end
+        if t["Your panels are back where they were before the 17.0 layout."] == nil then t["Your panels are back where they were before the 17.0 layout."] = "Deine Fenster sind wieder dort, wo sie vor dem 17.0-Layout waren." end
+        if t["The 17.0 layout is on. |cffffff00/fgui layout17 back|r puts your panels back."] == nil then t["The 17.0 layout is on. |cffffff00/fgui layout17 back|r puts your panels back."] = "Das 17.0-Layout ist aktiv. |cffffff00/fgui layout17 back|r stellt deine Fenster zurück." end
         if t["the 17.0 welcome again: design, layout and role"] == nil then t["the 17.0 welcome again: design, layout and role"] = "das Willkommen von 17.0 noch einmal: Design, Layout und Rolle" end
         if t["Divider over the action bar"] == nil then t["Divider over the action bar"] = "Trennlinie über der Aktionsleiste" end
         if t["Chat and quests on readable glass"] == nil then t["Chat and quests on readable glass"] = "Chat und Quests auf lesbarem Glas" end
@@ -45,6 +52,13 @@ end
 do
     local t = ns.locales.frFR
     if type(t) == "table" then
+        if t["The 17.0 layout"] == nil then t["The 17.0 layout"] = "La disposition 17.0" end
+        if t["Keep my layout"] == nil then t["Keep my layout"] = "Garder ma disposition" end
+        if t["The 17.0 layout puts every panel where the new look has it, sized for your screen: your frame and your target's facing each other, one big action bar, the round minimap in its ring. /fgui layout17 back puts your panels back."] == nil then t["The 17.0 layout puts every panel where the new look has it, sized for your screen: your frame and your target's facing each other, one big action bar, the round minimap in its ring. /fgui layout17 back puts your panels back."] = "La disposition 17.0 place chaque panneau là où le nouveau style le prévoit, à la taille de votre écran : votre cadre et celui de votre cible face à face, une grande barre d'action, la minicarte ronde dans son anneau. /fgui layout17 back remet vos panneaux." end
+        if t["every panel where the 17.0 look has it, sized for your screen; back puts them back"] == nil then t["every panel where the 17.0 look has it, sized for your screen; back puts them back"] = "chaque panneau là où le style 17.0 le prévoit, à la taille de votre écran ; back les remet" end
+        if t["No 17.0 layout to go back from."] == nil then t["No 17.0 layout to go back from."] = "Aucune disposition 17.0 à annuler." end
+        if t["Your panels are back where they were before the 17.0 layout."] == nil then t["Your panels are back where they were before the 17.0 layout."] = "Vos panneaux sont revenus là où ils étaient avant la disposition 17.0." end
+        if t["The 17.0 layout is on. |cffffff00/fgui layout17 back|r puts your panels back."] == nil then t["The 17.0 layout is on. |cffffff00/fgui layout17 back|r puts your panels back."] = "La disposition 17.0 est en place. |cffffff00/fgui layout17 back|r remet vos panneaux." end
         if t["the 17.0 welcome again: design, layout and role"] == nil then t["the 17.0 welcome again: design, layout and role"] = "l'accueil de la 17.0 à nouveau : design, disposition et rôle" end
         if t["Divider over the action bar"] == nil then t["Divider over the action bar"] = "Séparateur au-dessus de la barre d'action" end
         if t["Chat and quests on readable glass"] == nil then t["Chat and quests on readable glass"] = "Chat et quêtes sur un verre lisible" end
@@ -84,6 +98,13 @@ end
 do
     local t = ns.locales.esES
     if type(t) == "table" then
+        if t["The 17.0 layout"] == nil then t["The 17.0 layout"] = "La disposición 17.0" end
+        if t["Keep my layout"] == nil then t["Keep my layout"] = "Mantener mi disposición" end
+        if t["The 17.0 layout puts every panel where the new look has it, sized for your screen: your frame and your target's facing each other, one big action bar, the round minimap in its ring. /fgui layout17 back puts your panels back."] == nil then t["The 17.0 layout puts every panel where the new look has it, sized for your screen: your frame and your target's facing each other, one big action bar, the round minimap in its ring. /fgui layout17 back puts your panels back."] = "La disposición 17.0 pone cada panel donde lo tiene el nuevo aspecto, a la medida de tu pantalla: tu marco y el de tu objetivo frente a frente, una barra de acción grande, el minimapa redondo en su anillo. /fgui layout17 back devuelve tus paneles." end
+        if t["every panel where the 17.0 look has it, sized for your screen; back puts them back"] == nil then t["every panel where the 17.0 look has it, sized for your screen; back puts them back"] = "cada panel donde lo tiene el aspecto 17.0, a la medida de tu pantalla; back los devuelve" end
+        if t["No 17.0 layout to go back from."] == nil then t["No 17.0 layout to go back from."] = "No hay disposición 17.0 que deshacer." end
+        if t["Your panels are back where they were before the 17.0 layout."] == nil then t["Your panels are back where they were before the 17.0 layout."] = "Tus paneles han vuelto a donde estaban antes de la disposición 17.0." end
+        if t["The 17.0 layout is on. |cffffff00/fgui layout17 back|r puts your panels back."] == nil then t["The 17.0 layout is on. |cffffff00/fgui layout17 back|r puts your panels back."] = "La disposición 17.0 está puesta. |cffffff00/fgui layout17 back|r devuelve tus paneles." end
         if t["the 17.0 welcome again: design, layout and role"] == nil then t["the 17.0 welcome again: design, layout and role"] = "la bienvenida de la 17.0 otra vez: diseño, disposición y rol" end
         if t["Divider over the action bar"] == nil then t["Divider over the action bar"] = "Separador sobre la barra de acción" end
         if t["Chat and quests on readable glass"] == nil then t["Chat and quests on readable glass"] = "Chat y misiones sobre cristal legible" end
@@ -123,6 +144,13 @@ end
 do
     local t = ns.locales.ruRU
     if type(t) == "table" then
+        if t["The 17.0 layout"] == nil then t["The 17.0 layout"] = "Расположение 17.0" end
+        if t["Keep my layout"] == nil then t["Keep my layout"] = "Оставить моё расположение" end
+        if t["The 17.0 layout puts every panel where the new look has it, sized for your screen: your frame and your target's facing each other, one big action bar, the round minimap in its ring. /fgui layout17 back puts your panels back."] == nil then t["The 17.0 layout puts every panel where the new look has it, sized for your screen: your frame and your target's facing each other, one big action bar, the round minimap in its ring. /fgui layout17 back puts your panels back."] = "Расположение 17.0 ставит каждую панель туда, где её показывает новый вид, в размер вашего экрана: ваша рамка и рамка цели друг напротив друга, одна большая панель действий, круглая миникарта в кольце. /fgui layout17 back возвращает панели." end
+        if t["every panel where the 17.0 look has it, sized for your screen; back puts them back"] == nil then t["every panel where the 17.0 look has it, sized for your screen; back puts them back"] = "каждая панель там, где её показывает вид 17.0, в размер экрана; back возвращает их" end
+        if t["No 17.0 layout to go back from."] == nil then t["No 17.0 layout to go back from."] = "Нет расположения 17.0, которое можно отменить." end
+        if t["Your panels are back where they were before the 17.0 layout."] == nil then t["Your panels are back where they were before the 17.0 layout."] = "Ваши панели вернулись туда, где были до расположения 17.0." end
+        if t["The 17.0 layout is on. |cffffff00/fgui layout17 back|r puts your panels back."] == nil then t["The 17.0 layout is on. |cffffff00/fgui layout17 back|r puts your panels back."] = "Расположение 17.0 включено. |cffffff00/fgui layout17 back|r возвращает панели." end
         if t["the 17.0 welcome again: design, layout and role"] == nil then t["the 17.0 welcome again: design, layout and role"] = "снова приветствие 17.0: стиль, расположение и роль" end
         if t["Divider over the action bar"] == nil then t["Divider over the action bar"] = "Разделитель над панелью действий" end
         if t["Chat and quests on readable glass"] == nil then t["Chat and quests on readable glass"] = "Чат и задания на читаемом стекле" end
@@ -162,6 +190,13 @@ end
 do
     local t = ns.locales.ptBR
     if type(t) == "table" then
+        if t["The 17.0 layout"] == nil then t["The 17.0 layout"] = "O layout 17.0" end
+        if t["Keep my layout"] == nil then t["Keep my layout"] = "Manter meu layout" end
+        if t["The 17.0 layout puts every panel where the new look has it, sized for your screen: your frame and your target's facing each other, one big action bar, the round minimap in its ring. /fgui layout17 back puts your panels back."] == nil then t["The 17.0 layout puts every panel where the new look has it, sized for your screen: your frame and your target's facing each other, one big action bar, the round minimap in its ring. /fgui layout17 back puts your panels back."] = "O layout 17.0 põe cada painel onde o novo visual mostra, no tamanho da sua tela: seu quadro e o do seu alvo frente a frente, uma barra de ações grande, o minimapa redondo no anel. /fgui layout17 back devolve seus painéis." end
+        if t["every panel where the 17.0 look has it, sized for your screen; back puts them back"] == nil then t["every panel where the 17.0 look has it, sized for your screen; back puts them back"] = "cada painel onde o visual 17.0 mostra, no tamanho da sua tela; back devolve" end
+        if t["No 17.0 layout to go back from."] == nil then t["No 17.0 layout to go back from."] = "Não há layout 17.0 para desfazer." end
+        if t["Your panels are back where they were before the 17.0 layout."] == nil then t["Your panels are back where they were before the 17.0 layout."] = "Seus painéis voltaram para onde estavam antes do layout 17.0." end
+        if t["The 17.0 layout is on. |cffffff00/fgui layout17 back|r puts your panels back."] == nil then t["The 17.0 layout is on. |cffffff00/fgui layout17 back|r puts your panels back."] = "O layout 17.0 está ativo. |cffffff00/fgui layout17 back|r devolve seus painéis." end
         if t["the 17.0 welcome again: design, layout and role"] == nil then t["the 17.0 welcome again: design, layout and role"] = "as boas-vindas da 17.0 de novo: design, layout e função" end
         if t["Divider over the action bar"] == nil then t["Divider over the action bar"] = "Divisor sobre a barra de ações" end
         if t["Chat and quests on readable glass"] == nil then t["Chat and quests on readable glass"] = "Chat e missões em vidro legível" end
@@ -201,6 +236,13 @@ end
 do
     local t = ns.locales.itIT
     if type(t) == "table" then
+        if t["The 17.0 layout"] == nil then t["The 17.0 layout"] = "La disposizione 17.0" end
+        if t["Keep my layout"] == nil then t["Keep my layout"] = "Tieni la mia disposizione" end
+        if t["The 17.0 layout puts every panel where the new look has it, sized for your screen: your frame and your target's facing each other, one big action bar, the round minimap in its ring. /fgui layout17 back puts your panels back."] == nil then t["The 17.0 layout puts every panel where the new look has it, sized for your screen: your frame and your target's facing each other, one big action bar, the round minimap in its ring. /fgui layout17 back puts your panels back."] = "La disposizione 17.0 mette ogni pannello dove lo prevede il nuovo aspetto, a misura del tuo schermo: il tuo riquadro e quello del bersaglio uno di fronte all'altro, una grande barra delle azioni, la minimappa rotonda nel suo anello. /fgui layout17 back rimette i pannelli." end
+        if t["every panel where the 17.0 look has it, sized for your screen; back puts them back"] == nil then t["every panel where the 17.0 look has it, sized for your screen; back puts them back"] = "ogni pannello dove lo prevede l'aspetto 17.0, a misura di schermo; back li rimette" end
+        if t["No 17.0 layout to go back from."] == nil then t["No 17.0 layout to go back from."] = "Nessuna disposizione 17.0 da annullare." end
+        if t["Your panels are back where they were before the 17.0 layout."] == nil then t["Your panels are back where they were before the 17.0 layout."] = "I tuoi pannelli sono tornati dov'erano prima della disposizione 17.0." end
+        if t["The 17.0 layout is on. |cffffff00/fgui layout17 back|r puts your panels back."] == nil then t["The 17.0 layout is on. |cffffff00/fgui layout17 back|r puts your panels back."] = "La disposizione 17.0 è attiva. |cffffff00/fgui layout17 back|r rimette i pannelli." end
         if t["the 17.0 welcome again: design, layout and role"] == nil then t["the 17.0 welcome again: design, layout and role"] = "di nuovo il benvenuto della 17.0: design, disposizione e ruolo" end
         if t["Divider over the action bar"] == nil then t["Divider over the action bar"] = "Divisore sopra la barra delle azioni" end
         if t["Chat and quests on readable glass"] == nil then t["Chat and quests on readable glass"] = "Chat e missioni su vetro leggibile" end
@@ -240,6 +282,13 @@ end
 do
     local t = ns.locales.koKR
     if type(t) == "table" then
+        if t["The 17.0 layout"] == nil then t["The 17.0 layout"] = "17.0 배치" end
+        if t["Keep my layout"] == nil then t["Keep my layout"] = "내 배치 유지" end
+        if t["The 17.0 layout puts every panel where the new look has it, sized for your screen: your frame and your target's facing each other, one big action bar, the round minimap in its ring. /fgui layout17 back puts your panels back."] == nil then t["The 17.0 layout puts every panel where the new look has it, sized for your screen: your frame and your target's facing each other, one big action bar, the round minimap in its ring. /fgui layout17 back puts your panels back."] = "17.0 배치는 모든 창을 새 모습이 정한 자리에 화면 크기에 맞춰 놓습니다: 내 프레임과 대상 프레임이 마주 보고, 큰 행동 단축바 하나, 고리 안의 둥근 미니맵. /fgui layout17 back으로 창을 되돌립니다." end
+        if t["every panel where the 17.0 look has it, sized for your screen; back puts them back"] == nil then t["every panel where the 17.0 look has it, sized for your screen; back puts them back"] = "모든 창을 17.0 모습의 자리에 화면 크기에 맞춰 배치; back은 되돌리기" end
+        if t["No 17.0 layout to go back from."] == nil then t["No 17.0 layout to go back from."] = "되돌릴 17.0 배치가 없습니다." end
+        if t["Your panels are back where they were before the 17.0 layout."] == nil then t["Your panels are back where they were before the 17.0 layout."] = "창이 17.0 배치 전 자리로 돌아갔습니다." end
+        if t["The 17.0 layout is on. |cffffff00/fgui layout17 back|r puts your panels back."] == nil then t["The 17.0 layout is on. |cffffff00/fgui layout17 back|r puts your panels back."] = "17.0 배치를 적용했습니다. |cffffff00/fgui layout17 back|r으로 창을 되돌립니다." end
         if t["the 17.0 welcome again: design, layout and role"] == nil then t["the 17.0 welcome again: design, layout and role"] = "17.0 환영 창 다시 보기: 디자인, 배치, 역할" end
         if t["Divider over the action bar"] == nil then t["Divider over the action bar"] = "행동 단축바 위 구분선" end
         if t["Chat and quests on readable glass"] == nil then t["Chat and quests on readable glass"] = "읽기 쉬운 유리 위의 대화창과 퀘스트" end
@@ -279,6 +328,13 @@ end
 do
     local t = ns.locales.zhCN
     if type(t) == "table" then
+        if t["The 17.0 layout"] == nil then t["The 17.0 layout"] = "17.0 布局" end
+        if t["Keep my layout"] == nil then t["Keep my layout"] = "保留我的布局" end
+        if t["The 17.0 layout puts every panel where the new look has it, sized for your screen: your frame and your target's facing each other, one big action bar, the round minimap in its ring. /fgui layout17 back puts your panels back."] == nil then t["The 17.0 layout puts every panel where the new look has it, sized for your screen: your frame and your target's facing each other, one big action bar, the round minimap in its ring. /fgui layout17 back puts your panels back."] = "17.0 布局把每个面板放到新外观中的位置，并按你的屏幕调整大小：你的框体与目标框体相对，一条大动作条，圆形小地图置于环中。/fgui layout17 back 可把面板放回原处。" end
+        if t["every panel where the 17.0 look has it, sized for your screen; back puts them back"] == nil then t["every panel where the 17.0 look has it, sized for your screen; back puts them back"] = "每个面板放到 17.0 外观中的位置，按屏幕调整大小；back 放回原处" end
+        if t["No 17.0 layout to go back from."] == nil then t["No 17.0 layout to go back from."] = "没有可撤销的 17.0 布局。" end
+        if t["Your panels are back where they were before the 17.0 layout."] == nil then t["Your panels are back where they were before the 17.0 layout."] = "你的面板已回到 17.0 布局之前的位置。" end
+        if t["The 17.0 layout is on. |cffffff00/fgui layout17 back|r puts your panels back."] == nil then t["The 17.0 layout is on. |cffffff00/fgui layout17 back|r puts your panels back."] = "17.0 布局已启用。|cffffff00/fgui layout17 back|r 可把面板放回原处。" end
         if t["the 17.0 welcome again: design, layout and role"] == nil then t["the 17.0 welcome again: design, layout and role"] = "再次打开 17.0 欢迎界面：设计、布局和职责" end
         if t["Divider over the action bar"] == nil then t["Divider over the action bar"] = "动作条上方的分隔线" end
         if t["Chat and quests on readable glass"] == nil then t["Chat and quests on readable glass"] = "可读玻璃上的聊天与任务" end

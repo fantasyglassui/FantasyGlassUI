@@ -4250,6 +4250,7 @@ ns.helpLines = {
     { "/fgui switches", "every switch on and off at a glance, and those waiting for a /reload" },
     { "/fgui quicksetup", "the setup in three questions" },
     { "/fgui welcome", "the 17.0 welcome again: design, layout and role" },     -- (17.0)
+    { "/fgui layout17 [back]", "every panel where the 17.0 look has it, sized for your screen; back puts them back" },     -- (17.0)
     { "/fgui tour windows", "a walk through the main windows" },
     { "/fgui assign <name>", "a tank you heal, marked on the raid frames (again to take off; alone: the list)" },     -- (15.0)
     { "/fgui finisher <spell> <points>", "the finisher the combo bar lights for, and at how many points" },     -- (15.0)
@@ -4552,6 +4553,7 @@ ns.toolCommands = {
     switches = function() ns:ShowSwitchSummary() end,               -- (15.0) what is on and off at a glance
     quicksetup = function() ns:ShowQuickSetup() end,                -- (15.0) the setup in three questions
     welcome = function() ns:ShowWelcome17() end,                    -- (17.0) the welcome again: design, layout, role
+    layout17 = function(t) ns:Layout17Command(t) end,              -- (17.0) every panel where the 17.0 mockup has it
     assign = function(t) if ns.AssignCommand then ns:AssignCommand(t) end end,                -- (15.0) CombatCues15.lua
     finisher = function(t) if ns.FinisherCommand then ns:FinisherCommand(t) end end,          -- (15.0)
     rangespell = function(t) if ns.RangeSpellCommand then ns:RangeSpellCommand(t) end end,    -- (15.0)
