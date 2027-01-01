@@ -116,7 +116,7 @@ ns:NewModule("nameplates", function()
     -- (14.0) A bar color fitted to the theme, its meaning kept (ns.ThemeBar, as the unit frames do): only on a
     -- bar of ours on a real plate, only a color that can be read, and never with color-blind safe colors.
     local function Fit(own, r, g, b)
-        if rawget(own, "suiThemed") ~= true or type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number"
+        if rawget(own, "suiThemed") ~= true or rawget(own, "sui17Raw") or type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number"
             or Secret(r) or Secret(g) or Secret(b) or not ns.ThemeBar or (ns.ColorVision and ns:ColorVision()) then return r, g, b end
         return ns.ThemeBar(r, g, b)
     end
@@ -162,6 +162,7 @@ ns:NewModule("nameplates", function()
         elseif ring then
             ring:Hide()
         end
+        if ns.PlateEdge17 then pcall(ns.PlateEdge17, bar, selected) end     -- (17.0: the target's glow in the design's accent, Plates17.lua)
         return bar
     end
     local function Marks(uf)
@@ -461,7 +462,12 @@ ns:NewModule("nameplates", function()
         local bar = HealthBar(frame)
         if not bar then return end
 
-        local r, g, b = ns:ClassColor(unit)
+        -- (17.0) while following, a player's bar in 17.0's class colours, kept as they are (Plates17.lua)
+        local r, g, b
+        if ns.PlateClass17 then r, g, b = ns.PlateClass17(unit) end
+        local own17 = rawget(bar, "suiOwn")
+        if type(own17) == "table" then own17.sui17Raw = r and true or nil end
+        if not r then r, g, b = ns:ClassColor(unit) end
         local pd = ns.PlateDesign()
         local tr, tg, tb, threatState                                       -- the threat color, if any
         if not r and (pd.threat or pd.threatEdge) and ns.Yes(UnitCanAttack("player", unit)) and UnitThreatSituation then
@@ -538,7 +544,9 @@ ns:NewModule("nameplates", function()
         pcall(function() bar:SetMinMaxValues(startMS, endMS) end)
         bar.text:SetText(name)
         pcall(bar.icon.SetTexture, bar.icon, texture)
-        if channel then ns:Paint(bar, "SetStatusBarColor", "@castAccent2") else ns:Paint(bar, "SetStatusBarColor", "@castAccent") end
+        if not (ns.PlateCast17 and ns.PlateCast17(bar, channel)) then     -- (17.0: the design's cast track while following, Plates17.lua)
+            if channel then ns:Paint(bar, "SetStatusBarColor", "@castAccent2") else ns:Paint(bar, "SetStatusBarColor", "@castAccent") end
+        end
         -- casts you cannot interrupt are grayed out
         if Secret(locked) then
             if not (bar.lock.SetAlphaFromBoolean and pcall(bar.lock.SetAlphaFromBoolean, bar.lock, locked, 0.8, 0)) then bar.lock:SetAlpha(0) end
@@ -1191,6 +1199,10 @@ ns:NewModule("nameplates", function()
         end
         return n
     end
+    -- (17.0) what Plates17.lua needs to dress the plates in 17.0's look: every plate, their cast bars, their colours
+    ns.PlateEach17 = EveryPlate
+    ns.plateExtras17 = extras
+    ns.PlateColor17 = Color
     -- the switch or the execute share changed: every plate on screen again
     function ns:ApplyPlateMarks()
         local n = EveryPlate(function(plate, uf, unit)
@@ -1336,6 +1348,7 @@ ns:NewModule("nameplates", function()
                 pcall(PlateQuest, plate, uf, unit)
                 pcall(PlateShape, uf, unit)                   -- (14.0)
                 pcall(PlateMarks, uf, unit)
+                if ns.PlateDress17 then pcall(ns.PlateDress17, plate, uf, unit) end     -- (17.0: the design's look, Plates17.lua)
             end
         elseif event == "NAME_PLATE_UNIT_REMOVED" then
             local plate = C_NamePlate.GetNamePlateForUnit(unit)

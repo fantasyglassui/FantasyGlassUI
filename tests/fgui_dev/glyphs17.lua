@@ -32,7 +32,7 @@ for _,toc in ipairs({'FantasyGlassUI_Remastered/FantasyGlassUI_Remastered.toc','
         if line:match('%.lua%s*$') and not line:match('^#') then files[#files+1]=folder..'/'..line:gsub('\\','/'):gsub('%s+$','') end
     end
 end
-for _,f in ipairs({'FantasyGlassUI/Remaster17.lua','FantasyGlassUI/Look17.lua','FantasyGlassUI/Look17Art.lua','FantasyGlassUI_Planner/Provider17.lua',
+for _,f in ipairs({'FantasyGlassUI/Remaster17.lua','FantasyGlassUI/Look17.lua','FantasyGlassUI/Look17Art.lua','FantasyGlassUI/Plates17.lua','FantasyGlassUI_Planner/Provider17.lua',
     'FantasyGlassUI_Gold/Provider17.lua','FantasyGlassUI_Analytics/Provider17.lua','FantasyGlassUI_Workbench/Provider17.lua'}) do files[#files+1]=f end
 assert(#files>=100,'the 17.0 TOCs list its files: '..#files)
 local bad={}
