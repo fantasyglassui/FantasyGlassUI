@@ -284,7 +284,12 @@ function F.command(cmd,args)
     end
     local pack=({plan="Planner",gold="Gold",analytics="Analytics",workbench="Workbench"})[cmd]
     if pack then return P.run(pack,args) end
-    if cmd=="share" then return S.export().."   (appearance and placement only)" end
+    -- (17.0 in Fantasy Glass UI: share your setup) /fgui share: Design exchange with the whole profile's code ready to copy;
+    -- /fgui share design: the short appearance code, as before. A pasted code: its preview, then Review.
+    if cmd=="share" and args=="design" then return S.export().."   (appearance and placement only)" end
+    if cmd=="share" then return P.open("Exchange",nil,"profile") end
+    if cmd=="import" and args:match("^FG17P%d;") then return P.open("Exchange",nil,args) end
+    if cmd=="roles" then return P.open("ProfileDesk",nil,"Roles") end   -- (17.0 in Fantasy Glass UI: role profiles)
     if cmd=="preset" then return F.preset(args) end
     if cmd=="library" then return F.library.manage(args) end
     if cmd=="tools" or cmd=="performance" then return P.open("Tools",nil,cmd) end

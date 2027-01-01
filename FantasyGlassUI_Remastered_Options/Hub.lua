@@ -61,6 +61,7 @@ local function activate(def,mouse)
         return
     end
     if def.id=="auraList" then W.open(Hub,F.auraWatch) return end
+    if def.link then W.open(Hub,F.profileDesk,"Roles") return end   -- (17.0 in Fantasy Glass UI: role profiles) a role's linked profile
     if def.id=="watchSpells" then W.open(Hub,F.castWatch) return end
     if def.id=="starPattern" then W.open(Hub,F.starEditor) return end
     if def.id=="auraPin" then W.open(Hub,F.auraStudio) return end

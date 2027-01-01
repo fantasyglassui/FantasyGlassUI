@@ -49,6 +49,8 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 |---|---|
 | `/fgui` | Open the 17.0 studio (placement, frames, design, profiles, alerts and tools) |
 | `/fgui classic`, `/fgui classic <command>` | Open the 16.x options window, or run a 16.x command that 17.0 now answers itself |
+| `/fgui share` | Your whole 17.0 setup as one code to copy (Design exchange); paste a code there to see what it would change, then Review and Apply (`/fgui share design`: the short appearance code) |
+| `/fgui roles` | Link a saved 17.0 profile (`/fgui library save <name>`) to each role and spec; with "Profile by role" on it goes on when your role or spec changes, out of combat |
 | `/fgui packs` | See installed optional packs, versions, status, features and download links |
 | `/fgui doctor` | Run diagnostics and see which fixes to prioritize |
 | `/fgui changed` | Review settings changed from their defaults and reset individual settings |

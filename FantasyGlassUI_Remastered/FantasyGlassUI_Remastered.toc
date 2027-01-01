@@ -20,6 +20,8 @@ Configuration\FramePresets.lua
 Configuration\Library.lua
 Configuration\Collections.lua
 Configuration\Profiles.lua
+Configuration\Share.lua
+Configuration\RoleProfiles.lua
 Foundation\Performance.lua
 Foundation\Profiler.lua
 Integration\Providers.lua
