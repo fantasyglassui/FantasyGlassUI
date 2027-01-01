@@ -30,6 +30,15 @@ group("Field","Target tracking","plateView plateFilter plateLimit plateDock cast
 group("Field","Activity","signals combatTrace encounterNotes companions pointLog captionMode captionLife")
 group("Comfort","Reading","font contrast plain focusRing typeface hoverTips")
 group("Comfort","Performance","adaptiveFX adaptive workBudget targetFPS")
+-- (17.0 retail: Mythic+ timer and Edit Mode) joined to topics that are already there
+local function join(page,title,ids)
+    for i,name in ipairs(M.topics[page] or {}) do
+        if name==title then for id in ids:gmatch("%S+") do M.category[id]=i end end
+    end
+end
+join("Field","Activity","keystoneTimer")
+join("Layout","Placement","editModeFollow")
+-- (end 17.0 retail: Mythic+ timer and Edit Mode)
 
 function M.count(v)
     if v.font>=175 or v.menuDensity=="Roomy" then return 4 end

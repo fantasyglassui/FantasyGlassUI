@@ -220,6 +220,14 @@ field("bossFrames","Boss frames",true,toggle,"Layout")
 field("arenaFrames","Arena frames",true,toggle,"Layout")
 field("opponentCasts","Boss and arena casts",true,toggle,"Layout")   -- (17.0 in Fantasy Glass UI: their cast lines)
 S.fields.bossFrames.optional,S.fields.arenaFrames.optional,S.fields.opponentCasts.optional=true,true,true
+-- (17.0 retail: Mythic+ timer and Edit Mode) Retail World of Warcraft only (retail=true: on WoW: Forever the studio
+-- shows "Retail only" in place of the switch, and the parts never start). keystoneTimer: 17.0's Mythic+ timer
+-- (Gameplay/Keystone.lua). editModeFollow: retail's Edit Mode opens and closes 17.0's placement (Integration/EditMode.lua).
+-- Off by default; optional, as saved records from before lack them.
+field("keystoneTimer","Mythic+ timer",false,toggle,"Field")
+field("editModeFollow","Follow Edit Mode",false,toggle,"Layout")
+for _,k in ipairs({"keystoneTimer","editModeFollow"}) do S.fields[k].optional,S.fields[k].retail=true,true end
+-- (end 17.0 retail: Mythic+ timer and Edit Mode)
 function S.spellList(value)
     if type(value)~="string" or #value>87 then return end
     local ids,seen={},{}
