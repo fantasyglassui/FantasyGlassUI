@@ -1,17 +1,13 @@
 ## 17.0.0
 
-### The remaster
-17.0 changes how Fantasy Glass UI looks from the moment you log in. Every 16.2 feature, switch, pack, command and saved setting carries over.
+### Fantasy Glass UI 17.0
+17.0 is the Remastered build, now the heart of Fantasy Glass UI. Its frames, studio and tools take over, and everything else on your screen wears its look.
 
-- **A welcome on first login:** three steps with a live preview. Pick Astral, Royal Sovereign or Glacier (or keep your theme), your portrait frame's shape and the 17.0 layout, and your role. If you came from 16.2, it tells you everything came along. "Skip: keep everything as it was" puts back anything it changed. `/fgui welcome` opens it again.
-- **The 17.0 layout:** every panel where the new look has it, sized for your screen, whatever your interface scale: your frame and your target's facing each other above one big action bar, your pet and target's target under them, the cast bar above, party down the left, the round minimap, buffs and quests on the right. The welcome offers it; `/fgui layout17` puts it on and `/fgui layout17 back` puts your panels back. Your Bar 2 and Bar 3 stack over Bar 1, and the frames rise to make room.
-- **Portrait bezels:** in Astral, Royal Sovereign, Glacier and six more designs (Aurora, Dragonfire, Eclipse, Emerald Grove, Obsidian, Sapphire), your portrait, your target's and your focus's sit in the design's own ornate bezel. **Portrait frame shape** (new in Frames and bars) picks diamond, rounded, clipped or square. Other themes keep the Starcut ring.
-- **The slim minimap ring:** a round minimap sits in a thin ring in your accent, with tick marks and an N at the top, so the whole map shows. The zone's name moves under the map.
-- **A divider over your action bars:** the design's ornament (Astral's starlit line, Royal Sovereign's gold filigree, Glacier's frost) runs along the top of your bottom bars. Other themes get a plain divider in your accent.
-- **Glass you can read on:** chat's background is at least 55% and the quest tracker's panel at least 78%, so words hold over bright scenery. A stronger background you chose stays, and a chat background of 0 still means none.
-- **Settings:** Basics, More or Everything at the top of the list, and a live preview beside the window while Look and themes or Frames and bars is open, with its own Undo.
-
-Each new look has a switch in Look and themes › Signature designs that puts back the 16.x look: Portrait bezels, Slim minimap ring, Divider over the action bar, and Chat and quests on readable glass.
+- **17.0's frames replace the old ones:** your frame and your target's as a pair, party rows, the raid roster, your cast bar, linked units (focus, pet, target's target), the target's auras and your class resources. The game's own frames are hidden while 17.0's stand in. Health and power show even where the game hides the numbers.
+- **The 17.0 studio:** `/fgui` opens it. It has nine designs (Obsidian, Glacier, Sapphire, Royal Sovereign, Dragonfire, Emerald Grove, Astral, Eclipse, Aurora), placements for every kind of play, portrait openings, casts, auras, cooldowns, class resources, comfort and accessibility, profiles, and a review step before any change is kept. `/fgui setup` walks you through it. `/fgui move` places your frames.
+- **Its look everywhere:** chat, bags, the minimap, the quest list, action bars, the info bar, tooltips and buff rows follow the design you pick in the studio, with its colours, its corner trim and its ornament. Changing to a design of another family finishes after `/reload`.
+- **Your class in its medallion:** a class portrait shows Fantasy Glass UI's moving class medallion, cut to the portrait's opening.
+- **Nothing is lost:** bags, chat, the minimap, tooltips, action bars, the packs and their commands all stay. `/fgui classic` opens the classic settings window for them, and `/fgui move more` moves the minimap, bags, quest list and bars. The studio's Profiles › Legacy brings your 16.2 look across.
 
 ## 16.2.1
 
