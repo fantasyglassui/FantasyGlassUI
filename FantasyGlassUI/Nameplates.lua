@@ -470,7 +470,14 @@ ns:NewModule("nameplates", function()
         if not r then r, g, b = ns:ClassColor(unit) end
         local pd = ns.PlateDesign()
         local tr, tg, tb, threatState                                       -- the threat color, if any
-        if not r and (pd.threat or pd.threatEdge) and ns.Yes(UnitCanAttack("player", unit)) and UnitThreatSituation then
+        -- (17.0 in Fantasy Glass UI: nameplate extras) plateThreat16: the colours for the role you play now (PlatesPlus.lua)
+        local t16 = ns.db.plateThreat16 == true and ns.PlateThreat16 or nil
+        local tank, level16 = ns.db.role == "TANK", nil
+        if not r and t16 and ns.Yes(UnitCanAttack("player", unit)) then
+            local lv, s16, tank16 = t16(unit)
+            tank = tank16 and true or false
+            if lv then level16, threatState = lv, s16; tr, tg, tb = ns:Signal(lv) end
+        elseif not r and (pd.threat or pd.threatEdge) and ns.Yes(UnitCanAttack("player", unit)) and UnitThreatSituation then
             local s = UnitThreatSituation("player", unit)
             if not ns:IsSecret(s) and s ~= nil then
                 threatState = s
@@ -482,7 +489,7 @@ ns:NewModule("nameplates", function()
                 elseif s == 2 then tr, tg, tb = ns:Signal("warn") end
             end
         end
-        if tr and pd.threat then r, g, b = tr, tg, tb end
+        if tr and (pd.threat or t16) then r, g, b = tr, tg, tb end
         if not r and ns.PlateVisionColor then r, g, b = ns.PlateVisionColor(unit) end     -- (15.0, idea 146: hostile, neutral, friendly in the color vision mode)
         if r then
             bar:SetStatusBarColor(r, g, b)
@@ -496,7 +503,9 @@ ns:NewModule("nameplates", function()
         -- slipping, "!!" when it is lost (for a tank) or when it is on you (for anyone else)
         local mark = rawget(bar, "suiThreatMark")
         local level
-        if tr and ns.db.colorblind then
+        if tr and ns.db.colorblind and level16 then
+            level = (level16 == "warn" and "!") or (level16 == "bad" and "!!") or nil
+        elseif tr and ns.db.colorblind then
             local s3 = threatState
             if not ns:IsSecret(s3) then
                 if ns.db.role == "TANK" then level = (s3 == 2 and "!") or ((s3 == 0 or s3 == 1) and "!!") or nil
@@ -517,7 +526,7 @@ ns:NewModule("nameplates", function()
             mark:Hide()
         end
         -- the edge: a tank's "good" (holding it) stays plain, so only the mobs slipping away stand out
-        local edgeColor = (tr and pd.threatEdge and not (ns.db.role == "TANK" and tr == (ns:Signal("good")))) and { tr, tg, tb } or nil
+        local edgeColor = (tr and (pd.threatEdge or t16) and not (tank and tr == (ns:Signal("good")))) and { tr, tg, tb } or nil
         local old = rawget(bar, "scThreat")
         if (old == nil) ~= (edgeColor == nil) or (old and edgeColor and (old[1] ~= edgeColor[1] or old[2] ~= edgeColor[2])) then
             bar.scThreat = edgeColor
@@ -531,14 +540,14 @@ ns:NewModule("nameplates", function()
 
     local function PlateCast(x)
         local bar, unit = x.cast, x.unit
-        if not unit then bar.active = false; bar:Hide(); return end
+        if not unit then bar.active = false; bar:Hide(); if ns.PlateCastClear16 then pcall(ns.PlateCastClear16, x) end; return end
         local name, _, texture, startMS, endMS, _, _, locked, spellID = UnitCastingInfo(unit)
         local channel = false
         if not Secret(name) and name == nil then
             name, _, texture, startMS, endMS, _, locked, spellID = UnitChannelInfo(unit)
             channel = true
         end
-        if not Secret(name) and name == nil then bar.active = false; bar:Hide(); return end
+        if not Secret(name) and name == nil then bar.active = false; bar:Hide(); if ns.PlateCastClear16 then pcall(ns.PlateCastClear16, x) end; return end
         pcall(ns.PlateCastImportantAlpha, bar, spellID)             -- (14.5: only the important ones, when chosen)
 
         pcall(function() bar:SetMinMaxValues(startMS, endMS) end)
@@ -559,6 +568,7 @@ ns:NewModule("nameplates", function()
         bar.endsAt = bar.endMS and bar.endMS / 1000 or nil
         pcall(bar.SetValue, bar, ns.PlateCastValue(GetTime() * 1000, bar.startMS, bar.endMS, bar.channel))
         bar.active = true
+        if ns.PlateCastExtras16 then pcall(ns.PlateCastExtras16, x, spellID, locked) end     -- (17.0 in Fantasy Glass UI: nameplate extras)
         bar:Show()
     end
 
@@ -660,7 +670,10 @@ ns:NewModule("nameplates", function()
             if not self.active then return end
             local now = GetTime()
             self:SetValue(ns.PlateCastValue(now * 1000, self.startMS, self.endMS, self.channel))
-            if self.endsAt and now > self.endsAt + 0.3 then self.active = false; self:Hide() end
+            if self.endsAt and now > self.endsAt + 0.3 then
+                self.active = false; self:Hide()
+                if ns.PlateCastClear16 then pcall(ns.PlateCastClear16, x) end
+            elseif rawget(self, "suiKickOn") and ns.PlateKickTick16 then ns.PlateKickTick16(self, now) end     -- (the interrupt mark)
         end))
         x.cast = bar
 
@@ -669,7 +682,9 @@ ns:NewModule("nameplates", function()
         x.auraRow:SetPoint("BOTTOMLEFT", x, "TOPLEFT", 0, ns.PlateAuraLift())
 
         x:SetScript("OnEvent", ns:Guard("Nameplate extras", function(self, event)
-            if event == "UNIT_AURA" then PlateAuras(self) else PlateCast(self) end
+            if event == "UNIT_AURA" then PlateAuras(self)
+            elseif event == "UNIT_TARGET" then if ns.PlateCastTarget16 then ns.PlateCastTarget16(self) end     -- (who the cast is aimed at)
+            else PlateCast(self) end
         end))
         extras[plate] = x
         return x
@@ -1288,6 +1303,7 @@ ns:NewModule("nameplates", function()
             x.unit = unit
             for _, e in ipairs(CAST_EVENTS) do pcall(x.RegisterUnitEvent, x, e, unit) end
             pcall(x.RegisterUnitEvent, x, "UNIT_AURA", unit)
+            if ns.db.plateCastTarget16 == true then pcall(x.RegisterUnitEvent, x, "UNIT_TARGET", unit) end
             x:Show()
             PlateCast(x)
             PlateAuras(x)
@@ -1304,6 +1320,7 @@ ns:NewModule("nameplates", function()
         x.unit = nil
         x.cast.active = false
         x.cast.startMS, x.cast.endMS, x.cast.endsAt, x.cast.channel = nil, nil, nil, nil
+        if ns.PlateCastClear16 then pcall(ns.PlateCastClear16, x) end     -- (17.0 in Fantasy Glass UI: nameplate extras)
         x.cast:Hide()
         for _, b in ipairs(x.auras) do b:Hide() end
         x:Hide()

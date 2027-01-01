@@ -1502,3 +1502,27 @@ end
 -- (16.0) the switches added to the groups after the labels were first read (the 16.0 batches): their labels too,
 -- so each one has its row in the settings and in the search
 for _, group in ipairs(groups) do for _, opt in ipairs(group[2]) do if ns.featureLabels[opt[1]] == nil then ns.featureLabels[opt[1]] = opt[2] end end end
+
+-- (17.0 in Fantasy Glass UI: nameplate extras) the four nameplate switches of PlatesPlus.lua, all off as they come
+do
+    for _, g in ipairs(groups) do
+        if g[1] == "Frames, bars and nameplates" then
+            for _, r in ipairs({
+                { "plateThreat16",     "Nameplate threat by my role" },
+                { "plateCastTarget16", "Nameplate casts: who it is aimed at" },
+                { "plateImportant16",  "Nameplate casts: glow on casts to interrupt" },
+                { "plateInterrupt16",  "Nameplate casts: my interrupt ready" },
+            }) do
+                table.insert(g[2], r)
+                if ns.featureLabels[r[1]] == nil then ns.featureLabels[r[1]] = r[2] end
+            end
+            break
+        end
+    end
+    DESC.plateThreat16 = "Enemy nameplates take the threat color for the role you play now, read from your spec and group role (else the role you chose): as a tank, the safe color while you hold it, the warning color as it slips or a party member comes close, the danger color once it is lost; as anyone else, the warning color as you start to pull it and the danger color once it is on you. Where the game hides the answer, no color."
+    DESC.plateCastTarget16 = "Under an enemy's cast bar on its nameplate, the name of the one the cast is aimed at, in their class color, or You in the warning color when it is you. Needs Nameplate casts & debuffs."
+    DESC.plateImportant16 = "A glow in the warning color round an enemy's cast bar when the cast can be interrupted and is worth stopping: a heal, a fear, a polymorph and the like, a spell you watch in the 17.0 build, or any cast of an elite or a boss. Needs Nameplate casts & debuffs."
+    DESC.plateInterrupt16 = "Your own interrupt's icon beside an enemy's cast bar when the cast can be interrupted: bright when it is ready, grey while it cools down. On by itself while the 17.0 build's interrupt ready mark is on. Information only: nothing is cast for you. Needs Nameplate casts & debuffs."
+    NEEDS.plateThreat16 = "nameplates"
+    NEEDS.plateCastTarget16, NEEDS.plateImportant16, NEEDS.plateInterrupt16 = "plateExtras", "plateExtras", "plateExtras"
+end
