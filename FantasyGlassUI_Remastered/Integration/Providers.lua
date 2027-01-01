@@ -15,8 +15,11 @@ function P.register(key,version,value)
     P.failures[key]=nil
     return true
 end
+-- (17.0) Packs made for WoW: Forever alone: never loaded on retail World of Warcraft (the core's ns.RETAIL_OFF).
+local FOREVER_ONLY={Planner=true}
 function P.status(key)
     if not allowed[key] then return "Unknown" end
+    if FOREVER_ONLY[key] and C.retail and C.retail() then return "Made for WoW: Forever" end
     local metadata=C.method(C_AddOns,"GetAddOnMetadata")
     local version=C.get(metadata,P.addonName(key),"Version")   -- (17.0 in Fantasy Glass UI: its own Options and Locales folders)
     if not version then return "Missing or unverified" end

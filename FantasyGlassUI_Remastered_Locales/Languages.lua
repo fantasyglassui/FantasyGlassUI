@@ -2162,5 +2162,11 @@ for code,list in pairs(words) do
     for _,row in ipairs(beta7Terms) do t[row[1]]=row[beta4Column[code]] end
     locales[code]=t
 end
+-- (17.0) Retail World of Warcraft: a pack made for WoW: Forever alone (Integration/Providers.lua).
+local retailWords={deDE="Für WoW: Forever gemacht",frFR="Fait pour WoW: Forever",esES="Hecho para WoW: Forever",
+    itIT="Fatto per WoW: Forever",ptBR="Feito para WoW: Forever",ruRU="Сделано для WoW: Forever",koKR="WoW: Forever 전용",zhCN="为 WoW: Forever 制作"}
+for code,text in pairs(retailWords) do
+    if type(locales[code])=="table" and locales[code]["Made for WoW: Forever"]==nil then locales[code]["Made for WoW: Forever"]=text end
+end
 locales.esMX,locales.ptPT=locales.esES,locales.ptBR
 F.providers.register("Locales",F.version,locales)
