@@ -248,6 +248,8 @@ local groups = {
         { "sigSplash16",    "Splash, AFK and screenshot frame in the design" },     -- (16.0)
         { "sigLevelUp16",   "A quiet level-up moment" },                  -- (16.0)
         { "sigSounds16",    "Quiet sounds per design" },                  -- (16.0)
+        { "portraitBezel17", "Portrait bezels in the redrawn designs" },  -- (17.0)
+        { "minimapRing17",  "Slim minimap ring" },                        -- (17.0)
         { "zoneMood16",     "Zone moods: a slight tint by place" },       -- (16.0)
         { "themeAccountDefault16", "Account theme for new characters" },  -- (16.0)
         { "glassFrost",     "Frosted edge on glass panes" },
@@ -674,6 +676,8 @@ local DESC = {
     weatherSky = "On Celestial themes, while it rains, snows or a sandstorm blows in your zone, a veil of cloud in that weather's color lies over the stars of the large windows.",
     dayLight = "Panels warm a little at dawn and dusk and cool at night, by the game's clock. A small shift: words keep their contrast.",
     sigEverywhere16 = "With a Signature design on, the game's own windows, tooltips, the world map and the spellbook wear its corners and a divider along their top and bottom rim, where the add-on already dresses them. Only pictures: nothing is moved or resized.",     -- (16.0)
+    portraitBezel17 = "In Astral, Royal Sovereign, Glacier and the other redrawn designs, the portrait on your frame, your target's and your focus's sits in the design's own ornate bezel, in the shape you choose under Portrait frame shape. Off: the Starcut ring, as in 16.x.",
+    minimapRing17 = "The round minimap sits in a slim ring in your accent, with tick marks round it and a small N at the top, so the whole map shows. Off: the ring and compass of your minimap shape, as in 16.x.",
     sigMinimap16 = "With a Signature design on, the round or diamond minimap's ring takes the design's second accent and its compass stars the design's highlight.",
     sigDayNight16 = "Every Signature design has a day version with light panels and dark words. With this on, it is worn from 6:00 to 18:00 by the game's clock, and the design itself at night. The design you chose stays chosen. Never redrawn in a fight.",
     sigHighContrast16 = "Every Signature design has a high-contrast version: the same shapes and artwork, near-black panels, a bright rim and white words. With this on, it is worn in place of the design you chose.",
@@ -1418,6 +1422,16 @@ for _, k in ipairs({ "barCdStyle16", "barIdleFade16", "durabilityLow16", "tipCom
 do
     local instant = ns.ApplyInstant
     function ns:ApplyInstant() instant(self); if ns.ApplyLooks15 then pcall(ns.ApplyLooks15, ns) end; if ns.ApplyLooks155 then pcall(ns.ApplyLooks155, ns) end end
+end
+-- (17.0) the remaster's looks: shown at once, never turned on by a feature preset
+for _, k in ipairs({ "portraitBezel17", "minimapRing17" }) do INSTANT[k], NO_PRESET[k] = true, true end
+do
+    local instant = ns.ApplyInstant
+    function ns:ApplyInstant()
+        instant(self)
+        if ns.RefreshUnitFrames then pcall(ns.RefreshUnitFrames, ns) end
+        if ns.ApplyMinimapRing17 then pcall(ns.ApplyMinimapRing17, ns) end
+    end
 end
 -- (16.0, batch B) the Signature designs' switches: shown at once, never turned on by a feature preset
 for _, k in ipairs({ "sigEverywhere16", "sigMinimap16", "sigDayNight16", "sigHighContrast16", "sigQuiet16", "sigSplash16", "sigLevelUp16",

@@ -302,6 +302,7 @@ function ns:ApplyMinimapShape()
         if ns.MinimapPanelShown then ns.MinimapPanelShown(false) end
         ns:MinimapCutRim(true)
         ns.minimapShape = ns.db.minimapCut
+        if ns.ApplyMinimapRing17 then pcall(ns.ApplyMinimapRing17, ns) end
         return ns.minimapShape
     end
     if ns.MinimapCutRim then ns:MinimapCutRim(false) end
@@ -314,6 +315,7 @@ function ns:ApplyMinimapShape()
         if ns.StarcutMinimapRim then ns:StarcutMinimapRim(false) end
         if ns.MinimapPanelShown then ns.MinimapPanelShown(false) end   -- (14.0: no square box behind a diamond)
         ns.minimapShape = "DIAMOND"
+        if ns.ApplyMinimapRing17 then pcall(ns.ApplyMinimapRing17, ns) end
         return "DIAMOND"
     end
     Diamond(false)
@@ -376,6 +378,7 @@ function ns:ApplyMinimapShape()
     if ns.minimapRunes then ns.minimapRunes:SetShown(not round) end        -- (the square's rune band, not round the circle)
     if ns.MinimapPanelShown then ns.MinimapPanelShown(not round) end       -- (14.0: no square box behind a round map)
     ns.minimapShape = round and "ROUND" or "SQUARE"
+    if ns.ApplyMinimapRing17 then pcall(ns.ApplyMinimapRing17, ns) end     -- (17.0: the slim ring on a round map)
     return round
 end
 

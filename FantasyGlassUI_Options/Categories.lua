@@ -456,6 +456,10 @@ do
     R.portraitTarget16 = Portrait("Portrait: target", "The portrait on your target's frame and its target's, apart from the others.")
     R.portraitFocus16 = Portrait("Portrait: focus", "The portrait on your focus frame and its target's, apart from the others.")
     R.portraitParty16 = Portrait("Portrait: party, boss and arena", "The portraits on party, boss and arena frames, apart from the others.")
+    R.portraitShape17 = { kind = "cycle", label = "Portrait frame shape", choices = ns.PORTRAIT_SHAPES17 or { "DIAMOND" }, default = "DIAMOND",     -- (17.0)
+                          names = { DIAMOND = "Diamond", ROUNDED = "Rounded", CLIPPED = "Clipped", SQUARE = "Square" },
+                          apply = function() if ns.RefreshUnitFrames then pcall(ns.RefreshUnitFrames, ns) end end,
+                          desc = "The bezel round your portrait in Astral, Royal Sovereign, Glacier and the other redrawn designs: a diamond, a rounded square, a square with cut corners or a plain square. Each design draws its own." }
     R.combatTextSize16 = { kind = "cycle", label = "Scrolling combat text size", choices = { "GAME", "SMALL", "MEDIUM", "LARGE" }, default = "GAME",
                            names = { GAME = "As the game has it", SMALL = "Small", MEDIUM = "Medium", LARGE = "Large" },
                            apply = Call("ApplyCombatTextSize16"),
@@ -564,7 +568,7 @@ ns.settingsCategories = {
                                              "doctorRun", "packsShow", "packStartupShow", "dataSizeLimit16" } },
     } },
     { id = "frames", title = "Frames and bars", desc = "Unit frames, raid frames, action bars and nameplates.", samples = true, sections = {
-        { title = "Your frames", simple = true, rows = { "frameLayout", "ufW", "ufH", "smoothBars", "hitFlash", "idleFade", "castStyle", "portraitPlayer16", "portraitTarget16", "portraitFocus16", "portraitParty16" },
+        { title = "Your frames", simple = true, rows = { "frameLayout", "ufW", "ufH", "smoothBars", "hitFlash", "idleFade", "castStyle", "portraitPlayer16", "portraitTarget16", "portraitFocus16", "portraitParty16", "portraitShape17" },
           blocks = { { host = "look", from = "Frame style" }, { bars = "frames" }, { list = "auraHide" }, { list = "auraBlock" } } },
         { title = "Starcut Studio", blocks = { { extra = "starcutStudio" } } },
         { title = "Starcut", rows = STARCUT_ROWS, blocks = { { extra = "starcutPreview" } },
@@ -641,7 +645,7 @@ local PLACE = {
     ["Accessibility › Focus and calm"] = { "quietErrors" },
     ["Look and themes › Sounds and notifications"] = { "toasts", "versionNotice", "questSounds", "loginSplash", "loginLine", "dailyTip" },
     ["Look and themes › Away and screenshots"] = { "afkScreen", "levelShot", "bossShot", "showcaseFrame" },
-    ["Look and themes › Signature designs"] = { "sigEverywhere16", "sigMinimap16", "sigDayNight16", "sigHighContrast16", "sigQuiet16", "sigSplash16", "sigLevelUp16", "sigSounds16", "zoneMood16", "themeAccountDefault16" },     -- (16.0)
+    ["Look and themes › Signature designs"] = { "sigEverywhere16", "sigMinimap16", "minimapRing17", "portraitBezel17", "sigDayNight16", "sigHighContrast16", "sigQuiet16", "sigSplash16", "sigLevelUp16", "sigSounds16", "zoneMood16", "themeAccountDefault16" },     -- (16.0)
     ["Frames and bars › Your frames"] = { "unitFrames", "ufFocusTarget", "ufThemeBars", "ufForecast", "ufLowHealth", "myAggroRim", "playerCast", "xpBar", "mirrorBars", "auraBars", "auraFilter", "classBar", "classResource", "consumeBar", "castLatency" },
     ["Frames and bars › Starcut"] = { "starcutFramesOnly", "starcutMotion", "starcutCalmFights", "starcutControls", "starcutAuras", "starcutGems", "starcutFacetLight", "starcutOrnaments", "starcutGlowAccent", "starcutRaceArt", "starcutBadges", "starcutThreatRing", "starcutGemsMore", "plateHealthPlate", "starcutContrast", "plateThreatClear", "lockoutGem155", "starcutSpellsTalents" },
     ["Frames and bars › Party, boss and arena"] = { "ufParty", "ufBoss", "ufArena", "frameBadges", "ufBossCompact", "ufPartyPets", "groupLowSound" },

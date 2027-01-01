@@ -47,6 +47,7 @@ Lists.lua
 Frames.lua
 ClickCast.lua
 StarcutInfo.lua
+Remaster17.lua
 UnitFrames.lua
 StarcutLight.lua
 RaidFrames.lua
