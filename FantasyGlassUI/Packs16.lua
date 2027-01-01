@@ -276,7 +276,8 @@ function ns.PackPicks16(styles, statuses)
         if pick and type(styles) == "table" and styles[style] and not seen[pick[1]] then
             local p = ns.PackByID16(pick[1])
             local s = p and statuses[p.id] or {}
-            if p and not s.loaded and (s.installed == false or s.enabled == false) then
+            if p and not s.loaded and (s.installed == false or s.enabled == false)
+               and not (ns.ClientOff and ns:ClientOff(p.id)) then          -- (17.0) never a pack made for WoW: Forever alone, on retail
                 seen[p.id] = true
                 out[#out + 1] = { pack = p, why = pick[2], status = s }
             end

@@ -59,10 +59,13 @@ local OLDER = {
     GetTradeSkillLine          = { nil, "not in this game (the open profession is found another way)" },
     ["C_TradeSkillUI.GetRecipeInfo"] = { nil, "not in this game (a craft is recognized another way)" },
 }
+-- (17.0) WoW: Forever's own, which retail World of Warcraft lacks: the part that uses it is off there (ns.RETAIL_OFF).
+local RETAIL_ABSENT = { ["C_SwingTimer.IsTargetWithinSwingRange"] = "swingTimer" }
 -- What to print beside a function's name, and whether it is a real fault.
 function ns.CheckFunctionLine(path, exists)
     exists = exists or function(p) return Resolve(p) ~= nil end
     if exists(path) then return "ok", false end
+    if ns.IsRetail and RETAIL_ABSENT[path] then return "not on retail (" .. RETAIL_ABSENT[path] .. " is off there)", false end
     local older = OLDER[path]
     if not older then return "MISSING", true end
     if older[1] then

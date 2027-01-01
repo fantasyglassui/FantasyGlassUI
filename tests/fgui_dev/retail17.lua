@@ -154,6 +154,23 @@ test('the parts made for Forever do not start on retail; the rest do', function(
     assert(ns:ReforgedFeatureAvailable('swingTimer') == true, 'Forever: the swing timer starts')
 end)
 
+test('the self-check does not count the swing timer\'s range check as a fault on retail', function()
+    local function check()
+        local ns = core()
+        FantasyGlassUI = ns                                      -- (the options folder reads the core's namespace from here)
+        pcall(assert(loadfile('FantasyGlassUI_Options/Check.lua')))
+        assert(type(ns.CheckFunctionLine) == 'function')
+        return ns
+    end
+    local function absent() return false end
+    client('12.1.7', '71586', 120107)
+    local text, fault = check().CheckFunctionLine('C_SwingTimer.IsTargetWithinSwingRange', absent)
+    assert(fault == false and text:find('not on retail', 1, true), text)
+    client('1.60.1', '71037', 16001)
+    text, fault = check().CheckFunctionLine('C_SwingTimer.IsTargetWithinSwingRange', absent)
+    assert(fault == true and text == 'MISSING', 'Forever: as before')
+end)
+
 -- 17.0: the client, and the planner as a provider
 local function seventeen()
     local F = { version = '16.2.1', text = {}, runtime = { loading = false, combatReady = function() return true end } }
