@@ -109,10 +109,58 @@ function M.drawPoints(p,r,s,v)
     p.caption:SetTextColor(unpack(cue and cueColour or s.light))
     p:Show()
 end
+-- (17.0 in Fantasy Glass UI: secret amounts) When the client hides the points (secret values), the strip is one
+-- StatusBar over the track that takes them as they are, as 16.x's combo bar does, and the game writes the
+-- numbers. Single gems, goals and cues need a count or a comparison, so they stand aside.
+local function hiddenPoints(p,s,v)
+    if p.secretBar then p.secretBar:Hide() end
+    if C.get(UnitExists,"player")~=true then return end
+    local resource=types[F.vitality.class("player")]
+    if not resource then return end
+    local key=field(Enum and Enum.PowerType,resource[1])
+    if not whole(key,128) then return end
+    local raw=F.vitality.raw
+    local hidCap,max=raw(UnitPowerMax,"player",key)
+    local hidNow,n=raw(UnitPower,"player",key)
+    if not hidCap and not hidNow then return end
+    if not (hidCap or whole(max,10) and max>=1) or not (hidNow or whole(n,10)) then return end
+    if not p.secretBar then
+        local bar=CreateFrame("StatusBar",nil,p)
+        bar:SetFrameLevel(p:GetFrameLevel()+1)
+        bar:EnableMouse(false)
+        p.secretBar=bar
+    end
+    local bar=p.secretBar
+    local total,h=p:GetWidth()-134,p:GetHeight()
+    local line=h>24 and 14 or 8
+    if total<4 then return end
+    for _,t in ipairs(p.ticks) do t:Hide() end
+    L.place(p.track,p,128,math.floor((h-line)/2))
+    p.track:SetSize(total,line) p.track:Show()
+    L.place(bar,p,128,math.floor((h-line)/2))
+    bar:SetSize(total,line)
+    bar:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
+    bar:SetStatusBarColor(s.accent[1],s.accent[2],s.accent[3],1)
+    bar:SetReverseFill(v.pointReverse and true or false)
+    if not pcall(function() bar:SetMinMaxValues(0,max) bar:SetValue(n) end) then return end
+    bar:Show()
+    local name=F.T(resource[2])
+    local written=v.pointText~="Name" and pcall(function()
+        if v.pointText=="Numbers" then p.caption:SetFormattedText("%d / %d",n,max)
+        else p.caption:SetFormattedText("%s   %d / %d",name,n,max) end
+    end)
+    if not written then p.caption:SetText(name) end
+    p.caption:SetTextColor(unpack(s.light))
+    p:Show()
+end
 function M.power()
     if not M.strip then return end
     if not M.plan or not F.current.resources then M.strip:Hide() return end
-    M.drawPoints(M.strip,M.observePoints(),M.style,F.current)
+    local r=M.observePoints()
+    M.drawPoints(M.strip,r,M.style,F.current)
+    if r then
+        if M.strip.secretBar then M.strip.secretBar:Hide() end
+    else hiddenPoints(M.strip,M.style,F.current) end  -- (17.0 in Fantasy Glass UI: secret amounts)
 end
 local function reset(cell)
     cell:Hide()

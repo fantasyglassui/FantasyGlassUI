@@ -12,6 +12,7 @@ local function clean(t)
     t.progress:Hide()
     t.marked,t.warning,t.lastNote,t.lastName=nil,nil,nil,nil
     t.delay:Hide()
+    if t.secretBar then t.secretBar:Hide() end          -- (17.0 in Fantasy Glass UI: secret cast timing)
     if t.endpoint then t.endpoint:Hide() end
     for _,tick in ipairs(t.dividers or {}) do tick:Hide() end
     for _,mark in ipairs(t.marks) do mark:Hide() end
@@ -64,6 +65,67 @@ local function castState(unit)
     end
 end
 E.observeCast=castState
+-- (17.0 in Fantasy Glass UI: secret cast timing) On WoW Forever a cast's name and times can be secret values.
+-- castState (which other readers share) then sees no cast or no timing. This reads the cast as it is, for the
+-- live bar alone: the name goes to the caption as it is and the times to a StatusBar, as 16.x's cast bars do.
+-- Nothing is compared or counted on a hidden part; the cast is observed afresh four times a second.
+local function hiddenCast(unit)
+    for i=1,2 do
+        local fn
+        if i==1 then fn=UnitCastingInfo else fn=UnitChannelInfo end
+        if type(fn)=="function" then
+            local ok,name,_,_,startMS,endMS=pcall(fn,unit)
+            if ok then
+                local hidName,hidStart,hidEnd=C.hidden(name),C.hidden(startMS),C.hidden(endMS)
+                if hidName or F.clean(name,128) then
+                    if not hidName and not hidStart and not hidEnd then return end
+                    local timed=(hidStart or F.finite(startMS)) and (hidEnd or F.finite(endMS))
+                    return {name=name,hiddenName=hidName,channel=i==2,start=startMS,finish=endMS,timed=timed}
+                end
+            end
+        end
+    end
+end
+function E.secretBar(p)
+    if not p.secretBar then
+        local bar=CreateFrame("StatusBar",nil,p)
+        bar:SetFrameLevel(p:GetFrameLevel()+1)
+        bar:EnableMouse(false)
+        bar:SetMinMaxValues(0,1)
+        bar:SetValue(0)
+        bar:Hide()
+        p.secretBar=bar
+    end
+    local bar,h,w=p.secretBar,p:GetHeight(),p:GetWidth()
+    local height=p.trackHeight or 2
+    L.place(bar,p,0,h-height)
+    bar:SetSize(math.max(1,w),height)
+    local colour=p.accent or {1,1,1}
+    if p.textured then
+        bar:SetStatusBarTexture(p.progressFile)
+        bar:SetStatusBarColor(1,1,1,1)
+    else
+        bar:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
+        bar:SetStatusBarColor(colour[1],colour[2],colour[3],1)
+    end
+    return bar
+end
+function E.drawSecret(p,state,secret)
+    if secret.hiddenName then
+        if not pcall(function() p.caption:SetFormattedText(secret.channel and "↳ %s" or "%s",secret.name) end) then
+            pcall(p.caption.SetText,p.caption,secret.name)
+        end
+        p.note:SetText("")
+        p.lastName=true
+    elseif not state then return end
+    if not secret.timed then return end
+    local bar=E.secretBar(p)
+    local now=C.number(GetTime)
+    if now and pcall(function() bar:SetMinMaxValues(secret.start,secret.finish) bar:SetValue(now*1000) end) then
+        bar:Show()
+        p.progress:Hide()
+    else bar:Hide() end
+end
 -- The same reader feeds the live bars and the outside-combat inspector.
 -- This is an observed network delay, never a suggested keypress time.
 function E.latency()
@@ -111,6 +173,7 @@ function E.surface(p,v,s)
     if s.rims and v.castSurface=="Family" and not compact then
         local asset="Interface\\AddOns\\FantasyGlassUI\\CastTracks\\"..v.design:lower():gsub(" ","_")
         p.textured=p.progress:SetTexture(asset)~=false
+        p.progressFile=asset                             -- (17.0 in Fantasy Glass UI: the look of a hidden cast's bar)
     elseif v.castSurface=="Segmented" and not compact then
         p.segmented=true p.dividers=p.dividers or {}
         for i=1,9 do
@@ -176,21 +239,29 @@ function E.refreshCast(unit)
     local serial=panel.generation
     if unit=="target" and not v.cast or unit=="player" and not v.playerCast then return end
     local state=castState(unit)
-    if not state then return end
+    -- (17.0 in Fantasy Glass UI: secret cast timing) a cast whose name or times are hidden
+    local secret=(not state or not state.finish) and hiddenCast(unit) or nil
+    if not state and not secret then return end
     panel:Show()
-    local latency=v.castLatency and unit=="player" and state.finish and E.latency()
+    local latency=v.castLatency and unit=="player" and state and state.finish and E.latency()
     local function refresh()
-        E.drawMeter(panel,v,state,C.number(GetTime),latency)
+        if state then E.drawMeter(panel,v,state,C.number(GetTime),latency) end
+        if secret then E.drawSecret(panel,state,secret) end
     end
     refresh()
     if not panel:IsShown() then return end
     local elapsed=0
+    local finish=state and state.finish
     panel:SetScript("OnUpdate",function(_,dt)
         if panel.generation~=serial then return end
+        if secret and secret.timed and panel.secretBar then     -- (the game moves the bar; GetTime is readable)
+            local now=C.number(GetTime)
+            if now then pcall(panel.secretBar.SetValue,panel.secretBar,now*1000) end
+        end
         elapsed=elapsed+dt
-        if elapsed>=(state.finish and .08 or .25) then
+        if elapsed>=(finish and .08 or .25) then
             elapsed=0
-            if not state.finish then
+            if not finish then
                 -- Unknown timing requires a fresh observation. Never extrapolate from an earlier cast.
                 E.refreshCast(unit)
             else refresh() end

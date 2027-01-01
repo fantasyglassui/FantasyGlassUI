@@ -20,7 +20,11 @@ local function read(unit,values,reuse)
     if reuse then
         model.role,model.hp,model.value,model.maximum=nil,nil,nil,nil
         model.incoming,model.excess,model.shield=nil,nil,nil
+        -- (17.0 in Fantasy Glass UI: secret amounts) and the hidden amounts of the last read
+        model.hiddenHealth,model.hiddenShield,model.hiddenPower,model.unit=nil,nil,nil,nil
+        model.secretHealth,model.secretHealthMax,model.secretShield,model.secretPower,model.secretPowerMax=nil,nil,nil,nil,nil
     end
+    if not state and not model.power then F.vitality.hiddenPower(unit,model) end   -- (17.0 in Fantasy Glass UI: secret amounts)
     if F.current.roles then model.role=C.get(UnitGroupRolesAssigned,unit) end
     F.vitality.health(unit,model,values)
     return model
@@ -187,8 +191,10 @@ function Units.format(f,v,w,h,reverse,small,party,kind,style)
     place(f.power,f,f.powerOrigin,f.powerY,f.powerBand,f.powerHeight)
     F.vitality.surface(f,v,s,band,left,y,bh)
     U.paint(f.power,s.secondary)
+    f.powerFile,f.powerColour=nil,s.secondary            -- (17.0 in Fantasy Glass UI: secret amounts; F.art.card may change it)
     f.band,f.showPortrait,f.sampleArt=band,show,s.mark
     F.art.card(f,s,w,h,small)
+    F.vitality.dress(f)                                   -- (17.0 in Fantasy Glass UI: the StatusBar fills follow the layout)
     local labelTop=small and 1 or math.max(0,y-size-9)
     f.labelTop=labelTop
     local labelHeight=y-labelTop-(small and 1 or 3)

@@ -72,8 +72,9 @@ local function ends(f,first,last,pct,column)
 end
 function Cut.update(f,m)
     if not f.sleek then return end
-    local hp=not m.state and m.hp
-    local power=not m.state and m.power
+    -- (17.0 in Fantasy Glass UI: secret amounts) A hidden amount draws its end caps as a part-filled bar.
+    local hp=not m.state and (m.hp or m.hiddenHealth and .5)
+    local power=not m.state and (m.power or m.hiddenPower and .5)
     local state=(hp and hp>0 and (hp>=1 and 2 or 1) or 0)+
         (power and power>0 and (power>=1 and 6 or 3) or 0)+(f.lastLow and 9 or 0)
     if state==f.cutState then return end
@@ -134,7 +135,9 @@ function A.card(f,s,w,h,small)
         if f.powerTrack:SetTexture(key.."plate")~=false then f.powerTrack:SetVertexColor(1,1,1) end
         if f.track:SetTexture(key.."plate")==false then U.paint(f.track,shadow) end
         f.track:SetVertexColor(1,1,1)
-        if f.power:SetTexture(key.."compact")~=false then f.power:SetVertexColor(1,1,1)
+        if f.power:SetTexture(key.."compact")~=false then
+            f.power:SetVertexColor(1,1,1)
+            f.powerFile,f.powerColour=key.."compact",white   -- (17.0 in Fantasy Glass UI: secret amounts, the power fill's look)
         else U.paint(f.power,s.secondary) end
         if not small then
             block(f,"lip",x,y+bh+1,bw,1,shadow)

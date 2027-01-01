@@ -521,6 +521,7 @@ read_globals = {
     "UnitGroupRolesAssigned",
     "UnitHealth",
     "UnitHealthMax",
+    "UnitHealthMissing",
     "UnitHealthPercent",
     "UnitHonor",
     "UnitHonorLevel",

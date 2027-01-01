@@ -18,6 +18,8 @@ end
 -- A card owns two bounded buffers. Compare only visible, public inputs.
 -- Never skip a read or retain a name from a retired roster.
 local function unchanged(a,b)
+    -- (17.0 in Fantasy Glass UI: secret amounts) A hidden amount cannot be compared: always redraw it.
+    if a.hiddenHealth or a.hiddenPower or b.hiddenHealth or b.hiddenPower then return false end
     return a.name==b.name and a.state==b.state and a.role==b.role and a.hp==b.hp
         and a.value==b.value and a.maximum==b.maximum and a.power==b.power
         and a.incoming==b.incoming and a.shield==b.shield

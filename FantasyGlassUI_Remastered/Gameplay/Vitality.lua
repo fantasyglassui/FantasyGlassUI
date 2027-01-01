@@ -83,10 +83,48 @@ function V.picture(card,model,unit)
     card.portraitDirty=false
 end
 
+-- (17.0 in Fantasy Glass UI: secret amounts) On WoW Forever the game hides health, power and absorb amounts
+-- from add-ons (secret values). They may be kept and handed to the game, but never compared, counted or used
+-- to size a texture, so C.number reads them as nil. raw() hands back such an amount as it is, with true, for the
+-- card's StatusBar fills (V.fills) and the game's own text writers, as 16.x's frames do.
+local function raw(fn,...)
+    if type(fn)~="function" then return false end
+    local ok,value=pcall(fn,...)
+    if not ok then return false end
+    return C.hidden(value),value
+end
+V.raw=raw
+-- A hidden amount, or a plain one the bar can take. Never a comparison on the hidden one.
+local function usable(hidden,value,positive)
+    if hidden then return true end
+    return F.finite(value) and (value>0 or not positive and value>=0)
+end
+local function hiddenHealth(unit,model,v)
+    local hidNow,now=raw(UnitHealth,unit)
+    local hidCap,cap=raw(UnitHealthMax,unit)
+    if not hidNow and not hidCap then return false end
+    if usable(hidNow,now) and usable(hidCap,cap,true) then
+        model.hiddenHealth,model.unit=true,unit
+        model.secretHealth,model.secretHealthMax=now,cap
+        if v.shields then
+            local hidShield,shield=raw(UnitGetTotalAbsorbs,unit)
+            if usable(hidShield,shield) then model.hiddenShield,model.secretShield=true,shield end
+        end
+    end
+    return true
+end
+function V.hiddenPower(unit,model)
+    local hidNow,now=raw(UnitPower,unit)
+    local hidCap,cap=raw(UnitPowerMax,unit)
+    if (hidNow or hidCap) and usable(hidNow,now) and usable(hidCap,cap,true) then
+        model.hiddenPower,model.secretPower,model.secretPowerMax=true,now,cap
+    end
+end
 -- All supplemental amounts are independently observed. Absorbs are not extra HP.
 function V.health(unit,model,values)
     local v=values or F.current
     local current,cap=C.number(UnitHealth,unit),C.number(UnitHealthMax,unit)
+    if (not current or not cap) and not model.state and hiddenHealth(unit,model,v) then return end
     if not cap or cap<=0 or model.state then return end
     if current and current>=0 then
         model.hp=math.min(current/cap,1)
@@ -151,7 +189,7 @@ function V.ticks(f,v,band,origin,y,height)
         local step=(f.growLeft and 100-percent or percent)/100
         local x=origin+math.floor(band*step-width*.5+.5)
         local colour=critical and {1,.73,.31} or {.01,.02,.03}
-        local line=f.healthGuides[i] or F.ui.rect(f,x,y,width,height,colour,"OVERLAY")
+        local line=f.healthGuides[i] or F.ui.rect(f.lift or f,x,y,width,height,colour,"OVERLAY")  -- (17.0 in Fantasy Glass UI: over a StatusBar fill)
         f.healthGuides[i]=line
         F.layout.place(line,f,x,y)
         line:SetSize(width,height)
@@ -163,6 +201,7 @@ function V.ticks(f,v,band,origin,y,height)
 end
 function V.healthText(m,limit)
     if m.state then return F.T(m.state) end
+    if m.hiddenHealth then return F.T("Health") end      -- (17.0 in Fantasy Glass UI: a hidden amount has no low or missing share)
     if not m.hp then return F.T("Unknown") end
     local low=limit>0 and m.hp<=limit/100
     local text=low and F.T("Low") or F.T("Health")
@@ -178,24 +217,30 @@ function V.surface(f,v,s,band,x,y,h)
     f.hp:SetTexCoord(0,1,0,1)
     f.hp:SetVertexColor(1,1,1,1)
     U.paint(f.hp,s.accent)
+    -- (17.0 in Fantasy Glass UI: secret amounts) The look is noted for the StatusBar fill that stands in for f.hp.
+    f.hpFile,f.hpColour=nil,s.accent
     if v.healthSurface=="Family" and not s.clean then
-        if f.sleek and f.hp:SetTexture("Interface\\AddOns\\FantasyGlassUI\\Frames\\bar_"..s.design:lower():gsub(" ","_"))~=false then
+        local design="Interface\\AddOns\\FantasyGlassUI\\Frames\\bar_"..s.design:lower():gsub(" ","_")
+        local family=F.art.media.."bar_"..s.family:lower()
+        if f.sleek and f.hp:SetTexture(design)~=false then
             f.surface="Family"
             f.tint={1,1,1}
-        elseif f.hp:SetTexture(F.art.media.."bar_"..s.family:lower())~=false then
+            f.hpFile,f.hpColour=design,f.tint
+        elseif f.hp:SetTexture(family)~=false then
             f.surface="Family"
             f.hp:SetVertexColor(unpack(s.accent))
+            f.hpFile=family
         else U.paint(f.hp,s.accent) end
     elseif v.healthSurface=="Faceted" and s.rims and h>=8 then
         local file="Interface\\AddOns\\FantasyGlassUI\\Vitality\\"..s.design:lower():gsub(" ","_")
-        if f.hp:SetTexture(file)~=false then f.surface="Faceted" else U.paint(f.hp,s.accent) end
+        if f.hp:SetTexture(file)~=false then f.surface="Faceted" f.hpFile,f.hpColour=file,{1,1,1} else U.paint(f.hp,s.accent) end
     end
     if f.dividers then for _,t in ipairs(f.dividers) do t:Hide() end end
     if v.healthSurface=="Banded" and band>=100 then
         f.surface="Banded"
         f.dividers=f.dividers or {}
         for i=1,9 do
-            local t=f.dividers[i] or U.rect(f,0,0,2,h,{.02,.04,.07},"OVERLAY")
+            local t=f.dividers[i] or U.rect(f.lift or f,0,0,2,h,{.02,.04,.07},"OVERLAY")   -- (17.0 in Fantasy Glass UI: over a StatusBar fill)
             f.dividers[i]=t
             L.place(t,f,x+math.floor(i*band/10)-1,y)
             t:SetHeight(h) t:Show()
@@ -262,5 +307,99 @@ function V.draw(f,m)
     segment(f,m,f.absorb,0,m.shield,f.bandY)
     segment(f,m,f.estimate,m.hp,f.prediction and m.incoming,f.bandY)
     segment(f,m,f.power,0,m.power,f.powerY)
+    V.hiddenDraw(f,m)
     F.starcut.update(f,m)
+end
+
+-- (17.0 in Fantasy Glass UI: secret amounts) Hidden amounts are drawn by StatusBar fills, which the game lets
+-- take secret values (SetMinMaxValues(0, max); SetValue(current)), the way 16.x's frames draw them. Each fill
+-- wears the look of the texture it stands in for and sits where it sits; the card's amount, guides and dividers
+-- move to a layer over the fills. Made the first time a card meets a hidden amount, so readable clients never
+-- make them. Only what needs arithmetic on the amount stands aside: the heal estimate, the edge cursor, the
+-- low cue and the threshold mark.
+local WHITE="Interface\\Buttons\\WHITE8X8"
+local function fill(f,level)
+    local bar=CreateFrame("StatusBar",nil,f)
+    bar:SetFrameLevel(f:GetFrameLevel()+level)
+    bar:EnableMouse(false)
+    bar:SetMinMaxValues(0,1)
+    bar:SetValue(0)
+    bar:Hide()
+    return bar
+end
+function V.fills(f)
+    if f.hpFill then return true end
+    if f.noFills or type(CreateFrame)~="function" then return false end
+    local ok=pcall(function()
+        f.hpFill,f.powerFill,f.absorbFill=fill(f,1),fill(f,1),fill(f,2)
+        local lift=CreateFrame("Frame",nil,f)
+        lift:SetAllPoints(f)
+        lift:SetFrameLevel(f:GetFrameLevel()+3)
+        lift:EnableMouse(false)
+        f.lift=lift
+        f.amount:SetParent(lift)
+        for _,t in ipairs(f.healthGuides or {}) do t:SetParent(lift) end
+        for _,t in ipairs(f.dividers or {}) do t:SetParent(lift) end
+    end)
+    if not ok then
+        f.noFills=true
+        if f.hpFill then f.hpFill:Hide() f.powerFill:Hide() f.absorbFill:Hide() end
+        f.hpFill,f.powerFill,f.absorbFill=nil,nil,nil
+        return false
+    end
+    V.dress(f)
+    return true
+end
+local function look(f,bar,file,colour,x,y,w,h)
+    F.layout.place(bar,f,x,y)
+    bar:SetSize(math.max(1,w),math.max(1,h))
+    bar:SetStatusBarTexture(file or WHITE)
+    bar:SetStatusBarColor(colour[1],colour[2],colour[3],1)
+    bar:SetReverseFill(f.growLeft and true or false)
+end
+-- Called after every layout of a card that has fills (Units.format), and once when they are made.
+function V.dress(f)
+    if not f.hpFill or not f.band then return end
+    local h=f.hp:GetHeight()
+    look(f,f.hpFill,f.hpFile,f.hpColour or f.tint or {1,1,1},f.origin,f.bandY,f.band,h)
+    look(f,f.absorbFill,nil,{.95,.96,1},f.origin,f.bandY,f.band,f.absorb:GetHeight())
+    look(f,f.powerFill,f.powerFile,f.powerColour or {1,1,1},f.powerOrigin,f.powerY,f.powerBand,f.powerHeight)
+end
+local function feed(bar,on,max,value)
+    if on and pcall(function() bar:SetMinMaxValues(0,max) bar:SetValue(value) end) then bar:Show() else bar:Hide() end
+end
+-- The text for a hidden amount, as 16.x writes it: the game does the sum and the writing.
+local function byGame(fs,prefix,value)
+    if type(AbbreviateNumbers)=="function" and pcall(function()
+        if prefix=="" then fs:SetText(AbbreviateNumbers(value)) else fs:SetFormattedText(prefix.."%s",AbbreviateNumbers(value)) end
+    end) then return true end
+    return pcall(function() fs:SetFormattedText(prefix.."%d",value) end)
+end
+local function percent(fs,unit,missing)
+    local curve=CurveConstants and (missing and CurveConstants.ReverseTo100 or CurveConstants.ScaleTo100)
+    if type(UnitHealthPercent)~="function" or curve==nil then return false end
+    return pcall(function() fs:SetFormattedText(missing and "-%.0f%%" or "%.0f%%",UnitHealthPercent(unit,true,curve)) end)
+end
+function V.hiddenText(fs,m,mode,forecast)
+    local unit=m.unit
+    local predicted=forecast=="Projected" or forecast=="Remaining"
+    if not predicted and mode=="Current" then
+        if byGame(fs,"",m.secretHealth) or percent(fs,unit) then return end
+    elseif not predicted and mode=="Deficit" then
+        local hidden,missing=raw(UnitHealthMissing,unit)
+        if (hidden or F.finite(missing)) and byGame(fs,"-",missing) or percent(fs,unit) then return end
+    elseif not predicted and mode=="Missing %" then
+        if percent(fs,unit,true) or percent(fs,unit) then return end
+    elseif percent(fs,unit) then return end
+    fs:SetText("")
+end
+function V.hiddenDraw(f,m)
+    local hp=not m.state and m.hiddenHealth
+    local power=not m.state and m.hiddenPower
+    if not hp and not power and not f.hpFill then return end
+    if not V.fills(f) then return end
+    feed(f.hpFill,hp,m.secretHealthMax,m.secretHealth)
+    feed(f.absorbFill,hp and m.hiddenShield,m.secretHealthMax,m.secretShield)
+    feed(f.powerFill,power,m.secretPowerMax,m.secretPower)
+    if hp then V.hiddenText(f.amount,m,f.hpMode,f.forecastText) end
 end
