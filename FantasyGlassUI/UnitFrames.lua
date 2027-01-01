@@ -721,8 +721,7 @@ local function EmblemFill(f)
     local p = f.portrait
     local m = p and p.emblem
     if not m then return end
-    local squared = f.scBezel and (ns.db.portraitShape17 or "DIAMOND") ~= "DIAMOND"      -- (17.0: a square bezel's opening is near square)
-    if ns.StarcutFrames(f) and p.scSize and not squared then m:FillShape(p, "diamond", p.scSize) else m:FillShape(nil, nil, nil, squared and 2 or 1) end
+    if ns.StarcutFrames(f) and p.scSize then m:FillShape(p, "diamond", p.scSize) else m:FillShape(nil, nil, nil, 1) end
 end
 -- (made before it is needed, at layout, so it is already the right size and shape when it first shows)
 local function EmblemMake(f)
@@ -731,51 +730,6 @@ local function EmblemMake(f)
     EmblemFill(f)
     return p and p.emblem
 end
-
--- (17.0) The design's bezel round the portrait (Remaster17.lua), in the shape chosen. It takes the place of the
--- ring and everything round it: those are faded to nothing rather than hidden, so the code that shows them
--- keeps working and they come back the moment the bezel goes. The bezel sits on the text layer, above the 3D
--- model; the picture is cut to the bezel's opening by that shape's own mask. Returns the model's inset, or nil.
-local BEZEL_HIDES = { "halo", "ring", "ring2", "shade", "shine", "collar", "collarLine", "runesCut", "runes", "const", "top", "bottom", "outer" }
-local function ScBezel(f, S)
-    local p, s = f.portrait, f.scParts
-    local art = ns.BezelFor17 and ns.BezelFor17(f) or nil
-    if not art and not s.bezel then return nil end
-    if art and not s.bezel then
-        s.bezel = f.textLayer:CreateTexture(nil, "OVERLAY", nil, 0)
-        s.bezelMasks = {}
-    end
-    local on = art ~= nil
-    for _, k in ipairs(BEZEL_HIDES) do if s[k] then s[k]:SetAlpha(on and 0 or 1) end end
-    if not on then
-        if s.bezelMask then ScMasked(p.tex, s.bezelMask, false); s.bezelMask = nil end
-        s.bezel:Hide()
-        ScMasked(p.tex, s.mask, true)
-        s.fill:SetTexture(SC .. "diamond"); s.fill:ClearAllPoints(); s.fill:SetAllPoints(p)
-        f.scBezel = nil
-        return nil
-    end
-    local size, maskFile, inset = ns.BezelGeometry17(ns.db.portraitShape17, S)
-    local out = (size - S) / 2
-    s.bezel:SetTexture(art)
-    s.bezel:ClearAllPoints(); s.bezel:SetPoint("CENTER", p, "CENTER", 0, 0); s.bezel:SetSize(size, size)
-    s.bezel:Show()
-    local m = s.bezelMasks[maskFile]
-    if not m then m = ScMask(p, maskFile, p, out); s.bezelMasks[maskFile] = m end
-    if m then
-        m:ClearAllPoints()
-        m:SetPoint("TOPLEFT", p, "TOPLEFT", -out, out); m:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT", out, -out)
-        if s.bezelMask and s.bezelMask ~= m then ScMasked(p.tex, s.bezelMask, false) end
-        ScMasked(p.tex, s.mask, false)
-        ScMasked(p.tex, m, true)
-        s.bezelMask = m
-    end
-    s.fill:SetTexture(SC .. maskFile)                          -- (the dark behind the picture, in the opening's shape)
-    s.fill:ClearAllPoints(); s.fill:SetPoint("CENTER", p, "CENTER", 0, 0); s.fill:SetSize(size, size)
-    f.scBezel = art
-    return inset
-end
-ns.ufStarcutBezel = ScBezel
 
 -- the diamond is S across; the line and stars hang off it; `mirror` puts it on the right
 local function ScPortrait(f, S, mirror)
@@ -813,8 +767,7 @@ local function ScPortrait(f, S, mirror)
     p.model:ClearAllPoints()
     -- the largest square inside the diamond is half its width across (its corners touch the diamond's sides), so
     -- S/4 in from each edge. (13.5.19 used S/sqrt(2), the diamond's own side: the model's corners stuck out of it.)
-    local inset = ScBezel(f, S) or (S / 4 + 1)                -- (17.0: in a square bezel the model fills the opening)
-    p.model:SetPoint("TOPLEFT", p, "TOPLEFT", inset, -inset); p.model:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT", -inset, inset)
+    p.model:SetPoint("TOPLEFT", p, "TOPLEFT", S / 4 + 1, -(S / 4 + 1)); p.model:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT", -(S / 4 + 1), S / 4 + 1)
     if ((ns.PortraitStyleFor and ns.PortraitStyleFor(f)) or ns.db.ufPortrait or "3D") == "CLASS" then EmblemMake(f) else EmblemFill(f) end   -- the emblem fills the whole diamond (16.0: this frame's own style)
     if s.top then
         local side = mirror and "RIGHT" or "LEFT"

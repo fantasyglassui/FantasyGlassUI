@@ -40,7 +40,7 @@ function ns:LoadOptions()
     return false
 end
 ns.optionsStubs = {}
-for _, name in ipairs({ "ToggleConfig", "ShowSetup", "SelfCheck", "CheckNew", "ProblemReport", "DumpTree", "ExportStrings", "ShowWelcome17" }) do
+for _, name in ipairs({ "ToggleConfig", "ShowSetup", "SelfCheck", "CheckNew", "ProblemReport", "DumpTree", "ExportStrings" }) do
     local stub
     stub = function(self, ...)
         if not ns:LoadOptions() or ns[name] == stub then return nil end
@@ -632,8 +632,6 @@ ns.defaults = {
     portraitTarget16 = "AUTO",
     portraitFocus16  = "AUTO",
     portraitParty16  = "AUTO",
-    portraitBezel17  = true,        -- (17.0) the design's bezel round the portrait (the redrawn designs only): the 17.0 look, not an extra
-    portraitShape17  = "DIAMOND",   -- (17.0) the bezel's shape: DIAMOND, ROUNDED, CLIPPED or SQUARE
     barDivider17     = true,        -- (17.0) the design's divider over the main action bar
     glassPanels17    = true,        -- (17.0) chat and the quest tracker on glass you can read on
     minimapRing17    = true,        -- (17.0) the minimap's slim ring in the accent, with tick marks and an N
@@ -2738,7 +2736,10 @@ function ns:FillDefaults(profile)
     end
     for _, stale in ipairs({ "fadeMicro", "ownFont", "modernFont", "hideGryphons", "squareMinimap", "hudPos", "bagGrid",
                              "classColorHealth", "darkFrames", "castBar", "buffs", "bags",
-                             "themeHideLookalikes", "cooldowns", "cdGrouped" }) do      -- (14.0: the look-alikes were retired, see ns.RETIRED_THEMES)
+                             "themeHideLookalikes", "cooldowns", "cdGrouped",
+                             -- (17.0 in Fantasy Glass UI: retired with the 16.x frames 17.0 replaced: the portrait bezels
+                             -- and the 17.0 layout, whose panels keep the places they were left in)
+                             "portraitBezel17", "portraitShape17", "layout17", "layout17Before" }) do      -- (14.0: the look-alikes were retired, see ns.RETIRED_THEMES)
         profile[stale] = nil
     end
     if type(profile.classColors) ~= "table" then profile.classColors = {} end
@@ -3827,12 +3828,6 @@ f:SetScript("OnEvent", function(_, event, name)
                 ns:Print("Setup finished. Everything is in |cffffff00/fgui|r whenever you want to change it.")
                 if ns.StartTour and not ns.db.tourDone and not InCombatLockdown() then ns:StartTour() end
             end)
-        elseif ns.Welcome17Due and ns.Welcome17Due() then      -- (17.0) the welcome, once per account: design, layout, role
-            if FantasyGlassUIDB then FantasyGlassUIDB.seenVersion = ns.version end
-            ns:After(2, function()
-                if InCombatLockdown() then return end               -- (it waits for a calmer login)
-                if ns.ShowWelcome17 then ns:ShowWelcome17() end
-            end)
         elseif not ns.db.role then
             if not (ns.Remastered17 and ns.Remastered17()) then   -- (17.0 in Fantasy Glass UI: 17.0's own setup greets instead)
                 ns:After(2, function()                          -- (15.0: the three questions first; "Show me more" opens the whole setup)
@@ -4257,10 +4252,8 @@ ns.helpLines = {
     { "/fgui shortcuts", "every key and shortcut the add-on has, and which you have set" },
     { "/fgui switches", "every switch on and off at a glance, and those waiting for a /reload" },
     { "/fgui quicksetup", "the setup in three questions" },
-    { "/fgui welcome", "the 17.0 welcome again: design, layout and role" },     -- (17.0)
     { "/fgui classic", "the 16.x settings window" },     -- (17.0)
     { "/fgui move more", "moves the minimap, bags, quest list and bars (/fgui move places the 17.0 frames)" },     -- (17.0)
-    { "/fgui layout17 [back]", "every panel where the 17.0 look has it, sized for your screen; back puts them back" },     -- (17.0)
     { "/fgui tour windows", "a walk through the main windows" },
     { "/fgui assign <name>", "a tank you heal, marked on the raid frames (again to take off; alone: the list)" },     -- (15.0)
     { "/fgui finisher <spell> <points>", "the finisher the combo bar lights for, and at how many points" },     -- (15.0)
@@ -4562,19 +4555,6 @@ ns.toolCommands = {
     shortcuts = function() ns:ShowShortcuts() end,                  -- (15.0) every key in one window
     switches = function() ns:ShowSwitchSummary() end,               -- (15.0) what is on and off at a glance
     quicksetup = function() ns:ShowQuickSetup() end,                -- (15.0) the setup in three questions
-    welcome = function()                                            -- (17.0) the welcome again: design, layout, role
-        if ns.Remastered17 and ns.Remastered17() then                  -- (17.0 in Fantasy Glass UI: the 17.0 build's setup greets instead)
-            ns:Print("With the 17.0 frames, the setup is |cffffff00/fgui setup|r. This welcome is for the classic frames (|cffffff00/fgui classic|r).")
-            return
-        end
-        ns:ShowWelcome17()
-    end,
-    layout17 = function(t)                                          -- (17.0) every panel where the 17.0 mockup has it
-        ns:Layout17Command(t)
-        if ns.Remastered17 and ns.Remastered17() then                  -- (17.0 in Fantasy Glass UI: its frames are placed in its studio)
-            ns:Print("The 17.0 frames are placed with |cffffff00/fgui move|r; this layout places the other panels.")
-        end
-    end,
     assign = function(t) if ns.AssignCommand then ns:AssignCommand(t) end end,                -- (15.0) CombatCues15.lua
     finisher = function(t) if ns.FinisherCommand then ns:FinisherCommand(t) end end,          -- (15.0)
     rangespell = function(t) if ns.RangeSpellCommand then ns:RangeSpellCommand(t) end end,    -- (15.0)
