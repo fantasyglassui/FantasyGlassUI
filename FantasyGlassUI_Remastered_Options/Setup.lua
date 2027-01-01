@@ -81,6 +81,7 @@ draw=function()
     p.fit:SetText(#warning>0 and warning or T(v.hud and "HUD fits the current display." or "Sample only. Companion HUD is off."))
     p.hud.caption:SetText(T("Companion HUD").."    /    "..S.display("hud",values.hud))
     p.hud:highlight(values.hud)
+    if F.legacy and F.legacy.offer() then p.legacy:Show() else p.legacy:Hide() end
     p.family:SetText(T(s.family).."    /    "..T(v.design))
     p.family:SetTextColor(unpack(s.light))
     p.details:SetText(T(values.experience).."    /    "..T(values.layout)..(values.layout~=v.layout and "  →  "..T(v.layout) or "")
@@ -123,6 +124,15 @@ local function build()
         draw()
     end)
     p.hud.captionFloor=16
+    -- (17.0) A 16.2 profile for this character: a step that opens its review (Profiles > Legacy). The setup draft
+    -- is paused as on any other way out; nothing of 16.2 is applied before its own review.
+    p.legacy=U.button(p,617,159,414,44,T("Bring your 16.2 settings"),function()
+        if W.active~=A or F.client.locked() or not (F.legacy and F.legacy.offer()) then return end
+        A.pauseForNavigation()
+        W.open(W.hub,F.profileDesk,"Legacy")
+    end)
+    p.legacy.captionFloor=16
+    p.legacy.helpText=T("Review your 16.2 profile for this character. Nothing changes until you apply it.")
     p.family=U.label(p,617,248,414,42,"",21)
     p.card=F.units.card(p)
     p.card.previewMira=true

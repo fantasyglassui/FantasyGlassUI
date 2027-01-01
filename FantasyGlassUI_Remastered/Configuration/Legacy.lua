@@ -209,6 +209,15 @@ function B.profiles()
     end)
     return entries,nil,invalid
 end
+-- (17.0) The 16.2 profile linked to this character, or nil. Guided setup and the first greeting offer it as a
+-- step ("Bring your 16.2 settings") that opens Profiles > Legacy: reading only, nothing is applied before review.
+function B.offer()
+    local root=_G.FantasyGlassUIDB
+    if not plain(root) or not plain(root.chars) or not plain(root.profiles) then return nil end
+    local key=C.legacyProfile(root)
+    if not F.clean(key,128) or not plain(root.profiles[key]) then return nil end
+    return key
+end
 function B.read(text,detailed,selection)
     local function inspect(t,kind)
         local report,why=B.propose(t,kind)
