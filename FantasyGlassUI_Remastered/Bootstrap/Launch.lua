@@ -29,16 +29,20 @@ local function inspectCharacter()
     for _,key in ipairs(P.names) do if P.status(key)=="Version mismatch" then old[#old+1]=F.T(key) end end
     if #old>0 then F.say(F.T("These packs are from an older version and do not work with 17.0:").." "..table.concat(old,", ")..". "..F.T("Update them, or turn them off in the add-on list.")) end
     F.health.ready.core=true
+    -- (17.0) A character with a 16.2 profile hears where to review it (Profiles > Legacy): nothing is applied
+    -- until the player reviews it there.
+    local legacy=not D.row and F.legacy and F.legacy.offer and F.legacy.offer()
+        and "    ·    "..F.T("Bring your 16.2 settings").."  /fgui legacyreview" or ""
     if F.safe then F.say("Safe Mode. /fgui resume to return.")
     elseif not D.row and not F.current.hud then
         -- A fresh character keeps native controls. Make the opt-in path
         -- discoverable even when no options package has been loaded yet.
         F.say(F.version.."    ·    "..F.T("Companion HUD").."  "..F.T("Off")..
-            "    ·    Starcut  /fgui hud on    ·    "..F.T("Guided setup").."  /fgui setup")
+            "    ·    Starcut  /fgui hud on    ·    "..F.T("Guided setup").."  /fgui setup"..legacy)
     elseif not D.row then
         -- (17.0 in Fantasy Glass UI: the greeting) The HUD is on from the start, and 16.x's setup stays quiet while
         -- 17.0 is loaded: a new character still hears where the setup is.
-        F.say(F.version.."    ·    "..F.T("Guided setup").."  /fgui setup")
+        F.say(F.version.."    ·    "..F.T("Guided setup").."  /fgui setup"..legacy)
     end
 end
 -- This spans only core initialisation, never time waiting for PLAYER_LOGIN.

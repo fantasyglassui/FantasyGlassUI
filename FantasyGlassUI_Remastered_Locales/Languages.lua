@@ -2120,6 +2120,11 @@ local beta7Terms={
     {"Last restriction","Letzte Sperre","Dernière restriction","Última restricción","Ultima restrizione","Última restrição","Последний запрет","최근 제한","上次受限组件"},
     {"Editor failed. Use /fgui comfort.","Editorfehler. Nutze /fgui comfort.","Échec de l’éditeur. Utilisez /fgui comfort.","Error del editor. Usa /fgui comfort.","Errore editor. Usa /fgui comfort.","Falha no editor. Use /fgui comfort.","Ошибка редактора. Введите /fgui comfort.","편집기 오류입니다. /fgui comfort를 입력하세요.","编辑器出错，请使用 /fgui comfort。"},
 }
+-- (17.0) The step that brings a 16.2 profile to its review (guided setup and the first greeting).
+local legacyStepTerms={
+    {"Bring your 16.2 settings","Deine 16.2-Einstellungen übernehmen","Reprendre vos réglages 16.2","Trae tus ajustes de 16.2","Porta le tue impostazioni 16.2","Trazer suas configurações da 16.2","Перенести настройки 16.2","16.2 설정 가져오기","导入你的 16.2 设置"},
+    {"Review your 16.2 profile for this character. Nothing changes until you apply it.","Prüfe dein 16.2-Profil für diesen Charakter. Nichts ändert sich, bevor du es anwendest.","Vérifiez votre profil 16.2 pour ce personnage. Rien ne change avant que vous l’appliquiez.","Revisa tu perfil de 16.2 para este personaje. Nada cambia hasta que lo apliques.","Controlla il tuo profilo 16.2 per questo personaggio. Nulla cambia finché non lo applichi.","Revise seu perfil da 16.2 para este personagem. Nada muda até você aplicar.","Проверьте профиль 16.2 этого персонажа. Ничего не изменится, пока вы его не примените.","이 캐릭터의 16.2 프로필을 검토하세요. 적용하기 전에는 아무것도 바뀌지 않습니다.","检查此角色的 16.2 配置。应用之前不会有任何改变。"},
+}
 local locales={}
 for code,list in pairs(words) do
     local t={}
@@ -2160,6 +2165,7 @@ for code,list in pairs(words) do
     for _,row in ipairs(beta6Terms) do t[row[1]]=row[beta4Column[code]] end
     for _,row in ipairs(beta8Terms) do t[row[1]]=row[beta4Column[code]] end
     for _,row in ipairs(beta7Terms) do t[row[1]]=row[beta4Column[code]] end
+    for _,row in ipairs(legacyStepTerms) do t[row[1]]=row[beta4Column[code]] end
     locales[code]=t
 end
 locales.esMX,locales.ptPT=locales.esES,locales.ptBR
