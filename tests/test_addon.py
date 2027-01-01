@@ -293,6 +293,12 @@ def test_forever_api():
     assert p.returncode == 0, p.stdout + p.stderr
 
 
+def test_retail_api():
+    """Everything used is on retail too, or on the documented Forever-only list: see tests/retail_audit.py."""
+    p = subprocess.run([sys.executable, os.path.join(TESTS, "retail_audit.py")], cwd=ROOT, capture_output=True, text=True, timeout=300)
+    assert p.returncode == 0, p.stdout + p.stderr
+
+
 def test_health_needs_current():
     """FantasyGlassUI/HealthNeeds.lua is what tests/health_needs.py makes from the WoW: Forever audit's data."""
     p = subprocess.run([sys.executable, os.path.join(TESTS, "health_needs.py"), "--check"], cwd=ROOT, capture_output=True, text=True, timeout=300)

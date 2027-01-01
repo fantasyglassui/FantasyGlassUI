@@ -2,16 +2,27 @@
 
 by DustyMouse
 
-A complete interface replacement for **WoW Forever** (interface 16001): unit frames, raid frames, cast
-bars, action bars, bags and bank, quest tracker and quest log, minimap, buffs, nameplates, chat and
-the game's own windows, in one look that you choose from 30 curated Signature designs and a collection of classic themes.
+A complete interface replacement for **WoW Forever** (interface 16001) and **retail World of Warcraft**
+(interface 120107): unit frames, raid frames, cast bars, action bars, bags and bank, quest tracker and
+quest log, minimap, buffs, nameplates, chat and the game's own windows, in one look that you choose from
+30 curated Signature designs and a collection of classic themes.
+
+From 17.0 the Remastered build leads: its player, target, party, raid, boss and arena frames, cast bars
+and HUD replace the 16.x ones, and `/fgui` opens its studio. Chat, bags, the minimap, the quest list,
+bars, tooltips and buffs follow its design. `/fgui classic` opens the 16.x options window, and
+`/fgui classic <command>` runs any 16.x command.
+
+On retail, the Planner pack (and the quest guide that needs it) and the swing timer stay off: the
+guides are built from WoW: Forever's quests and maps, and retail has no swing event. The self-check
+(`/fgui selftest`) lists what is off and why.
 
 Version 16.2.1
 
 ## Install
 
-1. Install the three Core folders: `FantasyGlassUI`, `FantasyGlassUI_Options` and
-   `FantasyGlassUI_Locales` side by side in `World of Warcraft/_forever_/Interface/AddOns/`.
+1. Install the six Core folders: `FantasyGlassUI`, `FantasyGlassUI_Options`, `FantasyGlassUI_Locales`,
+   `FantasyGlassUI_Remastered`, `FantasyGlassUI_Remastered_Options` and `FantasyGlassUI_Remastered_Locales`
+   side by side in `World of Warcraft/_forever_/Interface/AddOns/` (retail: `_retail_/Interface/AddOns/`).
    Each folder must have its own .toc directly inside it. The options and translations load as needed.
    Back up old addon folders and SavedVariables first; do not mix addon build versions.
    /fgui selftest live checks folder build metadata; /fgui acceptance tracks this candidate.
@@ -19,7 +30,9 @@ Version 16.2.1
    you want. Analytics records fight and gold activity history from login and provides historical reports and CSV export; enable it before logging in. The damage and
    threat meters do not require any optional pack.
 2. Start the game, or type `/reload` if you are already logged in.
-3. First login opens the quick setup: how much UI to replace, your role and your look.
+3. First login opens the 17.0 guided setup; if you used 16.2 it offers "Bring your 16.2 settings",
+   which shows your old profile for review before anything is applied (`/fgui legacyreview`).
+   The 16.x quick setup is still there with `/fgui classic quicksetup`: how much UI to replace, your role and your look.
    Use Show me more for the full setup if wanted. Start with focused settings in `/fgui`;
    All options reveals advanced controls. Click a Home card to open its settings (its switch remains independent).
    Search accepts exact names or several words in either order. Settings pages and tool editors are constructed on demand. `/fgui quicksetup` reopens the short setup.
@@ -34,7 +47,8 @@ The consolidated [command reference](COMMANDS.md) lists canonical families and l
 
 | Command | What it does |
 |---|---|
-| `/fgui` | Open the options window |
+| `/fgui` | Open the 17.0 studio (placement, frames, design, profiles, alerts and tools) |
+| `/fgui classic`, `/fgui classic <command>` | Open the 16.x options window, or run a 16.x command that 17.0 now answers itself |
 | `/fgui packs` | See installed optional packs, versions, status, features and download links |
 | `/fgui doctor` | Run diagnostics and see which fixes to prioritize |
 | `/fgui changed` | Review settings changed from their defaults and reset individual settings |

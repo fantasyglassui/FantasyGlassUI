@@ -356,48 +356,56 @@ if type(ns.locales.deDE) == "table" then
     ns.locales.deDE["/fgui opens the 17.0 studio: nine designs, placements, portraits and a review step before anything is kept. /fgui move places your frames."] = "/fgui öffnet das Studio von 17.0: neun Designs, Anordnungen, Porträts und ein Prüfschritt, bevor etwas gespeichert wird. /fgui move platziert deine Rahmen."
     ns.locales.deDE["Chat, bags, the minimap, the quest list and bars wear the design you pick in the studio."] = "Chat, Taschen, Minikarte, Questliste und Leisten tragen das Design, das du im Studio wählst."
     ns.locales.deDE["Nothing is lost: /fgui classic opens the classic settings and /fgui move more moves the rest."] = "Nichts geht verloren: /fgui classic öffnet die klassischen Einstellungen und /fgui move more verschiebt den Rest."
+    ns.locales.deDE["Boss and arena frames of its own, tooltips in the design, and it runs on retail World of Warcraft too."] = "Eigene Boss- und Arenafenster, Tooltips im Design, und es läuft jetzt auch im aktuellen World of Warcraft (Retail)."
 end
 if type(ns.locales.frFR) == "table" then
     ns.locales.frFR["17.0's Remastered frames take over: your frame and target, party, raid, casts, auras and class resources, with health that shows even where the game hides the numbers."] = "Les cadres Remastered de la 17.0 prennent le relais : votre cadre et votre cible, groupe, raid, sorts, auras et ressources de classe, avec une santé visible même quand le jeu cache les chiffres."
     ns.locales.frFR["/fgui opens the 17.0 studio: nine designs, placements, portraits and a review step before anything is kept. /fgui move places your frames."] = "/fgui ouvre le studio de la 17.0 : neuf designs, dispositions, portraits et une étape de revue avant de garder quoi que ce soit. /fgui move place vos cadres."
     ns.locales.frFR["Chat, bags, the minimap, the quest list and bars wear the design you pick in the studio."] = "Le chat, les sacs, la minicarte, la liste des quêtes et les barres portent le design choisi dans le studio."
     ns.locales.frFR["Nothing is lost: /fgui classic opens the classic settings and /fgui move more moves the rest."] = "Rien n'est perdu : /fgui classic ouvre les réglages classiques et /fgui move more déplace le reste."
+    ns.locales.frFR["Boss and arena frames of its own, tooltips in the design, and it runs on retail World of Warcraft too."] = "Des cadres de boss et d’arène à lui, des infobulles dans le design, et il fonctionne aussi sur World of Warcraft (retail)."
 end
 if type(ns.locales.esES) == "table" then
     ns.locales.esES["17.0's Remastered frames take over: your frame and target, party, raid, casts, auras and class resources, with health that shows even where the game hides the numbers."] = "Los marcos Remastered de la 17.0 toman el relevo: tu marco y tu objetivo, grupo, banda, hechizos, auras y recursos de clase, con salud que se ve incluso donde el juego oculta los números."
     ns.locales.esES["/fgui opens the 17.0 studio: nine designs, placements, portraits and a review step before anything is kept. /fgui move places your frames."] = "/fgui abre el estudio de la 17.0: nueve diseños, disposiciones, retratos y un paso de revisión antes de guardar nada. /fgui move coloca tus marcos."
     ns.locales.esES["Chat, bags, the minimap, the quest list and bars wear the design you pick in the studio."] = "El chat, las bolsas, el minimapa, la lista de misiones y las barras llevan el diseño que elijas en el estudio."
     ns.locales.esES["Nothing is lost: /fgui classic opens the classic settings and /fgui move more moves the rest."] = "No se pierde nada: /fgui classic abre los ajustes clásicos y /fgui move more mueve el resto."
+    ns.locales.esES["Boss and arena frames of its own, tooltips in the design, and it runs on retail World of Warcraft too."] = "Marcos propios de jefe y de arena, descripciones emergentes con el diseño, y ahora funciona también en World of Warcraft (retail)."
 end
 if type(ns.locales.ruRU) == "table" then
     ns.locales.ruRU["17.0's Remastered frames take over: your frame and target, party, raid, casts, auras and class resources, with health that shows even where the game hides the numbers."] = "Рамки Remastered из 17.0 берут всё на себя: ваша рамка и цель, группа, рейд, заклинания, ауры и ресурсы класса, со здоровьем, видимым даже там, где игра скрывает числа."
     ns.locales.ruRU["/fgui opens the 17.0 studio: nine designs, placements, portraits and a review step before anything is kept. /fgui move places your frames."] = "/fgui открывает студию 17.0: девять стилей, расположения, портреты и шаг проверки перед сохранением. /fgui move расставляет ваши рамки."
     ns.locales.ruRU["Chat, bags, the minimap, the quest list and bars wear the design you pick in the studio."] = "Чат, сумки, миникарта, список заданий и панели принимают стиль, выбранный в студии."
     ns.locales.ruRU["Nothing is lost: /fgui classic opens the classic settings and /fgui move more moves the rest."] = "Ничего не теряется: /fgui classic открывает классические настройки, а /fgui move more перемещает остальное."
+    ns.locales.ruRU["Boss and arena frames of its own, tooltips in the design, and it runs on retail World of Warcraft too."] = "Свои рамки боссов и арены, подсказки в выбранном стиле, и теперь он работает и в актуальной World of Warcraft (retail)."
 end
 if type(ns.locales.ptBR) == "table" then
     ns.locales.ptBR["17.0's Remastered frames take over: your frame and target, party, raid, casts, auras and class resources, with health that shows even where the game hides the numbers."] = "Os quadros Remastered da 17.0 assumem: seu quadro e seu alvo, grupo, raide, magias, auras e recursos de classe, com vida que aparece mesmo onde o jogo esconde os números."
     ns.locales.ptBR["/fgui opens the 17.0 studio: nine designs, placements, portraits and a review step before anything is kept. /fgui move places your frames."] = "/fgui abre o estúdio da 17.0: nove designs, posicionamentos, retratos e uma etapa de revisão antes de guardar algo. /fgui move posiciona seus quadros."
     ns.locales.ptBR["Chat, bags, the minimap, the quest list and bars wear the design you pick in the studio."] = "Chat, bolsas, minimapa, lista de missões e barras usam o design que você escolher no estúdio."
     ns.locales.ptBR["Nothing is lost: /fgui classic opens the classic settings and /fgui move more moves the rest."] = "Nada se perde: /fgui classic abre as configurações clássicas e /fgui move more move o resto."
+    ns.locales.ptBR["Boss and arena frames of its own, tooltips in the design, and it runs on retail World of Warcraft too."] = "Quadros próprios de chefe e de arena, dicas no design escolhido, e agora funciona também no World of Warcraft (retail)."
 end
 if type(ns.locales.itIT) == "table" then
     ns.locales.itIT["17.0's Remastered frames take over: your frame and target, party, raid, casts, auras and class resources, with health that shows even where the game hides the numbers."] = "I riquadri Remastered della 17.0 prendono il posto dei vecchi: il tuo riquadro e il bersaglio, gruppo, incursione, incantesimi, aure e risorse di classe, con la salute visibile anche dove il gioco nasconde i numeri."
     ns.locales.itIT["/fgui opens the 17.0 studio: nine designs, placements, portraits and a review step before anything is kept. /fgui move places your frames."] = "/fgui apre lo studio della 17.0: nove design, disposizioni, ritratti e una revisione prima di salvare qualcosa. /fgui move posiziona i tuoi riquadri."
     ns.locales.itIT["Chat, bags, the minimap, the quest list and bars wear the design you pick in the studio."] = "Chat, borse, minimappa, elenco delle missioni e barre indossano il design scelto nello studio."
     ns.locales.itIT["Nothing is lost: /fgui classic opens the classic settings and /fgui move more moves the rest."] = "Non si perde nulla: /fgui classic apre le impostazioni classiche e /fgui move more sposta il resto."
+    ns.locales.itIT["Boss and arena frames of its own, tooltips in the design, and it runs on retail World of Warcraft too."] = "Riquadri propri per boss e arena, suggerimenti nel design scelto, e ora funziona anche su World of Warcraft (retail)."
 end
 if type(ns.locales.koKR) == "table" then
     ns.locales.koKR["17.0's Remastered frames take over: your frame and target, party, raid, casts, auras and class resources, with health that shows even where the game hides the numbers."] = "17.0의 리마스터 프레임이 자리를 이어받습니다: 내 프레임과 대상, 파티, 공격대, 주문, 효과, 직업 자원, 게임이 숫자를 숨기는 곳에서도 생명력이 보입니다."
     ns.locales.koKR["/fgui opens the 17.0 studio: nine designs, placements, portraits and a review step before anything is kept. /fgui move places your frames."] = "/fgui로 17.0 스튜디오를 엽니다: 디자인 아홉 가지, 배치, 초상화, 저장 전 검토 단계. /fgui move로 프레임을 배치합니다."
     ns.locales.koKR["Chat, bags, the minimap, the quest list and bars wear the design you pick in the studio."] = "대화창, 가방, 미니맵, 퀘스트 목록, 바가 스튜디오에서 고른 디자인을 입습니다."
     ns.locales.koKR["Nothing is lost: /fgui classic opens the classic settings and /fgui move more moves the rest."] = "잃는 것은 없습니다: /fgui classic은 기존 설정을 열고 /fgui move more는 나머지를 옮깁니다."
+    ns.locales.koKR["Boss and arena frames of its own, tooltips in the design, and it runs on retail World of Warcraft too."] = "전용 우두머리·투기장 프레임, 디자인을 입은 툴팁, 그리고 이제 정식 World of Warcraft(리테일)에서도 작동합니다."
 end
 if type(ns.locales.zhCN) == "table" then
     ns.locales.zhCN["17.0's Remastered frames take over: your frame and target, party, raid, casts, auras and class resources, with health that shows even where the game hides the numbers."] = "17.0 的重制框体全面接管：你的框体和目标、小队、团队、施法、光环和职业资源，即使游戏隐藏数值，生命值也能显示。"
     ns.locales.zhCN["/fgui opens the 17.0 studio: nine designs, placements, portraits and a review step before anything is kept. /fgui move places your frames."] = "/fgui 打开 17.0 工作室：九种设计、布局、头像，以及保存前的审核步骤。/fgui move 放置你的框体。"
     ns.locales.zhCN["Chat, bags, the minimap, the quest list and bars wear the design you pick in the studio."] = "聊天框、背包、小地图、任务列表和动作条都穿上你在工作室中选择的设计。"
     ns.locales.zhCN["Nothing is lost: /fgui classic opens the classic settings and /fgui move more moves the rest."] = "什么都没丢：/fgui classic 打开经典设置，/fgui move more 移动其余部分。"
+    ns.locales.zhCN["Boss and arena frames of its own, tooltips in the design, and it runs on retail World of Warcraft too."] = "自带首领与竞技场框体，鼠标提示也换上所选设计，并且现在也能在正式服 World of Warcraft 上运行。"
 end
 
 -- (17.0) Retail World of Warcraft: the words for a part made for WoW: Forever alone (FantasyGlassUI/Folders.lua),

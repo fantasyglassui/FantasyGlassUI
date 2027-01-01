@@ -2,9 +2,14 @@
 
 [![Tests](https://github.com/fantasyglassui/FantasyGlassUI/actions/workflows/Testing.yml/badge.svg)](https://github.com/fantasyglassui/FantasyGlassUI/actions/workflows/Testing.yml)
 
-A complete interface in one add-on for **WoW Forever** (interface 16001): unit frames, action bars,
-raid frames, nameplates, bags, quests, minimap, chat and every one of the game's own windows, in one
-look you choose from **186 glass, fantasy and celestial themes**.
+A complete interface in one add-on for **WoW Forever** (interface 16001) and **retail World of Warcraft**
+(interface 120107): unit frames, action bars, raid frames, nameplates, bags, quests, minimap, chat and
+every one of the game's own windows, in one look you choose from **186 glass, fantasy and celestial themes**.
+
+From 17.0 the Remastered build is the heart of the add-on: its own player, target, party, raid, boss and
+arena frames, cast bars and HUD, and a studio (`/fgui`) where every part is placed, styled and saved.
+Chat, bags, the minimap, the quest list, bars and tooltips wear the same design. The 16.x options window
+stays available with `/fgui classic`.
 
 **[Website](https://fantasyglassui.com)** · **[Discord](https://discord.gg/qeSMwQWyPR)** · **[Download on CurseForge](https://www.curseforge.com/wow/addons/fantasy-glass-ui)** ·
 **[Wiki](../../wiki)** ([also here](wiki/README.md)) · **[Report a bug or suggest an idea](../../issues/new/choose)** ·
@@ -12,10 +17,14 @@ look you choose from **186 glass, fantasy and celestial themes**.
 
 ## Install
 
-Use the CurseForge app, or download the zip and put its **three folders** (`FantasyGlassUI`,
-`FantasyGlassUI_Options`, `FantasyGlassUI_Locales`) side by side in `World of Warcraft/_forever_/Interface/AddOns/`.
+Use the CurseForge app, or download the zip and put its **six folders** (`FantasyGlassUI`,
+`FantasyGlassUI_Options`, `FantasyGlassUI_Locales`, `FantasyGlassUI_Remastered`,
+`FantasyGlassUI_Remastered_Options`, `FantasyGlassUI_Remastered_Locales`) side by side in
+`World of Warcraft/_forever_/Interface/AddOns/` (on retail: `World of Warcraft/_retail_/Interface/AddOns/`).
 The optional packs are separate downloads, each one more folder: Planner (`FantasyGlassUI_Planner`),
-Gold (`FantasyGlassUI_Gold`), Analytics (`FantasyGlassUI_Analytics`) and Workbench (`FantasyGlassUI_Workbench`). A guided setup opens the first time you log in.
+Gold (`FantasyGlassUI_Gold`), Analytics (`FantasyGlassUI_Analytics`) and Workbench (`FantasyGlassUI_Workbench`). A guided setup opens the first time you log in,
+and offers to bring your 16.2 settings over for review. On retail the Planner and the swing timer stay off:
+the quest guides are built from WoW: Forever's quests and maps, and retail has no swing event.
 More on the wiki's [Installation](../../wiki/Installation) and
 [Getting Started](../../wiki/Getting-Started) pages.
 
@@ -26,16 +35,21 @@ More on the wiki's [Installation](../../wiki/Installation) and
 | `FantasyGlassUI/` | The add-on itself: every feature, the themes, the art in `Media/` |
 | `FantasyGlassUI_Options/` | The options window, the setup and the self-check, loaded only when opened |
 | `FantasyGlassUI_Locales/` | The translations, loaded only for languages other than English |
+| `FantasyGlassUI_Remastered/` | The 17.0 build: its frames, HUD, placement, profiles and saved data |
+| `FantasyGlassUI_Remastered_Options/` | The 17.0 studio and guided setup |
+| `FantasyGlassUI_Remastered_Locales/` | The 17.0 build's translations |
 | `FantasyGlassUI_Planner/` | The route planner for the quest guides, loaded the first time it is used |
 | `FantasyGlassUI_Gold/` | Ways to make gold, loaded the first time it is opened or the auction house is visited |
+| `FantasyGlassUI_Analytics/` | Fight and gold history, reports and CSV export |
+| `FantasyGlassUI_Workbench/` | Planning, marketplace codes and combat review |
 | `CHANGELOG.md` | Every release and what it changed |
 
 Release zips are on CurseForge; this repository holds the same files as the latest release.
 
 ## Releasing
 
-A release: raise the version in all five TOCs and `ns.version` in `FantasyGlassUI/Core.lua`
-(for example `13.5.0`), then commit to `main` with `[release]` in the message. The workflow tags
+A release: run `python3 tools/set_version.py 13.5.0`, which raises the version in every TOC,
+`ns.version` in `FantasyGlassUI/Core.lua` and the 17.0 build's `Bootstrap/Start.lua`, then commit to `main` with `[release]` in the message. The workflow tags
 the version and the packager uploads it to CurseForge and GitHub.
 
 A beta: set every TOC and `Core.lua` to `13.5.0-beta.1` (the next beta is `-beta.2`), then commit

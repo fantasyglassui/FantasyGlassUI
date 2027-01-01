@@ -6,7 +6,7 @@
 
 **Your whole interface, cut like a gem.**
 
-One add-on restyles everything you look at in WoW Forever: unit frames, action bars, raid frames, nameplates, bags, quests, the minimap, chat, chat bubbles, tooltips and every one of the game's own windows. Pick one of the 15 Signature designs or any earlier theme ({{themes}} in all), answer a two-minute setup, and play. Every part has its own switch, so you keep only what you want.
+One add-on restyles everything you look at in WoW Forever and retail World of Warcraft: unit frames, action bars, raid frames, nameplates, bags, quests, the minimap, chat, chat bubbles, tooltips and every one of the game's own windows. Pick one of the 15 Signature designs or any earlier theme ({{themes}} in all), answer a two-minute setup, and play. Every part has its own switch, so you keep only what you want.
 
 **[Website](https://fantasyglassui.com)**: try every theme, make your own, and search every switch and command · **[Discord](https://discord.gg/qeSMwQWyPR)**: help, screenshots and theme codes · **[Wiki](https://github.com/fantasyglassui/FantasyGlassUI/wiki)**: the full guide · **[Roadmap](https://fantasyglassui.com/roadmap/)**: what's coming next
 
@@ -15,6 +15,8 @@ One add-on restyles everything you look at in WoW Forever: unit frames, action b
 - **The Remastered build takes over:** 17.0's frames replace the old ones, with health and power that show even where the game hides the numbers.
 - **The 17.0 studio** (`/fgui`): nine designs, placements, portraits, casts, auras, cooldowns, class resources, comfort and profiles, with a review step before anything is kept.
 - **Its look everywhere:** chat, bags, minimap, quest list, bars and tooltips follow the design you pick.
+- **Boss and arena frames** of its own, and the setup offers to bring your 16.2 settings across for review.
+- **Runs on retail too** (interface 120107); the Planner and swing timer stay WoW: Forever only.
 - **Nothing lost:** every other feature and the packs stay; `/fgui classic` opens their settings.
 
 ## New in 16.2.1
@@ -70,7 +72,7 @@ One add-on restyles everything you look at in WoW Forever: unit frames, action b
 - **Starcut frames.** Portraits are diamonds with a star on each point, and every bar is cut to glowing points: health, power, cast bars, nameplates, raid frames, even totems. Prefer squares? One switch puts the classic box back.
 - **A sky that moves.** The Celestial themes are a living night sky: twinkling stars, a real constellation on big windows, the odd shooting star, and a minimap drawn as a star chart with the sun or moon riding its ring.
 - **Make your own theme.** Pick three colours on [the website](https://fantasyglassui.com), see it on a full screen, and paste the code into the game. The theme maker warns you when a theme is hard to read and fixes it.
-- **Built for WoW Forever, and only for it.** Every function, event and frame it uses is checked against the Forever client itself, on every update. Where the game hides information in combat, it works around it instead of breaking.
+- **Built for WoW Forever, and checked for retail.** Every function, event and frame it uses is checked against the Forever client and against retail's interface code, on every update. Where the game hides information in combat, it works around it instead of breaking.
 - **Made for everyone.** Colours for each kind of colour vision, high contrast, lettering for low vision and dyslexia, larger text, captions for sounds, talk and quests read aloud, the game's windows by keyboard, and keys for one hand. See "Accessibility" below.
 - **A settings window that finds any setting**, tells you where it lives, and has an undo for every change.
 
