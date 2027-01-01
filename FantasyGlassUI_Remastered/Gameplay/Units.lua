@@ -1,0 +1,444 @@
+local _,F=...
+if F~=_G.FantasyGlassUI17 then return end
+local U,C,R,L=F.ui,F.client,F.runtime,F.layout
+local art=F.style.root
+local Units={cards={},party={},partyOrder={}}
+F.units=Units
+
+local function ratio(fn,cap,unit)
+    local val,max=C.number(fn,unit),C.number(cap,unit)
+    if val and max and max>0 and val>=0 then return math.min(1,val/max) end
+end
+local function read(unit,values,reuse)
+    local name=C.get(UnitName,unit)
+    if not F.clean(name,128) then name=F.T("Unknown") end
+    local state
+    if C.get(UnitIsConnected,unit)==false then state="Offline"
+    elseif C.get(UnitIsDeadOrGhost,unit)==true then state="Dead" end
+    local model=reuse or {}
+    model.name,model.state,model.power=name,state,not state and ratio(UnitPower,UnitPowerMax,unit) or nil
+    if reuse then
+        model.role,model.hp,model.value,model.maximum=nil,nil,nil,nil
+        model.incoming,model.excess,model.shield=nil,nil,nil
+    end
+    if F.current.roles then model.role=C.get(UnitGroupRolesAssigned,unit) end
+    F.vitality.health(unit,model,values)
+    return model
+end
+Units.read=read
+local function picture(parent,layer,file)
+    local t=parent:CreateTexture(nil,layer)
+    t:SetAllPoints(parent)
+    t:SetTexture(art..file)
+    return t
+end
+-- A positive type match only. Absence, restriction and unscanned effects grant no action.
+local function dispel(aura) return aura.dispelName end
+local function effect(unit)
+    local wanted=F.current.debuff
+    if wanted=="Off" then return end
+    local query=C.method(C_UnitAuras,"GetAuraDataByIndex")
+    if not query then return end
+    for i=1,12 do
+        local aura=C.get(query,unit,i,"HARMFUL")
+        if type(aura)~="table" then break end
+        local ok,kind=pcall(dispel,aura)
+        if ok and not C.hidden(kind) and kind==wanted then return wanted end
+    end
+end
+Units.effect=effect
+function Units.card(parent)
+    local f=U.box(parent,nil,nil,320,80)
+    f:EnableMouse(false)
+    f.base=U.rect(f,0,0,320,80,{0,0,0})
+    f.top=U.rect(f,0,0,320,2,{1,1,1},"BORDER")
+    f.baseEdge=U.rect(f,0,0,320,1,{1,1,1},"BORDER")
+    f.inlay=U.rect(f,0,0,3,1,{1,1,1},"BORDER")
+    f.lip=f.inlay
+    f.name=U.label(f,0,0,190,28,"",15)
+    f.amount=U.label(f,0,0,72,28,"",15,nil,"RIGHT")
+    if f.amount.SetDrawLayer then f.amount:SetDrawLayer("OVERLAY",5) end
+    f.track=U.rect(f,0,0,180,12,{.12,.18,.24},"BORDER")
+    f.hp=U.rect(f,0,0,180,12,{.32,.84,.92},"ARTWORK")
+    f.estimate=U.rect(f,0,0,1,12,{.46,.98,.64},"ARTWORK")
+    f.estimate:Hide()
+    f.absorb=U.rect(f,0,0,1,3,{.95,.96,1},"OVERLAY")
+    f.absorb:Hide()
+    f.power=U.rect(f,0,0,180,4,{.4,.49,.95},"ARTWORK")
+    local p=U.box(f,nil,nil,72,72)
+    f.portrait=p
+    p.fill=picture(p,"BACKGROUND","diamond")
+    p.image=picture(p,"ARTWORK","gem_star")
+    p.masked=p.image
+    p.rim=picture(p,"OVERLAY","ring")
+    if p.CreateMaskTexture and p.image.AddMaskTexture then
+        local ok=pcall(function()
+            local mask=p:CreateMaskTexture()
+            mask:SetAllPoints(p)
+            local loaded=mask:SetTexture(art.."diamond","CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
+            assert(not C.hidden(loaded) and loaded~=false)
+            local attached=p.image:AddMaskTexture(mask)
+            assert(not C.hidden(attached) and attached~=false)
+            p.mask=mask
+        end)
+        if not ok then F.health.missing.portraitMask=true end
+    end
+    return f
+end
+local function place(t,parent,x,y,w,h)
+    L.place(t,parent,x,y)
+    t:SetSize(w,h)
+end
+local function opening(p,shape,s)
+    if p.square then p.square:Hide() end
+    p.masked:Hide()
+    p.image=p.masked
+    p.rim:Show()
+    local inside,edge=art.."diamond",art..s.ring
+    if shape=="Clipped" then
+        inside,edge=art.."cut\\chamfer12_mask",art.."cut\\chamfer12_edge"
+    elseif shape=="Rounded" then
+        inside,edge=F.art.media.."round",F.art.media.."round_edge"
+    elseif shape=="Square" then
+        p.square=p.square or picture(p,"ARTWORK","gem_star")
+        p.image=p.square
+        p.rim:Hide()
+    end
+    if shape=="Square" then U.paint(p.fill,s.secondary)
+    else
+        p.fill:SetTexture(inside)
+        p.fill:SetVertexColor(unpack(s.secondary))
+        p.rim:SetTexture(edge)
+    end
+    p.canPicture=shape=="Square"
+    if not p.canPicture and p.mask then
+        local ok,loaded=pcall(p.mask.SetTexture,p.mask,inside,"CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
+        p.canPicture=ok and not C.hidden(loaded) and loaded~=false
+    end
+    p.image:Show()
+end
+function Units.format(f,v,w,h,reverse,small,party,kind,style)
+    local s=style or F.style.forView(v)
+    local diameter=small and math.min(50,h-6) or math.min(v.portraitSize,h-8)
+    f.diameter,f.opening=diameter,v.portraitShape
+    f.crop=reverse and v.targetCrop~="Linked" and v.targetCrop or v.portraitCrop
+    local allowance=math.ceil(s.size*((v.displayHP=="Percent" and not (v.forecast and v.forecastText~="Off") and 3.8 or 4.7)+4.4+4))+32
+    local show=v.portraits and (not small or kind=="Party" and v.partyFaces and w>=allowance+diameter+8)
+    local pad=(show or not small and v.portraitSpace=="Reserve") and diameter+8 or 0
+    f.tail=(not small and s.starcut and not s.solid and w-pad>=205) and 20 or 0
+    local left=reverse and 12+f.tail or 12+pad
+    local band=w-pad-24-f.tail
+    local size=s.size
+    local valueWidth=math.ceil(size*(v.displayHP=="Percent" and not (v.forecast and v.forecastText~="Off") and 3.8 or 4.7))
+    local cueWidth=party and math.ceil(size*4.4) or 0
+    -- Reserve a name even on narrow group cards at large text scales.
+    if band-valueWidth-cueWidth-4<math.min(size*3,band*.32) then
+        valueWidth=math.min(valueWidth,math.floor(band*(party and .38 or .55)))
+        cueWidth=math.min(cueWidth,math.floor(band*.29))
+    end
+    local y,bh=F.starcut.geometry(f,s,v,h,small,band,left)
+    f.party=party
+    f.small,f.reverse=small,reverse
+    f.source,f.family,f.roles=v.portraitStyle,s.family,v.roles
+    f.hpMode,f.prediction=v.displayHP,v.forecast
+    f.forecastText=v.forecast and v.forecastText or nil
+    f.growLeft=v.growth=="Right" or (v.growth=="Mirrored" and reverse)
+    if f.low then
+        if party then f.low:Show() f.effect:Show() else f.low:Hide() f.effect:Hide() end
+    end
+    if party then
+        local cy=math.max(1,math.floor((y-2)/2))
+        local cueSize=math.min(cy,math.max(11,math.floor(size*.8)))
+        if not f.low then
+            f.low=U.label(f,0,0,70,18,"",12,{1,.76,.36},"RIGHT")
+            f.effect=U.label(f,0,0,70,18,"",12,{.59,.94,1},"RIGHT")
+        end
+        place(f.low,f,left+band-cueWidth,0,cueWidth,cy)
+        place(f.effect,f,left+band-cueWidth,cy,cueWidth,cy)
+        U.font(f.low,cueSize)
+        U.font(f.effect,cueSize)
+    end
+    f:SetSize(w,h)
+    f.base:SetSize(w,h)
+    U.paint(f.base,s.bg)
+    f.top:SetSize(w,s.family=="Fantasy" and 3 or 1)
+    U.paint(f.top,s.accent)
+    f.baseEdge:Hide()
+    f.inlay:Hide()
+    if not small and s.rims and (v.quality=="High" or v.quality=="Ultra" or v.finish=="Ornate" and v.quality=="Balanced") then
+        place(f.baseEdge,f,0,h-1,w,1)
+        U.paint(f.baseEdge,s.secondary)
+        f.baseEdge:Show()
+    end
+    if show then
+        place(f.portrait,f,reverse and w-diameter-4 or 4,math.floor((h-diameter)/2+.5),diameter,diameter)
+        opening(f.portrait,v.portraitShape,s)
+        f.portrait.rim:SetVertexColor(unpack(s.accent))
+        if v.portraitShape=="Square" then f.portrait.fill:SetVertexColor(1,1,1) end
+        local p=f.portrait
+        F.starcut.mount(p,v,s,diameter)
+        p:Show()
+    else f.portrait:Hide() end
+    f.estimate:SetHeight(bh)
+    U.paint(f.estimate,v.contrast and {.35,.8,1} or {.41,.97,.62})
+    place(f.track,f,left,y,band,bh)
+    place(f.hp,f,left,y,band,bh)
+    place(f.absorb,f,left,y,band,small and 2 or 4)
+    place(f.power,f,f.powerOrigin,f.powerY,f.powerBand,f.powerHeight)
+    F.vitality.surface(f,v,s,band,left,y,bh)
+    U.paint(f.power,s.secondary)
+    f.band,f.showPortrait,f.sampleArt=band,show,s.mark
+    F.art.card(f,s,w,h,small)
+    local labelTop=small and 1 or math.max(0,y-size-9)
+    f.labelTop=labelTop
+    local labelHeight=y-labelTop-(small and 1 or 3)
+    local labelWidth=band-(f.insetAmount and 0 or valueWidth+4)-cueWidth
+    -- Text follows the portrait side. Resource fill direction is independent.
+    f.mirrorText=reverse and not small and not party
+    f.nameX=left+(f.mirrorText and not f.insetAmount and valueWidth+4 or 0)
+    f.name:SetJustifyH(f.mirrorText and "RIGHT" or "LEFT")
+    f.amount:SetJustifyH(f.mirrorText and "LEFT" or "RIGHT")
+    place(f.name,f,f.nameX,labelTop,labelWidth,labelHeight)
+    f.roleMode,f.roleShown=v.roleArt,nil
+    f.roleFile=nil
+    if f.roleIcon then f.roleIcon:Hide() end
+    if v.roles and v.roleArt and v.roleArt~="Text" and s.rims and labelWidth>=84 then
+        local n=math.min(labelHeight-2,small and 20 or 28)
+        if n>=14 then
+            f.roleIcon=f.roleIcon or f:CreateTexture(nil,"ARTWORK")
+            place(f.roleIcon,f,f.mirrorText and left+band-n or left,labelTop+math.floor((labelHeight-n)/2),n,n)
+            f.roleIcon:Hide()
+            f.roleFile="Interface\\AddOns\\FantasyGlassUI\\Roles\\"..v.design:lower():gsub(" ","_").."_"
+            f.roleSize,f.labelWidth=n+4,labelWidth
+        end
+    end
+    if f.insetAmount then
+        place(f.amount,f,f.mirrorText and left+6 or left+band-valueWidth-6,y,valueWidth,bh)
+    else
+        place(f.amount,f,f.mirrorText and left or left+band-valueWidth-cueWidth,labelTop,valueWidth,labelHeight)
+    end
+    F.vitality.ticks(f,v,band,left,y,bh)
+    F.group.format(f,v,w,h,kind,s)
+    f.portraitDirty=true
+end
+function Units.draw(f,model,unit)
+    F.vitality.draw(f,model)
+    if f.groupKind and unit then
+        local previous=f.groupState
+        f.groupState=model.state
+        if f.alertData then F.group.updateAlert(f,unit,model)
+        elseif f.detail and f.detail:IsShown() then
+            if model.state or F.current.groupSignal=="Health" then
+                f.detail:SetText(F.vitality.healthText(model,F.current.low))
+            elseif previous or F.current.groupSignal=="Healers" then
+                f.detail:SetText(F.group.status(unit))
+            end
+        end
+    elseif f.groupKind and f.detail and f.detail:IsShown() and F.current.groupSignal=="Health" then
+        f.detail:SetText(F.vitality.healthText(model,F.current.low))
+    end
+    if f.party then
+        local threshold=model.threshold or F.current.low
+        local low=not model.state and model.hp and threshold>0 and model.hp<=threshold/100
+        f.low:SetText(low and F.T("Low") or "")
+        f.effect:SetText(not model.state and F.T(model.effect or f.matched or "") or "")
+    end
+    F.vitality.picture(f,model,unit)
+    f:Show()
+end
+
+local E=F.encounter
+local tokens={"player","target","party1","party2","party3","party4"}
+local function update(unit,identity,override)
+    local f=override or Units.cards[unit]
+    if not f then return end
+    if unit=="player" and not override and Units.party.player and Units.party.player.eligible then
+        update("player",identity,Units.party.player)
+    end
+    if identity then f:Hide() f.portraitDirty=true f.matched=nil end
+    if not f.eligible or C.get(UnitExists,unit)~=true then
+        f:Hide()
+        f.portraitDirty=true
+        f.matched=nil
+        f.wasMissing=true
+        return
+    end
+    local model=read(unit)
+    local newIdentity=identity or f.wasMissing or f.groupState~=model.state
+    if newIdentity and f.alertData then f.alertData.observed=nil end
+    if f.party and newIdentity then
+        f.matched=not model.state and effect(unit) or nil
+    end
+    f.wasMissing=nil
+    Units.draw(f,model,unit)
+    if f.groupKind and newIdentity and (not f.alertData or f.petRow) then F.group.refresh(f,unit,true) end
+end
+local function arrange()
+    Units.switching=nil
+    R.cancel(R.owners.Units)
+    Units.partyOrder={}
+    for _,card in pairs(Units.party) do card.eligible=false card:Hide() end
+    local v=F.current
+    local n=v.party and C.get(IsInRaid)~=true and C.get(IsInGroup)~=false and 4 or 0
+    local opponents=v.links=="Opponents" and E.opponents() or nil
+    local plan,reason=L.plan(v,UIParent:GetWidth(),UIParent:GetHeight(),n,opponents)
+    if not plan and opponents then
+        plan=L.plan(v,UIParent:GetWidth(),UIParent:GetHeight(),n,{})
+        if plan then reason=F.T("Opponent rows do not fit. Native encounter frames retained.") end
+    end
+    Units.warning=reason or plan and (plan.adjustment or plan.reflow and F.T("Monitor reflowed to fit the available height."))
+    Units.root:Hide()
+    E.stop()
+    if not plan then return end
+    L.place(Units.root,UIParent,plan.x,plan.y)
+    Units.root:SetSize(plan.w,plan.h)
+    local order={}
+    if n>0 then
+        if v.partySelf then order[#order+1]="player" end
+        for i=1,4 do order[#order+1]="party"..i end
+    end
+    Units.partyOrder=F.group.order(order,v.partyOrder)
+    local positions={}
+    local style=F.style.forView(v)
+    for i,u in ipairs(order) do positions[u]=i end
+    for i,u in ipairs(tokens) do
+        local f=Units.cards[u]
+        f.eligible=i<=2 or n>0
+        if i<=2 then
+            L.place(f,Units.root,i==1 and plan.px or plan.tx,i==1 and plan.py or plan.ty)
+            Units.format(f,v,plan.span,plan.height,i==2,nil,nil,nil,style)
+        elseif f.eligible then
+            L.place(f,Units.root,plan.partyX,plan.partyY+(positions[u]-1)*(plan.row+8))
+            Units.format(f,v,plan.span,plan.baseRow,false,true,true,"Party",style)
+        end
+        update(u,true)
+    end
+    if positions.player then
+        local self=Units.party.player or Units.card(Units.root)
+        Units.party.player=self
+        self.eligible=true
+        L.place(self,Units.root,plan.partyX,plan.partyY+(positions.player-1)*(plan.row+8))
+        Units.format(self,v,plan.span,plan.baseRow,false,true,true,"Party",style)
+        update("player",true,self)
+    end
+    Units.root:Show()
+    E.arrange(plan)
+    if n>0 and (v.groupDetail or v.partyPets or v.alertMode~="Off") then
+        for _,u in ipairs(order) do F.group.refresh(Units.party[u],u) end
+    end
+end
+-- Only the six known card tokens get a reusable deferred reader.
+local readers={}
+for _,key in ipairs(tokens) do
+    local unit=key
+    readers[unit]=function() update(unit) end
+end
+local function rosterChanged()
+    -- A raid member shuffle cannot move the solo pair. Still rebuild on
+    -- departure, party transitions and changes to linked opponents.
+    if not Units.switching and F.current.links=="Off" and #Units.partyOrder==0
+        and C.get(IsInRaid)==true and Units.root:IsShown() then return end
+    arrange()
+end
+local function start(o)
+    if not Units.root then
+        Units.root=U.box(UIParent,nil,nil,1,1)
+        Units.root:EnableMouse(false)
+        for i,unit in ipairs(tokens) do
+            Units.cards[unit]=Units.card(Units.root)
+            if i>2 then Units.party[unit]=Units.cards[unit] end
+        end
+    end
+    for _,ev in ipairs({"@settings","PLAYER_ENTERING_WORLD","UI_SCALE_CHANGED","DISPLAY_SIZE_CHANGED","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED"}) do
+        R.on(o,ev,arrange)
+    end
+    R.on(o,"GROUP_ROSTER_UPDATE",rosterChanged)
+    R.on(o,"PLAYER_ROLES_ASSIGNED",arrange)
+    for _,ev in ipairs({"ARENA_OPPONENT_UPDATE","INSTANCE_ENCOUNTER_ENGAGE_UNIT"}) do
+        R.on(o,ev,function()
+            if F.current.links=="Opponents" then
+                arrange()
+                R.emit("@encounterBounds")
+            end
+        end)
+    end
+    E.listen(o)
+    -- The vehicle and form notifications can precede the replacement unit
+    -- and action page. Retire the old evidence synchronously, then sample once.
+    for _,event in ipairs({"UNIT_ENTERED_VEHICLE","UNIT_EXITED_VEHICLE"}) do
+        R.on(o,event,function(_,u)
+            if C.hidden(u) or Units.switching then return end
+            local card=Units.party[u]
+            if u~="player" and card and card.eligible then
+                card:Hide()
+                local function readVehicle()
+                    if card.eligible then update(u,true) end
+                end
+                if not R.schedule(o,"partyVehicle/"..u,1,readVehicle) then readVehicle() end
+            end
+        end)
+    end
+    R.on(o,"@control",function()
+        if Units.switching then return end
+        Units.switching=true
+        R.cancel(o)
+        Units.root:Hide()
+        E.stop()
+        if not R.schedule(o,"control",1,arrange) then arrange() end
+    end)
+    assert(R.on(o,"PLAYER_TARGET_CHANGED",function()
+        update("target",true)
+        E.link("targettarget")
+        E.refreshCast("target")
+        F.readouts.auras("target")
+        if F.current.buttons and F.current.actionDetails then E.actions() end
+    end))
+    R.on(o,"UNIT_AURA",function(_,u)
+        if C.hidden(u) then return end
+        F.readouts.invalidate(o,u)
+        if F.current.debuff=="Off" then return end
+        local card=Units.party[u]
+        if card and card.eligible and card.party and not card.groupState then
+            card.matched=nil
+            card.effect:SetText("")
+            R.schedule(o,"effect/"..u,1,function()
+                if card.eligible then card.matched=effect(u) update(u) end
+            end)
+        end
+    end)
+    for _,event in ipairs({"UNIT_HEALTH","UNIT_MAXHEALTH","UNIT_POWER_UPDATE","UNIT_MAXPOWER","UNIT_CONNECTION",
+        "UNIT_NAME_UPDATE","UNIT_PORTRAIT_UPDATE","UNIT_MODEL_CHANGED","UNIT_DISPLAYPOWER","UNIT_FLAGS","UNIT_ABSORB_AMOUNT_CHANGED","UNIT_HEAL_PREDICTION"}) do
+        R.on(o,event,function(ev,u)
+            if E.tokens and E.tokens[u] then
+                if ev=="UNIT_NAME_UPDATE" or ev=="UNIT_CONNECTION" then E.link(u)
+                else R.schedule(o,"linked/"..u,1,function() E.link(u) end) end
+                return
+            end
+            if not Units.cards[u] then return end
+            if u=="player" and F.current.resources and (ev=="UNIT_DISPLAYPOWER" or ev=="UNIT_POWER_UPDATE" or ev=="UNIT_MAXPOWER") then
+                if F.readouts.strip then F.readouts.strip:Hide() end
+                R.schedule(o,"classPoints",1,F.readouts.power)
+            end
+            if ev=="UNIT_NAME_UPDATE" or ev=="UNIT_PORTRAIT_UPDATE" or ev=="UNIT_MODEL_CHANGED" or ev=="UNIT_CONNECTION" then
+                update(u,true)
+            elseif not R.schedule(o,u,1,readers[u]) then update(u) end
+        end,(event=="UNIT_HEALTH" or event=="UNIT_MAXHEALTH" or event=="UNIT_ABSORB_AMOUNT_CHANGED" or event=="UNIT_HEAL_PREDICTION") and readers or nil,Units.cards,E)
+    end
+    R.on(o,"PLAYER_SPECIALIZATION_CHANGED",function(_,unit)
+        if C.hidden(unit) or unit and unit~="player" or not F.current.resources then return end
+        if F.readouts.strip then F.readouts.strip:Hide() end
+        R.schedule(o,"classPoints",1,F.readouts.power)
+    end)
+    for _,suffix in ipairs({"START","STOP","FAILED","INTERRUPTED","DELAYED","CHANNEL_START","CHANNEL_STOP","CHANNEL_UPDATE","INTERRUPTIBLE","NOT_INTERRUPTIBLE"}) do
+        R.on(o,"UNIT_SPELLCAST_"..suffix,function(_,u)
+            if not C.hidden(u) and (u=="target" or u=="player" or E.tokens and E.tokens[u] and F.current.linkedCasts) then E.refreshCast(u) end
+        end)
+    end
+    arrange()
+end
+R.register("Units",{world=true,wanted=function() return F.current.hud end,start=start,stop=function()
+    E.stop()
+    Units.switching=nil
+    Units.partyOrder={}
+    if Units.root then Units.root:Hide() end
+end})

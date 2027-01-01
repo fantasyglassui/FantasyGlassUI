@@ -1,0 +1,253 @@
+local F=_G.FantasyGlassUI17
+if not F then return end
+local W,U,T,S,R,C,P=F.workspace,F.ui,F.T,F.settings,F.runtime,F.client,F.providers
+local muted={.72,.84,.94}
+local amber={1,.82,.5}
+local B={}
+F.profileDesk=B
+local A,D=F.profiles,F.store
+local modes={"Overview","Characters","History","Legacy"}
+local tabs={"Overview","Copy settings","History","16.2.1"}
+local filters={"All","Appearance","Placement","Comfort","Readouts"}
+local p,draw,refresh,choose
+local function visible(t,v) if v then t:Show() else t:Hide() end end
+local function count(t)
+    local n=0
+    for _ in pairs(t or {}) do n=n+1 end
+    return n
+end
+local function summary()
+    local list,on=A.history()
+    local source=D.inherited and "Alpha "..D.inherited.schema or D.row and "Alpha "..D.schema or T("Defaults")
+    local snap=F.collections.snapshot()
+    local pt=D.points()
+    local names=A.characters()
+    local old=F.legacy.profiles()
+    local function readable(t) return t and T("Ready") or T("Unavailable") end
+    local data={
+        {T("Settings source"),source.."    /    r"..F.revision},
+        {T("Collection"),snap and (snap.linked or T("Personal")) or T("Unavailable")},
+        {T("Other characters"),names and #names or "—"},
+        {T("Legacy profiles"),old and #old or "—"},
+        {T("Pending"),#S.changed(W.hub.draft)},
+        {T("History"),list and T(on and "On" or "Off").."    /    "..#list.." of 5" or T("Unavailable")},
+        {T("Recovery points"),pt and count(pt).." / 3" or T("Unavailable")},
+        {T("Checkpoint"),T(D.row and D.row.point and "Ready" or "Empty")},
+        {T("Undo"),T(D.row and D.row.undo and "Ready" or "Empty")},
+        {T("Journal"),readable(F.journal.get())}
+    }
+    for i,key in ipairs(P.names) do
+        local version,status=P.origin(key)
+        data[10+i]={key,version and ("Alpha "..version.."   /   "..T(status)) or T(status=="Not loaded" and P.status(key) or status)}
+    end
+    for i,v in ipairs(data) do
+        local b=p.info[i]
+        b.name:SetText(v[1]) b.value:SetText(tostring(v[2]))
+    end
+    p.note:SetText("Check the source before copying settings. Pack status uses loaded data only. Back up the matching SavedVariables files with the game closed.")
+end
+local function manage(op)
+    if op=="clear" and not B.confirm then
+        B.confirm=true
+        p.clear.caption:SetText(T("Confirm clear"))
+        p.note:SetText("Clear all five history slots for this character? Manual recovery points and Undo will stay available.")
+        return
+    end
+    local ok,msg=A.manage(B.control,op)
+    refresh()
+    if not ok then p.note:SetText(msg) end
+end
+local function setGroup()
+    local v=B.view
+    if not v then return end
+    for _,r in ipairs(B.filtered) do A.select(v,r.key,not B.all) end
+    draw()
+end
+local function stage()
+    local d,why=A.stage(B.view,W.hub.draft)
+    if not d then p.note:SetText(why) return end
+    W.hub.draft=d W.back("Review")
+end
+local function selectRow(self)
+    local v=B.view
+    if v and self.key then A.select(v,self.key,not v.picks[self.key]) draw() end
+end
+local function clearRows()
+    for _,r in ipairs(p.rows) do
+        r.key=nil r:Hide()
+        for _,node in ipairs({r.name,r.before,r.after,r.sign}) do node:SetText("") end
+    end
+    for _,r in ipairs(p.sources) do r.index=nil r.name:SetText("") r.info:SetText("") r:Hide() end
+    p.selected:SetText("") p.message:SetText("") p.sourceTitle:SetText("")
+end
+draw=function()
+    B.confirm=nil
+    clearRows()
+    local mode,entries,view=B.mode,B.entries,B.view
+    local hist=mode=="History"
+    local control=B.control
+    local enabled=control and control.on
+    p.clear.caption:SetText(T("Clear history"))
+    p.toggle.caption:SetText(T(enabled and "Pause history" or "Enable history"))
+    visible(p.clear,hist and control and #entries>0)
+    visible(p.toggle,hist and control)
+    local size=hist and 5 or 6
+    local pages=math.ceil(#entries/size)
+    p.sourceTitle:SetText(T(mode=="Legacy" and "Legacy profiles" or hist and "Earlier settings" or "Other characters").."    /    "..#entries)
+    for i,b in ipairs(p.sources) do
+        local index=(B.sourcePage-1)*size+i
+        local r=entries[index]
+        if r and i<=size then
+            b.index=index b:highlight(index==B.index) b:Show()
+            local line=hist and T("Revision").." "..r.rev or r.name
+            local sub
+            if hist then
+                sub=(i==1 and T("Most recent") or T("Saved settings"))
+                if r.at and type(date)=="function" then
+                    local when=C.get(date,"%Y-%m-%d    %H:%M",r.at)
+                    if F.clean(when,40) then sub=when end
+                end
+            elseif mode=="Legacy" then sub=r.linked and T("Linked") or T("Named profile")
+            else sub="Alpha "..r.version.."     /     r"..r.rev end
+            b.name:SetText(line) b.info:SetText(sub)
+        end
+    end
+    visible(p.nextSource,pages>1)
+    if pages>1 then p.nextSource.caption:SetText(T("Next").."    "..B.sourcePage.." / "..pages) end
+    B.filtered={}
+    local selected=0
+    if view then
+        for _,r in ipairs(view.rows) do
+            if B.group==1 or r.group==B.group-1 then B.filtered[#B.filtered+1]=r end
+            if view.picks[r.key] then selected=selected+1 end
+        end
+    end
+    local n=#B.filtered
+    B.all=n>0
+    for _,r in ipairs(B.filtered) do if not view.picks[r.key] then B.all=false break end end
+    local last=math.max(1,math.ceil(n/6))
+    p.filter.caption:SetText(T(filters[B.group]).."    /    "..n)
+    p.all.caption:SetText(T(B.all and "Clear selection" or "Select group"))
+    p.next.caption:SetText(T("Next").."    "..B.page.." / "..last)
+    p.selected:SetText(T("Selected").."    "..selected.." / "..(view and #view.rows or 0))
+    visible(p.all,n>0) visible(p.next,last>1) visible(p.review,selected>0)
+    for i,b in ipairs(p.rows) do
+        local r=B.filtered[(B.page-1)*6+i]
+        if r then
+            local k=r.key
+            b.key=k b:Show() b:highlight(view.picks[k])
+            b.sign:SetText(view.picks[k] and "+" or "·")
+            b.name:SetText((r.approx and "~  " or "")..T(S.fields[k].label))
+            b.before:SetText(S.display(k,view.draft.values[k]))
+            b.after:SetText(S.display(k,view.values[k]))
+        end
+    end
+    if n==0 then
+        local empty=hist and (enabled and "The next eligible change will save your previous settings." or "Enable history to keep the last five changes for this character.")
+            or mode=="Legacy" and "No 16.2.1 profiles available." or "No other characters with readable settings."
+        p.message:SetText(B.error or (view and T("No differences") or empty))
+    end
+    local note=mode=="Legacy" and "A tilde marks an approximate conversion. Choose fields explicitly. Open Migration for exported layouts."
+        or hist and "History covers appearance, layout, comfort and readouts. Pausing keeps saved entries. Restoring stages a draft for review."
+        or "Copy values into this draft only. Frame positions move together. Changes to linked appearance can become personal overrides."
+    if B.skipped and B.skipped>0 then note=T("Skipped").."   "..B.skipped.."     /     "..note end
+    p.note:SetText(note)
+end
+choose=function(i)
+    B.index,B.page,B.group=i,1,1
+    B.view=nil
+    if B.entries[i] then B.view,B.error=A.preview(B.mode,B.entries[i],W.hub.draft) end
+    draw()
+end
+refresh=function()
+    local mode=B.mode
+    for i,b in ipairs(p.tabs) do b:highlight(mode==modes[i]) end
+    B.sourcePage,B.entries,B.view,B.error,B.skipped,B.control,B.confirm=1,{},nil,nil,nil,nil,nil
+    clearRows()
+    local overview=mode=="Overview"
+    visible(p.overview,overview) visible(p.editor,not overview)
+    if overview then summary() return end
+    if mode=="History" then
+        local rows=A.history()
+        B.control=A.historyReview()
+        if not rows then B.error="History unavailable. Existing data preserved." end
+        for i,r in ipairs(rows or {}) do B.entries[i]={index=i,rev=r.rev,at=r.at,ref=r} end
+    elseif mode=="Legacy" then B.entries,B.error,B.skipped=F.legacy.profiles()
+    else B.entries,B.error,B.skipped=A.characters() end
+    B.entries=B.entries or {}
+    choose(1)
+end
+local function build()
+    p=U.panel(1136,688) B.panel=p
+    F.art.heading(p,210,T("Profiles"),26)
+    p.tabs={}
+    for i,k in ipairs(tabs) do
+        local mode=modes[i]
+        p.tabs[i]=U.button(p,246+(i-1)*146,16,139,44,T(k),function() B.mode=mode refresh() end)
+    end
+    p.refresh=U.button(p,836,16,133,44,T("Refresh"),refresh)
+    p.back=U.button(p,978,16,134,44,T("Back"),function() W.back("Home") end)
+    p.overview=U.box(p,24,91,1088,490)
+    local o=p.overview o.panel=p
+    p.info={}
+    for i,title in ipairs({"Character","Recovery","Optional packs"}) do
+        local x=(i-1)*366
+        U.rect(o,x,0,356,416,{.014,.025,.05,.74})
+        U.label(o,x+18,4,322,57,T(title),21,amber)
+        U.rect(o,x+18,63,320,1,{.24,.37,.51})
+    end
+    for i=1,14 do
+        local x,y=math.floor((i-1)/5)*366+18,72+((i-1)%5)*67
+        p.info[i]={name=U.label(o,x,y,315,24,"",15,muted),value=U.label(o,x,y+23,315,33,"",18)}
+    end
+    for i,item in ipairs({{"Upgrade review",F.handoff},{"Recovery points",F.recoveryView},{"Session review",F.preflight}}) do
+        local view=item[2]
+        U.button(o,(i-1)*366,432,356,51,T(item[1]),function() W.open(W.hub,view) end)
+    end
+    p.editor=U.box(p,24,82,1088,510)
+    local e=p.editor e.panel=p
+    p.sourceTitle=U.label(e,0,0,320,46,"",18,amber)
+    p.sources={}
+    for i=1,6 do
+        local b=U.button(e,0,53+(i-1)*65,318,60,"",function(self) choose(self.index) end)
+        b.name=U.label(b,15,3,286,29,"",17)
+        b.info=U.label(b,15,30,286,25,"",14,muted)
+        p.sources[i]=b
+    end
+    p.nextSource=U.button(e,0,453,318,47,"",function()
+        B.sourcePage=B.sourcePage%math.ceil(#B.entries/6)+1 choose((B.sourcePage-1)*6+1)
+    end)
+    p.toggle=U.button(e,0,389,318,47,"",function() manage(B.control.on and "pause" or "enable") end)
+    p.clear=U.button(e,0,453,318,47,"",function() manage("clear") end)
+    p.filter=U.button(e,347,0,244,45,"",function() B.group=B.group%#filters+1 B.page=1 draw() end)
+    p.all=U.button(e,602,0,210,45,"",setGroup)
+    p.selected=U.label(e,821,0,262,45,"",17,amber,"RIGHT")
+    U.label(e,395,52,260,53,T("Setting"),16,muted)
+    U.label(e,664,52,196,53,T("Current draft"),16,muted)
+    U.label(e,869,52,212,53,T("Proposed"),16,amber)
+    p.rows={}
+    for i=1,6 do
+        local b=U.button(e,347,104+(i-1)*56,741,51,"",selectRow)
+        b.sign=U.label(b,6,0,34,51,"",21,amber,"CENTER")
+        b.name=U.label(b,48,0,260,51,"",16)
+        b.before=U.label(b,317,0,192,51,"",16,muted)
+        b.after=U.label(b,522,0,208,51,"",16)
+        p.rows[i]=b
+    end
+    p.message=U.label(e,385,157,660,163,"",18,muted,"CENTER")
+    p.next=U.button(e,347,453,214,47,"",function() B.page=B.page%math.ceil(#B.filtered/6)+1 draw() end)
+    p.review=U.button(e,828,453,260,47,T("Review changes"),stage)
+    p.note=U.label(p,25,597,1085,72,"",16,muted)
+end
+function B.open(hub,mode)
+    if not p then build() end
+    B.mode=mode or "Overview"
+    F.art.panel(p,F.style.forView(S.effective(hub.draft.values)))
+    refresh()
+end
+function B.release()
+    clearRows()
+    for _,b in ipairs(p.info) do b.value:SetText("") end
+    B.entries,B.view,B.control,B.filtered,B.error,B.confirm=nil,nil,nil,nil,nil,nil
+    p.note:SetText("")
+end

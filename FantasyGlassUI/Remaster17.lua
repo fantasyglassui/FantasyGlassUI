@@ -227,6 +227,7 @@ end
 -- The welcome (FantasyGlassUI_Options/Welcome17.lua): once per account, never in safe mode.
 function ns.Welcome17Due(root)
     root = root or ns.root
+    if ns.Remastered17 and ns.Remastered17() then return false end   -- (the 17.0 build's own setup greets the player instead)
     return type(root) == "table" and not root.welcome17Seen and not root.safeMode
 end
 -- What the welcome may change, kept when it opens so "Skip: keep everything as it was" can put it back.
@@ -392,4 +393,94 @@ function ns:Layout17Command(text)
         return
     end
     if ns:ApplyLayout17() then ns:Print("The 17.0 layout is on. |cffffff00/fgui layout17 back|r puts your panels back.") end
+end
+
+------------------------------------------------------------------------------------------
+-- (17.0) The 17.0 build inside Fantasy Glass UI (FantasyGlassUI_Remastered, its studio and words): where it and
+-- 16.x both have a feature, 17.0's takes its place (the user's choice, 1 January 2027). This is the core's side.
+------------------------------------------------------------------------------------------
+function ns.Remastered17()
+    local F = rawget(_G, "FantasyGlassUI17")
+    return (type(F) == "table" and type(F.dispatch) == "function") and F or nil
+end
+-- The bare /fgui and /fgui setup open the 17.0 studio and setup; /fgui classic opens the 16.x settings window.
+function ns.To17(msg)
+    local F = ns.Remastered17()
+    if not F or type(msg) ~= "string" or (ns.IsSecret and ns:IsSecret(msg)) then return false end
+    local word = msg:match("^%s*(%S*)") or ""
+    word = word:lower()
+    if word == "" or word == "setup" or word == "studio" or word == "hud" then
+        F.dispatch(msg)
+        return true
+    end
+    return false
+end
+
+-- The 16.x features whose place 17.0's frames take, and the 17.0 setting that must be on for that: while the
+-- 17.0 build is loaded and that setting is on, the 16.x feature stands aside (ConflictFor) and the game's own
+-- frames for it are put away here, as 16.x put them away for its own.
+ns.REPLACED17 = { unitFrames = "hud", ufParty = "party", raidFrames = "raid", playerCast = "playerCast" }
+local function F17On(field)
+    local F = ns.Remastered17()
+    if not F then return false end
+    local cur = type(F.current) == "table" and F.current or nil
+    if cur and cur[field] ~= nil then return cur[field] == true end
+    local d = F.settings and F.settings.fields and F.settings.fields[field]
+    return d ~= nil and d.default == true
+end
+function ns.Replaced17(key)
+    local field = ns.REPLACED17[key]
+    if not field then return false end
+    if key ~= "unitFrames" and not F17On("hud") then return false end
+    return F17On(field)
+end
+
+local parked, hidden = {}, nil
+local function Park(frame, on, keepEvents)
+    if type(frame) ~= "table" or not frame.SetParent then return end
+    if on and not parked[frame] then
+        hidden = hidden or ns.hidden or CreateFrame("Frame")
+        if not ns.hidden then hidden:Hide() end
+        parked[frame] = { parent = frame:GetParent(), events = keepEvents }
+        if not keepEvents and frame.UnregisterAllEvents then frame:UnregisterAllEvents() end
+        frame:SetParent(hidden)
+    elseif not on and parked[frame] then
+        frame:SetParent(parked[frame].parent or UIParent)
+        parked[frame] = nil
+    end
+end
+-- Puts the game's frames away while 17.0's stand in for them, and back when they don't (out of a fight).
+function ns:Park17()
+    if not ns.Remastered17() then return false end
+    if InCombatLockdown and InCombatLockdown() then return false end
+    local units = ns.Replaced17("unitFrames")
+    Park(_G.PlayerFrame, units, true)                -- (keeps its events: vehicle and class bits stay alive)
+    Park(_G.TargetFrame, units)
+    Park(_G.FocusFrame, units)
+    Park(_G.PetFrame, units)
+    local party = ns.Replaced17("ufParty")
+    local pf = _G.PartyFrame
+    if type(pf) == "table" then
+        for i = 1, 4 do Park(pf["MemberFrame" .. i], party) end
+        Park(pf, party)
+    end
+    Park(_G.CompactRaidFrameContainer, ns.Replaced17("raidFrames"))
+    Park(_G.PlayerCastingBarFrame, ns.Replaced17("playerCast"), true)
+    return true
+end
+if CreateFrame then
+    local watch = CreateFrame("Frame")
+    watch:RegisterEvent("PLAYER_ENTERING_WORLD")
+    watch:RegisterEvent("PLAYER_REGEN_ENABLED")
+    watch:SetScript("OnEvent", function() pcall(ns.Park17, ns) end)
+    -- a change in the 17.0 studio (the HUD on or off) is seen within two seconds, out of a fight
+    local last
+    watch:SetScript("OnUpdate", function(self, dt)
+        self.t = (self.t or 0) + dt
+        if self.t < 2 then return end
+        self.t = 0
+        if not ns.Remastered17() then return end
+        local now = tostring(ns.Replaced17("unitFrames")) .. tostring(ns.Replaced17("ufParty")) .. tostring(ns.Replaced17("raidFrames")) .. tostring(ns.Replaced17("playerCast"))
+        if now ~= last then last = now; pcall(ns.Park17, ns) end
+    end)
 end

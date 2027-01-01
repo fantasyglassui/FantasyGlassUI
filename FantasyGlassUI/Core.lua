@@ -3415,6 +3415,7 @@ local CONFLICTS = {
     { "OmniCC",              { "cooldownText" } },
 }
 function ns:ConflictFor(key)
+    if ns.Replaced17 and ns.Replaced17(key) then return "FantasyGlassUI_Remastered" end   -- (17.0: its frames take the place of ours)
     if ns.db and ns.db.stepAside == false then return nil end
     local isLoaded = C_AddOns and C_AddOns.IsAddOnLoaded
     if not isLoaded then return nil end
@@ -3800,8 +3801,10 @@ f:SetScript("OnEvent", function(_, event, name)
         if ns.db.loginLine ~= false then ns:Print("v%s loaded (%d modules). Type |cffffff00/fgui|r for options.", ns.version, count) end
         if #stepped > 0 then
             local seen, names = {}, {}
-            for _, name in ipairs(stepped) do if not seen[name] then seen[name] = true; names[#names + 1] = name end end
-            ns:Print("Leaving some jobs to your other add-ons (%s). |cffffff00/fgui check|r lists which; |cffffff00/fgui conflicts off|r makes Fantasy Glass UI do them anyway.", table.concat(names, ", "))
+            for _, name in ipairs(stepped) do if not seen[name] and name ~= "FantasyGlassUI_Remastered" then seen[name] = true; names[#names + 1] = name end end
+            if #names > 0 then                                  -- (17.0's own frames are not "another add-on")
+                ns:Print("Leaving some jobs to your other add-ons (%s). |cffffff00/fgui check|r lists which; |cffffff00/fgui conflicts off|r makes Fantasy Glass UI do them anyway.", table.concat(names, ", "))
+            end
         end
         ns:BagSectionsNote()                                -- (once, if this profile's bag sections were just switched on)
         if ns.RetiredThemeNote then ns:RetiredThemeNote() end   -- (14.0) once per account, if your theme was retired for its twin
@@ -4849,8 +4852,10 @@ local function LegacySlash(msg, initialized)
         end
     elseif msg == "help" or msg:sub(1, 5) == "help " then
         ns:ShowHelp(msg:sub(6))
-    elseif msg == "" or msg == "options" or msg == "config" or msg == "show" then
+    elseif msg == "" or msg == "options" or msg == "config" or msg == "show" or msg == "classic" then
         ns:ToggleConfig()
+    elseif ns.Remastered17 and ns.Remastered17() then                -- (17.0) not ours: the 17.0 build's command, if it has one
+        ns.Remastered17().dispatch(raw)
     else
         if ns.HiddenCommand and ns.HiddenCommand(msg, raw) then return end   -- (Folders.lua's /fgui plan)
         local near = ns.ClosestCommand(msg)
@@ -4867,6 +4872,7 @@ end
 
 -- Keep the original dispatcher intact; canonical routes translate only explicit new paths.
 ns.GameSet(SlashCmdList, "SlashCmdList", "FANTASYGLASSUI", function(msg)           -- (14.5: through ns.GameSet, TaintLedger.lua)
+    if ns.To17 and ns.To17(msg) then return end                   -- (17.0: the bare /fgui and /fgui setup open 17.0's)
     if ns.commandRegistry then
         if not ns.nextRuntime.readable(msg) then return end
         msg=msg or ""

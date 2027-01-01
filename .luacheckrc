@@ -605,3 +605,19 @@ files["tests/dev156"] = {
     -- (as tests/fgui_dev, and: recorder tables filled but not read back, a local redefined on the same line)
     ignore = { "111", "112", "113", "121", "122", "131", "142", "143", "211", "231", "241", "311", "331", "411", "512" },
 }
+-- (17.0) The 17.0 build (FantasyGlassUI_Remastered and its studio and words), brought in whole: its own style keeps
+-- unused locals and reads older game names through its fallbacks (C.method, C.get), which only call what exists.
+local remastered = {
+    globals = { "SLASH_FANTASYGLASSUIREMASTERED1", "FantasyGlass17Navigate", "BINDING_HEADER_FANTASYGLASSUI17",
+        "BINDING_NAME_FANTASYGLASSUI17_OPTIONS", "BINDING_NAME_FANTASYGLASSUI17_MOVE", "BINDING_NAME_FANTASYGLASSUI17_NAVNEXT",
+        "BINDING_NAME_FANTASYGLASSUI17_NAVPRESS", "BINDING_NAME_FANTASYGLASSUI17_COMFORT", "BINDING_NAME_FANTASYGLASSUI17_NAVPREV",
+        "BINDING_NAME_FANTASYGLASSUI17_INPUT", "BINDING_NAME_FANTASYGLASSUI17_WIZARD", "FantasyGlassUI17" },
+    read_globals = { "GameFontHighlight", "GameFontNormal", "STANDARD_TEXT_FONT", "KeyBindingFrame", "HasAction", "GetActionCooldown",
+        "UnitFullName", "GetContainerNumSlots", "canaccessvalue", "IsUsableAction", "IsActionInRange", "GetContainerItemInfo",
+        "GetAddOnMetadata", "GetActionCharges", "LoadAddOn", "IsWindowFocused", "GetItemInfoInstant", "GetItemInfo", "GetItemCount",
+        "GetDetailedItemLevelInfo", "GetContainerItemLink", "GetContainerItemID", "GetActionTexture", "GetActionCount" },
+    ignore = { "211", "231", "311", "312", "412", "421", "431" },
+}
+files["FantasyGlassUI_Remastered"] = remastered
+files["FantasyGlassUI_Remastered_Options"] = remastered
+files["FantasyGlassUI_Remastered_Locales"] = remastered

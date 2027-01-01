@@ -154,4 +154,18 @@ test('each bar over Bar 1 lifts the frames and cast bar a row; Bar 3 sits over B
  local a=ns.Layout17Place(bar3,900,1,false); local b=ns.Layout17Place(bar3,900,2,true)
  assert(math.abs((b[4]-a[4])*(46/38)-ns.LAYOUT17_ROW)<1e-9)
 end)
-assert(n==17)
+test('17.0 frames stand in for 16.x ones only while the 17.0 build is loaded and its setting is on',function()
+ assert(ns.Remastered17()==nil and ns.Replaced17('unitFrames')==false and ns.To17('')==false)
+ local sent
+ _G.FantasyGlassUI17={dispatch=function(m) sent=m end,current={hud=true,party=false,raid=true,playerCast=true},settings={fields={}}}
+ assert(ns.Replaced17('unitFrames') and ns.Replaced17('raidFrames') and ns.Replaced17('playerCast'))
+ assert(ns.Replaced17('ufParty')==false and ns.Replaced17('bagWindow')==false)
+ _G.FantasyGlassUI17.current.hud=false
+ assert(ns.Replaced17('unitFrames')==false and ns.Replaced17('raidFrames')==false)
+ _G.FantasyGlassUI17.current={}
+ _G.FantasyGlassUI17.settings.fields={hud={default=true},party={default=true}}
+ assert(ns.Replaced17('unitFrames') and ns.Replaced17('ufParty'))
+ assert(ns.To17('') and sent=='' and ns.To17('setup') and sent=='setup' and ns.To17('bags')==false)
+ _G.FantasyGlassUI17=nil
+end)
+assert(n==18)

@@ -207,7 +207,8 @@ def test_packaging():
     pkg = open(os.path.join(ROOT, ".pkgmeta"), encoding="utf-8").read()
     # Since 15.6 each optional pack is a separate project. Assert the exact
     # archive boundaries instead of the obsolete five-folder bundled layout.
-    core = ("FantasyGlassUI", "FantasyGlassUI_Options", "FantasyGlassUI_Locales")
+    core = ("FantasyGlassUI", "FantasyGlassUI_Options", "FantasyGlassUI_Locales",
+            "FantasyGlassUI_Remastered", "FantasyGlassUI_Remastered_Options", "FantasyGlassUI_Remastered_Locales")   # (17.0)
     packs = {key: "FantasyGlassUI_" + key.capitalize() for key in PACK_PROJECTS}
     def section(meta, key):
         m = re.search(r"(?m)^" + re.escape(key) + r":\n((?:[ \t]+[^\n]+\n)+)", meta)

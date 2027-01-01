@@ -1,0 +1,370 @@
+local _,F=...
+if F~=_G.FantasyGlassUI17 then return end
+local U,C,L,R=F.ui,F.client,F.layout,F.runtime
+local E={additional={},castBars={},slots={}}
+F.encounter=E
+local function clean(t)
+    t.generation=(t.generation or 0)+1
+    t:SetScript("OnUpdate",nil)
+    t:Hide()
+    t.caption:SetText("")
+    t.note:SetText("")
+    t.progress:Hide()
+    t.marked,t.warning,t.lastNote,t.lastName=nil,nil,nil,nil
+    t.delay:Hide()
+    if t.endpoint then t.endpoint:Hide() end
+    for _,tick in ipairs(t.dividers or {}) do tick:Hide() end
+    for _,mark in ipairs(t.marks) do mark:Hide() end
+end
+function E.stop()
+    F.readouts.stop()
+    F.actionReadout.stop()
+    for _,t in pairs(E.castBars) do clean(t) end
+    for _,card in ipairs(E.additional) do
+        if card.cast then clean(card.cast) end
+        card:Hide()
+    end
+    for _,b in ipairs(E.slots) do F.actionReadout.clear(b) b.number:SetText("") b:Hide() end
+    E.tokens,E.plan={},nil
+end
+local function castPanel(parent)
+    local p=U.box(parent,nil,nil,320,36)
+    p:EnableMouse(false)
+    p.base=U.rect(p,0,0,320,36,{.065,.075,.115})
+    p.caption=U.label(p,7,0,200,31,"")
+    p.note=U.label(p,208,0,104,31,"",13,{1,.87,.55},"RIGHT")
+    p.progress=U.rect(p,0,32,1,3,{.6,.83,1},"ARTWORK")
+    E.track(p)
+    clean(p)
+    return p
+end
+local function castState(unit)
+    for i=1,2 do
+        local fn
+        if i==1 then fn=UnitCastingInfo else fn=UnitChannelInfo end
+        if type(fn)=="function" then
+            local ok,name,_,_,startMS,endMS,_,seven,eight,nine=pcall(fn,unit)
+            if ok and not C.hidden(name) and F.clean(name,128) then
+                local blocked
+                if i==1 then blocked=eight else blocked=seven end
+                local state={name=name,channel=i==2,flag="?"}
+                local spell
+                if i==1 then spell=nine else spell=eight end
+                if not C.hidden(spell) and F.finite(spell) and spell%1==0 and spell>0 and spell<=2147483647 then state.id=spell end
+                if not C.hidden(blocked) and type(blocked)=="boolean" then
+                    state.flag=blocked and "Locked" or "Open"
+                end
+                if not C.hidden(startMS) and not C.hidden(endMS) and F.finite(startMS)
+                    and F.finite(endMS) and endMS>startMS and C.number(GetTime) then
+                    state.start,state.finish=startMS/1000,endMS/1000
+                end
+                return state
+            end
+        end
+    end
+end
+E.observeCast=castState
+-- The same reader feeds the live bars and the outside-combat inspector.
+-- This is an observed network delay, never a suggested keypress time.
+function E.latency()
+    if type(GetNetStats)~="function" then return end
+    local n=C.number(function() return select(4,GetNetStats()) end)
+    if n and n>0 and n<=10000 then return n end
+end
+function E.meter(state,now,v,latency)
+    local flag=state.flag or "?"
+    if v.castState=="Short" then flag=({Open="O",Locked="L"})[flag] or "?"
+    elseif v.castState=="Off" then flag="" else flag=F.T(flag) end
+    if not state.finish then return flag end
+    if not F.finite(now) or now<state.start or now>=state.finish then return end
+    local span=state.finish-state.start
+    local left=state.finish-now
+    local draining=v.castFlow=="Remaining" or v.castFlow=="Natural" and state.channel
+    local ratio=draining and left/span or 1-left/span
+    local warn=v.castCue>0 and left<=v.castCue
+    local text=""
+    if v.castTime=="Percent" then text=math.ceil(100*left/span).."%"
+    elseif v.castTime~="Off" then text=string.format("%.1f s",v.castTime=="Elapsed" and now-state.start or left) end
+    local note=flag..(flag~="" and text~="" and "   " or "")..text
+    local zone
+    if v.castLatency and F.finite(latency) and latency>0 and latency<span*1000 then zone=latency/(span*1000) end
+    return (warn and "! " or "")..note,ratio,warn,zone,draining
+end
+function E.track(p)
+    p.marks={}
+    for i=1,3 do p.marks[i]=U.rect(p,0,0,2,6,{.92,.97,1},"OVERLAY") end
+    p.delay=U.rect(p,0,0,1,5,{1,.64,.19},"OVERLAY")
+end
+-- Configure once per layout. Moving the fill crops its texture rather than
+-- squeezing the artwork into the remaining space on every frame.
+function E.surface(p,v,s)
+    local h,w=p:GetHeight(),p:GetWidth()
+    local compact=h<32
+    local tall=h>43
+    local height=compact and 2 or v.castWeight=="Bold" and (tall and 13 or 8)
+        or v.castWeight=="Regular" and (tall and 9 or 5) or tall and 6 or 3
+    p.trackHeight=height
+    p.caption:SetHeight(h-height) p.note:SetHeight(h-height)
+    L.place(p.progress,p,0,h-height) p.progress:SetHeight(height)
+    p.progress:SetTexCoord(0,1,0,1) p.progress:SetVertexColor(1,1,1,1)
+    p.textured,p.segmented,p.markEnd,p.warning=false,false,v.castEdge,nil
+    if s.rims and v.castSurface=="Family" and not compact then
+        local asset="Interface\\AddOns\\FantasyGlassUI\\CastTracks\\"..v.design:lower():gsub(" ","_")
+        p.textured=p.progress:SetTexture(asset)~=false
+    elseif v.castSurface=="Segmented" and not compact then
+        p.segmented=true p.dividers=p.dividers or {}
+        for i=1,9 do
+            local mark=p.dividers[i] or U.rect(p,0,0,2,1,{.025,.035,.055},"OVERLAY")
+            mark:SetHeight(height) L.place(mark,p,math.floor(i*w/10)-1,h-height)
+            p.dividers[i]=mark mark:Hide()
+        end
+    end
+    if v.castEdge and not p.endpoint then
+        p.endpoint=U.rect(p,0,0,3,4,{1,1,1},"OVERLAY") p.endpoint:Hide()
+    end
+    for _,mark in ipairs(p.marks) do mark:SetHeight(math.max(6,height)) end
+end
+function E.drawMeter(p,v,state,now,latency)
+    local note,ratio,warn,zone,draining=E.meter(state,now,v,latency)
+    if not note then clean(p) return end
+    if note~=p.lastNote then p.note:SetText(note) p.lastNote=note end
+    if not p.lastName then
+        p.caption:SetText((F.warnings.watched(state,v) and "★ " or "")..(state.channel and "↳ " or "")..state.name)
+        p.lastName=true
+    end
+    local w,h=p:GetWidth(),p:GetHeight()
+    if not ratio then return end
+    p.progress:SetWidth(math.max(1,ratio*w))
+    if p.warning~=warn then
+        if p.textured then
+            if warn then p.progress:SetVertexColor(1,.52,.28,1) else p.progress:SetVertexColor(1,1,1,1) end
+        else U.paint(p.progress,warn and {1,.46,.25} or p.accent) end
+        p.warning=warn
+    end
+    if p.textured then p.progress:SetTexCoord(0,math.max(1/w,ratio),0,1) end
+    if p.markEnd then
+        local size=math.max(4,p.trackHeight)
+        p.endpoint:SetHeight(size)
+        L.place(p.endpoint,p,math.min(w-3,math.max(0,ratio*w-1)),h-size) p.endpoint:Show()
+    end
+    p.progress:Show()
+    if not p.marked then
+        if p.segmented then for _,tick in ipairs(p.dividers) do tick:Show() end end
+        p.marked=true
+        for i,t in ipairs(p.marks) do
+            if v.castTicks=="Quarters" or v.castTicks=="Half" and i==2 then
+                L.place(t,p,i*w/4-1,h-math.max(6,p.trackHeight or 6)) t:Show()
+            end
+        end
+        if zone then
+            local pixels=math.max(1,w*zone)
+            L.place(p.delay,p,draining and 0 or w-pixels,h-5)
+            p.delay:SetSize(pixels,5) p.delay:Show()
+        end
+    end
+end
+E.clearMeter=clean
+function E.refreshCast(unit)
+    local v=F.current
+    local linked=E.tokens and E.tokens[unit]
+    local card=linked and E.additional[linked] or F.units.cards[unit]
+    local panel=linked and card.cast or E.castBars[unit]
+    if not panel then return end
+    clean(panel)
+    if linked and not v.linkedCasts then return end
+    if not E.plan or not F.units.root:IsShown() or not card or not card:IsShown() then return end
+    local serial=panel.generation
+    if unit=="target" and not v.cast or unit=="player" and not v.playerCast then return end
+    local state=castState(unit)
+    if not state then return end
+    panel:Show()
+    local latency=v.castLatency and unit=="player" and state.finish and E.latency()
+    local function refresh()
+        E.drawMeter(panel,v,state,C.number(GetTime),latency)
+    end
+    refresh()
+    if not panel:IsShown() then return end
+    local elapsed=0
+    panel:SetScript("OnUpdate",function(_,dt)
+        if panel.generation~=serial then return end
+        elapsed=elapsed+dt
+        if elapsed>=(state.finish and .08 or .25) then
+            elapsed=0
+            if not state.finish then
+                -- Unknown timing requires a fresh observation. Never extrapolate from an earlier cast.
+                E.refreshCast(unit)
+            else refresh() end
+        end
+    end)
+end
+function E.opponents()
+    local prefix,count="boss",5
+    for i=1,5 do
+        if C.get(UnitExists,"arena"..i)==true then prefix="arena" break end
+    end
+    if prefix=="boss" then
+        for i=6,8 do if C.get(UnitExists,"boss"..i)==true then count=i end end
+    end
+    local list={}
+    for i=1,count do list[i]=prefix..i end
+    return list
+end
+local function tokens(mode)
+    if mode=="Focus" then return {"focus"} end
+    if mode=="Pet" then return {"pet"} end
+    if mode=="Target of target" then return {"targettarget"} end
+    if mode=="All" then return {"focus","pet","targettarget"} end
+    if mode=="Opponents" then return E.plan.opponents or {} end
+    return {}
+end
+local labels={focus="Focus",pet="Pet",targettarget="ToT"}
+function E.link(unit)
+    local i=E.tokens and E.tokens[unit]
+    if not i then return end
+    local f=E.additional[i]
+    f:Hide()
+    if C.get(UnitExists,unit)~=true then
+        if f.cast then clean(f.cast) end
+        return
+    end
+    local data=F.units.read(unit)
+    data.name=F.T(labels[unit] or unit).."  ·  "..data.name
+    F.units.draw(f,data,unit)
+    if F.current.linkedCasts then E.refreshCast(unit) end
+end
+local function secondary(f,plan)
+    local s=F.style.forView(F.current)
+    local p=f.cast or castPanel(f)
+    f.cast=p
+    clean(p)
+    local w,h=plan.span,plan.groupLine
+    L.place(p,f,0,plan.baseRow)
+    p:SetSize(w,h)
+    p.base:SetSize(w,h)
+    p.caption:SetSize(w-127,h-2)
+    L.place(p.note,p,w-116,0)
+    p.note:SetSize(108,h-2)
+    L.place(p.progress,p,0,h-2)
+    p.progress:SetHeight(2)
+    U.font(p.note,math.min(15,s.size))
+    U.font(p.caption,math.min(18,s.size))
+    U.paint(p.base,s.button)
+    p.accent=s.accent
+    E.surface(p,F.current,s)
+end
+function E.links()
+    if not E.plan then return end
+    local plan=E.plan
+    E.tokens={}
+    for _,f in ipairs(E.additional) do if f.cast then clean(f.cast) end f:Hide() end
+    for i,unit in ipairs(tokens(F.current.links)) do
+        local f=E.additional[i] or F.units.card(F.units.root)
+        E.additional[i],E.tokens[unit]=f,i
+        L.place(f,F.units.root,plan.linkX,plan.linkY+(i-1)*(plan.linkRow+8))
+        F.units.format(f,F.current,plan.span,plan.baseRow,false,true)
+        if F.current.linkedCasts then secondary(f,plan) end
+        E.link(unit)
+    end
+end
+-- A fixed slot monitor has no activation scripts and never claims to mirror a vehicle page.
+local function newSlot(parent)
+    local b=U.box(parent,nil,nil,40,40)
+    b:EnableMouse(false)
+    b.surface=U.rect(b,0,0,40,40,{.045,.065,.11})
+    b.icon=b:CreateTexture(nil,"ARTWORK")
+    b.icon:SetSize(38,26)
+    L.place(b.icon,b,1,0)
+    b.icon:SetTexCoord(.07,.93,.2,.8)
+    b.number=U.label(b,1,25,38,15,"",12,nil,"CENTER")
+    b.extra=U.label(b,0,40,40,18,"",12,{.89,.94,1},"CENTER")
+    b.foot=U.rect(b,0,40,40,18,{.045,.065,.11})
+    b.status=U.label(b,0,0,40,25,"",16,{1,.87,.47},"CENTER")
+    return b
+end
+E.newSlot=newSlot
+function E.styleSlot(b,v,s)
+    local size=v.barSize
+    b:SetSize(size,size)
+    b.surface:SetSize(size,size)
+    b.icon:SetSize(size-2,size-14)
+    b.number:SetWidth(size-2)
+    L.place(b.number,b,1,size-15)
+    b.extra:SetWidth(size)
+    b.foot:SetWidth(size)
+    L.place(b.extra,b,0,size)
+    L.place(b.foot,b,0,size)
+    b.status:SetSize(size,size-15)
+    b.tint=s.accent
+    if v.cooldownRail~="Off" and not b.rail then b.rail=U.rect(b,2,size-17,1,3,s.accent,"OVERLAY") end
+    if b.rail then L.place(b.rail,b,2,size-17) b.rail:Hide() end
+    local trim=s.rims and v.wellStyle~="Clean"
+    F.art.layer(b,"trim",trim and s.path.."action_ring",0,0,size,size,.88,"OVERLAY")
+    F.art.layer(b,"notch",trim and v.wellStyle=="Starcut" and s.path.."star",size-12,0,12,12,.96,"OVERLAY")
+    if v.actionDetails then b.extra:Show() b.foot:Show() else b.extra:Hide() b.foot:Hide() end
+end
+function E.actions()
+    if not E.plan or not F.current.buttons then return end
+    F.actionReadout.update(E.slots,F.units.root)
+end
+function E.arrange(plan)
+    E.stop()
+    E.plan=plan
+    local v,s=F.current,F.style.forView(F.current)
+    local parent=F.units.root
+    for _,unit in ipairs({"player","target"}) do
+        local p=E.castBars[unit] or castPanel(parent)
+        E.castBars[unit]=p
+        if unit=="target" then F.units.cast=p end
+        p:SetWidth(plan.span)
+        p.base:SetWidth(plan.span)
+        L.place(p,parent,unit=="player" and plan.px or plan.tx,unit=="player" and plan.playerY or plan.castY)
+        p.caption:SetWidth(plan.span-128)
+        L.place(p.note,p,plan.span-116,0)
+        U.font(p.caption,math.min(s.size,21))
+        U.font(p.note,math.min(s.size,15))
+        U.paint(p.base,s.bg)
+        p.accent=s.accent
+        E.surface(p,v,s)
+        E.refreshCast(unit)
+    end
+    F.readouts.arrange(plan,s)
+    E.links()
+    if v.buttons then
+        for i=1,12 do
+            local b=E.slots[i] or newSlot(parent)
+            E.slots[i]=b
+            E.styleSlot(b,v,s)
+            local x,y=L.slot(plan.bar,i)
+            L.place(b,parent,x,plan.actionY+8+y)
+            b:Show()
+        end
+        E.actions()
+    end
+end
+function E.listen(o)
+    -- Units.arrange refreshes all visible evidence at combat boundaries.
+    for _,event in ipairs({"PLAYER_FOCUS_CHANGED","UNIT_PET"}) do
+        R.on(o,event,E.links)
+    end
+    R.on(o,"UNIT_TARGET",function(_,u) if not C.hidden(u) and u=="target" then E.link("targettarget") end end)
+    for _,event in ipairs({"ACTIONBAR_SLOT_CHANGED","ACTIONBAR_UPDATE_USABLE","ACTIONBAR_PAGE_CHANGED","UPDATE_OVERRIDE_ACTIONBAR","UPDATE_VEHICLE_ACTIONBAR","UPDATE_BONUS_ACTIONBAR","UPDATE_BINDINGS","ACTIONBAR_UPDATE_COOLDOWN","SPELL_UPDATE_CHARGES","BAG_UPDATE_DELAYED"}) do
+        R.on(o,event,function(ev,slot)
+            if F.current.buttons and E.plan then
+                if not F.current.actionDetails and (ev=="BAG_UPDATE_DELAYED" or ev=="SPELL_UPDATE_CHARGES" and not F.current.cooldowns) then return end
+                if C.hidden(slot) or ev~="ACTIONBAR_SLOT_CHANGED" then slot=nil end
+                local first=(F.current.actionPage-1)*12+1
+                if F.current.actionSource=="Fixed" and F.finite(slot) and slot~=0 and (slot<first or slot>first+11) then return end
+                local remap=ev~="ACTIONBAR_UPDATE_USABLE" and ev~="ACTIONBAR_UPDATE_COOLDOWN"
+                if remap then
+                    for i,b in ipairs(E.slots) do
+                        if not slot or slot==0 or b.observed==slot or not b.observed then
+                            F.actionReadout.clear(b)
+                            b.number:SetText(F.current.actionSource=="Fixed" and "S"..(first+i-1) or "B"..i)
+                        end
+                    end
+                end
+                R.schedule(o,"actions",1,E.actions)
+            end
+        end)
+    end
+end

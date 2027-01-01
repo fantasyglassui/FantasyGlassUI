@@ -1,0 +1,58 @@
+## Interface: 16001, 120107
+## Author: DustyMouse
+## Version: 16.2.1
+## Category: User Interface
+## X-License: All Rights Reserved
+## Title: |cff82dfffFantasy Glass UI|r 17.0
+## Notes: The 17.0 frames, studio and tools of Fantasy Glass UI. Part of Fantasy Glass UI: keep it with the core.
+## SavedVariables: FantasyGlassUIRemasteredDB, FantasyGlassUIRemastered2DB, FantasyGlassUIRemastered3DB, FantasyGlassUIRemastered4DB, FantasyGlassUIRemastered5DB, FantasyGlassUIRemastered6DB, FantasyGlassUIRemastered7DB, FantasyGlassUIRemastered8DB, FantasyGlassUIRemastered9DB, FantasyGlassUIRemastered10DB, FantasyGlassUIRemastered11DB, FantasyGlassUIRemastered12DB, FantasyGlassUIRemastered13DB, FantasyGlassUIRemastered14DB, FantasyGlassUIRemastered15DB, FantasyGlassUIRemastered16DB, FantasyGlassUIRemastered17DB, FantasyGlassUIRemastered18DB, FantasyGlassUIRemastered19DB, FantasyGlassUIRemastered20DB, FantasyGlassUIRemastered21DB, FantasyGlassUIRemastered22DB, FantasyGlassUIRemastered23DB, FantasyGlassUIRemastered24DB, FantasyGlassUIRemastered25DB, FantasyGlassUIRemastered26DB, FantasyGlassUIRemastered27DB
+## RequiredDeps: FantasyGlassUI
+## OptionalDeps: Questie
+## IconTexture: Interface\AddOns\FantasyGlassUI\Media\icon.tga
+
+Bootstrap\Start.lua
+Client\Capabilities.lua
+Foundation\Runtime.lua
+Configuration\Settings.lua
+Foundation\Storage.lua
+Configuration\Presets.lua
+Configuration\FramePresets.lua
+Configuration\Library.lua
+Configuration\Collections.lua
+Configuration\Profiles.lua
+Foundation\Performance.lua
+Foundation\Profiler.lua
+Integration\Providers.lua
+Integration\Installation.lua
+Presentation\Style.lua
+Presentation\Controls.lua
+Presentation\Finish.lua
+Presentation\Navigation.lua
+Presentation\Layout.lua
+Presentation\Stars.lua
+Presentation\Artwork.lua
+Presentation\Starcut.lua
+Presentation\Docking.lua
+Configuration\Legacy.lua
+Configuration\Layouts.lua
+Configuration\Rules.lua
+Gameplay\ActionReadout.lua
+Gameplay\Bindings.lua
+Gameplay\Readouts.lua
+Gameplay\PointLog.lua
+Gameplay\Encounter.lua
+Gameplay\Vitality.lua
+Gameplay\Group.lua
+Gameplay\Units.lua
+Gameplay\Raid.lua
+Gameplay\Trial.lua
+Gameplay\Journal.lua
+Gameplay\Travel.lua
+Gameplay\Warnings.lua
+Gameplay\Signals.lua
+Gameplay\QuestWatch.lua
+Gameplay\Field.lua
+Gameplay\Inspect.lua
+Integration\Windows.lua
+Recovery\Comfort.lua
+Bootstrap\Launch.lua
